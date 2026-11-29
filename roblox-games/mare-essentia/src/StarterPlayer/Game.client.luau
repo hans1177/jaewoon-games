@@ -18060,6 +18060,7 @@ syncScene = function()
 		H.portBuilding = true
 		local ok, err = pcall(function()
 			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
+			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
 		end)
 		H.portBuilding = false
