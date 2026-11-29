@@ -16931,7 +16931,25 @@ function RENDERERS.encyclopedia()
 			render()
 		end, true)
 		reset.Position = UDim2.new(0.62, 0, 0, 58)
-		reset.TextSize = 15
+		reset.TextSize = 16
+		group.TextSize = 16
+		group.TextWrapped = true
+		local function fitEncyclopediaIndex()
+			local width = panel.AbsoluteSize.X
+			if width <= 0 then return end
+			local narrow = width < 340
+			search.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(1, -109, 0, 48)
+			submit.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.fromOffset(90, 48)
+			submit.Position = if narrow then UDim2.fromOffset(8, 62) else UDim2.new(1, -98, 0, 8)
+			group.Position = UDim2.fromOffset(8, if narrow then 116 else 62)
+			group.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(0.62, -12, 0, 48)
+			reset.Position = if narrow then UDim2.fromOffset(8, 170) else UDim2.new(0.62, 0, 0, 62)
+			reset.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(0.38, -8, 0, 48)
+			local height = if narrow then 226 else 118
+			if panel.Size.Y.Offset ~= height then panel.Size = UDim2.new(1, -8, 0, height) end
+		end
+		panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitEncyclopediaIndex)
+		task.defer(fitEncyclopediaIndex)
 		return panel
 	end)
 
@@ -17832,7 +17850,7 @@ function RENDERERS.quest()
 	if not selected then H.questDetailId = nil end
 	if selected then
 		add(function()
-			return mkButton(content, "의뢰 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
+			return mkButton(content, "의뢰 목록", COLORS.leather, UDim2.new(1, -6, 0, 48), function()
 				H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render()
 			end, true)
 		end)
@@ -17840,13 +17858,14 @@ function RENDERERS.quest()
 	for _, q in (if selected then { selected } else active) do
 		local expanded = H.questDetailId == q.id
 		add(function()
-			local buttons = {
-				{ text = if expanded then "접기" else "상세", color = COLORS.grey, onClick = function()
-					H.questDetailId = if expanded then nil else q.id
+			local buttons = {}
+			if not expanded then
+				table.insert(buttons, { text = "상세", color = COLORS.grey, onClick = function()
+					H.questDetailId = q.id
 					content.CanvasPosition = Vector2.zero
 					render()
-				end },
-			}
+				end })
+			end
 			local ex = q.story2
 			if expanded then
 			if q.kind == "deliver" then
@@ -18061,7 +18080,7 @@ function RENDERERS.gwent()
 	local total = cnt.melee + cnt.ranged + cnt.cannon + cnt.special
 	local duelLeft = (bk and bk.duelLeft) or 0
 	add(function()
-		local row = mkRow(content, "갑판 접현 카드 대결", string.format("%s 진영 · 오늘 보상 %d회 남음", fac and fac.name or "기본", duelLeft), {
+		local row = mkRow(content, "갑판 접현 카드 대결", string.format("오늘 보상 %d회 남음", duelLeft), {
 			{ text = "대결 시작", color = COLORS.gold, onClick = function()
 				if H.openDeck then H.openDeck(true) end
 				task.defer(function() if H.devCards and H.devCards.duel then H.devCards.duel() end end)
@@ -18083,11 +18102,14 @@ function RENDERERS.gwent()
 				if H.openDeck then H.openDeck(true) end
 				task.defer(function() if H.devCards and H.devCards.practice then H.devCards.practice() end end)
 			end },
-			{ kind = "FacilityArt", icon = "codex", title = "카드 원화 도감", sub = "발견·소장 기록 보기", btn = "열기", color = COLORS.blue, onClick = function() openTab("encyclopedia") end },
+			{ kind = "FacilityArt", icon = "codex", title = "카드 원화 도감", sub = "발견·소장 기록 보기", btn = "열기", color = COLORS.blue, onClick = function()
+				H.encyclopediaCategoryId = "ArtGallery"; H.encyclopediaSearchText = ""; H.encyclopediaPage = 1; H.encyclopediaIndexOpen = false
+				openTab("encyclopedia")
+			end },
 		}, content, 176, 150)
 	end)
 	add(function()
-		return mkLabel(content, "한 판 5장 · 3판 2선승 · 학문 카드를 모을수록 같은 계열 줄이 강해져요.", 14, COLORS.muted, false)
+		return mkLabel(content, "한 판 5장 · 3판 2선승 · 학문 카드를 모을수록 같은 계열 줄이 강해져요.", 16, INK_SOFT, false)
 	end)
 end
 

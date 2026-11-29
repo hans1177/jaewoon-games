@@ -921,3 +921,15 @@ test('숙련 시연과 장비 비교는 실제 수치와 읽기 영역을 유지
  const gear=game.split('local expanded = H.gearSelectedId == g.id')[1].split('local accent = grow:FindFirstChild')[0];
  for(const key of ['해제 시 예상 변화','장착 시 예상 변화','구매 후 장착 시 예상 변화','(after - before) * 100','변화 %+.1f%%p']) assert.ok(gear.includes(key),key);
 });
+
+
+test('백과 검색과 의뢰 상세·카드 원화 진입은 모바일 동선을 유지한다', () => {
+ const index=game.split('panel.Name = "EncyclopediaIndex"')[1].split('-- [분야/장 목차]')[0];
+ for(const key of ['local narrow = width < 340','local height = if narrow then 226 else 118','search.Size = if narrow then UDim2.new(1, -16, 0, 48)','reset.Position = if narrow then UDim2.fromOffset(8, 170)']) assert.ok(index.includes(key),key);
+ assert.ok(8+48<=62&&62+48<=116&&116+48<=170&&170+48<=226);
+ const quest=game.split('function RENDERERS.quest()')[1].split('elseif section == "auto" then')[0];
+ assert.ok(quest.includes('if not expanded then')); assert.ok(quest.includes('"의뢰 목록", COLORS.leather, UDim2.new(1, -6, 0, 48)'));
+ assert.ok(!quest.includes('text = if expanded then "접기" else "상세"'));
+ const cards=game.split('function RENDERERS.gwent()')[1].split('function RENDERERS.board()')[0];
+ assert.ok(cards.includes('H.encyclopediaCategoryId = "ArtGallery"'));assert.ok(cards.includes('H.encyclopediaSearchText = ""'));assert.ok(cards.includes('openTab("encyclopedia")'));
+});
