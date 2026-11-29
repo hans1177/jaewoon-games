@@ -6,7 +6,7 @@
                                        첫 판에서 DevChecks.ships() 로 모든 배 조립 검사 숫자도 남긴다.
   mare-mob-check.json               : 기존 필드 전투 스크립트(mare-fieldcombat.json)의 시작 부분을 그대로 써서 몹을 띄운 뒤
                                        뼈대 표준(DevChecks.rigs) · 관절·발·맞는 범위(DevChecks.mobs) · 행동 기록(mobTrace) · 렉(crowd) 을 재고
-                                       가까이서 대기 → 공격받음 → 쓰러짐 순서로 찍는다.
+                                       가까이서 대기 → 공격받음 → 쓰러짐 순서로 찍는다(v9: 카메라는 몹 너머 — 플레이어가 가리지 않게).
 배를 새로 등록하면 이 도구를 다시 돌리면 된다: python3 tools/devloop/gen_ship_mob_scripts.py
 """
 import json
@@ -78,7 +78,9 @@ NEAREST_SHOT = ("local f=workspace:FindFirstChild('FieldScene') local ch=game.Pl
                 "local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end "
                 "if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() "
                 "local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) "
-                "workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+cf.LookVector*far+Vector3.new(far*0.4,size.Y*0.3,0),cf.Position)) "
+                "local away=me and (cf.Position-me.Position)*Vector3.new(1,0,1) or cf.LookVector local dir=away.Magnitude>0.1 and away.Unit or Vector3.new(0,0,1) "
+                "local side=Vector3.new(-dir.Z,0,dir.X) "
+                "workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+dir*far+side*far*0.35+Vector3.new(0,size.Y*0.3,0),cf.Position)) "
                 "return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)")
 
 

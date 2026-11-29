@@ -310,7 +310,9 @@ end
 -- 게임 코드(NavalBattle·FieldScene)는 건드리지 않고, 만들어진 모델만 숫자로 본다.
 
 -- 10) 배 한 척 조립 검사: 떨어진 조각·고정 안 된 조각·앞 방향·물에 잠기는 정도·돛/대포 수
--- 기준: 배 길이는 앞뒤(Z) 축이어야 한다(Roblox 정면 = -Z). 원점(피벗)이 물높이라고 보고 잠김 비율을 잰다.
+-- 원점(피벗)이 물높이라고 보고 잠김 비율을 잰다.
+-- (v9 고침) 긴 축은 문제로 보지 않는다: NavalBattle 이 놓을 때 긴 쪽을 X축으로 돌린다(실측 36척 모두 X → 헛경보였음).
+--   대신 ships() 에서 다른 배들과 긴 축이 다른 배만 '방향다름'으로 알린다. 안붙은조각은 놓인 모델(workspace)만 센다(보관 원본은 원래 안 고정).
 function C.ship(m: Model, tag: string?)
 	local ok, cf, size = pcall(function() return m:GetBoundingBox() end)
 	if not ok then return line("ship", false, tostring(tag or m.Name) .. " no-bbox") end
@@ -323,25 +325,23 @@ function C.ship(m: Model, tag: string?)
 			-- v5 배 메시는 이름 끝이 원본 재질명이다(sail·iron·black·bronze …)
 			if string.find(n, "sail", 1, true) then sails += 1 end
 			if string.find(n, "cannon", 1, true) or string.find(n, "iron", 1, true) or string.find(n, "bronze", 1, true) then guns += 1 end
-			if not d.Anchored and #d:GetJoints() == 0 and d ~= m.PrimaryPart then loose += 1 end
+			if m:IsDescendantOf(workspace) and not d.Anchored and #d:GetJoints() == 0 and d ~= m.PrimaryPart then loose += 1 end
 			if (d.Position - cf.Position).Magnitude > reach then far += 1 end
 		end
 	end
 	local pivot = m:GetPivot()
-	local localSize = size -- GetBoundingBox 는 피벗 방향 기준
-	local front = localSize.Z >= localSize.X
+	local axis = if size.X >= size.Z then "X" else "Z"
 	local bottom = cf.Position.Y - size.Y * 0.5
 	local sink = (pivot.Position.Y - bottom) / math.max(0.01, size.Y) -- 피벗 아래로 잠긴 높이 비율
 	local bad = {}
 	if far > 0 then table.insert(bad, "떨어진조각") end
 	if loose > 0 then table.insert(bad, "안붙은조각") end
-	if not front then table.insert(bad, "옆으로놓임") end
 	if sink < -0.05 then table.insert(bad, "공중에뜸") elseif sink > 0.6 then table.insert(bad, "너무잠김") end
 	if sails == 0 then table.insert(bad, "돛없음?") end
 	-- 돛 없음은 노 젓는 배일 수 있어 경고만(실패로 세지 않음)
 	local fail = #bad - (if sails == 0 then 1 else 0)
-	return line("ship", fail == 0, string.format("%s len=%.1f w=%.1f h=%.1f parts=%d sails=%d guns=%d sink=%.2f loose=%d far=%d [%s]",
-		tostring(tag or m.Name), localSize.Z, localSize.X, size.Y, parts, sails, guns, sink, loose, far, table.concat(bad, ",")))
+	return line("ship", fail == 0, string.format("%s len=%.1f w=%.1f h=%.1f parts=%d sails=%d guns=%d sink=%.2f loose=%d far=%d axis=%s [%s]",
+		tostring(tag or m.Name), math.max(size.X, size.Z), math.min(size.X, size.Z), size.Y, parts, sails, guns, sink, loose, far, axis, table.concat(bad, ",")))
 end
 
 -- 11) 등록된 배 모델 전부(MareAssets.Naval 의 *-v5) 조립 검사 → 한 줄씩
@@ -357,7 +357,18 @@ function C.ships(limit: number?)
 			table.insert(out, (string.gsub(r, "^CHECK ship=", "")))
 		end
 	end
-	return string.format("SHIPS %d fail=%d || %s", #out, fails, table.concat(out, " || "))
+	-- 긴 축이 다른 배들과 다른 배(대부분 X 인데 혼자 Z 등) → 원본이 돌아가 있을 수 있음(게임은 자동으로 돌리지만 확인용)
+	local cnt = { X = 0, Z = 0 }
+	for _, r in out do
+		local a = string.match(r, "axis=(%a)")
+		if a then cnt[a] += 1 end
+	end
+	local major = if cnt.X >= cnt.Z then "X" else "Z"
+	local odd = {}
+	for _, r in out do
+		if string.match(r, "axis=(%a)") ~= major then table.insert(odd, (string.match(r, "(%S+%-v5)") or "?")) end
+	end
+	return string.format("SHIPS %d fail=%d axis=%s(%d) odd=[%s] || %s", #out, fails, major, cnt[major], table.concat(odd, ","), table.concat(out, " || "))
 end
 
 -- 촬영 무대: 배 하나를 하늘 위 빈 곳에 세 방향(앞·옆·뒤)으로 세우고 카메라를 맞춘다
@@ -427,9 +438,27 @@ function C.mobs()
 		local root = m:FindFirstChild("HumanoidRootPart")
 		local cf, size = m:GetBoundingBox()
 		params.FilterDescendantsInstances = { m }
-		local hit = workspace:Raycast(cf.Position, Vector3.new(0, -size.Y - 8, 0), params)
-		if hit and (h == nil or h.Health > 0) then
-			local gap = (cf.Position.Y - size.Y * 0.5) - hit.Position.Y
+		-- (v9 고침) 발 부품마다 바로 아래 땅을 잰다. 몸 가운데에서 재면 모래 언덕 비탈에서 헛'박힘'이 난다(기사·해적 -0.7~-1.8 헛경보)
+		local feet = {}
+		for _, fname in { "LeftFoot", "RightFoot", "Left Leg", "Right Leg" } do
+			local f = m:FindFirstChild(fname, true)
+			if f and f:IsA("BasePart") then table.insert(feet, f) end
+		end
+		local gaps = {}
+		if #feet > 0 then
+			for _, f in feet do
+				local fb = f.Position.Y - f.Size.Y * 0.5
+				local hit = workspace:Raycast(f.Position + Vector3.new(0, 2, 0), Vector3.new(0, -12, 0), params)
+				if hit then table.insert(gaps, fb - hit.Position.Y) end
+			end
+		else
+			local hit = workspace:Raycast(cf.Position, Vector3.new(0, -size.Y - 8, 0), params)
+			if hit then table.insert(gaps, (cf.Position.Y - size.Y * 0.5) - hit.Position.Y) end
+		end
+		if #gaps > 0 and (h == nil or h.Health > 0) then
+			-- 한 발이라도 땅에 닿아 있으면(걷는 중) 뜸이 아니다 → 가장 낮은 발 기준
+			local gap = math.huge
+			for _, g in gaps do gap = math.min(gap, g) end
 			if gap < -0.6 then table.insert(probs, string.format("박힘%.1f", gap)) elseif gap > 1.2 then table.insert(probs, string.format("뜸%.1f", gap)) end
 		end
 		-- 맞는 범위: 몸통 상자(HumanoidRootPart) 높이와 모델 높이 비교. 너무 작으면 맞추기 어렵고, 너무 크면 허공을 때려도 맞는다

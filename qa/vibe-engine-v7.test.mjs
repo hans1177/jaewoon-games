@@ -11,7 +11,7 @@ const scripts = `${G}/tools/devloop/studio-scripts`;
 test('모양·연결 검사: 배 조립 · 몹 관절/발 · 맞는 범위', () => {
   assert.match(chk, /function C\.ship\(m: Model, tag: string\?\)/);
   assert.match(chk, /"떨어진조각"/);
-  assert.match(chk, /"옆으로놓임"/);
+  assert.match(chk, /axis=%s/); // (v9) 긴 축은 기록만(게임이 X축으로 돌려 놓음), 다른 배와 다르면 odd
   assert.match(chk, /function C\.ships\(/);
   assert.match(chk, /function C\.mobs\(\)/);
   assert.match(chk, /판정작음x/);
