@@ -817,6 +817,38 @@ jobs:
             console.log('SECURITY_OWNER_REFINED_MODEL_EXACT_REVIEW=PASS');
           }
           // OWNER_APPROVED_REFINED_MODEL_END
+          // OWNER_APPROVED_REFINED_CANONICAL_BEGIN: explicit owner authorization, 613 only.
+          // The separate registration permission does not approve binding, publication, or F0-F9 changes.
+          const canonicalRegistrationChanges=['registrationPurpose','privateValidationTargetOnly','canonicalTargetRegistrationAllowed',
+            'canonicalTargetMustMatchExistingGame','registrationLedgerMustRemainSeparateFromActiveBindings',
+            'canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse'].map(k=>refinedKey+'.'+k);
+          if(changes.some(k=>canonicalRegistrationChanges.includes(k))){
+            const before=base.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules?.refinedModelPrivateRegistration;
+            const rule=head.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules?.refinedModelPrivateRegistration;
+            if(!before||!rule||base.version!==612||head.version!==613
+              ||!same(changes.slice().sort(),['version',...canonicalRegistrationChanges].sort())
+              ||!same(changedPaths,[policyPath])
+              ||execFileSync('git',['rev-parse',process.env.BASE_SHA+':'+policyPath],{encoding:'utf8'}).trim()!=='591524e90823cd00ec272902f1833e72abc36629'
+              ||execFileSync('git',['hash-object',policyPath],{encoding:'utf8'}).trim()!=='c08af214076233b6412c55387201daef2434d3c2')
+              throw Error('SECURITY_OWNER_REFINED_CANONICAL_EXACT_SCOPE_INVALID');
+            const expected=structuredClone(before);
+            expected.registrationPurpose='UNBOUND_PLATFORM_VALIDATION_ONLY';
+            expected.privateValidationTargetOnly=false;
+            for(const k of ['canonicalTargetRegistrationAllowed','canonicalTargetMustMatchExistingGame',
+              'registrationLedgerMustRemainSeparateFromActiveBindings','canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse'])expected[k]=true;
+            const reconstructed=structuredClone(head);
+            reconstructed.version=base.version;
+            reconstructed.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration=before;
+            if(!same(reconstructed,base)||!same(Object.entries(rule).sort(),Object.entries(expected).sort())
+              ||before.registrationPurpose!=='PRIVATE_PLATFORM_VALIDATION_ONLY'||before.privateValidationTargetOnly!==true
+              ||rule.activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden!==true
+              ||rule.originalAssetAndExistingAssetIdsPreserved!==true
+              ||rule.existingLockedF0F9SequenceUnchanged!==true||rule.freeExistingRouteOnly!==true)
+              throw Error('SECURITY_OWNER_REFINED_CANONICAL_INVARIANTS_FAIL');
+            for(const k of canonicalRegistrationChanges)approved.add(k);
+            console.log('SECURITY_OWNER_REFINED_CANONICAL_EXACT_REVIEW=PASS');
+          }
+          // OWNER_APPROVED_REFINED_CANONICAL_END
           const bad=changes.filter(key=>!approved.has(key)&&!webFlow.test(key)&&!ownerScope.test(key)&&!(focusChanged&&focusKeys.has(key))&&!designKeys.has(key)&&!(publicationChanged&&publicationKeys.has(key))&&!(localWebChatAdded&&(key==='localVibeWebChat'||key==='localVibeWebChat.existingPwaOwnerCommentReceiver'))&&!(localWebDevelopmentAdded&&key==='localVibeWebDevelopment'));
           if(!changes.length||changes.length>70||bad.length)throw new Error('SECURITY_AUTO_POLICY_UNAPPROVED_SCOPE:'+bad.join(','));
           const scope=head.ownerActiveDevelopmentScope20261009;

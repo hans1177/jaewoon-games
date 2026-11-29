@@ -699,3 +699,38 @@ test('owner refined model approval is limited to the exact reviewed private vali
   const missing=structuredClone(head);missing.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.requiredBeforePrivateRegistration.pop();
   assert.throws(()=>execute(missing),/INVARIANTS_FAIL/);
 });
+
+test('owner refined canonical registration authorization preserves all existing safeguards and exact policy scope',()=>{
+  const begin=securityWorkflow.indexOf('// OWNER_APPROVED_REFINED_CANONICAL_BEGIN');
+  const end=securityWorkflow.indexOf('// OWNER_APPROVED_REFINED_CANONICAL_END',begin);
+  assert.ok(begin>=0&&end>begin);
+  const code=securityWorkflow.slice(begin,end);
+  const refinedKey='assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration';
+  const policyPath='company-learning/platform-release-roadmap.json';
+  const base={version:612,finalDevelopmentLock:{status:'LOCKED'},assetProductionParallelContract:{companyGraphicsLibrary24h:{promotionRules:{refinedModelPrivateRegistration:{
+    registrationPurpose:'PRIVATE_PLATFORM_VALIDATION_ONLY',privateValidationTargetOnly:true,activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden:true,
+    originalAssetAndExistingAssetIdsPreserved:true,existingLockedF0F9SequenceUnchanged:true,freeExistingRouteOnly:true,requiredBeforePrivateRegistration:['all-existing-proof']
+  }}}}};
+  const head=structuredClone(base);head.version=613;
+  const rule=head.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration;
+  Object.assign(rule,{registrationPurpose:'UNBOUND_PLATFORM_VALIDATION_ONLY',privateValidationTargetOnly:false,canonicalTargetRegistrationAllowed:true,
+    canonicalTargetMustMatchExistingGame:true,registrationLedgerMustRemainSeparateFromActiveBindings:true,canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse:true});
+  const fields=['registrationPurpose','privateValidationTargetOnly','canonicalTargetRegistrationAllowed','canonicalTargetMustMatchExistingGame','registrationLedgerMustRemainSeparateFromActiveBindings','canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse'].map(k=>refinedKey+'.'+k);
+  const execute=(candidate,{changes=['version',...fields],changedPaths=[policyPath],beforeHash='591524e90823cd00ec272902f1833e72abc36629',afterHash='c08af214076233b6412c55387201daef2434d3c2'}={})=>{
+    const approved=new Set(['version']);
+    runInNewContext(code,{base,head:candidate,refinedKey,changes,changedPaths,policyPath,approved,structuredClone,
+      same:(a,b)=>JSON.stringify(a)===JSON.stringify(b),console:{log(){}},process:{env:{BASE_SHA:'base'}},
+      execFileSync:(cmd,args)=>{assert.equal(cmd,'git');return args[0]==='rev-parse'?beforeHash:afterHash}});
+    return fields.every(k=>approved.has(k));
+  };
+  assert.equal(execute(head),true);
+  assert.throws(()=>execute(head,{afterHash:'other'}),/EXACT_SCOPE_INVALID/);
+  assert.throws(()=>execute(head,{changedPaths:[policyPath,'.github/workflows/company-security-immune.yml']}),/EXACT_SCOPE_INVALID/);
+  for(const key of Object.keys(rule)){
+    const modified=structuredClone(head);const target=modified.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration;
+    target[key]=typeof target[key]==='boolean'?!target[key]:null;
+    assert.throws(()=>execute(modified),/INVARIANTS_FAIL/,key);
+  }
+  const changed=structuredClone(head);changed.finalDevelopmentLock.status='OPEN';
+  assert.throws(()=>execute(changed),/INVARIANTS_FAIL/);
+});
