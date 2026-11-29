@@ -58,6 +58,9 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
                 elif not str(m.get("source", "")).startswith("http") and m.get("license") != "PROJECT_ORIGINAL_ART": why = "출처 URL 없음"
                 elif not m.get("author"): why = "제작자(author) 없음"
         h = sha(p)
+        # [정밀 가공] 보관 후보가 실수로 inbox에 들어가도 미검증 등록을 막는다.
+        if not why and (m.get("refinementVersion") or m.get("registrationStatus") == "HOLD_VISUAL_FIT_QA"):
+            why = "MODEL_REFINEMENT_VISUAL_FIT_REVIEW_REQUIRED"
         # [재질 출처] 실제 등록기의 기존 CC0 원본·해시 조건을 정식 폴더 승격 전에 검사한다.
         # 오너 원화는 별도 검수 대상이며 이미 등록된 CC0 재질을 덮어쓰지 않는다.
         if not why and kind == "Materials":
