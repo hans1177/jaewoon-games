@@ -3982,6 +3982,7 @@ local function call(action, payload)
 			enemyName = lb.enemy,
 			enemyShipId = lb.enemyShipId,
 			enemyKind = lb.enemyKind,
+			escort = lb.escort and table.clone(lb.escort),
 			log = lb.log,
 			winner = lb.winner,
 			reason = lb.reason,
@@ -17316,6 +17317,7 @@ function RENDERERS.battle()
 			{ "smuggler", "무장 밀수선", "빠른 기동 · 사슬탄", "route" },
 			{ "supply", "적 무장 보급선", "느린 기동 · 응급 수리", "trade" },
 			{ "warship", "적 해군 전열함", "원거리 기동 · 강한 포격", "war" },
+			{ "escort", "상선 호위", "상선 내구가 소진되기 전 해적 격퇴", "trade" },
 		} do
 			table.insert(tiles, { icon = target[4], title = target[2], sub = target[3] .. " · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt", { kind = target[1] }) end })
 		end

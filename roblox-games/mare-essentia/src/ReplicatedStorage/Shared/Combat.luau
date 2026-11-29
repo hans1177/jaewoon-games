@@ -55,6 +55,12 @@ function Combat.maxHullDamage(f: Fighter, elapsed: number): number
 	return volleys * base * Combat.SIM.volley * Combat.SIM.skillMargin
 end
 
+-- 호위 상선은 적의 지속 포격에 노출된다. 서버·실시간 화면이 같은 규칙을 사용한다.
+Combat.ESCORT_HULL = 120
+function Combat.escortHull(elapsed: number): number
+	return math.max(0, Combat.ESCORT_HULL - math.floor(math.max(0, elapsed) / 10) * 8)
+end
+
 local RANGED_ROUNDS = 5
 local BOARDING_ROUNDS = 12
 local MAX_LOG = 60

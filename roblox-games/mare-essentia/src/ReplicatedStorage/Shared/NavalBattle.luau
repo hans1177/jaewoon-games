@@ -1083,6 +1083,9 @@ function NavalBattle.play(opts)
 	local enemyAsset = if opts.isBoss then "ship-pirate-large" elseif enemyDef then PLAYER_SHIP[opts.enemyShipId] or "ship-medium" else "ship-pirate-medium"
 	local enemyLength = if opts.isBoss then 54 elseif enemyDef then math.clamp(24 + enemyDef.hull * 0.08, 30, 54) else 40
 	local foe = newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
+	if opts.escort then
+		opts.escort.ship = newShip(PLAYER_SHIP[opts.escort.shipId] or "ship-medium", 38, me.pos + Vector3.new(-45, 0, 28), 0, nil, opts.escort.shipId)
+	end
 	-- 해적 호위선: 연출용 (싸움 결과에는 영향 없음)
 	local escorts = {}
 	local escortCount = if opts.isBoss or opts.cardOnly then 0 else 2
@@ -1229,6 +1232,16 @@ function NavalBattle.play(opts)
 	end
 	local meFill, mePct, meName = bar("L", "우리 배")
 	local foeFill, foePct = bar("R", opts.enemyName or "해적선")
+	if opts.escort then
+		local e = opts.escort
+		e.label = label(gui, string.format("상선 보호 %d/%d", e.hull, e.maxHull), 18, Color3.fromRGB(160, 235, 190), true)
+		e.label.AnchorPoint = Vector2.new(0.5, 0)
+		e.label.Position = UDim2.new(0.5, 0, 0, 80)
+		e.label.Size = UDim2.fromOffset(math.min(240, battleViewport.X - 32), 26)
+		e.label.BackgroundColor3 = Color3.fromRGB(24, 35, 39)
+		e.label.BackgroundTransparency = 0.2
+		e.label.ZIndex = 25
+	end
 	-- [함선 버프 표시] 기함 내구 막대의 아래쪽 3픽셀을 실제 스킬 남은 시간 표시로 쓴다.
 	local buffFill = Instance.new("Frame")
 	buffFill.Name = "ShipSkillBuffProgress"
@@ -6417,6 +6430,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				al.pos += forward(al.theta) * al.speed * dt
 			end
 
+			if opts.escort and opts.escort.hull > 0 then
+				local sh = opts.escort.ship
+				local slot = me.pos + CFrame.Angles(0, -me.theta, 0):VectorToWorldSpace(Vector3.new(-45, 0, 28))
+				local dv = slot - sh.pos
+				if dv.Magnitude > 1 then steerToward(sh, math.atan2(dv.Z, dv.X), dt, 1.5) end
+				sh.speed = math.min(18, dv.Magnitude * 1.1)
+				sh.pos += forward(sh.theta) * sh.speed * dt
+			end
 			-- 적선: 우리 배와 거리를 유지하며 옆면을 대려고 맴돈다
 			local toMe = me.pos - foe.pos
 			local dist = toMe.Magnitude
@@ -6488,6 +6509,18 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local d = (foe.pos - me.pos).Magnitude
 				if d < 45 then CH.flash("melee") end
 				if RT and not rt.ended then
+					if opts.escort then
+						local e = opts.escort
+						local hp = Combat.escortHull(now - rt.start)
+						if hp < e.hull then
+							e.hull = hp
+							e.ship.hp = hp / e.maxHull
+							e.label.Text = string.format("상선 보호 %d/%d", hp, e.maxHull)
+							e.label.TextColor3 = if hp <= 40 then Color3.fromRGB(255, 120, 95) else Color3.fromRGB(160, 235, 190)
+							shoot(foe.pos, e.ship.pos, nil)
+							if hp == 0 then rtFinish("draw", "stalemate"); subtitle.Text = "호위 상선 침몰! 작전 실패" end
+						end
+					end
 					-- 내 포격: 사정거리 안에서 배의 옆면이 적선을 향할 때 나간다. 적이 움직인 만큼 빗나갈 수 있다.
 					local fwdv = forward(me.theta)
 					local toFoe = foe.pos - me.pos
@@ -6959,6 +6992,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local seaMood = if opts.cardOnly then "card" else (folder:GetAttribute("NavalWeatherMode") or "clear")
 			poseShip(me, now, meSink, seaMood)
 			poseShip(foe, now, foeSink, seaMood)
+			if opts.escort then poseShip(opts.escort.ship, now, if opts.escort.hull <= 0 then { k = 1, side = 1 } else nil, seaMood) end
 			updateCrews(now)
 			for _, e in escorts do
 				poseShip(e, now, nil, seaMood)
