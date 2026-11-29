@@ -538,6 +538,18 @@ class Builder:
    }[self.faction]
    self.sphere([x,d+B*.49,z],[B*v for v in lantern],'window' if self.id!='flying_dutchman' else 'ghost',2)
    self.beam([x,d+B*.59,z],[x,d+B*.64,z],B*.026,'bronze' if self.refit and self.e['stage']<=2 else 'gold')
+   if self.refit and self.id=='mist_seeker':
+    # 안개 해도 탐사선: 기존 랜턴의 세로 보호틀과 후방 가로 차양.
+    for a in range(4):
+     th=a*math.tau/4;xx=x+B*.09*math.cos(th);zz=z+B*.09*math.sin(th)
+     self.beam([xx,d+B*.39,zz],[xx,d+B*.59,zz],B*.012,'bronze',6)
+    self.path([[x-B*.105,d+B*.59,z],[x,d+B*.67,z],[x+B*.105,d+B*.59,z]],B*.017,'darkwood',7)
+   elif self.refit and self.id=='atlantis_carrier':
+    # 아틀란티스 기함: 기존 후미 랜턴을 감싸는 청록 수정과 금속 지지대.
+    for a in range(4):
+     th=a*math.tau/4;xx=x+B*.11*math.cos(th);zz=z+B*.11*math.sin(th)
+     self.path([[xx,d+B*.36,zz],[xx,d+B*.50,zz],[x,d+B*.64,z]],B*.017,'gold',7)
+    self.sphere([x,d+B*.49,z],[B*.078,B*.105,B*.078],'turquoise',1 if self.mobile else 2)
   # 선수상: 끝에 오목 곡선 + 머리 장식
   if self.form not in ('reed','low','turtle','outrigger'):
    if self.refit:
@@ -554,6 +566,23 @@ class Builder:
     if self.e['stage']==1:trim='wood'
     self.path([[L*(.41+i*.015),d+B*(.12+rise*i/7),0] for i in range(8)],B*.032,trim,8)
     self.sphere([L*.515,d+B*(.12+rise),0],[B*v for v in head],trim,2)
+    # 기존 선수상과 동일 역할·위치에서 선박별 고유 형태를 가공한다.
+    if self.id=='mist_seeker':
+     # 둥근 탐사 렌즈와 청동 보호테: 판정이나 광원 추가 없이 외형만.
+     xx=L*.50;yy=d+B*.24
+     self.path([[xx,yy+B*.10*math.sin(t),B*.10*math.cos(t)] for t in np.linspace(0,math.tau,13 if self.mobile else 21)],B*.014,'bronze',7)
+     self.sphere([xx,yy,0],[B*.034,B*.075,B*.075],'ghost',1 if self.mobile else 2)
+    elif self.id=='lemuria_scout':
+     # 바람을 읽는 쌍날개형 선수 장식. 방향타/돛 판정에는 영향 없음.
+     for side in (-1,1):
+      self.path([[L*.46,d+B*.18,0],[L*.49,d+B*.29,side*B*.085],[L*.515,d+B*.35,side*B*.14]],B*.024,'gold',8)
+      self.path([[L*.47,d+B*.20,side*B*.035],[L*.50,d+B*.26,side*B*.09],[L*.515,d+B*.29,side*B*.14]],B*.014,'turquoise',6)
+    elif self.id=='atlantis_carrier':
+     # 고대 해양 문명의 삼지형 선수상: 기존 중심부와 금장 측면 지지대.
+     for side in (-1,1):
+      self.path([[L*.46,d+B*.17,0],[L*.49,d+B*.22,side*B*.085],[L*.515,d+B*.34,side*B*.10]],B*.023,'gold',8)
+      self.sphere([L*.515,d+B*.34,side*B*.10],[B*.028,B*.047,B*.026],'turquoise',1)
+     self.beam([L*.50,d+B*.22,0],[L*.515,d+B*.39,0],B*.028,'lightgold',8,r2=B*.017)
    else:
     self.path([[L*(.41+i*.015),d+B*(.12+.06*i/5),0] for i in range(8)],B*.032,'gold',8)
     self.sphere([L*.51,d+B*.22,0],[B*.07,B*.065,B*.07],'gold',2)
@@ -1177,7 +1206,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
