@@ -209,7 +209,7 @@ local UI_BRASS_DARK = Color3.fromRGB(111, 76, 39)
 local AMOUNTS = { 1, 5, 10 }
 local TABS = {
 	{ id = "board", name = "의뢰 받기" },
-	{ id = "quest", name = "진행 일지" },
+	{ id = "quest", name = "의뢰 일지" },
 	{ id = "route", name = "항해" },
 	{ id = "trade", name = "교역" },
 	{ id = "market", name = "거래소·우편" },
@@ -219,7 +219,7 @@ local TABS = {
 	{ id = "recruit", name = "동료 영입" },
 	{ id = "scholar", name = "지식 보고" },
 	{ id = "yard", name = "조선소" },
-	{ id = "codex", name = "지식 카드" },
+	{ id = "codex", name = "지식 도감" },
     { id = "encyclopedia", name = "백과사전" },
 	{ id = "tech", name = "연구" },
 	{ id = "map", name = "지도" },
@@ -231,15 +231,15 @@ local TABS = {
 }
 
 -- 시설별 창: 건물에 들어가면 그 시설의 탭만 열린다
--- [메뉴 5묶음 · 2026-11-28 오너 지시: 직관·편의 완전 재배치] 탭 20개를 하는 일 기준 5묶음으로 모은다.
+-- [메뉴 5묶음 · 2026-11-28 오너 지시: 직관·편의 완전 재배치] 기존 기능 20개를 16개 노출 탭과 5묶음으로 모은다. 도감·동료·의뢰·항해는 중복 탭을 통합한다.
 -- 하단 버튼 5개(항해·교역·모험·성장·기록)로 어디서든 열고, 3D 건물에 들어가면 그 건물 탭이 먼저 열린다.
 -- 같은 묶음 안의 탭은 위쪽 가로 탭으로 바로 옮겨 다닌다. 저장·서버 동작은 그대로.
 local GROUPS = {
-	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "map", "diplomacy" } },
+	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "diplomacy" } },
 	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
-	{ name = "모험", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "board", "quest", "explore", "battle", "war", "gwent" } },
-	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "recruit", "tech" } },
-	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "scholar", "codex", "encyclopedia" } },
+	{ name = "모험", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "quest", "explore", "battle", "war", "gwent" } },
+	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "tech" } },
+	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "scholar", "codex" } },
 }
 -- 건물(시설) 단위 이름·담당자·초상은 예전 시설표를 그대로 쓴다.
 H.FACILITY_GROUPS = {
@@ -259,6 +259,10 @@ function H.facilityOf(tabId)
 	return H.FACILITY_GROUPS[1]
 end
 local function groupOf(tabId)
+	if tabId == "encyclopedia" then tabId = "codex"
+	elseif tabId == "recruit" then tabId = "crew"
+	elseif tabId == "board" then tabId = "quest"
+	elseif tabId == "map" then tabId = "route" end
 	for _, g in GROUPS do
 		if table.find(g.tabs, tabId) then
 			return g
@@ -564,41 +568,146 @@ end
 -- 화면에 남아 있는 큰 입체 표본만 최대 10개까지 회전시킨다.
 local itemMotion = {}
 local itemMotionConn
-local function addItemMotion(entry)
-	if #itemMotion >= 10 then return end
-	entry.phase = (#itemMotion * 1.7) % 6.28
-	entry.manualTurn = 0
-	entry.gui.Active = true
-	local dragging, lastX = false, 0
-	entry.gui.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-			dragging = true
-			lastX = input.Position.X
-		end
-	end)
-	entry.gui.InputChanged:Connect(function(input)
-		if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
-			entry.manualTurn += (input.Position.X - lastX) * 0.018
-			lastX = input.Position.X
-		end
-	end)
-	entry.gui.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
-	end)
-	table.insert(itemMotion, entry)
-	if itemMotionConn then return end
-	itemMotionConn = game:GetService("RunService").RenderStepped:Connect(function()
-		local t = os.clock()
-		for i = #itemMotion, 1, -1 do
-			local e = itemMotion[i]
-			if not e.gui.Parent or not e.gui:IsDescendantOf(game) then
-				table.remove(itemMotion, i)
-			elseif e.gui.AbsoluteSize.X > 0 then
-				local a = t * 0.35 + e.phase + (e.manualTurn or 0)
-				e.model:PivotTo(CFrame.new(e.center) * CFrame.Angles(0, a, 0) * CFrame.new(-e.center) * e.base)
+H.itemPreviewPending = {}
+-- [메뉴 정지 표본] 재구성 때만 짧게 보관한다. 실제 항해·전투 모델은 대상이 아니다.
+H.itemPreviewLive = {}
+H.itemPreviewPool = {}
+H.itemPreviewPoolWeight = 0
+function H.recycleItemPreviews(root)
+	for icon, entry in H.itemPreviewLive do
+		if icon:IsDescendantOf(root) then
+			H.itemPreviewLive[icon] = nil
+			if entry.model.Parent and entry.model:IsDescendantOf(icon) and entry.template.Parent
+				and #H.itemPreviewPool < 8 and H.itemPreviewPoolWeight + entry.weight <= 256 then
+				entry.model.Parent = nil
+				table.insert(H.itemPreviewPool, entry)
+				H.itemPreviewPoolWeight += entry.weight
+				-- 재사용된 항목의 이전 만료 콜백이 새 소유권을 건드리지 않도록 새 기록을 매번 만든다.
+				entry.expiry = task.delay(5, function()
+					entry.expiry = nil
+					local index = table.find(H.itemPreviewPool, entry)
+					if not index then return end
+					table.remove(H.itemPreviewPool, index)
+					H.itemPreviewPoolWeight -= entry.weight
+					entry.model:Destroy()
+				end)
 			end
 		end
-		if #itemMotion == 0 and itemMotionConn then
+	end
+end
+function H.itemPreviewVisible(gui)
+	local pos, size = gui.AbsolutePosition, gui.AbsoluteSize
+	local left, top, right, bottom = pos.X, pos.Y, pos.X + size.X, pos.Y + size.Y
+	local visible = size.X > 0 and size.Y > 0
+	local node = gui
+	while visible and node do
+		if node:IsA("GuiObject") then
+			if not node.Visible then visible = false; break end
+			if node:IsA("ScrollingFrame") or node.ClipsDescendants then
+				local p = node.AbsolutePosition
+				local s = if node:IsA("ScrollingFrame") then node.AbsoluteWindowSize else node.AbsoluteSize
+				left, top = math.max(left, p.X), math.max(top, p.Y)
+				right, bottom = math.min(right, p.X + s.X), math.min(bottom, p.Y + s.Y)
+				visible = right > left and bottom > top
+			end
+		elseif node:IsA("LayerCollector") and not node.Enabled then
+			visible = false
+		end
+		node = node.Parent
+	end
+	local camera = workspace.CurrentCamera
+	if camera then
+		local screen = camera.ViewportSize
+		visible = visible and right > 0 and bottom > 0 and left < screen.X and top < screen.Y
+	end
+	return visible
+end
+local function addItemMotion(entry)
+	local pending = entry.load ~= nil
+	local entries = if pending then H.itemPreviewPending else itemMotion
+	if not pending then
+		if #itemMotion >= 10 then return end
+		entry.phase = (#itemMotion * 1.7) % 6.28
+		entry.manualTurn = 0
+		entry.manualDirty = false
+		entry.gui.Active = true
+		local dragging, lastX = false, 0
+		entry.gui.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				dragging = true
+				lastX = input.Position.X
+			end
+		end)
+		entry.gui.InputChanged:Connect(function(input)
+			if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+				entry.manualTurn += (input.Position.X - lastX) * 0.018
+				entry.manualDirty = true
+				lastX = input.Position.X
+			end
+		end)
+		entry.gui.InputEnded:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+		end)
+	end
+	table.insert(entries, entry)
+	-- 닫힌 메뉴의 회전 슬롯과 지연 로딩 참조를 즉시 반환한다.
+	entry.destroyConnection = entry.gui.Destroying:Connect(function()
+		local index = table.find(entries, entry)
+		if index then table.remove(entries, index) end
+		if #itemMotion == 0 and #H.itemPreviewPending == 0 and itemMotionConn then
+			itemMotionConn:Disconnect()
+			itemMotionConn = nil
+		end
+	end)
+	if itemMotionConn then return end
+	local touch = game:GetService("UserInputService").TouchEnabled
+	local motionSettings = game:GetService("GuiService")
+	local elapsed, loadElapsed = 0, 0
+	itemMotionConn = game:GetService("RunService").RenderStepped:Connect(function(dt)
+		elapsed += dt
+		loadElapsed += dt
+		-- 터치 기기는 자동 회전 갱신 빈도를 줄인다.
+		local autoDue = not touch or elapsed >= 1 / 30
+		local step = if autoDue then math.min(elapsed, 0.1) else 0
+		if autoDue then elapsed = 0 end
+		local reduced = motionSettings.ReducedMotionEnabled
+		for i = #itemMotion, 1, -1 do
+			local e = itemMotion[i]
+			if not e.gui.Parent or not e.gui:IsDescendantOf(game) or not e.model.Parent then
+				table.remove(itemMotion, i)
+			elseif autoDue or e.manualDirty then
+				e.manualDirty = false
+				local visible = H.itemPreviewVisible(e.gui)
+				if visible then
+					if autoDue and not reduced then e.phase += step * 0.35 end
+					local a = e.phase + (e.manualTurn or 0)
+					if e.lastAngle ~= a then
+						e.lastAngle = a
+						e.model:PivotTo(CFrame.new(e.center) * CFrame.Angles(0, a, 0) * CFrame.new(-e.center) * e.base)
+					end
+				end
+			end
+		end
+		-- 화면에 들어온 목록 표본만 한 번에 최대 두 개씩 복제한다.
+		if loadElapsed >= 1 / 15 and #H.itemPreviewPending > 0 then
+			loadElapsed = 0
+			local index, loaded = 1, 0
+			while index <= #H.itemPreviewPending and loaded < 2 do
+				local e = H.itemPreviewPending[index]
+				if not e.gui.Parent then
+					table.remove(H.itemPreviewPending, index)
+					e.destroyConnection:Disconnect()
+				elseif e.gui:IsDescendantOf(game) and H.itemPreviewVisible(e.gui) then
+					table.remove(H.itemPreviewPending, index)
+					e.destroyConnection:Disconnect()
+					loaded += 1
+					e.load()
+				else
+					index += 1
+				end
+			end
+		end
+		if #itemMotion == 0 and #H.itemPreviewPending == 0 and itemMotionConn then
 			itemMotionConn:Disconnect()
 			itemMotionConn = nil
 		end
@@ -694,7 +803,7 @@ function H.hasIconArt(key)
 	if r and H.reserveIconAtlas[r[1]] ~= nil then return true end
 	return H.facilityIconAtlas ~= nil and H.facilityIconCells[key] ~= nil
 end
-local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, portraitOffset, shipRefit)
+local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, portraitOffset, shipRefit, deferPreview)
 	local reserve = if kind == "FacilityArt" then H.reserveIconCells[asset] else nil
 	local reserveAtlas = reserve and H.reserveIconAtlas[reserve[1]]
 	local atlas = if reserveAtlas then reserveAtlas else H.facilityIconAtlas
@@ -956,32 +1065,59 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		if wash then wash:Destroy() end
 	end
 	vf.LightDirection = Vector3.new(-0.8, -1.6, -0.55).Unit
-	local cam = Instance.new("Camera")
-	cam.FieldOfView = 35
-	cam.Parent = vf
-	vf.CurrentCamera = cam
-	local world = Instance.new("WorldModel")
-	world.Name = "Display"
-	world.Parent = vf
+	-- 미등록 표본은 원화만 표시하고 실제 모델이 준비될 때 카메라와 월드를 만든다.
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 	local group = kind and lib and lib:FindFirstChild(kind)
 	local currentModel, readyConnection, fallback = nil, nil, nil
+	local queued = false
+	local lazy = deferPreview and px < 144 and not shipRefit and (kind == "Cargo" or kind == "Naval")
 
 	-- [모델 적용] 등록된 실제 모델의 메시·텍스처를 유지하며 복제한다.
-	local function showRegisteredModel(template)
+	local function showRegisteredModel(template, visibleReady)
 		if currentModel or not template or not template:IsA("Model") or not template:FindFirstChildWhichIsA("BasePart", true) then
 			return false
 		end
-		local model = template:Clone()
-		for _, part in model:GetDescendants() do
-			if part:IsA("BasePart") then
-				part.Anchored = true
-				if tint and part:IsA("MeshPart") then part.Color = tint end
+		if lazy and not visibleReady then
+			if not queued then
+				queued = true
+				addItemMotion({ gui = vf, load = function()
+					queued = false
+					showRegisteredModel(group and group:FindFirstChild(asset), true)
+				end })
+			end
+			return false
+		end
+		local model, weight
+		if lazy then
+			for i = #H.itemPreviewPool, 1, -1 do
+				local cached = H.itemPreviewPool[i]
+				if cached.template == template and cached.tint == tint then
+					table.remove(H.itemPreviewPool, i)
+					H.itemPreviewPoolWeight -= cached.weight
+					if cached.expiry then task.cancel(cached.expiry); cached.expiry = nil end
+					model, weight = cached.model, cached.weight
+					break
+				end
+			end
+		end
+		if not model then
+			model = template:Clone()
+			local descendants = model:GetDescendants()
+			weight = #descendants + 1
+			for _, part in descendants do
+				if part:IsA("BasePart") then
+					part.Anchored = true
+					if tint and part:IsA("MeshPart") then part.Color = tint end
+				end
 			end
 		end
 		if kind == "Naval" and shipRefit then
 			ShipsData.applyRefitAppearance(model, shipRefit.id, shipRefit.cannonId, shipRefit.plating, Color3.fromRGB)
 		end
+		local cam = Instance.new("Camera")
+		cam.FieldOfView = 35
+		local world = Instance.new("WorldModel")
+		world.Name = "Display"
 		model.Parent = world
 		local cf, size = model:GetBoundingBox()
 		local radius = math.max(size.Magnitude * 0.5, 0.1)
@@ -1012,7 +1148,15 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 			end
 			cam.CFrame = CFrame.lookAt(cf.Position + direction * reach, cf.Position)
 		end
+		-- 모델·카메라 구성이 끝난 뒤 한 번만 화면에 연결한다.
+		cam.Parent = vf
+		vf.CurrentCamera = cam
+		world.Parent = vf
 		currentModel = model
+		if lazy and weight <= 256 then
+			H.itemPreviewLive[vf] = { model = model, template = template, tint = tint, weight = weight }
+			vf.Destroying:Connect(function() H.itemPreviewLive[vf] = nil end)
+		end
 		if fallback then fallback:Destroy(); fallback = nil end
 		if readyConnection then readyConnection:Disconnect(); readyConnection = nil end
 		-- [모바일 성능] 작은 거래 카드(96px 포함)는 정지 표본, 큰 전시장(144px 이상)만 회전한다.
@@ -1070,8 +1214,21 @@ end
 -- 줄(row) 왼쪽에 아이콘을 붙이고 글자 상자를 오른쪽으로 민다
 local function withIcon(row, kind, asset, tint, px, portraitOffset, shipRefit)
 	local previous = row:FindFirstChild("RowIcon")
-	if previous then previous:Destroy() end
-	local icon = modelIcon(row, kind, asset, tint, px, nil, nil, portraitOffset, shipRefit)
+	-- 같은 행의 동일 표본은 복제하지 않는다. 강화 외형은 기존 재생성 경로를 유지한다.
+	local reuse = previous and not shipRefit and previous:GetAttribute("IconReuse") == true
+		and previous:GetAttribute("IconKind") == kind and previous:GetAttribute("IconAsset") == asset
+		and previous:GetAttribute("IconTint") == tint and previous:GetAttribute("IconPx") == px
+		and previous:GetAttribute("IconPortraitOffset") == portraitOffset
+	if previous and not reuse then previous:Destroy() end
+	local icon = if reuse then previous else modelIcon(row, kind, asset, tint, px, nil, nil, portraitOffset, shipRefit, true)
+	if not reuse then
+		icon:SetAttribute("IconReuse", not shipRefit)
+		icon:SetAttribute("IconKind", kind)
+		icon:SetAttribute("IconAsset", asset)
+		icon:SetAttribute("IconTint", tint)
+		icon:SetAttribute("IconPx", px)
+		icon:SetAttribute("IconPortraitOffset", portraitOffset)
+	end
 	icon.Name = "RowIcon"
 	icon.Position = UDim2.new(0, 8, 0.5, -px / 2)
 	local box = row:FindFirstChild("RowText")
@@ -1085,15 +1242,16 @@ local function withIcon(row, kind, asset, tint, px, portraitOffset, shipRefit)
 end
 
 -- [가죽 장정의 양피지 버튼] 재질·음각·손으로 찍힌 황동 리벳. 클릭·활성/비활성 로직 보존.
-local function mkButton(parent, text, color, size, onClick, enabled)
+local function mkButton(parent, text, color, size, onClick, enabled, selectedOption)
 	local b = Instance.new("TextButton")
 	b.Text = text
 	b.Size = size
 	local active = enabled ~= false
-	local highlighted = color == COLORS.gold or color == UI_BRASS
+	local highlighted = active and (selectedOption == true or color == COLORS.gold or color == UI_BRASS)
+	b:SetAttribute("SelectedMenuOption", selectedOption == true)
 	local danger = active and color == COLORS.red
 	local good = active and color == COLORS.green
-	local travel = active and color == COLORS.blue
+	local travel = active and color == COLORS.blue and selectedOption ~= true
 	local back = active and color == COLORS.leather
 	-- [장정 색채] 실행은 황동, 선택·확인은 양피지, 돌아가기는 가죽, 위험은 붉은 인주.
 	-- 기존 color 식별값은 행동 의미 구분에만 사용하고 파랑·초록 단색 채움은 없앤다.
@@ -1107,7 +1265,7 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 		else Color3.fromRGB(232, 211, 174)
 	b.TextColor3 = if active then inkTint else Color3.fromRGB(97, 93, 89)
 	b.Font = Enum.Font.GothamBold
-	b.TextSize = if size.Y.Offset >= 48 then math.clamp(math.floor(size.Y.Offset * 0.40), 20, 22) else math.clamp(math.floor((size.Y.Offset > 0 and size.Y.Offset or 40) * 0.37), 14, 20)
+	b.TextSize = if size.Y.Offset >= 48 then math.clamp(math.floor(size.Y.Offset * 0.40), 20, 22) else math.clamp(math.floor((size.Y.Offset > 0 and size.Y.Offset or 40) * 0.37), 16, 20)
 	b.TextWrapped = true
 	-- [모바일 실제 입력] 장식용 종이·황동 테두리가 클릭을 가리지 않도록 버튼이 카드보다 앞에서 입력을 받는다.
 	b.AutoButtonColor = active
@@ -1168,7 +1326,7 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 			elseif good then H.TONE.good
 			elseif travel then groupOf(currentTab).accent
 			elseif back then Color3.fromRGB(205, 163, 93) else INK_EDGE
-		edge.Thickness = if highlighted or danger or good or travel then 2.3 else 1.6
+		edge.Thickness = if selectedOption == true then 3 elseif highlighted or danger or good or travel then 2.3 else 1.6
 		edge.Transparency = if active then 0.02 else 0.4
 		edge.Parent = b
 		-- 깊이를 주는 안쪽 인쇄 테두리
@@ -1201,6 +1359,19 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 		mark.Parent = b
 		mark.Visible = not buttonArt and (size.X.Scale > 0 or size.X.Offset >= 60)
 		corner(mark, 2)
+		-- 선택은 실행 버튼의 금색과 구분한다. 기존 시설 탭의 하단 표식 규격을 재사용한다.
+		if selectedOption ~= nil then
+			local rule = Instance.new("Frame")
+			rule.Name = "SelectedOptionRule"
+			rule.BackgroundColor3 = UI_BRASS_DARK
+			rule.BorderSizePixel = 0
+			rule.Position = UDim2.new(0, 8, 1, -4)
+			rule.Size = UDim2.new(1, -16, 0, 3)
+			rule.ZIndex = b.ZIndex + 3
+			rule.Active = false
+			rule.Visible = active and selectedOption == true
+			rule.Parent = b
+		end
 		-- 눌림 표시는 기존 테두리 안에서만 바꾼다. 크기·입력 영역·원화는 유지한다.
 		if active and parent ~= H.tabStrip then
 			local normalEdgeColor, normalThickness = edge.Color, edge.Thickness
@@ -1231,7 +1402,7 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 		corner(rivet, 3)
 		-- 인쇄 글자가 실제 종이 텍스처 아래로 가라앉지 않도록 별도 잉크 층을 둔다.
 		-- TextButton.Text 자체는 그대로 유지해 기존 상태 변경과 접근성을 보존한다.
-		if grain then
+		if grain or parent == H.tabStrip then
 			b.TextTransparency = 1
 			local caption = Instance.new("TextLabel")
 			caption.Name = "PrintedCaption"
@@ -1551,6 +1722,16 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		elseif it.btn then
 			local b = mkButton(tile, it.btn, it.color or COLORS.gold, UDim2.new(1, -16, 0, buttonHeight), it.onClick, on)
 			b.Position = UDim2.new(0, 8, 1, -buttonHeight - 8)
+			cardLayout.firstButton = b
+		end
+		for _, button in { cardLayout.firstButton, cardLayout.secondButton } do
+			local caption = button:FindFirstChild("PrintedCaption") or button
+			caption.TextTruncate = Enum.TextTruncate.None
+			caption.TextScaled = true
+			local limit = Instance.new("UITextSizeConstraint")
+			limit.MinTextSize = 17
+			limit.MaxTextSize = button.TextSize
+			limit.Parent = caption
 		end
 	end
 	grid.Parent = parent
@@ -2681,7 +2862,7 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 		caption.Position = UDim2.fromOffset(0, 53)
 		caption.Size = UDim2.new(1, 0, 0, 19)
 		caption.Font = Enum.Font.GothamBold
-		caption.TextSize = 14
+		caption.TextSize = 15
 		caption.TextWrapped = false
 		caption.ZIndex = 3
 		caption.TextColor3 = Color3.fromRGB(255, 244, 214)
@@ -4010,7 +4191,7 @@ do
 				if caption and caption:IsA("TextLabel") then
 					caption.Position = UDim2.fromOffset(0, CH - 23)
 					caption.Size = UDim2.new(1, 0, 0, 19)
-					caption.TextSize = if CW < 52 then 11 else 13
+					caption.TextSize = if CW < 52 then 13 else 15
 				end
 			end
 		end
@@ -4217,6 +4398,7 @@ menuToggle:GetPropertyChangedSignal("Visible"):Connect(function()
 end)
 
 function H.clearContent()
+	H.recycleItemPreviews(content)
 	for _, child in content:GetChildren() do
 		if not child:IsA("UIListLayout") then
 			child:Destroy()
@@ -4398,9 +4580,11 @@ local function call(action, payload)
 		message, messageOk = result.message, result.ok
 	end
 	-- 서버 상태 로드가 끝날 때 제목 화면만 한 번 만들고, 실제 게임 창은 이어하기에서 구성한다.
+	-- render가 새 시설 본문을 생성했다면 이미 최신 응답으로 그렸으므로 다시 만들지 않는다.
+	local existingFacilityRefresh = tradeHallRefresh
 	if not startupStateRequest then render() end
-	if tradeHallRefresh then
-		tradeHallRefresh()
+	if existingFacilityRefresh and tradeHallRefresh == existingFacilityRefresh then
+		existingFacilityRefresh()
 	end
 	if H.cabinRefresh then
 		H.cabinRefresh()
@@ -6472,17 +6656,31 @@ function H.walletBar(mode)
 				if sy.field then "응급 수리" else "선체 수리", H.commas(sy.repairTotal or 0)),
 				COLORS.green, UDim2.fromOffset(88, 48), function() call("Repair") end, true))
 		end
+		for _, button in buttons do
+			local printed = button:FindFirstChild("PrintedCaption") or button
+			printed.TextScaled = true
+			printed.TextTruncate = Enum.TextTruncate.None
+			local limit = Instance.new("UITextSizeConstraint")
+			limit.MinTextSize = 17
+			limit.MaxTextSize = button.TextSize
+			limit.Parent = printed
+		end
+		local lastWidth
 		local function fitWallet()
 			local width = f.AbsoluteSize.X
-			if width <= 0 then return end
+			if width <= 0 or width == lastWidth then return end
+			lastWidth = width
 			local compact = width < 430
 			caption.Visible = not compact
 			local begin = if compact then 0 else 0.28
+			local columns = if #buttons > 1 and width * (1 - begin) / #buttons < 174 then 1 else #buttons
+			local rows = math.ceil(#buttons / columns)
+			local height = rows * 54 + 2
+			if f.Size.Y.Offset ~= height then f.Size = UDim2.new(1, -6, 0, height) end
 			for i, button in buttons do
 				button.AnchorPoint = Vector2.zero
-				button.Position = UDim2.new(begin + (i - 1) * (1 - begin) / #buttons, 5, 0, 4)
-				button.Size = UDim2.new((1 - begin) / #buttons, -10, 0, 48)
-				button.TextSize = 16
+				button.Position = UDim2.new(begin + ((i - 1) % columns) * (1 - begin) / columns, 5, 0, 4 + math.floor((i - 1) / columns) * 54)
+				button.Size = UDim2.new((1 - begin) / columns, -10, 0, 48)
 			end
 		end
 		f:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitWallet)
@@ -6506,6 +6704,7 @@ function H.statStrip(items)
 		lay.SortOrder = Enum.SortOrder.LayoutOrder
 		lay.Parent = strip
 		local metricLabels = {}
+		local hasProgress = false
 		for i, it in items do
 			local chip = Instance.new("Frame")
 			chip.LayoutOrder = i
@@ -6552,6 +6751,7 @@ function H.statStrip(items)
 			local used, capacity = string.match(tostring(it[2]), "^(%d+)%s*/%s*(%d+)$")
 			local maximum = tonumber(capacity) or 0
 			if used and maximum > 0 then
+				hasProgress = true
 				local track = Instance.new("Frame")
 				track.Name = "MenuMetricTrack"
 				track.BackgroundColor3 = Color3.fromRGB(178, 151, 112)
@@ -6595,7 +6795,7 @@ function H.statStrip(items)
 			local cols = math.clamp(math.floor((width + 6) / 156), 1, #items)
 			local rows = math.ceil(#items / cols)
 			local cellWidth = (width - (cols - 1) * 6) / cols
-			local titleHeight = 44
+			local titleHeight = 24
 			local valueHeight = 32
 			for _, pair in metricLabels do
 				local title = pair.title
@@ -6605,12 +6805,14 @@ function H.statStrip(items)
 				valueHeight = math.max(valueHeight, math.ceil(measured.Y) + 4)
 			end
 			local valueTop = titleHeight + 12
-			local cellHeight = math.max(118, valueTop + valueHeight + 24)
+			-- 진행 막대 없는 지표의 하단 빈 공간은 예약하지 않는다.
+			local bottomReserve = if hasProgress then 24 else 8
+			local cellHeight = math.max(84, valueTop + valueHeight + bottomReserve)
 			for _, pair in metricLabels do
 				pair.title.Size = UDim2.new(1, pair.title.Size.X.Offset, 0, titleHeight)
 				pair.divider.Position = UDim2.fromOffset(8, titleHeight + 7)
 				pair.value.Position = UDim2.fromOffset(8, valueTop)
-				pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + 24))
+				pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + bottomReserve))
 			end
 			lay.CellSize = UDim2.new(1 / cols, -6 * (cols - 1) / cols, 0, cellHeight)
 			local height = rows * cellHeight + (rows - 1) * 6
@@ -6736,11 +6938,11 @@ function RENDERERS.harbor()
 				H.harborPage = item[2]
 				content.CanvasPosition = Vector2.zero
 				render()
-			end, true)
+			end, true, page == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
 			button:SetAttribute("SelectedSection", page == item[2])
-			button.TextSize = 16
+			button.TextSize = 17
 			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
 				local decoration = button:FindFirstChild(name)
 				if decoration then decoration.Visible = false end
@@ -6763,7 +6965,7 @@ function RENDERERS.harbor()
 			caption.AutomaticSize = Enum.AutomaticSize.None
 			caption.Position = UDim2.fromOffset(3, if icon then (if overview then 47 else 33) else 10)
 			caption.Size = UDim2.new(1, -6, 0, if overview then 20 else 23)
-			caption.TextSize = 16
+			caption.TextSize = 17
 			caption.TextXAlignment = Enum.TextXAlignment.Center
 			caption.TextTruncate = Enum.TextTruncate.AtEnd
 			caption.ZIndex = button.ZIndex + 2
@@ -6777,10 +6979,13 @@ function RENDERERS.harbor()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
+		local lastColumns
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, 6)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local rows = math.ceil(6 / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, cellHeight)
 			local height = rows * cellHeight + (rows - 1) * 4
@@ -6792,13 +6997,22 @@ function RENDERERS.harbor()
 	end)
 	if page == "overview" or page == "depart" then H.walletBar("harbor") end
 	-- [항구 수요·산업] 특산/수요/발전의 실측 항목을 한눈에 확인.
-	if page == "overview" or page == "trade" then H.statStrip({
+	if page == "overview" then H.statStrip({
 		{ "지역 특산", tostring(#(h.produces or {})) .. "종", tone = "good" },
 		{ "항구 수요", tostring(#(h.demands or {})) .. "종", tone = "key" },
 		{ "항구 발전", tostring(h.level) .. "단계", tone = "key" },
 	}) end
 	-- [교역 재미] 상회 등급·축제 예고·라이벌 상단·희귀 화물·신상품 열풍
 	if page == "trade" then
+	add(function()
+		return mkRow(content, "현지 교역 시세", "특산·수요·재고·실제 매입가와 판매가는 교역소에서 확인해요.", {
+			{ text = "교역소", color = COLORS.gold, onClick = function() openTab("trade") end },
+		}, 84)
+	end)
+	if view.news and #view.news > 0 then
+		add(function() return mkHeader(content, "시장 소식") end)
+		add(function() return mkLabel(content, table.concat(view.news, "\n"), 16, COLORS.gold, true) end)
+	end
 	local tf = view.tradeFun
 	if tf then
 		add(function() return mkHeader(content, "교역 소식") end)
@@ -6881,8 +7095,8 @@ function RENDERERS.harbor()
 		add(function() return mkHeader(content, "지역 특산품 · 산업 발전") end)
 		for _, sp in ipairs(h.sim.specialties) do
 			add(function()
-				local status = string.format("%s · %d단계 · 생산 %.2f · 재고 %d · 시세 %.1f",
-					sp.industry, sp.level, sp.produced, sp.stock, sp.price)
+				local status = string.format("%s · %d단계 · 생산 %.2f · 산업 재고 %d",
+					sp.industry, sp.level, sp.produced, sp.stock)
 				if sp.input then status ..= "\n투입 원료 " .. sp.input end
 				if sp.nextProduct then status ..= "\n다음 가공 " .. sp.nextProduct end
 				if sp.researchName then status ..= " · 관련 학문 " .. sp.researchName end
@@ -7207,89 +7421,17 @@ function RENDERERS.harbor()
 end
 
 -- 주점 '동료' 탭: 영입할 수 있는 동료를 위에 모아 표시한다
-function RENDERERS.recruit()
-	local list = {}
-	local open = 0
-	for _, c in view.companions.list do
-		if c.role then
-			table.insert(list, c)
-			if not c.joined and c.blocked == nil then open += 1 end
-		end
-	end
-	-- 영입 가능 → 영입 불가 → 이미 합류 순서
-	local function rank(c)
-		if c.joined then return 3 end
-		if c.blocked == nil then return 1 end
-		return 2
-	end
-	table.sort(list, function(a, b)
-		if rank(a) ~= rank(b) then return rank(a) < rank(b) end
-		return a.fee < b.fee
-	end)
-	local joined = 0
-	for _, c in view.companions.list do if c.joined then joined += 1 end end
-	H.statStrip({
-		{ "영입 가능", tostring(open) .. "명", tone = "good" },
-		{ "승선 동료", tostring(joined) .. "명", tone = "key" },
-		{ "배치 가능", tostring(math.max(0, (view.companions.max or 0) - joined)) .. "자리", tone = "key" },
-		{ "보유 코인", H.commas(view.player.coins), tone = "key" },
-	})
-	local selected = nil
-	for _, c in list do if c.id == H.recruitDetailId then selected = c; break end end
-	if not selected then H.recruitDetailId = nil end
-	if selected then
-		add(function()
-			return mkButton(content, "동료 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
-				H.recruitDetailId = nil; render()
-			end, true)
-		end)
-	end
-	add(function() return mkHeader(content, if selected then "동료 상세" else "주점 동료") end)
-	if #list == 0 then
-		add(function() return mkLabel(content, "이 항구의 주점에는 영입할 동료가 없어요.", 14, COLORS.muted, true) end)
-	end
-	add(function()
-		local tiles = {}
-		for _, c in (if selected then { selected } else list) do
-			local sub = if c.joined then string.format("합류 중 · 호감도 %d", c.affinity)
-				else string.format("영입 %d코인 · 호감도 %d", c.fee, c.affinity)
-			local desc = if c.blocked and not c.joined then c.blocked else c.summary
-			local scholarId = string.match(c.id, "^c_(.+)$")
-			local portrait = COMPANION_PORTRAIT[c.id]
-			local tile: any = { title = string.format("[%s] %s", c.role, c.name), sub = sub, desc = if selected then desc else nil, icon = "status", affinity = c.affinity, selected = selected ~= nil }
-			if portrait then
-				tile.portrait = { atlas = portrait.atlas, offset = portrait.offset }
-			elseif scholarId and SCHOLAR_SKETCH and AssetIds["Portraits/scholar_" .. scholarId] then
-				tile.portrait = { atlas = "scholar_" .. scholarId }
-			elseif COMPANION_MODEL[c.id] then
-				tile.kind, tile.icon = "People", COMPANION_MODEL[c.id]
-			end
-			if not selected then
-				tile.btn, tile.color = "상세", COLORS.leather
-				tile.onClick = function() H.recruitDetailId = c.id; render() end
-			elseif c.joined then
-				tile.btn, tile.color = "대화", COLORS.blue
-				tile.onClick = function() call("Talk", { companionId = c.id }) end
-				tile.btn2 = { text = "작별", color = COLORS.red, onClick = function() call("Dismiss", { companionId = c.id }) end }
-			else
-				tile.btn, tile.color, tile.enabled = "영입", COLORS.green, c.blocked == nil
-				tile.onClick = function() call("Recruit", { companionId = c.id }) end
-			end
-			table.insert(tiles, tile)
-		end
-		return H.tileGrid(tiles, content, 190, 210, not selected)
-	end)
-end
-
 function RENDERERS.crew()
 	-- [동료 배치 현황] 기존 선장실 배치 데이터를 그대로 요약한다.
-	local joined, filled, matched = 0, 0, 0
+	local joined, filled, matched, recruitable = 0, 0, 0, 0
 	local currentSeats, supportOrder = {}, {}
 	local jobs = require(Shared:WaitForChild("JobSkills"))
 	for _, c in (view.companions.list or {}) do
 		if c.joined then
 			joined += 1
 			if joined <= 2 then supportOrder[c.id] = joined end
+		elseif c.blocked == nil then
+			recruitable += 1
 		end
 	end
 	for _, st in (view.companions.stations or {}) do
@@ -7299,13 +7441,27 @@ function RENDERERS.crew()
 			if st.matched then matched += 1 end
 		end
 	end
+	local page = H.crewPage or "roster"
+	-- 영입 직후 같은 상세를 유지하며 합류 목록으로 이동한다.
+	if page == "recruit" and H.crewDetailId then
+		for _, c in view.companions.list do
+			if c.id == H.crewDetailId and c.joined then page = "roster"; H.crewPage = page; break end
+		end
+	end
+	if page == "station" then
 	H.statStrip({
 		{ "직책 배치", tostring(filled) .. "/" .. tostring(#(view.companions.stations or {})), tone = "good" },
 		{ "미배치", tostring(math.max(0, joined - filled)) .. "명", tone = if joined > filled then "bad" else "good" },
 		{ "빈 직책", tostring(#(view.companions.stations or {}) - filled) .. "곳", tone = "key" },
 		{ "적합 배치", tostring(matched) .. "/" .. tostring(filled), tone = if matched == filled then "good" else "key" },
 	})
-	local page = H.crewPage or "roster"
+	else
+		H.statStrip({
+			{ "승선 정원", tostring(joined) .. "/" .. tostring(view.companions.max or 0), tone = "key" },
+			{ "남은 자리", tostring(math.max(0, (view.companions.max or 0) - joined)) .. "곳", tone = if joined >= (view.companions.max or 0) then "bad" else "good" },
+			{ "영입 가능", tostring(recruitable) .. "명", tone = "good" },
+		})
+	end
 	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "CrewSectionIndex"
@@ -7316,18 +7472,18 @@ function RENDERERS.crew()
 		grid.CellSize = UDim2.new(1/3, -3, 0, 90)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
-		local metrics = { tostring(joined) .. "명 합류", tostring(filled) .. "/" .. tostring(#(view.companions.stations or {})) .. " 배치", "영입 후보" }
+		local metrics = { tostring(joined) .. "명 합류", tostring(filled) .. "/" .. tostring(#(view.companions.stations or {})) .. " 배치", tostring(recruitable) .. "명 가능" }
 		for i, item in {{ "동료 명단", "roster", "crew" }, { "직책 배치", "station", "route" }, { "동료 영입", "recruit", "recruit" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 90), function()
 				H.crewPage = item[2]
 				H.crewDetailId = nil
 				content.CanvasPosition = Vector2.zero
 				render()
-			end, true)
+			end, true, page == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
 			button:SetAttribute("SelectedSection", page == item[2])
-			button.TextSize = 14
+			button.TextSize = 17
 			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
 				local decoration = button:FindFirstChild(name)
 				if decoration then decoration.Visible = false end
@@ -7363,10 +7519,13 @@ function RENDERERS.crew()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
+		local lastColumns
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 100), 1, 3)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local rows = math.ceil(3 / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 90)
 			local height = rows * 90 + (rows - 1) * 4
@@ -7443,9 +7602,11 @@ function RENDERERS.crew()
 	end
 	if page == "station" then return end
 	local selected = nil
-	for _, c in view.companions.list do if c.id == H.crewDetailId then selected = c; break end end
+	for _, c in view.companions.list do
+		if c.id == H.crewDetailId and ((page == "roster" and c.joined) or (page == "recruit" and not c.joined)) then selected = c; break end
+	end
 	if not selected then H.crewDetailId = nil end
-	add(function() return mkHeader(content, if selected then "동료 상세" else "동료") end)
+	add(function() return mkHeader(content, if selected then "동료 상세" elseif page == "recruit" then "영입 후보" else "승선 동료") end)
 	if selected then
 		add(function()
 			return mkButton(content, "동료 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
@@ -7569,11 +7730,24 @@ function RENDERERS.crew()
 	end
 	add(function()
 		local tiles = {}
-		for _, c in (if selected then { selected } else view.companions.list) do
-			if not selected and ((page == "recruit" and c.joined) or (page == "roster" and not c.joined)) then continue end
+		local members = {}
+		for _, c in view.companions.list do
+			if (page == "recruit" and not c.joined) or (page == "roster" and c.joined) then table.insert(members, c) end
+		end
+		if page == "recruit" then
+			table.sort(members, function(a, b)
+				if (a.blocked == nil) ~= (b.blocked == nil) then return a.blocked == nil end
+				if a.fee ~= b.fee then return a.fee < b.fee end
+				return a.id < b.id
+			end)
+		end
+		if not selected and #members == 0 then
+			return mkLabel(content, if page == "recruit" then "현재 영입할 동료가 없어요." else "승선 동료가 없어요. 동료 영입에서 찾아봐요.", 17, COLORS.muted, true)
+		end
+		for _, c in (if selected then { selected } else members) do
 			local tier = ({ "낯선 사이", "믿는 사이", "오랜 벗" })[c.tier]
 			local tile: any = {
-				title = c.name .. (if c.joined then " (합류)" else ""),
+				title = c.name .. (if c.joined then " (합류)" elseif c.role then " · " .. c.role else ""),
 				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치") else (if c.blocked then "영입 조건 잠김" else "영입 가능") .. " · " .. H.commas(c.fee) .. "코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
 				desc = if selected then (if c.blocked and not c.joined then c.blocked .. "\n" else "") .. c.summary else nil,
 				icon = "status", affinity = c.affinity, selected = selected ~= nil,
@@ -7623,11 +7797,11 @@ function RENDERERS.status()
 				H.captainPage = item[2]
 				content.CanvasPosition = Vector2.zero
 				render()
-			end, true)
+			end, true, page == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
 			button:SetAttribute("SelectedSection", page == item[2])
-			button.TextSize = 16
+			button.TextSize = 17
 			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
 				local decoration = button:FindFirstChild(name)
 				if decoration then decoration.Visible = false end
@@ -7650,7 +7824,7 @@ function RENDERERS.status()
 			caption.AutomaticSize = Enum.AutomaticSize.None
 			caption.Position = UDim2.fromOffset(if icon then 39 else 6, 5)
 			caption.Size = UDim2.new(1, if icon then -45 else -12, 0, 29)
-			caption.TextSize = 16
+			caption.TextSize = 17
 			caption.TextWrapped = true
 			caption.TextXAlignment = Enum.TextXAlignment.Center
 			caption.TextTruncate = Enum.TextTruncate.AtEnd
@@ -7665,10 +7839,13 @@ function RENDERERS.status()
 			metric.TextSize = 14
 			metric.ZIndex = button.ZIndex + 2
 		end
+		local lastColumns
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 132), 1, 6)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local rows = math.ceil(6 / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 64)
 			local height = rows * 64 + (rows - 1) * 4
@@ -8228,7 +8405,7 @@ function RENDERERS.status()
 		for n, spec in specs do
 			local button = mkButton(bar, spec[2], if filter == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
 				H.gearFilter = spec[1]; H.gearSelectedId = nil; render()
-			end, true)
+			end, true, filter == spec[1])
 			button.TextSize = 16
 			button.TextWrapped = true
 			button.LayoutOrder = n
@@ -8278,6 +8455,7 @@ function RENDERERS.status()
 			local expanded = H.gearSelectedId == g.id
 			local status = if g.equipped then "장착 중" elseif g.owned then (if equippedCount >= view.gear.slots then "장착칸 가득 참" else "장착 가능") elseif view.player.fame < g.minFame then "명성 잠김" elseif view.player.coins < g.price then "자금 부족" else "구매 가능"
 			local decision = if g.equipped then "해제 가능" elseif g.owned then (if equippedCount >= view.gear.slots then "빈 장착칸 없음" else "빈 장착칸 " .. tostring(view.gear.slots - equippedCount)) else string.format("가격 %s코인 · 명성 %d/%d", H.commas(g.price), view.player.fame, g.minFame)
+			if not g.owned and view.player.coins < g.price then decision ..= "\n부족 " .. H.commas(g.price - view.player.coins) .. "코인" end
 			local grow = mkRow(content, g.name .. " · " .. status, if expanded then decision .. "\n" .. g.summary else decision,
 				if expanded then { { text = "접기", color = COLORS.grey, onClick = function() H.gearSelectedId = nil; render() end }, btn } else { { text = "상세", color = COLORS.paper, onClick = function() H.gearSelectedId = g.id; render() end } }, 88)
 			if expanded and gearDefs[g.id] then
@@ -8293,6 +8471,7 @@ function RENDERERS.status()
 							local after = before + (if g.equipped then -value else value)
 							local tone = if after > before then Color3.fromRGB(47, 122, 58) elseif after < before then COLORS.red else INK
 							mkLabel(box, string.format("%s · %+.1f%%p", spec[2], (after - before) * 100), 17, tone, true)
+							-- 두 막대의 공통 척도와 실제 전후 수치는 유지한다.
 							local scale = math.max(math.abs(before), math.abs(after), 0.001)
 							for i, state in {{ "현재", before, UI_BRASS_DARK }, { "변경 예상", after, tone }} do
 								mkLabel(box, string.format("%s  %+.1f%%", state[1], state[2] * 100), 16, INK, false)
@@ -8313,7 +8492,7 @@ function RENDERERS.status()
 				end
 			end
 			local accent = grow:FindFirstChild("AccentBar")
-			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if g.equipped then Color3.fromRGB(47, 122, 58) elseif not g.owned and view.player.fame < g.minFame then COLORS.red else UI_BRASS end
+			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if g.equipped then Color3.fromRGB(47, 122, 58) elseif not g.owned and (view.player.fame < g.minFame or view.player.coins < g.price) then COLORS.red elseif g.owned and equippedCount >= view.gear.slots then COLORS.red else UI_BRASS end
 			local gi = ({
 				sextant = { "Relics", "compass-base" }, brass_telescope = { "Relics", "magnifying-glass" }, ledger = { "Relics", "journal-closed" },
 				medicine_chest = { "Cargo", "mortar" }, lucky_charm = { "Cargo", "gem-medium" }, naval_chart = { "Relics", "map-rolled" },
@@ -8389,7 +8568,10 @@ local hallGood = nil
 local function closeTradeHall()
   -- [시설 탭 정리] 탭의 상세 본문만 제거한다. 공통 시설 책은 그대로 둔다.
   local detail = mainInner:FindFirstChild("FacilityDetail")
-  if detail then detail:Destroy() end
+  if detail then
+    H.recycleItemPreviews(detail)
+    detail:Destroy()
+  end
   tradeHallRefresh = nil
 end
 
@@ -8424,10 +8606,14 @@ local function openTradeHall()
 	local detailOpen = false
 	local query = ""
 
+	local lastSize, resizeQueued
 	local function build()
 		if not root.Parent or not view then
 			return
 		end
+		-- 직접 갱신도 현재 크기를 기록하여 같은 크기의 지연 재구성을 차단한다.
+		lastSize = root.AbsoluteSize
+		H.recycleItemPreviews(root)
 		for _, c in root:GetChildren() do
 			if c:IsA("ScrollingFrame") and c.Visible then
 				if c.Name == "TradeIndex" then lastScroll = c.CanvasPosition.Y end
@@ -8724,17 +8910,36 @@ local function openTradeHall()
 				continue
 			end
 			local row = Instance.new("TextButton")
-			row.Text = ""
+			row.Text = g.name
+			row.Font = Enum.Font.GothamBold
+			row.TextColor3 = INK
+			row.TextSize = 18
+			row.TextWrapped = true
 			row.LayoutOrder = i
 			-- [물품 목록] 거래 정보·보유 손익·특산 도장이 서로 침범하지 않도록 아래 여백을 넓힌다.
             row.Size = UDim2.new(1, -8, 0, 124)
+			if g.lock or (g.tag and g.tag ~= "") then row.Size = UDim2.new(1, -8, 0, 160) end
             row:SetAttribute("SelectedGood", g.id == hallGood)
 			row.BackgroundColor3 = if g.id == hallGood then Color3.fromRGB(236, 210, 156) else COLORS.paper
 			row.BorderSizePixel = 0
 			row.AutoButtonColor = true
-			corner(row, 10)
 			row.Parent = list
-			table.insert(indexed, { name = string.lower(g.name .. " " .. (g.category or "") .. " " .. (g.purpose or "")), row = row })
+			table.insert(indexed, { name = string.lower(g.name .. " " .. (g.category or "") .. " " .. (g.purpose or "")), row = row, good = g })
+            row.Activated:Connect(function()
+				hallGood = g.id
+				detailOpen = true
+				detailScroll = 0
+				local oldDetail = root:FindFirstChild("TradeSpecimen")
+				if oldDetail then oldDetail.CanvasPosition = Vector2.zero end
+				Sfx.play("sfx_click")
+				build()
+			end)
+		end
+		-- [목록 가상화] 행 높이와 선택 기능은 남기고 화면 근처에만 실제 카드 내용을 만든다.
+		local function populateRow(item)
+			local row, g = item.row, item.good
+			row.Text = ""
+			corner(row, 10)
 			local rule = Instance.new("UIStroke")
 			rule.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			rule.Color = if g.id == hallGood then UI_BRASS_DARK else INK_EDGE
@@ -8750,15 +8955,7 @@ local function openTradeHall()
                 mark.Size = UDim2.new(0, 5, 1, -16)
                 mark.Parent = row
             end
-            row.Activated:Connect(function()
-				hallGood = g.id
-				detailOpen = true
-				detailScroll = 0
-				local oldDetail = root:FindFirstChild("TradeSpecimen")
-				if oldDetail then oldDetail.CanvasPosition = Vector2.zero end
-				Sfx.play("sfx_click")
-				build()
-			end)
+
 			local gi = GOOD_ICON[g.id]
 			-- [교역품 2D] 승인된 큰 원화 우선. 표현 제한 화물의 중립 외형은 바꾸지 않는다.
 			if AssetIds["Goods/" .. g.id] and not RESTRICTED_CARGO_ICON[g.id]
@@ -8776,7 +8973,7 @@ local function openTradeHall()
 				icon.Size = UDim2.fromOffset(listPx, listPx)
 				icon.Parent = row
 			else
-				icon = if gi then modelIcon(row, gi[1], gi[2], gi[3], listPx, g.name, gi[4]) else modelIcon(row, nil, nil, nil, listPx, g.name)
+				icon = if gi then modelIcon(row, gi[1], gi[2], gi[3], listPx, g.name, gi[4], nil, nil, true) else modelIcon(row, nil, nil, nil, listPx, g.name)
 			end
 			icon.Position = UDim2.fromOffset(8, 8)
 			local indicator, pct = H.marketPriceSignal(g)
@@ -8844,7 +9041,6 @@ local function openTradeHall()
 			if g.lock or (g.tag and g.tag ~= "") then
 				local badge = Instance.new("TextLabel")
 				badge.Name = "TradeAccessBadge"
-				row.Size = UDim2.new(1, -8, 0, 160)
 				badge.Text = if g.lock then tostring(g.lock.tierName or "특산") .. " 잠김" else g.tag
 				badge.TextSize = 15
 				badge.Font = Enum.Font.GothamBold
@@ -8856,8 +9052,50 @@ local function openTradeHall()
 				corner(badge, 6)
 				badge.Parent = row
 			end
+			item.populated = true
 		end
 		local empty = mkLabel(list, if H.hallFilter == "owned" and query == "" then "보유 화물이 없어." else "검색 결과가 없어.", 16, COLORS.text, false, #goods + 1)
+		local refreshQueued = false
+		local function refreshVisibleRows()
+			if not list.Parent then return end
+			local window = list.AbsoluteWindowSize.Y
+			if window <= 0 then return end
+			-- 고정 행 높이와 머리줄 높이로 계산해 레이아웃 갱신 전에도 정확한 범위를 사용한다.
+			local gap = ll.Padding.Offset
+			local y = -list.CanvasPosition.Y
+			for _, child in list:GetChildren() do
+				if child:IsA("GuiObject") and child.Visible and child.LayoutOrder <= 0 then
+					y += child.Size.Y.Offset + gap
+				end
+			end
+			-- 진입 320px / 반환 480px: 경계 왕복 때 같은 모델을 반복 복제하지 않는다.
+			for _, item in indexed do
+				local row = item.row
+				local visible = list.Visible and row.Visible
+				local bottom = y + row.Size.Y.Offset
+				item.needed = visible and bottom > -320 and y < window + 320
+				local keep = visible and bottom > -480 and y < window + 480
+				if item.populated and not keep then
+					H.recycleItemPreviews(row)
+					row:ClearAllChildren()
+					row.Text = item.good.name
+					item.populated = false
+				end
+				if row.Visible then y = bottom + gap end
+			end
+			-- 화면 밖 표본을 먼저 반환한 후 새로 들어오는 카드에 재사용한다.
+			for _, item in indexed do
+				if item.needed and not item.populated then populateRow(item) end
+			end
+		end
+		local function queueVisibleRows()
+			if refreshQueued then return end
+			refreshQueued = true
+			task.defer(function()
+				refreshQueued = false
+				refreshVisibleRows()
+			end)
+		end
 		local function filter()
 			query = search.Text
 			local needle = string.lower(query:match("^%s*(.-)%s*$") or "")
@@ -8868,13 +9106,18 @@ local function openTradeHall()
 			end
 			empty.Text = if H.hallFilter == "owned" and needle == "" then "보유 화물이 없어." else "검색 결과가 없어."
 			empty.Visible = not found
+			queueVisibleRows()
 		end
 		search:GetPropertyChangedSignal("Text"):Connect(function()
 			filter()
 			list.CanvasPosition = Vector2.zero
 		end)
+		list:GetPropertyChangedSignal("CanvasPosition"):Connect(queueVisibleRows)
+		list:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(queueVisibleRows)
+		ll:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(queueVisibleRows)
 		filter()
 		list.CanvasPosition = Vector2.new(0, lastScroll)
+		queueVisibleRows()
 
 		-- 오른쪽: 선택한 물품의 거래 상자
 		local detail = Instance.new("ScrollingFrame")
@@ -9152,10 +9395,16 @@ local function openTradeHall()
 		detail.CanvasPosition = Vector2.new(0, detailScroll)
 		-- [교역] 전체 화면 확대는 제거하고 원화·정보·거래를 한 화면에 유지한다.
 	end
-	local lastSize
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local size = root.AbsoluteSize
-		if size.X > 0 and size.Y > 0 and size ~= lastSize then lastSize = size; build() end
+		if resizeQueued or size.X <= 0 or size.Y <= 0 or size == lastSize then return end
+		resizeQueued = true
+		task.defer(function()
+			resizeQueued = false
+			if not root.Parent then return end
+			local latest = root.AbsoluteSize
+			if latest.X > 0 and latest.Y > 0 and latest ~= lastSize then build() end
+		end)
 	end)
 	tradeHallRefresh = build
 	build()
@@ -9181,15 +9430,18 @@ function RENDERERS.market()
 		for n, spec in sections do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 54), function()
 				H.marketPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
-			end, true)
+			end, true, page == spec[1])
 			button.LayoutOrder = n
 			button.TextSize = 17
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
+		local lastColumns
 		local function fitMarketIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 128), 1, #sections)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local rows = math.ceil(#sections / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 54)
 			local height = rows * 54 + (rows - 1) * 4
@@ -9281,7 +9533,9 @@ function RENDERERS.market()
 		return box
 	end
 	if page == "board" then
-	add(function() return mkHeader(content, "거래소 게시판 (다른 항해자와 거래)") end)
+	add(function() return mkHeader(content, "항해자 간 거래 · 게시판") end)
+	local localGoods = {}
+	for _, g in view.goods or {} do localGoods[g.id] = g end
 	add(function()
 		return mkRow(content, "게시판 보기", "다른 항해자가 올린 물건을 불러와요", {
 			{ text = "새로고침", color = COLORS.blue, onClick = function() call("MarketList", {}) end },
@@ -9297,17 +9551,24 @@ function RENDERERS.market()
 				then { text = "취소", color = COLORS.red, onClick = function() call("MarketCancel", { id = l.id }) end }
 				else { text = "구매", color = COLORS.green, onClick = function() call("MarketBuy", { id = l.id }) end }
 			local name = (PortData.Goods[l.goodId] and PortData.Goods[l.goodId].name) or l.goodId
-			return mkRow(content, string.format("%s %d개 · %s코인", name, l.amount, H.commas(l.price)), string.format("판매자 %s%s · 개당 %.1f코인", l.sellerName, if mine then " (내 상품)" else "", l.price / math.max(1, l.amount)), { btn }, 78)
+			local unit = l.price / math.max(1, l.amount)
+			local localGood = localGoods[l.goodId]
+			local localUnit = localGood and tonumber(localGood.buyTotals and localGood.buyTotals[1] or localGood.buy)
+			local comparison = ""
+			if localGood and not localGood.lock and localUnit and localUnit > 0 then
+				comparison = string.format("\n현지 1개 매입가 %.1f · 단가 차이 %+.1f코인", localUnit, unit - localUnit)
+			end
+			return mkRow(content, string.format("%s %d개 · %s코인", name, l.amount, H.commas(l.price)), string.format("판매자 %s%s · 개당 %.1f코인", l.sellerName, if mine then " (내 상품)" else "", unit) .. comparison, { btn }, if comparison ~= "" then 106 else 78)
 		end)
 	end
-	-- [교역소 부가 정보] 게시판에서만 소문과 시장 소식을 표시한다.
-	if page == "board" then
-	if view.news and #view.news > 0 then
-		add(function() return mkHeader(content, "시장 소식") end)
-		add(function() return mkLabel(content, table.concat(view.news, "\n"), 16, COLORS.gold, true) end)
-	end
-	addRumorPanel()
-	end
+	-- 시장 소식과 뱃사람 귀띔은 항구 정보에서 한 번만 표시한다.
+	add(function()
+		return mkRow(content, "시장 정보", "현지 교역·시장 소식·뱃사람 귀띔은 해당 기능에서 확인해요.", {
+			{ text = "현지 교역", color = COLORS.blue, onClick = function() openTab("trade") end },
+			{ text = "교역 소식", color = COLORS.gold, onClick = function() openTab("harbor", nil, nil, "trade") end },
+			{ text = "귀띔", color = COLORS.leather, onClick = function() openTab("harbor", nil, nil, "tavern") end },
+		}, 92)
+	end)
 
 	return
 	end
@@ -9405,6 +9666,42 @@ function RENDERERS.market()
 end
 
 function RENDERERS.route()
+	-- 항로·해도·기록을 동일 항해 장부에서 전환한다.
+	local page = H.mapPage or "routes"
+	local nav = add(function()
+		local bar = Instance.new("Frame")
+		bar.Name = "RouteSectionIndex"
+		bar.Size = UDim2.new(1, -6, 0, 48)
+		bar.BackgroundTransparency = 1
+		local grid = Instance.new("UIGridLayout")
+		grid.CellSize = UDim2.new(1/3, -3, 0, 48)
+		grid.CellPadding = UDim2.fromOffset(4, 4)
+		grid.SortOrder = Enum.SortOrder.LayoutOrder
+		grid.Parent = bar
+		for i, spec in {{ "항로", "routes" }, { "해도", "chart" }, { "항해 기록", "journal" }} do
+			local button = mkButton(bar, spec[1], if page == spec[2] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
+				if spec[2] == "routes" then openTab("route") else openTab("map", spec[2]) end
+			end, true, page == spec[2])
+			button.LayoutOrder = i
+			button.TextSize = 16
+			button.TextWrapped = true
+			button:SetAttribute("SelectedSection", page == spec[2])
+		end
+		local lastColumns
+		local function fitRouteSections()
+			if not bar.Parent or bar.AbsoluteSize.X <= 0 then return end
+			local cols = math.clamp(math.floor((bar.AbsoluteSize.X + 4) / 88), 1, 3)
+			if lastColumns == cols then return end
+			lastColumns = cols
+			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 48)
+			local height = math.ceil(3 / cols) * 52 - 4
+			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
+		end
+		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRouteSections)
+		fitRouteSections()
+		return bar
+	end)
+	if page ~= "routes" then RENDERERS.map(); return end
 	local ship = view.ship
 	local selected
 	for _, r in view.routes do
@@ -9419,7 +9716,7 @@ function RENDERERS.route()
 		local frame = Instance.new("Frame")
 		frame.Name = "RouteWorkspace"
 		frame.BackgroundTransparency = 1
-		frame.Size = UDim2.new(1, -6, 0, math.max(180, content.AbsoluteSize.Y - 8))
+		frame.Size = UDim2.new(1, -6, 0, math.max(if content.AbsoluteSize.X < 270 then 240 else 180, content.AbsoluteSize.Y - nav.Size.Y.Offset - 13))
 		return frame
 	end)
 	local list = Instance.new("ScrollingFrame")
@@ -9464,30 +9761,40 @@ function RENDERERS.route()
 			confirmSail(selected)
 		end, true)
 	end
+	local lastWorkspaceWidth
 	local function layoutWorkspace()
+		local width = root.AbsoluteSize.X
+		if not root.Parent or width <= 0 or lastWorkspaceWidth == width then return end
+		lastWorkspaceWidth = width
 		local wide = root.AbsoluteSize.X >= 640
 		list.Visible = wide or selected == nil
 		detail.Visible = wide or selected ~= nil
 		local showActions = selected ~= nil and (not wide or depart ~= nil)
 		footer.Visible = showActions
 		back.Visible = not wide and selected ~= nil
+		local stackActions = not wide and root.AbsoluteSize.X < 264 and depart ~= nil
+		local actionHeight = if stackActions then 114 else 54
 		list.Position = UDim2.fromOffset(0, 0)
 		list.Size = UDim2.new(if wide then 0.43 else 1, if wide then -5 else 0, 1, 0)
 		detail.Position = if wide then UDim2.new(0.43, 5, 0, 0) else UDim2.fromOffset(0, 0)
-		detail.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 1, if showActions then -64 else 0)
-		footer.Position = if wide then UDim2.new(0.43, 5, 1, -54) else UDim2.new(0, 0, 1, -54)
-		footer.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 0, 54)
+		detail.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 1, if showActions then -actionHeight - 10 else 0)
+		footer.Position = if wide then UDim2.new(0.43, 5, 1, -actionHeight) else UDim2.new(0, 0, 1, -actionHeight)
+		footer.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 0, actionHeight)
+		back.Position = UDim2.fromOffset(0, 0)
+		back.Size = if stackActions or not depart then UDim2.new(1, 0, 0, 54) else UDim2.new(0.38, -4, 0, 54)
 		if depart then
-			depart.Position = if wide then UDim2.fromOffset(0, 0) else UDim2.new(0.38, 4, 0, 0)
-			depart.Size = if wide then UDim2.fromScale(1, 1) else UDim2.new(0.62, -4, 1, 0)
+			depart.Position = if stackActions then UDim2.fromOffset(0, 60) elseif wide then UDim2.fromOffset(0, 0) else UDim2.new(0.38, 4, 0, 0)
+			depart.Size = if stackActions then UDim2.new(1, 0, 0, 54) elseif wide then UDim2.fromScale(1, 1) else UDim2.new(0.62, -4, 1, 0)
 		else
 			back.Size = UDim2.fromScale(1, 1)
 		end
 	end
-	local resize = content:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		root.Size = UDim2.new(1, -6, 0, math.max(180, content.AbsoluteSize.Y - 8))
-	end)
-	root.Destroying:Connect(function() resize:Disconnect() end)
+	local function resizeWorkspace()
+		root.Size = UDim2.new(1, -6, 0, math.max(if content.AbsoluteSize.X < 270 then 240 else 180, content.AbsoluteSize.Y - nav.Size.Y.Offset - 13))
+	end
+	local resize = content:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeWorkspace)
+	local navResize = nav:GetPropertyChangedSignal("Size"):Connect(resizeWorkspace)
+	root.Destroying:Connect(function() resize:Disconnect(); navResize:Disconnect() end)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutWorkspace)
 
 	-- 현재 날씨와 예보는 목록 위에서 출항 전에 확인한다.
@@ -9513,10 +9820,13 @@ function RENDERERS.route()
 	sorts.LayoutOrder = 1
 	sorts.Parent = list
 	local sortButtons = {}
+	local lastColumns
 	local function fitRouteSort()
 		local w = sorts.AbsoluteSize.X
-		if w <= 0 then return end
+		if not sorts.Parent or w <= 0 then return end
 		local columns = math.clamp(math.floor(w / 88), 1, 5)
+		if lastColumns == columns then return end
+		lastColumns = columns
 		sorts.Size = UDim2.new(1, -6, 0, math.ceil(5 / columns) * 48 - 2)
 		for i, b in sortButtons do
 			b.Size = UDim2.new(1 / columns, -4, 0, 44)
@@ -9525,7 +9835,7 @@ function RENDERERS.route()
 	end
 	for i, mode in { { "가까운 순", "near" }, { "의뢰", "quest" }, { "조선소", "yard" }, { "해역", "region" }, { "이익", "profit" } } do
 		local b = mkButton(sorts, mode[1], if H.routeSort == mode[2] then COLORS.gold else COLORS.paper,
-			UDim2.new(1/3, -4, 0, 44), function() H.routeSort = mode[2]; H.routeListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true)
+			UDim2.new(1/3, -4, 0, 44), function() H.routeSort = mode[2]; H.routeListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.routeSort == mode[2])
 		b.TextSize = 16
 		b.TextWrapped = true
 		sortButtons[i] = b
@@ -9758,14 +10068,14 @@ function H.counselRows(n)
 			else
 				adviceText = "새 배와 현재 기함의 다섯 성능을 비교해. 교체하면 기존 개조는 초기화돼."
 			end
-		elseif currentTab == "route" then
+		elseif currentTab == "route" and not H.mapPage then
 			local missing = nil
 			for _, r in (view.routes or {}) do
 				if not r.locked and (r.supplies > view.ship.supplies or (r.coal or 0) > (view.ship.coal or 0)) then missing = r; break end
 			end
 			adviceText = if missing then missing.name .. " 항로는 보급품·석탄이 모자라. 출항 전 준비량을 확인해."
 				else "항로별 항해일과 보급 필요량·의뢰 목적지를 비교하고 지도를 확인해."
-		elseif currentTab == "map" then
+		elseif currentTab == "route" and H.mapPage then
 			adviceText = "항구를 누르면 거리·항해일·보급량이 보여. 금색=현재, 주황=의뢰, 초록=조선소야."
 		elseif currentTab == "battle" then
 			adviceText = if view.ship.hull < view.ship.maxHull * 0.5 then "기함 내구도가 절반 이하여서 위험해. 수리 후 자동스킬을 확인해."
@@ -9978,6 +10288,37 @@ local function renderYard(page)
 					if tradeHallRefresh then tradeHallRefresh() else render() end
 				end }} else nil, 155)
 			if icon then withIcon(row, icon[1], icon[2], icon[3], 128, nil, selectedRefit) end
+			-- 선택한 개조의 서버 예상치만 비교한다. 실제 구매와 모델 판정은 기존 흐름 유지.
+			local box = row:FindFirstChild("RowText")
+			if box and selectedRefit ~= sh then
+				local stats = {}
+				if selectedRefit.plating ~= sh.plating and rf.nextPlating then
+					local np = rf.nextPlating
+					stats = { { "선체", sh.maxHull, np.hullAfter }, { "속도", sh.speed, np.speedAfter }, { "화물", sh.cargoCapacity, np.capacityAfter } }
+				else
+					for _, c in rf.cannons do
+						if c.id == selectedRefit.cannonId then
+							stats = { { "포격 보너스(%)", rf.cannonMult * 100, c.mult * 100 }, { "화물", sh.cargoCapacity, c.capacityAfter } }
+							break
+						end
+					end
+				end
+				if #stats > 0 then mkLabel(box, "현재 → 개조 예상 · 금색 선은 현재", 16, INK, true) end
+				for i, stat in stats do
+					local before, after = tonumber(stat[2]) or 0, tonumber(stat[3]) or 0
+					local tone = if after > before then Color3.fromRGB(47, 122, 58) elseif after < before then COLORS.red else UI_BRASS_DARK
+					mkLabel(box, string.format("%s %.1f → %.1f (%+.1f)", stat[1], before, after, after - before), 16, tone, true)
+					local scale = math.max(math.abs(before), math.abs(after), 1)
+					local track = mkBox(box, UDim2.new(), UDim2.new(1, -8, 0, 12), Color3.fromRGB(199, 181, 151))
+					track.Name = "YardRefitComparison_" .. i
+					corner(track, 3)
+					local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(after / scale, 0, 1), 1), tone)
+					corner(fill, 3)
+					local marker = mkBox(track, UDim2.new(math.clamp(before / scale, 0, 1), -2, 0, 0), UDim2.fromOffset(3, 12), COLORS.gold)
+					marker.Name = "CurrentRefitMarker"
+					marker.ZIndex = fill.ZIndex + 1
+				end
+			end
 			return row
 		end)
 		add(function()
@@ -10160,7 +10501,7 @@ local function renderYard(page)
 							if parent and parent:IsA("ScrollingFrame") then parent.CanvasPosition = Vector2.zero end
 							tradeHallRefresh()
 						else content.CanvasPosition = Vector2.zero; render() end
-					end, true)
+					end, true, selected)
 				button.Name = "YardShipChoice_" .. tostring(candidate.id)
 				button:SetAttribute("SelectedShip", selected)
 				button.Position = UDim2.fromOffset((n - 1) * 150, 2)
@@ -10402,11 +10743,15 @@ function openYardHall()
 	local zoomOpen = false
 	local page = H.yardMenuPage or "maintenance"
 
+	local lastSize, resizeQueued
 	local function build()
 		if not root.Parent or not view then
 			return
 		end
+		-- 직접 갱신도 현재 크기를 기록하여 같은 크기의 지연 재구성을 차단한다.
+		lastSize = root.AbsoluteSize
 		lastScroll = scroll.CanvasPosition.Y
+		H.recycleItemPreviews(root)
 		for _, c in root:GetChildren() do
 			if c ~= scroll then
 				c:Destroy()
@@ -10636,13 +10981,16 @@ function openYardHall()
 			done.Position = UDim2.new(1, -10, 0, 8)
 		end
 	end
-	local lastSize
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local size = root.AbsoluteSize
-		if size.X > 0 and size.Y > 0 and size ~= lastSize then
-			lastSize = size
-			build()
-		end
+		if resizeQueued or size.X <= 0 or size.Y <= 0 or size == lastSize then return end
+		resizeQueued = true
+		task.defer(function()
+			resizeQueued = false
+			if not root.Parent then return end
+			local latest = root.AbsoluteSize
+			if latest.X > 0 and latest.Y > 0 and latest ~= lastSize then build() end
+		end)
 	end)
 	tradeHallRefresh = build
 	build()
@@ -10888,26 +11236,28 @@ function RENDERERS.explore()
 	H.walletBar(if H.exploreScholarView then "tavern" else "battle")
 	if not H.exploreScholarView then -- 탐험 통계는 지상 탐험 메뉴에만 표시한다
 	local availableSites, pendingSites, remain = 0, 0, 0
+	local hasSelectedSite = false
 	for _, site in (view.sites or {}) do
+		if site.id == H.exploreSiteId then hasSelectedSite = true end
 		if site.unlocked and site.left > 0 then availableSites += 1
 		elseif not site.unlocked and site.left > 0 then pendingSites += 1 end
 		remain += math.max(0, site.left or 0)
 	end
-	H.statStrip({
-		{ "탐험 가능", tostring(availableSites) .. "곳", tone = "good" },
-		{ "잠긴 지점", tostring(pendingSites) .. "곳", tone = "key" },
-		{ "남은 기회", tostring(remain), tone = "key" },
-	})
+	if not hasSelectedSite then
+		H.statStrip({
+			{ "탐험 가능", tostring(availableSites) .. "곳", tone = "good" },
+			{ "잠긴 지점", tostring(pendingSites) .. "곳", tone = "key" },
+			{ "남은 기회", tostring(remain), tone = "key" },
+		})
+	end
 	add(function() return mkHeader(content, "탐험 지점") end)
 	if #view.sites == 0 then
 		add(function() return mkLabel(content, "이 항구 근처에는 탐험 지점이 없어요.", 13, COLORS.muted, false) end)
 	end
 	-- [탐험 안내] 미개방 탐험지만 남았다면 이동 불가 이유를 지점 위에 안내한다.
-	local openCount, nextLevel, nextYear = 0, nil, nil
+	local nextLevel, nextYear = nil, nil
 	for _, site in view.sites do
-		if site.unlocked and site.left > 0 then
-			openCount += 1
-		elseif not site.unlocked and site.left > 0 then
+		if not site.unlocked and site.left > 0 then
 			if site.locked and string.find(site.locked, "모험 Lv.", 1, true) then
 				nextLevel = math.min(nextLevel or site.minLevel, site.minLevel)
 			elseif site.fromYear and view.player.year < site.fromYear then
@@ -10915,7 +11265,7 @@ function RENDERERS.explore()
 			end
 		end
 	end
-	if #view.sites > 0 and openCount == 0 then
+	if #view.sites > 0 and availableSites == 0 then
 		local reason = if nextLevel then string.format("현재 항구의 탐험지는 모험 Lv.%d 이상이 필요해요.", nextLevel)
 			elseif nextYear then string.format("현재 항구의 연구기관은 %d년 이후에 열려요. 앞선 시대에는 강변·수도원·약방에서 조사할 수 있어요.", nextYear)
 			else "이 항구의 남은 지식에는 선행 연구·동료·퀘스트 조건이 있어요."
@@ -10923,7 +11273,7 @@ function RENDERERS.explore()
 	end
 	-- [탐험 길찾기] 현지에서 모두 잠긴 경우, 기존 항해 경로 중 지금 레벨로 조사 가능한 다른 항구를 안내한다.
 	-- 항구 이동은 반드시 원래 항해 화면에서 수행하며 레벨·발견·보상·저장 규칙을 바꾸지 않는다.
-	if openCount == 0 then
+	if availableSites == 0 then
 		local adventureLevel = 1
 		for _, career in (view.careers or {}) do
 			if career.id == "adventure" then adventureLevel = career.level break end
@@ -10945,7 +11295,7 @@ function RENDERERS.explore()
 	end
 	local selected
 	for _, site in view.sites do if site.id == H.exploreSiteId then selected = site; break end end
-	if not selected then H.exploreSiteId = nil end
+	if not selected then H.exploreSiteId = nil; H.exploreListReturn = nil end
 	local filter = H.exploreFilter or "all"
 	add(function()
 		local bar = Instance.new("Frame")
@@ -10962,13 +11312,14 @@ function RENDERERS.explore()
 			local button = mkButton(bar, item[1], if filter == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 90), function()
 				H.exploreFilter = item[2]
 				H.exploreSiteId = nil
+				H.exploreListReturn = nil
 				content.CanvasPosition = Vector2.zero
 				render()
-			end, true)
+			end, true, filter == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
 			button:SetAttribute("SelectedSection", filter == item[2])
-			button.TextSize = 14
+			button.TextSize = 17
 			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
 				local decoration = button:FindFirstChild(name)
 				if decoration then decoration.Visible = false end
@@ -11003,10 +11354,13 @@ function RENDERERS.explore()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
+		local lastColumns
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.min(4, math.max(2, math.floor((width + 4) / 100)))
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local rows = math.ceil(4 / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 90)
 			local height = rows * 90 + (rows - 1) * 4
@@ -11019,7 +11373,11 @@ function RENDERERS.explore()
 
 	if selected then
 		add(function()
-			return mkButton(content, "탐험지 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function() H.exploreSiteId = nil; content.CanvasPosition = Vector2.zero; render() end, true)
+			return mkButton(content, "탐험지 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
+				H.exploreSiteId = nil
+				H.menuRestoreScroll = H.exploreListReturn; H.exploreListReturn = nil
+				content.CanvasPosition = Vector2.zero; render()
+			end, true)
 		end)
 		add(function()
 			local site = selected
@@ -11064,7 +11422,10 @@ function RENDERERS.explore()
 			add(function()
 				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김 · " .. (site.locked or "연구 조건 필요") else (if site.fieldCheckpoint then "이어하기 가능" else "탐험 가능") .. string.format(" · 남은 발견 %d · %d일", site.left, site.days)
 				local row = mkRow(content, site.name, caption, {
-					{ text = "상세", color = COLORS.paper, onClick = function() H.exploreSiteId = site.id; content.CanvasPosition = Vector2.zero; render() end },
+					{ text = "상세", color = COLORS.paper, onClick = function()
+						H.exploreListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
+						H.exploreSiteId = site.id; content.CanvasPosition = Vector2.zero; render()
+					end },
 				}, 86)
 				local key = if state == "locked" then "lock" elseif state == "done" then "cc0_yes" else "explore"
 				if H.hasIconArt(key) then withIcon(row, "FacilityArt", key, nil, 44) end
@@ -15411,6 +15772,7 @@ local function renderCodexOverview()
 		return mkRow(content, "대항해 지식 대백과", "대표 삽화 1장 · 역사 해설 · 관련 지식 · 책갈피", {
 			{ text = "책 펼치기", color = COLORS.gold, onClick = function()
 				codexField = "book"
+				content.CanvasPosition = Vector2.zero
 				render()
 			end },
 		}, 76)
@@ -16266,6 +16628,14 @@ end
 function RENDERERS.codex()
 	-- [지식 백과의 책 펼치기] 기존 검색·분류·카드 기능은 보존한다.
 	if codexField == "book" then
+		-- 같은 도감 안에서 카드 목록으로 돌아간다. 책갈피·검색·해설 상태는 유지한다.
+		add(function()
+			return mkButton(content, "지식 카드 목록으로", COLORS.leather, UDim2.new(1, -8, 0, 48), function()
+				codexField = nil
+				content.CanvasPosition = Vector2.zero
+				render()
+			end)
+		end)
 		RENDERERS.encyclopedia()
 	elseif codexField then
 		H.renderCodexField()
@@ -17760,7 +18130,7 @@ function RENDERERS.tech()
 		local frame = Instance.new("Frame")
 		frame.Name = "ResearchWorkspace"
 		frame.BackgroundTransparency = 1
-		frame.Size = UDim2.new(1, -6, 0, math.max(180, content.AbsoluteSize.Y - 8))
+		frame.Size = UDim2.new(1, -6, 0, math.max(if content.AbsoluteSize.X < 270 then 240 else 180, content.AbsoluteSize.Y - 8))
 		return frame
 	end)
 	local list = Instance.new("ScrollingFrame")
@@ -17806,25 +18176,33 @@ function RENDERERS.tech()
 			call("Research", { techId = selected.id })
 		end, ready)
 	end
+	local lastWorkspaceWidth
 	local function layoutWorkspace()
+		local width = root.AbsoluteSize.X
+		if not root.Parent or width <= 0 or lastWorkspaceWidth == width then return end
+		lastWorkspaceWidth = width
 		local wide = root.AbsoluteSize.X >= 640
 		list.Visible = wide or selected == nil
 		detail.Visible = wide or selected ~= nil
 		footer.Visible = selected ~= nil
 		back.Visible = not wide and selected ~= nil
+		local stackActions = not wide and root.AbsoluteSize.X < 264 and action ~= nil
+		local actionHeight = if stackActions then 114 else 54
 		list.Position = UDim2.fromOffset(0, 0)
 		list.Size = UDim2.new(if wide then 0.40 else 1, if wide then -5 else 0, 1, 0)
 		detail.Position = if wide then UDim2.new(0.40, 5, 0, 0) else UDim2.fromOffset(0, 0)
-		detail.Size = UDim2.new(if wide then 0.60 else 1, if wide then -5 else 0, 1, if selected then -64 else 0)
-		footer.Position = if wide then UDim2.new(0.40, 5, 1, -54) else UDim2.new(0, 0, 1, -54)
-		footer.Size = UDim2.new(if wide then 0.60 else 1, if wide then -5 else 0, 0, 54)
+		detail.Size = UDim2.new(if wide then 0.60 else 1, if wide then -5 else 0, 1, if selected ~= nil then -actionHeight - 10 else 0)
+		footer.Position = if wide then UDim2.new(0.40, 5, 1, -actionHeight) else UDim2.new(0, 0, 1, -actionHeight)
+		footer.Size = UDim2.new(if wide then 0.60 else 1, if wide then -5 else 0, 0, actionHeight)
+		back.Position = UDim2.fromOffset(0, 0)
+		back.Size = if stackActions or not action then UDim2.new(1, 0, 0, 54) else UDim2.new(0.38, -4, 0, 54)
 		if action then
-			action.Position = if wide then UDim2.fromOffset(0, 0) else UDim2.new(0.38, 4, 0, 0)
-			action.Size = if wide then UDim2.fromScale(1, 1) else UDim2.new(0.62, -4, 1, 0)
+			action.Position = if stackActions then UDim2.fromOffset(0, 60) elseif wide then UDim2.fromOffset(0, 0) else UDim2.new(0.38, 4, 0, 0)
+			action.Size = if stackActions then UDim2.new(1, 0, 0, 54) elseif wide then UDim2.fromScale(1, 1) else UDim2.new(0.62, -4, 1, 0)
 		end
 	end
 	local resize = content:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		root.Size = UDim2.new(1, -6, 0, math.max(180, content.AbsoluteSize.Y - 8))
+		root.Size = UDim2.new(1, -6, 0, math.max(if content.AbsoluteSize.X < 270 then 240 else 180, content.AbsoluteSize.Y - 8))
 	end)
 	root.Destroying:Connect(function() resize:Disconnect() end)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutWorkspace)
@@ -17863,15 +18241,18 @@ function RENDERERS.tech()
 	local filterButtons = {}
 	for i, spec in { { "전체 " .. #view.tech, "all" }, { "가능 " .. affordable, "ready" }, { "조건 잠김 " .. blocked, "blocked" }, { "자금 부족 " .. shortFunds, "funds" }, { "완료 " .. completed, "done" } } do
 		local button = mkButton(filters, spec[1], if H.techFilter == spec[2] then COLORS.gold else COLORS.paper,
-			UDim2.new(0.5, -4, 0, 48), function() H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true)
+			UDim2.new(0.5, -4, 0, 48), function() H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.techFilter == spec[2])
 		button.TextSize = 16
 		button.TextWrapped = true
 		filterButtons[i] = button
 	end
+	local lastColumns
 	local function fitResearchFilters()
 		local width = filters.AbsoluteSize.X
-		if width <= 0 then return end
+		if not filters.Parent or width <= 0 then return end
 		local cols = math.clamp(math.floor((width + 4) / 112), 1, #filterButtons)
+		if lastColumns == cols then return end
+		lastColumns = cols
 		for i, button in filterButtons do
 			button.Size = UDim2.new(1 / cols, -4, 0, 48)
 			button.Position = UDim2.new(((i - 1) % cols) / cols, 2, 0, math.floor((i - 1) / cols) * 52)
@@ -17943,9 +18324,12 @@ function RENDERERS.tech()
 		local required = t.cost or 0
 		local reason = if t.owned then "연구 완료" elseif t.blocked then t.blocked
 			elseif coins < required then H.commas(required - coins) .. " 코인 부족" else "연구 가능"
-		local cost = mkRow(detail, t.name, reason .. "\n보유 " .. H.commas(coins) .. " / 필요 " .. H.commas(required), nil, 130)
+		local payment = if t.owned then "추가 연구 비용 없음" elseif coins >= required then "연구 후 잔액 " .. H.commas(coins - required) .. "코인" else "추가 확보 " .. H.commas(required - coins) .. "코인"
+		local cost = mkRow(detail, t.name, reason .. "\n보유 " .. H.commas(coins) .. " / 필요 " .. H.commas(required) .. "\n" .. payment, nil, 130)
 		cost.LayoutOrder = 0
-		local header = mkRow(detail, "연구 효과", t.summary or "", nil, 110)
+		local header = mkRow(detail, if t.owned then "연구 완료 · 적용 효과" else "연구 후 적용 효과", t.summary or "", nil, 110)
+		header.Name = "ResearchEffectState"
+		header:SetAttribute("ResearchOwned", t.owned == true)
 		header.LayoutOrder = 1
 		if H.hasIconArt("tech") then withIcon(header, "FacilityArt", "tech", nil, 54) end
 		local box = cost:FindFirstChild("RowText")
@@ -17958,8 +18342,8 @@ function RENDERERS.tech()
 			track.Parent = box
 			corner(track, 4)
 			local fill = Instance.new("Frame")
-			fill.Size = UDim2.fromScale(if required <= 0 then 1 else math.clamp(coins / required, 0, 1), 1)
-			fill.BackgroundColor3 = if coins < required then COLORS.red else Color3.fromRGB(47, 122, 58)
+			fill.Size = UDim2.fromScale(if t.owned or required <= 0 then 1 else math.clamp(coins / required, 0, 1), 1)
+			fill.BackgroundColor3 = if not t.owned and coins < required then COLORS.red else Color3.fromRGB(47, 122, 58)
 			fill.BorderSizePixel = 0
 			fill.Parent = track
 			corner(fill, 4)
@@ -18045,7 +18429,9 @@ end
 
 function RENDERERS.quest()
 	local intro = view.quests.starter
-	if intro and intro.total > 0 then
+	local section = H.questSection or "active"
+	if section == "starter" and not intro then section = "active" end
+	if section == "starter" and intro and intro.total > 0 then
 		H.statStrip({
 			{ "입문 의뢰", string.format("%d/%d", intro.done, intro.total), tone = "key" },
 			{ "기본 항해", if intro.basicDone then "수료" else "진행 가능", tone = if intro.basicDone then "good" else "key" },
@@ -18056,8 +18442,10 @@ function RENDERERS.quest()
 	for _, q in view.quests.available do
 		if q.auto then table.insert(autos, q) end
 	end
-	local section = H.questSection or "active"
-	if section == "starter" and not intro then section = "active" end
+	local ready = 0
+	for _, q in view.quests.active do
+		if q.kind == "deliver" and q.progress >= q.amount then ready += 1 end
+	end
 	add(function()
 		local tabs = Instance.new("Frame")
 		tabs.Name = "JournalVisualSections"
@@ -18069,18 +18457,19 @@ function RENDERERS.quest()
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = tabs
 		local specs = {
-			{ text = string.format("진행 %d", #view.quests.active), color = if section == "active" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "active"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
-			{ text = string.format("목표 %d", #autos), color = if section == "auto" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "auto"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
-			{ text = "지상 탐험", color = if section == "field" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "field"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
-			{ text = "해상 전투", color = if section == "sea" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "sea"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
-			{ text = string.format("완료 %d", #view.quests.done), color = if section == "done" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "done"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = string.format("진행 %d", #view.quests.active), color = if section == "active" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "active"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = string.format("목표 %d", #autos), color = if section == "auto" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "auto"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = "지상 탐험", color = if section == "field" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "field"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = "해상 전투", color = if section == "sea" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "sea"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = string.format("완료 %d", #view.quests.done), color = if section == "done" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "done"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = "주점 의뢰", color = if section == "tavern" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "tavern"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
 		}
-		if intro then table.insert(specs, { text = "입문 과정", color = if section == "starter" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "starter"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end }) end
+		if intro then table.insert(specs, { text = "입문 과정", color = if section == "starter" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "starter"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end }) end
 		for i, spec in specs do
 			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true)
 			button.LayoutOrder = i
-			local key = ({ "quest", "todo", "map_pin", "battle", "reward", "quest" })[i]
-			button:SetAttribute("SelectedSection", i == (table.find({ "active", "auto", "field", "sea", "done", "starter" }, section) or 1))
+			local key = ({ "quest", "todo", "map_pin", "battle", "reward", "board", "quest" })[i]
+			button:SetAttribute("SelectedSection", i == (table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, section) or 1))
 			if H.hasIconArt(key) then
 				local icon = modelIcon(button, "FacilityArt", key, nil, 26, spec.text)
 				icon.Position = UDim2.new(0.5, -13, 0, 3)
@@ -18094,11 +18483,14 @@ function RENDERERS.quest()
 				end
 			end
 		end
-		-- 실제 폭에서 다섯 탭을 배치하고 두세 줄일 때 본문 시작 위치를 확보한다.
+		-- 실제 폭에서 통합 기능 탭을 배치하고 줄바꿈 뒤 본문 시작 위치를 확보한다.
+		local lastColumns
 		local function fitJournalTabs()
 			local width = tabs.AbsoluteSize.X
-			if width <= 0 then return end
+			if not tabs.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, #specs)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local rows = math.ceil(#specs / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 60)
 			local height = rows * 60 + (rows - 1) * 4
@@ -18108,6 +18500,11 @@ function RENDERERS.quest()
 		task.defer(fitJournalTabs)
 		return tabs
 	end)
+	-- 주점 일감은 별도 서버 상태이므로 기존 실제 처리 본문을 그대로 사용한다.
+	if section == "tavern" then
+		RENDERERS.board()
+		return
+	end
 	-- 일지: 모든 퀘스트가 여기 기록된다. 소문을 듣거나 사람을 만나 이야기하면 저절로 올라오고, 조건을 채우면 저절로 보상이 들어온다.
 	local STRAND = { main = "서막", companion = "동료 이야기", history = "역사의 현장", person = "인물과 연구" }
 	local GRADE = { "입문", "일반", "숙련", "위험", "전설" }
@@ -18154,6 +18551,9 @@ function RENDERERS.quest()
 		return
 	end
 	if section == "active" then
+	if ready > 0 then
+		add(function() return mkHeader(content, string.format("납품 가능 %d건 · 먼저 처리", ready)) end)
+	end
 	if #view.quests.active == 0 then
 		add(function() return mkLabel(content, "아직 기록이 없어요. 소문을 듣거나 사람과 이야기해 보세요.", 13, COLORS.muted, true) end)
 	end
@@ -18168,11 +18568,13 @@ function RENDERERS.quest()
 	end)
 	local selected
 	for _, quest in active do if quest.id == H.questDetailId then selected = quest; break end end
-	if not selected then H.questDetailId = nil end
+	if not selected then H.questDetailId = nil; H.questListReturn = nil end
 	if selected then
 		add(function()
 			return mkButton(content, "의뢰 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
-				H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render()
+				H.questDetailId = nil
+				H.menuRestoreScroll = H.questListReturn; H.questListReturn = nil
+				content.CanvasPosition = Vector2.zero; render()
 			end, true)
 		end)
 	end
@@ -18181,6 +18583,11 @@ function RENDERERS.quest()
 		add(function()
 			local buttons = {
 				{ text = if expanded then "접기" else "상세", color = COLORS.grey, onClick = function()
+					if expanded then
+						H.menuRestoreScroll = H.questListReturn; H.questListReturn = nil
+					else
+						H.questListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
+					end
 					H.questDetailId = if expanded then nil else q.id
 					content.CanvasPosition = Vector2.zero
 					render()
@@ -18207,7 +18614,7 @@ function RENDERERS.quest()
 			end
 			local done, total = math.min(q.progress, q.amount), math.max(1, q.amount)
 			local said = if ex and ex.speaker then string.format("\n%s: \"%s\"", ex.speaker, ex.line) else ""
-			local compact = (if q.kind == "deliver" and done >= q.amount then "납품 가능" elseif q.kind == "deliver" then string.format("납품 준비 · %d개 부족", math.max(0, q.amount - done)) else "진행 중") .. string.format(" · %d/%d", done, q.amount) .. (if q.chapter then " · " .. tostring(q.chapter) else "")
+			local compact = (if q.kind == "deliver" and done >= q.amount then "납품 가능" elseif q.kind == "deliver" then string.format("납품 준비 · %d개 부족", math.max(0, q.amount - done)) else "진행 중") .. (if q.chapter then " · " .. tostring(q.chapter) else "")
 			local row = mkRow(content, q.name, if expanded then compact .. "\n" .. strandText(q) .. (if q.problem or q.chapter or q.prevEnding then "" else said) else compact, buttons, 92)
 			local stamp = if q.kind == "win" then "battle" elseif q.kind == "war_clear" then "war"
 				elseif q.chapter and H.hasIconArt("chapter") then "chapter" else "quest"
@@ -18222,17 +18629,17 @@ function RENDERERS.quest()
 				local iconLeft = 0
 				if H.hasIconArt("reward") then
 					local icon = modelIcon(meter, "FacilityArt", "reward", nil, 24, "보상")
-					icon.Position = UDim2.fromOffset(0, 0)
+					icon.Position = UDim2.fromOffset(0, 24)
 					iconLeft = 28
 				end
 				local label = mkLabel(meter, string.format("진행 %d/%d", done, q.amount), 16, INK, true)
-				label.Position = UDim2.fromOffset(iconLeft, 0)
-				label.Size = UDim2.new(1, -iconLeft, 0, 24)
+				label.Position = UDim2.fromOffset(0, 0)
+				label.Size = UDim2.new(1, -4, 0, 24)
 				label.AutomaticSize = Enum.AutomaticSize.None
 				label.TextTruncate = Enum.TextTruncate.AtEnd
 				local reward = mkLabel(meter, "보상 " .. H.commas(q.rewardCoins) .. "코인", 16, INK, true)
-				reward.Position = UDim2.fromOffset(0, 24)
-				reward.Size = UDim2.new(1, -4, 0, 24)
+				reward.Position = UDim2.fromOffset(iconLeft, 24)
+				reward.Size = UDim2.new(1, -iconLeft - 4, 0, 24)
 				reward.AutomaticSize = Enum.AutomaticSize.None
 				local track = Instance.new("Frame")
 				track.Position = UDim2.fromOffset(0, 52)
@@ -18459,16 +18866,19 @@ function RENDERERS.board()
 		for n, spec in {{ "visit", "주점 활동" }, { "jobs", "의뢰 장부" }, { "stories", "소문·이야기" }} do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 48), function()
 				H.tavernMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
-			end, true)
+			end, true, page == spec[1])
 			button.TextSize = 16
 			button.TextWrapped = true
 			buttons[n] = button
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
+		local lastColumns
 		local function fitSectionIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, #buttons)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local height = math.ceil(#buttons / cols) * 54
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 			for i, button in buttons do
@@ -18612,12 +19022,14 @@ function RENDERERS.war()
 	for _, c in view.wars or {} do
 		if c.id == H.warDetailId then selected = c; break end
 	end
-	if not selected then H.warDetailId = nil end
+	if not selected then H.warDetailId = nil; H.warListReturn = nil end
 	if selected then
 		local c = selected
 		add(function()
 			return mkButton(content, "← 작전 목록", COLORS.leather, UDim2.new(1, -6, 0, 48), function()
-				H.warDetailId = nil; content.CanvasPosition = Vector2.zero; render()
+				H.warDetailId = nil
+				H.menuRestoreScroll = H.warListReturn; H.warListReturn = nil
+				content.CanvasPosition = Vector2.zero; render()
 			end, true)
 		end)
 		add(function() return mkHeader(content, c.name) end)
@@ -18644,6 +19056,7 @@ function RENDERERS.war()
 				local tiles = {}
 				for _, c in view.wars or {} do
 					table.insert(tiles, { icon = "cc0_shield", title = c.name, sub = if c.blocked then c.blocked else string.format("%d차수 · Lv.%d", c.waves, c.minLevel), btn = "상세", color = COLORS.leather, onClick = function()
+						H.warListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
 						H.warDetailId = c.id; content.CanvasPosition = Vector2.zero; render()
 					end })
 				end
@@ -18687,16 +19100,19 @@ function RENDERERS.battle()
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather,
 				UDim2.new(1/3, -4, 0, 48), function()
 					H.battleMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
-				end, true)
+				end, true, page == spec[1])
 			button.TextSize = 16
 			button.TextWrapped = true
 			buttons[n] = button
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
+		local lastColumns
 		local function fitSectionIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, #buttons)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local height = math.ceil(#buttons / cols) * 54
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 			for i, button in buttons do
@@ -18846,15 +19262,18 @@ function RENDERERS.diplomacy()
 		for n, spec in {{ "relations", "외교·관계" }, { "world", "세계 정세" }, { "voyagers", "항해자" }} do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(112, 54), function()
 				H.diplomacyPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
-			end, true)
+			end, true, page == spec[1])
 			button.LayoutOrder = n
 			button.TextSize = 17
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
+		local lastColumns
 		local function fitDiplomacyIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, 3)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 54)
 			local rows = math.ceil(3 / cols)
 			local height = rows * 54 + (rows - 1) * 4
@@ -18986,14 +19405,7 @@ function RENDERERS.map()
 				add(function() return mkLabel(content, string.format("%d년 %s — %s", r.year, r.title, r.choice), 12, COLORS.muted, false) end)
 			end
 		end
-		if H.mapPage == "journal" then
-			add(function()
-				return mkButton(content, "항해 지도 펼치기", COLORS.blue, UDim2.new(1, -6, 0, 44), function()
-					openTab("map", "chart")
-				end)
-			end)
-			return
-		end
+		if H.mapPage == "journal" then return end
 	end
 	add(function() return mkHeader(content, "항해 지도") end)
 	-- 한 번에 현재 보고 있는 지도 한 장만 화면에 붙인다.
@@ -19254,7 +19666,7 @@ function RENDERERS.map()
 			}, 56)
 		end)
 		add(function()
-			return mkButton(content, "전체 항로 목록", COLORS.blue, UDim2.new(1, -6, 0, 48), function() openTab("route") end, true)
+			return mkLabel(content, "항구를 선택하면 항로 상세에서 출항 준비를 확인할 수 있어요.", 16, INK_SOFT, false)
 		end)
 	end
 	local function addSelectedRoute()
@@ -19264,7 +19676,7 @@ function RENDERERS.map()
 					add(function()
 						if r.locked then
 							return mkRow(content, r.name, string.format("%s · 🔒 %s", r.region, r.locked), {
-								{ text = "잠김", color = COLORS.grey, onClick = function() message = r.region .. " 해역은 " .. r.locked; messageOk = false; render() end },
+								{ text = "항로 상세", color = COLORS.grey, onClick = function() H.routeDetailId = r.id; openTab("route") end },
 							}, 56)
 						end
 						local supplyLeft = view.ship.supplies - r.supplies
@@ -19277,7 +19689,8 @@ function RENDERERS.map()
 						end
 						return mkRow(content, r.name .. (if r.quest then " 📜의뢰" else "") .. (if r.yard then " 🔧조선소" else ""),
 							string.format("%s · 항해 %d일 · %d km\n필요 보급 %d%s · %s", r.region, r.days, r.distanceKm, r.supplies, if r.coal > 0 then (" · 석탄 " .. r.coal) else "", status), {
-							{ text = "출항 확인", color = if supplyLeft < 0 or coalLeft < 0 then COLORS.red else COLORS.blue, onClick = function() H.selectedMapPort = nil; confirmSail(r) end },
+							{ text = "항로 상세", color = if supplyLeft < 0 or coalLeft < 0 then COLORS.red else COLORS.blue, onClick = function() H.routeDetailId = r.id; openTab("route") end },
+							{ text = "출항 확인", color = COLORS.gold, onClick = function() H.selectedMapPort = nil; confirmSail(r) end },
 						}, 82)
 					end)
 				end
@@ -19342,8 +19755,8 @@ H.TAB_ICON = {
 	diplomacy = { "Castle", "flag-banner-short" }, -- 승인된 외교 서신 원화가 없을 때만 기존 모델 사용
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
-	board = "의뢰 받기", quest = "진행 일지", explore = "지상 탐험", battle = "해적 사냥", war = "함대전", gwent = "카드 대결",
-	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "지식 보고", codex = "지식 카드", encyclopedia = "백과사전" }
+	board = "의뢰 받기", quest = "의뢰 일지", explore = "지상 탐험", battle = "해적 사냥", war = "함대전", gwent = "카드 대결",
+	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "지식 보고", codex = "지식 도감", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.
@@ -19512,7 +19925,7 @@ function H.renderTabs()
 				textLimit.Parent = caption
 			else
 				b.TextXAlignment = Enum.TextXAlignment.Right
-				b.TextSize = 14
+				b.TextSize = 17
 			end
 		end
 		if selected then
@@ -21227,6 +21640,9 @@ function render()
 		H.menuLastTab = nil
 		H.menuScroll = nil
 		H.menuRestoreScroll = nil
+		H.exploreListReturn = nil
+		H.questListReturn = nil
+		H.warListReturn = nil
 		headerLabel.Text = "새 게임"
 		setPortrait("선장실")
 		tabBar.Visible = false
@@ -21254,7 +21670,8 @@ function render()
 	local tabName = TAB_NAME[currentTab] or ""
 	headerLabel.Text = if #grp.tabs <= 1 and currentTab ~= "yard" and placeName ~= tabName
 		then placeName .. " · " .. tabName else placeName
-	H.pageDetails.Text = p.portName .. " · " .. (H.visitFacility or facilityGroup.name)
+	local detailFacility = H.visitFacility or facilityGroup.name
+	H.pageDetails.Text = p.portName .. (if detailFacility == placeName then "" else " · " .. detailFacility)
 	coinValue.Text = tostring(p.coins)
 	H.updateHud(p, ship)
 	-- [현재 시설 표시] 가죽 도크의 선택 상태와 실제 열려 있는 시설을 동기화한다.
@@ -21278,7 +21695,8 @@ function render()
 		if not mainInner:FindFirstChild("FacilityDetail") then H.yardHall() end
 	else
 		-- [신임 선장 입문 의뢰] 해당 담당자의 실제 수락/진행 버튼만 기존 시설 본문에 표시한다.
-		local giver = currentTab
+		local giver = if currentTab == "crew" and H.crewPage == "recruit" then "recruit" else currentTab
+		if currentTab == "quest" and H.questSection == "tavern" then giver = "board" end
 		local hasPalace = table.find(view.facilities or {}, "palace") ~= nil
 		if currentTab == "harbor" and hasPalace then giver = "diplomacy"
 		elseif currentTab == "diplomacy" and hasPalace then giver = nil end
@@ -21309,7 +21727,7 @@ function render()
 		end
 		RENDERERS[currentTab]()
 		-- 첫 경험 안내와 실제 의뢰 바로가기는 기능 본문 뒤에만 둔다.
-		if currentTab == "quest" and H.menuHomeStrip then H.menuHomeStrip() end
+		if currentTab == "quest" and (H.questSection == nil or H.questSection == "active") and H.menuHomeStrip then H.menuHomeStrip() end
 		if H.firstTimeCoach then H.firstTimeCoach(currentTab) end
 		H.counselRows(1)
 		if currentTab == "harbor" and H.bankVisitPending then
@@ -21923,6 +22341,22 @@ function H.goAdvice(tab)
 end
 
 openTab = function(tabId, mapPage, facility, sectionPage)
+	-- 기존 백과 바로가기 ID는 보존하고 같은 도감 탭의 책 본문으로 연결한다.
+	if tabId == "encyclopedia" then
+		tabId = "codex"
+		sectionPage = "book"
+	elseif tabId == "recruit" then
+		tabId = "crew"
+		sectionPage = "recruit"
+	elseif tabId == "board" then
+		tabId = "quest"
+		sectionPage = "tavern"
+	elseif tabId == "quest" and H.questSection == "tavern" and not sectionPage then
+		sectionPage = "active"
+	elseif tabId == "map" then
+		tabId = "route"
+		mapPage = mapPage or "chart"
+	end
 	-- [같은 메뉴 재진입] 이미 열린 탭이면 장부·버튼·원화를 불필요하게 다시 만들지 않는다.
 	-- 숨겨진 창 재개방·지도 페이지 변경·건물 방문·백과 연결은 기존 흐름으로 연다.
 	local origin = if facility == "은행" or facility == "상인 길드" then facility else nil
@@ -21953,7 +22387,23 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	if tabId == "yard" and sectionPage == "refit" then H.yardMenuPage = "refit"
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
 	elseif tabId == "battle" and sectionPage == "skills" then H.battleMenuPage = "skills"
-	elseif tabId == "harbor" and sectionPage == "finance" then H.harborPage = "finance" end
+	elseif tabId == "harbor" and table.find({ "overview", "trade", "finance", "build", "depart", "tavern" }, sectionPage) then
+		H.harborPage = sectionPage
+		if view and view.player then H.harborPagePort = view.player.portId end
+		content.CanvasPosition = Vector2.zero
+	elseif tabId == "quest" and table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, sectionPage) then
+		H.questSection = sectionPage
+		H.questDetailId = nil
+		H.questListReturn = nil
+		content.CanvasPosition = Vector2.zero
+	elseif tabId == "crew" and (sectionPage == "recruit" or sectionPage == "roster" or sectionPage == "station") then
+		H.crewPage = sectionPage
+		H.crewDetailId = nil
+		content.CanvasPosition = Vector2.zero
+	elseif tabId == "codex" and sectionPage == "book" then
+		codexField = "book"
+		content.CanvasPosition = Vector2.zero
+	end
 	H.bankVisitPending = origin == "은행"
 	if origin == "상인 길드" then H.marketPage = "guild" end
 	-- [교역 장부→서재] 선택한 상품의 분류는 백과 상태 변수 선언 이후,
@@ -21993,6 +22443,7 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	currentTab = tabId
 	message = "" -- 창을 새로 열 때 지난 안내 문구는 지운다
 	H.mapPage = mapPage
+	if tabId == "route" then content.CanvasPosition = Vector2.zero end
 	-- 지도·서책·선장실은 등록된 CC0 효과음이 있을 때만 추가 연출한다.
 	if mapPage == "journal" then
 		Sfx.play("sfx_book_turn", 0.24)
