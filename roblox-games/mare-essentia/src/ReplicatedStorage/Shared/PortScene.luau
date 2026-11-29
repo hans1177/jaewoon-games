@@ -5116,6 +5116,25 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local at = pos + chosenShift
 							local floor = folder:FindFirstChild("TownFloor")
 							local root = homeRefresh.root
+							-- 지면 밖의 안전 후보는 충돌 검사 후 기존 외곽을 필요한 만큼만 복원한다.
+							if floor and floor:IsA("BasePart") and info.expandHousingGround
+								and (math.abs(at.X - floor.Position.X) + actualHalfX > floor.Size.X * 0.5
+									or math.abs(at.Z - floor.Position.Z) + actualHalfZ > floor.Size.Z * 0.5)
+								and root and (math.abs(root.Position.X - at.X) >= actualHalfX + 8
+									or math.abs(root.Position.Z - at.Z) >= actualHalfZ + 8) then
+								local params = OverlapParams.new()
+								params.FilterType = Enum.RaycastFilterType.Include
+								params.FilterDescendantsInstances = { folder }
+								local clear = true
+								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(at.X, 5, at.Z),
+									Vector3.new(actualHalfX * 2, 9, actualHalfZ * 2), params) do
+									if hit.CanCollide and hit.Transparency < 0.9 and hit.Size.Y > 1
+										and hit.Name ~= "Ground" and hit.Name ~= "TownFloor" and not hit:GetAttribute("RoadStrip") then
+										clear = false; break
+									end
+								end
+								if clear then info.expandHousingGround(at, actualHalfX, actualHalfZ) end
+							end
 							if not floor or not floor:IsA("BasePart")
 								or math.abs(at.X - floor.Position.X) + actualHalfX > floor.Size.X * 0.5
 								or math.abs(at.Z - floor.Position.Z) + actualHalfZ > floor.Size.Z * 0.5
@@ -5550,6 +5569,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local townLeft = if isRoyalCity then -635 else math.min(-475, X_END - 32)
 		local townRight = 35 -- 기존 항구 해안선과 접한 동쪽 가장자리를 유지한다.
 		local townHalfZ = math.min(360 + lvl * 80 + 14, math.max(442, outerEdgeZ + 52))
+		local fullLeft, fullHalfZ = townLeft, townHalfZ
+		local clippedRoads = {}
 		-- [빈 땅 줄이기 · 2026-11-28 오너: "이스탄불 등 넓은 맨땅에 집이 띄엄띄엄"]
 		-- 지시서 항구는 단계별 집 수 상한(6~24채)이 있는데 땅은 510×880 그대로라 텅 비었다.
 		-- 실제 놓인 집·시설·광장 범위 + 40 으로 땅을 줄이고, 그 밖으로 뻗은 빈 길 띠도 잘라낸다.
@@ -5592,9 +5613,13 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						if math.abs(p.Z) < 20 and sz.X > sz.Z then
 							-- 농촌으로 이어지는 중심 큰길은 그대로 둔다.
 						elseif x1 - x0 < 2 or z1 - z0 < 2 then
-							road:Destroy()
+							-- 원래 도로는 장면 수명 동안 보존한다. 비충돌·비쿼리 상태의 숨은 외곽만 복원 가능하다.
+							table.insert(clippedRoads, { road = road, pos = p, size = sz, transparency = road.Transparency })
+							road.Transparency = 1
+							road:SetAttribute("CityRoadOutsideTown", true)
 							trimmed += 1
 						elseif x1 - x0 < sz.X - 1 or z1 - z0 < sz.Z - 1 then
+							table.insert(clippedRoads, { road = road, pos = p, size = sz, transparency = road.Transparency })
 							road.Size = Vector3.new(x1 - x0, sz.Y, z1 - z0)
 							road.Position = Vector3.new((x0 + x1) / 2, p.Y, (z0 + z1) / 2)
 							trimmed += 1
@@ -5609,6 +5634,35 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		folder:SetAttribute("TownLandWidth", math.floor(townRight - townLeft))
 		folder:SetAttribute("TownLandDepth", math.floor(2 * townHalfZ))
 		folder:SetAttribute("TownLandTier", cityTier)
+		-- 기존 생성 범위를 넘지 않으며 실제 주택 후보가 필요한 지면과 기존 도로만 늘린다.
+		-- 축소·이동은 하지 않아 현재 집·주민·농촌 경계를 그대로 유지한다.
+		info.expandHousingGround = function(at, hx, hz)
+			if not townFloor.Parent or at.X + hx > townRight
+				or at.X - hx < fullLeft or math.abs(at.Z) + hz > fullHalfZ then return false end
+			local nextLeft = math.min(townLeft, math.max(fullLeft, at.X - hx - 4))
+			local nextHalfZ = math.max(townHalfZ, math.min(fullHalfZ, math.abs(at.Z) + hz + 4))
+			if nextLeft == townLeft and nextHalfZ == townHalfZ then return true end
+			townLeft, townHalfZ = nextLeft, nextHalfZ
+			townFloor.Size = Vector3.new(townRight - townLeft, townFloor.Size.Y, 2 * townHalfZ)
+			townFloor.Position = Vector3.new((townLeft + townRight) * 0.5, townFloor.Position.Y, 0)
+			for _, entry in clippedRoads do
+				local road, p, sz = entry.road, entry.pos, entry.size
+				if not road.Parent then continue end
+				local x0, x1 = math.max(p.X - sz.X / 2, townLeft), math.min(p.X + sz.X / 2, townRight + 60)
+				local z0, z1 = math.max(p.Z - sz.Z / 2, -townHalfZ), math.min(p.Z + sz.Z / 2, townHalfZ)
+				if x1 - x0 >= 2 and z1 - z0 >= 2 then
+					road.Size = Vector3.new(x1 - x0, sz.Y, z1 - z0)
+					road.Position = Vector3.new((x0 + x1) / 2, p.Y, (z0 + z1) / 2)
+					road.Transparency = entry.transparency
+					road:SetAttribute("CityRoadOutsideTown", nil)
+				end
+			end
+			folder:SetAttribute("TownLandWidth", math.floor(townRight - townLeft))
+			folder:SetAttribute("TownLandDepth", math.floor(2 * townHalfZ))
+			folder:SetAttribute("TownLandIncrementalExpansions", (folder:GetAttribute("TownLandIncrementalExpansions") or 0) + 1)
+			folder:SetAttribute("PortWeatherInput", nil)
+			return true
+		end
 	end
 	if outerEdgeZ < 360 + lvl * 80 - 20 then
 		for side = -1, 1, 2 do

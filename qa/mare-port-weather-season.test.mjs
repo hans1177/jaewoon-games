@@ -394,3 +394,14 @@ test('도로 재질과 가로등은 기존 길과 주야 효과를 보존한다'
   assert.ok(scene.includes('folder.DescendantAdded:Connect(registerLight)'));
   assert.ok(scene.includes('surface.Material, surface.Color, surface.Reflectance = material, color, 0'));
 });
+
+// 기존 외곽 도로를 보존하고 실제 건축 후보에 필요한 지면만 확장한다.
+test('주거 외곽 지면은 기존 범위와 도로를 유지하며 개별 확장한다', () => {
+  const a = scene.indexOf('info.expandHousingGround = function(at, hx, hz)');
+  const b = scene.indexOf('if outerEdgeZ', a);
+  assert.ok(a >= 0 && b > a);
+  const block = scene.slice(a,b);
+  for (const token of ['at.X - hx < fullLeft', 'math.abs(at.Z) + hz > fullHalfZ', 'math.min(townLeft', 'math.max(townHalfZ', 'for _, entry in clippedRoads do', 'road.Transparency = entry.transparency', 'TownLandIncrementalExpansions', 'PortWeatherInput']) assert.ok(block.includes(token), token);
+  assert.ok(scene.includes('if clear then info.expandHousingGround(at, actualHalfX, actualHalfZ) end'));
+  assert.ok(scene.includes('road:SetAttribute("CityRoadOutsideTown", true)'));
+});
