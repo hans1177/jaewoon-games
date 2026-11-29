@@ -5540,6 +5540,34 @@ do
 	check("보스 중간 전투 상태 저장 복원 금지", cp ~= nil and cp.bossHp == nil and cp.bossPhase == nil and cp.bosses == nil)
 end
 
+-- 직업별 필드 자원: 기존 전투 모듈에서 초기화·회복·부족 시 거절을 검사한다.
+do
+	local jobs = require("./Shared/JobSkills")
+	local ac = D.ActionCombat
+	local physical = jobs.fieldResources(nil, "soldier", nil, false)
+	local scholar = jobs.fieldResources("botanist", "soldier", nil, false)
+	local doctor = jobs.fieldResources("physician", "soldier", nil, false)
+	local caster = jobs.fieldResources(nil, nil, "clergy", false)
+	local hybrid = jobs.fieldResources(nil, "soldier", nil, true)
+	check("직업별 필드 기력 차등", physical.staminaMax == 70 and scholar.staminaMax == 50 and doctor.staminaMax == 50)
+	check("주전문 우선 및 직업 마력 차등", scholar.role == "scholar" and scholar.manaMax == 65 and doctor.manaMax == 70 and caster.manaMax == 80)
+	check("다른 직업도 보유 카드 시전 가능", physical.manaMax == 0 and hybrid.manaMax == 40)
+	for _, specialty in D.Specialties.List or {} do
+		local profile = jobs.fieldResources(specialty.id, nil, nil, false)
+		check("전문 분야 기력 한도 " .. specialty.id, profile.staminaMax <= 70 and profile.staminaRegen <= 5)
+	end
+	local p = ac.newPlayer(100, scholar)
+	check("필드 기력 초기화", p.stamina == 50 and p.staminaMax == 50)
+	p.stamina = 0
+	check("기력 부족 회피 거절", not ac.tryMove(p, "dodge", 1))
+	ac.regen(p, 2)
+	check("학자 기력 회복 제한", p.stamina == 6)
+	ac.regen(p, 100)
+	check("직업 최대 기력 초과 방지", p.stamina == 50)
+	check("회피 기존 기력 10 소모", ac.tryMove(p, "dodge", 2) and p.stamina == 40)
+	check("기존 공용 전투 초기값 유지", ac.newPlayer(100).stamina == 100)
+end
+
 print(string.format("\n통과 %d, 실패 %d", passed, failed))
 if failed > 0 then
 	error("tests failed")
