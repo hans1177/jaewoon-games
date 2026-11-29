@@ -1080,3 +1080,15 @@ test('항해와 탐험의 준비 상태를 먼저 표시하고 기존 진행 경
   const battle = game.split('function RENDERERS.battle()')[1];
   for(const key of ['view.ship.hull < view.ship.maxHull * 0.5','조선소 정비','openTab("yard")','슬롯 가득 참','call("SetLoadout", { skills = equipped })','call("ChallengeBoss", { bossId = b.id })']) assert.ok(battle.includes(key),key);
 });
+
+
+test('동료와 장비의 실제 상태를 우선 표시하고 도감은 발견 자료만 사용한다', () => {
+  const crew = game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
+  for (const key of ['stationStatus .. "\\n" .. st.summary','직책 효과 ×1.2','직책 효과 ×0.6','영입 조건 잠김','currentSeats[c.id].matched','call("Recruit", { companionId = c.id })']) assert.ok(crew.includes(key),key);
+  const captain = game.split('function RENDERERS.status()')[1].split('local function closeTradeHall()')[0];
+  for (const key of ['local orderedGear = table.clone(view.gear.list)','if a.equipped then 1 elseif a.owned then 2 else 3','return gearOrder[a] < gearOrder[b]','장착칸 가득 참','view.player.coins < g.price then "자금 부족"','빈 장착칸 가정','call("ToggleGear", { gearId = g.id })','call("BuyGear", { gearId = g.id })']) assert.ok(captain.includes(key),key);
+  const dex = game.split('function RENDERERS.encyclopedia()')[1];
+  assert.ok(dex.includes('if card.found then'));
+  assert.ok(dex.includes('검색 결과 %d/%d장'));
+  assert.ok(dex.includes('if fieldId == "all" then #all else (fieldCounts[fieldId] or 0)'));
+});
