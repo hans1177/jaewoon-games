@@ -152,3 +152,19 @@ test('강화 모델 사진 검토: 개별 답과 증빙 해시 요구, 일괄 �
     ' photo=folder/e["views"][0]["file"]; photo.write_bytes(b"tampered"); assert a.main(args+answers)==1; assert a.main(args+["--check-approved"])==1; assert (folder/"REVIEW.md").read_bytes()==approved\n'],{encoding:'utf8'});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('강화 자산 등록 전 기존 등록기: 범위 외 후보와 증빙 없는 후보 거부, 원본 불변', {skip: !hasNumpy}, () => {
+  const r=spawnSync('python3',['-c',
+    'import sys,tempfile,pathlib,subprocess; root=pathlib.Path.cwd(); script=root/"tools/devloop/register_asset.py"\n'+
+    'with tempfile.TemporaryDirectory(dir=root) as d:\n'+
+    ' game=pathlib.Path(d); hold=game/"assets/inbox-hold"; hold.mkdir(parents=True); candidate=hold/"candidate.glb"; candidate.write_bytes(b"unverified"); outside=game/"original.glb"; outside.write_bytes(b"original")\n'+
+    ' run=lambda p: subprocess.run([sys.executable,str(script),str(game),"--refined-private-check",str(p)],capture_output=True,text=True)\n'+
+    ' x=run(outside); assert x.returncode!=0 and "REFINED_PRIVATE_HOLD_PATH_REQUIRED" in x.stderr,x.stderr; x=run(candidate); assert x.returncode!=0 and "PREFLIGHT=REJECTED" in x.stderr,x.stderr; assert candidate.read_bytes()==b"unverified" and outside.read_bytes()==b"original"\n'+
+    ' link=hold/"linked.glb"; link.symlink_to(outside); x=run(link); assert x.returncode!=0 and "REFINED_PRIVATE_HOLD_PATH_REQUIRED" in x.stderr,x.stderr\n'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+  const registrar=rd('tools/devloop/register_asset.py');
+  assert.match(registrar,/quality_result\(attempt\["views"\]\)/);
+  assert.match(registrar,/review\(\[str\(p\) \+ "\.review", "--check-approved"\]\)/);
+  assert.match(registrar,/REGISTRATION=UNVERIFIED; NATIVE_QA=UNVERIFIED/);
+});
