@@ -27,3 +27,15 @@ test('지시서: 궨트급·보스·지도, 읽기 입구 연결', () => {
   for (const f of ['BRIEF_MAP.md', 'BOSS_BRIEF.md', 'MOBILE_GRADE_BRIEF.md']) assert.ok(rf.includes(f), f);
   assert.ok(fs.readFileSync('START_HERE.md', 'utf8').includes('BRIEF_MAP.md'));
 });
+
+test('플레이어 전용 동료 호출·필살기는 독립 버튼과 기존 숙련 및 지원 판정을 사용한다', () => {
+  const start = field.indexOf('// [직업 지원 파티]') >= 0 ? field.indexOf('// [직업 지원 파티]') : field.indexOf('-- [직업 지원 파티]');
+  const end = field.indexOf('-- 폰: 기본 터치 조이스틱', start);
+  assert.ok(start >= 0 && end > start);
+  const support = field.slice(start, end);
+  for (const token of ['call.Name = "FieldCompanionCall"', 'ultimate.Name = "FieldUltimate"', 'bindPress(call, function()', 'bindPress(ultimate, function()', 'choose(member, ctx, false)', 'invoke(best, skill, ctx, false)', 'support.gauge >= 60', '(pl.masteryRank or 1) < 8', 'support.ultimate < 100', 'Menu/field_call', 'Menu/field_ultimate', 'if AssetIds[key] then', 'SupportNextMember', 'FieldSupportWasReady']) assert.ok(support.includes(token), token);
+  assert.ok(!support.includes('btn(status, "호출"'));
+  assert.ok(!support.includes('FieldAllyCall'));
+  assert.ok(field.includes('if rank > 1 and comboNow - lastMasteryComboAt >= 7'));
+  assert.ok(field.includes('local rank = practiceRank(practice.xp)'));
+});
