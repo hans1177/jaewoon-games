@@ -1037,6 +1037,9 @@ local KindCard: { [string]: string } = {
 	expo = "art_engraving", joint = "phi_scientific_method", port_tech = "industry_watermill",
 	landmark = "arch_arsenal", launch = "finance_bill_exchange", order_patrol = "law_code_interpretation",
 	era = "phi_enlightenment", choice = "law_code_interpretation", duel_leader = "relic_ship_log",
+	starter_fame = "law_code_interpretation", starter_explore = "bot_herbarium",
+	starter_crew = "relic_ship_log", starter_station = "relic_ship_log",
+	starter_cargo = "lang_ledger", starter_profit = "finance_bill_exchange",
 }
 local GoodCard: { [string]: string } = {
 	wool = "clothing_wool_cloak", fish = "zoo_cod", saffron = "chem_dye", carpet = "art_tapestry",
