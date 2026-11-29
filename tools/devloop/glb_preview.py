@@ -121,21 +121,34 @@ def far(glb, out):
 
 
 def compare(a, b, out):
+    """12각도 실제 원본·후보 비교. 픽셀 변화량은 참고값, 시각 합격 아님."""
     from PIL import Image
-    ra = render(a, tempfile.mkdtemp(), "--views", "three,front")
-    rb = render(b, tempfile.mkdtemp(), "--views", "three,front")
-    if not (ra and rb):
-        return None
-    A = [Image.open(p).convert("RGB") for p in ra["views"]]
-    B = [Image.open(p).convert("RGB") for p in rb["views"]]
-    w, h = A[0].size
-    S = Image.new("RGB", (w * 2, h * 2 + 30), (30, 26, 22))
-    for i in range(2):
-        S.paste(label(A[i], "전 " + os.path.basename(a)), (0, 30 + i * h))
-        S.paste(label(B[i], "후 " + os.path.basename(b)), (w, 30 + i * h))
-    label(S, "고치기 전 · 후 (같은 각도)")
-    S.save(out)
-    return out
+    import numpy as np
+    views = "front,side,back,left,frontLeft,frontRight,backLeft,backRight,top,highFront,highBack,lowFront"
+    with tempfile.TemporaryDirectory() as da, tempfile.TemporaryDirectory() as db:
+        ra = render(a, da, "--views", views, "--size", "384")
+        rb = render(b, db, "--views", views, "--size", "384")
+        if not (ra and rb) or ra.get("errs") or rb.get("errs") or len(ra.get("views", [])) != 12 or len(rb.get("views", [])) != 12:
+            return None
+        A = [Image.open(p).convert("RGB") for p in ra["views"]]
+        B = [Image.open(p).convert("RGB") for p in rb["views"]]
+        w, h = A[0].size
+        S = Image.new("RGB", (w * 4, h * 6 + 30), (30, 26, 22))
+        metrics = []
+        for i, angle in enumerate(views.split(",")):
+            pa, pb = np.asarray(A[i], dtype=float), np.asarray(B[i], dtype=float)
+            metrics.append({"view": angle, "meanPixelChange": round(float(np.abs(pa - pb).mean() / 255), 5)})
+            x, y = (i % 2) * w * 2, 30 + (i // 2) * h
+            S.paste(label(A[i], "전 " + angle), (x, y))
+            S.paste(label(B[i], "후 " + angle), (x + w, y))
+        label(S, "고치기 전 · 후 12각도 / 실제 Studio 검증은 별도")
+        S.save(out)
+        import hashlib
+        with open(str(out) + ".json", "w", encoding="utf-8") as f:
+            json.dump({"sourceSha256": hashlib.sha256(open(a, "rb").read()).hexdigest(),
+                       "candidateSha256": hashlib.sha256(open(b, "rb").read()).hexdigest(),
+                       "views": metrics, "visualQa": "UNVERIFIED", "nativeVisualQa": "UNVERIFIED"}, f, ensure_ascii=False, indent=2)
+        return out
 
 
 def main(argv):
@@ -153,7 +166,10 @@ def main(argv):
         p, info = far(glb, o or base + "_far60.png")
         print(p, info)
     elif cmd == "compare":
-        print(compare(glb, argv[2], o or "compare.png"))
+        result = compare(glb, argv[2], o or "compare.png")
+        print(result or "12각도 렌더 실패")
+        if not result:
+            return 1
     elif cmd == "all":
         d = o or base + "_preview"
         os.makedirs(d, exist_ok=True)

@@ -35,3 +35,35 @@ test('실제 모델로 검사(numpy 있을 때)', { skip: !hasNumpy }, () => {
   assert.ok(rep.tris > 100);
   assert.ok(rep.anims.some((a) => a.name === 'walk'));
 });
+
+
+test('정밀 가공: 승인 강철 원본 실제 UV·PBR·형상 보존, 미검증 등록 차단', { skip: !hasNumpy || spawnSync('python3', ['-c', 'import PIL']).status !== 0 }, () => {
+  const game = 'roblox-games/mare-essentia';
+  const original = game + '/assets/people/cc0_metal_armor.glb';
+  const dir = fs.mkdtempSync(game + '/assets/inbox-hold/refine-test-');
+  const out = dir + '/test.glb';
+  const run = (...args) => spawnSync('python3', ['tools/devloop/glb_tool.py', ...args], {encoding:'utf8'});
+  try {
+    const r = run('refine', original, '-o', out, '--game', game, '--materials', '0:steel');
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    const proof = JSON.parse(r.stdout);
+    assert.equal(proof.triangles, 584);
+    assert.equal(proof.uvAddedPrimitives, 1);
+    assert.equal(proof.registrationStatus, 'HOLD_VISUAL_FIT_QA');
+    assert.equal(proof.materials[0].maps, 3);
+    const bytes = fs.readFileSync(out);
+    const gltf = JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
+    assert.equal(gltf.images.length, 3);
+    assert.ok(gltf.meshes[0].primitives[0].attributes.TEXCOORD_0 >= 0);
+    assert.notEqual(run('refine', original, '-o', out, '--materials', '0:steel').status, 0);
+    assert.notEqual(run('refine', original, '-o', original, '--materials', '0:steel').status, 0);
+    assert.notEqual(run('refine', original, '-o', dir+'/bad.glb', '--materials', '0:unknown').status, 0);
+    assert.match(rd('tools/devloop/register_asset.py'), /MODEL_REFINEMENT_VISUAL_FIT_REVIEW_REQUIRED/);
+  } finally { fs.rmSync(dir, {recursive:true,force:true}); }
+});
+
+test('정밀 가공 소재 9종 및 전후 12각도 비교 연결', () => {
+  for (const k of ['steel','brass','wood','leather','fabric','skin','stone','fur','scale']) assert.ok(tool.includes('"'+k+'": ('));
+  assert.match(tool, /def refine\(/);
+  assert.match(rd('tools/devloop/glb_preview.py'), /len\(ra\.get\("views", \[\]\)\) != 12/);
+});

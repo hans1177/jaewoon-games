@@ -13,10 +13,14 @@
                                                크기 맞추기·큰 텍스처 줄이기
   mobile <glb> -o <out> [--ratio 0.5]          휴대폰판: 뼈 없는 메쉬의 폴리곤을 점 묶기(격자)로 줄인다
   rename-bones <glb> -o <out> [--to r15|animal]  무료 원본(KayKit·Mixamo·Kenney) 뼈 이름 → 표준 이름(이름만)
+  refine <glb> -o <후보.glb> --game <게임폴더> --materials 0:steel,1:leather [--size 256] [--passes 3]
+                                               승인 원본의 미완성 재질만 UV·색·노멀·거칠기·금속성 보완, 원본/등록 보호
   budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
 종료 코드: inspect 는 '실패'(읽기 불가·뼈에 안 묶인 점)가 있으면 1(경고만이면 0)
 """
 import io
+import hashlib
+from pathlib import Path
 import warnings
 warnings.filterwarnings("ignore", category=UserWarning)
 import json
@@ -861,6 +865,219 @@ def budget(paths):
     return "\n".join(L)
 
 
+
+# ───────────────────────── 승인 원본 정밀 가공 ─────────────────────────
+# 소재 선택은 오너/작업자가 명시한다. 이름으로 문화권·피부·금속을 추측하지 않는다.
+# 거칠기, 금속성, 결 강도, 표면 종류별 색상 편차(원래 색상 계수는 유지).
+SURFACE_PROFILES = {
+    "steel": (0.60, 0.90, 0.20, 0.085),
+    "brass": (0.48, 0.85, 0.15, 0.065),
+    "wood": (0.77, 0.0, 0.28, 0.12),
+    "leather": (0.76, 0.0, 0.26, 0.085),
+    "fabric": (0.88, 0.0, 0.16, 0.055),
+    "skin": (0.67, 0.0, 0.09, 0.035),
+    "stone": (0.89, 0.0, 0.30, 0.10),
+    "fur": (0.87, 0.0, 0.20, 0.07),
+    "scale": (0.52, 0.0, 0.23, 0.07),
+}
+
+
+def approved_original(src, game):
+    """등록표·실제 파일·중앙 차단 해시를 모두 대조한다. 원본 없이 제작 금지."""
+    game = Path(game).resolve()
+    root = Path(__file__).resolve().parents[2]
+    src = Path(src).resolve()
+    rows = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"]
+    raw = src.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    policy = json.loads((root / "company-learning/platform-release-roadmap.json").read_text(encoding="utf-8"))
+    blocked = {h for row in policy["livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]["blockedAssets"] for h in row.get("sha256", [])}
+    if digest in blocked or src.stat().st_size > 20_000_000:
+        raise ValueError("차단 원본 또는 파일 크기 초과")
+    for key, row in rows.items():
+        if row.get("source") and (root / row["source"]).resolve() == src:
+            if row.get("license") != "CC0-1.0" or row.get("usePermissionGranted") is not True or row.get("assetType") != "Model" or not str(row.get("assetId", "")).isdigit() or int(row["assetId"]) <= 0:
+                raise ValueError("승인된 CC0 모델 아님")
+            if row.get("sourceSha256") and row["sourceSha256"] != digest:
+                raise ValueError("등록 원본 해시 불일치")
+            proof_path = Path(str(src) + ".license.json")
+            if not proof_path.is_file():
+                raise ValueError("원본 개별 라이선스·해시 증빙 없음")
+            proof = json.loads(proof_path.read_text(encoding="utf-8"))
+            if proof.get("license") != "CC0-1.0" or proof.get("sourceSha256") != digest or not str(proof.get("source", "")).startswith("https://") or not proof.get("author"):
+                raise ValueError("원본 라이선스·해시 증빙 불일치")
+            return raw, {"repositoryPath": str(src.relative_to(root)), "assetKey": key, "license": "CC0-1.0", "originalUrl": proof["source"], "sha256": digest, "gitBlobSha1": hashlib.sha1(("blob %d\0" % len(raw)).encode() + raw).hexdigest()}, proof
+    raise ValueError("등록된 원본 경로 없음")
+
+
+def surface_maps(role, size, strength, seed):
+    """표면별 실제 RGB 지도. 작은 요철은 메시가 아닌 노멀로 표현한다."""
+    from PIL import Image
+    rough, metal, relief, tint = SURFACE_PROFILES[role]
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[:size, :size] / size
+    fine = rng.uniform(-1, 1, (size, size))
+    phase = np.sin(2 * np.pi * (x * 3 + y * 2))
+    if role in ("steel", "brass"):
+        h = 0.32 * fine + 0.24 * np.sin(2 * np.pi * (x * 42 + phase * 0.3))
+        # 국소 긁힘: 방향과 길이가 다른 얕은 선, 화면 전체 반복 줄무늬 방지.
+        for _ in range(24):
+            cx, cy, length, sl = rng.uniform(0, 1), rng.uniform(0, 1), rng.uniform(0.02, 0.13), rng.uniform(-0.6, 0.6)
+            dx, dy = x - cx, y - cy
+            h -= 0.38 * np.exp(-((dy - sl * dx) * size / 1.2) ** 2) * np.maximum(0, 1 - np.abs(dx) / length)
+    elif role == "wood":
+        h = 0.48 * np.sin(2 * np.pi * (x * 15 + 0.8 * np.sin(y * 7) + phase * 0.25)) + 0.14 * fine
+    elif role == "leather":
+        h = 0.26 * np.sin(x * 155 + np.sin(y * 95)) * np.sin(y * 139 + phase) + 0.18 * fine
+        h -= 0.18 * np.exp(-(np.sin(2 * np.pi * (y * 2 + 0.12 * np.sin(x * 6))) * 9) ** 2)
+    elif role == "fabric":
+        h = 0.22 * (np.sin(2 * np.pi * x * 48) + np.sin(2 * np.pi * y * 48)) + 0.10 * fine
+    elif role == "skin":
+        h = 0.20 * fine + 0.12 * np.sin(x * 55 + phase) * np.sin(y * 43)
+    elif role == "stone":
+        h = 0.28 * fine + 0.26 * np.sin(x * 73 + phase) * np.sin(y * 65 + phase)
+    elif role == "fur":
+        h = 0.35 * np.sin(2 * np.pi * (x * 42 + np.sin(y * 7) * 0.35)) + 0.15 * fine
+    else:
+        h = 0.28 * np.cos(2 * np.pi * (x * 12 + 0.25 * np.cos(2 * np.pi * y * 10))) * np.cos(2 * np.pi * y * 10) + 0.12 * fine
+    h *= strength
+    dx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * relief
+    dy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * relief
+    normal = np.stack((-dx, -dy, np.ones_like(h)), axis=2)
+    normal /= np.linalg.norm(normal, axis=2, keepdims=True)
+    # 색상 지도는 기존 baseColorFactor와 곱해지므로 소재 고유색을 바꾸지 않는다.
+    color = np.clip(0.92 + tint * h + 0.012 * fine, 0.68, 1.0)
+    base = np.repeat(color[:, :, None], 3, axis=2)
+    mr = np.stack((np.ones_like(h), np.clip(rough + h * 0.06, 0.25, 0.99), np.full_like(h, metal)), axis=2)
+    arrays = [base, (normal + 1) / 2, mr]
+    metrics = {"normalDetail": float(np.mean(np.abs(normal[:, :, :2]))), "baseContrast": float(np.std(color)), "roughness": rough, "metallic": metal}
+    encoded = []
+    for arr in arrays:
+        out = io.BytesIO()
+        Image.fromarray(np.rint(np.clip(arr, 0, 1) * 255).astype(np.uint8), "RGB").save(out, "PNG", optimize=True)
+        encoded.append(out.getvalue())
+    return encoded, metrics
+
+
+def refine(src, out, game, materials, size=256, passes=3):
+    """실제 승인 모델에만 가공. 수치 검사는 화면 평가가 아니며 항상 검증 후보로 남긴다."""
+    raw, original, proof = approved_original(src, game)
+    src, out = Path(src).resolve(), Path(out).resolve()
+    hold = (Path(game).resolve() / "assets/inbox-hold").resolve()
+    if hold not in out.parents or out == src or out.suffix != ".glb" or out.exists() or Path(str(out) + ".license.json").exists():
+        raise ValueError("새 검증 보관 경로만 허용, 원본/기존 후보 덮어쓰기 금지")
+    if size not in (128, 256, 512, 1024) or not 1 <= passes <= 5 or not materials or any(role not in SURFACE_PROFILES for role in materials.values()):
+        raise ValueError("소재·해상도·반복 횟수 범위 오류")
+    g = Glb(raw)
+    if len(raw) < 20 or struct.unpack_from("<II", raw, 4) != (2, len(raw)) or len(g.j.get("buffers", [])) != 1:
+        raise ValueError("GLB v2 단일 내장 버퍼만 가공")
+    if any("uri" in row for row in g.j.get("buffers", [])) or any("bufferView" not in row for row in g.j.get("images", [])):
+        raise ValueError("외부 참조 원본은 보류")
+    before_bin = g.bin
+    before_scene = json.dumps([g.j.get(k) for k in ("nodes", "skins", "animations", "scenes")], sort_keys=True)
+    before = inspect(str(src))
+    if before["fail"] or not before["tris"]:
+        raise ValueError("원본 메시·관절 검사 실패")
+    prims = [p for mesh in g.j.get("meshes", []) for p in mesh.get("primitives", [])]
+    changes, trials, uv_added = [], [], 0
+    for mi, role in sorted(materials.items()):
+        if not 0 <= mi < len(g.j.get("materials", [])):
+            raise ValueError("재질 번호 없음")
+        mat = g.j["materials"][mi]
+        pbr = mat.setdefault("pbrMetallicRoughness", {})
+        if any(k.endswith("Texture") for k in pbr) or any(k.endswith("Texture") for k in mat) or mat.get("extensions") or mat.get("alphaMode", "OPAQUE") != "OPAQUE":
+            raise ValueError("정상 원본 텍스처·확장 재질·투명 재질 보호")
+        targets = [p for p in prims if p.get("material") == mi]
+        if not targets:
+            raise ValueError("사용하지 않는 재질")
+        for p in targets:
+            a = p["attributes"]
+            if "TEXCOORD_0" in a:
+                coords = g.accessor(a["TEXCOORD_0"])
+                if not np.isfinite(coords).all() or np.ptp(coords, axis=0).min() <= 1e-8:
+                    raise ValueError("잘못된 원본 UV: 수동 정밀 가공 필요")
+                continue
+            # 정적 원본만 면별 투영. 뼈/모프/기존 특수 속성은 임의 재작성 금지.
+            if g.j.get("skins") or g.j.get("animations") or p.get("targets") or p.get("extensions") or p.get("mode", 4) != 4 or "indices" not in p or set(a) != {"POSITION", "NORMAL"}:
+                raise ValueError("UV 없는 리그·특수 메시: 수동 가공 필요")
+            pos, normals = g.accessor(a["POSITION"]), g.accessor(a["NORMAL"])
+            idx = g.accessor(p["indices"]).astype(np.int64).reshape(-1, 3)
+            face = pos[idx]
+            cross = np.cross(face[:, 1] - face[:, 0], face[:, 2] - face[:, 0])
+            axis = np.argmax(np.abs(cross), axis=1)
+            if not np.isfinite(pos).all() or np.any(np.linalg.norm(cross, axis=1) <= 1e-15):
+                raise ValueError("퇴화 면 또는 비정상 정점: 먼저 수동 수리")
+            sign = (cross[np.arange(len(axis)), axis] < 0).astype(np.int64)
+            keys = np.stack((idx.reshape(-1), np.repeat(axis, 3), np.repeat(sign, 3)), axis=1)
+            unique, inv = np.unique(keys, axis=0, return_inverse=True)
+            ids, axes, signs = unique.T
+            new_pos, new_norm = pos[ids], normals[ids]
+            uv = np.zeros((len(ids), 2))
+            lo, span = pos.min(0), np.maximum(np.ptp(pos, axis=0), 1e-9)
+            for ax, pair in enumerate(((2, 1), (0, 2), (0, 1))):
+                mask = axes == ax
+                uv[mask] = ((new_pos[mask] - lo) / span)[:, pair]
+            uv[signs == 1, 0] = 1 - uv[signs == 1, 0]
+            uv[:, 1] = 1 - uv[:, 1]
+            inv = inv.reshape(-1)
+            if not np.array_equal(new_pos[inv], pos[idx.reshape(-1)]) or not np.array_equal(new_norm[inv], normals[idx.reshape(-1)]):
+                raise ValueError("원본 형상·법선 변경")
+            # 정량화 원본을 임의 float 변환하지 않는다.
+            if any(g.j["accessors"][a[k]]["componentType"] != 5126 for k in ("POSITION", "NORMAL")):
+                raise ValueError("양자화 메시 UV 자동 변경 보류")
+            p["attributes"] = {"POSITION": g.add_accessor(new_pos, 5126, "VEC3", 34962, True), "NORMAL": g.add_accessor(new_norm, 5126, "VEC3", 34962), "TEXCOORD_0": g.add_accessor(uv, 5126, "VEC2", 34962)}
+            p["indices"] = g.add_accessor(inv, 5125 if len(ids) > 65535 else 5123, "SCALAR", 34963)
+            uv_added += 1
+        selected = None
+        # 수치 목표 미달만 강도를 조절한다. 최고 점수/시각 합격을 가장하지 않는다.
+        for step in range(passes):
+            strength = 0.7 + step * 0.2
+            maps, metrics = surface_maps(role, size, strength, int(original["sha256"][:8], 16) + mi)
+            ok = 0.001 <= metrics["normalDetail"] <= 0.18 and 0.005 <= metrics["baseContrast"] <= 0.14
+            trials.append({"material": mi, "pass": step + 1, "strength": strength, **metrics, "numericPass": ok})
+            if ok:
+                selected = maps
+                break
+        if selected is None:
+            raise ValueError("정밀 표면 수치 검사 실패: 후보 미생성")
+        ids = []
+        for label, data in zip(("color", "normal", "roughmetal"), selected):
+            vi = g.add_view(data)
+            images = g.j.setdefault("images", [])
+            images.append({"name": f"{role}_{mi}_{label}", "mimeType": "image/png", "bufferView": vi})
+            textures = g.j.setdefault("textures", [])
+            textures.append({"source": len(images) - 1})
+            ids.append(len(textures) - 1)
+        pbr.update({"baseColorTexture": {"index": ids[0]}, "metallicRoughnessTexture": {"index": ids[2]}, "roughnessFactor": 1.0, "metallicFactor": 1.0})
+        mat["normalTexture"] = {"index": ids[1]}
+        changes.append({"material": mi, "role": role, "maps": 3})
+    data = g.to_bytes()
+    if len(data) > 20_000_000 or not g.bin.startswith(before_bin) or before_scene != json.dumps([g.j.get(k) for k in ("nodes", "skins", "animations", "scenes")], sort_keys=True):
+        raise ValueError("원본 버퍼·관절·크기 보호 실패")
+    # 원본 파일과 동일한 세계 좌표/삼각형 순서를 대조한다(등록 전 실제 로블록스 확인 별도).
+    a, b = Glb(raw), Glb(data)
+    va, fa, _ = mesh_world_geometry(a, Scene(a))
+    vb, fb, _ = mesh_world_geometry(b, Scene(b))
+    if fa.shape != fb.shape or not np.allclose(va[fa], vb[fb], rtol=0, atol=1e-7):
+        raise ValueError("원본 세계 좌표 형상 변경")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    meta = {"license": "CC0-1.0", "author": proof["author"], "source": proof["source"], "derived": True, "refinementVersion": 1,
+            "originalFiles": [original], "sourceSha256": hashlib.sha256(data).hexdigest(), "sourceSizeBytes": len(data),
+            "originalGeometrySha256": hashlib.sha256(before_bin).hexdigest(), "triangles": len(fb), "textureSize": size,
+            "modification": "Approved original material-slot PBR detail; existing geometry, transforms, rig and animations preserved",
+            "materials": changes, "uvAddedPrimitives": uv_added, "trials": trials,
+            "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED", "r15FitQa": "UNVERIFIED"}
+    with out.open("xb") as f:
+        f.write(data)
+    try:
+        with Path(str(out) + ".license.json").open("x", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+    except Exception:
+        out.unlink()
+        raise
+    return meta
+
+
 def main(argv):
     if np is None:
         print("numpy 필요: pip install numpy")
@@ -886,6 +1103,15 @@ def main(argv):
         print(f"바꿈 {len(done)}: {', '.join(done[:20])}")
         print(f"그대로 {len(left)}: {', '.join(left[:20])}")
         return 0
+    if cmd == "refine":
+        try:
+            materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(","))}
+            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)))
+            print(json.dumps(rep, ensure_ascii=False, indent=2))
+            return 0
+        except (ValueError, OSError, KeyError, TypeError, IndexError) as e:
+            print("정밀 가공 보류:", e, file=sys.stderr)
+            return 1
     if cmd == "budget":
         print(budget(argv[1:]))
         return 0
