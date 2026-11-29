@@ -3146,6 +3146,8 @@ do
 		local okQ, QD = pcall(function() return require(Shared:WaitForChild("Quests")) end)
 		local okP, PD = pcall(function() return require(Shared:WaitForChild("Ports")) end)
 		if not okQ or not okP then return end
+		local okN, NV = pcall(function() return require(Shared:WaitForChild("StoryNovel")) end) -- [소설 문장 · 자동 읽기]
+		local captainName = (view.captain and view.captain.name) or player.DisplayName
 		local orderOf = {}
 		for i, q in QD.Quests do orderOf[q.id] = i end
 		local function esc(t)
@@ -3172,25 +3174,45 @@ do
 		for _, g in groups do table.sort(g.items, function(a, b) return (orderOf[a.id] or 0) < (orderOf[b.id] or 0) end) end
 		local picks = view.quests.choices or {}
 		local function chapterText(g)
-			local parts = { string.format('<font size="30"><b>%s</b></font>', esc(g.title)), "" }
+			local parts = { string.format('<font size="30"><b>%s</b></font>', esc(g.title)) }
+			local firstPort = nil
+			for _, q in g.items do
+				if q.portId and PD.Ports[q.portId] then firstPort = PD.Ports[q.portId].name; break end
+			end
+			if okN then table.insert(parts, string.format('<i><font color="#8a6a40">%s</font></i>', esc(NV.chapterOpen(g.title, #g.items, firstPort)))) end
+			table.insert(parts, "")
 			for i, q in g.items do
 				local good = q.goodId and PD.Goods[q.goodId]
 				local port = q.portId and PD.Ports[q.portId]
 				local okS, hook, ending = pcall(QD.Story, q, good and good.name, port and port.name)
-				table.insert(parts, string.format('<font size="22"><b>%d. %s</b></font>', i, esc(q.name)))
-				if okS and hook and hook ~= "" then table.insert(parts, esc((string.gsub(hook, "^제%d+장%. ", "")))) end
+				local label, result
 				if q.kind == "choice" and q.choices then
 					local key = q.choiceKey or q.id
 					for _, c in q.choices do
-						if picks[key] == c.value then
-							table.insert(parts, string.format('<i><font color="#7a4a1c">▶ 나의 선택 — %s.%s</font></i>', esc(c.label),
-								if c.result then " " .. esc(c.result) else ""))
-						end
+						if picks[key] == c.value then label, result = c.label, c.result end
 					end
 				end
-				if okS and ending and ending ~= "" then table.insert(parts, string.format('<font color="#5a4a3a">%s</font>', esc(ending))) end
-				table.insert(parts, '<font color="#b08a50">　　　✦　✦　✦</font>')
+				if okN then
+					-- [소설 수준] 장면 묘사·인물 대사·원인·행동·나의 선택·결말·그 뒤를 이음말로 엮는다
+					local scene = NV.questScene(q, i, { port = port and port.name, good = good and good.name, captain = captainName,
+						hook = okS and hook or nil, ending = okS and ending or nil, choiceLabel = label, choiceResult = result, last = i == #g.items })
+					for _, para in scene do
+						local t = esc(para.text)
+						table.insert(parts, if para.kind == "heading" then string.format('<font size="22"><b>%s</b></font>', t)
+							elseif para.kind == "quote" then string.format('<i><font color="#6a3a1a">%s</font></i>', t)
+							elseif para.kind == "choice" then string.format('<i><font color="#7a4a1c">▶ %s</font></i>', t)
+							elseif para.kind == "ending" then string.format('<font color="#4a3a2a">%s</font>', t)
+							elseif para.kind == "bridge" then string.format('<font color="#b08a50">　　　✦　%s　✦</font>', t)
+							else "　" .. t)
+					end
+				else
+					table.insert(parts, string.format('<font size="22"><b>%d. %s</b></font>', i, esc(q.name)))
+					if okS and hook and hook ~= "" then table.insert(parts, esc((string.gsub(hook, "^제%d+장%. ", "")))) end
+					if label then table.insert(parts, string.format('<i><font color="#7a4a1c">▶ 나의 선택 — %s.%s</font></i>', esc(label), if result then " " .. esc(result) else "")) end
+					if okS and ending and ending ~= "" then table.insert(parts, string.format('<font color="#5a4a3a">%s</font>', esc(ending))) end
+				end
 			end
+			if okN then table.insert(parts, string.format('<font color="#8a6a40"><b>%s</b></font>', esc(NV.chapterClose(g.title)))) end
 			return table.concat(parts, "\n\n")
 		end
 		local g = overlayGui("StoryBook", 58)
@@ -3282,10 +3304,22 @@ do
 		local current = 1
 		local tocButtons = {}
 		local prev, nextB
+		-- [자동 읽기] 글자가 한 자씩 써지고, 쓰이는 곳을 따라 책장이 내려가며, 장이 끝나면 다음 장으로 넘어간다
+		local auto = { on = false, speed = 2, token = 0 }
+		local autoBtn, speedBtn
+		local function stopAuto()
+			auto.on = false
+			auto.token += 1
+			text.MaxVisibleGraphemes = -1
+			if autoBtn then autoBtn.Text = "▶ 자동 읽기" end
+			g:SetAttribute("AutoRead", false)
+		end
+		local startAuto
 		local function showChapter(i)
 			current = math.clamp(i, 1, #groups)
 			text.Text = chapterText(groups[current])
 			page.CanvasPosition = Vector2.zero
+			if auto.on then startAuto() else text.MaxVisibleGraphemes = -1 end
 			for k, b in tocButtons do
 				b.BackgroundColor3 = if k == current then Color3.fromRGB(122, 84, 44) else Color3.fromRGB(214, 190, 150)
 				b.TextColor3 = if k == current then Color3.fromRGB(255, 240, 210) else COLORS.ink
@@ -3311,6 +3345,58 @@ do
 			b.Activated:Connect(function() showChapter(i) end)
 			tocButtons[i] = b
 		end
+		startAuto = function()
+			auto.on = true
+			auto.token += 1
+			local token = auto.token
+			if autoBtn then autoBtn.Text = "❚❚ 멈춤" end
+			g:SetAttribute("AutoRead", true)
+			local total = if okN then NV.visibleLength(text.Text) else utf8.len(text.Text) or #text.Text
+			text.MaxVisibleGraphemes = 0
+			page.CanvasPosition = Vector2.zero
+			task.spawn(function()
+				local shown = 0
+				local last = os.clock()
+				while auto.token == token and g.Parent and shown < total do
+					task.wait(0.05)
+					local now = os.clock()
+					local cps = if okN then NV.SPEEDS[auto.speed].cps else 24
+					shown = math.min(total, shown + cps * (now - last))
+					last = now
+					text.MaxVisibleGraphemes = math.floor(shown)
+					-- 쓰이는 줄이 책장 가운데쯤 오도록 따라 내려간다
+					local full = text.AbsoluteSize.Y
+					local viewH = page.AbsoluteWindowSize.Y
+					if full > viewH then
+						local want = math.clamp(full * (shown / total) - viewH * 0.55, 0, full - viewH + 40)
+						page.CanvasPosition = Vector2.new(0, page.CanvasPosition.Y + (want - page.CanvasPosition.Y) * 0.15)
+					end
+					g:SetAttribute("AutoReadProgress", math.floor(shown / math.max(1, total) * 100))
+				end
+				if auto.token ~= token or not g.Parent then return end
+				text.MaxVisibleGraphemes = -1
+				task.wait(3)
+				if auto.token ~= token or not g.Parent then return end
+				if current < #groups then showChapter(current + 1) else stopAuto() end
+			end)
+		end
+		autoBtn = mkButton(book, "▶ 자동 읽기", COLORS.gold, UDim2.fromOffset(130, 44), function()
+			if auto.on then stopAuto() else startAuto() end
+		end, true)
+		autoBtn.Name = "AutoReadButton"
+		autoBtn.AnchorPoint = Vector2.new(0.5, 1)
+		autoBtn.Position = UDim2.new(0.5, if narrow then -70 else 60, 1, -12)
+		speedBtn = mkButton(book, "속도: 보통", COLORS.grey, UDim2.fromOffset(120, 44), function()
+			auto.speed = auto.speed % #(if okN then NV.SPEEDS else { 1, 2, 3 }) + 1
+			speedBtn.Text = "속도: " .. (if okN then NV.SPEEDS[auto.speed].name else tostring(auto.speed))
+		end, true)
+		speedBtn.Name = "AutoReadSpeed"
+		speedBtn.AnchorPoint = Vector2.new(0.5, 1)
+		speedBtn.Position = UDim2.new(0.5, if narrow then 66 else 196, 1, -12)
+		-- 책장을 직접 굴리면 자동 읽기 따라가기만 잠깐 양보하도록, 누르면 멈춘다
+		page.InputBegan:Connect(function(input)
+			if auto.on and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then stopAuto() end
+		end)
 		prev = mkButton(book, "◀ 이전 장", COLORS.grey, UDim2.fromOffset(130, 44), function() showChapter(current - 1) end, true)
 		prev.AnchorPoint = Vector2.new(0, 1)
 		prev.Position = if narrow then UDim2.new(0, 14, 1, -10) else UDim2.new(0, 256, 1, -12)
@@ -3318,6 +3404,7 @@ do
 		nextB.AnchorPoint = Vector2.new(1, 1)
 		nextB.Position = UDim2.new(1, -14, 1, -12)
 		showChapter(1)
+		if workspace:GetAttribute("StoryBookAutoStart") == true then startAuto() end -- 촬영 점검용
 	end
 end
 
