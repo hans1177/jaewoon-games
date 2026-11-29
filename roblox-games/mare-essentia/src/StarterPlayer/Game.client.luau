@@ -8404,6 +8404,7 @@ function RENDERERS.status()
 			local expanded = H.gearSelectedId == g.id
 			local status = if g.equipped then "장착 중" elseif g.owned then (if equippedCount >= view.gear.slots then "장착칸 가득 참" else "장착 가능") elseif view.player.fame < g.minFame then "명성 잠김" elseif view.player.coins < g.price then "자금 부족" else "구매 가능"
 			local decision = if g.equipped then "해제 가능" elseif g.owned then (if equippedCount >= view.gear.slots then "빈 장착칸 없음" else "빈 장착칸 " .. tostring(view.gear.slots - equippedCount)) else string.format("가격 %s코인 · 명성 %d/%d", H.commas(g.price), view.player.fame, g.minFame)
+			if not g.owned and view.player.coins < g.price then decision ..= "\n부족 " .. H.commas(g.price - view.player.coins) .. "코인" end
 			local grow = mkRow(content, g.name .. " · " .. status, if expanded then decision .. "\n" .. g.summary else decision,
 				if expanded then { { text = "접기", color = COLORS.grey, onClick = function() H.gearSelectedId = nil; render() end }, btn } else { { text = "상세", color = COLORS.paper, onClick = function() H.gearSelectedId = g.id; render() end } }, 88)
 			if expanded and gearDefs[g.id] then
@@ -8419,6 +8420,7 @@ function RENDERERS.status()
 							local after = before + (if g.equipped then -value else value)
 							local tone = if after > before then Color3.fromRGB(47, 122, 58) elseif after < before then COLORS.red else INK
 							mkLabel(box, string.format("%s · %+.1f%%p", spec[2], (after - before) * 100), 17, tone, true)
+							-- 두 막대의 공통 척도와 실제 전후 수치는 유지한다.
 							local scale = math.max(math.abs(before), math.abs(after), 0.001)
 							for i, state in {{ "현재", before, UI_BRASS_DARK }, { "변경 예상", after, tone }} do
 								mkLabel(box, string.format("%s  %+.1f%%", state[1], state[2] * 100), 16, INK, false)
@@ -8439,7 +8441,7 @@ function RENDERERS.status()
 				end
 			end
 			local accent = grow:FindFirstChild("AccentBar")
-			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if g.equipped then Color3.fromRGB(47, 122, 58) elseif not g.owned and view.player.fame < g.minFame then COLORS.red else UI_BRASS end
+			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if g.equipped then Color3.fromRGB(47, 122, 58) elseif not g.owned and (view.player.fame < g.minFame or view.player.coins < g.price) then COLORS.red elseif g.owned and equippedCount >= view.gear.slots then COLORS.red else UI_BRASS end
 			local gi = ({
 				sextant = { "Relics", "compass-base" }, brass_telescope = { "Relics", "magnifying-glass" }, ledger = { "Relics", "journal-closed" },
 				medicine_chest = { "Cargo", "mortar" }, lucky_charm = { "Cargo", "gem-medium" }, naval_chart = { "Relics", "map-rolled" },
@@ -10218,6 +10220,37 @@ local function renderYard(page)
 					if tradeHallRefresh then tradeHallRefresh() else render() end
 				end }} else nil, 155)
 			if icon then withIcon(row, icon[1], icon[2], icon[3], 128, nil, selectedRefit) end
+			-- 선택한 개조의 서버 예상치만 비교한다. 실제 구매와 모델 판정은 기존 흐름 유지.
+			local box = row:FindFirstChild("RowText")
+			if box and selectedRefit ~= sh then
+				local stats = {}
+				if selectedRefit.plating ~= sh.plating and rf.nextPlating then
+					local np = rf.nextPlating
+					stats = { { "선체", sh.maxHull, np.hullAfter }, { "속도", sh.speed, np.speedAfter }, { "화물", sh.cargoCapacity, np.capacityAfter } }
+				else
+					for _, c in rf.cannons do
+						if c.id == selectedRefit.cannonId then
+							stats = { { "포격 보너스(%)", rf.cannonMult * 100, c.mult * 100 }, { "화물", sh.cargoCapacity, c.capacityAfter } }
+							break
+						end
+					end
+				end
+				if #stats > 0 then mkLabel(box, "현재 → 개조 예상 · 금색 선은 현재", 16, INK, true) end
+				for i, stat in stats do
+					local before, after = tonumber(stat[2]) or 0, tonumber(stat[3]) or 0
+					local tone = if after > before then Color3.fromRGB(47, 122, 58) elseif after < before then COLORS.red else UI_BRASS_DARK
+					mkLabel(box, string.format("%s %.1f → %.1f (%+.1f)", stat[1], before, after, after - before), 16, tone, true)
+					local scale = math.max(math.abs(before), math.abs(after), 1)
+					local track = mkBox(box, UDim2.new(), UDim2.new(1, -8, 0, 12), Color3.fromRGB(199, 181, 151))
+					track.Name = "YardRefitComparison_" .. i
+					corner(track, 3)
+					local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(after / scale, 0, 1), 1), tone)
+					corner(fill, 3)
+					local marker = mkBox(track, UDim2.new(math.clamp(before / scale, 0, 1), -2, 0, 0), UDim2.fromOffset(3, 12), COLORS.gold)
+					marker.Name = "CurrentRefitMarker"
+					marker.ZIndex = fill.ZIndex + 1
+				end
+			end
 			return row
 		end)
 		add(function()
@@ -18199,9 +18232,12 @@ function RENDERERS.tech()
 		local required = t.cost or 0
 		local reason = if t.owned then "연구 완료" elseif t.blocked then t.blocked
 			elseif coins < required then H.commas(required - coins) .. " 코인 부족" else "연구 가능"
-		local cost = mkRow(detail, t.name, reason .. "\n보유 " .. H.commas(coins) .. " / 필요 " .. H.commas(required), nil, 130)
+		local payment = if t.owned then "추가 연구 비용 없음" elseif coins >= required then "연구 후 잔액 " .. H.commas(coins - required) .. "코인" else "추가 확보 " .. H.commas(required - coins) .. "코인"
+		local cost = mkRow(detail, t.name, reason .. "\n보유 " .. H.commas(coins) .. " / 필요 " .. H.commas(required) .. "\n" .. payment, nil, 130)
 		cost.LayoutOrder = 0
-		local header = mkRow(detail, "연구 효과", t.summary or "", nil, 110)
+		local header = mkRow(detail, if t.owned then "연구 완료 · 적용 효과" else "연구 후 적용 효과", t.summary or "", nil, 110)
+		header.Name = "ResearchEffectState"
+		header:SetAttribute("ResearchOwned", t.owned == true)
 		header.LayoutOrder = 1
 		if H.hasIconArt("tech") then withIcon(header, "FacilityArt", "tech", nil, 54) end
 		local box = cost:FindFirstChild("RowText")
@@ -18214,8 +18250,8 @@ function RENDERERS.tech()
 			track.Parent = box
 			corner(track, 4)
 			local fill = Instance.new("Frame")
-			fill.Size = UDim2.fromScale(if required <= 0 then 1 else math.clamp(coins / required, 0, 1), 1)
-			fill.BackgroundColor3 = if coins < required then COLORS.red else Color3.fromRGB(47, 122, 58)
+			fill.Size = UDim2.fromScale(if t.owned or required <= 0 then 1 else math.clamp(coins / required, 0, 1), 1)
+			fill.BackgroundColor3 = if not t.owned and coins < required then COLORS.red else Color3.fromRGB(47, 122, 58)
 			fill.BorderSizePixel = 0
 			fill.Parent = track
 			corner(fill, 4)

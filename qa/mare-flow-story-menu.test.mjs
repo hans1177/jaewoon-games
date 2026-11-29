@@ -1435,3 +1435,14 @@ test('시장 소식과 실제 상품 거래를 분리하고 현지 단가 비교
  for(const page of ['trade','tavern']) assert.ok(market.includes('openTab("harbor", nil, nil, "'+page+'")'));
  assert.ok(game.includes('H.harborPagePort = view.player.portId end'));
 });
+
+
+test('성장 비교는 선택 개조의 서버 수치와 연구 적용 상태만 표시한다',()=>{
+ const yard=game.split('local function renderYard(page)')[1].split('function openYardHall()')[0];
+ const tech=game.split('function RENDERERS.tech()')[1].split('function RENDERERS.quest()')[0];
+ const captain=game.split('function RENDERERS.status()')[1].split('local function closeTradeHall()')[0];
+ for(const key of ['selectedRefit ~= sh','np.hullAfter','np.speedAfter','c.capacityAfter','c.mult * 100','YardRefitComparison_','CurrentRefitMarker','call("BuyCannon"','call("BuyPlating"']) assert.ok(yard.includes(key),key);
+ for(const key of ['ResearchEffectState','ResearchOwned','연구 완료 · 적용 효과','연구 후 적용 효과','coins - required','if t.owned or required <= 0 then 1','call("Research"']) assert.ok(tech.includes(key),key);
+ assert.ok(captain.includes('g.price - view.player.coins'));
+ assert.ok(captain.includes('CaptainGearComparison_'));
+});
