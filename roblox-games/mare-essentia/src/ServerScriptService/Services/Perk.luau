@@ -460,6 +460,58 @@ return function(D, S)
 		return true, string.format("%s을(를) %s 자리에 앉혔다%s", name, to.name, if good then " (직책에 딱 맞아요, 효과 x1.2)" else " (직책과 달라 효과가 줄어요, x0.6)")
 	end
 
+	-- 동료 전체 효과와 직책 변경 미리보기. 실제 집계·자리 교환 함수를 재사용하며 저장 상태는 건드리지 않는다.
+	local function fleetPassive(state)
+		local totals = {}
+		local function add(key, value)
+			totals[key] = (totals[key] or 0) + (value or 0)
+		end
+		for _, id in state.companions do
+			local p = companionPerk(state, id)
+			if p then
+				for _, spec in { {"speedMult", "항해 속도"}, {"sellBonus", "판매 비율"}, {"cannonMult", "상시 포격 위력"}, {"healMult", "질병·사기 하락 감소"} } do
+					add(spec[2], p[spec[1]])
+				end
+				for _, spec in { {"discoverBonus", "discoverFields", "발견 확률"}, {"coinMult", "coinFields", "카드 등록 보상"} } do
+					for _, fieldId in p[spec[2]] or {} do
+						local field = D.Fields.ById[fieldId]
+						add((field and field.name or fieldId) .. " " .. spec[3], p[spec[1]])
+					end
+				end
+			end
+		end
+		local vs, vc = vacancy(state)
+		add("빈 직책 항해 감점", vs)
+		add("빈 직책 포격 감점", vc)
+		local duty = navalDuty(state)
+		for _, def in DUTY do
+			add(def.effect, duty[def.field])
+		end
+		return totals
+	end
+
+	local function stationPreview(state, id, station)
+		local trial = table.clone(state)
+		trial.stations = table.clone(state.stations)
+		local ok = handlers.Station(trial, { companionId = id, station = station })
+		if not ok then return nil end
+		local before, after = fleetPassive(state), fleetPassive(trial)
+		local changes = {}
+		for label, value in before do
+			local nextValue = after[label] or 0
+			if math.abs(nextValue - value) > 0.000001 then
+				table.insert(changes, { label = label, before = value, after = nextValue })
+			end
+		end
+		for label, value in after do
+			if before[label] == nil and math.abs(value) > 0.000001 then
+				table.insert(changes, { label = label, before = 0, after = value })
+			end
+		end
+		table.sort(changes, function(a, b) return a.label < b.label end)
+		return changes
+	end
+
 	-- 동료와 대화: 하루에 한 번 호감도 +2. 호감 단계에 따라 다른 이야기를 한다.
 	function handlers.Talk(state, p, ctx)
 		local id = p.companionId
@@ -618,6 +670,8 @@ return function(D, S)
 		handlers = handlers,
 		companionLines = companionLines,
 		companionPerk = companionPerk,
+		fleetPassive = fleetPassive,
+		stationPreview = stationPreview,
 		dutyInfo = dutyInfo,
 		navalDuty = navalDuty,
 		settleNavalDuty = settleNavalDuty,
