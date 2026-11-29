@@ -492,7 +492,12 @@ function Gallery.build(parent, ctx, order)
 							shine.Rotation = 25
 							shine.Offset = Vector2.new(-1, 0)
 							shine.Parent = img
-							TweenService:Create(shine, TweenInfo.new(2.6, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1, false, 1.2), { Offset = Vector2.new(1, 0) }):Play()
+							local shineTween = TweenService:Create(shine, TweenInfo.new(2.6, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1, false, 1.2), { Offset = Vector2.new(1, 0) })
+							tile.Destroying:Once(function()
+								shineTween:Cancel()
+								shineTween:Destroy()
+							end)
+							shineTween:Play()
 						end
 					end
 					tile.Activated:Connect(function() Sfx.play("sfx_ui_select", 0.5, 1, "sfx_click") showDetail(ctx, id) end)
