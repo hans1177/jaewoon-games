@@ -13,6 +13,7 @@ three.js 는 처음 한 번 npm 으로 캐시 폴더(~/.cache/mare-glb-render)�
 """
 import json
 import hashlib
+import shutil
 from pathlib import Path
 import os
 import subprocess
@@ -205,6 +206,44 @@ def quality_result(rows):
             "meanGain": mean, "worstGain": min(gains), "minSilhouetteIoU": min(r["silhouetteIoU"] for r in rows)}
 
 
+
+def write_quality_review(folder, baseline, candidate, source_hash, candidate_hash):
+    """선택 후보의 실제 전후 사진을 기존 사진 검토 양식에 연결한다."""
+    from PIL import Image
+    from studio_report import review_sheet
+    folder = Path(folder)
+    angles = QUALITY_VIEWS.split(",")
+    if len(baseline) != len(angles) or len(candidate) != len(angles):
+        raise ValueError("검토 사진 12각도 부족")
+    folder.mkdir(exist_ok=False)
+    files, evidence = [], []
+    rows = ["# 원본 가공 후보 사진 검토", "",
+            "로컬 모델 렌더이며 Roblox Studio 검증이 아니다. 실제 각도별 비교를 보고 답한다.",
+            "", "| 사진 | 볼 것 | 예/아니오 |", "|---|---|---|"]
+    for angle, a, b in zip(angles, baseline, candidate):
+        if a.size != b.size:
+            raise ValueError("검토 사진 크기 불일치")
+        w, h = a.size
+        pair = Image.new("RGB", (w * 2, h + 26), (80, 80, 80))
+        for i, im in enumerate((a, b)):
+            rgba = im.convert("RGBA")
+            pair.paste(rgba, (i * w, 26), rgba)
+        label(pair, "Original / Candidate : " + angle)
+        p = folder / ("compare_" + angle + ".png")
+        pair.save(p, optimize=True)
+        files.append(str(p))
+        evidence.append({"view": angle, "file": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
+        rows.append(f"| {p.stem} | 원본 대비 형상·색상·소재·세부 무늬가 자연스럽고 깨짐이나 장식 손실이 없다 |  |")
+    sheet = folder / "review_sheet.png"
+    review_sheet(files, str(sheet), cols=3, w=480, h=240)
+    if not sheet.is_file():
+        raise ValueError("검토판 생성 실패")
+    (folder / "REVIEW.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    return {"scope": "LOCAL_SOURCE_RENDER_ONLY", "sourceSha256": source_hash, "candidateSha256": candidate_hash,
+            "views": evidence, "sheetSha256": hashlib.sha256(sheet.read_bytes()).hexdigest(),
+            "visualQa": "UNVERIFIED", "nativeVisualQa": "UNVERIFIED"}
+
+
 def improve(src, out, game, materials, size=256, rounds=3):
     """같은 승인 원본에서 강도만 바꾼 후보를 제한 반복하고 수치 우수본만 보관한다."""
     from PIL import Image
@@ -213,7 +252,8 @@ def improve(src, out, game, materials, size=256, rounds=3):
     hold = (Path(game).resolve() / "assets/inbox-hold").resolve()
     report_path = Path(str(out) + ".quality.json")
     proof_path = Path(str(out) + ".license.json")
-    if not 1 <= rounds <= 5 or hold not in out.parents or src == out or out.suffix != ".glb" or any(p.exists() for p in (out, report_path, proof_path)):
+    review_path = Path(str(out) + ".review")
+    if not 1 <= rounds <= 5 or hold not in out.parents or src == out or out.suffix != ".glb" or any(p.exists() for p in (out, report_path, proof_path, review_path)):
         raise ValueError("새 보관 후보 경로 및 반복 범위 확인")
     raw, original, _ = glb_tool.approved_original(src, game)
     digest = original["sha256"]
@@ -250,7 +290,7 @@ def improve(src, out, game, materials, size=256, rounds=3):
                 result = quality_result(rows)
                 row.update({"candidateSha256": meta["sourceSha256"], "views": rows, **result})
                 if result["eligible"] and (best is None or result["meanGain"] > best[0]["meanGain"]):
-                    best = (row, candidate, meta)
+                    best = (row, candidate, meta, shots)
                 if not result["eligible"] and any(not r["safe"] or r["gain"] < -3 for r in rows):
                     remaining.sort(key=lambda x: (x >= strength, abs(x - strength)))
                 else:
@@ -263,11 +303,17 @@ def improve(src, out, game, materials, size=256, rounds=3):
         report = {"sourceSha256": digest, "attempts": attempts, "selected": best[0]["candidateSha256"] if best else None,
                   "decision": "NUMERIC_CANDIDATE_ONLY" if best else "KEEP_ORIGINAL", "visualQa": "UNVERIFIED", "nativeVisualQa": "UNVERIFIED"}
         if best:
-            row, candidate, meta = best
+            row, candidate, meta, shots = best
             data = candidate.read_bytes()
+            if hashlib.sha256(data).hexdigest() != row['candidateSha256']:
+                raise ValueError('선택 후보 해시 변경')
+            staged_review = tmp / 'selected-review'
+            evidence = write_quality_review(staged_review, baseline, shots, digest, row['candidateSha256'])
+            evidence['folder'] = review_path.name
+            report['reviewEvidence'] = evidence
             meta["visualComparison"] = {"sourceSha256": digest, "candidateSha256": row["candidateSha256"],
                                         "meanGain": row["meanGain"], "worstGain": row["worstGain"], "minSilhouetteIoU": row["minSilhouetteIoU"],
-                                        "status": "NUMERIC_CANDIDATE_ONLY"}
+                                        "status": "NUMERIC_CANDIDATE_ONLY", "reviewEvidence": evidence}
             # 후보만 쓰고 실패 시 새로 만든 파일만 지운다. 기존 자산은 절대 덮어쓰지 않는다.
             created = []
             try:
@@ -280,9 +326,16 @@ def improve(src, out, game, materials, size=256, rounds=3):
                 with report_path.open("x", encoding="utf-8") as f:
                     created.append(report_path)
                     json.dump(report, f, ensure_ascii=False, indent=2)
+                review_path.mkdir(exist_ok=False)
+                created.append(review_path)
+                for file in staged_review.iterdir():
+                    shutil.copy2(file, review_path / file.name)
             except Exception:
-                for p in created:
-                    p.unlink()
+                for p in reversed(created):
+                    if p.is_dir():
+                        shutil.rmtree(p)
+                    else:
+                        p.unlink()
                 raise
         else:
             with report_path.open("x", encoding="utf-8") as f:
