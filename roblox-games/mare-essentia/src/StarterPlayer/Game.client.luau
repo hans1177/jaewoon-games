@@ -18197,9 +18197,6 @@ syncScene = function()
 	}, ":")
 	local developed = view.village and view.village.here
 	local owned = (view.harbor and view.harbor.builtLandmarks) or {}
-	local builtIds = {}
-	for id, has in pairs(owned) do if has == true then table.insert(builtIds, id) end end
-	table.sort(builtIds)
 	-- 공사 종류가 바뀌면 실제 필지 배치를 다시 확인한다. 진행률만 바뀌면 동일 필지 갱신.
 	local activeConstruction = sim and sim.construction
 	local constructionSites = {}
@@ -18211,7 +18208,7 @@ syncScene = function()
 	local siteStamp = tostring(developed and developed.blocks or 4) .. "|"
 		.. tostring(activeConstruction and activeConstruction.active or false)
 		.. "|" .. table.concat(constructionSites, ",")
-		.. "|" .. table.concat(builtIds, ",")
+
 	local boostIds = {}
 	for _, b in eco.boosts or {} do
 		table.insert(boostIds, b.id or b.name)
@@ -18237,6 +18234,7 @@ syncScene = function()
 		local ok, err = pcall(function()
 			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
 			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
+			if sceneCtl and sceneCtl.refreshLandmarkOwnership then sceneCtl.refreshLandmarkOwnership(owned) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
 		end)
 		H.portBuilding = false
