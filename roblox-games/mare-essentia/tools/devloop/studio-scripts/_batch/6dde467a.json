@@ -1,0 +1,372 @@
+[
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 1/2 resident-life'"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+1,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local ok,err=pcall(function() local PS=require(RS.Shared.PortScene) PS.build({portId='london',portName='london',level=3,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'BUILD london '..tostring(ok)..' '..tostring(err)"
+ },
+ {
+  "type": "wait",
+  "ms": 8000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local ok,err=pcall(function() local PS=require(RS.Shared.PortScene) PS.build({portId='london',portName='london',level=3,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'BUILD london '..tostring(ok)..' '..tostring(err)"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'LIFE noscene' end f:SetAttribute('ResidentBubblesAll',true) task.wait(1.5) local out={} local n=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then n+=1 if n<=12 then table.insert(out,string.format('%s/%s/%s/%s/%s',tostring(d:GetAttribute('ResidentName')),tostring(d:GetAttribute('Job')),tostring(d:GetAttribute('ResidentTraits')),tostring(d:GetAttribute('DailyRoutine')),tostring(d:GetAttribute('Activity')))) end end end local b=0 for _,d in ipairs(f:GetDescendants()) do if d.Name=='ResidentBubble' and d.Enabled then b+=1 end end return 'LIFE n='..n..' bubbles='..b..' clock='..string.format('%.1f',game:GetService('Lighting').ClockTime)..' | '..table.concat(out,' ; ')"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) task.wait(1) return 'OVER'"
+ },
+ {
+  "type": "capture",
+  "name": "life_london_over",
+  "expect": "마을 전경에 주민이 흩어져 각자 일을 하고, 말풍선이 겹쳐 화면을 덮지 않는다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[1] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "capture",
+  "name": "life_london_close1",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "capture",
+  "name": "life_london_close2",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[3] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "capture",
+  "name": "life_london_close3",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[4] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "capture",
+  "name": "life_london_close4",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[5] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "capture",
+  "name": "life_london_close5",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 45000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'LIFE noscene' end f:SetAttribute('ResidentBubblesAll',true) task.wait(1.5) local out={} local n=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then n+=1 if n<=12 then table.insert(out,string.format('%s/%s/%s/%s/%s',tostring(d:GetAttribute('ResidentName')),tostring(d:GetAttribute('Job')),tostring(d:GetAttribute('ResidentTraits')),tostring(d:GetAttribute('DailyRoutine')),tostring(d:GetAttribute('Activity')))) end end end local b=0 for _,d in ipairs(f:GetDescendants()) do if d.Name=='ResidentBubble' and d.Enabled then b+=1 end end return 'LIFE n='..n..' bubbles='..b..' clock='..string.format('%.1f',game:GetService('Lighting').ClockTime)..' | '..table.concat(out,' ; ')"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) task.wait(1) return 'OVER'"
+ },
+ {
+  "type": "capture",
+  "name": "life_london_later",
+  "expect": "마을 전경에 주민이 흩어져 각자 일을 하고, 말풍선이 겹쳐 화면을 덮지 않는다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[1] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "capture",
+  "name": "life_london_later1",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "capture",
+  "name": "life_london_later2",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[3] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "capture",
+  "name": "life_london_later3",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local ok,err=pcall(function() local PS=require(RS.Shared.PortScene) PS.build({portId='nagasaki',portName='nagasaki',level=3,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'BUILD nagasaki '..tostring(ok)..' '..tostring(err)"
+ },
+ {
+  "type": "wait",
+  "ms": 7000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'LIFE noscene' end f:SetAttribute('ResidentBubblesAll',true) task.wait(1.5) local out={} local n=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then n+=1 if n<=12 then table.insert(out,string.format('%s/%s/%s/%s/%s',tostring(d:GetAttribute('ResidentName')),tostring(d:GetAttribute('Job')),tostring(d:GetAttribute('ResidentTraits')),tostring(d:GetAttribute('DailyRoutine')),tostring(d:GetAttribute('Activity')))) end end end local b=0 for _,d in ipairs(f:GetDescendants()) do if d.Name=='ResidentBubble' and d.Enabled then b+=1 end end return 'LIFE n='..n..' bubbles='..b..' clock='..string.format('%.1f',game:GetService('Lighting').ClockTime)..' | '..table.concat(out,' ; ')"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) task.wait(1) return 'OVER'"
+ },
+ {
+  "type": "capture",
+  "name": "life_nagasaki_over",
+  "expect": "마을 전경에 주민이 흩어져 각자 일을 하고, 말풍선이 겹쳐 화면을 덮지 않는다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[1] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "capture",
+  "name": "life_nagasaki_close1",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "capture",
+  "name": "life_nagasaki_close2",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[3] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "capture",
+  "name": "life_nagasaki_close3",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','ResetUI') for i=1,12 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return 'RESET '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 2/2 resident-timelapse'"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+1,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local ok,err=pcall(function() local PS=require(RS.Shared.PortScene) PS.build({portId='london',portName='london',level=3,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'BUILD london '..tostring(ok)..' '..tostring(err)"
+ },
+ {
+  "type": "wait",
+  "ms": 8000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local ok,err=pcall(function() local PS=require(RS.Shared.PortScene) PS.build({portId='london',portName='london',level=3,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'BUILD london '..tostring(ok)..' '..tostring(err)"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') if f then f:SetAttribute('ResidentBubblesAll',true) end workspace:SetAttribute('ShotFov',55) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-30,70,70),Vector3.new(-40,0,0))) return 'TL ready'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('PortClockHour',6.5) workspace:SetAttribute('PortDayIndex',0) task.wait(1.2) return 'CLOCK '..tostring(game:GetService('Lighting').ClockTime)"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "life_timelapse_065",
+  "expect": "같은 자리에서 시각만 바뀌며, 주민들이 시각에 맞는 곳(아침 집·낮 일터/시장·저녁 주점·밤 집)에서 다른 일을 한다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('PortClockHour',9.5) workspace:SetAttribute('PortDayIndex',0) task.wait(1.2) return 'CLOCK '..tostring(game:GetService('Lighting').ClockTime)"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "life_timelapse_095",
+  "expect": "같은 자리에서 시각만 바뀌며, 주민들이 시각에 맞는 곳(아침 집·낮 일터/시장·저녁 주점·밤 집)에서 다른 일을 한다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('PortClockHour',12.5) workspace:SetAttribute('PortDayIndex',0) task.wait(1.2) return 'CLOCK '..tostring(game:GetService('Lighting').ClockTime)"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "life_timelapse_125",
+  "expect": "같은 자리에서 시각만 바뀌며, 주민들이 시각에 맞는 곳(아침 집·낮 일터/시장·저녁 주점·밤 집)에서 다른 일을 한다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('PortClockHour',15.5) workspace:SetAttribute('PortDayIndex',0) task.wait(1.2) return 'CLOCK '..tostring(game:GetService('Lighting').ClockTime)"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "life_timelapse_155",
+  "expect": "같은 자리에서 시각만 바뀌며, 주민들이 시각에 맞는 곳(아침 집·낮 일터/시장·저녁 주점·밤 집)에서 다른 일을 한다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('PortClockHour',18.5) workspace:SetAttribute('PortDayIndex',0) task.wait(1.2) return 'CLOCK '..tostring(game:GetService('Lighting').ClockTime)"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "life_timelapse_185",
+  "expect": "같은 자리에서 시각만 바뀌며, 주민들이 시각에 맞는 곳(아침 집·낮 일터/시장·저녁 주점·밤 집)에서 다른 일을 한다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('PortClockHour',21.5) workspace:SetAttribute('PortDayIndex',0) task.wait(1.2) return 'CLOCK '..tostring(game:GetService('Lighting').ClockTime)"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "life_timelapse_215",
+  "expect": "같은 자리에서 시각만 바뀌며, 주민들이 시각에 맞는 곳(아침 집·낮 일터/시장·저녁 주점·밤 집)에서 다른 일을 한다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('PortClockHour',nil) workspace:SetAttribute('PortDayIndex',nil) task.wait(1.2) return 'CLOCK '..tostring(game:GetService('Lighting').ClockTime)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('PortClockHour',13.0) workspace:SetAttribute('PortDayIndex',6) task.wait(1.2) return 'CLOCK '..tostring(game:GetService('Lighting').ClockTime)"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "life_restday_1300",
+  "expect": "쉬는 날 낮: 일하지 않고 장 구경·집안일·예배를 한다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('PortClockHour',nil) workspace:SetAttribute('PortDayIndex',nil) task.wait(1.2) return 'CLOCK '..tostring(game:GetService('Lighting').ClockTime)"
+ }
+]
