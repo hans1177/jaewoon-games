@@ -13192,11 +13192,11 @@ do
 		add(function()
 			local row = Instance.new("Frame")
 			row.Name = "MenuHomeStrip"
-			local compact = mainInner.AbsoluteSize.X > 0 and mainInner.AbsoluteSize.X < 350
-			row.Size = UDim2.new(1, -6, 0, if compact then 168 else 76)
+			local compact = content.AbsoluteSize.X < 606
+			row.Size = UDim2.new(1, -6, 0, if compact then 342 else 110)
 			row.BackgroundTransparency = 1
 			local grid = Instance.new("UIGridLayout")
-			grid.CellSize = if compact then UDim2.new(1, 0, 0, 52) else UDim2.new(1 / 3, -4, 1, 0)
+			grid.CellSize = if compact then UDim2.new(1, 0, 0, 110) else UDim2.new(1 / 3, -4, 1, 0)
 			grid.CellPadding = UDim2.fromOffset(6, if compact then 6 else 0)
 			grid.FillDirectionMaxCells = if compact then 1 else 3
 			grid.SortOrder = Enum.SortOrder.LayoutOrder
@@ -13235,7 +13235,7 @@ do
 				if hasArt then
 					local icon = modelIcon(b, "FacilityArt", key, nil, 24, title)
 					icon.Name = "MenuHomeIcon"
-					icon.Position = if compact then UDim2.new(0, 5, 0.5, -12) else UDim2.fromOffset(5, 3)
+					icon.Position = UDim2.fromOffset(5, 3)
 					icon.ZIndex = b.ZIndex + 1
 					icon.Active = false
 					title = if order == 1 then "지금 할 일" elseif order == 2 then "추천" else "보상 받기"
@@ -13243,13 +13243,13 @@ do
 				local t = mkLabel(b, title, 14, if frameArt then INK else Color3.fromRGB(255, 236, 196), true)
 				t.ZIndex = b.ZIndex + 1
 				t.Position = UDim2.fromOffset(8 + inset, 5)
-				t.Size = if compact then UDim2.new(0.36, -12 - inset, 1, -10) else UDim2.new(1, -16 - inset, 0, 20)
+				t.Size = UDim2.new(1, -16 - inset, 0, 24)
 				t.TextWrapped = true
 				t.AutomaticSize = Enum.AutomaticSize.None
 				local d = mkLabel(b, body, 14, if frameArt then INK else Color3.fromRGB(250, 244, 230), false)
 				d.ZIndex = b.ZIndex + 1
-				d.Position = if compact then UDim2.new(0.36, 4, 0, 5) else UDim2.fromOffset(8, 27)
-				d.Size = if compact then UDim2.new(0.64, -12, 1, -10) else UDim2.new(1, -16, 0, 44)
+				d.Position = UDim2.fromOffset(8, 32)
+				d.Size = UDim2.new(1, -16, 0, 72)
 				d.TextWrapped = true
 				d.AutomaticSize = Enum.AutomaticSize.None
 				d.TextTruncate = Enum.TextTruncate.AtEnd
@@ -13785,7 +13785,8 @@ do
 		add(function()
 			local card = Instance.new("Frame")
 			card.Name = "FirstTimeCoach"
-			card.Size = UDim2.new(1, -6, 0, 132)
+			card.Size = UDim2.new(1, -6, 0, 36)
+			card.AutomaticSize = Enum.AutomaticSize.Y
 			card.BackgroundColor3 = COLORS.coverRaised
 			card.BorderSizePixel = 0
 			corner(card, 12)
@@ -13797,17 +13798,19 @@ do
 			title.AutomaticSize = Enum.AutomaticSize.None
 			local row = Instance.new("Frame")
 			row.Position = UDim2.fromOffset(8, 36)
-			row.Size = UDim2.new(1, -16, 0, 88)
+			row.Size = UDim2.new(1, -16, 0, 0)
+			row.AutomaticSize = Enum.AutomaticSize.Y
 			row.BackgroundTransparency = 1
 			row.Parent = card
-			local grid = Instance.new("UIGridLayout")
-			grid.CellSize = UDim2.new(1 / 3, -6, 1, 0)
-			grid.CellPadding = UDim2.fromOffset(6, 0)
-			grid.SortOrder = Enum.SortOrder.LayoutOrder
-			grid.Parent = row
+			local stack = Instance.new("UIListLayout")
+			stack.Padding = UDim.new(0, 6)
+			stack.SortOrder = Enum.SortOrder.LayoutOrder
+			stack.Parent = row
 			for i, step in spec[2] do
 				local cell = Instance.new("Frame")
 				cell.LayoutOrder = i
+				cell.Size = UDim2.new(1, 0, 0, 58)
+				cell.AutomaticSize = Enum.AutomaticSize.Y
 				cell.BackgroundColor3 = COLORS.leather
 				cell.BorderSizePixel = 0
 				cell.Parent = row
@@ -13815,20 +13818,29 @@ do
 				local keys = ({ trade = {"trade", "cargo", "coin"}, route = {"map", "supply", "route"}, battle = {"route", "battle", "hull"}, war = {"harbor", "war", "reward"}, explore = {"explore", "scholar", "codex"}, gwent = {"gwent", "battle", "status"} })[tab]
 				local icon = modelIcon(cell, "FacilityArt", keys[i], nil, 28, step[2])
 				icon.Name = "CoachStepArt"
-				icon.Position = UDim2.new(0.5, -14, 0, 2)
+				icon.Position = UDim2.fromOffset(8, 24)
 				local stepNumber = mkLabel(cell, tostring(i), 14, Color3.fromRGB(255, 236, 196), true)
 				stepNumber.Position = UDim2.fromOffset(6, 5)
 				stepNumber.Size = UDim2.fromOffset(16, 20)
 				stepNumber.AutomaticSize = Enum.AutomaticSize.None
-				local head = mkLabel(cell, step[2], 13, Color3.fromRGB(255, 236, 196), true)
-				head.Position = UDim2.fromOffset(6, 32)
-				head.Size = UDim2.new(1, -12, 0, 18)
-				head.AutomaticSize = Enum.AutomaticSize.None
-				local tip = mkLabel(cell, step[3], 11, Color3.fromRGB(210, 230, 216), false)
-				tip.Position = UDim2.fromOffset(6, 52)
-				tip.Size = UDim2.new(1, -12, 0, 32)
-				tip.AutomaticSize = Enum.AutomaticSize.None
+				local words = Instance.new("Frame")
+				words.BackgroundTransparency = 1
+				words.Position = UDim2.fromOffset(44, 6)
+				words.Size = UDim2.new(1, -52, 0, 0)
+				words.AutomaticSize = Enum.AutomaticSize.Y
+				words.Parent = cell
+				local lines = Instance.new("UIListLayout")
+				lines.SortOrder = Enum.SortOrder.LayoutOrder
+				lines.Padding = UDim.new(0, 4)
+				lines.Parent = words
+				local head = mkLabel(words, step[2], 18, Color3.fromRGB(255, 236, 196), true, 1)
+				head.Size = UDim2.new(1, 0, 0, 0)
+				local tip = mkLabel(words, step[3], 17, Color3.fromRGB(210, 230, 216), false, 2)
+				tip.Size = UDim2.new(1, 0, 0, 0)
 				tip.TextWrapped = true
+				local bottom = Instance.new("UIPadding")
+				bottom.PaddingBottom = UDim.new(0, 8)
+				bottom.Parent = words
 			end
 			return card
 		end)
