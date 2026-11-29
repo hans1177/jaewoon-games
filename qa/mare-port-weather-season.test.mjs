@@ -202,3 +202,72 @@ test('대형 농지는 실제 농장 수량으로 고랑과 작물 슬롯만 갱
   assert.ok(game.includes('sceneCtl.refreshFarmland(sim)'));
   assert.ok(game.includes('math.floor(math.sqrt(math.max(0, bld.farm or 0)))'));
 });
+
+// 기존 부두 안전벽과 외형 단계는 유지하고 두 하역 구역의 화물만 개별 증감한다.
+test('부두 화물은 기존 경제와 모바일 상한으로 개별 슬롯을 갱신한다', () => {
+  for (const [name, slots, tier] of [['refreshHarborCargo', 'cargoSlots', 'growth'], ['refreshQuayCargo', 'quayCargo', 'dockGrowth']]) {
+    const start = scene.indexOf('info.' + name + ' = function(nextSim)');
+    const end = scene.indexOf('info.' + name + '(info.sim)', start);
+    assert.ok(start >= 0 && end > start, name);
+    const region = scene.slice(start, end);
+    for (const token of ['nextGrowth.tier ~= ' + tier + '.tier', 'nextSim and nextSim.buildings', 'barrelCount < 6', 'model:Destroy()', slots, 'PortWeatherInput']) assert.ok(region.includes(token), token);
+    assert.ok(game.includes('sceneCtl.' + name + '(sim)'));
+  }
+});
+
+// 기존 항만 단계의 1/2/4/8 경계와 안전벽은 같은 생성 키에서 유지한다.
+test('조선소는 선대·골조·자재 슬롯을 기존 경제로 갱신하고 축소 안전을 지킨다', () => {
+  const start = scene.indexOf('info.refreshShipyard = function(nextSim)');
+  const end = scene.indexOf('info.refreshShipyard(info.sim)', start);
+  assert.ok(start >= 0 && end > start);
+  const region = scene.slice(start, end);
+  for (const token of ['nextSim.buildings.dock', 'ramp.Size, ramp.CFrame = rampSize, rampFrame', 'shipFrames < lastFrames', 'ShipyardGrowthDeferred', 'frameSlots[i] = nil', 'storageSlots[i] = nil', 'PortWeatherInput']) assert.ok(region.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshShipyard(sim)'));
+  assert.ok(game.includes('harborVisual(portLevel, if sim then bld else nil)'));
+  assert.ok(game.includes('harborShape.tier,'));
+  assert.ok(!game.includes('harborShape.tier, harborShape.boats, harborShape.hoists, harborShape.signals'));
+  assert.ok(scene.includes('local endX = 22 + length'));
+});
+
+// 공방·창고 등 기존 경제 시설은 현재 안전한 필지 안에서만 증감한다.
+test('경제 시설의 고정 슬롯은 실제 건축량과 기존 안전 경계를 유지한다', () => {
+  const from = scene.indexOf('info.refreshCivicSites = function(nextSim)');
+  const to = scene.indexOf('info.refreshCivicSites(info.sim)', from);
+  assert.ok(from >= 0 && to > from);
+  const region = scene.slice(from, to);
+  for (const token of ['civicSlots[id]', 'slot.ground:SetAttribute("BuildEconomicCount", count)', 'table.remove(placedLots, lotIndex)', 'not reserved(x, z, hx, hz)', 'townFloor.Size.X', 'workspace:GetPartBoundsInBox', 'for _, node in nodes do node.Parent = folder end', 'CityEconomicSiteDeferred']) assert.ok(region.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshCivicSites(sim)'));
+});
+
+// 주택 신규 건설은 기존 골목·필지 후보를 재사용하고 안전한 빈 땅만 채운다.
+test('주거 증축은 기존 필지·실물 외곽·현재 지면 경계를 유지한다', () => {
+  const start = scene.indexOf('local homeRefresh =');
+  const end = scene.indexOf('-- [도시 외곽 자연 완충지]', start);
+  assert.ok(start >= 0 && end > start);
+  const region = scene.slice(start, end);
+  for (const token of ['row.slots[slotIndex]', 'entry.used = true', 'entry.roll >= dens', 'row.placed = rowPlaced', 'workspace:GetPartBoundsInBox', 'actualHalfX > floor.Size.X * 0.5', 'fillRow(table.unpack(row.args))', 'nextDensity <= homeRefresh.density', 'CityHousingIncrementalAdded']) assert.ok(region.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshHousing(sim)'));
+});
+
+test('잔교 통행판과 안전벽은 동일한 갱신 구역에서 안전하게 교체한다', () => {
+  const start = scene.indexOf('info.refreshPierGeometry = function(nextSim)');
+  const end = scene.indexOf('info.refreshPierGeometry(info.sim)', start);
+  assert.ok(start >= 0 && end > start);
+  const region = scene.slice(start, end);
+  for (const token of ['appliedLength == length', 'HarborPierWalkway', 'HarborPierSafetyWall', 'structure-platform-dock-small', 'if live and not mesh then', 'math.max(appliedLength or 0, length)', 'pierNodes, appliedLength = nodes, length', 'HarborPierDeferred']) assert.ok(region.includes(token), token);
+  assert.equal((region.match(/if occupied\(\) then/g) || []).length, 2);
+  assert.ok(region.indexOf('node.Parent = folder') < region.indexOf('node:Destroy()'));
+  assert.ok(game.includes('sceneCtl.refreshPierGeometry(sim)'));
+  assert.ok(!game.includes('math.floor(math.sqrt(math.max(0, bld.dock or 0)))'));
+});
+
+test('정박선과 항만 설비는 기존 화물 슬롯에서만 개별 갱신한다', () => {
+  const from = scene.indexOf('info.refreshHarborCargo = function(nextSim)');
+  const to = scene.indexOf('info.refreshHarborCargo(info.sim)', from);
+  const side = scene.slice(from, to);
+  for (const token of ['wanted["boat:" .. i]', 'wanted["hoist:" .. i]', 'wanted["signal:mast"]', 'math.min(nextGrowth.boats, 5)', 'math.min(nextGrowth.hoists, if touch then 2 else 3)', 'rotateAround(model', 'HarborVisualBoats']) assert.ok(side.includes(token), token);
+  const q = scene.indexOf('info.refreshQuayCargo = function(nextSim)');
+  const quay = scene.slice(q, scene.indexOf('info.refreshQuayCargo(info.sim)', q));
+  for (const token of ['wanted[9]', 'wanted[11]', 'wanted[13]', 'wanted[16]', 'for i = 1, 16 do']) assert.ok(quay.includes(token), token);
+  assert.ok(!game.includes('harborShape.boats, harborShape.hoists'));
+});
