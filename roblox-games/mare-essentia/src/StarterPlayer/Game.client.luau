@@ -13749,14 +13749,46 @@ do
 				for _, candidate in view.routes or {} do if candidate.id == step.portId then route = candidate; break end end
 				if not route then
 					step.tab = "map"
-					step.block = "직접 항로 없음 · 해도에서 경유 항구 확인"
+					local year = PortEras.openYear(step.portId)
+					step.block = if year and year > (p.year or 0) then string.format("목적지 개항 %d년 · 현재 %d년", year, p.year or 0) else "현재 항로 없음 · 해도 확인"
 				elseif route.locked then
 					step.block = tostring(route.locked)
+					step.tab = route.blockTab or "route"
+					if step.tab == "scholar" then step.text = "필요한 항해 지식 확인·보고"
+					elseif step.tab == "explore" then step.text = "탐험으로 모험 레벨 올리기" end
+				elseif (ship.hull or 0) < (ship.maxHull or 1) * 0.2 then
+					step.block = "선체 20% 미만 · 수리 필요"
+					step.text, step.tab, step.page = "출항 전에 선체 수리", "yard", "maintenance"
 				else
 					local supply = math.max(0, (route.supplies or 0) - (ship.supplies or 0))
 					local coal = math.max(0, (route.coal or 0) - (ship.coal or 0))
-					if supply > 0 or coal > 0 then
+					if route.supplies > (ship.maxSupplies or math.huge) then
+						-- 현재 보급으로 닿을 수 있고 목적지 방향에 가까운 항구만 경유 후보로 제안한다.
+						local best, bestDistance
+						local ports = PortData.Ports
+						if ports[here] and ports[route.id] then
+							local direct = SeaRoutes.lengthKm(here, route.id, ports)
+							for _, candidate in view.routes or {} do
+								if candidate.id ~= route.id and not candidate.locked and ports[candidate.id]
+									and candidate.supplies <= (ship.supplies or 0) and (candidate.coal or 0) <= (ship.coal or 0) then
+									local remaining = SeaRoutes.lengthKm(candidate.id, route.id, ports)
+									if remaining < direct and (not bestDistance or remaining < bestDistance) then
+										best, bestDistance = candidate, remaining
+									end
+								end
+							end
+						end
+						if best then
+							step.block = "직항 보급 한도 초과 · 경유 후보 " .. best.name .. " (다음 항로 재확인)"
+							step.text, step.portId = best.name .. " 경유하기", best.id
+						else
+							step.block = "직항 보급 한도 초과 · 가까운 항구부터 보급 후 확인"
+							step.text, step.tab, step.page = "보급품 채우기", "yard", "maintenance"
+						end
+					elseif supply > 0 or coal > 0 then
 						step.block = string.format("출항 준비 부족 · 보급 %d · 석탄 %d", supply, coal)
+						if supply > 0 then step.text, step.tab, step.page = "보급품 채우기", "yard", "maintenance"
+						else step.text, step.tab, step.goodId = "석탄 확보하기", "trade", "coal" end
 					end
 				end
 			end

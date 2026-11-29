@@ -1553,9 +1553,18 @@ test('메뉴 열 개수가 같거나 종료된 메뉴에서는 동일 배치를 
 
 test('길잡이는 납품 실적과 목표 상품의 실제 보유량을 구분하고 막힌 조건과 상세 이동을 안내한다',()=>{
  const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
- for(const key of ['if done then return { text = "의뢰 보상 받기','g.id == pick.goodId','local owned = product and product.owned or 0','local missing = math.max(0, needed - owned)','owned > 0 and pick.portId == here','(missing == 0 or (owned > 0 and canBuy == 0)) and pick.portId and pick.portId ~= here','product.lock','product.supply','product.buyTotals','free < missing','route.locked','route.supplies','route.coal','직접 항로 없음','site.locked','war.blocked']) assert.ok(guide.includes(key),key);
+ for(const key of ['if done then return { text = "의뢰 보상 받기','g.id == pick.goodId','local owned = product and product.owned or 0','local missing = math.max(0, needed - owned)','owned > 0 and pick.portId == here','(missing == 0 or (owned > 0 and canBuy == 0)) and pick.portId and pick.portId ~= here','product.lock','product.supply','product.buyTotals','free < missing','route.locked','route.supplies','route.coal','현재 항로 없음','site.locked','war.blocked']) assert.ok(guide.includes(key),key);
  assert.ok(!guide.includes('(ship.cargoUsed or 0) > 0 and pick.portId'));
  assert.ok(guide.includes('product.lock.text'));
+ assert.ok(guide.includes('route.blockTab'));
+ assert.ok(guide.includes('ship.maxSupplies'));
+ assert.ok(guide.includes('remaining < direct'));
+ assert.ok(guide.includes('not candidate.locked'));
+ assert.ok(guide.includes('PortEras.openYear(step.portId)'));
+ assert.ok(view.includes('S.Sailing.regionBlock(state, D.Ports.Ports[portId])'));
+ const sailing=fs.readFileSync(root+'/src/ServerScriptService/Services/Sailing.luau','utf8');
+ assert.ok(sailing.includes('local blocked = regionBlock(state, to)'));
+ assert.ok(sailing.includes('regionBlock = regionBlock'));
  assert.ok(guide.includes('product.supply ~= nil and product.supply <= 0'));
  assert.ok(guide.includes('product.buyTotals[qty]'));
  assert.ok(view.includes('q.kind == "deliver" and q.goodId then targetGoods[q.goodId] = true'));

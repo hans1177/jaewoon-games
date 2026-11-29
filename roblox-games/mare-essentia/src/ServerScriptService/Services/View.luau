@@ -102,6 +102,7 @@ return function(D, S)
 			crew = state.ship.crew,
 			maxCrew = def.crew,
 			supplies = state.ship.supplies,
+			maxSupplies = S.State.maxSupplies(),
 			cannons = def.cannons,
 			speed = def.speed,
 			cargoUsed = S.State.cargoUsed(state),
@@ -527,9 +528,10 @@ return function(D, S)
 			if portId ~= port.id and D.PortEras.isOpen(portId, S.State.year(state)) then
 				local plan = S.Sailing.preview(state, portId)
 				local region = D.Regions.of(D.Ports.Ports[portId])
+				local locked, blockTab = S.Sailing.regionBlock(state, D.Ports.Ports[portId])
 				table.insert(view.routes, {
 					region = region.name,
-					locked = if not D.Regions.isOpen(state.careers.adventure.level, D.Regions.homeTier(D.Ports.Ports, D.Ports.Nations[state.nationId]), D.Regions.tierOf(portId, D.Ports.Ports[portId].lat, D.Ports.Ports[portId].lon)) then string.format("모험 Lv.%d 필요", region.minLevel) else nil,
+					locked = locked, blockTab = blockTab,
 					id = portId,
 					yard = D.Ports.Ports[portId].shipyard == true,
 					quest = questTargets[portId],
