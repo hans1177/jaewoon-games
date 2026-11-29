@@ -182,6 +182,16 @@ test('강화 등록기: 실제 GLB와 승인 원본, 개별 답 증빙이 맞을
     ' def fixture_render(model,dest,*flags):\n'+
     '  paths=[pathlib.Path(dest)/("view_"+k+".png") for k in angles]; [((A if pathlib.Path(model)==parent else B).save(q)) for q in paths]; return {"views":[str(q) for q in paths]}\n'+
     ' with patch.object(v,"render",fixture_render): assert v.compare(parent,built,staged,True,game)==str(staged)\n'+
+    ' trials=[]; strengths=(.45,.65,.85,1.0)\n'+
+    ' for i,strength in enumerate(strengths):\n'+
+    '  model=game/("trial%d.glb"%i); obj=g.Glb(candidate); obj.j["asset"]["generator"]="surface trial %d"%i; model.write_bytes(obj.to_bytes()); meta=json.loads(pathlib.Path(str(built)+".license.json").read_text()); meta.update({"sourceSha256":sha(model.read_bytes()),"surfaceStrength":strength,"cannon":"basic","plating":0}); pathlib.Path(str(model)+".license.json").write_text(json.dumps(meta)); trials.append(model)\n'+
+    ' def trial_render(model,dest,*flags):\n'+
+    '  paths=[pathlib.Path(dest)/("view_"+k+".png") for k in angles]; img=B if pathlib.Path(model)==trials[1] else A; [img.save(q) for q in paths]; return {"views":[str(q) for q in paths]}\n'+
+    ' winner=hold/"refit-best.glb"\n'+
+    ' with patch.object(v,"render",trial_render) as shots: assert v.compare(parent,trials[0],winner,True,game,trials[1:])==str(winner); assert shots.call_count==5\n'+
+    ' result=json.loads(pathlib.Path(str(winner)+".quality.json").read_text()); assert len(result["attempts"])==4 and result["selected"]==sha(trials[1].read_bytes()) and winner.read_bytes()==trials[1].read_bytes(); assert json.loads(pathlib.Path(str(winner)+".license.json").read_text())["surfaceStrength"]==.65; assert parent.read_bytes()==original\n'+
+    ' try: v.compare(parent,trials[0],hold/"partial.glb",True,game,trials[1:3]); assert False\n'+
+    ' except ValueError: pass\n'+
     ' rejected=hold/"refit-rejected.glb"\n'+
     ' def unchanged_render(model,dest,*flags):\n'+
     '  paths=[pathlib.Path(dest)/("view_"+k+".png") for k in angles]; [A.save(q) for q in paths]; return {"views":[str(q) for q in paths]}\n'+
