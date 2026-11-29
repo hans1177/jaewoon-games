@@ -2561,7 +2561,7 @@ test('마을 주택은 5개 크기 등급을 발전도별로 혼합하고 도로
  assert.match(home,/math\.max\(sz \* 0\.62, projectedHalf\)/,'기존 점유 반경을 축소하지 않음');
  assert.match(home,/not onStreet\(at\.X, half\)/);
  assert.match(home,/not reserved\(at\.X, at\.Z, half\)/);
- assert.match(home,/table\.insert\(placedLots, \{ X = pos\.X, Z = pos\.Z,/);
+ assert.match(home,/entry\.lot = \{ X = pos\.X, Z = pos\.Z,/);
  assert.match(home,/HX = actualHalfX, HZ = actualHalfZ/);
  assert.match(home,/BuildingSizeClass", sizeClass/);
  assert.match(home,/BuildingSizeScale", sizeScale/);
@@ -2852,13 +2852,13 @@ test('항구별 주택은 지역 비율과 실제 외곽 측정 후 겹침 없�
  assert.equal(fits(109,1,10),false);
  assert.match(home,/laneNear = LANE_BASE \+ laneOffset \+ laneIndex \* laneL/);
  assert.match(home,/elseif onStreet\(at\.X, measuredHalfX\) then/);
- assert.match(home,/elseif reserved\(at\.X, at\.Z, actualHalfX, actualHalfZ\) then/);
- assert.match(home,/if chosenShift then[\s\S]*?for _, object in staged:GetChildren\(\) do object\.Parent = folder end/);
+ assert.match(home,/elseif reserved\(at\.X, at\.Z, actualHalfX, actualHalfZ, if live then entry\.vacantLot else nil\) then/);
+ assert.match(home,/if chosenShift then[\s\S]*?for _, object in entry\.nodes do object\.Parent = folder end/);
  assert.match(home,/staged:Destroy\(\)/,'실패한 후보 자산 삭제');
  assert.match(home,/BuildingFootprintX", actualHalfX \* 2/);
  assert.match(home,/BuildingFootprintZ", actualHalfZ \* 2/);
  assert.match(home,/HX = actualHalfX, HZ = actualHalfZ/);
- assert.match(port,/local function reserved\(x, z, halfX, halfZ\)/);
+ assert.match(port,/local function reserved\(x, z, halfX, halfZ, ignoredLot\)/);
  assert.match(port,/halfZ = halfZ or halfX/);
  assert.match(port,/lot\.HX or lot\.H/);
  assert.match(port,/lot\.HZ or lot\.H/);

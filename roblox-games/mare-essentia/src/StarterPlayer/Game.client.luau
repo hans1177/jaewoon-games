@@ -18201,13 +18201,10 @@ syncScene = function()
 	-- 세계경제 건물 재고가 변할 때 장면이 정지한 상태로 남지 않도록 단계 버킷만 캐시에 반영한다.
 	-- 방문할 때마다 무조건 재생성하지 않고, 시장·창고·부두·주택의 의미 있는 변화에서만 갱신한다.
 	local bld = sim and sim.buildings or {}
-	local harborShape = require(Shared:WaitForChild("PortBuildings")).harborVisual(portLevel, if sim then bld else nil)
 	local buildStamp = table.concat({
-		math.floor(math.sqrt(math.max(0, bld.house or 0)) / 2),
+		-- 주택 수는 고정 필지의 개별 증감으로 반영한다.
 		math.floor(math.sqrt(math.max(0, bld.market or 0))),
 		math.floor(math.sqrt(math.max(0, bld.warehouse or 0))),
-		-- 정박선·도르래·신호는 기존 슬롯에서 개별 갱신. 경비탑·간판·접안 외곽 단계는 아직 구조 키에 남긴다.
-		harborShape.tier,
 		math.floor(math.sqrt(math.max(0, bld.farm or 0))),
 		math.floor(math.sqrt(math.max(0, bld.workshop or 0))),
 		math.floor(math.sqrt(math.max(0, bld.school or 0))),
@@ -18244,9 +18241,11 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
 			if sceneCtl and sceneCtl.refreshFacilities then sceneCtl.refreshFacilities(sim) end
 			if sceneCtl and sceneCtl.refreshFarmland then sceneCtl.refreshFarmland(sim) end
-			if sceneCtl and sceneCtl.refreshPierGeometry then sceneCtl.refreshPierGeometry(sim) end
-			if sceneCtl and sceneCtl.refreshHarborCargo then sceneCtl.refreshHarborCargo(sim) end
-			if sceneCtl and sceneCtl.refreshQuayCargo then sceneCtl.refreshQuayCargo(sim) end
+			local pierReady = not (sceneCtl and sceneCtl.refreshPierGeometry) or sceneCtl.refreshPierGeometry(sim)
+			if pierReady then
+				if sceneCtl and sceneCtl.refreshHarborCargo then sceneCtl.refreshHarborCargo(sim) end
+				if sceneCtl and sceneCtl.refreshQuayCargo then sceneCtl.refreshQuayCargo(sim) end
+			end
 			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
 			if sceneCtl and sceneCtl.refreshCivicSites then sceneCtl.refreshCivicSites(sim) end
 			if sceneCtl and sceneCtl.refreshHousing then sceneCtl.refreshHousing(sim) end
@@ -18257,7 +18256,7 @@ syncScene = function()
 				sceneCtl.refreshEconomyResidents(eco.index, eco.unemployment)
 				if sceneCtl.refreshStreetResidents then sceneCtl.refreshStreetResidents(sim) end
 				if sceneCtl.refreshPlazaResidents then sceneCtl.refreshPlazaResidents(sim) end
-				if sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
+				if pierReady and sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
 				if sceneCtl.refreshScheduledResidents then sceneCtl.refreshScheduledResidents(sim) end
 				if sceneCtl.refreshSpecialistResidents then sceneCtl.refreshSpecialistResidents(sim) end
 				if sceneCtl.refreshRoyalResidents then sceneCtl.refreshRoyalResidents(sim) end
