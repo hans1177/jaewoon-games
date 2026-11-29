@@ -34,7 +34,7 @@ return function(D, S)
 			text = "먼저 장사부터 배워요. 교역소에서 이 항구 특산품(싼 물건)을 사서 배에 실으세요. 그걸 다른 항구에 비싸게 팔면 이익이 남아요.",
 			done = function(state) return S.State.cargoUsed(state) > 0 or S.State.countVisited(state) >= 2 end },
 		{ id = "g_route", topic = "route", tab = "route", label = "항만청으로",
-			text = "물건을 실었어요! 이제 항만청에서 다른 항구를 골라 출항하세요. 가까운 항구부터 가면 안전해요.",
+			text = "이제 항만청에서 다른 항구를 골라 출항하세요. 화물과 보급품을 확인하고 가까운 항구부터 가면 안전해요.",
 			done = function(state) return S.State.countVisited(state) >= 2 end },
 		{ id = "g_sell", topic = "trade", tab = "trade", label = "교역소로",
 			text = "새 항구에 도착했어요. 교역소에서 시세가 높은 물건을 팔아 보세요. 산 값보다 비싸면 이익이에요.",
@@ -45,7 +45,7 @@ return function(D, S)
 		{ id = "g_quest", topic = "guide", tab = "board", label = "주점으로",
 			text = "주점에서 소문을 듣거나 술을 사 주면 일감을 받아요. 둘 중 하나를 골라 맡으면 되고, 실패해도 명성은 안 떨어져요. 구석의 수상한 손님은 어렵지만 보상이 커요 (실패하면 명성 하락).",
 			done = function(state) return next(state.quests.active) ~= nil or next(state.quests.done) ~= nil end },
-		{ id = "g_tech", topic = "knowledge", tab = "tech", label = "서재로",
+		{ id = "g_tech", topic = "knowledge", tab = "scholar", label = "학자에게",
 			text = "학자를 찾아 발견한 카드를 보고하면 그 지식을 이해하게 돼요. 이해한 지식은 항해 속도와 교역에 실제로 도움이 돼요.",
 			done = function(state) return D.KnowledgeTree.understoodCount(state) >= 1 end },
 		{ id = "g_crew", topic = "ship", tab = "crew", label = "선장실로",
@@ -128,11 +128,11 @@ return function(D, S)
 		end
 		-- 보급·선원
 		if state.ship.supplies <= 8 then
-			add("supplies_low", 110, "crew", string.format("보급품이 %d개밖에 안 남았어요. 먼 바다로 나가기 전에 채워 두죠.", state.ship.supplies), if hasYard then "yard" else "route", if hasYard then "조선소로" else "항로 보기")
+			add("supplies_low", 119, "crew", string.format("보급품이 %d개밖에 안 남았어요. 이 항구에서도 보급할 수 있어요. 출항 전에 채워 두죠.", state.ship.supplies), "yard", "보급품 구매")
 		end
 		local def = S.State.shipDef(state)
 		if state.ship.crew < math.floor(def.crew * 0.5) then
-			add("crew_low", 105, "crew", string.format("선원이 %d명뿐이에요. 배가 제대로 움직이려면 더 필요해요.", state.ship.crew), if hasYard then "yard" else "route", if hasYard then "선원 고용" else "항로 보기")
+			add("crew_low", 118, "crew", string.format("선원이 %d명뿐이에요. 이 항구에서도 선원을 고용할 수 있어요. 출항 전에 충원하죠.", state.ship.crew), "yard", "선원 고용")
 		end
 		-- 동료 자리
 		if #state.companions > 0 then
@@ -199,7 +199,12 @@ return function(D, S)
 		if state.day < 200 then
 			for i, g in GUIDE do
 				if not state.advDone[g.id] and not g.done(state) then
-					add(g.id, 118 - i, g.topic, string.format("[길잡이 %d/%d] %s", i, #GUIDE, g.text), g.tab, g.label, true)
+					local text, tab, label = g.text, g.tab, g.label
+					-- 영입 전에는 배치 화면만 열어도 진행할 수 없으므로 실제 영입 메뉴를 안내한다.
+					if g.id == "g_crew" and #state.companions == 0 then
+						text, tab, label = "아직 배치할 동료가 없어요. 주점에서 동료를 영입한 뒤 선장실에서 추천 직책에 배치하세요.", "recruit", "동료 영입"
+					end
+					add(g.id, 118 - i, g.topic, string.format("[길잡이 %d/%d] %s", i, #GUIDE, text), tab, label, true)
 					break
 				end
 			end

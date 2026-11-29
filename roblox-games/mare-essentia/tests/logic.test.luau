@@ -2586,6 +2586,26 @@ do
 		local gone = true
 		for _, a2 in S.Advice.list(sa) do if a2.id == "g_trade" then gone = false end end
 		check("조언: 끝낸 안내는 다시 안 나옴", gone)
+		-- 길잡이: 조선소가 없는 항구에서도 서버가 허용하는 정비 기능에 바로 접근한다.
+		do
+			local remote = newState("england")
+			local remotePort
+			for id, port in D.Ports.Ports do if not port.shipyard then remotePort = id; break end end
+			check("길잡이: 조선소 없는 항구 존재", remotePort ~= nil)
+			if remotePort then
+				remote.portId = remotePort
+				remote.ship.supplies = 0
+				remote.ship.crew = 0
+				local advice = S.Advice.list(remote)
+				local byId = {}
+				for _, item in advice do byId[item.id] = item end
+				check("길잡이: 보급 부족은 현재 항구 정비로 이동", byId.supplies_low and byId.supplies_low.tab == "yard" and advice[1].id == "supplies_low")
+				check("길잡이: 선원 부족은 현재 항구 고용으로 이동", byId.crew_low and byId.crew_low.tab == "yard")
+			end
+			for _, guide in S.Advice.GUIDE do
+				if guide.id == "g_tech" then check("길잡이: 지식 보고는 학자로 이동", guide.tab == "scholar") end
+			end
+		end
 		-- 길잡이 자동 완료: 실제 영입·직책·덱·연습·실전 기록을 순서대로 사용한다.
 		do
 			local gs = newState("england")
@@ -2599,6 +2619,10 @@ do
 				end
 				return nil
 			end
+			gs.companions = {}
+			local recruitGuide
+			for _, item in S.Advice.list(gs) do if item.id == "g_crew" then recruitGuide = item end end
+			check("길잡이: 동료가 없으면 영입 메뉴로 이동", recruitGuide and recruitGuide.tab == "recruit")
 			table.insert(gs.companions, "c_halley")
 			gs.stations.mate = "c_halley"
 			check("길잡이: 잘못된 직책은 완료하지 않음", guideId() == "g_crew")
