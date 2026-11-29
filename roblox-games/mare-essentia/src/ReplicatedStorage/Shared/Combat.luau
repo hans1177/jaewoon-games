@@ -252,7 +252,7 @@ local function downOutcome(ra: Runtime, rb: Runtime): (string?, string?)
 	return (if aDown then "b" else "a"), reason
 end
 
-function Combat.run(a: Fighter, b: Fighter, rng: () -> number): Result
+function Combat.run(a: Fighter, b: Fighter, rng: () -> number, fort: boolean?): Result
 	local ra = newRuntime(clone(a))
 	local rb = newRuntime(clone(b))
 	local log: { string } = {}
@@ -267,7 +267,7 @@ function Combat.run(a: Fighter, b: Fighter, rng: () -> number): Result
 
 	say(string.format("%s vs %s, 해전 시작!", a.name, b.name))
 
-	for _ = 1, RANGED_ROUNDS do
+	for _ = 1, (if fort then 20 else RANGED_ROUNDS) do
 		round += 1
 		tick(ra)
 		tick(rb)
@@ -279,6 +279,11 @@ function Combat.run(a: Fighter, b: Fighter, rng: () -> number): Result
 	end
 
 	local w, r = downOutcome(ra, rb)
+	if fort then
+		if w == "a" and rb.f.hull <= 0 then return finish("a", "sunk", round, log, ra, rb) end
+		if w == "b" then return finish(w, r or "sunk", round, log, ra, rb) end
+		return finish("draw", "stalemate", round, log, ra, rb)
+	end
 	if w and r then
 		return finish(w, r, round, log, ra, rb)
 	end
