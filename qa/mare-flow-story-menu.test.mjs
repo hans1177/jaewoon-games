@@ -50,13 +50,21 @@ test('작은 화면은 안내를 세로 배치하고 교역 판단과 실행을 
   assert.match(home, /grid\.FillDirectionMaxCells = if compact then 1 else 3/);
   assert.match(home, /d\.TextWrapped = true/);
   const trade = game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
-  assert.match(trade, /local specimenPx = if shortScreen then 56 else 96/);
-  assert.match(trade, /local infoTop = specimenPx \+ 14/);
+  assert.match(trade, /local specimenPx = if detailWidth < 250 then 88 elseif shortScreen then 104 elseif detailWidth < 340 then 128 else 144/);
+  assert.match(trade, /local infoTop = math\.max\(specimenPx \+ 14, 124\)/);
   assert.match(trade, /local narrow = width < 640/);
   assert.match(trade, /math\.floor\(availableW \* 0\.43\)/);
   assert.match(trade, /artTap\.Activated:Connect\(openSelectedGoodEncyclopedia\)/);
   assert.doesNotMatch(trade, /TradeEncyclopediaGallery|TradeBookPage/);
-  assert.match(trade, /row\.Size = UDim2\.new\(1, -8, 0, 116\)/);
+  assert.match(trade, /row\.Size = UDim2\.new\(1, -8, 0, 180\)/);
+  assert.match(trade, /local listPx = if listWidth < 260 then 72 elseif listWidth < 360 then 88 else 104/);
+  assert.match(trade, /track\.Position = UDim2\.fromOffset\(listPx \+ 16, 108\)/);
+  assert.match(trade, /ownedLine\.Position = UDim2\.fromOffset\(8, 120\)/);
+  for (const width of [200, 240, 280, 320, 384, 480, 640]) {
+    const icon = width < 260 ? 72 : width < 360 ? 88 : 104;
+    assert.ok(width - icon - 30 >= 90);
+    assert.ok(icon + 8 <= 120);
+  }
   assert.match(trade, /hg = mkButton\(desk,/);
   // 승인된 흥정 42% 중앙 배치와 구매/판매 양쪽 29%를 실제 소스와 대조한다.
   assert.match(trade, /buy = mkButton\(desk, "구매", COLORS\.gold, UDim2\.new\(0\.29, -8, 0, if shortScreen then 44 else 54\)/);

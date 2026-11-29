@@ -7864,7 +7864,7 @@ local function openTradeHall()
 			row.Text = ""
 			row.LayoutOrder = i
 			-- [물품 목록] 거래 정보·보유 손익·특산 도장이 서로 침범하지 않도록 아래 여백을 넓힌다.
-            row.Size = UDim2.new(1, -8, 0, 116)
+            row.Size = UDim2.new(1, -8, 0, 180)
             row:SetAttribute("SelectedGood", g.id == hallGood)
 			row.BackgroundColor3 = if g.id == hallGood then Color3.fromRGB(236, 210, 156) else COLORS.paper
 			row.BorderSizePixel = 0
@@ -7901,10 +7901,10 @@ local function openTradeHall()
 			if AssetIds["Goods/" .. g.id] and not RESTRICTED_CARGO_ICON[g.id]
 				and not (gi and gi[1] == "Cargo" and gi[2] == "barrel") then gi = { "Goods", g.id } end
 			local listArtId = AssetIds["Goods/" .. g.id]
-			local listPx = 44
+			local listPx = if listWidth < 260 then 72 elseif listWidth < 360 then 88 else 104
 			local icon
 			if listArtId and not RESTRICTED_CARGO_ICON[g.id] and not (gi and gi[1] == "Cargo" and gi[2] == "barrel") then
-				-- [상품 사진] 원본 512px 승인 원화를 102px로 선명하게 표시한다.
+				-- [상품 사진] 승인 원화를 화면 폭에 따라 72~104px로 크게 표시한다.
 				icon = Instance.new("ImageLabel")
 				icon.Name = "TradeIndexArt"
 				icon.Image = "rbxassetid://" .. tostring(listArtId)
@@ -7921,7 +7921,7 @@ local function openTradeHall()
 			nm.RichText = true
 			nm.Text = '<font color="' .. (if pct > 0.5 then "#B12F39" elseif pct < -0.5 then "#236BAC" else "#655849") .. '"><b>' .. indicator .. '</b></font> ' .. nm.Text
 			nm.Position = UDim2.fromOffset(listPx + 16, 8)
-			nm.Size = UDim2.new(1, -listPx - 22, 0, 24)
+			nm.Size = UDim2.new(1, -listPx - 22, 0, 40)
 			nm.TextSize = 16
 			nm.TextWrapped = true
 			nm.TextTruncate = Enum.TextTruncate.AtEnd
@@ -7930,8 +7930,8 @@ local function openTradeHall()
 			if (tonumber(g.avgPrice) or tonumber(g.basePrice) or 0) > 0 then
 				local track = Instance.new("Frame")
 				track.Name = "TradeIndexPriceMeter"
-				track.Position = UDim2.fromOffset(60, 66)
-				track.Size = UDim2.new(1, -70, 0, 6)
+				track.Position = UDim2.fromOffset(listPx + 16, 108)
+				track.Size = UDim2.new(1, -listPx - 26, 0, 6)
 				track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
 				track.BorderSizePixel = 0
 				track.Parent = row
@@ -7966,14 +7966,14 @@ local function openTradeHall()
 			pr.RichText = true
 			pr.Text = priceText:gsub("▲", '<font color="#B12F39"><b>▲</b></font>'):gsub("▼", '<font color="#236BAC"><b>▼</b></font>')
 			pr.TextWrapped = true
-			pr.Position = UDim2.fromOffset(listPx + 16, 32)
-			pr.Size = UDim2.new(1, -listPx - 22, 0, 32)
+			pr.Position = UDim2.fromOffset(listPx + 16, 50)
+			pr.Size = UDim2.new(1, -listPx - 22, 0, 56)
 			pr.TextSize = 13
 			pr.AutomaticSize = Enum.AutomaticSize.None
 			local ownedLine = mkLabel(row,
 				string.format("보유 %d개 · %s\n%s", g.owned, if g.lock then "구매 잠김" else "구매 가능 " .. tostring(budgetQty) .. "개", profitText), 16, if profit and profit < 0 then COLORS.red elseif profit and profit > 0 then Color3.fromRGB(38, 111, 60) else INK_SOFT, true)
-			ownedLine.Position = UDim2.fromOffset(8, 76)
-            ownedLine.Size = UDim2.new(1, if g.lock or (g.tag and g.tag ~= "") then -90 else -16, 0, 36)
+			ownedLine.Position = UDim2.fromOffset(8, 120)
+            ownedLine.Size = UDim2.new(1, -16, 0, 34)
             ownedLine.TextWrapped = true
             ownedLine.TextSize = 13
 			ownedLine.AutomaticSize = Enum.AutomaticSize.None
@@ -7986,9 +7986,9 @@ local function openTradeHall()
 				badge.Font = Enum.Font.GothamBold
 				badge.TextColor3 = if g.lock then Color3.fromRGB(255, 235, 217) else INK
 				badge.BackgroundColor3 = if g.lock then Color3.fromRGB(126, 54, 42) elseif g.tag == "특산" then Color3.fromRGB(216, 197, 143) else Color3.fromRGB(236, 201, 139)
-				badge.Size = UDim2.fromOffset(76, 26)
+				badge.Size = UDim2.fromOffset(76, 23)
 				badge.AnchorPoint = Vector2.new(1, 0)
-				badge.Position = UDim2.new(1, -6, 0, 82)
+				badge.Position = UDim2.new(1, -6, 0, 154)
 				badge.TextTruncate = Enum.TextTruncate.AtEnd
 				corner(badge, 6)
 				badge.Parent = row
@@ -8021,8 +8021,8 @@ local function openTradeHall()
 		detail.BackgroundColor3 = COLORS.paper
 		detail.BorderSizePixel = 0
 		detail.ScrollBarThickness = 4
-		local specimenPx = if shortScreen then 56 else 96
-		local infoTop = specimenPx + 14
+		local specimenPx = if detailWidth < 250 then 88 elseif shortScreen then 104 elseif detailWidth < 340 then 128 else 144
+		local infoTop = math.max(specimenPx + 14, 124)
 		local detailHeight = infoTop + 536
 		detail.CanvasSize = UDim2.fromOffset(0, detailHeight)
 		detail.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -8040,13 +8040,13 @@ local function openTradeHall()
 			hn.RichText = true
 			hn.Text = '<font color="' .. (if diff > 0.5 then "#B12F39" elseif diff < -0.5 then "#236BAC" else "#655849") .. '"><b>' .. detailIcon .. '</b></font> ' .. hn.Text
 			hn.Position = UDim2.fromOffset(specimenPx + 18, 5)
-			hn.Size = UDim2.new(1, -specimenPx - 28, 0, 25)
+			hn.Size = UDim2.new(1, -specimenPx - 28, 0, 42)
 			hn.TextSize = 17
 			hn.TextTruncate = Enum.TextTruncate.AtEnd
 			hn.AutomaticSize = Enum.AutomaticSize.None
 			local note = sel.category or "교역품"
 			local hnote = mkLabel(right, note, 16, INK_SOFT, false)
-			hnote.Position = UDim2.fromOffset(specimenPx + 18, 30)
+			hnote.Position = UDim2.fromOffset(specimenPx + 18, 48)
 			hnote.Size = UDim2.new(1, -specimenPx - 28, 0, 22)
 			hnote.TextSize = 13
 			hnote.TextTruncate = Enum.TextTruncate.AtEnd
@@ -8066,11 +8066,7 @@ local function openTradeHall()
 			artTap.Activated:Connect(openSelectedGoodEncyclopedia)
 			local bookButton = mkButton(right, "백과", COLORS.grey, UDim2.fromOffset(64, 44), openSelectedGoodEncyclopedia, true)
 			bookButton.AnchorPoint = Vector2.new(1, 0)
-			bookButton.Position = UDim2.new(1, -8, 0, if shortScreen then 15 else 56)
-			if shortScreen then
-				hn.Size = UDim2.new(1, -specimenPx - 98, 0, 25)
-				hnote.Size = UDim2.new(1, -specimenPx - 98, 0, 22)
-			end
+			bookButton.Position = UDim2.new(1, -8, 0, math.max(74, specimenPx - 38))
 			bookButton.TextSize = 14
 			local qty = math.clamp(hallQty, 1, 20)
 			local free = ship.cargoCapacity - ship.cargoUsed
