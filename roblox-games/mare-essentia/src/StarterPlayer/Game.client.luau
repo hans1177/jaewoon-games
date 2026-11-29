@@ -1297,9 +1297,9 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Padding = UDim.new(0, 4)
 	layout.Parent = textBox
-	mkLabel(textBox, title, 19, INK, true, 1) -- 제목을 먼저 읽고 세부 정보를 확인한다.
+	mkLabel(textBox, title, 19, INK, true, -2) -- 추가 지표(기본 순서 0)보다 제목과 설명을 먼저 표시한다.
 	if subtitle and subtitle ~= "" then
-		mkLabel(textBox, subtitle, 16, INK_SOFT, false, 2)
+		mkLabel(textBox, subtitle, 16, INK_SOFT, false, -1)
 	end
 
 	if buttons then
@@ -17830,13 +17830,6 @@ end
 
 function RENDERERS.quest()
 	local intro = view.quests.starter
-	if intro and intro.total > 0 then
-		H.statStrip({
-			{ "입문 의뢰", string.format("%d/%d", intro.done, intro.total), tone = "key" },
-			{ "기본 항해", if intro.basicDone then "수료" else "진행 가능", tone = if intro.basicDone then "good" else "key" },
-			{ "전체 과정", if intro.done >= intro.total then "수료" else string.format("%d%%", math.floor(100 * intro.done / intro.total)), tone = "good" },
-		})
-	end
 	local autos = {}
 	for _, q in view.quests.available do
 		if q.auto then table.insert(autos, q) end
@@ -17879,7 +17872,7 @@ function RENDERERS.quest()
 				end
 			end
 		end
-		-- 실제 폭에서 다섯 탭을 배치하고 두세 줄일 때 본문 시작 위치를 확보한다.
+		-- 기본 다섯 탭과 선택 입문 과정 탭을 실제 폭에서 줄바꿈한다.
 		local function fitJournalTabs()
 			local width = tabs.AbsoluteSize.X
 			if width <= 0 then return end
@@ -17903,6 +17896,13 @@ function RENDERERS.quest()
 			.. q.summary .. (if q.story then "\n" .. q.story else "")
 	end
 	if section == "starter" then
+		if intro and intro.total > 0 then
+			H.statStrip({
+				{ "입문 의뢰", string.format("%d/%d", intro.done, intro.total), tone = "key" },
+				{ "기본 항해", if intro.basicDone then "수료" else "진행 가능", tone = if intro.basicDone then "good" else "key" },
+				{ "전체 과정", if intro.done >= intro.total then "수료" else string.format("%d%%", math.floor(100 * intro.done / intro.total)), tone = "good" },
+			})
+		end
 		local entries = intro.entries or {}
 		local byId = {}
 		for _, q in entries do byId[q.id] = q end
@@ -17964,13 +17964,15 @@ function RENDERERS.quest()
 	for _, q in (if selected then { selected } else active) do
 		local expanded = H.questDetailId == q.id
 		add(function()
-			local buttons = {
-				{ text = if expanded then "접기" else "상세", color = COLORS.grey, onClick = function()
-					H.questDetailId = if expanded then nil else q.id
+			local buttons = {}
+			-- 상세에서는 위쪽 의뢰 목록 버튼이 복귀를 담당한다.
+			if not expanded then
+				table.insert(buttons, { text = "상세", color = COLORS.grey, onClick = function()
+					H.questDetailId = q.id
 					content.CanvasPosition = Vector2.zero
 					render()
-				end },
-			}
+				end })
+			end
 			local ex = q.story2
 			if expanded then
 			if q.kind == "deliver" then
