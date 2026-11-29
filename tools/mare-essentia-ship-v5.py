@@ -414,8 +414,23 @@ class Builder:
    self.beam([x,d+B*.59,z],[x,d+B*.64,z],B*.026,'gold')
   # 선수상: 끝에 오목 곡선 + 머리 장식
   if self.form not in ('reed','low','turtle','outrigger'):
-   self.path([[L*(.41+i*.015),d+B*(.12+.06*i/5),0] for i in range(8)],B*.032,'gold',8)
-   self.sphere([L*.51,d+B*.22,0],[B*.07,B*.065,B*.07],'gold',2)
+   if self.refit:
+    # 기존 선수상의 곡선과 머리 비율만 가공하고 소형선의 과한 금장을 줄인다.
+    rise,head,trim={
+     'europe':(.075,(.065,.090,.045),'gold'),
+     'east_asia':(.090,(.085,.050,.055),'red'),
+     'new_world':(.045,(.080,.045,.045),'bronze'),
+     'middle_east':(.110,(.045,.075,.045),'pale'),
+     'southeast_asia':(.065,(.075,.040,.060),'wood'),
+     'africa':(.095,(.045,.060,.045),'wood'),
+     'lost':(.085,(.055,.085,.055),'gold'),
+    }[self.faction]
+    if self.e['stage']==1:trim='wood'
+    self.path([[L*(.41+i*.015),d+B*(.12+rise*i/7),0] for i in range(8)],B*.032,trim,8)
+    self.sphere([L*.515,d+B*(.12+rise),0],[B*v for v in head],trim,2)
+   else:
+    self.path([[L*(.41+i*.015),d+B*(.12+.06*i/5),0] for i in range(8)],B*.032,'gold',8)
+    self.sphere([L*.51,d+B*.22,0],[B*.07,B*.065,B*.07],'gold',2)
  def portholes(self):
   # 고급 창문과 명판/페인트 띠
   if self.id in ('flying_dutchman','atlantis_carrier','astheria_flagship','galleon','ship_of_line','carrack','manila_galleon'):
@@ -781,7 +796,17 @@ class Builder:
     vv.append(v);ff.append(f+offset);offset+=len(v)
    arr=np.concatenate(vv).astype(np.float32); faces=np.concatenate(ff).astype(np.int32)
    mesh=trimesh.Trimesh(vertices=arr,faces=faces,process=False,validate=False)
-   mesh.visual=trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=PALETTE[mat],metallicFactor=0.45 if mat in ('gold','lightgold','bronze','iron','silver') else .0,roughnessFactor=.42 if mat in ('gold','lightgold','bronze') else .88,doubleSided=True))
+   metallic=.45 if mat in ('gold','lightgold','bronze','iron','silver') else .0
+   roughness=.42 if mat in ('gold','lightgold','bronze') else .88
+   if self.refit:
+    # 동일 검정색도 목재와 철판의 광택이 다르다. 승인 기본 출력은 그대로 둔다.
+    if mat in ('gold','lightgold','bronze','silver'):metallic,roughness=.80,.46
+    elif mat=='iron' or (mat=='black' and role in ('armor','cannons')):metallic,roughness=.82,.55
+    elif mat in ('sail','sail2','sailbright','sailshade','ivory','cream'):metallic,roughness=0.,.88
+    elif mat in ('rope','rig','reed','reed2'):metallic,roughness=0.,.94
+    elif mat in ('hull','hull2','darkwood','wood','pine','pale','deck','decklight','seam') or (mat=='black' and role=='hull'):metallic,roughness=0.,.78
+    elif mat=='olive' and role=='armor':metallic,roughness=.60,.58
+   mesh.visual=trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=PALETTE[mat],metallicFactor=metallic,roughnessFactor=roughness,doubleSided=True))
    scene.add_geometry(mesh,geom_name=self.id+'_'+role+'_'+mat,node_name=self.id+'_'+role+'_'+mat)
    info.append({'role':role,'name':mat,'vertices':len(mesh.vertices),'triangles':len(mesh.faces)})
   # 후보는 기존 임시 출력에만 둔다. 승인 V5 파일과 등록 폴더를 덮지 않는다.
@@ -808,15 +833,31 @@ if __name__=='__main__':
   args=parser.parse_args()
   if 'all' in args.ships and args.ships!=['all']:parser.error('all must be used alone')
   refit=(args.cannon,args.plating)
+  approved=Path(__file__).resolve().parents[1]/'roblox-games/mare-essentia/assets/naval'
   for e in OLD:
    if args.ships!=['all'] and e['id'] not in args.ships:continue
    results=[]
    for light in (False,True):
+    variant='mobile' if light else 'full'
+    parent=approved/(e['id']+('-v5-mobile.glb' if light else '-v5.glb'))
+    expected=EXPECTED_SHIP_HASHES[e['id']][variant]
+    parent_meta=json.loads(parent.with_suffix('.glb.license.json').read_text(encoding='utf-8'))
+    if (hashlib.sha256(parent.read_bytes()).hexdigest()!=expected or parent_meta.get('sourceSha256')!=expected
+        or parent_meta.get('license')!='PROJECT_ORIGINAL_ART' or parent_meta.get('shipBlueprintId')!=e['id']
+        or parent_meta.get('variant')!=variant):
+     raise RuntimeError('REFIT_PARENT_SOURCE_DRIFT:'+e['id']+':'+variant)
+    # 후보 가공 전 기존 제작기가 승인 원본을 실제로 재현하는지도 검증.
+    original=Builder(e);original.mobile=light;original_path,original_info=original.build()
+    if hashlib.sha256(original_path.read_bytes()).hexdigest()!=expected:
+     raise RuntimeError('REFIT_PARENT_REPRODUCTION_DRIFT:'+e['id']+':'+variant)
     b=Builder(e,refit);b.mobile=light;p,info=b.build()
     s=trimesh.load(p,force='scene')
     if not len(s.geometry) or not np.isfinite(s.bounds).all() or not all(g.is_winding_consistent for g in s.geometry.values()):
      raise RuntimeError('BAD_REFIT_CANDIDATE:'+str(p))
-    results.append((p,s,info))
+    parent_roles={r['role'] for r in original_info}
+    if parent_roles!=set(parent_meta['meshRoles']) or {r['role'] for r in info}-{'armor'}!=parent_roles:
+     raise RuntimeError('REFIT_PARENT_ROLE_DRIFT:'+e['id']+':'+variant)
+    results.append((p,s,info,parent,expected,variant))
    full,light=results
    if sum(len(g.faces) for g in light[1].geometry.values())>=sum(len(g.faces) for g in full[1].geometry.values())*.83:
     raise RuntimeError('REFIT_MOBILE_NOT_LIGHTER:'+e['id'])
@@ -824,8 +865,9 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_SILHOUETTE_DRIFT:'+e['id'])
    if {r['role'] for r in full[2]}!={r['role'] for r in light[2]}:
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
-   for p,s,info in results:
-    proof={'shipBlueprintId':e['id'],'cannon':args.cannon,'plating':args.plating,'approvedReferenceSha256':EXPECTED_SHIP_HASHES[e['id']]['mobile' if p==light[0] else 'full'],'referenceComparisonVerified':False,'sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'license':'PROJECT_ORIGINAL_ART','meshRoles':sorted({r['role'] for r in info}),'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+   for p,s,info,parent,expected,variant in results:
+    roles=sorted({r['role'] for r in info})
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow proportions and role-specific PBR','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
