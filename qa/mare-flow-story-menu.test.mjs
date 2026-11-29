@@ -1033,3 +1033,15 @@ test('공통 탭 선택 표식과 스크롤 및 현재 시설 경로 표시', ()
   assert.ok(game.includes('H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 5 else 0'));
   assert.ok(game.includes('H.pageDetails.Text = p.portName .. " · " .. (H.visitFacility or facilityGroup.name)'));
 });
+
+
+test('조선소 구매 조건과 비용을 먼저 표시하고 능력치 비교 방향을 통일한다', () => {
+  const yard = game.split('local function renderYard(page)')[1];
+  assert.ok(yard.includes('수치: 현재 기함 → 새 배'));
+  assert.ok(yard.includes('currentValue .. "→" .. nextValue'));
+  assert.ok(yard.includes('purchaseState, H.commas(pay), refund'));
+  assert.ok(yard.includes('능력치와 교체 조건은 아래 비교표'));
+  assert.ok(yard.includes('enabled = yard.available and not s.owned and not s.locked and s.canCarry and s.netCost <= view.player.coins'));
+  assert.ok(yard.includes('실결제 %s / 소지금 %s\\n포격 보너스'));
+  assert.ok(yard.includes('실결제 %s / 소지금 %s · 현재 보강 %d단계'));
+});
