@@ -189,13 +189,37 @@ def check_image(kind, fn, raw, tmp):
     return (out_name, data), None
 
 
-def check_model(fn, raw):
+MODEL_NOTES = {}  # 파일 이름 → 경고 요약(보고서 '이유' 칸에 붙인다)
+
+
+def check_model(fn, raw, kind=None):
     if len(raw) > MAX_MODEL:
         return None, f"모델 {len(raw)//1048576}MB (20MB 이하)"
     if fn.endswith(".glb") and raw[:4] != b"glTF":
         return None, "glTF(GLB) 머리가 아님"
     if fn.endswith(".fbx") and not raw.startswith(b"Kaydara FBX Binary"):
         return None, "바이너리 FBX 가 아님"
+    # (바이브 엔진 v8) GLB 입고 검사: 확실한 문제(읽을 수 없음·뼈에 안 묶인 점)만 거부,
+    # 나머지(색 수 적은 텍스처·폴리곤 예산·원점·뒤집힌 면·뼈 이름·애니 예고 등)는 경고로 보고서에 남긴다. numpy 가 없으면 건너뜀.
+    if fn.endswith(".glb"):
+        try:
+            import tempfile
+            import glb_tool
+            if glb_tool.np is not None:
+                with tempfile.NamedTemporaryFile(suffix=".glb", delete=False) as t:
+                    t.write(raw)
+                try:
+                    rep = glb_tool.inspect(t.name, kind)
+                finally:
+                    os.remove(t.name)
+                if rep["fail"]:
+                    return None, "GLB 검사: " + "; ".join(rep["fail"])[:180]
+                if rep["warn"]:
+                    MODEL_NOTES[fn] = f"경고 {len(rep['warn'])}: " + "; ".join(rep["warn"][:3])[:160]
+        except ValueError as e:
+            return None, f"GLB 읽기 실패: {e}"
+        except Exception as e:  # 검사기 자체 오류로 오너 업로드를 막지 않는다
+            MODEL_NOTES[fn] = f"GLB 검사 건너뜀({type(e).__name__})"
     return (fn, raw), None
 
 
@@ -259,7 +283,7 @@ def main():
                 if kind in IMAGE_KINDS:
                     result, why = check_image(kind, fn, raw, os.path.join(tmpdir, fn))
                 else:
-                    result, why = check_model(fn, raw)
+                    result, why = check_model(fn, raw, kind)
         if result and not why:
             out_name, data = result
             digest = hashlib.sha256(data).hexdigest()
@@ -312,6 +336,8 @@ def main():
                 why = f"중복(이미 {known[blob_sha(data)]})"
             else:
                 rec.update(status="accepted", file=out_name, sha256=digest)
+                if MODEL_NOTES.get(fn):
+                    rec["reason"] = MODEL_NOTES[fn] + " (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
                 accepted.append((kind, out_name, data, digest, path))
         if why:
             rec.update(status="rejected", reason=why)
