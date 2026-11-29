@@ -1295,3 +1295,20 @@ test('목록 입체 표본은 화면 진입 후 제한된 개수만 로딩하며
  const tick=()=>{let loaded=0;for(let i=0;i<pending.length&&loaded<2;){if(pending[i].visible){pending.splice(i,1);loaded++;}else i++;}return loaded;};
  assert.equal(tick(),2);assert.equal(tick(),1);assert.equal(tick(),0);pending[0].visible=true;assert.equal(tick(),1);assert.equal(pending.length,0);
 });
+
+
+test('정지 메뉴 표본은 같은 원본과 색만 제한적으로 재사용하고 만료 시 해제한다',()=>{
+ const pool=game.split('H.itemPreviewLive = {}')[1].split('function H.itemPreviewVisible(gui)')[0];
+ const icon=game.split('local function modelIcon(')[1].split('local function withIcon(')[0];
+ for(const key of ['icon:IsDescendantOf(root)','entry.model:IsDescendantOf(icon)','entry.template.Parent','#H.itemPreviewPool < 8','H.itemPreviewPoolWeight + entry.weight <= 256','entry.model.Parent = nil','entry.expiry = task.delay(5','table.find(H.itemPreviewPool, entry)','entry.model:Destroy()']) assert.ok(pool.includes(key),key);
+ for(const key of ['if lazy then','cached.template == template and cached.tint == tint','H.itemPreviewPoolWeight -= cached.weight','task.cancel(cached.expiry)','if not model then','model = template:Clone()','if lazy and weight <= 256','H.itemPreviewLive[vf] = nil']) assert.ok(icon.includes(key),key);
+ assert.ok(icon.indexOf('cached.template == template') < icon.indexOf('template:Clone()'));
+ assert.ok(icon.includes('deferPreview and px < 144 and not shipRefit'));
+ assert.ok(game.includes('function H.clearContent()\n\tH.recycleItemPreviews(content)'));
+ assert.ok(game.includes('H.recycleItemPreviews(detail)'));
+ assert.equal(game.split('H.recycleItemPreviews(root)').length-1,3);
+ let weight=0; const poolModel=[];
+ for(const n of [32,32,32,32,32,32,32,32,32,300]) if(poolModel.length<8&&weight+n<=256){poolModel.push(n);weight+=n;}
+ assert.equal(poolModel.length,8); assert.equal(weight,256);
+ weight-=poolModel.pop(); assert.equal(weight,224);
+});
