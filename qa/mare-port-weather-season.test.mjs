@@ -53,7 +53,16 @@ test('동일 공사 필지의 공정 변경은 기존 모델과 주민을 유지
   assert.match(scene, /ConstructionPlacedPhase", placed/);
   assert.match(scene, /refreshConstruction\(info\.construction, info\.sim\)/);
   assert.match(scene, /info\.refreshConstruction = refreshConstruction/);
-  assert.match(game, /table\.concat\(constructionSites, ","\)/);
+  const key = game.split('\n').find(line => line.includes('local key = p.portId'));
+  assert.ok(key);
+  assert.doesNotMatch(key, /construction|\|C/);
+  assert.ok(!game.includes('local constructionSites = {}'));
+  assert.ok(scene.includes('if not wanted[i] then'));
+  assert.ok(scene.includes('constructionPlots[i] = nil'));
+  assert.ok(scene.includes('if not constructionPlots[i] then'));
+  assert.ok(scene.includes('for _, worker in plot.workers do'));
+  assert.ok(scene.includes('plot.mark:Destroy()'));
+  assert.ok(scene.includes('info.auditResidents(plot.workers)'));
   assert.match(game, /sceneCtl\.refreshConstruction\(construction, sim\)/);
   assert.match(scene, /if changed then folder:SetAttribute\("PortWeatherInput", nil\) end/);
 });
