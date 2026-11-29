@@ -4626,13 +4626,21 @@ function FieldScene.start(opts)
 		-- [병종 실루엣] 기존 R15 리그·실제 손 장착 메시 재사용. 키/체형/바지색으로 원거리·투척·방패·돌격을 구분.
 		-- [초급 적 실루엣] 1단은 검병·궁수만 나오므로 검병도 기존 복식 원형에 맞춰 체형을 나눈다.
 		-- 기존 병종 편성·HP·공격·속도·드롭은 유지하고 승인된 R15 체형 네 가지만 재사용한다.
-		local bodyType = if isBoss or ac.kind == "shield" then "heavy" elseif throwAsset or ac.kind == "archer" then "slim"
+		local bodyType = if isBoss then
+			(if bossRole == "hunter" or bossRole == "bandit" then "slim"
+				elseif bossRole == "pirate" or bossRole == "warden" then "athletic"
+				elseif bossRole == "caravan" or bossRole == "looter" then "average" else "heavy")
+			elseif ac.kind == "shield" then "heavy" elseif throwAsset or ac.kind == "archer" then "slim"
 			elseif ac.kind == "charger" then "athletic"
 			elseif ac.kind == "grunt" and style[2] == "Barbarian" then "heavy"
 			elseif ac.kind == "grunt" and style[2] == "Knight" then "athletic"
 			elseif ac.kind == "grunt" and style[2] == "Rogue_Hooded" then "slim"
 			else "average"
-		local motionStyle = if ac.kind == "archer" then "nimble" elseif ac.kind == "shield" or isBoss then "heavy"
+		local motionStyle = if isBoss then
+			(if bossRole == "hunter" or bossRole == "bandit" then "nimble"
+				elseif bossRole == "warden" or bossRole == "pirate" then "disciplined"
+				elseif bossRole == "looter" or bossRole == "caravan" then "civilian" else "heavy")
+			elseif ac.kind == "archer" then "nimble" elseif ac.kind == "shield" then "heavy"
 			elseif ac.kind == "charger" then "disciplined" else "civilian"
 		local stature = if isBoss then 7.6 elseif ac.kind == "shield" then 6.2 elseif ac.kind == "charger" then 6
 			elseif throwAsset then 5.35 elseif ac.kind == "archer" then 5.55 else 5.7
@@ -4643,7 +4651,11 @@ function FieldScene.start(opts)
 			elseif isBoss then Color3.fromRGB(53, 41, 41) else Color3.fromRGB(65, 58, 52)
 		-- [승인 R15 몹 외형] 기존 적의 병종·시대·무기를 따라 부위별 실물 복식을 선택한다.
 		-- 몬스터 원본을 통째로 고정하지 않고 R15 관절·원본 전투 판정은 유지한다.
-		local mobProfile = if isBoss then (if bossRole == "pirate" then "pirate" elseif bossRole == "bandit" or bossRole == "hunter" or bossRole == "caravan" then "rogue" else "warlord")
+		local mobProfile = if isBoss then
+			(if bossRole == "pirate" then "pirate"
+				elseif bossRole == "warden" or bossRole == "looter" then "knight"
+				elseif bossRole == "bandit" or bossRole == "hunter" or bossRole == "caravan" then "rogue"
+				elseif bossRole == "mine" or bossRole == "mountain" then "brute" else "warlord")
 			elseif throwAsset == "bomb" then "bombard"
 			elseif weapon.id == "ship_pistol" or weapon.id == "cutlass" then (if styleN % 2 == 0 then "pirate_female" else "pirate")
 			elseif ac.kind == "shield" then "knight"
@@ -4655,7 +4667,7 @@ function FieldScene.start(opts)
 		-- [생성 중단 보호] 공식 R15 로딩이 지연되는 동안 철수해도 콜백 오류가 전파되지 않는다.
 		local mobFloor = workspace:Raycast(Vector3.new(pos.X, ORIGIN.Y + 100, pos.Z), Vector3.new(0, -140, 0), groundRay)
 		if mobFloor then pos = Vector3.new(pos.X, mobFloor.Position.Y, pos.Z) end
-		local created, model = pcall(Pose.createR15, folder, pos, 0, style[3], rng, if styleN == 1 then def[2] else style[2], stature,
+		local created, model = pcall(Pose.createR15, folder, pos, 0, style[3], rng, if not isBoss and styleN == 1 then def[2] else style[2], stature,
 			{ bodyType = bodyType, motionStyle = motionStyle, trousers = trousers, persona = styleN, profession = ac.kind, year = opts.year, hat = mobHat })
 		if not created and not finished then
 			warn("[MareEssentia] 탐험 적 리그 생성 오류", model)
