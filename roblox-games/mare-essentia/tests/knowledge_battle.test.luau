@@ -13,6 +13,7 @@ local D: { [string]: any } = {
 	CultureRegions = require("./Shared/CultureRegions"),
 	Tech = require("./Shared/Tech"),
 	Skills = require("./Shared/Skills"),
+	Weapons = require("./Shared/Weapons"),
 	Cards = require("./Shared/KnowledgeCards"),
 	Sites = require("./Shared/Sites"),
 	Scholars = require("./Shared/Scholars"),
@@ -1476,7 +1477,11 @@ do
 	check("장비 실제 장착", H.ToggleGear(st, { gearId = "sextant" }) == true and S.Quest.progress(st, Q.intro_gear_1) == 1)
 	table.insert(st.companions, "c_halley")
 	check("동료 영입만으로 완료 금지", S.Quest.progress(st, Q.intro_support_1) == 0)
-	check("동료 기술 실제 편성", H.SetLoadout(st, { skills = { "star_fix" } }) == true and S.Quest.progress(st, Q.intro_support_1) == 1)
+	st.stations.gunner = "c_halley"
+	check("동료 다른 직책 배치 미완료", S.Quest.progress(st, Q.intro_support_1) == 0)
+	st.stations.gunner = nil
+	st.stations.helm = "c_halley"
+	check("동료 추천 직책 실제 배치", S.Quest.progress(st, Q.intro_support_1) == 1)
 	st.weaponPractice["sword"] = 1
 	check("무기 숙련 실제 경험치", S.Quest.progress(st, Q.intro_mastery_1) == 1)
 	local restored = S.State.sanitize(S.State.serialize(st))
