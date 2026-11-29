@@ -1312,3 +1312,19 @@ test('정지 메뉴 표본은 같은 원본과 색만 제한적으로 재사용�
  assert.equal(poolModel.length,8); assert.equal(weight,256);
  weight-=poolModel.pop(); assert.equal(weight,224);
 });
+
+
+test('시설 본문은 서버 응답으로 새로 생성되면 다시 갱신하지 않고 연속 크기 변경을 합친다',()=>{
+ const call=game.split('local function call(action, payload)')[1];
+ const refresh=call.split('local existingFacilityRefresh = tradeHallRefresh')[1].split('if H.cabinRefresh then')[0];
+ assert.ok(refresh.includes('if not startupStateRequest then render() end'));
+ assert.ok(refresh.includes('existingFacilityRefresh and tradeHallRefresh == existingFacilityRefresh'));
+ assert.ok(refresh.includes('existingFacilityRefresh()'));
+ const trade=game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
+ const yard=game.split('function openYardHall()')[1].split('H.yardHall = openYardHall')[0];
+ for(const hall of [trade,yard]){
+  for(const key of ['local lastSize, resizeQueued','lastSize = root.AbsoluteSize','if resizeQueued or size.X <= 0 or size.Y <= 0 or size == lastSize then return end','resizeQueued = true','task.defer(function()','resizeQueued = false','if not root.Parent then return end','latest.X > 0 and latest.Y > 0 and latest ~= lastSize then build() end']) assert.ok(hall.includes(key),key);
+ }
+ const a=()=>{},b=()=>{};
+ for(const [before,after,expected] of [[a,a,true],[null,b,false],[a,b,false],[a,null,false]]) assert.equal(Boolean(before&&before===after),expected);
+});
