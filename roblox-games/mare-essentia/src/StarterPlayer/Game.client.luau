@@ -1165,7 +1165,8 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		edge.Color = if not active then Color3.fromRGB(125, 121, 115)
 			elseif danger then Color3.fromRGB(154, 47, 42)
-			elseif good or travel then Color3.fromRGB(158, 108, 47)
+			elseif good then H.TONE.good
+			elseif travel then groupOf(currentTab).accent
 			elseif back then Color3.fromRGB(205, 163, 93) else INK_EDGE
 		edge.Thickness = if highlighted or danger or good or travel then 2.3 else 1.6
 		edge.Transparency = if active then 0.02 else 0.4
@@ -1190,7 +1191,7 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 		inner.Parent = bevel
 		local mark = Instance.new("Frame")
 		mark.Name = "BookRibbon"
-		mark.BackgroundColor3 = if not active then COLORS.grey elseif danger then Color3.fromRGB(154, 47, 42) elseif highlighted then UI_BRASS else UI_BRASS_DARK
+		mark.BackgroundColor3 = if not active then COLORS.grey elseif danger then Color3.fromRGB(154, 47, 42) elseif highlighted then UI_BRASS elseif good then H.TONE.good elseif travel then groupOf(currentTab).accent else UI_BRASS_DARK
 		mark.BackgroundTransparency = if active then 0.16 else 0.55
 		mark.BorderSizePixel = 0
 		mark.Position = UDim2.fromOffset(5, 8)
@@ -1200,6 +1201,21 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 		mark.Parent = b
 		mark.Visible = not buttonArt and (size.X.Scale > 0 or size.X.Offset >= 60)
 		corner(mark, 2)
+		-- 눌림 표시는 기존 테두리 안에서만 바꾼다. 크기·입력 영역·원화는 유지한다.
+		if active and parent ~= H.tabStrip then
+			local normalEdgeColor, normalThickness = edge.Color, edge.Thickness
+			local function restoreEdge()
+				edge.Color = if b.Interactable then normalEdgeColor else Color3.fromRGB(125, 121, 115)
+				edge.Thickness = normalThickness
+				edge.Transparency = if b.Interactable then 0.02 else 0.4
+			end
+			b.MouseButton1Down:Connect(function()
+				if b.Interactable then edge.Thickness = normalThickness + 0.7 end
+			end)
+			b.MouseButton1Up:Connect(restoreEdge)
+			b.MouseLeave:Connect(restoreEdge)
+			b:GetPropertyChangedSignal("Interactable"):Connect(restoreEdge)
+		end
 		local rivet = Instance.new("Frame")
 		rivet.Name = "BrassRivet"
 		rivet.AnchorPoint = Vector2.new(1, 0.5)
@@ -1240,6 +1256,7 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 	end
 	if active and onClick then
 		b.Activated:Connect(function()
+			if not b.Interactable then return end
 			Sfx.play("sfx_click")
 			onClick()
 		end)
@@ -9433,7 +9450,7 @@ function RENDERERS.route()
 	footer.Name = "RouteActionBar"
 	footer.BackgroundTransparency = 1
 	footer.Parent = root
-	local back = mkButton(footer, "항로 목록", COLORS.leather, UDim2.new(0.38, -4, 1, 0), function()
+	local back = mkButton(footer, "항로 목록", COLORS.leather, UDim2.new(0.38, -4, 0, 54), function()
 		H.routeDetailId = nil
 		content.CanvasPosition = Vector2.zero
 		render()
@@ -9442,7 +9459,7 @@ function RENDERERS.route()
 	local depart
 	if selected and not selected.locked then
 		local shortage = ship.supplies < selected.supplies or (ship.coal or 0) < (selected.coal or 0)
-		depart = mkButton(footer, if shortage then "출항 준비 확인" else "출항", COLORS.gold, UDim2.new(1, 0, 1, 0), function()
+		depart = mkButton(footer, if shortage then "출항 준비 확인" else "출항", COLORS.gold, UDim2.new(1, 0, 0, 54), function()
 			H.routeDetailId = nil
 			confirmSail(selected)
 		end, true)
@@ -17774,7 +17791,7 @@ function RENDERERS.tech()
 	footer.Name = "ResearchActionBar"
 	footer.BackgroundTransparency = 1
 	footer.Parent = root
-	local back = mkButton(footer, "기술 목록", COLORS.leather, UDim2.new(0.38, -4, 1, 0), function()
+	local back = mkButton(footer, "기술 목록", COLORS.leather, UDim2.new(0.38, -4, 0, 54), function()
 		H.techSelectedId = nil
 		content.CanvasPosition = Vector2.zero
 		render()
@@ -17785,7 +17802,7 @@ function RENDERERS.tech()
 		local ready = not selected.owned and selected.blocked == nil and (selected.cost or 0) <= coins
 		local caption = if selected.owned then "연구 완료" elseif selected.blocked then "조건 잠김"
 			elseif not ready then "자금 부족" else "연구 · " .. H.commas(selected.cost or 0) .. " 코인"
-		action = mkButton(footer, caption, COLORS.gold, UDim2.fromScale(1, 1), function()
+		action = mkButton(footer, caption, COLORS.gold, UDim2.new(1, 0, 0, 54), function()
 			call("Research", { techId = selected.id })
 		end, ready)
 	end
@@ -19374,7 +19391,7 @@ function H.renderTabs()
 				local border = b:FindFirstChildOfClass("UIStroke")
 				if border then
 					border.Color = if selected then UI_BRASS_DARK else Color3.fromRGB(205, 163, 93)
-					border.Thickness = if selected then 2.5 else 1.6
+					border.Thickness = if selected then 3 else 1.6
 				end
 				local underline = b:FindFirstChild("ActiveTabRule")
 				if underline then underline.Visible = selected end
@@ -19501,7 +19518,7 @@ function H.renderTabs()
 		if selected then
             -- [선택한 책갈피] 황동 가장자리와 얇은 가죽 표식을 더해 색면 없이 위치를 구분한다.
             local border = b:FindFirstChildOfClass("UIStroke")
-            if border then border.Color = UI_BRASS_DARK; border.Thickness = 2.5 end
+            if border then border.Color = UI_BRASS_DARK; border.Thickness = 3 end
 		else
 			local border = b:FindFirstChildOfClass("UIStroke")
 			if border then border.Color = Color3.fromRGB(205, 163, 93); border.Thickness = 1.6 end
@@ -19511,8 +19528,8 @@ function H.renderTabs()
 		rule.Name = "ActiveTabRule"
 		rule.BackgroundColor3 = UI_BRASS_DARK
 		rule.BorderSizePixel = 0
-		rule.Position = UDim2.new(0, 8, 1, -4)
-		rule.Size = UDim2.new(1, -16, 0, 3)
+		rule.Position = UDim2.new(0, 8, 1, -5)
+		rule.Size = UDim2.new(1, -16, 0, 4)
 		rule.ZIndex = b.ZIndex + 3
 		rule.Visible = selected
 		rule.Parent = b
