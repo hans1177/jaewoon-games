@@ -1484,6 +1484,34 @@ do
 	check("기존 저장 직책 숙련 기본값", S.Perk.dutyInfo(S.State.sanitize(saved), "c_halley").level == 1)
 end
 
+-- 직책 비교는 실제 교환과 일치하고, 미리보기만으로 저장 상태를 변경하지 않는다.
+do
+	local st = S.State.new("england", 1700)
+	table.insert(st.companions, "c_halley")
+	table.insert(st.companions, "c_wren")
+	st.stations.helm = "c_wren"
+	st.stations.boatswain = "c_halley"
+	st.companionDutyXp.c_halley = 50
+	local before = S.Perk.fleetPassive(st)
+	local changes = S.Perk.stationPreview(st, "c_halley", "helm")
+	check("직책 미리보기 상태 불변", st.stations.helm == "c_wren" and st.stations.boatswain == "c_halley" and st.companionDutyXp.c_halley == 50)
+	check("직책 미리보기 비영입 제한", S.Perk.stationPreview(st, "t_surgeon", "surgeon") == nil)
+	local ok = S.Perk.handlers.Station(st, { companionId = "c_halley", station = "helm" })
+	local after = S.Perk.fleetPassive(st)
+	check("실제 자리 교환", ok and st.stations.helm == "c_halley" and st.stations.boatswain == "c_wren")
+	local seen, matched = {}, true
+	for _, change in changes or {} do
+		seen[change.label] = true
+		matched = matched and math.abs(change.before - (before[change.label] or 0)) < 0.000001 and math.abs(change.after - (after[change.label] or 0)) < 0.000001
+	end
+	for label, value in after do
+		if math.abs(value - (before[label] or 0)) > 0.000001 and not seen[label] then matched = false end
+	end
+	check("직책 미리보기와 실제 효과 일치", matched and changes ~= nil and #changes > 0)
+	check("함대 해전 숙련 및 정비 합계", math.abs(after["해전 이동 속도"] - 0.03) < 0.000001 and math.abs(after["승리 후 이번 전투 기함 손실 일부 복구"] - 0.05) < 0.000001)
+	check("동일 직책 미리보기 거절", S.Perk.stationPreview(st, "c_halley", "helm") == nil)
+end
+
 -- 일반/보스 해전의 실제 서버 결과 처리: 손실 복구, 승리 숙련, 재정산 차단.
 do
 	for _, isBoss in { false, true } do
