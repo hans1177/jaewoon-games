@@ -2174,33 +2174,35 @@ function H.layoutBook()
   local ledger = facilityDetail or currentTab == "route" or currentTab == "tech"
   local rail = tabs and not ledger and (compactLandscape or (width >= 700 and width > height))
   local status = live and not facilityDetail
-  local statusInline = status and width >= 520
-  local headerH = if status and not statusInline then 96 else 52
-  local railW = if compactLandscape and rail then 88 elseif rail then math.clamp(math.floor(width * 0.18), 120, 172) else 0
+  local statusInline = status and width >= 660
+  local headerH = if status and not statusInline then 98 else 58
+  local railW = if compactLandscape and rail then 112 elseif rail then math.clamp(math.floor(width * 0.19), 132, 176) else 0
   local compactLedger = compactLandscape and ledger
-  local tabH, gap = if compactLedger then 46 elseif rail and not compactLandscape then 50 else 62, 4
-  local iconAbove = not compactLedger and (not rail or compactLandscape)
+  local tabH, gap = if rail and compactLandscape then 66 else 52, 6
+  local iconAbove = rail and compactLandscape
   local bodyX = if rail then railW + 12 else 6
-  local bodyY = headerH + 6
-  local bottomInset = if tabs and not rail then tabH + 10 else 6
+  local bodyY = headerH + (if tabs and not rail then tabH + 12 else 6)
+  local bottomInset = 6
   local recent = H.recentTab
   local showRecent = status and recent and recent ~= currentTab and TAB_NAME[recent] ~= nil and width >= 380
-  local recentW = if showRecent then 88 else 0
-  local statusW = if statusInline then 200 else math.max(1, width - 16 - recentW - (if showRecent then 6 else 0))
+  local recentW = if showRecent then 100 else 0
+  local statusW = if statusInline then 244 else math.max(1, width - 16 - recentW - (if showRecent then 8 else 0))
 
   H.pageMasthead.Position = UDim2.fromOffset(4, 2)
   H.pageMasthead.Size = UDim2.new(1, -8, 0, headerH - 2)
   headerLabel.Position = UDim2.fromOffset(10, 4)
-  headerLabel.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 266 + recentW else 64)), 23)
-  H.pageDetails.Position = UDim2.fromOffset(6, 25)
-  H.pageDetails.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 266 + recentW else 64)), 18)
+  headerLabel.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 26)
+  headerLabel.TextSize = 23
+  H.pageDetails.Position = UDim2.fromOffset(10, 30)
+  H.pageDetails.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 20)
+  H.pageDetails.TextSize = 16
   H.menuStatusLabel.Visible = status
   H.menuStatusLabel.AnchorPoint = Vector2.zero
-  H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -256 - recentW, 0, 5) else UDim2.fromOffset(8, 48)
-  H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 36)
-  H.menuStatusLabel.TextSize = 14
+  H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -308 - recentW, 0, 7) else UDim2.fromOffset(8, 48)
+  H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 44)
+  H.menuStatusLabel.TextSize = if statusW >= 244 then 17 else 15
   H.menuRecentButton.Visible = not not showRecent
-  H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 4) else UDim2.new(1, -8 - recentW, 0, 46)
+  H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 7) else UDim2.new(1, -8 - recentW, 0, 48)
   H.menuRecentButton.Size = UDim2.fromOffset(recentW, 44)
   H.headerTabs = statusInline
   -- [기능 아이콘만] 시설 주인 초상은 실제 대화/상세에서 보이고 공통 머리줄에서는 사용하지 않는다.
@@ -2214,10 +2216,11 @@ function H.layoutBook()
     list.Padding = UDim.new(0, gap)
   end
   tabBar.AnchorPoint = Vector2.zero
-  tabBar.Position = if rail then UDim2.fromOffset(6, headerH + 4) else UDim2.new(0, 6, 1, -tabH - 6)
+  -- 기능 선택은 머리줄 바로 아래 또는 왼쪽 레일에 배치한다.
+  tabBar.Position = UDim2.fromOffset(6, headerH + 4)
   local visibleW = math.max(1, width - 12)
   tabBar.Size = if rail then UDim2.new(0, railW, 1, -headerH - 10) else UDim2.fromOffset(visibleW, tabH + 3)
-  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if compactLedger then 120 else 72, 176)
+  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if compactLedger then 132 else 128, 176)
   H.tabWidth = tabWidth
   H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
   local total = tabCount * (if rail then tabH else tabWidth) + math.max(0, tabCount - 1) * gap
@@ -2239,7 +2242,7 @@ function H.layoutBook()
         caption.Size = if not iconAbove then UDim2.new(1, -48, 1, 0) else UDim2.new(1, -6, 0, 21)
         caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
-        if limit then limit.MinTextSize = 13; limit.MaxTextSize = 16 end
+        if limit then limit.MinTextSize = 15; limit.MaxTextSize = 18 end
       end
     end
   end
@@ -2247,7 +2250,7 @@ function H.layoutBook()
   local stride = (if rail then tabH else tabWidth) + gap
   local selectedStart = (selectedIndex - 1) * stride
   local selectedEnd = selectedStart + stride - gap
-  local signature = Vector2.new(if rail then -tabWidth else tabWidth, viewport)
+  local signature = Vector2.new(if rail then -stride else stride, viewport)
   if H.lastTabLayoutId ~= currentTab or H.lastTabViewport ~= signature then
     local old = if rail then H.tabStrip.CanvasPosition.Y else H.tabStrip.CanvasPosition.X
     local desired = if selectedStart < old then selectedStart elseif selectedEnd > old + viewport then selectedEnd - viewport else old
@@ -17897,9 +17900,9 @@ H.TAB_ICON = {
 	status = { "Glyph", "captain" }, crew = { "Glyph", "crew" },
 	diplomacy = { "Castle", "flag-banner-short" }, -- 승인된 외교 서신 원화가 없을 때만 기존 모델 사용
 }
-H.TAB_CAPTION = { route = "항로", map = "해도", diplomacy = "외교", trade = "거래", market = "시장", harbor = "항구",
-	board = "의뢰", quest = "일지", explore = "탐험", battle = "해전", war = "함대전", gwent = "카드",
-	status = "선장", yard = "조선소", crew = "승조원", recruit = "영입", tech = "연구", scholar = "보고", codex = "지식 카드", encyclopedia = "백과" }
+H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
+	board = "의뢰 받기", quest = "진행 일지", explore = "지상 탐험", battle = "해적 사냥", war = "함대전", gwent = "카드 대결",
+	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "지식 보고", codex = "지식 카드", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.
@@ -17976,8 +17979,8 @@ function H.renderTabs()
 		local w, h = mainInner.AbsoluteSize.X, mainInner.AbsoluteSize.Y
 		local ledger = currentTab == "trade" or currentTab == "yard" or currentTab == "route" or currentTab == "tech"
 		local compactLedger = ledger and w >= 600 and w > h and h < 440
-		local compactTabs = not compactLedger and (h < 440 or not (w >= 700 and w > h and not ledger))
-		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 144, if compactLedger then 46 elseif compactTabs then 62 else 50), function()
+		local compactTabs = not compactLedger and not ledger and w >= 600 and w > h and h < 440
+		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 144, if compactTabs then 66 else 52), function()
 			-- [시설 탭 정본] 모든 시설은 같은 탭 전환 함수를 사용하며 별도 전체창은 만들지 않는다.
 			openTab(id)
 		end, true)
@@ -18060,8 +18063,8 @@ function H.renderTabs()
 				caption.TextScaled = true
 				caption.TextXAlignment = if compactTabs then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
 				local textLimit = Instance.new("UITextSizeConstraint")
-				textLimit.MinTextSize = 13
-				textLimit.MaxTextSize = 16
+				textLimit.MinTextSize = 15
+				textLimit.MaxTextSize = 18
 				textLimit.Parent = caption
 			else
 				b.TextXAlignment = Enum.TextXAlignment.Right

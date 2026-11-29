@@ -105,17 +105,37 @@ test("전면 재구성 메뉴: 가로 기능 레일, 세로 탭, 장식 전시�
   const layout = game.split("function H.layoutBook()")[1].split("mainInner:GetPropertyChangedSignal")[0];
   assert.match(layout, /local compactLandscape = width >= 600 and width > height and height < 440/);
   assert.match(layout, /local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height\)\)/);
-  assert.match(layout, /local bottomInset = if tabs and not rail then tabH \+ 10 else 6/);
+  assert.match(layout, /local bodyY = headerH \+ \(if tabs and not rail then tabH \+ 12 else 6\)/);
+  assert.match(layout, /local bottomInset = 6/);
   assert.match(layout, /H\.menuRecentButton\.Visible = not not showRecent/);
   assert.match(layout, /icon\.Size = UDim2\.fromOffset\(32, 32\)/);
   assert.match(layout, /Enum\.ScrollingDirection\.Y else Enum\.ScrollingDirection\.X/);
-  assert.match(layout, /local tabH, gap = if compactLedger then 46 elseif rail and not compactLandscape then 50 else 62, 4/);
-  assert.match(layout, /tabBar\.Position = if rail then UDim2\.fromOffset\(6, headerH \+ 4\) else UDim2\.new\(0, 6, 1, -tabH - 6\)/);
+  assert.match(layout, /local tabH, gap = if rail and compactLandscape then 66 else 52, 6/);
+  assert.match(layout, /tabBar\.Position = UDim2\.fromOffset\(6, headerH \+ 4\)/);
   assert.match(layout, /content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.doesNotMatch(game, /function H\.renderFacilityGallery|H\.facilityGallery|H\.menuFocusBanner|H\.menuActionDock/);
   const render = game.split("function render()")[1].split("-- [단일 시작 화면]")[0];
   assert.ok(render.indexOf("RENDERERS[currentTab]()") < render.indexOf("H.menuHomeStrip()"));
   assert.ok(render.indexOf("RENDERERS[currentTab]()") < render.indexOf("H.firstTimeCoach(currentTab)"));
+});
+
+test('공통 메뉴 방향별 탭과 본문 및 상태판 경계', () => {
+  const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+  assert.match(layout, /local statusInline = status and width >= 660/);
+  assert.match(layout, /if compactLedger then 132 else 128, 176/);
+  assert.match(layout, /limit.MinTextSize = 15; limit.MaxTextSize = 18/);
+  for (const [w,h] of [[280,480],[320,568],[375,667],[568,320],[600,320],[640,360],[832,384],[1024,768]]) for (const ledger of [false,true]) for (const recent of [false,true]) {
+    const inline=w>=660, header=inline?58:98, compact=w>=600&&w>h&&h<440;
+    const rail=!ledger&&(compact||(w>=700&&w>h)), th=rail&&compact?66:52;
+    const rw=rail?(compact?112:Math.min(176,Math.max(132,Math.floor(w*.19)))):0;
+    const bx=rail?rw+12:6, by=header+(rail?6:th+12);
+    const tw=rail?rw-5:Math.min(176,Math.max(compact&&ledger?132:128,Math.floor((w-12-30)/6)));
+    const rec=recent&&w>=380?100:0, sw=inline?244:w-16-rec-(rec?8:0);
+    assert.ok(tw>=44&&th>=44&&w-bx-6>=44&&h-by-6>=100&&sw>=100);
+    if (!rail) assert.ok(header+4+th+3<=by); else assert.ok(6+rw<=bx);
+    if(inline) {assert.ok(10+Math.max(75,w-326-rec)<=w-308-rec);assert.ok(w-308-rec+sw<=w-54-rec);}
+    else if(rec) assert.ok(8+sw<=w-8-rec);
+  }
 });
 
 test('항해·연구 선택과 상세를 분리하고 실제 서버 행동을 하단에 둔다', () => {
