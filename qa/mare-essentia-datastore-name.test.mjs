@@ -517,9 +517,13 @@ test('영입 동료는 상시 출전하지 않고 기존 초상·직업별 호�
   assert.doesNotMatch(field,/equipFieldWeapon\(m, ad\.weapon\)/,'동료 무기 생성 금지');
   assert.match(field,/공격 F · 회피 R · 방어 G · 숙련 연타 · 동료 호출 · 8단 필살기/);
   assert.match(field,/status:SetAttribute\("SupportEnabled", true\)/);
-  assert.match(field,/call\.Name = "FieldAllyCall" \.\. count/);
+  assert.match(field,/call\.Name = "FieldCompanionCall"/);
+  assert.doesNotMatch(field,/call\.Name = "FieldAllyCall"/);
+  assert.match(field,/if id and n > value then best, skill, value = member, id, n end/);
+  assert.match(field,/if best then invoke\(best, skill, ctx, false\) end/);
   assert.match(field,/ultimate\.Name = "FieldUltimate"/);
-  assert.match(field,/if compactTouch then UDim2\.new\(0, 12, 1, -226\) else UDim2\.new\(1, -12, 0, 62\)/);
+  assert.match(field,/if compactTouch then UDim2\.new\(0, 12, 1, -230\) else UDim2\.new\(1, -12, 0, 62\)/);
+  assert.match(field,/if compactTouch then UDim2\.new\(0, 110, 1, -230\) else UDim2\.new\(1, -12, 0, 116\)/);
   assert.match(field,/JobSkills\.Categories\[role\]\.skills/);
   assert.match(field,/member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
   assert.match(field,/support\.nextAt, support\.failed = now \+ \(if automatic then 12 else 4\), 0/);
