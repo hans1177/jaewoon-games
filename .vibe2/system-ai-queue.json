@@ -124388,7 +124388,7 @@
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -124430,12 +124430,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46242271833:1",
+      "reservedAt": "2026-11-29T08:29:47.894Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-verification-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -128925,14 +128925,15 @@
         "system-ai-applied-answer-sha256:2d4333ca2ee38f1265646615d5501f7641fc541b00a87fe2ba9cf503e1ba3208",
         "repair-strategy-fingerprint:ce0e9eed080f2b1aead8c991aabc188fe6dd7a510956c5b56a5398f01c094540",
         "failed-strategy-fingerprint:ce0e9eed080f2b1aead8c991aabc188fe6dd7a510956c5b56a5398f01c094540",
-        "model-output-sha256:f1fabc7a93692cc7b70b1a7d46fd5740d804031b0d76d3cc4d666815de33c356"
+        "model-output-sha256:f1fabc7a93692cc7b70b1a7d46fd5740d804031b0d76d3cc4d666815de33c356",
+        "system-ai-handoff-to-reservation:system-ai:46242271833:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 1974,
+      "impactScore": 302,
       "impactComponents": {
         "severity": 2,
-        "blockedTaskCount": 44,
-        "recurrenceCount": 44,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 0,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -128940,7 +128941,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-11-29T08:21:59.490Z"
+      "updatedAt": "2026-11-29T08:29:47.894Z"
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
@@ -158974,7 +158975,7 @@
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -159016,12 +159017,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46242271833:1",
+      "reservedAt": "2026-11-29T08:29:47.894Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -159509,14 +159510,15 @@
         "system-ai-handoff-to-reservation:system-ai:46187757333:1",
         "actions-run:46187757333",
         "system-ai-handoff-to-reservation:system-ai:46192721530:1",
-        "actions-run:46192721530"
+        "actions-run:46192721530",
+        "system-ai-handoff-to-reservation:system-ai:46242271833:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 1862,
+      "impactScore": 1890,
       "impactComponents": {
         "severity": 2,
-        "blockedTaskCount": 40,
-        "recurrenceCount": 40,
+        "blockedTaskCount": 41,
+        "recurrenceCount": 41,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -159524,7 +159526,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-11-28T21:52:21.653Z"
+      "updatedAt": "2026-11-29T08:29:47.894Z"
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
