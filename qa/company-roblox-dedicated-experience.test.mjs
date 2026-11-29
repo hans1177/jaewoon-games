@@ -2990,3 +2990,43 @@ test('Mare indexed PNG audit separates exact registered SHA from archived and pe
   assert.ok(block.includes('ART_PALETTE256_REGISTERED_KEYS='));
   assert.ok(block.includes('PNG_INDEXED_HEADER_ONLY_NOT_FULL_COLOR_OR_RUNTIME_AUDIT'));
 });
+
+
+test('강화 자산 등록 대상은 최신 운영 장부의 전용 비공개 검증 장소만 허용',()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mare-private-target-'));
+  try{
+    const source=fs.readFileSync('tools/devloop/register_asset.py','utf8');
+    const script=String.raw`import sys,tempfile,pathlib,subprocess,json,shutil,os
+root=pathlib.Path(sys.argv[1]); fixture=pathlib.Path(sys.argv[2]); game=fixture/'roblox-games/mare-essentia'; hold=game/'assets/inbox-hold'; hold.mkdir(parents=True); model=hold/'test.glb'; model.write_bytes(b'fixture')
+tools=fixture/'tools/devloop'; tools.mkdir(parents=True)
+for name in ('register_asset.py','glb_tool.py','glb_preview.py','review_answer.py'):
+    shutil.copy2(root/'tools/devloop'/name,tools/name)
+policy=fixture/'company-learning'; policy.mkdir(); shutil.copy2(root/'company-learning/platform-release-roadmap.json',policy/'platform-release-roadmap.json')
+(game/'experience-target.json').write_text(json.dumps({'gameId':'mare-essentia','universeId':'100','placeId':'200'}))
+def git(*args):
+    return subprocess.check_output(['git',*args],cwd=fixture,text=True,stderr=subprocess.DEVNULL).strip()
+git('init','-b','company-runtime'); git('config','user.name','fixture'); git('config','user.email','fixture@example.invalid'); git('remote','add','origin',str(fixture))
+target={'gameId':'mare-essentia','universeId':'101','placeId':'201','verified':True,'dedicated':True,'shared':False,'internalOnly':True,'publicDiscoveryAllowed':False,'visibilityIntent':'PRIVATE_OR_RESTRICTED_TEST_EXPERIENCE','bootstrapState':'PUBLISHED_PRIVATE'}
+runtime={'published':True,'validationOnly':True,'releaseClaim':False,'canonicalGameTarget':False,'universeId':'101','placeId':'201','versionNumber':'1','sourceRevision':'a'*40,'artifactIdentity':'sha256:'+'b'*64}
+item={'gameId':'mare-essentia','robloxValidationTarget':target,'robloxRuntimeCandidateEvidence':runtime,'robloxSourceCommit':runtime['sourceRevision'],'robloxBuildArtifactIdentity':runtime['artifactIdentity']}
+def record(items,refresh=True):
+    (fixture/'development-queue.json').write_text(json.dumps({'items':items}))
+    git('add','development-queue.json'); git('commit','--allow-empty','-m','fixture'); 
+    if refresh: git('update-ref','refs/remotes/origin/company-runtime',git('rev-parse','HEAD'))
+def run(u='101',p='201'):
+    r=subprocess.run([sys.executable,str(tools/'register_asset.py'),str(game),'--refined-private-check',str(model),'--target',u,p],cwd=fixture,text=True,capture_output=True)
+    assert r.returncode!=0
+    return r.stdout+r.stderr
+record([item])
+assert 'TARGET_LEDGER_VERIFIED=101:201:' in run()
+assert 'CANONICAL_TARGET_FORBIDDEN' in run('100','201')
+assert 'CANONICAL_TARGET_FORBIDDEN' in run('101','200')
+record([{'gameId':'mare-essentia'}]); assert 'VERIFIED_VALIDATION_TARGET_REQUIRED' in run()
+record([item,{'gameId':'other','robloxValidationTarget':{'universeId':'101'}}]); assert 'OTHER_GAME_TARGET_FORBIDDEN' in run()
+record([item]); record([item],False); assert 'RUNTIME_LEDGER_STALE' in run()
+assert model.read_bytes()==b'fixture'
+`;
+    assert.match(source,/REFINED_PRIVATE_CANONICAL_TARGET_FORBIDDEN/);
+    execFileSync('python3',['-c',script,process.cwd(),dir],{encoding:'utf8',timeout:30000});
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});

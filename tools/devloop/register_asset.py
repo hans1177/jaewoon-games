@@ -3,12 +3,12 @@
 사용: register_asset.py <게임폴더(roblox-games/mare-essentia)> [--dry-run] [--kind=Town --prefix=london_]
 차단: 라이선스 누락·허용 목록 밖, 출처 URL 없음, 이미 차단된 해시(company-learning/platform-release-roadmap.json), 중복 해시,
       256색(팔레트·저색상) 이미지 — 2026-11-24 오너 지시로 절대 등록 금지(asset_color_check.py)."""
-import json, os, sys, shutil, hashlib, glob, struct, re
+import json, os, sys, shutil, hashlib, glob, struct, re, subprocess
 # [강화 자산] 기존 등록기의 비공개 등록 사전검사. 보관 후보를 정식 폴더로 옮기지 않는다.
 # 자산번호 발급·사용권 부여·활성 게임 연결은 이 검사에서 수행하거나 주장하지 않는다.
 from pathlib import Path
 
-def check_refined_private(game, candidate):
+def check_refined_private(game, candidate, target=None):
     from glb_tool import Glb, inspect
     from glb_preview import quality_result
     from review_answer import main as review
@@ -29,6 +29,56 @@ def check_refined_private(game, candidate):
             and rule["activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden"] is True
             and rule["originalAssetAndExistingAssetIdsPreserved"] is True):
         raise ValueError("REFINED_PRIVATE_POLICY_NOT_AUTHORIZED")
+    # 실제 등록 호출은 이 대상 검증까지 요구한다. 단순 사진/형상 사전검사와 구분한다.
+    if target is not None:
+        universe, place = target
+        valid_id = lambda v: re.fullmatch(r"[1-9][0-9]*", str(v or "")) is not None
+        if not valid_id(universe) or not valid_id(place):
+            raise ValueError("REFINED_PRIVATE_TARGET_ID_INVALID")
+        canonical = json.loads((game / "experience-target.json").read_text(encoding="utf-8"))
+        if (canonical.get("gameId") != game.name or not valid_id(canonical.get("universeId"))
+                or not valid_id(canonical.get("placeId"))
+                or universe == str(canonical["universeId"]) or place == str(canonical["placeId"])):
+            raise ValueError("REFINED_PRIVATE_CANONICAL_TARGET_FORBIDDEN")
+        # 운영 장부의 최신 원격 리비전만 신뢰한다. 로컬 임의 JSON 및 과거 장부는 불가.
+        ref = "refs/remotes/origin/company-runtime"
+        revision = subprocess.check_output(["git", "rev-parse", "--verify", ref], cwd=repo, text=True, timeout=20).strip()
+        remote = subprocess.check_output(["git", "ls-remote", "--exit-code", "--heads", "origin", "refs/heads/company-runtime"], cwd=repo, text=True, timeout=30).strip().split()
+        if not re.fullmatch(r"[0-9a-f]{40}", revision) or remote != [revision, "refs/heads/company-runtime"]:
+            raise ValueError("REFINED_PRIVATE_RUNTIME_LEDGER_STALE")
+        queue = json.loads(subprocess.check_output(["git", "show", revision + ":development-queue.json"], cwd=repo, text=True, timeout=20))
+        matches = [v for v in queue["items"] if v.get("gameId") == game.name]
+        if len(matches) != 1:
+            raise ValueError("REFINED_PRIVATE_RUNTIME_GAME_MISSING")
+        item = matches[0]
+        validation = item.get("robloxValidationTarget") or {}
+        publication = item.get("robloxPublicationTarget") or {}
+        runtime = item.get("robloxRuntimeCandidateEvidence") or {}
+        if (validation.get("gameId") != game.name or validation.get("verified") is not True
+                or validation.get("dedicated") is not True or validation.get("shared") is not False
+                or validation.get("internalOnly") is not True or validation.get("publicDiscoveryAllowed") is not False
+                or validation.get("visibilityIntent") != "PRIVATE_OR_RESTRICTED_TEST_EXPERIENCE"
+                or validation.get("bootstrapState") != "PUBLISHED_PRIVATE"
+                or str(validation.get("universeId")) != universe or str(validation.get("placeId")) != place
+                or universe == str(publication.get("universeId")) or place == str(publication.get("placeId"))):
+            raise ValueError("REFINED_PRIVATE_VERIFIED_VALIDATION_TARGET_REQUIRED")
+        if (runtime.get("published") is not True or runtime.get("validationOnly") is not True
+                or runtime.get("releaseClaim") is not False or runtime.get("canonicalGameTarget") is not False
+                or str(runtime.get("universeId")) != universe or str(runtime.get("placeId")) != place
+                or not valid_id(runtime.get("versionNumber"))
+                or not re.fullmatch(r"[0-9a-f]{40}", str(runtime.get("sourceRevision", "")))
+                or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(runtime.get("artifactIdentity", "")))
+                or runtime["sourceRevision"] != item.get("robloxSourceCommit")
+                or runtime["artifactIdentity"] != item.get("robloxBuildArtifactIdentity")):
+            raise ValueError("REFINED_PRIVATE_RUNTIME_TARGET_EVIDENCE_REQUIRED")
+        for other in queue["items"]:
+            if other is item:
+                continue
+            for field in ("robloxValidationTarget", "robloxPublicationTarget"):
+                row = other.get(field) or {}
+                if universe == str(row.get("universeId")) or place == str(row.get("placeId")):
+                    raise ValueError("REFINED_PRIVATE_OTHER_GAME_TARGET_FORBIDDEN")
+        print("MODEL_REFINEMENT_PRIVATE_TARGET_LEDGER_VERIFIED=" + universe + ":" + place + ":" + revision)
     safety = policy["livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]
     if safety.get("enabled") is not True:
         raise ValueError("REFINED_PRIVATE_SECURITY_REQUIRED")
@@ -108,11 +158,12 @@ def check_refined_private(game, candidate):
     print("MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS; REGISTRATION=UNVERIFIED; NATIVE_QA=UNVERIFIED")
 
 if "--refined-private-check" in sys.argv:
-    if len(sys.argv) != 4 or sys.argv[2] != "--refined-private-check":
-        sys.exit("사용: register_asset.py <게임폴더> --refined-private-check <후보.glb>")
+    if (len(sys.argv) not in (4, 7) or sys.argv[2] != "--refined-private-check"
+            or (len(sys.argv) == 7 and sys.argv[4] != "--target")):
+        sys.exit("사용: register_asset.py <게임폴더> --refined-private-check <후보.glb> [--target <Universe ID> <Place ID>]")
     try:
-        check_refined_private(sys.argv[1], sys.argv[3])
-    except (OSError, ValueError, KeyError, TypeError, IndexError, struct.error, ImportError, RuntimeError) as exc:
+        check_refined_private(sys.argv[1], sys.argv[3], tuple(sys.argv[5:7]) if len(sys.argv) == 7 else None)
+    except (OSError, ValueError, KeyError, TypeError, IndexError, struct.error, ImportError, RuntimeError, subprocess.SubprocessError) as exc:
         sys.exit("MODEL_REFINEMENT_PRIVATE_PREFLIGHT=REJECTED: " + str(exc))
     sys.exit(0)
 
