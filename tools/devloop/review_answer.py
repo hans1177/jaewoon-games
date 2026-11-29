@@ -102,7 +102,7 @@ def main(argv):
         pr = argv[argv.index("--pr") + 1]
         body = ("### 강화 모델 로컬 사진 검토 (실제 Studio 미검증)\n\n" if refined else "### 🔎 사진 검토\n\n") + "\n".join(out[2:]) + f"\n\n예 {yes} · 아니오 {no}\n"
         subprocess.run(["gh", "api", f"repos/{REPO}/issues/{pr}/comments", "-f", f"body={body}"], capture_output=True)
-    return 1 if no else 0
+    return 1 if no or (refined and yes != 12) else 0
 
 
 if __name__ == "__main__":
