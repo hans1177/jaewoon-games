@@ -5405,24 +5405,10 @@ local function testHaggleGames()
 		check("흥정 시간 초과 실패", trade.HagglePlay(st, { goodId = goodId, placements = pack(st.haggle.pending.pieces) }, c) == false and not st.haggle.deal)
 	end
 	do
-		-- [3판 승부] 이기면 다음 판 제안 → '한 판 더'로 시작, 할인 누적(최대 25%), 2판째 지면 절반만 남음
 		local st, c = start(1)
-		local pend: any = st.haggle.pending
-		check("흥정 1판 시간 20초 이상", (pend.duration or 0) >= 20)
-		trade.HagglePlay(st, { goodId = goodId, pick = pend.real }, c)
-		local nxt: any = st.haggle.pending
-		check("흥정 이기면 2판 제안", nxt and nxt.round == 2 and nxt.offered == true)
-		check("흥정 제안 상태에선 제출 불가", trade.HagglePlay(st, { goodId = goodId, pick = 1 }, c) == false)
-		local first = math.floor((1 - st.haggle.deal.mult) * 100 + 0.5)
-		check("흥정 한 판 더 시작", trade.HaggleNext(st, { goodId = goodId }, c) == true and st.haggle.pending.offered == nil)
-		trade.HagglePlay(st, { goodId = goodId }, c) -- 빈 답 = 패배
-		local after = st.haggle.deal and math.floor((1 - st.haggle.deal.mult) * 100 + 0.5) or 0
-		check("흥정 2판 패배 시 절반만 남음", after == math.floor(first / 2), tostring(first) .. "→" .. tostring(after))
-	end
-	do
-		local st, c = start(1)
+		check("흥정 1판 시간 20초 이상", (st.haggle.pending.duration or 0) >= 20)
 		trade.HagglePlay(st, { goodId = goodId, pick = st.haggle.pending.real }, c)
-		check("흥정 그만 받기", trade.HaggleNext(st, { goodId = goodId, stop = true }, c) == true and st.haggle.pending == nil and st.haggle.deal ~= nil)
+		check("흥정 1판으로 끝(다음 판 없음)", st.haggle.pending == nil and st.haggle.deal ~= nil)
 	end
 	do
 		local st, c = start(5)

@@ -218,7 +218,7 @@ return function(D: any, S: any)
 		return { question = string.format("%s은(는) 어느 항구의 특산품일까?", D.Ports.Goods[goodId].name), options = names, answer = table.find(options, right) }
 	end
 
-	-- [흥정 판 만들기 · 2026-11-29 오너: "시간 너무 짧고 재미도 없어"] 시간 2배(20~45초), 3판 승부, 판마다 조금씩 어려워진다.
+	-- [흥정 판 만들기 · 2026-11-29 오너: "시간 너무 짧고 재미도 없어"] 시간 2배(20~45초), 1판 승부.
 	local function makeHagglePending(goodId, game, ease, round, quiz, ctx)
 		local pending: any = { goodId = goodId, game = game, ease = ease, round = round, started = if ctx.now then ctx.now() else os.time() }
 		if game == "coin" then
@@ -302,7 +302,6 @@ return function(D: any, S: any)
 		local quiz = quizFor(state, goodId, ctx.rng)
 		local game = pickHaggleGame(quiz, ctx, nil)
 		local pending: any = makeHagglePending(goodId, game, ease, 1, quiz, ctx)
-		pending.total = 0
 		-- 시작 자체가 한 번의 도전이다. 창 닫기·재요청으로 문제를 바꿀 수 없다.
 		h.tried[goodId] = true
 		h.pending = pending
@@ -313,7 +312,6 @@ return function(D: any, S: any)
 		local h = state.haggle
 		local pend = h and h.portId == state.portId and h.pending
 		if not pend or pend.goodId ~= p.goodId then return false, "흥정을 먼저 시작해요" end
-		if pend.offered then return false, "다음 판을 먼저 시작해요" end
 		h.pending = nil
 		h.tried[pend.goodId] = true
 		local pct = 0
@@ -371,43 +369,14 @@ return function(D: any, S: any)
 		end
 		pct = math.clamp(pct, 0, 12)
 		local name = D.Ports.Goods[pend.goodId].name
-		-- [3판 승부] 이기면 할인이 쌓이고(최대 25%) 다음 판으로 갈지 고른다. 2판째부터 지면 쌓인 할인의 절반만 남는다.
-		local round, total = pend.round or 1, pend.total or 0
+		-- [1판 승부 · 2026-11-29 오너: "1판으로, 3판 말고"] 이기면 4~12% 할인, 지면 정가.
 		if pct > 0 then
-			total = math.min(25, total + pct)
-			h.deal = { goodId = pend.goodId, mult = 1 - total / 100 }
-			if round < 3 then
-				local quiz = quizFor(state, pend.goodId, ctx.rng)
-				local nextPend: any = makeHagglePending(pend.goodId, pickHaggleGame(quiz, ctx, pend.game), pend.ease, round + 1, quiz, ctx)
-				nextPend.total = total
-				nextPend.offered = true -- 다음 판은 플레이어가 '한 판 더'를 눌러야 시작(시계는 그때부터)
-				h.pending = nextPend
-				return true, string.format("%d판 성공! %s 할인 %d%% 확보 · 한 판 더 하면 더 깎을 수 있어요", round, name, total)
-			end
-			return true, string.format("3판 모두 성공! %s 다음 구매가 %d%% 싸져요", name, total)
-		end
-		if total > 0 then
-			local keep = math.floor(total / 2)
-			h.deal = if keep > 0 then { goodId = pend.goodId, mult = 1 - keep / 100 } else nil
-			return false, string.format("%d판째에서 졌어요. 할인 %d%%만 남았어요", round, keep)
+			h.deal = { goodId = pend.goodId, mult = 1 - pct / 100 }
+			return true, string.format("흥정 성공! %s 다음 구매가 %d%% 싸져요", name, pct)
 		end
 		return false, "정가대로 사요 (손해는 없어요)"
 	end
 
-	-- [한 판 더 / 그만] 이긴 뒤 다음 판을 시작하거나(시계 시작) 지금 할인만 받고 끝낸다.
-	function handlers.HaggleNext(state, p, ctx)
-		local h = state.haggle
-		local pend = h and h.portId == state.portId and h.pending
-		if not pend or pend.goodId ~= p.goodId or not pend.offered then return false, "이어 할 흥정이 없어요" end
-		if p.stop then
-			h.pending = nil
-			local pct = h.deal and math.floor((1 - h.deal.mult) * 100 + 0.5) or 0
-			return true, string.format("할인 %d%%를 받고 흥정을 마쳤어요", pct)
-		end
-		pend.offered = nil
-		pend.started = if ctx.now then ctx.now() else os.time()
-		return true, string.format("%d판 시작!", pend.round or 2)
-	end
 
 	-- 흥정: 물건마다 항구에서 한 번만 시도할 수 있다. 성공하면 다음 구매가 4~8% 싸진다.
 	-- 동료의 장사 감각(intel)과 그 나라 우호도가 높을수록 잘 통한다.
