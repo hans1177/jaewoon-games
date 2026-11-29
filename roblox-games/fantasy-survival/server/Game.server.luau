@@ -1478,7 +1478,7 @@ local function createMeadowVillage()
     table.insert(options,{label=item.name.." 팔기 · "..item.sell.." 골드",action="village:market:sell:"..field})
   end
 
-  local townsReady=0
+  local townsReady,buildingsReady,wellsReady=0,0,0
   for index,village in ipairs(mushroomVillages) do
     local center=village.center
     local expected=village.houses+4
@@ -1486,8 +1486,11 @@ local function createMeadowVillage()
     local function place(key,label,offset,height,collide)
       local model=worldAsset(key,center+offset,height)
       if not model then return nil end
+      if not model:IsA("Model") or not model:FindFirstChildWhichIsA("MeshPart",true)
+        or model.Parent~=gameWorld then model:Destroy();return nil end
       model.Name="MushroomVillage_"..index.."_"..label
       model:SetAttribute("MeadowScenery",true)
+      model:SetAttribute("MeadowVillageScenery",true)
       if collide then
         for _,piece in ipairs(model:GetDescendants()) do
           if piece:IsA("MeshPart") and piece.Transparency<.98 then piece.CanCollide=true end
@@ -1505,6 +1508,7 @@ local function createMeadowVillage()
     local wellHeightStuds=12.2
     local well=place("villageWell","Well",Vector3.zero,wellHeightStuds,false)
     if well then
+      wellsReady+=1
       well:SetAttribute("MeadowVillageScenery",true)
       well:SetAttribute("MeadowVillageWellOriginal",true)
       well:SetAttribute("MeadowVillageWellHeightStuds",wellHeightStuds)
@@ -1606,8 +1610,10 @@ local function createMeadowVillage()
       villageSessions[player]={position=position,expires=os.clock()+60,market=market,title=title,options=options}
       villageDialogue(player,title,"보유 골드 "..readNumber(player,"Coins",0),options)
     end)
+    buildingsReady+=placed
     if placed==expected and forgeReady and marketReady then townsReady+=1 end
   end
+  local boardReady=false
   local board=worldAsset("villageWall",Vector3.new(-182,3,-162),5.2)
   if board then
     board.Name="Meadow_Village_ContractBoard"
@@ -1657,6 +1663,7 @@ local function createMeadowVillage()
         end
       end)
       board:SetAttribute("MeadowVillageClickable",true)
+      boardReady=true
     end
     if mesh then
       -- [의뢰 공고] 목재 게시판 앞의 실제 의뢰서 세 장. 게임 경제·퀘스트는 그대로.
@@ -1880,8 +1887,11 @@ local function createMeadowVillage()
   -- 원본 CC0 메시 이외에 임시 건축 파츠를 생성하지 않는다.
   gameWorld:SetAttribute("MeadowVillageEvidenceCount",evidenceCount)
   gameWorld:SetAttribute("MeadowVillageNPCCount",readyCount)
-  gameWorld:SetAttribute("MeadowVillageBoardReady",board~=nil)
-  gameWorld:SetAttribute("MeadowVillageReady",townsReady==#mushroomVillages and readyCount>=4 and board~=nil and evidenceCount==3)
+  gameWorld:SetAttribute("MeadowVillageBoardReady",boardReady)
+  gameWorld:SetAttribute("MeadowVillageBuildingCount",buildingsReady)
+  gameWorld:SetAttribute("MeadowVillageWellReady",wellsReady==#mushroomVillages)
+  gameWorld:SetAttribute("MeadowVillagePrefabReady",townsReady==#mushroomVillages)
+  gameWorld:SetAttribute("MeadowVillageReady",townsReady==#mushroomVillages and readyCount>=4 and boardReady and evidenceCount==3)
   gameWorld:SetAttribute("MushroomVillagesReady",townsReady)
 end
 task.defer(createMeadowVillage)
