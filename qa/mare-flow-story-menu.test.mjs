@@ -603,8 +603,8 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
   assert.ok(metrics.includes('vl.TextWrapped = true') && metrics.includes('vl.TextTruncate = Enum.TextTruncate.None'));
   assert.ok(metrics.includes('titleHeight = math.max(titleHeight, math.ceil(measuredTitle.Y) + 4)'));
   assert.ok(metrics.includes('valueHeight = math.max(valueHeight, math.ceil(measured.Y) + 4)'));
-  assert.ok(metrics.includes('cellHeight = math.max(112, valueTop + valueHeight + 18)'));
-  assert.ok(metrics.includes('pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + 18))'));
+  assert.ok(metrics.includes('cellHeight = math.max(118, valueTop + valueHeight + 24)'));
+  assert.ok(metrics.includes('pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + 24))'));
   assert.ok(metrics.includes('valueLimit.MinTextSize = 18'));
   assert.ok(metrics.includes('valueLimit.MaxTextSize = 26'));
   assert.ok(metrics.includes('"주의 · " .. it[1]'));
@@ -617,9 +617,9 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
     for (const titleMeasured of [20,40,60,100]) for (const measured of [26,52,78,130]) {
       const titleHeight = Math.max(44, titleMeasured + 4);
       const valueTop = titleHeight + 12;
-      const cellHeight = Math.max(112, valueTop + Math.max(32, measured + 4) + 18);
-      const valueHeight = cellHeight - valueTop - 18;
-      assert.ok(4 + titleHeight <= valueTop && valueHeight >= measured && valueTop + valueHeight <= cellHeight - 12);
+      const cellHeight = Math.max(118, valueTop + Math.max(32, measured + 4) + 24);
+      const valueHeight = cellHeight - valueTop - 24;
+      assert.ok(4 + titleHeight <= valueTop && valueHeight >= measured && valueTop + valueHeight <= cellHeight - 16);
     }
   }
 });
@@ -757,7 +757,7 @@ test('교역 필터·정렬은 좁은 목록에서 줄바꿈하고 의뢰·백�
 test('항해 정렬 버튼과 잠긴 항로 하단, 백과 부록은 화면 폭에 맞춘다', () => {
   const route = game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
   assert.ok(route.includes('local showActions = selected ~= nil and (not wide or depart ~= nil)'));
-  assert.ok(route.includes('if showActions then -54 else 0'));
+  assert.ok(route.includes('if showActions then -64 else 0'));
   assert.ok(route.includes('math.ceil(5 / columns) * 48 - 2'));
   assert.ok(route.includes('sorts:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRouteSort)'));
   const facts = game.split('function H.encyFacts(')[1].split('function H.encyMap(')[0];
@@ -1181,8 +1181,8 @@ test('메뉴 수치판 구분선과 선박 비교 범례 및 현재 위치 표�
     assert.ok(ch+21>=ch+13);
   }
   for(const th of [44,60,104]) for(const vh of [32,56,82,134]) {
-    const vt=th+12, ch=Math.max(112,vt+vh+18);
-    assert.ok(th+4<=th+7 && th+8<=vt && ch-18-vt>=vh);
+    const vt=th+12, ch=Math.max(118,vt+vh+24);
+    assert.ok(th+4<=th+7 && th+8<=vt && ch-24-vt>=vh);
   }
 });
 
@@ -1219,5 +1219,25 @@ test('메뉴별 장부 색과 선택 및 잠금 상태를 구분하고 상세 �
     const trackBottom = y + 2 + 12, nextY = y + 22;
     assert.ok(nextY - trackBottom >= 8);
     if (description) assert.ok(nextY + 6 - trackBottom >= 14);
+  }
+});
+
+
+test('메뉴 수치판과 항해 연구 실행 영역은 상세 정보와 겹치지 않는다', () => {
+  const metrics = game.split('function H.statStrip(items)')[1].split('local intelName')[0];
+  assert.ok(metrics.includes('track.Size = UDim2.new(1, -16, 0, 12)'));
+  assert.ok(metrics.includes('track.Position = UDim2.new(0, 8, 1, -16)'));
+  const route = game.split('footer.Name = "RouteActionBar"')[1].split('local resize =')[0];
+  const tech = game.split('footer.Name = "ResearchActionBar"')[1].split('local resize =')[0];
+  assert.ok(route.includes('if wide then 0.43 else 1'));
+  assert.ok(tech.includes('if wide then 0.40 else 1'));
+  for (const section of [route, tech]) {
+    assert.ok(section.includes('0, 54)'));
+    assert.ok(section.includes('then -64 else 0'));
+  }
+  for (const h of [180,220,320,384,600]) for (const th of [44,60,104]) for (const vh of [32,56,134]) {
+    const cell = Math.max(118, th + 12 + vh + 24);
+    assert.ok(cell - 16 - (th + 12 + vh) >= 8);
+    assert.ok((h - 54) - (h - 64) >= 10);
   }
 });
