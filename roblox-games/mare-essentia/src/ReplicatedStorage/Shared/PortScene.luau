@@ -2291,6 +2291,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		local scheduledPeople = {}
 		local lastSettled
 		info.refreshScheduledResidents = function(nextSim)
+			local character = Players.LocalPlayer and Players.LocalPlayer.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
 			local residents = if nextSim then math.max(0, math.floor(tonumber(nextSim.residents) or 0)) else 20 + lvl * 12
 			local employment = nextSim and nextSim.jobs
 			local remainingJobs, dayJobCount = {}, 0
@@ -2320,10 +2322,12 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			end
 			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 			-- 직업이 같고 같은 슬롯에 남는 주민은 시간표·복장·진행 중인 동작을 보존한다.
-			for i = #scheduledPeople, 1, -1 do
+			for i = 12, 1, -1 do
 				local entry = scheduledPeople[i]
 				if not wanted[i] or (entry and entry.job ~= wanted[i].job) then
 					if entry then
+						-- 플레이어 가까이의 주민은 다음 부분 갱신까지 유지한다.
+						if entry.model.Parent and (not root or (root.Position - entry.model:GetPivot().Position).Magnitude < 30) then continue end
 						local partner = entry.socialPartner
 						if partner and partner.socialPartner == entry then
 							partner.socialPartner, partner.socialLead = nil, nil
@@ -2512,6 +2516,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		local slots = { idle = {}, busy = {} }
 		local lastSettled
 		info.refreshEconomyResidents = function(nextIndex, nextUnemployment)
+			local character = Players.LocalPlayer and Players.LocalPlayer.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
 			local idx = nextIndex or 100
 			local unemp = nextUnemployment or 12
 			local idle = math.min(5, math.floor(math.clamp(unemp - 8, 0, 24) / 4))
@@ -2520,9 +2526,11 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			for _, group in { "idle", "busy" } do
 				local list = slots[group]
 				local count = if group == "idle" then idle else busy
-				for i = #list, count + 1, -1 do
+				for i = 5, count + 1, -1 do
 					local entry = list[i]
 					if entry then
+						-- 플레이어 가까이의 주민은 다음 부분 갱신까지 유지한다.
+						if entry.model.Parent and (not root or (root.Position - entry.model:GetPivot().Position).Magnitude < 30) then continue end
 						local index = table.find(walkers, entry)
 						if index then table.remove(walkers, index) end
 						if entry.model.Parent then entry.model:Destroy() end
@@ -3306,6 +3314,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		local porterSlots = {}
 		local lastSettled
 		info.refreshHarborPorters = function(nextSim)
+			local character = Players.LocalPlayer and Players.LocalPlayer.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
 			local porters = PortBuildings.harborVisual(lvl, nextSim and nextSim.buildings).porters
 			if nextSim and nextSim.jobs and (nextSim.jobs.laborer or 0) <= 0 then porters = 0 end
 			if nextSim and type(nextSim.residents) == "number" then
@@ -3313,9 +3323,11 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			end
 			if touchJobs then porters = math.min(porters, 2) end
 			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
-			for i = #porterSlots, porters + 1, -1 do
-				local entry = porterSlots[i]
+			for i, entry in porterSlots do
+					if i <= porters then continue end
 				if entry then
+					-- 플레이어 가까이의 주민은 다음 부분 갱신까지 유지한다.
+					if entry.model.Parent and (not root or (root.Position - entry.model:GetPivot().Position).Magnitude < 30) then continue end
 					local index = table.find(walkers, entry)
 					if index then table.remove(walkers, index) end
 					if entry.model.Parent then entry.model:Destroy() end
@@ -7075,15 +7087,19 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local streetSlots = {}
 		local lastSettled
 		info.refreshStreetResidents = function(nextSim)
+			local character = Players.LocalPlayer and Players.LocalPlayer.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
 			local wanderers = ({ 4, 6, 8, 10, 12 })[lvl]
 			if nextSim and type(nextSim.residents) == "number" then
 				wanderers = math.clamp(math.floor(nextSim.residents / 6), 0, 14)
 			end
 			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 			local added = {}
-			for i = #streetSlots, wanderers + 1, -1 do
+			for i = 14, wanderers + 1, -1 do
 				local entry = streetSlots[i]
 				if entry then
+					-- 플레이어 가까이의 주민은 다음 부분 갱신까지 유지한다.
+					if entry.model.Parent and (not root or (root.Position - entry.model:GetPivot().Position).Magnitude < 30) then continue end
 					local index = table.find(walkers, entry)
 					if index then table.remove(walkers, index) end
 					if entry.model.Parent then entry.model:Destroy() end
@@ -9198,14 +9214,18 @@ function PortScene.build(info, onFacility)
 		local plazaSlots = {}
 		local lastSettled
 		info.refreshPlazaResidents = function(nextSim)
+			local character = Players.LocalPlayer and Players.LocalPlayer.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
 			-- Studio 전용 대련에 배정된 두 주민은 기존 검사 종료까지 유지한다.
 			if sparring then return end
 			local plazaResidents = if nextSim then math.clamp(math.floor(math.max(0, tonumber(nextSim.residents) or 0) / 12), 0, 4) else 4
 			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 			local added = {}
-			for i = #plazaSlots, plazaResidents + 1, -1 do
+			for i = 4, plazaResidents + 1, -1 do
 				local entry = plazaSlots[i]
 				if entry then
+					-- 플레이어 가까이의 주민은 다음 부분 갱신까지 유지한다.
+					if entry.model.Parent and (not root or (root.Position - entry.model:GetPivot().Position).Magnitude < 30) then continue end
 					local index = table.find(walkers, entry)
 					if index then table.remove(walkers, index) end
 					if entry.model.Parent then entry.model:Destroy() end

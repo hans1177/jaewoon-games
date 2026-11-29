@@ -13910,6 +13910,14 @@ do
 		fs.Color = Color3.fromRGB(214, 170, 82)
 		fs.Thickness = 3
 		fs.Parent = face
+		-- [마주 보는 대화 · 2026-11-29 오너: "이벤트씬 대사 스토리 연출 제대로"] 선장(나)은 오른쪽 초상.
+		-- 말하는 쪽은 또렷하고 크게, 듣는 쪽은 어둡고 작게 → 누가 말하는지 한눈에.
+		local me = face:Clone()
+		me.Name = "TalkPortraitCaptain"
+		me.AnchorPoint = Vector2.new(1, 1)
+		me.Position = UDim2.new(1, -16, 1, -talkHeight - 8)
+		me.Visible = false
+		me.Parent = g
 		-- 대사 상자(아래 전체 폭)
 		local box = Instance.new("Frame")
 		box.Name = "TalkBox"
@@ -14001,30 +14009,60 @@ do
 			body.TextColor3 = if narration then Color3.fromRGB(86, 74, 60) else Color3.fromRGB(52, 38, 24)
 			next.Text = if index < #lines then "누르면 다음 ▼" else "누르면 닫기"
 			-- 초상: 해설일 땐 흐리게, 말할 땐 또렷하게 + 바뀌면 살짝 튀어나옴
+			local captainLine = ln.captain == true
+			local target = if captainLine then me else face
 			local img, off, size = H.portraitFor(ln.talk)
-			face.Visible = img ~= nil
 			if img then
-				face.Image = "rbxassetid://" .. tostring(img)
-				face.ImageRectOffset = off or Vector2.zero
-				face.ImageRectSize = size or Vector2.zero
+				target.Image = "rbxassetid://" .. tostring(img)
+				target.ImageRectOffset = off or Vector2.zero
+				target.ImageRectSize = size or Vector2.zero
+				target.Visible = true
+			elseif not captainLine then
+				face.Visible = false
 			end
-			face.ImageTransparency = if narration then 0.45 else 0
-			local faceKey = tostring(img) .. tostring(off)
-			if faceKey ~= lastFace and not game:GetService("GuiService").ReducedMotionEnabled then
-				local base = face.Position
-				face.Position = base + UDim2.fromOffset(-30, 0)
-				TS:Create(face, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = base }):Play()
+			-- 말하는 쪽 강조: 듣는 쪽은 어둡게·작게(초상이 있을 때만)
+			local listener = if captainLine then face else me
+			target.ImageTransparency = if narration then 0.45 else 0
+			target.ImageColor3 = Color3.new(1, 1, 1)
+			listener.ImageColor3 = Color3.fromRGB(110, 100, 92)
+			nameTag.TextXAlignment = if captainLine then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
+			nameTag.BackgroundColor3 = if narration then Color3.fromRGB(70, 70, 80)
+				elseif captainLine then Color3.fromRGB(32, 62, 96) else Color3.fromRGB(70, 44, 24)
+			local faceKey = tostring(captainLine) .. tostring(img) .. tostring(off)
+			local reduce = game:GetService("GuiService").ReducedMotionEnabled
+			if faceKey ~= lastFace and not reduce and img then
+				local base = target.Position
+				target.Position = base + UDim2.fromOffset(if captainLine then 30 else -30, 0)
+				TS:Create(target, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = base }):Play()
 			end
 			lastFace = faceKey
-			body.MaxVisibleGraphemes = -1
 			body.Text = tostring(ln.text or "")
 			bodyScroll.CanvasPosition = Vector2.zero
 			Sfx.play("sfx_card_page", 0.25, 1)
+			-- [한 글자씩] 대사가 타자 치듯 나온다(초당 약 38자). 누르면 바로 다 보임. 동작 줄이기면 즉시.
+			if reduce then
+				body.MaxVisibleGraphemes = -1
+			else
+				body.MaxVisibleGraphemes = 0
+				local myIndex = index
+				task.spawn(function()
+					local total = utf8.len(body.Text) or #body.Text
+					local shown = 0
+					while g.Parent and index == myIndex and body.MaxVisibleGraphemes ~= -1 and shown < total do
+						shown = math.min(total, shown + 2)
+						body.MaxVisibleGraphemes = shown
+						task.wait(0.05)
+					end
+					if g.Parent and index == myIndex then body.MaxVisibleGraphemes = -1 end
+				end)
+			end
 		end
-		next.Activated:Connect(function()
+		local function advance()
 			if body.MaxVisibleGraphemes ~= -1 then body.MaxVisibleGraphemes = -1 return end
 			show()
-		end)
+		end
+		H.talkAdvance = advance -- 개발 캡처용(누르기와 같은 동작)
+		next.Activated:Connect(advance)
 		skip.Activated:Connect(close)
 		show()
 	end
@@ -14042,6 +14080,25 @@ do
 		local extra = q.story2
 		if extra and extra.speaker and extra.line then
 			table.insert(lines, { speaker = extra.speaker, role = talk.role, talk = { name = extra.speaker, key = talk.key }, text = "\"" .. tostring(extra.line) .. "\"" })
+		end
+		-- [선장의 대답] 의뢰마다 선장이 한마디 받아친다(종류별 3가지 중 의뢰 id로 고정 선택 → 같은 의뢰는 늘 같은 대사).
+		local REPLY = {
+			deliver = { "물건은 내가 책임지고 실어 나르겠소.", "항로는 내가 잡지. 늦지 않게 가져다주겠소.", "값만 제대로 쳐 준다면야. 맡겨 두시오." },
+			visit = { "그 항구라면 바람만 받쳐 주면 금방이오.", "가 보지. 그쪽 사정도 궁금하던 참이었소.", "항해 일지에 적어 두겠소. 곧 출항하지." },
+			field = { "직접 가서 내 눈으로 확인하겠소.", "지도에 없는 길이라도 찾아내지.", "선원들 채비를 시키겠소. 무엇이 나오든 가져오지." },
+			discover = { "새로운 것이라면 놓칠 수 없지.", "기록할 준비는 됐소.", "학자 양반, 기대해도 좋소." },
+			understand = { "알아낼 때까지 파고들어 보지.", "책도 현장도 다 뒤져 보겠소.", "이해하면 쓸모가 생기는 법이지." },
+			win = { "칼은 준비됐소. 선원들에게도 알리지.", "물러설 생각은 없소.", "이기고 돌아오겠소." },
+			war_clear = { "바다를 다시 안전하게 만들겠소.", "함대를 정비하고 나서겠소.", "적의 깃발을 내리게 하지." },
+		}
+		local kindKey = if q.kind == "discover_card" then "discover" elseif q.kind == "understand_card" then "understand" else q.kind
+		local pool = REPLY[kindKey] or { "알겠소. 내가 맡겠소.", "좋소, 해 보지.", "걱정 마시오. 해결하고 오겠소." }
+		local seed = 0
+		for i = 1, #tostring(q.id or "") do seed += string.byte(tostring(q.id), i) end
+		local captain = view and view.captain
+		if captain then
+			table.insert(lines, { captain = true, speaker = captain.name or player.DisplayName, role = "선장",
+				talk = { name = captain.name, key = tostring(captain.portrait or "") }, text = "\"" .. pool[seed % #pool + 1] .. "\"" })
 		end
 		local step = H.nextStep and H.nextStep()
 		local todo = if step and step.quest and step.quest.id == q.id then step.text else q.summary
@@ -21678,6 +21735,19 @@ task.spawn(function()
 		if workspace:GetAttribute("DevCall") == "Hall" then
 			workspace:SetAttribute("DevCall", nil)
 			openTab("trade")
+		end
+		if workspace:GetAttribute("DevCall") == "TalkCheck" and H.storyTalk and H.questTalkLines then
+			-- 개발 캡처용: 의뢰 대화(마주 보는 초상·한 글자씩·선장 대답)를 표본 의뢰로 띄운다(서버 변경 없음)
+			workspace:SetAttribute("DevCall", nil)
+			local q = (view and view.quests and view.quests.active and view.quests.active[1]) or {
+				id = "dev_talk", name = "연출 점검 의뢰", kind = "deliver", summary = "리스본으로 양모 10상자",
+				story = "부두에 낯선 배가 들어왔다. \"선장, 양모가 급히 필요하오. 겨울이 오기 전에 리스본까지 가져다주시오.\"",
+				talk = { name = "주점 주인", role = "주점", key = "keeper:tavern" } }
+			H.storyTalk(H.questTalkLines(q), function() end)
+		end
+		if workspace:GetAttribute("DevCall") == "TalkNext" then
+			workspace:SetAttribute("DevCall", nil)
+			if H.talkAdvance then H.talkAdvance(); H.talkAdvance() end
 		end
 		if workspace:GetAttribute("DevCall") == "HudOnly" then
 			-- 개발 캡처용: 타이틀 메뉴를 닫고 항구 HUD(다음 할 일·아이콘)만 보이게 한다(서버 변경 없음)

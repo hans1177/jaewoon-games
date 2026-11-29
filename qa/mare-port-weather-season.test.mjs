@@ -84,7 +84,7 @@ test('경제 주민 수 증감은 기존 항구에서 해당 슬롯만 갱신한
   assert.doesNotMatch(key, /idleCount|busyCount|unemployment/);
   assert.match(game, /sceneCtl\.refreshEconomyResidents\(eco\.index, eco\.unemployment\)/);
   assert.ok(scene.includes('local slots = { idle = {}, busy = {} }'));
-  assert.ok(scene.includes('for i = #list, count + 1, -1 do'));
+  assert.ok(scene.includes('for i = 5, count + 1, -1 do'));
   assert.ok(scene.includes('table.remove(walkers, index)'));
   assert.ok(scene.includes('if entry.model.Parent then entry.model:Destroy() end'));
   assert.ok(scene.includes('list[i] == nil or (list[i] == false and settled and lastSettled == false)'));
@@ -307,4 +307,16 @@ test('중앙시장 가판대와 장날은 기존 필지에서 개별 갱신한�
   const region = scene.slice(a,b);
   for (const token of ['initialStalls', 'marketSlots[k]', 'slot.base:Destroy()', 'slot.extra:Destroy()', 'marketDisplays[i]:Destroy()', 'CityMarketDeferred', 'signature == appliedSignature', 'festivalAt("europe", day)']) assert.ok(region.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshDistrictMarket(sim, p.day)'));
+});
+
+// 플레이어 근처의 주민을 보존하고 슬롯에 빈칸이 생겨도 다음 갱신에서 정리한다.
+test('근접 주민 삭제는 해당 슬롯에서 연기한다', () => {
+  for (const name of ['ScheduledResidents', 'StreetResidents', 'PlazaResidents', 'EconomyResidents', 'HarborPorters']) {
+    const a = scene.indexOf('info.refresh' + name + ' = function(');
+    const b = scene.indexOf('\n\t\tinfo.refresh' + name + '(', a);
+    assert.ok(a >= 0 && b > a, name);
+    const block = scene.slice(a,b);
+    const guard = block.indexOf('entry.model.Parent and (not root or (root.Position - entry.model:GetPivot().Position).Magnitude < 30) then continue end');
+    assert.ok(guard >= 0 && guard < block.indexOf('table.remove(walkers, index)'), name);
+  }
 });
