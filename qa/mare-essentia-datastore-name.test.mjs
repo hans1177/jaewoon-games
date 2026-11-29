@@ -12,8 +12,8 @@ test('시설 탭 아이콘과 글자는 첫 생성부터 모바일 규격으로 
   assert.match(game,/icon\.Position = if not compactTabs then UDim2\.new\(0, 6, 0\.5, -16\) else UDim2\.new\(0\.5, -16, 0, 4\)/);
   assert.match(game,/icon\.Position = if not iconAbove then UDim2\.new\(0, 6, 0\.5, -16\) else UDim2\.new\(0\.5, -16, 0, 4\)/);
   assert.match(game,/caption\.TextXAlignment = if compactTabs then Enum\.TextXAlignment\.Center else Enum\.TextXAlignment\.Left/);
-  assert.match(game,/textLimit\.MaxTextSize = 16/);
-  assert.match(game,/limit\.MinTextSize = 13; limit\.MaxTextSize = 16/);
+  assert.match(game,/textLimit\.MaxTextSize = 18/);
+  assert.match(game,/limit\.MinTextSize = 15; limit\.MaxTextSize = 18/);
 });
 
 // DataStore 이름이 개명·유니버스 변경 중에 조용히 바뀌어 플레이어 저장이 초기화되는 사고를 막는다.
@@ -103,7 +103,7 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
   assert.match(capture[16].code,/local pref=\{"출항하기"\}/);
   // [모바일 기능판] 실제 본문과 도크·레일의 겹침 및 모든 탭 접근을 검사한다.
   assert.match(capture[87].code,/MENU_RAIL_BODY_OVERLAP/);
-  assert.match(capture[87].code,/MOBILE_DOCK_BODY_OVERLAP/);
+  assert.match(capture[87].code,/MOBILE_TAB_BODY_OVERLAP/);
   assert.match(capture[87].code,/MOBILE_LAST_TAB_NOT_REACHABLE/);
   assert.match(capture[87].code,/MOBILE_ICON_CAPTION_OVERLAP/);
   assert.match(capture[4].code,/MARE_TITLE_NOT_READY_AFTER_50S;LOADING=/);
@@ -187,8 +187,8 @@ test('시각 우선 메뉴는 하단 도크 또는 넓은 화면 기능 레일�
   const capture=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'));
   assert.match(source,/tabBar\.Name = "FacilityTabBar"/);
   assert.match(source,/H\.tabStrip\.Name = "FacilityTabStrip"/);
-  assert.match(layout,/tabBar\.Position = if rail then UDim2\.fromOffset\(6, headerH \+ 4\) else UDim2\.new\(0, 6, 1, -tabH - 6\)/);
-  assert.match(layout,/local bottomInset = if tabs and not rail then tabH \+ 10 else 6/);
+  assert.match(layout,/tabBar\.Position = UDim2\.fromOffset\(6, headerH \+ 4\)/);
+  assert.match(layout,/local bottomInset = 6/);
   assert.match(layout,/content\.Position = UDim2\.fromOffset\(bodyX, bodyY\)/);
   assert.match(layout,/content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.match(layout,/H\.tabWidth = tabWidth/);
@@ -199,7 +199,7 @@ test('시각 우선 메뉴는 하단 도크 또는 넓은 화면 기능 레일�
   assert.match(tabs,/openTab\(id\)/);
   assert.equal(capture.length,1000);
   assert.equal(capture[88].name,'ui_mobile_bottom_dock');
-  for(const claim of ['MOBILE_TABS_NOT_ONE_ROW','MOBILE_DOCK_NOT_BOTTOM','MOBILE_DOCK_BODY_OVERLAP','MOBILE_LEFT_SPACE_NOT_RECLAIMED','MOBILE_TABS_WRAPPED_TO_SECOND_ROW','MOBILE_LAST_TAB_NOT_REACHABLE','MENU_RAIL_BODY_OVERLAP']) assert.ok(capture[87].code.includes(claim),claim);
+  for(const claim of ['MOBILE_TABS_NOT_ONE_ROW','MOBILE_TAB_NOT_TOP','MOBILE_TAB_BODY_OVERLAP','MOBILE_LEFT_SPACE_NOT_RECLAIMED','MOBILE_TABS_WRAPPED_TO_SECOND_ROW','MOBILE_LAST_TAB_NOT_REACHABLE','MENU_RAIL_BODY_OVERLAP']) assert.ok(capture[87].code.includes(claim),claim);
 });
 
 test('새 항해 첫 카드 창 오발동 차단과 가죽·양피지 버튼 계약', () => {
@@ -5176,15 +5176,15 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   assert.match(source,/mastheadSize\.MinTextSize = 15/);
   assert.match(layout,/local compactLandscape = width >= 600 and width > height and height < 440/);
   assert.match(layout,/local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height/);
-  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if compactLedger then 120 else 72, 176\)/);
+  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if compactLedger then 132 else 128, 176\)/);
   for (const [width,height,count] of [[320,600,6],[390,700,3],[740,390,6],[832,384,6],[1024,768,6]]) {
     const compactLandscape=width>=600&&width>height&&height<440;
-    const rail=compactLandscape||(width>=700&&width>height), gap=4;
-    const railW=rail?(compactLandscape?88:Math.max(120,Math.min(172,Math.floor(width*.18)))):0;
-    const tab=rail?railW-5:Math.max(72,Math.min(176,Math.floor((width-12-(count-1)*gap)/count)));
+    const rail=compactLandscape||(width>=700&&width>height), gap=6;
+    const railW=rail?(compactLandscape?112:Math.max(132,Math.min(176,Math.floor(width*.19)))):0;
+    const tab=rail?railW-5:Math.max(128,Math.min(176,Math.floor((width-12-(count-1)*gap)/count)));
     assert.ok(tab>=44);
-    const total=count*(rail?(compactLandscape?62:50):tab)+(count-1)*gap;
-    const viewport=rail?height-52-10:width-12;
+    const total=count*(rail?(compactLandscape?66:52):tab)+(count-1)*gap;
+    const viewport=rail?height-(width>=660?58:98)-10:width-12;
     assert.ok(Math.max(0,total-viewport)+viewport>=total);
     assert.ok(width-(rail?railW+18:12)>=200);
   }
@@ -5212,14 +5212,14 @@ test('교역·조선의 상세 메뉴는 중복 머리줄을 줄이고 승인 �
   const trade=source.slice(source.indexOf('local function openTradeHall()'),source.indexOf('function openYardHall()'));
   const yard=source.slice(source.indexOf('function openYardHall()'));
   assert.match(trade,/local narrow = width < 640/);
-  assert.match(trade,/local headH = if message ~= "" then 84 else 44/);
+  assert.match(trade,/local headH = if message ~= "" then 92 else 52/);
   assert.doesNotMatch(trade,/local title = mkLabel\(top, "교역 장부 · "/);
   assert.match(trade,/commonStatus\.Size = UDim2\.fromOffset\(if backToList then math\.max\(90, width - 112\) else cashWidth, 36\)/);
   assert.match(trade,/local listWidth = if narrow then availableW else math\.floor\(availableW \* 0\.43\)/);
   assert.match(trade,/leave\.Visible = backToList/);
   assert.match(yard,/modelIcon\(button, "FacilityArt", entry\[3\], nil, 22, entry\[1\]\)/);
   assert.match(yard,/icon\.Name = "YardTabIcon"/);
-  assert.match(yard,/limit\.MinTextSize = 13/);
+  assert.match(yard,/limit\.MinTextSize = 14/);
 });
 
 
@@ -5331,7 +5331,8 @@ test('중세 백과 분야 도판은 등록 시트만 사용하며 책장 연출
  assert.ok(yard.includes('call("BuyShip", { shipId = s.id })'));
  assert.ok(yard.includes('s.canCarry and s.netCost <= view.player.coins'));
  assert.ok(yard.includes('math.max(520, left + 120 + 240)'));
- assert.ok(yard.includes('if narrow then -178 else -112'));
+ assert.ok(yard.includes('if narrow then -204 else -138'));
+ assert.ok(yard.includes('YardShipSelection'));
 });
 
  test('교역 목록과 상세는 특산 잠금·실제 세후손익·기준가를 동일하게 표시한다',()=>{

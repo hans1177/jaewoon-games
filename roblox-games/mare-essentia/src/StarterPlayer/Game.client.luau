@@ -6948,15 +6948,15 @@ function RENDERERS.status()
 		local bar = Instance.new("Frame")
 		bar.Name = "CaptainSectionIndex"
 		bar.BackgroundTransparency = 1
-		bar.Size = UDim2.new(1, -6, 0, 94)
+		bar.Size = UDim2.new(1, -6, 0, 68)
 		local grid = Instance.new("UIGridLayout")
 		grid.CellPadding = UDim2.fromOffset(4, 4)
-		grid.CellSize = UDim2.new(1/3, -3, 0, 90)
+		grid.CellSize = UDim2.new(1/3, -3, 0, 64)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
 		local metrics = { "명성 " .. tostring(p.fame or 0), tostring(#(view.gear.list or {})) .. "종 장비", "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록" }
 		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "설정", "settings", "route" }, { "기록", "records", "codex" }} do
-			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 90), function()
+			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(128, 64), function()
 				H.captainPage = item[2]
 				content.CanvasPosition = Vector2.zero
 				render()
@@ -6964,7 +6964,7 @@ function RENDERERS.status()
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
 			button:SetAttribute("SelectedSection", page == item[2])
-			button.TextSize = 14
+			button.TextSize = 16
 			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
 				local decoration = button:FindFirstChild(name)
 				if decoration then decoration.Visible = false end
@@ -6972,9 +6972,9 @@ function RENDERERS.status()
 			local key = item[3]
 			local icon
 			if H.hasIconArt(key) then
-				icon = modelIcon(button, "FacilityArt", key, nil, 42, item[1])
+				icon = modelIcon(button, "FacilityArt", key, nil, 28, item[1])
 				icon.Name = "SectionMedallion"
-				icon.Position = UDim2.new(0.5, -21, 0, 4)
+				icon.Position = UDim2.fromOffset(7, 7)
 				icon.ZIndex = button.ZIndex + 2
 				icon.Active = false
 			end
@@ -6985,8 +6985,10 @@ function RENDERERS.status()
 				caption.Name = "PrintedCaption"
 			end
 			caption.AutomaticSize = Enum.AutomaticSize.None
-			caption.Position = UDim2.fromOffset(3, if icon then 47 else 22)
-			caption.Size = UDim2.new(1, -6, 0, 20)
+			caption.Position = UDim2.fromOffset(if icon then 39 else 6, 5)
+			caption.Size = UDim2.new(1, if icon then -45 else -12, 0, 29)
+			caption.TextSize = 16
+			caption.TextWrapped = true
 			caption.TextXAlignment = Enum.TextXAlignment.Center
 			caption.TextTruncate = Enum.TextTruncate.AtEnd
 			caption.ZIndex = button.ZIndex + 2
@@ -6995,17 +6997,18 @@ function RENDERERS.status()
 			metric.AutomaticSize = Enum.AutomaticSize.None
 			metric.TextXAlignment = Enum.TextXAlignment.Center
 			metric.TextTruncate = Enum.TextTruncate.AtEnd
-			metric.Position = UDim2.fromOffset(3, 68)
-			metric.Size = UDim2.new(1, -6, 0, 18)
+			metric.Position = UDim2.fromOffset(6, 39)
+			metric.Size = UDim2.new(1, -12, 0, 20)
+			metric.TextSize = 14
 			metric.ZIndex = button.ZIndex + 2
 		end
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if width <= 0 then return end
-			local cols = math.min(6, math.max(2, math.floor((width + 4) / 100)))
+			local cols = math.min(6, math.max(2, math.floor((width + 4) / 132)))
 			local rows = math.ceil(6 / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 90)
-			local height = rows * 90 + (rows - 1) * 4
+			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 64)
+			local height = rows * 64 + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
 		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)
@@ -7030,8 +7033,11 @@ function RENDERERS.status()
 			corner(preview, 8)
 			local character = player.Character
 			local model
-			if character and character.Archivable then
+			if character then
+				local wasArchivable = character.Archivable
+				character.Archivable = true
 				local ok, clone = pcall(function() return character:Clone() end)
+				character.Archivable = wasArchivable
 				if ok and clone and clone:IsA("Model") then model = clone end
 			end
 			if model then
@@ -7051,7 +7057,8 @@ function RENDERERS.status()
 				local cf, size = model:GetBoundingBox()
 				local cam = Instance.new("Camera")
 				cam.FieldOfView = 34
-				local distance = math.max(5, size.Y * 2.0, size.X * 2.6, size.Z * 2.0)
+				local aspect = if preview.AbsoluteSize.X > 0 then math.max(0.35, preview.AbsoluteSize.X / math.max(1, preview.AbsoluteSize.Y)) else 0.65
+				local distance = math.max(5, size.Y * 2.0, size.X * 2.6 / math.min(1, aspect), size.Z * 2.0)
 				cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(distance * 0.22, size.Y * 0.05, -distance), cf.Position)
 				cam.Parent = preview
 				preview.CurrentCamera = cam
@@ -7084,7 +7091,10 @@ function RENDERERS.status()
 			mkLabel(textBox, p.nation .. " · " .. tostring(p.year) .. "년", 15, INK_SOFT, false)
 			if captain.origin then mkLabel(textBox, captain.origin.name, 15, INK, true) end
 			mkLabel(textBox, "명성 " .. H.commas(p.fame or 0), 16, INK, true)
-			mkLabel(textBox, "최고 연타 " .. tostring(view.fieldStreakBest or 0), 15, INK_SOFT, false)
+			mkLabel(textBox, "최고 연타 " .. tostring(view.fieldStreakBest or 0), 16, INK_SOFT, false)
+			local equipped = 0
+			for _, item in view.gear.list do if item.equipped then equipped += 1 end end
+			mkLabel(textBox, string.format("장비 %d/%d", equipped, view.gear.slots), 16, INK, true)
 			return card
 		end)
 	end
@@ -7148,40 +7158,57 @@ function RENDERERS.status()
 			if weapon.model then withIcon(row, "Relics", weapon.model, nil, 52) end
 			local box = row:FindFirstChild("RowText")
 			if box then
+				local nextLabel = mkLabel(box, if nextXp then string.format("다음 %d단까지 경험치 %d", rank + 1, math.max(0, nextXp - xp)) else "숙련 10단 완료", 16, INK, true)
+				nextLabel.Name = "MasteryNextGoal"
+				local track = Instance.new("Frame")
+				track.Name = "WeaponMasteryExperience"
+				track.Size = UDim2.new(1, -4, 0, 14)
+				track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
+				track.BorderSizePixel = 0
+				track.Parent = box
+				corner(track, 4)
+				local fill = Instance.new("Frame")
+				fill.Size = UDim2.fromScale(if nextXp then math.clamp((xp - thresholds[rank]) / math.max(1, nextXp - thresholds[rank]), 0, 1) else 1, 1)
+				fill.BackgroundColor3 = UI_BRASS_DARK
+				fill.BorderSizePixel = 0
+				fill.Parent = track
+				corner(fill, 4)
 				local stages = Instance.new("Frame")
 				stages.Name = "WeaponMasteryStages"
-				stages.Size = UDim2.new(1, -4, 0, 92)
+				stages.Size = UDim2.new(1, -4, 0, 124)
 				stages.BackgroundTransparency = 1
 				stages.Parent = box
 				local design = Weapons.actionDesign(weapon)
 				local names = string.split(design.cadence, "·")
 				local grid = Instance.new("UIGridLayout")
 				grid.CellPadding = UDim2.fromOffset(4, 4)
-				grid.CellSize = UDim2.new(0.2, -4, 0, 44)
+				grid.CellSize = UDim2.new(0.2, -4, 0, 60)
 				grid.SortOrder = Enum.SortOrder.LayoutOrder
 				grid.Parent = stages
 				local function fitStages()
 					local width = stages.AbsoluteSize.X
 					if width <= 0 then return end
-					local cols = math.clamp(math.floor((width + 4) / 48), 1, 5)
-					local height = math.ceil(10 / cols) * 48 - 4
-					grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 44)
+					local cols = math.clamp(math.floor((width + 4) / 76), 1, 5)
+					local height = math.ceil(10 / cols) * 64 - 4
+					grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 60)
 					if stages.Size.Y.Offset ~= height then stages.Size = UDim2.new(1, -4, 0, height) end
 				end
 				stages:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitStages)
 				task.defer(fitStages)
 				for i, need in thresholds do
 					local stage = Instance.new("TextButton")
-					stage.Text = tostring(i) .. "단" .. (if i <= rank then "" else "\n잠김")
-					stage.TextSize = 14
+					stage.Text = tostring(i) .. "단\n" .. (if i == rank then "현재" elseif i < rank then "해금" else tostring(need) .. " 경험치")
+					stage.TextSize = 15
+					stage.TextWrapped = true
 					stage.Font = Enum.Font.GothamBold
 					stage.TextColor3 = if i <= rank then INK else INK_SOFT
-					stage.BackgroundColor3 = if i <= rank then Color3.fromRGB(211, 173, 92) else Color3.fromRGB(192, 181, 164)
+					stage.BackgroundColor3 = if i == rank then Color3.fromRGB(239, 202, 123) elseif i < rank then Color3.fromRGB(211, 173, 92) else Color3.fromRGB(192, 181, 164)
 					stage.BorderSizePixel = 0
 					stage.LayoutOrder = i
 					stage.Name = "MasteryStage_" .. i
 					stage:SetAttribute("RequiredExperience", need)
 					stage:SetAttribute("MasteryUnlocked", i <= rank)
+					stage:SetAttribute("CurrentMasteryRank", i == rank)
 					corner(stage, 3)
 					stage.Parent = stages
 					stage.Activated:Connect(function()
@@ -7299,19 +7326,6 @@ function RENDERERS.status()
 						end)
 					end)
 				end
-				local track = Instance.new("Frame")
-				track.Name = "WeaponMasteryExperience"
-				track.Size = UDim2.new(1, -4, 0, 10)
-				track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
-				track.BorderSizePixel = 0
-				track.Parent = box
-				corner(track, 4)
-				local fill = Instance.new("Frame")
-				fill.Size = UDim2.fromScale(if nextXp then math.clamp((xp - thresholds[rank]) / math.max(1, nextXp - thresholds[rank]), 0, 1) else 1, 1)
-				fill.BackgroundColor3 = UI_BRASS_DARK
-				fill.BorderSizePixel = 0
-				fill.Parent = track
-				corner(fill, 4)
 				local skillText = if rank == 1 then "기본 공격 · 자동 스킬 잠김" elseif rank < 4 then design.heavyName .. " 해금" else design.heavyName .. "·" .. design.sweepName .. " 해금"
 				mkLabel(box, string.format("연속 공격 %d단 · %s", rank, skillText), 13, INK, true)
 				mkLabel(box, if rank >= 8 then "필살기 해금 · 전투 중 충전 필요" else "필살기 잠김(8단) · 경험치 " .. tostring(Weapons.MasteryXp[8]) .. " 필요", 13, if rank >= 8 then Color3.fromRGB(47, 122, 58) else INK_SOFT, true)
@@ -7484,7 +7498,14 @@ function RENDERERS.status()
 			end
 		end
 	end
-	H.statStrip({ { "장착", tostring(equippedCount) .. "/" .. tostring(view.gear.slots), tone = "key" } })
+	H.statStrip({ { "장착", tostring(equippedCount) .. "/" .. tostring(view.gear.slots), tone = "key" }, { "빈 장착칸", tostring(math.max(0, view.gear.slots - equippedCount)), tone = "key" } })
+	add(function()
+		local names = {}
+		for _, item in view.gear.list do if item.equipped then table.insert(names, item.name) end end
+		local row = mkRow(content, "현재 장착 장비", if #names > 0 then table.concat(names, " · ") else "장착한 장비 없음", nil, 68)
+		row.Name = "CaptainEquippedGear"
+		return row
+	end)
 	add(function() return mkHeader(content, string.format("항해 장비 (장착 최대 %d개)", view.gear.slots)) end)
 	for _, g in view.gear.list do
 		add(function()

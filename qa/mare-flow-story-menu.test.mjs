@@ -231,9 +231,14 @@ test('항구·선장·동료·탐험 기능별 장부와 실제 상태 연결', 
   assert.match(captain, /fm\.destroy\(rig\)/);
   assert.match(captain, /local reduced = game:GetService\("GuiService"\)\.ReducedMotionEnabled/);
   assert.match(captain, /if rank >= 8 then "필살기 해금/);
-  assert.match(captain, /local cols = math\.clamp\(math\.floor\(\(width \+ 4\) \/ 48\), 1, 5\)/);
-  assert.match(captain, /local height = math\.ceil\(10 \/ cols\) \* 48 - 4/);
-  assert.match(captain, /grid\.CellSize = UDim2\.new\(1 \/ cols, -4 \* \(cols - 1\) \/ cols, 0, 44\)/);
+  assert.match(captain, /local cols = math\.clamp\(math\.floor\(\(width \+ 4\) \/ 76\), 1, 5\)/);
+  assert.match(captain, /local height = math\.ceil\(10 \/ cols\) \* 64 - 4/);
+  assert.match(captain, /grid\.CellSize = UDim2\.new\(1 \/ cols, -4 \* \(cols - 1\) \/ cols, 0, 60\)/);
+  assert.match(captain, /MasteryNextGoal/);
+  assert.match(captain, /CurrentMasteryRank/);
+  assert.match(captain, /CaptainEquippedGear/);
+  assert.match(captain, /character.Archivable = wasArchivable/);
+  for (const width of [120,160,200,240,320,480]) { const cols=Math.min(5,Math.max(1,Math.floor((width+4)/76))); assert.ok((width-4*(cols-1))/cols>=44); }
   assert.match(captain, /view\.fieldStreakBest/);
   assert.match(captain, /gearDefs\[g\.id\]\.perk/);
   for (const key of ['ToggleGear','BuyGear','SetSpecialty','SetSubSpecialty']) assert.ok(captain.includes('call("' + key + '"'), key);
