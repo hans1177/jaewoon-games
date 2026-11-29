@@ -10003,6 +10003,7 @@ function FieldScene.start(opts)
 					sfx("sfx_event_danger", 0.6, 0.8)
 					task.spawn(function()
 						local previous = e.root.Position
+						local rootToPivot = e.root.CFrame:ToObjectSpace(e.model:GetPivot())
 						local lastIndex = 1
 						while not finished and e.root.Parent and not e.ac.dead and e.ac.stagger <= 0 do
 							local k = math.clamp((os.clock() - t0) / 0.45, 0, 1)
@@ -10016,8 +10017,8 @@ function FieldScene.start(opts)
 							end
 							lastIndex = index
 							local pos = cast.path[index]:Lerp(cast.path[index + 1], step - index)
-							if workspace:Raycast(previous, pos - previous, cast.obstacle) then break end
-							e.model:PivotTo(CFrame.lookAt(pos, pos + dir))
+							if (pos - previous).Magnitude > 0.001 and workspace:Raycast(previous, pos - previous, cast.obstacle) then break end
+							e.model:PivotTo(CFrame.lookAt(pos, pos + dir) * rootToPivot)
 							e.groundY = pos.Y
 							previous = pos
 							local _, h = char3()
