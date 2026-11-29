@@ -508,3 +508,15 @@ test('선장 전신과 장착칸은 실제 화면 폭·서버 장비 수에 따�
   assert.match(captain, /math\.max\(0, need - xp\)/);
   for (const width of [120,160,240,320,340,480,640,832]) { const narrow=width<340; const art=narrow?width-16:width*0.42-12; const text=narrow?width-16:width*0.58-10; assert.ok(art>0&&text>0); if(!narrow) assert.ok(8+art<=width*0.42); }
 });
+
+
+test('동료 상세 전신은 기존 모델을 사용하고 직책과 지원 기술은 실제 상태에서 읽는다', () => {
+  const crew = game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
+  for (const key of ['CrewFullBodyCard','CrewFullBody','CrewSupportDetail','CrewStation_']) assert.ok(crew.includes(key),key);
+  assert.match(crew, /joined <= 2 then supportOrder\[c\.id\] = joined/);
+  assert.match(crew, /currentSeats\[st\.seatId\] = st/);
+  assert.match(crew, /jobs\.Skills\[id\]/);
+  assert.match(crew, /source:FindFirstChildWhichIsA\("BasePart", true\)/);
+  assert.match(crew, /call\("Station",/);
+  assert.match(crew, /call\("AutoStations"\)/);
+});

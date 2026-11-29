@@ -7087,14 +7087,26 @@ end
 function RENDERERS.crew()
 	-- [동료 배치 현황] 기존 선장실 배치 데이터를 그대로 요약한다.
 	local joined, filled, matched = 0, 0, 0
-	for _, c in (view.companions.list or {}) do if c.joined then joined += 1 end end
+	local currentSeats, supportOrder = {}, {}
+	local jobs = require(Shared:WaitForChild("JobSkills"))
+	for _, c in (view.companions.list or {}) do
+		if c.joined then
+			joined += 1
+			if joined <= 2 then supportOrder[c.id] = joined end
+		end
+	end
 	for _, st in (view.companions.stations or {}) do
-		if st.seatId then filled += 1; if st.matched then matched += 1 end end
+		if st.seatId then
+			filled += 1
+			currentSeats[st.seatId] = st
+			if st.matched then matched += 1 end
+		end
 	end
 	H.statStrip({
 		{ "직책 배치", tostring(filled) .. "/" .. tostring(#(view.companions.stations or {})), tone = "good" },
 		{ "미배치", tostring(math.max(0, joined - filled)) .. "명", tone = if joined > filled then "bad" else "good" },
 		{ "빈 직책", tostring(#(view.companions.stations or {}) - filled) .. "곳", tone = "key" },
+		{ "적합 배치", tostring(matched) .. "/" .. tostring(filled), tone = if matched == filled then "good" else "key" },
 	})
 	local page = H.crewPage or "roster"
 	add(function()
@@ -7218,7 +7230,10 @@ function RENDERERS.crew()
 					call("Station", { companionId = nxt.id, station = st.id })
 				end })
 			end
-			local row = mkRow(content, st.name .. " · " .. seatText, st.summary, btns, 86)
+			local row = mkRow(content, st.name .. " · " .. seatText, st.summary .. "\n" .. (if st.seatId then (if st.matched then "직책 효과 ×1.2" else "직책 효과 ×0.6") else "배치할 동료 선택"), btns, 98)
+			row.Name = "CrewStation_" .. st.id
+			row:SetAttribute("StationMatched", st.matched == true)
+			if st.seatId then H.companionFace(row, st.seatId, 52) end
 			local accent = row:FindFirstChild("AccentBar")
 			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if not st.seatId then COLORS.red elseif st.matched then Color3.fromRGB(47, 122, 58) else UI_BRASS end
 			return row
@@ -7235,6 +7250,49 @@ function RENDERERS.crew()
 			return mkButton(content, "동료 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
 				H.crewDetailId = nil; render()
 			end, true)
+		end)
+		add(function()
+			local asset = COMPANION_MODEL[selected.id]
+			local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+			local people = lib and lib:FindFirstChild("People")
+			local source = asset and people and people:FindFirstChild(asset)
+			if source and source:IsA("Model") and source:FindFirstChildWhichIsA("BasePart", true) then
+				local card = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 192), COLORS.paper)
+				card.Name = "CrewFullBodyCard"
+				local icon = modelIcon(card, "People", asset, nil, 136, selected.name)
+				icon.Name = "CrewFullBody"
+				icon.Position = UDim2.new(0.5, -68, 0, 8)
+				local world = icon:FindFirstChild("Display")
+				local model = world and world:FindFirstChildWhichIsA("Model")
+				if icon:IsA("ViewportFrame") and model and icon.CurrentCamera then
+					local cf, size = model:GetBoundingBox()
+					local distance = math.max(2, size.Magnitude * 0.5 / math.sin(math.rad(icon.CurrentCamera.FieldOfView * 0.5)) * 1.12)
+					icon.CurrentCamera.CFrame = CFrame.lookAt(cf.Position + Vector3.new(0.15, 0.05, 1).Unit * distance, cf.Position)
+				end
+				local caption = mkLabel(card, "기존 직업별 전신 모델", 15, INK_SOFT, true)
+				caption.Position = UDim2.fromOffset(6, 150)
+				caption.TextXAlignment = Enum.TextXAlignment.Center
+				return card
+			end
+			return mkLabel(content, "전신 원본 미확인 · 기존 초상 유지", 15, INK_SOFT, false)
+		end)
+		add(function()
+			local st = currentSeats[selected.id]
+			local role = if jobs.Categories[selected.role or ""] then selected.role else jobs.categoryOf(selected.role)
+			local category = jobs.Categories[role]
+			local row = mkRow(content, "직책 · 지상 지원", (if st then st.name .. (if st.matched then " · 적합 ×1.2" else " · 다른 직책 ×0.6") else "미배치") .. "\n추천 직책: " .. selected.bestSeat, if selected.joined then {
+				{ text = "직책판 열기", color = COLORS.gold, onClick = function() H.crewPage = "station"; render() end },
+			} else nil, 100)
+			row.Name = "CrewSupportDetail"
+			local box = row:FindFirstChild("RowText")
+			if box then
+				mkLabel(box, if supportOrder[selected.id] then "자동 지원 순서 " .. tostring(supportOrder[selected.id]) else "자동 지원 대상 아님", 16, INK, true)
+				for _, id in (category and category.skills or {}) do
+					local skill = jobs.Skills[id]
+					if skill then mkLabel(box, skill.name .. " · 재사용 " .. tostring(skill.cooldown) .. "초", 16, INK_SOFT, false) end
+				end
+			end
+			return row
 		end)
 	end
 	if view.talk then
@@ -7277,7 +7335,7 @@ function RENDERERS.crew()
 			local tier = ({ "낯선 사이", "믿는 사이", "오랜 벗" })[c.tier]
 			local tile: any = {
 				title = c.name .. (if c.joined then " (합류)" else ""),
-				sub = string.format("호감도 %d · %s", c.affinity, tier),
+				sub = string.format("호감도 %d · %s\n%s · 추천 %s", c.affinity, tier, if currentSeats[c.id] then currentSeats[c.id].name else "미배치", c.bestSeat),
 				desc = if selected then string.format("%s · 어울리는 자리 %s%s", c.summary, c.bestSeat, if c.blocked and not c.joined then " · " .. c.blocked else "") else nil,
 				icon = "status", affinity = c.affinity,
 			}

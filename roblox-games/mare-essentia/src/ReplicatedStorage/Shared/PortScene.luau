@@ -2066,7 +2066,7 @@ local function residentBubble(w, show: boolean, now: number)
 		if not head or not head:IsA("BasePart") then return end
 		bb = Instance.new("BillboardGui")
 		bb.Name = "ResidentBubble"
-		bb.Size = UDim2.fromOffset(210, 96)
+		bb.Size = UDim2.fromOffset(240, 118)
 		bb.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
 		bb.AlwaysOnTop = true
 		bb.LightInfluence = 0
@@ -2114,10 +2114,15 @@ local function residentBubble(w, show: boolean, now: number)
 		end
 	end
 	local pct = if total > 0 then math.floor(worked / total * 100) else 0
-	local text = string.format("<b>%s</b> <font color=\"#e2b65c\">%s</font>  <font size=\"10\" color=\"#bba588\">%s</font>\n%s\n%s %s %s %s\n<font size=\"11\" color=\"#d9c7a5\">오늘 목표: %s %d%%</font>",
-		life.name, RESIDENT_JOB_KO[life.job] or "", life.traitText,
-		ResidentLife.describe(life, routine, kind, needs),
+	-- 다음 일정·그날 사건·가족(심즈 일과표처럼)
+	local nextRow = w.lifeRows and ResidentLife.nextOf(w.lifeRows, hour)
+	local event = w.lifeEvent and ResidentLife.EVENT_TEXT[w.lifeEvent]
+	local text = string.format("<b>%s</b> <font color=\"#e2b65c\">%s</font>  <font size=\"10\" color=\"#bba588\">%s · %s</font>%s\n%s\n%s %s %s %s\n<font size=\"11\" color=\"#c9b48f\">다음: %s</font>\n<font size=\"11\" color=\"#d9c7a5\">오늘 목표: %s %d%%</font>",
+		life.name, RESIDENT_JOB_KO[life.job] or "", life.traitText, life.family or "",
+		if event then "  <font color=\"#ff9f6a\">" .. event .. "</font>" else "",
+		ResidentLife.describe(life, routine, kind, needs, w.lifeRow),
 		needBar("🍞", needs.hunger), needBar("⚡", needs.energy), needBar("💬", needs.social), needBar("🎭", needs.fun),
+		if nextRow then ResidentLife.clock(nextRow.t0) .. " " .. tostring(nextRow.label) else "잠",
 		life.goal, pct)
 	if w.bubbleText ~= text then
 		w.bubbleText = text
@@ -9161,12 +9166,22 @@ function PortScene.build(info, onFacility)
 					local lifeNeeds = nil
 					if w.life and w.lifeTimes then
 						-- [개인 일정표] 요일(항구 하루 = 실제 10분)마다 일정이 바뀐다: 평일·장날·쉬는 날.
-						local weekday = math.floor((os.clock() - PORT_CLOCK_EPOCH + 8.2 * 25) / 600) % 7
-						if w.lifeDay ~= weekday or not w.lifeRows then
-							w.lifeDay = weekday
-							w.lifeRows = ResidentLife.schedule(w.life, w.lifeTimes, weekday)
+						-- [세부 일과 · 2026-11-29 오너: "주민 심즈처럼 방대한 스케줄"] 하루를 30~60분 세부 활동 25~35칸으로 나눈다.
+						-- 취미·가족·문화 습관(시에스타·기도·티타임·새참)·그날 사건(생일·몸살·품삯 날)까지 사람마다 다르다.
+						local dayIndex = math.floor((os.clock() - PORT_CLOCK_EPOCH + 8.2 * 25) / 600)
+						local weekday = dayIndex % 7
+						if w.lifeDay ~= dayIndex or not w.lifeRows then
+							w.lifeDay = dayIndex
+							w.lifeRows, w.lifeEvent = ResidentLife.agenda(w.life, w.lifeTimes, weekday, dayIndex)
+							w.model:SetAttribute("ResidentAgenda", ResidentLife.agendaText(w.lifeRows))
+							w.model:SetAttribute("ResidentEvent", w.lifeEvent or "")
 						end
 						local row, p = ResidentLife.at(w.lifeRows, hour)
+						w.lifeRow = row
+						if w.lastLifeLabel ~= row.label then
+							w.lastLifeLabel = row.label
+							w.model:SetAttribute("ResidentActivity", row.label or "")
+						end
 						local stops = { home = home, work = w.morning, market = w.market, evening = w.evening }
 						local target = stops[row.stop] or home
 						routine = row.routine
@@ -9267,7 +9282,7 @@ function PortScene.build(info, onFacility)
 							w.travelled = (w.travelled or 0) + delta.Magnitude
 							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2))
 						else
-							local roster = if w.life then ResidentLife.kindsFor(routine, w)
+							local roster = if w.life then ResidentLife.kindsFor(routine, w, w.lifeRow)
 								elseif routine == "work" then w.workKinds
 								elseif routine == "trade" then w.tradeKinds
 								elseif routine == "leisure" or routine == "break" then w.leisureKinds
@@ -11102,7 +11117,8 @@ function PortScene.build(info, onFacility)
 					if walker.life and walker.lifeTimes then
 						-- [개인 일정표] 첫 화면도 오늘 일정 칸의 장소에서 시작한다
 						local weekday = math.floor((os.clock() - PORT_CLOCK_EPOCH + 8.2 * 25) / 600) % 7
-						local row = ResidentLife.at(ResidentLife.schedule(walker.life, walker.lifeTimes, weekday), hour)
+						local row = ResidentLife.at(ResidentLife.agenda(walker.life, walker.lifeTimes, weekday,
+							math.floor((os.clock() - PORT_CLOCK_EPOCH + 8.2 * 25) / 600)), hour)
 						lifeStop = ({ home = walker.home or walker.morning, work = walker.morning, market = walker.market, evening = walker.evening })[row.stop]
 					end
 					startAt = if lifeStop then lifeStop

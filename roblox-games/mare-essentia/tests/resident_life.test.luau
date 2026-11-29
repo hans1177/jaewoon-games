@@ -113,5 +113,66 @@ do
 	check("피곤하면 천천히 걷는다", L.walkPace({ hunger = 80, energy = 10, social = 80, fun = 80 }, p) < L.walkPace({ hunger = 80, energy = 90, social = 80, fun = 80 }, p))
 end
 
+
+-- 세부 일과(방대한 스케줄): 25칸 이상, 빈틈 없음, 장소는 큰 일정 그대로, 문화 습관·사건
+do
+	local okPair = { home_work = true, work_home = true, work_market = true, market_work = true,
+		market_evening = true, evening_market = true, evening_home = true, home_evening = true }
+	local seen = {}
+	for s = 1, 40 do
+		local job = ({ "fisher", "merchant", "guard", "clergy", "farmer", "official", "sailor", "laborer", "craftsman" })[s % 9 + 1]
+		local culture = ({ "korea", "iberia", "ottoman", "britain", "japan", "north" })[s % 6 + 1]
+		local p = L.profile(s * 17, job, culture, s % 2 == 0)
+		for day = 0, 13 do
+			local rows, ev = L.agenda(p, times, day % 7, day)
+			local gaps, badPath, labels = 0, nil, 0
+			for h = 0, 23.9, 0.1 do
+				local r = L.at(rows, h)
+				if not (h >= r.t0 and h < r.t1) then gaps += 1 end
+			end
+			for _, r in rows do
+				if r.label then labels += 1; seen[r.label] = true end
+				if r.from and r.from ~= r.stop and not okPair[r.from .. "_" .. r.stop] then badPath = r.from .. ">" .. r.stop end
+			end
+			if gaps > 0 or badPath or (ev ~= "sick" and #rows < 22) then
+				check(string.format("세부 일과 %s/%s/%d", job, culture, day), false, string.format("gaps=%d path=%s rows=%d", gaps, tostring(badPath), #rows))
+			end
+		end
+	end
+	local n = 0
+	for _ in seen do n += 1 end
+	check("세부 활동 이름 60가지 이상", n >= 60, n)
+	local function has(rows, label)
+		for _, r in rows do
+			if r.label == label then return true end
+		end
+		return false
+	end
+	check("이베리아는 시에스타", has(L.agenda(L.profile(5, "merchant", "iberia", false), times, 0, 0), "시에스타(낮잠)"))
+	check("오스만은 기도 시간", has(L.agenda(L.profile(5, "merchant", "ottoman", false), times, 0, 0), "기도 시간"))
+	check("영국은 티타임", has(L.agenda(L.profile(5, "merchant", "britain", false), times, 0, 0), "티타임"))
+	check("조선은 새참", has(L.agenda(L.profile(5, "farmer", "korea", false), times, 0, 0), "새참"))
+	local p = L.profile(77, "farmer", "north", true)
+	local cnt = { birthday = 0, sick = 0, payday = 0 }
+	for d = 0, 200 do
+		local rows, ev = L.agenda(p, times, d % 7, d)
+		if ev then cnt[ev] += 1 end
+		if ev == "sick" then
+			local away = false
+			for _, r in rows do
+				if r.stop ~= "home" then away = true end
+			end
+			if away then check("몸살 난 날은 집에만", false, d) end
+		end
+		if ev == "birthday" then check("생일엔 잔치", has(rows, "생일 잔치"), d) end
+	end
+	check("생일은 가끔(200일에 2~8번)", cnt.birthday >= 2 and cnt.birthday <= 8, cnt.birthday)
+	check("몸살은 드물게", cnt.sick >= 1 and cnt.sick <= 20, cnt.sick)
+	check("품삯 날은 매주", cnt.payday >= 20, cnt.payday)
+	check("일과표 글", string.find(L.agendaText(L.agenda(p, times, 0, 0)), "05:", 1, true) ~= nil)
+	check("다음 일정", L.nextOf(L.agenda(p, times, 0, 0), 9) ~= nil)
+	check("세부 칸 동작은 그대로 쓰인다", L.kindsFor("work", kinds, { kinds = { "net" } })[1] == "net")
+end
+
 print(string.format("주민 생활 테스트: 통과 %d, 실패 %d", passed, failed))
 if failed > 0 then error("주민 생활 테스트 실패") end
