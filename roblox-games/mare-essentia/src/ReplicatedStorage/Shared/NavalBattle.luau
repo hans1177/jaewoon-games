@@ -16,6 +16,7 @@ local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
 local CardSymbols = require(script.Parent:WaitForChild("CardSymbols"))
 local Combat = require(script.Parent:WaitForChild("Combat"))
+local BossDefs = require(script.Parent:WaitForChild("Bosses"))
 local SeaAreas = require(script.Parent:WaitForChild("SeaAreas"))
 
 local NavalBattle = {}
@@ -225,9 +226,9 @@ local function part(parent, size, cf, color, material, shape)
 	return p
 end
 
-local function placeShip(parent, asset, at, length, yaw, tint)
+local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-	local group = lib and lib:FindFirstChild("Naval")
+	local group = lib and lib:FindFirstChild(assetGroup or "Naval")
 	local tpl = group and group:FindFirstChild(asset)
 	-- [등록된 36척 V5] 원본 로딩이 지연되면 이전 실제 선체를 사용하고, 흰 도형 임시배로 바꾸지 않는다.
 	local v5ShipId = string.match(asset, "^(.-)%-v5%-mobile$") or string.match(asset, "^(.-)%-v5$")
@@ -324,6 +325,15 @@ local function placeShip(parent, asset, at, length, yaw, tint)
 			return m
 		end
 		m:Destroy()
+	end
+	if assetGroup then
+		-- 요새는 등록 원본만 사용한다. 로딩 실패를 가짜 배/도형으로 숨기지 않는다.
+		local missing = Instance.new("Model")
+		missing.Name = "MissingRegisteredFort"
+		missing.WorldPivot = CFrame.new(at)
+		missing.Parent = parent
+		parent:SetAttribute("NavalFortAssetMissing", true)
+		return missing
 	end
 	-- 모델이 없으면 간단한 도형 배
 	local m = Instance.new("Model")
@@ -1031,16 +1041,16 @@ function NavalBattle.play(opts)
 	end)
 	-- [36척 해전 실물] 선박 구매·저장 ID를 유지하면서 등록된 V5 모델만 우선 수입한다.
 	-- 터치 기기에서는 경량판을, 미등록 모델은 기존 원본을 그대로 사용한다.
-	local function newShip(asset, length, pos, theta, tint, shipId)
+	local function newShip(asset, length, pos, theta, tint, shipId, assetGroup)
 		if shipId and AssetIds["Naval/" .. shipId .. "-v5"] then
 			local light = shipId .. "-v5-mobile"
 			asset = if MOBILE_VFX and AssetIds["Naval/" .. light] then light else shipId .. "-v5"
 		end
-		local m = placeShip(folder, asset, ORIGIN + pos, length, 0, tint)
+		local m = placeShip(folder, asset, ORIGIN + pos, length, 0, tint, assetGroup)
 		local base = m:GetPivot()
 		local rot = base - base.Position
 		local wakeAnchor, wakeFoam
-		if not opts.cardOnly and wakeCount < (if MOBILE_VFX then 2 else 6) then
+		if not assetGroup and not opts.cardOnly and wakeCount < (if MOBILE_VFX then 2 else 6) then
 			wakeAnchor = Instance.new("Attachment")
 			wakeAnchor.Name = "NavalSternFoam"
 			wakeAnchor.WorldCFrame = CFrame.new(ORIGIN + pos)
@@ -1082,10 +1092,13 @@ function NavalBattle.play(opts)
 	local enemyDef = not opts.isBoss and opts.enemyShipId and ShipDefs.Ships[opts.enemyShipId]
 	local enemyAsset = if opts.isBoss then "ship-pirate-large" elseif enemyDef then PLAYER_SHIP[opts.enemyShipId] or "ship-medium" else "ship-pirate-medium"
 	local enemyLength = if opts.isBoss then 54 elseif enemyDef then math.clamp(24 + enemyDef.hull * 0.08, 30, 54) else 40
-	local foe = newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
+	local foe = if opts.enemyKind == "fort" then newShip("fortress", 68, Vector3.new(80, 0, -50), math.pi, nil, nil, "Castle") elseif opts.bossId == "ghost_ship" then newShip("ship-ghost", enemyLength, Vector3.new(80, 0, -50), math.pi, nil, "flying_dutchman") else newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
+	if opts.escort then
+		opts.escort.ship = newShip(PLAYER_SHIP[opts.escort.shipId] or "ship-medium", 38, me.pos + Vector3.new(-45, 0, 28), 0, nil, opts.escort.shipId)
+	end
 	-- 해적 호위선: 연출용 (싸움 결과에는 영향 없음)
 	local escorts = {}
-	local escortCount = if opts.isBoss or opts.cardOnly then 0 else 2
+	local escortCount = if opts.isBoss or opts.cardOnly or opts.enemyKind == "fort" then 0 else 2
 	for i = 1, escortCount do
 		local e = newShip("ship-pirate-small", 28, Vector3.new(80 + i * 40, 0, -70 + i * 80), math.pi + (i - 1.5) * 0.4)
 		e.speed = 5
@@ -1229,6 +1242,35 @@ function NavalBattle.play(opts)
 	end
 	local meFill, mePct, meName = bar("L", "우리 배")
 	local foeFill, foePct = bar("R", opts.enemyName or "해적선")
+	if opts.bossId and BossDefs.Patterns[opts.bossId] then
+		foe.bossPhase = 1
+		foe.patterns = BossDefs.Patterns[opts.bossId]
+		for _, threshold in { 0.15, 0.40, 0.70 } do
+			local tick = Instance.new("Frame")
+			tick.Size = UDim2.new(0, 2, 1, 0)
+			tick.Position = UDim2.fromScale(threshold, 0)
+			tick.BackgroundColor3 = Color3.fromRGB(255, 220, 145)
+			tick.BorderSizePixel = 0
+			tick.ZIndex = 6
+			tick.Parent = foeFill.Parent
+		end
+		foe.phaseLabel = label(gui, "1단계 · " .. foe.patterns[1].name, 18, Color3.fromRGB(255, 218, 142), true)
+		foe.phaseLabel.AnchorPoint = Vector2.new(0.5, 0)
+		foe.phaseLabel.Position = UDim2.new(0.5, 0, 0, 80)
+		foe.phaseLabel.Size = UDim2.fromOffset(math.min(300, battleViewport.X - 32), 28)
+		foe.phaseLabel.ZIndex = 25
+		gui:SetAttribute("NavalBossPhase", 1)
+	end
+	if opts.escort then
+		local e = opts.escort
+		e.label = label(gui, string.format("상선 보호 %d/%d", e.hull, e.maxHull), 18, Color3.fromRGB(160, 235, 190), true)
+		e.label.AnchorPoint = Vector2.new(0.5, 0)
+		e.label.Position = UDim2.new(0.5, 0, 0, 80)
+		e.label.Size = UDim2.fromOffset(math.min(240, battleViewport.X - 32), 26)
+		e.label.BackgroundColor3 = Color3.fromRGB(24, 35, 39)
+		e.label.BackgroundTransparency = 0.2
+		e.label.ZIndex = 25
+	end
 	-- [함선 버프 표시] 기함 내구 막대의 아래쪽 3픽셀을 실제 스킬 남은 시간 표시로 쓴다.
 	local buffFill = Instance.new("Frame")
 	buffFill.Name = "ShipSkillBuffProgress"
@@ -4878,8 +4920,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end
 
 	-- 적 포탄 낙하 경고: 바다 위 붉은 원. 포탄이 떨어질 때 원 밖에 있으면 "회피"로 콤보가 쌓인다.
-	local function warnRing(center, onLand)
-		local ring = part(folder, Vector3.new(0.4, 26, 26), CFrame.new(ORIGIN + center + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(235, 60, 50), Enum.Material.Neon, Enum.PartType.Cylinder)
+	local function warnRing(center, onLand, bossRadius)
+		local diameter = if bossRadius then bossRadius * 2 else 26
+		local ring = part(folder, Vector3.new(0.4, diameter, diameter), CFrame.new(ORIGIN + center + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(235, 60, 50), Enum.Material.Neon, Enum.PartType.Cylinder)
 		ring.Transparency = 0.45
 		local t0 = os.clock()
 		local conn
@@ -4892,7 +4935,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				return
 			end
 			ring.Transparency = 0.45 + k * 0.5
-			ring.Size = Vector3.new(0.4, 26 - k * 8, 26 - k * 8)
+			ring.Size = if bossRadius then Vector3.new(0.4, diameter, diameter) else Vector3.new(0.4, 26 - k * 8, 26 - k * 8)
 		end)
 		conns[conn] = conn
 		local timer = task.delay(0.9, function()
@@ -4901,6 +4944,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				return
 			end
 			local radius = if os.clock() < skillUntil.evade then 11 else 20
+			if bossRadius then radius *= bossRadius / 20 end
 			if onLand then
 				onLand((me.pos - center).Magnitude <= radius)
 			end
@@ -6271,7 +6315,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			Sfx.play("sfx_boarding_slash", 0.46, 1)
 			FX.boarding()
 		else
-			subtitle.Text = if w == "a" then "적선이 침몰한다!" elseif w == "b" then "우리 배가 가라앉는다..." else "서로 물러났다."
+			subtitle.Text = if w == "a" and opts.enemyKind == "fort" then "해안 요새 포대 파괴!" elseif w == "a" then "적선이 침몰한다!" elseif w == "b" then "우리 배가 가라앉는다..." else "서로 물러났다."
 		end
 	end
 	local function rtDamage(toPlayer, amount)
@@ -6310,6 +6354,17 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			rt.foeHull = math.max(0, rt.foeHull - amount)
 			rt.foeCrew = math.max(1, rt.foeCrew - amount * 0.06)
 			foeHp = rt.foeHull / rt.foeMax
+			if foe.patterns and rt.foeHull > 0 then
+				local stage = BossDefs.phase(foeHp)
+				if stage > foe.bossPhase then
+					foe.bossPhase = stage
+					foe.phaseLabel.Text = string.format("%d단계 · %s", stage, foe.patterns[stage].name)
+					gui:SetAttribute("NavalBossPhase", stage)
+					nextFoeFire = math.max(nextFoeFire, os.clock() + 0.5)
+					popText(string.format("%d단계 돌입!", stage), Color3.fromRGB(255, 195, 105))
+					Sfx.play("sfx_horn", 0.55, 0.8)
+				end
+			end
 			gui:SetAttribute("NavalFoeHull", rt.foeHull) -- [검증용 읽기 전용] 피해 계산 불변
 			if rt.hits % 3 == 1 then CH.flash("cannon") end
 		end
@@ -6353,7 +6408,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			-- [화면 기준 조타] 카메라가 접현/침몰 시 반대쪽으로 돌아가도 스틱 우측은 화면 우측 선회.
 			local rightTurn = Vector3.new(-math.sin(me.theta), 0, math.cos(me.theta))
 			local turnSign = if rightTurn:Dot(cam.CFrame.RightVector) < -0.05 then -1 else 1
-			me.theta += steerDir * turnSign * (if now < skillUntil.evade then 2.6 else 1.5) * dt
+			me.theta += steerDir * turnSign * (if now < skillUntil.evade then 2.6 else 1.5) * dt * (if now < (me.bossConfusedUntil or 0) then -1 else 1)
 			-- [접현 돌진] 수동 조타 중에는 그 방향 우선. 자동 조타일 때만 실제 적선으로 선수를 향한다.
 			if now < skillUntil.dash and phase == "duel" and steerDir == 0 then
 				local approach = foe.pos - me.pos
@@ -6403,8 +6458,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			sailLabel.Text = if battleViewport.X < 480 then (if wf > 1.12 then "순풍" elseif wf < 0.88 then "맞바람" else "옆바람")
 				else (if wf > 1.12 then "⛵ 순풍 — 속도 증가" elseif wf < 0.88 then "⛵ 맞바람 — 속도 감소" else "⛵ 옆바람")
 			sailLabel.TextColor3 = if wf > 1.12 then Color3.fromRGB(130, 235, 150) elseif wf < 0.88 then Color3.fromRGB(240, 150, 130) else Color3.fromRGB(150, 220, 255)
+			if now < (me.bossSlowUntil or 0) then me.speed *= 0.65 end
 			if cardBusy then me.speed = 0 end
 			me.pos += forward(me.theta) * me.speed * dt
+			if rt and not rt.ended and now < (me.bossPullUntil or 0) then
+				local pull = foe.pos - me.pos
+				if pull.Magnitude > 40 then me.pos += pull.Unit * math.min(8 * dt, pull.Magnitude - 40) end
+			end
 			-- [맵 아이템] 이동 직후 충돌을 계산해 터치·키보드 모두 접근만으로 획득한다.
 			FX.itemsStep(now)
 			-- 아군 함선은 기함 옆 대형 자리를 향해 따라간다
@@ -6417,16 +6477,24 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				al.pos += forward(al.theta) * al.speed * dt
 			end
 
+			if opts.escort and opts.escort.hull > 0 then
+				local sh = opts.escort.ship
+				local slot = me.pos + CFrame.Angles(0, -me.theta, 0):VectorToWorldSpace(Vector3.new(-45, 0, 28))
+				local dv = slot - sh.pos
+				if dv.Magnitude > 1 then steerToward(sh, math.atan2(dv.Z, dv.X), dt, 1.5) end
+				sh.speed = math.min(18, dv.Magnitude * 1.1)
+				sh.pos += forward(sh.theta) * sh.speed * dt
+			end
 			-- 적선: 우리 배와 거리를 유지하며 옆면을 대려고 맴돈다
 			local toMe = me.pos - foe.pos
 			local dist = toMe.Magnitude
 			local bearing = math.atan2(toMe.Z, toMe.X)
 			local preferred = if opts.enemyKind == "pirate" then 66 elseif opts.enemyKind == "smuggler" then 108 elseif opts.enemyKind == "supply" then 96 elseif opts.enemyKind == "warship" then 112 else 88
 			local want = bearing + (if dist > preferred then 0.15 elseif dist < preferred - 36 then -1.9 else 1.45)
-			steerToward(foe, want, dt, 1.1)
+			if opts.enemyKind ~= "fort" then steerToward(foe, want, dt, 1.1) end
 			local speedScale = if opts.enemyKind and opts.sim and opts.sim.foe then opts.sim.foe.speed / 7 else 1
 			foe.speed = (if dist > preferred then 17 else 11) * speedScale * windFactor(foe.theta)
-			if cardBusy then foe.speed = 0 end
+			if cardBusy or opts.enemyKind == "fort" then foe.speed = 0 end
 			foe.pos += forward(foe.theta) * foe.speed * dt
 			if phase == "board" and not (rt and rt.sunk) then
 				-- 접현: 서로 가까이 붙는다
@@ -6488,6 +6556,18 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local d = (foe.pos - me.pos).Magnitude
 				if d < 45 then CH.flash("melee") end
 				if RT and not rt.ended then
+					if opts.escort then
+						local e = opts.escort
+						local hp = Combat.escortHull(now - rt.start)
+						if hp < e.hull then
+							e.hull = hp
+							e.ship.hp = hp / e.maxHull
+							e.label.Text = string.format("상선 보호 %d/%d", hp, e.maxHull)
+							e.label.TextColor3 = if hp <= 40 then Color3.fromRGB(255, 120, 95) else Color3.fromRGB(160, 235, 190)
+							shoot(foe.pos, e.ship.pos, nil)
+							if hp == 0 then rtFinish("draw", "stalemate"); subtitle.Text = "호위 상선 침몰! 작전 실패" end
+						end
+					end
 					-- 내 포격: 사정거리 안에서 배의 옆면이 적선을 향할 때 나간다. 적이 움직인 만큼 빗나갈 수 있다.
 					local fwdv = forward(me.theta)
 					local toFoe = foe.pos - me.pos
@@ -6544,8 +6624,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 					-- 적의 포격: 낙하 지점에 붉은 원이 뜨고, 그 안에 있으면 맞는다
 					if d < 105 and now >= nextFoeFire then
-						nextFoeFire = now + 2.6
-						local ringC = me.pos + forward(me.theta) * me.speed * 0.9
+						local attackPhase = foe.bossPhase
+						local pattern = foe.patterns and foe.patterns[attackPhase]
+						nextFoeFire = now + (if pattern then pattern.interval else 2.6)
+						local ringC = me.pos + forward(me.theta) * me.speed * (if pattern then pattern.lead else 0.9)
+						if pattern then
+							gui:SetAttribute("NavalBossSkill", pattern.name)
+							popText(pattern.name .. "!", Color3.fromRGB(255, 150, 105))
+						end
 						local foeBase = opts.sim.foe.cannons * 1.6 * opts.sim.foe.cannonMult * (0.85 + 0.3 * math.random()) * Combat.SIM.volley
 						warnRing(ringC, function(hit)
 							if rt.ended then
@@ -6554,8 +6640,23 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							if hit then
 								shake = 1.6
 								rtDamage(true, foeBase)
+								if pattern and not rt.ended and os.clock() >= skillUntil.guard then
+									local hitAt = os.clock()
+									if opts.bossId == "kraken" and attackPhase == 3 then
+										me.bossPullUntil = hitAt + 2
+										popText("소용돌이 끌림", Color3.fromRGB(130, 210, 255))
+									elseif opts.bossId == "kraken" and attackPhase == 4 then
+										FX.smoke(ORIGIN + me.pos + Vector3.new(0, 3, 0), 2, 3, true)
+									elseif opts.bossId == "sea_serpent" and attackPhase == 2 then
+										me.bossSlowUntil = hitAt + 2
+										popText("휘감기 · 감속", Color3.fromRGB(130, 210, 255))
+									elseif opts.bossId == "siren" and attackPhase == 2 then
+										me.bossConfusedUntil = hitAt + 2
+										popText("혼란 · 조타 반전 2초", Color3.fromRGB(255, 170, 220))
+									end
+								end
 							end
-						end)
+						end, pattern and pattern.radius)
 						shoot(foe.pos, ringC, nil)
 					end
 					-- 맞닿아 있으면 접현, 너무 오래 끌면 서로 물러난다
@@ -6564,7 +6665,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					else
 						rt.contact = math.max(0, rt.contact - dt)
 					end
-					if rt.contact >= 1.2 then
+					if rt.contact >= 1.2 and opts.enemyKind ~= "fort" then
 						rtBoard()
 					elseif now - rt.start > 200 then
 						rtFinish("draw", "stalemate")
@@ -6803,7 +6904,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local reason = FX.outcomeReason or opts.reason or ""
 					local captured = reason == "boarded" or reason == "surrender" or reason == "fled"
 						or reason == "escaped" or reason == "stalemate" or opts.card ~= nil or opts.cardOnly
-					if loser and not captured then
+					if loser and not captured and not (loser == "foe" and opts.enemyKind == "fort") then
 						-- [상태 기반 침몰] 실제 패배함의 함종 크기·피격횟수·돛대 손상에 따라 다섯 장면을 분기한다.
 						local sunk = if loser == "me" then me else foe
 						local modes = { "bow", "stern", "capsize", "fire", "mast" }
@@ -6819,7 +6920,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						sinkStart = now
 						Sfx.play("sfx_naval_sink", 0.64 + math.min(sunk.length / 200, 0.2), if sunk.length > 45 then 0.77 else 0.95, "sfx_splash")
 					end
-					banner.Text = if opts.winner == "a" and opts.isBoss then "신화 보스 격파!" elseif opts.winner == "a" then "승리!" elseif opts.winner == "b" then "패배..." else "물러났다"
+					banner.Text = if opts.winner == "a" and opts.enemyKind == "fort" then "요새 포대 파괴!" elseif opts.winner == "a" and opts.isBoss then "신화 보스 격파!" elseif opts.winner == "a" then "승리!" elseif opts.winner == "b" then "패배..." else "물러났다"
 					CH.flash("medic")
 					banner.TextColor3 = if opts.winner == "a" then Color3.fromRGB(255, 214, 120) elseif opts.winner == "b" then Color3.fromRGB(230, 110, 100) else Color3.fromRGB(220, 220, 230)
 					banner.TextTransparency = 0
@@ -6948,7 +7049,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- 손상 연출: 체력이 줄수록 연기, 더 줄면 불길이 오른다
 		for _, side in { { me, meHp, loser == "me" }, { foe, foeHp, loser == "foe" } } do
 			local sh, hp = side[1] :: any, side[2] :: number
-			if not side[3] and hp < 0.5 and not sh.dismasted then
+			if not side[3] and hp < 0.5 and not sh.dismasted and not (sh == foe and opts.enemyKind == "fort") then
 				dismast(sh)
 				popText(if sh == me then "돛대가 부러졌다!" else "적선의 돛대가 부러졌다!", if sh == me then Color3.fromRGB(255, 130, 110) else Color3.fromRGB(255, 226, 120))
 			end
@@ -6958,7 +7059,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			-- [함대 파도] 같은 프레임의 해역 날씨를 모든 함선에 공유한다.
 			local seaMood = if opts.cardOnly then "card" else (folder:GetAttribute("NavalWeatherMode") or "clear")
 			poseShip(me, now, meSink, seaMood)
-			poseShip(foe, now, foeSink, seaMood)
+			if opts.enemyKind ~= "fort" then poseShip(foe, now, foeSink, seaMood) end
+			if opts.escort then poseShip(opts.escort.ship, now, if opts.escort.hull <= 0 then { k = 1, side = 1 } else nil, seaMood) end
 			updateCrews(now)
 			for _, e in escorts do
 				poseShip(e, now, nil, seaMood)
