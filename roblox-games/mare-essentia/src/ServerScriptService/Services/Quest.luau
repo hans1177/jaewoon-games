@@ -21,6 +21,7 @@ return function(D, S)
 	end
 
 	local function isAuto(quest)
+		if quest.starterGiver then return false end -- 담당자의 의뢰를 먼저 받아야 한다.
 		-- 이야기 전투는 현재 장의 작전·대결을 시작해야 진행된다.
 		if quest.chapter and (quest.kind == "war_clear" or quest.kind == "duel_leader") then return false end
 		return AUTO_KINDS[quest.kind] == true
@@ -44,6 +45,22 @@ return function(D, S)
 		end
 		if quest.kind == "deliver" then
 			return a.delivered
+		elseif quest.kind == "starter_fame" then
+			return state.fame or 0
+		elseif quest.kind == "starter_explore" then
+			return state.stats.explored or 0
+		elseif quest.kind == "starter_crew" then
+			return #state.companions
+		elseif quest.kind == "starter_station" then
+			local n = 0
+			for _, cid in state.stations or {} do if table.find(state.companions, cid) then n += 1 end end
+			return n
+		elseif quest.kind == "starter_cargo" then
+			local n = 0
+			for _, qty in state.cargo or {} do n += math.max(0, qty) end
+			return n
+		elseif quest.kind == "starter_profit" then
+			return state.stats.tradeFun and state.stats.tradeFun.profit or 0
 		elseif quest.kind == "discover" then
 			return S.State.countDiscovered(state)
 		elseif quest.kind == "discover_card" then
@@ -148,7 +165,7 @@ return function(D, S)
 
 	-- 수락 전이어도 지금 상태로 진행도를 본다 (자동 보고 퀘스트 표시용)
 	local function progressAny(state, quest)
-		if quest.chapter and not isAuto(quest) and not state.quests.active[quest.id] then return 0 end
+		if (quest.starterGiver or (quest.chapter and not isAuto(quest))) and not state.quests.active[quest.id] then return 0 end
 		return progressWith(state, quest, state.quests.active[quest.id] or { delivered = 0, baseWins = state.stats.battlesWon })
 	end
 
@@ -162,6 +179,9 @@ return function(D, S)
 
 	-- 동료 전용 퀘스트는 호감도가 모자라면 아직 보이지 않는다
 	local function visible(state, quest)
+		-- 기존 서막을 이미 마친 선장에게 새 입문 의뢰를 강제하지 않는다. 시작한 갈래는 계속 진행한다.
+		if quest.starterGiver and not quest.after and not state.quests.active[quest.id]
+			and state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] then return false end
 		-- [지역 탐험] 신규 현장 의뢰는 지정된 항구에서만 보여 주고 자동 완료한다.
 		-- 기존 퀘스트와 이미 저장된 도감·완료 기록에는 영향을 주지 않는다.
 		if quest.exploreSite and not quest.chapter and quest.portId ~= state.portId then return false end
@@ -211,6 +231,11 @@ return function(D, S)
 			return false, string.format("동시에 %d개까지만 받을 수 있어요", MAX_ACTIVE)
 		end
 		acceptRecord(state, quest)
+		if quest.starterGiver then
+			local hook = D.Quests.Story(quest)
+			state._scenes = state._scenes or {}
+			table.insert(state._scenes, sceneMeta({ kind = "start", name = quest.name, text = hook, summary = quest.summary }, quest))
+		end
 		return true, "퀘스트 수락: " .. quest.name
 	end
 
@@ -360,7 +385,7 @@ return function(D, S)
 		end
 		local pick = nil
 		for _, quest in D.Quests.Quests do
-			if not state.quests.done[quest.id] and not state.quests.active[quest.id] and not isAuto(quest) and visible(state, quest)
+			if not state.quests.done[quest.id] and not state.quests.active[quest.id] and not quest.starterGiver and not isAuto(quest) and visible(state, quest)
 				and (quest.kind ~= "deliver" or quest.portId == state.portId) then
 				if quest.companionId then
 					if quest.companionId == personId then
