@@ -1,5 +1,25 @@
 {
   "version": 1,
   "branch": "vibe2-work-locks",
-  "locks": []
+  "locks": [
+    {
+      "id": "wl-16tw32v",
+      "worker": "vibe2",
+      "taskId": "recovery-recovery-404e23d9785ce33e8e93",
+      "gameId": "mare-essentia",
+      "files": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau"
+      ],
+      "baseSha": "36cd59f078522218e7f595d0325db81ce3aed40d",
+      "runId": "46250255585",
+      "runAttempt": "1",
+      "acquiredAt": "2026-11-29T10:08:25.663Z",
+      "expiresAt": "2026-11-29T10:53:25.663Z",
+      "status": "active",
+      "evidence": [
+        "compiled-central-work-contract",
+        "change-set:recovery-recovery-404e23d9785ce33e8e93"
+      ]
+    }
+  ]
 }
