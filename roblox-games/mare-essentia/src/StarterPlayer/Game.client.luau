@@ -10977,7 +10977,7 @@ function H.showCardDetail(card)
 				local txt = mkLabel(body, sec.body, 15, ink, false, 41 + i * 2)
 				txt.Visible = open
 				local function sync()
-					head.Text = (if txt.Visible then "▾ " else "▸ ") .. sec.title
+					head.Text = (if txt.Visible then "- " else "+ ") .. sec.title -- ▸ 는 글꼴에 없어 네모(2026-11-29 촬영)
 				end
 				sync()
 				head.Activated:Connect(function()
@@ -11014,7 +11014,7 @@ function H.showCardDetail(card)
 					quizLay.SortOrder = Enum.SortOrder.LayoutOrder
 					quizLay.Parent = quizBox
 					local function syncQuizHead()
-						quizHead.Text = (if quizBox.Visible then "▾ " else "▸ ") .. string.format("읽기 퀴즈 (+%d코인 · 명성 +%d, 카드당 한 번)", reward.coins, reward.fame)
+						quizHead.Text = (if quizBox.Visible then "- " else "+ ") .. string.format("읽기 퀴즈 (+%d코인 · 명성 +%d, 카드당 한 번)", reward.coins, reward.fame)
 					end
 					syncQuizHead()
 					quizHead.Activated:Connect(function()
