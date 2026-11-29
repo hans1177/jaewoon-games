@@ -408,11 +408,20 @@ return function(D, S)
 		local newSeat, placed = {}, {}
 		for _, id in state.companions do
 			local want = Sp.CompanionStation[id]
-			if want and newSeat[want] == nil then
-				newSeat[want] = id
-				placed[id] = true
+			if want then
+				local incumbent = newSeat[want]
+				local duty = dutyInfo(state, id)
+				local other = incumbent and dutyInfo(state, incumbent)
+				-- 같은 직책: 실제 해전 효과 우선, 동률이면 친밀도, 다시 동률이면 기존 적합 배치 유지.
+				local better = not incumbent or (duty and other and duty.rate > other.rate)
+				if incumbent and duty and other and duty.rate == other.rate then
+					local a, b = affinityOf(state, id), affinityOf(state, incumbent)
+					better = a > b or (a == b and state.stations[want] == id)
+				end
+				if better then newSeat[want] = id end
 			end
 		end
+		for _, id in newSeat do placed[id] = true end
 		for _, id in state.companions do
 			if not placed[id] then
 				for _, st in Sp.Stations do
@@ -493,7 +502,12 @@ return function(D, S)
 	local function stationPreview(state, id, station)
 		local trial = table.clone(state)
 		trial.stations = table.clone(state.stations)
-		local ok = handlers.Station(trial, { companionId = id, station = station })
+		local ok
+		if id == nil and station == nil then
+			ok = handlers.AutoStations(trial)
+		else
+			ok = handlers.Station(trial, { companionId = id, station = station })
+		end
 		if not ok then return nil end
 		local before, after = fleetPassive(state), fleetPassive(trial)
 		local changes = {}
@@ -509,7 +523,7 @@ return function(D, S)
 			end
 		end
 		table.sort(changes, function(a, b) return a.label < b.label end)
-		return changes
+		return changes, trial.stations
 	end
 
 	-- 동료와 대화: 하루에 한 번 호감도 +2. 호감 단계에 따라 다른 이야기를 한다.
