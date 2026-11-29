@@ -402975,11 +402975,145 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_b91e3822ccb3ff6c4c3a68cf",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-16100",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "0e8efe23af90a47e51e8ac0a526693f961d9a6f6",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 16100,
+        "baseBranch": "main",
+        "headBranch": "mare-boss-face-surface",
+        "baseSha": "0e8efe23af90a47e51e8ac0a526693f961d9a6f6",
+        "headSha": "186618655ded69f0a4fe0becec9d642771b1f4a2",
+        "mergeCommitSha": "986d8bd2376b04d4cb75041e3b1cbba1f1ab4334",
+        "mergedAt": "2026-11-29T13:49:38Z",
+        "authorLogin": "hans1177",
+        "titleHash": "22a5ccbda5034087ece561df22cb5ff321193bda8b66d3f3eff7220345b93bca",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-boss-face-surface",
+        "candidateSha": "186618655ded69f0a4fe0becec9d642771b1f4a2"
+      },
+      "changeStats": {
+        "changedFileCount": 12,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 409,
+        "deletedLineCount": 49,
+        "changedFiles": [
+          "AGENTS.md",
+          "qa/vibe-engine-v10.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/boss_bandit_armor.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/boss_bandit_armor.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/boss_looter_armor.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/boss_looter_armor.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/boss_male_weathered_head.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/boss_male_weathered_head.glb.license.json",
+          "tools/devloop/false_alarms.json",
+          "tools/devloop/studio_report.py",
+          "tools/devloop/vibe_check.py"
+        ],
+        "codingRelevantFiles": [
+          "qa/vibe-engine-v10.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/boss_bandit_armor.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/boss_looter_armor.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/boss_male_weathered_head.glb.license.json",
+          "tools/devloop/false_alarms.json",
+          "tools/devloop/studio_report.py",
+          "tools/devloop/vibe_check.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:16100",
+        "merge-commit:986d8bd2376b04d4cb75041e3b1cbba1f1ab4334",
+        "base-main:0e8efe23af90a47e51e8ac0a526693f961d9a6f6"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3144
+    "total": 3145
   }
 }
