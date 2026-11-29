@@ -215,7 +215,7 @@ test('항해·연구 선택과 상세를 분리하고 실제 서버 행동을 �
     assert.match(body, /list\.Visible = wide or selected == nil/);
     assert.match(body, /detail\.Visible = wide or selected ~= nil/);
     const detailWidth = prefix === 'Route' ? '0.57' : '0.60';
-    assert.ok(body.includes('footer.Size = UDim2.new(if wide then '+detailWidth+' else 1, if wide then -5 else 0, 0, 54)'));
+    assert.ok(body.includes('footer.Size = UDim2.new(if wide then '+detailWidth+' else 1, if wide then -5 else 0, 0, actionHeight)'));
     assert.match(body, /root\.Destroying:Connect\(function\(\) resize:Disconnect\(\)(?:; navResize:Disconnect\(\))? end\)/);
     assert.match(body, /bookmark\.Name = "SelectedBookmark"/);
     assert.match(body, /ReducedMotionEnabled/);
@@ -1457,5 +1457,30 @@ test('공통 메뉴 선택은 금색 실행과 구분하고 원화가 없을 때
   const marker=active&&selected===true;
   assert.equal(marker,active&&selected===true);
   if(gold&&selected===undefined) assert.equal(marker,false);
+ }
+});
+
+
+test('좁은 모바일 장부는 목록 복귀와 실행 버튼을 분리하고 상세 스크롤 영역을 확보한다',()=>{
+ const route=game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
+ const tech=game.split('function RENDERERS.tech()')[1].split('function RENDERERS.quest()')[0];
+ for(const [body,action] of [[route,'depart'],[tech,'action']]){
+  for(const key of ['local stackActions = not wide and root.AbsoluteSize.X < 264 and '+action+' ~= nil','local actionHeight = if stackActions then 114 else 54','-actionHeight - 10','if stackActions then UDim2.fromOffset(0, 60)','if stackActions then UDim2.new(1, 0, 0, 54)','math.max(if content.AbsoluteSize.X < 270 then 240 else 180']) assert.ok(body.includes(key),key);
+ }
+ assert.ok(route.includes('end, true, H.routeSort == mode[2])'));
+ assert.ok(tech.includes('end, true, H.techFilter == spec[2])'));
+ const grid=game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
+ for(const key of ['cardLayout.firstButton = b','for _, button in { cardLayout.firstButton, cardLayout.secondButton } do','caption.TextScaled = true','limit.MinTextSize = 17','limit.MaxTextSize = button.TextSize']) assert.ok(grid.includes(key),key);
+ for(const width of [120,160,220,263,264,320,375,568,639,640,832]) for(const hasAction of [false,true]){
+  const wide=width>=640, stack=!wide&&width<264&&hasAction;
+  const footer=stack?114:54;
+  const height=width<264?240:180;
+  assert.ok(height-footer-10>=106);
+  if(!wide&&hasAction){
+   const back=stack?width:width*.38-4, action=stack?width:width*.62-4;
+   assert.ok(back>=44&&action>=44);
+   if(stack) assert.ok(60+54<=footer);
+   else assert.ok(back+8+action<=width+.00001);
+  }
  }
 });
