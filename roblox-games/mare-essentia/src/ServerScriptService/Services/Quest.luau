@@ -63,9 +63,8 @@ return function(D, S)
 			end
 			return 0
 		elseif quest.kind == "starter_support" then
-			for _, id in state.loadout or {} do
-				local skill = D.Skills.Skills[id]
-				if skill and skill.grantedBy and table.find(state.companions, skill.grantedBy) and not S.Battle.skillBlock(state, skill) then return 1 end
+			for station, id in state.stations or {} do
+				if D.Specialties.CompanionStation[id] == station and table.find(state.companions, id) then return 1 end
 			end
 			return 0
 		elseif quest.kind == "starter_mastery" then
