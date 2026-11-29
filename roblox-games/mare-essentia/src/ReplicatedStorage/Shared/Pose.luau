@@ -2487,7 +2487,10 @@ function Pose.work(model, kind, t, moving)
 		set(m.leftArm, A(-0.22, 0, 0.12)); set(m.rightArm, A(-0.22, 0, -0.12))
 	elseif kind == "drink" then
 		-- 선술집 손님: 천천히 잔을 입에 가져가는 몸짓.
-		local s = (math.sin(t * 1.5) + 1) * 0.5
+		-- 잔을 올리고 잠깐 머문 뒤 내리는 한 모금. 기존 손·소품 범위 유지.
+		local phase = (t % 3.6) / 3.6
+		local x = if phase < 0.28 then phase / 0.28 elseif phase < 0.54 then 1 elseif phase < 0.82 then (0.82 - phase) / 0.28 else 0
+		local s = x * x * (3 - 2 * x)
 		set(m.rightArm, A(-0.65 - s * 1.15, 0, -0.16))
 		set(m.rightElbow, A(-0.8 - s * 0.65, 0, 0))
 		set(m.leftArm, A(-0.35, 0, 0.16)); set(m.neck, A(-s * 0.10, 0, 0))
@@ -2700,7 +2703,10 @@ function Pose.work(model, kind, t, moving)
 		set(m.neck, A(0.08, math.sin(t * 0.65) * 0.11, 0))
 		set(m.leftKnee, A(0, 0, 0))
 	elseif kind == "taste" then
-		local beat = math.sin(t * 1.5)
+		-- 한 입 가져가기 → 잠깐 머물기 → 손 내리기 → 씹는 시간.
+		local phase = (t % 4.2) / 4.2
+		local x = if phase < 0.24 then phase / 0.24 elseif phase < 0.42 then 1 elseif phase < 0.66 then (0.66 - phase) / 0.24 else 0
+		local beat = 2 * x * x * (3 - 2 * x) - 1
 		set(m.leftArm, A(0.65 + beat * 0.05, 0, 0.22))
 		set(m.rightArm, A(1.35 + beat * 0.5, 0, -0.22))
 		set(m.rightElbow, A(-1.25 + beat * 0.12, 0, 0))
