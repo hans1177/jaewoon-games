@@ -8612,7 +8612,7 @@ local function openTradeHall()
 			local ownedLine = mkLabel(row,
 				string.format("보유 %d개 · %s\n%s", g.owned, if g.lock then "구매 잠김" else "구매 가능 " .. tostring(budgetQty) .. "개", profitText), 16, if profit and profit < 0 then COLORS.red elseif profit and profit > 0 then Color3.fromRGB(38, 111, 60) else INK_SOFT, true)
 			ownedLine.Position = UDim2.fromOffset(8, 76)
-            ownedLine.Size = UDim2.new(1, if g.lock or (g.tag and g.tag ~= "") then -90 else -16, 0, 44)
+            ownedLine.Size = UDim2.new(1, -16, 0, 44)
             ownedLine.TextWrapped = true
             ownedLine.TextSize = 15
 			ownedLine.AutomaticSize = Enum.AutomaticSize.None
@@ -8620,14 +8620,14 @@ local function openTradeHall()
 			if g.lock or (g.tag and g.tag ~= "") then
 				local badge = Instance.new("TextLabel")
 				badge.Name = "TradeAccessBadge"
+				row.Size = UDim2.new(1, -8, 0, 160)
 				badge.Text = if g.lock then tostring(g.lock.tierName or "특산") .. " 잠김" else g.tag
-				badge.TextSize = 13
+				badge.TextSize = 15
 				badge.Font = Enum.Font.GothamBold
 				badge.TextColor3 = if g.lock then Color3.fromRGB(255, 235, 217) else INK
 				badge.BackgroundColor3 = if g.lock then Color3.fromRGB(126, 54, 42) elseif g.tag == "특산" then Color3.fromRGB(216, 197, 143) else Color3.fromRGB(236, 201, 139)
-				badge.Size = UDim2.fromOffset(76, 26)
-				badge.AnchorPoint = Vector2.new(1, 0)
-				badge.Position = UDim2.new(1, -6, 0, 82)
+				badge.Size = UDim2.new(1, -16, 0, 30)
+				badge.Position = UDim2.fromOffset(8, 124)
 				badge.TextTruncate = Enum.TextTruncate.AtEnd
 				corner(badge, 6)
 				badge.Parent = row
@@ -14184,6 +14184,12 @@ do
 		elseif pend.game == "cargo" then
 			hint.Text = "화물을 끌어 놓거나 선택 후 칸 터치. 회전·빼기로 빈칸 없이 채워!"
 			local pieces = pend.pieces or {}
+			local pieceColumns = math.clamp(math.floor((boxWidth - 30) / 64), 1, 5)
+			local pieceRows = math.ceil(#pieces / pieceColumns)
+			local controlsY = 190 + pieceRows * 68 + 4
+			local cargoHeight = math.max(stageHeight, controlsY + 50)
+			stage.Size = UDim2.new(1, -6, 0, cargoHeight)
+			scroll.CanvasSize = UDim2.fromOffset(0, cargoHeight)
 			local chosen, placed, rotated = 1, {}, {}
 			local cells, buttons, placedArt = {}, {}, {}
 			local UIS = game:GetService("UserInputService")
@@ -14215,7 +14221,7 @@ do
 					icon.Visible = pos ~= nil
 					if pos then
 						local w, ht = dims(i, pos.rot)
-						icon.Position = UDim2.new((pos.x - 1 + w / 2) / 4, 0, 0, 48 + (pos.y - 1) * 42 + ht * 21)
+						icon.Position = UDim2.new((pos.x - 1 + w / 2) / 4, 0, 0, 47 + (pos.y - 1) * 46 + ht * 23)
 					end
 				end
 				for i, b in buttons do
@@ -14241,15 +14247,15 @@ do
 			end
 			for y = 1, 3 do
 				for x = 1, 4 do
-					local b = mkButton(stage, "", COLORS.paper, UDim2.new(0.25, -4, 0, 40), function() place(x, y) end, true)
-					b.Position = UDim2.new((x - 1) / 4, 2, 0, 48 + (y - 1) * 42)
+					local b = mkButton(stage, "", COLORS.paper, UDim2.new(0.25, -4, 0, 44), function() place(x, y) end, true)
+					b.Position = UDim2.new((x - 1) / 4, 2, 0, 48 + (y - 1) * 46)
 					cells[(y - 1) * 4 + x] = b
 				end
 			end
 			for i in pieces do
-				local b = mkButton(stage, "", COLORS.paper, UDim2.new(0.2, -4, 0, 52), function() chosen = i; refresh() end, true)
-				b.Position = UDim2.new((i - 1) / 5, 2, 0, 178)
-				b.TextSize = 12
+				local b = mkButton(stage, "", COLORS.paper, UDim2.new(1 / pieceColumns, -4, 0, 64), function() chosen = i; refresh() end, true)
+				b.Position = UDim2.new(((i - 1) % pieceColumns) / pieceColumns, 2, 0, 190 + math.floor((i - 1) / pieceColumns) * 68)
+				b.TextSize = 15
 				b.TextYAlignment = Enum.TextYAlignment.Bottom
 				local asset = cargoArt[i]
 				local icon = modelIcon(b, asset[1], asset[2], nil, 24, asset[3])
@@ -14313,9 +14319,9 @@ do
 			local rotate = mkButton(stage, "90도 회전", COLORS.gold, UDim2.new(0.33, -4, 0, 44), function()
 				rotated[chosen] = not rotated[chosen]; placed[chosen] = nil; refresh()
 			end, true)
-			rotate.Position = UDim2.new(0, 2, 0, 234)
+			rotate.Position = UDim2.new(0, 2, 0, controlsY)
 			local remove = mkButton(stage, "빼기", COLORS.grey, UDim2.new(0.33, -4, 0, 44), function() placed[chosen] = nil; refresh() end, true)
-			remove.Position = UDim2.new(0.33, 2, 0, 234)
+			remove.Position = UDim2.new(0.33, 2, 0, controlsY)
 			local confirm = mkButton(stage, "적재 완료", COLORS.green, UDim2.new(0.34, -4, 0, 44), function()
 				local result = {}
 				for i = 1, #pieces do
@@ -14324,7 +14330,7 @@ do
 				end
 				finish({ placements = result })
 			end, true)
-			confirm.Position = UDim2.new(0.66, 2, 0, 234)
+			confirm.Position = UDim2.new(0.66, 2, 0, controlsY)
 			refresh()
 		elseif pend.game == "memory" then
 			local revealSec = pend.reveal or 3
@@ -18699,9 +18705,17 @@ function RENDERERS.map()
 					if q.kind == "war_clear" and q.portId == id then warHere = true end
 				end
 				tag.Text = (if warHere then "⚔" else "") .. (if permitHere then "🔒" else "") .. (if isQuest then "📜" elseif isYard and H.mapMark ~= "all" then "🔧" else "") .. pt.name .. (if id == nearYardId then " ⚓가까운 조선소" else "")
-				tag.Size = UDim2.fromOffset(if permitHere or warHere then 90 else 60, 14)
+				local priority = isHere or id == H.selectedMapPort or permitHere or warHere or id == nearYardId
+				local labelWidth = if priority then math.min(174, math.floor(mapW * 0.54)) else 92
+				tag.Size = UDim2.fromOffset(labelWidth, if priority then 38 else 18)
+				local labelLeft = mapX(pt.lon) > 0.65
+				tag.Position = UDim2.fromOffset(if labelLeft then -labelWidth - 2 else 14, -8)
 				tag.Font = Enum.Font.GothamBold
-				tag.TextSize = 10
+				tag.TextSize = if priority then 16 else 12
+				tag.TextWrapped = priority
+				tag.TextTruncate = if priority then Enum.TextTruncate.None else Enum.TextTruncate.AtEnd
+				tag.TextStrokeTransparency = 0.25
+				tag.ZIndex = if priority then 8 else 4
 				tag.TextColor3 = Color3.new(1, 1, 1)
 				tag.TextXAlignment = Enum.TextXAlignment.Left
 				tag.Parent = dot
