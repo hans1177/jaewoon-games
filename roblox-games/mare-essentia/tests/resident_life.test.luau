@@ -174,5 +174,37 @@ do
 	check("세부 칸 동작은 그대로 쓰인다", L.kindsFor("work", kinds, { kinds = { "net" } })[1] == "net")
 end
 
+
+-- 세부 직업: 마을 발전도에 따라 늘어난다
+do
+	local prev = 0
+	for lvl = 1, 5 do
+		local n = L.subjobCount(lvl)
+		check("단계 " .. lvl .. " 세부 직업이 늘어난다", n > prev, n)
+		prev = n
+	end
+	check("1단계 10가지 이상", L.subjobCount(1) >= 10, L.subjobCount(1))
+	check("5단계 50가지 이상", L.subjobCount(5) >= 50, L.subjobCount(5))
+	local lowSeen, highSeen = {}, {}
+	for s = 1, 300 do
+		local job = ({ "merchant", "craftsman", "farmer", "fisher", "sailor", "laborer", "guard", "official", "clergy" })[s % 9 + 1]
+		local low = L.profile(s * 7, job, "north", false, 1)
+		local high = L.profile(s * 7, job, "north", false, 5)
+		if low.sub then lowSeen[low.sub.id] = true; check("1단계엔 1단계 직업만", low.sub.lvl <= 1, low.sub.id) end
+		if high.sub then highSeen[high.sub.id] = true end
+	end
+	local nl, nh = 0, 0
+	for _ in lowSeen do nl += 1 end
+	for _ in highSeen do nh += 1 end
+	check("대도시 주민 직업이 촌락보다 다양", nh > nl * 2, nl .. " vs " .. nh)
+	local baker
+	for s = 1, 400 do
+		local p = L.profile(s, "merchant", "france", false, 3)
+		if p.sub and p.sub.id == "baker" then baker = p; break end
+	end
+	check("빵 굽는 사람은 반죽부터", baker ~= nil and string.find(L.agendaText(L.agenda(baker, times, 0, 0)), "반죽하기", 1, true) ~= nil)
+	check("세부 직업 목표", baker ~= nil and string.find(baker.goal, "마치기", 1, true) ~= nil)
+end
+
 print(string.format("주민 생활 테스트: 통과 %d, 실패 %d", passed, failed))
 if failed > 0 then error("주민 생활 테스트 실패") end
