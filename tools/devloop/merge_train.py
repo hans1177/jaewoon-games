@@ -103,6 +103,7 @@ def main(argv):
     left = list(prs)
     updated = set()
     dirty_seen = {}
+    missing_since = {}
     while left and time.time() < deadline:
         n = left[0]
         _, pr = gh(f"repos/{repo}/pulls/{n}")
@@ -139,9 +140,17 @@ def main(argv):
                 print("   ", line)
             left.pop(0)
             continue
-        if len(got) < len(names) or any(s in ("queued", "in_progress", "pending", None) for s in states):
+        if any(s in ("queued", "in_progress", "pending", None) for s in states):
             time.sleep(60)
             continue
+        if len(got) < len(names):
+            # (v9) 경로 조건으로 아예 안 도는 검사(예: tools 만 바꾸면 gates 없음)를 영원히 기다리지 않는다:
+            # 나머지가 다 끝나고 10분 지나도 안 생기면 '해당 없음'으로 본다
+            since = missing_since.setdefault((n, sha), time.time())
+            if time.time() - since < 600:
+                time.sleep(60)
+                continue
+            print(f"{n} 안 도는 검사 {sorted(set(names) - set(got))} → 해당 없음으로 보고 진행")
         code, res = gh(f"repos/{repo}/pulls/{n}/merge", "PUT", {"merge_method": "squash", "sha": sha})
         if res.get("merged"):
             print(f"{n} 합침")

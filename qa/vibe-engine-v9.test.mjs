@@ -16,6 +16,7 @@ test('합치기: 옛 충돌 상태 다시 확인 · 실패 이유 바로 보기'
   assert.match(s, /dirty_seen\.get\(n, 0\) < 2/);
   assert.match(s, /def failure_reason\(repo, sha, names\)/);
   assert.match(s, /36;1m/); // 스크립트 본문 줄은 오류로 세지 않음
+  assert.match(s, /해당 없음으로 보고 진행/); // 경로 조건으로 안 도는 검사를 영원히 기다리지 않음
 });
 
 test('Studio 우편함: 처리 하나만 · 새로 들어온 것 이어서 · 배·몹·모델 표 자동', () => {
