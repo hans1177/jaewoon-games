@@ -47,7 +47,9 @@ STYLES={
 }
 EXPECTED_SHIP_HASHES = json.loads('{"cog":{"full":"c4dbed5bbeeb8612431e77dec9c063bf03fc7c1c609936cedc021c3d7e02a03e","mobile":"249df66bc79fd417160fd670cabea7fff513d86a02f705534b8c4ea343103f63"},"caravel":{"full":"0be21269c18d81b7de740acc4fc95d3e541dfaa7d596732a75a369a3cdf8506e","mobile":"c5510c69fb1bd4b5020e1cc268914fab68c69d2d87bf246e836414fecf5425c3"},"carrack":{"full":"54334e879450822c7b329638ecc855db2534810dc4e10e3aa782797d0761985d","mobile":"a43d805a1c4a133c22675e4709f52309fb4466708ca856fdffcdc285775e41ac"},"galleon":{"full":"da8d325f12a68d2f5f7fbb88a63639dda48488e10e00b962bd6b120219b4f1d8","mobile":"b668f6105bd8b348756c3705836416007a05e3987e3321aafe780a4c0987502b"},"ship_of_line":{"full":"5a6f710634421d348e691b4d37060306f0767c77959bade003034c372fe39a10","mobile":"86453f469887360cb8f30b7173a5cb8f9c35a28367f25cdd55365b782dd9f623"},"kobaya":{"full":"5322a127b4d96ab0f0925ff637f344d3442b5cb72780788326e1ae363fd868fc","mobile":"b6253cd72be8f54bb2ffe80848f558d59e0994bf36b76fbd80ba6979addb0627"},"sekibune":{"full":"91cb4da09529ebe128d9e7353f8df1d16f839d277f8e9c11ce13c89ca10947f4","mobile":"d184eeb711edbc27c741a5b964e4a8184ec4bfcaf593b53e80669e28d1d669ed"},"panokseon":{"full":"822626a92b8b2bfce8d8148de1175673fc4171af00cb77f8e1a4c5ebf7d77cb4","mobile":"9964fffb4d0de1fb552c7dc0b6018ce7de5bb9d5d97c206706ac180ce8e4f40e"},"geobukseon":{"full":"a9bf14482f13db3a3c1f4868fb113d38ce1ecba5e8335f8260ce24684542332d","mobile":"b2360a412a50bd3ed38616b11177fd731dfe3f75b735b2a56a608e171fda212f"},"treasure_ship":{"full":"03a2c360a2837fb00eb0b809d8f56b60b524d8e79ab79854b02ee2f5dbfcefc6","mobile":"13604d227705dcc0f8239b7130bf9f5a73854ef71b1ef81cbd72c8b6c8bd14d1"},"bermuda_sloop":{"full":"92b0d474dd61b0b98251ace59f16c611f2a54105d2c11e797897decd42c3c2de","mobile":"5c7b4bebbebdf85c835209e653867ef119b5bc5d678d260a7dfb1e920bc6184c"},"new_england_ketch":{"full":"36e7284e0c56b12f37c7d43544bd7c0413627925d280e1ba5fae65b54833615d","mobile":"9768d327b07e3adfeba580116fc5e70788d2cd956daee03c793e304081ca586b"},"chesapeake_schooner":{"full":"85038905ec043d98b054c47223cc4eb0d4bd785f174fe49475063ce72e3713d1","mobile":"ea2737e4420a5335a3c50edef92543a6608020c5d8b9e6176cf04a2c1c0fe6f1"},"atlantic_brigantine":{"full":"07845aa8fc960990b4b88e41889679f0885b1f97db7db72c281e942adbc11ce3","mobile":"44b29ab07ab6d564f12ad79a3948c9bf79ad9c6ae61cb5d74b25875b04391d2a"},"manila_galleon":{"full":"62efc81d5394e6b9a2839f9edaf101bf4133fc16695141bad507258f068c8be2","mobile":"d346a83b45a014f92adad02404aba72f52de4da3dc7676606a29b68756b8c71d"},"zaruk":{"full":"92098d47f81ae85b4f4f947a5f7126caf3fc4f9b0892985400725e935dbe9af7","mobile":"a374ccccb0d228fe6f7714afb17ab212c4f7641537541947b196cac771d27443"},"sambuk":{"full":"1c15eb50845013439255d572f5e371e8f36bf55dcfe777161900d0b33614dddf","mobile":"5e814e2d6bf853ca2e6e875ba7e1a025fec62e4ec8009cab0bc02c59e26d668c"},"dhow":{"full":"871744c3415f4ce3c9f73bcb399fc190ed1b47823a71c3a35a28d2b7cd72f802","mobile":"4f8c145f3b04efe1281152c872a3ad241a081ede3108ac7a0798dda76dd47d28"},"baghlah":{"full":"61a4873eea0cdf2ceb4f7cd009d91a44c37c3516caadb2f65e61359fb176762f","mobile":"9c676f087262d97f3bb5665c9119c19b1badffc1720d75cdd72218e235839133"},"oman_boom":{"full":"f0780006d5da41936937bdcb7ff84831aa7d178520364a8e7adb31f4dc769ad6","mobile":"dc49a47cf016d366f674fb445c7e48e4537918b1ab1514117c2ce014547bd662"},"prau":{"full":"3492124272462b27c1cbd7b9e4a696044b7f722b1e87920ab1d0e03b1a233a9d","mobile":"1786719da93533c705463b951b72c5f07e00c12862c3b526b4a829bf92057401"},"pattamar":{"full":"d66624b9e7c4e751ba8463c2c21ae5f93d45308f48cf6eb1f636e93b321ff17b","mobile":"2cf60579986ffc4fc3a985a3f95d371210d5933314796b96d01c5044e7b6f19d"},"coracora":{"full":"b09f87da5dffb82626ee8ba226e2016578006a4e69448a39b3fa66cf2ad7154e","mobile":"bded068b2786e2273704e311825a2f028ebf0e45dd52652ae23fd2a141e24599"},"chola_warship":{"full":"d75068012365d16399d1d7cf3cb46b9be209b798f871248a64455128aa615a7c","mobile":"1666878a981f978ac725dbef0bc658895a904d75ffecf62181efa89ec6682f5f"},"javanese_jong":{"full":"ec5790ac96d92bf6cbbb6eb4724bed6005791943bd5bb994bb921c41bae91a17","mobile":"60dca572b796ae0ad49a3bbf9a46b77e885047a4fe14045c88252352d21e29f0"},"nile_papyrus":{"full":"ea10bf2aebe2bce157e000e40e73477d9596bf91454ca0c21bb8bea61af35a9b","mobile":"b84abeb9397eb8d13ec79cf0e20f24e395fe2cfa0388d2799f1a38dad84cb644"},"pirogue":{"full":"1ae96311a9463aa454de8d10ac07fb1e03feefbcfdbdaa275f90207a9751adc1","mobile":"42e0ffaeaaf27304332e5a4003a34f0ad7a4a381241f184a6f87b05e5db10fff"},"mtepe":{"full":"bb59a8ebe0ef55af09357a62869bb54c33e0b0e1094d44346a0c54ee9ba0a191","mobile":"439fd670fe71a964ec8450c92dc7492a27b8dce40b386b68c1397b77532fdea8"},"zanzibar_dhow":{"full":"0d4eece17ff6e8d1dbc033f9558837368e63c6a16ee2f10c299ab1cf604b3213","mobile":"d39f0d081437d103671973639c40628559950480e7f9d6e0b6fbc21e92570121"},"zanzibar_jahazi":{"full":"f3b46f725fed78440d5f88bc650ce512196522a99e7e3630968a595e312918f3","mobile":"a0c598688f87907b509e55902f967649509e1523533fed66a8b90887bc3bdcbd"},"mu_voyager":{"full":"81f38d2fcad21db295b79f30b6e8ac11c5d80ffb97af050c2074620f596386df","mobile":"b22b0ba1d65ef37ea60c225d739d6d32e6e1314902c4f0a6c49d065bb55db94e"},"mist_seeker":{"full":"afa41a254d89de6fe43a1876595d009c10b6c1f32032448b9c62c6c431f3a285","mobile":"c6827bca39bb3d0ac9207683a7916041c652c98f01708dfe51e5093c750a44be"},"lemuria_scout":{"full":"60e3c13c35a9d7ac31a43ba80e731e1035e3d1ac466fa6e04b5e3dcd7e25d276","mobile":"1a6619f9a15ab9e119a10fcebae0f4cd265f0bcdd9808fd6ddebb9b3d6f8bdd4"},"atlantis_carrier":{"full":"86d59b6169c971c2ced5b092d0d335fe73536983e73bc9f0a4fb2638566249e4","mobile":"94e67d8fff8c6918c3f5aca84e8ea252f90fb2d5853e7e43247fefc905c0dfbd"},"flying_dutchman":{"full":"87b0110ae0941e3562cbd65baf0b37c63c853fdcc78669ef6f62afc331c51f81","mobile":"78816be8667fc89bfb96782a4ddfb1535419bb406e231ad241b2a53120142a65"},"astheria_flagship":{"full":"f44b572ad222e11e9319f327c9d477413bed0383d889a09d28f4911060d2901b","mobile":"d8ac56a42ba30266d883ec866302f1450d101410220380695a96b9f9b1f7efce"}}')
 class Builder:
- def __init__(self,entry):
+ def __init__(self,entry,refit=None):
+  # 강화 후보 전용. 기본 승인 V5의 생성값은 유지한다.
+  self.refit=refit
   self.e=entry;self.id=entry['id'];t=entry['targetStuds']; self.L=float(t['length']);self.B=float(t['beam']);self.H=float(t['height']);self.deck_y=self.B*.11;self.parts={};self.role='hull';self.mobile=False;self.rng=random.Random(self.id)
   self.form,self.rigtype,self.mast_count=STYLES[self.id]
   self.faction=entry['faction']; self.special=self.id in ('astheria_flagship','atlantis_carrier','mu_voyager','mist_seeker','lemuria_scout','flying_dutchman')
@@ -204,6 +206,31 @@ class Builder:
      x,y,z=self.hull_cross(q,4);pts.append([x,y-s*.005,s*(z+.02*self.B)])
     self.path(pts,self.B*.017,'gold' if self.faction=='lost' else 'bronze')
   if self.form=='reed':self.reed_hull()
+  if self.refit and self.refit[1]>0:
+   stage=self.refit[1]; B=self.B
+   # 소형 노선·갈대배는 기존 선형을 살린 결구 보강.
+   if self.form in ('reed','outrigger','low') or stage==1:
+    for side in (-1,1):
+     for lev in (2,3):
+      self.path([[self.hull_cross(q,lev)[0],self.hull_cross(q,lev)[1],side*(self.hull_cross(q,lev)[2]+B*.015)] for q in Q],B*(.019+.004*stage),'rope' if self.form=='reed' else 'darkwood',8)
+   else:
+    # 곡면 외판: 구리색 선저와 철판 중단부를 구분. 포문은 덮지 않는다.
+    self.role='armor'
+    steps=12 if self.mobile else 18
+    for side in (-1,1):
+     for lev in range(0 if stage==2 else 1,3):
+      for k in range(steps):
+       qa=-.90+1.80*k/steps;qb=-.90+1.80*(k+1)/steps
+       corners=[]
+       for q,i in ((qa,lev),(qb,lev),(qb,lev+1),(qa,lev+1)):
+        x,y,z=self.hull_cross(q,i)
+        corners.append([x,y,side*(z+B*.012)])
+       mat=('bronze' if (k+lev)%4 else 'olive') if stage==2 else ('iron' if (k+lev)%3 else 'black')
+       self.panel(corners,mat)
+       if stage==3 and (not self.mobile or k%2==0):
+        x,y,z=self.hull_cross((qa+qb)/2,lev)
+        self.sphere([x,y+B*.009,side*(z+B*.022)],[B*.009,B*.009,B*.005],'bronze',0)
+    self.role='hull'
  def reed_hull(self):
   for n in range(15):
    z=(n-7)*self.B*.065
@@ -237,7 +264,27 @@ class Builder:
      self.box(x,y,z+side*self.B*.016,width*1.1,width*.75,self.B*.035,'black')
      for dy in (-width*.43,width*.43):
       self.box(x,y+dy,z+side*self.B*.030,width*1.25,self.B*.010,self.B*.031,'bronze')
-     self.beam([x,y,z+side*.015*self.B],[x,y,z+side*.067*self.B],self.B*.014,'iron',8)
+     cannon=self.refit[0] if self.refit else 'basic'
+     if cannon=='basic':
+      self.beam([x,y,z+side*.015*self.B],[x,y,z+side*.067*self.B],self.B*.014,'iron',8)
+     else:
+      # 기존 포문 중심과 개수는 그대로 두고 게임용 실루엣만 차별화한다.
+      length,radius,tip,metal={
+       'culverin':(.105,.011,.008,'iron'),
+       'demi':(.081,.022,.017,'iron'),
+       'carronade':(.051,.027,.024,'black'),
+       'steam_gun':(.090,.020,.016,'bronze'),
+      }[cannon]
+      B=self.B; start=z+side*.015*B; end=z+side*length*B
+      self.beam([x,y,start],[x,y,end],B*radius,metal,10,r2=B*tip)
+      self.beam([x,y,end-side*B*.009],[x,y,end],B*(tip+.005),metal,10)
+      if cannon=='demi':
+       self.box(x,y-B*.025,start,B*.065,B*.020,B*.045,'darkwood')
+      elif cannon=='carronade':
+       self.box(x,y-B*.029,start,B*.070,B*.018,B*.070,'darkwood')
+      elif cannon=='steam_gun':
+       for dx in (-B*.035,B*.035):
+        self.beam([x+dx,y,start],[x+dx,y,end-side*B*.018],B*.012,'bronze',8)
  def superstructure(self):
   L,B,dy=self.L,self.B,self.deck_y
   if self.form in ('slim','reed','low','outrigger'):return
@@ -726,7 +773,9 @@ class Builder:
    mesh.visual=trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=PALETTE[mat],metallicFactor=0.45 if mat in ('gold','lightgold','bronze','iron','silver') else .0,roughnessFactor=.42 if mat in ('gold','lightgold','bronze') else .88,doubleSided=True))
    scene.add_geometry(mesh,geom_name=self.id+'_'+role+'_'+mat,node_name=self.id+'_'+role+'_'+mat)
    info.append({'role':role,'name':mat,'vertices':len(mesh.vertices),'triangles':len(mesh.faces)})
-  p=ROOT/('models_mobile' if self.mobile else 'models')/(self.id+'.glb');p.parent.mkdir(parents=True,exist_ok=True);blob=scene.export(file_type='glb');p.write_bytes(blob)
+  # 후보는 기존 임시 출력에만 둔다. 승인 V5 파일과 등록 폴더를 덮지 않는다.
+  stem=self.id if not self.refit else self.id+'-refit-'+self.refit[0]+'-p'+str(self.refit[1])
+  p=ROOT/('models_mobile' if self.mobile else 'models')/(stem+'.glb');p.parent.mkdir(parents=True,exist_ok=True);blob=scene.export(file_type='glb');p.write_bytes(blob)
   return p,info
  def build(self):
   # 메인: 역할별 분리. 실제 돛/노/돛대 단위로 Roblox 개별 MeshPart 조작 가능.
@@ -737,6 +786,35 @@ class Builder:
 if __name__=='__main__':
  import sys,time
  entries=OLD
+ # 기존 제작기의 검수 후보 기능. 기존 등록 단계로 진입하지 않는다.
+ if len(sys.argv)>1 and sys.argv[1]=='--refit-preview':
+  import argparse
+  parser=argparse.ArgumentParser()
+  parser.add_argument('--refit-preview',action='store_true')
+  parser.add_argument('--cannon',choices=('basic','culverin','demi','carronade','steam_gun'),required=True)
+  parser.add_argument('--plating',type=int,choices=range(4),required=True)
+  parser.add_argument('ships',nargs='+',choices=[e['id'] for e in OLD])
+  args=parser.parse_args()
+  refit=(args.cannon,args.plating)
+  for e in OLD:
+   if e['id'] not in args.ships:continue
+   results=[]
+   for light in (False,True):
+    b=Builder(e,refit);b.mobile=light;p,info=b.build()
+    s=trimesh.load(p,force='scene')
+    if not len(s.geometry) or not np.isfinite(s.bounds).all() or not all(g.is_winding_consistent for g in s.geometry.values()):
+     raise RuntimeError('BAD_REFIT_CANDIDATE:'+str(p))
+    results.append((p,s,info))
+   full,light=results
+   if sum(len(g.faces) for g in light[1].geometry.values())>=sum(len(g.faces) for g in full[1].geometry.values()):
+    raise RuntimeError('REFIT_MOBILE_NOT_LIGHTER:'+e['id'])
+   if {r['role'] for r in full[2]}!={r['role'] for r in light[2]}:
+    raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
+   for p,s,info in results:
+    proof={'shipBlueprintId':e['id'],'cannon':args.cannon,'plating':args.plating,'sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'license':'PROJECT_ORIGINAL_ART','meshRoles':sorted({r['role'] for r in info}),'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
+  sys.exit(0)
  if len(sys.argv)>1 and sys.argv[1]!='all':entries=[e for e in OLD if e['id'] in sys.argv[1:]]
  catalog=[]
  for e in entries:
