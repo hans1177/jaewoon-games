@@ -2,33 +2,59 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "46260962925",
+    "runId": "46261074517",
     "kind": "studio",
     "portBatch": null,
-    "at": "2026-11-29T12:30:51.730Z",
-    "sourceRevision": "452443a0bc51d44227de6304ca3da2625fdd4c21",
+    "at": "2026-11-29T12:42:35.122Z",
+    "sourceRevision": "aaf13e0019aebd3a199eacec1eada62b38cfc0be",
     "captureArtifact": {
-      "name": "studio-frames-46260962925",
+      "name": "studio-frames-46261074517",
       "retentionDays": 1,
-      "runId": "46260962925"
+      "runId": "46261074517"
     },
-    "result": "FAIL",
-    "frames": 15,
+    "result": "PASS",
+    "frames": 39,
     "changedFrames": 0,
     "summary": {
-      "plannedSteps": 58,
-      "completedSteps": 46,
+      "plannedSteps": 148,
+      "completedSteps": 148,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 19,
-      "capturedFrames": 15,
-      "abortedEarly": true
+      "plannedFrames": 39,
+      "capturedFrames": 39,
+      "abortedEarly": false
     },
-    "path": "runs/46260962925"
+    "path": "runs/46261074517"
   },
   "lastDeepAt": "2026-11-29T11:48:44.727Z",
   "runs": [
+    {
+      "runId": "46261074517",
+      "kind": "studio",
+      "portBatch": null,
+      "at": "2026-11-29T12:42:35.122Z",
+      "sourceRevision": "aaf13e0019aebd3a199eacec1eada62b38cfc0be",
+      "captureArtifact": {
+        "name": "studio-frames-46261074517",
+        "retentionDays": 1,
+        "runId": "46261074517"
+      },
+      "result": "PASS",
+      "frames": 39,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 148,
+        "completedSteps": 148,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 39,
+        "capturedFrames": 39,
+        "abortedEarly": false
+      },
+      "path": "runs/46261074517"
+    },
     {
       "runId": "46260962925",
       "kind": "studio",
@@ -236,32 +262,6 @@
         "abortedEarly": true
       },
       "path": "runs/46256020698"
-    },
-    {
-      "runId": "46253658880",
-      "kind": "studio",
-      "portBatch": null,
-      "at": "2026-11-29T11:02:49.464Z",
-      "sourceRevision": "00543fd71fff710ed18d94715818d2a27528ebff",
-      "captureArtifact": {
-        "name": "studio-frames-46253658880",
-        "retentionDays": 1,
-        "runId": "46253658880"
-      },
-      "result": "PASS",
-      "frames": 88,
-      "changedFrames": 41,
-      "summary": {
-        "plannedSteps": 215,
-        "completedSteps": 215,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 88,
-        "capturedFrames": 88,
-        "abortedEarly": false
-      },
-      "path": "runs/46253658880"
     },
     {
       "runId": "46253619991",

@@ -1,414 +1,1288 @@
 {
- "sourceRevision": "452443a0bc51d44227de6304ca3da2625fdd4c21",
+ "sourceRevision": "aaf13e0019aebd3a199eacec1eada62b38cfc0be",
  "log": [
   {
-   "step": 1,
+   "step": 0,
    "ctx": "Client",
-   "out": "ready=true Animals:0,Cargo:168,Castle:31,Interior:17,Monsters:0,Naval:196,People:57,Relics:36,Ships:0,Terrain:242,Town:296\ntext"
+   "out": "BATCH 1/3 ship-gallery-1\ntext"
   },
   {
    "step": 2,
-   "ctx": "Client",
-   "out": "build ok=true nil\ntext"
-  },
-  {
-   "step": 4,
    "ctx": "Client",
    "out": "bound\ntext"
   },
   {
+   "step": 3,
+   "ctx": "Client",
+   "out": "ASSETS settled=true navalV5=36\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "SHIPS 36 fail=36 || FAIL astheria_flagship-v5 len=20.4 w=62.3 h=53.6 parts=44 sails=2 guns=6 sink=0.16 loose=44 far=0 [안붙은조각,옆으로놓임] || FAIL atlantic_brigantine-v5 len=14.5 w=50.0 h=39.6 parts=34 sails=3 guns=7 sink=0.09 loose=34 far=0 [안붙은조각,옆으로놓임] || FAIL atlantis_carrier-v5 len=20.9 w=55.7 h=46.2 parts=43 sails=3 guns=6 sink=0.17 loose=43 far=0 [안붙은조각,옆으로놓임] || FAIL baghlah-v5 len=17.4 w=52.3 h=41.0 parts=41 sails=3 guns=7 sink=0.14 loose=41 far=0 [안붙은조각,옆으로놓임] || FAIL bermuda_sloop-v5 len=9.4 w=33.4 h=27.1 parts=32 sails=3 guns=6 sink=0.10 loose=32 far=0 [안붙은조각,옆으로놓임] || FAIL caravel-v5 len=11.2 w=40.1 h=32.1 parts=31 sails=2 guns=6 sink=0.10 loose=31 far=0 [안붙은조각,옆으로놓임] || FAIL carrack-v5 len=16.8 w=47.9 h=42.1 parts=41 sails=3 guns=6 sink=0.17 loose=41 far=0 [안붙은조각,옆으로놓임] || FAIL chesapeake_schooner-v5 len=11.7 w=46.6 h=37.1 parts=29 sails=3 guns=3 sink=0.09 loose=29 far=0 [안붙은조각,옆으로놓임] || FAIL chola_warship-v5 len=26.7 w=51.2 h=35.1 parts=39 sails=2 guns=6 sink=0.11 loose=39 far=0 [안붙은조각,옆으로놓임] || FAIL coracora-v5 len=25.9 w=42.8 h=22.6 parts=29 sails=2 guns=3 sink=0.16 loose=29 far=0 [안붙은조각,옆으로놓임] || FAIL cog-v5 len=12.0 w=33.5 h=24.8 parts=39 sails=3 guns=6 sink=0.16 loose=39 far=0 [안붙은조각,옆으로놓임] || FAIL dhow-v5 len=15.0 w=44.5 h=36.4 parts=38 sails=2 guns=6 sink=0.17 loose=38 far=0 [안붙은조각,옆으로놓임] || FAIL flying_dutchman-v5 len=18.3 w=51.2 h=45.0 parts=43 sails=3 guns=6 sink=0.16 loose=43 far=0 [안붙은조각,옆으로놓임] || FAIL galleon-v5 len=21.6 w=56.8 h=48.5 parts=44 sails=3 guns=6 sink=0.17 loose=44 far=0 [안붙은조각,옆으로놓임] || FAIL geobukseon-v5 len=26.7 w=44.9 h=22.0 parts=26 sails=0 guns=8 sink=0.17 loose=26 far=0 [안붙은조각,옆으로놓임,돛없음?] || FAIL kobaya-v5 len=16.2 w=31.2 h=14.4 parts=28 sails=2 guns=4 sink=0.16 loose=28 far=0 [안붙은조각,옆으로놓임] || FAIL javanese_jong-v5 len=21.6 w=61.3 h=50.5 parts=36 sails=2 guns=6 sink=0.14 loose=36 far=0 [안붙은조각,옆으로놓임] || FAIL lemuria_scout-v5 len=12.7 w=46.7 h=38.5 parts=29 sails=2 guns=3 sink=0.09 loose=29 far=0 [안붙은조각,옆으로놓임] || FAIL manila_galleon-v5 len=23.5 w=60.2 h=51.3 parts=42 sails=3 guns=6 sink=0.18 loose=42 far=0 [안붙은조각,옆으로놓임] || FAIL mist_seeker-v5 len=11.7 w=42.3 h=30.4 parts=29 sails=2 guns=3 sink=0.11 loose=29 far=0 [안붙은조각,옆으로놓임] || FAIL mtepe-v5 len=11.2 w=41.1 h=28.7 parts=28 sails=2 guns=3 sink=0.11 loose=28 far=0 [안붙은조각,옆으로놓임] || FAIL mu_voyager-v5 len=9.7 w=33.4 h=24.8 parts=30 sails=2 guns=3 sink=0.11 loose=30 far=0 [안붙은조각,옆으로놓임] || FAIL new_england_ketch-v5 len=13.8 w=41.2 h=32.7 parts=39 sails=3 guns=6 sink=0.14 loose=39 far=0 [안붙은조각,옆으로놓임] || FAIL nile_papyrus-v5 len=16.0 w=28.2 h=20.0 parts=19 sails=0 guns=2 sink=0.11 loose=19 far=0 [안붙은조각,옆으로놓임,돛없음?] || FAIL panokseon-v5 len=26.6 w=46.8 h=25.2 parts=39 sails=2 guns=9 sink=0.15 loose=39 far=0 [안붙은조각,옆으로놓임] || FAIL oman_boom-v5 len=19.2 w=60.6 h=48.2 parts=39 sails=2 guns=6 sink=0.17 loose=39 far=0 [안붙은조각,옆으로놓임] || FAIL pattamar-v5 len=10.7 w=41.1 h=31.9 parts=28 sails=2 guns=3 sink=0.09 loose=28 far=0 [안붙은조각,옆으로놓임] || FAIL pirogue-v5 len=15.1 w=36.6 h=17.2 parts=30 sails=2 guns=3 sink=0.13 loose=30 far=0 [안붙은조각,옆으로놓임] || FAIL prau-v5 len=18.0 w=33.2 h=22.3 parts=29 sails=2 guns=3 sink=0.11 loose=29 far=0 [안붙은조각,옆으로놓임] || FAIL sambuk-v5 len=9.7 w=38.9 h=28.7 parts=30 sails=3 guns=3 sink=0.09 loose=30 far=0 [안붙은조각,옆으로놓임] || FAIL ship_of_line-v5 len=22.2 w=60.1 h=51.7 parts=36 sails=3 guns=6 sink=0.16 loose=36 far=0 [안붙은조각,옆으로놓임] || FAIL sekibune-v5 len=19.1 w=40.0 h=18.9 parts=40 sails=2 guns=10 sink=0.14 loose=40 far=0 [안붙은조각,옆으로놓임] || FAIL treasure_ship-v5 len=18.8 w=58.0 h=48.0 parts=39 sails=2 guns=10 sink=0.14 loose=39 far=0 [안붙은조각,옆으로놓임] || FAIL zanzibar_jahazi-v5 len=19.8 w=58.0 h=48.5 parts=40 sails=3 guns=6 sink=0.17 loose=40 far=0 [안붙은조각,옆으로놓임] || FAIL zaruk-v5 len=8.2 w=32.2 h=19.1 parts=30 sails=2 guns=3 sink=0.12 loose=30 far=0 [안붙은조각,옆으로놓임] || FAIL zanzibar_dhow-v5 len=16.2 w=49.0 h=38.6 parts=38 sails=2 guns=6 sink=0.14 loose=38 far=0 [안붙은조각,옆으로놓임]\ntext"
+  },
+  {
    "step": 5,
    "ctx": "Client",
-   "out": "ok\ntext"
+   "out": "STAGE CHECK ship=FAIL astheria_flagship-v5 len=20.4 w=62.3 h=53.6 parts=44 sails=2 guns=6 sink=0.16 loose=0 far=0 [옆으로놓임]\ntext"
   },
   {
    "step": 7,
-   "capture": "01_top",
+   "capture": "ship_astheria_flagship",
    "files": 1
   },
   {
    "step": 8,
    "ctx": "Client",
-   "out": "ok\ntext"
+   "out": "STAGE CHECK ship=FAIL atlantic_brigantine-v5 len=14.5 w=50.0 h=39.6 parts=34 sails=3 guns=7 sink=0.09 loose=0 far=0 [옆으로놓임]\ntext"
   },
   {
    "step": 10,
-   "capture": "02_plaza",
+   "capture": "ship_atlantic_brigantine",
    "files": 1
   },
   {
    "step": 11,
    "ctx": "Client",
-   "out": "ok\ntext"
+   "out": "STAGE CHECK ship=FAIL atlantis_carrier-v5 len=20.9 w=55.7 h=46.2 parts=43 sails=3 guns=6 sink=0.17 loose=0 far=0 [옆으로놓임]\ntext"
   },
   {
    "step": 13,
-   "capture": "03_street",
+   "capture": "ship_atlantis_carrier",
    "files": 1
   },
   {
    "step": 14,
    "ctx": "Client",
-   "out": "ok\ntext"
+   "out": "STAGE CHECK ship=FAIL baghlah-v5 len=17.4 w=52.3 h=41.0 parts=41 sails=3 guns=7 sink=0.14 loose=0 far=0 [옆으로놓임]\ntext"
   },
   {
    "step": 16,
-   "capture": "04_dock",
+   "capture": "ship_baghlah",
    "files": 1
   },
   {
    "step": 17,
    "ctx": "Client",
-   "out": "ok\ntext"
+   "out": "STAGE CHECK ship=FAIL bermuda_sloop-v5 len=9.4 w=33.4 h=27.1 parts=32 sails=3 guns=6 sink=0.10 loose=0 far=0 [옆으로놓임]\ntext"
   },
   {
    "step": 19,
-   "capture": "05_aerial",
+   "capture": "ship_bermuda_sloop",
    "files": 1
   },
   {
    "step": 20,
    "ctx": "Client",
-   "out": "ok\ntext"
+   "out": "STAGE CHECK ship=FAIL caravel-v5 len=11.2 w=40.1 h=32.1 parts=31 sails=2 guns=6 sink=0.10 loose=0 far=0 [옆으로놓임]\ntext"
   },
   {
    "step": 22,
-   "capture": "06_backstreet",
+   "capture": "ship_caravel",
    "files": 1
   },
   {
    "step": 23,
    "ctx": "Client",
-   "out": "ok\ntext"
+   "out": "STAGE CHECK ship=FAIL carrack-v5 len=16.8 w=47.9 h=42.1 parts=41 sails=3 guns=6 sink=0.17 loose=0 far=0 [옆으로놓임]\ntext"
   },
   {
    "step": 25,
-   "capture": "07_wall",
+   "capture": "ship_carrack",
    "files": 1
   },
   {
    "step": 26,
    "ctx": "Client",
-   "out": "TOWN_LIVE_SPACING_PASS relocated=14 stopped=5 industry_sites=0 npc_faces=26 reversed_rigs=0 plaza_structures=0 inspected=569 GRAPHIC_AUDIT floating=54 [PortBackdropRidge@-604,-499+40.0;DistantHills@-460,590+40.0;DistantHills@-680,-890+40.0;DistantHills@-570,-740+40.0;DistantHills@-570,740+40.0;PortBackdropRidge@-287,376+40.0] houseOverlap=7 [-32,-30~-45,-28=73%;-32,-30~-4,-49=52%;-45,27~-45,-28=39%;-45,27~-60,27=72%;-45,27~-15,27=45%;-45,-28~-60,27=41%] OUTFIT_AUDIT models=51 states=[ready=51] visible=496/496 lodHidden=0 hairMesh=49 missing=[] CITY_TIER source=nil display=1 scene=1 DISTRIBUTION all=[29,61,62,76,38,300] houses=[2,4,0,1,0,0] edges=40/80/120/170/240\ntext"
-  },
-  {
-   "step": 27,
-   "ctx": "Client",
-   "out": "parts=4009 meshparts=3402 models=2357 houses=7\ntext"
+   "out": "STAGE CHECK ship=FAIL chesapeake_schooner-v5 len=11.7 w=46.6 h=37.1 parts=29 sails=3 guns=3 sink=0.09 loose=0 far=0 [옆으로놓임]\ntext"
   },
   {
    "step": 28,
-   "ctx": "Client",
-   "out": "HARBOR_NPC_SPARRING_PAIR_FOUND distance=3.507467031478882\ntext"
+   "capture": "ship_chesapeake_schooner",
+   "files": 1
   },
   {
-   "step": 30,
-   "capture": "08_harbor_npc_sparring_01",
+   "step": 29,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL chola_warship-v5 len=26.7 w=51.2 h=35.1 parts=39 sails=2 guns=6 sink=0.11 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 31,
+   "capture": "ship_chola_warship",
    "files": 1
   },
   {
    "step": 32,
-   "capture": "08_harbor_npc_sparring_02",
-   "files": 1
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL cog-v5 len=12.0 w=33.5 h=24.8 parts=39 sails=3 guns=6 sink=0.16 loose=0 far=0 [옆으로놓임]\ntext"
   },
   {
    "step": 34,
-   "capture": "08_harbor_npc_sparring_03",
+   "capture": "ship_cog",
    "files": 1
   },
   {
-   "step": 36,
-   "capture": "08_harbor_npc_sparring_04",
+   "step": 35,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL coracora-v5 len=25.9 w=42.8 h=22.6 parts=29 sails=2 guns=3 sink=0.16 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 37,
+   "capture": "ship_coracora",
    "files": 1
   },
   {
    "step": 38,
-   "capture": "08_harbor_npc_sparring_05",
-   "files": 1
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL dhow-v5 len=15.0 w=44.5 h=36.4 parts=38 sails=2 guns=6 sink=0.17 loose=0 far=0 [옆으로놓임]\ntext"
   },
   {
    "step": 40,
-   "capture": "08_harbor_npc_sparring_06",
+   "capture": "ship_dhow",
    "files": 1
   },
   {
-   "step": 42,
-   "capture": "08_harbor_npc_sparring_07",
+   "step": 41,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL flying_dutchman-v5 len=18.3 w=51.2 h=45.0 parts=43 sails=3 guns=6 sink=0.16 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 43,
+   "capture": "ship_flying_dutchman",
    "files": 1
   },
   {
    "step": 44,
-   "capture": "08_harbor_npc_sparring_08",
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL galleon-v5 len=21.6 w=56.8 h=48.5 parts=44 sails=3 guns=6 sink=0.17 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 46,
+   "capture": "ship_galleon",
    "files": 1
+  },
+  {
+   "step": 47,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL geobukseon-v5 len=26.7 w=44.9 h=22.0 parts=26 sails=0 guns=8 sink=0.17 loose=0 far=0 [옆으로놓임,돛없음?]\ntext"
+  },
+  {
+   "step": 49,
+   "capture": "ship_geobukseon",
+   "files": 1
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL javanese_jong-v5 len=21.6 w=61.3 h=50.5 parts=36 sails=2 guns=6 sink=0.14 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 52,
+   "capture": "ship_javanese_jong",
+   "files": 1
+  },
+  {
+   "step": 53,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL kobaya-v5 len=16.2 w=31.2 h=14.4 parts=28 sails=2 guns=4 sink=0.16 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 55,
+   "capture": "ship_kobaya",
+   "files": 1
+  },
+  {
+   "step": 56,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL lemuria_scout-v5 len=12.7 w=46.7 h=38.5 parts=29 sails=2 guns=3 sink=0.09 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 58,
+   "capture": "ship_lemuria_scout",
+   "files": 1
+  },
+  {
+   "step": 59,
+   "ctx": "Client",
+   "out": "stage cleared\ntext"
+  },
+  {
+   "step": 60,
+   "ctx": "Client",
+   "out": "RESET ResetUI true reset 0\ntext"
+  },
+  {
+   "step": 61,
+   "ctx": "Client",
+   "out": "BATCH 2/3 ship-gallery-2\ntext"
+  },
+  {
+   "step": 63,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 64,
+   "ctx": "Client",
+   "out": "ASSETS settled=true navalV5=36\ntext"
+  },
+  {
+   "step": 65,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL manila_galleon-v5 len=23.5 w=60.2 h=51.3 parts=42 sails=3 guns=6 sink=0.18 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 67,
+   "capture": "ship_manila_galleon",
+   "files": 1
+  },
+  {
+   "step": 68,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL mist_seeker-v5 len=11.7 w=42.3 h=30.4 parts=29 sails=2 guns=3 sink=0.11 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 70,
+   "capture": "ship_mist_seeker",
+   "files": 1
+  },
+  {
+   "step": 71,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL mtepe-v5 len=11.2 w=41.1 h=28.7 parts=28 sails=2 guns=3 sink=0.11 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 73,
+   "capture": "ship_mtepe",
+   "files": 1
+  },
+  {
+   "step": 74,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL mu_voyager-v5 len=9.7 w=33.4 h=24.8 parts=30 sails=2 guns=3 sink=0.11 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 76,
+   "capture": "ship_mu_voyager",
+   "files": 1
+  },
+  {
+   "step": 77,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL new_england_ketch-v5 len=13.8 w=41.2 h=32.7 parts=39 sails=3 guns=6 sink=0.14 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 79,
+   "capture": "ship_new_england_ketch",
+   "files": 1
+  },
+  {
+   "step": 80,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL nile_papyrus-v5 len=16.0 w=28.2 h=20.0 parts=19 sails=0 guns=2 sink=0.11 loose=0 far=0 [옆으로놓임,돛없음?]\ntext"
+  },
+  {
+   "step": 82,
+   "capture": "ship_nile_papyrus",
+   "files": 1
+  },
+  {
+   "step": 83,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL oman_boom-v5 len=19.2 w=60.6 h=48.2 parts=39 sails=2 guns=6 sink=0.17 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 85,
+   "capture": "ship_oman_boom",
+   "files": 1
+  },
+  {
+   "step": 86,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL panokseon-v5 len=26.6 w=46.8 h=25.2 parts=39 sails=2 guns=9 sink=0.15 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 88,
+   "capture": "ship_panokseon",
+   "files": 1
+  },
+  {
+   "step": 89,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL pattamar-v5 len=10.7 w=41.1 h=31.9 parts=28 sails=2 guns=3 sink=0.09 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 91,
+   "capture": "ship_pattamar",
+   "files": 1
+  },
+  {
+   "step": 92,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL pirogue-v5 len=15.1 w=36.6 h=17.2 parts=30 sails=2 guns=3 sink=0.13 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 94,
+   "capture": "ship_pirogue",
+   "files": 1
+  },
+  {
+   "step": 95,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL prau-v5 len=18.0 w=33.2 h=22.3 parts=29 sails=2 guns=3 sink=0.11 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 97,
+   "capture": "ship_prau",
+   "files": 1
+  },
+  {
+   "step": 98,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL sambuk-v5 len=9.7 w=38.9 h=28.7 parts=30 sails=3 guns=3 sink=0.09 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 100,
+   "capture": "ship_sambuk",
+   "files": 1
+  },
+  {
+   "step": 101,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL sekibune-v5 len=19.1 w=40.0 h=18.9 parts=40 sails=2 guns=10 sink=0.14 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 103,
+   "capture": "ship_sekibune",
+   "files": 1
+  },
+  {
+   "step": 104,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL ship_of_line-v5 len=22.2 w=60.1 h=51.7 parts=36 sails=3 guns=6 sink=0.16 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 106,
+   "capture": "ship_ship_of_line",
+   "files": 1
+  },
+  {
+   "step": 107,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL treasure_ship-v5 len=18.8 w=58.0 h=48.0 parts=39 sails=2 guns=10 sink=0.14 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 109,
+   "capture": "ship_treasure_ship",
+   "files": 1
+  },
+  {
+   "step": 110,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL zanzibar_dhow-v5 len=16.2 w=49.0 h=38.6 parts=38 sails=2 guns=6 sink=0.14 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 112,
+   "capture": "ship_zanzibar_dhow",
+   "files": 1
+  },
+  {
+   "step": 113,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL zanzibar_jahazi-v5 len=19.8 w=58.0 h=48.5 parts=40 sails=3 guns=6 sink=0.17 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 115,
+   "capture": "ship_zanzibar_jahazi",
+   "files": 1
+  },
+  {
+   "step": 116,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=FAIL zaruk-v5 len=8.2 w=32.2 h=19.1 parts=30 sails=2 guns=3 sink=0.12 loose=0 far=0 [옆으로놓임]\ntext"
+  },
+  {
+   "step": 118,
+   "capture": "ship_zaruk",
+   "files": 1
+  },
+  {
+   "step": 119,
+   "ctx": "Client",
+   "out": "stage cleared\ntext"
+  },
+  {
+   "step": 120,
+   "ctx": "Client",
+   "out": "RESET ResetUI true reset 0\ntext"
+  },
+  {
+   "step": 121,
+   "ctx": "Client",
+   "out": "BATCH 3/3 mob-check\ntext"
+  },
+  {
+   "step": 122,
+   "ctx": "Client",
+   "out": "cards on\ntext"
+  },
+  {
+   "step": 123,
+   "ctx": "Client",
+   "out": "allies on\ntext"
+  },
+  {
+   "step": 125,
+   "ctx": "Client",
+   "out": "started\ntext"
+  },
+  {
+   "step": 127,
+   "ctx": "Client",
+   "out": "cam\ntext"
+  },
+  {
+   "step": 128,
+   "ctx": "Client",
+   "out": "scene=true models=259 done=nil err=true table: 0x31e0b032794179f8\ntext"
+  },
+  {
+   "step": 130,
+   "ctx": "Client",
+   "out": "RIGS 17 fail=17 || FAIL Monsters/demon kind=? bones=41 h=4.1 len=2.3 애니없음 [몸구조모름(뼈이름비표준),Root발밑아님] || FAIL Monsters/ghost kind=? bones=38 h=3.1 len=1.5 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Monsters/skeleton-mage kind=? bones=21 h=3.6 len=1.7 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Monsters/skeleton-warrior kind=? bones=21 h=3.6 len=1.5 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Animals/cow kind=? bones=28 h=917.2 len=514.8 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Animals/chicken kind=? bones=6 h=155.5 len=161.3 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Animals/discovery_bald_eagle kind=? bones=55 h=0.9 len=2.2 애니없음 [몸구조모름(뼈이름비표준),뼈많음55] || FAIL Animals/discovery_panda kind=? bones=49 h=1.7 len=2.9 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Animals/discovery_seagull kind=? bones=49 h=0.7 len=1.9 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Animals/discovery_whale kind=? bones=27 h=1.6 len=5.3 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Animals/dog-pug kind=? bones=24 h=350.9 len=265.9 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Animals/donkey-rig kind=? bones=12 h=5.0 len=4.7 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Animals/pigeon kind=? bones=4 h=2.2 len=2.3 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Animals/llama kind=? bones=23 h=491.2 len=585.3 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Animals/pig kind=? bones=24 h=978.4 len=459.0 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Animals/sheep kind=? bones=24 h=436.0 len=591.9 애니없음 [몸구조모름(뼈이름비표준)] || FAIL Animals/horse kind=? bones=28 h=923.5 len=690.5 애니없음 [몸구조모름(뼈이름비표준)]\ntext"
+  },
+  {
+   "step": 131,
+   "ctx": "Client",
+   "out": "CHECK mobs=FAIL mobs=33 bad=3 [knight:박힘-0.7,knight:박힘-0.8,pirate:박힘-1.8] kinds=[pirate(h5.9,뼈22),ranger(h6.0,뼈21),knight(h6.7,뼈19),brute(h6.2,뼈36),rogue(h6.0,뼈21),ranger(h5.9,뼈21),knight(h6.5,뼈19),pirate(h6.0,뼈22)]\ntext"
+  },
+  {
+   "step": 132,
+   "ctx": "Client",
+   "out": "CHECK crowd=PASS fps=23 mobs=33 mobParts=791 ships=0 shipParts=0 over=[]\ntext"
+  },
+  {
+   "step": 133,
+   "ctx": "Client",
+   "out": "MOBTRACE mobs=8 warn=2 || charger 0.4s:대기 || shield 0.4s:대기 || archer 0.4s:대기 || shield 0.4s:순찰>0.7s:대기>1.4s:추적>2.2s:공격>3.3s:도망>3.5s:공격>4.6s:추적>4.8s:도망>5.2s:대기>6.8s:도망>7.5s:추적 ⚠왔다갔다 || grunt 0.4s:대기 || charger 0.4s:대기 || grunt 0.4s:공격>1.1s:도망>1.8s:공격>2.5s:추적>2.9s:공격>3.8s:도망>5.2s:공격>7.5s:추적>7.9s:도망>8.2s:공격 ⚠왔다갔다 || archer 0.4s:대기>0.7s:도망>2.5s:대기\ntext"
+  },
+  {
+   "step": 134,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 135,
+   "ctx": "Client",
+   "out": "MOBSHOT grunt d=3.2 h=5.8\ntext"
+  },
+  {
+   "step": 137,
+   "capture": "mob_idle",
+   "files": 1
+  },
+  {
+   "step": 138,
+   "ctx": "Client",
+   "out": "attack\ntext"
+  },
+  {
+   "step": 140,
+   "ctx": "Client",
+   "out": "MOBSHOT grunt d=3.3 h=5.8\ntext"
+  },
+  {
+   "step": 141,
+   "capture": "mob_hit",
+   "files": 1
+  },
+  {
+   "step": 142,
+   "ctx": "Client",
+   "out": "heavy\ntext"
+  },
+  {
+   "step": 144,
+   "ctx": "Client",
+   "out": "MOBSHOT grunt d=10.2 h=4.5\ntext"
+  },
+  {
+   "step": 145,
+   "capture": "mob_after",
+   "files": 1
+  },
+  {
+   "step": 146,
+   "ctx": "Client",
+   "out": "MOBTRACE mobs=8 warn=2 || charger 0.4s:대기 || shield 0.4s:대기 || archer 0.4s:대기 || shield 0.4s:순찰>0.7s:추적>1.3s:도망>2.2s:추적>2.8s:대기>3.8s:추적>4.4s:공격 ⚠왔다갔다 || grunt 0.4s:대기 || charger 0.4s:대기 || grunt 0.4s:순찰>0.7s:추적>1.3s:대기>2.2s:추적>2.6s:공격>4.7s:추적>5.4s:공격 ⚠왔다갔다 || archer 0.4s:대기>2.8s:추적>4.7s:대기\ntext"
+  },
+  {
+   "step": 147,
+   "ctx": "Client",
+   "out": "CHECK mobs=FAIL mobs=33 bad=3 [knight:박힘-0.8,pirate:박힘-1.8,pirate:박힘-0.9] kinds=[pirate(h5.8,뼈22),ranger(h6.0,뼈21),knight(h6.4,뼈19),brute(h6.2,뼈36),rogue(h6.0,뼈21),ranger(h5.9,뼈21),knight(h6.5,뼈19),pirate(h6.0,뼈22)]\ntext"
   }
  ],
- "errors": [
-  "step45:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] stant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:14: TOWN_FLOOR_TOO_LARGE:670, 0.30000001192092896, 884 | text"
- ],
+ "errors": [],
  "stepTimings": [
   {
    "step": 0,
-   "type": "wait",
-   "elapsedMs": 35014
+   "type": "luau",
+   "elapsedMs": 285
   },
   {
    "step": 1,
-   "type": "luau",
-   "elapsedMs": 474
+   "type": "wait",
+   "elapsedMs": 35011
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 7298
+   "elapsedMs": 348
   },
   {
    "step": 3,
-   "type": "wait",
-   "elapsedMs": 8015
+   "type": "luau",
+   "elapsedMs": 13190
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 288
+   "elapsedMs": 472
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 365
+   "elapsedMs": 977
   },
   {
    "step": 6,
    "type": "wait",
-   "elapsedMs": 2506
+   "elapsedMs": 1506
   },
   {
    "step": 7,
    "type": "capture",
-   "elapsedMs": 3284
+   "elapsedMs": 1207
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 457
+   "elapsedMs": 303
   },
   {
    "step": 9,
    "type": "wait",
-   "elapsedMs": 2504
+   "elapsedMs": 1508
   },
   {
    "step": 10,
    "type": "capture",
-   "elapsedMs": 2185
+   "elapsedMs": 1013
   },
   {
    "step": 11,
    "type": "luau",
-   "elapsedMs": 413
+   "elapsedMs": 313
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 2511
+   "elapsedMs": 1503
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 2534
+   "elapsedMs": 1115
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 453
+   "elapsedMs": 297
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 2511
+   "elapsedMs": 1510
   },
   {
    "step": 16,
    "type": "capture",
-   "elapsedMs": 1212
+   "elapsedMs": 1110
   },
   {
    "step": 17,
    "type": "luau",
-   "elapsedMs": 327
+   "elapsedMs": 296
   },
   {
    "step": 18,
    "type": "wait",
-   "elapsedMs": 2503
+   "elapsedMs": 1507
   },
   {
    "step": 19,
    "type": "capture",
-   "elapsedMs": 1375
+   "elapsedMs": 1141
   },
   {
    "step": 20,
    "type": "luau",
-   "elapsedMs": 322
+   "elapsedMs": 302
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 2508
+   "elapsedMs": 1506
   },
   {
    "step": 22,
    "type": "capture",
-   "elapsedMs": 1479
+   "elapsedMs": 1219
   },
   {
    "step": 23,
    "type": "luau",
-   "elapsedMs": 330
+   "elapsedMs": 325
   },
   {
    "step": 24,
    "type": "wait",
-   "elapsedMs": 2501
+   "elapsedMs": 1507
   },
   {
    "step": 25,
    "type": "capture",
-   "elapsedMs": 1424
+   "elapsedMs": 1125
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 354
+   "elapsedMs": 336
   },
   {
    "step": 27,
-   "type": "luau",
-   "elapsedMs": 341
+   "type": "wait",
+   "elapsedMs": 1515
   },
   {
    "step": 28,
-   "type": "luau",
-   "elapsedMs": 534
+   "type": "capture",
+   "elapsedMs": 1210
   },
   {
    "step": 29,
-   "type": "wait",
-   "elapsedMs": 455
+   "type": "luau",
+   "elapsedMs": 340
   },
   {
    "step": 30,
-   "type": "capture",
-   "elapsedMs": 1455
+   "type": "wait",
+   "elapsedMs": 1505
   },
   {
    "step": 31,
-   "type": "wait",
-   "elapsedMs": 463
+   "type": "capture",
+   "elapsedMs": 1257
   },
   {
    "step": 32,
-   "type": "capture",
-   "elapsedMs": 1391
+   "type": "luau",
+   "elapsedMs": 323
   },
   {
    "step": 33,
    "type": "wait",
-   "elapsedMs": 451
+   "elapsedMs": 1511
   },
   {
    "step": 34,
    "type": "capture",
-   "elapsedMs": 1321
+   "elapsedMs": 1125
   },
   {
    "step": 35,
-   "type": "wait",
-   "elapsedMs": 463
+   "type": "luau",
+   "elapsedMs": 329
   },
   {
    "step": 36,
-   "type": "capture",
-   "elapsedMs": 1615
+   "type": "wait",
+   "elapsedMs": 1504
   },
   {
    "step": 37,
-   "type": "wait",
-   "elapsedMs": 458
+   "type": "capture",
+   "elapsedMs": 1288
   },
   {
    "step": 38,
-   "type": "capture",
-   "elapsedMs": 1628
+   "type": "luau",
+   "elapsedMs": 308
   },
   {
    "step": 39,
    "type": "wait",
-   "elapsedMs": 459
+   "elapsedMs": 1510
   },
   {
    "step": 40,
    "type": "capture",
-   "elapsedMs": 1389
+   "elapsedMs": 1028
   },
   {
    "step": 41,
-   "type": "wait",
-   "elapsedMs": 453
+   "type": "luau",
+   "elapsedMs": 296
   },
   {
    "step": 42,
-   "type": "capture",
-   "elapsedMs": 1123
+   "type": "wait",
+   "elapsedMs": 1512
   },
   {
    "step": 43,
-   "type": "wait",
-   "elapsedMs": 464
+   "type": "capture",
+   "elapsedMs": 1201
   },
   {
    "step": 44,
-   "type": "capture",
-   "elapsedMs": 928
+   "type": "luau",
+   "elapsedMs": 286
   },
   {
    "step": 45,
+   "type": "wait",
+   "elapsedMs": 1504
+  },
+  {
+   "step": 46,
+   "type": "capture",
+   "elapsedMs": 1090
+  },
+  {
+   "step": 47,
    "type": "luau",
-   "elapsedMs": 468
+   "elapsedMs": 273
+  },
+  {
+   "step": 48,
+   "type": "wait",
+   "elapsedMs": 1510
+  },
+  {
+   "step": 49,
+   "type": "capture",
+   "elapsedMs": 962
+  },
+  {
+   "step": 50,
+   "type": "luau",
+   "elapsedMs": 281
+  },
+  {
+   "step": 51,
+   "type": "wait",
+   "elapsedMs": 1505
+  },
+  {
+   "step": 52,
+   "type": "capture",
+   "elapsedMs": 1503
+  },
+  {
+   "step": 53,
+   "type": "luau",
+   "elapsedMs": 358
+  },
+  {
+   "step": 54,
+   "type": "wait",
+   "elapsedMs": 1509
+  },
+  {
+   "step": 55,
+   "type": "capture",
+   "elapsedMs": 786
+  },
+  {
+   "step": 56,
+   "type": "luau",
+   "elapsedMs": 219
+  },
+  {
+   "step": 57,
+   "type": "wait",
+   "elapsedMs": 1500
+  },
+  {
+   "step": 58,
+   "type": "capture",
+   "elapsedMs": 705
+  },
+  {
+   "step": 59,
+   "type": "luau",
+   "elapsedMs": 147
+  },
+  {
+   "step": 60,
+   "type": "luau",
+   "elapsedMs": 450
+  },
+  {
+   "step": 61,
+   "type": "luau",
+   "elapsedMs": 149
+  },
+  {
+   "step": 62,
+   "type": "wait",
+   "elapsedMs": 3014
+  },
+  {
+   "step": 63,
+   "type": "luau",
+   "elapsedMs": 196
+  },
+  {
+   "step": 64,
+   "type": "luau",
+   "elapsedMs": 143
+  },
+  {
+   "step": 65,
+   "type": "luau",
+   "elapsedMs": 145
+  },
+  {
+   "step": 66,
+   "type": "wait",
+   "elapsedMs": 1512
+  },
+  {
+   "step": 67,
+   "type": "capture",
+   "elapsedMs": 477
+  },
+  {
+   "step": 68,
+   "type": "luau",
+   "elapsedMs": 147
+  },
+  {
+   "step": 69,
+   "type": "wait",
+   "elapsedMs": 1506
+  },
+  {
+   "step": 70,
+   "type": "capture",
+   "elapsedMs": 597
+  },
+  {
+   "step": 71,
+   "type": "luau",
+   "elapsedMs": 146
+  },
+  {
+   "step": 72,
+   "type": "wait",
+   "elapsedMs": 1513
+  },
+  {
+   "step": 73,
+   "type": "capture",
+   "elapsedMs": 574
+  },
+  {
+   "step": 74,
+   "type": "luau",
+   "elapsedMs": 164
+  },
+  {
+   "step": 75,
+   "type": "wait",
+   "elapsedMs": 1514
+  },
+  {
+   "step": 76,
+   "type": "capture",
+   "elapsedMs": 776
+  },
+  {
+   "step": 77,
+   "type": "luau",
+   "elapsedMs": 184
+  },
+  {
+   "step": 78,
+   "type": "wait",
+   "elapsedMs": 1509
+  },
+  {
+   "step": 79,
+   "type": "capture",
+   "elapsedMs": 536
+  },
+  {
+   "step": 80,
+   "type": "luau",
+   "elapsedMs": 180
+  },
+  {
+   "step": 81,
+   "type": "wait",
+   "elapsedMs": 1509
+  },
+  {
+   "step": 82,
+   "type": "capture",
+   "elapsedMs": 644
+  },
+  {
+   "step": 83,
+   "type": "luau",
+   "elapsedMs": 164
+  },
+  {
+   "step": 84,
+   "type": "wait",
+   "elapsedMs": 1509
+  },
+  {
+   "step": 85,
+   "type": "capture",
+   "elapsedMs": 662
+  },
+  {
+   "step": 86,
+   "type": "luau",
+   "elapsedMs": 163
+  },
+  {
+   "step": 87,
+   "type": "wait",
+   "elapsedMs": 1501
+  },
+  {
+   "step": 88,
+   "type": "capture",
+   "elapsedMs": 668
+  },
+  {
+   "step": 89,
+   "type": "luau",
+   "elapsedMs": 163
+  },
+  {
+   "step": 90,
+   "type": "wait",
+   "elapsedMs": 1504
+  },
+  {
+   "step": 91,
+   "type": "capture",
+   "elapsedMs": 623
+  },
+  {
+   "step": 92,
+   "type": "luau",
+   "elapsedMs": 172
+  },
+  {
+   "step": 93,
+   "type": "wait",
+   "elapsedMs": 1511
+  },
+  {
+   "step": 94,
+   "type": "capture",
+   "elapsedMs": 867
+  },
+  {
+   "step": 95,
+   "type": "luau",
+   "elapsedMs": 189
+  },
+  {
+   "step": 96,
+   "type": "wait",
+   "elapsedMs": 1504
+  },
+  {
+   "step": 97,
+   "type": "capture",
+   "elapsedMs": 683
+  },
+  {
+   "step": 98,
+   "type": "luau",
+   "elapsedMs": 180
+  },
+  {
+   "step": 99,
+   "type": "wait",
+   "elapsedMs": 1507
+  },
+  {
+   "step": 100,
+   "type": "capture",
+   "elapsedMs": 685
+  },
+  {
+   "step": 101,
+   "type": "luau",
+   "elapsedMs": 175
+  },
+  {
+   "step": 102,
+   "type": "wait",
+   "elapsedMs": 1506
+  },
+  {
+   "step": 103,
+   "type": "capture",
+   "elapsedMs": 692
+  },
+  {
+   "step": 104,
+   "type": "luau",
+   "elapsedMs": 201
+  },
+  {
+   "step": 105,
+   "type": "wait",
+   "elapsedMs": 1506
+  },
+  {
+   "step": 106,
+   "type": "capture",
+   "elapsedMs": 401
+  },
+  {
+   "step": 107,
+   "type": "luau",
+   "elapsedMs": 77
+  },
+  {
+   "step": 108,
+   "type": "wait",
+   "elapsedMs": 1500
+  },
+  {
+   "step": 109,
+   "type": "capture",
+   "elapsedMs": 404
+  },
+  {
+   "step": 110,
+   "type": "luau",
+   "elapsedMs": 79
+  },
+  {
+   "step": 111,
+   "type": "wait",
+   "elapsedMs": 1511
+  },
+  {
+   "step": 112,
+   "type": "capture",
+   "elapsedMs": 510
+  },
+  {
+   "step": 113,
+   "type": "luau",
+   "elapsedMs": 80
+  },
+  {
+   "step": 114,
+   "type": "wait",
+   "elapsedMs": 1505
+  },
+  {
+   "step": 115,
+   "type": "capture",
+   "elapsedMs": 417
+  },
+  {
+   "step": 116,
+   "type": "luau",
+   "elapsedMs": 77
+  },
+  {
+   "step": 117,
+   "type": "wait",
+   "elapsedMs": 1508
+  },
+  {
+   "step": 118,
+   "type": "capture",
+   "elapsedMs": 577
+  },
+  {
+   "step": 119,
+   "type": "luau",
+   "elapsedMs": 165
+  },
+  {
+   "step": 120,
+   "type": "luau",
+   "elapsedMs": 550
+  },
+  {
+   "step": 121,
+   "type": "luau",
+   "elapsedMs": 184
+  },
+  {
+   "step": 122,
+   "type": "luau",
+   "elapsedMs": 166
+  },
+  {
+   "step": 123,
+   "type": "luau",
+   "elapsedMs": 183
+  },
+  {
+   "step": 124,
+   "type": "wait",
+   "elapsedMs": 30008
+  },
+  {
+   "step": 125,
+   "type": "luau",
+   "elapsedMs": 1662
+  },
+  {
+   "step": 126,
+   "type": "wait",
+   "elapsedMs": 2509
+  },
+  {
+   "step": 127,
+   "type": "luau",
+   "elapsedMs": 396
+  },
+  {
+   "step": 128,
+   "type": "luau",
+   "elapsedMs": 264
+  },
+  {
+   "step": 129,
+   "type": "wait",
+   "elapsedMs": 6002
+  },
+  {
+   "step": 130,
+   "type": "luau",
+   "elapsedMs": 61
+  },
+  {
+   "step": 131,
+   "type": "luau",
+   "elapsedMs": 267
+  },
+  {
+   "step": 132,
+   "type": "luau",
+   "elapsedMs": 2298
+  },
+  {
+   "step": 133,
+   "type": "luau",
+   "elapsedMs": 8468
+  },
+  {
+   "step": 134,
+   "type": "luau",
+   "elapsedMs": 182
+  },
+  {
+   "step": 135,
+   "type": "luau",
+   "elapsedMs": 184
+  },
+  {
+   "step": 136,
+   "type": "wait",
+   "elapsedMs": 609
+  },
+  {
+   "step": 137,
+   "type": "capture",
+   "elapsedMs": 1013
+  },
+  {
+   "step": 138,
+   "type": "luau",
+   "elapsedMs": 194
+  },
+  {
+   "step": 139,
+   "type": "wait",
+   "elapsedMs": 262
+  },
+  {
+   "step": 140,
+   "type": "luau",
+   "elapsedMs": 172
+  },
+  {
+   "step": 141,
+   "type": "capture",
+   "elapsedMs": 1022
+  },
+  {
+   "step": 142,
+   "type": "luau",
+   "elapsedMs": 194
+  },
+  {
+   "step": 143,
+   "type": "wait",
+   "elapsedMs": 1216
+  },
+  {
+   "step": 144,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 145,
+   "type": "capture",
+   "elapsedMs": 1041
+  },
+  {
+   "step": 146,
+   "type": "luau",
+   "elapsedMs": 6542
+  },
+  {
+   "step": 147,
+   "type": "luau",
+   "elapsedMs": 210
   }
  ],
  "consoleCapture": {
   "captured": true,
+  "contexts": [
+   "Client",
+   "Server"
+  ],
   "errorCount": 0,
-  "warningCount": 0,
+  "warningCount": 132,
   "errors": []
  },
  "summary": {
-  "plannedSteps": 58,
-  "completedSteps": 46,
+  "plannedSteps": 148,
+  "completedSteps": 148,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 19,
-  "capturedFrames": 15,
-  "abortedEarly": true
- },
- "abortDiagnostics": {
-  "step": 45,
-  "type": "luau",
-  "elapsedMs": 152,
-  "context": "Client",
-  "lastScreenshot": "08_harbor_npc_sparring_08",
-  "lastClick": null,
-  "probes": {
-   "Client": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_CLIENT\ntext"
-   },
-   "Server": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_SERVER\ntext"
-   }
-  }
+  "plannedFrames": 39,
+  "capturedFrames": 39,
+  "abortedEarly": false
  }
 }
