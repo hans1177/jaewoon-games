@@ -18239,6 +18239,7 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshHarborCargo then sceneCtl.refreshHarborCargo(sim) end
 			if sceneCtl and sceneCtl.refreshQuayCargo then sceneCtl.refreshQuayCargo(sim) end
 			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
+			if sceneCtl and sceneCtl.refreshCivicSites then sceneCtl.refreshCivicSites(sim) end
 			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
 			if sceneCtl and sceneCtl.refreshLandmarkOwnership then sceneCtl.refreshLandmarkOwnership(owned) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
