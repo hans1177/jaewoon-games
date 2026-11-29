@@ -1275,10 +1275,16 @@ function DeckBuilder.build(parent, ctx)
 
 	-- 승리 보상: 카드 한 장 고르기 (화면 가운데에 큰 안내)
 	-- [선택 보상] 후보 선택과 서버 지급을 별개 터치로 처리한다.
+	local renderedPickKey = nil
 	local function rebuildPick()
-		if pickBanner then pickBanner:Destroy(); pickBanner = nil end
 		local candidates = ctx.getBook().pick
-		if not candidates or #candidates == 0 then return end
+		-- 후보 순서는 서버 선택 인덱스와 같아야 한다. 같은 보상은 원화와 선택 상태를 그대로 둔다.
+		local pickKey = if candidates and #candidates > 0 then table.concat(candidates, "|") else nil
+		if pickKey and renderedPickKey == pickKey and pickBanner and pickBanner.Parent == root then return end
+		if pickBanner then pickBanner:Destroy(); pickBanner = nil end
+		renderedPickKey = pickKey
+		if not pickKey then return end
+		candidates = table.clone(candidates)
 		local panel = Instance.new("Frame")
 		pickBanner = panel
 		panel.Name = "RewardCardChoice"
