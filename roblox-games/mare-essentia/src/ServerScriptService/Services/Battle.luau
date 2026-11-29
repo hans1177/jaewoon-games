@@ -118,6 +118,11 @@ return function(D, S)
 			S.State.removeCargo(state, "coal", math.min(used, state.cargo.coal or 0))
 		end
 		local reward = pb.reward
+		if pb.huntKind == "smuggler" then
+			local captured = pb.winner == "a" and (pb.reason == "boarded" or pb.reason == "surrender")
+			state.lastBattle.capture = if captured then "captured" else "failed"
+			table.insert(msgs, if captured then "밀수선 나포 성공! 기존 나포 전리품 보너스 적용" elseif pb.winner == "a" then "전투 승리, 그러나 밀수선 나포 실패: 접현 백병전이나 항복이 필요합니다" else "밀수선 나포 실패")
+		end
 		if pb.winner == "a" then
 			local coins = if pb.reason == "boarded" or pb.reason == "surrender"
 				then math.floor(reward.coins * 1.5)
@@ -205,9 +210,10 @@ return function(D, S)
 			fleeChance = math.clamp(0.5 + (me.speed - enemy.speed) * 0.08, 0.15, 0.9),
 			startHull = state.ship.hull, startCrew = state.ship.crew, medic = me.cardSupport.medic,
 			job = if wave then wave.job else nil,
+			huntKind = kind,
 		}
 		-- 해상전은 카드 대결 없이 원래 전투 판정을 따른다 (카드 대결은 주점의 지식 카드 배틀에서만 한다)
-		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = enemy.name, enemyShipId = enemyShipId, enemyKind = kind, canFlee = deferred == true, pending = deferred == true }
+		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = enemy.name, enemyShipId = enemyShipId, enemyKind = kind, capture = if kind == "smuggler" then "pending" else nil, canFlee = deferred == true, pending = deferred == true }
 		if deferred then
 			-- 실시간 해전: 클라이언트가 두 배의 능력으로 직접 싸운다. 서버는 끝난 뒤 결과가 말이 되는지만 확인한다.
 			local keep = function(f)
@@ -217,6 +223,9 @@ return function(D, S)
 			state.lastBattle.sim = { me = pb.sim.me, foe = pb.sim.foe }
 		end
 		table.insert(msgs, if wave then string.format("적 '%s'(Lv.%d)와 교전!", enemy.name, enemyLv) else string.format("사략선 '%s'(Lv.%d)와 조우!", enemy.name, enemyLv))
+		if kind == "smuggler" then
+			table.insert(msgs, "나포 목표: 밀수선을 침몰시키지 말고 접현 백병전 또는 항복으로 제압하세요")
+		end
 		if #me.cardSupport.lines > 0 then
 			table.insert(msgs, "카드 지원: " .. table.concat(me.cardSupport.lines, " · "))
 		end
@@ -241,6 +250,7 @@ return function(D, S)
 		if flee then
 			if ctx.rng() < pb.fleeChance then
 				state.lastBattle.fled = true
+				if pb.huntKind == "smuggler" then state.lastBattle.capture = "failed" end
 				state.lastBattle.pending = false
 				state.war = nil
 				state.ship.hull = math.max(1, math.floor(state.ship.hull * 0.9))
