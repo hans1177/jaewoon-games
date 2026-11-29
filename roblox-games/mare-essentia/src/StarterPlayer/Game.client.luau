@@ -18121,9 +18121,8 @@ syncScene = function()
 	-- 지표 숫자만 바뀌거나 부흥 사건 순서만 바뀌면 장면을 유지한다.
 	table.sort(boostIds)
 	local econIndex = eco.index or 100
-	local idleCount = math.min(5, math.floor(math.clamp((eco.unemployment or 12) - 8, 0, 24) / 4))
-	local busyCount = math.min(4, math.floor(math.clamp(econIndex - 105, 0, 80) / 20))
-	local econBucket = table.concat({idleCount, busyCount, if econIndex >= 130 then "market" else "-", if (eco.migration or 0) >= 25 then "migration" else "-", table.concat(boostIds, "+")}, ":")
+	-- 경제 주민 수는 기존 장면에서 개별 갱신한다. 실제 시장/천막 배치 변화만 구조 키에 남긴다.
+	local econBucket = table.concat({if econIndex >= 130 then "market" else "-", if (eco.migration or 0) >= 25 then "migration" else "-", table.concat(boostIds, "+")}, ":")
 	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_" .. math.floor(sim.residents / 4) .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. (if construction then "|C" else "") .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|" .. table.concat(crewIds, ",") .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
 	-- [분할 생성 재진입 방지] 기존 키와 같더라도 생성 중에는 최신 상태 확인을 예약한다.
 	-- A→B 생성 중 다시 A로 돌아오면 이전 A의 키만 보고 갱신을 누락하지 않는다.
@@ -18139,6 +18138,9 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
 			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
+			if sceneCtl and sceneCtl.refreshEconomyResidents and not (sceneCtl.arriving and sceneCtl.arriving()) then
+				sceneCtl.refreshEconomyResidents(eco.index, eco.unemployment)
+			end
 		end)
 		H.portBuilding = false
 		if not ok and H.portRefreshError ~= tostring(err) then
