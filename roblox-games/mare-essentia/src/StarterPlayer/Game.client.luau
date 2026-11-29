@@ -9476,7 +9476,14 @@ function RENDERERS.route()
 	if selected then
 		local r = selected
 		local subtitle = string.format("%s · %d일 · %d km", r.region, r.days, r.distanceKm)
-		if r.locked then subtitle ..= "\n잠김: " .. r.locked end
+		if r.locked then
+			subtitle = "잠김: " .. r.locked .. "\n" .. subtitle
+		else
+			local missingSupplies = math.max(0, r.supplies - ship.supplies)
+			local missingCoal = math.max(0, (r.coal or 0) - (ship.coal or 0))
+			local readiness = if missingSupplies > 0 or missingCoal > 0 then "보급 부족" .. (if missingSupplies > 0 then " · 보급품 " .. missingSupplies else "") .. (if missingCoal > 0 then " · 석탄 " .. missingCoal else "") else "보급 준비 완료"
+			subtitle = readiness .. "\n" .. subtitle
+		end
 		if r.quest then subtitle ..= "\n" .. r.quest end
 		local header = mkRow(detail, r.name, subtitle, nil, 78)
 		header.LayoutOrder = 0
@@ -10898,11 +10905,21 @@ function RENDERERS.explore()
 			return row
 		end)
 	else
-		for _, site in view.sites do
+		-- 원본 서버 목록은 변경하지 않고 조사 가능한 지점부터 배치한다.
+		local orderedSites = table.clone(view.sites)
+		local siteOrder = {}
+		for i, site in orderedSites do siteOrder[site] = i end
+		table.sort(orderedSites, function(a, b)
+			local rankA = if a.left == 0 then 3 elseif a.unlocked then 1 else 2
+			local rankB = if b.left == 0 then 3 elseif b.unlocked then 1 else 2
+			if rankA ~= rankB then return rankA < rankB end
+			return siteOrder[a] < siteOrder[b]
+		end)
+		for _, site in orderedSites do
 			local state = if site.left == 0 then "done" elseif site.unlocked then "ready" else "locked"
 			if filter ~= "all" and filter ~= state then continue end
 			add(function()
-				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김" else string.format("발견 %d · %d일", site.left, site.days)
+				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김 · " .. (site.locked or "연구 조건 필요") else (if site.fieldCheckpoint then "이어하기 가능" else "탐험 가능") .. string.format(" · 남은 발견 %d · %d일", site.left, site.days)
 				local row = mkRow(content, site.name, caption, {
 					{ text = "상세", color = COLORS.paper, onClick = function() H.exploreSiteId = site.id; content.CanvasPosition = Vector2.zero; render() end },
 				}, 86)
@@ -18047,8 +18064,8 @@ function RENDERERS.quest()
 			end
 			local done, total = math.min(q.progress, q.amount), math.max(1, q.amount)
 			local said = if ex and ex.speaker then string.format("\n%s: \"%s\"", ex.speaker, ex.line) else ""
-			local compact = (if q.chapter then tostring(q.chapter) .. " · " else "") .. (if q.kind == "deliver" and done >= q.amount then "납품 가능" else "진행 중")
-			local row = mkRow(content, q.name, if expanded then strandText(q) .. (if q.problem or q.chapter or q.prevEnding then "" else said) else compact, buttons, 92)
+			local compact = (if q.kind == "deliver" and done >= q.amount then "납품 가능" elseif q.kind == "deliver" then string.format("납품 준비 · %d개 부족", math.max(0, q.amount - done)) else "진행 중") .. string.format(" · %d/%d", done, q.amount) .. (if q.chapter then " · " .. tostring(q.chapter) else "")
+			local row = mkRow(content, q.name, if expanded then compact .. "\n" .. strandText(q) .. (if q.problem or q.chapter or q.prevEnding then "" else said) else compact, buttons, 92)
 			local stamp = if q.kind == "win" then "battle" elseif q.kind == "war_clear" then "war"
 				elseif q.chapter and H.hasIconArt("chapter") then "chapter" else "quest"
 			if H.hasIconArt(stamp) then withIcon(row, "FacilityArt", stamp, nil, 44) end
@@ -18501,7 +18518,11 @@ function RENDERERS.battle()
 		{ "속도", string.format("%.1f", view.ship.speed), tone = "key" },
 	})
 	if view.ship.hull < view.ship.maxHull * 0.5 then
-		add(function() return mkLabel(content, "🔴 내구도 절반 이하 · 출격 전 선체 수리를 권장해.", 15, COLORS.red, true) end)
+		add(function()
+			return mkRow(content, "내구도 절반 이하", "출격 전 선체 수리 권장 · 출격 제한은 기존 규칙 유지", {
+				{ text = "조선소 정비", color = COLORS.gold, onClick = function() openTab("yard") end },
+			}, 82)
+		end)
 	end
 	local lo = view.loadout
 	if not equipped then
@@ -18592,10 +18613,7 @@ function RENDERERS.battle()
 	for _, s in lo.skills do
 		add(function()
 			local idx = indexOf(s.id)
-			local sub = string.format("%s · 쿨타임 %d라운드%s", s.summary, s.cooldown, if s.steamOnly then " · 증기선 전용(석탄)" else "")
-			if s.locked then
-				sub ..= "\n" .. s.locked
-			end
+			local sub = (if s.locked then s.locked elseif idx then "장착 중 · 우선순위 " .. tostring(idx) elseif #equipped >= lo.slots then "슬롯 가득 참" else "장착 가능") .. "\n" .. string.format("쿨타임 %d라운드%s · %s", s.cooldown, if s.steamOnly then " · 증기선 전용(석탄)" else "", s.summary)
 			local title = (if idx then string.format("%d. ", idx) else "") .. s.name
 			local buttons = {
 				{ text = if idx then "해제" else "장착", color = if idx then COLORS.red else COLORS.blue, enabled = not s.locked,
