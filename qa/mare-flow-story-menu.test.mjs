@@ -1328,3 +1328,32 @@ test('시설 본문은 서버 응답으로 새로 생성되면 다시 갱신하�
  const a=()=>{},b=()=>{};
  for(const [before,after,expected] of [[a,a,true],[null,b,false],[a,b,false],[a,null,false]]) assert.equal(Boolean(before&&before===after),expected);
 });
+
+
+test('교역 목록은 상품 순서·검색·높이를 유지하고 화면 근처 카드만 구성한다',()=>{
+ const trade=game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
+ const shells=trade.split('local indexed = {}')[1].split('local function populateRow(item)')[0];
+ assert.ok(shells.includes('row.Text = g.name'));
+ assert.ok(shells.includes('row.LayoutOrder = i'));
+ assert.ok(shells.includes('row.Size = UDim2.new(1, -8, 0, 124)'));
+ assert.ok(shells.includes('row.Size = UDim2.new(1, -8, 0, 160)'));
+ assert.ok(shells.includes('row.Activated:Connect'));
+ assert.ok(!shells.includes('modelIcon('));
+ const rows=trade.split('local function refreshVisibleRows()')[1].split('local function filter()')[0];
+ for(const key of ['if not list.Parent then return end','local y = -list.CanvasPosition.Y','child.LayoutOrder <= 0','child.Size.Y.Offset + gap','local bottom = y + row.Size.Y.Offset','bottom > -320 and y < window + 320','bottom > -480 and y < window + 480','H.recycleItemPreviews(row)','row:ClearAllChildren()','row.Text = item.good.name','if row.Visible then y = bottom + gap end','if item.needed and not item.populated then populateRow(item) end','if refreshQueued then return end']) assert.ok(rows.includes(key),key);
+ assert.ok(rows.indexOf('row:ClearAllChildren()')<rows.indexOf('populateRow(item)'));
+ assert.ok(trade.includes('string.find(item.name, needle, 1, true)'));
+ assert.ok(trade.includes('list:GetPropertyChangedSignal("CanvasPosition"):Connect(queueVisibleRows)'));
+ assert.ok(trade.includes('ll:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(queueVisibleRows)'));
+ for(const window of [160,240,384,720]) for(const scroll of [0,120,900,5000,14000]){
+  let y=100-scroll, count=0;
+  for(let i=0;i<100;i++){
+   const height=i%2?124:160;
+   if(i%5===0) continue;
+   const bottom=y+height;
+   if(bottom>-320&&y<window+320) count++;
+   y=bottom+6;
+  }
+  assert.ok(count<=Math.ceil((window+640)/130)+1);
+ }
+});
