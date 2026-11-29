@@ -145,6 +145,74 @@ class Glb:
         if self.j.get("buffers"):
             self.j["buffers"] = [{"byteLength": len(self.bin)}]
 
+    def compact(self):
+        """참조 없는 accessor/뷰만 제거한다. 사용 중인 바이트는 하나도 바꾸지 않는다.
+        확장 형식의 숨은 참조는 추측하지 않고 그대로 보존한다."""
+        j = json.loads(json.dumps(self.j))
+        allowed = {"KHR_mesh_quantization"}
+        if set(j.get("extensionsUsed", [])) - allowed or set(j.get("extensionsRequired", [])) - allowed:
+            return False
+        def has_extension(obj):
+            if isinstance(obj, dict):
+                return bool(obj.get("extensions")) or any(has_extension(v) for k, v in obj.items() if k != "extras")
+            if isinstance(obj, list):
+                return any(has_extension(v) for v in obj)
+            return False
+        if has_extension(j) or len(j.get("buffers", [])) != 1 or "uri" in j["buffers"][0]:
+            return False
+        accessors = j.get("accessors", [])
+        views = j.get("bufferViews", [])
+        refs = []
+        for mesh in j.get("meshes", []):
+            for p in mesh.get("primitives", []):
+                refs.extend((p["attributes"], k) for k in p["attributes"])
+                if "indices" in p:
+                    refs.append((p, "indices"))
+                for target in p.get("targets", []):
+                    refs.extend((target, k) for k in target)
+        for skin in j.get("skins", []):
+            if "inverseBindMatrices" in skin:
+                refs.append((skin, "inverseBindMatrices"))
+        for anim in j.get("animations", []):
+            for sampler in anim.get("samplers", []):
+                refs.extend((sampler, k) for k in ("input", "output"))
+        def remap(items, pointers):
+            ids = sorted({o[k] for o, k in pointers})
+            if any(type(i) is not int or i < 0 or i >= len(items) for i in ids):
+                raise ValueError("GLB 참조 범위 오류")
+            index = {old: new for new, old in enumerate(ids)}
+            for o, k in pointers:
+                o[k] = index[o[k]]
+            return ids, [items[i] for i in ids]
+        keep_a, new_a = remap(accessors, refs)
+        vr = []
+        for a in new_a:
+            if "bufferView" in a:
+                vr.append((a, "bufferView"))
+            if "sparse" in a:
+                vr.extend((a["sparse"][k], "bufferView") for k in ("indices", "values"))
+        for im in j.get("images", []):
+            if "bufferView" in im:
+                vr.append((im, "bufferView"))
+        keep_v, new_v = remap(views, vr)
+        # 모든 참조 뷰의 길이·버퍼·원본 바이트를 검증하며 재정렬한다.
+        data = bytearray()
+        for old, view in zip(keep_v, new_v):
+            offset, length = view.get("byteOffset", 0), view["byteLength"]
+            if view.get("buffer") != 0 or offset < 0 or length <= 0 or offset + length > min(len(self.bin), j["buffers"][0]["byteLength"]):
+                raise ValueError("GLB 버퍼 범위 오류")
+            raw = self.view_bytes(old)
+            data.extend(b"\0" * ((-len(data)) % 4))
+            view["byteOffset"] = len(data)
+            data.extend(raw)
+            if data[view["byteOffset"]:view["byteOffset"] + length] != raw:
+                raise ValueError("참조 데이터 변경")
+        j["accessors"], j["bufferViews"] = new_a, new_v
+        j["buffers"][0]["byteLength"] = len(data)
+        self.j = self.json = j
+        self.bin = bytes(data)
+        return True
+
     def add_view(self, data: bytes, target=None):
         while len(self.bin) % 4:
             self.bin += b"\0"
@@ -707,7 +775,8 @@ def mobile(src, out, ratio=0.5):
     """정적 메시 경량화. UV 이음·외곽·부품·날카로운 모서리를 잠그고 실제 연결된 점만 병합한다."""
     if not 0 < ratio <= 1 or Path(src).resolve() == Path(out).resolve():
         raise ValueError("경량화 비율 오류 또는 원본 덮어쓰기 금지")
-    g = Glb.load(src)
+    original_bytes = Path(src).read_bytes()
+    g = Glb(original_bytes)
     notes, before, after, protected, reduced = [], 0, 0, 0, 0
     skinned = {n["mesh"] for n in g.j.get("nodes", []) if "mesh" in n and "skin" in n}
     for mi, mesh in enumerate(g.j.get("meshes", [])):
@@ -844,8 +913,17 @@ def mobile(src, out, ratio=0.5):
             p["indices"] = g.add_accessor(remap.reshape(-1), 5125 if len(used) > 65535 else 5123, "SCALAR", 34963)
             after += len(faces) - count
             reduced += 1
-    # 용량 절감은 별도 압축 필요. 공유 원본 데이터 삭제를 가정하지 않는다.
-    open(out, "wb").write(g.to_bytes())
+    # 참조가 끊긴 데이터만 정리한다. 확장 GLB는 원본 참조 보호 우선.
+    raw = g.to_bytes()
+    compacted = g.compact()
+    packed = g.to_bytes() if compacted else raw
+    data = packed if len(packed) < len(raw) else raw
+    if not reduced and len(data) >= len(original_bytes):
+        data = original_bytes
+    Path(out).write_bytes(data)
+    notes.append(f"파일 {len(original_bytes)} → {len(data)}바이트 · 미사용 데이터 정리 {'지원' if compacted else '보류(확장 형식)'}")
+    if len(data) >= len(original_bytes):
+        notes.append("파일 용량 감소 없음 — 실제 런타임 메모리·속도는 별도 검사")
     if before:
         notes.append(f"삼각형 {before} → {after} ({after / before:.0%})")
         notes.append(f"보호 정점 {protected}개 · 경량화 메시 {reduced}개 · 목표 {ratio:.0%}")
