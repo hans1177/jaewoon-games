@@ -6232,13 +6232,13 @@ function RENDERERS.harbor()
 		task.defer(fitIndex)
 		return bar
 	end)
-	H.walletBar("harbor")
+	if page == "overview" or page == "depart" then H.walletBar("harbor") end
 	-- [항구 수요·산업] 특산/수요/발전의 실측 항목을 한눈에 확인.
-	H.statStrip({
+	if page == "overview" or page == "trade" then H.statStrip({
 		{ "지역 특산", tostring(#(h.produces or {})) .. "종", tone = "good" },
 		{ "항구 수요", tostring(#(h.demands or {})) .. "종", tone = "key" },
 		{ "항구 발전", tostring(h.level) .. "단계", tone = "key" },
-	})
+	}) end
 	-- [교역 재미] 상회 등급·축제 예고·라이벌 상단·희귀 화물·신상품 열풍
 	if page == "trade" then
 	local tf = view.tradeFun
@@ -17334,13 +17334,25 @@ function RENDERERS.diplomacy()
 		local bar = Instance.new("Frame")
 		bar.Name = "DiplomacySectionIndex"
 		bar.BackgroundTransparency = 1
-		bar.Size = UDim2.new(1, -6, 0, 52)
-		for n, spec in {{ "relations", "외교·관계" }, { "world", "세계 정세" }, { "voyagers", "항해자" }} do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 48), function()
+		bar.Size = UDim2.new(1, -6, 0, 72)
+		for n, spec in {{ "relations", "외교·관계", "diplomacy" }, { "world", "세계 정세", "map" }, { "voyagers", "항해자", "crew" }} do
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 68), function()
 				H.diplomacyPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true)
 			button.Position = UDim2.new((n - 1)/3, 2, 0, 2)
 			button:SetAttribute("SelectedSection", page == spec[1])
+			if H.hasIconArt(spec[3]) then
+				local icon = modelIcon(button, "FacilityArt", spec[3], nil, 30, spec[2])
+				icon.Position = UDim2.new(0.5, -15, 0, 4)
+				icon.Active = false
+				icon.ZIndex = button.ZIndex + 2
+				local caption = button:FindFirstChild("PrintedCaption")
+				if caption then
+					caption.Position = UDim2.fromOffset(3, 36)
+					caption.Size = UDim2.new(1, -6, 0, 26)
+					caption.TextSize = 16
+				end
+			end
 		end
 		return bar
 	end)
@@ -17393,12 +17405,6 @@ function RENDERERS.diplomacy()
 			return mkRow(content, (if w.mine then "⚔ [우리 편 연루] " else "⚔ ") .. w.title, string.format("%s 대 %s · %d년까지\n%s", w.a, w.b, w.until_, w.text), {}, 84)
 		end)
 	end
-	add(function() return mkHeader(content, "국가별 관계") end)
-	for _, r in dp.rel do
-		add(function()
-			return mkRow(content, r.name, string.format("%s · 관계 점수 %d", STATUS[r.status] or "", r.rep), nil, 60)
-		end)
-	end
 	add(function()
 		return mkRow(content, "외교", string.format("선물로 호감을 쌓거나, 통행 증서(%d일)로 적국 항구의 입항세를 면해요.%s", 60, if dp.here and dp.here.passLeft > 0 then string.format(" 증서 %d일 남음", dp.here.passLeft) else ""), {
 			{ text = string.format("선물 %d", dp.giftCost), color = COLORS.green, onClick = function() call("DiploGift", {}) end, enabled = dp.here ~= nil and dp.here.canGift == true },
@@ -17412,6 +17418,13 @@ function RENDERERS.diplomacy()
 			{ text = "용병 500", color = COLORS.gold, onClick = function() call("DiploAid", { kind = "mercenary", amount = 500 }) end, enabled = true },
 		}, 96)
 	end)
+	add(function() return mkHeader(content, "국가별 관계") end)
+	for _, r in dp.rel do
+		add(function()
+			return mkRow(content, r.name, string.format("%s · 관계 점수 %d", STATUS[r.status] or "", r.rep), nil, 60)
+		end)
+	end
+
 	return
 	end
 	add(function() return mkHeader(content, "이 항구의 항해자") end)
@@ -17437,8 +17450,23 @@ function RENDERERS.diplomacy()
 end
 
 function RENDERERS.map()
-	-- 상단 바로가기는 지도를, 항해 일지는 기록을 먼저 펼친다.
-	if H.mapPage ~= "chart" then
+	-- 해도와 항해 일지는 각각 독립 화면으로 전환한다.
+	local page = H.mapPage or "chart"
+	add(function()
+		local bar = Instance.new("Frame")
+		bar.Name = "MapSectionIndex"
+		bar.Size = UDim2.new(1, -6, 0, 50)
+		bar.BackgroundTransparency = 1
+		for i, spec in {{ "chart", "항해 지도" }, { "journal", "항해 일지" }} do
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(0.5, -4, 0, 48), function()
+				openTab("map", spec[1])
+			end, true)
+			button.Position = UDim2.new((i - 1) / 2, 2, 0, 0)
+			button:SetAttribute("SelectedSection", page == spec[1])
+		end
+		return bar
+	end)
+	if page == "journal" then
 		local p = view.player
 		add(function() return mkHeader(content, "항해 일지") end)
 		local crewN = 0
@@ -17460,14 +17488,7 @@ function RENDERERS.map()
 				add(function() return mkLabel(content, string.format("%d년 %s — %s", r.year, r.title, r.choice), 12, COLORS.muted, false) end)
 			end
 		end
-		if H.mapPage == "journal" then
-			add(function()
-				return mkButton(content, "항해 지도 펼치기", COLORS.blue, UDim2.new(1, -6, 0, 44), function()
-					openTab("map", "chart")
-				end)
-			end)
-			return
-		end
+		return
 	end
 	add(function() return mkHeader(content, "항해 지도") end)
 	-- 한 번에 현재 보고 있는 지도 한 장만 화면에 붙인다.
