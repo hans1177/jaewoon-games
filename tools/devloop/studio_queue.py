@@ -20,6 +20,9 @@
                   [--out 폴더] [--pr 번호] [--force] [--tries 12] [--dry-run]
   studio_queue.py --plan --script a.json --script b.json   # 합친 결과만 출력(실행 안 함)
   studio_queue.py --cleanup
+  (v4) studio_queue.py --ref X --auto                 # 바뀐 파일로 스크립트 고르기(studio_pick.py · _map.json)
+  (v4) studio_queue.py --ref X --script a.json --enqueue   # 우편함에 넣기만(바로 안 돌림)
+  (v4) studio_queue.py --drain                        # 우편함을 가지(ref)별로 한 판씩 묶어 돌림 → 내 요청끼리 줄을 다투지 않음
 종료 코드: 0 성공 · 1 실패/판정 실패 · 2 사용법
 """
 import hashlib
@@ -212,10 +215,55 @@ def cleanup(days=3):
     return 0
 
 
+INBOX = os.path.join(ROOT, ".studio", "inbox.json")
+
+
+def inbox_load():
+    try:
+        return json.load(open(INBOX, encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def inbox_save(items):
+    os.makedirs(os.path.dirname(INBOX), exist_ok=True)
+    json.dump(items, open(INBOX, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 def main(argv):
     a = args_of(argv)
     if a.get("cleanup"):
         return cleanup()
+    if a.get("auto") and a["ref"]:
+        sys.path.insert(0, HERE)
+        import studio_pick
+        base = "origin/main"
+        a["script"] += [p for p in studio_pick.pick(base, resolve(a["ref"]), a["game"]) if p not in a["script"]]
+        print("자동 선택:", a["script"])
+    if a.get("enqueue"):
+        items = inbox_load()
+        for sc in a["script"]:
+            items.append({"ref": a["ref"], "script": sc, "pr": a["pr"], "game": a["game"]})
+        inbox_save(items)
+        print(f"우편함 {len(items)}건")
+        return 0
+    if a.get("drain"):
+        items = inbox_load()
+        if not items:
+            print("우편함 비어 있음")
+            return 0
+        inbox_save([])
+        groups = {}
+        for it in items:
+            groups.setdefault((it["ref"], it["game"]), {"scripts": [], "pr": it.get("pr")})
+            if it["script"] not in groups[(it["ref"], it["game"])]["scripts"]:
+                groups[(it["ref"], it["game"])]["scripts"].append(it["script"])
+        code = 0
+        for (ref, game), g in groups.items():
+            sub = ["--ref", ref, "--game", game] + sum((["--script", s_] for s_ in g["scripts"]), []) + (["--pr", str(g["pr"])] if g["pr"] else [])
+            print(f"== 묶음 {ref}: {len(g['scripts'])}개")
+            code |= main(sub)
+        return code
     if not a["script"]:
         print(__doc__)
         return 2

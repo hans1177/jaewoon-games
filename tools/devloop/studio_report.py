@@ -10,6 +10,8 @@
   5. --prev 를 주면 같은 이름 사진을 전/후로 나란히 붙인다.
   6. REPORT.md 에 표로 정리한다 → PR 본문 "검증" 칸에 그대로 붙인다.
   7. (v3) 단계 출력의 "CHECK 이름=PASS|FAIL 내용"(DevChecks.luau)을 합격/불합격 표로 모은다. FAIL 이 있으면 종료 코드 1.
+  9. (v4) 실행 번호로 부르면 Studio 오류 기록(report.json consoleCapture)을 읽어, console_noise.txt(로블록스 쪽 잡음)를 뺀
+     '새 오류'를 CHECK console 로 판정한다.
   8. (v3) 모든 사진을 한 장에 모은 검토판(review_sheet.png)과, 스크립트 capture 단계의 "expect"(눈으로 볼 것)를
      모은 REVIEW.md 를 만든다 → 사람 또는 인공지능이 사진마다 "그렇게 보이나?"만 답하면 된다.
 
@@ -139,6 +141,29 @@ def sheet(paths, out, title):
     img.save(out)
 
 
+def console_check(src, repo):
+    """실행 번호면 오류 기록을 읽어 (CHECK 줄 하나, 새 오류 목록)을 돌려준다. 폴더면 None."""
+    if not str(src).isdigit():
+        return None, []
+    r = subprocess.run(["gh", "api", f"repos/{repo}/contents/runs/{src}/report.json?ref=mare-essentia-studio-frames",
+                        "-H", "Accept: application/vnd.github.raw"], capture_output=True, text=True)
+    try:
+        import json
+        cap = json.loads(r.stdout).get("consoleCapture") or {}
+    except Exception:
+        return None, []
+    noise_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "console_noise.txt")
+    pats = [l.strip() for l in open(noise_path, encoding="utf-8") if l.strip() and not l.startswith("#")] if os.path.exists(noise_path) else []
+    errs = cap.get("errors") or []
+    new = []
+    for e in errs:
+        text = e if isinstance(e, str) else (e.get("message") or e.get("text") or str(e))
+        if not any(re.search(p, text) for p in pats):
+            new.append(text[:200])
+    ok = len(new) == 0
+    return f"console:CHECK console={'PASS' if ok else 'FAIL'} errors={len(errs)} new={len(new)} warnings={cap.get('warningCount', 0)} [{' / '.join(new[:3])}]", new
+
+
 def review_sheet(paths, out, cols=6, w=320, h=180):
     """모든 사진을 한 장에(이름 붙임)."""
     if not paths:
@@ -231,7 +256,10 @@ def main():
             ImageDraw.Draw(pair).text((6, 4), f"전 | 후  {os.path.basename(f)}  변화 {diff:.1f}", fill=(255, 230, 160), font=font(14))
             pair.save(os.path.join(out, "compare_" + os.path.splitext(os.path.basename(f))[0] + ".png"))
             compared += 1
-    # 자동 판정(CHECK)
+    # 자동 판정(CHECK) — 오류 기록 판정을 단계 출력에 덧붙인다
+    cline, _ = console_check(sys.argv[1], repo)
+    if cline:
+        steps = list(steps or []) + [cline]
     checks = []
     for st in steps or []:
         body = st.split(":", 1)[1] if ":" in st else st

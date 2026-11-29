@@ -33,6 +33,13 @@ local PortIdentity = require(script.Parent:WaitForChild("PortIdentity")) -- [항
 local MED, STYLE, REGION, PROFILE, OUTFIT = Cultures.MED, Cultures.STYLE, Cultures.REGION, Cultures.PROFILE, Cultures.OUTFIT
 local C = Color3.fromRGB
 local PORT_CLOCK_EPOCH = os.clock()
+-- [게임 시각 고정 · 바이브 엔진 v4] 촬영 때 workspace 속성 PortClockHour(0~24)·PortDayIndex 로 시각·날짜를 고정해
+-- 전후 사진을 같은 시각에서 비교한다. 속성이 없으면 평소처럼 실제 10분 = 하루로 흐른다.
+local function portDayIndex(): number
+	local fixed = workspace:GetAttribute("PortDayIndex")
+	if type(fixed) == "number" then return math.floor(fixed) end
+	return math.floor((os.clock() - PORT_CLOCK_EPOCH + 8.2 * 25) / 600)
+end
 
 -- 특산품 진열용 3D 모델 (없는 상품은 상자로 대신한다)
 local GOOD_MESH = {
@@ -2140,9 +2147,9 @@ local GRIP = CFrame.new(0, -0.35, -0.18)
 local ACTIVITY_PROP = {
 	hammer = { "Relics", "hammer", "RightHand", 1.0, CFrame.new(0, -0.45, -0.15) * CFrame.Angles(0, 0, math.rad(80)) },
 	forge = { "Relics", "hammer", "RightHand", 1.0, CFrame.new(0, -0.45, -0.15) * CFrame.Angles(0, 0, math.rad(80)) },
-	saw = { "Relics", "saw", "RightHand", 1.4, GRIP * CFrame.Angles(math.rad(90), 0, 0) },
+	saw = { "Relics", "saw", "RightHand", 1.4, GRIP * CFrame.Angles(math.rad(90), 0, 0) , "tool" },
 	plane_wood = { "Relics", "handplane", "RightHand", 0.75, GRIP },
-	carve = { "Relics", "chisel", "RightHand", 0.6, GRIP * CFrame.Angles(math.rad(90), 0, 0) },
+	carve = { "Relics", "chisel", "RightHand", 0.6, GRIP * CFrame.Angles(math.rad(90), 0, 0) , "tool" },
 	read = { "Relics", "journal-open", "LeftHand", 0.85, CFrame.new(0.15, -0.25, -0.35) * CFrame.Angles(math.rad(-60), 0, 0) },
 	teach = { "Relics", "journal-open", "LeftHand", 0.85, CFrame.new(0.15, -0.25, -0.35) * CFrame.Angles(math.rad(-60), 0, 0) },
 	write = { "Relics", "journal-open", "LeftHand", 0.85, CFrame.new(0.15, -0.25, -0.35) * CFrame.Angles(math.rad(-60), 0, 0) },
@@ -2166,13 +2173,13 @@ local ACTIVITY_PROP = {
 	sow = { "Cargo", "bag", "LeftHand", 0.6, CFrame.new(0, -0.35, -0.2) },
 	haul_rope = { "Relics", "rope-bundle-a", "RightHand", 0.7, GRIP },
 	knot = { "Relics", "rope-bundle-b", "RightHand", 0.6, GRIP },
-	patrol = { "Relics", "weapon-spear", "RightHand", 2.3, CFrame.new(0, -0.2, -0.1) * CFrame.Angles(math.rad(-8), 0, 0) },
-	watch = { "Relics", "weapon-spear", "RightHand", 2.3, CFrame.new(0, -0.2, -0.1) * CFrame.Angles(math.rad(-8), 0, 0) },
-	drill = { "Relics", "weapon-flintlock-musket", "RightHand", 1.6, CFrame.new(0, -0.3, -0.15) * CFrame.Angles(math.rad(-80), 0, 0) },
+	patrol = { "Relics", "weapon-spear", "RightHand", 2.3, CFrame.new(0, -0.2, -0.1) * CFrame.Angles(math.rad(-8), 0, 0) , "tool", Vector3.yAxis },
+	watch = { "Relics", "weapon-spear", "RightHand", 2.3, CFrame.new(0, -0.2, -0.1) * CFrame.Angles(math.rad(-8), 0, 0) , "tool", Vector3.yAxis },
+	drill = { "Relics", "weapon-flintlock-musket", "RightHand", 1.6, CFrame.new(0, -0.3, -0.15) * CFrame.Angles(math.rad(-80), 0, 0) , "tool", Vector3.yAxis },
 	scan_horizon = { "Relics", "lantern", "LeftHand", 0.55, CFrame.new(0, -0.45, -0.1) },
 	weigh = { "Cargo", "pepper-mill", "RightHand", 0.4, GRIP },
 	polish = { "Cargo", "gem-small", "LeftHand", 0.3, GRIP },
-	sharpen = { "Relics", "weapon-dagger", "RightHand", 0.6, GRIP },
+	sharpen = { "Relics", "weapon-dagger", "RightHand", 0.6, GRIP , "tool" },
 	pray = nil,
 }
 local CULTURE_CUP = { britain = "cup-tea", colonial = "cup-tea", china = "cup-tea", japan = "cup-tea", korea = "cup-tea", ottoman = "cup-coffee", desert = "cup-coffee" }
@@ -2221,7 +2228,23 @@ local function setActivityProp(w, kind)
 			held:ScaleTo(held:GetScale() * (spec[4] / axis))
 			held.Name = "NpcActivityProp"
 			held.Parent = w.model
-			held:PivotTo(mount.CFrame * spec[5])
+			local placeCF = mount.CFrame * spec[5]
+			if spec[6] == "tool" then
+				-- [손 물건 자동 맞춤 · 바이브 엔진 v4] 모델마다 원점·방향이 달라 손에서 어긋나던 문제:
+				-- 모델 상자의 가장 긴 축을 손 앞(-Z)으로 돌리고, 긴 길이의 30% 지점을 손에 쥔다.
+				local box, size = held:GetBoundingBox()
+				local rel = held:GetPivot():ToObjectSpace(box)
+				local longAxis = if size.X >= size.Y and size.X >= size.Z then Vector3.xAxis elseif size.Y >= size.Z then Vector3.yAxis else Vector3.zAxis
+				local toV = spec[7] or Vector3.new(0, 0, -1) -- 창·총은 위로 세워 든다(spec[7] = 손 기준 방향)
+				local cross = longAxis:Cross(toV)
+				local rot = if cross.Magnitude > 1e-4 then CFrame.fromAxisAngle(cross.Unit, math.acos(math.clamp(longAxis:Dot(toV), -1, 1)))
+					elseif longAxis:Dot(toV) < 0 then CFrame.Angles(0, math.pi, 0) else CFrame.identity
+				local long = math.max(size.X, size.Y, size.Z)
+				local boxWorld = mount.CFrame * CFrame.new(0, -0.3, 0) * CFrame.new(toV * long * 0.3) * rot
+				placeCF = boxWorld * rel:Inverse()
+				held:SetAttribute("PropAutoFit", "long-axis")
+			end
+			held:PivotTo(placeCF)
 			for _, mesh in parts do
 				mesh:SetAttribute("WorkPropOriginalTransparency", mesh.Transparency)
 				mesh.Anchored = false
@@ -9291,7 +9314,7 @@ function PortScene.build(info, onFacility)
 						-- [개인 일정표] 요일(항구 하루 = 실제 10분)마다 일정이 바뀐다: 평일·장날·쉬는 날.
 						-- [세부 일과 · 2026-11-29 오너: "주민 심즈처럼 방대한 스케줄"] 하루를 30~60분 세부 활동 25~35칸으로 나눈다.
 						-- 취미·가족·문화 습관(시에스타·기도·티타임·새참)·그날 사건(생일·몸살·품삯 날)까지 사람마다 다르다.
-						local dayIndex = math.floor((os.clock() - PORT_CLOCK_EPOCH + 8.2 * 25) / 600)
+						local dayIndex = portDayIndex()
 						local weekday = dayIndex % 7
 						if w.lifeDay ~= dayIndex or not w.lifeRows then
 							w.lifeDay = dayIndex
@@ -10041,6 +10064,9 @@ function PortScene.build(info, onFacility)
 		local now = os.clock()
 		if now < updateAt then return end
 		updateAt = now + 0.10
+		-- 촬영 중(ShotCF)에도 고정 시각은 먼저 적용한다(주민 일정이 Lighting.ClockTime 을 읽음)
+		local pinnedHour = workspace:GetAttribute("PortClockHour")
+		if type(pinnedHour) == "number" and not workspace:GetAttribute("VoyageActive") then Lighting.ClockTime = pinnedHour % 24 end
 		-- [날씨 소유권] 항해 장면은 같은 구름을 사용하므로 항구 구름 갱신보다 먼저 중단한다.
 		if workspace:GetAttribute("VoyageActive") or workspace:GetAttribute("ShotCF") or workspace:FindFirstChild("FieldScene") then
 			if snow and snow.Rate ~= 0 then snow.Rate = 0 end
@@ -10051,7 +10077,8 @@ function PortScene.build(info, onFacility)
 			cloudUpdateAt = now + 2.5
 			portClouds.Cover = (if UserInputService.TouchEnabled then 0.16 else 0.26) + math.sin(now / 48) * 0.025
 		end
-		local clock = (8.2 + (now - PORT_CLOCK_EPOCH) * 24 / 600) % 24
+		local fixedHour = workspace:GetAttribute("PortClockHour")
+		local clock = if type(fixedHour) == "number" then fixedHour % 24 else (8.2 + (now - PORT_CLOCK_EPOCH) * 24 / 600) % 24
 		local daylight = if temperate then season.day else 12
 		local sunrise, sunset = 12 - daylight / 2, 12 + daylight / 2
 		local day = math.clamp(math.min(clock - sunrise, sunset - clock) + 0.55, 0, 1)
@@ -11241,9 +11268,9 @@ function PortScene.build(info, onFacility)
 					local lifeStop = nil
 					if walker.life and walker.lifeTimes then
 						-- [개인 일정표] 첫 화면도 오늘 일정 칸의 장소에서 시작한다
-						local weekday = math.floor((os.clock() - PORT_CLOCK_EPOCH + 8.2 * 25) / 600) % 7
+						local weekday = portDayIndex() % 7
 						local row = ResidentLife.at(ResidentLife.agenda(walker.life, walker.lifeTimes, weekday,
-							math.floor((os.clock() - PORT_CLOCK_EPOCH + 8.2 * 25) / 600)), hour)
+							portDayIndex()), hour)
 						lifeStop = ({ home = walker.home or walker.morning, work = walker.morning, market = walker.market, evening = walker.evening })[row.stop]
 					end
 					startAt = if lifeStop then lifeStop
