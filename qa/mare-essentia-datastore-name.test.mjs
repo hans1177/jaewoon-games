@@ -2788,7 +2788,7 @@ test('도시 골목·눈 지붕·밤 창문은 기존 기후·해안 분류와 �
  assert.match(s,/surface:SetAttribute\("CityWinterRoof", true\)/);
  assert.match(s,/if not painted then/,'원본 PBR 무손상 보호');
  assert.match(s,/local nightWindowLimit = if touchHousing then 5 else 11/);
- assert.match(s,/if lvl >= 2 and nightWindows < nightWindowLimit/);
+ assert.match(s,/if not live and lvl >= 2 and nightWindows < nightWindowLimit and homePlaced % 13 == 1/);
  assert.match(s,/window\.CanCollide, window\.CanTouch, window\.CanQuery, window\.CastShadow = false, false, false, false/);
  assert.match(s,/glow\.Parent = window/);
  assert.match(s,/CityNightWindowCount", nightWindows/);
