@@ -6683,7 +6683,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	info.refreshHarborCargo = function(nextSim)
 		local nextGrowth = PortBuildings.harborVisual(lvl, nextSim and nextSim.buildings)
 		-- 잔교 안전망이 실제 적용된 단계에서만 하역 소품을 갱신한다.
-		if folder:GetAttribute("HarborPierLength") ~= nextGrowth.pierLength then return end
+		if info.appliedPierLength ~= nextGrowth.pierLength then return end
 		local visibleCargo = if touch then math.min(nextGrowth.cargo, 6) else nextGrowth.cargo
 		local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 		local wanted = {}
@@ -7860,6 +7860,8 @@ function PortScene.build(info, onFacility)
 			for _, node in pierNodes do node:Destroy() end
 			staged:Destroy()
 			pierNodes, appliedLength = nodes, length
+			-- 실제 보행판·안전벽 교체 성공값을 같은 장면의 화물 갱신과 공유한다.
+			info.appliedPierLength = length
 			folder:SetAttribute("HarborPierLength", length)
 			folder:SetAttribute("HarborPierDeferred", false)
 			folder:SetAttribute("PortWeatherInput", nil)
@@ -9860,7 +9862,7 @@ function PortScene.build(info, onFacility)
 		local quaySettled
 		info.refreshQuayCargo = function(nextSim)
 			local nextGrowth = PortBuildings.harborVisual(sceneLevel, nextSim and nextSim.buildings)
-			if folder:GetAttribute("HarborPierLength") ~= nextGrowth.pierLength then return end
+			if info.appliedPierLength ~= nextGrowth.pierLength then return end
 			local cargoQuota = math.min(nextGrowth.cargo, if game:GetService("UserInputService").TouchEnabled then 6 else 10)
 			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 			local wanted = {}
