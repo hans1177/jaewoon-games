@@ -284,7 +284,7 @@ test('의뢰 선택 시 실제 상세만 노출하고 탐험 경로를 단서와
   const quest = game.split('function RENDERERS.quest()')[1].split('-- 주점의 지식 카드 배틀')[0];
   assert.match(quest,/JournalVisualSections/);
   assert.match(quest,/for _, q in \(if selected then \{ selected \} else active\) do/);
-  assert.match(quest,/H\.questDetailId = nil; content\.CanvasPosition = Vector2\.zero; render\(\)/);
+  assert.match(quest,/H\.questDetailId = nil\s+H\.menuRestoreScroll = H\.questListReturn; H\.questListReturn = nil\s+content\.CanvasPosition = Vector2\.zero; render\(\)/);
   assert.match(quest,/FieldRoutePath/);
   assert.match(quest,/route\.leadSource or "현지 탐험"/);
   assert.match(quest,/route\.port/);
@@ -903,7 +903,7 @@ test('주점 해전 선장 동료 선택판은 좁은 화면에서 열 수를 �
 
 test('일지 탭 전환은 목록 처음으로 돌아가고 동일 안내는 하나만 표시한다', () => {
   for(const section of ['active','auto','field','sea','done','tavern']) {
-    assert.ok(game.includes('H.questSection = "'+section+'"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end'));
+    assert.ok(game.includes('H.questSection = "'+section+'"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end'));
   }
   assert.ok(game.includes('local duplicateAdvice = step and counsel and step.tab == counsel.tab and step.text == counsel.text'));
   assert.ok(game.includes('local cardCount = if duplicateAdvice then 2 else 3'));
@@ -1504,4 +1504,21 @@ test('실제 수치판만 막대 여백을 확보하고 정비 버튼은 좁은 
  assert.ok(explore.includes('if not hasSelectedSite then'));
  assert.ok(explore.includes('availableSites == 0'));
  assert.ok(explore.includes('call("'));
+});
+
+
+test('탐험·의뢰·함대전의 상세 복귀는 기존 스크롤 복원 흐름을 재사용한다',()=>{
+ for(const [name,next,key] of [['explore','codex','exploreListReturn'],['quest','gwent','questListReturn'],['war','battle','warListReturn']]){
+  const body=game.split('function RENDERERS.'+name+'()')[1].split('function RENDERERS.'+next+'()')[0];
+  assert.ok(body.includes('H.'+key+' = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }'));
+  assert.ok(body.includes('H.menuRestoreScroll = H.'+key+'; H.'+key+' = nil'));
+  assert.ok(body.includes('if not selected then'));
+ }
+ const render=game.split('function render()')[1].split('openTab = function')[0];
+ for(const key of ['restore.tab == currentTab','restore.port == (view.player and view.player.portId)','H.contentRenderSerial ~= renderSerial','math.clamp(savedScroll, 0, limit)','H.exploreListReturn = nil','H.questListReturn = nil','H.warListReturn = nil']) assert.ok(render.includes(key),key);
+ for(const sameTab of [false,true]) for(const samePort of [false,true]) for(const saved of [0,80,1200]) {
+  const restored=sameTab&&samePort?Math.min(saved,500):0;
+  assert.ok(restored>=0&&restored<=500);
+  if(!sameTab||!samePort) assert.equal(restored,0);
+ }
 });
