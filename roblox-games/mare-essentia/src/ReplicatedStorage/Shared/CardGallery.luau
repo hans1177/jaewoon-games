@@ -404,17 +404,29 @@ function Gallery.build(parent, ctx, order)
 	gl.SortOrder = Enum.SortOrder.LayoutOrder
 	gl.Parent = grid
 
-	local function rebuild()
-		for _, ch in grid:GetChildren() do
-			if not ch:IsA("UIGridLayout") then ch:Destroy() end
+	local renderedCount = 0
+	local renderedFilter = nil
+	local moreButton = nil
+	local function rebuild(append)
+		-- 더 보기에서는 기존 원화·입력·희귀도 표시를 유지하고 새 카드만 추가한다.
+		if not append or renderedFilter ~= state.filter or state.page * PAGE < renderedCount then
+			for _, ch in grid:GetChildren() do
+				if not ch:IsA("UIGridLayout") then ch:Destroy() end
+			end
+			renderedCount = 0
+			moreButton = nil
+		elseif moreButton then
+			moreButton:Destroy()
+			moreButton = nil
 		end
-		local shown, n = 0, 0
+		renderedFilter = state.filter
+		local shown, n = renderedCount, 0
 		for _, id in order do
 			local d = ctx.CB.def(id)
 			local owned = book.owned[id] or 0
 			if d and inFilter(ctx, id, d, state.filter, owned) then
 				n += 1
-				if n <= state.page * PAGE then
+				if n > renderedCount and n <= state.page * PAGE then
 					shown += 1
 					local tier = book.tier[id] or 1
 					local tile = Instance.new("TextButton")
@@ -487,8 +499,10 @@ function Gallery.build(parent, ctx, order)
 				end
 			end
 		end
+		renderedCount = shown
 		if n > state.page * PAGE then
 			local more = Instance.new("TextButton")
+			moreButton = more
 			more.Text = string.format("더 보기 (%d장 더)", n - state.page * PAGE)
 			more.LayoutOrder = 100000
 			more.BackgroundColor3 = Color3.fromRGB(60, 80, 100)
@@ -498,7 +512,7 @@ function Gallery.build(parent, ctx, order)
 			more.BorderSizePixel = 0
 			more.Parent = grid
 			corner(more, 8)
-			more.Activated:Connect(function() Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn") state.page += 1 rebuild() end)
+			more.Activated:Connect(function() Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn") state.page += 1 rebuild(true) end)
 		elseif n == 0 then
 			local e = newLabel(grid, "이 분류에는 아직 카드가 없어요", 14)
 			e.Size = UDim2.fromOffset(300, 30)
@@ -524,6 +538,7 @@ function Gallery.build(parent, ctx, order)
 		corner(b, 15)
 		chipBtns[f.id] = b
 		b.Activated:Connect(function()
+			if state.filter == f.id and state.page == 1 and renderedFilter == f.id then return end
 			Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn")
 			state.filter, state.page = f.id, 1
 			paintChips()
