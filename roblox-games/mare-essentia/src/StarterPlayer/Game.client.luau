@@ -17148,12 +17148,21 @@ end
 
 function RENDERERS.tech()
 	-- [연구 장부] 기술 선택 / 해금 조건 비교 / 연구 실행을 분리한다.
-	local completed, affordable, blocked = 0, 0, 0
+	local completed, affordable, blocked, shortFunds = 0, 0, 0, 0
+	local technologies = {}
+	local successors = {}
 	local selected
 	for _, t in view.tech do
 		if t.owned then completed += 1
 		elseif t.blocked then blocked += 1
-		elseif (t.cost or 0) <= view.player.coins then affordable += 1 end
+		elseif (t.cost or 0) <= view.player.coins then affordable += 1 else shortFunds += 1 end
+		technologies[t.id] = t
+		for _, req in t.requirements or {} do
+			if req.kind == "tech" then
+				successors[req.id] = successors[req.id] or {}
+				table.insert(successors[req.id], t)
+			end
+		end
 		if t.id == H.techSelectedId then selected = t end
 	end
 	if not selected then H.techSelectedId = nil end
@@ -17231,7 +17240,7 @@ function RENDERERS.tech()
 	root.Destroying:Connect(function() resize:Disconnect() end)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutWorkspace)
 	local progress = mkRow(list, string.format("연구 %d / %d", completed, #view.tech),
-		string.format("연구 가능 %d · 조건 잠금 %d", affordable, blocked), nil, 104)
+		string.format("연구 가능 %d · 조건 잠금 %d · 자금 부족 %d", affordable, blocked, shortFunds), nil, 104)
 	progress.LayoutOrder = 0
 	local progressText = progress:FindFirstChild("RowText")
 	if progressText then
@@ -17273,7 +17282,10 @@ function RENDERERS.tech()
 		if H.techFilter ~= "all" and H.techFilter ~= state then continue end
 		local status = if t.owned then "연구 완료" elseif t.blocked then "조건 잠김"
 			elseif not ready then "자금 부족" else "연구 가능"
-		local row = mkRow(list, t.name, status .. " · " .. H.commas(t.cost or 0) .. " 코인", nil, 78)
+		local met = 0
+		for _, req in t.requirements or {} do if req.met then met += 1 end end
+		local requirementsText = if t.requirements then string.format("\n선행 조건 %d/%d", met, #t.requirements) else ""
+		local row = mkRow(list, t.name, status .. " · " .. H.commas(t.cost or 0) .. " 코인" .. requirementsText, nil, 86)
 		row.Name = "ResearchTechnology_" .. tostring(t.id)
 		row.LayoutOrder = i + 1
 		local key = if t.owned then "cc0_yes" elseif state == "blocked" then "lock" else "tech"
@@ -17338,8 +17350,62 @@ function RENDERERS.tech()
 			fill.Parent = track
 			corner(fill, 4)
 		end
+		local met, total = 0, #(t.requirements or {})
+		for _, req in t.requirements or {} do if req.met then met += 1 end end
+		local chain = mkRow(detail, "기술 계보 · 해금 조건", if t.requirements then string.format("선행 조건 %d/%d 충족", met, total) else "선행 조건 정보 미수신", nil, 90)
+		chain.Name = "ResearchPrerequisiteProgress"
+		chain.LayoutOrder = 2
+		local chainBox = chain:FindFirstChild("RowText")
+		if chainBox and t.requirements then
+			local track = mkBox(chainBox, UDim2.new(), UDim2.new(1, -6, 0, 12), Color3.fromRGB(199, 181, 151))
+			corner(track, 4)
+			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(if total == 0 then 1 else met / total, 1), Color3.fromRGB(47, 122, 58))
+			corner(fill, 4)
+		end
+		local order = 3
+		for _, req in t.requirements or {} do
+			local actions = nil
+			if req.kind == "tech" and technologies[req.id] then
+				actions = {{ text = "선행 기술", color = COLORS.paper, onClick = function()
+					H.techListScroll = list.CanvasPosition.Y
+					H.techSelectedId = req.id
+					H.techSelectionPulse = req.id
+					render()
+				end }}
+			end
+			local row = mkRow(detail, req.name, (if req.kind == "card" then "지식 카드" else "선행 연구") .. " · " .. (if req.met then "충족" else "미충족"), actions, 78)
+			row.Name = "ResearchRequirement_" .. req.id
+			row.LayoutOrder = order
+			row:SetAttribute("RequirementMet", req.met == true)
+			local key = if req.met then "cc0_yes" else "lock"
+			if H.hasIconArt(key) then withIcon(row, "FacilityArt", key, nil, 44) end
+			local accent = row:FindFirstChild("AccentBar")
+			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if req.met then Color3.fromRGB(47, 122, 58) else COLORS.red end
+			order += 1
+		end
+		local nextHeader = mkHeader(detail, "현재 기술 → 후속 기술")
+		nextHeader.LayoutOrder = order
+		order += 1
+		for _, nextTech in successors[t.id] or {} do
+			local row = mkRow(detail, nextTech.name, if nextTech.owned then "연구 완료" else nextTech.summary, {
+				{ text = "조건 보기", color = COLORS.blue, onClick = function()
+					H.techListScroll = list.CanvasPosition.Y
+					H.techSelectedId = nextTech.id
+					H.techSelectionPulse = nextTech.id
+					render()
+				end },
+			}, 86)
+			row.Name = "ResearchSuccessor_" .. nextTech.id
+			row.LayoutOrder = order
+			order += 1
+		end
+		if not successors[t.id] then
+			local leaf = mkRow(detail, "후속 기술 없음", "현재 기술의 효과를 바로 확인할 수 있어.", nil, 78)
+			leaf.LayoutOrder = order
+			order += 1
+		end
 		local note = mkRow(detail, "연구 안내", "기술은 선행 지식과 보유 코인을 확인해 연구해. 증기 장비는 석탄을 사용해.", nil, 90)
-		note.LayoutOrder = 2
+		note.LayoutOrder = order
 	else
 		local empty = mkRow(detail, "기술을 선택해", "효과와 해금 조건, 비용을 비교하고 연구할 수 있어.", nil, 90)
 		empty.LayoutOrder = 0

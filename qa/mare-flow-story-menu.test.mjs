@@ -520,3 +520,17 @@ test('동료 상세 전신은 기존 모델을 사용하고 직책과 지원 기
   assert.match(crew, /call\("Station",/);
   assert.match(crew, /call\("AutoStations"\)/);
 });
+
+
+test('연구 계보는 서버가 전달한 실제 지식·선행 기술 충족 상태와 후속 연결을 사용한다', () => {
+  const tech = game.split('function RENDERERS.tech()')[1].split('function RENDERERS.quest()')[0];
+  for (const key of ['ResearchPrerequisiteProgress','ResearchRequirement_','ResearchSuccessor_','RequirementMet']) assert.ok(tech.includes(key),key);
+  const view = fs.readFileSync('roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau','utf8');
+  assert.match(view, /for _, cardId in t\.requiresCards do/);
+  assert.match(view, /met = state\.discovered\[cardId\] and true or false/);
+  assert.match(view, /for _, techId in t\.requiresTech do/);
+  assert.match(view, /met = state\.tech\[techId\] and true or false/);
+  assert.match(tech, /table\.insert\(successors\[req\.id\], t\)/);
+  assert.match(tech, /H\.techSelectedId = nextTech\.id/);
+  assert.match(tech, /call\("Research", \{ techId = selected\.id \}\)/);
+});
