@@ -52,7 +52,7 @@ return function(D, S)
 		for i, threshold in DUTY_THRESHOLDS do if xp >= threshold then level = i end end
 		local recovery = def.field == "repair" or def.field == "medic"
 		local rate = if recovery then 0.05 + 0.025 * (level - 1) else 0.01 + 0.005 * (level - 1)
-		return { id = id, station = station, name = def.name, effect = def.effect, field = def.field, rate = rate,
+		return { id = id, companionName = Sp.CompanionById[id].name, station = station, name = def.name, effect = def.effect, field = def.field, rate = rate,
 			level = level, rank = DUTY_NAMES[level], xp = xp, nextXp = DUTY_THRESHOLDS[level + 1],
 			active = table.find(state.companions, id) ~= nil and state.stations[station] == id,
 			condition = if recovery then "승리 및 해당 손실 발생 시 전투당 1회" else "해전 중 상시" }
