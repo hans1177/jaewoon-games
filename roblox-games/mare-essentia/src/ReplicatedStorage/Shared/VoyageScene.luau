@@ -153,7 +153,10 @@ end
 function VoyageScene.play(info)
 	local player = Players.LocalPlayer
 	local camera = workspace.CurrentCamera
-	local duration = math.clamp(12 + info.days * 1.1, 16, 32)
+	-- [수동 항해 시간 2배 · 2026-11-29 오너: "수동항해 시간 늘려 2배로"] 바람 고리 항해·직접 조종일 때만
+	-- 항로 길이(=걸리는 시간)를 두 배로. 자동 항해·첫 출항 연출은 그대로.
+	local manualLength = if (info.rings == true or info.helm == true) and not info.intro then 2 else 1
+	local duration = math.clamp(12 + info.days * 1.1, 16, 32) * manualLength
 	local pts, cum, total = worldPath(info.path, duration * SPEED * (if info.steam then 1.25 else 1))
 	local speedNow = total / duration
 	local ev = info.event or { kind = "none" }
@@ -354,7 +357,7 @@ function VoyageScene.play(info)
 				rs = (rs * 1103515245 + 12345) % 2147483648
 				return rs / 2147483648
 			end
-			ringList = Rings.build(rng, info.days, info.event and info.event.kind, info.level)
+			ringList = Rings.build(rng, info.days, info.event and info.event.kind, info.level, manualLength)
 			-- 동료 효과: 항해 속도 보너스 1%당 고리 판정 +2% (최대 +50%)
 			local crewSpeed = if info.crew then math.max(0, info.crew.speed or 0) else 0
 			local rookie = if info.crew then math.max(0, info.crew.rookie or 0) else 0
