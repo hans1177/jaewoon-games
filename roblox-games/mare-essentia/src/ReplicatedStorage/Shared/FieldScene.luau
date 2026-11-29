@@ -4560,7 +4560,23 @@ function FieldScene.start(opts)
 				elseif theme == "glacier" or theme == "highland" then "mountain"
 				elseif theme == "forest" then "bandit"
 				else "giant"
-			if bossRole == "looter" then
+			-- 카드와 현장 테마가 모두 맞을 때만 세부 두목을 선택한다. 기존 보호 구역/저장 조건 유지.
+			if targetCard and not isWildlife and bossRole ~= "giant" then
+				if folder:GetAttribute("FieldMythRoute") then
+					bossRole = "myth_raider"
+				elseif theme == "archive" and (targetCard.field == "Language" or targetCard.field == "Relic" or targetCard.field == "Mystery") then
+					bossRole = "record_thief"
+				elseif theme == "ruins" and (targetCard.field == "Architecture" or targetCard.field == "Relic" or targetCard.field == "Site") then
+					bossRole = "relic_guard"
+				end
+			end
+			if bossRole == "record_thief" then
+				style = { "문헌 탈취단 수장", "Rogue_Hooded", Color3.fromRGB(68, 62, 91), "dagger" }
+			elseif bossRole == "relic_guard" then
+				style = { "유물 점거단 수장", "Knight", Color3.fromRGB(119, 95, 56), "spear", "shield-rectangle" }
+			elseif bossRole == "myth_raider" then
+				style = { "전설 기록 약탈단 수장", "Rogue_Hooded", Color3.fromRGB(43, 79, 83), "sword" }
+			elseif bossRole == "looter" then
 				style = { "유적 약탈단 수장", "Knight", Color3.fromRGB(99, 84, 67), "mace" }
 			elseif bossRole == "pirate" then
 				style = { "밀수단 선장", "Rogue", Color3.fromRGB(62, 92, 124), "sword" }
@@ -4630,13 +4646,17 @@ function FieldScene.start(opts)
 		-- [병종 실루엣] 기존 R15 리그·실제 손 장착 메시 재사용. 키/체형/바지색으로 원거리·투척·방패·돌격을 구분.
 		-- [초급 적 실루엣] 1단은 검병·궁수만 나오므로 검병도 기존 복식 원형에 맞춰 체형을 나눈다.
 		-- 기존 병종 편성·HP·공격·속도·드롭은 유지하고 승인된 R15 체형 네 가지만 재사용한다.
-		local bodyType = if isBoss or ac.kind == "shield" then "heavy" elseif throwAsset or ac.kind == "archer" then "slim"
+		local bodyType = if isBoss and (bossRole == "record_thief" or bossRole == "hunter") then "slim"
+			elseif isBoss and (bossRole == "pirate" or bossRole == "caravan" or bossRole == "myth_raider") then "athletic"
+			elseif isBoss or ac.kind == "shield" then "heavy" elseif throwAsset or ac.kind == "archer" then "slim"
 			elseif ac.kind == "charger" then "athletic"
 			elseif ac.kind == "grunt" and style[2] == "Barbarian" then "heavy"
 			elseif ac.kind == "grunt" and style[2] == "Knight" then "athletic"
 			elseif ac.kind == "grunt" and style[2] == "Rogue_Hooded" then "slim"
 			else "average"
-		local motionStyle = if ac.kind == "archer" then "nimble" elseif ac.kind == "shield" or isBoss then "heavy"
+		local motionStyle = if ac.kind == "archer" or (isBoss and bossRole == "record_thief") then "nimble"
+			elseif isBoss and (bossRole == "pirate" or bossRole == "caravan" or bossRole == "myth_raider" or bossRole == "relic_guard") then "disciplined"
+			elseif ac.kind == "shield" or isBoss then "heavy"
 			elseif ac.kind == "charger" then "disciplined" else "civilian"
 		local stature = if isBoss then 7.6 elseif ac.kind == "shield" then 6.2 elseif ac.kind == "charger" then 6
 			elseif throwAsset then 5.35 elseif ac.kind == "archer" then 5.55 else 5.7
@@ -4647,7 +4667,11 @@ function FieldScene.start(opts)
 			elseif isBoss then Color3.fromRGB(53, 41, 41) else Color3.fromRGB(65, 58, 52)
 		-- [승인 R15 몹 외형] 기존 적의 병종·시대·무기를 따라 부위별 실물 복식을 선택한다.
 		-- 몬스터 원본을 통째로 고정하지 않고 R15 관절·원본 전투 판정은 유지한다.
-		local mobProfile = if isBoss then (if bossRole == "pirate" then "pirate" elseif bossRole == "bandit" or bossRole == "hunter" or bossRole == "caravan" then "rogue" else "warlord")
+		local mobProfile = if isBoss then (if bossRole == "pirate" then "pirate"
+			elseif bossRole == "record_thief" or bossRole == "myth_raider" or bossRole == "bandit" or bossRole == "caravan" then "rogue"
+			elseif bossRole == "hunter" then "ranger"
+			elseif bossRole == "relic_guard" or bossRole == "warden" then "knight"
+			elseif bossRole == "mine" or bossRole == "mountain" then "brute" else "warlord")
 			elseif throwAsset == "bomb" then "bombard"
 			elseif weapon.id == "ship_pistol" or weapon.id == "cutlass" then (if styleN % 2 == 0 then "pirate_female" else "pirate")
 			elseif ac.kind == "shield" then "knight"
@@ -4659,7 +4683,7 @@ function FieldScene.start(opts)
 		-- [생성 중단 보호] 공식 R15 로딩이 지연되는 동안 철수해도 콜백 오류가 전파되지 않는다.
 		local mobFloor = workspace:Raycast(Vector3.new(pos.X, ORIGIN.Y + 100, pos.Z), Vector3.new(0, -140, 0), groundRay)
 		if mobFloor then pos = Vector3.new(pos.X, mobFloor.Position.Y, pos.Z) end
-		local created, model = pcall(Pose.createR15, folder, pos, 0, style[3], rng, if styleN == 1 then def[2] else style[2], stature,
+		local created, model = pcall(Pose.createR15, folder, pos, 0, style[3], rng, if not isBoss and styleN == 1 then def[2] else style[2], stature,
 			{ bodyType = bodyType, motionStyle = motionStyle, trousers = trousers, persona = styleN, profession = ac.kind, year = opts.year, hat = mobHat })
 		if not created and not finished then
 			warn("[MareEssentia] 탐험 적 리그 생성 오류", model)
@@ -4722,7 +4746,16 @@ function FieldScene.start(opts)
 				and bossRole ~= "giant" then
 				model:SetAttribute("FieldBossProtectsClue", true)
 				folder:SetAttribute("FieldBossClueState", "guarded")
-				questHint.Text = style[1] .. "이(가) " .. targetCard.name .. " 기록을 지키고 있다"
+				local reason = if bossRole == "record_thief" then "문헌을 독점하려고 조사로를 막았다"
+					elseif bossRole == "relic_guard" or bossRole == "looter" then "유적의 기록과 유물을 차지하려고 조사로를 막았다"
+					elseif bossRole == "myth_raider" then "전설의 증거를 빼앗으려고 조사로를 막았다"
+					elseif bossRole == "pirate" then "은신처의 기록이 드러나는 것을 막으려 한다"
+					elseif bossRole == "mine" then "광맥의 조사 기록을 독점하려 한다"
+					elseif bossRole == "warden" then "점거한 구역의 조사로를 통제한다"
+					else "점거한 조사 구역의 기록 접근을 막고 있다"
+				model:SetAttribute("FieldBossGuardCard", targetCard.id)
+				model:SetAttribute("FieldBossGuardReason", reason)
+				questHint.Text = style[1] .. " · " .. targetCard.name .. " 조사로 차단"
 				if folder:GetAttribute("FieldMythRoute") then model:SetAttribute("FieldMythRecordGuard", true) end
 			end
 		end
@@ -8593,7 +8626,7 @@ function FieldScene.start(opts)
 			elseif e.boss and e.model:GetAttribute("FieldBossProtectsClue") then
 				folder:SetAttribute("FieldBossClueState", "released")
 				questHint.Text = "길이 열렸다 · " .. (targetCard and targetCard.name or "현장 기록") .. " 조사"
-				say("두목을 물리쳐 기록으로 가는 길이 열렸어. 현장 단서를 조사하자.", 3.5)
+				say((targetCard and targetCard.name or "현장 기록") .. "의 조사로가 열렸다. 단서를 직접 확인해야 기록할 수 있어.", 3.5)
 			else
 				if not e.boss then say("적을 물리쳤다!") end
 			end
@@ -9896,6 +9929,24 @@ function FieldScene.start(opts)
 				{ id = "crossfire", phase = 3, name = "낙석 위험 지대", warn = 1.2, cd = 12 },
 				{ id = "sweep", phase = 4, name = "전투망치 회전", warn = 1.2, cd = 14 },
 			},
+			record_thief = {
+				{ id = "ambush", phase = 1, name = "문서고 기습", warn = 0.9, cd = 9 },
+				{ id = "snare", phase = 2, name = "퇴로 봉쇄 덫", warn = 1.1, cd = 10 },
+				{ id = "volley", phase = 3, name = "삼방향 견제", warn = 1.2, cd = 12 },
+				{ id = "sweep", phase = 4, name = "최후의 단검 선회", warn = 1.2, cd = 14 },
+			},
+			relic_guard = {
+				{ id = "guard", phase = 1, name = "유적 방진", warn = 1.2, cd = 9 },
+				{ id = "rupture", phase = 2, name = "석판 균열 강타", warn = 1.2, cd = 10 },
+				{ id = "crossfire", phase = 3, name = "석실 사방 투척", warn = 1.2, cd = 12 },
+				{ id = "wave", phase = 4, name = "유적 최후의 충격파", warn = 1.2, cd = 14 },
+			},
+			myth_raider = {
+				{ id = "volley", phase = 1, name = "전설 약탈단의 투척", warn = 1.1, cd = 9 },
+				{ id = "charge", phase = 2, name = "증거 탈취 돌진", warn = 1.1, cd = 10 },
+				{ id = "snare", phase = 3, name = "추적 차단 덫", warn = 1.2, cd = 12 },
+				{ id = "crossfire", phase = 4, name = "사방 봉쇄 투척", warn = 1.2, cd = 14 },
+			},
 			mountain = {
 				{ id = "volley", phase = 1, name = "고갯길 투척", warn = 1.2, cd = 9 },
 				{ id = "charge", phase = 2, name = "내리막 돌진", warn = 1.2, cd = 10 },
@@ -9910,7 +9961,10 @@ function FieldScene.start(opts)
 			if finished or not e.boss or e.ac.dead or not hrp or not e.root.Parent then return end
 			local phase = AC.bossPhase(e.ac.hp, e.maxHp)
 			local role = e.model:GetAttribute("FieldBossRole")
-			local accent = if role == "hunter" then Color3.fromRGB(113, 218, 114)
+			local accent = if role == "record_thief" then Color3.fromRGB(178, 145, 235)
+				elseif role == "relic_guard" then Color3.fromRGB(255, 209, 115)
+				elseif role == "myth_raider" then Color3.fromRGB(106, 224, 218)
+				elseif role == "hunter" then Color3.fromRGB(113, 218, 114)
 				elseif role == "mountain" then Color3.fromRGB(143, 214, 255)
 				elseif role == "pirate" then Color3.fromRGB(255, 174, 72)
 				elseif role == "looter" then Color3.fromRGB(202, 157, 255)
@@ -9928,6 +9982,9 @@ function FieldScene.start(opts)
 					end)
 				end
 				showCombo(e.tag.Text .. " 등장!", true, accent)
+				if e.model:GetAttribute("FieldBossProtectsClue") and targetCard then
+					say(targetCard.name .. " · " .. tostring(e.model:GetAttribute("FieldBossGuardReason") or "조사로를 막고 있다"), 4)
+				end
 				shockRing(bossFeet(e), 12, accent, 0.7)
 				auraOn(e.model, accent, Color3.fromRGB(255, 242, 200), 0.8)
 				sfx("sfx_horn", 0.75, 0.7)
