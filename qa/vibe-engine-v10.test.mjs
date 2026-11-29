@@ -26,5 +26,5 @@ test('같은 스크립트 같은 단계 반복 실패를 알린다', () => {
 
 test('vibe_check CI 흉내: 같은 임시 폴더·단계 출력·if 조건·PR 파일 목록 대역', () => {
   const v = rd('tools/devloop/vibe_check.py');
-  for (const k of ['"GITHUB_OUTPUT": out_file', '.outputs.(','/pulls/local/files', '"RUNNER_TEMP": temp']) assert.ok(v.includes(k), k);
+  for (const k of ['"GITHUB_OUTPUT": out_file', 'outputs.get(m.group(1)', '/pulls/local/files', '"RUNNER_TEMP": temp']) assert.ok(v.includes(k), k);
 });
