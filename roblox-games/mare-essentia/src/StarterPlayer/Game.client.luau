@@ -18205,7 +18205,10 @@ syncScene = function()
 		math.floor(math.sqrt(math.max(0, bld.house or 0)) / 2),
 		math.floor(math.sqrt(math.max(0, bld.market or 0))),
 		math.floor(math.sqrt(math.max(0, bld.warehouse or 0))),
+		-- 기존 제곱근 구간은 유지하되 실제 항만 단계(1/2/4/8)도 비교한다.
+		-- 둘째 잔교와 안전벽이 서로 다른 단계로 남지 않도록 기존 정본의 단계값을 사용한다.
 		math.floor(math.sqrt(math.max(0, bld.dock or 0))),
+		require(Shared:WaitForChild("PortBuildings")).harborVisual(5, if sim then bld else nil).tier,
 		math.floor(math.sqrt(math.max(0, bld.farm or 0))),
 		math.floor(math.sqrt(math.max(0, bld.workshop or 0))),
 		math.floor(math.sqrt(math.max(0, bld.school or 0))),
@@ -18242,6 +18245,9 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
 			if sceneCtl and sceneCtl.refreshFacilities then sceneCtl.refreshFacilities(sim) end
 			if sceneCtl and sceneCtl.refreshFarmland then sceneCtl.refreshFarmland(sim) end
+			if sceneCtl and sceneCtl.refreshHarborCargo then sceneCtl.refreshHarborCargo(sim) end
+			if sceneCtl and sceneCtl.refreshQuayCargo then sceneCtl.refreshQuayCargo(sim) end
+			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
 			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
 			if sceneCtl and sceneCtl.refreshLandmarkOwnership then sceneCtl.refreshLandmarkOwnership(owned) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
