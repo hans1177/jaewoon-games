@@ -335,6 +335,8 @@ jobs:
           assert len(report)==24
           (hold/'batch-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
           print('MARE_REFIT_REVIEW_BATCH_RECORDED=24',flush=True)
+          if any(row['decision']=='RENDER_OR_EVIDENCE_FAILED' for row in report):
+              raise SystemExit('MARE_REFIT_REVIEW_BATCH_HAS_RENDER_FAILURES')
           PY
       - name: Retain candidate and review evidence only
         if: always()
