@@ -146,6 +146,7 @@ jobs:
                   raise RuntimeError('SHIP_MATERIAL_ARCHIVE_SIZE:'+asset)
               sha = hashlib.sha256(archive.read_bytes()).hexdigest()
               maps = {}
+              source_size = None
               with zipfile.ZipFile(archive) as z:
                   infos = z.infolist()
                   if len(infos)>40 or sum(i.file_size for i in infos)>80000000 or z.testzip() is not None:
@@ -160,9 +161,16 @@ jobs:
                       target=folder/(kind+'.jpg')
                       target.write_bytes(data)
                       with Image.open(target) as im:
-                          assert im.format=='JPEG' and im.size==(1024,1024), (asset,kind,im.size)
+                          size = tuple(im.size)
+                          # 1K 원본은 긴 변 1024인 직사각형도 정상. 비율을 바꾸지 않는다.
+                          if im.format!='JPEG' or max(size)!=1024 or min(size)<256:
+                              raise RuntimeError('SHIP_MATERIAL_MAP_SIZE:'+asset+':'+kind+':'+str(size))
+                          if source_size is None:
+                              source_size = size
+                          if size!=source_size:
+                              raise RuntimeError('SHIP_MATERIAL_MAP_DIMENSION_MISMATCH:'+asset+':'+kind+':'+str(size))
                           im.verify()
-                      maps[kind]={'file':target.name,'sha256':hashlib.sha256(data).hexdigest(),'resolution':[1024,1024]}
+                      maps[kind]={'file':target.name,'sha256':hashlib.sha256(data).hexdigest(),'resolution':list(size)}
               manifest={'asset':asset,'intendedRole':role,'technique':technique,'provider':'ambientCG','license':'CC0-1.0','licenseUrl':'https://docs.ambientcg.com/license/','sourcePage':'https://ambientcg.com/a/'+asset,'downloadUrl':url,'archiveSha256':sha,'maps':maps,'visualQualityApproved':False,'robloxRegistrationVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
               (folder/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
               print('MARE_SHIP_MATERIAL_CANDIDATE',asset,len(maps),sha,flush=True)
