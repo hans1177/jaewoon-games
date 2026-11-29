@@ -23,7 +23,7 @@ test('시작 항구 15곳 모두 정체성 표와 5단계 길 재질을 가진�
 
 test('마을이 정체성 표로 길·땅 재질을 정한다', () => {
   assert.match(scene, /local PortIdentity = require\(script\.Parent:WaitForChild\("PortIdentity"\)\)/);
-  assert.match(scene, /PortIdentity\.streetAt\(scenePortId, sceneLevel\)/);
+  assert.match(scene, /PortIdentity\.streetAt\(scenePortId, level or sceneLevel\)/);
   assert.match(scene, /plate\.Material = if identityGround then identityGround\[1\]/);
 });
 
@@ -44,8 +44,8 @@ test('항구별 길 원본과 골목 정렬은 기존 마을 렌더러에 연결
     assert.ok(scene.includes('villageLayout == "' + layout + '"'), layout + ' 마을 배치');
   }
   assert.match(scene, /local villageLayout = identity and identity\.layout or nil/);
-  assert.match(scene, /local streetName = PortIdentity\.streetAt\(info\.portId, lvl\)/);
-  assert.match(scene, /if pathKind and pathAsset and AssetIds\[pathKind \.\. "\/" \.\. pathAsset\] then/);
+  assert.match(scene, /local streetName = PortIdentity\.streetAt\(info\.portId, visualLevel\)/);
+  assert.match(scene, /local wanted = if pathKind and pathAsset and AssetIds\[pathKind \.\. "\/" \.\. pathAsset\]/);
   assert.match(scene, /CityPortVillageLayout/);
   assert.match(scene, /CityPortVillageStreet/);
   assert.match(scene, /local patchLimit = if streetTouch then 4 else 8/);
@@ -604,14 +604,14 @@ test('런던 지시서: 양모·석탄·주석 시장과 장날 가판대·광�
   assert.match(scene, /coal = \{ "Cargo", "coal" \}/);
   assert.match(scene, /tin = \{ "Cargo", "tin" \}/);
   assert.ok(scene.includes('marketGoods = if info.portId == "london" then { "wool", "coal", "tin" }'));
-  assert.match(scene, /local londonMarketDay = info.portId == "london" and type\(info\.day\) == "number"/);
-  assert.match(scene, /require\(script\.Parent:WaitForChild\("Harbor"\)\)\.festivalAt\("europe", info\.day\)/);
+  assert.match(scene, /local londonMarketDay = info.portId == "london" and type\(day\) == "number"/);
+  assert.match(scene, /require\(script\.Parent:WaitForChild\("Harbor"\)\)\.festivalAt\("europe", day\)/);
   const sharedHarbor = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/Harbor.luau', 'utf8');
   assert.match(sharedHarbor, /function Harbor\.festivalAt\(region: string, day: number\)/);
   assert.match(sharedHarbor, /europe = \{ \{ day = 45, name = "사육제\(카니발\)" \}/);
   assert.match(scene, /put\("Town", stallAsset, 7, x, cz \+ side \* stallRowZ, false/);
   assert.match(scene, /"CityMarketStalls", stalls \+ londonExtraStalls/);
-  assert.match(scene, /"CityLondonMarketDay", londonMarketDay/);
+  assert.match(scene, /SetAttribute\("CityLondonMarketDay", londonMarketDay\)/);
   assert.ok(scene.includes('for index, mineral in { "coal", "tin" } do'));
   assert.match(scene, /AssetIds\["Cargo\/" \.\. mineral\]/);
   // 공통 원본 밧줄 배치와 런던 전용 대체 원본·진단을 각각 검증한다.

@@ -22432,7 +22432,7 @@ end)()
 	hint.TextSize = 11
 	hint.TextXAlignment = Enum.TextXAlignment.Right
 	hint.TextColor3 = Color3.fromRGB(140, 110, 80)
-	hint.Text = "눌러서 다음 ▸"
+	hint.Text = "눌러서 다음 >"
 	hint.ZIndex = 42
 	hint.Parent = bubble
 
@@ -22462,7 +22462,10 @@ end)()
 		cur.comp = comp
 		cur.count += 1
 		recent[entry.text] = os.clock()
-		local img, off, size = H.portraitFor and H.portraitFor({ key = "comp:" .. tostring(comp.id) })
+		-- 주의: `H.portraitFor and H.portraitFor(...)` 꼴은 첫 값만 남아 시트 칸(offset·size)이 사라진다
+		-- (2026-11-29 촬영: 초상 자리에 얼굴 20개짜리 시트 전체가 보임) → 따로 부른다.
+		local img, off, size = nil, nil, nil
+		if H.portraitFor then img, off, size = H.portraitFor({ key = "comp:" .. tostring(comp.id) }) end
 		face.Visible = img ~= nil
 		if img then
 			face.Image = "rbxassetid://" .. tostring(img)
@@ -22500,7 +22503,7 @@ end)()
 				end
 			end)
 		end
-		hint.Text = if cur.count < 3 then "눌러서 다음 ▸" else "눌러서 닫기 ✕"
+		hint.Text = if cur.count < 3 then "눌러서 다음 >" else "눌러서 닫기" -- ▸·✕ 는 글꼴에 없어 네모로 보였다
 	end
 	-- 한 동료가 한 마디(only: 갈래 고정, 개발 캡처용)
 	local function chatter(only, portArrived, comp)
