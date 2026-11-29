@@ -18239,6 +18239,7 @@ syncScene = function()
 				sceneCtl.refreshEconomyResidents(eco.index, eco.unemployment)
 				if sceneCtl.refreshStreetResidents then sceneCtl.refreshStreetResidents(sim) end
 				if sceneCtl.refreshPlazaResidents then sceneCtl.refreshPlazaResidents(sim) end
+				if sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
 			end
 		end)
 		H.portBuilding = false
