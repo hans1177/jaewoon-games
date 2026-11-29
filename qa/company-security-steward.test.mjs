@@ -654,3 +654,48 @@ test('security workflow retains shallow checkout and retrieves missing ancestry 
  assert.ok(scope.includes('SECURITY_SCAN_COMMON_ANCESTOR_UNAVAILABLE'));
  assert.ok(scope.includes('node tools/company-security-steward.mjs'));
 });
+
+
+test('owner refined model approval is limited to the exact reviewed private validation policy',()=>{
+  const begin=securityWorkflow.indexOf('// OWNER_APPROVED_REFINED_MODEL_BEGIN');
+  const end=securityWorkflow.indexOf('// OWNER_APPROVED_REFINED_MODEL_END',begin);
+  assert.ok(begin>=0&&end>begin);
+  const code=securityWorkflow.slice(begin,end);
+  const key='assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration';
+  const policyPath='company-learning/platform-release-roadmap.json';
+  const base={version:611,finalDevelopmentLock:{status:'LOCKED'},assetProductionParallelContract:{companyGraphicsLibrary24h:{promotionRules:{
+    runtimeVerifiedConsumerRequiredBeforeCompanyAssetPromotion:true,originalAssetImmutable:true,positivePromotionRequiresVerifiedPass:true}}}};
+  const head=structuredClone(base);head.version=612;
+  const proof=head.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration={
+    registrationPurpose:'PRIVATE_PLATFORM_VALIDATION_ONLY',implementationStatus:'POLICY_AUTHORIZED_IMPLEMENTATION_PENDING',
+    automaticPrivateCandidateRegistrationAllowed:true,privateValidationTargetOnly:true,activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden:true,
+    verifiedCompanyLibraryPromotionStillRequiresRuntimeVerifiedConsumer:true,platformAssetIdAndUsePermissionEvidenceRequiredToClaimRegistered:true,
+    failedOrUnverifiedCandidateMayNotReplaceOriginal:true,originalAssetAndExistingAssetIdsPreserved:true,localRenderOrAssetIdAloneIsNotRuntimePass:true,
+    freeExistingRouteOnly:true,duplicateRegistrationForbidden:true,newPipelineQueueOrReleaseGateForbidden:true,existingLockedF0F9SequenceUnchanged:true,
+    requiredBeforePrivateRegistration:['APPROVED_IMMUTABLE_PARENT_AND_DERIVATIVE_RIGHTS','EXACT_SOURCE_AND_CANDIDATE_SHA256',
+      'PASS_EXISTING_FORMAT_GEOMETRY_AND_SECURITY_CHECKS','SELECTED_POSITIVE_NUMERIC_COMPARISON',
+      'EXACT_12_VIEW_LOCAL_BEFORE_AFTER_IMAGES_AND_REVIEW_SHEET_HASHES','ACTUAL_COMPLETE_VISUAL_REVIEW_WITH_NO_REJECTED_OR_UNANSWERED_VIEW','NO_DUPLICATE_OR_BLOCKED_HASH']
+  };
+  const execute=(candidate,{changes=['version',key],changedPaths=[policyPath],beforeHash='930005dd7ad0399a260172792e3140044059da02',afterHash='591524e90823cd00ec272902f1833e72abc36629'}={})=>{
+    const approved=new Set(['version']);
+    runInNewContext(code,{base,head:candidate,changes,changedPaths,policyPath,approved,structuredClone,
+      same:(a,b)=>JSON.stringify(a)===JSON.stringify(b),console:{log(){}},process:{env:{BASE_SHA:'base'}},
+      execFileSync:(cmd,args)=>{assert.equal(cmd,'git');return args[0]==='rev-parse'?beforeHash:afterHash}});
+    return approved.has(key);
+  };
+  assert.equal(execute(head),true);
+  assert.equal(execute(head,{changes:['version']}),false);
+  assert.throws(()=>execute(head,{changedPaths:[policyPath,'.github/workflows/company-security-immune.yml']}),/EXACT_SCOPE_INVALID/);
+  assert.throws(()=>execute(head,{changes:['version',key,'finalDevelopmentLock.status']}),/EXACT_SCOPE_INVALID/);
+  assert.throws(()=>execute(head,{beforeHash:'other'}),/EXACT_SCOPE_INVALID/);
+  assert.throws(()=>execute(head,{afterHash:'other'}),/EXACT_SCOPE_INVALID/);
+  for(const field of Object.keys(proof).filter(k=>proof[k]===true)){
+    const unsafe=structuredClone(head);
+    unsafe.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration[field]=false;
+    assert.throws(()=>execute(unsafe),/INVARIANTS_FAIL/,field);
+  }
+  const changed=structuredClone(head);changed.finalDevelopmentLock.status='OPEN';
+  assert.throws(()=>execute(changed),/INVARIANTS_FAIL/);
+  const missing=structuredClone(head);missing.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.requiredBeforePrivateRegistration.pop();
+  assert.throws(()=>execute(missing),/INVARIANTS_FAIL/);
+});
