@@ -13,7 +13,7 @@
                                                크기 맞추기·큰 텍스처 줄이기
   mobile <glb> -o <out> [--ratio 0.5]          휴대폰판: 뼈 없는 메쉬의 폴리곤을 점 묶기(격자)로 줄인다
   rename-bones <glb> -o <out> [--to r15|animal]  무료 원본(KayKit·Mixamo·Kenney) 뼈 이름 → 표준 이름(이름만)
-  refine <glb> -o <후보.glb> --game <게임폴더> --materials 0:steel,1:leather [--size 256] [--passes 3]
+  refine <glb> -o <후보.glb> --game <게임폴더> --materials 0:steel,1:leather [--size 256] [--passes 3] [--smooth 0.15]
                                                승인 원본의 미완성 재질만 UV·색·노멀·거칠기·금속성 보완, 원본/등록 보호
   budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
 종료 코드: inspect 는 '실패'(읽기 불가·뼈에 안 묶인 점)가 있으면 1(경고만이면 0)
@@ -959,7 +959,95 @@ def surface_maps(role, size, strength, seed):
     return encoded, metrics
 
 
-def refine(src, out, game, materials, size=256, passes=3):
+
+def smooth_surface(pos, normals, tri, strength, passes):
+    """기존 정점만 제한 이동. 경계·날카로운 모서리·UV 이음·외곽 크기 보호."""
+    pos = np.asarray(pos, dtype=float)
+    normals = np.asarray(normals, dtype=float)
+    tri = np.asarray(tri, dtype=np.int64)
+    if not 0 < strength <= 0.25 or not 1 <= passes <= 5 or not len(tri):
+        raise ValueError("형상 보정 범위 오류")
+    if not np.isfinite(pos).all() or not np.isfinite(normals).all() or np.min(tri) < 0 or np.max(tri) >= len(pos):
+        raise ValueError("비정상 정점·인덱스")
+    lo, hi = pos.min(0), pos.max(0)
+    scale = float(np.linalg.norm(hi - lo))
+    if scale <= 1e-9:
+        raise ValueError("형상 크기 없음")
+    limit = scale * 0.005
+    def face_vectors(v):
+        p = v[tri]
+        return np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
+    initial = face_vectors(pos)
+    area = np.linalg.norm(initial, axis=1)
+    if np.any(area <= scale * scale * 1e-12):
+        raise ValueError("퇴화 면 자동 조각 금지")
+    unit = initial / area[:, None]
+    neighbors = [set() for _ in pos]
+    edges = {}
+    for fi, f in enumerate(tri):
+        for a, b in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0])):
+            a, b = int(a), int(b)
+            neighbors[a].add(b)
+            neighbors[b].add(a)
+            edges.setdefault(tuple(sorted((a, b))), []).append(fi)
+    locked = np.zeros(len(pos), dtype=bool)
+    for (a, b), faces in edges.items():
+        if len(faces) != 2 or np.dot(unit[faces[0]], unit[faces[1]]) < math.cos(math.radians(35)):
+            locked[[a, b]] = True
+    _, groups, counts = np.unique(np.round(pos / (scale * 1e-6)).astype(np.int64), axis=0, return_inverse=True, return_counts=True)
+    locked |= counts[groups.reshape(-1)] > 1
+    # 평면 축 전체가 고정되는 것을 피하면서 외곽 극값은 보존한다.
+    for axis in range(3):
+        if hi[axis] - lo[axis] > scale * 1e-6:
+            locked |= (pos[:, axis] <= lo[axis] + scale * 1e-7) | (pos[:, axis] >= hi[axis] - scale * 1e-7)
+    locked |= np.array([len(n) < 3 for n in neighbors])
+    movable = np.flatnonzero(~locked)
+    adjacent = {i: np.array(sorted(neighbors[i]), dtype=np.int64) for i in movable}
+    current = pos.copy()
+    def energy(v):
+        return float(sum(np.linalg.norm(v[i] - v[adjacent[i]].mean(0)) ** 2 for i in movable))
+    initial_energy = energy(current)
+    accepted = []
+    for step in range(passes):
+        prior = energy(current)
+        trial_strength = strength
+        for retry in range(4):
+            trial = current.copy()
+            for i in movable:
+                trial[i] += (current[adjacent[i]].mean(0) - current[i]) * trial_strength
+            displacement = trial - pos
+            distance = np.linalg.norm(displacement, axis=1)
+            trial = pos + displacement * np.minimum(1, limit / np.maximum(distance, 1e-15))[:, None]
+            vec = face_vectors(trial)
+            newarea = np.linalg.norm(vec, axis=1)
+            orient = np.sum(vec * initial, axis=1) / np.maximum(newarea * area, 1e-30)
+            score = energy(trial)
+            if np.all(newarea >= area * 0.8) and np.all(orient >= 0.98) and score < prior - max(1e-24, prior * 1e-7):
+                current = trial
+                accepted.append({"pass": step + 1, "strength": trial_strength, "energy": score})
+                break
+            trial_strength *= 0.5
+        else:
+            break
+    moved = np.linalg.norm(current - pos, axis=1) > scale * 1e-9
+    updated = normals.copy()
+    if moved.any():
+        affected = np.unique(tri[moved[tri].any(1)])
+        # 잠긴 모서리 법선은 그대로, 움직인 부드러운 내부의 면적가중 법선만 갱신.
+        affected = affected[~locked[affected]]
+        accum = np.zeros_like(pos)
+        vec = face_vectors(current)
+        for k in range(3):
+            np.add.at(accum, tri[:, k], vec)
+        ln = np.linalg.norm(accum[affected], axis=1)
+        valid = affected[ln > 1e-15]
+        updated[valid] = accum[valid] / np.linalg.norm(accum[valid], axis=1)[:, None]
+    return current, updated, {"protectedVertices": int(locked.sum()), "movedVertices": int(moved.sum()),
+                               "maxRelativeDisplacement": float(np.linalg.norm(current - pos, axis=1).max() / scale),
+                               "energyBefore": initial_energy, "energyAfter": energy(current), "acceptedPasses": accepted}
+
+
+def refine(src, out, game, materials, size=256, passes=3, shape=0.0):
     """실제 승인 모델에만 가공. 수치 검사는 화면 평가가 아니며 항상 검증 후보로 남긴다."""
     raw, original, proof = approved_original(src, game)
     src, out = Path(src).resolve(), Path(out).resolve()
@@ -968,6 +1056,8 @@ def refine(src, out, game, materials, size=256, passes=3):
         raise ValueError("새 검증 보관 경로만 허용, 원본/기존 후보 덮어쓰기 금지")
     if size not in (128, 256, 512, 1024) or not 1 <= passes <= 5 or not materials or any(role not in SURFACE_PROFILES for role in materials.values()):
         raise ValueError("소재·해상도·반복 횟수 범위 오류")
+    if not 0 <= shape <= 0.25:
+        raise ValueError("형상 보정 강도는 0~0.25")
     g = Glb(raw)
     if len(raw) < 20 or struct.unpack_from("<II", raw, 4) != (2, len(raw)) or len(g.j.get("buffers", [])) != 1:
         raise ValueError("GLB v2 단일 내장 버퍼만 가공")
@@ -979,7 +1069,24 @@ def refine(src, out, game, materials, size=256, passes=3):
     if before["fail"] or not before["tris"]:
         raise ValueError("원본 메시·관절 검사 실패")
     prims = [p for mesh in g.j.get("meshes", []) for p in mesh.get("primitives", [])]
-    changes, trials, uv_added = [], [], 0
+    changes, trials, uv_added, shape_report = [], [], 0, []
+    if shape:
+        # 부품 경계·리그·애니·모프·복잡한 정점 속성 보존이 우선이다.
+        if len(prims) != 1 or len(g.j.get("meshes", [])) != 1 or g.j.get("skins") or g.j.get("animations") or any(n.get("skin") is not None for n in g.j.get("nodes", [])):
+            raise ValueError("형상 보정은 단일 정적 메시만 허용")
+        p = prims[0]
+        attrs = p.get("attributes", {})
+        if p.get("material") not in materials or p.get("targets") or p.get("extensions") or p.get("mode", 4) != 4 or "indices" not in p or set(attrs) - {"POSITION", "NORMAL", "TEXCOORD_0"} or not {"POSITION", "NORMAL"} <= set(attrs):
+            raise ValueError("복합·미선택 메시 형상 보정 보류")
+        if any(g.j["accessors"][attrs[k]]["componentType"] != 5126 or g.j["accessors"][attrs[k]].get("sparse") for k in ("POSITION", "NORMAL")):
+            raise ValueError("양자화·희소 정점 형상 보정 보류")
+        pos, normals = g.accessor(attrs["POSITION"]), g.accessor(attrs["NORMAL"])
+        tri = g.accessor(p["indices"]).astype(np.int64).reshape(-1, 3)
+        pos2, norm2, result = smooth_surface(pos, normals, tri, shape, passes)
+        shape_report.append(result)
+        if result["movedVertices"]:
+            attrs["POSITION"] = g.add_accessor(pos2, 5126, "VEC3", 34962, True)
+            attrs["NORMAL"] = g.add_accessor(norm2, 5126, "VEC3", 34962)
     for mi, role in sorted(materials.items()):
         if not 0 <= mi < len(g.j.get("materials", [])):
             raise ValueError("재질 번호 없음")
@@ -1058,13 +1165,24 @@ def refine(src, out, game, materials, size=256, passes=3):
     a, b = Glb(raw), Glb(data)
     va, fa, _ = mesh_world_geometry(a, Scene(a))
     vb, fb, _ = mesh_world_geometry(b, Scene(b))
-    if fa.shape != fb.shape or not np.allclose(va[fa], vb[fb], rtol=0, atol=1e-7):
+    if fa.shape != fb.shape:
+        raise ValueError("원본 삼각형 수 변경")
+    moved_world = float(np.linalg.norm(va[fa] - vb[fb], axis=2).max())
+    world_scale = float(np.linalg.norm(np.ptp(va, axis=0)))
+    if not shape and not np.allclose(va[fa], vb[fb], rtol=0, atol=1e-7):
         raise ValueError("원본 세계 좌표 형상 변경")
+    if shape and moved_world > world_scale * 0.00501 + 1e-8:
+        raise ValueError("세계 좌표 형상 허용 이동 초과")
+    if shape:
+        old_faults, new_faults = mesh_faults(va, fa), mesh_faults(vb, fb)
+        if any(new_faults.get(k, 0) > old_faults.get(k, 0) for k in ("degenerate", "openEdges", "nonManifold", "flippedEdges", "floatingBits", "pieces")):
+            raise ValueError("형상 보정 후 메시 결함 증가")
     out.parent.mkdir(parents=True, exist_ok=True)
     meta = {"license": "CC0-1.0", "author": proof["author"], "source": proof["source"], "derived": True, "refinementVersion": 1,
             "originalFiles": [original], "sourceSha256": hashlib.sha256(data).hexdigest(), "sourceSizeBytes": len(data),
             "originalGeometrySha256": hashlib.sha256(before_bin).hexdigest(), "triangles": len(fb), "textureSize": size,
-            "modification": "Approved original material-slot PBR detail; existing geometry, transforms, rig and animations preserved",
+            "modification": ("Approved original material-slot PBR and bounded static surface smoothing; triangles, boundaries, transforms and original buffer preserved" if shape_report and shape_report[0]["movedVertices"] else "Approved original material-slot PBR detail; existing geometry, transforms, rig and animations preserved"),
+            "shapeRefinement": shape_report, "maxWorldDisplacement": moved_world,
             "materials": changes, "uvAddedPrimitives": uv_added, "trials": trials,
             "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED", "r15FitQa": "UNVERIFIED"}
     with out.open("xb") as f:
@@ -1106,7 +1224,7 @@ def main(argv):
     if cmd == "refine":
         try:
             materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(","))}
-            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)))
+            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)))
             print(json.dumps(rep, ensure_ascii=False, indent=2))
             return 0
         except (ValueError, OSError, KeyError, TypeError, IndexError) as e:
