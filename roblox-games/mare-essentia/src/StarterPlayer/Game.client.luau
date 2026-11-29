@@ -235,11 +235,11 @@ local TABS = {
 -- 하단 버튼 5개(항해·교역·모험·성장·기록)로 어디서든 열고, 3D 건물에 들어가면 그 건물 탭이 먼저 열린다.
 -- 같은 묶음 안의 탭은 위쪽 가로 탭으로 바로 옮겨 다닌다. 저장·서버 동작은 그대로.
 local GROUPS = {
-	{ name = "항해", keeper = "항만 관리관", tabs = { "route", "map", "diplomacy" } },
-	{ name = "교역", keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
-	{ name = "모험", keeper = "주점 주인·전투 교관", tabs = { "board", "quest", "explore", "battle", "war", "gwent" } },
-	{ name = "성장", keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "recruit", "tech" } },
-	{ name = "기록", keeper = "학자", tabs = { "scholar", "codex", "encyclopedia" } },
+	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "map", "diplomacy" } },
+	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
+	{ name = "모험", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "board", "quest", "explore", "battle", "war", "gwent" } },
+	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "recruit", "tech" } },
+	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "scholar", "codex", "encyclopedia" } },
 }
 -- 건물(시설) 단위 이름·담당자·초상은 예전 시설표를 그대로 쓴다.
 H.FACILITY_GROUPS = {
@@ -1286,7 +1286,7 @@ local function mkRow(parent, title, subtitle, buttons, height)
 		burn.Parent = patina
 		local bar = Instance.new("Frame")
 		bar.Name = "AccentBar"
-		bar.BackgroundColor3 = UI_BRASS
+		bar.BackgroundColor3 = groupOf(currentTab).accent
 		bar.BorderSizePixel = 0
 		bar.Size = UDim2.new(0, 3, 1, -12)
 		bar.Position = UDim2.fromOffset(0, 6)
@@ -1423,6 +1423,7 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 	gl.SortOrder = Enum.SortOrder.LayoutOrder
 	gl.Parent = grid
 	local cardLayouts = {}
+	local menuAccent = groupOf(currentTab).accent
 	local textService = game:GetService("TextService")
 	for i, it in items do
 		local on = it.enabled ~= false
@@ -1445,17 +1446,17 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		paperGradient.Parent = tile
 		local st = Instance.new("UIStroke")
 		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		st.Color = if selected then UI_BRASS_DARK elseif blocked then H.TONE.bad else INK_EDGE
-		st.Thickness = if selected then 2.5 else 1.5
+		st.Color = if blocked then H.TONE.bad elseif selected then UI_BRASS_DARK else menuAccent
+		st.Thickness = if selected then 3 else 1.5
 		st.Parent = tile
 		tile.Parent = grid
 		local seal = Instance.new("Frame")
 		seal.Name = "BrassRule"
-		seal.BackgroundColor3 = if blocked then H.TONE.bad elseif selected then UI_BRASS_DARK elseif secondaryAvailable or (it.btn and on and it.color == COLORS.green) then H.TONE.good else UI_BRASS
+		seal.BackgroundColor3 = if blocked then H.TONE.bad elseif selected then UI_BRASS_DARK elseif secondaryAvailable or (it.btn and on and it.color == COLORS.green) then H.TONE.good else menuAccent
 		seal.BackgroundTransparency = if selected or blocked then 0 else 0.15
 		seal.BorderSizePixel = 0
 		seal.Position = UDim2.fromOffset(6, 5)
-		seal.Size = UDim2.new(1, -12, 0, 3)
+		seal.Size = UDim2.new(1, -12, 0, if selected then 5 else 3)
 		seal.Parent = tile
 		-- 초상(주점 동료 등)은 더 크게. 아래 글자는 그만큼 내려간다.
 		local iconPx = if quick then 66 elseif compactCards then 56 elseif it.portrait then 164 else 148
@@ -1571,15 +1572,15 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			end
 			if card.track then
 				card.track.Position = UDim2.fromOffset(x, y + 2)
-				card.track.Size = UDim2.fromOffset(textW, 8)
-				y += 16
+				card.track.Size = UDim2.fromOffset(textW, 12)
+				y += 22
 			end
 			if card.description then
 				local desc = card.description
-				local descW = actualW - 16
+				local descW = math.max(1, actualW - 16)
 				local bounds = textService:GetTextSize(desc.Text, desc.TextSize, desc.Font, Vector2.new(descW, 10000))
 				local h = math.ceil(bounds.Y) + 6
-				y = math.max(y, if compactCards then card.iconPx + 20 else card.textY)
+				y = math.max(y + 6, if compactCards then card.iconPx + 20 else card.textY)
 				desc.Position = UDim2.fromOffset(8, y)
 				desc.Size = UDim2.fromOffset(descW, h)
 				y += h + 4
