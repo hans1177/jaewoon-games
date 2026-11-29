@@ -3980,6 +3980,8 @@ local function call(action, payload)
 			wind = view.weather and view.weather.wind,
 			windAngle = ((view.weather and string.byte(view.weather.id or "x", 1) or 0) * 47) % 360,
 			enemyName = lb.enemy,
+			enemyShipId = lb.enemyShipId,
+			enemyKind = lb.enemyKind,
 			log = lb.log,
 			winner = lb.winner,
 			reason = lb.reason,
@@ -17308,7 +17310,15 @@ function RENDERERS.battle()
 	if page == "sortie" then
 		add(function() return mkHeader(content, "출격 대상") end)
 		add(function()
-		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = "해적과 해전 · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt") end } }
+		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = "기존 일반 해전 · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt") end } }
+		for _, target in {
+			{ "pirate", "해적 습격선", "접근 기동 · 백병 특화", "battle" },
+			{ "smuggler", "무장 밀수선", "빠른 기동 · 사슬탄", "route" },
+			{ "supply", "적 무장 보급선", "느린 기동 · 응급 수리", "trade" },
+			{ "warship", "적 해군 전열함", "원거리 기동 · 강한 포격", "war" },
+		} do
+			table.insert(tiles, { icon = target[4], title = target[2], sub = target[3] .. " · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt", { kind = target[1] }) end })
+		end
 		for _, b in view.bosses do
 			table.insert(tiles, { icon = "battle", title = b.name, sub = if b.blocked then b.blocked else string.format("격파 %d회", b.defeated), btn = "도전", color = COLORS.red, enabled = b.blocked == nil, onClick = function() call("ChallengeBoss", { bossId = b.id }) end })
 		end
