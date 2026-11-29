@@ -299,3 +299,13 @@ test('좁은 메뉴 장부는 전체 폭을 확보하고 공통 카드 설명을
     assert.ok(width / cols - 10 >= 110);
   }
 });
+
+
+test('지식 보고 메뉴는 탐험 통계 대신 실제 학자 방문 및 보고 현황을 표시한다', () => {
+  const section = game.split('function RENDERERS.explore()')[1].split('local RARITY_COLOR')[0];
+  assert.ok(section.indexOf('if not H.exploreScholarView then') < section.indexOf('local availableSites'));
+  assert.ok(section.indexOf('if not H.exploreScholarView then return end') < section.indexOf('local readyScholars'));
+  assert.ok(section.includes('reportable += math.max(0, sc.reportable or 0)'));
+  assert.ok(section.includes('call("Visit", { scholarId = sc.id })'));
+  assert.ok(section.includes('call("ReportKnowledge", { scholarId = sc.id })'));
+});
