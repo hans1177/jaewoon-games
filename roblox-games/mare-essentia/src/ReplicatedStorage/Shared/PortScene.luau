@@ -6845,31 +6845,80 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 		-- [지역 필지 종사자] 실제 세계경제 직업 수가 양수일 때 기존 주민+작업 모션만 배치.
 		-- 신규 고용/저장값은 만들지 않고 모바일은 최대 1명, 그 밖은 최대 2명.
-		local simJobs = info.sim and info.sim.jobs
-		local residents = info.sim and info.sim.residents
-		local visibleWorkers = 0
-		local workerLimit = if touch then 1 else 2
-		for _, work in {
-			{ active = lay.fish, role = "fisher", job = "fisher", label = "어항", z = lay.fishZ, kind = "fish" },
-			{ active = lay.freight, role = "laborer", job = "docker", label = "원자재 하역장", z = lay.freightZ, kind = "carry" },
-		} do
-			if visibleWorkers >= workerLimit then break end
-			if work.active and simJobs and (simJobs[work.role] or 0) > 0
-				and type(residents) == "number" and residents >= 5 * (visibleWorkers + 1) then
-				local at = Vector3.new(-11, 0, work.z + (if work.z > 0 then -6 else 6))
-				local npc = villager(folder, at, 0, C(126, 118, 105), rng, "Rogue")
-				if npc then
-					visibleWorkers += 1
-					npc.Name = "HarborWorker_" .. work.job
-					npc:SetAttribute("Job", work.job)
-					npc:SetAttribute("Workplace", work.label)
-					npc:SetAttribute("HarborPlot", if work.job == "fisher" then "fishery" else "freight")
-					table.insert(walkers, { model = npc, base = npc:GetPivot(), mode = "stay", kind = work.kind,
-						phase = rng:NextNumber(0, 10), job = work.job,
-						workKinds = { work.kind, "inspect" }, leisureKinds = { "talk", "look" } })
+		local regionalWorkers = {}
+		local lastRegionalSettled
+		info.refreshRegionalHarborWorkers = function(nextSim)
+			local simJobs = nextSim and nextSim.jobs
+			local residents = nextSim and nextSim.residents
+			local workerLimit = if touch then 1 else 2
+			local character = Players.LocalPlayer and Players.LocalPlayer.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			local workSites = {
+				{ active = lay.fish, role = "fisher", job = "fisher", label = "어항", z = lay.fishZ, kind = "fish" },
+				{ active = lay.freight, role = "laborer", job = "docker", label = "원자재 하역장", z = lay.freightZ, kind = "carry" },
+			}
+			local wanted, count = {}, 0
+			for _, work in workSites do
+				if count >= workerLimit then break end
+				if work.active and simJobs and (simJobs[work.role] or 0) > 0
+					and type(residents) == "number" and residents >= 5 * (count + 1) then
+					wanted[work.job] = true
+					count += 1
 				end
 			end
+			local visibleWorkers = 0
+			for job, entry in regionalWorkers do
+				if not wanted[job] then
+					if entry and entry.model.Parent and (not root or (root.Position - entry.model:GetPivot().Position).Magnitude < 30) then
+						visibleWorkers += 1
+						continue
+					end
+					if entry then
+						local index = table.find(walkers, entry)
+						if index then table.remove(walkers, index) end
+						if entry.model.Parent then entry.model:Destroy() end
+					end
+					regionalWorkers[job] = nil
+				elseif entry and entry.model.Parent then
+					visibleWorkers += 1
+				end
+			end
+			for _, work in workSites do
+				if visibleWorkers >= workerLimit then break end
+				local old = regionalWorkers[work.job]
+				if wanted[work.job] and (old == nil or (old == false and settled and lastRegionalSettled == false)) then
+					local at = Vector3.new(-11, 0, work.z + (if work.z > 0 then -6 else 6))
+					local npc = villager(folder, at, 0, C(126, 118, 105), rng, "Rogue")
+					regionalWorkers[work.job] = false
+					if npc then
+						npc.Name = "HarborWorker_" .. work.job
+						npc:SetAttribute("Job", work.job)
+						npc:SetAttribute("Workplace", work.label)
+						npc:SetAttribute("HarborPlot", if work.job == "fisher" then "fishery" else "freight")
+						local entry = { model = npc, base = npc:GetPivot(), mode = "stay", kind = work.kind,
+							phase = rng:NextNumber(0, 10), job = work.job,
+							workKinds = { work.kind, "inspect" }, leisureKinds = { "talk", "look" } }
+						table.insert(walkers, entry)
+						regionalWorkers[work.job] = entry
+						if info.auditResidents then
+							local ok, err = info.auditResidents({ entry })
+							if not ok then
+								local index = table.find(walkers, entry)
+								if index then table.remove(walkers, index) end
+								if npc.Parent then npc:Destroy() end
+								regionalWorkers[work.job] = nil
+								error(err)
+							end
+						end
+						visibleWorkers += 1
+					end
+				end
+			end
+			lastRegionalSettled = settled
+			folder:SetAttribute("PortRegionalHarborWorkerCount", visibleWorkers)
 		end
+		info.refreshRegionalHarborWorkers(info.sim)
 		if lay.fort then
 			-- [런던 해안 망루] 실제 자산 번호가 등록된 경우만 승인된 해안 감시탑으로 대체한다.
 			local londonTower = info.portId == "london" and AssetIds["Town/london_bld_watchtower"] ~= nil
@@ -11744,6 +11793,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshStreetResidents = info.refreshStreetResidents
 	controls.refreshPlazaResidents = info.refreshPlazaResidents
 	controls.refreshHarborPorters = info.refreshHarborPorters
+	controls.refreshRegionalHarborWorkers = info.refreshRegionalHarborWorkers
 	controls.refreshScheduledResidents = info.refreshScheduledResidents
 	controls.refreshSpecialistResidents = info.refreshSpecialistResidents
 	controls.refreshYardResidents = info.refreshYardResidents

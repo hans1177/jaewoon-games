@@ -341,3 +341,13 @@ test('지역 직업 인력의 개별 갱신은 고용과 근접 보호를 유지
   for (const token of ['nextSim and nextSim.jobs', 'math.min(cap, residents, math.floor(total))', 'old.job ~= desired.job', 'old.entry.model:GetPivot().Position).Magnitude < 30', 'yardSlots[slot] = nil', 'info.auditResidents({ entry })', 'PortYardResidentCount']) assert.ok(block.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshYardResidents(sim)'));
 });
+
+// 어항·원자재 하역 인력은 해당 필지에서만 갱신한다.
+test('항만 지역 인력은 고용과 인구에 따라 개별 갱신한다', () => {
+  const a = scene.indexOf('info.refreshRegionalHarborWorkers = function(nextSim)');
+  const b = scene.indexOf('info.refreshRegionalHarborWorkers(info.sim)', a);
+  assert.ok(a >= 0 && b > a);
+  const block = scene.slice(a,b);
+  for (const token of ['nextSim and nextSim.jobs', 'nextSim and nextSim.residents', 'if touch then 1 else 2', 'residents >= 5 * (count + 1)', 'if visibleWorkers >= workerLimit then break end', 'entry.model:GetPivot().Position).Magnitude < 30', 'regionalWorkers[job] = nil', 'info.auditResidents({ entry })', 'PortRegionalHarborWorkerCount']) assert.ok(block.includes(token), token);
+  assert.ok(game.includes('if pierReady and sceneCtl.refreshRegionalHarborWorkers then sceneCtl.refreshRegionalHarborWorkers(sim) end'));
+});

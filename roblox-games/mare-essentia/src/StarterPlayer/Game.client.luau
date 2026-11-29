@@ -18327,6 +18327,7 @@ syncScene = function()
 				if sceneCtl.refreshMarketVendors then sceneCtl.refreshMarketVendors() end
 				if sceneCtl.refreshPlazaResidents then sceneCtl.refreshPlazaResidents(sim) end
 				if pierReady and sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
+				if pierReady and sceneCtl.refreshRegionalHarborWorkers then sceneCtl.refreshRegionalHarborWorkers(sim) end
 				if sceneCtl.refreshScheduledResidents then sceneCtl.refreshScheduledResidents(sim) end
 				if sceneCtl.refreshYardResidents then sceneCtl.refreshYardResidents(sim) end
 				if sceneCtl.refreshSpecialistResidents then sceneCtl.refreshSpecialistResidents(sim) end
