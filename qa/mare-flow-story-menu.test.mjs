@@ -948,3 +948,25 @@ test('성장 메뉴는 연구 조건과 자금 부족을 분리하고 선택 글
   for(let i=0;i<5;i++) assert.ok(width/cols-4>=44 && Math.floor(i/cols)*52+48<=height);
  }
 });
+
+
+test('선박 개조 외형은 서버 확정 상태를 공유하고 구매 전에는 복제본만 변경한다', () => {
+ const shared = name => fs.readFileSync(root+'/src/ReplicatedStorage/Shared/'+name+'.luau','utf8');
+ const ships=shared('Ships'), port=shared('PortScene'), voyage=shared('VoyageScene'), battle=shared('NavalBattle');
+ const visual=ships.split('local function applyRefitAppearance(')[1].split('-- 조선소에 진열되는 순서')[0];
+ assert.ok(visual.includes('ShipRefitAppearanceKey'));
+ assert.ok(visual.includes('ShipRefitOriginalColor'));
+ assert.ok(visual.includes('role == "cannons" and mat == "iron"'));
+ assert.ok(visual.includes('role == "hull"'));
+ assert.ok(visual.includes('if not ok or mapped then continue end'));
+ assert.ok(visual.includes('piece.MaterialVariant ~= ""'));
+ assert.doesNotMatch(visual, /Instance\.new|\.Size\s*=|\.CFrame\s*=|\.TextureID\s*=/);
+ assert.match(view,/cannonId = \(D\.Ships\.CannonById\[state\.ship\.cannon/);
+ assert.match(game,/ShipsData\.applyRefitAppearance\(model, shipRefit\.id, shipRefit\.cannonId, shipRefit\.plating\)/);
+ assert.ok(game.includes('H.yardRefitPreview = { id = sh.id, cannonId = c.id'));
+ assert.ok(game.includes('selectedRefit.basePlating ~= sh.plating'));
+ assert.ok(game.includes('sceneCtl.refreshShipRefit(ship)'));
+ assert.ok(port.includes('function controls.refreshShipRefit(refit)'));
+ assert.ok(voyage.includes('info.shipRefit)'));
+ assert.ok(battle.includes('ShipDefs.applyRefitAppearance(me.model, opts.shipId'));
+});
