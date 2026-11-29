@@ -6956,7 +6956,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							or opts.bossId == "sea_serpent" or opts.bossId == "siren" or opts.bossId == "ghost_ship")
 						if myth then mode = opts.bossId end
 						FX.sink = { mode = mode, side = sunk.lastHitSide or 1, myth = myth,
-							duration = if myth then 5.2 elseif sunk.length >= 48 then 6.6 elseif sunk.length >= 38 then 5.2 else 3.9,
+							duration = if sunk.length >= 48 then 6.6 elseif sunk.length >= 38 then 5.2 else 3.9,
 							nextSplash = now + 0.4, nextSound = now + 0.9,
 							nextSmoke = now + 0.18, lastSplash = false }
 						sinkStart = now
