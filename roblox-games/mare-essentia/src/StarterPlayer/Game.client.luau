@@ -18249,12 +18249,14 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
 			if sceneCtl and sceneCtl.refreshCivicSites then sceneCtl.refreshCivicSites(sim) end
 			if sceneCtl and sceneCtl.refreshHousing then sceneCtl.refreshHousing(sim) end
+			if sceneCtl and sceneCtl.refreshMarketStalls then sceneCtl.refreshMarketStalls(sim) end
 			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
 			if sceneCtl and sceneCtl.refreshLandmarkOwnership then sceneCtl.refreshLandmarkOwnership(owned) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
 			if sceneCtl and sceneCtl.refreshEconomyResidents and not (sceneCtl.arriving and sceneCtl.arriving()) then
 				sceneCtl.refreshEconomyResidents(eco.index, eco.unemployment)
 				if sceneCtl.refreshStreetResidents then sceneCtl.refreshStreetResidents(sim) end
+				if sceneCtl.refreshMarketVendors then sceneCtl.refreshMarketVendors() end
 				if sceneCtl.refreshPlazaResidents then sceneCtl.refreshPlazaResidents(sim) end
 				if pierReady and sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
 				if sceneCtl.refreshScheduledResidents then sceneCtl.refreshScheduledResidents(sim) end
