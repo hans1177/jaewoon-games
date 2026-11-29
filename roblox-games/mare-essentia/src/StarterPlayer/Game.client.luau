@@ -6979,10 +6979,13 @@ function RENDERERS.harbor()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
+		local lastColumns
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, 6)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local rows = math.ceil(6 / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, cellHeight)
 			local height = rows * cellHeight + (rows - 1) * 4
@@ -7516,10 +7519,13 @@ function RENDERERS.crew()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
+		local lastColumns
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 100), 1, 3)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local rows = math.ceil(3 / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 90)
 			local height = rows * 90 + (rows - 1) * 4
@@ -7833,10 +7839,13 @@ function RENDERERS.status()
 			metric.TextSize = 14
 			metric.ZIndex = button.ZIndex + 2
 		end
+		local lastColumns
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 132), 1, 6)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local rows = math.ceil(6 / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 64)
 			local height = rows * 64 + (rows - 1) * 4
@@ -9426,10 +9435,13 @@ function RENDERERS.market()
 			button.TextSize = 17
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
+		local lastColumns
 		local function fitMarketIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 128), 1, #sections)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local rows = math.ceil(#sections / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 54)
 			local height = rows * 54 + (rows - 1) * 4
@@ -9675,9 +9687,12 @@ function RENDERERS.route()
 			button.TextWrapped = true
 			button:SetAttribute("SelectedSection", page == spec[2])
 		end
+		local lastColumns
 		local function fitRouteSections()
-			if bar.AbsoluteSize.X <= 0 then return end
+			if not bar.Parent or bar.AbsoluteSize.X <= 0 then return end
 			local cols = math.clamp(math.floor((bar.AbsoluteSize.X + 4) / 88), 1, 3)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 48)
 			local height = math.ceil(3 / cols) * 52 - 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
@@ -9746,7 +9761,11 @@ function RENDERERS.route()
 			confirmSail(selected)
 		end, true)
 	end
+	local lastWorkspaceWidth
 	local function layoutWorkspace()
+		local width = root.AbsoluteSize.X
+		if not root.Parent or width <= 0 or lastWorkspaceWidth == width then return end
+		lastWorkspaceWidth = width
 		local wide = root.AbsoluteSize.X >= 640
 		list.Visible = wide or selected == nil
 		detail.Visible = wide or selected ~= nil
@@ -9801,10 +9820,13 @@ function RENDERERS.route()
 	sorts.LayoutOrder = 1
 	sorts.Parent = list
 	local sortButtons = {}
+	local lastColumns
 	local function fitRouteSort()
 		local w = sorts.AbsoluteSize.X
-		if w <= 0 then return end
+		if not sorts.Parent or w <= 0 then return end
 		local columns = math.clamp(math.floor(w / 88), 1, 5)
+		if lastColumns == columns then return end
+		lastColumns = columns
 		sorts.Size = UDim2.new(1, -6, 0, math.ceil(5 / columns) * 48 - 2)
 		for i, b in sortButtons do
 			b.Size = UDim2.new(1 / columns, -4, 0, 44)
@@ -11332,10 +11354,13 @@ function RENDERERS.explore()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
+		local lastColumns
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.min(4, math.max(2, math.floor((width + 4) / 100)))
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local rows = math.ceil(4 / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 90)
 			local height = rows * 90 + (rows - 1) * 4
@@ -18151,7 +18176,11 @@ function RENDERERS.tech()
 			call("Research", { techId = selected.id })
 		end, ready)
 	end
+	local lastWorkspaceWidth
 	local function layoutWorkspace()
+		local width = root.AbsoluteSize.X
+		if not root.Parent or width <= 0 or lastWorkspaceWidth == width then return end
+		lastWorkspaceWidth = width
 		local wide = root.AbsoluteSize.X >= 640
 		list.Visible = wide or selected == nil
 		detail.Visible = wide or selected ~= nil
@@ -18217,10 +18246,13 @@ function RENDERERS.tech()
 		button.TextWrapped = true
 		filterButtons[i] = button
 	end
+	local lastColumns
 	local function fitResearchFilters()
 		local width = filters.AbsoluteSize.X
-		if width <= 0 then return end
+		if not filters.Parent or width <= 0 then return end
 		local cols = math.clamp(math.floor((width + 4) / 112), 1, #filterButtons)
+		if lastColumns == cols then return end
+		lastColumns = cols
 		for i, button in filterButtons do
 			button.Size = UDim2.new(1 / cols, -4, 0, 48)
 			button.Position = UDim2.new(((i - 1) % cols) / cols, 2, 0, math.floor((i - 1) / cols) * 52)
@@ -18452,10 +18484,13 @@ function RENDERERS.quest()
 			end
 		end
 		-- 실제 폭에서 통합 기능 탭을 배치하고 줄바꿈 뒤 본문 시작 위치를 확보한다.
+		local lastColumns
 		local function fitJournalTabs()
 			local width = tabs.AbsoluteSize.X
-			if width <= 0 then return end
+			if not tabs.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, #specs)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local rows = math.ceil(#specs / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 60)
 			local height = rows * 60 + (rows - 1) * 4
@@ -18837,10 +18872,13 @@ function RENDERERS.board()
 			buttons[n] = button
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
+		local lastColumns
 		local function fitSectionIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, #buttons)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local height = math.ceil(#buttons / cols) * 54
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 			for i, button in buttons do
@@ -19068,10 +19106,13 @@ function RENDERERS.battle()
 			buttons[n] = button
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
+		local lastColumns
 		local function fitSectionIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, #buttons)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			local height = math.ceil(#buttons / cols) * 54
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 			for i, button in buttons do
@@ -19226,10 +19267,13 @@ function RENDERERS.diplomacy()
 			button.TextSize = 17
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
+		local lastColumns
 		local function fitDiplomacyIndex()
 			local width = bar.AbsoluteSize.X
-			if width <= 0 then return end
+			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, 3)
+			if lastColumns == cols then return end
+			lastColumns = cols
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 54)
 			local rows = math.ceil(3 / cols)
 			local height = rows * 54 + (rows - 1) * 4
