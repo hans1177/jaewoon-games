@@ -6656,17 +6656,31 @@ function H.walletBar(mode)
 				if sy.field then "응급 수리" else "선체 수리", H.commas(sy.repairTotal or 0)),
 				COLORS.green, UDim2.fromOffset(88, 48), function() call("Repair") end, true))
 		end
+		for _, button in buttons do
+			local printed = button:FindFirstChild("PrintedCaption") or button
+			printed.TextScaled = true
+			printed.TextTruncate = Enum.TextTruncate.None
+			local limit = Instance.new("UITextSizeConstraint")
+			limit.MinTextSize = 17
+			limit.MaxTextSize = button.TextSize
+			limit.Parent = printed
+		end
+		local lastWidth
 		local function fitWallet()
 			local width = f.AbsoluteSize.X
-			if width <= 0 then return end
+			if width <= 0 or width == lastWidth then return end
+			lastWidth = width
 			local compact = width < 430
 			caption.Visible = not compact
 			local begin = if compact then 0 else 0.28
+			local columns = if #buttons > 1 and width * (1 - begin) / #buttons < 174 then 1 else #buttons
+			local rows = math.ceil(#buttons / columns)
+			local height = rows * 54 + 2
+			if f.Size.Y.Offset ~= height then f.Size = UDim2.new(1, -6, 0, height) end
 			for i, button in buttons do
 				button.AnchorPoint = Vector2.zero
-				button.Position = UDim2.new(begin + (i - 1) * (1 - begin) / #buttons, 5, 0, 4)
-				button.Size = UDim2.new((1 - begin) / #buttons, -10, 0, 48)
-				button.TextSize = 16
+				button.Position = UDim2.new(begin + ((i - 1) % columns) * (1 - begin) / columns, 5, 0, 4 + math.floor((i - 1) / columns) * 54)
+				button.Size = UDim2.new((1 - begin) / columns, -10, 0, 48)
 			end
 		end
 		f:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitWallet)
@@ -6690,6 +6704,7 @@ function H.statStrip(items)
 		lay.SortOrder = Enum.SortOrder.LayoutOrder
 		lay.Parent = strip
 		local metricLabels = {}
+		local hasProgress = false
 		for i, it in items do
 			local chip = Instance.new("Frame")
 			chip.LayoutOrder = i
@@ -6736,6 +6751,7 @@ function H.statStrip(items)
 			local used, capacity = string.match(tostring(it[2]), "^(%d+)%s*/%s*(%d+)$")
 			local maximum = tonumber(capacity) or 0
 			if used and maximum > 0 then
+				hasProgress = true
 				local track = Instance.new("Frame")
 				track.Name = "MenuMetricTrack"
 				track.BackgroundColor3 = Color3.fromRGB(178, 151, 112)
@@ -6779,7 +6795,7 @@ function H.statStrip(items)
 			local cols = math.clamp(math.floor((width + 6) / 156), 1, #items)
 			local rows = math.ceil(#items / cols)
 			local cellWidth = (width - (cols - 1) * 6) / cols
-			local titleHeight = 44
+			local titleHeight = 24
 			local valueHeight = 32
 			for _, pair in metricLabels do
 				local title = pair.title
@@ -6789,12 +6805,14 @@ function H.statStrip(items)
 				valueHeight = math.max(valueHeight, math.ceil(measured.Y) + 4)
 			end
 			local valueTop = titleHeight + 12
-			local cellHeight = math.max(118, valueTop + valueHeight + 24)
+			-- 진행 막대 없는 지표의 하단 빈 공간은 예약하지 않는다.
+			local bottomReserve = if hasProgress then 24 else 8
+			local cellHeight = math.max(84, valueTop + valueHeight + bottomReserve)
 			for _, pair in metricLabels do
 				pair.title.Size = UDim2.new(1, pair.title.Size.X.Offset, 0, titleHeight)
 				pair.divider.Position = UDim2.fromOffset(8, titleHeight + 7)
 				pair.value.Position = UDim2.fromOffset(8, valueTop)
-				pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + 24))
+				pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + bottomReserve))
 			end
 			lay.CellSize = UDim2.new(1 / cols, -6 * (cols - 1) / cols, 0, cellHeight)
 			local height = rows * cellHeight + (rows - 1) * 6
@@ -11196,26 +11214,28 @@ function RENDERERS.explore()
 	H.walletBar(if H.exploreScholarView then "tavern" else "battle")
 	if not H.exploreScholarView then -- 탐험 통계는 지상 탐험 메뉴에만 표시한다
 	local availableSites, pendingSites, remain = 0, 0, 0
+	local hasSelectedSite = false
 	for _, site in (view.sites or {}) do
+		if site.id == H.exploreSiteId then hasSelectedSite = true end
 		if site.unlocked and site.left > 0 then availableSites += 1
 		elseif not site.unlocked and site.left > 0 then pendingSites += 1 end
 		remain += math.max(0, site.left or 0)
 	end
-	H.statStrip({
-		{ "탐험 가능", tostring(availableSites) .. "곳", tone = "good" },
-		{ "잠긴 지점", tostring(pendingSites) .. "곳", tone = "key" },
-		{ "남은 기회", tostring(remain), tone = "key" },
-	})
+	if not hasSelectedSite then
+		H.statStrip({
+			{ "탐험 가능", tostring(availableSites) .. "곳", tone = "good" },
+			{ "잠긴 지점", tostring(pendingSites) .. "곳", tone = "key" },
+			{ "남은 기회", tostring(remain), tone = "key" },
+		})
+	end
 	add(function() return mkHeader(content, "탐험 지점") end)
 	if #view.sites == 0 then
 		add(function() return mkLabel(content, "이 항구 근처에는 탐험 지점이 없어요.", 13, COLORS.muted, false) end)
 	end
 	-- [탐험 안내] 미개방 탐험지만 남았다면 이동 불가 이유를 지점 위에 안내한다.
-	local openCount, nextLevel, nextYear = 0, nil, nil
+	local nextLevel, nextYear = nil, nil
 	for _, site in view.sites do
-		if site.unlocked and site.left > 0 then
-			openCount += 1
-		elseif not site.unlocked and site.left > 0 then
+		if not site.unlocked and site.left > 0 then
 			if site.locked and string.find(site.locked, "모험 Lv.", 1, true) then
 				nextLevel = math.min(nextLevel or site.minLevel, site.minLevel)
 			elseif site.fromYear and view.player.year < site.fromYear then
@@ -11223,7 +11243,7 @@ function RENDERERS.explore()
 			end
 		end
 	end
-	if #view.sites > 0 and openCount == 0 then
+	if #view.sites > 0 and availableSites == 0 then
 		local reason = if nextLevel then string.format("현재 항구의 탐험지는 모험 Lv.%d 이상이 필요해요.", nextLevel)
 			elseif nextYear then string.format("현재 항구의 연구기관은 %d년 이후에 열려요. 앞선 시대에는 강변·수도원·약방에서 조사할 수 있어요.", nextYear)
 			else "이 항구의 남은 지식에는 선행 연구·동료·퀘스트 조건이 있어요."
@@ -11231,7 +11251,7 @@ function RENDERERS.explore()
 	end
 	-- [탐험 길찾기] 현지에서 모두 잠긴 경우, 기존 항해 경로 중 지금 레벨로 조사 가능한 다른 항구를 안내한다.
 	-- 항구 이동은 반드시 원래 항해 화면에서 수행하며 레벨·발견·보상·저장 규칙을 바꾸지 않는다.
-	if openCount == 0 then
+	if availableSites == 0 then
 		local adventureLevel = 1
 		for _, career in (view.careers or {}) do
 			if career.id == "adventure" then adventureLevel = career.level break end
