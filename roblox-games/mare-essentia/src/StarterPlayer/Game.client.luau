@@ -579,7 +579,8 @@ function H.recycleItemPreviews(root)
 				table.insert(H.itemPreviewPool, entry)
 				H.itemPreviewPoolWeight += entry.weight
 				-- 재사용된 항목의 이전 만료 콜백이 새 소유권을 건드리지 않도록 새 기록을 매번 만든다.
-				task.delay(5, function()
+				entry.expiry = task.delay(5, function()
+					entry.expiry = nil
 					local index = table.find(H.itemPreviewPool, entry)
 					if not index then return end
 					table.remove(H.itemPreviewPool, index)
@@ -1089,6 +1090,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 				if cached.template == template and cached.tint == tint then
 					table.remove(H.itemPreviewPool, i)
 					H.itemPreviewPoolWeight -= cached.weight
+					if cached.expiry then task.cancel(cached.expiry); cached.expiry = nil end
 					model, weight = cached.model, cached.weight
 					break
 				end
