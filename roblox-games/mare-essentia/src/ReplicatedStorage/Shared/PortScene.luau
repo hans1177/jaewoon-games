@@ -6869,6 +6869,13 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			end
 			local visibleWorkers = 0
 			for job, entry in regionalWorkers do
+				-- 외부 제거로 사라진 모델의 슬롯은 현재 인력 계산에서 제외하고 복구한다.
+				if entry and not entry.model.Parent then
+					local index = table.find(walkers, entry)
+					if index then table.remove(walkers, index) end
+					regionalWorkers[job] = nil
+					continue
+				end
 				if not wanted[job] then
 					if entry and entry.model.Parent and (not root or (root.Position - entry.model:GetPivot().Position).Magnitude < 30) then
 						visibleWorkers += 1

@@ -120,8 +120,12 @@ test('골목·광장 주민 표본은 같은 장면에서 인구에 따라 개�
   assert.ok(scene.includes('plazaSlots[i] = nil'));
   assert.ok(scene.includes('info.auditResidents(added)'));
   assert.ok(scene.includes('if sparring then return end'));
-  // 다른 고용·왕궁 인력의 실제 인원 제한이 아직 전체 장면에 묶여 있으므로 인구 키는 유지한다.
-  assert.ok(game.includes('math.floor(sim.residents / 4)'));
+  // 직종·궁정·항만 인력도 부분 갱신하므로 인구 숫자만으로 장면을 재생성하지 않는다.
+  assert.ok(!game.includes('math.floor(sim.residents / 4)'));
+  for (const name of ['HarborPorters', 'RegionalHarborWorkers', 'ScheduledResidents', 'YardResidents', 'SpecialistResidents', 'RoyalResidents']) {
+    assert.ok(game.includes('sceneCtl.refresh' + name + '(sim)'), name);
+  }
+  assert.ok(scene.includes('if touch then math.min(30, 9 + lvl * 4) else math.min(48, 12 + lvl * 8)'));
 });
 
 // 실제 항만 고용과 거주민에 맞춰 기존 부두 하역 인력만 증감한다.
@@ -350,4 +354,6 @@ test('항만 지역 인력은 고용과 인구에 따라 개별 갱신한다', (
   const block = scene.slice(a,b);
   for (const token of ['nextSim and nextSim.jobs', 'nextSim and nextSim.residents', 'if touch then 1 else 2', 'residents >= 5 * (count + 1)', 'if visibleWorkers >= workerLimit then break end', 'entry.model:GetPivot().Position).Magnitude < 30', 'regionalWorkers[job] = nil', 'info.auditResidents({ entry })', 'PortRegionalHarborWorkerCount']) assert.ok(block.includes(token), token);
   assert.ok(game.includes('if pierReady and sceneCtl.refreshRegionalHarborWorkers then sceneCtl.refreshRegionalHarborWorkers(sim) end'));
+  assert.ok(block.includes('if entry and not entry.model.Parent then'));
+  assert.ok(block.indexOf('if entry and not entry.model.Parent then') < block.indexOf('if not wanted[job] then'));
 });
