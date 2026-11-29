@@ -1722,6 +1722,16 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		elseif it.btn then
 			local b = mkButton(tile, it.btn, it.color or COLORS.gold, UDim2.new(1, -16, 0, buttonHeight), it.onClick, on)
 			b.Position = UDim2.new(0, 8, 1, -buttonHeight - 8)
+			cardLayout.firstButton = b
+		end
+		for _, button in { cardLayout.firstButton, cardLayout.secondButton } do
+			local caption = button:FindFirstChild("PrintedCaption") or button
+			caption.TextTruncate = Enum.TextTruncate.None
+			caption.TextScaled = true
+			local limit = Instance.new("UITextSizeConstraint")
+			limit.MinTextSize = 17
+			limit.MaxTextSize = button.TextSize
+			limit.Parent = caption
 		end
 	end
 	grid.Parent = parent
@@ -9673,7 +9683,7 @@ function RENDERERS.route()
 		local frame = Instance.new("Frame")
 		frame.Name = "RouteWorkspace"
 		frame.BackgroundTransparency = 1
-		frame.Size = UDim2.new(1, -6, 0, math.max(180, content.AbsoluteSize.Y - nav.Size.Y.Offset - 13))
+		frame.Size = UDim2.new(1, -6, 0, math.max(if content.AbsoluteSize.X < 270 then 240 else 180, content.AbsoluteSize.Y - nav.Size.Y.Offset - 13))
 		return frame
 	end)
 	local list = Instance.new("ScrollingFrame")
@@ -9725,21 +9735,25 @@ function RENDERERS.route()
 		local showActions = selected ~= nil and (not wide or depart ~= nil)
 		footer.Visible = showActions
 		back.Visible = not wide and selected ~= nil
+		local stackActions = not wide and root.AbsoluteSize.X < 264 and depart ~= nil
+		local actionHeight = if stackActions then 114 else 54
 		list.Position = UDim2.fromOffset(0, 0)
 		list.Size = UDim2.new(if wide then 0.43 else 1, if wide then -5 else 0, 1, 0)
 		detail.Position = if wide then UDim2.new(0.43, 5, 0, 0) else UDim2.fromOffset(0, 0)
-		detail.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 1, if showActions then -64 else 0)
-		footer.Position = if wide then UDim2.new(0.43, 5, 1, -54) else UDim2.new(0, 0, 1, -54)
-		footer.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 0, 54)
+		detail.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 1, if showActions then -actionHeight - 10 else 0)
+		footer.Position = if wide then UDim2.new(0.43, 5, 1, -actionHeight) else UDim2.new(0, 0, 1, -actionHeight)
+		footer.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 0, actionHeight)
+		back.Position = UDim2.fromOffset(0, 0)
+		back.Size = if stackActions or not depart then UDim2.new(1, 0, 0, 54) else UDim2.new(0.38, -4, 0, 54)
 		if depart then
-			depart.Position = if wide then UDim2.fromOffset(0, 0) else UDim2.new(0.38, 4, 0, 0)
-			depart.Size = if wide then UDim2.fromScale(1, 1) else UDim2.new(0.62, -4, 1, 0)
+			depart.Position = if stackActions then UDim2.fromOffset(0, 60) elseif wide then UDim2.fromOffset(0, 0) else UDim2.new(0.38, 4, 0, 0)
+			depart.Size = if stackActions then UDim2.new(1, 0, 0, 54) elseif wide then UDim2.fromScale(1, 1) else UDim2.new(0.62, -4, 1, 0)
 		else
 			back.Size = UDim2.fromScale(1, 1)
 		end
 	end
 	local function resizeWorkspace()
-		root.Size = UDim2.new(1, -6, 0, math.max(180, content.AbsoluteSize.Y - nav.Size.Y.Offset - 13))
+		root.Size = UDim2.new(1, -6, 0, math.max(if content.AbsoluteSize.X < 270 then 240 else 180, content.AbsoluteSize.Y - nav.Size.Y.Offset - 13))
 	end
 	local resize = content:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeWorkspace)
 	local navResize = nav:GetPropertyChangedSignal("Size"):Connect(resizeWorkspace)
@@ -9781,7 +9795,7 @@ function RENDERERS.route()
 	end
 	for i, mode in { { "가까운 순", "near" }, { "의뢰", "quest" }, { "조선소", "yard" }, { "해역", "region" }, { "이익", "profit" } } do
 		local b = mkButton(sorts, mode[1], if H.routeSort == mode[2] then COLORS.gold else COLORS.paper,
-			UDim2.new(1/3, -4, 0, 44), function() H.routeSort = mode[2]; H.routeListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true)
+			UDim2.new(1/3, -4, 0, 44), function() H.routeSort = mode[2]; H.routeListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.routeSort == mode[2])
 		b.TextSize = 16
 		b.TextWrapped = true
 		sortButtons[i] = b
@@ -18063,7 +18077,7 @@ function RENDERERS.tech()
 		local frame = Instance.new("Frame")
 		frame.Name = "ResearchWorkspace"
 		frame.BackgroundTransparency = 1
-		frame.Size = UDim2.new(1, -6, 0, math.max(180, content.AbsoluteSize.Y - 8))
+		frame.Size = UDim2.new(1, -6, 0, math.max(if content.AbsoluteSize.X < 270 then 240 else 180, content.AbsoluteSize.Y - 8))
 		return frame
 	end)
 	local list = Instance.new("ScrollingFrame")
@@ -18115,19 +18129,23 @@ function RENDERERS.tech()
 		detail.Visible = wide or selected ~= nil
 		footer.Visible = selected ~= nil
 		back.Visible = not wide and selected ~= nil
+		local stackActions = not wide and root.AbsoluteSize.X < 264 and action ~= nil
+		local actionHeight = if stackActions then 114 else 54
 		list.Position = UDim2.fromOffset(0, 0)
 		list.Size = UDim2.new(if wide then 0.40 else 1, if wide then -5 else 0, 1, 0)
 		detail.Position = if wide then UDim2.new(0.40, 5, 0, 0) else UDim2.fromOffset(0, 0)
-		detail.Size = UDim2.new(if wide then 0.60 else 1, if wide then -5 else 0, 1, if selected then -64 else 0)
-		footer.Position = if wide then UDim2.new(0.40, 5, 1, -54) else UDim2.new(0, 0, 1, -54)
-		footer.Size = UDim2.new(if wide then 0.60 else 1, if wide then -5 else 0, 0, 54)
+		detail.Size = UDim2.new(if wide then 0.60 else 1, if wide then -5 else 0, 1, if selected ~= nil then -actionHeight - 10 else 0)
+		footer.Position = if wide then UDim2.new(0.40, 5, 1, -actionHeight) else UDim2.new(0, 0, 1, -actionHeight)
+		footer.Size = UDim2.new(if wide then 0.60 else 1, if wide then -5 else 0, 0, actionHeight)
+		back.Position = UDim2.fromOffset(0, 0)
+		back.Size = if stackActions or not action then UDim2.new(1, 0, 0, 54) else UDim2.new(0.38, -4, 0, 54)
 		if action then
-			action.Position = if wide then UDim2.fromOffset(0, 0) else UDim2.new(0.38, 4, 0, 0)
-			action.Size = if wide then UDim2.fromScale(1, 1) else UDim2.new(0.62, -4, 1, 0)
+			action.Position = if stackActions then UDim2.fromOffset(0, 60) elseif wide then UDim2.fromOffset(0, 0) else UDim2.new(0.38, 4, 0, 0)
+			action.Size = if stackActions then UDim2.new(1, 0, 0, 54) elseif wide then UDim2.fromScale(1, 1) else UDim2.new(0.62, -4, 1, 0)
 		end
 	end
 	local resize = content:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		root.Size = UDim2.new(1, -6, 0, math.max(180, content.AbsoluteSize.Y - 8))
+		root.Size = UDim2.new(1, -6, 0, math.max(if content.AbsoluteSize.X < 270 then 240 else 180, content.AbsoluteSize.Y - 8))
 	end)
 	root.Destroying:Connect(function() resize:Disconnect() end)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutWorkspace)
@@ -18166,7 +18184,7 @@ function RENDERERS.tech()
 	local filterButtons = {}
 	for i, spec in { { "전체 " .. #view.tech, "all" }, { "가능 " .. affordable, "ready" }, { "조건 잠김 " .. blocked, "blocked" }, { "자금 부족 " .. shortFunds, "funds" }, { "완료 " .. completed, "done" } } do
 		local button = mkButton(filters, spec[1], if H.techFilter == spec[2] then COLORS.gold else COLORS.paper,
-			UDim2.new(0.5, -4, 0, 48), function() H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true)
+			UDim2.new(0.5, -4, 0, 48), function() H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.techFilter == spec[2])
 		button.TextSize = 16
 		button.TextWrapped = true
 		filterButtons[i] = button
