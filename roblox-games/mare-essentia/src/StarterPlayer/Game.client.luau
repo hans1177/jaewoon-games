@@ -9998,24 +9998,7 @@ local function renderYard(page)
 			end
 			local si = SHIP_ICON[s.id]
 			if si then withIcon(row, si[1], si[2], si[3], 100) end
-			-- [선박 원화 선택] 상세장부에서도 이름·사진을 누르면 중앙 7:10 선박이 바뀐다.
-			-- 선택만 하는 터치 영역이며 기존 실제 교체/구매 버튼과 겹치지 않는다.
-			local selectArea = Instance.new("TextButton")
-			selectArea.Name = "SelectShip3D_" .. tostring(s.id)
-			selectArea.Text = ""
-			selectArea.BackgroundTransparency = 1
-			selectArea.BorderSizePixel = 0
-			selectArea.AutoButtonColor = false
-			selectArea.Size = UDim2.new(1, -4, 0, 78)
-			selectArea.ZIndex = 4
-			selectArea.Parent = row
-			local inYardHall = H.yardHallActive
-			selectArea.Activated:Connect(function()
-				if H.shipPreviewId == s.id then return end
-				H.shipPreviewId = s.id
-				-- [선택 원화 갱신] 콜백 시점에는 H.yardHallActive가 false이므로 생성 시의 소속을 사용한다.
-				if inYardHall and tradeHallRefresh then tradeHallRefresh() else render() end
-			end)
+			-- 선택은 위 함종 목록에서만 처리한다. 이미 선택된 상세에는 구매를 가리는 투명 버튼을 만들지 않는다.
 			-- [선박 시각 비교] 실제 교체 후 화물칸·속도·선체를 표시한다.
 			-- 공통 카드의 본문 높이에 비교 영역을 예약해 모바일에서도 버튼·설명과 겹치지 않게 한다.
 			row:SetAttribute("FooterHeight", 146)

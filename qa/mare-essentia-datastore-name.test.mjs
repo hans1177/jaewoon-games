@@ -5327,7 +5327,9 @@ test('중세 백과 분야 도판은 등록 시트만 사용하며 책장 연출
  const yard=source.slice(source.indexOf('local function renderYard(page)'),source.indexOf('function openYardHall()'));
  assert.ok(yard.includes('for _, s in (if previewShip then { previewShip } else {}) do'));
  assert.ok(yard.includes('YardShipChoice_'));
- assert.ok(yard.includes('H.shipPreviewId = s.id'));
+ assert.ok(yard.includes('H.shipPreviewId = candidate.id'));
+ assert.ok(!yard.includes('SelectShip3D_'));
+ assert.ok(yard.includes('if previewShip then H.shipPreviewId = previewShip.id end'));
  assert.ok(yard.includes('call("BuyShip", { shipId = s.id })'));
  assert.ok(yard.includes('s.canCarry and s.netCost <= view.player.coins'));
  assert.ok(yard.includes('math.max(520, left + 120 + 240)'));
