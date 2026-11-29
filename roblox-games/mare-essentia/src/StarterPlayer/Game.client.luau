@@ -7370,12 +7370,40 @@ function RENDERERS.crew()
 			end
 			return row
 		end)
+		if selected.standingPassive then
+			add(function()
+				local passive = selected.standingPassive
+				local detail = string.format("%s · 친밀도 ×%.2f · 직책 ×%.1f", if passive.active then "현재 적용" else "미영입 · 배치 전 예상", passive.affinity, passive.fit)
+				if #passive.lines > 0 then detail ..= "\n" .. table.concat(passive.lines, "\n") end
+				local row = mkRow(content, "고유 상시 패시브", detail, nil, 108)
+				row.Name = "CrewStandingPassive"
+				return row
+			end)
+		end
 		if selected.navalDuty then
 			add(function()
 				local d = selected.navalDuty
 				local progress = if d.nextXp then string.format("경험치 %d/%d", d.xp, d.nextXp) else "최고 숙련"
 				local detail = string.format("숙련 %d단계 · %s · %s\n%s %.1f%% · %s\n%s", d.level, d.rank, progress, d.effect, d.rate * 100, d.condition, if d.active then "활성 · 추천 직책 배치 완료" else "비활성 · 영입 후 추천 직책 배치 필요")
 				local row = mkRow(content, "해전 패시브 · " .. d.name, detail, nil, 154)
+				if d.nextXp then
+					local box = row:FindFirstChild("RowText")
+					if box then
+						local track = Instance.new("Frame")
+						track.Name = "DutyProgressTrack"
+						track.Size = UDim2.new(1, -8, 0, 8)
+						track.BackgroundColor3 = INK_EDGE
+						track.BorderSizePixel = 0
+						track.Parent = box
+						corner(track, 4)
+						local fill = Instance.new("Frame")
+						fill.Size = UDim2.fromScale(math.clamp(d.xp / d.nextXp, 0, 1), 1)
+						fill.BackgroundColor3 = COLORS.green
+						fill.BorderSizePixel = 0
+						fill.Parent = track
+						corner(fill, 4)
+					end
+				end
 				row.Name = "CrewNavalPassive"
 				return row
 			end)
