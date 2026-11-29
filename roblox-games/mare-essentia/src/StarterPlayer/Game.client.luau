@@ -6952,13 +6952,22 @@ function RENDERERS.harbor()
 	end)
 	if page == "overview" or page == "depart" then H.walletBar("harbor") end
 	-- [항구 수요·산업] 특산/수요/발전의 실측 항목을 한눈에 확인.
-	if page == "overview" or page == "trade" then H.statStrip({
+	if page == "overview" then H.statStrip({
 		{ "지역 특산", tostring(#(h.produces or {})) .. "종", tone = "good" },
 		{ "항구 수요", tostring(#(h.demands or {})) .. "종", tone = "key" },
 		{ "항구 발전", tostring(h.level) .. "단계", tone = "key" },
 	}) end
 	-- [교역 재미] 상회 등급·축제 예고·라이벌 상단·희귀 화물·신상품 열풍
 	if page == "trade" then
+	add(function()
+		return mkRow(content, "현지 교역 시세", "특산·수요·재고·실제 매입가와 판매가는 교역소에서 확인해요.", {
+			{ text = "교역소", color = COLORS.gold, onClick = function() openTab("trade") end },
+		}, 84)
+	end)
+	if view.news and #view.news > 0 then
+		add(function() return mkHeader(content, "시장 소식") end)
+		add(function() return mkLabel(content, table.concat(view.news, "\n"), 16, COLORS.gold, true) end)
+	end
 	local tf = view.tradeFun
 	if tf then
 		add(function() return mkHeader(content, "교역 소식") end)
@@ -7041,8 +7050,8 @@ function RENDERERS.harbor()
 		add(function() return mkHeader(content, "지역 특산품 · 산업 발전") end)
 		for _, sp in ipairs(h.sim.specialties) do
 			add(function()
-				local status = string.format("%s · %d단계 · 생산 %.2f · 재고 %d · 시세 %.1f",
-					sp.industry, sp.level, sp.produced, sp.stock, sp.price)
+				local status = string.format("%s · %d단계 · 생산 %.2f · 산업 재고 %d",
+					sp.industry, sp.level, sp.produced, sp.stock)
 				if sp.input then status ..= "\n투입 원료 " .. sp.input end
 				if sp.nextProduct then status ..= "\n다음 가공 " .. sp.nextProduct end
 				if sp.researchName then status ..= " · 관련 학문 " .. sp.researchName end
@@ -9468,7 +9477,9 @@ function RENDERERS.market()
 		return box
 	end
 	if page == "board" then
-	add(function() return mkHeader(content, "거래소 게시판 (다른 항해자와 거래)") end)
+	add(function() return mkHeader(content, "항해자 간 거래 · 게시판") end)
+	local localGoods = {}
+	for _, g in view.goods or {} do localGoods[g.id] = g end
 	add(function()
 		return mkRow(content, "게시판 보기", "다른 항해자가 올린 물건을 불러와요", {
 			{ text = "새로고침", color = COLORS.blue, onClick = function() call("MarketList", {}) end },
@@ -9484,17 +9495,24 @@ function RENDERERS.market()
 				then { text = "취소", color = COLORS.red, onClick = function() call("MarketCancel", { id = l.id }) end }
 				else { text = "구매", color = COLORS.green, onClick = function() call("MarketBuy", { id = l.id }) end }
 			local name = (PortData.Goods[l.goodId] and PortData.Goods[l.goodId].name) or l.goodId
-			return mkRow(content, string.format("%s %d개 · %s코인", name, l.amount, H.commas(l.price)), string.format("판매자 %s%s · 개당 %.1f코인", l.sellerName, if mine then " (내 상품)" else "", l.price / math.max(1, l.amount)), { btn }, 78)
+			local unit = l.price / math.max(1, l.amount)
+			local localGood = localGoods[l.goodId]
+			local localUnit = localGood and tonumber(localGood.buyTotals and localGood.buyTotals[1] or localGood.buy)
+			local comparison = ""
+			if localGood and not localGood.lock and localUnit and localUnit > 0 then
+				comparison = string.format("\n현지 1개 매입가 %.1f · 단가 차이 %+.1f코인", localUnit, unit - localUnit)
+			end
+			return mkRow(content, string.format("%s %d개 · %s코인", name, l.amount, H.commas(l.price)), string.format("판매자 %s%s · 개당 %.1f코인", l.sellerName, if mine then " (내 상품)" else "", unit) .. comparison, { btn }, if comparison ~= "" then 106 else 78)
 		end)
 	end
-	-- [교역소 부가 정보] 게시판에서만 소문과 시장 소식을 표시한다.
-	if page == "board" then
-	if view.news and #view.news > 0 then
-		add(function() return mkHeader(content, "시장 소식") end)
-		add(function() return mkLabel(content, table.concat(view.news, "\n"), 16, COLORS.gold, true) end)
-	end
-	addRumorPanel()
-	end
+	-- 시장 소식과 뱃사람 귀띔은 항구 정보에서 한 번만 표시한다.
+	add(function()
+		return mkRow(content, "시장 정보", "현지 교역·시장 소식·뱃사람 귀띔은 해당 기능에서 확인해요.", {
+			{ text = "현지 교역", color = COLORS.blue, onClick = function() openTab("trade") end },
+			{ text = "교역 소식", color = COLORS.gold, onClick = function() openTab("harbor", nil, nil, "trade") end },
+			{ text = "귀띔", color = COLORS.leather, onClick = function() openTab("harbor", nil, nil, "tavern") end },
+		}, 92)
+	end)
 
 	return
 	end
@@ -22216,7 +22234,10 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	if tabId == "yard" and sectionPage == "refit" then H.yardMenuPage = "refit"
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
 	elseif tabId == "battle" and sectionPage == "skills" then H.battleMenuPage = "skills"
-	elseif tabId == "harbor" and sectionPage == "finance" then H.harborPage = "finance"
+	elseif tabId == "harbor" and table.find({ "overview", "trade", "finance", "build", "depart", "tavern" }, sectionPage) then
+		H.harborPage = sectionPage
+		if view and view.player then H.harborPagePort = view.player.portId end
+		content.CanvasPosition = Vector2.zero
 	elseif tabId == "quest" and table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, sectionPage) then
 		H.questSection = sectionPage
 		H.questDetailId = nil

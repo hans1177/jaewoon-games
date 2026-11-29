@@ -216,7 +216,7 @@ test('항해·연구 선택과 상세를 분리하고 실제 서버 행동을 �
     assert.match(body, /detail\.Visible = wide or selected ~= nil/);
     const detailWidth = prefix === 'Route' ? '0.57' : '0.60';
     assert.ok(body.includes('footer.Size = UDim2.new(if wide then '+detailWidth+' else 1, if wide then -5 else 0, 0, 54)'));
-    assert.match(body, /root\.Destroying:Connect\(function\(\) resize:Disconnect\(\) end\)/);
+    assert.match(body, /root\.Destroying:Connect\(function\(\) resize:Disconnect\(\)(?:; navResize:Disconnect\(\))? end\)/);
     assert.match(body, /bookmark\.Name = "SelectedBookmark"/);
     assert.match(body, /ReducedMotionEnabled/);
     assert.match(body, /Scale = 1\.08/);
@@ -865,7 +865,8 @@ test('세계 해도 항구명은 우선순위와 겹침 검사를 거치고 전�
   assert.ok(game.includes('if a.rank == b.rank then return a.id < b.id end'));
   assert.ok(game.includes('left < rect.x + rect.w + 3 and left + tw + 3 > rect.x'));
   assert.ok(game.includes('frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(placePortLabels)'));
-  assert.ok(game.includes('"전체 항로 목록", COLORS.blue, UDim2.new(1, -6, 0, 48), function() openTab("route") end'));
+  assert.ok(game.includes('{ "항로", "routes" }') && game.includes('if spec[2] == "routes" then openTab("route")'));
+  assert.ok(game.includes('H.routeDetailId = r.id; openTab("route")'));
   for(const w of [240,320,375,640,832,1024]) for(const h of [Math.floor(w*.62),Math.floor(w*.8)]) {
     const used=[];
     for(let i=0;i<45;i++) {
@@ -1417,4 +1418,20 @@ test('항해 장부는 항로·해도·기록을 단일 탭에서 전환하고 �
  assert.ok(map.includes('H.routeDetailId = r.id; openTab("route")'));
  assert.ok(map.includes('confirmSail(r)'));
  for(const width of [120,160,220,280,320,375,568,832]) {const cols=Math.max(1,Math.min(3,Math.floor((width+4)/88)));assert.ok((width-4*(cols-1))/cols>=44);assert.ok(Math.ceil(3/cols)*52-4>=48);}
+});
+
+
+test('시장 소식과 실제 상품 거래를 분리하고 현지 단가 비교만 제공한다',()=>{
+ const harbor=game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.crew()')[0];
+ const market=game.split('function RENDERERS.market()')[1].split('function RENDERERS.route()')[0];
+ assert.ok(harbor.includes('table.concat(view.news, "\\n")'));
+ assert.ok(!market.includes('table.concat(view.news'));
+ assert.ok(!market.includes('addRumorPanel()'));
+ assert.ok(harbor.includes('addRumorPanel()'));
+ assert.ok(harbor.includes('call("BuyRareLot", {})'));
+ assert.ok(market.includes('localGood.buyTotals and localGood.buyTotals[1] or localGood.buy'));
+ assert.ok(market.includes('현지 1개 매입가') && market.includes('unit - localUnit'));
+ for(const action of ['MarketBuy','MarketCancel','MarketPost','AcceptContract','MailClaim']) assert.ok(market.includes('call("'+action+'"'),action);
+ for(const page of ['trade','tavern']) assert.ok(market.includes('openTab("harbor", nil, nil, "'+page+'")'));
+ assert.ok(game.includes('H.harborPagePort = view.player.portId end'));
 });
