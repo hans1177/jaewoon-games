@@ -6530,15 +6530,28 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				sh.speed = math.min(18, dv.Magnitude * 1.1)
 				sh.pos += forward(sh.theta) * sh.speed * dt
 			end
-			-- 적선: 우리 배와 거리를 유지하며 옆면을 대려고 맴돈다
+			-- 일반 실시간 해전: 함종·손상·장전 상태에 맞는 기동. 보스/자동 연출은 기존 이동 유지.
 			local toMe = me.pos - foe.pos
 			local dist = toMe.Magnitude
 			local bearing = math.atan2(toMe.Z, toMe.X)
 			local preferred = if opts.enemyKind == "pirate" then 66 elseif opts.enemyKind == "smuggler" then 108 elseif opts.enemyKind == "supply" then 96 elseif opts.enemyKind == "warship" then 112 else 88
 			local want = bearing + (if dist > preferred then 0.15 elseif dist < preferred - 36 then -1.9 else 1.45)
+			local moveSpeed = if dist > preferred then 17 else 11
+			if RT and rt and not rt.ended and phase == "duel" and not opts.isBoss and not opts.cardOnly then
+				if not foe.tacticalSide then
+					local diff = (foe.theta - bearing + math.pi) % (math.pi * 2) - math.pi
+					foe.tacticalSide = if diff < 0 then -1 else 1
+				end
+				local mode
+				want, moveSpeed, mode = Combat.enemyManeuver(opts.enemyKind or "pirate", dist, bearing, foeHp, now < nextFoeFire, foe.tacticalSide)
+				if foe.tacticalMode ~= mode then
+					foe.tacticalMode = mode
+					gui:SetAttribute("NavalEnemyManeuver", mode)
+				end
+			end
 			if opts.enemyKind ~= "fort" then steerToward(foe, want, dt, 1.1) end
 			local speedScale = if opts.enemyKind and opts.sim and opts.sim.foe then opts.sim.foe.speed / 7 else 1
-			foe.speed = (if dist > preferred then 17 else 11) * speedScale * windFactor(foe.theta)
+			foe.speed = moveSpeed * speedScale * windFactor(foe.theta)
 			if cardBusy or opts.enemyKind == "fort" or now < (foe.bossDiveUntil or 0) then foe.speed = 0 end
 			foe.pos += forward(foe.theta) * foe.speed * dt
 			if phase == "board" and not (rt and rt.sunk) then
