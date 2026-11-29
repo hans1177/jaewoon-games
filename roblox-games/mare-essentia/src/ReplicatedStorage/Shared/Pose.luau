@@ -704,7 +704,7 @@ local MOB_OUTFIT_PARTS = {
 	-- [지상 두목 실물 복식] 기존 승인 원본의 역할별 재단·머리·장식 슬롯. 최대 5개, 기존 용접 경로 사용.
 	boss_pirate = {
 		{ "male_peasant_body", "UpperTorso", 1.21, 1.55, 1.26, -0.1 },
-		{ "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 },
+		{ "hair_beard", "Head", 0.76, 0.58, 0.74, -0.29, 0, -0.42 },
 		{ "acc_feather_hat", "Head", 1.22, 1.26, 1.22, 0.37 },
 		{ "outfit_coat", "UpperTorso", 1.21, 1.53, 1.23, -0.04 },
 		{ "outfit_sash", "LowerTorso", 1.2, 1.16, 1.22, 0.02 },
@@ -712,7 +712,7 @@ local MOB_OUTFIT_PARTS = {
 	boss_bandit = {
 		{ "male_ranger_body", "UpperTorso", 1.16, 1.5, 1.22, -0.1 },
 		{ "male_ranger_head_hood", "Head", 1.23, 1.31, 1.21, 0.16 },
-		{ "outfit_belt", "LowerTorso", 1.22, 0.9, 1.23, 0.02 },
+		{ "outfit_belt", "LowerTorso", 1.04, 0.38, 1.04, 0.02 },
 		{ "cc0_pouch", "LowerTorso", 0.47, 0.46, 0.45, -0.32, 0.47, -0.28 },
 	},
 	boss_hunter = {
@@ -726,7 +726,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "female_ranger_acc_pauldrons", "UpperTorso", 1.52, 1.1, 1.48, 0.3 },
 		{ "hair_court_curls", "Head", 1.15, 1.23, 1.18, 0.13 },
 		{ "outfit_guard", "UpperTorso", 1.22, 1.51, 1.22, 0 },
-		{ "outfit_belt", "LowerTorso", 1.22, 0.9, 1.23, 0.02 },
+		{ "outfit_belt", "LowerTorso", 1.04, 0.38, 1.04, 0.02 },
 	},
 	boss_looter = {
 		{ "male_ranger_body", "UpperTorso", 1.22, 1.56, 1.27, -0.1 },
@@ -738,12 +738,12 @@ local MOB_OUTFIT_PARTS = {
 		{ "male_peasant_body", "UpperTorso", 1.21, 1.55, 1.26, -0.1 },
 		{ "male_ranger_head_hood", "Head", 1.23, 1.31, 1.21, 0.16 },
 		{ "outfit_sash", "LowerTorso", 1.2, 1.16, 1.22, 0.02 },
-		{ "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 },
+		{ "hair_beard", "Head", 0.76, 0.58, 0.74, -0.29, 0, -0.42 },
 	},
 	boss_mine = {
 		{ "male_peasant_body", "UpperTorso", 1.23, 1.57, 1.27, -0.1 },
 		{ "hair_buzzed", "Head", 1.14, 1.22, 1.17, 0.12 },
-		{ "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 },
+		{ "hair_beard", "Head", 0.76, 0.58, 0.74, -0.29, 0, -0.42 },
 		{ "outfit_apron", "UpperTorso", 1.18, 1.49, 1.22, -0.04 },
 		{ "cc0_pouch", "LowerTorso", 0.47, 0.46, 0.45, -0.32, 0.47, -0.28 },
 	},
@@ -751,7 +751,7 @@ local MOB_OUTFIT_PARTS = {
 		{ "male_ranger_body", "UpperTorso", 1.27, 1.61, 1.32, -0.12 },
 		{ "male_ranger_acc_pauldron", "RightUpperArm", 1.35, 1.15, 1.36, 0.3 },
 		{ "hair_long", "Head", 1.16, 1.6, 1.18, 0.12 },
-		{ "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 },
+		{ "hair_beard", "Head", 0.76, 0.58, 0.74, -0.29, 0, -0.42 },
 		{ "outfit_coat", "UpperTorso", 1.21, 1.53, 1.23, -0.04 },
 	},
 	knight = {
@@ -1440,6 +1440,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			elseif leather then Color3.fromRGB(81, 89, 77)
 			else Color3.fromRGB(114, 89, 70)
 		local steel = if profile == "warlord" then Color3.fromRGB(80, 93, 105) else Color3.fromRGB(115, 123, 131)
+		-- [두목 소재] 등록 원본 PBR은 보존하고 노출된 R15 기본복만 역할별 색·표면을 정한다.
+		if bossSpecs then
+			cloth = if bossRole == "pirate" then Color3.fromRGB(43, 65, 92)
+				elseif bossRole == "bandit" then Color3.fromRGB(73, 58, 46)
+				elseif bossRole == "hunter" then Color3.fromRGB(61, 78, 49)
+				elseif bossRole == "warden" then Color3.fromRGB(60, 66, 75)
+				elseif bossRole == "looter" then Color3.fromRGB(91, 74, 54)
+				elseif bossRole == "caravan" then Color3.fromRGB(139, 104, 65)
+				elseif bossRole == "mine" then Color3.fromRGB(91, 63, 46)
+				else Color3.fromRGB(65, 78, 96)
+			steel = if bossRole == "looter" then Color3.fromRGB(95, 83, 67) else Color3.fromRGB(116, 128, 141)
+		end
 		for _, part in model:GetChildren() do
 			if not part:IsA("BasePart") or part.Name == "HumanoidRootPart" or part.Name == "Head" then continue end
 			local n = part.Name
@@ -1452,7 +1464,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				part.Color = part.Color:Lerp(steel, 0.64)
 				part.Reflectance = 0.025
 			elseif n:find("Torso", 1, true) or n:find("Arm", 1, true) then
-				part.Material = if leather then Enum.Material.Leather else Enum.Material.SmoothPlastic
+				part.Material = if leather then Enum.Material.Leather elseif bossSpecs then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 				part.Color = part.Color:Lerp(cloth, 0.56)
 				part.Reflectance = 0
 			elseif n:find("Leg", 1, true) then
@@ -1625,10 +1637,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if ext.X < 0.01 or ext.Y < 0.01 or ext.Z < 0.01 then error("empty mesh") end
 			-- [소매·장화 실물 맞춤] 흰 띠처럼 과대 출력되던 커프/장화의 R15 관절 대비 높이를 줄인다.
 			-- 기존 메시·관절·피부/복장 색상과 직업별 착용 슬롯은 그대로 사용한다.
-			local belt = (npcOutfit or bossSpecs ~= nil) and assetName == "outfit_belt"
+			local belt = npcOutfit and assetName == "outfit_belt"
 			local cuff = npcOutfit and assetName == "outfit_cuff"
 			local boot = npcOutfit and assetName == "outfit_boot"
-			local beard = (npcOutfit or bossSpecs ~= nil) and assetName == "hair_beard"
+			local beard = npcOutfit and assetName == "hair_beard"
 			-- [수염 전용 크기] 얼굴용 실물 수염을 머리카락 크기(가로 114%, 높이 125%)로 늘리지 않는다.
 			-- 다른 헤어·소매·장화·모자는 원래 비율을 유지한다.
 			local ratio = math.min(
@@ -1662,7 +1674,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- 기존 헤어 크기·리그·장착 대상은 유지하고 뒤쪽 긴 머리의 공중부양만 방지한다.
 			local hairOffsetY = spec[6]
 			local hairOffsetZ = spec[8] or 0
-			if bossSpecs and string.sub(assetName, 1, 5) == "hair_" and not beard then
+			if bossSpecs and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
 				-- 기존 원본 머리의 윗선을 두상에 맞춰 얼굴 가림을 줄인다.
 				hairOffsetY = 0.67 - ext.Y * 0.5 / target.Size.Y
 			elseif npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
