@@ -610,7 +610,9 @@ test('공통 메뉴 카드가 좁아질 때 아이콘과 복수 조작을 세로
   const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
   const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
   assert.match(row, /width - iconInset - 12 < 150/);
-  assert.match(row, /if stackIcon then textHeight = iconHeight \+ layout\.AbsoluteContentSize\.Y \+ 12 end/);
+  assert.match(row, /local measuredHeight = layout\.AbsoluteContentSize\.Y/);
+  assert.match(row, /local textHeight = math\.max\(measuredHeight \+ 12, iconHeight\)/);
+  assert.match(row, /if stackIcon then textHeight = iconHeight \+ measuredHeight \+ 12 end/);
   assert.match(grid, /actualW - card\.textX - 8 < 112/);
   assert.match(grid, /card\.secondButton ~= nil and actualW < 252/);
   for (const width of [144,180,240,251,252,320,480,832]) {
