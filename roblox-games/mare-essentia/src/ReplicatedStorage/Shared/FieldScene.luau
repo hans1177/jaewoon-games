@@ -9667,6 +9667,7 @@ function FieldScene.start(opts)
 					shockRing(hrp.Position - Vector3.new(0, 2.5, 0), if rank >= 8 then 18 else 9, tint, 0.4)
 					pulseAt("BUFF_PULSE", hrp.CFrame * CFrame.new(0, -2, 0), tint, Color3.fromRGB(255, 246, 211), if rank >= 8 then 12 else 6, if visualMobile then 3 else 6)
 					if rank >= 8 then screenFlash(tint, 0.94) end
+					showCombo(string.format("%s 숙련 %d단! · %s 해금", wpn.name, rank, unlocked), true, tint)
 					sfx(if rank >= 8 then "sfx_fanfare" else "sfx_card_ring", if visualMobile then 0.35 else 0.5, 1.05 + rank * 0.025)
 					-- [해금 시범] 일반 확률 연타가 이미 보여 준 동작은 반복하지 않는다. 새 단계의 자세만 한 번 시연한다.
 					-- 공격/회피/무기교체가 우선이며 피해·경험치·기력·쿨타임을 소비하지 않는다.

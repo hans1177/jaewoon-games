@@ -732,6 +732,8 @@ return function(D, S)
 			end
 		end
 		table.sort(view.quests.done, function(a, b) return a.name < b.name end)
+		-- [이야기책] 내가 고른 이야기 선택(작은 표). 저널의 소설처럼 읽기에서 "나의 선택"으로 보여 준다.
+		view.quests.choices = (state.stats and state.stats.storyChoices) or {}
 		for _, q in D.Quests.Quests do
 			if state.quests.active[q.id] then
 				local previousId = q.after

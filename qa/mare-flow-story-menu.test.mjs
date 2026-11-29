@@ -26,7 +26,7 @@ test('다음 할 일 띠·건물 표시·메뉴 첫 줄', () => {
 });
 test('인과 카드·결과·장 완료·지난 이야기', () => {
   for (const f of ['questCauseCard', 'showQuestResult', 'checkQuestResults', 'showRecap']) assert.match(game, new RegExp(`function H\\.${f}\\(`));
-  assert.match(view, /chapterEnd = chapterName ~= nil and D\.Quests\.NextOf\[dq\.id\] == nil/);
+  assert.match(view, /chapterEnd = D\.Quests\.ChapterEnd\[dq\.id\] == true or \(not dq\.chapter and chapterName ~= nil and D\.Quests\.Followups\[dq\.id\] == nil\)/);
   assert.match(view, /prevEnding = previous and select\(2, S\.Quest\.storyOf\(previous\)\)/);
   assert.match(questSvc, /quest\.afterPrologue and not state\.quests\.done\["pr_"/);
 });
@@ -403,7 +403,7 @@ test('위험 3단계 유적은 깊은 경계 구역과 실제 입구 탈출을 �
     /and not isWildlife/,
     /if guardedTransit then pos = ORIGIN \+ Vector3\.new\([^]*?-half \+ 40\) end/,
     /if extraction then pos = ORIGIN \+ Vector3\.new\(0, 0, half - 14\) end/,
-    /elseif not extraction then/,
+    /if not special and not extraction then/, /zoneSceneryBuilders\[i\] = function\(\)/,
     /currentRoot\.Position - anchor\.Position\)\.Magnitude > 16/,
     /not enemy\.ac\.dead/,
     /enemy\.root\.Position - currentRoot\.Position\)\.Magnitude < 16/,
@@ -497,4 +497,14 @@ test('해상 일지는 기존 전투 원화와 정확한 작전 진입 버튼을
   assert.match(sea, /H\.tileGrid\(tiles, content, 176, 210\)/);
   assert.match(view, /exploreSite = q\.exploreSite, warId = q\.warId, regionId = q\.regionId/);
   assert.match(view, /auto = S\.Quest\.isAuto\(q\), kind = q\.kind, warId = q\.warId, regionId = q\.regionId/);
+});
+
+
+test('선장 전신과 장착칸은 실제 화면 폭·서버 장비 수에 따라 표시된다', () => {
+  const captain = game.split('function RENDERERS.status()')[1].split('function intelName')[0];
+  for (const key of ['CaptainGearCapacity','CaptainGearSlot_','fitCharacter','fitCamera']) assert.ok(captain.includes(key), key);
+  assert.match(captain, /width < 340/);
+  assert.match(captain, /for i = 1, view\.gear\.slots do/);
+  assert.match(captain, /math\.max\(0, need - xp\)/);
+  for (const width of [120,160,240,320,340,480,640,832]) { const narrow=width<340; const art=narrow?width-16:width*0.42-12; const text=narrow?width-16:width*0.58-10; assert.ok(art>0&&text>0); if(!narrow) assert.ok(8+art<=width*0.42); }
 });
