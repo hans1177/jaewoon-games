@@ -9898,7 +9898,12 @@ function PortScene.build(info, onFacility)
 					end
 					-- [짧은 하루 동선 · 2026-11-29 오너: "직업별 동선 다양하게"] 4곳을 다 돌 길이 막혔으면
 					-- 바로 서 버리지 말고 두 곳만 오가는 짧은 일과(일터↔시장, 집↔일터)로 줄여 계속 걷게 한다.
-					local shortPlans = { { morning, market }, { home, morning }, { market, evening } }
+					-- [막힘 줄이기 · 2026-11-29 181곳 실측 막힘 9~23%] 두 곳 짝을 더 시도하고, 그래도 막히면
+					-- 가까운 큰길(z=0 또는 집 앞 골목)까지 나갔다 오는 짧은 산책으로라도 걷게 한다.
+					local function toRoad(at) return Vector3.new(at.X, at.Y, if math.abs(at.Z) < 70 then 0 else at.Z - math.sign(at.Z) * 9) end
+					local shortPlans = { { morning, market }, { home, morning }, { market, evening },
+						{ home, market }, { morning, evening }, { home, evening },
+						{ morning, toRoad(morning) }, { home, toRoad(home) }, { market, toRoad(market) } }
 					for _, pair in shortPlans do
 						local a, b = pair[1], pair[2]
 						if (b - a).Magnitude > 4 and not blocked(CFrame.new(a), 0, walker.model)
