@@ -107,7 +107,6 @@ return {
  forestSceneryMushroom=0,
  vxChest=126769515688283,
  vxCastleWall=88800098623613,
- vxCastleGate=111836387795138,
  vxWorkbenchAnvil=76558180942315,
  vxStall=104575358138304,
  vxShieldA=77881807944923,

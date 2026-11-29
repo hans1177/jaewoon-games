@@ -3766,6 +3766,10 @@ local function spawnEnemy(site, siteIndex)
       end
     end)
   end
+  if site.resident and site.resident.closed then
+    model:Destroy()
+    return false
+  end
   table.insert(enemies,{
     model=model,HP=hitPoints,maxHP=hitPoints,
     isBoss=isBoss,isAlpha=isAlpha,kind=partId,variant=site.model,style=site.style or mobStyleByModel[site.model or ''],oilClass=oilClass,poiGuard=site.poiGuard,bonusBoss=site.bonusBoss,zoneTag=site.zoneTag,named=site.named,lord=site.lord,questBoss=site.questBoss,contractNo=site.contractIndex,contractIndex=site.contractIndex,dungeon=site.dungeon,siteDrops=site.drops,questIndex=site.questIndex,bountyIndex=site.bountyIndex,
@@ -4082,6 +4086,7 @@ end)
 
 local function applyMeadowDamage(player,target,damage,isDot)
   if not target or target.HP<=0 or not target.model.Parent then return false end
+  if target.resident and (target.resident.closed or target.resident.player~=player) then return false end
   if target.neutral then target.neutral=false end
   if not isDot then addAdrenaline(player,3) end
   do
@@ -5171,7 +5176,13 @@ local function updateEnemyAI(dt,now)
   -- [지역 생태] 플레이어 위치와 무관하게 자연스러운 동물 이동을 유지한다.
   -- No fabricated geometry, collision, rewards or hitboxes are involved.
   for _, animal in ipairs(meadowWildlife) do
-    if animal.model.Parent then
+    local present=(now+animal.phase*12)%78<29
+    if present and not animal.model.Parent then
+      animal.model.Parent=gameWorld
+    elseif not present and animal.model.Parent then
+      animal.model.Parent=nil
+    end
+    if present then
       local phase=now*animal.speed+animal.phase
       local desired=animal.origin+Vector3.new(math.sin(phase)*animal.range,0,
         math.cos(phase)*animal.range*.55)
@@ -5496,6 +5507,15 @@ RunService.Heartbeat:Connect(function(dt)
   if enemyUpdateElapsed>=.12 then
     local logicStep=math.min(enemyUpdateElapsed,.25)
     enemyUpdateElapsed=0
+    for _,member in ipairs(Players:GetPlayers()) do
+      if member~=mushroomAdventure.explorer and member:GetAttribute("MeadowEnteredWorld")==true then
+        local character,_,root=liveMeadowCharacter(member)
+        if root and (math.abs(root.Position.X)>=348 or math.abs(root.Position.Z)>=348) then
+          character:PivotTo(CFrame.new(nativeFoundationSpawn.Position+Vector3.new(0,3,0)))
+          root.AssemblyLinearVelocity=Vector3.zero
+        end
+      end
+    end
     updateEnemyAI(logicStep,os.clock())
     updateMeadowClimate()
   end
@@ -6654,8 +6674,7 @@ local function saveSurvivalProgress(player)
   local human=character and character:FindFirstChildOfClass("Humanoid")
   if root and human and human.Health>0 then
     local pos=root.Position
-    local wb=Config.WorldMap.Bounds
-    if pos.X>=wb.X0 and pos.X<=wb.X1 and pos.Z>=wb.Z0 and pos.Z<=wb.Z1 and pos.Y>=-60 and pos.Y<=560 then
+    if math.abs(pos.X)<348 and math.abs(pos.Z)<348 and pos.Y>=-60 and pos.Y<=560 then
       snapshot.MeadowResumeValid=1
       snapshot.MeadowResumeX=pos.X
       snapshot.MeadowResumeY=pos.Y
@@ -7747,7 +7766,7 @@ task.defer(function()
 
   -- 외벽·입구·상자는 기존 등록된 소굴용 성벽과 전리품 상자를 사용한다.
   local denWall=modelAt("vxCastleWall","도적 소굴 뒷벽",den+Vector3.new(0,0,-20),11,true)
-  local denGate=modelAt("vxCastleGate","도적 소굴 입구",den+Vector3.new(0,0,20),12,true)
+  local denGate=modelAt("villageArch","도적 소굴 입구",den+Vector3.new(0,0,20),12,false)
   if denWall and denGate and arrow then
     for _,side in ipairs({-1,1}) do
       local wall=modelAt("vxCastleWall","도적 소굴 옆벽",den+Vector3.new(side*20,0,0),11,true)
@@ -7824,6 +7843,7 @@ task.defer(function()
   local function finish(session,eject)
     if active~=session then return end
     active=nil
+    mushroomAdventure.explorer=nil
     session.closed=true
     villageSessions[session.player]=nil
     for index=#enemies,1,-1 do
@@ -7859,8 +7879,10 @@ task.defer(function()
           setDoors(true)
           villageDialogue(player,"유적의 질문","정답이야. 두 석문이 열렸어.")
         elseif action=="village:ruin:yes" then
-          summon(session)
-          quiz(session,"틀렸어. 골렘이 깨어났어. 다시 골라 봐.\n")
+          local raised=summon(session)
+          if active==session and not session.solved then
+            quiz(session,raised and "틀렸어. 골렘이 깨어났어. 다시 골라 봐.\n" or "틀렸어. 다시 골라 봐.\n")
+          end
         end
       end,
     }
@@ -7904,6 +7926,7 @@ task.defer(function()
     local character,humanoid=liveMeadowCharacter(player)
     if not character or not humanoid then return end
     active={player=player,character=character,humanoid=humanoid,decoys={},onPlate={}}
+    mushroomAdventure.explorer=player
     character:PivotTo(CFrame.new(base+Vector3.new(0,4,68)))
   end)
   for _,z in ipairs({68,-70}) do
@@ -7918,6 +7941,19 @@ task.defer(function()
       if active and active.player==player and villageNear(player,exit.WorldPosition,9) then finish(active,true) end
     end)
   end
+  local quizAnchor=Instance.new("Attachment")
+  quizAnchor.WorldPosition=base+Vector3.new(0,0,18)
+  quizAnchor.Parent=terrain
+  local quizPrompt=Instance.new("ProximityPrompt")
+  quizPrompt.ActionText="질문 다시 보기"
+  quizPrompt.ObjectText="유적의 질문"
+  quizPrompt.MaxActivationDistance=14
+  quizPrompt.Parent=quizAnchor
+  quizPrompt.Triggered:Connect(function(player)
+    local session=active
+    if session and session.player==player and session.asked and not session.solved
+      and villageNear(player,quizAnchor.WorldPosition,16) then quiz(session) end
+  end)
   gameWorld:SetAttribute("MushroomRuinReady",true)
   while task.wait(.1) do
     local session=active
@@ -7947,7 +7983,7 @@ task.defer(function()
       session.nextQuestion=os.clock()+5
       setDoors(false)
       summon(session)
-      quiz(session)
+      if active==session and not session.solved then quiz(session) end
     elseif session.asked and not session.solved and z>5 and z<30 and os.clock()>=session.nextQuestion then
       session.nextQuestion=os.clock()+8
       local dialogue=villageSessions[session.player]
