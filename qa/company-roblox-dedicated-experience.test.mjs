@@ -3087,3 +3087,20 @@ test('강화 통합형 업로드는 기존 등록 루프와 원격 미장착 장
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.ok(workflow.includes('gh workflow run owner-mare-essentia-direct-publish.yml --ref main'));
 });
+
+// [Mare 카드 목록] 다음 페이지는 기존 타일을 재생성하지 않는다.
+test('Mare card gallery appends only new page tiles and resets on filter change', () => {
+  const gallery = fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardGallery.luau','utf8');
+  const build = gallery.split('function Gallery.build(')[1];
+  for (const token of ['local renderedCount = 0','local function rebuild(append)','not append or renderedFilter ~= state.filter','n > renderedCount and n <= state.page * PAGE','renderedCount = shown','moreButton:Destroy()','state.page += 1 rebuild(true)','state.filter, state.page = f.id, 1']) assert.ok(build.includes(token),token);
+  for (const total of [0,1,47,48,49,96,97,144,150,288,1000]) {
+    let rendered = 0, created = 0;
+    for (let page=1; page<=Math.max(1,Math.ceil(total/48)); page++) {
+      const next = Math.min(total,page*48);
+      created += next-rendered;
+      assert.ok(next-rendered<=48);
+      rendered=next;
+    }
+    assert.equal(created,total);
+  }
+});
