@@ -18202,7 +18202,7 @@ syncScene = function()
 	-- 방문할 때마다 무조건 재생성하지 않고, 시장·창고·부두·주택의 의미 있는 변화에서만 갱신한다.
 	local bld = sim and sim.buildings or {}
 	local buildStamp = table.concat({
-		math.floor(math.sqrt(math.max(0, bld.house or 0)) / 2),
+		-- 주택 수는 고정 필지의 개별 증감으로 반영한다.
 		math.floor(math.sqrt(math.max(0, bld.market or 0))),
 		math.floor(math.sqrt(math.max(0, bld.warehouse or 0))),
 		math.floor(math.sqrt(math.max(0, bld.farm or 0))),
