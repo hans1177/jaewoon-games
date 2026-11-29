@@ -767,7 +767,8 @@ test('교역 필터·정렬은 좁은 목록에서 줄바꿈하고 의뢰·백�
 test('항해 정렬 버튼과 잠긴 항로 하단, 백과 부록은 화면 폭에 맞춘다', () => {
   const route = game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
   assert.ok(route.includes('local showActions = selected ~= nil and (not wide or depart ~= nil)'));
-  assert.ok(route.includes('if showActions then -64 else 0'));
+  assert.ok(route.includes('if showActions then -actionHeight - 10 else 0'));
+  assert.ok(route.includes('local actionHeight = if stackActions then 114 else 54'));
   assert.ok(route.includes('math.ceil(5 / columns) * 48 - 2'));
   assert.ok(route.includes('sorts:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRouteSort)'));
   const facts = game.split('function H.encyFacts(')[1].split('function H.encyMap(')[0];
@@ -1520,5 +1521,31 @@ test('탐험·의뢰·함대전의 상세 복귀는 기존 스크롤 복원 흐�
   const restored=sameTab&&samePort?Math.min(saved,500):0;
   assert.ok(restored>=0&&restored<=500);
   if(!sameTab||!samePort) assert.equal(restored,0);
+ }
+});
+
+
+test('메뉴 열 개수가 같거나 종료된 메뉴에서는 동일 배치를 반복하지 않는다',()=>{
+ const checks=[['harbor','crew','fitIndex'],['crew','status','fitIndex'],['status','market','fitIndex'],['market','route','fitMarketIndex'],['route','explore','fitRouteSections'],['route','explore','fitRouteSort'],['explore','codex','fitIndex'],['tech','quest','fitResearchFilters'],['quest','gwent','fitJournalTabs'],['board','war','fitSectionIndex'],['battle','diplomacy','fitSectionIndex'],['diplomacy','map','fitDiplomacyIndex']];
+ for(const [name,next,fn] of checks){
+  const body=game.split('function RENDERERS.'+name+'()')[1].split('function RENDERERS.'+next+'()')[0];
+  const fit=body.split('local function '+fn+'()')[1].split('GetPropertyChangedSignal("AbsoluteSize"):Connect('+fn+')')[0];
+  assert.match(fit,/if not (bar|tabs|filters|sorts)\.Parent or /);
+  assert.match(fit,/if lastColumns == (cols|columns) then return end/);
+  assert.match(fit,/lastColumns = (cols|columns)/);
+ }
+ for(const name of ['route','tech']){
+  const body=game.split('function RENDERERS.'+name+'()')[1].split('local function layoutWorkspace()')[1].split('local resize =')[0];
+  assert.ok(body.includes('not root.Parent or width <= 0 or lastWorkspaceWidth == width'));
+  assert.ok(body.includes('lastWorkspaceWidth = width'));
+ }
+ for(const min of [88,100,112,128,132]){
+  let previous, writes=0;
+  const widths=[320,320,321,322,320,640,640,641,320];
+  for(const width of widths){
+   const columns=Math.max(1,Math.min(6,Math.floor((width+4)/min)));
+   if(columns!==previous){writes++;previous=columns;}
+  }
+  assert.equal(writes,3);
  }
 });
