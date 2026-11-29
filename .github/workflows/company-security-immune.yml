@@ -767,6 +767,56 @@ jobs:
             for(const key of contextRecoveryKeys)approved.add(key);
             console.log('SECURITY_OWNER_CONTEXT_RECOVERY_EXACT_SCOPE=PASS');
           }
+          // OWNER_APPROVED_REFINED_MODEL_BEGIN: 2026-11-29 owner requested the exact private-registration policy.
+          // One reviewed before/after pair only. Unrelated policy changes still require review.
+          const refinedKey='assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration';
+          if(changes.includes(refinedKey)){
+            const before=base.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules;
+            const after=head.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules;
+            const rule=after?.refinedModelPrivateRegistration;
+            const requiredProof=[
+              'APPROVED_IMMUTABLE_PARENT_AND_DERIVATIVE_RIGHTS',
+              'EXACT_SOURCE_AND_CANDIDATE_SHA256',
+              'PASS_EXISTING_FORMAT_GEOMETRY_AND_SECURITY_CHECKS',
+              'SELECTED_POSITIVE_NUMERIC_COMPARISON',
+              'EXACT_12_VIEW_LOCAL_BEFORE_AFTER_IMAGES_AND_REVIEW_SHEET_HASHES',
+              'ACTUAL_COMPLETE_VISUAL_REVIEW_WITH_NO_REJECTED_OR_UNANSWERED_VIEW',
+              'NO_DUPLICATE_OR_BLOCKED_HASH'
+            ];
+            if(!before||!rule||Object.hasOwn(before,'refinedModelPrivateRegistration')
+              ||!same(changes.slice().sort(),['version',refinedKey].sort())
+              ||!same(changedPaths,[policyPath])
+              ||base.version!==611||head.version!==612
+              ||execFileSync('git',['rev-parse',process.env.BASE_SHA+':'+policyPath],{encoding:'utf8'}).trim()!=='930005dd7ad0399a260172792e3140044059da02'
+              ||execFileSync('git',['hash-object',policyPath],{encoding:'utf8'}).trim()!=='591524e90823cd00ec272902f1833e72abc36629')
+              throw new Error('SECURITY_OWNER_REFINED_MODEL_EXACT_SCOPE_INVALID');
+            const reconstructed=structuredClone(head);
+            reconstructed.version=base.version;
+            delete reconstructed.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration;
+            if(!same(reconstructed,base)
+              ||rule.registrationPurpose!=='PRIVATE_PLATFORM_VALIDATION_ONLY'
+              ||rule.implementationStatus!=='POLICY_AUTHORIZED_IMPLEMENTATION_PENDING'
+              ||rule.automaticPrivateCandidateRegistrationAllowed!==true
+              ||rule.privateValidationTargetOnly!==true
+              ||rule.activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden!==true
+              ||rule.verifiedCompanyLibraryPromotionStillRequiresRuntimeVerifiedConsumer!==true
+              ||rule.platformAssetIdAndUsePermissionEvidenceRequiredToClaimRegistered!==true
+              ||rule.failedOrUnverifiedCandidateMayNotReplaceOriginal!==true
+              ||rule.originalAssetAndExistingAssetIdsPreserved!==true
+              ||rule.localRenderOrAssetIdAloneIsNotRuntimePass!==true
+              ||rule.freeExistingRouteOnly!==true
+              ||rule.duplicateRegistrationForbidden!==true
+              ||rule.newPipelineQueueOrReleaseGateForbidden!==true
+              ||rule.existingLockedF0F9SequenceUnchanged!==true
+              ||!same(rule.requiredBeforePrivateRegistration,requiredProof)
+              ||after.runtimeVerifiedConsumerRequiredBeforeCompanyAssetPromotion!==true
+              ||after.originalAssetImmutable!==true
+              ||after.positivePromotionRequiresVerifiedPass!==true)
+              throw new Error('SECURITY_OWNER_REFINED_MODEL_INVARIANTS_FAIL');
+            approved.add(refinedKey);
+            console.log('SECURITY_OWNER_REFINED_MODEL_EXACT_REVIEW=PASS');
+          }
+          // OWNER_APPROVED_REFINED_MODEL_END
           const bad=changes.filter(key=>!approved.has(key)&&!webFlow.test(key)&&!ownerScope.test(key)&&!(focusChanged&&focusKeys.has(key))&&!designKeys.has(key)&&!(publicationChanged&&publicationKeys.has(key))&&!(localWebChatAdded&&(key==='localVibeWebChat'||key==='localVibeWebChat.existingPwaOwnerCommentReceiver'))&&!(localWebDevelopmentAdded&&key==='localVibeWebDevelopment'));
           if(!changes.length||changes.length>70||bad.length)throw new Error('SECURITY_AUTO_POLICY_UNAPPROVED_SCOPE:'+bad.join(','));
           const scope=head.ownerActiveDevelopmentScope20261009;
