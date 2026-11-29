@@ -86,5 +86,31 @@ for name, saved in FX do
 		check(name .. ": 두 번 왕복 같음", same(back.coins, again.coins) and same(back.cargo, again.cargo) and same(back.companions, again.companions))
 	end
 end
+
+-- (v6 서버·데이터) 저장 크기: 오래 플레이한 저장도 DataStore 한 칸(4MB) 한참 아래인지
+local function size(v)
+	local t = type(v)
+	if t == "table" then
+		local n = 2
+		for k, x in v do n += size(k) + size(x) + 2 end
+		return n
+	elseif t == "string" then
+		return #v + 2
+	end
+	return #tostring(v)
+end
+do
+	local long = S.State.new("england", 1700)
+	for _, q in D.Quests.Quests or {} do long.quests.done[q.id] = true end
+	for id in D.Ports.Goods do long.cargo[id] = 10; long.basis[id] = 50 end
+	for id in D.Ports.Ports do long.visited = long.visited or {}; long.visited[id] = true end
+	S.State.advanceDays(long, 3000)
+	local bytes = size(S.State.serialize(long))
+	print(string.format("저장 크기(오래 플레이 표본): %.1f KB", bytes / 1024))
+	check("오래 플레이 저장이 1MB 아래(4MB 한도의 1/4)", bytes < 1024 * 1024, bytes)
+	local fresh = size(S.State.serialize(S.State.new("england", 1700)))
+	check("새 게임 저장이 200KB 아래", fresh < 200 * 1024, fresh)
+end
+
 print(string.format("저장 호환 테스트: 통과 %d, 실패 %d", passed, failed))
 if failed > 0 then error("저장 호환 테스트 실패") end

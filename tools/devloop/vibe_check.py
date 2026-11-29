@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""검사 한 번에 (바이브 엔진 v6 · 2026-11-29: "기존 체크 강화").
+
+변경 묶음을 올리기 전에 이것 하나만 돌린다. 바뀐 것만 빠르게 본다(기본 기준 origin/main).
+  1. 린트(lint_luau --diff)  2. 컴파일·최상위 local 여유(바뀐 .luau)  3. 코드 함정(바뀐 줄)  4. 화면 글자
+  5. 새 실패만(바뀐 파일 관련 qa)  6. luau 빠른 시험(주민 생활·주민 미리 돌리기·저장 호환) — --full 이면 tests/run.sh 전체
+사용: vibe_check.py [--base origin/main] [--full]
+종료 코드: 하나라도 실패면 1
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() or "."
+HERE = os.path.dirname(os.path.abspath(__file__))
+LUAU = shutil.which("luau") or "/tmp/luau/luau"
+COMPILE = shutil.which("luau-compile") or "/tmp/luau/luau-compile"
+GAME = os.path.join(ROOT, "roblox-games", "mare-essentia")
+
+
+def run(name, cmd, **kw):
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, **kw)
+    ok = r.returncode == 0
+    tail = (r.stdout + r.stderr).strip().splitlines()[-3:]
+    print(f"{'✅' if ok else '❌'} {name}" + ("" if ok else "\n    " + "\n    ".join(tail)))
+    return ok
+
+
+def quick_luau():
+    tmp = tempfile.mkdtemp()
+    try:
+        os.makedirs(os.path.join(tmp, "Shared"))
+        for f in os.listdir(os.path.join(GAME, "src/ReplicatedStorage/Shared")):
+            if f.endswith(".luau"):
+                shutil.copy(os.path.join(GAME, "src/ReplicatedStorage/Shared", f), os.path.join(tmp, "Shared", f))
+        for f in ("resident_life.test.luau", "resident_sim.test.luau"):
+            shutil.copy(os.path.join(GAME, "tests", f), tmp)
+        ok = True
+        for f in ("resident_life.test.luau", "resident_sim.test.luau"):
+            r = subprocess.run([LUAU, f], cwd=tmp, capture_output=True, text=True)
+            good = r.returncode == 0
+            ok &= good
+            print(f"{'✅' if good else '❌'} luau {f}" + ("" if good else "\n    " + (r.stdout + r.stderr).strip().splitlines()[-1]))
+        return ok
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def main(argv):
+    base = argv[argv.index("--base") + 1] if "--base" in argv else "origin/main"
+    changed = subprocess.run(["git", "diff", "--name-only", base], capture_output=True, text=True, cwd=ROOT).stdout.split()
+    luau = [f for f in changed if f.endswith(".luau") and os.path.exists(os.path.join(ROOT, f))]
+    ok = True
+    env = dict(os.environ, PATH=f"/tmp/luaubin:/tmp/luau:{os.environ.get('PATH', '')}")
+    ok &= run("린트", [sys.executable, os.path.join(HERE, "lint_luau.py"), "roblox-games/mare-essentia", "--diff", base], env=env)
+    for f in luau:
+        ok &= run(f"컴파일 {os.path.basename(f)}", [COMPILE, "--null", f])
+    budget = os.path.join(GAME, "tools", "luau_local_budget.py")
+    for f in luau:
+        if f.endswith(("Game.client.luau", "PortScene.luau")):
+            ok &= run(f"local 여유 {os.path.basename(f)}", [sys.executable, budget, "check", f, "--min", "3"], env=env)
+    ok &= run("코드 함정(바뀐 줄)", [sys.executable, os.path.join(HERE, "luau_pitfalls.py"), "--diff", base])
+    ok &= run("화면 글자", [sys.executable, os.path.join(HERE, "text_check.py")])
+    ok &= run("새 실패만(qa)", [sys.executable, os.path.join(HERE, "qa_new_failures.py"), "qa/mare-*.test.mjs", "qa/vibe-*.test.mjs"])
+    if "--full" in argv:
+        ok &= run("tests/run.sh 전체", ["bash", os.path.join(GAME, "tests", "run.sh")], env=env)
+    else:
+        ok &= quick_luau()
+    print("검사 한 번에:", "모두 통과" if ok else "실패 있음")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

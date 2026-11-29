@@ -27,7 +27,7 @@ test('오류 기록 판정·성능 예산', () => {
   assert.ok(fs.existsSync('tools/devloop/console_noise.txt'));
   const chk = rd('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau');
   assert.match(chk, /function C\.perf\(\)/);
-  assert.match(chk, /C\.ui, C\.props, C\.joints, C\.feet, C\.inside, C\.perf/);
+  assert.match(chk, /C\.ui, C\.readable, C\.props, C\.joints, C\.feet, C\.inside, C\.perf/);
 });
 test('손 물건 자동 맞춤: 도구류 긴 축·창은 세워 들기', () => {
   assert.match(ps, /held:SetAttribute\("PropAutoFit", "long-axis"\)/);

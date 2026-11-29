@@ -220,6 +220,14 @@ def report(rid, out, pr, merged=None, tag=None):
     image_md = ""
     if pr and tag and os.path.exists(os.path.join(out, "review_sheet.png")):
         image_md = attach_sheet(tag, os.path.join(out, "review_sheet.png"), rid)
+    # (v6 장부 자동 갱신) 보고서가 나오면 미확인 장부·하루 요약을 다시 계산해 .studio/ 에 둔다
+    try:
+        subprocess.run([sys.executable, os.path.join(HERE, "verify_ledger.py"), "--days", "2", "--md", os.path.join(ROOT, ".studio", "LEDGER.md")],
+                       capture_output=True, text=True, cwd=ROOT, timeout=600)
+        subprocess.run([sys.executable, os.path.join(HERE, "daily_summary.py"), "--md", os.path.join(ROOT, ".studio", "SUMMARY.md"),
+                        "--html", os.path.join(ROOT, ".studio", "SUMMARY.html")], capture_output=True, text=True, cwd=ROOT, timeout=600)
+    except Exception as e:
+        print("장부 갱신 실패:", e)
     if pr and os.path.exists(md):
         body = open(md, encoding="utf-8").read()
         head = body.split("## 단계 출력")[0][:6000]

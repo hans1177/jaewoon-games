@@ -4115,6 +4115,9 @@ local tradeHallRefresh -- 교역소 별도 화면이 열려 있으면 서버 응
 
 local lastCallAt = 0
 local function call(action, payload)
+	-- [서버 요청 수 · 바이브 엔진 v6] 요청 이름별로 센다(개발 호출 CallStats 로 읽음). 판정·저장과 무관.
+	H.callCount = H.callCount or {}
+	H.callCount[action] = (H.callCount[action] or 0) + 1
 	-- [첫 접속] 저장 응답 확인 중에는 전체 게임 창을 그리지 않는다.
 	local startupStateRequest = action == "State" and H.startupCover and H.startupCover.Parent ~= nil
 	-- 앞선 요청이 끝나길 잠깐 기다린다 (버튼을 눌렀는데 아무 반응이 없던 문제 방지). 너무 오래 걸리면 풀어 준다.
@@ -19372,6 +19375,14 @@ H.devCalls.HudOnly = function()
 	if H.refreshNextStep then pcall(H.refreshNextStep) end
 	return "hud"
 end
+-- 개발 캡처용(바이브 엔진 v6): 서버 요청 수를 "요청=횟수" 로 돌려주고 센 값을 비운다(화면 하나 열 때 몇 번 부르는지)
+H.devCalls.CallStats = function()
+	local parts = {}
+	for k, v in H.callCount or {} do table.insert(parts, k .. "=" .. v) end
+	table.sort(parts)
+	H.callCount = {}
+	return "calls " .. table.concat(parts, " ")
+end
 -- 개발 캡처용(바이브 엔진 v5 · 묶음 촬영 사이 정리): 촬영 중 연 창·이야기책·대화·팝업을 모두 닫고 시각 고정을 푼다.
 -- 2026-11-29 묶음 촬영에서 앞 스크립트의 이야기책이 열린 채 다음 대화 장면이 찍혀 겹쳤다.
 H.devCalls.ResetUI = function()
@@ -19386,6 +19397,14 @@ H.devCalls.ResetUI = function()
 	local chat = pg:FindFirstChild("CompanionChatter", true)
 	if chat and chat:IsA("GuiObject") then chat.Visible = false end
 	if main.Visible then main.Visible = false end
+	-- (v6) 앞 촬영이 꺼 둔 게임 화면과 고정 카메라를 되돌린다(2026-11-29 묶음 촬영: 주민 촬영이 화면을 끄고
+	-- 위에서 내려다보는 카메라를 남겨, 다음 동료 잡담 촬영에 팝업이 안 보였다)
+	gui.Enabled = true
+	if hudTopGui then hudTopGui.Enabled = true end
+	workspace:SetAttribute("ShotCF", nil)
+	workspace:SetAttribute("ShotFov", nil)
+	pcall(function() game:GetService("RunService"):UnbindFromRenderStep("MareShot") end)
+	if applyView then pcall(applyView) end
 	workspace:SetAttribute("PortClockHour", nil)
 	workspace:SetAttribute("PortDayIndex", nil)
 	workspace:SetAttribute("StoryBookAutoStart", nil)
