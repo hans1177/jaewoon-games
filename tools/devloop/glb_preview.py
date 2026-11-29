@@ -6,10 +6,14 @@ Studio 를 기다리지 않고 이 컴퓨터(헤드리스 크로미움 + three.j
   gif <glb> [--anim 이름|all] [-o 폴더]     동작마다 움직이는 사진(GIF)
   far <glb> [-o 출력.png]                   60스터드 거리 실루엣(검정) + 실제 화면에서의 키(픽셀) → 알아볼 수 있는지
   compare <전.glb> <후.glb> [-o 출력.png]   같은 각도로 찍어 나란히
+  improve <승인 원본.glb> -o <검증후보.glb> --materials 0:steel [--game 게임폴더] [--size 256] [--rounds 3]
+                                             12각도 수치 비교로 재가공 후보 선택(등록·시각 승인 아님)
   all <glb> [-o 폴더]                       sheet + far + 애니 GIF + 검사표(glb_tool inspect) 를 한 폴더에
 three.js 는 처음 한 번 npm 으로 캐시 폴더(~/.cache/mare-glb-render)에 받는다(저장소에 안 넣음).
 """
 import json
+import hashlib
+from pathlib import Path
 import os
 import subprocess
 import sys
@@ -151,6 +155,141 @@ def compare(a, b, out):
         return out
 
 
+
+# ───────────────────────── 반복 가공 품질 비교 ─────────────────────────
+QUALITY_VIEWS = "front,side,back,left,frontLeft,frontRight,backLeft,backRight,top,highFront,highBack,lowFront"
+
+
+def quality_view(before, after):
+    """투명 렌더에서 공통 물체 내부만 비교한다. 화질 수치는 미학/Studio 합격과 구분."""
+    import numpy as np
+    a, b = (np.asarray(im.convert("RGBA"), dtype=np.float64) / 255 for im in (before, after))
+    if a.shape != b.shape or a.ndim != 3 or a.shape[2] != 4:
+        raise ValueError("렌더 크기 불일치")
+    ma, mb = a[:, :, 3] >= 0.8, b[:, :, 3] >= 0.8
+    both, union = ma & mb, ma | mb
+    if union.sum() < 300 or both.sum() < 200:
+        raise ValueError("물체 렌더 부족")
+    # 프레임에 잘린 모델은 점수 계산 제외.
+    if any(m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any() for m in (ma, mb)):
+        raise ValueError("렌더 잘림")
+    inner = both[1:-1, 1:-1] & both[:-2, 1:-1] & both[2:, 1:-1] & both[1:-1, :-2] & both[1:-1, 2:]
+    if inner.sum() < 100:
+        raise ValueError("물체 내부 픽셀 부족")
+    def measure(im):
+        y = im[:, :, :3] @ np.array([0.2126, 0.7152, 0.0722])
+        v = y[1:-1, 1:-1][inner]
+        dx = np.abs(y[1:-1, 2:] - y[1:-1, 1:-1])[inner]
+        dy = np.abs(y[2:, 1:-1] - y[1:-1, 1:-1])[inner]
+        grad = (dx + dy) / 2
+        dark, bright = float((v < 0.075).mean()), float((v > 0.965).mean())
+        contrast = float(np.percentile(v, 95) - np.percentile(v, 5))
+        detail = float(((grad >= 0.018) & (grad <= 0.18)).mean())
+        harsh = float((grad > 0.18).mean())
+        # 지나친 밝기·잡음·명암을 보상하지 않는다. 원래 어두운 소재는 자동 밝히지 않는다.
+        score = 35 * min(contrast / 0.35, 1) + 35 * min(detail / 0.2, 1) - 25 * dark - 15 * bright - 30 * harsh
+        return {"score": score, "dark": dark, "bright": bright, "contrast": contrast, "detail": detail, "harsh": harsh}
+    x, y = measure(a), measure(b)
+    iou = float(both.sum() / union.sum())
+    rgb_delta = float(np.abs(a[:, :, :3] - b[:, :, :3])[both].mean())
+    safe = iou >= 0.97 and y["dark"] <= x["dark"] + 0.035 and y["bright"] <= x["bright"] + 0.035 and y["harsh"] <= x["harsh"] + 0.025 and rgb_delta <= 0.25
+    return {"before": x, "after": y, "silhouetteIoU": iou, "rgbDelta": rgb_delta, "safe": safe, "gain": y["score"] - x["score"]}
+
+
+def quality_result(rows):
+    if len(rows) != 12:
+        raise ValueError("12각도 비교 누락")
+    gains = [r["gain"] for r in rows]
+    mean = sum(gains) / len(gains)
+    return {"eligible": all(r["safe"] for r in rows) and min(gains) >= -3.0 and mean >= 0.15,
+            "meanGain": mean, "worstGain": min(gains), "minSilhouetteIoU": min(r["silhouetteIoU"] for r in rows)}
+
+
+def improve(src, out, game, materials, size=256, rounds=3):
+    """같은 승인 원본에서 강도만 바꾼 후보를 제한 반복하고 수치 우수본만 보관한다."""
+    from PIL import Image
+    import glb_tool
+    src, out = Path(src).resolve(), Path(out).resolve()
+    hold = (Path(game).resolve() / "assets/inbox-hold").resolve()
+    report_path = Path(str(out) + ".quality.json")
+    proof_path = Path(str(out) + ".license.json")
+    if not 1 <= rounds <= 5 or hold not in out.parents or src == out or out.suffix != ".glb" or any(p.exists() for p in (out, report_path, proof_path)):
+        raise ValueError("새 보관 후보 경로 및 반복 범위 확인")
+    raw, original, _ = glb_tool.approved_original(src, game)
+    digest = original["sha256"]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    attempts, best = [], None
+    # 원본 1회 렌더, 후보 최대 5회. 임시 가공본은 기존 보관 경로에서만 만들고 정리.
+    with tempfile.TemporaryDirectory(prefix="refine-", dir=out.parent) as tmp:
+        tmp = Path(tmp)
+        def images(path, dest):
+            r = render(str(path), str(dest), "--views", QUALITY_VIEWS, "--size", "384", "--quality")
+            if not r or r.get("error") or r.get("errs") or len(r.get("views", [])) != 12:
+                raise ValueError("12각도 실제 렌더 실패")
+            expected = ["view_" + v + ".png" for v in QUALITY_VIEWS.split(",")]
+            if [Path(p).name for p in r["views"]] != expected:
+                raise ValueError("촬영 순서 불일치")
+            result = []
+            for p in r["views"]:
+                with Image.open(p) as im:
+                    result.append(im.convert("RGBA"))
+            return result
+        baseline = images(src, tmp / "original")
+        # 첫 후보가 지나치면 약하게, 부족하면 강하게. 동일 강도 반복 방지.
+        remaining = [0.7, 1.0, 0.5, 1.3, 0.85]
+        for step in range(rounds):
+            strength = remaining.pop(0)
+            candidate = tmp / ("candidate%d.glb" % step)
+            row = {"round": step + 1, "requestedStrength": strength}
+            try:
+                meta = glb_tool.refine(src, candidate, game, materials, size, passes=1, surface_strength=strength)
+                if meta["originalFiles"][0]["sha256"] != digest or hashlib.sha256(candidate.read_bytes()).hexdigest() != meta["sourceSha256"]:
+                    raise ValueError("원본 또는 후보 해시 불일치")
+                shots = images(candidate, tmp / ("render%d" % step))
+                rows = [{"view": v, **quality_view(a, b)} for v, a, b in zip(QUALITY_VIEWS.split(","), baseline, shots)]
+                result = quality_result(rows)
+                row.update({"candidateSha256": meta["sourceSha256"], "views": rows, **result})
+                if result["eligible"] and (best is None or result["meanGain"] > best[0]["meanGain"]):
+                    best = (row, candidate, meta)
+                if not result["eligible"] and any(not r["safe"] or r["gain"] < -3 for r in rows):
+                    remaining.sort(key=lambda x: (x >= strength, abs(x - strength)))
+                else:
+                    remaining.sort(key=lambda x: (x <= strength, abs(x - strength)))
+            except (ValueError, OSError, KeyError, TypeError, IndexError, subprocess.SubprocessError) as exc:
+                row.update({"eligible": False, "error": str(exc)[:240]})
+            attempts.append(row)
+        if hashlib.sha256(src.read_bytes()).hexdigest() != digest:
+            raise ValueError("가공 중 원본 변경")
+        report = {"sourceSha256": digest, "attempts": attempts, "selected": best[0]["candidateSha256"] if best else None,
+                  "decision": "NUMERIC_CANDIDATE_ONLY" if best else "KEEP_ORIGINAL", "visualQa": "UNVERIFIED", "nativeVisualQa": "UNVERIFIED"}
+        if best:
+            row, candidate, meta = best
+            data = candidate.read_bytes()
+            meta["visualComparison"] = {"sourceSha256": digest, "candidateSha256": row["candidateSha256"],
+                                        "meanGain": row["meanGain"], "worstGain": row["worstGain"], "minSilhouetteIoU": row["minSilhouetteIoU"],
+                                        "status": "NUMERIC_CANDIDATE_ONLY"}
+            # 후보만 쓰고 실패 시 새로 만든 파일만 지운다. 기존 자산은 절대 덮어쓰지 않는다.
+            created = []
+            try:
+                with out.open("xb") as f:
+                    created.append(out)
+                    f.write(data)
+                with proof_path.open("x", encoding="utf-8") as f:
+                    created.append(proof_path)
+                    json.dump(meta, f, ensure_ascii=False, indent=2)
+                with report_path.open("x", encoding="utf-8") as f:
+                    created.append(report_path)
+                    json.dump(report, f, ensure_ascii=False, indent=2)
+            except Exception:
+                for p in created:
+                    p.unlink()
+                raise
+        else:
+            with report_path.open("x", encoding="utf-8") as f:
+                json.dump(report, f, ensure_ascii=False, indent=2)
+    return report
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
@@ -169,6 +308,18 @@ def main(argv):
         result = compare(glb, argv[2], o or "compare.png")
         print(result or "12각도 렌더 실패")
         if not result:
+            return 1
+    elif cmd == "improve":
+        opt = lambda k, d=None: argv[argv.index(k) + 1] if k in argv else d
+        try:
+            materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(","))}
+            if not o:
+                raise ValueError("검증 후보 출력 경로 필요")
+            report = improve(glb, o, opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--rounds", 3)))
+            print(json.dumps({"decision": report["decision"], "selected": report["selected"], "attempts": len(report["attempts"]), "nativeVisualQa": "UNVERIFIED"}, ensure_ascii=False))
+            return 0 if report["selected"] else 1
+        except (ValueError, OSError, KeyError, TypeError, IndexError, subprocess.SubprocessError) as exc:
+            print("반복 가공 보류:", exc, file=sys.stderr)
             return 1
     elif cmd == "all":
         d = o or base + "_preview"

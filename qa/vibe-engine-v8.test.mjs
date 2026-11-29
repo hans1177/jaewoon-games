@@ -105,3 +105,21 @@ test('무손실 정리: 미사용 접근자·뷰 제거, 공유 메시·스킨·
     'b.j.update({"meshes":[{"primitives":[{"attributes":{"POSITION":pos},"indices":idx},{"attributes":{"POSITION":pos},"indices":idx}]}],"skins":[{"inverseBindMatrices":ib,"joints":[0]}],"animations":[{"samplers":[{"input":times,"output":vals}],"channels":[]}],"images":[{"bufferView":image,"mimeType":"image/png"}]}); old=b.to_bytes(); evidence=[b.view_bytes(i) for i in range(1,len(b.j["bufferViews"]))]; assert b.compact(); new=b.to_bytes(); assert len(new)<len(old); assert len(b.j["accessors"])==5; assert b.j["meshes"][0]["primitives"][0]["attributes"]==b.j["meshes"][0]["primitives"][1]["attributes"]; assert [b.view_bytes(i) for i in range(len(b.j["bufferViews"]))]==evidence; assert b.j["skins"][0]["inverseBindMatrices"]==2; assert b.j["animations"][0]["samplers"][0]=={"input":3,"output":4}; assert b.j["accessors"][0]["sparse"]["indices"]["bufferView"]==5; assert b.view_bytes(b.j["images"][0]["bufferView"])==b"test-image-byte-proof"; b.j["extensionsUsed"]=["EXT_meshopt_compression"]; old=b.to_bytes(); assert not b.compact(); assert old==b.to_bytes()'], {encoding:'utf8'});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('시각 수치 반복: 물체만 비교·암전/잘림/실루엣 손실 방지·12각도 선택', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
+  const r=spawnSync('python3',['-c',
+    'import sys; sys.path.insert(0,"tools/devloop"); import glb_preview as g; import numpy as n; from PIL import Image\n'+
+    'a=n.zeros((96,96,4),dtype=n.uint8); a[12:84,12:84,:3]=128; a[12:84,12:84,3]=255; b=a.copy(); yy,xx=n.indices((72,72)); b[12:84,12:84,:3]=(128+12*n.sin(xx*.8)+8*n.sin(yy*.7)).astype(n.uint8)[:,:,None]\n'+
+    'view=lambda x,y:g.quality_view(Image.fromarray(x),Image.fromarray(y)); row=view(a,b); assert row["safe"] and row["gain"]>0,row; assert g.quality_result([row]*12)["eligible"]\n'+
+    'dark=b.copy(); dark[12:84,12:84,:3]=0; assert not view(a,dark)["safe"]; cut=b.copy(); cut[12:84,12:36,3]=0; assert not view(a,cut)["safe"]; assert not g.quality_result([row]*11+[view(a,dark)])["eligible"]; assert not g.quality_result([view(a,a)]*12)["eligible"]\n'+
+    'clip=b.copy(); clip[0,0,3]=255\n'+
+    'try: view(a,clip); assert False\n'+
+    'except ValueError: pass\n'+
+    'try: g.quality_result([row]*11); assert False\n'+
+    'except ValueError: pass\n'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+  assert.match(rd('tools/devloop/glb_render.mjs'), /--quality/);
+  assert.match(rd('tools/devloop/glb_preview.py'), /glb_tool\.refine\(src, candidate/);
+  assert.match(rd('tools/devloop/glb_preview.py'), /KEEP_ORIGINAL/);
+});

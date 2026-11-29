@@ -14,6 +14,7 @@ const views = (opt('--views', 'front,side,back,top')).split(',');
 const anim = opt('--anim', '');
 const frames = Number(opt('--frames', '12'));
 const far = rest.includes('--far');
+const quality = rest.includes('--quality');
 const size = Number(opt('--size', '512'));
 const THREE_DIR = process.env.MARE_THREE_DIR;
 if (!glbPath || !outDir || !THREE_DIR) { console.error('사용: MARE_THREE_DIR=... node glb_render.mjs <glb> <out>'); process.exit(2); }
@@ -26,11 +27,11 @@ const page = `<!doctype html><html><body style="margin:0;background:#d8d4cc">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: ${quality} });
 renderer.setSize(${size}, ${size}, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xd8d4cc);
+scene.background = ${quality} ? null : new THREE.Color(0xd8d4cc);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 2.2));
 const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(3, 5, 4); scene.add(sun);
 const cam = new THREE.PerspectiveCamera(35, 1, 0.01, 5000);
@@ -41,11 +42,11 @@ const c = box.getCenter(new THREE.Vector3()); const s = box.getSize(new THREE.Ve
 const R = Math.max(s.x, s.y, s.z) * 0.5 || 1;
 // 바닥 격자(1칸 = 1스터드 = 0.28m) — 크기 감을 잡게
 const grid = new THREE.GridHelper(Math.ceil(R * 4 / 0.28) * 0.28, Math.ceil(R * 4 / 0.28), 0x8a7f70, 0xb8b0a4);
-grid.position.set(c.x, box.min.y, c.z); scene.add(grid);
+grid.position.set(c.x, box.min.y, c.z); scene.add(grid); grid.visible = !${quality};
 const mixer = new THREE.AnimationMixer(root);
 function shot(dir, dist) {
   const d = new THREE.Vector3(...dir).normalize();
-  cam.position.copy(c).addScaledVector(d, dist || R * 3.2);
+  cam.position.copy(c).addScaledVector(d, dist || R * (${quality} ? 5.8 : 3.2));
   cam.up.set(0, 1, 0); if (Math.abs(d.y) > 0.99) cam.up.set(0, 0, -1);
   cam.lookAt(c); renderer.render(scene, cam); return canvas.toDataURL('image/png');
 }
