@@ -601,17 +601,25 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
   const metrics = game.split('function H.statStrip(items)')[1].split('local intelName')[0];
   assert.ok(metrics.includes('lb.TextWrapped = true'));
   assert.ok(metrics.includes('vl.TextWrapped = true') && metrics.includes('vl.TextTruncate = Enum.TextTruncate.None'));
-  assert.ok(metrics.includes('cellHeight = math.max(cellHeight, math.ceil(measured.Y) + 62)'));
-  assert.ok(metrics.includes('vl.Size = UDim2.new(1, -16, 1, -54)'));
-  assert.ok(metrics.includes('valueLimit.MaxTextSize = 23'));
+  assert.ok(metrics.includes('titleHeight = math.max(titleHeight, math.ceil(measuredTitle.Y) + 4)'));
+  assert.ok(metrics.includes('valueHeight = math.max(valueHeight, math.ceil(measured.Y) + 4)'));
+  assert.ok(metrics.includes('cellHeight = math.max(112, valueTop + valueHeight + 18)'));
+  assert.ok(metrics.includes('pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + 18))'));
+  assert.ok(metrics.includes('valueLimit.MinTextSize = 18'));
+  assert.ok(metrics.includes('valueLimit.MaxTextSize = 26'));
+  assert.ok(metrics.includes('"주의 · " .. it[1]'));
+  assert.ok(metrics.includes('width == lastWidth'));
   assert.ok(metrics.includes('track.Size = UDim2.new(1, -16, 0, 8)'));
   assert.ok(metrics.includes('math.floor((width + 6) / 156)'));
   for (const w of [150, 240, 280, 320, 375, 568, 832, 1024]) for (const count of [1,2,3,4,5,6]) {
     const cols = Math.max(1, Math.min(count, Math.floor((w + 6) / 156)));
     assert.ok((w - (cols - 1) * 6) / cols >= 150);
-    for (const measured of [20, 40, 60, 100]) {
-      const cellHeight = Math.max(98, measured + 62);
-      assert.ok(4 + 32 <= 36 && cellHeight - 54 >= measured && 36 + cellHeight - 54 <= cellHeight - 12);
+    for (const titleMeasured of [20,40,60,100]) for (const measured of [26,52,78,130]) {
+      const titleHeight = Math.max(44, titleMeasured + 4);
+      const valueTop = titleHeight + 4;
+      const cellHeight = Math.max(112, valueTop + Math.max(32, measured + 4) + 18);
+      const valueHeight = cellHeight - valueTop - 18;
+      assert.ok(4 + titleHeight <= valueTop && valueHeight >= measured && valueTop + valueHeight <= cellHeight - 12);
     }
   }
 });
@@ -1091,4 +1099,17 @@ test('동료와 장비의 실제 상태를 우선 표시하고 도감은 발견 
   assert.ok(dex.includes('if card.found then'));
   assert.ok(dex.includes('검색 결과 %d/%d장'));
   assert.ok(dex.includes('if fieldId == "all" then #all else (fieldCounts[fieldId] or 0)'));
+});
+
+
+test('공통 메뉴는 중요도별 글씨 크기와 상태색 및 자동 높이를 유지한다', () => {
+  const rich = game.split('function H.rich(')[1].split('H.richParent = nil')[0];
+  for (const key of ['자금 부족','조건 잠김','구매 가능','연구 완료','#a62a1f','#2f7a3a','&lt;','&amp;']) assert.ok(rich.includes(key),key);
+  const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
+  for (const key of ['mkLabel(textBox, title, 22, INK, true)','mkLabel(textBox, subtitle, 18, INK_SOFT, false)','detail.Text = H.rich(subtitle)','layout.AbsoluteContentSize.Y','buttonRows * 60 + 6']) assert.ok(row.includes(key),key);
+  const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
+  for(const key of ['if compactCards then 20 else 22','sb.TextSize = 18','GetTextSize(label.Text','actualH = math.max']) assert.ok(grid.includes(key),key);
+  const button = game.split('local function mkButton(')[1].split('local function mkRow(')[0];
+  assert.ok(button.includes('math.clamp(math.floor(size.Y.Offset * 0.40), 20, 22)'));
+  assert.ok(button.includes('b.Interactable = active'));
 });
