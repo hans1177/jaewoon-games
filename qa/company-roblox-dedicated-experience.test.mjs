@@ -2992,7 +2992,7 @@ test('Mare indexed PNG audit separates exact registered SHA from archived and pe
 });
 
 
-test('강화 자산 등록 대상은 최신 운영 장부의 전용 비공개 검증 장소만 허용',()=>{
+test('강화 자산 미연결 등록 대상은 동일 게임 본편 또는 최신 전용 비공개 검증 장소만 허용',()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mare-private-target-'));
   try{
     const source=fs.readFileSync('tools/devloop/register_asset.py','utf8');
@@ -3019,7 +3019,14 @@ def run(u='101',p='201'):
     return r.stdout+r.stderr
 record([item])
 assert 'TARGET_LEDGER_VERIFIED=101:201:' in run()
-assert 'CANONICAL_TARGET_FORBIDDEN' in run('100','201')
+assert 'CANONICAL_UNBOUND_TARGET_VERIFIED=100:200:' in run('100','200')
+assert 'PREFLIGHT=REJECTED' in run('100','200')  # 대상 승인만으로 후보 등록 승인 아님
+record([{**item,'robloxPublicationTarget':{'gameId':'mare-essentia','universeId':'100','placeId':'200'}}]); assert 'CANONICAL_UNBOUND_TARGET_VERIFIED=100:200:' in run('100','200')
+record([{**item,'robloxPublicationTarget':{'gameId':'other','universeId':'100','placeId':'200'}}]); assert 'CANONICAL_PUBLICATION_TARGET_MISMATCH' in run('100','200')
+record([{**item,'robloxValidationTarget':{**target,'universeId':'100'}}]); assert 'CANONICAL_VALIDATION_TARGET_COLLISION' in run('100','200')
+record([item,{'gameId':'other','robloxPublicationTarget':{'placeId':'200'}}]); assert 'OTHER_GAME_TARGET_FORBIDDEN' in run('100','200')
+record([item]); record([item],False); assert 'RUNTIME_LEDGER_STALE' in run('100','200')
+record([item]); assert 'CANONICAL_TARGET_FORBIDDEN' in run('100','201')
 assert 'CANONICAL_TARGET_FORBIDDEN' in run('101','200')
 record([{'gameId':'mare-essentia'}]); assert 'VERIFIED_VALIDATION_TARGET_REQUIRED' in run()
 record([item,{'gameId':'other','robloxValidationTarget':{'universeId':'101'}}]); assert 'OTHER_GAME_TARGET_FORBIDDEN' in run()
@@ -3027,6 +3034,8 @@ record([item]); record([item],False); assert 'RUNTIME_LEDGER_STALE' in run()
 assert model.read_bytes()==b'fixture'
 `;
     assert.match(source,/REFINED_PRIVATE_CANONICAL_TARGET_FORBIDDEN/);
+    assert.match(source,/registrationLedgerMustRemainSeparateFromActiveBindings/);
+    assert.match(source,/canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse/);
     execFileSync('python3',['-c',script,process.cwd(),dir],{encoding:'utf8',timeout:30000});
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
