@@ -1674,7 +1674,7 @@ test('발전도 해금 장식은 단계적으로 설치되고 기존 완공물�
  assert.match(scene,/CityDecorationInstalledThisVisit/);
  assert.match(scene,/CityDecorationBuilders/);
  assert.match(scene,/local animationLimit = if touchDecor then 3 else 6/);
- assert.match(scene,/local builderLimit = math\.min\(availableBuilders,/);
+ assert.match(scene,/builderLimit = math\.min\(availableBuilders,/);
  assert.match(scene,/BuildAuthority", "VISUAL_ONLY"/);
 });
 
@@ -1695,7 +1695,8 @@ test('주거·항만·공방·행정·시장 장식은 실제 신규 단계에�
  assert.match(stage,/worker:SetAttribute\("Activity", kind\)/);
  assert.match(stage,/for index = 1, teamSize do/);
  assert.match(stage,/member\.duty\.kind = "inspect"/);
- assert.match(stage,/member\.model:Destroy\(\)/);
+ assert.match(stage,/releaseDecorationWorker\(member\)/);
+ assert.match(scene,/if member\.model\.Parent then member\.model:Destroy\(\) end/);
  assert.match(stage,/scaffold:Destroy\(\)/);
  assert.match(stage,/while item.Parent and not folder.Parent/);
  for(const call of [
@@ -1706,7 +1707,7 @@ test('주거·항만·공방·행정·시장 장식은 실제 신규 단계에�
  ]) assert.ok(scene.includes('if newGrade then '+call) || scene.includes(call),'신규 해금 장식 미연결: '+call);
  assert.equal((scene.match(/stageDecoration\(/g)||[]).length,5,'4개 배치 경로+단일 책임 함수');
  assert.match(scene,/local decorLimit = if identity then \(if touchDecor then 4 else 6\) else \(if touchDecor then 7 else 13\)/);
- assert.match(scene,/local builderLimit = math\.min\(availableBuilders,/);
+ assert.match(scene,/builderLimit = math\.min\(availableBuilders,/);
  assert.match(scene,/if info\.sim and info\.sim\.buildings then lastDecorationGrowth\[info\.portId\] = decor end/);
 });
 
@@ -1848,7 +1849,7 @@ test('항구 주민은 실제 고용을 넘지 않고 개인별 출퇴근·점�
  }
  assert.match(scene,/local livingCount = math\.min\(residents, dayJobCount,/);
  assert.match(scene,/local facilityBuilderCap = math\.min\(facilityWorkers,/);
- assert.match(scene,/local builderLimit = math\.min\(availableBuilders,/);
+ assert.match(scene,/builderLimit = math\.min\(availableBuilders,/);
  assert.match(scene,/facilityBuilderCap - facilityUpgradeBuilders/);
  assert.match(scene,/for index = 1, teamSize do/);
 });
@@ -2561,7 +2562,7 @@ test('마을 주택은 5개 크기 등급을 발전도별로 혼합하고 도로
  assert.match(home,/math\.max\(sz \* 0\.62, projectedHalf\)/,'기존 점유 반경을 축소하지 않음');
  assert.match(home,/not onStreet\(at\.X, half\)/);
  assert.match(home,/not reserved\(at\.X, at\.Z, half\)/);
- assert.match(home,/table\.insert\(placedLots, \{ X = pos\.X, Z = pos\.Z,/);
+ assert.match(home,/entry\.lot = \{ X = pos\.X, Z = pos\.Z,/);
  assert.match(home,/HX = actualHalfX, HZ = actualHalfZ/);
  assert.match(home,/BuildingSizeClass", sizeClass/);
  assert.match(home,/BuildingSizeScale", sizeScale/);
@@ -2852,13 +2853,13 @@ test('항구별 주택은 지역 비율과 실제 외곽 측정 후 겹침 없�
  assert.equal(fits(109,1,10),false);
  assert.match(home,/laneNear = LANE_BASE \+ laneOffset \+ laneIndex \* laneL/);
  assert.match(home,/elseif onStreet\(at\.X, measuredHalfX\) then/);
- assert.match(home,/elseif reserved\(at\.X, at\.Z, actualHalfX, actualHalfZ\) then/);
- assert.match(home,/if chosenShift then[\s\S]*?for _, object in staged:GetChildren\(\) do object\.Parent = folder end/);
+ assert.match(home,/elseif reserved\(at\.X, at\.Z, actualHalfX, actualHalfZ, if live then entry\.vacantLot else nil\) then/);
+ assert.match(home,/if chosenShift then[\s\S]*?for _, object in entry\.nodes do object\.Parent = folder end/);
  assert.match(home,/staged:Destroy\(\)/,'실패한 후보 자산 삭제');
  assert.match(home,/BuildingFootprintX", actualHalfX \* 2/);
  assert.match(home,/BuildingFootprintZ", actualHalfZ \* 2/);
  assert.match(home,/HX = actualHalfX, HZ = actualHalfZ/);
- assert.match(port,/local function reserved\(x, z, halfX, halfZ\)/);
+ assert.match(port,/local function reserved\(x, z, halfX, halfZ, ignoredLot\)/);
  assert.match(port,/halfZ = halfZ or halfX/);
  assert.match(port,/lot\.HX or lot\.H/);
  assert.match(port,/lot\.HZ or lot\.H/);
