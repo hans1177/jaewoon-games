@@ -4,6 +4,7 @@
 Studio 촬영(mare-ship-gallery-*, mare-mob-check) 출력에서
   - SHIPS / STAGE 줄 → 배마다 길이·폭·높이·부품·돛·대포·잠김 비율과 문제(떨어진조각·안붙은조각·옆으로놓임·공중에뜸·너무잠김)
   - CHECK mobs / crowd 줄 → 몹 관절·발·맞는 범위·무기, 렉
+  - RIGS 줄 → 몹·동물 뼈대 표준(필수 뼈·뼈 수·Root·정면·애니 이름)
   - MOBTRACE 줄 → 몹 상태 순서와 경고(멈춤·왔다갔다)
 를 한 장의 표로 만든다.
 사용: ship_mob_table.py <REPORT.md|실행번호> [--md 출력.md]
@@ -30,16 +31,19 @@ def parse(text):
             "sails": int(m.group(6)), "guns": int(m.group(7)), "sink": float(m.group(8)), "bad": [b for b in m.group(11).split(",") if b],
         }
     mobs = re.findall(r"CHECK (mobs|crowd)=(PASS|FAIL) ([^|\n]*)", text)
+    rigs = []
+    for chunk in re.findall(r"RIGS \d+ fail=\d+ \|\| ([^\n]*)", text):
+        rigs += [re.sub(r"\s+text$", "", x.strip()) for x in chunk.split(" || ") if x.strip()]
     traces = []
     for chunk in re.findall(r"MOBTRACE mobs=\d+ warn=(\d+) \|\| ([^\n]*)", text):
         for item in chunk[1].split(" || "):
             item = re.sub(r"\s+text$", "", item.strip())
             if item:
                 traces.append(item)
-    return ships, mobs, traces
+    return ships, mobs, traces, rigs
 
 
-def report(ships, mobs, traces):
+def report(ships, mobs, traces, rigs=()):
     L = ["# 배·몹 점검표", ""]
     bad_ships = [n for n, s in ships.items() if [b for b in s["bad"] if b != "돛없음?"]]
     L.append(f"- 배 {len(ships)}척 · 문제 {len(bad_ships)}척")
@@ -63,6 +67,12 @@ def report(ships, mobs, traces):
         L.append(f"- {mark} {name}: {clean}")
     if not mobs:
         L.append("- (몹 검사 출력 없음)")
+    L += ["", "## 뼈대 표준 (ANIMAL_RIG_MOTION)", ""]
+    for r in rigs[:40]:
+        bad = not r.endswith("[]")
+        L.append(f"- {'❌ ' if bad else ''}{r[:260]}")
+    if not rigs:
+        L.append("- (뼈대 검사 출력 없음)")
     L += ["", "## 몹 행동 기록", ""]
     for t in traces[:20]:
         L.append(f"- {'⚠️ ' if '⚠' in t else ''}{t[:300]}")
@@ -75,8 +85,8 @@ def main(argv):
     if not argv:
         print(__doc__)
         return 2
-    ships, mobs, traces = parse(text_of(argv[0]))
-    md = report(ships, mobs, traces)
+    ships, mobs, traces, rigs = parse(text_of(argv[0]))
+    md = report(ships, mobs, traces, rigs)
     if "--md" in argv:
         open(argv[argv.index("--md") + 1], "w", encoding="utf-8").write(md)
     print(md)

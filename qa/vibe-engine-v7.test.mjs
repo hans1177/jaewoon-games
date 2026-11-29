@@ -16,6 +16,10 @@ test('모양·연결 검사: 배 조립 · 몹 관절/발 · 맞는 범위', () 
   assert.match(chk, /function C\.mobs\(\)/);
   assert.match(chk, /판정작음x/);
   assert.match(chk, /"무기떨어짐"/);
+  // 뼈대 표준(ANIMAL_RIG_MOTION 1·2절): 몸 구조 7종 필수 뼈 · 50개 이하 · Root 발밑 · -Z 정면 · 애니 이름
+  assert.match(chk, /function C\.rig\(m: Model, tag: string\?\)/);
+  assert.match(chk, /SERPENT = \{ "Root", "Body1", "Body6", "Body12"/);
+  assert.match(chk, /local ANIM_NEED = \{ "Idle", "Walk", "Attack", "Hit", "Death" \}/);
   // 게임 코드는 건드리지 않는다: 기본 도형 시각물(Part) 만들지 않음
   const stage = chk.split('function C.stageShip')[1].split('\nend\n')[0];
   assert.doesNotMatch(stage, /Instance\.new\("Part"\)/);
@@ -38,6 +42,8 @@ test('전투 미리 돌리기 · 수치 튐 · 등록 빠짐', () => {
   assert.match(sim, /너무 센 배/);
   assert.match(sim, /수치 튐/);
   assert.match(sim, /괴물 모델 없음/);
+  const need = spawnSync('python3', ['tools/devloop/mob_assets.py']).stdout.toString();
+  assert.match(need, /배·몹 만들 것 목록/);
   assert.match(rd(`${G}/tests/run.sh`), /naval_sim\.luau/);
 });
 

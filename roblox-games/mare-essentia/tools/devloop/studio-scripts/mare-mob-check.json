@@ -39,6 +39,11 @@
  {
   "type": "luau",
   "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).rigs() end) return if ok then r else 'RIGS error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
   "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).mobs() end) return if ok then r else 'CHECK mobs=FAIL error '..tostring(r)"
  },
  {

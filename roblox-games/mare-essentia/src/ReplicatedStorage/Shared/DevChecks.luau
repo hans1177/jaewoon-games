@@ -526,6 +526,92 @@ function C.mobTrace(seconds: number?)
 	return string.format("MOBTRACE mobs=%d warn=%d || %s", #out, warns, table.concat(out, " || "))
 end
 
+-- 13-1) 몹·동물 뼈대 표준 검사 (docs/discoveries/ANIMAL_RIG_MOTION.md 1·2절 · BOSS_BRIEF.md 4절)
+-- 뼈 이름으로 몸 구조를 알아내고 필수 뼈·뼈 수(50 이하)·Root 가 발밑인지·정면(-Z) 길이 축·움직임 구조(AnimationController/Animator)·
+-- 들어 있는 애니메이션 이름(Idle·Walk·Attack·Hit·Death 필수)을 본다.
+local RIG_NEED = {
+	QUAD = { "Root", "Hips", "Spine1", "Neck1", "Head", "FrontLeg_L", "FrontLeg_R", "BackLeg_L", "BackLeg_R" },
+	BIRD = { "Root", "Hips", "Spine1", "Neck1", "Head", "Beak", "Wing_L", "Wing_R", "Leg_L", "Leg_R" },
+	SWIM = { "Root", "Body1", "Head", "Tail1", "TailFin" },
+	SERPENT = { "Root", "Body1", "Body6", "Body12", "Neck", "Head", "Jaw" },
+	ARTHRO = { "Root", "Thorax", "Head", "Abdomen1", "Leg1_L", "Leg1_R" },
+	PRIMATE = { "LowerTorso", "UpperTorso", "Head", "LeftUpperArm", "RightUpperArm", "LeftUpperLeg", "RightUpperLeg" },
+}
+local ANIM_NEED = { "Idle", "Walk", "Attack", "Hit", "Death" }
+local function rigKind(has)
+	if has.LowerTorso or has.UpperTorso then return "PRIMATE" end
+	if has.Body12 or has.Body8 then return "SERPENT" end
+	if has.TailFin or has.Fin_Dorsal then return "SWIM" end
+	if has.Thorax then return "ARTHRO" end
+	if has.Beak or has.Wing_L then return "BIRD" end
+	if has.FrontLeg_L or has.BackLeg_L then return "QUAD" end
+	return "?"
+end
+function C.rig(m: Model, tag: string?)
+	local has, bones, anims = {}, 0, {}
+	local root
+	for _, d in m:GetDescendants() do
+		if d:IsA("Bone") then
+			bones += 1
+			-- 'FrontLeg_L_Upper' 같은 이름도 앞부분으로 인정
+			has[d.Name] = true
+			local head = string.match(d.Name, "^([%a]+%d*_[LR])") or string.match(d.Name, "^([%a]+%d*)")
+			if head then has[head] = true end
+			if d.Name == "Root" then root = d end
+		elseif d:IsA("Motor6D") then
+			has[(string.gsub(d.Name, "Joint$", ""))] = true
+			if d.Part1 then has[d.Part1.Name] = true end
+		elseif d:IsA("KeyframeSequence") or d:IsA("Animation") or d:IsA("CurveAnimation") then
+			anims[string.lower(d.Name)] = true
+		end
+	end
+	local kind = rigKind(has)
+	local probs = {}
+	local need = RIG_NEED[kind]
+	if need then
+		local miss = {}
+		for _, b in need do if not has[b] then table.insert(miss, b) end end
+		if #miss > 0 then table.insert(probs, "뼈없음:" .. table.concat(miss, "/", 1, math.min(#miss, 4))) end
+	elseif bones > 0 then
+		table.insert(probs, "몸구조모름(뼈이름비표준)")
+	end
+	if bones > 50 then table.insert(probs, "뼈많음" .. bones) end
+	local cf, size = m:GetBoundingBox()
+	if root then
+		local floor = cf.Position.Y - size.Y * 0.5
+		if math.abs(root.WorldPosition.Y - floor) > math.max(0.5, size.Y * 0.12) then table.insert(probs, "Root발밑아님") end
+	end
+	if (kind == "QUAD" or kind == "SWIM" or kind == "SERPENT") and size.X > size.Z * 1.2 then table.insert(probs, "정면-Z아님") end
+	local moves = m:FindFirstChildOfClass("AnimationController") or m:FindFirstChildOfClass("Humanoid")
+	if bones > 0 and not moves then table.insert(probs, "움직임구조없음") end
+	local missA = {}
+	for _, a in ANIM_NEED do
+		local found = false
+		for name in anims do if string.find(name, string.lower(a), 1, true) then found = true break end end
+		if not found then table.insert(missA, a) end
+	end
+	local animNote = if next(anims) == nil then "애니없음" elseif #missA > 0 then "애니빠짐:" .. table.concat(missA, "/") else "애니OK"
+	-- 애니메이션은 GLB 에 함께 넣는 규칙이지만 아직 자동 인입이 없어 경고만(실패로 세지 않음)
+	return line("rig", #probs == 0, string.format("%s kind=%s bones=%d h=%.1f len=%.1f %s [%s]",
+		tostring(tag or m.Name), kind, bones, size.Y, size.Z, animNote, table.concat(probs, ",")))
+end
+function C.rigs(groups: { string }?, limit: number?)
+	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
+	if not assets then return "RIGS none" end
+	local out, fails = {}, 0
+	for _, gname in groups or string.split("Monsters,Animals", ",") do
+		local g = assets:FindFirstChild(gname)
+		for _, m in (g and g:GetChildren() or {}) do
+			if m:IsA("Model") and #out < (limit or 80) and m:FindFirstChildWhichIsA("Bone", true) then
+				local r = C.rig(m, gname .. "/" .. m.Name)
+				if string.find(r, "=FAIL", 1, true) then fails += 1 end
+				table.insert(out, (string.gsub(r, "^CHECK rig=", "")))
+			end
+		end
+	end
+	return string.format("RIGS %d fail=%d || %s", #out, fails, table.concat(out, " || "))
+end
+
 -- 14) 많이 나왔을 때 렉: 배·몹 수와 부품 수, 화면 속도(Studio 는 기록만)
 C.CROWD_BUDGET = { parts = 25000, mobs = 40, ships = 16 }
 function C.crowd()

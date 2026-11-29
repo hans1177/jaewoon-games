@@ -5,7 +5,7 @@
   mare-ship-gallery-1.json, -2.json : 등록된 배(Naval/*-v5)를 하늘 위 빈 곳에 앞·옆·뒤 세 방향으로 세우고 한 장씩 찍는다.
                                        첫 판에서 DevChecks.ships() 로 모든 배 조립 검사 숫자도 남긴다.
   mare-mob-check.json               : 기존 필드 전투 스크립트(mare-fieldcombat.json)의 시작 부분을 그대로 써서 몹을 띄운 뒤
-                                       관절·발·맞는 범위(DevChecks.mobs) · 행동 기록(mobTrace) · 렉(crowd) 을 재고
+                                       뼈대 표준(DevChecks.rigs) · 관절·발·맞는 범위(DevChecks.mobs) · 행동 기록(mobTrace) · 렉(crowd) 을 재고
                                        가까이서 대기 → 공격받음 → 쓰러짐 순서로 찍는다.
 배를 새로 등록하면 이 도구를 다시 돌리면 된다: python3 tools/devloop/gen_ship_mob_scripts.py
 """
@@ -83,6 +83,8 @@ def mob_check():
     # 시작 부분(설정 → 필드 시작 → 카메라 → 장면 확인 → 대기)만 그대로 쓴다
     start = base[:8]
     steps = list(start)
+    # 뼈대 표준(ANIMAL_RIG_MOTION 1·2절): 등록된 몹·동물 모델 전부
+    steps.append(checked("rigs()", "RIGS"))
     steps.append(checked("mobs()", "CHECK mobs=FAIL"))
     steps.append(checked("crowd()", "CHECK crowd=FAIL"))
     steps.append(checked("mobTrace(8)", "MOBTRACE"))
