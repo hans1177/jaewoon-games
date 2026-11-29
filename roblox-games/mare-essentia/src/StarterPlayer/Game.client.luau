@@ -1006,13 +1006,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		if wash then wash:Destroy() end
 	end
 	vf.LightDirection = Vector3.new(-0.8, -1.6, -0.55).Unit
-	local cam = Instance.new("Camera")
-	cam.FieldOfView = 35
-	cam.Parent = vf
-	vf.CurrentCamera = cam
-	local world = Instance.new("WorldModel")
-	world.Name = "Display"
-	world.Parent = vf
+	-- 미등록 표본은 원화만 표시하고 실제 모델이 준비될 때 카메라와 월드를 만든다.
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 	local group = kind and lib and lib:FindFirstChild(kind)
 	local currentModel, readyConnection, fallback = nil, nil, nil
@@ -1032,6 +1026,10 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		if kind == "Naval" and shipRefit then
 			ShipsData.applyRefitAppearance(model, shipRefit.id, shipRefit.cannonId, shipRefit.plating, Color3.fromRGB)
 		end
+		local cam = Instance.new("Camera")
+		cam.FieldOfView = 35
+		local world = Instance.new("WorldModel")
+		world.Name = "Display"
 		model.Parent = world
 		local cf, size = model:GetBoundingBox()
 		local radius = math.max(size.Magnitude * 0.5, 0.1)
@@ -1062,6 +1060,10 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 			end
 			cam.CFrame = CFrame.lookAt(cf.Position + direction * reach, cf.Position)
 		end
+		-- 모델·카메라 구성이 끝난 뒤 한 번만 화면에 연결한다.
+		cam.Parent = vf
+		vf.CurrentCamera = cam
+		world.Parent = vf
 		currentModel = model
 		if fallback then fallback:Destroy(); fallback = nil end
 		if readyConnection then readyConnection:Disconnect(); readyConnection = nil end
@@ -1120,8 +1122,21 @@ end
 -- 줄(row) 왼쪽에 아이콘을 붙이고 글자 상자를 오른쪽으로 민다
 local function withIcon(row, kind, asset, tint, px, portraitOffset, shipRefit)
 	local previous = row:FindFirstChild("RowIcon")
-	if previous then previous:Destroy() end
-	local icon = modelIcon(row, kind, asset, tint, px, nil, nil, portraitOffset, shipRefit)
+	-- 같은 행의 동일 표본은 복제하지 않는다. 강화 외형은 기존 재생성 경로를 유지한다.
+	local reuse = previous and not shipRefit and previous:GetAttribute("IconReuse") == true
+		and previous:GetAttribute("IconKind") == kind and previous:GetAttribute("IconAsset") == asset
+		and previous:GetAttribute("IconTint") == tint and previous:GetAttribute("IconPx") == px
+		and previous:GetAttribute("IconPortraitOffset") == portraitOffset
+	if previous and not reuse then previous:Destroy() end
+	local icon = if reuse then previous else modelIcon(row, kind, asset, tint, px, nil, nil, portraitOffset, shipRefit)
+	if not reuse then
+		icon:SetAttribute("IconReuse", not shipRefit)
+		icon:SetAttribute("IconKind", kind)
+		icon:SetAttribute("IconAsset", asset)
+		icon:SetAttribute("IconTint", tint)
+		icon:SetAttribute("IconPx", px)
+		icon:SetAttribute("IconPortraitOffset", portraitOffset)
+	end
 	icon.Name = "RowIcon"
 	icon.Position = UDim2.new(0, 8, 0.5, -px / 2)
 	local box = row:FindFirstChild("RowText")
