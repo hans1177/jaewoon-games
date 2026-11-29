@@ -129083,7 +129083,7 @@
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -129126,12 +129126,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46291660349:1",
+      "reservedAt": "2026-11-29T17:54:39.182Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -130374,7 +130374,8 @@
         "system-ai-handoff-to-reservation:system-ai:46283907982:1",
         "actions-run:46283907982",
         "system-ai-handoff-to-reservation:system-ai:46290317449:1",
-        "actions-run:46290317449"
+        "actions-run:46290317449",
+        "system-ai-handoff-to-reservation:system-ai:46291660349:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1918,
@@ -130389,7 +130390,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-11-29T17:51:41.078Z"
+      "updatedAt": "2026-11-29T17:54:39.182Z"
     },
     {
       "id": "recovery-recovery-37392cc553524768aa02",
@@ -159195,7 +159196,7 @@
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -159237,12 +159238,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46291660349:1",
+      "reservedAt": "2026-11-29T17:54:39.182Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-verification-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -159782,14 +159783,15 @@
         "system-ai-applied-answer-sha256:f373f81889f1bdce5320199cb14a73b97d2469b57d7a22f6e6226ea939a8347d",
         "repair-strategy-fingerprint:29749061d04207a22a045c34429f71e2aed904b38bf810f5ba8d016e0ae17c1a",
         "failed-strategy-fingerprint:29749061d04207a22a045c34429f71e2aed904b38bf810f5ba8d016e0ae17c1a",
-        "model-output-sha256:e8b6f047924445c6048207341f583a3dcbeed0fe3830e4e264c5f02b9dd18742"
+        "model-output-sha256:e8b6f047924445c6048207341f583a3dcbeed0fe3830e4e264c5f02b9dd18742",
+        "system-ai-handoff-to-reservation:system-ai:46291660349:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 402,
+      "impactScore": 302,
       "impactComponents": {
         "severity": 2,
-        "blockedTaskCount": 2,
-        "recurrenceCount": 2,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 0,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -159797,7 +159799,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-11-29T17:51:41.078Z"
+      "updatedAt": "2026-11-29T17:54:39.182Z"
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
