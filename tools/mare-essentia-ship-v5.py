@@ -485,7 +485,7 @@ class Builder:
   if accent:
    # 미세한 천 중앙의 선명한 가문 문양(비보호 추상문양)
    self.sphere([x+B*.01,(y_top+y_bottom)*.5,0],[B*.018,(y_top-y_bottom)*.12,span*.105],'red' if self.faction=='europe' else 'gold',2)
- def triangular_sail(self,x,mheight,span,mat='sail',reverse=False,crab=False):
+ def triangular_sail(self,x,mheight,span,mat='sail',reverse=False,crab=False,role='sails'):
   # 세로 방향 삼각범: x-y 평면으로 부푼 실제 천
   B,D,L=self.B,self.deck_y,self.L; flip=-1 if reverse else 1
   if crab:
@@ -504,7 +504,7 @@ class Builder:
    for j in range(N-i):
     f.append((idx[(i,j)],idx[(i+1,j)],idx[(i,j+1)]))
     if j<N-i-1:f.append((idx[(i+1,j)],idx[(i+1,j+1)],idx[(i,j+1)]))
-  self.add(v,f,mat,'sails')
+  self.add(v,f,mat,role)
   # V 프레임 선재, 깃발/겹돛
   for a,b in ((0,1),(0,2),(1,2)):
    self.beam(points[a],points[b],B*.023 if (a,b)==(0,1) else B*.010,'wood' if (a,b)==(0,1) else 'rope',8)
@@ -766,7 +766,7 @@ class Builder:
    if self.rigtype=='junk':
     self.panel([[x,D+h*.2,0],[x+L*.12,D+h*.3,0],[x+L*.12,D+h,0],[x,D+h*.9,0]],'ivory')
     for y in (.35,.55,.75):self.beam([x,D+h*y,0],[x+L*.12,D+h*y,0],B*.009,'wood',6)
-   else:self.triangular_sail(x,h,L*.16,'sailbright',reverse=True)
+   else:self.triangular_sail(x,h,L*.16,'sailbright',reverse=True,role='refitsail')
   elif equip=='deck' and open_deck:
    self.role='refitdeck'
    for side in (-1,1):
