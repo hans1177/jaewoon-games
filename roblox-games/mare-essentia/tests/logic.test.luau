@@ -5552,7 +5552,8 @@ do
 	check("직업별 필드 기력 차등", physical.staminaMax == 70 and scholar.staminaMax == 50 and doctor.staminaMax == 50)
 	check("주전문 우선 및 직업 마력 차등", scholar.role == "scholar" and scholar.manaMax == 65 and doctor.manaMax == 70 and caster.manaMax == 80)
 	check("다른 직업도 보유 카드 시전 가능", physical.manaMax == 0 and hybrid.manaMax == 40)
-	for _, specialty in D.Specialties.List or {} do
+	check("전체 전문 분야 15종", #D.Specialties.Specialties == 15)
+	for _, specialty in D.Specialties.Specialties do
 		local profile = jobs.fieldResources(specialty.id, nil, nil, false)
 		check("전문 분야 기력 한도 " .. specialty.id, profile.staminaMax <= 70 and profile.staminaRegen <= 5)
 	end
