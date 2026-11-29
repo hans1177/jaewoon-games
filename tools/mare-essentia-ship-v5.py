@@ -93,7 +93,16 @@ class Builder:
  def sphere(self,p,scale,mat,subdiv=1):
   m=trimesh.creation.icosphere(subdivisions=0 if self.mobile else subdiv,radius=1);m.apply_scale(scale);m.apply_translation(p);self.shape(m,mat)
  def panel(self,corners,mat):
-  a,b,c,d=corners;self.add([a,b,c,d],[(0,1,2),(0,2,3),(2,1,0),(3,2,0)],mat)
+  a,b,c,d=corners
+  if self.refit:
+   # PBR 재질 자체가 doubleSided. 서로 반대인 중복 면은 법선을 상쇄하고 면도 겹친다.
+   # 기존 네 모서리를 유지하며, 수평 갑판/차양은 위쪽을 앞면으로 설정한다.
+   normal=np.cross(np.asarray(b)-np.asarray(a),np.asarray(c)-np.asarray(a))
+   faces=[(0,1,2),(0,2,3)]
+   if abs(normal[1])>max(abs(normal[0]),abs(normal[2])) and normal[1]<0:
+    faces=[(0,2,1),(0,3,2)]
+   self.add([a,b,c,d],faces,mat)
+  else:self.add([a,b,c,d],[(0,1,2),(0,2,3),(2,1,0),(3,2,0)],mat)
  def arch(self,x,y,z,dx,dy,dz,mat,segments=13):
   # 반원형 장식: 선수·선미 궁륭
   for i in range(segments):
@@ -1067,6 +1076,14 @@ class Builder:
      attrs=primitive['attributes'];normal=gltf['accessors'][attrs['NORMAL']];position=gltf['accessors'][attrs['POSITION']]
      if normal['type']!='VEC3' or normal['componentType']!=5126 or normal['count']!=position['count']:
       raise RuntimeError('REFIT_NORMAL_ACCESSOR_INVALID:'+item['name'])
+     view=gltf['bufferViews'][normal['bufferView']]
+     if view.get('byteStride',12)!=12 or view.get('buffer',0)!=0:
+      raise RuntimeError('REFIT_NORMAL_LAYOUT_INVALID:'+item['name'])
+     offset=28+size+view.get('byteOffset',0)+normal.get('byteOffset',0)
+     vectors=np.frombuffer(blob,dtype='<f4',count=normal['count']*3,offset=offset).reshape(-1,3)
+     lengths=np.linalg.norm(vectors,axis=1)
+     if not np.isfinite(vectors).all() or np.any(np.abs(lengths-1.)>.01):
+      raise RuntimeError('REFIT_NORMAL_VECTOR_INVALID:'+item['name'])
   p.write_bytes(blob)
   return p,info
  def build(self):
@@ -1123,7 +1140,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
