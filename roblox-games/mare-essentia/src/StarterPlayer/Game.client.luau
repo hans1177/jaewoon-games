@@ -19424,16 +19424,7 @@ syncScene = function()
 		return
 	end
 	local p, ship = view.player, view.ship
-	local crew = {}
-	for _, c in (view.companions and view.companions.list) or {} do
-		if c.joined then
-			table.insert(crew, { id = c.id, name = c.name })
-		end
-	end
-	local crewIds = {}
-	for _, c in crew do
-		table.insert(crewIds, c.id)
-	end
+	-- 마을·항구에는 영입 동료의 추종 모델을 생성하지 않는다. 탐험 전투와 영입 정보는 유지한다.
 	-- [종합 발전도로 마을 단계 · 2026-11-29 오너: "경제·건축·발전·연구 모두 연결돼 있지 않아? 항구마다"]
 	-- 예전엔 마을 크기를 항구 투자 레벨(view.harbor.level)만으로 정했다. 서버 종합 발전도(Village.portDev:
 	-- 투자 5점 + 지은 건물 단계 3점 + 항구 연구 2점 + 특수 건축물 4점)는 장면 단계에 반영되지 않았다.
@@ -19510,7 +19501,7 @@ syncScene = function()
 	local econIndex = eco.index or 100
 	-- 인구·고용은 기존 주민 슬롯에서 개별 갱신한다. 실제 시장/천막 배치 변화만 구조 키에 남긴다.
 	local econBucket = table.concat({if econIndex >= 130 then "market" else "-", if (eco.migration or 0) >= 25 then "migration" else "-", table.concat(boostIds, "+")}, ":")
-	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|" .. table.concat(crewIds, ",") .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
+	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
 	-- [분할 생성 재진입 방지] 기존 키와 같더라도 생성 중에는 최신 상태 확인을 예약한다.
 	-- A→B 생성 중 다시 A로 돌아오면 이전 A의 키만 보고 갱신을 누락하지 않는다.
 	if H.portBuilding then
@@ -19610,7 +19601,7 @@ syncScene = function()
 			return if okW then w else nil
 		end)(),
 		storyCount = #(view.story or {}),
-		companions = crew,
+		companions = {}, -- 항구의 동료 추종 모델만 끈다
 		voyagers = view.diplo and view.diplo.voyagers,
 		arrive = arriveNext,
 		onArrived = function()
@@ -22894,13 +22885,13 @@ end)()
 	end
 	local CAT_TAG = { main = "📜 메인 이야기", quest = "📌 의뢰", trade = "💰 교역 정보", port = "⚓ 항구", field = "🔭 내 분야", history = "🕯 옛날 얘기", joke = "😄 농담" }
 
-	-- 화면: 왼쪽 아래(하단 버튼 위) 초상 + 말풍선
+	-- 화면: 왼쪽 위 선장 정보 카드 바로 아래에 동료 초상 + 말풍선
 	local root = Instance.new("TextButton")
 	root.Name = "CompanionChatter"
 	root.Text = ""
 	root.AutoButtonColor = false
 	root.BackgroundTransparency = 1
-	root.AnchorPoint = Vector2.new(0, 1)
+	root.AnchorPoint = Vector2.new(0, 0)
 	root.Visible = false
 	root.ZIndex = 40
 	root.Parent = gui
@@ -22981,18 +22972,38 @@ end)()
 	local cur = { comp = nil, typing = false, shownAt = 0, doneAt = 0, count = 0, token = 0 }
 	local function layout()
 		local vp = gui.AbsoluteSize
-		local w = math.clamp(vp.X - 120, 220, 420)
+		local card = H.hudCard
+		local pos = card.AbsolutePosition - hud.AbsolutePosition
+		local x = pos.X + 7
+		local y = pos.Y + card.AbsoluteSize.Y + 6
+		local compact = vp.X < 600 or vp.Y < 500
+		local fw, fh = if compact then 54 else 78, if compact then 72 else 102
+		local gap = fw + 10
+		local w = math.max(120, math.min(if compact then 320 else 420, vp.X - x - gap - 8))
+		face.Size = UDim2.fromOffset(fw, fh)
+		bubble.Position = UDim2.fromOffset(gap, 0)
+		tail.Position = UDim2.fromOffset(fw + 3, 26)
+		say.TextSize = if compact then 14 else 16
+		who.TextSize = if compact then 13 else 15
 		local TextService = game:GetService("TextService")
 		local okB, bounds = pcall(function()
 			return TextService:GetTextSize(say.Text, say.TextSize, say.Font, Vector2.new(w - 24, 1000))
 		end)
-		local h = math.max(102, (if okB then bounds.Y else 60) + 46)
+		local h = math.max(fh, (if okB then bounds.Y else 60) + 46)
 		bubble.Size = UDim2.fromOffset(w, h)
-		say.Size = UDim2.new(1, 0, 1, -24)
-		root.Size = UDim2.fromOffset(88 + w, h)
-		local dockH = (dock and dock.Parent and dock.AbsoluteSize.Y) or 80
-		root.Position = UDim2.new(0, 12, 1, -(dockH + 22))
+		say.Size = UDim2.new(1, 0, 1, -40)
+		root.Size = UDim2.fromOffset(gap + w, h)
+		root.Position = UDim2.fromOffset(x, y)
 	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		if root.Visible then layout() end
+	end)
+	H.hudCard:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		if root.Visible then layout() end
+	end)
+	H.hudCard:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+		if root.Visible then layout() end
+	end)
 	local function hide()
 		cur.token += 1
 		root.Visible = false
