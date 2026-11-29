@@ -4552,9 +4552,11 @@ local function call(action, payload)
 		message, messageOk = result.message, result.ok
 	end
 	-- 서버 상태 로드가 끝날 때 제목 화면만 한 번 만들고, 실제 게임 창은 이어하기에서 구성한다.
+	-- render가 새 시설 본문을 생성했다면 이미 최신 응답으로 그렸으므로 다시 만들지 않는다.
+	local existingFacilityRefresh = tradeHallRefresh
 	if not startupStateRequest then render() end
-	if tradeHallRefresh then
-		tradeHallRefresh()
+	if existingFacilityRefresh and tradeHallRefresh == existingFacilityRefresh then
+		existingFacilityRefresh()
 	end
 	if H.cabinRefresh then
 		H.cabinRefresh()
@@ -8581,10 +8583,13 @@ local function openTradeHall()
 	local detailOpen = false
 	local query = ""
 
+	local lastSize, resizeQueued
 	local function build()
 		if not root.Parent or not view then
 			return
 		end
+		-- 직접 갱신도 현재 크기를 기록하여 같은 크기의 지연 재구성을 차단한다.
+		lastSize = root.AbsoluteSize
 		H.recycleItemPreviews(root)
 		for _, c in root:GetChildren() do
 			if c:IsA("ScrollingFrame") and c.Visible then
@@ -9310,10 +9315,16 @@ local function openTradeHall()
 		detail.CanvasPosition = Vector2.new(0, detailScroll)
 		-- [교역] 전체 화면 확대는 제거하고 원화·정보·거래를 한 화면에 유지한다.
 	end
-	local lastSize
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local size = root.AbsoluteSize
-		if size.X > 0 and size.Y > 0 and size ~= lastSize then lastSize = size; build() end
+		if resizeQueued or size.X <= 0 or size.Y <= 0 or size == lastSize then return end
+		resizeQueued = true
+		task.defer(function()
+			resizeQueued = false
+			if not root.Parent then return end
+			local latest = root.AbsoluteSize
+			if latest.X > 0 and latest.Y > 0 and latest ~= lastSize then build() end
+		end)
 	end)
 	tradeHallRefresh = build
 	build()
@@ -10560,10 +10571,13 @@ function openYardHall()
 	local zoomOpen = false
 	local page = H.yardMenuPage or "maintenance"
 
+	local lastSize, resizeQueued
 	local function build()
 		if not root.Parent or not view then
 			return
 		end
+		-- 직접 갱신도 현재 크기를 기록하여 같은 크기의 지연 재구성을 차단한다.
+		lastSize = root.AbsoluteSize
 		lastScroll = scroll.CanvasPosition.Y
 		H.recycleItemPreviews(root)
 		for _, c in root:GetChildren() do
@@ -10795,13 +10809,16 @@ function openYardHall()
 			done.Position = UDim2.new(1, -10, 0, 8)
 		end
 	end
-	local lastSize
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local size = root.AbsoluteSize
-		if size.X > 0 and size.Y > 0 and size ~= lastSize then
-			lastSize = size
-			build()
-		end
+		if resizeQueued or size.X <= 0 or size.Y <= 0 or size == lastSize then return end
+		resizeQueued = true
+		task.defer(function()
+			resizeQueued = false
+			if not root.Parent then return end
+			local latest = root.AbsoluteSize
+			if latest.X > 0 and latest.Y > 0 and latest ~= lastSize then build() end
+		end)
 	end)
 	tradeHallRefresh = build
 	build()
