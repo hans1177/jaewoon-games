@@ -4056,3 +4056,27 @@ test('owner Mare-only queue cancels every other game task, clears reservations a
   assert.equal(delayed.outcome,'CANCELLED');
   assert.equal(delayed.queue.tasks.find(t=>t.id==='other-running').status,'cancelled');
 });
+
+test('asset candidate time accumulates once per current reservation and preserves explicit rarity metadata',()=>{
+ const task={id:'quality-ship',gameId:'mare-essentia',target:'roblox',department:'graphics',
+  type:'implementation',assetProductionLane:true,assetRarity:'전설',assetRole:'SHIP',
+  assetRequirements:[{family:'PROP',role:'ship',rarity:'전설'}],status:'running',
+  reservationId:'quality-lease-a',maxRetries:5,evidence:[]};
+ const result={taskId:task.id,reservationId:task.reservationId,outcome:'FAIL',blocker:'asset-detail-review',
+  variant:'primary',metrics:{candidateMs:1500,workerTotalMs:9000,qaMs:3000}};
+ const first=applyVibeFanInResults(createVibeContinuousQueue({tasks:[task]}),[result]);
+ const row=first.queue.tasks[0];
+ assert.equal(row.assetRarity,'전설');
+ assert.equal(row.assetRequirements[0].rarity,'전설');
+ assert.equal(row.assetRequirements[0].role,'ship');
+ assert.ok(row.evidence.includes('asset-quality-workload:v1:1500:1:quality-lease-a'));
+ const stale=applyVibeFanInResults(first.queue,[result]);
+ assert.equal(stale.applied[0].outcome,'STALE_RESULT_SKIPPED');
+ const next=applyVibeFanInResults(createVibeContinuousQueue({tasks:[{...row,status:'running',reservationId:'quality-lease-b'}]}),
+  [{...result,reservationId:'quality-lease-b',metrics:{candidateMs:2000,workerTotalMs:10000}}]);
+ assert.deepEqual(next.queue.tasks[0].evidence.filter(value=>value.startsWith('asset-quality-workload:')),
+  ['asset-quality-workload:v1:3500:2:quality-lease-b']);
+ assert.notEqual(next.queue.tasks[0].status,'verified');
+ const normal=applyVibeFanInResults(createVibeContinuousQueue({tasks:[{...task,assetProductionLane:false}]}),[result]);
+ assert.ok(!normal.queue.tasks[0].evidence.some(value=>value.startsWith('asset-quality-workload:')));
+});
