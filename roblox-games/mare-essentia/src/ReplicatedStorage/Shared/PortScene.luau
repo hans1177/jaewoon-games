@@ -8130,23 +8130,86 @@ function PortScene.build(info, onFacility)
 
 	-- 조선소: 남쪽 물가의 경사 선대와 짓고 있는 배의 뼈대
 	if info.hasShipyard then
-		local simDock = info.sim and info.sim.buildings and info.sim.buildings.dock or 0
-		local dockScale = math.clamp(1 + math.sqrt(math.max(0, simDock)) / 14, 1, 1.6)
-		local shipFrames = math.clamp(math.floor(4 + math.sqrt(math.max(0, simDock)) / 3), 4, 9)
-		part(folder, Vector3.new(30 * dockScale, 1, 14), CFrame.new(24 + (dockScale - 1) * 11, 0.6, -48) * CFrame.Angles(0, 0, math.rad(-6)), Color3.fromRGB(140, 104, 66), Enum.Material.WoodPlanks)
-		for i = 0, shipFrames do
-			part(folder, Vector3.new(0.8, 8, 0.8), CFrame.new(14 + i * 3, 4.5, -48) * CFrame.Angles(math.rad(90), 0, 0) * CFrame.Angles(0, 0, 0), Color3.fromRGB(110, 76, 44), Enum.Material.Wood)
+		local ramp, frameSlots, storageSlots = nil, {}, {}
+		local lastScale, lastFrames, lastStorage, lastSettled
+		info.refreshShipyard = function(nextSim)
+			local simDock = nextSim and nextSim.buildings and nextSim.buildings.dock or 0
+			local dockScale = math.clamp(1 + math.sqrt(math.max(0, simDock)) / 14, 1, 1.6)
+			local shipFrames = math.clamp(math.floor(4 + math.sqrt(math.max(0, simDock)) / 3), 4, 9)
+			local storage = math.clamp(math.floor(1 + math.sqrt(math.max(0, simDock)) / 4), 1, 5)
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			if lastScale == dockScale and lastFrames == shipFrames and lastStorage == storage and lastSettled == settled then return end
+			local live = folder:GetAttribute("PortSceneActive") == true
+			-- 이용 중인 선대/골조가 줄어드는 경우에는 플레이어가 안전 구역으로 이동할 때까지 유지한다.
+			if live and lastScale and (dockScale < lastScale or shipFrames < lastFrames) then
+				local character = Players.LocalPlayer and Players.LocalPlayer.Character
+				local root = character and character:FindFirstChild("HumanoidRootPart")
+				if root and root.Position.X >= 3 and root.Position.X <= 60 and math.abs(root.Position.Z + 48) <= 10 then
+					folder:SetAttribute("ShipyardGrowthDeferred", true)
+					return
+				end
+			end
+			local rampSize = Vector3.new(30 * dockScale, 1, 14)
+			local rampFrame = CFrame.new(24 + (dockScale - 1) * 11, 0.6, -48) * CFrame.Angles(0, 0, math.rad(-6))
+			if not ramp then
+				ramp = part(folder, rampSize, rampFrame, Color3.fromRGB(140, 104, 66), Enum.Material.WoodPlanks)
+			else
+				ramp.Size, ramp.CFrame = rampSize, rampFrame
+			end
+			for i = 0, shipFrames do
+				if not frameSlots[i] then
+					frameSlots[i] = part(folder, Vector3.new(0.8, 8, 0.8), CFrame.new(14 + i * 3, 4.5, -48) * CFrame.Angles(math.rad(90), 0, 0) * CFrame.Angles(0, 0, 0), Color3.fromRGB(110, 76, 44), Enum.Material.Wood)
+				end
+			end
+			for i, frame in frameSlots do
+				if i > shipFrames then frame:Destroy(); frameSlots[i] = nil end
+			end
+			for i, slot in storageSlots do
+				if i > storage then
+					if slot.logs then slot.logs:Destroy() end
+					if slot.planks then slot.planks:Destroy() end
+					storageSlots[i] = nil
+				end
+			end
+			local counts = {}
+			if live then
+				for _, child in folder:GetChildren() do
+					local key = child:GetAttribute("ImportedAsset")
+					if key == "Terrain/log-stack" or key == "Cargo/resource-planks" then counts[key] = (counts[key] or 0) + 1 end
+				end
+			end
+			for i = 1, storage do
+				local slot = storageSlots[i]
+				if not slot then slot = {}; storageSlots[i] = slot end
+				if slot.logs == nil or (slot.logs == false and settled and lastSettled == false) then
+					local model
+					if not live or (counts["Terrain/log-stack"] or 0) < 6 then
+						model = importedModel(folder, "Terrain", "log-stack", Vector3.new(9 + i * 8, 0, -69), 4.5, false)
+						if model then counts["Terrain/log-stack"] = (counts["Terrain/log-stack"] or 0) + 1 end
+					end
+					slot.logs = model or false
+				end
+				if i % 2 == 0 and (slot.planks == nil or (slot.planks == false and settled and lastSettled == false)) then
+					local model
+					if not live or (counts["Cargo/resource-planks"] or 0) < 6 then
+						model = importedModel(folder, "Cargo", "resource-planks", Vector3.new(9 + i * 8, 0, -76), 3.5, false)
+						if model then counts["Cargo/resource-planks"] = (counts["Cargo/resource-planks"] or 0) + 1 end
+					end
+					slot.planks = model or false
+				end
+			end
+			lastScale, lastFrames, lastStorage, lastSettled = dockScale, shipFrames, storage, settled
+			folder:SetAttribute("ShipyardGrowthDeferred", false)
+			folder:SetAttribute("ShipyardRampScale", dockScale)
+			folder:SetAttribute("ShipyardFrameCount", shipFrames + 1)
+			folder:SetAttribute("ShipyardStorageSlots", storage)
+			folder:SetAttribute("PortWeatherInput", nil)
 		end
+		info.refreshShipyard(info.sim)
 		part(folder, Vector3.new(22, 1, 1), CFrame.new(23, 1.6, -48), Color3.fromRGB(110, 76, 44), Enum.Material.Wood)
 		local shed = house(folder, Vector3.new(-4, 0, -88), 14 * 1.2, 12 * 1.2, 2, style, rng, Color3.fromRGB(150, 118, 84))
 		sign(folder, shed, "조선소", Color3.fromRGB(90, 60, 30), 12)
 		prompt(folder, Vector3.new(8, 3, -79), "조선소", "들어가기", "yard", onFacility)
-		-- 수출·수리 수요가 증가하면 기존 자산으로 조선소 뒤편 목재와 작업 창고를 늘린다.
-		local storage = math.clamp(math.floor(1 + math.sqrt(math.max(0, simDock)) / 4), 1, 5)
-		for i = 1, storage do
-			importedModel(folder, "Terrain", "log-stack", Vector3.new(9 + i * 8, 0, -69), 4.5, false)
-			if i % 2 == 0 then importedModel(folder, "Cargo", "resource-planks", Vector3.new(9 + i * 8, 0, -76), 3.5, false) end
-		end
 	end
 
 	-- 왕궁·궁정 구역: 시장·공업·외곽 주거 구역과 분리한 서쪽 중앙 축에만 짓는다.
@@ -10974,6 +11037,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshFarmland = info.refreshFarmland
 	controls.refreshHarborCargo = info.refreshHarborCargo
 	controls.refreshQuayCargo = info.refreshQuayCargo
+	controls.refreshShipyard = info.refreshShipyard
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
