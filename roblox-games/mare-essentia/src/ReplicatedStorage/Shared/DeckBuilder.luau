@@ -1179,7 +1179,11 @@ function DeckBuilder.build(parent, ctx)
 	end)
 
 	-- 덱 목록 줄
-	local function rebuildDeckList()
+	local renderedDeckKey = nil
+	local function rebuildDeckList(ids)
+		-- 정렬된 카드 ID에는 중복 수량까지 포함된다. 덱이 같으면 원화와 입력 객체를 유지한다.
+		local deckKey = table.concat(ids, "|")
+		if renderedDeckKey == deckKey then return end
 		for _, ch in deckScroll:GetChildren() do
 			if not ch:IsA("UIListLayout") then ch:Destroy() end
 		end
@@ -1266,6 +1270,7 @@ function DeckBuilder.build(parent, ctx)
 				caption.TextTruncate = Enum.TextTruncate.AtEnd
 			end
 		end
+		renderedDeckKey = deckKey
 	end
 
 	-- 승리 보상: 카드 한 장 고르기 (화면 가운데에 큰 안내)
@@ -1481,7 +1486,7 @@ function DeckBuilder.build(parent, ctx)
 		if cur.saveMode then statusLine.Text = "저장할 칸을 누르세요"; statusLine.TextColor3 = GOLD end
 
 		if not keepGrid then rebuildGrid() end
-		rebuildDeckList()
+		rebuildDeckList(ids)
 		if selectedTab == "deck" then
 			selectCard(if selectedCard and (ctx.getWant()[selectedCard] or 0) > 0 then selectedCard else ids[1])
 		end
