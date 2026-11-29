@@ -21211,6 +21211,7 @@ function H.openCabin()
 	local selected = H.cabinInitialMember -- 눌러서 고른 동료 id
 	local pendingStation = H.cabinInitialStation
 	local autoPreview = H.cabinInitialAuto == true
+	local recommendMode = "battle"
 	H.cabinInitialMember, H.cabinInitialStation, H.cabinInitialAuto = nil, nil, nil
 	local drag = nil -- { id, ghost, startPos, moved }
 	local slotFrames = {}
@@ -21340,7 +21341,7 @@ function H.openCabin()
 			end
 		end
 		local selectedMember = selected and members[selected]
-		local recommendation = v.recommended
+		local recommendation = (v.recommendations or {})[recommendMode] or v.recommended
 		local preview = if autoPreview and recommendation then recommendation.changes else selectedMember and pendingStation and v.stationPreviews and v.stationPreviews[selected] and v.stationPreviews[selected][pendingStation]
 
 		-- 윗줄
@@ -21389,15 +21390,27 @@ function H.openCabin()
 			if #changes == 0 then table.insert(changes, "함대 전체 수치 변화 없음") end
 		end
 		local lineHeight = if W < 500 then 40 else 28
-		local summaryHeight = 72 + #lines * lineHeight + (if preview then 104 + #changes * lineHeight else 0)
+		local summaryHeight = 124 + #lines * lineHeight + (if preview then 104 + #changes * lineHeight else 0)
 		local summary = mkBox(root, UDim2.fromOffset(8, 74), UDim2.new(1, -16, 0, summaryHeight), COLORS.leather)
 		summary.Name = "CabinFleetPassive"
 		corner(summary, 8)
 		local y = 6
+		-- 목적 선택은 예상 화면만 바꾸며 확정 전에는 서버 배치를 변경하지 않는다.
+		for i, mode in { {"battle", "해전"}, {"trade", "교역"}, {"explore", "탐험"} } do
+			local button = mkButton(summary, mode[2], if recommendMode == mode[1] then COLORS.gold else COLORS.leather, UDim2.new(1/3, -12, 0, 44), function()
+				recommendMode = mode[1]
+				selected, pendingStation, autoPreview = nil, nil, true
+				build()
+				root.CanvasPosition = Vector2.new(0, 0)
+			end, (v.recommendations or {})[mode[1]] ~= nil)
+			button.Name = "CabinRecommend_" .. mode[1]
+			button.Position = UDim2.new((i - 1)/3, 6, 0, y)
+		end
+		y += 52
 		if preview then
 			local target
 			for _, st in v.stations do if st.id == pendingStation then target = st; break end end
-			local title = mkLabel(summary, if autoPreview then "추천 배치 · 숙련 효과 우선, 동률은 친밀도" else selectedMember.name .. " → " .. (target and target.name or "") .. " · 변경 전후", 16, COLORS.gold, true)
+			local title = mkLabel(summary, if autoPreview then (if recommendMode == "trade" then "교역 추천 · 판매, 항해, 치료 순" elseif recommendMode == "explore" then "탐험 추천 · 발견 분야, 등록 보상, 항해 순" else "해전 추천 · 직책 숙련 효과 우선") else selectedMember.name .. " → " .. (target and target.name or "") .. " · 변경 전후", 16, COLORS.gold, true)
 			title.Position = UDim2.fromOffset(10, y)
 			title.Size = UDim2.new(1, -20, 0, 44)
 			title.AutomaticSize = Enum.AutomaticSize.None
@@ -21413,7 +21426,7 @@ function H.openCabin()
 			local apply = mkButton(summary, "배치 확정", COLORS.green, UDim2.new(0.5, -15, 0, 48), function()
 				local id, stationId, useAuto = selected, pendingStation, autoPreview
 				selected, pendingStation, autoPreview = nil, nil, false
-				if useAuto then call("AutoStations") else call("Station", { companionId = id, station = stationId }) end
+				if useAuto then call("AutoStations", { mode = recommendMode }) else call("Station", { companionId = id, station = stationId }) end
 			end, true)
 			apply.Position = UDim2.fromOffset(10, y)
 			local cancel = mkButton(summary, "취소", COLORS.leather, UDim2.new(0.5, -15, 0, 48), function()
