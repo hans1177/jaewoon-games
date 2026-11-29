@@ -226,3 +226,13 @@ test('조선소는 선대·골조·자재 슬롯을 기존 경제로 갱신하�
   assert.ok(game.includes('harborVisual(5, if sim then bld else nil).tier'));
   assert.ok(scene.includes('local endX = 22 + dockGrowth.pierLength'));
 });
+
+// 공방·창고 등 기존 경제 시설은 현재 안전한 필지 안에서만 증감한다.
+test('경제 시설의 고정 슬롯은 실제 건축량과 기존 안전 경계를 유지한다', () => {
+  const from = scene.indexOf('info.refreshCivicSites = function(nextSim)');
+  const to = scene.indexOf('info.refreshCivicSites(info.sim)', from);
+  assert.ok(from >= 0 && to > from);
+  const region = scene.slice(from, to);
+  for (const token of ['civicSlots[id]', 'slot.ground:SetAttribute("BuildEconomicCount", count)', 'table.remove(placedLots, lotIndex)', 'not reserved(x, z, hx, hz)', 'townFloor.Size.X', 'workspace:GetPartBoundsInBox', 'for _, node in nodes do node.Parent = folder end', 'CityEconomicSiteDeferred']) assert.ok(region.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshCivicSites(sim)'));
+});
