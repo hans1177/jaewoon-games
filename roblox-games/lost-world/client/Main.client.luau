@@ -6,6 +6,7 @@ local RunService=game:GetService("RunService")
 local player=Players.LocalPlayer
 local Config=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local remote=ReplicatedStorage:WaitForChild("ExpeditionTravel")
+local action=ReplicatedStorage:WaitForChild("ExpeditionAction")
 local gui=Instance.new("ScreenGui")
 gui.Name="LostWorld"
 gui.ResetOnSpawn=false
@@ -52,6 +53,12 @@ local stats=label(gui,"탐험 준비 중",UDim2.new(0.96,0,0,42),UDim2.new(0.02,
 local hint=label(gui,"발견 지점을 찾아 이동해",UDim2.new(0.96,0,0,50),UDim2.new(0.02,0,0,106),true)
 local notice=label(gui,"",UDim2.new(0.76,0,0,45),UDim2.new(0.12,0,0.32,0),true)
 notice.Visible=false
+local attack=button(gui,"공격",UDim2.fromOffset(108,52),UDim2.new(1,-120,1,-145))
+local chest=button(gui,"상자 열기",UDim2.fromOffset(120,52),UDim2.new(0.5,-60,1,-110))
+attack.Visible=false
+chest.Visible=false
+attack.Activated:Connect(function() action:FireServer("attack") end)
+chest.Activated:Connect(function() action:FireServer("chest") end)
 local panel=Instance.new("Frame")
 panel.AnchorPoint=Vector2.new(0.5,0.5)
 panel.Position=UDim2.fromScale(0.5,0.54)
@@ -94,14 +101,25 @@ local function update()
     stats.Text=string.format("보물 %d  |  발견 %d/%d  |  동행 %d",player:GetAttribute("Treasure") or 0,player:GetAttribute("Discoveries") or 0,#Config.Regions*#Config.Offsets,player:GetAttribute("NearbyExplorers") or 0)
     local unlocked=player:GetAttribute("UnlockedRegion") or 1
     for j,b in ipairs(buttons) do
-        b.Text=Config.Regions[j].name.."  "..tostring(player:GetAttribute("RegionFound"..j) or 0).."/3"..(j>unlocked and " · 잠금" or " · 이동")
+        b.Text=Config.Regions[j].name.."  "..tostring(player:GetAttribute("RegionFound"..j) or 0).."/3"..(player:GetAttribute("ChestOpened"..j) and " · 상자 완료" or "")..(j>unlocked and " · 잠금" or " · 이동")
         b.BackgroundColor3=j>unlocked and Color3.fromRGB(54,59,64) or Color3.fromRGB(32,84,77)
     end
 end
 for _,name in ipairs({"ActiveRegion","Discoveries","UnlockedRegion","Level","Treasure","NearbyExplorers"}) do
     player:GetAttributeChangedSignal(name):Connect(update)
 end
-for i=1,#Config.Regions do player:GetAttributeChangedSignal("RegionFound"..i):Connect(update) end
+for i=1,#Config.Regions do
+    player:GetAttributeChangedSignal("RegionFound"..i):Connect(update)
+    player:GetAttributeChangedSignal("ChestOpened"..i):Connect(update)
+end
+local function updateActions()
+    attack.Visible=not panel.Visible and player:GetAttribute("CanAttack")==true
+    chest.Visible=not panel.Visible and player:GetAttribute("CanOpenChest")==true
+    attack.Text="공격 · "..math.ceil(player:GetAttribute("EnemyHP") or 0)
+end
+for _,name in ipairs({"CanAttack","CanOpenChest","EnemyHP"}) do player:GetAttributeChangedSignal(name):Connect(updateActions) end
+panel:GetPropertyChangedSignal("Visible"):Connect(updateActions)
+updateActions()
 local noticeVersion=0
 player:GetAttributeChangedSignal("LastDiscovery"):Connect(function()
     noticeVersion+=1
@@ -109,6 +127,13 @@ player:GetAttributeChangedSignal("LastDiscovery"):Connect(function()
     notice.Text="발견! "..tostring(player:GetAttribute("LastDiscovery")).."  +25 보물"
     notice.Visible=true
     task.delay(3,function() if noticeVersion==version then notice.Visible=false end end)
+end)
+player:GetAttributeChangedSignal("ActionNoticeSeq"):Connect(function()
+    noticeVersion+=1
+    local version=noticeVersion
+    notice.Text=player:GetAttribute("ActionNotice") or ""
+    notice.Visible=true
+    task.delay(2,function() if noticeVersion==version then notice.Visible=false end end)
 end)
 update()
 local elapsed=0

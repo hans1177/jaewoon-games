@@ -16,6 +16,8 @@ local Config = {
         {name="하늘섬", x=320, z=320, y=120, material=Enum.Material.Rock, sites={"구름 전망대","하늘 능선","섬의 끝"}},
     },
     Offsets = {{-48,-40},{48,-32},{24,56}},
+    Combat = {Damage=20, Range=10, Cooldown=0.65, EnemyHealth=60, EnemyDamage=8, EnemyCooldown=1.5, Respawn=20, FirstWinReward=40},
+    Chest = {Range=10, Reward=75},
 }
 function Config.height(region, x, z)
     local dx,dz=x-region.x,z-region.z
