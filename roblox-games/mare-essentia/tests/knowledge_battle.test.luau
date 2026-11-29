@@ -1454,5 +1454,34 @@ do
 	check("연습전 승리 판정", S.Quest.progress(st, Q.intro_card_2) == 1)
 end
 
+-- 입문 심화: 선행 잠금·수락 후 실제 서버 상태·저장 호환.
+do
+	local st = S.State.new("england", 1700)
+	local Q = D.Quests.ById
+	local H = Registry.handlers
+	local ids = { "intro_yard_3", "intro_gear_1", "intro_support_1", "intro_mastery_1", "intro_cannon_1" }
+	for _, id in ids do
+		local q = Q[id]
+		check("심화 의뢰 선행 잠금 " .. id, not S.Quest.visible(st, q))
+		st.quests.done[q.after] = true
+		check("심화 의뢰 수락 " .. id, H.Accept(st, { questId = id }) == true)
+		check("심화 의뢰 초기 미완료 " .. id, S.Quest.progress(st, q) == 0)
+	end
+	st.ship.plating = 1
+	check("선체 보강 실제 상태", S.Quest.progress(st, Q.intro_yard_3) == 1)
+	st.ship.cannon = "culverin"
+	check("함포 교체 실제 상태", S.Quest.progress(st, Q.intro_cannon_1) == 1)
+	table.insert(st.gear.owned, "sextant")
+	check("장비 보유만으로 완료 금지", S.Quest.progress(st, Q.intro_gear_1) == 0)
+	check("장비 실제 장착", H.ToggleGear(st, { gearId = "sextant" }) == true and S.Quest.progress(st, Q.intro_gear_1) == 1)
+	table.insert(st.companions, "c_halley")
+	check("동료 영입만으로 완료 금지", S.Quest.progress(st, Q.intro_support_1) == 0)
+	check("동료 기술 실제 편성", H.SetLoadout(st, { skills = { "star_fix" } }) == true and S.Quest.progress(st, Q.intro_support_1) == 1)
+	st.weaponPractice["sword"] = 1
+	check("무기 숙련 실제 경험치", S.Quest.progress(st, Q.intro_mastery_1) == 1)
+	local restored = S.State.sanitize(S.State.serialize(st))
+	check("심화 의뢰 저장 복원", restored and restored.quests.active.intro_gear_1 ~= nil and restored.quests.done.intro_guild_2 == true)
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end
