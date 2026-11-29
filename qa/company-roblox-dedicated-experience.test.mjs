@@ -561,9 +561,11 @@ test('Mare trade cards use registered 3D Cargo viewports even at compact mobile 
   assert.doesNotMatch(client,/kind == "Cargo" and px < 64/);
   assert.match(client,/local assetId = AssetIds\[kind \.\. "\/" \.\. asset\]/);
   assert.match(client,/local vf = Instance\.new\("ViewportFrame"\)/);
-  assert.match(client,/modelIcon\(right, gi\[1\], gi\[2\], gi\[3\], bigPx, sel\.name, gi\[4\]\)/);
-  // [현행 교역 UI] 원화 우선, 목록 폭에 따라 82/102px. 원화가 없으면 기존 Cargo 3D 표본으로 복구한다.
-  assert.match(client,/local listPx = if listWidth < 230 then 82 else 102/);
+  assert.match(client,/local specimenPx = if shortScreen then 56 else 96/);
+  assert.match(client,/modelIcon\(right, gi\[1\], gi\[2\], gi\[3\], specimenPx, sel\.name, gi\[4\]\)/);
+  // [현행 교역 UI] 44px 목록 아이콘과 상세 표본을 분리하며 원화가 없으면 기존 Cargo 3D를 사용한다.
+  assert.match(client,/local listPx = 44/);
+  assert.match(client,/icon\.Size = UDim2\.fromOffset\(listPx, listPx\)/);
   assert.match(client,/icon\.Name = "TradeIndexArt"/);
   assert.match(client,/modelIcon\(row, gi\[1\], gi\[2\], gi\[3\], listPx, g\.name, gi\[4\]\)/);
   // [현행 탭 교역] 제거된 별도 cardF 화면 대신 목록의 실제 상품 ID와 원화 바인딩을 확인한다.
@@ -2799,7 +2801,9 @@ test('Mare V5 original 38 material colors and wood cloth metal visuals survive R
   assert.match(ui,/local regionMaterials = \{/);
   assert.match(ui,/local regionPaint = \{/);
   assert.match(ui,/if icon then withIcon\(row, icon\[1\], icon\[2\], icon\[3\], 76\) end/,'all 36 cards show small distinct models');
-  assert.match(ui,/local textHeight = layout\.AbsoluteContentSize\.Y \+ 12/,'descriptions grow with content to avoid mobile clipping');
+  assert.match(ui,/local textHeight = math\.max\(layout\.AbsoluteContentSize\.Y \+ 12, iconHeight\)/,'descriptions and icons grow with content to avoid mobile clipping');
+  assert.match(ui,/local targetHeight = math\.max\(minH, textHeight \+ \(row:GetAttribute\("FooterHeight"\) or 0\)/,'row height preserves content and footer');
+  assert.match(ui,/if row\.Size\.Y\.Offset ~= targetHeight then row\.Size = UDim2\.new\(1, -6, 0, targetHeight\) end/,'actual row resizes to measured content');
   assert.match(ui,/if kind == "Naval" then Color3\.fromRGB\(135, 140, 145\)/,'neutral ship lighting reveals materials');
 });
 
