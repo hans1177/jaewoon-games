@@ -210,7 +210,7 @@ test('부두 화물은 기존 경제와 모바일 상한으로 개별 슬롯을 
     const end = scene.indexOf('info.' + name + '(info.sim)', start);
     assert.ok(start >= 0 && end > start, name);
     const region = scene.slice(start, end);
-    for (const token of ['folder:GetAttribute("HarborPierLength") ~= nextGrowth.pierLength', 'nextSim and nextSim.buildings', 'barrelCount < 6', 'model:Destroy()', slots, 'PortWeatherInput']) assert.ok(region.includes(token), token);
+    for (const token of ['info.appliedPierLength ~= nextGrowth.pierLength', 'nextSim and nextSim.buildings', 'barrelCount < 6', 'model:Destroy()', slots, 'PortWeatherInput']) assert.ok(region.includes(token), token);
     assert.ok(game.includes('sceneCtl.' + name + '(sim)'));
   }
 });
@@ -254,7 +254,7 @@ test('잔교 통행판과 안전벽은 동일한 갱신 구역에서 안전하�
   const end = scene.indexOf('info.refreshPierGeometry(info.sim)', start);
   assert.ok(start >= 0 && end > start);
   const region = scene.slice(start, end);
-  for (const token of ['appliedLength == length', 'HarborPierWalkway', 'HarborPierSafetyWall', 'structure-platform-dock-small', 'if live and not mesh then', 'math.max(appliedLength or 0, length)', 'pierNodes, appliedLength = nodes, length', 'HarborPierDeferred']) assert.ok(region.includes(token), token);
+  for (const token of ['appliedLength == length', 'HarborPierWalkway', 'HarborPierSafetyWall', 'structure-platform-dock-small', 'if live and not mesh then', 'math.max(appliedLength or 0, length)', 'pierNodes, appliedLength = nodes, length', 'info.appliedPierLength = length', 'HarborPierDeferred']) assert.ok(region.includes(token), token);
   assert.equal((region.match(/if occupied\(\) then/g) || []).length, 2);
   assert.ok(region.indexOf('node.Parent = folder') < region.indexOf('node:Destroy()'));
   assert.ok(game.includes('sceneCtl.refreshPierGeometry(sim)'));
