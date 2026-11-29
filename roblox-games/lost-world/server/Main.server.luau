@@ -343,7 +343,7 @@ task.spawn(function()
                     player:SetAttribute("CanOpenChest",chestPos~=nil and chestPos~=false and not s.found[bonusKey("chest",s.region)] and (root.Position-chestPos).Magnitude<=Config.Chest.Range and visibleBetween(root.Position,chestPos) or false)
                     if enemyVisible and (root.Position-e.home).Magnitude<=45 then
                         local old=targets[e]
-                        if not old or enemyDistance<old.distance then targets[e]={root=root,hum=hum,distance=enemyDistance} end
+                        if not old or enemyDistance<old.distance then targets[e]={root=root,hum=humanoid,distance=enemyDistance} end
                     end
                     local r=Config.Regions[s.region]
                     local delta=root.Position-Vector3.new(r.x,r.y,r.z)
