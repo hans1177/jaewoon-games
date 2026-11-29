@@ -266,7 +266,7 @@ jobs:
     needs: gates
     if: needs.gates.outputs.review_run != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 85
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -277,6 +277,8 @@ jobs:
         with:
           sparse-checkout: |
             tools/devloop
+            tools/mare-essentia-ship-v5.py
+            roblox-games/mare-essentia/assets/materials
             roblox-games/mare-essentia/assets/naval
             roblox-games/mare-essentia/assets-registered.json
             roblox-games/mare-essentia/tools/devloop
@@ -293,16 +295,24 @@ jobs:
           path: ${{ runner.temp }}/mare-refit-input
           github-token: ${{ github.token }}
           run-id: ${{ needs.gates.outputs.review_run }}
+      - uses: actions/download-artifact@v4
+        if: needs.gates.outputs.review_run == github.run_id
+        with:
+          name: mare-ship-material-candidates
+          path: ${{ runner.temp }}/mare-ship-material-candidates
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.gates.outputs.review_run }}
       - name: Prepare existing local renderer
         env:
           MARE_THREE_DIR: ${{ runner.temp }}/mare-render
         run: |
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0
           npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
           "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
       - name: Capture original and candidate twelve-angle evidence
         env:
           MARE_THREE_DIR: ${{ runner.temp }}/mare-render
+          MARE_REFIT_MATERIAL_CANDIDATES: ${{ runner.temp }}/mare-ship-material-candidates
           REVIEW_RUN: ${{ needs.gates.outputs.review_run }}
           REVIEW_SHA: ${{ needs.gates.outputs.review_sha }}
           BATCH: ${{ matrix.batch }}
@@ -322,6 +332,7 @@ jobs:
           expected = {source/label/directory/(ship+'-refit-'+cannon+'-p'+plating+'.glb') for label in labels for ship in ids for directory in ('models','models_mobile') for cannon,plating in [('basic','0'),('culverin','3')]}
           assert expected == set(source.rglob('*.glb')), '정확한 144 또는 576개 후보 필요'
           strengths = {'s45':.45,'s65':.65,'s85':.85,'s100':1.0}
+          repair_rounds = 3 if len(labels)==4 and os.environ['REVIEW_RUN']==os.environ['GITHUB_RUN_ID'] else 0
           report = []
           for ship in ids[int(os.environ['BATCH'])*6:(int(os.environ['BATCH'])+1)*6]:
               for directory,suffix in [('models','-v5'),('models_mobile','-v5-mobile')]:
@@ -344,7 +355,8 @@ jobs:
                       try:
                           command = [sys.executable,'tools/devloop/glb_preview.py','compare',str(parent),str(model),'--registration-evidence','-o',str(out)]
                           for candidate in models[1:]: command.extend(['--candidate',str(candidate)])
-                          result = subprocess.run(command,timeout=480 if len(models)==4 else 180,check=False)
+                          if repair_rounds: command.extend(['--repair-rounds',str(repair_rounds)])
+                          result = subprocess.run(command,timeout=900 if repair_rounds else 480 if len(models)==4 else 180,check=False)
                           code = result.returncode
                       except subprocess.TimeoutExpired:
                           print('MARE_REFIT_RENDER_TIMEOUT',out.name,flush=True)
@@ -353,8 +365,23 @@ jobs:
                       diagnostic = evidence.get('diagnosticEvidence', {})
                       rejection = evidence.get('rejectionReasons', {})
                       attempts = evidence.get('attempts', [])
-                      observed = {row.get('candidateSha256'):{row.get('surfaceStrength'),*row.get('equivalentSurfaceStrengths',[])} for row in attempts}
-                      complete = len(attempts)==len(observed) and observed==expected_hashes
+                      initial=[row for row in attempts if not row.get('repairRound')]
+                      observed = {row.get('candidateSha256'):{row.get('surfaceStrength'),*row.get('equivalentSurfaceStrengths',[])} for row in initial}
+                      history=evidence.get('repairHistory',[])
+                      repaired=[row for row in attempts if row.get('repairRound')]
+                      hashes={row.get('candidateSha256') for row in attempts}
+                      known=set(expected_hashes)
+                      history_ok=len(history)<=repair_rounds
+                      for number, step in enumerate(history,1):
+                          digest=step.get('candidateSha256')
+                          matching=[row for row in repaired if row.get('repairRound')==number and row.get('candidateSha256')==digest and row.get('repairCauses')==step.get('causes')]
+                          history_ok=history_ok and step.get('round')==number and step.get('baseCandidateSha256') in known and bool(step.get('causes'))
+                          if step.get('duplicate') is True:
+                              history_ok=history_ok and digest in known and not matching and number==len(history)
+                          else:
+                              history_ok=history_ok and digest not in known and len(matching)==1 and isinstance(step.get('improved'),bool)
+                              known.add(digest)
+                      complete = len(initial)==len(observed) and observed==expected_hashes and len(attempts)==len(hashes) and known==hashes and history_ok
                       digest = evidence.get('selected') or diagnostic.get('candidateSha256')
                       score = next((row for row in attempts if row.get('candidateSha256')==digest),{})
                       rank = lambda row: (row['eligible'],row['meanGain'],row['worstGain'],row['minSilhouetteIoU'])
@@ -371,7 +398,7 @@ jobs:
                           and all((diagnostic_dir/row['file']).is_file() and hashlib.sha256((diagnostic_dir/row['file']).read_bytes()).hexdigest()==row['sha256'] for row in diagnostic['views'])
                           and (diagnostic_dir/'review_sheet.png').is_file()
                           and hashlib.sha256((diagnostic_dir/'review_sheet.png').read_bytes()).hexdigest()==diagnostic.get('sheetSha256'))
-                      report.append({'candidate':out.name,'candidateSha256':digest,'sourceRun':os.environ['REVIEW_RUN'],'sourceRevision':os.environ['REVIEW_SHA'],'registrationKey':'Naval/'+model.stem,'variant':'mobile' if directory=='models_mobile' else 'full','decision':'NUMERIC_CANDIDATE_ONLY' if selected else 'KEEP_ORIGINAL' if diagnostic_ok else 'RENDER_OR_EVIDENCE_FAILED','actualVisualReview':False,'registered':False,'score':{k:score.get(k) for k in ('meanGain','worstGain','minSilhouetteIoU')},'rejectionReasons':rejection,'diagnosticEvidenceVerified':diagnostic_ok,'strengthsCompared':len(models),'uniqueCandidatesCompared':len(attempts),'selectedSurfaceStrength':score.get('surfaceStrength') if selected else None})
+                      report.append({'candidate':out.name,'candidateSha256':digest,'sourceRun':os.environ['REVIEW_RUN'],'sourceRevision':os.environ['REVIEW_SHA'],'registrationKey':'Naval/'+model.stem,'variant':'mobile' if directory=='models_mobile' else 'full','decision':'NUMERIC_CANDIDATE_ONLY' if selected else 'KEEP_ORIGINAL' if diagnostic_ok else 'RENDER_OR_EVIDENCE_FAILED','actualVisualReview':False,'registered':False,'score':{k:score.get(k) for k in ('meanGain','worstGain','minSilhouetteIoU')},'rejectionReasons':rejection,'diagnosticEvidenceVerified':diagnostic_ok,'strengthsCompared':len(models),'uniqueCandidatesCompared':len(attempts),'selectedSurfaceStrength':score.get('surfaceStrength') if selected else None,'repairHistory':history,'repairStop':evidence.get('repairStop')})
                       if diagnostic_ok:
                           print('MARE_REFIT_REJECTION',out.name,json.dumps({'score':report[-1]['score'],'reasons':rejection},separators=(',',':')),flush=True)
                       print('MARE_REFIT_REVIEW_RESULT',out.name,report[-1]['decision'],flush=True)

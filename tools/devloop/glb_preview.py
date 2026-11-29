@@ -127,11 +127,13 @@ def far(glb, out):
     return out, {"px": px, "w": pw, "verdict": verdict}
 
 
-def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-essentia", alternatives=()):
+def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-essentia", alternatives=(), repair_rounds=0):
     """12각도 실물 비교. 수치 통과 후보만 등록용 보관, 탈락 사진은 진단용으로 분리한다."""
     from PIL import Image
     import numpy as np
     views = "front,side,back,left,frontLeft,frontRight,backLeft,backRight,top,highFront,highBack,lowFront"
+    if not 0 <= repair_rounds <= 3 or (repair_rounds and (not registration_evidence or len(alternatives)!=3)):
+        raise ValueError('강화 재가공은 네 강도 비교 후 최대 3회만 허용')
     if registration_evidence:
         # 기존 선박 제작 산출물의 승인 원본·등록표를 확인한다. 제작기의 원래 증빙도 보존한다.
         import glb_tool
@@ -151,8 +153,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
         parent_proof = json.loads(Path(str(a) + ".license.json").read_text(encoding="utf-8"))
         key = "Naval/" + a.stem
         row = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"][key]
-        verified = []
-        for b in candidates:
+        def verify_candidate(b):
             data = b.read_bytes()
             candidate_hash = hashlib.sha256(data).hexdigest()
             proof = json.loads(Path(str(b) + ".license.json").read_text(encoding="utf-8"))
@@ -173,7 +174,8 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
             actual = glb_tool.inspect(str(b))
             if actual["fail"] or not actual["tris"] or actual["tris"] != proof["triangles"]:
                 raise ValueError("선박 후보 메시 검사 실패")
-            verified.append((b, data, candidate_hash, proof))
+            return (b, data, candidate_hash, proof)
+        verified = [verify_candidate(b) for b in candidates]
         if len(verified) > 1:
             identities = {(p["shipBlueprintId"], p["variant"], p["cannon"], p["plating"], p["triangles"]) for _, _, _, p in verified}
             if len(identities) != 1 or {p.get("surfaceStrength") for _, _, _, p in verified} != {.45, .65, .85, 1.0}:
@@ -195,7 +197,49 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                     A.append(im.convert("RGBA"))
             attempts, best = [], None
             seen = {}
-            for index, (b, data, candidate_hash, proof) in enumerate(verified):
+            pending = list(verified)
+            repair_history = []
+            repair_stop = 'NOT_REQUESTED' if not repair_rounds else 'ROUND_LIMIT'
+            stalled = False
+            while pending or repair_rounds:
+                if not pending:
+                    if best[0][0]:
+                        repair_stop = 'QUALIFIED'; break
+                    if stalled:
+                        repair_stop = 'NO_IMPROVEMENT'; break
+                    if len(repair_history) >= repair_rounds: break
+                    _, _, _, base_hash, base_proof, _, base_rows, base_score = best
+                    causes = set()
+                    for row in base_rows:
+                        x,y=row['before'],row['after']
+                        if row['silhouetteIoU']<.97:causes.add('SILHOUETTE_CHANGED')
+                        if y['dark']>x['dark']+.035:causes.add('DARK_AREA_INCREASED')
+                        if y['bright']>x['bright']+.035:causes.add('BRIGHT_AREA_INCREASED')
+                        if y['harsh']>x['harsh']+.025:causes.add('HARSH_EDGE_INCREASED')
+                        if row['rgbDelta']>.25:causes.add('COLOR_DRIFT')
+                        if row['gain'] < -3.:causes.add('VIEW_QUALITY_LOSS')
+                    if base_score['meanGain']<.15:causes.add('LOW_MEAN_GAIN')
+                    if not causes:raise ValueError('재가공 근거 없음')
+                    if not Path(os.environ.get('MARE_REFIT_MATERIAL_CANDIDATES','/nonexistent')).is_dir():
+                        raise ValueError('재가공에 동일 검증 재질 원본 필요')
+                    round_no=len(repair_history)+1
+                    trial=Path(db)/('repair-build-%d'%round_no)
+                    cmd=[sys.executable,str(repo/'tools/mare-essentia-ship-v5.py'),'--refit-preview','--cannon',base_proof['cannon'],'--plating',str(base_proof['plating']),'--surface-strength',str(base_proof['surfaceStrength']),'--repair-round',str(round_no)]
+                    for cause in sorted(causes):cmd.extend(['--repair-cause',cause])
+                    cmd.append(base_proof['shipBlueprintId'])
+                    subprocess.run(cmd,env={**os.environ,'MARE_V5_BUILD_DIR':str(trial)},check=True,timeout=180)
+                    model=trial/('models_mobile' if base_proof['variant']=='mobile' else 'models')/(base_proof['shipBlueprintId']+'-refit-'+base_proof['cannon']+'-p'+str(base_proof['plating'])+'.glb')
+                    item=verify_candidate(model)
+                    new_proof=item[3]
+                    if any(new_proof[k]!=base_proof[k] for k in ('shipBlueprintId','variant','cannon','plating','surfaceStrength')) or new_proof.get('repairRound')!=round_no or new_proof.get('repairCauses')!=sorted(causes):raise ValueError('재가공 증빙 불일치')
+                    repair_history.append({'round':round_no,'baseCandidateSha256':base_hash,'candidateSha256':item[2],'causes':sorted(causes)})
+                    verified.append(item)
+                    if item[2] in seen:
+                        repair_history[-1]['duplicate']=True
+                        repair_stop='DUPLICATE_CANDIDATE';break
+                    pending.append(item)
+                b, data, candidate_hash, proof = pending.pop(0)
+                index=len(attempts)
                 if hashlib.sha256(b.read_bytes()).hexdigest() != candidate_hash:
                     raise ValueError("촬영 중 후보 변경")
                 if candidate_hash in seen:
@@ -215,11 +259,17 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                 attempt = {"candidateSha256": candidate_hash, "views": rows, **score}
                 if "surfaceStrength" in proof:
                     attempt["surfaceStrength"] = proof["surfaceStrength"]
+                if proof.get('repairRound',0):
+                    attempt['repairRound']=proof['repairRound'];attempt['repairCauses']=proof['repairCauses']
                 attempts.append(attempt)
                 seen[candidate_hash] = attempt
                 rank = (score["eligible"], score["meanGain"], score["worstGain"], score["minSilhouetteIoU"])
-                if best is None or rank > best[0]:
+                improved=best is None or rank > best[0]
+                if improved:
                     best = (rank, b, data, candidate_hash, proof, B, rows, score)
+                if proof.get('repairRound',0):
+                    repair_history[-1]['improved']=improved
+                    stalled=not improved
             if hashlib.sha256(a.read_bytes()).hexdigest() != source_hash or any(hashlib.sha256(p.read_bytes()).hexdigest() != h for p, _, h, _ in verified):
                 raise ValueError("촬영 중 원본·후보 변경")
             _, b, data, candidate_hash, proof, B, rows, score = best
@@ -227,7 +277,8 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
             report = {"sourceSha256": source_hash, "attempts": attempts,
                       "selected": candidate_hash if score["eligible"] else None,
                       "decision": "NUMERIC_CANDIDATE_ONLY" if score["eligible"] else "KEEP_ORIGINAL",
-                      "visualQa": "UNVERIFIED", "nativeVisualQa": "UNVERIFIED"}
+                      "visualQa": "UNVERIFIED", "nativeVisualQa": "UNVERIFIED",
+                      "repairHistory":repair_history,"repairStop":repair_stop}
             if not score["eligible"]:
                 # 실패 이유와 실제 사진을 별도 진단 폴더에 보존한다. GLB·권리 증빙·승인표는 생성 금지.
                 reasons = []
@@ -529,7 +580,8 @@ def main(argv):
                 raise ValueError("검증 보관 후보 출력 경로 필요")
             game = argv[argv.index("--game") + 1] if "--game" in argv else "roblox-games/mare-essentia"
             alternatives = [argv[i + 1] for i, v in enumerate(argv) if v == "--candidate"]
-            result = compare(glb, argv[2], o or "compare.png", registration_evidence, game, alternatives)
+            repair_rounds=int(argv[argv.index("--repair-rounds")+1]) if "--repair-rounds" in argv else 0
+            result = compare(glb, argv[2], o or "compare.png", registration_evidence, game, alternatives,repair_rounds)
         except (OSError, ValueError, KeyError, TypeError, IndexError, subprocess.SubprocessError) as exc:
             print("비교 후보 보류:", exc, file=sys.stderr)
             return 1

@@ -201,6 +201,18 @@ test('강화 등록기: 실제 GLB와 승인 원본, 개별 답 증빙이 맞을
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
 
+test('강화 선박 재가공: 기존 후보 비교 안에서 제한 반복, 승인 우회 금지', () => {
+  const preview=rd('tools/devloop/glb_preview.py'); const producer=rd('tools/mare-essentia-ship-v5.py'); const workflow=rd('.github/workflows/devloop-gates.yml');
+  assert.match(preview,/0 <= repair_rounds <= 3/);
+  assert.match(preview,/repair_stop = 'QUALIFIED'/);
+  assert.match(preview,/repair_stop = 'NO_IMPROVEMENT'/);
+  assert.match(preview,/repair_stop='DUPLICATE_CANDIDATE'/);
+  assert.match(preview,/item=verify_candidate\(model\)/);
+  assert.match(producer,/self\.shape_strength=1\.-\.16\*repair_round/);
+  assert.match(workflow,/repair_rounds = 3 if len\(labels\)==4 and os\.environ\['REVIEW_RUN'\]==os\.environ\['GITHUB_RUN_ID'\] else 0/);
+  assert.match(workflow,/registrationEligible'\] = False/);
+});
+
 test('강화 자산 실제 시각 검수: 무료 로컬 사진별 답만 허용', () => {
   const source=rd('tools/mare-essentia-upload-assets.mjs');
   const mode=source.split('const refinedReviewArg =')[1].split('// [동물 원본 시각 관찰]')[0];
