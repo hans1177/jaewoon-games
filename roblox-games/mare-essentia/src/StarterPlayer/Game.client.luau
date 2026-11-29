@@ -13692,25 +13692,40 @@ do
 				local owned = product and product.owned or 0
 				local missing = math.max(0, needed - owned)
 				step.progress = progress .. string.format(" · 보유 %d · 부족 %d", owned, missing)
+				local free = math.max(0, (ship.cargoCapacity or 0) - (ship.cargoUsed or 0))
+				-- 실제 수량별 견적 및 주문 한도 안에서 지금 구매 가능한 수량을 계산한다.
+				local canBuy = 0
+				if product and not product.lock then
+					local limit = math.min(missing, free, product.supply or math.huge, view.orderCap or 20, 20)
+					for qty = 1, limit do
+						local price = product.buyTotals and product.buyTotals[qty] or (product.buy or math.huge) * qty
+						if price > (p.coins or 0) then break end
+						canBuy = qty
+					end
+				end
 				if owned > 0 and pick.portId == here then
 					step.text, step.tab, step.page = good .. " 납품하기", "quest", nil
-				elseif missing == 0 and pick.portId and pick.portId ~= here then
+				elseif (missing == 0 or (owned > 0 and canBuy == 0)) and pick.portId and pick.portId ~= here then
 					step.text, step.tab, step.portId, step.page = port .. "으로 출항해 납품하기", "route", pick.portId, nil
+					if missing > 0 then step.progress ..= " · 먼저 " .. tostring(math.min(owned, needed)) .. "개 납품" end
 				else
 					step.text, step.tab, step.goodId, step.page = good .. " " .. tostring(missing) .. "개 확보하기", "trade", pick.goodId, nil
-					local free = math.max(0, (ship.cargoCapacity or 0) - (ship.cargoUsed or 0))
 					if free == 0 then
 						step.block = "화물칸 부족 · 다른 화물 정리"
 					elseif not product then
 						step.block = "현재 상품 정보 없음 · 교역소 확인"
 					elseif product.lock then
-						step.block = tostring(product.lock)
-					elseif (product.supply or 0) <= 0 then
+						step.block = product.lock.text or "구매 해금 조건 확인"
+						if product.lock.quest then step.block ..= " · 의뢰: " .. product.lock.quest end
+					elseif product.supply ~= nil and product.supply <= 0 then
 						step.block = "현지 재고 없음 · 산지나 다른 항구 확인"
-					elseif (product.buyTotals and product.buyTotals[1] or product.buy or 0) > (p.coins or 0) then
+					elseif canBuy == 0 then
 						step.block = "구매 자금 부족 · 코인 확보"
-					elseif free < missing then
-						step.block = string.format("화물칸 %d칸 부족 · 나누어 구매", missing - free)
+					elseif canBuy < missing then
+						step.progress ..= string.format(" · 지금 %d개 구매 가능", canBuy)
+						if free < missing then
+							step.block = string.format("화물칸 %d칸 부족 · 나누어 납품", missing - free)
+						end
 					end
 				end
 			elseif (pick.kind == "field" or pick.kind == "visit") and pick.portId and pick.portId ~= here then

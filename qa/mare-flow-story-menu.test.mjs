@@ -1553,8 +1553,13 @@ test('메뉴 열 개수가 같거나 종료된 메뉴에서는 동일 배치를 
 
 test('길잡이는 납품 실적과 목표 상품의 실제 보유량을 구분하고 막힌 조건과 상세 이동을 안내한다',()=>{
  const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
- for(const key of ['if done then return { text = "의뢰 보상 받기','g.id == pick.goodId','local owned = product and product.owned or 0','local missing = math.max(0, needed - owned)','owned > 0 and pick.portId == here','missing == 0 and pick.portId and pick.portId ~= here','product.lock','product.supply','product.buyTotals','free < missing','route.locked','route.supplies','route.coal','직접 항로 없음','site.locked','war.blocked']) assert.ok(guide.includes(key),key);
+ for(const key of ['if done then return { text = "의뢰 보상 받기','g.id == pick.goodId','local owned = product and product.owned or 0','local missing = math.max(0, needed - owned)','owned > 0 and pick.portId == here','(missing == 0 or (owned > 0 and canBuy == 0)) and pick.portId and pick.portId ~= here','product.lock','product.supply','product.buyTotals','free < missing','route.locked','route.supplies','route.coal','직접 항로 없음','site.locked','war.blocked']) assert.ok(guide.includes(key),key);
  assert.ok(!guide.includes('(ship.cargoUsed or 0) > 0 and pick.portId'));
+ assert.ok(guide.includes('product.lock.text'));
+ assert.ok(guide.includes('product.supply ~= nil and product.supply <= 0'));
+ assert.ok(guide.includes('product.buyTotals[qty]'));
+ assert.ok(view.includes('q.kind == "deliver" and q.goodId then targetGoods[q.goodId] = true'));
+ assert.ok(view.includes('g.tag ~= "" or g.owned > 0 or targetGoods[g.id]'));
  const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
  for(const key of ['H.routeDetailId = step.portId','H.selectedMapPort = step.portId','H.guideTradeGood = step.goodId','H.exploreSiteId = step.siteId','H.warDetailId = step.warId','H.questDetailId = step.quest.id']) assert.ok(nav.includes(key),key);
  assert.ok(game.includes('hallGood = H.guideTradeGood'));
@@ -1563,9 +1568,9 @@ test('길잡이는 납품 실적과 목표 상품의 실제 보유량을 구분�
  const quest=game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
  assert.ok(quest.includes('call("Claim", { questId = q.id })'));
  assert.ok(quest.includes('enabled = q.portId == view.player.portId and owned > 0'));
- for(const [amount,delivered,owned,here,expected] of [[5,0,0,false,'trade'],[5,0,1,false,'trade'],[5,2,3,false,'route'],[5,2,1,true,'quest'],[5,5,0,false,'claim']]){
+ for(const [amount,delivered,owned,here,canBuy,expected] of [[5,0,0,false,0,'trade'],[5,0,1,false,2,'trade'],[5,0,1,false,0,'route'],[5,2,3,false,0,'route'],[5,2,1,true,0,'quest'],[5,5,0,false,0,'claim']]){
   const need=Math.max(0,amount-delivered), missing=Math.max(0,need-owned);
-  const target=need===0?'claim':owned>0&&here?'quest':missing===0&&!here?'route':'trade';
+  const target=need===0?'claim':owned>0&&here?'quest':(missing===0||owned>0&&canBuy===0)&&!here?'route':'trade';
   assert.equal(target,expected);
  }
 });

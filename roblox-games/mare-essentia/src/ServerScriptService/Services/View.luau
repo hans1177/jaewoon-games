@@ -235,11 +235,16 @@ return function(D, S)
 			})
 		end
 
-		-- 이 항구에서 다루는 물건만 보인다: 특산 > 수요 > 내가 가진 것. (너무 적으면 전부)
+		-- 이 항구의 특산·수요·보유품과 실제 진행 중인 납품 목표만 표시한다.
 		do
+			local targetGoods = {}
+			for questId in state.quests.active do
+				local q = D.Quests.ById[questId]
+				if q and q.kind == "deliver" and q.goodId then targetGoods[q.goodId] = true end
+			end
 			local shown = {}
 			for _, g in view.goods do
-				if g.tag ~= "" or g.owned > 0 then
+				if g.tag ~= "" or g.owned > 0 or targetGoods[g.id] then
 					table.insert(shown, g)
 				end
 			end
