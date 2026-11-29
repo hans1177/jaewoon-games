@@ -13494,7 +13494,7 @@ do
 			end
 			local actionTab = q.starterTab or (step and step.quest and step.quest.id == q.id and step.tab)
 			if actionTab then
-				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function() openTab(actionTab) end, true)
+				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function() openTab(actionTab, nil, nil, q.starterPage) end, true)
 				go.LayoutOrder = 21
 			end
 			return card
@@ -17889,8 +17889,7 @@ function RENDERERS.quest()
 			local buttons = {}
 			if q.status == "active" then
 				table.insert(buttons, { text = "목표로 이동", color = COLORS.green, onClick = function()
-					if q.id == "intro_bank_1" then H.harborPage = "finance" end
-					openTab(q.tab or "quest")
+					openTab(q.tab or "quest", nil, nil, q.page)
 				end })
 			elseif q.status == "available" then
 				table.insert(buttons, { text = "담당자 찾아가기", color = COLORS.gold, onClick = function()
@@ -21024,7 +21023,7 @@ function render()
 			add(function()
 				local row = mkRow(content, title, sub, {{ text = if ready then "보상 받기" elseif accepted then "목표로 이동" else "의뢰 받기", color = COLORS.green, onClick = function()
 					if ready then call("Claim", { questId = q.id })
-					elseif accepted then openTab(q.starterTab or "quest")
+					elseif accepted then openTab(q.starterTab or "quest", nil, nil, q.starterPage)
 					else call("Accept", { questId = q.id }) end
 				end }}, 140)
 				row.Name = "StarterCommission"
@@ -21534,17 +21533,22 @@ function H.goAdvice(tab)
 	openTab(tab)
 end
 
-openTab = function(tabId, mapPage, facility)
+openTab = function(tabId, mapPage, facility, sectionPage)
 	-- [같은 메뉴 재진입] 이미 열린 탭이면 장부·버튼·원화를 불필요하게 다시 만들지 않는다.
 	-- 숨겨진 창 재개방·지도 페이지 변경·건물 방문·백과 연결은 기존 흐름으로 연다.
 	local origin = if facility == "은행" or facility == "상인 길드" then facility else nil
 	if main.Visible and view and not newGameMode and not H.titleMenuOpen
 		and currentTab == tabId and H.mapPage == mapPage
-		and H.visitFacility == origin and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested then
+		and H.visitFacility == origin and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested then
 		return
 	end
 	-- [시설 방문 표시] 출입 건물명은 실행 중 화면에만 사용한다. 저장 구조 변경 없음.
 	H.visitFacility = origin
+	-- 입문 목표는 기존 메뉴의 실제 조작 구역을 연다.
+	if tabId == "yard" and sectionPage == "refit" then H.yardMenuPage = "refit"
+	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
+	elseif tabId == "battle" and sectionPage == "skills" then H.battleMenuPage = "skills"
+	elseif tabId == "harbor" and sectionPage == "finance" then H.harborPage = "finance" end
 	H.bankVisitPending = origin == "은행"
 	if origin == "상인 길드" then H.marketPage = "guild" end
 	-- [교역 장부→서재] 선택한 상품의 분류는 백과 상태 변수 선언 이후,
