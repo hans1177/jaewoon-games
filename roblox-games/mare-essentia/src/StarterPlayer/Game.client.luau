@@ -1597,6 +1597,9 @@ local function mkHeader(parent, text)
 	headingWash.Parent = l
 	local pad = Instance.new("UIPadding")
 	pad.PaddingLeft = UDim.new(0, 10)
+	pad.PaddingRight = UDim.new(0, 10)
+	pad.PaddingTop = UDim.new(0, 4)
+	pad.PaddingBottom = UDim.new(0, 4)
 	pad.Parent = l
 	local ribbonEdge = Instance.new("UIStroke")
 	ribbonEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border -- 글자가 아니라 테두리에만 (기본값은 글자에 번짐)
@@ -1682,6 +1685,13 @@ H.pageDetails.AutomaticSize = Enum.AutomaticSize.None
 H.pageDetails.Position = UDim2.fromOffset(65, 33)
 H.pageDetails.Size = UDim2.new(1, -230, 0, 18)
 H.pageDetails.TextTruncate = Enum.TextTruncate.AtEnd
+H.pageDetails.TextScaled = true
+do
+	local pathSize = Instance.new("UITextSizeConstraint")
+	pathSize.MinTextSize = 15
+	pathSize.MaxTextSize = 18
+	pathSize.Parent = H.pageDetails
+end
 
 local headerLabel = Instance.new("TextLabel")
 headerLabel.BackgroundTransparency = 1
@@ -2240,7 +2250,7 @@ function H.layoutBook()
   local headerH = if status and not statusInline then 102 else 58
   local railW = if compactLandscape and rail then 112 elseif rail then math.clamp(math.floor(width * 0.19), 132, 176) else 0
   local compactLedger = compactLandscape and ledger
-  local tabH, gap = if rail and compactLandscape then 66 else 52, 6
+  local tabH, gap = if rail and compactLandscape then 80 else 52, 6
   local iconAbove = rail and compactLandscape
   local bodyX = if rail then railW + 12 else 6
   local bodyY = headerH + (if tabs and not rail then tabH + 12 else 6)
@@ -2257,7 +2267,7 @@ function H.layoutBook()
   headerLabel.TextSize = 23
   H.pageDetails.Position = UDim2.fromOffset(10, 30)
   H.pageDetails.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 20)
-  H.pageDetails.TextSize = 16
+  H.pageDetails.TextSize = 18
   H.menuStatusLabel.Visible = status
   H.menuStatusLabel.AnchorPoint = Vector2.zero
   H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -308 - recentW, 0, 7) else UDim2.fromOffset(8, 48)
@@ -2301,13 +2311,14 @@ function H.layoutBook()
         icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -16) else UDim2.new(0.5, -16, 0, 4)
       end
       if icon and caption then
-        caption.Position = if not iconAbove then UDim2.fromOffset(42, 0) else UDim2.fromOffset(3, 38)
-        caption.Size = if not iconAbove then UDim2.new(1, -48, 1, 0) else UDim2.new(1, -6, 0, 21)
+        caption.Position = if not iconAbove then UDim2.fromOffset(42, 2) else UDim2.fromOffset(5, 38)
+        caption.Size = if not iconAbove then UDim2.new(1, -52, 1, -6) else UDim2.new(1, -10, 0, 36)
         caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
         if limit then limit.MinTextSize = 15; limit.MaxTextSize = 18 end
         -- [긴 탭명] 좁은 세로 레일에서도 글자를 겹치거나 잘라내지 않는다.
         caption.TextWrapped = true
+        caption.TextTruncate = Enum.TextTruncate.None
       end
     end
   end
@@ -19339,7 +19350,7 @@ function H.renderTabs()
 		local ledger = currentTab == "trade" or currentTab == "yard" or currentTab == "route" or currentTab == "tech"
 		local compactLedger = ledger and w >= 600 and w > h and h < 440
 		local compactTabs = not compactLedger and not ledger and w >= 600 and w > h and h < 440
-		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 144, if compactTabs then 66 else 52), function()
+		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 144, if compactTabs then 80 else 52), function()
 			-- [시설 탭 정본] 모든 시설은 같은 탭 전환 함수를 사용하며 별도 전체창은 만들지 않는다.
 			openTab(id)
 		end, true)
@@ -19416,9 +19427,10 @@ function H.renderTabs()
 			if caption and caption:IsA("TextLabel") then
 				caption.Text = H.TAB_CAPTION[id] or TAB_NAME[id]
 				caption.TextColor3 = b.TextColor3
-				caption.Position = if compactTabs then UDim2.fromOffset(3, 38) else UDim2.fromOffset(42, 0)
-				caption.Size = if compactTabs then UDim2.new(1, -6, 0, 21) else UDim2.new(1, -48, 1, 0)
-				caption.TextWrapped = false
+				caption.Position = if compactTabs then UDim2.fromOffset(5, 38) else UDim2.fromOffset(42, 2)
+				caption.Size = if compactTabs then UDim2.new(1, -10, 0, 36) else UDim2.new(1, -52, 1, -6)
+				caption.TextWrapped = true
+				caption.TextTruncate = Enum.TextTruncate.None
 				caption.TextScaled = true
 				caption.TextXAlignment = if compactTabs then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
 				local textLimit = Instance.new("UITextSizeConstraint")
@@ -19451,8 +19463,8 @@ function H.renderTabs()
 		-- 색상만으로 선택 여부를 판단하지 않도록 작은 선택 표식을 함께 사용한다.
 		local marker = Instance.new("Frame")
 		marker.Name = "ActiveTabMarker"
-		marker.Size = UDim2.fromOffset(5, 5)
-		marker.Position = UDim2.new(1, -9, 0, 5)
+		marker.Size = UDim2.fromOffset(7, 7)
+		marker.Position = UDim2.new(1, -12, 0, 5)
 		marker.BorderSizePixel = 0
 		marker.BackgroundColor3 = UI_BRASS_DARK
 		marker.Rotation = 45
