@@ -1512,6 +1512,35 @@ do
 	check("동일 직책 미리보기 거절", S.Perk.stationPreview(st, "c_halley", "helm") == nil)
 end
 
+-- 추천 배치: 해전 효과 우선, 친밀도 동률 기준, 현재 배치 불변 및 확정 결과 일치.
+do
+	local st = S.State.new("england", 1700)
+	table.insert(st.companions, "c_halley")
+	table.insert(st.companions, "c_huygens")
+	table.insert(st.companions, "c_wren")
+	st.stations.helm = "c_halley"
+	st.affinity.c_halley = 100
+	st.companionDutyXp.c_huygens = 50
+	local changes, seats = S.Perk.stationPreview(st)
+	check("추천 배치 숙련 효과 우선", seats and seats.helm == "c_huygens" and seats.boatswain == "c_wren")
+	check("추천 배치 미리보기 원본 유지", st.stations.helm == "c_halley" and st.stations.boatswain == nil)
+	local before = S.Perk.fleetPassive(st)
+	local ok = S.Perk.handlers.AutoStations(st)
+	local after = S.Perk.fleetPassive(st)
+	local matched = ok and changes ~= nil
+	for station, id in seats or {} do matched = matched and st.stations[station] == id end
+	for _, change in changes or {} do
+		matched = matched and math.abs(change.before - (before[change.label] or 0)) < 0.000001 and math.abs(change.after - (after[change.label] or 0)) < 0.000001
+	end
+	check("추천 배치 확정과 미리보기 일치", matched)
+	st.companionDutyXp.c_halley = 50
+	local _, tied = S.Perk.stationPreview(st)
+	check("추천 배치 동률 친밀도 우선", tied and tied.helm == "c_halley")
+	st.affinity.c_huygens = 100
+	local _, stable = S.Perk.stationPreview(st)
+	check("추천 배치 완전 동률 기존 자리 유지", stable and stable.helm == "c_huygens")
+end
+
 -- 일반/보스 해전의 실제 서버 결과 처리: 손실 복구, 승리 숙련, 재정산 차단.
 do
 	for _, isBoss in { false, true } do
