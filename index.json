@@ -2,33 +2,59 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "46207967045",
-    "kind": "studio",
+    "runId": "46210408552",
+    "kind": "deep",
     "portBatch": null,
-    "at": "2026-11-29T01:00:48.855Z",
-    "sourceRevision": "5add182b0aa07d105ff318b46fdfec09bc8f278f",
+    "at": "2026-11-29T01:23:53.789Z",
+    "sourceRevision": "a7ab1f8a605a8cab0819cb363d0981c449165b4f",
     "captureArtifact": {
-      "name": "studio-frames-46207967045",
+      "name": "studio-frames-46210408552",
       "retentionDays": 1,
-      "runId": "46207967045"
+      "runId": "46210408552"
     },
     "result": "FAIL",
     "frames": 17,
-    "changedFrames": 0,
+    "changedFrames": 17,
     "summary": {
-      "plannedSteps": 149,
-      "completedSteps": 144,
-      "plannedClicks": 2,
-      "successfulClicks": 0,
+      "plannedSteps": 1000,
+      "completedSteps": 75,
+      "plannedClicks": 12,
+      "successfulClicks": 5,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 17,
+      "plannedFrames": 70,
       "capturedFrames": 17,
       "abortedEarly": true
     },
-    "path": "runs/46207967045"
+    "path": "runs/46210408552"
   },
-  "lastDeepAt": "2026-11-29T00:48:19.607Z",
+  "lastDeepAt": "2026-11-29T01:23:53.789Z",
   "runs": [
+    {
+      "runId": "46210408552",
+      "kind": "deep",
+      "portBatch": null,
+      "at": "2026-11-29T01:23:53.789Z",
+      "sourceRevision": "a7ab1f8a605a8cab0819cb363d0981c449165b4f",
+      "captureArtifact": {
+        "name": "studio-frames-46210408552",
+        "retentionDays": 1,
+        "runId": "46210408552"
+      },
+      "result": "FAIL",
+      "frames": 17,
+      "changedFrames": 17,
+      "summary": {
+        "plannedSteps": 1000,
+        "completedSteps": 75,
+        "plannedClicks": 12,
+        "successfulClicks": 5,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 70,
+        "capturedFrames": 17,
+        "abortedEarly": true
+      },
+      "path": "runs/46210408552"
+    },
     {
       "runId": "46207967045",
       "kind": "studio",
@@ -158,32 +184,6 @@
         "abortedEarly": true
       },
       "path": "runs/46205314470"
-    },
-    {
-      "runId": "46203818449",
-      "kind": "deep",
-      "portBatch": null,
-      "at": "2026-11-29T00:00:18.989Z",
-      "sourceRevision": "09df7dc5db8afc398966ef3664147bf82ae93eb5",
-      "captureArtifact": {
-        "name": "studio-frames-46203818449",
-        "retentionDays": 1,
-        "runId": "46203818449"
-      },
-      "result": "FAIL",
-      "frames": 9,
-      "changedFrames": 9,
-      "summary": {
-        "plannedSteps": 1000,
-        "completedSteps": 36,
-        "plannedClicks": 12,
-        "successfulClicks": 3,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 70,
-        "capturedFrames": 9,
-        "abortedEarly": true
-      },
-      "path": "runs/46203818449"
     },
     {
       "runId": "46202576515",
