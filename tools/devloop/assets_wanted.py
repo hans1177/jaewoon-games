@@ -352,7 +352,8 @@ def inspect_held_animal_glb(data):
                 or type(count) is not int or not 0 < count <= 100000 or v.get("buffer") != 0):
             raise ValueError("GLB_UNSUPPORTED_ACCESSOR")
         fmt, component = {5121: ("B", 1), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}[typ]
-        width = component * (3 if shape == "VEC3" else 1)
+        components = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}[shape]
+        width = component * components
         stride = v.get("byteStride", width)
         offset = a.get("byteOffset", 0)
         start = v.get("byteOffset", 0)
@@ -362,7 +363,7 @@ def inspect_held_animal_glb(data):
                 or start + length > buffers[0]["byteLength"]
                 or offset + (count-1)*stride + width > length):
             raise ValueError("GLB_ACCESSOR_RANGE")
-        return count, (struct.unpack_from("<" + fmt*(3 if shape == "VEC3" else 1),
+        return count, (struct.unpack_from("<" + fmt*components,
                                            binary, start+offset+i*stride) for i in range(count))
 
     triangles = inspected_vertices = 0
@@ -400,6 +401,56 @@ def inspect_held_animal_glb(data):
     if any(type(joint) is not int or not 0 <= joint < len(model.get("nodes", []))
            for skin in skins for joint in skin["joints"]):
         raise ValueError("GLB_INVALID_JOINT")
+    # 실제 스킨 인덱스와 가중치를 검사한다. 정적 메시 및 승인 상태는 변경하지 않는다.
+    checked_bindings = set()
+    skin_vertices = 0
+    for node in model.get("nodes", []):
+        if "skin" not in node:
+            continue
+        skin_index, mesh_index = node["skin"], node.get("mesh")
+        if (type(skin_index) is not int or not 0 <= skin_index < len(skins)
+                or type(mesh_index) is not int or not 0 <= mesh_index < len(model["meshes"])):
+            raise ValueError("GLB_SKIN_BINDING")
+        if (mesh_index, skin_index) in checked_bindings:
+            continue
+        checked_bindings.add((mesh_index, skin_index))
+        joints = skins[skin_index]["joints"]
+        if not joints or len(set(joints)) != len(joints):
+            raise ValueError("GLB_SKIN_JOINTS")
+        for primitive in model["meshes"][mesh_index]["primitives"]:
+            attrs = primitive["attributes"]
+            joint_sets = {key[7:] for key in attrs if key.startswith("JOINTS_")}
+            weight_sets = {key[8:] for key in attrs if key.startswith("WEIGHTS_")}
+            if ("0" not in joint_sets or joint_sets != weight_sets
+                    or len(joint_sets) > 4 or any(not re.fullmatch(r"[0-3]", key) for key in joint_sets)):
+                raise ValueError("GLB_SKIN_ATTRIBUTES")
+            count = model["accessors"][attrs["POSITION"]]["count"]
+            skin_vertices += count * len(joint_sets)
+            if skin_vertices > 1_000_000:
+                raise ValueError("GLB_SKIN_INSPECTION_LIMIT")
+            streams = []
+            for key in sorted(joint_sets):
+                ji, wi = attrs["JOINTS_" + key], attrs["WEIGHTS_" + key]
+                jc, indices = accessor(ji, {5121, 5123}, "VEC4")
+                wc, weights = accessor(wi, {5121, 5123, 5126}, "VEC4")
+                ja, wa = model["accessors"][ji], model["accessors"][wi]
+                typ = wa["componentType"]
+                if (jc != count or wc != count or ja.get("normalized", False)
+                        or bool(wa.get("normalized", False)) != (typ != 5126)):
+                    raise ValueError("GLB_SKIN_ACCESSOR_LAYOUT")
+                streams.append((indices, weights, {5121: 255, 5123: 65535, 5126: 1}[typ]))
+            for _ in range(count):
+                total = 0.0
+                for indices, weights, divisor in streams:
+                    row_j, row_w = next(indices), next(weights)
+                    if any(index >= len(joints) for index in row_j):
+                        raise ValueError("GLB_SKIN_JOINT_INDEX")
+                    if any(not math.isfinite(w) or not 0 <= w <= divisor for w in row_w):
+                        raise ValueError("GLB_SKIN_WEIGHT_VALUE")
+                    total += sum(row_w) / divisor
+                if abs(total - 1.0) > 0.01:
+                    raise ValueError("GLB_SKIN_WEIGHT_SUM")
+
     animations = model.get("animations", [])
     for clip in animations:
         channels = clip.get("channels", [])
