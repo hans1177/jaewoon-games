@@ -251,7 +251,7 @@ class Builder:
    if self.form in ('reed','outrigger','low') or stage==1:
     for side in (-1,1):
      for lev in (2,3):
-      self.path([[self.hull_cross(q,lev)[0],self.hull_cross(q,lev)[1],side*(self.hull_cross(q,lev)[2]+B*.015)] for q in Q],B*(.019+.004*stage),'rope' if self.form=='reed' else 'darkwood',8)
+      self.path([[self.hull_cross(q,lev)[0],self.hull_cross(q,lev)[1],side*(self.hull_cross(q,lev)[2]+B*.015)] for q in Q],B*(.019+.004*stage+(.010 if stage==3 else 0)),'rope' if self.form=='reed' else 'darkwood',8)
    else:
     # 곡면 외판: 구리색 선저와 철판 중단부를 구분. 포문은 덮지 않는다.
     self.role='armor'
@@ -267,7 +267,7 @@ class Builder:
        mat=('bronze' if (k+lev)%4 else 'olive') if stage==2 else ('iron' if (k+lev)%3 else 'black')
        # 기존 곡면 외판에 실제 두께와 닫힌 측면을 준다. 포문 위치는 보존.
        inner=[[x,y,z-side*B*.010] for x,y,z in corners]
-       outer=[[x,y,z+side*B*(.008 if stage==2 else .018)] for x,y,z in corners]
+       outer=[[x,y,z+side*B*(.008 if stage==2 else .026)] for x,y,z in corners]
        faces=[(0,2,1),(0,3,2),(4,5,6),(4,6,7)]
        for edge in range(4):
         nxt=(edge+1)%4;faces.extend(((edge,nxt,nxt+4),(edge,nxt+4,edge+4)))
@@ -283,7 +283,7 @@ class Builder:
           x,y,z=self.hull_cross(float(u),float(t));grid.append([x,y,side*z])
         m=len(grid)
         inner=[[x,y,z+side*B*.002] for x,y,z in grid]
-        outer=[[x,y,z+side*B*(.018 if stage==2 else .026)] for x,y,z in grid]
+        outer=[[x,y,z+side*B*(.018 if stage==2 else .034)] for x,y,z in grid]
         faces=[]
         for u in range(nu):
          for v in range(nv):
@@ -295,8 +295,12 @@ class Builder:
         if side<0:faces=[(a,c,b) for a,b,c in faces]
        self.add(inner+outer,faces,mat)
        if stage==3 and (not self.mobile or k%2==0):
-        x,y,z=self.hull_cross((qa+qb)/2,lev)
-        self.sphere([x,y+B*.009,side*(z+B*.022)],[B*.009,B*.009,B*.005],'bronze',0)
+        # 고정못은 장갑판 외측 중앙에 배치해 판 내부로 묻히지 않게 한다.
+        if refined:
+         x,y,z=self.hull_cross((qa+qb)/2,lev+.5);z=side*(z+B*.034)
+        else:
+         x,y,z=np.mean(outer,axis=0)
+        self.sphere([x,y,z+side*B*.005],[B*.012,B*.012,B*.009],'gold' if self.faction=='lost' else 'bronze',0)
     self.role='hull'
  def reed_hull(self):
   for n in range(15):
@@ -337,7 +341,7 @@ class Builder:
      else:
       # 기존 포문 중심과 개수는 그대로 두고 게임용 실루엣만 차별화한다.
       length,radius,tip,metal={
-       'culverin':(.105,.011,.008,'iron'),
+       'culverin':(.115,.016,.011,'iron'),
        'demi':(.081,.022,.017,'iron'),
        'carronade':(.051,.027,.024,'black'),
        'steam_gun':(.090,.020,.016,'bronze'),
@@ -345,7 +349,9 @@ class Builder:
       B=self.B; start=z+side*.015*B; end=z+side*length*B
       self.beam([x,y,start],[x,y,end],B*radius,metal,10,r2=B*tip)
       self.beam([x,y,end-side*B*.009],[x,y,end],B*(tip+.005),metal,10)
-      if cannon=='demi':
+      if cannon=='culverin':
+       self.beam([x,y,start+side*B*.014],[x,y,start+side*B*.026],B*.021,metal,8)
+      elif cannon=='demi':
        self.box(x,y-B*.025,start,B*.065,B*.020,B*.045,'darkwood')
       elif cannon=='carronade':
        self.box(x,y-B*.029,start,B*.070,B*.018,B*.070,'darkwood')
@@ -1140,7 +1146,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
