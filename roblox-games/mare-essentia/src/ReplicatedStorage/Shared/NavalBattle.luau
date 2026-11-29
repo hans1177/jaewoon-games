@@ -4921,7 +4921,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if finished or not folder.Parent then
 				return
 			end
-			local radius = if bossRadius then bossRadius * (if os.clock() < skillUntil.evade then 0.55 else 1) else (if os.clock() < skillUntil.evade then 11 else 20)
+			local radius = if os.clock() < skillUntil.evade then 11 else 20
+			if bossRadius then radius *= bossRadius / 20 end
 			if onLand then
 				onLand((me.pos - center).Magnitude <= radius)
 			end
@@ -6385,7 +6386,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			-- [화면 기준 조타] 카메라가 접현/침몰 시 반대쪽으로 돌아가도 스틱 우측은 화면 우측 선회.
 			local rightTurn = Vector3.new(-math.sin(me.theta), 0, math.cos(me.theta))
 			local turnSign = if rightTurn:Dot(cam.CFrame.RightVector) < -0.05 then -1 else 1
-			me.theta += steerDir * turnSign * (if now < skillUntil.evade then 2.6 else 1.5) * dt
+			me.theta += steerDir * turnSign * (if now < skillUntil.evade then 2.6 else 1.5) * dt * (if now < (me.bossConfusedUntil or 0) then -1 else 1)
 			-- [접현 돌진] 수동 조타 중에는 그 방향 우선. 자동 조타일 때만 실제 적선으로 선수를 향한다.
 			if now < skillUntil.dash and phase == "duel" and steerDir == 0 then
 				local approach = foe.pos - me.pos
@@ -6435,8 +6436,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			sailLabel.Text = if battleViewport.X < 480 then (if wf > 1.12 then "순풍" elseif wf < 0.88 then "맞바람" else "옆바람")
 				else (if wf > 1.12 then "⛵ 순풍 — 속도 증가" elseif wf < 0.88 then "⛵ 맞바람 — 속도 감소" else "⛵ 옆바람")
 			sailLabel.TextColor3 = if wf > 1.12 then Color3.fromRGB(130, 235, 150) elseif wf < 0.88 then Color3.fromRGB(240, 150, 130) else Color3.fromRGB(150, 220, 255)
+			if now < (me.bossSlowUntil or 0) then me.speed *= 0.65 end
 			if cardBusy then me.speed = 0 end
 			me.pos += forward(me.theta) * me.speed * dt
+			if rt and not rt.ended and now < (me.bossPullUntil or 0) then
+				local pull = foe.pos - me.pos
+				if pull.Magnitude > 40 then me.pos += pull.Unit * math.min(8 * dt, pull.Magnitude - 40) end
+			end
 			-- [맵 아이템] 이동 직후 충돌을 계산해 터치·키보드 모두 접근만으로 획득한다.
 			FX.itemsStep(now)
 			-- 아군 함선은 기함 옆 대형 자리를 향해 따라간다
@@ -6576,7 +6582,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 					-- 적의 포격: 낙하 지점에 붉은 원이 뜨고, 그 안에 있으면 맞는다
 					if d < 105 and now >= nextFoeFire then
-						local pattern = foe.patterns and foe.patterns[foe.bossPhase]
+						local attackPhase = foe.bossPhase
+						local pattern = foe.patterns and foe.patterns[attackPhase]
 						nextFoeFire = now + (if pattern then pattern.interval else 2.6)
 						local ringC = me.pos + forward(me.theta) * me.speed * (if pattern then pattern.lead else 0.9)
 						if pattern then
@@ -6591,6 +6598,21 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							if hit then
 								shake = 1.6
 								rtDamage(true, foeBase)
+								if pattern and not rt.ended and os.clock() >= skillUntil.guard then
+									local hitAt = os.clock()
+									if opts.bossId == "kraken" and attackPhase == 3 then
+										me.bossPullUntil = hitAt + 2
+										popText("소용돌이 끌림", Color3.fromRGB(130, 210, 255))
+									elseif opts.bossId == "kraken" and attackPhase == 4 then
+										FX.smoke(ORIGIN + me.pos + Vector3.new(0, 3, 0), 2, 3, true)
+									elseif opts.bossId == "sea_serpent" and attackPhase == 2 then
+										me.bossSlowUntil = hitAt + 2
+										popText("휘감기 · 감속", Color3.fromRGB(130, 210, 255))
+									elseif opts.bossId == "siren" and attackPhase == 2 then
+										me.bossConfusedUntil = hitAt + 2
+										popText("혼란 · 조타 반전 2초", Color3.fromRGB(255, 170, 220))
+									end
+								end
 							end
 						end, pattern and pattern.radius)
 						shoot(foe.pos, ringC, nil)
