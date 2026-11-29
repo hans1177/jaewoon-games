@@ -123,3 +123,24 @@ test('골목·광장 주민 표본은 같은 장면에서 인구에 따라 개�
   // 다른 고용·왕궁 인력의 실제 인원 제한이 아직 전체 장면에 묶여 있으므로 인구 키는 유지한다.
   assert.ok(game.includes('math.floor(sim.residents / 4)'));
 });
+
+// 실제 항만 고용과 거주민에 맞춰 기존 부두 하역 인력만 증감한다.
+test('부두 하역 인력은 기존 고용·인구·모바일 제한을 따라 개별 갱신한다', () => {
+  const from = scene.indexOf('info.refreshHarborPorters = function(nextSim)');
+  const to = scene.indexOf('-- 낚시: 부두', from);
+  assert.ok(from >= 0 && to > from);
+  const porters = scene.slice(from, to);
+  for (const token of [
+    'PortBuildings.harborVisual(lvl, nextSim and nextSim.buildings).porters',
+    '(nextSim.jobs.laborer or 0) <= 0 then porters = 0',
+    'math.floor(nextSim.residents / 5)',
+    'if touchJobs then porters = math.min(porters, 2) end',
+    'porterSlots[i] = nil',
+    'table.remove(walkers, index)',
+    'info.auditResidents({ entry })',
+    'holdProp(fig, "Cargo", pick({ "box-open", "barrel", "bag" }), 2.2)',
+    'PortHarborPorterCount',
+    'info.refreshHarborPorters(info.sim)'
+  ]) assert.ok(porters.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshHarborPorters(sim)'));
+});
