@@ -398457,11 +398457,176 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_8542d3ed1d9269f68d30e3ca",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-16002",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "5d707c296c251998e7fa3c5b75b9305e430bed36",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 16002,
+        "baseBranch": "main",
+        "headBranch": "feat/vibe-engine-v4",
+        "baseSha": "5d707c296c251998e7fa3c5b75b9305e430bed36",
+        "headSha": "e3a88c3b15965b0f926965661bcd719dbb66ad00",
+        "mergeCommitSha": "9bca2365eee808561f6d132cb42f2b428500cea0",
+        "mergedAt": "2026-11-29T05:41:30Z",
+        "authorLogin": "hans1177",
+        "titleHash": "5ca9a0a984a7277684b9d4e414a1a903fdd2e7ec2906cf1dac9b78a579a51aa5",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "feat/vibe-engine-v4",
+        "candidateSha": "e3a88c3b15965b0f926965661bcd719dbb66ad00"
+      },
+      "changeStats": {
+        "changedFileCount": 27,
+        "codingRelevantFileCount": 24,
+        "addedLineCount": 2222,
+        "deletedLineCount": 459,
+        "changedFiles": [
+          ".gitignore",
+          "AGENTS.md",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "qa/mare-houses-spread.test.mjs",
+          "qa/mare-port-identity.test.mjs",
+          "qa/mare-port-weather-season.test.mjs",
+          "qa/mare-resident-life.test.mjs",
+          "qa/vibe-engine-v4.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/GAME_CLIENT_SPLIT.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentLife.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/resident_life.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/_map.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-timelapse.json",
+          "roblox-games/mare-essentia/tools/devloop/studio_shots.py",
+          "tools/devloop/client_sections.py",
+          "tools/devloop/console_noise.txt",
+          "tools/devloop/daily_summary.py",
+          "tools/devloop/pin_doctor.py",
+          "tools/devloop/restack.py",
+          "tools/devloop/studio_pick.py",
+          "tools/devloop/studio_queue.py",
+          "tools/devloop/studio_report.py",
+          "tools/devloop/verify_ledger.py"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "qa/mare-houses-spread.test.mjs",
+          "qa/mare-port-identity.test.mjs",
+          "qa/mare-port-weather-season.test.mjs",
+          "qa/mare-resident-life.test.mjs",
+          "qa/vibe-engine-v4.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentLife.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/resident_life.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/_map.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-timelapse.json",
+          "roblox-games/mare-essentia/tools/devloop/studio_shots.py",
+          "tools/devloop/client_sections.py",
+          "tools/devloop/console_noise.txt",
+          "tools/devloop/daily_summary.py",
+          "tools/devloop/pin_doctor.py",
+          "tools/devloop/restack.py",
+          "tools/devloop/studio_pick.py",
+          "tools/devloop/studio_queue.py",
+          "tools/devloop/studio_report.py",
+          "tools/devloop/verify_ledger.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:16002",
+        "merge-commit:9bca2365eee808561f6d132cb42f2b428500cea0",
+        "base-main:5d707c296c251998e7fa3c5b75b9305e430bed36"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3114
+    "total": 3115
   }
 }
