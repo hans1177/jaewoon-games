@@ -9997,19 +9997,37 @@ function FieldScene.start(opts)
 					local dir = cast.dir
 					e.holdUntil = math.max(e.holdUntil or 0, now + 0.5)
 					local hitDone = false
-					local start = e.model:GetPivot()
+					-- 예고한 경로에서만 돌진한다. 예고 중 위치가 바뀌거나 지형에 막히면 공격을 중단한다.
+					if not cast.path or #cast.path < 2 or (e.root.Position - cast.path[1]).Magnitude > 2 then return end
 					local t0 = os.clock()
 					sfx("sfx_event_danger", 0.6, 0.8)
 					task.spawn(function()
-						while not finished and e.root.Parent and not e.ac.dead and os.clock() - t0 < 0.45 do
-							local k = (os.clock() - t0) / 0.45
-							local pos = start.Position + dir * cast.length * k
-							e.model:PivotTo(CFrame.lookAt(pos, pos + dir))
+						local previous = e.root.Position
+						local rootToPivot = e.root.CFrame:ToObjectSpace(e.model:GetPivot())
+						local lastIndex = 1
+						while not finished and e.root.Parent and not e.ac.dead and e.ac.stagger <= 0 do
+							local k = math.clamp((os.clock() - t0) / 0.45, 0, 1)
+							local step = 1 + k * (#cast.path - 1)
+							local index = math.min(#cast.path - 1, math.floor(step))
+							-- 낮은 프레임에서도 중간 지점과 벽 검사를 건너뛰지 않는다.
+							for i = lastIndex + 1, index do
+								local segment = cast.path[i] - previous
+								if workspace:Raycast(previous, segment, cast.obstacle) then return end
+								previous = cast.path[i]
+							end
+							lastIndex = index
+							local pos = cast.path[index]:Lerp(cast.path[index + 1], step - index)
+							if (pos - previous).Magnitude > 0.001 and workspace:Raycast(previous, pos - previous, cast.obstacle) then break end
+							e.model:PivotTo(CFrame.lookAt(pos, pos + dir) * rootToPivot)
+							e.groundY = pos.Y
+							previous = pos
 							local _, h = char3()
-							if not hitDone and h and ((h.Position - e.root.Position) * Vector3.new(1, 0, 1)).Magnitude < 5 then
+							if not hitDone and h and ((h.Position - e.root.Position) * Vector3.new(1, 0, 1)).Magnitude < 5
+								and math.abs(h.Position.Y - e.root.Position.Y) < 6 then
 								hitDone = true
 								hurtPlayerBy(dmg * 1.2)
 							end
+							if k >= 1 then break end
 							RunService.Heartbeat:Wait()
 						end
 					end)
@@ -10084,10 +10102,32 @@ function FieldScene.start(opts)
 				local to = (hrp.Position - e.root.Position) * Vector3.new(1, 0, 1)
 				c.dir = if to.Magnitude > 0.1 then to.Unit else e.root.CFrame.LookVector
 				c.length = math.clamp(to.Magnitude + 6, 12, 34)
-				for along = 0, c.length, 5 do
-					groundRing(origin + c.dir * along, 5, sk.warn)
+				-- 기존 지형/맵 경계와 동일한 좌표에서 예고 경로를 확정한다.
+				c.obstacle = RaycastParams.new()
+				c.obstacle.FilterType = Enum.RaycastFilterType.Exclude
+				c.obstacle.FilterDescendantsInstances = { e.model, player.Character }
+				c.obstacle.RespectCanCollide = true
+				local surface = RaycastParams.new()
+				surface.FilterType = Enum.RaycastFilterType.Include
+				surface.FilterDescendantsInstances = groundRay.FilterDescendantsInstances
+				surface.IgnoreWater = false
+				c.path = { e.root.Position }
+				local steps = math.ceil(c.length / 2)
+				for i = 1, steps do
+					local at = c.path[1] + c.dir * (c.length * i / steps)
+					if math.abs(at.X - ORIGIN.X) >= half - 8 or math.abs(at.Z - ORIGIN.Z) >= half - 8 then break end
+					local floor = workspace:Raycast(Vector3.new(at.X, ORIGIN.Y + 100, at.Z), Vector3.new(0, -140, 0), surface)
+					if not floor or floor.Material == Enum.Material.Water or floor.Normal.Y <= 0.45 then break end
+					at = Vector3.new(at.X, floor.Position.Y + (e.groundOffset or 0), at.Z)
+					local previous = c.path[#c.path]
+					if math.abs(at.Y - previous.Y) > 3 or workspace:Raycast(previous, at - previous, c.obstacle) then break end
+					table.insert(c.path, at)
 				end
-				groundRing(origin + c.dir * c.length, 5, sk.warn)
+				for i, at in c.path do
+					if i == 1 or i == #c.path or i % 2 == 0 then
+						groundRing(at - Vector3.new(0, e.groundOffset or 0, 0), 5, sk.warn)
+					end
+				end
 			end
 			e.bossCast = c
 			pl.nextEnemyTurnAt = math.max(pl.nextEnemyTurnAt or 0, now + sk.warn + 0.2)
