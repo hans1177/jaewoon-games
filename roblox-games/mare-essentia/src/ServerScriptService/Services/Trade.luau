@@ -372,6 +372,8 @@ return function(D: any, S: any)
 		-- [1판 승부 · 2026-11-29 오너: "1판으로, 3판 말고"] 이기면 4~12% 할인, 지면 정가.
 		if pct > 0 then
 			h.deal = { goodId = pend.goodId, mult = 1 - pct / 100 }
+			local intro = state.quests.active.intro_haggle_1
+			if intro then intro.delivered = 1 end
 			return true, string.format("흥정 성공! %s 다음 구매가 %d%% 싸져요", name, pct)
 		end
 		return false, "정가대로 사요 (손해는 없어요)"
