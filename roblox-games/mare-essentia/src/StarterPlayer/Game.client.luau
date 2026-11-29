@@ -18245,6 +18245,8 @@ syncScene = function()
 				if sceneCtl.refreshPlazaResidents then sceneCtl.refreshPlazaResidents(sim) end
 				if sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
 				if sceneCtl.refreshScheduledResidents then sceneCtl.refreshScheduledResidents(sim) end
+				if sceneCtl.refreshSpecialistResidents then sceneCtl.refreshSpecialistResidents(sim) end
+				if sceneCtl.refreshRoyalResidents then sceneCtl.refreshRoyalResidents(sim) end
 			end
 		end)
 		H.portBuilding = false

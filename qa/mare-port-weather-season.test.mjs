@@ -166,3 +166,17 @@ test('출퇴근 주민은 최신 고용에 따라 해당 직업 슬롯만 갱신
   ]) assert.ok(roster.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshScheduledResidents(sim)'));
 });
+
+// 기존 전문 직업 및 궁정 인력 슬롯의 개별 갱신 연결을 유지한다.
+test('specialist and royal resident refresh uses existing scene and route audit', () => {
+  for (const name of ['Specialist', 'Royal']) {
+    assert.ok(scene.includes('info.refresh' + name + 'Residents = function(nextSim)'));
+    assert.ok(scene.includes('info.refresh' + name + 'Residents(info.sim)'));
+    assert.ok(game.includes('sceneCtl.refresh' + name + 'Residents(sim)'));
+  }
+  assert.ok(scene.includes('specialistSlots[id] = nil'));
+  assert.ok(scene.includes('royalSlots[id] = nil'));
+  assert.ok(scene.includes('PortBuildings.royalPopulation(nextSim and nextSim.residents, nextSim and nextSim.prosperity, palaceTier)'));
+  assert.ok(scene.includes('then 6 else 12'));
+  assert.ok(scene.includes('info.auditResidents({ entry })'));
+});

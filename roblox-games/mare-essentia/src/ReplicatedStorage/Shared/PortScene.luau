@@ -3335,9 +3335,13 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		end
 		-- 세계경제는 기존 9개 고용 직군을 그대로 계산한다. 그 아래 세부 직업은 실제 작업장,
 		-- 생산품·경제 시설·발전도를 만족할 때만 생기며 경제 수치/저장에는 관여하지 않는다.
-		local stock = (info.sim and info.sim.buildings) or {}
+		local specialistSlots = {}
+		local lastSpecialistSettled
+		info.refreshSpecialistResidents = function(nextSim)
+		local stock = (nextSim and nextSim.buildings) or {}
+		local employment = nextSim and nextSim.jobs or jobs
 		local function built(id, stage)
-			return lvl >= stage and (if info.sim then (stock[id] or 0) >= 1 else true)
+			return lvl >= stage and (if nextSim then (stock[id] or 0) >= 1 else true)
 		end
 		-- [방문 건물 재배치에 맞춘 전문 인력] 기존 고용 숫자·직무는 그대로 두고 직업 장소만 이동한다.
 		local scholar = folder:GetAttribute("CityFacilityPosition_tech")
@@ -3357,18 +3361,47 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			{ name = "서기관", job = "clerk", group = "official", need = built("hall", 3), at = clerkAt, prop = { "Interior", "bookcaseclosed", 3.8 }, work = { "seal", "write", "count", "read", "inspect", "ledger" }, rest = { "talk", "listen", "yawn" }, color = C(91, 89, 131) },
 			{ name = "은행원", job = "banker", group = "merchant", need = lvl >= 4 and built("market", 2) and table.find(info.facilities or {}, "bank") ~= nil, at = bankerAt, prop = { "Cargo", "gold-bars", 2.1 }, work = { "count", "seal", "write", "bargain", "offer", "ledger" }, rest = { "talk", "read", "gossip" }, color = C(105, 75, 119) },
 		}
-		local specialistLimit = if info.sim then math.clamp(math.floor((info.sim.residents or 0) / 10), 0, 7) else lvl + 1
-		local specialistCount = 0
+		local specialistLimit = if nextSim then math.clamp(math.floor((nextSim.residents or 0) / 10), 0, 7) else lvl + 1
+		local wanted, specialistCount = {}, 0
 		for _, job in ipairs(available) do
 			if specialistCount >= specialistLimit then break end
-			if job.need and (jobs[job.group] or 0) > 0 then
+			if job.need and (employment[job.group] or 0) > 0 then
 				specialistCount += 1
+				wanted[job.job] = specialistCount
+			end
+		end
+		for id, slot in specialistSlots do
+			if not wanted[id] then
+				if slot.entry then
+					local index = table.find(walkers, slot.entry)
+					if index then table.remove(walkers, index) end
+					if slot.entry.model.Parent then slot.entry.model:Destroy() end
+				end
+				if slot.prop and slot.prop.Parent then slot.prop:Destroy() end
+				specialistSlots[id] = nil
+			end
+		end
+		local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+		for _, job in ipairs(available) do
+			local slot = specialistSlots[job.job]
+			if wanted[job.job] and (not slot or (settled and lastSpecialistSettled == false and (not slot.entry or not slot.entry.model.Parent))) then
+				if slot and slot.entry then
+					local index = table.find(walkers, slot.entry)
+					if index then table.remove(walkers, index) end
+				end
+				local specialistCount = wanted[job.job]
 				local spec = { role = if job.group == "official" then "Mage" else "Barbarian", profession = job.job,
 					workKinds = job.work, leisureKinds = job.rest, hat = if job.group == "farmer" then "straw" else "cap" }
 				local palette = o.coats or { C(160, 130, 100) }
 				spec.coat = palette[(specialistCount - 1) % #palette + 1]:Lerp(job.color, 0.52)
-				importedModel(folder, job.prop[1], job.prop[2], job.at + Vector3.new(0, 0, -3), job.prop[3], false)
+				local prop = slot and slot.prop
+				if not prop or not prop.Parent then
+					prop = importedModel(folder, job.prop[1], job.prop[2], job.at + Vector3.new(0, 0, -3), job.prop[3], false)
+				end
 				local fig = stay(job.at + Vector3.new(0, 0, 4.5), job.at, job.work[1], spec)
+				local entry = fig and walkers[#walkers]
+				if entry and entry.model ~= fig then entry = nil end
+				specialistSlots[job.job] = { entry = entry, prop = prop }
 				if fig then
 					fig:SetAttribute("Job", job.job)
 					fig:SetAttribute("Workplace", job.name)
@@ -3393,8 +3426,27 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						label.Parent = bb
 					end
 				end
+				if entry and info.auditResidents then
+					local ok, err = info.auditResidents({ entry })
+					if not ok then
+						local index = table.find(walkers, entry)
+						if index then table.remove(walkers, index) end
+						if entry.model.Parent then entry.model:Destroy() end
+						if prop and prop.Parent then prop:Destroy() end
+						specialistSlots[job.job] = nil
+						error(err)
+					end
+				end
 			end
 		end
+		lastSpecialistSettled = settled
+		local visible = 0
+		for _, slot in specialistSlots do
+			if slot.entry and slot.entry.model.Parent then visible += 1 end
+		end
+		folder:SetAttribute("PortSpecialistResidentCount", visible)
+		end
+		info.refreshSpecialistResidents(info.sim)
 	end
 end
 
@@ -8170,8 +8222,8 @@ function PortScene.build(info, onFacility)
 			if hallPieces > 0 then math.max(36, hallTop * 0.82) else tall * 0.78)
 		prompt(folder, Vector3.new(frontX + 9, 3, 0), palaceTitle, "알현하기", "harbor", onFacility)
 		-- [궁정 인력] 실제 거주자·번영도·궁정 등급만 읽는다. 경제 직군/거주자/저장 키를 추가하지 않는다.
-		local courtStaff = PortBuildings.royalPopulation(info.sim and info.sim.residents, info.sim and info.sim.prosperity, palaceTier)
-		palaceCourt = { front = frontX, name = courtStyle, tint = roofColor, subjects = courtStaff }
+		do
+		palaceCourt = { front = frontX, name = courtStyle, tint = roofColor, subjects = 0 }
 		local royalClothes = if korean then OUTFIT.korea else (OUTFIT[currentKey] or OUTFIT.brick)
 		local royalPosts = {
 			gate = Vector3.new(frontX + 11, 0, 0),
@@ -8197,18 +8249,46 @@ function PortScene.build(info, onFacility)
 			{ name = "왕실 기록관", job = "royal_archivist", tier = 5, post = "library", dz = -9, role = "Mage", work = { "read", "write", "count" }, rest = { "talk", "listen" }, tint = C(87, 108, 111) },
 			{ name = "궁정 의전관", job = "royal_court_officer", tier = 5, post = "entrance", dz = -17, role = "Rogue", work = { "point", "salute", "inspect" }, rest = { "talk", "look" }, tint = C(138, 111, 90) },
 		}
-		local courtVisible = 0
+		local royalSlots = {}
+		local lastRoyalSettled
 		local visibleCap = if game:GetService("UserInputService").TouchEnabled then 6 else 12
+		info.refreshRoyalResidents = function(nextSim)
+		local courtStaff = PortBuildings.royalPopulation(nextSim and nextSim.residents, nextSim and nextSim.prosperity, palaceTier)
+		palaceCourt.subjects = courtStaff
+		local wanted, desired = {}, 0
 		for _, spec in ipairs(royalRoles) do
-			if courtVisible >= math.min(courtStaff, visibleCap) then break end
+			if desired >= math.min(courtStaff, visibleCap) then break end
 			if palaceTier >= spec.tier then
+				wanted[spec.job] = desired
+				desired += 1
+			end
+		end
+		for id, entry in royalSlots do
+			if wanted[id] == nil then
+				if entry then
+					local index = table.find(walkers, entry)
+					if index then table.remove(walkers, index) end
+					if entry.model.Parent then entry.model:Destroy() end
+				end
+				royalSlots[id] = nil
+			end
+		end
+		local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+		for _, spec in ipairs(royalRoles) do
+			local entry = royalSlots[spec.job]
+			if wanted[spec.job] ~= nil and (entry == nil or (settled and lastRoyalSettled == false and (not entry or not entry.model.Parent))) then
+				if entry then
+					local index = table.find(walkers, entry)
+					if index then table.remove(walkers, index) end
+				end
+				local courtVisible = wanted[spec.job]
 				local pos = royalPosts[spec.post] + Vector3.new(0, 0, spec.dz)
 				local coat = (royalClothes.coats and royalClothes.coats[(courtVisible % #royalClothes.coats) + 1] or C(200, 196, 186)):Lerp(spec.tint, 0.6)
 				local figure = villager(folder, pos, faceTo(pos, Vector3.new(facadeX, 0, 0)), coat, rng, spec.role, true, {
 					year = info.year or currentYear, profession = spec.job, hat = royalClothes.hat,
 				})
+				royalSlots[spec.job] = false
 				if figure then
-					courtVisible += 1
 					figure.Name = "RoyalStaff_" .. spec.job
 					figure:SetAttribute("Job", spec.job)
 					figure:SetAttribute("Workplace", spec.name)
@@ -8232,17 +8312,37 @@ function PortScene.build(info, onFacility)
 						title.TextStrokeTransparency = 0.4
 						title.Parent = label
 					end
-					table.insert(walkers, { model = figure, base = figure:GetPivot(), mode = "stay", kind = spec.work[1],
+					local entry = { model = figure, base = figure:GetPivot(), mode = "stay", kind = spec.work[1],
 						phase = rng:NextNumber(0, 10), job = spec.job, workKinds = spec.work,
-						tradeKinds = spec.work, leisureKinds = spec.rest, royalDuty = true, nightKinds = spec.night })
+						tradeKinds = spec.work, leisureKinds = spec.rest, royalDuty = true, nightKinds = spec.night }
+					table.insert(walkers, entry)
+					royalSlots[spec.job] = entry
+					if info.auditResidents then
+						local ok, err = info.auditResidents({ entry })
+						if not ok then
+							local index = table.find(walkers, entry)
+							if index then table.remove(walkers, index) end
+							if entry.model.Parent then entry.model:Destroy() end
+							royalSlots[spec.job] = nil
+							error(err)
+						end
+					end
 				end
 			end
 		end
+		lastRoyalSettled = settled
+		local courtVisible = 0
+		for _, entry in royalSlots do
+			if entry and entry.model.Parent then courtVisible += 1 end
+		end
 		folder:SetAttribute("RoyalCourtVisible", courtVisible)
+		folder:SetAttribute("RoyalCourtPopulation", courtStaff)
+		end
+		info.refreshRoyalResidents(info.sim)
+		end
 		folder:SetAttribute("RoyalDistrictStyle", courtStyle)
 		folder:SetAttribute("RoyalDistrictWidth", math.floor(wide))
 		folder:SetAttribute("RoyalDistrictTier", palaceTier)
-		folder:SetAttribute("RoyalCourtPopulation", courtStaff)
 		-- [왕궁 경기병 2명] 이미 등록된 말 모델을 이용해 기마 경호 실루엣을 만든다.
 		-- 두 명은 지역별 복색의 순수 연출 근위대이며 세계경제 인구·군사 유닛·저장값에는 포함되지 않는다.
 		local cavalryTitle = if korean then "조선 기마 근위" elseif key == "japan" then "성곽 기마 호위"
@@ -10660,6 +10760,8 @@ function PortScene.build(info, onFacility)
 	controls.refreshPlazaResidents = info.refreshPlazaResidents
 	controls.refreshHarborPorters = info.refreshHarborPorters
 	controls.refreshScheduledResidents = info.refreshScheduledResidents
+	controls.refreshSpecialistResidents = info.refreshSpecialistResidents
+	controls.refreshRoyalResidents = info.refreshRoyalResidents
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
