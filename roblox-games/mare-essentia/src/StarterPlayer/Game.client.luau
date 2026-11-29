@@ -3093,6 +3093,14 @@ do
 		end
 		-- [교역소 프롤로그 이동] 서버의 원문을 변경하지 않고 저널 이야기 기록에 보존한다.
 		head("이야기 기록")
+		-- [소설처럼 읽기 · 2026-11-29 오너: "저널에서 퀘스트 줄거리를 소설처럼"] 끝낸 의뢰를 장별 이야기로 이어 읽는다.
+		do
+			local readBtn = mkButton(body, "📖 지금까지의 이야기 · 소설처럼 읽기", COLORS.brown, UDim2.new(1, -8, 0, 52), function()
+				close()
+				if H.openStoryBook then H.openStoryBook() end
+			end, true)
+			readBtn.LayoutOrder = nxt()
+		end
 		if view.prologue then
 			goal("프롤로그 · " .. tostring(view.prologue.title or "첫 항해"), tostring(view.prologue.text or ""), nil)
 		end
@@ -3127,6 +3135,190 @@ do
 		Sfx.play("sfx_click")
 		H.openJournal()
 	end)
+
+	-- [이야기책] 끝낸 의뢰의 사연·내 선택·결말을 장별로 묶어 한 편의 소설처럼 보여 준다.
+	-- 원문은 공용 퀘스트 데이터(Quests.Story)를 그대로 쓰고 서버 상태는 끝낸 목록·선택 기록만 읽는다.
+	function H.openStoryBook()
+		if not view or not view.quests then return end
+		local pg = player:WaitForChild("PlayerGui")
+		local old = pg:FindFirstChild("StoryBook")
+		if old then old:Destroy() end
+		local okQ, QD = pcall(function() return require(Shared:WaitForChild("Quests")) end)
+		local okP, PD = pcall(function() return require(Shared:WaitForChild("Ports")) end)
+		if not okQ or not okP then return end
+		local orderOf = {}
+		for i, q in QD.Quests do orderOf[q.id] = i end
+		local function esc(t)
+			return (string.gsub(string.gsub(string.gsub(tostring(t or ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"))
+		end
+		local STRAND = { main = "주요 이야기", companion = "동료와의 이야기", history = "역사의 현장", person = "사람들의 이야기" }
+		local groups, byTitle = {}, {}
+		for _, d in view.quests.done or {} do
+			local q = QD.ById[d.id]
+			if q then
+				local title = q.chapter or (if string.sub(q.id, 1, 3) == "pr_" then "서막 · 첫 항해" else nil)
+					or (q.strand and STRAND[q.strand]) or "항해 일지"
+				local g = byTitle[title]
+				if not g then
+					g = { title = title, items = {}, first = math.huge }
+					byTitle[title] = g
+					table.insert(groups, g)
+				end
+				table.insert(g.items, q)
+				g.first = math.min(g.first, orderOf[q.id] or math.huge)
+			end
+		end
+		table.sort(groups, function(a, b) return a.first < b.first end)
+		for _, g in groups do table.sort(g.items, function(a, b) return (orderOf[a.id] or 0) < (orderOf[b.id] or 0) end) end
+		local picks = view.quests.choices or {}
+		local function chapterText(g)
+			local parts = { string.format('<font size="30"><b>%s</b></font>', esc(g.title)), "" }
+			for i, q in g.items do
+				local good = q.goodId and PD.Goods[q.goodId]
+				local port = q.portId and PD.Ports[q.portId]
+				local okS, hook, ending = pcall(QD.Story, q, good and good.name, port and port.name)
+				table.insert(parts, string.format('<font size="22"><b>%d. %s</b></font>', i, esc(q.name)))
+				if okS and hook and hook ~= "" then table.insert(parts, esc((string.gsub(hook, "^제%d+장%. ", "")))) end
+				if q.kind == "choice" and q.choices then
+					local key = q.choiceKey or q.id
+					for _, c in q.choices do
+						if picks[key] == c.value then
+							table.insert(parts, string.format('<i><font color="#7a4a1c">▶ 나의 선택 — %s.%s</font></i>', esc(c.label),
+								if c.result then " " .. esc(c.result) else ""))
+						end
+					end
+				end
+				if okS and ending and ending ~= "" then table.insert(parts, string.format('<font color="#5a4a3a">%s</font>', esc(ending))) end
+				table.insert(parts, '<font color="#b08a50">　　　✦　✦　✦</font>')
+			end
+			return table.concat(parts, "\n\n")
+		end
+		local g = overlayGui("StoryBook", 58)
+		local dim = Instance.new("TextButton")
+		dim.Size = UDim2.fromScale(1, 1)
+		dim.BackgroundColor3 = Color3.new(0, 0, 0)
+		dim.BackgroundTransparency = 0.45
+		dim.Text = ""
+		dim.AutoButtonColor = false
+		dim.Parent = g
+		local book = Instance.new("Frame")
+		book.Name = "Book"
+		book.AnchorPoint = Vector2.new(0.5, 0.5)
+		book.Position = UDim2.fromScale(0.5, 0.5)
+		book.Size = UDim2.fromScale(0.94, 0.94)
+		book.BackgroundColor3 = Color3.fromRGB(244, 232, 204)
+		book.BorderSizePixel = 0
+		book.Parent = g
+		corner(book, 12)
+		local bl = Instance.new("UISizeConstraint")
+		bl.MaxSize = Vector2.new(980, 720)
+		bl.Parent = book
+		local bs = Instance.new("UIStroke")
+		bs.Color = Color3.fromRGB(122, 84, 44)
+		bs.Thickness = 4
+		bs.Parent = book
+		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
+		local narrow = vp.X < 720
+		local head = mkLabel(book, "지금까지의 이야기", 24, COLORS.ink, true)
+		head.Position = UDim2.fromOffset(18, 10)
+		head.Size = UDim2.new(1, -140, 0, 40)
+		head.AutomaticSize = Enum.AutomaticSize.None
+		local closeBtn = mkButton(book, "덮기", COLORS.gold, UDim2.fromOffset(96, 42), function() g:Destroy() end, true)
+		closeBtn.AnchorPoint = Vector2.new(1, 0)
+		closeBtn.Position = UDim2.new(1, -12, 0, 8)
+		if #groups == 0 then
+			local empty = mkLabel(book, "아직 끝낸 의뢰가 없어요. 의뢰를 끝내면 이야기가 이 책에 한 장씩 쌓여요.", 20, COLORS.muted, false)
+			empty.Position = UDim2.fromOffset(24, 70)
+			empty.Size = UDim2.new(1, -48, 0, 80)
+			empty.TextWrapped = true
+			return
+		end
+		-- 목차(왼쪽, 좁은 화면은 위쪽 가로 줄)
+		local toc = Instance.new("ScrollingFrame")
+		toc.Name = "Contents"
+		toc.BackgroundTransparency = 1
+		toc.BorderSizePixel = 0
+		toc.ScrollBarThickness = 4
+		toc.AutomaticCanvasSize = if narrow then Enum.AutomaticSize.X else Enum.AutomaticSize.Y
+		toc.CanvasSize = UDim2.new()
+		toc.ScrollingDirection = if narrow then Enum.ScrollingDirection.X else Enum.ScrollingDirection.Y
+		toc.Position = UDim2.fromOffset(14, 58)
+		toc.Size = if narrow then UDim2.new(1, -28, 0, 50) else UDim2.new(0, 230, 1, -72)
+		toc.Parent = book
+		local tl = Instance.new("UIListLayout")
+		tl.FillDirection = if narrow then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+		tl.Padding = UDim.new(0, 6)
+		tl.SortOrder = Enum.SortOrder.LayoutOrder
+		tl.Parent = toc
+		local page = Instance.new("ScrollingFrame")
+		page.Name = "Page"
+		page.BackgroundColor3 = Color3.fromRGB(250, 243, 226)
+		page.BorderSizePixel = 0
+		page.ScrollBarThickness = 6
+		page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		page.CanvasSize = UDim2.new()
+		page.Position = if narrow then UDim2.fromOffset(14, 116) else UDim2.fromOffset(256, 58)
+		page.Size = if narrow then UDim2.new(1, -28, 1, -176) else UDim2.new(1, -270, 1, -124)
+		page.Parent = book
+		corner(page, 8)
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 22), UDim.new(0, 22)
+		pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 18), UDim.new(0, 24)
+		pad.Parent = page
+		local text = Instance.new("TextLabel")
+		text.Name = "StoryText"
+		text.BackgroundTransparency = 1
+		text.RichText = true
+		text.TextWrapped = true
+		text.TextXAlignment = Enum.TextXAlignment.Left
+		text.TextYAlignment = Enum.TextYAlignment.Top
+		text.Font = Enum.Font.Gotham
+		text.TextSize = if narrow then 18 else 20
+		text.LineHeight = 1.35
+		text.TextColor3 = Color3.fromRGB(46, 34, 22)
+		text.Size = UDim2.new(1, 0, 0, 0)
+		text.AutomaticSize = Enum.AutomaticSize.Y
+		text.Parent = page
+		local current = 1
+		local tocButtons = {}
+		local prev, nextB
+		local function showChapter(i)
+			current = math.clamp(i, 1, #groups)
+			text.Text = chapterText(groups[current])
+			page.CanvasPosition = Vector2.zero
+			for k, b in tocButtons do
+				b.BackgroundColor3 = if k == current then Color3.fromRGB(122, 84, 44) else Color3.fromRGB(214, 190, 150)
+				b.TextColor3 = if k == current then Color3.fromRGB(255, 240, 210) else COLORS.ink
+			end
+			if prev then prev.Visible = current > 1 end
+			if nextB then nextB.Visible = current < #groups end
+			Sfx.play("sfx_card_page", 0.3, 1)
+		end
+		for i, grp in groups do
+			local b = Instance.new("TextButton")
+			b.Name = "Chapter" .. i
+			b.LayoutOrder = i
+			b.Size = if narrow then UDim2.fromOffset(170, 44) else UDim2.new(1, -8, 0, 46)
+			b.Font = Enum.Font.GothamBold
+			b.TextSize = 15
+			b.TextWrapped = true
+			b.TextTruncate = Enum.TextTruncate.AtEnd
+			b.Text = string.format("%s  (%d)", grp.title, #grp.items)
+			b.AutoButtonColor = true
+			b.BorderSizePixel = 0
+			b.Parent = toc
+			corner(b, 6)
+			b.Activated:Connect(function() showChapter(i) end)
+			tocButtons[i] = b
+		end
+		prev = mkButton(book, "◀ 이전 장", COLORS.grey, UDim2.fromOffset(130, 44), function() showChapter(current - 1) end, true)
+		prev.AnchorPoint = Vector2.new(0, 1)
+		prev.Position = if narrow then UDim2.new(0, 14, 1, -10) else UDim2.new(0, 256, 1, -12)
+		nextB = mkButton(book, "다음 장 ▶", COLORS.brown, UDim2.fromOffset(130, 44), function() showChapter(current + 1) end, true)
+		nextB.AnchorPoint = Vector2.new(1, 1)
+		nextB.Position = UDim2.new(1, -14, 1, -12)
+		showChapter(1)
+	end
 end
 
 -- 개인 카드 창: 내가 가진 카드(주인공·동료·지식·유물·동물·우군·배)와 지도자 능력을 보여 준다 (오른쪽 위 버튼)
@@ -21295,6 +21487,15 @@ task.spawn(function()
 		if workspace:GetAttribute("DevCall") == "Hall" then
 			workspace:SetAttribute("DevCall", nil)
 			openTab("trade")
+		end
+		if workspace:GetAttribute("DevCall") == "StoryBookSample" and H.openStoryBook and view and view.quests then
+			-- 개발 캡처용: 화면 표시만 제1장 의뢰를 끝낸 것처럼 바꿔 이야기책을 연다(저장·서버 변경 없음)
+			workspace:SetAttribute("DevCall", nil)
+			local real, realChoices = view.quests.done, view.quests.choices
+			view.quests.done = { { id = "ch1_1" }, { id = "ch1_2" }, { id = "ch1_3" }, { id = "ch1_4" }, { id = "ch1_5b" }, { id = "ch2_1" } }
+			view.quests.choices = { ch1_captain = "crew" }
+			pcall(H.openStoryBook)
+			view.quests.done, view.quests.choices = real, realChoices
 		end
 		local dc = workspace:GetAttribute("DevCall")
 		if type(dc) == "string" and dc:sub(1, 4) == "Tab:" then
