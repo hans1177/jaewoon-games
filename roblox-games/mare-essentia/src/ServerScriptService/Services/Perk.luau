@@ -99,6 +99,19 @@ return function(D, S)
 		end
 	end
 
+	-- 기존 보정의 단일 계산 경로: 능력치 집계와 동료 상세가 같은 값을 읽는다.
+	local function companionPerk(state, id)
+		local companion = Sp.CompanionById[id]
+		if not companion then return nil end
+		local seat = nil
+		for stId, who in state.stations do
+			if who == id then seat = stId end
+		end
+		local fit = if seat ~= nil and seat == Sp.CompanionStation[id] then Sp.STATION_MATCH else Sp.STATION_MISMATCH
+		local affinity = Sp.affinityMult(affinityOf(state, id))
+		return scaled(companion.perk, affinity * fit), fit, affinity
+	end
+
 	local function activePerks(state)
 		local list = {}
 		if state.specialty and Sp.SpecialtyById[state.specialty] then
@@ -113,18 +126,8 @@ return function(D, S)
 			table.insert(list, origin.perk)
 		end
 		for _, id in state.companions do
-			local c = Sp.CompanionById[id]
-			if c then
-				local seat = nil
-				for stId, who in state.stations do
-					if who == id then
-						seat = stId
-					end
-				end
-				-- 자기 직책에 앉으면 x1.2, 엉뚱한 자리나 자리가 없으면 x0.6
-				local fit = if seat ~= nil and seat == Sp.CompanionStation[id] then Sp.STATION_MATCH else Sp.STATION_MISMATCH
-				table.insert(list, scaled(c.perk, Sp.affinityMult(affinityOf(state, id)) * fit))
-			end
+			local perk = companionPerk(state, id)
+			if perk then table.insert(list, perk) end
 		end
 		for _ = 1, state.escorts do
 			table.insert(list, { cannonMult = 0.08, speedMult = -0.03 })
@@ -614,6 +617,7 @@ return function(D, S)
 	return {
 		handlers = handlers,
 		companionLines = companionLines,
+		companionPerk = companionPerk,
 		dutyInfo = dutyInfo,
 		navalDuty = navalDuty,
 		settleNavalDuty = settleNavalDuty,
