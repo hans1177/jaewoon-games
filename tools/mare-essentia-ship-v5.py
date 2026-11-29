@@ -49,6 +49,7 @@ EXPECTED_SHIP_HASHES = json.loads('{"cog":{"full":"c4dbed5bbeeb8612431e77dec9c06
 class Builder:
  def __init__(self,entry):
   self.e=entry;self.id=entry['id'];t=entry['targetStuds']; self.L=float(t['length']);self.B=float(t['beam']);self.H=float(t['height']);self.deck_y=self.B*.11;self.parts={};self.role='hull';self.mobile=False;self.rng=random.Random(self.id)
+  self.refit=None # 기존 승인 원본의 메시와 해시는 변경하지 않는다.
   self.form,self.rigtype,self.mast_count=STYLES[self.id]
   self.faction=entry['faction']; self.special=self.id in ('astheria_flagship','atlantis_carrier','mu_voyager','mist_seeker','lemuria_scout','flying_dutchman')
   self.mat_override={}
@@ -237,7 +238,28 @@ class Builder:
      self.box(x,y,z+side*self.B*.016,width*1.1,width*.75,self.B*.035,'black')
      for dy in (-width*.43,width*.43):
       self.box(x,y+dy,z+side*self.B*.030,width*1.25,self.B*.010,self.B*.031,'bronze')
-     self.beam([x,y,z+side*.015*self.B],[x,y,z+side*.067*self.B],self.B*.014,'iron',8)
+     if self.refit is None:
+      self.beam([x,y,z+side*.015*self.B],[x,y,z+side*.067*self.B],self.B*.014,'iron',8)
+     else:
+      # 게임 외형 비율만 변경: 기존 포문 위치와 개수 보존.
+      B=self.B;gun=self.refit['cannon']
+      length,radius,tip={
+       'basic':(.072,.014,.010),'culverin':(.126,.012,.009),
+       'demi':(.092,.023,.016),'carronade':(.046,.027,.023),'steam_gun':(.082,.022,.014)
+      }[gun]
+      self.role='gunbarrel'
+      self.beam([x,y,z+side*.013*B],[x,y,z+side*length*B],radius*B,'iron',12,r2=tip*B)
+      self.beam([x,y,z+side*(length-.007)*B],[x,y,z+side*(length+.004)*B],tip*B*1.34,'iron',12)
+      self.beam([x,y,z+side*(length+.004)*B],[x,y,z+side*(length+.005)*B],tip*B*.72,'black',10)
+      if gun in ('demi','carronade','steam_gun'):
+       self.role='gunmount'
+       self.box(x,y-B*.033,z-side*B*.018,B*.075,B*.024,B*.083,'darkwood')
+       self.box(x,y-B*.025,z-side*B*.015,B*.045,B*.014,B*.072,'iron')
+      if gun=='steam_gun':
+       self.role='gunpressure'
+       self.beam([x-B*.038,y,z+side*.018*B],[x-B*.038,y,z+side*.069*B],B*.018,'bronze',10)
+       self.path([[x-B*.038,y+B*.018,z+side*.038*B],[x,y+B*.046,z+side*.038*B],[x,y+B*.022,z+side*.050*B]],B*.007,'gold',6)
+      self.role='cannons'
  def superstructure(self):
   L,B,dy=self.L,self.B,self.deck_y
   if self.form in ('slim','reed','low','outrigger'):return
@@ -714,6 +736,81 @@ class Builder:
     for k in range(10):
      q=-.40+k*.08;x,y,z=self.hull_cross(q,4)
      self.sphere([x,y,side*z*1.04],[B*.024,B*.025,B*.016],'lightgold',1)
+ def refit_details(self):
+  # 실제 선체 곡면을 따라가는 별도 장비 메시. 승인 원본은 그대로 둔다.
+  L,B,D=self.L,self.B,self.deck_y
+  level=self.refit['plating']
+  if level:
+   self.role='refitplating'
+   rows=(2,) if level==1 else (0,1) if level==2 else (0,1,2)
+   cuts=np.linspace(-.92,.92,13 if self.mobile else 23)
+   for side in (-1,1):
+    for row in rows:
+     for idx,(a,b) in enumerate(zip(cuts[:-1],cuts[1:])):
+      points=[]
+      for q,lev in ((a+.002,row),(b-.002,row),(b-.002,row+1),(a+.002,row+1)):
+       x,y,z=self.hull_cross(float(q),lev)
+       points.append([x,y,side*(z+B*.012)])
+      if side<0:points.reverse()
+      mat=('wood' if idx%2 else 'darkwood') if level==1 else ('bronze' if idx%4 else 'olive') if level==2 else ('iron' if idx%3 else 'black')
+      self.panel(points,mat)
+      if level==3 and (not self.mobile or idx%2==0):
+       self.role='refitrivets'
+       for pt in (points[0],points[3]):
+        self.sphere([pt[0],pt[1],pt[2]+side*B*.004],[B*.009,B*.009,B*.005],'silver',0)
+       self.role='refitplating'
+  equip=self.refit['equipment']
+  open_deck=self.form not in ('reed','turtle','low','outrigger')
+  if equip=='sail' and self.id not in ('geobukseon','nile_papyrus') and self.rigtype!='oar':
+   self.role='refitsail';x=L*.22;h=self.H*.25
+   if self.rigtype=='junk':
+    self.panel([[x,D+h*.2,0],[x+L*.12,D+h*.3,0],[x+L*.12,D+h,0],[x,D+h*.9,0]],'ivory')
+    for y in (.35,.55,.75):self.beam([x,D+h*y,0],[x+L*.12,D+h*y,0],B*.009,'wood',6)
+   else:self.triangular_sail(x,h,L*.16,'sailbright',reverse=True)
+  elif equip=='deck' and open_deck:
+   self.role='refitdeck'
+   for side in (-1,1):
+    for q in (-.5,-.25,.25,.5):
+     x,y,z=self.hull_cross(q,5)
+     self.beam([x,y,side*z],[x,y+B*.13,side*z],B*.023,'iron',8)
+    self.path([[self.hull_cross(q,5)[0],self.hull_cross(q,5)[1]+B*.14,side*self.hull_cross(q,5)[2]] for q in np.linspace(-.55,.55,9)],B*.020,'pale',6)
+   for q in (-.05,.16):
+    self.box(q*L,D+B*.067,0,L*.083,B*.025,B*.38,'decklight')
+    for side in (-1,1):self.box(q*L,D+B*.09,side*B*.16,L*.08,B*.016,B*.025,'iron')
+  elif equip=='stern' and open_deck and self.form!='slim':
+   self.role='refitstern';x=-L*.43
+   for side in (-1,1):
+    z=side*B*.34
+    self.beam([x,D+B*.13,z],[x,D+B*.39,z],B*.025,'bronze',8)
+    self.sphere([x,D+B*.43,z],[B*.056,B*.077,B*.056],'window',1)
+    self.path([[x-L*.04,D+B*.18,z],[x,D+B*.28,z],[x+L*.04,D+B*.18,z]],B*.015,'gold',8)
+  elif equip=='bow' and open_deck:
+   self.role='refitbow'
+   for side in (-1,1):
+    x,y,z=self.hull_cross(.83,5);z*=side
+    self.path([[x-L*.045,y,z],[x,y+B*.08,z],[x+L*.035,y+B*.13,z*.65]],B*.025,'bronze',8)
+  elif equip=='helm' and open_deck:
+   self.role='refithelm';x=-L*.22;y=D+B*.16;r=B*.10
+   self.beam([x,D,0],[x,y,0],B*.028,'wood',8)
+   self.path([[x,y+r*math.cos(t),r*math.sin(t)] for t in np.linspace(0,math.tau,13 if self.mobile else 21)],B*.012,'bronze',6)
+   for t in np.linspace(0,math.tau,6,endpoint=False):self.beam([x,y,0],[x,y+r*math.cos(t),r*math.sin(t)],B*.010,'wood',6)
+  elif equip=='cargo' and open_deck:
+   self.role='refitcargo'
+   for q in (-.11,.12):
+    self.box(q*L,D+B*.105,B*.14,B*.18,B*.15,B*.19,'wood')
+    for xx in (-.065,.065):self.box(q*L+xx*B,D+B*.107,B*.14,B*.018,B*.155,B*.198,'darkwood')
+  elif equip=='explore' and open_deck:
+   self.role='refitexplore';x=-L*.11;z=B*.18
+   self.beam([x,D,z],[x,D+B*.17,z],B*.025,'wood',8)
+   self.beam([x-B*.10,D+B*.18,z],[x+B*.10,D+B*.22,z],B*.025,'bronze',10)
+   self.box(x,D+B*.035,-z,B*.16,B*.06,B*.12,'decklight')
+  elif equip=='flagship':
+   self.role='refitflagship'
+   col={'europe':'red','east_asia':'vermillion','new_world':'blue','middle_east':'olive','southeast_asia':'red2','africa':'pale','lost':'turquoise'}[self.faction]
+   x=-L*.37;y=D+B*.19
+   self.beam([x,D,0],[x,y+B*.28,0],B*.018,'wood',8)
+   self.panel([[x,y+B*.28,0],[x-L*.10,y+B*.24,0],[x-L*.08,y+B*.08,0],[x,y+B*.06,0]],col)
+   self.path([[x,y+B*.06,0],[x-L*.08,y+B*.08,0],[x-L*.10,y+B*.24,0]],B*.009,'gold',6)
  def export(self):
   # 여러 부품을 재질별 병합: Roblox GLB import 호환을 위해 재질 25개 이하 유지
   scene=trimesh.Scene();info=[];materials={}
@@ -726,16 +823,49 @@ class Builder:
    mesh.visual=trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=PALETTE[mat],metallicFactor=0.45 if mat in ('gold','lightgold','bronze','iron','silver') else .0,roughnessFactor=.42 if mat in ('gold','lightgold','bronze') else .88,doubleSided=True))
    scene.add_geometry(mesh,geom_name=self.id+'_'+role+'_'+mat,node_name=self.id+'_'+role+'_'+mat)
    info.append({'role':role,'name':mat,'vertices':len(mesh.vertices),'triangles':len(mesh.faces)})
-  p=ROOT/('models_mobile' if self.mobile else 'models')/(self.id+'.glb');p.parent.mkdir(parents=True,exist_ok=True);blob=scene.export(file_type='glb');p.write_bytes(blob)
+  suffix='' if self.refit is None else '-refit-candidate-'+self.refit['cannon']+'-p'+str(self.refit['plating'])+'-'+self.refit['equipment']
+  p=ROOT/('models_mobile' if self.mobile else 'models')/(self.id+suffix+'.glb');p.parent.mkdir(parents=True,exist_ok=True);blob=scene.export(file_type='glb');p.write_bytes(blob)
   return p,info
  def build(self):
   # 메인: 역할별 분리. 실제 돛/노/돛대 단위로 Roblox 개별 MeshPart 조작 가능.
   for role,method in (('hull',self.hull),('cannons',self.gundeck),('deck',self.superstructure),('railings',self.railings),('fittings',self.fittings),('oars',self.oars),('rigging',self.sails),('flags',self.flags),('windows',self.portholes),('ornament',self.signature)):
    self.role=role;method()
+  if self.refit is not None:self.refit_details()
   return self.export()
 
 if __name__=='__main__':
  import sys,time
+ if len(sys.argv)>1 and sys.argv[1]=='--refit-candidate':
+  # 같은 제작기에서 검수 후보만 출력한다. 승인 원본/등록 경로는 변경하지 않는다.
+  import argparse
+  parser=argparse.ArgumentParser(description='Mare refit candidate geometry, not registered')
+  parser.add_argument('--refit-candidate',action='store_true')
+  parser.add_argument('--cannon',choices=('basic','culverin','demi','carronade','steam_gun'),default='basic')
+  parser.add_argument('--plating',type=int,choices=(0,1,2,3),default=0)
+  parser.add_argument('--equipment',choices=('none','sail','deck','stern','bow','helm','cargo','explore','flagship'),default='none')
+  parser.add_argument('ship',nargs='+',choices=['all']+[e['id'] for e in OLD])
+  args=parser.parse_args()
+  settings={'cannon':args.cannon,'plating':args.plating,'equipment':args.equipment}
+  selected=OLD if 'all' in args.ship else [e for e in OLD if e['id'] in args.ship]
+  evidence=[]
+  for e in selected:
+   variants=[]
+   for mobile in (False,True):
+    builder=Builder(e);builder.mobile=mobile;builder.refit=settings
+    p,info=builder.build()
+    scene=trimesh.load(p,force='scene')
+    if not len(scene.geometry) or not np.isfinite(scene.bounds).all() or not all(g.is_winding_consistent for g in scene.geometry.values()):
+     raise RuntimeError('BAD_REFIT_CANDIDATE:'+str(p))
+    variants.append({'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'mobile':mobile,
+     'triangles':sum(len(g.faces) for g in scene.geometry.values()),'roles':sorted({x['role'] for x in info}),'extents':scene.extents.tolist()})
+   full,light=variants
+   if light['triangles']>=full['triangles']*.83:raise RuntimeError('REFIT_MOBILE_BUDGET:'+e['id'])
+   if full['roles']!=light['roles'] or np.max(np.abs(np.array(full['extents'])-light['extents'])/np.maximum(1,full['extents']))>.025:
+    raise RuntimeError('REFIT_MOBILE_SILHOUETTE:'+e['id'])
+   evidence.append({'id':e['id'],'settings':settings,'variants':variants,'registrationApproved':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False})
+  (ROOT/('refit-candidate-'+args.cannon+'-p'+str(args.plating)+'-'+args.equipment+'.json')).write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding='utf-8')
+  print('MARE_REFIT_SOURCE_CANDIDATES='+str(len(evidence)*2),flush=True)
+  sys.exit(0) # 후보는 승인 V5 등록 단계에 진입하지 않는다.
  entries=OLD
  if len(sys.argv)>1 and sys.argv[1]!='all':entries=[e for e in OLD if e['id'] in sys.argv[1:]]
  catalog=[]
