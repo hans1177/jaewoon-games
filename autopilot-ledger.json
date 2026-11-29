@@ -168,9 +168,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:regions": {
-      "lastAt": 1795907211639,
+      "lastAt": 1795933539673,
       "pending": true,
-      "lastSha": "4decb4e4caf8718e2498a4ef98a92b517c390677"
+      "lastSha": "16d620afba140b38fb37eca6bccc541452546c99"
     },
     "mare-essentia:weapons": {
       "lastAt": 1795917122147,
@@ -180,7 +180,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:46231285632:1a7236e8e0ec79ed25cd8aa6742279fac316d369"
+    "mare-essentia": "studio:46232075030:c3c502a1aaae4ba632246bf13efc99f074882f0d"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -203,8 +203,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:no-mobs",
       "firstAt": 1794371928830,
-      "lastAt": 1795909111772,
-      "seen": 19
+      "lastAt": 1795933539673,
+      "seen": 20
     },
     "mare-essentia:sky-missing": {
       "id": "sky-missing",
@@ -214,8 +214,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:sky-missing",
       "firstAt": 1794371928830,
-      "lastAt": 1795909111772,
-      "seen": 19
+      "lastAt": 1795933539673,
+      "seen": 20
     },
     "mare-essentia:sparse-world": {
       "id": "sparse-world",
@@ -225,8 +225,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:sparse-world",
       "firstAt": 1794371928830,
-      "lastAt": 1795909111772,
-      "seen": 19
+      "lastAt": 1795933539673,
+      "seen": 20
     },
     "fantasy-survival:asset-fail": {
       "id": "asset-fail",
@@ -280,7 +280,8 @@
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
       "lastAt": 1795917786042,
-      "seen": 3
+      "seen": 3,
+      "resolvedAt": 1795933539673
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -290,8 +291,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:ui-missing",
       "firstAt": 1794456463187,
-      "lastAt": 1795909111772,
-      "seen": 14
+      "lastAt": 1795933539673,
+      "seen": 15
     },
     "mare-essentia:studio-unreachable": {
       "id": "studio-unreachable",
@@ -317,7 +318,6 @@
     }
   },
   "history": [
-    "mare-essentia:field",
     "mare-essentia:weapons",
     "mare-essentia:assetsizes",
     "mare-essentia:trade",
@@ -328,8 +328,9 @@
     "mare-essentia:cards",
     "mare-essentia:holes",
     "mare-essentia:facilities",
-    "mare-essentia:health"
+    "mare-essentia:health",
+    "mare-essentia:regions"
   ],
-  "lastDispatchAt": 1795932449182,
-  "lastDecisionAt": 1795932691975
+  "lastDispatchAt": 1795933539673,
+  "lastDecisionAt": 1795933539673
 }
