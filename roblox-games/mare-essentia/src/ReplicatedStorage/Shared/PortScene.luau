@@ -1206,7 +1206,7 @@ end
 
 -- [항구별 외형] 주택 생성 함수가 PortScene.build의 현재 항구 참조를 직접 읽도록 같은 로컬 스코프에서 선언한다.
 -- [항구 ID] 상단에 선언되어 수입 모델과 주택이 함께 참조한다.
-local function house(parent, pos, w, d, floors, style, rng, wallColor)
+local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLevel, currentOriginal)
 	-- [광장 건축 금지] 향후 시설 추가에서도 중앙광장의 빈 보행 공간은 유지한다.
 	if parent.Name == "PortScene" then
 		local dx, dz = pos.X + 6, pos.Z
@@ -1239,8 +1239,9 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor)
 	variation *= style.sizeMul or 1
 	-- [항구 전용 주택] 해당 항구의 승인된 실물 원본이 등록된 경우에만 사용.
 	-- 등록 전에는 기존 문화권 주택 제작을 그대로 보존하며 저장·경제 값은 변경하지 않는다.
-	local originalHouseTier = if houseTier >= 5 and (floors or 1) >= 3 then 3
-		elseif houseTier >= 3 and (floors or 1) >= 2 then 2 else 1
+	local residenceLevel = visualLevel or houseTier
+	local originalHouseTier = if residenceLevel >= 5 and (floors or 1) >= 3 then 3
+		elseif residenceLevel >= 3 and (floors or 1) >= 2 then 2 else 1
 	local originalHouse = if scenePortId then PortScene.cultureSlot(scenePortId .. "_house_" .. tostring(originalHouseTier)) else nil
 	-- [런던 주거 실물] 기존 1~3단계 정본을 우선하고, 아직 단계 전용본이 없을 때만
 	-- 실제로 등록된 노동자·장인 주택을 일부 필지에 적용한다. 미등록 파일은 표시하지 않는다.
@@ -1254,24 +1255,27 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor)
 			elseif originalHouseTier == 2 then "london_house_artisan" else nil) else nil
 	-- [런던 독립 주택] 실물 자산번호가 있을 때만 고급 필지에 상인 주택·저택·정원 빌라를 사용한다.
 	-- 기존 주거 층수, 필지, 저장 키는 바꾸지 않고 원래 단계 주택은 그 밖의 필지에 유지한다.
-	local londonEstate = if scenePortId == "london" and houseTier >= 5 and seed % 11 == 1
+	local londonEstate = if scenePortId == "london" and residenceLevel >= 5 and seed % 11 == 1
 		then "london_house_villa"
-		elseif scenePortId == "london" and houseTier >= 4 and seed % 9 == 2
+		elseif scenePortId == "london" and residenceLevel >= 4 and seed % 9 == 2
 		then "london_house_mansion"
-		elseif scenePortId == "london" and houseTier >= 3 and seed % 7 == 3
+		elseif scenePortId == "london" and residenceLevel >= 3 and seed % 7 == 3
 		then "london_house_merchant" else nil
 	local selectedHouse = if londonEstate and AssetIds["Town/" .. londonEstate] then londonEstate
 		elseif originalHouse and AssetIds["Town/" .. originalHouse] then originalHouse
 		elseif londonResidence and AssetIds["Town/" .. londonResidence] then londonResidence else nil
+	-- 실시간 교체는 기존 선택 규칙의 승인 원본만 허용하며 미입고/동일 원본이면 현 주택을 유지한다.
+	if currentOriginal ~= nil and (not selectedHouse or selectedHouse == currentOriginal) then return nil end
 	if selectedHouse then
 		local houseModel = importedModel(parent, "Town", selectedHouse, pos,
 			math.max(w, d) * variation * HOUSE_SCALE, true)
 		if houseModel then
 			houseModel.Name = "HarborHouse"
 			houseModel:SetAttribute("PortOriginalHouse", selectedHouse)
-			return houseModel:FindFirstChildWhichIsA("BasePart", true)
+			return houseModel:FindFirstChildWhichIsA("BasePart", true), originalHouseTier, selectedHouse
 		end
 	end
+	if currentOriginal ~= nil then return nil end
 	-- [항구별 건축] 런던·루앙에만 등록된 16~18세기 유럽 완성형 주택을 사용. 다른 문화권에는 혼용하지 않는다.
 	if scenePortId == "london" or scenePortId == "rouen" then
 		local variants = if scenePortId == "london"
@@ -5021,7 +5025,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					-- Part 기준 개별 충돌 루프를 만들지 않아 모바일 프레임과 기존 자산 구성을 지킨다.
 					local staged = Instance.new("Model")
 					staged.Name = "PortScene"
-					local body = house(staged, pos, ww, dd, fl, style, rng)
+					local body, visualGrade, originalAsset = house(staged, pos, ww, dd, fl, style, rng)
 					if not body then homeRejectBody += 1 end
 					if body then
 						-- [구시가지 회백색 풍화·신시가지 회칠] PBR 및 원본 텍스처는 유지.
@@ -5146,6 +5150,13 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								entry.vacantLot, entry.vacantNodes = nil, nil
 							end
 							entry.nodes = staged:GetChildren()
+							entry.structureCount = #entry.nodes
+							entry.body, entry.originalAsset = body, originalAsset or ""
+							entry.originalPos, entry.shift = pos - chosenShift, chosenShift
+							entry.width, entry.depth, entry.floors = ww, dd, fl
+							entry.bounds, entry.dimensions = bounds + chosenShift, dimensions
+							entry.measuredHalfX, entry.measuredHalfZ = measuredHalfX, measuredHalfZ
+							entry.gradeAttempt = nil
 							for _, object in entry.nodes do object.Parent = folder end
 							homePlaced += 1
 							entry.used = true
@@ -5162,6 +5173,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							body:SetAttribute("BuildPhase", 4)
 							body:SetAttribute("BuildState", "complete")
 							body:SetAttribute("BuildTier", fl)
+							body:SetAttribute("CityResidenceVisualTier", visualGrade or 0)
 							body:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 							body:SetAttribute("BuildingSizeClass", sizeClass)
 							body:SetAttribute("BuildingSizeScale", sizeScale)
@@ -5422,14 +5434,19 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local character = Players.LocalPlayer and Players.LocalPlayer.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		if not root then homeRefresh.pending = true; return end
-		if nextDensity == homeRefresh.density and (not homeRefresh.pending or
+		local simStage = math.clamp(math.floor(tonumber(nextSim.stage) or lvl), 1, 5)
+		local visualLevel = math.clamp(simStage + (if (tonumber(info.level) or lvl) > simStage then 1 else 0), 1, 5)
+		local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+		local gradeStamp = tostring(visualLevel) .. ":" .. tostring(settled)
+		if nextDensity == homeRefresh.density and gradeStamp == homeRefresh.gradeStamp and (not homeRefresh.pending or
 			(homeRefresh.lastPosition and (root.Position - homeRefresh.lastPosition).Magnitude < 8)) then return end
+		homeRefresh.gradeStamp = gradeStamp
 		homeRefresh.root = root
 		homeRefresh.lastPosition = root.Position
 		homeRefresh.pending = false
 		homeRefresh.stock = nextSim.buildings
 		homeRefresh.density = nextDensity
-		local removed = 0
+		local removed, replaced = 0, 0
 		-- 주택 소유 노드와 예약만 철거하고 길·공동 시설은 유지한다.
 		for _, row in homeRefresh.order do
 			for _, entry in row.slots do
@@ -5452,7 +5469,44 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						if entry.smoker then smokers -= 1 end
 						entry.used, entry.attempted = false, false
 						entry.nodes, entry.lot, entry.spot = nil, nil, nil
+						entry.body, entry.gradeAttempt = nil, nil
 						entry.accent, entry.crown, entry.window, entry.smoker = nil, nil, nil, nil
+					end
+				elseif entry.used and entry.body and entry.body.Parent and entry.gradeAttempt ~= gradeStamp then
+					local lot = entry.lot
+					if math.abs(root.Position.X - lot.X) < lot.HX + 8 and math.abs(root.Position.Z - lot.Z) < lot.HZ + 8 then
+						homeRefresh.pending = true
+					else
+						entry.gradeAttempt = gradeStamp
+						local staged = Instance.new("Model")
+						staged.Name = "PortScene"
+						local body, grade, asset = house(staged, entry.originalPos, entry.width, entry.depth,
+							entry.floors, style, seeded(entry.body:GetAttribute("BuildPlotId") .. ":grade"), nil, visualLevel, entry.originalAsset)
+						if body then
+							staged:PivotTo(CFrame.new(entry.shift) * staged:GetPivot())
+							local bounds, dimensions = staged:GetBoundingBox()
+							local hx = math.abs(bounds.Position.X - lot.X) + (math.abs(bounds.RightVector.X) * dimensions.X
+								+ math.abs(bounds.UpVector.X) * dimensions.Y + math.abs(bounds.LookVector.X) * dimensions.Z) * 0.5 + 2.5
+							local hz = math.abs(bounds.Position.Z - lot.Z) + (math.abs(bounds.RightVector.Z) * dimensions.X
+								+ math.abs(bounds.UpVector.Z) * dimensions.Y + math.abs(bounds.LookVector.Z) * dimensions.Z) * 0.5 + 2.5
+							-- 이전 외곽 안에서만 교체한다. 별도 입면·창·연기는 위치가 맞을 때만 유지한다.
+							local decorFits = #entry.nodes == entry.structureCount
+								or ((bounds.Position - entry.bounds.Position).Magnitude <= 0.25
+									and (dimensions - entry.dimensions).Magnitude <= 0.25)
+							if hx <= entry.measuredHalfX and hz <= entry.measuredHalfZ and decorFits then
+								for name, value in entry.body:GetAttributes() do body:SetAttribute(name, value) end
+								body:SetAttribute("CityResidenceVisualTier", grade)
+								local newNodes = staged:GetChildren()
+								local structureCount = #newNodes
+								for i = entry.structureCount + 1, #entry.nodes do table.insert(newNodes, entry.nodes[i]) end
+								for i = 1, structureCount do newNodes[i].Parent = folder end
+								for i = 1, entry.structureCount do entry.nodes[i]:Destroy() end
+								entry.nodes, entry.structureCount, entry.body, entry.originalAsset = newNodes, structureCount, body, asset
+								entry.bounds, entry.dimensions = bounds, dimensions
+								replaced += 1
+							end
+						end
+						staged:Destroy()
 					end
 				end
 			end
@@ -5465,7 +5519,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		homeRefresh.live = false
 		homeRefresh.root, homeRefresh.stock = nil, nil
 		if not ok then error(err) end
-		if homePlaced > before or removed > 0 then
+		if homePlaced > before or removed > 0 or replaced > 0 then
+			folder:SetAttribute("CityHousingIncrementalReplaced", (folder:GetAttribute("CityHousingIncrementalReplaced") or 0) + replaced)
 			folder:SetAttribute("CityHousingCandidates", homeCandidates)
 			folder:SetAttribute("CityHousingPlaced", homePlaced)
 			folder:SetAttribute("CityOldTownHomes", oldTownHomes)

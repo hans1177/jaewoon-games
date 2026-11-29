@@ -357,3 +357,15 @@ test('항만 지역 인력은 고용과 인구에 따라 개별 갱신한다', (
   assert.ok(block.includes('if entry and not entry.model.Parent then'));
   assert.ok(block.indexOf('if entry and not entry.model.Parent then') < block.indexOf('if not wanted[job] then'));
 });
+
+// 승인된 단계별 주택은 동일 필지 안에서만 준비 후 교체한다.
+test('주택 원본 등급 교체는 기존 건물과 필지 및 근접 보호를 유지한다', () => {
+  const a = scene.indexOf('info.refreshHousing = function(nextSim)');
+  const b = scene.indexOf('-- [도시 외곽 자연 완충지]', a);
+  assert.ok(a >= 0 && b > a);
+  const block = scene.slice(a, b);
+  for (const token of ['gradeStamp == homeRefresh.gradeStamp', 'entry.gradeAttempt ~= gradeStamp', 'entry.originalPos', 'entry.originalAsset', 'hx <= entry.measuredHalfX and hz <= entry.measuredHalfZ and decorFits', 'CityResidenceVisualTier', 'CityHousingIncrementalReplaced', 'lot.HX + 8']) assert.ok(block.includes(token), token);
+  assert.ok(block.indexOf('newNodes[i].Parent = folder') < block.indexOf('entry.nodes[i]:Destroy()'));
+  assert.ok(scene.includes('if currentOriginal ~= nil and (not selectedHouse or selectedHouse == currentOriginal) then return nil end'));
+  assert.ok(scene.includes('if currentOriginal ~= nil then return nil end'));
+});
