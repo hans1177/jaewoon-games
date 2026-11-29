@@ -6470,7 +6470,7 @@ function H.statStrip(items)
 		for i, it in items do
 			local chip = Instance.new("Frame")
 			chip.LayoutOrder = i
-			chip.BackgroundColor3 = Color3.fromRGB(236, 214, 170)
+			chip.BackgroundColor3 = if it.tone == "bad" then Color3.fromRGB(245, 218, 196) elseif it.tone == "good" then Color3.fromRGB(230, 230, 192) else Color3.fromRGB(236, 214, 170)
 			chip.BorderSizePixel = 0
 			corner(chip, 6)
 			chip.Parent = strip
@@ -6538,7 +6538,15 @@ function H.statStrip(items)
 				lb.Position = UDim2.fromOffset(30, 4)
 				lb.Size = UDim2.new(1, -38, 0, 44)
 			end
-			metricLabels[i] = { title = lb, value = vl }
+			-- 수치와 제목 사이에 얇은 황동 구분선을 두어 읽는 순서를 명확히 한다.
+			local divider = Instance.new("Frame")
+			divider.Name = "MetricTitleDivider"
+			divider.BorderSizePixel = 0
+			divider.BackgroundColor3 = H.TONE[it.tone or "key"] or INK_EDGE
+			divider.BackgroundTransparency = 0.55
+			divider.Size = UDim2.new(1, -16, 0, 1)
+			divider.Parent = chip
+			metricLabels[i] = { title = lb, value = vl, divider = divider }
 		end
 		local lastWidth
 		local function fitStrip()
@@ -6557,10 +6565,11 @@ function H.statStrip(items)
 				local measured = textService:GetTextSize(pair.value.Text, 26, Enum.Font.GothamBold, Vector2.new(math.max(1, cellWidth - 16), 10000))
 				valueHeight = math.max(valueHeight, math.ceil(measured.Y) + 4)
 			end
-			local valueTop = titleHeight + 4
+			local valueTop = titleHeight + 12
 			local cellHeight = math.max(112, valueTop + valueHeight + 18)
 			for _, pair in metricLabels do
 				pair.title.Size = UDim2.new(1, pair.title.Size.X.Offset, 0, titleHeight)
+				pair.divider.Position = UDim2.fromOffset(8, titleHeight + 7)
 				pair.value.Position = UDim2.fromOffset(8, valueTop)
 				pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + 18))
 			end
@@ -10220,12 +10229,24 @@ local function renderYard(page)
 			-- 선택은 위 함종 목록에서만 처리한다. 이미 선택된 상세에는 구매를 가리는 투명 버튼을 만들지 않는다.
 			-- [선박 시각 비교] 실제 교체 후 화물칸·속도·선체를 표시한다.
 			-- 공통 카드의 본문 높이에 비교 영역을 예약해 모바일에서도 버튼·설명과 겹치지 않게 한다.
-			row:SetAttribute("FooterHeight", 146)
+			row:SetAttribute("FooterHeight", 215)
 			local chart = Instance.new("Frame")
 			local chartLabels, chartTracks = {}, {}
 			chart.Name = "ShipComparisonBars"
 			chart.BackgroundTransparency = 1
 			chart.Parent = row
+			local legend = mkLabel(chart, "│ 현재 기함  ·  ■ 교체 후", 17, INK, true)
+			legend.Name = "ShipComparisonLegend"
+			legend.AutomaticSize = Enum.AutomaticSize.None
+			legend.Position = UDim2.fromOffset(0, 0)
+			legend.Size = UDim2.new(1, 0, 0, 44)
+			legend.TextYAlignment = Enum.TextYAlignment.Center
+			legend.TextWrapped = true
+			legend.TextScaled = true
+			local legendLimit = Instance.new("UITextSizeConstraint")
+			legendLimit.MinTextSize = 15
+			legendLimit.MaxTextSize = 17
+			legendLimit.Parent = legend
 			local stats = {
 				{ "화물", s.capacityAfter or s.cargo, sh.cargoCapacity, maxCargo, COLORS.gold },
 				{ "속도", s.speed, sh.speed, maxSpeed, COLORS.blue },
@@ -10234,21 +10255,27 @@ local function renderYard(page)
 				{ "승조", s.crew, sh.maxCrew, maxCrew, COLORS.grey },
 			}
 			for i, st in stats do
-				local y = (i - 1) * 25
+				local y = 44 + (i - 1) * 30
 				local delta = st[2] - st[3]
 				local arrow = if delta > 0.05 then "▲" elseif delta < -0.05 then "▼" else "━"
 				local currentValue = if st[1] == "속도" then string.format("%.1f", st[3]) else string.format("%d", st[3])
 				local nextValue = if st[1] == "속도" then string.format("%.1f", st[2]) else string.format("%d", st[2])
-				local label = mkLabel(chart, st[1] .. " " .. arrow .. " " .. currentValue .. "→" .. nextValue, 15, if delta >= 0 then INK_SOFT else COLORS.red, true)
+				local label = mkLabel(chart, st[1] .. " " .. arrow .. " " .. currentValue .. "→" .. nextValue, 18, if delta > 0.05 then H.TONE.good elseif delta < -0.05 then H.TONE.bad else INK_SOFT, true)
 				label.Position = UDim2.fromOffset(0, y)
-				label.Size = UDim2.fromOffset(148, 23)
+				label.Size = UDim2.fromOffset(184, 28)
 				label.AutomaticSize = Enum.AutomaticSize.None
+				label.TextScaled = true
+				label.TextYAlignment = Enum.TextYAlignment.Center
+				local labelLimit = Instance.new("UITextSizeConstraint")
+				labelLimit.MinTextSize = 15
+				labelLimit.MaxTextSize = 18
+				labelLimit.Parent = label
 				chartLabels[i] = label
 				local track = Instance.new("Frame")
 				track.BackgroundColor3 = Color3.fromRGB(80, 68, 57)
 				track.BorderSizePixel = 0
-				track.Position = UDim2.new(0, 152, 0, y + 6)
-				track.Size = UDim2.new(1, -156, 0, 12)
+				track.Position = UDim2.new(0, 188, 0, y + 8)
+				track.Size = UDim2.new(1, -192, 0, 14)
 				track.Parent = chart
 				chartTracks[i] = track
 				corner(track, 4)
@@ -10262,9 +10289,16 @@ local function renderYard(page)
 				current.Name = "CurrentShipMark"
 				current.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 				current.BorderSizePixel = 0
-				current.Position = UDim2.new(math.clamp(st[3] / math.max(1, st[4]), 0, 1), -1, -0.3, 0)
-				current.Size = UDim2.new(0, 3, 1.6, 0)
+				local currentRatio = math.clamp(st[3] / math.max(1, st[4]), 0, 1)
+				current.Position = UDim2.new(currentRatio, -3 * currentRatio, -0.18, 0)
+				current.Size = UDim2.new(0, 3, 1.36, 0)
+				current.ZIndex = fill.ZIndex + 1
 				current.Parent = track
+				local markEdge = Instance.new("UIStroke")
+				markEdge.Color = INK
+				markEdge.Thickness = 1
+				markEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				markEdge.Parent = current
 			end
 			local function fitChart()
 				local textBox = row:FindFirstChild("RowText")
@@ -10274,20 +10308,20 @@ local function renderYard(page)
 				if width <= 0 then return end
 				local narrow = width < math.max(520, left + 120 + 240)
 				local chartWidth = math.max(1, width - (if narrow then 24 else left + 132))
-				local stacked = chartWidth < 240
-				local stride = if stacked then 43 else 25
-				local chartHeight = #stats * stride
+				local stacked = chartWidth < 280
+				local stride = if stacked then 58 else 30
+				local chartHeight = 44 + #stats * stride
 				local footerHeight = chartHeight + 21
 				if row:GetAttribute("FooterHeight") ~= footerHeight then row:SetAttribute("FooterHeight", footerHeight) end
 				chart.Position = UDim2.new(0, if narrow then 12 else left, 1, -chartHeight - (if narrow then 79 else 13))
 				chart.Size = UDim2.new(1, if narrow then -24 else -left - 132, 0, chartHeight)
 				for i, label in chartLabels do
-					local y = (i - 1) * stride
+					local y = 44 + (i - 1) * stride
 					label.Position = UDim2.fromOffset(0, y)
-					label.Size = if stacked then UDim2.new(1, 0, 0, 26) else UDim2.fromOffset(148, 23)
+					label.Size = if stacked then UDim2.new(1, 0, 0, 38) else UDim2.fromOffset(184, 28)
 					local track = chartTracks[i]
-					track.Position = if stacked then UDim2.fromOffset(0, y + 27) else UDim2.fromOffset(152, y + 6)
-					track.Size = UDim2.new(1, if stacked then 0 else -156, 0, 12)
+					track.Position = if stacked then UDim2.fromOffset(0, y + 40) else UDim2.fromOffset(188, y + 8)
+					track.Size = UDim2.new(1, if stacked then 0 else -192, 0, 14)
 				end
 			end
 			row:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitChart)
