@@ -150,6 +150,13 @@ GLB 를 로블록스에 올리기 전에 이 컴퓨터에서 바로 보고 고�
 - **모델 크기 튐:** `model_table.py` 가 같은 그룹 가운데값의 12배 넘는 모델을 표시(닭 227·소 917 스터드 원본 — 놓을 때 크기 맞추는 곳은 괜찮음).
 - **Studio 우편함:** `studio_queue.py --drain` 은 잠금으로 한 번에 하나만 돈다(둘이 돌면 같은 Studio 자리를 두고 서로 취소됨). 도는 중 새로 들어온 것도 이어서 처리. 보고서에 SHIPS·RIGS·MOBTRACE·MODELS 줄이 있으면 배·몹·모델 점검표를 자동으로 만들어 묶음 댓글에 붙인다.
 
+## 바이브 엔진 v10 — 검사의 검사 (2026-11-29 오너: "게속 엔진 고도화")
+검사가 틀리면 엔진 전체가 거짓말을 한다. 오늘 실제로 겪은 세 가지를 자동으로 잡는다(`tools/devloop/studio_report.py`).
+- **검사 자체 의심:** 같은 검사가 5번 넘게 나왔는데 모두 실패면 "🤔 검사 자체 의심" 절을 띄운다(배 36척 모두 '옆으로놓임' — 게임은 긴 쪽을 X축으로 돌려 놓으므로 헛경보였음). 사진·게임 코드로 먼저 확인.
+- **헛경보 장부:** 확인된 헛경보는 `tools/devloop/false_alarms.json`(check·match 정규식·why·since)에 적는다 → 보고서에 "🟡 헛경보"로 따로 두고 실패로 세지 않는다. 검사를 고쳐 더 안 나오면 지운다.
+- **CI 흉내(vibe_check):** gates 단계를 돌릴 때 GitHub 처럼 단계끼리 같은 RUNNER_TEMP·GITHUB_OUTPUT 을 쓰고, `if:` 조건(event_name·steps 출력)을 계산하며, PR 바뀐 파일 목록은 로컬 git diff 로 답하는 gh 대역을 쓴다(전엔 배 생산 단계가 로컬에서만 헛실패).
+- **같은 단계 반복 실패:** 실패 단계를 `.studio/abort_history.jsonl` 에 원래 스크립트 이름·단계(합친 스크립트의 'BATCH i/n 이름' 표시로 역산)로 쌓고, 같은 곳이 또 멈추면 "🔁 반복 실패 — 다시 돌리지 말고 그 단계 코드를 고친다"를 띄운다(주민 생활 10단계 3번).
+
 ## 한방패치
 
 중앙정책 fixedAutonomousDevelopmentOperatingContract.ownerRequestedVibeOneShotPatch를 따른다.
