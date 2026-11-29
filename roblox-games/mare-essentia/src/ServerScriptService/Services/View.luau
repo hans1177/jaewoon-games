@@ -1226,8 +1226,12 @@ return function(D, S)
 		view.companions = { max = D.Specialties.slotsFor(def.class), list = {}, stations = {} }
 		-- 실제 동료 보정과 직책 변경 예상값만 전달한다. 저장 또는 실제 배치는 변경하지 않는다.
 		view.companions.fleetPassive = S.Perk.fleetPassive(state)
-		local recommendedChanges, recommendedSeats = S.Perk.stationPreview(state)
-		view.companions.recommended = if recommendedChanges then { changes = recommendedChanges, seats = recommendedSeats } else nil
+		view.companions.recommendations = {}
+		for _, mode in { "battle", "trade", "explore" } do
+			local changes, seats = S.Perk.stationPreview(state, nil, nil, mode)
+			if changes then view.companions.recommendations[mode] = { changes = changes, seats = seats } end
+		end
+		view.companions.recommended = view.companions.recommendations.battle
 		view.companions.stationPreviews = {}
 		for _, id in state.companions do
 			local previews = {}
