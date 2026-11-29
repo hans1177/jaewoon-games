@@ -4663,7 +4663,7 @@ function FieldScene.start(opts)
 			elseif style[2] == "Rogue_Hooded" then "rogue"
 			elseif ac.kind == "archer" then "ranger"
 			else "pirate"
-		local mobHat = if mobProfile == "pirate" or mobProfile == "pirate_female" then "tricorn" else nil
+		local mobHat = if not isBoss and (mobProfile == "pirate" or mobProfile == "pirate_female") then "tricorn" else nil
 		-- [생성 중단 보호] 공식 R15 로딩이 지연되는 동안 철수해도 콜백 오류가 전파되지 않는다.
 		local mobFloor = workspace:Raycast(Vector3.new(pos.X, ORIGIN.Y + 100, pos.Z), Vector3.new(0, -140, 0), groundRay)
 		if mobFloor then pos = Vector3.new(pos.X, mobFloor.Position.Y, pos.Z) end
@@ -4682,6 +4682,8 @@ function FieldScene.start(opts)
 			continue
 		end
 		model.Name = "FieldEnemy"
+		-- 역할을 먼저 전달해 기존 실물 복식 장착기가 두목별 상세 원본을 고른다.
+		if isBoss then model:SetAttribute("FieldBossRole", bossRole) end
 		-- [모바일 최적화] 가까운 선발대·정예·두목 우선으로 메시 복식을 적용한다.
 		-- 멀리 있는 일반 적의 원본 R15·무기는 변경하지 않는다.
 		if isBoss or not visualMobile or i <= 28 or i % 6 == 0 then
@@ -4720,7 +4722,6 @@ function FieldScene.start(opts)
 		model:SetAttribute("FieldEnemyId", i) -- 기존 편성 슬롯: 격파·재입장 후에도 다른 적과 혼동하지 않는다.
 		model:SetAttribute("FieldDifficultyGrade", math.clamp(danger0, 1, 5))
 		if isBoss then
-			model:SetAttribute("FieldBossRole", bossRole)
 			model:SetAttribute("FieldBossPhase", 1)
 			-- 위험 지역의 유물·문헌·광물 기록을 지키는 첫 두목만 조사와 연결한다.
 			-- 살아 있는 동식물 관찰에는 격파를 요구하지 않는다.
