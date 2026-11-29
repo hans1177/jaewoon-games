@@ -704,67 +704,153 @@ def fix(src, out, kind=None, yaw=0, height=None, tex=None):
 
 
 def mobile(src, out, ratio=0.5):
-    """뼈 없는 메쉬: 격자로 점을 묶어 폴리곤을 줄인다(첫 점의 UV·법선 유지)."""
+    """정적 메시 경량화. UV 이음·외곽·부품·날카로운 모서리를 잠그고 실제 연결된 점만 병합한다."""
+    if not 0 < ratio <= 1 or Path(src).resolve() == Path(out).resolve():
+        raise ValueError("경량화 비율 오류 또는 원본 덮어쓰기 금지")
     g = Glb.load(src)
-    notes, before, after = [], 0, 0
+    notes, before, after, protected, reduced = [], 0, 0, 0, 0
+    skinned = {n["mesh"] for n in g.j.get("nodes", []) if "mesh" in n and "skin" in n}
     for mi, mesh in enumerate(g.j.get("meshes", [])):
         for pi, p in enumerate(mesh.get("primitives", [])):
-            a = p.get("attributes", {})
-            if p.get("mode", 4) != 4 or "POSITION" not in a or "JOINTS_0" in a or "indices" not in p or p.get("targets"):
+            attrs = p.get("attributes", {})
+            if p.get("mode", 4) != 4 or "POSITION" not in attrs:
                 continue
-            pos = g.accessor(a["POSITION"])
+            count = g.j["accessors"][p["indices"]]["count"] // 3 if "indices" in p else g.j["accessors"][attrs["POSITION"]]["count"] // 3
+            before += count
+            after += count
+            # 스킨·모프·접선·특수 속성은 손대지 않는다. 작은 독립 부품도 보존.
+            if count < 150 or mi in skinned or "indices" not in p or p.get("targets") or p.get("extensions") or set(attrs) - {"POSITION", "NORMAL", "TEXCOORD_0", "TEXCOORD_1", "COLOR_0"}:
+                continue
+            if g.j["accessors"][attrs["POSITION"]]["componentType"] != 5126 or any(g.j["accessors"][ai].get("sparse") for ai in [*attrs.values(), p["indices"]]):
+                continue
+            values = {k: g.accessor(ai) for k, ai in attrs.items()}
+            pos = values["POSITION"]
             tri = g.accessor(p["indices"]).astype(np.int64).reshape(-1, 3)
-            before += len(tri)
-            if len(tri) < 150:  # 작은 부품은 그대로(돛줄·장식이 사라지지 않게)
-                after += len(tri)
+            if not len(pos) or not all(np.isfinite(v).all() for v in values.values()) or tri.min() < 0 or tri.max() >= len(pos):
                 continue
-            size = float(np.linalg.norm(pos.max(0) - pos.min(0))) or 1.0
-            cell, best = size / 400.0, None
+            lo, hi = pos.min(0), pos.max(0)
+            size = float(np.linalg.norm(hi - lo))
+            if size <= 1e-9:
+                continue
+            def cross(v, f):
+                q = v[f]
+                return np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+            old_vec = cross(pos, tri)
+            old_area = np.linalg.norm(old_vec, axis=1)
+            if np.any(old_area < size * size * 1e-12):
+                continue
+            unit = old_vec / old_area[:, None]
+            edges = {}
+            for fi, f in enumerate(tri):
+                for u, v in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0])):
+                    edges.setdefault(tuple(sorted((int(u), int(v)))), []).append(fi)
+            locked = np.zeros(len(pos), dtype=bool)
+            components = np.arange(len(pos))
+            def find(parent, i):
+                while parent[i] != i:
+                    parent[i] = parent[parent[i]]
+                    i = parent[i]
+                return i
+            for (u, v), faces in edges.items():
+                components[find(components, v)] = find(components, u)
+                if len(faces) != 2 or np.dot(unit[faces[0]], unit[faces[1]]) < math.cos(math.radians(35)):
+                    locked[[u, v]] = True
+            labels = np.array([find(components, i) for i in range(len(pos))])
+            face_count = np.bincount(labels[tri[:, 0]], minlength=len(pos))
+            locked |= face_count[labels] < 150
+            # 같은 위치에서 갈라진 UV·법선·재질 이음은 모두 잠근다.
+            _, ids, nums = np.unique(np.round(pos / (size * 1e-6)).astype(np.int64), axis=0, return_inverse=True, return_counts=True)
+            locked |= nums[ids.reshape(-1)] > 1
+            for axis in range(3):
+                if hi[axis] - lo[axis] > size * 1e-6:
+                    locked |= (pos[:, axis] <= lo[axis] + size * 1e-7) | (pos[:, axis] >= hi[axis] - size * 1e-7)
+            protected += int(locked.sum())
+            # 텍스처 있는 원본은 UV 변화량을 0.004 이하로 제한한다. 기존 색·노멀 급변 경계도 보존.
+            eligible = []
+            for u, v in sorted(edges):
+                if locked[u] or locked[v] or np.linalg.norm(pos[u] - pos[v]) > size * 0.012:
+                    continue
+                if "NORMAL" in values and np.dot(values["NORMAL"][u], values["NORMAL"][v]) < 0.94:
+                    continue
+                if any(np.max(np.abs(values[k][u] - values[k][v])) > 0.004 for k in ("TEXCOORD_0", "TEXCOORD_1") if k in values):
+                    continue
+                if "COLOR_0" in values and not np.array_equal(values["COLOR_0"][u], values["COLOR_0"][v]):
+                    continue
+                eligible.append((u, v))
+            if not eligible:
+                continue
+            old_faults = mesh_faults(pos, tri)
+            best = None
+            cell = size / 400
             for _ in range(16):
-                key = np.floor(pos / cell).astype(np.int64)
-                _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+                key = np.floor((pos - lo) / cell).astype(np.int64)
+                parent = np.arange(len(pos))
+                for u, v in eligible:
+                    if np.array_equal(key[u], key[v]):
+                        parent[find(parent, v)] = find(parent, u)
+                roots = np.array([find(parent, i) for i in range(len(pos))])
+                _, first, inv = np.unique(roots, return_index=True, return_inverse=True)
                 inv = inv.reshape(-1)
                 nt = inv[tri]
                 keep = (nt[:, 0] != nt[:, 1]) & (nt[:, 1] != nt[:, 2]) & (nt[:, 0] != nt[:, 2])
-                best = (first, inv, nt[keep])
-                # 너무 거칠게 묶지 않는다: 격자 칸이 부품 크기의 1/30 을 넘지 않게
-                if keep.sum() <= len(tri) * ratio or cell * 1.3 > size / 30:
+                faces = nt[keep]
+                if 0 < len(faces) < count and (best is None or len(faces) < len(best[1])):
+                    candidate = {}
+                    n = np.bincount(inv, minlength=len(first)).reshape(-1, 1)
+                    for k, arr in values.items():
+                        arr = arr.reshape(len(pos), -1)
+                        sums = np.zeros((len(first), arr.shape[1]))
+                        np.add.at(sums, inv, arr)
+                        sub = sums / n
+                        if k == "NORMAL":
+                            sub /= np.maximum(np.linalg.norm(sub, axis=1, keepdims=True), 1e-9)
+                        # 단독 보호 정점과 색상은 원본 값 그대로.
+                        sub[n[:, 0] == 1] = arr[first[n[:, 0] == 1]]
+                        if k == "COLOR_0":
+                            sub = arr[first]
+                        candidate[k] = sub
+                    v = candidate["POSITION"]
+                    moved = np.linalg.norm(v[inv] - pos, axis=1).max()
+                    uv_safe = all(np.max(np.abs(candidate[k][inv] - values[k])) <= 0.00401 for k in ("TEXCOORD_0", "TEXCOORD_1") if k in values)
+                    vec = cross(v, faces)
+                    area = np.linalg.norm(vec, axis=1)
+                    orient = np.sum(vec * old_vec[keep], axis=1) / np.maximum(area * old_area[keep], 1e-30)
+                    # 면 중복·뒤집힘·부품 소실·과도한 좌표 이동은 후보 탈락.
+                    if moved <= size * 0.01 and uv_safe and np.all(area >= old_area[keep] * 0.1) and np.all(orient >= 0.9) and len(np.unique(np.sort(faces, axis=1), axis=0)) == len(faces):
+                        faults = mesh_faults(v, faces)
+                        if all(faults.get(k, 0) <= old_faults.get(k, 0) for k in ("degenerate", "openEdges", "nonManifold", "flippedEdges", "floatingBits")) and faults.get("pieces") == old_faults.get("pieces") and np.allclose(v.min(0), lo, rtol=0, atol=size * 1e-7) and np.allclose(v.max(0), hi, rtol=0, atol=size * 1e-7):
+                            best = (candidate, faces)
+                if best is not None and len(best[1]) <= count * ratio or cell * 1.3 > size / 30:
                     break
                 cell *= 1.3
-            first, inv, nt = best
+            if best is None:
+                continue
+            candidate, faces = best
+            # 실제 사용되는 정점만 남긴다. 원본 accessor/BIN은 다른 메시 참조 보호를 위해 유지.
+            used, remap = np.unique(faces.reshape(-1), return_inverse=True)
             new_attrs = {}
-            for k, ai in a.items():
-                arr = g.accessor(ai)
+            for k, ai in attrs.items():
                 acc = g.j["accessors"][ai]
                 comp = acc["componentType"]
-                if k in ("POSITION", "NORMAL"):
-                    # 묶인 점들의 평균 자리(첫 점만 쓰면 면이 구겨진다)
-                    a2 = arr.reshape(len(arr), -1)
-                    acc_sum = np.zeros((len(first), a2.shape[1]))
-                    np.add.at(acc_sum, inv, a2)
-                    cnt = np.bincount(inv, minlength=len(first)).reshape(-1, 1)
-                    sub = acc_sum / np.maximum(cnt, 1)
-                    if k == "NORMAL":
-                        sub = sub / np.maximum(np.linalg.norm(sub, axis=1, keepdims=True), 1e-9)
-                else:
-                    sub = arr[first]
+                sub = candidate[k][used]
                 if acc.get("normalized") and comp != 5126:
                     mx = {5120: 127, 5121: 255, 5122: 32767, 5123: 65535}[comp]
-                    sub = np.round(sub * mx)
-                sub = sub.reshape(len(first), -1)
+                    sub = np.round(np.clip(sub, -1 if comp in (5120, 5122) else 0, 1) * mx)
                 na = g.add_accessor(sub, comp, acc["type"], 34962, minmax=(k == "POSITION"))
                 if acc.get("normalized"):
                     g.j["accessors"][na]["normalized"] = True
                 new_attrs[k] = na
-            comp = 5125 if len(first) > 65535 else 5123
-            ia = g.add_accessor(nt.reshape(-1, 1), comp, "SCALAR", 34963)
             p["attributes"] = new_attrs
-            p["indices"] = ia
-            after += len(nt)
-    g.repack()  # 안 쓰게 된 옛 데이터도 일단 유지(안전) — 크기보다 정확성 우선
+            p["indices"] = g.add_accessor(remap.reshape(-1), 5125 if len(used) > 65535 else 5123, "SCALAR", 34963)
+            after += len(faces) - count
+            reduced += 1
+    # 용량 절감은 별도 압축 필요. 공유 원본 데이터 삭제를 가정하지 않는다.
     open(out, "wb").write(g.to_bytes())
     if before:
         notes.append(f"삼각형 {before} → {after} ({after / before:.0%})")
+        notes.append(f"보호 정점 {protected}개 · 경량화 메시 {reduced}개 · 목표 {ratio:.0%}")
+        if after > before * ratio:
+            notes.append("보존 조건 때문에 목표 비율 미달 — 무리한 축소 안 함")
     else:
         notes.append("줄일 수 있는 뼈 없는 메쉬 없음")
     return notes
@@ -1214,8 +1300,12 @@ def main(argv):
         print("고침:", ", ".join(notes) or "없음")
         return 0
     if cmd == "mobile":
-        print("휴대폰판:", ", ".join(mobile(argv[1], opt("-o"), float(opt("--ratio", 0.5)))))
-        return 0
+        try:
+            print("휴대폰판:", ", ".join(mobile(argv[1], opt("-o"), float(opt("--ratio", 0.5)))))
+            return 0
+        except (ValueError, OSError, TypeError, KeyError, IndexError) as e:
+            print("경량화 보류:", e, file=sys.stderr)
+            return 1
     if cmd == "rename-bones":
         done, left = rename_bones(argv[1], opt("-o"), opt("--to", "r15"))
         print(f"바꿈 {len(done)}: {', '.join(done[:20])}")
