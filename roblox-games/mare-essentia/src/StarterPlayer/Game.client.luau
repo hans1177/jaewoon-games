@@ -3990,6 +3990,7 @@ local function call(action, payload)
 			winner = lb.winner,
 			reason = lb.reason,
 			isBoss = action == "ChallengeBoss",
+			bossId = lb.bossId,
 			sim = if lb.pending then lb.sim else nil, -- 실시간 해전: 서버 판정·저장 규칙을 유지한다
 			onResult = function(claim)
 				call("NavalResult", claim)

@@ -16,6 +16,7 @@ local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
 local CardSymbols = require(script.Parent:WaitForChild("CardSymbols"))
 local Combat = require(script.Parent:WaitForChild("Combat"))
+local BossDefs = require(script.Parent:WaitForChild("Bosses"))
 local SeaAreas = require(script.Parent:WaitForChild("SeaAreas"))
 
 local NavalBattle = {}
@@ -1082,7 +1083,7 @@ function NavalBattle.play(opts)
 	local enemyDef = not opts.isBoss and opts.enemyShipId and ShipDefs.Ships[opts.enemyShipId]
 	local enemyAsset = if opts.isBoss then "ship-pirate-large" elseif enemyDef then PLAYER_SHIP[opts.enemyShipId] or "ship-medium" else "ship-pirate-medium"
 	local enemyLength = if opts.isBoss then 54 elseif enemyDef then math.clamp(24 + enemyDef.hull * 0.08, 30, 54) else 40
-	local foe = newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
+	local foe = if opts.bossId == "ghost_ship" then newShip("ship-ghost", enemyLength, Vector3.new(80, 0, -50), math.pi, nil, "flying_dutchman") else newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
 	-- 해적 호위선: 연출용 (싸움 결과에는 영향 없음)
 	local escorts = {}
 	local escortCount = if opts.isBoss or opts.cardOnly then 0 else 2
@@ -1229,6 +1230,25 @@ function NavalBattle.play(opts)
 	end
 	local meFill, mePct, meName = bar("L", "우리 배")
 	local foeFill, foePct = bar("R", opts.enemyName or "해적선")
+	if opts.bossId and BossDefs.Patterns[opts.bossId] then
+		foe.bossPhase = 1
+		foe.patterns = BossDefs.Patterns[opts.bossId]
+		for _, threshold in { 0.15, 0.40, 0.70 } do
+			local tick = Instance.new("Frame")
+			tick.Size = UDim2.new(0, 2, 1, 0)
+			tick.Position = UDim2.fromScale(threshold, 0)
+			tick.BackgroundColor3 = Color3.fromRGB(255, 220, 145)
+			tick.BorderSizePixel = 0
+			tick.ZIndex = 6
+			tick.Parent = foeFill.Parent
+		end
+		foe.phaseLabel = label(gui, "1단계 · " .. foe.patterns[1].name, 18, Color3.fromRGB(255, 218, 142), true)
+		foe.phaseLabel.AnchorPoint = Vector2.new(0.5, 0)
+		foe.phaseLabel.Position = UDim2.new(0.5, 0, 0, 80)
+		foe.phaseLabel.Size = UDim2.fromOffset(math.min(300, battleViewport.X - 32), 28)
+		foe.phaseLabel.ZIndex = 25
+		gui:SetAttribute("NavalBossPhase", 1)
+	end
 	-- [함선 버프 표시] 기함 내구 막대의 아래쪽 3픽셀을 실제 스킬 남은 시간 표시로 쓴다.
 	local buffFill = Instance.new("Frame")
 	buffFill.Name = "ShipSkillBuffProgress"
@@ -4878,8 +4898,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end
 
 	-- 적 포탄 낙하 경고: 바다 위 붉은 원. 포탄이 떨어질 때 원 밖에 있으면 "회피"로 콤보가 쌓인다.
-	local function warnRing(center, onLand)
-		local ring = part(folder, Vector3.new(0.4, 26, 26), CFrame.new(ORIGIN + center + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(235, 60, 50), Enum.Material.Neon, Enum.PartType.Cylinder)
+	local function warnRing(center, onLand, bossRadius)
+		local diameter = if bossRadius then bossRadius * 2 else 26
+		local ring = part(folder, Vector3.new(0.4, diameter, diameter), CFrame.new(ORIGIN + center + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(235, 60, 50), Enum.Material.Neon, Enum.PartType.Cylinder)
 		ring.Transparency = 0.45
 		local t0 = os.clock()
 		local conn
@@ -4892,7 +4913,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				return
 			end
 			ring.Transparency = 0.45 + k * 0.5
-			ring.Size = Vector3.new(0.4, 26 - k * 8, 26 - k * 8)
+			ring.Size = if bossRadius then Vector3.new(0.4, diameter, diameter) else Vector3.new(0.4, 26 - k * 8, 26 - k * 8)
 		end)
 		conns[conn] = conn
 		local timer = task.delay(0.9, function()
@@ -4900,7 +4921,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if finished or not folder.Parent then
 				return
 			end
-			local radius = if os.clock() < skillUntil.evade then 11 else 20
+			local radius = if bossRadius then bossRadius * (if os.clock() < skillUntil.evade then 0.55 else 1) else (if os.clock() < skillUntil.evade then 11 else 20)
 			if onLand then
 				onLand((me.pos - center).Magnitude <= radius)
 			end
@@ -6310,6 +6331,17 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			rt.foeHull = math.max(0, rt.foeHull - amount)
 			rt.foeCrew = math.max(1, rt.foeCrew - amount * 0.06)
 			foeHp = rt.foeHull / rt.foeMax
+			if foe.patterns and rt.foeHull > 0 then
+				local stage = BossDefs.phase(foeHp)
+				if stage > foe.bossPhase then
+					foe.bossPhase = stage
+					foe.phaseLabel.Text = string.format("%d단계 · %s", stage, foe.patterns[stage].name)
+					gui:SetAttribute("NavalBossPhase", stage)
+					nextFoeFire = math.max(nextFoeFire, os.clock() + 0.5)
+					popText(string.format("%d단계 돌입!", stage), Color3.fromRGB(255, 195, 105))
+					Sfx.play("sfx_horn", 0.55, 0.8)
+				end
+			end
 			gui:SetAttribute("NavalFoeHull", rt.foeHull) -- [검증용 읽기 전용] 피해 계산 불변
 			if rt.hits % 3 == 1 then CH.flash("cannon") end
 		end
@@ -6544,8 +6576,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 					-- 적의 포격: 낙하 지점에 붉은 원이 뜨고, 그 안에 있으면 맞는다
 					if d < 105 and now >= nextFoeFire then
-						nextFoeFire = now + 2.6
-						local ringC = me.pos + forward(me.theta) * me.speed * 0.9
+						local pattern = foe.patterns and foe.patterns[foe.bossPhase]
+						nextFoeFire = now + (if pattern then pattern.interval else 2.6)
+						local ringC = me.pos + forward(me.theta) * me.speed * (if pattern then pattern.lead else 0.9)
+						if pattern then
+							gui:SetAttribute("NavalBossSkill", pattern.name)
+							popText(pattern.name .. "!", Color3.fromRGB(255, 150, 105))
+						end
 						local foeBase = opts.sim.foe.cannons * 1.6 * opts.sim.foe.cannonMult * (0.85 + 0.3 * math.random()) * Combat.SIM.volley
 						warnRing(ringC, function(hit)
 							if rt.ended then
@@ -6555,7 +6592,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 								shake = 1.6
 								rtDamage(true, foeBase)
 							end
-						end)
+						end, pattern and pattern.radius)
 						shoot(foe.pos, ringC, nil)
 					end
 					-- 맞닿아 있으면 접현, 너무 오래 끌면 서로 물러난다

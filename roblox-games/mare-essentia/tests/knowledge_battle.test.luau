@@ -1296,5 +1296,26 @@ do
 	check("기존 사략선 유지", Registry.handlers.Hunt(st, {}, ctx) and st.lastBattle.enemyKind == nil and st.lastBattle.sim.foe.speed == 7)
 end
 
+-- 신화 보스 체력 단계와 개별 패턴, 시작 최대 체력은 기존 서버 데이터에서 읽는다.
+do
+	local B = D.Bosses
+	check("해상 보스 단계 경계", B.phase(1) == 1 and B.phase(0.71) == 1 and B.phase(0.7) == 2 and B.phase(0.4) == 3 and B.phase(0.15) == 4)
+	for _, boss in B.Bosses do
+		local patterns = B.Patterns[boss.id]
+		local unique = {}
+		local valid = patterns ~= nil and #patterns == 4
+		for _, p in patterns or {} do
+			valid = valid and not unique[p.name] and p.radius > 0 and p.interval >= 1.8
+			unique[p.name] = true
+		end
+		check("해상 보스 고유 단계 패턴 " .. boss.id, valid)
+		local st = S.State.new("england", 1700)
+		st.careers.battle.level = 10
+		if #boss.portIds > 0 then st.portId = boss.portIds[1] else st.seaBoss = boss.id end
+		local ok = Registry.handlers.ChallengeBoss(st, { bossId = boss.id, sea = #boss.portIds == 0 }, ctx)
+		check("해상 보스 최대 체력 및 식별자 " .. boss.id, ok and st.lastBattle.bossId == boss.id and st.pendingBattle.sim.foe.hull == boss.hull and st.pendingBattle.sim.foe.maxHull == boss.hull)
+	end
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end
