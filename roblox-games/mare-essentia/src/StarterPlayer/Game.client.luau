@@ -21121,6 +21121,18 @@ task.spawn(function()
 			workspace:SetAttribute("DevCall", nil)
 			openTab("trade")
 		end
+		if workspace:GetAttribute("DevCall") == "HudOnly" then
+			-- 개발 캡처용: 타이틀 메뉴를 닫고 항구 HUD(다음 할 일·아이콘)만 보이게 한다(서버 변경 없음)
+			workspace:SetAttribute("DevCall", nil)
+			if H.titleMenuOpen then
+				H.titleMenuOpen = false
+				local tg = player:WaitForChild("PlayerGui"):FindFirstChild("TitleGui")
+				if tg then tg:Destroy() end
+				titleGui.Enabled = false
+				menuToggle.Visible = false
+			end
+			if H.refreshNextStep then pcall(H.refreshNextStep) end
+		end
 		local dc = workspace:GetAttribute("DevCall")
 		if type(dc) == "string" and dc:sub(1, 4) == "Tab:" then
 			-- 개발 캡처용: 시설 창(trade/route/yard/quest/codex/status)을 이름으로 연다
