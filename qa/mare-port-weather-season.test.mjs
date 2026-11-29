@@ -223,8 +223,9 @@ test('조선소는 선대·골조·자재 슬롯을 기존 경제로 갱신하�
   const region = scene.slice(start, end);
   for (const token of ['nextSim.buildings.dock', 'ramp.Size, ramp.CFrame = rampSize, rampFrame', 'shipFrames < lastFrames', 'ShipyardGrowthDeferred', 'frameSlots[i] = nil', 'storageSlots[i] = nil', 'PortWeatherInput']) assert.ok(region.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshShipyard(sim)'));
-  assert.ok(game.includes('harborVisual(5, if sim then bld else nil).tier'));
-  assert.ok(scene.includes('local endX = 22 + dockGrowth.pierLength'));
+  assert.ok(game.includes('harborVisual(portLevel, if sim then bld else nil)'));
+  assert.ok(game.includes('harborShape.tier, harborShape.boats, harborShape.hoists, harborShape.signals'));
+  assert.ok(scene.includes('local endX = 22 + length'));
 });
 
 // 공방·창고 등 기존 경제 시설은 현재 안전한 필지 안에서만 증감한다.
@@ -245,4 +246,16 @@ test('주거 증축은 기존 필지·실물 외곽·현재 지면 경계를 유
   const region = scene.slice(start, end);
   for (const token of ['row.slots[slotIndex]', 'entry.used = true', 'entry.roll >= dens', 'row.placed = rowPlaced', 'workspace:GetPartBoundsInBox', 'actualHalfX > floor.Size.X * 0.5', 'fillRow(table.unpack(row.args))', 'nextDensity <= homeRefresh.density', 'CityHousingIncrementalAdded']) assert.ok(region.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshHousing(sim)'));
+});
+
+test('잔교 통행판과 안전벽은 동일한 갱신 구역에서 안전하게 교체한다', () => {
+  const start = scene.indexOf('info.refreshPierGeometry = function(nextSim)');
+  const end = scene.indexOf('info.refreshPierGeometry(info.sim)', start);
+  assert.ok(start >= 0 && end > start);
+  const region = scene.slice(start, end);
+  for (const token of ['appliedLength == length', 'HarborPierWalkway', 'HarborPierSafetyWall', 'structure-platform-dock-small', 'if live and not mesh then', 'math.max(appliedLength or 0, length)', 'pierNodes, appliedLength = nodes, length', 'HarborPierDeferred']) assert.ok(region.includes(token), token);
+  assert.equal((region.match(/if occupied\(\) then/g) || []).length, 2);
+  assert.ok(region.indexOf('node.Parent = folder') < region.indexOf('node:Destroy()'));
+  assert.ok(game.includes('sceneCtl.refreshPierGeometry(sim)'));
+  assert.ok(!game.includes('math.floor(math.sqrt(math.max(0, bld.dock or 0)))'));
 });
