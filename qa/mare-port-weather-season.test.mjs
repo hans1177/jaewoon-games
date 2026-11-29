@@ -369,3 +369,15 @@ test('주택 원본 등급 교체는 기존 건물과 필지 및 근접 보호�
   assert.ok(scene.includes('if currentOriginal ~= nil and (not selectedHouse or selectedHouse == currentOriginal) then return nil end'));
   assert.ok(scene.includes('if currentOriginal ~= nil then return nil end'));
 });
+
+// 기존 도로 교차점의 승인 포장만 독립 갱신한다.
+test('지역 도로 포장은 고정 교차점과 근접 보호 및 모바일 상한을 유지한다', () => {
+  const a = scene.indexOf('info.refreshStreetPaving = function(nextSim)');
+  const b = scene.indexOf('info.refreshStreetPaving(info.sim)', a);
+  assert.ok(a >= 0 && b > a);
+  const block = scene.slice(a,b);
+  for (const token of ['PortIdentity.streetAt(info.portId, visualLevel)', 'count < patchLimit', 'pavingSlots[i]', 'root.Position - roadAt).Magnitude < 30', 'CityRegionalStreetPavingCount']) assert.ok(block.includes(token), token);
+  assert.ok(block.indexOf('if paving then') < block.indexOf('if old then old:Destroy() end'));
+  assert.ok(scene.includes('local patchLimit = if streetTouch then 4 else 8'));
+  assert.ok(game.includes('sceneCtl.refreshStreetPaving(sim)'));
+});

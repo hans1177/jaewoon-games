@@ -5705,43 +5705,74 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		or key == "tropic" or key == "nordic"
 	-- [항구별 길] 기존 PortIdentity 5단계 도로 재질에 맞는 승인 실물 메시만 추가한다.
 	-- 벽돌·모래 길은 기존 기본 길 재질을 그대로 드러내고 잘못된 포석 원본을 덮지 않는다.
-	local streetName = PortIdentity.streetAt(info.portId, lvl)
-	local pathKind = if streetName == "brick" or streetName == "sand" then nil
-		elseif streetName == "plank" then "Naval"
-		elseif streetName == "cobble" or streetName == "flagstone" or streetName == "paved" then "Town"
-		elseif streetName then "Terrain"
-		elseif lvl <= 2 then "Terrain" elseif timberStreet then "Naval"
-		elseif stoneStreet then "Town" else "Terrain"
-	local pathAsset = if streetName == "brick" or streetName == "sand" then nil
-		elseif streetName == "plank" then "platform-planks"
-		elseif streetName == "cobble" then "cobblestones"
-		elseif streetName == "flagstone" or streetName == "paved" then "kenney_plate_pavement_01"
-		elseif streetName == "gravel" then "ground-pathrocks"
-		elseif streetName == "dirt" or streetName == "red_earth" then "ground-pathstraight"
-		elseif lvl <= 2 then "ground-pathstraight" elseif timberStreet then "platform-planks"
-		elseif stoneStreet then "cobblestones" else "ground-pathrocks"
 	local streetPatches, streetLanterns = 0, 0
-	-- [깨끗한 길] 무작위로 바닥 조각을 흩뿌리지 않고 기존 골목과 만나는 교차점에만 배치.
-	local patchLimit = if streetTouch then 4 else 8
-	if pathKind and pathAsset and AssetIds[pathKind .. "/" .. pathAsset] then
-		for i, sx in streetsOuter do
-			if streetPatches >= patchLimit then break end
-			local laneRow = math.min(pairsN, i - 1)
-			local laneBend = if villageLayout == "organic" then (if laneRow % 2 == 0 then -3 else 3)
-				elseif villageLayout == "terrace" then laneRow * 2 else 0
-			local side = if i % 2 == 0 then 1 else -1
-			local roadAt = Vector3.new(sx, 0.25, side * (LANE_BASE + laneOffset + laneRow * laneL + laneBend))
-			local paving = importedModel(folder, pathKind, pathAsset, roadAt,
-				math.min(10, laneWidth * 0.76), false)
-			if paving then
-				paving.Name = "CityRegionalStreetPaving"
-				paving:SetAttribute("CityArchitectureCulture", key)
-				paving:SetAttribute("CityDevelopmentTier", lvl)
-				paving:SetAttribute("BuildAuthority", "VISUAL_ONLY")
-				paving:SetAttribute("ShowcaseOnly", true)
-				streetPatches += 1
+	do
+		local pavingSlots = {}
+		local previousStamp, pending
+		local patchLimit = if streetTouch then 4 else 8
+		info.refreshStreetPaving = function(nextSim)
+			local simStage = math.clamp(math.floor(tonumber(nextSim and nextSim.stage) or lvl), 1, 5)
+			local visualLevel = math.clamp(simStage + (if (tonumber(info.level) or lvl) > simStage then 1 else 0), 1, 5)
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			local stamp = tostring(visualLevel) .. ":" .. tostring(settled)
+			if stamp == previousStamp and not pending then return end
+			local initial = previousStamp == nil
+			local character = Players.LocalPlayer and Players.LocalPlayer.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if not initial and not root then pending = true; return end
+			previousStamp, pending = stamp, false
+			local streetName = PortIdentity.streetAt(info.portId, visualLevel)
+			local pathKind = if streetName == "brick" or streetName == "sand" then nil
+				elseif streetName == "plank" then "Naval"
+				elseif streetName == "cobble" or streetName == "flagstone" or streetName == "paved" then "Town"
+				elseif streetName then "Terrain"
+				elseif visualLevel <= 2 then "Terrain" elseif timberStreet then "Naval"
+				elseif stoneStreet then "Town" else "Terrain"
+			local pathAsset = if streetName == "brick" or streetName == "sand" then nil
+				elseif streetName == "plank" then "platform-planks"
+				elseif streetName == "cobble" then "cobblestones"
+				elseif streetName == "flagstone" or streetName == "paved" then "kenney_plate_pavement_01"
+				elseif streetName == "gravel" then "ground-pathrocks"
+				elseif streetName == "dirt" or streetName == "red_earth" then "ground-pathstraight"
+				elseif visualLevel <= 2 then "ground-pathstraight" elseif timberStreet then "platform-planks"
+				elseif stoneStreet then "cobblestones" else "ground-pathrocks"
+			local wanted = if pathKind and pathAsset and AssetIds[pathKind .. "/" .. pathAsset]
+				then pathKind .. "/" .. pathAsset else nil
+			local count = 0
+			for i, sx in streetsOuter do
+				local old = pavingSlots[i]
+				local laneRow = math.min(pairsN, i - 1)
+				local laneBend = if villageLayout == "organic" then (if laneRow % 2 == 0 then -3 else 3)
+					elseif villageLayout == "terrace" then laneRow * 2 else 0
+				local side = if i % 2 == 0 then 1 else -1
+				local roadAt = Vector3.new(sx, 0.25, side * (LANE_BASE + laneOffset + laneRow * laneL + laneBend))
+				if old and not old.Parent then pavingSlots[i], old = nil, nil end
+				local desired = if count < patchLimit then wanted else nil
+				if old and old:GetAttribute("ImportedAsset") == desired then
+					old:SetAttribute("CityDevelopmentTier", visualLevel)
+				elseif (old or desired) and not initial and (root.Position - roadAt).Magnitude < 30 then
+					pending = true
+				elseif desired then
+					local paving = importedModel(folder, pathKind, pathAsset, roadAt, math.min(10, laneWidth * 0.76), false)
+					if paving then
+						paving.Name = "CityRegionalStreetPaving"
+						paving:SetAttribute("CityArchitectureCulture", key)
+						paving:SetAttribute("CityDevelopmentTier", visualLevel)
+						paving:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+						paving:SetAttribute("ShowcaseOnly", true)
+						if old then old:Destroy() end
+						pavingSlots[i] = paving
+					end
+				elseif old then
+					old:Destroy()
+					pavingSlots[i] = nil
+				end
+				if pavingSlots[i] then count += 1 end
 			end
+			streetPatches = count
+			folder:SetAttribute("CityRegionalStreetPavingCount", count)
 		end
+		info.refreshStreetPaving(info.sim)
 	end
 	-- [항구별 가로등] 각 도시의 유형/발전도/모바일 예산을 따른다.
 	-- 종이초롱·석등·모스크 등을 서양 등주로 속이지 않고 정확한 원본이 없으면 보류한다.
@@ -11868,6 +11899,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshShipyard = info.refreshShipyard
 	controls.refreshCivicSites = info.refreshCivicSites
 	controls.refreshHousing = info.refreshHousing
+	controls.refreshStreetPaving = info.refreshStreetPaving
 	controls.refreshMarketStalls = info.refreshMarketStalls
 	controls.refreshDistrictMarket = info.refreshDistrictMarket
 	controls.refreshMarketVendors = info.refreshMarketVendors

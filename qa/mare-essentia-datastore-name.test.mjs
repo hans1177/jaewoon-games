@@ -2827,7 +2827,7 @@ test('항구별 주택은 지역 비율과 실제 외곽 측정 후 겹침 없�
  assert.match(home,/local widthBase = fw \* \(sz \/ S\) \* \(P\.wMul or 1\)/);
  assert.match(home,/local depthBase = math\.max\(widthBase \* 0\.72, widthBase \+ \(P\.dAdd or 0\)\)/);
  assert.match(home,/local staged = Instance\.new\("Model"\)/);
- assert.match(home,/local body = house\(staged, pos, ww, dd, fl, style, rng\)/);
+ assert.match(home,/local body, visualGrade, originalAsset = house\(staged, pos, ww, dd, fl, style, rng\)/);
  assert.match(home,/local bounds, dimensions = staged:GetBoundingBox\(\)/);
  assert.match(home,/measuredHalfX = math\.abs\(bounds\.Position\.X - pos\.X\)/);
  assert.match(home,/measuredHalfZ = math\.abs\(bounds\.Position\.Z - pos\.Z\)/);
