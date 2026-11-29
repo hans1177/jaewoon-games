@@ -6240,10 +6240,12 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
   local areaName="초원지역"
   if world then
     local x,z=mainRoot.Position.X,mainRoot.Position.Z
-    if (world:GetAttribute("MeadowVillageNPCCount") or 0)>0
-      and x>=-280 and x<=280 and z>=-351 and z<=-42 then
-      areaName=z<-250 and "초원 마을 · 농경지"
-        or math.abs(x)>155 and "초원 마을 · 외곽 길목" or "초원 마을"
+    local villageName
+    for _,town in ipairs({{-182,-174,"이끼 마을"},{182,-174,"새벽 마을"},{-182,174,"나무그늘 마을"},{182,174,"솔잎 마을"}}) do
+      if (x-town[1])^2+(z-town[2])^2<=66^2 then villageName=town[3];break end
+    end
+    if villageName then
+      areaName=villageName
     else
       for index,site in ipairs(radarRuinSites) do
         local dx,dz=x-site[1],z-site[2]
@@ -6307,8 +6309,8 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
     end
   end
   for index=treeShown+1,#radarTerrain.dots do radarTerrain.dots[index].Visible=false end
-  local villageDx=0-mainRoot.Position.X
-  local villageDz=-111-mainRoot.Position.Z
+  local villageDx=-182-mainRoot.Position.X
+  local villageDz=-174-mainRoot.Position.Z
   radarVillage.Visible=world~=nil and (world:GetAttribute("MeadowVillageNPCCount") or 0)>0
     and villageDx*villageDx+villageDz*villageDz<radarHalf*radarHalf
   if radarVillage.Visible then
@@ -10764,7 +10766,7 @@ end)()
       local mask=player:GetAttribute("VillageContractEvidence") or 0
       if phase==1 then
         -- 1) 주민 진술(약초상·추적자·경비병) → 2) 현장 단서 → 3) 전투 순서로 안내한다.
-        local witnessAt={[1]={-68,-122},[2]={69,-129},[3]={-2,-188}}
+        local witnessAt={[1]={-170,-187},[2]={170,-162},[3]={194,-187}}
         local w=village.Witness
         if w and witnessAt[w] and bit32.band(mask,bit32.lshift(1,w-1))==0 then
           return witnessAt[w][1],witnessAt[w][2],(village.WitnessName or "주민").." (진술 듣기)"
@@ -10776,7 +10778,7 @@ end)()
           return village.EnemySite[1],village.EnemySite[2],village.EnemyName
         end
       else
-        return 0,-111,village.Issuer.." (마을 광장)"
+        return -182,-162,village.Issuer.." (마을 광장)"
       end
     end
     return fromLines(false)
