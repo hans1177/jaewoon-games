@@ -283,6 +283,16 @@ test('의뢰 선택 시 실제 상세만 노출하고 탐험 경로를 단서와
 });
 
 
+test('숙련 시연 설명은 자동 높이이며 장비 비교는 실제 보너스와 예상 변화를 구분한다', () => {
+  const captain = game.split('function RENDERERS.status()')[1].split('function intelName')[0];
+  assert.ok(captain.includes('panel.AutomaticSize = Enum.AutomaticSize.Y'));
+  assert.ok(captain.includes('preview.LayoutOrder = 2') && captain.includes('previewLayout.Parent = panel'));
+  assert.ok(captain.includes('CaptainGearComparison_'));
+  assert.ok(captain.includes('before + (if g.equipped then -value else value)'));
+  assert.ok(captain.includes('view.player.coins < g.price'));
+  assert.ok(captain.includes('빈 장착칸 없음'));
+});
+
 test('숙련 시연은 기존 실전 무기 장착 책임 함수와 실제 단계 해금 연출을 재사용한다',()=>{
   const game=fs.readFileSync('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau','utf8');
   const field=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
@@ -586,13 +596,19 @@ test('공통 메뉴 카드가 좁아질 때 아이콘과 복수 조작을 세로
 test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분리한다', () => {
   const metrics = game.split('function H.statStrip(items)')[1].split('local intelName')[0];
   assert.ok(metrics.includes('lb.TextWrapped = true'));
+  assert.ok(metrics.includes('vl.TextWrapped = true') && metrics.includes('vl.TextTruncate = Enum.TextTruncate.None'));
+  assert.ok(metrics.includes('cellHeight = math.max(cellHeight, math.ceil(measured.Y) + 62)'));
+  assert.ok(metrics.includes('vl.Size = UDim2.new(1, -16, 1, -54)'));
   assert.ok(metrics.includes('valueLimit.MaxTextSize = 23'));
   assert.ok(metrics.includes('track.Size = UDim2.new(1, -16, 0, 8)'));
   assert.ok(metrics.includes('math.floor((width + 6) / 156)'));
   for (const w of [150, 240, 280, 320, 375, 568, 832, 1024]) for (const count of [1,2,3,4,5,6]) {
     const cols = Math.max(1, Math.min(count, Math.floor((w + 6) / 156)));
     assert.ok((w - (cols - 1) * 6) / cols >= 150);
-    assert.ok(4 + 32 <= 36 && 36 + 28 <= 82 - 12);
+    for (const measured of [20, 40, 60, 100]) {
+      const cellHeight = Math.max(98, measured + 62);
+      assert.ok(4 + 32 <= 36 && cellHeight - 54 >= measured && 36 + cellHeight - 54 <= cellHeight - 12);
+    }
   }
 });
 
@@ -894,4 +910,41 @@ test('공통 머리줄 자금과 화물은 두 줄로 표시하고 선택 탭 �
     assert.ok(sw>=144&&y+48<=header&&x+sw<=w-8-rec);
     assert.ok(48-6>=2*17);
   }
+});
+
+
+test('시장 수량은 좁은 화면에서 줄바꿈하고 계약은 부족 수량을 별도 표시한다', () => {
+ const market=game.split('function RENDERERS.market()')[1].split('function RENDERERS.route()')[0];
+ for(const key of ['MarketQuantitySelector','math.clamp(math.floor((width + 4) / 76), 1, #buttons)','button.Size = UDim2.new(1 / cols, -4, 0, 48)','추가 확보할 화물 %d개','화물 준비 완료 · 지정 항구에서 납품']) assert.ok(market.includes(key),key);
+ for(const width of [120,150,160,220,280,320,375,568,832,1024]) {
+  const cols=Math.min(3,Math.max(1,Math.floor((width+4)/76))), height=26+Math.ceil(3/cols)*52;
+  for(let i=0;i<3;i++){const x=(i%cols)*width/cols+2,y=26+Math.floor(i/cols)*52;assert.ok(width/cols-4>=44&&x+width/cols-4<=width&&y+48<=height);}
+ }
+});
+
+
+test('은행 금액·외교 중복·주점 빈 장부의 다음 행동을 명확히 표시한다', () => {
+ const bank=game.split('bar.Name = "BankAmountSelector"')[1].split('if view.exchange then')[0];
+ assert.ok(bank.includes('math.clamp(math.floor((width + 4) / 96), 1, #buttons)'));
+ for(const key of ['depositAmount','withdrawAmount','borrowAmount','repayAmount']) assert.ok(bank.includes('enabled = '+key+' > 0'));
+ const diplo=game.split('function RENDERERS.diplomacy()')[1].split('function RENDERERS.map()')[0];
+ assert.ok(!diplo.includes('국가 관계 — 우리는')); assert.ok(diplo.includes('else "자유 항구"'));
+ const tavern=game.split('function RENDERERS.board()')[1].split('function RENDERERS.war()')[0];
+ assert.ok(tavern.includes('if not q.active and #(q.offer or {}) == 0 then')); assert.ok(tavern.includes('"주점 활동으로", COLORS.gold, UDim2.new(1, -6, 0, 48)'));
+ for(const width of [120,160,220,280,320,375,568,832,1024]) {
+  const cols=Math.min(3,Math.max(1,Math.floor((width+4)/96))), height=Math.ceil(3/cols)*52;
+  for(let n=0;n<3;n++){const x=(n%cols)*width/cols+2,y=2+Math.floor(n/cols)*52;assert.ok(width/cols-4>=44&&x+width/cols-4<=width&&y+48<=height);}
+ }
+});
+
+
+test('성장 메뉴는 연구 조건과 자금 부족을 분리하고 선택 글자를 확보한다', () => {
+ const tech=game.split('function RENDERERS.tech()')[1].split('function RENDERERS.quest()')[0];
+ for(const key of ['"자금 부족 " .. shortFunds, "funds"','elseif t.blocked then "blocked" else "funds"','math.clamp(math.floor((width + 4) / 112), 1, #filterButtons)','button.Size = UDim2.new(1 / cols, -4, 0, 48)']) assert.ok(tech.includes(key),key);
+ const crew=game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
+ assert.ok(crew.includes('mkLabel(button, metrics[i], 15, INK_SOFT, false)'));
+ for(const width of [120,160,220,280,320,375,568,832,1024]) {
+  const cols=Math.max(1,Math.min(5,Math.floor((width+4)/112))), height=Math.ceil(5/cols)*52-4;
+  for(let i=0;i<5;i++) assert.ok(width/cols-4>=44 && Math.floor(i/cols)*52+48<=height);
+ }
 });
