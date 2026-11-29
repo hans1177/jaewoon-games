@@ -209,7 +209,7 @@ local UI_BRASS_DARK = Color3.fromRGB(111, 76, 39)
 local AMOUNTS = { 1, 5, 10 }
 local TABS = {
 	{ id = "board", name = "의뢰 받기" },
-	{ id = "quest", name = "진행 일지" },
+	{ id = "quest", name = "의뢰 일지" },
 	{ id = "route", name = "항해" },
 	{ id = "trade", name = "교역" },
 	{ id = "market", name = "거래소·우편" },
@@ -231,13 +231,13 @@ local TABS = {
 }
 
 -- 시설별 창: 건물에 들어가면 그 시설의 탭만 열린다
--- [메뉴 5묶음 · 2026-11-28 오너 지시: 직관·편의 완전 재배치] 기존 기능 20개를 18개 노출 탭과 5묶음으로 모은다. 지식 카드·백과 및 동료 관리·영입은 각각 통합한다.
+-- [메뉴 5묶음 · 2026-11-28 오너 지시: 직관·편의 완전 재배치] 기존 기능 20개를 17개 노출 탭과 5묶음으로 모은다. 도감·동료·의뢰 일지는 중복 탭을 통합한다.
 -- 하단 버튼 5개(항해·교역·모험·성장·기록)로 어디서든 열고, 3D 건물에 들어가면 그 건물 탭이 먼저 열린다.
 -- 같은 묶음 안의 탭은 위쪽 가로 탭으로 바로 옮겨 다닌다. 저장·서버 동작은 그대로.
 local GROUPS = {
 	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "map", "diplomacy" } },
 	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
-	{ name = "모험", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "board", "quest", "explore", "battle", "war", "gwent" } },
+	{ name = "모험", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "quest", "explore", "battle", "war", "gwent" } },
 	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "tech" } },
 	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "scholar", "codex" } },
 }
@@ -260,7 +260,8 @@ function H.facilityOf(tabId)
 end
 local function groupOf(tabId)
 	if tabId == "encyclopedia" then tabId = "codex"
-	elseif tabId == "recruit" then tabId = "crew" end
+	elseif tabId == "recruit" then tabId = "crew"
+	elseif tabId == "board" then tabId = "quest" end
 	for _, g in GROUPS do
 		if table.find(g.tabs, tabId) then
 			return g
@@ -18246,7 +18247,9 @@ end
 
 function RENDERERS.quest()
 	local intro = view.quests.starter
-	if intro and intro.total > 0 then
+	local section = H.questSection or "active"
+	if section == "starter" and not intro then section = "active" end
+	if section == "starter" and intro and intro.total > 0 then
 		H.statStrip({
 			{ "입문 의뢰", string.format("%d/%d", intro.done, intro.total), tone = "key" },
 			{ "기본 항해", if intro.basicDone then "수료" else "진행 가능", tone = if intro.basicDone then "good" else "key" },
@@ -18257,8 +18260,10 @@ function RENDERERS.quest()
 	for _, q in view.quests.available do
 		if q.auto then table.insert(autos, q) end
 	end
-	local section = H.questSection or "active"
-	if section == "starter" and not intro then section = "active" end
+	local ready = 0
+	for _, q in view.quests.active do
+		if q.kind == "deliver" and q.progress >= q.amount then ready += 1 end
+	end
 	add(function()
 		local tabs = Instance.new("Frame")
 		tabs.Name = "JournalVisualSections"
@@ -18275,13 +18280,14 @@ function RENDERERS.quest()
 			{ text = "지상 탐험", color = if section == "field" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "field"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
 			{ text = "해상 전투", color = if section == "sea" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "sea"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
 			{ text = string.format("완료 %d", #view.quests.done), color = if section == "done" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "done"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = "주점 의뢰", color = if section == "tavern" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "tavern"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
 		}
 		if intro then table.insert(specs, { text = "입문 과정", color = if section == "starter" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "starter"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end }) end
 		for i, spec in specs do
 			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true)
 			button.LayoutOrder = i
-			local key = ({ "quest", "todo", "map_pin", "battle", "reward", "quest" })[i]
-			button:SetAttribute("SelectedSection", i == (table.find({ "active", "auto", "field", "sea", "done", "starter" }, section) or 1))
+			local key = ({ "quest", "todo", "map_pin", "battle", "reward", "board", "quest" })[i]
+			button:SetAttribute("SelectedSection", i == (table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, section) or 1))
 			if H.hasIconArt(key) then
 				local icon = modelIcon(button, "FacilityArt", key, nil, 26, spec.text)
 				icon.Position = UDim2.new(0.5, -13, 0, 3)
@@ -18295,7 +18301,7 @@ function RENDERERS.quest()
 				end
 			end
 		end
-		-- 실제 폭에서 다섯 탭을 배치하고 두세 줄일 때 본문 시작 위치를 확보한다.
+		-- 실제 폭에서 통합 기능 탭을 배치하고 줄바꿈 뒤 본문 시작 위치를 확보한다.
 		local function fitJournalTabs()
 			local width = tabs.AbsoluteSize.X
 			if width <= 0 then return end
@@ -18309,6 +18315,11 @@ function RENDERERS.quest()
 		task.defer(fitJournalTabs)
 		return tabs
 	end)
+	-- 주점 일감은 별도 서버 상태이므로 기존 실제 처리 본문을 그대로 사용한다.
+	if section == "tavern" then
+		RENDERERS.board()
+		return
+	end
 	-- 일지: 모든 퀘스트가 여기 기록된다. 소문을 듣거나 사람을 만나 이야기하면 저절로 올라오고, 조건을 채우면 저절로 보상이 들어온다.
 	local STRAND = { main = "서막", companion = "동료 이야기", history = "역사의 현장", person = "인물과 연구" }
 	local GRADE = { "입문", "일반", "숙련", "위험", "전설" }
@@ -18355,6 +18366,9 @@ function RENDERERS.quest()
 		return
 	end
 	if section == "active" then
+	if ready > 0 then
+		add(function() return mkHeader(content, string.format("납품 가능 %d건 · 먼저 처리", ready)) end)
+	end
 	if #view.quests.active == 0 then
 		add(function() return mkLabel(content, "아직 기록이 없어요. 소문을 듣거나 사람과 이야기해 보세요.", 13, COLORS.muted, true) end)
 	end
@@ -18408,7 +18422,7 @@ function RENDERERS.quest()
 			end
 			local done, total = math.min(q.progress, q.amount), math.max(1, q.amount)
 			local said = if ex and ex.speaker then string.format("\n%s: \"%s\"", ex.speaker, ex.line) else ""
-			local compact = (if q.kind == "deliver" and done >= q.amount then "납품 가능" elseif q.kind == "deliver" then string.format("납품 준비 · %d개 부족", math.max(0, q.amount - done)) else "진행 중") .. string.format(" · %d/%d", done, q.amount) .. (if q.chapter then " · " .. tostring(q.chapter) else "")
+			local compact = (if q.kind == "deliver" and done >= q.amount then "납품 가능" elseif q.kind == "deliver" then string.format("납품 준비 · %d개 부족", math.max(0, q.amount - done)) else "진행 중") .. (if q.chapter then " · " .. tostring(q.chapter) else "")
 			local row = mkRow(content, q.name, if expanded then compact .. "\n" .. strandText(q) .. (if q.problem or q.chapter or q.prevEnding then "" else said) else compact, buttons, 92)
 			local stamp = if q.kind == "win" then "battle" elseif q.kind == "war_clear" then "war"
 				elseif q.chapter and H.hasIconArt("chapter") then "chapter" else "quest"
@@ -18423,17 +18437,17 @@ function RENDERERS.quest()
 				local iconLeft = 0
 				if H.hasIconArt("reward") then
 					local icon = modelIcon(meter, "FacilityArt", "reward", nil, 24, "보상")
-					icon.Position = UDim2.fromOffset(0, 0)
+					icon.Position = UDim2.fromOffset(0, 24)
 					iconLeft = 28
 				end
 				local label = mkLabel(meter, string.format("진행 %d/%d", done, q.amount), 16, INK, true)
-				label.Position = UDim2.fromOffset(iconLeft, 0)
-				label.Size = UDim2.new(1, -iconLeft, 0, 24)
+				label.Position = UDim2.fromOffset(0, 0)
+				label.Size = UDim2.new(1, -4, 0, 24)
 				label.AutomaticSize = Enum.AutomaticSize.None
 				label.TextTruncate = Enum.TextTruncate.AtEnd
 				local reward = mkLabel(meter, "보상 " .. H.commas(q.rewardCoins) .. "코인", 16, INK, true)
-				reward.Position = UDim2.fromOffset(0, 24)
-				reward.Size = UDim2.new(1, -4, 0, 24)
+				reward.Position = UDim2.fromOffset(iconLeft, 24)
+				reward.Size = UDim2.new(1, -iconLeft - 4, 0, 24)
 				reward.AutomaticSize = Enum.AutomaticSize.None
 				local track = Instance.new("Frame")
 				track.Position = UDim2.fromOffset(0, 52)
@@ -19543,7 +19557,7 @@ H.TAB_ICON = {
 	diplomacy = { "Castle", "flag-banner-short" }, -- 승인된 외교 서신 원화가 없을 때만 기존 모델 사용
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
-	board = "의뢰 받기", quest = "진행 일지", explore = "지상 탐험", battle = "해적 사냥", war = "함대전", gwent = "카드 대결",
+	board = "의뢰 받기", quest = "의뢰 일지", explore = "지상 탐험", battle = "해적 사냥", war = "함대전", gwent = "카드 대결",
 	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "지식 보고", codex = "지식 도감", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
@@ -21481,6 +21495,7 @@ function render()
 	else
 		-- [신임 선장 입문 의뢰] 해당 담당자의 실제 수락/진행 버튼만 기존 시설 본문에 표시한다.
 		local giver = if currentTab == "crew" and H.crewPage == "recruit" then "recruit" else currentTab
+		if currentTab == "quest" and H.questSection == "tavern" then giver = "board" end
 		local hasPalace = table.find(view.facilities or {}, "palace") ~= nil
 		if currentTab == "harbor" and hasPalace then giver = "diplomacy"
 		elseif currentTab == "diplomacy" and hasPalace then giver = nil end
@@ -21511,7 +21526,7 @@ function render()
 		end
 		RENDERERS[currentTab]()
 		-- 첫 경험 안내와 실제 의뢰 바로가기는 기능 본문 뒤에만 둔다.
-		if currentTab == "quest" and H.menuHomeStrip then H.menuHomeStrip() end
+		if currentTab == "quest" and (H.questSection == nil or H.questSection == "active") and H.menuHomeStrip then H.menuHomeStrip() end
 		if H.firstTimeCoach then H.firstTimeCoach(currentTab) end
 		H.counselRows(1)
 		if currentTab == "harbor" and H.bankVisitPending then
@@ -22132,6 +22147,11 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	elseif tabId == "recruit" then
 		tabId = "crew"
 		sectionPage = "recruit"
+	elseif tabId == "board" then
+		tabId = "quest"
+		sectionPage = "tavern"
+	elseif tabId == "quest" and H.questSection == "tavern" and not sectionPage then
+		sectionPage = "active"
 	end
 	-- [같은 메뉴 재진입] 이미 열린 탭이면 장부·버튼·원화를 불필요하게 다시 만들지 않는다.
 	-- 숨겨진 창 재개방·지도 페이지 변경·건물 방문·백과 연결은 기존 흐름으로 연다.
@@ -22164,6 +22184,10 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
 	elseif tabId == "battle" and sectionPage == "skills" then H.battleMenuPage = "skills"
 	elseif tabId == "harbor" and sectionPage == "finance" then H.harborPage = "finance"
+	elseif tabId == "quest" and table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, sectionPage) then
+		H.questSection = sectionPage
+		H.questDetailId = nil
+		content.CanvasPosition = Vector2.zero
 	elseif tabId == "crew" and (sectionPage == "recruit" or sectionPage == "roster" or sectionPage == "station") then
 		H.crewPage = sectionPage
 		H.crewDetailId = nil

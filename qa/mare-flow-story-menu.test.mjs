@@ -11,9 +11,10 @@ test('메뉴 5묶음·하단 5버튼·건물 이름 보존', () => {
   const groups = game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
   assert.equal([...groups.matchAll(/\{ name = "/g)].length, 5);
   const all = [...groups.matchAll(/"([a-z]+)"/g)].map(m => m[1]);
-  for (const t of ['board','quest','route','trade','market','status','harbor','crew','scholar','yard','codex','tech','map','diplomacy','explore','battle','gwent','war']) assert.ok(all.includes(t), t);
-  assert.equal(all.length, 18);
-  assert.equal(new Set(all).size, 18);
+  for (const t of ['quest','route','trade','market','status','harbor','crew','scholar','yard','codex','tech','map','diplomacy','explore','battle','gwent','war']) assert.ok(all.includes(t), t);
+  assert.equal(all.length, 17);
+  assert.equal(new Set(all).size, 17);
+  assert.ok(!all.includes('board'));
   assert.ok(!all.includes('recruit'));
   assert.ok(!all.includes('encyclopedia'));
   assert.match(game, /H\.FACILITY_GROUPS = \{/);
@@ -631,17 +632,17 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
 });
 
 
-test('의뢰 일지 기본 다섯 기능과 입문 조건부 탭은 폭에 맞게 줄바꿈한다', () => {
+test('통합 의뢰 일지 기본 여섯 기능과 입문 조건부 탭은 폭에 맞게 줄바꿈한다', () => {
   const quest = game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
   assert.ok(quest.includes('math.floor((width + 4) / 112)'));
   assert.ok(quest.includes('rows * 60 + (rows - 1) * 4'));
-  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward", "quest" }'));
+  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward", "board", "quest" }'));
   assert.ok(quest.includes('if intro then table.insert(specs,'));
   assert.ok(quest.includes('math.clamp(math.floor((width + 4) / 112), 1, #specs)'));
   assert.ok(quest.includes('local ex = q.story2\n\t\t\tif expanded then'));
   assert.ok(quest.includes('string.format("진행 %d/%d", done, q.amount)'));
   for (const w of [160,240,280,320,375,480,568,832,1024]) {
-    for (const count of [5,6]) {
+    for (const count of [6,7]) {
       const cols = Math.max(1, Math.min(count, Math.floor((w+4)/112)));
       const rows = Math.ceil(count/cols);
       assert.ok((w - 4*(cols-1))/cols >= 108);
@@ -897,7 +898,7 @@ test('주점 해전 선장 동료 선택판은 좁은 화면에서 열 수를 �
 
 
 test('일지 탭 전환은 목록 처음으로 돌아가고 동일 안내는 하나만 표시한다', () => {
-  for(const section of ['active','auto','field','sea','done']) {
+  for(const section of ['active','auto','field','sea','done','tavern']) {
     assert.ok(game.includes('H.questSection = "'+section+'"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end'));
   }
   assert.ok(game.includes('local duplicateAdvice = step and counsel and step.tab == counsel.tab and step.text == counsel.text'));
@@ -1388,4 +1389,19 @@ test('동료는 단일 관리 탭에서 명단·직책·영입을 전환하고 �
  const crew=game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
  for(const key of ['CrewSectionIndex','CrewFullBodyCard','CrewStandingPassive','CrewNavalPassive','table.sort(members','recruitable += 1','page = "roster"; H.crewPage = page','call("Talk"','call("TalkChoice"','call("Dismiss"','call("Recruit"','H.openCabin()']) assert.ok(crew.includes(key),key);
  assert.ok(game.includes('local giver = if currentTab == "crew" and H.crewPage == "recruit" then "recruit" else currentTab'));
+});
+
+
+test('의뢰 일지는 주점과 진행·완료를 한 탭으로 연결하고 서버 동작은 분리 유지한다',()=>{
+ const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
+ assert.ok(groups.includes('tabs = { "quest", "explore", "battle", "war", "gwent" }'));
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ assert.ok(open.includes('elseif tabId == "board" then\n\t\ttabId = "quest"\n\t\tsectionPage = "tavern"'));
+ const quest=game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
+ assert.ok(quest.includes('if section == "tavern" then\n\t\tRENDERERS.board()\n\t\treturn'));
+ assert.ok(quest.includes('납품 가능 %d건 · 먼저 처리'));
+ assert.ok(quest.includes('icon.Position = UDim2.fromOffset(0, 24)'));
+ assert.ok(quest.includes('fill.Size = UDim2.fromScale(math.clamp(done / total, 0, 1), 1)'));
+ for(const action of ['TurnIn','StoryChoose','WarStart','WarNext']) assert.ok(quest.includes('call("'+action+'"'),action);
+ assert.ok(game.includes('if currentTab == "quest" and H.questSection == "tavern" then giver = "board" end'));
 });
