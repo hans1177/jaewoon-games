@@ -13,6 +13,7 @@ on:
       - 'roblox-games/mare-essentia/**'
       - 'tools/company-nemotron-design-review.mjs'
       - 'tools/mare-essentia-ship-v5.py'
+      - 'tools/devloop/glb_render.mjs'
       - 'qa/mare-essentia-datastore-name.test.mjs'
       - 'company-learning/external-ai-distillation-policy.json'
       - '.github/workflows/devloop-studio.yml'
@@ -231,7 +232,7 @@ jobs:
             exit 0
           fi
           if [[ -z "$SOURCE_RUN" ]]; then
-            if [[ "$GITHUB_EVENT_NAME" != pull_request ]] || ! grep -Fxq '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            if [[ "$GITHUB_EVENT_NAME" != pull_request ]] || ! grep -Fxq -e '.github/workflows/devloop-gates.yml' -e 'tools/devloop/glb_render.mjs' "$RUNNER_TEMP/mare-pr-files.txt"; then
               exit 0
             fi
             candidates="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mare-v5-refit-candidates&per_page=100" --jq '.artifacts[] | select(.expired == false) | .workflow_run.id')"
@@ -250,6 +251,9 @@ jobs:
             exit 0
           done
           if [[ -n "$SOURCE_RUN" ]]; then echo "요청한 제작 산출물 확인 실패" >&2; exit 1; fi
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && grep -Fxq 'tools/devloop/glb_render.mjs' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            echo "촬영기 변경의 실제 비교용 제작 산출물 없음" >&2; exit 1
+          fi
           echo "MARE_REFIT_REVIEW_SOURCE_UNAVAILABLE"
 
   # 기존 제작 검사 내부 사진 증빙 작업. 36척을 6묶음으로 나눠 검사한다.
@@ -330,7 +334,23 @@ jobs:
                       quality = pathlib.Path(str(out)+'.quality.json')
                       evidence = json.loads(quality.read_text(encoding='utf-8')) if quality.is_file() else {}
                       selected = code==0 and evidence.get('selected')==digest and out.is_file() and pathlib.Path(str(out)+'.review/REVIEW.md').is_file()
-                      report.append({'candidate':out.name,'candidateSha256':digest,'sourceRun':os.environ['REVIEW_RUN'],'sourceRevision':os.environ['REVIEW_SHA'],'registrationKey':'Naval/'+model.stem,'variant':'mobile' if directory=='models_mobile' else 'full','decision':'NUMERIC_CANDIDATE_ONLY' if selected else 'KEEP_ORIGINAL' if evidence.get('decision')=='KEEP_ORIGINAL' else 'RENDER_OR_EVIDENCE_FAILED','actualVisualReview':False,'registered':False})
+                      diagnostic = evidence.get('diagnosticEvidence', {})
+                      rejection = evidence.get('rejectionReasons', {})
+                      attempts = evidence.get('attempts', [])
+                      score = attempts[0] if len(attempts)==1 and attempts[0].get('candidateSha256')==digest else {}
+                      diagnostic_dir = pathlib.Path(str(out)+'.diagnostic')
+                      diagnostic_ok = (evidence.get('decision')=='KEEP_ORIGINAL' and evidence.get('selected') is None
+                          and not out.exists() and not pathlib.Path(str(out)+'.license.json').exists()
+                          and not pathlib.Path(str(out)+'.review').exists()
+                          and diagnostic.get('scope')=='REJECTED_CANDIDATE_DIAGNOSTIC_ONLY'
+                          and diagnostic.get('candidateSha256')==digest and len(diagnostic.get('views', []))==12
+                          and (diagnostic_dir/'DIAGNOSTIC.txt').is_file() and not (diagnostic_dir/'REVIEW.md').exists()
+                          and all((diagnostic_dir/row['file']).is_file() and hashlib.sha256((diagnostic_dir/row['file']).read_bytes()).hexdigest()==row['sha256'] for row in diagnostic['views'])
+                          and (diagnostic_dir/'review_sheet.png').is_file()
+                          and hashlib.sha256((diagnostic_dir/'review_sheet.png').read_bytes()).hexdigest()==diagnostic.get('sheetSha256'))
+                      report.append({'candidate':out.name,'candidateSha256':digest,'sourceRun':os.environ['REVIEW_RUN'],'sourceRevision':os.environ['REVIEW_SHA'],'registrationKey':'Naval/'+model.stem,'variant':'mobile' if directory=='models_mobile' else 'full','decision':'NUMERIC_CANDIDATE_ONLY' if selected else 'KEEP_ORIGINAL' if diagnostic_ok else 'RENDER_OR_EVIDENCE_FAILED','actualVisualReview':False,'registered':False,'score':{k:score.get(k) for k in ('meanGain','worstGain','minSilhouetteIoU')},'rejectionReasons':rejection,'diagnosticEvidenceVerified':diagnostic_ok})
+                      if diagnostic_ok:
+                          print('MARE_REFIT_REJECTION',out.name,json.dumps({'score':report[-1]['score'],'reasons':rejection},separators=(',',':')),flush=True)
                       print('MARE_REFIT_REVIEW_RESULT',out.name,report[-1]['decision'],flush=True)
           assert len(report)==24
           # 일반형은 비교 증빙 전용. 각 선박/강화 조합의 모바일 최적화 통합형만 후속 검수 대상으로 선택한다.
