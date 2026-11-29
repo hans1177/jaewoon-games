@@ -3126,6 +3126,23 @@ do
 	end
 end
 
+-- 해전 전술: 함종별 거리와 장전 상태가 실제 기동 명령을 바꾼다.
+do
+	local C = D.Combat
+	local _, pirateSpeed, pirate = C.enemyManeuver("pirate", 60, 0, 1, true, 1)
+	local _, smugglerSpeed, smuggler = C.enemyManeuver("smuggler", 60, 0, 1, true, 1)
+	local heading, _, line = C.enemyManeuver("warship", 83, 0, 1, false, 1)
+	local opposite = C.enemyManeuver("warship", 83, 0, 1, false, -1)
+	check("해전 전술: 해적 추격과 밀수선 이탈", pirate == "pursue" and smuggler == "disengage" and pirateSpeed == 17 and smugglerSpeed == 17)
+	check("해전 전술: 전열함 측면 선회 방향 유지", line == "broadside" and math.abs(heading - math.pi / 2) < 0.01 and math.abs(heading + opposite) < 0.01)
+	local _, _, damaged = C.enemyManeuver("supply", 78, 0, 0.4, true, 1)
+	local _, _, healthy = C.enemyManeuver("supply", 78, 0, 1, true, 1)
+	check("해전 전술: 손상 보급선 장전 중 이탈", damaged == "disengage" and healthy == "broadside")
+	local _, _, distant = C.enemyManeuver("smuggler", 120, 0, 0.2, true, 1)
+	local _, stationarySpeed, stationary = C.enemyManeuver("fort", 60, 0, 1, true, 1)
+	check("해전 전술: 무한 도주 방지 및 포대 고정", distant == "approach" and stationary == "stationary" and stationarySpeed == 0)
+end
+
 -- 동료 대사 ---------------------------------------------------------
 do
 	for _, c in D.Specialties.Companions do
