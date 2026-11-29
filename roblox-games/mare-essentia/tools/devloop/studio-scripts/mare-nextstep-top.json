@@ -28,6 +28,15 @@
  {
   "type": "luau",
   "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','HudOnly') task.wait(2.5) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TitleGui') return 'HUDONLY title='..tostring(t~=nil)"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
   "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local c=nil for _,d in ipairs(pg:GetDescendants()) do if d.Name=='NextStepChip' then c=d end end local vp=workspace.CurrentCamera.ViewportSize if not c then return 'NEXTSTEP none vp='..tostring(vp) end return string.format('NEXTSTEP vis=%s pos=%.0f,%.0f size=%.0fx%.0f vp=%.0fx%.0f', tostring(c.Visible), c.AbsolutePosition.X, c.AbsolutePosition.Y, c.AbsoluteSize.X, c.AbsoluteSize.Y, vp.X, vp.Y)"
  },
  {
