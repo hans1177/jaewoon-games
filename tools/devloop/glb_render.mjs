@@ -26,12 +26,22 @@ const page = `<!doctype html><html><body style="margin:0;background:#d8d4cc">
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: ${quality} });
 renderer.setSize(${size}, ${size}, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = ${quality} ? null : new THREE.Color(0xd8d4cc);
+// [품질 촬영] 동일한 무료 내장 반사 환경을 원본·후보에 적용한다. 재질·형상은 변경하지 않는다.
+if (${quality}) {
+  const room = new RoomEnvironment();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const reflection = pmrem.fromScene(room, 0.04);
+  scene.environment = reflection.texture;
+  room.dispose();
+  pmrem.dispose();
+}
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 2.2));
 const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(3, 5, 4); scene.add(sun);
 const cam = new THREE.PerspectiveCamera(35, 1, 0.01, 5000);

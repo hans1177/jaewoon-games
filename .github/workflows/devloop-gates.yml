@@ -13,6 +13,8 @@ on:
       - 'roblox-games/mare-essentia/**'
       - 'tools/company-nemotron-design-review.mjs'
       - 'tools/mare-essentia-ship-v5.py'
+      - 'tools/devloop/glb_render.mjs'
+      - 'tools/devloop/glb_preview.py'
       - 'qa/mare-essentia-datastore-name.test.mjs'
       - 'company-learning/external-ai-distillation-policy.json'
       - '.github/workflows/devloop-studio.yml'
@@ -30,7 +32,7 @@ permissions:
 jobs:
   gates:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 55
     outputs:
       review_run: ${{ steps.review_source.outputs.run }}
       review_sha: ${{ steps.review_source.outputs.sha }}
@@ -163,42 +165,46 @@ jobs:
           set -euo pipefail
           # [36척 실물 후보] 기존 V5 등록기와 동일한 6척 단위 실행으로 메모리 누적 방지.
           python3 - <<'PY'
-          import json, os, pathlib, subprocess, sys
+          import hashlib, json, os, pathlib, subprocess, sys
           source = 'tools/mare-essentia-ship-v5.py'
           manifest = json.loads((pathlib.Path(os.environ['RUNNER_TEMP']) / 'mare-v5-originals' / 'manifest.json').read_text(encoding='utf-8'))
           ids = [row['ship'] for row in manifest if row['variant'] == 'full']
           assert len(ids) == len(set(ids)) == 36
-          for start in range(0, len(ids), 6):
-              batch = ids[start:start + 6]
-              for cannon, plating in [('basic', '0'), ('culverin', '3')]:
-                  print('MARE_REFIT_BUILD_BATCH', start // 6 + 1, cannon, plating, batch, flush=True)
-                  subprocess.run([sys.executable, source, '--refit-preview', '--cannon', cannon, '--plating', plating, *batch], check=True)
           root = pathlib.Path(os.environ['MARE_V5_BUILD_DIR'])
-          for directory, variant in [('models', 'full'), ('models_mobile', 'mobile')]:
-              for ship in ids:
+          strengths = [('s45','0.45'),('s65','0.65'),('s85','0.85'),('s100','1.0')]
+          expected = set()
+          for label, strength in strengths:
+              trial = root / label
+              for start in range(0, len(ids), 6):
+                  batch = ids[start:start + 6]
                   for cannon, plating in [('basic', '0'), ('culverin', '3')]:
-                      model = root / directory / (ship + '-refit-' + cannon + '-p' + plating + '.glb')
-                      proof = json.loads(model.with_suffix('.glb.license.json').read_text(encoding='utf-8'))
-                      assert model.is_file() and proof['shipBlueprintId'] == ship and proof['variant'] == variant
-                      assert proof['referenceComparisonVerified'] is True and proof['visualQualityApproved'] is False
-                      if ship=='galleon':
-                          assert 'Fabric001' in proof['materialSources'] and 'Metal054B' in proof['materialSources'], (ship,variant,cannon,plating)
-                      if ship=='geobukseon':
-                          assert 'Metal054B' in proof['materialSources'] and 'Fabric001' not in proof['materialSources'], (ship,variant,cannon,plating)
-                      if ship=='nile_papyrus':
-                          assert not ({'Fabric001','Metal054B','Wicker010A'} & set(proof['materialSources'])), (ship,variant,cannon,plating)
-          print('MARE_REFIT_CANDIDATES_VERIFIED=144', flush=True)
+                      print('MARE_REFIT_BUILD_BATCH', label, start // 6 + 1, cannon, plating, batch, flush=True)
+                      subprocess.run([sys.executable, source, '--refit-preview', '--cannon', cannon, '--plating', plating, '--surface-strength', strength, *batch], env={**os.environ,'MARE_V5_BUILD_DIR':str(trial)}, check=True)
+              for directory, variant in [('models', 'full'), ('models_mobile', 'mobile')]:
+                  for ship in ids:
+                      for cannon, plating in [('basic', '0'), ('culverin', '3')]:
+                          model = trial / directory / (ship + '-refit-' + cannon + '-p' + plating + '.glb')
+                          proof = json.loads(model.with_suffix('.glb.license.json').read_text(encoding='utf-8'))
+                          assert model.is_file() and proof['shipBlueprintId'] == ship and proof['variant'] == variant
+                          assert proof['cannon']==cannon and proof['plating']==int(plating) and proof['surfaceStrength']==float(strength)
+                          assert proof['sourceSha256']==hashlib.sha256(model.read_bytes()).hexdigest()
+                          assert proof['referenceComparisonVerified'] is True and proof['visualQualityApproved'] is False
+                          if ship=='galleon':
+                              assert 'Fabric001' in proof['materialSources'] and 'Metal054B' in proof['materialSources'], (ship,variant,cannon,plating)
+                          if ship=='geobukseon':
+                              assert 'Metal054B' in proof['materialSources'] and 'Fabric001' not in proof['materialSources'], (ship,variant,cannon,plating)
+                          if ship=='nile_papyrus':
+                              assert not ({'Fabric001','Metal054B','Wicker010A'} & set(proof['materialSources'])), (ship,variant,cannon,plating)
+                          expected.add(model)
+          assert len(expected)==576 and expected==set(root.glob('s*/models*/*-refit-*.glb'))
+          print('MARE_REFIT_CANDIDATES_VERIFIED=576', flush=True)
           PY
       - name: Retain verified refit candidates for visual QA
         if: steps.ship_change.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: mare-v5-refit-candidates
-          path: |
-            ${{ runner.temp }}/mare-v5-refit/models/*-refit-*.glb
-            ${{ runner.temp }}/mare-v5-refit/models/*-refit-*.glb.license.json
-            ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb
-            ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb.license.json
+          path: ${{ runner.temp }}/mare-v5-refit/s*/models*/*-refit-*.glb*
           if-no-files-found: error
           retention-days: 7
       - name: Install Luau
@@ -231,7 +237,7 @@ jobs:
             exit 0
           fi
           if [[ -z "$SOURCE_RUN" ]]; then
-            if [[ "$GITHUB_EVENT_NAME" != pull_request ]] || ! grep -Fxq '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            if [[ "$GITHUB_EVENT_NAME" != pull_request ]] || ! grep -Fxq -e '.github/workflows/devloop-gates.yml' -e 'tools/devloop/glb_render.mjs' -e 'tools/devloop/glb_preview.py' "$RUNNER_TEMP/mare-pr-files.txt"; then
               exit 0
             fi
             candidates="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mare-v5-refit-candidates&per_page=100" --jq '.artifacts[] | select(.expired == false) | .workflow_run.id')"
@@ -250,6 +256,9 @@ jobs:
             exit 0
           done
           if [[ -n "$SOURCE_RUN" ]]; then echo "요청한 제작 산출물 확인 실패" >&2; exit 1; fi
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && grep -Fxq -e 'tools/devloop/glb_render.mjs' -e 'tools/devloop/glb_preview.py' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            echo "촬영/비교 변경의 실제 비교용 제작 산출물 없음" >&2; exit 1
+          fi
           echo "MARE_REFIT_REVIEW_SOURCE_UNAVAILABLE"
 
   # 기존 제작 검사 내부 사진 증빙 작업. 36척을 6묶음으로 나눠 검사한다.
@@ -257,7 +266,7 @@ jobs:
     needs: gates
     if: needs.gates.outputs.review_run != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 85
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -268,6 +277,8 @@ jobs:
         with:
           sparse-checkout: |
             tools/devloop
+            tools/mare-essentia-ship-v5.py
+            roblox-games/mare-essentia/assets/materials
             roblox-games/mare-essentia/assets/naval
             roblox-games/mare-essentia/assets-registered.json
             roblox-games/mare-essentia/tools/devloop
@@ -284,16 +295,24 @@ jobs:
           path: ${{ runner.temp }}/mare-refit-input
           github-token: ${{ github.token }}
           run-id: ${{ needs.gates.outputs.review_run }}
+      - uses: actions/download-artifact@v4
+        if: needs.gates.outputs.review_run == github.run_id
+        with:
+          name: mare-ship-material-candidates
+          path: ${{ runner.temp }}/mare-ship-material-candidates
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.gates.outputs.review_run }}
       - name: Prepare existing local renderer
         env:
           MARE_THREE_DIR: ${{ runner.temp }}/mare-render
         run: |
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0
           npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
           "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
       - name: Capture original and candidate twelve-angle evidence
         env:
           MARE_THREE_DIR: ${{ runner.temp }}/mare-render
+          MARE_REFIT_MATERIAL_CANDIDATES: ${{ runner.temp }}/mare-ship-material-candidates
           REVIEW_RUN: ${{ needs.gates.outputs.review_run }}
           REVIEW_SHA: ${{ needs.gates.outputs.review_sha }}
           BATCH: ${{ matrix.batch }}
@@ -309,33 +328,68 @@ jobs:
           registry = json.loads((game/'assets-registered.json').read_text(encoding='utf-8'))['assets']
           ids = sorted(key.removeprefix('Naval/').removesuffix('-v5') for key in registry if key.startswith('Naval/') and key.endswith('-v5') and key+'-mobile' in registry)
           assert len(ids)==len(set(ids))==36
-          expected = {source/directory/(ship+'-refit-'+cannon+'-p'+plating+'.glb') for ship in ids for directory in ('models','models_mobile') for cannon,plating in [('basic','0'),('culverin','3')]}
-          assert expected == set(source.rglob('*.glb')), '정확한 144개 후보 필요'
+          labels = ('s45','s65','s85','s100') if any((source/s).exists() for s in ('s45','s65','s85','s100')) else ('',)
+          expected = {source/label/directory/(ship+'-refit-'+cannon+'-p'+plating+'.glb') for label in labels for ship in ids for directory in ('models','models_mobile') for cannon,plating in [('basic','0'),('culverin','3')]}
+          assert expected == set(source.rglob('*.glb')), '정확한 144 또는 576개 후보 필요'
+          strengths = {'s45':.45,'s65':.65,'s85':.85,'s100':1.0}
+          repair_rounds = 3 if len(labels)==4 and os.environ['REVIEW_RUN']==os.environ['GITHUB_RUN_ID'] else 0
           report = []
           for ship in ids[int(os.environ['BATCH'])*6:(int(os.environ['BATCH'])+1)*6]:
               for directory,suffix in [('models','-v5'),('models_mobile','-v5-mobile')]:
                   for cannon,plating in [('basic','0'),('culverin','3')]:
-                      model = source/directory/(ship+'-refit-'+cannon+'-p'+plating+'.glb')
+                      models = [source/label/directory/(ship+'-refit-'+cannon+'-p'+plating+'.glb') for label in labels]
+                      model = models[0]
                       parent = naval/(ship+suffix+'.glb')
                       out = hold/(model.stem+('-mobile' if directory=='models_mobile' else '-full')+'.glb')
-                      proof = pathlib.Path(str(model)+'.license.json')
-                      assert not model.is_symlink() and proof.is_file() and not proof.is_symlink()
-                      digest = hashlib.sha256(model.read_bytes()).hexdigest()
+                      expected_hashes = {}
+                      for label, candidate in zip(labels,models):
+                          proof = pathlib.Path(str(candidate)+'.license.json')
+                          assert not candidate.is_symlink() and proof.is_file() and not proof.is_symlink()
+                          meta = json.loads(proof.read_text(encoding='utf-8'))
+                          digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
+                          assert meta['sourceSha256']==digest and meta['shipBlueprintId']==ship and meta['cannon']==cannon and meta['plating']==int(plating)
+                          assert meta['variant']==('mobile' if directory=='models_mobile' else 'full')
+                          if label: assert meta['surfaceStrength']==strengths[label]
+                          expected_hashes.setdefault(digest,set()).add(meta.get('surfaceStrength'))
                       code = 1
                       try:
-                          result = subprocess.run([sys.executable,'tools/devloop/glb_preview.py','compare',str(parent),str(model),'--registration-evidence','-o',str(out)],timeout=180,check=False)
+                          command = [sys.executable,'tools/devloop/glb_preview.py','compare',str(parent),str(model),'--registration-evidence','-o',str(out)]
+                          for candidate in models[1:]: command.extend(['--candidate',str(candidate)])
+                          if repair_rounds: command.extend(['--repair-rounds',str(repair_rounds)])
+                          result = subprocess.run(command,timeout=900 if repair_rounds else 480 if len(models)==4 else 180,check=False)
                           code = result.returncode
                       except subprocess.TimeoutExpired:
                           print('MARE_REFIT_RENDER_TIMEOUT',out.name,flush=True)
                       quality = pathlib.Path(str(out)+'.quality.json')
                       evidence = json.loads(quality.read_text(encoding='utf-8')) if quality.is_file() else {}
-                      selected = code==0 and evidence.get('selected')==digest and out.is_file() and pathlib.Path(str(out)+'.review/REVIEW.md').is_file()
                       diagnostic = evidence.get('diagnosticEvidence', {})
                       rejection = evidence.get('rejectionReasons', {})
                       attempts = evidence.get('attempts', [])
-                      score = attempts[0] if len(attempts)==1 and attempts[0].get('candidateSha256')==digest else {}
+                      initial=[row for row in attempts if not row.get('repairRound')]
+                      observed = {row.get('candidateSha256'):{row.get('surfaceStrength'),*row.get('equivalentSurfaceStrengths',[])} for row in initial}
+                      history=evidence.get('repairHistory',[])
+                      repaired=[row for row in attempts if row.get('repairRound')]
+                      hashes={row.get('candidateSha256') for row in attempts}
+                      known=set(expected_hashes)
+                      history_ok=len(history)<=repair_rounds
+                      for number, step in enumerate(history,1):
+                          digest=step.get('candidateSha256')
+                          matching=[row for row in repaired if row.get('repairRound')==number and row.get('candidateSha256')==digest and row.get('repairCauses')==step.get('causes')]
+                          history_ok=history_ok and step.get('round')==number and step.get('baseCandidateSha256') in known and bool(step.get('causes'))
+                          if step.get('duplicate') is True:
+                              history_ok=history_ok and digest in known and not matching and number==len(history)
+                          else:
+                              history_ok=history_ok and digest not in known and len(matching)==1 and isinstance(step.get('improved'),bool)
+                              known.add(digest)
+                      complete = len(initial)==len(observed) and observed==expected_hashes and len(attempts)==len(hashes) and known==hashes and history_ok
+                      digest = evidence.get('selected') or diagnostic.get('candidateSha256')
+                      score = next((row for row in attempts if row.get('candidateSha256')==digest),{})
+                      rank = lambda row: (row['eligible'],row['meanGain'],row['worstGain'],row['minSilhouetteIoU'])
+                      best = max(attempts,key=rank) if complete and attempts else {}
+                      selected = (complete and code==0 and score==best and score.get('eligible') is True and out.is_file()
+                          and hashlib.sha256(out.read_bytes()).hexdigest()==digest and pathlib.Path(str(out)+'.review/REVIEW.md').is_file())
                       diagnostic_dir = pathlib.Path(str(out)+'.diagnostic')
-                      diagnostic_ok = (evidence.get('decision')=='KEEP_ORIGINAL' and evidence.get('selected') is None
+                      diagnostic_ok = (complete and code!=0 and score==best and score.get('eligible') is False and evidence.get('decision')=='KEEP_ORIGINAL' and evidence.get('selected') is None
                           and not out.exists() and not pathlib.Path(str(out)+'.license.json').exists()
                           and not pathlib.Path(str(out)+'.review').exists()
                           and diagnostic.get('scope')=='REJECTED_CANDIDATE_DIAGNOSTIC_ONLY'
@@ -344,7 +398,7 @@ jobs:
                           and all((diagnostic_dir/row['file']).is_file() and hashlib.sha256((diagnostic_dir/row['file']).read_bytes()).hexdigest()==row['sha256'] for row in diagnostic['views'])
                           and (diagnostic_dir/'review_sheet.png').is_file()
                           and hashlib.sha256((diagnostic_dir/'review_sheet.png').read_bytes()).hexdigest()==diagnostic.get('sheetSha256'))
-                      report.append({'candidate':out.name,'candidateSha256':digest,'sourceRun':os.environ['REVIEW_RUN'],'sourceRevision':os.environ['REVIEW_SHA'],'registrationKey':'Naval/'+model.stem,'variant':'mobile' if directory=='models_mobile' else 'full','decision':'NUMERIC_CANDIDATE_ONLY' if selected else 'KEEP_ORIGINAL' if diagnostic_ok else 'RENDER_OR_EVIDENCE_FAILED','actualVisualReview':False,'registered':False,'score':{k:score.get(k) for k in ('meanGain','worstGain','minSilhouetteIoU')},'rejectionReasons':rejection,'diagnosticEvidenceVerified':diagnostic_ok})
+                      report.append({'candidate':out.name,'candidateSha256':digest,'sourceRun':os.environ['REVIEW_RUN'],'sourceRevision':os.environ['REVIEW_SHA'],'registrationKey':'Naval/'+model.stem,'variant':'mobile' if directory=='models_mobile' else 'full','decision':'NUMERIC_CANDIDATE_ONLY' if selected else 'KEEP_ORIGINAL' if diagnostic_ok else 'RENDER_OR_EVIDENCE_FAILED','actualVisualReview':False,'registered':False,'score':{k:score.get(k) for k in ('meanGain','worstGain','minSilhouetteIoU')},'rejectionReasons':rejection,'diagnosticEvidenceVerified':diagnostic_ok,'strengthsCompared':len(models),'uniqueCandidatesCompared':len(attempts),'selectedSurfaceStrength':score.get('surfaceStrength') if selected else None,'repairHistory':history,'repairStop':evidence.get('repairStop')})
                       if diagnostic_ok:
                           print('MARE_REFIT_REJECTION',out.name,json.dumps({'score':report[-1]['score'],'reasons':rejection},separators=(',',':')),flush=True)
                       print('MARE_REFIT_REVIEW_RESULT',out.name,report[-1]['decision'],flush=True)
