@@ -624,15 +624,31 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 						end
 						if not sa then
 							p.Material = if faded and (p.Material == Enum.Material.SmoothPlastic or p.Material == Enum.Material.Plastic)
-								and (asset == "sheep" or asset == "llama") then Enum.Material.Fabric else p.Material
+								and (asset == "sheep" or asset == "llama" or asset == "sheep_v2" or asset == "llama_v2") then Enum.Material.Fabric else p.Material
 							-- 이미 지정된 Enum.Material.Leather/Enum.Material.Concrete 역시 원본 그대로 유지한다.
 							-- 원본 가죽·피부·주름 재질을 가축 종별 재질로 강제 치환하지 않는다.
 							if p.Material == Enum.Material.Leather or p.Material == Enum.Material.Concrete then
 								p.Reflectance = math.min(p.Reflectance, 0.02)
 							end
 						end
-					elseif not textured and not sa and (partName:find("mane", 1, true) or partName:find("tail", 1, true)) then
-						p.Material = Enum.Material.Fabric
+					elseif not textured and not sa and detail then
+						-- 원본에 색이 있는 눈·발굽·얼룩은 보존하고, 수입 시 유실된 회백색 세부만 복원한다.
+						local cmin, cmax = math.min(p.Color.R, p.Color.G, p.Color.B), math.max(p.Color.R, p.Color.G, p.Color.B)
+						if cmax >= 0.72 and cmax - cmin <= 0.08
+							and (p.Material == Enum.Material.Plastic or p.Material == Enum.Material.SmoothPlastic) then
+							if partName:find("pupil", 1, true) or partName:find("nose", 1, true) then
+								p.Color = Color3.fromRGB(46, 37, 31)
+							elseif partName:find("hoof", 1, true) then
+								p.Color = Color3.fromRGB(83, 66, 52)
+							elseif partName:find("beak", 1, true) then
+								p.Color = Color3.fromRGB(192, 138, 65)
+							elseif partName:find("mane", 1, true) or partName:find("tail", 1, true) then
+								p.Color = tint:Lerp(Color3.fromRGB(70, 51, 37), 0.38)
+							end
+						end
+						if partName:find("mane", 1, true) or partName:find("tail", 1, true) then
+							p.Material = Enum.Material.Fabric
+						end
 					end
 				else
 					p.Color = tint
@@ -2946,7 +2962,11 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				end
 				local axis = if heads > 0 then (front / heads - (if tails > 0 then rear / tails else rigBox.Position)) * Vector3.new(1, 0, 1) else Vector3.zero
 				facingKnown = axis.Magnitude > math.max(0.08, rigBounds.Magnitude * 0.02)
-				rigForward = if facingKnown then axis.Unit else basePivot.LookVector
+				local flatForward = basePivot.LookVector * Vector3.new(1, 0, 1)
+				if flatForward.Magnitude < 0.001 then
+					flatForward = basePivot.RightVector * Vector3.new(1, 0, 1)
+				end
+				rigForward = if facingKnown then axis.Unit else flatForward.Unit
 				rigRight = rigForward:Cross(Vector3.yAxis).Unit
 			end
 			local bodyExtent = math.max(rigBounds.X, rigBounds.Y, rigBounds.Z)
@@ -2975,12 +2995,12 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						or name:find("back", 1, true)
 					local targetPart = if node:IsA("Motor6D") then node.Part1
 						elseif node:IsA("AnimationConstraint") then node.Attachment1 and node.Attachment1.Parent else nil
-					local legFrame, legChild
+					local legChild
+					local legFrame = if node:IsA("Bone") then node.TransformedWorldCFrame
+						elseif node:IsA("Motor6D") and node.Part0 then node.Part0.CFrame * node.C0 * node.Transform
+						elseif node:IsA("AnimationConstraint") and node.Attachment0 then node.Attachment0.WorldCFrame * node.Transform
+						elseif node:IsA("BasePart") then node.CFrame else nil
 					if kind == "leg" then
-						legFrame = if node:IsA("Bone") then node.WorldCFrame
-							elseif node:IsA("Motor6D") and node.Part0 then node.Part0.CFrame * node.C0
-							elseif node:IsA("AnimationConstraint") and node.Attachment0 then node.Attachment0.WorldCFrame
-							elseif node:IsA("BasePart") then node.CFrame else nil
 						if legFrame and facingKnown then
 							local rel = (if targetPart and targetPart:IsA("BasePart") then targetPart.Position else legFrame.Position) - rigBox.Position
 							left, rear = rel:Dot(rigRight) < 0, rel:Dot(rigForward) < 0
@@ -3016,13 +3036,16 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						-- 스킨 메시는 원본 Bone.Transform으로만 변형한다.
 						table.insert(animalJoints, { joint = node, base = node.Transform,
 							kind = kind, side = side, phase = phaseOffset, group = legGroup,
-							legAxis = legFrame and legFrame:VectorToObjectSpace(rigRight), legChild = legChild })
+							legAxis = kind == "leg" and legFrame and legFrame:VectorToObjectSpace(rigRight) or nil, legChild = legChild,
+							pitchAxis = legFrame and legFrame:VectorToObjectSpace(rigRight),
+							yawAxis = legFrame and legFrame:VectorToObjectSpace(Vector3.yAxis),
+							rollAxis = legFrame and legFrame:VectorToObjectSpace(rigForward) })
 					elseif targetPart and targetPart:IsA("BasePart") then
 						if targetPart.Anchored then
 							-- [외부 FBX 실제 표시] 가져온 동물은 모든 파츠가 고정된다.
 							-- 고정된 Motor6D/AnimationConstraint는 관절값만 갱신해도 사지가 이동하지 않으므로
 							-- 실제 Part1 메시를 기존 Model:PivotTo 뒤에만 보간한다.
-							if not drivenParts[targetPart] and #animalParts < 12
+							if not drivenParts[targetPart] and not targetPart:FindFirstChildWhichIsA("Bone", true) and #animalParts < 12
 								and math.max(targetPart.Size.X, targetPart.Size.Y, targetPart.Size.Z) < bodyExtent * 0.77 then
 								table.insert(animalParts, { part = targetPart, base = basePivot:ToObjectSpace(targetPart.CFrame),
 									kind = kind, side = side, phase = phaseOffset, group = legGroup,
@@ -3032,10 +3055,13 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						elseif #animalJoints < 14 then
 							table.insert(animalJoints, { joint = node, base = node.Transform,
 								kind = kind, side = side, phase = phaseOffset, group = legGroup,
-								legAxis = legFrame and legFrame:VectorToObjectSpace(rigRight), legChild = legChild })
+								legAxis = kind == "leg" and legFrame and legFrame:VectorToObjectSpace(rigRight) or nil, legChild = legChild,
+							pitchAxis = legFrame and legFrame:VectorToObjectSpace(rigRight),
+							yawAxis = legFrame and legFrame:VectorToObjectSpace(Vector3.yAxis),
+							rollAxis = legFrame and legFrame:VectorToObjectSpace(rigForward) })
 						end
 					elseif node:IsA("BasePart") and not occupiedParts[node] and not drivenParts[node]
-						and #animalParts < 12
+						and not node:FindFirstChildWhichIsA("Bone", true) and #animalParts < 12
 						and math.max(node.Size.X, node.Size.Y, node.Size.Z) < bodyExtent * 0.77 then
 						-- 한 덩어리 전신 메시를 다리나 고개로 오인해 회전시키지 않는다.
 						table.insert(animalParts, { part = node, base = basePivot:ToObjectSpace(node.CFrame),
@@ -3062,6 +3088,9 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						limb.legHinge = basePivot:PointToObjectSpace(legHinges[limb.group])
 						limb.legAxis = basePivot:VectorToObjectSpace(rigRight)
 					end
+					limb.pitchAxis = limb.part.CFrame:VectorToObjectSpace(rigRight)
+					limb.yawAxis = limb.part.CFrame:VectorToObjectSpace(Vector3.yAxis)
+					limb.rollAxis = limb.part.CFrame:VectorToObjectSpace(rigForward)
 				end
 			end
 			local gaitOf = { dog = 15, cat = 11, duck = 17, chicken = 17, pig = 9, sheep = 8,
@@ -9434,8 +9463,8 @@ function PortScene.build(info, onFacility)
 					-- [가축별 생활] 정지 시 먹이·물·정리·휴식·귀 움직임, 이동 중 실제 보행.
 					local cycle = (t * 0.56) % 21
 					local action
-					if not hasGait then action = "rest"
-					elseif moving then action = "walk"
+					if moving then action = "walk"
+					elseif #w.animalJoints + #w.animalParts == 0 then action = "rest"
 					elseif w.akind == "graze" then
 						action = if cycle < 5 then "graze" elseif cycle < 8 then "chew"
 							elseif cycle < 11 then "look" elseif cycle < 14 then "drink"
@@ -9520,17 +9549,24 @@ function PortScene.build(info, onFacility)
 									pitch = math.sin(t * 0.7 + limb.phase) * 0.095
 								end
 							elseif limb.kind == "head" then pitch, yaw = nod, headYaw
-							elseif limb.kind == "tail" or limb.kind == "trunk" then yaw = wag * limb.side
+							elseif limb.kind == "tail" then yaw = wag * limb.side
+							elseif limb.kind == "trunk" then
+								pitch = if action == "drink" then 0.24 elseif action == "look" then -0.12 else math.sin(t * 1.2) * 0.12
+								yaw = wag * 0.5
 							elseif limb.kind == "ear" then roll = math.sin(t * 2.1) * 0.07 * limb.side
 							elseif limb.kind == "wing" then roll = if action == "preen" or action == "shake"
 							then math.sin(t * 5) * 0.15 * limb.side else 0
 							end
 							local targetPose
-							if limb.legAxis then
-								-- 하위 관절은 원본 상대 자세 유지, 상위 본만 몸 좌우축으로 작은 보폭.
-								targetPose = CFrame.fromAxisAngle(limb.legAxis, if limb.legChild then 0 else pitch * legSwingScale)
+							if limb.kind == "leg" then
+								-- 검증되지 않은 축의 다리는 원본 자세를 유지한다. 발목에 보폭을 중복 적용하지 않는다.
+								targetPose = if limb.legAxis and hasGait
+									then CFrame.fromAxisAngle(limb.legAxis, if limb.legChild then 0 else pitch * legSwingScale) else CFrame.identity
+							elseif limb.pitchAxis and limb.yawAxis and limb.rollAxis then
+								targetPose = CFrame.fromAxisAngle(limb.pitchAxis, pitch)
+									* CFrame.fromAxisAngle(limb.yawAxis, yaw) * CFrame.fromAxisAngle(limb.rollAxis, roll)
 							else
-								targetPose = CFrame.new(0, footLift, 0) * CFrame.Angles(pitch, yaw, roll)
+								targetPose = CFrame.identity
 							end
 							limb.pose = (limb.pose or CFrame.identity):Lerp(targetPose, blend)
 							limb.joint.Transform = limb.base * limb.pose
@@ -9555,17 +9591,21 @@ function PortScene.build(info, onFacility)
 									pitch = math.sin(t * 0.7 + limb.phase) * 0.095
 								end
 							elseif limb.kind == "head" then pitch, yaw = nod, headYaw
-							elseif limb.kind == "tail" or limb.kind == "trunk" then yaw = wag * limb.side
+							elseif limb.kind == "tail" then yaw = wag * limb.side
+							elseif limb.kind == "trunk" then
+								pitch = if action == "drink" then 0.24 elseif action == "look" then -0.12 else math.sin(t * 1.2) * 0.12
+								yaw = wag * 0.5
 							elseif limb.kind == "ear" then roll = math.sin(t * 2.1) * 0.07 * limb.side
 							elseif limb.kind == "wing" then roll = if action == "preen" or action == "shake"
 							then math.sin(t * 5) * 0.15 * limb.side else 0
 							end
 							if limb.legHinge then
-								limb.pose = (limb.pose or CFrame.identity):Lerp(CFrame.fromAxisAngle(limb.legAxis, pitch * legSwingScale), blend)
+								limb.pose = (limb.pose or CFrame.identity):Lerp(CFrame.fromAxisAngle(limb.legAxis, if hasGait then pitch * legSwingScale else 0), blend)
 								limb.part.CFrame = pivot * CFrame.new(limb.legHinge) * limb.pose * CFrame.new(-limb.legHinge) * limb.base
 							else
 								limb.pose = (limb.pose or CFrame.identity):Lerp(
-									CFrame.new(0, footLift, 0) * CFrame.Angles(pitch, yaw, roll), blend)
+									CFrame.fromAxisAngle(limb.pitchAxis, pitch)
+										* CFrame.fromAxisAngle(limb.yawAxis, yaw) * CFrame.fromAxisAngle(limb.rollAxis, roll), blend)
 								-- 별도 메시의 윗부분을 축으로 돌려 발·고개·꼬리가 몸체에서 뜨지 않게 한다.
 								limb.part.CFrame = pivot * limb.base * CFrame.new(0, limb.hinge, 0)
 									* limb.pose * CFrame.new(0, -limb.hinge, 0)

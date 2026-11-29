@@ -5201,7 +5201,9 @@ test('청동 원화와 프레임의 최초·재선택 상태를 같은 기준으
   assert.match(buttons,/if grain and parent ~= H\.tabStrip then/);
   assert.match(buttons,/bookMaterial\(b, if parent == H\.tabStrip or back then "leather" else "parchment", 148\)/);
   assert.match(buttons,/bevel\.Visible = not buttonArt/);
-  assert.match(source,/badgeStroke\.Transparency = if selected then 0\.20 else 0\.55/);
+  // 2026-11-29 오너: 아이콘 원형 테두리·바탕 제거 → 선택은 색으로만
+  assert.match(source,/badgeStroke\.Transparency = 1\n\t\tdisc\.BackgroundTransparency = 1/);
+  assert.doesNotMatch(source,/for i = 1, 2 do\n\t\t\tlocal art = Instance\.new\("ImageLabel"\)\n\t\t\tart\.Name = if i == 1 then "MenuArtShadow"/);
   assert.match(source,/elseif art:GetAttribute\("FacilityArtKey"\) then Color3\.new\(1, 1, 1\)/);
 });
 
