@@ -1,0 +1,79 @@
+{
+ "sourceRevision": "3242245b317f7295bc7441e3a495a0898732e471",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "truenil\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "truenil\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "DIAG chicken piv(90,0,82) bb1.5x1.1x1.1 tilt=nil prim=Chicken rig=IDLE_ONLY face=UNVERIFIED_STATIC asset=Animals/chicken |   P Chicken MeshPart sz1.6x1.1x1.1 r(-0,-82,-0) tr0 |   B Body<Chicken w(-0,-82,-0) y0.0 |   B Head<Chicken w(-0,-82,-0) y0.3 |   B Head2<Head w(-0,-82,-0) y0.7 |   B Head3<Head2 w(-0,-82,-0) y1.0 |   B Eyebrow.R<Head w(-0,-82,-0) y0.7 |   B Eyebrow.L<Head w(-0,-82,-0) y0.7 | cat piv(-180,-66,-180) bb0.4x1.6x1.8 tilt=nil prim=nil rig=SEGMENTED_WALK face=ANATOMICAL_FORWARD asset=Animals/cat_v2 |   P leg-back-right MeshPart sz0.1x0.6x0.4 r(-180,-66,-180) tr0 |   P leg-back-left MeshPart sz0.1x0.6x0.4 r(-180,-66,-180) tr0 |   P leg-front-right MeshPart sz0.2x0.6x0.3 r(-180,-66,-180) tr0 |   P body MeshPart sz0.4x1.1x1.5 r(-180,-66,-180) tr0 |   P leg-front-left MeshPart sz0.2x0.6x0.3 r(-180,-66,-180) tr0 |   P tail MeshPart sz0.2x0.8x0.3 r(-180,-66,-180) tr0\ntext"
+  }
+ ],
+ "errors": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35016
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 277
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 9870
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 8012
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 6735
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 8005
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 144
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 7,
+  "completedSteps": 7,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 0,
+  "capturedFrames": 0,
+  "abortedEarly": false
+ }
+}
