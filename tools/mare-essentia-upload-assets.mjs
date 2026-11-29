@@ -441,7 +441,9 @@ if (refinedRegisterArg) {
     throw Error('REFINED_REGISTER_PREFLIGHT_EVIDENCE_INVALID');
   refinedPlan={kind:'Naval',name:match[1],file:path.relative(process.cwd(),file),ext:'.glb',
     sourceLicense,license:sourceLicense.license,assetType:'Model',refined:true,sourceSha256:digest,
-    parentSha256:report.sourceSha256,sheetSha256:report.reviewEvidence.sheetSha256};
+    parentSha256:report.sourceSha256,sheetSha256:report.reviewEvidence.sheetSha256,
+    qualityReportSha256:crypto.createHash('sha256').update(await fs.readFile(file+'.quality.json')).digest('hex'),
+    reviewSha256:crypto.createHash('sha256').update(await fs.readFile(file+'.review/REVIEW.md')).digest('hex')};
   // 동일한 GitHub Contents API의 정확한 blob 대조로 요청 전부터 상태를 보존한다.
   try { refinedLedgerSha=execFileSync('git',['rev-parse','--verify','HEAD:'+refinedLedgerPath],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim(); } catch {}
 }
@@ -2444,7 +2446,7 @@ try { registry = JSON.parse(await fs.readFile(refinedPlan ? refinedLedgerPath : 
   if (error.code !== 'ENOENT') throw error; // 읽기 오류로 기존 번호를 잃거나 중복 등록하지 않는다.
 }
 if (refinedPlan && (registry.gameId!=='mare-essentia' || String(registry.universeId)!==UNIVERSE_ID ||
-    !registry.assets || Array.isArray(registry.assets))) throw Error('REFINED_REGISTER_LEDGER_INVALID');
+    !registry.assets || typeof registry.assets!=='object' || Array.isArray(registry.assets))) throw Error('REFINED_REGISTER_LEDGER_INVALID');
 const registryBefore = JSON.stringify(registry);
 for (const [name, row] of Object.entries(refinedPlan ? {} : registry.assets)) {
   if (blockedPaths.has(row.source) || blockedIds.has(String(row.assetId))) delete registry.assets[name];
@@ -2772,6 +2774,7 @@ for (const item of plan) {
         throw Error('REFINED_REGISTER_DUPLICATE_OR_CHANGED');
       // 발급 응답을 잃어도 같은 키를 다시 POST하지 않는다. 원격 저장 확인 후에만 요청한다.
       registry.assets[id]={sourceSha256,parentSha256:item.parentSha256,sheetSha256:item.sheetSha256,
+        qualityReportSha256:item.qualityReportSha256,reviewSha256:item.reviewSha256,
         source:item.file,license:item.license,assetType:'Model',registrationStatus:'UPLOAD_REQUEST_RESERVED',
         activeBinding:false,nativeRuntimeVerified:false,usePermissionGranted:false};
       await persistRefinedLedger();
@@ -2794,8 +2797,12 @@ for (const item of plan) {
     // 신규 자산도 기존 목록과 함께 일괄 권한 부여한다. 자산별 개별 PATCH 300회 호출 금지.
     if (item.refined) {
       registry.assets[id].assetId=assetId;
-      registry.assets[id].registrationStatus='ASSET_ID_ISSUED_PERMISSION_PENDING';
+      const active=JSON.parse(await fs.readFile(JSON_OUT,'utf8')).assets;
+      const collision=blockedIds.has(assetId) || Object.values(active).some(row=>String(row.assetId)===assetId) ||
+        Object.entries(registry.assets).some(([other,row])=>other!==id && String(row.assetId)===assetId);
+      registry.assets[id].registrationStatus=collision?'ASSET_ID_CONFLICT':'ASSET_ID_ISSUED_PERMISSION_PENDING';
       await persistRefinedLedger();
+      if (collision) throw Error('REFINED_REGISTER_ASSET_ID_CONFLICT');
     } else registry.assets[id] = {assetId, source: item.file, license: item.license, assetType: item.assetType, usePermissionGranted: false,
       ...((item.kind === 'Goods' && item.assetType === 'Image') || regionalCardArt
         || (item.kind === 'CardArt' && approvedImages[id] === sourceSha256) || item.sourceLicense ? {sourceSha256} : {})};
