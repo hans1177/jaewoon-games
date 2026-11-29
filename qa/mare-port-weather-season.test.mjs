@@ -31,7 +31,7 @@ test('같은 항구의 날씨 갱신은 기존 장면에서 원래 표면과 입
   assert.match(scene, /weatherBase\[d\] = \{ color = d\.Color, material = d\.Material, reflectance = d\.Reflectance \}/);
   assert.match(scene, /if previousSource then previousSource:Destroy\(\) end/);
   assert.match(scene, /source\.Destroying:Connect\(function\(\) follow:Disconnect\(\) end\)/);
-  assert.match(scene, /local controls = \{ setDay = updateWeather, refreshConstruction = info\.refreshConstruction \}/);
+  assert.match(scene, /local controls = \{ setDay = updateWeather, refreshConstruction = info\.refreshConstruction, refreshCelebration = info\.refreshCelebration \}/);
   assert.match(game, /if key == sceneKey then[\s\S]*?sceneCtl\.refreshConstruction\(construction, sim\)[\s\S]*?sceneCtl\.setDay\(p\.day\)/);
 });
 
@@ -58,4 +58,14 @@ test('동일 공사 필지의 공정 변경은 기존 모델과 주민을 유지
   assert.match(game, /table\.concat\(constructionSites, ","\)/);
   assert.match(game, /sceneCtl\.refreshConstruction\(construction, sim\)/);
   assert.match(scene, /if changed then folder:SetAttribute\("PortWeatherInput", nil\) end/);
+});
+
+test('완공 축하 기간 변경은 승인된 깃발만 갱신한다', () => {
+  assert.match(scene, /info\.refreshCelebration = function\(celebrate\)/);
+  assert.match(scene, /if name == lastName and settled == lastSettled then return end/);
+  assert.match(scene, /for _, model in flags do\s+if model\.Parent then model:Destroy\(\) end/);
+  assert.match(scene, /if not flags\[i\] or not flags\[i\]\.Parent then/);
+  assert.match(scene, /flags\[i\] = importedModel\(folder, "Castle", "flag-banner-short", at, 7, false\)/);
+  assert.match(scene, /info\.refreshCelebration\(info\.celebrate\)/);
+  assert.match(game, /sceneCtl\.refreshCelebration\(H\.buildCelebrate\)/);
 });
