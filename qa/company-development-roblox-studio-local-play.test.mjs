@@ -3992,7 +3992,9 @@ test('Mare exploration quests cover ten routes and fifty real site card goals',(
     seen.add(card);
   }
   assert.ok(block.includes('after = prev')&&block.includes('difficulty = stage')&&block.includes('kind = "discover_card"'));
-  assert.ok(service.includes('if quest.exploreSite and quest.portId ~= state.portId then return false end'));
+  // 지역 의뢰는 지정 항구로 제한하고 장별 의뢰는 별도 진행 조건을 보존한다.
+  assert.ok(service.includes('if quest.exploreSite and not quest.chapter and quest.portId ~= state.portId then return false end'));
+  assert.ok(service.includes('if quest.chapter and quest.portId and state.portId ~= quest.portId then return 0 end'));
   assert.ok(view.includes('fieldQuest = fieldQuest')&&view.includes('view.quests.fieldRoutes = {}'));
   assert.ok(client.includes('현장 의뢰: ')&&client.includes('세계 탐험 · %d대 항로')&&client.includes('view.quests.routeCount or 10')&&view.includes('for _ in routeIds do view.quests.routeCount += 1 end'));
 });
@@ -4012,8 +4014,14 @@ test('Mare quests and field encounters expose five meaningful difficulty grades'
   }
   assert.ok(field.includes('FieldDifficultyGrade')&&field.includes('stature = if isBoss'));
   assert.ok(field.includes('trousers = trousers')&&field.includes('local nameColor = if isBoss'));
-  assert.ok(field.includes('local enemyCount = math.clamp(20 + (danger0 - 1) * 6'));
-  assert.ok(field.includes('local bossCount = if danger0 < 3 then 0'));
+  // 기존 수치는 서버와 클라이언트가 공용 책임 함수로 공유한다.
+  const combat=fs.readFileSync(base+'ReplicatedStorage/Shared/ActionCombat.luau','utf8');
+  const discovery=fs.readFileSync(base+'ServerScriptService/Services/Discovery.luau','utf8');
+  assert.match(combat,/local bossCount = if danger < 3 then 0 else math\.clamp\(math\.floor\(danger \/ 2\), 1, 8\)/);
+  assert.match(combat,/return math\.clamp\(20 \+ \(danger - 1\) \* 6, 20, 100 - bossCount\), bossCount/);
+  assert.ok(field.includes('local enemyCount, bossCount = AC.fieldEnemyCounts(danger0)'));
+  assert.ok(discovery.includes('local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)'));
+  assert.ok(field.includes('enemyCount, bossCount = opts.fieldEncounter.enemyCount, opts.fieldEncounter.bossCount'));
 });
 
 // [현장 모션 회귀] R15 관절/실제 발보폭/진입·정지·회피/지연 회전은 기존 공용 모션 경로를 사용한다.
@@ -4398,8 +4406,14 @@ test('Mare official Studio QA records complete registered media, model loading a
   const client=fs.readFileSync('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau','utf8');
   assert.match(client,/if not H\.assetWaitDone then/);
   assert.match(client,/while not RS:GetAttribute\("MareAssetsReady"\) and os\.clock\(\) - t0 < 5 and player\.Parent do/);
-  assert.match(client,/while not RS:GetAttribute\("MareAssetsSettled"\) and player\.Parent do/);
-  assert.match(client,/if player\.Parent and RS:GetAttribute\("MareAssetsSettled"\) and view then\s+sceneKey = nil\s+if not sceneHold and not inField then\s+syncScene\(\)/);
+  // 전체 모델 수입 완료 때 활성 항구를 재생성하지 않는다. 기존 주민만 부분 갱신한다.
+  assert.doesNotMatch(client,/while not RS:GetAttribute\("MareAssetsSettled"\) and player\.Parent do/);
+  assert.match(client,/if not player\.Parent then return end\s+H\.assetWaitDone = true\s+if view and not sceneHold and not inField then\s+syncScene\(\)/);
+  const port=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
+  assert.match(port,/people\.ChildAdded:Connect\(function\(asset\)/);
+  assert.match(port,/group\.ChildAdded:Connect\(function\(asset\)/);
+  assert.match(port,/Pose\.applyRegisteredMobOutfit\(subject\)/);
+  assert.match(port,/outfitConn:Disconnect\(\)/);
   // [항구 중복 생성] 다른 항구의 공사 완료와 생성 중 이전 키 복귀를 구분한다.
   assert.match(client,/H\.shownLv\[pid\] = nil[^\n]*\n[^\n]*\n\s+if view and view\.player and view\.player\.portId == pid then\s+sceneKey = nil\s+if syncScene then pcall\(syncScene\) end/);
   const sceneSync=client.slice(client.indexOf('syncScene = function()'),client.indexOf('function H.measurePortTransition'));
@@ -4819,7 +4833,7 @@ test('Mare central plaza is reserved as empty walking space and all original civ
   assert.match(port,/local CENTRAL_PLAZA_RADIUS = 26/);
   assert.match(port,/parent.Name == "PortScene" and kind ~= "People" and kind ~= "Animals"/);
   assert.match(port,/dx \* dx \+ dz \* dz < CENTRAL_PLAZA_RADIUS \* CENTRAL_PLAZA_RADIUS then return nil end/);
-  assert.match(port,/local function house\(parent, pos, w, d, floors, style, rng, wallColor\)[\s\S]{0,250}CENTRAL_PLAZA_RADIUS/);
+  assert.match(port,/local function house\(parent, pos, w, d, floors, style, rng, wallColor, visualLevel, currentOriginal\)[\s\S]{0,350}dx \* dx \+ dz \* dz < CENTRAL_PLAZA_RADIUS \* CENTRAL_PLAZA_RADIUS then return nil end/);
   assert.match(port,/folder:SetAttribute\("CentralPlazaClearRadius", CENTRAL_PLAZA_RADIUS\)/);
   assert.match(port,/folder:SetAttribute\("CentralPlazaReserved", true\)/);
   for(const kept of ['part(folder, Vector3.new(36, 0.3, 36), CFrame.new(-6, 0.15, 0), roadColor(style), roadMat())','{ name = "교역소", tab = "trade"','{ name = "주점", tab = "board"','local extraStalls =']){
