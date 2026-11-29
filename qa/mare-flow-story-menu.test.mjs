@@ -1113,3 +1113,33 @@ test('공통 메뉴는 중요도별 글씨 크기와 상태색 및 자동 높이
   assert.ok(button.includes('math.clamp(math.floor(size.Y.Offset * 0.40), 20, 22)'));
   assert.ok(button.includes('b.Interactable = active'));
 });
+
+
+test('공통 카드의 행동 영역은 본문·비교판과 분리되고 마지막 줄을 채운다', () => {
+  const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
+  for (const key of ['caption.TextScaled = true','caption.TextTruncate = Enum.TextTruncate.None','limit.MinTextSize = 17','limit.MaxTextSize = b.TextSize','if not row.Parent or width <= 0 then return end','lastWidth == width and lastContentHeight == contentHeight and lastFooter == footerHeight','lastIcon == rowIcon','bodyHeight = targetHeight - footerHeight','columnsInRow = math.min(buttonColumns, btnCount - rowIndex * buttonColumns)','button.Size = UDim2.new(1 / columnsInRow, -10, 0, 54)']) assert.ok(row.includes(key),key);
+  for (const width of [120,160,220,280,320,375,440,519,520,640,832,1024])
+  for (const count of [0,1,2,3,4,5]) for (const icon of [0,66,100])
+  for (const footer of [0,146,236]) for (const content of [24,90,240]) {
+    const stack = icon>0 && width-icon-28<150;
+    const left = stack?8:icon?icon+16:8;
+    const narrow = count>0 && width<Math.max(520,left+count*112+8+240);
+    const cols = narrow?Math.max(1,Math.min(count,Math.floor(width/126))):count;
+    const rows = narrow?Math.ceil(count/cols):0;
+    let textHeight = Math.max(content+12,icon?icon+16:0);
+    if (stack) textHeight=icon+16+content+12;
+    if (count&&!narrow) textHeight=Math.max(textHeight,66);
+    const reserve=narrow?rows*60+6:0;
+    const total=Math.max(78,textHeight+footer+reserve);
+    const body=total-footer-reserve;
+    assert.ok(body>=content+12);
+    if (count&&!narrow) assert.ok(body/2-27>=0 && body/2+27<=body);
+    if (narrow) for(let i=0;i<count;i++) {
+      const line=Math.floor(i/cols), c=Math.min(cols,count-line*cols);
+      const x=(i%cols)/c*width+5, bw=width/c-10;
+      const bottom=total-5-(rows-line-1)*60;
+      assert.ok(bw>=44 && x>=5 && x+bw<=width-5+1e-8);
+      assert.ok(bottom-54>=body+footer && bottom<=total-5);
+    }
+  }
+});
