@@ -54,6 +54,14 @@ return function(D, S)
 			return a.delivered or 0
 		elseif quest.kind == "starter_repair" then
 			return if state.ship.hull >= S.State.shipDef(state).hull then 1 else 0
+		elseif quest.kind == "starter_refit" then
+			return if (state.ship.plating or 0) > 0 or (state.ship.cannon or "basic") ~= "basic" then 1 else 0
+		elseif quest.kind == "starter_gear" then
+			local n = 0
+			for _, id in state.gear.equipped do
+				if D.Gear.ById[id] and table.find(state.gear.owned, id) then n += 1 end
+			end
+			return n
 		elseif quest.kind == "starter_supply" then
 			return state.ship.supplies or 0
 		elseif quest.kind == "starter_deck" then

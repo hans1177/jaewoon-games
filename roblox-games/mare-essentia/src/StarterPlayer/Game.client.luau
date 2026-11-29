@@ -13014,7 +13014,7 @@ do
 				return { text = string.format("%s(으)로 출항하기 · %s", pick.portName or "목적지", pick.name or ""), why = why, tab = "route", portId = pick.portId, quest = pick }
 			end
 			if done then return { text = "진행 일지에서 보상 받기 · " .. tostring(pick.name or ""), why = why, tab = "quest", quest = pick } end
-			return { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = if pick.problem then why else nil, tab = tab, portId = pick.portId, quest = pick }
+			return { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = if pick.problem then why else nil, tab = tab, page = pick.starterPage, portId = pick.portId, quest = pick }
 		end
 		local counsel = view.counsel and view.counsel[1]
 		if counsel and counsel.tab then return { text = tostring(counsel.text), tab = counsel.tab } end
@@ -13160,7 +13160,7 @@ do
 				Sfx.play("sfx_click", 0.4)
 				H.hideBubble()
 				menuToggle.Visible = false
-				openTab(step.tab)
+				openTab(step.tab, step.page)
 			end)
 			H.nextStepChip = chip
 		end
@@ -13432,7 +13432,7 @@ do
 			end
 			local actionTab = q.starterTab or (step and step.quest and step.quest.id == q.id and step.tab)
 			if actionTab then
-				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function() openTab(actionTab) end, true)
+				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function() openTab(actionTab, q.starterPage) end, true)
 				go.LayoutOrder = 21
 			end
 			return card
@@ -17812,7 +17812,7 @@ function RENDERERS.quest()
 			if q.status == "active" then
 				table.insert(buttons, { text = "목표로 이동", color = COLORS.green, onClick = function()
 					if q.id == "intro_bank_1" then H.harborPage = "finance" end
-					openTab(q.tab or "quest")
+					openTab(q.tab or "quest", q.page)
 				end })
 			elseif q.status == "available" then
 				table.insert(buttons, { text = "담당자 찾아가기", color = COLORS.gold, onClick = function()
@@ -20941,7 +20941,7 @@ function render()
 			add(function()
 				local row = mkRow(content, title, sub, {{ text = if ready then "보상 받기" elseif accepted then "목표로 이동" else "의뢰 받기", color = COLORS.green, onClick = function()
 					if ready then call("Claim", { questId = q.id })
-					elseif accepted then openTab(q.starterTab or "quest")
+					elseif accepted then openTab(q.starterTab or "quest", q.starterPage)
 					else call("Accept", { questId = q.id }) end
 				end }}, 140)
 				row.Name = "StarterCommission"
@@ -21462,6 +21462,10 @@ openTab = function(tabId, mapPage, facility)
 	end
 	-- [시설 방문 표시] 출입 건물명은 실행 중 화면에만 사용한다. 저장 구조 변경 없음.
 	H.visitFacility = origin
+	-- 입문 목표의 하위 화면도 기존 메뉴 상태에 직접 연결한다.
+	if tabId == "yard" and mapPage == "refit" then H.yardMenuPage = "refit" end
+	if tabId == "status" and mapPage == "gear" then H.captainPage = "gear" end
+	if tabId == "crew" and mapPage == "roster" then H.crewPage = "roster" end
 	H.bankVisitPending = origin == "은행"
 	if origin == "상인 길드" then H.marketPage = "guild" end
 	-- [교역 장부→서재] 선택한 상품의 분류는 백과 상태 변수 선언 이후,

@@ -54,6 +54,7 @@ export type Quest = {
 	afterPrologue: boolean?, -- 시작 국가 서막(pr_<국가>_4)을 마쳐야 보인다
 	starterGiver: string?, -- 입문 의뢰를 제공하는 기존 시설 메뉴
 	starterTab: string?, -- 실제 목표를 수행하는 기존 메뉴
+	starterPage: string?, -- 기존 메뉴 내부의 목표 화면
 	rewardPermit: string?, -- 완료하면 이 항구 길드 허가증(특산품·명품 거래 열림)
 }
 
@@ -762,6 +763,10 @@ table.insert(Quests, { id = "intro_title_1", name = "첫 작위", summary = "기
 table.insert(Quests, { id = "intro_war_1", name = "함대와 함께", summary = "함대전 한 번 완수하기", kind = "starter_war", amount = 1, difficulty = 1, starterGiver = "war", starterTab = "war", speaker = "제독", speakerRole = "입문 의뢰", line = "선단과 전투 직업 수준을 갖췄다면 해역의 추천 작전에 참가하게.", problem = "선단과 전투 직업 수준을 갖췄다면 해역의 추천 작전에 참가하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "함대전 완수 기록을 확인했다.", loreCardId = "geo_pirate_waters", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_admiral_2" })
 table.insert(Quests, { id = "intro_codex_1", name = "나의 발견 장부", summary = "지식카드 3장 발견하기", kind = "discover", amount = 3, difficulty = 1, starterGiver = "scholar", starterTab = "encyclopedia", speaker = "학자", speakerRole = "입문 의뢰", line = "발견 기록을 백과에서 분야별로 비교하고 다음 탐험을 계획하게.", problem = "발견 기록을 백과에서 분야별로 비교하고 다음 탐험을 계획하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "발견 카드 세 장을 확인했다.", loreCardId = "bot_herbarium", rewardCoins = 60, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_scholar_1" })
 
+table.insert(Quests, { id = "intro_refit_1", name = "더 튼튼한 기함", summary = "포문 또는 장갑 한 단계 개조하기", kind = "starter_refit", amount = 1, difficulty = 1, starterGiver = "harbor", starterTab = "yard", starterPage = "refit", speaker = "조선공", speakerRole = "입문 의뢰", line = "보급을 마쳤다면 조선소 개조 화면에서 비용과 선박 성능을 비교해 포문이나 장갑을 강화하게.", problem = "보급을 마쳤다면 조선소 개조 화면에서 비용과 선박 성능을 비교해 포문이나 장갑을 강화하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "기함의 실제 개조 상태를 확인했다.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_yard_2" })
+table.insert(Quests, { id = "intro_gear_1", name = "항해자의 도구", summary = "항해 장비 한 개 장착하기", kind = "starter_gear", amount = 1, difficulty = 1, starterGiver = "board", starterTab = "status", starterPage = "gear", speaker = "주점 주인", speakerRole = "입문 의뢰", line = "이제 명성을 쌓았으니 선장실 장비 화면에서 효과와 비용을 살펴 필요한 도구를 장착하게.", problem = "이제 명성을 쌓았으니 선장실 장비 화면에서 효과와 비용을 살펴 필요한 도구를 장착하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "장비의 장착 기록을 확인했다.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_palace_2" })
+table.insert(Quests, { id = "intro_support_1", name = "등을 맡길 동료", summary = "동료 두 명 영입해 지상 지원대 준비하기", kind = "starter_crew", amount = 2, difficulty = 1, starterGiver = "board", starterTab = "crew", starterPage = "roster", speaker = "주점 주인", speakerRole = "입문 의뢰", line = "지상 전투에서 혼자 모든 위험을 감당하지 말게. 동료 두 명을 영입하고 동료 화면에서 지원 직업과 기술을 확인하게.", problem = "지상 전투에서 혼자 모든 위험을 감당하지 말게. 동료 두 명을 영입하고 동료 화면에서 지원 직업과 기술을 확인하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "두 동료의 승선 기록을 확인했다. 지상 전투의 지원대를 준비했군.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_land_1" })
+
 -- 서막 메인 퀘스트: 시작 국가별 4장 (PrologueQuests.luau)
 local Prologue = require(script.Parent.PrologueQuests)
 for _, pq in Prologue.Quests do
@@ -888,6 +893,9 @@ HAND["intro_bank_1"] = { "교역에서 얻은 돈의 일부를 은행이 있는 
 HAND["intro_title_1"] = { "명성과 비용 조건을 갖춰 왕궁에서 알현하게.", "정식 작위 기록을 확인했다." }
 HAND["intro_war_1"] = { "선단과 전투 직업 수준을 갖췄다면 해역의 추천 작전에 참가하게.", "함대전 완수 기록을 확인했다." }
 HAND["intro_codex_1"] = { "발견 기록을 백과에서 분야별로 비교하고 다음 탐험을 계획하게.", "발견 카드 세 장을 확인했다." }
+HAND["intro_refit_1"] = { "보급을 마쳤다면 조선소 개조 화면에서 비용과 선박 성능을 비교해 포문이나 장갑을 강화하게.", "기함의 실제 개조 상태를 확인했다." }
+HAND["intro_gear_1"] = { "이제 명성을 쌓았으니 선장실 장비 화면에서 효과와 비용을 살펴 필요한 도구를 장착하게.", "장비의 장착 기록을 확인했다." }
+HAND["intro_support_1"] = { "지상 전투에서 혼자 모든 위험을 감당하지 말게. 동료 두 명을 영입하고 동료 화면에서 지원 직업과 기술을 확인하게.", "두 동료의 승선 기록을 확인했다. 지상 전투의 지원대를 준비했군." }
 for hid, hand in Prologue.Hand do
 	HAND[hid] = hand
 end

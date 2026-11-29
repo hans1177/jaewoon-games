@@ -1452,6 +1452,20 @@ do
 	check("연습전 미승리", S.Quest.progress(st, Q.intro_card_2) == 0)
 	st.cardbook.practiceDone = true
 	check("연습전 승리 판정", S.Quest.progress(st, Q.intro_card_2) == 1)
+	st.quests.done.intro_yard_2 = true
+	check("개조 의뢰 수락", H.Accept(st, { questId = "intro_refit_1" }) == true)
+	check("기본 선박 미개조", S.Quest.progress(st, Q.intro_refit_1) == 0)
+	st.ship.plating = 1
+	check("실제 장갑 개조 판정", S.Quest.progress(st, Q.intro_refit_1) == 1)
+	st.quests.done.intro_palace_2 = true
+	check("장비 의뢰 수락", H.Accept(st, { questId = "intro_gear_1" }) == true)
+	check("미장착 상태", S.Quest.progress(st, Q.intro_gear_1) == 0)
+	st.gear.owned = { "ledger" }; st.gear.equipped = { "ledger" }
+	check("보유 장비 장착 판정", S.Quest.progress(st, Q.intro_gear_1) == 1)
+	st.quests.done.intro_land_1 = true
+	check("지원대 의뢰 수락", H.Accept(st, { questId = "intro_support_1" }) == true)
+	st.companions = { D.Specialties.Companions[1].id, D.Specialties.Companions[2].id }
+	check("동료 두 명 편성 판정", S.Quest.progress(st, Q.intro_support_1) == 2)
 end
 
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
