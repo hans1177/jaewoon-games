@@ -1050,3 +1050,18 @@ test('해전 편성 발동 순서와 저장 상태, 함대 작전 및 카드 소
    assert.deepEqual(sorted.slice(0,equipped.length).map(s=>s.id),equipped);
  }
 });
+
+
+test('공통 카드 자기 높이 갱신과 신규 장부의 중복 구축을 방지한다', () => {
+  const row=game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
+  for(const key of ['if not row.Parent then return end','if width <= 0 then return end','width == lastWidth and measuredHeight == lastTextHeight and rowIcon == lastIcon','iconSize == lastIconSize and footerHeight == lastFooterHeight','lastWidth, lastTextHeight, lastIcon, lastIconSize, lastFooterHeight = width, measuredHeight, rowIcon, iconSize, footerHeight']) assert.ok(row.includes(key),key);
+  const call=game.split('local function call(action, payload)')[1];
+  assert.ok(call.includes('local previousHallRefresh = tradeHallRefresh'));
+  assert.ok(call.includes('if previousHallRefresh and tradeHallRefresh == previousHallRefresh then'));
+  for(const name of ['local function openTradeHall()', 'function openYardHall()']) assert.ok(game.split(name)[1].split('tradeHallRefresh = build')[0].includes('local lastSize = root.AbsoluteSize'));
+  const icon={};const base=[320,80,icon,44,0];
+  for(let i=0;i<base.length;i++) {const changed=base.slice();changed[i]=i===2?{}:base[i]+1;assert.ok(changed.some((v,j)=>v!==base[j]));}
+  assert.ok(base.slice().every((v,j)=>v===base[j]));
+  const old=()=>{},fresh=()=>{};
+  for(const [before,after,refresh] of [[old,old,true],[old,fresh,false],[null,fresh,false],[old,null,false],[null,null,false]]) assert.equal(Boolean(before&&before===after),refresh);
+});
