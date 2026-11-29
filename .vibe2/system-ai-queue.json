@@ -159818,7 +159818,7 @@
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -159860,12 +159860,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46292308533:1",
+      "reservedAt": "2026-11-29T18:04:44.732Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -160104,14 +160104,15 @@
         "failed-strategy-fingerprint:f1639f848e22e79197958f1b4fbecc9e20d8aadf9d209c41036070f990aaffd2",
         "model-output-sha256:d0e8008602391c4f323533699a0886294d079e98c4dda0df8ff7695969b5bf2f",
         "system-ai-handoff-to-reservation:system-ai:46257445368:1",
-        "actions-run:46257445368"
+        "actions-run:46257445368",
+        "system-ai-handoff-to-reservation:system-ai:46292308533:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 352,
+      "impactScore": 1862,
       "impactComponents": {
         "severity": 2,
-        "blockedTaskCount": 1,
-        "recurrenceCount": 1,
+        "blockedTaskCount": 40,
+        "recurrenceCount": 40,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -160119,7 +160120,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-11-29T11:40:57.403Z"
+      "updatedAt": "2026-11-29T18:04:44.732Z"
     },
     {
       "id": "marketing-seed-roblox-survival-horror-es-doors-pre-release-v1",
