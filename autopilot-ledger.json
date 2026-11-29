@@ -139,9 +139,9 @@
       "lastSha": "70088f8a78d6b6d9b325cfb3c22e2ddc3e090601"
     },
     "mare-essentia:cards": {
-      "lastAt": 1795897706375,
+      "lastAt": 1795911312109,
       "pending": true,
-      "lastSha": "7cc111612853ce96f9ab21d825fd1381017424a8"
+      "lastSha": "e87b4deaa2be30c98f1943ca1b4eca4e591a2df8"
     },
     "mare-essentia:poselab": {
       "lastAt": 1795900395259,
@@ -180,7 +180,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:46202576515:8d00376992123d5a7fea6d2ee7803f200509e58a"
+    "mare-essentia": "studio:46203818449:09df7dc5db8afc398966ef3664147bf82ae93eb5"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -298,12 +298,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step45:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] stant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandE",
+      "text": "Studio 점검이 중간에 멈춤: step35:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Inde",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1795905681989,
-      "seen": 13
+      "lastAt": 1795911312109,
+      "seen": 14
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -318,7 +318,6 @@
     }
   },
   "history": [
-    "mare-essentia:cards",
     "mare-essentia:town",
     "mare-essentia:poselab",
     "mare-essentia:health",
@@ -329,8 +328,9 @@
     "mare-essentia:health",
     "mare-essentia:regions",
     "mare-essentia:ships",
-    "mare-essentia:ui2"
+    "mare-essentia:ui2",
+    "mare-essentia:cards"
   ],
-  "lastDispatchAt": 1795909936607,
-  "lastDecisionAt": 1795909936607
+  "lastDispatchAt": 1795911312109,
+  "lastDecisionAt": 1795911312109
 }
