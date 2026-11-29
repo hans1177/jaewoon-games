@@ -3031,6 +3031,27 @@ assert 'CANONICAL_TARGET_FORBIDDEN' in run('101','200')
 record([{'gameId':'mare-essentia'}]); assert 'VERIFIED_VALIDATION_TARGET_REQUIRED' in run()
 record([item,{'gameId':'other','robloxValidationTarget':{'universeId':'101'}}]); assert 'OTHER_GAME_TARGET_FORBIDDEN' in run()
 record([item]); record([item],False); assert 'RUNTIME_LEDGER_STALE' in run()
+record([item])
+import hashlib
+digest=hashlib.sha256(b'fixture').hexdigest()
+(game/'assets-registered.json').write_text(json.dumps({'assets':{}}))
+model=hold/'ship-refit-basic-p0-full.glb'; model.write_bytes(b'fixture')
+proof={'derived':True,'sourceSha256':digest,'shipBlueprintId':'ship','cannon':'basic','plating':0,'variant':'full','originalFiles':[{'assetKey':'Naval/ship-v5','repositoryPath':'missing'}]}
+def evidence():
+    pathlib.Path(str(model)+'.license.json').write_text(json.dumps(proof))
+    pathlib.Path(str(model)+'.quality.json').write_text(json.dumps({'selected':digest}))
+evidence()
+assert 'UNIFIED_MOBILE_CANDIDATE_REQUIRED' in run('100','200')
+model=hold/'ship-refit-basic-p0-mobile.glb'; model.write_bytes(b'fixture')
+proof['variant']='mobile'; proof['originalFiles'][0]['assetKey']='Naval/ship-v5-mobile'; evidence()
+pending=game/'assets-refined-pending.json'
+pending.write_text(json.dumps({'gameId':'mare-essentia','universeId':'100','assets':{'Naval/ship-refit-basic-p0':{'sourceSha256':digest}}}))
+assert 'UNIFIED_ALREADY_RECORDED' in run('100','200')
+pending.write_text(json.dumps({'gameId':'other','universeId':'100','assets':{}}))
+assert 'UNIFIED_PENDING_LEDGER_INVALID' in run('100','200')
+pending.unlink()
+(game/'assets-registered.json').write_text(json.dumps({'assets':{'Naval/ship-refit-basic-p0':{}}}))
+assert 'UNIFIED_ACTIVE_KEY_ALREADY_EXISTS' in run('100','200')
 assert model.read_bytes()==b'fixture'
 `;
     assert.match(source,/REFINED_PRIVATE_CANONICAL_TARGET_FORBIDDEN/);
