@@ -1239,7 +1239,32 @@ return function(D, S)
 		for _, c in D.Specialties.Companions do
 			-- 영입 완료한 동료는 현재 국적과 무관하게 목록·항구·탐험 소환에 항상 포함한다.
 			if not c.nation or c.nation == state.nationId or table.find(state.companions, c.id) ~= nil then
-				local researchNames = {}
+				local perk, fit, affinity = S.Perk.companionPerk(state, c.id)
+			local joined = table.find(state.companions, c.id) ~= nil
+			local passiveLines = {}
+			local function fieldsText(ids)
+				local names = {}
+				for _, id in ids or {} do
+					local field = D.Fields.ById[id]
+					table.insert(names, field and field.name or id)
+				end
+				return table.concat(names, "·")
+			end
+			for _, spec in {
+				{ "discoverBonus", "발견 확률", "discoverFields" },
+				{ "coinMult", "카드 등록 보상", "coinFields" },
+				{ "speedMult", "항해 속도" },
+				{ "sellBonus", "판매 비율" },
+				{ "cannonMult", "포격 위력" },
+				{ "healMult", "질병·사기 하락 감소" },
+			} do
+				local value = perk[spec[1]]
+				if value and value ~= 0 then
+					local prefix = if spec[3] then fieldsText(perk[spec[3]]) .. " " else ""
+					table.insert(passiveLines, string.format("%s%s %+.1f%%", prefix, spec[2], value * 100))
+				end
+			end
+			local researchNames = {}
 				for _, id in c.disciplines or {} do
 					local d = D.KnowledgeTree.DisciplineById[id]
 					if d then table.insert(researchNames, d.name) end
@@ -1255,6 +1280,7 @@ return function(D, S)
 				joined = table.find(state.companions, c.id) ~= nil,
 				affinity = state.affinity[c.id] or 0,
 				tier = D.Specialties.affinityTier(state.affinity[c.id] or 0),
+				standingPassive = { active = joined, fit = fit, affinity = affinity, lines = passiveLines },
 				navalDuty = S.Perk.dutyInfo(state, c.id),
 				blocked = S.Perk.recruitBlock(state, c),
 			})
