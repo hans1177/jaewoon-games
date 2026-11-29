@@ -129,19 +129,45 @@ class Builder:
    ys=[-self.B*.145,-self.B*.14,-self.B*.12,-self.B*.08,self.B*.03,self.deck_y]
    widths=[.20,.36,.65,.82,1.0,1.0]
   stem_up=math.pow(abs(q),5)*self.B*.055
-  return (q*self.L*.48,ys[level]+stem_up,self.B*.5*self.width(q)*widths[level])
+  if self.refit and self.id in ('galleon','geobukseon','nile_papyrus') and level!=int(level):
+   # 승인 횡단면 6개 기준점은 유지. 사이 구간만 단조 3차 보간으로 매끄럽게 연결.
+   i=min(4,int(level));t=level-i
+   d=widths[i+1]-widths[i]
+   a=widths[i]-widths[i-1] if i else d
+   b=widths[i+2]-widths[i+1] if i<4 else d
+   m0=2*a*d/(a+d) if a*d>0 else 0.
+   m1=2*b*d/(b+d) if b*d>0 else 0.
+   w=(2*t**3-3*t**2+1)*widths[i]+(t**3-2*t*t+t)*m0+(-2*t**3+3*t*t)*widths[i+1]+(t**3-t*t)*m1
+   return (q*self.L*.48,ys[i]*(1-t)+ys[i+1]*t+stem_up,self.B*.5*self.width(q)*w)
+  return (q*self.L*.48,ys[int(level)]+stem_up,self.B*.5*self.width(q)*widths[int(level)])
  def hull(self):
   N=36 if self.mobile else 56;Q=np.linspace(-1,1,N+1)
+  refined=bool(self.refit and self.id in ('galleon','geobukseon','nile_papyrus'))
   for row in range(5):
    v=[];f=[]
-   for q in Q:
-    for s in (-1,1):
-     for i in (row,row+1):
-      x,y,z=self.hull_cross(q,i);v.append((x,y,s*z))
-   for k in range(N):
-    a=4*k;b=a+4
-    for side in (0,2):
-     f.extend([(a+side,b+side,b+side+1),(a+side,b+side+1,a+side+1)])
+   if refined:
+    # 원래 판재 경계를 보존하고 횡단면만 세분. 모바일은 낮은 세분 밀도.
+    slices=2 if self.mobile else 4
+    stride=2*(slices+1)
+    for q in Q:
+     for side in (-1,1):
+      for lev in np.linspace(row,row+1,slices+1):
+       x,y,z=self.hull_cross(q,float(lev));v.append((x,y,side*z))
+    for k in range(N):
+     for side in (0,1):
+      for j in range(slices):
+       a=k*stride+side*(slices+1)+j;b=a+stride
+       faces=[(a,b,b+1),(a,b+1,a+1)]
+       f.extend([(x,z,y) for x,y,z in faces] if side==0 else faces)
+   else:
+    for q in Q:
+     for s in (-1,1):
+      for i in (row,row+1):
+       x,y,z=self.hull_cross(q,i);v.append((x,y,s*z))
+    for k in range(N):
+     a=4*k;b=a+4
+     for side in (0,2):
+      f.extend([(a+side,b+side,b+side+1),(a+side,b+side+1,a+side+1)])
    material=['darkwood','hull','hull2','hull','hull2'][row]
    self.add(v,f,material)
   # 유선형 선수/선미 실제 3D 닫힌 면
@@ -162,7 +188,7 @@ class Builder:
      line=[]
      for q in np.linspace(-.89,.90,22 if self.refit and self.mobile else 36):
       a=np.array(self.hull_cross(float(q),lev));b=np.array(self.hull_cross(float(q),lev+1))
-      c=a*(1-alpha)+b*alpha
+      c=np.array(self.hull_cross(float(q),lev+alpha)) if refined else a*(1-alpha)+b*alpha
       # 선체 곡률을 따른 가는 압착 판재 이음선. 물체 밖으로 살짝 밀어 낸다.
       c[2]=(abs(c[2])+self.B*.007)*side
       line.append(c.tolist())
@@ -237,6 +263,27 @@ class Builder:
        for edge in range(4):
         nxt=(edge+1)%4;faces.extend(((edge,nxt,nxt+4),(edge,nxt+4,edge+4)))
        if side<0:faces=[(a,c,b) for a,b,c in faces]
+       if refined:
+        # 얇은 장갑판이 선체의 실제 곡률을 따라가도록 외판 내부를 세분한다.
+        # 좁은 이음 간격과 닫힌 두께를 유지하며 포문 위치는 변경하지 않는다.
+        nu,nv=(2,2) if self.mobile else (4,3)
+        gap=(qb-qa)*.012
+        grid=[]
+        for u in np.linspace(qa+gap,qb-gap,nu+1):
+         for t in np.linspace(lev+.012,lev+1-.012,nv+1):
+          x,y,z=self.hull_cross(float(u),float(t));grid.append([x,y,side*z])
+        m=len(grid)
+        inner=[[x,y,z+side*B*.002] for x,y,z in grid]
+        outer=[[x,y,z+side*B*(.018 if stage==2 else .026)] for x,y,z in grid]
+        faces=[]
+        for u in range(nu):
+         for v in range(nv):
+          a=u*(nv+1)+v;b=a+nv+1
+          faces.extend(((a,b+1,b),(a,a+1,b+1),(a+m,b+m,b+1+m),(a+m,b+1+m,a+1+m)))
+        boundary=[u*(nv+1) for u in range(nu+1)]+[nu*(nv+1)+v for v in range(1,nv+1)]+[u*(nv+1)+nv for u in range(nu-1,-1,-1)]+list(range(nv-1,0,-1))
+        for a,b in zip(boundary,boundary[1:]+boundary[:1]):
+         faces.extend(((a,b,b+m),(a,b+m,a+m)))
+        if side<0:faces=[(a,c,b) for a,b,c in faces]
        self.add(inner+outer,faces,mat)
        if stage==3 and (not self.mobile or k%2==0):
         x,y,z=self.hull_cross((qa+qb)/2,lev)
@@ -551,6 +598,7 @@ class Builder:
   # 3D 볼록한 천: 격자 생성 대신 세로 패널과 자연스런 곡면 봉합
   NX,NY=(14,8) if self.mobile else (22,12);v=[];f=[]; L,B=self.L,self.B
   shrink=.18
+  refined=bool(self.refit and self.id=='galleon')
   for j in range(NY+1):
    vj=j/NY; yy=y_bottom+(y_top-y_bottom)*vj
    halfspan=span*.5*(1-shrink*(1-vj))
@@ -558,6 +606,12 @@ class Builder:
     u=i/NX;zz=(u*2-1)*halfspan
     yy2=yy-(1-vj)*B*.03*math.cos(math.pi*(u-.5)*2)
     xx=x+B*(.26*math.sin(math.pi*u)*math.sin(math.pi*vj)+.07*math.sin(u*math.pi*4+vj*6))* (1 if (int(x*10)%2) else -1)
+    if refined:
+     # 돛의 기존 상하단·가로폭은 보존. 바람받이 팽창과 가장자리 장력에 따른 주름.
+     tension=math.sin(math.pi*u)*math.sin(math.pi*vj)
+     edge=math.exp(-8*min(u,1-u))
+     folds=.023*math.sin(10*math.pi*u+1.8*vj)+.011*math.sin(18*math.pi*u-2*vj)
+     xx=x+B*(.29*tension+folds*math.sin(math.pi*vj)*(.45+.55*edge))*(1 if (int(x*10)%2) else -1)
     if torn and vj<.25 and (i%5 in (0,1)):yy2+=(.25-vj)*B*.35
     v.append([xx,yy2,zz])
   for j in range(NY):
@@ -595,6 +649,9 @@ class Builder:
     a=i/N;b=j/N;c=1-a-b
     p=np.array(points[0])*c+np.array(points[1])*a+np.array(points[2])*b
     p[2]=B*(.30*math.sin(math.pi*a)*math.sin(math.pi*b)+.02*math.sin(i*.9+j*.5))
+    if self.refit and self.id=='galleon':
+     tension=27*a*b*c
+     p[2]=B*tension*(.25+.018*math.sin(8*math.pi*a+3*b)+.009*math.sin(14*math.pi*b))
     idx[(i,j)]=len(v);v.append(p)
   for i in range(N):
    for j in range(N-i):
@@ -710,6 +767,11 @@ class Builder:
       xx=-L*.46+i*L*.042
       self.beam([xx,yy,side*B*.41],[xx,yy+B*.18,side*B*.41],B*.012,'gold',8)
      self.beam([-L*.46,yy+B*.18,side*B*.41],[-L*.21,yy+B*.18,side*B*.41],B*.014,'lightgold',8)
+     if self.refit:
+      # 기존 선미 기둥 사이의 아치형 테두리. 외형 크기와 층수 유지.
+      for i in range(6):
+       xc=-L*.46+(i+.5)*L*.042
+       self.arch(xc,yy+B*.095,side*B*.41,L*.017,B*.077,0,'bronze',6 if self.mobile else 12)
    self.beam([L*.47,D+B*.27,0],[L*.54,D+B*.43,0],B*.042,'gold',11)
    self.sphere([L*.55,D+B*.45,0],[B*.07,B*.10,B*.064],'lightgold',2)
   elif self.id=='atlantic_brigantine':
@@ -998,7 +1060,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
