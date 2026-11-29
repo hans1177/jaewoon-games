@@ -7,6 +7,7 @@ Studio 를 기다리지 않고 이 컴퓨터(헤드리스 크로미움 + three.j
   far <glb> [-o 출력.png]                   60스터드 거리 실루엣(검정) + 실제 화면에서의 키(픽셀) → 알아볼 수 있는지
   compare <전.glb> <후.glb> [-o 출력.png]   같은 각도로 찍어 나란히
     --registration-evidence -o <새 보관 후보.glb> [--game 게임폴더]  선박 제작 후보의 공통 등록 증빙 생성
+    --candidate <후보.glb> 세 번 추가: 동일 강화 조합 네 강도 중 최고 수치 후보 선택
   improve <승인 원본.glb> -o <검증후보.glb> --materials 0:steel [--game 게임폴더] [--size 256] [--rounds 3]
                                              12각도 수치 비교로 재가공 후보 선택(등록·시각 승인 아님)
   all <glb> [-o 폴더]                       sheet + far + 애니 GIF + 검사표(glb_tool inspect) 를 한 폴더에
@@ -126,7 +127,7 @@ def far(glb, out):
     return out, {"px": px, "w": pw, "verdict": verdict}
 
 
-def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-essentia"):
+def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-essentia", alternatives=()):
     """12각도 실물 비교. 수치 통과 후보만 등록용 보관, 탈락 사진은 진단용으로 분리한다."""
     from PIL import Image
     import numpy as np
@@ -137,55 +138,93 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
         repo = Path(__file__).resolve().parents[2]
         game = Path(game).resolve()
         a, b, out = (Path(p).resolve() for p in (a, b, out))
+        candidates = [b, *(Path(p).resolve() for p in alternatives)]
+        if len(candidates) not in (1, 4) or len(set(candidates)) != len(candidates) or a in candidates or out in candidates:
+            raise ValueError("동일 선박의 독립 후보 1개 또는 4개 필요")
         hold = (game / "assets/inbox-hold").resolve()
         paths = [out, Path(str(out) + ".license.json"), Path(str(out) + ".quality.json"), Path(str(out) + ".review"), Path(str(out) + ".diagnostic")]
         if hold not in out.parents or out.suffix != ".glb" or out in (a, b) or any(p.exists() or p.is_symlink() for p in paths):
             raise ValueError("새 보관 후보 경로 필요")
-        parent_data, data = a.read_bytes(), b.read_bytes()
-        source_hash, candidate_hash = (hashlib.sha256(v).hexdigest() for v in (parent_data, data))
+        parent_data = a.read_bytes()
+        source_hash = hashlib.sha256(parent_data).hexdigest()
         source = str(a.relative_to(repo))
-        proof = json.loads(Path(str(b) + ".license.json").read_text(encoding="utf-8"))
         parent_proof = json.loads(Path(str(a) + ".license.json").read_text(encoding="utf-8"))
         key = "Naval/" + a.stem
         row = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"][key]
-        variant, ship = proof["variant"], proof["shipBlueprintId"]
-        suffix = {"full": "-v5", "mobile": "-v5-mobile"}[variant]
-        if (a.parent != game / "assets/naval" or a.stem != ship + suffix
-                or parent_proof.get("shipBlueprintId") != ship or parent_proof.get("variant") != variant
-                or proof.get("parentAsset") != a.name or proof.get("parentSha256") != source_hash
-                or proof.get("approvedReferenceSha256") != source_hash or proof.get("referenceComparisonVerified") is not True
-                or proof.get("derived") is not True or proof.get("sourceSha256") != candidate_hash
-                or source_hash == candidate_hash or parent_proof.get("sourceSha256") != source_hash
-                or row.get("sourceSha256") != source_hash or row.get("source") != source
-                or row.get("assetType") != "Model" or row.get("usePermissionGranted") is not True
-                or not str(row.get("assetId", "")).isdigit() or int(row["assetId"]) <= 0
-                or any(v.get("license") != "PROJECT_ORIGINAL_ART" for v in (row, proof, parent_proof))
-                or not parent_proof.get("author") or not parent_proof.get("source")):
-            raise ValueError("선박 승인 원본·후보 증빙 불일치")
-        actual = glb_tool.inspect(str(b))
-        if actual["fail"] or not actual["tris"] or actual["tris"] != proof["triangles"]:
-            raise ValueError("선박 후보 메시 검사 실패")
+        verified = []
+        for b in candidates:
+            data = b.read_bytes()
+            candidate_hash = hashlib.sha256(data).hexdigest()
+            proof = json.loads(Path(str(b) + ".license.json").read_text(encoding="utf-8"))
+            variant, ship = proof["variant"], proof["shipBlueprintId"]
+            suffix = {"full": "-v5", "mobile": "-v5-mobile"}[variant]
+            if (a.parent != game / "assets/naval" or a.stem != ship + suffix
+                    or parent_proof.get("shipBlueprintId") != ship or parent_proof.get("variant") != variant
+                    or proof.get("parentAsset") != a.name or proof.get("parentSha256") != source_hash
+                    or proof.get("approvedReferenceSha256") != source_hash or proof.get("referenceComparisonVerified") is not True
+                    or proof.get("derived") is not True or proof.get("sourceSha256") != candidate_hash
+                    or source_hash == candidate_hash or parent_proof.get("sourceSha256") != source_hash
+                    or row.get("sourceSha256") != source_hash or row.get("source") != source
+                    or row.get("assetType") != "Model" or row.get("usePermissionGranted") is not True
+                    or not str(row.get("assetId", "")).isdigit() or int(row["assetId"]) <= 0
+                    or any(v.get("license") != "PROJECT_ORIGINAL_ART" for v in (row, proof, parent_proof))
+                    or not parent_proof.get("author") or not parent_proof.get("source")):
+                raise ValueError("선박 승인 원본·후보 증빙 불일치")
+            actual = glb_tool.inspect(str(b))
+            if actual["fail"] or not actual["tris"] or actual["tris"] != proof["triangles"]:
+                raise ValueError("선박 후보 메시 검사 실패")
+            verified.append((b, data, candidate_hash, proof))
+        if len(verified) > 1:
+            identities = {(p["shipBlueprintId"], p["variant"], p["cannon"], p["plating"], p["triangles"]) for _, _, _, p in verified}
+            if len(identities) != 1 or {p.get("surfaceStrength") for _, _, _, p in verified} != {.45, .65, .85, 1.0}:
+                raise ValueError("동일 강화 조합의 네 강도 증빙 필요")
+    elif alternatives:
+        raise ValueError("다중 후보는 등록 증빙 비교 전용")
     with tempfile.TemporaryDirectory() as da, tempfile.TemporaryDirectory() as db:
         flags = ("--quality",) if registration_evidence else ()
         ra = render(str(a), da, "--views", views, "--size", "384", *flags)
-        rb = render(str(b), db, "--views", views, "--size", "384", *flags)
-        if not (ra and rb) or ra.get("errs") or rb.get("errs") or len(ra.get("views", [])) != 12 or len(rb.get("views", [])) != 12:
+        if not ra or ra.get("errs") or len(ra.get("views", [])) != 12:
             return None
         if registration_evidence:
             expected = ["view_" + v + ".png" for v in views.split(",")]
-            if ra.get("error") or rb.get("error") or any([Path(p).name for p in r["views"]] != expected for r in (ra, rb)):
+            if ra.get("error") or [Path(p).name for p in ra["views"]] != expected:
                 raise ValueError("12각도 촬영 순서 불일치")
-            A, B = [], []
-            for result, target in ((ra, A), (rb, B)):
-                for image in result["views"]:
-                    with Image.open(image) as im:
-                        target.append(im.convert("RGBA"))
-            rows = [{"view": angle, **quality_view(x, y)} for angle, x, y in zip(views.split(","), A, B)]
-            score = quality_result(rows)
-            if hashlib.sha256(a.read_bytes()).hexdigest() != source_hash or hashlib.sha256(b.read_bytes()).hexdigest() != candidate_hash:
+            A = []
+            for shot in ra["views"]:
+                with Image.open(shot) as im:
+                    A.append(im.convert("RGBA"))
+            attempts, best = [], None
+            seen = {}
+            for index, (b, data, candidate_hash, proof) in enumerate(verified):
+                if hashlib.sha256(b.read_bytes()).hexdigest() != candidate_hash:
+                    raise ValueError("촬영 중 후보 변경")
+                if candidate_hash in seen:
+                    seen[candidate_hash].setdefault("equivalentSurfaceStrengths", []).append(proof.get("surfaceStrength"))
+                    continue
+                dest = Path(db) / str(index)
+                dest.mkdir()
+                rb = render(str(b), str(dest), "--views", views, "--size", "384", *flags)
+                if not rb or rb.get("error") or rb.get("errs") or [Path(p).name for p in rb.get("views", [])] != expected:
+                    return None
+                B = []
+                for shot in rb["views"]:
+                    with Image.open(shot) as im:
+                        B.append(im.convert("RGBA"))
+                rows = [{"view": angle, **quality_view(x, y)} for angle, x, y in zip(views.split(","), A, B)]
+                score = quality_result(rows)
+                attempt = {"candidateSha256": candidate_hash, "views": rows, **score}
+                if "surfaceStrength" in proof:
+                    attempt["surfaceStrength"] = proof["surfaceStrength"]
+                attempts.append(attempt)
+                seen[candidate_hash] = attempt
+                rank = (score["eligible"], score["meanGain"], score["worstGain"], score["minSilhouetteIoU"])
+                if best is None or rank > best[0]:
+                    best = (rank, b, data, candidate_hash, proof, B, rows, score)
+            if hashlib.sha256(a.read_bytes()).hexdigest() != source_hash or any(hashlib.sha256(p.read_bytes()).hexdigest() != h for p, _, h, _ in verified):
                 raise ValueError("촬영 중 원본·후보 변경")
+            _, b, data, candidate_hash, proof, B, rows, score = best
             out.parent.mkdir(parents=True, exist_ok=True)
-            report = {"sourceSha256": source_hash, "attempts": [{"candidateSha256": candidate_hash, "views": rows, **score}],
+            report = {"sourceSha256": source_hash, "attempts": attempts,
                       "selected": candidate_hash if score["eligible"] else None,
                       "decision": "NUMERIC_CANDIDATE_ONLY" if score["eligible"] else "KEEP_ORIGINAL",
                       "visualQa": "UNVERIFIED", "nativeVisualQa": "UNVERIFIED"}
@@ -259,6 +298,9 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                         target.unlink()
                 raise
             return str(out)
+        rb = render(str(b), db, "--views", views, "--size", "384", *flags)
+        if not rb or rb.get("errs") or len(rb.get("views", [])) != 12:
+            return None
         A = [Image.open(p).convert("RGB") for p in ra["views"]]
         B = [Image.open(p).convert("RGB") for p in rb["views"]]
         w, h = A[0].size
@@ -486,7 +528,8 @@ def main(argv):
             if registration_evidence and not o:
                 raise ValueError("검증 보관 후보 출력 경로 필요")
             game = argv[argv.index("--game") + 1] if "--game" in argv else "roblox-games/mare-essentia"
-            result = compare(glb, argv[2], o or "compare.png", registration_evidence, game)
+            alternatives = [argv[i + 1] for i, v in enumerate(argv) if v == "--candidate"]
+            result = compare(glb, argv[2], o or "compare.png", registration_evidence, game, alternatives)
         except (OSError, ValueError, KeyError, TypeError, IndexError, subprocess.SubprocessError) as exc:
             print("비교 후보 보류:", exc, file=sys.stderr)
             return 1
