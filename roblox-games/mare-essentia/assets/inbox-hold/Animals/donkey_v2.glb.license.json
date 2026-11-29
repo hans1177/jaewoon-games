@@ -1,0 +1,22 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/ultimateanimatedanimal.html",
+  "sourceGitBlobSha1": "6b1b3367e6786eddfd00de63f4c261f294d6692c",
+  "originalGeometryGitBlobSha1": "408de349a14a3d270441fc61033f09646cdca866",
+  "derivedGitBlobSha1": "79c4dbcb2db585b6bbe41ea4abb3d70546179aa7",
+  "commercialUseAllowed": true,
+  "originalGeometryPreserved": true,
+  "originalMaterialsPreserved": true,
+  "originalSkinPreserved": true,
+  "boneCount": 12,
+  "animationCount": 6,
+  "modifiedAnimations": [
+    "walk",
+    "trot"
+  ],
+  "registration": "PENDING_NATIVE_ROBLOX_QA_AND_HIGH_DETAIL_MODEL",
+  "visualQualityApproved": false,
+  "runtimeVerified": false,
+  "modification": "Existing registered donkey rig; replace four hip and four knee rotation tracks per gait with continuous two-link sagittal foot targets and distinct front/hind bend directions. Walk uses staggered four-beat phase and trot diagonal pairs. Original six clips, geometry, weights and eight materials retained. Candidate retains source +Z orientation; standard bone naming, separate ear/ankle bones, texture PBR, actual floor contact and native playback remain unverified."
+}
