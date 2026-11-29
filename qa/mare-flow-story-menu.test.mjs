@@ -994,7 +994,23 @@ test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승
  assert.ok(candidate.includes('REFIT_MOBILE_ROLE_DRIFT'));
  assert.ok(candidate.includes("'visualQualityApproved':False"));
  assert.ok(candidate.includes("'robloxPublishedVerified':False"));
- assert.doesNotMatch(candidate,/shutil\.copyfile|assets\/naval|EXPECTED_SHIP_HASHES/);
+ // 승인 원본은 읽어서 해시를 대조할 수 있지만 등록 경로에 쓰지 못한다.
+ assert.match(candidate,/approved=Path\(__file__\)\.resolve\(\)\.parents\[1\]\/\x27roblox-games\/mare-essentia\/assets\/naval\x27/);
+ assert.ok(candidate.includes("expected=EXPECTED_SHIP_HASHES[e['id']][variant]"));
+ assert.ok(candidate.includes("hashlib.sha256(parent.read_bytes()).hexdigest()!=expected"));
+ assert.ok(candidate.includes("parent_meta.get('sourceSha256')!=expected"));
+ assert.ok(candidate.includes("hashlib.sha256(original_path.read_bytes()).hexdigest()!=expected"));
+ for(const guard of ['REFIT_PARENT_SOURCE_DRIFT','REFIT_PARENT_REPRODUCTION_DRIFT','REFIT_PARENT_ROLE_DRIFT','REFIT_MOBILE_SILHOUETTE_DRIFT']) assert.ok(candidate.includes(guard),guard);
+ assert.ok(candidate.includes("*.83:"));
+ assert.ok(candidate.includes(">.025:"));
+ assert.ok(candidate.includes("'parentSha256':expected"));
+ assert.ok(candidate.includes("'referenceComparisonVerified':True"));
+ assert.ok(candidate.includes("'derived':True"));
+ assert.ok(candidate.includes("'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles"));
+ assert.doesNotMatch(candidate,/shutil\.(?:copy|move)|(?:approved|parent)\s*\.\s*(?:write_bytes|write_text|open|unlink|rename|replace|mkdir)\s*\(|parent\.with_suffix\([^\n]+\)\.write/);
+ assert.ok(candidate.includes("p.with_suffix('.glb.license.json').write_text"));
+ assert.ok(producer.includes("if self.e['stage']==1:trim='wood'"));
+ assert.ok(producer.includes("mat=='black' and role in ('armor','cannons')"));
  assert.ok(producer.includes('MARE_V5_SOURCE_SHA256_DRIFT'));
  assert.ok(producer.includes('MARE_V5_EXISTING_ASSET_DRIFT'));
 });
