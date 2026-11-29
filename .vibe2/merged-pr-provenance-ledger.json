@@ -401197,11 +401197,161 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_982f292c8286118def00e133",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-16069",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "4510007b9b9abfa8045abb6c875afba699e7ba10",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 16069,
+        "baseBranch": "main",
+        "headBranch": "mare-fox-motion-reference",
+        "baseSha": "4510007b9b9abfa8045abb6c875afba699e7ba10",
+        "headSha": "b2dc84535ff12a4e704be69449a46a2057fa533b",
+        "mergeCommitSha": "4c35033b0ce0db3c27c863adbcae8d31cee3e801",
+        "mergedAt": "2026-11-29T11:07:40Z",
+        "authorLogin": "hans1177",
+        "titleHash": "41a1a79b3176edf8312961993695597250b4f163f89e2117d74698cca2382d21",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-fox-motion-reference",
+        "candidateSha": "b2dc84535ff12a4e704be69449a46a2057fa533b"
+      },
+      "changeStats": {
+        "changedFileCount": 20,
+        "codingRelevantFileCount": 16,
+        "addedLineCount": 1700,
+        "deletedLineCount": 147,
+        "changedFiles": [
+          "AGENTS.md",
+          "docs/devloop/VISUAL_LADDER_mare-essentia.md",
+          "qa/vibe-engine-v7.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/fox-motion-reference.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/fox-motion-reference.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/fox.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/snake-source.fbx",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/snake-source.fbx.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/snake.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau",
+          "roblox-games/mare-essentia/tests/naval_sim.luau",
+          "roblox-games/mare-essentia/tests/run.sh",
+          "roblox-games/mare-essentia/tools/devloop/gen_ship_mob_scripts.py",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/_map.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-mob-check.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-gallery-1.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-gallery-2.json",
+          "tools/devloop/mob_assets.py",
+          "tools/devloop/ship_mob_table.py"
+        ],
+        "codingRelevantFiles": [
+          "qa/vibe-engine-v7.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/fox-motion-reference.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/fox.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/snake-source.fbx.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/snake.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau",
+          "roblox-games/mare-essentia/tests/naval_sim.luau",
+          "roblox-games/mare-essentia/tests/run.sh",
+          "roblox-games/mare-essentia/tools/devloop/gen_ship_mob_scripts.py",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/_map.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-mob-check.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-gallery-1.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-gallery-2.json",
+          "tools/devloop/mob_assets.py",
+          "tools/devloop/ship_mob_table.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:16069",
+        "merge-commit:4c35033b0ce0db3c27c863adbcae8d31cee3e801",
+        "base-main:4510007b9b9abfa8045abb6c875afba699e7ba10"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3133
+    "total": 3134
   }
 }
