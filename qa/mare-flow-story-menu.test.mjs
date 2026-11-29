@@ -95,12 +95,12 @@ test('등록된 청동 안내 원화와 9분할 프레임만 선택적으로 연
 test("전면 재구성 메뉴: 가로 기능 레일, 세로 탭, 장식 전시장 제거, 실제 기능 본문 우선", () => {
   const layout = game.split("function H.layoutBook()")[1].split("mainInner:GetPropertyChangedSignal")[0];
   assert.match(layout, /local compactLandscape = width >= 600 and width > height and height < 440/);
-  assert.match(layout, /local rail = tabs and \(compactLandscape or \(width >= 700 and width > height and not facilityDetail and currentTab ~= "route" and currentTab ~= "tech"\)\)/);
+  assert.match(layout, /local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height\)\)/);
   assert.match(layout, /local bottomInset = if tabs and not rail then tabH \+ 10 else 6/);
   assert.match(layout, /H\.menuRecentButton\.Visible = not not showRecent/);
   assert.match(layout, /icon\.Size = UDim2\.fromOffset\(32, 32\)/);
   assert.match(layout, /Enum\.ScrollingDirection\.Y else Enum\.ScrollingDirection\.X/);
-  assert.match(layout, /local tabH, gap = if rail and not compactLandscape then 50 else 62, 4/);
+  assert.match(layout, /local tabH, gap = if compactLedger then 46 elseif rail and not compactLandscape then 50 else 62, 4/);
   assert.match(layout, /tabBar\.Position = if rail then UDim2\.fromOffset\(6, headerH \+ 4\) else UDim2\.new\(0, 6, 1, -tabH - 6\)/);
   assert.match(layout, /content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.doesNotMatch(game, /function H\.renderFacilityGallery|H\.facilityGallery|H\.menuFocusBanner|H\.menuActionDock/);
@@ -278,5 +278,24 @@ test('출항·설정·역사 팝업은 모바일 화면과 기존 조작을 보�
     assert.ok(w*.42-16>=44 && w*.58-16>=44);
     assert.ok(h-126>=100);
     assert.ok(12+w*.42-16 < w*.42+4);
+  }
+});
+
+
+test('좁은 메뉴 장부는 전체 폭을 확보하고 공통 카드 설명을 실제 줄 높이로 배치한다', () => {
+  const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+  assert.match(layout, /local ledger = facilityDetail or currentTab == "route" or currentTab == "tech"/);
+  assert.match(layout, /local compactLedger = compactLandscape and ledger/);
+  assert.match(layout, /local rail = tabs and not ledger/);
+  const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
+  assert.ok(grid.includes('textService:GetTextSize(label.Text, label.TextSize, label.Font'));
+  assert.ok(grid.includes('textService:GetTextSize(desc.Text, desc.TextSize, desc.Font'));
+  assert.ok(grid.includes('actualH = math.max(actualH, y +'));
+  assert.ok(grid.includes('gl.CellSize = UDim2.fromOffset(actualW, actualH)'));
+  const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
+  assert.ok(row.includes('math.clamp(math.floor(width / 126), 1, btnCount)'));
+  for (const width of [240, 280, 320, 384, 520, 800]) for (const count of [1, 2, 3, 4, 5]) {
+    const cols = Math.min(count, Math.max(1, Math.floor(width / 126)));
+    assert.ok(width / cols - 10 >= 110);
   }
 });
