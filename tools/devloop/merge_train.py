@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""순서대로 합치기 (바이브 엔진 v3 · 2026-11-29 오너: "바이브 엔진 고도화 … 모두 적용").
+
+변경 묶음 여러 개를 적힌 순서대로 하나씩 합친다. 새 워크플로·강제 올리기 없음.
+  - 검사(gates·qa·discover-and-verify)가 모두 통과하면 합친다(squash).
+  - 본판이 앞서 나가 '뒤처짐'이면 GitHub 의 브랜치 갱신(update-branch, 서버에서 본판을 합침)을 요청하고 검사를 다시 기다린다.
+  - 진짜 충돌(dirty)이면 멈추지 않고 그 묶음만 건너뛰며 이유를 남긴다(사람·에이전트가 고친 뒤 다시 넣는다).
+  - 쌓인 묶음(앞 묶음 위에 만든 것)은 앞 묶음이 합쳐진 뒤 자동으로 다시 본판을 받는다.
+
+사용: merge_train.py 15986 15989 [--repo owner/name] [--checks gates,qa,discover-and-verify] [--minutes 120]
+종료 코드: 0 모두 합침 · 1 일부 남음
+"""
+import json
+import subprocess
+import sys
+import time
+
+
+def gh(path, method="GET", fields=None):
+    cmd = ["gh", "api", "-X", method, path]
+    for k, v in (fields or {}).items():
+        cmd += ["-f", f"{k}={v}"]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        return r.returncode, json.loads(r.stdout or "{}")
+    except json.JSONDecodeError:
+        return r.returncode, {"raw": r.stdout, "err": r.stderr}
+
+
+def arg(argv, name, default):
+    return argv[argv.index(name) + 1] if name in argv else default
+
+
+def checks_of(repo, sha, names):
+    _, j = gh(f"repos/{repo}/commits/{sha}/check-runs?per_page=100")
+    got = {}
+    for c in j.get("check_runs", []):
+        if c["name"] in names:
+            got[c["name"]] = c.get("conclusion") or c.get("status")
+    return got
+
+
+def main(argv):
+    repo = arg(argv, "--repo", "hans1177/jaewoon-games")
+    names = arg(argv, "--checks", "gates,qa,discover-and-verify").split(",")
+    deadline = time.time() + int(arg(argv, "--minutes", "120")) * 60
+    prs = [int(a) for a in argv if a.isdigit()]
+    if not prs:
+        print(__doc__)
+        return 2
+    left = list(prs)
+    updated = set()
+    while left and time.time() < deadline:
+        n = left[0]
+        _, pr = gh(f"repos/{repo}/pulls/{n}")
+        if pr.get("state") != "open":
+            print(f"{n} 이미 닫힘/합쳐짐")
+            left.pop(0)
+            continue
+        ms = pr.get("mergeable_state")
+        sha = pr["head"]["sha"]
+        if ms == "dirty":
+            print(f"{n} 충돌 → 건너뜀(고친 뒤 다시 넣기)")
+            left.pop(0)
+            continue
+        if ms == "behind" and n not in updated:
+            code, _ = gh(f"repos/{repo}/pulls/{n}/update-branch", "PUT", {"expected_head_sha": sha})
+            print(f"{n} 본판 받기 요청 ({'ok' if code == 0 else '실패'})")
+            updated.add(n)
+            time.sleep(40)
+            continue
+        got = checks_of(repo, sha, names)
+        states = set(got.values())
+        if any(s in ("failure", "cancelled", "timed_out") for s in states):
+            print(f"{n} 검사 실패 {got} → 건너뜀")
+            left.pop(0)
+            continue
+        if len(got) < len(names) or any(s in ("queued", "in_progress", "pending", None) for s in states):
+            time.sleep(60)
+            continue
+        code, res = gh(f"repos/{repo}/pulls/{n}/merge", "PUT", {"merge_method": "squash", "sha": sha})
+        if res.get("merged"):
+            print(f"{n} 합침")
+            left.pop(0)
+            # 다음 묶음이 뒤처졌으면 다음 바퀴에서 본판을 받는다
+        else:
+            print(f"{n} 합치기 실패 {res.get('message')}")
+            time.sleep(30)
+            if "conflict" in str(res.get("message", "")).lower():
+                left.pop(0)
+    if left:
+        print(f"남음: {left}")
+        return 1
+    print("모두 합침")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

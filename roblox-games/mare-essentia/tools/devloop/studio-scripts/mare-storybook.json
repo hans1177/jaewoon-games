@@ -31,8 +31,14 @@
   "code": "workspace:SetAttribute('DevCall','StoryBookSample') task.wait(2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local b=pg:FindFirstChild('StoryBook',true) local t=pg:FindFirstChild('StoryText',true) return 'BOOK open='..tostring(b~=nil)..' len='..tostring(t and #t.Text)"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "storybook_ch1"
+  "name": "storybook_ch1",
+  "expect": "이야기책 본문이 소설처럼 문단으로 읽히고 목차가 왼쪽에 있다"
  },
  {
   "type": "luau",
@@ -40,8 +46,14 @@
   "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local p=pg:FindFirstChild('Page',true) if p then p.CanvasPosition=Vector2.new(0,600) end task.wait(0.6) return 'BOOK scroll'"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "storybook_ch1_scroll"
+  "name": "storybook_ch1_scroll",
+  "expect": "이야기책 본문이 소설처럼 문단으로 읽히고 목차가 왼쪽에 있다"
  },
  {
   "type": "luau",
@@ -49,8 +61,14 @@
   "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local p=pg:FindFirstChild('Page',true) if p then p.CanvasPosition=Vector2.new(0,1600) end task.wait(0.6) return 'BOOK scroll2'"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "storybook_ch1_scroll2"
+  "name": "storybook_ch1_scroll2",
+  "expect": "이야기책 본문이 소설처럼 문단으로 읽히고 목차가 왼쪽에 있다"
  },
  {
   "type": "luau",
@@ -58,8 +76,14 @@
   "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local b=pg:FindFirstChild('StoryBook',true) if b then b:Destroy() end workspace:SetAttribute('StoryBookAutoStart',true) workspace:SetAttribute('DevCall','StoryBookSample') task.wait(4) local g=pg:FindFirstChild('StoryBook',true) local t=pg:FindFirstChild('StoryText',true) return 'BOOK voice='..tostring(g and g:GetAttribute('VoicePlaying'))..' verr='..tostring(g and g:GetAttribute('VoiceError'))..' auto='..tostring(g and g:GetAttribute('AutoRead'))..' pct='..tostring(g and g:GetAttribute('AutoReadProgress'))..' vis='..tostring(t and t.MaxVisibleGraphemes)"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "storybook_auto_a"
+  "name": "storybook_auto_a",
+  "expect": "이야기책이 화면 가운데에 열려 있고 위쪽에 자동 읽기·속도·목소리 버튼이 겹치지 않는다"
  },
  {
   "type": "wait",
@@ -71,8 +95,14 @@
   "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local g=pg:FindFirstChild('StoryBook',true) local p=pg:FindFirstChild('Page',true) return 'BOOK voice='..tostring(g and g:GetAttribute('VoicePlaying'))..' verr='..tostring(g and g:GetAttribute('VoiceError'))..' auto pct='..tostring(g and g:GetAttribute('AutoReadProgress'))..' scrollY='..tostring(p and math.floor(p.CanvasPosition.Y))"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "storybook_auto_b"
+  "name": "storybook_auto_b",
+  "expect": "이야기책이 화면 가운데에 열려 있고 위쪽에 자동 읽기·속도·목소리 버튼이 겹치지 않는다"
  },
  {
   "type": "wait",
@@ -84,7 +114,13 @@
   "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local g=pg:FindFirstChild('StoryBook',true) local p=pg:FindFirstChild('Page',true) workspace:SetAttribute('StoryBookAutoStart',nil) return 'BOOK voice='..tostring(g and g:GetAttribute('VoicePlaying'))..' verr='..tostring(g and g:GetAttribute('VoiceError'))..' auto pct='..tostring(g and g:GetAttribute('AutoReadProgress'))..' scrollY='..tostring(p and math.floor(p.CanvasPosition.Y))"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "storybook_auto_c"
+  "name": "storybook_auto_c",
+  "expect": "이야기책이 화면 가운데에 열려 있고 위쪽에 자동 읽기·속도·목소리 버튼이 겹치지 않는다"
  }
 ]

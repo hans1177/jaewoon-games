@@ -9,6 +9,9 @@
   4. **항구끼리 같은 각도 사진이 너무 비슷하면 경고**한다(색 분포+구도 유사도). "다 똑같다"를 숫자로 잡는다.
   5. --prev 를 주면 같은 이름 사진을 전/후로 나란히 붙인다.
   6. REPORT.md 에 표로 정리한다 → PR 본문 "검증" 칸에 그대로 붙인다.
+  7. (v3) 단계 출력의 "CHECK 이름=PASS|FAIL 내용"(DevChecks.luau)을 합격/불합격 표로 모은다. FAIL 이 있으면 종료 코드 1.
+  8. (v3) 모든 사진을 한 장에 모은 검토판(review_sheet.png)과, 스크립트 capture 단계의 "expect"(눈으로 볼 것)를
+     모은 REVIEW.md 를 만든다 → 사람 또는 인공지능이 사진마다 "그렇게 보이나?"만 답하면 된다.
 
 사용:
   studio_report.py <실행번호|프레임폴더> [--prev <실행번호|폴더>] [--out <폴더>] [--repo owner/name]
@@ -136,6 +139,36 @@ def sheet(paths, out, title):
     img.save(out)
 
 
+def review_sheet(paths, out, cols=6, w=320, h=180):
+    """모든 사진을 한 장에(이름 붙임)."""
+    if not paths:
+        return
+    rows = (len(paths) + cols - 1) // cols
+    im = Image.new("RGB", (cols * w, rows * (h + 18)), (18, 18, 22))
+    d = ImageDraw.Draw(im)
+    for i, p in enumerate(paths):
+        try:
+            t = Image.open(p).convert("RGB").resize((w, h))
+        except Exception:
+            continue
+        x, y = (i % cols) * w, (i // cols) * (h + 18)
+        im.paste(t, (x, y + 18))
+        d.text((x + 4, y + 2), os.path.splitext(os.path.basename(p))[0][:40], fill=(255, 230, 160), font=font(12))
+    im.save(out)
+
+
+def expectations(script_path):
+    """스크립트 capture 단계의 "expect" 를 사진 이름 → 볼 것 으로."""
+    if not script_path:
+        return {}
+    try:
+        import json
+        steps = json.load(open(script_path, encoding="utf-8"))
+    except Exception:
+        return {}
+    return {s["name"]: s["expect"] for s in steps if s.get("type") == "capture" and s.get("expect")}
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -198,9 +231,30 @@ def main():
             ImageDraw.Draw(pair).text((6, 4), f"전 | 후  {os.path.basename(f)}  변화 {diff:.1f}", fill=(255, 230, 160), font=font(14))
             pair.save(os.path.join(out, "compare_" + os.path.splitext(os.path.basename(f))[0] + ".png"))
             compared += 1
+    # 자동 판정(CHECK)
+    checks = []
+    for st in steps or []:
+        body = st.split(":", 1)[1] if ":" in st else st
+        for m in re.finditer(r"CHECK (\w+)=(PASS|FAIL) ?([^|]*)", body):
+            checks.append((st.split(":", 1)[0], m.group(1), m.group(2), m.group(3).strip()))
+    failed = [c for c in checks if c[2] == "FAIL"]
+    # 검토판 + 볼 것 목록
+    review_sheet(files, os.path.join(out, "review_sheet.png"))
+    expects = expectations(arg("--script"))
+    R = ["# 사진 검토 (눈으로 확인할 것)", "", "사진마다 '그렇게 보이나?'에 예/아니오로 답한다. 아니오면 이유를 적는다.", "",
+         "| 사진 | 볼 것 | 예/아니오 |", "|---|---|---|"]
+    for f in files:
+        base = os.path.splitext(os.path.basename(f))[0]
+        name = re.sub(r"-\d+$", "", base)
+        R.append(f"| {base} | {expects.get(name, '화면이 깨지지 않고 의도한 장면이 보인다')} |  |")
+    open(os.path.join(out, "REVIEW.md"), "w", encoding="utf-8").write("\n".join(R) + "\n")
     # 보고서
     L = [f"# Studio 화면 검수 보고서", "", f"- 사진 {len(files)}장 · 장면 {len(ports)}곳 · 이상 {len(bad)} · 경고 {len(warns)} · 비슷함 {len(similar)}"
          + (f" · 전후 비교 {compared}장" if prev_dir else ""), ""]
+    if checks:
+        L += [f"## 자동 판정 {len(checks) - len(failed)}/{len(checks)} 통과", "", "| 단계 | 검사 | 결과 | 내용 |", "|---|---|---|---|"]
+        L += [f"| {s_} | {n} | {'✅' if r == 'PASS' else '❌'} | {d[:160]} |" for s_, n, r, d in checks]
+        L += [""]
     if angle_avg:
         L += ["## 항구끼리 얼마나 다른가 (같은 각도 평균 유사도, 낮을수록 다름)", "", "| 각도 | 평균 유사도 |", "|---|---|"]
         L += [f"| {a} | {v:.2f} |" for a, v in sorted(angle_avg.items(), key=lambda t: -t[1])]
@@ -223,7 +277,7 @@ def main():
     open(os.path.join(out, "REPORT.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("\n".join(L[:3]))
     print(f"보고서: {os.path.join(out, 'REPORT.md')}")
-    return 1 if bad else 0
+    return 1 if (bad or failed) else 0
 
 
 if __name__ == "__main__":

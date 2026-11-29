@@ -35,16 +35,28 @@
   "ms": 400
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "talk_typing"
+  "name": "talk_typing",
+  "expect": "왼쪽 말하는 사람·오른쪽 선장 초상이 마주 보고, 말하는 쪽만 밝다"
  },
  {
   "type": "wait",
   "ms": 2500
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "talk_line1"
+  "name": "talk_line1",
+  "expect": "왼쪽 말하는 사람·오른쪽 선장 초상이 마주 보고, 말하는 쪽만 밝다"
  },
  {
   "type": "luau",
@@ -52,8 +64,14 @@
   "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 2 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "talk_line2"
+  "name": "talk_line2",
+  "expect": "왼쪽 말하는 사람·오른쪽 선장 초상이 마주 보고, 말하는 쪽만 밝다"
  },
  {
   "type": "luau",
@@ -61,8 +79,14 @@
   "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 3 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "talk_line3"
+  "name": "talk_line3",
+  "expect": "왼쪽 말하는 사람·오른쪽 선장 초상이 마주 보고, 말하는 쪽만 밝다"
  },
  {
   "type": "luau",
@@ -70,8 +94,14 @@
   "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 4 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "talk_line4"
+  "name": "talk_line4",
+  "expect": "왼쪽 말하는 사람·오른쪽 선장 초상이 마주 보고, 말하는 쪽만 밝다"
  },
  {
   "type": "luau",
@@ -79,8 +109,14 @@
   "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 5 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "talk_line5"
+  "name": "talk_line5",
+  "expect": "왼쪽 말하는 사람·오른쪽 선장 초상이 마주 보고, 말하는 쪽만 밝다"
  },
  {
   "type": "luau",
@@ -88,7 +124,13 @@
   "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 6 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "talk_line6"
+  "name": "talk_line6",
+  "expect": "왼쪽 말하는 사람·오른쪽 선장 초상이 마주 보고, 말하는 쪽만 밝다"
  }
 ]
