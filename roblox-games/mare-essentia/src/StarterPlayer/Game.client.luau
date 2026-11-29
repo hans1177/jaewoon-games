@@ -18201,14 +18201,13 @@ syncScene = function()
 	-- 세계경제 건물 재고가 변할 때 장면이 정지한 상태로 남지 않도록 단계 버킷만 캐시에 반영한다.
 	-- 방문할 때마다 무조건 재생성하지 않고, 시장·창고·부두·주택의 의미 있는 변화에서만 갱신한다.
 	local bld = sim and sim.buildings or {}
+	local harborShape = require(Shared:WaitForChild("PortBuildings")).harborVisual(portLevel, if sim then bld else nil)
 	local buildStamp = table.concat({
 		math.floor(math.sqrt(math.max(0, bld.house or 0)) / 2),
 		math.floor(math.sqrt(math.max(0, bld.market or 0))),
 		math.floor(math.sqrt(math.max(0, bld.warehouse or 0))),
-		-- 기존 제곱근 구간은 유지하되 실제 항만 단계(1/2/4/8)도 비교한다.
-		-- 둘째 잔교와 안전벽이 서로 다른 단계로 남지 않도록 기존 정본의 단계값을 사용한다.
-		math.floor(math.sqrt(math.max(0, bld.dock or 0))),
-		require(Shared:WaitForChild("PortBuildings")).harborVisual(5, if sim then bld else nil).tier,
+		-- 부두 수량 자체가 아니라 아직 정적 배치인 항만 장식의 실제 외형 변화만 비교한다.
+		harborShape.tier, harborShape.boats, harborShape.hoists, harborShape.signals,
 		math.floor(math.sqrt(math.max(0, bld.farm or 0))),
 		math.floor(math.sqrt(math.max(0, bld.workshop or 0))),
 		math.floor(math.sqrt(math.max(0, bld.school or 0))),
@@ -18245,6 +18244,7 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
 			if sceneCtl and sceneCtl.refreshFacilities then sceneCtl.refreshFacilities(sim) end
 			if sceneCtl and sceneCtl.refreshFarmland then sceneCtl.refreshFarmland(sim) end
+			if sceneCtl and sceneCtl.refreshPierGeometry then sceneCtl.refreshPierGeometry(sim) end
 			if sceneCtl and sceneCtl.refreshHarborCargo then sceneCtl.refreshHarborCargo(sim) end
 			if sceneCtl and sceneCtl.refreshQuayCargo then sceneCtl.refreshQuayCargo(sim) end
 			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
