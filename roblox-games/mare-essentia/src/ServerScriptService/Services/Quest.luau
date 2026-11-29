@@ -66,6 +66,10 @@ return function(D, S)
 			local n = 0
 			for _ in state.tech or {} do n += 1 end
 			return n
+		elseif quest.kind == "starter_gear" then
+			return #state.gear.equipped
+		elseif quest.kind == "starter_refit" then
+			return if (state.ship.cannon or "basic") ~= "basic" or (state.ship.plating or 0) > 0 then 1 else 0
 		elseif quest.kind == "starter_deposit" then
 			return state.bank.deposit or 0
 		elseif quest.kind == "starter_title" then

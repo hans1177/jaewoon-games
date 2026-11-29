@@ -81,6 +81,8 @@ return function(D, S)
 		end
 		state.bank.deposit -= n
 		state.coins += n
+		local intro = state.quests.active.intro_bank_2
+		if intro then intro.delivered = 1 end
 		return true, string.format("%d코인을 찾았다 (잔액 %d)", n, state.bank.deposit)
 	end
 
