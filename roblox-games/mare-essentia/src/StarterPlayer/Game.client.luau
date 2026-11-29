@@ -13231,12 +13231,13 @@ do
 	local PAPER = Color3.fromRGB(246, 234, 206)
 	local GOLD = Color3.fromRGB(214, 170, 82)
 
-	function H.openHaggle(goodId, goodName)
+	function H.openHaggle(goodId, goodName, continuing)
 		local pg = player:FindFirstChildOfClass("PlayerGui")
 		if pg and pg:FindFirstChild("HaggleGame") then return end
 		if H.haggleOpening then return end
 		H.haggleOpening = true
-		local r = H.call("HaggleStart", { goodId = goodId })
+		-- [3판 승부] 이어 하기는 서버가 이미 다음 판을 열어 둔 상태라 시작 요청을 다시 보내지 않는다.
+		local r = if continuing then { ok = true } else H.call("HaggleStart", { goodId = goodId })
 		H.haggleOpening = false
 		local pend = view and view.haggle and view.haggle.pending
 		if not (r and r.ok ~= false) or not pend or pend.goodId ~= goodId then return end
@@ -13269,7 +13270,9 @@ do
 		local boxWidth, boxHeight = math.min(460, math.max(1, vp.X - 24)), math.min(460, math.max(1, vp.Y - 24))
 		box.Size = UDim2.fromOffset(boxWidth, boxHeight)
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
-		local title = mkLabel(box, "흥정 · " .. tostring(goodName or ""), 18, INK, true)
+		local roundNo, banked = pend.round or 1, pend.total or 0
+		local title = mkLabel(box, string.format("흥정 · %s · %d/3판%s", tostring(goodName or ""), roundNo,
+			if banked > 0 then string.format(" · 확보 %d%%", banked) else ""), 18, INK, true)
 		title.Position = UDim2.fromOffset(14, 10)
 		title.Size = UDim2.new(1, -120, 0, 40)
 		title.TextTruncate = Enum.TextTruncate.AtEnd
@@ -13301,7 +13304,56 @@ do
 			if not g.Parent then return end
 			local ok = res and res.ok ~= false
 			local deal = view and view.haggle and view.haggle.deal
-			local pct = if ok and deal and deal.goodId == goodId then tonumber(deal.pct) else nil
+			local pct = if deal and deal.goodId == goodId then tonumber(deal.pct) else nil
+			local offer = view and view.haggle and view.haggle.pending
+			if ok and offer and offer.goodId == goodId and offer.offered then
+				-- [한 판 더?] 이긴 판: 지금 할인을 받고 끝낼지, 지면 절반이 되는 위험을 안고 다음 판을 할지 고른다.
+				Sfx.play("sfx_card_coin", 0.5)
+				scroll.Visible = false
+				local won = mkLabel(box, string.format("%d판 승리! 할인 %d%% 확보", offer.round - 1, pct or 0), 24, Color3.fromRGB(255, 239, 202), true)
+				won.AnchorPoint = Vector2.new(0.5, 0.5)
+				won.Position = UDim2.fromScale(0.5, 0.32)
+				won.Size = UDim2.new(1, -32, 0, 56)
+				won.AutomaticSize = Enum.AutomaticSize.None
+				won.TextXAlignment = Enum.TextXAlignment.Center
+				won.BackgroundColor3 = Color3.fromRGB(43, 82, 52)
+				won.BackgroundTransparency = 0
+				won.ZIndex = 30
+				corner(won, 8)
+				local ask = mkLabel(box, string.format("상인: \"한 판 더? 이기면 더 깎아 주지. 지면… 절반만 인정하겠네.\"\n(%d/3판 · 최대 25%%)", offer.round), 15, INK, true)
+				ask.AnchorPoint = Vector2.new(0.5, 0.5)
+				ask.Position = UDim2.fromScale(0.5, 0.52)
+				ask.Size = UDim2.new(1, -32, 0, 60)
+				ask.AutomaticSize = Enum.AutomaticSize.None
+				ask.TextWrapped = true
+				ask.TextXAlignment = Enum.TextXAlignment.Center
+				ask.BackgroundColor3 = PAPER
+				ask.BackgroundTransparency = 0.08
+				ask.ZIndex = 30
+				corner(ask, 6)
+				local stop = mkButton(box, "받고 끝내기", COLORS.grey, UDim2.new(0.42, 0, 0, 48), function()
+					H.call("HaggleNext", { goodId = goodId, stop = true })
+					if g.Parent then g:Destroy() end
+				end, true)
+				stop.AnchorPoint = Vector2.new(0, 0.5)
+				stop.Position = UDim2.new(0.06, 0, 0.74, 0)
+				stop.ZIndex = 31
+				local more = mkButton(box, "한 판 더!", COLORS.green, UDim2.new(0.42, 0, 0, 48), function()
+					local r2 = H.call("HaggleNext", { goodId = goodId })
+					if g.Parent then g:Destroy() end
+					if r2 and r2.ok ~= false then H.openHaggle(goodId, goodName, true) end
+				end, true)
+				more.AnchorPoint = Vector2.new(1, 0.5)
+				more.Position = UDim2.new(0.94, 0, 0.74, 0)
+				more.ZIndex = 31
+				if not reduced then
+					local scale = Instance.new("UIScale")
+					scale.Scale = 0.85
+					scale.Parent = won
+					TS:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+				end
+				return
+			end
 			if ok then Sfx.play("sfx_card_coin", 0.5) end -- 실패 음향은 기존 H.call에서 재생
 			scroll.Visible = false
 			local banner = mkLabel(box, if not res then "결과 확인 불가" elseif ok then "흥정 성공!" else "정가대로…", 26, Color3.fromRGB(255, 239, 202), true)
@@ -13314,7 +13366,7 @@ do
 			banner.BackgroundTransparency = 0
 			banner.ZIndex = 30
 			corner(banner, 8)
-			local detail = mkLabel(box, if pct then string.format("다음 구매 %d%% 할인", pct) elseif not res then "서버 응답을 확인하지 못했어." elseif ok then "다음 구매에 적용돼." else "추가 손해 없이 정가 구매", 17, INK, true)
+			local detail = mkLabel(box, if pct and pct > 0 then string.format("다음 구매 %d%% 할인%s", pct, if ok then "" else " (절반만 남음)") elseif not res then "서버 응답을 확인하지 못했어." elseif ok then "다음 구매에 적용돼." else "추가 손해 없이 정가 구매", 17, INK, true)
 			detail.AnchorPoint = Vector2.new(0.5, 0.5)
 			detail.Position = UDim2.fromScale(0.5, 0.64)
 			detail.Size = UDim2.new(1, -32, 0, 44)
@@ -13331,7 +13383,7 @@ do
 				scale.Parent = banner
 				TS:Create(scale, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 			end
-			task.delay(1.8, function() if g.Parent then g:Destroy() end end)
+			task.delay(2.4, function() if g.Parent then g:Destroy() end end)
 		end
 
 		local hint = mkLabel(stage, "", 14, INK, false)
@@ -13574,7 +13626,8 @@ do
 			confirm.Position = UDim2.new(0.66, 2, 0, 234)
 			refresh()
 		elseif pend.game == "memory" then
-			hint.Text = "3초 동안 순서를 기억하고, 같은 순서로 상품을 눌러!"
+			local revealSec = pend.reveal or 3
+			hint.Text = tostring(revealSec) .. "초 동안 순서를 기억하고, 같은 순서로 상품을 눌러!"
 			local seq = pend.sequence or {}
 			local goods = pend.goods or {}
 			local preview = Instance.new("Frame")
@@ -13633,7 +13686,7 @@ do
 				goodTile(b, good, 0, 4, 1, 52)
 				buttons[i] = b
 			end
-			task.delay(3, function()
+			task.delay(revealSec, function()
 				if not g.Parent or finished then return end
 				preview.Visible = false; cover.Visible = true; progress.Visible = true
 				for _, b in buttons do b.Visible = true end

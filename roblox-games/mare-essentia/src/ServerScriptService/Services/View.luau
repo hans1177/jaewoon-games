@@ -158,6 +158,7 @@ return function(D, S)
 					local pend = h and h.portId == port.id and h.pending
 					if not pend then return nil end
 					return { goodId = pend.goodId, game = pend.game, started = pend.started, duration = pend.duration,
+						round = pend.round or 1, total = pend.total or 0, offered = pend.offered == true, reveal = pend.reveal,
 						weights = pend.weights, target = pend.target, pieces = pend.pieces, goods = pend.goods, sequence = pend.sequence,
 						count = pend.count, looks = (function()
 							-- 동전 생김새(보고 고르는 게 놀이): 진짜 1개 + 가짜는 저마다 다른 흠(테두리 깨짐·색 다름·문양 흐림) — 맨 위 '정품 견본'과 비교
