@@ -49,14 +49,28 @@ return function(D, S)
 			text = "학자를 찾아 발견한 카드를 보고하면 그 지식을 이해하게 돼요. 이해한 지식은 항해 속도와 교역에 실제로 도움이 돼요.",
 			done = function(state) return D.KnowledgeTree.understoodCount(state) >= 1 end },
 		{ id = "g_crew", topic = "ship", tab = "crew", label = "선장실로",
-			text = "동료는 직책에 맞는 자리에 앉아야 효과가 커요. 선장실에서 자리를 정하거나 자동 배치를 눌러 보세요.",
-			done = function(state) return #state.companions == 0 and false end },
+			text = "동료는 직책에 맞는 자리에 앉아야 효과가 커요. 선장실에서 추천 직책을 확인하고 배치해 보세요.",
+			done = function(state)
+				for station, id in state.stations or {} do
+					if Sp.CompanionStation[id] == station and table.find(state.companions, id) then return true end
+				end
+				return state.quests.done.intro_support_1 == true
+			end },
 		{ id = "g_deck", topic = "guide", tab = "gwent", label = "덱 짜러 가기",
-			text = "내 카드 화면에서 덱을 짜요. 왼쪽에서 카드를 누르면 오른쪽 덱에 들어가고, 아래 '자동 덱'을 누르면 알아서 채워 줘요. 처음엔 자동 덱으로 시작해 보세요.",
-			done = function(state) return false end },
+			text = "내 카드 화면에서 카드를 골라 덱을 저장해요. 처음에는 추천 덱을 참고해 보세요. 저장한 덱으로 연습전에 도전할 수 있어요.",
+			done = function(state)
+				return state.quests.done.intro_card_1 == true or (state.cardbook and type(state.cardbook.deck) == "table" and #state.cardbook.deck > 0)
+			end },
 		{ id = "g_cards", topic = "guide", tab = "gwent", label = "카드 배틀로",
-			text = "카드 배틀은 주점이 본무대예요. 해전과 지상전에서는 같은 카드가 보조로 쓰이고, 학문 카드를 모을수록 강해져요.",
-			done = function(state) return false end },
+			text = "주점 카드 연습전에서 세 판 중 두 판을 이기는 방법을 익혀요. 연습전을 이긴 다음에는 일반 카드 대결에 도전해 보세요.",
+			done = function(state) return state.quests.done.intro_card_2 == true or (state.cardbook and state.cardbook.practiceDone == true) end },
+		{ id = "g_duel", topic = "guide", tab = "gwent", label = "일반 카드 대결로",
+			text = "연습한 덱으로 주점의 일반 카드 대결에 도전해요. 첫 실전 승리 의뢰를 수락하면 승리를 보고할 수 있어요.",
+			done = function(state)
+				local active = state.quests.active.intro_card_3
+				return state.quests.done.intro_card_3 == true or (active and (active.delivered or 0) >= 1)
+					or (state.cardbook and (state.cardbook.duelWins or 0) > 0)
+			end },
 	}
 
 	local function hullRatio(state)
@@ -134,7 +148,7 @@ return function(D, S)
 			if empty > 0 and #state.companions > (#Sp.Stations - empty) then
 				add("seat_empty", 55, "ship", "앉을 자리를 못 찾은 동료가 있어요. 선장실에서 자리를 정해 주세요.", "crew", "선장실로")
 			elseif mismatch > 0 then
-				add("seat_mismatch", 40, "ship", "직책에 안 맞는 자리에 앉은 동료가 있어요. 자동 배치를 누르면 가장 잘 맞게 앉혀 드려요.", "crew", "자동 배치하러")
+				add("seat_mismatch", 40, "ship", "직책에 안 맞는 자리에 앉은 동료가 있어요. 선장실에서 추천 직책과 현재 배치를 비교해 보세요.", "crew", "자동 배치하러")
 			end
 		end
 		-- 화물
@@ -151,7 +165,7 @@ return function(D, S)
 		end
 		-- 진행 중인 의뢰
 		if next(state.quests.active) ~= nil then
-			add("quest_open", 25, "guide", "일지에 진행 중인 의뢰가 있어요. 조건을 확인해 볼까요?", "quest", "주점으로", true)
+			add("quest_open", 25, "guide", "일지에 진행 중인 의뢰가 있어요. 조건을 확인해 볼까요?", "quest", "일지 보기", true)
 		end
 
 		-- 길잡이: 지금 무엇을 하면 좋을지 방향을 짚어 준다 (부선장 자리 동료가 말한다)

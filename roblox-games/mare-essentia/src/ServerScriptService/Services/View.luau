@@ -713,6 +713,19 @@ return function(D, S)
 
 		-- 퀘스트
 		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
+		-- 입문 진행률은 기존 완료 기록에서만 계산한다. 별도 저장 없음.
+		do
+			local total, done = 0, 0
+			for _, q in D.Quests.Quests do
+				if q.starterGiver then
+					total += 1
+					if state.quests.done[q.id] then done += 1 end
+				end
+			end
+			if done > 0 or not state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] then
+				view.quests.starter = { total = total, done = done, basicDone = state.quests.done.intro_palace_2 == true }
+			end
+		end
 		local shownDeliver = 0
 		for id in state.quests.done do
 			view.quests.doneCount += 1
@@ -723,6 +736,7 @@ return function(D, S)
 				local chapterName = dq.chapter or (string.find(dq.summary or "", " — ", 1, true) and string.sub(dq.summary, 1, (string.find(dq.summary, " — ", 1, true) :: number) - 1)) or nil
 				table.insert(view.quests.done, { id = dq.id, name = dq.name, summary = dq.summary, strand = dq.strand, grade = D.Quests.Grade(dq), ending = ending,
 					chapter = chapterName, chapterEnd = D.Quests.ChapterEnd[dq.id] == true or (not dq.chapter and chapterName ~= nil and D.Quests.Followups[dq.id] == nil),
+					starterGiver = dq.starterGiver, speaker = dq.speaker,
 					hasNext = D.Quests.Followups[dq.id] ~= nil, result = dq.result,
 					rewardCoins = dq.rewardCoins, rewardFame = dq.rewardFame, rewardXp = dq.rewardCareer and dq.rewardXp or nil, rewardCareer = dq.rewardCareer,
 					receipt = state._questRewards and state._questRewards[dq.id] or nil,
@@ -762,6 +776,7 @@ return function(D, S)
 					story = (S.Quest.storyOf(q)),
 					strand = q.strand or (if q.companionId then "companion" else nil),
 					kind = q.kind,
+					starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage,
 					grade = D.Quests.Grade(q),
 					progress = S.Quest.progress(state, q),
 					amount = q.amount,
@@ -771,7 +786,10 @@ return function(D, S)
 					-- [퀘스트 대화 연출 · 2026-11-28] 누가 말하는지(초상·이름·역할). 판정·저장 무관.
 					talk = (function()
 						local comp = q.companionId and D.Specialties.CompanionById[q.companionId]
-						if q.speaker then return { name = q.speaker, role = q.speakerRole or "", key = "name" } end
+						if q.speaker then
+						local role = if q.speaker == "학자" then "scholar" elseif q.speaker == "길드 서기" then "trade" elseif q.speaker == "제독" then "harbor" elseif string.find(q.speaker, "조선", 1, true) then "yard" elseif string.find(q.speaker, "주점", 1, true) then "tavern" else nil
+						return { name = q.speaker, role = q.speakerRole or "", key = if q.starterGiver and role then "keeper:" .. role else "name" }
+					end
 						if comp then return { name = comp.name, role = "동료", key = "comp:" .. q.companionId } end
 						local scholar = string.match(q.summary or "", "학자의 길 · ([^ ]+)")
 						if scholar then return { name = scholar, role = "학자", key = "keeper:scholar" } end
@@ -812,8 +830,23 @@ return function(D, S)
 				if q.kind == "deliver" then
 					shownDeliver += 1
 				end
-				table.insert(view.quests.available, { id = q.id, name = q.name, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
+				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
 			end
+		end
+
+		-- [입문 과정] 기존 완료·수락·해금 기록에서만 일지 상태를 계산한다.
+		if view.quests.starter then
+			local entries = {}
+			for _, q in D.Quests.Quests do
+				if q.starterGiver then
+					local previous = q.after and D.Quests.ById[q.after]
+					local status = if state.quests.done[q.id] then "done" elseif state.quests.active[q.id] then "active" elseif S.Quest.visible(state, q) then "available" else "locked"
+					table.insert(entries, { id = q.id, name = q.name, speaker = q.speaker, summary = q.summary, giver = q.starterGiver, tab = q.starterTab, page = q.starterPage,
+						status = status, previous = previous and previous.name or nil, after = q.after, amount = q.amount,
+						progress = if status == "done" then q.amount elseif status == "active" then S.Quest.progress(state, q) else 0 })
+				end
+			end
+			view.quests.starter.entries = entries
 		end
 
 		-- [세계 현장 탐험] 10대 지역별 이야기 항로의 다음 목적지와 단서 유형을 표시한다.
@@ -1129,7 +1162,15 @@ return function(D, S)
 		view.tech = {}
 		for _, id in D.Tech.Order do
 			local t = D.Tech.Tech[id]
+			local requirements = {}
+			for _, cardId in t.requiresCards do
+				table.insert(requirements, { kind = "card", id = cardId, name = D.Cards.ById[cardId].name, met = state.discovered[cardId] and true or false })
+			end
+			for _, techId in t.requiresTech do
+				table.insert(requirements, { kind = "tech", id = techId, name = D.Tech.Tech[techId].name, met = state.tech[techId] and true or false })
+			end
 			table.insert(view.tech, {
+				requirements = requirements,
 				id = t.id,
 				name = t.name,
 				cost = t.cost,
@@ -1183,6 +1224,22 @@ return function(D, S)
 			})
 		end
 		view.companions = { max = D.Specialties.slotsFor(def.class), list = {}, stations = {} }
+		-- 실제 동료 보정과 직책 변경 예상값만 전달한다. 저장 또는 실제 배치는 변경하지 않는다.
+		view.companions.fleetPassive = S.Perk.fleetPassive(state)
+		view.companions.recommendations = {}
+		for _, mode in { "battle", "trade", "explore" } do
+			local changes, seats = S.Perk.stationPreview(state, nil, nil, mode)
+			if changes then view.companions.recommendations[mode] = { changes = changes, seats = seats } end
+		end
+		view.companions.recommended = view.companions.recommendations.battle
+		view.companions.stationPreviews = {}
+		for _, id in state.companions do
+			local previews = {}
+			for _, st in D.Specialties.Stations do
+				previews[st.id] = S.Perk.stationPreview(state, id, st.id)
+			end
+			view.companions.stationPreviews[id] = previews
+		end
 		do
 			local vs, vc = S.Perk.vacancy(state)
 			view.companions.vacancy = { speed = vs, cannon = vc }
@@ -1198,7 +1255,32 @@ return function(D, S)
 		for _, c in D.Specialties.Companions do
 			-- 영입 완료한 동료는 현재 국적과 무관하게 목록·항구·탐험 소환에 항상 포함한다.
 			if not c.nation or c.nation == state.nationId or table.find(state.companions, c.id) ~= nil then
-				local researchNames = {}
+				local perk, fit, affinity = S.Perk.companionPerk(state, c.id)
+			local joined = table.find(state.companions, c.id) ~= nil
+			local passiveLines = {}
+			local function fieldsText(ids)
+				local names = {}
+				for _, id in ids or {} do
+					local field = D.Fields.ById[id]
+					table.insert(names, field and field.name or id)
+				end
+				return table.concat(names, "·")
+			end
+			for _, spec in {
+				{ "discoverBonus", "발견 확률", "discoverFields" },
+				{ "coinMult", "카드 등록 보상", "coinFields" },
+				{ "speedMult", "항해 속도" },
+				{ "sellBonus", "판매 비율" },
+				{ "cannonMult", "포격 위력" },
+				{ "healMult", "질병·사기 하락 감소" },
+			} do
+				local value = perk[spec[1]]
+				if value and value ~= 0 then
+					local prefix = if spec[3] then fieldsText(perk[spec[3]]) .. " " else ""
+					table.insert(passiveLines, string.format("%s%s %+.1f%%", prefix, spec[2], value * 100))
+				end
+			end
+			local researchNames = {}
 				for _, id in c.disciplines or {} do
 					local d = D.KnowledgeTree.DisciplineById[id]
 					if d then table.insert(researchNames, d.name) end
@@ -1214,6 +1296,8 @@ return function(D, S)
 				joined = table.find(state.companions, c.id) ~= nil,
 				affinity = state.affinity[c.id] or 0,
 				tier = D.Specialties.affinityTier(state.affinity[c.id] or 0),
+				standingPassive = { active = joined, fit = fit, affinity = affinity, lines = passiveLines },
+				navalDuty = S.Perk.dutyInfo(state, c.id),
 				blocked = S.Perk.recruitBlock(state, c),
 			})
 			end

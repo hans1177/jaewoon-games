@@ -52,6 +52,9 @@ export type Quest = {
 	chapter: string?,
 	guide: string?,
 	afterPrologue: boolean?, -- 시작 국가 서막(pr_<국가>_4)을 마쳐야 보인다
+	starterGiver: string?, -- 입문 의뢰를 제공하는 기존 시설 메뉴
+	starterTab: string?, -- 실제 목표를 수행하는 기존 메뉴
+	starterPage: string?, -- 기존 메뉴 내부의 목표 구역
 	rewardPermit: string?, -- 완료하면 이 항구 길드 허가증(특산품·명품 거래 열림)
 }
 
@@ -704,6 +707,68 @@ do
 	end
 end
 
+-- [입문 의뢰] 기존 서막과 독립적인 담당자별 선택 임무.
+table.insert(Quests, { id = "intro_admiral_1", name = "첫 출항 명령", summary = "다른 항구 한 곳에 도착하기", kind = "visit", amount = 2, difficulty = 1,
+	starterGiver = "battle", starterTab = "route", speaker = "제독", speakerRole = "입문 의뢰", line = "해도에서 가까운 항구를 선택하고 보급과 항로 위험을 확인한 뒤 출항하게.",
+	problem = "해도에서 가까운 항구를 선택하고 보급과 항로 위험을 확인한 뒤 출항하게.", cause = "신임 선장의 첫 항해 기록을 확인하는 입문 의뢰다.", result = "새로운 항구의 방문 기록을 확인했다. 길드 서기에게 첫 판매 이익을 보고하게.",
+	rewardCoins = 80, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_guild_1" })
+table.insert(Quests, { id = "intro_admiral_2", name = "첫 승리 보고", summary = "해전에서 한 번 승리하기", kind = "win", amount = 1, difficulty = 1,
+	starterGiver = "battle", starterTab = "battle", speaker = "제독", speakerRole = "입문 의뢰", line = "선체와 선원 상태를 확인하고 낮은 위험도의 해전에 나가게. 위험하면 후퇴해도 된다.",
+	problem = "선체와 선원 상태를 확인하고 낮은 위험도의 해전에 나가게. 위험하면 후퇴해도 된다.", cause = "신임 선장의 첫 항해 기록을 확인하는 입문 의뢰다.", result = "승리 기록을 확인했다. 조선공에게 가서 전투 뒤 선체를 점검하고 손상된 곳을 수리하게.",
+	rewardCoins = 140, rewardFame = 4, rewardCareer = "battle", rewardXp = 10, after = "intro_guild_2" })
+table.insert(Quests, { id = "intro_palace_1", name = "항구의 목소리", summary = "인물과 한 번 대화하기", kind = "people_talk", amount = 1, difficulty = 1,
+	starterGiver = "diplomacy", starterTab = "harbor", speaker = "왕궁 서기관", speakerRole = "입문 의뢰", line = "왕궁은 상인과 항해자가 직접 들은 이야기를 원한다. 항구의 인물과 대화해 보게.",
+	problem = "왕궁은 상인과 항해자가 직접 들은 이야기를 원한다. 항구의 인물과 대화해 보게.", cause = "신임 선장의 첫 항해 기록을 확인하는 입문 의뢰다.", result = "인물 대화 기록을 받았다. 다음에는 항해자로서 명성을 쌓아 보게.",
+	rewardCoins = 50, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_scholar_2" })
+table.insert(Quests, { id = "intro_palace_2", name = "선장의 명성", summary = "명성 15에 도달하기", kind = "starter_fame", amount = 15, difficulty = 1,
+	starterGiver = "diplomacy", starterTab = "quest", speaker = "왕궁 서기관", speakerRole = "입문 의뢰", line = "작위에 앞서 신뢰를 쌓게. 의뢰와 발견을 통해 명성을 얻는 것이 첫걸음이다.",
+	problem = "작위에 앞서 신뢰를 쌓게. 의뢰와 발견을 통해 명성을 얻는 것이 첫걸음이다.", cause = "신임 선장의 첫 항해 기록을 확인하는 입문 의뢰다.", result = "명성이 기준에 도달했다. 작위와 외교는 기존 왕궁 규칙에 따라 진행할 수 있다.",
+	rewardCoins = 100, rewardFame = 3, rewardCareer = "adventure", rewardXp = 10, after = "intro_palace_1" })
+table.insert(Quests, { id = "intro_scholar_1", name = "첫 현장 기록", summary = "현장 탐험 한 번 완료하기", kind = "starter_explore", amount = 1, difficulty = 1,
+	starterGiver = "scholar", starterTab = "explore", speaker = "학자", speakerRole = "입문 의뢰", line = "가까운 탐험지에서 관찰과 조사를 해 보게. 추측 대신 직접 얻은 기록이 필요하다.",
+	problem = "가까운 탐험지에서 관찰과 조사를 해 보게. 추측 대신 직접 얻은 기록이 필요하다.", cause = "신임 선장의 첫 항해 기록을 확인하는 입문 의뢰다.", result = "탐험 기록을 받았다. 이제 발견한 지식을 보고하고 지상전과 백과 기록도 이어가게.",
+	rewardCoins = 70, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_yard_2" })
+table.insert(Quests, { id = "intro_scholar_2", name = "기록의 가치", summary = "지식 한 가지 이해하기", kind = "understand", amount = 1, difficulty = 1,
+	starterGiver = "scholar", starterTab = "scholar", speaker = "학자", speakerRole = "입문 의뢰", line = "발견한 지식 가운데 보고할 수 있는 것을 학자에게 제출하게.",
+	problem = "발견한 지식 가운데 보고할 수 있는 것을 학자에게 제출하게.", cause = "신임 선장의 첫 항해 기록을 확인하는 입문 의뢰다.", result = "첫 지식 이해를 확인했다. 왕궁 서기관에게 항해 기록을 전하고, 연구소에서 기술 연구도 시작할 수 있다.",
+	rewardCoins = 100, rewardFame = 3, rewardCareer = "adventure", rewardXp = 10, after = "intro_scholar_1" })
+table.insert(Quests, { id = "intro_tavern_1", name = "함께 떠날 사람", summary = "동료 한 명 영입하기", kind = "starter_crew", amount = 1, difficulty = 1,
+	starterGiver = "board", starterTab = "recruit", speaker = "주점 주인", speakerRole = "입문 의뢰", line = "혼자 모든 일을 할 수는 없지. 동료의 직업과 특기를 보고 함께할 사람을 골라 보게.",
+	problem = "혼자 모든 일을 할 수는 없지. 동료의 직업과 특기를 보고 함께할 사람을 골라 보게.", cause = "신임 선장의 첫 항해 기록을 확인하는 입문 의뢰다.", result = "동료 명단을 확인했네. 이제 배에서 맡을 일을 정해 주게.",
+	rewardCoins = 50, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10 })
+table.insert(Quests, { id = "intro_tavern_2", name = "각자의 자리", summary = "동료 한 명을 직책에 배치하기", kind = "starter_station", amount = 1, difficulty = 1,
+	starterGiver = "board", starterTab = "crew", speaker = "주점 주인", speakerRole = "입문 의뢰", line = "동료 관리에서 직업에 맞는 직책과 지원 기술을 확인하고 배치하게.",
+	problem = "동료 관리에서 직업에 맞는 직책과 지원 기술을 확인하고 배치하게.", cause = "신임 선장의 첫 항해 기록을 확인하는 입문 의뢰다.", result = "직책 배치를 확인했네. 길드 서기에게 첫 화물 의뢰를 받고, 주점 카드 교관에게도 들러 보게.",
+	rewardCoins = 60, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_tavern_1" })
+table.insert(Quests, { id = "intro_guild_1", name = "첫 화물 장부", summary = "상품 한 개 이상 보유하기", kind = "starter_cargo", amount = 1, difficulty = 1,
+	starterGiver = "market", starterTab = "trade", speaker = "길드 서기", speakerRole = "입문 의뢰", line = "교역소에서 가격과 빈 화물칸을 확인하고 부담 없는 상품을 골라 사 보게. 흥정도 시도해 보게.",
+	problem = "교역소에서 가격과 빈 화물칸을 확인하고 부담 없는 상품을 골라 사 보게. 흥정도 시도해 보게.", cause = "신임 선장의 첫 항해 기록을 확인하는 입문 의뢰다.", result = "화물 장부를 확인했다. 제독에게 출항 명령을 받고 다른 항구의 시세를 비교하게.",
+	rewardCoins = 60, rewardFame = 2, rewardCareer = "trade", rewardXp = 10, after = "intro_tavern_2" })
+table.insert(Quests, { id = "intro_guild_2", name = "첫 교역 이익", summary = "누적 교역 이익 10코인 달성하기", kind = "starter_profit", amount = 10, difficulty = 1,
+	starterGiver = "market", starterTab = "trade", speaker = "길드 서기", speakerRole = "입문 의뢰", line = "항로별 예상 이익을 비교하고 상품을 판매하게. 구매가와 관세를 함께 살펴보게.",
+	problem = "항로별 예상 이익을 비교하고 상품을 판매하게. 구매가와 관세를 함께 살펴보게.", cause = "신임 선장의 첫 항해 기록을 확인하는 입문 의뢰다.", result = "실제 교역 이익을 확인했다. 제독의 해상전 의뢰를 받고, 길드 계약과 은행 업무도 선택할 수 있다.",
+	rewardCoins = 110, rewardFame = 3, rewardCareer = "trade", rewardXp = 10, after = "intro_admiral_1" })
+
+table.insert(Quests, { id = "intro_yard_1", name = "전투 뒤의 정비", summary = "기함 선체를 최대 내구도로 정비하기", kind = "starter_repair", amount = 1, difficulty = 1, starterGiver = "harbor", starterTab = "yard", speaker = "조선공", speakerRole = "입문 의뢰", line = "제독의 전투 보고를 받았다. 손상된 선체를 수리하고, 손상되지 않았다면 정비 상태를 확인하게.", problem = "제독의 전투 보고를 받았다. 손상된 선체를 수리하고, 손상되지 않았다면 정비 상태를 확인하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "선체 상태를 확인했다. 다음 항해를 위해 보급품도 챙기게.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_admiral_2" })
+table.insert(Quests, { id = "intro_yard_2", name = "다음 항해의 보급", summary = "보급품을 5개 이상 확보하기", kind = "starter_supply", amount = 5, difficulty = 1, starterGiver = "harbor", starterTab = "yard", speaker = "조선공", speakerRole = "입문 의뢰", line = "탐험을 떠나기 전에 식량과 물을 확보하게.", problem = "탐험을 떠나기 전에 식량과 물을 확보하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "보급 상태를 확인했다. 학자의 탐험 의뢰를 수행할 준비가 됐다.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_yard_1" })
+table.insert(Quests, { id = "intro_card_1", name = "선원들의 카드판", summary = "직접 구성한 덱 저장하기", kind = "starter_deck", amount = 1, difficulty = 1, starterGiver = "gwent", starterTab = "gwent", speaker = "카드 교관", speakerRole = "입문 의뢰", line = "주점의 동료들이 항해 전에 카드 대결을 권한다. 근접·사격·포·특수 카드를 골라 덱을 저장하게.", problem = "주점의 동료들이 항해 전에 카드 대결을 권한다. 근접·사격·포·특수 카드를 골라 덱을 저장하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "덱을 확인했다. 연습전으로 규칙을 익히자.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_tavern_2" })
+table.insert(Quests, { id = "intro_card_2", name = "세 판의 승부", summary = "카드 연습전에서 승리하기", kind = "starter_practice", amount = 1, difficulty = 1, starterGiver = "gwent", starterTab = "gwent", speaker = "카드 교관", speakerRole = "입문 의뢰", line = "세 판 중 두 판을 이기는 연습전에서 카드 배분을 익히게.", problem = "세 판 중 두 판을 이기는 연습전에서 카드 배분을 익히게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "연습전 승리가 확인됐다. 실전 상대가 기다린다.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_card_1" })
+table.insert(Quests, { id = "intro_card_3", name = "첫 실전 카드 대결", summary = "일반 카드 대결 한 번 승리하기", kind = "starter_event", amount = 1, difficulty = 1, starterGiver = "gwent", starterTab = "gwent", speaker = "카드 교관", speakerRole = "입문 의뢰", line = "직접 편성한 덱으로 일반 카드 대결에 나서게.", problem = "직접 편성한 덱으로 일반 카드 대결에 나서게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "실제 대결 승리를 확인했다.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_card_2" })
+table.insert(Quests, { id = "intro_haggle_1", name = "상인의 저울", summary = "흥정 미니게임 한 번 성공하기", kind = "starter_event", amount = 1, difficulty = 1, starterGiver = "harbor", starterTab = "trade", speaker = "길드 서기", speakerRole = "입문 의뢰", line = "첫 화물을 산 선장이라면 다음 주문은 흥정으로 가격을 낮춰 보게.", problem = "첫 화물을 산 선장이라면 다음 주문은 흥정으로 가격을 낮춰 보게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "흥정 성공을 기록했다. 다음 교역에 활용하게.", loreCardId = "lang_ledger", rewardCoins = 60, rewardFame = 2, rewardCareer = "trade", rewardXp = 10, after = "intro_guild_1" })
+table.insert(Quests, { id = "intro_contract_1", name = "신뢰의 운송 계약", summary = "정식 길드 운송 계약 한 건 납품하기", kind = "starter_event", amount = 1, difficulty = 1, starterGiver = "market", starterTab = "market", speaker = "길드 서기", speakerRole = "입문 의뢰", line = "교역 이익을 확인했다. 길드가 있는 항구에서 정식 계약을 받아 기한 안에 납품하게.", problem = "교역 이익을 확인했다. 길드가 있는 항구에서 정식 계약을 받아 기한 안에 납품하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "정식 납품 기록을 확인했다.", loreCardId = "finance_bill_exchange", rewardCoins = 60, rewardFame = 2, rewardCareer = "trade", rewardXp = 10, after = "intro_guild_2" })
+table.insert(Quests, { id = "intro_land_1", name = "검술의 첫걸음", summary = "지상 전투 최고 연타 2회 달성하기", kind = "starter_streak", amount = 2, difficulty = 1, starterGiver = "explore", starterTab = "explore", speaker = "탐험 교관", speakerRole = "입문 의뢰", line = "현장 탐험에서 위험한 적을 만나면 공격을 피하고 빈틈을 노려 연타를 이어 가게.", problem = "현장 탐험에서 위험한 적을 만나면 공격을 피하고 빈틈을 노려 연타를 이어 가게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "실제 연타 기록을 확인했다.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_scholar_1" })
+table.insert(Quests, { id = "intro_research_1", name = "지식을 기술로", summary = "기술 하나 연구 완료하기", kind = "starter_research", amount = 1, difficulty = 1, starterGiver = "tech", starterTab = "tech", speaker = "학자", speakerRole = "입문 의뢰", line = "보고한 지식이 실제 기술의 바탕이 된다. 조건과 비용을 살펴 연구하게.", problem = "보고한 지식이 실제 기술의 바탕이 된다. 조건과 비용을 살펴 연구하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "연구 기록을 확인했다.", loreCardId = "phi_scientific_method", rewardCoins = 60, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_scholar_2" })
+table.insert(Quests, { id = "intro_bank_1", name = "첫 예금 장부", summary = "은행에 10코인 이상 예금하기", kind = "starter_deposit", amount = 10, difficulty = 1, starterGiver = "harbor", starterTab = "harbor", starterPage = "finance", speaker = "은행원", speakerRole = "입문 의뢰", line = "교역에서 얻은 돈의 일부를 은행이 있는 항구에 맡겨 보게.", problem = "교역에서 얻은 돈의 일부를 은행이 있는 항구에 맡겨 보게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "예금 잔액을 확인했다. 필요할 때 인출하고 대출 이자도 비교하게.", loreCardId = "finance_bill_exchange", rewardCoins = 60, rewardFame = 2, rewardCareer = "trade", rewardXp = 10, after = "intro_guild_2" })
+table.insert(Quests, { id = "intro_title_1", name = "첫 작위", summary = "기존 왕궁 알현으로 첫 작위 받기", kind = "starter_title", amount = 1, difficulty = 1, starterGiver = "diplomacy", starterTab = "harbor", speaker = "왕궁 서기관", speakerRole = "입문 의뢰", line = "명성과 비용 조건을 갖춰 왕궁에서 알현하게.", problem = "명성과 비용 조건을 갖춰 왕궁에서 알현하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "정식 작위 기록을 확인했다.", loreCardId = "law_code_interpretation", rewardCoins = 60, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_palace_2" })
+table.insert(Quests, { id = "intro_war_1", name = "함대와 함께", summary = "함대전 한 번 완수하기", kind = "starter_war", amount = 1, difficulty = 1, starterGiver = "war", starterTab = "war", speaker = "제독", speakerRole = "입문 의뢰", line = "선단과 전투 직업 수준을 갖췄다면 해역의 추천 작전에 참가하게.", problem = "선단과 전투 직업 수준을 갖췄다면 해역의 추천 작전에 참가하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "함대전 완수 기록을 확인했다.", loreCardId = "geo_pirate_waters", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_admiral_2" })
+table.insert(Quests, { id = "intro_codex_1", name = "나의 발견 장부", summary = "지식카드 3장 발견하기", kind = "discover", amount = 3, difficulty = 1, starterGiver = "scholar", starterTab = "encyclopedia", speaker = "학자", speakerRole = "입문 의뢰", line = "발견 기록을 백과에서 분야별로 비교하고 다음 탐험을 계획하게.", problem = "발견 기록을 백과에서 분야별로 비교하고 다음 탐험을 계획하게.", cause = "앞 의뢰의 경험을 다음 항해에 활용한다.", result = "발견 카드 세 장을 확인했다.", loreCardId = "bot_herbarium", rewardCoins = 60, rewardFame = 2, rewardCareer = "adventure", rewardXp = 10, after = "intro_scholar_1" })
+
+table.insert(Quests, { id = "intro_yard_3", name = "파도를 견디는 선체", summary = "기함 선체 보강 1단계 이상", kind = "starter_plating", amount = 1, difficulty = 1, starterGiver = "harbor", starterTab = "yard", starterPage = "refit", speaker = "조선공", speakerRole = "입문 의뢰", line = "수리만으로는 거친 바다를 견디기 어렵네. 조선소 개조에서 선체 보강의 가격과 화물칸 변화를 비교하고 보강하게.", problem = "수리만으로는 거친 바다를 견디기 어렵네. 조선소 개조에서 선체 보강의 가격과 화물칸 변화를 비교하고 보강하게.", cause = "앞 의뢰에서 배운 경험을 다음 항해에 활용한다.", result = "보강된 선체를 확인했다. 무게와 내구도의 균형을 살펴 다음 항해를 준비하게.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_yard_1" })
+table.insert(Quests, { id = "intro_gear_1", name = "선장의 장비함", summary = "보유한 장비 한 개 이상 장착하기", kind = "starter_gear", amount = 1, difficulty = 1, starterGiver = "status", starterTab = "status", starterPage = "gear", speaker = "장비 담당자", speakerRole = "입문 의뢰", line = "항해 도구마다 효과가 다르네. 선장실 장비에서 명성 조건과 가격, 성능을 비교해 필요한 장비를 장착하게.", problem = "항해 도구마다 효과가 다르네. 선장실 장비에서 명성 조건과 가격, 성능을 비교해 필요한 장비를 장착하게.", cause = "앞 의뢰에서 배운 경험을 다음 항해에 활용한다.", result = "장착된 장비를 확인했다. 상황에 따라 장비를 바꾸면 항해에 도움이 된다.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "trade", rewardXp = 10, after = "intro_guild_2" })
+table.insert(Quests, { id = "intro_support_1", name = "동료의 재능", summary = "영입한 동료를 추천 직책에 배치하기", kind = "starter_support", amount = 1, difficulty = 1, starterGiver = "board", starterTab = "crew", starterPage = nil, speaker = "주점 주인", speakerRole = "입문 의뢰", line = "동료를 영입하고 동료 관리에서 추천 직책에 배치하게. 자기 직책을 맡은 동료는 능력을 자동으로 발휘한다네.", problem = "동료를 영입하고 동료 관리에서 추천 직책에 배치하게. 자기 직책을 맡은 동료는 능력을 자동으로 발휘한다네.", cause = "앞 의뢰에서 배운 경험을 다음 항해에 활용한다.", result = "추천 직책 배치를 확인했네. 다음 해전에서 동료의 자동 지원을 경험해 보게.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_tavern_2" })
+table.insert(Quests, { id = "intro_mastery_1", name = "손에 익은 무기", summary = "무기 숙련 경험치 1 이상 획득하기", kind = "starter_mastery", amount = 1, difficulty = 1, starterGiver = "scholar", starterTab = "status", starterPage = "skills", speaker = "학자", speakerRole = "입문 의뢰", line = "지상 전투에서 무기를 익혀 보게. 선장실 성장·숙련에서 사용한 무기의 경험치와 다음 단계 조건을 확인할 수 있네.", problem = "지상 전투에서 무기를 익혀 보게. 선장실 성장·숙련에서 사용한 무기의 경험치와 다음 단계 조건을 확인할 수 있네.", cause = "앞 의뢰에서 배운 경험을 다음 항해에 활용한다.", result = "누적 무기 숙련 기록을 확인했다. 훈련을 이어 가며 새로운 단계에 도전하게.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_land_1" })
+table.insert(Quests, { id = "intro_cannon_1", name = "새로운 함포", summary = "기본 함포가 아닌 함포 장착하기", kind = "starter_cannon", amount = 1, difficulty = 1, starterGiver = "battle", starterTab = "yard", starterPage = "refit", speaker = "제독", speakerRole = "입문 의뢰", line = "해전에 대비해 조선소 개조에서 함포의 공격 보너스와 무게, 가격을 비교한 뒤 기함에 장착하게.", problem = "해전에 대비해 조선소 개조에서 함포의 공격 보너스와 무게, 가격을 비교한 뒤 기함에 장착하게.", cause = "앞 의뢰에서 배운 경험을 다음 항해에 활용한다.", result = "새 함포 장착을 확인했다. 다음 출격에서 사격의 차이를 익히게.", loreCardId = "relic_ship_log", rewardCoins = 60, rewardFame = 2, rewardCareer = "battle", rewardXp = 10, after = "intro_yard_3" })
+
 -- 서막 메인 퀘스트: 시작 국가별 4장 (PrologueQuests.luau)
 local Prologue = require(script.Parent.PrologueQuests)
 for _, pq in Prologue.Quests do
@@ -807,6 +872,34 @@ local HAND: { [string]: { string } } = {
 	cq_h_new_spain = { "", "세비야 납품 기록에 페르난도는 마을의 이름을 함께 적었다. \"이 장부 한 권으로 빚이 사라지지는 않소. 이제 침묵하지 않고 다음 거래의 몫을 물을 수 있겠군.\"" },
 	cq_h_portugal = { "", "이네스는 방문 기록을 아버지 일지의 빈칸이 아닌 새 장에 옮겨 적었다. \"아버지의 길을 대신 끝내는 게 아니었어요. 제가 살아갈 길을 찾는 일이었군요.\"" },
 }
+HAND["intro_admiral_1"] = { "해도에서 가까운 항구를 선택하고 보급과 항로 위험을 확인한 뒤 출항하게.", "새로운 항구의 방문 기록을 확인했다. 길드 서기에게 첫 판매 이익을 보고하게." }
+HAND["intro_admiral_2"] = { "선체와 선원 상태를 확인하고 낮은 위험도의 해전에 나가게. 위험하면 후퇴해도 된다.", "승리 기록을 확인했다. 조선공에게 가서 전투 뒤 선체를 점검하고 손상된 곳을 수리하게." }
+HAND["intro_palace_1"] = { "왕궁은 상인과 항해자가 직접 들은 이야기를 원한다. 항구의 인물과 대화해 보게.", "인물 대화 기록을 받았다. 다음에는 항해자로서 명성을 쌓아 보게." }
+HAND["intro_palace_2"] = { "작위에 앞서 신뢰를 쌓게. 의뢰와 발견을 통해 명성을 얻는 것이 첫걸음이다.", "명성이 기준에 도달했다. 작위와 외교는 기존 왕궁 규칙에 따라 진행할 수 있다." }
+HAND["intro_scholar_1"] = { "가까운 탐험지에서 관찰과 조사를 해 보게. 추측 대신 직접 얻은 기록이 필요하다.", "탐험 기록을 받았다. 이제 발견한 지식을 보고하고 지상전과 백과 기록도 이어가게." }
+HAND["intro_scholar_2"] = { "발견한 지식 가운데 보고할 수 있는 것을 학자에게 제출하게.", "첫 지식 이해를 확인했다. 왕궁 서기관에게 항해 기록을 전하고, 연구소에서 기술 연구도 시작할 수 있다." }
+HAND["intro_tavern_1"] = { "혼자 모든 일을 할 수는 없지. 동료의 직업과 특기를 보고 함께할 사람을 골라 보게.", "동료 명단을 확인했네. 이제 배에서 맡을 일을 정해 주게." }
+HAND["intro_tavern_2"] = { "동료 관리에서 직업에 맞는 직책과 지원 기술을 확인하고 배치하게.", "직책 배치를 확인했네. 길드 서기에게 첫 화물 의뢰를 받고, 주점 카드 교관에게도 들러 보게." }
+HAND["intro_guild_1"] = { "교역소에서 가격과 빈 화물칸을 확인하고 부담 없는 상품을 골라 사 보게. 흥정도 시도해 보게.", "화물 장부를 확인했다. 제독에게 출항 명령을 받고 다른 항구의 시세를 비교하게." }
+HAND["intro_guild_2"] = { "항로별 예상 이익을 비교하고 상품을 판매하게. 구매가와 관세를 함께 살펴보게.", "실제 교역 이익을 확인했다. 제독의 해상전 의뢰를 받고, 길드 계약과 은행 업무도 선택할 수 있다." }
+HAND["intro_yard_1"] = { "제독의 전투 보고를 받았다. 손상된 선체를 수리하고, 손상되지 않았다면 정비 상태를 확인하게.", "선체 상태를 확인했다. 다음 항해를 위해 보급품도 챙기게." }
+HAND["intro_yard_2"] = { "탐험을 떠나기 전에 식량과 물을 확보하게.", "보급 상태를 확인했다. 학자의 탐험 의뢰를 수행할 준비가 됐다." }
+HAND["intro_card_1"] = { "주점의 동료들이 항해 전에 카드 대결을 권한다. 근접·사격·포·특수 카드를 골라 덱을 저장하게.", "덱을 확인했다. 연습전으로 규칙을 익히자." }
+HAND["intro_card_2"] = { "세 판 중 두 판을 이기는 연습전에서 카드 배분을 익히게.", "연습전 승리가 확인됐다. 실전 상대가 기다린다." }
+HAND["intro_card_3"] = { "직접 편성한 덱으로 일반 카드 대결에 나서게.", "실제 대결 승리를 확인했다." }
+HAND["intro_haggle_1"] = { "첫 화물을 산 선장이라면 다음 주문은 흥정으로 가격을 낮춰 보게.", "흥정 성공을 기록했다. 다음 교역에 활용하게." }
+HAND["intro_contract_1"] = { "교역 이익을 확인했다. 길드가 있는 항구에서 정식 계약을 받아 기한 안에 납품하게.", "정식 납품 기록을 확인했다." }
+HAND["intro_land_1"] = { "현장 탐험에서 위험한 적을 만나면 공격을 피하고 빈틈을 노려 연타를 이어 가게.", "실제 연타 기록을 확인했다." }
+HAND["intro_research_1"] = { "보고한 지식이 실제 기술의 바탕이 된다. 조건과 비용을 살펴 연구하게.", "연구 기록을 확인했다." }
+HAND["intro_bank_1"] = { "교역에서 얻은 돈의 일부를 은행이 있는 항구에 맡겨 보게.", "예금 잔액을 확인했다. 필요할 때 인출하고 대출 이자도 비교하게." }
+HAND["intro_title_1"] = { "명성과 비용 조건을 갖춰 왕궁에서 알현하게.", "정식 작위 기록을 확인했다." }
+HAND["intro_war_1"] = { "선단과 전투 직업 수준을 갖췄다면 해역의 추천 작전에 참가하게.", "함대전 완수 기록을 확인했다." }
+HAND["intro_codex_1"] = { "발견 기록을 백과에서 분야별로 비교하고 다음 탐험을 계획하게.", "발견 카드 세 장을 확인했다." }
+HAND["intro_yard_3"] = { "수리만으로는 거친 바다를 견디기 어렵네. 조선소 개조에서 선체 보강의 가격과 화물칸 변화를 비교하고 보강하게.", "보강된 선체를 확인했다. 무게와 내구도의 균형을 살펴 다음 항해를 준비하게." }
+HAND["intro_gear_1"] = { "항해 도구마다 효과가 다르네. 선장실 장비에서 명성 조건과 가격, 성능을 비교해 필요한 장비를 장착하게.", "장착된 장비를 확인했다. 상황에 따라 장비를 바꾸면 항해에 도움이 된다." }
+HAND["intro_support_1"] = { "동료를 영입하고 동료 관리에서 추천 직책에 배치하게. 자기 직책을 맡은 동료는 능력을 자동으로 발휘한다네.", "추천 직책 배치를 확인했네. 다음 해전에서 동료의 자동 지원을 경험해 보게." }
+HAND["intro_mastery_1"] = { "지상 전투에서 무기를 익혀 보게. 선장실 성장·숙련에서 사용한 무기의 경험치와 다음 단계 조건을 확인할 수 있네.", "누적 무기 숙련 기록을 확인했다. 훈련을 이어 가며 새로운 단계에 도전하게." }
+HAND["intro_cannon_1"] = { "해전에 대비해 조선소 개조에서 함포의 공격 보너스와 무게, 가격을 비교한 뒤 기함에 장착하게.", "새 함포 장착을 확인했다. 다음 출격에서 사격의 차이를 익히게." }
 for hid, hand in Prologue.Hand do
 	HAND[hid] = hand
 end
@@ -1035,6 +1128,9 @@ local KindCard: { [string]: string } = {
 	expo = "art_engraving", joint = "phi_scientific_method", port_tech = "industry_watermill",
 	landmark = "arch_arsenal", launch = "finance_bill_exchange", order_patrol = "law_code_interpretation",
 	era = "phi_enlightenment", choice = "law_code_interpretation", duel_leader = "relic_ship_log",
+	starter_fame = "law_code_interpretation", starter_explore = "bot_herbarium",
+	starter_crew = "relic_ship_log", starter_station = "relic_ship_log",
+	starter_cargo = "lang_ledger", starter_profit = "finance_bill_exchange",
 }
 local GoodCard: { [string]: string } = {
 	wool = "clothing_wool_cloak", fish = "zoo_cod", saffron = "chem_dye", carpet = "art_tapestry",
