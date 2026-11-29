@@ -8267,8 +8267,9 @@ task.defer(function()
       {label="네",action="village:ruin:yes"},{label="아니요",action="village:ruin:no"},
     })
   end
+  local decoyPromptCount=0
   for index,chest in ipairs({left,right}) do
-    villagePrompt(chest,"유적의 상자","열기",function(player)
+    if villagePrompt(chest,"유적의 상자","열기",function(player)
       local session=active
       if not session or session.player~=player or not session.solved or session.decoys[index] then return end
       session.decoys[index]=true
@@ -8278,9 +8279,9 @@ task.defer(function()
       else
         villageDialogue(player,"유적","상자가 비어 있어.")
       end
-    end)
+    end) then decoyPromptCount+=1 end
   end
-  villagePrompt(trueChest,"유적의 진짜 보물 상자","열기",function(player)
+  local treasurePromptReady=villagePrompt(trueChest,"유적의 진짜 보물 상자","열기",function(player)
     local session=active
     if not session or session.player~=player or not session.solved
       or (session.decoys[1] and session.decoys[2]) then return end
@@ -8295,7 +8296,10 @@ task.defer(function()
     meadowRpg.grantRelicSword(player)
     villageDialogue(player,"진짜 보물","골드 800개와 유적의 검을 얻었어.")
   end)
-  villagePrompt(entrance,"고대 유적","들어가기",function(player)
+  -- 보물 상자 세 개의 실제 상호작용이 준비되기 전에는 입장 버튼을 만들지 않는다.
+  if decoyPromptCount~=2 or not treasurePromptReady then return end
+  local entrancePromptReady=villagePrompt(entrance,"고대 유적","들어가기",function(player)
+    if gameWorld:GetAttribute("MushroomRuinReady")~=true then return end
     if active then
       villageDialogue(player,"고대 유적","다른 탐험가가 들어가 있어. 잠시 기다려 줘.")
       return
@@ -8306,6 +8310,7 @@ task.defer(function()
     mushroomAdventure.explorer=player
     character:PivotTo(CFrame.new(base+Vector3.new(0,4,68)))
   end)
+  if not entrancePromptReady then return end
   for _,z in ipairs({68,-70}) do
     local exit=Instance.new("Attachment")
     exit.WorldPosition=base+Vector3.new(0,1,z)
@@ -8350,7 +8355,7 @@ task.defer(function()
       end
       session.onPlate[index]=pressed
     end
-    local z=root.Position.Z
+    local z=root.Position.Z-base.Z
     if session.asked and not session.solved and (z<3 or z>33) then
       character:PivotTo(CFrame.new(base+Vector3.new(0,4,22)))
       continue
