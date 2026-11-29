@@ -21,3 +21,13 @@ test('주민: 충돌 없는 장식도 막힘, 서 있는 주민끼리 간격', (
   assert.match(scene, /\(moving or not crowded\(candidate\.Position\)\)/);
   assert.ok(fs.existsSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-overlap.json'));
 });
+
+
+test('소품은 회전된 실측 외곽과 높이로 검사하고 이동 후 다시 측정한다', () => {
+  const audit = scene.split('local propOk, propError = pcall(function()')[1].split('folder:SetAttribute("PropOverlapAudit"')[0];
+  for (const key of ['cf.RightVector','cf.UpVector','cf.LookVector','local oy =','oy > 0.15','cf, size = child:GetBoundingBox()','center, half = bounds(cf, size)','not roadBlocked(nextCenter, half) and not clash(nextCenter, half) and not embedded(child, cf + d, size)','not child:GetAttribute("BuildPlotId")','PropOverlapQuality']) assert.ok(audit.includes(key),key);
+  const overlap=(a,b)=>Math.min(a+1,b+1)-Math.max(a-1,b-1);
+  assert.ok(overlap(0,0.5)>0.15); assert.ok(overlap(0,2.1)<=0);
+  const hx=(w,d,theta)=>Math.abs(Math.cos(theta))*w/2+Math.abs(Math.sin(theta))*d/2;
+  assert.ok(Math.abs(hx(2,8,Math.PI/2)-4)<1e-9);
+});
