@@ -1014,3 +1014,22 @@ test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승
  assert.ok(producer.includes('MARE_V5_SOURCE_SHA256_DRIFT'));
  assert.ok(producer.includes('MARE_V5_EXISTING_ASSET_DRIFT'));
 });
+
+test('공통 메뉴는 분류별 마지막 탭과 동일 항구의 스크롤 위치를 복원한다', () => {
+  const nav = game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+  assert.ok(nav.includes('H.menuScroll.port ~= port'));
+  assert.ok(nav.includes('positions[currentTab] = content.CanvasPosition.Y'));
+  assert.ok(nav.includes('not mapPage and not facility and not sectionPage'));
+  assert.ok(nav.includes('H.menuLastTab[groupOf(tabId).name] = tabId'));
+  assert.ok(game.includes('local previous = H.menuLastTab and H.menuLastTab[g.name]'));
+  assert.ok(game.includes('if (retainScroll or resumeScroll) and savedScroll > 0 then'));
+  assert.ok(game.includes('H.menuScroll = nil'));
+  assert.ok(game.includes('H.menuLastTab = nil'));
+});
+test('공통 탭 선택 표식과 스크롤 및 현재 시설 경로 표시', () => {
+  const tabs = game.split('function H.renderTabs()')[1].split('-- 모든 시설 창 오른쪽')[0];
+  assert.ok(tabs.includes('marker.Name = "ActiveTabMarker"'));
+  assert.ok(tabs.includes('if marker then marker.Visible = selected end'));
+  assert.ok(game.includes('H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 5 else 0'));
+  assert.ok(game.includes('H.pageDetails.Text = p.portName .. " · " .. (H.visitFacility or facilityGroup.name)'));
+});
