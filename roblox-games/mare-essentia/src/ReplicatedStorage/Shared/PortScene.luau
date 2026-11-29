@@ -1684,7 +1684,7 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 end
 
 -- 배 모델 (부두 옆에 정박). 배 종류마다 크기·돛대·굴뚝이 다르다.
-local function buildShip(parent, shipId, at)
+local function buildShip(parent, shipId, at, refit)
 	local look = SHIP_LOOK[shipId] or SHIP_LOOK.caravel
 	local s = look.scale
 	local modelLength = BLUEPRINT_SHIP_SIZE[shipId] or 26 * s
@@ -1718,7 +1718,10 @@ local function buildShip(parent, shipId, at)
 	end
 	if shipMesh then
 		shipMesh.Name = "Ship"
-		if upgraded then shipMesh:SetAttribute("MareShipV5Model", preferredName) end
+		if upgraded then
+			shipMesh:SetAttribute("MareShipV5Model", preferredName)
+			if refit then ShipDefs.applyRefitAppearance(shipMesh, shipId, refit.cannonId, refit.plating) end
+		end
 		if not upgraded and not dedicated and meshAsset ~= shipId .. "-custom" then
 			-- [외형 중복 방지] 완성 고유 메시에는 기존 대포·외륜·굴뚝·갑판 조합을 다시 추가하지 않는다.
 			-- 대포, 선루, 굴뚝, 장갑판 모두 실제 수입한 3D Mesh 모델을 조합한다.
@@ -8769,7 +8772,7 @@ function PortScene.build(info, onFacility)
 	prompt(folder, Vector3.new(60, 4, 0), "부두", "출항 준비 (지도)", "map", onFacility)
 
 	-- 내 배
-	local ship = buildShip(folder, info.shipId, Vector3.new(50, 1.2, 16))
+	local ship = buildShip(folder, info.shipId, Vector3.new(50, 1.2, 16), info.shipRefit)
 
 	-- 광장
 	part(folder, Vector3.new(36, 0.3, 36), CFrame.new(-6, 0.15, 0), roadColor(style), roadMat())
@@ -12264,6 +12267,12 @@ function PortScene.build(info, onFacility)
 	controls.refreshMarketStalls = info.refreshMarketStalls
 	controls.refreshDistrictMarket = info.refreshDistrictMarket
 	controls.refreshMarketVendors = info.refreshMarketVendors
+	-- 기존 항구 장면은 다시 만들지 않고 기함 복제본만 갱신한다.
+	function controls.refreshShipRefit(refit)
+		if ship.Parent and ship:GetAttribute("MareShipV5Model") and refit then
+			ShipDefs.applyRefitAppearance(ship, info.shipId, refit.cannonId, refit.plating)
+		end
+	end
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
