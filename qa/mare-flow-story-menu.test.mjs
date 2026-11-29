@@ -534,3 +534,13 @@ test('연구 계보는 서버가 전달한 실제 지식·선행 기술 충족 �
   assert.match(tech, /H\.techSelectedId = nextTech\.id/);
   assert.match(tech, /call\("Research", \{ techId = selected\.id \}\)/);
 });
+
+
+test('연구 목록은 실제 조건 진행률과 계보 이동 선택을 함께 표시한다', () => {
+  const tech = game.split('function RENDERERS.tech()')[1].split('function RENDERERS.')[0];
+  assert.match(tech, /ResearchListRequirementMeter/);
+  assert.match(tech, /if total == 0 then 1 else met \/ total/);
+  assert.match(tech, /H\.techSelectedId = req\.id\s+H\.techFilter = "all"/);
+  assert.match(tech, /H\.techSelectedId = nextTech\.id\s+H\.techFilter = "all"/);
+  assert.match(tech, /row\.AbsolutePosition\.Y - list\.AbsolutePosition\.Y/);
+});

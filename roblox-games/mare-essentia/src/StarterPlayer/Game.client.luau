@@ -17288,6 +17288,15 @@ function RENDERERS.tech()
 		local row = mkRow(list, t.name, status .. " · " .. H.commas(t.cost or 0) .. " 코인" .. requirementsText, nil, 86)
 		row.Name = "ResearchTechnology_" .. tostring(t.id)
 		row.LayoutOrder = i + 1
+		local rowText = row:FindFirstChild("RowText")
+		if rowText and t.requirements then
+			local total = #t.requirements
+			local track = mkBox(rowText, UDim2.new(), UDim2.new(1, -6, 0, 10), Color3.fromRGB(199, 181, 151))
+			track.Name = "ResearchListRequirementMeter"
+			corner(track, 4)
+			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(if total == 0 then 1 else met / total, 1), if met == total then Color3.fromRGB(47, 122, 58) else UI_BRASS_DARK)
+			corner(fill, 4)
+		end
 		local key = if t.owned then "cc0_yes" elseif state == "blocked" then "lock" else "tech"
 		if H.hasIconArt(key) then withIcon(row, "FacilityArt", key, nil, 44) end
 		local accent = row:FindFirstChild("AccentBar")
@@ -17369,6 +17378,7 @@ function RENDERERS.tech()
 				actions = {{ text = "선행 기술", color = COLORS.paper, onClick = function()
 					H.techListScroll = list.CanvasPosition.Y
 					H.techSelectedId = req.id
+					H.techFilter = "all"
 					H.techSelectionPulse = req.id
 					render()
 				end }}
@@ -17391,6 +17401,7 @@ function RENDERERS.tech()
 				{ text = "조건 보기", color = COLORS.blue, onClick = function()
 					H.techListScroll = list.CanvasPosition.Y
 					H.techSelectedId = nextTech.id
+					H.techFilter = "all"
 					H.techSelectionPulse = nextTech.id
 					render()
 				end },
@@ -17412,7 +17423,18 @@ function RENDERERS.tech()
 	end
 	layoutWorkspace()
 	task.defer(function()
-		if list.Parent and list.Visible then list.CanvasPosition = Vector2.new(0, H.techListScroll or 0) end
+		if list.Parent and list.Visible then
+			local y = H.techListScroll or 0
+			if selected then
+				local row = list:FindFirstChild("ResearchTechnology_" .. selected.id)
+				if row and row:IsA("GuiObject") then
+					local top = row.AbsolutePosition.Y - list.AbsolutePosition.Y + list.CanvasPosition.Y
+					if top < y then y = top
+					elseif top + row.AbsoluteSize.Y > y + list.AbsoluteSize.Y then y = top + row.AbsoluteSize.Y - list.AbsoluteSize.Y end
+				end
+			end
+			list.CanvasPosition = Vector2.new(0, math.max(0, y))
+		end
 	end)
 end
 
