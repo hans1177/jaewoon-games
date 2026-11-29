@@ -2954,3 +2954,30 @@ test('Mare indexed PNG audit separates exact registered SHA from archived and pe
   assert.ok(block.includes('ART_PALETTE256_REGISTERED_KEYS='));
   assert.ok(block.includes('PNG_INDEXED_HEADER_ONLY_NOT_FULL_COLOR_OR_RUNTIME_AUDIT'));
 });
+
+test('Mare refit candidate geometry retains original registration and separate equipment silhouettes', () => {
+  const source='tools/mare-essentia-ship-v5.py';
+  const code=fs.readFileSync(source,'utf8');
+  execFileSync('python3',['-c','import ast,pathlib,sys; ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))',source],{timeout:10000});
+  const candidate=code.split("if len(sys.argv)>1 and sys.argv[1]=='--refit-candidate':")[1].split(' entries=OLD')[0];
+  assert.ok(candidate.includes('sys.exit(0)'));
+  assert.ok(!candidate.includes("assets/naval"));
+  for(const field of ['registrationApproved','visualQualityApproved','actualRobloxRuntimeVerified']) assert.ok(candidate.includes("'"+field+"':False"),field);
+  assert.match(code,/self\.refit=None/);
+  assert.ok(code.includes("if self.refit is None:\n      self.beam([x,y,z+side*.015*self.B],[x,y,z+side*.067*self.B],self.B*.014,'iron',8)"));
+  assert.ok(code.includes("suffix='' if self.refit is None"));
+  const gun=code.split("length,radius,tip={")[1].split("}[gun]")[0];
+  const entries=[...gun.matchAll(/'(\w+)':\(([\d.]+),([\d.]+),([\d.]+)\)/g)];
+  assert.equal(entries.length,5);
+  const profile=Object.fromEntries(entries.map(([,k,l,r,t])=>[k,[+l,+r,+t]]));
+  assert.ok(profile.culverin[0]>profile.basic[0]*1.5);
+  assert.ok(profile.carronade[0]<profile.basic[0]*.8&&profile.carronade[1]>profile.basic[1]*1.5);
+  assert.ok(profile.demi[1]>profile.basic[1]*1.5);
+  for(const role of ['gunbarrel','gunmount','gunpressure','refitplating','refitrivets','refitsail','refitdeck','refitstern','refitbow','refithelm','refitcargo','refitexplore','refitflagship']) assert.ok(code.includes("'"+role+"'"),role);
+  assert.ok(code.includes('rows=(2,) if level==1 else (0,1) if level==2 else (0,1,2)'));
+  assert.ok(code.includes('self.hull_cross(float(q),lev)'));
+  assert.ok(candidate.includes("light['triangles']>=full['triangles']*.83"));
+  assert.ok(candidate.includes("full['roles']!=light['roles']"));
+  assert.ok(code.includes("expected=EXPECTED_SHIP_HASHES[ship_id][variant]"));
+  assert.ok(code.includes("raise RuntimeError('MARE_V5_SOURCE_SHA256_DRIFT:"));
+});
