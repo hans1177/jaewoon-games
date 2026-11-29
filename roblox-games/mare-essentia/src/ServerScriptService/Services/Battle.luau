@@ -36,6 +36,17 @@ return function(D, S)
 			waves = { { lvOffset = -1, name = "사략 초계선" }, { lvOffset = 0, name = "봉쇄 호위함" }, { lvOffset = 1, name = "사략 기함" } } },
 		{ id = "war_ch4", region = "far_east", portId = "nagasaki", questOnly = "ch4_3", name = "데지마 해협 수비전", summary = "나가사키 앞바다의 위조 선단 격퇴", minLevel = 14, coins = 5600, fame = 60, xp = 1700, cooldown = 10,
 			waves = { { lvOffset = 0, name = "위조 정찰선" }, { lvOffset = 1, name = "무장 정크선", shipId = "junk" }, { lvOffset = 1, name = "선단 호위함" }, { lvOffset = 2, name = "위조 전열함", shipId = "galleon" }, { lvOffset = 4, name = "위조 선단 기함" } } },
+		-- [제5~8장 · 2026-11-29] 신화·전설·미스터리·해전 이야기 전용 작전(세 줄 파도 연합)
+		{ id = "war_ch5", region = "europe", portId = "bergen", questOnly = "ch5_3", name = "말스트룀 소용돌이전", summary = "레비아탄 소문 뒤에 숨은 고래기름 밀수 선단 격파", minLevel = 5, coins = 1600, fame = 20, xp = 520, cooldown = 6,
+			waves = { { lvOffset = -1, name = "소용돌이 약탈선" }, { lvOffset = 0, name = "고래기름 밀수선", shipId = "fluyt" }, { lvOffset = 1, name = "밀수 호위함" }, { lvOffset = 2, name = "검은 등의 거함" } } },
+		{ id = "war_ch6", region = "w_africa", portId = "cape_town", questOnly = "ch6_3", name = "희망봉 안개전", summary = "붉은 돛을 단 유령선 사략 선단 격파", minLevel = 7, coins = 2400, fame = 26, xp = 760, cooldown = 7,
+			waves = { { lvOffset = 0, name = "안개 속 사략선" }, { lvOffset = 1, name = "등불 끈 호위함" }, { lvOffset = 1, name = "붉은 돛 습격선", shipId = "carrack" }, { lvOffset = 3, name = "붉은 돛의 유령선" } } },
+		{ id = "war_ch7", region = "new_world", portId = "havana", questOnly = "ch7_3", name = "가짜 등대 공략전", summary = "은 함대를 삼킨 가짜 등대 해적 선단 격파", minLevel = 9, coins = 3200, fame = 34, xp = 980, cooldown = 8,
+			waves = { { lvOffset = 0, name = "난파물 약탈선" }, { lvOffset = 1, name = "해초 바다 매복선" }, { lvOffset = 2, name = "등대 수비 갈레온", shipId = "galleon" }, { lvOffset = 3, name = "은을 실은 해적 기함" } } },
+		{ id = "war_ch8a", region = "europe", portId = "lisbon", questOnly = "ch8_2", name = "테주 강 하구 봉쇄 돌파", summary = "리스본 하구를 막은 세 줄 파도 연합 함대 돌파", minLevel = 10, coins = 4000, fame = 42, xp = 1200, cooldown = 8,
+			waves = { { lvOffset = 0, name = "봉쇄 초계선" }, { lvOffset = 1, name = "쇠사슬 수비선" }, { lvOffset = 2, name = "연합 호위 전열함", shipId = "galleon" }, { lvOffset = 3, name = "봉쇄 함대 기함" } } },
+		{ id = "war_ch8b", region = "europe", portId = "lisbon", questOnly = "ch8_3", name = "대양의 결전", summary = "세 줄 파도 연합 총기함과의 5연전", minLevel = 12, coins = 6000, fame = 70, xp = 1900, cooldown = 10,
+			waves = { { lvOffset = 1, name = "연합 전위 함대" }, { lvOffset = 1, name = "레비아탄 깃발 함대" }, { lvOffset = 2, name = "붉은 돛 함대" }, { lvOffset = 3, name = "은빛 갈레온 함대", shipId = "galleon" }, { lvOffset = 5, name = "세 줄 파도 총기함" } } },
 	}
 	local WAR_BY_ID = {}
 	for _, w in WARS do

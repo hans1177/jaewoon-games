@@ -1109,8 +1109,8 @@ do
 	local Q = D.Quests.ById
 	local siteById = {}
 	for _, site in D.Sites.Sites do siteById[site.id] = site end
-	local valid = #D.Quests.Chapters == 4
-	for n = 2, 4 do
+	local valid = #D.Quests.Chapters == 8
+	for n = 2, 8 do
 		for _, suffix in { "1", "2", "3", "4", "5a", "5b" } do
 			local q = Q["ch" .. tostring(n) .. "_" .. suffix]
 			valid = valid and q ~= nil and q.problem ~= nil and q.cause ~= nil and q.result ~= nil and q.speaker ~= nil and q.line ~= nil
@@ -1134,7 +1134,7 @@ do
 			st.quests.done[id] = nil
 		end
 	end
-	check("제2~4장 실제 상품·항구·탐험지·카드 참조", valid)
+	check("제2~8장 실제 상품·항구·탐험지·카드 참조", valid)
 	local st = S.State.new("england", 1700)
 	st.quests.done.pr_england_4 = true
 	st.quests.done.ch2_2 = true
@@ -1157,6 +1157,14 @@ do
 	sb.quests.done.ch4_4 = true
 	sb.stats.storyChoices = { ch4_treaty = "permit" }
 	check("장 결말은 선택한 분기만 해금", S.Quest.visible(sb, Q.ch4_5b) and not S.Quest.visible(sb, Q.ch4_5a))
+	-- [제5~8장] 이야기 전용 함대전이 실제 작전표에 있고, 앞 장 결말에서 다음 장이 이어진다.
+	for _, pair in { { "ch5_3", "war_ch5" }, { "ch6_3", "war_ch6" }, { "ch7_3", "war_ch7" }, { "ch8_2", "war_ch8a" }, { "ch8_3", "war_ch8b" } } do
+		check("제5~8장 함대전 연결 " .. pair[1], Q[pair[1]] and Q[pair[1]].warId == pair[2])
+	end
+	for n, prev in { [5] = "ch4", [6] = "ch5", [7] = "ch6", [8] = "ch7" } do
+		local first = Q["ch" .. n .. "_1"]
+		check("장 연결 " .. prev .. "→ch" .. n, first and table.find(first.afterAny, prev .. "_5a") ~= nil and table.find(first.afterAny, prev .. "_5b") ~= nil)
+	end
 end
 
 -- 모든 지상·해상·교역·연구·서막·허가증 의뢰는 실제 카드에 연결된다.
@@ -1283,14 +1291,14 @@ do
 		visit(quest.id)
 	end
 	check("전체 퀘스트 선행·후속 그래프: " .. table.concat(bad, ","), #bad == 0)
-	for n = 1, 4 do
+	for n = 1, 8 do
 		local prefix = "ch" .. tostring(n)
 		local list = Q.Followups[prefix .. "_4"] or {}
 		check(prefix .. " 두 결말 보존", #list == 2 and table.find(list, prefix .. "_5a") ~= nil and table.find(list, prefix .. "_5b") ~= nil)
 		for _, suffix in { "_5a", "_5b" } do
 			local id = prefix .. suffix
 			check(id .. " 장 완료 식별", Q.ChapterEnd[id] == true)
-			check(id .. " 다음 장 연결", if n < 4 then table.find(Q.Followups[id] or {}, "ch" .. tostring(n + 1) .. "_1") ~= nil else Q.Followups[id] == nil)
+			check(id .. " 다음 장 연결", if n < 8 then table.find(Q.Followups[id] or {}, "ch" .. tostring(n + 1) .. "_1") ~= nil else Q.Followups[id] == nil)
 		end
 	end
 end
@@ -1310,7 +1318,7 @@ do
 			end
 		end
 	end
-	check("네 장 파도 인장 복선·결말 연결", linked)
+	check("여덟 장 파도 인장 복선·결말 연결", linked)
 end
 
 -- 일반 출격은 서버가 함종과 능력치를 정하고 기존 사략선 호출을 보존한다.
