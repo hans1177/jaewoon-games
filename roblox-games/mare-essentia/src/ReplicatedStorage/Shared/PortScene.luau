@@ -4668,7 +4668,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			then Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") else nil
 		local townFloor = if live then folder:FindFirstChild("TownFloor") else nil
 		if live and not root then return end
-		local placed, changed, deferred = 0, false, 0
+		local placed, changed, deferred, replaced = 0, false, 0, 0
+		local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 		-- 기존 필지와 건물은 유지한다. 건물 수가 감소했어도 이용 중인 구획은 안전하게 비워진 뒤 정리한다.
 		for id, slot in civicSlots do
 			local c = civic[slot.index]
@@ -4697,8 +4698,17 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local quota = if c[7] then 1 else math.min(3, math.max(1, math.floor(math.sqrt(count) / 2.8 + 0.5)))
 				for n = 1, quota do
 					local id = index .. ":" .. n
-					if civicSlots[id] then continue end
-					if placed >= maxSites then break end
+					local old = civicSlots[id]
+					local grade = if c[1] == "hall" then nextDecor.civic elseif c[1] == "workshop" then nextDecor.industry else 0
+					local portWorkshop = if c[1] == "workshop" and (visualLevel >= 2 or info.portId == "london")
+						then info.portId .. (if n % 2 == 0 then "_bld_carpenter" else "_bld_smithy") else nil
+					if portWorkshop and not AssetIds["Town/" .. portWorkshop] then portWorkshop = nil end
+					local appearanceStamp = table.concat({ tostring(portWorkshop), tostring(visualLevel >= 3), tostring(grade >= 2), tostring(settled) }, ":")
+					if old and (not live or old.appearanceStamp == appearanceStamp or old.attemptedStamp == appearanceStamp) then
+						if old.decoration and old.decoration.Parent then old.decoration:SetAttribute("BuildTier", grade) end
+						continue
+					end
+					if not old and placed >= maxSites then continue end
 					local row = math.floor((index - 1) / 3)
 					local side = if row == 0 then 1 else -1
 					local z = side * (if isRoyalCity then 330 else 246) + side * (n - 1) * 44
@@ -4709,13 +4719,16 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						x = -278 - (index - 1) * 56
 					end
 					if onStreet(x, 14) then x += math.max(25, S * 0.6) end
+					if old then x, z = old.lot.X, old.lot.Z end
 					-- 지면 부족은 실물 외곽과 충돌 검사를 마친 뒤 기존 확장 경로로 처리한다.
 					if live and (not townFloor or not townFloor:IsA("BasePart")
 						or (root and math.abs(root.Position.X - x) < 30 and math.abs(root.Position.Z - z) < 30)) then
 						deferred += 1
 						continue
 					end
-					if not reserved(x, z, if live then 26 else 18) and (not live or not onStreet(x, 26)) then
+					if not reserved(x, z, if live then 26 else 18, nil, old and old.lot)
+						and (not live or not onStreet(x, 26)) then
+						if old then old.attemptedStamp = appearanceStamp end
 						local siteParent = Instance.new("Model")
 						siteParent.Name = "PortScene"
 						local at = Vector3.new(x, 0, z)
@@ -4724,11 +4737,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							or key == "pacific" or key == "swahili" or key == "wafrica" then "kenney_wood_wall_01" else "kenney_grey_wall_01"
 						-- [항구 지시서 공방] 해당 항구의 정확한 2단계 대장간·목공소만 기존 필지에서 선택한다.
 						-- 런던 기존 연출 유지. 등록 또는 실제 복제 실패 시 기존 개방형 공방을 유지한다.
-						local portWorkshop = if c[1] == "workshop" and (visualLevel >= 2 or info.portId == "london")
-							then info.portId .. (if n % 2 == 0 then "_bld_carpenter" else "_bld_smithy") else nil
-						if portWorkshop and not AssetIds["Town/" .. portWorkshop] then portWorkshop = nil end
+						local requestedWorkshop = portWorkshop
 						local ground = if portWorkshop then importedModel(siteParent, "Town", portWorkshop, at, 21, true, c[6]) else nil
-						if not ground then
+						if not ground and not (old and requestedWorkshop) then
 							portWorkshop = nil
 							ground = importedModel(siteParent, "Town", "floor_base", at, 21, false, c[6])
 						end
@@ -4749,7 +4760,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							ground:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 							local decoration, decorationDelay
 							-- 한쪽이 실제로 열린 3면 작업장: 승인된 벽·지붕을 사용해 안에 들어갈 수 있다.
-							local back = nil
+							local back, roof = nil, nil
 							if not portWorkshop then
 								back = importedModel(siteParent, "Town", wallName, at + Vector3.new(0, 0, -face * 8), 19, true, c[6])
 								for _, dx in { -9, 9 } do
@@ -4758,7 +4769,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 									if sideWall then rotateAround(sideWall, sideAt, math.pi * 0.5) end
 								end
 								if visualLevel >= 3 then
-									importedModel(siteParent, "Town", if wallName == "kenney_wood_wall_01" then "kenney_roof_straight_green_01" else "kenney_roof_straight_red_01",
+									roof = importedModel(siteParent, "Town", if wallName == "kenney_wood_wall_01" then "kenney_roof_straight_green_01" else "kenney_roof_straight_red_01",
 										at + Vector3.new(0, 9, 0), 21, false)
 								end
 							end
@@ -4816,8 +4827,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								if item then item.Name = "SpecialtyProduct_" .. c[7] end
 							end
 							-- [산업·행정 장식] 실제 보유 공방·관청에서만 높은 등급의 간판·기념 장식이 자란다.
-							local grade = if c[1] == "hall" then nextDecor.civic elseif c[1] == "workshop" then nextDecor.industry else 0
-							if grade >= 2 and decorPlaced < decorLimit then
+							if grade >= 2 and decorPlaced - (if old and old.decoration then 1 else 0) < decorLimit then
 								local kind = if c[1] == "hall" then "Terrain" else "Town"
 								local asset = if c[1] == "hall" then "column" else "bench_B"
 								local newGrade = not live and previousDecor and grade > (previousDecor[if c[1] == "hall" then "civic" else "industry"] or 0)
@@ -4840,14 +4850,22 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local bounds, ext = siteParent:GetBoundingBox()
 							local hx = math.max(18, math.abs(bounds.Position.X - x) + ext.X * 0.5 + 2)
 							local hz = math.max(18, math.abs(bounds.Position.Z - z) + ext.Z * 0.5 + 2)
-							local safe = not live or (not reserved(x, z, hx, hz) and not onStreet(x, hx)
-								and (math.abs(root.Position.X - x) >= hx + 8 or math.abs(root.Position.Z - z) >= hz + 8))
+							local safe = not live or ((if old then not reserved(x, z, hx, hz, old.lot) else not reserved(x, z, hx, hz))
+								and not onStreet(x, hx) and (math.abs(root.Position.X - x) >= hx + 8 or math.abs(root.Position.Z - z) >= hz + 8))
+							if old and ((not portWorkshop and visualLevel >= 3 and not roof)
+								or (old.decoration and grade >= 2 and not decoration)) then safe = false end
 							if safe and live then
 								local params = OverlapParams.new()
 								params.FilterType = Enum.RaycastFilterType.Include
 								params.FilterDescendantsInstances = { folder }
 								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(x, 5, z), Vector3.new(hx * 2, 9, hz * 2), params) do
-									if hit.CanCollide and hit.Transparency < 0.9 and hit.Size.Y > 1
+									local own = false
+									if old then
+										for _, node in old.nodes do
+											if hit == node or hit:IsDescendantOf(node) then own = true; break end
+										end
+									end
+									if not own and hit.CanCollide and hit.Transparency < 0.9 and hit.Size.Y > 1
 										and hit.Name ~= "Ground" and hit.Name ~= "TownFloor" and not hit:GetAttribute("RoadStrip") then
 										safe = false; break
 									end
@@ -4862,9 +4880,18 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								for _, node in nodes do node.Parent = folder end
 								local lot = { X = x, Z = z, H = 18, kind = "econ" }
 								if live then lot.HX, lot.HZ = hx, hz end
+								if old then
+									for _, node in old.nodes do node:Destroy() end
+									local lotIndex = table.find(placedLots, old.lot)
+									if lotIndex then table.remove(placedLots, lotIndex) end
+									if old.decoration then decorPlaced = math.max(0, decorPlaced - 1) end
+									replaced += 1
+								else
+									placed += 1
+								end
 								table.insert(placedLots, lot)
-								civicSlots[id] = { index = index, n = n, ground = ground, nodes = nodes, lot = lot, decoration = decoration }
-								placed += 1
+								civicSlots[id] = { index = index, n = n, ground = ground, nodes = nodes, lot = lot,
+									decoration = decoration, appearanceStamp = appearanceStamp }
 								changed = true
 								if decoration then
 									decorPlaced += 1
@@ -4884,6 +4911,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 		folder:SetAttribute("CityEconomicSiteCount", placed)
 		folder:SetAttribute("CityEconomicSiteDeferred", deferred)
+		if replaced > 0 then
+			folder:SetAttribute("CityEconomicSiteReplaced", (folder:GetAttribute("CityEconomicSiteReplaced") or 0) + replaced)
+		end
 		if live and changed then
 			folder:SetAttribute("CityDecorationVisible", decorPlaced)
 			folder:SetAttribute("PortWeatherInput", nil)

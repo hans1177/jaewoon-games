@@ -415,3 +415,13 @@ test('경제 시설 발전 단계와 외곽 지면은 기존 슬롯에서 부분
   assert.ok(block.indexOf('workspace:GetPartBoundsInBox') < block.indexOf('info.expandHousingGround(at, hx, hz)'));
   assert.ok(block.indexOf('info.expandHousingGround(at, hx, hz)') < block.indexOf('for _, node in nodes do node.Parent = folder end'));
 });
+
+// 등급별 시설 원본은 새 후보가 검증된 이후에만 교체한다.
+test('경제 시설 외형 교체는 기존 슬롯 및 충돌 검사와 승인 모델을 보존한다', () => {
+  const a = scene.indexOf('info.refreshCivicSites = function(nextSim)');
+  const b = scene.indexOf('info.refreshCivicSites(info.sim)', a);
+  const block = scene.slice(a,b);
+  for (const token of ['old.appearanceStamp == appearanceStamp', 'old.attemptedStamp == appearanceStamp', 'x, z = old.lot.X, old.lot.Z', 'not reserved(x, z, hx, hz, old.lot)', 'hit:IsDescendantOf(node)', 'not (old and requestedWorkshop)', 'CityEconomicSiteReplaced']) assert.ok(block.includes(token), token);
+  const attach = block.indexOf('for _, node in nodes do node.Parent = folder end');
+  assert.ok(attach >= 0 && attach < block.indexOf('for _, node in old.nodes do node:Destroy() end', attach));
+});
