@@ -7324,7 +7324,8 @@ function RENDERERS.crew()
 					H.cabinInitialMember, H.cabinInitialStation = nxt.id, st.id; H.openCabin()
 				end })
 			end
-			local row = mkRow(content, st.name .. " · " .. seatText, st.summary .. "\n" .. (if st.seatId then (if st.matched then "직책 효과 ×1.2" else "직책 효과 ×0.6") else "배치할 동료 선택"), btns, 98)
+			local stationStatus = if st.seatId then (if st.matched then "적합 · 직책 효과 ×1.2" else "부적합 · 직책 효과 ×0.6") else "빈 직책 · 배치할 동료 선택"
+			local row = mkRow(content, st.name .. " · " .. seatText, stationStatus .. "\n" .. st.summary, btns, 98)
 			row.Name = "CrewStation_" .. st.id
 			row:SetAttribute("StationMatched", st.matched == true)
 			if st.seatId then H.companionFace(row, st.seatId, 52) end
@@ -7467,8 +7468,8 @@ function RENDERERS.crew()
 			local tier = ({ "낯선 사이", "믿는 사이", "오랜 벗" })[c.tier]
 			local tile: any = {
 				title = c.name .. (if c.joined then " (합류)" else ""),
-				sub = string.format("호감도 %d · %s\n%s · 추천 %s", c.affinity, tier, if currentSeats[c.id] then currentSeats[c.id].name else "미배치", c.bestSeat),
-				desc = if selected then string.format("%s · 어울리는 자리 %s%s", c.summary, c.bestSeat, if c.blocked and not c.joined then " · " .. c.blocked else "") else nil,
+				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치") else (if c.blocked then "영입 조건 잠김" else "영입 가능") .. " · " .. H.commas(c.fee) .. "코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
+				desc = if selected then (if c.blocked and not c.joined then c.blocked .. "\n" else "") .. c.summary else nil,
 				icon = "status", affinity = c.affinity,
 			}
 			local scholarId = string.match(c.id, "^c_(.+)$")
@@ -7689,7 +7690,7 @@ function RENDERERS.status()
 	H.statStrip({
 		{ "선체", string.format("%d/%d", ship.hull, ship.maxHull), tone = if ship.hull < ship.maxHull * 0.5 then "bad" else "good" },
 		{ "화물", string.format("%d/%d", ship.cargoUsed, ship.cargoCapacity), tone = "key" },
-		{ "명성", tostring(p.fame or 0), tone = "key" },
+		{ "보급품", tostring(ship.supplies), tone = if ship.supplies <= 0 then "bad" else "key" },
 	})
 	-- [선장 현황] 현재 배의 역할·갑판 대포·개조 효과를 숫자와 설명으로 연결한다.
 	add(function()
@@ -8099,7 +8100,7 @@ function RENDERERS.status()
 			end
 			for _, spec in {{ "speedMult", "항해 속도" }, { "cannonMult", "포격" }, { "sellBonus", "판매 보너스" }, { "healMult", "회복·사기 보호" }} do
 				local bonus = totalPerks[spec[1]] or 0
-				mkLabel(box, string.format("%s  +%.1f%%", spec[2], bonus * 100), 16, if bonus > 0 then Color3.fromRGB(47, 122, 58) else INK_SOFT, false)
+				mkLabel(box, string.format("%s  %+.1f%%", spec[2], bonus * 100), 16, if bonus > 0 then Color3.fromRGB(47, 122, 58) else INK_SOFT, false)
 			end
 		end
 		return row
@@ -8140,7 +8141,17 @@ function RENDERERS.status()
 		return bar
 	end)
 	local shown = 0
-	for _, g in view.gear.list do
+	-- 장착·보유·미보유 순서만 정리하고 서버 장비 목록은 그대로 보존한다.
+	local orderedGear = table.clone(view.gear.list)
+	local gearOrder = {}
+	for i, item in orderedGear do gearOrder[item] = i end
+	table.sort(orderedGear, function(a, b)
+		local rankA = if a.equipped then 1 elseif a.owned then 2 else 3
+		local rankB = if b.equipped then 1 elseif b.owned then 2 else 3
+		if rankA ~= rankB then return rankA < rankB end
+		return gearOrder[a] < gearOrder[b]
+	end)
+	for _, g in orderedGear do
 		if filter == "all" or (filter == "equipped" and g.equipped) or (filter == "owned" and g.owned) or (filter == "shop" and not g.owned) then
 		shown += 1
 		add(function()
@@ -8159,15 +8170,16 @@ function RENDERERS.status()
 				end }
 			end
 			local expanded = H.gearSelectedId == g.id
-			local status = if g.equipped then "장착 중" elseif g.owned then "보유" elseif view.player.fame < g.minFame then "명성 잠김" else "구매 가능"
-			local grow = mkRow(content, g.name .. " · " .. status, if expanded then g.summary .. (if not g.owned then string.format(" · 명성 %d 필요", g.minFame) else "") else (if g.owned then status else string.format("%s · %s코인", status, H.commas(g.price))),
+			local status = if g.equipped then "장착 중" elseif g.owned then (if equippedCount >= view.gear.slots then "장착칸 가득 참" else "장착 가능") elseif view.player.fame < g.minFame then "명성 잠김" elseif view.player.coins < g.price then "자금 부족" else "구매 가능"
+			local decision = if g.equipped then "해제 가능" elseif g.owned then (if equippedCount >= view.gear.slots then "빈 장착칸 없음" else "빈 장착칸 " .. tostring(view.gear.slots - equippedCount)) else string.format("가격 %s코인 · 명성 %d/%d", H.commas(g.price), view.player.fame, g.minFame)
+			local grow = mkRow(content, g.name .. " · " .. status, if expanded then decision .. "\n" .. g.summary else decision,
 				if expanded then { { text = "접기", color = COLORS.grey, onClick = function() H.gearSelectedId = nil; render() end }, btn } else { { text = "상세", color = COLORS.paper, onClick = function() H.gearSelectedId = g.id; render() end } }, 88)
 			if expanded and gearDefs[g.id] then
 				local box = grow:FindFirstChild("RowText")
 				if box then
 					local perks = gearDefs[g.id].perk
 					local action = if g.equipped then "해제" elseif g.owned then "장착" else "구매 후 장착"
-					mkLabel(box, action .. " 시 예상 장비 보너스", 17, INK, true)
+					mkLabel(box, action .. " 시 예상 장비 보너스" .. (if not g.equipped and equippedCount >= view.gear.slots then " · 빈 장착칸 가정" else ""), 17, INK, true)
 					for _, spec in {{ "speedMult", "항해 속도" }, { "cannonMult", "포격" }, { "sellBonus", "판매 보너스" }, { "healMult", "회복·사기 보호" }} do
 						local value = perks[spec[1]]
 						if value then
@@ -16602,7 +16614,7 @@ do
 				local grain = bookMaterial(plate, "parchment", 192)
 				if grain then grain.ImageTransparency = 0.45 end
 			end
-			local heading = mkLabel(plate, tostring(category.name or "세계 지식") .. "  ·  도판 " .. string.format("%03d", pageNo), 15, SOFTT, true)
+			local heading = mkLabel(plate, tostring(category.name or "세계 지식") .. " · " .. string.format("%d/%d", pageNo, #found), 15, SOFTT, true)
 			heading.Position = UDim2.fromOffset(10, 6)
 			heading.Size = UDim2.new(1, -20, 0, 24)
 			heading.AutomaticSize = Enum.AutomaticSize.None
@@ -17034,7 +17046,7 @@ function RENDERERS.encyclopedia()
 	add(function() return mkLabel(content, string.format("장문 해설 %d장 · 등록 도판 %d장 · 미발견 지식은 비공개", explained, pictured), 15, INK_SOFT, false) end)
 	end
 	if #queryWords > 0 or fieldId ~= "all" then
-		add(function() return mkLabel(content, string.format("분야 · %s / 검색 결과 %d장", groupName, #found), 16, INK, true) end)
+		add(function() return mkLabel(content, string.format("%s · 검색 결과 %d/%d장", groupName, #found, if fieldId == "all" then #all else (fieldCounts[fieldId] or 0)), 16, INK, true) end)
 	end
 	-- [목차] 검색과 분야 선택은 이 접속의 UI에만 기억한다.
 	add(function()
