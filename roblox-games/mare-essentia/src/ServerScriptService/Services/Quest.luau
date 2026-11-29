@@ -20,7 +20,7 @@ return function(D, S)
 		if quest.starterGiver then
 			scene.npc = quest.speaker
 			scene.starter = true
-			scene.long = false -- 입문 23종에서 긴 카메라 연출을 반복하지 않는다.
+			scene.long = false -- 입문 의뢰에서 긴 카메라 연출을 반복하지 않는다.
 		end
 		return scene
 	end
@@ -52,6 +52,24 @@ return function(D, S)
 			return a.delivered
 		elseif quest.kind == "starter_event" then
 			return a.delivered or 0
+		elseif quest.kind == "starter_plating" then
+			return if (state.ship.plating or 0) >= 1 then 1 else 0
+		elseif quest.kind == "starter_cannon" then
+			local cannon = state.ship.cannon or "basic"
+			return if cannon ~= "basic" and D.Ships.CannonById[cannon] then 1 else 0
+		elseif quest.kind == "starter_gear" then
+			for _, id in state.gear.equipped do
+				if D.Gear.ById[id] and table.find(state.gear.owned, id) then return 1 end
+			end
+			return 0
+		elseif quest.kind == "starter_support" then
+			for station, id in state.stations or {} do
+				if D.Specialties.CompanionStation[id] == station and table.find(state.companions, id) then return 1 end
+			end
+			return 0
+		elseif quest.kind == "starter_mastery" then
+			for _, xp in state.weaponPractice or {} do if xp >= 1 then return 1 end end
+			return 0
 		elseif quest.kind == "starter_repair" then
 			return if state.ship.hull >= S.State.shipDef(state).hull then 1 else 0
 		elseif quest.kind == "starter_supply" then
