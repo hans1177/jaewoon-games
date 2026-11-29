@@ -123,6 +123,59 @@ jobs:
             ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb.license.json
           if-no-files-found: error
           retention-days: 3
+      # [미등록 CC0 재질 후보] 원본 확보와 파일 검사만 한다. 승인·등록·배포 및 모델 적용은 하지 않는다.
+      - name: Acquire and inspect missing ship material candidates
+        if: steps.ship_change.outputs.changed == 'true'
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, zipfile
+          from PIL import Image
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'mare-ship-material-candidates'
+          root.mkdir(exist_ok=True)
+          entries = [('Metal054B','iron','procedural'), ('Fabric001','sailcloth','approximation'), ('Wicker010A','fiber_reference','procedural')]
+          for asset, role, technique in entries:
+              folder = root / asset
+              folder.mkdir(exist_ok=True)
+              filename = asset + '_1K-JPG.zip'
+              url = 'https://ambientcg.com/get?file=' + filename
+              archive = folder / filename
+              subprocess.run(['curl','--fail','--location','--silent','--show-error','--proto','=https','--proto-redir','=https','--connect-timeout','10','--max-time','55','--max-filesize','30000000','--retry','1','--output',str(archive),url], check=True)
+              if not 0 < archive.stat().st_size <= 30000000:
+                  raise RuntimeError('SHIP_MATERIAL_ARCHIVE_SIZE:'+asset)
+              sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+              maps = {}
+              with zipfile.ZipFile(archive) as z:
+                  infos = z.infolist()
+                  if len(infos)>40 or sum(i.file_size for i in infos)>80000000 or z.testzip() is not None:
+                      raise RuntimeError('SHIP_MATERIAL_ARCHIVE_INVALID:'+asset)
+                  for kind in ('Color','NormalGL','Roughness','Metalness'):
+                      matches = [i for i in infos if pathlib.PurePosixPath(i.filename).name.lower()==(asset+'_1K-JPG_'+kind+'.jpg').lower()]
+                      if not matches and kind=='Metalness' and role!='iron':
+                          continue
+                      if len(matches)!=1:
+                          raise RuntimeError('SHIP_MATERIAL_MAP_MISSING:'+asset+':'+kind)
+                      data=z.read(matches[0])
+                      target=folder/(kind+'.jpg')
+                      target.write_bytes(data)
+                      with Image.open(target) as im:
+                          assert im.format=='JPEG' and im.size==(1024,1024), (asset,kind,im.size)
+                          im.verify()
+                      maps[kind]={'file':target.name,'sha256':hashlib.sha256(data).hexdigest(),'resolution':[1024,1024]}
+              manifest={'asset':asset,'intendedRole':role,'technique':technique,'provider':'ambientCG','license':'CC0-1.0','licenseUrl':'https://docs.ambientcg.com/license/','sourcePage':'https://ambientcg.com/a/'+asset,'downloadUrl':url,'archiveSha256':sha,'maps':maps,'visualQualityApproved':False,'robloxRegistrationVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+              (folder/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+              print('MARE_SHIP_MATERIAL_CANDIDATE',asset,len(maps),sha,flush=True)
+          print('MARE_SHIP_MATERIAL_SOURCE_CANDIDATES=3',flush=True)
+          PY
+      - name: Retain unregistered ship material source candidates
+        if: steps.ship_change.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-ship-material-candidates
+          path: ${{ runner.temp }}/mare-ship-material-candidates
+          if-no-files-found: error
+          retention-days: 3
       - name: Install Luau
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
