@@ -5554,14 +5554,14 @@ test('기능 카드와 상세 카드를 구분하고 실제 수치와 터치 영
  assert.ok(row.includes('math.max(layout.AbsoluteContentSize.Y + 12, iconHeight)'));
  assert.ok(row.includes('buttonRows * 60 + 6'));
  const metrics=source.slice(source.indexOf('function H.statStrip('),source.indexOf('function RENDERERS.harbor('));
- assert.ok(metrics.includes('math.clamp(math.floor((width + 6) / 136), 1, #items)'));
+ assert.ok(metrics.includes('math.clamp(math.floor((width + 6) / 156), 1, #items)'));
  assert.ok(metrics.includes('if used and maximum > 0 then'));
  assert.ok(metrics.includes('math.clamp((tonumber(used) or 0) / maximum, 0, 1)'));
  assert.ok(source.includes('p.portName .. " · " .. tabName'));
  for(const width of [240,280,320,384,520,800]){
   for(const count of [1,2,3,5,8]){
-   const cols=Math.min(count,Math.max(1,Math.floor((width+6)/136)));
-   assert.ok((width-6*(cols-1))/cols>=130);
+   const cols=Math.min(count,Math.max(1,Math.floor((width+6)/156)));
+   assert.ok((width-6*(cols-1))/cols>=150);
   }
  }
  assert.ok(49+42<=152-48-8,'일반 카드 설명과 행동 버튼이 겹치지 않는다');

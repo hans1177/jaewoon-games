@@ -575,3 +575,19 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
     assert.ok(4 + 32 <= 36 && 36 + 28 <= 82 - 12);
   }
 });
+
+
+test('의뢰 일지 다섯 기능은 폭에 맞게 줄바꿈하고 본문과 겹치지 않는다', () => {
+  const quest = game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
+  assert.ok(quest.includes('math.floor((width + 4) / 112)'));
+  assert.ok(quest.includes('rows * 60 + (rows - 1) * 4'));
+  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward" }'));
+  assert.ok(quest.includes('local ex = q.story2\n\t\t\tif expanded then'));
+  assert.ok(quest.includes('string.format("진행 %d/%d", done, q.amount)'));
+  for (const w of [160,240,280,320,375,480,568,832,1024]) {
+    const cols = Math.max(1, Math.min(5, Math.floor((w+4)/112)));
+    const rows = Math.ceil(5/cols);
+    assert.ok((w - 4*(cols-1))/cols >= 108);
+    assert.ok(rows*cols >= 5 && rows*60+(rows-1)*4 >= 60);
+  }
+});

@@ -17468,10 +17468,10 @@ function RENDERERS.quest()
 	add(function()
 		local tabs = Instance.new("Frame")
 		tabs.Name = "JournalVisualSections"
-		tabs.Size = UDim2.new(1, -6, 0, 60)
+		tabs.Size = UDim2.new(1, -6, 0, 128)
 		tabs.BackgroundTransparency = 1
 		local grid = Instance.new("UIGridLayout")
-		grid.CellSize = UDim2.new(0.25, -3, 0, 58)
+		grid.CellSize = UDim2.new(0.5, -2, 0, 60)
 		grid.CellPadding = UDim2.fromOffset(4, 4)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = tabs
@@ -17485,7 +17485,8 @@ function RENDERERS.quest()
 		for i, spec in specs do
 			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true)
 			button.LayoutOrder = i
-			local key = ({ "quest", "todo", "map_pin", "reward" })[i]
+			local key = ({ "quest", "todo", "map_pin", "battle", "reward" })[i]
+			button:SetAttribute("SelectedSection", i == (table.find({ "active", "auto", "field", "sea", "done" }, section) or 1))
 			if H.hasIconArt(key) then
 				local icon = modelIcon(button, "FacilityArt", key, nil, 26, spec.text)
 				icon.Position = UDim2.new(0.5, -13, 0, 3)
@@ -17493,10 +17494,24 @@ function RENDERERS.quest()
 				if caption then
 					caption.Position = UDim2.fromOffset(2, 31)
 					caption.Size = UDim2.new(1, -4, 0, 24)
-					caption.TextSize = 13
+					caption.TextSize = 16
+					local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
+					if limit then limit.MinTextSize = 14; limit.MaxTextSize = 16 end
 				end
 			end
 		end
+		-- 실제 폭에서 다섯 탭을 배치하고 두세 줄일 때 본문 시작 위치를 확보한다.
+		local function fitJournalTabs()
+			local width = tabs.AbsoluteSize.X
+			if width <= 0 then return end
+			local cols = math.clamp(math.floor((width + 4) / 112), 1, #specs)
+			local rows = math.ceil(#specs / cols)
+			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 60)
+			local height = rows * 60 + (rows - 1) * 4
+			if tabs.Size.Y.Offset ~= height then tabs.Size = UDim2.new(1, -6, 0, height) end
+		end
+		tabs:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitJournalTabs)
+		task.defer(fitJournalTabs)
 		return tabs
 	end)
 	-- 일지: 모든 퀘스트가 여기 기록된다. 소문을 듣거나 사람을 만나 이야기하면 저절로 올라오고, 조건을 채우면 저절로 보상이 들어온다.
@@ -17541,12 +17556,12 @@ function RENDERERS.quest()
 					render()
 				end },
 			}
+			local ex = q.story2
 			if expanded then
 			if q.kind == "deliver" then
 				table.insert(buttons, { text = "납품", color = COLORS.blue, onClick = function() call("TurnIn", { questId = q.id }) end })
 			end
 			-- [이야기 퀘스트 시스템] 선택 분기·지도자 대결·이야기 함대전 버튼
-			local ex = q.story2
 			if ex and ex.choices and not ex.picked then
 				for _, opt in ex.choices do
 					table.insert(buttons, { text = opt.label, color = COLORS.gold, onClick = function() call("StoryChoose", { questId = q.id, value = opt.value }) end })
@@ -17571,7 +17586,7 @@ function RENDERERS.quest()
 			if textBox then
 				local meter = Instance.new("Frame")
 				meter.Name = "QuestProgressMeter"
-				meter.Size = UDim2.new(1, 0, 0, 46)
+				meter.Size = UDim2.new(1, 0, 0, 68)
 				meter.BackgroundTransparency = 1
 				meter.Parent = textBox
 				local iconLeft = 0
@@ -17580,13 +17595,17 @@ function RENDERERS.quest()
 					icon.Position = UDim2.fromOffset(0, 0)
 					iconLeft = 28
 				end
-				local label = mkLabel(meter, string.format("%d/%d · 보상 %s코인", done, q.amount, H.commas(q.rewardCoins)), 14, INK, true)
+				local label = mkLabel(meter, string.format("진행 %d/%d", done, q.amount), 16, INK, true)
 				label.Position = UDim2.fromOffset(iconLeft, 0)
 				label.Size = UDim2.new(1, -iconLeft, 0, 24)
 				label.AutomaticSize = Enum.AutomaticSize.None
 				label.TextTruncate = Enum.TextTruncate.AtEnd
+				local reward = mkLabel(meter, "보상 " .. H.commas(q.rewardCoins) .. "코인", 16, INK, true)
+				reward.Position = UDim2.fromOffset(0, 24)
+				reward.Size = UDim2.new(1, -4, 0, 24)
+				reward.AutomaticSize = Enum.AutomaticSize.None
 				local track = Instance.new("Frame")
-				track.Position = UDim2.fromOffset(0, 29)
+				track.Position = UDim2.fromOffset(0, 52)
 				track.Size = UDim2.new(1, -4, 0, 12)
 				track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
 				track.BorderSizePixel = 0
