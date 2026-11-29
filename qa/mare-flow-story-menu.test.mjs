@@ -264,7 +264,7 @@ test('항구·선장·동료·탐험 기능별 장부와 실제 상태 연결', 
   for (const key of ['ToggleGear','BuyGear','SetSpecialty','SetSubSpecialty']) assert.ok(captain.includes('call("' + key + '"'), key);
   assert.match(crew, /CrewSectionIndex/);
   assert.match(crew, /H\.openCabin\(\)/);
-  assert.match(crew, /call\("Station",/);
+  assert.match(crew, /H\.cabinInitialMember, H\.cabinInitialStation = fit\.id, st\.id; H\.openCabin\(\)/);
   assert.match(explore, /ExploreFilterIndex/);
   assert.match(explore, /ExploreDifficultyMeter/);
   assert.match(explore, /enabled = site\.unlocked and site\.left > 0/);
@@ -314,7 +314,7 @@ test('선장실 직책판은 실제 직책·적합 후보와 지상 지원 순�
   assert.match(cabin,/jobs\.Categories\[c\.role or ""\]/);
   assert.match(cabin,/skill\.name \.\. " " \.\. tostring\(skill\.cooldown\)/);
   assert.match(cabin,/call\("Station", \{ companionId = id, station = stationId \}\)/);
-  assert.match(cabin,/call\("AutoStations"\)/);
+  assert.match(cabin,/call\("AutoStations", \{ mode = recommendMode \}\)/);
   assert.match(cabin,/root\.ScrollingEnabled = true/);
   assert.match(cabin,/local slotColumns = if availableWidth >= 338 then 2 else 1/);
   for(const width of [320,375,568,760,1024]){
@@ -547,8 +547,10 @@ test('동료 상세 전신은 기존 모델을 사용하고 직책과 지원 기
   assert.match(crew, /currentSeats\[st\.seatId\] = st/);
   assert.match(crew, /jobs\.Skills\[id\]/);
   assert.match(crew, /source:FindFirstChildWhichIsA\("BasePart", true\)/);
-  assert.match(crew, /call\("Station",/);
-  assert.match(crew, /call\("AutoStations"\)/);
+  assert.match(crew, /H\.cabinInitialMember, H\.cabinInitialStation = fit\.id, st\.id; H\.openCabin\(\)/);
+  assert.match(crew, /H\.cabinInitialAuto = true; H\.openCabin\(\)/);
+  const cabin = game.split('function H.openCabin()')[1].split('-- [방문 단일화]')[0];
+  assert.match(cabin, /if useAuto then call\("AutoStations", \{ mode = recommendMode \}\) else call\("Station", \{ companionId = id, station = stationId \}\) end/);
 });
 
 
@@ -613,18 +615,22 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
 });
 
 
-test('의뢰 일지 다섯 기능은 폭에 맞게 줄바꿈하고 본문과 겹치지 않는다', () => {
+test('의뢰 일지 기본 다섯 기능과 입문 조건부 탭은 폭에 맞게 줄바꿈한다', () => {
   const quest = game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
   assert.ok(quest.includes('math.floor((width + 4) / 112)'));
   assert.ok(quest.includes('rows * 60 + (rows - 1) * 4'));
-  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward" }'));
+  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward", "quest" }'));
+  assert.ok(quest.includes('if intro then table.insert(specs,'));
+  assert.ok(quest.includes('math.clamp(math.floor((width + 4) / 112), 1, #specs)'));
   assert.ok(quest.includes('local ex = q.story2\n\t\t\tif expanded then'));
   assert.ok(quest.includes('string.format("진행 %d/%d", done, q.amount)'));
   for (const w of [160,240,280,320,375,480,568,832,1024]) {
-    const cols = Math.max(1, Math.min(5, Math.floor((w+4)/112)));
-    const rows = Math.ceil(5/cols);
-    assert.ok((w - 4*(cols-1))/cols >= 108);
-    assert.ok(rows*cols >= 5 && rows*60+(rows-1)*4 >= 60);
+    for (const count of [5,6]) {
+      const cols = Math.max(1, Math.min(count, Math.floor((w+4)/112)));
+      const rows = Math.ceil(count/cols);
+      assert.ok((w - 4*(cols-1))/cols >= 108);
+      assert.ok(rows*cols >= count && rows*60+(rows-1)*4 >= 60);
+    }
   }
 });
 
