@@ -973,7 +973,7 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 			end
 		end
 		if kind == "Naval" and shipRefit then
-			ShipsData.applyRefitAppearance(model, shipRefit.id, shipRefit.cannonId, shipRefit.plating)
+			ShipsData.applyRefitAppearance(model, shipRefit.id, shipRefit.cannonId, shipRefit.plating, Color3.fromRGB)
 		end
 		model.Parent = world
 		local cf, size = model:GetBoundingBox()
