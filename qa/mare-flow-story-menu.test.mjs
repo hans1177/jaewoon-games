@@ -274,7 +274,8 @@ test('항구·선장·동료·탐험 기능별 장부와 실제 상태 연결', 
   for (const key of ['ToggleGear','BuyGear','SetSpecialty','SetSubSpecialty']) assert.ok(captain.includes('call("' + key + '"'), key);
   assert.match(crew, /CrewSectionIndex/);
   assert.match(crew, /H\.openCabin\(\)/);
-  assert.match(crew, /call\("Station",/);
+  assert.match(crew, /H\.cabinInitialMember, H\.cabinInitialStation = (?:fit|nxt)\.id, st\.id; H\.openCabin\(\)/);
+  assert.doesNotMatch(crew, /call\("Station",/);
   assert.match(explore, /ExploreFilterIndex/);
   assert.match(explore, /ExploreDifficultyMeter/);
   assert.match(explore, /enabled = site\.unlocked and site\.left > 0/);
@@ -338,7 +339,10 @@ test('선장실 직책판은 실제 직책·적합 후보와 지상 지원 순�
   assert.match(cabin,/jobs\.Categories\[c\.role or ""\]/);
   assert.match(cabin,/skill\.name \.\. " " \.\. tostring\(skill\.cooldown\)/);
   assert.match(cabin,/call\("Station", \{ companionId = id, station = stationId \}\)/);
-  assert.match(cabin,/call\("AutoStations"\)/);
+  assert.match(cabin,/call\("AutoStations", \{ mode = recommendMode \}\)/);
+  assert.match(cabin,/local apply = mkButton\(summary, "배치 확정"[\s\S]*?if useAuto then call\("AutoStations",[\s\S]*?else call\("Station",/);
+  const place = cabin.split("local function place(")[1].split("local function slotAt(")[0];
+  assert.doesNotMatch(place,/call\("Station",/);
   assert.match(cabin,/root\.ScrollingEnabled = true/);
   assert.match(cabin,/local slotColumns = if availableWidth >= 338 then 2 else 1/);
   for(const width of [320,375,568,760,1024]){
@@ -571,8 +575,10 @@ test('동료 상세 전신은 기존 모델을 사용하고 직책과 지원 기
   assert.match(crew, /currentSeats\[st\.seatId\] = st/);
   assert.match(crew, /jobs\.Skills\[id\]/);
   assert.match(crew, /source:FindFirstChildWhichIsA\("BasePart", true\)/);
-  assert.match(crew, /call\("Station",/);
-  assert.match(crew, /call\("AutoStations"\)/);
+  assert.match(crew, /H\.cabinInitialMember, H\.cabinInitialStation = (?:fit|nxt)\.id, st\.id; H\.openCabin\(\)/);
+  assert.doesNotMatch(crew, /call\("Station",/);
+  assert.match(crew, /H\.cabinInitialAuto = true; H\.openCabin\(\)/);
+  assert.doesNotMatch(crew, /call\("AutoStations"/);
 });
 
 
