@@ -3924,6 +3924,10 @@ local function call(action, payload)
 			end)
 		end
 	end
+	-- 주점 대화 결과는 기존 인물 대화창에서 직접 확인한다.
+	if result.ok and H.showTavernDialogue and (action == "TavernDrink" or action == "TavernRumor" or action == "TavernStranger" or action == "TavernTalk" or action == "Talk" or action == "TalkChoice") then
+		H.showTavernDialogue(action, result.message)
+	end
 	-- 해전을 했다면 전투 기록을 3D 장면으로 보여 준다
 	if result.ok and (action == "Hunt" or action == "ChallengeBoss" or action == "WarStart" or action == "WarNext" or action == "TavernJob") and view and view.lastBattle and not inField then
         -- [해전 진입] 기존 정본 전투 모듈만 늦게 읽는다. 실패하면 항구 메뉴를 유지한다.
@@ -3965,6 +3969,8 @@ local function call(action, payload)
 				return names
 			end)(),
 			weatherName = view.weather and view.weather.name,
+			weatherId = view.weather and view.weather.id,
+			clockTime = game:GetService("Lighting").ClockTime,
 			-- [해역별 해전 연출] 기존 항구 좌표를 배경 선택에만 전달한다. 서버 전투·저장 불변.
 			portId = view.player and view.player.portId,
 			portLat = view.player and PortData.Ports[view.player.portId] and PortData.Ports[view.player.portId].lat,
@@ -3978,10 +3984,14 @@ local function call(action, payload)
 			wind = view.weather and view.weather.wind,
 			windAngle = ((view.weather and string.byte(view.weather.id or "x", 1) or 0) * 47) % 360,
 			enemyName = lb.enemy,
+			enemyShipId = lb.enemyShipId,
+			enemyKind = lb.enemyKind,
+			escort = lb.escort and table.clone(lb.escort),
 			log = lb.log,
 			winner = lb.winner,
 			reason = lb.reason,
 			isBoss = action == "ChallengeBoss",
+			bossId = lb.bossId,
 			sim = if lb.pending then lb.sim else nil, -- 실시간 해전: 서버 판정·저장 규칙을 유지한다
 			onResult = function(claim)
 				call("NavalResult", claim)
@@ -6529,7 +6539,17 @@ function RENDERERS.harbor()
 			else
 				btn = { text = "수락", color = COLORS.blue, onClick = function() call("AcceptBounty", { bountyId = b.id }) end }
 			end
-			local brow = mkRow(content, b.title, sub, { btn }, 60)
+			local buttons = { btn }
+			if b.loreCardId and view.codex then
+				for _, card in view.codex.cards or {} do
+					if card.id == b.loreCardId and card.found then
+						table.insert(buttons, { text = "백과", color = COLORS.gold, onClick = function() H.showCardDetail(card) end })
+						break
+					end
+				end
+			end
+			local detail = (b.ending or b.story or "") .. (if b.loreName then "\n관련 백과: " .. b.loreName else "")
+			local brow = mkRow(content, b.title, sub .. (if detail ~= "" then "\n" .. detail else ""), buttons, 126)
 			withIcon(brow, "Cargo", if b.kind == "hunt" then "box-open" else "crate" , nil, 44)
 			return brow
 		end)
@@ -7108,13 +7128,14 @@ function RENDERERS.status()
 		add(function()
 			local weapon = Weapons.get(id)
 			local xp = math.max(0, math.floor((view.weaponPractice or {})[id] or 0))
-			-- 전투 후보 #15817의 실제 숙련 기준. 메뉴는 저장 경험치만 읽고 전투 판정은 하지 않는다.
-			local thresholds = { 0, 8, 26, 55, 100, 170, 260, 380, 530, 720 }
-			local rank = 1
-			for i, need in thresholds do if xp >= need then rank = i end end
-			local nextXp = thresholds[rank + 1]
+			-- 서버와 전투가 공유하는 숙련 정본만 사용한다.
+			local thresholds = Weapons.MasteryXp
+			local rank = Weapons.masteryRank(xp)
+			local nextXp = Weapons.MasteryXp[rank + 1]
 			local row = mkRow(content, weapon.name .. " · 숙련 " .. rank .. "단", string.format("경험치 %d%s · %s", xp, if nextXp then "/" .. nextXp else " · 최고", weapon.note), nil, 194)
 			row.Name = "WeaponMasteryTree_" .. id
+			row:SetAttribute("WeaponMasteryRank", rank)
+			row:SetAttribute("WeaponMasteryExperience", xp)
 			if weapon.model then withIcon(row, "Relics", weapon.model, nil, 52) end
 			local box = row:FindFirstChild("RowText")
 			if box then
@@ -7284,7 +7305,8 @@ function RENDERERS.status()
 				corner(fill, 4)
 				local skillText = if rank == 1 then "기본 공격 · 자동 스킬 잠김" elseif rank < 4 then design.heavyName .. " 해금" else design.heavyName .. "·" .. design.sweepName .. " 해금"
 				mkLabel(box, string.format("연속 공격 %d단 · %s", rank, skillText), 13, INK, true)
-				mkLabel(box, if rank >= 8 then "필살기 해금 · 전투 중 충전 필요" else "필살기 8단 해금 · 경험치 380 필요", 13, if rank >= 8 then Color3.fromRGB(47, 122, 58) else INK_SOFT, true)
+				mkLabel(box, if rank >= 8 then "필살기 해금 · 전투 중 충전 필요" else "필살기 잠김(8단) · 경험치 " .. tostring(Weapons.MasteryXp[8]) .. " 필요", 13, if rank >= 8 then Color3.fromRGB(47, 122, 58) else INK_SOFT, true)
+				mkLabel(box, if rank >= 9 then "동료 연계 해금" else "동료 연계 잠김(9단)", 13, INK, true)
 			end
 			return row
 		end)
@@ -9714,7 +9736,21 @@ function H.startField(s)
 	end
 	-- [무기 숙련] 기존 서버 탐험 자격을 확인하고 이번 탐험의 정산 시작 시각을 기록한다.
 	local beginResult = call("FieldPracticeBegin", { siteId = s.id })
-	local practiceAllowed = beginResult ~= nil and beginResult.ok == true
+	local fieldRunId = beginResult and beginResult.fieldRunId
+	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
+	if not practiceAllowed then
+		inField = false
+		applyView()
+		main.Visible = true
+		workspace:SetAttribute("FieldEntryStage", "FAILED")
+		message, messageOk = "탐험 기록을 연결하지 못했어요. 다시 시도해 주세요", false
+		render()
+		return
+	end
+	-- 서버 입장 확인에서 다시 읽은 현재 탐험 진행만 복원한다.
+	for _, site in (view and view.sites or {}) do
+		if site.id == s.id then s = site break end
+	end
 	workspace:SetAttribute("FieldEntryStage", "BUILDING")
 	local startOk, startResult = pcall(FieldScene.start, {
 		battleLevel = battleLevel,
@@ -9736,8 +9772,17 @@ function H.startField(s)
 		name = s.name,
 		portId = s.portId,
 		siteId = s.id, -- 기존 Sites의 지역·도감 후보를 탐험 시각 연출에 그대로 연결한다.
+		clockTime = game:GetService("Lighting").ClockTime,
+		weatherId = view and view.weather and view.weather.id,
 		portScenery = PortScene and PortScene.Signatures and PortScene.Signatures[s.portId], -- 항구 경관 정본, 시각 전용
 		observableCards = s.observableCards, -- 서버에서 미발견/시대/선행지식 검증한 카드만 표시한다.
+		fieldStory = s.fieldStory, -- 현재 현장 의뢰와 다음 이야기의 정본 연결
+		fieldCheckpoint = s.fieldCheckpoint,
+		fieldEncounter = beginResult.fieldEncounter, -- 서버가 검증한 탐험지 편성
+		onCheckpoint = function(stage, cardId)
+			local response = call("FieldCheckpoint", { siteId = s.id, stage = stage, observedCardId = cardId, runId = fieldRunId })
+			return response ~= nil and response.ok == true
+		end,
 		nodes = math.clamp(s.days, 1, 3),
 		danger = s.minLevel,
 		seed = #s.id * 31 + s.days,
@@ -9748,14 +9793,16 @@ function H.startField(s)
 			-- [귀환 저장] 클리어·패배·철수 모두 기존 저장 흐름에 숙련 경험치만 기록한다.
 			-- 기존 Explore 보상은 이 기록과 무관하게 원래 서버 판정으로만 지급한다.
 			if practiceAllowed then
-				call("FieldPracticeCommit", { siteId = s.id, hits = gainedPractice or {},
+				call("FieldPracticeCommit", { siteId = s.id, runId = fieldRunId, hits = gainedPractice or {},
 					record = streakRecord and streakRecord.hits or 0 })
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				call("Explore", { siteId = s.id, observedCardId = observedCardId })
+				call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
 			else
-				message = if result == "defeat" then "산적에게 쫓겨 탐험을 접었어요" else "탐험을 중단하고 항구로 돌아왔어요"
+				message = if result == "defeat" then "탐험에서 패배했어요. 저장된 구역부터 재도전할 수 있어요" else "항구로 돌아왔어요. 저장된 구역부터 이어갈 수 있어요"
+				-- 미완료 보스는 중간 체력을 복원하지 않는다. 완료 구역은 기존 서버 기록을 유지한다.
+				if s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
 			end
@@ -9978,7 +10025,7 @@ function RENDERERS.explore()
 			local site = selected
 			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" else string.format("난이도 %d/5단 · 발견 %d · %d일", math.clamp(site.minLevel or 1, 1, 5), site.left, site.days)
 			local row = mkRow(content, site.name, reason .. (if site.fieldQuest then "\n현장 의뢰: " .. site.fieldQuest else ""), {
-				{ text = if site.left == 0 then "조사 완료" elseif not site.unlocked then "조건 잠김" else "지상맵 입장", color = COLORS.gold, enabled = site.unlocked and site.left > 0, onClick = function() H.startField(site) end },
+				{ text = if site.left == 0 then "조사 완료" elseif not site.unlocked then "조건 잠김" elseif site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장", color = COLORS.gold, enabled = site.unlocked and site.left > 0, onClick = function() H.startField(site) end },
 			}, 136)
 			if H.hasIconArt("explore") then withIcon(row, "FacilityArt", "explore", nil, 66) end
 			local box = row:FindFirstChild("RowText")
@@ -12914,7 +12961,7 @@ do
 				end
 			end
 		end
-		local hint = mkLabel(box, if d.boss then "카드 보상은 기존 카드 메뉴에서 선택해 줘." elseif chapterEnd then "다음 장은 일지에서 확인해 줘." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
+		local hint = mkLabel(box, if d.boss then "카드 보상은 기존 카드 메뉴에서 선택해 줘." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
 		hint.Size = UDim2.new(1, 0, 0, 0)
 		hint.TextXAlignment = Enum.TextXAlignment.Center
 		local epic = chapterEnd or grade >= 4
@@ -13301,7 +13348,7 @@ do
 			if not g.Parent then return end
 			local ok = res and res.ok ~= false
 			local deal = view and view.haggle and view.haggle.deal
-			local pct = if ok and deal and deal.goodId == goodId then tonumber(deal.pct) else nil
+			local pct = if deal and deal.goodId == goodId then tonumber(deal.pct) else nil
 			if ok then Sfx.play("sfx_card_coin", 0.5) end -- 실패 음향은 기존 H.call에서 재생
 			scroll.Visible = false
 			local banner = mkLabel(box, if not res then "결과 확인 불가" elseif ok then "흥정 성공!" else "정가대로…", 26, Color3.fromRGB(255, 239, 202), true)
@@ -13314,7 +13361,7 @@ do
 			banner.BackgroundTransparency = 0
 			banner.ZIndex = 30
 			corner(banner, 8)
-			local detail = mkLabel(box, if pct then string.format("다음 구매 %d%% 할인", pct) elseif not res then "서버 응답을 확인하지 못했어." elseif ok then "다음 구매에 적용돼." else "추가 손해 없이 정가 구매", 17, INK, true)
+			local detail = mkLabel(box, if ok and pct and pct > 0 then string.format("다음 구매 %d%% 할인", pct) elseif not res then "서버 응답을 확인하지 못했어." elseif ok then "다음 구매에 적용돼." else "추가 손해 없이 정가 구매", 17, INK, true)
 			detail.AnchorPoint = Vector2.new(0.5, 0.5)
 			detail.Position = UDim2.fromScale(0.5, 0.64)
 			detail.Size = UDim2.new(1, -32, 0, 44)
@@ -13331,7 +13378,7 @@ do
 				scale.Parent = banner
 				TS:Create(scale, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 			end
-			task.delay(1.8, function() if g.Parent then g:Destroy() end end)
+			task.delay(2.4, function() if g.Parent then g:Destroy() end end)
 		end
 
 		local hint = mkLabel(stage, "", 14, INK, false)
@@ -13574,7 +13621,8 @@ do
 			confirm.Position = UDim2.new(0.66, 2, 0, 234)
 			refresh()
 		elseif pend.game == "memory" then
-			hint.Text = "3초 동안 순서를 기억하고, 같은 순서로 상품을 눌러!"
+			local revealSec = pend.reveal or 3
+			hint.Text = tostring(revealSec) .. "초 동안 순서를 기억하고, 같은 순서로 상품을 눌러!"
 			local seq = pend.sequence or {}
 			local goods = pend.goods or {}
 			local preview = Instance.new("Frame")
@@ -13633,7 +13681,7 @@ do
 				goodTile(b, good, 0, 4, 1, 52)
 				buttons[i] = b
 			end
-			task.delay(3, function()
+			task.delay(revealSec, function()
 				if not g.Parent or finished then return end
 				preview.Visible = false; cover.Visible = true; progress.Visible = true
 				for _, b in buttons do b.Visible = true end
@@ -16738,7 +16786,8 @@ function RENDERERS.quest()
 		local specs = {
 			{ text = string.format("진행 %d", #view.quests.active), color = if section == "active" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "active"; H.questDetailId = nil; render() end },
 			{ text = string.format("목표 %d", #autos), color = if section == "auto" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "auto"; render() end },
-			{ text = "탐험", color = if section == "field" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "field"; render() end },
+			{ text = "지상 탐험", color = if section == "field" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "field"; render() end },
+			{ text = "해상 전투", color = if section == "sea" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "sea"; render() end },
 			{ text = string.format("완료 %d", #view.quests.done), color = if section == "done" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "done"; render() end },
 		}
 		for i, spec in specs do
@@ -16823,7 +16872,8 @@ function RENDERERS.quest()
 			local said = if ex and ex.speaker then string.format("\n%s: \"%s\"", ex.speaker, ex.line) else ""
 			local compact = (if q.chapter then tostring(q.chapter) .. " · " else "") .. (if q.kind == "deliver" and done >= q.amount then "납품 가능" else "진행 중")
 			local row = mkRow(content, q.name, if expanded then strandText(q) .. (if q.problem or q.chapter or q.prevEnding then "" else said) else compact, buttons, 92)
-			local stamp = if q.chapter and H.hasIconArt("chapter") then "chapter" else "quest"
+			local stamp = if q.kind == "win" then "battle" elseif q.kind == "war_clear" then "war"
+				elseif q.chapter and H.hasIconArt("chapter") then "chapter" else "quest"
 			if H.hasIconArt(stamp) then withIcon(row, "FacilityArt", stamp, nil, 44) end
 			local textBox = row:FindFirstChild("RowText")
 			if textBox then
@@ -16916,6 +16966,64 @@ function RENDERERS.quest()
 		end
 	else
 		add(function() return mkLabel(content, "기록된 탐험 항로 없음", 14, INK_SOFT, true) end)
+	end
+	elseif section == "sea" then
+	-- [해상 일지] 지상 탐험과 같은 승인 원화 카드·직접 진입 버튼을 사용한다.
+	-- 기존 서버 Hunt/WarStart/WarNext만 호출하며 의뢰 진행·보상·해금은 그대로.
+	local tiles, seen = {}, {}
+	local function navalTile(q, active)
+		if seen[q.id] or (q.kind ~= "win" and q.kind ~= "war_clear") then return end
+		seen[q.id] = true
+		local done = math.min(q.progress or 0, q.amount or 1)
+		local total = math.max(1, q.amount or 1)
+		local w = view.war
+		local targetId = q.warId or (q.story2 and q.story2.warId)
+		if not targetId and q.regionId then targetId = "war_" .. q.regionId end
+		local operation
+		for _, candidate in view.wars or {} do
+			if targetId and candidate.id == targetId then operation = candidate; break end
+		end
+		local caption, enabled, action = "출격", true, nil
+		local detail = string.format("%d/%d · 난이도 %d/5", done, total, math.clamp(q.grade or 1, 1, 5))
+		if done >= total then
+			caption, enabled = "목표 달성", false
+		elseif not active and not q.auto then
+			caption, action = "의뢰 확인", function() openTab("board") end
+		elseif q.portId and q.portId ~= view.player.portId then
+			caption, action = "항해 지도", function() openTab("map") end
+			detail ..= " · " .. (q.portName or "목적지")
+		elseif q.kind == "war_clear" then
+			if w then
+				if w.id == targetId then
+					caption, enabled, action = "해전 이어하기", w.next == true, function() call("WarNext") end
+					detail ..= string.format(" · %d/%d파도", w.wave, w.total)
+				else
+					caption, enabled = "다른 작전 진행 중", false
+				end
+			elseif operation then
+				caption, enabled, action = "해상맵 입장", operation.blocked == nil, function() call("WarStart", { id = operation.id }) end
+				detail ..= if operation.blocked then " · " .. operation.blocked else string.format(" · %d파도", operation.waves)
+			else
+				caption, action = "작전 확인", function() openTab("war") end
+			end
+		elseif w then
+			-- Hunt는 진행 중인 함대전을 종료하므로 일지에서 실수로 포기하지 않게 한다.
+			caption, enabled = "함대전 진행 중", false
+		elseif view.ship.hull < view.ship.maxHull * 0.3 then
+			caption, enabled = "선체 수리 필요", false
+		else
+			caption, action = "해상맵 입장", function() call("Hunt") end
+		end
+		table.insert(tiles, { kind = "FacilityArt", icon = if q.kind == "war_clear" then "war" else "battle",
+			title = q.name, sub = detail, btn = caption, color = COLORS.red, enabled = enabled and action ~= nil, onClick = action,
+			btn2 = if operation and operation.blocked and not w and done < total then { text = "해도", color = COLORS.blue, onClick = function() openTab("map") end } else nil })
+	end
+	for _, q in view.quests.active do navalTile(q, true) end
+	for _, q in view.quests.available do navalTile(q, false) end
+	if #tiles > 0 then
+		add(function() return H.tileGrid(tiles, content, 176, 210) end)
+	else
+		add(function() return mkLabel(content, "진행 가능한 해상 전투 의뢰 없음", 14, INK_SOFT, true) end)
 	end
 	elseif section == "done" then
 	if #view.quests.done == 0 then
@@ -17209,7 +17317,17 @@ function RENDERERS.battle()
 	if page == "sortie" then
 		add(function() return mkHeader(content, "출격 대상") end)
 		add(function()
-		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = "해적과 해전 · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt") end } }
+		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = "기존 일반 해전 · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt") end } }
+		for _, target in {
+			{ "pirate", "해적 습격선", "접근 기동 · 백병 특화", "battle" },
+			{ "smuggler", "무장 밀수선", "빠른 기동 · 사슬탄", "route" },
+			{ "supply", "적 무장 보급선", "느린 기동 · 응급 수리", "trade" },
+			{ "warship", "적 해군 전열함", "원거리 기동 · 강한 포격", "war" },
+			{ "fort", "해안 요새 포격", "고정 포대 · 포격으로만 파괴", "war" },
+			{ "escort", "상선 호위", "상선 내구가 소진되기 전 해적 격퇴", "trade" },
+		} do
+			table.insert(tiles, { icon = target[4], title = target[2], sub = target[3] .. " · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt", { kind = target[1] }) end })
+		end
 		for _, b in view.bosses do
 			table.insert(tiles, { icon = "battle", title = b.name, sub = if b.blocked then b.blocked else string.format("격파 %d회", b.defeated), btn = "도전", color = COLORS.red, enabled = b.blocked == nil, onClick = function() call("ChallengeBoss", { bossId = b.id }) end })
 		end
@@ -18092,27 +18210,13 @@ syncScene = function()
 		math.floor(math.sqrt(math.max(0, bld.workshop or 0))),
 		math.floor(math.sqrt(math.max(0, bld.school or 0))),
 		math.floor(math.sqrt(math.max(0, bld.hall or 0))),
-		-- [시설 자동 확장] 선술집 신축 및 경제 회복/침체 경계에서만 마을 건축 갱신.
-		math.floor(math.sqrt(math.max(0, bld.tavern or 0))),
+		-- 주점 건물 단계는 기존 시설 필지에서 개별 갱신한다. 다른 구조 변경은 기존 키 유지.
 		if (tonumber(sim and sim.prosperity) or 100) >= 90 then "P1" else "P0",
 	}, ":")
 	local developed = view.village and view.village.here
 	local owned = (view.harbor and view.harbor.builtLandmarks) or {}
-	local builtIds = {}
-	for id, has in pairs(owned) do if has == true then table.insert(builtIds, id) end end
-	table.sort(builtIds)
-	-- 공사 종류가 바뀌면 실제 필지 배치를 다시 확인한다. 진행률만 바뀌면 동일 필지 갱신.
-	local activeConstruction = sim and sim.construction
-	local constructionSites = {}
-	for _, kind in { "house", "workshop", "farm", "warehouse", "market", "hall" } do
-		if (tonumber(activeConstruction and activeConstruction[kind]) or 0) > 0.01 then
-			table.insert(constructionSites, kind)
-		end
-	end
-	local siteStamp = tostring(developed and developed.blocks or 4) .. "|"
-		.. tostring(activeConstruction and activeConstruction.active or false)
-		.. "|" .. table.concat(constructionSites, ",")
-		.. "|" .. table.concat(builtIds, ",")
+	-- 공사 시작·종료·종류 변경은 기존 장면의 고정 필지에서 처리한다.
+	local siteStamp = tostring(developed and developed.blocks or 4)
 	local boostIds = {}
 	for _, b in eco.boosts or {} do
 		table.insert(boostIds, b.id or b.name)
@@ -18121,10 +18225,9 @@ syncScene = function()
 	-- 지표 숫자만 바뀌거나 부흥 사건 순서만 바뀌면 장면을 유지한다.
 	table.sort(boostIds)
 	local econIndex = eco.index or 100
-	local idleCount = math.min(5, math.floor(math.clamp((eco.unemployment or 12) - 8, 0, 24) / 4))
-	local busyCount = math.min(4, math.floor(math.clamp(econIndex - 105, 0, 80) / 20))
-	local econBucket = table.concat({idleCount, busyCount, if econIndex >= 130 then "market" else "-", if (eco.migration or 0) >= 25 then "migration" else "-", table.concat(boostIds, "+")}, ":")
-	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_" .. math.floor(sim.residents / 4) .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. (if construction then "|C" else "") .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|" .. table.concat(crewIds, ",") .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
+	-- 경제 주민 수는 기존 장면에서 개별 갱신한다. 실제 시장/천막 배치 변화만 구조 키에 남긴다.
+	local econBucket = table.concat({if econIndex >= 130 then "market" else "-", if (eco.migration or 0) >= 25 then "migration" else "-", table.concat(boostIds, "+")}, ":")
+	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_" .. math.floor(sim.residents / 4) .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|" .. table.concat(crewIds, ",") .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
 	-- [분할 생성 재진입 방지] 기존 키와 같더라도 생성 중에는 최신 상태 확인을 예약한다.
 	-- A→B 생성 중 다시 A로 돌아오면 이전 A의 키만 보고 갱신을 누락하지 않는다.
 	if H.portBuilding then
@@ -18137,8 +18240,20 @@ syncScene = function()
 		H.portBuilding = true
 		local ok, err = pcall(function()
 			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
+			if sceneCtl and sceneCtl.refreshFacilities then sceneCtl.refreshFacilities(sim) end
+			if sceneCtl and sceneCtl.refreshFarmland then sceneCtl.refreshFarmland(sim) end
 			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
+			if sceneCtl and sceneCtl.refreshLandmarkOwnership then sceneCtl.refreshLandmarkOwnership(owned) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
+			if sceneCtl and sceneCtl.refreshEconomyResidents and not (sceneCtl.arriving and sceneCtl.arriving()) then
+				sceneCtl.refreshEconomyResidents(eco.index, eco.unemployment)
+				if sceneCtl.refreshStreetResidents then sceneCtl.refreshStreetResidents(sim) end
+				if sceneCtl.refreshPlazaResidents then sceneCtl.refreshPlazaResidents(sim) end
+				if sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
+				if sceneCtl.refreshScheduledResidents then sceneCtl.refreshScheduledResidents(sim) end
+				if sceneCtl.refreshSpecialistResidents then sceneCtl.refreshSpecialistResidents(sim) end
+				if sceneCtl.refreshRoyalResidents then sceneCtl.refreshRoyalResidents(sim) end
+			end
 		end)
 		H.portBuilding = false
 		if not ok and H.portRefreshError ~= tostring(err) then
@@ -19903,7 +20018,7 @@ function H.openCabin()
 
 		-- 왼쪽: 큰 배 그림과 능력
 		local shipW = if wide then 0.42 else 1
-		local shipHeight = if wide then 370 else 254
+		local shipHeight = if wide then 400 else 330
 		local shipBox = mkBox(root, UDim2.fromOffset(8, 74), if wide then UDim2.new(shipW, -12, 0, shipHeight) else UDim2.new(1, -16, 0, shipHeight), COLORS.leather)
 		corner(shipBox, 8)
 		local si = SHIP_ICON[sh.id]
@@ -19918,6 +20033,22 @@ function H.openCabin()
 		info.Size = UDim2.new(1, -20, 0, 90)
 		info.AutomaticSize = Enum.AutomaticSize.None
 		info.TextXAlignment = Enum.TextXAlignment.Center
+		-- [선장실 성장 요약] 기존 배치 현황과 별도로 실제 숙련 경험치에서 상세 성장으로 이동한다.
+		local mainWeapon = Weapons.originWeapon(view.captain and view.captain.origin and view.captain.origin.id, view.player and view.player.year)
+		local xp = math.max(0, math.floor(tonumber((view.weaponPractice or {})[mainWeapon.id]) or 0))
+		local rank = Weapons.masteryRank(xp)
+		local nextXp = Weapons.MasteryXp[rank + 1]
+		local masteryText = string.format("%s %d단 · %s", mainWeapon.name, rank, if nextXp then tostring(xp) .. "/" .. tostring(nextXp) else "최고 단계")
+		local mastery = mkButton(shipBox, masteryText, COLORS.gold, UDim2.new(1, -20, 0, 44), function()
+			close()
+			H.captainPage = "skills"
+			openTab("status")
+		end, true)
+		mastery.Name = "CabinWeaponMastery"
+		mastery.Position = UDim2.fromOffset(10, px + 118)
+		mastery.TextSize = 14
+		mastery:SetAttribute("WeaponMasteryRank", rank)
+		mastery:SetAttribute("WeaponMasteryExperience", xp)
 		local vac = v.vacancy
 		if vac and (vac.speed < 0 or vac.cannon < 0) then
 			local w = mkLabel(shipBox, "조타수/포술장 자리가 비어 있어요 (" .. (if vac.speed < 0 then "속도 -2% " else "") .. (if vac.cannon < 0 then "포격 -2%" else "") .. ")", 12, COLORS.gold, true)
@@ -20497,10 +20628,10 @@ end
 			speakerBar.BackgroundTransparency = 1
 		end
 		corner(speakerBar, 8)
-		local portraitSpec = nil
-		if string.find(spec.speaker, "페드루", 1, true) then
+		local portraitSpec = spec.companionId and COMPANION_PORTRAIT[spec.companionId]
+		if not portraitSpec and string.find(spec.speaker, "페드루", 1, true) then
 			portraitSpec = COMPANION_PORTRAIT.n_portugal
-		elseif view and view.companions and view.companions.list then
+		elseif not portraitSpec and view and view.companions and view.companions.list then
 			for _, member in view.companions.list do
 				if member.name == spec.speaker then
 					portraitSpec = COMPANION_PORTRAIT[member.id]
@@ -20660,6 +20791,16 @@ end
 			end
 			grid.Parent = win
 		end
+		if spec.tavernOptions then
+			for index, label in spec.tavernOptions do
+				local choice = mkButton(win, label, COLORS.paper, UDim2.new(1, 0, 0, 60), function()
+					if dlg ~= layer then return end
+					call("TalkChoice", { index = index })
+				end, true)
+				choice.LayoutOrder = 3
+				choice.TextSize = 20
+			end
+		end
 		local note = mkLabel(win, "", 18, Color3.fromRGB(240, 150, 120), false, 4)
 		local submit
 		local go = mkButton(win, spec.button or "확인", COLORS.gold, UDim2.new(1, 0, 0, 52), function() submit() end, true)
@@ -20704,7 +20845,7 @@ end
 		end
 		go.LayoutOrder = 5
 		go.TextSize = 22
-		if workspace:GetAttribute("QAAutoIntro") then
+		if not spec.tavern and workspace:GetAttribute("QAAutoIntro") then
 			-- Studio 자동 점검: 클릭 좌표가 어긋나도 안내 대화가 스스로 넘어가게 한다
 			task.spawn(function()
 				for _ = 1, 4 do
@@ -20722,6 +20863,20 @@ end
 				end
 			end)
 		end
+	end
+
+	-- [주점 대화] 기존 중앙 인물 대화창·음악·글자 연출을 재사용한다.
+	function H.showTavernDialogue(action, msg)
+		if not view or not view.captain or view.captain.step ~= "done" or sceneHold or inField then return end
+		local talk = (action == "TavernTalk" or action == "Talk" or action == "TalkChoice") and view.talk or nil
+		local speaker = if talk then talk.name else if action == "TavernStranger" then "주점 손님" else "주점 주인"
+		local body = if talk then tostring(talk.line or "") .. "\n\n" .. tostring(talk.note or "") else tostring(msg or "")
+		if talk and talk.question then body ..= "\n\n" .. talk.question end
+		if body == "" then return end
+		openDlg({ speaker = speaker, role = "주점 대화", text = body, music = "music_story_tavern", button = "확인", tavernOptions = talk and talk.options, tavern = true }, function()
+			closeDlg()
+			return true
+		end)
 	end
 
 	-- 화면 왼쪽 선장 초상 칩 (초상화를 받으면 얼굴, 그 전에는 국기). 위쪽 정보창 아래에 둔다.
@@ -20999,7 +21154,7 @@ end
 				call("IntroCompanion", {})
 				return
 			end
-			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern", button = "함께 가자",
+			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern", button = "함께 가자", companionId = who.id,
 				text = string.format("(주점 구석에서 다가온다) 당신이 새로 온 선장이군요. 소문을 들었어요. 대가는 필요 없습니다. 같은 고향 사람끼리, 항해에 보탬이 되고 싶어요. 저를 태워 주시겠어요? (%s)", who.role) },
 				function()
 					local mine = dlg
@@ -21113,6 +21268,359 @@ end
 				elseif not want then
 					last = nil
 				end
+			end
+		end
+	end)
+end)()
+
+-- [동료 잡담 팝업 · 2026-11-29 오너 지시] 동료 초상 옆에 농담·개인사·자기 분야·교역 정보·퀘스트·메인 이야기 대사를 띄운다.
+-- 화면 표시 전용(서버 변경·저장 없음). 창·장면·탐험·항해 중에는 띄우지 않는다. 눌러서 다음 말/닫기.
+;(function()
+	local okCT, CT = pcall(function() return require(Shared:WaitForChild("CompanionChatter", 10)) end)
+	local okSp, SpC = pcall(function() return require(Shared:WaitForChild("Specialties")) end)
+	if not okCT or type(CT) ~= "table" or not okSp then return end
+	local okOld, OLD = pcall(function() return require(Shared:WaitForChild("CompanionTalk", 10)) end) -- 호감도 단계별 기존 대화도 섞는다
+	local rng = Random.new()
+	local recent = {} -- 최근에 한 말(반복 줄이기)
+	local function fill(s, ctx)
+		local missing = false
+		local out = string.gsub(s, "{(%w+)}", function(k)
+			local v = ctx[k]
+			if v == nil or v == "" then missing = true; return "" end
+			return tostring(v)
+		end)
+		if missing then return nil end
+		return out
+	end
+	local function add(pool, list, ctx, cat, weight)
+		if type(list) ~= "table" then return end
+		for _, s in list do
+			local line = if ctx then fill(s, ctx) else s
+			if line and not recent[line] then table.insert(pool, { text = line, cat = cat, w = weight }) end
+		end
+	end
+	local function joinedList()
+		local out = {}
+		local list = view and view.companions and view.companions.list
+		if type(list) == "table" then
+			for _, c in list do if c.joined then table.insert(out, c) end end
+		end
+		return out
+	end
+	local function cut(s, n)
+		s = tostring(s or "")
+		if utf8.len(s) and (utf8.len(s) :: number) > n then
+			local stop = utf8.offset(s, n + 1)
+			if stop then return string.sub(s, 1, stop - 1) .. "…" end
+		end
+		return s
+	end
+	-- 이 동료가 지금 할 수 있는 말 모으기. only 가 있으면 그 갈래만.
+	local function poolFor(comp, only, portArrived)
+		local pool = {}
+		local mine = CT.Personal[comp.id] or {}
+		local group = CT.Role[CT.RoleGroup[comp.role or ""] or "sailor"] or CT.Role.sailor
+		local function want(cat) return only == nil or only == cat end
+		local portName = view and view.player and view.player.portName
+		-- 메인 이야기·진행 중인 의뢰
+		local qs = view and view.quests and view.quests.active or {}
+		for _, q in qs do
+			local ctx = {
+				quest = q.name, chapter = q.chapter or q.name, guide = q.guide,
+				problem = q.problem and cut(q.problem, 70), cause = q.cause and cut(q.cause, 60),
+				result = q.result and cut(q.result, 60), todo = q.summary and cut(q.summary, 60),
+				port = q.portName,
+			}
+			if q.strand == "main" then
+				if want("main") then add(pool, CT.MainQuest, ctx, "main", 5) end
+			elseif want("quest") then
+				add(pool, CT.Quest, ctx, "quest", 3)
+			end
+		end
+		if want("main") then add(pool, mine.main, nil, "main", 3) end
+		-- 교역 정보(이 항구 시세 기준)
+		if want("trade") and type(view and view.goods) == "table" then
+			local cheap, sell
+			for _, g in view.goods do
+				local buy, base = tonumber(g.buy), tonumber(g.basePrice)
+				if buy and base and base > 0 and not g.lock and buy <= base * 0.85 and (not cheap or buy / base < cheap.r) then
+					cheap = { g = g, r = buy / base }
+				end
+				local s, basis = tonumber(g.sell), tonumber(g.basis)
+				if (g.owned or 0) > 0 and s and basis and basis > 0 and s >= basis * 1.1 and (not sell or s / basis > sell.r) then
+					sell = { g = g, r = s / basis }
+				end
+				if g.trend and rng:NextNumber() < 0.35 then
+					local ttl = CT.TradeTrend[if g.trend == "up" then 1 else 2]
+					add(pool, { ttl }, { good = g.name }, "trade", 1)
+				end
+			end
+			if cheap then add(pool, CT.TradeCheap, { good = cheap.g.name, base = cheap.g.basePrice, buy = cheap.g.buy }, "trade", 4) end
+			if sell then add(pool, CT.TradeSell, { good = sell.g.name, basis = sell.g.basis, sell = sell.g.sell }, "trade", 5) end
+			add(pool, mine.trade, nil, "trade", 2)
+		end
+		-- 항구 도착 · 자기 분야
+		if want("port") and portName then add(pool, CT.Port, { port = portName }, "port", if portArrived then 8 else 1) end
+		if want("field") then
+			add(pool, mine.field, nil, "field", 2)
+			add(pool, group.field, nil, "field", 1)
+			for _, d in comp.disciplines or {} do
+				local s = CT.Discipline[d]
+				if s then add(pool, { s }, nil, "field", 1) end
+			end
+		end
+		-- 개인사 · 농담 (+ 호감도 단계별 속 이야기)
+		if want("history") and okOld and type(OLD) == "table" and OLD.Talk and OLD.Talk[comp.id] then
+			add(pool, OLD.Talk[comp.id][tonumber(comp.tier) or 1], nil, "history", 1)
+		end
+		if want("history") then add(pool, mine.history, nil, "history", 3); add(pool, group.history, nil, "history", 1) end
+		if want("joke") then add(pool, mine.joke, nil, "joke", 3); add(pool, group.joke, nil, "joke", 1) end
+		return pool
+	end
+	local function choose(pool)
+		local total = 0
+		for _, p in pool do total += p.w end
+		if total <= 0 then return nil end
+		local r = rng:NextNumber() * total
+		for _, p in pool do
+			r -= p.w
+			if r <= 0 then return p end
+		end
+		return pool[#pool]
+	end
+	local CAT_TAG = { main = "📜 메인 이야기", quest = "📌 의뢰", trade = "💰 교역 정보", port = "⚓ 항구", field = "🔭 내 분야", history = "🕯 옛날 얘기", joke = "😄 농담" }
+
+	-- 화면: 왼쪽 아래(하단 버튼 위) 초상 + 말풍선
+	local root = Instance.new("TextButton")
+	root.Name = "CompanionChatter"
+	root.Text = ""
+	root.AutoButtonColor = false
+	root.BackgroundTransparency = 1
+	root.AnchorPoint = Vector2.new(0, 1)
+	root.Visible = false
+	root.ZIndex = 40
+	root.Parent = gui
+	local face = Instance.new("ImageLabel")
+	face.Name = "Portrait"
+	face.Size = UDim2.fromOffset(78, 102)
+	face.Position = UDim2.fromOffset(0, 0)
+	face.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
+	face.BorderSizePixel = 0
+	face.ScaleType = Enum.ScaleType.Crop
+	face.ZIndex = 41
+	face.Parent = root
+	do
+		local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 12); c.Parent = face
+		local s = Instance.new("UIStroke"); s.Color = Color3.fromRGB(226, 182, 92); s.Thickness = 2; s.Parent = face
+	end
+	local bubble = Instance.new("Frame")
+	bubble.Name = "Bubble"
+	bubble.Position = UDim2.fromOffset(88, 0)
+	bubble.BackgroundColor3 = Color3.fromRGB(250, 241, 222)
+	bubble.BackgroundTransparency = 0.04
+	bubble.BorderSizePixel = 0
+	bubble.ZIndex = 41
+	bubble.Parent = root
+	do
+		local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 14); c.Parent = bubble
+		local s = Instance.new("UIStroke"); s.Color = Color3.fromRGB(150, 110, 60); s.Thickness = 1.5; s.Parent = bubble
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 12); pad.PaddingRight = UDim.new(0, 12); pad.PaddingTop = UDim.new(0, 8); pad.PaddingBottom = UDim.new(0, 8)
+		pad.Parent = bubble
+	end
+	local tail = Instance.new("Frame") -- 초상 쪽 꼬리
+	tail.Name = "Tail"
+	tail.Size = UDim2.fromOffset(14, 14)
+	tail.Position = UDim2.fromOffset(81, 30)
+	tail.Rotation = 45
+	tail.BackgroundColor3 = bubble.BackgroundColor3
+	tail.BorderSizePixel = 0
+	tail.ZIndex = 40
+	tail.Parent = root
+	local who = Instance.new("TextLabel")
+	who.Name = "Who"
+	who.BackgroundTransparency = 1
+	who.Size = UDim2.new(1, 0, 0, 20)
+	who.Font = Enum.Font.GothamBold
+	who.TextSize = 15
+	who.TextXAlignment = Enum.TextXAlignment.Left
+	who.TextColor3 = Color3.fromRGB(120, 76, 30)
+	who.RichText = true
+	who.ZIndex = 42
+	who.Parent = bubble
+	local say = Instance.new("TextLabel")
+	say.Name = "Say"
+	say.BackgroundTransparency = 1
+	say.Position = UDim2.fromOffset(0, 22)
+	say.Font = Enum.Font.Gotham
+	say.TextSize = 16
+	say.TextWrapped = true
+	say.TextXAlignment = Enum.TextXAlignment.Left
+	say.TextYAlignment = Enum.TextYAlignment.Top
+	say.TextColor3 = Color3.fromRGB(48, 34, 22)
+	say.ZIndex = 42
+	say.Parent = bubble
+	local hint = Instance.new("TextLabel")
+	hint.Name = "Hint"
+	hint.BackgroundTransparency = 1
+	hint.AnchorPoint = Vector2.new(1, 1)
+	hint.Position = UDim2.new(1, 0, 1, 2)
+	hint.Size = UDim2.fromOffset(120, 14)
+	hint.Font = Enum.Font.Gotham
+	hint.TextSize = 11
+	hint.TextXAlignment = Enum.TextXAlignment.Right
+	hint.TextColor3 = Color3.fromRGB(140, 110, 80)
+	hint.Text = "눌러서 다음 ▸"
+	hint.ZIndex = 42
+	hint.Parent = bubble
+
+	local cur = { comp = nil, typing = false, shownAt = 0, doneAt = 0, count = 0, token = 0 }
+	local function layout()
+		local vp = gui.AbsoluteSize
+		local w = math.clamp(vp.X - 120, 220, 420)
+		local TextService = game:GetService("TextService")
+		local okB, bounds = pcall(function()
+			return TextService:GetTextSize(say.Text, say.TextSize, say.Font, Vector2.new(w - 24, 1000))
+		end)
+		local h = math.max(102, (if okB then bounds.Y else 60) + 46)
+		bubble.Size = UDim2.fromOffset(w, h)
+		say.Size = UDim2.new(1, 0, 1, -24)
+		root.Size = UDim2.fromOffset(88 + w, h)
+		local dockH = (dock and dock.Parent and dock.AbsoluteSize.Y) or 80
+		root.Position = UDim2.new(0, 12, 1, -(dockH + 22))
+	end
+	local function hide()
+		cur.token += 1
+		root.Visible = false
+		cur.comp = nil
+	end
+	local function speak(comp, entry)
+		cur.token += 1
+		local token = cur.token
+		cur.comp = comp
+		cur.count += 1
+		recent[entry.text] = os.clock()
+		local img, off, size = H.portraitFor and H.portraitFor({ key = "comp:" .. tostring(comp.id) })
+		face.Visible = img ~= nil
+		if img then
+			face.Image = "rbxassetid://" .. tostring(img)
+			face.ImageRectOffset = off or Vector2.zero
+			face.ImageRectSize = size or Vector2.zero
+		end
+		who.Text = tostring(comp.name) .. (if comp.role and comp.role ~= "" and not string.match(comp.role, "^%l") then "  <font color=\"#9a7a55\" size=\"12\">" .. tostring(comp.role) .. "</font>" else "")
+			.. "  <font color=\"#b0702a\" size=\"12\">" .. (CAT_TAG[entry.cat] or "") .. "</font>"
+		say.Text = entry.text
+		layout()
+		root.Visible = true
+		root:SetAttribute("Cat", entry.cat)
+		root:SetAttribute("CompanionId", comp.id)
+		root:SetAttribute("Line", entry.text)
+		cur.shownAt = os.clock()
+		local n = utf8.len(entry.text) or #entry.text
+		if game:GetService("GuiService").ReducedMotionEnabled then
+			say.MaxVisibleGraphemes = -1
+			cur.typing = false
+			cur.doneAt = os.clock()
+		else
+			cur.typing = true
+			say.MaxVisibleGraphemes = 0
+			task.spawn(function()
+				local shown = 0
+				while cur.token == token and shown < n do
+					shown += 2
+					say.MaxVisibleGraphemes = shown
+					task.wait(0.04)
+				end
+				if cur.token == token then
+					say.MaxVisibleGraphemes = -1
+					cur.typing = false
+					cur.doneAt = os.clock()
+				end
+			end)
+		end
+		hint.Text = if cur.count < 3 then "눌러서 다음 ▸" else "눌러서 닫기 ✕"
+	end
+	-- 한 동료가 한 마디(only: 갈래 고정, 개발 캡처용)
+	local function chatter(only, portArrived, comp)
+		local list = joinedList()
+		if not comp then
+			if #list == 0 then return false end
+			comp = list[rng:NextInteger(1, #list)]
+		end
+		local pool = poolFor(comp, only, portArrived)
+		if #pool == 0 then
+			table.clear(recent)
+			pool = poolFor(comp, only, portArrived)
+		end
+		local entry = choose(pool)
+		if not entry then return false end
+		cur.count = 0
+		speak(comp, entry)
+		return true
+	end
+	H.companionChatter = chatter
+	root.Activated:Connect(function()
+		if cur.typing then
+			cur.token += 1
+			say.MaxVisibleGraphemes = -1
+			cur.typing = false
+			cur.doneAt = os.clock()
+			return
+		end
+		if cur.comp and cur.count < 3 then
+			local pool = poolFor(cur.comp, nil, false)
+			local entry = choose(pool)
+			if entry then speak(cur.comp, entry); return end
+		end
+		hide()
+	end)
+	local function idle()
+		return gui.Enabled and view ~= nil and hud.Visible and not main.Visible and not newGameMode and not inField and not sailingNow
+			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen
+			and not player.PlayerGui:FindFirstChild("StoryScene", true)
+	end
+	task.spawn(function()
+		local nextAt = os.clock() + 40
+		local lastPort = nil
+		while player.Parent do
+			task.wait(1)
+			-- 개발 캡처용: DevCall = "Chatter" 또는 "Chatter:<main|quest|trade|port|field|history|joke>"
+			local dc = workspace:GetAttribute("DevCall")
+			if type(dc) == "string" and string.sub(dc, 1, 7) == "Chatter" then
+				workspace:SetAttribute("DevCall", nil)
+				local only = string.match(dc, "^Chatter:(%a+)$")
+				local okC, res = pcall(function()
+					if H.titleMenuOpen then -- 타이틀 메뉴가 덮고 있으면 닫는다(촬영용)
+						H.titleMenuOpen = false
+						local tg = player.PlayerGui:FindFirstChild("TitleGui")
+						if tg then tg:Destroy() end
+						titleGui.Enabled = false
+						menuToggle.Visible = false
+					end
+					if main.Visible then main.Visible = false end
+					local comp = joinedList()[1]
+					if not comp and view and view.companions then comp = view.companions.list[1] end
+					return comp and chatter(only, only == "port", comp)
+				end)
+				workspace:SetAttribute("DevResult", "CHATTER " .. tostring(okC) .. " " .. tostring(res) .. " cat=" .. tostring(root:GetAttribute("Cat")) .. " who=" .. tostring(root:GetAttribute("CompanionId")) .. " line=" .. tostring(root:GetAttribute("Line")))
+				nextAt = os.clock() + 9999
+			end
+			-- 오래된 '최근 한 말' 지우기(10분)
+			for k, t in recent do if os.clock() - t > 600 then recent[k] = nil end end
+			if root.Visible then
+				if nextAt >= 9000 then -- 개발 캡처 중에는 그대로 둔다
+				elseif not idle() then hide()
+				elseif not cur.typing and os.clock() - cur.doneAt > 9 and nextAt < 9000 then hide() end
+			end
+			local portId = view and view.player and view.player.portId
+			local arrived = false
+			if portId and portId ~= lastPort then
+				if lastPort ~= nil then arrived = true; nextAt = math.min(nextAt, os.clock() + 6) end
+				lastPort = portId
+			end
+			if not root.Visible and os.clock() >= nextAt and idle() then
+				chatter(nil, arrived or nil)
+				nextAt = os.clock() + rng:NextInteger(75, 140)
 			end
 		end
 	end)

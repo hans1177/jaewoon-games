@@ -21,6 +21,7 @@ local D: { [string]: any } = {
 	Careers = require("./Shared/Careers"),
 	Voyage = require("./Shared/Voyage"),
 	Combat = require("./Shared/Combat"),
+	ActionCombat = require("./Shared/ActionCombat"),
 	BoardingCards = require("./Shared/BoardingCards"),
 	CardBook = require("./Shared/CardBook"),
 	Bosses = require("./Shared/Bosses"),
@@ -55,12 +56,60 @@ local D: { [string]: any } = {
 	PortBuildings = require("./Shared/PortBuildings"),
 	Economy = require("./Shared/Economy"),
 }
+-- 서비스 등록 경계에서 이종 모듈 사전의 구조적 타입 확장을 제한한다. 기존 검사와 런타임 값은 유지한다.
 local Registry = (require("./Services/Registry") :: (any) -> any)(D)
 local S = Registry.S
 local ctx = { rng = math.random, market = S.MarketClass.new() }
 local pass, fail = 0, 0
 local function check(name, ok)
 	if ok then pass += 1 else fail += 1 print("FAIL: " .. name) end
+end
+
+-- [탐험 저장] 기존 서비스의 실제 시작·단계 접수·세이브 복원·최종 보상을 연결한다.
+do
+	local st = S.State.new("england", 1700)
+	local site, cardId
+	st.careers.adventure.level = 30
+	for _, candidate in D.Sites.Sites do
+		st.portId = candidate.portId
+		if candidate.days >= 2 and not S.Discovery.siteBlockReason(st, candidate) then
+			for _, id in candidate.pool do
+				if not st.discovered[id] and not S.Discovery.cardBlockReason(st, D.Cards.ById[id]) then site, cardId = candidate, id break end
+			end
+		end
+		if site then break end
+	end
+	check("탐험 구역 저장: 유효한 다단계 탐험지", site ~= nil and cardId ~= nil)
+	if site and cardId then
+		st.ship.supplies = 10000
+		local H = Registry.handlers
+		local began, _, runId, encounter = H.FieldPracticeBegin(st, { siteId = site.id })
+		check("탐험 구역 저장: 입장", began == true and type(runId) == "number")
+		local expectedEnemies, expectedBosses = D.ActionCombat.fieldEnemyCounts(site.minLevel)
+		check("탐험 구역 저장: 서버 편성", encounter ~= nil and encounter.enemyCount == expectedEnemies and encounter.bossCount == expectedBosses and encounter.bossMaxHp == D.ActionCombat.fieldEnemyMaxHp("boss"))
+		check("탐험 구역 저장: 단계 건너뛰기 거부", H.FieldCheckpoint(st, { siteId = site.id, runId = runId, stage = 2, observedCardId = cardId }) == false)
+		check("탐험 구역 저장: 1단계", H.FieldCheckpoint(st, { siteId = site.id, runId = runId, stage = 1, observedCardId = cardId }) == true)
+		check("탐험 구역 저장: 재전송 멱등", H.FieldCheckpoint(st, { siteId = site.id, runId = runId, stage = 1, observedCardId = cardId }) == true)
+		check("탐험 구역 저장: 중간 보상 거부", H.Explore(st, { siteId = site.id, fieldCheckpoint = true, runId = runId }, ctx) == false and st.stats.explored == 0)
+		local loaded = S.State.sanitize(S.State.serialize(st))
+		local cp = loaded and S.Discovery.checkpointOf(loaded, site)
+		check("탐험 구역 저장: 세이브 왕복", cp and cp.stage == 1 and cp.cardId == cardId)
+		if loaded and cp then
+			loaded.ship.supplies = 10000
+			local resumed, _, resumedId = H.FieldPracticeBegin(loaded, { siteId = site.id })
+			check("탐험 구역 저장: 재입장", resumed == true and resumedId ~= runId)
+			check("탐험 구역 저장: 이전 장면 단계 거부", H.FieldCheckpoint(loaded, { siteId = site.id, runId = runId, stage = 2, observedCardId = cardId }) == false)
+			check("탐험 구역 저장: 이전 장면 정산 거부", H.FieldPracticeCommit(loaded, { siteId = site.id, runId = runId, hits = {} }) == false)
+			for stage = 2, math.clamp(site.days, 1, 3) do
+				check("탐험 구역 저장: 후속 단계 " .. stage, H.FieldCheckpoint(loaded, { siteId = site.id, runId = resumedId, stage = stage, observedCardId = cardId }) == true)
+			end
+			check("탐험 구역 저장: 이전 장면 귀환 거부", H.Explore(loaded, { siteId = site.id, fieldCheckpoint = true, runId = runId }, ctx) == false)
+			check("탐험 구역 저장: 숙련 정산", H.FieldPracticeCommit(loaded, { siteId = site.id, runId = resumedId, hits = {} }) == true)
+			check("탐험 구역 저장: 숙련 중복 정산 거부", H.FieldPracticeCommit(loaded, { siteId = site.id, runId = resumedId, hits = {} }) == false)
+			check("탐험 구역 저장: 최종 정산", H.Explore(loaded, { siteId = site.id, fieldCheckpoint = true, runId = resumedId }, ctx) == true)
+			check("탐험 구역 저장: 중복 정산 차단", H.Explore(loaded, { siteId = site.id, fieldCheckpoint = true, runId = resumedId }, ctx) == false and loaded.stats.explored == 1)
+		end
+	end
 end
 
 local allOk, heroes, legend, melee, ranged, cannon, specials = true, 0, 0, 0, 0, 0, 0
@@ -314,7 +363,7 @@ do
 	check("함대전: 레벨이 모자라면 거부", okBlock == false)
 	local okS = Registry.handlers.WarStart(stW, { id = "blockade" }, ctx)
 	check("함대전: 시작하면 첫 파도 해전이 열린다", okS == true and stW.war ~= nil and stW.war.wave == 1 and stW.pendingBattle ~= nil)
-	check("함대전: 화면 정보에 진행이 보인다", S.View.build(stW, ctx).war ~= nil and #S.View.build(stW, ctx).wars == 9)
+	check("함대전: 화면 정보에 진행이 보인다", S.View.build(stW, ctx).war ~= nil and #S.View.build(stW, ctx).wars == 10)
 	for wave = 1, 3 do
 		stW.pendingBattle.winner = "a"
 		stW.pendingBattle.reason = "sunk"
@@ -337,6 +386,38 @@ do
 	check("함대전: 한 파도라도 지면 작전 실패", stL.war == nil)
 	local again = Registry.handlers.WarStart(stW, { id = "blockade" }, ctx)
 	check("함대전: 완수 직후엔 같은 의뢰를 바로 못 받는다", again == false)
+end
+
+-- 독립 보물선 회수 작전: 마지막 적의 나포만 완료로 인정한다.
+do
+	local blocked = S.State.new("england", 1700)
+	blocked.careers.battle.level = 7
+	check("보물선: 아바나 외 항구 출격 차단", not Registry.handlers.WarStart(blocked, { id = "treasure_convoy" }, ctx) and blocked.war == nil)
+	for _, reason in { "boarded", "surrender", "sunk" } do
+		local st = S.State.new("england", 1700)
+		st.portId = "havana"
+		st.careers.battle.level = 7
+		check("보물선: 독립 작전 출격 " .. reason, Registry.handlers.WarStart(st, { id = "treasure_convoy" }, ctx))
+		for wave = 1, 3 do
+			local pb = st.pendingBattle
+			pb.winner, pb.reason = "a", if wave == 3 then reason else "sunk"
+			pb.hull, pb.crew = st.ship.hull, st.ship.crew
+			local before = st.coins
+			local baseReward = if reason ~= "sunk" and wave == 3 then math.floor(pb.reward.coins * 1.5) else pb.reward.coins
+			local ok, msg = Registry.handlers.ResolveBattle(st, {}, ctx)
+			check("보물선: 정산 " .. reason .. "/" .. wave, ok)
+			if wave < 3 then
+				check("보물선: 호위함 돌파 " .. reason .. "/" .. wave, st.war and st.war.next and Registry.handlers.WarNext(st, {}, ctx))
+			else
+				local captured = reason ~= "sunk"
+				local clears = st.stats.warClears or {}
+				check("보물선: 나포에만 작전 보상 " .. reason, st.war == nil and st.coins - before == baseReward + (if captured then 2200 else 0))
+				check("보물선: 독립 완료 기록 " .. reason, (clears.treasure_convoy or 0) == (if captured then 1 else 0) and (clears.new_world or 0) == 0)
+				check("보물선: 결과 메시지 " .. reason, string.find(msg, if captured then "은 보물 회수 완료" else "작전 보상 없음", 1, true) ~= nil)
+				check("보물선: 중복 정산 차단 " .. reason, not Registry.handlers.ResolveBattle(st, {}, ctx))
+			end
+		end
+	end
 end
 
 -- 해역별 함대전: 그 해역 항구에서만 받고, 완수 기록이 해상 연속 퀘스트로 이어진다
@@ -1021,6 +1102,320 @@ do
 		if q.kind == "chronicle" and q.disc and not D.KnowledgeTree.DisciplineById[q.disc] then table.insert(qbad, q.id) end
 	end
 	check("연대기 퀘스트: 학문 연결이 맞다", #qbad == 0)
+end
+
+-- 제2~4장: 실제 서비스의 분기 해금·전투 진행·데이터 참조 검증
+do
+	local Q = D.Quests.ById
+	local siteById = {}
+	for _, site in D.Sites.Sites do siteById[site.id] = site end
+	local valid = #D.Quests.Chapters == 8
+	for n = 2, 8 do
+		for _, suffix in { "1", "2", "3", "4", "5a", "5b" } do
+			local q = Q["ch" .. tostring(n) .. "_" .. suffix]
+			valid = valid and q ~= nil and q.problem ~= nil and q.cause ~= nil and q.result ~= nil and q.speaker ~= nil and q.line ~= nil
+			if q then
+				if q.goodId then valid = valid and D.Ports.Goods[q.goodId] ~= nil end
+				if q.portId then valid = valid and D.Ports.Ports[q.portId] ~= nil end
+				if q.exploreSite then
+					local site = siteById[q.exploreSite]
+					valid = valid and site ~= nil and site.portId == q.portId and table.find(site.pool, q.cardId) ~= nil and D.Cards.ById[q.cardId] ~= nil
+				end
+				if q.leaderId then valid = valid and D.BoardingCards.Leaders[q.leaderId] ~= nil end
+			end
+		end
+		local st = S.State.new("england", 1700)
+		st.quests.done.pr_england_4 = true
+		local first = Q["ch" .. tostring(n) .. "_1"]
+		check("장 해금: 앞 장 미완료 차단 " .. n, not S.Quest.visible(st, first))
+		for _, id in first.afterAny do
+			st.quests.done[id] = true
+			check("장 해금: 선택 결말 " .. id, S.Quest.visible(st, first))
+			st.quests.done[id] = nil
+		end
+	end
+	check("제2~8장 실제 상품·항구·탐험지·카드 참조", valid)
+	local st = S.State.new("england", 1700)
+	st.quests.done.pr_england_4 = true
+	st.quests.done.ch2_2 = true
+	st.stats.warClears = { war_ch2 = 1 }
+	check("이야기 전용 함대전은 이전 승리로 자동 완료되지 않는다", S.Quest.progressAny(st, Q.ch2_3) == 0 and not S.Quest.isAuto(Q.ch2_3))
+	local accepted = Registry.handlers.Accept(st, { questId = "ch2_3" })
+	check("이야기 함대전 수락 시 기존 승수 제외", accepted and S.Quest.progress(st, Q.ch2_3) == 0)
+	D.Quests.Kit.recordWar(st, { id = "war_ch2", region = "europe" })
+	check("이야기 함대전 실제 새 승리만 진행", S.Quest.progress(st, Q.ch2_3) == 1)
+	local sd = S.State.new("england", 1700)
+	sd.quests.done.pr_england_4 = true
+	sd.quests.done.ch3_2 = true
+	sd.stats.duelWins = { rajaraja = 3 }
+	local duelAccepted = Registry.handlers.Accept(sd, { questId = "ch3_3" })
+	check("이야기 대결 수락 시 기존 승수 제외", duelAccepted and S.Quest.progress(sd, Q.ch3_3) == 0)
+	D.Quests.Kit.recordDuelWin(sd, "rajaraja")
+	check("이야기 대결 새 승리만 진행", S.Quest.progress(sd, Q.ch3_3) == 1)
+	local sb = S.State.new("england", 1700)
+	sb.quests.done.pr_england_4 = true
+	sb.quests.done.ch4_4 = true
+	sb.stats.storyChoices = { ch4_treaty = "permit" }
+	check("장 결말은 선택한 분기만 해금", S.Quest.visible(sb, Q.ch4_5b) and not S.Quest.visible(sb, Q.ch4_5a))
+	-- [제5~8장] 이야기 전용 함대전이 실제 작전표에 있고, 앞 장 결말에서 다음 장이 이어진다.
+	for _, pair in { { "ch5_3", "war_ch5" }, { "ch6_3", "war_ch6" }, { "ch7_3", "war_ch7" }, { "ch8_2", "war_ch8a" }, { "ch8_3", "war_ch8b" } } do
+		check("제5~8장 함대전 연결 " .. pair[1], Q[pair[1]] and Q[pair[1]].warId == pair[2])
+	end
+	for n, prev in { [5] = "ch4", [6] = "ch5", [7] = "ch6", [8] = "ch7" } do
+		local first = Q["ch" .. n .. "_1"]
+		check("장 연결 " .. prev .. "→ch" .. n, first and table.find(first.afterAny, prev .. "_5a") ~= nil and table.find(first.afterAny, prev .. "_5b") ~= nil)
+	end
+end
+
+-- 모든 지상·해상·교역·연구·서막·허가증 의뢰는 실제 카드에 연결된다.
+do
+	local bad, count, fields, regions, permits = {}, 0, 0, 0, 0
+	for _, q in D.Quests.Quests do
+		count += 1
+		local card = q.loreCardId and D.Cards.ById[q.loreCardId]
+		local hook, ending = S.Quest.storyOf(q)
+		local entries = card and D.Quests.Kit.LORE[q.loreCardId]
+		local found = false
+		for _, entry in entries or {} do
+			if entry.questId == q.id and entry.text == q.loreText then found = true break end
+		end
+		if not card or not found or not q.loreText or q.loreText == "" or not hook or not ending
+			or not string.find(hook, "관련 백과: " .. (card and card.name or ""), 1, true) then
+			table.insert(bad, q.id)
+		end
+		if q.routeId then
+			fields += 1
+			if q.loreCardId ~= q.cardId then table.insert(bad, q.id) end
+		end
+		if string.sub(q.id, 1, 5) == "q_rg_" then regions += 1 end
+		if q.rewardPermit then permits += 1 end
+	end
+	check("전체 의뢰 지식카드 색인: " .. table.concat(bad, ","), count > 300 and #bad == 0 and fields == 50 and regions == 60 and permits > 0)
+	local st = S.State.new("england", 1700)
+	local q = D.Quests.ById.q_field_north_sea_1
+	check("미완료 의뢰의 카드 이야기는 숨긴다", D.Quests.Kit.loreFor(st, D.Quests.Kit.LORE, q.loreCardId) == nil)
+	st.quests.done[q.id] = true
+	local lore = D.Quests.Kit.loreFor(st, D.Quests.Kit.LORE, q.loreCardId)
+	check("완료 의뢰의 카드 이야기만 열림", lore ~= nil and #lore == 1 and lore[1].text == q.loreText)
+end
+
+-- 모든 항구 선택 사건은 기존 카드의 실제 선택 결과로 색인한다.
+do
+	local missing = {}
+	local count = 0
+	for _, e in D.Story.Events do
+		count += 1
+		for i, c in e.choices do
+			local id = c.effect.cardId or e.loreCardId
+			local found = false
+			for _, row in (id and D.Quests.Kit.LORE[id]) or {} do
+				if row.eventId == e.id and row.choice == i and row.text == c.result then found = true break end
+			end
+			if not id or not D.Cards.ById[id] or not found then table.insert(missing, e.id .. ":" .. i) end
+		end
+	end
+	check("항구 선택 사건 228개 전체 카드 연결: " .. table.concat(missing, ","), count == 228 and #missing == 0)
+	local st = S.State.new("england", 1700)
+	local e = D.Story.ById.lc_1
+	local id = e.loreCardId
+	check("미완료 숨겨진 해도 결말 차단", D.Quests.Kit.loreFor(st, D.Quests.Kit.LORE, id) == nil)
+	st.story[e.id] = 2
+	local lore = D.Quests.Kit.loreFor(st, D.Quests.Kit.LORE, id)
+	check("선택한 사건 결말만 표시", lore ~= nil and #lore == 1 and lore[1].text == e.choices[2].result)
+	check("거절한 해도 후속 사건 해금 차단", S.Story.blockReason(st, D.Story.ById.lc_2) ~= nil)
+end
+
+-- 역사 사건 전체와 인물 대화의 실데이터 연결 확인.
+do
+	local count, missing = 0, {}
+	for _, ev in D.HistoryEvents.Events do
+		count += 1
+		local id = ev.insight and ev.insight.node
+		for i = 1, #ev.choices + (if ev.insight then 1 else 0) do
+			local found = false
+			for _, row in (id and D.Quests.Kit.LORE[id]) or {} do
+				if row.historyId == ev.id and row.choice == i then found = true break end
+			end
+			if not id or not D.Cards.ById[id] or not found then table.insert(missing, ev.id .. ":" .. i) end
+		end
+	end
+	check("역사 사건 79개 모든 선택의 카드 색인: " .. table.concat(missing, ","), count == 79 and #missing == 0)
+	local st = S.State.new("england", 1700)
+	local ev = D.HistoryEvents.ById.principia
+	local card = ev.insight.node
+	local function matches()
+		local result = {}
+		for _, row in D.Quests.Kit.loreFor(st, D.Quests.Kit.LORE, card) or {} do
+			if row.title == ev.title then table.insert(result, row.text) end
+		end
+		return result
+	end
+	check("미완료 역사 선택 기록 비공개", #matches() == 0)
+	st.history = st.history or { seen = {}, fx = {} }
+	st.history.seen[ev.id] = #ev.choices + 1
+	local lore = matches()
+	check("실제 역사 지식 선택만 공개", #lore == 1 and string.find(lore[1], ev.insight.label, 1, true) ~= nil)
+	local npcCount, dialogueOK = 0, true
+	for _, event in D.Story.Events do
+		if string.sub(event.id, 1, 4) == "npc_" then
+			npcCount += 1
+			dialogueOK = dialogueOK and #event.lines >= 3
+		end
+	end
+	check("항구 인물 164개 실제 대화 배열 보완", npcCount == 164 and dialogueOK)
+end
+
+-- 선행·후속 그래프는 기존 판정과 일치하고 분기에서 덮어쓰기가 없어야 한다.
+do
+	local Q = D.Quests
+	local bad = {}
+	local visiting, visited = {}, {}
+	local function visit(id)
+		if visiting[id] then table.insert(bad, "순환:" .. id) return end
+		if visited[id] then return end
+		visiting[id] = true
+		for _, nextId in Q.Followups[id] or {} do
+			if not Q.ById[nextId] then table.insert(bad, nextId) else visit(nextId) end
+		end
+		visiting[id] = nil
+		visited[id] = true
+	end
+	for _, quest in Q.Quests do
+		local parents = table.clone(quest.afterAny or {})
+		if quest.after then table.insert(parents, quest.after) end
+		for _, parent in parents do
+			if not Q.ById[parent] or not table.find(Q.Followups[parent] or {}, quest.id) then
+				table.insert(bad, quest.id .. ":" .. parent)
+			end
+		end
+		visit(quest.id)
+	end
+	check("전체 퀘스트 선행·후속 그래프: " .. table.concat(bad, ","), #bad == 0)
+	for n = 1, 8 do
+		local prefix = "ch" .. tostring(n)
+		local list = Q.Followups[prefix .. "_4"] or {}
+		check(prefix .. " 두 결말 보존", #list == 2 and table.find(list, prefix .. "_5a") ~= nil and table.find(list, prefix .. "_5b") ~= nil)
+		for _, suffix in { "_5a", "_5b" } do
+			local id = prefix .. suffix
+			check(id .. " 장 완료 식별", Q.ChapterEnd[id] == true)
+			check(id .. " 다음 장 연결", if n < 8 then table.find(Q.Followups[id] or {}, "ch" .. tostring(n + 1) .. "_1") ~= nil else Q.Followups[id] == nil)
+		end
+	end
+end
+
+-- 네 장의 복선과 허가증 결말이 실제 사연 데이터에 연결되는지 확인한다.
+do
+	local linked = true
+	for _, chapter in D.Quests.Chapters do
+		local hook, ending = S.Quest.storyOf(D.Quests.ById[chapter.first])
+		linked = linked and string.find(hook .. ending, "파도", 1, true) ~= nil
+		for _, id in chapter.last do
+			local quest = D.Quests.ById[id]
+			local start, finish = S.Quest.storyOf(quest)
+			linked = linked and string.find(start .. finish, "파도", 1, true) ~= nil
+			if quest.rewardPermit then
+				check(id .. " 개별 결말 및 허가증 안내", string.find(finish, "편지", 1, true) ~= nil and string.find(finish, "길드 허가증", 1, true) ~= nil)
+			end
+		end
+	end
+	check("여덟 장 파도 인장 복선·결말 연결", linked)
+end
+
+-- 일반 출격은 서버가 함종과 능력치를 정하고 기존 사략선 호출을 보존한다.
+do
+	local profiles = { pirate = 8, smuggler = 9, supply = 5, warship = 6 }
+	for kind, speed in profiles do
+		local st = S.State.new("england", 1700)
+		local ok = Registry.handlers.Hunt(st, { kind = kind }, ctx)
+		local lb = st.lastBattle
+		check("해전 함종 " .. kind, ok and lb and lb.enemyKind == kind and D.Ships.Ships[lb.enemyShipId] ~= nil and lb.sim.foe.speed == speed)
+	end
+	local st = S.State.new("england", 1700)
+	local day = st.day
+	check("미등록 함종 차단", not Registry.handlers.Hunt(st, { kind = "unknown" }, ctx) and st.day == day and st.pendingBattle == nil)
+	check("기존 사략선 유지", Registry.handlers.Hunt(st, {}, ctx) and st.lastBattle.enemyKind == nil and st.lastBattle.sim.foe.speed == 7)
+end
+
+-- 밀수선 나포는 서버가 확정한 백병/항복 승리에서만 성공한다.
+do
+	for _, reason in { "boarded", "surrender", "sunk" } do
+		local st = S.State.new("england", 1700)
+		local ok = Registry.handlers.Hunt(st, { kind = "smuggler" }, ctx)
+		check("밀수선 나포 목표 시작 " .. reason, ok and st.lastBattle.capture == "pending")
+		local pb = st.pendingBattle
+		-- 정산 분기 단위 검사: 서버가 이미 판정한 전투 결과를 주입한다.
+		pb.winner, pb.reason = "a", reason
+		local resolved, msg = Registry.handlers.ResolveBattle(st, {}, ctx)
+		local captured = reason ~= "sunk"
+		check("밀수선 나포 결과 " .. reason, resolved and st.lastBattle.capture == (if captured then "captured" else "failed"))
+		check("밀수선 나포 안내 " .. reason, string.find(msg, if captured then "나포 성공" else "나포 실패", 1, true) ~= nil)
+		check("밀수선 중복 정산 차단 " .. reason, not Registry.handlers.ResolveBattle(st, {}, ctx))
+	end
+	local st = S.State.new("england", 1700)
+	Registry.handlers.Hunt(st, { kind = "smuggler" }, ctx)
+	local sim = st.pendingBattle.sim
+	local ok = Registry.handlers.NavalResult(st, { winner = "a", reason = "boarded", elapsed = 600, meHull = sim.me.hull, foeHull = 0, meCrew = sim.me.crew, foeCrew = sim.foe.crew })
+	check("침몰 보고의 임의 나포 사유 거부", ok and st.pendingBattle.reason == "sunk")
+end
+
+-- 상선 호위: 실제 보호 대상 내구는 서버가 동일 시간 규칙으로 계산한다.
+do
+	check("상선 호위: 보호 시간 규칙", D.Combat.escortHull(0) == 120 and D.Combat.escortHull(10) == 112 and D.Combat.escortHull(150) == 0)
+	for _, elapsed in { 60, 160 } do
+		local st = S.State.new("england", 1700)
+		check("상선 호위: 출격 " .. elapsed, Registry.handlers.Hunt(st, { kind = "escort" }, ctx))
+		local sim = st.pendingBattle.sim
+		check("상선 호위: 상선 별도 내구", st.lastBattle.escort.hull == 120 and D.Ships.Ships[st.lastBattle.escort.shipId] ~= nil)
+		local ok = Registry.handlers.NavalResult(st, { winner = "a", elapsed = elapsed, meHull = sim.me.hull, foeHull = 0, meCrew = sim.me.crew, foeCrew = sim.foe.crew, escortHull = 120 })
+		check("상선 호위: 서버 계산 " .. elapsed, ok and st.pendingBattle.escort.hull == D.Combat.escortHull(elapsed))
+		local wins = st.stats.battlesWon
+		Registry.handlers.ResolveBattle(st, {}, ctx)
+		local survived = elapsed < 150
+		check("상선 호위: 보호 성공 조건 " .. elapsed, st.lastBattle.escort.status == (if survived then "saved" else "failed") and st.stats.battlesWon == wins + (if survived then 1 else 0))
+		check("상선 호위: 재정산 차단 " .. elapsed, not Registry.handlers.ResolveBattle(st, {}, ctx))
+	end
+end
+
+-- 해안 요새는 기존 서버 전투에서 포격만 허용한다.
+do
+	for _, board in { false, true } do
+		local st = S.State.new("england", 1700)
+		check("요새 포격 출격", Registry.handlers.Hunt(st, { kind = "fort" }, ctx))
+		local sim = st.pendingBattle.sim
+		check("요새 고정 포대", st.lastBattle.enemyKind == "fort" and sim.foe.speed == 0 and st.pendingBattle.fort)
+		local report = { winner = "a", elapsed = 600, meHull = sim.me.hull, foeHull = 0, meCrew = sim.me.crew, foeCrew = sim.foe.crew }
+		if board then report.board = { seed = 123, meCrew = sim.me.crew, foeCrew = sim.foe.crew } end
+		local ok = Registry.handlers.NavalResult(st, report)
+		check("요새 백병전 차단 및 포격 허용", ok == not board)
+		if not board then
+			local resolved, msg = Registry.handlers.ResolveBattle(st, {}, ctx)
+			check("요새 파괴 정산", resolved and string.find(msg, "포대 파괴 완료", 1, true) ~= nil)
+			check("요새 중복 정산 차단", not Registry.handlers.ResolveBattle(st, {}, ctx))
+		else
+			check("요새 자동전투 백병전 없음", st.pendingBattle.reason ~= "boarded" and st.pendingBattle.reason ~= "surrender")
+		end
+	end
+end
+
+-- 신화 보스 체력 단계와 개별 패턴, 시작 최대 체력은 기존 서버 데이터에서 읽는다.
+do
+	local B = D.Bosses
+	check("해상 보스 단계 경계", B.phase(1) == 1 and B.phase(0.71) == 1 and B.phase(0.7) == 2 and B.phase(0.4) == 3 and B.phase(0.15) == 4)
+	for _, boss in B.Bosses do
+		local patterns = B.Patterns[boss.id]
+		local unique = {}
+		local valid = patterns ~= nil and #patterns == 4
+		for _, p in patterns or {} do
+			valid = valid and not unique[p.name] and p.radius > 0 and p.interval >= 1.8
+			unique[p.name] = true
+		end
+		check("해상 보스 고유 단계 패턴 " .. boss.id, valid)
+		local st = S.State.new("england", 1700)
+		st.careers.battle.level = 10
+		if #boss.portIds > 0 then st.portId = boss.portIds[1] else st.seaBoss = boss.id end
+		local ok = Registry.handlers.ChallengeBoss(st, { bossId = boss.id, sea = #boss.portIds == 0 }, ctx)
+		check("해상 보스 최대 체력 및 식별자 " .. boss.id, ok and st.lastBattle.bossId == boss.id and st.pendingBattle.sim.foe.hull == boss.hull and st.pendingBattle.sim.foe.maxHull == boss.hull)
+	end
 end
 
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
