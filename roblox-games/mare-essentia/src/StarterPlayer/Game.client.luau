@@ -11,6 +11,9 @@ local player = Players.LocalPlayer
 local overview = true -- 항구 전경(고정 시점) / 걷기 전환
 local sceneSpawn = nil
 local H: { [string]: any } = {} -- 화면 보조 상태는 사용 전 먼저 준비한다. 제목/아이콘 런타임 오류 방지.
+-- [개발 호출 등록표 · 바이브 엔진 v3] 촬영용 개발 호출은 각 기능 바로 옆에서 H.devCalls.<이름> = function(arg) 로 등록한다.
+-- 파일 끝 처리기 한 곳에 계속 덧붙이면 작업끼리 같은 자리에서 충돌한다(2026-11-29 실제로 3번 충돌).
+H.devCalls = {}
 local gui = Instance.new("ScreenGui")
 gui.Name = "MareEssentiaGui"
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -3494,6 +3497,16 @@ do
 		nextB.Position = UDim2.new(1, -14, 1, -12)
 		showChapter(1)
 		if workspace:GetAttribute("StoryBookAutoStart") == true then startAuto() end -- 촬영 점검용
+	end
+	-- 개발 캡처용: 화면 표시만 제1장 의뢰를 끝낸 것처럼 바꿔 이야기책을 연다(저장·서버 변경 없음)
+	H.devCalls.StoryBookSample = function()
+		if not (view and view.quests) then return "no-view" end
+		local real, realChoices = view.quests.done, view.quests.choices
+		view.quests.done = { { id = "ch1_1" }, { id = "ch1_2" }, { id = "ch1_3" }, { id = "ch1_4" }, { id = "ch1_5b" }, { id = "ch2_1" } }
+		view.quests.choices = { ch1_captain = "crew" }
+		pcall(H.openStoryBook)
+		view.quests.done, view.quests.choices = real, realChoices
+		return "opened"
 	end
 end
 
@@ -14432,6 +14445,19 @@ do
 		skip.Activated:Connect(close)
 		show()
 	end
+	-- 개발 캡처용: 의뢰 대화(마주 보는 초상·한 글자씩·선장 대답)를 표본 의뢰로 띄운다(서버 변경 없음)
+	H.devCalls.TalkCheck = function()
+		local q = (view and view.quests and view.quests.active and view.quests.active[1]) or {
+			id = "dev_talk", name = "연출 점검 의뢰", kind = "deliver", summary = "리스본으로 양모 10상자",
+			story = "부두에 낯선 배가 들어왔다. \"선장, 양모가 급히 필요하오. 겨울이 오기 전에 리스본까지 가져다주시오.\"",
+			talk = { name = "주점 주인", role = "주점", key = "keeper:tavern" } }
+		H.storyTalk(H.questTalkLines(q), function() end)
+		return "shown"
+	end
+	H.devCalls.TalkNext = function()
+		if H.talkAdvance then H.talkAdvance(); H.talkAdvance() end
+		return "next"
+	end
 
 	-- 의뢰 하나를 대화로: 사연 → (인물 한마디) → 지금 할 일
 	function H.questTalkLines(q)
@@ -19323,6 +19349,20 @@ end
 
 -- 시작 화면: 백과사전 원화와 표지 제목
 local titleGui = overlayGui("TitleBackdrop", 1)
+-- 개발 캡처용: 타이틀 메뉴와 열린 창을 닫고 항구 HUD(다음 할 일·아이콘)만 보이게 한다(서버 변경 없음)
+-- (2026-11-29 촬영에서 '성장' 창이 열린 채 HUD 를 가려 확인 실패 → 열린 창도 닫는다)
+H.devCalls.HudOnly = function()
+	if H.titleMenuOpen then
+		H.titleMenuOpen = false
+		local tg = player:WaitForChild("PlayerGui"):FindFirstChild("TitleGui")
+		if tg then tg:Destroy() end
+		titleGui.Enabled = false
+		menuToggle.Visible = false
+	end
+	if main.Visible then main.Visible = false end
+	if H.refreshNextStep then pcall(H.refreshNextStep) end
+	return "hud"
+end
 titleGui.ScreenInsets = Enum.ScreenInsets.None
 titleGui.ClipToDeviceSafeArea = false
 titleGui.Enabled = false
@@ -22100,39 +22140,16 @@ task.spawn(function()
 			workspace:SetAttribute("DevCall", nil)
 			openTab("trade")
 		end
-		if workspace:GetAttribute("DevCall") == "StoryBookSample" and H.openStoryBook and view and view.quests then
-			-- 개발 캡처용: 화면 표시만 제1장 의뢰를 끝낸 것처럼 바꿔 이야기책을 연다(저장·서버 변경 없음)
-			workspace:SetAttribute("DevCall", nil)
-			local real, realChoices = view.quests.done, view.quests.choices
-			view.quests.done = { { id = "ch1_1" }, { id = "ch1_2" }, { id = "ch1_3" }, { id = "ch1_4" }, { id = "ch1_5b" }, { id = "ch2_1" } }
-			view.quests.choices = { ch1_captain = "crew" }
-			pcall(H.openStoryBook)
-			view.quests.done, view.quests.choices = real, realChoices
-		end
-		if workspace:GetAttribute("DevCall") == "TalkCheck" and H.storyTalk and H.questTalkLines then
-			-- 개발 캡처용: 의뢰 대화(마주 보는 초상·한 글자씩·선장 대답)를 표본 의뢰로 띄운다(서버 변경 없음)
-			workspace:SetAttribute("DevCall", nil)
-			local q = (view and view.quests and view.quests.active and view.quests.active[1]) or {
-				id = "dev_talk", name = "연출 점검 의뢰", kind = "deliver", summary = "리스본으로 양모 10상자",
-				story = "부두에 낯선 배가 들어왔다. \"선장, 양모가 급히 필요하오. 겨울이 오기 전에 리스본까지 가져다주시오.\"",
-				talk = { name = "주점 주인", role = "주점", key = "keeper:tavern" } }
-			H.storyTalk(H.questTalkLines(q), function() end)
-		end
-		if workspace:GetAttribute("DevCall") == "TalkNext" then
-			workspace:SetAttribute("DevCall", nil)
-			if H.talkAdvance then H.talkAdvance(); H.talkAdvance() end
-		end
-		if workspace:GetAttribute("DevCall") == "HudOnly" then
-			-- 개발 캡처용: 타이틀 메뉴를 닫고 항구 HUD(다음 할 일·아이콘)만 보이게 한다(서버 변경 없음)
-			workspace:SetAttribute("DevCall", nil)
-			if H.titleMenuOpen then
-				H.titleMenuOpen = false
-				local tg = player:WaitForChild("PlayerGui"):FindFirstChild("TitleGui")
-				if tg then tg:Destroy() end
-				titleGui.Enabled = false
-				menuToggle.Visible = false
+		-- 등록표 처리기: "이름" 또는 "이름:인자" → H.devCalls[이름](인자)
+		local reg = workspace:GetAttribute("DevCall")
+		if type(reg) == "string" then
+			local name, argText = string.match(reg, "^([%w_]+):?(.*)$")
+			local fn = name and H.devCalls[name]
+			if fn then
+				workspace:SetAttribute("DevCall", nil)
+				local okReg, errReg = pcall(fn, argText)
+				workspace:SetAttribute("DevResult", name .. " " .. tostring(okReg) .. " " .. tostring(errReg))
 			end
-			if H.refreshNextStep then pcall(H.refreshNextStep) end
 		end
 		local dc = workspace:GetAttribute("DevCall")
 		if type(dc) == "string" and dc:sub(1, 4) == "Tab:" then

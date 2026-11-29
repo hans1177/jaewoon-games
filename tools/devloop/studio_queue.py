@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""Studio 확인 줄 도우미 (바이브 엔진 v3 · 2026-11-29 오너: "바이브 엔진 고도화 … 모두 적용").
+
+오늘 실제로 막혔던 것:
+  - 확인 하나에 Studio 한 판 → 다른 작업이 넣으면 대기 중이던 내 판이 취소(12번 연속 취소도 있었음)
+  - 작업 가지가 병합되며 지워지면 "가지 없음"으로 확인 실패
+  - 같은 커밋을 또 돌림
+이 도구가 하는 일(새 워크플로 없이 기존 devloop-studio.yml 그대로 사용):
+  1. 묶기: 스크립트 여러 개를 한 판으로 합친다(사진 이름이 겹치면 앞에 번호를 붙임).
+  2. 커밋 고정: 대상 커밋 위에 묶음 파일만 더한 커밋을 git 저수준 명령으로 만들고(작업 폴더 안 건드림)
+     전용 가지 `studio-run/<커밋12>-<묶음8>` 로 실행한다 → 작업 가지가 병합돼 지워져도 실행된다.
+     (태그 올리기는 이 환경에서 막혀 있어 전용 가지를 쓴다. 이름이 내용 해시라 강제 올리기 불필요)
+  3. 재사용: 같은 태그로 성공한 실행이 있으면 다시 돌리지 않고 그 결과를 쓴다(--force 로 무시).
+  4. 대기열이 비었을 때만 넣고, 취소되면 다시 넣는다(최대 --tries).
+  5. 끝나면 사진을 내려받고 studio_report.py 로 보고서를 만들고, --pr N 이면 요약을 그 변경 묶음에 댓글로 단다.
+  6. 사흘 지난 studio-run/ 가지는 정리한다(--cleanup).
+
+사용:
+  studio_queue.py --ref <가지|커밋> --script a.json [--script b.json ...] [--game mare-essentia]
+                  [--out 폴더] [--pr 번호] [--force] [--tries 12] [--dry-run]
+  studio_queue.py --plan --script a.json --script b.json   # 합친 결과만 출력(실행 안 함)
+  studio_queue.py --cleanup
+종료 코드: 0 성공 · 1 실패/판정 실패 · 2 사용법
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+
+REPO = os.environ.get("STUDIO_REPO", "hans1177/jaewoon-games")
+WORKFLOW = "devloop-studio.yml"
+ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() or os.getcwd()
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def sh(cmd, check=True, inp=None):
+    r = subprocess.run(cmd, capture_output=True, text=True, input=inp, cwd=ROOT)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"{' '.join(cmd)} → {r.stderr.strip() or r.stdout.strip()}")
+    return r.stdout.strip()
+
+
+def args_of(argv):
+    a = {"script": [], "game": "mare-essentia", "tries": 12, "out": None, "pr": None, "ref": None}
+    i = 0
+    while i < len(argv):
+        k = argv[i]
+        if k in ("--script", "--ref", "--game", "--out", "--pr", "--tries"):
+            v = argv[i + 1]
+            if k == "--script":
+                a["script"].append(v)
+            else:
+                a[k[2:]] = int(v) if k == "--tries" else v
+            i += 2
+        else:
+            a[k.lstrip("-").replace("-", "_")] = True
+            i += 1
+    return a
+
+
+# ── 1. 묶기 ─────────────────────────────────────────────────────────
+def merge_scripts(paths, read=None):
+    """스크립트 여러 개 → 한 판. 두 번째부터는 처음의 긴 대기(35초 부팅)를 줄이고, 사진 이름 충돌을 피한다."""
+    read = read or (lambda p: json.load(open(os.path.join(ROOT, p), encoding="utf-8")))
+    merged, names = [], set()
+    for idx, p in enumerate(paths):
+        steps = read(p)
+        tag = os.path.splitext(os.path.basename(p))[0].replace("mare-", "")
+        merged.append({"type": "luau", "ctx": "Client", "code": f"return 'BATCH {idx + 1}/{len(paths)} {tag}'"})
+        for k, st in enumerate(steps):
+            st = dict(st)
+            # 첫 스크립트만 부팅 대기를 그대로 둔다(뒤는 이미 켜진 Studio)
+            if idx > 0 and k == 0 and st.get("type") == "wait" and int(st.get("ms", 0)) >= 20000:
+                st["ms"] = 3000
+            if st.get("type") == "capture":
+                name = st.get("name", "shot")
+                if name in names:
+                    name = f"b{idx + 1}_{name}"
+                names.add(name)
+                st["name"] = name
+            merged.append(st)
+    return merged
+
+
+def batch_hash(merged):
+    return hashlib.sha1(json.dumps(merged, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:8]
+
+
+# ── 2. 커밋 고정(태그) ────────────────────────────────────────────────
+def resolve(ref):
+    for cand in (f"origin/{ref}", ref):
+        r = subprocess.run(["git", "rev-parse", "--verify", cand + "^{commit}"], capture_output=True, text=True, cwd=ROOT)
+        if r.returncode == 0:
+            return r.stdout.strip()
+    sh(["git", "fetch", "-q", "origin", ref], check=False)
+    return sh(["git", "rev-parse", "--verify", f"origin/{ref}^{{commit}}"])
+
+
+def batch_commit(base_sha, game, merged, h):
+    """base 커밋 트리 + 묶음 파일 하나 → 새 커밋(작업 폴더·인덱스 안 건드림)."""
+    rel = f"roblox-games/{game}/tools/devloop/studio-scripts/_batch/{h}.json"
+    blob = sh(["git", "hash-object", "-w", "--stdin"], inp=json.dumps(merged, ensure_ascii=False, indent=1) + "\n")
+    env = dict(os.environ, GIT_INDEX_FILE=os.path.join(ROOT, ".git", f"studio-batch-{h}.idx"))
+    def g(cmd, inp=None):
+        r = subprocess.run(cmd, capture_output=True, text=True, input=inp, cwd=ROOT, env=env)
+        if r.returncode != 0:
+            raise RuntimeError(r.stderr)
+        return r.stdout.strip()
+    g(["git", "read-tree", base_sha])
+    g(["git", "update-index", "--add", "--cacheinfo", f"100644,{blob},{rel}"])
+    tree = g(["git", "write-tree"])
+    try:
+        os.remove(env["GIT_INDEX_FILE"])
+    except OSError:
+        pass
+    commit = sh(["git", "commit-tree", tree, "-p", base_sha, "-m", f"studio batch {h} on {base_sha[:12]}"])
+    return commit, rel
+
+
+def tag_name(base_sha, h):
+    return f"studio-run/{base_sha[:12]}-{h}"
+
+
+# ── 3·4. 재사용 · 대기열 · 재시도 ─────────────────────────────────────
+def runs_for(tag):
+    out = sh(["gh", "run", "list", "-R", REPO, "--workflow", WORKFLOW, "--branch", tag, "--limit", "10",
+              "--json", "databaseId,status,conclusion,createdAt"], check=False)
+    try:
+        return json.loads(out or "[]")
+    except json.JSONDecodeError:
+        return []
+
+
+def queued_count():
+    out = sh(["gh", "run", "list", "-R", REPO, "--workflow", WORKFLOW, "--status", "queued", "--limit", "5",
+              "--json", "databaseId"], check=False)
+    try:
+        return len(json.loads(out or "[]"))
+    except json.JSONDecodeError:
+        return 0
+
+
+def dispatch(tag, game, script):
+    sh(["gh", "workflow", "run", WORKFLOW, "-R", REPO, "--ref", tag, "-f", f"game={game}", "-f", f"script={script}"])
+
+
+def wait_run(tag, since_ids, timeout=3600):
+    t0 = time.time()
+    run = None
+    while time.time() - t0 < timeout:
+        for r in runs_for(tag):
+            if r["databaseId"] not in since_ids:
+                run = r
+                break
+        if run:
+            break
+        time.sleep(6)
+    if not run:
+        return None, "dispatch-missing"
+    rid = run["databaseId"]
+    while time.time() - t0 < timeout:
+        st = sh(["gh", "run", "view", str(rid), "-R", REPO, "--json", "status,conclusion"], check=False)
+        try:
+            j = json.loads(st)
+        except json.JSONDecodeError:
+            time.sleep(20)
+            continue
+        if j.get("status") == "completed":
+            return rid, j.get("conclusion")
+        time.sleep(30)
+    return rid, "timeout"
+
+
+# ── 5. 보고서 · 댓글 ──────────────────────────────────────────────────
+def report(rid, out, pr, merged=None):
+    os.makedirs(out, exist_ok=True)
+    extra = []
+    if merged is not None:
+        sp = os.path.join(out, "script.json")
+        json.dump(merged, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        extra = ["--script", sp]
+    rep = subprocess.run([sys.executable, os.path.join(HERE, "studio_report.py"), str(rid), "--out", out, "--repo", REPO] + extra,
+                         capture_output=True, text=True, cwd=ROOT)
+    print(rep.stdout[-2000:])
+    md = os.path.join(out, "REPORT.md")
+    if pr and os.path.exists(md):
+        body = open(md, encoding="utf-8").read()
+        head = body.split("## 단계 출력")[0][:6000]
+        msg = f"### 🎬 Studio 확인 (실행 {rid})\n\n{head}\n\n사진·전체 보고서: https://github.com/{REPO}/actions/runs/{rid}\n"
+        sh(["gh", "api", f"repos/{REPO}/issues/{pr}/comments", "-f", f"body={msg}"], check=False)
+    return rep.returncode
+
+
+# ── 6. 정리 ──────────────────────────────────────────────────────────
+def cleanup(days=3):
+    out = sh(["gh", "api", f"repos/{REPO}/git/matching-refs/heads/studio-run/", "--paginate", "--jq", ".[].ref"], check=False)
+    gone = 0
+    now = time.time()
+    for ref in out.split():
+        sha = sh(["gh", "api", f"repos/{REPO}/git/{ref}", "--jq", ".object.sha"], check=False)
+        when = sh(["gh", "api", f"repos/{REPO}/git/commits/{sha}", "--jq", ".committer.date"], check=False)
+        try:
+            ts = time.mktime(time.strptime(when[:19], "%Y-%m-%dT%H:%M:%S"))
+        except ValueError:
+            continue
+        if now - ts > days * 86400:
+            sh(["gh", "api", "-X", "DELETE", f"repos/{REPO}/git/{ref}"], check=False)
+            gone += 1
+    print(f"정리: studio-run 가지 {gone}개 삭제")
+    return 0
+
+
+def main(argv):
+    a = args_of(argv)
+    if a.get("cleanup"):
+        return cleanup()
+    if not a["script"]:
+        print(__doc__)
+        return 2
+    merged = merge_scripts(a["script"])
+    h = batch_hash(merged)
+    if a.get("plan"):
+        print(json.dumps({"hash": h, "steps": len(merged), "captures": [s["name"] for s in merged if s.get("type") == "capture"]}, ensure_ascii=False, indent=1))
+        return 0
+    if not a["ref"]:
+        print("--ref 가 필요해요")
+        return 2
+    base = resolve(a["ref"])
+    tag = tag_name(base, h)
+    out = a["out"] or os.path.join(ROOT, ".studio", tag.replace("/", "_"))
+    # 재사용
+    if not a.get("force"):
+        for r in runs_for(tag):
+            if r.get("conclusion") == "success":
+                print(f"재사용 {tag} 실행 {r['databaseId']} (이미 성공)")
+                return report(r["databaseId"], out, a["pr"], merged)
+    commit, rel = batch_commit(base, a["game"], merged, h)
+    if a.get("dry_run"):
+        print(f"계획: {tag} → {commit[:12]} 파일 {rel} 단계 {len(merged)}")
+        return 0
+    remote = sh(["git", "ls-remote", "origin", f"refs/heads/{tag}"], check=False)
+    if not remote:
+        sh(["git", "push", "-q", "origin", f"{commit}:refs/heads/{tag}"])
+    concl, rid = None, None
+    for attempt in range(1, a["tries"] + 1):
+        live = [r for r in runs_for(tag) if r.get("status") != "completed"]
+        if live:
+            # 이미 이 묶음으로 넣어 둔 판이 있으면 새로 넣지 않고 그 판을 기다린다(중복 방지)
+            before = {r["databaseId"] for r in runs_for(tag)} - {live[0]["databaseId"]}
+        else:
+            while queued_count() > 0:
+                time.sleep(45)
+            before = {r["databaseId"] for r in runs_for(tag)}
+            dispatch(tag, a["game"], rel)
+        rid, concl = wait_run(tag, before)
+        print(f"try{attempt} {rid} {concl}")
+        if concl != "cancelled":
+            break
+    if concl == "success" or concl == "failure":
+        code = report(rid, out, a["pr"], merged)
+        return 0 if concl == "success" and code == 0 else 1
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
