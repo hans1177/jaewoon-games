@@ -124348,7 +124348,7 @@
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -124382,7 +124382,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 52,
-      "previousReservationId": "system-ai:46218717603:1",
+      "previousReservationId": "system-ai:46224850488:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -124390,12 +124390,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46224850488:1",
-      "reservedAt": "2026-11-29T04:33:19.665Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-implementation-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -128863,7 +128863,8 @@
         "actions-run:46217668710",
         "system-ai-handoff-to-reservation:system-ai:46218717603:1",
         "actions-run:46218717603",
-        "system-ai-handoff-to-reservation:system-ai:46224850488:1"
+        "system-ai-handoff-to-reservation:system-ai:46224850488:1",
+        "actions-run:46224850488"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1974,
@@ -128878,7 +128879,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-11-29T04:33:19.665Z"
+      "updatedAt": "2026-11-29T04:42:45.163Z"
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
