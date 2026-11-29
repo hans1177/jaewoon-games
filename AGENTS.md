@@ -132,6 +132,14 @@
 - **렉·행동:** `DevChecks.crowd()`(몹·배 수와 부품, Studio 는 화면 속도 기록만), `DevChecks.mobTrace(초)`(대기·순찰·추적·공격·도망·쓰러짐 순서, 경고: 멈춤·왔다갔다).
 - **표·자동:** `tools/devloop/ship_mob_table.py <REPORT.md|실행번호>` → 배·몹 점검표. `_map.json`: Ships/NavalBattle/Bosses/Combat/AssetLoader 바뀌면 배 사진첩, FieldScene/FieldMotion/CommonMotion/Pose/ActionCombat 바뀌면 몹 검사가 자동 선택(merge_train `--studio`).
 
+## 바이브 엔진 v8 — 렌더링·리깅·메쉬 제작 돕기 (2026-11-29 오너: "렌더링이나 리깅 메쉬 등등 제작에 도움되는 엔진 코드 … 모두 적용")
+GLB 를 로블록스에 올리기 전에 이 컴퓨터에서 바로 보고 고친다. 게임 코드는 안 건드린다.
+- **검사:** `python3 tools/devloop/glb_tool.py inspect <glb> [--kind Monsters]` — 폴리곤·재질·텍스처(크기·색 수·하얗게 빠짐·너무 어두움)·크기(스터드)·원점·긴 축, 메쉬 고장(뒤집힌 면·구멍·겹친 점·떠 있는 조각·찌그러진 면), 리그(뼈 수·표준 뼈·안 묶인 점·4개 넘게 묶인 점), 애니(필수 이름·공격 예고 0.45초·걷기 발 미끄럼+권장 속도·관절 반대로 꺾임).
+- **고치기:** `fix <glb> -o out [--yaw 90|180|270] [--height 스터드] [--tex 1024]`(원점 발밑 가운데=감싸는 MareRoot 노드, 메쉬 점은 그대로) · `mobile <glb> -o out [--ratio 0.5]`(뼈 없는 메쉬 폴리곤 줄이기, 초안 — 비교 사진으로 확인) · `rename-bones <glb> -o out --to r15|animal`(KayKit·Mixamo·Kenney → 표준, 원래 이름은 extras.originalName).
+- **바로 보기:** `python3 tools/devloop/glb_preview.py sheet|gif|far|compare|all <glb>` — 앞·옆·뒤·위 한 장(격자 1칸=1스터드), 동작별 GIF, 60스터드 실루엣(720 화면 키 픽셀), 전·후 나란히. three.js 는 ~/.cache 에 받음(저장소에 안 넣음).
+- **무게표:** `glb_tool.py budget <폴더…>` — 종류별 삼각형·텍스처 MB·예산 넘는 모델·긴 축 방향이 다른 모델. 예산: Monsters/Animals 3천(지시서), 나머지는 임시.
+- **입고 연결:** `dropbox_inbox.py` 가 GLB 를 검사해 읽기 불가·뼈에 안 묶인 점만 거부, 나머지는 경고로 `docs/assets/dropbox_inbox_report.md` 이유 칸에 남긴다(검사기 오류는 업로드를 막지 않음).
+- ※ 아직 없음: Step·Hit 키프레임 표시는 glTF 에 저장 안 돼 검사 못 함(Roblox 애니 편집기에서 넣기).
 ## 바이브 엔진 v9 — 실제로 돌아가게 (2026-11-29 오너: "실제 바이브 엔진이어야 한다" · "게속 업데이트 너 아이디어 적용")
 이번 판에서 실제로 막혔던 곳을 고쳤다.
 - **qa 새 실패 가르기:** `qa_new_failures.py` 가 KNOWN 에 없는 실패를 origin/main 임시 작업 폴더에서 다시 돌려 "본판에서도 실패(내 탓 아님)"을 따로 보인다(`--no-main` 으로 끔). vibe_check 도 이걸 쓴다.

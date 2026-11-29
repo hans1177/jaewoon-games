@@ -1,0 +1,897 @@
+#!/usr/bin/env python3
+"""GLB 제작 도우미 (바이브 엔진 v8 · 2026-11-29 오너: "렌더링이나 리깅 메쉬 등등 제작에 도움되는 엔진 코드 … 모두 적용").
+
+드롭박스에 올리기 전(또는 올린 뒤) GLB 하나를 숫자로 보고, 고칠 수 있는 건 고친다. 게임 코드는 안 건드린다.
+외부 라이브러리 없이 GLB 를 직접 읽고 쓴다(numpy 필요).
+
+  inspect <glb> [--kind Monsters] [--json]   검사표: 폴리곤·재질·텍스처(크기·256색·색 빠짐)·크기·원점·긴 축,
+                                               메쉬 고장(뒤집힌 면·구멍·겹친 점·떠 있는 조각·찌그러진 면),
+                                               리그(뼈 수·표준 뼈·안 묶인 점·4개 넘게 묶인 점), 애니(표준 이름·길이·
+                                               공격 예고 0.45초·걷기 발 미끄럼·관절 반대로 꺾임), 휴대폰 무게
+  fix <glb> -o <out> [--kind K] [--yaw 90|180|270] [--height 스터드] [--tex 1024]
+                                               원점을 발밑 가운데로(감싸는 뿌리 노드 추가, 메쉬 안 바꿈)·정면 돌리기·
+                                               크기 맞추기·큰 텍스처 줄이기
+  mobile <glb> -o <out> [--ratio 0.5]          휴대폰판: 뼈 없는 메쉬의 폴리곤을 점 묶기(격자)로 줄인다
+  rename-bones <glb> -o <out> [--to r15|animal]  무료 원본(KayKit·Mixamo·Kenney) 뼈 이름 → 표준 이름(이름만)
+  budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
+종료 코드: inspect 는 '실패'(읽기 불가·뼈에 안 묶인 점)가 있으면 1(경고만이면 0)
+"""
+import io
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning)
+import json
+import math
+import os
+import re
+import struct
+import sys
+
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover
+    np = None
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+STUD_M = 0.28  # docs/discoveries/ANIMAL_RIG_MOTION.md: 1스터드 ≈ 0.28m
+
+# 종류별 예산(폴리곤=삼각형). Monsters/Animals 는 지시서 숫자(1~3천), 나머지는 임시 기준(보고용)
+BUDGET = {
+    "Animals": {"tris": 3000, "tex": 1024, "bones": 50, "sure": True},
+    "Monsters": {"tris": 3000, "tex": 2048, "bones": 50, "sure": True},
+    "People": {"tris": 8000, "tex": 1024, "bones": 60, "sure": False},
+    "Naval": {"tris": 20000, "tex": 2048, "bones": 0, "sure": False},
+    "Relics": {"tris": 1500, "tex": 512, "bones": 0, "sure": False},
+    "Cargo": {"tris": 1500, "tex": 512, "bones": 0, "sure": False},
+    "Town": {"tris": 12000, "tex": 1024, "bones": 0, "sure": False},
+    "Terrain": {"tris": 20000, "tex": 2048, "bones": 0, "sure": False},
+}
+DEFAULT_BUDGET = {"tris": 10000, "tex": 1024, "bones": 50, "sure": False}
+
+# 표준 뼈(ANIMAL_RIG_MOTION 1절) — DevChecks.luau RIG_NEED 와 같은 목록
+RIG_NEED = {
+    "QUAD": ["Root", "Hips", "Spine1", "Neck1", "Head", "FrontLeg_L", "FrontLeg_R", "BackLeg_L", "BackLeg_R"],
+    "BIRD": ["Root", "Hips", "Spine1", "Neck1", "Head", "Beak", "Wing_L", "Wing_R", "Leg_L", "Leg_R"],
+    "SWIM": ["Root", "Body1", "Head", "Tail1", "TailFin"],
+    "SERPENT": ["Root", "Body1", "Body6", "Body12", "Neck", "Head", "Jaw"],
+    "ARTHRO": ["Root", "Thorax", "Head", "Abdomen1", "Leg1_L", "Leg1_R"],
+    "PRIMATE": ["LowerTorso", "UpperTorso", "Head", "LeftUpperArm", "RightUpperArm", "LeftUpperLeg", "RightUpperLeg"],
+}
+ANIM_NEED = ["Idle", "Walk", "Attack", "Hit", "Death"]
+
+COMP = {5120: ("b", 1), 5121: ("B", 1), 5122: ("h", 2), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}
+NP = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
+NCOMP = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT2": 4, "MAT3": 9, "MAT4": 16}
+
+
+# ───────────────────────── 읽기·쓰기 ─────────────────────────
+class Glb:
+    def __init__(self, raw: bytes):
+        if raw[:4] != b"glTF":
+            raise ValueError("GLB 머리(glTF) 아님")
+        total = struct.unpack("<I", raw[8:12])[0]
+        off, self.json, self.bin = 12, None, b""
+        while off < min(total, len(raw)):
+            ln, typ = struct.unpack("<II", raw[off:off + 8])
+            data = raw[off + 8:off + 8 + ln]
+            if typ == 0x4E4F534A:
+                self.json = json.loads(data.decode("utf-8").rstrip(" \0"))
+            elif typ == 0x004E4942:
+                self.bin = bytes(data)
+            off += 8 + ln
+        if self.json is None:
+            raise ValueError("JSON 덩어리 없음")
+        self.j = self.json
+
+    @classmethod
+    def load(cls, path):
+        return cls(open(path, "rb").read())
+
+    def view_bytes(self, vi):
+        v = self.j["bufferViews"][vi]
+        o = v.get("byteOffset", 0)
+        return self.bin[o:o + v["byteLength"]]
+
+    def accessor(self, ai):
+        a = self.j["accessors"][ai]
+        n, comps = a["count"], NCOMP[a["type"]]
+        dt = np.dtype(NP[a["componentType"]])
+        if "bufferView" not in a:
+            out = np.zeros((n, comps), dtype=np.float32)
+        else:
+            v = self.j["bufferViews"][a["bufferView"]]
+            base = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+            stride = v.get("byteStride") or dt.itemsize * comps
+            if stride == dt.itemsize * comps:
+                out = np.frombuffer(self.bin, dtype=dt, count=n * comps, offset=base).reshape(n, comps)
+            else:
+                rows = [np.frombuffer(self.bin, dtype=dt, count=comps, offset=base + i * stride) for i in range(n)]
+                out = np.array(rows).reshape(n, comps)
+        out = out.astype(np.float64)
+        if a.get("normalized"):
+            mx = {5120: 127, 5121: 255, 5122: 32767, 5123: 65535}.get(a["componentType"], 1)
+            out = np.maximum(out / mx, -1.0)
+        return out if comps > 1 else out[:, 0]
+
+    def to_bytes(self):
+        js = json.dumps(self.j, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        js += b" " * ((4 - len(js) % 4) % 4)
+        bn = self.bin + b"\0" * ((4 - len(self.bin) % 4) % 4)
+        if self.j.get("buffers"):
+            self.j["buffers"][0]["byteLength"] = len(self.bin)
+            js = json.dumps(self.j, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            js += b" " * ((4 - len(js) % 4) % 4)
+        body = struct.pack("<II", len(js), 0x4E4F534A) + js
+        if bn:
+            body += struct.pack("<II", len(bn), 0x004E4942) + bn
+        return b"glTF" + struct.pack("<II", 2, 12 + len(body)) + body
+
+    def repack(self, replace=None):
+        """bufferView 내용을 바꾸고(replace={view: bytes}) BIN 을 다시 이어 붙인다(4바이트 정렬)."""
+        replace = replace or {}
+        out = bytearray()
+        for i, v in enumerate(self.j.get("bufferViews", [])):
+            data = replace.get(i, self.view_bytes(i))
+            while len(out) % 4:
+                out += b"\0"
+            v["byteOffset"] = len(out)
+            v["byteLength"] = len(data)
+            v["buffer"] = 0
+            out += data
+        self.bin = bytes(out)
+        if self.j.get("buffers"):
+            self.j["buffers"] = [{"byteLength": len(self.bin)}]
+
+    def add_view(self, data: bytes, target=None):
+        while len(self.bin) % 4:
+            self.bin += b"\0"
+        v = {"buffer": 0, "byteOffset": len(self.bin), "byteLength": len(data)}
+        if target:
+            v["target"] = target
+        self.bin += data
+        self.j.setdefault("bufferViews", []).append(v)
+        if not self.j.get("buffers"):
+            self.j["buffers"] = [{"byteLength": 0}]
+        self.j["buffers"][0]["byteLength"] = len(self.bin)
+        return len(self.j["bufferViews"]) - 1
+
+    def add_accessor(self, arr, comp, typ, target=None, minmax=False):
+        arr = np.ascontiguousarray(arr.astype(np.dtype(NP[comp])))
+        vi = self.add_view(arr.tobytes(), target)
+        a = {"bufferView": vi, "componentType": comp, "count": int(arr.shape[0]), "type": typ}
+        if minmax:
+            flat = arr.reshape(arr.shape[0], -1)
+            a["min"] = [float(x) for x in flat.min(axis=0)]
+            a["max"] = [float(x) for x in flat.max(axis=0)]
+        self.j.setdefault("accessors", []).append(a)
+        return len(self.j["accessors"]) - 1
+
+
+# ───────────────────────── 수학 ─────────────────────────
+def quat_mat(q):
+    x, y, z, w = q
+    return np.array([
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ])
+
+
+def trs(t=None, r=None, s=None):
+    m = np.eye(4)
+    rot = quat_mat(r if r is not None else (0, 0, 0, 1))
+    sc = np.array(s if s is not None else (1, 1, 1), dtype=float)
+    m[:3, :3] = rot * sc
+    m[:3, 3] = t if t is not None else (0, 0, 0)
+    return m
+
+
+def node_local(n, pose=None):
+    if pose is not None:
+        return trs(pose.get("translation", n.get("translation")), pose.get("rotation", n.get("rotation")), pose.get("scale", n.get("scale")))
+    if "matrix" in n:
+        return np.array(n["matrix"], dtype=float).reshape(4, 4).T
+    return trs(n.get("translation"), n.get("rotation"), n.get("scale"))
+
+
+def slerp(a, b, t):
+    a, b = np.array(a, float), np.array(b, float)
+    d = float(np.dot(a, b))
+    if d < 0:
+        b, d = -b, -d
+    if d > 0.9995:
+        r = a + t * (b - a)
+        return r / np.linalg.norm(r)
+    th = math.acos(d)
+    return (math.sin((1 - t) * th) * a + math.sin(t * th) * b) / math.sin(th)
+
+
+class Scene:
+    def __init__(self, g: Glb):
+        self.g = g
+        j = g.j
+        self.nodes = j.get("nodes", [])
+        self.parent = {}
+        for i, n in enumerate(self.nodes):
+            for c in n.get("children", []):
+                self.parent[c] = i
+        sc = j.get("scenes", [{}])[j.get("scene", 0)] if j.get("scenes") else {"nodes": [i for i in range(len(self.nodes)) if i not in self.parent]}
+        self.roots = sc.get("nodes", [])
+
+    def world(self, pose=None):
+        W = {}
+
+        def walk(i, pm):
+            p = pose.get(i) if pose else None
+            m = pm @ node_local(self.nodes[i], p)
+            W[i] = m
+            for c in self.nodes[i].get("children", []):
+                walk(c, m)
+        for r in self.roots:
+            walk(r, np.eye(4))
+        return W
+
+    def sample(self, anim, t):
+        """애니메이션 시각 t 의 노드별 TRS."""
+        pose = {}
+        for ch in anim.get("channels", []):
+            tgt = ch["target"]
+            if "node" not in tgt or tgt.get("path") not in ("translation", "rotation", "scale"):
+                continue
+            s = anim["samplers"][ch["sampler"]]
+            times = self.g.accessor(s["input"])
+            vals = self.g.accessor(s["output"])
+            if s.get("interpolation") == "CUBICSPLINE":
+                vals = vals[1::3]
+            if len(times) == 0:
+                continue
+            k = int(np.searchsorted(times, t, side="right")) - 1
+            if k < 0:
+                v = vals[0]
+            elif k >= len(times) - 1:
+                v = vals[-1]
+            else:
+                f = (t - times[k]) / max(1e-9, times[k + 1] - times[k])
+                if s.get("interpolation") == "STEP":
+                    v = vals[k]
+                elif tgt["path"] == "rotation":
+                    v = slerp(vals[k], vals[k + 1], f)
+                else:
+                    v = vals[k] + (vals[k + 1] - vals[k]) * f
+            pose.setdefault(tgt["node"], {})[tgt["path"]] = list(np.atleast_1d(v))
+        return pose
+
+    def duration(self, anim):
+        d = 0.0
+        for s in anim.get("samplers", []):
+            a = self.g.j["accessors"][s["input"]]
+            if a.get("max"):
+                d = max(d, float(a["max"][0]))
+            else:
+                d = max(d, float(self.g.accessor(s["input"]).max()))
+        return d
+
+
+# ───────────────────────── 검사 ─────────────────────────
+def mesh_world_geometry(g: Glb, sc: Scene):
+    """모든 삼각형을 월드 좌표로(뼈 있는 메쉬는 기본 자세로)."""
+    W = sc.world()
+    verts, faces, prims = [], [], []
+    base = 0
+    for ni, n in enumerate(sc.nodes):
+        if "mesh" not in n or ni not in W:
+            continue
+        m = W[ni]
+        for pi, p in enumerate(g.j["meshes"][n["mesh"]].get("primitives", [])):
+            if p.get("mode", 4) != 4 or "POSITION" not in p.get("attributes", {}):
+                continue
+            pos = g.accessor(p["attributes"]["POSITION"])
+            idx = g.accessor(p["indices"]).astype(np.int64) if "indices" in p else np.arange(len(pos))
+            tri = idx[: len(idx) // 3 * 3].reshape(-1, 3)
+            wp = (np.c_[pos, np.ones(len(pos))] @ m.T)[:, :3]
+            verts.append(wp)
+            faces.append(tri + base)
+            prims.append({"node": ni, "mesh": n["mesh"], "prim": pi, "count": len(tri), "skinned": "JOINTS_0" in p["attributes"], "p": p})
+            base += len(pos)
+    if not verts:
+        return np.zeros((0, 3)), np.zeros((0, 3), dtype=np.int64), prims
+    return np.vstack(verts), np.vstack(faces), prims
+
+
+def mesh_faults(V, F):
+    out = {}
+    if len(F) == 0:
+        return {"tris": 0}
+    a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    cross = np.cross(b - a, c - a)
+    area = np.linalg.norm(cross, axis=1) * 0.5
+    scale = max(1e-9, float(np.linalg.norm(V.max(0) - V.min(0))))
+    out["degenerate"] = int((area < (scale * 1e-5) ** 2).sum())
+    # 같은 자리 점 묶기(용접): 크기의 1e-5 격자
+    q = np.round(V / (scale * 1e-5)).astype(np.int64)
+    _, weld = np.unique(q, axis=0, return_inverse=True)
+    weld = weld.reshape(-1)
+    out["dupVerts"] = int(len(V) - weld.max() - 1) if len(V) else 0
+    WF = weld[F]
+    # 가장자리(구멍): 한 삼각형에만 쓰인 변
+    e = np.sort(np.vstack([WF[:, [0, 1]], WF[:, [1, 2]], WF[:, [2, 0]]]), axis=1)
+    _, cnt = np.unique(e, axis=0, return_counts=True)
+    out["openEdges"] = int((cnt == 1).sum())
+    out["nonManifold"] = int((cnt > 2).sum())
+    # 뒤집힌 면: 이웃과 방향이 반대인 변(같은 변을 같은 방향으로 두 번 쓰면 한쪽이 뒤집힘)
+    de = np.vstack([WF[:, [0, 1]], WF[:, [1, 2]], WF[:, [2, 0]]])
+    _, dcnt = np.unique(de, axis=0, return_counts=True)
+    out["flippedEdges"] = int((dcnt > 1).sum())
+    # 떠 있는 조각: 용접된 점으로 이은 덩어리
+    parent = np.arange(weld.max() + 1)
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for t in WF:
+        r0, r1, r2 = find(t[0]), find(t[1]), find(t[2])
+        parent[r1] = r0
+        parent[find(r2)] = r0
+    roots = np.array([find(x) for x in WF[:, 0]])
+    ids, sizes = np.unique(roots, return_counts=True)
+    out["pieces"] = int(len(ids))
+    main = ids[np.argmax(sizes)]
+    lo, hi = V.min(0), V.max(0)
+    tiny_far = 0
+    for rid, sz in zip(ids, sizes):
+        if rid == main or sz > max(4, len(F) * 0.01):
+            continue
+        cen = V[F[roots == rid].reshape(-1)].mean(0)
+        mv = V[F[roots == main].reshape(-1)]
+        gap = float(np.min(np.linalg.norm(mv - cen, axis=1)))
+        if gap > scale * 0.05:
+            tiny_far += 1
+    out["floatingBits"] = tiny_far
+    return out
+
+
+def textures(g: Glb):
+    out = []
+    try:
+        from PIL import Image
+    except ImportError:
+        return out
+    sys.path.insert(0, HERE)
+    try:
+        from asset_color_check import color_problem
+    except Exception:
+        color_problem = None
+    for i, im in enumerate(g.j.get("images", [])):
+        if "bufferView" not in im:
+            out.append({"i": i, "name": im.get("name") or im.get("uri"), "external": True})
+            continue
+        data = g.view_bytes(im["bufferView"])
+        rec = {"i": i, "name": im.get("name") or f"image{i}", "bytes": len(data), "mime": im.get("mimeType")}
+        try:
+            pic = Image.open(io.BytesIO(data))
+            rec["w"], rec["h"], rec["mode"] = pic.size[0], pic.size[1], pic.mode
+            small = pic.convert("RGB").resize((64, 64))
+            px = np.asarray(small, dtype=np.float64) / 255.0
+            rec["bright"] = round(float(px.mean()), 3)
+            mx, mn = px.max(axis=2), px.min(axis=2)
+            rec["sat"] = round(float(((mx - mn) / np.maximum(mx, 1e-6)).mean()), 3)
+            rec["palette"] = pic.mode == "P"
+            if color_problem:
+                tmp = os.path.join(os.environ.get("TMPDIR", "/tmp"), f"_glbtex_{os.getpid()}_{i}.png")
+                pic.save(tmp)
+                try:
+                    rec["colorProblem"] = color_problem(tmp)
+                except Exception:
+                    rec["colorProblem"] = None
+                finally:
+                    os.remove(tmp)
+        except Exception as e:
+            rec["error"] = str(e)[:80]
+        out.append(rec)
+    return out
+
+
+def bone_names_info(g: Glb, sc: Scene):
+    skins = g.j.get("skins", [])
+    joints = sorted({j for s in skins for j in s.get("joints", [])})
+    names = [sc.nodes[j].get("name", f"node{j}") for j in joints]
+    has = set()
+    for n in names:
+        has.add(n)
+        m = re.match(r"^([A-Za-z]+\d*_[LR])", n) or re.match(r"^([A-Za-z]+\d*)", n)
+        if m:
+            has.add(m.group(1))
+    kind = "?"
+    if "LowerTorso" in has or "UpperTorso" in has:
+        kind = "PRIMATE"
+    elif "Body12" in has or "Body8" in has:
+        kind = "SERPENT"
+    elif "TailFin" in has or "Fin_Dorsal" in has:
+        kind = "SWIM"
+    elif "Thorax" in has:
+        kind = "ARTHRO"
+    elif "Beak" in has or "Wing_L" in has:
+        kind = "BIRD"
+    elif "FrontLeg_L" in has or "BackLeg_L" in has:
+        kind = "QUAD"
+    miss = [b for b in RIG_NEED.get(kind, []) if b not in has]
+    return joints, names, kind, miss
+
+
+def skin_weights(g: Glb, prims):
+    unbound, over4, total = 0, 0, 0
+    for pr in prims:
+        a = pr["p"]["attributes"]
+        if "WEIGHTS_0" not in a:
+            continue
+        w = g.accessor(a["WEIGHTS_0"])
+        total += len(w)
+        s = w.sum(axis=1)
+        unbound += int((s < 1e-4).sum())
+        if "WEIGHTS_1" in a:
+            w1 = g.accessor(a["WEIGHTS_1"])
+            over4 += int(((w1 > 1e-4).sum(axis=1) > 0).sum())
+    return {"weightedVerts": total, "unbound": unbound, "over4": over4}
+
+
+def find_bone(sc, joints, *pats):
+    for j in joints:
+        n = sc.nodes[j].get("name", "").lower()
+        if any(re.search(p, n) for p in pats):
+            return j
+    return None
+
+
+def anim_checks(g: Glb, sc: Scene, joints):
+    res = []
+    anims = g.j.get("animations", [])
+    std = {k: [a.get("name", f"anim{i}") for i, a in enumerate(anims) if k.lower() in a.get("name", "").lower()] for k in ANIM_NEED}
+    # 팔다리 사슬(위→아래→끝): 아래 뼈 이름에 lower/knee/elbow/forearm/calf/shin 이 들어간 것
+    chains = []
+    jset = set(joints)
+    for j in joints:
+        n = sc.nodes[j].get("name", "").lower()
+        if re.search(r"lower|knee|elbow|forearm|calf|shin", n) and sc.parent.get(j) in jset:
+            kids = [c for c in sc.nodes[j].get("children", []) if c in jset]
+            if kids:
+                chains.append((sc.parent[j], j, kids[0], sc.nodes[j].get("name", "")))
+    for i, a in enumerate(anims):
+        name = a.get("name", f"anim{i}")
+        dur = sc.duration(a)
+        rec = {"name": name, "dur": round(dur, 2)}
+        steps = max(8, min(60, int(dur * 30)))
+        ts = np.linspace(0, dur, steps) if dur > 0 else np.array([0.0])
+        worlds = [sc.world(sc.sample(a, float(t))) for t in ts]
+        # 공격 예고: 가장 빨리 움직이는 순간이 0.45초 뒤에 와야 한다(지시서 2절)
+        if re.search(r"attack|bite|claw|charge|peck|whip|spit|sting|pinch|chop|slice|stab|punch|kick", name.lower()) and len(ts) > 2:
+            ends = [j for j in joints if not any(c in jset for c in sc.nodes[j].get("children", []))] or joints
+            P = np.array([[w[j][:3, 3] for j in ends if j in w] for w in worlds])
+            if P.size:
+                speed = np.linalg.norm(np.diff(P, axis=0), axis=2).max(axis=1) / max(1e-6, ts[1] - ts[0])
+                peak = float(ts[1:][int(np.argmax(speed))])
+                rec["peakAt"] = round(peak, 2)
+                if peak < 0.45:
+                    rec["windupShort"] = True
+        # 관절 반대로 꺾임: 사슬의 굽힘 방향(외적)이 기본 자세와 반대가 되는 프레임 수
+        flips = []
+        rest = sc.world()
+        for (pj, jj, cj, jn) in chains:
+            def bend(w):
+                u = w[jj][:3, 3] - w[pj][:3, 3]
+                v = w[cj][:3, 3] - w[jj][:3, 3]
+                ang = math.degrees(math.acos(max(-1, min(1, float(np.dot(u, v) / max(1e-9, np.linalg.norm(u) * np.linalg.norm(v)))))))
+                return np.cross(u, v), ang
+            axis0, _ = bend(rest)
+            bad = 0
+            for w in worlds:
+                ax, ang = bend(w)
+                if ang > 25 and np.linalg.norm(axis0) > 1e-9 and float(np.dot(ax, axis0)) < 0:
+                    bad += 1
+            if bad > len(worlds) * 0.2:
+                flips.append(jn)
+        if flips:
+            rec["reversed"] = flips[:4]
+        # 걷기 발 미끄럼: 발이 땅에 닿은 동안(가장 낮은 25%) 발 앞뒤 속도가 일정해야 한다 → 흔들림 비율
+        if re.search(r"walk|run|gallop|trot", name.lower()) and len(ts) > 4:
+            feet = [j for j in joints if re.search(r"foot|toe|ankle|paw", sc.nodes[j].get("name", "").lower())][:4]
+            slips, strides = [], []
+            for fj in feet:
+                P = np.array([w[fj][:3, 3] for w in worlds])
+                y = P[:, 1]
+                low = y <= y.min() + (y.max() - y.min()) * 0.25
+                if low.sum() < 3:
+                    continue
+                vz = np.gradient(P[:, 2], ts)
+                vx = np.gradient(P[:, 0], ts)
+                hv = np.hypot(vx, vz)[low]
+                strides.append(float(np.ptp(P[low][:, 2])))
+                if hv.mean() > 1e-6:
+                    slips.append(float(hv.std() / hv.mean()))
+            if slips:
+                rec["slip"] = round(float(np.mean(slips)), 2)
+                if rec["slip"] > 0.6:
+                    rec["sliding"] = True
+            if strides and dur > 0:
+                rec["suggestSpeed"] = round(float(np.mean(strides)) * 2 / dur / STUD_M, 2)
+        res.append(rec)
+    return std, res
+
+
+def inspect(path, kind=None):
+    raw = open(path, "rb").read()
+    g = Glb(raw)
+    sc = Scene(g)
+    kind = kind or guess_kind(path)
+    b = BUDGET.get(kind, DEFAULT_BUDGET)
+    V, F, prims = mesh_world_geometry(g, sc)
+    rep = {"file": os.path.basename(path), "kind": kind, "bytes": len(raw), "tris": int(len(F)), "verts": int(len(V)),
+           "meshes": len(g.j.get("meshes", [])), "materials": len(g.j.get("materials", [])), "fail": [], "warn": []}
+    if len(V):
+        lo, hi = V.min(0), V.max(0)
+        size = hi - lo
+        rep["size_m"] = [round(float(x), 3) for x in size]
+        rep["size_stud_if_m"] = [round(float(x) / STUD_M, 2) for x in size]
+        bottom = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
+        rep["originOff"] = round(float(np.linalg.norm(bottom)) / max(1e-9, float(np.linalg.norm(size))), 3)
+        rep["long"] = "XYZ"[int(np.argmax(size))]
+        rep["longH"] = "X" if size[0] > size[2] * 1.15 else ("Z" if size[2] > size[0] * 1.15 else "=")
+        if rep["originOff"] > 0.15:
+            rep["warn"].append("원점이 발밑 가운데가 아님(fix 로 고침)")
+    rep["faults"] = mesh_faults(V, F)
+    f = rep["faults"]
+    if f.get("floatingBits"):
+        rep["warn"].append(f"떠 있는 작은 조각 {f['floatingBits']}개")
+    if f.get("flippedEdges", 0) > max(3, rep["tris"] * 0.01):
+        rep["warn"].append(f"뒤집힌 면 의심 {f['flippedEdges']}변")
+    if f.get("degenerate", 0) > max(5, rep["tris"] * 0.02):
+        rep["warn"].append(f"찌그러진 면 {f['degenerate']}개")
+    if f.get("dupVerts", 0) > rep["verts"] * 0.5 and rep["verts"] > 100:
+        rep["warn"].append(f"겹친 점 많음 {f['dupVerts']}")
+    # 폴리곤 예산
+    if rep["tris"] > b["tris"] * 3:
+        rep["warn"].append(f"폴리곤 {rep['tris']} > 예산 {b['tris']}×3 (휴대폰판 mobile 권장)")
+    elif rep["tris"] > b["tris"]:
+        rep["warn"].append(f"폴리곤 {rep['tris']} > 예산 {b['tris']}")
+    # 텍스처
+    rep["textures"] = textures(g)
+    texmem = 0
+    for t in rep["textures"]:
+        if t.get("w"):
+            texmem += t["w"] * t["h"] * 4 * 4 // 3
+            if max(t["w"], t["h"]) > b["tex"]:
+                rep["warn"].append(f"텍스처 {t['name']} {t['w']}px > {b['tex']}(fix --tex 로 줄임)")
+            if t.get("palette") or t.get("colorProblem"):
+                # READ_FIRST 3-2절 "텍스처는 풀컬러(256색 금지)". 다만 기존 승인 저폴리(KayKit 등) 단색 아틀라스도 색 수가 적어
+                # 자동 거부하면 정상 업로드를 막는다 → 경고(사람이 원본인지 확인)
+                rep["warn"].append(f"텍스처 {t['name']} 색 수 적음(256색 금지 규칙 확인: {t.get('colorProblem') or '팔레트'})")
+            if t.get("bright", 0.5) < 0.06:
+                rep["warn"].append(f"텍스처 {t['name']} 너무 어두움")
+            if t.get("bright", 0.5) > 0.96 and t.get("sat", 1) < 0.03:
+                rep["warn"].append(f"텍스처 {t['name']} 하얗게 빠짐 의심")
+    rep["texMemMB"] = round(texmem / 1048576, 2)
+    # 색 빠짐: 텍스처 없는 재질이 흰색이면(배 색 흰색 빠짐과 같은 종류)
+    white = []
+    for mi, m in enumerate(g.j.get("materials", [])):
+        pbr = m.get("pbrMetallicRoughness", {})
+        col = pbr.get("baseColorFactor", [1, 1, 1, 1])
+        if "baseColorTexture" not in pbr and min(col[:3]) > 0.97:
+            white.append(m.get("name", f"mat{mi}"))
+    if white and len(white) >= max(1, rep["materials"] // 2):
+        rep["warn"].append(f"색 없는 흰 재질 {len(white)}개({', '.join(white[:4])}) — 원래 색이 빠졌는지 확인")
+    # 리그
+    joints, names, rig, miss = bone_names_info(g, sc)
+    rep["bones"] = len(joints)
+    if joints:
+        rep["rig"] = rig
+        rep["rigMissing"] = miss
+        if len(joints) > (b["bones"] or 50):
+            rep["warn"].append(f"뼈 {len(joints)}개 > {b['bones'] or 50}")
+        if rig == "?":
+            rep["warn"].append("뼈 이름이 표준이 아님(rename-bones 로 바꿈)")
+        elif miss:
+            rep["warn"].append(f"표준 뼈 빠짐: {', '.join(miss[:5])}")
+        rep["weights"] = skin_weights(g, prims)
+        if rep["weights"]["unbound"]:
+            rep["fail"].append(f"뼈에 안 묶인 점 {rep['weights']['unbound']}개(움직일 때 그 자리에 남음)")
+        if rep["weights"]["over4"]:
+            rep["warn"].append(f"한 점에 뼈 4개 넘게 묶임 {rep['weights']['over4']}개(Roblox 는 4개까지)")
+    # 애니
+    std, anims = anim_checks(g, sc, joints) if g.j.get("animations") else ({}, [])
+    rep["anims"] = anims
+    rep["animStd"] = {k: v[:3] for k, v in std.items()}
+    if joints and kind in ("Monsters", "Animals"):
+        lack = [k for k, v in std.items() if not v]
+        if lack:
+            rep["warn"].append(f"필수 애니 이름 없음: {', '.join(lack)}")
+    for a in anims:
+        if a.get("windupShort"):
+            rep["warn"].append(f"애니 {a['name']}: 예고 짧음(가장 빠른 순간 {a['peakAt']}초 < 0.45)")
+        if a.get("reversed"):
+            rep["warn"].append(f"애니 {a['name']}: 관절 반대로 꺾임 {', '.join(a['reversed'])}")
+        if a.get("sliding"):
+            rep["warn"].append(f"애니 {a['name']}: 발 미끄럼(흔들림 {a['slip']})")
+    rep["markers"] = "glTF 에는 키프레임 표시(Step·Hit)가 저장되지 않음 → Roblox 애니 편집기에서 넣기"
+    return rep
+
+
+def guess_kind(path):
+    p = path.replace("\\", "/").lower()
+    for k in BUDGET:
+        if f"/{k.lower()}/" in p:
+            return k
+    return None
+
+
+def show(rep):
+    L = [f"## {rep['file']} ({rep.get('kind') or '종류 모름'})",
+         f"- 삼각형 {rep['tris']} · 점 {rep['verts']} · 재질 {rep['materials']} · 텍스처 {len(rep['textures'])}장 {rep['texMemMB']}MB · 뼈 {rep['bones']}",
+         f"- 크기 {rep.get('size_m')}m (스터드 {rep.get('size_stud_if_m')}) · 긴 축 {rep.get('long')} · 원점 치우침 {rep.get('originOff')}",
+         f"- 메쉬: 조각 {rep['faults'].get('pieces')} · 구멍 변 {rep['faults'].get('openEdges')} · 뒤집힘 의심 {rep['faults'].get('flippedEdges')} · 겹친 점 {rep['faults'].get('dupVerts')}"]
+    if rep.get("rig"):
+        L.append(f"- 리그: {rep['rig']} · 빠진 표준 뼈 {rep.get('rigMissing')} · 묶임 {rep.get('weights')}")
+    if rep["anims"]:
+        L.append("- 애니: " + ", ".join(f"{a['name']}({a['dur']}s)" for a in rep["anims"][:12]) + (" …" if len(rep["anims"]) > 12 else ""))
+    for x in rep["fail"]:
+        L.append(f"- ❌ {x}")
+    # 애니 경고는 종류별로 묶어서(95개 애니면 줄이 너무 길다)
+    groups, other = {}, []
+    for x in rep["warn"]:
+        m = re.match(r"애니 (.+?): (예고 짧음|관절 반대로 꺾임|발 미끄럼)", x)
+        if m:
+            groups.setdefault(m.group(2), []).append(m.group(1))
+        else:
+            other.append(x)
+    for x in other:
+        L.append(f"- ⚠️ {x}")
+    for k, names in groups.items():
+        L.append(f"- ⚠️ 애니 {k} {len(names)}개: {', '.join(names[:6])}{' …' if len(names) > 6 else ''}")
+    if not rep["fail"] and not rep["warn"]:
+        L.append("- ✅ 문제 없음")
+    return "\n".join(L)
+
+
+# ───────────────────────── 고치기 ─────────────────────────
+def fix(src, out, kind=None, yaw=0, height=None, tex=None):
+    g = Glb.load(src)
+    sc = Scene(g)
+    V, F, _ = mesh_world_geometry(g, sc)
+    notes = []
+    if len(V):
+        lo, hi = V.min(0), V.max(0)
+        bottom = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
+        s = 1.0
+        if height:
+            s = (float(height) * STUD_M) / max(1e-9, float(hi[1] - lo[1]))
+            notes.append(f"높이 {height}스터드로 ×{s:.3f}")
+        q = [0, math.sin(math.radians(yaw) / 2), 0, math.cos(math.radians(yaw) / 2)]
+        rot = quat_mat(q)
+        t = -(rot @ (bottom * s))
+        wrap = {"name": "MareRoot", "children": list(sc.roots), "translation": [float(x) for x in t], "scale": [s, s, s]}
+        if yaw:
+            wrap["rotation"] = q
+            notes.append(f"정면 {yaw}도 돌림")
+        g.j["nodes"].append(wrap)
+        idx = len(g.j["nodes"]) - 1
+        scn = g.j.setdefault("scenes", [{"nodes": list(sc.roots)}])[g.j.get("scene", 0)]
+        scn["nodes"] = [idx]
+        notes.append("원점 → 발밑 가운데")
+    if tex:
+        from PIL import Image
+        rep = {}
+        for im in g.j.get("images", []):
+            if "bufferView" not in im:
+                continue
+            pic = Image.open(io.BytesIO(g.view_bytes(im["bufferView"])))
+            if max(pic.size) > tex:
+                k = tex / max(pic.size)
+                pic = pic.resize((max(1, int(pic.size[0] * k)), max(1, int(pic.size[1] * k))), Image.LANCZOS)
+                buf = io.BytesIO()
+                if im.get("mimeType") == "image/jpeg":
+                    pic.convert("RGB").save(buf, "JPEG", quality=90)
+                else:
+                    pic.save(buf, "PNG", optimize=True)
+                rep[im["bufferView"]] = buf.getvalue()
+        if rep:
+            g.repack(rep)
+            notes.append(f"텍스처 {len(rep)}장 {tex}px 이하로")
+    open(out, "wb").write(g.to_bytes())
+    return notes
+
+
+def mobile(src, out, ratio=0.5):
+    """뼈 없는 메쉬: 격자로 점을 묶어 폴리곤을 줄인다(첫 점의 UV·법선 유지)."""
+    g = Glb.load(src)
+    notes, before, after = [], 0, 0
+    for mi, mesh in enumerate(g.j.get("meshes", [])):
+        for pi, p in enumerate(mesh.get("primitives", [])):
+            a = p.get("attributes", {})
+            if p.get("mode", 4) != 4 or "POSITION" not in a or "JOINTS_0" in a or "indices" not in p or p.get("targets"):
+                continue
+            pos = g.accessor(a["POSITION"])
+            tri = g.accessor(p["indices"]).astype(np.int64).reshape(-1, 3)
+            before += len(tri)
+            if len(tri) < 150:  # 작은 부품은 그대로(돛줄·장식이 사라지지 않게)
+                after += len(tri)
+                continue
+            size = float(np.linalg.norm(pos.max(0) - pos.min(0))) or 1.0
+            cell, best = size / 400.0, None
+            for _ in range(16):
+                key = np.floor(pos / cell).astype(np.int64)
+                _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+                inv = inv.reshape(-1)
+                nt = inv[tri]
+                keep = (nt[:, 0] != nt[:, 1]) & (nt[:, 1] != nt[:, 2]) & (nt[:, 0] != nt[:, 2])
+                best = (first, inv, nt[keep])
+                # 너무 거칠게 묶지 않는다: 격자 칸이 부품 크기의 1/30 을 넘지 않게
+                if keep.sum() <= len(tri) * ratio or cell * 1.3 > size / 30:
+                    break
+                cell *= 1.3
+            first, inv, nt = best
+            new_attrs = {}
+            for k, ai in a.items():
+                arr = g.accessor(ai)
+                acc = g.j["accessors"][ai]
+                comp = acc["componentType"]
+                if k in ("POSITION", "NORMAL"):
+                    # 묶인 점들의 평균 자리(첫 점만 쓰면 면이 구겨진다)
+                    a2 = arr.reshape(len(arr), -1)
+                    acc_sum = np.zeros((len(first), a2.shape[1]))
+                    np.add.at(acc_sum, inv, a2)
+                    cnt = np.bincount(inv, minlength=len(first)).reshape(-1, 1)
+                    sub = acc_sum / np.maximum(cnt, 1)
+                    if k == "NORMAL":
+                        sub = sub / np.maximum(np.linalg.norm(sub, axis=1, keepdims=True), 1e-9)
+                else:
+                    sub = arr[first]
+                if acc.get("normalized") and comp != 5126:
+                    mx = {5120: 127, 5121: 255, 5122: 32767, 5123: 65535}[comp]
+                    sub = np.round(sub * mx)
+                sub = sub.reshape(len(first), -1)
+                na = g.add_accessor(sub, comp, acc["type"], 34962, minmax=(k == "POSITION"))
+                if acc.get("normalized"):
+                    g.j["accessors"][na]["normalized"] = True
+                new_attrs[k] = na
+            comp = 5125 if len(first) > 65535 else 5123
+            ia = g.add_accessor(nt.reshape(-1, 1), comp, "SCALAR", 34963)
+            p["attributes"] = new_attrs
+            p["indices"] = ia
+            after += len(nt)
+    g.repack()  # 안 쓰게 된 옛 데이터도 일단 유지(안전) — 크기보다 정확성 우선
+    open(out, "wb").write(g.to_bytes())
+    if before:
+        notes.append(f"삼각형 {before} → {after} ({after / before:.0%})")
+    else:
+        notes.append("줄일 수 있는 뼈 없는 메쉬 없음")
+    return notes
+
+
+# KayKit·Mixamo → R15, Kenney·Quaternius 동물 → 표준(ANIMAL_RIG_MOTION)
+R15_MAP = {
+    "hips": "LowerTorso", "pelvis": "LowerTorso", "spine2": "UpperTorso", "chest": "UpperTorso", "spine": "Waist", "head": "Head", "neck": "Neck",
+    "upperarm.l": "LeftUpperArm", "lowerarm.l": "LeftLowerArm", "hand.l": "LeftHand", "upperarm.r": "RightUpperArm", "lowerarm.r": "RightLowerArm", "hand.r": "RightHand",
+    "upperleg.l": "LeftUpperLeg", "lowerleg.l": "LeftLowerLeg", "foot.l": "LeftFoot", "upperleg.r": "RightUpperLeg", "lowerleg.r": "RightLowerLeg", "foot.r": "RightFoot",
+    "leftarm": "LeftUpperArm", "leftforearm": "LeftLowerArm", "lefthand": "LeftHand", "rightarm": "RightUpperArm", "rightforearm": "RightLowerArm", "righthand": "RightHand",
+    "leftupleg": "LeftUpperLeg", "leftleg": "LeftLowerLeg", "leftfoot": "LeftFoot", "rightupleg": "RightUpperLeg", "rightleg": "RightLowerLeg", "rightfoot": "RightFoot",
+}
+ANIMAL_MAP = {
+    "root": "Root", "hips": "Hips", "pelvis": "Hips", "body": "Spine1", "spine": "Spine1", "spine1": "Spine1", "spine2": "Spine2", "spine3": "Spine3",
+    "neck": "Neck1", "head": "Head", "jaw": "Jaw", "tail": "Tail1",
+    "leg-front-left": "FrontLeg_L", "leg-front-right": "FrontLeg_R", "leg-back-left": "BackLeg_L", "leg-back-right": "BackLeg_R",
+    "frontleg.l": "FrontLeg_L", "frontleg.r": "FrontLeg_R", "backleg.l": "BackLeg_L", "backleg.r": "BackLeg_R",
+}
+
+
+def norm_name(n):
+    n = re.sub(r"^(mixamorig\d*[:_]|armature[|_]|def[-_]|bip\d*[ _])", "", n.strip(), flags=re.I)
+    n = re.sub(r"[ _]?(left)$", ".l", n, flags=re.I)
+    n = re.sub(r"[ _]?(right)$", ".r", n, flags=re.I)
+    n = re.sub(r"[._](l|L)$", ".l", n)
+    n = re.sub(r"[._](r|R)$", ".r", n)
+    return n.lower()
+
+
+def rename_bones(src, out, to="r15"):
+    g = Glb.load(src)
+    table = R15_MAP if to == "r15" else ANIMAL_MAP
+    joints = sorted({j for s in g.j.get("skins", []) for j in s.get("joints", [])}) or range(len(g.j.get("nodes", [])))
+    done, left = [], []
+    used = set()
+    for j in joints:
+        n = g.j["nodes"][j]
+        old = n.get("name", "")
+        key = norm_name(old)
+        new = table.get(old.strip().lower()) or table.get(key)
+        # 숫자 꼬리(spine.001 → spine)
+        if not new:
+            new = table.get(re.sub(r"[.\-_]?0*\d+$", "", key))
+        if new and new not in used:
+            n.setdefault("extras", {})["originalName"] = old
+            n["name"] = new
+            used.add(new)
+            done.append(f"{old}→{new}")
+        else:
+            left.append(old)
+    open(out, "wb").write(g.to_bytes())
+    return done, left
+
+
+def budget(paths):
+    rows = {}
+    files = []
+    for p in paths:
+        if os.path.isdir(p):
+            for r, _, fs in os.walk(p):
+                files += [os.path.join(r, f) for f in fs if f.endswith(".glb")]
+        elif p.endswith(".glb"):
+            files.append(p)
+    for f in sorted(files):
+        try:
+            g = Glb.load(f)
+            sc = Scene(g)
+            V, F, _ = mesh_world_geometry(g, sc)
+            tex = sum(t.get("w", 0) * t.get("h", 0) * 4 * 4 // 3 for t in textures(g))
+        except Exception as e:
+            print(f"⚠️ {f}: {e}")
+            continue
+        k = guess_kind(f) or "기타"
+        r = rows.setdefault(k, {"n": 0, "tris": 0, "tex": 0, "over": [], "axis": {}})
+        if len(V):
+            sz = V.max(0) - V.min(0)
+            ax = "X" if sz[0] > sz[2] * 1.15 else ("Z" if sz[2] > sz[0] * 1.15 else "=")
+            r["axis"].setdefault(ax, []).append(os.path.basename(f))
+        r["n"] += 1
+        r["tris"] += len(F)
+        r["tex"] += tex
+        b = BUDGET.get(k, DEFAULT_BUDGET)
+        if len(F) > b["tris"]:
+            r["over"].append(f"{os.path.basename(f)}({len(F)})")
+    L = ["| 종류 | 모델 | 삼각형 합 | 평균 | 텍스처 MB | 예산 넘는 모델 | 예산(삼각형) |", "|---|---|---|---|---|---|---|"]
+    for k, r in sorted(rows.items()):
+        b = BUDGET.get(k, DEFAULT_BUDGET)
+        L.append(f"| {k} | {r['n']} | {r['tris']} | {r['tris'] // max(1, r['n'])} | {r['tex'] / 1048576:.1f} | {len(r['over'])} {', '.join(r['over'][:4])} | {b['tris']}{'' if b['sure'] else ' (임시)'} |")
+    # 정면(긴 축) 방향 일관성: 같은 종류 대부분과 다른 모델 → 돌아가 있을 수 있음(fix --yaw 90)
+    L.append("")
+    for k, r in sorted(rows.items()):
+        ax = {a: v for a, v in r["axis"].items() if a != "="}
+        if len(ax) > 1:
+            major = max(ax, key=lambda a: len(ax[a]))
+            minor = [n for a, v in ax.items() if a != major for n in v]
+            L.append(f"- {k}: 긴 축 대부분 {major}({len(ax[major])}) · 다른 방향 {len(minor)}: {', '.join(minor[:8])}{' …' if len(minor) > 8 else ''}")
+    return "\n".join(L)
+
+
+def main(argv):
+    if np is None:
+        print("numpy 필요: pip install numpy")
+        return 2
+    if not argv:
+        print(__doc__)
+        return 2
+    cmd = argv[0]
+    opt = lambda k, d=None: argv[argv.index(k) + 1] if k in argv else d  # noqa: E731
+    if cmd == "inspect":
+        rep = inspect(argv[1], opt("--kind"))
+        print(json.dumps(rep, ensure_ascii=False, indent=1) if "--json" in argv else show(rep))
+        return 1 if rep["fail"] else 0
+    if cmd == "fix":
+        notes = fix(argv[1], opt("-o"), opt("--kind"), int(opt("--yaw", 0)), opt("--height"), int(opt("--tex")) if opt("--tex") else None)
+        print("고침:", ", ".join(notes) or "없음")
+        return 0
+    if cmd == "mobile":
+        print("휴대폰판:", ", ".join(mobile(argv[1], opt("-o"), float(opt("--ratio", 0.5)))))
+        return 0
+    if cmd == "rename-bones":
+        done, left = rename_bones(argv[1], opt("-o"), opt("--to", "r15"))
+        print(f"바꿈 {len(done)}: {', '.join(done[:20])}")
+        print(f"그대로 {len(left)}: {', '.join(left[:20])}")
+        return 0
+    if cmd == "budget":
+        print(budget(argv[1:]))
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
