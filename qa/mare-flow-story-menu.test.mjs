@@ -821,3 +821,18 @@ test('세계 해도 항구명은 우선순위와 겹침 검사를 거치고 전�
     }
   }
 });
+
+
+test('주점 해전 선장 동료 선택판은 좁은 화면에서 열 수를 줄인다', () => {
+  for(const name of ['TavernSectionIndex','NavalBattleSectionIndex']) {
+    const part=game.split('bar.Name = "'+name+'"')[1].split('return bar')[0];
+    assert.ok(part.includes('math.clamp(math.floor((width + 4) / 112), 1, #buttons)'));
+    assert.ok(part.includes('button.Size = UDim2.new(1 / cols, -4, 0, 48)'));
+  }
+  assert.ok(game.includes('math.clamp(math.floor((width + 4) / 100), 1, 3)'));
+  assert.ok(game.includes('math.clamp(math.floor((width + 4) / 132), 1, 6)'));
+  for(const w of [120,160,220,280,320,375,440,640,832,1024]) for(const [n,min] of [[3,112],[3,100],[6,132]]) {
+    const cols=Math.max(1,Math.min(n,Math.floor((w+4)/min)));
+    assert.ok(w/cols-4>=44);
+  }
+});
