@@ -137,3 +137,16 @@ test('선택 후보 검토 증빙: 전후 12각도 이미지·검토판·미승�
   assert.match(rd('tools/devloop/glb_preview.py'), /from studio_report import review_sheet/);
   assert.match(rd('tools/devloop/register_asset.py'), /MODEL_REFINEMENT_VISUAL_FIT_REVIEW_REQUIRED/);
 });
+
+
+test('강화 모델 사진 검토: 개별 답과 증빙 해시 요구, 일괄 승인 및 변조 거부', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
+  const r=spawnSync('python3',['-c',
+    'import sys,tempfile,pathlib,hashlib,json; sys.path.insert(0,"tools/devloop"); import glb_preview as g,review_answer as a; from PIL import Image\n'+
+    'with tempfile.TemporaryDirectory() as d:\n'+
+    ' p=pathlib.Path(d)/"model.glb"; p.write_bytes(b"fixture"); h=hashlib.sha256(p.read_bytes()).hexdigest(); s="a"*64; folder=pathlib.Path(str(p)+".review"); im=Image.new("RGBA",(32,32),(120,80,50,255)); e=g.write_quality_review(folder,[im]*12,[im]*12,s,h); e["folder"]=folder.name\n'+
+    ' report={"decision":"NUMERIC_CANDIDATE_ONLY","selected":h,"sourceSha256":s,"reviewEvidence":e}; proof={"sourceSha256":h,"originalFiles":[{"sha256":s}],"visualComparison":{"candidateSha256":h,"sourceSha256":s,"status":"NUMERIC_CANDIDATE_ONLY","reviewEvidence":e}}\n'+
+    ' pathlib.Path(str(p)+".quality.json").write_text(json.dumps(report)); pathlib.Path(str(p)+".license.json").write_text(json.dumps(proof)); args=[str(folder)]; answers=sum([["--answer","compare_"+v["view"]+"=예"] for v in e["views"]],[]); before=(folder/"REVIEW.md").read_bytes()\n'+
+    ' assert a.main(args+["--all-yes"])==1; assert a.main(args+answers[:-2])==1; assert (folder/"REVIEW.md").read_bytes()==before; assert a.main(args+answers)==0; assert (folder/"REVIEW.md").read_text().count("✅ 예")==12\n'+
+    ' photo=folder/e["views"][0]["file"]; photo.write_bytes(b"tampered"); assert a.main(args+answers)==1\n'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
