@@ -71,9 +71,22 @@ return function(D, S)
 		return out
 	end
 
-	local function gainNavalDuty(state, entries, msgs)
+	-- 일반 해전과 보스전의 승리 정산에서만 실행. 출격 당시 직책과 실제 손실을 기준으로 한 번 복구.
+	local function settleNavalDuty(state, pb, msgs)
+		if pb.winner ~= "a" or not pb.duty then return end
 		state.companionDutyXp = state.companionDutyXp or {}
-		for _, info in entries or {} do
+		for _, info in pb.duty.entries do
+			local amount = 0
+			if info.field == "repair" then
+				amount = math.floor(math.max(0, pb.startHull - state.ship.hull) * info.rate)
+				state.ship.hull += amount
+			elseif info.field == "medic" then
+				amount = math.floor(math.max(0, pb.startCrew - state.ship.crew) * info.rate)
+				state.ship.crew += amount
+			end
+			if amount > 0 and msgs then
+				table.insert(msgs, string.format("%s · 패시브 %s +%d", Sp.CompanionById[info.id].name, info.name, amount))
+			end
 			local id = info.id
 			local current = dutyInfo(state, id)
 			if current and current.active then
@@ -603,7 +616,7 @@ return function(D, S)
 		companionLines = companionLines,
 		dutyInfo = dutyInfo,
 		navalDuty = navalDuty,
-		gainNavalDuty = gainNavalDuty,
+		settleNavalDuty = settleNavalDuty,
 		gainSpec = gainSpec,
 		researchAssist = researchAssist,
 		cardsIn = cardsIn,
