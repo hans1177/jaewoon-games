@@ -3924,6 +3924,10 @@ local function call(action, payload)
 			end)
 		end
 	end
+	-- 주점 대화 결과는 기존 인물 대화창에서 직접 확인한다.
+	if result.ok and H.showTavernDialogue and (action == "TavernDrink" or action == "TavernRumor" or action == "TavernStranger" or action == "TavernTalk" or action == "Talk" or action == "TalkChoice") then
+		H.showTavernDialogue(action, result.message)
+	end
 	-- 해전을 했다면 전투 기록을 3D 장면으로 보여 준다
 	if result.ok and (action == "Hunt" or action == "ChallengeBoss" or action == "WarStart" or action == "WarNext" or action == "TavernJob") and view and view.lastBattle and not inField then
         -- [해전 진입] 기존 정본 전투 모듈만 늦게 읽는다. 실패하면 항구 메뉴를 유지한다.
@@ -20497,10 +20501,10 @@ end
 			speakerBar.BackgroundTransparency = 1
 		end
 		corner(speakerBar, 8)
-		local portraitSpec = nil
-		if string.find(spec.speaker, "페드루", 1, true) then
+		local portraitSpec = spec.companionId and COMPANION_PORTRAIT[spec.companionId]
+		if not portraitSpec and string.find(spec.speaker, "페드루", 1, true) then
 			portraitSpec = COMPANION_PORTRAIT.n_portugal
-		elseif view and view.companions and view.companions.list then
+		elseif not portraitSpec and view and view.companions and view.companions.list then
 			for _, member in view.companions.list do
 				if member.name == spec.speaker then
 					portraitSpec = COMPANION_PORTRAIT[member.id]
@@ -20660,6 +20664,16 @@ end
 			end
 			grid.Parent = win
 		end
+		if spec.tavernOptions then
+			for index, label in spec.tavernOptions do
+				local choice = mkButton(win, label, COLORS.paper, UDim2.new(1, 0, 0, 60), function()
+					if dlg ~= layer then return end
+					call("TalkChoice", { index = index })
+				end, true)
+				choice.LayoutOrder = 3
+				choice.TextSize = 20
+			end
+		end
 		local note = mkLabel(win, "", 18, Color3.fromRGB(240, 150, 120), false, 4)
 		local submit
 		local go = mkButton(win, spec.button or "확인", COLORS.gold, UDim2.new(1, 0, 0, 52), function() submit() end, true)
@@ -20704,7 +20718,7 @@ end
 		end
 		go.LayoutOrder = 5
 		go.TextSize = 22
-		if workspace:GetAttribute("QAAutoIntro") then
+		if not spec.tavern and workspace:GetAttribute("QAAutoIntro") then
 			-- Studio 자동 점검: 클릭 좌표가 어긋나도 안내 대화가 스스로 넘어가게 한다
 			task.spawn(function()
 				for _ = 1, 4 do
@@ -20722,6 +20736,20 @@ end
 				end
 			end)
 		end
+	end
+
+	-- [주점 대화] 기존 중앙 인물 대화창·음악·글자 연출을 재사용한다.
+	function H.showTavernDialogue(action, msg)
+		if not view or not view.captain or view.captain.step ~= "done" or sceneHold or inField then return end
+		local talk = (action == "TavernTalk" or action == "Talk" or action == "TalkChoice") and view.talk or nil
+		local speaker = if talk then talk.name else if action == "TavernStranger" then "주점 손님" else "주점 주인"
+		local body = if talk then tostring(talk.line or "") .. "\n\n" .. tostring(talk.note or "") else tostring(msg or "")
+		if talk and talk.question then body ..= "\n\n" .. talk.question end
+		if body == "" then return end
+		openDlg({ speaker = speaker, role = "주점 대화", text = body, music = "music_story_tavern", button = "확인", tavernOptions = talk and talk.options, tavern = true }, function()
+			closeDlg()
+			return true
+		end)
 	end
 
 	-- 화면 왼쪽 선장 초상 칩 (초상화를 받으면 얼굴, 그 전에는 국기). 위쪽 정보창 아래에 둔다.
@@ -20999,7 +21027,7 @@ end
 				call("IntroCompanion", {})
 				return
 			end
-			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern", button = "함께 가자",
+			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern", button = "함께 가자", companionId = who.id,
 				text = string.format("(주점 구석에서 다가온다) 당신이 새로 온 선장이군요. 소문을 들었어요. 대가는 필요 없습니다. 같은 고향 사람끼리, 항해에 보탬이 되고 싶어요. 저를 태워 주시겠어요? (%s)", who.role) },
 				function()
 					local mine = dlg
