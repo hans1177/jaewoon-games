@@ -14121,6 +14121,12 @@ do
 		end
 		if pend.game == "balance" then
 			hint.Text = "추를 누르면 올리거나 뺄 수 있어. 양쪽 무게를 맞춰!"
+			local weightColumns = math.clamp(math.floor((boxWidth - 30) / 68), 1, 5)
+			local weightRows = math.ceil(#pend.weights / weightColumns)
+			local balanceConfirmY = 194 + weightRows * 60 + 8
+			local balanceHeight = math.max(stageHeight, balanceConfirmY + 108)
+			stage.Size = UDim2.new(1, -6, 0, balanceHeight)
+			scroll.CanvasSize = UDim2.fromOffset(0, balanceHeight)
 			local chosen = {}
 			local info = mkLabel(stage, "", 20, INK, true)
 			info.Position = UDim2.fromOffset(0, 27)
@@ -14130,7 +14136,7 @@ do
 			local beam = Instance.new("ImageLabel")
 			beam.Name = "BalanceBeam"
 			beam.AnchorPoint = Vector2.new(0.5, 0.5)
-			beam.Position = UDim2.fromScale(0.5, 0.31)
+			beam.Position = UDim2.new(0.5, 0, 0, 120)
 			beam.Size = UDim2.new(0.9, 0, 0, 74)
 			beam.Image = art("ui_haggle_balance") or ""
 			beam.BackgroundTransparency = 1
@@ -14179,11 +14185,12 @@ do
 				if go then go.Text = if total == pend.target then "균형 확인" else "균형 맞추기" end
 			end
 			for i, weight in pend.weights do
-				local b = mkButton(stage, tostring(weight), COLORS.gold, UDim2.new(0.2, -5, 0, 48), function()
+				local b = mkButton(stage, tostring(weight), COLORS.gold, UDim2.new(1 / weightColumns, -5, 0, 54), function()
 					if finished then return end
 					chosen[i] = not chosen[i]; refresh()
 				end, true)
-				b.Position = UDim2.new((i - 1) * 0.2, 2, 0, 160)
+				b.Position = UDim2.new(((i - 1) % weightColumns) / weightColumns, 2, 0, 194 + math.floor((i - 1) / weightColumns) * 60)
+				b.TextSize = 20
 				weights[i] = b
 			end
 			go = mkButton(stage, "균형 확인", COLORS.green, UDim2.new(1, -12, 0, 52), function()
@@ -14191,7 +14198,7 @@ do
 				for i = 1, #pend.weights do if chosen[i] then table.insert(picks, i) end end
 				finish({ weights = picks })
 			end, true)
-			go.Position = UDim2.fromOffset(6, 220)
+			go.Position = UDim2.fromOffset(6, balanceConfirmY)
 			refresh()
 		elseif pend.game == "cargo" then
 			hint.Text = "화물을 끌어 놓거나 선택 후 칸 터치. 회전·빼기로 빈칸 없이 채워!"
