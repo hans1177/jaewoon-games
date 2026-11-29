@@ -22942,10 +22942,20 @@ end)()
 	who.RichText = true
 	who.ZIndex = 42
 	who.Parent = bubble
+	local textScroll = Instance.new("ScrollingFrame")
+	textScroll.Name = "DialogueText"
+	textScroll.BackgroundTransparency = 1
+	textScroll.BorderSizePixel = 0
+	textScroll.Position = UDim2.fromOffset(0, 22)
+	textScroll.CanvasSize = UDim2.new()
+	textScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	textScroll.ScrollBarThickness = 3
+	textScroll.ZIndex = 42
+	textScroll.Parent = bubble
 	local say = Instance.new("TextLabel")
 	say.Name = "Say"
 	say.BackgroundTransparency = 1
-	say.Position = UDim2.fromOffset(0, 22)
+	say.Position = UDim2.fromOffset(0, 0)
 	say.Font = Enum.Font.Gotham
 	say.TextSize = 16
 	say.TextWrapped = true
@@ -22953,7 +22963,7 @@ end)()
 	say.TextYAlignment = Enum.TextYAlignment.Top
 	say.TextColor3 = Color3.fromRGB(48, 34, 22)
 	say.ZIndex = 42
-	say.Parent = bubble
+	say.Parent = textScroll
 	local hint = Instance.new("TextLabel")
 	hint.Name = "Hint"
 	hint.BackgroundTransparency = 1
@@ -22988,13 +22998,19 @@ end)()
 		local okB, bounds = pcall(function()
 			return TextService:GetTextSize(say.Text, say.TextSize, say.Font, Vector2.new(math.max(1, w - 24), 1000))
 		end)
-		local h = math.max(faceH, (if okB then bounds.Y else 60) + 58)
+		local textH = (if okB then bounds.Y else 60) + 4
+		local available = vp.Y - top - 8
+		local h = math.min(math.max(faceH, textH + 58), math.max(1, available))
+		face.Size = UDim2.fromOffset(math.min(faceW, math.floor(h * 78 / 102)), math.min(faceH, h))
 		root.Position = UDim2.fromOffset(at.X, top)
 		root.Size = UDim2.fromOffset(totalW, h)
 		bubble.Size = UDim2.fromOffset(w, h)
-		say.Size = UDim2.new(1, 0, 1, -38)
-		-- 화면 밖으로 나가는 대사는 표시하지 않는다. 대사 내용 자체는 자르지 않는다.
-		return top + h <= vp.Y - 8
+		textScroll.Size = UDim2.new(1, 0, 1, -38)
+		say.Size = UDim2.new(1, -4, 0, textH)
+		textScroll.CanvasSize = UDim2.fromOffset(0, textH)
+		textScroll.ScrollingEnabled = textH > math.max(0, h - 54)
+		-- 최소 읽기 공간조차 없을 때만 노출을 보류한다.
+		return available >= 76
 	end
 	local function hide()
 		cur.token += 1
@@ -23029,6 +23045,7 @@ end)()
 		who.Text = tostring(comp.name) .. (if comp.role and comp.role ~= "" and not string.match(comp.role, "^%l") then "  <font color=\"#9a7a55\" size=\"12\">" .. tostring(comp.role) .. "</font>" else "")
 			.. "  <font color=\"#b0702a\" size=\"12\">" .. (CAT_TAG[entry.cat] or "") .. "</font>"
 		say.Text = entry.text
+		textScroll.CanvasPosition = Vector2.zero
 		root.Visible = layout()
 		root:SetAttribute("Cat", entry.cat)
 		root:SetAttribute("CompanionId", comp.id)
@@ -23095,6 +23112,7 @@ end)()
 	local function idle()
 		return gui.Enabled and view ~= nil and hud.Visible and not main.Visible and not newGameMode and not inField and not sailingNow
 			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen
+			and not (hud:FindFirstChild("CompanionBubble") and hud.CompanionBubble.Visible)
 			and not player.PlayerGui:FindFirstChild("StoryScene", true)
 	end
 	-- 말하는 중에 큰 창(main)이 열리면 바로 닫는다 (바이브 엔진 ui 검사: Main×CompanionChatter 100% 겹침)
@@ -23132,7 +23150,7 @@ end)()
 			if root.Visible then
 				if nextAt >= 9000 then -- 개발 캡처 중에는 그대로 둔다
 				elseif not idle() then hide()
-				elseif not cur.typing and os.clock() - cur.doneAt > 9 and nextAt < 9000 then hide() end
+				elseif not cur.typing and os.clock() - cur.doneAt > (if textScroll.ScrollingEnabled then 25 else 9) and nextAt < 9000 then hide() end
 			end
 			local portId = view and view.player and view.player.portId
 			local arrived = false
