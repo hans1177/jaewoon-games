@@ -39,7 +39,62 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).rigs() end) return if ok then r else 'RIGS error '..tostring(r)"
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',1,'rigs') end) return if ok then r else 'PAGE rigs error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',2)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',3)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',4)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',5)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',6)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',7)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',8)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',9)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',10)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',11)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',12)"
  },
  {
   "type": "luau",

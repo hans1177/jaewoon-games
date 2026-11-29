@@ -12,6 +12,10 @@
 import json
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))), "tools", "devloop"))
+import studio_pages  # noqa: E402  (v9: 긴 결과는 400자 자름을 피해 나눠 받는다)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.dirname(os.path.dirname(HERE))
@@ -54,7 +58,7 @@ def ship_gallery():
     for idx, chunk in enumerate((names[:half], names[half:]), 1):
         steps = [{"type": "wait", "ms": 35000}, luau(BIND_CAM), luau(WAIT_ASSETS)]
         if idx == 1:
-            steps.append(checked("ships(60)", "SHIPS"))
+            steps += studio_pages.steps("ships", "ships", "60", 18, DC)
         for n in chunk:
             steps.append(checked(f"stageShip('{n}')", "STAGE"))
             steps.append({"type": "wait", "ms": 1500})
@@ -84,7 +88,7 @@ def mob_check():
     start = base[:8]
     steps = list(start)
     # 뼈대 표준(ANIMAL_RIG_MOTION 1·2절): 등록된 몹·동물 모델 전부
-    steps.append(checked("rigs()", "RIGS"))
+    steps += studio_pages.steps("rigs", "rigs", "", 12, DC)
     steps.append(checked("mobs()", "CHECK mobs=FAIL"))
     steps.append(checked("crowd()", "CHECK crowd=FAIL"))
     steps.append(checked("mobTrace(8)", "MOBTRACE"))

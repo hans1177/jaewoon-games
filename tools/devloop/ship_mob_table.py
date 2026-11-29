@@ -18,8 +18,14 @@ SHIP = re.compile(r"(\S+) len=([\d.]+) w=([\d.]+) h=([\d.]+) parts=(\d+) sails=(
 
 def text_of(src):
     if src.isdigit():
-        return subprocess.run(["gh", "run", "view", src, "-R", "hans1177/jaewoon-games", "--log"], capture_output=True, text=True).stdout
-    return open(src, encoding="utf-8").read()
+        t = subprocess.run(["gh", "run", "view", src, "-R", "hans1177/jaewoon-games", "--log"], capture_output=True, text=True).stdout
+    else:
+        t = open(src, encoding="utf-8").read()
+    # (v9) Studio 400자 자름 → DevChecks.page 나눔 장을 이어 붙인다
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import studio_pages
+    return studio_pages.join(t)
 
 
 def parse(text):

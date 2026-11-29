@@ -26,3 +26,15 @@ test('Studio 우편함: 처리 하나만 · 새로 들어온 것 이어서 · �
   assert.match(s, /ship_mob_table\.py/);
   assert.match(s, /model_table\.py/);
 });
+
+test('Studio 400자 자름 피하기: 나눔 장 보내기·잇기 · 모델 크기 튐', () => {
+  const dc = rd('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau');
+  assert.match(dc, /function C\.page\(key: string, page: number, fnName: string\?, \.\.\.\)/);
+  assert.match(dc, /utf8\.offset\(text, 0, i\)/); // 한글 안 깨지게 글자 경계
+  assert.match(rd('tools/devloop/studio_pages.py'), /def join\(text: str\)/);
+  for (const f of ['model_table.py', 'ship_mob_table.py']) assert.match(rd(`tools/devloop/${f}`), /studio_pages\.join/);
+  const audit = rd('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-model-audit.json');
+  assert.match(audit, /page\('models_naval',1,'models'/);
+  assert.match(rd('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-gallery-1.json'), /page\('ships',1,'ships'/);
+  assert.match(rd('tools/devloop/model_table.py'), /크기튐/);
+});

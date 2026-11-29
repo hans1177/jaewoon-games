@@ -645,6 +645,29 @@ function C.crowd()
 		fps, #mobs, mobParts, ships, shipParts, table.concat(bad, ",")))
 end
 
+-- 15) 긴 결과 나눠 보내기 (v9): Studio 실행기는 단계 출력을 약 400자에서 자른다(MODELS 196개 중 25개만 남은 일).
+-- 첫 장에서 결과를 만들어 두고 장마다 360바이트씩 «…» 로 감싸 돌려준다. 한글이 깨지지 않게 글자 경계에서 자른다.
+-- 쓰기: C.page("ships", 1, "ships", 60) → "PAGE ships 1/13 «…»", C.page("ships", 2) … 끝나면 "PAGE ships end"
+C.PAGE = 360
+local pageCache = {}
+function C.page(key: string, page: number, fnName: string?, ...)
+	if page == 1 or pageCache[key] == nil then
+		local f = (C :: any)[fnName or key]
+		local ok, r = pcall(f, ...)
+		pageCache[key] = if ok then tostring(r) else "error " .. tostring(r)
+	end
+	local text = pageCache[key]
+	local n = math.max(1, math.ceil(#text / C.PAGE))
+	if page > n then return string.format("PAGE %s end", key) end
+	local function at(i)
+		if i > #text then return #text + 1 end
+		return utf8.offset(text, 0, i) or i
+	end
+	local a = at((page - 1) * C.PAGE + 1)
+	local b = at(page * C.PAGE + 1) - 1
+	return string.format("PAGE %s %d/%d «%s»", key, page, n, string.sub(text, a, b))
+end
+
 -- 모두
 function C.all(ignore)
 	local out = {}
