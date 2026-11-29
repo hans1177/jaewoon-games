@@ -123,3 +123,17 @@ test('시각 수치 반복: 물체만 비교·암전/잘림/실루엣 손실 방
   assert.match(rd('tools/devloop/glb_preview.py'), /glb_tool\.refine\(src, candidate/);
   assert.match(rd('tools/devloop/glb_preview.py'), /KEEP_ORIGINAL/);
 });
+
+
+test('선택 후보 검토 증빙: 전후 12각도 이미지·검토판·미승인 양식과 해시 유지', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
+  const r=spawnSync('python3',['-c',
+    'import sys,tempfile,pathlib,hashlib; sys.path.insert(0,"tools/devloop"); import glb_preview as g; from PIL import Image\n'+
+    'a=Image.new("RGBA",(32,32),(120,80,50,255)); b=Image.new("RGBA",(32,32),(130,90,60,255))\n'+
+    'with tempfile.TemporaryDirectory() as d:\n'+
+    ' p=pathlib.Path(d)/"review"; e=g.write_quality_review(p,[a]*12,[b]*12,"a"*64,"b"*64); assert len(e["views"])==12 and e["nativeVisualQa"]=="UNVERIFIED"; assert all(hashlib.sha256((p/v["file"]).read_bytes()).hexdigest()==v["sha256"] for v in e["views"]); assert hashlib.sha256((p/"review_sheet.png").read_bytes()).hexdigest()==e["sheetSha256"]; text=(p/"REVIEW.md").read_text(); assert text.count("| compare_")==12 and "✅" not in text; assert len(list(p.glob("compare_*.png")))==12\n'+
+    ' try: g.write_quality_review(p,[a]*12,[b]*12,"a"*64,"b"*64); assert False\n'+
+    ' except FileExistsError: pass\n'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+  assert.match(rd('tools/devloop/glb_preview.py'), /from studio_report import review_sheet/);
+  assert.match(rd('tools/devloop/register_asset.py'), /MODEL_REFINEMENT_VISUAL_FIT_REVIEW_REQUIRED/);
+});
