@@ -1872,26 +1872,28 @@ local function identityLook(raw)
 	if not raw then return nil end
 	return { Enum.Material[raw[1]], Color3.fromRGB(raw[2], raw[3], raw[4]) }
 end
-local function identityStreet()
-	local name = scenePortId and PortIdentity.streetAt(scenePortId, sceneLevel)
+local function identityStreet(level)
+	local name = scenePortId and PortIdentity.streetAt(scenePortId, level or sceneLevel)
 	return name and identityLook(PortIdentity.STREET_LOOK[name])
 end
-local function roadMat()
-	local look = identityStreet()
+local function roadMat(level)
+	level = level or sceneLevel
+	local look = identityStreet(level)
 	if look then return look[1] end
 	-- 발전도별 바닥: 흙 → 자갈 → 포석 → 화강암 → 대리석
-	return if sceneLevel <= 1 then Enum.Material.Sand
-		elseif sceneLevel == 2 then Enum.Material.Pebble
-		elseif sceneLevel == 3 then Enum.Material.Cobblestone
-		elseif sceneLevel == 4 then Enum.Material.Granite
+	return if level <= 1 then Enum.Material.Sand
+		elseif level == 2 then Enum.Material.Pebble
+		elseif level == 3 then Enum.Material.Cobblestone
+		elseif level == 4 then Enum.Material.Granite
 		else Enum.Material.Marble
 end
-local function roadColor(style)
-	local look = identityStreet()
+local function roadColor(style, level)
+	level = level or sceneLevel
+	local look = identityStreet(level)
 	if look then return look[2]:Lerp(style.street, 0.25) end
 	-- [181항구 거리] 원래 발전 단계의 길 재질은 보존하고 항구마다 표면의 지역색만 구분한다.
 	local _, _, streetTone = PortIdentity.appearance(scenePortId, style.walls[1], style.roofs[1], style.street, Color3)
-	if sceneLevel <= 1 then
+	if level <= 1 then
 		return streetTone:Lerp(Color3.fromRGB(176, 146, 104), 0.65)
 	end
 	return streetTone
@@ -5771,62 +5773,87 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			end
 			streetPatches = count
 			folder:SetAttribute("CityRegionalStreetPavingCount", count)
+			folder:SetAttribute("CityRegionalStreetAsset", if pathKind and pathAsset then pathKind .. "/" .. pathAsset
+				else "PORT_IDENTITY_MATERIAL_ONLY")
+			folder:SetAttribute("CityPortVillageStreet", streetName)
+			if folder:GetAttribute("CityRoadVisualLevel") ~= visualLevel then
+				folder:SetAttribute("CityRoadVisualLevel", visualLevel)
+				folder:SetAttribute("PortWeatherInput", nil)
+			end
 		end
 		info.refreshStreetPaving(info.sim)
 	end
-	-- [항구별 가로등] 각 도시의 유형/발전도/모바일 예산을 따른다.
-	-- 종이초롱·석등·모스크 등을 서양 등주로 속이지 않고 정확한 원본이 없으면 보류한다.
-	if lvl >= 2 then
-		local lampStyle = if identity then identity.lamp else "oil_lantern"
-		-- [15항구 전용 등] 등록된 종이초롱·석등·모스크등은 정확한 항구 원본만 사용한다.
-		-- 미등록 원본을 서양 가로등으로 속이지 않으며, 기존 서양 기름등 모델만 재사용한다.
-		local originalLamp = PortScene.cultureSlot(info.portId .. "_street_lamp")
-		local lampAsset = if originalLamp and AssetIds["Town/" .. originalLamp] then originalLamp
-			elseif lampStyle == "oil_lantern" then "kenney_lightpost_01" else nil
-		local lampSpacing = PortIdentity.tier(lvl).lampEvery
-		local lampLimit = math.min(#streetsOuter, if streetTouch then 2 else 4)
-		if lampAsset and AssetIds["Town/" .. lampAsset] then
+	-- [항구별 가로등] 기존 도로 가장자리 슬롯 및 주야 조명 등록 경로 유지.
+	do
+		local lampSlots = {}
+		local previousStamp, pending
+		info.refreshStreetLanterns = function(nextSim)
+			local visualLevel = folder:GetAttribute("CityRoadVisualLevel") or lvl
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			local stamp = tostring(visualLevel) .. ":" .. tostring(settled)
+			if stamp == previousStamp and not pending then return end
+			local initial = previousStamp == nil
+			local character = Players.LocalPlayer and Players.LocalPlayer.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if not initial and not root then pending = true; return end
+			previousStamp, pending = stamp, false
+			local lampStyle = if identity then identity.lamp else "oil_lantern"
+			local originalLamp = PortScene.cultureSlot(info.portId .. "_street_lamp")
+			local lampAsset = if originalLamp and AssetIds["Town/" .. originalLamp] then originalLamp
+				elseif lampStyle == "oil_lantern" then "kenney_lightpost_01" else nil
+			local lampSpacing = PortIdentity.tier(visualLevel).lampEvery
+			local lampLimit = math.min(#streetsOuter, if streetTouch then 2 else 4)
+			streetLanterns = 0
 			for i = 1, lampLimit do
-				if lampSpacing == 0 or (i - 1) % lampSpacing == 0 then
-					local side = if i % 2 == 0 then 1 else -1
-					local lampAt = Vector3.new(streetsOuter[i] + laneWidth * 0.36, 0,
-						side * (LANE_BASE + laneOffset + laneL * 0.5))
+				local old = lampSlots[i]
+				if old and not old.Parent then lampSlots[i], old = nil, nil end
+				local side = if i % 2 == 0 then 1 else -1
+				local lampAt = Vector3.new(streetsOuter[i] + laneWidth * 0.36, 0,
+					side * (LANE_BASE + laneOffset + laneL * 0.5))
+				local desired = visualLevel >= 2 and (lampSpacing == 0 or (i - 1) % lampSpacing == 0)
+					and lampAsset and AssetIds["Town/" .. lampAsset]
+				if old and desired and old:GetAttribute("ImportedAsset") == "Town/" .. lampAsset then
+					-- 같은 원본은 조명과 좌표를 유지.
+				elseif (old or desired) and not initial and (root.Position - lampAt).Magnitude < 30 then
+					pending = true
+				elseif desired then
 					local lamp = importedModel(folder, "Town", lampAsset, lampAt, 5.6, false)
 					if lamp then
-						lamp.Name = "CityRegionalStreetLantern"
-						lamp:SetAttribute("PortLampStyle", lampStyle)
-						if originalLamp and lampAsset == originalLamp then lamp:SetAttribute("PortOriginalLamp", originalLamp) end
-						-- [런던 기름등] 승인된 실물 유리 케이스 높이에만 기존 야간 조명 규모로 빛을 건다.
-						if lampAsset == "london_street_lamp" then
-							local anchor = lamp:FindFirstChildWhichIsA("BasePart", true)
-							if anchor then
-								local lampBox, lampSize = lamp:GetBoundingBox()
-								local mount = Instance.new("Attachment")
-								mount.Name = "OilLampGlow"
-								mount.Parent = anchor
-								mount.WorldPosition = lampBox.Position + Vector3.new(0, lampSize.Y * 0.39, 0)
-								local glow = Instance.new("PointLight")
-								glow.Color = Color3.fromRGB(255, 205, 130)
-								glow.Range, glow.Brightness, glow.Shadows = 12, 0.4, false
-								glow.Parent = mount
+							lamp.Name = "CityRegionalStreetLantern"
+							lamp:SetAttribute("PortLampStyle", lampStyle)
+							if originalLamp and lampAsset == originalLamp then lamp:SetAttribute("PortOriginalLamp", originalLamp) end
+							-- [런던 기름등] 승인된 실물 유리 케이스 높이에만 기존 야간 조명 규모로 빛을 건다.
+							if lampAsset == "london_street_lamp" then
+								local anchor = lamp:FindFirstChildWhichIsA("BasePart", true)
+								if anchor then
+									local lampBox, lampSize = lamp:GetBoundingBox()
+									local mount = Instance.new("Attachment")
+									mount.Name = "OilLampGlow"
+									mount.Parent = anchor
+									mount.WorldPosition = lampBox.Position + Vector3.new(0, lampSize.Y * 0.39, 0)
+									local glow = Instance.new("PointLight")
+									glow.Color = Color3.fromRGB(255, 205, 130)
+									glow.Range, glow.Brightness, glow.Shadows = 12, 0.4, false
+									glow.Parent = mount
+								end
 							end
-						end
-						lamp:SetAttribute("BuildAuthority", "VISUAL_ONLY")
-						streetLanterns += 1
+							lamp:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+						if old then old:Destroy() end
+						lampSlots[i] = lamp
 					end
+				elseif old then
+					old:Destroy()
+					lampSlots[i] = nil
 				end
+				if lampSlots[i] then streetLanterns += 1 end
 			end
-		elseif identity then
-			folder:SetAttribute("CityPortMissingLamp", info.portId .. "_street_lamp")
+			folder:SetAttribute("CityRegionalStreetLanternCount", streetLanterns)
+			folder:SetAttribute("CityPortMissingLamp", if not identity then nil
+				elseif visualLevel < 2 then info.portId .. "_torch"
+				elseif not lampAsset or not AssetIds["Town/" .. lampAsset] then info.portId .. "_street_lamp" else nil)
 		end
-	elseif identity then
-		folder:SetAttribute("CityPortMissingLamp", info.portId .. "_torch")
+		info.refreshStreetLanterns(info.sim)
 	end
-	folder:SetAttribute("CityRegionalStreetPavingCount", streetPatches)
-	folder:SetAttribute("CityRegionalStreetLanternCount", streetLanterns)
-	folder:SetAttribute("CityRegionalStreetAsset", if pathKind and pathAsset then pathKind .. "/" .. pathAsset
-		else "PORT_IDENTITY_MATERIAL_ONLY")
-	if streetName then folder:SetAttribute("CityPortVillageStreet", streetName) end
 	-- 구역 내용 (등록된 실제 3D 모델만 사용)
 	do
 		local function put(kind, asset, size, x, z, solid, yaw, buildDelay)
@@ -11174,6 +11201,18 @@ function PortScene.build(info, onFacility)
 			end
 		end
 		table.clear(weatherBase)
+		-- 날씨 원본 복원 후 도로 기본 재질을 변경하여 이전 날씨 캐시가 새 포장을 덮지 않게 한다.
+		local roadLevel = folder:GetAttribute("CityRoadVisualLevel") or sceneLevel
+		local appliedRoadLevel = folder:GetAttribute("CityRoadSurfaceLevel") or sceneLevel
+		if roadLevel ~= appliedRoadLevel then
+			local material, color = roadMat(roadLevel), roadColor(style, roadLevel)
+			for _, surface in folder:GetDescendants() do
+				if surface:IsA("BasePart") and surface:GetAttribute("RoadStrip") then
+					surface.Material, surface.Color, surface.Reflectance = material, color, 0
+				end
+			end
+		end
+		folder:SetAttribute("CityRoadSurfaceLevel", roadLevel)
 		local previousSource = folder:FindFirstChild("PortPrecipitationSource")
 		if previousSource then previousSource:Destroy() end
 		folder:SetAttribute("PortWeatherParticles", nil)
@@ -11900,6 +11939,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshCivicSites = info.refreshCivicSites
 	controls.refreshHousing = info.refreshHousing
 	controls.refreshStreetPaving = info.refreshStreetPaving
+	controls.refreshStreetLanterns = info.refreshStreetLanterns
 	controls.refreshMarketStalls = info.refreshMarketStalls
 	controls.refreshDistrictMarket = info.refreshDistrictMarket
 	controls.refreshMarketVendors = info.refreshMarketVendors

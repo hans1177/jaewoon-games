@@ -381,3 +381,16 @@ test('지역 도로 포장은 고정 교차점과 근접 보호 및 모바일 �
   assert.ok(scene.includes('local patchLimit = if streetTouch then 4 else 8'));
   assert.ok(game.includes('sceneCtl.refreshStreetPaving(sim)'));
 });
+
+// 도로 재질 변경은 날씨 복원 뒤, 가로등은 기존 조명 등록 경로에서 처리한다.
+test('도로 재질과 가로등은 기존 길과 주야 효과를 보존한다', () => {
+  const a = scene.indexOf('info.refreshStreetLanterns = function(nextSim)');
+  const b = scene.indexOf('info.refreshStreetLanterns(info.sim)', a);
+  assert.ok(a >= 0 && b > a);
+  const block = scene.slice(a,b);
+  for (const token of ['lampSlots[i]', 'if streetTouch then 2 else 4', 'PortIdentity.tier(visualLevel).lampEvery', 'root.Position - lampAt).Magnitude < 30', 'CityRegionalStreetLanternCount', 'OilLampGlow']) assert.ok(block.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshStreetLanterns(sim)'));
+  assert.ok(scene.indexOf('table.clear(weatherBase)') < scene.indexOf('roadMat(roadLevel), roadColor(style, roadLevel)'));
+  assert.ok(scene.includes('folder.DescendantAdded:Connect(registerLight)'));
+  assert.ok(scene.includes('surface.Material, surface.Color, surface.Reflectance = material, color, 0'));
+});
