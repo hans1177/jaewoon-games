@@ -47,7 +47,7 @@ test('첫 경험·패배 이유·교역 이익·막대 현황', () => {
 
 test('작은 화면은 안내를 세로 배치하고 교역 판단과 실행을 먼저 보여 준다', () => {
   const home = game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
-  assert.match(home, /grid\.FillDirectionMaxCells = if compact then 1 else 3/);
+  assert.match(home, /grid\.FillDirectionMaxCells = if compact then 1 else cardCount/);
   assert.match(home, /d\.TextWrapped = true/);
   const trade = game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
   assert.match(trade, /local specimenPx = if shortScreen then 56 else 96/);
@@ -98,7 +98,7 @@ test('등록된 청동 안내 원화와 9분할 프레임만 선택적으로 연
   assert.match(home, /\{ "nextstep", "recommend", "reward" \}/);
   assert.match(home, /if frameArt then INK else/);
   assert.match(home, /b\.Activated:Connect/);
-  assert.match(home, /grid\.FillDirectionMaxCells = if compact then 1 else 3/);
+  assert.match(home, /grid\.FillDirectionMaxCells = if compact then 1 else cardCount/);
 });
 
 test("전면 재구성 메뉴: 가로 기능 레일, 세로 탭, 장식 전시장 제거, 실제 기능 본문 우선", () => {
@@ -760,7 +760,7 @@ test('흥정 기억과 산지 퀴즈는 안내와 조작 영역을 분리한다'
 test('의뢰 바로가기와 첫 경험 안내는 실제 본문 폭과 글자 높이를 확보한다', () => {
   const home = game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
   assert.ok(home.includes('local compact = content.AbsoluteSize.X < 606'));
-  assert.ok(home.includes('if compact then 342 else 110'));
+  assert.ok(home.includes('if compact then cardCount * 116 - 6 else 110'));
   assert.ok(home.includes('d.Size = UDim2.new(1, -16, 0, 72)'));
   const coach = game.split('function H.firstTimeCoach(tab)')[1].split('-- 해전에서 졌을 때')[0];
   assert.ok(coach.includes('row.AutomaticSize = Enum.AutomaticSize.Y'));
@@ -834,5 +834,19 @@ test('주점 해전 선장 동료 선택판은 좁은 화면에서 열 수를 �
   for(const w of [120,160,220,280,320,375,440,640,832,1024]) for(const [n,min] of [[3,112],[3,100],[6,132]]) {
     const cols=Math.max(1,Math.min(n,Math.floor((w+4)/min)));
     assert.ok(w/cols-4>=44);
+  }
+});
+
+
+test('일지 탭 전환은 목록 처음으로 돌아가고 동일 안내는 하나만 표시한다', () => {
+  for(const section of ['active','auto','field','sea','done']) {
+    assert.ok(game.includes('H.questSection = "'+section+'"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end'));
+  }
+  assert.ok(game.includes('local duplicateAdvice = step and counsel and step.tab == counsel.tab and step.text == counsel.text'));
+  assert.ok(game.includes('local cardCount = if duplicateAdvice then 2 else 3'));
+  assert.ok(game.includes('if order == 3 and tab == "quest" then'));
+  for(const w of [160,220,280,320,375,606,640,832,1024,1440]) for(const n of [2,3]) {
+    if(w<606) assert.equal(n*116-6,n*110+(n-1)*6);
+    else assert.ok(w/n-6*(n-1)/n>=44);
   }
 });
