@@ -263,6 +263,16 @@ test('의뢰 선택 시 실제 상세만 노출하고 탐험 경로를 단서와
 });
 
 
+test('숙련 시연 설명은 자동 높이이며 장비 비교는 실제 보너스와 예상 변화를 구분한다', () => {
+  const captain = game.split('function RENDERERS.status()')[1].split('function intelName')[0];
+  assert.ok(captain.includes('panel.AutomaticSize = Enum.AutomaticSize.Y'));
+  assert.ok(captain.includes('preview.LayoutOrder = 2') && captain.includes('previewLayout.Parent = panel'));
+  assert.ok(captain.includes('CaptainGearComparison_'));
+  assert.ok(captain.includes('before + (if g.equipped then -value else value)'));
+  assert.ok(captain.includes('view.player.coins < g.price'));
+  assert.ok(captain.includes('빈 장착칸 없음'));
+});
+
 test('숙련 시연은 기존 실전 무기 장착 책임 함수와 실제 단계 해금 연출을 재사용한다',()=>{
   const game=fs.readFileSync('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau','utf8');
   const field=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
@@ -566,13 +576,19 @@ test('공통 메뉴 카드가 좁아질 때 아이콘과 복수 조작을 세로
 test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분리한다', () => {
   const metrics = game.split('function H.statStrip(items)')[1].split('local intelName')[0];
   assert.ok(metrics.includes('lb.TextWrapped = true'));
+  assert.ok(metrics.includes('vl.TextWrapped = true') && metrics.includes('vl.TextTruncate = Enum.TextTruncate.None'));
+  assert.ok(metrics.includes('cellHeight = math.max(cellHeight, math.ceil(measured.Y) + 62)'));
+  assert.ok(metrics.includes('vl.Size = UDim2.new(1, -16, 1, -54)'));
   assert.ok(metrics.includes('valueLimit.MaxTextSize = 23'));
   assert.ok(metrics.includes('track.Size = UDim2.new(1, -16, 0, 8)'));
   assert.ok(metrics.includes('math.floor((width + 6) / 156)'));
   for (const w of [150, 240, 280, 320, 375, 568, 832, 1024]) for (const count of [1,2,3,4,5,6]) {
     const cols = Math.max(1, Math.min(count, Math.floor((w + 6) / 156)));
     assert.ok((w - (cols - 1) * 6) / cols >= 150);
-    assert.ok(4 + 32 <= 36 && 36 + 28 <= 82 - 12);
+    for (const measured of [20, 40, 60, 100]) {
+      const cellHeight = Math.max(98, measured + 62);
+      assert.ok(4 + 32 <= 36 && cellHeight - 54 >= measured && 36 + cellHeight - 54 <= cellHeight - 12);
+    }
   }
 });
 
