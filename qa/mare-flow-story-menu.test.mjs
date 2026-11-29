@@ -263,6 +263,16 @@ test('의뢰 선택 시 실제 상세만 노출하고 탐험 경로를 단서와
 });
 
 
+test('숙련 시연 설명은 자동 높이이며 장비 비교는 실제 보너스와 예상 변화를 구분한다', () => {
+  const captain = game.split('function RENDERERS.status()')[1].split('function intelName')[0];
+  assert.ok(captain.includes('panel.AutomaticSize = Enum.AutomaticSize.Y'));
+  assert.ok(captain.includes('preview.LayoutOrder = 2') && captain.includes('previewLayout.Parent = panel'));
+  assert.ok(captain.includes('CaptainGearComparison_'));
+  assert.ok(captain.includes('before + (if g.equipped then -value else value)'));
+  assert.ok(captain.includes('view.player.coins < g.price'));
+  assert.ok(captain.includes('빈 장착칸 없음'));
+});
+
 test('숙련 시연은 기존 실전 무기 장착 책임 함수와 실제 단계 해금 연출을 재사용한다',()=>{
   const game=fs.readFileSync('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau','utf8');
   const field=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
