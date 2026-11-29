@@ -158,6 +158,16 @@ test('시설 세로 스크롤과 조선소 좁은 비교판은 입력 영역을 
   }
 });
 
+test('조선소 갱신은 읽던 위치를 복원하고 새 화면이나 수동 스크롤을 덮지 않는다', () => {
+  const yard = game.split('function openYardHall()')[1].split('H.yardHall = openYardHall')[0];
+  for (const key of ['scroll.ScrollingDirection = Enum.ScrollingDirection.Y','scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always','local lastScroll = scroll.CanvasPosition.Y','local serial = buildSerial','buildSerial ~= serial','scroll.CanvasPosition ~= initialPosition','scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y','math.clamp(lastScroll, 0, limit)','scroll.CanvasPosition = Vector2.zero']) assert.ok(yard.includes(key),key);
+  for(const saved of [0,24,120,480,1200]) for(const canvas of [0,120,600,1600]) for(const viewport of [120,320,640]) {
+    const limit=Math.max(0,canvas-viewport), restored=Math.min(saved,limit);
+    assert.ok(restored>=0 && restored<=limit && restored<=saved);
+    if(canvas>=viewport+saved) assert.equal(restored,saved);
+  }
+});
+
 test('조선소 선택·정비 우선과 장부 공간 확보', () => {
   const yard=game.split('local function renderYard(page)')[1].split('H.yardHall = openYardHall')[0];
   assert.ok(yard.indexOf('정비 · 보급 · 선원') < yard.indexOf('기함 특화'));
@@ -613,18 +623,23 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
 });
 
 
-test('의뢰 일지 다섯 기능은 폭에 맞게 줄바꿈하고 본문과 겹치지 않는다', () => {
+test('의뢰 일지 기본 다섯 기능과 입문 과정은 폭에 맞게 줄바꿈한다', () => {
   const quest = game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
   assert.ok(quest.includes('math.floor((width + 4) / 112)'));
   assert.ok(quest.includes('rows * 60 + (rows - 1) * 4'));
-  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward" }'));
+  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward", "quest" }'));
+  assert.ok(quest.includes('if intro then table.insert(specs'));
+  assert.ok(quest.includes('math.ceil(#specs / cols)'));
+  assert.ok(quest.indexOf('JournalVisualSections') < quest.indexOf('H.statStrip({'));
+  assert.ok(quest.includes('if section == "starter" then\n\t\tif intro and intro.total > 0 then'));
+  assert.ok(!quest.includes('if expanded then "접기" else "상세"'));
   assert.ok(quest.includes('local ex = q.story2\n\t\t\tif expanded then'));
   assert.ok(quest.includes('string.format("진행 %d/%d", done, q.amount)'));
-  for (const w of [160,240,280,320,375,480,568,832,1024]) {
-    const cols = Math.max(1, Math.min(5, Math.floor((w+4)/112)));
-    const rows = Math.ceil(5/cols);
+  for (const w of [160,240,280,320,375,480,568,832,1024]) for (const count of [5,6]) {
+    const cols = Math.max(1, Math.min(count, Math.floor((w+4)/112)));
+    const rows = Math.ceil(count/cols);
     assert.ok((w - 4*(cols-1))/cols >= 108);
-    assert.ok(rows*cols >= 5 && rows*60+(rows-1)*4 >= 60);
+    assert.ok(rows*cols >= count && rows*60+(rows-1)*4 >= 60);
   }
 });
 
@@ -947,4 +962,27 @@ test('성장 메뉴는 연구 조건과 자금 부족을 분리하고 선택 글
   const cols=Math.max(1,Math.min(5,Math.floor((width+4)/112))), height=Math.ceil(5/cols)*52-4;
   for(let i=0;i<5;i++) assert.ok(width/cols-4>=44 && Math.floor(i/cols)*52+48<=height);
  }
+});
+
+test('전체 메뉴 카드 순서·남은 버튼 폭·선택 표시·읽기 위치', () => {
+  const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
+  assert.ok(row.includes('layout.SortOrder = Enum.SortOrder.LayoutOrder'));
+  assert.ok(row.includes('layout.Padding = UDim.new(0, 4)'));
+  assert.ok(row.includes('mkLabel(textBox, title, 19, INK, true, -2)'));
+  assert.ok(row.includes('mkLabel(textBox, subtitle, 16, INK_SOFT, false, -1)'));
+  assert.ok(row.includes('local rowColumns = math.min(buttonColumns, btnCount - rowIndex * buttonColumns)'));
+  assert.ok(row.includes('button.Size = UDim2.new(1 / rowColumns, -10, 0, 54)'));
+  for (const width of [144,180,240,252,280,320,375,480,568,832]) for (const count of [1,2,3,4,5,6]) {
+    const cols=Math.min(count,Math.max(1,Math.floor(width/126)));
+    for (let i=0;i<count;i++) {
+      const ri=Math.floor(i/cols),ci=i%cols,rc=Math.min(cols,count-ri*cols);
+      const start=width*ci/rc+5,size=width/rc-10;
+      assert.ok(size>=44 && start>=5 && start+size<=width-5+1e-6);
+      if (ci===rc-1) assert.ok(Math.abs(start+size-(width-5))<1e-6);
+    }
+  }
+  const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+  assert.ok(layout.includes('rule.Size = if rail then UDim2.new(0, 3, 1, -10) else UDim2.new(1, -16, 0, 3)'));
+  assert.ok(game.includes('content.CanvasPosition ~= initialPosition then return end'));
+  assert.ok(game.includes('content.AbsoluteCanvasSize.Y - content.AbsoluteWindowSize.Y'));
 });

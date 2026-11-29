@@ -1294,10 +1294,12 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	textBox.Size = UDim2.new(1, -(btnWidth + 12), 1, -8)
 	textBox.Parent = row
 	local layout = Instance.new("UIListLayout")
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 4)
 	layout.Parent = textBox
-	mkLabel(textBox, title, 19, INK, true) -- 메뉴 글씨·그림을 시원하게 키운다
+	mkLabel(textBox, title, 19, INK, true, -2) -- 추가 지표(기본 순서 0)보다 제목과 설명을 먼저 표시한다.
 	if subtitle and subtitle ~= "" then
-		mkLabel(textBox, subtitle, 16, INK_SOFT, false)
+		mkLabel(textBox, subtitle, 16, INK_SOFT, false, -1)
 	end
 
 	if buttons then
@@ -1340,8 +1342,10 @@ local function mkRow(parent, title, subtitle, buttons, height)
 				button.AnchorPoint = Vector2.new(0, 1)
                 local rowIndex = math.floor((i - 1) / buttonColumns)
                 local columnIndex = (i - 1) % buttonColumns
-                button.Position = UDim2.new(columnIndex / buttonColumns, 5, 1, -5 - (buttonRows - rowIndex - 1) * 60)
-                button.Size = UDim2.new(1 / buttonColumns, -10, 0, 54)
+                -- 마지막 줄의 남은 버튼은 빈 칸 없이 같은 폭으로 배치한다.
+                local rowColumns = math.min(buttonColumns, btnCount - rowIndex * buttonColumns)
+                button.Position = UDim2.new(columnIndex / rowColumns, 5, 1, -5 - (buttonRows - rowIndex - 1) * 60)
+                button.Size = UDim2.new(1 / rowColumns, -10, 0, 54)
 			else
 				button.AnchorPoint = Vector2.new(1, 0.5)
 				button.Position = UDim2.new(1, -6 - (btnCount - i) * 112, 0.5, 0)
@@ -2261,6 +2265,12 @@ function H.layoutBook()
       button.Size = UDim2.fromOffset(tabWidth, tabH)
       local icon = button:FindFirstChild("TabIcon")
       local caption = button:FindFirstChild("PrintedCaption")
+      local rule = button:FindFirstChild("ActiveTabRule")
+      if rule then
+        -- 세로 레일은 왼쪽, 가로 탭은 아래에서 현재 기능을 강조한다.
+        rule.Position = if rail then UDim2.fromOffset(2, 5) else UDim2.new(0, 8, 1, -4)
+        rule.Size = if rail then UDim2.new(0, 3, 1, -10) else UDim2.new(1, -16, 0, 3)
+      end
       if icon then
         icon.Size = UDim2.fromOffset(32, 32)
         icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -16) else UDim2.new(0.5, -16, 0, 4)
@@ -10162,13 +10172,15 @@ function openYardHall()
 	scroll.BorderSizePixel = 0
 	scroll.ScrollBarThickness = 6
 	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	scroll.CanvasSize = UDim2.new()
 	scroll.Parent = root
 	local sl = Instance.new("UIListLayout")
 	sl.Padding = UDim.new(0, 8)
 	sl.SortOrder = Enum.SortOrder.LayoutOrder
 	sl.Parent = scroll
-	local lastScroll = 0
+	local buildSerial = 0
 	local zoomOpen = false
 	local page = H.yardMenuPage or "maintenance"
 
@@ -10176,7 +10188,9 @@ function openYardHall()
 		if not root.Parent or not view then
 			return
 		end
-		lastScroll = scroll.CanvasPosition.Y
+		local lastScroll = scroll.CanvasPosition.Y
+		buildSerial += 1
+		local serial = buildSerial
 		for _, c in root:GetChildren() do
 			if c ~= scroll then
 				c:Destroy()
@@ -10387,7 +10401,18 @@ function openYardHall()
 		if not ok then
 			warn("[Game] 조선소 화면 오류", err)
 		end
-		scroll.CanvasPosition = Vector2.new(0, lastScroll)
+		-- 재배치 후 실제 스크롤 범위 안에서 읽던 위치를 복원한다.
+		local initialLimit = math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)
+		scroll.CanvasPosition = Vector2.new(0, math.clamp(lastScroll, 0, initialLimit))
+		local initialPosition = scroll.CanvasPosition
+		if lastScroll > 0 then
+			task.defer(function()
+				game:GetService("RunService").Heartbeat:Wait()
+				if not root.Parent or buildSerial ~= serial or scroll.CanvasPosition ~= initialPosition then return end
+				local limit = math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)
+				scroll.CanvasPosition = Vector2.new(0, math.clamp(lastScroll, 0, limit))
+			end)
+		end
 		if zoomOpen then
 			local shade = mkBox(root, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Color3.fromRGB(35, 26, 19))
 			shade.ZIndex = 50
@@ -17805,13 +17830,6 @@ end
 
 function RENDERERS.quest()
 	local intro = view.quests.starter
-	if intro and intro.total > 0 then
-		H.statStrip({
-			{ "입문 의뢰", string.format("%d/%d", intro.done, intro.total), tone = "key" },
-			{ "기본 항해", if intro.basicDone then "수료" else "진행 가능", tone = if intro.basicDone then "good" else "key" },
-			{ "전체 과정", if intro.done >= intro.total then "수료" else string.format("%d%%", math.floor(100 * intro.done / intro.total)), tone = "good" },
-		})
-	end
 	local autos = {}
 	for _, q in view.quests.available do
 		if q.auto then table.insert(autos, q) end
@@ -17854,7 +17872,7 @@ function RENDERERS.quest()
 				end
 			end
 		end
-		-- 실제 폭에서 다섯 탭을 배치하고 두세 줄일 때 본문 시작 위치를 확보한다.
+		-- 기본 다섯 탭과 선택 입문 과정 탭을 실제 폭에서 줄바꿈한다.
 		local function fitJournalTabs()
 			local width = tabs.AbsoluteSize.X
 			if width <= 0 then return end
@@ -17878,6 +17896,13 @@ function RENDERERS.quest()
 			.. q.summary .. (if q.story then "\n" .. q.story else "")
 	end
 	if section == "starter" then
+		if intro and intro.total > 0 then
+			H.statStrip({
+				{ "입문 의뢰", string.format("%d/%d", intro.done, intro.total), tone = "key" },
+				{ "기본 항해", if intro.basicDone then "수료" else "진행 가능", tone = if intro.basicDone then "good" else "key" },
+				{ "전체 과정", if intro.done >= intro.total then "수료" else string.format("%d%%", math.floor(100 * intro.done / intro.total)), tone = "good" },
+			})
+		end
 		local entries = intro.entries or {}
 		local byId = {}
 		for _, q in entries do byId[q.id] = q end
@@ -17939,13 +17964,15 @@ function RENDERERS.quest()
 	for _, q in (if selected then { selected } else active) do
 		local expanded = H.questDetailId == q.id
 		add(function()
-			local buttons = {
-				{ text = if expanded then "접기" else "상세", color = COLORS.grey, onClick = function()
-					H.questDetailId = if expanded then nil else q.id
+			local buttons = {}
+			-- 상세에서는 위쪽 의뢰 목록 버튼이 복귀를 담당한다.
+			if not expanded then
+				table.insert(buttons, { text = "상세", color = COLORS.grey, onClick = function()
+					H.questDetailId = q.id
 					content.CanvasPosition = Vector2.zero
 					render()
-				end },
-			}
+				end })
+			end
 			local ex = q.story2
 			if expanded then
 			if q.kind == "deliver" then
@@ -21066,11 +21093,14 @@ function render()
 	H.contentRenderedTab = currentTab
 	H.contentRenderedPortId = view.player and view.player.portId
 	if retainScroll and savedScroll > 0 then
-		-- [재배치 후 복원] UIListLayout이 실제 콘텐츠 높이를 계산한 다음 복원한다.
+		-- 실제 스크롤 범위로 복원하되 지연 실행 중 사용자의 이동을 덮지 않는다.
+		local initialLimit = math.max(0, content.AbsoluteCanvasSize.Y - content.AbsoluteWindowSize.Y)
+		content.CanvasPosition = Vector2.new(0, math.clamp(savedScroll, 0, initialLimit))
+		local initialPosition = content.CanvasPosition
 		task.defer(function()
 			game:GetService("RunService").Heartbeat:Wait()
-			if H.contentRenderSerial ~= renderSerial or H.contentRenderedTab ~= currentTab then return end
-			local limit = math.max(0, content.AbsoluteCanvasSize.Y - content.AbsoluteSize.Y)
+			if H.contentRenderSerial ~= renderSerial or H.contentRenderedTab ~= currentTab or content.CanvasPosition ~= initialPosition then return end
+			local limit = math.max(0, content.AbsoluteCanvasSize.Y - content.AbsoluteWindowSize.Y)
 			content.CanvasPosition = Vector2.new(0, math.clamp(savedScroll, 0, limit))
 		end)
 	end
