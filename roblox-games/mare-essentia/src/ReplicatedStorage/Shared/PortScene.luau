@@ -1720,7 +1720,7 @@ local function buildShip(parent, shipId, at, refit)
 		shipMesh.Name = "Ship"
 		if upgraded then
 			shipMesh:SetAttribute("MareShipV5Model", preferredName)
-			if refit then ShipDefs.applyRefitAppearance(shipMesh, shipId, refit.cannonId, refit.plating) end
+			if refit then ShipDefs.applyRefitAppearance(shipMesh, shipId, refit.cannonId, refit.plating, Color3.fromRGB) end
 		end
 		if not upgraded and not dedicated and meshAsset ~= shipId .. "-custom" then
 			-- [외형 중복 방지] 완성 고유 메시에는 기존 대포·외륜·굴뚝·갑판 조합을 다시 추가하지 않는다.
@@ -12270,7 +12270,7 @@ function PortScene.build(info, onFacility)
 	-- 기존 항구 장면은 다시 만들지 않고 기함 복제본만 갱신한다.
 	function controls.refreshShipRefit(refit)
 		if ship.Parent and ship:GetAttribute("MareShipV5Model") and refit then
-			ShipDefs.applyRefitAppearance(ship, info.shipId, refit.cannonId, refit.plating)
+			ShipDefs.applyRefitAppearance(ship, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
 		end
 	end
 	function controls.arriving()
