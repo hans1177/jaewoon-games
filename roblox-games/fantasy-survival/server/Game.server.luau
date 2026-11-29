@@ -1455,6 +1455,15 @@ end
 local function createMeadowVillage()
   while gameWorld:GetAttribute("MeadowOuterRegionReady")~=true do task.wait(.15) end
   local houseKeys={"villageHouseA","villageHouseB","villageHouseC","villageHouseD"}
+  local nativeVillageReady=table.find(studioBuildingAtoms,"WALL_SOLID")~=nil
+    and table.find(studioBuildingAtoms,"DOOR_SINGLE")~=nil
+    and table.find(studioBuildingAtoms,"ROOF_GABLE")~=nil
+  if not nativeVillageReady then
+    gameWorld:SetAttribute("MeadowVillageReady",false)
+    gameWorld:SetAttribute("MushroomVillagesReady",0)
+    warn("마력숲 마을 승인 건축 선택 누락")
+    return
+  end
   local market={
     Mushroom={name="숲 버섯",buy=8,sell=4},
     Hide={name="가죽",buy=12,sell=6},
@@ -1490,7 +1499,99 @@ local function createMeadowVillage()
         Vector3.new(math.cos(angle)*33,0,math.sin(angle)*33),11,true)
       task.wait()
     end
-    place("villageWell","Well",Vector3.zero,4,true)
+    local wellHeightStuds=12.2
+    local well=place("villageWell","Well",Vector3.zero,wellHeightStuds,false)
+    if well then
+      well:SetAttribute("MeadowVillageScenery",true)
+      well:SetAttribute("MeadowVillageWellOriginal",true)
+      well:SetAttribute("MeadowVillageWellHeightStuds",wellHeightStuds)
+      -- [중세 마을 우물 재질] 등록된 CC0 GLB의 메시 10개·형태·크기는 보존한다.
+      -- 원본에 내장된 64픽셀 단색 팔레트 6장은 마모·나뭇결이 없으므로 복제본에서만
+      -- Roblox 기본 석재·목재·금속 재질로 교체한다. 원본 에셋과 서버 저장/게임 규칙은 불변.
+      -- 돌 우물통과 지붕 지지대만 충돌하고 지붕·두레박·밧줄은 장식으로 유지한다.
+      for _,mesh in ipairs(well:GetDescendants()) do
+        if mesh:IsA("MeshPart") then
+          local name=mesh.Name:lower()
+          local ring=name:find("stone ring",1,true)~=nil
+          local post=name:find("roof post",1,true)~=nil
+          local roof=name:find("pitched roof",1,true)~=nil
+          local windlass=name:find("windlass",1,true)~=nil
+          local iron=name:find("bucket bail",1,true)~=nil
+          local rope=name:find("rope",1,true)~=nil
+          local bucket=name:find("bucket",1,true)~=nil
+          mesh.CanCollide=ring or post
+          mesh.CanQuery=ring or post
+          mesh.CanTouch=false
+          mesh.CastShadow=true
+          -- 원본 GLB의 단색 팔레트만 제거하며 MeshId/스케일/배치/구조는 유지한다.
+          local palette=mesh:FindFirstChildOfClass("SurfaceAppearance")
+          if palette then palette:Destroy() end
+          if mesh.TextureID~="" then mesh.TextureID="" end
+          mesh.MaterialVariant=""
+          if ring then
+            mesh.Material=Enum.Material.Slate
+            mesh.Color=Color3.fromRGB(120,119,110)
+          elseif roof then
+            mesh.Material=Enum.Material.WoodPlanks
+            mesh.Color=Color3.fromRGB(93,77,63)
+          elseif post then
+            mesh.Material=Enum.Material.Wood
+            mesh.Color=Color3.fromRGB(119,95,70)
+          elseif windlass then
+            mesh.Material=Enum.Material.Wood
+            mesh.Color=Color3.fromRGB(98,77,58)
+          elseif iron then
+            mesh.Material=Enum.Material.CorrodedMetal
+            mesh.Color=Color3.fromRGB(105,105,99)
+          elseif rope then
+            mesh.Material=Enum.Material.Fabric
+            mesh.Color=Color3.fromRGB(161,148,117)
+          elseif bucket then
+            mesh.Material=Enum.Material.WoodPlanks
+            mesh.Color=Color3.fromRGB(115,86,62)
+          end
+          mesh.Reflectance=0
+        end
+      end
+      -- [광장 파란 빛] 승인된 실물 우물 MeshPart에만 청색 조명을 추가한다.
+      -- 없는 수정 크리스털을 임의 파츠로 만들지 않는다.
+      local lightHost=well:FindFirstChildWhichIsA("MeshPart",true)
+      if lightHost then
+        local glow=lightHost:FindFirstChild("MeadowWellAzureGlow")
+        if not glow then
+          glow=Instance.new("PointLight")
+          glow.Name="MeadowWellAzureGlow"
+          glow.Parent=lightHost
+        end
+        glow.Color=Color3.fromRGB(83,183,244)
+        glow.Brightness=1.35
+        glow.Range=19
+        glow.Shadows=false
+      end
+      well:SetAttribute("MeadowVillageWellSurface","WEATHERED_STONE_OAK")
+      -- [상단 표지] 두레박이 아닌 실제 지붕을 기준으로 띄워 우물 입구를 가리지 않는다.
+      local wellMesh=well:FindFirstChild("Well pitched roof 004",true)
+        or well:FindFirstChildWhichIsA("MeshPart",true)
+      if wellMesh and wellMesh:IsA("MeshPart") then
+        local sign=Instance.new("BillboardGui")
+        sign.Name="MeadowVillageWellSign"
+        sign.Adornee=wellMesh
+        sign.Size=UDim2.fromOffset(118,30)
+        sign.StudsOffsetWorldSpace=Vector3.new(0,1.65,0)
+        sign.MaxDistance=52
+        sign.AlwaysOnTop=false
+        sign.Parent=wellMesh
+        local caption=Instance.new("TextLabel")
+        caption.Size=UDim2.fromScale(1,1)
+        caption.BackgroundTransparency=1
+        caption.Text="마을 우물"
+        caption.TextColor3=Color3.fromRGB(244,219,169)
+        caption.TextStrokeTransparency=.35
+        caption.Font=Enum.Font.GothamBold
+        caption.TextSize=17
+        caption.Parent=sign
+      end
+    end
     place("villageHouseB","Smithy",Vector3.new(-12,0,-13),11,true)
     local forge=place("vxWorkbenchAnvil","Anvil",Vector3.new(-11,0,-5),3,true)
     local stall=place("vxStall","Market",Vector3.new(14,0,11),5,true)
