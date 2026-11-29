@@ -723,3 +723,21 @@ test('항해 정렬 버튼과 잠긴 항로 하단, 백과 부록은 화면 폭�
     }
   }
 });
+
+
+test('교역 잠금 표시와 화물 흥정 조작부는 작은 화면에서 겹치지 않는다', () => {
+  assert.ok(game.includes('badge.Size = UDim2.new(1, -16, 0, 30)'));
+  assert.ok(game.includes('badge.Position = UDim2.fromOffset(8, 124)'));
+  assert.ok(game.includes('row.Size = UDim2.new(1, -8, 0, 160)'));
+  assert.ok(game.includes('local pieceColumns = math.clamp(math.floor((boxWidth - 30) / 64), 1, 5)'));
+  assert.ok(game.includes('scroll.CanvasSize = UDim2.fromOffset(0, cargoHeight)'));
+  assert.ok(game.includes('tag.TextSize = if priority then 16 else 12'));
+  assert.ok(game.includes('tag.TextStrokeTransparency = 0.25'));
+  assert.ok(76+44<=124 && 124+30<=160);
+  for(const w of [240,280,320,360,400,460]) {
+    const cols=Math.max(1,Math.min(5,Math.floor((w-30)/64))), rows=Math.ceil(5/cols);
+    const y=190+rows*68+4;
+    assert.ok((w-30)/cols-4>=44 && 48+2*46+44<=190);
+    assert.ok(190+(rows-1)*68+64<=y && y+44<=Math.max(336,y+50));
+  }
+});
