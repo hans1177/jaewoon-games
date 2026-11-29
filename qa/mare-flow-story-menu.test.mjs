@@ -288,9 +288,23 @@ test('숙련 시연 설명은 자동 높이이며 장비 비교는 실제 보너
   assert.ok(captain.includes('panel.AutomaticSize = Enum.AutomaticSize.Y'));
   assert.ok(captain.includes('preview.LayoutOrder = 2') && captain.includes('previewLayout.Parent = panel'));
   assert.ok(captain.includes('CaptainGearComparison_'));
-  assert.ok(captain.includes('before + (if g.equipped then -value else value)'));
+  assert.ok(captain.includes('before + (if g.equipped then -value elseif canChange then value else 0)'));
   assert.ok(captain.includes('view.player.coins < g.price'));
   assert.ok(captain.includes('빈 장착칸 없음'));
+  assert.ok(captain.includes('local canChange = g.equipped or (freeSlot and (g.owned or canBuy))'));
+  assert.ok(captain.includes('enabled = g.equipped or freeSlot'));
+  assert.ok(captain.includes('enabled = canBuy'));
+  assert.ok(captain.includes('구매해도 장착되지 않아요'));
+  for (const owned of [false,true]) for (const full of [false,true]) for (const fame of [false,true]) for (const coins of [false,true]) for (const equipped of [false,true]) {
+    if (equipped && !owned) continue;
+    const canBuy=!owned&&fame&&coins, canChange=equipped||(!full&&(owned||canBuy));
+    const before=.08, value=.04, after=before+(equipped?-value:canChange?value:0);
+    assert.equal(after, equipped?.04:(!full&&(owned||(fame&&coins)))?.12:.08);
+    if (full&&!equipped) assert.equal(after,before);
+  }
+  const crew=game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
+  assert.ok(crew.indexOf('CrewSectionIndex')<crew.indexOf('H.statStrip({'));
+  assert.ok(captain.includes('string.format("장착 %d/%d", equipped, view.gear.slots)'));
 });
 
 test('숙련 시연은 기존 실전 무기 장착 책임 함수와 실제 단계 해금 연출을 재사용한다',()=>{
