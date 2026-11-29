@@ -9747,7 +9747,7 @@ local function renderYard(page)
 						r = x
 					end
 				end
-				return mkRow(content, "가장 가까운 조선소: " .. ny.name, string.format("%d일 · %d km · 보급품 %d\n여기서는 응급 수리만 돼요", ny.days, ny.distanceKm, ny.supplies), {
+				return mkRow(content, "가장 가까운 조선소: " .. ny.name, string.format("%d일 · %d km · 보급품 %d\n여기서는 응급 수리만 가능", ny.days, ny.distanceKm, ny.supplies), {
 					{ text = "그곳으로 출항", color = COLORS.blue, onClick = function() if r then confirmSail(r) end end },
 				}, 76)
 			end)
@@ -9766,7 +9766,7 @@ local function renderYard(page)
 			}, content, nil, nil, true)
 		end)
 		if not yard.available then
-			add(function() return mkLabel(content, "이 항구엔 조선소가 없어 배 구매·수리가 안 돼요.", 13, COLORS.gold, false) end)
+			add(function() return mkLabel(content, "이 항구에서는 선박 구매·정규 수리 불가", 13, COLORS.gold, false) end)
 		end
 		add(function()
 			local kind = if sh.steam then "증기 추진 · 석탄 " .. tostring(sh.fuelPerDay) .. "개/일"
@@ -9859,9 +9859,8 @@ local function renderYard(page)
 			add(function()
 				local delta = math.floor((c.mult - rf.cannonMult) * 100 + 0.5)
 				local cargoDelta = c.capacityAfter - sh.cargoCapacity
-				local sub = string.format("%s\n포격 보너스 +%d%% (현재 대비 %+d%%)\n화물 %d → %d (%+d칸) · 실결제 %s / 소지금 %s",
-					c.summary, math.floor(c.mult * 100 + 0.5), delta, sh.cargoCapacity, c.capacityAfter, cargoDelta,
-					H.commas(c.netCost), H.commas(view.player.coins))
+				local sub = string.format("실결제 %s / 소지금 %s\n포격 보너스 +%d%% (현재 대비 %+d%%)\n화물 %d → %d (%+d칸)\n%s",
+					H.commas(c.netCost), H.commas(view.player.coins), math.floor(c.mult * 100 + 0.5), delta, sh.cargoCapacity, c.capacityAfter, cargoDelta, c.summary)
 				if not c.canCarry then sub ..= "\n화물 초과: 장착 전 짐을 내려야 해" end
 				if c.locked then sub ..= "\n" .. c.locked end
 				local crow = mkRow(content, c.name .. (if c.owned then " · 현재 장착" else ""), sub, {
@@ -9880,10 +9879,9 @@ local function renderYard(page)
 		if rf.nextPlating then
 			local np = rf.nextPlating
 			add(function()
-				local sub = string.format("최대 선체 %d → %d (%+d) · 속도 %.1f → %.1f\n화물칸 %d → %d (%+d칸)\n실결제 %s / 소지금 %s · 현재 보강 %d단계",
-					sh.maxHull, np.hullAfter, np.hullAfter - sh.maxHull, sh.speed, np.speedAfter,
-					sh.cargoCapacity, np.capacityAfter, np.capacityAfter - sh.cargoCapacity,
-					H.commas(np.price), H.commas(view.player.coins), rf.plating)
+				local sub = string.format("실결제 %s / 소지금 %s · 현재 보강 %d단계\n최대 선체 %d → %d (%+d) · 속도 %.1f → %.1f\n화물칸 %d → %d (%+d칸)",
+					H.commas(np.price), H.commas(view.player.coins), rf.plating, sh.maxHull, np.hullAfter, np.hullAfter - sh.maxHull, sh.speed, np.speedAfter,
+					sh.cargoCapacity, np.capacityAfter, np.capacityAfter - sh.cargoCapacity)
 				if not np.canCarry then sub ..= "\n화물이 무거워 보강 불가" end
 				if np.locked then sub ..= "\n" .. np.locked end
 				local row = mkRow(content, "다음 선체 보강 · " .. np.name, sub, {
@@ -9997,7 +9995,7 @@ local function renderYard(page)
 	if page and page ~= "compare" then return end
 	local shipHeader = add(function() return mkHeader(content, "새 배 비교 · 실제 구매 가격") end)
 	shipHeader.Name = "YardSectionShips"
-	add(function() return mkLabel(content, "막대 색=새 배 · 흰 선=현재 기함 · ▲ 향상 / ▼ 감소\n실결제는 기함 매각 보상을 뺀 금액이고, 교체하면 기존 대포·보강은 초기화돼.", 14, COLORS.muted, false) end)
+	add(function() return mkLabel(content, "수치: 현재 기함 → 새 배 · ▲ 향상 / ▼ 감소\n색 막대=새 배 · 흰 선=현재 기함 · 교체 시 기존 개조 초기화", 14, COLORS.muted, false) end)
 	-- [선박 원형 미리보기] 등록된 Naval 원본만 큰 회전 뷰에 표시한다.
 	-- 이용 가능한 선박 목록의 ID만 사용하며 게임 데이터와 구매 규칙은 그대로 둔다.
 	local previewShip = nil
@@ -10069,10 +10067,8 @@ local function renderYard(page)
 			title.Size = UDim2.new(1, -168, 0, 27)
 			title.AutomaticSize = Enum.AutomaticSize.None
 			title.TextTruncate = Enum.TextTruncate.AtEnd
-			local detail = mkLabel(f, string.format("화물 %d · 속도 %.1f\n선체 %d · 포문 %d · 승조원 %d\n실결제 %s코인%s",
-				previewShip.capacityAfter or previewShip.cargo, previewShip.speed, previewShip.hull,
-				previewShip.cannons, previewShip.crew, H.commas(math.max(0, previewShip.netCost)),
-				if previewShip.locked then "\n잠김: " .. tostring(previewShip.locked) else ""), 13, INK_SOFT, false)
+			local purchaseState = if previewShip.owned then "현재 기함" elseif not yard.available then "조선소 이용 불가" elseif previewShip.locked then tostring(previewShip.locked) elseif not previewShip.canCarry then "화물을 먼저 내려야 해" elseif previewShip.netCost > view.player.coins then "자금 부족 " .. H.commas(previewShip.netCost - view.player.coins) .. "코인" else "구매 가능"
+			local detail = mkLabel(f, string.format("%s\n%s\n능력치와 교체 조건은 아래 비교표", if previewShip.owned then "보유 중" elseif previewShip.netCost < 0 then "차액 환급 " .. H.commas(-previewShip.netCost) .. "코인" else "실결제 " .. H.commas(previewShip.netCost) .. "코인", purchaseState), 13, INK_SOFT, false)
 			detail.Position = UDim2.fromOffset(160, 42)
 			detail.Size = UDim2.new(1, -168, 0, 112)
 			detail.AutomaticSize = Enum.AutomaticSize.None
@@ -10094,8 +10090,9 @@ local function renderYard(page)
 			local refund = if s.netCost < 0 then " · 차액 환급 " .. H.commas(-s.netCost) else ""
 			-- [선박 비교 중복 제거] 화물·속도·내구·포문·승조원은 바로 아래 5개 비교 막대에서 확인.
 			-- 상세 글에는 실제 구매 판단을 좌우하는 정가·보상·실결제와 필수 적재 한도만 남긴다.
-			local sub = string.format("%s\n실결제 %s코인%s\n정가 %s · 기함 보상 %s\n교체 후 적재 한도 %d칸",
-				s.summary, H.commas(pay), refund, H.commas(s.price), H.commas(s.tradeIn), s.capacityAfter)
+			local purchaseState = if s.owned then "현재 기함" elseif not yard.available then "조선소 이용 불가" elseif s.locked then "잠김: " .. tostring(s.locked) elseif not s.canCarry then "화물 초과: 짐을 먼저 내려야 해" elseif s.netCost > view.player.coins then "자금 부족 " .. H.commas(s.netCost - view.player.coins) .. "코인" else "구매 가능"
+			local sub = string.format("%s\n실결제 %s코인%s\n정가 %s · 기함 보상 %s\n%s",
+				purchaseState, H.commas(pay), refund, H.commas(s.price), H.commas(s.tradeIn), s.summary)
 			if s.trait then
 				local t = s.trait
 				sub ..= string.format("\n특화: %s · 약점: %s", t.role or "일반", t.weak or "없음")
@@ -10118,9 +10115,9 @@ local function renderYard(page)
 		end
 		if s.rowed then sub ..= "\n노젓기 병행 · 무풍 항해 특성" end
 			if s.steam then sub ..= "\n석탄 소모 " .. tostring(s.fuelPerDay) .. "개/일" end
-			if not s.canCarry then sub ..= "\n화물 부족: 교체 전에 짐을 내려야 해" end
-			if s.locked then sub ..= "\n" .. s.locked end
-			if not s.owned and s.netCost > view.player.coins then sub ..= "\n자금 부족 " .. H.commas(s.netCost - view.player.coins) .. "코인" end
+			-- 모든 구매 제한은 상세 카드의 첫 줄에서 확인한다. 잠금과 적재·자금 조건은 서버 구매 검사에도 유지된다.
+			if not s.owned and not s.canCarry and (s.locked or not yard.available) then sub ..= "\n화물을 먼저 내려야 해" end
+			if not s.owned and s.netCost > view.player.coins and (s.locked or not s.canCarry or not yard.available) then sub ..= "\n자금 부족 " .. H.commas(s.netCost - view.player.coins) .. "코인" end
 			local row = mkRow(content, string.format("[등급%d] %s%s", s.class, s.name, if s.id == H.shipPreviewId then " · 중앙 3D 선택" elseif s.owned then " · 현재 기함" elseif s.steam then " · 증기" else ""),
 				sub, {
 					{ text = if s.owned then "현재 배" elseif s.locked then "잠김" elseif not s.canCarry then "화물 초과" elseif s.netCost > view.player.coins then "코인 부족" else "교체\n" .. H.commas(pay),
@@ -10162,7 +10159,7 @@ local function renderYard(page)
 				local arrow = if delta > 0.05 then "▲" elseif delta < -0.05 then "▼" else "━"
 				local currentValue = if st[1] == "속도" then string.format("%.1f", st[3]) else string.format("%d", st[3])
 				local nextValue = if st[1] == "속도" then string.format("%.1f", st[2]) else string.format("%d", st[2])
-				local label = mkLabel(chart, st[1] .. " " .. arrow .. " " .. nextValue .. "/" .. currentValue, 15, if delta >= 0 then INK_SOFT else COLORS.red, true)
+				local label = mkLabel(chart, st[1] .. " " .. arrow .. " " .. currentValue .. "→" .. nextValue, 15, if delta >= 0 then INK_SOFT else COLORS.red, true)
 				label.Position = UDim2.fromOffset(0, y)
 				label.Size = UDim2.fromOffset(148, 23)
 				label.AutomaticSize = Enum.AutomaticSize.None
