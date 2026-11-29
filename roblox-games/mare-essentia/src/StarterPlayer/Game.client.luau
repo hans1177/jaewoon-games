@@ -8887,7 +8887,11 @@ local function openTradeHall()
 				continue
 			end
 			local row = Instance.new("TextButton")
-			row.Text = ""
+			row.Text = g.name
+			row.Font = Enum.Font.GothamBold
+			row.TextColor3 = INK
+			row.TextSize = 18
+			row.TextWrapped = true
 			row.LayoutOrder = i
 			-- [물품 목록] 거래 정보·보유 손익·특산 도장이 서로 침범하지 않도록 아래 여백을 넓힌다.
             row.Size = UDim2.new(1, -8, 0, 124)
@@ -8911,6 +8915,7 @@ local function openTradeHall()
 		-- [목록 가상화] 행 높이와 선택 기능은 남기고 화면 근처에만 실제 카드 내용을 만든다.
 		local function populateRow(item)
 			local row, g = item.row, item.good
+			row.Text = ""
 			corner(row, 10)
 			local rule = Instance.new("UIStroke")
 			rule.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -9032,20 +9037,32 @@ local function openTradeHall()
 			if not list.Parent then return end
 			local window = list.AbsoluteWindowSize.Y
 			if window <= 0 then return end
-			local top = list.AbsolutePosition.Y
-			-- 앞뒤 최대 약 두 행의 여유로 빠른 스크롤 때 빈 카드 노출을 줄인다.
-			local margin = 320
+			-- 고정 행 높이와 머리줄 높이로 계산해 레이아웃 갱신 전에도 정확한 범위를 사용한다.
+			local gap = ll.Padding.Offset
+			local y = -list.CanvasPosition.Y
+			for _, child in list:GetChildren() do
+				if child:IsA("GuiObject") and child.Visible and child.LayoutOrder <= 0 then
+					y += child.Size.Y.Offset + gap
+				end
+			end
+			-- 진입 320px / 반환 480px: 경계 왕복 때 같은 모델을 반복 복제하지 않는다.
 			for _, item in indexed do
 				local row = item.row
-				local y = row.AbsolutePosition.Y
-				local needed = list.Visible and row.Visible and y + row.AbsoluteSize.Y > top - margin and y < top + window + margin
-				if needed and not item.populated then
-					populateRow(item)
-				elseif not needed and item.populated then
+				local visible = list.Visible and row.Visible
+				local bottom = y + row.Size.Y.Offset
+				item.needed = visible and bottom > -320 and y < window + 320
+				local keep = visible and bottom > -480 and y < window + 480
+				if item.populated and not keep then
 					H.recycleItemPreviews(row)
 					row:ClearAllChildren()
+					row.Text = item.good.name
 					item.populated = false
 				end
+				if row.Visible then y = bottom + gap end
+			end
+			-- 화면 밖 표본을 먼저 반환한 후 새로 들어오는 카드에 재사용한다.
+			for _, item in indexed do
+				if item.needed and not item.populated then populateRow(item) end
 			end
 		end
 		local function queueVisibleRows()
