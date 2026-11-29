@@ -709,20 +709,24 @@ test('유적 상호작용과 발견 화면의 모바일 잘림·조사 키 충�
   assert.doesNotMatch(client,/local image = "rbxthumb:\/\//);
   // [모바일 원더 화면] 제목·자막·16:9 액자 사이의 실제 화면 높이 여백을 확보한다.
   assert.ok(client.includes('local function fitWonderArt()'));
-  assert.ok(client.includes('screen.X * 0.94 * 9 / 16, screen.Y - 180'));
+  assert.ok(client.includes('screen.X * 0.94 * 9 / 16, screen.Y - 218'));
+  assert.ok(client.includes('frame.Position = UDim2.new(0.5, 0, 0.5, -12)'));
+  assert.ok(client.includes('cap.Size = UDim2.new(0.94, 0, 0, 104)'));
+  assert.ok(client.includes('captionLimit.MinTextSize = 18'));
+  assert.ok(client.includes('captionLimit.MaxTextSize = 24'));
   assert.ok(client.includes('root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitWonderArt)'));
   assert.ok(client.includes('artResize:Disconnect()'));
   assert.ok(client.includes('ttl.TextScaled = true'));
   assert.ok(client.includes('ttl.Position = UDim2.new(0.5, 0, 0, 32)'));
   assert.ok(client.includes('cap.Position = UDim2.new(0.5, 0, 1, -8)'));
-  for(const [w,h] of [[320,240],[832,384],[384,832],[1280,720]]){
-    const height=Math.max(1,Math.min(w*0.94*9/16,h-180));
+  for(const [w,h] of [[320,240],[600,340],[720,384],[832,384],[384,832],[960,540],[1280,720]]){
+    const height=Math.max(1,Math.min(w*0.94*9/16,h-218));
     const artWidth=Math.floor(height*16/9);
     const artHeight=Math.floor(height);
-    const top=(h-artHeight)/2,bottom=(h+artHeight)/2;
+    const top=(h-artHeight)/2-12,bottom=(h+artHeight)/2-12;
     assert.ok(artWidth<=w*0.94+1,'원더 원화 가로 넘침 '+w+'x'+h);
     assert.ok(top>=72,'원더 제목 겹침 '+w+'x'+h);
-    assert.ok(bottom<=h-82,'원더 자막 겹침 '+w+'x'+h);
+    assert.ok(bottom<=h-112,'원더 자막 겹침 '+w+'x'+h);
   }
   const scenes=read('ReplicatedStorage/Shared/WonderScenes.luau');
   const assets=read('ReplicatedStorage/Shared/AssetIds.luau');
@@ -5163,8 +5167,8 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   assert.match(source,/headerLabel\.Font = Enum\.Font\.GothamBold/);
   assert.match(source,/mastheadSize\.MinTextSize = 15/);
   assert.match(layout,/local compactLandscape = width >= 600 and width > height and height < 440/);
-  assert.match(layout,/local rail = tabs and \(compactLandscape or \(width >= 700 and width > height and not facilityDetail/);
-  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), 72, 176\)/);
+  assert.match(layout,/local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height/);
+  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if compactLedger then 120 else 72, 176\)/);
   for (const [width,height,count] of [[320,600,6],[390,700,3],[740,390,6],[832,384,6],[1024,768,6]]) {
     const compactLandscape=width>=600&&width>height&&height<440;
     const rail=compactLandscape||(width>=700&&width>height), gap=4;

@@ -1320,7 +1320,7 @@ local function mkRow(parent, title, subtitle, buttons, height)
 		local iconHeight = if rowIcon then rowIcon.Size.Y.Offset + 16 else 0
 		local textHeight = math.max(layout.AbsoluteContentSize.Y + 12, iconHeight)
 		-- [모바일 조작] 좁은 화면의 3~4개 버튼을 두 줄로 나눠 읽기 쉬운 너비 확보.
-        local buttonColumns = if narrow and width < 480 then math.min(2, btnCount) else btnCount
+        local buttonColumns = if narrow then math.clamp(math.floor(width / 126), 1, btnCount) else btnCount
         local buttonRows = if narrow then math.ceil(btnCount / math.max(1, buttonColumns)) else 0
         local targetHeight = math.max(minH, textHeight + (row:GetAttribute("FooterHeight") or 0) + (if narrow then buttonRows * 60 + 6 else 0))
 		if row.Size.Y.Offset ~= targetHeight then row.Size = UDim2.new(1, -6, 0, targetHeight) end
@@ -1376,6 +1376,8 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 	gl.CellPadding = UDim2.fromOffset(8, 8)
 	gl.SortOrder = Enum.SortOrder.LayoutOrder
 	gl.Parent = grid
+	local cardLayouts = {}
+	local textService = game:GetService("TextService")
 	for i, it in items do
 		local on = it.enabled ~= false
 		local tile = Instance.new("Frame")
@@ -1416,20 +1418,25 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		nm.Position = if compactCards then UDim2.fromOffset(textX, 10) else UDim2.fromOffset(4, textY)
 		nm.Size = if compactCards then UDim2.new(1, -textX - 8, 0, 38) else UDim2.new(1, -8, 0, 26)
 		nm.TextXAlignment = if compactCards then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
-		nm.TextTruncate = Enum.TextTruncate.AtEnd
+		nm.TextTruncate = Enum.TextTruncate.None
+		nm.TextWrapped = true
+		local cardLayout: {[string]: any} = { title = nm, iconPx = iconPx, textX = textX, textY = textY, hasButtons = it.btn ~= nil }
+		cardLayouts[i] = cardLayout
 		if it.sub then
 			local sb = mkLabel(tile, it.sub, 17, INK_SOFT, false)
 			sb.AutomaticSize = Enum.AutomaticSize.None
 			sb.Position = if compactCards then UDim2.fromOffset(textX, 49) else UDim2.fromOffset(4, textY + 28)
 			sb.Size = if compactCards then UDim2.new(1, -textX - 8, 0, if it.affinity ~= nil then 38 else 42) else UDim2.new(1, -8, 0, 40)
-			sb.TextSize = if compactCards then 14 else 17
+			sb.TextSize = 17
 			sb.TextWrapped = true
 			sb.TextXAlignment = if compactCards then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
-			sb.TextTruncate = Enum.TextTruncate.AtEnd
+			sb.TextTruncate = Enum.TextTruncate.None
+			cardLayout.subtitle = sb
 		end
 		if it.affinity ~= nil then
 			local track = Instance.new("Frame")
 			track.Name = "CompanionAffinityTrack"
+			cardLayout.track = track
 			track.BackgroundColor3 = Color3.fromRGB(177, 151, 111)
 			track.BorderSizePixel = 0
 			track.Position = if compactCards then UDim2.fromOffset(textX, 92) else UDim2.fromOffset(12, textY + 70)
@@ -1452,7 +1459,8 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			ds.TextWrapped = true
 			ds.TextYAlignment = Enum.TextYAlignment.Top
 			ds.TextXAlignment = Enum.TextXAlignment.Center
-			ds.TextTruncate = Enum.TextTruncate.AtEnd
+			ds.TextTruncate = Enum.TextTruncate.None
+			cardLayout.description = ds
 		end
 		local buttonHeight = if compactCards then 48 else 54
 		if it.btn and it.btn2 then
@@ -1473,7 +1481,40 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		local gap = 8
 		local columns = math.max(1, math.floor((width + gap) / (cellW + gap)))
 		columns = math.min(columns, math.max(1, #items))
-		gl.CellSize = UDim2.fromOffset(math.max(120, math.floor((width - gap * (columns - 1)) / columns)), cellH)
+		local actualW = math.max(120, math.floor((width - gap * (columns - 1)) / columns))
+		local actualH = cellH
+		for _, card in cardLayouts do
+			local x = if compactCards then card.textX else 8
+			local y = if compactCards then 10 else card.textY
+			local textW = math.max(32, actualW - x - 8)
+			for _, label in { card.title, card.subtitle } do
+				if label then
+					local bounds = textService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(textW, 10000))
+					local h = math.max(label.TextSize + 4, math.ceil(bounds.Y) + 4)
+					label.Position = UDim2.fromOffset(x, y)
+					label.Size = UDim2.fromOffset(textW, h)
+					y += h + 4
+				end
+			end
+			if card.track then
+				card.track.Position = UDim2.fromOffset(x, y + 2)
+				card.track.Size = UDim2.fromOffset(textW, 8)
+				y += 16
+			end
+			if card.description then
+				local desc = card.description
+				local descW = actualW - 16
+				local bounds = textService:GetTextSize(desc.Text, desc.TextSize, desc.Font, Vector2.new(descW, 10000))
+				local h = math.ceil(bounds.Y) + 6
+				y = math.max(y, if compactCards then card.iconPx + 20 else card.textY)
+				desc.Position = UDim2.fromOffset(8, y)
+				desc.Size = UDim2.fromOffset(descW, h)
+				y += h + 4
+			end
+			if compactCards then y = math.max(y, card.iconPx + 20) end
+			actualH = math.max(actualH, y + (if card.hasButtons then (if compactCards then 48 else 54) + 16 else 8))
+		end
+		gl.CellSize = UDim2.fromOffset(actualW, actualH)
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitGrid)
 	task.defer(fitGrid)
@@ -2130,13 +2171,15 @@ function H.layoutBook()
   local facilityDetail = currentTab == "trade" or currentTab == "yard"
   local live = view ~= nil and not newGameMode
   local compactLandscape = width >= 600 and width > height and height < 440
-  local rail = tabs and (compactLandscape or (width >= 700 and width > height and not facilityDetail and currentTab ~= "route" and currentTab ~= "tech"))
+  local ledger = facilityDetail or currentTab == "route" or currentTab == "tech"
+  local rail = tabs and not ledger and (compactLandscape or (width >= 700 and width > height))
   local status = live and not facilityDetail
   local statusInline = status and width >= 520
   local headerH = if status and not statusInline then 96 else 52
   local railW = if compactLandscape and rail then 88 elseif rail then math.clamp(math.floor(width * 0.18), 120, 172) else 0
-  local tabH, gap = if rail and not compactLandscape then 50 else 62, 4
-  local iconAbove = not rail or compactLandscape
+  local compactLedger = compactLandscape and ledger
+  local tabH, gap = if compactLedger then 46 elseif rail and not compactLandscape then 50 else 62, 4
+  local iconAbove = not compactLedger and (not rail or compactLandscape)
   local bodyX = if rail then railW + 12 else 6
   local bodyY = headerH + 6
   local bottomInset = if tabs and not rail then tabH + 10 else 6
@@ -2174,7 +2217,7 @@ function H.layoutBook()
   tabBar.Position = if rail then UDim2.fromOffset(6, headerH + 4) else UDim2.new(0, 6, 1, -tabH - 6)
   local visibleW = math.max(1, width - 12)
   tabBar.Size = if rail then UDim2.new(0, railW, 1, -headerH - 10) else UDim2.fromOffset(visibleW, tabH + 3)
-  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), 72, 176)
+  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if compactLedger then 120 else 72, 176)
   H.tabWidth = tabWidth
   H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
   local total = tabCount * (if rail then tabH else tabWidth) + math.max(0, tabCount - 1) * gap
@@ -4785,10 +4828,12 @@ local function playEpilogue(msg, opts)
 			FieldOfView = 37,
 		}):Play()
 	end
+	local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
+	local portraitLayout = vp.X < 560
 	if opts.hero then
-		local hp = heroPortrait(root, opts.hero, 150, 190)
-		hp.AnchorPoint = Vector2.new(0, 0.5)
-		hp.Position = UDim2.new(0, 28, 0.5, 0)
+		local hp = heroPortrait(root, opts.hero, if portraitLayout then 90 else 150, if portraitLayout then 114 else 190)
+		hp.AnchorPoint = Vector2.new(if portraitLayout then 0.5 else 0, 0.5)
+		hp.Position = if portraitLayout then UDim2.fromScale(0.5, 0.20) else UDim2.new(0, 20, 0.5, 0)
 		hp.ZIndex = 9
 	end
 	-- 위아래 검은 띠 (영화 같은 화면 비율)
@@ -4800,9 +4845,15 @@ local function playEpilogue(msg, opts)
 	local function say(text, y, size, color, hold)
 		local l = mkLabel(root, text, size, color, true)
 		l.AutomaticSize = Enum.AutomaticSize.None
-		l.Size = UDim2.new(if opts.hero then 0.62 else 0.8, 0, 0, size * 3)
-		l.AnchorPoint = Vector2.new(0.5, 0)
-		l.Position = UDim2.fromScale(if opts.hero then 0.6 else 0.5, y)
+		l.Size = UDim2.new(if opts.hero and not portraitLayout then 0.68 else 0.92, 0, if opts.hero and portraitLayout then 0.42 else 0.55, 0)
+		l.AnchorPoint = Vector2.new(0.5, 0.5)
+		l.Position = UDim2.fromScale(if opts.hero and not portraitLayout then 0.63 else 0.5, if opts.hero and portraitLayout then 0.52 else 0.48)
+		l.TextYAlignment = Enum.TextYAlignment.Center
+		l.TextScaled = true
+		local textLimit = Instance.new("UITextSizeConstraint")
+		textLimit.MinTextSize = 18
+		textLimit.MaxTextSize = math.max(22, size)
+		textLimit.Parent = l
 		l.TextXAlignment = Enum.TextXAlignment.Center
 		l.TextTransparency = 1
 		l.ZIndex = 8
@@ -4815,36 +4866,33 @@ local function playEpilogue(msg, opts)
 		TweenService:Create(l, TweenInfo.new(1.2), { TextTransparency = 0 }):Play()
 		TweenService:Create(st, TweenInfo.new(1.2), { Transparency = 0.3 }):Play()
 		task.wait(hold or 3)
-		return l
+		TweenService:Create(l, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
+		task.wait(0.4)
+		l:Destroy()
 	end
 	-- 검은 화면에서 서서히 실제 범선 연출이 드러난다.
 	TweenService:Create(shade, TweenInfo.new(2.5), { BackgroundTransparency = 0.45 }):Play()
 	task.wait(1.5)
 	if opts.lines then
 		say(opts.title or "프롤로그", 0.16, 28, Color3.fromRGB(240, 200, 120), 2.5)
-		for i, line in opts.lines do
-			local l = say(line, 0.3, 19, COLORS.text, 3.8)
-			if i < #opts.lines then
-				TweenService:Create(l, TweenInfo.new(0.8), { TextTransparency = 1 }):Play()
-				task.wait(0.8)
-				l:Destroy()
-			end
+		for _, line in opts.lines do
+			say(line, 0.3, 24, COLORS.text, 3.8)
 		end
 	else
 		local p = view and view.player
 		say("에필로그", 0.2, 30, Color3.fromRGB(240, 200, 120), 2.5)
-		say(tostring(msg or ""), 0.32, 18, COLORS.text, 4.5)
+		say(tostring(msg or ""), 0.32, 24, COLORS.text, 4.5)
 		if p then
-			say(string.format("항해 %d일 · 명성 %d · 보유 코인 %d", p.day or 0, math.floor(p.fame or 0), math.floor(p.coins or 0)), 0.5, 16, Color3.fromRGB(190, 200, 215), 3.5)
+			say(string.format("항해 %d일 · 명성 %d · 보유 코인 %d", p.day or 0, math.floor(p.fame or 0), math.floor(p.coins or 0)), 0.5, 22, Color3.fromRGB(190, 200, 215), 3.5)
 		end
-		say("그러나 바다는 끝나지 않는다.\n당신의 항해는 계속된다.", 0.62, 18, Color3.fromRGB(240, 200, 120), 2.5)
+		say("그러나 바다는 끝나지 않는다.\n당신의 항해는 계속된다.", 0.62, 24, Color3.fromRGB(240, 200, 120), 2.5)
 	end
 	local finished = false
 	local b = mkButton(root, opts.button or "계속 항해하기", COLORS.gold, UDim2.fromOffset(200, 48), function() finished = true end, true)
-	b.AnchorPoint = Vector2.new(0.5, 0)
-	b.Position = UDim2.fromScale(0.5, 0.78)
+	b.AnchorPoint = Vector2.new(0.5, 1)
+	b.Position = UDim2.new(0.5, 0, 1, -16)
 	b.ZIndex = 9
-	b.TextSize = 17
+	b.TextSize = 22
 	local t0 = os.clock()
 	while not finished and os.clock() - t0 < 120 do
 		task.wait(0.2)
@@ -9829,6 +9877,7 @@ end
 
 function RENDERERS.explore()
 	H.walletBar(if H.exploreScholarView then "tavern" else "battle")
+	if not H.exploreScholarView then -- 탐험 통계는 지상 탐험 메뉴에만 표시한다
 	local availableSites, pendingSites, remain = 0, 0, 0
 	for _, site in (view.sites or {}) do
 		if site.unlocked and site.left > 0 then availableSites += 1
@@ -9840,7 +9889,6 @@ function RENDERERS.explore()
 		{ "잠긴 지점", tostring(pendingSites) .. "곳", tone = "key" },
 		{ "남은 기회", tostring(remain), tone = "key" },
 	})
-	if not H.exploreScholarView then -- 서재의 보고 탭에서는 탐험 지점을 보이지 않는다
 	add(function() return mkHeader(content, "탐험 지점") end)
 	if #view.sites == 0 then
 		add(function() return mkLabel(content, "이 항구 근처에는 탐험 지점이 없어요.", 13, COLORS.muted, false) end)
@@ -10008,6 +10056,18 @@ function RENDERERS.explore()
 	end
 	-- 학자 방문·지식 보고·학회 발표는 서재(보고 탭)에서만 한다. 전투 본부의 탐험 탭은 여기서 끝난다.
 	if not H.exploreScholarView then return end
+	-- [지식 보고 장부] 탐험 통계 대신 현재 실제 학자·보고 기회를 먼저 표시한다.
+	local readyScholars, reportable, metScholars = 0, 0, 0
+	for _, sc in (view.scholars or {}) do
+		if sc.status == "ready" then readyScholars += 1 end
+		if sc.status == "met" then metScholars += 1 end
+		reportable += math.max(0, sc.reportable or 0)
+	end
+	H.statStrip({
+		{ "방문 가능 학자", tostring(readyScholars) .. "명", tone = "good" },
+		{ "보고 가능 건수", tostring(reportable) .. "건", tone = "key" },
+		{ "만난 학자", tostring(metScholars) .. "명", tone = "key" },
+	})
 	-- 연구 논문: 관찰 노트 -> 초안 -> 학회 발표 -> 출판 (플레이어도 학자처럼 단계별로 올라간다)
 	if view.chron then
 		local ch = view.chron
@@ -10050,6 +10110,7 @@ function RENDERERS.explore()
 				tile.btn, tile.color, tile.enabled = "방문", COLORS.gold, sc.status == "ready"
 				tile.onClick = function() call("Visit", { scholarId = sc.id }) end
 				local rep = sc.reportable or 0
+				tile.sub = sub .. " · 보고 " .. tostring(rep) .. "건"
 				tile.btn2 = { text = if rep > 0 then string.format("보고 (%d)", rep) else "보고", color = COLORS.green, enabled = rep > 0,
 					onClick = function() call("ReportKnowledge", { scholarId = sc.id }) end }
 				table.insert(tiles, tile)
@@ -13083,36 +13144,49 @@ do
 		local box = Instance.new("Frame")
 		box.AnchorPoint = Vector2.new(0.5, 0.5)
 		box.Position = UDim2.fromScale(0.5, 0.5)
-		box.Size = UDim2.new(0, 460, 0, 0)
-		box.AutomaticSize = Enum.AutomaticSize.Y
+		box.Size = UDim2.new(1, -24, 1, -24)
 		box.BackgroundColor3 = Color3.fromRGB(44, 30, 28)
 		box.BorderSizePixel = 0
 		box.Parent = g
 		corner(box, 14)
 		local lim = Instance.new("UISizeConstraint")
-		lim.MaxSize = Vector2.new(460, 520)
+		lim.MaxSize = Vector2.new(600, 520)
 		lim.Parent = box
+		local scroll = Instance.new("ScrollingFrame")
+		scroll.Name = "DefeatReasons"
+		scroll.Size = UDim2.new(1, 0, 1, -68)
+		scroll.BackgroundTransparency = 1
+		scroll.BorderSizePixel = 0
+		scroll.CanvasSize = UDim2.fromOffset(0, 0)
+		scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+		scroll.ScrollBarThickness = 5
+		scroll.Parent = box
 		local pad = Instance.new("UIPadding")
 		pad.PaddingTop, pad.PaddingBottom, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 14), UDim.new(0, 14), UDim.new(0, 16), UDim.new(0, 16)
-		pad.Parent = box
+		pad.Parent = scroll
 		local list = Instance.new("UIListLayout")
 		list.Padding = UDim.new(0, 8)
 		list.SortOrder = Enum.SortOrder.LayoutOrder
-		list.Parent = box
-		local head = mkLabel(box, "다음엔 이길 수 있어 — 진 이유", 19, Color3.fromRGB(255, 190, 170), true, 0)
+		list.Parent = scroll
+		local head = mkLabel(scroll, "패배 원인과 재도전", 24, Color3.fromRGB(255, 190, 170), true, 0)
 		head.Size = UDim2.new(1, 0, 0, 0)
 		for i, r in reasons do
 			if i > 3 then break end
-			local line = mkLabel(box, "• " .. r[1], 14, Color3.fromRGB(245, 230, 214), false, i * 2 - 1)
+			local line = mkLabel(scroll, "• " .. r[1], 20, Color3.fromRGB(245, 230, 214), false, i * 2 - 1)
 			line.Size = UDim2.new(1, 0, 0, 0)
-			local go = mkButton(box, "→ " .. r[2], COLORS.green, UDim2.new(1, 0, 0, 44), function()
+			local go = mkButton(scroll, "→ " .. r[2], COLORS.green, UDim2.new(1, 0, 0, 54), function()
 				g:Destroy()
 				openTab(r[3])
 			end, true)
 			go.LayoutOrder = i * 2
+			go.TextSize = 18
+			go.TextWrapped = true
 		end
-		local close = mkButton(box, "닫기", COLORS.grey, UDim2.new(1, 0, 0, 40), function() g:Destroy() end, true)
-		close.LayoutOrder = 99
+		local close = mkButton(box, "닫기", COLORS.grey, UDim2.new(1, -32, 0, 48), function() g:Destroy() end, true)
+		close.AnchorPoint = Vector2.new(0.5, 1)
+		close.Position = UDim2.new(0.5, 0, 1, -10)
+		close.TextSize = 20
 	end
 
 	-- 선장 현황 맨 위: 선체·선원·보급·화물을 막대 그림으로
@@ -17869,8 +17943,11 @@ function H.renderTabs()
 	end
 	for i, id in g.tabs do
 		local selected = currentTab == id
-		local compactTabs = mainInner.AbsoluteSize.Y < 440 or not (mainInner.AbsoluteSize.X >= 700 and mainInner.AbsoluteSize.X > mainInner.AbsoluteSize.Y and currentTab ~= "trade" and currentTab ~= "yard" and currentTab ~= "route" and currentTab ~= "tech")
-		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 144, if compactTabs then 62 else 50), function()
+		local w, h = mainInner.AbsoluteSize.X, mainInner.AbsoluteSize.Y
+		local ledger = currentTab == "trade" or currentTab == "yard" or currentTab == "route" or currentTab == "tech"
+		local compactLedger = ledger and w >= 600 and w > h and h < 440
+		local compactTabs = not compactLedger and (h < 440 or not (w >= 700 and w > h and not ledger))
+		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 144, if compactLedger then 46 elseif compactTabs then 62 else 50), function()
 			-- [시설 탭 정본] 모든 시설은 같은 탭 전환 함수를 사용하며 별도 전체창은 만들지 않는다.
 			openTab(id)
 		end, true)
@@ -18536,7 +18613,7 @@ function H.playWonderScene(cardId)
 	-- 큰 액자를 94% 화면에 곧장 확대하면 가로로 짧은 휴대폰에서 상하가 잘리고 터치 글씨와 겹친다.
 	local frame = Instance.new("Frame")
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	frame.Position = UDim2.fromScale(0.5, 0.5)
+	frame.Position = UDim2.new(0.5, 0, 0.5, -12)
 	frame.Size = UDim2.fromOffset(0, 0)
 	frame.BackgroundColor3 = Color3.fromRGB(236, 222, 190)
 	frame.BackgroundTransparency = 0
@@ -18546,7 +18623,7 @@ function H.playWonderScene(cardId)
 	local function fitWonderArt()
 		local screen = root.AbsoluteSize
 		if screen.X <= 0 or screen.Y <= 0 then return end
-		local height = math.max(1, math.min(screen.X * 0.94 * 9 / 16, screen.Y - 180))
+		local height = math.max(1, math.min(screen.X * 0.94 * 9 / 16, screen.Y - 218))
 		frame.Size = UDim2.fromOffset(math.floor(height * 16 / 9), math.floor(height))
 	end
 	local artResize = root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitWonderArt)
@@ -18609,12 +18686,17 @@ function H.playWonderScene(cardId)
 	local cap = Instance.new("TextLabel")
 	cap.AnchorPoint = Vector2.new(0.5, 1)
 	cap.Position = UDim2.new(0.5, 0, 1, -8)
-	cap.Size = UDim2.new(0.9, 0, 0, 74)
+	cap.Size = UDim2.new(0.94, 0, 0, 104)
 	cap.BackgroundTransparency = 1
 	cap.TextColor3 = Color3.fromRGB(246, 232, 200)
 	cap.TextStrokeTransparency = 1
 	cap.Font = Enum.Font.Gotham
-	cap.TextSize = 17
+	cap.TextSize = 22
+	cap.TextScaled = true
+	local captionLimit = Instance.new("UITextSizeConstraint")
+	captionLimit.MinTextSize = 18
+	captionLimit.MaxTextSize = 24
+	captionLimit.Parent = cap
 	cap.TextWrapped = true
 	cap.Text = ""
 	cap.ZIndex = 110
@@ -18632,7 +18714,7 @@ function H.playWonderScene(cardId)
 	-- [긴 유적 이름] 세로 화면에서도 제목이 액자를 벗어나지 않게 글자만 화면 너비에 맞춘다.
 	ttl.TextScaled = true
 	local titleLimit = Instance.new("UITextSizeConstraint")
-	titleLimit.MinTextSize = 14
+	titleLimit.MinTextSize = 18
 	titleLimit.MaxTextSize = 28
 	titleLimit.Parent = ttl
 	ttl.Text = sc.title
@@ -18641,11 +18723,11 @@ function H.playWonderScene(cardId)
 	local hint = Instance.new("TextLabel")
 	hint.AnchorPoint = Vector2.new(1, 0)
 	hint.Position = UDim2.new(1, -12, 0, 8)
-	hint.Size = UDim2.fromOffset(140, 20)
+	hint.Size = UDim2.fromOffset(240, 24)
 	hint.BackgroundTransparency = 1
 	hint.TextColor3 = Color3.fromRGB(180, 168, 140)
 	hint.Font = Enum.Font.Gotham
-	hint.TextSize = 12
+	hint.TextSize = 18
 	hint.TextXAlignment = Enum.TextXAlignment.Right
 	hint.Text = "화면을 누르면 건너뛰기"
 	hint.ZIndex = 110
@@ -20451,17 +20533,20 @@ end
 		if spec.sting then
 			Sfx.play(spec.sting, 0.55)
 		end
-		local win = Instance.new("Frame")
+		local win = Instance.new("ScrollingFrame")
 		win.Name = "IntroWindow"
 		local narration = spec.speaker == "이야기"
 		-- [시작 프롤로그] 이야기·길드·동료·화가 장면 모두 화면 중앙을 기준으로 배치한다.
 		local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-		local introBodySize = if viewport.X < 520 then 20 else 24
+		local introBodySize = if viewport.X < 520 then 22 else 24
 		local introTitleSize = if viewport.X < 520 then 22 else 26
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
-		win.Size = UDim2.new(0.9, 0, 0, 0)
-		win.AutomaticSize = Enum.AutomaticSize.Y
+		win.Size = UDim2.new(0.94, 0, 0.88, 0)
+		win.CanvasSize = UDim2.fromOffset(0, 0)
+		win.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		win.ScrollingDirection = Enum.ScrollingDirection.Y
+		win.ScrollBarThickness = 5
 		win.BackgroundColor3 = COLORS.cover
 		win.BorderSizePixel = 0
 		win.Parent = layer
@@ -20473,7 +20558,7 @@ end
 		wst.Parent = win
 		local lim = Instance.new("UISizeConstraint")
 		lim.MaxSize = Vector2.new(700, 700)
-		lim.MinSize = Vector2.new(280, 120)
+		lim.MinSize = Vector2.new(0, 0)
 		lim.Parent = win
 		local pad = Instance.new("UIPadding")
 		pad.PaddingTop, pad.PaddingBottom, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 14), UDim.new(0, 14), UDim.new(0, 16), UDim.new(0, 16)
@@ -20609,7 +20694,7 @@ end
 		local box
 		if spec.input then
 			box = Instance.new("TextBox")
-			box.Size = UDim2.new(1, 0, 0, 40)
+			box.Size = UDim2.new(1, 0, 0, 48)
 			box.BackgroundColor3 = COLORS.coverRaised
 			box.BorderSizePixel = 0
 			box.TextColor3 = COLORS.text
@@ -20658,9 +20743,9 @@ end
 			end
 			grid.Parent = win
 		end
-		local note = mkLabel(win, "", 13, Color3.fromRGB(240, 150, 120), false, 4)
+		local note = mkLabel(win, "", 18, Color3.fromRGB(240, 150, 120), false, 4)
 		local submit
-		local go = mkButton(win, spec.button or "확인", COLORS.gold, UDim2.new(1, 0, 0, 42), function() submit() end, true)
+		local go = mkButton(win, spec.button or "확인", COLORS.gold, UDim2.new(1, 0, 0, 52), function() submit() end, true)
 		function submit()
 			local value = nil
 			if box then
@@ -20701,6 +20786,7 @@ end
 			end
 		end
 		go.LayoutOrder = 5
+		go.TextSize = 22
 		if workspace:GetAttribute("QAAutoIntro") then
 			-- Studio 자동 점검: 클릭 좌표가 어긋나도 안내 대화가 스스로 넘어가게 한다
 			task.spawn(function()
@@ -20821,20 +20907,24 @@ end
 			pcall(Sfx.music, prevMusic or nil)
 			portraitKey = nil
 		end
-		local skip = mkButton(layer, "넘기기", COLORS.leather, UDim2.fromOffset(92, 44), closeReveal)
+		local confirmed = false
+		local ready = false
+		local skip = mkButton(layer, "넘기기", COLORS.leather, UDim2.fromOffset(116, 48), function()
+			if ready then confirmed = true else closeReveal() end
+		end, true)
+		skip.TextSize = 20
 		skip.AnchorPoint = Vector2.new(1, 0)
 		skip.Position = UDim2.new(1, -18, 0, 54)
 		skip.ZIndex = 12
-		task.delay(9, closeReveal)
 		pcall(Sfx.music, "music_story_palace")
 		Sfx.play("sfx_book_turn", 0.7)
 		local camera = workspace.CurrentCamera
 		local viewHeight = if camera then camera.ViewportSize.Y else 600
-		local pictureHeight = math.clamp(math.floor(viewHeight * 0.64), 136, 328)
+		local pictureHeight = math.max(48, math.min(328, math.floor(viewHeight * 0.60), viewHeight - 144))
 		local pictureWidth = math.floor(pictureHeight * 268 / 328)
 		local frame = Instance.new("Frame")
 		frame.AnchorPoint = Vector2.new(0.5, 0.5)
-		frame.Position = UDim2.fromScale(0.5, 0.46)
+		frame.Position = UDim2.fromScale(0.5, 0.40)
 		frame.Size = UDim2.fromOffset(0, 0)
 		frame.BackgroundColor3 = Color3.fromRGB(224, 198, 153)
 		frame.BorderSizePixel = 0
@@ -20866,7 +20956,7 @@ end
 		local big = portraitImg(canvas, value, pictureWidth - 18, pictureHeight - 18, true)
 		local cap = mkLabel(layer, "", 24, COLORS.paper, true)
 		cap.AnchorPoint = Vector2.new(0.5, 0)
-		cap.Position = UDim2.new(0.5, 0, 0.46, pictureHeight / 2 + 12)
+		cap.Position = UDim2.new(0.5, 0, 0.40, pictureHeight / 2 + 6)
 		cap.Size = UDim2.new(0.84, 0, 0, 42)
 		cap.AutomaticSize = Enum.AutomaticSize.None
 		cap.TextXAlignment = Enum.TextXAlignment.Center
@@ -20898,8 +20988,15 @@ end
 		Sfx.play("sfx_fanfare", 0.6)
 		Sfx.play("sfx_bell", 0.5)
 		cap.Text = name
-		task.wait(2.2)
-		if closed then return end
+		ready = true
+		skip.Text = "확인"
+		skip.AnchorPoint = Vector2.new(0.5, 1)
+		skip.Position = UDim2.new(0.5, 0, 1, -12)
+		skip.Size = UDim2.fromOffset(200, 48)
+		if workspace:GetAttribute("QAAutoIntro") then confirmed = true end
+		while not confirmed and not closed and layer.Parent do task.wait(0.15) end
+		if closed or not layer.Parent then return end
+		skip.Visible = false
 		-- 종이 초상이 작아져 선장실 초상 자리로 이동한다
 		cap.Text = "초상이 선장 칸에 올랐다"
 		Sfx.play("sfx_ship_cabin_door", 0.6)
