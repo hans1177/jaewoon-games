@@ -13,7 +13,7 @@ test('메뉴 5묶음·하단 5버튼·건물 이름 보존', () => {
   const all = [...groups.matchAll(/"([a-z]+)"/g)].map(m => m[1]);
   for (const t of ['board','quest','route','trade','market','status','harbor','crew','recruit','scholar','yard','codex','encyclopedia','tech','map','diplomacy','explore','battle','gwent','war']) assert.ok(all.includes(t), t);
   assert.match(game, /H\.FACILITY_GROUPS = \{/);
-  assert.match(game, /H\.pageDetails\.Text = if #grp\.tabs > 1 and tabName ~= placeName then p\.portName \.\. " · " \.\. tabName else p\.portName/);
+  assert.match(game, /H\.pageDetails\.Text = p\.portName/);
   assert.match(game, /\{ "route", "항해", if H\.reserveIconAtlas\[3\] then "nav" else "route" \}/);
   assert.match(game, /\{ "trade", "교역", if H\.reserveIconAtlas\[3\] then "tradeg" else "trade" \}/);
   assert.match(game, /\{ "board", "모험", if H\.reserveIconAtlas\[3\] then "adventure" else "battle" \}/);
@@ -164,7 +164,7 @@ test('공통 메뉴 방향별 탭과 본문 및 상태판 경계', () => {
   assert.match(layout, /if compactLedger then 132 else 128, 176/);
   assert.match(layout, /limit.MinTextSize = 15; limit.MaxTextSize = 18/);
   for (const [w,h] of [[280,480],[320,568],[375,667],[568,320],[600,320],[640,360],[832,384],[1024,768]]) for (const ledger of [false,true]) for (const recent of [false,true]) {
-    const inline=w>=660, header=inline?58:98, compact=w>=600&&w>h&&h<440;
+    const inline=w>=660, header=inline?58:102, compact=w>=600&&w>h&&h<440;
     const rail=!ledger&&(compact||(w>=700&&w>h)), th=rail&&compact?66:52;
     const rw=rail?(compact?112:Math.min(176,Math.max(132,Math.floor(w*.19)))):0;
     const bx=rail?rw+12:6, by=header+(rail?6:th+12);
@@ -868,5 +868,20 @@ test('메뉴 안내 카드는 읽기 영역과 활성 조작을 구분한다', (
   for(const width of [160,220,280,320,375,568,606,640,832,1024]) for(const count of [2,3]) {
     const cellWidth = width<606 ? width-6 : (width-6-(count-1)*6)/count;
     assert.ok(cellWidth-16-34>=44 && 144-48>=16*4);
+  }
+});
+
+
+test('공통 머리줄 자금과 화물은 두 줄로 표시하고 선택 탭 제목은 반복하지 않는다', () => {
+  const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+  assert.ok(layout.includes('H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 48)'));
+  assert.ok(game.includes('자금 %s코인\\n화물 %d/%d'));
+  assert.ok(game.includes('H.menuStatusLabel.TextYAlignment = Enum.TextYAlignment.Top'));
+  assert.ok(game.includes('H.pageDetails.Text = p.portName'));
+  for(const w of [160,220,280,320,375,380,568,640,660,832,1024]) for(const recent of [false,true]) {
+    const inline=w>=660, rec=recent&&w>=380?100:0, header=inline?58:102;
+    const sw=inline?244:w-16-rec-(rec?8:0), x=inline?w-308-rec:8, y=inline?7:48;
+    assert.ok(sw>=144&&y+48<=header&&x+sw<=w-8-rec);
+    assert.ok(48-6>=2*17);
   }
 });
