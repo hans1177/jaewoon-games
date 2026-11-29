@@ -3312,6 +3312,13 @@ do
 			local go = mkButton(card, "목표로 이동", COLORS.green, UDim2.new(1, 0, 0, 48), function() close(); H.goAdvice(nextStep.tab, nextStep) end, true)
 			go.LayoutOrder = 4
 			todo += 1
+			local alt = nextStep.alternative
+			if alt then
+				local other = goal("대체 의뢰 · " .. alt.text, alt.progress, nil, COLORS.green)
+				local otherGo = mkButton(other, "대체 의뢰로 이동", COLORS.green, UDim2.new(1, 0, 0, 48), function() close(); H.goAdvice(alt.tab, alt) end, true)
+				otherGo.LayoutOrder = 4
+				todo += 1
+			end
 		end
 		do
 			local ship = view.ship
@@ -13781,14 +13788,46 @@ do
 						if best then
 							step.block = "직항 보급 한도 초과 · 경유 후보 " .. best.name .. " (다음 항로 재확인)"
 							step.text, step.portId = best.name .. " 경유하기", best.id
-						else
-							step.block = "직항 보급 한도 초과 · 가까운 항구부터 보급 후 확인"
+						elseif (ship.supplies or 0) < (ship.maxSupplies or math.huge) then
+							step.block = "직항 보급 한도 초과 · 보급 후 경유 후보 재확인"
 							step.text, step.tab, step.page = "보급품 채우기", "yard", "maintenance"
+						else
+							step.block = "현재 보급 한도 안에서 목적지 방향 경유 후보 없음"
+							step.text, step.tab, step.page = "해도에서 다른 항로 확인", "map", nil
 						end
 					elseif supply > 0 or coal > 0 then
 						step.block = string.format("출항 준비 부족 · 보급 %d · 석탄 %d", supply, coal)
 						if supply > 0 then step.text, step.tab, step.page = "보급품 채우기", "yard", "maintenance"
 						else step.text, step.tab, step.goodId = "석탄 확보하기", "trade", "coal" end
+					end
+				end
+			end
+			-- 주 의뢰는 유지하고 실제 완료·제출 조건을 충족한 대체 의뢰만 추천한다.
+			if step.block then
+				for _, q in active do
+					if q.id ~= pick.id and (q.progress or 0) >= (q.amount or math.huge) then
+						step.alternative = { text = "보상 받기 · " .. q.name, tab = "quest", quest = q, progress = "완료 조건 충족" }
+						break
+					end
+				end
+				if not step.alternative then
+					local bestRank = 0
+					for _, q in active do
+						if q.id ~= pick.id and q.kind == "deliver" and q.portId == here then
+							local owned = 0
+							for _, g in view.goods or {} do if g.id == q.goodId then owned = g.owned or 0; break end end
+							local need = math.max(0, (q.amount or 0) - (q.progress or 0))
+							local reserved = if pick.kind == "deliver" and pick.goodId == q.goodId then math.max(0, (pick.amount or 0) - (pick.progress or 0)) else 0
+							local quantity = math.min(owned, need)
+							if quantity > 0 and owned - quantity >= math.min(owned, reserved) then
+								local rank = if quantity >= need then 2 else 1
+								if rank > bestRank then
+									bestRank = rank
+									step.alternative = { text = "현재 항구 납품 · " .. q.name, tab = "quest", quest = q,
+										progress = string.format("지금 %d/%d개 납품 가능", quantity, need) }
+								end
+							end
+						end
 					end
 				end
 			end
@@ -13989,7 +14028,8 @@ do
 		if not view or currentTab == "trade" or currentTab == "yard" then return end
 		local step = H.nextStep()
 		local counsel = view.counsel and view.counsel[1]
-		local duplicateAdvice = step and counsel and step.tab == counsel.tab and step.text == counsel.text
+		local alternative = step and step.alternative
+		local duplicateAdvice = step and counsel and step.tab == counsel.tab and step.text == counsel.text and not alternative
 		local rewards = 0
 		for _, q in (view.quests and view.quests.active) or {} do
 			if (q.progress or 0) >= (q.amount or math.huge) then rewards += 1 end
@@ -14071,6 +14111,8 @@ do
 							render()
 						elseif order == 1 and step then
 							H.goAdvice(tab, step)
+						elseif order == 2 and alternative then
+							H.goAdvice(tab, alternative)
 						else
 							openTab(tab)
 						end
@@ -14079,7 +14121,9 @@ do
 			end
 			local objective = if step then step.text .. (if step.progress then "\n" .. step.progress else "") .. (if step.block then "\n주의 · " .. step.block else "") else "자유롭게 교역해 봐"
 			cell(1, "지금 할 일", objective, if step and step.block then COLORS.red else Color3.fromRGB(58, 98, 64), step and step.tab or nil)
-			if not duplicateAdvice then
+			if alternative then
+				cell(2, "대체 의뢰", alternative.text .. "\n" .. alternative.progress, Color3.fromRGB(58, 98, 64), alternative.tab)
+			elseif not duplicateAdvice then
 				cell(2, "추천", counsel and tostring(counsel.text) or "시세가 싼 특산품을 찾아봐", Color3.fromRGB(64, 78, 112), counsel and counsel.tab or "trade")
 			end
 			cell(3, if rewards > 0 then "보상 받기" else "보상 현황", if rewards > 0 then string.format("받을 보상 %d개", rewards) else "받을 보상 없음", if rewards > 0 then Color3.fromRGB(140, 98, 34) else Color3.fromRGB(90, 84, 76), if rewards > 0 then "quest" else nil)

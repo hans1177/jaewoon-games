@@ -1583,3 +1583,16 @@ test('길잡이는 납품 실적과 목표 상품의 실제 보유량을 구분�
   assert.equal(target,expected);
  }
 });
+
+
+test('막힌 주 의뢰를 유지하고 실제 제출·보상 가능한 대체 의뢰만 안내한다',()=>{
+ const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ for(const key of ['if step.block then','q.id ~= pick.id','q.portId == here','owned - quantity >= math.min(owned, reserved)','if quantity >= need then 2 else 1','step.alternative =','현재 보급 한도 안에서 목적지 방향 경유 후보 없음']) assert.ok(guide.includes(key),key);
+ assert.ok(game.includes('H.goAdvice(alt.tab, alt)'));
+ assert.ok(game.includes('H.goAdvice(tab, alternative)'));
+ assert.ok(game.includes('cell(2, "대체 의뢰"'));
+ for(const [owned,need,reserved,expected] of [[4,3,0,true],[4,3,2,false],[5,3,2,true],[2,5,0,true],[0,3,0,false],[2,2,5,false]]){
+  const quantity=Math.min(owned,need);
+  assert.equal(quantity>0&&owned-quantity>=Math.min(owned,reserved),expected);
+ }
+});
