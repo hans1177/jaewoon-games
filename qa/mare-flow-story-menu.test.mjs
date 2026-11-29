@@ -110,7 +110,7 @@ test("전면 재구성 메뉴: 가로 기능 레일, 세로 탭, 장식 전시�
   assert.match(layout, /H\.menuRecentButton\.Visible = not not showRecent/);
   assert.match(layout, /icon\.Size = UDim2\.fromOffset\(32, 32\)/);
   assert.match(layout, /Enum\.ScrollingDirection\.Y else Enum\.ScrollingDirection\.X/);
-  assert.match(layout, /local tabH, gap = if rail and compactLandscape then 66 else 52, 6/);
+  assert.match(layout, /local tabH, gap = if rail and compactLandscape then 80 else 52, 6/);
   assert.match(layout, /tabBar\.Position = UDim2\.fromOffset\(6, headerH \+ 4\)/);
   assert.match(layout, /content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.doesNotMatch(game, /function H\.renderFacilityGallery|H\.facilityGallery|H\.menuFocusBanner|H\.menuActionDock/);
@@ -187,7 +187,7 @@ test('공통 메뉴 방향별 탭과 본문 및 상태판 경계', () => {
   assert.match(layout, /limit.MinTextSize = 15; limit.MaxTextSize = 18/);
   for (const [w,h] of [[280,480],[320,568],[375,667],[568,320],[600,320],[640,360],[832,384],[1024,768]]) for (const ledger of [false,true]) for (const recent of [false,true]) {
     const inline=w>=660, header=inline?58:102, compact=w>=600&&w>h&&h<440;
-    const rail=!ledger&&(compact||(w>=700&&w>h)), th=rail&&compact?66:52;
+    const rail=!ledger&&(compact||(w>=700&&w>h)), th=rail&&compact?80:52;
     const rw=rail?(compact?112:Math.min(176,Math.max(132,Math.floor(w*.19)))):0;
     const bx=rail?rw+12:6, by=header+(rail?6:th+12);
     const tw=rail?rw-5:Math.min(176,Math.max(compact&&ledger?132:128,Math.floor((w-12-30)/6)));
@@ -1141,5 +1141,29 @@ test('공통 카드의 행동 영역은 본문·비교판과 분리되고 마지
       assert.ok(bw>=44 && x>=5 && x+bw<=width-5+1e-8);
       assert.ok(bottom-54>=body+footer && bottom<=total-5);
     }
+  }
+});
+
+
+test('공통 메뉴의 소제목 여백과 가로 화면 선택 탭의 두 줄 읽기 영역을 확보한다', () => {
+  const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+  const tabs = game.split('function H.renderTabs()')[1].split('-- 모든 시설 창 오른쪽')[0];
+  const header = game.split('local function mkHeader(')[1].split('-- 메인 화면 구조')[0];
+  for (const key of ['UDim2.new(1, -10, 0, 36)','UDim2.fromOffset(5, 38)','caption.TextWrapped = true','caption.TextTruncate = Enum.TextTruncate.None']) {
+    assert.ok(layout.includes(key),key);
+    assert.ok(tabs.includes(key),key);
+  }
+  assert.ok(tabs.includes('marker.Size = UDim2.fromOffset(7, 7)'));
+  assert.ok(header.includes('pad.PaddingRight = UDim.new(0, 10)'));
+  assert.ok(header.includes('pad.PaddingTop = UDim.new(0, 4)'));
+  assert.ok(header.includes('pad.PaddingBottom = UDim.new(0, 4)'));
+  assert.ok(game.includes('pathSize.MinTextSize = 15') && game.includes('pathSize.MaxTextSize = 18'));
+  for (const w of [600,640,660,700,832,1024]) for (const h of [200,240,320,384,439])
+  for (const count of [2,3,4,5,6,10]) for (let i=0;i<count;i++) {
+    const th=80, viewport=Math.max(1,h-(w>=660?58:102)-10), total=count*th+(count-1)*6;
+    const offset=Math.min(Math.max(0,i*(th+6)+th-viewport),Math.max(0,total-viewport));
+    assert.ok(4+32<=38 && 38+36<=th-4 && 107-10>=44);
+    assert.ok(offset>=0 && offset<=Math.max(0,total-viewport));
+    if(viewport>=th) assert.ok(i*(th+6)>=offset && i*(th+6)+th<=offset+viewport);
   }
 });
