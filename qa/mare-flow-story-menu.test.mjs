@@ -128,7 +128,7 @@ test('교역소 짧은 가로 화면에서 목록·거래판 접근 영역 확�
   assert.match(trade, /detailHeight \+ inlineInset/);
   assert.match(trade, /mkBox\(if inlineDesk then detail else root, deskPosition, deskSize/);
   assert.match(trade, /%s · 최대 %d개/);
-  assert.match(trade, /local buyBlock = if sel.lock/);
+  assert.match(trade, /local buyBlock = if qty <= maxBuy then "" elseif sel.lock/);
   for (const reason of ["특산품 잠김", "화물칸 부족", "재고 부족", "주문 한도", "자금 부족"]) assert.ok(trade.includes(reason));
   for (const [w,h] of [[280,480],[320,170],[450,210],[500,200],[500,220],[568,240],[640,320],[832,380],[1024,600]]) for (const toast of [false,true]) {
     const y=(toast?92:52)+12, compact=h<330, side=compact&&w>=500&&h>=y+140;
