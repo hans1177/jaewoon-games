@@ -1541,6 +1541,31 @@ do
 	check("추천 배치 완전 동률 기존 자리 유지", stable and stable.helm == "c_huygens")
 end
 
+-- 목적별 추천: 기존 고유 능력과 직책 숙련을 각각 비교하고 실제 배치에 동일한 목적을 사용한다.
+do
+	local st = S.State.new("england", 1700)
+	st.companions = { "c_halley", "c_harrison", "c_boyle", "c_linnaeus" }
+	st.stations.helm = "c_halley"
+	st.companionDutyXp.c_halley = 50
+	local _, battle = S.Perk.stationPreview(st, nil, nil, "battle")
+	local changes, trade = S.Perk.stationPreview(st, nil, nil, "trade")
+	local _, explore = S.Perk.stationPreview(st, nil, nil, "explore")
+	check("해전 추천 숙련 우선", battle and battle.helm == "c_halley")
+	check("교역 추천 항해와 판매 우선", trade and trade.helm == "c_harrison" and trade.scholar == "c_boyle")
+	check("탐험 추천 발견 분야 우선", explore and explore.helm == "c_halley" and explore.scholar == "c_linnaeus")
+	check("목적 변경 미리보기 원본 유지", st.stations.helm == "c_halley" and st.stations.scholar == nil)
+	check("알 수 없는 추천 목적 거절", S.Perk.handlers.AutoStations(st, { mode = "invalid" }) == false and S.Perk.stationPreview(st, nil, nil, "invalid") == nil)
+	local before = S.Perk.fleetPassive(st)
+	local ok = S.Perk.handlers.AutoStations(st, { mode = "trade" })
+	local after = S.Perk.fleetPassive(st)
+	local matched = ok and changes ~= nil
+	for station, id in trade or {} do matched = matched and st.stations[station] == id end
+	for _, change in changes or {} do
+		matched = matched and math.abs(change.before - (before[change.label] or 0)) < 0.000001 and math.abs(change.after - (after[change.label] or 0)) < 0.000001
+	end
+	check("목적별 추천 확정과 미리보기 일치", matched)
+end
+
 -- 일반/보스 해전의 실제 서버 결과 처리: 손실 복구, 승리 숙련, 재정산 차단.
 do
 	for _, isBoss in { false, true } do
