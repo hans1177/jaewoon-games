@@ -3529,8 +3529,12 @@ do
 		local right = if width < 1050 then 8 else 304
 		local bubbleWidth = math.clamp(width - left - right, 1, 760)
 		bubble.AnchorPoint = Vector2.zero
+		-- [다음 할 일 맨 위 가운데 · 2026-11-29 오너] 넓은 화면은 왼쪽 카드와 오른쪽 메뉴 사이 맨 위,
+		-- 좁은 화면은 위쪽 메뉴·카드 바로 아래 가운데. 그 자리만큼 조언 말풍선을 아래로 민다.
+		H.nextChipTop = if width >= 790 then 8 elseif compact then dockH + 134 else math.max(130, dockH + 18)
+		local chipRoom = if width < 790 then 60 else 0
 		bubble.Position = UDim2.fromOffset(left + math.max(0, (width - left - right - bubbleWidth) / 2),
-			if compact then dockH + 134 elseif width < 1050 then dockH + 18 else 76)
+			(if compact then dockH + 134 elseif width < 1050 then dockH + 18 else 76) + chipRoom)
 		H.goalBanner.Position = UDim2.new(0.5, 0, 0, if compact then dockH + 250 elseif width < 790 then dockH + 20 else 8)
 		H.goalBanner.Size = UDim2.fromOffset(if compact then math.max(170, width - 16)
 			elseif width < 790 then math.min(530, width - 24)
@@ -12344,7 +12348,7 @@ do
 		end
 	end
 
-	-- 하단 버튼 바로 위의 '다음 할 일' 띠
+	-- 화면 맨 위 가운데의 '다음 할 일' 띠
 	function H.refreshNextStep()
 		local gui = dock:FindFirstAncestorOfClass("ScreenGui")
 		if not gui then return end
@@ -12352,7 +12356,7 @@ do
 		if not chip or not chip.Parent then
 			chip = Instance.new("TextButton")
 			chip.Name = "NextStepChip"
-			chip.AnchorPoint = Vector2.new(0.5, 1)
+			chip.AnchorPoint = Vector2.new(0.5, 0)
 			chip.Size = UDim2.fromOffset(420, 46)
 			chip.AutoButtonColor = true
 			chip.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
@@ -12444,18 +12448,22 @@ do
 		local step = if show then H.nextStep() else nil
 		H.currentStep = step
 		chip.Visible = step ~= nil
+		-- 촬영 점검용: 왜 숨었는지 남긴다(화면 영향 없음)
+		chip:SetAttribute("HiddenReason", if step then "" elseif not show then string.format("gui=%s view=%s hud=%s main=%s new=%s field=%s sail=%s scene=%s",
+			tostring(gui.Enabled), tostring(view ~= nil), tostring(hud.Visible), tostring(main.Visible), tostring(newGameMode), tostring(inField), tostring(sailingNow), tostring(H.sceneBusy or H.questScenesPlaying)) else "no-step")
 		if not step then
 			if H.lastStepKey then H.markFacility(nil); H.lastStepKey = nil end
 			return
 		end
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
-		-- [다음 할 일] 상단 도크 위치에서 빼면 화면 밖으로 나간다. 하단 중앙에서 이동 조작 영역을 피한다.
-		local touch = game:GetService("UserInputService").TouchEnabled
-		local w = math.max(1, math.min(460, vp.X - 24))
+		-- [다음 할 일 · 2026-11-29 오너: "화면 중앙 맨 위에 나오게"] 화면 맨 위 가운데에 붙인다.
+		-- 넓은 화면: 왼쪽 선장 카드(270)와 오른쪽 메뉴(236) 사이 폭. 좁은 화면: 위쪽 메뉴 아래(layoutDock 이 자리 계산).
+		local wide = vp.X >= 790
+		local w = if wide then math.clamp(vp.X - 590, 260, 480) else math.max(1, math.min(460, vp.X - 24))
 		local chipHeight = if step.why then 52 else 44
-		local bottomInset = if touch then math.min(132, math.floor(vp.Y * 0.25)) else 16
+		chip.AnchorPoint = Vector2.new(0.5, 0)
 		chip.Size = UDim2.fromOffset(w, chipHeight)
-		chip.Position = UDim2.fromOffset(vp.X / 2, math.max(chipHeight + 8, vp.Y - bottomInset))
+		chip.Position = UDim2.fromOffset(vp.X / 2, H.nextChipTop or 8)
 		chip.StepText.Text = step.text
 		chip.WhyText.Text = if step.why then "왜? " .. tostring(step.why) else ""
 		chip.WhyText.Visible = step.why ~= nil
@@ -21666,6 +21674,18 @@ task.spawn(function()
 		if workspace:GetAttribute("DevCall") == "Hall" then
 			workspace:SetAttribute("DevCall", nil)
 			openTab("trade")
+		end
+		if workspace:GetAttribute("DevCall") == "HudOnly" then
+			-- 개발 캡처용: 타이틀 메뉴를 닫고 항구 HUD(다음 할 일·아이콘)만 보이게 한다(서버 변경 없음)
+			workspace:SetAttribute("DevCall", nil)
+			if H.titleMenuOpen then
+				H.titleMenuOpen = false
+				local tg = player:WaitForChild("PlayerGui"):FindFirstChild("TitleGui")
+				if tg then tg:Destroy() end
+				titleGui.Enabled = false
+				menuToggle.Visible = false
+			end
+			if H.refreshNextStep then pcall(H.refreshNextStep) end
 		end
 		local dc = workspace:GetAttribute("DevCall")
 		if type(dc) == "string" and dc:sub(1, 4) == "Tab:" then
