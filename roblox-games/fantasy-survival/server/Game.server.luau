@@ -170,6 +170,7 @@ local meadowEncounterSites = {
   {id="wolf",atom="HEAD_CANINE",tier=2,height=3.15,position=Vector3.new(306,3,128)},
 }
 -- [버섯 숲 마을] 같은 위치표로 건물과 몬스터 안전 구역을 배치한다.
+local mushroomAdventure={}
 local mushroomVillages={
   {name="이끼 마을",center=Vector3.new(-182,3,-174),houses=4},
   {name="새벽 마을",center=Vector3.new(182,3,-174),houses=5},
@@ -1221,6 +1222,11 @@ local function villageChoose(player,actionId)
   local session=villageSessions[player]
   if not session or os.clock()>session.expires
     or not villageNear(player,session.position,16) then return end
+  if session.answer then
+    villageInteractionCooldown[player]=os.clock()
+    session.answer(actionId)
+    return
+  end
   if session.market then
     local direction,field=actionId:match("^village:market:(%a+):(%a+)$")
     local item=field and session.market[field]
@@ -1950,7 +1956,9 @@ local meadowRpg=(function()
     feedback(player,item.Name.." 구매 완료  (-"..price.." 재화)")
     return true
   end
-  return {buyGear=buyGear,priceOf=function(id,discount)
+  return {buyGear=buyGear,grantRelicSword=function(player)
+      grantGear(player,gearById.forest_relic_sword.index)
+    end,priceOf=function(id,discount)
       local g=gearById[id];local it=g and g.entry
       return it and math.max(1,math.floor(((it.Wood or 0)*5+(it.Stone or 0)*5+(it.Coins or 0)*3)*(1-(discount or 0)))) or nil
     end,
@@ -2721,6 +2729,9 @@ task.defer(function()
     if meadowVillageContains(position) then continue end
     local height=index%11==0 and 44 or spec[3]
     local tree=worldAsset("tree",position,height)
+    if index%6==0 and (NativeCreatureAssets.forestSceneryMushroom or 0)>0 then
+      worldAsset("forestSceneryMushroom",position+Vector3.new(4,0,2),2+index%3)
+    end
     if tree then
       tree.Name="Meadow_Woodland_"..index
       tree:SetAttribute("MeadowScenery",true)
@@ -3174,7 +3185,7 @@ local function spawnEnemy(site, siteIndex)
   if not site.mushroomForest and math.abs(site.position.X)<348 and math.abs(site.position.Z)<348 then
     return false
   end
-  local isBoss=site.id=="golem" and not site.neutral
+  local isBoss=site.id=="golem" and not site.neutral and not site.noBossSkills
   local isAlpha=site.alpha==true -- 우두머리 늑대는 돌 골렘과 별도 보스 패턴을 가진다.
   local location=site.position
   local partId=site.id
@@ -3610,6 +3621,29 @@ local function spawnEnemy(site, siteIndex)
     end
   end
   model:SetAttribute("MeadowToyMaterial","PLASTIC_UNTIL_APPROVED_STUD_NORMAL_MAP")
+  if site.archer then
+    local hand=model:FindFirstChild("LeftHand")
+    local bow=hand and worldAsset("item_bow_wooden",location,3.2)
+    local mesh=bow and bow:FindFirstChildWhichIsA("MeshPart",true)
+    if not mesh then
+      if bow then bow:Destroy() end
+      model:Destroy()
+      return false
+    end
+    local grip=hand.CFrame*CFrame.new(0,-.35,-.15)*CFrame.Angles(0,math.pi/2,-math.pi/2)
+    bow:PivotTo(grip*mesh.CFrame:Inverse()*bow:GetPivot())
+    for _,part in ipairs(bow:GetDescendants()) do
+      if part:IsA("BasePart") then
+        part.Anchored=false
+        part.Massless=true
+        local weld=Instance.new("WeldConstraint")
+        weld.Part0=hand
+        weld.Part1=part
+        weld.Parent=part
+      end
+    end
+    bow.Parent=model
+  end
   model:SetAttribute("Species",r15Look and "human" or partId)
   if site.model then model:SetAttribute("Variant",site.model) end
   local oilClass=meadowOil.classOf[site.model or ""] or (not site.model and meadowOil.kindClass[partId]) or nil
@@ -3744,7 +3778,8 @@ local function spawnEnemy(site, siteIndex)
     windupTargetUserId=nil,telegraph=attackTelegraph,attackState="IDLE",
     baseHeight=location.Y,visualFacing=Vector3.new(0,0,-1),
     visualPosition=location,visualFacingSmooth=Vector3.new(0,0,-1),
-    focusUserId=nil,neutral=site.neutral,mushroomForest=site.mushroomForest
+    focusUserId=nil,neutral=site.neutral,mushroomForest=site.mushroomForest,
+    archer=site.archer,resident=site.resident,home=site.home,homeHalfSize=site.homeHalfSize,noBossSkills=site.noBossSkills
   })
   if isBoss or isAlpha then
     remote:FireAllClients("MEADOW_BOSS_INTRO",{model=model,name=model.Name,site=siteIndex})
@@ -4186,7 +4221,9 @@ local function applyMeadowDamage(player,target,damage,isDot)
           while true do
             local a=math.min(1,(os.clock()-t0)/.2)
             if target.HP<=0 or not target.model.Parent then break end
-            target.position=startPos+away*dist*(1-(1-a)*(1-a))
+            local nextPosition=startPos+away*dist*(1-(1-a)*(1-a))
+            if target.home or meadowVillageContains(nextPosition) then break end
+            target.position=nextPosition
             if a>=1 then break end
             RunService.Heartbeat:Wait()
           end
@@ -5086,6 +5123,49 @@ local function meadowBossSkill(enemy,targetPlayer,targetRoot,distance,now)
   return true
 end
 
+function mushroomAdventure.inside(enemy,position)
+  if not enemy.home then return true end
+  local offset=position-enemy.home
+  return math.abs(offset.X)<enemy.homeHalfSize and math.abs(offset.Z)<enemy.homeHalfSize
+end
+
+function mushroomAdventure.fireArrow(origin,target,walkSpeed,damage,enemy,session)
+  local template=mushroomAdventure.arrow
+  local offset=target-origin
+  if not template or offset.Magnitude<.5 then return end
+  local direction=offset.Unit
+  local speed=math.max(1,walkSpeed*.86)
+  local arrow=template:Clone()
+  arrow.Name="버섯 숲 화살"
+  arrow:PivotTo(CFrame.lookAt(origin,origin+direction))
+  arrow.Parent=gameWorld
+  local ray=RaycastParams.new()
+  ray.FilterType=Enum.RaycastFilterType.Exclude
+  ray.FilterDescendantsInstances=enemy and {arrow,enemy.model} or {arrow}
+  task.spawn(function()
+    local elapsed=0
+    local position=origin
+    while arrow.Parent and elapsed<3 and (not session or not session.closed) do
+      local dt=math.min(RunService.Heartbeat:Wait(),.1)
+      elapsed+=dt
+      local step=direction*speed*dt
+      local hit=workspace:Raycast(position,step,ray)
+      if hit then
+        local character=hit.Instance:FindFirstAncestorWhichIsA("Model")
+        local player=character and Players:GetPlayerFromCharacter(character)
+        local human=character and character:FindFirstChildOfClass("Humanoid")
+        if player and human and (not session or player==session.player) then
+          applyMeadowMobHit(player,human,damage,enemy)
+        end
+        break
+      end
+      position+=step
+      arrow:PivotTo(CFrame.lookAt(position,position+direction))
+    end
+    arrow:Destroy()
+  end)
+end
+
 local function updateEnemyAI(dt,now)
   worldClock+=dt
   -- [지역 생태] 플레이어 위치와 무관하게 자연스러운 동물 이동을 유지한다.
@@ -5159,6 +5239,10 @@ local function updateEnemyAI(dt,now)
   end
   for _,enemy in ipairs(enemies) do
     if enemy.HP>0 and enemy.model.Parent then
+      if enemy.home and not mushroomAdventure.inside(enemy,enemy.position) then
+        enemy.position=enemy.spawnPosition
+        enemy.visualPosition=enemy.spawnPosition
+      end
       -- [경사 보정] 실제 모델의 높이만 갱신하고 전투/추적의 기존 좌표는 유지한다.
       if now>=(enemy.nextGroundSample or 0) then
         local ray=RaycastParams.new()
@@ -5194,7 +5278,9 @@ local function updateEnemyAI(dt,now)
         local rootPart=character and character:FindFirstChild("HumanoidRootPart")
         local human=character and character:FindFirstChildOfClass("Humanoid")
         if player:GetAttribute("ProfileReady")==true and rootPart and human and human.Health>0
-          and not enemy.neutral and not meadowVillageContains(rootPart.Position) then
+          and not enemy.neutral and not meadowVillageContains(rootPart.Position)
+          and mushroomAdventure.inside(enemy,rootPart.Position)
+          and (not enemy.resident or enemy.resident.player==player) then
           local d=(rootPart.Position-enemy.position).Magnitude
           if d<range then targetPlayer,targetRoot,targetHuman,range=player,rootPart,human,d end
           if player.UserId==enemy.focusUserId and d<detectionRange then
@@ -5227,7 +5313,7 @@ local function updateEnemyAI(dt,now)
           if direction.Magnitude>.4 then
             setEnemyAttackState(enemy,"PATROL")
             local nextPosition=enemy.position+direction.Unit*math.min(enemy.speed*dt*.4,direction.Magnitude)
-            if not meadowVillageContains(nextPosition) then
+            if not meadowVillageContains(nextPosition) and mushroomAdventure.inside(enemy,nextPosition) then
               enemy.position=nextPosition
               enemy.visualFacing=direction.Unit
             end
@@ -5239,12 +5325,12 @@ local function updateEnemyAI(dt,now)
         local offset=Vector3.new(targetRoot.Position.X-enemy.position.X,0,targetRoot.Position.Z-enemy.position.Z)
         local distance=offset.Magnitude
         -- [보스 패턴 스킬] 시전 중이면 기본 추적·공격을 멈추고, 쿨이 차면 새 스킬을 시작한다.
-        if (enemy.isBoss or enemy.isAlpha or enemy.lord or enemy.named) and not enemy.windupUntil
+        if not enemy.noBossSkills and (enemy.isBoss or enemy.isAlpha or enemy.lord or enemy.named) and not enemy.windupUntil
           and meadowBossSkill(enemy,targetPlayer,targetRoot,distance,now) then
           continue
         end
         -- Three source-authored enemy patterns; authoritative damage and saves are unchanged.
-        local attackRange=(enemy.kind=="bee" or enemy.kind=="bat") and 5.6
+        local attackRange=enemy.archer and 22 or (enemy.kind=="bee" or enemy.kind=="bat") and 5.6
           or enemy.style=="mage" and 14
           or meadowHumanStyleOf(enemy)=="ranged" and 12
           or (enemy.isBoss and 5.2 or enemy.isAlpha and 5.0 or 4.4)
@@ -5306,6 +5392,9 @@ local function updateEnemyAI(dt,now)
                   if (enemy.stunUntil or 0)>now then break end
                 end
               end
+            elseif enemy.archer then
+              mushroomAdventure.fireArrow(enemy.position+Vector3.new(0,2,0),
+                targetRoot.Position,targetHuman.WalkSpeed,hitDamage,enemy)
             else
               applyMeadowMobHit(targetPlayer,targetHuman,hitDamage,enemy)
             end
@@ -5360,7 +5449,7 @@ local function updateEnemyAI(dt,now)
             direction=(direction+tangent*.85).Unit
           end
           local nextPosition=enemy.position+direction*step
-          if not meadowVillageContains(nextPosition) then
+          if not meadowVillageContains(nextPosition) and mushroomAdventure.inside(enemy,nextPosition) then
             enemy.position=nextPosition
             -- 원본 이동 방향을 유지하며 속도/공격력은 변경하지 않는다.
             enemy.visualFacing=enemy.kind=="wolf" and direction or offset.Unit
@@ -7634,105 +7723,238 @@ do
   workspace:SetAttribute("ContractKillHook",true)
 end
 
--- [지하 던전] 대륙 동쪽 밖(x≈8000)에 닫힌 지하 방 3개. 입구 이정표: 4 갈림길 주막터 · 8 옛 광산 입구 · 12 늪 마녀의 오두막.
-do
-  local dungeons={
-    {name="잊힌 지하묘지",entry=4,cx=8000,boss={"spiritgolem","묘지의 수문장 · 석상 골렘",8,4.5},
-      mobs={"spider","fangspider","bladespider","spider","fangspider"},tier=5},
-    {name="고블린 소굴",entry=8,cx=8400,boss={"orc","소굴의 왕 · 거대 오크",7,4},
-      mobs={"rogue","roguehooded","rogue","tribal","roguehooded"},tier=6},
-    {name="심연의 제단",entry=12,cx=8800,boss={"demon","제단의 군주 · 심연 악마",8,5},
-      mobs={"demon","skullorc","assassin","demon","skullorc"},tier=8},
-    -- [지역 던전 8곳] 새 이정표(25~32)가 입구. 지역 괴물 테마의 보스와 전용 보상을 가진다.
-    {name="지룡의 보물 동굴",entry=25,cx=9200,anchor={1580,-1760},boss={"trex","비늘 수호룡 · 파프니르의 그림자",9,5},
-      mobs={"triceratops","bladespider","triceratops","bladespider","skullorc"},tier=7,loot={Claw=4,Steel=1,Hide=4}},
-    {name="서리 폐광",entry=26,cx=9600,anchor={-820,-1720},boss={"yeti","폐광의 왕 · 서리 거인",9,4.5},
-      mobs={"goblinscout","goblin","yeti","goblin","goblinscout"},tier=6,loot={Ore=6,Feather=3,Hide=4}},
-    {name="히드라의 독굴",entry=27,cx=10000,anchor={-660,1720},boss={"stegosaurus","머리 아홉의 히드라 · 독굴의 어미",9,5},
-      mobs={"parasaur","toad","snake","parasaur","toad"},tier=6,loot={Fang=5,Moonbloom=4,Hide=3}},
-    {name="뿌리 밑 거미 둥지",entry=28,cx=10400,anchor={1200,10},boss={"spider","거미 여왕 아라크네의 분신",9,5},
-      mobs={"spider","fangspider","wasp","spider","fangspider"},tier=7,loot={Fang=5,Moonbloom=4,Crystal=2}},
-    {name="잊힌 사막 무덤",entry=29,cx=10800,anchor={3620,-70},boss={"skwarrior","무덤의 파수장 · 파라오 수호병",8,4.5},
-      mobs={"skwarrior","assassin","snakeangry","skminion","skwarrior"},tier=8,loot={Crystal=4,Hide=4,Feather=3}},
-    {name="독버섯 동굴",entry=30,cx=11200,anchor={4800,10},boss={"mushroomking","동굴의 독버섯 왕",7,4.5},
-      mobs={"glub","toad","glub","snake","toad"},tier=8,loot={Moonbloom=6,Ectoplasm=3,Crystal=2}},
-    {name="서리 마귀 동굴",entry=31,cx=11600,anchor={4330,-1640},boss={"frostfiend","마귀 군주 · 서리 심연",10,5},
-      mobs={"frostfiend","demon","spiritgolem","frostfiend","demon"},tier=10,loot={Ectoplasm=4,Crystal=4,Magma=3}},
-    {name="성채 지하 감옥",entry=32,cx=12000,anchor={5850,40},boss={"knight","지하 감옥의 간수장",9,5},
-      mobs={"skullorc","skwarrior","demon","skullorc","skwarrior"},tier=10,loot={Steel=2,Ingot=4,Crystal=4}},
-  }
-  local anchors={{1800,300},{3200,800},{4900,700}}
-  for i=4,#dungeons do anchors[i]=dungeons[i].anchor end
-  local drops={spider={{"Fang",.6},{"Ectoplasm",.3}},fangspider={{"Fang",.6}},bladespider={{"Fang",.5},{"Claw",.4}},
-    goblin={{"Ore",.4},{"Mushroom",.3}},goblinscout={{"Hide",.4}},tribal={{"Moonbloom",.4},{"Ore",.3}},
-    demon={{"Magma",.6},{"Crystal",.4}},skullorc={{"Ore",.6},{"Magma",.3}},assassin={{"Claw",.6},{"Crystal",.3}}}
-  local travelBack={}
-  task.spawn(function()
-    task.wait(2)
-    local terrain=workspace.Terrain
-    for index,d in ipairs(dungeons) do
-      terrain:FillBlock(CFrame.new(d.cx,20,0),Vector3.new(190,64,190),Enum.Material.Slate)
-      terrain:FillBlock(CFrame.new(d.cx,24,0),Vector3.new(170,44,170),Enum.Material.Air)
-      for _,spot in ipairs({{-60,-60},{60,-60},{-60,60},{60,60},{0,0}}) do
-        terrain:FillCylinder(CFrame.new(d.cx+spot[1],22,spot[2]),44,10,Enum.Material.Basalt)
-        local lamp=Instance.new("Attachment");lamp.WorldPosition=Vector3.new(d.cx+spot[1],12,spot[2]+7);lamp.Parent=terrain
-        local light=Instance.new("PointLight");light.Color=Color3.fromRGB(255,170,90);light.Range=48;light.Brightness=2.2;light.Parent=lamp
+-- [버섯 숲 던전] 도적 소굴은 공용이고 유적의 문·퀴즈는 한 탐험 세션이 소유한다.
+task.defer(function()
+  while gameWorld:GetAttribute("MeadowOuterRegionReady")~=true do task.wait(.15) end
+  local den=Vector3.new(-17,3,-218)
+  local entry=Vector3.new(73,3,222)
+  local base=Vector3.new(8000,3,0)
+  local terrain=workspace.Terrain
+  local function modelAt(key,label,position,height,collision)
+    local model=worldAsset(key,position,height)
+    if not model then return nil end
+    model.Name=label
+    for _,part in ipairs(model:GetDescendants()) do
+      if part:IsA("MeshPart") and part.Transparency<.98 then
+        part.CanCollide=collision
+        part.CanQuery=collision
       end
     end
-  end)
-  for index,d in ipairs(dungeons) do
-    local entry=Vector3.new(anchors[index][1]-14,3,anchors[index][2]-14)
-    local inside=Vector3.new(d.cx,5,66)
-    local enterAnchor=Instance.new("Attachment");enterAnchor.WorldPosition=entry;enterAnchor.Parent=workspace.Terrain
-    local glow=Instance.new("ParticleEmitter");glow.Color=ColorSequence.new(Color3.fromRGB(255,120,80));glow.LightEmission=1;glow.Rate=22
-    glow.Lifetime=NumberRange.new(1.5,2.5);glow.Speed=NumberRange.new(1,3);glow.Size=NumberSequence.new(.9);glow.Parent=enterAnchor
-    local enter=Instance.new("ProximityPrompt");enter.ActionText="던전 입장";enter.ObjectText=d.name.." (권장 단계 "..d.tier..")"
-    enter.HoldDuration=.6;enter.MaxActivationDistance=12;enter.RequiresLineOfSight=false;enter.Parent=enterAnchor
-    enter.Triggered:Connect(function(player)
-      local character=player.Character
-      if character and character:FindFirstChild("HumanoidRootPart") then character:PivotTo(CFrame.new(inside)) end
-    end)
-    local exitAnchor=Instance.new("Attachment");exitAnchor.WorldPosition=Vector3.new(d.cx,4,74);exitAnchor.Parent=workspace.Terrain
-    local exit=Instance.new("ProximityPrompt");exit.ActionText="던전 탈출";exit.ObjectText=d.name;exit.HoldDuration=.6
-    exit.MaxActivationDistance=12;exit.RequiresLineOfSight=false;exit.Parent=exitAnchor
-    exit.Triggered:Connect(function(player)
-      local character=player.Character
-      if character and character:FindFirstChild("HumanoidRootPart") then character:PivotTo(CFrame.new(entry+Vector3.new(0,4,0))) end
-    end)
-    local random=Random.new(1200+index)
-    for i,model in ipairs(d.mobs) do
-      for pack=1,2 do
-        table.insert(meadowEncounterSites,{id="wolf",atom="HEAD_CANINE",model=model,tier=d.tier,height=model:find("spider") and 3.6 or 4.4,
-          hp=1.8,dmg=1.3,drops=drops[model] or {{"Hide",.5},{"Fang",.3}},dungeon=index,
-          position=Vector3.new(d.cx+random:NextNumber(-65,65),3,random:NextNumber(-65,30))})
+    return model
+  end
+  local arrow=modelAt("forestArrow","숲 화살 원본",den+Vector3.new(0,0,8),.22,false)
+  if arrow then arrow.Parent=nil; mushroomAdventure.arrow=arrow end
+
+  -- 외벽·입구·상자는 기존 등록된 소굴용 성벽과 전리품 상자를 사용한다.
+  local denWall=modelAt("vxCastleWall","도적 소굴 뒷벽",den+Vector3.new(0,0,-20),11,true)
+  local denGate=modelAt("vxCastleGate","도적 소굴 입구",den+Vector3.new(0,0,20),12,true)
+  if denWall and denGate and arrow then
+    for _,side in ipairs({-1,1}) do
+      local wall=modelAt("vxCastleWall","도적 소굴 옆벽",den+Vector3.new(side*20,0,0),11,true)
+      if wall then wall:PivotTo(wall:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end
+    end
+    for index,offset in ipairs({{-9,-7},{0,0},{9,-7},{-12,-13},{12,-13}}) do
+      table.insert(meadowEncounterSites,{
+        id="bandit",name=index>3 and "궁수 도적" or "도적",tier=1,height=4.7,
+        position=den+Vector3.new(offset[1],0,offset[2]),
+        mushroomForest=true,archer=index>3,home=den,homeHalfSize=19,noBossSkills=true,
+      })
+    end
+    for index=1,math.random(1,2) do
+      local chest=modelAt("vxChest","도적 소굴 보물 상자",den+Vector3.new((index*2-3)*6,0,-14),2.5,false)
+      local flag=bit32.lshift(1,10+index)
+      villagePrompt(chest,"도적 소굴 보물 상자","열기",function(player)
+        local mask=readNumber(player,"DungeonCleared",0)
+        if bit32.band(mask,flag)~=0 then
+          villageDialogue(player,"도적 소굴","이미 챙긴 상자야.")
+          return
+        end
+        setNumber(player,"DungeonCleared",bit32.bor(mask,flag))
+        setNumber(player,"Coins",readNumber(player,"Coins",0)+240)
+        villageDialogue(player,"도적 소굴","골드 240개를 얻었어.")
+      end)
+    end
+  end
+
+  -- 승인된 발판·화살·입구·문·상자가 모두 로드됐을 때만 유적 입장을 연다.
+  local entrance=modelAt("forestCrypt","고대 유적 입구",entry,26,true)
+  if not entrance or not arrow or (NativeCreatureAssets.forestPressurePlate or 0)<1 then return end
+  -- 내벽의 중앙 통로만 비운 네 개 방. 문은 원본 모델 전체를 위아래로 이동한다.
+  terrain:FillBlock(CFrame.new(base+Vector3.new(0,-7,0)),Vector3.new(52,12,160),Enum.Material.Slate)
+  for _,side in ipairs({-1,1}) do
+    terrain:FillBlock(CFrame.new(base+Vector3.new(side*24,10,0)),Vector3.new(8,22,160),Enum.Material.Slate)
+    terrain:FillBlock(CFrame.new(base+Vector3.new(0,10,side*76)),Vector3.new(44,22,8),Enum.Material.Slate)
+  end
+  for _,z in ipairs({-36,0,36}) do
+    for _,side in ipairs({-1,1}) do
+      terrain:FillBlock(CFrame.new(base+Vector3.new(side*14,10,z)),Vector3.new(16,22,4),Enum.Material.Slate)
+    end
+  end
+  local doors={}
+  for _,z in ipairs({0,36}) do
+    local door=modelAt("forestRuinDoor","유적 석문",base+Vector3.new(0,0,z),12,true)
+    if not door then return end
+    local closed=door:GetPivot()
+    local value=Instance.new("CFrameValue")
+    value.Value=closed
+    value.Parent=door
+    value.Changed:Connect(function(frame) door:PivotTo(frame) end)
+    doors[#doors+1]={value=value,closed=closed}
+  end
+  local function setDoors(open)
+    for _,door in ipairs(doors) do
+      meadowTweenService:Create(door.value,TweenInfo.new(.85,Enum.EasingStyle.Sine),
+        {Value=door.closed+Vector3.new(0,open and 14 or 0,0)}):Play()
+    end
+  end
+  setDoors(true)
+  local plates={}
+  for index,x in ipairs({-6,6}) do
+    local position=base+Vector3.new(x,0,58)
+    local plate=modelAt("forestPressurePlate","유적 발판 "..index,position,.8,false)
+    if not plate then return end
+    plates[index]=position
+  end
+  local left=modelAt("vxChest","유적의 미끼 상자",base+Vector3.new(-9,0,-17),2.7,false)
+  local right=modelAt("vxChest","유적의 미끼 상자",base+Vector3.new(9,0,-17),2.7,false)
+  local trueChest=modelAt("vxChest","유적의 진짜 보물 상자",base+Vector3.new(0,0,-62),3.2,false)
+  if not (left and right and trueChest) then return end
+
+  local active
+  local function finish(session,eject)
+    if active~=session then return end
+    active=nil
+    session.closed=true
+    villageSessions[session.player]=nil
+    for index=#enemies,1,-1 do
+      local enemy=enemies[index]
+      if enemy.resident==session then
+        enemy.HP=0
+        enemy.model:Destroy()
+        table.remove(enemies,index)
       end
     end
-    table.insert(meadowEncounterSites,{id="wolf",atom="HEAD_CANINE",model=d.boss[1],name=d.boss[2],tier=d.tier+2,height=d.boss[3],
-      hp=d.boss[4],dmg=2,alpha=true,dungeon=index,drops={{"Crystal",1,3},{"Magma",.6,2},{"Ore",1,3}},position=Vector3.new(d.cx,3,-50)})
-    local chest=Instance.new("Attachment");chest.WorldPosition=Vector3.new(d.cx,4,-72);chest.Parent=workspace.Terrain
-    local chestGlow=Instance.new("ParticleEmitter");chestGlow.Color=ColorSequence.new(Color3.fromRGB(255,226,120));chestGlow.LightEmission=1
-    chestGlow.Rate=16;chestGlow.Lifetime=NumberRange.new(2,3);chestGlow.Size=NumberSequence.new(.8);chestGlow.Parent=chest
-    local open=Instance.new("ProximityPrompt");open.ActionText="보물 상자 열기";open.ObjectText=d.name;open.HoldDuration=.8
-    open.MaxActivationDistance=12;open.RequiresLineOfSight=false;open.Parent=chest
-    open.Triggered:Connect(function(player)
-      local function say(text) pcall(function() villageDialogue(player,d.name,text) end) end
-      for _,enemy in ipairs(enemies) do
-        if enemy.dungeon==index and enemy.HP>0 and enemy.model.Parent then say("아직 몬스터가 남아 있다. 모두 처치해야 상자가 열린다.");return end
+    setDoors(true)
+    if eject and session.character.Parent then
+      session.character:PivotTo(CFrame.new(entry+Vector3.new(0,3,16)))
+    end
+  end
+  local question="늑대와 멧돼지는 중립적 몹인가?"
+  local function summon(session)
+    return spawnEnemy({
+      id="golem",atom="HEAD_GOLEM",name="유적 골렘",tier=1,height=5,
+      position=base+Vector3.new(math.random(-8,8),0,13),
+      home=base+Vector3.new(0,0,18),homeHalfSize=16,resident=session,noBossSkills=true,
+    })
+  end
+  local function quiz(session,message)
+    local player=session.player
+    villageSessions[player]={
+      position=base+Vector3.new(0,0,18),expires=os.clock()+180,
+      answer=function(action)
+        if active~=session or session.solved then return end
+        if action=="village:ruin:no" then
+          session.solved=true
+          villageSessions[player]=nil
+          setDoors(true)
+          villageDialogue(player,"유적의 질문","정답이야. 두 석문이 열렸어.")
+        elseif action=="village:ruin:yes" then
+          summon(session)
+          quiz(session,"틀렸어. 골렘이 깨어났어. 다시 골라 봐.\n")
+        end
+      end,
+    }
+    villageDialogue(player,"유적의 질문",(message or "")..question,{
+      {label="네",action="village:ruin:yes"},{label="아니요",action="village:ruin:no"},
+    })
+  end
+  for index,chest in ipairs({left,right}) do
+    villagePrompt(chest,"유적의 상자","열기",function(player)
+      local session=active
+      if not session or session.player~=player or not session.solved or session.decoys[index] then return end
+      session.decoys[index]=true
+      if session.decoys[1] and session.decoys[2] then
+        remote:FireClient(player,"MEADOW_RUIN_SHAKE")
+        task.delay(.5,function() finish(session,true) end)
+      else
+        villageDialogue(player,"유적","상자가 비어 있어.")
       end
-      local mask=readNumber(player,"DungeonCleared",0)
-      local flag=bit32.lshift(1,index-1)
-      if bit32.band(mask,flag)~=0 then say("이미 비워 둔 상자다.");return end
-      setNumber(player,"DungeonCleared",bit32.bor(mask,flag))
-      if index<=3 then setNumber(player,"RelicMask",bit32.bor(readNumber(player,"RelicMask",0),bit32.lshift(1,6+index-1))) end
-      for field,n in pairs(d.loot or {}) do setNumber(player,field,readNumber(player,field,0)+n) end
-      setNumber(player,"Crystal",readNumber(player,"Crystal",0)+3+index)
-      setNumber(player,"Magma",readNumber(player,"Magma",0)+2+index)
-      setNumber(player,"Ore",readNumber(player,"Ore",0)+4+index)
-      pcall(awardProgress,player,150+index*80,120+index*60)
-      say("던전을 정복했다! 수정·마그마·광석과 큰 보상을 얻었다.")
     end)
   end
-end
+  villagePrompt(trueChest,"유적의 진짜 보물 상자","열기",function(player)
+    local session=active
+    if not session or session.player~=player or not session.solved
+      or (session.decoys[1] and session.decoys[2]) then return end
+    local flag=bit32.lshift(1,13)
+    local mask=readNumber(player,"DungeonCleared",0)
+    if bit32.band(mask,flag)~=0 then
+      villageDialogue(player,"유적","이미 보물을 챙겼어.")
+      return
+    end
+    setNumber(player,"DungeonCleared",bit32.bor(mask,flag))
+    setNumber(player,"Coins",readNumber(player,"Coins",0)+800)
+    meadowRpg.grantRelicSword(player)
+    villageDialogue(player,"진짜 보물","골드 800개와 유적의 검을 얻었어.")
+  end)
+  villagePrompt(entrance,"고대 유적","들어가기",function(player)
+    if active then
+      villageDialogue(player,"고대 유적","다른 탐험가가 들어가 있어. 잠시 기다려 줘.")
+      return
+    end
+    local character,humanoid=liveMeadowCharacter(player)
+    if not character or not humanoid then return end
+    active={player=player,character=character,humanoid=humanoid,decoys={},onPlate={}}
+    character:PivotTo(CFrame.new(base+Vector3.new(0,4,68)))
+  end)
+  for _,z in ipairs({68,-70}) do
+    local exit=Instance.new("Attachment")
+    exit.WorldPosition=base+Vector3.new(0,1,z)
+    exit.Parent=terrain
+    local prompt=Instance.new("ProximityPrompt")
+    prompt.ActionText="유적 나가기"
+    prompt.MaxActivationDistance=8
+    prompt.Parent=exit
+    prompt.Triggered:Connect(function(player)
+      if active and active.player==player and villageNear(player,exit.WorldPosition,9) then finish(active,true) end
+    end)
+  end
+  gameWorld:SetAttribute("MushroomRuinReady",true)
+  while task.wait(.1) do
+    local session=active
+    if not session then continue end
+    local character,humanoid,root=liveMeadowCharacter(session.player)
+    if character~=session.character or not root or not humanoid or humanoid.Health<=0
+      or math.abs(root.Position.X-base.X)>27 or math.abs(root.Position.Z)>78 or root.Position.Y<0 then
+      finish(session,false)
+      continue
+    end
+    for index,position in ipairs(plates) do
+      local offset=root.Position-position
+      local pressed=math.abs(offset.X)<2 and math.abs(offset.Z)<2 and offset.Y>=0 and offset.Y<4
+      if pressed and not session.onPlate[index] then
+        local origin=base+Vector3.new(index==1 and -18 or 18,2,49)
+        mushroomAdventure.fireArrow(origin,root.Position,humanoid.WalkSpeed,9,nil,session)
+      end
+      session.onPlate[index]=pressed
+    end
+    local z=root.Position.Z
+    if session.asked and not session.solved and (z<3 or z>33) then
+      character:PivotTo(CFrame.new(base+Vector3.new(0,4,22)))
+      continue
+    end
+    if not session.asked and z<30 then
+      session.asked=true
+      session.nextQuestion=os.clock()+5
+      setDoors(false)
+      summon(session)
+      quiz(session)
+    elseif session.asked and not session.solved and z>5 and z<30 and os.clock()>=session.nextQuestion then
+      session.nextQuestion=os.clock()+8
+      local dialogue=villageSessions[session.player]
+      if not dialogue or os.clock()>=dialogue.expires then quiz(session) end
+    end
+  end
+end)
 
 -- [탐험 지점 · 자동 발견] 가까이 가면 장소가 기록되고 보상을 받는다. 각 지점에는 수호 몬스터와 한 번만 열 수 있는 보물이 있다.
 do
@@ -11007,7 +11229,10 @@ do
       if broke then damage=math.floor(damage*1.5) end
       applyMeadowDamageRef(player,target,damage)
       if target.HP>0 then
-        if not target.isBoss then target.position=target.position+dir*11 end
+        local nextPosition=target.position+dir*11
+        if not target.isBoss and not target.home and not meadowVillageContains(nextPosition) then
+          target.position=nextPosition
+        end
         stunEnemy(target,target.isBoss and .8 or 1.6)
       end
       if broke then toast(player,"방어 붕괴! 스파르타 킥이 공격 준비를 깨뜨렸다.") end
