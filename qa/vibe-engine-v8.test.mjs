@@ -95,3 +95,13 @@ test('모바일 경량화: 연결된 점만 병합·UV 경계·스킨 보호·�
     ' except ValueError: pass\n'], {encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('무손실 정리: 미사용 접근자·뷰 제거, 공유 메시·스킨·애니·희소·이미지 바이트 유지', {skip: !hasNumpy}, () => {
+  const r = spawnSync('python3',['-c',
+    'import sys,json,struct; sys.path.insert(0,"tools/devloop"); import glb_tool as g; import numpy as n\n'+
+    'j={"asset":{"version":"2.0"},"buffers":[{"byteLength":0}]}; raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4); b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)\n'+
+    'unused=b.add_accessor(n.zeros((100,3)),5126,"VEC3"); pos=b.add_accessor(n.array([[0,0,0],[1,0,0],[0,1,0]]),5126,"VEC3"); idx=b.add_accessor(n.array([0,1,2]),5123,"SCALAR"); ib=b.add_accessor(n.eye(4).reshape(1,16),5126,"MAT4"); times=b.add_accessor(n.array([0.,1.]),5126,"SCALAR"); vals=b.add_accessor(n.ones((2,3)),5126,"VEC3"); si=b.add_view(bytes([0])); sv=b.add_view(struct.pack("<fff",1,2,3)); b.j["accessors"][pos]["sparse"]={"count":1,"indices":{"bufferView":si,"componentType":5121},"values":{"bufferView":sv}}; image=b.add_view(b"test-image-byte-proof")\n'+
+    'b.j.update({"meshes":[{"primitives":[{"attributes":{"POSITION":pos},"indices":idx},{"attributes":{"POSITION":pos},"indices":idx}]}],"skins":[{"inverseBindMatrices":ib,"joints":[0]}],"animations":[{"samplers":[{"input":times,"output":vals}],"channels":[]}],"images":[{"bufferView":image,"mimeType":"image/png"}]}); old=b.to_bytes(); evidence=[b.view_bytes(i) for i in range(1,len(b.j["bufferViews"]))]; assert b.compact(); new=b.to_bytes(); assert len(new)<len(old); assert len(b.j["accessors"])==5; assert b.j["meshes"][0]["primitives"][0]["attributes"]==b.j["meshes"][0]["primitives"][1]["attributes"]; assert [b.view_bytes(i) for i in range(len(b.j["bufferViews"]))]==evidence; assert b.j["skins"][0]["inverseBindMatrices"]==2; assert b.j["animations"][0]["samplers"][0]=={"input":3,"output":4}; assert b.j["accessors"][0]["sparse"]["indices"]["bufferView"]==5; assert b.view_bytes(b.j["images"][0]["bufferView"])==b"test-image-byte-proof"; b.j["extensionsUsed"]=["EXT_meshopt_compression"]; old=b.to_bytes(); assert not b.compact(); assert old==b.to_bytes()'], {encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
