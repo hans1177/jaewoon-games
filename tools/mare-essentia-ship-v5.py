@@ -154,22 +154,26 @@ class Builder:
   # 입체 선체 위에 배치하므로 단순히 선체 색을 바꾼 장식이 아니다.
   for side in (-1,1):
    # 서로 다른 외판 층의 수직 위치로 선재를 분리해 나무 결구를 드러낸다.
-   for lev in (1,2,3,4):
-    for alpha in (.22,.64):
+   # 기본형도 개선 후보에 포함: 선형별 기존 외판 접합선을 차별화한다.
+   seam_levels=(2,3,4) if self.refit and self.form in ('reed','low','outrigger') else (1,2,3,4)
+   seam_offsets=(.18,.52,.82) if self.refit and self.form in ('deep','tall','battleship') else (.22,.64)
+   for lev in seam_levels:
+    for alpha in seam_offsets:
      line=[]
-     for q in np.linspace(-.89,.90,36):
+     for q in np.linspace(-.89,.90,22 if self.refit and self.mobile else 36):
       a=np.array(self.hull_cross(float(q),lev));b=np.array(self.hull_cross(float(q),lev+1))
       c=a*(1-alpha)+b*alpha
       # 선체 곡률을 따른 가는 압착 판재 이음선. 물체 밖으로 살짝 밀어 낸다.
       c[2]=(abs(c[2])+self.B*.007)*side
       line.append(c.tolist())
-     self.path(line,self.B*.0038,'seam',5)
-   # 관찰 가능한 금속 못은 상부 판재에만 간격을 두고 설치한다.
-   for q in np.linspace(-.79,.76,17):
+     self.path(line,self.B*.0038,'rope' if self.refit and self.form=='reed' else 'seam',5)
+   # 갈대 결구는 금속 못 대신 기존 섬유 재질, 원양선은 조밀한 못 간격.
+   fasteners=17 if not self.refit else (11 if self.form in ('reed','low','outrigger') else 21 if self.form in ('deep','tall','battleship') else 17)
+   for q in np.linspace(-.79,.76,fasteners):
     x,y,z=self.hull_cross(float(q),4)
     self.sphere([x,y-self.B*.012,side*(z+self.B*.018)],
                 [self.B*.010,self.B*.010,self.B*.006],
-                'bronze' if self.faction in ('europe','new_world','lost') else 'iron',1)
+                'rope' if self.refit and self.form=='reed' else 'bronze' if self.faction in ('europe','new_world','lost') else 'iron',1)
   # 뱃전 구조와 목재 층(평면으로 보이는 반복 줄 삭제)
   for s in (-1,1):
    for lev,mat,r in [(2,'seam',.014),(3,'wood',.022),(4,'gold' if self.special else 'pale',.024),(5,'wood',.045)]:
@@ -226,7 +230,14 @@ class Builder:
         x,y,z=self.hull_cross(q,i)
         corners.append([x,y,side*(z+B*.012)])
        mat=('bronze' if (k+lev)%4 else 'olive') if stage==2 else ('iron' if (k+lev)%3 else 'black')
-       self.panel(corners,mat)
+       # 기존 곡면 외판에 실제 두께와 닫힌 측면을 준다. 포문 위치는 보존.
+       inner=[[x,y,z-side*B*.010] for x,y,z in corners]
+       outer=[[x,y,z+side*B*(.008 if stage==2 else .018)] for x,y,z in corners]
+       faces=[(0,2,1),(0,3,2),(4,5,6),(4,6,7)]
+       for edge in range(4):
+        nxt=(edge+1)%4;faces.extend(((edge,nxt,nxt+4),(edge,nxt+4,edge+4)))
+       if side<0:faces=[(a,c,b) for a,b,c in faces]
+       self.add(inner+outer,faces,mat)
        if stage==3 and (not self.mobile or k%2==0):
         x,y,z=self.hull_cross((qa+qb)/2,lev)
         self.sphere([x,y+B*.009,side*(z+B*.022)],[B*.009,B*.009,B*.005],'bronze',0)
@@ -793,11 +804,12 @@ if __name__=='__main__':
   parser.add_argument('--refit-preview',action='store_true')
   parser.add_argument('--cannon',choices=('basic','culverin','demi','carronade','steam_gun'),required=True)
   parser.add_argument('--plating',type=int,choices=range(4),required=True)
-  parser.add_argument('ships',nargs='+',choices=[e['id'] for e in OLD])
+  parser.add_argument('ships',nargs='+',choices=['all']+[e['id'] for e in OLD])
   args=parser.parse_args()
+  if 'all' in args.ships and args.ships!=['all']:parser.error('all must be used alone')
   refit=(args.cannon,args.plating)
   for e in OLD:
-   if e['id'] not in args.ships:continue
+   if args.ships!=['all'] and e['id'] not in args.ships:continue
    results=[]
    for light in (False,True):
     b=Builder(e,refit);b.mobile=light;p,info=b.build()
@@ -806,12 +818,14 @@ if __name__=='__main__':
      raise RuntimeError('BAD_REFIT_CANDIDATE:'+str(p))
     results.append((p,s,info))
    full,light=results
-   if sum(len(g.faces) for g in light[1].geometry.values())>=sum(len(g.faces) for g in full[1].geometry.values()):
+   if sum(len(g.faces) for g in light[1].geometry.values())>=sum(len(g.faces) for g in full[1].geometry.values())*.83:
     raise RuntimeError('REFIT_MOBILE_NOT_LIGHTER:'+e['id'])
+   if np.max(np.abs(light[1].extents-full[1].extents)/np.maximum(1,full[1].extents))>.025:
+    raise RuntimeError('REFIT_MOBILE_SILHOUETTE_DRIFT:'+e['id'])
    if {r['role'] for r in full[2]}!={r['role'] for r in light[2]}:
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info in results:
-    proof={'shipBlueprintId':e['id'],'cannon':args.cannon,'plating':args.plating,'sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'license':'PROJECT_ORIGINAL_ART','meshRoles':sorted({r['role'] for r in info}),'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'cannon':args.cannon,'plating':args.plating,'approvedReferenceSha256':EXPECTED_SHIP_HASHES[e['id']]['mobile' if p==light[0] else 'full'],'referenceComparisonVerified':False,'sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'license':'PROJECT_ORIGINAL_ART','meshRoles':sorted({r['role'] for r in info}),'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
