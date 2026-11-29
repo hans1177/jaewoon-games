@@ -3924,6 +3924,10 @@ local function call(action, payload)
 			end)
 		end
 	end
+	-- 주점 대화 결과는 기존 인물 대화창에서 직접 확인한다.
+	if result.ok and H.showTavernDialogue and (action == "TavernDrink" or action == "TavernRumor" or action == "TavernStranger" or action == "TavernTalk" or action == "Talk" or action == "TalkChoice") then
+		H.showTavernDialogue(action, result.message)
+	end
 	-- 해전을 했다면 전투 기록을 3D 장면으로 보여 준다
 	if result.ok and (action == "Hunt" or action == "ChallengeBoss" or action == "WarStart" or action == "WarNext" or action == "TavernJob") and view and view.lastBattle and not inField then
         -- [해전 진입] 기존 정본 전투 모듈만 늦게 읽는다. 실패하면 항구 메뉴를 유지한다.
@@ -3980,6 +3984,8 @@ local function call(action, payload)
 			wind = view.weather and view.weather.wind,
 			windAngle = ((view.weather and string.byte(view.weather.id or "x", 1) or 0) * 47) % 360,
 			enemyName = lb.enemy,
+			enemyShipId = lb.enemyShipId,
+			enemyKind = lb.enemyKind,
 			log = lb.log,
 			winner = lb.winner,
 			reason = lb.reason,
@@ -17308,7 +17314,15 @@ function RENDERERS.battle()
 	if page == "sortie" then
 		add(function() return mkHeader(content, "출격 대상") end)
 		add(function()
-		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = "해적과 해전 · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt") end } }
+		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = "기존 일반 해전 · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt") end } }
+		for _, target in {
+			{ "pirate", "해적 습격선", "접근 기동 · 백병 특화", "battle" },
+			{ "smuggler", "무장 밀수선", "빠른 기동 · 사슬탄", "route" },
+			{ "supply", "적 무장 보급선", "느린 기동 · 응급 수리", "trade" },
+			{ "warship", "적 해군 전열함", "원거리 기동 · 강한 포격", "war" },
+		} do
+			table.insert(tiles, { icon = target[4], title = target[2], sub = target[3] .. " · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt", { kind = target[1] }) end })
+		end
 		for _, b in view.bosses do
 			table.insert(tiles, { icon = "battle", title = b.name, sub = if b.blocked then b.blocked else string.format("격파 %d회", b.defeated), btn = "도전", color = COLORS.red, enabled = b.blocked == nil, onClick = function() call("ChallengeBoss", { bossId = b.id }) end })
 		end
@@ -18200,18 +18214,8 @@ syncScene = function()
 	local builtIds = {}
 	for id, has in pairs(owned) do if has == true then table.insert(builtIds, id) end end
 	table.sort(builtIds)
-	-- 공사 종류가 바뀌면 실제 필지 배치를 다시 확인한다. 진행률만 바뀌면 동일 필지 갱신.
-	local activeConstruction = sim and sim.construction
-	local constructionSites = {}
-	for _, kind in { "house", "workshop", "farm", "warehouse", "market", "hall" } do
-		if (tonumber(activeConstruction and activeConstruction[kind]) or 0) > 0.01 then
-			table.insert(constructionSites, kind)
-		end
-	end
-	local siteStamp = tostring(developed and developed.blocks or 4) .. "|"
-		.. tostring(activeConstruction and activeConstruction.active or false)
-		.. "|" .. table.concat(constructionSites, ",")
-		.. "|" .. table.concat(builtIds, ",")
+	-- 공사 시작·종료·종류 변경은 기존 장면의 고정 필지에서 처리한다.
+	local siteStamp = tostring(developed and developed.blocks or 4) .. "|" .. table.concat(builtIds, ",")
 	local boostIds = {}
 	for _, b in eco.boosts or {} do
 		table.insert(boostIds, b.id or b.name)
@@ -18220,10 +18224,9 @@ syncScene = function()
 	-- 지표 숫자만 바뀌거나 부흥 사건 순서만 바뀌면 장면을 유지한다.
 	table.sort(boostIds)
 	local econIndex = eco.index or 100
-	local idleCount = math.min(5, math.floor(math.clamp((eco.unemployment or 12) - 8, 0, 24) / 4))
-	local busyCount = math.min(4, math.floor(math.clamp(econIndex - 105, 0, 80) / 20))
-	local econBucket = table.concat({idleCount, busyCount, if econIndex >= 130 then "market" else "-", if (eco.migration or 0) >= 25 then "migration" else "-", table.concat(boostIds, "+")}, ":")
-	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_" .. math.floor(sim.residents / 4) .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. (if construction then "|C" else "") .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|" .. table.concat(crewIds, ",") .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
+	-- 경제 주민 수는 기존 장면에서 개별 갱신한다. 실제 시장/천막 배치 변화만 구조 키에 남긴다.
+	local econBucket = table.concat({if econIndex >= 130 then "market" else "-", if (eco.migration or 0) >= 25 then "migration" else "-", table.concat(boostIds, "+")}, ":")
+	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_" .. math.floor(sim.residents / 4) .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|" .. table.concat(crewIds, ",") .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
 	-- [분할 생성 재진입 방지] 기존 키와 같더라도 생성 중에는 최신 상태 확인을 예약한다.
 	-- A→B 생성 중 다시 A로 돌아오면 이전 A의 키만 보고 갱신을 누락하지 않는다.
 	if H.portBuilding then
@@ -18238,6 +18241,9 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
 			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
+			if sceneCtl and sceneCtl.refreshEconomyResidents and not (sceneCtl.arriving and sceneCtl.arriving()) then
+				sceneCtl.refreshEconomyResidents(eco.index, eco.unemployment)
+			end
 		end)
 		H.portBuilding = false
 		if not ok and H.portRefreshError ~= tostring(err) then
@@ -20612,10 +20618,10 @@ end
 			speakerBar.BackgroundTransparency = 1
 		end
 		corner(speakerBar, 8)
-		local portraitSpec = nil
-		if string.find(spec.speaker, "페드루", 1, true) then
+		local portraitSpec = spec.companionId and COMPANION_PORTRAIT[spec.companionId]
+		if not portraitSpec and string.find(spec.speaker, "페드루", 1, true) then
 			portraitSpec = COMPANION_PORTRAIT.n_portugal
-		elseif view and view.companions and view.companions.list then
+		elseif not portraitSpec and view and view.companions and view.companions.list then
 			for _, member in view.companions.list do
 				if member.name == spec.speaker then
 					portraitSpec = COMPANION_PORTRAIT[member.id]
@@ -20775,6 +20781,16 @@ end
 			end
 			grid.Parent = win
 		end
+		if spec.tavernOptions then
+			for index, label in spec.tavernOptions do
+				local choice = mkButton(win, label, COLORS.paper, UDim2.new(1, 0, 0, 60), function()
+					if dlg ~= layer then return end
+					call("TalkChoice", { index = index })
+				end, true)
+				choice.LayoutOrder = 3
+				choice.TextSize = 20
+			end
+		end
 		local note = mkLabel(win, "", 18, Color3.fromRGB(240, 150, 120), false, 4)
 		local submit
 		local go = mkButton(win, spec.button or "확인", COLORS.gold, UDim2.new(1, 0, 0, 52), function() submit() end, true)
@@ -20819,7 +20835,7 @@ end
 		end
 		go.LayoutOrder = 5
 		go.TextSize = 22
-		if workspace:GetAttribute("QAAutoIntro") then
+		if not spec.tavern and workspace:GetAttribute("QAAutoIntro") then
 			-- Studio 자동 점검: 클릭 좌표가 어긋나도 안내 대화가 스스로 넘어가게 한다
 			task.spawn(function()
 				for _ = 1, 4 do
@@ -20837,6 +20853,20 @@ end
 				end
 			end)
 		end
+	end
+
+	-- [주점 대화] 기존 중앙 인물 대화창·음악·글자 연출을 재사용한다.
+	function H.showTavernDialogue(action, msg)
+		if not view or not view.captain or view.captain.step ~= "done" or sceneHold or inField then return end
+		local talk = (action == "TavernTalk" or action == "Talk" or action == "TalkChoice") and view.talk or nil
+		local speaker = if talk then talk.name else if action == "TavernStranger" then "주점 손님" else "주점 주인"
+		local body = if talk then tostring(talk.line or "") .. "\n\n" .. tostring(talk.note or "") else tostring(msg or "")
+		if talk and talk.question then body ..= "\n\n" .. talk.question end
+		if body == "" then return end
+		openDlg({ speaker = speaker, role = "주점 대화", text = body, music = "music_story_tavern", button = "확인", tavernOptions = talk and talk.options, tavern = true }, function()
+			closeDlg()
+			return true
+		end)
 	end
 
 	-- 화면 왼쪽 선장 초상 칩 (초상화를 받으면 얼굴, 그 전에는 국기). 위쪽 정보창 아래에 둔다.
@@ -21114,7 +21144,7 @@ end
 				call("IntroCompanion", {})
 				return
 			end
-			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern", button = "함께 가자",
+			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern", button = "함께 가자", companionId = who.id,
 				text = string.format("(주점 구석에서 다가온다) 당신이 새로 온 선장이군요. 소문을 들었어요. 대가는 필요 없습니다. 같은 고향 사람끼리, 항해에 보탬이 되고 싶어요. 저를 태워 주시겠어요? (%s)", who.role) },
 				function()
 					local mine = dlg

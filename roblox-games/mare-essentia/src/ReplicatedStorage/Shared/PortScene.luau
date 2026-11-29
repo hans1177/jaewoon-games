@@ -2340,19 +2340,61 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 	-- 경제 지표 연출: 실업자는 광장 가장자리에서 서성이고, 호황엔 짐꾼이 오가며 장터가 커진다.
 	-- 부흥 사건은 눈에 띄는 상징물(문화=조각상·깃발, 학술=오벨리스크, 박람회=천막 장터, 해양=항구 깃발)을 세운다.
 	do
+		-- [경제 주민 개별 갱신] 실업자·하역꾼은 고정 슬롯으로 보존한다.
+		-- 실제 수치가 달라져도 기존 주민/마을/카메라를 다시 만들지 않는다.
+		local slots = { idle = {}, busy = {} }
+		local lastSettled
+		info.refreshEconomyResidents = function(nextIndex, nextUnemployment)
+			local idx = nextIndex or 100
+			local unemp = nextUnemployment or 12
+			local idle = math.min(5, math.floor(math.clamp(unemp - 8, 0, 24) / 4))
+			local busy = math.min(4, math.floor(math.clamp(idx - 105, 0, 80) / 20))
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			for _, group in { "idle", "busy" } do
+				local list = slots[group]
+				local count = if group == "idle" then idle else busy
+				for i = #list, count + 1, -1 do
+					local entry = list[i]
+					if entry then
+						local index = table.find(walkers, entry)
+						if index then table.remove(walkers, index) end
+						if entry.model.Parent then entry.model:Destroy() end
+					end
+					list[i] = nil
+				end
+				for i = 1, count do
+					-- 자산 미입고로 생성되지 않은 슬롯만 입고 완료 시 한 번 재시도한다.
+					-- 장애물 검사에서 제외된 주민은 매 동기화마다 생성하지 않는다.
+					if list[i] == nil or (list[i] == false and settled and lastSettled == false) then
+						local before = #walkers
+						if group == "idle" then
+							local z = if i % 2 == 0 then 15 else -15
+							local at = Vector3.new(-14 - i * 3.5, 0, z)
+							stay(at, Vector3.new(-26, 0, 0), "talk", { role = "Rogue", hat = i % 2 == 0, age = "elder" })
+						else
+							local pz = if i % 2 == 0 then 10 + i else -10 - i
+							path(Vector3.new(14, 0, pz), Vector3.new(-40, 0, pz), "carry", 1.6, { role = "Barbarian", hat = false })
+						end
+						local entry = if #walkers > before then walkers[#walkers] else false
+						list[i] = entry
+						if entry and info.auditResidents then
+							local ok, err = info.auditResidents({ entry })
+							if not ok then
+								table.remove(walkers, #walkers)
+								if entry.model.Parent then entry.model:Destroy() end
+								list[i] = nil
+								error(err)
+							end
+						end
+					end
+				end
+			end
+			lastSettled = settled
+			folder:SetAttribute("PortEconomyIdleSlots", idle)
+			folder:SetAttribute("PortEconomyBusySlots", busy)
+		end
 		local idx = info.econIndex or 100
-		local unemp = info.unemployment or 12
-		local idle = math.min(5, math.floor(math.clamp(unemp - 8, 0, 24) / 4))
-		for i = 1, idle do
-			local z = if i % 2 == 0 then 15 else -15
-			local at = Vector3.new(-14 - i * 3.5, 0, z)
-			stay(at, Vector3.new(-26, 0, 0), "talk", { role = "Rogue", hat = i % 2 == 0, age = "elder" })
-		end
-		local busy = math.min(4, math.floor(math.clamp(idx - 105, 0, 80) / 20))
-		for i = 1, busy do
-			local pz = if i % 2 == 0 then 10 + i else -10 - i
-			path(Vector3.new(14, 0, pz), Vector3.new(-40, 0, pz), "carry", 1.6, { role = "Barbarian", hat = false })
-		end
+		info.refreshEconomyResidents(idx, info.unemployment)
 		if idx >= 130 then
 			for k = 1, 2 do
 				importedModel(folder, "Town", if k == 1 then "stall-red" else "stall-green", Vector3.new(-18 - k * 9, 0, 13), 7, false)
@@ -2420,39 +2462,110 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		end
 		info.refreshCelebration(info.celebrate)
 	end
-	-- 발전도 상승 공사: 새 단계가 열리면 바로 바뀌지 않고, 공사 기간 동안 비계·자재 더미와
-	-- 망치질·자재 나르는 일꾼이 보인다. (공사가 끝나면 클라이언트가 새 단계 장면으로 다시 짓는다)
-	if info.construction then
+	-- [공사장 부분 갱신] 공사 종류마다 고정 필지의 소품·공정 모델·작업 주민을 소유한다.
+	-- 신규 공사/종료는 해당 필지만 바꾸고 발전 단계의 실제 시가지 확장은 기존 전체 갱신에 맡긴다.
+	do
 		local sites = { Vector3.new(-40, 0, 17), Vector3.new(-40, 0, -17), Vector3.new(-74, 0, 17), Vector3.new(-74, 0, -17), Vector3.new(-100, 0, 17), Vector3.new(-100, 0, -17) }
 		local types = { "house", "workshop", "farm", "warehouse", "market", "hall" }
 		local maxSites = if game:GetService("UserInputService").TouchEnabled then 3 else 6
-		-- [실제 경제 공사] 서버가 지출·부족량을 확인한 시설만 공사장에 배치한다.
-		-- 수동 개발 단계 전환만 전달된 경우에는 기존 발전 공사장 배치를 유지한다.
-		local liveConstruction = info.sim and info.sim.construction
-		local activeSites = {}
-		if liveConstruction then
-			for index, id in types do
-				if (tonumber(liveConstruction[id]) or 0) > 0.01 then
-					table.insert(activeSites, index)
+		local constructionPlots = {}
+		local function refreshConstruction(nextConstruction, nextSim)
+			local liveConstruction = nextSim and nextSim.construction
+			if not nextConstruction and liveConstruction and liveConstruction.active then
+				nextConstruction = { to = math.min(5, lvl + 1) }
+			end
+			local activeSites = {}
+			if nextConstruction then
+				if liveConstruction then
+					for index, id in types do
+						if (tonumber(liveConstruction[id]) or 0) > 0.01 then
+							table.insert(activeSites, index)
+						end
+					end
+				end
+				if #activeSites == 0 then
+					local count = math.min(#sites, 2 * math.max(1, (nextConstruction.to or lvl + 1) - lvl) + 2)
+					for index = 1, count do table.insert(activeSites, index) end
 				end
 			end
-		end
-		if #activeSites == 0 then
-			local count = math.min(#sites, 2 * math.max(1, (info.construction.to or lvl + 1) - lvl) + 2)
-			for index = 1, count do table.insert(activeSites, index) end
-		end
-		local n = math.min(#activeSites, maxSites)
-		local constructionPlots = {}
-		-- 동일 필지의 기초·벽·지붕만 증감한다. 비계, 작업 주민, 다른 건물은 유지한다.
-		local function refreshConstruction(nextConstruction, nextSim)
-			local live = nextSim and nextSim.construction
-			if not nextConstruction and not (live and live.active) then return end
+			local wanted = {}
+			for slot = 1, math.min(#activeSites, maxSites) do
+				local i = activeSites[slot]
+				wanted[i] = true
+			end
 			local stock = nextSim and nextSim.buildings
 			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 			local changed = false
-			for _, plot in constructionPlots do
+			for i, plot in pairs(constructionPlots) do
+				if not wanted[i] then
+					for _, worker in plot.workers do
+						local index = table.find(walkers, worker)
+						if index then table.remove(walkers, index) end
+						if worker.model.Parent then worker.model:Destroy() end
+					end
+					for _, model in plot.models do if model.Parent then model:Destroy() end end
+					for _, model in plot.props do if model.Parent then model:Destroy() end end
+					plot.mark:Destroy()
+					constructionPlots[i] = nil
+					changed = true
+				end
+			end
+			for slot = 1, math.min(#activeSites, maxSites) do
+				local i = activeSites[slot]
+				if not constructionPlots[i] then
+						local at = sites[i]
+						local zs = if at.Z > 0 then 1 else -1
+						local props = {}
+						for _, spec in {
+							{ "Terrain", "wood-structure", at, 10 },
+							{ "Terrain", "wood-support", at + Vector3.new(6, 0, 0), 7 },
+							{ "Terrain", "log-stack", at + Vector3.new(-6, 0, zs * 2), 4 },
+							{ "Cargo", "wood-planks-stack-small", at + Vector3.new(-3, 0, -zs * 5), 2.8 },
+							{ "Town", "cart", at + Vector3.new(9, 0, -zs * 5), 4 },
+							{ "Town", "workbench-anvil", at + Vector3.new(-9, 0, -zs * 3), 3 },
+						} do
+							local model = importedModel(folder, spec[1], spec[2], spec[3], spec[4], false)
+							if model then table.insert(props, model) end
+						end
+						-- [실제 공사 단계] 현재 경제의 건설 부족분 대비 이미 건축된 비율로 기초→벽→지붕을 표시한다.
+						-- 원본 저장값이나 공사 완료 판정은 수정하지 않으며, 승인된 3D 건축 메시만 사용한다.
+						local buildingType = types[i]
+						local mark = part(folder, Vector3.new(1, 1, 1), CFrame.new(at + Vector3.new(0, 0, 0)), Color3.new(1, 1, 1))
+						mark:SetAttribute("ConstructionPhase", 0)
+						mark:SetAttribute("ConstructionWork", buildingType)
+						-- [건축 필지] 경제 엔진의 기존 공사 상태를 읽는 표시 전용 값. 추후 직접 건축과 동일 키를 사용한다.
+						mark.Name = "ConstructionPlot_" .. buildingType
+						mark:SetAttribute("BuildPlotId", info.portId .. ":construction:" .. buildingType)
+						mark:SetAttribute("BuildType", buildingType)
+						mark:SetAttribute("BuildPhase", 0)
+						mark:SetAttribute("BuildState", "constructing")
+						mark:SetAttribute("BuildTier", lvl)
+						mark:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+						-- 기존 공정 모델·좌표·등장 지연 그대로 사용.
+						local plot = { kind = buildingType, mark = mark, models = {}, props = props, workers = {}, specs = {
+							{ asset = "floor_base", position = at, size = 13, delay = 0.14 },
+							{ asset = "kenney_wood_wall_01", position = at + Vector3.new(0, 0, zs * 4), size = 12, delay = 0.85 },
+							{ asset = "kenney_roof_straight_red_01", position = at + Vector3.new(0, 7, zs * 4), size = 13, delay = 1.55 },
+						} }
+						constructionPlots[i] = plot
+						mark.Transparency = 1
+						mark.CanCollide = false
+						sign(folder, mark, "🚧 공사 중", Color3.fromRGB(200, 120, 30), 9)
+						local firstWorker = #walkers + 1
+						for k = 1, 3 do
+							local wp = at + Vector3.new(-3 + k * 3, 0, -zs * 3.2)
+							stay(wp, at + Vector3.new(0, 0, 0), if k == 2 then "stoop" else "hammer", { role = "Barbarian", hat = "cap" })
+						end
+						path(at + Vector3.new(-8, 0, -zs * 8), at + Vector3.new(10, 0, -zs * 8), "carry", 1.7, { role = "Barbarian", hat = "cap" })
+						for worker = firstWorker, #walkers do
+							table.insert(plot.workers, walkers[worker])
+						end
+						plot.needsAudit = true
+					changed = true
+				end
+				local plot = constructionPlots[i]
 				local builtCount = tonumber(stock and stock[plot.kind]) or 0
-				local unfinished = tonumber(live and live[plot.kind]) or 0
+				local unfinished = tonumber(liveConstruction and liveConstruction[plot.kind]) or 0
 				local progress = tonumber(nextConstruction and nextConstruction.progress)
 				if progress == nil and unfinished > 0 then progress = builtCount / (builtCount + unfinished) end
 				local phase = math.clamp(math.floor(math.clamp(progress or 0, 0, 1) * 3 + 0.001), 0, 3)
@@ -2483,56 +2596,25 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					end
 					plot.mark:SetAttribute("ConstructionPlacedPhase", placed)
 				end
-				local spending = tonumber(live and live.spending) or 0
+				local spending = tonumber(liveConstruction and liveConstruction.spending) or 0
 				if plot.mark:GetAttribute("EconomicConstructionSpending") ~= spending then
 					plot.mark:SetAttribute("EconomicConstructionSpending", spending)
 				end
 				if plot.mark:GetAttribute("EconomicConstructionNeed") ~= unfinished then
 					plot.mark:SetAttribute("EconomicConstructionNeed", unfinished)
 				end
+				if plot.needsAudit and info.auditResidents then
+					local ok, err = info.auditResidents(plot.workers)
+					if not ok then error(err) end
+					plot.needsAudit = false
+				end
 			end
+			folder:SetAttribute("PortConstructionActivePlots", math.min(#activeSites, maxSites))
 			if changed then folder:SetAttribute("PortWeatherInput", nil) end
 		end
-		for slot = 1, n do
-			local i = activeSites[slot]
-			local at = sites[i]
-			local zs = if at.Z > 0 then 1 else -1
-			importedModel(folder, "Terrain", "wood-structure", at, 10, false)
-			importedModel(folder, "Terrain", "wood-support", at + Vector3.new(6, 0, 0), 7, false)
-			importedModel(folder, "Terrain", "log-stack", at + Vector3.new(-6, 0, zs * 2), 4, false)
-			importedModel(folder, "Cargo", "wood-planks-stack-small", at + Vector3.new(-3, 0, -zs * 5), 2.8, false)
-			importedModel(folder, "Town", "cart", at + Vector3.new(9, 0, -zs * 5), 4, false)
-			importedModel(folder, "Town", "workbench-anvil", at + Vector3.new(-9, 0, -zs * 3), 3, false)
-			-- [실제 공사 단계] 현재 경제의 건설 부족분 대비 이미 건축된 비율로 기초→벽→지붕을 표시한다.
-			-- 원본 저장값이나 공사 완료 판정은 수정하지 않으며, 승인된 3D 건축 메시만 사용한다.
-			local buildingType = types[i]
-			local mark = part(folder, Vector3.new(1, 1, 1), CFrame.new(at + Vector3.new(0, 0, 0)), Color3.new(1, 1, 1))
-			mark:SetAttribute("ConstructionPhase", 0)
-			mark:SetAttribute("ConstructionWork", buildingType)
-			-- [건축 필지] 경제 엔진의 기존 공사 상태를 읽는 표시 전용 값. 추후 직접 건축과 동일 키를 사용한다.
-			mark.Name = "ConstructionPlot_" .. buildingType
-			mark:SetAttribute("BuildPlotId", info.portId .. ":construction:" .. buildingType)
-			mark:SetAttribute("BuildType", buildingType)
-			mark:SetAttribute("BuildPhase", 0)
-			mark:SetAttribute("BuildState", "constructing")
-			mark:SetAttribute("BuildTier", lvl)
-			mark:SetAttribute("BuildAuthority", "VISUAL_ONLY")
-			-- 기존 공정 모델·좌표·등장 지연 그대로 사용.
-			table.insert(constructionPlots, { kind = buildingType, mark = mark, models = {}, specs = {
-				{ asset = "floor_base", position = at, size = 13, delay = 0.14 },
-				{ asset = "kenney_wood_wall_01", position = at + Vector3.new(0, 0, zs * 4), size = 12, delay = 0.85 },
-				{ asset = "kenney_roof_straight_red_01", position = at + Vector3.new(0, 7, zs * 4), size = 13, delay = 1.55 },
-			} })
-			mark.Transparency = 1
-			mark.CanCollide = false
-			sign(folder, mark, "🚧 공사 중", Color3.fromRGB(200, 120, 30), 9)
-			for k = 1, 3 do
-				local wp = at + Vector3.new(-3 + k * 3, 0, -zs * 3.2)
-				stay(wp, at + Vector3.new(0, 0, 0), if k == 2 then "stoop" else "hammer", { role = "Barbarian", hat = "cap" })
-			end
-			path(at + Vector3.new(-8, 0, -zs * 8), at + Vector3.new(10, 0, -zs * 8), "carry", 1.7, { role = "Barbarian", hat = "cap" })
-		end
 		refreshConstruction(info.construction, info.sim)
+		-- 최초 장면은 기존 전체 동선 검사에서 처리하므로 개별 재검사를 예약하지 않는다.
+		for _, plot in constructionPlots do plot.needsAudit = false end
 		info.refreshConstruction = refreshConstruction
 	end
 	-- 건축: 널빤지를 쌓고 벽을 세우는 목수 (2단계부터)
@@ -9906,6 +9988,7 @@ function PortScene.build(info, onFacility)
 	folder:SetAttribute("PortNationAudit", if nationOk then "PASS" else "FAIL:" .. tostring(nationError))
 	-- [마을 주민·건축물 간섭] 완성된 마을에서 초기 위치와 실제 이동 궤적을 확인한다.
 	-- 이동형·고정형·일과형 모두 생성 직후 한 번만 검사한다(프레임별 공간 질의 금지).
+	info.auditResidents = function(candidates)
 	local routeOk, routeError = pcall(function()
 		local params = OverlapParams.new()
 		params.FilterType = Enum.RaycastFilterType.Include
@@ -9945,6 +10028,14 @@ function PortScene.build(info, onFacility)
 		local relocated, stopped, inspected, shortened = 0, 0, 0, 0
 		-- [주민끼리 겹침 방지] 제자리 주민은 서로 2.4스터드 안에 서지 않는다(한 몸에 두 사람 겹침 방지).
 		local claimed = {}
+		if candidates then
+			for _, existing in walkers do
+				if not table.find(candidates, existing) and existing.model.Parent
+					and existing.mode == "stay" then
+					table.insert(claimed, existing.base.Position)
+				end
+			end
+		end
 		local function crowded(pos)
 			for _, other in claimed do
 				local d = other - pos
@@ -9952,7 +10043,7 @@ function PortScene.build(info, onFacility)
 			end
 			return false
 		end
-		for _, walker in walkers do
+		for _, walker in candidates or walkers do
 			if not walker.model.Parent or walker.mode == "sparring" or walker.mode == "animal" then
 				continue
 			end
@@ -10096,14 +10187,23 @@ function PortScene.build(info, onFacility)
 				stopped += 1
 			end
 		end
-		folder:SetAttribute("NpcRouteChecked", inspected)
-		folder:SetAttribute("NpcRouteRelocated", relocated)
-		folder:SetAttribute("NpcRouteBlocked", stopped)
-		folder:SetAttribute("NpcRouteShortened", shortened)
+		if candidates then
+			folder:SetAttribute("NpcPartialRouteChecked", inspected)
+			folder:SetAttribute("NpcPartialRouteBlocked", stopped)
+		else
+			folder:SetAttribute("NpcRouteChecked", inspected)
+			folder:SetAttribute("NpcRouteRelocated", relocated)
+			folder:SetAttribute("NpcRouteBlocked", stopped)
+			folder:SetAttribute("NpcRouteShortened", shortened)
+		end
 	end)
-	-- [진단] 질의가 실패하면 성공으로 간주하지 않고 스튜디오에서 확인할 수 있게 보존한다.
-	folder:SetAttribute("NpcRouteAudit", if routeOk then "PASS" else "FAIL")
-	if not routeOk then folder:SetAttribute("NpcRouteFailure", tostring(routeError)) end
+	-- [진단] 초기 검사와 개별 주민 검사의 증거를 구별한다.
+	local auditKey = if candidates then "NpcPartialRouteAudit" else "NpcRouteAudit"
+	folder:SetAttribute(auditKey, if routeOk then "PASS" else "FAIL")
+	folder:SetAttribute(if candidates then "NpcPartialRouteFailure" else "NpcRouteFailure", if routeOk then nil else tostring(routeError))
+	return routeOk, routeError
+	end
+	info.auditResidents()
 
 	-- [주민 직업 실물 장비] People·Cargo·Relics 등록 경로 그대로 활용하며 최종 인입 시 누락 부착만 재검사한다.
 	do
@@ -10362,6 +10462,7 @@ function PortScene.build(info, onFacility)
 	end)
 
 	local controls = { setDay = updateWeather, refreshConstruction = info.refreshConstruction, refreshCelebration = info.refreshCelebration }
+	controls.refreshEconomyResidents = info.refreshEconomyResidents
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end

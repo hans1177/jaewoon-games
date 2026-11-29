@@ -14,36 +14,39 @@ return function(D, S)
 		{ id = "convoy_raid", name = "적국 호송선단 습격", summary = "호위가 붙은 보급 선단을 덮쳐라 (4연전)", minLevel = 6, coins = 2200, fame = 25, xp = 700, cooldown = 8,
 			waves = { { lvOffset = -1, name = "선단 선두 호위함" }, { lvOffset = 0, name = "선단 후미 호위함" }, { lvOffset = 1, name = "무장 보급선" }, { lvOffset = 3, name = "선단 기함" } } },
 		{ id = "fleet_decisive", name = "함대 결전", summary = "적 주력 함대와의 결전. 5연전, 선체가 버텨야 해요", minLevel = 10, coins = 5200, fame = 60, xp = 1600, cooldown = 12,
-			waves = { { lvOffset = 0, name = "전위 함대" }, { lvOffset = 1, name = "좌익 함대" }, { lvOffset = 1, name = "우익 함대" }, { lvOffset = 2, name = "근위 전열함" }, { lvOffset = 4, name = "적 총사령선" } } },
+			waves = { { lvOffset = 0, name = "전위 함대" }, { lvOffset = 1, name = "좌익 함대" }, { lvOffset = 1, name = "우익 함대" }, { lvOffset = 2, name = "근위 전열함", shipId = "galleon" }, { lvOffset = 4, name = "적 총사령선" } } },
 		-- [해역별 함대전] 해당 해역의 항구에서만 받을 수 있다. 적 이름·파도 구성이 해역마다 다르다.
 		{ id = "war_europe", region = "europe", name = "지중해 해상 봉쇄전", summary = "지중해 항로를 막은 사략 함대를 차례로 격파하라", minLevel = 2, coins = 700, fame = 10, xp = 250, cooldown = 6,
-			waves = { { lvOffset = -1, name = "바르바리 사략선" }, { lvOffset = 0, name = "갈레아스 호위함" }, { lvOffset = 1, name = "지중해 사략 기함" } } },
+			waves = { { lvOffset = -1, name = "바르바리 사략선" }, { lvOffset = 0, name = "갈레아스 호위함", shipId = "galley" }, { lvOffset = 1, name = "지중해 사략 기함" } } },
 		{ id = "war_w_africa", region = "w_africa", name = "서아프리카 노예선단 차단", summary = "해안을 오가는 무장 선단을 막아서라", minLevel = 4, coins = 1300, fame = 16, xp = 450, cooldown = 7,
-			waves = { { lvOffset = 0, name = "해안 무장선" }, { lvOffset = 1, name = "카라벨 호위함" }, { lvOffset = 2, name = "선단 기함" } } },
+			waves = { { lvOffset = 0, name = "해안 무장선" }, { lvOffset = 1, name = "카라벨 호위함", shipId = "caravel" }, { lvOffset = 2, name = "선단 기함" } } },
 		{ id = "war_new_world", region = "new_world", name = "카리브 보물선단 습격", summary = "카리브해에서 은 보물선단을 호위하는 함대를 돌파하라 (4연전)", minLevel = 7, coins = 2600, fame = 28, xp = 800, cooldown = 8,
-			waves = { { lvOffset = -1, name = "카리브 해적선" }, { lvOffset = 0, name = "갈레온 호위함" }, { lvOffset = 1, name = "무장 보물선" }, { lvOffset = 3, name = "보물선단 기함" } } },
+			waves = { { lvOffset = -1, name = "카리브 해적선" }, { lvOffset = 0, name = "갈레온 호위함", shipId = "galleon" }, { lvOffset = 1, name = "무장 보물선", shipId = "carrack" }, { lvOffset = 3, name = "보물선단 기함" } } },
 		{ id = "war_indian", region = "indian", name = "인도양 향신료 항로 수호", summary = "인도양 향신료 항로를 노리는 적 함대를 격퇴하라 (4연전)", minLevel = 10, coins = 3800, fame = 40, xp = 1100, cooldown = 9,
-			waves = { { lvOffset = 0, name = "몬순 해적선" }, { lvOffset = 1, name = "무장 다우선" }, { lvOffset = 2, name = "요새 호위함" }, { lvOffset = 3, name = "항로 수비 기함" } } },
+			waves = { { lvOffset = 0, name = "몬순 해적선" }, { lvOffset = 1, name = "무장 다우선", shipId = "dhow" }, { lvOffset = 2, name = "요새 호위함" }, { lvOffset = 3, name = "항로 수비 기함" } } },
 		{ id = "war_far_east", region = "far_east", name = "동남아 해협 수비전", summary = "해협을 장악한 해적 연합과의 5연전", minLevel = 14, coins = 5600, fame = 60, xp = 1700, cooldown = 10,
-			waves = { { lvOffset = 0, name = "해협 해적선" }, { lvOffset = 1, name = "무장 정크선" }, { lvOffset = 1, name = "연합 호위함" }, { lvOffset = 2, name = "해적 연합 전열함" }, { lvOffset = 4, name = "해협 총두목선" } } },
+			waves = { { lvOffset = 0, name = "해협 해적선" }, { lvOffset = 1, name = "무장 정크선", shipId = "junk" }, { lvOffset = 1, name = "연합 호위함" }, { lvOffset = 2, name = "해적 연합 전열함", shipId = "galleon" }, { lvOffset = 4, name = "해협 총두목선" } } },
 		{ id = "war_pacific", region = "pacific", name = "태평양 원정 함대전", summary = "먼바다에서 적 원정 함대를 맞아 싸우는 5연전", minLevel = 18, coins = 8500, fame = 90, xp = 2600, cooldown = 12,
-			waves = { { lvOffset = 1, name = "원정 정찰함" }, { lvOffset = 2, name = "원정 호위함" }, { lvOffset = 2, name = "원정 보급 전열함" }, { lvOffset = 3, name = "원정 기함" }, { lvOffset = 5, name = "원정 총사령선" } } },
+			waves = { { lvOffset = 1, name = "원정 정찰함" }, { lvOffset = 2, name = "원정 호위함" }, { lvOffset = 2, name = "원정 보급 전열함", shipId = "fluyt" }, { lvOffset = 3, name = "원정 기함" }, { lvOffset = 5, name = "원정 총사령선" } } },
+		-- 보물선 회수: 기존 카리브 작전과 별개이며 마지막 보물선은 침몰시키지 않는다.
+		{ id = "treasure_convoy", portId = "havana", name = "아바나 보물선 나포", summary = "호위함 2척 돌파 → 마지막 보물선 접현·항복으로 은 보물 회수 (3연전)", minLevel = 7, coins = 2200, fame = 25, xp = 700, cooldown = 8,
+			waves = { { lvOffset = 0, name = "보물선단 정찰함", shipId = "caravel" }, { lvOffset = 1, name = "보물선단 호위 갈레온", shipId = "galleon" }, { lvOffset = 2, name = "은 보물선 · 나포 목표", shipId = "carrack", captureRequired = true } } },
 		-- [장 이야기 전용] 기존 지역 작전과 보상·파도 규칙은 그대로 보존한다.
 		{ id = "war_ch2", region = "europe", portId = "ragusa", questOnly = "ch2_3", name = "유리 항로 봉쇄전", summary = "라구사 앞바다의 원료선 봉쇄 해제", minLevel = 2, coins = 700, fame = 10, xp = 250, cooldown = 6,
 			waves = { { lvOffset = -1, name = "사략 초계선" }, { lvOffset = 0, name = "봉쇄 호위함" }, { lvOffset = 1, name = "사략 기함" } } },
 		{ id = "war_ch4", region = "far_east", portId = "nagasaki", questOnly = "ch4_3", name = "데지마 해협 수비전", summary = "나가사키 앞바다의 위조 선단 격퇴", minLevel = 14, coins = 5600, fame = 60, xp = 1700, cooldown = 10,
-			waves = { { lvOffset = 0, name = "위조 정찰선" }, { lvOffset = 1, name = "무장 정크선" }, { lvOffset = 1, name = "선단 호위함" }, { lvOffset = 2, name = "위조 전열함" }, { lvOffset = 4, name = "위조 선단 기함" } } },
+			waves = { { lvOffset = 0, name = "위조 정찰선" }, { lvOffset = 1, name = "무장 정크선", shipId = "junk" }, { lvOffset = 1, name = "선단 호위함" }, { lvOffset = 2, name = "위조 전열함", shipId = "galleon" }, { lvOffset = 4, name = "위조 선단 기함" } } },
 		-- [제5~8장 · 2026-11-29] 신화·전설·미스터리·해전 이야기 전용 작전(세 줄 파도 연합)
 		{ id = "war_ch5", region = "europe", portId = "bergen", questOnly = "ch5_3", name = "말스트룀 소용돌이전", summary = "레비아탄 소문 뒤에 숨은 고래기름 밀수 선단 격파", minLevel = 5, coins = 1600, fame = 20, xp = 520, cooldown = 6,
-			waves = { { lvOffset = -1, name = "소용돌이 약탈선" }, { lvOffset = 0, name = "고래기름 밀수선" }, { lvOffset = 1, name = "밀수 호위함" }, { lvOffset = 2, name = "검은 등의 거함" } } },
+			waves = { { lvOffset = -1, name = "소용돌이 약탈선" }, { lvOffset = 0, name = "고래기름 밀수선", shipId = "fluyt" }, { lvOffset = 1, name = "밀수 호위함" }, { lvOffset = 2, name = "검은 등의 거함" } } },
 		{ id = "war_ch6", region = "w_africa", portId = "cape_town", questOnly = "ch6_3", name = "희망봉 안개전", summary = "붉은 돛을 단 유령선 사략 선단 격파", minLevel = 7, coins = 2400, fame = 26, xp = 760, cooldown = 7,
-			waves = { { lvOffset = 0, name = "안개 속 사략선" }, { lvOffset = 1, name = "등불 끈 호위함" }, { lvOffset = 1, name = "붉은 돛 습격선" }, { lvOffset = 3, name = "붉은 돛의 유령선" } } },
+			waves = { { lvOffset = 0, name = "안개 속 사략선" }, { lvOffset = 1, name = "등불 끈 호위함" }, { lvOffset = 1, name = "붉은 돛 습격선", shipId = "carrack" }, { lvOffset = 3, name = "붉은 돛의 유령선" } } },
 		{ id = "war_ch7", region = "new_world", portId = "havana", questOnly = "ch7_3", name = "가짜 등대 공략전", summary = "은 함대를 삼킨 가짜 등대 해적 선단 격파", minLevel = 9, coins = 3200, fame = 34, xp = 980, cooldown = 8,
-			waves = { { lvOffset = 0, name = "난파물 약탈선" }, { lvOffset = 1, name = "해초 바다 매복선" }, { lvOffset = 2, name = "등대 수비 갈레온" }, { lvOffset = 3, name = "은을 실은 해적 기함" } } },
+			waves = { { lvOffset = 0, name = "난파물 약탈선" }, { lvOffset = 1, name = "해초 바다 매복선" }, { lvOffset = 2, name = "등대 수비 갈레온", shipId = "galleon" }, { lvOffset = 3, name = "은을 실은 해적 기함" } } },
 		{ id = "war_ch8a", region = "europe", portId = "lisbon", questOnly = "ch8_2", name = "테주 강 하구 봉쇄 돌파", summary = "리스본 하구를 막은 세 줄 파도 연합 함대 돌파", minLevel = 10, coins = 4000, fame = 42, xp = 1200, cooldown = 8,
-			waves = { { lvOffset = 0, name = "봉쇄 초계선" }, { lvOffset = 1, name = "쇠사슬 수비선" }, { lvOffset = 2, name = "연합 호위 전열함" }, { lvOffset = 3, name = "봉쇄 함대 기함" } } },
+			waves = { { lvOffset = 0, name = "봉쇄 초계선" }, { lvOffset = 1, name = "쇠사슬 수비선" }, { lvOffset = 2, name = "연합 호위 전열함", shipId = "galleon" }, { lvOffset = 3, name = "봉쇄 함대 기함" } } },
 		{ id = "war_ch8b", region = "europe", portId = "lisbon", questOnly = "ch8_3", name = "대양의 결전", summary = "세 줄 파도 연합 총기함과의 5연전", minLevel = 12, coins = 6000, fame = 70, xp = 1900, cooldown = 10,
-			waves = { { lvOffset = 1, name = "연합 전위 함대" }, { lvOffset = 1, name = "레비아탄 깃발 함대" }, { lvOffset = 2, name = "붉은 돛 함대" }, { lvOffset = 3, name = "은빛 갈레온 함대" }, { lvOffset = 5, name = "세 줄 파도 총기함" } } },
+			waves = { { lvOffset = 1, name = "연합 전위 함대" }, { lvOffset = 1, name = "레비아탄 깃발 함대" }, { lvOffset = 2, name = "붉은 돛 함대" }, { lvOffset = 3, name = "은빛 갈레온 함대", shipId = "galleon" }, { lvOffset = 5, name = "세 줄 파도 총기함" } } },
 	}
 	local WAR_BY_ID = {}
 	for _, w in WARS do
@@ -169,11 +172,35 @@ return function(D, S)
 		return false
 	end
 
-	-- 사략선과의 해전. deferred면 결과를 바로 적용하지 않고 보류한다 (도망 가능).
+	-- [일반 해전 출격] 서버에서 정한 신규 함종만 허용한다. 기존 사략선과 의뢰 보상은 보존한다.
+	local HUNT_TYPES = {
+		pirate = { name = "해적 습격선", ship = "brigantine", speed = 8, cannon = 0.9, melee = 1.1, skills = { "grapeshot", "broadside", "cutlass_flurry", "pistol_volley" } },
+		smuggler = { name = "무장 밀수선", ship = "xebec", speed = 9, cannon = 0.85, melee = 1, skills = { "chain_shot", "broadside", "pistol_volley" } },
+		supply = { name = "적 무장 보급선", ship = "fluyt", speed = 5, cannon = 1, melee = 0.9, skills = { "repair", "broadside", "rally" } },
+		warship = { name = "적 해군 전열함", ship = "galleon", speed = 6, cannon = 1.15, melee = 0.9, skills = { "broadside", "chain_shot", "pistol_volley" } },
+	}
+	local REGIONAL_HUNT_SHIPS = {
+		indian = { pirate = "dhow", smuggler = "pattamar", supply = "baghlah" },
+		far_east = { pirate = "prau", smuggler = "sekibune", supply = "junk" },
+		new_world = { pirate = "brigantine", smuggler = "privateer", supply = "carrack" },
+		pacific = { pirate = "prau", smuggler = "brigantine", supply = "manila_galleon" },
+	}
+	-- 기존 해전 판정과 정산 경로를 그대로 사용한다.
 	local function encounter(state, ctx, msgs, deferred, wave)
 		local enemyLv = math.max(1, enemyLevel(state, ctx.rng) + (if wave then wave.lvOffset or 0 else 0))
 		local enemy = D.Combat.pirate(enemyLv, ctx.rng)
-		if wave and wave.name then
+		local enemyShipId = wave and wave.shipId
+		local kind = wave and wave.huntKind
+		local profile = kind and HUNT_TYPES[kind]
+		if profile then
+			local port = D.Ports.Ports[state.portId]
+			local region = port and D.Regions.of(port)
+			local regional = region and REGIONAL_HUNT_SHIPS[region.id]
+			enemyShipId = (regional and regional[kind]) or profile.ship
+			enemy.name = profile.name .. " · " .. enemy.name
+			enemy.speed, enemy.cannonMult, enemy.meleeMult = profile.speed, profile.cannon, profile.melee
+			enemy.skills = table.clone(profile.skills)
+		elseif wave and wave.name then
 			enemy.name = wave.name
 		end
 		local me = playerFighter(state)
@@ -194,7 +221,7 @@ return function(D, S)
 			job = if wave then wave.job else nil,
 		}
 		-- 해상전은 카드 대결 없이 원래 전투 판정을 따른다 (카드 대결은 주점의 지식 카드 배틀에서만 한다)
-		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = enemy.name, canFlee = deferred == true, pending = deferred == true }
+		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = enemy.name, enemyShipId = enemyShipId, enemyKind = kind, canFlee = deferred == true, pending = deferred == true }
 		if deferred then
 			-- 실시간 해전: 클라이언트가 두 배의 능력으로 직접 싸운다. 서버는 끝난 뒤 결과가 말이 되는지만 확인한다.
 			local keep = function(f)
@@ -204,6 +231,9 @@ return function(D, S)
 			state.lastBattle.sim = { me = pb.sim.me, foe = pb.sim.foe }
 		end
 		table.insert(msgs, if wave then string.format("적 '%s'(Lv.%d)와 교전!", enemy.name, enemyLv) else string.format("사략선 '%s'(Lv.%d)와 조우!", enemy.name, enemyLv))
+		if wave and wave.captureRequired then
+			table.insert(msgs, "작전 목표: 은 보물선을 침몰시키지 말고 접현 백병전 또는 항복으로 나포하세요")
+		end
 		if #me.cardSupport.lines > 0 then
 			table.insert(msgs, "카드 지원: " .. table.concat(me.cardSupport.lines, " · "))
 		end
@@ -251,7 +281,14 @@ return function(D, S)
 			local war = state.war
 			local def = war and WAR_BY_ID[war.id]
 			if def then
-				if pb.winner == "a" then
+				local wave = def.waves[war.wave]
+				local captureRequired = wave and wave.captureRequired == true
+				local captured = pb.winner == "a" and (pb.reason == "boarded" or pb.reason == "surrender")
+				if pb.winner == "a" and captureRequired and not captured then
+					state.war = nil
+					table.insert(msgs, "작전 실패: 보물선 나포에 실패하여 은 보물을 회수하지 못했다. 작전 보상 없음")
+				elseif pb.winner == "a" then
+					if captureRequired then table.insert(msgs, "보물선 나포 성공! 은 보물 회수 완료") end
 					if war.wave < #def.waves then
 						war.wave += 1
 						war.next = true
@@ -276,7 +313,9 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	function handlers.Hunt(state, _p, ctx)
+	function handlers.Hunt(state, p, ctx)
+		local kind = if type(p) == "table" then p.kind else nil
+		if kind ~= nil and (type(kind) ~= "string" or not HUNT_TYPES[kind]) then return false, "알 수 없는 출격 대상이에요" end
 		if state.pendingBattle then
 			resolve(state, ctx, false)
 		end
@@ -287,7 +326,7 @@ return function(D, S)
 		end
 		local msgs = {}
 		S.State.advanceDays(state, 1)
-		encounter(state, ctx, msgs, true)
+		encounter(state, ctx, msgs, true, if kind then { huntKind = kind } else nil)
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -363,7 +402,7 @@ return function(D, S)
 			return "이야기를 진행해야 열리는 작전이에요"
 		end
 		if def.portId and state.portId ~= def.portId then
-			return "이야기 작전 출전 장소: " .. D.Ports.Ports[def.portId].name
+			return (if def.questOnly then "이야기 작전 출전 장소: " else "작전 출전 장소: ") .. D.Ports.Ports[def.portId].name
 		end
 		if def.region then
 			local port = D.Ports.Ports[state.portId]
