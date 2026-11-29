@@ -30,6 +30,22 @@ for i,r in ipairs(Config.Regions) do
             end
         end
     end
+    -- 자연 지형으로만 동굴과 점프 구간을 만든다.
+    local cx,cz=r.x+24,r.z+56
+    local rock=r.material==Enum.Material.Snow and Enum.Material.Ice or Enum.Material.Rock
+    terrain:FillBall(Vector3.new(cx,r.y+6,cz),26,rock)
+    -- 바닥을 먼저 만들고 내부와 북쪽 입구를 연결해 실제 통과 가능한 공간 확보.
+    terrain:FillBlock(CFrame.new(cx,r.y-2,cz-12),Vector3.new(24,4,48),rock)
+    terrain:FillBlock(CFrame.new(cx,r.y+8,cz),Vector3.new(24,16,20),Enum.Material.Air)
+    terrain:FillBlock(CFrame.new(cx,r.y+8,cz-22),Vector3.new(12,16,32),Enum.Material.Air)
+    -- 두 번째 발견물 주변의 폭 8스터드 도랑. 점프하거나 낮은 바닥을 우회한다.
+    local px,pz=r.x+48,r.z-32
+    local py=Config.height(r,px,pz)
+    terrain:FillBlock(CFrame.new(px,py-2,pz),Vector3.new(24,4,24),rock)
+    for _,sign in ipairs({-1,1}) do
+        terrain:FillBlock(CFrame.new(px+sign*16,py+1,pz),Vector3.new(8,14,40),Enum.Material.Air)
+        terrain:FillBlock(CFrame.new(px,py+1,pz+sign*16),Vector3.new(24,14,8),Enum.Material.Air)
+    end
 end
 Lighting.ClockTime=9
 Lighting.Brightness=2
@@ -76,7 +92,7 @@ local function sync(player,s)
     player:SetAttribute("ActiveRegion",s.region)
 end
 local function save(player,s)
-    if not s or not s.ready or s.saving or not s.dirty then return end
+    if not s or not s.ready or s.persistent==false or s.saving or not s.dirty then return end
     s.saving=true
     local revision=s.revision
     local snapshot=table.clone(s.found)
@@ -137,14 +153,16 @@ local function join(player)
         if player.Parent~=Players then return end
     end
     if sessions[player]~=s or player.Parent~=Players then return end
-    if not ok then
+    if not ok and not RunService:IsStudio() then
         player:SetAttribute("SaveStatus","불러오기 실패")
         player:Kick("탐험 기록을 불러오지 못했어. 잠시 후 다시 접속해 줘.")
         return
     end
-    s.found=normalize(raw)
+    -- 스튜디오에서만 저장소 미연결 시 테스트 세션을 허용한다. 영구 저장은 금지.
+    s.persistent=ok==true
+    s.found=normalize(ok and raw or nil)
     s.ready=true
-    player:SetAttribute("SaveStatus","불러오기 완료")
+    player:SetAttribute("SaveStatus",s.persistent and "불러오기 완료" or "연습 모드 · 저장 안 됨")
     sync(player,s)
     spawn(player,s)
 end
@@ -171,8 +189,13 @@ end)
 task.spawn(function()
     while true do
         task.wait(0.5)
+        local regionCounts={}
+        for _,other in pairs(sessions) do
+            if other.ready then regionCounts[other.region]=(regionCounts[other.region] or 0)+1 end
+        end
         for player,s in pairs(sessions) do
             if s.ready then
+                player:SetAttribute("NearbyExplorers",math.max(0,(regionCounts[s.region] or 1)-1))
                 local char=player.Character
                 local root=char and char:FindFirstChild("HumanoidRootPart")
                 local humanoid=char and char:FindFirstChildOfClass("Humanoid")
@@ -184,13 +207,22 @@ task.spawn(function()
                     elseif os.clock()-s.lastDiscovery>=1 then
                         for j=1,#Config.Offsets do
                             local k=key(s.region,j)
-                            if not s.found[k] and (root.Position-Config.sitePosition(s.region,j)).Magnitude<=12 then
+                            local target=Config.sitePosition(s.region,j)
+                            local difference=target-root.Position
+                            local visible=false
+                            if not s.found[k] and difference.Magnitude<=10 then
+                                local params=RaycastParams.new()
+                                params.FilterType=Enum.RaycastFilterType.Include
+                                params.FilterDescendantsInstances={terrain}
+                                visible=difference.Magnitude<0.1 or workspace:Raycast(root.Position,difference,params)==nil
+                            end
+                            if visible then
                                 s.found[k]=true
                                 s.dirty=true
                                 s.revision+=1
                                 s.lastDiscovery=os.clock()
                                 player:SetAttribute("LastDiscovery",r.sites[j])
-                                player:SetAttribute("SaveStatus","저장 예정")
+                                player:SetAttribute("SaveStatus",s.persistent and "저장 예정" or "연습 모드 · 저장 안 됨")
                                 sync(player,s)
                                 break
                             end

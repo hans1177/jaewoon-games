@@ -62,7 +62,7 @@ panel.Parent=gui
 local constraint=Instance.new("UISizeConstraint")
 constraint.MaxSize=Vector2.new(500,600)
 constraint.Parent=panel
-local title=label(panel,"탐험 지도 · 지역마다 2개 발견 시 다음 지역 해금",UDim2.new(0.82,0,0,52),UDim2.new(0,0,0,0),false)
+local title=label(panel,"탐험 지도 · 발견 2개면 다음 지역 해금",UDim2.new(0.82,0,0,52),UDim2.new(0,0,0,0),false)
 local close=button(panel,"닫기",UDim2.new(0.18,0,0,52),UDim2.new(0.82,0,0,0))
 local scroll=Instance.new("ScrollingFrame")
 scroll.Size=UDim2.new(1,-16,1,-60)
@@ -91,14 +91,14 @@ close.Activated:Connect(function() panel.Visible=false end)
 local function update()
     local i=player:GetAttribute("ActiveRegion") or 1
     top.Text="잃어버린 세계 · "..Config.Regions[i].name
-    stats.Text=string.format("레벨 %d  |  보물 %d  |  발견 %d/21",player:GetAttribute("Level") or 1,player:GetAttribute("Treasure") or 0,player:GetAttribute("Discoveries") or 0)
+    stats.Text=string.format("보물 %d  |  발견 %d/%d  |  동행 %d",player:GetAttribute("Treasure") or 0,player:GetAttribute("Discoveries") or 0,#Config.Regions*#Config.Offsets,player:GetAttribute("NearbyExplorers") or 0)
     local unlocked=player:GetAttribute("UnlockedRegion") or 1
     for j,b in ipairs(buttons) do
         b.Text=Config.Regions[j].name.."  "..tostring(player:GetAttribute("RegionFound"..j) or 0).."/3"..(j>unlocked and " · 잠금" or " · 이동")
         b.BackgroundColor3=j>unlocked and Color3.fromRGB(54,59,64) or Color3.fromRGB(32,84,77)
     end
 end
-for _,name in ipairs({"ActiveRegion","Discoveries","UnlockedRegion","Level","Treasure"}) do
+for _,name in ipairs({"ActiveRegion","Discoveries","UnlockedRegion","Level","Treasure","NearbyExplorers"}) do
     player:GetAttributeChangedSignal(name):Connect(update)
 end
 for i=1,#Config.Regions do player:GetAttributeChangedSignal("RegionFound"..i):Connect(update) end
@@ -121,9 +121,17 @@ RunService.Heartbeat:Connect(function(dt)
     local root=char and char:FindFirstChild("HumanoidRootPart")
     if not root then hint.Text=player:GetAttribute("SaveStatus") or "탐험 준비 중"; return end
     local best,bestDelta,bestDistance
+    local r=Config.Regions[i]
     for j=1,#Config.Offsets do
         if not player:GetAttribute("Discovery_"..i.."_"..j) then
-            local d=Config.sitePosition(i,j)-root.Position
+            local target=Config.sitePosition(i,j)
+            if j==3 then
+                local rel=root.Position-Vector3.new(r.x+24,r.y,r.z)
+                local inTunnel=math.abs(rel.X)<=7 and rel.Z>=18 and rel.Z<=52 and rel.Y>=-2 and rel.Y<=16
+                local inChamber=math.abs(rel.X)<=12 and rel.Z>=46 and rel.Z<=66 and rel.Y>=-2 and rel.Y<=16
+                if not inTunnel and not inChamber then target=Config.caveEntrance(i) end
+            end
+            local d=target-root.Position
             if not bestDistance or d.Magnitude<bestDistance then best=j;bestDelta=d;bestDistance=d.Magnitude end
         end
     end
@@ -138,5 +146,6 @@ RunService.Heartbeat:Connect(function(dt)
         local relative=camera.CFrame:VectorToObjectSpace(bestDelta)
         arrow=math.abs(relative.X)>math.abs(relative.Z) and (relative.X>0 and "→ " or "← ") or (relative.Z>0 and "↓ " or "↑ ")
     end
-    hint.Text=arrow..Config.Regions[i].sites[best].." · "..direction.." "..math.floor(bestDistance).."m"
+    local objective=best==3 and "비밀 동굴" or (best==2 and "점프 구간" or Config.Regions[i].sites[best])
+    hint.Text=arrow..objective.." · "..direction.." "..math.floor(bestDistance).."스터드"
 end)

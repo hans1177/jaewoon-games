@@ -25,6 +25,11 @@ function Config.sitePosition(regionIndex, siteIndex)
     local r=Config.Regions[regionIndex]
     local o=Config.Offsets[siteIndex]
     local x,z=r.x+o[1],r.z+o[2]
-    return Vector3.new(x,Config.height(r,x,z)+3,z)
+    return Vector3.new(x,siteIndex==3 and r.y+5 or Config.height(r,x,z)+3,z)
+end
+-- 동굴 북쪽 입구와 내부 발견 위치를 같은 지형 기준으로 공유한다.
+function Config.caveEntrance(regionIndex)
+    local r=Config.Regions[regionIndex]
+    return Vector3.new(r.x+24,r.y+4,r.z+20)
 end
 return table.freeze(Config)
