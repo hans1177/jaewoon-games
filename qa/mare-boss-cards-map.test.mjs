@@ -38,3 +38,24 @@ test('지상 두목 돌진은 예고 경로·지형·벽과 공격 높이를 검
   assert.ok(boss.indexOf('floor.Material == Enum.Material.Water') < boss.indexOf('table.insert(c.path, at)'));
   assert.doesNotMatch(boss, /start\.Position \+ dir \* cast\.length \* k/);
 });
+
+test('기존 지상 두목은 역할별 승인 복식·체형·걸음을 쓰고 키와 체력 정본을 보존한다', () => {
+  const appearance = field.slice(field.indexOf('local bodyType = if isBoss then'), field.indexOf('if not created and not finished then', field.indexOf('local bodyType = if isBoss then')));
+  assert.match(appearance,/bossRole == "hunter" or bossRole == "bandit" then "slim"/);
+  assert.match(appearance,/bossRole == "hunter" or bossRole == "bandit" then "nimble"/);
+  assert.match(appearance,/bossRole == "pirate" or bossRole == "warden" then "athletic"/);
+  assert.match(appearance,/bossRole == "warden" or bossRole == "looter" then "knight"/);
+  assert.match(appearance,/bossRole == "mine" or bossRole == "mountain" then "brute"/);
+  assert.match(appearance,/local stature = if isBoss then 7\.6/);
+  assert.match(appearance,/if not isBoss and styleN == 1 then def\[2\] else style\[2\], stature/);
+  assert.match(field,/individualDef\.hp = if isBoss and type\(opts\.fieldEncounter\) == "table" then opts\.fieldEncounter\.bossMaxHp else AC\.fieldEnemyMaxHp\(ac\.kind\)/);
+  const pose = fs.readFileSync(sh+'/Pose.luau','utf8');
+  const assets = JSON.parse(fs.readFileSync(root+'/assets-registered.json','utf8')).assets;
+  for (const profile of ['pirate','knight','rogue','brute','warlord']) {
+    const block = pose.match(new RegExp('\\n\\t'+profile+' = \\{([\\s\\S]*?)\\n\\t\\},'));
+    assert.ok(block, profile);
+    for (const [,name] of block[1].matchAll(/\{ "([^"]+)", "(?:UpperTorso|Head|RightUpperArm)"/g)) {
+      assert.equal(assets['People/'+name]?.usePermissionGranted,true,name);
+    }
+  }
+});
