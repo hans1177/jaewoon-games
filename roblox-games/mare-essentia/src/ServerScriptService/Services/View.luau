@@ -713,6 +713,19 @@ return function(D, S)
 
 		-- 퀘스트
 		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
+		-- 입문 진행률은 기존 완료 기록에서만 계산한다. 별도 저장 없음.
+		do
+			local total, done = 0, 0
+			for _, q in D.Quests.Quests do
+				if q.starterGiver then
+					total += 1
+					if state.quests.done[q.id] then done += 1 end
+				end
+			end
+			if done > 0 or not state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] then
+				view.quests.starter = { total = total, done = done, basicDone = state.quests.done.intro_palace_2 == true }
+			end
+		end
 		local shownDeliver = 0
 		for id in state.quests.done do
 			view.quests.doneCount += 1
@@ -1130,7 +1143,15 @@ return function(D, S)
 		view.tech = {}
 		for _, id in D.Tech.Order do
 			local t = D.Tech.Tech[id]
+			local requirements = {}
+			for _, cardId in t.requiresCards do
+				table.insert(requirements, { kind = "card", id = cardId, name = D.Cards.ById[cardId].name, met = state.discovered[cardId] and true or false })
+			end
+			for _, techId in t.requiresTech do
+				table.insert(requirements, { kind = "tech", id = techId, name = D.Tech.Tech[techId].name, met = state.tech[techId] and true or false })
+			end
 			table.insert(view.tech, {
+				requirements = requirements,
 				id = t.id,
 				name = t.name,
 				cost = t.cost,
