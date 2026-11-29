@@ -119,7 +119,7 @@ function DeckBuilder.build(parent, ctx)
 
 	-- ── 위 상태줄 ──
 	local top = Instance.new("Frame")
-	top.Size = UDim2.new(1, -16, 0, 40)
+	top.Size = UDim2.new(1, -16, 0, 48)
 	top.Position = UDim2.fromOffset(8, 6)
 	top.BackgroundColor3 = PAPER
 	top.BorderSizePixel = 0
@@ -160,16 +160,42 @@ function DeckBuilder.build(parent, ctx)
 	local closeBtn = button(top, "←", SAVE, 20)
 	closeBtn.AnchorPoint = Vector2.new(1, 0.5)
 	closeBtn.Position = UDim2.new(1, -8, 0.5, 0)
-	closeBtn.Size = UDim2.fromOffset(44, 36)
+	closeBtn.Size = UDim2.fromOffset(44, 44)
 	local function layoutHeader()
-		local compact = top.AbsoluteSize.X < 440
-		title.TextSize = if compact then 17 else 22
-		collect.TextSize = if compact then 12 else 15
-		provText.TextSize = if compact then 11 else 14
-		countPill.TextSize = if compact then 13 else 17
-		countPill.Size = UDim2.new(0.30, -56, 0.7, 0)
-		if compact then countPill.Position = UDim2.fromScale(0.66, 0.5) else countPill.Position = UDim2.fromScale(0.70, 0.5) end
-		provBack.Size = UDim2.fromScale(if compact then 0.22 else 0.26, 0.44)
+		local width = top.AbsoluteSize.X
+		if width <= 0 then return end
+		local compact = width < 440
+		local usable = math.max(1, width - 60)
+		title.TextSize = if compact then 16 else 22
+		collect.TextSize = if compact then 13 else 15
+		provText.TextSize = if compact then 13 else 16
+		countPill.TextSize = if compact then 14 else 17
+		if compact then
+			title.Position = UDim2.fromOffset(4, 0)
+			title.Size = UDim2.fromOffset(math.floor(usable * 0.50), 24)
+			collect.Position = UDim2.fromOffset(4 + math.floor(usable * 0.50), 0)
+			collect.Size = UDim2.fromOffset(math.floor(usable * 0.50), 24)
+			provBack.Position = UDim2.fromOffset(4, 26)
+			provBack.Size = UDim2.fromOffset(math.floor(usable * 0.62), 20)
+			countPill.Position = UDim2.fromOffset(8 + math.floor(usable * 0.62), 36)
+			countPill.Size = UDim2.fromOffset(math.max(1, math.floor(usable * 0.38) - 4), 20)
+		else
+			title.Position = UDim2.fromOffset(4, 0)
+			title.Size = UDim2.fromOffset(math.floor(usable * 0.26), 48)
+			collect.Position = UDim2.fromOffset(4 + math.floor(usable * 0.26), 0)
+			collect.Size = UDim2.fromOffset(math.floor(usable * 0.24), 48)
+			provBack.Position = UDim2.fromOffset(4 + math.floor(usable * 0.50), 10)
+			provBack.Size = UDim2.fromOffset(math.floor(usable * 0.30), 28)
+			countPill.Position = UDim2.fromOffset(8 + math.floor(usable * 0.80), 24)
+			countPill.Size = UDim2.fromOffset(math.max(1, math.floor(usable * 0.20) - 4), 30)
+		end
+		for _, label in { title, collect, provText, countPill } do
+			label.TextScaled = true
+			local limit = label:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
+			limit.MinTextSize = 10
+			limit.MaxTextSize = label.TextSize
+			limit.Parent = label
+		end
 	end
 	top:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutHeader)
 	layoutHeader()
@@ -266,8 +292,8 @@ function DeckBuilder.build(parent, ctx)
 	-- ── 가운데: 왼쪽 컬렉션 / 오른쪽 덱 ──
 	local body = Instance.new("Frame")
 	body.BackgroundTransparency = 1
-	body.Position = UDim2.fromOffset(8, 52)
-	body.Size = UDim2.new(1, -16, 1, -52 - 56)
+	body.Position = UDim2.fromOffset(8, 60)
+	body.Size = UDim2.new(1, -16, 1, -60 - 56)
 	body.Parent = root
 
 	local left = Instance.new("Frame")

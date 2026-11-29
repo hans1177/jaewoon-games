@@ -8386,6 +8386,8 @@ local function openTradeHall()
 			local function chip(id, text)
 				local c = mkButton(chips, text, if H.hallFilter == id then COLORS.gold else COLORS.paper, UDim2.new(0.2, -4, 0, 44), function()
 					H.hallFilter = id
+					if id == "owned" then H.tradeSort = "owned" end
+					lastScroll = 0
 					list.CanvasPosition = Vector2.zero
 					build()
 				end)
@@ -8409,7 +8411,7 @@ local function openTradeHall()
 			chip("all", "전체")
 			chip("specialty", "특산")
 			chip("demand", "수요")
-			chip("owned", "보유")
+			chip("owned", "내 화물")
 			local ownedCount = 0
 			for _, g in goods do
 				if g.owned > 0 then
@@ -8449,6 +8451,27 @@ local function openTradeHall()
 				end, true)
 			button.Position = UDim2.new((i - 1) * 0.25, 2, 0, 0)
 			button.TextSize = 15
+		end
+		if H.hallFilter == "owned" and list.Visible then
+			local count = 0
+			for _, good in goods do if good.owned > 0 then count += 1 end end
+			local inventory = mkBox(list, UDim2.new(), UDim2.new(1, -8, 0, 82), COLORS.paper)
+			inventory.Name = "TradeOwnedCargoSummary"
+			inventory.LayoutOrder = 0
+			corner(inventory, 6)
+			local caption = mkLabel(inventory, string.format("내 화물 %d종 · %d/%d칸", count, ship.cargoUsed, ship.cargoCapacity), 18, INK, true)
+			caption.Position = UDim2.fromOffset(8, 4)
+			caption.Size = UDim2.new(1, -16, 0, 32)
+			caption.AutomaticSize = Enum.AutomaticSize.None
+			caption.TextWrapped = true
+			local free = mkLabel(inventory, string.format("빈 화물칸 %d", math.max(0, free0)), 15, INK_SOFT, false)
+			free.Position = UDim2.fromOffset(8, 38)
+			free.Size = UDim2.new(1, -16, 0, 22)
+			free.AutomaticSize = Enum.AutomaticSize.None
+			local track = mkBox(inventory, UDim2.fromOffset(8, 64), UDim2.new(1, -16, 0, 10), Color3.fromRGB(199, 181, 151))
+			corner(track, 3)
+			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(ship.cargoUsed / math.max(1, ship.cargoCapacity), 0, 1), 1), if free0 <= 0 then COLORS.red else UI_BRASS_DARK)
+			corner(fill, 3)
 		end
 		local sortedGoods = table.clone(goods)
 		table.sort(sortedGoods, function(a, b)
@@ -8603,7 +8626,7 @@ local function openTradeHall()
 				badge.Parent = row
 			end
 		end
-		local empty = mkLabel(list, "검색 결과가 없어.", 14, COLORS.text, false, #goods + 1)
+		local empty = mkLabel(list, if H.hallFilter == "owned" and query == "" then "보유 화물이 없어." else "검색 결과가 없어.", 16, COLORS.text, false, #goods + 1)
 		local function filter()
 			query = search.Text
 			local needle = string.lower(query:match("^%s*(.-)%s*$") or "")
@@ -8612,6 +8635,7 @@ local function openTradeHall()
 				item.row.Visible = string.find(item.name, needle, 1, true) ~= nil
 				found = found or item.row.Visible
 			end
+			empty.Text = if H.hallFilter == "owned" and needle == "" then "보유 화물이 없어." else "검색 결과가 없어."
 			empty.Visible = not found
 		end
 		search:GetPropertyChangedSignal("Text"):Connect(function()
@@ -19070,13 +19094,10 @@ syncScene = function()
 	-- 세계경제 건물 재고가 변할 때 장면이 정지한 상태로 남지 않도록 단계 버킷만 캐시에 반영한다.
 	-- 방문할 때마다 무조건 재생성하지 않고, 시장·창고·부두·주택의 의미 있는 변화에서만 갱신한다.
 	local bld = sim and sim.buildings or {}
-	local harborShape = require(Shared:WaitForChild("PortBuildings")).harborVisual(portLevel, if sim then bld else nil)
 	local buildStamp = table.concat({
-		math.floor(math.sqrt(math.max(0, bld.house or 0)) / 2),
+		-- 주택 수는 고정 필지의 개별 증감으로 반영한다.
 		math.floor(math.sqrt(math.max(0, bld.market or 0))),
 		math.floor(math.sqrt(math.max(0, bld.warehouse or 0))),
-		-- 정박선·도르래·신호는 기존 슬롯에서 개별 갱신. 경비탑·간판·접안 외곽 단계는 아직 구조 키에 남긴다.
-		harborShape.tier,
 		math.floor(math.sqrt(math.max(0, bld.farm or 0))),
 		math.floor(math.sqrt(math.max(0, bld.workshop or 0))),
 		math.floor(math.sqrt(math.max(0, bld.school or 0))),
@@ -19096,9 +19117,9 @@ syncScene = function()
 	-- 지표 숫자만 바뀌거나 부흥 사건 순서만 바뀌면 장면을 유지한다.
 	table.sort(boostIds)
 	local econIndex = eco.index or 100
-	-- 경제 주민 수는 기존 장면에서 개별 갱신한다. 실제 시장/천막 배치 변화만 구조 키에 남긴다.
+	-- 인구·고용은 기존 주민 슬롯에서 개별 갱신한다. 실제 시장/천막 배치 변화만 구조 키에 남긴다.
 	local econBucket = table.concat({if econIndex >= 130 then "market" else "-", if (eco.migration or 0) >= 25 then "migration" else "-", table.concat(boostIds, "+")}, ":")
-	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_" .. math.floor(sim.residents / 4) .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|" .. table.concat(crewIds, ",") .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
+	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|" .. table.concat(crewIds, ",") .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
 	-- [분할 생성 재진입 방지] 기존 키와 같더라도 생성 중에는 최신 상태 확인을 예약한다.
 	-- A→B 생성 중 다시 A로 돌아오면 이전 A의 키만 보고 갱신을 누락하지 않는다.
 	if H.portBuilding then
@@ -19113,21 +19134,30 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
 			if sceneCtl and sceneCtl.refreshFacilities then sceneCtl.refreshFacilities(sim) end
 			if sceneCtl and sceneCtl.refreshFarmland then sceneCtl.refreshFarmland(sim) end
-			if sceneCtl and sceneCtl.refreshPierGeometry then sceneCtl.refreshPierGeometry(sim) end
-			if sceneCtl and sceneCtl.refreshHarborCargo then sceneCtl.refreshHarborCargo(sim) end
-			if sceneCtl and sceneCtl.refreshQuayCargo then sceneCtl.refreshQuayCargo(sim) end
+			local pierReady = not (sceneCtl and sceneCtl.refreshPierGeometry) or sceneCtl.refreshPierGeometry(sim)
+			if pierReady then
+				if sceneCtl and sceneCtl.refreshHarborCargo then sceneCtl.refreshHarborCargo(sim) end
+				if sceneCtl and sceneCtl.refreshQuayCargo then sceneCtl.refreshQuayCargo(sim) end
+			end
 			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
 			if sceneCtl and sceneCtl.refreshCivicSites then sceneCtl.refreshCivicSites(sim) end
 			if sceneCtl and sceneCtl.refreshHousing then sceneCtl.refreshHousing(sim) end
+			if sceneCtl and sceneCtl.refreshStreetPaving then sceneCtl.refreshStreetPaving(sim) end
+			if sceneCtl and sceneCtl.refreshStreetLanterns then sceneCtl.refreshStreetLanterns(sim) end
+			if sceneCtl and sceneCtl.refreshMarketStalls then sceneCtl.refreshMarketStalls(sim) end
+			if sceneCtl and sceneCtl.refreshDistrictMarket then sceneCtl.refreshDistrictMarket(sim, p.day) end
 			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
 			if sceneCtl and sceneCtl.refreshLandmarkOwnership then sceneCtl.refreshLandmarkOwnership(owned) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
 			if sceneCtl and sceneCtl.refreshEconomyResidents and not (sceneCtl.arriving and sceneCtl.arriving()) then
 				sceneCtl.refreshEconomyResidents(eco.index, eco.unemployment)
 				if sceneCtl.refreshStreetResidents then sceneCtl.refreshStreetResidents(sim) end
+				if sceneCtl.refreshMarketVendors then sceneCtl.refreshMarketVendors() end
 				if sceneCtl.refreshPlazaResidents then sceneCtl.refreshPlazaResidents(sim) end
-				if sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
+				if pierReady and sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
+				if pierReady and sceneCtl.refreshRegionalHarborWorkers then sceneCtl.refreshRegionalHarborWorkers(sim) end
 				if sceneCtl.refreshScheduledResidents then sceneCtl.refreshScheduledResidents(sim) end
+				if sceneCtl.refreshYardResidents then sceneCtl.refreshYardResidents(sim) end
 				if sceneCtl.refreshSpecialistResidents then sceneCtl.refreshSpecialistResidents(sim) end
 				if sceneCtl.refreshRoyalResidents then sceneCtl.refreshRoyalResidents(sim) end
 			end

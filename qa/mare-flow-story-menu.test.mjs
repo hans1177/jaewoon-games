@@ -662,3 +662,18 @@ test('장비 필터는 실제 장착 및 보유 상태를 사용하고 작은 �
     assert.ok(Math.ceil(4/cols)*52-4>=48);
   }
 });
+
+
+test('보유 화물의 실제 수량과 덱 상태줄은 별도 저장 없이 기존 상태를 표시한다', () => {
+  const deck=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/DeckBuilder.luau`, 'utf8');
+  assert.ok(game.includes('TradeOwnedCargoSummary') && game.includes('if id == "owned" then H.tradeSort = "owned" end'));
+  assert.ok(game.includes('ship.cargoUsed / math.max(1, ship.cargoCapacity)'));
+  assert.ok(deck.includes('local usable = math.max(1, width - 60)'));
+  assert.ok(deck.includes('closeBtn.Size = UDim2.fromOffset(44, 44)'));
+  assert.ok(deck.includes('CB.deckCost(ids)') && deck.includes('CB.provisionLimit(book.faction, book.leader)'));
+  for (const w of [160,220,280,320,375,439,440,568,832]) {
+    const u=w-60;
+    const end=w<440?8+Math.floor(u*.62)+Math.max(1,Math.floor(u*.38)-4):8+Math.floor(u*.80)+Math.max(1,Math.floor(u*.20)-4);
+    assert.ok(end<=w-52);
+  }
+});
