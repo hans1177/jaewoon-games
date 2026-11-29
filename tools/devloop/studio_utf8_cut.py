@@ -82,7 +82,18 @@ def main(argv):
             total += changed
             print(f"{os.path.basename(f)}: 바이트 자르기 {changed}곳" + (" → 고침" if "--fix" in argv else ""))
             if "--fix" in argv:
-                json.dump(steps, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+                # 원래 모양(한 줄 / 들여쓰기 1·2칸 / 아스키 이스케이프)을 그대로 지켜 바뀐 줄만 보이게
+                raw = open(f, encoding="utf-8").read()
+                ind = None
+                m = re.match(r"\[\n( +)", raw)
+                if m:
+                    ind = len(m.group(1))
+                compact = ind is None
+                text = json.dumps(steps, ensure_ascii="\\u" in raw and not re.search(r"[가-힣]", raw),
+                                  indent=ind, separators=(",", ":") if compact else None)
+                if raw.endswith("\n"):
+                    text += "\n"
+                open(f, "w", encoding="utf-8").write(text)
     if "--check" in argv and total:
         return 1
     print(f"합계 {total}곳")

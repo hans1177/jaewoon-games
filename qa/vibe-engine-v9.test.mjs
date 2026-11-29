@@ -48,3 +48,10 @@ test('Studio 스크립트: 한글을 바이트로 자르지 않는다(글자 경
   assert.doesNotMatch(life, /string\.sub\(tostring\(m:GetAttribute\('ResidentAgenda'\)\),1,600\)/);
   assert.match(life, /__cut\(/);
 });
+
+test('자동 선택: 바뀐 Studio 스크립트 먼저 · DevChecks 바뀌면 배·몹·모델 검사', () => {
+  assert.match(rd('tools/devloop/studio_pick.py'), /Studio 스크립트 파일 자체가 바뀌면 그 스크립트를 먼저/);
+  const map = JSON.parse(rd('roblox-games/mare-essentia/tools/devloop/studio-scripts/_map.json'));
+  assert.ok(map.rules.some((r) => r.match.includes('**/DevChecks.luau') && r.scripts.includes('mare-mob-check.json')));
+  assert.match(rd('tools/devloop/studio_utf8_cut.py'), /원래 모양/);
+});
