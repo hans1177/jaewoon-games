@@ -45,6 +45,30 @@ return function(D, S)
 		end
 		if quest.kind == "deliver" then
 			return a.delivered
+		elseif quest.kind == "starter_event" then
+			return a.delivered or 0
+		elseif quest.kind == "starter_repair" then
+			return if state.ship.hull >= S.State.shipDef(state).hull then 1 else 0
+		elseif quest.kind == "starter_supply" then
+			return state.ship.supplies or 0
+		elseif quest.kind == "starter_deck" then
+			return if state.cardbook and type(state.cardbook.deck) == "table" and #state.cardbook.deck > 0 then 1 else 0
+		elseif quest.kind == "starter_practice" then
+			return if state.cardbook and state.cardbook.practiceDone then 1 else 0
+		elseif quest.kind == "starter_streak" then
+			return state.stats.fieldStreakBest or 0
+		elseif quest.kind == "starter_research" then
+			local n = 0
+			for _ in state.tech or {} do n += 1 end
+			return n
+		elseif quest.kind == "starter_deposit" then
+			return state.bank.deposit or 0
+		elseif quest.kind == "starter_title" then
+			return state.title or 0
+		elseif quest.kind == "starter_war" then
+			local n = 0
+			for _, count in state.stats.warClears or {} do n += count end
+			return n
 		elseif quest.kind == "starter_fame" then
 			return state.fame or 0
 		elseif quest.kind == "starter_explore" then
