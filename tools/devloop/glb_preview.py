@@ -127,7 +127,7 @@ def far(glb, out):
 
 
 def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-essentia"):
-    """12각도 실물 비교. 등록 증빙 모드도 수치 후보만 보관하며 사진 승인하지 않는다."""
+    """12각도 실물 비교. 수치 통과 후보만 등록용 보관, 탈락 사진은 진단용으로 분리한다."""
     from PIL import Image
     import numpy as np
     views = "front,side,back,left,frontLeft,frontRight,backLeft,backRight,top,highFront,highBack,lowFront"
@@ -138,7 +138,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
         game = Path(game).resolve()
         a, b, out = (Path(p).resolve() for p in (a, b, out))
         hold = (game / "assets/inbox-hold").resolve()
-        paths = [out, Path(str(out) + ".license.json"), Path(str(out) + ".quality.json"), Path(str(out) + ".review")]
+        paths = [out, Path(str(out) + ".license.json"), Path(str(out) + ".quality.json"), Path(str(out) + ".review"), Path(str(out) + ".diagnostic")]
         if hold not in out.parents or out.suffix != ".glb" or out in (a, b) or any(p.exists() or p.is_symlink() for p in paths):
             raise ValueError("새 보관 후보 경로 필요")
         parent_data, data = a.read_bytes(), b.read_bytes()
@@ -190,9 +190,42 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                       "decision": "NUMERIC_CANDIDATE_ONLY" if score["eligible"] else "KEEP_ORIGINAL",
                       "visualQa": "UNVERIFIED", "nativeVisualQa": "UNVERIFIED"}
             if not score["eligible"]:
-                # 탈락 이유 보존. 등록 후보는 만들지 않는다.
-                with paths[2].open("x", encoding="utf-8") as f:
-                    json.dump(report, f, ensure_ascii=False, indent=2)
+                # 실패 이유와 실제 사진을 별도 진단 폴더에 보존한다. GLB·권리 증빙·승인표는 생성 금지.
+                reasons = []
+                for row in rows:
+                    x, y = row["before"], row["after"]
+                    causes = []
+                    if row["silhouetteIoU"] < 0.97: causes.append("SILHOUETTE_CHANGED")
+                    if y["dark"] > x["dark"] + 0.035: causes.append("DARK_AREA_INCREASED")
+                    if y["bright"] > x["bright"] + 0.035: causes.append("BRIGHT_AREA_INCREASED")
+                    if y["harsh"] > x["harsh"] + 0.025: causes.append("HARSH_EDGE_INCREASED")
+                    if row["rgbDelta"] > 0.25: causes.append("COLOR_DRIFT")
+                    if row["gain"] < -3.0: causes.append("VIEW_QUALITY_LOSS")
+                    if causes: reasons.append({"view": row["view"], "causes": causes})
+                report["rejectionReasons"] = {"views": reasons, "meanGainBelowMinimum": score["meanGain"] < 0.15}
+                created = []
+                try:
+                    with tempfile.TemporaryDirectory(dir=out.parent) as staging:
+                        staged = Path(staging) / "diagnostic"
+                        evidence = write_quality_review(staged, A, B, source_hash, candidate_hash)
+                        (staged / "REVIEW.md").unlink()
+                        (staged / "DIAGNOSTIC.txt").write_text("KEEP_ORIGINAL: diagnostic only; registration forbidden.\n", encoding="utf-8")
+                        evidence.update({"scope": "REJECTED_CANDIDATE_DIAGNOSTIC_ONLY", "folder": paths[4].name})
+                        paths[4].mkdir(exist_ok=False)
+                        created.append(paths[4])
+                        for file in staged.iterdir():
+                            shutil.copy2(file, paths[4] / file.name)
+                    report["diagnosticEvidence"] = evidence
+                    with paths[2].open("x", encoding="utf-8") as f:
+                        created.append(paths[2])
+                        json.dump(report, f, ensure_ascii=False, indent=2)
+                except Exception:
+                    for target in reversed(created):
+                        if target.is_dir():
+                            shutil.rmtree(target)
+                        else:
+                            target.unlink()
+                    raise
                 return None
             created = []
             try:

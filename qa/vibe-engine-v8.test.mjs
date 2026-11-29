@@ -182,6 +182,11 @@ test('강화 등록기: 실제 GLB와 승인 원본, 개별 답 증빙이 맞을
     ' def fixture_render(model,dest,*flags):\n'+
     '  paths=[pathlib.Path(dest)/("view_"+k+".png") for k in angles]; [((A if pathlib.Path(model)==parent else B).save(q)) for q in paths]; return {"views":[str(q) for q in paths]}\n'+
     ' with patch.object(v,"render",fixture_render): assert v.compare(parent,built,staged,True,game)==str(staged)\n'+
+    ' rejected=hold/"refit-rejected.glb"\n'+
+    ' def unchanged_render(model,dest,*flags):\n'+
+    '  paths=[pathlib.Path(dest)/("view_"+k+".png") for k in angles]; [A.save(q) for q in paths]; return {"views":[str(q) for q in paths]}\n'+
+    ' with patch.object(v,"render",unchanged_render): assert v.compare(parent,built,rejected,True,game) is None\n'+
+    ' diag=pathlib.Path(str(rejected)+".diagnostic"); rr=json.loads(pathlib.Path(str(rejected)+".quality.json").read_text()); de=rr["diagnosticEvidence"]; assert rr["selected"] is None and rr["decision"]=="KEEP_ORIGINAL" and rr["rejectionReasons"]["meanGainBelowMinimum"] is True; assert de["scope"]=="REJECTED_CANDIDATE_DIAGNOSTIC_ONLY" and len(de["views"])==12 and all(sha((diag/q["file"]).read_bytes())==q["sha256"] for q in de["views"]); assert sha((diag/"review_sheet.png").read_bytes())==de["sheetSha256"] and not (diag/"REVIEW.md").exists(); assert (diag/"DIAGNOSTIC.txt").is_file() and not rejected.exists() and not pathlib.Path(str(rejected)+".license.json").exists() and not pathlib.Path(str(rejected)+".review").exists()\n'+
     ' sf=pathlib.Path(str(staged)+".review"); before=(sf/"REVIEW.md").read_bytes(); assert "✅" not in before.decode(); assert a.main([str(sf),"--check-evidence"])==0; assert a.main([str(sf),"--check-evidence","--all-yes"])==1; assert a.main([str(sf),"--check-approved"])==1; assert (sf/"REVIEW.md").read_bytes()==before; assert a.main([str(sf)]+sum([["--answer","compare_"+k+"=예"] for k in angles],[]))==0; x=subprocess.run([sys.executable,str(script),str(game),"--refined-private-check",str(staged)],capture_output=True,text=True); assert x.returncode==0,x.stderr+x.stdout; assert built.read_bytes()==candidate and parent.read_bytes()==original\n'],{encoding:'utf8'});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
