@@ -123,7 +123,7 @@ return function(D, S)
 			startHull = state.ship.hull, startCrew = state.ship.crew, medic = me.cardSupport.medic,
 			sim = sim,
 		}
-		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = boss.name, canFlee = false, pending = true, sim = { me = sim.me, foe = sim.foe } }
+		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = boss.name, bossId = boss.id, canFlee = false, pending = true, sim = { me = sim.me, foe = sim.foe } }
 		return true, table.concat(msgs, "\n")
 	end
 
