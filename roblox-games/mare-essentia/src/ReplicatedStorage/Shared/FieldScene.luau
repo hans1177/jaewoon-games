@@ -8476,11 +8476,24 @@ function FieldScene.start(opts)
 			elseif mult >= 1.5 then 0.12 elseif impactWeapon.family == "axe" or impactWeapon.family == "blunt" then 0.085
 			elseif impactWeapon.family == "dagger" then 0.04 else 0.06)
 		local punchCam = workspace.CurrentCamera
-		if punchCam and not quiet then
-			punchCam.FieldOfView = 70 - (if rangedImpact then (if mult >= 1.5 then 1.4 else 0.6)
-				elseif mult >= 1.5 then 5 else 2)
-			task.delay(0.1, function()
-				punchCam.FieldOfView = 70
+		if punchCam and not quiet and ownerAttack ~= false and dealt > 0 and not shieldBlocked and not weaponParry then
+			-- 연속 명중의 이전 복귀 예약이 다음 타격이나 종료 카메라를 덮지 않게 한다.
+			local now = os.clock()
+			local last = pl.hitCameraUntil or 0
+			if now >= last or pl.hitCamera ~= punchCam then
+				pl.hitCameraBase = punchCam.FieldOfView
+			end
+			pl.hitCamera = punchCam
+			local strength = if counterHit or weakMult > 1 then 1.3 else 1
+			local zoom = (if rangedImpact then (if mult >= 1.5 then 1.4 else 0.6)
+				elseif mult >= 1.5 then 4 else 1.5) * strength * (if visualMobile then 0.55 else 1)
+			local base = pl.hitCameraBase
+			punchCam.FieldOfView = base - zoom
+			pl.hitCameraUntil = now + 0.10
+			local deadline = pl.hitCameraUntil
+			task.delay(0.10, function()
+				if finished or pl.hitCameraUntil ~= deadline or workspace.CurrentCamera ~= punchCam then return end
+				if math.abs(punchCam.FieldOfView - (base - zoom)) < 0.01 then punchCam.FieldOfView = base end
 			end)
 		end
 		if died then
@@ -10055,15 +10068,22 @@ function FieldScene.start(opts)
 				if sk.phase <= phase and now >= (e.skillReady[sk.id] or 0) then table.insert(options, sk) end
 			end
 			if #options == 0 then return end
-			-- 새 단계의 새 기술은 최소 한 번 반드시 보여 준 뒤 기존 기술과 섞는다.
-			local sk = options[math.random(1, #options)]
+			-- 새 단계 기술을 우선하고, 이후 가장 오래 사용하지 않은 준비된 기술로 순환한다.
+			e.skillLastUsed = e.skillLastUsed or {}
+			local sk = options[1]
 			for _, candidate in options do
-				if candidate.phase == phase and not e.skillReady[candidate.id] then sk = candidate break end
+				local fresh = candidate.phase == phase and not e.skillLastUsed[candidate.id]
+				local currentFresh = sk.phase == phase and not e.skillLastUsed[sk.id]
+				if (fresh and not currentFresh) or (fresh == currentFresh
+					and (e.skillLastUsed[candidate.id] or -math.huge) < (e.skillLastUsed[sk.id] or -math.huge)) then
+					sk = candidate
+				end
 			end
+			e.skillLastUsed[sk.id] = now
 			e.skillReady[sk.id] = now + sk.cd
 			e.nextBossSkillAt = now + (if phase >= 4 then 3.5 elseif phase == 3 then 5 elseif phase == 2 then 6.5 else 8)
 			local origin = bossFeet(e)
-			local c = { id = sk.id, at = now + sk.warn, started = now, origin = origin }
+			local c = { id = sk.id, name = sk.name, at = now + sk.warn, started = now, origin = origin }
 			if sk.id == "wave" then
 				c.radius = 9 * STUD
 				groundRing(origin, c.radius, sk.warn)
@@ -11096,11 +11116,25 @@ function FieldScene.start(opts)
 					local ratio = hp / target.maxHp
 					local phase = AC.bossPhase(hp, target.maxHp)
 					local name = target.tag.Text
-					if hud.target ~= target or hud.hp ~= hp or hud.phase ~= phase or hud.name ~= name then
+					local cue = ""
+					local cueColor = Color3.fromRGB(255, 224, 168)
+					if target.bossCast then
+						cue = string.format(" · %s %.1f초", target.bossCast.name or "기술 예고", math.max(0, target.bossCast.at - now))
+						cueColor = Color3.fromRGB(255, 148, 108)
+					elseif now < (target.bossWeakUntil or 0) then
+						cue = string.format(" · 빈틈 %.1f초", target.bossWeakUntil - now)
+						cueColor = Color3.fromRGB(153, 244, 181)
+					end
+					if hud.cue ~= cue or hud.target ~= target then
+						hud.cue = cue
+						hud.caption.TextColor3 = cueColor
+					end
+					if hud.target ~= target or hud.hp ~= hp or hud.phase ~= phase or hud.name ~= name or hud.shownCue ~= cue then
+						hud.shownCue = cue
 						hud.target, hud.hp, hud.phase, hud.name = target, hp, phase, name
 						hud.fill.Size = UDim2.fromScale(ratio, 1)
 						hud.fill.BackgroundColor3 = if phase == 4 then Color3.fromRGB(246, 126, 61) else Color3.fromRGB(201, 70, 65)
-						hud.caption.Text = string.format("%s · %d단계 · %d/%d", name, phase, math.ceil(hp), target.maxHp)
+						hud.caption.Text = string.format("%s · %d단계 · %d/%d%s", name, phase, math.ceil(hp), target.maxHp, cue)
 					end
 					if not hud.panel.Visible then hud.panel.Visible = true end
 				else
