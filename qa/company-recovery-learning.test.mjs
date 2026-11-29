@@ -1116,6 +1116,25 @@ test('Studio asset audit binds only the unique existing game Studio task and kee
     assert.deepEqual(dispatched.gameQueue.tasks[1],unrelated);
     assert.deepEqual(dispatched.gameRequeuedTaskIds,[studioTask.id]);
   }
+  const verified={...studioTask,status:'verified',sourceRevision:run.head_sha,evidence:['signal-state:VERIFIED_CHECKPOINT','asset-quality-workload:v1:3500:2:old-lease']};
+  const fresh=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs('STUDIO_ASSET_AUDIT_FAILED'),
+    gameQueueInput:{tasks:[verified,unrelated]},catalogInput:{games:[]}});
+  assert.equal(fresh.owner,'VIBE2_VIBE3');
+  const reopened=dispatchRecovery({recoveryInput:fresh.queue,gameQueueInput:{tasks:[verified,unrelated]}});
+  assert.deepEqual(reopened.gameRequeuedTaskIds,[verified.id]);
+  assert.equal(reopened.gameQueue.tasks[0].status,'queued');
+  assert.equal(reopened.gameQueue.tasks[0].lastOutcome,'STUDIO_ASSET_QUALITY_REOPENED');
+  assert.ok(reopened.gameQueue.tasks[0].evidence.includes('asset-quality-workload:v1:3500:2:old-lease'));
+  assert.ok(!reopened.gameQueue.tasks[0].evidence.includes('signal-state:VERIFIED_CHECKPOINT'));
+  const wrongRevision=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs('STUDIO_ASSET_AUDIT_FAILED'),
+    gameQueueInput:{tasks:[{...verified,sourceRevision:'b'.repeat(40)}]},catalogInput:{games:[]}});
+  assert.equal(wrongRevision.owner,'SYSTEM_AI');
+  const alreadySeen=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs('STUDIO_ASSET_AUDIT_FAILED'),
+    gameQueueInput:{tasks:[{...verified,evidence:['studio-qa-run:'+run.id]}]},catalogInput:{games:[]}});
+  assert.equal(alreadySeen.owner,'SYSTEM_AI');
+  const activeDependent=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs('STUDIO_ASSET_AUDIT_FAILED'),
+    gameQueueInput:{tasks:[verified,{...unrelated,status:'running',dependencies:[verified.id]}]},catalogInput:{games:[]}});
+  assert.equal(activeDependent.owner,'SYSTEM_AI');
   const held=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs('STUDIO_ASSET_AUDIT_FAILED'),
     gameQueueInput:{tasks:[{...studioTask,ownerDevelopmentHold:true}]},catalogInput:{games:[]}});
   assert.equal(held.owner,'SYSTEM_AI');

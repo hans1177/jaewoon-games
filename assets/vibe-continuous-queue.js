@@ -289,6 +289,8 @@ function normalizeAssetRequirements(input=[]){
     rows.push(freeze({
       family,
       subfamily:clean(row.subfamily).toUpperCase(),
+      role:clean(row.role).slice(0,80)||null,
+      rarity:clean(row.rarity||row.grade).slice(0,40)||null,
       required:row.required!==false,
       priority:clean(row.priority).toUpperCase()||null,
       flowRoles:freezeList(row.flowRoles||[]),
@@ -371,6 +373,8 @@ function normalizeTask(input = {}, index = 0) {
       ? input.designFields.map(value=>typeof value==='string'?clean(value):clean(value?.path||value?.field||value?.scope)).filter(Boolean)
       : []),
     assetProductionLane: input.assetProductionLane===true || normalizedEvidence.includes('asset-production-parallel:v1'),
+    assetRarity:clean(input.assetRarity||input.assetGrade).slice(0,40)||null,
+    assetRole:clean(input.assetRole).slice(0,80)||null,
     presentationPass: clean(input.presentationPass).toUpperCase() || null,
     graphicsReplacementContract: normalizeSourceContract(input.graphicsReplacementContract),
     motionRepairWorkUnit: normalizeSourceContract(input.motionRepairWorkUnit),
