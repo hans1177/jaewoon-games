@@ -8983,7 +8983,7 @@ function RENDERERS.market()
 			local c = g.contract
 			H.statStrip({ { "납품 준비", string.format("%d/%d", math.min(c.have, c.amount), c.amount), tone = if c.have >= c.amount then "good" else "key" }, { "남은 기간", tostring(c.daysLeft) .. "일", tone = if c.daysLeft <= 2 then "bad" else "key" }, { "계약 보상", H.commas(c.reward) .. "코인", tone = "good" } })
 			add(function()
-				return mkRow(content, string.format("진행 중: %s %d개 → %s", c.goodName, c.amount, c.toPortName), string.format("보상 %d · 남은 %d일 · 보유 %d", c.reward, c.daysLeft, c.have), {
+				return mkRow(content, string.format("진행 중: %s %d개 → %s", c.goodName, c.amount, c.toPortName), if c.have < c.amount then string.format("추가 확보할 화물 %d개", c.amount - c.have) else "화물 준비 완료 · 지정 항구에서 납품", {
 					{ text = "납품", color = COLORS.green, onClick = function() call("TurnInContract", {}) end },
 					{ text = "포기", color = COLORS.red, onClick = function() call("AbandonContract", {}) end },
 				}, 60)
@@ -9005,17 +9005,33 @@ function RENDERERS.market()
 		local frame = Instance.new("Frame")
 		frame.BackgroundTransparency = 1
 		frame.Size = UDim2.new(1, -6, 0, 72)
-		local label = mkLabel(frame, "게시 수량", 16, INK, true)
+		frame.Name = "MarketQuantitySelector"
+		local label = mkLabel(frame, "게시 수량 · " .. tostring(AMOUNTS[amountIndex]) .. "개", 17, INK, true)
 		label.Size = UDim2.new(1, -8, 0, 20)
 		label.AutomaticSize = Enum.AutomaticSize.None
 		label.TextYAlignment = Enum.TextYAlignment.Center
+		local buttons = {}
 		for i, qty in AMOUNTS do
-			local button = mkButton(frame, tostring(qty), if i == amountIndex then COLORS.gold else COLORS.grey, UDim2.new(1/#AMOUNTS, -4, 0, 44), function()
+			local button = mkButton(frame, tostring(qty) .. "개", if i == amountIndex then COLORS.gold else COLORS.grey, UDim2.new(1/#AMOUNTS, -4, 0, 48), function()
 				amountIndex = i
 				render()
 			end, true)
-			button.Position = UDim2.new((i - 1)/#AMOUNTS, 2, 0, 26)
+			button.TextSize = 17
+			buttons[i] = button
 		end
+		local function fitQuantity()
+			local width = frame.AbsoluteSize.X
+			if width <= 0 then return end
+			local cols = math.clamp(math.floor((width + 4) / 76), 1, #buttons)
+			for i, button in buttons do
+				button.Size = UDim2.new(1 / cols, -4, 0, 48)
+				button.Position = UDim2.new(((i - 1) % cols) / cols, 2, 0, 26 + math.floor((i - 1) / cols) * 52)
+			end
+			local height = 26 + math.ceil(#buttons / cols) * 52
+			if frame.Size.Y.Offset ~= height then frame.Size = UDim2.new(1, -6, 0, height) end
+		end
+		frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitQuantity)
+		task.defer(fitQuantity)
 		frame.Parent = content
 		return frame
 	end)
