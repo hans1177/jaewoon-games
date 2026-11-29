@@ -2534,7 +2534,8 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 		symbol.Position = UDim2.new(0.5, 0, 0, artTop)
 		symbol.ZIndex = 2
 	elseif artId then
-		for i = 1, 2 do
+		-- [잔상 제거] 아이콘 뒤에 1~2칸 비켜 깔던 그림자 복제(MenuArtShadow)는 잔상처럼 보여 만들지 않는다.
+		for i = 2, 2 do
 			local art = Instance.new("ImageLabel")
 			art.Name = if i == 1 then "MenuArtShadow" else "MenuArt"
 			art.AnchorPoint = Vector2.new(0.5, 0)
@@ -2597,9 +2598,10 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 				end
 			end
 		end
-		badgeStroke.Color = Color3.fromRGB(255, 233, 170)
-		badgeStroke.Transparency = if selected then 0.20 else 0.55
-		disc.BackgroundTransparency = if selected then 0.52 else 0.90
+		-- [원형 표시 제거 · 2026-11-29 오너: "아이콘에 원형 잔상·원형 표시 제거"] 동그란 테두리·바탕은 그리지 않는다.
+		-- 선택 상태는 아이콘 색(위)과 글자색(아래)으로만 보여 준다.
+		badgeStroke.Transparency = 1
+		disc.BackgroundTransparency = 1
 		local caption = button:FindFirstChild("MenuName")
 		if caption then caption.TextColor3 = if selected then Color3.fromRGB(255, 237, 172) else Color3.fromRGB(255, 244, 214) end
 	end
