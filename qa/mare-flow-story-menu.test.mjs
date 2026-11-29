@@ -955,6 +955,8 @@ test('선박 개조 외형은 서버 확정 상태를 공유하고 구매 전에
  const ships=shared('Ships'), port=shared('PortScene'), voyage=shared('VoyageScene'), battle=shared('NavalBattle');
  const visual=ships.split('local function applyRefitAppearance(')[1].split('-- 조선소에 진열되는 순서')[0];
  assert.ok(visual.includes('ShipRefitAppearanceKey'));
+ assert.doesNotMatch(visual,/Color3\./,'pure ship data is independent of Roblox globals');
+ assert.ok(ships.includes('rgb: (number, number, number) -> any'));
  assert.ok(visual.includes('ShipRefitOriginalColor'));
  assert.ok(visual.includes('role == "cannons" and mat == "iron"'));
  assert.ok(visual.includes('role == "hull"'));
@@ -962,7 +964,7 @@ test('선박 개조 외형은 서버 확정 상태를 공유하고 구매 전에
  assert.ok(visual.includes('piece.MaterialVariant ~= ""'));
  assert.doesNotMatch(visual, /Instance\.new|\.Size\s*=|\.CFrame\s*=|\.TextureID\s*=/);
  assert.match(view,/cannonId = \(D\.Ships\.CannonById\[state\.ship\.cannon/);
- assert.match(game,/ShipsData\.applyRefitAppearance\(model, shipRefit\.id, shipRefit\.cannonId, shipRefit\.plating\)/);
+ assert.match(game,/ShipsData\.applyRefitAppearance\(model, shipRefit\.id, shipRefit\.cannonId, shipRefit\.plating, Color3\.fromRGB\)/);
  assert.ok(game.includes('H.yardRefitPreview = { id = sh.id, cannonId = c.id'));
  assert.ok(game.includes('selectedRefit.basePlating ~= sh.plating'));
  assert.ok(game.includes('sceneCtl.refreshShipRefit(ship)'));
