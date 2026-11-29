@@ -19,7 +19,6 @@ test('일정 동작은 모두 실제 Pose 동작', () => {
 });
 test('항구 장면: 일정표·욕구 걸음·욕구 행동·말풍선·클릭', () => {
   assert.match(ps, /local ResidentLife = require\(script\.Parent:WaitForChild\("ResidentLife"\)\)/);
-  assert.match(ps, /w\.lifeRows = ResidentLife\.schedule\(w\.life, w\.lifeTimes, weekday\)/);
   assert.match(ps, /ResidentLife\.walkPace\(lifeNeeds, w\.life\)/);
   assert.match(ps, /ResidentLife\.urge\(lifeNeeds, routine/);
   assert.match(ps, /bb\.Name = "ResidentBubble"/);
@@ -27,4 +26,37 @@ test('항구 장면: 일정표·욕구 걸음·욕구 행동·말풍선·클릭'
   assert.match(ps, /ResidentBubblesAll/);
   // 새 길을 만들지 않고 검사된 4곳만 쓴다
   assert.match(ps, /local stops = \{ home = home, work = w\.morning, market = w\.market, evening = w\.evening \}/);
+});
+test('세부 일과(방대한 스케줄): 취미·가족·문화 습관·그날 사건·다음 일정', () => {
+  for (const f of ['L.HOBBIES', 'L.FAMILY', 'L.JOB_PHASES', 'L.JOB_TRADE', 'CULTURE_HABITS', 'function L.detail', 'function L.dayEvent', 'function L.agenda', 'function L.nextOf', 'function L.agendaText']) assert.ok(life.includes(f), f);
+  assert.match(ps, /w\.lifeRows, w\.lifeEvent = ResidentLife\.agenda\(w\.life, w\.lifeTimes, weekday, dayIndex\)/);
+  assert.match(ps, /ResidentLife\.kindsFor\(routine, w, w\.lifeRow\)/);
+  assert.match(ps, /SetAttribute\("ResidentAgenda"/);
+  assert.match(ps, /다음: %s/);
+});
+test('세부 일과 동작은 모두 실제 Pose 동작', () => {
+  const kinds = new Set();
+  for (const blk of [life.split('L.HOBBIES = {')[1].split('\n}')[0], life.split('L.JOB_PHASES = {')[1].split('\n}')[0], life.split('L.JOB_TRADE = {')[1].split('\n}')[0], life.split('local POOLS = {')[1].split('\n}')[0], life.split('local CULTURE_HABITS = {')[1].split('\n}')[0], life.split('L.SUBJOBS = {')[1].split('\n}\n')[0]]) {
+    for (const m of blk.matchAll(/kinds = \{([^}]*)\}|\{ "[^"]+", \{([^}]*)\} \}/g)) for (const k of (m[1] || m[2]).matchAll(/"([a-z_]+)"/g)) kinds.add(k[1]);
+  }
+  assert.ok(kinds.size > 40, String(kinds.size));
+  for (const k of kinds) assert.ok(pose.includes(`kind == "${k}"`), `Pose 에 ${k} 없음`);
+});
+test('세부 직업: 마을 발전도에 따라(항구 단계·경제 단계)', () => {
+  assert.match(life, /function L\.subjob\(job: string, lvl: number, seed: number\)/);
+  assert.match(ps, /math\.clamp\(math\.floor\(tonumber\(nextSim and nextSim\.stage\) or lvl\), 1, 5\)/);
+  assert.match(ps, /SetAttribute\("ResidentJob", life\.subName or duty\.job\)/);
+  for (const j of ['"빵 굽는 사람"', '"대장장이"', '"은행가"', '"인쇄공"', '"지도 제작자"', '"의원"', '"훈장"']) assert.ok(life.includes(j), j);
+});
+test('활동 소품: 동작마다 등록 소품을 손·몸 관절에 붙이고 바꿀 땐 투명도만', () => {
+  const assets = fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/AssetIds.luau`, 'utf8');
+  const block = ps.split('local ACTIVITY_PROP = {')[1].split('\n}')[0];
+  const used = [...block.matchAll(/\{ "(Relics|Cargo|Naval)", "([a-z0-9-]+)", "(RightHand|LeftHand|UpperTorso)"/g)];
+  assert.ok(used.length >= 30, String(used.length));
+  for (const m of used) assert.ok(assets.includes(`["${m[1]}/${m[2]}"]`), `미등록 소품 ${m[1]}/${m[2]}`);
+  for (const m of used) assert.ok(pose.includes(`kind == "`) , 'pose');
+  assert.match(ps, /joint\.Part0, joint\.Part1 = mount, mesh/);
+  assert.match(ps, /if w\.life then setActivityProp\(w, kind\) end/);
+  assert.match(ps, /and not w\.propShown/);
+  assert.match(ps, /local PROP_RACK_MAX = if UserInputService\.TouchEnabled then 2 else 4/);
 });

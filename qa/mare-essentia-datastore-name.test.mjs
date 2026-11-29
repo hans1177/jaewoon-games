@@ -2368,7 +2368,7 @@ test('개인별 직업 소품·복장·퇴근 표시가 기존 R15 일정에 연
   't.mode == "schedule" and t.job == "official"',
   't.workProp = held',
   'mesh:SetAttribute("WorkPropOriginalTransparency", mesh.Transparency)',
-  'local showWorkProp = routine == "work" or routine == "trade" or routine == "market_day"',
+  'local showWorkProp = (routine == "work" or routine == "trade" or routine == "market_day"',
   'if w.workProp and w.workProp.Parent and w.workPropVisible ~= showWorkProp then',
   'mesh.Transparency = if showWorkProp then (mesh:GetAttribute("WorkPropOriginalTransparency") or 0) else 1',
   'attire.hat = "straw"',
@@ -2554,7 +2554,7 @@ test('마을 주택은 5개 크기 등급을 발전도별로 혼합하고 도로
  ])assert.ok(bands.includes(tier),'발전 단계별 작은 집~큰 집의 크기 혼합');
  const home=port.slice(port.indexOf('local function fillRow('),port.indexOf('for _, side in { 1, -1 } do',port.indexOf('local function fillRow(')));
  assert.match(home,/seeded\(plotId \.\. ":house-size"\)/,'다른 랜덤 흐름을 소비하지 않는 고정 필지 규모');
- assert.match(home,/sizeScale = houseSizeBands\[lvl\]\[sizeClass\] \* sizeJitter/);
+ assert.match(home,/sizeScale = houseSizeBands\[visualLevel\]\[sizeClass\] \* sizeJitter/);
  assert.match(home,/roofFactor = if style\.kit == "eastasia" then 1\.62 else 1\.46/);
  assert.match(home,/projectedHalf <= rowClearance/,'도로 침범 전 등급 축소 또는 생략');
  assert.match(home,/while sizeClass > 1 and projectedHalf > rowClearance do/);
@@ -2682,7 +2682,7 @@ test('항구별 구시가지와 신시가지는 문화권 지붕·외벽·시장
  const start=source.indexOf('local function fillRow(');
  const end=source.indexOf('for _, side in { 1, -1 } do',start);
  const row=source.slice(start,end);
- assert.match(row,/local quarter = if laneIndex == 0 then "old" elseif lvl >= 3 then "new" else "edge"/);
+ assert.match(row,/local quarter = if laneIndex == 0 then "old" elseif visualLevel >= 3 then "new" else "edge"/);
  assert.match(row,/local merchantGrowth = built and/);
  assert.match(row,/\(built\.market or 0\) >= 3/);
  assert.match(row,/\(built\.warehouse or 0\) >= 4/);
@@ -2788,7 +2788,7 @@ test('도시 골목·눈 지붕·밤 창문은 기존 기후·해안 분류와 �
  assert.match(s,/surface:SetAttribute\("CityWinterRoof", true\)/);
  assert.match(s,/if not painted then/,'원본 PBR 무손상 보호');
  assert.match(s,/local nightWindowLimit = if touchHousing then 5 else 11/);
- assert.match(s,/if not live and lvl >= 2 and nightWindows < nightWindowLimit and homePlaced % 13 == 1/);
+ assert.match(s,/if not live and visualLevel >= 2 and nightWindows < nightWindowLimit and homePlaced % 13 == 1/);
  assert.match(s,/window\.CanCollide, window\.CanTouch, window\.CanQuery, window\.CastShadow = false, false, false, false/);
  assert.match(s,/glow\.Parent = window/);
  assert.match(s,/CityNightWindowCount", nightWindows/);
