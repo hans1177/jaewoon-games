@@ -239,7 +239,6 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
             S.paste(label(B[i], "후 " + angle), (x + w, y))
         label(S, "고치기 전 · 후 12각도 / 실제 Studio 검증은 별도")
         S.save(out)
-        import hashlib
         with open(str(out) + ".json", "w", encoding="utf-8") as f:
             json.dump({"sourceSha256": hashlib.sha256(open(a, "rb").read()).hexdigest(),
                        "candidateSha256": hashlib.sha256(open(b, "rb").read()).hexdigest(),
