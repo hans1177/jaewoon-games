@@ -1,0 +1,1068 @@
+[
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 1/4 pose-gallery'"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+1,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local ok,err=pcall(function() local PS=require(RS.Shared.PortScene) PS.build({portId='london',portName='london',level=3,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'BUILD london '..tostring(ok)..' '..tostring(err)"
+ },
+ {
+  "type": "wait",
+  "ms": 8000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local ok,err=pcall(function() local PS=require(RS.Shared.PortScene) PS.build({portId='london',portName='london',level=3,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'BUILD london '..tostring(ok)..' '..tostring(err)"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if not m then return 'GALLERY none' end local p=m:GetPivot() workspace:SetAttribute('ShotFov',40) workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) return 'GALLERY '..tostring(m:GetAttribute('ResidentName'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','bargain') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE bargain prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_bargain",
+  "expect": "'bargain' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','bell') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE bell prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_bell",
+  "expect": "'bell' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','bless') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE bless prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_bless",
+  "expect": "'bless' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','carry') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE carry prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_carry",
+  "expect": "'carry' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','carve') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE carve prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_carve",
+  "expect": "'carve' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','chart') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE chart prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_chart",
+  "expect": "'chart' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','check_compass') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE check_compass prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_check_compass",
+  "expect": "'check_compass' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','cheer') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE cheer prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_cheer",
+  "expect": "'cheer' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','clap') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE clap prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_clap",
+  "expect": "'clap' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','count') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE count prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_count",
+  "expect": "'count' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','dance') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE dance prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_dance",
+  "expect": "'dance' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','drill') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE drill prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_drill",
+  "expect": "'drill' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','drink') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE drink prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_drink",
+  "expect": "'drink' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','feed') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE feed prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_feed",
+  "expect": "'feed' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','fish') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE fish prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_fish",
+  "expect": "'fish' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','fold') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE fold prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_fold",
+  "expect": "'fold' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','forge') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE forge prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_forge",
+  "expect": "'forge' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','gossip') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE gossip prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_gossip",
+  "expect": "'gossip' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','guard') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE guard prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_guard",
+  "expect": "'guard' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','guide') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE guide prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_guide",
+  "expect": "'guide' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','hammer') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE hammer prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_hammer",
+  "expect": "'hammer' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','harvest') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE harvest prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_harvest",
+  "expect": "'harvest' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','haul_rope') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE haul_rope prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_haul_rope",
+  "expect": "'haul_rope' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','hoe') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE hoe prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_hoe",
+  "expect": "'hoe' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','inspect') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE inspect prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_inspect",
+  "expect": "'inspect' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','knead') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE knead prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_knead",
+  "expect": "'knead' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','kneel') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE kneel prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_kneel",
+  "expect": "'kneel' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','knit') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE knit prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_knit",
+  "expect": "'knit' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','knot') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE knot prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_knot",
+  "expect": "'knot' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','lean') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE lean prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_lean",
+  "expect": "'lean' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','ledger') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE ledger prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_ledger",
+  "expect": "'ledger' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','lift') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE lift prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_lift",
+  "expect": "'lift' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','listen') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE listen prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_listen",
+  "expect": "'listen' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','lock_gate') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE lock_gate prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_lock_gate",
+  "expect": "'lock_gate' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','look') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE look prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_look",
+  "expect": "'look' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','measure') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE measure prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_measure",
+  "expect": "'measure' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','mend_net') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE mend_net prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_mend_net",
+  "expect": "'mend_net' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','milk') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE milk prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_milk",
+  "expect": "'milk' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','net') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE net prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_net",
+  "expect": "'net' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','nod') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE nod prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_nod",
+  "expect": "'nod' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:FindFirstChild('PortScene'):SetAttribute('ForceActivity',nil) return 'GALLERY done'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).props() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).joints() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','ResetUI') for i=1,12 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return 'RESET '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 2/4 pose-gallery-2'"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+1,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local ok,err=pcall(function() local PS=require(RS.Shared.PortScene) PS.build({portId='london',portName='london',level=3,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'BUILD london '..tostring(ok)..' '..tostring(err)"
+ },
+ {
+  "type": "wait",
+  "ms": 8000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local ok,err=pcall(function() local PS=require(RS.Shared.PortScene) PS.build({portId='london',portName='london',level=3,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'BUILD london '..tostring(ok)..' '..tostring(err)"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if not m then return 'GALLERY none' end local p=m:GetPivot() workspace:SetAttribute('ShotFov',40) workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) return 'GALLERY '..tostring(m:GetAttribute('ResidentName'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','offer') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE offer prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_offer",
+  "expect": "'offer' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','pack') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE pack prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_pack",
+  "expect": "'pack' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','patrol') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE patrol prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_patrol",
+  "expect": "'patrol' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','plane') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE plane prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_plane",
+  "expect": "'plane' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','plane_wood') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE plane_wood prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_plane_wood",
+  "expect": "'plane_wood' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','plant') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE plant prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_plant",
+  "expect": "'plant' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','point') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE point prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_point",
+  "expect": "'point' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','polish') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE polish prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_polish",
+  "expect": "'polish' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','pray') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE pray prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_pray",
+  "expect": "'pray' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','push_cart') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE push_cart prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_push_cart",
+  "expect": "'push_cart' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','read') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE read prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_read",
+  "expect": "'read' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','receive') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE receive prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_receive",
+  "expect": "'receive' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','reel') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE reel prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_reel",
+  "expect": "'reel' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','repair') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE repair prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_repair",
+  "expect": "'repair' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','roll_call') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE roll_call prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_roll_call",
+  "expect": "'roll_call' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','salute') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE salute prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_salute",
+  "expect": "'salute' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','saw') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE saw prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_saw",
+  "expect": "'saw' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','scan') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE scan prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_scan",
+  "expect": "'scan' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','scan_horizon') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE scan_horizon prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_scan_horizon",
+  "expect": "'scan_horizon' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','scrub') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE scrub prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_scrub",
+  "expect": "'scrub' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','scrub_deck') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE scrub_deck prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_scrub_deck",
+  "expect": "'scrub_deck' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','seal') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE seal prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_seal",
+  "expect": "'seal' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','serve') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE serve prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_serve",
+  "expect": "'serve' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','sew') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE sew prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_sew",
+  "expect": "'sew' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','sharpen') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE sharpen prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_sharpen",
+  "expect": "'sharpen' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','sit') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE sit prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_sit",
+  "expect": "'sit' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','sort_crop') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE sort_crop prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_sort_crop",
+  "expect": "'sort_crop' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','sow') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE sow prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_sow",
+  "expect": "'sow' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','stack') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE stack prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_stack",
+  "expect": "'stack' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','stall') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE stall prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_stall",
+  "expect": "'stall' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','stir') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE stir prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_stir",
+  "expect": "'stir' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','stoop') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE stoop prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_stoop",
+  "expect": "'stoop' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','stretch') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE stretch prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_stretch",
+  "expect": "'stretch' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','sweep') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE sweep prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_sweep",
+  "expect": "'sweep' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','talk') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE talk prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_talk",
+  "expect": "'talk' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','taste') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE taste prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_taste",
+  "expect": "'taste' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','teach') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE teach prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_teach",
+  "expect": "'teach' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','unload') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE unload prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_unload",
+  "expect": "'unload' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','warm') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE warm prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_warm",
+  "expect": "'warm' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','watch') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE watch prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_watch",
+  "expect": "'watch' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','water') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE water prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_water",
+  "expect": "'water' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','wave') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE wave prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_wave",
+  "expect": "'wave' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','weed') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE weed prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_weed",
+  "expect": "'weed' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','weigh') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE weigh prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_weigh",
+  "expect": "'weigh' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','wipe_brow') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE wipe_brow prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_wipe_brow",
+  "expect": "'wipe_brow' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','write') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE write prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_write",
+  "expect": "'write' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') f:SetAttribute('ForceActivity','yawn') local CS=game:GetService('CollectionService') local m=CS:GetTagged('MareResident')[1] if m then local p=m:GetPivot() workspace:SetAttribute('ShotCF',CFrame.lookAt(p.Position+p.LookVector*7+Vector3.new(0,2,0),p.Position+Vector3.new(0,1.5,0))) end task.wait(1.6) return 'POSE yawn prop='..tostring(m and m:GetAttribute('HeldProp'))"
+ },
+ {
+  "type": "capture",
+  "name": "pose_yawn",
+  "expect": "'yawn' 동작이 관절이 꺾이지 않고 자연스럽게 보이며, 손 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:FindFirstChild('PortScene'):SetAttribute('ForceActivity',nil) return 'GALLERY done'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).props() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).joints() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','ResetUI') for i=1,12 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return 'RESET '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 3/4 model-audit'"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+1,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).models({'Relics'}, 400) end) return if ok then r else 'MODELS error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).models({'Cargo'}, 400) end) return if ok then r else 'MODELS error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).models({'Naval'}, 400) end) return if ok then r else 'MODELS error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).models({'Animals'}, 400) end) return if ok then r else 'MODELS error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','ResetUI') for i=1,12 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return 'RESET '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 4/4 repro-chatter-portrait'"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,8 do task.wait(0.6) a=r:InvokeServer('State',{}) if a.needsNewGame then task.wait(0.4) a=r:InvokeServer('NewGame',{nationId='england',startYear=1700}) end if a.ok and a.view then break end end task.wait(1.2) workspace:SetAttribute('DevCall','State') return 'NEWGAME ok='..tostring(a and a.ok)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..tostring(x and x.ok) task.wait(0.3) step='companion' end if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) note=note..' comp='..tostring(x and x.ok) task.wait(0.3) step='portrait' end if step=='portrait' then local x=r:InvokeServer('IntroPortrait',{portrait='hero:england'}) note=note..' portrait='..tostring(x and x.ok) end task.wait(0.5) workspace:SetAttribute('DevCall','State') task.wait(2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local left=0 for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextButton') and (d.Text=='장부에 올린다' or d.Text=='함께 가자' or d.Text=='이 얼굴로 그려 주세요') and d.Visible then left+=1 end end return note..' dialogsLeft='..left"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','HudOnly') task.wait(1.5) return 'REPRO hud'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:trade') for i=1,16 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return 'REPRO dev '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "capture",
+  "name": "repro_chatter-portrait",
+  "expect": "왼쪽 아래 동료 초상이 얼굴 한 명만 보이고 말풍선이 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ }
+]
