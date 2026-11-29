@@ -6601,17 +6601,6 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local growth = PortBuildings.harborVisual(lvl, info.sim and info.sim.buildings)
 	local touch = game:GetService("UserInputService").TouchEnabled
 	local visibleBoats = if touch then math.min(growth.boats, 5) else growth.boats
-	local visibleCargo = if touch then math.min(growth.cargo, 6) else growth.cargo
-	if growth.sidePier then
-		local pierEnd = 22 + growth.pierLength
-		local pier = part(folder, Vector3.new(growth.pierLength, 0.8, 7), CFrame.new(22 + growth.pierLength * 0.5, 1.6, 46),
-			Color3.fromRGB(150, 110, 70), Enum.Material.WoodPlanks)
-		pier.CanCollide = true
-		pier.Transparency = 1
-		for x = 30, pierEnd - 4, 16 do
-			importedModel(folder, "Naval", "structure-platform-dock-small", Vector3.new(x, 0.8, 46), 14, false)
-		end
-	end
 	-- 기존 Kenney 화물 메시만 사용한다. 내용이 불명확한 병 상자는 제외한다.
 	do
 	local dockCargo = {
@@ -7757,18 +7746,75 @@ function PortScene.build(info, onFacility)
 			w.CanQuery = false
 			w.CastShadow = false
 		end
-		-- [확장 잔교 안전망] 잔교를 실제 투자 조건에 따라 열고, 확장 길이에 맞춰 낙하 방지 벽도 연장한다.
-		if dockGrowth.sidePier then
-			local endX = 22 + dockGrowth.pierLength
-			wall(Vector3.new(1, 40, 36.9), CFrame.new(22.5, 18, 24.05))
-			wall(Vector3.new(1, 40, CITY_LIMIT_Z - 49.5), CFrame.new(22.5, 18, (CITY_LIMIT_Z + 49.5) / 2))
-			wall(Vector3.new(endX - 21, 40, 1), CFrame.new((22 + endX) * 0.5, 18, 42))
-			wall(Vector3.new(endX - 21, 40, 1), CFrame.new((22 + endX) * 0.5, 18, 50))
-			wall(Vector3.new(1, 40, 8), CFrame.new(endX + 1.5, 18, 46))
-		else
-			-- 1단계 또는 실제 부두 투자가 없는 곳은 둘째 잔교 입구를 열지 않는다.
-			wall(Vector3.new(1, 40, CITY_LIMIT_Z - 5.6), CFrame.new(22.5, 18, (CITY_LIMIT_Z + 5.6) * 0.5))
+		-- [확장 잔교] 기존 보행판·승인 메시·안전벽을 같은 고정 구역에서 교체한다.
+		local pierNodes = {}
+		local appliedLength
+		info.refreshPierGeometry = function(nextSim)
+			local nextGrowth = PortBuildings.harborVisual(sceneLevel, nextSim and nextSim.buildings)
+			local length = nextGrowth.pierLength
+			if appliedLength == length then return true end
+			local live = folder:GetAttribute("PortSceneActive") == true
+			local function occupied()
+				if not live then return false end
+				local character = Players.LocalPlayer and Players.LocalPlayer.Character
+				local root = character and character:FindFirstChild("HumanoidRootPart")
+				if not root then return true end
+				local p = root.Position
+				return p.X >= 12 and p.X <= 22 + math.max(appliedLength or 0, length) + 12
+					and p.Z >= 32 and p.Z <= 60
+			end
+			if occupied() then
+				folder:SetAttribute("HarborPierDeferred", true)
+				return false
+			end
+			-- 준비 중에는 기존 충돌체를 유지하고, 준비가 끝난 뒤 한 번에 교체한다.
+			local staged = Instance.new("Model")
+			staged.Name = "PortScene"
+			local function pierWall(size, cf)
+				local w = part(staged, size, cf, Color3.new(1, 1, 1))
+				w.Name = "HarborPierSafetyWall"
+				w.Transparency, w.CanQuery, w.CastShadow = 1, false, false
+			end
+			if nextGrowth.sidePier then
+				local endX = 22 + length
+				local pier = part(staged, Vector3.new(length, 0.8, 7), CFrame.new(22 + length * 0.5, 1.6, 46),
+					Color3.fromRGB(150, 110, 70), Enum.Material.WoodPlanks)
+				pier.Name = "HarborPierWalkway"
+				pier.CanCollide, pier.Transparency = true, 1
+				for x = 30, endX - 4, 16 do
+					local mesh = importedModel(staged, "Naval", "structure-platform-dock-small", Vector3.new(x, 0.8, 46), 14, false)
+					-- 실물 메시 없는 투명 보행판은 활성 장면에 새로 열지 않는다.
+					if live and not mesh then
+						staged:Destroy()
+						folder:SetAttribute("HarborPierDeferred", true)
+						return false
+					end
+				end
+				pierWall(Vector3.new(1, 40, 36.9), CFrame.new(22.5, 18, 24.05))
+				pierWall(Vector3.new(1, 40, CITY_LIMIT_Z - 49.5), CFrame.new(22.5, 18, (CITY_LIMIT_Z + 49.5) / 2))
+				pierWall(Vector3.new(endX - 21, 40, 1), CFrame.new((22 + endX) * 0.5, 18, 42))
+				pierWall(Vector3.new(endX - 21, 40, 1), CFrame.new((22 + endX) * 0.5, 18, 50))
+				pierWall(Vector3.new(1, 40, 8), CFrame.new(endX + 1.5, 18, 46))
+			else
+				pierWall(Vector3.new(1, 40, CITY_LIMIT_Z - 5.6), CFrame.new(22.5, 18, (CITY_LIMIT_Z + 5.6) * 0.5))
+			end
+			-- 메시 준비 중 플레이어가 들어온 경우에도 기존 통행 구역을 보존한다.
+			if occupied() then
+				staged:Destroy()
+				folder:SetAttribute("HarborPierDeferred", true)
+				return false
+			end
+			local nodes = staged:GetChildren()
+			for _, node in nodes do node.Parent = folder end
+			for _, node in pierNodes do node:Destroy() end
+			staged:Destroy()
+			pierNodes, appliedLength = nodes, length
+			folder:SetAttribute("HarborPierLength", length)
+			folder:SetAttribute("HarborPierDeferred", false)
+			folder:SetAttribute("PortWeatherInput", nil)
+			return true
 		end
+		info.refreshPierGeometry(info.sim)
 		-- 안전망: 어떤 이유로 땅에 틈이 생겨도 육지 구역은 보이지 않는 바닥이 받쳐 바다로 떨어지지 않는다
 		do
 			local floor = part(folder, Vector3.new(1120, 2, 2 * CITY_LIMIT_Z), CFrame.new(-520, -1, 0), Color3.new(1, 1, 1))
@@ -11203,6 +11249,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshRoyalResidents = info.refreshRoyalResidents
 	controls.refreshFacilities = info.refreshFacilities
 	controls.refreshFarmland = info.refreshFarmland
+	controls.refreshPierGeometry = info.refreshPierGeometry
 	controls.refreshHarborCargo = info.refreshHarborCargo
 	controls.refreshQuayCargo = info.refreshQuayCargo
 	controls.refreshShipyard = info.refreshShipyard
