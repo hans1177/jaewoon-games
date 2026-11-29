@@ -19,12 +19,89 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   gates:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      # [선박 원본 전송] 제작기가 변경된 PR에만 기존 체크아웃의 승인 원본을 읽기 전용으로 검증·보관.
+      - name: Detect changed ship producer
+        id: ship_change
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename' > "$RUNNER_TEMP/mare-pr-files.txt"
+          if grep -Fxq 'tools/mare-essentia-ship-v5.py' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify and collect the 72 approved ship originals
+        if: steps.ship_change.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import ast, hashlib, json, os, pathlib, shutil
+          source = ast.parse(pathlib.Path('tools/mare-essentia-ship-v5.py').read_text(encoding='utf-8'))
+          assignment = next(n for n in source.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'EXPECTED_SHIP_HASHES' for t in n.targets))
+          expected = json.loads(ast.literal_eval(assignment.value.args[0]))
+          assert len(expected) == 36
+          naval = pathlib.Path('roblox-games/mare-essentia/assets/naval')
+          registry = json.loads((naval.parents[1] / 'assets-registered.json').read_text(encoding='utf-8'))['assets']
+          out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'mare-v5-originals'
+          out.mkdir(exist_ok=True)
+          manifest = []
+          for ship, variants in expected.items():
+              for variant, suffix in [('full','-v5'), ('mobile','-v5-mobile')]:
+                  stem = ship + suffix
+                  model = naval / (stem + '.glb')
+                  license_path = model.with_suffix('.glb.license.json')
+                  proof = json.loads(license_path.read_text(encoding='utf-8'))
+                  digest = hashlib.sha256(model.read_bytes()).hexdigest()
+                  entry = registry['Naval/' + stem]
+                  assert digest == variants[variant] == proof['sourceSha256'] == entry['sourceSha256'], stem
+                  assert proof['license'] == entry['license'] == 'PROJECT_ORIGINAL_ART', stem
+                  assert proof['shipBlueprintId'] == ship and proof['variant'] == variant, stem
+                  assert entry['usePermissionGranted'] is True and int(entry['assetId']) > 0, stem
+                  shutil.copy2(model, out / model.name)
+                  shutil.copy2(license_path, out / license_path.name)
+                  manifest.append({'ship': ship, 'variant': variant, 'file': model.name, 'sha256': digest})
+          assert len(manifest) == 72
+          (out / 'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+          print('MARE_APPROVED_ORIGINALS_SHA256_VERIFIED=72', flush=True)
+          PY
+      - name: Retain verified originals for local visual QA
+        if: steps.ship_change.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-v5-approved-originals
+          path: ${{ runner.temp }}/mare-v5-originals
+          if-no-files-found: error
+          retention-days: 3
+      - name: Build representative refit candidates using existing producer
+        if: steps.ship_change.outputs.changed == 'true'
+        env:
+          MARE_V5_BUILD_DIR: ${{ runner.temp }}/mare-v5-refit
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0
+          python3 tools/mare-essentia-ship-v5.py --refit-preview --cannon basic --plating 0 galleon geobukseon nile_papyrus
+          python3 tools/mare-essentia-ship-v5.py --refit-preview --cannon culverin --plating 3 galleon geobukseon nile_papyrus
+      - name: Retain verified refit candidates for visual QA
+        if: steps.ship_change.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-v5-refit-candidates
+          path: |
+            ${{ runner.temp }}/mare-v5-refit/models/*-refit-*.glb
+            ${{ runner.temp }}/mare-v5-refit/models/*-refit-*.glb.license.json
+            ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb
+            ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb.license.json
+          if-no-files-found: error
+          retention-days: 3
       - name: Install Luau
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
