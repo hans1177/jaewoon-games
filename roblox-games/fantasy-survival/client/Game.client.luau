@@ -921,7 +921,7 @@ for index,name in ipairs(meadowPageNames) do
   local page=Instance.new("ScrollingFrame")
   page.Name="MeadowPage"..index;page.BackgroundTransparency=1;page.BorderSizePixel=0
   page.AutomaticCanvasSize=Enum.AutomaticSize.Y;page.CanvasSize=UDim2.new()
-  page.ScrollBarThickness=3;page.ScrollingDirection=Enum.ScrollingDirection.Y;page.ClipsDescendants=true
+  page.ScrollBarThickness=6;page.ScrollBarImageColor3=Color3.fromRGB(218,189,126);page.ScrollBarImageTransparency=.15;page.ScrollingDirection=Enum.ScrollingDirection.Y;page.ClipsDescendants=true
   page.Visible=false;page.Parent=root
   local layout=Instance.new("UIListLayout");layout.Padding=UDim.new(0,10)
   layout.SortOrder=Enum.SortOrder.LayoutOrder;layout.Parent=page
@@ -954,20 +954,33 @@ meadowArt.applySection=function(pageIndex)
   meadowLabels[pageIndex].Text=info.texts[info.selected] or ""
   for i,chip in ipairs(info.chips)do
     local on=i==info.selected
-    chip.BackgroundColor3=on and Color3.fromRGB(54,112,84) or Color3.fromRGB(24,49,45)
-    chip.TextColor3=on and Color3.fromRGB(255,240,197) or Color3.fromRGB(191,215,198)
+    chip.BackgroundColor3=on and Color3.fromRGB(66,121,89) or Color3.fromRGB(24,49,45)
+    chip.TextColor3=on and Color3.fromRGB(255,244,214) or Color3.fromRGB(224,238,225)
+    local outline=chip:FindFirstChildOfClass("UIStroke")
+    if outline then outline.Transparency=on and 0 or .55;outline.Thickness=on and 2 or 1 end
   end
 end
 for pageIndex,names in pairs({[3]={"전체","메인","서브","현상금","도움말"},[6]={"지역","도감","파티·야영","수수께끼","이야기"}})do
   local bar=Instance.new("Frame")
-  bar.Name="SectionChips";bar.LayoutOrder=0;bar.BackgroundTransparency=1;bar.Size=UDim2.new(1,-8,0,38);bar.Parent=meadowPages[pageIndex]
-  local chipLayout=Instance.new("UIListLayout")
-  chipLayout.FillDirection=Enum.FillDirection.Horizontal;chipLayout.Padding=UDim.new(0,6);chipLayout.Parent=bar
+  bar.Name="SectionChips";bar.LayoutOrder=0;bar.BackgroundTransparency=1;bar.Size=UDim2.new(1,-8,0,46);bar.Parent=meadowPages[pageIndex]
+  local chipLayout=Instance.new("UIGridLayout")
+  chipLayout.SortOrder=Enum.SortOrder.LayoutOrder;chipLayout.CellPadding=UDim2.fromOffset(6,6);chipLayout.Parent=bar
+  local function layoutChips()
+    local width=bar.AbsoluteSize.X
+    if width<=0 then return end
+    local columns=width>=390 and 5 or (width>=240 and 3 or 2)
+    chipLayout.FillDirectionMaxCells=columns
+    chipLayout.CellSize=UDim2.fromOffset(math.floor((width-(columns-1)*6)/columns),46)
+    local rows=math.ceil(#names/columns)
+    bar.Size=UDim2.new(1,-8,0,rows*46+(rows-1)*6)
+  end
+  bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutChips)
+  task.defer(layoutChips)
   local info={selected=1,chips={}}
   meadowArt.sections[pageIndex]=info
   for i,name in ipairs(names)do
     local chip=Instance.new("TextButton")
-    chip.Size=UDim2.new(1/#names,-6,1,0);chip.Text=name;chip.Font=Enum.Font.GothamBold;chip.TextSize=13
+    chip.LayoutOrder=i;chip.Text=name;chip.Font=Enum.Font.GothamBold;chip.TextSize=14;chip.TextWrapped=true
     chip.BorderSizePixel=0;chip.AutoButtonColor=true;chip.Parent=bar
     local cc=Instance.new("UICorner");cc.CornerRadius=UDim.new(0,10);cc.Parent=chip
     local cs=Instance.new("UIStroke");cs.Color=Color3.fromRGB(218,189,126);cs.Transparency=.4;cs.Parent=chip
@@ -1935,21 +1948,13 @@ meadowMenu=CommonUI.AdaptActionMenu(gui,root,list,title,status,nil,multiplayerSt
   pages=meadowPages,pageNames=meadowPageNames,
   onPageChanged=function(index)
     renderMeadowPages()
-    -- [투명 유리창] 메뉴 뒤로 게임 화면이 비쳐 보이게 창·카드 배경을 반투명으로 만든다.
-    task.defer(function()
-      root.BackgroundTransparency=.3
-      local shade=gui:FindFirstChild("ActionMenuShade")
-      if shade then shade.BackgroundTransparency=.82 end
-      for _,d in ipairs(root:GetDescendants())do
-        if d:IsA("GuiObject") and d.BackgroundTransparency<.3 and d.Name~="SkillPointDot"
-          and not (d:IsA("TextButton") and d.Text=="X") and not d:IsA("ScrollingFrame") then
-          d.BackgroundTransparency=.3
-        end
-      end
-    end)
+    -- [메뉴 시인성] 밝은 전투 배경에서도 글자가 읽히도록 메뉴 창만 안정적으로 어둡게 유지한다.
+    root.BackgroundTransparency=.06
+    local shade=gui:FindFirstChild("ActionMenuShade")
+    if shade then shade.BackgroundTransparency=.48 end
     if index==4 then refreshMeadowCameraOption() end
     local heading=root:FindFirstChild("MeadowMenuHeading")
-    if heading then heading.Text="탐험  /  "..(meadowPageNames[index] or "모험") end
+    if heading then heading.Text=meadowPageNames[index] or "모험" end
     local subtitle=root:FindFirstChild("MeadowMenuSubtitle")
     if subtitle then
       local captions={
@@ -2849,7 +2854,7 @@ local inventoryTotalCount=0
 local function layoutInventoryWorkspace()
   local width=inventoryWorkspace.AbsoluteSize.X
   if width<=0 then return end
-  local split=width>=420
+  local split=width>=520
   local leftWidth=split and math.floor(width*.55) or width
   local gridHeight=inventoryShownCount==0 and 74 or math.max(110,gridLayout.AbsoluteContentSize.Y+6)
   inventoryWorkspace:SetAttribute("SplitLayout",split)
@@ -3371,8 +3376,8 @@ end)
 local function layoutSkills()
   local width=skillGrid.AbsoluteSize.X
   if width<=0 then return end
-  local columns=math.clamp(math.floor((width+8)/146),2,5)
-  skillLayout.CellSize=UDim2.fromOffset(math.max(90,math.floor((width-(columns-1)*8-8)/columns)),110)
+  local columns=math.clamp(math.floor((width+8)/146),1,5)
+  skillLayout.CellSize=UDim2.fromOffset(math.max(90,math.floor((width-(columns-1)*8-8)/columns)),118)
 end
 skillGrid:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutSkills)
 local skillDetail=Instance.new("Frame")
@@ -3433,11 +3438,11 @@ for _,action in ipairs(Config.Actions)do
     name.Name="SkillName";name.Position=UDim2.new(0,3,0,49)
     name.Size=UDim2.new(1,-6,0,40);name.BackgroundTransparency=1
     name.TextWrapped=true;name.Text=action.Label;name.TextColor3=parchment
-    name.Font=Enum.Font.GothamBold;name.TextSize=12;name.Parent=card
+    name.Font=Enum.Font.GothamBold;name.TextSize=14;name.Parent=card
     local state=Instance.new("TextLabel")
     state.Name="SkillReady";state.Position=UDim2.new(0,3,1,-21)
     state.Size=UDim2.new(1,-6,0,17);state.BackgroundTransparency=1
-    state.Font=Enum.Font.GothamBold;state.TextSize=11;state.TextColor3=skillColors[info[1]]
+    state.Font=Enum.Font.GothamBold;state.TextSize=12;state.TextColor3=skillColors[info[1]]
     state.Parent=card
     skillRows[#skillRows+1]={action=action,button=card,outline=outline,state=state,category=info[1],description=info[2]}
     if not selectedSkill then selectedSkill=action end
