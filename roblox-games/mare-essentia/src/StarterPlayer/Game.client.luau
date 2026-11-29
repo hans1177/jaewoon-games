@@ -1317,6 +1317,14 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	if buttons then
 		for i, spec in buttons do
 			local b = mkButton(row, spec.text, spec.color or COLORS.blue, UDim2.fromOffset(104, 54), spec.onClick, spec.enabled)
+			-- 카드 행동 문구는 기존 최대 글자 크기를 유지하며 두 줄을 활용한다.
+			local caption = b:FindFirstChild("PrintedCaption") or b
+			caption.TextTruncate = Enum.TextTruncate.None
+			caption.TextScaled = true
+			local limit = Instance.new("UITextSizeConstraint")
+			limit.MinTextSize = 17
+			limit.MaxTextSize = b.TextSize
+			limit.Parent = caption
 			b.AnchorPoint = Vector2.new(1, 0.5)
 			b.Position = UDim2.new(1, -6 - (btnCount - i) * 112, 0.5, 0)
 			table.insert(buttonRefs, b)
@@ -1329,43 +1337,55 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	end
 	-- [전체 메뉴 공통 가독성] 휴대폰에서는 긴 설명 위에 행동 버튼이 겹치지 않도록
 	-- 한 카드 안에서 '내용 위 / 버튼 아래'로 배치한다. 넓은 화면의 오른쪽 버튼 배치는 유지.
+	local lastWidth, lastContentHeight, lastFooter, lastIcon, lastIconWidth, lastIconHeight
 	local function fitRow()
 		local width = row.AbsoluteSize.X
-		-- [모바일 장부] 버튼이 많은 정보 카드에서는 글과 조작 영역을 세로로 나눈다.
+		if not row.Parent or width <= 0 then return end
 		local rowIcon = row:FindFirstChild("RowIcon")
+		local iconWidth = if rowIcon then rowIcon.Size.X.Offset else 0
 		local iconHeight = if rowIcon then rowIcon.Size.Y.Offset + 16 else 0
-		local iconInset = if rowIcon then rowIcon.Size.X.Offset + 16 else 8
-		local stackIcon = rowIcon ~= nil and width > 0 and width - iconInset - 12 < 150
+		local footerHeight = row:GetAttribute("FooterHeight") or 0
+		local contentHeight = layout.AbsoluteContentSize.Y
+		-- 높이 변경으로 다시 호출되어도 실제 입력이 동일하면 재배치하지 않는다.
+		if lastWidth == width and lastContentHeight == contentHeight and lastFooter == footerHeight
+			and lastIcon == rowIcon and lastIconWidth == iconWidth and lastIconHeight == iconHeight then return end
+		lastWidth, lastContentHeight, lastFooter = width, contentHeight, footerHeight
+		lastIcon, lastIconWidth, lastIconHeight = rowIcon, iconWidth, iconHeight
+		local iconInset = if rowIcon then iconWidth + 16 else 8
+		local stackIcon = rowIcon ~= nil and width - iconInset - 12 < 150
 		local left = if stackIcon then 8 else iconInset
-		local narrow = width > 0 and btnCount > 0 and width < math.max(520, left + btnWidth + 240)
+		local narrow = btnCount > 0 and width < math.max(520, left + btnWidth + 240)
 		local buttonSpace = if narrow then 0 else btnWidth
-		textBox.Position = UDim2.fromOffset(left, if stackIcon then iconHeight else 4)
-		textBox.Size = UDim2.new(1, -(left + buttonSpace + 12), if narrow or stackIcon then 0 else 1, if narrow or stackIcon then math.max(30, layout.AbsoluteContentSize.Y + 10) else -8)
-		local textHeight = math.max(layout.AbsoluteContentSize.Y + 12, iconHeight)
-		if stackIcon then textHeight = iconHeight + layout.AbsoluteContentSize.Y + 12 end
+		local textHeight = math.max(contentHeight + 12, iconHeight)
+		if stackIcon then textHeight = iconHeight + contentHeight + 12 end
+		if btnCount > 0 and not narrow then textHeight = math.max(textHeight, 66) end
 		row:SetAttribute("IconStacked", stackIcon)
-		-- [모바일 조작] 좁은 화면의 3~4개 버튼을 두 줄로 나눠 읽기 쉬운 너비 확보.
-        local buttonColumns = if narrow then math.clamp(math.floor(width / 126), 1, btnCount) else btnCount
-        local buttonRows = if narrow then math.ceil(btnCount / math.max(1, buttonColumns)) else 0
-        local targetHeight = math.max(minH, textHeight + (row:GetAttribute("FooterHeight") or 0) + (if narrow then buttonRows * 60 + 6 else 0))
+		local buttonColumns = if narrow then math.clamp(math.floor(width / 126), 1, btnCount) else btnCount
+		local buttonRows = if narrow then math.ceil(btnCount / math.max(1, buttonColumns)) else 0
+		local targetHeight = math.max(minH, textHeight + footerHeight + (if narrow then buttonRows * 60 + 6 else 0))
+		local bodyHeight = targetHeight - footerHeight - (if narrow then buttonRows * 60 + 6 else 0)
+		textBox.Position = UDim2.fromOffset(left, if stackIcon then iconHeight else 4)
+		textBox.Size = UDim2.new(1, -(left + buttonSpace + 12), 0, math.max(30, bodyHeight - (if stackIcon then iconHeight else 4) - 4))
 		if row.Size.Y.Offset ~= targetHeight then row.Size = UDim2.new(1, -6, 0, targetHeight) end
 		for i, button in buttonRefs do
 			if narrow then
 				button.AnchorPoint = Vector2.new(0, 1)
-                local rowIndex = math.floor((i - 1) / buttonColumns)
-                local columnIndex = (i - 1) % buttonColumns
-                button.Position = UDim2.new(columnIndex / buttonColumns, 5, 1, -5 - (buttonRows - rowIndex - 1) * 60)
-                button.Size = UDim2.new(1 / buttonColumns, -10, 0, 54)
+				local rowIndex = math.floor((i - 1) / buttonColumns)
+				local columnIndex = (i - 1) % buttonColumns
+				-- 마지막 줄의 남은 공간은 실제 버튼 수로 균등 분배한다.
+				local columnsInRow = math.min(buttonColumns, btnCount - rowIndex * buttonColumns)
+				button.Position = UDim2.new(columnIndex / columnsInRow, 5, 1, -5 - (buttonRows - rowIndex - 1) * 60)
+				button.Size = UDim2.new(1 / columnsInRow, -10, 0, 54)
 			else
 				button.AnchorPoint = Vector2.new(1, 0.5)
-				button.Position = UDim2.new(1, -6 - (btnCount - i) * 112, 0.5, 0)
+				button.Position = UDim2.new(1, -6 - (btnCount - i) * 112, 0, bodyHeight / 2)
 				button.Size = UDim2.fromOffset(104, 54)
 			end
 		end
 		if rowIcon then
-			rowIcon.Position = if stackIcon then UDim2.new(0.5, -rowIcon.Size.X.Offset / 2, 0, 8)
+			rowIcon.Position = if stackIcon then UDim2.new(0.5, -iconWidth / 2, 0, 8)
 				elseif narrow then UDim2.fromOffset(8, 8)
-				else UDim2.new(0, 8, 0.5, -rowIcon.Size.Y.Offset / 2)
+				else UDim2.fromOffset(8, (bodyHeight - rowIcon.Size.Y.Offset) / 2)
 		end
 	end
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitRow)
