@@ -229,12 +229,31 @@ def report(rid, out, pr, merged=None, tag=None):
                         "--html", os.path.join(ROOT, ".studio", "SUMMARY.html")], capture_output=True, text=True, cwd=ROOT, timeout=600)
     except Exception as e:
         print("장부 갱신 실패:", e)
+    tables = auto_tables(md, out)
     if pr and os.path.exists(md):
         body = open(md, encoding="utf-8").read()
         head = body.split("## 단계 출력")[0][:6000]
-        msg = f"### 🎬 Studio 확인 (실행 {rid})\n\n{image_md}{head}\n\n사진·전체 보고서: https://github.com/{REPO}/actions/runs/{rid}\n"
+        msg = f"### 🎬 Studio 확인 (실행 {rid})\n\n{image_md}{head}\n\n{tables[:5000]}\n\n사진·전체 보고서: https://github.com/{REPO}/actions/runs/{rid}\n"
         sh(["gh", "api", f"repos/{REPO}/issues/{pr}/comments", "-f", f"body={msg}"], check=False)
     return rep.returncode
+
+
+def auto_tables(md, out):
+    """(v9) 보고서에 배·몹·모델 줄이 있으면 점검표를 자동으로 만들어 붙인다."""
+    if not os.path.exists(md):
+        return ""
+    text = open(md, encoding="utf-8").read()
+    parts = []
+    for marker, tool, name in (("SHIPS ", "ship_mob_table.py", "SHIP_MOB.md"), ("RIGS ", "ship_mob_table.py", "SHIP_MOB.md"),
+                               ("MOBTRACE ", "ship_mob_table.py", "SHIP_MOB.md"), ("MODELS ", "model_table.py", "MODELS.md")):
+        dest = os.path.join(out, name)
+        if marker in text and os.path.exists(os.path.join(HERE, tool)) and not os.path.exists(dest):
+            r = subprocess.run([sys.executable, os.path.join(HERE, tool), md, "--md", dest], capture_output=True, text=True, cwd=ROOT)
+            if os.path.exists(dest):
+                parts.append(open(dest, encoding="utf-8").read())
+            elif r.stderr:
+                print(f"{tool} 실패:", r.stderr[-300:])
+    return "\n".join(parts)
 
 
 # ── 6. 정리 ──────────────────────────────────────────────────────────
@@ -290,10 +309,34 @@ def main(argv):
         print(f"우편함 {len(items)}건")
         return 0
     if a.get("drain"):
-        items = inbox_load()
-        if not items:
-            print("우편함 비어 있음")
+        # (v9) 처리는 한 번에 하나만: 둘이 동시에 돌면 같은 Studio 자리를 두고 서로 취소시킨다(실제로 겪음)
+        import fcntl
+        os.makedirs(os.path.dirname(INBOX), exist_ok=True)
+        lock = open(os.path.join(os.path.dirname(INBOX), "drain.lock"), "w")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            print("다른 처리가 이미 돌고 있음 → 우편함에 남겨 두면 그쪽이 이어서 처리")
             return 0
+        code = 0
+        rounds = 0
+        while rounds < 5:
+            items = inbox_load()
+            if not items:
+                if rounds == 0:
+                    print("우편함 비어 있음")
+                break
+            rounds += 1
+            code |= drain_once(items)
+        return code
+    if not a["script"]:
+        print(__doc__)
+        return 2
+    return run_batch(a)
+
+
+def drain_once(items):
+    if True:
         inbox_save([])
         groups = {}
         for it in items:
@@ -306,9 +349,9 @@ def main(argv):
             print(f"== 묶음 {ref}: {len(g['scripts'])}개")
             code |= main(sub)
         return code
-    if not a["script"]:
-        print(__doc__)
-        return 2
+
+
+def run_batch(a):
     merged = merge_scripts(a["script"])
     h = batch_hash(merged)
     if a.get("plan"):

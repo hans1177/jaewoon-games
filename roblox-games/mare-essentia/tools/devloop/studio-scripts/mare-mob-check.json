@@ -39,7 +39,62 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).rigs() end) return if ok then r else 'RIGS error '..tostring(r)"
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',1,'rigs') end) return if ok then r else 'PAGE rigs error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',2)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',3)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',4)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',5)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',6)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',7)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',8)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',9)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',10)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',11)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',12)"
  },
  {
   "type": "luau",
@@ -64,7 +119,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('FieldScene') local ch=game.Players.LocalPlayer.Character local me=ch and ch:FindFirstChild('HumanoidRootPart') local best,bd=nil,1e9 for _,m in ipairs(f and f:GetChildren() or {}) do if m:IsA('Model') and m.Name=='FieldEnemy' then local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+cf.LookVector*far+Vector3.new(far*0.4,size.Y*0.3,0),cf.Position)) return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)"
+  "code": "local f=workspace:FindFirstChild('FieldScene') local ch=game.Players.LocalPlayer.Character local me=ch and ch:FindFirstChild('HumanoidRootPart') local best,bd=nil,1e9 for _,m in ipairs(f and f:GetChildren() or {}) do if m:IsA('Model') and m.Name=='FieldEnemy' then local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) local away=me and (cf.Position-me.Position)*Vector3.new(1,0,1) or cf.LookVector local dir=away.Magnitude>0.1 and away.Unit or Vector3.new(0,0,1) local side=Vector3.new(-dir.Z,0,dir.X) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+dir*far+side*far*0.35+Vector3.new(0,size.Y*0.3,0),cf.Position)) return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)"
  },
  {
   "type": "wait",
@@ -87,7 +142,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('FieldScene') local ch=game.Players.LocalPlayer.Character local me=ch and ch:FindFirstChild('HumanoidRootPart') local best,bd=nil,1e9 for _,m in ipairs(f and f:GetChildren() or {}) do if m:IsA('Model') and m.Name=='FieldEnemy' then local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+cf.LookVector*far+Vector3.new(far*0.4,size.Y*0.3,0),cf.Position)) return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)"
+  "code": "local f=workspace:FindFirstChild('FieldScene') local ch=game.Players.LocalPlayer.Character local me=ch and ch:FindFirstChild('HumanoidRootPart') local best,bd=nil,1e9 for _,m in ipairs(f and f:GetChildren() or {}) do if m:IsA('Model') and m.Name=='FieldEnemy' then local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) local away=me and (cf.Position-me.Position)*Vector3.new(1,0,1) or cf.LookVector local dir=away.Magnitude>0.1 and away.Unit or Vector3.new(0,0,1) local side=Vector3.new(-dir.Z,0,dir.X) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+dir*far+side*far*0.35+Vector3.new(0,size.Y*0.3,0),cf.Position)) return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)"
  },
  {
   "type": "capture",
@@ -106,7 +161,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('FieldScene') local ch=game.Players.LocalPlayer.Character local me=ch and ch:FindFirstChild('HumanoidRootPart') local best,bd=nil,1e9 for _,m in ipairs(f and f:GetChildren() or {}) do if m:IsA('Model') and m.Name=='FieldEnemy' then local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+cf.LookVector*far+Vector3.new(far*0.4,size.Y*0.3,0),cf.Position)) return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)"
+  "code": "local f=workspace:FindFirstChild('FieldScene') local ch=game.Players.LocalPlayer.Character local me=ch and ch:FindFirstChild('HumanoidRootPart') local best,bd=nil,1e9 for _,m in ipairs(f and f:GetChildren() or {}) do if m:IsA('Model') and m.Name=='FieldEnemy' then local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) local away=me and (cf.Position-me.Position)*Vector3.new(1,0,1) or cf.LookVector local dir=away.Magnitude>0.1 and away.Unit or Vector3.new(0,0,1) local side=Vector3.new(-dir.Z,0,dir.X) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+dir*far+side*far*0.35+Vector3.new(0,size.Y*0.3,0),cf.Position)) return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)"
  },
  {
   "type": "capture",

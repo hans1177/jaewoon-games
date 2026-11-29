@@ -14,6 +14,7 @@
 종료 코드: 0 모두 합침 · 1 일부 남음
 """
 import json
+import re
 import subprocess
 import sys
 import time
@@ -60,6 +61,35 @@ def studio_drain():
     print("Studio 확인:", "\n".join((r.stdout + r.stderr).strip().splitlines()[-6:]))
 
 
+def failure_reason(repo, sha, names):
+    """(v9) 떨어진 검사의 실패 단계와 오류 줄을 바로 보여 준다(로그를 따로 뒤지지 않게)."""
+    out = []
+    _, j = gh(f"repos/{repo}/commits/{sha}/check-runs?per_page=100")
+    for c in j.get("check_runs", []):
+        if c["name"] not in names:
+            continue
+        m = re.search(r"/runs/(\d+)", c.get("details_url") or "")
+        if not m:
+            continue
+        log = subprocess.run(["gh", "run", "view", m.group(1), "-R", repo, "--log-failed"], capture_output=True, text=True).stdout
+        steps, errs = [], []
+        for line in log.splitlines():
+            parts = line.split("\t")
+            if len(parts) >= 3 and parts[1] not in steps and parts[1] != "UNKNOWN STEP":
+                steps.append(parts[1])
+            raw = parts[-1]
+            if "\x1b[36;1m" in raw:  # 실행 전에 찍히는 스크립트 본문(파란 글씨)은 오류가 아니다
+                continue
+            body = re.sub(r"\x1b\[[0-9;]*m", "", raw)
+            body = re.sub(r"^\S+Z ", "", body).strip()
+            if re.search(r"(##\[error\]|❌|Error|error:|FAIL|not ok|실패|Traceback|Assertion)", body):
+                errs.append(body.replace("##[error]", "")[:200])
+        errs = errs[-6:]  # 끝쪽이 진짜 원인
+        out.append(f"[{c['name']}] 단계: {', '.join(steps[-2:]) or '?'}")
+        out += [f"  {e}" for e in errs]
+    return out
+
+
 def main(argv):
     repo = arg(argv, "--repo", "hans1177/jaewoon-games")
     names = arg(argv, "--checks", "gates,qa,discover-and-verify").split(",")
@@ -72,6 +102,8 @@ def main(argv):
         return 2
     left = list(prs)
     updated = set()
+    dirty_seen = {}
+    missing_since = {}
     while left and time.time() < deadline:
         n = left[0]
         _, pr = gh(f"repos/{repo}/pulls/{n}")
@@ -81,7 +113,16 @@ def main(argv):
             continue
         ms = pr.get("mergeable_state")
         sha = pr["head"]["sha"]
+        if ms in (None, "unknown"):
+            # GitHub 이 아직 계산 중 → 잠깐 기다린다
+            time.sleep(15)
+            continue
         if ms == "dirty":
+            # (v9) 방금 올린 직후엔 옛 상태(dirty)가 남아 있을 수 있어 두 번 더 확인한 뒤 건너뛴다
+            if dirty_seen.get(n, 0) < 2:
+                dirty_seen[n] = dirty_seen.get(n, 0) + 1
+                time.sleep(30)
+                continue
             print(f"{n} 충돌 → 건너뜀(고친 뒤 다시 넣기)")
             left.pop(0)
             continue
@@ -95,11 +136,21 @@ def main(argv):
         states = set(got.values())
         if any(s in ("failure", "cancelled", "timed_out") for s in states):
             print(f"{n} 검사 실패 {got} → 건너뜀")
+            for line in failure_reason(repo, sha, [k for k, v in got.items() if v in ("failure", "timed_out")]):
+                print("   ", line)
             left.pop(0)
             continue
-        if len(got) < len(names) or any(s in ("queued", "in_progress", "pending", None) for s in states):
+        if any(s in ("queued", "in_progress", "pending", None) for s in states):
             time.sleep(60)
             continue
+        if len(got) < len(names):
+            # (v9) 경로 조건으로 아예 안 도는 검사(예: tools 만 바꾸면 gates 없음)를 영원히 기다리지 않는다:
+            # 나머지가 다 끝나고 10분 지나도 안 생기면 '해당 없음'으로 본다
+            since = missing_since.setdefault((n, sha), time.time())
+            if time.time() - since < 600:
+                time.sleep(60)
+                continue
+            print(f"{n} 안 도는 검사 {sorted(set(names) - set(got))} → 해당 없음으로 보고 진행")
         code, res = gh(f"repos/{repo}/pulls/{n}/merge", "PUT", {"merge_method": "squash", "sha": sha})
         if res.get("merged"):
             print(f"{n} 합침")

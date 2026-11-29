@@ -86,6 +86,8 @@ def main(argv):
             ok &= run(f"local 여유 {os.path.basename(f)}", [sys.executable, budget, "check", f, "--min", "3"], env=env)
     ok &= run("코드 함정(바뀐 줄)", [sys.executable, os.path.join(HERE, "luau_pitfalls.py"), "--diff", base])
     ok &= run("화면 글자", [sys.executable, os.path.join(HERE, "text_check.py")])
+    # (v9) Studio 스크립트의 바이트 자르기(string.sub(글,1,N)) → 한글 깨짐 → Studio 도구 응답 망가짐(시간 초과)
+    ok &= run("Studio 스크립트 한글 자르기", [sys.executable, os.path.join(HERE, "studio_utf8_cut.py"), "--check"])
     ok &= run("새 실패만(qa)", [sys.executable, os.path.join(HERE, "qa_new_failures.py"), "qa/mare-*.test.mjs", "qa/vibe-*.test.mjs"])
     # --full 이면 CI 의 run.sh 단계까지 그대로 돈다(따로 run.sh 를 또 돌리지 않는다)
     ok &= ci_steps("--full" in argv, env)

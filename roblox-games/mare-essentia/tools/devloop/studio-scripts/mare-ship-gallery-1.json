@@ -16,7 +16,92 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ships(60) end) return if ok then r else 'SHIPS error '..tostring(r)"
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',1,'ships', 60) end) return if ok then r else 'PAGE ships error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',2)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',3)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',4)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',5)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',6)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',7)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',8)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',9)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',10)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',11)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',12)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',13)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',14)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',15)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',16)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',17)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',18)"
  },
  {
   "type": "luau",
