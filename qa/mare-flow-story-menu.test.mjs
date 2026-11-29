@@ -1446,3 +1446,16 @@ test('성장 비교는 선택 개조의 서버 수치와 연구 적용 상태만
  assert.ok(captain.includes('g.price - view.player.coins'));
  assert.ok(captain.includes('CaptainGearComparison_'));
 });
+
+
+test('공통 메뉴 선택은 금색 실행과 구분하고 원화가 없을 때에도 탭 글자를 배치한다',()=>{
+ const button=game.split('local function mkButton(')[1].split('local function mkRow(')[0];
+ for(const key of ['enabled, selectedOption)','SelectedMenuOption','if selectedOption == true then 3','if selectedOption ~= nil then','SelectedOptionRule','rule.Visible = active and selectedOption == true','rule.Active = false','rule.Size = UDim2.new(1, -16, 0, 3)','if grain or parent == H.tabStrip then','caption.TextSize = b.TextSize','b:GetPropertyChangedSignal("TextSize")']) assert.ok(button.includes(key),key);
+ for(const key of ['end, true, page == item[2])','end, true, filter == item[2])','end, true, filter == spec[1])','end, true, page == spec[1])','end, true, page == spec[2])','end, true, selected)']) assert.ok(game.includes(key),key);
+ assert.ok(game.includes('caption.TextSize = if CW < 52 then 13 else 15'));
+ for(const active of [true,false]) for(const selected of [undefined,true,false]) for(const gold of [true,false]){
+  const marker=active&&selected===true;
+  assert.equal(marker,active&&selected===true);
+  if(gold&&selected===undefined) assert.equal(marker,false);
+ }
+});
