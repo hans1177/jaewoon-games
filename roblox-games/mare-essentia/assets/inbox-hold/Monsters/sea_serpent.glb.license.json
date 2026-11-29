@@ -1,0 +1,57 @@
+{
+  "license": "CC0-1.0",
+  "author": "Mesh2Motion contributors",
+  "source": "https://github.com/Mesh2Motion/mesh2motion-app/blob/2609e0345371763c4c390f751d79021285da04b1/static/assets/snake/model.glb",
+  "licenseSource": "https://github.com/Mesh2Motion/mesh2motion-app/blob/2609e0345371763c4c390f751d79021285da04b1/README.md#licenses",
+  "sourceSha256": "265ee01b665e21650ede581659fda432b7827ba59454cbac6975c2169f984091",
+  "pinnedBlobSha": "4b44c32c306b963aeac6de64de26ffa715d51c35",
+  "commercialUseAllowed": true,
+  "derivedSha256": "6c335fa80768f76a805dce636c356f4011f902a6cfdacb20b44187bde2640e9b",
+  "bytes": 326616,
+  "triangles": 1130,
+  "skinCount": 1,
+  "boneCount": 28,
+  "animationCount": 12,
+  "sourceFiles": [
+    {
+      "path": "model.glb",
+      "blob": "4b44c32c306b963aeac6de64de26ffa715d51c35",
+      "sha256": "265ee01b665e21650ede581659fda432b7827ba59454cbac6975c2169f984091"
+    },
+    {
+      "path": "animations/bite.glb",
+      "blob": "d787aadec81138748daf46fae89fda09f4c28127",
+      "sha256": "61e615ce18a0f3fc13bab4910c739c5790d9aa724c7d48287c345d9dd8eb7867"
+    },
+    {
+      "path": "animations/coiled.glb",
+      "blob": "75d9b17d566840b04cf46f49747b7e3bfb1f356a",
+      "sha256": "1e7817fe48b63bdb48061b5b052492d5e52d71d84cfd55d7011b992e85124552"
+    },
+    {
+      "path": "animations/death.glb",
+      "blob": "c446c4f20cf79e089ffdfc53d24699acb28728be",
+      "sha256": "0ae8e86ce8dcf7b6828fd1f44cb7364d3d2d8d2bb4135b9bad090eaf60dac7cf"
+    },
+    {
+      "path": "animations/hit.glb",
+      "blob": "a5935a62b5178110d99182adae1afe5297e91e66",
+      "sha256": "a9c8d0c14b8ca3d1eea69e4df3e05ce7fdd9c2eea97c2cddc676c4ee07967e4f"
+    },
+    {
+      "path": "animations/idle.glb",
+      "blob": "862bc6fadf0ffcedff5c8ec20cd6a8552cd3c8af",
+      "sha256": "3f7f6343ec1232af5b364df8658c7953f990f7d647ec5a5ae919ce42d1157d2d"
+    },
+    {
+      "path": "animations/sidewinding.glb",
+      "blob": "ec315f60dfe5f246cd44b3156afdf67d9f19f479",
+      "sha256": "66aac3bac4e6d57c6f6d8d9b70bf89fafea6008467259a5fdf9634e8336d5459"
+    }
+  ],
+  "modification": "Source mesh, skin, weights, texture preserved; renamed existing chain; 6 existing clips and 6 authored clips. Original head-first hierarchy and material/texture not yet approved.",
+  "registration": "PENDING_RIG_VISUAL_TEXTURE_REVIEW",
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "robloxPublishedVerified": false
+}
