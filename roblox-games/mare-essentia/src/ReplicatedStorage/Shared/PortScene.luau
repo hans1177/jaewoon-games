@@ -2118,7 +2118,7 @@ local function residentBubble(w, show: boolean, now: number)
 	local nextRow = w.lifeRows and ResidentLife.nextOf(w.lifeRows, hour)
 	local event = w.lifeEvent and ResidentLife.EVENT_TEXT[w.lifeEvent]
 	local text = string.format("<b>%s</b> <font color=\"#e2b65c\">%s</font>  <font size=\"10\" color=\"#bba588\">%s · %s</font>%s\n%s\n%s %s %s %s\n<font size=\"11\" color=\"#c9b48f\">다음: %s</font>\n<font size=\"11\" color=\"#d9c7a5\">오늘 목표: %s %d%%</font>",
-		life.name, RESIDENT_JOB_KO[life.job] or "", life.traitText, life.family or "",
+		life.name, life.subName or RESIDENT_JOB_KO[life.job] or "", life.traitText, life.family or "",
 		if event then "  <font color=\"#ff9f6a\">" .. event .. "</font>" else "",
 		ResidentLife.describe(life, routine, kind, needs, w.lifeRow),
 		needBar("🍞", needs.hunger), needBar("⚡", needs.energy), needBar("💬", needs.social), needBar("🎭", needs.fun),
@@ -2130,6 +2130,126 @@ local function residentBubble(w, show: boolean, now: number)
 		if label then label.Text = text end
 		w.model:SetAttribute("ResidentBubbleText", text)
 	end
+end
+
+-- [활동 소품 · 2026-11-29 오너: "모션 디테일 살려, 관절 액션 자연스럽게, 악세사리도 오브젝트 제대로 연결"]
+-- 지금 하는 동작에 맞는 등록 소품을 실제 손·몸 관절에 붙인다(망치질=망치, 읽기=책, 마시기=잔, 순찰=창 …).
+-- 사람마다 소품 선반(최대 4개)을 두고 처음 쓸 때만 만들며, 바꿀 때는 투명도만 바꾼다(모바일 부담 최소).
+-- 등록된 모델만 쓴다(직접 만든 도형 없음). 모델이 없으면 조용히 건너뛴다.
+local GRIP = CFrame.new(0, -0.35, -0.18)
+local ACTIVITY_PROP = {
+	hammer = { "Relics", "hammer", "RightHand", 1.0, CFrame.new(0, -0.45, -0.15) * CFrame.Angles(0, 0, math.rad(80)) },
+	forge = { "Relics", "hammer", "RightHand", 1.0, CFrame.new(0, -0.45, -0.15) * CFrame.Angles(0, 0, math.rad(80)) },
+	saw = { "Relics", "saw", "RightHand", 1.4, GRIP * CFrame.Angles(math.rad(90), 0, 0) },
+	plane_wood = { "Relics", "handplane", "RightHand", 0.75, GRIP },
+	carve = { "Relics", "chisel", "RightHand", 0.6, GRIP * CFrame.Angles(math.rad(90), 0, 0) },
+	read = { "Relics", "journal-open", "LeftHand", 0.85, CFrame.new(0.15, -0.25, -0.35) * CFrame.Angles(math.rad(-60), 0, 0) },
+	teach = { "Relics", "journal-open", "LeftHand", 0.85, CFrame.new(0.15, -0.25, -0.35) * CFrame.Angles(math.rad(-60), 0, 0) },
+	write = { "Relics", "journal-open", "LeftHand", 0.85, CFrame.new(0.15, -0.25, -0.35) * CFrame.Angles(math.rad(-60), 0, 0) },
+	ledger = { "Relics", "journal-closed", "LeftHand", 0.75, GRIP },
+	seal = { "Relics", "journal-closed", "LeftHand", 0.75, GRIP },
+	chart = { "Relics", "map", "LeftHand", 1.0, CFrame.new(0.2, -0.3, -0.4) * CFrame.Angles(math.rad(-70), 0, 0) },
+	check_compass = { "Relics", "compass-base", "RightHand", 0.5, GRIP },
+	measure = { "Relics", "drafting-compass", "RightHand", 0.6, GRIP },
+	inspect = { "Relics", "magnifying-glass", "RightHand", 0.6, GRIP },
+	count = { "Relics", "coin", "RightHand", 0.3, GRIP },
+	drink = { "Cargo", "mug", "RightHand", 0.45, CFrame.new(0, -0.2, -0.25) },
+	taste = { "Cargo", "bread", "RightHand", 0.5, GRIP },
+	serve = { "Cargo", "plate", "RightHand", 0.75, CFrame.new(0, -0.25, -0.35) },
+	water = { "Cargo", "bucket", "RightHand", 0.9, CFrame.new(0, -0.6, -0.1) },
+	stir = { "Cargo", "bowl", "LeftHand", 0.6, CFrame.new(0, -0.25, -0.3) },
+	knead = { "Cargo", "food-flour", "LeftHand", 0.6, CFrame.new(0, -0.3, -0.35) },
+	net = { "Naval", "fishing-net", "UpperTorso", 0.85, CFrame.new(0, -0.4, -0.9) },
+	mend_net = { "Naval", "fishing-net", "UpperTorso", 0.85, CFrame.new(0, -0.4, -0.9) },
+	hoe = { "Naval", "tool-shovel", "RightHand", 1.5, CFrame.new(0, -0.8, -0.3) * CFrame.Angles(math.rad(80), 0, 0) },
+	harvest = { "Naval", "tool-shovel", "RightHand", 1.5, CFrame.new(0, -0.8, -0.3) * CFrame.Angles(math.rad(80), 0, 0) },
+	sow = { "Cargo", "bag", "LeftHand", 0.6, CFrame.new(0, -0.35, -0.2) },
+	haul_rope = { "Relics", "rope-bundle-a", "RightHand", 0.7, GRIP },
+	knot = { "Relics", "rope-bundle-b", "RightHand", 0.6, GRIP },
+	patrol = { "Relics", "weapon-spear", "RightHand", 2.3, CFrame.new(0, -0.2, -0.1) * CFrame.Angles(math.rad(-8), 0, 0) },
+	watch = { "Relics", "weapon-spear", "RightHand", 2.3, CFrame.new(0, -0.2, -0.1) * CFrame.Angles(math.rad(-8), 0, 0) },
+	drill = { "Relics", "weapon-flintlock-musket", "RightHand", 1.6, CFrame.new(0, -0.3, -0.15) * CFrame.Angles(math.rad(-80), 0, 0) },
+	scan_horizon = { "Relics", "lantern", "LeftHand", 0.55, CFrame.new(0, -0.45, -0.1) },
+	weigh = { "Cargo", "pepper-mill", "RightHand", 0.4, GRIP },
+	polish = { "Cargo", "gem-small", "LeftHand", 0.3, GRIP },
+	sharpen = { "Relics", "weapon-dagger", "RightHand", 0.6, GRIP },
+	pray = nil,
+}
+local CULTURE_CUP = { britain = "cup-tea", colonial = "cup-tea", china = "cup-tea", japan = "cup-tea", korea = "cup-tea", ottoman = "cup-coffee", desert = "cup-coffee" }
+local PROP_RACK_MAX = if UserInputService.TouchEnabled then 2 else 4
+local function setActivityProp(w, kind)
+	local spec = kind and ACTIVITY_PROP[kind]
+	local asset = spec and spec[2]
+	if kind == "drink" and w.life and CULTURE_CUP[w.life.culture or ""] then asset = CULTURE_CUP[w.life.culture] end
+	local key = if spec then spec[1] .. "/" .. asset .. "@" .. spec[3] else nil
+	if w.propShown == key then return end
+	local rack = w.propRack
+	if not rack then
+		rack = { order = {} }
+		w.propRack = rack
+	end
+	local function show(held, on)
+		for _, part in held:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.Transparency = if on then (part:GetAttribute("WorkPropOriginalTransparency") or 0) else 1
+			end
+		end
+	end
+	if w.propShown and rack[w.propShown] and rack[w.propShown].Parent then show(rack[w.propShown], false) end
+	w.propShown = nil
+	if not key or not AssetIds[spec[1] .. "/" .. asset] then
+		w.model:SetAttribute("HeldProp", "")
+		return
+	end
+	local held = rack[key]
+	if not held or not held.Parent then
+		local assets = ReplicatedStorage:FindFirstChild("MareAssets")
+		local group = assets and assets:FindFirstChild(spec[1])
+		local template = group and group:FindFirstChild(asset)
+		local mount = w.model:FindFirstChild(spec[3], true)
+		if not (template and template:IsA("Model") and mount and mount:IsA("BasePart")) then return end
+		held = template:Clone()
+		local ok = pcall(function()
+			local parts = {}
+			for _, mesh in held:GetDescendants() do
+				if mesh:IsA("BasePart") then table.insert(parts, mesh) end
+			end
+			if #parts == 0 or #parts > 12 then error("NPC_PROP_PART_LIMIT") end
+			local _, bounds = held:GetBoundingBox()
+			local axis = math.max(bounds.X, bounds.Y, bounds.Z)
+			if axis < 0.01 then error("NPC_PROP_EMPTY") end
+			held:ScaleTo(held:GetScale() * (spec[4] / axis))
+			held.Name = "NpcActivityProp"
+			held.Parent = w.model
+			held:PivotTo(mount.CFrame * spec[5])
+			for _, mesh in parts do
+				mesh:SetAttribute("WorkPropOriginalTransparency", mesh.Transparency)
+				mesh.Anchored = false
+				mesh.CanCollide = false
+				mesh.CanTouch = false
+				mesh.CanQuery = false
+				mesh.Massless = true
+				-- 관절(손)이 움직이면 소품도 같이 움직인다
+				local joint = Instance.new("WeldConstraint")
+				joint.Part0, joint.Part1 = mount, mesh
+				joint.Parent = mesh
+			end
+		end)
+		if not ok then
+			held:Destroy()
+			return
+		end
+		rack[key] = held
+		table.insert(rack.order, key)
+		-- 선반이 넘치면 가장 오래 안 쓴 소품을 치운다
+		while #rack.order > PROP_RACK_MAX do
+			local old = table.remove(rack.order, 1)
+			if rack[old] then rack[old]:Destroy(); rack[old] = nil end
+		end
+	end
+	show(held, true)
+	w.propShown = key
+	w.model:SetAttribute("HeldProp", key)
 end
 
 local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
@@ -2414,8 +2534,11 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						-- [개인 생활 · 2026-11-29 오너: "주민들 심즈수준으로 모션 일거리 개인일정 디테일 강화"]
 						-- 이름·성격 두 개·오늘의 목표·요일별 일정(평일/장날/쉬는 날)·욕구(배고픔·기운·어울림·재미). 연출 전용.
 						local life = ResidentLife.profile(math.floor(math.abs(work.X * 7.13 + work.Z * 3.71)) + i * 131 + #tostring(info.portId or ""),
-							duty.job, key, fig:GetAttribute("Female") == true)
+							duty.job, key, fig:GetAttribute("Female") == true,
+							math.clamp(math.floor(tonumber(nextSim and nextSim.stage) or lvl), 1, 5))
 						this.life = life
+						-- [세부 직업 · 마을 발전도] 1단계 13가지 → 5단계 56가지(빵집·대장간 … 은행가·인쇄공·지도 제작자)
+						fig:SetAttribute("ResidentJob", life.subName or duty.job)
 						this.lifeTimes = { wake = duty.wake + shift, market = marketAt, leave = marketEnd, home = homeAt }
 						fig:SetAttribute("ResidentName", life.name)
 						fig:SetAttribute("ResidentTraits", life.traitText)
@@ -9265,8 +9388,8 @@ function PortScene.build(info, onFacility)
 					end
 					-- [근무 소품] 작업·장터·출퇴근에만 보이고 집·주점·휴식에는 숨긴다.
 					-- 시각 상태가 바뀔 때만 실제 MeshPart 투명도를 조절해 모바일 프레임당 순회를 피한다.
-					local showWorkProp = routine == "work" or routine == "trade" or routine == "market_day"
-						or (routine == "commute" and w.lastWorkRoutine == true)
+					local showWorkProp = (routine == "work" or routine == "trade" or routine == "market_day"
+						or (routine == "commute" and w.lastWorkRoutine == true)) and not w.propShown
 					if routine ~= "commute" then w.lastWorkRoutine = routine == "work" or routine == "trade" or routine == "market_day" end
 					if w.workProp and w.workProp.Parent and w.workPropVisible ~= showWorkProp then
 						w.workPropVisible = showWorkProp
@@ -9280,6 +9403,7 @@ function PortScene.build(info, onFacility)
 					if not camera or (camera.CFrame.Position - where).Magnitude < 180 then
 						if moving then
 							w.travelled = (w.travelled or 0) + delta.Magnitude
+							if w.life and w.propShown then setActivityProp(w, nil) end -- 걸을 땐 활동 소품을 내려놓는다
 							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2))
 						else
 							local roster = if w.life then ResidentLife.kindsFor(routine, w, w.lifeRow)
@@ -9313,6 +9437,7 @@ function PortScene.build(info, onFacility)
 									else (if lead then "talk" else "listen")
 							end
 							if w.lastActivity ~= kind then w.lastActivity = kind; w.model:SetAttribute("Activity", kind) end
+							if w.life then setActivityProp(w, kind) end
 							if w.lastSocialScene ~= facingPartner then
 								w.lastSocialScene = facingPartner
 								w.model:SetAttribute("SocialInteraction", if facingPartner then "market_meeting" else "none")
