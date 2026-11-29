@@ -202,3 +202,37 @@ test('대형 농지는 실제 농장 수량으로 고랑과 작물 슬롯만 갱
   assert.ok(game.includes('sceneCtl.refreshFarmland(sim)'));
   assert.ok(game.includes('math.floor(math.sqrt(math.max(0, bld.farm or 0)))'));
 });
+
+// 기존 부두 안전벽과 외형 단계는 유지하고 두 하역 구역의 화물만 개별 증감한다.
+test('부두 화물은 기존 경제와 모바일 상한으로 개별 슬롯을 갱신한다', () => {
+  for (const [name, slots, tier] of [['refreshHarborCargo', 'cargoSlots', 'growth'], ['refreshQuayCargo', 'quayCargo', 'dockGrowth']]) {
+    const start = scene.indexOf('info.' + name + ' = function(nextSim)');
+    const end = scene.indexOf('info.' + name + '(info.sim)', start);
+    assert.ok(start >= 0 && end > start, name);
+    const region = scene.slice(start, end);
+    for (const token of ['nextGrowth.tier ~= ' + tier + '.tier', 'nextSim and nextSim.buildings', 'barrelCount < 6', 'model:Destroy()', slots, 'PortWeatherInput']) assert.ok(region.includes(token), token);
+    assert.ok(game.includes('sceneCtl.' + name + '(sim)'));
+  }
+});
+
+// 기존 항만 단계의 1/2/4/8 경계와 안전벽은 같은 생성 키에서 유지한다.
+test('조선소는 선대·골조·자재 슬롯을 기존 경제로 갱신하고 축소 안전을 지킨다', () => {
+  const start = scene.indexOf('info.refreshShipyard = function(nextSim)');
+  const end = scene.indexOf('info.refreshShipyard(info.sim)', start);
+  assert.ok(start >= 0 && end > start);
+  const region = scene.slice(start, end);
+  for (const token of ['nextSim.buildings.dock', 'ramp.Size, ramp.CFrame = rampSize, rampFrame', 'shipFrames < lastFrames', 'ShipyardGrowthDeferred', 'frameSlots[i] = nil', 'storageSlots[i] = nil', 'PortWeatherInput']) assert.ok(region.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshShipyard(sim)'));
+  assert.ok(game.includes('harborVisual(5, if sim then bld else nil).tier'));
+  assert.ok(scene.includes('local endX = 22 + dockGrowth.pierLength'));
+});
+
+// 공방·창고 등 기존 경제 시설은 현재 안전한 필지 안에서만 증감한다.
+test('경제 시설의 고정 슬롯은 실제 건축량과 기존 안전 경계를 유지한다', () => {
+  const from = scene.indexOf('info.refreshCivicSites = function(nextSim)');
+  const to = scene.indexOf('info.refreshCivicSites(info.sim)', from);
+  assert.ok(from >= 0 && to > from);
+  const region = scene.slice(from, to);
+  for (const token of ['civicSlots[id]', 'slot.ground:SetAttribute("BuildEconomicCount", count)', 'table.remove(placedLots, lotIndex)', 'not reserved(x, z, hx, hz)', 'townFloor.Size.X', 'workspace:GetPartBoundsInBox', 'for _, node in nodes do node.Parent = folder end', 'CityEconomicSiteDeferred']) assert.ok(region.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshCivicSites(sim)'));
+});
