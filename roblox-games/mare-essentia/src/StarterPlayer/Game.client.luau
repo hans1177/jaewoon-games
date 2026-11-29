@@ -7196,7 +7196,7 @@ function RENDERERS.crew()
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
 			button:SetAttribute("SelectedSection", page == item[2])
-			button.TextSize = 16
+			button.TextSize = 14
 			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
 				local decoration = button:FindFirstChild(name)
 				if decoration then decoration.Visible = false end
