@@ -2462,39 +2462,110 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		end
 		info.refreshCelebration(info.celebrate)
 	end
-	-- 발전도 상승 공사: 새 단계가 열리면 바로 바뀌지 않고, 공사 기간 동안 비계·자재 더미와
-	-- 망치질·자재 나르는 일꾼이 보인다. (공사가 끝나면 클라이언트가 새 단계 장면으로 다시 짓는다)
-	if info.construction then
+	-- [공사장 부분 갱신] 공사 종류마다 고정 필지의 소품·공정 모델·작업 주민을 소유한다.
+	-- 신규 공사/종료는 해당 필지만 바꾸고 발전 단계의 실제 시가지 확장은 기존 전체 갱신에 맡긴다.
+	do
 		local sites = { Vector3.new(-40, 0, 17), Vector3.new(-40, 0, -17), Vector3.new(-74, 0, 17), Vector3.new(-74, 0, -17), Vector3.new(-100, 0, 17), Vector3.new(-100, 0, -17) }
 		local types = { "house", "workshop", "farm", "warehouse", "market", "hall" }
 		local maxSites = if game:GetService("UserInputService").TouchEnabled then 3 else 6
-		-- [실제 경제 공사] 서버가 지출·부족량을 확인한 시설만 공사장에 배치한다.
-		-- 수동 개발 단계 전환만 전달된 경우에는 기존 발전 공사장 배치를 유지한다.
-		local liveConstruction = info.sim and info.sim.construction
-		local activeSites = {}
-		if liveConstruction then
-			for index, id in types do
-				if (tonumber(liveConstruction[id]) or 0) > 0.01 then
-					table.insert(activeSites, index)
+		local constructionPlots = {}
+		local function refreshConstruction(nextConstruction, nextSim)
+			local liveConstruction = nextSim and nextSim.construction
+			if not nextConstruction and liveConstruction and liveConstruction.active then
+				nextConstruction = { to = math.min(5, lvl + 1) }
+			end
+			local activeSites = {}
+			if nextConstruction then
+				if liveConstruction then
+					for index, id in types do
+						if (tonumber(liveConstruction[id]) or 0) > 0.01 then
+							table.insert(activeSites, index)
+						end
+					end
+				end
+				if #activeSites == 0 then
+					local count = math.min(#sites, 2 * math.max(1, (nextConstruction.to or lvl + 1) - lvl) + 2)
+					for index = 1, count do table.insert(activeSites, index) end
 				end
 			end
-		end
-		if #activeSites == 0 then
-			local count = math.min(#sites, 2 * math.max(1, (info.construction.to or lvl + 1) - lvl) + 2)
-			for index = 1, count do table.insert(activeSites, index) end
-		end
-		local n = math.min(#activeSites, maxSites)
-		local constructionPlots = {}
-		-- 동일 필지의 기초·벽·지붕만 증감한다. 비계, 작업 주민, 다른 건물은 유지한다.
-		local function refreshConstruction(nextConstruction, nextSim)
-			local live = nextSim and nextSim.construction
-			if not nextConstruction and not (live and live.active) then return end
+			local wanted = {}
+			for slot = 1, math.min(#activeSites, maxSites) do
+				local i = activeSites[slot]
+				wanted[i] = true
+			end
 			local stock = nextSim and nextSim.buildings
 			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 			local changed = false
-			for _, plot in constructionPlots do
+			for i, plot in pairs(constructionPlots) do
+				if not wanted[i] then
+					for _, worker in plot.workers do
+						local index = table.find(walkers, worker)
+						if index then table.remove(walkers, index) end
+						if worker.model.Parent then worker.model:Destroy() end
+					end
+					for _, model in plot.models do if model.Parent then model:Destroy() end end
+					for _, model in plot.props do if model.Parent then model:Destroy() end end
+					plot.mark:Destroy()
+					constructionPlots[i] = nil
+					changed = true
+				end
+			end
+			for slot = 1, math.min(#activeSites, maxSites) do
+				local i = activeSites[slot]
+				if not constructionPlots[i] then
+						local at = sites[i]
+						local zs = if at.Z > 0 then 1 else -1
+						local props = {}
+						for _, spec in {
+							{ "Terrain", "wood-structure", at, 10 },
+							{ "Terrain", "wood-support", at + Vector3.new(6, 0, 0), 7 },
+							{ "Terrain", "log-stack", at + Vector3.new(-6, 0, zs * 2), 4 },
+							{ "Cargo", "wood-planks-stack-small", at + Vector3.new(-3, 0, -zs * 5), 2.8 },
+							{ "Town", "cart", at + Vector3.new(9, 0, -zs * 5), 4 },
+							{ "Town", "workbench-anvil", at + Vector3.new(-9, 0, -zs * 3), 3 },
+						} do
+							local model = importedModel(folder, spec[1], spec[2], spec[3], spec[4], false)
+							if model then table.insert(props, model) end
+						end
+						-- [실제 공사 단계] 현재 경제의 건설 부족분 대비 이미 건축된 비율로 기초→벽→지붕을 표시한다.
+						-- 원본 저장값이나 공사 완료 판정은 수정하지 않으며, 승인된 3D 건축 메시만 사용한다.
+						local buildingType = types[i]
+						local mark = part(folder, Vector3.new(1, 1, 1), CFrame.new(at + Vector3.new(0, 0, 0)), Color3.new(1, 1, 1))
+						mark:SetAttribute("ConstructionPhase", 0)
+						mark:SetAttribute("ConstructionWork", buildingType)
+						-- [건축 필지] 경제 엔진의 기존 공사 상태를 읽는 표시 전용 값. 추후 직접 건축과 동일 키를 사용한다.
+						mark.Name = "ConstructionPlot_" .. buildingType
+						mark:SetAttribute("BuildPlotId", info.portId .. ":construction:" .. buildingType)
+						mark:SetAttribute("BuildType", buildingType)
+						mark:SetAttribute("BuildPhase", 0)
+						mark:SetAttribute("BuildState", "constructing")
+						mark:SetAttribute("BuildTier", lvl)
+						mark:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+						-- 기존 공정 모델·좌표·등장 지연 그대로 사용.
+						local plot = { kind = buildingType, mark = mark, models = {}, props = props, workers = {}, specs = {
+							{ asset = "floor_base", position = at, size = 13, delay = 0.14 },
+							{ asset = "kenney_wood_wall_01", position = at + Vector3.new(0, 0, zs * 4), size = 12, delay = 0.85 },
+							{ asset = "kenney_roof_straight_red_01", position = at + Vector3.new(0, 7, zs * 4), size = 13, delay = 1.55 },
+						} }
+						constructionPlots[i] = plot
+						mark.Transparency = 1
+						mark.CanCollide = false
+						sign(folder, mark, "🚧 공사 중", Color3.fromRGB(200, 120, 30), 9)
+						local firstWorker = #walkers + 1
+						for k = 1, 3 do
+							local wp = at + Vector3.new(-3 + k * 3, 0, -zs * 3.2)
+							stay(wp, at + Vector3.new(0, 0, 0), if k == 2 then "stoop" else "hammer", { role = "Barbarian", hat = "cap" })
+						end
+						path(at + Vector3.new(-8, 0, -zs * 8), at + Vector3.new(10, 0, -zs * 8), "carry", 1.7, { role = "Barbarian", hat = "cap" })
+						for worker = firstWorker, #walkers do
+							table.insert(plot.workers, walkers[worker])
+						end
+						plot.needsAudit = true
+					changed = true
+				end
+				local plot = constructionPlots[i]
 				local builtCount = tonumber(stock and stock[plot.kind]) or 0
-				local unfinished = tonumber(live and live[plot.kind]) or 0
+				local unfinished = tonumber(liveConstruction and liveConstruction[plot.kind]) or 0
 				local progress = tonumber(nextConstruction and nextConstruction.progress)
 				if progress == nil and unfinished > 0 then progress = builtCount / (builtCount + unfinished) end
 				local phase = math.clamp(math.floor(math.clamp(progress or 0, 0, 1) * 3 + 0.001), 0, 3)
@@ -2525,56 +2596,25 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					end
 					plot.mark:SetAttribute("ConstructionPlacedPhase", placed)
 				end
-				local spending = tonumber(live and live.spending) or 0
+				local spending = tonumber(liveConstruction and liveConstruction.spending) or 0
 				if plot.mark:GetAttribute("EconomicConstructionSpending") ~= spending then
 					plot.mark:SetAttribute("EconomicConstructionSpending", spending)
 				end
 				if plot.mark:GetAttribute("EconomicConstructionNeed") ~= unfinished then
 					plot.mark:SetAttribute("EconomicConstructionNeed", unfinished)
 				end
+				if plot.needsAudit and info.auditResidents then
+					local ok, err = info.auditResidents(plot.workers)
+					if not ok then error(err) end
+					plot.needsAudit = false
+				end
 			end
+			folder:SetAttribute("PortConstructionActivePlots", math.min(#activeSites, maxSites))
 			if changed then folder:SetAttribute("PortWeatherInput", nil) end
 		end
-		for slot = 1, n do
-			local i = activeSites[slot]
-			local at = sites[i]
-			local zs = if at.Z > 0 then 1 else -1
-			importedModel(folder, "Terrain", "wood-structure", at, 10, false)
-			importedModel(folder, "Terrain", "wood-support", at + Vector3.new(6, 0, 0), 7, false)
-			importedModel(folder, "Terrain", "log-stack", at + Vector3.new(-6, 0, zs * 2), 4, false)
-			importedModel(folder, "Cargo", "wood-planks-stack-small", at + Vector3.new(-3, 0, -zs * 5), 2.8, false)
-			importedModel(folder, "Town", "cart", at + Vector3.new(9, 0, -zs * 5), 4, false)
-			importedModel(folder, "Town", "workbench-anvil", at + Vector3.new(-9, 0, -zs * 3), 3, false)
-			-- [실제 공사 단계] 현재 경제의 건설 부족분 대비 이미 건축된 비율로 기초→벽→지붕을 표시한다.
-			-- 원본 저장값이나 공사 완료 판정은 수정하지 않으며, 승인된 3D 건축 메시만 사용한다.
-			local buildingType = types[i]
-			local mark = part(folder, Vector3.new(1, 1, 1), CFrame.new(at + Vector3.new(0, 0, 0)), Color3.new(1, 1, 1))
-			mark:SetAttribute("ConstructionPhase", 0)
-			mark:SetAttribute("ConstructionWork", buildingType)
-			-- [건축 필지] 경제 엔진의 기존 공사 상태를 읽는 표시 전용 값. 추후 직접 건축과 동일 키를 사용한다.
-			mark.Name = "ConstructionPlot_" .. buildingType
-			mark:SetAttribute("BuildPlotId", info.portId .. ":construction:" .. buildingType)
-			mark:SetAttribute("BuildType", buildingType)
-			mark:SetAttribute("BuildPhase", 0)
-			mark:SetAttribute("BuildState", "constructing")
-			mark:SetAttribute("BuildTier", lvl)
-			mark:SetAttribute("BuildAuthority", "VISUAL_ONLY")
-			-- 기존 공정 모델·좌표·등장 지연 그대로 사용.
-			table.insert(constructionPlots, { kind = buildingType, mark = mark, models = {}, specs = {
-				{ asset = "floor_base", position = at, size = 13, delay = 0.14 },
-				{ asset = "kenney_wood_wall_01", position = at + Vector3.new(0, 0, zs * 4), size = 12, delay = 0.85 },
-				{ asset = "kenney_roof_straight_red_01", position = at + Vector3.new(0, 7, zs * 4), size = 13, delay = 1.55 },
-			} })
-			mark.Transparency = 1
-			mark.CanCollide = false
-			sign(folder, mark, "🚧 공사 중", Color3.fromRGB(200, 120, 30), 9)
-			for k = 1, 3 do
-				local wp = at + Vector3.new(-3 + k * 3, 0, -zs * 3.2)
-				stay(wp, at + Vector3.new(0, 0, 0), if k == 2 then "stoop" else "hammer", { role = "Barbarian", hat = "cap" })
-			end
-			path(at + Vector3.new(-8, 0, -zs * 8), at + Vector3.new(10, 0, -zs * 8), "carry", 1.7, { role = "Barbarian", hat = "cap" })
-		end
 		refreshConstruction(info.construction, info.sim)
+		-- 최초 장면은 기존 전체 동선 검사에서 처리하므로 개별 재검사를 예약하지 않는다.
+		for _, plot in constructionPlots do plot.needsAudit = false end
 		info.refreshConstruction = refreshConstruction
 	end
 	-- 건축: 널빤지를 쌓고 벽을 세우는 목수 (2단계부터)
