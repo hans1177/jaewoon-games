@@ -169,19 +169,25 @@ local FACILITY_CUES = {
 	war = { { "sfx_horn", 0.35 } },
 }
 local lastFacility, lastFacilityAt = nil, 0
+local facilityRevision = 0
 function Sfx.facilityCue(tabId)
-	local cues = FACILITY_CUES[tabId]
-	if not cues then
-		return
-	end
 	local now = os.clock()
 	if lastFacility == tabId and now - lastFacilityAt < 1.5 then
 		return -- 같은 시설 화면을 다시 그릴 때 소리가 반복되지 않게
 	end
 	lastFacility, lastFacilityAt = tabId, now
+	-- 빠른 메뉴 이동과 A→B→A 복귀 때 이전 방문의 예약음을 새 시설에 재생하지 않는다.
+	facilityRevision += 1
+	local revision = facilityRevision
+	local cues = FACILITY_CUES[tabId]
+	if not cues or not sfxOn then return end
 	for _, c in cues do
 		if c[3] and c[3] > 0 then
-			task.delay(c[3], Sfx.play, c[1], c[2], nil, c[4])
+			task.delay(c[3], function()
+				if facilityRevision == revision and sfxOn then
+					Sfx.play(c[1], c[2], nil, c[4])
+				end
+			end)
 		else
 			Sfx.play(c[1], c[2], nil, c[4])
 		end
