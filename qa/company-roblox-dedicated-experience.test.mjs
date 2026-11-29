@@ -3091,7 +3091,7 @@ test('강화 통합형 업로드는 기존 등록 루프와 원격 미장착 장
   assert.ok(save.includes("readRemote()!==expected"));
   const upload=source.slice(source.indexOf("registrationStatus:'UPLOAD_REQUEST_RESERVED'"));
   assert.ok(upload.indexOf('await persistRefinedLedger()')<upload.indexOf("method: 'POST'"));
-  assert.ok(upload.indexOf('UPLOAD_OPERATION_PENDING')<upload.indexOf('let assetId = null'));
+  assert.ok(upload.indexOf('UPLOAD_OPERATION_PENDING')>=0 && upload.indexOf('let assetId =')>upload.indexOf('UPLOAD_OPERATION_PENDING'));
   assert.ok(upload.indexOf('ASSET_ID_ISSUED_PERMISSION_PENDING')<upload.indexOf('pendingPermissions.push({id, assetId})'));
   assert.ok(upload.includes('REFINED_REGISTER_ASSET_ID_CONFLICT'));
   assert.ok(upload.includes("registrationStatus='REGISTERED_PRIVATE_RUNTIME_QA_PENDING'"));
