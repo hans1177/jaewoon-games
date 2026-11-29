@@ -834,6 +834,21 @@ return function(D, S)
 			end
 		end
 
+		-- [입문 과정] 기존 완료·수락·해금 기록에서만 일지 상태를 계산한다.
+		if view.quests.starter then
+			local entries = {}
+			for _, q in D.Quests.Quests do
+				if q.starterGiver then
+					local previous = q.after and D.Quests.ById[q.after]
+					local status = if state.quests.done[q.id] then "done" elseif state.quests.active[q.id] then "active" elseif S.Quest.visible(state, q) then "available" else "locked"
+					table.insert(entries, { id = q.id, name = q.name, speaker = q.speaker, summary = q.summary, giver = q.starterGiver, tab = q.starterTab,
+						status = status, previous = previous and previous.name or nil, after = q.after, amount = q.amount,
+						progress = if status == "done" then q.amount elseif status == "active" then S.Quest.progress(state, q) else 0 })
+				end
+			end
+			view.quests.starter.entries = entries
+		end
+
 		-- [세계 현장 탐험] 10대 지역별 이야기 항로의 다음 목적지와 단서 유형을 표시한다.
 		-- 서버가 기존 완료 기록과 선행 단계로 계산하므로 새로운 저장 상태는 필요하지 않다.
 		view.quests.fieldRoutes = {}

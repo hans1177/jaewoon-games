@@ -17735,6 +17735,7 @@ function RENDERERS.quest()
 		if q.auto then table.insert(autos, q) end
 	end
 	local section = H.questSection or "active"
+	if section == "starter" and not intro then section = "active" end
 	add(function()
 		local tabs = Instance.new("Frame")
 		tabs.Name = "JournalVisualSections"
@@ -17752,11 +17753,12 @@ function RENDERERS.quest()
 			{ text = "해상 전투", color = if section == "sea" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "sea"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
 			{ text = string.format("완료 %d", #view.quests.done), color = if section == "done" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "done"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
 		}
+		if intro then table.insert(specs, { text = "입문 과정", color = if section == "starter" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "starter"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end }) end
 		for i, spec in specs do
 			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true)
 			button.LayoutOrder = i
-			local key = ({ "quest", "todo", "map_pin", "battle", "reward" })[i]
-			button:SetAttribute("SelectedSection", i == (table.find({ "active", "auto", "field", "sea", "done" }, section) or 1))
+			local key = ({ "quest", "todo", "map_pin", "battle", "reward", "quest" })[i]
+			button:SetAttribute("SelectedSection", i == (table.find({ "active", "auto", "field", "sea", "done", "starter" }, section) or 1))
 			if H.hasIconArt(key) then
 				local icon = modelIcon(button, "FacilityArt", key, nil, 26, spec.text)
 				icon.Position = UDim2.new(0.5, -13, 0, 3)
@@ -17792,6 +17794,43 @@ function RENDERERS.quest()
 		return string.format("[난이도 %d/5 · %s] ", grade, GRADE[grade])
 			.. (if q.strand then "[" .. (STRAND[q.strand] or "이야기") .. "] " else "")
 			.. q.summary .. (if q.story then "\n" .. q.story else "")
+	end
+	if section == "starter" then
+		local entries = intro.entries or {}
+		local byId = {}
+		for _, q in entries do byId[q.id] = q end
+		local core = { "intro_tavern_1", "intro_tavern_2", "intro_guild_1", "intro_admiral_1", "intro_guild_2", "intro_admiral_2", "intro_yard_1", "intro_yard_2", "intro_scholar_1", "intro_scholar_2", "intro_palace_1", "intro_palace_2" }
+		local ordered = {}
+		for _, id in core do if byId[id] then table.insert(ordered, byId[id]) end end
+		for _, q in entries do if not table.find(core, q.id) then table.insert(ordered, q) end end
+		for i, q in ordered do
+			if i == 1 or i == #core + 1 then
+				add(function() return mkHeader(content, if i == 1 then "기본 항해 과정" else "선택 심화 과정") end)
+			end
+			local stateName = ({ done = "완료", active = "진행 중", available = "수락 가능", locked = "잠김" })[q.status] or ""
+			local buttons = {}
+			if q.status == "active" then
+				table.insert(buttons, { text = "목표로 이동", color = COLORS.green, onClick = function()
+					if q.id == "intro_bank_1" then H.harborPage = "finance" end
+					openTab(q.tab or "quest")
+				end })
+			elseif q.status == "available" then
+				table.insert(buttons, { text = "담당자 찾아가기", color = COLORS.gold, onClick = function()
+					local target = q.giver
+					if target == "diplomacy" and table.find(view.facilities or {}, "palace") then target = "harbor" end
+					openTab(target)
+				end })
+			end
+			local detail = tostring(q.speaker) .. " · " .. q.summary
+			if q.status == "locked" then detail ..= "\n선행 의뢰: " .. tostring(q.previous or "시작 조건 확인")
+			elseif q.status == "active" then detail ..= string.format("\n진행 %d/%d", math.min(q.progress, q.amount), q.amount) end
+			add(function()
+				local row = mkRow(content, string.format("%02d · %s · %s", i, stateName, q.name), detail, buttons, 144)
+				row.Name = "StarterCourseEntry"
+				return row
+			end)
+		end
+		return
 	end
 	if section == "active" then
 	if #view.quests.active == 0 then
