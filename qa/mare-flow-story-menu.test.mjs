@@ -264,7 +264,7 @@ test('항구·선장·동료·탐험 기능별 장부와 실제 상태 연결', 
   for (const key of ['ToggleGear','BuyGear','SetSpecialty','SetSubSpecialty']) assert.ok(captain.includes('call("' + key + '"'), key);
   assert.match(crew, /CrewSectionIndex/);
   assert.match(crew, /H\.openCabin\(\)/);
-  assert.match(crew, /call\("Station",/);
+  assert.match(crew, /H\.cabinInitialMember, H\.cabinInitialStation = fit\.id, st\.id; H\.openCabin\(\)/);
   assert.match(explore, /ExploreFilterIndex/);
   assert.match(explore, /ExploreDifficultyMeter/);
   assert.match(explore, /enabled = site\.unlocked and site\.left > 0/);
@@ -314,7 +314,7 @@ test('선장실 직책판은 실제 직책·적합 후보와 지상 지원 순�
   assert.match(cabin,/jobs\.Categories\[c\.role or ""\]/);
   assert.match(cabin,/skill\.name \.\. " " \.\. tostring\(skill\.cooldown\)/);
   assert.match(cabin,/call\("Station", \{ companionId = id, station = stationId \}\)/);
-  assert.match(cabin,/call\("AutoStations"\)/);
+  assert.match(cabin,/call\("AutoStations", \{ mode = recommendMode \}\)/);
   assert.match(cabin,/root\.ScrollingEnabled = true/);
   assert.match(cabin,/local slotColumns = if availableWidth >= 338 then 2 else 1/);
   for(const width of [320,375,568,760,1024]){
@@ -547,8 +547,10 @@ test('동료 상세 전신은 기존 모델을 사용하고 직책과 지원 기
   assert.match(crew, /currentSeats\[st\.seatId\] = st/);
   assert.match(crew, /jobs\.Skills\[id\]/);
   assert.match(crew, /source:FindFirstChildWhichIsA\("BasePart", true\)/);
-  assert.match(crew, /call\("Station",/);
-  assert.match(crew, /call\("AutoStations"\)/);
+  assert.match(crew, /H\.cabinInitialMember, H\.cabinInitialStation = fit\.id, st\.id; H\.openCabin\(\)/);
+  assert.match(crew, /H\.cabinInitialAuto = true; H\.openCabin\(\)/);
+  const cabin = game.split('function H.openCabin()')[1].split('-- [방문 단일화]')[0];
+  assert.match(cabin, /if useAuto then call\("AutoStations", \{ mode = recommendMode \}\) else call\("Station", \{ companionId = id, station = stationId \}\) end/);
 });
 
 
@@ -613,18 +615,22 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
 });
 
 
-test('의뢰 일지 다섯 기능은 폭에 맞게 줄바꿈하고 본문과 겹치지 않는다', () => {
+test('의뢰 일지 기본 다섯 기능과 입문 조건부 탭은 폭에 맞게 줄바꿈한다', () => {
   const quest = game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
   assert.ok(quest.includes('math.floor((width + 4) / 112)'));
   assert.ok(quest.includes('rows * 60 + (rows - 1) * 4'));
-  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward" }'));
+  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward", "quest" }'));
+  assert.ok(quest.includes('if intro then table.insert(specs,'));
+  assert.ok(quest.includes('math.clamp(math.floor((width + 4) / 112), 1, #specs)'));
   assert.ok(quest.includes('local ex = q.story2\n\t\t\tif expanded then'));
   assert.ok(quest.includes('string.format("진행 %d/%d", done, q.amount)'));
   for (const w of [160,240,280,320,375,480,568,832,1024]) {
-    const cols = Math.max(1, Math.min(5, Math.floor((w+4)/112)));
-    const rows = Math.ceil(5/cols);
-    assert.ok((w - 4*(cols-1))/cols >= 108);
-    assert.ok(rows*cols >= 5 && rows*60+(rows-1)*4 >= 60);
+    for (const count of [5,6]) {
+      const cols = Math.max(1, Math.min(count, Math.floor((w+4)/112)));
+      const rows = Math.ceil(count/cols);
+      assert.ok((w - 4*(cols-1))/cols >= 108);
+      assert.ok(rows*cols >= count && rows*60+(rows-1)*4 >= 60);
+    }
   }
 });
 
@@ -947,4 +953,64 @@ test('성장 메뉴는 연구 조건과 자금 부족을 분리하고 선택 글
   const cols=Math.max(1,Math.min(5,Math.floor((width+4)/112))), height=Math.ceil(5/cols)*52-4;
   for(let i=0;i<5;i++) assert.ok(width/cols-4>=44 && Math.floor(i/cols)*52+48<=height);
  }
+});
+
+
+test('선박 개조 외형은 서버 확정 상태를 공유하고 구매 전에는 복제본만 변경한다', () => {
+ const shared = name => fs.readFileSync(root+'/src/ReplicatedStorage/Shared/'+name+'.luau','utf8');
+ const ships=shared('Ships'), port=shared('PortScene'), voyage=shared('VoyageScene'), battle=shared('NavalBattle');
+ const visual=ships.split('local function applyRefitAppearance(')[1].split('-- 조선소에 진열되는 순서')[0];
+ assert.ok(visual.includes('ShipRefitAppearanceKey'));
+ assert.doesNotMatch(visual,/Color3\./,'pure ship data is independent of Roblox globals');
+ assert.ok(ships.includes('rgb: (number, number, number) -> any'));
+ assert.ok(visual.includes('ShipRefitOriginalColor'));
+ assert.ok(visual.includes('role == "cannons" and mat == "iron"'));
+ assert.ok(visual.includes('role == "hull"'));
+ assert.ok(visual.includes('if not ok or mapped then continue end'));
+ assert.ok(visual.includes('piece.MaterialVariant ~= ""'));
+ assert.doesNotMatch(visual, /Instance\.new|\.Size\s*=|\.CFrame\s*=|\.TextureID\s*=/);
+ assert.match(view,/cannonId = \(D\.Ships\.CannonById\[state\.ship\.cannon/);
+ assert.match(game,/ShipsData\.applyRefitAppearance\(model, shipRefit\.id, shipRefit\.cannonId, shipRefit\.plating, Color3\.fromRGB\)/);
+ assert.ok(game.includes('H.yardRefitPreview = { id = sh.id, cannonId = c.id'));
+ assert.ok(game.includes('selectedRefit.basePlating ~= sh.plating'));
+ assert.ok(game.includes('sceneCtl.refreshShipRefit(ship)'));
+ assert.ok(port.includes('function controls.refreshShipRefit(refit)'));
+ assert.ok(voyage.includes('info.shipRefit)'));
+ assert.ok(battle.includes('ShipDefs.applyRefitAppearance(me.model, opts.shipId'));
+});
+
+
+test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승인 V5 등록을 유지한다',()=>{
+ const producer=fs.readFileSync('tools/mare-essentia-ship-v5.py','utf8');
+ for(const id of ['culverin','demi','carronade','steam_gun']) assert.ok(producer.includes("'"+id+"':("),id);
+ assert.match(producer,/if cannon=='basic':\s*self\.beam\(\[x,y,z\+side\*\.015\*self\.B\],\[x,y,z\+side\*\.067\*self\.B\],self\.B\*\.014,'iron',8\)/);
+ assert.ok(producer.includes("self.role='armor'"));
+ assert.ok(producer.includes("self.form in ('reed','outrigger','low')"));
+ assert.ok(producer.includes("steps=12 if self.mobile else 18"));
+ assert.ok(producer.includes("self.id+'-refit-'+self.refit[0]+'-p'+str(self.refit[1])"));
+ const candidate=producer.split("if len(sys.argv)>1 and sys.argv[1]=='--refit-preview':")[1].split('  sys.exit(0)')[0];
+ assert.ok(candidate.includes('for light in (False,True)'));
+ assert.ok(candidate.includes('REFIT_MOBILE_NOT_LIGHTER'));
+ assert.ok(candidate.includes('REFIT_MOBILE_ROLE_DRIFT'));
+ assert.ok(candidate.includes("'visualQualityApproved':False"));
+ assert.ok(candidate.includes("'robloxPublishedVerified':False"));
+ // 승인 원본은 읽어서 해시를 대조할 수 있지만 등록 경로에 쓰지 못한다.
+ assert.match(candidate,/approved=Path\(__file__\)\.resolve\(\)\.parents\[1\]\/\x27roblox-games\/mare-essentia\/assets\/naval\x27/);
+ assert.ok(candidate.includes("expected=EXPECTED_SHIP_HASHES[e['id']][variant]"));
+ assert.ok(candidate.includes("hashlib.sha256(parent.read_bytes()).hexdigest()!=expected"));
+ assert.ok(candidate.includes("parent_meta.get('sourceSha256')!=expected"));
+ assert.ok(candidate.includes("hashlib.sha256(original_path.read_bytes()).hexdigest()!=expected"));
+ for(const guard of ['REFIT_PARENT_SOURCE_DRIFT','REFIT_PARENT_REPRODUCTION_DRIFT','REFIT_PARENT_ROLE_DRIFT','REFIT_MOBILE_SILHOUETTE_DRIFT']) assert.ok(candidate.includes(guard),guard);
+ assert.ok(candidate.includes("*.83:"));
+ assert.ok(candidate.includes(">.025:"));
+ assert.ok(candidate.includes("'parentSha256':expected"));
+ assert.ok(candidate.includes("'referenceComparisonVerified':True"));
+ assert.ok(candidate.includes("'derived':True"));
+ assert.ok(candidate.includes("'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles"));
+ assert.doesNotMatch(candidate,/shutil\.(?:copy|move)|(?:approved|parent)\s*\.\s*(?:write_bytes|write_text|open|unlink|rename|replace|mkdir)\s*\(|parent\.with_suffix\([^\n]+\)\.write/);
+ assert.ok(candidate.includes("p.with_suffix('.glb.license.json').write_text"));
+ assert.ok(producer.includes("if self.e['stage']==1:trim='wood'"));
+ assert.ok(producer.includes("mat=='black' and role in ('armor','cannons')"));
+ assert.ok(producer.includes('MARE_V5_SOURCE_SHA256_DRIFT'));
+ assert.ok(producer.includes('MARE_V5_EXISTING_ASSET_DRIFT'));
 });

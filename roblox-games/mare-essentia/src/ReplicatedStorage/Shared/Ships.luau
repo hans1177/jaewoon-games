@@ -311,6 +311,68 @@ local function refit(def: ShipDef, cannonId: string?, plating: number?): ShipDef
 	return out
 end
 
+-- [개조 외형] 기존 승인 V5 메시의 분리된 금속·목재 슬롯에만 소재 차이를 준다.
+-- 포신 형상과 장갑판 자체의 교체는 별도 승인 메시가 등록되기 전까지 하지 않는다.
+-- 순수 선박 데이터 모듈을 읽는 서버/테스트에서는 실행되지 않으며, 클라이언트 복제본에만 호출한다.
+local function applyRefitAppearance(model: any, shipId: string, cannonId: string?, plating: number?, rgb: (number, number, number) -> any): number
+	local cannon = CannonById[cannonId or "basic"] or CannonById.basic
+	local level = if Plating[plating or 0] then (plating or 0) else 0
+	local key = shipId .. ":" .. cannon.id .. ":" .. tostring(level)
+	if model:GetAttribute("ShipRefitAppearanceKey") == key then
+		return model:GetAttribute("ShipRefitAppearanceParts") or 0
+	end
+	local prefix = shipId:lower() .. "_"
+	local changed = 0
+	for _, piece in model:GetDescendants() do
+		if not piece:IsA("MeshPart") then continue end
+		local name = piece.Name:lower()
+		if name:sub(1, #prefix) ~= prefix and piece.Parent then name = piece.Parent.Name:lower() end
+		if name:sub(1, #prefix) ~= prefix then continue end
+		local role, mat = name:sub(#prefix + 1):match("^([%w]+)_([%w]+)$")
+		local gun = role == "cannons" and mat == "iron"
+		local trim = role == "hull" and (mat == "bronze" or mat == "iron")
+		local wood = role == "hull" and (mat == "wood" or mat == "pale")
+		if not (gun or trim or wood) or piece.TextureID ~= "" or piece.MaterialVariant ~= "" then continue end
+		local surface = piece:FindFirstChildOfClass("SurfaceAppearance")
+		-- 원본 지도와 읽기 제한 표면은 보존한다. 텍스처를 제거하거나 덮어쓰지 않는다.
+		if surface then
+			local ok, mapped = pcall(function()
+				return surface.ColorMap ~= "" or surface.NormalMap ~= "" or surface.RoughnessMap ~= "" or surface.MetalnessMap ~= ""
+			end)
+			if not ok or mapped then continue end
+		end
+		local mapped = false
+		for _, child in piece:GetChildren() do
+			if (child:IsA("Texture") or child:IsA("Decal")) and child.Texture ~= "" then mapped = true; break end
+		end
+		if mapped then continue end
+		local color: any = nil
+		if gun then
+			-- 포신 전체 배치와 포문 수는 유지한다. 현 단계는 금속 표면만 구분한다.
+			if cannon.id == "culverin" then color = rgb(102, 111, 115)
+			elseif cannon.id == "demi" then color = rgb(45, 49, 53)
+			elseif cannon.id == "carronade" then color = rgb(31, 35, 39)
+			elseif cannon.id == "steam_gun" then color = rgb(123, 105, 77) end
+		elseif trim and level == 2 then color = rgb(155, 101, 69)
+		elseif trim and level == 3 then color = rgb(57, 63, 70)
+		elseif wood and level >= 1 then color = rgb(96, 63, 41) end
+		local original = piece:GetAttribute("ShipRefitOriginalColor")
+		if color and not original then
+			original = piece.Color
+			piece:SetAttribute("ShipRefitOriginalColor", original)
+			if surface then piece:SetAttribute("ShipRefitOriginalSurfaceColor", surface.Color) end
+		end
+		if original then
+			piece.Color = color or original
+			if surface then surface.Color = color or piece:GetAttribute("ShipRefitOriginalSurfaceColor") or original end
+			if color then changed += 1 end
+		end
+	end
+	model:SetAttribute("ShipRefitAppearanceKey", key)
+	model:SetAttribute("ShipRefitAppearanceParts", changed)
+	return changed
+end
+
 -- 조선소에 진열되는 순서
 local Order = {
 	"caravel", "fluyt", "frigate", "galleon",
@@ -367,6 +429,7 @@ return {
 	CannonById = CannonById,
 	Plating = Plating,
 	refit = refit,
+	applyRefitAppearance = applyRefitAppearance,
 	saleBlock = saleBlock,
 	RegionNames = RegionNames,
 	visualOf = visualOf,

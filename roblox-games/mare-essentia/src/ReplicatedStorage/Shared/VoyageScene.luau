@@ -1080,7 +1080,7 @@ function VoyageScene.play(info)
 	fillChunksAround(ORIGIN, 25)
 
 	-- 내 배
-	local ship = info.makeShip(folder, info.shipId, ORIGIN + Vector3.new(0, 1.2, 0))
+	local ship = info.makeShip(folder, info.shipId, ORIGIN + Vector3.new(0, 1.2, 0), info.shipRefit)
 	pcall(function() ship:ScaleTo(1.7) end)
 	ship.Name = "VoyageShip"
 	local shipBase = ship:GetPivot()

@@ -93,6 +93,7 @@ return function(D, S)
 			price = def.price, baseCargo = D.Ships.Ships[state.ship.id].cargo, summary = def.summary, class = def.class, className = D.Ships.ClassNames[def.class],
 			rowed = def.rowed, fuelPerDay = def.fuelPerDay,
 			trait = def.trait, -- [현재 선박 고유 성능] 저장 변경 없이 화면에서 실제 적용률 표시
+			cannonId = (D.Ships.CannonById[state.ship.cannon or "basic"] or D.Ships.CannonById.basic).id,
 			cannonName = (D.Ships.CannonById[state.ship.cannon or "basic"] or D.Ships.CannonById.basic).name,
 			cannonBonus = (D.Ships.CannonById[state.ship.cannon or "basic"] or D.Ships.CannonById.basic).mult,
 			plating = state.ship.plating or 0,

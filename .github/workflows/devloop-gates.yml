@@ -19,12 +19,178 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   gates:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      # [선박 원본 전송] 제작기가 변경된 PR에만 기존 체크아웃의 승인 원본을 읽기 전용으로 검증·보관.
+      - name: Detect changed ship producer
+        id: ship_change
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename' > "$RUNNER_TEMP/mare-pr-files.txt"
+          if grep -Fxq 'tools/mare-essentia-ship-v5.py' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify and collect the 72 approved ship originals
+        if: steps.ship_change.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import ast, hashlib, json, os, pathlib, shutil
+          source = ast.parse(pathlib.Path('tools/mare-essentia-ship-v5.py').read_text(encoding='utf-8'))
+          assignment = next(n for n in source.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'EXPECTED_SHIP_HASHES' for t in n.targets))
+          expected = json.loads(ast.literal_eval(assignment.value.args[0]))
+          assert len(expected) == 36
+          naval = pathlib.Path('roblox-games/mare-essentia/assets/naval')
+          registry = json.loads((naval.parents[1] / 'assets-registered.json').read_text(encoding='utf-8'))['assets']
+          out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'mare-v5-originals'
+          out.mkdir(exist_ok=True)
+          manifest = []
+          for ship, variants in expected.items():
+              for variant, suffix in [('full','-v5'), ('mobile','-v5-mobile')]:
+                  stem = ship + suffix
+                  model = naval / (stem + '.glb')
+                  license_path = model.with_suffix('.glb.license.json')
+                  proof = json.loads(license_path.read_text(encoding='utf-8'))
+                  digest = hashlib.sha256(model.read_bytes()).hexdigest()
+                  entry = registry['Naval/' + stem]
+                  assert digest == variants[variant] == proof['sourceSha256'] == entry['sourceSha256'], stem
+                  assert proof['license'] == entry['license'] == 'PROJECT_ORIGINAL_ART', stem
+                  assert proof['shipBlueprintId'] == ship and proof['variant'] == variant, stem
+                  assert entry['usePermissionGranted'] is True and int(entry['assetId']) > 0, stem
+                  shutil.copy2(model, out / model.name)
+                  shutil.copy2(license_path, out / license_path.name)
+                  manifest.append({'ship': ship, 'variant': variant, 'file': model.name, 'sha256': digest})
+          assert len(manifest) == 72
+          (out / 'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+          shutil.copy2('tools/mare-essentia-ship-v5.py', out / 'mare-essentia-ship-v5.py')
+          print('MARE_APPROVED_ORIGINALS_SHA256_VERIFIED=72', flush=True)
+          PY
+      - name: Retain verified originals for local visual QA
+        if: steps.ship_change.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-v5-approved-originals
+          path: ${{ runner.temp }}/mare-v5-originals
+          if-no-files-found: error
+          retention-days: 3
+      # [미등록 CC0 재질 후보] 원본 확보와 파일 검사만 한다. 승인·등록·배포 및 모델 적용은 하지 않는다.
+      - name: Acquire and inspect missing ship material candidates
+        if: steps.ship_change.outputs.changed == 'true'
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, zipfile
+          from PIL import Image
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'mare-ship-material-candidates'
+          root.mkdir(exist_ok=True)
+          entries = [('Metal054B','iron','procedural'), ('Fabric001','sailcloth','approximation'), ('Wicker010A','fiber_reference','procedural')]
+          for asset, role, technique in entries:
+              folder = root / asset
+              folder.mkdir(exist_ok=True)
+              filename = asset + '_1K-JPG.zip'
+              url = 'https://ambientcg.com/get?file=' + filename
+              archive = folder / filename
+              subprocess.run(['curl','--fail','--location','--silent','--show-error','--proto','=https','--proto-redir','=https','--connect-timeout','10','--max-time','55','--max-filesize','30000000','--retry','1','--output',str(archive),url], check=True)
+              if not 0 < archive.stat().st_size <= 30000000:
+                  raise RuntimeError('SHIP_MATERIAL_ARCHIVE_SIZE:'+asset)
+              sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+              maps = {}
+              source_size = None
+              with zipfile.ZipFile(archive) as z:
+                  infos = z.infolist()
+                  if len(infos)>40 or sum(i.file_size for i in infos)>80000000 or z.testzip() is not None:
+                      raise RuntimeError('SHIP_MATERIAL_ARCHIVE_INVALID:'+asset)
+                  for kind in ('Color','NormalGL','Roughness','Metalness'):
+                      matches = [i for i in infos if pathlib.PurePosixPath(i.filename).name.lower()==(asset+'_1K-JPG_'+kind+'.jpg').lower()]
+                      if not matches and kind=='Metalness' and role!='iron':
+                          continue
+                      if len(matches)!=1:
+                          raise RuntimeError('SHIP_MATERIAL_MAP_MISSING:'+asset+':'+kind)
+                      data=z.read(matches[0])
+                      target=folder/(kind+'.jpg')
+                      target.write_bytes(data)
+                      with Image.open(target) as im:
+                          size = tuple(im.size)
+                          # 1K 원본은 긴 변 1024인 직사각형도 정상. 비율을 바꾸지 않는다.
+                          if im.format!='JPEG' or max(size)!=1024 or min(size)<256:
+                              raise RuntimeError('SHIP_MATERIAL_MAP_SIZE:'+asset+':'+kind+':'+str(size))
+                          if source_size is None:
+                              source_size = size
+                          if size!=source_size:
+                              raise RuntimeError('SHIP_MATERIAL_MAP_DIMENSION_MISMATCH:'+asset+':'+kind+':'+str(size))
+                          im.verify()
+                      maps[kind]={'file':target.name,'sha256':hashlib.sha256(data).hexdigest(),'resolution':list(size)}
+              manifest={'asset':asset,'intendedRole':role,'technique':technique,'provider':'ambientCG','license':'CC0-1.0','licenseUrl':'https://docs.ambientcg.com/license/','sourcePage':'https://ambientcg.com/a/'+asset,'downloadUrl':url,'archiveSha256':sha,'maps':maps,'visualQualityApproved':False,'robloxRegistrationVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+              (folder/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+              print('MARE_SHIP_MATERIAL_CANDIDATE',asset,len(maps),sha,flush=True)
+          print('MARE_SHIP_MATERIAL_SOURCE_CANDIDATES=3',flush=True)
+          PY
+      - name: Retain unregistered ship material source candidates
+        if: steps.ship_change.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-ship-material-candidates
+          path: ${{ runner.temp }}/mare-ship-material-candidates
+          if-no-files-found: error
+          retention-days: 3
+      - name: Build all 36 ship refit candidates using existing producer
+        if: steps.ship_change.outputs.changed == 'true'
+        env:
+          MARE_V5_BUILD_DIR: ${{ runner.temp }}/mare-v5-refit
+          MARE_REFIT_MATERIAL_CANDIDATES: ${{ runner.temp }}/mare-ship-material-candidates
+        run: |
+          set -euo pipefail
+          # [36척 실물 후보] 기존 V5 등록기와 동일한 6척 단위 실행으로 메모리 누적 방지.
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess, sys
+          source = 'tools/mare-essentia-ship-v5.py'
+          manifest = json.loads((pathlib.Path(os.environ['RUNNER_TEMP']) / 'mare-v5-originals' / 'manifest.json').read_text(encoding='utf-8'))
+          ids = [row['ship'] for row in manifest if row['variant'] == 'full']
+          assert len(ids) == len(set(ids)) == 36
+          for start in range(0, len(ids), 6):
+              batch = ids[start:start + 6]
+              for cannon, plating in [('basic', '0'), ('culverin', '3')]:
+                  print('MARE_REFIT_BUILD_BATCH', start // 6 + 1, cannon, plating, batch, flush=True)
+                  subprocess.run([sys.executable, source, '--refit-preview', '--cannon', cannon, '--plating', plating, *batch], check=True)
+          root = pathlib.Path(os.environ['MARE_V5_BUILD_DIR'])
+          for directory, variant in [('models', 'full'), ('models_mobile', 'mobile')]:
+              for ship in ids:
+                  for cannon, plating in [('basic', '0'), ('culverin', '3')]:
+                      model = root / directory / (ship + '-refit-' + cannon + '-p' + plating + '.glb')
+                      proof = json.loads(model.with_suffix('.glb.license.json').read_text(encoding='utf-8'))
+                      assert model.is_file() and proof['shipBlueprintId'] == ship and proof['variant'] == variant
+                      assert proof['referenceComparisonVerified'] is True and proof['visualQualityApproved'] is False
+                      if ship=='galleon':
+                          assert 'Fabric001' in proof['materialSources'] and 'Metal054B' in proof['materialSources'], (ship,variant,cannon,plating)
+                      if ship=='geobukseon':
+                          assert 'Metal054B' in proof['materialSources'] and 'Fabric001' not in proof['materialSources'], (ship,variant,cannon,plating)
+                      if ship=='nile_papyrus':
+                          assert not ({'Fabric001','Metal054B','Wicker010A'} & set(proof['materialSources'])), (ship,variant,cannon,plating)
+          print('MARE_REFIT_CANDIDATES_VERIFIED=144', flush=True)
+          PY
+      - name: Retain verified refit candidates for visual QA
+        if: steps.ship_change.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-v5-refit-candidates
+          path: |
+            ${{ runner.temp }}/mare-v5-refit/models/*-refit-*.glb
+            ${{ runner.temp }}/mare-v5-refit/models/*-refit-*.glb.license.json
+            ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb
+            ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb.license.json
+          if-no-files-found: error
+          retention-days: 3
       - name: Install Luau
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
