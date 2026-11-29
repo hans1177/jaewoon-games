@@ -10158,13 +10158,15 @@ function openYardHall()
 	scroll.BorderSizePixel = 0
 	scroll.ScrollBarThickness = 6
 	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	scroll.CanvasSize = UDim2.new()
 	scroll.Parent = root
 	local sl = Instance.new("UIListLayout")
 	sl.Padding = UDim.new(0, 8)
 	sl.SortOrder = Enum.SortOrder.LayoutOrder
 	sl.Parent = scroll
-	local lastScroll = 0
+	local buildSerial = 0
 	local zoomOpen = false
 	local page = H.yardMenuPage or "maintenance"
 
@@ -10172,7 +10174,9 @@ function openYardHall()
 		if not root.Parent or not view then
 			return
 		end
-		lastScroll = scroll.CanvasPosition.Y
+		local lastScroll = scroll.CanvasPosition.Y
+		buildSerial += 1
+		local serial = buildSerial
 		for _, c in root:GetChildren() do
 			if c ~= scroll then
 				c:Destroy()
@@ -10383,7 +10387,18 @@ function openYardHall()
 		if not ok then
 			warn("[Game] 조선소 화면 오류", err)
 		end
-		scroll.CanvasPosition = Vector2.new(0, lastScroll)
+		-- 재배치 후 실제 스크롤 범위 안에서 읽던 위치를 복원한다.
+		local initialLimit = math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)
+		scroll.CanvasPosition = Vector2.new(0, math.clamp(lastScroll, 0, initialLimit))
+		local initialPosition = scroll.CanvasPosition
+		if lastScroll > 0 then
+			task.defer(function()
+				game:GetService("RunService").Heartbeat:Wait()
+				if not root.Parent or buildSerial ~= serial or scroll.CanvasPosition ~= initialPosition then return end
+				local limit = math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)
+				scroll.CanvasPosition = Vector2.new(0, math.clamp(lastScroll, 0, limit))
+			end)
+		end
 		if zoomOpen then
 			local shade = mkBox(root, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Color3.fromRGB(35, 26, 19))
 			shade.ZIndex = 50

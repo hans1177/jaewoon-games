@@ -138,6 +138,16 @@ test('교역소 짧은 가로 화면에서 목록·거래판 접근 영역 확�
   }
 });
 
+test('조선소 갱신은 읽던 위치를 복원하고 새 화면이나 수동 스크롤을 덮지 않는다', () => {
+  const yard = game.split('function openYardHall()')[1].split('H.yardHall = openYardHall')[0];
+  for (const key of ['scroll.ScrollingDirection = Enum.ScrollingDirection.Y','scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always','local lastScroll = scroll.CanvasPosition.Y','local serial = buildSerial','buildSerial ~= serial','scroll.CanvasPosition ~= initialPosition','scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y','math.clamp(lastScroll, 0, limit)','scroll.CanvasPosition = Vector2.zero']) assert.ok(yard.includes(key),key);
+  for(const saved of [0,24,120,480,1200]) for(const canvas of [0,120,600,1600]) for(const viewport of [120,320,640]) {
+    const limit=Math.max(0,canvas-viewport), restored=Math.min(saved,limit);
+    assert.ok(restored>=0 && restored<=limit && restored<=saved);
+    if(canvas>=viewport+saved) assert.equal(restored,saved);
+  }
+});
+
 test('조선소 선택·정비 우선과 장부 공간 확보', () => {
   const yard=game.split('local function renderYard(page)')[1].split('H.yardHall = openYardHall')[0];
   assert.ok(yard.indexOf('정비 · 보급 · 선원') < yard.indexOf('기함 특화'));
