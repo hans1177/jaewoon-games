@@ -314,7 +314,7 @@ end
 -- [개조 외형] 기존 승인 V5 메시의 분리된 금속·목재 슬롯에만 소재 차이를 준다.
 -- 포신 형상과 장갑판 자체의 교체는 별도 승인 메시가 등록되기 전까지 하지 않는다.
 -- 순수 선박 데이터 모듈을 읽는 서버/테스트에서는 실행되지 않으며, 클라이언트 복제본에만 호출한다.
-local function applyRefitAppearance(model: any, shipId: string, cannonId: string?, plating: number?): number
+local function applyRefitAppearance(model: any, shipId: string, cannonId: string?, plating: number?, rgb: (number, number, number) -> any): number
 	local cannon = CannonById[cannonId or "basic"] or CannonById.basic
 	local level = if Plating[plating or 0] then (plating or 0) else 0
 	local key = shipId .. ":" .. cannon.id .. ":" .. tostring(level)
@@ -346,16 +346,16 @@ local function applyRefitAppearance(model: any, shipId: string, cannonId: string
 			if (child:IsA("Texture") or child:IsA("Decal")) and child.Texture ~= "" then mapped = true; break end
 		end
 		if mapped then continue end
-		local color = nil
+		local color: any = nil
 		if gun then
 			-- 포신 전체 배치와 포문 수는 유지한다. 현 단계는 금속 표면만 구분한다.
-			if cannon.id == "culverin" then color = Color3.fromRGB(102, 111, 115)
-			elseif cannon.id == "demi" then color = Color3.fromRGB(45, 49, 53)
-			elseif cannon.id == "carronade" then color = Color3.fromRGB(31, 35, 39)
-			elseif cannon.id == "steam_gun" then color = Color3.fromRGB(123, 105, 77) end
-		elseif trim and level == 2 then color = Color3.fromRGB(155, 101, 69)
-		elseif trim and level == 3 then color = Color3.fromRGB(57, 63, 70)
-		elseif wood and level >= 1 then color = Color3.fromRGB(96, 63, 41) end
+			if cannon.id == "culverin" then color = rgb(102, 111, 115)
+			elseif cannon.id == "demi" then color = rgb(45, 49, 53)
+			elseif cannon.id == "carronade" then color = rgb(31, 35, 39)
+			elseif cannon.id == "steam_gun" then color = rgb(123, 105, 77) end
+		elseif trim and level == 2 then color = rgb(155, 101, 69)
+		elseif trim and level == 3 then color = rgb(57, 63, 70)
+		elseif wood and level >= 1 then color = rgb(96, 63, 41) end
 		local original = piece:GetAttribute("ShipRefitOriginalColor")
 		if color and not original then
 			original = piece.Color
