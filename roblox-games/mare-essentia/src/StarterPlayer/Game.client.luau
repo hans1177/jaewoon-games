@@ -6831,13 +6831,28 @@ function RENDERERS.harbor()
 			bar.Name = "BankAmountSelector"
 			bar.BackgroundTransparency = 1
 			bar.Size = UDim2.new(1, -6, 0, 52)
+			local buttons = {}
 			for n, value in { 100, 1000, 10000 } do
 				local button = mkButton(bar, H.commas(value), if amt == value then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 48), function()
 					H.bankAmount = value; render()
 				end, true)
-				button.Position = UDim2.new((n - 1)/3, 2, 0, 2)
+				button.TextSize = 17
+				buttons[n] = button
 				button:SetAttribute("SelectedAmount", amt == value)
 			end
+			local function fitBankAmounts()
+				local width = bar.AbsoluteSize.X
+				if width <= 0 then return end
+				local cols = math.clamp(math.floor((width + 4) / 96), 1, #buttons)
+				for n, button in buttons do
+					button.Size = UDim2.new(1 / cols, -4, 0, 48)
+					button.Position = UDim2.new(((n - 1) % cols) / cols, 2, 0, 2 + math.floor((n - 1) / cols) * 52)
+				end
+				local height = math.ceil(#buttons / cols) * 52
+				if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
+			end
+			bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitBankAmounts)
+			task.defer(fitBankAmounts)
 			return bar
 		end)
 		-- 서버는 신청 금액을 현재 잔액/한도로 제한한다. 화면은 예상 처리액만 표시하고 기존 요청은 보존한다.
@@ -6849,10 +6864,10 @@ function RENDERERS.harbor()
 		add(function() return mkHeader(content, "예상 거래 금액 · 현재 잔액 기준") end)
 		add(function()
 			return H.tileGrid({
-				{ icon = "coin", title = "예금", sub = if depositAmount > 0 then H.commas(depositAmount) .. "코인" else "현재 거래 가능액 없음", btn = "예금", color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
-				{ icon = "coin", title = "인출", sub = if withdrawAmount > 0 then H.commas(withdrawAmount) .. "코인" else "현재 거래 가능액 없음", btn = "인출", color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
-				{ icon = "coin", title = "대출", sub = if borrowAmount > 0 then H.commas(borrowAmount) .. "코인" else "현재 거래 가능액 없음", btn = "대출", color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
-				{ icon = "coin", title = "상환", sub = if repayAmount > 0 then H.commas(repayAmount) .. "코인" else "현재 거래 가능액 없음", btn = "상환", color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
+				{ icon = "coin", title = "예금", sub = if depositAmount > 0 then H.commas(depositAmount) .. "코인" else "현재 거래 가능액 없음", btn = "예금", enabled = depositAmount > 0, color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
+				{ icon = "coin", title = "인출", sub = if withdrawAmount > 0 then H.commas(withdrawAmount) .. "코인" else "현재 거래 가능액 없음", btn = "인출", enabled = withdrawAmount > 0, color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
+				{ icon = "coin", title = "대출", sub = if borrowAmount > 0 then H.commas(borrowAmount) .. "코인" else "현재 거래 가능액 없음", btn = "대출", enabled = borrowAmount > 0, color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
+				{ icon = "coin", title = "상환", sub = if repayAmount > 0 then H.commas(repayAmount) .. "코인" else "현재 거래 가능액 없음", btn = "상환", enabled = repayAmount > 0, color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
 			}, content)
 		end)
 		add(function() return mkLabel(content, "이자는 30일 기준 · 실제 처리액은 서버의 최신 잔액과 이자에 따라 달라질 수 있어요.", 15, INK_SOFT, false) end)
@@ -18143,7 +18158,14 @@ function RENDERERS.board()
 			end
 		end
 	else
-		add(function() return mkLabel(content, "맡은 의뢰가 없어요. 아래에서 소문을 듣거나 술을 사 주고 일감을 받아 보세요.", 15, COLORS.muted, true) end)
+		add(function() return mkLabel(content, "맡은 의뢰가 없어요. 주점 활동에서 일감을 받아 보세요.", 17, INK_SOFT, true) end)
+	end
+	if not q.active and #(q.offer or {}) == 0 then
+		add(function()
+			return mkButton(content, "주점 활동으로", COLORS.gold, UDim2.new(1, -6, 0, 48), function()
+				H.tavernMenuPage = "visit"; content.CanvasPosition = Vector2.zero; render()
+			end, true)
+		end)
 	end
 	-- 2) 제안 중인 일감 (고르면 맡는다)
 	if #(q.offer or {}) > 0 then
@@ -18480,7 +18502,7 @@ function RENDERERS.diplomacy()
 	-- 1) 한눈에: 우리 나라 · 이 항구 나라 · 전쟁 수
 	H.statStrip({
 		{ "우리 나라", dp.power.name, tone = "key" },
-		{ "이 항구", if dp.here and dp.here.power then string.format("%s · %s", dp.here.power, STATUS[dp.here.status] or "") else "-", tone = "key" },
+		{ "이 항구", if dp.here and dp.here.power then string.format("%s · %s", dp.here.power, STATUS[dp.here.status] or "") else "자유 항구", tone = "key" },
 		{ "큰 전쟁", tostring(#dp.wars) .. "건", tone = if #dp.wars > 0 then "bad" else "good" },
 	})
 	if page == "world" then
@@ -18521,9 +18543,7 @@ function RENDERERS.diplomacy()
 	end
 	if page == "relations" then
 	-- 4) 관계·전쟁, 외교 행동(선물·증서·전쟁 개입), 항해자
-	add(function()
-		return mkLabel(content, string.format("🏳 국가 관계 — 우리는 %s%s", dp.power.name, if dp.here and dp.here.power then string.format(" · 이 항구: %s (%s)", dp.here.power, STATUS[dp.here.status] or "") else " · 이 항구: 자유 항구"), 15, COLORS.gold, true)
-	end)
+	-- 국가·항구·관계는 바로 위 실제 수치판에서 한 번만 표시한다.
 	add(function() return mkHeader(content, "현재 항구에서 가능한 외교 행동") end)
 	add(function()
 		return mkRow(content, "외교", string.format("선물로 호감을 쌓거나, 통행 증서(%d일)로 적국 항구의 입항세를 면해요.%s", 60, if dp.here and dp.here.passLeft > 0 then string.format(" 증서 %d일 남음", dp.here.passLeft) else ""), {

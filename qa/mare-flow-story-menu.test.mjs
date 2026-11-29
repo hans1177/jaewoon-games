@@ -885,3 +885,18 @@ test('시장 수량은 좁은 화면에서 줄바꿈하고 계약은 부족 수�
   for(let i=0;i<3;i++){const x=(i%cols)*width/cols+2,y=26+Math.floor(i/cols)*52;assert.ok(width/cols-4>=44&&x+width/cols-4<=width&&y+48<=height);}
  }
 });
+
+
+test('은행 금액·외교 중복·주점 빈 장부의 다음 행동을 명확히 표시한다', () => {
+ const bank=game.split('bar.Name = "BankAmountSelector"')[1].split('if view.exchange then')[0];
+ assert.ok(bank.includes('math.clamp(math.floor((width + 4) / 96), 1, #buttons)'));
+ for(const key of ['depositAmount','withdrawAmount','borrowAmount','repayAmount']) assert.ok(bank.includes('enabled = '+key+' > 0'));
+ const diplo=game.split('function RENDERERS.diplomacy()')[1].split('function RENDERERS.map()')[0];
+ assert.ok(!diplo.includes('국가 관계 — 우리는')); assert.ok(diplo.includes('else "자유 항구"'));
+ const tavern=game.split('function RENDERERS.board()')[1].split('function RENDERERS.war()')[0];
+ assert.ok(tavern.includes('if not q.active and #(q.offer or {}) == 0 then')); assert.ok(tavern.includes('"주점 활동으로", COLORS.gold, UDim2.new(1, -6, 0, 48)'));
+ for(const width of [120,160,220,280,320,375,568,832,1024]) {
+  const cols=Math.min(3,Math.max(1,Math.floor((width+4)/96))), height=Math.ceil(3/cols)*52;
+  for(let n=0;n<3;n++){const x=(n%cols)*width/cols+2,y=2+Math.floor(n/cols)*52;assert.ok(width/cols-4>=44&&x+width/cols-4<=width&&y+48<=height);}
+ }
+});
