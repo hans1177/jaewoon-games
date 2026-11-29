@@ -309,3 +309,16 @@ test('지식 보고 메뉴는 탐험 통계 대신 실제 학자 방문 및 보�
   assert.ok(section.includes('call("Visit", { scholarId = sc.id })'));
   assert.ok(section.includes('call("ReportKnowledge", { scholarId = sc.id })'));
 });
+
+
+test('은행 예상 처리액·길드 납품 수량·주점 빈 의뢰 이동을 실제 데이터로 표시한다',()=>{
+ const harbor=game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.recruit()')[0];
+ for(const token of ['math.min(amt, cash)','math.min(amt, b.deposit)','math.max(0, math.min(amt, b.limit - b.loan))','math.min(amt, b.loan, cash)']) assert.ok(harbor.includes(token),token);
+ for(const action of ['Deposit','Withdraw','Borrow','Repay']) assert.ok(harbor.includes('call("'+action+'", { amount = amt })'));
+ const market=game.split('function RENDERERS.market()')[1].split('function RENDERERS.route()')[0];
+ assert.ok(market.includes('c.have, c.amount'));
+ assert.ok(market.includes('l.price / math.max(1, l.amount)'));
+ const tavern=game.split('function RENDERERS.board()')[1].split('function RENDERERS.war()')[0];
+ assert.ok(tavern.includes('if not q.active and #(q.offer or {}) == 0 then'));
+ assert.ok(tavern.includes('주점 활동으로 이동'));
+});
