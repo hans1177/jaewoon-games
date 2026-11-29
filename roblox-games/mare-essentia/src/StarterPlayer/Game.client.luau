@@ -6889,10 +6889,10 @@ function RENDERERS.harbor()
 		add(function() return mkHeader(content, "예상 거래 금액 · 현재 잔액 기준") end)
 		add(function()
 			return H.tileGrid({
-				{ icon = "coin", title = "예금", sub = if depositAmount > 0 then H.commas(depositAmount) .. "코인" else "현재 거래 가능액 없음", btn = "예금", enabled = depositAmount > 0, color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
-				{ icon = "coin", title = "인출", sub = if withdrawAmount > 0 then H.commas(withdrawAmount) .. "코인" else "현재 거래 가능액 없음", btn = "인출", enabled = withdrawAmount > 0, color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
-				{ icon = "coin", title = "대출", sub = if borrowAmount > 0 then H.commas(borrowAmount) .. "코인" else "현재 거래 가능액 없음", btn = "대출", enabled = borrowAmount > 0, color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
-				{ icon = "coin", title = "상환", sub = if repayAmount > 0 then H.commas(repayAmount) .. "코인" else "현재 거래 가능액 없음", btn = "상환", enabled = repayAmount > 0, color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
+				{ icon = "coin", title = "예금", sub = if depositAmount > 0 then "거래 후 보유 " .. H.commas(coins - depositAmount) else "보유 코인 없음", btn = "예금 " .. H.commas(depositAmount), enabled = depositAmount > 0, color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
+				{ icon = "coin", title = "인출", sub = if withdrawAmount > 0 then "거래 후 예금 " .. H.commas(b.deposit - withdrawAmount) else "예금 잔액 없음", btn = "인출 " .. H.commas(withdrawAmount), enabled = withdrawAmount > 0, color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
+				{ icon = "coin", title = "대출", sub = if borrowAmount > 0 then "거래 후 대출 " .. H.commas(b.loan + borrowAmount) else "대출 한도 도달", btn = "대출 " .. H.commas(borrowAmount), enabled = borrowAmount > 0, color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
+				{ icon = "coin", title = "상환", sub = if repayAmount > 0 then "거래 후 대출 " .. H.commas(b.loan - repayAmount) elseif b.loan <= 0 then "상환할 대출 없음" else "보유 코인 부족", btn = "상환 " .. H.commas(repayAmount), enabled = repayAmount > 0, color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
 			}, content)
 		end)
 		add(function() return mkLabel(content, "이자는 30일 기준 · 실제 처리액은 서버의 최신 잔액과 이자에 따라 달라질 수 있어요.", 15, INK_SOFT, false) end)
@@ -8942,12 +8942,15 @@ local function openTradeHall()
 				local sellQty = math.min(qty, maxSell)
 				local get = if sellQty < 1 then 0 elseif sel.sellTotals and sel.sellTotals[sellQty] then sel.sellTotals[sellQty] else sel.sell * sellQty
 				local profit = H.tradeProfit(sel, sellQty)
-				local buySummary = if qty > maxBuy then string.format("구매 불가 · 최대 %d개", maxBuy) else string.format("구매 %d개 %s · 잔액 %s", qty, H.commas(pay), H.commas(p.coins - pay))
-				receipt.Text = buySummary .. "\n" .. string.format("판매 %d개 %s · 손익 %s", sellQty, H.commas(get), if profit == nil then "미보유" else string.format("%+d", profit))
-				receipt.TextColor3 = if qty > maxBuy then COLORS.red else COLORS.text
+				local buyBlock = if sel.lock then "특산품 잠김" elseif free < qty then "화물칸 부족" elseif (sel.supply or 20) < qty then "재고 부족" elseif (view.orderCap or 20) < qty then "주문 한도" else "자금 부족"
+				local buySummary = if qty > maxBuy then string.format("%s · 최대 %d개", buyBlock, maxBuy) else string.format("구매 %d개 %s · 잔액 %s", qty, H.commas(pay), H.commas(p.coins - pay))
+				local sellSummary = if sellQty <= 0 then (if sel.owned <= 0 then "판매 불가 · 보유 화물 없음" else "판매 불가 · 판매 한도") else string.format("판매 %d개 %s · 손익 %s", sellQty, H.commas(get), if profit == nil then "기록 없음" else string.format("%+d", profit))
+				receipt.Text = buySummary .. "\n" .. sellSummary
+				-- 구매 불가가 판매 불가를 뜻하지 않는다.
+				receipt.TextColor3 = if qty > maxBuy and sellQty <= 0 then COLORS.red else COLORS.text
 				if buy then
 					local canBuy = maxBuy >= qty
-					buy.Text = if canBuy then "구매 " .. tostring(qty) .. "개" elseif sel.lock then "특산품 잠김" elseif free < qty then "화물 부족" elseif (sel.supply or 20) < qty then "재고 부족" else "코인·한도 부족"
+					buy.Text = if canBuy then "구매 " .. tostring(qty) .. "개" else buyBlock
 					buy.Interactable, buy.Active, buy.Selectable, buy.AutoButtonColor = canBuy, canBuy, canBuy, canBuy
 					buy.TextColor3 = if canBuy then INK else Color3.fromRGB(97, 93, 89)
 					buy.BackgroundColor3 = if canBuy then Color3.fromRGB(239, 202, 123) else Color3.fromRGB(174, 169, 159)
@@ -17777,14 +17780,14 @@ function RENDERERS.tech()
 	end
 	if selected then
 		local t = selected
-		local header = mkRow(detail, t.name, t.summary or "", nil, 110)
-		header.LayoutOrder = 0
-		if H.hasIconArt("tech") then withIcon(header, "FacilityArt", "tech", nil, 54) end
 		local required = t.cost or 0
 		local reason = if t.owned then "연구 완료" elseif t.blocked then t.blocked
 			elseif coins < required then H.commas(required - coins) .. " 코인 부족" else "연구 가능"
-		local cost = mkRow(detail, "연구 조건", reason .. "\n보유 " .. H.commas(coins) .. " / 필요 " .. H.commas(required), nil, 130)
-		cost.LayoutOrder = 1
+		local cost = mkRow(detail, t.name, reason .. "\n보유 " .. H.commas(coins) .. " / 필요 " .. H.commas(required), nil, 130)
+		cost.LayoutOrder = 0
+		local header = mkRow(detail, "연구 효과", t.summary or "", nil, 110)
+		header.LayoutOrder = 1
+		if H.hasIconArt("tech") then withIcon(header, "FacilityArt", "tech", nil, 54) end
 		local box = cost:FindFirstChild("RowText")
 		if box then
 			local track = Instance.new("Frame")
@@ -18326,7 +18329,7 @@ function RENDERERS.board()
 		local sub = j.text
 		if j.kind == "hunt" then sub ..= "\n상대: " .. tostring(j.enemy) end
 		if j.kind == "deliver" and j.good then sub ..= string.format("\n%s %d개 납품", j.good, j.amount or 0) end
-		return sub .. money(j)
+		return sub
 	end
 	if q.note then
 		add(function() return mkRow(content, "알림", q.note, nil, 64) end)
@@ -18338,14 +18341,15 @@ function RENDERERS.board()
 		local j = q.active
 		add(function()
 			local tagText = if j.shady then "수상한 손님" elseif j.src == "grand" then "큰 사건" elseif j.src == "legend" then "전설" else "의뢰"
-			local sub = string.format("%s\n기한 %d일 남음", detail(j), j.left or 0)
+			local sub = string.format("기한 %d일 남음", j.left or 0)
 			if j.blocked then sub ..= "\n" .. j.blocked end
+			sub ..= money(j) .. "\n" .. detail(j)
 			local buttons = {}
 			if j.kind ~= "event" then
 				table.insert(buttons, { text = if j.kind == "hunt" then "출격" else "납품", color = COLORS.red, enabled = j.blocked == nil, onClick = function() call("TavernJob", { id = j.id }) end })
 			end
 			table.insert(buttons, { text = "포기", color = COLORS.grey, onClick = function() call("TavernAbandon") end })
-			local note = if j.shady then "\n포기하면 명성이 떨어져요." else "\n포기해도 벌은 없어요."
+			local note = if j.shady then (if j.kind == "event" then "\n포기 시 명성 감소" else "") else "\n포기 불이익 없음"
 			return mkRow(content, string.format("[%s·%s] %s", tagText, j.tag or KIND[j.kind] or "", j.name), sub .. note, buttons, 140)
 		end)
 		if j.kind == "event" then
@@ -18371,7 +18375,9 @@ function RENDERERS.board()
 		add(function() return mkHeader(content, who) end)
 		for i, j in q.offer do
 			add(function()
-				local sub = detail(j) .. (if j.shady then "\n실패하거나 포기하면 명성이 떨어져요." else "\n실패해도, 도중에 접어도 명성은 그대로예요.")
+				local sub = string.gsub(money(j), "^\n", "")
+				if sub ~= "" then sub ..= "\n" end
+				sub ..= detail(j) .. (if j.shady then (if j.kind == "event" then "\n실패·포기 시 명성 감소" else "") else "\n실패·포기 시 명성 유지")
 				return mkRow(content, string.format("[%s] %s", j.tag or KIND[j.kind] or "", j.name), sub, {
 					{ text = "맡는다", color = if j.shady then COLORS.red else COLORS.green, enabled = q.active == nil, onClick = function() call("TavernPick", { index = i }) end },
 				}, 150)
