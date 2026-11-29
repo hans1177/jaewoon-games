@@ -900,3 +900,15 @@ test('은행 금액·외교 중복·주점 빈 장부의 다음 행동을 명확
   for(let n=0;n<3;n++){const x=(n%cols)*width/cols+2,y=2+Math.floor(n/cols)*52;assert.ok(width/cols-4>=44&&x+width/cols-4<=width&&y+48<=height);}
  }
 });
+
+
+test('성장 메뉴는 연구 조건과 자금 부족을 분리하고 선택 글자를 확보한다', () => {
+ const tech=game.split('function RENDERERS.tech()')[1].split('function RENDERERS.quest()')[0];
+ for(const key of ['"자금 부족 " .. shortFunds, "funds"','elseif t.blocked then "blocked" else "funds"','math.clamp(math.floor((width + 4) / 112), 1, #filterButtons)','button.Size = UDim2.new(1 / cols, -4, 0, 48)']) assert.ok(tech.includes(key),key);
+ const crew=game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
+ assert.ok(crew.includes('mkLabel(button, metrics[i], 15, INK_SOFT, false)'));
+ for(const width of [120,160,220,280,320,375,568,832,1024]) {
+  const cols=Math.max(1,Math.min(5,Math.floor((width+4)/112))), height=Math.ceil(5/cols)*52-4;
+  for(let i=0;i<5;i++) assert.ok(width/cols-4>=44 && Math.floor(i/cols)*52+48<=height);
+ }
+});

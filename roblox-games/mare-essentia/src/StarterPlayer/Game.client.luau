@@ -7196,7 +7196,7 @@ function RENDERERS.crew()
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
 			button:SetAttribute("SelectedSection", page == item[2])
-			button.TextSize = 14
+			button.TextSize = 16
 			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
 				local decoration = button:FindFirstChild(name)
 				if decoration then decoration.Visible = false end
@@ -7220,9 +7220,10 @@ function RENDERERS.crew()
 			caption.Position = UDim2.fromOffset(3, if icon then 47 else 22)
 			caption.Size = UDim2.new(1, -6, 0, 20)
 			caption.TextXAlignment = Enum.TextXAlignment.Center
+			caption.TextSize = 16
 			caption.TextTruncate = Enum.TextTruncate.AtEnd
 			caption.ZIndex = button.ZIndex + 2
-			local metric = mkLabel(button, metrics[i], 13, INK_SOFT, false)
+			local metric = mkLabel(button, metrics[i], 15, INK_SOFT, false)
 			metric.Name = "SectionLiveMetric"
 			metric.AutomaticSize = Enum.AutomaticSize.None
 			metric.TextXAlignment = Enum.TextXAlignment.Center
@@ -8053,6 +8054,8 @@ function RENDERERS.status()
 			local button = mkButton(bar, spec[2], if filter == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
 				H.gearFilter = spec[1]; H.gearSelectedId = nil; render()
 			end, true)
+			button.TextSize = 16
+			button.TextWrapped = true
 			button.LayoutOrder = n
 			button:SetAttribute("SelectedSection", filter == spec[1])
 		end
@@ -17561,14 +17564,30 @@ function RENDERERS.tech()
 	filters.Size = UDim2.new(1, -6, 0, 94)
 	filters.LayoutOrder = 1
 	filters.Parent = list
-	for i, spec in { { "전체", "all" }, { "가능", "ready" }, { "잠김", "blocked" }, { "완료", "done" } } do
+	local filterButtons = {}
+	for i, spec in { { "전체 " .. #view.tech, "all" }, { "가능 " .. affordable, "ready" }, { "조건 잠김 " .. blocked, "blocked" }, { "자금 부족 " .. shortFunds, "funds" }, { "완료 " .. completed, "done" } } do
 		local button = mkButton(filters, spec[1], if H.techFilter == spec[2] then COLORS.gold else COLORS.paper,
-			UDim2.new(0.5, -4, 0, 44), function() H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true)
-		button.Position = UDim2.new(((i - 1) % 2) * 0.5, 2, 0, math.floor((i - 1) / 2) * 48)
+			UDim2.new(0.5, -4, 0, 48), function() H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true)
+		button.TextSize = 16
+		button.TextWrapped = true
+		filterButtons[i] = button
 	end
+	local function fitResearchFilters()
+		local width = filters.AbsoluteSize.X
+		if width <= 0 then return end
+		local cols = math.clamp(math.floor((width + 4) / 112), 1, #filterButtons)
+		for i, button in filterButtons do
+			button.Size = UDim2.new(1 / cols, -4, 0, 48)
+			button.Position = UDim2.new(((i - 1) % cols) / cols, 2, 0, math.floor((i - 1) / cols) * 52)
+		end
+		local height = math.ceil(#filterButtons / cols) * 52 - 4
+		if filters.Size.Y.Offset ~= height then filters.Size = UDim2.new(1, -6, 0, height) end
+	end
+	filters:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitResearchFilters)
+	task.defer(fitResearchFilters)
 	for i, t in view.tech do
 		local ready = not t.owned and not t.blocked and (t.cost or 0) <= coins
-		local state = if t.owned then "done" elseif ready then "ready" else "blocked"
+		local state = if t.owned then "done" elseif ready then "ready" elseif t.blocked then "blocked" else "funds"
 		if H.techFilter ~= "all" and H.techFilter ~= state then continue end
 		local status = if t.owned then "연구 완료" elseif t.blocked then "조건 잠김"
 			elseif not ready then "자금 부족" else "연구 가능"
@@ -17587,11 +17606,11 @@ function RENDERERS.tech()
 			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(if total == 0 then 1 else met / total, 1), if met == total then Color3.fromRGB(47, 122, 58) else UI_BRASS_DARK)
 			corner(fill, 4)
 		end
-		local key = if t.owned then "cc0_yes" elseif state == "blocked" then "lock" else "tech"
+		local key = if t.owned then "cc0_yes" elseif state == "blocked" then "lock" elseif state == "funds" then "coin" else "tech"
 		if H.hasIconArt(key) then withIcon(row, "FacilityArt", key, nil, 44) end
 		local accent = row:FindFirstChild("AccentBar")
 		if accent and accent:IsA("Frame") then
-			accent.BackgroundColor3 = if state == "blocked" then COLORS.red elseif ready then UI_BRASS else Color3.fromRGB(47, 122, 58)
+			accent.BackgroundColor3 = if state == "blocked" then COLORS.red elseif state == "funds" then COLORS.grey elseif ready then UI_BRASS else Color3.fromRGB(47, 122, 58)
 		end
 		local stroke = row:FindFirstChildOfClass("UIStroke")
 		if selected and selected.id == t.id then
