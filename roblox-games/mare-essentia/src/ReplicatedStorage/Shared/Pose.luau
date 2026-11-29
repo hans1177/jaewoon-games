@@ -701,6 +701,59 @@ end
 -- 통짜 스킨을 정적 몸체로 덮지 않는다. 모터 15관절·피격·공격·저장·속도는 그대로 유지한다.
 -- 이름 / 대상 R15 부위 / 가로·세로·두께 / 높이 오프셋. 기존 AssetIds와 MareAssets를 재사용한다.
 local MOB_OUTFIT_PARTS = {
+	-- [지상 두목 실물 복식] 기존 승인 원본의 역할별 재단·머리·장식 슬롯. 최대 5개, 기존 용접 경로 사용.
+	boss_pirate = {
+		{ "male_peasant_body", "UpperTorso", 1.21, 1.55, 1.26, -0.1 },
+		{ "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 },
+		{ "acc_feather_hat", "Head", 1.22, 1.26, 1.22, 0.37 },
+		{ "outfit_coat", "UpperTorso", 1.21, 1.53, 1.23, -0.04 },
+		{ "outfit_sash", "LowerTorso", 1.2, 1.16, 1.22, 0.02 },
+	},
+	boss_bandit = {
+		{ "male_ranger_body", "UpperTorso", 1.16, 1.5, 1.22, -0.1 },
+		{ "male_ranger_head_hood", "Head", 1.23, 1.31, 1.21, 0.16 },
+		{ "outfit_belt", "LowerTorso", 1.22, 0.9, 1.23, 0.02 },
+		{ "cc0_pouch", "LowerTorso", 0.47, 0.46, 0.45, -0.32, 0.47, -0.28 },
+	},
+	boss_hunter = {
+		{ "male_ranger_body", "UpperTorso", 1.16, 1.5, 1.22, -0.1 },
+		{ "hair_sailor_ponytail", "Head", 1.15, 1.45, 1.18, 0.13 },
+		{ "acc_sailor_headband", "Head", 1.12, 1.12, 1.13, 0.14 },
+		{ "cc0_satchel", "LowerTorso", 0.49, 0.52, 0.51, -0.34, 0.46, -0.22 },
+	},
+	boss_warden = {
+		{ "male_ranger_body", "UpperTorso", 1.22, 1.56, 1.27, -0.1 },
+		{ "female_ranger_acc_pauldrons", "UpperTorso", 1.52, 1.1, 1.48, 0.3 },
+		{ "hair_court_curls", "Head", 1.15, 1.23, 1.18, 0.13 },
+		{ "outfit_guard", "UpperTorso", 1.22, 1.51, 1.22, 0 },
+		{ "outfit_belt", "LowerTorso", 1.22, 0.9, 1.23, 0.02 },
+	},
+	boss_looter = {
+		{ "male_ranger_body", "UpperTorso", 1.22, 1.56, 1.27, -0.1 },
+		{ "male_ranger_acc_pauldron", "RightUpperArm", 1.35, 1.15, 1.36, 0.3 },
+		{ "hair_simpleparted", "Head", 1.15, 1.23, 1.18, 0.13 },
+		{ "cc0_satchel", "LowerTorso", 0.49, 0.52, 0.51, -0.34, 0.46, -0.22 },
+	},
+	boss_caravan = {
+		{ "male_peasant_body", "UpperTorso", 1.21, 1.55, 1.26, -0.1 },
+		{ "male_ranger_head_hood", "Head", 1.23, 1.31, 1.21, 0.16 },
+		{ "outfit_sash", "LowerTorso", 1.2, 1.16, 1.22, 0.02 },
+		{ "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 },
+	},
+	boss_mine = {
+		{ "male_peasant_body", "UpperTorso", 1.23, 1.57, 1.27, -0.1 },
+		{ "hair_buzzed", "Head", 1.14, 1.22, 1.17, 0.12 },
+		{ "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 },
+		{ "outfit_apron", "UpperTorso", 1.18, 1.49, 1.22, -0.04 },
+		{ "cc0_pouch", "LowerTorso", 0.47, 0.46, 0.45, -0.32, 0.47, -0.28 },
+	},
+	boss_mountain = {
+		{ "male_ranger_body", "UpperTorso", 1.27, 1.61, 1.32, -0.12 },
+		{ "male_ranger_acc_pauldron", "RightUpperArm", 1.35, 1.15, 1.36, 0.3 },
+		{ "hair_long", "Head", 1.16, 1.6, 1.18, 0.12 },
+		{ "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 },
+		{ "outfit_coat", "UpperTorso", 1.21, 1.53, 1.23, -0.04 },
+	},
 	knight = {
 		{ "male_ranger_body", "UpperTorso", 1.22, 1.56, 1.27, -0.10 },
 		{ "female_ranger_acc_pauldrons", "UpperTorso", 1.52, 1.10, 1.48, 0.30 },
@@ -1215,7 +1268,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local detailLimit = 99 -- PC는 기존 등록 복식 전체. 모바일은 거리·실제 FPS에 맞춰 조절.
 	local detailOrder = {}
 	local detailKinds = 0
-	local specs = MOB_OUTFIT_PARTS[profile]
+	local bossRole = not npcOutfit and model:GetAttribute("FieldBossRole")
+	local bossSpecs = if type(bossRole) == "string" then MOB_OUTFIT_PARTS["boss_" .. bossRole] else nil
+	local specs = bossSpecs or MOB_OUTFIT_PARTS[profile]
 	if not specs then return false end
 	-- [비·겨울 외투] 승인 등록된 서유럽 외투 메시로 기존 조끼 슬롯만 대체한다.
 	-- 새 의상 부품을 생성하거나 중복 상의를 장착하지 않는다. 비유럽·중세 복식은 그대로.
@@ -1438,7 +1493,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- [입체 복식 거리 제어] 근접 시 추가 메시를 장착하고 멀어지면 보이는 부품만 숨긴다.
 		-- 이미 생성된 원본은 재복제하지 않으므로 LOD 왕복 시 메시/메모리가 중복되지 않는다.
 		if string.sub(assetName, 1, 7) == "outfit_" then
-			local allowed = detailAllowed and (not mobileEssentials or mobileEssentials[assetName] == true)
+			local allowed = (detailAllowed and (not mobileEssentials or mobileEssentials[assetName] == true))
+				or (bossSpecs ~= nil and type(year) == "number" and year >= 1500 and year < 1800)
 			if allowed and not detailOrder[assetName] then
 				detailKinds += 1
 				detailOrder[assetName] = detailKinds
@@ -1569,10 +1625,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if ext.X < 0.01 or ext.Y < 0.01 or ext.Z < 0.01 then error("empty mesh") end
 			-- [소매·장화 실물 맞춤] 흰 띠처럼 과대 출력되던 커프/장화의 R15 관절 대비 높이를 줄인다.
 			-- 기존 메시·관절·피부/복장 색상과 직업별 착용 슬롯은 그대로 사용한다.
-			local belt = npcOutfit and assetName == "outfit_belt"
+			local belt = (npcOutfit or bossSpecs ~= nil) and assetName == "outfit_belt"
 			local cuff = npcOutfit and assetName == "outfit_cuff"
 			local boot = npcOutfit and assetName == "outfit_boot"
-			local beard = npcOutfit and assetName == "hair_beard"
+			local beard = (npcOutfit or bossSpecs ~= nil) and assetName == "hair_beard"
 			-- [수염 전용 크기] 얼굴용 실물 수염을 머리카락 크기(가로 114%, 높이 125%)로 늘리지 않는다.
 			-- 다른 헤어·소매·장화·모자는 원래 비율을 유지한다.
 			local ratio = math.min(
@@ -1606,7 +1662,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- 기존 헤어 크기·리그·장착 대상은 유지하고 뒤쪽 긴 머리의 공중부양만 방지한다.
 			local hairOffsetY = spec[6]
 			local hairOffsetZ = spec[8] or 0
-			if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
+			if bossSpecs and string.sub(assetName, 1, 5) == "hair_" and not beard then
+				-- 기존 원본 머리의 윗선을 두상에 맞춰 얼굴 가림을 줄인다.
+				hairOffsetY = 0.67 - ext.Y * 0.5 / target.Size.Y
+			elseif npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
 				local hairStyle = model:GetAttribute("NpcHairStyle")
 				local crownY = if hairStyle == "bun" then 0.79 elseif hairStyle == "long" then 0.67 else 0.65
 				hairOffsetY = crownY - ext.Y * 0.5 / target.Size.Y
@@ -1616,7 +1675,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local frontOverlap = ext.Z * 0.5 / target.Size.Z - hairOffsetZ - 0.42
 					hairOffsetZ += math.clamp(frontOverlap, 0, 0.18)
 				end
-			elseif npcOutfit and assetName == "acc_sailor_headband" and boneName == "Head" then
+			elseif (npcOutfit or bossSpecs ~= nil) and assetName == "acc_sailor_headband" and boneName == "Head" then
 				-- 머리띠의 실제 아래 경계를 이마 위로 올려 눈과 얼굴 중앙을 가리지 않는다.
 				hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
 			end
