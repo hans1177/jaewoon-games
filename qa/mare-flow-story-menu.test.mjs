@@ -1241,3 +1241,18 @@ test('메뉴 수치판과 항해 연구 실행 영역은 상세 정보와 겹치
     assert.ok((h - 54) - (h - 64) >= 10);
   }
 });
+
+
+test('메뉴 버튼은 행동별 테두리와 눌림 복원 및 고정 실행 글자 크기를 유지한다', () => {
+  const button = game.split('local function mkButton(')[1].split('local function mkRow(')[0];
+  for (const key of ['elseif good then H.TONE.good','elseif travel then groupOf(currentTab).accent','normalThickness + 0.7','b.MouseButton1Up:Connect(restoreEdge)','b.MouseLeave:Connect(restoreEdge)','b:GetPropertyChangedSignal("Interactable"):Connect(restoreEdge)','if not b.Interactable then return end']) assert.ok(button.includes(key),key);
+  const tabs = game.split('function H.renderTabs()')[1].split('-- 모든 시설 창 오른쪽')[0];
+  assert.ok(tabs.includes('border.Thickness = if selected then 3 else 1.6'));
+  assert.ok(tabs.includes('border.Thickness = 3 end'));
+  assert.ok(tabs.includes('rule.Size = UDim2.new(1, -16, 0, 4)'));
+  for (const name of ['RouteActionBar','ResearchActionBar']) {
+    const action = game.split('footer.Name = "'+name+'"')[1].split('local resize =')[0];
+    assert.ok(action.includes('UDim2.new(0.38, -4, 0, 54), function()'));
+    assert.ok(action.includes('COLORS.gold, UDim2.new(1, 0, 0, 54), function()'));
+  }
+});
