@@ -16,7 +16,9 @@ const UNIVERSE_ID = process.env.MARE_UNIVERSE_ID || '10775310508';
 const ROOT = 'roblox-games/mare-essentia';
 const JSON_OUT = ROOT + '/assets-registered.json';
 const LUAU_OUT = ROOT + '/src/ReplicatedStorage/Shared/AssetIds.luau';
-const modelsOnly = process.env.MARE_MODELS_ONLY === 'true';
+const refinedRegisterArg = process.argv.find(arg => arg.startsWith('--refined-register='));
+const refinedRegisterPath = refinedRegisterArg?.slice('--refined-register='.length);
+const modelsOnly = process.env.MARE_MODELS_ONLY === 'true' || Boolean(refinedRegisterArg);
 // [이미지 정책] 경고 원본·파생본은 경로/해시/등록번호가 바뀌어도 다시 사용하지 않는다.
 const contentSafety = JSON.parse(await fs.readFile('company-learning/platform-release-roadmap.json', 'utf8'))
   .livingMotionVisualQualityContract.assetAdaptation.contentSafety;
@@ -407,6 +409,60 @@ const studioRegrantArg = process.argv.find(arg => arg.startsWith('--studio-regra
 const studioRegrantPath = studioRegrantArg ? studioRegrantArg.slice('--studio-regrant='.length) : '';
 if (studioRegrantArg && !studioRegrantPath) throw new Error('STUDIO_REGRANT_REPORT_PATH_REQUIRED');
 if (!key) throw new Error('MISSING_ROBLOX_OPEN_CLOUD_API_KEY');
+// [강화 통합형] 기존 업로드 루프의 대상 장부만 분리한다. 실서버 등록은 기존 오너 워크플로에서만 허용.
+const refinedLedgerPath = ROOT + '/assets-refined-pending.json';
+let refinedPlan = null;
+let refinedLedgerSha = '';
+if (refinedRegisterArg) {
+  if (!refinedRegisterPath || studioRegrantPath || process.env.GITHUB_ACTIONS!=='true' ||
+      process.env.GITHUB_REF_NAME!=='main' || !process.env.GH_TOKEN ||
+      process.env.GITHUB_WORKFLOW!=='Owner Mare Essentia Register Assets' ||
+      !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(process.env.GITHUB_REPOSITORY||''))
+    throw Error('REFINED_REGISTER_EXISTING_OWNER_WORKFLOW_REQUIRED');
+  execFileSync('node',['tools/company-shared-context.mjs'],{stdio:'inherit'});
+  const target=JSON.parse(await fs.readFile(ROOT+'/experience-target.json','utf8'));
+  if (target.gameId!=='mare-essentia' || String(target.universeId)!==UNIVERSE_ID ||
+      !/^[1-9][0-9]*$/.test(String(target.placeId))) throw Error('REFINED_REGISTER_TARGET_INVALID');
+  const file=path.resolve(refinedRegisterPath);
+  const match=/^([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb$/.exec(path.basename(file));
+  if (!match || !file.startsWith(path.resolve(ROOT,'assets/inbox-hold/refit-review')+path.sep) ||
+      await fs.realpath(file)!==file) throw Error('REFINED_REGISTER_CANDIDATE_PATH_INVALID');
+  execFileSync('git',['fetch','--no-tags','--depth=1','origin','+refs/heads/company-runtime:refs/remotes/origin/company-runtime'],{stdio:'inherit'});
+  const preflight=execFileSync('python3',['tools/devloop/register_asset.py',ROOT,'--refined-private-check',file,
+    '--target',UNIVERSE_ID,String(target.placeId)],{encoding:'utf8',timeout:180000});
+  const sourceLicense=JSON.parse(await fs.readFile(file+'.license.json','utf8'));
+  const report=JSON.parse(await fs.readFile(file+'.quality.json','utf8'));
+  const digest=crypto.createHash('sha256').update(await fs.readFile(file)).digest('hex');
+  const id='Naval/'+match[1];
+  if (!preflight.includes('MODEL_REFINEMENT_UNIFIED_PREFLIGHT='+id+':'+digest) ||
+      !preflight.includes('MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS') ||
+      sourceLicense.sourceSha256!==digest || report.selected!==digest ||
+      !/^[a-f0-9]{64}$/.test(report.reviewEvidence?.sheetSha256||''))
+    throw Error('REFINED_REGISTER_PREFLIGHT_EVIDENCE_INVALID');
+  refinedPlan={kind:'Naval',name:match[1],file:path.relative(process.cwd(),file),ext:'.glb',
+    sourceLicense,license:sourceLicense.license,assetType:'Model',refined:true,sourceSha256:digest,
+    parentSha256:report.sourceSha256,sheetSha256:report.reviewEvidence.sheetSha256};
+  // 동일한 GitHub Contents API의 정확한 blob 대조로 요청 전부터 상태를 보존한다.
+  try { refinedLedgerSha=execFileSync('git',['rev-parse','--verify','HEAD:'+refinedLedgerPath],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim(); } catch {}
+}
+async function persistRefinedLedger() {
+  const endpoint='repos/'+process.env.GITHUB_REPOSITORY+'/contents/'+refinedLedgerPath;
+  const bytes=Buffer.from(JSON.stringify(registry,null,2)+'\n');
+  const expected=crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  const readRemote=()=>{
+    try { return execFileSync('gh',['api',endpoint+'?ref=main','--jq','.sha'],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim(); }
+    catch (error) { if (!refinedLedgerSha && String(error.stderr).includes('HTTP 404')) return ''; throw error; }
+  };
+  const current=readRemote();
+  if (current!==refinedLedgerSha) throw Error('REFINED_REGISTER_LEDGER_CONCURRENT_WRITE');
+  const payload={message:'Mare Essentia: 강화 미장착 등록 증빙 갱신',branch:'main',content:bytes.toString('base64'),
+    ...(refinedLedgerSha?{sha:refinedLedgerSha}:{})};
+  try { execFileSync('gh',['api','-X','PUT',endpoint,'--input','-'],{input:JSON.stringify(payload),stdio:['pipe','ignore','pipe']}); }
+  catch(error) { if (readRemote()!==expected) throw error; }
+  if (readRemote()!==expected) throw Error('REFINED_REGISTER_LEDGER_WRITE_NOT_VERIFIED');
+  refinedLedgerSha=expected;
+  await fs.writeFile(refinedLedgerPath,bytes);
+}
 // [무료 실물 원본] 기존 무기 및 항구 어망 CC0 GLB만 출처·형상·해시를 확인해 기존 등록기로 가져온다.
 async function prepareLicensedOriginals() {
   const sources = [
@@ -1527,7 +1583,7 @@ async function prepareLicensedOriginals() {
   }
 
 }
-if (!studioRegrantPath) await prepareLicensedOriginals();
+if (!studioRegrantPath && !refinedPlan) await prepareLicensedOriginals();
 
 // [7대륙 36척] 독립 선박 3D 실물 원본: 기존 등록기 안에서만 신규 결손 GLB를 직접 제작한다.
 // 기본 모델 이름 교체나 타 함종 메시 복제가 아니다. 등록·권한·게임 표시는 기존 검증 흐름에 맡긴다.
@@ -1789,7 +1845,7 @@ async function prepareOriginalBlueprintShips() {
     console.log('MARE_AUTHORED_SHIP_BINARY_CREATED',design.id,hash,glb.length,triangles);
   }
 }
-if (!studioRegrantPath) await prepareOriginalBlueprintShips();
+if (!studioRegrantPath && !refinedPlan) await prepareOriginalBlueprintShips();
 
 
 
@@ -2121,9 +2177,9 @@ async function prepareDonkeyRig() {
   await fs.writeFile(resultPath,Buffer.from(candidate));
   console.log('DONKEY_RIG_CANDIDATE_GENERATED',candidate.length);
 }
-if (!studioRegrantPath) await prepareDonkeyRig();
-if (!studioRegrantPath) await prepareCharacterFinishes(ROOT);
-if (!studioRegrantPath) for (const [dir, kind] of [['naval', 'Naval'], ['town', 'Town'], ['people', 'People'], ['animals', 'Animals'], ['monsters', 'Monsters'], ['castle', 'Castle'], ['interior', 'Interior'], ['relics', 'Relics'], ['terrain', 'Terrain'], ['cargo', 'Cargo'], ['icons', 'Menu'], ['goods', 'Goods'], ['portraits', 'Portraits'], ['cardart', 'CardArt'], ['materials', 'Materials']]) {
+if (!studioRegrantPath && !refinedPlan) await prepareDonkeyRig();
+if (!studioRegrantPath && !refinedPlan) await prepareCharacterFinishes(ROOT);
+if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Naval'], ['town', 'Town'], ['people', 'People'], ['animals', 'Animals'], ['monsters', 'Monsters'], ['castle', 'Castle'], ['interior', 'Interior'], ['relics', 'Relics'], ['terrain', 'Terrain'], ['cargo', 'Cargo'], ['icons', 'Menu'], ['goods', 'Goods'], ['portraits', 'Portraits'], ['cardart', 'CardArt'], ['materials', 'Materials']]) {
   for (const f of await fs.readdir(path.join(ROOT, 'assets', dir))) {
     // [원본 리그] 메시 없는 관절계층 GLB는 제작용 원본이다. 단독 Roblox 3D 모델로 등록하지 않는다.
     // 기존 리그 파일과 실제 NPC·장비 모델은 보존한다.
@@ -2377,16 +2433,20 @@ if (!studioRegrantPath) for (const [dir, kind] of [['naval', 'Naval'], ['town', 
   }
 }
 
-for (const item of reviewedSceneModels) {
+for (const item of refinedPlan ? [] : reviewedSceneModels) {
   if (!plan.some(entry=>entry.kind===item.kind && entry.name===item.name)) plan.push(item);
 }
 
-let registry = {schema: 1, universeId: UNIVERSE_ID, license: 'CC0-1.0', assets: {}};
-try { registry = JSON.parse(await fs.readFile(JSON_OUT, 'utf8')); } catch (error) {
+if (refinedPlan) plan.push(refinedPlan);
+let registry = refinedPlan ? {schema:1,gameId:'mare-essentia',universeId:UNIVERSE_ID,assets:{}} :
+  {schema: 1, universeId: UNIVERSE_ID, license: 'CC0-1.0', assets: {}};
+try { registry = JSON.parse(await fs.readFile(refinedPlan ? refinedLedgerPath : JSON_OUT, 'utf8')); } catch (error) {
   if (error.code !== 'ENOENT') throw error; // 읽기 오류로 기존 번호를 잃거나 중복 등록하지 않는다.
 }
+if (refinedPlan && (registry.gameId!=='mare-essentia' || String(registry.universeId)!==UNIVERSE_ID ||
+    !registry.assets || Array.isArray(registry.assets))) throw Error('REFINED_REGISTER_LEDGER_INVALID');
 const registryBefore = JSON.stringify(registry);
-for (const [name, row] of Object.entries(registry.assets)) {
+for (const [name, row] of Object.entries(refinedPlan ? {} : registry.assets)) {
   if (blockedPaths.has(row.source) || blockedIds.has(String(row.assetId))) delete registry.assets[name];
 }
 let approvedImages = {...(cardApprovalDocument.approved || {})};
@@ -2706,8 +2766,23 @@ for (const item of plan) {
       creationContext: {creator: {userId: Number(creatorId)}},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
+    if (item.refined) {
+      if (sourceSha256!==item.sourceSha256 || blockedHashes.has(sourceSha256) ||
+          registry.assets[id] || Object.values(registry.assets).some(row=>row.sourceSha256===sourceSha256))
+        throw Error('REFINED_REGISTER_DUPLICATE_OR_CHANGED');
+      // 발급 응답을 잃어도 같은 키를 다시 POST하지 않는다. 원격 저장 확인 후에만 요청한다.
+      registry.assets[id]={sourceSha256,parentSha256:item.parentSha256,sheetSha256:item.sheetSha256,
+        source:item.file,license:item.license,assetType:'Model',registrationStatus:'UPLOAD_REQUEST_RESERVED',
+        activeBinding:false,nativeRuntimeVerified:false,usePermissionGranted:false};
+      await persistRefinedLedger();
+    }
     const initial = await request('https://apis.roblox.com/assets/v1/assets', {method: 'POST', body: form});
     if (!/^operations\/[A-Za-z0-9_\-/]+$/.test(String(initial.path))) throw new Error('NO_UPLOAD_OPERATION');
+    if (item.refined) {
+      registry.assets[id].operationPath=initial.path;
+      registry.assets[id].registrationStatus='UPLOAD_OPERATION_PENDING';
+      await persistRefinedLedger();
+    }
     let assetId = null;
     for (let n = 0; n < 40 && !assetId; n++) {
       await new Promise(r => setTimeout(r, 2000));
@@ -2717,7 +2792,11 @@ for (const item of plan) {
     }
     if (!/^[1-9][0-9]*$/.test(assetId || '')) throw new Error('NO_ASSET_ID');
     // 신규 자산도 기존 목록과 함께 일괄 권한 부여한다. 자산별 개별 PATCH 300회 호출 금지.
-    registry.assets[id] = {assetId, source: item.file, license: item.license, assetType: item.assetType, usePermissionGranted: false,
+    if (item.refined) {
+      registry.assets[id].assetId=assetId;
+      registry.assets[id].registrationStatus='ASSET_ID_ISSUED_PERMISSION_PENDING';
+      await persistRefinedLedger();
+    } else registry.assets[id] = {assetId, source: item.file, license: item.license, assetType: item.assetType, usePermissionGranted: false,
       ...((item.kind === 'Goods' && item.assetType === 'Image') || regionalCardArt
         || (item.kind === 'CardArt' && approvedImages[id] === sourceSha256) || item.sourceLicense ? {sourceSha256} : {})};
     pendingPermissions.push({id, assetId});
@@ -2748,6 +2827,10 @@ for (let offset = 0; !accountBlocked && offset < pendingPermissions.length; offs
     for (const item of batch) {
       if (granted.has(String(item.assetId))) {
         registry.assets[item.id].usePermissionGranted = true;
+        if (refinedPlan) {
+          registry.assets[item.id].registrationStatus='REGISTERED_PRIVATE_RUNTIME_QA_PENDING';
+          await persistRefinedLedger();
+        }
         console.log('GRANTED_ASSET', item.id);
       } else {
         failures.push(item.id + ': USE_PERMISSION_UNVERIFIED_' + (rejected.get(String(item.assetId)) || 'NOT_CONFIRMED'));
@@ -2771,6 +2854,13 @@ if (replacementUnverified.length) failures.push('MARE_ASSET_REPLACEMENTS_NOT_VER
 if (failures.length && previousTypeAssets.size) {
   for (const [id, previous] of previousTypeAssets) registry.assets[id] = previous;
   console.log('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED:' + previousTypeAssets.size);
+}
+if (refinedPlan) {
+  const row=registry.assets['Naval/'+refinedPlan.name];
+  const confirmed=row?.registrationStatus==='REGISTERED_PRIVATE_RUNTIME_QA_PENDING' &&
+    row.usePermissionGranted===true && /^[1-9][0-9]*$/.test(String(row.assetId||'')) && !failures.length;
+  console.log('MARE_REFINED_UNBOUND_REGISTERED='+Number(confirmed)+'; NATIVE_QA=UNVERIFIED; ACTIVE_BINDING=false');
+  process.exit(confirmed?0:1); // 활성 등록표, AssetIds, 게임 게시에는 손대지 않는다.
 }
 registry.license = Object.values(registry.assets).every(a => a.license === 'CC0-1.0') ? 'CC0-1.0' : 'SEE_INDIVIDUAL_ASSET_LICENSES';
 // 권한 대기 중인 신규 건축·식생은 원격 번호를 보존하되 아직 남아 있는 inbox 원본을 가리킨다.
