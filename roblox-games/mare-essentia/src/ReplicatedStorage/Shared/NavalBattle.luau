@@ -225,9 +225,9 @@ local function part(parent, size, cf, color, material, shape)
 	return p
 end
 
-local function placeShip(parent, asset, at, length, yaw, tint)
+local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-	local group = lib and lib:FindFirstChild("Naval")
+	local group = lib and lib:FindFirstChild(assetGroup or "Naval")
 	local tpl = group and group:FindFirstChild(asset)
 	-- [등록된 36척 V5] 원본 로딩이 지연되면 이전 실제 선체를 사용하고, 흰 도형 임시배로 바꾸지 않는다.
 	local v5ShipId = string.match(asset, "^(.-)%-v5%-mobile$") or string.match(asset, "^(.-)%-v5$")
@@ -324,6 +324,15 @@ local function placeShip(parent, asset, at, length, yaw, tint)
 			return m
 		end
 		m:Destroy()
+	end
+	if assetGroup then
+		-- 요새는 등록 원본만 사용한다. 로딩 실패를 가짜 배/도형으로 숨기지 않는다.
+		local missing = Instance.new("Model")
+		missing.Name = "MissingRegisteredFort"
+		missing.WorldPivot = CFrame.new(at)
+		missing.Parent = parent
+		parent:SetAttribute("NavalFortAssetMissing", true)
+		return missing
 	end
 	-- 모델이 없으면 간단한 도형 배
 	local m = Instance.new("Model")
@@ -1031,16 +1040,16 @@ function NavalBattle.play(opts)
 	end)
 	-- [36척 해전 실물] 선박 구매·저장 ID를 유지하면서 등록된 V5 모델만 우선 수입한다.
 	-- 터치 기기에서는 경량판을, 미등록 모델은 기존 원본을 그대로 사용한다.
-	local function newShip(asset, length, pos, theta, tint, shipId)
+	local function newShip(asset, length, pos, theta, tint, shipId, assetGroup)
 		if shipId and AssetIds["Naval/" .. shipId .. "-v5"] then
 			local light = shipId .. "-v5-mobile"
 			asset = if MOBILE_VFX and AssetIds["Naval/" .. light] then light else shipId .. "-v5"
 		end
-		local m = placeShip(folder, asset, ORIGIN + pos, length, 0, tint)
+		local m = placeShip(folder, asset, ORIGIN + pos, length, 0, tint, assetGroup)
 		local base = m:GetPivot()
 		local rot = base - base.Position
 		local wakeAnchor, wakeFoam
-		if not opts.cardOnly and wakeCount < (if MOBILE_VFX then 2 else 6) then
+		if not assetGroup and not opts.cardOnly and wakeCount < (if MOBILE_VFX then 2 else 6) then
 			wakeAnchor = Instance.new("Attachment")
 			wakeAnchor.Name = "NavalSternFoam"
 			wakeAnchor.WorldCFrame = CFrame.new(ORIGIN + pos)
@@ -1082,10 +1091,10 @@ function NavalBattle.play(opts)
 	local enemyDef = not opts.isBoss and opts.enemyShipId and ShipDefs.Ships[opts.enemyShipId]
 	local enemyAsset = if opts.isBoss then "ship-pirate-large" elseif enemyDef then PLAYER_SHIP[opts.enemyShipId] or "ship-medium" else "ship-pirate-medium"
 	local enemyLength = if opts.isBoss then 54 elseif enemyDef then math.clamp(24 + enemyDef.hull * 0.08, 30, 54) else 40
-	local foe = newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
+	local foe = if opts.enemyKind == "fort" then newShip("fortress", 68, Vector3.new(80, 0, -50), math.pi, nil, nil, "Castle") else newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
 	-- 해적 호위선: 연출용 (싸움 결과에는 영향 없음)
 	local escorts = {}
-	local escortCount = if opts.isBoss or opts.cardOnly then 0 else 2
+	local escortCount = if opts.isBoss or opts.cardOnly or opts.enemyKind == "fort" then 0 else 2
 	for i = 1, escortCount do
 		local e = newShip("ship-pirate-small", 28, Vector3.new(80 + i * 40, 0, -70 + i * 80), math.pi + (i - 1.5) * 0.4)
 		e.speed = 5
@@ -6271,7 +6280,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			Sfx.play("sfx_boarding_slash", 0.46, 1)
 			FX.boarding()
 		else
-			subtitle.Text = if w == "a" then "적선이 침몰한다!" elseif w == "b" then "우리 배가 가라앉는다..." else "서로 물러났다."
+			subtitle.Text = if w == "a" and opts.enemyKind == "fort" then "해안 요새 포대 파괴!" elseif w == "a" then "적선이 침몰한다!" elseif w == "b" then "우리 배가 가라앉는다..." else "서로 물러났다."
 		end
 	end
 	local function rtDamage(toPlayer, amount)
@@ -6423,10 +6432,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local bearing = math.atan2(toMe.Z, toMe.X)
 			local preferred = if opts.enemyKind == "pirate" then 66 elseif opts.enemyKind == "smuggler" then 108 elseif opts.enemyKind == "supply" then 96 elseif opts.enemyKind == "warship" then 112 else 88
 			local want = bearing + (if dist > preferred then 0.15 elseif dist < preferred - 36 then -1.9 else 1.45)
-			steerToward(foe, want, dt, 1.1)
+			if opts.enemyKind ~= "fort" then steerToward(foe, want, dt, 1.1) end
 			local speedScale = if opts.enemyKind and opts.sim and opts.sim.foe then opts.sim.foe.speed / 7 else 1
 			foe.speed = (if dist > preferred then 17 else 11) * speedScale * windFactor(foe.theta)
-			if cardBusy then foe.speed = 0 end
+			if cardBusy or opts.enemyKind == "fort" then foe.speed = 0 end
 			foe.pos += forward(foe.theta) * foe.speed * dt
 			if phase == "board" and not (rt and rt.sunk) then
 				-- 접현: 서로 가까이 붙는다
@@ -6564,7 +6573,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					else
 						rt.contact = math.max(0, rt.contact - dt)
 					end
-					if rt.contact >= 1.2 then
+					if rt.contact >= 1.2 and opts.enemyKind ~= "fort" then
 						rtBoard()
 					elseif now - rt.start > 200 then
 						rtFinish("draw", "stalemate")
@@ -6803,7 +6812,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local reason = FX.outcomeReason or opts.reason or ""
 					local captured = reason == "boarded" or reason == "surrender" or reason == "fled"
 						or reason == "escaped" or reason == "stalemate" or opts.card ~= nil or opts.cardOnly
-					if loser and not captured then
+					if loser and not captured and not (loser == "foe" and opts.enemyKind == "fort") then
 						-- [상태 기반 침몰] 실제 패배함의 함종 크기·피격횟수·돛대 손상에 따라 다섯 장면을 분기한다.
 						local sunk = if loser == "me" then me else foe
 						local modes = { "bow", "stern", "capsize", "fire", "mast" }
@@ -6819,7 +6828,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						sinkStart = now
 						Sfx.play("sfx_naval_sink", 0.64 + math.min(sunk.length / 200, 0.2), if sunk.length > 45 then 0.77 else 0.95, "sfx_splash")
 					end
-					banner.Text = if opts.winner == "a" and opts.isBoss then "신화 보스 격파!" elseif opts.winner == "a" then "승리!" elseif opts.winner == "b" then "패배..." else "물러났다"
+					banner.Text = if opts.winner == "a" and opts.enemyKind == "fort" then "요새 포대 파괴!" elseif opts.winner == "a" and opts.isBoss then "신화 보스 격파!" elseif opts.winner == "a" then "승리!" elseif opts.winner == "b" then "패배..." else "물러났다"
 					CH.flash("medic")
 					banner.TextColor3 = if opts.winner == "a" then Color3.fromRGB(255, 214, 120) elseif opts.winner == "b" then Color3.fromRGB(230, 110, 100) else Color3.fromRGB(220, 220, 230)
 					banner.TextTransparency = 0
@@ -6948,7 +6957,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- 손상 연출: 체력이 줄수록 연기, 더 줄면 불길이 오른다
 		for _, side in { { me, meHp, loser == "me" }, { foe, foeHp, loser == "foe" } } do
 			local sh, hp = side[1] :: any, side[2] :: number
-			if not side[3] and hp < 0.5 and not sh.dismasted then
+			if not side[3] and hp < 0.5 and not sh.dismasted and not (sh == foe and opts.enemyKind == "fort") then
 				dismast(sh)
 				popText(if sh == me then "돛대가 부러졌다!" else "적선의 돛대가 부러졌다!", if sh == me then Color3.fromRGB(255, 130, 110) else Color3.fromRGB(255, 226, 120))
 			end
@@ -6958,7 +6967,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			-- [함대 파도] 같은 프레임의 해역 날씨를 모든 함선에 공유한다.
 			local seaMood = if opts.cardOnly then "card" else (folder:GetAttribute("NavalWeatherMode") or "clear")
 			poseShip(me, now, meSink, seaMood)
-			poseShip(foe, now, foeSink, seaMood)
+			if opts.enemyKind ~= "fort" then poseShip(foe, now, foeSink, seaMood) end
 			updateCrews(now)
 			for _, e in escorts do
 				poseShip(e, now, nil, seaMood)

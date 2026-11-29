@@ -1296,5 +1296,26 @@ do
 	check("기존 사략선 유지", Registry.handlers.Hunt(st, {}, ctx) and st.lastBattle.enemyKind == nil and st.lastBattle.sim.foe.speed == 7)
 end
 
+-- 해안 요새는 기존 서버 전투에서 포격만 허용한다.
+do
+	for _, board in { false, true } do
+		local st = S.State.new("england", 1700)
+		check("요새 포격 출격", Registry.handlers.Hunt(st, { kind = "fort" }, ctx))
+		local sim = st.pendingBattle.sim
+		check("요새 고정 포대", st.lastBattle.enemyKind == "fort" and sim.foe.speed == 0 and st.pendingBattle.fort)
+		local report = { winner = "a", elapsed = 600, meHull = sim.me.hull, foeHull = 0, meCrew = sim.me.crew, foeCrew = sim.foe.crew }
+		if board then report.board = { seed = 123, meCrew = sim.me.crew, foeCrew = sim.foe.crew } end
+		local ok = Registry.handlers.NavalResult(st, report)
+		check("요새 백병전 차단 및 포격 허용", ok == not board)
+		if not board then
+			local resolved, msg = Registry.handlers.ResolveBattle(st, {}, ctx)
+			check("요새 파괴 정산", resolved and string.find(msg, "포대 파괴 완료", 1, true) ~= nil)
+			check("요새 중복 정산 차단", not Registry.handlers.ResolveBattle(st, {}, ctx))
+		else
+			check("요새 자동전투 백병전 없음", st.pendingBattle.reason ~= "boarded" and st.pendingBattle.reason ~= "surrender")
+		end
+	end
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end
