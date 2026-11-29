@@ -500,6 +500,26 @@ test('enqueue and reservation retain the exact single-object motion source bindi
   assert.deepEqual(reserved.task.motionRepairWorkUnit,queue.tasks[0].motionRepairWorkUnit);
 });
 
+test('asset detail review survives existing queue normalization and reservation without granting execution authority',()=>{
+  const review={styles:['CARTOON'],platforms:['ROBLOX'],captureContract:{cameraHash:'camera',lightingHash:'light',actionId:'idle',seed:1,durationSeconds:1,normalizedTimes:[0,.5,1]},
+    captures:[{recipeId:'prop',sourceHash:'original',artifactRef:'qa/prop.png',artifactHash:'current-capture'}],
+    findings:[{id:'defect',recipeId:'prop',failureCode:'OVERLAP',region:'base',parameterKeys:['clearance'],normalizedTimeRange:[0,1]}]};
+  const queue=add(createVibeContinuousQueue(),'detail-prop','fantasy-survival','roblox',{
+    assetProductionLane:true,responsibleFiles:['roblox-games/fantasy-survival/World.luau'],
+    evidence:['asset-production-parallel:v1'],assetDetailReview:review
+  });
+  const baseline=structuredClone(review);
+  review.findings[0].parameterKeys.push('unrelated');
+  assert.deepEqual(queue.tasks[0].assetDetailReview,baseline);
+  const restored=createVibeContinuousQueue(JSON.parse(JSON.stringify(queue)));
+  const reserved=reserveNextVibeTask(restored,{lane:'asset-development',policy:{}});
+  assert.equal(reserved.reserved,true);
+  assert.deepEqual(reserved.task.assetDetailReview,baseline);
+  assert.notEqual(reserved.task.status,'verified');
+  const plain=createVibeContinuousQueue({tasks:[{id:'plain'}]}).tasks[0];
+  assert.equal(Object.hasOwn(plain,'assetDetailReview'),false);
+});
+
 test('internal asset focus reserves 63 independent objects without consuming game presentation tasks',()=>{
   const tasks=Array.from({length:100},(_,i)=>({id:'motion-'+i,gameId:'fantasy-survival',target:'roblox',department:'graphics',type:'implementation',goal:'motion',assetProductionLane:true,ownerDirective:true,priority:'critical',status:'queued',sourceRoot:'assets/roblox/world-ghosts/motions',responsibleFiles:['assets/roblox/world-ghosts/motions/ghost-'+i+'.luau'],motionRepairWorkUnit:{scope:'INTERNAL_ASSET_LIBRARY',objectId:'ghost-'+i,clipId:'walk'}}));
   tasks.push({id:'game-presentation',gameId:'other',target:'roblox',goal:'game',assetProductionLane:true,status:'queued',priority:'critical',ownerDirective:true,responsibleFiles:['roblox-games/other/client/Game.client.luau']});

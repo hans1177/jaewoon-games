@@ -378,6 +378,10 @@ function normalizeTask(input = {}, index = 0) {
     presentationPass: clean(input.presentationPass).toUpperCase() || null,
     graphicsReplacementContract: normalizeSourceContract(input.graphicsReplacementContract),
     motionRepairWorkUnit: normalizeSourceContract(input.motionRepairWorkUnit),
+    // [자산 재검수] 기존 작업의 증빙 참조와 국소 수정 소견을 예약 이후에도 유지한다.
+    // 일반 작업의 저장 형식은 그대로이며 새 큐나 실행 권한은 만들지 않는다.
+    ...(input.assetDetailReview&&typeof input.assetDetailReview==='object'&&!Array.isArray(input.assetDetailReview)
+      ?{assetDetailReview:normalizeSourceContract(input.assetDetailReview)}:{}),
     executionLane: inferExecutionLane({...input,evidence:normalizedEvidence}),
     goal: clean(input.goal),
     responsibleFiles: freezeList(input.responsibleFiles || []),
