@@ -158,6 +158,16 @@ test('시설 세로 스크롤과 조선소 좁은 비교판은 입력 영역을 
   }
 });
 
+test('조선소 갱신은 읽던 위치를 복원하고 새 화면이나 수동 스크롤을 덮지 않는다', () => {
+  const yard = game.split('function openYardHall()')[1].split('H.yardHall = openYardHall')[0];
+  for (const key of ['scroll.ScrollingDirection = Enum.ScrollingDirection.Y','scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always','local lastScroll = scroll.CanvasPosition.Y','local serial = buildSerial','buildSerial ~= serial','scroll.CanvasPosition ~= initialPosition','scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y','math.clamp(lastScroll, 0, limit)','scroll.CanvasPosition = Vector2.zero']) assert.ok(yard.includes(key),key);
+  for(const saved of [0,24,120,480,1200]) for(const canvas of [0,120,600,1600]) for(const viewport of [120,320,640]) {
+    const limit=Math.max(0,canvas-viewport), restored=Math.min(saved,limit);
+    assert.ok(restored>=0 && restored<=limit && restored<=saved);
+    if(canvas>=viewport+saved) assert.equal(restored,saved);
+  }
+});
+
 test('조선소 선택·정비 우선과 장부 공간 확보', () => {
   const yard=game.split('local function renderYard(page)')[1].split('H.yardHall = openYardHall')[0];
   assert.ok(yard.indexOf('정비 · 보급 · 선원') < yard.indexOf('기함 특화'));
@@ -264,7 +274,8 @@ test('항구·선장·동료·탐험 기능별 장부와 실제 상태 연결', 
   for (const key of ['ToggleGear','BuyGear','SetSpecialty','SetSubSpecialty']) assert.ok(captain.includes('call("' + key + '"'), key);
   assert.match(crew, /CrewSectionIndex/);
   assert.match(crew, /H\.openCabin\(\)/);
-  assert.match(crew, /call\("Station",/);
+  assert.match(crew, /H\.cabinInitialMember, H\.cabinInitialStation = (?:fit|nxt)\.id, st\.id; H\.openCabin\(\)/);
+  assert.doesNotMatch(crew, /call\("Station",/);
   assert.match(explore, /ExploreFilterIndex/);
   assert.match(explore, /ExploreDifficultyMeter/);
   assert.match(explore, /enabled = site\.unlocked and site\.left > 0/);
@@ -288,9 +299,23 @@ test('숙련 시연 설명은 자동 높이이며 장비 비교는 실제 보너
   assert.ok(captain.includes('panel.AutomaticSize = Enum.AutomaticSize.Y'));
   assert.ok(captain.includes('preview.LayoutOrder = 2') && captain.includes('previewLayout.Parent = panel'));
   assert.ok(captain.includes('CaptainGearComparison_'));
-  assert.ok(captain.includes('before + (if g.equipped then -value else value)'));
+  assert.ok(captain.includes('before + (if g.equipped then -value elseif canChange then value else 0)'));
   assert.ok(captain.includes('view.player.coins < g.price'));
   assert.ok(captain.includes('빈 장착칸 없음'));
+  assert.ok(captain.includes('local canChange = g.equipped or (freeSlot and (g.owned or canBuy))'));
+  assert.ok(captain.includes('enabled = g.equipped or freeSlot'));
+  assert.ok(captain.includes('enabled = canBuy'));
+  assert.ok(captain.includes('구매해도 장착되지 않아요'));
+  for (const owned of [false,true]) for (const full of [false,true]) for (const fame of [false,true]) for (const coins of [false,true]) for (const equipped of [false,true]) {
+    if (equipped && !owned) continue;
+    const canBuy=!owned&&fame&&coins, canChange=equipped||(!full&&(owned||canBuy));
+    const before=.08, value=.04, after=before+(equipped?-value:canChange?value:0);
+    assert.ok(Math.abs(after-(equipped?.04:(!full&&(owned||(fame&&coins)))?.12:.08)) < 1e-9);
+    if (full&&!equipped) assert.equal(after,before);
+  }
+  const crew=game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
+  assert.ok(crew.indexOf('CrewSectionIndex')<crew.indexOf('H.statStrip({'));
+  assert.ok(captain.includes('string.format("장착 %d/%d", equipped, view.gear.slots)'));
 });
 
 test('숙련 시연은 기존 실전 무기 장착 책임 함수와 실제 단계 해금 연출을 재사용한다',()=>{
@@ -314,7 +339,10 @@ test('선장실 직책판은 실제 직책·적합 후보와 지상 지원 순�
   assert.match(cabin,/jobs\.Categories\[c\.role or ""\]/);
   assert.match(cabin,/skill\.name \.\. " " \.\. tostring\(skill\.cooldown\)/);
   assert.match(cabin,/call\("Station", \{ companionId = id, station = stationId \}\)/);
-  assert.match(cabin,/call\("AutoStations"\)/);
+  assert.match(cabin,/call\("AutoStations", \{ mode = recommendMode \}\)/);
+  assert.match(cabin,/local apply = mkButton\(summary, "배치 확정"[\s\S]*?if useAuto then call\("AutoStations",[\s\S]*?else call\("Station",/);
+  const place = cabin.split("local function place(")[1].split("local function slotAt(")[0];
+  assert.doesNotMatch(place,/call\("Station",/);
   assert.match(cabin,/root\.ScrollingEnabled = true/);
   assert.match(cabin,/local slotColumns = if availableWidth >= 338 then 2 else 1/);
   for(const width of [320,375,568,760,1024]){
@@ -547,8 +575,10 @@ test('동료 상세 전신은 기존 모델을 사용하고 직책과 지원 기
   assert.match(crew, /currentSeats\[st\.seatId\] = st/);
   assert.match(crew, /jobs\.Skills\[id\]/);
   assert.match(crew, /source:FindFirstChildWhichIsA\("BasePart", true\)/);
-  assert.match(crew, /call\("Station",/);
-  assert.match(crew, /call\("AutoStations"\)/);
+  assert.match(crew, /H\.cabinInitialMember, H\.cabinInitialStation = (?:fit|nxt)\.id, st\.id; H\.openCabin\(\)/);
+  assert.doesNotMatch(crew, /call\("Station",/);
+  assert.match(crew, /H\.cabinInitialAuto = true; H\.openCabin\(\)/);
+  assert.doesNotMatch(crew, /call\("AutoStations"/);
 });
 
 
@@ -580,7 +610,9 @@ test('공통 메뉴 카드가 좁아질 때 아이콘과 복수 조작을 세로
   const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
   const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
   assert.match(row, /width - iconInset - 12 < 150/);
-  assert.match(row, /if stackIcon then textHeight = iconHeight \+ layout\.AbsoluteContentSize\.Y \+ 12 end/);
+  assert.match(row, /local measuredHeight = layout\.AbsoluteContentSize\.Y/);
+  assert.match(row, /local textHeight = math\.max\(measuredHeight \+ 12, iconHeight\)/);
+  assert.match(row, /if stackIcon then textHeight = iconHeight \+ measuredHeight \+ 12 end/);
   assert.match(grid, /actualW - card\.textX - 8 < 112/);
   assert.match(grid, /card\.secondButton ~= nil and actualW < 252/);
   for (const width of [144,180,240,251,252,320,480,832]) {
@@ -613,18 +645,23 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
 });
 
 
-test('의뢰 일지 다섯 기능은 폭에 맞게 줄바꿈하고 본문과 겹치지 않는다', () => {
+test('의뢰 일지 기본 다섯 기능과 입문 과정은 폭에 맞게 줄바꿈한다', () => {
   const quest = game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
   assert.ok(quest.includes('math.floor((width + 4) / 112)'));
   assert.ok(quest.includes('rows * 60 + (rows - 1) * 4'));
-  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward" }'));
+  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward", "quest" }'));
+  assert.ok(quest.includes('if intro then table.insert(specs'));
+  assert.ok(quest.includes('math.ceil(#specs / cols)'));
+  assert.ok(quest.indexOf('JournalVisualSections') < quest.indexOf('H.statStrip({'));
+  assert.ok(quest.includes('if section == "starter" then\n\t\tif intro and intro.total > 0 then'));
+  assert.ok(!quest.includes('if expanded then "접기" else "상세"'));
   assert.ok(quest.includes('local ex = q.story2\n\t\t\tif expanded then'));
   assert.ok(quest.includes('string.format("진행 %d/%d", done, q.amount)'));
-  for (const w of [160,240,280,320,375,480,568,832,1024]) {
-    const cols = Math.max(1, Math.min(5, Math.floor((w+4)/112)));
-    const rows = Math.ceil(5/cols);
+  for (const w of [160,240,280,320,375,480,568,832,1024]) for (const count of [5,6]) {
+    const cols = Math.max(1, Math.min(count, Math.floor((w+4)/112)));
+    const rows = Math.ceil(count/cols);
     assert.ok((w - 4*(cols-1))/cols >= 108);
-    assert.ok(rows*cols >= 5 && rows*60+(rows-1)*4 >= 60);
+    assert.ok(rows*cols >= count && rows*60+(rows-1)*4 >= 60);
   }
 });
 
@@ -946,5 +983,97 @@ test('성장 메뉴는 연구 조건과 자금 부족을 분리하고 선택 글
  for(const width of [120,160,220,280,320,375,568,832,1024]) {
   const cols=Math.max(1,Math.min(5,Math.floor((width+4)/112))), height=Math.ceil(5/cols)*52-4;
   for(let i=0;i<5;i++) assert.ok(width/cols-4>=44 && Math.floor(i/cols)*52+48<=height);
+ }
+});
+
+test('항해 준비량·교역 읽기 위치·탐험 상태의 실제 정보 표시', () => {
+  const route=game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
+  const trade=game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
+  const explore=game.split('function RENDERERS.explore()')[1].split('-- 학자 방문')[0];
+  assert.ok(route.includes('local missing = math.max(0, data[2] - data[3])'));
+  assert.ok(route.includes('meter.Size = UDim2.new(1, 0, 0, 58)'));
+  assert.ok(route.includes('list.CanvasPosition ~= initialPosition'));
+  assert.ok(trade.includes('query ~= initialQuery or list.CanvasPosition ~= initialListPosition'));
+  assert.ok(trade.includes('math.clamp(detailScroll, 0, detailLimit)'));
+  assert.ok(explore.includes('for _, group in { "ready", "locked", "done" } do'));
+  assert.ok(explore.includes('site.locked or "연구 조건 필요"'));
+  assert.ok(explore.includes('math.clamp(math.floor((width + 4) / 100), 1, 4)'));
+  for (const w of [100,144,160,220,280,320,375,480,832]) {
+    const cols=Math.min(4,Math.max(1,Math.floor((w+4)/100)));
+    assert.ok((w-4*(cols-1))/cols>=96);
+  }
+  for (const need of [0,10,50]) for (const have of [0,5,10,50,100]) {
+    const missing=Math.max(0,need-have), ratio=Math.min(1,Math.max(0,have/Math.max(1,need)));
+    assert.ok(missing>=0&&ratio>=0&&ratio<=1);if(need>0)assert.equal(missing===0,ratio===1);
+  }
+  for (const saved of [0,40,400,1200]) for (const canvas of [0,120,600,1600]) for (const viewport of [120,320,640]) {
+    const limit=Math.max(0,canvas-viewport), restored=Math.min(saved,limit);
+    assert.ok(restored>=0&&restored<=limit&&restored<=saved);
+  }
+});
+
+test('전체 메뉴 카드 순서·남은 버튼 폭·선택 표시·읽기 위치', () => {
+  const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
+  assert.ok(row.includes('layout.SortOrder = Enum.SortOrder.LayoutOrder'));
+  assert.ok(row.includes('layout.Padding = UDim.new(0, 4)'));
+  assert.ok(row.includes('mkLabel(textBox, title, 19, INK, true, -2)'));
+  assert.ok(row.includes('mkLabel(textBox, subtitle, 16, INK_SOFT, false, -1)'));
+  assert.ok(row.includes('local rowColumns = math.min(buttonColumns, btnCount - rowIndex * buttonColumns)'));
+  assert.ok(row.includes('button.Size = UDim2.new(1 / rowColumns, -10, 0, 54)'));
+  for (const width of [144,180,240,252,280,320,375,480,568,832]) for (const count of [1,2,3,4,5,6]) {
+    const cols=Math.min(count,Math.max(1,Math.floor(width/126)));
+    for (let i=0;i<count;i++) {
+      const ri=Math.floor(i/cols),ci=i%cols,rc=Math.min(cols,count-ri*cols);
+      const start=width*ci/rc+5,size=width/rc-10;
+      assert.ok(size>=44 && start>=5 && start+size<=width-5+1e-6);
+      if (ci===rc-1) assert.ok(Math.abs(start+size-(width-5))<1e-6);
+    }
+  }
+  const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+  assert.ok(layout.includes('rule.Size = if rail then UDim2.new(0, 3, 1, -10) else UDim2.new(1, -16, 0, 3)'));
+  assert.ok(game.includes('content.CanvasPosition ~= initialPosition then return end'));
+  assert.ok(game.includes('content.AbsoluteCanvasSize.Y - content.AbsoluteWindowSize.Y'));
+});
+
+test('해전 편성 발동 순서와 저장 상태, 함대 작전 및 카드 소장 수 분리',()=>{
+ const battle=game.split('function RENDERERS.battle()')[1].split('H.selectedMapPort = nil')[0];
+ const war=game.split('function RENDERERS.war()')[1].split('function RENDERERS.battle()')[0];
+ const hub=game.split('function RENDERERS.gwent()')[1].split('function RENDERERS.board()')[0];
+ assert.ok(battle.indexOf('NavalBattleSectionIndex')<battle.indexOf('H.statStrip({'));
+ assert.ok(battle.includes('NavalLoadoutSaveState')&&battle.includes('lo.equipped[i] ~= id'));
+ assert.ok(battle.includes('for _, s in ordered do')&&battle.includes('idx < #equipped'));
+ assert.ok(battle.includes('enabled = idx ~= nil or (not s.locked and #equipped < lo.slots)'));
+ assert.ok(war.indexOf('call("WarNext")')<war.indexOf('H.statStrip({'));
+ assert.ok(war.includes('for _, c in operations do'));
+ assert.ok(hub.includes('bk and bk.owned')&&hub.includes('"편성 카드"')&&hub.includes('ownedTotal'));
+ const skills=[{id:'a',locked:false},{id:'b',locked:true},{id:'c',locked:false},{id:'d',locked:false}];
+ for(const equipped of [[],['d'],['c','a'],['d','c','a']]){
+   const sorted=skills.slice().sort((a,b)=>{const ai=equipped.includes(a.id)?equipped.indexOf(a.id):Infinity,bi=equipped.includes(b.id)?equipped.indexOf(b.id):Infinity;return ai!==bi?ai-bi:Number(a.locked)-Number(b.locked)});
+   assert.deepEqual(sorted.slice(0,equipped.length).map(s=>s.id),equipped);
+ }
+});
+
+
+test('공통 카드 자기 높이 갱신과 신규 장부의 중복 구축을 방지한다', () => {
+  const row=game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
+  for(const key of ['if not row.Parent then return end','if width <= 0 then return end','width == lastWidth and measuredHeight == lastTextHeight and rowIcon == lastIcon','iconSize == lastIconSize and footerHeight == lastFooterHeight','lastWidth, lastTextHeight, lastIcon, lastIconSize, lastFooterHeight = width, measuredHeight, rowIcon, iconSize, footerHeight']) assert.ok(row.includes(key),key);
+  const call=game.split('local function call(action, payload)')[1];
+  assert.ok(call.includes('local previousHallRefresh = tradeHallRefresh'));
+  assert.ok(call.includes('if previousHallRefresh and tradeHallRefresh == previousHallRefresh then'));
+  for(const name of ['local function openTradeHall()', 'function openYardHall()']) assert.ok(game.split(name)[1].split('tradeHallRefresh = build')[0].includes('local lastSize = root.AbsoluteSize'));
+  const icon={};const base=[320,80,icon,44,0];
+  for(let i=0;i<base.length;i++) {const changed=base.slice();changed[i]=i===2?{}:base[i]+1;assert.ok(changed.some((v,j)=>v!==base[j]));}
+  assert.ok(base.slice().every((v,j)=>v===base[j]));
+  const old=()=>{},fresh=()=>{};
+  for(const [before,after,refresh] of [[old,old,true],[old,fresh,false],[null,fresh,false],[old,null,false],[null,null,false]]) assert.equal(Boolean(before&&before===after),refresh);
+});
+
+
+test('입체 표본은 가시 영역에서만 회전하고 닫힌 메뉴의 슬롯을 즉시 정리한다',()=>{
+ const motion=game.split('local function addItemMotion(entry)')[1].split('function H.iconPaper')[0];
+ for(const key of ['#itemMotion >= 10','entry.gui.Destroying:Connect','table.find(itemMotion, entry)','not e.model.Parent','elapsed < 1 / 30','not node.Visible','node.AbsoluteWindowSize','right > left and bottom > top','not node.Enabled','if not reduced then e.phase += step * 0.35 end','if e.lastAngle ~= a then','itemMotionConn:Disconnect()']) assert.ok(motion.includes(key),key);
+ assert.ok(game.includes('if px >= 144 then'));
+ for(const [box,clip,visible] of [[[0,0,30,30],[0,0,100,100],true],[[100,0,130,30],[0,0,100,100],false],[[90,90,120,120],[0,0,100,100],true],[[0,-30,30,0],[0,0,100,100],false],[[15,15,15,30],[0,0,100,100],false]]){
+  assert.equal(Math.min(box[2],clip[2])>Math.max(box[0],clip[0])&&Math.min(box[3],clip[3])>Math.max(box[1],clip[1]),visible);
  }
 });

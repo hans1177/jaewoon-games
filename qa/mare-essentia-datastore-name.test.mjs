@@ -5567,7 +5567,9 @@ test('기능 카드와 상세 카드를 구분하고 실제 수치와 터치 영
  assert.ok(grid.includes('it.btn2.onClick, it.btn2.enabled ~= false'));
  assert.ok(grid.includes('CompanionAffinityFill'));
  const row=source.slice(source.indexOf('local function mkRow('),source.indexOf('function H.tileGrid('));
- assert.ok(row.includes('math.max(layout.AbsoluteContentSize.Y + 12, iconHeight)'));
+ assert.ok(row.includes('local measuredHeight = layout.AbsoluteContentSize.Y'));
+ assert.ok(row.includes('math.max(measuredHeight + 12, iconHeight)'));
+ assert.ok(row.includes('measuredHeight == lastTextHeight'));
  assert.ok(row.includes('buttonRows * 60 + 6'));
  const metrics=source.slice(source.indexOf('function H.statStrip('),source.indexOf('function RENDERERS.harbor('));
  assert.ok(metrics.includes('math.clamp(math.floor((width + 6) / 156), 1, #items)'));
