@@ -210,7 +210,7 @@ test('부두 화물은 기존 경제와 모바일 상한으로 개별 슬롯을 
     const end = scene.indexOf('info.' + name + '(info.sim)', start);
     assert.ok(start >= 0 && end > start, name);
     const region = scene.slice(start, end);
-    for (const token of ['nextGrowth.tier ~= ' + tier + '.tier', 'nextSim and nextSim.buildings', 'barrelCount < 6', 'model:Destroy()', slots, 'PortWeatherInput']) assert.ok(region.includes(token), token);
+    for (const token of ['info.appliedPierLength ~= nextGrowth.pierLength', 'nextSim and nextSim.buildings', 'barrelCount < 6', 'model:Destroy()', slots, 'PortWeatherInput']) assert.ok(region.includes(token), token);
     assert.ok(game.includes('sceneCtl.' + name + '(sim)'));
   }
 });
@@ -223,8 +223,8 @@ test('조선소는 선대·골조·자재 슬롯을 기존 경제로 갱신하�
   const region = scene.slice(start, end);
   for (const token of ['nextSim.buildings.dock', 'ramp.Size, ramp.CFrame = rampSize, rampFrame', 'shipFrames < lastFrames', 'ShipyardGrowthDeferred', 'frameSlots[i] = nil', 'storageSlots[i] = nil', 'PortWeatherInput']) assert.ok(region.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshShipyard(sim)'));
-  assert.ok(game.includes('harborVisual(portLevel, if sim then bld else nil)'));
-  assert.ok(game.includes('harborShape.tier,'));
+  assert.ok(!game.includes('harborShape.tier,'));
+  assert.ok(game.includes('if pierReady then'));
   assert.ok(!game.includes('harborShape.tier, harborShape.boats, harborShape.hoists, harborShape.signals'));
   assert.ok(scene.includes('local endX = 22 + length'));
 });
@@ -245,7 +245,7 @@ test('주거 증축은 기존 필지·실물 외곽·현재 지면 경계를 유
   const end = scene.indexOf('-- [도시 외곽 자연 완충지]', start);
   assert.ok(start >= 0 && end > start);
   const region = scene.slice(start, end);
-  for (const token of ['row.slots[slotIndex]', 'entry.used = true', 'entry.roll >= dens', 'row.placed = rowPlaced', 'workspace:GetPartBoundsInBox', 'actualHalfX > floor.Size.X * 0.5', 'fillRow(table.unpack(row.args))', 'nextDensity <= homeRefresh.density', 'CityHousingIncrementalAdded']) assert.ok(region.includes(token), token);
+  for (const token of ['row.slots[slotIndex]', 'entry.used = true', 'entry.roll >= nextDensity', 'row.placed = rowPlaced', 'workspace:GetPartBoundsInBox', 'actualHalfX > floor.Size.X * 0.5', 'fillRow(table.unpack(row.args))', 'nextDensity == homeRefresh.density', 'CityHousingIncrementalAdded']) assert.ok(region.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshHousing(sim)'));
 });
 
@@ -254,7 +254,7 @@ test('잔교 통행판과 안전벽은 동일한 갱신 구역에서 안전하�
   const end = scene.indexOf('info.refreshPierGeometry(info.sim)', start);
   assert.ok(start >= 0 && end > start);
   const region = scene.slice(start, end);
-  for (const token of ['appliedLength == length', 'HarborPierWalkway', 'HarborPierSafetyWall', 'structure-platform-dock-small', 'if live and not mesh then', 'math.max(appliedLength or 0, length)', 'pierNodes, appliedLength = nodes, length', 'HarborPierDeferred']) assert.ok(region.includes(token), token);
+  for (const token of ['appliedLength == length', 'HarborPierWalkway', 'HarborPierSafetyWall', 'structure-platform-dock-small', 'if live and not mesh then', 'math.max(appliedLength or 0, length)', 'pierNodes, appliedLength = nodes, length', 'info.appliedPierLength = length', 'HarborPierDeferred']) assert.ok(region.includes(token), token);
   assert.equal((region.match(/if occupied\(\) then/g) || []).length, 2);
   assert.ok(region.indexOf('node.Parent = folder') < region.indexOf('node:Destroy()'));
   assert.ok(game.includes('sceneCtl.refreshPierGeometry(sim)'));
@@ -268,6 +268,33 @@ test('정박선과 항만 설비는 기존 화물 슬롯에서만 개별 갱신�
   for (const token of ['wanted["boat:" .. i]', 'wanted["hoist:" .. i]', 'wanted["signal:mast"]', 'math.min(nextGrowth.boats, 5)', 'math.min(nextGrowth.hoists, if touch then 2 else 3)', 'rotateAround(model', 'HarborVisualBoats']) assert.ok(side.includes(token), token);
   const q = scene.indexOf('info.refreshQuayCargo = function(nextSim)');
   const quay = scene.slice(q, scene.indexOf('info.refreshQuayCargo(info.sim)', q));
-  for (const token of ['wanted[9]', 'wanted[11]', 'wanted[13]', 'wanted[16]', 'for i = 1, 16 do']) assert.ok(quay.includes(token), token);
+  for (const token of ['wanted[9]', 'wanted[11]', 'wanted[13]', 'wanted[16]', 'for i = 1, 24 do']) assert.ok(quay.includes(token), token);
   assert.ok(!game.includes('harborShape.boats, harborShape.hoists'));
+});
+
+test('항만 단계는 안전벽 적용 후 접안시설·경비탑·간판만 개별 갱신한다', () => {
+  const from = scene.indexOf('info.refreshQuayCargo = function(nextSim)');
+  const q = scene.slice(from, scene.indexOf('info.refreshQuayCargo(info.sim)', from));
+  for (const token of ['wanted[16 + i]', 'wanted[21]', 'wanted[22]', 'towerOccupied(i)', 'towerOccupied(id)', 'model.Parent = folder', 'HarborDefenseDeferred', 'HarborInvestedPierMeshCount', 'label.Text =', 'HarborVisualTier']) assert.ok(q.includes(token), token);
+  assert.ok(scene.includes('old:SetAttribute("HarborMarkerX", target)'));
+  assert.ok(game.includes('if pierReady and sceneCtl.refreshHarborPorters'));
+  assert.ok(!game.includes('harborShape.tier'));
+});
+
+// 철거는 해당 필지 소유 노드와 예약만 정리한다.
+test('주택 철거와 빈 필지 교체는 기존 장면을 유지한다', () => {
+  const region = scene.slice(scene.indexOf('local homeRefresh ='), scene.indexOf('-- [도시 외곽 자연 완충지]'));
+  for (const token of ['entry.nodes = staged:GetChildren()', 'entry.vacantLot', 'if live and entry.vacantLot then', 'entry.roll >= nextDensity', 'lot.HX + 8', 'table.remove(houseSpots, spotIndex)', 'entry.used, entry.attempted = false, false', 'CityHousingIncrementalRemoved']) assert.ok(region.includes(token), token);
+  const key = game.slice(game.indexOf('local buildStamp = table.concat({'), game.indexOf('local developed =', game.indexOf('local buildStamp = table.concat({')));
+  assert.ok(!key.includes('bld.house'));
+});
+
+// 길가 시장의 건축량 갱신은 실제 가판대 및 상인 슬롯을 함께 관리한다.
+test('길가 시장 고정 필지와 상인은 개별 증감한다', () => {
+  const stall = scene.slice(scene.indexOf('info.refreshMarketStalls = function'), scene.indexOf('info.refreshMarketStalls(info.sim)'));
+  for (const token of ['nextSim.buildings.market', 'i > stallMax', 'if near then deferred += 1', 'stallSlots[i], stallSpots[i] = nil, nil', 'stallSlots[i], stallSpots[i] = nodes, spot', 'RoadsideMarketDeferred']) assert.ok(stall.includes(token), token);
+  const vendor = scene.slice(scene.indexOf('info.refreshMarketVendors = function'), scene.indexOf('info.refreshMarketVendors()'));
+  for (const token of ['info.marketStallSpots', 'if not spots[i] then', 'table.remove(walkers, index)', 'model:Destroy()', 'stay(back, spot, "stall"']) assert.ok(vendor.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshMarketStalls(sim)'));
+  assert.ok(game.includes('sceneCtl.refreshMarketVendors()'));
 });
