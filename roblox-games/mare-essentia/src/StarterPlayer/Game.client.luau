@@ -1320,7 +1320,7 @@ local function mkRow(parent, title, subtitle, buttons, height)
 		local iconHeight = if rowIcon then rowIcon.Size.Y.Offset + 16 else 0
 		local textHeight = math.max(layout.AbsoluteContentSize.Y + 12, iconHeight)
 		-- [모바일 조작] 좁은 화면의 3~4개 버튼을 두 줄로 나눠 읽기 쉬운 너비 확보.
-        local buttonColumns = if narrow and width < 480 then math.min(2, btnCount) else btnCount
+        local buttonColumns = if narrow then math.clamp(math.floor(width / 126), 1, btnCount) else btnCount
         local buttonRows = if narrow then math.ceil(btnCount / math.max(1, buttonColumns)) else 0
         local targetHeight = math.max(minH, textHeight + (row:GetAttribute("FooterHeight") or 0) + (if narrow then buttonRows * 60 + 6 else 0))
 		if row.Size.Y.Offset ~= targetHeight then row.Size = UDim2.new(1, -6, 0, targetHeight) end
@@ -1376,6 +1376,8 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 	gl.CellPadding = UDim2.fromOffset(8, 8)
 	gl.SortOrder = Enum.SortOrder.LayoutOrder
 	gl.Parent = grid
+	local cardLayouts = {}
+	local textService = game:GetService("TextService")
 	for i, it in items do
 		local on = it.enabled ~= false
 		local tile = Instance.new("Frame")
@@ -1416,20 +1418,25 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		nm.Position = if compactCards then UDim2.fromOffset(textX, 10) else UDim2.fromOffset(4, textY)
 		nm.Size = if compactCards then UDim2.new(1, -textX - 8, 0, 38) else UDim2.new(1, -8, 0, 26)
 		nm.TextXAlignment = if compactCards then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
-		nm.TextTruncate = Enum.TextTruncate.AtEnd
+		nm.TextTruncate = Enum.TextTruncate.None
+		nm.TextWrapped = true
+		local cardLayout: {[string]: any} = { title = nm, iconPx = iconPx, textX = textX, textY = textY, hasButtons = it.btn ~= nil }
+		cardLayouts[i] = cardLayout
 		if it.sub then
 			local sb = mkLabel(tile, it.sub, 17, INK_SOFT, false)
 			sb.AutomaticSize = Enum.AutomaticSize.None
 			sb.Position = if compactCards then UDim2.fromOffset(textX, 49) else UDim2.fromOffset(4, textY + 28)
 			sb.Size = if compactCards then UDim2.new(1, -textX - 8, 0, if it.affinity ~= nil then 38 else 42) else UDim2.new(1, -8, 0, 40)
-			sb.TextSize = if compactCards then 14 else 17
+			sb.TextSize = 17
 			sb.TextWrapped = true
 			sb.TextXAlignment = if compactCards then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
-			sb.TextTruncate = Enum.TextTruncate.AtEnd
+			sb.TextTruncate = Enum.TextTruncate.None
+			cardLayout.subtitle = sb
 		end
 		if it.affinity ~= nil then
 			local track = Instance.new("Frame")
 			track.Name = "CompanionAffinityTrack"
+			cardLayout.track = track
 			track.BackgroundColor3 = Color3.fromRGB(177, 151, 111)
 			track.BorderSizePixel = 0
 			track.Position = if compactCards then UDim2.fromOffset(textX, 92) else UDim2.fromOffset(12, textY + 70)
@@ -1452,7 +1459,8 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			ds.TextWrapped = true
 			ds.TextYAlignment = Enum.TextYAlignment.Top
 			ds.TextXAlignment = Enum.TextXAlignment.Center
-			ds.TextTruncate = Enum.TextTruncate.AtEnd
+			ds.TextTruncate = Enum.TextTruncate.None
+			cardLayout.description = ds
 		end
 		local buttonHeight = if compactCards then 48 else 54
 		if it.btn and it.btn2 then
@@ -1473,7 +1481,40 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		local gap = 8
 		local columns = math.max(1, math.floor((width + gap) / (cellW + gap)))
 		columns = math.min(columns, math.max(1, #items))
-		gl.CellSize = UDim2.fromOffset(math.max(120, math.floor((width - gap * (columns - 1)) / columns)), cellH)
+		local actualW = math.max(120, math.floor((width - gap * (columns - 1)) / columns))
+		local actualH = cellH
+		for _, card in cardLayouts do
+			local x = if compactCards then card.textX else 8
+			local y = if compactCards then 10 else card.textY
+			local textW = math.max(32, actualW - x - 8)
+			for _, label in { card.title, card.subtitle } do
+				if label then
+					local bounds = textService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(textW, 10000))
+					local h = math.max(label.TextSize + 4, math.ceil(bounds.Y) + 4)
+					label.Position = UDim2.fromOffset(x, y)
+					label.Size = UDim2.fromOffset(textW, h)
+					y += h + 4
+				end
+			end
+			if card.track then
+				card.track.Position = UDim2.fromOffset(x, y + 2)
+				card.track.Size = UDim2.fromOffset(textW, 8)
+				y += 16
+			end
+			if card.description then
+				local desc = card.description
+				local descW = actualW - 16
+				local bounds = textService:GetTextSize(desc.Text, desc.TextSize, desc.Font, Vector2.new(descW, 10000))
+				local h = math.ceil(bounds.Y) + 6
+				y = math.max(y, if compactCards then card.iconPx + 20 else card.textY)
+				desc.Position = UDim2.fromOffset(8, y)
+				desc.Size = UDim2.fromOffset(descW, h)
+				y += h + 4
+			end
+			if compactCards then y = math.max(y, card.iconPx + 20) end
+			actualH = math.max(actualH, y + (if card.hasButtons then (if compactCards then 48 else 54) + 16 else 8))
+		end
+		gl.CellSize = UDim2.fromOffset(actualW, actualH)
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitGrid)
 	task.defer(fitGrid)
@@ -2130,13 +2171,15 @@ function H.layoutBook()
   local facilityDetail = currentTab == "trade" or currentTab == "yard"
   local live = view ~= nil and not newGameMode
   local compactLandscape = width >= 600 and width > height and height < 440
-  local rail = tabs and (compactLandscape or (width >= 700 and width > height and not facilityDetail and currentTab ~= "route" and currentTab ~= "tech"))
+  local ledger = facilityDetail or currentTab == "route" or currentTab == "tech"
+  local rail = tabs and not ledger and (compactLandscape or (width >= 700 and width > height))
   local status = live and not facilityDetail
   local statusInline = status and width >= 520
   local headerH = if status and not statusInline then 96 else 52
   local railW = if compactLandscape and rail then 88 elseif rail then math.clamp(math.floor(width * 0.18), 120, 172) else 0
-  local tabH, gap = if rail and not compactLandscape then 50 else 62, 4
-  local iconAbove = not rail or compactLandscape
+  local compactLedger = compactLandscape and ledger
+  local tabH, gap = if compactLedger then 46 elseif rail and not compactLandscape then 50 else 62, 4
+  local iconAbove = not compactLedger and (not rail or compactLandscape)
   local bodyX = if rail then railW + 12 else 6
   local bodyY = headerH + 6
   local bottomInset = if tabs and not rail then tabH + 10 else 6
@@ -2174,7 +2217,7 @@ function H.layoutBook()
   tabBar.Position = if rail then UDim2.fromOffset(6, headerH + 4) else UDim2.new(0, 6, 1, -tabH - 6)
   local visibleW = math.max(1, width - 12)
   tabBar.Size = if rail then UDim2.new(0, railW, 1, -headerH - 10) else UDim2.fromOffset(visibleW, tabH + 3)
-  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), 72, 176)
+  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if compactLedger then 120 else 72, 176)
   H.tabWidth = tabWidth
   H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
   local total = tabCount * (if rail then tabH else tabWidth) + math.max(0, tabCount - 1) * gap
@@ -17788,8 +17831,11 @@ function H.renderTabs()
 	end
 	for i, id in g.tabs do
 		local selected = currentTab == id
-		local compactTabs = mainInner.AbsoluteSize.Y < 440 or not (mainInner.AbsoluteSize.X >= 700 and mainInner.AbsoluteSize.X > mainInner.AbsoluteSize.Y and currentTab ~= "trade" and currentTab ~= "yard" and currentTab ~= "route" and currentTab ~= "tech")
-		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 144, if compactTabs then 62 else 50), function()
+		local w, h = mainInner.AbsoluteSize.X, mainInner.AbsoluteSize.Y
+		local ledger = currentTab == "trade" or currentTab == "yard" or currentTab == "route" or currentTab == "tech"
+		local compactLedger = ledger and w >= 600 and w > h and h < 440
+		local compactTabs = not compactLedger and (h < 440 or not (w >= 700 and w > h and not ledger))
+		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 144, if compactLedger then 46 elseif compactTabs then 62 else 50), function()
 			-- [시설 탭 정본] 모든 시설은 같은 탭 전환 함수를 사용하며 별도 전체창은 만들지 않는다.
 			openTab(id)
 		end, true)
