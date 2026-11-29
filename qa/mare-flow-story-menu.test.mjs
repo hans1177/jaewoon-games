@@ -798,3 +798,26 @@ test('상세 설명 팝업은 화면 경계를 지키며 읽는 동안 닫히지
     assert.ok(pw+16<=w && ph+16<=h && ph-60>=44);
   }
 });
+
+
+test('세계 해도 항구명은 우선순위와 겹침 검사를 거치고 전체 항로 목록으로 접근 가능하다', () => {
+  assert.ok(game.includes('local function placePortLabels()'));
+  assert.ok(game.includes('if a.rank == b.rank then return a.id < b.id end'));
+  assert.ok(game.includes('left < rect.x + rect.w + 3 and left + tw + 3 > rect.x'));
+  assert.ok(game.includes('frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(placePortLabels)'));
+  assert.ok(game.includes('"전체 항로 목록", COLORS.blue, UDim2.new(1, -6, 0, 48), function() openTab("route") end'));
+  for(const w of [240,320,375,640,832,1024]) for(const h of [Math.floor(w*.62),Math.floor(w*.8)]) {
+    const used=[];
+    for(let i=0;i<45;i++) {
+      const tw=Math.min(i<5?Math.min(174,Math.floor(w*.54)):92,w-4), th=i<5?38:18;
+      const x=(.45+i%9*.013)*w, y=(.25+Math.floor(i/9)*.02)*h;
+      for(const [ox,oy] of [[10,-th/2],[-tw-10,-th/2],[-tw/2,10],[-tw/2,-th-10]]) {
+        const l=Math.max(2,Math.min(w-tw-2,x+ox)), t=Math.max(2,Math.min(h-th-2,y+oy));
+        if(used.some(r=>l<r.x+r.w+3&&l+tw+3>r.x&&t<r.y+r.h+3&&t+th+3>r.y)) continue;
+        assert.ok(l>=2&&t>=2&&l+tw<=w-2&&t+th<=h-2);
+        used.push({x:l,y:t,w:tw,h:th}); break;
+      }
+      if(i===0) assert.equal(used.length,1);
+    }
+  }
+});
