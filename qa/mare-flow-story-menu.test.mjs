@@ -772,3 +772,14 @@ test('의뢰 바로가기와 첫 경험 안내는 실제 본문 폭과 글자 �
     assert.ok(32+72<=110 && 3*110+2*6===342);
   }
 });
+
+
+test('저울 흥정 추 선택과 확인 및 안내 영역을 분리한다', () => {
+  assert.ok(game.includes('local weightColumns = math.clamp(math.floor((boxWidth - 30) / 68), 1, 5)'));
+  assert.ok(game.includes('local balanceHeight = math.max(stageHeight, balanceConfirmY + 108)'));
+  assert.ok(game.includes('beam.Position = UDim2.new(0.5, 0, 0, 120)'));
+  for(const w of [240,280,320,360,400,460]) for(const h of [240,336,392]) {
+    const c=Math.max(1,Math.min(5,Math.floor((w-30)/68))), rows=Math.ceil(5/c), y=194+rows*60+8;
+    assert.ok((w-30)/c-5>=44 && 194+(rows-1)*60+54<=y && y+52<=Math.max(h,y+108)-48);
+  }
+});
