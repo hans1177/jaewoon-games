@@ -402,39 +402,69 @@ end
 -- 교역소 상인 인사: 자막 없이 한 마디만, 지원되는 현지어 음성으로 들려준다.
 -- 지원되지 않는 언어는 임의의 가짜 현지어 음성을 만들지 않고 짧은 공용 인사로 대체한다.
 -- 오디오 자산 신규 등록 없이 로블록스 기본 AudioTextToSpeech를 사용한다.
+-- [지역 인사 다양화 · 2026-11-29 오너: "교역소에서도 각 지역 언어로 간단하게 인사"]
+-- 언어마다 아침·낮·저녁 인사와 '선장' 호칭, 가끔 붙는 짧은 장사 한마디. 항구마다 상인 목소리(남/여)가 다르다.
+-- 로블록스 음성이 지원하는 11개 언어만 현지어로 말한다(미지원 언어는 영어 인사, 자막 없음 원칙 유지).
 local MERCHANT_VOICE = {
-	en = { "Welcome!", "1" },
-	fr = { "Bienvenue!", "401" },
-	de = { "Willkommen!", "201" },
-	it = { "Benvenuto!", "301" },
-	es = { "¡Bienvenido!", "101" },
-	pt = { "Bem-vindo!", "1001" },
-	ar = { "أهلاً وسهلاً!", "801" },
-	hi = { "नमस्ते!", "601" },
-	zh = { "欢迎光临！", "501" },
-	ja = { "いらっしゃいませ！", "701" },
-	ko = { "어서 오시오!", "901" },
+	en = { voices = { "1", "2" }, morning = { "Good morning, Captain!", "Morning! Welcome aboard!" }, day = { "Welcome, Captain!", "Good day to you!", "Ahoy! Come in, come in!" }, evening = { "Good evening, Captain!", "Evening! Still open for you." },
+		extra = { "Fresh cargo today.", "Take a look around.", "Best prices in port!" } },
+	fr = { voices = { "401", "402" }, morning = { "Bonjour, capitaine !" }, day = { "Bienvenue, capitaine !", "Bonjour ! Entrez donc !" }, evening = { "Bonsoir, capitaine !" },
+		extra = { "Regardez, c'est tout frais.", "Les meilleurs prix du port !" } },
+	de = { voices = { "201", "202" }, morning = { "Guten Morgen, Kapitän!" }, day = { "Willkommen, Kapitän!", "Guten Tag! Kommen Sie herein!" }, evening = { "Guten Abend, Kapitän!" },
+		extra = { "Frische Ware heute.", "Schauen Sie sich um!" } },
+	it = { voices = { "301", "302" }, morning = { "Buongiorno, capitano!" }, day = { "Benvenuto, capitano!", "Salve! Prego, entri!" }, evening = { "Buonasera, capitano!" },
+		extra = { "Merce fresca oggi!", "Prezzi migliori del porto!" } },
+	es = { voices = { "101", "102" }, morning = { "¡Buenos días, capitán!" }, day = { "¡Bienvenido, capitán!", "¡Hola! ¡Pase, pase!" }, evening = { "¡Buenas tardes, capitán!", "¡Buenas noches, capitán!" },
+		extra = { "Mercancía fresca hoy.", "¡Los mejores precios del puerto!" } },
+	pt = { voices = { "1001", "1002" }, morning = { "Bom dia, capitão!" }, day = { "Bem-vindo, capitão!", "Olá! Entre, entre!" }, evening = { "Boa tarde, capitão!", "Boa noite, capitão!" },
+		extra = { "Mercadoria fresca hoje.", "Os melhores preços do porto!" } },
+	ar = { voices = { "801", "802" }, morning = { "صباح الخير يا قبطان!" }, day = { "أهلاً وسهلاً يا قبطان!", "مرحباً! تفضل!" }, evening = { "مساء الخير يا قبطان!" },
+		extra = { "بضاعة طازجة اليوم.", "أفضل الأسعار!" } },
+	hi = { voices = { "601", "602" }, morning = { "सुप्रभात, कप्तान जी!" }, day = { "नमस्ते, कप्तान जी!", "आइए, आइए!" }, evening = { "शुभ संध्या, कप्तान जी!" },
+		extra = { "आज ताज़ा माल है।", "सबसे अच्छे दाम!" } },
+	zh = { voices = { "501", "502" }, morning = { "船长早上好！" }, day = { "欢迎光临，船长！", "您好！请进请进！" }, evening = { "船长晚上好！" },
+		extra = { "今天货很新鲜。", "全港最好的价钱！" } },
+	ja = { voices = { "701", "702" }, morning = { "おはようございます、船長！" }, day = { "いらっしゃいませ、船長！", "ようこそ！どうぞどうぞ！" }, evening = { "こんばんは、船長！" },
+		extra = { "今日は新しい品が入りましたよ。", "港一番の値段です！" } },
+	ko = { voices = { "901", "902" }, morning = { "좋은 아침이오, 선장 나리!" }, day = { "어서 오시오, 선장 나리!", "어서 오시오! 구경하고 가시오!" }, evening = { "저녁에도 문 열었소, 선장 나리!" },
+		extra = { "오늘 물건 좋소.", "항구에서 제일 싸게 드리리다!" } },
 }
 local MERCHANT_LANGUAGE = {
 	england = "en", scotland = "en", ireland = "en", new_england = "en",
 	canada = "en", newfoundland = "en", pennsylvania = "en", carolina = "en",
-	jamaica = "en", barbados = "en", australia = "en", tasmania = "en",
-	new_zealand = "en", california = "en", pacific_northwest = "en",
-	france = "fr", new_france = "fr", louisiana = "fr", mauritius = "fr",
-	germany = "de", austria = "de", prussia = "de",
+	jamaica = "en", barbados = "en", bahamas = "en", australia = "en", tasmania = "en",
+	new_zealand = "en", california = "en", pacific_northwest = "en", gibraltar = "en", st_helena = "en",
+	france = "fr", new_france = "fr", louisiana = "fr", mauritius = "fr", senegal = "fr",
+	germany = "de", austria = "de", prussia = "de", estonia = "de", livonia = "de",
 	italy = "it", venice = "it", tuscany = "it", naples = "it", sicily = "it",
-	papal = "it", sardinia = "it", corsica = "it",
+	papal = "it", sardinia = "it", corsica = "it", malta = "it", ragusa = "it",
 	spain = "es", new_spain = "es", cuba = "es", hispaniola = "es",
 	puerto_rico = "es", new_granada = "es", venezuela = "es", panama = "es",
 	rio_de_la_plata = "es", peru = "es", chile = "es", quito = "es",
-	canary = "es", mallorca = "es",
+	canary = "es", mallorca = "es", philippines = "es", marianas = "es", trinidad = "es",
 	portugal = "pt", brazil = "pt", madeira = "pt", azores = "pt", cape_verde = "pt",
-	portuguese_india = "pt", macau = "zh", sao_tome = "pt", angola = "pt",
+	portuguese_india = "pt", macau = "zh", sao_tome = "pt", angola = "pt", mozambique = "pt",
 	egypt = "ar", morocco = "ar", algeria = "ar",
 	tunisia = "ar", tripoli = "ar", hejaz = "ar", yemen = "ar",
-	oman = "ar", levant = "ar",
-	china = "zh", japan = "ja", korea = "ko",
+	oman = "ar", levant = "ar", mesopotamia = "ar",
+	gujarat = "hi", bengal = "hi", coromandel = "hi",
+	china = "zh", formosa = "zh", japan = "ja", korea = "ko",
 }
+Sfx.MERCHANT_VOICE, Sfx.MERCHANT_LANGUAGE = MERCHANT_VOICE, MERCHANT_LANGUAGE
+-- 지금 시각(항구 시계)·항구에 맞는 인사 한 줄(+가끔 장사 한마디)과 목소리
+function Sfx.merchantLine(port, hour: number?, roll: number?)
+	local language = MERCHANT_LANGUAGE[tostring(port and port.country or "")] or "en"
+	local set = MERCHANT_VOICE[language] or MERCHANT_VOICE.en
+	local h = tonumber(hour) or 12
+	local list = if h >= 5 and h < 11 then set.morning elseif h >= 18 or h < 5 then set.evening else set.day
+	local r = tonumber(roll) or math.random()
+	local seed = 0
+	local id = tostring(port and port.id or "")
+	for k = 1, #id do seed += string.byte(id, k) end
+	local line = list[math.floor(r * #list) % #list + 1]
+	if r > 0.55 and set.extra then line = line .. " " .. set.extra[math.floor(r * 97) % #set.extra + 1] end
+	return line, set.voices[seed % #set.voices + 1], language
+end
 local lastMerchantVoiceAt = -100
 local activeMerchantVoice = nil
 
@@ -442,8 +472,8 @@ function Sfx.merchantGreeting(port)
 	if not sfxOn or not port or os.clock() - lastMerchantVoiceAt < 12 then
 		return
 	end
-	local language = MERCHANT_LANGUAGE[tostring(port.country or "")] or "en"
-	local phrase = MERCHANT_VOICE[language]
+	local line, voiceId = Sfx.merchantLine(port, game:GetService("Lighting").ClockTime, math.random())
+	local phrase = { line, voiceId }
 	lastMerchantVoiceAt = os.clock()
 	-- 음성 요청량과 중복 재생을 억제한다. 기존 효과음 음량 설정을 그대로 따른다.
 	if activeMerchantVoice then
@@ -457,7 +487,7 @@ function Sfx.merchantGreeting(port)
 		speech.Text = phrase[1]
 		speech.VoiceId = phrase[2]
 		speech.AutoLocalize = false -- 입항한 지역의 음성 언어를 유지
-		speech.Volume = math.clamp(sfxLevel * 0.30, 0, 0.85)
+		speech.Volume = math.clamp(sfxLevel * 0.55, 0, 1.2) -- 잘 들리게 조금 키움
 		speech.Parent = SoundService
 
 		local output = Instance.new("AudioDeviceOutput")
@@ -480,7 +510,7 @@ function Sfx.merchantGreeting(port)
 		end
 		speech.Ended:Once(finish)
 		speech:Play()
-		task.delay(8, function()
+		task.delay(10, function()
 			if speech.Parent then
 				finish()
 			end

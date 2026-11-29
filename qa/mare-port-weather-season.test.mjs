@@ -331,3 +331,13 @@ test('전문직 궁정 상인은 근접 삭제를 보류한다', () => {
     assert.ok(block.indexOf(guard) >= 0 && block.indexOf(guard) < block.indexOf('table.remove(walkers, index)'), name);
   }
 });
+
+// 지역 직업 표본의 수치와 기존 모션을 유지하며 실제 슬롯만 변경한다.
+test('지역 직업 인력의 개별 갱신은 고용과 근접 보호를 유지한다', () => {
+  const a = scene.indexOf('info.refreshYardResidents = function(nextSim)');
+  const b = scene.indexOf('info.refreshYardResidents(info.sim)', a);
+  assert.ok(a >= 0 && b > a);
+  const block = scene.slice(a,b);
+  for (const token of ['nextSim and nextSim.jobs', 'math.min(cap, residents, math.floor(total))', 'old.job ~= desired.job', 'old.entry.model:GetPivot().Position).Magnitude < 30', 'yardSlots[slot] = nil', 'info.auditResidents({ entry })', 'PortYardResidentCount']) assert.ok(block.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshYardResidents(sim)'));
+});

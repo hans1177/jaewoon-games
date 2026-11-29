@@ -3451,11 +3451,17 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		if not jobs then
 			jobs = { farmer = 3, fisher = 1, craftsman = 3, merchant = 2, sailor = 2, guard = 1, official = lvl >= 3 and 1 or 0, clergy = 1, laborer = 1 }
 		end
+		local yardSlots = {}
+		local lastYardSettled
+		info.refreshYardResidents = function(nextSim)
+		local character = Players.LocalPlayer and Players.LocalPlayer.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		local jobs = nextSim and nextSim.jobs or jobs
 		local total = 0
 		for _, j in ipairs(ORDER) do total += jobs[j] or 0 end
 		-- [현지 고용 표본] 주민 수·실제 직종 고용·도시 단계에 따라 표시 인원만 증가.
 		-- 모바일과 PC 별도 인원 상한. 경제 고용 숫자보다 많은 직업 모델을 생성하지 않는다.
-		local residents = if info.sim then math.max(0, math.floor(tonumber(info.sim.residents) or 0)) else 16 + lvl * 14
+		local residents = if nextSim then math.max(0, math.floor(tonumber(nextSim.residents) or 0)) else 16 + lvl * 14
 		local touch = game:GetService("UserInputService").TouchEnabled
 		local cap = if touch then math.min(30, 9 + lvl * 4) else math.min(48, 12 + lvl * 8)
 		local N = math.min(cap, residents, math.floor(total))
@@ -3464,23 +3470,46 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			local share = (jobs[j] or 0) / math.max(total, 1)
 			if j == "farmer" or j == "laborer" then share = math.min(share, 0.2) end
 			quota[j] = math.min(math.max(0, math.floor(tonumber(jobs[j]) or 0)), math.floor(N * share + 0.5))
-			if not info.sim and (jobs[j] or 0) > 0 and quota[j] == 0 then quota[j] = 1 end
+			if not nextSim and (jobs[j] or 0) > 0 and quota[j] == 0 then quota[j] = 1 end
 			used += quota[j]
 		end
 		local lanes = { 38, -38, 57, -57, 73, -73, 87, -87 }
-		local slot = 0
+		local wanted = {}
 		for _, j in ipairs(ORDER) do
-			local yard = JOB_YARD[j]
 			for k = 1, quota[j] do
-				slot += 1
-				if slot > cap then break end
+				if #wanted >= cap then break end
+				table.insert(wanted, { job = j, ordinal = k })
+			end
+		end
+		local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+		for slot, old in yardSlots do
+			local desired = wanted[slot]
+			if not desired or old.job ~= desired.job or old.ordinal ~= desired.ordinal then
+				if not root or (old.entry and old.entry.model.Parent and (root.Position - old.entry.model:GetPivot().Position).Magnitude < 30)
+					or (old.prop and old.prop.Parent and (root.Position - old.prop:GetPivot().Position).Magnitude < 30) then continue end
+				if old.entry then
+					local index = table.find(walkers, old.entry)
+					if index then table.remove(walkers, index) end
+					if old.entry.model.Parent then old.entry.model:Destroy() end
+				end
+				if old.prop and old.prop.Parent then old.prop:Destroy() end
+				yardSlots[slot] = nil
+			end
+		end
+		for slot, desired in ipairs(wanted) do
+			local old = yardSlots[slot]
+			if old and (old.job ~= desired.job or old.ordinal ~= desired.ordinal) then continue end
+			if not old or (settled and lastYardSettled == false and not old.entry) then
+				local j, k = desired.job, desired.ordinal
+				local yard = JOB_YARD[j]
 				local lane = lanes[(slot - 1) % #lanes + 1]
 				local x = -46 - math.floor((slot - 1) / #lanes) * 22 - ((slot - 1) % 3) * 7
 				local side = if lane > 0 then 1 else -1
 				local pos = Vector3.new(x, 0, lane + side * 2.4)
 				local target = Vector3.new(x, 0, lane + side * 5)
-				if yard.prop then
-					importedModel(folder, yard.prop[1], yard.prop[2], target, yard.prop[3], false)
+				local prop = old and old.prop
+				if yard.prop and (not prop or not prop.Parent) then
+					prop = importedModel(folder, yard.prop[1], yard.prop[2], target, yard.prop[3], false)
 				end
 				local spec = table.clone(yard.spec)
 				spec.profession = j
@@ -3493,6 +3522,9 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					spec.coat = o.coats[(slot - 1) % #o.coats + 1]:Lerp(yard.tint, 0.42)
 				end
 				local fig = stay(pos, target, yard.kinds[(k - 1) % #yard.kinds + 1], spec)
+				local entry = fig and walkers[#walkers]
+				if entry and entry.model ~= fig then entry = nil end
+				yardSlots[slot] = { job = j, ordinal = k, entry = entry, prop = prop }
 				if fig then
 					fig:SetAttribute("Job", j)
 					fig:SetAttribute("Activity", yard.kinds[1])
@@ -3515,8 +3547,27 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						tl.Parent = bb
 					end
 				end
+				if entry and info.auditResidents then
+					local ok, err = info.auditResidents({ entry })
+					if not ok then
+						local index = table.find(walkers, entry)
+						if index then table.remove(walkers, index) end
+						if entry.model.Parent then entry.model:Destroy() end
+						if prop and prop.Parent then prop:Destroy() end
+						yardSlots[slot] = nil
+						error(err)
+					end
+				end
 			end
 		end
+		lastYardSettled = settled
+		local visible = 0
+		for _, old in yardSlots do
+			if old.entry and old.entry.model.Parent then visible += 1 end
+		end
+		folder:SetAttribute("PortYardResidentCount", visible)
+		end
+		info.refreshYardResidents(info.sim)
 		-- 세계경제는 기존 9개 고용 직군을 그대로 계산한다. 그 아래 세부 직업은 실제 작업장,
 		-- 생산품·경제 시설·발전도를 만족할 때만 생기며 경제 수치/저장에는 관여하지 않는다.
 		local specialistSlots = {}
@@ -11695,6 +11746,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshHarborPorters = info.refreshHarborPorters
 	controls.refreshScheduledResidents = info.refreshScheduledResidents
 	controls.refreshSpecialistResidents = info.refreshSpecialistResidents
+	controls.refreshYardResidents = info.refreshYardResidents
 	controls.refreshRoyalResidents = info.refreshRoyalResidents
 	controls.refreshFacilities = info.refreshFacilities
 	controls.refreshFarmland = info.refreshFarmland
