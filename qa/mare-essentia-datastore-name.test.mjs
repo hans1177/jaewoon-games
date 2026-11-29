@@ -2412,7 +2412,7 @@ test('주민 귀가 안전과 시설 업무 종료 시각을 함께 검증한다
 test('항구는 실제 거주민과 시설 근무표를 따르고 추가 소품 없이 원본 풀·관목을 재사용한다',()=>{
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
  for(const token of [
-  'math.floor(math.max(0, tonumber(info.sim.residents) or 0) / 12), 0, 4',
+  'math.floor(math.max(0, tonumber(nextSim.residents) or 0) / 12), 0, 4',
   'w.districtJob = job',
   'w.shiftStart = (if job == "farmer" then 5 elseif job == "merchant" then 7 else 6)',
   'w.shiftEnd = (if job == "farmer" then 18 elseif job == "merchant" then 20 else 21)',
@@ -2422,7 +2422,7 @@ test('항구는 실제 거주민과 시설 근무표를 따르고 추가 소품 
   '"Terrain", "Bush_Small", 3.6',
   '"Terrain", "Grass_Small", 2.5'
  ]) assert.ok(scene.includes(token),'도시 생활 검증 누락: '+token);
- assert.ok(!scene.includes('local plazaResidents = if info.sim then math.clamp(math.floor((info.sim.residents or 6) / 12), 1, 4)'),
+ assert.ok(!scene.includes('local plazaResidents = if info.sim then math.clamp(math.floor((info.sim.residents or 6) / 12), 1, 4)') && !scene.includes('local plazaResidents = if nextSim then math.clamp(math.floor((nextSim.residents or 6) / 12), 1, 4)'),
   '거주민 0명에도 주민을 강제로 배치하면 안 된다');
  const woodland=scene.match(/woodland = \{ \{ "Terrain", "tree-oak"[\s\S]*?\} \},/);
  assert.ok(woodland,'미개발 구획 기존 녹지 팔레트');

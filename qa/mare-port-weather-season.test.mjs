@@ -92,3 +92,55 @@ test('경제 주민 수 증감은 기존 항구에서 해당 슬롯만 갱신한
   assert.ok(scene.includes('for _, walker in candidates or walkers do'));
   assert.ok(scene.includes('controls.refreshEconomyResidents = info.refreshEconomyResidents'));
 });
+
+// 기존 랜드마크 건축 해금은 유지하며 소유 표시만 부분 갱신한다.
+test('랜드마크 소유 변경은 기존 시설을 유지하고 해당 깃발만 갱신한다', () => {
+  assert.ok(!game.includes('table.concat(builtIds'));
+  assert.ok(game.includes('sceneCtl.refreshLandmarkOwnership(owned)'));
+  assert.ok(scene.includes('info.refreshLandmarkOwnership(info.builtLandmarks)'));
+  assert.ok(scene.includes('local ownedFlags = {}'));
+  assert.ok(scene.includes('owned[id] == true or (id == "academy" and owned.hall == true)'));
+  assert.ok(scene.includes('ownedFlags[id] = nil'));
+  assert.ok(scene.includes('existing:Destroy(); changed = true'));
+  assert.ok(scene.includes('flag.Name = "LandmarkOwnedFlag_" .. id'));
+  assert.ok(scene.includes('folder:GetAttribute("PortNationFlagColor")'));
+  assert.ok(scene.includes('lvl >= lm.minLevel and year >= (lm.since or 0) and (not lm.tech or adopted[lm.tech])'));
+});
+
+// 기존 인구 표본 규칙 및 동선 검사는 유지하며 골목과 광장의 슬롯을 증감한다.
+test('골목·광장 주민 표본은 같은 장면에서 인구에 따라 개별 갱신한다', () => {
+  assert.ok(scene.includes('math.clamp(math.floor(nextSim.residents / 6), 0, 14)'));
+  assert.ok(scene.includes('math.clamp(math.floor(math.max(0, tonumber(nextSim.residents) or 0) / 12), 0, 4)'));
+  for (const name of ['Street', 'Plaza']) {
+    assert.ok(scene.includes('info.refresh' + name + 'Residents(info.sim)'));
+    assert.ok(game.includes('sceneCtl.refresh' + name + 'Residents(sim)'));
+    assert.ok(scene.includes('Port' + name + 'ResidentCount'));
+  }
+  assert.ok(scene.includes('streetSlots[i] = nil'));
+  assert.ok(scene.includes('plazaSlots[i] = nil'));
+  assert.ok(scene.includes('info.auditResidents(added)'));
+  assert.ok(scene.includes('if sparring then return end'));
+  // 다른 고용·왕궁 인력의 실제 인원 제한이 아직 전체 장면에 묶여 있으므로 인구 키는 유지한다.
+  assert.ok(game.includes('math.floor(sim.residents / 4)'));
+});
+
+// 실제 항만 고용과 거주민에 맞춰 기존 부두 하역 인력만 증감한다.
+test('부두 하역 인력은 기존 고용·인구·모바일 제한을 따라 개별 갱신한다', () => {
+  const from = scene.indexOf('info.refreshHarborPorters = function(nextSim)');
+  const to = scene.indexOf('-- 낚시: 부두', from);
+  assert.ok(from >= 0 && to > from);
+  const porters = scene.slice(from, to);
+  for (const token of [
+    'PortBuildings.harborVisual(lvl, nextSim and nextSim.buildings).porters',
+    '(nextSim.jobs.laborer or 0) <= 0 then porters = 0',
+    'math.floor(nextSim.residents / 5)',
+    'if touchJobs then porters = math.min(porters, 2) end',
+    'porterSlots[i] = nil',
+    'table.remove(walkers, index)',
+    'info.auditResidents({ entry })',
+    'holdProp(fig, "Cargo", pick({ "box-open", "barrel", "bag" }), 2.2)',
+    'PortHarborPorterCount',
+    'info.refreshHarborPorters(info.sim)'
+  ]) assert.ok(porters.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshHarborPorters(sim)'));
+});

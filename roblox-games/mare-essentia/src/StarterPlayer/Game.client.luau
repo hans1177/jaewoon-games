@@ -18211,11 +18211,8 @@ syncScene = function()
 	}, ":")
 	local developed = view.village and view.village.here
 	local owned = (view.harbor and view.harbor.builtLandmarks) or {}
-	local builtIds = {}
-	for id, has in pairs(owned) do if has == true then table.insert(builtIds, id) end end
-	table.sort(builtIds)
 	-- 공사 시작·종료·종류 변경은 기존 장면의 고정 필지에서 처리한다.
-	local siteStamp = tostring(developed and developed.blocks or 4) .. "|" .. table.concat(builtIds, ",")
+	local siteStamp = tostring(developed and developed.blocks or 4)
 	local boostIds = {}
 	for _, b in eco.boosts or {} do
 		table.insert(boostIds, b.id or b.name)
@@ -18240,9 +18237,13 @@ syncScene = function()
 		local ok, err = pcall(function()
 			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
 			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
+			if sceneCtl and sceneCtl.refreshLandmarkOwnership then sceneCtl.refreshLandmarkOwnership(owned) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
 			if sceneCtl and sceneCtl.refreshEconomyResidents and not (sceneCtl.arriving and sceneCtl.arriving()) then
 				sceneCtl.refreshEconomyResidents(eco.index, eco.unemployment)
+				if sceneCtl.refreshStreetResidents then sceneCtl.refreshStreetResidents(sim) end
+				if sceneCtl.refreshPlazaResidents then sceneCtl.refreshPlazaResidents(sim) end
+				if sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
 			end
 		end)
 		H.portBuilding = false

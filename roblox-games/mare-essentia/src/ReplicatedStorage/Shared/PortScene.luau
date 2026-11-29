@@ -3108,24 +3108,58 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		local z = if i % 2 == 0 then -3.2 else 3.2
 		path(Vector3.new(-24 - i * 10, 0, z), Vector3.new(-172, 0, z), "look", 1.7, { role = "Knight", hat = false })
 	end
-	-- [항구 주민 일자리] 기존 짐꾼 동선만 1~5단계에 맞춰 확대한다. 신규 경제 직군은 만들지 않는다.
+	-- [항구 주민 일자리] 실제 고용·인구·항만 단계에 맞춰 기존 짐꾼 슬롯만 갱신한다.
 	do
-		local porters = PortBuildings.harborVisual(lvl, info.sim and info.sim.buildings).porters
-		if info.sim and info.sim.jobs and (info.sim.jobs.laborer or 0) <= 0 then porters = 0 end
-		if info.sim and type(info.sim.residents) == "number" then
-			porters = math.min(porters, math.max(0, math.floor(info.sim.residents / 5)))
-		end
-		if game:GetService("UserInputService").TouchEnabled then porters = math.min(porters, 2) end
-		for i = 1, porters do
-			local pz = 24 + i * 3
-			local fig = path(Vector3.new(14, 0, pz), Vector3.new(-6, 0, pz - 6), "carry", 1.5,
-				{ role = "Barbarian", hat = false, profession = "docker" })
-			if fig then
-				fig:SetAttribute("Job", "docker")
-				fig:SetAttribute("Workplace", "부두 하역장")
-				holdProp(fig, "Cargo", pick({ "box-open", "barrel", "bag" }), 2.2)
+		local porterSlots = {}
+		local lastSettled
+		info.refreshHarborPorters = function(nextSim)
+			local porters = PortBuildings.harborVisual(lvl, nextSim and nextSim.buildings).porters
+			if nextSim and nextSim.jobs and (nextSim.jobs.laborer or 0) <= 0 then porters = 0 end
+			if nextSim and type(nextSim.residents) == "number" then
+				porters = math.min(porters, math.max(0, math.floor(nextSim.residents / 5)))
 			end
+			if touchJobs then porters = math.min(porters, 2) end
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			for i = #porterSlots, porters + 1, -1 do
+				local entry = porterSlots[i]
+				if entry then
+					local index = table.find(walkers, entry)
+					if index then table.remove(walkers, index) end
+					if entry.model.Parent then entry.model:Destroy() end
+				end
+				porterSlots[i] = nil
+			end
+			for i = 1, porters do
+				if porterSlots[i] == nil or (porterSlots[i] == false and settled and lastSettled == false) then
+					local pz = 24 + i * 3
+					local before = #walkers
+					local fig = path(Vector3.new(14, 0, pz), Vector3.new(-6, 0, pz - 6), "carry", 1.5,
+						{ role = "Barbarian", hat = false, profession = "docker" })
+					if fig then
+						fig:SetAttribute("Job", "docker")
+						fig:SetAttribute("Workplace", "부두 하역장")
+						holdProp(fig, "Cargo", pick({ "box-open", "barrel", "bag" }), 2.2)
+					end
+					local entry = if #walkers > before then walkers[#walkers] else false
+					porterSlots[i] = entry
+					if entry and info.auditResidents then
+						local ok, err = info.auditResidents({ entry })
+						if not ok then
+							local index = table.find(walkers, entry)
+							if index then table.remove(walkers, index) end
+							if entry.model.Parent then entry.model:Destroy() end
+							porterSlots[i] = nil
+							error(err)
+						end
+					end
+				end
+			end
+			lastSettled = settled
+			local visible = 0
+			for _, entry in porterSlots do if entry and entry.model.Parent then visible += 1 end end
+			folder:SetAttribute("PortHarborPorterCount", visible)
 		end
+		info.refreshHarborPorters(info.sim)
 	end
 	-- 낚시: 부두 가장자리에 앉아 낚싯대를 던지는 사람 (1단계부터)
 	do
@@ -6320,18 +6354,51 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 
 	-- 5) 움직임: 일하는 주민(직업별 모션)과 골목을 오가는 주민
 	spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
-	local wanderers = ({ 4, 6, 8, 10, 12 })[lvl]
-	if info.sim and type(info.sim.residents) == "number" then
-		wanderers = math.clamp(math.floor(info.sim.residents / 6), 0, 14) -- 역병·기근 후 빈 거리도 실제로 표시한다
-	end
-	for i = 1, wanderers do
-		local sideZ = ({ 38, -38, 57, -57, 73, -73, 87, -87 })[(i - 1) % 8 + 1]
-		local v = villager(folder, Vector3.new(rng:NextNumber(-140, -30), 0, sideZ + rng:NextNumber(-0.8, 0.8)), 0, Color3.fromRGB(rng:NextInteger(60, 200), rng:NextInteger(60, 160), rng:NextInteger(50, 150)), rng)
-		if v then
-			local p = v:GetPivot().Position
-			v:PivotTo(CFrame.lookAt(p, p + Vector3.new(if i % 2 == 0 then 1 else -1, 0, 0)))
-			table.insert(walkers, { model = v, base = v:GetPivot(), len = rng:NextNumber(14, 30), speed = rng:NextNumber(1.4, 2.4), phase = rng:NextNumber(0, 10) })
+	do
+		local streetSlots = {}
+		local lastSettled
+		info.refreshStreetResidents = function(nextSim)
+			local wanderers = ({ 4, 6, 8, 10, 12 })[lvl]
+			if nextSim and type(nextSim.residents) == "number" then
+				wanderers = math.clamp(math.floor(nextSim.residents / 6), 0, 14)
+			end
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			local added = {}
+			for i = #streetSlots, wanderers + 1, -1 do
+				local entry = streetSlots[i]
+				if entry then
+					local index = table.find(walkers, entry)
+					if index then table.remove(walkers, index) end
+					if entry.model.Parent then entry.model:Destroy() end
+				end
+				streetSlots[i] = nil
+			end
+			for i = 1, wanderers do
+				if streetSlots[i] == nil or (streetSlots[i] == false and settled and lastSettled == false) then
+					local sideZ = ({ 38, -38, 57, -57, 73, -73, 87, -87 })[(i - 1) % 8 + 1]
+					local v = villager(folder, Vector3.new(rng:NextNumber(-140, -30), 0, sideZ + rng:NextNumber(-0.8, 0.8)), 0, Color3.fromRGB(rng:NextInteger(60, 200), rng:NextInteger(60, 160), rng:NextInteger(50, 150)), rng)
+					if v then
+						local p = v:GetPivot().Position
+						v:PivotTo(CFrame.lookAt(p, p + Vector3.new(if i % 2 == 0 then 1 else -1, 0, 0)))
+						local entry = { model = v, base = v:GetPivot(), len = rng:NextNumber(14, 30), speed = rng:NextNumber(1.4, 2.4), phase = rng:NextNumber(0, 10) }
+						table.insert(walkers, entry)
+						streetSlots[i] = entry
+						if info.auditResidents then table.insert(added, entry) end
+					else
+						streetSlots[i] = false
+					end
+				end
+			end
+			lastSettled = settled
+			if #added > 0 and info.auditResidents then
+				local ok, err = info.auditResidents(added)
+				if not ok then error(err) end
+			end
+			local visible = 0
+			for _, entry in streetSlots do if entry and entry.model.Parent then visible += 1 end end
+			folder:SetAttribute("PortStreetResidentCount", visible)
 		end
+		info.refreshStreetResidents(info.sim)
 	end
 
 	-- 6) 항구마다 랜드마크 (왕궁 뒤)
@@ -6746,6 +6813,49 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 		if m and yaw then rotateAround(m, Vector3.new(x, 0, z), yaw) end
 		return m
 	end
+	-- [랜드마크 소유 표시] 실제 시설은 기존 해금·배치를 유지하고 보유 깃발만 개별 관리한다.
+	local ownedSites = {}
+	local ownedFlags = {}
+	local lastOwnedSettled
+	info.refreshLandmarkOwnership = function(nextOwned)
+		local owned = nextOwned or {}
+		local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+		local color = folder:GetAttribute("PortNationFlagColor")
+		local changed, count = false, 0
+		for _, site in ownedSites do
+			local id = site.id
+			local wanted = owned[id] == true or (id == "academy" and owned.hall == true)
+			local existing = ownedFlags[id]
+			if wanted then
+				if existing == nil or (existing == false and settled ~= lastOwnedSettled) then
+					local flag = importedModel(folder, "Castle", "flag-banner-long", site.position, 10, false)
+					if flag then
+						flag.Name = "LandmarkOwnedFlag_" .. id
+						flag:SetAttribute("BuildPlotId", info.portId .. ":landmark:" .. id)
+						if typeof(color) == "Color3" then
+							for _, piece in flag:GetDescendants() do
+								if piece:IsA("BasePart") then
+									local n = string.lower(piece.Name)
+									if not (string.find(n, "pole", 1, true) or string.find(n, "stick", 1, true) or string.find(n, "base", 1, true)) then
+										piece.Color = color
+									end
+								end
+							end
+						end
+						changed = true
+					end
+					ownedFlags[id] = flag or false
+				end
+				if ownedFlags[id] and ownedFlags[id].Parent then count += 1 end
+			elseif existing ~= nil then
+				if existing and existing.Parent then existing:Destroy(); changed = true end
+				ownedFlags[id] = nil
+			end
+		end
+		lastOwnedSettled = settled
+		folder:SetAttribute("PortLandmarkOwnedFlags", count)
+		if changed then folder:SetAttribute("PortWeatherInput", nil) end
+	end
 	local landmarkStaff = 0
 	local staffCap = if game:GetService("UserInputService").TouchEnabled then 3 else 6
 	local function ring(cx, cz, hx, hz, fence)
@@ -6900,10 +7010,7 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			elseif lm.id == "academy" and (stock.school or 0) >= 2 then
 				put("Town", "bell-tower", 14, x - 20, z + front * 4, false)
 			end
-			local owned = info.builtLandmarks or {}
-			if owned[lm.id] == true or (lm.id == "academy" and owned.hall == true) then
-				put("Castle", "flag-banner-long", 10, x + 17, z + front * 17, false)
-			end
+			table.insert(ownedSites, { id = lm.id, position = Vector3.new(x + 17, 0, z + front * 17) })
 			local adorn = body
 			if typeof(body) == "Instance" and not body:IsA("BasePart") then adorn = body:FindFirstChildWhichIsA("BasePart", true) end
 			if adorn then
@@ -6929,6 +7036,7 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			end
 		end
 	end
+	info.refreshLandmarkOwnership(info.builtLandmarks)
 end
 
 -- 장면 만들기. info: { portId, portName, shipId, hasShipyard, facilities = { "bank", ... }, storyCount }
@@ -8154,29 +8262,64 @@ function PortScene.build(info, onFacility)
 
 	-- (수상한 손님은 이제 주점에서 만난다)
 	-- 광장 인구는 세계경제 거주자 표본을 그대로 사용한다.
-	local plazaStartIndex = #walkers
-	-- [현실 주민수] 실제 주민이 없는 항구에 유령 주민을 만들지 않는다.
-	local plazaResidents = if info.sim then math.clamp(math.floor(math.max(0, tonumber(info.sim.residents) or 0) / 12), 0, 4) else 4
-	for _ = 1, plazaResidents do
-		local v = villager(folder, Vector3.new(rng:NextNumber(-60, 8), 0, rng:NextNumber(-14, 14)), rng:NextNumber(0, math.pi * 2), Color3.fromRGB(rng:NextInteger(60, 200), rng:NextInteger(60, 160), rng:NextInteger(40, 140)), rng)
-		if v then
-			table.insert(walkers, { model = v, base = v:GetPivot(), len = rng:NextNumber(8, 18), speed = rng:NextNumber(1.6, 2.6), phase = rng:NextNumber(0, 10) })
+	local sparring
+	do
+		local plazaStartIndex = #walkers
+		local plazaSlots = {}
+		local lastSettled
+		info.refreshPlazaResidents = function(nextSim)
+			-- Studio 전용 대련에 배정된 두 주민은 기존 검사 종료까지 유지한다.
+			if sparring then return end
+			local plazaResidents = if nextSim then math.clamp(math.floor(math.max(0, tonumber(nextSim.residents) or 0) / 12), 0, 4) else 4
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			local added = {}
+			for i = #plazaSlots, plazaResidents + 1, -1 do
+				local entry = plazaSlots[i]
+				if entry then
+					local index = table.find(walkers, entry)
+					if index then table.remove(walkers, index) end
+					if entry.model.Parent then entry.model:Destroy() end
+				end
+				plazaSlots[i] = nil
+			end
+			for i = 1, plazaResidents do
+				if plazaSlots[i] == nil or (plazaSlots[i] == false and settled and lastSettled == false) then
+					local v = villager(folder, Vector3.new(rng:NextNumber(-60, 8), 0, rng:NextNumber(-14, 14)), rng:NextNumber(0, math.pi * 2), Color3.fromRGB(rng:NextInteger(60, 200), rng:NextInteger(60, 160), rng:NextInteger(40, 140)), rng)
+					if v then
+						local entry = { model = v, base = v:GetPivot(), len = rng:NextNumber(8, 18), speed = rng:NextNumber(1.6, 2.6), phase = rng:NextNumber(0, 10) }
+						table.insert(walkers, entry)
+						plazaSlots[i] = entry
+						if info.auditResidents then table.insert(added, entry) end
+					else
+						plazaSlots[i] = false
+					end
+				end
+			end
+			lastSettled = settled
+			if #added > 0 and info.auditResidents then
+				local ok, err = info.auditResidents(added)
+				if not ok then error(err) end
+			end
+			local visible = 0
+			for _, entry in plazaSlots do if entry and entry.model.Parent then visible += 1 end end
+			folder:SetAttribute("PortPlazaResidentCount", visible)
 		end
-	end
-	-- [Studio 전용] 기존 광장 주민 2명을 활용한 R15 모션 대련 테스트.
-	-- 실제 전투 판정·체력·저장·경제에는 영향을 주지 않으며 라이브에서는 실행하지 않는다.
-	local sparring = if RunService:IsStudio() and #walkers - plazaStartIndex >= 2
-		then { walkers[plazaStartIndex + 1], walkers[plazaStartIndex + 2] } else nil
-	if sparring then
-		folder:SetAttribute("R15SparringTest", true)
-		-- 스튜디오 전용 독립 모션 무대: 항구 장애물과 분리하고 기존 주민 모델만 재사용한다.
-		folder:SetAttribute("R15SparringStage", Vector3.new(0, 120, 0))
-		for _, fighter in sparring do
-			fighter.mode = "sparring"
+		info.refreshPlazaResidents(info.sim)
+		-- [Studio 전용] 기존 광장 주민 2명을 활용한 R15 모션 대련 테스트.
+		-- 실제 전투 판정·체력·저장·경제에는 영향을 주지 않으며 라이브에서는 실행하지 않는다.
+		sparring = if RunService:IsStudio() and #walkers - plazaStartIndex >= 2
+			then { walkers[plazaStartIndex + 1], walkers[plazaStartIndex + 2] } else nil
+		if sparring then
+			folder:SetAttribute("R15SparringTest", true)
+			-- 스튜디오 전용 독립 모션 무대: 항구 장애물과 분리하고 기존 주민 모델만 재사용한다.
+			folder:SetAttribute("R15SparringStage", Vector3.new(0, 120, 0))
+			for _, fighter in sparring do
+				fighter.mode = "sparring"
+			end
+			print("[MareEssentia] 항구 R15 대련 테스트 시작: 기존 주민 2명")
+		elseif RunService:IsStudio() then
+			warn("[MareEssentia] 항구 R15 대련 테스트 불가: 주민 모델 2명 미만")
 		end
-		print("[MareEssentia] 항구 R15 대련 테스트 시작: 기존 주민 2명")
-	elseif RunService:IsStudio() then
-		warn("[MareEssentia] 항구 R15 대련 테스트 불가: 주민 모델 2명 미만")
 	end
 	-- [가축 발 접지] 승인된 실제 항구 바닥·목초지·기본 지면만 사용한다. 동물·소품·보이지 않는 안전판은 제외한다.
 	local animalGround = RaycastParams.new()
@@ -9944,6 +10087,7 @@ function PortScene.build(info, onFacility)
 			return best
 		end
 		local color = mainColor(owner)
+		folder:SetAttribute("PortNationFlagColor", color)
 		folder:SetAttribute("PortNationOwner", owner)
 		folder:SetAttribute("PortNationColony", link and link.colony or false)
 		folder:SetAttribute("PortNationWar", link and link.war or false)
@@ -10463,6 +10607,10 @@ function PortScene.build(info, onFacility)
 
 	local controls = { setDay = updateWeather, refreshConstruction = info.refreshConstruction, refreshCelebration = info.refreshCelebration }
 	controls.refreshEconomyResidents = info.refreshEconomyResidents
+	controls.refreshLandmarkOwnership = info.refreshLandmarkOwnership
+	controls.refreshStreetResidents = info.refreshStreetResidents
+	controls.refreshPlazaResidents = info.refreshPlazaResidents
+	controls.refreshHarborPorters = info.refreshHarborPorters
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
