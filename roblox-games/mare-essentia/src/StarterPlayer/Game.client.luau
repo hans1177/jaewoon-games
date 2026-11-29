@@ -12448,6 +12448,9 @@ do
 		local step = if show then H.nextStep() else nil
 		H.currentStep = step
 		chip.Visible = step ~= nil
+		-- 촬영 점검용: 왜 숨었는지 남긴다(화면 영향 없음)
+		chip:SetAttribute("HiddenReason", if step then "" elseif not show then string.format("gui=%s view=%s hud=%s main=%s new=%s field=%s sail=%s scene=%s",
+			tostring(gui.Enabled), tostring(view ~= nil), tostring(hud.Visible), tostring(main.Visible), tostring(newGameMode), tostring(inField), tostring(sailingNow), tostring(H.sceneBusy or H.questScenesPlaying)) else "no-step")
 		if not step then
 			if H.lastStepKey then H.markFacility(nil); H.lastStepKey = nil end
 			return
