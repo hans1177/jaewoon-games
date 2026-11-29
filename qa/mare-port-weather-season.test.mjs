@@ -245,7 +245,7 @@ test('주거 증축은 기존 필지·실물 외곽·현재 지면 경계를 유
   const end = scene.indexOf('-- [도시 외곽 자연 완충지]', start);
   assert.ok(start >= 0 && end > start);
   const region = scene.slice(start, end);
-  for (const token of ['row.slots[slotIndex]', 'entry.used = true', 'entry.roll >= dens', 'row.placed = rowPlaced', 'workspace:GetPartBoundsInBox', 'actualHalfX > floor.Size.X * 0.5', 'fillRow(table.unpack(row.args))', 'nextDensity <= homeRefresh.density', 'CityHousingIncrementalAdded']) assert.ok(region.includes(token), token);
+  for (const token of ['row.slots[slotIndex]', 'entry.used = true', 'entry.roll >= nextDensity', 'row.placed = rowPlaced', 'workspace:GetPartBoundsInBox', 'actualHalfX > floor.Size.X * 0.5', 'fillRow(table.unpack(row.args))', 'nextDensity == homeRefresh.density', 'CityHousingIncrementalAdded']) assert.ok(region.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshHousing(sim)'));
 });
 
@@ -279,4 +279,12 @@ test('항만 단계는 안전벽 적용 후 접안시설·경비탑·간판만 �
   assert.ok(scene.includes('old:SetAttribute("HarborMarkerX", target)'));
   assert.ok(game.includes('if pierReady and sceneCtl.refreshHarborPorters'));
   assert.ok(!game.includes('harborShape.tier'));
+});
+
+// 철거는 해당 필지 소유 노드와 예약만 정리한다.
+test('주택 철거와 빈 필지 교체는 기존 장면을 유지한다', () => {
+  const region = scene.slice(scene.indexOf('local homeRefresh ='), scene.indexOf('-- [도시 외곽 자연 완충지]'));
+  for (const token of ['entry.nodes = staged:GetChildren()', 'entry.vacantLot', 'if live and entry.vacantLot then', 'entry.roll >= nextDensity', 'lot.HX + 8', 'table.remove(houseSpots, spotIndex)', 'entry.used, entry.attempted = false, false', 'CityHousingIncrementalRemoved']) assert.ok(region.includes(token), token);
+  const key = game.slice(game.indexOf('local buildStamp = table.concat({'), game.indexOf('local developed =', game.indexOf('local buildStamp = table.concat({')));
+  assert.ok(!key.includes('bld.house'));
 });
