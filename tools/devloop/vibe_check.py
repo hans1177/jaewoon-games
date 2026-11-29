@@ -52,14 +52,30 @@ def quick_luau():
 
 
 def ci_steps(full, env):
-    """CI gates 단계를 워크플로 파일에서 그대로 읽어 돌린다(목록을 따로 베끼지 않는다)."""
+    """CI gates 단계를 워크플로 파일에서 그대로 읽어 돌린다(목록을 따로 베끼지 않는다).
+    (v10) GitHub 실행기 흉내: 단계끼리 같은 RUNNER_TEMP, GITHUB_OUTPUT 으로 단계 출력 주고받기, 간단한 if 조건 계산,
+    묶음 바뀐 파일 목록(gh api …/pulls/<번호>/files)은 로컬 git diff 로 대신 답하는 gh 대역."""
     try:
         import yaml
     except ImportError:
         print("⚠️ yaml 없음 → CI 단계 건너뜀")
         return True
+    import tempfile
+    import re as _re
     wf = os.path.join(ROOT, ".github", "workflows", "devloop-gates.yml")
     steps = yaml.safe_load(open(wf, encoding="utf-8"))["jobs"]["gates"]["steps"]
+    temp = tempfile.mkdtemp(prefix="runner_temp_")
+    # gh 대역: PR 바뀐 파일 목록만 로컬로 답하고 나머지는 진짜 gh 로 넘긴다
+    shim = os.path.join(temp, "_bin")
+    os.makedirs(shim, exist_ok=True)
+    real_gh = subprocess.run(["bash", "-lc", "command -v gh"], capture_output=True, text=True).stdout.strip() or "gh"
+    open(os.path.join(shim, "gh"), "w").write(
+        "#!/bin/bash\n"
+        "if [[ \"$*\" == *\"/pulls/local/files\"* ]]; then git -C \"$GITHUB_WORKSPACE\" diff --name-only origin/main...HEAD; exit 0; fi\n"
+        f"exec {real_gh} \"$@\"\n")
+    os.chmod(os.path.join(shim, "gh"), 0o755)
+    sha = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    outputs = {}
     ok = True
     for st in steps:
         cmd, name = st.get("run"), st.get("name", "?")
@@ -67,7 +83,27 @@ def ci_steps(full, env):
             continue
         if "run.sh" in cmd and not full:
             continue
-        ok &= run(f"CI: {name}", ["bash", "-e", "-c", cmd], env=dict(env, LUAU_DIR="/tmp/luau"))
+        cond = str(st.get("if") or "").strip()
+        if cond:
+            expr = cond.replace("github.event_name", "'pull_request'")
+            expr = _re.sub(r"steps\.(\w+)\.outputs\.(\w+)", lambda m: repr(outputs.get(m.group(1), {}).get(m.group(2), "")), expr)
+            expr = expr.replace("&&", " and ").replace("||", " or ")
+            try:
+                if not eval(expr, {"__builtins__": {}}, {}):
+                    print(f"⏭ CI: {name} (조건 아님: {cond})")
+                    continue
+            except Exception:
+                print(f"⏭ CI: {name} (조건 계산 못 함: {cond})")
+                continue
+        out_file = os.path.join(temp, f"out_{len(outputs)}_{st.get('id') or 'x'}")
+        open(out_file, "w").close()
+        gh_env = {"RUNNER_TEMP": temp, "GITHUB_WORKSPACE": ROOT, "GITHUB_OUTPUT": out_file, "GITHUB_REPOSITORY": "hans1177/jaewoon-games",
+                  "GITHUB_SHA": sha, "GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "main", "CI": "true", "LUAU_DIR": "/tmp/luau",
+                  "PR_NUMBER": "local", "PATH": shim + os.pathsep + env.get("PATH", os.environ.get("PATH", ""))}
+        step_env = {k: str(v) for k, v in (st.get("env") or {}).items() if "${{" not in str(v)}
+        ok &= run(f"CI: {name}", ["bash", "-e", "-c", cmd], env=dict(env, **step_env, **gh_env))
+        if st.get("id"):
+            outputs[st["id"]] = dict(l.split("=", 1) for l in open(out_file).read().splitlines() if "=" in l)
     return ok
 
 
