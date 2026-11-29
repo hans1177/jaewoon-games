@@ -7216,7 +7216,7 @@ function RENDERERS.crew()
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if width <= 0 then return end
-			local cols = math.min(3, math.max(2, math.floor((width + 4) / 100)))
+			local cols = math.clamp(math.floor((width + 4) / 100), 1, 3)
 			local rows = math.ceil(3 / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 90)
 			local height = rows * 90 + (rows - 1) * 4
@@ -7477,7 +7477,7 @@ function RENDERERS.status()
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if width <= 0 then return end
-			local cols = math.min(6, math.max(2, math.floor((width + 4) / 132)))
+			local cols = math.clamp(math.floor((width + 4) / 132), 1, 6)
 			local rows = math.ceil(6 / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 64)
 			local height = rows * 64 + (rows - 1) * 4
@@ -18047,13 +18047,29 @@ function RENDERERS.board()
 		bar.Name = "TavernSectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 52)
+		local buttons = {}
 		for n, spec in {{ "visit", "주점 활동" }, { "jobs", "의뢰 장부" }, { "stories", "소문·이야기" }} do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 48), function()
 				H.tavernMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true)
-			button.Position = UDim2.new((n - 1)/3, 2, 0, 2)
+			button.TextSize = 16
+			button.TextWrapped = true
+			buttons[n] = button
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
+		local function fitSectionIndex()
+			local width = bar.AbsoluteSize.X
+			if width <= 0 then return end
+			local cols = math.clamp(math.floor((width + 4) / 112), 1, #buttons)
+			local height = math.ceil(#buttons / cols) * 54
+			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
+			for i, button in buttons do
+				button.Size = UDim2.new(1 / cols, -4, 0, 48)
+				button.Position = UDim2.new(((i - 1) % cols) / cols, 2, 0, 2 + math.floor((i - 1) / cols) * 54)
+			end
+		end
+		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSectionIndex)
+		task.defer(fitSectionIndex)
 		return bar
 	end)
 	local KIND = { hunt = "전투", deliver = "납품", event = "선택" }
@@ -18239,6 +18255,7 @@ function RENDERERS.battle()
 		bar.Name = "NavalBattleSectionIndex"
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, 52)
+		local buttons = {}
 		local sections = {
 			{ "sortie", "출격" },
 			{ "skills", string.format("자동스킬 %d/%d", #equipped, lo.slots) },
@@ -18249,9 +18266,24 @@ function RENDERERS.battle()
 				UDim2.new(1/3, -4, 0, 48), function()
 					H.battleMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 				end, true)
-			button.Position = UDim2.new((n - 1)/3, 2, 0, 2)
+			button.TextSize = 16
+			button.TextWrapped = true
+			buttons[n] = button
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
+		local function fitSectionIndex()
+			local width = bar.AbsoluteSize.X
+			if width <= 0 then return end
+			local cols = math.clamp(math.floor((width + 4) / 112), 1, #buttons)
+			local height = math.ceil(#buttons / cols) * 54
+			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
+			for i, button in buttons do
+				button.Size = UDim2.new(1 / cols, -4, 0, 48)
+				button.Position = UDim2.new(((i - 1) % cols) / cols, 2, 0, 2 + math.floor((i - 1) / cols) * 54)
+			end
+		end
+		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSectionIndex)
+		task.defer(fitSectionIndex)
 		return bar
 	end)
 	if page == "sortie" then
