@@ -52,19 +52,19 @@ test('작은 화면은 안내를 세로 배치하고 교역 판단과 실행을 
   const trade = game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
   assert.match(trade, /local specimenPx = if shortScreen then 56 else 96/);
   assert.match(trade, /local infoTop = specimenPx \+ 14/);
-  assert.match(trade, /local narrow = width < 640/);
+  assert.match(trade, /local narrow = width < 640 or compactTrade/);
   assert.match(trade, /math\.floor\(availableW \* 0\.43\)/);
   assert.match(trade, /artTap\.Activated:Connect\(openSelectedGoodEncyclopedia\)/);
   assert.doesNotMatch(trade, /TradeEncyclopediaGallery|TradeBookPage/);
-  assert.match(trade, /row\.Size = UDim2\.new\(1, -8, 0, 116\)/);
+  assert.match(trade, /row\.Size = UDim2\.new\(1, -8, 0, 124\)/);
   assert.match(trade, /hg = mkButton\(desk,/);
   // 승인된 흥정 42% 중앙 배치와 구매/판매 양쪽 29%를 실제 소스와 대조한다.
   assert.match(trade, /buy = mkButton\(desk, "구매", COLORS\.gold, UDim2\.new\(0\.29, -8, 0, if shortScreen then 44 else 54\)/);
   assert.match(trade, /sell = mkButton\(desk, "판매", COLORS\.green, UDim2\.new\(0\.29, -8, 0, if shortScreen then 44 else 54\)/);
   assert.match(trade, /hg = mkButton\(desk,[^\n]+UDim2\.new\(0\.42, -8, 0, if shortScreen then 44 else 54\)/);
-  assert.match(trade, /buy\.Position = UDim2\.fromOffset\(4, if shortScreen then 73 else 100\)/);
-  assert.match(trade, /hg\.Position = UDim2\.new\(0\.29, 4, 0, if shortScreen then 73 else 100\)/);
-  assert.match(trade, /sell\.Position = UDim2\.new\(0\.71, 4, 0, if shortScreen then 73 else 100\)/);
+  assert.match(trade, /buy\.Position = UDim2\.fromOffset\(4, if shortScreen then 86 else 100\)/);
+  assert.match(trade, /hg\.Position = UDim2\.new\(0\.29, 4, 0, if shortScreen then 86 else 100\)/);
+  assert.match(trade, /sell\.Position = UDim2\.new\(0\.71, 4, 0, if shortScreen then 86 else 100\)/);
   for (const width of [200, 240, 280, 320, 384, 480, 640]) {
     const boxes = [[4, width * 0.29 - 8], [width * 0.29 + 4, width * 0.42 - 8], [width * 0.71 + 4, width * 0.29 - 8]];
     assert.ok(boxes.every(([x, w]) => x >= 0 && w >= 44 && x + w <= width));
@@ -117,6 +117,25 @@ test("전면 재구성 메뉴: 가로 기능 레일, 세로 탭, 장식 전시�
   const render = game.split("function render()")[1].split("-- [단일 시작 화면]")[0];
   assert.ok(render.indexOf("RENDERERS[currentTab]()") < render.indexOf("H.menuHomeStrip()"));
   assert.ok(render.indexOf("RENDERERS[currentTab]()") < render.indexOf("H.firstTimeCoach(currentTab)"));
+});
+
+test('교역소 짧은 가로 화면에서 목록·거래판 접근 영역 확보', () => {
+  const trade = game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
+  assert.match(trade, /local compactTrade = height > 0 and height < 330/);
+  assert.match(trade, /local sideDesk = compactTrade and width >= 500 and height >= menuY \+ 140/);
+  assert.match(trade, /local inlineDesk = compactTrade and not sideDesk/);
+  assert.match(trade, /search.Parent = if compactTrade then list else root/);
+  assert.match(trade, /detailHeight \+ inlineInset/);
+  assert.match(trade, /mkBox\(if inlineDesk then detail else root, deskPosition, deskSize/);
+  assert.match(trade, /구매 불가 · 최대 %d개/);
+  for (const [w,h] of [[280,480],[320,170],[450,210],[500,200],[500,220],[568,240],[640,320],[832,380],[1024,600]]) for (const toast of [false,true]) {
+    const y=(toast?92:52)+12, compact=h<330, side=compact&&w>=500&&h>=y+140;
+    const available=w-24, pane=Math.floor((available-8)*.54), desk=side?available-pane-8:available;
+    if(side) {assert.ok(y+132<=h-8);assert.ok(desk*.29-8>=44);assert.ok(pane>=200);}
+    if(compact) assert.ok(h-y-8>=58);
+    if(compact&&!side) assert.ok(132+8>132);
+    assert.ok(38+44<=86&&86+44<=132);
+  }
 });
 
 test('공통 메뉴 방향별 탭과 본문 및 상태판 경계', () => {

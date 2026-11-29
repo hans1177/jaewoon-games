@@ -7655,7 +7655,9 @@ local function openTradeHall()
 		local p, ship = view.player, view.ship
 		local width = root.AbsoluteSize.X
 		if width <= 0 and workspace.CurrentCamera then width = workspace.CurrentCamera.ViewportSize.X end
-		local narrow = width < 640
+		local height = root.AbsoluteSize.Y
+		local compactTrade = height > 0 and height < 330
+		local narrow = width < 640 or compactTrade
         -- [작은 가로폰] 헤더와 고정 거래판을 줄여 읽을 수 있는 장부 공간을 확보한다.
         local shortScreen = root.AbsoluteSize.Y > 0 and root.AbsoluteSize.Y < 530
 		local inset = 8
@@ -7666,8 +7668,11 @@ local function openTradeHall()
 		-- [교역 머리줄] 공통 머리줄의 시설·항구 이름을 반복하지 않는다.
 		-- 자금·최근 메뉴 한 줄, 실제 거래 결과나 목록 복귀가 있을 때만 두 번째 줄.
 		local backToList = narrow and detailOpen
-		local headH = if message ~= "" then 84 else 44
+		local headH = if message ~= "" then 92 else 52
 		local menuY = headH + 12
+		local sideDesk = compactTrade and width >= 500 and height >= menuY + 140
+		local inlineDesk = compactTrade and not sideDesk
+		local detailPaneW = if sideDesk then math.floor((availableW - 8) * 0.54) else detailWidth
 
 		-- 윗줄: 항구 이름, 코인, 화물칸, 나가기
 		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, headH), COLORS.paper)
@@ -7737,8 +7742,8 @@ local function openTradeHall()
 		-- 가운데: 물품 목록
 		local list = Instance.new("ScrollingFrame")
 		list.Name = "TradeIndex"
-		list.Position = UDim2.fromOffset(inset, menuY + 96)
-		list.Size = UDim2.new(0, listWidth, 1, -menuY - 100)
+		list.Position = UDim2.fromOffset(inset, menuY + (if compactTrade then 0 else 100))
+		list.Size = UDim2.new(0, listWidth, 1, -menuY - (if compactTrade then 4 else 104))
 		list.Visible = not narrow or not detailOpen
 		list.BackgroundTransparency = 1
 		list.BorderSizePixel = 0
@@ -7753,7 +7758,8 @@ local function openTradeHall()
 		local search = Instance.new("TextBox")
 		search.Name = "TradeSearch"
 		search.Position = UDim2.fromOffset(inset, menuY)
-		search.Size = UDim2.new(0, listWidth, 0, 42)
+		search.Size = if compactTrade then UDim2.new(1, -8, 0, 44) else UDim2.new(0, listWidth, 0, 44)
+		search.LayoutOrder = -3
 		search.BackgroundColor3 = COLORS.paper
 		search.BorderSizePixel = 0
 		search.TextColor3 = INK
@@ -7765,7 +7771,7 @@ local function openTradeHall()
 		search.PlaceholderText = "상품 이름·분류 검색"
 		search.Text = query
 		search.Visible = list.Visible
-		search.Parent = root
+		search.Parent = if compactTrade then list else root
 		corner(search, 5)
 		local searchPad = Instance.new("UIPadding")
 		searchPad.PaddingLeft = UDim.new(0, 12)
@@ -7803,13 +7809,15 @@ local function openTradeHall()
 		end
 		do
 			-- 걸러 보기 칩 + 보유 전부 팔기 (일괄)
-			local chips = mkBox(root, UDim2.fromOffset(inset, menuY + 46), UDim2.new(0, listWidth, 0, 46), Color3.fromRGB(34, 26, 20))
+			local chips = mkBox(if compactTrade then list else root, UDim2.fromOffset(inset, menuY + 48), if compactTrade then UDim2.new(1, -8, 0, 46) else UDim2.new(0, listWidth, 0, 46), Color3.fromRGB(34, 26, 20))
+			chips.LayoutOrder = -2
 			chips.BackgroundTransparency = 1
 			chips.Visible = list.Visible
 			local chipIndex = 0
 			local function chip(id, text)
 				local c = mkButton(chips, text, if H.hallFilter == id then COLORS.gold else COLORS.paper, UDim2.new(0.2, -4, 0, 44), function()
 					H.hallFilter = id
+					list.CanvasPosition = Vector2.zero
 					build()
 				end)
 				-- [교역 필터] 활성화된 분류는 황동 책갈피로 표식한다.
@@ -7859,19 +7867,19 @@ local function openTradeHall()
 		local sortBar = Instance.new("Frame")
 		sortBar.Name = "TradeSort"
 		sortBar.BackgroundTransparency = 1
-		sortBar.Size = UDim2.new(1, -8, 0, 42)
+		sortBar.Size = UDim2.new(1, -8, 0, 48)
 		sortBar.LayoutOrder = -1
 		sortBar.Parent = list
 		for i, spec in { { "싼 순", "price" }, { "판매이익", "profit" }, { "보유순", "owned" }, { "이름순", "name" } } do
 			local key = spec[2]
 			local button = mkButton(sortBar, spec[1], if H.tradeSort == key then COLORS.gold else COLORS.paper,
-				UDim2.new(0.25, -4, 0, 38), function()
+				UDim2.new(0.25, -4, 0, 44), function()
 					H.tradeSort = key
 					list.CanvasPosition = Vector2.zero
 					build()
 				end, true)
 			button.Position = UDim2.new((i - 1) * 0.25, 2, 0, 0)
-			button.TextSize = 13
+			button.TextSize = 15
 		end
 		local sortedGoods = table.clone(goods)
 		table.sort(sortedGoods, function(a, b)
@@ -7896,7 +7904,7 @@ local function openTradeHall()
 			row.Text = ""
 			row.LayoutOrder = i
 			-- [물품 목록] 거래 정보·보유 손익·특산 도장이 서로 침범하지 않도록 아래 여백을 넓힌다.
-            row.Size = UDim2.new(1, -8, 0, 116)
+            row.Size = UDim2.new(1, -8, 0, 124)
             row:SetAttribute("SelectedGood", g.id == hallGood)
 			row.BackgroundColor3 = if g.id == hallGood then Color3.fromRGB(236, 210, 156) else COLORS.paper
 			row.BorderSizePixel = 0
@@ -7954,7 +7962,7 @@ local function openTradeHall()
 			nm.Text = '<font color="' .. (if pct > 0.5 then "#B12F39" elseif pct < -0.5 then "#236BAC" else "#655849") .. '"><b>' .. indicator .. '</b></font> ' .. nm.Text
 			nm.Position = UDim2.fromOffset(listPx + 16, 8)
 			nm.Size = UDim2.new(1, -listPx - 22, 0, 24)
-			nm.TextSize = 16
+			nm.TextSize = 18
 			nm.TextWrapped = true
 			nm.TextTruncate = Enum.TextTruncate.AtEnd
 			nm.AutomaticSize = Enum.AutomaticSize.None
@@ -8000,14 +8008,14 @@ local function openTradeHall()
 			pr.TextWrapped = true
 			pr.Position = UDim2.fromOffset(listPx + 16, 32)
 			pr.Size = UDim2.new(1, -listPx - 22, 0, 32)
-			pr.TextSize = 13
+			pr.TextSize = 15
 			pr.AutomaticSize = Enum.AutomaticSize.None
 			local ownedLine = mkLabel(row,
 				string.format("보유 %d개 · %s\n%s", g.owned, if g.lock then "구매 잠김" else "구매 가능 " .. tostring(budgetQty) .. "개", profitText), 16, if profit and profit < 0 then COLORS.red elseif profit and profit > 0 then Color3.fromRGB(38, 111, 60) else INK_SOFT, true)
 			ownedLine.Position = UDim2.fromOffset(8, 76)
-            ownedLine.Size = UDim2.new(1, if g.lock or (g.tag and g.tag ~= "") then -90 else -16, 0, 36)
+            ownedLine.Size = UDim2.new(1, if g.lock or (g.tag and g.tag ~= "") then -90 else -16, 0, 44)
             ownedLine.TextWrapped = true
-            ownedLine.TextSize = 13
+            ownedLine.TextSize = 15
 			ownedLine.AutomaticSize = Enum.AutomaticSize.None
 			ownedLine.TextTruncate = Enum.TextTruncate.AtEnd
 			if g.lock or (g.tag and g.tag ~= "") then
@@ -8048,20 +8056,22 @@ local function openTradeHall()
 		local detail = Instance.new("ScrollingFrame")
 		detail.Name = "TradeSpecimen"
 		detail.Position = if narrow then UDim2.fromOffset(8, menuY) else UDim2.fromOffset(width - detailWidth - 8, menuY)
-		detail.Size = if narrow then UDim2.new(1, -16, 1, -menuY - 8) else UDim2.new(0, detailWidth, 1, -menuY - 8)
-		if sel then detail.Size = detail.Size - UDim2.fromOffset(0, if shortScreen then 130 else 174) end
+		detail.Size = if sideDesk then UDim2.new(0, detailPaneW, 1, -menuY - 8) elseif narrow then UDim2.new(1, -16, 1, -menuY - 8) else UDim2.new(0, detailWidth, 1, -menuY - 8)
+		if sel and not compactTrade then detail.Size = detail.Size - UDim2.fromOffset(0, if shortScreen then 144 else 174) end
 		detail.BackgroundColor3 = COLORS.paper
 		detail.BorderSizePixel = 0
 		detail.ScrollBarThickness = 4
 		local specimenPx = if shortScreen then 56 else 96
 		local infoTop = specimenPx + 14
 		local detailHeight = infoTop + 536
-		detail.CanvasSize = UDim2.fromOffset(0, detailHeight)
+		local deskH = if shortScreen then 132 else 158
+		local inlineInset = if sel and inlineDesk then deskH + 8 else 0
+		detail.CanvasSize = UDim2.fromOffset(0, detailHeight + inlineInset)
 		detail.ScrollingDirection = Enum.ScrollingDirection.Y
 		detail.Visible = not narrow or detailOpen
 		detail.Parent = root
 		corner(detail, 7)
-		local right = mkBox(detail, UDim2.fromOffset(0, 0), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
+		local right = mkBox(detail, UDim2.fromOffset(0, inlineInset), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
 		bookMaterial(right, "parchment", 220)
 		if sel and detail.Visible then
 			local gi = GOOD_ICON[sel.id]
@@ -8073,14 +8083,14 @@ local function openTradeHall()
 			hn.Text = '<font color="' .. (if diff > 0.5 then "#B12F39" elseif diff < -0.5 then "#236BAC" else "#655849") .. '"><b>' .. detailIcon .. '</b></font> ' .. hn.Text
 			hn.Position = UDim2.fromOffset(specimenPx + 18, 5)
 			hn.Size = UDim2.new(1, -specimenPx - 28, 0, 25)
-			hn.TextSize = 17
+			hn.TextSize = 20
 			hn.TextTruncate = Enum.TextTruncate.AtEnd
 			hn.AutomaticSize = Enum.AutomaticSize.None
 			local note = sel.category or "교역품"
 			local hnote = mkLabel(right, note, 16, INK_SOFT, false)
 			hnote.Position = UDim2.fromOffset(specimenPx + 18, 30)
 			hnote.Size = UDim2.new(1, -specimenPx - 28, 0, 22)
-			hnote.TextSize = 13
+			hnote.TextSize = 15
 			hnote.TextTruncate = Enum.TextTruncate.AtEnd
 			hnote.AutomaticSize = Enum.AutomaticSize.None
 			-- 식별용 견본을 누르면 기존 백과 상세를 연다. 거래 화면에 긴 백과를 반복하지 않는다.
@@ -8207,13 +8217,17 @@ local function openTradeHall()
 			cargoFill.Parent = cargoTrack
 			corner(cargoFill, 4)
 			-- 상세 페이지를 스크롤해도 수량과 거래 버튼은 화면 아래에 남긴다.
-			local desk = mkBox(root, UDim2.new(detail.Position.X.Scale, detail.Position.X.Offset, 1, if shortScreen then -126 else -166),
-                UDim2.new(detail.Size.X.Scale, detail.Size.X.Offset, 0, if shortScreen then 118 else 158), COLORS.leather)
+			local deskPosition = if inlineDesk then UDim2.fromOffset(0, 0) elseif sideDesk then UDim2.fromOffset(inset + detailPaneW + 8, menuY) else UDim2.new(detail.Position.X.Scale, detail.Position.X.Offset, 1, -deskH - 8)
+			local deskSize = if inlineDesk then UDim2.new(1, -6, 0, deskH) elseif sideDesk then UDim2.fromOffset(availableW - detailPaneW - 8, deskH) else UDim2.new(detail.Size.X.Scale, detail.Size.X.Offset, 0, deskH)
+			local desk = mkBox(if inlineDesk then detail else root, deskPosition, deskSize, COLORS.leather)
+			desk.Name = "TradeOrderDesk"
 			corner(desk, 7)
 			bookMaterial(desk, "leather", 144)
-			local receipt = mkLabel(desk, "", if shortScreen then 12 else 16, COLORS.text, false)
+			local receipt = mkLabel(desk, "", if shortScreen then 14 else 16, COLORS.text, false)
+			receipt.Name = "TradeOrderReceipt"
+			receipt.TextWrapped = true
 			receipt.Position = UDim2.fromOffset(8, if shortScreen then 3 else 5)
-            receipt.Size = UDim2.new(1, -16, 0, if shortScreen then 25 else 38)
+            receipt.Size = UDim2.new(1, -16, 0, if shortScreen then 34 else 38)
 			receipt.AutomaticSize = Enum.AutomaticSize.None
 			receipt.TextXAlignment = Enum.TextXAlignment.Center
 			local buy, sell
@@ -8222,9 +8236,8 @@ local function openTradeHall()
 				local sellQty = math.min(qty, maxSell)
 				local get = if sellQty < 1 then 0 elseif sel.sellTotals and sel.sellTotals[sellQty] then sel.sellTotals[sellQty] else sel.sell * sellQty
 				local profit = H.tradeProfit(sel, sellQty)
-				receipt.Text = string.format("매입 %d개 %s · 잔액 %s\n매각 %d개 %s · 손익 %s",
-					qty, H.commas(pay), H.commas(p.coins - pay),
-					sellQty, H.commas(get), if profit == nil then "미보유" else string.format("%+d", profit))
+				local buySummary = if qty > maxBuy then string.format("구매 불가 · 최대 %d개", maxBuy) else string.format("구매 %d개 %s · 잔액 %s", qty, H.commas(pay), H.commas(p.coins - pay))
+				receipt.Text = buySummary .. "\n" .. string.format("판매 %d개 %s · 손익 %s", sellQty, H.commas(get), if profit == nil then "미보유" else string.format("%+d", profit))
 				receipt.TextColor3 = if qty > maxBuy then COLORS.red else COLORS.text
 				if buy then
 					local canBuy = maxBuy >= qty
@@ -8245,7 +8258,7 @@ local function openTradeHall()
 			end
 			local function quantityButton(index, label, action, enabled)
 				local b = mkButton(desk, label, COLORS.paper, UDim2.new(0.25, -8, 0, if shortScreen then 44 else 50), action, enabled)
-                b.Position = UDim2.new((index - 1) / 4, 4, 0, if shortScreen then 28 else 47)
+                b.Position = UDim2.new((index - 1) / 4, 4, 0, if shortScreen then 38 else 47)
 				b.TextSize = 17
 			end
 			quantityButton(1, "−", function() setQuantity(qty - 1) end)
@@ -8253,10 +8266,10 @@ local function openTradeHall()
 			quantityButton(3, "10개", function() setQuantity(10) end)
 			quantityButton(4, "최대 구매", function() setQuantity(maxBuy) end, maxBuy > 0)
 			buy = mkButton(desk, "구매", COLORS.gold, UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function() if maxBuy >= qty then call("Buy", { goodId = sel.id, amount = qty }) end end, true)
-			buy.Position = UDim2.fromOffset(4, if shortScreen then 73 else 100)
+			buy.Position = UDim2.fromOffset(4, if shortScreen then 86 else 100)
 			buy.TextSize = if narrow then 15 else 17
 			sell = mkButton(desk, "판매", COLORS.green, UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function() call("Sell", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
-			sell.Position = UDim2.new(0.71, 4, 0, if shortScreen then 73 else 100)
+			sell.Position = UDim2.new(0.71, 4, 0, if shortScreen then 86 else 100)
 			sell.TextSize = if narrow then 15 else 17
 			refreshReceipt()
 			-- [자동 흥정] 수동 버튼 없이 상인 전문/승선 동료가 구매 순간 협상한다.
@@ -8280,8 +8293,8 @@ local function openTradeHall()
 			-- [흥정 미니게임] 확정 5종 중 서버 무작위 출제. 구매·판매 사이 황동 버튼.
 			local hg = mkButton(desk, if sel.lock then "흥정 잠김" elseif dealHere then tostring(bargain.deal.pct or 0) .. "% 할인 적용" elseif tried then "흥정 완료" else "흥정하기\n4~12% 할인", COLORS.gold, UDim2.new(0.42, -8, 0, if shortScreen then 44 else 54), function() H.openHaggle(sel.id, sel.name) end, not sel.lock and not tried and not dealHere and H.openHaggle ~= nil)
 			hg.Name = "HaggleGameButton"
-			hg.Position = UDim2.new(0.29, 4, 0, if shortScreen then 73 else 100)
-			hg.TextSize = if narrow then 18 else 20
+			hg.Position = UDim2.new(0.29, 4, 0, if shortScreen then 86 else 100)
+			hg.TextSize = if sideDesk then 14 elseif narrow then 18 else 20
 			local sm = mkButton(right, "암시장 판매 · 압수 위험", COLORS.red, UDim2.new(1, -24, 0, 44), function() call("Smuggle", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
 			sm.Position = UDim2.fromOffset(12, infoTop + 316)
 			local allB = mkButton(right, "보유분 최대 20개 판매", COLORS.grey, UDim2.new(1, -24, 0, 44), function() call("Sell", { goodId = sel.id, amount = maxSell }) end, maxSell > 0)
@@ -13913,6 +13926,14 @@ do
 		fs.Color = Color3.fromRGB(214, 170, 82)
 		fs.Thickness = 3
 		fs.Parent = face
+		-- [마주 보는 대화 · 2026-11-29 오너: "이벤트씬 대사 스토리 연출 제대로"] 선장(나)은 오른쪽 초상.
+		-- 말하는 쪽은 또렷하고 크게, 듣는 쪽은 어둡고 작게 → 누가 말하는지 한눈에.
+		local me = face:Clone()
+		me.Name = "TalkPortraitCaptain"
+		me.AnchorPoint = Vector2.new(1, 1)
+		me.Position = UDim2.new(1, -16, 1, -talkHeight - 8)
+		me.Visible = false
+		me.Parent = g
 		-- 대사 상자(아래 전체 폭)
 		local box = Instance.new("Frame")
 		box.Name = "TalkBox"
@@ -14004,30 +14025,60 @@ do
 			body.TextColor3 = if narration then Color3.fromRGB(86, 74, 60) else Color3.fromRGB(52, 38, 24)
 			next.Text = if index < #lines then "누르면 다음 ▼" else "누르면 닫기"
 			-- 초상: 해설일 땐 흐리게, 말할 땐 또렷하게 + 바뀌면 살짝 튀어나옴
+			local captainLine = ln.captain == true
+			local target = if captainLine then me else face
 			local img, off, size = H.portraitFor(ln.talk)
-			face.Visible = img ~= nil
 			if img then
-				face.Image = "rbxassetid://" .. tostring(img)
-				face.ImageRectOffset = off or Vector2.zero
-				face.ImageRectSize = size or Vector2.zero
+				target.Image = "rbxassetid://" .. tostring(img)
+				target.ImageRectOffset = off or Vector2.zero
+				target.ImageRectSize = size or Vector2.zero
+				target.Visible = true
+			elseif not captainLine then
+				face.Visible = false
 			end
-			face.ImageTransparency = if narration then 0.45 else 0
-			local faceKey = tostring(img) .. tostring(off)
-			if faceKey ~= lastFace and not game:GetService("GuiService").ReducedMotionEnabled then
-				local base = face.Position
-				face.Position = base + UDim2.fromOffset(-30, 0)
-				TS:Create(face, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = base }):Play()
+			-- 말하는 쪽 강조: 듣는 쪽은 어둡게·작게(초상이 있을 때만)
+			local listener = if captainLine then face else me
+			target.ImageTransparency = if narration then 0.45 else 0
+			target.ImageColor3 = Color3.new(1, 1, 1)
+			listener.ImageColor3 = Color3.fromRGB(110, 100, 92)
+			nameTag.TextXAlignment = if captainLine then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
+			nameTag.BackgroundColor3 = if narration then Color3.fromRGB(70, 70, 80)
+				elseif captainLine then Color3.fromRGB(32, 62, 96) else Color3.fromRGB(70, 44, 24)
+			local faceKey = tostring(captainLine) .. tostring(img) .. tostring(off)
+			local reduce = game:GetService("GuiService").ReducedMotionEnabled
+			if faceKey ~= lastFace and not reduce and img then
+				local base = target.Position
+				target.Position = base + UDim2.fromOffset(if captainLine then 30 else -30, 0)
+				TS:Create(target, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = base }):Play()
 			end
 			lastFace = faceKey
-			body.MaxVisibleGraphemes = -1
 			body.Text = tostring(ln.text or "")
 			bodyScroll.CanvasPosition = Vector2.zero
 			Sfx.play("sfx_card_page", 0.25, 1)
+			-- [한 글자씩] 대사가 타자 치듯 나온다(초당 약 38자). 누르면 바로 다 보임. 동작 줄이기면 즉시.
+			if reduce then
+				body.MaxVisibleGraphemes = -1
+			else
+				body.MaxVisibleGraphemes = 0
+				local myIndex = index
+				task.spawn(function()
+					local total = utf8.len(body.Text) or #body.Text
+					local shown = 0
+					while g.Parent and index == myIndex and body.MaxVisibleGraphemes ~= -1 and shown < total do
+						shown = math.min(total, shown + 2)
+						body.MaxVisibleGraphemes = shown
+						task.wait(0.05)
+					end
+					if g.Parent and index == myIndex then body.MaxVisibleGraphemes = -1 end
+				end)
+			end
 		end
-		next.Activated:Connect(function()
+		local function advance()
 			if body.MaxVisibleGraphemes ~= -1 then body.MaxVisibleGraphemes = -1 return end
 			show()
-		end)
+		end
+		H.talkAdvance = advance -- 개발 캡처용(누르기와 같은 동작)
+		next.Activated:Connect(advance)
 		skip.Activated:Connect(close)
 		show()
 	end
@@ -14045,6 +14096,25 @@ do
 		local extra = q.story2
 		if extra and extra.speaker and extra.line then
 			table.insert(lines, { speaker = extra.speaker, role = talk.role, talk = { name = extra.speaker, key = talk.key }, text = "\"" .. tostring(extra.line) .. "\"" })
+		end
+		-- [선장의 대답] 의뢰마다 선장이 한마디 받아친다(종류별 3가지 중 의뢰 id로 고정 선택 → 같은 의뢰는 늘 같은 대사).
+		local REPLY = {
+			deliver = { "물건은 내가 책임지고 실어 나르겠소.", "항로는 내가 잡지. 늦지 않게 가져다주겠소.", "값만 제대로 쳐 준다면야. 맡겨 두시오." },
+			visit = { "그 항구라면 바람만 받쳐 주면 금방이오.", "가 보지. 그쪽 사정도 궁금하던 참이었소.", "항해 일지에 적어 두겠소. 곧 출항하지." },
+			field = { "직접 가서 내 눈으로 확인하겠소.", "지도에 없는 길이라도 찾아내지.", "선원들 채비를 시키겠소. 무엇이 나오든 가져오지." },
+			discover = { "새로운 것이라면 놓칠 수 없지.", "기록할 준비는 됐소.", "학자 양반, 기대해도 좋소." },
+			understand = { "알아낼 때까지 파고들어 보지.", "책도 현장도 다 뒤져 보겠소.", "이해하면 쓸모가 생기는 법이지." },
+			win = { "칼은 준비됐소. 선원들에게도 알리지.", "물러설 생각은 없소.", "이기고 돌아오겠소." },
+			war_clear = { "바다를 다시 안전하게 만들겠소.", "함대를 정비하고 나서겠소.", "적의 깃발을 내리게 하지." },
+		}
+		local kindKey = if q.kind == "discover_card" then "discover" elseif q.kind == "understand_card" then "understand" else q.kind
+		local pool = REPLY[kindKey] or { "알겠소. 내가 맡겠소.", "좋소, 해 보지.", "걱정 마시오. 해결하고 오겠소." }
+		local seed = 0
+		for i = 1, #tostring(q.id or "") do seed += string.byte(tostring(q.id), i) end
+		local captain = view and view.captain
+		if captain then
+			table.insert(lines, { captain = true, speaker = captain.name or player.DisplayName, role = "선장",
+				talk = { name = captain.name, key = tostring(captain.portrait or "") }, text = "\"" .. pool[seed % #pool + 1] .. "\"" })
 		end
 		local step = H.nextStep and H.nextStep()
 		local todo = if step and step.quest and step.quest.id == q.id then step.text else q.summary
@@ -21679,6 +21749,19 @@ task.spawn(function()
 		if workspace:GetAttribute("DevCall") == "Hall" then
 			workspace:SetAttribute("DevCall", nil)
 			openTab("trade")
+		end
+		if workspace:GetAttribute("DevCall") == "TalkCheck" and H.storyTalk and H.questTalkLines then
+			-- 개발 캡처용: 의뢰 대화(마주 보는 초상·한 글자씩·선장 대답)를 표본 의뢰로 띄운다(서버 변경 없음)
+			workspace:SetAttribute("DevCall", nil)
+			local q = (view and view.quests and view.quests.active and view.quests.active[1]) or {
+				id = "dev_talk", name = "연출 점검 의뢰", kind = "deliver", summary = "리스본으로 양모 10상자",
+				story = "부두에 낯선 배가 들어왔다. \"선장, 양모가 급히 필요하오. 겨울이 오기 전에 리스본까지 가져다주시오.\"",
+				talk = { name = "주점 주인", role = "주점", key = "keeper:tavern" } }
+			H.storyTalk(H.questTalkLines(q), function() end)
+		end
+		if workspace:GetAttribute("DevCall") == "TalkNext" then
+			workspace:SetAttribute("DevCall", nil)
+			if H.talkAdvance then H.talkAdvance(); H.talkAdvance() end
 		end
 		if workspace:GetAttribute("DevCall") == "HudOnly" then
 			-- 개발 캡처용: 타이틀 메뉴를 닫고 항구 HUD(다음 할 일·아이콘)만 보이게 한다(서버 변경 없음)
