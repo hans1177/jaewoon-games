@@ -1,0 +1,313 @@
+[
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 1/3 companion-chatter'"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,8 do task.wait(0.6) a=r:InvokeServer('State',{}) if a.needsNewGame then task.wait(0.4) a=r:InvokeServer('NewGame',{nationId='england',startYear=1700}) end if a.ok and a.view then break end end task.wait(1.2) workspace:SetAttribute('DevCall','State') return 'NEWGAME ok='..tostring(a and a.ok)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..tostring(x and x.ok) task.wait(0.3) step='companion' end if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) note=note..' comp='..tostring(x and x.ok) task.wait(0.3) step='portrait' end if step=='portrait' then local x=r:InvokeServer('IntroPortrait',{portrait='hero:england'}) note=note..' portrait='..tostring(x and x.ok) end task.wait(0.5) workspace:SetAttribute('DevCall','State') task.wait(2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local left=0 for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextButton') and (d.Text=='장부에 올린다' or d.Text=='함께 가자' or d.Text=='이 얼굴로 그려 주세요') and d.Visible then left+=1 end end return note..' dialogsLeft='..left"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:main') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
+ },
+ {
+  "type": "capture",
+  "name": "chatter_main"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:quest') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
+ },
+ {
+  "type": "capture",
+  "name": "chatter_quest"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:trade') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
+ },
+ {
+  "type": "capture",
+  "name": "chatter_trade"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:port') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
+ },
+ {
+  "type": "capture",
+  "name": "chatter_port"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:field') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
+ },
+ {
+  "type": "capture",
+  "name": "chatter_field"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:history') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
+ },
+ {
+  "type": "capture",
+  "name": "chatter_history"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:joke') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
+ },
+ {
+  "type": "capture",
+  "name": "chatter_joke"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
+ },
+ {
+  "type": "capture",
+  "name": "chatter_any1"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
+ },
+ {
+  "type": "capture",
+  "name": "chatter_any2"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
+ },
+ {
+  "type": "capture",
+  "name": "chatter_any3"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 2/3 storybook'"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,8 do task.wait(0.6) a=r:InvokeServer('State',{}) if a.needsNewGame then task.wait(0.4) a=r:InvokeServer('NewGame',{nationId='england',startYear=1700}) end if a.ok and a.view then break end end task.wait(1.2) workspace:SetAttribute('DevCall','State') return 'NEWGAME ok='..tostring(a and a.ok)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..tostring(x and x.ok) task.wait(0.3) step='companion' end if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) note=note..' comp='..tostring(x and x.ok) task.wait(0.3) step='portrait' end if step=='portrait' then local x=r:InvokeServer('IntroPortrait',{portrait='hero:england'}) note=note..' portrait='..tostring(x and x.ok) end task.wait(0.5) workspace:SetAttribute('DevCall','State') task.wait(2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local left=0 for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextButton') and (d.Text=='장부에 올린다' or d.Text=='함께 가자' or d.Text=='이 얼굴로 그려 주세요') and d.Visible then left+=1 end end return note..' dialogsLeft='..left"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','StoryBookSample') task.wait(2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local b=pg:FindFirstChild('StoryBook',true) local t=pg:FindFirstChild('StoryText',true) return 'BOOK open='..tostring(b~=nil)..' len='..tostring(t and #t.Text)"
+ },
+ {
+  "type": "capture",
+  "name": "storybook_ch1"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local p=pg:FindFirstChild('Page',true) if p then p.CanvasPosition=Vector2.new(0,600) end task.wait(0.6) return 'BOOK scroll'"
+ },
+ {
+  "type": "capture",
+  "name": "storybook_ch1_scroll"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local p=pg:FindFirstChild('Page',true) if p then p.CanvasPosition=Vector2.new(0,1600) end task.wait(0.6) return 'BOOK scroll2'"
+ },
+ {
+  "type": "capture",
+  "name": "storybook_ch1_scroll2"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local b=pg:FindFirstChild('StoryBook',true) if b then b:Destroy() end workspace:SetAttribute('StoryBookAutoStart',true) workspace:SetAttribute('DevCall','StoryBookSample') task.wait(4) local g=pg:FindFirstChild('StoryBook',true) local t=pg:FindFirstChild('StoryText',true) return 'BOOK voice='..tostring(g and g:GetAttribute('VoicePlaying'))..' verr='..tostring(g and g:GetAttribute('VoiceError'))..' auto='..tostring(g and g:GetAttribute('AutoRead'))..' pct='..tostring(g and g:GetAttribute('AutoReadProgress'))..' vis='..tostring(t and t.MaxVisibleGraphemes)"
+ },
+ {
+  "type": "capture",
+  "name": "storybook_auto_a"
+ },
+ {
+  "type": "wait",
+  "ms": 8000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local g=pg:FindFirstChild('StoryBook',true) local p=pg:FindFirstChild('Page',true) return 'BOOK voice='..tostring(g and g:GetAttribute('VoicePlaying'))..' verr='..tostring(g and g:GetAttribute('VoiceError'))..' auto pct='..tostring(g and g:GetAttribute('AutoReadProgress'))..' scrollY='..tostring(p and math.floor(p.CanvasPosition.Y))"
+ },
+ {
+  "type": "capture",
+  "name": "storybook_auto_b"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local g=pg:FindFirstChild('StoryBook',true) local p=pg:FindFirstChild('Page',true) workspace:SetAttribute('StoryBookAutoStart',nil) return 'BOOK voice='..tostring(g and g:GetAttribute('VoicePlaying'))..' verr='..tostring(g and g:GetAttribute('VoiceError'))..' auto pct='..tostring(g and g:GetAttribute('AutoReadProgress'))..' scrollY='..tostring(p and math.floor(p.CanvasPosition.Y))"
+ },
+ {
+  "type": "capture",
+  "name": "storybook_auto_c"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 3/3 talk-check'"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,8 do task.wait(0.6) a=r:InvokeServer('State',{}) if a.needsNewGame then task.wait(0.4) a=r:InvokeServer('NewGame',{nationId='england',startYear=1700}) end if a.ok and a.view then break end end task.wait(1.2) workspace:SetAttribute('DevCall','State') return 'NEWGAME ok='..tostring(a and a.ok)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..tostring(x and x.ok) task.wait(0.3) step='companion' end if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) note=note..' comp='..tostring(x and x.ok) task.wait(0.3) step='portrait' end if step=='portrait' then local x=r:InvokeServer('IntroPortrait',{portrait='hero:england'}) note=note..' portrait='..tostring(x and x.ok) end task.wait(0.5) workspace:SetAttribute('DevCall','State') task.wait(2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local left=0 for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextButton') and (d.Text=='장부에 올린다' or d.Text=='함께 가자' or d.Text=='이 얼굴로 그려 주세요') and d.Visible then left+=1 end end return note..' dialogsLeft='..left"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','TalkCheck') task.wait(1.5) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('QuestTalk',true) return 'TALK open='..tostring(t~=nil)"
+ },
+ {
+  "type": "wait",
+  "ms": 400
+ },
+ {
+  "type": "capture",
+  "name": "talk_typing"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "capture",
+  "name": "talk_line1"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 2 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
+ },
+ {
+  "type": "capture",
+  "name": "talk_line2"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 3 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
+ },
+ {
+  "type": "capture",
+  "name": "talk_line3"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 4 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
+ },
+ {
+  "type": "capture",
+  "name": "talk_line4"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 5 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
+ },
+ {
+  "type": "capture",
+  "name": "talk_line5"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 6 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
+ },
+ {
+  "type": "capture",
+  "name": "talk_line6"
+ }
+]
