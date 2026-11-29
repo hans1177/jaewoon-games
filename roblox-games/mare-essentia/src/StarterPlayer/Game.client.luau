@@ -564,35 +564,67 @@ end
 -- 화면에 남아 있는 큰 입체 표본만 최대 10개까지 회전시킨다.
 local itemMotion = {}
 local itemMotionConn
+H.itemPreviewPending = {}
+function H.itemPreviewVisible(gui)
+	local pos, size = gui.AbsolutePosition, gui.AbsoluteSize
+	local left, top, right, bottom = pos.X, pos.Y, pos.X + size.X, pos.Y + size.Y
+	local visible = size.X > 0 and size.Y > 0
+	local node = gui
+	while visible and node do
+		if node:IsA("GuiObject") then
+			if not node.Visible then visible = false; break end
+			if node:IsA("ScrollingFrame") or node.ClipsDescendants then
+				local p = node.AbsolutePosition
+				local s = if node:IsA("ScrollingFrame") then node.AbsoluteWindowSize else node.AbsoluteSize
+				left, top = math.max(left, p.X), math.max(top, p.Y)
+				right, bottom = math.min(right, p.X + s.X), math.min(bottom, p.Y + s.Y)
+				visible = right > left and bottom > top
+			end
+		elseif node:IsA("LayerCollector") and not node.Enabled then
+			visible = false
+		end
+		node = node.Parent
+	end
+	local camera = workspace.CurrentCamera
+	if camera then
+		local screen = camera.ViewportSize
+		visible = visible and right > 0 and bottom > 0 and left < screen.X and top < screen.Y
+	end
+	return visible
+end
 local function addItemMotion(entry)
-	if #itemMotion >= 10 then return end
-	entry.phase = (#itemMotion * 1.7) % 6.28
-	entry.manualTurn = 0
-	entry.manualDirty = false
-	entry.gui.Active = true
-	local dragging, lastX = false, 0
-	entry.gui.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-			dragging = true
-			lastX = input.Position.X
-		end
-	end)
-	entry.gui.InputChanged:Connect(function(input)
-		if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
-			entry.manualTurn += (input.Position.X - lastX) * 0.018
-			entry.manualDirty = true
-			lastX = input.Position.X
-		end
-	end)
-	entry.gui.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
-	end)
-	table.insert(itemMotion, entry)
-	-- 닫힌 메뉴의 회전 슬롯을 즉시 반환한다.
-	entry.gui.Destroying:Connect(function()
-		local index = table.find(itemMotion, entry)
-		if index then table.remove(itemMotion, index) end
-		if #itemMotion == 0 and itemMotionConn then
+	local pending = entry.load ~= nil
+	local entries = if pending then H.itemPreviewPending else itemMotion
+	if not pending then
+		if #itemMotion >= 10 then return end
+		entry.phase = (#itemMotion * 1.7) % 6.28
+		entry.manualTurn = 0
+		entry.manualDirty = false
+		entry.gui.Active = true
+		local dragging, lastX = false, 0
+		entry.gui.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				dragging = true
+				lastX = input.Position.X
+			end
+		end)
+		entry.gui.InputChanged:Connect(function(input)
+			if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+				entry.manualTurn += (input.Position.X - lastX) * 0.018
+				entry.manualDirty = true
+				lastX = input.Position.X
+			end
+		end)
+		entry.gui.InputEnded:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+		end)
+	end
+	table.insert(entries, entry)
+	-- 닫힌 메뉴의 회전 슬롯과 지연 로딩 참조를 즉시 반환한다.
+	entry.destroyConnection = entry.gui.Destroying:Connect(function()
+		local index = table.find(entries, entry)
+		if index then table.remove(entries, index) end
+		if #itemMotion == 0 and #H.itemPreviewPending == 0 and itemMotionConn then
 			itemMotionConn:Disconnect()
 			itemMotionConn = nil
 		end
@@ -600,9 +632,10 @@ local function addItemMotion(entry)
 	if itemMotionConn then return end
 	local touch = game:GetService("UserInputService").TouchEnabled
 	local motionSettings = game:GetService("GuiService")
-	local elapsed = 0
+	local elapsed, loadElapsed = 0, 0
 	itemMotionConn = game:GetService("RunService").RenderStepped:Connect(function(dt)
 		elapsed += dt
+		loadElapsed += dt
 		-- 터치 기기는 자동 회전 갱신 빈도를 줄인다.
 		local autoDue = not touch or elapsed >= 1 / 30
 		local step = if autoDue then math.min(elapsed, 0.1) else 0
@@ -614,30 +647,7 @@ local function addItemMotion(entry)
 				table.remove(itemMotion, i)
 			elseif autoDue or e.manualDirty then
 				e.manualDirty = false
-				local pos, size = e.gui.AbsolutePosition, e.gui.AbsoluteSize
-				local left, top, right, bottom = pos.X, pos.Y, pos.X + size.X, pos.Y + size.Y
-				local visible = size.X > 0 and size.Y > 0
-				local node = e.gui
-				while visible and node do
-					if node:IsA("GuiObject") then
-						if not node.Visible then visible = false; break end
-						if node:IsA("ScrollingFrame") or node.ClipsDescendants then
-							local p = node.AbsolutePosition
-							local s = if node:IsA("ScrollingFrame") then node.AbsoluteWindowSize else node.AbsoluteSize
-							left, top = math.max(left, p.X), math.max(top, p.Y)
-							right, bottom = math.min(right, p.X + s.X), math.min(bottom, p.Y + s.Y)
-							visible = right > left and bottom > top
-						end
-					elseif node:IsA("LayerCollector") and not node.Enabled then
-						visible = false
-					end
-					node = node.Parent
-				end
-				local camera = workspace.CurrentCamera
-				if camera then
-					local screen = camera.ViewportSize
-					visible = visible and right > 0 and bottom > 0 and left < screen.X and top < screen.Y
-				end
+				local visible = H.itemPreviewVisible(e.gui)
 				if visible then
 					if autoDue and not reduced then e.phase += step * 0.35 end
 					local a = e.phase + (e.manualTurn or 0)
@@ -648,7 +658,26 @@ local function addItemMotion(entry)
 				end
 			end
 		end
-		if #itemMotion == 0 and itemMotionConn then
+		-- 화면에 들어온 목록 표본만 한 번에 최대 두 개씩 복제한다.
+		if loadElapsed >= 1 / 15 and #H.itemPreviewPending > 0 then
+			loadElapsed = 0
+			local index, loaded = 1, 0
+			while index <= #H.itemPreviewPending and loaded < 2 do
+				local e = H.itemPreviewPending[index]
+				if not e.gui.Parent then
+					table.remove(H.itemPreviewPending, index)
+					e.destroyConnection:Disconnect()
+				elseif e.gui:IsDescendantOf(game) and H.itemPreviewVisible(e.gui) then
+					table.remove(H.itemPreviewPending, index)
+					e.destroyConnection:Disconnect()
+					loaded += 1
+					e.load()
+				else
+					index += 1
+				end
+			end
+		end
+		if #itemMotion == 0 and #H.itemPreviewPending == 0 and itemMotionConn then
 			itemMotionConn:Disconnect()
 			itemMotionConn = nil
 		end
@@ -744,7 +773,7 @@ function H.hasIconArt(key)
 	if r and H.reserveIconAtlas[r[1]] ~= nil then return true end
 	return H.facilityIconAtlas ~= nil and H.facilityIconCells[key] ~= nil
 end
-local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, portraitOffset, shipRefit)
+local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, portraitOffset, shipRefit, deferPreview)
 	local reserve = if kind == "FacilityArt" then H.reserveIconCells[asset] else nil
 	local reserveAtlas = reserve and H.reserveIconAtlas[reserve[1]]
 	local atlas = if reserveAtlas then reserveAtlas else H.facilityIconAtlas
@@ -1010,10 +1039,22 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 	local group = kind and lib and lib:FindFirstChild(kind)
 	local currentModel, readyConnection, fallback = nil, nil, nil
+	local queued = false
+	local lazy = deferPreview and px < 144 and not shipRefit and (kind == "Cargo" or kind == "Naval")
 
 	-- [모델 적용] 등록된 실제 모델의 메시·텍스처를 유지하며 복제한다.
-	local function showRegisteredModel(template)
+	local function showRegisteredModel(template, visibleReady)
 		if currentModel or not template or not template:IsA("Model") or not template:FindFirstChildWhichIsA("BasePart", true) then
+			return false
+		end
+		if lazy and not visibleReady then
+			if not queued then
+				queued = true
+				addItemMotion({ gui = vf, load = function()
+					queued = false
+					showRegisteredModel(group and group:FindFirstChild(asset), true)
+				end })
+			end
 			return false
 		end
 		local model = template:Clone()
@@ -1128,7 +1169,7 @@ local function withIcon(row, kind, asset, tint, px, portraitOffset, shipRefit)
 		and previous:GetAttribute("IconTint") == tint and previous:GetAttribute("IconPx") == px
 		and previous:GetAttribute("IconPortraitOffset") == portraitOffset
 	if previous and not reuse then previous:Destroy() end
-	local icon = if reuse then previous else modelIcon(row, kind, asset, tint, px, nil, nil, portraitOffset, shipRefit)
+	local icon = if reuse then previous else modelIcon(row, kind, asset, tint, px, nil, nil, portraitOffset, shipRefit, true)
 	if not reuse then
 		icon:SetAttribute("IconReuse", not shipRefit)
 		icon:SetAttribute("IconKind", kind)
@@ -8841,7 +8882,7 @@ local function openTradeHall()
 				icon.Size = UDim2.fromOffset(listPx, listPx)
 				icon.Parent = row
 			else
-				icon = if gi then modelIcon(row, gi[1], gi[2], gi[3], listPx, g.name, gi[4]) else modelIcon(row, nil, nil, nil, listPx, g.name)
+				icon = if gi then modelIcon(row, gi[1], gi[2], gi[3], listPx, g.name, gi[4], nil, nil, true) else modelIcon(row, nil, nil, nil, listPx, g.name)
 			end
 			icon.Position = UDim2.fromOffset(8, 8)
 			local indicator, pct = H.marketPriceSignal(g)
