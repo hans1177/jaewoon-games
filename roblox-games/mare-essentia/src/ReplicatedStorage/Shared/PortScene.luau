@@ -7636,19 +7636,11 @@ function PortScene.build(info, onFacility)
 	end
 
 	-- [자동 증축 작업] 기존 경제 정본에서 단계가 처음 올라갈 때만 승인된 공사용 실물 메시를 설치한다.
-	local previousFacilityGrowth = lastFacilityGrowth[info.portId]
-	local currentFacilityGrowth = {}
-	local facilityUpgradeAnimations, facilityUpgradeBuilders = 0, 0
+	do
+	local facilityEntries = {}
+	local facilityScaffolds, facilityCrew = {}, {}
 	local touchFacility = game:GetService("UserInputService").TouchEnabled
 	local facilityAnimationCap = if touchFacility then 1 else 3
-	-- [공정별 공사 인력] 실제 고용·주민·시설 발전 단계에서 정해지는 시각 표시 상한.
-	local facilityJobs = info.sim and info.sim.jobs
-	local facilityWorkers = if info.sim then math.max(0, math.min(
-		math.floor(tonumber(info.sim.residents) or 0),
-		math.floor(tonumber(facilityJobs and facilityJobs.laborer) or 0)
-			+ math.floor(tonumber(facilityJobs and facilityJobs.craftsman) or 0))) else 8
-	local facilityBuilderCap = math.min(facilityWorkers,
-		if touchFacility then math.min(4, sceneLevel + 1) else math.min(8, sceneLevel * 2))
 	-- 시설 건물: { 이름, 탭, 위치, 크기, 벽색 }
 	local facilities = {
 		{ name = "교역소", tab = "trade", pos = Vector3.new(-12, 0, 36), w = 20, d = 12, floors = 1, color = Color3.fromRGB(176, 120, 60), economy = "market", always = true },
@@ -7679,21 +7671,53 @@ function PortScene.build(info, onFacility)
 	end
 	end -- 방문 시설 슬롯 배치 완료, 임시 시드·슬롯 해제
 	folder:SetAttribute("CityFacilityLayoutMode", "WHOLE_PORT_REPOSITION_V2")
+	info.refreshFacilities = function(nextSim)
+	local previousFacilityGrowth = lastFacilityGrowth[info.portId]
+	local currentFacilityGrowth = {}
+	local facilityUpgradeAnimations, facilityUpgradeBuilders = 0, 0
+	for index = #facilityScaffolds, 1, -1 do
+		if facilityScaffolds[index].Parent then facilityUpgradeAnimations += 1
+		else table.remove(facilityScaffolds, index) end
+	end
+	for index = #facilityCrew, 1, -1 do
+		if facilityCrew[index].model.Parent then facilityUpgradeBuilders += 1
+		else table.remove(facilityCrew, index) end
+	end
+	local addedWorkers = {}
+	local facilityJobs = nextSim and nextSim.jobs
+	local facilityWorkers = if nextSim then math.max(0, math.min(
+		math.floor(tonumber(nextSim.residents) or 0),
+		math.floor(tonumber(facilityJobs and facilityJobs.laborer) or 0)
+			+ math.floor(tonumber(facilityJobs and facilityJobs.craftsman) or 0))) else 8
+	local facilityBuilderCap = math.min(facilityWorkers,
+		if touchFacility then math.min(4, sceneLevel + 1) else math.min(8, sceneLevel * 2))
+	local changed = false
+	local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 	for _, f in facilities do
 		if f.always or (f.key and fac[f.key]) then
 			-- [경제 발전도 직결] 실제 마을 시설 건설 수량이 없으면 높은 단계 외형을 선물하지 않는다.
 			-- SceneLevel은 항구 투자+실물경제 stage의 정본이고, 시설 실적은 기존 Econ.town buildings를 읽기만 한다.
-			local built = info.sim and info.sim.buildings
+			local built = nextSim and nextSim.buildings
 			local count = if built then math.max(0, math.floor(tonumber(built[f.economy]) or 0)) else nil
 			-- sqrt(count) 구간(1/4/9/16)과 기존 클라이언트 건설 스탬프를 일치시켜 성장 때만 재배치한다.
 			local builtTier = if count == nil then sceneLevel elseif count >= 16 then 5
 				elseif count >= 9 then 4 elseif count >= 4 then 3 elseif count >= 1 then 2 else 1
 			local facilityTier = math.min(sceneLevel, builtTier)
 			-- 실물경제가 침체하면 최고급 5단계 증축만 보류한다. 경제 수치·건설 상태는 그대로 둔다.
-			if info.sim and (tonumber(info.sim.prosperity) or 100) < 90 then
+			if nextSim and (tonumber(nextSim.prosperity) or 100) < 90 then
 				facilityTier = math.min(facilityTier, 4)
 			end
-			currentFacilityGrowth[f.name] = facilityTier
+			local old = facilityEntries[f.tab]
+			if old and old.tier == facilityTier and (old.body.Parent or old.settled == settled) then
+				if old.body.Parent then old.body:SetAttribute("FacilityEconomicCount", count or 0) end
+				if old.signature and old.signature.Parent then old.signature:SetAttribute("FacilityEconomicCount", count or 0) end
+				currentFacilityGrowth[f.name] = facilityTier
+				continue
+			end
+			-- 기존 자산 생성 함수를 그대로 사용하고, 새 외형을 완성한 뒤 해당 시설만 교체한다.
+			-- 임시 보관 폴더는 장면에 연결하지 않는다. 최종 모델의 부모는 종전과 동일한 PortScene이다.
+			local facilityParent = Instance.new("Folder")
+			facilityParent.Name = "PortScene"
 			local upgrade = previousFacilityGrowth and previousFacilityGrowth[f.name]
 				and facilityTier > previousFacilityGrowth[f.name] and facilityUpgradeAnimations < facilityAnimationCap
 			local grow = 1.21 + 0.025 * (facilityTier - 1)
@@ -7728,7 +7752,7 @@ function PortScene.build(info, onFacility)
 				elseif f.name == "도서관 (도감)" then "temple-stone"
 				else nil
 			if originalFacility then signatureAsset = originalFacility end
-			local signature = signatureAsset and importedModel(folder, "Town", signatureAsset, f.pos,
+			local signature = signatureAsset and importedModel(facilityParent, "Town", signatureAsset, f.pos,
 				math.max(f.w, f.d) * grow * HOUSE_SCALE * (1 + math.max(0, facilityTier - 2) * 0.055),
 				true, if originalFacility then nil else tone)
 			if originalFacility and not signature then
@@ -7745,7 +7769,13 @@ function PortScene.build(info, onFacility)
 				end
 			end
 			local body = (signature and signature:FindFirstChildWhichIsA("BasePart", true))
-				or house(folder, f.pos, f.w * grow, f.d * grow, visualFloors, style, rng, tone)
+				or house(facilityParent, f.pos, f.w * grow, f.d * grow, visualFloors, style, rng, tone)
+			if not body then
+				facilityParent:Destroy()
+				if old then currentFacilityGrowth[f.name] = old.tier end
+				continue
+			end
+			currentFacilityGrowth[f.name] = facilityTier
 			-- [자동 완공 증거] 단일 책임 장면의 읽기 전용 표식. 기존 저장·구매·건설 판정은 건드리지 않는다.
 			if body then
 				body:SetAttribute("FacilityVisualTier", facilityTier)
@@ -7765,7 +7795,7 @@ function PortScene.build(info, onFacility)
 				local _, ext = signature:GetBoundingBox()
 				signHeight = math.max(signHeight, ext.Y * 0.64)
 			end
-			sign(folder, body, f.name, nil, signHeight)
+			sign(facilityParent, body, f.name, nil, signHeight)
 			do
 				-- 시설별 외형 단계 (승인된 기존 3D 소품만): 2단계 생활 소품, 3단계 장식, 4단계 깃발·기둥, 5단계 상징물
 				local lv = facilityTier
@@ -7791,6 +7821,7 @@ function PortScene.build(info, onFacility)
 						scaffold:SetAttribute("BuildState", "constructing")
 						scaffold:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 						facilityUpgradeAnimations += 1
+						table.insert(facilityScaffolds, scaffold)
 						local hasWorkers = facilityBuilderCap > facilityUpgradeBuilders
 						if hasWorkers then
 							local crewSize = math.min(if touchFacility then 3 else 4,
@@ -7818,6 +7849,12 @@ function PortScene.build(info, onFacility)
 									local duty = { model = builder, base = builder:GetPivot(), mode = "stay",
 										kind = taskKind, phase = rng:NextNumber(0, 5) }
 									table.insert(walkers, duty)
+									table.insert(facilityCrew, duty)
+									table.insert(addedWorkers, duty)
+									builder.Destroying:Once(function()
+										local index = table.find(walkers, duty)
+										if index then table.remove(walkers, index) end
+									end)
 									-- [시설 공사] 작업자 삭제 시 대기 중인 공정 연출을 취소한다.
 									local builderCleanup
 									local builderThread = task.defer(function()
@@ -7856,100 +7893,130 @@ function PortScene.build(info, onFacility)
 				-- [항구 시설별 실물 윤곽] 첫 발전 단계부터 서로 다른 건축물로 인식되게 한다.
 				-- 같은 저장·시설탭·출입 좌표를 그대로 두며 등록된 CC0 실물 모델만 재사용한다.
 				if f.name == "교역소" then
-					importedModel(folder, "Town", "stall-green", at(-9, 2.5), 7, false)
-					importedModel(folder, "Town", "cart", at(10, 2), 4.5, false)
-					if lv >= 2 then importedModel(folder, "Cargo", "barrel", at(-6, 0), 2.4, false) importedModel(folder, "Cargo", "box-open", at(-8, 0.5), 2.2, false) end
-					if lv >= 3 then importedModel(folder, "Town", "stall-red", at(9, 2), 6, false) end
-					if lv >= 4 then importedModel(folder, "Castle", "flag-banner-short", at(-10, 1), 8, false) end
-					if lv >= 5 then importedModel(folder, "Cargo", "textiles-stack-large-colored", at(7, 0), 2.6, false) importedModel(folder, "Cargo", "gold-bars-stack-large", at(11, 0), 2.2, false) end
+					importedModel(facilityParent, "Town", "stall-green", at(-9, 2.5), 7, false)
+					importedModel(facilityParent, "Town", "cart", at(10, 2), 4.5, false)
+					if lv >= 2 then importedModel(facilityParent, "Cargo", "barrel", at(-6, 0), 2.4, false) importedModel(facilityParent, "Cargo", "box-open", at(-8, 0.5), 2.2, false) end
+					if lv >= 3 then importedModel(facilityParent, "Town", "stall-red", at(9, 2), 6, false) end
+					if lv >= 4 then importedModel(facilityParent, "Castle", "flag-banner-short", at(-10, 1), 8, false) end
+					if lv >= 5 then importedModel(facilityParent, "Cargo", "textiles-stack-large-colored", at(7, 0), 2.6, false) importedModel(facilityParent, "Cargo", "gold-bars-stack-large", at(11, 0), 2.2, false) end
 				elseif f.name == "주점" then
 					-- 굴뚝 솟은 비대칭 여관 본관 + 넓은 식사 차양: 시장이나 학술관과 다른 실루엣.
 					local awningSource = info.portId .. (if lv % 2 == 0 then "-awning-02-source" else "-awning-01-source")
 					if not (RunService:IsStudio() and AssetIds["Town/" .. awningSource]
-						and importedModel(folder, "Town", awningSource, at(0, 3), 10.5, false)) then
-						importedModel(folder, "Town", "overhang", at(0, 3), 10.5, false, style.roofs[1])
+						and importedModel(facilityParent, "Town", awningSource, at(0, 3), 10.5, false)) then
+						importedModel(facilityParent, "Town", "overhang", at(0, 3), 10.5, false, style.roofs[1])
 					end
-					importedModel(folder, "Town", "chimney", f.pos + Vector3.new(-3.6, visualFloors * 6.8 * grow, 0), 4.8, false)
-					importedModel(folder, "Cargo", "barrel", at(-8, 1), 2.7, false)
-					importedModel(folder, "Town", "bench_A", at(8, 2), 4.2, false)
-					if lv >= 2 then lantern(folder, at(-5, 0), 3) end
+					importedModel(facilityParent, "Town", "chimney", f.pos + Vector3.new(-3.6, visualFloors * 6.8 * grow, 0), 4.8, false)
+					importedModel(facilityParent, "Cargo", "barrel", at(-8, 1), 2.7, false)
+					importedModel(facilityParent, "Town", "bench_A", at(8, 2), 4.2, false)
+					if lv >= 2 then lantern(facilityParent, at(-5, 0), 3) end
 					if lv >= 3 then
-						importedModel(folder, "Town", "stall-red", at(10, 4), 5.5, false)
+						importedModel(facilityParent, "Town", "stall-red", at(10, 4), 5.5, false)
 						if not localArchitecture then
-							importedModel(folder, "Town", "roof-high-window",
+							importedModel(facilityParent, "Town", "roof-high-window",
 								f.pos + Vector3.new(0, visualFloors * 5.8 * grow, 0), 5.5, false, style.roofs[1])
 						end
 					end
-					if lv >= 4 then lantern(folder, at(5, 0), 3) importedModel(folder, "Castle", "flag-banner-short", at(-8, 1), 7, false) end
-					if lv >= 5 then importedModel(folder, "Cargo", "pot-stew", at(9, 0), 2.2, false) end
+					if lv >= 4 then lantern(facilityParent, at(5, 0), 3) importedModel(facilityParent, "Castle", "flag-banner-short", at(-8, 1), 7, false) end
+					if lv >= 5 then importedModel(facilityParent, "Cargo", "pot-stew", at(9, 0), 2.2, false) end
 				elseif f.name == "항만청" then
 					-- 항만 관제탑과 신호 깃발로 교역소·은행과 구분한다.
-					importedModel(folder, "Town", "quaternius_watch_tower_wroof", f.pos + Vector3.new(10, 0, 1.5), 10, false, tone)
-					importedModel(folder, "Naval", "flag-high", at(-7, 2), 8, false)
-					if lv >= 3 then importedModel(folder, "Castle", "flag-banner-long", at(-8, 0), 9, false) end
+					importedModel(facilityParent, "Town", "quaternius_watch_tower_wroof", f.pos + Vector3.new(10, 0, 1.5), 10, false, tone)
+					importedModel(facilityParent, "Naval", "flag-high", at(-7, 2), 8, false)
+					if lv >= 3 then importedModel(facilityParent, "Castle", "flag-banner-long", at(-8, 0), 9, false) end
 					if lv >= 4 then
 						for k, part_ in { "tower-hexagon-base", "tower-hexagon-mid", "tower-hexagon-top" } do
-							importedModel(folder, "Castle", part_, Vector3.new(fx + 11, (k - 1) * 6, f.pos.Z), 7, true)
+							importedModel(facilityParent, "Castle", part_, Vector3.new(fx + 11, (k - 1) * 6, f.pos.Z), 7, true)
 						end
 					end
 				elseif f.name == "은행" then
 					-- 대리석 현관과 출납 금고 상징: 주점과 달리 정면 좌우가 대칭인 금융 건축.
 					for _, dx in { -5.4, 5.4 } do
-						importedModel(folder, "Terrain", "column", at(dx, 1.1), 9, false, Color3.fromRGB(205, 199, 184))
+						importedModel(facilityParent, "Terrain", "column", at(dx, 1.1), 9, false, Color3.fromRGB(205, 199, 184))
 					end
-					importedModel(folder, "Town", "kenney_grey_arch_01", at(0, 1.8), 7.5, false)
+					importedModel(facilityParent, "Town", "kenney_grey_arch_01", at(0, 1.8), 7.5, false)
 				elseif f.name == "상인 길드" then
 					-- 간판만 다른 주택이 아니라 긴 출입 회랑을 둔 상인 회관.
-					importedModel(folder, "Town", "kenney_wood_arch_01", at(0, 2.3), 8, false)
-					importedModel(folder, "Town", "quaternius_wall_entrance_bricks", at(-9, 2.6), 8, false, tone)
-					importedModel(folder, "Town", "stall-green", at(9.5, 3), 5.6, false)
-					if lv >= 3 then importedModel(folder, "Castle", "flag-banner-long", at(-8, 0), 9, false) end
-					if lv >= 4 then for _, dx in { -4, 4 } do importedModel(folder, "Terrain", "column", at(dx, 1.5), 6, false) end end
+					importedModel(facilityParent, "Town", "kenney_wood_arch_01", at(0, 2.3), 8, false)
+					importedModel(facilityParent, "Town", "quaternius_wall_entrance_bricks", at(-9, 2.6), 8, false, tone)
+					importedModel(facilityParent, "Town", "stall-green", at(9.5, 3), 5.6, false)
+					if lv >= 3 then importedModel(facilityParent, "Castle", "flag-banner-long", at(-8, 0), 9, false) end
+					if lv >= 4 then for _, dx in { -4, 4 } do importedModel(facilityParent, "Terrain", "column", at(dx, 1.5), 6, false) end end
 				elseif f.name == "학자의 서재" then
 					-- 학자의 관측탑/서재 출입구에 책과 천문 기구를 배치한다.
-					importedModel(folder, "Interior", "bookcaseclosed", at(-7, 1.5), 4.5, false)
-					importedModel(folder, "Relics", "journal-open", at(7, 1.5), 2.2, false)
-					importedModel(folder, "Relics", "magnifying-glass", at(9, 2.7), 2.4, false)
-					if lv >= 2 then lantern(folder, at(-5, 0), 3) end
-					if lv >= 4 then importedModel(folder, "Town", "quaternius_small_square_tower", f.pos + Vector3.new(11, 0, -2), 8, false, tone) end
+					importedModel(facilityParent, "Interior", "bookcaseclosed", at(-7, 1.5), 4.5, false)
+					importedModel(facilityParent, "Relics", "journal-open", at(7, 1.5), 2.2, false)
+					importedModel(facilityParent, "Relics", "magnifying-glass", at(9, 2.7), 2.4, false)
+					if lv >= 2 then lantern(facilityParent, at(-5, 0), 3) end
+					if lv >= 4 then importedModel(facilityParent, "Town", "quaternius_small_square_tower", f.pos + Vector3.new(11, 0, -2), 8, false, tone) end
 				elseif f.name == "도서관 (도감)" then
 					-- 학문탑과는 반대로 넓고 낮은 열주 서고, 책이 가득한 현관으로 구분한다.
 					for _, dx in { -6, 6 } do
-						importedModel(folder, "Terrain", "column", at(dx, 1.4), 7.5, false, tone)
+						importedModel(facilityParent, "Terrain", "column", at(dx, 1.4), 7.5, false, tone)
 					end
-					importedModel(folder, "Interior", "bookcaseopenlow", at(-9, 1.8), 4.3, false)
-					importedModel(folder, "Interior", "bookcaseclosed", at(9, 1.8), 4.3, false)
-					if lv >= 2 then lantern(folder, at(-5, 0), 3) end
+					importedModel(facilityParent, "Interior", "bookcaseopenlow", at(-9, 1.8), 4.3, false)
+					importedModel(facilityParent, "Interior", "bookcaseclosed", at(9, 1.8), 4.3, false)
+					if lv >= 2 then lantern(facilityParent, at(-5, 0), 3) end
 					if lv >= 3 and not localArchitecture then
-						importedModel(folder, "Town", "kenney_grey_window_round_01",
+						importedModel(facilityParent, "Town", "kenney_grey_window_round_01",
 							f.pos + Vector3.new(-5, visualFloors * 2.5, -1), 5, false)
 					end
-					if lv >= 5 then importedModel(folder, "Terrain", "statue-column", at(12, 2.5), 9, false) end
+					if lv >= 5 then importedModel(facilityParent, "Terrain", "statue-column", at(12, 2.5), 9, false) end
 				end
 			end
 			-- 은행은 항구 발전도에 따라 커진다: 3단계 기둥, 4단계 깃발, 5단계 금괴 더미
 			if f.key == "bank" then
 				if facilityTier >= 3 then
 					for _, dx in { -5, 0, 5 } do
-						importedModel(folder, "Terrain", "column", Vector3.new(f.pos.X + dx, 0, doorZ + (if f.pos.Z > 0 then -1.5 else 1.5)), 6, false)
+						importedModel(facilityParent, "Terrain", "column", Vector3.new(f.pos.X + dx, 0, doorZ + (if f.pos.Z > 0 then -1.5 else 1.5)), 6, false)
 					end
 				end
 				if facilityTier >= 4 then
-					importedModel(folder, "Castle", "flag-banner-long", Vector3.new(f.pos.X + 8, 0, doorZ), 9, false)
-					importedModel(folder, "Castle", "flag-banner-long", Vector3.new(f.pos.X - 8, 0, doorZ), 9, false)
+					importedModel(facilityParent, "Castle", "flag-banner-long", Vector3.new(f.pos.X + 8, 0, doorZ), 9, false)
+					importedModel(facilityParent, "Castle", "flag-banner-long", Vector3.new(f.pos.X - 8, 0, doorZ), 9, false)
 				end
 				if facilityTier >= 5 then
-					importedModel(folder, "Cargo", "gold-bars-stack-large", Vector3.new(f.pos.X + 4, 0, doorZ + (if f.pos.Z > 0 then -3 else 3)), 2.4, false)
+					importedModel(facilityParent, "Cargo", "gold-bars-stack-large", Vector3.new(f.pos.X + 4, 0, doorZ + (if f.pos.Z > 0 then -3 else 3)), 2.4, false)
 				end
 			end
-			prompt(folder, Vector3.new(f.pos.X, 3, doorZ), f.name, "들어가기", f.tab, onFacility)
-			villager(folder, Vector3.new(f.pos.X + 3, 0, doorZ), if f.pos.Z > 0 then 0 else math.pi, Color3.fromRGB(rng:NextInteger(60, 160), rng:NextInteger(50, 120), rng:NextInteger(40, 110)), rng, KEEPER_ROLE[f.name] or "Knight")
+			local entryPrompt = old and old.prompt
+			local keeper = old and old.keeper
+			local nodes = facilityParent:GetChildren()
+			-- 완성된 외형이 있을 때만 이전 시설을 제거한다. 다른 건물, 항구, 배, 주민은 건드리지 않는다.
+			if old then
+				for _, node in old.nodes do node:Destroy() end
+			end
+			for _, node in nodes do node.Parent = folder end
+			facilityParent:Destroy()
+			if entryPrompt and entryPrompt.Parent then
+				entryPrompt.CFrame = CFrame.new(f.pos.X, 3, doorZ)
+			else
+				entryPrompt = prompt(folder, Vector3.new(f.pos.X, 3, doorZ), f.name, "들어가기", f.tab, onFacility)
+			end
+			if keeper and keeper.Parent then
+				local pivot = keeper:GetPivot()
+				keeper:PivotTo(pivot + Vector3.new(f.pos.X + 3 - pivot.Position.X, 0, doorZ - pivot.Position.Z))
+			else
+				keeper = villager(folder, Vector3.new(f.pos.X + 3, 0, doorZ), if f.pos.Z > 0 then 0 else math.pi, Color3.fromRGB(rng:NextInteger(60, 160), rng:NextInteger(50, 120), rng:NextInteger(40, 110)), rng, KEEPER_ROLE[f.name] or "Knight")
+			end
+			facilityEntries[f.tab] = { tier = facilityTier, settled = settled, body = body, signature = signature, nodes = nodes, prompt = entryPrompt, keeper = keeper }
+			changed = true
 		end
 	end
-	if info.sim and info.sim.buildings then lastFacilityGrowth[info.portId] = currentFacilityGrowth end
+	if nextSim and nextSim.buildings then lastFacilityGrowth[info.portId] = currentFacilityGrowth end
+	if changed then
+		folder:SetAttribute("PortWeatherInput", nil)
+		if info.auditResidents and #addedWorkers > 0 then
+			local ok, err = info.auditResidents(addedWorkers)
+			if not ok then error(err) end
+		end
+	end
 	folder:SetAttribute("FacilityUpgradesThisVisit", facilityUpgradeAnimations)
 	folder:SetAttribute("FacilityUpgradeBuilders", facilityUpgradeBuilders)
 	folder:SetAttribute("FacilityUpgradeMode", "ECONOMY_VISUAL_ONLY")
+	end
+	info.refreshFacilities(info.sim)
+	end
 
 	-- 조선소: 남쪽 물가의 경사 선대와 짓고 있는 배의 뼈대
 	if info.hasShipyard then
@@ -10762,6 +10829,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshScheduledResidents = info.refreshScheduledResidents
 	controls.refreshSpecialistResidents = info.refreshSpecialistResidents
 	controls.refreshRoyalResidents = info.refreshRoyalResidents
+	controls.refreshFacilities = info.refreshFacilities
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
