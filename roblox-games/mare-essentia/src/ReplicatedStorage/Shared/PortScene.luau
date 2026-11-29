@@ -3291,11 +3291,15 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		if not jobs then
 			jobs = { farmer = 3, fisher = 1, craftsman = 3, merchant = 2, sailor = 2, guard = 1, official = lvl >= 3 and 1 or 0, clergy = 1, laborer = 1 }
 		end
+		local yardSlots = {}
+		local previousSettled
+		info.refreshJobResidents = function(nextSim)
+		local jobs = nextSim and nextSim.jobs or jobs
 		local total = 0
 		for _, j in ipairs(ORDER) do total += jobs[j] or 0 end
 		-- [현지 고용 표본] 주민 수·실제 직종 고용·도시 단계에 따라 표시 인원만 증가.
 		-- 모바일과 PC 별도 인원 상한. 경제 고용 숫자보다 많은 직업 모델을 생성하지 않는다.
-		local residents = if info.sim then math.max(0, math.floor(tonumber(info.sim.residents) or 0)) else 16 + lvl * 14
+		local residents = if nextSim then math.max(0, math.floor(tonumber(nextSim.residents) or 0)) else 16 + lvl * 14
 		local touch = game:GetService("UserInputService").TouchEnabled
 		local cap = if touch then math.min(30, 9 + lvl * 4) else math.min(48, 12 + lvl * 8)
 		local N = math.min(cap, residents, math.floor(total))
@@ -3304,24 +3308,55 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			local share = (jobs[j] or 0) / math.max(total, 1)
 			if j == "farmer" or j == "laborer" then share = math.min(share, 0.2) end
 			quota[j] = math.min(math.max(0, math.floor(tonumber(jobs[j]) or 0)), math.floor(N * share + 0.5))
-			if not info.sim and (jobs[j] or 0) > 0 and quota[j] == 0 then quota[j] = 1 end
+			if not nextSim and (jobs[j] or 0) > 0 and quota[j] == 0 then quota[j] = 1 end
 			used += quota[j]
 		end
 		local lanes = { 38, -38, 57, -57, 73, -73, 87, -87 }
-		local slot = 0
+		local wanted, slot = {}, 0
+		for _, j in ipairs(ORDER) do
+			for k = 1, quota[j] do
+				if slot >= cap then break end
+				slot += 1
+				wanted[j .. ":" .. k] = true
+			end
+		end
+		local occupied = {}
+		for id, entry in yardSlots do
+			if not wanted[id] then
+				if entry.model then
+					for index = #walkers, 1, -1 do
+						if walkers[index].model == entry.model then table.remove(walkers, index) end
+					end
+					entry.model:Destroy()
+				end
+				if entry.prop then entry.prop:Destroy() end
+				yardSlots[id] = nil
+			else occupied[entry.slot] = true end
+		end
+		local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+		local cursor = 1
 		for _, j in ipairs(ORDER) do
 			local yard = JOB_YARD[j]
 			for k = 1, quota[j] do
-				slot += 1
-				if slot > cap then break end
+				local id = j .. ":" .. k
+				if not wanted[id] then break end
+				local entry = yardSlots[id]
+				if entry and (entry.model or not (settled and previousSettled == false)) then continue end
+				if entry then
+					slot = entry.slot
+					if entry.prop then entry.prop:Destroy() end
+				else
+					while occupied[cursor] do cursor += 1 end
+					if cursor > cap then break end
+					slot = cursor
+					occupied[slot] = true
+				end
 				local lane = lanes[(slot - 1) % #lanes + 1]
 				local x = -46 - math.floor((slot - 1) / #lanes) * 22 - ((slot - 1) % 3) * 7
 				local side = if lane > 0 then 1 else -1
 				local pos = Vector3.new(x, 0, lane + side * 2.4)
 				local target = Vector3.new(x, 0, lane + side * 5)
-				if yard.prop then
-					importedModel(folder, yard.prop[1], yard.prop[2], target, yard.prop[3], false)
-				end
+				local prop = if yard.prop then importedModel(folder, yard.prop[1], yard.prop[2], target, yard.prop[3], false) else nil
 				local spec = table.clone(yard.spec)
 				spec.profession = j
 				spec.workKinds, spec.leisureKinds = yard.kinds, yard.rest
@@ -3355,8 +3390,17 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						tl.Parent = bb
 					end
 				end
+				yardSlots[id] = { slot = slot, model = fig, prop = prop }
 			end
 		end
+		previousSettled = settled
+		folder:SetAttribute("PortJobResidentCount", (function()
+			local count = 0
+			for _, entry in yardSlots do if entry.model then count += 1 end end
+			return count
+		end)())
+		end
+		info.refreshJobResidents(info.sim)
 		-- 세계경제는 기존 9개 고용 직군을 그대로 계산한다. 그 아래 세부 직업은 실제 작업장,
 		-- 생산품·경제 시설·발전도를 만족할 때만 생기며 경제 수치/저장에는 관여하지 않는다.
 		local specialistSlots = {}
@@ -11458,6 +11502,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshPlazaResidents = info.refreshPlazaResidents
 	controls.refreshHarborPorters = info.refreshHarborPorters
 	controls.refreshScheduledResidents = info.refreshScheduledResidents
+	controls.refreshJobResidents = info.refreshJobResidents
 	controls.refreshSpecialistResidents = info.refreshSpecialistResidents
 	controls.refreshRoyalResidents = info.refreshRoyalResidents
 	controls.refreshFacilities = info.refreshFacilities
