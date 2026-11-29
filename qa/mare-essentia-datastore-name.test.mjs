@@ -1699,7 +1699,7 @@ test('주거·항만·공방·행정·시장 장식은 실제 신규 단계에�
  assert.match(stage,/scaffold:Destroy\(\)/);
  assert.match(stage,/while item.Parent and not folder.Parent/);
  for(const call of [
-  'stageDecoration(prop, at + Vector3.new(13, 0, face * 11), delay)',
+  'stageDecoration(decoration, at + Vector3.new(13, 0, face * 11), decorationDelay)',
   'stageDecoration(detail, placeAt, delay)',
   'stageDecoration(obj, Vector3.new(cx + row[4], 0, cz + row[5]), delay)',
   'stageDecoration(warehouseDisplay, Vector3.new(-31, 0, 222), delay)',
@@ -4605,7 +4605,7 @@ test('지역별 공방·우물·종교·시장·제분 시설은 해당 항구 �
  for(const token of [
   'info.portId .. (if n % 2 == 0 then "_bld_carpenter" else "_bld_smithy")',
   'if portWorkshop and not AssetIds["Town/" .. portWorkshop] then portWorkshop = nil end',
-  'ground = importedModel(folder, "Town", "floor_base", at, 21, false, c[6])',
+  'ground = importedModel(siteParent, "Town", "floor_base", at, 21, false, c[6])',
   'local originalWell = PortScene.cultureSlot(info.portId .. "_bld_well")',
   'if not detail and itemName == originalWell then',
   'local originalReligious = info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple")',
