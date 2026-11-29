@@ -27,3 +27,14 @@ test('지시서: 궨트급·보스·지도, 읽기 입구 연결', () => {
   for (const f of ['BRIEF_MAP.md', 'BOSS_BRIEF.md', 'MOBILE_GRADE_BRIEF.md']) assert.ok(rf.includes(f), f);
   assert.ok(fs.readFileSync('START_HERE.md', 'utf8').includes('BRIEF_MAP.md'));
 });
+
+test('지상 두목 돌진은 예고 경로·지형·벽과 공격 높이를 검사한다', () => {
+  const start = field.indexOf('local bossSkillTick =');
+  const end = field.indexOf('local function boulderEvent()', start);
+  assert.ok(start >= 0 && end > start);
+  const boss = field.slice(start, end);
+  for (const token of ['c.path = { e.root.Position }', 'half - 8', 'floor.Material == Enum.Material.Water', 'floor.Normal.Y <= 0.45', 'c.obstacle.RespectCanCollide = true', 'at - previous, c.obstacle', 'for i, at in c.path do', 'cast.path[index]:Lerp', 'pos - previous, cast.obstacle', 'e.ac.stagger <= 0', 'math.abs(h.Position.Y - e.root.Position.Y) < 6', 'hurtPlayerBy(dmg * 1.2)']) assert.ok(boss.includes(token), token);
+  assert.ok(boss.indexOf('if not cast.path or #cast.path < 2') < boss.indexOf('cast.path[index]:Lerp'));
+  assert.ok(boss.indexOf('floor.Material == Enum.Material.Water') < boss.indexOf('table.insert(c.path, at)'));
+  assert.doesNotMatch(boss, /start\.Position \+ dir \* cast\.length \* k/);
+});
