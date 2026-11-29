@@ -1,0 +1,2208 @@
+{
+ "sourceRevision": "b6228fccdb30e0e9bc773ab591916cd51b91dd35",
+ "log": [
+  {
+   "step": 0,
+   "ctx": "Client",
+   "out": "BATCH 1/3 model-audit\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "PAGE models_relics 1/5 «MODELS 27 || Relics/weapon-bomb 0.46x0.70x0.43 p=1 long=Y pivot=0.14 || Relics/weapon-axe 1.17x5.26x0.25 p=4 long=Y pivot=0.19 || Relics/weapon-crossbow 0.75x0.08x0.62 p=1 long=X pivot=0.04 || Relics/weapon-cutlass 0.41x1.19x0.11 p=1 long=Y pivot=0.39 || Relics/weapon-bow 1.47x5.44x0.24 p=3 long=Y pivot=0.06 || Relics/weapon-dagger 0.56x2.61x0.21 p=5 long=Y »\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "PAGE models_relics 2/5 «pivot=0.27 || Relics/weapon-flintlock-pistol 0.32x0.26x0.08 p=6 long=X pivot=0.22 || Relics/weapon-doubleaxe 0.66x1.01x0.12 p=1 long=Y pivot=0.18 || Relics/weapon-flintlock-musket 0.13x1.75x0.08 p=7 long=Y pivot=0.20 || Relics/weapon-hammer 1.49x4.33x0.81 p=4 long=Y pivot=0.23 || Relics/weapon-sword 0.23x0.45x0.11 p=1 long=Y pivot=0.24 || Relics/weapon-mace »\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "PAGE models_relics 3/5 «0.74x0.11x0.13 p=1 long=X pivot=0.07 || Relics/weapon-spear 0.15x0.60x0.12 p=1 long=Y pivot=0.48 || Relics/weapon-pirate-pistol 1.24x0.65x0.33 p=1 long=X pivot=0.28 || Relics/chisel 0.15x1.08x0.15 p=1 long=Y pivot=0.32 || Relics/compass-base 0.57x0.28x0.70 p=4 long=Z pivot=0.03 || Relics/drafting-compass 0.46x0.85x0.18 p=4 long=Y pivot=0.23 || Relics/hammer »\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "PAGE models_relics 4/5 «0.54x0.82x0.33 p=1 long=Y pivot=0.18 || Relics/handplane 0.40x0.34x1.06 p=1 long=Z pivot=0.14 || Relics/journal-closed 0.38x0.79x0.57 p=1 long=Y pivot=0.14 || Relics/magnifying-glass 0.46x0.95x0.13 p=2 long=Y pivot=0.24 || Relics/journal-open 0.94x0.74x0.35 p=1 long=X pivot=0.09 || Relics/map-rolled 0.24x0.24x1.22 p=1 long=Z pivot=0.01 || Relics/key 0.59x0.3»\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "PAGE models_relics 5/5 «6x0.16 p=1 long=X pivot=0.25 || Relics/rope-bundle-a 1.39x0.25x0.53 p=1 long=X pivot=0.00 || Relics/saw 1.35x0.57x0.13 p=1 long=X pivot=0.37 || Relics/rope-bundle-b 1.06x0.23x0.95 p=1 long=X pivot=0.09»\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "PAGE models_relics end\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "PAGE models_relics end\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "PAGE models_relics end\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "PAGE models_relics end\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "PAGE models_relics end\ntext"
+  },
+  {
+   "step": 13,
+   "ctx": "Client",
+   "out": "PAGE models_relics end\ntext"
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "PAGE models_relics end\ntext"
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 1/27 «MODELS 168 || Cargo/bag 0.22x0.60x0.41 p=1 long=Y pivot=0.39 || Cargo/box-open 0.25x0.31x0.25 p=1 long=Y pivot=0.33 || Cargo/barrel 0.76x0.68x0.68 p=1 long=X pivot=0.28 || Cargo/fish-large 0.31x0.16x0.10 p=1 long=X pivot=0.22 || Cargo/corn 0.34x0.32x0.30 p=1 long=X pivot=0.29 || Cargo/bread 0.44x0.05x0.37 p=1 long=X pivot=0.03 || Cargo/bucket 0.14x0.19x0.14 »\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 2/27 «p=1 long=Y pivot=0.34 || Cargo/fish 0.20x0.32x0.62 p=1 long=Z pivot=0.22 || Cargo/plate 0.89x0.09x0.89 p=1 long=X pivot=0.04 || Cargo/linen 1.35x0.39x0.87 p=4 long=X pivot=0.18 || Cargo/amber 0.99x0.51x1.13 p=3 long=Z pivot=0.11 || Cargo/apple 0.20x0.19x0.20 p=1 long=X pivot=0.28 || Cargo/ambergris 1.24x0.56x1.25 p=3 long=Z pivot=0.12 || Cargo/barrel-open 0.»\ntext"
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 3/27 «24x0.34x0.24 p=1 long=Y pivot=0.36 || Cargo/banana 0.14x0.20x0.63 p=1 long=Z pivot=0.15 || Cargo/bag-flat 0.65x0.19x0.47 p=1 long=X pivot=0.12 || Cargo/beet 0.10x0.27x0.10 p=1 long=Y pivot=0.44 || Cargo/bottle-oil 0.14x0.62x0.14 p=1 long=Y pivot=0.48 || Cargo/bowl 0.50x0.21x0.58 p=1 long=Z pivot=0.13 || Cargo/brazilwood 0.88x0.82x0.75 p=4 long=X pivot=0.33 |»\ntext"
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 4/27 «| Cargo/cabbage 0.38x0.31x0.40 p=1 long=Z pivot=0.24 || Cargo/cauliflower 0.38x0.31x0.40 p=1 long=Z pivot=0.24 || Cargo/cheese 0.68x0.22x0.68 p=12 long=Z pivot=0.11 || Cargo/chocolate 0.29x0.05x0.15 p=1 long=X pivot=0.05 || Cargo/cloves 0.83x0.56x0.87 p=3 long=Z pivot=0.26 || Cargo/cinnamon 0.80x0.63x0.62 p=3 long=X pivot=0.30 || Cargo/chest 2.00x2.00x1.00 p»\ntext"
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 5/27 «=3 long=X pivot=0.00 || Cargo/camphor 1.18x0.59x0.98 p=3 long=X pivot=0.12 || Cargo/carrot 0.34x0.72x0.34 p=1 long=Y pivot=0.41 || Cargo/cheese-cut 0.38x0.05x0.26 p=1 long=X pivot=0.02 || Cargo/cherries 0.09x0.17x0.16 p=1 long=Y pivot=0.34 || Cargo/carpet 1.41x0.23x1.04 p=4 long=X pivot=0.06 || Cargo/coal 1.24x0.57x0.99 p=3 long=X pivot=0.11 || Cargo/copper-»\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 6/27 «nugget-large 0.43x0.47x0.39 p=1 long=Y pivot=0.02 || Cargo/cochineal 1.18x0.31x0.99 p=3 long=X pivot=0.14 || Cargo/copper-bars 1.27x0.79x0.91 p=1 long=X pivot=0.22 || Cargo/copper-bars-stack-large 1.66x1.50x1.68 p=1 long=Z pivot=0.27 || Cargo/coconut 0.25x0.25x0.25 p=1 long=Y pivot=0.29 || Cargo/copper-bar 0.40x0.25x0.80 p=1 long=Z pivot=0.13 || Cargo/coconu»\ntext"
+  },
+  {
+   "step": 21,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 7/27 «t-half 0.25x0.12x0.25 p=1 long=X pivot=0.17 || Cargo/cocoa 1.08x0.54x0.90 p=3 long=X pivot=0.14 || Cargo/copper-nuggets 0.93x0.47x0.85 p=1 long=X pivot=0.16 || Cargo/cotton 1.53x1.04x1.32 p=5 long=X pivot=0.23 || Cargo/coral 1.44x1.03x1.43 p=3 long=X pivot=0.22 || Cargo/croissant 0.35x0.19x0.48 p=1 long=Z pivot=0.16 || Cargo/cup-tea 0.24x0.20x0.29 p=1 long=Z»\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 8/27 « pivot=0.25 || Cargo/egg 0.12x0.17x0.13 p=1 long=Y pivot=0.34 || Cargo/ebony 0.76x0.85x0.90 p=4 long=Z pivot=0.33 || Cargo/cup-coffee 0.22x0.14x0.29 p=1 long=Z pivot=0.19 || Cargo/eggplant 0.20x0.41x0.22 p=1 long=Y pivot=0.40 || Cargo/dates 1.00x0.72x0.93 p=3 long=X pivot=0.30 || Cargo/feathers 1.09x1.25x0.57 p=4 long=Y pivot=0.37 || Cargo/fish-bones 0.31x0.»\ntext"
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 9/27 «07x0.64 p=1 long=Z pivot=0.05 || Cargo/food-basket-a-berries 0.85x0.68x0.83 p=1 long=X pivot=0.24 || Cargo/food-crate-large-apples 1.03x0.80x0.77 p=1 long=X pivot=0.26 || Cargo/food-barrel-fish 1.29x1.71x1.25 p=1 long=Y pivot=0.34 || Cargo/gem-large 0.75x0.75x0.30 p=1 long=X pivot=0.00 || Cargo/gem-medium 0.45x0.45x0.23 p=1 long=X pivot=0.00 || Cargo/gems-ch»\ntext"
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 10/27 «est 1.55x1.52x1.68 p=1 long=Z pivot=0.27 || Cargo/fur 1.35x0.18x0.94 p=4 long=X pivot=0.11 || Cargo/gems-chest-empty 1.55x1.11x1.13 p=2 long=X pivot=0.25 || Cargo/gems-pile-large 1.35x0.76x1.42 p=1 long=Z pivot=0.18 || Cargo/gem-small 0.30x0.30x0.14 p=1 long=Y pivot=0.01 || Cargo/food-flour 0.60x0.61x0.43 p=1 long=Y pivot=0.31 || Cargo/gems-pile-small 1.05x0»\ntext"
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 11/27 «.65x1.05 p=1 long=X pivot=0.19 || Cargo/glass-wine 0.23x0.50x0.20 p=1 long=Y pivot=0.43 || Cargo/gold-bar 0.40x0.25x0.80 p=1 long=Z pivot=0.13 || Cargo/gold 0.84x0.21x0.78 p=3 long=X pivot=0.12 || Cargo/gold-bars 1.27x0.79x0.91 p=1 long=X pivot=0.22 || Cargo/ginseng 0.73x1.12x0.79 p=3 long=Y pivot=0.26 || Cargo/gems-sack 1.62x1.37x1.55 p=1 long=X pivot=0.26 »\ntext"
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 12/27 «|| Cargo/glass 0.16x0.29x0.18 p=1 long=Y pivot=0.38 || Cargo/gold-nuggets 0.93x0.47x0.85 p=1 long=X pivot=0.16 || Cargo/gold-bars-stack-large 1.66x1.50x1.68 p=1 long=Z pivot=0.27 || Cargo/grapes 0.28x0.42x0.24 p=1 long=Y pivot=0.38 || Cargo/gold-nugget-large 0.43x0.47x0.39 p=1 long=Y pivot=0.02 || Cargo/honey 0.33x0.32x0.33 p=1 long=Z pivot=0.28 || Cargo/ind»\ntext"
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 13/27 «igo 1.05x0.66x0.92 p=4 long=X pivot=0.21 || Cargo/iron-bar 0.40x0.25x0.80 p=1 long=Z pivot=0.13 || Cargo/iron-bars-stack-large 1.66x1.50x1.68 p=1 long=Z pivot=0.27 || Cargo/iron-bars 1.27x0.79x0.91 p=1 long=X pivot=0.22 || Cargo/incense 0.60x0.90x0.57 p=3 long=Y pivot=0.41 || Cargo/gum_arabic 1.26x0.56x1.06 p=3 long=X pivot=0.11 || Cargo/guano 1.27x0.57x1.04»\ntext"
+  },
+  {
+   "step": 28,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 14/27 « p=3 long=X pivot=0.14 || Cargo/iron-nugget-large 0.43x0.47x0.39 p=1 long=Y pivot=0.02 || Cargo/ivory 1.18x0.94x0.81 p=3 long=X pivot=0.28 || Cargo/iron-nuggets 0.93x0.47x0.85 p=1 long=X pivot=0.16 || Cargo/jade 1.04x0.53x1.12 p=3 long=Z pivot=0.14 || Cargo/leek 0.27x0.85x0.27 p=1 long=Y pivot=0.46 || Cargo/leather 1.35x0.39x0.87 p=4 long=X pivot=0.18 || Car»\ntext"
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 15/27 «go/lemon-half 0.17x0.11x0.20 p=1 long=Z pivot=0.19 || Cargo/kauri 0.84x0.85x0.77 p=4 long=Y pivot=0.34 || Cargo/loaf-round 0.77x0.29x0.51 p=1 long=X pivot=0.15 || Cargo/loaf-baguette 0.83x0.25x0.25 p=1 long=X pivot=0.14 || Cargo/lemon 0.17x0.22x0.20 p=1 long=Y pivot=0.32 || Cargo/mahogany 0.79x0.85x0.79 p=4 long=Y pivot=0.34 || Cargo/logwood 0.78x0.82x0.78 p»\ntext"
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 16/27 «=4 long=Y pivot=0.34 || Cargo/meat-ribs 0.54x0.06x0.38 p=1 long=X pivot=0.05 || Cargo/meat-raw 0.48x0.06x0.58 p=1 long=Z pivot=0.04 || Cargo/meat-cooked 0.48x0.06x0.58 p=1 long=Z pivot=0.04 || Cargo/marble 1.02x0.19x0.88 p=3 long=X pivot=0.09 || Cargo/mushroom 0.12x0.14x0.14 p=1 long=Z pivot=0.29 || Cargo/mussel 0.09x0.05x0.16 p=1 long=Z pivot=0.11 || Cargo/»\ntext"
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 17/27 «mortar 0.40x0.21x0.46 p=1 long=Z pivot=0.16 || Cargo/mortar-pestle 0.11x0.34x0.13 p=1 long=Y pivot=0.44 || Cargo/mug 0.34x0.27x0.29 p=1 long=X pivot=0.28 || Cargo/lacquer 0.94x0.94x0.86 p=4 long=X pivot=0.30 || Cargo/onion 0.21x0.25x0.25 p=1 long=Y pivot=0.30 || Cargo/nitrate 1.22x0.59x1.11 p=3 long=X pivot=0.12 || Cargo/palm_oil 1.29x1.15x1.34 p=4 long=Z pi»\ntext"
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 18/27 «vot=0.26 || Cargo/mussel-open 0.10x0.08x0.16 p=1 long=Z pivot=0.20 || Cargo/nutmeg 1.05x0.38x0.91 p=3 long=X pivot=0.14 || Cargo/orange 0.17x0.17x0.17 p=1 long=X pivot=0.29 || Cargo/pearl_shell 1.05x0.23x0.86 p=4 long=X pivot=0.12 || Cargo/parts-cog 0.37x0.40x0.15 p=1 long=Y pivot=0.00 || Cargo/parts-pile-small 1.16x0.33x0.99 p=1 long=X pivot=0.10 || Cargo/p»\ntext"
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 19/27 «ear 0.20x0.27x0.20 p=1 long=Y pivot=0.35 || Cargo/pearls 1.19x0.23x0.88 p=4 long=X pivot=0.11 || Cargo/plate-dinner 0.89x0.22x0.89 p=1 long=X pivot=0.09 || Cargo/porcelain 1.03x1.07x1.03 p=4 long=Y pivot=0.32 || Cargo/pot-stew 0.66x0.36x0.82 p=1 long=Z pivot=0.16 || Cargo/pumpkin 0.42x0.23x0.42 p=1 long=X pivot=0.18 || Cargo/pineapple 0.24x0.47x0.24 p=1 long»\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 20/27 «=Y pivot=0.40 || Cargo/pepper-mill 0.16x0.55x0.16 p=1 long=Y pivot=0.46 || Cargo/pie 0.95x0.15x0.95 p=1 long=X pivot=0.06 || Cargo/resource-planks 0.37x0.09x0.63 p=1 long=Z pivot=0.06 || Cargo/radish 0.34x0.58x0.34 p=1 long=Y pivot=0.38 || Cargo/raisins 1.00x0.41x1.19 p=4 long=Z pivot=0.13 || Cargo/resource-stone 0.17x0.11x0.14 p=1 long=X pivot=0.22 || Cargo»\ntext"
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 21/27 «/resource-wood 0.21x0.06x0.09 p=1 long=X pivot=0.13 || Cargo/rice 1.68x0.54x1.38 p=4 long=X pivot=0.12 || Cargo/saffron 0.92x0.54x0.72 p=3 long=X pivot=0.27 || Cargo/sandalwood 0.84x0.84x0.84 p=4 long=Y pivot=0.33 || Cargo/sealskin 1.35x0.18x0.94 p=4 long=X pivot=0.11 || Cargo/sausage 0.37x0.12x0.14 p=1 long=X pivot=0.14 || Cargo/sandalwood_hi 0.82x0.82x0.75»\ntext"
+  },
+  {
+   "step": 36,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 22/27 « p=4 long=Y pivot=0.34 || Cargo/shaker-pepper 0.09x0.20x0.09 p=1 long=Y pivot=0.41 || Cargo/silver-bar 0.40x0.25x0.80 p=1 long=Z pivot=0.13 || Cargo/silver-nuggets 0.93x0.47x0.85 p=1 long=X pivot=0.16 || Cargo/silver-bars 1.27x0.79x0.91 p=1 long=X pivot=0.22 || Cargo/silver-nugget-large 0.43x0.47x0.39 p=1 long=Y pivot=0.02 || Cargo/silver-bars-stack-large 1.»\ntext"
+  },
+  {
+   "step": 37,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 23/27 «66x1.50x1.68 p=1 long=Z pivot=0.27 || Cargo/shaker-salt 0.09x0.20x0.09 p=1 long=Y pivot=0.41 || Cargo/spice 1.02x0.17x1.01 p=4 long=X pivot=0.09 || Cargo/silk 1.17x0.48x1.04 p=5 long=X pivot=0.11 || Cargo/stone-bricks-stack-small 1.04x0.63x0.82 p=1 long=X pivot=0.21 || Cargo/stone-brick 0.45x0.30x0.75 p=1 long=Z pivot=0.16 || Cargo/sugar 1.72x1.34x1.59 p=3 l»\ntext"
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 24/27 «ong=X pivot=0.25 || Cargo/strawberry 0.12x0.18x0.12 p=1 long=Y pivot=0.37 || Cargo/textiles-stack-large-colored 1.64x0.96x1.66 p=1 long=Z pivot=0.17 || Cargo/textiles-b 0.82x0.93x0.80 p=1 long=Y pivot=0.29 || Cargo/textiles-c 0.61x0.52x1.55 p=1 long=Z pivot=0.14 || Cargo/textiles-stack-large 1.64x0.96x1.66 p=1 long=Z pivot=0.17 || Cargo/textiles-stack-small »\ntext"
+  },
+  {
+   "step": 39,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 25/27 «1.66x0.93x1.59 p=1 long=X pivot=0.17 || Cargo/tin 0.84x0.21x0.78 p=3 long=X pivot=0.12 || Cargo/vanilla 1.14x0.73x0.92 p=3 long=X pivot=0.28 || Cargo/turkey 0.93x0.38x0.68 p=3 long=X pivot=0.16 || Cargo/tomato 0.17x0.14x0.17 p=1 long=X pivot=0.26 || Cargo/textiles-a 0.75x0.44x0.95 p=1 long=Z pivot=0.17 || Cargo/wine-red 0.19x0.70x0.17 p=1 long=Y pivot=0.47 |»\ntext"
+  },
+  {
+   "step": 40,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 26/27 «| Cargo/wine-white 0.20x0.66x0.18 p=1 long=Y pivot=0.43 || Cargo/whale_oil 0.86x1.21x0.86 p=4 long=Y pivot=0.35 || Cargo/whole-ham 0.38x0.44x0.64 p=1 long=Z pivot=0.25 || Cargo/wood-plank-a 0.40x0.15x1.50 p=1 long=Z pivot=0.05 || Cargo/wood-log-stack 1.68x1.50x1.50 p=1 long=X pivot=0.27 || Cargo/wood-log-a 0.72x0.73x1.35 p=1 long=Z pivot=0.05 || Cargo/wood-p»\ntext"
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "PAGE models_cargo 27/27 «lanks-stack-small 0.85x0.32x1.60 p=1 long=Z pivot=0.08 || Cargo/wool 1.47x0.60x1.36 p=4 long=X pivot=0.17»\ntext"
+  },
+  {
+   "step": 42,
+   "ctx": "Client",
+   "out": "PAGE models_cargo end\ntext"
+  },
+  {
+   "step": 43,
+   "ctx": "Client",
+   "out": "PAGE models_cargo end\ntext"
+  },
+  {
+   "step": 44,
+   "ctx": "Client",
+   "out": "PAGE models_cargo end\ntext"
+  },
+  {
+   "step": 45,
+   "ctx": "Client",
+   "out": "PAGE models_cargo end\ntext"
+  },
+  {
+   "step": 46,
+   "ctx": "Client",
+   "out": "PAGE models_cargo end\ntext"
+  },
+  {
+   "step": 47,
+   "ctx": "Client",
+   "out": "PAGE models_cargo end\ntext"
+  },
+  {
+   "step": 48,
+   "ctx": "Client",
+   "out": "PAGE models_cargo end\ntext"
+  },
+  {
+   "step": 49,
+   "ctx": "Client",
+   "out": "PAGE models_cargo end\ntext"
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "PAGE models_cargo end\ntext"
+  },
+  {
+   "step": 51,
+   "ctx": "Client",
+   "out": "PAGE models_naval 1/35 «MODELS 196 || Naval/ship-large 4.80x9.96x13.10 p=6 long=Z pivot=0.29 || Naval/ship-medium 4.80x9.96x10.60 p=6 long=Z pivot=0.33 || Naval/boat-sail-a 1.79x4.74x3.77 p=2 long=Y pivot=0.38 || Naval/dock-corner 1.10x0.50x1.10 p=2 long=X pivot=0.16 || Naval/structure-platform-dock-small 1.90x1.31x2.51 p=1 long=Z pivot=0.19 || Naval/dock-side 1.00x0.50x1.10 p=2 lo»\ntext"
+  },
+  {
+   "step": 52,
+   "ctx": "Client",
+   "out": "PAGE models_naval 2/35 «ng=Z pivot=0.16 || Naval/boat-row-small 2.75x0.85x2.37 p=2 long=X pivot=0.11 || Naval/palm-detailed-straight 3.22x4.21x3.22 p=1 long=Y pivot=0.34 || Naval/buoy 0.93x1.84x0.93 p=1 long=Y pivot=0.27 || Naval/flag-high 1.34x3.60x0.40 p=1 long=Y pivot=0.48 || Naval/ship-ghost 4.80x9.96x10.60 p=6 long=Z pivot=0.33 || Naval/anchor 0.78x0.09x0.95 p=1 long=Z pivot=0»\ntext"
+  },
+  {
+   "step": 53,
+   "ctx": "Client",
+   "out": "PAGE models_naval 3/35 «.04 || Naval/astheria_flagship-custom 52.96x45.00x17.00 p=17 long=X pivot=0.32 || Naval/astheria_flagship-v5-mobile 62.08x53.57x20.45 p=44 long=X pivot=0.22 || Naval/astheria_flagship-v5 62.31x53.57x20.45 p=44 long=X pivot=0.22 || Naval/atlantis_carrier-custom 46.82x38.00x16.00 p=14 long=X pivot=0.31 || Naval/atlantic_brigantine-v5-mobile 49.84x39.63x14.47 p»\ntext"
+  },
+  {
+   "step": 54,
+   "ctx": "Client",
+   "out": "PAGE models_naval 4/35 «=34 long=X pivot=0.25 || Naval/atlantic_brigantine-v5 50.01x39.63x14.47 p=34 long=X pivot=0.25 || Naval/atlantis_carrier-v5-mobile 55.49x46.24x20.91 p=43 long=X pivot=0.20 || Naval/baghlah-custom 4.14x8.87x12.48 p=7 long=Z pivot=0.28 || Naval/atlantis_carrier-v5 55.70x46.24x20.91 p=43 long=X pivot=0.20 || Naval/bermuda_sloop-custom 26.68x22.73x8.04 p=10 long»\ntext"
+  },
+  {
+   "step": 55,
+   "ctx": "Client",
+   "out": "PAGE models_naval 5/35 «=X pivot=0.32 || Naval/barrel 1.34x1.23x1.34 p=1 long=Z pivot=0.27 || Naval/baghlah-v5-mobile 52.12x41.00x17.38 p=41 long=X pivot=0.22 || Naval/atlantic_brigantine-custom 52.34x39.65x19.98 p=12 long=X pivot=0.25 || Naval/baghlah-v5 52.31x41.00x17.38 p=41 long=X pivot=0.22 || Naval/bermuda_sloop-v5 33.39x27.09x9.37 p=32 long=X pivot=0.25 || Naval/bermuda_sloo»\ntext"
+  },
+  {
+   "step": 56,
+   "ctx": "Client",
+   "out": "PAGE models_naval 6/35 «p-v5-mobile 33.26x27.09x9.33 p=32 long=X pivot=0.25 || Naval/bottle-large 0.47x0.89x0.47 p=1 long=Y pivot=0.40 || Naval/bottle 0.36x0.89x0.36 p=1 long=Y pivot=0.43 || Naval/boat-sail-b 1.79x4.48x4.07 p=2 long=Y pivot=0.36 || Naval/boat-fishing-small 1.79x2.60x3.87 p=1 long=Z pivot=0.26 || Naval/boat-row-large 2.75x0.85x2.85 p=2 long=Z pivot=0.10 || Naval/buo»\ntext"
+  },
+  {
+   "step": 57,
+   "ctx": "Client",
+   "out": "PAGE models_naval 7/35 «y-flag 0.93x2.72x1.29 p=1 long=Y pivot=0.34 || Naval/brigantine-custom 4.51x9.75x10.97 p=7 long=Z pivot=0.32 || Naval/cannon 1.40x1.05x1.92 p=3 long=Z pivot=0.20 || Naval/cannon-ball 0.64x0.67x0.55 p=1 long=Y pivot=0.00 || Naval/cannon-mobile 1.68x1.38x1.92 p=3 long=Z pivot=0.24 || Naval/caravel-custom 4.27x12.29x14.10 p=7 long=Z pivot=0.33 || Naval/caravel-»\ntext"
+  },
+  {
+   "step": 58,
+   "ctx": "Client",
+   "out": "PAGE models_naval 8/35 «v5 40.06x32.13x11.20 p=31 long=X pivot=0.25 || Naval/cargo-pile-a 2.54x1.20x2.75 p=1 long=Z pivot=0.15 || Naval/caravel-v5-mobile 39.91x32.13x11.15 p=31 long=X pivot=0.25 || Naval/carrack-custom 5.33x10.85x15.98 p=7 long=Z pivot=0.28 || Naval/cargo-pile-b 3.05x1.20x2.97 p=1 long=X pivot=0.14 || Naval/carrack-v5 47.92x42.14x16.78 p=41 long=X pivot=0.22 || Nav»\ntext"
+  },
+  {
+   "step": 59,
+   "ctx": "Client",
+   "out": "PAGE models_naval 9/35 «al/castle-door 2.00x4.40x3.20 p=1 long=Y pivot=0.38 || Naval/carrack-v5-mobile 47.73x42.14x16.78 p=41 long=X pivot=0.22 || Naval/castle-window 2.00x4.40x2.80 p=1 long=Y pivot=0.39 || Naval/castle-wall 2.00x4.40x2.80 p=1 long=Y pivot=0.39 || Naval/castle-gate 4.00x4.40x3.60 p=1 long=Y pivot=0.32 || Naval/chesapeake_schooner-custom 38.83x33.00x10.48 p=13 long=»\ntext"
+  },
+  {
+   "step": 60,
+   "ctx": "Client",
+   "out": "PAGE models_naval 10/35 «X pivot=0.32 || Naval/chesapeake_schooner-v5 46.63x37.13x11.72 p=29 long=X pivot=0.25 || Naval/chest 2.00x2.15x1.27 p=3 long=Y pivot=0.02 || Naval/chesapeake_schooner-v5-mobile 46.48x37.13x11.66 p=29 long=X pivot=0.26 || Naval/cog-custom 6.00x11.80x13.56 p=7 long=Z pivot=0.32 || Naval/coracora-custom 37.75x13.59x10.00 p=8 long=X pivot=0.17 || Naval/chola_war»\ntext"
+  },
+  {
+   "step": 61,
+   "ctx": "Client",
+   "out": "PAGE models_naval 11/35 «ship-custom 43.72x34.00x13.99 p=15 long=X pivot=0.30 || Naval/cog-v5 33.45x24.84x11.99 p=39 long=X pivot=0.20 || Naval/chola_warship-v5-mobile 51.00x35.08x26.68 p=39 long=X pivot=0.21 || Naval/cog-v5-mobile 33.32x24.84x11.99 p=39 long=X pivot=0.20 || Naval/chola_warship-v5 51.18x35.08x26.68 p=39 long=X pivot=0.21 || Naval/crate-bottles 1.08x1.06x1.31 p=1 lon»\ntext"
+  },
+  {
+   "step": 62,
+   "ctx": "Client",
+   "out": "PAGE models_naval 12/35 «g=Z pivot=0.26 || Naval/crate 1.08x0.77x1.31 p=1 long=Z pivot=0.21 || Naval/coracora-v5-mobile 42.65x22.53x25.85 p=29 long=X pivot=0.14 || Naval/corvette-custom 4.81x9.80x13.44 p=8 long=Z pivot=0.29 || Naval/coracora-v5 42.82x22.55x25.95 p=29 long=X pivot=0.14 || Naval/detail-crate-small 0.20x0.20x0.20 p=1 long=X pivot=0.29 || Naval/detail-crate-ropes 0.30x0»\ntext"
+  },
+  {
+   "step": 63,
+   "ctx": "Client",
+   "out": "PAGE models_naval 13/35 «.30x0.30 p=2 long=Z pivot=0.29 || Naval/dhow-custom 3.96x8.22x9.40 p=5 long=Z pivot=0.32 || Naval/dhow-v5 44.53x36.43x14.98 p=38 long=X pivot=0.20 || Naval/dhow-v5-mobile 44.37x36.43x14.98 p=38 long=X pivot=0.20 || Naval/east_indiaman-custom 5.71x10.80x15.47 p=7 long=Z pivot=0.28 || Naval/fishing-net 0.96x1.20x0.30 p=4 long=Y pivot=0.38 || Naval/flag-high-pe»\ntext"
+  },
+  {
+   "step": 64,
+   "ctx": "Client",
+   "out": "PAGE models_naval 14/35 «nnant 1.76x3.60x0.40 p=1 long=Y pivot=0.48 || Naval/flag-pirate 1.34x2.10x0.40 p=1 long=Y pivot=0.46 || Naval/flag-pennant 1.76x2.10x0.40 p=1 long=Y pivot=0.45 || Naval/flying_dutchman-custom 42.52x38.00x14.00 p=14 long=X pivot=0.32 || Naval/flag-pirate-high 1.34x3.60x0.40 p=1 long=Y pivot=0.48 || Naval/fluyt-custom 5.57x10.26x13.33 p=7 long=Z pivot=0.29 || »\ntext"
+  },
+  {
+   "step": 65,
+   "ctx": "Client",
+   "out": "PAGE models_naval 15/35 «Naval/galleon-heritage 11.81x23.16x29.92 p=2 long=Z pivot=0.28 || Naval/flying_dutchman-v5 51.18x45.02x18.30 p=43 long=X pivot=0.22 || Naval/frigate 43.56x21.37x12.60 p=1 long=X pivot=0.20 || Naval/flying_dutchman-v5-mobile 51.00x45.02x18.30 p=43 long=X pivot=0.22 || Naval/grass-plant 1.11x0.52x1.24 p=1 long=Z pivot=0.15 || Naval/galley-custom 7.38x7.76x11.6»\ntext"
+  },
+  {
+   "step": 66,
+   "ctx": "Client",
+   "out": "PAGE models_naval 16/35 «7 p=6 long=Z pivot=0.26 || Naval/ironclad_frigate-custom 49.22x35.37x22.29 p=11 long=X pivot=0.27 || Naval/geobukseon-v5-mobile 44.71x22.00x26.68 p=26 long=X pivot=0.13 || Naval/geobukseon-v5 44.93x22.02x26.68 p=26 long=X pivot=0.13 || Naval/galleon-v5 56.83x48.47x21.57 p=44 long=X pivot=0.21 || Naval/galleon-v5-mobile 56.61x48.47x21.57 p=44 long=X pivot=0.2»\ntext"
+  },
+  {
+   "step": 67,
+   "ctx": "Client",
+   "out": "PAGE models_naval 17/35 «1 || Naval/geobukseon-custom 6.82x5.20x14.70 p=7 long=Z pivot=0.16 || Naval/junk-custom 5.28x10.15x13.80 p=6 long=Z pivot=0.29 || Naval/javanese_jong-custom 51.52x43.00x18.00 p=14 long=X pivot=0.31 || Naval/jahazi-custom 8.72x9.87x2.93 p=16 long=Y pivot=0.33 || Naval/javanese_jong-v5 61.30x50.46x21.58 p=36 long=X pivot=0.22 || Naval/javanese_jong-v5-mobile 6»\ntext"
+  },
+  {
+   "step": 68,
+   "ctx": "Client",
+   "out": "PAGE models_naval 18/35 «1.06x50.46x21.58 p=36 long=X pivot=0.22 || Naval/kobaya-custom 24.41x10.05x7.99 p=8 long=X pivot=0.19 || Naval/kadirga-custom 7.58x9.36x16.09 p=7 long=Z pivot=0.24 || Naval/kobaya-v5 31.18x14.44x16.20 p=28 long=X pivot=0.13 || Naval/ladder 0.30x1.00x0.05 p=1 long=Y pivot=0.48 || Naval/kotia-custom 9.01x10.09x3.25 p=18 long=Y pivot=0.33 || Naval/lemuria_scout»\ntext"
+  },
+  {
+   "step": 69,
+   "ctx": "Client",
+   "out": "PAGE models_naval 19/35 «-custom 38.82x35.00x10.74 p=13 long=X pivot=0.33 || Naval/kobaya-v5-mobile 31.07x14.43x16.20 p=28 long=X pivot=0.13 || Naval/lemuria_scout-v5 46.71x38.48x12.73 p=29 long=X pivot=0.26 || Naval/lemuria_scout-v5-mobile 46.54x38.48x12.67 p=29 long=X pivot=0.26 || Naval/mast 4.39x7.86x1.74 p=3 long=Y pivot=0.43 || Naval/manila_galleon-custom 64.53x48.71x24.00 p=1»\ntext"
+  },
+  {
+   "step": 70,
+   "ctx": "Client",
+   "out": "PAGE models_naval 20/35 «3 long=X pivot=0.29 || Naval/manila_galleon-v5 60.21x51.30x23.53 p=42 long=X pivot=0.20 || Naval/manila_galleon-v5-mobile 59.97x51.30x23.53 p=42 long=X pivot=0.20 || Naval/mast-ropes 4.39x7.89x2.35 p=3 long=Y pivot=0.42 || Naval/mist_seeker-custom 35.13x27.00x11.50 p=14 long=X pivot=0.30 || Naval/mist_seeker-v5-mobile 42.12x30.41x11.66 p=29 long=X pivot=0.23»\ntext"
+  },
+  {
+   "step": 71,
+   "ctx": "Client",
+   "out": "PAGE models_naval 21/35 « || Naval/mist_seeker-v5 42.28x30.41x11.71 p=29 long=X pivot=0.23 || Naval/mtepe-v5 41.15x28.73x11.21 p=28 long=X pivot=0.22 || Naval/mtepe-custom 9.23x9.13x2.57 p=20 long=X pivot=0.31 || Naval/mu_voyager-v5-mobile 33.28x24.83x9.63 p=30 long=X pivot=0.23 || Naval/mu_voyager-custom 26.65x20.00x9.50 p=11 long=X pivot=0.29 || Naval/mu_voyager-v5 33.41x24.83x9.6»\ntext"
+  },
+  {
+   "step": 72,
+   "ctx": "Client",
+   "out": "PAGE models_naval 22/35 «8 p=30 long=X pivot=0.23 || Naval/mtepe-v5-mobile 41.00x28.73x11.15 p=28 long=X pivot=0.22 || Naval/nau-custom 12.20x27.36x35.94 p=8 long=Z pivot=0.30 || Naval/net-floats 1.65x0.45x0.95 p=4 long=X pivot=0.15 || Naval/nile_papyrus-custom 20.58x8.27x6.98 p=8 long=X pivot=0.19 || Naval/new_england_ketch-v5 41.19x32.75x13.79 p=39 long=X pivot=0.22 || Naval/new_e»\ntext"
+  },
+  {
+   "step": 73,
+   "ctx": "Client",
+   "out": "PAGE models_naval 23/35 «ngland_ketch-custom 35.13x29.00x10.48 p=13 long=X pivot=0.31 || Naval/new_england_ketch-v5-mobile 41.04x32.75x13.79 p=39 long=X pivot=0.22 || Naval/nile_papyrus-v5 28.19x20.02x16.01 p=19 long=X pivot=0.21 || Naval/palm-bend 2.88x4.25x3.22 p=1 long=Y pivot=0.37 || Naval/paddle_steamer-custom 43.25x35.07x24.82 p=15 long=X pivot=0.29 || Naval/oman_boom-custom 4»\ntext"
+  },
+  {
+   "step": 74,
+   "ctx": "Client",
+   "out": "PAGE models_naval 24/35 «2.62x36.00x12.22 p=13 long=X pivot=0.32 || Naval/nile_papyrus-v5-mobile 28.08x20.01x16.01 p=19 long=X pivot=0.21 || Naval/panokseon-custom 38.82x22.64x13.99 p=14 long=X pivot=0.24 || Naval/oman_boom-v5-mobile 60.38x48.16x19.18 p=39 long=X pivot=0.21 || Naval/oman_boom-v5 60.59x48.16x19.18 p=39 long=X pivot=0.21 || Naval/patch-sand-foliage 7.74x0.56x6.04 p=1 »\ntext"
+  },
+  {
+   "step": 75,
+   "ctx": "Client",
+   "out": "PAGE models_naval 25/35 «long=X pivot=0.03 || Naval/patch-sand 7.74x0.25x6.04 p=1 long=X pivot=0.01 || Naval/panokseon-v5-mobile 46.65x25.16x26.64 p=39 long=X pivot=0.15 || Naval/panokseon-v5 46.83x25.18x26.64 p=39 long=X pivot=0.15 || Naval/pattamar-custom 3.93x9.41x11.21 p=6 long=Z pivot=0.31 || Naval/pattamar-v5-mobile 40.97x31.94x10.65 p=28 long=X pivot=0.25 || Naval/pattamar-v5»\ntext"
+  },
+  {
+   "step": 76,
+   "ctx": "Client",
+   "out": "PAGE models_naval 26/35 « 41.11x31.94x10.70 p=28 long=X pivot=0.25 || Naval/pirogue-custom 2.44x0.91x6.11 p=5 long=Z pivot=0.06 || Naval/pirogue-v5 36.56x17.22x15.10 p=30 long=X pivot=0.15 || Naval/platform 2.50x0.23x2.51 p=1 long=Z pivot=0.03 || Naval/prau-v5 33.25x22.31x17.96 p=29 long=X pivot=0.20 || Naval/platform-planks 1.89x0.43x2.70 p=1 long=Z pivot=0.06 || Naval/prau-v5-mobi»\ntext"
+  },
+  {
+   "step": 77,
+   "ctx": "Client",
+   "out": "PAGE models_naval 27/35 «le 33.13x22.31x17.90 p=29 long=X pivot=0.20 || Naval/prau-custom 6.05x5.88x9.10 p=5 long=Z pivot=0.26 || Naval/pirogue-v5-mobile 36.45x17.22x15.10 p=30 long=X pivot=0.15 || Naval/privateer-custom 49.55x37.55x21.30 p=14 long=X pivot=0.29 || Naval/pulley 0.10x1.00x0.60 p=2 long=Y pivot=0.46 || Naval/pulley-crate 0.37x1.00x0.73 p=3 long=Y pivot=0.45 || Naval/ro»\ntext"
+  },
+  {
+   "step": 78,
+   "ctx": "Client",
+   "out": "PAGE models_naval 28/35 «cks-a 5.11x2.90x4.39 p=1 long=X pivot=0.20 || Naval/rocks-sand-a 5.11x3.21x4.39 p=1 long=X pivot=0.22 || Naval/rocks-sand-c 3.71x2.61x3.72 p=1 long=Z pivot=0.23 || Naval/rocks-b 4.44x3.65x4.70 p=1 long=Z pivot=0.25 || Naval/sambuk-custom 30.92x26.00x8.64 p=9 long=X pivot=0.32 || Naval/rocks-sand-b 4.38x3.71x4.71 p=1 long=Z pivot=0.25 || Naval/sambuk-v5 38.85»\ntext"
+  },
+  {
+   "step": 79,
+   "ctx": "Client",
+   "out": "PAGE models_naval 29/35 «x28.67x9.68 p=30 long=X pivot=0.24 || Naval/sekibune-custom 5.90x7.65x10.78 p=7 long=Z pivot=0.26 || Naval/sambuk-v5-mobile 38.73x28.67x9.63 p=30 long=X pivot=0.24 || Naval/sekibune-v5 39.98x18.89x19.06 p=40 long=X pivot=0.14 || Naval/sekibune-v5-mobile 39.85x18.87x19.06 p=40 long=X pivot=0.14 || Naval/ship-pirate-large 4.80x9.96x13.10 p=6 long=Z pivot=0.29 »\ntext"
+  },
+  {
+   "step": 80,
+   "ctx": "Client",
+   "out": "PAGE models_naval 30/35 «|| Naval/ship-pirate-medium 4.80x9.96x10.60 p=6 long=Z pivot=0.33 || Naval/ship-pirate-small 4.80x9.96x8.80 p=4 long=Y pivot=0.35 || Naval/ship-small 4.80x9.96x8.80 p=4 long=Y pivot=0.35 || Naval/ship_of_line-custom 50.56x43.00x17.00 p=15 long=X pivot=0.31 || Naval/ship-wreck 4.80x9.96x10.60 p=16 long=Z pivot=0.33 || Naval/ship_of_line-v5-mobile 59.90x51.65x»\ntext"
+  },
+  {
+   "step": 81,
+   "ctx": "Client",
+   "out": "PAGE models_naval 31/35 «22.22 p=36 long=X pivot=0.21 || Naval/structure 2.50x2.20x2.50 p=1 long=X pivot=0.26 || Naval/ship_of_line-v5 60.13x51.65x22.22 p=36 long=X pivot=0.21 || Naval/structure-platform 2.50x0.93x2.51 p=1 long=Z pivot=0.13 || Naval/structure-fence 2.50x2.20x2.50 p=1 long=X pivot=0.26 || Naval/structure-platform-small 1.90x0.90x2.51 p=1 long=Z pivot=0.14 || Naval/st»\ntext"
+  },
+  {
+   "step": 82,
+   "ctx": "Client",
+   "out": "PAGE models_naval 32/35 «ructure-platform-dock 2.50x1.31x2.51 p=1 long=Z pivot=0.17 || Naval/tool-shovel 0.66x2.35x0.28 p=1 long=Y pivot=0.48 || Naval/structure-fence-sides 2.50x2.20x2.50 p=2 long=X pivot=0.26 || Naval/structure-roof 3.09x3.40x3.23 p=1 long=Y pivot=0.30 || Naval/tower-complete-large 3.63x10.22x3.63 p=1 long=Y pivot=0.45 || Naval/tower-roof 3.63x3.44x3.63 p=1 long=X »\ntext"
+  },
+  {
+   "step": 83,
+   "ctx": "Client",
+   "out": "PAGE models_naval 33/35 «pivot=0.28 || Naval/tower-watch 3.05x2.79x3.05 p=1 long=X pivot=0.27 || Naval/tool-paddle 0.66x2.35x0.21 p=1 long=Y pivot=0.48 || Naval/tower-complete-small 3.35x6.78x3.66 p=1 long=Y pivot=0.40 || Naval/xebec-custom 6.80x10.26x15.54 p=7 long=Z pivot=0.27 || Naval/treasure_ship-v5-mobile 57.73x48.03x18.93 p=39 long=X pivot=0.22 || Naval/treasure_ship-custom 5»\ntext"
+  },
+  {
+   "step": 84,
+   "ctx": "Client",
+   "out": "PAGE models_naval 34/35 «0.56x44.00x19.00 p=14 long=X pivot=0.32 || Naval/treasure_ship-v5 57.95x48.03x18.84 p=39 long=X pivot=0.22 || Naval/zaruk-custom 22.56x16.36x6.05 p=8 long=X pivot=0.29 || Naval/zanzibar_dhow-custom 40.70x35.00x10.91 p=13 long=X pivot=0.32 || Naval/zaruk-v5-mobile 32.10x19.10x8.11 p=30 long=X pivot=0.19 || Naval/zanzibar_dhow-v5-mobile 48.79x38.57x16.18 p=38 »\ntext"
+  },
+  {
+   "step": 85,
+   "ctx": "Client",
+   "out": "PAGE models_naval 35/35 «long=X pivot=0.22 || Naval/zanzibar_jahazi-custom 60.96x48.25x18.90 p=10 long=X pivot=0.25 || Naval/zanzibar_jahazi-v5-mobile 58.04x48.47x19.78 p=40 long=X pivot=0.21 || Naval/zaruk-v5 32.20x19.10x8.15 p=30 long=X pivot=0.19 || Naval/zanzibar_jahazi-v5 58.04x48.47x19.78 p=40 long=X pivot=0.21 || Naval/zanzibar_dhow-v5 48.97x38.57x16.18 p=38 long=X pivot=0.22»\ntext"
+  },
+  {
+   "step": 86,
+   "ctx": "Client",
+   "out": "PAGE models_naval end\ntext"
+  },
+  {
+   "step": 87,
+   "ctx": "Client",
+   "out": "PAGE models_naval end\ntext"
+  },
+  {
+   "step": 88,
+   "ctx": "Client",
+   "out": "PAGE models_naval end\ntext"
+  },
+  {
+   "step": 89,
+   "ctx": "Client",
+   "out": "PAGE models_naval end\ntext"
+  },
+  {
+   "step": 90,
+   "ctx": "Client",
+   "out": "PAGE models_naval end\ntext"
+  },
+  {
+   "step": 91,
+   "ctx": "Client",
+   "out": "PAGE models_animals 1/3 «MODELS 17 || Animals/cat 2.00x2.71x1.81 p=8 long=Y pivot=0.11 || Animals/cat_v2 0.54x2.34x2.57 p=7 long=Z pivot=0.33 || Animals/cow 224.96x917.24x514.77 p=1 long=Y pivot=0.24 || Animals/chicken 226.91x155.49x161.33 p=1 long=X pivot=0.25 || Animals/discovery_bald_eagle 6.44x0.86x2.20 p=1 long=X pivot=0.00 || Animals/discovery_panda 1.18x1.68x2.94 p=1 long=Z p»\ntext"
+  },
+  {
+   "step": 92,
+   "ctx": "Client",
+   "out": "PAGE models_animals 2/3 «ivot=0.00 || Animals/discovery_seagull 3.32x0.72x1.93 p=1 long=X pivot=0.00 || Animals/donkey 1.16x4.02x4.75 p=8 long=Z pivot=0.34 || Animals/dog-pug 145.43x350.91x265.89 p=1 long=Y pivot=0.29 || Animals/discovery_whale 2.09x1.65x5.28 p=1 long=Z pivot=0.00 || Animals/elephant 2.00x2.43x1.68 p=7 long=Y pivot=0.08 || Animals/donkey-rig 2.00x5.02x4.75 p=9 long=»\ntext"
+  },
+  {
+   "step": 93,
+   "ctx": "Client",
+   "out": "PAGE models_animals 3/3 «Y pivot=0.23 || Animals/llama 157.60x491.20x585.30 p=1 long=Z pivot=0.38 || Animals/sheep 222.15x435.97x591.92 p=1 long=Z pivot=0.29 || Animals/pig 331.12x978.38x458.97 p=1 long=Y pivot=0.20 || Animals/horse 256.98x923.50x690.52 p=1 long=Y pivot=0.30 || Animals/pigeon 2.35x2.21x2.31 p=5 long=X pivot=0.17»\ntext"
+  },
+  {
+   "step": 94,
+   "ctx": "Client",
+   "out": "PAGE models_animals end\ntext"
+  },
+  {
+   "step": 95,
+   "ctx": "Client",
+   "out": "PAGE models_animals end\ntext"
+  },
+  {
+   "step": 96,
+   "ctx": "Client",
+   "out": "PAGE models_animals end\ntext"
+  },
+  {
+   "step": 97,
+   "ctx": "Client",
+   "out": "PAGE models_animals end\ntext"
+  },
+  {
+   "step": 98,
+   "ctx": "Client",
+   "out": "PAGE models_animals end\ntext"
+  },
+  {
+   "step": 99,
+   "ctx": "Client",
+   "out": "RESET ResetUI true reset 0\ntext"
+  },
+  {
+   "step": 100,
+   "ctx": "Client",
+   "out": "BATCH 2/3 resident-life\ntext"
+  },
+  {
+   "step": 102,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 103,
+   "ctx": "Client",
+   "out": "BUILD london true nil\ntext"
+  },
+  {
+   "step": 105,
+   "ctx": "Client",
+   "out": "BUILD london true nil\ntext"
+  },
+  {
+   "step": 107,
+   "ctx": "Client",
+   "out": "LIFE n=11 bubbles=0 clock=8.9 | 세라/merchant/올빼미 · 수다쟁이/work/sweep ; 제인/sailor/게으름뱅이 · 올빼미/work/nil ; 엘리자베스/guard/수다쟁이 · 수줍음/work/drill ; 마사/craftsman/일벌레 · 수줍음/work/fold ; 존/farmer/아침형 · 먹보/work/nil ; 엘리자베스/fisher/신앙심 깊음 · 수줍음/work/stretch ; 로버트/official/일벌레 · 수줍음/work/gossip ; 토머스/laborer/아침형 · 수줍음/work/nil ; 엘리자베스/clergy/게으름뱅이 · 수다쟁이/commute/nil ; 엘리자베스/merchant/먹보 · 수다쟁이/work/nil ; 존/sailor/먹보 · 올빼미/work/nil\ntext"
+  },
+  {
+   "step": 109,
+   "ctx": "Client",
+   "out": "OVER\ntext"
+  },
+  {
+   "step": 111,
+   "capture": "life_london_over",
+   "files": 1
+  },
+  {
+   "step": 112,
+   "ctx": "Client",
+   "out": "CLOSE prop=nil job=공증인 [] 계약서 읽기 | 일과: 00:00 잠 · 06:54 세수 · 07:09 아이들 깨워 밥 먹이기 · 07:24 아침 식사 · 08:27 계약서 읽기 · 08:57 증인 서명 받기 · 09:39 봉인 · 10:03 증인 서명 받기 · 10:33 봉인 · 12:06 저울 검사 · 12:30 점심 먹기 · 12:48 저울 검사 · 13:18 포고문 읽기 · 13:42 장터 세금 걷기 · 14:12 저울 검사 · 15:18 티타임 · 15:39 포고문 읽기 · 16:15 장터 세금 걷기 · 17:24 저녁 식사 · 17:45 건배 · 18:06 소문 듣기 · 18:36 광장 구경 · 19:12 기대어 쉬기 · 19:54 술 한잔 · 20:18 이웃과 수다 · 20:48 소 | 로버트 work gossip | 로버트 공증인  일벌레 · 수줍음 · 아이 둘\n계약서 읽기 중 · 외로워요\n🍞■■■□ ⚡■■■■ 💬■□□□ 🎭□□□□\n다음: 08:57 증인 서명 받기\n오늘 목표: 봉인 마치기 6%\ntext"
+  },
+  {
+   "step": 114,
+   "capture": "life_london_close1",
+   "files": 1
+  },
+  {
+   "step": 115,
+   "ctx": "Client",
+   "out": "CLOSE prop=nil job=베 짜는 사람 [] 천 개기 | 일과: 00:00 잠 · 05:47 세수 · 06:02 아이들 깨워 밥 먹이기 · 06:17 아침 식사 · 07:20 실 감기 · 08:02 베 짜기 · 08:38 천 개기 · 09:14 베 짜기 · 09:44 천 개기 · 10:26 베 짜기 · 11:29 주문 받기 · 11:53 고쳐 주기 · 12:18 점심 먹기 · 12:36 주문 받기 · 13:00 고쳐 주기 · 13:36 만든 물건 팔기 · 14:18 주문 받기 · 15:18 티타임 · 15:39 고쳐 주기 · 17:29 저녁 식사 · 17:50 건배 · 18:11 술 한잔 · 19:05 주사위 놀이 · 19:47 소문 듣기 · 20:17 광장 구경 · 21:50 잠자리 준비 · 22:38 잠 | 마사 work fold | 마사 베 짜는 사람  일벌레 · 수줍음 · 아이 하나\n천 개기 중 · 외로워요\n🍞■■■□ ⚡■■■□ 💬■□□□ 🎭□□□□\n다음: 09:14 베 짜기\n오늘 목표: 천 개기 마치기 18%\ntext"
+  },
+  {
+   "step": 117,
+   "capture": "life_london_close2",
+   "files": 1
+  },
+  {
+   "step": 118,
+   "ctx": "Client",
+   "out": "CLOSE prop=nil job=여관 주인 [] 방 청소 | 일과: 00:00 잠 · 07:09 세수 · 07:24 아이들 깨워 밥 먹이기 · 07:39 아침 식사 · 08:42 방 청소 · 09:57 손님 맞기 · 10:39 음식 나르기 · 11:03 손님 맞기 · 11:33 음식 나르기 · 12:42 점심 먹기 · 13:04 식후 수다 · 13:25 음식 나르기 · 13:55 손님 맞기 · 14:37 음식 나르기 · 15:18 티타임 · 15:39 손님 맞기 · 16:21 음식 나르기 · 17:45 저녁 식사 · 18:06 건배 · 18:27 이웃과 수다 · 19:03 노래 부르기 · 19:57 광장 구경 · 20:33 기대어 쉬기 · 21:15 노래 부르기 · 22:09 이웃과 수다 · 23:24 저 | 세라 work gossip | 세라 여관 주인  올빼미 · 수다쟁이 · 아이 둘\n방 청소 중 · 외로워요\n🍞■■■□ ⚡■■■■ 💬□□□□ 🎭□□□□\n다음: 09:57 손님 맞기\n오늘 목표: 수프 끓이기 마치기 2%\ntext"
+  },
+  {
+   "step": 120,
+   "capture": "life_london_close3",
+   "files": 1
+  },
+  {
+   "step": 121,
+   "ctx": "Client",
+   "out": "CLOSE prop=nil job=생선 염장꾼 [] 통에 쌓기 | 일과: 00:00 잠 · 04:20 세수 · 04:35 옷 차려입기 · 04:50 아침 식사 · 05:53 생선 손질 · 06:41 소금 뿌리기 · 07:29 통에 쌓기 · 07:53 소금 뿌리기 · 08:47 통에 쌓기 · 09:29 소금 뿌리기 · 10:38 남은 생선 소금 절이기 · 11:26 생선 팔기 · 11:50 흥정 · 12:36 점심 먹기 · 12:51 식후 수다 · 13:06 흥정 · 13:42 남은 생선 소금 절이기 · 14:06 생선 팔기 · 14:36 흥정 · 15:00 남은 생선 소금 절이기 · 15:18 티타임 · 15:39 생선 팔기 · 16:50 저녁 식사 · 17:11 건배 · 17:32 기대어 쉬기 · 18:20  | 엘리자베스 work stretch | 엘리자베스 생선 염장꾼  신앙심 깊음 · 수줍음 · 혼자 삶\n통에 쌓기 중 · 외로워요\n🍞■■□□ ⚡■■■□ 💬□□□□ 🎭□□□□\n다음: 09:29 소금 뿌리기\n오늘 목표: 통에 쌓기 마치기 33%\ntext"
+  },
+  {
+   "step": 123,
+   "capture": "life_london_close4",
+   "files": 1
+  },
+  {
+   "step": 124,
+   "ctx": "Client",
+   "out": "CLOSE prop=nil job=훈장 [] 이동 | 일과: 00:00 잠 · 07:38 세수 · 07:53 아이들 깨워 밥 먹이기 · 08:08 아침 식사 · 09:11 아이들 맞기 · 09:35 글 가르치기 · 10:05 숙제 보기 · 10:59 글 가르치기 · 12:14 장사하는 중 · 12:30 점심 먹기 · 12:58 식후 수다 · 13:26 부모와 이야기 · 14:08 아이들 데리고 산책 · 14:43 부모와 이야기 · 15:18 티타임 · 15:39 아이들 데리고 산책 · 17:02 저녁 식사 · 17:23 건배 · 17:44 이웃과 수다 · 18:14 노래 부르기 · 19:02 광장 구경 · 19:44 기대어 쉬기 · 20:24 짧은 기도 · 20:37 노래 부르기  | 엘리자베스 commute look | 엘리자베스 훈장  게으름뱅이 · 수다쟁이 · 아이 하나\n이동 중 · 외로워요\n🍞■■■■ ⚡■■■■ 💬□□□□ 🎭□□□□\n다음: 09:11 아이들 맞기\n오늘 목표: 숙제 보기 마치기 0%\ntext"
+  },
+  {
+   "step": 126,
+   "capture": "life_london_close5",
+   "files": 1
+  },
+  {
+   "step": 127,
+   "ctx": "Client",
+   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[] || CHECK readable=PASS small=0 lowContrast=0 [] || CHECK props=PASS held=19 far=0 [] || CHECK joints=PASS rigs=84 reversed=0 [] || CHECK feet=PASS people=83 floating=3 [Villager@6.0,Villager@6.0,Villager@0.9] || CHECK inside=PASS residents=11 inside=0 [] || CHECK perf=PASS fps=30 parts=6470 memMb=3673 residents=11 phone=false over=[]\ntext"
+  },
+  {
+   "step": 129,
+   "ctx": "Client",
+   "out": "LIFE n=11 bubbles=11 clock=8.9 | 세라/merchant/올빼미 · 수다쟁이/work/stretch ; 제인/sailor/게으름뱅이 · 올빼미/work/stretch ; 엘리자베스/guard/수다쟁이 · 수줍음/work/stretch ; 마사/craftsman/일벌레 · 수줍음/work/stretch ; 존/farmer/아침형 · 먹보/work/pack ; 엘리자베스/fisher/신앙심 깊음 · 수줍음/work/stretch ; 로버트/official/일벌레 · 수줍음/work/gossip ; 토머스/laborer/아침형 · 수줍음/work/gossip ; 엘리자베스/clergy/게으름뱅이 · 수다쟁이/commute/look ; 엘리자베스/merchant/먹보 · 수다쟁이/work/weigh ; 존/sailor/먹보 · 올빼미/work/gossip\ntext"
+  },
+  {
+   "step": 131,
+   "ctx": "Client",
+   "out": "OVER\ntext"
+  },
+  {
+   "step": 133,
+   "capture": "life_london_later",
+   "files": 1
+  },
+  {
+   "step": 134,
+   "ctx": "Client",
+   "out": "CLOSE prop= job=공증인 [] 계약서 읽기 | 일과: 00:00 잠 · 06:54 세수 · 07:09 아이들 깨워 밥 먹이기 · 07:24 아침 식사 · 08:27 계약서 읽기 · 08:57 증인 서명 받기 · 09:39 봉인 · 10:03 증인 서명 받기 · 10:33 봉인 · 12:06 저울 검사 · 12:30 점심 먹기 · 12:48 저울 검사 · 13:18 포고문 읽기 · 13:42 장터 세금 걷기 · 14:12 저울 검사 · 15:18 티타임 · 15:39 포고문 읽기 · 16:15 장터 세금 걷기 · 17:24 저녁 식사 · 17:45 건배 · 18:06 소문 듣기 · 18:36 광장 구경 · 19:12 기대어 쉬기 · 19:54 술 한잔 · 20:18 이웃과 수다 · 20:48 소 | 로버트 work stretch | 로버트 공증인  일벌레 · 수줍음 · 아이 둘\n계약서 읽기 중 · 외로워요\n🍞■■■□ ⚡■■■■ 💬■□□□ 🎭□□□□\n다음: 08:57 증인 서명 받기\n오늘 목표: 봉인 마치기 6%\ntext"
+  },
+  {
+   "step": 136,
+   "capture": "life_london_later1",
+   "files": 1
+  },
+  {
+   "step": 137,
+   "ctx": "Client",
+   "out": "CLOSE prop=nil job=베 짜는 사람 [] 천 개기 | 일과: 00:00 잠 · 05:47 세수 · 06:02 아이들 깨워 밥 먹이기 · 06:17 아침 식사 · 07:20 실 감기 · 08:02 베 짜기 · 08:38 천 개기 · 09:14 베 짜기 · 09:44 천 개기 · 10:26 베 짜기 · 11:29 주문 받기 · 11:53 고쳐 주기 · 12:18 점심 먹기 · 12:36 주문 받기 · 13:00 고쳐 주기 · 13:36 만든 물건 팔기 · 14:18 주문 받기 · 15:18 티타임 · 15:39 고쳐 주기 · 17:29 저녁 식사 · 17:50 건배 · 18:11 술 한잔 · 19:05 주사위 놀이 · 19:47 소문 듣기 · 20:17 광장 구경 · 21:50 잠자리 준비 · 22:38 잠 | 마사 work fold | 마사 베 짜는 사람  일벌레 · 수줍음 · 아이 하나\n천 개기 중 · 외로워요\n🍞■■■□ ⚡■■■□ 💬■□□□ 🎭□□□□\n다음: 09:14 베 짜기\n오늘 목표: 천 개기 마치기 18%\ntext"
+  },
+  {
+   "step": 139,
+   "capture": "life_london_later2",
+   "files": 1
+  },
+  {
+   "step": 140,
+   "ctx": "Client",
+   "out": "CLOSE prop=nil job=여관 주인 [] 방 청소 | 일과: 00:00 잠 · 07:09 세수 · 07:24 아이들 깨워 밥 먹이기 · 07:39 아침 식사 · 08:42 방 청소 · 09:57 손님 맞기 · 10:39 음식 나르기 · 11:03 손님 맞기 · 11:33 음식 나르기 · 12:42 점심 먹기 · 13:04 식후 수다 · 13:25 음식 나르기 · 13:55 손님 맞기 · 14:37 음식 나르기 · 15:18 티타임 · 15:39 손님 맞기 · 16:21 음식 나르기 · 17:45 저녁 식사 · 18:06 건배 · 18:27 이웃과 수다 · 19:03 노래 부르기 · 19:57 광장 구경 · 20:33 기대어 쉬기 · 21:15 노래 부르기 · 22:09 이웃과 수다 · 23:24 저 | 세라 work scrub | 세라 여관 주인  올빼미 · 수다쟁이 · 아이 둘\n방 청소 중 · 외로워요\n🍞■■■□ ⚡■■■■ 💬□□□□ 🎭□□□□\n다음: 09:57 손님 맞기\n오늘 목표: 수프 끓이기 마치기 2%\ntext"
+  },
+  {
+   "step": 142,
+   "capture": "life_london_later3",
+   "files": 1
+  },
+  {
+   "step": 143,
+   "ctx": "Client",
+   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[] || CHECK readable=PASS small=0 lowContrast=0 [] || CHECK props=FAIL held=19 far=1 [NpcWorkProp@4.1] || CHECK joints=PASS rigs=84 reversed=0 [] || CHECK feet=PASS people=84 floating=3 [Villager@6.0,Villager@6.0,Villager@0.9] || CHECK inside=PASS residents=11 inside=0 [] || CHECK perf=PASS fps=24 parts=6470 memMb=3708 residents=11 phone=false over=[]\ntext"
+  },
+  {
+   "step": 144,
+   "ctx": "Client",
+   "out": "BUILD nagasaki true nil\ntext"
+  },
+  {
+   "step": 146,
+   "ctx": "Client",
+   "out": "LIFE n=11 bubbles=0 clock=8.9 | 다로/merchant/올빼미 · 아침형/work/fold ; 하치/sailor/일벌레 · 올빼미/work/nil ; 오츠루/guard/수다쟁이 · 게으름뱅이/work/patrol ; 하치/craftsman/수줍음 · 일벌레/work/nil ; 오유키/farmer/먹보 · 일벌레/work/nil ; 오츠루/fisher/아침형 · 일벌레/work/nil ; 다로/official/올빼미 · 수줍음/commute/nil ; 오키쿠/laborer/아침형 · 일벌레/work/nil ; 다로/clergy/게으름뱅이 · 신앙심 깊음/work/knead ; 다로/merchant/올빼미 · 먹보/commute/nil ; 하치/sailor/올빼미 · 아침형/work/nil\ntext"
+  },
+  {
+   "step": 148,
+   "ctx": "Client",
+   "out": "OVER\ntext"
+  },
+  {
+   "step": 150,
+   "capture": "life_nagasaki_over",
+   "files": 1
+  },
+  {
+   "step": 151,
+   "ctx": "Client",
+   "out": "CLOSE prop=Cargo/food-flour@LeftHand job=의원 [] 약초 빻기 | 일과: 00:00 잠 · 07:05 세수 · 07:20 아이들 깨워 밥 먹이기 · 07:35 아침 식사 · 08:38 약초 빻기 · 09:32 환자 진맥 · 10:02 약 짓기 · 10:26 환자 진맥 · 11:50 약 나눠 주기 · 12:30 점심 먹기 · 12:56 식후 수다 · 13:21 왕진 · 14:15 약 나눠 주기 · 15:00 차 한잔 · 15:21 왕진 · 16:38 저녁 식사 · 16:59 건배 · 17:20 광장 구경 · 18:14 기대어 쉬기 · 18:50 술 한잔 · 19:26 이웃과 수다 · 20:50 조용히 기도 · 21:38 잠 | 다로 work knead | 다로 의원  게으름뱅이 · 신앙심 깊음 · 아이 하나\n약초 빻기 중 · 외로워요\n🍞■■■□ ⚡■■■□ 💬□□□□ 🎭□□□□\n다음: 09:32 환자 진맥\n오늘 목표: 약 짓기 마치기 4%\ntext"
+  },
+  {
+   "step": 153,
+   "capture": "life_nagasaki_close1",
+   "files": 1
+  },
+  {
+   "step": 154,
+   "ctx": "Client",
+   "out": "CLOSE prop=nil job=잡화상 [] 이동 | 일과: 00:00 잠 · 07:36 세수 · 07:51 옷 차려입기 · 08:06 아침 식사 · 09:09 가게 문 열기 · 10:21 새 물건 들이기 · 10:57 단골과 수다 · 11:45 손님맞이 · 12:24 점심 먹기 · 12:49 식후 수다 · 13:15 손님맞이 · 13:45 흥정 · 14:27 물건 팔기 · 15:00 차 한잔 · 15:21 새 물건 들이기 · 15:51 단골과 수다 · 16:33 손님맞이 · 18:09 저녁 식사 · 18:30 건배 · 18:51 광장 구경 · 19:45 기대어 쉬기 · 20:33 술 한잔 · 21:21 이웃과 수다 · 21:57 소문 듣기 · 23:39 집에서 쉬는 중 · 23:54 잠 | 다로 commute gossip | 다로 잡화상  올빼미 · 먹보 · 혼자 삶\n이동 중 · 외로워요\n🍞■■■■ ⚡■■■■ 💬□□□□ 🎭□□□□\n다음: 09:09 가게 문 열기\n오늘 목표: 재고 세기 마치기 0%\ntext"
+  },
+  {
+   "step": 156,
+   "capture": "life_nagasaki_close2",
+   "files": 1
+  },
+  {
+   "step": 157,
+   "ctx": "Client",
+   "out": "CLOSE prop=Relics/drafting-compass@RightHand job=옷감 상인 [] 옷감 펼치기 | 일과: 00:00 잠 · 07:15 세수 · 07:30 아이들 깨워 밥 먹이기 · 07:45 아침 식사 · 08:48 옷감 펼치기 · 10:24 단골과 수다 · 11:12 손님맞이 · 11:36 흥정 · 12:24 점심 먹기 · 12:44 식후 수다 · 13:03 흥정 · 13:57 물건 팔기 · 14:33 새 물건 들이기 · 15:00 차 한잔 · 15:21 단골과 수다 · 15:51 손님맞이 · 16:15 흥정 · 16:51 물건 팔기 · 18:12 저녁 식사 · 18:33 건배 · 18:54 광장 구경 · 19:30 기대어 쉬기 · 20:00 술 한잔 · 20:54 이웃과 수다 · 21:30 소문 듣기 · 23:24 새 요리 연습 · 23:54 잠 | 다로 work measure | 다로 옷감 상인  올빼미 · 아침형 · 아이 하나\n옷감 펼치기 중 · 외로워요\n🍞■■■■ ⚡■■■■ 💬□□□□ 🎭□□□□\n다음: 10:24 단골과 수다\n오늘 목표: 장부 쓰기 마치기 1%\ntext"
+  },
+  {
+   "step": 159,
+   "capture": "life_nagasaki_close3",
+   "files": 1
+  },
+  {
+   "step": 160,
+   "ctx": "Client",
+   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[] || CHECK readable=PASS small=0 lowContrast=0 [] || CHECK props=PASS held=17 far=0 [] || CHECK joints=PASS rigs=81 reversed=0 [] || CHECK feet=PASS people=81 floating=3 [Villager@6.0,Villager@6.0,Villager@0.9] || CHECK inside=PASS residents=11 inside=0 [] || CHECK perf=PASS fps=26 parts=3653 memMb=3660 residents=11 phone=false over=[]\ntext"
+  },
+  {
+   "step": 161,
+   "ctx": "Client",
+   "out": "RESET ResetUI true reset 0\ntext"
+  },
+  {
+   "step": 162,
+   "ctx": "Client",
+   "out": "BATCH 3/3 ship-gallery-1\ntext"
+  },
+  {
+   "step": 164,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 165,
+   "ctx": "Client",
+   "out": "ASSETS settled=true navalV5=36\ntext"
+  },
+  {
+   "step": 166,
+   "ctx": "Client",
+   "out": "PAGE ships 1/11 «SHIPS 36 fail=0 axis=X(36) odd=[] || PASS astheria_flagship-v5 len=62.3 w=20.4 h=53.6 parts=44 sails=2 guns=6 sink=0.16 loose=0 far=0 axis=X [] || PASS atlantic_brigantine-v5 len=50.0 w=14.5 h=39.6 parts=34 sails=3 guns=7 sink=0.09 loose=0 far=0 axis=X [] || PASS atlantis_carrier-v5 len=55.7 w=20.9 h=46.2 parts=43 sails=3 guns=6 sink=0.17 loose=0 far=0 axis=»\ntext"
+  },
+  {
+   "step": 167,
+   "ctx": "Client",
+   "out": "PAGE ships 2/11 «X [] || PASS baghlah-v5 len=52.3 w=17.4 h=41.0 parts=41 sails=3 guns=7 sink=0.14 loose=0 far=0 axis=X [] || PASS bermuda_sloop-v5 len=33.4 w=9.4 h=27.1 parts=32 sails=3 guns=6 sink=0.10 loose=0 far=0 axis=X [] || PASS caravel-v5 len=40.1 w=11.2 h=32.1 parts=31 sails=2 guns=6 sink=0.10 loose=0 far=0 axis=X [] || PASS carrack-v5 len=47.9 w=16.8 h=42.1 parts=41»\ntext"
+  },
+  {
+   "step": 168,
+   "ctx": "Client",
+   "out": "PAGE ships 3/11 « sails=3 guns=6 sink=0.17 loose=0 far=0 axis=X [] || PASS chesapeake_schooner-v5 len=46.6 w=11.7 h=37.1 parts=29 sails=3 guns=3 sink=0.09 loose=0 far=0 axis=X [] || PASS cog-v5 len=33.5 w=12.0 h=24.8 parts=39 sails=3 guns=6 sink=0.16 loose=0 far=0 axis=X [] || PASS chola_warship-v5 len=51.2 w=26.7 h=35.1 parts=39 sails=2 guns=6 sink=0.11 loose=0 far=0 axis=X»\ntext"
+  },
+  {
+   "step": 169,
+   "ctx": "Client",
+   "out": "PAGE ships 4/11 « [] || PASS coracora-v5 len=42.8 w=25.9 h=22.6 parts=29 sails=2 guns=3 sink=0.16 loose=0 far=0 axis=X [] || PASS dhow-v5 len=44.5 w=15.0 h=36.4 parts=38 sails=2 guns=6 sink=0.17 loose=0 far=0 axis=X [] || PASS flying_dutchman-v5 len=51.2 w=18.3 h=45.0 parts=43 sails=3 guns=6 sink=0.16 loose=0 far=0 axis=X [] || PASS geobukseon-v5 len=44.9 w=26.7 h=22.0 parts»\ntext"
+  },
+  {
+   "step": 170,
+   "ctx": "Client",
+   "out": "PAGE ships 5/11 «=26 sails=0 guns=8 sink=0.17 loose=0 far=0 axis=X [돛없음?] || PASS galleon-v5 len=56.8 w=21.6 h=48.5 parts=44 sails=3 guns=6 sink=0.17 loose=0 far=0 axis=X [] || PASS javanese_jong-v5 len=61.3 w=21.6 h=50.5 parts=36 sails=2 guns=6 sink=0.14 loose=0 far=0 axis=X [] || PASS kobaya-v5 len=31.2 w=16.2 h=14.4 parts=28 sails=2 guns=4 sink=0.16 loose=0 far=0 ax»\ntext"
+  },
+  {
+   "step": 171,
+   "ctx": "Client",
+   "out": "PAGE ships 6/11 «is=X [] || PASS lemuria_scout-v5 len=46.7 w=12.7 h=38.5 parts=29 sails=2 guns=3 sink=0.09 loose=0 far=0 axis=X [] || PASS manila_galleon-v5 len=60.2 w=23.5 h=51.3 parts=42 sails=3 guns=6 sink=0.18 loose=0 far=0 axis=X [] || PASS mist_seeker-v5 len=42.3 w=11.7 h=30.4 parts=29 sails=2 guns=3 sink=0.11 loose=0 far=0 axis=X [] || PASS mtepe-v5 len=41.1 w=11.2 h=»\ntext"
+  },
+  {
+   "step": 172,
+   "ctx": "Client",
+   "out": "PAGE ships 7/11 «28.7 parts=28 sails=2 guns=3 sink=0.11 loose=0 far=0 axis=X [] || PASS mu_voyager-v5 len=33.4 w=9.7 h=24.8 parts=30 sails=2 guns=3 sink=0.11 loose=0 far=0 axis=X [] || PASS new_england_ketch-v5 len=41.2 w=13.8 h=32.7 parts=39 sails=3 guns=6 sink=0.14 loose=0 far=0 axis=X [] || PASS nile_papyrus-v5 len=28.2 w=16.0 h=20.0 parts=19 sails=0 guns=2 sink=0.11 loos»\ntext"
+  },
+  {
+   "step": 173,
+   "ctx": "Client",
+   "out": "PAGE ships 8/11 «e=0 far=0 axis=X [돛없음?] || PASS oman_boom-v5 len=60.6 w=19.2 h=48.2 parts=39 sails=2 guns=6 sink=0.17 loose=0 far=0 axis=X [] || PASS panokseon-v5 len=46.8 w=26.6 h=25.2 parts=39 sails=2 guns=9 sink=0.15 loose=0 far=0 axis=X [] || PASS pattamar-v5 len=41.1 w=10.7 h=31.9 parts=28 sails=2 guns=3 sink=0.09 loose=0 far=0 axis=X [] || PASS pirogue-v5 len=36»\ntext"
+  },
+  {
+   "step": 174,
+   "ctx": "Client",
+   "out": "PAGE ships 9/11 «.6 w=15.1 h=17.2 parts=30 sails=2 guns=3 sink=0.13 loose=0 far=0 axis=X [] || PASS prau-v5 len=33.2 w=18.0 h=22.3 parts=29 sails=2 guns=3 sink=0.11 loose=0 far=0 axis=X [] || PASS sambuk-v5 len=38.9 w=9.7 h=28.7 parts=30 sails=3 guns=3 sink=0.09 loose=0 far=0 axis=X [] || PASS sekibune-v5 len=40.0 w=19.1 h=18.9 parts=40 sails=2 guns=10 sink=0.14 loose=0 far=»\ntext"
+  },
+  {
+   "step": 175,
+   "ctx": "Client",
+   "out": "PAGE ships 10/11 «0 axis=X [] || PASS ship_of_line-v5 len=60.1 w=22.2 h=51.7 parts=36 sails=3 guns=6 sink=0.16 loose=0 far=0 axis=X [] || PASS treasure_ship-v5 len=58.0 w=18.8 h=48.0 parts=39 sails=2 guns=10 sink=0.14 loose=0 far=0 axis=X [] || PASS zaruk-v5 len=32.2 w=8.2 h=19.1 parts=30 sails=2 guns=3 sink=0.12 loose=0 far=0 axis=X [] || PASS zanzibar_jahazi-v5 len=58.0 w=1»\ntext"
+  },
+  {
+   "step": 176,
+   "ctx": "Client",
+   "out": "PAGE ships 11/11 «9.8 h=48.5 parts=40 sails=3 guns=6 sink=0.17 loose=0 far=0 axis=X [] || PASS zanzibar_dhow-v5 len=49.0 w=16.2 h=38.6 parts=38 sails=2 guns=6 sink=0.14 loose=0 far=0 axis=X []»\ntext"
+  },
+  {
+   "step": 177,
+   "ctx": "Client",
+   "out": "PAGE ships end\ntext"
+  },
+  {
+   "step": 178,
+   "ctx": "Client",
+   "out": "PAGE ships end\ntext"
+  },
+  {
+   "step": 179,
+   "ctx": "Client",
+   "out": "PAGE ships end\ntext"
+  },
+  {
+   "step": 180,
+   "ctx": "Client",
+   "out": "PAGE ships end\ntext"
+  },
+  {
+   "step": 181,
+   "ctx": "Client",
+   "out": "PAGE ships end\ntext"
+  },
+  {
+   "step": 182,
+   "ctx": "Client",
+   "out": "PAGE ships end\ntext"
+  },
+  {
+   "step": 183,
+   "ctx": "Client",
+   "out": "PAGE ships end\ntext"
+  },
+  {
+   "step": 184,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS astheria_flagship-v5 len=62.3 w=20.4 h=53.6 parts=44 sails=2 guns=6 sink=0.16 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 186,
+   "capture": "ship_astheria_flagship",
+   "files": 1
+  },
+  {
+   "step": 187,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS atlantic_brigantine-v5 len=50.0 w=14.5 h=39.6 parts=34 sails=3 guns=7 sink=0.09 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 189,
+   "capture": "ship_atlantic_brigantine",
+   "files": 1
+  },
+  {
+   "step": 190,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS atlantis_carrier-v5 len=55.7 w=20.9 h=46.2 parts=43 sails=3 guns=6 sink=0.17 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 192,
+   "capture": "ship_atlantis_carrier",
+   "files": 1
+  },
+  {
+   "step": 193,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS baghlah-v5 len=52.3 w=17.4 h=41.0 parts=41 sails=3 guns=7 sink=0.14 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 195,
+   "capture": "ship_baghlah",
+   "files": 1
+  },
+  {
+   "step": 196,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS bermuda_sloop-v5 len=33.4 w=9.4 h=27.1 parts=32 sails=3 guns=6 sink=0.10 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 198,
+   "capture": "ship_bermuda_sloop",
+   "files": 1
+  },
+  {
+   "step": 199,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS caravel-v5 len=40.1 w=11.2 h=32.1 parts=31 sails=2 guns=6 sink=0.10 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 201,
+   "capture": "ship_caravel",
+   "files": 1
+  },
+  {
+   "step": 202,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS carrack-v5 len=47.9 w=16.8 h=42.1 parts=41 sails=3 guns=6 sink=0.17 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 204,
+   "capture": "ship_carrack",
+   "files": 1
+  },
+  {
+   "step": 205,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS chesapeake_schooner-v5 len=46.6 w=11.7 h=37.1 parts=29 sails=3 guns=3 sink=0.09 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 207,
+   "capture": "ship_chesapeake_schooner",
+   "files": 1
+  },
+  {
+   "step": 208,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS chola_warship-v5 len=51.2 w=26.7 h=35.1 parts=39 sails=2 guns=6 sink=0.11 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 210,
+   "capture": "ship_chola_warship",
+   "files": 1
+  },
+  {
+   "step": 211,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS cog-v5 len=33.5 w=12.0 h=24.8 parts=39 sails=3 guns=6 sink=0.16 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 213,
+   "capture": "ship_cog",
+   "files": 1
+  },
+  {
+   "step": 214,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS coracora-v5 len=42.8 w=25.9 h=22.6 parts=29 sails=2 guns=3 sink=0.16 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 216,
+   "capture": "ship_coracora",
+   "files": 1
+  },
+  {
+   "step": 217,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS dhow-v5 len=44.5 w=15.0 h=36.4 parts=38 sails=2 guns=6 sink=0.17 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 219,
+   "capture": "ship_dhow",
+   "files": 1
+  },
+  {
+   "step": 220,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS flying_dutchman-v5 len=51.2 w=18.3 h=45.0 parts=43 sails=3 guns=6 sink=0.16 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 222,
+   "capture": "ship_flying_dutchman",
+   "files": 1
+  },
+  {
+   "step": 223,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS galleon-v5 len=56.8 w=21.6 h=48.5 parts=44 sails=3 guns=6 sink=0.17 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 225,
+   "capture": "ship_galleon",
+   "files": 1
+  },
+  {
+   "step": 226,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS geobukseon-v5 len=44.9 w=26.7 h=22.0 parts=26 sails=0 guns=8 sink=0.17 loose=0 far=0 axis=X [돛없음?]\ntext"
+  },
+  {
+   "step": 228,
+   "capture": "ship_geobukseon",
+   "files": 1
+  },
+  {
+   "step": 229,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS javanese_jong-v5 len=61.3 w=21.6 h=50.5 parts=36 sails=2 guns=6 sink=0.14 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 231,
+   "capture": "ship_javanese_jong",
+   "files": 1
+  },
+  {
+   "step": 232,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS kobaya-v5 len=31.2 w=16.2 h=14.4 parts=28 sails=2 guns=4 sink=0.16 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 234,
+   "capture": "ship_kobaya",
+   "files": 1
+  },
+  {
+   "step": 235,
+   "ctx": "Client",
+   "out": "STAGE CHECK ship=PASS lemuria_scout-v5 len=46.7 w=12.7 h=38.5 parts=29 sails=2 guns=3 sink=0.09 loose=0 far=0 axis=X []\ntext"
+  },
+  {
+   "step": 237,
+   "capture": "ship_lemuria_scout",
+   "files": 1
+  },
+  {
+   "step": 238,
+   "ctx": "Client",
+   "out": "stage cleared\ntext"
+  }
+ ],
+ "errors": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "luau",
+   "elapsedMs": 952
+  },
+  {
+   "step": 1,
+   "type": "wait",
+   "elapsedMs": 35009
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 374
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 284
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 300
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 313
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 313
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 293
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 303
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 339
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 315
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 371
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 361
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 349
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 350
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 402
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 349
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 317
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 300
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 299
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 300
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 306
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 312
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 382
+  },
+  {
+   "step": 25,
+   "type": "luau",
+   "elapsedMs": 384
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 334
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 316
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 669
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 331
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 351
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 316
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 350
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 350
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 300
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 36,
+   "type": "luau",
+   "elapsedMs": 477
+  },
+  {
+   "step": 37,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 272
+  },
+  {
+   "step": 39,
+   "type": "luau",
+   "elapsedMs": 268
+  },
+  {
+   "step": 40,
+   "type": "luau",
+   "elapsedMs": 266
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 42,
+   "type": "luau",
+   "elapsedMs": 268
+  },
+  {
+   "step": 43,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 44,
+   "type": "luau",
+   "elapsedMs": 282
+  },
+  {
+   "step": 45,
+   "type": "luau",
+   "elapsedMs": 252
+  },
+  {
+   "step": 46,
+   "type": "luau",
+   "elapsedMs": 282
+  },
+  {
+   "step": 47,
+   "type": "luau",
+   "elapsedMs": 485
+  },
+  {
+   "step": 48,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 49,
+   "type": "luau",
+   "elapsedMs": 266
+  },
+  {
+   "step": 50,
+   "type": "luau",
+   "elapsedMs": 284
+  },
+  {
+   "step": 51,
+   "type": "luau",
+   "elapsedMs": 265
+  },
+  {
+   "step": 52,
+   "type": "luau",
+   "elapsedMs": 252
+  },
+  {
+   "step": 53,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 54,
+   "type": "luau",
+   "elapsedMs": 282
+  },
+  {
+   "step": 55,
+   "type": "luau",
+   "elapsedMs": 268
+  },
+  {
+   "step": 56,
+   "type": "luau",
+   "elapsedMs": 266
+  },
+  {
+   "step": 57,
+   "type": "luau",
+   "elapsedMs": 284
+  },
+  {
+   "step": 58,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 59,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 60,
+   "type": "luau",
+   "elapsedMs": 266
+  },
+  {
+   "step": 61,
+   "type": "luau",
+   "elapsedMs": 284
+  },
+  {
+   "step": 62,
+   "type": "luau",
+   "elapsedMs": 266
+  },
+  {
+   "step": 63,
+   "type": "luau",
+   "elapsedMs": 284
+  },
+  {
+   "step": 64,
+   "type": "luau",
+   "elapsedMs": 317
+  },
+  {
+   "step": 65,
+   "type": "luau",
+   "elapsedMs": 300
+  },
+  {
+   "step": 66,
+   "type": "luau",
+   "elapsedMs": 267
+  },
+  {
+   "step": 67,
+   "type": "luau",
+   "elapsedMs": 267
+  },
+  {
+   "step": 68,
+   "type": "luau",
+   "elapsedMs": 315
+  },
+  {
+   "step": 69,
+   "type": "luau",
+   "elapsedMs": 301
+  },
+  {
+   "step": 70,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 71,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 72,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 73,
+   "type": "luau",
+   "elapsedMs": 284
+  },
+  {
+   "step": 74,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 75,
+   "type": "luau",
+   "elapsedMs": 299
+  },
+  {
+   "step": 76,
+   "type": "luau",
+   "elapsedMs": 284
+  },
+  {
+   "step": 77,
+   "type": "luau",
+   "elapsedMs": 267
+  },
+  {
+   "step": 78,
+   "type": "luau",
+   "elapsedMs": 267
+  },
+  {
+   "step": 79,
+   "type": "luau",
+   "elapsedMs": 300
+  },
+  {
+   "step": 80,
+   "type": "luau",
+   "elapsedMs": 299
+  },
+  {
+   "step": 81,
+   "type": "luau",
+   "elapsedMs": 284
+  },
+  {
+   "step": 82,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 83,
+   "type": "luau",
+   "elapsedMs": 285
+  },
+  {
+   "step": 84,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 85,
+   "type": "luau",
+   "elapsedMs": 282
+  },
+  {
+   "step": 86,
+   "type": "luau",
+   "elapsedMs": 301
+  },
+  {
+   "step": 87,
+   "type": "luau",
+   "elapsedMs": 300
+  },
+  {
+   "step": 88,
+   "type": "luau",
+   "elapsedMs": 283
+  },
+  {
+   "step": 89,
+   "type": "luau",
+   "elapsedMs": 301
+  },
+  {
+   "step": 90,
+   "type": "luau",
+   "elapsedMs": 298
+  },
+  {
+   "step": 91,
+   "type": "luau",
+   "elapsedMs": 301
+  },
+  {
+   "step": 92,
+   "type": "luau",
+   "elapsedMs": 300
+  },
+  {
+   "step": 93,
+   "type": "luau",
+   "elapsedMs": 300
+  },
+  {
+   "step": 94,
+   "type": "luau",
+   "elapsedMs": 284
+  },
+  {
+   "step": 95,
+   "type": "luau",
+   "elapsedMs": 300
+  },
+  {
+   "step": 96,
+   "type": "luau",
+   "elapsedMs": 316
+  },
+  {
+   "step": 97,
+   "type": "luau",
+   "elapsedMs": 299
+  },
+  {
+   "step": 98,
+   "type": "luau",
+   "elapsedMs": 284
+  },
+  {
+   "step": 99,
+   "type": "luau",
+   "elapsedMs": 1149
+  },
+  {
+   "step": 100,
+   "type": "luau",
+   "elapsedMs": 301
+  },
+  {
+   "step": 101,
+   "type": "wait",
+   "elapsedMs": 3015
+  },
+  {
+   "step": 102,
+   "type": "luau",
+   "elapsedMs": 286
+  },
+  {
+   "step": 103,
+   "type": "luau",
+   "elapsedMs": 17701
+  },
+  {
+   "step": 104,
+   "type": "wait",
+   "elapsedMs": 8006
+  },
+  {
+   "step": 105,
+   "type": "luau",
+   "elapsedMs": 9683
+  },
+  {
+   "step": 106,
+   "type": "wait",
+   "elapsedMs": 6001
+  },
+  {
+   "step": 107,
+   "type": "luau",
+   "elapsedMs": 165
+  },
+  {
+   "step": 108,
+   "type": "wait",
+   "elapsedMs": 1512
+  },
+  {
+   "step": 109,
+   "type": "luau",
+   "elapsedMs": 148
+  },
+  {
+   "step": 110,
+   "type": "wait",
+   "elapsedMs": 1014
+  },
+  {
+   "step": 111,
+   "type": "capture",
+   "elapsedMs": 974
+  },
+  {
+   "step": 112,
+   "type": "luau",
+   "elapsedMs": 179
+  },
+  {
+   "step": 113,
+   "type": "wait",
+   "elapsedMs": 1208
+  },
+  {
+   "step": 114,
+   "type": "capture",
+   "elapsedMs": 1120
+  },
+  {
+   "step": 115,
+   "type": "luau",
+   "elapsedMs": 171
+  },
+  {
+   "step": 116,
+   "type": "wait",
+   "elapsedMs": 1214
+  },
+  {
+   "step": 117,
+   "type": "capture",
+   "elapsedMs": 954
+  },
+  {
+   "step": 118,
+   "type": "luau",
+   "elapsedMs": 167
+  },
+  {
+   "step": 119,
+   "type": "wait",
+   "elapsedMs": 1204
+  },
+  {
+   "step": 120,
+   "type": "capture",
+   "elapsedMs": 1100
+  },
+  {
+   "step": 121,
+   "type": "luau",
+   "elapsedMs": 164
+  },
+  {
+   "step": 122,
+   "type": "wait",
+   "elapsedMs": 1203
+  },
+  {
+   "step": 123,
+   "type": "capture",
+   "elapsedMs": 819
+  },
+  {
+   "step": 124,
+   "type": "luau",
+   "elapsedMs": 159
+  },
+  {
+   "step": 125,
+   "type": "wait",
+   "elapsedMs": 1213
+  },
+  {
+   "step": 126,
+   "type": "capture",
+   "elapsedMs": 873
+  },
+  {
+   "step": 127,
+   "type": "luau",
+   "elapsedMs": 2424
+  },
+  {
+   "step": 128,
+   "type": "wait",
+   "elapsedMs": 45011
+  },
+  {
+   "step": 129,
+   "type": "luau",
+   "elapsedMs": 193
+  },
+  {
+   "step": 130,
+   "type": "wait",
+   "elapsedMs": 1512
+  },
+  {
+   "step": 131,
+   "type": "luau",
+   "elapsedMs": 166
+  },
+  {
+   "step": 132,
+   "type": "wait",
+   "elapsedMs": 1010
+  },
+  {
+   "step": 133,
+   "type": "capture",
+   "elapsedMs": 1134
+  },
+  {
+   "step": 134,
+   "type": "luau",
+   "elapsedMs": 201
+  },
+  {
+   "step": 135,
+   "type": "wait",
+   "elapsedMs": 1207
+  },
+  {
+   "step": 136,
+   "type": "capture",
+   "elapsedMs": 1131
+  },
+  {
+   "step": 137,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 138,
+   "type": "wait",
+   "elapsedMs": 1214
+  },
+  {
+   "step": 139,
+   "type": "capture",
+   "elapsedMs": 1082
+  },
+  {
+   "step": 140,
+   "type": "luau",
+   "elapsedMs": 214
+  },
+  {
+   "step": 141,
+   "type": "wait",
+   "elapsedMs": 1214
+  },
+  {
+   "step": 142,
+   "type": "capture",
+   "elapsedMs": 1044
+  },
+  {
+   "step": 143,
+   "type": "luau",
+   "elapsedMs": 2608
+  },
+  {
+   "step": 144,
+   "type": "luau",
+   "elapsedMs": 5819
+  },
+  {
+   "step": 145,
+   "type": "wait",
+   "elapsedMs": 7011
+  },
+  {
+   "step": 146,
+   "type": "luau",
+   "elapsedMs": 264
+  },
+  {
+   "step": 147,
+   "type": "wait",
+   "elapsedMs": 1508
+  },
+  {
+   "step": 148,
+   "type": "luau",
+   "elapsedMs": 180
+  },
+  {
+   "step": 149,
+   "type": "wait",
+   "elapsedMs": 1006
+  },
+  {
+   "step": 150,
+   "type": "capture",
+   "elapsedMs": 843
+  },
+  {
+   "step": 151,
+   "type": "luau",
+   "elapsedMs": 184
+  },
+  {
+   "step": 152,
+   "type": "wait",
+   "elapsedMs": 1209
+  },
+  {
+   "step": 153,
+   "type": "capture",
+   "elapsedMs": 866
+  },
+  {
+   "step": 154,
+   "type": "luau",
+   "elapsedMs": 175
+  },
+  {
+   "step": 155,
+   "type": "wait",
+   "elapsedMs": 1200
+  },
+  {
+   "step": 156,
+   "type": "capture",
+   "elapsedMs": 790
+  },
+  {
+   "step": 157,
+   "type": "luau",
+   "elapsedMs": 177
+  },
+  {
+   "step": 158,
+   "type": "wait",
+   "elapsedMs": 1209
+  },
+  {
+   "step": 159,
+   "type": "capture",
+   "elapsedMs": 1093
+  },
+  {
+   "step": 160,
+   "type": "luau",
+   "elapsedMs": 2300
+  },
+  {
+   "step": 161,
+   "type": "luau",
+   "elapsedMs": 1264
+  },
+  {
+   "step": 162,
+   "type": "luau",
+   "elapsedMs": 190
+  },
+  {
+   "step": 163,
+   "type": "wait",
+   "elapsedMs": 3009
+  },
+  {
+   "step": 164,
+   "type": "luau",
+   "elapsedMs": 185
+  },
+  {
+   "step": 165,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 166,
+   "type": "luau",
+   "elapsedMs": 199
+  },
+  {
+   "step": 167,
+   "type": "luau",
+   "elapsedMs": 202
+  },
+  {
+   "step": 168,
+   "type": "luau",
+   "elapsedMs": 198
+  },
+  {
+   "step": 169,
+   "type": "luau",
+   "elapsedMs": 174
+  },
+  {
+   "step": 170,
+   "type": "luau",
+   "elapsedMs": 178
+  },
+  {
+   "step": 171,
+   "type": "luau",
+   "elapsedMs": 183
+  },
+  {
+   "step": 172,
+   "type": "luau",
+   "elapsedMs": 186
+  },
+  {
+   "step": 173,
+   "type": "luau",
+   "elapsedMs": 204
+  },
+  {
+   "step": 174,
+   "type": "luau",
+   "elapsedMs": 197
+  },
+  {
+   "step": 175,
+   "type": "luau",
+   "elapsedMs": 212
+  },
+  {
+   "step": 176,
+   "type": "luau",
+   "elapsedMs": 183
+  },
+  {
+   "step": 177,
+   "type": "luau",
+   "elapsedMs": 183
+  },
+  {
+   "step": 178,
+   "type": "luau",
+   "elapsedMs": 170
+  },
+  {
+   "step": 179,
+   "type": "luau",
+   "elapsedMs": 198
+  },
+  {
+   "step": 180,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 181,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 182,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 183,
+   "type": "luau",
+   "elapsedMs": 199
+  },
+  {
+   "step": 184,
+   "type": "luau",
+   "elapsedMs": 204
+  },
+  {
+   "step": 185,
+   "type": "wait",
+   "elapsedMs": 1502
+  },
+  {
+   "step": 186,
+   "type": "capture",
+   "elapsedMs": 729
+  },
+  {
+   "step": 187,
+   "type": "luau",
+   "elapsedMs": 248
+  },
+  {
+   "step": 188,
+   "type": "wait",
+   "elapsedMs": 1502
+  },
+  {
+   "step": 189,
+   "type": "capture",
+   "elapsedMs": 769
+  },
+  {
+   "step": 190,
+   "type": "luau",
+   "elapsedMs": 209
+  },
+  {
+   "step": 191,
+   "type": "wait",
+   "elapsedMs": 1512
+  },
+  {
+   "step": 192,
+   "type": "capture",
+   "elapsedMs": 832
+  },
+  {
+   "step": 193,
+   "type": "luau",
+   "elapsedMs": 229
+  },
+  {
+   "step": 194,
+   "type": "wait",
+   "elapsedMs": 1503
+  },
+  {
+   "step": 195,
+   "type": "capture",
+   "elapsedMs": 805
+  },
+  {
+   "step": 196,
+   "type": "luau",
+   "elapsedMs": 222
+  },
+  {
+   "step": 197,
+   "type": "wait",
+   "elapsedMs": 1505
+  },
+  {
+   "step": 198,
+   "type": "capture",
+   "elapsedMs": 965
+  },
+  {
+   "step": 199,
+   "type": "luau",
+   "elapsedMs": 252
+  },
+  {
+   "step": 200,
+   "type": "wait",
+   "elapsedMs": 1511
+  },
+  {
+   "step": 201,
+   "type": "capture",
+   "elapsedMs": 1580
+  },
+  {
+   "step": 202,
+   "type": "luau",
+   "elapsedMs": 498
+  },
+  {
+   "step": 203,
+   "type": "wait",
+   "elapsedMs": 1503
+  },
+  {
+   "step": 204,
+   "type": "capture",
+   "elapsedMs": 843
+  },
+  {
+   "step": 205,
+   "type": "luau",
+   "elapsedMs": 249
+  },
+  {
+   "step": 206,
+   "type": "wait",
+   "elapsedMs": 1514
+  },
+  {
+   "step": 207,
+   "type": "capture",
+   "elapsedMs": 894
+  },
+  {
+   "step": 208,
+   "type": "luau",
+   "elapsedMs": 237
+  },
+  {
+   "step": 209,
+   "type": "wait",
+   "elapsedMs": 1505
+  },
+  {
+   "step": 210,
+   "type": "capture",
+   "elapsedMs": 835
+  },
+  {
+   "step": 211,
+   "type": "luau",
+   "elapsedMs": 254
+  },
+  {
+   "step": 212,
+   "type": "wait",
+   "elapsedMs": 1505
+  },
+  {
+   "step": 213,
+   "type": "capture",
+   "elapsedMs": 980
+  },
+  {
+   "step": 214,
+   "type": "luau",
+   "elapsedMs": 233
+  },
+  {
+   "step": 215,
+   "type": "wait",
+   "elapsedMs": 1507
+  },
+  {
+   "step": 216,
+   "type": "capture",
+   "elapsedMs": 1009
+  },
+  {
+   "step": 217,
+   "type": "luau",
+   "elapsedMs": 266
+  },
+  {
+   "step": 218,
+   "type": "wait",
+   "elapsedMs": 1509
+  },
+  {
+   "step": 219,
+   "type": "capture",
+   "elapsedMs": 845
+  },
+  {
+   "step": 220,
+   "type": "luau",
+   "elapsedMs": 260
+  },
+  {
+   "step": 221,
+   "type": "wait",
+   "elapsedMs": 1504
+  },
+  {
+   "step": 222,
+   "type": "capture",
+   "elapsedMs": 800
+  },
+  {
+   "step": 223,
+   "type": "luau",
+   "elapsedMs": 224
+  },
+  {
+   "step": 224,
+   "type": "wait",
+   "elapsedMs": 1508
+  },
+  {
+   "step": 225,
+   "type": "capture",
+   "elapsedMs": 727
+  },
+  {
+   "step": 226,
+   "type": "luau",
+   "elapsedMs": 198
+  },
+  {
+   "step": 227,
+   "type": "wait",
+   "elapsedMs": 1514
+  },
+  {
+   "step": 228,
+   "type": "capture",
+   "elapsedMs": 883
+  },
+  {
+   "step": 229,
+   "type": "luau",
+   "elapsedMs": 332
+  },
+  {
+   "step": 230,
+   "type": "wait",
+   "elapsedMs": 1503
+  },
+  {
+   "step": 231,
+   "type": "capture",
+   "elapsedMs": 802
+  },
+  {
+   "step": 232,
+   "type": "luau",
+   "elapsedMs": 197
+  },
+  {
+   "step": 233,
+   "type": "wait",
+   "elapsedMs": 1506
+  },
+  {
+   "step": 234,
+   "type": "capture",
+   "elapsedMs": 949
+  },
+  {
+   "step": 235,
+   "type": "luau",
+   "elapsedMs": 303
+  },
+  {
+   "step": 236,
+   "type": "wait",
+   "elapsedMs": 1507
+  },
+  {
+   "step": 237,
+   "type": "capture",
+   "elapsedMs": 691
+  },
+  {
+   "step": 238,
+   "type": "luau",
+   "elapsedMs": 246
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "contexts": [
+   "Client",
+   "Server"
+  ],
+  "errorCount": 0,
+  "warningCount": 12,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 239,
+  "completedSteps": 239,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 32,
+  "capturedFrames": 32,
+  "abortedEarly": false
+ }
+}
