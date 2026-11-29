@@ -6401,7 +6401,8 @@ function H.statStrip(items)
 		local strip = Instance.new("Frame")
 		strip.Name = "MenuSummaryMetrics"
 		strip.BackgroundTransparency = 1
-		strip.Size = UDim2.new(1, -6, 0, 82)
+		strip.Size = UDim2.new(1, -6, 0, 98)
+		local textService = game:GetService("TextService")
 		local lay = Instance.new("UIGridLayout")
 		lay.CellPadding = UDim2.fromOffset(6, 6)
 		lay.SortOrder = Enum.SortOrder.LayoutOrder
@@ -6433,11 +6434,12 @@ function H.statStrip(items)
 			local vl = Instance.new("TextLabel")
 			vl.BackgroundTransparency = 1
 			vl.Position = UDim2.fromOffset(8, 36)
-			vl.Size = UDim2.new(1, -16, 0, 28)
+			vl.Size = UDim2.new(1, -16, 1, -54)
 			vl.Font = Enum.Font.GothamBold
 			vl.TextSize = 23
 			vl.TextXAlignment = Enum.TextXAlignment.Left
-			vl.TextTruncate = Enum.TextTruncate.AtEnd
+			vl.TextWrapped = true
+			vl.TextTruncate = Enum.TextTruncate.None
 			vl.TextColor3 = H.TONE[it.tone or "key"] or INK
 			vl.Text = it[2]
 			vl.TextScaled = true
@@ -6481,8 +6483,14 @@ function H.statStrip(items)
 			if width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 6) / 156), 1, #items)
 			local rows = math.ceil(#items / cols)
-			lay.CellSize = UDim2.new(1 / cols, -6 * (cols - 1) / cols, 0, 82)
-			local height = rows * 82 + (rows - 1) * 6
+			local cellWidth = (width - (cols - 1) * 6) / cols
+			local cellHeight = 98
+			for _, it in items do
+				local measured = textService:GetTextSize(tostring(it[2]), 17, Enum.Font.GothamBold, Vector2.new(math.max(1, cellWidth - 16), 10000))
+				cellHeight = math.max(cellHeight, math.ceil(measured.Y) + 62)
+			end
+			lay.CellSize = UDim2.new(1 / cols, -6 * (cols - 1) / cols, 0, cellHeight)
+			local height = rows * cellHeight + (rows - 1) * 6
 			if strip.Size.Y.Offset ~= height then
 				strip.Size = UDim2.new(1, -6, 0, height)
 			end
@@ -6831,13 +6839,28 @@ function RENDERERS.harbor()
 			bar.Name = "BankAmountSelector"
 			bar.BackgroundTransparency = 1
 			bar.Size = UDim2.new(1, -6, 0, 52)
+			local buttons = {}
 			for n, value in { 100, 1000, 10000 } do
 				local button = mkButton(bar, H.commas(value), if amt == value then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 48), function()
 					H.bankAmount = value; render()
 				end, true)
-				button.Position = UDim2.new((n - 1)/3, 2, 0, 2)
+				button.TextSize = 17
+				buttons[n] = button
 				button:SetAttribute("SelectedAmount", amt == value)
 			end
+			local function fitBankAmounts()
+				local width = bar.AbsoluteSize.X
+				if width <= 0 then return end
+				local cols = math.clamp(math.floor((width + 4) / 96), 1, #buttons)
+				for n, button in buttons do
+					button.Size = UDim2.new(1 / cols, -4, 0, 48)
+					button.Position = UDim2.new(((n - 1) % cols) / cols, 2, 0, 2 + math.floor((n - 1) / cols) * 52)
+				end
+				local height = math.ceil(#buttons / cols) * 52
+				if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
+			end
+			bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitBankAmounts)
+			task.defer(fitBankAmounts)
 			return bar
 		end)
 		-- 서버는 신청 금액을 현재 잔액/한도로 제한한다. 화면은 예상 처리액만 표시하고 기존 요청은 보존한다.
@@ -6849,10 +6872,10 @@ function RENDERERS.harbor()
 		add(function() return mkHeader(content, "예상 거래 금액 · 현재 잔액 기준") end)
 		add(function()
 			return H.tileGrid({
-				{ icon = "coin", title = "예금", sub = if depositAmount > 0 then H.commas(depositAmount) .. "코인" else "현재 거래 가능액 없음", btn = "예금", color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
-				{ icon = "coin", title = "인출", sub = if withdrawAmount > 0 then H.commas(withdrawAmount) .. "코인" else "현재 거래 가능액 없음", btn = "인출", color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
-				{ icon = "coin", title = "대출", sub = if borrowAmount > 0 then H.commas(borrowAmount) .. "코인" else "현재 거래 가능액 없음", btn = "대출", color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
-				{ icon = "coin", title = "상환", sub = if repayAmount > 0 then H.commas(repayAmount) .. "코인" else "현재 거래 가능액 없음", btn = "상환", color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
+				{ icon = "coin", title = "예금", sub = if depositAmount > 0 then H.commas(depositAmount) .. "코인" else "현재 거래 가능액 없음", btn = "예금", enabled = depositAmount > 0, color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
+				{ icon = "coin", title = "인출", sub = if withdrawAmount > 0 then H.commas(withdrawAmount) .. "코인" else "현재 거래 가능액 없음", btn = "인출", enabled = withdrawAmount > 0, color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
+				{ icon = "coin", title = "대출", sub = if borrowAmount > 0 then H.commas(borrowAmount) .. "코인" else "현재 거래 가능액 없음", btn = "대출", enabled = borrowAmount > 0, color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
+				{ icon = "coin", title = "상환", sub = if repayAmount > 0 then H.commas(repayAmount) .. "코인" else "현재 거래 가능액 없음", btn = "상환", enabled = repayAmount > 0, color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
 			}, content)
 		end)
 		add(function() return mkLabel(content, "이자는 30일 기준 · 실제 처리액은 서버의 최신 잔액과 이자에 따라 달라질 수 있어요.", 15, INK_SOFT, false) end)
@@ -7205,9 +7228,10 @@ function RENDERERS.crew()
 			caption.Position = UDim2.fromOffset(3, if icon then 47 else 22)
 			caption.Size = UDim2.new(1, -6, 0, 20)
 			caption.TextXAlignment = Enum.TextXAlignment.Center
+			caption.TextSize = 16
 			caption.TextTruncate = Enum.TextTruncate.AtEnd
 			caption.ZIndex = button.ZIndex + 2
-			local metric = mkLabel(button, metrics[i], 13, INK_SOFT, false)
+			local metric = mkLabel(button, metrics[i], 15, INK_SOFT, false)
 			metric.Name = "SectionLiveMetric"
 			metric.AutomaticSize = Enum.AutomaticSize.None
 			metric.TextXAlignment = Enum.TextXAlignment.Center
@@ -7701,7 +7725,7 @@ function RENDERERS.status()
 				for i, need in thresholds do
 					local stage = Instance.new("TextButton")
 					stage.Text = tostring(i) .. "단\n" .. (if i == rank then "현재" elseif i < rank then "해금" else "+" .. tostring(math.max(0, need - xp)) .. " 경험치")
-					stage.TextSize = 15
+					stage.TextSize = 16
 					stage.TextWrapped = true
 					stage.Font = Enum.Font.GothamBold
 					stage.TextColor3 = if i <= rank then INK else INK_SOFT
@@ -7730,28 +7754,31 @@ function RENDERERS.status()
 						rim.Parent = stage
 						local panel = Instance.new("Frame")
 						panel.Name = "MasteryMotionPreview"
-						panel.Size = UDim2.new(1, -4, 0, 206)
+						panel.Size = UDim2.new(1, -4, 0, 0)
+						panel.AutomaticSize = Enum.AutomaticSize.Y
 						panel.BackgroundColor3 = COLORS.paper
 						panel.BorderSizePixel = 0
 						panel.Parent = box
 						activePreview = panel
-						local label = mkLabel(panel, string.format("%d단 · %s · %s", i, names[i] or design.basic, if i <= rank then "해금" else "미해금"), 14, INK, true)
-						label.AutomaticSize = Enum.AutomaticSize.None
-						label.Size = UDim2.new(1, -8, 0, 24)
-						label.Position = UDim2.fromOffset(4, 2)
+						local padding = Instance.new("UIPadding")
+						padding.PaddingTop, padding.PaddingBottom = UDim.new(0, 6), UDim.new(0, 6)
+						padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 6), UDim.new(0, 6)
+						padding.Parent = panel
+						local previewLayout = Instance.new("UIListLayout")
+						previewLayout.SortOrder = Enum.SortOrder.LayoutOrder
+						previewLayout.Padding = UDim.new(0, 6)
+						previewLayout.Parent = panel
+						mkLabel(panel, string.format("%d단 · %s · %s", i, names[i] or design.basic, if i <= rank then "해금" else "미해금"), 17, INK, true, 1)
 						local preview = Instance.new("ViewportFrame")
 						preview.Name = "MasteryJointViewport"
-						preview.Size = UDim2.new(1, -8, 0, 144)
-						preview.Position = UDim2.fromOffset(4, 26)
+						preview.Size = UDim2.new(1, 0, 0, 144)
+						preview.LayoutOrder = 2
 						preview.BackgroundColor3 = Color3.fromRGB(76, 59, 44)
 						preview.Ambient = Color3.fromRGB(180, 171, 153)
 						preview.LightColor = Color3.fromRGB(255, 240, 213)
 						preview.Parent = panel
 						corner(preview, 5)
-						local note = mkLabel(panel, string.format("필요 경험치 %d · 관절 동작만 재생", need), 13, INK_SOFT, false)
-						note.AutomaticSize = Enum.AutomaticSize.None
-						note.Size = UDim2.new(1, -8, 0, 32)
-						note.Position = UDim2.fromOffset(4, 174)
+						local note = mkLabel(panel, string.format("필요 경험치 %d · 관절 동작만 재생", need), 16, INK_SOFT, false, 3)
 						task.spawn(function()
 							local ok, fm = pcall(function() return require(Shared:WaitForChild("FieldMotion", 5)) end)
 							if not panel.Parent then return end
@@ -7830,9 +7857,9 @@ function RENDERERS.status()
 					end)
 				end
 				local skillText = if rank == 1 then "기본 공격 · 자동 스킬 잠김" elseif rank < 4 then design.heavyName .. " 해금" else design.heavyName .. "·" .. design.sweepName .. " 해금"
-				mkLabel(box, string.format("연속 공격 %d단 · %s", rank, skillText), 13, INK, true)
-				mkLabel(box, if rank >= 8 then "필살기 해금 · 전투 중 충전 필요" else "필살기 잠김(8단) · 경험치 " .. tostring(Weapons.MasteryXp[8]) .. " 필요", 13, if rank >= 8 then Color3.fromRGB(47, 122, 58) else INK_SOFT, true)
-				mkLabel(box, if rank >= 9 then "동료 연계 해금" else "동료 연계 잠김(9단)", 13, INK, true)
+				mkLabel(box, string.format("연속 공격 %d단 · %s", rank, skillText), 17, INK, true)
+				mkLabel(box, if rank >= 8 then "필살기 해금 · 전투 중 충전 필요" else "필살기 잠김(8단) · 경험치 " .. tostring(Weapons.MasteryXp[8]) .. " 필요", 16, if rank >= 8 then Color3.fromRGB(47, 122, 58) else INK_SOFT, true)
+				mkLabel(box, if rank >= 9 then "동료 연계 해금" else "동료 연계 잠김(9단)", 16, INK, true)
 			end
 			return row
 		end)
@@ -8038,6 +8065,8 @@ function RENDERERS.status()
 			local button = mkButton(bar, spec[2], if filter == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
 				H.gearFilter = spec[1]; H.gearSelectedId = nil; render()
 			end, true)
+			button.TextSize = 16
+			button.TextWrapped = true
 			button.LayoutOrder = n
 			button:SetAttribute("SelectedSection", filter == spec[1])
 		end
@@ -8078,16 +8107,33 @@ function RENDERERS.status()
 				if expanded then { { text = "접기", color = COLORS.grey, onClick = function() H.gearSelectedId = nil; render() end }, btn } else { { text = "상세", color = COLORS.paper, onClick = function() H.gearSelectedId = g.id; render() end } }, 88)
 			if expanded and gearDefs[g.id] then
 				local box = grow:FindFirstChild("RowText")
-				local names = { speedMult = "항해 속도", cannonMult = "포격", sellBonus = "판매 보너스", healMult = "회복·사기 보호" }
 				if box then
-					for key, value in gearDefs[g.id].perk do
-						local before = totalPerks[key] or 0
-						local after = before + (if g.equipped then -value else value)
-						mkLabel(box, string.format("%s  %.1f%% → %.1f%%", names[key] or key, before * 100, after * 100), 14,
-							if after >= before then Color3.fromRGB(47, 122, 58) else COLORS.red, true)
+					local perks = gearDefs[g.id].perk
+					local action = if g.equipped then "해제" elseif g.owned then "장착" else "구매 후 장착"
+					mkLabel(box, action .. " 시 예상 장비 보너스", 17, INK, true)
+					for _, spec in {{ "speedMult", "항해 속도" }, { "cannonMult", "포격" }, { "sellBonus", "판매 보너스" }, { "healMult", "회복·사기 보호" }} do
+						local value = perks[spec[1]]
+						if value then
+							local before = totalPerks[spec[1]] or 0
+							local after = before + (if g.equipped then -value else value)
+							local tone = if after > before then Color3.fromRGB(47, 122, 58) elseif after < before then COLORS.red else INK
+							mkLabel(box, string.format("%s · %+.1f%%p", spec[2], (after - before) * 100), 17, tone, true)
+							local scale = math.max(math.abs(before), math.abs(after), 0.001)
+							for i, state in {{ "현재", before, UI_BRASS_DARK }, { "변경 예상", after, tone }} do
+								mkLabel(box, string.format("%s  %+.1f%%", state[1], state[2] * 100), 16, INK, false)
+								local track = mkBox(box, UDim2.new(), UDim2.new(1, -8, 0, 10), Color3.fromRGB(199, 181, 151))
+								track.Name = "CaptainGearComparison_" .. spec[1] .. "_" .. i
+								corner(track, 3)
+								local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(math.abs(state[2]) / scale, 0, 1), 1), state[3])
+								corner(fill, 3)
+							end
+						end
 					end
 					if not g.equipped and equippedCount >= view.gear.slots then
-						mkLabel(box, "장착 자리가 가득 참 · 기존 장비 해제 필요", 13, COLORS.red, true)
+						mkLabel(box, "빈 장착칸 없음 · 기존 장비 해제 후 실제 효과가 달라져요", 16, COLORS.red, true)
+					end
+					if not g.owned and view.player.coins < g.price then
+						mkLabel(box, "구매 자금 부족 · " .. H.commas(g.price - view.player.coins) .. "코인 더 필요", 16, COLORS.red, true)
 					end
 				end
 			end
@@ -8983,7 +9029,7 @@ function RENDERERS.market()
 			local c = g.contract
 			H.statStrip({ { "납품 준비", string.format("%d/%d", math.min(c.have, c.amount), c.amount), tone = if c.have >= c.amount then "good" else "key" }, { "남은 기간", tostring(c.daysLeft) .. "일", tone = if c.daysLeft <= 2 then "bad" else "key" }, { "계약 보상", H.commas(c.reward) .. "코인", tone = "good" } })
 			add(function()
-				return mkRow(content, string.format("진행 중: %s %d개 → %s", c.goodName, c.amount, c.toPortName), string.format("보상 %d · 남은 %d일 · 보유 %d", c.reward, c.daysLeft, c.have), {
+				return mkRow(content, string.format("진행 중: %s %d개 → %s", c.goodName, c.amount, c.toPortName), if c.have < c.amount then string.format("추가 확보할 화물 %d개", c.amount - c.have) else "화물 준비 완료 · 지정 항구에서 납품", {
 					{ text = "납품", color = COLORS.green, onClick = function() call("TurnInContract", {}) end },
 					{ text = "포기", color = COLORS.red, onClick = function() call("AbandonContract", {}) end },
 				}, 60)
@@ -9005,17 +9051,33 @@ function RENDERERS.market()
 		local frame = Instance.new("Frame")
 		frame.BackgroundTransparency = 1
 		frame.Size = UDim2.new(1, -6, 0, 72)
-		local label = mkLabel(frame, "게시 수량", 16, INK, true)
+		frame.Name = "MarketQuantitySelector"
+		local label = mkLabel(frame, "게시 수량 · " .. tostring(AMOUNTS[amountIndex]) .. "개", 17, INK, true)
 		label.Size = UDim2.new(1, -8, 0, 20)
 		label.AutomaticSize = Enum.AutomaticSize.None
 		label.TextYAlignment = Enum.TextYAlignment.Center
+		local buttons = {}
 		for i, qty in AMOUNTS do
-			local button = mkButton(frame, tostring(qty), if i == amountIndex then COLORS.gold else COLORS.grey, UDim2.new(1/#AMOUNTS, -4, 0, 44), function()
+			local button = mkButton(frame, tostring(qty) .. "개", if i == amountIndex then COLORS.gold else COLORS.grey, UDim2.new(1/#AMOUNTS, -4, 0, 48), function()
 				amountIndex = i
 				render()
 			end, true)
-			button.Position = UDim2.new((i - 1)/#AMOUNTS, 2, 0, 26)
+			button.TextSize = 17
+			buttons[i] = button
 		end
+		local function fitQuantity()
+			local width = frame.AbsoluteSize.X
+			if width <= 0 then return end
+			local cols = math.clamp(math.floor((width + 4) / 76), 1, #buttons)
+			for i, button in buttons do
+				button.Size = UDim2.new(1 / cols, -4, 0, 48)
+				button.Position = UDim2.new(((i - 1) % cols) / cols, 2, 0, 26 + math.floor((i - 1) / cols) * 52)
+			end
+			local height = 26 + math.ceil(#buttons / cols) * 52
+			if frame.Size.Y.Offset ~= height then frame.Size = UDim2.new(1, -6, 0, height) end
+		end
+		frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitQuantity)
+		task.defer(fitQuantity)
 		frame.Parent = content
 		return frame
 	end)
@@ -17530,14 +17592,30 @@ function RENDERERS.tech()
 	filters.Size = UDim2.new(1, -6, 0, 94)
 	filters.LayoutOrder = 1
 	filters.Parent = list
-	for i, spec in { { "전체", "all" }, { "가능", "ready" }, { "잠김", "blocked" }, { "완료", "done" } } do
+	local filterButtons = {}
+	for i, spec in { { "전체 " .. #view.tech, "all" }, { "가능 " .. affordable, "ready" }, { "조건 잠김 " .. blocked, "blocked" }, { "자금 부족 " .. shortFunds, "funds" }, { "완료 " .. completed, "done" } } do
 		local button = mkButton(filters, spec[1], if H.techFilter == spec[2] then COLORS.gold else COLORS.paper,
-			UDim2.new(0.5, -4, 0, 44), function() H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true)
-		button.Position = UDim2.new(((i - 1) % 2) * 0.5, 2, 0, math.floor((i - 1) / 2) * 48)
+			UDim2.new(0.5, -4, 0, 48), function() H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true)
+		button.TextSize = 16
+		button.TextWrapped = true
+		filterButtons[i] = button
 	end
+	local function fitResearchFilters()
+		local width = filters.AbsoluteSize.X
+		if width <= 0 then return end
+		local cols = math.clamp(math.floor((width + 4) / 112), 1, #filterButtons)
+		for i, button in filterButtons do
+			button.Size = UDim2.new(1 / cols, -4, 0, 48)
+			button.Position = UDim2.new(((i - 1) % cols) / cols, 2, 0, math.floor((i - 1) / cols) * 52)
+		end
+		local height = math.ceil(#filterButtons / cols) * 52 - 4
+		if filters.Size.Y.Offset ~= height then filters.Size = UDim2.new(1, -6, 0, height) end
+	end
+	filters:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitResearchFilters)
+	task.defer(fitResearchFilters)
 	for i, t in view.tech do
 		local ready = not t.owned and not t.blocked and (t.cost or 0) <= coins
-		local state = if t.owned then "done" elseif ready then "ready" else "blocked"
+		local state = if t.owned then "done" elseif ready then "ready" elseif t.blocked then "blocked" else "funds"
 		if H.techFilter ~= "all" and H.techFilter ~= state then continue end
 		local status = if t.owned then "연구 완료" elseif t.blocked then "조건 잠김"
 			elseif not ready then "자금 부족" else "연구 가능"
@@ -17556,11 +17634,11 @@ function RENDERERS.tech()
 			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(if total == 0 then 1 else met / total, 1), if met == total then Color3.fromRGB(47, 122, 58) else UI_BRASS_DARK)
 			corner(fill, 4)
 		end
-		local key = if t.owned then "cc0_yes" elseif state == "blocked" then "lock" else "tech"
+		local key = if t.owned then "cc0_yes" elseif state == "blocked" then "lock" elseif state == "funds" then "coin" else "tech"
 		if H.hasIconArt(key) then withIcon(row, "FacilityArt", key, nil, 44) end
 		local accent = row:FindFirstChild("AccentBar")
 		if accent and accent:IsA("Frame") then
-			accent.BackgroundColor3 = if state == "blocked" then COLORS.red elseif ready then UI_BRASS else Color3.fromRGB(47, 122, 58)
+			accent.BackgroundColor3 = if state == "blocked" then COLORS.red elseif state == "funds" then COLORS.grey elseif ready then UI_BRASS else Color3.fromRGB(47, 122, 58)
 		end
 		local stroke = row:FindFirstChildOfClass("UIStroke")
 		if selected and selected.id == t.id then
@@ -18127,7 +18205,14 @@ function RENDERERS.board()
 			end
 		end
 	else
-		add(function() return mkLabel(content, "맡은 의뢰가 없어요. 아래에서 소문을 듣거나 술을 사 주고 일감을 받아 보세요.", 15, COLORS.muted, true) end)
+		add(function() return mkLabel(content, "맡은 의뢰가 없어요. 주점 활동에서 일감을 받아 보세요.", 17, INK_SOFT, true) end)
+	end
+	if not q.active and #(q.offer or {}) == 0 then
+		add(function()
+			return mkButton(content, "주점 활동으로", COLORS.gold, UDim2.new(1, -6, 0, 48), function()
+				H.tavernMenuPage = "visit"; content.CanvasPosition = Vector2.zero; render()
+			end, true)
+		end)
 	end
 	-- 2) 제안 중인 일감 (고르면 맡는다)
 	if #(q.offer or {}) > 0 then
@@ -18464,7 +18549,7 @@ function RENDERERS.diplomacy()
 	-- 1) 한눈에: 우리 나라 · 이 항구 나라 · 전쟁 수
 	H.statStrip({
 		{ "우리 나라", dp.power.name, tone = "key" },
-		{ "이 항구", if dp.here and dp.here.power then string.format("%s · %s", dp.here.power, STATUS[dp.here.status] or "") else "-", tone = "key" },
+		{ "이 항구", if dp.here and dp.here.power then string.format("%s · %s", dp.here.power, STATUS[dp.here.status] or "") else "자유 항구", tone = "key" },
 		{ "큰 전쟁", tostring(#dp.wars) .. "건", tone = if #dp.wars > 0 then "bad" else "good" },
 	})
 	if page == "world" then
@@ -18505,9 +18590,7 @@ function RENDERERS.diplomacy()
 	end
 	if page == "relations" then
 	-- 4) 관계·전쟁, 외교 행동(선물·증서·전쟁 개입), 항해자
-	add(function()
-		return mkLabel(content, string.format("🏳 국가 관계 — 우리는 %s%s", dp.power.name, if dp.here and dp.here.power then string.format(" · 이 항구: %s (%s)", dp.here.power, STATUS[dp.here.status] or "") else " · 이 항구: 자유 항구"), 15, COLORS.gold, true)
-	end)
+	-- 국가·항구·관계는 바로 위 실제 수치판에서 한 번만 표시한다.
 	add(function() return mkHeader(content, "현재 항구에서 가능한 외교 행동") end)
 	add(function()
 		return mkRow(content, "외교", string.format("선물로 호감을 쌓거나, 통행 증서(%d일)로 적국 항구의 입항세를 면해요.%s", 60, if dp.here and dp.here.passLeft > 0 then string.format(" 증서 %d일 남음", dp.here.passLeft) else ""), {
