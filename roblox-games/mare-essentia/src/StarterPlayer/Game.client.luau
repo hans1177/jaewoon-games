@@ -18024,8 +18024,17 @@ syncScene = function()
 	local builtIds = {}
 	for id, has in pairs(owned) do if has == true then table.insert(builtIds, id) end end
 	table.sort(builtIds)
+	-- 공사 종류가 바뀌면 실제 필지 배치를 다시 확인한다. 진행률만 바뀌면 동일 필지 갱신.
+	local activeConstruction = sim and sim.construction
+	local constructionSites = {}
+	for _, kind in { "house", "workshop", "farm", "warehouse", "market", "hall" } do
+		if (tonumber(activeConstruction and activeConstruction[kind]) or 0) > 0.01 then
+			table.insert(constructionSites, kind)
+		end
+	end
 	local siteStamp = tostring(developed and developed.blocks or 4) .. "|"
-		.. tostring(sim and sim.construction and sim.construction.active or false)
+		.. tostring(activeConstruction and activeConstruction.active or false)
+		.. "|" .. table.concat(constructionSites, ",")
 		.. "|" .. table.concat(builtIds, ",")
 	local boostIds = {}
 	for _, b in eco.boosts or {} do
@@ -18047,7 +18056,23 @@ syncScene = function()
 	end
 	workspace:SetAttribute("PortMood", sim and sim.mood or "steady")
 	if key == sceneKey then
-		if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
+		-- 기존 생성 잠금으로 부분 갱신 중 장면 교체도 막는다.
+		H.portBuilding = true
+		local ok, err = pcall(function()
+			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
+			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
+		end)
+		H.portBuilding = false
+		if not ok and H.portRefreshError ~= tostring(err) then
+			H.portRefreshError = tostring(err)
+			warn("[Game] 항구 부분 갱신 오류", err)
+		elseif ok then
+			H.portRefreshError = nil
+		end
+		if H.portBuildPending then
+			H.portBuildPending = false
+			task.defer(syncScene)
+		end
 		return
 	end
 	-- 입항 중 같은 항구의 상태가 바뀌어도 선체·마을을 교체하지 않는다.
