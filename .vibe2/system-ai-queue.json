@@ -158148,7 +158148,7 @@
     },
     {
       "id": "marketing-seed-roblox-roleplay-life-avat-brookhaven-rp-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -158182,7 +158182,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 16,
-      "previousReservationId": "system-ai:46242034510:1",
+      "previousReservationId": "system-ai:46243647643:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -158190,12 +158190,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46243647643:1",
-      "reservedAt": "2026-11-29T08:46:50.570Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -158975,7 +158975,13 @@
         "repair-strategy-fingerprint:bdb3e796b1159f44321c6b6fb258de8bc3fec838c85cef4802c7175af0f7fa1c",
         "failed-strategy-fingerprint:bdb3e796b1159f44321c6b6fb258de8bc3fec838c85cef4802c7175af0f7fa1c",
         "model-output-sha256:948db58bdbd903316468d636c98aebf37b9a6e3e70dbc6b322936cf143020677",
-        "system-ai-handoff-to-reservation:system-ai:46243647643:1"
+        "system-ai-handoff-to-reservation:system-ai:46243647643:1",
+        "actions-run:46243647643",
+        "external-ai-raw-output-sha256:b69bdb8e47e76d4eba6ddadb4aedaa43ebc0c0e442fa67af1ddb541441d0f923",
+        "system-ai-applied-answer-sha256:c59fa554644d79dbc400f28e88416392c84140dd127c3ebdae264edc1f193d42",
+        "repair-strategy-fingerprint:bbf00b5ddaa2d5ae99b5d715e5e5b3654a2822862b0bd235cdfcef41ab14dc52",
+        "failed-strategy-fingerprint:bbf00b5ddaa2d5ae99b5d715e5e5b3654a2822862b0bd235cdfcef41ab14dc52",
+        "model-output-sha256:b69bdb8e47e76d4eba6ddadb4aedaa43ebc0c0e442fa67af1ddb541441d0f923"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 302,
@@ -158990,11 +158996,11 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-11-29T08:46:50.570Z"
+      "updatedAt": "2026-11-29T08:52:05.075Z"
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -159028,7 +159034,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 9,
-      "previousReservationId": "system-ai:46242271833:1",
+      "previousReservationId": "system-ai:46243647643:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -159036,12 +159042,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46243647643:1",
-      "reservedAt": "2026-11-29T08:46:50.570Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -159532,7 +159538,13 @@
         "actions-run:46192721530",
         "system-ai-handoff-to-reservation:system-ai:46242271833:1",
         "actions-run:46242271833",
-        "system-ai-handoff-to-reservation:system-ai:46243647643:1"
+        "system-ai-handoff-to-reservation:system-ai:46243647643:1",
+        "actions-run:46243647643",
+        "external-ai-raw-output-sha256:e13f1d40dfbc4c5699749cd0fdea017aedfea4ce92572293359c0231ee1f98be",
+        "system-ai-applied-answer-sha256:2d1d1f5d5bd7ef660f0ecba1f661dafd211a526ad8f3442163cdc73f93b148d7",
+        "repair-strategy-fingerprint:151acaa56e5f95ec3b778fc243d392eab1a75e2a273245564cac0b5ccb6ce034",
+        "failed-strategy-fingerprint:151acaa56e5f95ec3b778fc243d392eab1a75e2a273245564cac0b5ccb6ce034",
+        "model-output-sha256:e13f1d40dfbc4c5699749cd0fdea017aedfea4ce92572293359c0231ee1f98be"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1890,
@@ -159547,7 +159559,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-11-29T08:46:50.570Z"
+      "updatedAt": "2026-11-29T08:52:05.075Z"
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
