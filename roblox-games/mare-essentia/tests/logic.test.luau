@@ -243,6 +243,23 @@ local function newState(nation)
 	return S.State.new(nation or "england", 1700)
 end
 
+-- 모든 시작 국가에 무료 동료 데이터·대화·직책이 존재해야 한다.
+do
+	for nation, _ in D.Ports.Nations do
+		local id = "n_" .. nation
+		local c = D.Specialties.CompanionById[id]
+		check("시작 동료 무료 " .. nation, c ~= nil and c.fee == 0 and c.minFame == 0 and c.nation == nation)
+		check("시작 동료 대화 " .. nation, D.CompanionTalk.Talk[id] ~= nil and D.Specialties.CompanionStation[id] ~= nil)
+		local st = newState(nation)
+		local money = st.coins
+		local ok = handlers.IntroName(st, { name = "선장" })
+		local joined = handlers.IntroCompanion(st)
+		check("시작 동료 지급 " .. nation, ok and joined and table.find(st.companions, id) ~= nil and st.coins == money)
+		check("시작 동료 중복 차단 " .. nation, not handlers.IntroCompanion(st))
+	end
+end
+
+
 -- 세계·인물·속도 검사는 따로 떼어 둔다 (한 곳에 모으면 타입 검사기가 감당하지 못한다)
 local function extraTests()
 	local S: any = Registry.S
