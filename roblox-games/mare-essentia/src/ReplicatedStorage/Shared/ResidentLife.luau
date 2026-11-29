@@ -93,7 +93,7 @@ local function pickFrom(list: { string }, n: number): string
 end
 
 -- 씨앗(정수)으로 한 사람의 고정 프로필을 만든다
-function L.profile(seed: number, job: string, cultureKey: string?, female: boolean?)
+function L.profile(seed: number, job: string, cultureKey: string?, female: boolean?, lvl: number?)
 	local s = math.abs(math.floor(seed))
 	local names = NAMES[cultureKey or "north"] or NAMES.north
 	local pool = if female then names.f else names.m
@@ -102,12 +102,13 @@ function L.profile(seed: number, job: string, cultureKey: string?, female: boole
 	local second = L.TRAITS[((s // 7) % #L.TRAITS) + 1]
 	if second == trait then second = L.TRAITS[((s // 7 + 3) % #L.TRAITS) + 1] end
 	local goals = L.GOALS[job] or L.GOALS.laborer
-	return {
+	local t = {
 		name = pickFrom(pool, s // 3),
 		job = job,
 		trait = trait.id, trait2 = second.id,
 		traitText = trait.name .. " · " .. second.name,
 		goal = pickFrom(goals, s // 11),
+		-- 세부 직업은 아래 sub (이름은 subName)
 		wakeShift = trait.wake + second.wake * 0.5,
 		homeShift = trait.home + second.home * 0.5,
 		lunchExtra = trait.lunch + second.lunch * 0.5,
@@ -117,8 +118,17 @@ function L.profile(seed: number, job: string, cultureKey: string?, female: boole
 		devout = trait.id == "devout" or second.id == "devout" or job == "clergy",
 		culture = cultureKey or "north",
 		family = L.FAMILY and L.FAMILY[(s // 17) % 5 + 1] or "혼자 삶",
+		lvl = lvl or 1,
+		sub = L.subjob and L.subjob(job, lvl or 1, s) or nil,
 		seed = s,
 	}
+	-- 세부 직업이 있으면 이름과 오늘 목표를 그 일에 맞춘다
+	if t.sub then
+		t.subName = t.sub.name
+		local last = t.sub.phases[#t.sub.phases]
+		t.goal = string.format("%s 마치기", last[1])
+	end
+	return t
 end
 
 -- 하루 일정 표: 시각 → 어디서(stop) 무엇을(routine). stop = "home"|"work"|"market"|"evening"
@@ -363,7 +373,7 @@ function L.detail(rows, p, weekday: number, dayIndex: number?)
 	local hobby = L.HOBBIES[(seed // 13) % #L.HOBBIES + 1]
 	local family = p.family or "혼자 삶"
 	local withKids = string.find(family, "아이", 1, true) ~= nil
-	local phases = L.JOB_PHASES[p.job or ""] or L.JOB_PHASES.laborer
+	local phases = (p.sub and p.sub.phases) or L.JOB_PHASES[p.job or ""] or L.JOB_PHASES.laborer
 	local special = {}
 	for _, h in CULTURE_HABITS do
 		if h.keys[p.culture or ""] then table.insert(special, h) end
@@ -402,7 +412,10 @@ function L.detail(rows, p, weekday: number, dayIndex: number?)
 				local label, kinds, tag
 				if r.routine == "work" then
 					phaseIndex += 1
-					local ph = phases[((phaseIndex - 1) % #phases) + 1]
+					-- 처음엔 준비부터 순서대로, 한 바퀴 돈 뒤엔 준비(첫 단계)를 빼고 본일만 되풀이
+					local idx = if phaseIndex <= #phases or #phases < 2 then ((phaseIndex - 1) % #phases) + 1
+						else 2 + ((phaseIndex - #phases - 1) % (#phases - 1))
+					local ph = phases[idx]
 					label, kinds = ph[1], ph[2]
 				elseif r.routine == "breakfast" and withKids and k == 2 then
 					label, kinds = "아이들 깨워 밥 먹이기", { "talk", "serve", "wave" }
@@ -415,7 +428,7 @@ function L.detail(rows, p, weekday: number, dayIndex: number?)
 				elseif r.routine == "chores" and hobby.at == "home" and k == 3 then
 					label, kinds, tag = hobby.label, hobby.kinds, "hobby"
 				else
-					local pool = (r.routine == "trade" and L.JOB_TRADE[p.job or ""]) or POOLS[r.routine]
+					local pool = (r.routine == "trade" and ((p.sub and p.sub.trade) or L.JOB_TRADE[p.job or ""])) or POOLS[r.routine]
 					if pool then
 						-- 같은 칸 안에서는 겹치지 않게 차례로 돌린다(시작점만 사람·날마다 다름)
 						local item = pool[((hash(seed, day * 31 + r.t0 * 10) + k) % #pool) + 1]
@@ -439,6 +452,115 @@ function L.detail(rows, p, weekday: number, dayIndex: number?)
 		fillTo(r.t1)
 	end
 	return out
+end
+
+-- ═══════════════════════════════════════════════════════════════════
+-- 7) 세부 직업(마을 발전도에 따라 늘어난다) · 2026-11-29 오너: "직업 다양하게 더 실제 마을 발전도에 따라"
+-- 경제 직업 9가지(고용 인원)는 그대로 두고, 그 안에서 실제로 하는 일을 나눈다.
+-- lvl = 항구 발전 단계(1 촌락 ~ 5 대도시). 단계가 오를수록 빵집·대장간에서 은행가·인쇄공·지도 제작자까지 생긴다.
+-- 각 세부 직업: 이름, 최소 단계, 일 순서(phases), 오후 장터 일(trade)
+-- ═══════════════════════════════════════════════════════════════════
+local function ph(...) return { ... } end
+L.SUBJOBS = {
+	merchant = {
+		{ id = "grocer", name = "잡화상", lvl = 1, phases = ph({ "가게 문 열기", { "sweep" } }, { "물건 진열", { "stack", "pack" } }, { "재고 세기", { "count", "ledger" } }) },
+		{ id = "baker", name = "빵 굽는 사람", lvl = 1, phases = ph({ "반죽하기", { "knead" } }, { "화덕 불 지피기", { "warm", "lift" } }, { "빵 굽기", { "stir", "wipe_brow" } }, { "빵 진열", { "stack", "serve" } }), trade = ph({ "빵 팔기", { "offer", "serve" } }, { "갓 구운 빵 권하기", { "offer", "wave" } }) },
+		{ id = "butcher", name = "푸줏간 주인", lvl = 2, phases = ph({ "고기 손질", { "carve", "sharpen" } }, { "무게 달기", { "weigh" } }, { "소금 절이기", { "pack", "stack" } }), trade = ph({ "고기 팔기", { "offer", "weigh" } }, { "흥정", { "bargain" } }) },
+		{ id = "innkeeper", name = "여관 주인", lvl = 2, phases = ph({ "방 청소", { "sweep", "scrub" } }, { "침구 개기", { "fold" } }, { "수프 끓이기", { "stir", "taste" } }), trade = ph({ "손님 맞기", { "wave", "guide" } }, { "음식 나르기", { "serve", "carry" } }) },
+		{ id = "spice", name = "향신료 상인", lvl = 3, phases = ph({ "향신료 고르기", { "sort_crop", "inspect" } }, { "작은 저울로 달기", { "weigh" } }, { "자루 봉하기", { "seal", "pack" } }) },
+		{ id = "cloth", name = "옷감 상인", lvl = 3, phases = ph({ "옷감 펼치기", { "fold", "measure" } }, { "자로 재기", { "measure" } }, { "장부 쓰기", { "ledger" } }) },
+		{ id = "banker", name = "은행가", lvl = 4, phases = ph({ "금고 열기", { "count" } }, { "환어음 쓰기", { "write", "seal" } }, { "이자 계산", { "ledger", "count" } }), trade = ph({ "대출 상담", { "listen", "write" } }, { "환전", { "count", "offer" } }) },
+		{ id = "jeweler", name = "보석상", lvl = 5, phases = ph({ "보석 감정", { "inspect", "polish" } }, { "반지 다듬기", { "polish" } }, { "진열장 닦기", { "scrub" } }) },
+	},
+	craftsman = {
+		{ id = "carpenter", name = "목수", lvl = 1, phases = ph({ "치수 재기", { "measure" } }, { "톱질", { "saw" } }, { "대패질", { "plane_wood" } }, { "못 박기", { "hammer" } }) },
+		{ id = "smith", name = "대장장이", lvl = 1, phases = ph({ "풀무질", { "warm", "lift" } }, { "쇠 달구기", { "forge" } }, { "망치질", { "hammer", "forge" } }, { "날 세우기", { "sharpen" } }) },
+		{ id = "potter", name = "옹기장이", lvl = 2, phases = ph({ "흙 반죽", { "knead" } }, { "물레 돌리기", { "carve", "polish" } }, { "가마 넣기", { "lift", "stack" } }) },
+		{ id = "weaver", name = "베 짜는 사람", lvl = 2, phases = ph({ "실 감기", { "knit" } }, { "베 짜기", { "sew", "knit" } }, { "천 개기", { "fold" } }) },
+		{ id = "cooper", name = "통 메우는 사람", lvl = 2, phases = ph({ "나무판 깎기", { "carve", "plane_wood" } }, { "쇠테 두르기", { "hammer" } }, { "새는지 보기", { "inspect", "water" } }) },
+		{ id = "tailor", name = "재단사", lvl = 3, phases = ph({ "몸 치수 재기", { "measure" } }, { "옷감 자르기", { "measure", "fold" } }, { "바느질", { "sew" } }) },
+		{ id = "cobbler", name = "갖바치", lvl = 3, phases = ph({ "가죽 자르기", { "carve" } }, { "구두 깁기", { "sew", "hammer" } }, { "광내기", { "polish" } }) },
+		{ id = "glass", name = "유리공", lvl = 4, phases = ph({ "가마 불 보기", { "warm", "inspect" } }, { "유리 불기", { "forge", "polish" } }, { "식히기", { "stack", "wipe_brow" } }) },
+		{ id = "printer", name = "인쇄공", lvl = 5, phases = ph({ "활자 고르기", { "sort_crop", "inspect" } }, { "판 짜기", { "measure", "hammer" } }, { "찍어 내기", { "lift", "stack" } }, { "교정 보기", { "read" } }) },
+		{ id = "clock", name = "시계공", lvl = 5, phases = ph({ "톱니 깎기", { "carve", "polish" } }, { "태엽 맞추기", { "inspect", "measure" } }, { "시계 닦기", { "polish" } }) },
+	},
+	farmer = {
+		{ id = "farmer", name = "농부", lvl = 1, phases = ph({ "밭 갈기", { "hoe" } }, { "씨 뿌리기", { "sow" } }, { "김매기", { "weed" } }, { "거두기", { "harvest" } }) },
+		{ id = "shepherd", name = "목동", lvl = 1, phases = ph({ "양 몰기", { "patrol", "point" } }, { "양젖 짜기", { "milk" } }, { "털 깎기", { "sharpen", "sort_crop" } }) },
+		{ id = "miller", name = "방앗간 주인", lvl = 2, phases = ph({ "곡식 붓기", { "lift", "carry" } }, { "맷돌 보기", { "inspect", "wipe_brow" } }, { "가루 자루 담기", { "pack", "stack" } }) },
+		{ id = "beekeeper", name = "벌치기", lvl = 2, phases = ph({ "벌통 열기", { "inspect", "stoop" } }, { "꿀 따기", { "harvest", "taste" } }, { "꿀 병 담기", { "pack" } }) },
+		{ id = "vintner", name = "포도원 주인", lvl = 3, phases = ph({ "포도 따기", { "harvest" } }, { "포도 밟기", { "dance", "wipe_brow" } }, { "통 채우기", { "lift", "stack" } }) },
+		{ id = "gardener", name = "약초 재배꾼", lvl = 3, phases = ph({ "약초 심기", { "plant" } }, { "물 주기", { "water" } }, { "말리기", { "sort_crop", "stack" } }) },
+	},
+	fisher = {
+		{ id = "fisher", name = "어부", lvl = 1, phases = ph({ "그물 펼치기", { "net" } }, { "낚시", { "fish", "reel" } }, { "그물 걷기", { "reel", "net" } }, { "그물 깁기", { "mend_net" } }) },
+		{ id = "oyster", name = "굴 따는 사람", lvl = 2, phases = ph({ "갯벌 걷기", { "stoop", "look" } }, { "굴 따기", { "harvest", "stoop" } }, { "바구니 씻기", { "scrub" } }) },
+		{ id = "netmaker", name = "그물 짜는 사람", lvl = 2, phases = ph({ "실 꼬기", { "knot" } }, { "그물 짜기", { "mend_net", "knit" } }, { "그물 말리기", { "net", "stack" } }) },
+		{ id = "salter", name = "생선 염장꾼", lvl = 3, phases = ph({ "생선 손질", { "carve", "weigh" } }, { "소금 뿌리기", { "sow", "pack" } }, { "통에 쌓기", { "stack" } }) },
+	},
+	sailor = {
+		{ id = "deckhand", name = "갑판원", lvl = 1, phases = ph({ "갑판 닦기", { "scrub_deck", "scrub" } }, { "돛줄 매듭", { "knot", "haul_rope" } }, { "짐 싣기", { "lift", "carry" } }) },
+		{ id = "ropemaker", name = "밧줄 꼬는 사람", lvl = 2, phases = ph({ "삼 풀기", { "sort_crop" } }, { "밧줄 꼬기", { "haul_rope", "knot" } }, { "밧줄 감기", { "haul_rope" } }) },
+		{ id = "shipwright", name = "배 목수", lvl = 2, phases = ph({ "선체 판자 대기", { "saw", "hammer" } }, { "틈 메우기", { "repair", "scrub" } }, { "돛대 세우기", { "lift", "haul_rope" } }) },
+		{ id = "navigator", name = "항해사", lvl = 3, phases = ph({ "해도 펼치기", { "chart" } }, { "나침반 보기", { "check_compass" } }, { "별 기록", { "write", "scan_horizon" } }) },
+		{ id = "sailmaker", name = "돛 깁는 사람", lvl = 3, phases = ph({ "돛천 펼치기", { "fold", "measure" } }, { "돛 깁기", { "sew" } }, { "돛 개기", { "fold" } }) },
+		{ id = "cartographer", name = "지도 제작자", lvl = 4, phases = ph({ "해안선 그리기", { "write", "chart" } }, { "측량", { "measure", "scan_horizon" } }, { "지도 베끼기", { "write" } }), trade = ph({ "지도 팔기", { "offer", "point" } }, { "항로 알려 주기", { "guide", "point" } }) },
+	},
+	laborer = {
+		{ id = "porter", name = "짐꾼", lvl = 1, phases = ph({ "짐 내리기", { "unload", "lift" } }, { "상자 나르기", { "carry" } }, { "창고 쌓기", { "stack" } }) },
+		{ id = "water", name = "물장수", lvl = 1, phases = ph({ "우물 물 긷기", { "lift", "water" } }, { "물통 나르기", { "carry" } }, { "집집마다 물 붓기", { "serve", "water" } }) },
+		{ id = "washer", name = "빨래꾼", lvl = 2, phases = ph({ "빨래 비비기", { "scrub" } }, { "헹구기", { "water", "scrub" } }, { "널기", { "fold", "lift" } }) },
+		{ id = "mason", name = "석공", lvl = 2, phases = ph({ "돌 다듬기", { "hammer", "carve" } }, { "돌 쌓기", { "lift", "stack" } }, { "회반죽 바르기", { "stir", "scrub" } }) },
+		{ id = "carter", name = "수레꾼", lvl = 3, phases = ph({ "수레 싣기", { "lift", "stack" } }, { "수레 끌기", { "push_cart" } }, { "바퀴 고치기", { "repair" } }) },
+		{ id = "lamplighter", name = "등불지기", lvl = 4, phases = ph({ "기름 채우기", { "pack", "inspect" } }, { "등불 닦기", { "polish" } }, { "심지 다듬기", { "repair" } }) },
+	},
+	guard = {
+		{ id = "watchman", name = "파수꾼", lvl = 1, phases = ph({ "망루 감시", { "watch", "scan_horizon" } }, { "골목 순찰", { "patrol" } }, { "종 치기", { "bell" } }) },
+		{ id = "gatekeeper", name = "성문지기", lvl = 2, phases = ph({ "성문 열기", { "lock_gate" } }, { "통행인 검문", { "inspect", "salute" } }, { "통행세 받기", { "receive", "count" } }) },
+		{ id = "musketeer", name = "총병", lvl = 3, phases = ph({ "총 손질", { "polish", "sharpen" } }, { "제식 훈련", { "drill" } }, { "점호", { "roll_call", "salute" } }) },
+		{ id = "officer", name = "수비대 장교", lvl = 4, phases = ph({ "명령서 읽기", { "read" } }, { "병사 점호", { "roll_call" } }, { "훈련 지휘", { "drill", "point" } }) },
+	},
+	official = {
+		{ id = "clerk", name = "서기", lvl = 1, phases = ph({ "서류 받기", { "receive" } }, { "베껴 쓰기", { "write" } }, { "도장 찍기", { "seal" } }) },
+		{ id = "tax", name = "세리", lvl = 2, phases = ph({ "세금 장부", { "ledger" } }, { "동전 세기", { "count" } }, { "영수증 쓰기", { "write", "seal" } }) },
+		{ id = "harbor", name = "항만 관리", lvl = 2, phases = ph({ "입항 기록", { "write", "scan_horizon" } }, { "화물 검사", { "inspect", "weigh" } }, { "정박료 계산", { "count", "ledger" } }) },
+		{ id = "notary", name = "공증인", lvl = 3, phases = ph({ "계약서 읽기", { "read" } }, { "증인 서명 받기", { "listen", "write" } }, { "봉인", { "seal" } }) },
+		{ id = "judge", name = "판관", lvl = 5, phases = ph({ "소송 서류 보기", { "read" } }, { "양쪽 말 듣기", { "listen", "nod" } }, { "판결문 쓰기", { "write", "seal" } }) },
+	},
+	clergy = {
+		{ id = "priest", name = "사제", lvl = 1, phases = ph({ "아침 기도", { "pray", "kneel" } }, { "종 치기", { "bell" } }, { "축복", { "bless" } }) },
+		{ id = "teacher", name = "훈장", lvl = 2, phases = ph({ "아이들 맞기", { "wave", "guide" } }, { "글 가르치기", { "teach", "write" } }, { "숙제 보기", { "read", "nod" } }), trade = ph({ "아이들 데리고 산책", { "guide", "point" } }, { "부모와 이야기", { "talk", "listen" } }) },
+		{ id = "healer", name = "의원", lvl = 3, phases = ph({ "약초 빻기", { "stir", "knead" } }, { "환자 진맥", { "inspect", "listen" } }, { "약 짓기", { "weigh", "pack" } }), trade = ph({ "왕진", { "guide", "inspect" } }, { "약 나눠 주기", { "serve", "offer" } }) },
+		{ id = "apothecary", name = "약재상", lvl = 3, phases = ph({ "약재 고르기", { "sort_crop", "inspect" } }, { "약 달이기", { "stir", "taste" } }, { "약병 진열", { "stack" } }) },
+		{ id = "scholar", name = "학자", lvl = 4, phases = ph({ "옛 책 읽기", { "read" } }, { "필사", { "write" } }, { "별 관측 기록", { "scan_horizon", "write" } }) },
+		{ id = "painter", name = "화가", lvl = 5, phases = ph({ "물감 개기", { "stir" } }, { "스케치", { "write", "inspect" } }, { "색칠", { "polish", "write" } }) },
+		{ id = "musician", name = "악사", lvl = 4, phases = ph({ "악기 조율", { "inspect", "listen" } }, { "연습", { "clap", "dance" } }), trade = ph({ "장터 연주", { "clap", "cheer", "dance" } }, { "노래 부르기", { "cheer", "wave" } }) },
+	},
+}
+-- 단계에서 열린 세부 직업 중 하나(씨앗 고정). 단계가 높을수록 고를 수 있는 폭이 넓다.
+function L.subjob(job: string, lvl: number, seed: number)
+	local list = L.SUBJOBS[job]
+	if not list then return nil end
+	local open = {}
+	for _, sj in list do
+		if sj.lvl <= lvl then table.insert(open, sj) end
+	end
+	if #open == 0 then return list[1] end
+	-- 새로 열린 직업이 먼저 보이도록 높은 단계 직업에 무게를 조금 더 준다
+	local weighted = {}
+	for _, sj in open do
+		for _ = 1, (if sj.lvl >= lvl - 1 then 2 else 1) do table.insert(weighted, sj) end
+	end
+	return weighted[(seed // 19) % #weighted + 1]
+end
+function L.subjobCount(lvl: number): number
+	local n = 0
+	for _, list in L.SUBJOBS do
+		for _, sj in list do
+			if sj.lvl <= lvl then n += 1 end
+		end
+	end
+	return n
 end
 
 -- 그날 사건: 아픈 날·생일·품삯 날(같은 사람·같은 날이면 늘 같다)
