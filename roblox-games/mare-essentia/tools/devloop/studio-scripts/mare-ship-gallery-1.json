@@ -1,0 +1,278 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) pcall(function() RS:UnbindFromRenderStep('FcCam') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+2,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local t=os.clock() while not RS:GetAttribute('MareAssetsSettled') and os.clock()-t<40 do task.wait(1) end local g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Naval') local n=0 for _,m in ipairs(g and g:GetChildren() or {}) do if string.sub(m.Name,-3)=='-v5' then n+=1 end end return 'ASSETS settled='..tostring(RS:GetAttribute('MareAssetsSettled'))..' navalV5='..n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ships(60) end) return if ok then r else 'SHIPS error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('astheria_flagship-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_astheria_flagship",
+  "expect": "'astheria_flagship' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('atlantic_brigantine-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_atlantic_brigantine",
+  "expect": "'atlantic_brigantine' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('atlantis_carrier-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_atlantis_carrier",
+  "expect": "'atlantis_carrier' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('baghlah-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_baghlah",
+  "expect": "'baghlah' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('bermuda_sloop-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_bermuda_sloop",
+  "expect": "'bermuda_sloop' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('caravel-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_caravel",
+  "expect": "'caravel' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('carrack-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_carrack",
+  "expect": "'carrack' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('chesapeake_schooner-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_chesapeake_schooner",
+  "expect": "'chesapeake_schooner' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('chola_warship-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_chola_warship",
+  "expect": "'chola_warship' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('cog-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_cog",
+  "expect": "'cog' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('coracora-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_coracora",
+  "expect": "'coracora' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('dhow-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_dhow",
+  "expect": "'dhow' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('flying_dutchman-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_flying_dutchman",
+  "expect": "'flying_dutchman' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('galleon-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_galleon",
+  "expect": "'galleon' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('geobukseon-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_geobukseon",
+  "expect": "'geobukseon' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('javanese_jong-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_javanese_jong",
+  "expect": "'javanese_jong' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('kobaya-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_kobaya",
+  "expect": "'kobaya' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('lemuria_scout-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_lemuria_scout",
+  "expect": "'lemuria_scout' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local s=workspace:FindFirstChild('MareShipStage') if s then s:Destroy() end workspace:SetAttribute('ShotCF',nil) return 'stage cleared'"
+ }
+]
