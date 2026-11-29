@@ -1927,7 +1927,6 @@ local NIGHT_DUTY = { "patrol", "scan", "watch", "scan_horizon", "look", "warm" }
 local NIGHT_REST = { "yawn", "warm", "lean", "look" }
 local EVENING_REST = { "yawn", "warm", "lean" }
 local IDLE_POOL = { "talk", "lean", "point", "wave", "write", "inspect", "count", "stretch", "drink", "listen", "salute", "gossip", "warm", "yawn", "clap", "cheer", "scan" } -- 멈춰 선 주민이 상황과 시간에 따라 다른 동작을 한다
-local stallSpots = {}
 -- [경제 건축 연출] 현재 세션의 항구별 장식 단계만 기억한다. 게임 저장·서버 경제에는 쓰지 않는다.
 local lastDecorationGrowth = {}
 -- [시설 자동 증축] 실제 경제 건축 단계만 항구별 세션에 기억한다. 저장·구매 로직과 무관하다.
@@ -3218,10 +3217,34 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			stay(Vector3.new(44, 2.4, -4.5), Vector3.new(44, 2.4, -20), "fish", { role = "Rogue", female = true })
 		end
 	end
-	-- 장사: 가판대 뒤에서 손님을 부르는 상인 (가판대가 선 만큼)
-	for i, spot in stallSpots do
-		local back = Vector3.new(spot.X, 0, spot.Z + (if spot.Z > 0 then 3.4 else -3.4))
-		stay(back, spot, "stall", { role = "Rogue", female = i % 2 == 0 })
+	-- 장사: 해당 장면의 실제 가판대가 선 만큼 기존 상인 모션을 갱신한다.
+	do
+		local vendors = {}
+		local previousSettled
+		info.refreshMarketVendors = function()
+			local spots = info.marketStallSpots or {}
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			for i, model in vendors do
+				if not spots[i] then
+					if model then
+						for index = #walkers, 1, -1 do
+							if walkers[index].model == model then table.remove(walkers, index) end
+						end
+						model:Destroy()
+					end
+					vendors[i] = nil
+				end
+			end
+			for i = 1, 6 do
+				local spot = spots[i]
+				if spot and (vendors[i] == nil or (vendors[i] == false and settled and previousSettled == false)) then
+					local back = Vector3.new(spot.X, 0, spot.Z + (if spot.Z > 0 then 3.4 else -3.4))
+					vendors[i] = stay(back, spot, "stall", { role = "Rogue", female = i % 2 == 0 }) or false
+				end
+			end
+			previousSettled = settled
+		end
+		info.refreshMarketVendors()
 	end
 	-- 이야기: 둘이 마주 서서 이야기하는 이웃 (2단계부터)
 	if lvl >= 2 then
@@ -6643,20 +6666,72 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 	end
 	local extraStalls = { Vector3.new(-44, 0, 13), Vector3.new(-44, 0, -13), Vector3.new(-70, 0, 13), Vector3.new(-70, 0, -13), Vector3.new(-94, 0, -13), Vector3.new(-94, 0, 13) }
-	local stallMax = if lvl <= 1 then 2 elseif lvl == 2 then 4 else #extraStalls
-	if info.sim and info.sim.buildings then
-		stallMax = math.clamp(math.floor(1 + math.sqrt(math.max(0, info.sim.buildings.market or 0))), 1, #extraStalls)
-	end
-	table.clear(stallSpots)
-	for i, spot in extraStalls do
-		if i > stallMax then break end
-		table.insert(stallSpots, spot)
-		importedModel(folder, "Town", if i % 2 == 0 then "stall-red" else "stall-green", spot, 6.5, false)
-		for k = 1, 4 do
-			local good = made[(i + k) % math.max(1, #made) + 1] or "cheese"
-			local mesh = GOOD_MESH[good]
-			importedModel(folder, mesh[1], mesh[2], spot + Vector3.new((k - 2.5) * 1.7, 2.5, 0), goodSize(good, 1.8), false, mesh[3])
+	-- 기존 길가 가판대·지역 상품의 고정 슬롯을 유지한다.
+	do
+		local stallSlots = {}
+		local previousSettled
+		local stallSpots = {}
+		info.marketStallSpots = stallSpots
+		info.refreshMarketStalls = function(nextSim)
+			local stallMax = if lvl <= 1 then 2 elseif lvl == 2 then 4 else #extraStalls
+			if nextSim and nextSim.buildings then
+				stallMax = math.clamp(math.floor(1 + math.sqrt(math.max(0, nextSim.buildings.market or 0))), 1, #extraStalls)
+			end
+			local live = folder:GetAttribute("PortSceneActive") == true
+			local character = if live and Players.LocalPlayer then Players.LocalPlayer.Character else nil
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			local changed, deferred = false, 0
+			for i, spot in extraStalls do
+				local slot = stallSlots[i]
+				local near = live and (not root or (math.abs(root.Position.X - spot.X) < 12
+					and math.abs(root.Position.Z - spot.Z) < 12))
+				if i > stallMax then
+					if slot then
+						if near then deferred += 1
+						else
+							for _, node in slot do node:Destroy() end
+							stallSlots[i], stallSpots[i] = nil, nil
+							changed = true
+						end
+					elseif slot == false then stallSlots[i] = nil end
+				elseif slot == nil or (slot == false and settled and previousSettled == false) then
+					if near then deferred += 1
+					else
+						local staged = Instance.new("Model")
+						staged.Name = "PortScene"
+						local stall = importedModel(staged, "Town", if i % 2 == 0 then "stall-red" else "stall-green", spot, 6.5, false)
+						if stall then
+							for k = 1, 4 do
+								local good = made[(i + k) % math.max(1, #made) + 1] or "cheese"
+								local mesh = GOOD_MESH[good]
+								if mesh then
+									importedModel(staged, mesh[1], mesh[2], spot + Vector3.new((k - 2.5) * 1.7, 2.5, 0), goodSize(good, 1.8), false, mesh[3])
+								end
+							end
+							-- 모델 준비 중 접근한 경우에도 기존 장면은 변경하지 않는다.
+							if live and (not root.Parent or (math.abs(root.Position.X - spot.X) < 12
+								and math.abs(root.Position.Z - spot.Z) < 12)) then
+								deferred += 1
+							else
+								local nodes = staged:GetChildren()
+								for _, node in nodes do node.Parent = folder end
+								stallSlots[i], stallSpots[i] = nodes, spot
+								changed = true
+							end
+						else stallSlots[i] = false end
+						staged:Destroy()
+					end
+				end
+			end
+			previousSettled = settled
+			local visible = 0
+			for _ in stallSpots do visible += 1 end
+			folder:SetAttribute("RoadsideMarketStalls", visible)
+			folder:SetAttribute("RoadsideMarketDeferred", deferred)
+			if changed then folder:SetAttribute("PortWeatherInput", nil) end
 		end
+		info.refreshMarketStalls(info.sim)
 	end
 
 	-- 3) 항구별 항만 단계: 실물 메시 잔교·정박선·하역시설을 발전도/실제 투자량에 맞춰 성장시킨다.
@@ -11338,6 +11413,8 @@ function PortScene.build(info, onFacility)
 	controls.refreshShipyard = info.refreshShipyard
 	controls.refreshCivicSites = info.refreshCivicSites
 	controls.refreshHousing = info.refreshHousing
+	controls.refreshMarketStalls = info.refreshMarketStalls
+	controls.refreshMarketVendors = info.refreshMarketVendors
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
