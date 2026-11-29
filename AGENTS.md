@@ -132,6 +132,12 @@
 - **렉·행동:** `DevChecks.crowd()`(몹·배 수와 부품, Studio 는 화면 속도 기록만), `DevChecks.mobTrace(초)`(대기·순찰·추적·공격·도망·쓰러짐 순서, 경고: 멈춤·왔다갔다).
 - **표·자동:** `tools/devloop/ship_mob_table.py <REPORT.md|실행번호>` → 배·몹 점검표. `_map.json`: Ships/NavalBattle/Bosses/Combat/AssetLoader 바뀌면 배 사진첩, FieldScene/FieldMotion/CommonMotion/Pose/ActionCombat 바뀌면 몹 검사가 자동 선택(merge_train `--studio`).
 
+## 바이브 엔진 v9 — 실제로 돌아가게 (2026-11-29 오너: "실제 바이브 엔진이어야 한다" · "게속 업데이트 너 아이디어 적용")
+이번 판에서 실제로 막혔던 곳을 고쳤다.
+- **qa 새 실패 가르기:** `qa_new_failures.py` 가 KNOWN 에 없는 실패를 origin/main 임시 작업 폴더에서 다시 돌려 "본판에서도 실패(내 탓 아님)"을 따로 보인다(`--no-main` 으로 끔). vibe_check 도 이걸 쓴다.
+- **합치기:** `merge_train.py` 는 방금 올린 직후의 옛 '충돌' 상태를 두 번 더 확인한 뒤에만 건너뛰고(실제로 v8 이 헛충돌로 건너뛰어짐), 검사가 떨어지면 떨어진 단계·끝쪽 오류 줄을 바로 찍는다.
+- **Studio 우편함:** `studio_queue.py --drain` 은 잠금으로 한 번에 하나만 돈다(둘이 돌면 같은 Studio 자리를 두고 서로 취소됨). 도는 중 새로 들어온 것도 이어서 처리. 보고서에 SHIPS·RIGS·MOBTRACE·MODELS 줄이 있으면 배·몹·모델 점검표를 자동으로 만들어 묶음 댓글에 붙인다.
+
 ## 한방패치
 
 중앙정책 fixedAutonomousDevelopmentOperatingContract.ownerRequestedVibeOneShotPatch를 따른다.

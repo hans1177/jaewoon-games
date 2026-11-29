@@ -1,0 +1,28 @@
+// [바이브 엔진 v9] 실제로 돌아가는 엔진 — 이번 판에서 막혔던 곳을 고침 (2026-11-29 오너: "게속 업데이트 너 아이디어 적용")
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const rd = (p) => fs.readFileSync(p, 'utf8');
+
+test('새 qa 실패는 본판에서도 실패하는지 바로 가른다', () => {
+  const s = rd('tools/devloop/qa_new_failures.py');
+  assert.match(s, /def fails_on_main\(globs, names\)/);
+  assert.match(s, /본판에서도 실패\(내 탓 아님\)/);
+  assert.match(s, /"--no-main"/);
+});
+
+test('합치기: 옛 충돌 상태 다시 확인 · 실패 이유 바로 보기', () => {
+  const s = rd('tools/devloop/merge_train.py');
+  assert.match(s, /dirty_seen\.get\(n, 0\) < 2/);
+  assert.match(s, /def failure_reason\(repo, sha, names\)/);
+  assert.match(s, /36;1m/); // 스크립트 본문 줄은 오류로 세지 않음
+});
+
+test('Studio 우편함: 처리 하나만 · 새로 들어온 것 이어서 · 배·몹·모델 표 자동', () => {
+  const s = rd('tools/devloop/studio_queue.py');
+  assert.match(s, /fcntl\.flock\(lock, fcntl\.LOCK_EX \| fcntl\.LOCK_NB\)/);
+  assert.match(s, /while rounds < 5:/);
+  assert.match(s, /def auto_tables\(md, out\)/);
+  assert.match(s, /ship_mob_table\.py/);
+  assert.match(s, /model_table\.py/);
+});
