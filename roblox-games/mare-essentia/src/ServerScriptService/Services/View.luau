@@ -1224,6 +1224,16 @@ return function(D, S)
 			})
 		end
 		view.companions = { max = D.Specialties.slotsFor(def.class), list = {}, stations = {} }
+		-- 실제 동료 보정과 직책 변경 예상값만 전달한다. 저장 또는 실제 배치는 변경하지 않는다.
+		view.companions.fleetPassive = S.Perk.fleetPassive(state)
+		view.companions.stationPreviews = {}
+		for _, id in state.companions do
+			local previews = {}
+			for _, st in D.Specialties.Stations do
+				previews[st.id] = S.Perk.stationPreview(state, id, st.id)
+			end
+			view.companions.stationPreviews[id] = previews
+		end
 		do
 			local vs, vc = S.Perk.vacancy(state)
 			view.companions.vacancy = { speed = vs, cannon = vc }
