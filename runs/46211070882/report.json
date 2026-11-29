@@ -1,0 +1,109 @@
+{
+ "sourceRevision": "81694d0fcb8a75e33ee5909c04e53ece9268cfb0",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true comp=true portrait=true dialogsLeft=0\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "NEXTSTEP vis=false pos=-210,-58 size=420x46 vp=1049x380\ntext"
+  },
+  {
+   "step": 7,
+   "capture": "nextstep_top",
+   "files": 1
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "NEXTSTEP vis=false pos=-210,-58 size=420x46 vp=1049x380\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "nextstep_top_b",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35004
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 2903
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 8158
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 3007
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 4009
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 3004
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 717
+  },
+  {
+   "step": 7,
+   "type": "capture",
+   "elapsedMs": 3001
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 2503
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 137
+  },
+  {
+   "step": 10,
+   "type": "capture",
+   "elapsedMs": 1740
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 11,
+  "completedSteps": 11,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 2,
+  "capturedFrames": 2,
+  "abortedEarly": false
+ }
+}

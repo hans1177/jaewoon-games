@@ -1,0 +1,151 @@
+{
+  "runId": "46211070882",
+  "kind": "studio",
+  "portBatch": null,
+  "sourceRevision": "81694d0fcb8a75e33ee5909c04e53ece9268cfb0",
+  "result": "PASS",
+  "captureArtifact": {
+    "name": "studio-frames-46211070882",
+    "retentionDays": 1,
+    "runId": "46211070882"
+  },
+  "failureStage": null,
+  "failureSignature": null,
+  "summary": {
+    "plannedSteps": 11,
+    "completedSteps": 11,
+    "plannedClicks": 0,
+    "successfulClicks": 0,
+    "skippedOptionalClicks": 0,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
+    "abortedEarly": false
+  },
+  "errors": [],
+  "audits": {
+    "models": "NOT_RUN",
+    "registered": "NOT_RUN",
+    "features": "NOT_RUN",
+    "registry": "NOT_RUN"
+  },
+  "steps": [
+    {
+      "step": 0,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 1,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 2,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 3,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "capture",
+      "name": "nextstep_top",
+      "status": "PASS",
+      "screenshots": [
+        "nextstep_top-0.jpg"
+      ]
+    },
+    {
+      "step": 8,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "capture",
+      "name": "nextstep_top_b",
+      "status": "PASS",
+      "screenshots": [
+        "nextstep_top_b-0.jpg"
+      ]
+    }
+  ],
+  "screenshotComparison": [
+    {
+      "name": "nextstep_top-0.jpg",
+      "sha256": "0205fd4ec916ee4a06ee5b9a1edaf7b33bcdcf3548f33859a02470b3ea28f9c1",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46211070882"
+    },
+    {
+      "name": "nextstep_top_b-0.jpg",
+      "sha256": "a1ec694389d858cf8e02d591a02e6412145e096da225bfd2b1c675e0f7c7d56d",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46211070882"
+    }
+  ],
+  "screenshotFrameAudit": {
+    "checked": 2,
+    "invalid": 0,
+    "images": [
+      {
+        "name": "nextstep_top-0.jpg",
+        "bytes": 251110,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "nextstep_top_b-0.jpg",
+        "bytes": 251459,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      }
+    ],
+    "meaning": "Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review"
+  },
+  "comparisonMeaning": "SHA256 byte equality only; not visual quality evidence",
+  "previousRunId": "46207967045"
+}
