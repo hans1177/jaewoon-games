@@ -9838,6 +9838,7 @@ end
 
 function RENDERERS.explore()
 	H.walletBar(if H.exploreScholarView then "tavern" else "battle")
+	if not H.exploreScholarView then -- 탐험 통계는 지상 탐험 메뉴에만 표시한다
 	local availableSites, pendingSites, remain = 0, 0, 0
 	for _, site in (view.sites or {}) do
 		if site.unlocked and site.left > 0 then availableSites += 1
@@ -9849,7 +9850,6 @@ function RENDERERS.explore()
 		{ "잠긴 지점", tostring(pendingSites) .. "곳", tone = "key" },
 		{ "남은 기회", tostring(remain), tone = "key" },
 	})
-	if not H.exploreScholarView then -- 서재의 보고 탭에서는 탐험 지점을 보이지 않는다
 	add(function() return mkHeader(content, "탐험 지점") end)
 	if #view.sites == 0 then
 		add(function() return mkLabel(content, "이 항구 근처에는 탐험 지점이 없어요.", 13, COLORS.muted, false) end)
@@ -10017,6 +10017,18 @@ function RENDERERS.explore()
 	end
 	-- 학자 방문·지식 보고·학회 발표는 서재(보고 탭)에서만 한다. 전투 본부의 탐험 탭은 여기서 끝난다.
 	if not H.exploreScholarView then return end
+	-- [지식 보고 장부] 탐험 통계 대신 현재 실제 학자·보고 기회를 먼저 표시한다.
+	local readyScholars, reportable, metScholars = 0, 0, 0
+	for _, sc in (view.scholars or {}) do
+		if sc.status == "ready" then readyScholars += 1 end
+		if sc.status == "met" then metScholars += 1 end
+		reportable += math.max(0, sc.reportable or 0)
+	end
+	H.statStrip({
+		{ "방문 가능 학자", tostring(readyScholars) .. "명", tone = "good" },
+		{ "보고 가능 건수", tostring(reportable) .. "건", tone = "key" },
+		{ "만난 학자", tostring(metScholars) .. "명", tone = "key" },
+	})
 	-- 연구 논문: 관찰 노트 -> 초안 -> 학회 발표 -> 출판 (플레이어도 학자처럼 단계별로 올라간다)
 	if view.chron then
 		local ch = view.chron
@@ -10059,6 +10071,7 @@ function RENDERERS.explore()
 				tile.btn, tile.color, tile.enabled = "방문", COLORS.gold, sc.status == "ready"
 				tile.onClick = function() call("Visit", { scholarId = sc.id }) end
 				local rep = sc.reportable or 0
+				tile.sub = sub .. " · 보고 " .. tostring(rep) .. "건"
 				tile.btn2 = { text = if rep > 0 then string.format("보고 (%d)", rep) else "보고", color = COLORS.green, enabled = rep > 0,
 					onClick = function() call("ReportKnowledge", { scholarId = sc.id }) end }
 				table.insert(tiles, tile)
