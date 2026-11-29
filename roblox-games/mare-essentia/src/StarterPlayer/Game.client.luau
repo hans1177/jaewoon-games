@@ -7297,13 +7297,13 @@ function RENDERERS.crew()
 			end
 			if fit and fit ~= nxt then
 				table.insert(btns, { text = "추천 " .. fit.name, color = COLORS.green or COLORS.blue, onClick = function()
-					call("Station", { companionId = fit.id, station = st.id })
+					H.openCabin(fit.id, st.id)
 				end })
 			end
 			if nxt then
 				table.insert(btns, { text = "▶ " .. nxt.name, color = COLORS.blue, onClick = function()
 					H.stationPick[st.id] = idx
-					call("Station", { companionId = nxt.id, station = st.id })
+					H.openCabin(nxt.id, st.id)
 				end })
 			end
 			local row = mkRow(content, st.name .. " · " .. seatText, st.summary .. "\n" .. (if st.seatId then (if st.matched then "직책 효과 ×1.2" else "직책 효과 ×0.6") else "배치할 동료 선택"), btns, 98)
@@ -21191,7 +21191,7 @@ end)
 
 -- ───── 선장실(내 배) 확대 화면: 동료 초상화를 끌어다 자리에 앉힌다 ─────
 -- 끌어 놓기가 어려운 기기를 위해 초상을 한 번 누른 뒤 자리를 누르는 방법도 된다. "자동 배치"는 직책에 가장 잘 맞게 한 번에 앉힌다.
-function H.openCabin()
+function H.openCabin(initialMember, initialStation)
 	if H.cabinGui then
 		H.cabinGui:Destroy()
 		H.cabinGui = nil
@@ -21207,8 +21207,8 @@ function H.openCabin()
 	root.ScrollBarThickness = 4
 	root.CanvasSize = UDim2.new()
 	root.Parent = g
-	local selected = nil -- 눌러서 고른 동료 id
-	local pendingStation = nil
+	local selected = initialMember -- 눌러서 고른 동료 id
+	local pendingStation = initialStation
 	local drag = nil -- { id, ghost, startPos, moved }
 	local slotFrames = {}
 	local build
@@ -21221,8 +21221,15 @@ function H.openCabin()
 		end
 	end
 	local function place(id, stationId)
-		selected, pendingStation = nil, nil
-		call("Station", { companionId = id, station = stationId })
+		local previews = view and view.companions.stationPreviews
+		if not (previews and previews[id] and previews[id][stationId]) then
+			selected, pendingStation = nil, nil
+			build()
+			return
+		end
+		selected, pendingStation = id, stationId
+		build()
+		root.CanvasPosition = Vector2.new(0, 0)
 	end
 	local function slotAt(pos)
 		for stId, f in slotFrames do
@@ -21328,6 +21335,7 @@ function H.openCabin()
 			end
 		end
 		local selectedMember = selected and members[selected]
+		local preview = selectedMember and pendingStation and v.stationPreviews and v.stationPreviews[selected] and v.stationPreviews[selected][pendingStation]
 
 		-- 윗줄
 		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 58), COLORS.paper)
@@ -21347,10 +21355,80 @@ function H.openCabin()
 		autoBtn.AnchorPoint = Vector2.new(1, 0.5)
 		autoBtn.Position = UDim2.new(1, -86, 0.5, 0)
 
+		-- 실제 서버 집계 및 직책 교환 전후. 별도 스킬 발동이나 저장 변경 없음.
+		local lines = {}
+		for label, value in v.fleetPassive or {} do
+			if math.abs(value) > 0.000001 then table.insert(lines, string.format("%s %+.1f%%", label, value * 100)) end
+		end
+		table.sort(lines)
+		if #lines == 0 then table.insert(lines, "현재 적용 중인 동료 보정 없음") end
+		local changes = {}
+		if preview then
+			for _, change in preview do
+				table.insert(changes, string.format("%s: %+.1f%% → %+.1f%% (%+.1f%%p)", change.label, change.before * 100, change.after * 100, (change.after - change.before) * 100))
+			end
+			if #changes == 0 then table.insert(changes, "함대 전체 수치 변화 없음") end
+		end
+		local lineHeight = if W < 500 then 40 else 28
+		local summaryHeight = 72 + #lines * lineHeight + (if preview then 104 + #changes * lineHeight else 0)
+		local summary = mkBox(root, UDim2.fromOffset(8, 74), UDim2.new(1, -16, 0, summaryHeight), COLORS.leather)
+		summary.Name = "CabinFleetPassive"
+		corner(summary, 8)
+		local y = 6
+		if preview then
+			local target
+			for _, st in v.stations do if st.id == pendingStation then target = st; break end end
+			local title = mkLabel(summary, selectedMember.name .. " → " .. (target and target.name or "") .. " · 변경 전후", 16, COLORS.gold, true)
+			title.Position = UDim2.fromOffset(10, y)
+			title.Size = UDim2.new(1, -20, 0, 44)
+			title.AutomaticSize = Enum.AutomaticSize.None
+			y += 44
+			for _, line in changes do
+				local label = mkLabel(summary, line, 14, COLORS.text, false)
+				label.Position = UDim2.fromOffset(10, y)
+				label.Size = UDim2.new(1, -20, 0, lineHeight)
+				label.AutomaticSize = Enum.AutomaticSize.None
+				label.TextWrapped = true
+				y += lineHeight
+			end
+			local apply = mkButton(summary, "배치 확정", COLORS.green, UDim2.new(0.5, -15, 0, 48), function()
+				local id, stationId = selected, pendingStation
+				selected, pendingStation = nil, nil
+				call("Station", { companionId = id, station = stationId })
+			end, true)
+			apply.Position = UDim2.fromOffset(10, y)
+			local cancel = mkButton(summary, "취소", COLORS.leather, UDim2.new(0.5, -15, 0, 48), function()
+				selected, pendingStation = nil, nil
+				build()
+			end, true)
+			cancel.Position = UDim2.new(0.5, 5, 0, y)
+			y += 60
+		end
+		local summaryTitle = mkLabel(summary, "함대 동료 패시브 · 현재 적용", 16, COLORS.gold, true)
+		summaryTitle.Position = UDim2.fromOffset(10, y)
+		summaryTitle.Size = UDim2.new(1, -20, 0, 24)
+		summaryTitle.AutomaticSize = Enum.AutomaticSize.None
+		y += 24
+		local note = mkLabel(summary, "해전 복구는 승리 후 실제 손실에만 적용 · 장비/선장 효과 제외", 12, COLORS.text, false)
+		note.Position = UDim2.fromOffset(10, y)
+		note.Size = UDim2.new(1, -20, 0, 36)
+		note.AutomaticSize = Enum.AutomaticSize.None
+		note.TextWrapped = true
+		y += 36
+		for _, line in lines do
+			local label = mkLabel(summary, line, 14, COLORS.text, false)
+			label.Position = UDim2.fromOffset(10, y)
+			label.Size = UDim2.new(1, -20, 0, lineHeight)
+			label.AutomaticSize = Enum.AutomaticSize.None
+			label.TextWrapped = true
+			y += lineHeight
+		end
+		local bodyY = 74 + summaryHeight + 8
+
 		-- 왼쪽: 큰 배 그림과 능력
 		local shipW = if wide then 0.42 else 1
 		local shipHeight = if wide then 400 else 330
-		local shipBox = mkBox(root, UDim2.fromOffset(8, 74), if wide then UDim2.new(shipW, -12, 0, shipHeight) else UDim2.new(1, -16, 0, shipHeight), COLORS.leather)
+		local shipBox = mkBox(root, UDim2.fromOffset(8, bodyY), if wide then UDim2.new(shipW, -12, 0, shipHeight) else UDim2.new(1, -16, 0, shipHeight), COLORS.leather)
 		corner(shipBox, 8)
 		local si = SHIP_ICON[sh.id]
 		local px = if wide then 190 else 112
@@ -21390,7 +21468,7 @@ function H.openCabin()
 
 		-- 오른쪽 위: 자리 칸 (2열)
 		local rx = if wide then shipW else 0
-		local rightY = if wide then 74 else 74 + shipHeight + 8
+		local rightY = if wide then bodyY else bodyY + shipHeight + 8
 		local rightPos = if wide then UDim2.new(rx, 4, 0, rightY) else UDim2.fromOffset(8, rightY)
 		local availableWidth = math.max(1, if wide then W * (1 - rx) - 12 else W - 16)
 		local slotColumns = if availableWidth >= 338 then 2 else 1
@@ -21471,7 +21549,7 @@ function H.openCabin()
 		for _, c in v.list do if c.joined then joined += 1 end end
 		local columns = math.max(1, math.floor((availableWidth - 12 + 8) / 150))
 		local listHeight = 48 + math.max(1, math.ceil(joined / columns)) * 182
-		root.CanvasSize = UDim2.fromOffset(0, math.max(listY + listHeight + 8, 74 + shipHeight + 8))
+		root.CanvasSize = UDim2.fromOffset(0, math.max(listY + listHeight + 8, bodyY + shipHeight + 8))
 		local listBox = mkBox(root, if wide then UDim2.new(rx, 4, 0, listY) else UDim2.fromOffset(8, listY), if wide then UDim2.new(1 - rx, -12, 0, listHeight) else UDim2.new(1, -16, 0, listHeight), COLORS.leather)
 		listBox.Name = "CabinCompanionRoster"
 		corner(listBox, 8)
