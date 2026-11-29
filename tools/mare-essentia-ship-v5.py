@@ -870,11 +870,22 @@ class Builder:
     for k in range(7):
      x=-L*.40+k*L*.105
      self.sphere([x,D+B*.48,side*B*.37],[B*.026,B*.043,B*.026],'turquoise',2)
+    if self.refit:
+     # 왕실 천문 기함: 기존 보석열을 감싸는 큰 금장 마름모와 물결 연결대.
+     for k in range(7):
+      x=-L*.40+k*L*.105;z=side*B*.38;y=D+B*.48
+      self.path([[x-L*.028,y,z],[x,y+B*.085,z],[x+L*.028,y,z],[x,y-B*.085,z],[x-L*.028,y,z]],B*.014,'lightgold',8)
+     self.path([[-L*.43,D+B*.37,z],[0,D+B*.33,z],[L*.27,D+B*.37,z]],B*.018,'gold',8)
   elif self.id=='flying_dutchman':
    for side in (-1,1):
     for i in range(9):
      x=-L*.4+i*L*.09
      self.sphere([x,D+B*.21,side*B*.43],[B*.035,B*.07,B*.025],'ghost',2)
+     if self.refit:
+      # 유령선의 낡은 선측 갈비 장식: 녹슨 골조와 창백한 중심부를 구분한다.
+      z=side*B*.445
+      self.path([[x-L*.023,D+B*.10,z],[x-L*.013,D+B*.29,z],[x,D+B*.35,z],[x+L*.013,D+B*.29,z],[x+L*.023,D+B*.10,z]],B*.013,'darkwood',7)
+      self.beam([x-L*.019,D+B*.13,z],[x+L*.019,D+B*.13,z],B*.012,'ghost',7)
   elif self.id=='kobaya':
    # 일본 고바야 전용 낮은 방패판과 선수 중앙 감시기.
    for side in (-1,1):
@@ -902,6 +913,11 @@ class Builder:
   elif self.id=='panokseon':
    for q in np.linspace(-.30,.24,7):
     self.box(q*L,D+B*.48,0,L*.016,B*.20,B*.60,'wood')
+    if self.refit:
+     # 판옥선: 높은 전투 갑판의 가로보 끝과 붉은 난간 지지목을 강조.
+     for side in (-1,1):
+      self.box(q*L,D+B*.49,side*B*.32,L*.022,B*.14,B*.055,'red')
+      self.beam([q*L,D+B*.39,side*B*.30],[q*L+L*.025,D+B*.50,side*B*.32],B*.013,'darkwood',7)
   elif self.id in ('treasure_ship','javanese_jong'):
    # 다층 격벽·중국 보선과 자바 종을 구분하는 선미루·화물용 가로빔.
    for i in range(9):
@@ -915,9 +931,19 @@ class Builder:
    if self.id=='treasure_ship':
     for side in (-1,1):
      self.path([[-L*.42,D+B*.53,side*B*.41],[-L*.32,D+B*.67,side*B*.39],[-L*.18,D+B*.53,side*B*.41]],B*.025,'red',8)
+     if self.refit:
+      # 명나라 보선: 기존 선미루 처마의 이중 곡선과 금장 기둥을 명확히 구분.
+      self.path([[-L*.42,D+B*.48,side*B*.43],[-L*.32,D+B*.59,side*B*.43],[-L*.18,D+B*.48,side*B*.43]],B*.018,'lightgold',8)
+      for q in (-.39,-.32,-.25,-.20):
+       self.beam([L*q,D+B*.26,side*B*.38],[L*q,D+B*.49,side*B*.40],B*.021,'red',8)
    else:
     for x in (-L*.35,-L*.27,-L*.19):
      self.beam([x,D+B*.29,-B*.37],[x,D+B*.29,B*.37],B*.025,'pine',8)
+     if self.refit:
+      # 자바 종: 보선의 금장 대신 두꺼운 목재 적재 프레임과 로프 결구.
+      for side in (-1,1):
+       self.beam([x,D+B*.07,side*B*.34],[x,D+B*.29,side*B*.37],B*.025,'darkwood',8)
+       self.path([[x-L*.012,D+B*.27,side*B*.36],[x,D+B*.31,side*B*.38],[x+L*.012,D+B*.27,side*B*.36]],B*.012,'rope',6)
   elif self.id in ('coracora','prau'):
    for side in (-1,1):
     for i in range(5):
@@ -962,6 +988,11 @@ class Builder:
     for k in range(10):
      q=-.40+k*.08;x,y,z=self.hull_cross(q,4)
      self.sphere([x,y,side*z*1.04],[B*.024,B*.025,B*.016],'lightgold',1)
+     if self.refit:
+      # 무 대륙 항해선: 기존 선측 보석을 청록 상감과 금속 테두리로 확장.
+      zz=side*(z+B*.022)
+      self.path([[x-L*.018,y,zz],[x,y+B*.065,zz],[x+L*.018,y,zz],[x,y-B*.065,zz],[x-L*.018,y,zz]],B*.009,'gold',6)
+      self.sphere([x,y,zz],[B*.030,B*.036,B*.012],'turquoise',1)
  def export(self):
   # 여러 부품을 재질별 병합: Roblox GLB import 호환을 위해 재질 25개 이하 유지
   scene=trimesh.Scene();info=[];materials={}
@@ -1146,7 +1177,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
