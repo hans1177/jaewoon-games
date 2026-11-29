@@ -6664,6 +6664,49 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 		if m and yaw then rotateAround(m, Vector3.new(x, 0, z), yaw) end
 		return m
 	end
+	-- [랜드마크 소유 표시] 실제 시설은 기존 해금·배치를 유지하고 보유 깃발만 개별 관리한다.
+	local ownedSites = {}
+	local ownedFlags = {}
+	local lastOwnedSettled
+	info.refreshLandmarkOwnership = function(nextOwned)
+		local owned = nextOwned or {}
+		local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+		local color = folder:GetAttribute("PortNationFlagColor")
+		local changed, count = false, 0
+		for _, site in ownedSites do
+			local id = site.id
+			local wanted = owned[id] == true or (id == "academy" and owned.hall == true)
+			local existing = ownedFlags[id]
+			if wanted then
+				if existing == nil or (existing == false and settled ~= lastOwnedSettled) then
+					local flag = importedModel(folder, "Castle", "flag-banner-long", site.position, 10, false)
+					if flag then
+						flag.Name = "LandmarkOwnedFlag_" .. id
+						flag:SetAttribute("BuildPlotId", info.portId .. ":landmark:" .. id)
+						if typeof(color) == "Color3" then
+							for _, piece in flag:GetDescendants() do
+								if piece:IsA("BasePart") then
+									local n = string.lower(piece.Name)
+									if not (string.find(n, "pole", 1, true) or string.find(n, "stick", 1, true) or string.find(n, "base", 1, true)) then
+										piece.Color = color
+									end
+								end
+							end
+						end
+						changed = true
+					end
+					ownedFlags[id] = flag or false
+				end
+				if ownedFlags[id] and ownedFlags[id].Parent then count += 1 end
+			elseif existing ~= nil then
+				if existing and existing.Parent then existing:Destroy(); changed = true end
+				ownedFlags[id] = nil
+			end
+		end
+		lastOwnedSettled = settled
+		folder:SetAttribute("PortLandmarkOwnedFlags", count)
+		if changed then folder:SetAttribute("PortWeatherInput", nil) end
+	end
 	local landmarkStaff = 0
 	local staffCap = if game:GetService("UserInputService").TouchEnabled then 3 else 6
 	local function ring(cx, cz, hx, hz, fence)
@@ -6818,10 +6861,7 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			elseif lm.id == "academy" and (stock.school or 0) >= 2 then
 				put("Town", "bell-tower", 14, x - 20, z + front * 4, false)
 			end
-			local owned = info.builtLandmarks or {}
-			if owned[lm.id] == true or (lm.id == "academy" and owned.hall == true) then
-				put("Castle", "flag-banner-long", 10, x + 17, z + front * 17, false)
-			end
+			table.insert(ownedSites, { id = lm.id, position = Vector3.new(x + 17, 0, z + front * 17) })
 			local adorn = body
 			if typeof(body) == "Instance" and not body:IsA("BasePart") then adorn = body:FindFirstChildWhichIsA("BasePart", true) end
 			if adorn then
@@ -6847,6 +6887,7 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			end
 		end
 	end
+	info.refreshLandmarkOwnership(info.builtLandmarks)
 end
 
 -- 장면 만들기. info: { portId, portName, shipId, hasShipyard, facilities = { "bank", ... }, storyCount }
@@ -9862,6 +9903,7 @@ function PortScene.build(info, onFacility)
 			return best
 		end
 		local color = mainColor(owner)
+		folder:SetAttribute("PortNationFlagColor", color)
 		folder:SetAttribute("PortNationOwner", owner)
 		folder:SetAttribute("PortNationColony", link and link.colony or false)
 		folder:SetAttribute("PortNationWar", link and link.war or false)
@@ -10362,6 +10404,7 @@ function PortScene.build(info, onFacility)
 	end)
 
 	local controls = { setDay = updateWeather, refreshConstruction = info.refreshConstruction, refreshCelebration = info.refreshCelebration }
+	controls.refreshLandmarkOwnership = info.refreshLandmarkOwnership
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
