@@ -1193,7 +1193,10 @@ test('fantasy meadow forest edges reuse verified trees and wildlife with quiet d
     assert.match(visual,new RegExp('\\b'+species+'\\s*=\\s*'+registry.models[species].assetId+'\\b'));
   }
   assert.match(server,/task.defer\(function\(\)/);
-  assert.match(server,/tree=worldAsset\("tree",Vector3.new\(spec\[1\],3,spec\[2\]\),spec\[3\]\)/);
+  assert.match(server,/local position=Vector3.new\(spec\[1\],3,spec\[2\]\)/);
+  assert.match(server,/if meadowVillageContains\(position\) then continue end/);
+  assert.match(server,/local height=index%11==0 and 44 or spec\[3\]/);
+  assert.match(server,/tree=worldAsset\("tree",position,height\)/);
   assert.match(server,/tree:SetAttribute\("MeadowScenery",true\)/);
   assert.match(server,/gameWorld:SetAttribute\("MeadowWoodlandSceneryCount",sceneryCount\)/);
   assert.match(server,/local animal=worldAsset\(spec\[1\],Vector3.new\(spec\[2\],3,spec\[3\]\),spec\[4\]\)/);
@@ -1681,7 +1684,8 @@ test('fantasy monster shared actions have restrained impacts stable targets and 
   assert.match(server,/focusUserId=nil/);
   assert.match(server,/if focusPlayer and focusDistance<=range\+3 then/);
   assert.match(server,/enemy\.focusUserId=targetPlayer and targetPlayer\.UserId or nil/);
-  assert.match(server,/local range=enemy\.questIndex and 38 or 140/);
+  assert.match(server,/local detectionRange=enemy\.mushroomForest and 40 or enemy\.questIndex and 38 or 140/);
+  assert.match(server,/local range=detectionRange/);
   assert.match(server,/local leashDistance=\(enemy\.position-enemy\.spawnPosition\)\.Magnitude/);
   assert.match(server,/radius=enemy\.kind=="wolf" and 5 or 3\.5/);
   assert.match(server,/local weight=enemy\.kind=="wolf" and \.55 or \.32/);
@@ -1756,7 +1760,9 @@ test('fantasy meadow hides only the default mobile JumpButton including respawn'
   assert.match(client,/radarTitle.Text=areaName/);
   for(const region of ['초원지역','오래된 유적','숲 가장자리','북서 숲 외곽','남동 깊은 숲'])
     assert.ok(client.includes('areaName="'+region+'"'),'missing region: '+region);
-  assert.match(client,/areaName=z<-250 and "초원 마을 · 농경지"/);
+  assert.match(client,/areaName=villageName/);
+  assert.match(client,/\(x-town\[1\]\)\^2\+\(z-town\[2\]\)\^2<=66\^2/);
+  for(const name of ["이끼 마을","새벽 마을","나무그늘 마을","솔잎 마을"]) assert.ok(client.includes(name));
   assert.match(client,/world:FindFirstChild\("Meadow_Ruin_"\.\.index\)/);
   assert.match(client,/world:GetAttribute\("MeadowVillageNPCCount"\) or 0/);
 });
@@ -1974,7 +1980,7 @@ test('마력숲 버섯 몬스터는 출현하지 않고 실제 박쥐 원본 뼈
   assert.doesNotMatch(server,/skeleton="초원 해골"|SKELETON_CLEAVE|SKELETON_THRUST/);
   assert.doesNotMatch(client,/species~="skeleton"|SKELETON_CLEAVE|SKELETON_THRUST/);
   assert.equal((sites.match(/id="bat"/g)||[]).length,10,'four corner habitats, original contract bat and four mid-meadow nests');
-  assert.equal((sites.match(/id="wolf"/g)||[]).length,38,'nine original wolves plus 21 mid-meadow pack wolves');
+  assert.equal((sites.match(/id="wolf"/g)||[]).length,40,'existing sites plus two sparse forest wolves');
   assert.match(sites,/id="bat"[^\n]*questIndex=2/,'contract bat must remain outside village');
   assert.match(sites,/id="wolf"[^\n]*questIndex=3/,'contract wolf must remain outside village');
   assert.equal((sites.match(/alpha=true/g)||[]).length,6,'approved alpha wolves; one approved alpha wolf boss');
@@ -2585,4 +2591,22 @@ test('forest native uploader retains verified weapon IDs after creature/village 
   unverifiedShield.villageExtraV2.models.vxShieldA.importedSourceHash='0'.repeat(64);
   assert.throws(()=>evaluate(unverifiedShield),/FOREST_APPROVED_VILLAGE_GEAR_INVALID:vxShieldA/);
   assert.throws(()=>evaluate(registry,'999999'),/FOREST_GEAR_APPROVED_GROUP_INVALID/);
+});
+
+// 버섯 숲 안전구역: 기존 폐광 의뢰를 막지 않고 봉인 수호자의 스폰을 보존한다.
+test('fantasy mushroom villages preserve safe zones and reachable legacy bosses',()=>{
+  const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  const config=fs.readFileSync('roblox-games/fantasy-survival/shared/GameConfig.luau','utf8');
+  const villages=server.slice(server.indexOf('local mushroomVillages={'),server.indexOf('local function meadowVillageContains'));
+  const centers=[...villages.matchAll(/center=Vector3\.new\((-?\d+),3,(-?\d+)\)/g)].map(m=>[+m[1],+m[2]]);
+  assert.equal(centers.length,4);
+  const sites=server.slice(server.indexOf('local meadowEncounterSites = {'),server.indexOf('-- [버섯 숲 마을]'));
+  const bosses=[...sites.matchAll(/questBoss="mine"[^\n]*position=Vector3\.new\((-?\d+),3,(-?\d+)\)/g)];
+  assert.equal(bosses.length,1);
+  const [,x,z]=bosses[0];
+  assert.ok(centers.every(([cx,cz])=>(+x-cx)**2+(+z-cz)**2>66**2));
+  assert.ok(config.includes('Boss="mine", X='+x+', Z='+z));
+  assert.match(server,/if meadowVillageContains\(site.position\) then return false end/);
+  assert.match(server,/site\.named and site\.zoneTag=="meadow"/);
+  assert.match(server,/if root and meadowVillageContains\(root.Position\) then return end/);
 });
