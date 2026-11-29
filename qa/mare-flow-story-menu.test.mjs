@@ -1204,3 +1204,20 @@ test('시설 카드는 상세 선택과 주·보조 행동 제한을 구분하�
     }
   }
 });
+
+
+test('메뉴별 장부 색과 선택 및 잠금 상태를 구분하고 상세 막대 간격을 확보한다', () => {
+  const groups = game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
+  const colors = [...groups.matchAll(/accent = Color3\.fromRGB\(([^)]+)\)/g)].map(m => m[1]);
+  assert.equal(colors.length, 5);
+  assert.equal(new Set(colors).size, 5);
+  const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
+  const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
+  assert.ok(row.includes('bar.BackgroundColor3 = groupOf(currentTab).accent'));
+  for (const key of ['local menuAccent = groupOf(currentTab).accent','if blocked then H.TONE.bad elseif selected then UI_BRASS_DARK else menuAccent','st.Thickness = if selected then 3 else 1.5','if selected then 5 else 3','card.track.Size = UDim2.fromOffset(textW, 12)','y += 22','math.max(y + 6,','math.max(1, actualW - 16)']) assert.ok(grid.includes(key), key);
+  for (const y of [20,48,96,180]) for (const description of [false,true]) {
+    const trackBottom = y + 2 + 12, nextY = y + 22;
+    assert.ok(nextY - trackBottom >= 8);
+    if (description) assert.ok(nextY + 6 - trackBottom >= 14);
+  }
+});
