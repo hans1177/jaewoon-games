@@ -8949,34 +8949,9 @@ local function renderYard(page)
 		H.statStrip({
 			{ "선체", string.format("%d / %d", sh.hull, sh.maxHull), tone = if sh.hull < sh.maxHull * 0.5 then "bad" else "good" },
 			{ "화물칸", string.format("%d / %d", sh.cargoUsed, sh.cargoCapacity), tone = "key" },
+			{ "승조원", string.format("%d / %d", sh.crew, sh.maxCrew), tone = "key" },
 			{ "속도 · 포문", string.format("%.1f · %d", sh.speed, sh.cannons), tone = "key" },
 		})
-		add(function()
-			local kind = if sh.steam then "증기 추진 · 석탄 " .. tostring(sh.fuelPerDay) .. "개/일"
-				elseif sh.rowed then "노젓기 병행 · 무풍 항해 특성" else "바람으로 이동하는 범선"
-			local row = mkRow(content, sh.name .. " · 지금 타는 배", sh.summary .. "\n" ..
-				string.format("갑판 승조원 %d/%d · 포 %d문\n%s · %s · 포격 개조 +%d%% · 보강 %d단계",
-				sh.crew, sh.maxCrew, sh.cannons, sh.cannonName, kind, math.floor(sh.cannonBonus * 100 + 0.5), sh.plating), nil, 132)
-			local icon = SHIP_ICON[sh.id]
-			if icon then withIcon(row, icon[1], icon[2], icon[3], 102) end
-			return row
-		end)
-		H.counselRows(1)
-		-- [선박 고유 능력] 현재 기함 성능과 약점을 실제 서버 운용 보정치로 안내한다.
-		if sh.trait then
-			add(function()
-				local t = sh.trait
-				return mkRow(content, "기함 특화 · " .. t.role,
-					string.format("약점: %s\n항해 %+d%% · 장거리 %+d%% · 역풍대응 %+d%%\n보급 %+d%% · 선창 %+d%% · 관세절감 %+d%%\n포격 %+d%% · 백병 %+d%% · 폭풍피해 감소 %+d%% · 탐사 %+d%%",
-					t.weak or "없음",
-					math.floor((t.sail or 0) * 100 + 0.5), math.floor((t.long or 0) * 100 + 0.5),
-					math.floor((t.wind or 0) * 100 + 0.5), math.floor((t.supplies or 0) * 100 + 0.5),
-					math.floor((t.cargo or 0) * 100 + 0.5), math.floor((t.tariff or 0) * 100 + 0.5),
-					math.floor((t.cannon or 0) * 100 + 0.5), math.floor((t.melee or 0) * 100 + 0.5),
-					math.floor((t.storm or 0) * 100 + 0.5), math.floor((t.explore or 0) * 100 + 0.5)),
-					nil, 125)
-			end)
-		end
 		add(function() return mkHeader(content, "정비 · 보급 · 선원") end)
 		if not yard.available and view.nearestYard then
 			add(function()
@@ -9007,6 +8982,32 @@ local function renderYard(page)
 		end)
 		if not yard.available then
 			add(function() return mkLabel(content, "이 항구엔 조선소가 없어 배 구매·수리가 안 돼요.", 13, COLORS.gold, false) end)
+		end
+		add(function()
+			local kind = if sh.steam then "증기 추진 · 석탄 " .. tostring(sh.fuelPerDay) .. "개/일"
+				elseif sh.rowed then "노젓기 병행 · 무풍 항해 특성" else "바람으로 이동하는 범선"
+			local row = mkRow(content, sh.name .. " · 지금 타는 배", sh.summary .. "\n" ..
+				string.format("갑판 승조원 %d/%d · 포 %d문\n%s · %s · 포격 개조 +%d%% · 보강 %d단계",
+				sh.crew, sh.maxCrew, sh.cannons, sh.cannonName, kind, math.floor(sh.cannonBonus * 100 + 0.5), sh.plating), nil, 132)
+			local icon = SHIP_ICON[sh.id]
+			if icon then withIcon(row, icon[1], icon[2], icon[3], 102) end
+			return row
+		end)
+		H.counselRows(1)
+		-- [선박 고유 능력] 현재 기함 성능과 약점을 실제 서버 운용 보정치로 안내한다.
+		if sh.trait then
+			add(function()
+				local t = sh.trait
+				return mkRow(content, "기함 특화 · " .. t.role,
+					string.format("약점: %s\n항해 %+d%% · 장거리 %+d%% · 역풍대응 %+d%%\n보급 %+d%% · 선창 %+d%% · 관세절감 %+d%%\n포격 %+d%% · 백병 %+d%% · 폭풍피해 감소 %+d%% · 탐사 %+d%%",
+					t.weak or "없음",
+					math.floor((t.sail or 0) * 100 + 0.5), math.floor((t.long or 0) * 100 + 0.5),
+					math.floor((t.wind or 0) * 100 + 0.5), math.floor((t.supplies or 0) * 100 + 0.5),
+					math.floor((t.cargo or 0) * 100 + 0.5), math.floor((t.tariff or 0) * 100 + 0.5),
+					math.floor((t.cannon or 0) * 100 + 0.5), math.floor((t.melee or 0) * 100 + 0.5),
+					math.floor((t.storm or 0) * 100 + 0.5), math.floor((t.explore or 0) * 100 + 0.5)),
+					nil, 125)
+			end)
 		end
 	end
 	if not page or page == "fleet" then
@@ -9195,6 +9196,48 @@ local function renderYard(page)
 	end
 	if not previewShip then previewShip = yard.ships[1] end
 	if previewShip then H.shipPreviewId = previewShip.id end
+	-- [선박 선택] 실제 구매는 선택 상세에서만 한다.
+	if #yard.ships > 1 then
+		add(function()
+			local index = Instance.new("ScrollingFrame")
+			index.Name = "YardShipSelection"
+			index.Size = UDim2.new(1, -6, 0, 86)
+			index.BackgroundTransparency = 1
+			index.BorderSizePixel = 0
+			index.ScrollingDirection = Enum.ScrollingDirection.X
+			index.CanvasSize = UDim2.fromOffset(#yard.ships * 150, 0)
+			index.ScrollBarThickness = 4
+			local selectedIndex = 1
+			local inYardHall = H.yardHallActive
+			for n, candidate in yard.ships do
+				local selected = candidate == previewShip
+				if selected then selectedIndex = n end
+				local status = if candidate.owned then "현재 기함" elseif candidate.locked then "잠김"
+					elseif not candidate.canCarry then "화물 초과" elseif candidate.netCost > view.player.coins then "자금 부족"
+					else H.commas(math.max(0, candidate.netCost)) .. "코인"
+				local button = mkButton(index, candidate.name .. "\n" .. status, if selected then COLORS.gold else COLORS.paper,
+					UDim2.fromOffset(144, 76), function()
+						if H.shipPreviewId == candidate.id then return end
+						H.shipPreviewId = candidate.id
+						if inYardHall and tradeHallRefresh then
+							local parent = index.Parent
+							if parent and parent:IsA("ScrollingFrame") then parent.CanvasPosition = Vector2.zero end
+							tradeHallRefresh()
+						else content.CanvasPosition = Vector2.zero; render() end
+					end, true)
+				button.Name = "YardShipChoice_" .. tostring(candidate.id)
+				button:SetAttribute("SelectedShip", selected)
+				button.Position = UDim2.fromOffset((n - 1) * 150, 2)
+				button.TextSize = 16
+			end
+			task.defer(function()
+				if not index.Parent then return end
+				local limit = math.max(0, #yard.ships * 150 - index.AbsoluteSize.X)
+				index.CanvasPosition = Vector2.new(math.clamp((selectedIndex - 1) * 150, 0, limit), 0)
+			end)
+			return index
+		end)
+	end
 	if previewShip and not H.yardHallActive then
 		add(function()
 			local f = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 164), Color3.fromRGB(229, 208, 169))
@@ -9307,7 +9350,7 @@ local function renderYard(page)
 			end)
 			-- [선박 시각 비교] 실제 교체 후 화물칸·속도·선체를 표시한다.
 			-- 공통 카드의 본문 높이에 비교 영역을 예약해 모바일에서도 버튼·설명과 겹치지 않게 한다.
-			row:SetAttribute("FooterHeight", 118)
+			row:SetAttribute("FooterHeight", 146)
 			local chart = Instance.new("Frame")
 			chart.Name = "ShipComparisonBars"
 			chart.BackgroundTransparency = 1
@@ -9320,20 +9363,20 @@ local function renderYard(page)
 				{ "승조", s.crew, sh.maxCrew, maxCrew, COLORS.grey },
 			}
 			for i, st in stats do
-				local y = (i - 1) * 20
+				local y = (i - 1) * 25
 				local delta = st[2] - st[3]
 				local arrow = if delta > 0.05 then "▲" elseif delta < -0.05 then "▼" else "━"
 				local currentValue = if st[1] == "속도" then string.format("%.1f", st[3]) else string.format("%d", st[3])
 				local nextValue = if st[1] == "속도" then string.format("%.1f", st[2]) else string.format("%d", st[2])
-				local label = mkLabel(chart, st[1] .. " " .. arrow .. " " .. nextValue .. "/" .. currentValue, 12, if delta >= 0 then INK_SOFT else COLORS.red, true)
+				local label = mkLabel(chart, st[1] .. " " .. arrow .. " " .. nextValue .. "/" .. currentValue, 15, if delta >= 0 then INK_SOFT else COLORS.red, true)
 				label.Position = UDim2.fromOffset(0, y)
-				label.Size = UDim2.fromOffset(119, 18)
+				label.Size = UDim2.fromOffset(148, 23)
 				label.AutomaticSize = Enum.AutomaticSize.None
 				local track = Instance.new("Frame")
 				track.BackgroundColor3 = Color3.fromRGB(80, 68, 57)
 				track.BorderSizePixel = 0
-				track.Position = UDim2.new(0, 122, 0, y + 5)
-				track.Size = UDim2.new(1, -126, 0, 9)
+				track.Position = UDim2.new(0, 152, 0, y + 6)
+				track.Size = UDim2.new(1, -156, 0, 12)
 				track.Parent = chart
 				corner(track, 4)
 				local fill = Instance.new("Frame")
@@ -9355,37 +9398,15 @@ local function renderYard(page)
 				local left = if textBox and textBox:IsA("Frame") then textBox.Position.X.Offset else 8
 				-- mkRow의 버튼 전환 기준과 동일: 좁으면 하단 66px 버튼 영역을 비운다.
 				local narrow = row.AbsoluteSize.X < math.max(520, left + 120 + 240)
-				chart.Position = UDim2.new(0, if narrow then 12 else left, 1, if narrow then -178 else -112)
-				chart.Size = UDim2.new(1, if narrow then -24 else -left - 132, 0, 100)
+				chart.Position = UDim2.new(0, if narrow then 12 else left, 1, if narrow then -204 else -138)
+				chart.Size = UDim2.new(1, if narrow then -24 else -left - 132, 0, 125)
 			end
 			row:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitChart)
 			task.defer(fitChart)
 			return row
 		end)
 	end
-	if #yard.ships > 1 then
-		add(function() return mkHeader(content, "다른 선박 선택") end)
-	end
-	for _, s in yard.ships do
-		if s ~= previewShip then
-			add(function()
-				local status = if s.owned then "현재 기함" elseif s.locked then tostring(s.locked)
-					elseif not s.canCarry then "화물 초과" elseif s.netCost > view.player.coins then "자금 부족"
-					else "실결제 " .. H.commas(math.max(0, s.netCost)) .. "코인"
-				local inYardHall = H.yardHallActive
-				local row = mkRow(content, s.name, string.format("등급 %d · %s", s.class, status), {{
-					text = "비교", color = COLORS.leather, onClick = function()
-						H.shipPreviewId = s.id
-						if inYardHall and tradeHallRefresh then tradeHallRefresh() else render() end
-					end,
-				}}, 82)
-				row.Name = "YardShipChoice_" .. tostring(s.id)
-				local si = SHIP_ICON[s.id]
-				if si then withIcon(row, si[1], si[2], si[3], 56) end
-				return row
-			end)
-		end
-	end
+
 end
 
 
@@ -9440,27 +9461,22 @@ function openYardHall()
 		local inset = 8
 		local availableH = math.max(1, root.AbsoluteSize.Y)
 		local landscape = width >= 740 or (width >= 540 and width > availableH and availableH < 440)
-		local showGallery = (page == "compare" or page == "blueprints") and ((landscape and availableH >= 260) or availableH >= 440)
+		local showGallery = (page == "compare" or page == "blueprints") and ((landscape and width >= 1000 and availableH >= 360) or (not landscape and availableH >= 600))
 		-- [조선소도 교역소형] 가로: 왼쪽 18% 항목 / 중앙 36% 선박 / 오른쪽 실제 정비·구매.
 		-- [세로] 기존 항목 버튼 두 줄 → 배 그림 → 정비 목록 순서를 유지한다.
-		local navWidth = if landscape then math.clamp(math.floor((width - inset - 16) * 0.18), if availableH < 360 then 96 else 136, 230) else 0
-		local heroTop = if landscape then 92 else 150
-		local heroWidth = if landscape then math.floor((width - inset - navWidth - 24) * 0.36) else width - inset - 8
+		local navWidth = if landscape then math.clamp(math.floor((width - inset - 16) * 0.18), if availableH < 360 then 120 else 144, 200) else 0
+		local heroTop = if landscape then 60 else 118
+		local heroWidth = if landscape then math.min(280, math.floor((width - inset - navWidth - 24) * 0.30)) else width - inset - 8
 		local heroHeight = if landscape then math.max(1, availableH - heroTop - 8) else math.clamp(math.floor(availableH * 0.24), 98, 172)
 		local gallerySpace = if showGallery then (if landscape then heroWidth + 8 else heroHeight + 8) else 0
 		scroll.Position = if landscape then UDim2.fromOffset(inset + navWidth + 8 + gallerySpace, heroTop)
 			else UDim2.fromOffset(inset, heroTop + gallerySpace)
 		scroll.Size = if landscape then UDim2.new(1, -inset - navWidth - gallerySpace - 16, 1, -heroTop - 8)
 			else UDim2.new(1, -inset - 8, 1, -heroTop - gallerySpace - 8)
-		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 74), COLORS.paper)
+		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 48), COLORS.paper)
         corner(top, 6)
         bookMaterial(top, "parchment", 220)
-        local title = mkLabel(top, "조선 도감 · " .. p.portName, 19, INK, true)
-		title.Position = UDim2.fromOffset(12, 7)
-		title.Size = UDim2.new(1, -104, 0, 25)
-		title.AutomaticSize = Enum.AutomaticSize.None
-		title.TextTruncate = Enum.TextTruncate.AtEnd
-		-- [조선소 상단] 기함 이름의 중복 표기를 빼고 자금·최근 메뉴를 나란히 둔다.
+        -- [조선소 상단] 기함 이름의 중복 표기를 빼고 자금·최근 메뉴를 나란히 둔다.
 		-- [조선소] 자금 표시 옆으로 최근 시설을 옮기고 교역소와 같은 간격으로 정렬한다.
 		local recent = H.recentTab
 		local showRecent = recent and TAB_NAME[recent] ~= nil and groupOf(recent) ~= groupOf("yard")
@@ -9482,20 +9498,20 @@ function openYardHall()
         moneyEdge.Thickness = 1.4
         moneyEdge.Parent = hold
         hold.AnchorPoint = Vector2.zero
-        hold.Position = UDim2.fromOffset(groupX, 36)
-		hold.Size = UDim2.fromOffset(cashWidth, 34)
+        hold.Position = UDim2.fromOffset(groupX, 2)
+		hold.Size = UDim2.fromOffset(cashWidth, 44)
 		hold.AutomaticSize = Enum.AutomaticSize.None
 		hold.TextTruncate = Enum.TextTruncate.AtEnd
 		hold.TextXAlignment = Enum.TextXAlignment.Center
 		hold.TextYAlignment = Enum.TextYAlignment.Center
 		if showRecent then
 			local recentBtn = mkButton(top, "← " .. groupOf(recent).name, COLORS.leather,
-				UDim2.fromOffset(recentWidth, 34), function()
+				UDim2.fromOffset(recentWidth, 44), function()
 					closeTradeHall()
 					openTab(recent, if recent == "map" then "chart" else nil)
 				end, true)
 			recentBtn.Name = "YardRecentFacility"
-			recentBtn.Position = UDim2.fromOffset(groupX + cashWidth + 8, 36)
+			recentBtn.Position = UDim2.fromOffset(groupX + cashWidth + 8, 2)
 			recentBtn.TextSize = if width < 480 then 13 else 15
 		end
 		local leave = mkButton(top, "닫기", COLORS.leather, UDim2.fromOffset(78, 44), function()
@@ -9512,16 +9528,16 @@ function openYardHall()
 		nav.Name = "YardSectionNavigation"
 		nav.BackgroundColor3 = COLORS.leather
 		nav.BorderSizePixel = 0
-		nav.Position = if landscape then UDim2.fromOffset(inset, heroTop) else UDim2.fromOffset(inset, 90)
+		nav.Position = if landscape then UDim2.fromOffset(inset, heroTop) else UDim2.fromOffset(inset, 60)
 		nav.Size = if landscape then UDim2.new(0, navWidth, 1, -heroTop - 8) else UDim2.new(1, -inset - 8, 0, 52)
 		nav.ScrollingDirection = if landscape then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
-		nav.CanvasSize = if landscape then UDim2.fromOffset(0, 284) else UDim2.fromOffset(544, 0)
+		nav.CanvasSize = if landscape then UDim2.fromOffset(0, 284) else UDim2.fromOffset(644, 0)
 		nav.ScrollBarThickness = 3
 		nav.Parent = root
 		for i, entry in { { "정비", "maintenance", "shipyard" }, { "선단", "fleet", "crew" }, { "개조", "refit", "yard" }, { "선박 비교", "compare", "yard" }, { "지역 설계", "blueprints", "chart" } } do
 			local selected = page == entry[2]
 			local button = mkButton(nav, entry[1], if selected then COLORS.gold else COLORS.paper,
-				if landscape then UDim2.new(1, -8, 0, 52) else UDim2.fromOffset(104, 46), function()
+				if landscape then UDim2.new(1, -8, 0, 52) else UDim2.fromOffset(124, 46), function()
 					if page == entry[2] then return end
 					page = entry[2]
 					H.yardMenuPage = page
@@ -9540,12 +9556,12 @@ function openYardHall()
 				activeRule.ZIndex = button.ZIndex + 3
 				activeRule.Parent = button
 			end
-			button.Position = if landscape then UDim2.fromOffset(4, 4 + (i - 1) * 56) else UDim2.fromOffset(4 + (i - 1) * 108, 3)
+			button.Position = if landscape then UDim2.fromOffset(4, 4 + (i - 1) * 56) else UDim2.fromOffset(4 + (i - 1) * 128, 3)
 			if selected then
 				nav.CanvasPosition = if landscape then Vector2.new(0, math.max(0, (i - 1) * 56 - math.max(0, availableH - heroTop - 64)))
-					else Vector2.new(math.max(0, (i - 1) * 108 - math.max(0, width - 124)), 0)
+					else Vector2.new(math.max(0, (i - 1) * 128 - math.max(0, width - 144)), 0)
 			end
-			button.TextSize = 14
+			button.TextSize = 16
 			-- [조선 탭] 공통 청동 원화와 짧은 이름을 같은 줄에 배치한다.
 			local caption = button:FindFirstChild("PrintedCaption")
 			if caption and H.hasIconArt(entry[3]) then
@@ -9558,8 +9574,8 @@ function openYardHall()
 				caption.TextWrapped = true
 				caption.TextScaled = true
 				local limit = Instance.new("UITextSizeConstraint")
-				limit.MinTextSize = 13
-				limit.MaxTextSize = 16
+				limit.MinTextSize = 14
+				limit.MaxTextSize = 18
 				limit.Parent = caption
 			end
 		end

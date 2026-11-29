@@ -138,6 +138,26 @@ test('교역소 짧은 가로 화면에서 목록·거래판 접근 영역 확�
   }
 });
 
+test('조선소 선택·정비 우선과 장부 공간 확보', () => {
+  const yard=game.split('local function renderYard(page)')[1].split('H.yardHall = openYardHall')[0];
+  assert.ok(yard.indexOf('정비 · 보급 · 선원') < yard.indexOf('기함 특화'));
+  assert.ok(yard.indexOf('YardShipSelection') < yard.indexOf('ShipComparisonBars'));
+  assert.match(yard, /button:SetAttribute\("SelectedShip", selected\)/);
+  assert.match(yard, /row:SetAttribute\("FooterHeight", 146\)/);
+  assert.match(yard, /if landscape then 60 else 118/);
+  assert.match(yard, /width >= 1000 and availableH >= 360/);
+  for(const [w,h] of [[280,400],[320,620],[460,180],[540,200],[640,230],[832,320],[1000,360],[1200,700]]) {
+    const landscape=w>=740||(w>=540&&w>h&&h<440);
+    const nav=landscape?Math.min(200,Math.max(h<360?120:144,Math.floor((w-24)*.18))):0;
+    const gallery=(landscape&&w>=1000&&h>=360)||(!landscape&&h>=600);
+    const top=landscape?60:118, gw=landscape?Math.min(280,Math.floor((w-32-nav)*.3)):w-16;
+    const gh=landscape?h-top-8:Math.min(172,Math.max(98,Math.floor(h*.24)));
+    const gs=gallery?(landscape?gw+8:gh+8):0;
+    assert.ok(w-(landscape?24+nav+gs:16)>=240);
+    assert.ok(h-top-(landscape?0:gs)-8>=54);
+  }
+});
+
 test('공통 메뉴 방향별 탭과 본문 및 상태판 경계', () => {
   const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
   assert.match(layout, /local statusInline = status and width >= 660/);
