@@ -25,7 +25,8 @@ def main(argv):
     folder = argv[0]
     review = os.path.join(folder, "REVIEW.md")
     check_approved = "--check-approved" in argv
-    if check_approved and (argv != [folder, "--check-approved"] or Path(folder).is_symlink() or Path(review).is_symlink()):
+    check_evidence = "--check-evidence" in argv
+    if (check_approved or check_evidence) and (argv != [folder, "--check-approved" if check_approved else "--check-evidence"] or Path(folder).is_symlink() or Path(review).is_symlink()):
         print("MODEL_REFINEMENT_REVIEW_REJECTED: 읽기 전용 재검증 인수 또는 경로 오류")
         return 1
     try:
@@ -43,7 +44,7 @@ def main(argv):
             answers[k] = [yn, why]
     # 가공 후보는 기존 Studio 검토와 구분하고 12각도 실물 검토를 일괄 승인하지 않는다.
     refined = bool(rows and rows[0] == "# 원본 가공 후보 사진 검토") or folder.rstrip("/").endswith(".glb.review")
-    if check_approved and not refined:
+    if (check_approved or check_evidence) and not refined:
         print("MODEL_REFINEMENT_REVIEW_REJECTED: 가공 후보 전용")
         return 1
     if refined:
@@ -92,7 +93,7 @@ def main(argv):
                         if name in answers:
                             raise ValueError("중복 검토 답: " + name)
                         answers[name] = ["예", match[2] or ""]
-            if names != expected or "--all-yes" in argv or set(answers) != set(expected):
+            if names != expected or "--all-yes" in argv or (not check_evidence and set(answers) != set(expected)):
                 raise ValueError("12각도 각각 명시 검토 필요; 일괄 승인 금지")
             for name, ans in answers.items():
                 if (not isinstance(ans, list) or not 1 <= len(ans) <= 2
@@ -102,6 +103,9 @@ def main(argv):
         except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
             print("MODEL_REFINEMENT_REVIEW_REJECTED:", exc)
             return 1
+    if check_evidence:
+        print("MODEL_REFINEMENT_PHOTO_EVIDENCE=PASS; VISUAL_REVIEW=UNVERIFIED; REGISTRATION=UNVERIFIED")
+        return 0
     if check_approved:
         print("MODEL_REFINEMENT_LOCAL_REVIEW_RECHECK=PASS; NATIVE_QA=UNVERIFIED; REGISTRATION=UNVERIFIED")
         return 0
