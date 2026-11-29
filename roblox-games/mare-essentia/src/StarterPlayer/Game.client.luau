@@ -565,6 +565,31 @@ end
 local itemMotion = {}
 local itemMotionConn
 H.itemPreviewPending = {}
+-- [메뉴 정지 표본] 재구성 때만 짧게 보관한다. 실제 항해·전투 모델은 대상이 아니다.
+H.itemPreviewLive = {}
+H.itemPreviewPool = {}
+H.itemPreviewPoolWeight = 0
+function H.recycleItemPreviews(root)
+	for icon, entry in H.itemPreviewLive do
+		if icon:IsDescendantOf(root) then
+			H.itemPreviewLive[icon] = nil
+			if entry.model.Parent and entry.model:IsDescendantOf(icon) and entry.template.Parent
+				and #H.itemPreviewPool < 8 and H.itemPreviewPoolWeight + entry.weight <= 256 then
+				entry.model.Parent = nil
+				table.insert(H.itemPreviewPool, entry)
+				H.itemPreviewPoolWeight += entry.weight
+				-- 재사용된 항목의 이전 만료 콜백이 새 소유권을 건드리지 않도록 새 기록을 매번 만든다.
+				task.delay(5, function()
+					local index = table.find(H.itemPreviewPool, entry)
+					if not index then return end
+					table.remove(H.itemPreviewPool, index)
+					H.itemPreviewPoolWeight -= entry.weight
+					entry.model:Destroy()
+				end)
+			end
+		end
+	end
+end
 function H.itemPreviewVisible(gui)
 	local pos, size = gui.AbsolutePosition, gui.AbsoluteSize
 	local left, top, right, bottom = pos.X, pos.Y, pos.X + size.X, pos.Y + size.Y
@@ -1057,11 +1082,27 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 			end
 			return false
 		end
-		local model = template:Clone()
-		for _, part in model:GetDescendants() do
-			if part:IsA("BasePart") then
-				part.Anchored = true
-				if tint and part:IsA("MeshPart") then part.Color = tint end
+		local model, weight
+		if lazy then
+			for i = #H.itemPreviewPool, 1, -1 do
+				local cached = H.itemPreviewPool[i]
+				if cached.template == template and cached.tint == tint then
+					table.remove(H.itemPreviewPool, i)
+					H.itemPreviewPoolWeight -= cached.weight
+					model, weight = cached.model, cached.weight
+					break
+				end
+			end
+		end
+		if not model then
+			model = template:Clone()
+			local descendants = model:GetDescendants()
+			weight = #descendants + 1
+			for _, part in descendants do
+				if part:IsA("BasePart") then
+					part.Anchored = true
+					if tint and part:IsA("MeshPart") then part.Color = tint end
+				end
 			end
 		end
 		if kind == "Naval" and shipRefit then
@@ -1106,6 +1147,10 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		vf.CurrentCamera = cam
 		world.Parent = vf
 		currentModel = model
+		if lazy and weight <= 256 then
+			H.itemPreviewLive[vf] = { model = model, template = template, tint = tint, weight = weight }
+			vf.Destroying:Connect(function() H.itemPreviewLive[vf] = nil end)
+		end
 		if fallback then fallback:Destroy(); fallback = nil end
 		if readyConnection then readyConnection:Disconnect(); readyConnection = nil end
 		-- [모바일 성능] 작은 거래 카드(96px 포함)는 정지 표본, 큰 전시장(144px 이상)만 회전한다.
@@ -4323,6 +4368,7 @@ menuToggle:GetPropertyChangedSignal("Visible"):Connect(function()
 end)
 
 function H.clearContent()
+	H.recycleItemPreviews(content)
 	for _, child in content:GetChildren() do
 		if not child:IsA("UIListLayout") then
 			child:Destroy()
@@ -8495,7 +8541,10 @@ local hallGood = nil
 local function closeTradeHall()
   -- [시설 탭 정리] 탭의 상세 본문만 제거한다. 공통 시설 책은 그대로 둔다.
   local detail = mainInner:FindFirstChild("FacilityDetail")
-  if detail then detail:Destroy() end
+  if detail then
+    H.recycleItemPreviews(detail)
+    detail:Destroy()
+  end
   tradeHallRefresh = nil
 end
 
@@ -8534,6 +8583,7 @@ local function openTradeHall()
 		if not root.Parent or not view then
 			return
 		end
+		H.recycleItemPreviews(root)
 		for _, c in root:GetChildren() do
 			if c:IsA("ScrollingFrame") and c.Visible then
 				if c.Name == "TradeIndex" then lastScroll = c.CanvasPosition.Y end
@@ -10513,6 +10563,7 @@ function openYardHall()
 			return
 		end
 		lastScroll = scroll.CanvasPosition.Y
+		H.recycleItemPreviews(root)
 		for _, c in root:GetChildren() do
 			if c ~= scroll then
 				c:Destroy()
