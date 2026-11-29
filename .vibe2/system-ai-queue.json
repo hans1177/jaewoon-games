@@ -124428,7 +124428,7 @@
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -124462,7 +124462,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 53,
-      "previousReservationId": "system-ai:46260618991:1",
+      "previousReservationId": "system-ai:46262223800:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -124470,12 +124470,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46262223800:1",
-      "reservedAt": "2026-11-29T12:32:16.262Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -129019,7 +129019,13 @@
         "model-output-sha256:783237f06dc582ce5a119406c984bf4cb746c637f0047ee949359396a96635d3",
         "system-ai-handoff-to-reservation:system-ai:46260618991:1",
         "actions-run:46260618991",
-        "system-ai-handoff-to-reservation:system-ai:46262223800:1"
+        "system-ai-handoff-to-reservation:system-ai:46262223800:1",
+        "actions-run:46262223800",
+        "external-ai-raw-output-sha256:b665728acafb59d8943cdb29465f33e2578331330776e545ceb410c070672275",
+        "system-ai-applied-answer-sha256:a1572953b638ced3434e1a6ca74feaf05b653494402331b964e45c984bb2a2a3",
+        "repair-strategy-fingerprint:c25f33ac7dc4e1ca9818fc5f45417335efccea49a8042b550abb40e220b09603",
+        "failed-strategy-fingerprint:c25f33ac7dc4e1ca9818fc5f45417335efccea49a8042b550abb40e220b09603",
+        "model-output-sha256:b665728acafb59d8943cdb29465f33e2578331330776e545ceb410c070672275"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1946,
@@ -129034,7 +129040,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-11-29T12:32:16.262Z"
+      "updatedAt": "2026-11-29T12:39:07.343Z"
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
