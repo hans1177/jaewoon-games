@@ -1,25 +1,5 @@
 {
   "version": 1,
   "branch": "vibe2-work-locks",
-  "locks": [
-    {
-      "id": "wl-pmndab",
-      "worker": "vibe2",
-      "taskId": "recovery-recovery-dd6862ac2d34de278371",
-      "gameId": "mare-essentia",
-      "files": [
-        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau"
-      ],
-      "baseSha": "b3ada853d32ae37e39a12529d75451e3e6e72cc3",
-      "runId": "46248547295",
-      "runAttempt": "1",
-      "acquiredAt": "2026-11-29T09:46:53.152Z",
-      "expiresAt": "2026-11-29T10:31:53.152Z",
-      "status": "active",
-      "evidence": [
-        "compiled-central-work-contract",
-        "change-set:recovery-recovery-dd6862ac2d34de278371"
-      ]
-    }
-  ]
+  "locks": []
 }
