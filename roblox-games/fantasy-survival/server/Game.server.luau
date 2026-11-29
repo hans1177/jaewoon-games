@@ -131,9 +131,9 @@ local meadowEncounterSites = {
     drops={{"Crystal",1,2},{"Claw",.7,2},{"Hide",.9,2}},position=Vector3.new(-180,3,-70)},
   -- [초원 생태 야영지] 자원이 나는 곳에 그곳을 지키는 몹을 둔다(서브퀘 mine/den/batcave와 연결).
   -- 폐광 고블린: 광석 드랍. 소굴 늑대: 가죽·고기·송곳니. 동굴 박쥐: 날개·수정.
-  {id="wolf",atom="HEAD_CANINE",model="roguehooded",name="폐광 약탈 고블린",tier=2,height=3,hp=1.1,dmg=.9,drops={{"Ore",.6,1},{"Hide",.3,1}},position=Vector3.new(198,3,-128)},
-  {id="wolf",atom="HEAD_CANINE",model="roguehooded",name="폐광 약탈 고블린",tier=2,height=3,hp=1.1,dmg=.9,drops={{"Ore",.6,1},{"Hide",.3,1}},position=Vector3.new(214,3,-152)},
-  {id="wolf",atom="HEAD_CANINE",model="roguehooded",name="폐광 고블린 두목",tier=3,height=4.2,hp=2.2,dmg=1.2,alpha=true,named=true,questBoss="mine",drops={{"Ore",1,4},{"Hide",.8,2}},position=Vector3.new(222,3,-150)},
+  {id="wolf",atom="HEAD_CANINE",model="roguehooded",name="폐광 약탈 고블린",tier=2,height=3,hp=1.1,dmg=.9,drops={{"Ore",.6,1},{"Hide",.3,1}},position=Vector3.new(254,3,-128)},
+  {id="wolf",atom="HEAD_CANINE",model="roguehooded",name="폐광 약탈 고블린",tier=2,height=3,hp=1.1,dmg=.9,drops={{"Ore",.6,1},{"Hide",.3,1}},position=Vector3.new(262,3,-152)},
+  {id="wolf",atom="HEAD_CANINE",model="roguehooded",name="폐광 고블린 두목",tier=3,height=4.2,hp=2.2,dmg=1.2,alpha=true,named=true,questBoss="mine",drops={{"Ore",1,4},{"Hide",.8,2}},position=Vector3.new(270,3,-150)},
   {id="wolf",atom="HEAD_CANINE",name="소굴의 어미 늑대",tier=3,height=5,alpha=true,named=true,questBoss="den",drops={{"Hide",1,4},{"Fang",1,2},{"Meat",1,3},{"Claw",.8,2}},position=Vector3.new(-255,3,55)},
   {id="wolf",atom="HEAD_CANINE",tier=2,height=3.15,position=Vector3.new(-240,3,72)},
   {id="wolf",atom="HEAD_CANINE",tier=2,height=3.15,position=Vector3.new(-268,3,44)},
@@ -3559,7 +3559,7 @@ local function spawnEnemy(site, siteIndex)
   if #enemies >= MAX_ENEMIES and not site.studioGallery then return false end
   -- 마을과 주변 완충 구역은 모든 몬스터의 출현을 차단한다.
   if meadowVillageContains(site.position) then return false end
-  if not site.mushroomForest and not site.questIndex and not site.questBoss and not (site.alpha and not site.bonusBoss) and math.abs(site.position.X)<348 and math.abs(site.position.Z)<348 then
+  if not site.mushroomForest and not site.questIndex and not site.questBoss and not (site.alpha and (not site.bonusBoss or (site.named and site.zoneTag=="meadow"))) and math.abs(site.position.X)<348 and math.abs(site.position.Z)<348 then
     return false
   end
   local isBoss=site.id=="golem" and not site.neutral and not site.noBossSkills
