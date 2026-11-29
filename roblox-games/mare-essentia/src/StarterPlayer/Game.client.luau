@@ -20504,7 +20504,7 @@ end
 -- 누르면 작은 말풍선에 항목별(•) 전체 설명을 보여 준다. 제목·숫자·버튼·도감 본문·대화·이야기 장면은 건드리지 않는다.
 do
 	local SKIP_ANCESTOR = { "Dex", "Story", "Talk", "Dialogue", "Article", "Encyclopedia", "Cinema", "Recap",
-		"QuestResult", "Haggle", "Coach", "FullTextPopup", "Title", "Epilogue", "Prologue" }
+		"QuestResult", "QuestCauseCard", "QuestSpeaker", "RouteDestination_", "MenuHomeStrip", "Haggle", "Coach", "FullTextPopup", "Title", "Epilogue", "Prologue" }
 	local function ulen(s) return utf8.len(s) or #s end
 	local function usub(s, n)
 		local i = utf8.offset(s, n + 1)
@@ -20526,6 +20526,7 @@ do
 	local function skipped(label)
 		local node = label.Parent
 		while node and node ~= gui do
+			if node:IsA("GuiButton") then return true end
 			for _, k in SKIP_ANCESTOR do
 				if string.find(node.Name, k, 1, true) then return true end
 			end
@@ -20536,45 +20537,51 @@ do
 	function H.showFullText(anchor, text)
 		local old = gui:FindFirstChild("FullTextPopup")
 		if old then old:Destroy() end
-		local lines = {}
-		for _, line in string.split(tostring(text), "\n") do
-			for _, part in string.split(line, " · ") do
-				if part ~= "" then table.insert(lines, "• " .. part) end
-			end
-		end
-		local pop = Instance.new("TextButton")
+		local viewport = gui.AbsoluteSize
+		local w = math.min(math.max(anchor.AbsoluteSize.X, 260), 420, math.max(1, viewport.X - 16))
+		local raw = tostring(text)
+		local measured = game:GetService("TextService"):GetTextSize(raw, 18, Enum.Font.Gotham, Vector2.new(math.max(1, w - 28), 100000))
+		local h = math.min(math.max(112, measured.Y + 72), math.max(1, viewport.Y - 16))
+		local x = math.clamp(anchor.AbsolutePosition.X, 8, math.max(8, viewport.X - w - 8))
+		local below = anchor.AbsolutePosition.Y + anchor.AbsoluteSize.Y + 4
+		local y = if below + h <= viewport.Y - 8 then below else math.clamp(anchor.AbsolutePosition.Y - h - 4, 8, math.max(8, viewport.Y - h - 8))
+		local pop = Instance.new("Frame")
 		pop.Name = "FullTextPopup"
-		pop.AutoButtonColor = false
+		pop.Active = true
 		pop.ZIndex = 60
 		pop.BackgroundColor3 = Color3.fromRGB(40, 31, 24)
-		pop.BackgroundTransparency = 0.04
-		pop.Font = Enum.Font.GothamMedium
-		pop.TextSize = 16
-		pop.TextColor3 = Color3.fromRGB(250, 236, 206)
-		pop.TextWrapped = true
-		pop.TextXAlignment = Enum.TextXAlignment.Left
-		pop.TextYAlignment = Enum.TextYAlignment.Top
-		pop.Text = table.concat(lines, "\n")
-		local w = math.clamp(anchor.AbsoluteSize.X, 260, 420)
-		local size = game:GetService("TextService"):GetTextSize(pop.Text, 16, pop.Font, Vector2.new(w - 24, 2000))
-		local view = gui.AbsoluteSize
-		local x = math.clamp(anchor.AbsolutePosition.X, 8, math.max(8, view.X - w - 8))
-		local y = anchor.AbsolutePosition.Y + anchor.AbsoluteSize.Y + 4
-		if y + size.Y + 24 > view.Y - 8 then y = math.max(8, anchor.AbsolutePosition.Y - size.Y - 28) end
 		pop.Position = UDim2.fromOffset(x, y)
-		pop.Size = UDim2.fromOffset(w, size.Y + 22)
-		local pad = Instance.new("UIPadding")
-		pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop = UDim.new(0, 12), UDim.new(0, 12), UDim.new(0, 10)
-		pad.Parent = pop
+		pop.Size = UDim2.fromOffset(w, h)
 		corner(pop, 10)
 		local st = Instance.new("UIStroke")
 		st.Color = Color3.fromRGB(214, 170, 82)
 		st.Thickness = 1.5
 		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		st.Parent = pop
+		local title = mkLabel(pop, "상세 설명", 18, Color3.fromRGB(250, 236, 206), true)
+		title.Position = UDim2.fromOffset(10, 10)
+		title.Size = UDim2.new(1, -100, 0, 32)
+		title.AutomaticSize = Enum.AutomaticSize.None
+		title.ZIndex = 61
+		local close = mkButton(pop, "닫기", COLORS.leather, UDim2.fromOffset(76, 44), function() pop:Destroy() end, true)
+		close.Position = UDim2.new(1, -80, 0, 4)
+		close.ZIndex = 62
+		local scroll = Instance.new("ScrollingFrame")
+		scroll.Name = "FullTextScroll"
+		scroll.Position = UDim2.fromOffset(10, 52)
+		scroll.Size = UDim2.new(1, -20, 1, -60)
+		scroll.BackgroundTransparency = 1
+		scroll.BorderSizePixel = 0
+		scroll.ScrollBarThickness = 5
+		scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+		scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		scroll.CanvasSize = UDim2.new()
+		scroll.ZIndex = 61
+		scroll.Parent = pop
+		local body = mkLabel(scroll, raw, 18, Color3.fromRGB(250, 236, 206), false)
+		body.Size = UDim2.new(1, -8, 0, 0)
+		body.ZIndex = 62
 		pop.Parent = gui
-		pop.Activated:Connect(function() pop:Destroy() end)
-		task.delay(8, function() if pop.Parent then pop:Destroy() end end)
 	end
 	-- 짧은 줄 여러 개(시세표·목록)는 설명이 아니라 자료라서 그대로 둔다.
 	local function isList(text)
