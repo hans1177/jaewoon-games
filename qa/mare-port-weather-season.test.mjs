@@ -144,3 +144,25 @@ test('부두 하역 인력은 기존 고용·인구·모바일 제한을 따라 
   ]) assert.ok(porters.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshHarborPorters(sim)'));
 });
+
+// 직업별 기존 출퇴근 배정과 고용 상한은 보존하고 실제 슬롯만 교체한다.
+test('출퇴근 주민은 최신 고용에 따라 해당 직업 슬롯만 갱신한다', () => {
+  const from = scene.indexOf('info.refreshScheduledResidents = function(nextSim)');
+  const to = scene.indexOf('-- [지역 물류]', from);
+  assert.ok(from >= 0 && to > from);
+  const roster = scene.slice(from, to);
+  for (const token of [
+    'local employment = nextSim and nextSim.jobs',
+    'remainingJobs[candidate.job] -= 1',
+    'local livingCount = math.min(residents, dayJobCount,',
+    'math.min(6, 1 + lvl + math.floor(residents / 24))',
+    'math.min(12, 2 + lvl * 2 + math.floor(residents / 16))',
+    'entry.job ~= wanted[i].job',
+    'scheduledPeople[i] = nil',
+    'partner.socialPartner, partner.socialLead = nil, nil',
+    'info.auditResidents({ this })',
+    'PortScheduledResidentCount',
+    'info.refreshScheduledResidents(info.sim)'
+  ]) assert.ok(roster.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshScheduledResidents(sim)'));
+});
