@@ -885,3 +885,14 @@ test('시장 수량은 좁은 화면에서 줄바꿈하고 계약은 부족 수�
   for(let i=0;i<3;i++){const x=(i%cols)*width/cols+2,y=26+Math.floor(i/cols)*52;assert.ok(width/cols-4>=44&&x+width/cols-4<=width&&y+48<=height);}
  }
 });
+
+
+test('은행 금액 선택과 외교 주점 핵심 정보의 조작 우선 배치', () => {
+ const bank=game.split('bar.Name = "BankAmountSelector"')[1].split('if view.exchange then')[0];
+ for(const key of ['fitBankAmounts','math.clamp(math.floor((width + 4) / 92), 1, #buttons)','enabled = depositAmount > 0','enabled = withdrawAmount > 0','enabled = borrowAmount > 0','enabled = repayAmount > 0']) assert.ok(bank.includes(key),key);
+ for(const width of [120,150,160,220,280,320,375,568,832,1024]) {const cols=Math.min(3,Math.max(1,Math.floor((width+4)/92)));for(let i=0;i<3;i++) {assert.ok(width/cols-4>=44 && 2+Math.floor(i/cols)*52+48<=Math.ceil(3/cols)*52);}}
+ const diplo=game.split('function RENDERERS.diplomacy()')[1].split('function RENDERERS.map()')[0];
+ assert.ok(!diplo.includes('국가 관계 — 우리는'));assert.ok(diplo.includes('else "자유 항구"'));
+ const tavern=game.split('function RENDERERS.board()')[1].split('local KIND =')[0];
+ assert.ok(tavern.indexOf('TavernSectionIndex')<tavern.indexOf('H.statStrip({'));
+});
