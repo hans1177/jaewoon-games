@@ -39,3 +39,12 @@ test('Studio 400자 자름 피하기: 나눔 장 보내기·잇기 · 모델 크
   assert.match(rd('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-gallery-1.json'), /page\('ships',1,'ships'/);
   assert.match(rd('tools/devloop/model_table.py'), /크기튐/);
 });
+
+test('Studio 스크립트: 한글을 바이트로 자르지 않는다(글자 경계 __cut)', () => {
+  const t = rd('tools/devloop/studio_utf8_cut.py');
+  assert.match(t, /utf8\.offset\(s,0,n\+1\)/);
+  assert.match(rd('tools/devloop/vibe_check.py'), /studio_utf8_cut\.py"\), "--check"/);
+  const life = rd('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json');
+  assert.doesNotMatch(life, /string\.sub\(tostring\(m:GetAttribute\('ResidentAgenda'\)\),1,600\)/);
+  assert.match(life, /__cut\(/);
+});
