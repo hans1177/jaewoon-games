@@ -8891,13 +8891,27 @@ local function openTradeHall()
 			row.LayoutOrder = i
 			-- [물품 목록] 거래 정보·보유 손익·특산 도장이 서로 침범하지 않도록 아래 여백을 넓힌다.
             row.Size = UDim2.new(1, -8, 0, 124)
+			if g.lock or (g.tag and g.tag ~= "") then row.Size = UDim2.new(1, -8, 0, 160) end
             row:SetAttribute("SelectedGood", g.id == hallGood)
 			row.BackgroundColor3 = if g.id == hallGood then Color3.fromRGB(236, 210, 156) else COLORS.paper
 			row.BorderSizePixel = 0
 			row.AutoButtonColor = true
-			corner(row, 10)
 			row.Parent = list
-			table.insert(indexed, { name = string.lower(g.name .. " " .. (g.category or "") .. " " .. (g.purpose or "")), row = row })
+			table.insert(indexed, { name = string.lower(g.name .. " " .. (g.category or "") .. " " .. (g.purpose or "")), row = row, good = g })
+            row.Activated:Connect(function()
+				hallGood = g.id
+				detailOpen = true
+				detailScroll = 0
+				local oldDetail = root:FindFirstChild("TradeSpecimen")
+				if oldDetail then oldDetail.CanvasPosition = Vector2.zero end
+				Sfx.play("sfx_click")
+				build()
+			end)
+		end
+		-- [목록 가상화] 행 높이와 선택 기능은 남기고 화면 근처에만 실제 카드 내용을 만든다.
+		local function populateRow(item)
+			local row, g = item.row, item.good
+			corner(row, 10)
 			local rule = Instance.new("UIStroke")
 			rule.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			rule.Color = if g.id == hallGood then UI_BRASS_DARK else INK_EDGE
@@ -8913,15 +8927,7 @@ local function openTradeHall()
                 mark.Size = UDim2.new(0, 5, 1, -16)
                 mark.Parent = row
             end
-            row.Activated:Connect(function()
-				hallGood = g.id
-				detailOpen = true
-				detailScroll = 0
-				local oldDetail = root:FindFirstChild("TradeSpecimen")
-				if oldDetail then oldDetail.CanvasPosition = Vector2.zero end
-				Sfx.play("sfx_click")
-				build()
-			end)
+
 			local gi = GOOD_ICON[g.id]
 			-- [교역품 2D] 승인된 큰 원화 우선. 표현 제한 화물의 중립 외형은 바꾸지 않는다.
 			if AssetIds["Goods/" .. g.id] and not RESTRICTED_CARGO_ICON[g.id]
@@ -9007,7 +9013,6 @@ local function openTradeHall()
 			if g.lock or (g.tag and g.tag ~= "") then
 				local badge = Instance.new("TextLabel")
 				badge.Name = "TradeAccessBadge"
-				row.Size = UDim2.new(1, -8, 0, 160)
 				badge.Text = if g.lock then tostring(g.lock.tierName or "특산") .. " 잠김" else g.tag
 				badge.TextSize = 15
 				badge.Font = Enum.Font.GothamBold
@@ -9019,8 +9024,38 @@ local function openTradeHall()
 				corner(badge, 6)
 				badge.Parent = row
 			end
+			item.populated = true
 		end
 		local empty = mkLabel(list, if H.hallFilter == "owned" and query == "" then "보유 화물이 없어." else "검색 결과가 없어.", 16, COLORS.text, false, #goods + 1)
+		local refreshQueued = false
+		local function refreshVisibleRows()
+			if not list.Parent then return end
+			local window = list.AbsoluteWindowSize.Y
+			if window <= 0 then return end
+			local top = list.AbsolutePosition.Y
+			-- 앞뒤 최대 약 두 행의 여유로 빠른 스크롤 때 빈 카드 노출을 줄인다.
+			local margin = 320
+			for _, item in indexed do
+				local row = item.row
+				local y = row.AbsolutePosition.Y
+				local needed = list.Visible and row.Visible and y + row.AbsoluteSize.Y > top - margin and y < top + window + margin
+				if needed and not item.populated then
+					populateRow(item)
+				elseif not needed and item.populated then
+					H.recycleItemPreviews(row)
+					row:ClearAllChildren()
+					item.populated = false
+				end
+			end
+		end
+		local function queueVisibleRows()
+			if refreshQueued then return end
+			refreshQueued = true
+			task.defer(function()
+				refreshQueued = false
+				refreshVisibleRows()
+			end)
+		end
 		local function filter()
 			query = search.Text
 			local needle = string.lower(query:match("^%s*(.-)%s*$") or "")
@@ -9031,13 +9066,18 @@ local function openTradeHall()
 			end
 			empty.Text = if H.hallFilter == "owned" and needle == "" then "보유 화물이 없어." else "검색 결과가 없어."
 			empty.Visible = not found
+			queueVisibleRows()
 		end
 		search:GetPropertyChangedSignal("Text"):Connect(function()
 			filter()
 			list.CanvasPosition = Vector2.zero
 		end)
+		list:GetPropertyChangedSignal("CanvasPosition"):Connect(queueVisibleRows)
+		list:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(queueVisibleRows)
+		ll:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(queueVisibleRows)
 		filter()
 		list.CanvasPosition = Vector2.new(0, lastScroll)
+		queueVisibleRows()
 
 		-- 오른쪽: 선택한 물품의 거래 상자
 		local detail = Instance.new("ScrollingFrame")
