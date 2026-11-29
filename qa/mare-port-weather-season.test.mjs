@@ -37,9 +37,7 @@ test('같은 항구의 날씨 갱신은 기존 장면에서 원래 표면과 입
 
 test('경제 수치와 출항 실패가 불필요한 전체 장면 재생성을 유발하지 않는다', () => {
   assert.match(game, /table\.sort\(boostIds\)/);
-  assert.match(game, /math\.min\(5, math\.floor\(math\.clamp\(\(eco\.unemployment or 12\) - 8, 0, 24\) \/ 4\)\)/);
   assert.match(scene, /math\.min\(5, math\.floor\(math\.clamp\(unemp - 8, 0, 24\) \/ 4\)\)/);
-  assert.match(game, /math\.min\(4, math\.floor\(math\.clamp\(econIndex - 105, 0, 80\) \/ 20\)\)/);
   assert.match(scene, /math\.min\(4, math\.floor\(math\.clamp\(idx - 105, 0, 80\) \/ 20\)\)/);
   assert.match(game, /if econIndex >= 130 then "market"/);
   assert.match(game, /if \(eco\.migration or 0\) >= 25 then "migration"/);
@@ -68,4 +66,20 @@ test('완공 축하 기간 변경은 승인된 깃발만 갱신한다', () => {
   assert.match(scene, /flags\[i\] = importedModel\(folder, "Castle", "flag-banner-short", at, 7, false\)/);
   assert.match(scene, /info\.refreshCelebration\(info\.celebrate\)/);
   assert.match(game, /sceneCtl\.refreshCelebration\(H\.buildCelebrate\)/);
+});
+
+// 개별 주민 슬롯과 기존 충돌 검사 연결의 소스 회귀 검사.
+test('경제 주민 수 증감은 기존 항구에서 해당 슬롯만 갱신한다', () => {
+  const key = game.split('\n').find(line => line.includes('local econBucket ='));
+  assert.ok(key);
+  assert.doesNotMatch(key, /idleCount|busyCount|unemployment/);
+  assert.match(game, /sceneCtl\.refreshEconomyResidents\(eco\.index, eco\.unemployment\)/);
+  assert.ok(scene.includes('local slots = { idle = {}, busy = {} }'));
+  assert.ok(scene.includes('for i = #list, count + 1, -1 do'));
+  assert.ok(scene.includes('table.remove(walkers, index)'));
+  assert.ok(scene.includes('if entry.model.Parent then entry.model:Destroy() end'));
+  assert.ok(scene.includes('list[i] == nil or (list[i] == false and settled and lastSettled == false)'));
+  assert.ok(scene.includes('info.auditResidents({ entry })'));
+  assert.ok(scene.includes('for _, walker in candidates or walkers do'));
+  assert.ok(scene.includes('controls.refreshEconomyResidents = info.refreshEconomyResidents'));
 });
