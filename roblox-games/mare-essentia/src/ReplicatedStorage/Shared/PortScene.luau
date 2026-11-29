@@ -2055,6 +2055,52 @@ local function needBar(icon: string, v: number): string
 	local color = if v < 25 then "#e0604a" elseif v < 50 then "#e7b54a" else "#6cc46a"
 	return icon .. "<font color=\"" .. color .. "\">" .. string.rep("■", n) .. "</font><font color=\"#5a4a3a\">" .. string.rep("□", 4 - n) .. "</font>"
 end
+-- [주민 말풍선 대화] 이야기·수다·흥정 동작일 때 머리 위에 짧은 한마디(약 3.5초). 정보 말풍선이 떠 있으면 띄우지 않는다.
+local function residentSpeech(w, kind, routine, now: number, near: boolean)
+	local sb = w.speech
+	-- 3.5초 말하고 7초 쉬기(사람마다 박자가 다름)
+	local slot = math.floor((now + (w.phase or 0)) / 3.5)
+	local turn = slot % 3 == math.floor(w.phase or 0) % 3
+	local line = near and turn and not (w.bubble and w.bubble.Enabled) and ResidentLife.speechLine(w.life, routine, kind, w.lifeEvent, slot)
+	if not line then
+		if sb and sb.Enabled then sb.Enabled = false end
+		return
+	end
+	if not sb or not sb.Parent then
+		local head = w.model:FindFirstChild("Head", true) or w.model.PrimaryPart
+		if not head or not head:IsA("BasePart") then return end
+		sb = Instance.new("BillboardGui")
+		sb.Name = "ResidentSpeech"
+		sb.Size = UDim2.fromOffset(170, 34)
+		sb.StudsOffsetWorldSpace = Vector3.new(0, 2.1, 0)
+		sb.AlwaysOnTop = true
+		sb.LightInfluence = 0
+		sb.MaxDistance = 90
+		sb.Adornee = head
+		sb.Parent = w.model
+		local t = Instance.new("TextLabel")
+		t.Name = "Say"
+		t.Size = UDim2.fromScale(1, 1)
+		t.BackgroundColor3 = Color3.fromRGB(252, 246, 232)
+		t.BackgroundTransparency = 0.05
+		t.TextColor3 = Color3.fromRGB(52, 38, 26)
+		t.Font = Enum.Font.GothamMedium
+		t.TextSize = 13
+		t.TextWrapped = true
+		t.Parent = sb
+		local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 12); c.Parent = t
+		local st = Instance.new("UIStroke"); st.Color = Color3.fromRGB(150, 110, 60); st.Thickness = 1; st.Parent = t
+		w.speech = sb
+	end
+	sb.Enabled = true
+	if w.speechText ~= line then
+		w.speechText = line
+		local t = sb:FindFirstChild("Say")
+		if t then t.Text = line end
+		w.model:SetAttribute("ResidentSpeech", line)
+	end
+end
+
 local function residentBubble(w, show: boolean, now: number)
 	local bb = w.bubble
 	if not show then
@@ -9404,6 +9450,7 @@ function PortScene.build(info, onFacility)
 						if moving then
 							w.travelled = (w.travelled or 0) + delta.Magnitude
 							if w.life and w.propShown then setActivityProp(w, nil) end -- 걸을 땐 활동 소품을 내려놓는다
+							if w.speech and w.speech.Enabled then w.speech.Enabled = false end
 							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2))
 						else
 							local roster = if w.life then ResidentLife.kindsFor(routine, w, w.lifeRow)
@@ -9437,7 +9484,12 @@ function PortScene.build(info, onFacility)
 									else (if lead then "talk" else "listen")
 							end
 							if w.lastActivity ~= kind then w.lastActivity = kind; w.model:SetAttribute("Activity", kind) end
-							if w.life then setActivityProp(w, kind) end
+							if w.life then
+								setActivityProp(w, kind)
+								local eyeS = workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
+								residentSpeech(w, kind, routine, now, folder:GetAttribute("ResidentBubblesAll") == "speech"
+									or (eyeS ~= nil and (eyeS - where).Magnitude < 60))
+							end
 							if w.lastSocialScene ~= facingPartner then
 								w.lastSocialScene = facingPartner
 								w.model:SetAttribute("SocialInteraction", if facingPartner then "market_meeting" else "none")
