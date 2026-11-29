@@ -2,15 +2,15 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "46223437487",
+    "runId": "46224284834",
     "kind": "deep",
     "portBatch": null,
-    "at": "2026-11-29T04:19:33.082Z",
-    "sourceRevision": "266e20f771fc0b7bfbbfba57a5b5994eb6804e88",
+    "at": "2026-11-29T04:29:53.209Z",
+    "sourceRevision": "14bf8ac8b598959e211212f83dbdf0d987a615d7",
     "captureArtifact": {
-      "name": "studio-frames-46223437487",
+      "name": "studio-frames-46224284834",
       "retentionDays": 1,
-      "runId": "46223437487"
+      "runId": "46224284834"
     },
     "result": "FAIL",
     "frames": 17,
@@ -25,10 +25,36 @@
       "capturedFrames": 17,
       "abortedEarly": true
     },
-    "path": "runs/46223437487"
+    "path": "runs/46224284834"
   },
-  "lastDeepAt": "2026-11-29T04:19:33.082Z",
+  "lastDeepAt": "2026-11-29T04:29:53.209Z",
   "runs": [
+    {
+      "runId": "46224284834",
+      "kind": "deep",
+      "portBatch": null,
+      "at": "2026-11-29T04:29:53.209Z",
+      "sourceRevision": "14bf8ac8b598959e211212f83dbdf0d987a615d7",
+      "captureArtifact": {
+        "name": "studio-frames-46224284834",
+        "retentionDays": 1,
+        "runId": "46224284834"
+      },
+      "result": "FAIL",
+      "frames": 17,
+      "changedFrames": 17,
+      "summary": {
+        "plannedSteps": 1000,
+        "completedSteps": 75,
+        "plannedClicks": 12,
+        "successfulClicks": 5,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 70,
+        "capturedFrames": 17,
+        "abortedEarly": true
+      },
+      "path": "runs/46224284834"
+    },
     {
       "runId": "46223437487",
       "kind": "deep",
@@ -158,32 +184,6 @@
         "abortedEarly": false
       },
       "path": "runs/46219836538"
-    },
-    {
-      "runId": "46219816030",
-      "kind": "deep",
-      "portBatch": null,
-      "at": "2026-11-29T03:24:47.032Z",
-      "sourceRevision": "69dbb335fd779930b7bcce5b21ac0e45e0e1c5f4",
-      "captureArtifact": {
-        "name": "studio-frames-46219816030",
-        "retentionDays": 1,
-        "runId": "46219816030"
-      },
-      "result": "FAIL",
-      "frames": 17,
-      "changedFrames": 17,
-      "summary": {
-        "plannedSteps": 1000,
-        "completedSteps": 75,
-        "plannedClicks": 12,
-        "successfulClicks": 5,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 70,
-        "capturedFrames": 17,
-        "abortedEarly": true
-      },
-      "path": "runs/46219816030"
     },
     {
       "runId": "46218102151",
