@@ -3907,6 +3907,10 @@ function FieldScene.start(opts)
 			return
 		end
 		finished = true
+		if pl.hitCamera and pl.hitCamera.Parent and pl.hitCameraUntil then
+			pl.hitCamera.FieldOfView = pl.hitCameraBase
+		end
+		pl.hitCameraUntil, pl.hitCamera = nil, nil
 		-- [정상 철수] 감속으로 낮춘 이동속도는 필드를 떠나기 전에 반드시 복구한다.
 		if slowedHumanoid and slowedHumanoid.Parent and originalFieldWalkSpeed then
 			slowedHumanoid.WalkSpeed = originalFieldWalkSpeed
@@ -7967,18 +7971,26 @@ function FieldScene.start(opts)
 		if not camera then return end
 		pcall(function() RunService:UnbindFromRenderStep("FieldMasteryKillcam") end)
 		if killcamCamera and killcamCamera.Parent then killcamCamera.FieldOfView = killcamFov end
+		if pl.hitCamera == camera and pl.hitCameraUntil then
+			camera.FieldOfView = pl.hitCameraBase
+			pl.hitCameraUntil, pl.hitCamera = nil, nil
+		end
 		killcamCamera = camera
 		killcamFov = camera.FieldOfView
+		pl.masteryCameraActive = true
 		local duration = if visualMobile then 0.14 else 0.19
 		local zoom = if visualMobile then 2.2 else 3.8
 		RunService:BindToRenderStep("FieldMasteryKillcam", Enum.RenderPriority.Camera.Value + 2, function()
 			if finished or token ~= killcamToken or workspace.CurrentCamera ~= camera then
+				pl.masteryCameraActive = false
 				RunService:UnbindFromRenderStep("FieldMasteryKillcam")
 				return
 			end
 			local progress = math.clamp((os.clock() - now) / duration, 0, 1)
 			if progress >= 1 then
 				camera.FieldOfView = killcamFov
+				pl.masteryCameraActive = false
+				killcamCamera = nil
 				RunService:UnbindFromRenderStep("FieldMasteryKillcam")
 				return
 			end
@@ -8476,11 +8488,10 @@ function FieldScene.start(opts)
 			elseif mult >= 1.5 then 0.12 elseif impactWeapon.family == "axe" or impactWeapon.family == "blunt" then 0.085
 			elseif impactWeapon.family == "dagger" then 0.04 else 0.06)
 		local punchCam = workspace.CurrentCamera
-		if punchCam and not quiet and ownerAttack ~= false and dealt > 0 and not shieldBlocked and not weaponParry then
+		if punchCam and not pl.masteryCameraActive and not quiet and ownerAttack ~= false and dealt > 0 and not shieldBlocked and not weaponParry then
 			-- 연속 명중의 이전 복귀 예약이 다음 타격이나 종료 카메라를 덮지 않게 한다.
 			local now = os.clock()
-			local last = pl.hitCameraUntil or 0
-			if now >= last or pl.hitCamera ~= punchCam then
+			if not pl.hitCameraUntil or pl.hitCamera ~= punchCam then
 				pl.hitCameraBase = punchCam.FieldOfView
 			end
 			pl.hitCamera = punchCam
@@ -8494,6 +8505,7 @@ function FieldScene.start(opts)
 			task.delay(0.10, function()
 				if finished or pl.hitCameraUntil ~= deadline or workspace.CurrentCamera ~= punchCam then return end
 				if math.abs(punchCam.FieldOfView - (base - zoom)) < 0.01 then punchCam.FieldOfView = base end
+				pl.hitCameraUntil, pl.hitCamera = nil, nil
 			end)
 		end
 		if died then
