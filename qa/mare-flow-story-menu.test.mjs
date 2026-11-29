@@ -309,3 +309,17 @@ test('지식 보고 메뉴는 탐험 통계 대신 실제 학자 방문 및 보�
   assert.ok(section.includes('call("Visit", { scholarId = sc.id })'));
   assert.ok(section.includes('call("ReportKnowledge", { scholarId = sc.id })'));
 });
+
+
+test('해도와 일지는 독립 선택, 외교 행동은 국가 목록 앞, 항구 지표는 관련 화면만',()=>{
+ const map=game.split('function RENDERERS.map()')[1].split('RENDERERS.yard = renderYard')[0];
+ assert.ok(map.includes('MapSectionIndex'));
+ assert.ok(map.includes('local page = H.mapPage or "chart"'));
+ assert.ok(map.includes('openTab("map", spec[1])'));
+ assert.ok(map.includes('confirmSail(r)'));
+ const diplo=game.split('function RENDERERS.diplomacy()')[1].split('function RENDERERS.map()')[0];
+ assert.ok(diplo.indexOf('call("DiploGift"') < diplo.indexOf('"국가별 관계"'));
+ assert.ok(diplo.includes('H.hasIconArt(spec[3])'));
+ const harbor=game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.recruit()')[0];
+ assert.ok(harbor.includes('if page == "overview" or page == "trade" then H.statStrip'));
+});
