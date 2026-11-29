@@ -1674,7 +1674,7 @@ test('발전도 해금 장식은 단계적으로 설치되고 기존 완공물�
  assert.match(scene,/CityDecorationInstalledThisVisit/);
  assert.match(scene,/CityDecorationBuilders/);
  assert.match(scene,/local animationLimit = if touchDecor then 3 else 6/);
- assert.match(scene,/local builderLimit = math\.min\(availableBuilders,/);
+ assert.match(scene,/builderLimit = math\.min\(availableBuilders,/);
  assert.match(scene,/BuildAuthority", "VISUAL_ONLY"/);
 });
 
@@ -1695,7 +1695,8 @@ test('주거·항만·공방·행정·시장 장식은 실제 신규 단계에�
  assert.match(stage,/worker:SetAttribute\("Activity", kind\)/);
  assert.match(stage,/for index = 1, teamSize do/);
  assert.match(stage,/member\.duty\.kind = "inspect"/);
- assert.match(stage,/member\.model:Destroy\(\)/);
+ assert.match(stage,/releaseDecorationWorker\(member\)/);
+ assert.match(scene,/if member\.model\.Parent then member\.model:Destroy\(\) end/);
  assert.match(stage,/scaffold:Destroy\(\)/);
  assert.match(stage,/while item.Parent and not folder.Parent/);
  for(const call of [
@@ -1706,7 +1707,7 @@ test('주거·항만·공방·행정·시장 장식은 실제 신규 단계에�
  ]) assert.ok(scene.includes('if newGrade then '+call) || scene.includes(call),'신규 해금 장식 미연결: '+call);
  assert.equal((scene.match(/stageDecoration\(/g)||[]).length,5,'4개 배치 경로+단일 책임 함수');
  assert.match(scene,/local decorLimit = if identity then \(if touchDecor then 4 else 6\) else \(if touchDecor then 7 else 13\)/);
- assert.match(scene,/local builderLimit = math\.min\(availableBuilders,/);
+ assert.match(scene,/builderLimit = math\.min\(availableBuilders,/);
  assert.match(scene,/if info\.sim and info\.sim\.buildings then lastDecorationGrowth\[info\.portId\] = decor end/);
 });
 
@@ -1848,7 +1849,7 @@ test('항구 주민은 실제 고용을 넘지 않고 개인별 출퇴근·점�
  }
  assert.match(scene,/local livingCount = math\.min\(residents, dayJobCount,/);
  assert.match(scene,/local facilityBuilderCap = math\.min\(facilityWorkers,/);
- assert.match(scene,/local builderLimit = math\.min\(availableBuilders,/);
+ assert.match(scene,/builderLimit = math\.min\(availableBuilders,/);
  assert.match(scene,/facilityBuilderCap - facilityUpgradeBuilders/);
  assert.match(scene,/for index = 1, teamSize do/);
 });
