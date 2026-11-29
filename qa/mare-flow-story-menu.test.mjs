@@ -1265,3 +1265,16 @@ test('입체 표본은 보이는 영역에서만 회전하고 수동 입력과 �
  for(const [box,clip,visible] of [[[0,0,30,30],[0,0,100,100],true],[[100,0,130,30],[0,0,100,100],false],[[90,90,120,120],[0,0,100,100],true],[[0,-30,30,0],[0,0,100,100],false],[[15,15,15,30],[0,0,100,100],false]]) assert.equal(Math.min(box[2],clip[2])>Math.max(box[0],clip[0])&&Math.min(box[3],clip[3])>Math.max(box[1],clip[1]),visible);
  for(const auto of [false,true]) for(const manual of [false,true]) for(const visible of [false,true]) for(const reduced of [false,true]) {const scan=auto||manual;const automatic=scan&&visible&&auto&&!reduced;assert.equal(automatic,auto&&visible&&!reduced);assert.equal(scan&&visible&&manual,visible&&manual);}
 });
+
+
+test('입체 표본은 등록 모델이 준비된 뒤 화면을 구성하고 동일 행의 복제를 피한다',()=>{
+ const icon=game.split('local function modelIcon(')[1].split('local function withIcon(')[0];
+ const model=icon.split('local function showRegisteredModel(template)')[1].split('local template = group')[0];
+ assert.ok(!icon.split('local function showRegisteredModel(template)')[0].includes('Instance.new("WorldModel")'));
+ assert.ok(model.indexOf('if currentModel or not template') < model.indexOf('template:Clone()'));
+ assert.ok(model.indexOf('template:Clone()') < model.indexOf('Instance.new("Camera")'));
+ assert.ok(model.indexOf('cam.CFrame = CFrame.lookAt') < model.indexOf('world.Parent = vf'));
+ assert.ok(model.indexOf('world.Parent = vf') < model.indexOf('fallback:Destroy()'));
+ const row=game.split('local function withIcon(')[1].split('local function mkButton(')[0];
+ for(const key of ['previous and not shipRefit','IconReuse','IconKind','IconAsset','IconTint','IconPx','IconPortraitOffset','if previous and not reuse then previous:Destroy() end','if reuse then previous else modelIcon','icon:SetAttribute("IconReuse", not shipRefit)']) assert.ok(row.includes(key),key);
+});
