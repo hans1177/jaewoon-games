@@ -149,24 +149,7 @@ return function(D, S)
 			table.insert(msgs, if captured then "밀수선 나포 성공! 기존 나포 전리품 보너스 적용" elseif pb.winner == "a" then "전투 승리, 그러나 밀수선 나포 실패: 접현 백병전이나 항복이 필요합니다" else "밀수선 나포 실패")
 		end
 		if pb.winner == "a" then
-			-- 승리 확정 후 서버의 실제 손실만 복구한다. 승패와 기존 보상은 바꾸지 않는다.
-			local duty = pb.duty
-			if duty then
-				for _, info in duty.entries do
-					local amount = 0
-					if info.field == "repair" then
-						amount = math.floor(math.max(0, pb.startHull - state.ship.hull) * info.rate)
-						state.ship.hull += amount
-					elseif info.field == "medic" then
-						amount = math.floor(math.max(0, pb.startCrew - state.ship.crew) * info.rate)
-						state.ship.crew += amount
-					end
-					if amount > 0 then
-						table.insert(msgs, string.format("%s · 패시브 %s +%d", D.Specialties.CompanionById[info.id].name, info.name, amount))
-					end
-				end
-				S.Perk.gainNavalDuty(state, duty.entries, msgs)
-			end
+			S.Perk.settleNavalDuty(state, pb, msgs)
 			local coins = if pb.reason == "boarded" or pb.reason == "surrender"
 				then math.floor(reward.coins * 1.5)
 				else reward.coins
