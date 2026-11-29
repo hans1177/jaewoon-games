@@ -9225,12 +9225,13 @@ function RENDERERS.route()
 		local wide = root.AbsoluteSize.X >= 640
 		list.Visible = wide or selected == nil
 		detail.Visible = wide or selected ~= nil
-		footer.Visible = selected ~= nil
+		local showActions = selected ~= nil and (not wide or depart ~= nil)
+		footer.Visible = showActions
 		back.Visible = not wide and selected ~= nil
 		list.Position = UDim2.fromOffset(0, 0)
 		list.Size = UDim2.new(if wide then 0.43 else 1, if wide then -5 else 0, 1, 0)
 		detail.Position = if wide then UDim2.new(0.43, 5, 0, 0) else UDim2.fromOffset(0, 0)
-		detail.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 1, if selected then -54 else 0)
+		detail.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 1, if showActions then -54 else 0)
 		footer.Position = if wide then UDim2.new(0.43, 5, 1, -48) else UDim2.new(0, 0, 1, -48)
 		footer.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 0, 48)
 		if depart then
@@ -9268,12 +9269,26 @@ function RENDERERS.route()
 	sorts.Size = UDim2.new(1, -6, 0, 94)
 	sorts.LayoutOrder = 1
 	sorts.Parent = list
+	local sortButtons = {}
+	local function fitRouteSort()
+		local w = sorts.AbsoluteSize.X
+		if w <= 0 then return end
+		local columns = math.clamp(math.floor(w / 88), 1, 5)
+		sorts.Size = UDim2.new(1, -6, 0, math.ceil(5 / columns) * 48 - 2)
+		for i, b in sortButtons do
+			b.Size = UDim2.new(1 / columns, -4, 0, 44)
+			b.Position = UDim2.new(((i - 1) % columns) / columns, 2, 0, math.floor((i - 1) / columns) * 48)
+		end
+	end
 	for i, mode in { { "가까운 순", "near" }, { "의뢰", "quest" }, { "조선소", "yard" }, { "해역", "region" }, { "이익", "profit" } } do
 		local b = mkButton(sorts, mode[1], if H.routeSort == mode[2] then COLORS.gold else COLORS.paper,
 			UDim2.new(1/3, -4, 0, 44), function() H.routeSort = mode[2]; H.routeListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true)
-		b.Position = UDim2.new(((i - 1) % 3) / 3, 2, 0, math.floor((i - 1) / 3) * 48)
-		b.TextSize = 13
+		b.TextSize = 16
+		b.TextWrapped = true
+		sortButtons[i] = b
 	end
+	sorts:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRouteSort)
+	fitRouteSort()
 	local sorted = table.clone(view.routes)
 	local mode = H.routeSort
 	table.sort(sorted, function(a, b)
@@ -15995,18 +16010,19 @@ do
 			line.BorderSizePixel = 0
 			line.LayoutOrder = i
 			line.Parent = box
-			local k = mkLabel(line, r[1], 14, SOFT, true)
-			k.Position = UDim2.fromOffset(6, 3)
-			k.Size = UDim2.fromOffset(90, 18)
-			k.AutomaticSize = Enum.AutomaticSize.None
-			local v = mkLabel(line, r[2], 14, INK_C, false)
-			v.Position = UDim2.fromOffset(100, 3)
-			v.Size = UDim2.new(1, -106, 0, 0)
-			v.AutomaticSize = Enum.AutomaticSize.Y
-			v.TextWrapped = true
 			local pad2 = Instance.new("UIPadding")
-			pad2.PaddingBottom = UDim.new(0, 3)
+			pad2.PaddingTop, pad2.PaddingBottom = UDim.new(0, 6), UDim.new(0, 6)
+			pad2.PaddingLeft, pad2.PaddingRight = UDim.new(0, 8), UDim.new(0, 8)
 			pad2.Parent = line
+			local stack = Instance.new("UIListLayout")
+			stack.SortOrder = Enum.SortOrder.LayoutOrder
+			stack.Padding = UDim.new(0, 3)
+			stack.Parent = line
+			local k = mkLabel(line, r[1], 17, SOFT, true, 1)
+			k.Size = UDim2.new(1, 0, 0, 0)
+			local v = mkLabel(line, r[2], 18, INK_C, false, 2)
+			v.Size = UDim2.new(1, 0, 0, 0)
+			v.TextWrapped = true
 		end
 	end
 
