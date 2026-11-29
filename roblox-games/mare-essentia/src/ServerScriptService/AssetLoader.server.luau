@@ -102,36 +102,63 @@ local function surfaceHasColorMap(sa: Instance?): boolean
 end
 
 local function restoreShipV5Materials(model, assetName)
-	-- [72척 원본·경량판만] 기존 선박·교역품·항구·인물·건물 재질은 건드리지 않는다.
+	-- [36척 일반·모바일 원본] 등록된 동일 메시를 사용하고 재질만 1회 복원한다.
 	if not (assetName:match("%-v5$") or assetName:match("%-v5%-mobile$")) then return 0, 0 end
+	local shipId = assetName:gsub("%-v5%-mobile$", ""):gsub("%-v5$", "")
+	local prefix = shipId:lower() .. "_"
 	local restored, unrecognized = 0, 0
 	for _, piece in model:GetDescendants() do
 		if piece:IsA("MeshPart") then
-			-- 원본 제작기는 '선박ID_역할_재질'로 모든 개별 메시의 이름을 지정한다.
+			-- 제작기 원본 이름은 선박ID_역할_재질. ID에 밑줄이 있어도 역할을 정확히 분리한다.
+			local name = piece.Name:lower()
 			local material = piece.Name:lower():match("_([%w]+)$")
-			if not SHIP_V5_COLORS[material] and piece.Parent then
-				material = piece.Parent.Name:lower():match("_([%w]+)$")
+			local role = if name:sub(1, #prefix) == prefix then name:sub(#prefix + 1):match("^([%w]+)_") else nil
+			if (not SHIP_V5_COLORS[material] or not role) and piece.Parent then
+				local parentName = piece.Parent.Name:lower()
+				local parentMaterial = parentName:match("_([%w]+)$")
+				if parentName:sub(1, #prefix) == prefix and SHIP_V5_COLORS[parentMaterial] then
+					material = parentMaterial
+					role = parentName:sub(#prefix + 1):match("^([%w]+)_")
+				end
 			end
 			local color = SHIP_V5_COLORS[material]
 			if color then
-				piece.Color = color
 				local surface = piece:FindFirstChildOfClass("SurfaceAppearance")
-				local textured = piece.TextureID ~= "" or (surface and surfaceHasColorMap(surface))
-				-- [질감 보존] 승인된 PBR ColorMap은 제거하거나 새로 덮지 않는다.
-				-- 맵 없는 모델은 목재·천·금속의 기본 재질로 구분해 회색 평면처럼 보이지 않게 한다.
+				local textured = piece.TextureID ~= "" or piece.MaterialVariant ~= ""
+					or (surface and surfaceHasColorMap(surface))
+				-- 색상 외의 PBR 맵도 보존한다. 읽기 권한이 없으면 원본을 그대로 둔다.
+				if surface and not textured then
+					local ok, hasMaps = pcall(function()
+						return surface.NormalMap ~= "" or surface.RoughnessMap ~= "" or surface.MetalnessMap ~= ""
+					end)
+					textured = not ok or hasMaps
+				end
+				for _, child in piece:GetChildren() do
+					if (child:IsA("Decal") or child:IsA("Texture")) and child.Texture ~= "" then
+						textured = true
+						break
+					end
+				end
 				if not textured then
 					local finish = SHIP_V5_MATERIALS[material]
-					if not finish and (material == "red" or material == "red2" or material == "vermillion"
-						or material == "blue" or material == "blue2" or material == "teal" or material == "turquoise"
-						or material == "mint" or material == "olive" or material == "ghost" or material == "ghostdark") then
-						local n = piece.Name:lower()
-						finish = if n:find("_flags_", 1, true) or n:find("_rigging_", 1, true) then Enum.Material.Fabric
-							else Enum.Material.WoodPlanks
+					-- 색보다 실제 부위 우선: 검은 목재 선체와 검은 포신은 서로 다른 소재다.
+					if role == "sails" or role == "flags" then
+						finish = Enum.Material.Fabric
+					elseif role == "hull" and material == "black" then
+						finish = Enum.Material.WoodPlanks
+					elseif shipId == "geobukseon" and role == "deck" and material == "olive" then
+						finish = Enum.Material.Metal
+					elseif role == "cannons" and (material == "black" or material == "iron") then
+						finish = Enum.Material.Metal
+					elseif not finish then
+						-- 문화권별 채색 목재·선미루·장식은 도색을 유지한다.
+						finish = Enum.Material.WoodPlanks
 					end
+					piece.Color = color
 					if finish then piece.Material = finish end
 					if surface then surface.Color = color end
+					restored += 1
 				end
-				restored += 1
 			else
 				unrecognized += 1
 			end
