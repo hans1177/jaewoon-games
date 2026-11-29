@@ -378,17 +378,54 @@ class Builder:
    for xx in np.linspace(-.36*L,.31*L,16):
     for zz in np.linspace(-B*.31,B*.31,9):
      rr=zz/(.49*B);yy=dy+B*.082+B*.27*(1-rr*rr)**.70
-     self.box(xx,yy,zz,L*.038,B*.012,B*.064,'olive' if (int((xx+L)*20/L)+int((zz+B)*10/B))%4 else 'bronze')
+     material='olive' if (int((xx+L)*20/L)+int((zz+B)*10/B))%4 else 'bronze'
+     if self.refit:
+      # 기존 등판 타일을 지붕 곡면에 맞춰 경사지게 가공한다. 역사적 철갑 확정 표현은 아님.
+      outline=[(-.48,-.5),(.48,-.5),(.5,0),(.38,.5),(-.38,.5),(-.5,0)]
+      ring=[]
+      for u,w in outline:
+       px=xx+u*L*.038;pz=zz+w*B*.064
+       py=dy+B*.071+B*.27*(1-(pz/(.49*B))**2)**.70
+       ring.append([px,py,pz])
+      tile=ring+[[px,py+B*.013,pz] for px,py,pz in ring]
+      faces=[]
+      for i in range(1,5):
+       faces.extend(((0,i,i+1),(6,i+7,i+6)))
+      for i in range(6):
+       j=(i+1)%6;faces.extend(((i,j+6,j),(i,i+6,j+6)))
+      self.add(tile,faces,material)
+     else:self.box(xx,yy,zz,L*.038,B*.012,B*.064,material)
    self.path([[xx,dy+B*.37,0] for xx in np.linspace(-.37*L,.33*L,26)],B*.023,'gold',7)
    for xx in X[::2]:
     for zz in Z[2:-2:2]:
      yy=dy+B*.09+B*.27*(1-(zz/(.49*B))**2)**.70
      self.beam([xx,yy,zz],[xx,yy+B*.045,zz],B*.012,'iron',6)
-   self.beam([L*.39,dy+B*.24,0],[L*.52,dy+B*.29,0],B*.095,'red',12)
-   self.sphere([L*.52,dy+B*.31,0],[B*.11,B*.075,B*.10],'gold',2)
-   for side in (-1,1):
-    self.beam([L*.49,dy+B*.35,side*B*.07],[L*.47,dy+B*.47,side*B*.08],B*.025,'gold')
-   for s in (-1,1):self.sphere([L*.55,dy+B*.32,s*B*.06],[B*.02,B*.02,B*.025],'black',1)
+   if self.refit:
+    # 기존 용두의 목·머리·뿔·눈을 같은 크기 안에서 가공: 주둥이, 턱, 눈썹과 갈기 분리.
+    self.beam([L*.39,dy+B*.24,0],[L*.51,dy+B*.29,0],B*.095,'red',12,r2=B*.073)
+    head=trimesh.creation.icosphere(subdivisions=2 if self.mobile else 3,radius=1.)
+    v=head.vertices.copy();x=v[:,0].copy()
+    v[:,0]=L*.52+B*.11*x
+    v[:,1]=dy+B*(.31+v[:,1]*.074-.012*np.maximum(x,0))
+    v[:,2]*=B*(.10-.025*np.maximum(x,0))
+    self.add(v,head.faces,'gold')
+    # 주둥이와 하악은 기존 머리 끝 범위 내에서 구별. 검은 입선은 조각 홈처럼 보이게 한다.
+    self.sphere([L*.52+B*.076,dy+B*.306,0],[B*.052,B*.036,B*.060],'bronze',2)
+    self.sphere([L*.52+B*.066,dy+B*.251,0],[B*.046,B*.020,B*.045],'red',1 if self.mobile else 2)
+    for side in (-1,1):
+     self.path([[L*.52+B*.015,dy+B*.276,side*B*.070],[L*.52+B*.065,dy+B*.276,side*B*.056],[L*.52+B*.11,dy+B*.286,side*B*.028]],B*.008,'black',6)
+     self.sphere([L*.52+B*.021,dy+B*.344,side*B*.087],[B*.025,B*.021,B*.013],'black',1 if self.mobile else 2)
+     self.path([[L*.52-B*.021,dy+B*.365,side*B*.081],[L*.52+B*.020,dy+B*.376,side*B*.087],[L*.52+B*.053,dy+B*.356,side*B*.070]],B*.012,'bronze',6)
+     self.beam([L*.49,dy+B*.35,side*B*.07],[L*.48,dy+B*.416,side*B*.08],B*.025,'gold',8,r2=B*.015)
+     self.beam([L*.48,dy+B*.416,side*B*.08],[L*.47,dy+B*.47,side*B*.08],B*.015,'gold',7,r2=B*.004)
+     for j in range(3):
+      self.beam([L*.49-j*L*.009,dy+B*(.31-j*.013),side*B*.066],[L*.48-j*L*.011,dy+B*(.354-j*.012),side*B*.084],B*.014,'red',6,r2=B*.006)
+   else:
+    self.beam([L*.39,dy+B*.24,0],[L*.52,dy+B*.29,0],B*.095,'red',12)
+    self.sphere([L*.52,dy+B*.31,0],[B*.11,B*.075,B*.10],'gold',2)
+    for side in (-1,1):
+     self.beam([L*.49,dy+B*.35,side*B*.07],[L*.47,dy+B*.47,side*B*.08],B*.025,'gold')
+    for s in (-1,1):self.sphere([L*.55,dy+B*.32,s*B*.06],[B*.02,B*.02,B*.025],'black',1)
    return
   # 동아시아 전선은 격자형 이중 선루, 유럽은 폭넓은 선미 성채
   sx=-L*.32;sz=B*.36
@@ -773,7 +810,18 @@ class Builder:
        xc=-L*.46+(i+.5)*L*.042
        self.arch(xc,yy+B*.095,side*B*.41,L*.017,B*.077,0,'bronze',6 if self.mobile else 12)
    self.beam([L*.47,D+B*.27,0],[L*.54,D+B*.43,0],B*.042,'gold',11)
-   self.sphere([L*.55,D+B*.45,0],[B*.07,B*.10,B*.064],'lightgold',2)
+   if self.refit:
+    # 기존 금장 선수상 머리를 타원형 조각으로 가공하고 장식 받침을 분명하게 한다.
+    carving=trimesh.creation.icosphere(subdivisions=2 if self.mobile else 3,radius=1.)
+    v=carving.vertices.copy();height=v[:,1].copy();depth=v[:,0].copy()
+    v[:,0]=L*.55+B*(.063*depth+.010*height)
+    v[:,1]=D+B*(.45+.10*height)
+    v[:,2]*=B*(.052+.010*(1-height*height))
+    self.add(v,carving.faces,'lightgold')
+    for side in (-1,1):
+     self.path([[L*.53,D+B*.37,side*B*.031],[L*.54,D+B*.42,side*B*.055],[L*.55,D+B*.49,side*B*.044]],B*.010,'gold',6)
+     self.path([[L*.54,D+B*.50,side*B*.031],[L*.55,D+B*.535,side*B*.022],[L*.56,D+B*.53,side*B*.010]],B*.008,'bronze',6)
+   else:self.sphere([L*.55,D+B*.45,0],[B*.07,B*.10,B*.064],'lightgold',2)
   elif self.id=='atlantic_brigantine':
    # 앞횡범 뒤종범을 갖춘 카리브해 경무장 교역선 고유 후방 조타부.
    for side in (-1,1):
@@ -961,11 +1009,11 @@ class Builder:
     elif mat in ('sail','sail2','sailbright','sailshade','ivory','cream'):metallic,roughness=0.,.88
     elif mat in ('rope','rig','reed','reed2'):metallic,roughness=0.,.94
     elif mat in ('hull','hull2','darkwood','wood','pine','pale','deck','decklight','seam') or (mat=='black' and role=='hull'):metallic,roughness=0.,.78
-    elif mat=='olive' and role=='armor':metallic,roughness=.60,.58
+    elif mat=='olive' and (role=='armor' or (self.id=='geobukseon' and role=='deck')):metallic,roughness=.60,.58
    # 판재 방향은 선체 길이축, 갑판은 수평면. 갈대·돛·금속·밧줄에는 목재 맵을 사용하지 않는다.
    textured=bool(wood_maps) and mat in ('hull','hull2','darkwood','wood','deck','decklight') and role in ('hull','deck','fittings','railings') and not (self.form=='reed' and role=='hull')
    maps=wood_maps if textured else {};sources=wood_sources if textured else {};surface='wood'
-   if external_maps and role in ('armor','cannons') and mat in ('iron','black'):
+   if external_maps and ((role in ('armor','cannons') and mat in ('iron','black')) or (self.id=='geobukseon' and role=='deck' and mat=='olive')):
     maps=external_maps['Metal054B'];sources=external_sources['Metal054B'];surface='iron'
    elif external_maps and role=='sails' and mat in ('sail','sail2','sailbright','ivory','cream','white'):
     maps=external_maps['Fabric001'];sources=external_sources['Fabric001'];surface='cloth'
@@ -1060,7 +1108,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
