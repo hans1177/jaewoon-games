@@ -210,7 +210,7 @@ test('부두 화물은 기존 경제와 모바일 상한으로 개별 슬롯을 
     const end = scene.indexOf('info.' + name + '(info.sim)', start);
     assert.ok(start >= 0 && end > start, name);
     const region = scene.slice(start, end);
-    for (const token of ['nextGrowth.tier ~= ' + tier + '.tier', 'nextSim and nextSim.buildings', 'barrelCount < 6', 'model:Destroy()', slots, 'PortWeatherInput']) assert.ok(region.includes(token), token);
+    for (const token of ['folder:GetAttribute("HarborPierLength") ~= nextGrowth.pierLength', 'nextSim and nextSim.buildings', 'barrelCount < 6', 'model:Destroy()', slots, 'PortWeatherInput']) assert.ok(region.includes(token), token);
     assert.ok(game.includes('sceneCtl.' + name + '(sim)'));
   }
 });
@@ -223,8 +223,8 @@ test('조선소는 선대·골조·자재 슬롯을 기존 경제로 갱신하�
   const region = scene.slice(start, end);
   for (const token of ['nextSim.buildings.dock', 'ramp.Size, ramp.CFrame = rampSize, rampFrame', 'shipFrames < lastFrames', 'ShipyardGrowthDeferred', 'frameSlots[i] = nil', 'storageSlots[i] = nil', 'PortWeatherInput']) assert.ok(region.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshShipyard(sim)'));
-  assert.ok(game.includes('harborVisual(portLevel, if sim then bld else nil)'));
-  assert.ok(game.includes('harborShape.tier,'));
+  assert.ok(!game.includes('harborShape.tier,'));
+  assert.ok(game.includes('if pierReady then'));
   assert.ok(!game.includes('harborShape.tier, harborShape.boats, harborShape.hoists, harborShape.signals'));
   assert.ok(scene.includes('local endX = 22 + length'));
 });
@@ -268,6 +268,15 @@ test('정박선과 항만 설비는 기존 화물 슬롯에서만 개별 갱신�
   for (const token of ['wanted["boat:" .. i]', 'wanted["hoist:" .. i]', 'wanted["signal:mast"]', 'math.min(nextGrowth.boats, 5)', 'math.min(nextGrowth.hoists, if touch then 2 else 3)', 'rotateAround(model', 'HarborVisualBoats']) assert.ok(side.includes(token), token);
   const q = scene.indexOf('info.refreshQuayCargo = function(nextSim)');
   const quay = scene.slice(q, scene.indexOf('info.refreshQuayCargo(info.sim)', q));
-  for (const token of ['wanted[9]', 'wanted[11]', 'wanted[13]', 'wanted[16]', 'for i = 1, 16 do']) assert.ok(quay.includes(token), token);
+  for (const token of ['wanted[9]', 'wanted[11]', 'wanted[13]', 'wanted[16]', 'for i = 1, 24 do']) assert.ok(quay.includes(token), token);
   assert.ok(!game.includes('harborShape.boats, harborShape.hoists'));
+});
+
+test('항만 단계는 안전벽 적용 후 접안시설·경비탑·간판만 개별 갱신한다', () => {
+  const from = scene.indexOf('info.refreshQuayCargo = function(nextSim)');
+  const q = scene.slice(from, scene.indexOf('info.refreshQuayCargo(info.sim)', from));
+  for (const token of ['wanted[16 + i]', 'wanted[21]', 'wanted[22]', 'towerOccupied(i)', 'towerOccupied(id)', 'model.Parent = folder', 'HarborDefenseDeferred', 'HarborInvestedPierMeshCount', 'label.Text =', 'HarborVisualTier']) assert.ok(q.includes(token), token);
+  assert.ok(scene.includes('old:SetAttribute("HarborMarkerX", target)'));
+  assert.ok(game.includes('if pierReady and sceneCtl.refreshHarborPorters'));
+  assert.ok(!game.includes('harborShape.tier'));
 });
