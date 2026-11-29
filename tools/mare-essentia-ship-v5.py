@@ -840,6 +840,24 @@ class Builder:
  def export(self):
   # 여러 부품을 재질별 병합: Roblox GLB import 호환을 위해 재질 25개 이하 유지
   scene=trimesh.Scene();info=[];materials={}
+  # [대표 선박 실물 재질] 등록된 CC0 풍화 판재 원본만 재사용. 승인 기본 출력에는 영향 없음.
+  wood_maps={};wood_sources={}
+  if self.refit and self.id in ('galleon','geobukseon','nile_papyrus'):
+   asset_root=Path(__file__).resolve().parents[1]/'roblox-games/mare-essentia'
+   registry=json.loads((asset_root/'assets-registered.json').read_text(encoding='utf-8'))['assets']
+   for suffix in ('bc','n','r'):
+    stem='mat_wood_planks_worn_'+suffix
+    path=asset_root/'assets/materials'/(stem+'.jpg')
+    row=registry['Materials/'+stem]
+    license_data=json.loads(path.with_suffix('.jpg.license.json').read_text(encoding='utf-8'))
+    digest=hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest!=row['sourceSha256'] or digest!=license_data['sourceSha256'] or row['license']!='CC0-1.0' or license_data['license']!='CC0-1.0' or row.get('usePermissionGranted') is not True:
+     raise RuntimeError('REFIT_WOOD_TEXTURE_SOURCE_DRIFT:'+stem)
+    with Image.open(path) as source_image:
+     wood_maps[suffix]=source_image.convert('RGB').resize((256,256) if self.mobile else (512,512),Image.Resampling.LANCZOS)
+    wood_sources[stem]={'sha256':digest,'license':'CC0-1.0','author':license_data['author'],'source':license_data['sourcePage']}
+   rough=wood_maps['r'].convert('L')
+   wood_maps['mr']=Image.merge('RGB',(Image.new('L',rough.size,255),rough,Image.new('L',rough.size,0)))
   for (role,mat),shapes in self.parts.items():
    offset=0;vv=[];ff=[]
    for v,f in shapes:
@@ -856,9 +874,32 @@ class Builder:
     elif mat in ('rope','rig','reed','reed2'):metallic,roughness=0.,.94
     elif mat in ('hull','hull2','darkwood','wood','pine','pale','deck','decklight','seam') or (mat=='black' and role=='hull'):metallic,roughness=0.,.78
     elif mat=='olive' and role=='armor':metallic,roughness=.60,.58
-   mesh.visual=trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=PALETTE[mat],metallicFactor=metallic,roughnessFactor=roughness,doubleSided=True))
+   # 판재 방향은 선체 길이축, 갑판은 수평면. 갈대·돛·금속·밧줄에는 목재 맵을 사용하지 않는다.
+   textured=bool(wood_maps) and mat in ('hull','hull2','darkwood','wood','deck','decklight') and role in ('hull','deck','fittings','railings') and not (self.form=='reed' and role=='hull')
+   if textured:
+    # 승인 원본에는 UV가 없으므로 가공 후보에만 면 방향별 좌표를 생성.
+    # 수평/측면/선수 면 경계는 정점 분리로 UV 간섭 방지. 삼각형 수와 형상은 그대로.
+    axes=np.argmax(np.abs(mesh.face_normals),axis=1)
+    verts=[];faces_uv=[];uv=[];offset=0
+    for axis in range(3):
+     selected=mesh.faces[axes==axis]
+     if not len(selected):continue
+     unique,inv=np.unique(selected.reshape(-1),return_inverse=True)
+     pos=mesh.vertices[unique]
+     plane=(2,1) if axis==0 else (0,2) if axis==1 else (0,1)
+     coords=pos[:,plane]/max(self.B*.42,1e-6)
+     verts.append(pos);uv.append(coords);faces_uv.append(inv.reshape(-1,3)+offset);offset+=len(unique)
+    mesh=trimesh.Trimesh(vertices=np.concatenate(verts),faces=np.concatenate(faces_uv),process=False,validate=False)
+    tint=np.asarray(PALETTE[mat][:3],dtype=float)
+    tint=np.clip(tint/max(float(tint.max()),1),.55,1)
+    material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=[*tint.tolist(),1.],baseColorTexture=wood_maps['bc'],normalTexture=wood_maps['n'],metallicRoughnessTexture=wood_maps['mr'],metallicFactor=0.,roughnessFactor=1.,doubleSided=True)
+    mesh.visual=trimesh.visual.TextureVisuals(uv=np.concatenate(uv),material=material)
+   else:
+    mesh.visual=trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=PALETTE[mat],metallicFactor=metallic,roughnessFactor=roughness,doubleSided=True))
    scene.add_geometry(mesh,geom_name=self.id+'_'+role+'_'+mat,node_name=self.id+'_'+role+'_'+mat)
-   info.append({'role':role,'name':mat,'vertices':len(mesh.vertices),'triangles':len(mesh.faces)})
+   entry={'role':role,'name':mat,'vertices':len(mesh.vertices),'triangles':len(mesh.faces)}
+   if textured:entry['textureSources']=wood_sources
+   info.append(entry)
   # 후보는 기존 임시 출력에만 둔다. 승인 V5 파일과 등록 폴더를 덮지 않는다.
   stem=self.id if not self.refit else self.id+'-refit-'+self.refit[0]+'-p'+str(self.refit[1])
   p=ROOT/('models_mobile' if self.mobile else 'models')/(stem+'.glb');p.parent.mkdir(parents=True,exist_ok=True);blob=scene.export(file_type='glb');p.write_bytes(blob)
@@ -917,7 +958,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
