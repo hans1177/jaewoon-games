@@ -13,6 +13,7 @@ local D: { [string]: any } = {
 	CultureRegions = require("./Shared/CultureRegions"),
 	Tech = require("./Shared/Tech"),
 	Skills = require("./Shared/Skills"),
+	Weapons = require("./Shared/Weapons"),
 	Cards = require("./Shared/KnowledgeCards"),
 	Sites = require("./Shared/Sites"),
 	Scholars = require("./Shared/Scholars"),
@@ -1466,16 +1467,52 @@ do
 	local duty = S.Perk.navalDuty(st)
 	check("적합 조타수 1단계", #duty.entries == 1 and duty.speed == 0.01)
 	st.companionDutyXp.c_halley = 4
-	S.Perk.gainNavalDuty(st, duty.entries, {})
+	S.Perk.settleNavalDuty(st, { winner = "a", duty = duty, startHull = st.ship.hull, startCrew = st.ship.crew }, {})
 	check("직책 숙련 단계 성장", S.Perk.dutyInfo(st, "c_halley").level == 2)
 	st.companionDutyXp.c_halley = 50
-	S.Perk.gainNavalDuty(st, duty.entries, {})
+	S.Perk.settleNavalDuty(st, { winner = "a", duty = duty, startHull = st.ship.hull, startCrew = st.ship.crew }, {})
 	check("직책 숙련 상한", st.companionDutyXp.c_halley == 50 and math.abs(S.Perk.navalDuty(st).speed - 0.03) < 0.00001)
 	local saved = S.State.serialize(st)
 	local restored = S.State.sanitize(saved)
 	check("동료 직책 숙련 저장 복원", restored.companionDutyXp.c_halley == 50)
 	saved.companionDutyXp = nil
 	check("기존 저장 직책 숙련 기본값", S.Perk.dutyInfo(S.State.sanitize(saved), "c_halley").level == 1)
+end
+
+-- 일반/보스 해전의 실제 서버 결과 처리: 손실 복구, 승리 숙련, 재정산 차단.
+do
+	for _, isBoss in { false, true } do
+		local st = S.State.new("england", 1700)
+		table.insert(st.companions, "c_wren")
+		table.insert(st.companions, "t_surgeon")
+		st.stations.boatswain = "c_wren"
+		st.stations.surgeon = "t_surgeon"
+		st.companionDutyXp.c_wren = 50
+		st.companionDutyXp.t_surgeon = 30
+		local started
+		if isBoss then
+			st.seaBoss = "kraken"
+			st.careers.battle.level = 30
+			started = Registry.handlers.ChallengeBoss(st, { bossId = "kraken", sea = true }, ctx)
+		else
+			started = Registry.handlers.Hunt(st, { kind = "pirate" }, ctx)
+		end
+		local pb = st.pendingBattle
+		local label = if isBoss then "보스" else "일반"
+		check(label .. " 해전 직책 패시브 전달", started and pb and pb.sim.me.duty and #pb.duty.entries == 2)
+		if pb and pb.duty then
+			-- 서버가 판정한 승리·손실을 정산에 주입 (기존 해전 분기 시험과 동일).
+			pb.winner, pb.reason = "a", "sunk"
+			pb.hull = math.max(1, pb.startHull - 40)
+			pb.crew = math.max(1, pb.startCrew - 20)
+			local hull = pb.hull + math.floor((pb.startHull - pb.hull) * pb.duty.repair)
+			local crew = pb.crew + math.floor((pb.startCrew - pb.crew) * pb.duty.medic)
+			local ok = Registry.handlers.ResolveBattle(st, {}, ctx)
+			check(label .. " 해전 실제 손실 복구", ok and st.ship.hull == hull and st.ship.crew == crew)
+			check(label .. " 해전 승리 숙련", st.companionDutyXp.c_wren == 50 and st.companionDutyXp.t_surgeon == 31)
+			check(label .. " 해전 중복 정산 차단", not Registry.handlers.ResolveBattle(st, {}, ctx) and st.companionDutyXp.t_surgeon == 31)
+		end
+	end
 end
 
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
