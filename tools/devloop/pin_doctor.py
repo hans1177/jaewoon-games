@@ -51,6 +51,9 @@ def main(argv):
         if not rxs:
             continue
         srcs = sources_of(tf)
+        # 원본을 못 찾았거나 엉뚱한 파일이면 게임 소스 전체에서 찾는다
+        srcs += [os.path.join(dp, f) for dp, _, fs in os.walk(os.path.join(ROOT, "roblox-games")) if "/src/" in dp + "/" for f in fs if f.endswith(".luau")]
+        srcs = list(dict.fromkeys(srcs))
         lines = []
         for sp in srcs:
             lines += [(sp, i + 1, l.rstrip("\n")) for i, l in enumerate(open(sp, encoding="utf-8"))]
