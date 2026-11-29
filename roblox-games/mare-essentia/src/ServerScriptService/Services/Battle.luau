@@ -28,6 +28,9 @@ return function(D, S)
 			waves = { { lvOffset = 0, name = "해협 해적선" }, { lvOffset = 1, name = "무장 정크선", shipId = "junk" }, { lvOffset = 1, name = "연합 호위함" }, { lvOffset = 2, name = "해적 연합 전열함", shipId = "galleon" }, { lvOffset = 4, name = "해협 총두목선" } } },
 		{ id = "war_pacific", region = "pacific", name = "태평양 원정 함대전", summary = "먼바다에서 적 원정 함대를 맞아 싸우는 5연전", minLevel = 18, coins = 8500, fame = 90, xp = 2600, cooldown = 12,
 			waves = { { lvOffset = 1, name = "원정 정찰함" }, { lvOffset = 2, name = "원정 호위함" }, { lvOffset = 2, name = "원정 보급 전열함", shipId = "fluyt" }, { lvOffset = 3, name = "원정 기함" }, { lvOffset = 5, name = "원정 총사령선" } } },
+		-- 보물선 회수: 기존 카리브 작전과 별개이며 마지막 보물선은 침몰시키지 않는다.
+		{ id = "treasure_convoy", portId = "havana", name = "아바나 보물선 나포", summary = "호위함 2척 돌파 → 마지막 보물선 접현·항복으로 은 보물 회수 (3연전)", minLevel = 7, coins = 2200, fame = 25, xp = 700, cooldown = 8,
+			waves = { { lvOffset = 0, name = "보물선단 정찰함", shipId = "caravel" }, { lvOffset = 1, name = "보물선단 호위 갈레온", shipId = "galleon" }, { lvOffset = 2, name = "은 보물선 · 나포 목표", shipId = "carrack", captureRequired = true } } },
 		-- [장 이야기 전용] 기존 지역 작전과 보상·파도 규칙은 그대로 보존한다.
 		{ id = "war_ch2", region = "europe", portId = "ragusa", questOnly = "ch2_3", name = "유리 항로 봉쇄전", summary = "라구사 앞바다의 원료선 봉쇄 해제", minLevel = 2, coins = 700, fame = 10, xp = 250, cooldown = 6,
 			waves = { { lvOffset = -1, name = "사략 초계선" }, { lvOffset = 0, name = "봉쇄 호위함" }, { lvOffset = 1, name = "사략 기함" } } },
@@ -217,6 +220,9 @@ return function(D, S)
 			state.lastBattle.sim = { me = pb.sim.me, foe = pb.sim.foe }
 		end
 		table.insert(msgs, if wave then string.format("적 '%s'(Lv.%d)와 교전!", enemy.name, enemyLv) else string.format("사략선 '%s'(Lv.%d)와 조우!", enemy.name, enemyLv))
+		if wave and wave.captureRequired then
+			table.insert(msgs, "작전 목표: 은 보물선을 침몰시키지 말고 접현 백병전 또는 항복으로 나포하세요")
+		end
 		if #me.cardSupport.lines > 0 then
 			table.insert(msgs, "카드 지원: " .. table.concat(me.cardSupport.lines, " · "))
 		end
@@ -264,7 +270,14 @@ return function(D, S)
 			local war = state.war
 			local def = war and WAR_BY_ID[war.id]
 			if def then
-				if pb.winner == "a" then
+				local wave = def.waves[war.wave]
+				local captureRequired = wave and wave.captureRequired == true
+				local captured = pb.winner == "a" and (pb.reason == "boarded" or pb.reason == "surrender")
+				if pb.winner == "a" and captureRequired and not captured then
+					state.war = nil
+					table.insert(msgs, "작전 실패: 보물선 나포에 실패하여 은 보물을 회수하지 못했다. 작전 보상 없음")
+				elseif pb.winner == "a" then
+					if captureRequired then table.insert(msgs, "보물선 나포 성공! 은 보물 회수 완료") end
 					if war.wave < #def.waves then
 						war.wave += 1
 						war.next = true
@@ -378,7 +391,7 @@ return function(D, S)
 			return "이야기를 진행해야 열리는 작전이에요"
 		end
 		if def.portId and state.portId ~= def.portId then
-			return "이야기 작전 출전 장소: " .. D.Ports.Ports[def.portId].name
+			return (if def.questOnly then "이야기 작전 출전 장소: " else "작전 출전 장소: ") .. D.Ports.Ports[def.portId].name
 		end
 		if def.region then
 			local port = D.Ports.Ports[state.portId]

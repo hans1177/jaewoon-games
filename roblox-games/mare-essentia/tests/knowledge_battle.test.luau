@@ -363,7 +363,7 @@ do
 	check("함대전: 레벨이 모자라면 거부", okBlock == false)
 	local okS = Registry.handlers.WarStart(stW, { id = "blockade" }, ctx)
 	check("함대전: 시작하면 첫 파도 해전이 열린다", okS == true and stW.war ~= nil and stW.war.wave == 1 and stW.pendingBattle ~= nil)
-	check("함대전: 화면 정보에 진행이 보인다", S.View.build(stW, ctx).war ~= nil and #S.View.build(stW, ctx).wars == 9)
+	check("함대전: 화면 정보에 진행이 보인다", S.View.build(stW, ctx).war ~= nil and #S.View.build(stW, ctx).wars == 10)
 	for wave = 1, 3 do
 		stW.pendingBattle.winner = "a"
 		stW.pendingBattle.reason = "sunk"
@@ -386,6 +386,38 @@ do
 	check("함대전: 한 파도라도 지면 작전 실패", stL.war == nil)
 	local again = Registry.handlers.WarStart(stW, { id = "blockade" }, ctx)
 	check("함대전: 완수 직후엔 같은 의뢰를 바로 못 받는다", again == false)
+end
+
+-- 독립 보물선 회수 작전: 마지막 적의 나포만 완료로 인정한다.
+do
+	local blocked = S.State.new("england", 1700)
+	blocked.careers.battle.level = 7
+	check("보물선: 아바나 외 항구 출격 차단", not Registry.handlers.WarStart(blocked, { id = "treasure_convoy" }, ctx) and blocked.war == nil)
+	for _, reason in { "boarded", "surrender", "sunk" } do
+		local st = S.State.new("england", 1700)
+		st.portId = "havana"
+		st.careers.battle.level = 7
+		check("보물선: 독립 작전 출격 " .. reason, Registry.handlers.WarStart(st, { id = "treasure_convoy" }, ctx))
+		for wave = 1, 3 do
+			local pb = st.pendingBattle
+			pb.winner, pb.reason = "a", if wave == 3 then reason else "sunk"
+			pb.hull, pb.crew = st.ship.hull, st.ship.crew
+			local before = st.coins
+			local baseReward = if reason ~= "sunk" and wave == 3 then math.floor(pb.reward.coins * 1.5) else pb.reward.coins
+			local ok, msg = Registry.handlers.ResolveBattle(st, {}, ctx)
+			check("보물선: 정산 " .. reason .. "/" .. wave, ok)
+			if wave < 3 then
+				check("보물선: 호위함 돌파 " .. reason .. "/" .. wave, st.war and st.war.next and Registry.handlers.WarNext(st, {}, ctx))
+			else
+				local captured = reason ~= "sunk"
+				local clears = st.stats.warClears or {}
+				check("보물선: 나포에만 작전 보상 " .. reason, st.war == nil and st.coins - before == baseReward + (if captured then 2200 else 0))
+				check("보물선: 독립 완료 기록 " .. reason, (clears.treasure_convoy or 0) == (if captured then 1 else 0) and (clears.new_world or 0) == 0)
+				check("보물선: 결과 메시지 " .. reason, string.find(msg, if captured then "은 보물 회수 완료" else "작전 보상 없음", 1, true) ~= nil)
+				check("보물선: 중복 정산 차단 " .. reason, not Registry.handlers.ResolveBattle(st, {}, ctx))
+			end
+		end
+	end
 end
 
 -- 해역별 함대전: 그 해역 항구에서만 받고, 완수 기록이 해상 연속 퀘스트로 이어진다
