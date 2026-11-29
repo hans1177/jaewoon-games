@@ -2258,7 +2258,8 @@ function H.layoutBook()
   H.tabStrip.CanvasSize = if rail then UDim2.fromOffset(0, total) else UDim2.fromOffset(total, 0)
   local viewport = if rail then math.max(1, height - headerH - 10) else visibleW
   H.tabStrip.ScrollingEnabled = total > viewport
-  H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 3 else 0
+  H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 5 else 0
+  H.tabStrip.ScrollBarImageTransparency = if H.tabStrip.ScrollingEnabled then 0 else 1
   for _, button in H.tabStrip:GetChildren() do
     if button:IsA("TextButton") then
       button.Size = UDim2.fromOffset(tabWidth, tabH)
@@ -2274,6 +2275,8 @@ function H.layoutBook()
         caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
         if limit then limit.MinTextSize = 15; limit.MaxTextSize = 18 end
+        -- [긴 탭명] 좁은 세로 레일에서도 글자를 겹치거나 잘라내지 않는다.
+        caption.TextWrapped = true
       end
     end
   end
@@ -2856,7 +2859,10 @@ for i, d in H.DOCK do
 	notice.Parent = b
 	H.dockNotices[d[1]] = notice
 	b.Activated:Connect(function()
-		openTab(d[1])
+		-- HUD 대분류 재방문은 직전에 사용한 실제 하위 탭을 연다.
+		local g = groupOf(d[1])
+		local previous = H.menuLastTab and H.menuLastTab[g.name]
+		openTab(if previous and table.find(g.tabs, previous) then previous else d[1])
 	end)
 end
 
@@ -19225,6 +19231,8 @@ function H.renderTabs()
 				end
 				local underline = b:FindFirstChild("ActiveTabRule")
 				if underline then underline.Visible = selected end
+				local marker = b:FindFirstChild("ActiveTabMarker")
+				if marker then marker.Visible = selected end
 				local icon = b:FindFirstChild("TabIcon")
 				local rim = icon and icon:FindFirstChild("TabIconRim")
 				if rim then
@@ -19360,6 +19368,17 @@ function H.renderTabs()
 		rule.ZIndex = b.ZIndex + 3
 		rule.Visible = selected
 		rule.Parent = b
+		-- 색상만으로 선택 여부를 판단하지 않도록 작은 선택 표식을 함께 사용한다.
+		local marker = Instance.new("Frame")
+		marker.Name = "ActiveTabMarker"
+		marker.Size = UDim2.fromOffset(5, 5)
+		marker.Position = UDim2.new(1, -9, 0, 5)
+		marker.BorderSizePixel = 0
+		marker.BackgroundColor3 = UI_BRASS_DARK
+		marker.Rotation = 45
+		marker.ZIndex = b.ZIndex + 4
+		marker.Visible = selected
+		marker.Parent = b
 	end
 	H.renderedTabGroup = g.name
 	H.renderedTabId = currentTab
@@ -21017,7 +21036,11 @@ function render()
 		and H.contentRenderedTab == currentTab
 		and H.contentRenderedPortId == (view.player and view.player.portId)
 		and currentTab ~= "trade" and currentTab ~= "yard"
-	local savedScroll = if retainScroll then content.CanvasPosition.Y else 0
+	local restore = H.menuRestoreScroll
+	H.menuRestoreScroll = nil
+	local resumeScroll = restore and view and not newGameMode and restore.tab == currentTab
+		and restore.port == (view.player and view.player.portId) and currentTab ~= "trade" and currentTab ~= "yard"
+	local savedScroll = if resumeScroll then restore.y elseif retainScroll then content.CanvasPosition.Y else 0
 	H.contentRenderSerial = (H.contentRenderSerial or 0) + 1
 	local renderSerial = H.contentRenderSerial
 	order = 0
@@ -21036,6 +21059,9 @@ function render()
 	if not view or newGameMode then
 		H.contentRenderedTab = nil
 		H.contentRenderedPortId = nil
+		H.menuLastTab = nil
+		H.menuScroll = nil
+		H.menuRestoreScroll = nil
 		headerLabel.Text = "새 게임"
 		setPortrait("선장실")
 		tabBar.Visible = false
@@ -21063,7 +21089,7 @@ function render()
 	local tabName = TAB_NAME[currentTab] or ""
 	headerLabel.Text = if #grp.tabs <= 1 and currentTab ~= "yard" and placeName ~= tabName
 		then placeName .. " · " .. tabName else placeName
-	H.pageDetails.Text = p.portName
+	H.pageDetails.Text = p.portName .. " · " .. (H.visitFacility or facilityGroup.name)
 	coinValue.Text = tostring(p.coins)
 	H.updateHud(p, ship)
 	-- [현재 시설 표시] 가죽 도크의 선택 상태와 실제 열려 있는 시설을 동기화한다.
@@ -21147,7 +21173,7 @@ function render()
 	end)
 	H.contentRenderedTab = currentTab
 	H.contentRenderedPortId = view.player and view.player.portId
-	if retainScroll and savedScroll > 0 then
+	if (retainScroll or resumeScroll) and savedScroll > 0 then
 		-- [재배치 후 복원] UIListLayout이 실제 콘텐츠 높이를 계산한 다음 복원한다.
 		task.defer(function()
 			game:GetService("RunService").Heartbeat:Wait()
@@ -21739,6 +21765,22 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 		and currentTab == tabId and H.mapPage == mapPage
 		and H.visitFacility == origin and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested then
 		return
+	end
+	-- [탭 위치 기억] 실행 중 같은 항구의 일반 탭만 저장한다. 명시적 지도/상세/은행 이동은 기존 위치가 우선이다.
+	if view and view.player and TAB_NAME[tabId] then
+		local port = view.player.portId
+		if not H.menuScroll or H.menuScroll.port ~= port then H.menuScroll = { port = port, positions = {} } end
+		local positions = H.menuScroll.positions
+		if H.contentRenderedTab == currentTab and H.contentRenderedPortId == port and currentTab ~= "trade" and currentTab ~= "yard" then
+			positions[currentTab] = content.CanvasPosition.Y
+		end
+		H.menuRestoreScroll = nil
+		if tabId ~= currentTab and not mapPage and not facility and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested
+			and positions[tabId] and tabId ~= "trade" and tabId ~= "yard" then
+			H.menuRestoreScroll = { tab = tabId, port = port, y = positions[tabId] }
+		end
+		H.menuLastTab = H.menuLastTab or {}
+		H.menuLastTab[groupOf(tabId).name] = tabId
 	end
 	-- [시설 방문 표시] 출입 건물명은 실행 중 화면에만 사용한다. 저장 구조 변경 없음.
 	H.visitFacility = origin
