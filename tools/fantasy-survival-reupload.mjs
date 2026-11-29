@@ -18,6 +18,14 @@ if (String(target.universeId) !== String(UNIVERSE_ID)) throw new Error('MEADOW_E
 const map = JSON.parse(await fs.readFile(ROOT + '/reupload-map.json', 'utf8'));
 const regPath = ROOT + '/assets-registered.json';
 const registry = await fs.readFile(regPath, 'utf8').then(JSON.parse, () => ({universeId: UNIVERSE_ID, assets: {}}));
+// [신규 체험] 사용 승인은 Universe별이다. 이전 체험의 승인을 취소하거나 원본을 다시 올리지 않는다.
+const previousUniverseId = String(registry.universeId || '');
+if (previousUniverseId !== String(UNIVERSE_ID)) {
+  if (restoreOnly) throw new Error('MEADOW_NEW_UNIVERSE_REQUIRES_FULL_GRANT');
+  for (const value of Object.values(registry.assets)) {
+    value.usePermissionGranted = false;
+  }
+}
 registry.universeId = UNIVERSE_ID;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
