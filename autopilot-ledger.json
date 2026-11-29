@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1795968433055,
+      "lastAt": 1795983236393,
       "pending": true,
-      "lastSha": "2d02024a669248b3bad440dfe8134b7e743541a0",
+      "lastSha": "772b7f8531e8ca7dbb8be2b49cb063f7bcf2d1cd",
       "runs": 16,
       "ema": 0.998,
       "failStreak": 0,
@@ -180,7 +180,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:46266794351:0e8efe23af90a47e51e8ac0a526693f961d9a6f6"
+    "mare-essentia": "studio:46302927961:5f4acb8a902b5572843c7816e34b54bd8324e44b"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -298,12 +298,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step74:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Inde",
+      "text": "Studio 점검이 중간에 멈춤: step50:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Inde",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1795959075042,
-      "seen": 31
+      "lastAt": 1795983236393,
+      "seen": 32
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -318,7 +318,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:poselab",
     "mare-essentia:town",
     "mare-essentia:cards",
@@ -329,8 +328,9 @@
     "mare-essentia:regions",
     "mare-essentia:health",
     "mare-essentia:ships",
-    "mare-essentia:cards"
+    "mare-essentia:cards",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1795971480576,
-  "lastDecisionAt": 1795971480576
+  "lastDispatchAt": 1795983236393,
+  "lastDecisionAt": 1795983236393
 }
