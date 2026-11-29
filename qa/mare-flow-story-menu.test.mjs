@@ -127,7 +127,9 @@ test('교역소 짧은 가로 화면에서 목록·거래판 접근 영역 확�
   assert.match(trade, /search.Parent = if filtersInList then list else root/);
   assert.match(trade, /detailHeight \+ inlineInset/);
   assert.match(trade, /mkBox\(if inlineDesk then detail else root, deskPosition, deskSize/);
-  assert.match(trade, /구매 불가 · 최대 %d개/);
+  assert.match(trade, /%s · 최대 %d개/);
+  assert.match(trade, /local buyBlock = if sel.lock/);
+  for (const reason of ["특산품 잠김", "화물칸 부족", "재고 부족", "주문 한도", "자금 부족"]) assert.ok(trade.includes(reason));
   for (const [w,h] of [[280,480],[320,170],[450,210],[500,200],[500,220],[568,240],[640,320],[832,380],[1024,600]]) for (const toast of [false,true]) {
     const y=(toast?92:52)+12, compact=h<330, side=compact&&w>=500&&h>=y+140;
     const available=w-24, pane=Math.floor((available-8)*.54), desk=side?available-pane-8:available;
@@ -1044,4 +1046,25 @@ test('조선소 구매 조건과 비용을 먼저 표시하고 능력치 비교 
   assert.ok(yard.includes('enabled = yard.available and not s.owned and not s.locked and s.canCarry and s.netCost <= view.player.coins'));
   assert.ok(yard.includes('실결제 %s / 소지금 %s\\n포격 보너스'));
   assert.ok(yard.includes('실결제 %s / 소지금 %s · 현재 보강 %d단계'));
+});
+
+
+test('시설 거래 판단 정보가 우선 표시되고 기존 서버 행동은 유지된다', () => {
+  const trade = game.split('local function openTradeHall()')[1].split('function RENDERERS.market()')[0];
+  assert.ok(trade.includes('receipt.Text = buySummary .. "\\n" .. sellSummary'));
+  assert.ok(trade.includes('qty > maxBuy and sellQty <= 0'));
+  assert.ok(trade.includes('판매 불가 · 보유 화물 없음'));
+  assert.ok(trade.includes('if maxBuy >= qty then call("Buy"'));
+  const bank = game.split('bar.Name = "BankAmountSelector"')[1].split('if view.exchange then')[0];
+  for (const [action, amount, balance] of [['Deposit','depositAmount','coins - depositAmount'],['Withdraw','withdrawAmount','b.deposit - withdrawAmount'],['Borrow','borrowAmount','b.loan + borrowAmount'],['Repay','repayAmount','b.loan - repayAmount']]) {
+    assert.ok(bank.includes('enabled = '+amount+' > 0'));
+    assert.ok(bank.includes('H.commas('+balance+')'));
+    assert.ok(bank.includes('call("'+action+'", { amount = amt })'));
+  }
+  const tavern = game.split('function RENDERERS.board()')[1].split('function RENDERERS.war()')[0];
+  assert.ok(tavern.indexOf('local sub = string.format("기한 %d일 남음"') < tavern.indexOf('sub ..= money(j)'));
+  assert.ok(tavern.includes('string.gsub(money(j)'));
+  const tech = game.split('function RENDERERS.tech()')[1].split('function RENDERERS.quest()')[0];
+  assert.ok(tech.includes('cost.LayoutOrder = 0') && tech.includes('header.LayoutOrder = 1'));
+  assert.ok(tech.includes('call("Research", { techId = selected.id })'));
 });
