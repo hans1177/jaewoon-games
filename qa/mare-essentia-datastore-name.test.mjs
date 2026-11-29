@@ -1621,11 +1621,11 @@ test('경제 공사 종류·건축자 모션·도시 장식 성장 모두 기존
  const plan=read('ReplicatedStorage/Shared/PortBuildings.luau');
  const server=read('ServerScriptService/Services/Econ.luau');
  assert.match(server,/construction\.active = construction\.spending > 0\.01 and needed > 0\.01/);
- assert.match(scene,/local liveConstruction = info\.sim and info\.sim\.construction/);
+ assert.match(scene,/local liveConstruction = nextSim and nextSim\.construction/);
  assert.match(scene,/if \(tonumber\(liveConstruction\[id\]\) or 0\) > 0\.01 then/);
  assert.match(scene,/local i = activeSites\[slot\]/);
- assert.match(scene,/mark:SetAttribute\("EconomicConstructionSpending"/);
- assert.match(scene,/mark:SetAttribute\("EconomicConstructionNeed"/);
+ assert.match(scene,/plot\.mark:SetAttribute\("EconomicConstructionSpending"/);
+ assert.match(scene,/plot\.mark:SetAttribute\("EconomicConstructionNeed"/);
  assert.match(scene,/"stoop" else "hammer"/);
  assert.match(scene,/"carry", 1\.7, \{ role = "Barbarian", hat = "cap" \}/);
  const carryPose=read('ReplicatedStorage/Shared/Pose.luau');
