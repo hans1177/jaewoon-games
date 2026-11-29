@@ -374,6 +374,13 @@ function H.rich(text: string): string
 	end
 	t = t:gsub("(🔒[^\n]*)", '<font color="#a62a1f">%1</font>')
 	t = t:gsub("(장착중)", '<font color="#2f7a3a"><b>%1</b></font>')
+	-- 상태 문구는 색뿐 아니라 굵기로도 구분한다. 숫자/단위의 기존 강조는 유지한다.
+	for _, phrase in { "자금 부족", "코인 부족", "화물칸 부족", "재고 부족", "보급 부족", "석탄 부족", "조건 잠김", "특산품 잠김", "명성 잠김", "판매 불가", "구매 불가", "장착칸 가득 참", "내구도 절반 이하" } do
+		t = t:gsub(phrase, '<font color="#a62a1f"><b>' .. phrase .. '</b></font>')
+	end
+	for _, phrase in { "구매 가능", "판매 가능", "납품 가능", "장착 가능", "연구 가능", "영입 가능", "탐험 가능", "이어하기 가능", "보급 준비 완료", "연구 완료", "조사 완료", "장착 중" } do
+		t = t:gsub(phrase, '<font color="#2f7a3a"><b>' .. phrase .. '</b></font>')
+	end
 	return t
 end
 H.richParent = nil -- 시설 창 본문(content)이 만들어지면 지정된다
@@ -1100,7 +1107,7 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 		else Color3.fromRGB(232, 211, 174)
 	b.TextColor3 = if active then inkTint else Color3.fromRGB(97, 93, 89)
 	b.Font = Enum.Font.GothamBold
-	b.TextSize = math.clamp(math.floor((size.Y.Offset > 0 and size.Y.Offset or 40) * 0.37), 14, 20)
+	b.TextSize = if size.Y.Offset >= 48 then math.clamp(math.floor(size.Y.Offset * 0.40), 20, 22) else math.clamp(math.floor((size.Y.Offset > 0 and size.Y.Offset or 40) * 0.37), 14, 20)
 	b.TextWrapped = true
 	-- [모바일 실제 입력] 장식용 종이·황동 테두리가 클릭을 가리지 않도록 버튼이 카드보다 앞에서 입력을 받는다.
 	b.AutoButtonColor = active
@@ -1298,9 +1305,13 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	textBox.Parent = row
 	local layout = Instance.new("UIListLayout")
 	layout.Parent = textBox
-	mkLabel(textBox, title, 19, INK, true) -- 메뉴 글씨·그림을 시원하게 키운다
+	layout.Padding = UDim.new(0, 3)
+	mkLabel(textBox, title, 22, INK, true)
 	if subtitle and subtitle ~= "" then
-		mkLabel(textBox, subtitle, 16, INK_SOFT, false)
+		local detail = mkLabel(textBox, subtitle, 18, INK_SOFT, false)
+		-- 중첩된 항해/연구 상세에도 같은 상태 강조를 적용한다.
+		detail.RichText = true
+		detail.Text = H.rich(subtitle)
 	end
 
 	if buttons then
@@ -1428,7 +1439,7 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		ic.Position = if compactCards then UDim2.fromOffset(10, 12) else UDim2.new(0.5, 0, 0, 8)
 		local textY = iconPx + 14
 		local textX = iconPx + 20
-		local nm = mkLabel(tile, it.title, if compactCards then 17 else 21, INK, true)
+		local nm = mkLabel(tile, it.title, if compactCards then 20 else 22, INK, true)
 		nm.AutomaticSize = Enum.AutomaticSize.None
 		nm.Position = if compactCards then UDim2.fromOffset(textX, 10) else UDim2.fromOffset(4, textY)
 		nm.Size = if compactCards then UDim2.new(1, -textX - 8, 0, 38) else UDim2.new(1, -8, 0, 26)
@@ -1438,11 +1449,11 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		local cardLayout: {[string]: any} = { title = nm, icon = ic, iconPx = iconPx, textX = textX, textY = textY, hasButtons = it.btn ~= nil }
 		cardLayouts[i] = cardLayout
 		if it.sub then
-			local sb = mkLabel(tile, it.sub, 17, INK_SOFT, false)
+			local sb = mkLabel(tile, it.sub, 18, INK_SOFT, false)
 			sb.AutomaticSize = Enum.AutomaticSize.None
 			sb.Position = if compactCards then UDim2.fromOffset(textX, 49) else UDim2.fromOffset(4, textY + 28)
 			sb.Size = if compactCards then UDim2.new(1, -textX - 8, 0, if it.affinity ~= nil then 38 else 42) else UDim2.new(1, -8, 0, 40)
-			sb.TextSize = 17
+			sb.TextSize = 18
 			sb.TextWrapped = true
 			sb.TextXAlignment = if compactCards then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 			sb.TextTruncate = Enum.TextTruncate.None
@@ -1467,7 +1478,7 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			corner(fill, 4)
 		end
 		if it.desc then
-			local ds = mkLabel(tile, it.desc, 16, INK, false)
+			local ds = mkLabel(tile, it.desc, 17, INK, false)
 			ds.AutomaticSize = Enum.AutomaticSize.None
 			ds.Position = UDim2.fromOffset(8, textY + (if it.affinity ~= nil then 85 else 69))
 			ds.Size = UDim2.new(1, -16, 0, 58)
@@ -1552,7 +1563,7 @@ end
 
 local function mkHeader(parent, text)
 	-- [항해 장부 목차] 소제목과 본문을 명확히 구분한다.
-    local l = mkLabel(parent, "◆ " .. text, 19, INK, true)
+    local l = mkLabel(parent, "◆ " .. text, 23, INK, true)
     l.Size = UDim2.new(1, -8, 0, 34)
 	l.AutomaticSize = Enum.AutomaticSize.Y -- 좁은 화면에서 긴 소제목이 두 줄이 되어도 잘리지 않게 (26은 최소 높이)
 	l.TextYAlignment = Enum.TextYAlignment.Center
@@ -6424,6 +6435,7 @@ function H.statStrip(items)
 		lay.CellPadding = UDim2.fromOffset(6, 6)
 		lay.SortOrder = Enum.SortOrder.LayoutOrder
 		lay.Parent = strip
+		local metricLabels = {}
 		for i, it in items do
 			local chip = Instance.new("Frame")
 			chip.LayoutOrder = i
@@ -6433,27 +6445,28 @@ function H.statStrip(items)
 			chip.Parent = strip
 			local st = Instance.new("UIStroke")
 			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-			st.Color = INK_EDGE
-			st.Transparency = 0.4
+			st.Color = H.TONE[it.tone or "key"] or INK_EDGE
+			st.Thickness = if it.tone == "bad" then 2.3 else 1.3
+			st.Transparency = if it.tone == "bad" then 0.05 else 0.35
 			st.Parent = chip
 			local lb = Instance.new("TextLabel")
 			lb.BackgroundTransparency = 1
 			lb.Position = UDim2.fromOffset(8, 4)
-			lb.Size = UDim2.new(1, -16, 0, 32)
-			lb.Font = Enum.Font.Gotham
-			lb.TextSize = 16
+			lb.Size = UDim2.new(1, -16, 0, 44)
+			lb.Font = if it.tone == "bad" then Enum.Font.GothamBold else Enum.Font.Gotham
+			lb.TextSize = 18
 			lb.TextXAlignment = Enum.TextXAlignment.Left
 			lb.TextWrapped = true
 			lb.TextYAlignment = Enum.TextYAlignment.Center
-			lb.TextColor3 = INK_SOFT
-			lb.Text = it[1]
+			lb.TextColor3 = if it.tone == "bad" then H.TONE.bad else INK_SOFT
+			lb.Text = if it.tone == "bad" then "주의 · " .. it[1] else it[1]
 			lb.Parent = chip
 			local vl = Instance.new("TextLabel")
 			vl.BackgroundTransparency = 1
-			vl.Position = UDim2.fromOffset(8, 36)
-			vl.Size = UDim2.new(1, -16, 1, -54)
+			vl.Position = UDim2.fromOffset(8, 48)
+			vl.Size = UDim2.new(1, -16, 1, -66)
 			vl.Font = Enum.Font.GothamBold
-			vl.TextSize = 23
+			vl.TextSize = 26
 			vl.TextXAlignment = Enum.TextXAlignment.Left
 			vl.TextWrapped = true
 			vl.TextTruncate = Enum.TextTruncate.None
@@ -6462,8 +6475,8 @@ function H.statStrip(items)
 			vl.TextScaled = true
 			vl.Parent = chip
 			local valueLimit = Instance.new("UITextSizeConstraint")
-			valueLimit.MinTextSize = 15
-			valueLimit.MaxTextSize = 23
+			valueLimit.MinTextSize = 18
+			valueLimit.MaxTextSize = 26
 			valueLimit.Parent = vl
 			-- [실수치 그래프] 실제 분자/분모가 있는 지표만 막대로 표시한다.
 			local used, capacity = string.match(tostring(it[2]), "^(%d+)%s*/%s*(%d+)$")
@@ -6492,19 +6505,33 @@ function H.statStrip(items)
 				icon.Position = UDim2.fromOffset(6, 3)
 				icon.Active = false
 				lb.Position = UDim2.fromOffset(30, 4)
-				lb.Size = UDim2.new(1, -38, 0, 32)
+				lb.Size = UDim2.new(1, -38, 0, 44)
 			end
+			metricLabels[i] = { title = lb, value = vl }
 		end
+		local lastWidth
 		local function fitStrip()
 			local width = strip.AbsoluteSize.X
-			if width <= 0 then return end
+			if width <= 0 or width == lastWidth then return end
+			lastWidth = width
 			local cols = math.clamp(math.floor((width + 6) / 156), 1, #items)
 			local rows = math.ceil(#items / cols)
 			local cellWidth = (width - (cols - 1) * 6) / cols
-			local cellHeight = 98
-			for _, it in items do
-				local measured = textService:GetTextSize(tostring(it[2]), 17, Enum.Font.GothamBold, Vector2.new(math.max(1, cellWidth - 16), 10000))
-				cellHeight = math.max(cellHeight, math.ceil(measured.Y) + 62)
+			local titleHeight = 44
+			local valueHeight = 32
+			for _, pair in metricLabels do
+				local title = pair.title
+				local measuredTitle = textService:GetTextSize(title.Text, title.TextSize, title.Font, Vector2.new(math.max(1, cellWidth + title.Size.X.Offset), 10000))
+				titleHeight = math.max(titleHeight, math.ceil(measuredTitle.Y) + 4)
+				local measured = textService:GetTextSize(pair.value.Text, 26, Enum.Font.GothamBold, Vector2.new(math.max(1, cellWidth - 16), 10000))
+				valueHeight = math.max(valueHeight, math.ceil(measured.Y) + 4)
+			end
+			local valueTop = titleHeight + 4
+			local cellHeight = math.max(112, valueTop + valueHeight + 18)
+			for _, pair in metricLabels do
+				pair.title.Size = UDim2.new(1, pair.title.Size.X.Offset, 0, titleHeight)
+				pair.value.Position = UDim2.fromOffset(8, valueTop)
+				pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + 18))
 			end
 			lay.CellSize = UDim2.new(1 / cols, -6 * (cols - 1) / cols, 0, cellHeight)
 			local height = rows * cellHeight + (rows - 1) * 6
