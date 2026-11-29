@@ -3528,14 +3528,20 @@ function FieldScene.start(opts)
 	end
 
 	-- 상태
-	local pl = AC.newPlayer(100, JobSkills.fieldResources(opts.heroSpecialty, opts.heroOrigin,
-		opts.heroProfession or opts.heroJob or opts.profession or opts.job, opts.heroUsesMana))
-	-- 자원 정본은 기존 직업 규칙에서 읽고 한 판 안에서만 유지한다.
-	pl.resources = JobSkills.fieldResources(opts.heroSpecialty, opts.heroOrigin,
-		opts.heroProfession or opts.heroJob or opts.profession or opts.job, opts.heroUsesMana)
-	folder:SetAttribute("FieldResourceRole", pl.resources.role)
-	folder:SetAttribute("FieldStaminaMax", pl.staminaMax)
-	folder:SetAttribute("FieldManaMax", pl.resources.manaMax)
+	local pl
+	do
+		local hasSpell = opts.heroUsesMana == true or workspace:GetAttribute("DevCards") == true
+		for _, card in opts.cardSkills or {} do
+			if card.skill == "heal" or card.skill == "ward" or card.skill == "armor" or card.skill == "read" then hasSpell = true break end
+		end
+		local resources = JobSkills.fieldResources(opts.heroSpecialty, opts.heroOrigin,
+			opts.heroProfession or opts.heroJob or opts.profession or opts.job, hasSpell)
+		pl = AC.newPlayer(100, resources)
+		pl.resources = resources
+		folder:SetAttribute("FieldResourceRole", resources.role)
+		folder:SetAttribute("FieldStaminaMax", pl.staminaMax)
+		folder:SetAttribute("FieldManaMax", resources.manaMax)
+	end
 	local BASE_DMG = 10
 	-- [지상전투 단독] 동료는 파티 UI에만 남으며 전투/전투 중 회복에는 관여하지 않는다.
 	local lastCombatAt = os.clock()
@@ -8927,24 +8933,10 @@ function FieldScene.start(opts)
 			swingBridge.lungeTween = nil
 		end
 		if moveId == "dodge" then
-			-- [실제 직업 → 모션] 직업 우선, 게임에 직업 정보가 없는 구버전은 장비와 마력으로 자세만 추정한다.
+			-- [실제 직업 → 모션] 기력·마력과 동일한 직업 분류를 사용한다.
 			-- 회피 거리는 원래 14스터드, 무적과 스태미나 판정은 기존 ActionCombat이 전담한다.
 			local ch0 = player.Character
-			local profession = pl.resources.role
-				or (ch0 and (ch0:GetAttribute("Profession") or ch0:GetAttribute("Job")))
-			if type(profession) ~= "string" or profession == "" then
-				-- [구버전 호환] 별도 직업값이 없다면 기존 실제 카드 특성으로 학자/성직자만 구별한다.
-				local study, care = false, false
-				for _, card in opts.cardSkills or {} do
-					if card.skill == "read" or card.skill == "snipe" then study = true end
-					if card.skill == "heal" or card.skill == "ward" or card.skill == "armor" then care = true end
-				end
-				profession = if study and not care then "학자"
-					elseif magicUser then "성직자" elseif wpn.family == "dagger" then "항해사"
-					elseif wpn.ranged then "포수" else "무인"
-			end
-			-- [정규 직업 코드 호환] 한국어 직업명뿐 아니라 저장 없이 전달된 warrior/gunner 등 영문 분류도 그대로 인식한다.
-			local dodgeStyle = if JobSkills.Categories[profession] then profession else JobSkills.categoryOf(profession)
+			local dodgeStyle = pl.resources.role
 			if ch0 then
 				ch0:SetAttribute("FieldDodgeStyle", dodgeStyle)
 				-- [시각 교대] 같은 직업도 회피마다 6종 묘기를 순환하며 왼쪽·오른쪽 전신 동작을 바꾼다.
@@ -10705,7 +10697,7 @@ function FieldScene.start(opts)
 				return
 			end
 			local sk = card.skill
-			-- [마력 직업] 치유·보호·지식 계열 카드에만 마력 20 소모.
+			-- [직업 자원] 치유·보호·지식 계열 카드에 마력 20 소모.
 			-- 다른 직업/공격 카드는 기존 기력·쿨타임만 유지한다.
 			local spell = sk == "heal" or sk == "ward" or sk == "armor" or sk == "read"
 			if spell then
