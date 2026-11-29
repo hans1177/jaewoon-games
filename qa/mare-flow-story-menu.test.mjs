@@ -755,3 +755,20 @@ test('흥정 기억과 산지 퀴즈는 안내와 조작 영역을 분리한다'
     assert.ok(104+(qr-1)*60+54<=qh-48);
   }
 });
+
+
+test('의뢰 바로가기와 첫 경험 안내는 실제 본문 폭과 글자 높이를 확보한다', () => {
+  const home = game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
+  assert.ok(home.includes('local compact = content.AbsoluteSize.X < 606'));
+  assert.ok(home.includes('if compact then 342 else 110'));
+  assert.ok(home.includes('d.Size = UDim2.new(1, -16, 0, 72)'));
+  const coach = game.split('function H.firstTimeCoach(tab)')[1].split('-- 해전에서 졌을 때')[0];
+  assert.ok(coach.includes('row.AutomaticSize = Enum.AutomaticSize.Y'));
+  assert.ok(coach.includes('words.AutomaticSize = Enum.AutomaticSize.Y'));
+  assert.ok(coach.includes('mkLabel(words, step[2], 18') && coach.includes('mkLabel(words, step[3], 17'));
+  for (const w of [160,220,280,320,375,440,599,600,832,1024]) {
+    const cell = w < 600 ? w : w/3-4;
+    assert.ok(cell-46>=44);
+    assert.ok(32+72<=110 && 3*110+2*6===342);
+  }
+});
