@@ -81,3 +81,17 @@ test('형태 보정: 기존 정점 이동 제한·경계 보존·면 방향 및 
     'assert n.isfinite(q).all() and n.isfinite(m).all(); print(r)'], {encoding:'utf8'});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('모바일 경량화: 연결된 점만 병합·UV 경계·스킨 보호·원본 덮어쓰기 차단', {skip: !hasNumpy}, () => {
+  const r = spawnSync('python3',['-c',
+    'import sys,tempfile,pathlib,json,struct; sys.path.insert(0,"tools/devloop"); import glb_tool as g; import numpy as n\n'+
+    'j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}; raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4); b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)\n'+
+    'N=101; p=n.array([[x/(N-1),y/(N-1),0.] for y in range(N) for x in range(N)],float); norm=n.tile([0.,0.,1.],(len(p),1)); t=n.array([[a,a+1,a+N] if k==0 else [a+1,a+N+1,a+N] for y in range(N-1) for x in range(N-1) for a in [y*N+x] for k in range(2)])\n'+
+    'uv=p[:,:2]*.1; attrs={"POSITION":b.add_accessor(p,5126,"VEC3",34962,True),"NORMAL":b.add_accessor(norm,5126,"VEC3",34962),"TEXCOORD_0":b.add_accessor(uv,5126,"VEC2",34962)}; b.j["meshes"][0]["primitives"]=[{"attributes":attrs,"indices":b.add_accessor(t.reshape(-1),5123,"SCALAR",34963)}]\n'+
+    'with tempfile.TemporaryDirectory() as d:\n'+
+    ' a=pathlib.Path(d)/"src.glb"; o=pathlib.Path(d)/"out.glb"; a.write_bytes(b.to_bytes()); original=a.read_bytes(); notes=g.mobile(a,o,.65); q=g.Glb.load(o); v,f,_=g.mesh_world_geometry(q,g.Scene(q)); print(notes,len(f)); assert a.read_bytes()==original; assert 0<len(f)<len(t); assert n.allclose(v.min(0),[0,0,0]) and n.allclose(v.max(0),[1,1,0]); assert g.mesh_faults(v,f)["pieces"]==1; assert g.mesh_faults(v,f)["flippedEdges"]==0\n'+
+    ' try: g.mobile(a,a,.5); assert False\n'+
+    ' except ValueError: pass\n'], {encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
