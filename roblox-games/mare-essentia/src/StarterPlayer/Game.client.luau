@@ -579,16 +579,63 @@ local function addItemMotion(entry)
 		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
 	end)
 	table.insert(itemMotion, entry)
+	-- 닫힌 메뉴의 회전 슬롯을 즉시 반환한다.
+	entry.gui.Destroying:Connect(function()
+		local index = table.find(itemMotion, entry)
+		if index then table.remove(itemMotion, index) end
+		if #itemMotion == 0 and itemMotionConn then
+			itemMotionConn:Disconnect()
+			itemMotionConn = nil
+		end
+	end)
 	if itemMotionConn then return end
-	itemMotionConn = game:GetService("RunService").RenderStepped:Connect(function()
-		local t = os.clock()
+	local touch = game:GetService("UserInputService").TouchEnabled
+	local motionSettings = game:GetService("GuiService")
+	local elapsed = 0
+	itemMotionConn = game:GetService("RunService").RenderStepped:Connect(function(dt)
+		elapsed += dt
+		-- 터치 기기는 자동 회전 갱신 빈도를 줄인다.
+		if touch and elapsed < 1 / 30 then return end
+		local step = math.min(elapsed, 0.1)
+		elapsed = 0
+		local reduced = motionSettings.ReducedMotionEnabled
 		for i = #itemMotion, 1, -1 do
 			local e = itemMotion[i]
-			if not e.gui.Parent or not e.gui:IsDescendantOf(game) then
+			if not e.gui.Parent or not e.gui:IsDescendantOf(game) or not e.model.Parent then
 				table.remove(itemMotion, i)
-			elseif e.gui.AbsoluteSize.X > 0 then
-				local a = t * 0.35 + e.phase + (e.manualTurn or 0)
-				e.model:PivotTo(CFrame.new(e.center) * CFrame.Angles(0, a, 0) * CFrame.new(-e.center) * e.base)
+			else
+				local pos, size = e.gui.AbsolutePosition, e.gui.AbsoluteSize
+				local left, top, right, bottom = pos.X, pos.Y, pos.X + size.X, pos.Y + size.Y
+				local visible = size.X > 0 and size.Y > 0
+				local node = e.gui
+				while visible and node do
+					if node:IsA("GuiObject") then
+						if not node.Visible then visible = false; break end
+						if node:IsA("ScrollingFrame") or node.ClipsDescendants then
+							local p = node.AbsolutePosition
+							local s = if node:IsA("ScrollingFrame") then node.AbsoluteWindowSize else node.AbsoluteSize
+							left, top = math.max(left, p.X), math.max(top, p.Y)
+							right, bottom = math.min(right, p.X + s.X), math.min(bottom, p.Y + s.Y)
+							visible = right > left and bottom > top
+						end
+					elseif node:IsA("LayerCollector") and not node.Enabled then
+						visible = false
+					end
+					node = node.Parent
+				end
+				local camera = workspace.CurrentCamera
+				if camera then
+					local screen = camera.ViewportSize
+					visible = visible and right > 0 and bottom > 0 and left < screen.X and top < screen.Y
+				end
+				if visible then
+					if not reduced then e.phase += step * 0.35 end
+					local a = e.phase + (e.manualTurn or 0)
+					if e.lastAngle ~= a then
+						e.lastAngle = a
+						e.model:PivotTo(CFrame.new(e.center) * CFrame.Angles(0, a, 0) * CFrame.new(-e.center) * e.base)
+					end
+				end
 			end
 		end
 		if #itemMotion == 0 and itemMotionConn then
