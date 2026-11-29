@@ -3303,6 +3303,16 @@ do
 		-- [메뉴 조언 단일화] 비서의 긴급·진행 권고는 저널에서만 보여 준다.
 		head("지금 할 일")
 		local todo = 0
+		local nextStep = H.nextStep and H.nextStep()
+		if nextStep then
+			local q = nextStep.quest
+			local ratio = if q and (q.amount or 0) > 0 then math.clamp((q.progress or 0) / q.amount, 0, 1) else nil
+			local details = (nextStep.progress or "") .. (if nextStep.block then "\n막힌 조건 · " .. nextStep.block else "")
+			local card = goal(nextStep.text, if details ~= "" then details else nextStep.why, ratio, if nextStep.block then COLORS.red else COLORS.green)
+			local go = mkButton(card, "목표로 이동", COLORS.green, UDim2.new(1, 0, 0, 48), function() close(); H.goAdvice(nextStep.tab, nextStep) end, true)
+			go.LayoutOrder = 4
+			todo += 1
+		end
 		do
 			local ship = view.ship
 			local cue, detail, tab = nil, nil, nil
@@ -13652,7 +13662,7 @@ do
 		if (not pick or (not core[pick.id] and starterOffer and core[starterOffer.id])) and starterOffer and not H.tutorialHidden and #active < 5 then
 			local target = starterOffer.starterGiver
 			if target == "diplomacy" and table.find(view.facilities or {}, "palace") then target = "harbor" end
-			return { text = starterOffer.speaker .. "에게 입문 의뢰 받기", why = starterOffer.summary, tab = target }
+			return { text = (starterOffer.speaker or "담당자") .. "에게 입문 의뢰 받기", why = starterOffer.summary, tab = target }
 		end
 		if not pick then
 			for _, q in active do
@@ -13663,25 +13673,72 @@ do
 		if pick then
 			local why = pick.problem or pick.summary
 			local done = (pick.progress or 0) >= (pick.amount or math.huge)
+			local progress = string.format("진행 %d/%d", math.min(pick.progress or 0, pick.amount or 0), pick.amount or 0)
+			-- 납품 진행도는 이미 넘긴 수량이며 전체 화물 또는 현재 보유량과 다르다.
+			if done then return { text = "의뢰 보상 받기 · " .. tostring(pick.name or ""), why = why, tab = "quest", quest = pick, progress = progress } end
+			local step = { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = why, tab = pick.starterTab or KIND_TAB[pick.kind] or "quest", quest = pick, progress = progress, page = pick.starterPage }
 			if pick.kind == "deliver" then
 				local good, port = pick.goodName or "물건", pick.portName or "목적지"
-				if done then
-					if pick.portId and pick.portId ~= here then
-						return { text = string.format("%s(으)로 출항해 납품하기", port), why = why, tab = "route", portId = pick.portId, quest = pick }
+				local needed = math.max(0, (pick.amount or 0) - (pick.progress or 0))
+				local product
+				for _, g in view.goods or {} do if g.id == pick.goodId then product = g; break end end
+				local owned = product and product.owned or 0
+				local missing = math.max(0, needed - owned)
+				step.progress = progress .. string.format(" · 보유 %d · 부족 %d", owned, missing)
+				if owned > 0 and pick.portId == here then
+					step.text, step.tab, step.page = good .. " 납품하기", "quest", nil
+				elseif missing == 0 and pick.portId and pick.portId ~= here then
+					step.text, step.tab, step.portId, step.page = port .. "으로 출항해 납품하기", "route", pick.portId, nil
+				else
+					step.text, step.tab, step.goodId, step.page = good .. " " .. tostring(missing) .. "개 확보하기", "trade", pick.goodId, nil
+					local free = math.max(0, (ship.cargoCapacity or 0) - (ship.cargoUsed or 0))
+					if free == 0 then
+						step.block = "화물칸 부족 · 다른 화물 정리"
+					elseif not product then
+						step.block = "현재 상품 정보 없음 · 교역소 확인"
+					elseif product.lock then
+						step.block = tostring(product.lock)
+					elseif (product.supply or 0) <= 0 then
+						step.block = "현지 재고 없음 · 산지나 다른 항구 확인"
+					elseif (product.buyTotals and product.buyTotals[1] or product.buy or 0) > (p.coins or 0) then
+						step.block = "구매 자금 부족 · 코인 확보"
+					elseif free < missing then
+						step.block = string.format("화물칸 %d칸 부족 · 나누어 구매", missing - free)
 					end
-					return { text = "주점에서 납품하고 보상 받기", why = why, tab = "board", quest = pick }
 				end
-				if (ship.cargoUsed or 0) > 0 and pick.portId and pick.portId ~= here then
-					return { text = string.format("%s 싣고 %s(으)로 출항하기 (%d/%d)", good, port, pick.progress or 0, pick.amount or 0), why = why, tab = "route", portId = pick.portId, quest = pick }
+			elseif (pick.kind == "field" or pick.kind == "visit") and pick.portId and pick.portId ~= here then
+				step.text, step.tab, step.portId, step.page = (pick.portName or "목적지") .. "으로 출항하기", "route", pick.portId, nil
+			elseif pick.kind == "field" and pick.exploreSite then
+				for _, site in view.sites or {} do
+					if site.id == pick.exploreSite then
+						step.siteId = site.id
+						if not site.unlocked then step.block = site.locked or "탐험 조건 확인"
+						elseif site.left == 0 then step.block = "남은 조사 기회 없음 · 의뢰 조건 확인" end
+						break
+					end
 				end
-				return { text = string.format("교역소에서 %s 사기 → %s에 납품 (%d/%d)", good, port, pick.progress or 0, pick.amount or 0), why = why, tab = "trade", portId = pick.portId, quest = pick }
+			elseif pick.kind == "war_clear" and pick.warId then
+				for _, war in view.wars or {} do
+					if war.id == pick.warId then step.warId = war.id; step.block = war.blocked; break end
+				end
 			end
-			local tab = pick.starterTab or KIND_TAB[pick.kind] or "quest"
-			if (pick.kind == "field" or pick.kind == "visit") and pick.portId and pick.portId ~= here then
-				return { text = string.format("%s(으)로 출항하기 · %s", pick.portName or "목적지", pick.name or ""), why = why, tab = "route", portId = pick.portId, quest = pick }
+			if step.tab == "route" and step.portId then
+				local route
+				for _, candidate in view.routes or {} do if candidate.id == step.portId then route = candidate; break end end
+				if not route then
+					step.tab = "map"
+					step.block = "직접 항로 없음 · 해도에서 경유 항구 확인"
+				elseif route.locked then
+					step.block = tostring(route.locked)
+				else
+					local supply = math.max(0, (route.supplies or 0) - (ship.supplies or 0))
+					local coal = math.max(0, (route.coal or 0) - (ship.coal or 0))
+					if supply > 0 or coal > 0 then
+						step.block = string.format("출항 준비 부족 · 보급 %d · 석탄 %d", supply, coal)
+					end
+				end
 			end
-			if done then return { text = "진행 일지에서 보상 받기 · " .. tostring(pick.name or ""), why = why, tab = "quest", quest = pick } end
-			return { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = if pick.problem then why else nil, tab = tab, portId = pick.portId, quest = pick }
+			return step
 		end
 		local counsel = view.counsel and view.counsel[1]
 		if counsel and counsel.tab then return { text = tostring(counsel.text), tab = counsel.tab } end
@@ -13827,7 +13884,7 @@ do
 				Sfx.play("sfx_click", 0.4)
 				H.hideBubble()
 				menuToggle.Visible = false
-				openTab(step.tab)
+				H.goAdvice(step.tab, step)
 			end)
 			H.nextStepChip = chip
 		end
@@ -13848,15 +13905,17 @@ do
 		-- 넓은 화면: 왼쪽 선장 카드(270)와 오른쪽 메뉴(236) 사이 폭. 좁은 화면: 위쪽 메뉴 아래(layoutDock 이 자리 계산).
 		local wide = vp.X >= 790
 		local w = if wide then math.clamp(vp.X - 590, 260, 480) else math.max(1, math.min(460, vp.X - 24))
-		local chipHeight = if step.why then 58 else 48
+		local chipHeight = if step.block or step.progress or step.why then 58 else 48
 		chip.AnchorPoint = Vector2.new(0.5, 0)
 		chip.Size = UDim2.fromOffset(w, chipHeight)
 		chip.Position = UDim2.fromOffset(vp.X / 2, H.nextChipTop or 8)
 		chip.StepText.Text = step.text
-		chip.WhyText.Text = if step.why then "왜? " .. tostring(step.why) else ""
-		chip.WhyText.Visible = step.why ~= nil
-		chip.StepText.Position = UDim2.fromOffset(64, if step.why then 5 else 11)
-		local key = tostring(step.tab) .. "|" .. tostring(step.text)
+		local detail = step.block or step.progress or step.why
+		chip.WhyText.Text = if step.block then "주의 · " .. step.block elseif detail then tostring(detail) else ""
+		chip.WhyText.TextColor3 = if step.block then Color3.fromRGB(255, 166, 135) else Color3.fromRGB(214, 196, 160)
+		chip.WhyText.Visible = detail ~= nil
+		chip.StepText.Position = UDim2.fromOffset(64, if detail then 5 else 11)
+		local key = tostring(step.tab) .. "|" .. tostring(step.text) .. "|" .. tostring(step.portId or "")
 		if key ~= H.lastStepKey then
 			H.lastStepKey = key
 			H.markFacility(step.tab)
@@ -13956,13 +14015,16 @@ do
 							H.questDetailId = nil
 							content.CanvasPosition = Vector2.zero
 							render()
+						elseif order == 1 and step then
+							H.goAdvice(tab, step)
 						else
 							openTab(tab)
 						end
 					end)
 				end
 			end
-			cell(1, "지금 할 일", step and step.text or "자유롭게 교역해 봐", Color3.fromRGB(58, 98, 64), step and step.tab or nil)
+			local objective = if step then step.text .. (if step.progress then "\n" .. step.progress else "") .. (if step.block then "\n주의 · " .. step.block else "") else "자유롭게 교역해 봐"
+			cell(1, "지금 할 일", objective, if step and step.block then COLORS.red else Color3.fromRGB(58, 98, 64), step and step.tab or nil)
 			if not duplicateAdvice then
 				cell(2, "추천", counsel and tostring(counsel.text) or "시세가 싼 특산품을 찾아봐", Color3.fromRGB(64, 78, 112), counsel and counsel.tab or "trade")
 			end
@@ -14097,9 +14159,16 @@ do
 				local nx = mkLabel(card, "다음 이야기 — " .. tostring(q.nextName) .. " (끝내면 열림)", 16, Color3.fromRGB(96, 80, 60), false, 20)
 				nx.Size = UDim2.new(1, 0, 0, 0)
 			end
-			local actionTab = q.starterTab or (step and step.quest and step.quest.id == q.id and step.tab)
+			local matching = step and step.quest and step.quest.id == q.id
+			local actionTab = if matching then step.tab else q.starterTab
+			if matching and step.block then
+				local warning = mkLabel(card, "막힌 조건 · " .. step.block, 17, H.TONE.bad, true, 20)
+				warning.Size = UDim2.new(1, 0, 0, 0)
+			end
 			if actionTab then
-				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function() openTab(actionTab, nil, nil, q.starterPage) end, true)
+				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
+					if matching then H.goAdvice(actionTab, step) else openTab(actionTab, nil, nil, q.starterPage) end
+				end, true)
 				go.LayoutOrder = 21
 			end
 			return card
@@ -18595,8 +18664,12 @@ function RENDERERS.quest()
 			}
 			local ex = q.story2
 			if expanded then
-			if q.kind == "deliver" then
-				table.insert(buttons, { text = "납품", color = COLORS.blue, onClick = function() call("TurnIn", { questId = q.id }) end })
+			if q.progress >= q.amount then
+				table.insert(buttons, { text = "보상 받기", color = COLORS.green, onClick = function() call("Claim", { questId = q.id }) end })
+			elseif q.kind == "deliver" then
+				local owned = 0
+				for _, g in view.goods or {} do if g.id == q.goodId then owned = g.owned or 0; break end end
+				table.insert(buttons, { text = "납품", color = COLORS.blue, enabled = q.portId == view.player.portId and owned > 0, onClick = function() call("TurnIn", { questId = q.id }) end })
 			end
 			-- [이야기 퀘스트 시스템] 선택 분기·지도자 대결·이야기 함대전 버튼
 			if ex and ex.choices and not ex.picked then
@@ -22334,10 +22407,25 @@ function H.openCabin()
 end
 
 -- [방문 단일화] 조언 바로가기도 주점과 같은 시설 책을 연다.
-function H.goAdvice(tab)
+function H.goAdvice(tab, step)
 	H.hideBubble()
 	menuToggle.Visible = false
-	openTab(tab)
+	if step then
+		if tab == "route" and step.portId then H.routeDetailId = step.portId
+		elseif tab == "map" and step.portId then H.selectedMapPort = step.portId
+		elseif tab == "trade" and step.goodId then hallGood = step.goodId; H.hallFilter = "all"
+		elseif tab == "explore" and step.siteId then H.exploreSiteId = step.siteId; H.exploreFilter = "all"
+		elseif tab == "war" and step.warId then H.warDetailId = step.warId
+		elseif tab == "quest" and step.quest then
+			H.questSection = "active"; H.questDetailId = step.quest.id; H.questListReturn = nil
+		end
+		if main.Visible and currentTab == tab and not H.mapPage and not step.page then
+			content.CanvasPosition = Vector2.zero
+			if tab == "trade" and tradeHallRefresh then tradeHallRefresh() else render() end
+			return
+		end
+	end
+	openTab(tab, nil, nil, step and step.page)
 end
 
 openTab = function(tabId, mapPage, facility, sectionPage)
