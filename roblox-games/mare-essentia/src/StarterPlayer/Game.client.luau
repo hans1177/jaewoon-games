@@ -12643,12 +12643,12 @@ do
 		local here = p.portId
 		local captain = view.captain
 		local sailed = (p.day or 0) > 0
+		-- 필수 동선 먼저, 선택 심화는 이후 안내한다. 해전 뒤 정비가 다른 의뢰에 묻히지 않게 한다.
+		local core = { intro_tavern_1 = true, intro_tavern_2 = true, intro_guild_1 = true, intro_admiral_1 = true, intro_guild_2 = true, intro_admiral_2 = true, intro_yard_1 = true, intro_yard_2 = true, intro_scholar_1 = true, intro_scholar_2 = true, intro_palace_1 = true, intro_palace_2 = true }
 		local starterOffer
-		for _, giver in { "board", "market", "battle", "harbor", "scholar", "diplomacy", "gwent", "explore", "tech", "war" } do
-			for _, q in (view.quests and view.quests.available) or {} do
-				if q.starterGiver == giver then starterOffer = q; break end
-			end
-			if starterOffer then break end
+		for _, q in (view.quests and view.quests.available) or {} do
+			if q.starterGiver and (not starterOffer or core[q.id]) then starterOffer = q end
+			if starterOffer and core[starterOffer.id] then break end
 		end
 		if captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer)) then
 			if captain.step == "name" then return { text = "상인 길드 서기에게 이름 올리기", why = "선장 등록을 해야 교역을 할 수 있어", tab = "trade" } end
@@ -12660,9 +12660,10 @@ do
 		local active = (view.quests and view.quests.active) or {}
 		local pick = nil
 		for _, q in active do
-			if q.starterGiver then pick = q; break end
+			if q.starterGiver and (not pick or core[q.id]) then pick = q end
+			if pick and core[pick.id] then break end
 		end
-		if not pick and starterOffer and not H.tutorialHidden and #active < 5 then
+		if (not pick or (not core[pick.id] and starterOffer and core[starterOffer.id])) and starterOffer and not H.tutorialHidden and #active < 5 then
 			local target = starterOffer.starterGiver
 			if target == "diplomacy" and table.find(view.facilities or {}, "palace") then target = "harbor" end
 			return { text = starterOffer.speaker .. "에게 입문 의뢰 받기", why = starterOffer.summary, tab = target }
@@ -20273,7 +20274,6 @@ function render()
 		if currentTab == "harbor" and hasPalace then giver = "diplomacy"
 		elseif currentTab == "diplomacy" and hasPalace then giver = nil end
 		local commissions = {}
-		local accepted = false
 		for _, q in (view.quests and view.quests.active) or {} do
 			if giver and (q.starterGiver == giver or (currentTab == "harbor" and q.starterGiver == "harbor")) then table.insert(commissions, { quest = q, accepted = true }) end
 		end
