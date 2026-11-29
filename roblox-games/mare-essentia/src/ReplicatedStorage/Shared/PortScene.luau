@@ -4120,13 +4120,35 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local animationLimit = if touchDecor then 3 else 6
 	-- [건설 조직] 실제 고용된 일꾼·장인의 수를 넘지 않고 사이트마다 여러 직무로 분산한다.
 	-- 성능 예산은 도시 등급에 따라 커지지만 모바일은 동시 4명까지만 렌더링한다.
-	local jobs = info.sim and info.sim.jobs
-	local availableBuilders = if info.sim then math.max(0, math.min(
-		math.floor(tonumber(info.sim.residents) or 0),
-		math.floor(tonumber(jobs and jobs.laborer) or 0) + math.floor(tonumber(jobs and jobs.craftsman) or 0)
-	)) else 9
-	local builderLimit = math.min(availableBuilders, if touchDecor then math.min(4, lvl + 1) else math.min(9, lvl * 2))
-	local hasBuilders = builderLimit > 0
+	local builderLimit = 0
+	local activeDecorCrew = {}
+	local decorBuilderSerial = 0
+	local function releaseDecorationWorker(member)
+		local activeIndex = table.find(activeDecorCrew, member)
+		if activeIndex then table.remove(activeDecorCrew, activeIndex) end
+		local walkerIndex = table.find(walkers, member.duty)
+		if walkerIndex then table.remove(walkers, walkerIndex) end
+		if member.model.Parent then member.model:Destroy() end
+		decorBuilders = #activeDecorCrew
+		folder:SetAttribute("CityDecorationBuilders", decorBuilders)
+	end
+	info.refreshDecorationBuilders = function(nextSim)
+		local jobs = nextSim and nextSim.jobs
+		local availableBuilders = if nextSim then math.max(0, math.min(
+			math.floor(tonumber(nextSim.residents) or 0),
+			math.floor(tonumber(jobs and jobs.laborer) or 0) + math.floor(tonumber(jobs and jobs.craftsman) or 0)
+		)) else 9
+		builderLimit = math.min(availableBuilders, if touchDecor then math.min(4, lvl + 1) else math.min(9, lvl * 2))
+		-- 완료/철거된 공사 인력은 해당 작업만 정리한다. 인구 감소 시 기존 건물은 유지한다.
+		for index = #activeDecorCrew, 1, -1 do
+			local member = activeDecorCrew[index]
+			if not member.model.Parent or not member.item.Parent then releaseDecorationWorker(member) end
+		end
+		for index = #activeDecorCrew, builderLimit + 1, -1 do
+			releaseDecorationWorker(activeDecorCrew[index])
+		end
+	end
+	info.refreshDecorationBuilders(info.sim)
 
 	-- [성장 장식 시공] 모든 구역이 동일한 설치·비계 제거·목수 점검 과정을 사용한다.
 	-- 처음 방문한 기존 완공물과 즉시 설치된 대형 메시는 재시공하지 않는다.
@@ -4141,7 +4163,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			scaffold:SetAttribute("ShowcaseOnly", true)
 		end
 		local crew = {}
-		if hasBuilders and decorBuilders < builderLimit then
+		if decorBuilders < builderLimit then
 			local teamSize = math.min(if touchDecor then 2 else 3, builderLimit - decorBuilders)
 			for index = 1, teamSize do
 				-- [공정 분담] 목공 조립·자재 운반·안전 점검을 한 현장에 모은다.
@@ -4154,8 +4176,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					C(143, 109, 73), rng, "Barbarian", true,
 					{ profession = profession, hat = "cap", year = info.year or currentYear })
 				if worker then
-					decorBuilders += 1
-					worker.Name = "CityBuilder_" .. tostring(decorBuilders)
+					decorBuilderSerial += 1
+					worker.Name = "CityBuilder_" .. tostring(decorBuilderSerial)
 					worker:SetAttribute("Job", profession)
 					worker:SetAttribute("Activity", kind)
 					worker:SetAttribute("ShowcaseOnly", true)
@@ -4163,7 +4185,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					local duty = { model = worker, base = worker:GetPivot(), mode = "stay", kind = kind,
 						phase = rng:NextNumber(0, 5) }
 					table.insert(walkers, duty)
-					table.insert(crew, { model = worker, duty = duty })
+					local member = { model = worker, duty = duty, item = item }
+					table.insert(crew, member)
+					table.insert(activeDecorCrew, member)
+					decorBuilders = #activeDecorCrew
 				end
 			end
 		end
@@ -4176,7 +4201,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				if item.Parent then item:SetAttribute("BuildState", "complete") end
 				if scaffold and scaffold.Parent then scaffold:Destroy() end
 				for _, member in crew do
-					if member.model.Parent then member.model:Destroy() end
+					releaseDecorationWorker(member)
 				end
 				crewCleanup:Disconnect()
 				return
@@ -4193,7 +4218,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			end
 			task.wait(1.2)
 			for _, member in crew do
-				if member.model.Parent then member.model:Destroy() end
+				releaseDecorationWorker(member)
 			end
 			crewCleanup:Disconnect()
 		end)
@@ -11532,6 +11557,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshShipyard = info.refreshShipyard
 	controls.refreshCivicSites = info.refreshCivicSites
 	controls.refreshHousing = info.refreshHousing
+	controls.refreshDecorationBuilders = info.refreshDecorationBuilders
 	controls.refreshMarketStalls = info.refreshMarketStalls
 	controls.refreshDistrictMarket = info.refreshDistrictMarket
 	controls.refreshMarketVendors = info.refreshMarketVendors
