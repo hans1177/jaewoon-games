@@ -8632,6 +8632,13 @@ local function openTradeHall()
 			c:Destroy()
 		end
 		local goods = view.goods or {}
+		if H.guideTradeGood then
+			hallGood = H.guideTradeGood
+			H.guideTradeGood = nil
+			detailOpen = true
+			query = ""
+			lastScroll, detailScroll = 0, 0
+		end
 		if not hallGood or not (function() for _, g in goods do if g.id == hallGood then return true end end return false end)() then
 			hallGood = goods[1] and goods[1].id
 		end
@@ -13938,7 +13945,7 @@ do
 		local duplicateAdvice = step and counsel and step.tab == counsel.tab and step.text == counsel.text
 		local rewards = 0
 		for _, q in (view.quests and view.quests.active) or {} do
-			if q.kind ~= "deliver" and (q.progress or 0) >= (q.amount or math.huge) then rewards += 1 end
+			if (q.progress or 0) >= (q.amount or math.huge) then rewards += 1 end
 		end
 		add(function()
 			local row = Instance.new("Frame")
@@ -18687,7 +18694,7 @@ function RENDERERS.quest()
 			end
 			local done, total = math.min(q.progress, q.amount), math.max(1, q.amount)
 			local said = if ex and ex.speaker then string.format("\n%s: \"%s\"", ex.speaker, ex.line) else ""
-			local compact = (if q.kind == "deliver" and done >= q.amount then "납품 가능" elseif q.kind == "deliver" then string.format("납품 준비 · %d개 부족", math.max(0, q.amount - done)) else "진행 중") .. (if q.chapter then " · " .. tostring(q.chapter) else "")
+			local compact = (if done >= q.amount then "보상 수령 가능" elseif q.kind == "deliver" then string.format("납품 준비 · %d개 부족", math.max(0, q.amount - done)) else "진행 중") .. (if q.chapter then " · " .. tostring(q.chapter) else "")
 			local row = mkRow(content, q.name, if expanded then compact .. "\n" .. strandText(q) .. (if q.problem or q.chapter or q.prevEnding then "" else said) else compact, buttons, 92)
 			local stamp = if q.kind == "win" then "battle" elseif q.kind == "war_clear" then "war"
 				elseif q.chapter and H.hasIconArt("chapter") then "chapter" else "quest"
@@ -22413,13 +22420,13 @@ function H.goAdvice(tab, step)
 	if step then
 		if tab == "route" and step.portId then H.routeDetailId = step.portId
 		elseif tab == "map" and step.portId then H.selectedMapPort = step.portId
-		elseif tab == "trade" and step.goodId then hallGood = step.goodId; H.hallFilter = "all"
+		elseif tab == "trade" and step.goodId then H.guideTradeGood = step.goodId; H.hallFilter = "all"
 		elseif tab == "explore" and step.siteId then H.exploreSiteId = step.siteId; H.exploreFilter = "all"
 		elseif tab == "war" and step.warId then H.warDetailId = step.warId
 		elseif tab == "quest" and step.quest then
 			H.questSection = "active"; H.questDetailId = step.quest.id; H.questListReturn = nil
 		end
-		if main.Visible and currentTab == tab and not H.mapPage and not step.page then
+		if main.Visible and ((currentTab == tab and not H.mapPage) or (tab == "map" and currentTab == "route" and H.mapPage == "chart")) and not step.page then
 			content.CanvasPosition = Vector2.zero
 			if tab == "trade" and tradeHallRefresh then tradeHallRefresh() else render() end
 			return
