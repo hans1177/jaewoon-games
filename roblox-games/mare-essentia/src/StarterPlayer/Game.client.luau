@@ -21263,6 +21263,359 @@ end
 	end)
 end)()
 
+-- [동료 잡담 팝업 · 2026-11-29 오너 지시] 동료 초상 옆에 농담·개인사·자기 분야·교역 정보·퀘스트·메인 이야기 대사를 띄운다.
+-- 화면 표시 전용(서버 변경·저장 없음). 창·장면·탐험·항해 중에는 띄우지 않는다. 눌러서 다음 말/닫기.
+;(function()
+	local okCT, CT = pcall(function() return require(Shared:WaitForChild("CompanionChatter", 10)) end)
+	local okSp, SpC = pcall(function() return require(Shared:WaitForChild("Specialties")) end)
+	if not okCT or type(CT) ~= "table" or not okSp then return end
+	local okOld, OLD = pcall(function() return require(Shared:WaitForChild("CompanionTalk", 10)) end) -- 호감도 단계별 기존 대화도 섞는다
+	local rng = Random.new()
+	local recent = {} -- 최근에 한 말(반복 줄이기)
+	local function fill(s, ctx)
+		local missing = false
+		local out = string.gsub(s, "{(%w+)}", function(k)
+			local v = ctx[k]
+			if v == nil or v == "" then missing = true; return "" end
+			return tostring(v)
+		end)
+		if missing then return nil end
+		return out
+	end
+	local function add(pool, list, ctx, cat, weight)
+		if type(list) ~= "table" then return end
+		for _, s in list do
+			local line = if ctx then fill(s, ctx) else s
+			if line and not recent[line] then table.insert(pool, { text = line, cat = cat, w = weight }) end
+		end
+	end
+	local function joinedList()
+		local out = {}
+		local list = view and view.companions and view.companions.list
+		if type(list) == "table" then
+			for _, c in list do if c.joined then table.insert(out, c) end end
+		end
+		return out
+	end
+	local function cut(s, n)
+		s = tostring(s or "")
+		if utf8.len(s) and (utf8.len(s) :: number) > n then
+			local stop = utf8.offset(s, n + 1)
+			if stop then return string.sub(s, 1, stop - 1) .. "…" end
+		end
+		return s
+	end
+	-- 이 동료가 지금 할 수 있는 말 모으기. only 가 있으면 그 갈래만.
+	local function poolFor(comp, only, portArrived)
+		local pool = {}
+		local mine = CT.Personal[comp.id] or {}
+		local group = CT.Role[CT.RoleGroup[comp.role or ""] or "sailor"] or CT.Role.sailor
+		local function want(cat) return only == nil or only == cat end
+		local portName = view and view.player and view.player.portName
+		-- 메인 이야기·진행 중인 의뢰
+		local qs = view and view.quests and view.quests.active or {}
+		for _, q in qs do
+			local ctx = {
+				quest = q.name, chapter = q.chapter or q.name, guide = q.guide,
+				problem = q.problem and cut(q.problem, 70), cause = q.cause and cut(q.cause, 60),
+				result = q.result and cut(q.result, 60), todo = q.summary and cut(q.summary, 60),
+				port = q.portName,
+			}
+			if q.strand == "main" then
+				if want("main") then add(pool, CT.MainQuest, ctx, "main", 5) end
+			elseif want("quest") then
+				add(pool, CT.Quest, ctx, "quest", 3)
+			end
+		end
+		if want("main") then add(pool, mine.main, nil, "main", 3) end
+		-- 교역 정보(이 항구 시세 기준)
+		if want("trade") and type(view and view.goods) == "table" then
+			local cheap, sell
+			for _, g in view.goods do
+				local buy, base = tonumber(g.buy), tonumber(g.basePrice)
+				if buy and base and base > 0 and not g.lock and buy <= base * 0.85 and (not cheap or buy / base < cheap.r) then
+					cheap = { g = g, r = buy / base }
+				end
+				local s, basis = tonumber(g.sell), tonumber(g.basis)
+				if (g.owned or 0) > 0 and s and basis and basis > 0 and s >= basis * 1.1 and (not sell or s / basis > sell.r) then
+					sell = { g = g, r = s / basis }
+				end
+				if g.trend and rng:NextNumber() < 0.35 then
+					local ttl = CT.TradeTrend[if g.trend == "up" then 1 else 2]
+					add(pool, { ttl }, { good = g.name }, "trade", 1)
+				end
+			end
+			if cheap then add(pool, CT.TradeCheap, { good = cheap.g.name, base = cheap.g.basePrice, buy = cheap.g.buy }, "trade", 4) end
+			if sell then add(pool, CT.TradeSell, { good = sell.g.name, basis = sell.g.basis, sell = sell.g.sell }, "trade", 5) end
+			add(pool, mine.trade, nil, "trade", 2)
+		end
+		-- 항구 도착 · 자기 분야
+		if want("port") and portName then add(pool, CT.Port, { port = portName }, "port", if portArrived then 8 else 1) end
+		if want("field") then
+			add(pool, mine.field, nil, "field", 2)
+			add(pool, group.field, nil, "field", 1)
+			for _, d in comp.disciplines or {} do
+				local s = CT.Discipline[d]
+				if s then add(pool, { s }, nil, "field", 1) end
+			end
+		end
+		-- 개인사 · 농담 (+ 호감도 단계별 속 이야기)
+		if want("history") and okOld and type(OLD) == "table" and OLD.Talk and OLD.Talk[comp.id] then
+			add(pool, OLD.Talk[comp.id][tonumber(comp.tier) or 1], nil, "history", 1)
+		end
+		if want("history") then add(pool, mine.history, nil, "history", 3); add(pool, group.history, nil, "history", 1) end
+		if want("joke") then add(pool, mine.joke, nil, "joke", 3); add(pool, group.joke, nil, "joke", 1) end
+		return pool
+	end
+	local function choose(pool)
+		local total = 0
+		for _, p in pool do total += p.w end
+		if total <= 0 then return nil end
+		local r = rng:NextNumber() * total
+		for _, p in pool do
+			r -= p.w
+			if r <= 0 then return p end
+		end
+		return pool[#pool]
+	end
+	local CAT_TAG = { main = "📜 메인 이야기", quest = "📌 의뢰", trade = "💰 교역 정보", port = "⚓ 항구", field = "🔭 내 분야", history = "🕯 옛날 얘기", joke = "😄 농담" }
+
+	-- 화면: 왼쪽 아래(하단 버튼 위) 초상 + 말풍선
+	local root = Instance.new("TextButton")
+	root.Name = "CompanionChatter"
+	root.Text = ""
+	root.AutoButtonColor = false
+	root.BackgroundTransparency = 1
+	root.AnchorPoint = Vector2.new(0, 1)
+	root.Visible = false
+	root.ZIndex = 40
+	root.Parent = gui
+	local face = Instance.new("ImageLabel")
+	face.Name = "Portrait"
+	face.Size = UDim2.fromOffset(78, 102)
+	face.Position = UDim2.fromOffset(0, 0)
+	face.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
+	face.BorderSizePixel = 0
+	face.ScaleType = Enum.ScaleType.Crop
+	face.ZIndex = 41
+	face.Parent = root
+	do
+		local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 12); c.Parent = face
+		local s = Instance.new("UIStroke"); s.Color = Color3.fromRGB(226, 182, 92); s.Thickness = 2; s.Parent = face
+	end
+	local bubble = Instance.new("Frame")
+	bubble.Name = "Bubble"
+	bubble.Position = UDim2.fromOffset(88, 0)
+	bubble.BackgroundColor3 = Color3.fromRGB(250, 241, 222)
+	bubble.BackgroundTransparency = 0.04
+	bubble.BorderSizePixel = 0
+	bubble.ZIndex = 41
+	bubble.Parent = root
+	do
+		local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 14); c.Parent = bubble
+		local s = Instance.new("UIStroke"); s.Color = Color3.fromRGB(150, 110, 60); s.Thickness = 1.5; s.Parent = bubble
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 12); pad.PaddingRight = UDim.new(0, 12); pad.PaddingTop = UDim.new(0, 8); pad.PaddingBottom = UDim.new(0, 8)
+		pad.Parent = bubble
+	end
+	local tail = Instance.new("Frame") -- 초상 쪽 꼬리
+	tail.Name = "Tail"
+	tail.Size = UDim2.fromOffset(14, 14)
+	tail.Position = UDim2.fromOffset(81, 30)
+	tail.Rotation = 45
+	tail.BackgroundColor3 = bubble.BackgroundColor3
+	tail.BorderSizePixel = 0
+	tail.ZIndex = 40
+	tail.Parent = root
+	local who = Instance.new("TextLabel")
+	who.Name = "Who"
+	who.BackgroundTransparency = 1
+	who.Size = UDim2.new(1, 0, 0, 20)
+	who.Font = Enum.Font.GothamBold
+	who.TextSize = 15
+	who.TextXAlignment = Enum.TextXAlignment.Left
+	who.TextColor3 = Color3.fromRGB(120, 76, 30)
+	who.RichText = true
+	who.ZIndex = 42
+	who.Parent = bubble
+	local say = Instance.new("TextLabel")
+	say.Name = "Say"
+	say.BackgroundTransparency = 1
+	say.Position = UDim2.fromOffset(0, 22)
+	say.Font = Enum.Font.Gotham
+	say.TextSize = 16
+	say.TextWrapped = true
+	say.TextXAlignment = Enum.TextXAlignment.Left
+	say.TextYAlignment = Enum.TextYAlignment.Top
+	say.TextColor3 = Color3.fromRGB(48, 34, 22)
+	say.ZIndex = 42
+	say.Parent = bubble
+	local hint = Instance.new("TextLabel")
+	hint.Name = "Hint"
+	hint.BackgroundTransparency = 1
+	hint.AnchorPoint = Vector2.new(1, 1)
+	hint.Position = UDim2.new(1, 0, 1, 2)
+	hint.Size = UDim2.fromOffset(120, 14)
+	hint.Font = Enum.Font.Gotham
+	hint.TextSize = 11
+	hint.TextXAlignment = Enum.TextXAlignment.Right
+	hint.TextColor3 = Color3.fromRGB(140, 110, 80)
+	hint.Text = "눌러서 다음 ▸"
+	hint.ZIndex = 42
+	hint.Parent = bubble
+
+	local cur = { comp = nil, typing = false, shownAt = 0, doneAt = 0, count = 0, token = 0 }
+	local function layout()
+		local vp = gui.AbsoluteSize
+		local w = math.clamp(vp.X - 120, 220, 420)
+		local TextService = game:GetService("TextService")
+		local okB, bounds = pcall(function()
+			return TextService:GetTextSize(say.Text, say.TextSize, say.Font, Vector2.new(w - 24, 1000))
+		end)
+		local h = math.max(102, (if okB then bounds.Y else 60) + 46)
+		bubble.Size = UDim2.fromOffset(w, h)
+		say.Size = UDim2.new(1, 0, 1, -24)
+		root.Size = UDim2.fromOffset(88 + w, h)
+		local dockH = (dock and dock.Parent and dock.AbsoluteSize.Y) or 80
+		root.Position = UDim2.new(0, 12, 1, -(dockH + 22))
+	end
+	local function hide()
+		cur.token += 1
+		root.Visible = false
+		cur.comp = nil
+	end
+	local function speak(comp, entry)
+		cur.token += 1
+		local token = cur.token
+		cur.comp = comp
+		cur.count += 1
+		recent[entry.text] = os.clock()
+		local img, off, size = H.portraitFor and H.portraitFor({ key = "comp:" .. tostring(comp.id) })
+		face.Visible = img ~= nil
+		if img then
+			face.Image = "rbxassetid://" .. tostring(img)
+			face.ImageRectOffset = off or Vector2.zero
+			face.ImageRectSize = size or Vector2.zero
+		end
+		who.Text = tostring(comp.name) .. (if comp.role and comp.role ~= "" and not string.match(comp.role, "^%l") then "  <font color=\"#9a7a55\" size=\"12\">" .. tostring(comp.role) .. "</font>" else "")
+			.. "  <font color=\"#b0702a\" size=\"12\">" .. (CAT_TAG[entry.cat] or "") .. "</font>"
+		say.Text = entry.text
+		layout()
+		root.Visible = true
+		root:SetAttribute("Cat", entry.cat)
+		root:SetAttribute("CompanionId", comp.id)
+		root:SetAttribute("Line", entry.text)
+		cur.shownAt = os.clock()
+		local n = utf8.len(entry.text) or #entry.text
+		if game:GetService("GuiService").ReducedMotionEnabled then
+			say.MaxVisibleGraphemes = -1
+			cur.typing = false
+			cur.doneAt = os.clock()
+		else
+			cur.typing = true
+			say.MaxVisibleGraphemes = 0
+			task.spawn(function()
+				local shown = 0
+				while cur.token == token and shown < n do
+					shown += 2
+					say.MaxVisibleGraphemes = shown
+					task.wait(0.04)
+				end
+				if cur.token == token then
+					say.MaxVisibleGraphemes = -1
+					cur.typing = false
+					cur.doneAt = os.clock()
+				end
+			end)
+		end
+		hint.Text = if cur.count < 3 then "눌러서 다음 ▸" else "눌러서 닫기 ✕"
+	end
+	-- 한 동료가 한 마디(only: 갈래 고정, 개발 캡처용)
+	local function chatter(only, portArrived, comp)
+		local list = joinedList()
+		if not comp then
+			if #list == 0 then return false end
+			comp = list[rng:NextInteger(1, #list)]
+		end
+		local pool = poolFor(comp, only, portArrived)
+		if #pool == 0 then
+			table.clear(recent)
+			pool = poolFor(comp, only, portArrived)
+		end
+		local entry = choose(pool)
+		if not entry then return false end
+		cur.count = 0
+		speak(comp, entry)
+		return true
+	end
+	H.companionChatter = chatter
+	root.Activated:Connect(function()
+		if cur.typing then
+			cur.token += 1
+			say.MaxVisibleGraphemes = -1
+			cur.typing = false
+			cur.doneAt = os.clock()
+			return
+		end
+		if cur.comp and cur.count < 3 then
+			local pool = poolFor(cur.comp, nil, false)
+			local entry = choose(pool)
+			if entry then speak(cur.comp, entry); return end
+		end
+		hide()
+	end)
+	local function idle()
+		return gui.Enabled and view ~= nil and hud.Visible and not main.Visible and not newGameMode and not inField and not sailingNow
+			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen
+			and not player.PlayerGui:FindFirstChild("StoryScene", true)
+	end
+	task.spawn(function()
+		local nextAt = os.clock() + 40
+		local lastPort = nil
+		while player.Parent do
+			task.wait(1)
+			-- 개발 캡처용: DevCall = "Chatter" 또는 "Chatter:<main|quest|trade|port|field|history|joke>"
+			local dc = workspace:GetAttribute("DevCall")
+			if type(dc) == "string" and string.sub(dc, 1, 7) == "Chatter" then
+				workspace:SetAttribute("DevCall", nil)
+				local only = string.match(dc, "^Chatter:(%a+)$")
+				local okC, res = pcall(function()
+					if H.titleMenuOpen then -- 타이틀 메뉴가 덮고 있으면 닫는다(촬영용)
+						H.titleMenuOpen = false
+						local tg = player.PlayerGui:FindFirstChild("TitleGui")
+						if tg then tg:Destroy() end
+						titleGui.Enabled = false
+						menuToggle.Visible = false
+					end
+					if main.Visible then main.Visible = false end
+					local comp = joinedList()[1]
+					if not comp and view and view.companions then comp = view.companions.list[1] end
+					return comp and chatter(only, only == "port", comp)
+				end)
+				workspace:SetAttribute("DevResult", "CHATTER " .. tostring(okC) .. " " .. tostring(res) .. " cat=" .. tostring(root:GetAttribute("Cat")) .. " who=" .. tostring(root:GetAttribute("CompanionId")) .. " line=" .. tostring(root:GetAttribute("Line")))
+				nextAt = os.clock() + 9999
+			end
+			-- 오래된 '최근 한 말' 지우기(10분)
+			for k, t in recent do if os.clock() - t > 600 then recent[k] = nil end end
+			if root.Visible then
+				if nextAt >= 9000 then -- 개발 캡처 중에는 그대로 둔다
+				elseif not idle() then hide()
+				elseif not cur.typing and os.clock() - cur.doneAt > 9 and nextAt < 9000 then hide() end
+			end
+			local portId = view and view.player and view.player.portId
+			local arrived = false
+			if portId and portId ~= lastPort then
+				if lastPort ~= nil then arrived = true; nextAt = math.min(nextAt, os.clock() + 6) end
+				lastPort = portId
+			end
+			if not root.Visible and os.clock() >= nextAt and idle() then
+				chatter(nil, arrived or nil)
+				nextAt = os.clock() + rng:NextInteger(75, 140)
+			end
+		end
+	end)
+end)()
+
 -- 개발 캡처용: 로컬에서 "DevCall" 속성에 State 를 넣으면 화면을 서버 상태로 새로 그린다 (읽기 전용 요청만)
 task.spawn(function()
 	while true do
