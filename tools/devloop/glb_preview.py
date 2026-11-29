@@ -6,6 +6,7 @@ Studio 를 기다리지 않고 이 컴퓨터(헤드리스 크로미움 + three.j
   gif <glb> [--anim 이름|all] [-o 폴더]     동작마다 움직이는 사진(GIF)
   far <glb> [-o 출력.png]                   60스터드 거리 실루엣(검정) + 실제 화면에서의 키(픽셀) → 알아볼 수 있는지
   compare <전.glb> <후.glb> [-o 출력.png]   같은 각도로 찍어 나란히
+    --registration-evidence -o <새 보관 후보.glb> [--game 게임폴더]  선박 제작 후보의 공통 등록 증빙 생성
   improve <승인 원본.glb> -o <검증후보.glb> --materials 0:steel [--game 게임폴더] [--size 256] [--rounds 3]
                                              12각도 수치 비교로 재가공 후보 선택(등록·시각 승인 아님)
   all <glb> [-o 폴더]                       sheet + far + 애니 GIF + 검사표(glb_tool inspect) 를 한 폴더에
@@ -125,16 +126,106 @@ def far(glb, out):
     return out, {"px": px, "w": pw, "verdict": verdict}
 
 
-def compare(a, b, out):
-    """12각도 실제 원본·후보 비교. 픽셀 변화량은 참고값, 시각 합격 아님."""
+def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-essentia"):
+    """12각도 실물 비교. 등록 증빙 모드도 수치 후보만 보관하며 사진 승인하지 않는다."""
     from PIL import Image
     import numpy as np
     views = "front,side,back,left,frontLeft,frontRight,backLeft,backRight,top,highFront,highBack,lowFront"
+    if registration_evidence:
+        # 기존 선박 제작 산출물의 승인 원본·등록표를 확인한다. 제작기의 원래 증빙도 보존한다.
+        import glb_tool
+        repo = Path(__file__).resolve().parents[2]
+        game = Path(game).resolve()
+        a, b, out = (Path(p).resolve() for p in (a, b, out))
+        hold = (game / "assets/inbox-hold").resolve()
+        paths = [out, Path(str(out) + ".license.json"), Path(str(out) + ".quality.json"), Path(str(out) + ".review")]
+        if hold not in out.parents or out.suffix != ".glb" or out in (a, b) or any(p.exists() or p.is_symlink() for p in paths):
+            raise ValueError("새 보관 후보 경로 필요")
+        parent_data, data = a.read_bytes(), b.read_bytes()
+        source_hash, candidate_hash = (hashlib.sha256(v).hexdigest() for v in (parent_data, data))
+        source = str(a.relative_to(repo))
+        proof = json.loads(Path(str(b) + ".license.json").read_text(encoding="utf-8"))
+        parent_proof = json.loads(Path(str(a) + ".license.json").read_text(encoding="utf-8"))
+        key = "Naval/" + a.stem
+        row = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"][key]
+        variant, ship = proof["variant"], proof["shipBlueprintId"]
+        suffix = {"full": "-v5", "mobile": "-v5-mobile"}[variant]
+        if (a.parent != game / "assets/naval" or a.stem != ship + suffix
+                or parent_proof.get("shipBlueprintId") != ship or parent_proof.get("variant") != variant
+                or proof.get("parentAsset") != a.name or proof.get("parentSha256") != source_hash
+                or proof.get("approvedReferenceSha256") != source_hash or proof.get("referenceComparisonVerified") is not True
+                or proof.get("derived") is not True or proof.get("sourceSha256") != candidate_hash
+                or source_hash == candidate_hash or parent_proof.get("sourceSha256") != source_hash
+                or row.get("sourceSha256") != source_hash or row.get("source") != source
+                or row.get("assetType") != "Model" or row.get("usePermissionGranted") is not True
+                or not str(row.get("assetId", "")).isdigit() or int(row["assetId"]) <= 0
+                or any(v.get("license") != "PROJECT_ORIGINAL_ART" for v in (row, proof, parent_proof))
+                or not parent_proof.get("author") or not parent_proof.get("source")):
+            raise ValueError("선박 승인 원본·후보 증빙 불일치")
+        actual = glb_tool.inspect(str(b))
+        if actual["fail"] or not actual["tris"] or actual["tris"] != proof["triangles"]:
+            raise ValueError("선박 후보 메시 검사 실패")
     with tempfile.TemporaryDirectory() as da, tempfile.TemporaryDirectory() as db:
-        ra = render(a, da, "--views", views, "--size", "384")
-        rb = render(b, db, "--views", views, "--size", "384")
+        flags = ("--quality",) if registration_evidence else ()
+        ra = render(str(a), da, "--views", views, "--size", "384", *flags)
+        rb = render(str(b), db, "--views", views, "--size", "384", *flags)
         if not (ra and rb) or ra.get("errs") or rb.get("errs") or len(ra.get("views", [])) != 12 or len(rb.get("views", [])) != 12:
             return None
+        if registration_evidence:
+            expected = ["view_" + v + ".png" for v in views.split(",")]
+            if ra.get("error") or rb.get("error") or any([Path(p).name for p in r["views"]] != expected for r in (ra, rb)):
+                raise ValueError("12각도 촬영 순서 불일치")
+            A, B = [], []
+            for result, target in ((ra, A), (rb, B)):
+                for image in result["views"]:
+                    with Image.open(image) as im:
+                        target.append(im.convert("RGBA"))
+            rows = [{"view": angle, **quality_view(x, y)} for angle, x, y in zip(views.split(","), A, B)]
+            score = quality_result(rows)
+            if hashlib.sha256(a.read_bytes()).hexdigest() != source_hash or hashlib.sha256(b.read_bytes()).hexdigest() != candidate_hash:
+                raise ValueError("촬영 중 원본·후보 변경")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            report = {"sourceSha256": source_hash, "attempts": [{"candidateSha256": candidate_hash, "views": rows, **score}],
+                      "selected": candidate_hash if score["eligible"] else None,
+                      "decision": "NUMERIC_CANDIDATE_ONLY" if score["eligible"] else "KEEP_ORIGINAL",
+                      "visualQa": "UNVERIFIED", "nativeVisualQa": "UNVERIFIED"}
+            if not score["eligible"]:
+                # 탈락 이유 보존. 등록 후보는 만들지 않는다.
+                with paths[2].open("x", encoding="utf-8") as f:
+                    json.dump(report, f, ensure_ascii=False, indent=2)
+                return None
+            created = []
+            try:
+                with out.open("xb") as f:
+                    created.append(out)
+                    f.write(data)
+                with tempfile.TemporaryDirectory(dir=out.parent) as staging:
+                    staged = Path(staging) / "review"
+                    evidence = write_quality_review(staged, A, B, source_hash, candidate_hash)
+                    evidence["folder"] = paths[3].name
+                    paths[3].mkdir(exist_ok=False)
+                    created.append(paths[3])
+                    for file in staged.iterdir():
+                        shutil.copy2(file, paths[3] / file.name)
+                report["reviewEvidence"] = evidence
+                meta = {**proof, "producerSource": proof.get("source"), "author": parent_proof["author"], "source": parent_proof["source"],
+                        "refinementVersion": 1, "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED",
+                        "originalFiles": [{"repositoryPath": source, "assetKey": key, "license": parent_proof["license"],
+                                           "sha256": source_hash, "gitBlobSha1": hashlib.sha1(("blob %d" % len(parent_data)).encode() + bytes(1) + parent_data).hexdigest()}],
+                        "visualComparison": {"sourceSha256": source_hash, "candidateSha256": candidate_hash,
+                                             **score, "status": "NUMERIC_CANDIDATE_ONLY", "reviewEvidence": evidence}}
+                for target, value in ((paths[1], meta), (paths[2], report)):
+                    with target.open("x", encoding="utf-8") as f:
+                        created.append(target)
+                        json.dump(value, f, ensure_ascii=False, indent=2)
+            except Exception:
+                for target in reversed(created):
+                    if target.is_dir():
+                        shutil.rmtree(target)
+                    else:
+                        target.unlink()
+                raise
+            return str(out)
         A = [Image.open(p).convert("RGB") for p in ra["views"]]
         B = [Image.open(p).convert("RGB") for p in rb["views"]]
         w, h = A[0].size
@@ -358,8 +449,16 @@ def main(argv):
         p, info = far(glb, o or base + "_far60.png")
         print(p, info)
     elif cmd == "compare":
-        result = compare(glb, argv[2], o or "compare.png")
-        print(result or "12각도 렌더 실패")
+        registration_evidence = "--registration-evidence" in argv
+        try:
+            if registration_evidence and not o:
+                raise ValueError("검증 보관 후보 출력 경로 필요")
+            game = argv[argv.index("--game") + 1] if "--game" in argv else "roblox-games/mare-essentia"
+            result = compare(glb, argv[2], o or "compare.png", registration_evidence, game)
+        except (OSError, ValueError, KeyError, TypeError, IndexError, subprocess.SubprocessError) as exc:
+            print("비교 후보 보류:", exc, file=sys.stderr)
+            return 1
+        print(result or "12각도 렌더 실패 또는 수치 보류")
         if not result:
             return 1
     elif cmd == "improve":
