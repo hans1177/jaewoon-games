@@ -158276,7 +158276,7 @@
     },
     {
       "id": "marketing-seed-roblox-roleplay-life-avat-brookhaven-rp-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -158310,7 +158310,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 16,
-      "previousReservationId": "system-ai:46264843392:1",
+      "previousReservationId": "system-ai:46272329579:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -158318,12 +158318,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46272329579:1",
-      "reservedAt": "2026-11-29T14:24:53.638Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -159127,7 +159127,13 @@
         "actions-run:46263966342",
         "system-ai-handoff-to-reservation:system-ai:46264843392:1",
         "actions-run:46264843392",
-        "system-ai-handoff-to-reservation:system-ai:46272329579:1"
+        "system-ai-handoff-to-reservation:system-ai:46272329579:1",
+        "actions-run:46272329579",
+        "external-ai-raw-output-sha256:a49922ddacf8bde7eb39189cab74578bd80a3e6ac96d8a44825e281188a0768e",
+        "system-ai-applied-answer-sha256:14925f130e697171113491ed99cc8014242290ed5846e96c8aa7f1ee2f207863",
+        "repair-strategy-fingerprint:4a95822477363bef690434028a6b31f7e8740c7e857f176c32457045b5a33c93",
+        "failed-strategy-fingerprint:4a95822477363bef690434028a6b31f7e8740c7e857f176c32457045b5a33c93",
+        "model-output-sha256:a49922ddacf8bde7eb39189cab74578bd80a3e6ac96d8a44825e281188a0768e"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1918,
@@ -159142,7 +159148,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-11-29T14:24:53.638Z"
+      "updatedAt": "2026-11-29T14:31:51.712Z"
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
