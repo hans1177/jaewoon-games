@@ -12,18 +12,28 @@ on:
     paths:
       - 'roblox-games/mare-essentia/**'
       - 'tools/company-nemotron-design-review.mjs'
+      - 'tools/mare-essentia-ship-v5.py'
       - 'qa/mare-essentia-datastore-name.test.mjs'
       - 'company-learning/external-ai-distillation-policy.json'
       - '.github/workflows/devloop-studio.yml'
       - '.github/workflows/devloop-gates.yml'
   workflow_dispatch:
+    inputs:
+      refit_review_run:
+        description: '기존 성공 제작 실행 번호 (선박 사진 증빙 재생성, 등록 아님)'
+        required: false
+        type: string
 permissions:
   contents: read
   pull-requests: read
+  actions: read
 jobs:
   gates:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      review_run: ${{ steps.review_source.outputs.run }}
+      review_sha: ${{ steps.review_source.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
       # [선박 원본 전송] 제작기가 변경된 PR에만 기존 체크아웃의 승인 원본을 읽기 전용으로 검증·보관.
@@ -190,7 +200,7 @@ jobs:
             ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb
             ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb.license.json
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 7
       - name: Install Luau
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
@@ -205,4 +215,147 @@ jobs:
         run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh
       - name: Port quality table
         run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20
+      # 기존 제작 실물에서 사진 증빙만 생성. 등록·활성 게임 연결·시각 승인 금지.
+      - name: Resolve exact refit review artifact
+        id: review_source
+        if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.event_name == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.refit_review_run }}
+          BUILT: ${{ steps.ship_change.outputs.changed }}
+        run: |
+          set -euo pipefail
+          if [[ "$BUILT" == true ]]; then
+            echo "run=$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ -z "$SOURCE_RUN" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" != pull_request ]] || ! grep -Fxq '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+              exit 0
+            fi
+            candidates="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=mare-v5-refit-candidates&per_page=100" --jq '.artifacts[] | select(.expired == false) | .workflow_run.id')"
+          else
+            [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]] || exit 1
+            candidates="$SOURCE_RUN"
+          fi
+          for run in $candidates; do
+            [[ "$run" =~ ^[0-9]+$ ]] || exit 1
+            info="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run")"
+            if ! jq -e --arg repo "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .path==".github/workflows/devloop-gates.yml" and .repository.full_name==$repo and .head_repository.full_name==$repo and (.head_sha|test("^[0-9a-f]{40}$"))' <<< "$info" >/dev/null; then continue; fi
+            if ! gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" --jq '.artifacts[] | select(.name=="mare-v5-refit-candidates" and .expired==false) | .id' | grep -Eq '^[0-9]+$'; then continue; fi
+            echo "run=$run" >> "$GITHUB_OUTPUT"
+            echo "sha=$(jq -r .head_sha <<< "$info")" >> "$GITHUB_OUTPUT"
+            echo "MARE_REFIT_REVIEW_SOURCE_RUN=$run"
+            exit 0
+          done
+          if [[ -n "$SOURCE_RUN" ]]; then echo "요청한 제작 산출물 확인 실패" >&2; exit 1; fi
+          echo "MARE_REFIT_REVIEW_SOURCE_UNAVAILABLE"
 
+  # 기존 제작 검사 내부 사진 증빙 작업. 36척을 6묶음으로 나눠 검사한다.
+  refit_review:
+    needs: gates
+    if: needs.gates.outputs.review_run != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        batch: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/devloop
+            roblox-games/mare-essentia/assets/naval
+            roblox-games/mare-essentia/assets-registered.json
+            roblox-games/mare-essentia/tools/devloop
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: mare-v5-refit-candidates
+          path: ${{ runner.temp }}/mare-refit-input
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.gates.outputs.review_run }}
+      - name: Prepare existing local renderer
+        env:
+          MARE_THREE_DIR: ${{ runner.temp }}/mare-render
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0
+          npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
+          "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Capture original and candidate twelve-angle evidence
+        env:
+          MARE_THREE_DIR: ${{ runner.temp }}/mare-render
+          REVIEW_RUN: ${{ needs.gates.outputs.review_run }}
+          REVIEW_SHA: ${{ needs.gates.outputs.review_sha }}
+          BATCH: ${{ matrix.batch }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          game = pathlib.Path('roblox-games/mare-essentia')
+          naval = game/'assets/naval'
+          source = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-refit-input'
+          hold = game/'assets/inbox-hold/refit-review'
+          hold.mkdir(parents=True, exist_ok=True)
+          registry = json.loads((game/'assets-registered.json').read_text(encoding='utf-8'))['assets']
+          ids = sorted(key.removeprefix('Naval/').removesuffix('-v5') for key in registry if key.startswith('Naval/') and key.endswith('-v5') and key+'-mobile' in registry)
+          assert len(ids)==len(set(ids))==36
+          expected = {source/directory/(ship+'-refit-'+cannon+'-p'+plating+'.glb') for ship in ids for directory in ('models','models_mobile') for cannon,plating in [('basic','0'),('culverin','3')]}
+          assert expected == set(source.rglob('*.glb')), '정확한 144개 후보 필요'
+          report = []
+          for ship in ids[int(os.environ['BATCH'])*6:(int(os.environ['BATCH'])+1)*6]:
+              for directory,suffix in [('models','-v5'),('models_mobile','-v5-mobile')]:
+                  for cannon,plating in [('basic','0'),('culverin','3')]:
+                      model = source/directory/(ship+'-refit-'+cannon+'-p'+plating+'.glb')
+                      parent = naval/(ship+suffix+'.glb')
+                      out = hold/(model.stem+('-mobile' if directory=='models_mobile' else '-full')+'.glb')
+                      proof = pathlib.Path(str(model)+'.license.json')
+                      assert not model.is_symlink() and proof.is_file() and not proof.is_symlink()
+                      digest = hashlib.sha256(model.read_bytes()).hexdigest()
+                      code = 1
+                      try:
+                          result = subprocess.run([sys.executable,'tools/devloop/glb_preview.py','compare',str(parent),str(model),'--registration-evidence','-o',str(out)],timeout=180,check=False)
+                          code = result.returncode
+                      except subprocess.TimeoutExpired:
+                          print('MARE_REFIT_RENDER_TIMEOUT',out.name,flush=True)
+                      quality = pathlib.Path(str(out)+'.quality.json')
+                      evidence = json.loads(quality.read_text(encoding='utf-8')) if quality.is_file() else {}
+                      selected = code==0 and evidence.get('selected')==digest and out.is_file() and pathlib.Path(str(out)+'.review/REVIEW.md').is_file()
+                      report.append({'candidate':out.name,'candidateSha256':digest,'sourceRun':os.environ['REVIEW_RUN'],'sourceRevision':os.environ['REVIEW_SHA'],'registrationKey':'Naval/'+model.stem,'variant':'mobile' if directory=='models_mobile' else 'full','decision':'NUMERIC_CANDIDATE_ONLY' if selected else 'KEEP_ORIGINAL' if evidence.get('decision')=='KEEP_ORIGINAL' else 'RENDER_OR_EVIDENCE_FAILED','actualVisualReview':False,'registered':False})
+                      print('MARE_REFIT_REVIEW_RESULT',out.name,report[-1]['decision'],flush=True)
+          assert len(report)==24
+          # 일반형은 비교 증빙 전용. 각 선박/강화 조합의 모바일 최적화 통합형만 후속 검수 대상으로 선택한다.
+          keys = sorted({row['registrationKey'] for row in report})
+          assert len(keys)==12
+          for key in keys:
+              pair = [row for row in report if row['registrationKey']==key]
+              assert len(pair)==2 and {row['variant'] for row in pair}=={'full','mobile'}
+              for row in pair:
+                  row['unifiedReviewSelected'] = row['variant']=='mobile' and row['decision']=='NUMERIC_CANDIDATE_ONLY'
+                  row['registrationEligible'] = False  # 기존 실제 시각·보안 검사 및 등록 정책을 우회하지 않는다.
+                  row['registrationDisposition'] = ('HOLD_VISUAL_AND_SECURITY_QA' if row['unifiedReviewSelected'] else 'KEEP_ORIGINAL' if row['variant']=='mobile' else 'COMPARISON_ONLY')
+          chosen = [row for row in report if row['unifiedReviewSelected']]
+          assert len({row['registrationKey'] for row in chosen})==len(chosen)<=12
+          (hold/'batch-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+          print('MARE_REFIT_REVIEW_BATCH_RECORDED=24',flush=True)
+          print('MARE_REFIT_UNIFIED_REVIEW_SELECTED='+str(len(chosen))+'/12',flush=True)
+          if any(row['decision']=='RENDER_OR_EVIDENCE_FAILED' for row in report):
+              raise SystemExit('MARE_REFIT_REVIEW_BATCH_HAS_RENDER_FAILURES')
+          PY
+      - name: Retain candidate and review evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-v5-refit-review-${{ matrix.batch }}
+          path: roblox-games/mare-essentia/assets/inbox-hold/refit-review
+          if-no-files-found: error
+          retention-days: 7
