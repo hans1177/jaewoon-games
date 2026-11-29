@@ -1462,8 +1462,13 @@ do
 	table.insert(st.companions, "c_halley")
 	st.stations.gunner = "c_halley"
 	check("추천 직책 불일치 비활성", #S.Perk.navalDuty(st).entries == 0)
+	local wrongPerk, wrongFit, wrongAffinity = S.Perk.companionPerk(st, "c_halley")
+	check("고유 패시브 부적합 보정 유지", wrongFit == D.Specialties.STATION_MISMATCH and wrongAffinity == 1 and math.abs(wrongPerk.speedMult - D.Specialties.CompanionById.c_halley.perk.speedMult * wrongFit) < 0.00001)
 	st.stations.gunner = nil
 	st.stations.helm = "c_halley"
+	st.affinity.c_halley = 70
+	local rightPerk, rightFit, rightAffinity = S.Perk.companionPerk(st, "c_halley")
+	check("고유 패시브 친밀도·적합 보정 유지", rightFit == D.Specialties.STATION_MATCH and rightAffinity == D.Specialties.affinityMult(70) and math.abs(rightPerk.speedMult - D.Specialties.CompanionById.c_halley.perk.speedMult * rightFit * rightAffinity) < 0.00001)
 	local duty = S.Perk.navalDuty(st)
 	check("적합 조타수 1단계", #duty.entries == 1 and duty.speed == 0.01)
 	st.companionDutyXp.c_halley = 4
