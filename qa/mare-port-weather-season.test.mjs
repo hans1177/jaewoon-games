@@ -320,3 +320,14 @@ test('근접 주민 삭제는 해당 슬롯에서 연기한다', () => {
     assert.ok(guard >= 0 && guard < block.indexOf('table.remove(walkers, index)'), name);
   }
 });
+
+// 전문직의 작업 도구 및 궁정·상인도 근접 시 함께 보존한다.
+test('전문직 궁정 상인은 근접 삭제를 보류한다', () => {
+  for (const [name, guard] of [['MarketVendors', 'model:GetPivot().Position).Magnitude < 30'], ['SpecialistResidents', 'slot.prop:GetPivot().Position).Magnitude < 30'], ['RoyalResidents', 'entry.model:GetPivot().Position).Magnitude < 30']]) {
+    const a = scene.indexOf('info.refresh' + name + ' = function(');
+    const b = scene.indexOf('\n\t\tinfo.refresh' + name + '(', a);
+    assert.ok(a >= 0 && b > a, name);
+    const block = scene.slice(a,b);
+    assert.ok(block.indexOf(guard) >= 0 && block.indexOf(guard) < block.indexOf('table.remove(walkers, index)'), name);
+  }
+});

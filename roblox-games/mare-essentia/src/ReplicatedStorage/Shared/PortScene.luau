@@ -3324,7 +3324,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			if touchJobs then porters = math.min(porters, 2) end
 			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 			for i, entry in porterSlots do
-					if i <= porters then continue end
+				if i <= porters then continue end
 				if entry then
 					-- 플레이어 가까이의 주민은 다음 부분 갱신까지 유지한다.
 					if entry.model.Parent and (not root or (root.Position - entry.model:GetPivot().Position).Magnitude < 30) then continue end
@@ -3379,11 +3379,14 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		local vendors = {}
 		local previousSettled
 		info.refreshMarketVendors = function()
+			local character = Players.LocalPlayer and Players.LocalPlayer.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
 			local spots = info.marketStallSpots or {}
 			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 			for i, model in vendors do
 				if not spots[i] then
 					if model then
+						if model.Parent and (not root or (root.Position - model:GetPivot().Position).Magnitude < 30) then continue end
 						for index = #walkers, 1, -1 do
 							if walkers[index].model == model then table.remove(walkers, index) end
 						end
@@ -3519,6 +3522,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		local specialistSlots = {}
 		local lastSpecialistSettled
 		info.refreshSpecialistResidents = function(nextSim)
+		local character = Players.LocalPlayer and Players.LocalPlayer.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
 		local stock = (nextSim and nextSim.buildings) or {}
 		local employment = nextSim and nextSim.jobs or jobs
 		local function built(id, stage)
@@ -3553,6 +3558,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		end
 		for id, slot in specialistSlots do
 			if not wanted[id] then
+				if not root or (slot.entry and slot.entry.model.Parent and (root.Position - slot.entry.model:GetPivot().Position).Magnitude < 30)
+					or (slot.prop and slot.prop.Parent and (root.Position - slot.prop:GetPivot().Position).Magnitude < 30) then continue end
 				if slot.entry then
 					local index = table.find(walkers, slot.entry)
 					if index then table.remove(walkers, index) end
@@ -9051,6 +9058,8 @@ function PortScene.build(info, onFacility)
 		local lastRoyalSettled
 		local visibleCap = if game:GetService("UserInputService").TouchEnabled then 6 else 12
 		info.refreshRoyalResidents = function(nextSim)
+		local character = Players.LocalPlayer and Players.LocalPlayer.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
 		local courtStaff = PortBuildings.royalPopulation(nextSim and nextSim.residents, nextSim and nextSim.prosperity, palaceTier)
 		palaceCourt.subjects = courtStaff
 		local wanted, desired = {}, 0
@@ -9064,6 +9073,7 @@ function PortScene.build(info, onFacility)
 		for id, entry in royalSlots do
 			if wanted[id] == nil then
 				if entry then
+					if entry.model.Parent and (not root or (root.Position - entry.model:GetPivot().Position).Magnitude < 30) then continue end
 					local index = table.find(walkers, entry)
 					if index then table.remove(walkers, index) end
 					if entry.model.Parent then entry.model:Destroy() end
