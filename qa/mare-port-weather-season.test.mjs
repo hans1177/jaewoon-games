@@ -31,8 +31,8 @@ test('같은 항구의 날씨 갱신은 기존 장면에서 원래 표면과 입
   assert.match(scene, /weatherBase\[d\] = \{ color = d\.Color, material = d\.Material, reflectance = d\.Reflectance \}/);
   assert.match(scene, /if previousSource then previousSource:Destroy\(\) end/);
   assert.match(scene, /source\.Destroying:Connect\(function\(\) follow:Disconnect\(\) end\)/);
-  assert.match(scene, /local controls = \{ setDay = updateWeather \}/);
-  assert.match(game, /if key == sceneKey then\s+if sceneCtl and sceneCtl\.setDay then sceneCtl\.setDay\(p\.day\) end/);
+  assert.match(scene, /local controls = \{ setDay = updateWeather, refreshConstruction = info\.refreshConstruction \}/);
+  assert.match(game, /if key == sceneKey then[\s\S]*?sceneCtl\.refreshConstruction\(construction, sim\)[\s\S]*?sceneCtl\.setDay\(p\.day\)/);
 });
 
 test('경제 수치와 출항 실패가 불필요한 전체 장면 재생성을 유발하지 않는다', () => {
@@ -45,4 +45,17 @@ test('경제 수치와 출항 실패가 불필요한 전체 장면 재생성을 
   assert.match(game, /if \(eco\.migration or 0\) >= 25 then "migration"/);
   assert.match(game, /if result and result\.ok then sceneKey = nil end/);
   assert.match(game, /if not PortScene then return end[^\n]*\n\s*if not view then return end/);
+});
+
+test('동일 공사 필지의 공정 변경은 기존 모델과 주민을 유지한다', () => {
+  assert.match(scene, /local function refreshConstruction\(nextConstruction, nextSim\)/);
+  assert.match(scene, /if plot\.phase ~= phase or plot\.settled ~= settled then/);
+  assert.match(scene, /if stage > phase then\s+if model and model\.Parent then model:Destroy\(\); changed = true end/);
+  assert.match(scene, /elseif not model or not model\.Parent then/);
+  assert.match(scene, /ConstructionPlacedPhase", placed/);
+  assert.match(scene, /refreshConstruction\(info\.construction, info\.sim\)/);
+  assert.match(scene, /info\.refreshConstruction = refreshConstruction/);
+  assert.match(game, /table\.concat\(constructionSites, ","\)/);
+  assert.match(game, /sceneCtl\.refreshConstruction\(construction, sim\)/);
+  assert.match(scene, /if changed then folder:SetAttribute\("PortWeatherInput", nil\) end/);
 });
