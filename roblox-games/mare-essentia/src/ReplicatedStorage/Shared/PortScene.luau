@@ -2167,8 +2167,6 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 	-- [주민 일상 동선] 기존 직업 주민 중 소수만 작업장→시장→주점/광장으로 이동한다.
 	-- 모바일은 2명 상한이며 카메라에서 멀면 관절 연출만 생략한다. 경제 및 저장 상태에는 관여하지 않는다.
 	local touchJobs = game:GetService("UserInputService").TouchEnabled
-	local residents = if info.sim then math.max(0, math.floor(tonumber(info.sim.residents) or 0)) else 20 + lvl * 12
-	local employment = info.sim and info.sim.jobs
 	-- [직업별 시간표] 경제 직업 ID와 실제 고용 인원만 사용한다. 생활 단계와 위치는 연출 전용.
 	local dayJobs = {
 		{ job = "merchant", role = "Rogue", wake = 6.6, market = 9.4, leave = 17.2, home = 21.8,
@@ -2190,106 +2188,156 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		{ job = "clergy", role = "Mage", wake = 6.8, market = 11.2, leave = 16.0, home = 20.6,
 			work = { "pray", "read", "bless", "bell" }, trade = { "listen", "guide", "talk" }, rest = { "read", "warm", "look" } },
 	}
-	local remainingJobs, dayJobCount = {}, 0
-	for _, duty in dayJobs do
-		local employed = if employment then math.max(0, math.floor(tonumber(employment[duty.job]) or 0))
-			else math.max(1, lvl)
-		remainingJobs[duty.job] = employed
-		dayJobCount += employed
-	end
-	local livingCount = math.min(residents, dayJobCount,
-		if touchJobs then math.min(6, 1 + lvl + math.floor(residents / 24))
-		else math.min(12, 2 + lvl * 2 + math.floor(residents / 16)))
-	local scheduledPeople = {}
-	for i = 1, livingCount do
-		-- [고용 명수] 1명을 여러 직업에 재사용하지 않고 각 직업의 실제 보유 슬롯을 소진한다.
-		local duty
-		for offset = 0, #dayJobs - 1 do
-			local candidate = dayJobs[(i + offset - 1) % #dayJobs + 1]
-			if remainingJobs[candidate.job] > 0 then
-				duty = candidate
-				remainingJobs[candidate.job] -= 1
-				break
+	do
+		local scheduledPeople = {}
+		local lastSettled
+		info.refreshScheduledResidents = function(nextSim)
+			local residents = if nextSim then math.max(0, math.floor(tonumber(nextSim.residents) or 0)) else 20 + lvl * 12
+			local employment = nextSim and nextSim.jobs
+			local remainingJobs, dayJobCount = {}, 0
+			for _, duty in dayJobs do
+				local employed = if employment then math.max(0, math.floor(tonumber(employment[duty.job]) or 0))
+					else math.max(1, lvl)
+				remainingJobs[duty.job] = employed
+				dayJobCount += employed
 			end
-		end
-		if not duty then break end
-		local side = if i % 2 == 0 then 1 else -1
-		local work = Vector3.new(-56 - i * 5, 0, side * 22)
-		local market = Vector3.new(-44 - i * 4, 0, side * 12)
-		local evening = if side > 0 then Vector3.new(-26 - i * 3, 0, 12)
-			else Vector3.new(-18 - i * 2, 0, -24)
-		-- [귀가] 작업장과 분리된 근처 주거 골목. 기존 도로를 횡단하지 않는 같은 쪽 동선.
-		local home = work + Vector3.new(0, 0, side * 10)
-		-- [각자의 생활 · 2026-11-29 오너: "중앙 광장에만 모여 있다, 주민들 각자 생활하라고, 현실처럼"]
-		-- 예전엔 모든 주민의 일터·시장·저녁·집이 광장 옆 좁은 칸(x -18~-116, z ±24)에 몰렸다.
-		-- 이제 집 = 실제 지어진 집 앞 골목, 일터 = 직업별 실제 장소(부두·교역소·항만청·길드·서재·마을 가장자리 밭),
-		-- 저녁 = 주점 앞, 시장 = 광장 가장자리 원 위 각자 다른 자리. 같은 장소도 사람마다 몇 걸음씩 다르게.
-		do
-			local function fac(tab: string): Vector3?
-				local v = folder:GetAttribute("CityFacilityPosition_" .. tab)
-				return if typeof(v) == "Vector3" then v else nil
-			end
-			local jitter = Vector3.new(rng:NextNumber(-5, 5), 0, rng:NextNumber(-5, 5))
-			local dock = Vector3.new(rng:NextNumber(24, 66), 0, rng:NextNumber(-26, 26))
-			local edgeX = -120 - lvl * 18
-			local workAt = {
-				merchant = fac("trade"), sailor = dock, fisher = dock + Vector3.new(0, 0, 8), laborer = dock,
-				guard = fac("route"), official = fac("harbor") or fac("route"), craftsman = fac("market"),
-				clergy = fac("codex") or fac("tech"), farmer = Vector3.new(edgeX, 0, side * rng:NextNumber(30, 90)),
-			}
-			local w = workAt[duty.job]
-			if w then work = w + jitter end
-			local angle = (i * 2.399) % (2 * math.pi) -- 황금각: 시장 원 위에 겹치지 않게 흩어짐
-			market = Vector3.new(-6 + math.cos(angle) * 31, 0, math.sin(angle) * 31)
-			local tavern = fac("board")
-			if tavern then evening = tavern + Vector3.new(rng:NextNumber(-7, 7), 0, rng:NextNumber(4, 9) * (if tavern.Z >= 0 then -1 else 1)) end
-			local spots = houseSpots or {}
-			if #spots > 0 then
-				local spot = spots[(i - 1) % #spots + 1]
-				-- 집 앞 골목(길 가장자리)에 선다. 집 몸체 안으로 들어가지 않는다.
-				local doorZ = spot.side * (spot.laneZ + spot.laneW * 0.5 + 1)
-				home = Vector3.new(spot.pos.X + rng:NextNumber(-3, 3), 0, doorZ)
-			end
-		end
-		local shift = rng:NextNumber(-0.32, 0.32)
-		local marketAt = duty.market + shift
-		local marketEnd = duty.leave + shift
-		local homeAt = duty.home + shift
-		-- [복장 다양화] 일괄 선원모를 제거하고 지역 전통모자·직업별 모자·장년층 머리색을 활용한다.
-		local attire = { role = duty.role, profession = duty.job }
-		if duty.job == "farmer" or duty.job == "fisher" then
-			attire.hat = "straw"
-		elseif duty.job == "sailor" or duty.job == "laborer" then
-			attire.hat = "cap"
-		elseif duty.job == "clergy" then
-			attire.hat = false
-		end
-		if (duty.job == "merchant" or duty.job == "official" or duty.job == "clergy") and i % 5 == 0 then
-			attire.age = "elder"
-		end
-		local fig = person(work, faceTo(work, market), attire, duty.job)
-		addTask(fig, { mode = "schedule", morning = work, market = market, evening = evening, home = home,
-			job = duty.job, workKinds = duty.work, tradeKinds = duty.trade, leisureKinds = duty.rest,
-			phase = rng:NextNumber(0, 10), socialKind = duty.rest[(i - 1) % #duty.rest + 1],
-			wakeAt = duty.wake + shift, marketAt = marketAt, marketEnd = marketEnd, homeAt = homeAt,
-			breakAt = math.min(marketEnd - 1.3, marketAt + 1.8 + rng:NextNumber(0.4, 1.2)),
-			breakSpan = rng:NextNumber(0.5, 0.9),
-			travelPace = rng:NextNumber(0.83, 1.12), travelOffset = rng:NextNumber(-1.3, 1.3) })
-		if fig then
-			fig:SetAttribute("Job", duty.job)
-			fig:SetAttribute("DailyRoutine", "work")
-			local this = walkers[#walkers]
-			if this and this.model == fig then
-				-- [동선·만남] 같은 시장 골목에서 출퇴근하는 두 직업을 고정 파트너로 묶는다.
-				-- 홀/짝 Z측 골목을 넘어 순간이동하지 않도록 두 칸 떨어진 주민만 짝을 맺는다.
-				local previous = (i % 4 == 3 or i % 4 == 0) and scheduledPeople[i - 2] or nil
-				if previous and previous.model.Parent then
-					this.socialPartner, previous.socialPartner = previous, this
-					this.socialLead, previous.socialLead = false, true
+			local livingCount = math.min(residents, dayJobCount,
+				if touchJobs then math.min(6, 1 + lvl + math.floor(residents / 24))
+				else math.min(12, 2 + lvl * 2 + math.floor(residents / 16)))
+			local wanted = {}
+			for i = 1, livingCount do
+				-- [고용 명수] 1명을 여러 직업에 재사용하지 않고 각 직업의 실제 보유 슬롯을 소진한다.
+				local duty
+				for offset = 0, #dayJobs - 1 do
+					local candidate = dayJobs[(i + offset - 1) % #dayJobs + 1]
+					if remainingJobs[candidate.job] > 0 then
+						duty = candidate
+						remainingJobs[candidate.job] -= 1
+						break
+					end
 				end
-				table.insert(scheduledPeople, this)
+				if not duty then break end
+				wanted[i] = duty
 			end
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			-- 직업이 같고 같은 슬롯에 남는 주민은 시간표·복장·진행 중인 동작을 보존한다.
+			for i = #scheduledPeople, 1, -1 do
+				local entry = scheduledPeople[i]
+				if not wanted[i] or (entry and entry.job ~= wanted[i].job) then
+					if entry then
+						local partner = entry.socialPartner
+						if partner and partner.socialPartner == entry then
+							partner.socialPartner, partner.socialLead = nil, nil
+						end
+						local index = table.find(walkers, entry)
+						if index then table.remove(walkers, index) end
+						if entry.model.Parent then entry.model:Destroy() end
+					end
+					scheduledPeople[i] = nil
+				end
+			end
+			for i, duty in wanted do
+				if scheduledPeople[i] == nil or (scheduledPeople[i] == false and settled and lastSettled == false) then
+					local side = if i % 2 == 0 then 1 else -1
+					local work = Vector3.new(-56 - i * 5, 0, side * 22)
+					local market = Vector3.new(-44 - i * 4, 0, side * 12)
+					local evening = if side > 0 then Vector3.new(-26 - i * 3, 0, 12)
+						else Vector3.new(-18 - i * 2, 0, -24)
+					-- [귀가] 작업장과 분리된 근처 주거 골목. 기존 도로를 횡단하지 않는 같은 쪽 동선.
+					local home = work + Vector3.new(0, 0, side * 10)
+					-- [각자의 생활 · 2026-11-29 오너: "중앙 광장에만 모여 있다, 주민들 각자 생활하라고, 현실처럼"]
+					-- 예전엔 모든 주민의 일터·시장·저녁·집이 광장 옆 좁은 칸(x -18~-116, z ±24)에 몰렸다.
+					-- 이제 집 = 실제 지어진 집 앞 골목, 일터 = 직업별 실제 장소(부두·교역소·항만청·길드·서재·마을 가장자리 밭),
+					-- 저녁 = 주점 앞, 시장 = 광장 가장자리 원 위 각자 다른 자리. 같은 장소도 사람마다 몇 걸음씩 다르게.
+					do
+						local function fac(tab: string): Vector3?
+							local v = folder:GetAttribute("CityFacilityPosition_" .. tab)
+							return if typeof(v) == "Vector3" then v else nil
+						end
+						local jitter = Vector3.new(rng:NextNumber(-5, 5), 0, rng:NextNumber(-5, 5))
+						local dock = Vector3.new(rng:NextNumber(24, 66), 0, rng:NextNumber(-26, 26))
+						local edgeX = -120 - lvl * 18
+						local workAt = {
+							merchant = fac("trade"), sailor = dock, fisher = dock + Vector3.new(0, 0, 8), laborer = dock,
+							guard = fac("route"), official = fac("harbor") or fac("route"), craftsman = fac("market"),
+							clergy = fac("codex") or fac("tech"), farmer = Vector3.new(edgeX, 0, side * rng:NextNumber(30, 90)),
+						}
+						local w = workAt[duty.job]
+						if w then work = w + jitter end
+						local angle = (i * 2.399) % (2 * math.pi) -- 황금각: 시장 원 위에 겹치지 않게 흩어짐
+						market = Vector3.new(-6 + math.cos(angle) * 31, 0, math.sin(angle) * 31)
+						local tavern = fac("board")
+						if tavern then evening = tavern + Vector3.new(rng:NextNumber(-7, 7), 0, rng:NextNumber(4, 9) * (if tavern.Z >= 0 then -1 else 1)) end
+						local spots = houseSpots or {}
+						if #spots > 0 then
+							local spot = spots[(i - 1) % #spots + 1]
+							-- 집 앞 골목(길 가장자리)에 선다. 집 몸체 안으로 들어가지 않는다.
+							local doorZ = spot.side * (spot.laneZ + spot.laneW * 0.5 + 1)
+							home = Vector3.new(spot.pos.X + rng:NextNumber(-3, 3), 0, doorZ)
+						end
+					end
+					local shift = rng:NextNumber(-0.32, 0.32)
+					local marketAt = duty.market + shift
+					local marketEnd = duty.leave + shift
+					local homeAt = duty.home + shift
+					-- [복장 다양화] 일괄 선원모를 제거하고 지역 전통모자·직업별 모자·장년층 머리색을 활용한다.
+					local attire = { role = duty.role, profession = duty.job }
+					if duty.job == "farmer" or duty.job == "fisher" then
+						attire.hat = "straw"
+					elseif duty.job == "sailor" or duty.job == "laborer" then
+						attire.hat = "cap"
+					elseif duty.job == "clergy" then
+						attire.hat = false
+					end
+					if (duty.job == "merchant" or duty.job == "official" or duty.job == "clergy") and i % 5 == 0 then
+						attire.age = "elder"
+					end
+					local fig = person(work, faceTo(work, market), attire, duty.job)
+					addTask(fig, { mode = "schedule", morning = work, market = market, evening = evening, home = home,
+						job = duty.job, workKinds = duty.work, tradeKinds = duty.trade, leisureKinds = duty.rest,
+						phase = rng:NextNumber(0, 10), socialKind = duty.rest[(i - 1) % #duty.rest + 1],
+						wakeAt = duty.wake + shift, marketAt = marketAt, marketEnd = marketEnd, homeAt = homeAt,
+						breakAt = math.min(marketEnd - 1.3, marketAt + 1.8 + rng:NextNumber(0.4, 1.2)),
+						breakSpan = rng:NextNumber(0.5, 0.9),
+						travelPace = rng:NextNumber(0.83, 1.12), travelOffset = rng:NextNumber(-1.3, 1.3) })
+					if fig then
+						fig:SetAttribute("Job", duty.job)
+						fig:SetAttribute("DailyRoutine", "work")
+					end
+					local this = fig and walkers[#walkers]
+					if this and this.model == fig then
+						scheduledPeople[i] = this
+						if info.auditResidents then
+							local ok, err = info.auditResidents({ this })
+							if not ok then
+								local index = table.find(walkers, this)
+								if index then table.remove(walkers, index) end
+								if this.model.Parent then this.model:Destroy() end
+								scheduledPeople[i] = nil
+								error(err)
+							end
+						end
+					else
+						scheduledPeople[i] = false
+					end
+				end
+			end
+			-- 기존 짝은 유지하고 교체된 슬롯의 짝만 다시 연결한다.
+			local visible = 0
+			for i, this in scheduledPeople do
+				if this and this.model.Parent then
+					visible += 1
+					local previous = (i % 4 == 3 or i % 4 == 0) and scheduledPeople[i - 2] or nil
+					if previous and previous.model.Parent and this.socialPartner ~= previous then
+						this.socialPartner, previous.socialPartner = previous, this
+						this.socialLead, previous.socialLead = false, true
+					end
+				end
+			end
+			lastSettled = settled
+			folder:SetAttribute("PortScheduledResidentCount", visible)
 		end
+		info.refreshScheduledResidents(info.sim)
 	end
 
 	-- [지역 물류] 현재 항구에서 실제 생산하는 품목만 작업장→시장→부두 보행으로 운송한다.
@@ -2340,19 +2388,61 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 	-- 경제 지표 연출: 실업자는 광장 가장자리에서 서성이고, 호황엔 짐꾼이 오가며 장터가 커진다.
 	-- 부흥 사건은 눈에 띄는 상징물(문화=조각상·깃발, 학술=오벨리스크, 박람회=천막 장터, 해양=항구 깃발)을 세운다.
 	do
+		-- [경제 주민 개별 갱신] 실업자·하역꾼은 고정 슬롯으로 보존한다.
+		-- 실제 수치가 달라져도 기존 주민/마을/카메라를 다시 만들지 않는다.
+		local slots = { idle = {}, busy = {} }
+		local lastSettled
+		info.refreshEconomyResidents = function(nextIndex, nextUnemployment)
+			local idx = nextIndex or 100
+			local unemp = nextUnemployment or 12
+			local idle = math.min(5, math.floor(math.clamp(unemp - 8, 0, 24) / 4))
+			local busy = math.min(4, math.floor(math.clamp(idx - 105, 0, 80) / 20))
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			for _, group in { "idle", "busy" } do
+				local list = slots[group]
+				local count = if group == "idle" then idle else busy
+				for i = #list, count + 1, -1 do
+					local entry = list[i]
+					if entry then
+						local index = table.find(walkers, entry)
+						if index then table.remove(walkers, index) end
+						if entry.model.Parent then entry.model:Destroy() end
+					end
+					list[i] = nil
+				end
+				for i = 1, count do
+					-- 자산 미입고로 생성되지 않은 슬롯만 입고 완료 시 한 번 재시도한다.
+					-- 장애물 검사에서 제외된 주민은 매 동기화마다 생성하지 않는다.
+					if list[i] == nil or (list[i] == false and settled and lastSettled == false) then
+						local before = #walkers
+						if group == "idle" then
+							local z = if i % 2 == 0 then 15 else -15
+							local at = Vector3.new(-14 - i * 3.5, 0, z)
+							stay(at, Vector3.new(-26, 0, 0), "talk", { role = "Rogue", hat = i % 2 == 0, age = "elder" })
+						else
+							local pz = if i % 2 == 0 then 10 + i else -10 - i
+							path(Vector3.new(14, 0, pz), Vector3.new(-40, 0, pz), "carry", 1.6, { role = "Barbarian", hat = false })
+						end
+						local entry = if #walkers > before then walkers[#walkers] else false
+						list[i] = entry
+						if entry and info.auditResidents then
+							local ok, err = info.auditResidents({ entry })
+							if not ok then
+								table.remove(walkers, #walkers)
+								if entry.model.Parent then entry.model:Destroy() end
+								list[i] = nil
+								error(err)
+							end
+						end
+					end
+				end
+			end
+			lastSettled = settled
+			folder:SetAttribute("PortEconomyIdleSlots", idle)
+			folder:SetAttribute("PortEconomyBusySlots", busy)
+		end
 		local idx = info.econIndex or 100
-		local unemp = info.unemployment or 12
-		local idle = math.min(5, math.floor(math.clamp(unemp - 8, 0, 24) / 4))
-		for i = 1, idle do
-			local z = if i % 2 == 0 then 15 else -15
-			local at = Vector3.new(-14 - i * 3.5, 0, z)
-			stay(at, Vector3.new(-26, 0, 0), "talk", { role = "Rogue", hat = i % 2 == 0, age = "elder" })
-		end
-		local busy = math.min(4, math.floor(math.clamp(idx - 105, 0, 80) / 20))
-		for i = 1, busy do
-			local pz = if i % 2 == 0 then 10 + i else -10 - i
-			path(Vector3.new(14, 0, pz), Vector3.new(-40, 0, pz), "carry", 1.6, { role = "Barbarian", hat = false })
-		end
+		info.refreshEconomyResidents(idx, info.unemployment)
 		if idx >= 130 then
 			for k = 1, 2 do
 				importedModel(folder, "Town", if k == 1 then "stall-red" else "stall-green", Vector3.new(-18 - k * 9, 0, 13), 7, false)
@@ -2394,83 +2484,186 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			end
 		end
 	end
-	-- [완공 축하] 최근 완공한 건물이 있으면 광장 쪽에 깃발 줄을 세운다(승인된 깃발 에셋만, 3일간).
-	if info.celebrate then
+	-- [완공 축하] 서버의 기존 3일 축하 상태에 맞춰 해당 깃발만 설치·정리한다.
+	do
+		local flags = {}
 		local spots = { Vector3.new(-28, 0, 22), Vector3.new(-28, 0, -22), Vector3.new(-52, 0, 26), Vector3.new(-52, 0, -26), Vector3.new(-76, 0, 22), Vector3.new(-76, 0, -22) }
-		for _, at in spots do
-			importedModel(folder, "Castle", "flag-banner-short", at, 7, false)
+		local lastName, lastSettled
+		info.refreshCelebration = function(celebrate)
+			local name = celebrate and tostring(celebrate.name) or nil
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			if name == lastName and settled == lastSettled then return end
+			if not name then
+				for _, model in flags do
+					if model.Parent then model:Destroy() end
+				end
+				table.clear(flags)
+			else
+				for i, at in spots do
+					if not flags[i] or not flags[i].Parent then
+						flags[i] = importedModel(folder, "Castle", "flag-banner-short", at, 7, false)
+					end
+				end
+			end
+			lastName, lastSettled = name, settled
+			folder:SetAttribute("BuildCelebrate", name)
 		end
-		folder:SetAttribute("BuildCelebrate", tostring(info.celebrate.name))
+		info.refreshCelebration(info.celebrate)
 	end
-	-- 발전도 상승 공사: 새 단계가 열리면 바로 바뀌지 않고, 공사 기간 동안 비계·자재 더미와
-	-- 망치질·자재 나르는 일꾼이 보인다. (공사가 끝나면 클라이언트가 새 단계 장면으로 다시 짓는다)
-	if info.construction then
+	-- [공사장 부분 갱신] 공사 종류마다 고정 필지의 소품·공정 모델·작업 주민을 소유한다.
+	-- 신규 공사/종료는 해당 필지만 바꾸고 발전 단계의 실제 시가지 확장은 기존 전체 갱신에 맡긴다.
+	do
 		local sites = { Vector3.new(-40, 0, 17), Vector3.new(-40, 0, -17), Vector3.new(-74, 0, 17), Vector3.new(-74, 0, -17), Vector3.new(-100, 0, 17), Vector3.new(-100, 0, -17) }
 		local types = { "house", "workshop", "farm", "warehouse", "market", "hall" }
 		local maxSites = if game:GetService("UserInputService").TouchEnabled then 3 else 6
-		-- [실제 경제 공사] 서버가 지출·부족량을 확인한 시설만 공사장에 배치한다.
-		-- 수동 개발 단계 전환만 전달된 경우에는 기존 발전 공사장 배치를 유지한다.
-		local liveConstruction = info.sim and info.sim.construction
-		local activeSites = {}
-		if liveConstruction then
-			for index, id in types do
-				if (tonumber(liveConstruction[id]) or 0) > 0.01 then
-					table.insert(activeSites, index)
+		local constructionPlots = {}
+		local function refreshConstruction(nextConstruction, nextSim)
+			local liveConstruction = nextSim and nextSim.construction
+			if not nextConstruction and liveConstruction and liveConstruction.active then
+				nextConstruction = { to = math.min(5, lvl + 1) }
+			end
+			local activeSites = {}
+			if nextConstruction then
+				if liveConstruction then
+					for index, id in types do
+						if (tonumber(liveConstruction[id]) or 0) > 0.01 then
+							table.insert(activeSites, index)
+						end
+					end
+				end
+				if #activeSites == 0 then
+					local count = math.min(#sites, 2 * math.max(1, (nextConstruction.to or lvl + 1) - lvl) + 2)
+					for index = 1, count do table.insert(activeSites, index) end
 				end
 			end
-		end
-		if #activeSites == 0 then
-			local count = math.min(#sites, 2 * math.max(1, (info.construction.to or lvl + 1) - lvl) + 2)
-			for index = 1, count do table.insert(activeSites, index) end
-		end
-		local n = math.min(#activeSites, maxSites)
-		for slot = 1, n do
-			local i = activeSites[slot]
-			local at = sites[i]
-			local zs = if at.Z > 0 then 1 else -1
-			importedModel(folder, "Terrain", "wood-structure", at, 10, false)
-			importedModel(folder, "Terrain", "wood-support", at + Vector3.new(6, 0, 0), 7, false)
-			importedModel(folder, "Terrain", "log-stack", at + Vector3.new(-6, 0, zs * 2), 4, false)
-			importedModel(folder, "Cargo", "wood-planks-stack-small", at + Vector3.new(-3, 0, -zs * 5), 2.8, false)
-			importedModel(folder, "Town", "cart", at + Vector3.new(9, 0, -zs * 5), 4, false)
-			importedModel(folder, "Town", "workbench-anvil", at + Vector3.new(-9, 0, -zs * 3), 3, false)
-			-- [실제 공사 단계] 현재 경제의 건설 부족분 대비 이미 건축된 비율로 기초→벽→지붕을 표시한다.
-			-- 원본 저장값이나 공사 완료 판정은 수정하지 않으며, 승인된 3D 건축 메시만 사용한다.
-			local buildingType = types[i]
-			local liveStock = info.sim and info.sim.buildings
-			local buildNeed = info.sim and info.sim.construction
-			local builtCount = tonumber(liveStock and liveStock[buildingType]) or 0
-			local unfinished = tonumber(buildNeed and buildNeed[buildingType]) or 0
-			local progress = tonumber(info.construction.progress)
-			if progress == nil and unfinished > 0 then progress = builtCount / (builtCount + unfinished) end
-			local phase = math.clamp(math.floor(math.clamp(progress or 0, 0, 1) * 3 + 0.001), 0, 3)
-			-- [공정 1→2→3] 바닥·벽체·지붕을 실제 건축 진행도 순서로 세우는 모션.
-			-- 실물경제가 허용한 공정 외에는 모델을 추가하지 않는다.
-			if phase >= 1 then importedModel(folder, "Town", "floor_base", at, 13, false, nil, 0.14) end
-			if phase >= 2 then importedModel(folder, "Town", "kenney_wood_wall_01", at + Vector3.new(0, 0, zs * 4), 12, false, nil, 0.85) end
-			if phase >= 3 then importedModel(folder, "Town", "kenney_roof_straight_red_01", at + Vector3.new(0, 7, zs * 4), 13, false, nil, 1.55) end
-			local mark = part(folder, Vector3.new(1, 1, 1), CFrame.new(at + Vector3.new(0, 0, 0)), Color3.new(1, 1, 1))
-			mark:SetAttribute("ConstructionPhase", phase)
-			mark:SetAttribute("ConstructionWork", buildingType)
-			-- [건축 필지] 경제 엔진의 기존 공사 상태를 읽는 표시 전용 값. 추후 직접 건축과 동일 키를 사용한다.
-			mark.Name = "ConstructionPlot_" .. buildingType
-			mark:SetAttribute("BuildPlotId", info.portId .. ":construction:" .. buildingType)
-			mark:SetAttribute("BuildType", buildingType)
-			mark:SetAttribute("BuildPhase", phase)
-			mark:SetAttribute("BuildState", "constructing")
-			mark:SetAttribute("BuildTier", lvl)
-			mark:SetAttribute("BuildAuthority", "VISUAL_ONLY")
-			mark:SetAttribute("EconomicConstructionSpending", tonumber(liveConstruction and liveConstruction.spending) or 0)
-			mark:SetAttribute("EconomicConstructionNeed", unfinished)
-			mark.Transparency = 1
-			mark.CanCollide = false
-			sign(folder, mark, "🚧 공사 중", Color3.fromRGB(200, 120, 30), 9)
-			for k = 1, 3 do
-				local wp = at + Vector3.new(-3 + k * 3, 0, -zs * 3.2)
-				stay(wp, at + Vector3.new(0, 0, 0), if k == 2 then "stoop" else "hammer", { role = "Barbarian", hat = "cap" })
+			local wanted = {}
+			for slot = 1, math.min(#activeSites, maxSites) do
+				local i = activeSites[slot]
+				wanted[i] = true
 			end
-			path(at + Vector3.new(-8, 0, -zs * 8), at + Vector3.new(10, 0, -zs * 8), "carry", 1.7, { role = "Barbarian", hat = "cap" })
+			local stock = nextSim and nextSim.buildings
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			local changed = false
+			for i, plot in pairs(constructionPlots) do
+				if not wanted[i] then
+					for _, worker in plot.workers do
+						local index = table.find(walkers, worker)
+						if index then table.remove(walkers, index) end
+						if worker.model.Parent then worker.model:Destroy() end
+					end
+					for _, model in plot.models do if model.Parent then model:Destroy() end end
+					for _, model in plot.props do if model.Parent then model:Destroy() end end
+					plot.mark:Destroy()
+					constructionPlots[i] = nil
+					changed = true
+				end
+			end
+			for slot = 1, math.min(#activeSites, maxSites) do
+				local i = activeSites[slot]
+				if not constructionPlots[i] then
+						local at = sites[i]
+						local zs = if at.Z > 0 then 1 else -1
+						local props = {}
+						for _, spec in {
+							{ "Terrain", "wood-structure", at, 10 },
+							{ "Terrain", "wood-support", at + Vector3.new(6, 0, 0), 7 },
+							{ "Terrain", "log-stack", at + Vector3.new(-6, 0, zs * 2), 4 },
+							{ "Cargo", "wood-planks-stack-small", at + Vector3.new(-3, 0, -zs * 5), 2.8 },
+							{ "Town", "cart", at + Vector3.new(9, 0, -zs * 5), 4 },
+							{ "Town", "workbench-anvil", at + Vector3.new(-9, 0, -zs * 3), 3 },
+						} do
+							local model = importedModel(folder, spec[1], spec[2], spec[3], spec[4], false)
+							if model then table.insert(props, model) end
+						end
+						-- [실제 공사 단계] 현재 경제의 건설 부족분 대비 이미 건축된 비율로 기초→벽→지붕을 표시한다.
+						-- 원본 저장값이나 공사 완료 판정은 수정하지 않으며, 승인된 3D 건축 메시만 사용한다.
+						local buildingType = types[i]
+						local mark = part(folder, Vector3.new(1, 1, 1), CFrame.new(at + Vector3.new(0, 0, 0)), Color3.new(1, 1, 1))
+						mark:SetAttribute("ConstructionPhase", 0)
+						mark:SetAttribute("ConstructionWork", buildingType)
+						-- [건축 필지] 경제 엔진의 기존 공사 상태를 읽는 표시 전용 값. 추후 직접 건축과 동일 키를 사용한다.
+						mark.Name = "ConstructionPlot_" .. buildingType
+						mark:SetAttribute("BuildPlotId", info.portId .. ":construction:" .. buildingType)
+						mark:SetAttribute("BuildType", buildingType)
+						mark:SetAttribute("BuildPhase", 0)
+						mark:SetAttribute("BuildState", "constructing")
+						mark:SetAttribute("BuildTier", lvl)
+						mark:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+						-- 기존 공정 모델·좌표·등장 지연 그대로 사용.
+						local plot = { kind = buildingType, mark = mark, models = {}, props = props, workers = {}, specs = {
+							{ asset = "floor_base", position = at, size = 13, delay = 0.14 },
+							{ asset = "kenney_wood_wall_01", position = at + Vector3.new(0, 0, zs * 4), size = 12, delay = 0.85 },
+							{ asset = "kenney_roof_straight_red_01", position = at + Vector3.new(0, 7, zs * 4), size = 13, delay = 1.55 },
+						} }
+						constructionPlots[i] = plot
+						mark.Transparency = 1
+						mark.CanCollide = false
+						sign(folder, mark, "🚧 공사 중", Color3.fromRGB(200, 120, 30), 9)
+						local firstWorker = #walkers + 1
+						for k = 1, 3 do
+							local wp = at + Vector3.new(-3 + k * 3, 0, -zs * 3.2)
+							stay(wp, at + Vector3.new(0, 0, 0), if k == 2 then "stoop" else "hammer", { role = "Barbarian", hat = "cap" })
+						end
+						path(at + Vector3.new(-8, 0, -zs * 8), at + Vector3.new(10, 0, -zs * 8), "carry", 1.7, { role = "Barbarian", hat = "cap" })
+						for worker = firstWorker, #walkers do
+							table.insert(plot.workers, walkers[worker])
+						end
+						plot.needsAudit = true
+					changed = true
+				end
+				local plot = constructionPlots[i]
+				local builtCount = tonumber(stock and stock[plot.kind]) or 0
+				local unfinished = tonumber(liveConstruction and liveConstruction[plot.kind]) or 0
+				local progress = tonumber(nextConstruction and nextConstruction.progress)
+				if progress == nil and unfinished > 0 then progress = builtCount / (builtCount + unfinished) end
+				local phase = math.clamp(math.floor(math.clamp(progress or 0, 0, 1) * 3 + 0.001), 0, 3)
+				if plot.phase ~= phase or plot.settled ~= settled then
+					for stage = 1, 3 do
+						local model = plot.models[stage]
+						if stage > phase then
+							if model and model.Parent then model:Destroy(); changed = true end
+							plot.models[stage] = nil
+						elseif not model or not model.Parent then
+							local spec = plot.specs[stage]
+							model = importedModel(folder, "Town", spec.asset, spec.position, spec.size, false, nil, spec.delay)
+							if model then
+								plot.models[stage] = model
+								model:SetAttribute("BuildPlotId", plot.mark:GetAttribute("BuildPlotId"))
+								model:SetAttribute("ConstructionStageModel", stage)
+								changed = true
+							end
+						end
+					end
+					plot.phase, plot.settled = phase, settled
+					plot.mark:SetAttribute("ConstructionPhase", phase)
+					plot.mark:SetAttribute("BuildPhase", phase)
+					local placed = 0
+					for stage = 1, phase do
+						local model = plot.models[stage]
+						if model and model.Parent then placed += 1 else break end
+					end
+					plot.mark:SetAttribute("ConstructionPlacedPhase", placed)
+				end
+				local spending = tonumber(liveConstruction and liveConstruction.spending) or 0
+				if plot.mark:GetAttribute("EconomicConstructionSpending") ~= spending then
+					plot.mark:SetAttribute("EconomicConstructionSpending", spending)
+				end
+				if plot.mark:GetAttribute("EconomicConstructionNeed") ~= unfinished then
+					plot.mark:SetAttribute("EconomicConstructionNeed", unfinished)
+				end
+				if plot.needsAudit and info.auditResidents then
+					local ok, err = info.auditResidents(plot.workers)
+					if not ok then error(err) end
+					plot.needsAudit = false
+				end
+			end
+			folder:SetAttribute("PortConstructionActivePlots", math.min(#activeSites, maxSites))
+			if changed then folder:SetAttribute("PortWeatherInput", nil) end
 		end
+		refreshConstruction(info.construction, info.sim)
+		-- 최초 장면은 기존 전체 동선 검사에서 처리하므로 개별 재검사를 예약하지 않는다.
+		for _, plot in constructionPlots do plot.needsAudit = false end
+		info.refreshConstruction = refreshConstruction
 	end
 	-- 건축: 널빤지를 쌓고 벽을 세우는 목수 (2단계부터)
 	if lvl >= 2 then
@@ -2963,24 +3156,58 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		local z = if i % 2 == 0 then -3.2 else 3.2
 		path(Vector3.new(-24 - i * 10, 0, z), Vector3.new(-172, 0, z), "look", 1.7, { role = "Knight", hat = false })
 	end
-	-- [항구 주민 일자리] 기존 짐꾼 동선만 1~5단계에 맞춰 확대한다. 신규 경제 직군은 만들지 않는다.
+	-- [항구 주민 일자리] 실제 고용·인구·항만 단계에 맞춰 기존 짐꾼 슬롯만 갱신한다.
 	do
-		local porters = PortBuildings.harborVisual(lvl, info.sim and info.sim.buildings).porters
-		if info.sim and info.sim.jobs and (info.sim.jobs.laborer or 0) <= 0 then porters = 0 end
-		if info.sim and type(info.sim.residents) == "number" then
-			porters = math.min(porters, math.max(0, math.floor(info.sim.residents / 5)))
-		end
-		if game:GetService("UserInputService").TouchEnabled then porters = math.min(porters, 2) end
-		for i = 1, porters do
-			local pz = 24 + i * 3
-			local fig = path(Vector3.new(14, 0, pz), Vector3.new(-6, 0, pz - 6), "carry", 1.5,
-				{ role = "Barbarian", hat = false, profession = "docker" })
-			if fig then
-				fig:SetAttribute("Job", "docker")
-				fig:SetAttribute("Workplace", "부두 하역장")
-				holdProp(fig, "Cargo", pick({ "box-open", "barrel", "bag" }), 2.2)
+		local porterSlots = {}
+		local lastSettled
+		info.refreshHarborPorters = function(nextSim)
+			local porters = PortBuildings.harborVisual(lvl, nextSim and nextSim.buildings).porters
+			if nextSim and nextSim.jobs and (nextSim.jobs.laborer or 0) <= 0 then porters = 0 end
+			if nextSim and type(nextSim.residents) == "number" then
+				porters = math.min(porters, math.max(0, math.floor(nextSim.residents / 5)))
 			end
+			if touchJobs then porters = math.min(porters, 2) end
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			for i = #porterSlots, porters + 1, -1 do
+				local entry = porterSlots[i]
+				if entry then
+					local index = table.find(walkers, entry)
+					if index then table.remove(walkers, index) end
+					if entry.model.Parent then entry.model:Destroy() end
+				end
+				porterSlots[i] = nil
+			end
+			for i = 1, porters do
+				if porterSlots[i] == nil or (porterSlots[i] == false and settled and lastSettled == false) then
+					local pz = 24 + i * 3
+					local before = #walkers
+					local fig = path(Vector3.new(14, 0, pz), Vector3.new(-6, 0, pz - 6), "carry", 1.5,
+						{ role = "Barbarian", hat = false, profession = "docker" })
+					if fig then
+						fig:SetAttribute("Job", "docker")
+						fig:SetAttribute("Workplace", "부두 하역장")
+						holdProp(fig, "Cargo", pick({ "box-open", "barrel", "bag" }), 2.2)
+					end
+					local entry = if #walkers > before then walkers[#walkers] else false
+					porterSlots[i] = entry
+					if entry and info.auditResidents then
+						local ok, err = info.auditResidents({ entry })
+						if not ok then
+							local index = table.find(walkers, entry)
+							if index then table.remove(walkers, index) end
+							if entry.model.Parent then entry.model:Destroy() end
+							porterSlots[i] = nil
+							error(err)
+						end
+					end
+				end
+			end
+			lastSettled = settled
+			local visible = 0
+			for _, entry in porterSlots do if entry and entry.model.Parent then visible += 1 end end
+			folder:SetAttribute("PortHarborPorterCount", visible)
 		end
+		info.refreshHarborPorters(info.sim)
 	end
 	-- 낚시: 부두 가장자리에 앉아 낚싯대를 던지는 사람 (1단계부터)
 	do
@@ -3108,9 +3335,13 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		end
 		-- 세계경제는 기존 9개 고용 직군을 그대로 계산한다. 그 아래 세부 직업은 실제 작업장,
 		-- 생산품·경제 시설·발전도를 만족할 때만 생기며 경제 수치/저장에는 관여하지 않는다.
-		local stock = (info.sim and info.sim.buildings) or {}
+		local specialistSlots = {}
+		local lastSpecialistSettled
+		info.refreshSpecialistResidents = function(nextSim)
+		local stock = (nextSim and nextSim.buildings) or {}
+		local employment = nextSim and nextSim.jobs or jobs
 		local function built(id, stage)
-			return lvl >= stage and (if info.sim then (stock[id] or 0) >= 1 else true)
+			return lvl >= stage and (if nextSim then (stock[id] or 0) >= 1 else true)
 		end
 		-- [방문 건물 재배치에 맞춘 전문 인력] 기존 고용 숫자·직무는 그대로 두고 직업 장소만 이동한다.
 		local scholar = folder:GetAttribute("CityFacilityPosition_tech")
@@ -3130,18 +3361,47 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			{ name = "서기관", job = "clerk", group = "official", need = built("hall", 3), at = clerkAt, prop = { "Interior", "bookcaseclosed", 3.8 }, work = { "seal", "write", "count", "read", "inspect", "ledger" }, rest = { "talk", "listen", "yawn" }, color = C(91, 89, 131) },
 			{ name = "은행원", job = "banker", group = "merchant", need = lvl >= 4 and built("market", 2) and table.find(info.facilities or {}, "bank") ~= nil, at = bankerAt, prop = { "Cargo", "gold-bars", 2.1 }, work = { "count", "seal", "write", "bargain", "offer", "ledger" }, rest = { "talk", "read", "gossip" }, color = C(105, 75, 119) },
 		}
-		local specialistLimit = if info.sim then math.clamp(math.floor((info.sim.residents or 0) / 10), 0, 7) else lvl + 1
-		local specialistCount = 0
+		local specialistLimit = if nextSim then math.clamp(math.floor((nextSim.residents or 0) / 10), 0, 7) else lvl + 1
+		local wanted, specialistCount = {}, 0
 		for _, job in ipairs(available) do
 			if specialistCount >= specialistLimit then break end
-			if job.need and (jobs[job.group] or 0) > 0 then
+			if job.need and (employment[job.group] or 0) > 0 then
 				specialistCount += 1
+				wanted[job.job] = specialistCount
+			end
+		end
+		for id, slot in specialistSlots do
+			if not wanted[id] then
+				if slot.entry then
+					local index = table.find(walkers, slot.entry)
+					if index then table.remove(walkers, index) end
+					if slot.entry.model.Parent then slot.entry.model:Destroy() end
+				end
+				if slot.prop and slot.prop.Parent then slot.prop:Destroy() end
+				specialistSlots[id] = nil
+			end
+		end
+		local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+		for _, job in ipairs(available) do
+			local slot = specialistSlots[job.job]
+			if wanted[job.job] and (not slot or (settled and lastSpecialistSettled == false and (not slot.entry or not slot.entry.model.Parent))) then
+				if slot and slot.entry then
+					local index = table.find(walkers, slot.entry)
+					if index then table.remove(walkers, index) end
+				end
+				local specialistCount = wanted[job.job]
 				local spec = { role = if job.group == "official" then "Mage" else "Barbarian", profession = job.job,
 					workKinds = job.work, leisureKinds = job.rest, hat = if job.group == "farmer" then "straw" else "cap" }
 				local palette = o.coats or { C(160, 130, 100) }
 				spec.coat = palette[(specialistCount - 1) % #palette + 1]:Lerp(job.color, 0.52)
-				importedModel(folder, job.prop[1], job.prop[2], job.at + Vector3.new(0, 0, -3), job.prop[3], false)
+				local prop = slot and slot.prop
+				if not prop or not prop.Parent then
+					prop = importedModel(folder, job.prop[1], job.prop[2], job.at + Vector3.new(0, 0, -3), job.prop[3], false)
+				end
 				local fig = stay(job.at + Vector3.new(0, 0, 4.5), job.at, job.work[1], spec)
+				local entry = fig and walkers[#walkers]
+				if entry and entry.model ~= fig then entry = nil end
+				specialistSlots[job.job] = { entry = entry, prop = prop }
 				if fig then
 					fig:SetAttribute("Job", job.job)
 					fig:SetAttribute("Workplace", job.name)
@@ -3166,8 +3426,27 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						label.Parent = bb
 					end
 				end
+				if entry and info.auditResidents then
+					local ok, err = info.auditResidents({ entry })
+					if not ok then
+						local index = table.find(walkers, entry)
+						if index then table.remove(walkers, index) end
+						if entry.model.Parent then entry.model:Destroy() end
+						if prop and prop.Parent then prop:Destroy() end
+						specialistSlots[job.job] = nil
+						error(err)
+					end
+				end
 			end
 		end
+		lastSpecialistSettled = settled
+		local visible = 0
+		for _, slot in specialistSlots do
+			if slot.entry and slot.entry.model.Parent then visible += 1 end
+		end
+		folder:SetAttribute("PortSpecialistResidentCount", visible)
+		end
+		info.refreshSpecialistResidents(info.sim)
 	end
 end
 
@@ -5782,11 +6061,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		-- 모바일에서 한 필지 최대 6x7, PC 최대 9x10 포기만 사용해 기존 메시 부하를 넘기지 않는다.
 		-- 항구 지역 생산품에 옥수수가 있을 때만 옥수수 작물을 배치한다. 생산·재고 계산은 읽기 전용이다.
 		if lay.farm then
-			local farmland = if info.sim and info.sim.buildings then info.sim.buildings.farm or 0 else lvl * 4
+			local fieldPlots = {}
+			local lastRows, lastSettled
 			local rural = PortBuildings.RuralPlots
 			local touch = game:GetService("UserInputService").TouchEnabled
-			local rows = math.clamp(math.floor(4 + math.sqrt(math.max(0, farmland)) / 3), 4,
-				if touch then rural.maxCropRowsTouch else rural.maxCropRowsDesktop)
 			local columns = if touch then rural.cropColumnsTouch else rural.cropColumnsDesktop
 			local produced = (PortData.Ports[info.portId] and PortData.Ports[info.portId].produces) or {}
 			local maize = table.find(produced, "maize") ~= nil
@@ -5803,28 +6081,90 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				soil:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 				soil:SetAttribute("PlotHalfWidth", rural.cropWidth / 2)
 				soil:SetAttribute("PlotHalfDepth", rural.cropDepth / 2)
-				soil:SetAttribute("EconomicFarmCount", tonumber(farmland) or -1)
 				-- 길게 뻗은 관개 수로가 넓은 경작지의 경계를 한눈에 구분해 준다.
 				local water = part(folder, Vector3.new(rural.cropWidth - 12, 0.12, 5),
 					CFrame.new(center.X, 0.30, center.Z - rural.cropDepth / 2 + 8), C(69, 131, 153), Enum.Material.Glass)
 				water.Name = "FarmIrrigationChannel"
 				water.CanCollide = false
 				water.CanQuery = false
-				for rz = 1, rows do
-					local z = center.Z + (rz - (rows + 1) / 2) * (rural.cropDepth - 38) / rows
-					local furrow = part(folder, Vector3.new(rural.cropWidth - 18, 0.17, 5.5),
-						CFrame.new(center.X, 0.35, z), C(88, 62, 40), Enum.Material.Ground)
-					furrow.Name = "FarmFurrow"
-					furrow.CanCollide = false
-					furrow.CanQuery = false
-					for k = 1, columns do
-						local x = center.X + (k - (columns + 1) / 2) * (rural.cropWidth - 54) / (columns - 1)
-						local crop = if maize then "crops-cornstagec"
-							elseif (k + rz) % 3 == 0 then "crops-wheatstageb" else "crops-wheatstagea"
-						one("Terrain", crop, 5.5, x, 0, z)
+				fieldPlots[i] = { soil = soil, center = center, rows = {} }
+			end
+			info.refreshFarmland = function(nextSim)
+				local farmland = if nextSim and nextSim.buildings then nextSim.buildings.farm or 0 else lvl * 4
+				local rows = math.clamp(math.floor(4 + math.sqrt(math.max(0, farmland)) / 3), 4,
+					if touch then rural.maxCropRowsTouch else rural.maxCropRowsDesktop)
+				for _, plot in fieldPlots do
+					plot.soil:SetAttribute("EconomicFarmCount", tonumber(farmland) or -1)
+				end
+				local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+				if rows == lastRows and settled == lastSettled then return end
+				-- 최초 생성은 기존 전역 소품 검사에 맡긴다. 이후에는 그 검사와 동일한 원본별 6개 상한을 넘지 않는다.
+				local live = info.auditResidents ~= nil
+				local cropCounts = {}
+				if live then
+					for _, child in folder:GetChildren() do
+						local asset = child:GetAttribute("ImportedAsset")
+						if type(asset) == "string" and string.find(asset, "Terrain/crops-", 1, true) == 1 then
+							cropCounts[asset] = (cropCounts[asset] or 0) + 1
+						end
 					end
 				end
+				for _, plot in fieldPlots do
+					local center = plot.center
+					for rz = #plot.rows, rows + 1, -1 do
+						local entry = plot.rows[rz]
+						entry.furrow:Destroy()
+						for _, model in entry.crops do
+							if model then
+								if model.Parent then
+									local key = model:GetAttribute("ImportedAsset")
+									if key then cropCounts[key] = math.max(0, (cropCounts[key] or 0) - 1) end
+								end
+								model:Destroy()
+							end
+						end
+						plot.rows[rz] = nil
+					end
+					for rz = 1, rows do
+						local z = center.Z + (rz - (rows + 1) / 2) * (rural.cropDepth - 38) / rows
+						local entry = plot.rows[rz]
+						if not entry then
+							local furrow = part(folder, Vector3.new(rural.cropWidth - 18, 0.17, 5.5),
+								CFrame.new(center.X, 0.35, z), C(88, 62, 40), Enum.Material.Ground)
+							furrow.Name = "FarmFurrow"
+							furrow.CanCollide = false
+							furrow.CanQuery = false
+							entry = { furrow = furrow, crops = {}, z = z }
+							plot.rows[rz] = entry
+						elseif entry.z ~= z then
+							local delta = Vector3.new(0, 0, z - entry.z)
+							entry.furrow.CFrame += delta
+							for _, model in entry.crops do
+								if model and model.Parent then model:PivotTo(model:GetPivot() + delta) end
+							end
+							entry.z = z
+						end
+						for k = 1, columns do
+							-- 이미 배치됐거나 전역 소품 검사에서 정리된 원본은 반복 복제하지 않는다.
+							if entry.crops[k] ~= nil and not (entry.crops[k] == false and settled and lastSettled == false) then continue end
+							local x = center.X + (k - (columns + 1) / 2) * (rural.cropWidth - 54) / (columns - 1)
+							local crop = if maize then "crops-cornstagec"
+								elseif (k + rz) % 3 == 0 then "crops-wheatstageb" else "crops-wheatstagea"
+							local asset = "Terrain/" .. crop
+							local model
+							if not live or (cropCounts[asset] or 0) < 6 then
+								model = one("Terrain", crop, 5.5, x, 0, z)
+								if model then cropCounts[asset] = (cropCounts[asset] or 0) + 1 end
+							end
+							entry.crops[k] = model or false
+						end
+					end
+				end
+				lastRows, lastSettled = rows, settled
+				folder:SetAttribute("GrandFarmRowsPerPlot", rows)
+				folder:SetAttribute("PortWeatherInput", nil)
 			end
+			info.refreshFarmland(info.sim)
 		end
 		-- 상업구역(큰길 안쪽): 수레와 장터. 생산품이 많은 무역 항구일수록 가판이 늘어난다.
 		if lvl >= 2 then
@@ -6175,18 +6515,51 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 
 	-- 5) 움직임: 일하는 주민(직업별 모션)과 골목을 오가는 주민
 	spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
-	local wanderers = ({ 4, 6, 8, 10, 12 })[lvl]
-	if info.sim and type(info.sim.residents) == "number" then
-		wanderers = math.clamp(math.floor(info.sim.residents / 6), 0, 14) -- 역병·기근 후 빈 거리도 실제로 표시한다
-	end
-	for i = 1, wanderers do
-		local sideZ = ({ 38, -38, 57, -57, 73, -73, 87, -87 })[(i - 1) % 8 + 1]
-		local v = villager(folder, Vector3.new(rng:NextNumber(-140, -30), 0, sideZ + rng:NextNumber(-0.8, 0.8)), 0, Color3.fromRGB(rng:NextInteger(60, 200), rng:NextInteger(60, 160), rng:NextInteger(50, 150)), rng)
-		if v then
-			local p = v:GetPivot().Position
-			v:PivotTo(CFrame.lookAt(p, p + Vector3.new(if i % 2 == 0 then 1 else -1, 0, 0)))
-			table.insert(walkers, { model = v, base = v:GetPivot(), len = rng:NextNumber(14, 30), speed = rng:NextNumber(1.4, 2.4), phase = rng:NextNumber(0, 10) })
+	do
+		local streetSlots = {}
+		local lastSettled
+		info.refreshStreetResidents = function(nextSim)
+			local wanderers = ({ 4, 6, 8, 10, 12 })[lvl]
+			if nextSim and type(nextSim.residents) == "number" then
+				wanderers = math.clamp(math.floor(nextSim.residents / 6), 0, 14)
+			end
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			local added = {}
+			for i = #streetSlots, wanderers + 1, -1 do
+				local entry = streetSlots[i]
+				if entry then
+					local index = table.find(walkers, entry)
+					if index then table.remove(walkers, index) end
+					if entry.model.Parent then entry.model:Destroy() end
+				end
+				streetSlots[i] = nil
+			end
+			for i = 1, wanderers do
+				if streetSlots[i] == nil or (streetSlots[i] == false and settled and lastSettled == false) then
+					local sideZ = ({ 38, -38, 57, -57, 73, -73, 87, -87 })[(i - 1) % 8 + 1]
+					local v = villager(folder, Vector3.new(rng:NextNumber(-140, -30), 0, sideZ + rng:NextNumber(-0.8, 0.8)), 0, Color3.fromRGB(rng:NextInteger(60, 200), rng:NextInteger(60, 160), rng:NextInteger(50, 150)), rng)
+					if v then
+						local p = v:GetPivot().Position
+						v:PivotTo(CFrame.lookAt(p, p + Vector3.new(if i % 2 == 0 then 1 else -1, 0, 0)))
+						local entry = { model = v, base = v:GetPivot(), len = rng:NextNumber(14, 30), speed = rng:NextNumber(1.4, 2.4), phase = rng:NextNumber(0, 10) }
+						table.insert(walkers, entry)
+						streetSlots[i] = entry
+						if info.auditResidents then table.insert(added, entry) end
+					else
+						streetSlots[i] = false
+					end
+				end
+			end
+			lastSettled = settled
+			if #added > 0 and info.auditResidents then
+				local ok, err = info.auditResidents(added)
+				if not ok then error(err) end
+			end
+			local visible = 0
+			for _, entry in streetSlots do if entry and entry.model.Parent then visible += 1 end end
+			folder:SetAttribute("PortStreetResidentCount", visible)
 		end
+		info.refreshStreetResidents(info.sim)
 	end
 
 	-- 6) 항구마다 랜드마크 (왕궁 뒤)
@@ -6601,6 +6974,49 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 		if m and yaw then rotateAround(m, Vector3.new(x, 0, z), yaw) end
 		return m
 	end
+	-- [랜드마크 소유 표시] 실제 시설은 기존 해금·배치를 유지하고 보유 깃발만 개별 관리한다.
+	local ownedSites = {}
+	local ownedFlags = {}
+	local lastOwnedSettled
+	info.refreshLandmarkOwnership = function(nextOwned)
+		local owned = nextOwned or {}
+		local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+		local color = folder:GetAttribute("PortNationFlagColor")
+		local changed, count = false, 0
+		for _, site in ownedSites do
+			local id = site.id
+			local wanted = owned[id] == true or (id == "academy" and owned.hall == true)
+			local existing = ownedFlags[id]
+			if wanted then
+				if existing == nil or (existing == false and settled ~= lastOwnedSettled) then
+					local flag = importedModel(folder, "Castle", "flag-banner-long", site.position, 10, false)
+					if flag then
+						flag.Name = "LandmarkOwnedFlag_" .. id
+						flag:SetAttribute("BuildPlotId", info.portId .. ":landmark:" .. id)
+						if typeof(color) == "Color3" then
+							for _, piece in flag:GetDescendants() do
+								if piece:IsA("BasePart") then
+									local n = string.lower(piece.Name)
+									if not (string.find(n, "pole", 1, true) or string.find(n, "stick", 1, true) or string.find(n, "base", 1, true)) then
+										piece.Color = color
+									end
+								end
+							end
+						end
+						changed = true
+					end
+					ownedFlags[id] = flag or false
+				end
+				if ownedFlags[id] and ownedFlags[id].Parent then count += 1 end
+			elseif existing ~= nil then
+				if existing and existing.Parent then existing:Destroy(); changed = true end
+				ownedFlags[id] = nil
+			end
+		end
+		lastOwnedSettled = settled
+		folder:SetAttribute("PortLandmarkOwnedFlags", count)
+		if changed then folder:SetAttribute("PortWeatherInput", nil) end
+	end
 	local landmarkStaff = 0
 	local staffCap = if game:GetService("UserInputService").TouchEnabled then 3 else 6
 	local function ring(cx, cz, hx, hz, fence)
@@ -6755,10 +7171,7 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			elseif lm.id == "academy" and (stock.school or 0) >= 2 then
 				put("Town", "bell-tower", 14, x - 20, z + front * 4, false)
 			end
-			local owned = info.builtLandmarks or {}
-			if owned[lm.id] == true or (lm.id == "academy" and owned.hall == true) then
-				put("Castle", "flag-banner-long", 10, x + 17, z + front * 17, false)
-			end
+			table.insert(ownedSites, { id = lm.id, position = Vector3.new(x + 17, 0, z + front * 17) })
 			local adorn = body
 			if typeof(body) == "Instance" and not body:IsA("BasePart") then adorn = body:FindFirstChildWhichIsA("BasePart", true) end
 			if adorn then
@@ -6784,6 +7197,7 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			end
 		end
 	end
+	info.refreshLandmarkOwnership(info.builtLandmarks)
 end
 
 -- 장면 만들기. info: { portId, portName, shipId, hasShipyard, facilities = { "bank", ... }, storyCount }
@@ -7283,19 +7697,11 @@ function PortScene.build(info, onFacility)
 	end
 
 	-- [자동 증축 작업] 기존 경제 정본에서 단계가 처음 올라갈 때만 승인된 공사용 실물 메시를 설치한다.
-	local previousFacilityGrowth = lastFacilityGrowth[info.portId]
-	local currentFacilityGrowth = {}
-	local facilityUpgradeAnimations, facilityUpgradeBuilders = 0, 0
+	do
+	local facilityEntries = {}
+	local facilityScaffolds, facilityCrew = {}, {}
 	local touchFacility = game:GetService("UserInputService").TouchEnabled
 	local facilityAnimationCap = if touchFacility then 1 else 3
-	-- [공정별 공사 인력] 실제 고용·주민·시설 발전 단계에서 정해지는 시각 표시 상한.
-	local facilityJobs = info.sim and info.sim.jobs
-	local facilityWorkers = if info.sim then math.max(0, math.min(
-		math.floor(tonumber(info.sim.residents) or 0),
-		math.floor(tonumber(facilityJobs and facilityJobs.laborer) or 0)
-			+ math.floor(tonumber(facilityJobs and facilityJobs.craftsman) or 0))) else 8
-	local facilityBuilderCap = math.min(facilityWorkers,
-		if touchFacility then math.min(4, sceneLevel + 1) else math.min(8, sceneLevel * 2))
 	-- 시설 건물: { 이름, 탭, 위치, 크기, 벽색 }
 	local facilities = {
 		{ name = "교역소", tab = "trade", pos = Vector3.new(-12, 0, 36), w = 20, d = 12, floors = 1, color = Color3.fromRGB(176, 120, 60), economy = "market", always = true },
@@ -7326,21 +7732,53 @@ function PortScene.build(info, onFacility)
 	end
 	end -- 방문 시설 슬롯 배치 완료, 임시 시드·슬롯 해제
 	folder:SetAttribute("CityFacilityLayoutMode", "WHOLE_PORT_REPOSITION_V2")
+	info.refreshFacilities = function(nextSim)
+	local previousFacilityGrowth = lastFacilityGrowth[info.portId]
+	local currentFacilityGrowth = {}
+	local facilityUpgradeAnimations, facilityUpgradeBuilders = 0, 0
+	for index = #facilityScaffolds, 1, -1 do
+		if facilityScaffolds[index].Parent then facilityUpgradeAnimations += 1
+		else table.remove(facilityScaffolds, index) end
+	end
+	for index = #facilityCrew, 1, -1 do
+		if facilityCrew[index].model.Parent then facilityUpgradeBuilders += 1
+		else table.remove(facilityCrew, index) end
+	end
+	local addedWorkers = {}
+	local facilityJobs = nextSim and nextSim.jobs
+	local facilityWorkers = if nextSim then math.max(0, math.min(
+		math.floor(tonumber(nextSim.residents) or 0),
+		math.floor(tonumber(facilityJobs and facilityJobs.laborer) or 0)
+			+ math.floor(tonumber(facilityJobs and facilityJobs.craftsman) or 0))) else 8
+	local facilityBuilderCap = math.min(facilityWorkers,
+		if touchFacility then math.min(4, sceneLevel + 1) else math.min(8, sceneLevel * 2))
+	local changed = false
+	local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 	for _, f in facilities do
 		if f.always or (f.key and fac[f.key]) then
 			-- [경제 발전도 직결] 실제 마을 시설 건설 수량이 없으면 높은 단계 외형을 선물하지 않는다.
 			-- SceneLevel은 항구 투자+실물경제 stage의 정본이고, 시설 실적은 기존 Econ.town buildings를 읽기만 한다.
-			local built = info.sim and info.sim.buildings
+			local built = nextSim and nextSim.buildings
 			local count = if built then math.max(0, math.floor(tonumber(built[f.economy]) or 0)) else nil
 			-- sqrt(count) 구간(1/4/9/16)과 기존 클라이언트 건설 스탬프를 일치시켜 성장 때만 재배치한다.
 			local builtTier = if count == nil then sceneLevel elseif count >= 16 then 5
 				elseif count >= 9 then 4 elseif count >= 4 then 3 elseif count >= 1 then 2 else 1
 			local facilityTier = math.min(sceneLevel, builtTier)
 			-- 실물경제가 침체하면 최고급 5단계 증축만 보류한다. 경제 수치·건설 상태는 그대로 둔다.
-			if info.sim and (tonumber(info.sim.prosperity) or 100) < 90 then
+			if nextSim and (tonumber(nextSim.prosperity) or 100) < 90 then
 				facilityTier = math.min(facilityTier, 4)
 			end
-			currentFacilityGrowth[f.name] = facilityTier
+			local old = facilityEntries[f.tab]
+			if old and old.tier == facilityTier and (old.body.Parent or old.settled == settled) then
+				if old.body.Parent then old.body:SetAttribute("FacilityEconomicCount", count or 0) end
+				if old.signature and old.signature.Parent then old.signature:SetAttribute("FacilityEconomicCount", count or 0) end
+				currentFacilityGrowth[f.name] = facilityTier
+				continue
+			end
+			-- 기존 자산 생성 함수를 그대로 사용하고, 새 외형을 완성한 뒤 해당 시설만 교체한다.
+			-- 임시 보관 폴더는 장면에 연결하지 않는다. 최종 모델의 부모는 종전과 동일한 PortScene이다.
+			local facilityParent = Instance.new("Folder")
+			facilityParent.Name = "PortScene"
 			local upgrade = previousFacilityGrowth and previousFacilityGrowth[f.name]
 				and facilityTier > previousFacilityGrowth[f.name] and facilityUpgradeAnimations < facilityAnimationCap
 			local grow = 1.21 + 0.025 * (facilityTier - 1)
@@ -7375,7 +7813,7 @@ function PortScene.build(info, onFacility)
 				elseif f.name == "도서관 (도감)" then "temple-stone"
 				else nil
 			if originalFacility then signatureAsset = originalFacility end
-			local signature = signatureAsset and importedModel(folder, "Town", signatureAsset, f.pos,
+			local signature = signatureAsset and importedModel(facilityParent, "Town", signatureAsset, f.pos,
 				math.max(f.w, f.d) * grow * HOUSE_SCALE * (1 + math.max(0, facilityTier - 2) * 0.055),
 				true, if originalFacility then nil else tone)
 			if originalFacility and not signature then
@@ -7392,7 +7830,13 @@ function PortScene.build(info, onFacility)
 				end
 			end
 			local body = (signature and signature:FindFirstChildWhichIsA("BasePart", true))
-				or house(folder, f.pos, f.w * grow, f.d * grow, visualFloors, style, rng, tone)
+				or house(facilityParent, f.pos, f.w * grow, f.d * grow, visualFloors, style, rng, tone)
+			if not body then
+				facilityParent:Destroy()
+				if old then currentFacilityGrowth[f.name] = old.tier end
+				continue
+			end
+			currentFacilityGrowth[f.name] = facilityTier
 			-- [자동 완공 증거] 단일 책임 장면의 읽기 전용 표식. 기존 저장·구매·건설 판정은 건드리지 않는다.
 			if body then
 				body:SetAttribute("FacilityVisualTier", facilityTier)
@@ -7412,7 +7856,7 @@ function PortScene.build(info, onFacility)
 				local _, ext = signature:GetBoundingBox()
 				signHeight = math.max(signHeight, ext.Y * 0.64)
 			end
-			sign(folder, body, f.name, nil, signHeight)
+			sign(facilityParent, body, f.name, nil, signHeight)
 			do
 				-- 시설별 외형 단계 (승인된 기존 3D 소품만): 2단계 생활 소품, 3단계 장식, 4단계 깃발·기둥, 5단계 상징물
 				local lv = facilityTier
@@ -7438,6 +7882,7 @@ function PortScene.build(info, onFacility)
 						scaffold:SetAttribute("BuildState", "constructing")
 						scaffold:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 						facilityUpgradeAnimations += 1
+						table.insert(facilityScaffolds, scaffold)
 						local hasWorkers = facilityBuilderCap > facilityUpgradeBuilders
 						if hasWorkers then
 							local crewSize = math.min(if touchFacility then 3 else 4,
@@ -7465,6 +7910,12 @@ function PortScene.build(info, onFacility)
 									local duty = { model = builder, base = builder:GetPivot(), mode = "stay",
 										kind = taskKind, phase = rng:NextNumber(0, 5) }
 									table.insert(walkers, duty)
+									table.insert(facilityCrew, duty)
+									table.insert(addedWorkers, duty)
+									builder.Destroying:Once(function()
+										local index = table.find(walkers, duty)
+										if index then table.remove(walkers, index) end
+									end)
 									-- [시설 공사] 작업자 삭제 시 대기 중인 공정 연출을 취소한다.
 									local builderCleanup
 									local builderThread = task.defer(function()
@@ -7503,100 +7954,130 @@ function PortScene.build(info, onFacility)
 				-- [항구 시설별 실물 윤곽] 첫 발전 단계부터 서로 다른 건축물로 인식되게 한다.
 				-- 같은 저장·시설탭·출입 좌표를 그대로 두며 등록된 CC0 실물 모델만 재사용한다.
 				if f.name == "교역소" then
-					importedModel(folder, "Town", "stall-green", at(-9, 2.5), 7, false)
-					importedModel(folder, "Town", "cart", at(10, 2), 4.5, false)
-					if lv >= 2 then importedModel(folder, "Cargo", "barrel", at(-6, 0), 2.4, false) importedModel(folder, "Cargo", "box-open", at(-8, 0.5), 2.2, false) end
-					if lv >= 3 then importedModel(folder, "Town", "stall-red", at(9, 2), 6, false) end
-					if lv >= 4 then importedModel(folder, "Castle", "flag-banner-short", at(-10, 1), 8, false) end
-					if lv >= 5 then importedModel(folder, "Cargo", "textiles-stack-large-colored", at(7, 0), 2.6, false) importedModel(folder, "Cargo", "gold-bars-stack-large", at(11, 0), 2.2, false) end
+					importedModel(facilityParent, "Town", "stall-green", at(-9, 2.5), 7, false)
+					importedModel(facilityParent, "Town", "cart", at(10, 2), 4.5, false)
+					if lv >= 2 then importedModel(facilityParent, "Cargo", "barrel", at(-6, 0), 2.4, false) importedModel(facilityParent, "Cargo", "box-open", at(-8, 0.5), 2.2, false) end
+					if lv >= 3 then importedModel(facilityParent, "Town", "stall-red", at(9, 2), 6, false) end
+					if lv >= 4 then importedModel(facilityParent, "Castle", "flag-banner-short", at(-10, 1), 8, false) end
+					if lv >= 5 then importedModel(facilityParent, "Cargo", "textiles-stack-large-colored", at(7, 0), 2.6, false) importedModel(facilityParent, "Cargo", "gold-bars-stack-large", at(11, 0), 2.2, false) end
 				elseif f.name == "주점" then
 					-- 굴뚝 솟은 비대칭 여관 본관 + 넓은 식사 차양: 시장이나 학술관과 다른 실루엣.
 					local awningSource = info.portId .. (if lv % 2 == 0 then "-awning-02-source" else "-awning-01-source")
 					if not (RunService:IsStudio() and AssetIds["Town/" .. awningSource]
-						and importedModel(folder, "Town", awningSource, at(0, 3), 10.5, false)) then
-						importedModel(folder, "Town", "overhang", at(0, 3), 10.5, false, style.roofs[1])
+						and importedModel(facilityParent, "Town", awningSource, at(0, 3), 10.5, false)) then
+						importedModel(facilityParent, "Town", "overhang", at(0, 3), 10.5, false, style.roofs[1])
 					end
-					importedModel(folder, "Town", "chimney", f.pos + Vector3.new(-3.6, visualFloors * 6.8 * grow, 0), 4.8, false)
-					importedModel(folder, "Cargo", "barrel", at(-8, 1), 2.7, false)
-					importedModel(folder, "Town", "bench_A", at(8, 2), 4.2, false)
-					if lv >= 2 then lantern(folder, at(-5, 0), 3) end
+					importedModel(facilityParent, "Town", "chimney", f.pos + Vector3.new(-3.6, visualFloors * 6.8 * grow, 0), 4.8, false)
+					importedModel(facilityParent, "Cargo", "barrel", at(-8, 1), 2.7, false)
+					importedModel(facilityParent, "Town", "bench_A", at(8, 2), 4.2, false)
+					if lv >= 2 then lantern(facilityParent, at(-5, 0), 3) end
 					if lv >= 3 then
-						importedModel(folder, "Town", "stall-red", at(10, 4), 5.5, false)
+						importedModel(facilityParent, "Town", "stall-red", at(10, 4), 5.5, false)
 						if not localArchitecture then
-							importedModel(folder, "Town", "roof-high-window",
+							importedModel(facilityParent, "Town", "roof-high-window",
 								f.pos + Vector3.new(0, visualFloors * 5.8 * grow, 0), 5.5, false, style.roofs[1])
 						end
 					end
-					if lv >= 4 then lantern(folder, at(5, 0), 3) importedModel(folder, "Castle", "flag-banner-short", at(-8, 1), 7, false) end
-					if lv >= 5 then importedModel(folder, "Cargo", "pot-stew", at(9, 0), 2.2, false) end
+					if lv >= 4 then lantern(facilityParent, at(5, 0), 3) importedModel(facilityParent, "Castle", "flag-banner-short", at(-8, 1), 7, false) end
+					if lv >= 5 then importedModel(facilityParent, "Cargo", "pot-stew", at(9, 0), 2.2, false) end
 				elseif f.name == "항만청" then
 					-- 항만 관제탑과 신호 깃발로 교역소·은행과 구분한다.
-					importedModel(folder, "Town", "quaternius_watch_tower_wroof", f.pos + Vector3.new(10, 0, 1.5), 10, false, tone)
-					importedModel(folder, "Naval", "flag-high", at(-7, 2), 8, false)
-					if lv >= 3 then importedModel(folder, "Castle", "flag-banner-long", at(-8, 0), 9, false) end
+					importedModel(facilityParent, "Town", "quaternius_watch_tower_wroof", f.pos + Vector3.new(10, 0, 1.5), 10, false, tone)
+					importedModel(facilityParent, "Naval", "flag-high", at(-7, 2), 8, false)
+					if lv >= 3 then importedModel(facilityParent, "Castle", "flag-banner-long", at(-8, 0), 9, false) end
 					if lv >= 4 then
 						for k, part_ in { "tower-hexagon-base", "tower-hexagon-mid", "tower-hexagon-top" } do
-							importedModel(folder, "Castle", part_, Vector3.new(fx + 11, (k - 1) * 6, f.pos.Z), 7, true)
+							importedModel(facilityParent, "Castle", part_, Vector3.new(fx + 11, (k - 1) * 6, f.pos.Z), 7, true)
 						end
 					end
 				elseif f.name == "은행" then
 					-- 대리석 현관과 출납 금고 상징: 주점과 달리 정면 좌우가 대칭인 금융 건축.
 					for _, dx in { -5.4, 5.4 } do
-						importedModel(folder, "Terrain", "column", at(dx, 1.1), 9, false, Color3.fromRGB(205, 199, 184))
+						importedModel(facilityParent, "Terrain", "column", at(dx, 1.1), 9, false, Color3.fromRGB(205, 199, 184))
 					end
-					importedModel(folder, "Town", "kenney_grey_arch_01", at(0, 1.8), 7.5, false)
+					importedModel(facilityParent, "Town", "kenney_grey_arch_01", at(0, 1.8), 7.5, false)
 				elseif f.name == "상인 길드" then
 					-- 간판만 다른 주택이 아니라 긴 출입 회랑을 둔 상인 회관.
-					importedModel(folder, "Town", "kenney_wood_arch_01", at(0, 2.3), 8, false)
-					importedModel(folder, "Town", "quaternius_wall_entrance_bricks", at(-9, 2.6), 8, false, tone)
-					importedModel(folder, "Town", "stall-green", at(9.5, 3), 5.6, false)
-					if lv >= 3 then importedModel(folder, "Castle", "flag-banner-long", at(-8, 0), 9, false) end
-					if lv >= 4 then for _, dx in { -4, 4 } do importedModel(folder, "Terrain", "column", at(dx, 1.5), 6, false) end end
+					importedModel(facilityParent, "Town", "kenney_wood_arch_01", at(0, 2.3), 8, false)
+					importedModel(facilityParent, "Town", "quaternius_wall_entrance_bricks", at(-9, 2.6), 8, false, tone)
+					importedModel(facilityParent, "Town", "stall-green", at(9.5, 3), 5.6, false)
+					if lv >= 3 then importedModel(facilityParent, "Castle", "flag-banner-long", at(-8, 0), 9, false) end
+					if lv >= 4 then for _, dx in { -4, 4 } do importedModel(facilityParent, "Terrain", "column", at(dx, 1.5), 6, false) end end
 				elseif f.name == "학자의 서재" then
 					-- 학자의 관측탑/서재 출입구에 책과 천문 기구를 배치한다.
-					importedModel(folder, "Interior", "bookcaseclosed", at(-7, 1.5), 4.5, false)
-					importedModel(folder, "Relics", "journal-open", at(7, 1.5), 2.2, false)
-					importedModel(folder, "Relics", "magnifying-glass", at(9, 2.7), 2.4, false)
-					if lv >= 2 then lantern(folder, at(-5, 0), 3) end
-					if lv >= 4 then importedModel(folder, "Town", "quaternius_small_square_tower", f.pos + Vector3.new(11, 0, -2), 8, false, tone) end
+					importedModel(facilityParent, "Interior", "bookcaseclosed", at(-7, 1.5), 4.5, false)
+					importedModel(facilityParent, "Relics", "journal-open", at(7, 1.5), 2.2, false)
+					importedModel(facilityParent, "Relics", "magnifying-glass", at(9, 2.7), 2.4, false)
+					if lv >= 2 then lantern(facilityParent, at(-5, 0), 3) end
+					if lv >= 4 then importedModel(facilityParent, "Town", "quaternius_small_square_tower", f.pos + Vector3.new(11, 0, -2), 8, false, tone) end
 				elseif f.name == "도서관 (도감)" then
 					-- 학문탑과는 반대로 넓고 낮은 열주 서고, 책이 가득한 현관으로 구분한다.
 					for _, dx in { -6, 6 } do
-						importedModel(folder, "Terrain", "column", at(dx, 1.4), 7.5, false, tone)
+						importedModel(facilityParent, "Terrain", "column", at(dx, 1.4), 7.5, false, tone)
 					end
-					importedModel(folder, "Interior", "bookcaseopenlow", at(-9, 1.8), 4.3, false)
-					importedModel(folder, "Interior", "bookcaseclosed", at(9, 1.8), 4.3, false)
-					if lv >= 2 then lantern(folder, at(-5, 0), 3) end
+					importedModel(facilityParent, "Interior", "bookcaseopenlow", at(-9, 1.8), 4.3, false)
+					importedModel(facilityParent, "Interior", "bookcaseclosed", at(9, 1.8), 4.3, false)
+					if lv >= 2 then lantern(facilityParent, at(-5, 0), 3) end
 					if lv >= 3 and not localArchitecture then
-						importedModel(folder, "Town", "kenney_grey_window_round_01",
+						importedModel(facilityParent, "Town", "kenney_grey_window_round_01",
 							f.pos + Vector3.new(-5, visualFloors * 2.5, -1), 5, false)
 					end
-					if lv >= 5 then importedModel(folder, "Terrain", "statue-column", at(12, 2.5), 9, false) end
+					if lv >= 5 then importedModel(facilityParent, "Terrain", "statue-column", at(12, 2.5), 9, false) end
 				end
 			end
 			-- 은행은 항구 발전도에 따라 커진다: 3단계 기둥, 4단계 깃발, 5단계 금괴 더미
 			if f.key == "bank" then
 				if facilityTier >= 3 then
 					for _, dx in { -5, 0, 5 } do
-						importedModel(folder, "Terrain", "column", Vector3.new(f.pos.X + dx, 0, doorZ + (if f.pos.Z > 0 then -1.5 else 1.5)), 6, false)
+						importedModel(facilityParent, "Terrain", "column", Vector3.new(f.pos.X + dx, 0, doorZ + (if f.pos.Z > 0 then -1.5 else 1.5)), 6, false)
 					end
 				end
 				if facilityTier >= 4 then
-					importedModel(folder, "Castle", "flag-banner-long", Vector3.new(f.pos.X + 8, 0, doorZ), 9, false)
-					importedModel(folder, "Castle", "flag-banner-long", Vector3.new(f.pos.X - 8, 0, doorZ), 9, false)
+					importedModel(facilityParent, "Castle", "flag-banner-long", Vector3.new(f.pos.X + 8, 0, doorZ), 9, false)
+					importedModel(facilityParent, "Castle", "flag-banner-long", Vector3.new(f.pos.X - 8, 0, doorZ), 9, false)
 				end
 				if facilityTier >= 5 then
-					importedModel(folder, "Cargo", "gold-bars-stack-large", Vector3.new(f.pos.X + 4, 0, doorZ + (if f.pos.Z > 0 then -3 else 3)), 2.4, false)
+					importedModel(facilityParent, "Cargo", "gold-bars-stack-large", Vector3.new(f.pos.X + 4, 0, doorZ + (if f.pos.Z > 0 then -3 else 3)), 2.4, false)
 				end
 			end
-			prompt(folder, Vector3.new(f.pos.X, 3, doorZ), f.name, "들어가기", f.tab, onFacility)
-			villager(folder, Vector3.new(f.pos.X + 3, 0, doorZ), if f.pos.Z > 0 then 0 else math.pi, Color3.fromRGB(rng:NextInteger(60, 160), rng:NextInteger(50, 120), rng:NextInteger(40, 110)), rng, KEEPER_ROLE[f.name] or "Knight")
+			local entryPrompt = old and old.prompt
+			local keeper = old and old.keeper
+			local nodes = facilityParent:GetChildren()
+			-- 완성된 외형이 있을 때만 이전 시설을 제거한다. 다른 건물, 항구, 배, 주민은 건드리지 않는다.
+			if old then
+				for _, node in old.nodes do node:Destroy() end
+			end
+			for _, node in nodes do node.Parent = folder end
+			facilityParent:Destroy()
+			if entryPrompt and entryPrompt.Parent then
+				entryPrompt.CFrame = CFrame.new(f.pos.X, 3, doorZ)
+			else
+				entryPrompt = prompt(folder, Vector3.new(f.pos.X, 3, doorZ), f.name, "들어가기", f.tab, onFacility)
+			end
+			if keeper and keeper.Parent then
+				local pivot = keeper:GetPivot()
+				keeper:PivotTo(pivot + Vector3.new(f.pos.X + 3 - pivot.Position.X, 0, doorZ - pivot.Position.Z))
+			else
+				keeper = villager(folder, Vector3.new(f.pos.X + 3, 0, doorZ), if f.pos.Z > 0 then 0 else math.pi, Color3.fromRGB(rng:NextInteger(60, 160), rng:NextInteger(50, 120), rng:NextInteger(40, 110)), rng, KEEPER_ROLE[f.name] or "Knight")
+			end
+			facilityEntries[f.tab] = { tier = facilityTier, settled = settled, body = body, signature = signature, nodes = nodes, prompt = entryPrompt, keeper = keeper }
+			changed = true
 		end
 	end
-	if info.sim and info.sim.buildings then lastFacilityGrowth[info.portId] = currentFacilityGrowth end
+	if nextSim and nextSim.buildings then lastFacilityGrowth[info.portId] = currentFacilityGrowth end
+	if changed then
+		folder:SetAttribute("PortWeatherInput", nil)
+		if info.auditResidents and #addedWorkers > 0 then
+			local ok, err = info.auditResidents(addedWorkers)
+			if not ok then error(err) end
+		end
+	end
 	folder:SetAttribute("FacilityUpgradesThisVisit", facilityUpgradeAnimations)
 	folder:SetAttribute("FacilityUpgradeBuilders", facilityUpgradeBuilders)
 	folder:SetAttribute("FacilityUpgradeMode", "ECONOMY_VISUAL_ONLY")
+	end
+	info.refreshFacilities(info.sim)
+	end
 
 	-- 조선소: 남쪽 물가의 경사 선대와 짓고 있는 배의 뼈대
 	if info.hasShipyard then
@@ -7869,8 +8350,8 @@ function PortScene.build(info, onFacility)
 			if hallPieces > 0 then math.max(36, hallTop * 0.82) else tall * 0.78)
 		prompt(folder, Vector3.new(frontX + 9, 3, 0), palaceTitle, "알현하기", "harbor", onFacility)
 		-- [궁정 인력] 실제 거주자·번영도·궁정 등급만 읽는다. 경제 직군/거주자/저장 키를 추가하지 않는다.
-		local courtStaff = PortBuildings.royalPopulation(info.sim and info.sim.residents, info.sim and info.sim.prosperity, palaceTier)
-		palaceCourt = { front = frontX, name = courtStyle, tint = roofColor, subjects = courtStaff }
+		do
+		palaceCourt = { front = frontX, name = courtStyle, tint = roofColor, subjects = 0 }
 		local royalClothes = if korean then OUTFIT.korea else (OUTFIT[currentKey] or OUTFIT.brick)
 		local royalPosts = {
 			gate = Vector3.new(frontX + 11, 0, 0),
@@ -7896,18 +8377,46 @@ function PortScene.build(info, onFacility)
 			{ name = "왕실 기록관", job = "royal_archivist", tier = 5, post = "library", dz = -9, role = "Mage", work = { "read", "write", "count" }, rest = { "talk", "listen" }, tint = C(87, 108, 111) },
 			{ name = "궁정 의전관", job = "royal_court_officer", tier = 5, post = "entrance", dz = -17, role = "Rogue", work = { "point", "salute", "inspect" }, rest = { "talk", "look" }, tint = C(138, 111, 90) },
 		}
-		local courtVisible = 0
+		local royalSlots = {}
+		local lastRoyalSettled
 		local visibleCap = if game:GetService("UserInputService").TouchEnabled then 6 else 12
+		info.refreshRoyalResidents = function(nextSim)
+		local courtStaff = PortBuildings.royalPopulation(nextSim and nextSim.residents, nextSim and nextSim.prosperity, palaceTier)
+		palaceCourt.subjects = courtStaff
+		local wanted, desired = {}, 0
 		for _, spec in ipairs(royalRoles) do
-			if courtVisible >= math.min(courtStaff, visibleCap) then break end
+			if desired >= math.min(courtStaff, visibleCap) then break end
 			if palaceTier >= spec.tier then
+				wanted[spec.job] = desired
+				desired += 1
+			end
+		end
+		for id, entry in royalSlots do
+			if wanted[id] == nil then
+				if entry then
+					local index = table.find(walkers, entry)
+					if index then table.remove(walkers, index) end
+					if entry.model.Parent then entry.model:Destroy() end
+				end
+				royalSlots[id] = nil
+			end
+		end
+		local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+		for _, spec in ipairs(royalRoles) do
+			local entry = royalSlots[spec.job]
+			if wanted[spec.job] ~= nil and (entry == nil or (settled and lastRoyalSettled == false and (not entry or not entry.model.Parent))) then
+				if entry then
+					local index = table.find(walkers, entry)
+					if index then table.remove(walkers, index) end
+				end
+				local courtVisible = wanted[spec.job]
 				local pos = royalPosts[spec.post] + Vector3.new(0, 0, spec.dz)
 				local coat = (royalClothes.coats and royalClothes.coats[(courtVisible % #royalClothes.coats) + 1] or C(200, 196, 186)):Lerp(spec.tint, 0.6)
 				local figure = villager(folder, pos, faceTo(pos, Vector3.new(facadeX, 0, 0)), coat, rng, spec.role, true, {
 					year = info.year or currentYear, profession = spec.job, hat = royalClothes.hat,
 				})
+				royalSlots[spec.job] = false
 				if figure then
-					courtVisible += 1
 					figure.Name = "RoyalStaff_" .. spec.job
 					figure:SetAttribute("Job", spec.job)
 					figure:SetAttribute("Workplace", spec.name)
@@ -7931,17 +8440,37 @@ function PortScene.build(info, onFacility)
 						title.TextStrokeTransparency = 0.4
 						title.Parent = label
 					end
-					table.insert(walkers, { model = figure, base = figure:GetPivot(), mode = "stay", kind = spec.work[1],
+					local entry = { model = figure, base = figure:GetPivot(), mode = "stay", kind = spec.work[1],
 						phase = rng:NextNumber(0, 10), job = spec.job, workKinds = spec.work,
-						tradeKinds = spec.work, leisureKinds = spec.rest, royalDuty = true, nightKinds = spec.night })
+						tradeKinds = spec.work, leisureKinds = spec.rest, royalDuty = true, nightKinds = spec.night }
+					table.insert(walkers, entry)
+					royalSlots[spec.job] = entry
+					if info.auditResidents then
+						local ok, err = info.auditResidents({ entry })
+						if not ok then
+							local index = table.find(walkers, entry)
+							if index then table.remove(walkers, index) end
+							if entry.model.Parent then entry.model:Destroy() end
+							royalSlots[spec.job] = nil
+							error(err)
+						end
+					end
 				end
 			end
 		end
+		lastRoyalSettled = settled
+		local courtVisible = 0
+		for _, entry in royalSlots do
+			if entry and entry.model.Parent then courtVisible += 1 end
+		end
 		folder:SetAttribute("RoyalCourtVisible", courtVisible)
+		folder:SetAttribute("RoyalCourtPopulation", courtStaff)
+		end
+		info.refreshRoyalResidents(info.sim)
+		end
 		folder:SetAttribute("RoyalDistrictStyle", courtStyle)
 		folder:SetAttribute("RoyalDistrictWidth", math.floor(wide))
 		folder:SetAttribute("RoyalDistrictTier", palaceTier)
-		folder:SetAttribute("RoyalCourtPopulation", courtStaff)
 		-- [왕궁 경기병 2명] 이미 등록된 말 모델을 이용해 기마 경호 실루엣을 만든다.
 		-- 두 명은 지역별 복색의 순수 연출 근위대이며 세계경제 인구·군사 유닛·저장값에는 포함되지 않는다.
 		local cavalryTitle = if korean then "조선 기마 근위" elseif key == "japan" then "성곽 기마 호위"
@@ -8009,29 +8538,64 @@ function PortScene.build(info, onFacility)
 
 	-- (수상한 손님은 이제 주점에서 만난다)
 	-- 광장 인구는 세계경제 거주자 표본을 그대로 사용한다.
-	local plazaStartIndex = #walkers
-	-- [현실 주민수] 실제 주민이 없는 항구에 유령 주민을 만들지 않는다.
-	local plazaResidents = if info.sim then math.clamp(math.floor(math.max(0, tonumber(info.sim.residents) or 0) / 12), 0, 4) else 4
-	for _ = 1, plazaResidents do
-		local v = villager(folder, Vector3.new(rng:NextNumber(-60, 8), 0, rng:NextNumber(-14, 14)), rng:NextNumber(0, math.pi * 2), Color3.fromRGB(rng:NextInteger(60, 200), rng:NextInteger(60, 160), rng:NextInteger(40, 140)), rng)
-		if v then
-			table.insert(walkers, { model = v, base = v:GetPivot(), len = rng:NextNumber(8, 18), speed = rng:NextNumber(1.6, 2.6), phase = rng:NextNumber(0, 10) })
+	local sparring
+	do
+		local plazaStartIndex = #walkers
+		local plazaSlots = {}
+		local lastSettled
+		info.refreshPlazaResidents = function(nextSim)
+			-- Studio 전용 대련에 배정된 두 주민은 기존 검사 종료까지 유지한다.
+			if sparring then return end
+			local plazaResidents = if nextSim then math.clamp(math.floor(math.max(0, tonumber(nextSim.residents) or 0) / 12), 0, 4) else 4
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			local added = {}
+			for i = #plazaSlots, plazaResidents + 1, -1 do
+				local entry = plazaSlots[i]
+				if entry then
+					local index = table.find(walkers, entry)
+					if index then table.remove(walkers, index) end
+					if entry.model.Parent then entry.model:Destroy() end
+				end
+				plazaSlots[i] = nil
+			end
+			for i = 1, plazaResidents do
+				if plazaSlots[i] == nil or (plazaSlots[i] == false and settled and lastSettled == false) then
+					local v = villager(folder, Vector3.new(rng:NextNumber(-60, 8), 0, rng:NextNumber(-14, 14)), rng:NextNumber(0, math.pi * 2), Color3.fromRGB(rng:NextInteger(60, 200), rng:NextInteger(60, 160), rng:NextInteger(40, 140)), rng)
+					if v then
+						local entry = { model = v, base = v:GetPivot(), len = rng:NextNumber(8, 18), speed = rng:NextNumber(1.6, 2.6), phase = rng:NextNumber(0, 10) }
+						table.insert(walkers, entry)
+						plazaSlots[i] = entry
+						if info.auditResidents then table.insert(added, entry) end
+					else
+						plazaSlots[i] = false
+					end
+				end
+			end
+			lastSettled = settled
+			if #added > 0 and info.auditResidents then
+				local ok, err = info.auditResidents(added)
+				if not ok then error(err) end
+			end
+			local visible = 0
+			for _, entry in plazaSlots do if entry and entry.model.Parent then visible += 1 end end
+			folder:SetAttribute("PortPlazaResidentCount", visible)
 		end
-	end
-	-- [Studio 전용] 기존 광장 주민 2명을 활용한 R15 모션 대련 테스트.
-	-- 실제 전투 판정·체력·저장·경제에는 영향을 주지 않으며 라이브에서는 실행하지 않는다.
-	local sparring = if RunService:IsStudio() and #walkers - plazaStartIndex >= 2
-		then { walkers[plazaStartIndex + 1], walkers[plazaStartIndex + 2] } else nil
-	if sparring then
-		folder:SetAttribute("R15SparringTest", true)
-		-- 스튜디오 전용 독립 모션 무대: 항구 장애물과 분리하고 기존 주민 모델만 재사용한다.
-		folder:SetAttribute("R15SparringStage", Vector3.new(0, 120, 0))
-		for _, fighter in sparring do
-			fighter.mode = "sparring"
+		info.refreshPlazaResidents(info.sim)
+		-- [Studio 전용] 기존 광장 주민 2명을 활용한 R15 모션 대련 테스트.
+		-- 실제 전투 판정·체력·저장·경제에는 영향을 주지 않으며 라이브에서는 실행하지 않는다.
+		sparring = if RunService:IsStudio() and #walkers - plazaStartIndex >= 2
+			then { walkers[plazaStartIndex + 1], walkers[plazaStartIndex + 2] } else nil
+		if sparring then
+			folder:SetAttribute("R15SparringTest", true)
+			-- 스튜디오 전용 독립 모션 무대: 항구 장애물과 분리하고 기존 주민 모델만 재사용한다.
+			folder:SetAttribute("R15SparringStage", Vector3.new(0, 120, 0))
+			for _, fighter in sparring do
+				fighter.mode = "sparring"
+			end
+			print("[MareEssentia] 항구 R15 대련 테스트 시작: 기존 주민 2명")
+		elseif RunService:IsStudio() then
+			warn("[MareEssentia] 항구 R15 대련 테스트 불가: 주민 모델 2명 미만")
 		end
-		print("[MareEssentia] 항구 R15 대련 테스트 시작: 기존 주민 2명")
-	elseif RunService:IsStudio() then
-		warn("[MareEssentia] 항구 R15 대련 테스트 불가: 주민 모델 2명 미만")
 	end
 	-- [가축 발 접지] 승인된 실제 항구 바닥·목초지·기본 지면만 사용한다. 동물·소품·보이지 않는 안전판은 제외한다.
 	local animalGround = RaycastParams.new()
@@ -9606,12 +10170,28 @@ function PortScene.build(info, onFacility)
 	-- 예전엔 날씨가 항구 장면에 전달되지 않았고(info.weather 없음), 지시서 항구의 길 색만 바뀌었다.
 	-- 이제 날짜·위도·항구로 정해지는 날씨(Voyage.weather)와 계절(Voyage.season)을 모든 항구의 땅·길·지붕·나무에 입힌다.
 	-- 색·재질만 바꾸는 화면 효과(새 도형 없음). 저장·경제·충돌 불변.
-	local weatherOk, weatherError = pcall(function()
+	-- 변경된 표면만 원래 재질로 복구하고 동일한 장면에서 기존 날씨 효과를 다시 적용한다.
+	local weatherBase = {}
+	local function updateWeather(day, forecast)
+		local weatherOk, weatherError = pcall(function()
 		local port = PortData.Ports[info.portId] or {}
 		local lat = tonumber(port.lat) or 0
-		local day = tonumber(info.day) or 0
+		day = tonumber(day) or 0
 		local season = Voyage.season(day, lat) -- 1 겨울 2 봄 3 여름 4 가을
-		local w = if type(info.weather) == "string" and info.weather ~= "" then info.weather else Voyage.weather(day, info.portId).id
+		local w = if type(forecast) == "string" and forecast ~= "" then forecast else Voyage.weather(day, info.portId).id
+		if folder:GetAttribute("PortWeatherInput") == w and folder:GetAttribute("PortSeason") == season then return end
+		-- 실패 중간 상태는 완료로 캐시하지 않는다.
+		folder:SetAttribute("PortWeatherInput", nil)
+		for surface, original in weatherBase do
+			if surface:IsDescendantOf(folder) then
+				surface.Color, surface.Material, surface.Reflectance = original.color, original.material, original.reflectance
+			end
+		end
+		table.clear(weatherBase)
+		local previousSource = folder:FindFirstChild("PortPrecipitationSource")
+		if previousSource then previousSource:Destroy() end
+		folder:SetAttribute("PortWeatherParticles", nil)
+		setDay(day)
 		local cold = math.abs(lat) >= 40
 		local tropical = math.abs(lat) < 23.5
 		local wet = w == "rain" or w == "storm"
@@ -9620,10 +10200,25 @@ function PortScene.build(info, onFacility)
 			elseif tropical then (if season == 3 then "monsoon_green" else "dry_bright")
 			elseif season == 4 then "autumn" elseif season == 2 then "spring"
 			elseif season == 3 and math.abs(lat) < 42 then "dry_summer" else "plain"
-		folder:SetAttribute("PortVisualWeather", if snow then "snow" else w)
+		local visualWeather = if snow then "snow" else w
+		local previousWeather = folder:GetAttribute("PortVisualWeather")
+		folder:SetAttribute("PortVisualWeather", visualWeather)
 		folder:SetAttribute("PortSeason", season)
 		folder:SetAttribute("PortGroundLook", look)
-		if look == "plain" then return end
+		if previousWeather ~= visualWeather then
+			for _, subject in folder:GetDescendants() do
+				if subject:IsA("Model") and subject:GetAttribute("NpcAssetProfile") then
+					Pose.applyRegisteredMobOutfit(subject)
+				end
+			end
+		end
+		if look == "plain" then
+			for _, attribute in { "PortWeatherGroundParts", "PortWeatherRoads", "PortWeatherRoofs", "PortWeatherLeaves" } do
+				folder:SetAttribute(attribute, 0)
+			end
+			folder:SetAttribute("PortWeatherInput", w)
+			return
+		end
 		local SNOW, WET, DUST = Color3.fromRGB(236, 240, 246), Color3.fromRGB(58, 62, 66), Color3.fromRGB(206, 176, 130)
 		local AUTUMN = { Color3.fromRGB(196, 112, 44), Color3.fromRGB(214, 160, 52), Color3.fromRGB(150, 70, 40) }
 		local BLOSSOM = Color3.fromRGB(240, 186, 206)
@@ -9645,6 +10240,10 @@ function PortScene.build(info, onFacility)
 					or string.find(lowerAsset, "plant", 1, true) or string.find(name, "leaf", 1, true)
 					or string.find(name, "foliage", 1, true) or string.find(name, "canopy", 1, true)
 				local roof = string.find(name, "roof", 1, true) ~= nil
+				if not (model and model:FindFirstChildOfClass("Humanoid"))
+					and (isGround or isRoad or roof or (plant and greenish(d.Color))) then
+					weatherBase[d] = { color = d.Color, material = d.Material, reflectance = d.Reflectance }
+				end
 				if model and model:FindFirstChildOfClass("Humanoid") then
 					-- 사람은 옷 규칙(PortVisualWeather)으로 따로 처리
 				elseif isGround then
@@ -9731,13 +10330,17 @@ function PortScene.build(info, onFacility)
 				local cam = workspace.CurrentCamera
 				if cam then source.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(0, 26, 0)) end
 			end)
+			source.Destroying:Connect(function() follow:Disconnect() end)
 		end
 		folder:SetAttribute("PortWeatherGroundParts", ground)
 		folder:SetAttribute("PortWeatherRoads", roads)
 		folder:SetAttribute("PortWeatherRoofs", roofs)
 		folder:SetAttribute("PortWeatherLeaves", leaves)
-	end)
-	folder:SetAttribute("PortWeatherAudit", if weatherOk then "PASS" else "FAIL:" .. tostring(weatherError))
+		folder:SetAttribute("PortWeatherInput", w)
+		end)
+		folder:SetAttribute("PortWeatherAudit", if weatherOk then "PASS" else "FAIL:" .. tostring(weatherError))
+	end
+	updateWeather(info.day, info.weather)
 	-- [마을에 국가 표시 · 2026-11-29 오너: "항구별 국가별 연결"] 지금 주인 나라(점령·식민 반영, Econ.portNation)의
 	-- 국기 색을 마을 깃발에 입히고, 항만청 앞에 국기 2개. 식민지는 원래 나라 작은 깃발, 전쟁 중이면 붉은 전쟁 깃발.
 	-- 화면 표시만(저장·경제 판정 불변).
@@ -9760,6 +10363,7 @@ function PortScene.build(info, onFacility)
 			return best
 		end
 		local color = mainColor(owner)
+		folder:SetAttribute("PortNationFlagColor", color)
 		folder:SetAttribute("PortNationOwner", owner)
 		folder:SetAttribute("PortNationColony", link and link.colony or false)
 		folder:SetAttribute("PortNationWar", link and link.war or false)
@@ -9804,6 +10408,7 @@ function PortScene.build(info, onFacility)
 	folder:SetAttribute("PortNationAudit", if nationOk then "PASS" else "FAIL:" .. tostring(nationError))
 	-- [마을 주민·건축물 간섭] 완성된 마을에서 초기 위치와 실제 이동 궤적을 확인한다.
 	-- 이동형·고정형·일과형 모두 생성 직후 한 번만 검사한다(프레임별 공간 질의 금지).
+	info.auditResidents = function(candidates)
 	local routeOk, routeError = pcall(function()
 		local params = OverlapParams.new()
 		params.FilterType = Enum.RaycastFilterType.Include
@@ -9843,6 +10448,14 @@ function PortScene.build(info, onFacility)
 		local relocated, stopped, inspected, shortened = 0, 0, 0, 0
 		-- [주민끼리 겹침 방지] 제자리 주민은 서로 2.4스터드 안에 서지 않는다(한 몸에 두 사람 겹침 방지).
 		local claimed = {}
+		if candidates then
+			for _, existing in walkers do
+				if not table.find(candidates, existing) and existing.model.Parent
+					and existing.mode == "stay" then
+					table.insert(claimed, existing.base.Position)
+				end
+			end
+		end
 		local function crowded(pos)
 			for _, other in claimed do
 				local d = other - pos
@@ -9850,7 +10463,7 @@ function PortScene.build(info, onFacility)
 			end
 			return false
 		end
-		for _, walker in walkers do
+		for _, walker in candidates or walkers do
 			if not walker.model.Parent or walker.mode == "sparring" or walker.mode == "animal" then
 				continue
 			end
@@ -9994,14 +10607,23 @@ function PortScene.build(info, onFacility)
 				stopped += 1
 			end
 		end
-		folder:SetAttribute("NpcRouteChecked", inspected)
-		folder:SetAttribute("NpcRouteRelocated", relocated)
-		folder:SetAttribute("NpcRouteBlocked", stopped)
-		folder:SetAttribute("NpcRouteShortened", shortened)
+		if candidates then
+			folder:SetAttribute("NpcPartialRouteChecked", inspected)
+			folder:SetAttribute("NpcPartialRouteBlocked", stopped)
+		else
+			folder:SetAttribute("NpcRouteChecked", inspected)
+			folder:SetAttribute("NpcRouteRelocated", relocated)
+			folder:SetAttribute("NpcRouteBlocked", stopped)
+			folder:SetAttribute("NpcRouteShortened", shortened)
+		end
 	end)
-	-- [진단] 질의가 실패하면 성공으로 간주하지 않고 스튜디오에서 확인할 수 있게 보존한다.
-	folder:SetAttribute("NpcRouteAudit", if routeOk then "PASS" else "FAIL")
-	if not routeOk then folder:SetAttribute("NpcRouteFailure", tostring(routeError)) end
+	-- [진단] 초기 검사와 개별 주민 검사의 증거를 구별한다.
+	local auditKey = if candidates then "NpcPartialRouteAudit" else "NpcRouteAudit"
+	folder:SetAttribute(auditKey, if routeOk then "PASS" else "FAIL")
+	folder:SetAttribute(if candidates then "NpcPartialRouteFailure" else "NpcRouteFailure", if routeOk then nil else tostring(routeError))
+	return routeOk, routeError
+	end
+	info.auditResidents()
 
 	-- [주민 직업 실물 장비] People·Cargo·Relics 등록 경로 그대로 활용하며 최종 인입 시 누락 부착만 재검사한다.
 	do
@@ -10230,6 +10852,7 @@ function PortScene.build(info, onFacility)
 				flow = math.clamp(remain * 1.6, 0, 1)
 				if a >= 1 then
 					anim = nil
+					if info.onArrived then task.defer(info.onArrived) end
 				end
 			end
 		end
@@ -10258,7 +10881,20 @@ function PortScene.build(info, onFacility)
 		conn:Disconnect()
 	end)
 
-	local controls = { setDay = setDay }
+	local controls = { setDay = updateWeather, refreshConstruction = info.refreshConstruction, refreshCelebration = info.refreshCelebration }
+	controls.refreshEconomyResidents = info.refreshEconomyResidents
+	controls.refreshLandmarkOwnership = info.refreshLandmarkOwnership
+	controls.refreshStreetResidents = info.refreshStreetResidents
+	controls.refreshPlazaResidents = info.refreshPlazaResidents
+	controls.refreshHarborPorters = info.refreshHarborPorters
+	controls.refreshScheduledResidents = info.refreshScheduledResidents
+	controls.refreshSpecialistResidents = info.refreshSpecialistResidents
+	controls.refreshRoyalResidents = info.refreshRoyalResidents
+	controls.refreshFacilities = info.refreshFacilities
+	controls.refreshFarmland = info.refreshFarmland
+	function controls.arriving()
+		return anim ~= nil and anim.kind == "arrive"
+	end
 	-- 출항 연출 시작. 배가 부두를 떠난다. 걸리는 시간(초)을 돌려준다.
 	function controls.depart(dur)
 		anim = { kind = "depart", start = os.clock(), dur = dur or 5 }

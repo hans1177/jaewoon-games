@@ -53,6 +53,8 @@ local D: { [string]: any } = {
 }
 -- [교역 재미] 타입 검사기 한도 때문에 D 표 밖에서 붙인다.
 ;(D :: any).TradeFun = require("./Shared/TradeFun")
+;(D :: any).ActionCombat = require("./Shared/ActionCombat")
+-- 서비스 등록 경계에서 이종 모듈 사전의 구조적 타입 확장을 제한한다. 기존 검사와 런타임 값은 유지한다.
 local Registry = (require("./Services/Registry") :: (any) -> any)(D)
 local S, handlers = Registry.S, Registry.handlers
 
@@ -242,6 +244,23 @@ end
 local function newState(nation)
 	return S.State.new(nation or "england", 1700)
 end
+
+-- 모든 시작 국가에 무료 동료 데이터·대화·직책이 존재해야 한다.
+do
+	for nation, _ in D.Ports.Nations do
+		local id = "n_" .. nation
+		local c = D.Specialties.CompanionById[id]
+		check("시작 동료 무료 " .. nation, c ~= nil and c.fee == 0 and c.minFame == 0 and c.nation == nation)
+		check("시작 동료 대화 " .. nation, D.CompanionTalk.Talk[id] ~= nil and D.Specialties.CompanionStation[id] ~= nil)
+		local st = newState(nation)
+		local money = st.coins
+		local ok = handlers.IntroName(st, { name = "선장" })
+		local joined = handlers.IntroCompanion(st)
+		check("시작 동료 지급 " .. nation, ok and joined and table.find(st.companions, id) ~= nil and st.coins == money)
+		check("시작 동료 중복 차단 " .. nation, not handlers.IntroCompanion(st))
+	end
+end
+
 
 -- 세계·인물·속도 검사는 따로 떼어 둔다 (한 곳에 모으면 타입 검사기가 감당하지 못한다)
 local function extraTests()
@@ -2224,6 +2243,17 @@ do
 	local st = newState()
 	local b1 = D.Bounties.board(st.portId, st.day, D.Ports.Goods, (function() local t = {} for id in D.Ports.Goods do table.insert(t, id) end table.sort(t) return t end)())
 	check("board has 3", #b1 == 3 and b1[3].kind == "hunt")
+	local linked = true
+	for _, b in S.Harbor.boardHere(st) do
+		linked = linked and b.story ~= "" and b.ending ~= "" and D.Cards.ById[b.loreCardId] ~= nil
+	end
+	check("주간 의뢰: 지역 사연과 실제 지식카드", linked)
+	local eventRecords, eventLinks = 0, true
+	for _, record in D.Voyage.EventRecords do
+		eventRecords += 1
+		eventLinks = eventLinks and D.Cards.ById[record.cardId] ~= nil and record.title ~= ""
+	end
+	check("해상 사건 33종 백과 연결", eventLinks and eventRecords == 33)
 	local deliver = b1[1]
 	check("accept bounty", act(st, "AcceptBounty", { bountyId = deliver.id }))
 	check("no double accept", not act(st, "AcceptBounty", { bountyId = deliver.id }))
@@ -2438,10 +2468,18 @@ local function testSpecialties()
 	local newState: any = newState
 -- 전문 분야와 동료 ---------------------------------------------------
 do
-	-- [학문 연결] 15개 전문 분야와 동료 49명이 기존 학문에 연결되며, 6개 선박 직책은 유지된다.
+	-- [학문 연결] 기존 동료 49명과 신규 국가 동료 3명, 전문 분야 15개와 선박 직책 6개를 검증한다.
 	local Sp = D.Specialties
 	check("학문 연결: 전문 분야 15개", #Sp.Specialties == 15)
-	check("학문 연결: 기존 동료 49명", #Sp.Companions == 49)
+	check("학문 연결: 기존 동료 49명과 신규 3명", #Sp.Companions == 52)
+	local seenCompanions: { [string]: boolean } = {}
+	for _, c in Sp.Companions do
+		check("학문 연결: 동료 ID 중복 없음 " .. c.id, not seenCompanions[c.id] and Sp.CompanionById[c.id] == c)
+		seenCompanions[c.id] = true
+	end
+	for _, id in { "c_merian", "c_halley", "c_leeuwenhoek", "c_linnaeus", "c_boyle", "c_newton", "c_huygens", "c_harrison", "c_banks", "c_lind", "c_wren", "c_franklin", "c_galileo", "c_papin", "t_priest", "t_nun", "t_monk", "t_bhikkhuni", "t_scribe", "t_pilgrim", "t_navigator", "t_gunner", "t_purser", "t_surgeon", "t_helmsman", "t_mate", "t_boatswain", "t_master_gunner", "h_england", "h_netherlands", "h_france", "h_ottoman", "h_swahili", "h_malabar", "h_japan", "h_new_spain", "h_portugal", "n_england", "n_netherlands", "n_france", "n_portugal", "n_ottoman", "n_swahili", "n_malabar", "n_japan", "n_china", "n_spain", "n_korea", "n_new_spain" } do
+		check("학문 연결: 기존 동료 보존 " .. id, seenCompanions[id] == true)
+	end
 	check("학문 연결: 기존 선박 직책 6개", #Sp.Stations == 6)
 	for _, sp in Sp.Specialties do
 		local good = type(sp.disciplines) == "table" and #sp.disciplines > 0
@@ -4953,7 +4991,7 @@ do
 	local sc = D.Quests.ById["q_order_2"]
 	if sc then
 		local hk = D.Quests.Story(sc, nil, nil)
-		check("연속 퀘스트는 장 번호가 붙는다", string.find(hk, "제", 1, true) ~= nil and string.find(hk, "장.", 1, true) ~= nil, hk)
+		check("연속 퀘스트는 정확한 단계 번호가 붙는다", string.sub(hk, 1, #"제2단계. ") == "제2단계. ", hk)
 	end
 	check("납품 사연에 물건과 항구가 들어간다", string.find(h1, "양모", 1, true) ~= nil and string.find(h1, "암스테르담", 1, true) ~= nil)
 end
@@ -5387,7 +5425,7 @@ local function testHaggleGames()
 				if sum == pend.target then payload.weights = picks; break end
 			end
 		elseif expected == "cargo" then payload.placements = pack(pend.pieces)
-		else payload.sequence = table.clone(pend.sequence); now += 3 end
+		else payload.sequence = table.clone(pend.sequence); now += 5 end
 		local won, msg = trade.HagglePlay(st, payload, c)
 		local pct = st.haggle.deal and math.floor((1 - st.haggle.deal.mult) * 100 + 0.5) or 0
 		check("흥정 정답 할인: " .. expected, won and pct >= 4 and pct <= 12, msg)
@@ -5401,8 +5439,14 @@ local function testHaggleGames()
 	end
 	do
 		local st, c = start(4)
-		now += 30
+		now += 60
 		check("흥정 시간 초과 실패", trade.HagglePlay(st, { goodId = goodId, placements = pack(st.haggle.pending.pieces) }, c) == false and not st.haggle.deal)
+	end
+	do
+		local st, c = start(1)
+		check("흥정 1판 시간 20초 이상", (st.haggle.pending.duration or 0) >= 20)
+		trade.HagglePlay(st, { goodId = goodId, pick = st.haggle.pending.real }, c)
+		check("흥정 1판으로 끝(다음 판 없음)", st.haggle.pending == nil and st.haggle.deal ~= nil)
 	end
 	do
 		local st, c = start(5)
@@ -5474,6 +5518,27 @@ testDiscoveryForms()
 	end
 end
 testTradeFun()
+
+-- [서버 편성] 입장 요청의 임의 체력·위험도·적 수는 무시하고 서버 탐험지 정의만 사용한다.
+do
+	local st: any = S.State.new("england", 1700)
+	st.portId = "london"
+	local ok, _, id, encounter = handlers.FieldPracticeBegin(st, {
+		siteId = "london_fields", danger = 99, enemyCount = 1, bossCount = 99, bossMaxHp = 1
+	})
+	check("서버 입장 편성 확정", ok and type(id) == "number" and encounter ~= nil
+		and encounter.enemyCount == 20 and encounter.bossCount == 0 and encounter.bossMaxHp == 1980)
+	check("서버 입장만으로 영구 진행 변경 없음", st.stats.fieldCheckpoint == nil)
+	local wrong = handlers.FieldPracticeBegin(st, { siteId = "amsterdam_gardens" })
+	check("타 항구 편성 요청 거절", wrong == false)
+	-- 저장된 정상 구역은 유지하고 중간 전투 정보는 복원하지 않는다.
+	st.stats.fieldCheckpoint = { version = 1, siteId = "london_fields", stage = 1, cardId = "bot_oak",
+		bossHp = 1, bossPhase = 4, bosses = { [1] = { hp = 1 } } }
+	local loaded = S.State.sanitize(S.State.serialize(st))
+	local cp = loaded.stats.fieldCheckpoint
+	check("탐험 구역·단서 복원", cp ~= nil and cp.stage == 1 and cp.cardId == "bot_oak")
+	check("보스 중간 전투 상태 저장 복원 금지", cp ~= nil and cp.bossHp == nil and cp.bossPhase == nil and cp.bosses == nil)
+end
 
 print(string.format("\n통과 %d, 실패 %d", passed, failed))
 if failed > 0 then

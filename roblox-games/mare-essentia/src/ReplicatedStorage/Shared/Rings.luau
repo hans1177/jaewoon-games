@@ -8,8 +8,10 @@ export type Ring = { at: number, lat: number, big: boolean, bonus: boolean, haza
 local PATTERN_SPAN = 0.16
 
 -- rng: () -> 0~1. count 는 항해 길이에 비례. level 은 난이도 완화(0~1, 선원 숙련도 등).
-function Rings.build(rng: () -> number, days: number, eventKind: string?, level: number?): { Ring }
-	local count = math.clamp(math.floor(7 + days * 1.3), 8, 24)
+function Rings.build(rng: () -> number, days: number, eventKind: string?, level: number?, lengthMult: number?): { Ring }
+	-- [수동 항해 2배 · 2026-11-29 오너] 항해 시간이 길어지면 고리도 그만큼 늘려 간격(재미)을 유지한다.
+	local mult = math.clamp(lengthMult or 1, 1, 3)
+	local count = math.clamp(math.floor((7 + days * 1.3) * mult), 8, math.floor(24 * mult))
 	local list: { Ring } = {}
 	local lat = 0
 	for i = 1, count do
