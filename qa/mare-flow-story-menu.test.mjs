@@ -124,7 +124,7 @@ test('교역소 짧은 가로 화면에서 목록·거래판 접근 영역 확�
   assert.match(trade, /local compactTrade = height > 0 and height < 330/);
   assert.match(trade, /local sideDesk = compactTrade and width >= 500 and height >= menuY \+ 140/);
   assert.match(trade, /local inlineDesk = compactTrade and not sideDesk/);
-  assert.match(trade, /search.Parent = if compactTrade then list else root/);
+  assert.match(trade, /search.Parent = if filtersInList then list else root/);
   assert.match(trade, /detailHeight \+ inlineInset/);
   assert.match(trade, /mkBox\(if inlineDesk then detail else root, deskPosition, deskSize/);
   assert.match(trade, /구매 불가 · 최대 %d개/);
@@ -675,5 +675,28 @@ test('보유 화물의 실제 수량과 덱 상태줄은 별도 저장 없이 �
     const u=w-60;
     const end=w<440?8+Math.floor(u*.62)+Math.max(1,Math.floor(u*.38)-4):8+Math.floor(u*.80)+Math.max(1,Math.floor(u*.20)-4);
     assert.ok(end<=w-52);
+  }
+});
+
+
+test('교역 필터·정렬은 좁은 목록에서 줄바꿈하고 의뢰·백과 글자를 읽을 수 있게 배치한다', () => {
+  const trade = game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
+  assert.ok(trade.includes('local filtersInList = compactTrade or filterColumns < 5'));
+  assert.ok(trade.includes('math.ceil(5 / filterColumns) * 48 - 2'));
+  assert.ok(trade.includes('math.ceil(4 / sortColumns) * 48'));
+  assert.ok(trade.includes('sellAll.TextWrapped = true'));
+  assert.ok(game.includes('local body = mkLabel(row, tostring(v), 17'));
+  assert.ok(game.includes('body.Position = UDim2.fromOffset(0, 32)'));
+  const header = game.split('function H.encyHeader(')[1].split('function H.encyFacts(')[0];
+  assert.ok(header.includes('lt.AutomaticSize = Enum.AutomaticSize.Y'));
+  assert.ok(header.includes('lt.TextWrapped = true'));
+  for (const w of [160,220,280,320,375,440,640,832,1024,1440]) for (const compact of [false,true]) {
+    const listW = compact || w < 640 ? w - 24 : Math.floor((w - 24) * .43);
+    for (const count of [4,5]) {
+      const cols = Math.max(1, Math.min(count, Math.floor((listW-8)/88)));
+      const height = Math.ceil(count/cols)*48-(count===5?2:0);
+      assert.ok((listW-8)/cols-4>=44);
+      for (let i=0;i<count;i++) assert.ok(Math.floor(i/cols)*48+44<=height);
+    }
   }
 });
