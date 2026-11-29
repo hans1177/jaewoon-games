@@ -308,3 +308,19 @@ test('중앙시장 가판대와 장날은 기존 필지에서 개별 갱신한�
   for (const token of ['initialStalls', 'marketSlots[k]', 'slot.base:Destroy()', 'slot.extra:Destroy()', 'marketDisplays[i]:Destroy()', 'CityMarketDeferred', 'signature == appliedSignature', 'festivalAt("europe", day)']) assert.ok(region.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshDistrictMarket(sim, p.day)'));
 });
+
+// 기존 직업별 표시 인원 상한과 작업자 자리 유지.
+test('직업 주민과 항만 근무자는 개별 고용 변화만 반영한다', () => {
+  const a = scene.indexOf('info.refreshJobResidents = function');
+  const b = scene.indexOf('info.refreshJobResidents(info.sim)', a);
+  assert.ok(a >= 0 && b > a);
+  const job = scene.slice(a,b);
+  for (const token of ['math.min(cap, residents, math.floor(total))', 'wanted[j .. ":" .. k]', 'occupied[entry.slot]', 'entry.model:Destroy()', 'entry.prop:Destroy()', 'table.remove(walkers, index)', 'PortJobResidentCount']) assert.ok(job.includes(token), token);
+  const c = scene.indexOf('info.refreshHarborWorkers = function');
+  const d = scene.indexOf('info.refreshHarborWorkers(info.sim)', c);
+  assert.ok(c >= 0 && d > c);
+  const harbor = scene.slice(c,d);
+  for (const token of ['nextSim.jobs', 'nextSim.residents', 'visibleWorkers >= workerLimit', 'harborWorkers[id] = nil', 'table.remove(walkers, index)']) assert.ok(harbor.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshJobResidents(sim)'));
+  assert.ok(game.includes('sceneCtl.refreshHarborWorkers(sim)'));
+});
