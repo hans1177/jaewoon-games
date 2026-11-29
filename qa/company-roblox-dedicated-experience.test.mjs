@@ -823,8 +823,11 @@ test('Mare harbor animals preserve imported mesh scale and verify final bounds',
   assert.match(scene,/if isAnimal or distantBackdrop then\s*local _, actualSize = m:GetBoundingBox\(\)\s*local actualAxis = if isAnimal then math\.max\(actualSize\.X, actualSize\.Y, actualSize\.Z\)/);
   assert.match(scene,/math\.abs\(actualAxis - desiredSize\) > desiredSize \* 0\.2/);
   assert.match(scene,/local asset = if species == "dog" then "dog-pug" else species/);
-  // 오리도 승인된 원본 등록 전에는 숨기고, 등록 이후 기존 수입 모델 경로만 사용한다.
-  assert.match(scene,/local m = if k and AssetIds\["Animals\/" \.\. asset\]\s*then importedModel\(folder, "Animals", asset, pos, k\[1\], false, coat\) else nil\s*if not m then return end/);
+  // 최신 가축 원본 교체와 개체별 크기 차이를 유지하되 미등록 원본은 표시하지 않는다.
+  assert.match(scene,/if species == "donkey" and AssetIds\["Animals\/donkey-rig"\] then asset = "donkey-rig" end/);
+  assert.match(scene,/if AssetIds\["Animals\/" \.\. species \.\. "_v2"\] then asset = species \.\. "_v2" end/);
+  assert.match(scene,/local bodyScale = if young then 0\.72 \+ hashA \* 0\.1 else 0\.92 \+ hashA \* 0\.2/);
+  assert.match(scene,/local m = if k and AssetIds\["Animals\/" \.\. asset\]\s*then importedModel\(folder, "Animals", asset, pos, k\[1\] \* bodyScale, false, coat\) else nil\s*if not m then return end/);
 });
 
 test('Mare animals and harbor life models retain exact CC0 source hashes without a fake native quality pass',()=>{
