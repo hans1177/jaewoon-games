@@ -52,6 +52,8 @@ export type Quest = {
 	chapter: string?,
 	guide: string?,
 	afterPrologue: boolean?, -- 시작 국가 서막(pr_<국가>_4)을 마쳐야 보인다
+	starterGiver: string?, -- 입문 의뢰를 제공하는 기존 시설 메뉴
+	starterTab: string?, -- 실제 목표를 수행하는 기존 메뉴
 	rewardPermit: string?, -- 완료하면 이 항구 길드 허가증(특산품·명품 거래 열림)
 }
 
