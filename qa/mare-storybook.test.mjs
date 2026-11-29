@@ -22,3 +22,13 @@ test('자동 읽기: 한 자씩·따라 내려가기·다음 장·속도·멈춤
   assert.match(nv, /N\.SPEEDS = \{ \{ name = "느리게"/);
   assert.match(book, /page\.InputBegan:Connect/);
 });
+test('음성 자동 읽기: 한국어 목소리·300자 아래 조각·말소리에 맞춰 글자·실패 시 글자만', () => {
+  assert.match(nv, /N\.VOICES = \{ \{ id = "901", name = "남자" \}, \{ id = "902", name = "여자" \} \}/);
+  assert.match(nv, /local limit = maxLen or 260/);
+  assert.match(book, /Instance\.new\("AudioTextToSpeech"\)/);
+  assert.match(book, /wire\.SourceInstance = tts/);
+  assert.match(book, /tts:LoadAsync\(\)/);
+  assert.match(book, /shown = ch\.start \+ ch\.len \* ratio/);
+  assert.match(book, /local shown = speakChapter\(token, total\) or 0/);
+  assert.match(book, /voiceBtn = mkButton\(book, "🔊 남자 목소리"/);
+});

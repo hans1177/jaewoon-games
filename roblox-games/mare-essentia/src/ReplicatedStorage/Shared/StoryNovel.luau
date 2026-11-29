@@ -113,4 +113,47 @@ function N.visibleLength(rich: string): number
 	return utf8.len(plain) or #plain
 end
 
+-- [음성 자동 읽기] 화면 글(태그 뺀 글)을 문장 단위로 잘라 300자 제한 아래 조각으로 만든다.
+-- 각 조각은 화면 글에서 몇 번째 글자부터 몇 글자인지(start·len)를 함께 들고 있어, 말소리에 맞춰 글자를 드러낼 수 있다.
+function N.plainOf(rich: string): string
+	local plain = string.gsub(rich, "<[^>]+>", "")
+	plain = string.gsub(plain, "&lt;", "<")
+	plain = string.gsub(plain, "&gt;", ">")
+	plain = string.gsub(plain, "&amp;", "&")
+	return plain
+end
+function N.speechChunks(plain: string, maxLen: number?)
+	local limit = maxLen or 260
+	local chars = {}
+	for _, cp in utf8.codes(plain) do table.insert(chars, utf8.char(cp)) end
+	local out = {}
+	local start, i = 1, 1
+	local function flush(stop)
+		if stop < start then return end
+		local text = table.concat(chars, "", start, stop)
+		-- 말로 읽지 않을 장식 기호는 빼고, 읽을 글이 있을 때만 조각으로 남긴다
+		local speak = text
+		for _, sym in { "✦", "▶", "—", "“", "”", "　" } do speak = string.gsub(speak, sym, " ") end
+		speak = string.gsub(speak, "%s+", " ")
+		speak = string.gsub(speak, "^ ", "")
+		if utf8.len(speak) and (utf8.len(speak) :: number) >= 2 then
+			table.insert(out, { start = start - 1, len = stop - start + 1, text = speak })
+		elseif #out > 0 then
+			out[#out].len = stop - out[#out].start
+		end
+		start = stop + 1
+	end
+	while i <= #chars do
+		local ch = chars[i]
+		local endOfSentence = (ch == "." or ch == "?" or ch == "!" or ch == "”") and (chars[i + 1] == " " or chars[i + 1] == "\n" or chars[i + 1] == nil)
+		local paragraph = ch == "\n"
+		-- 짧은 문장·문단은 이어 붙여 150자 안팎으로 읽는다(음성 요청은 1분에 몇 번으로 제한된다)
+		if ((paragraph or endOfSentence) and i - start + 1 >= 150) or i - start + 1 >= limit then flush(i) end
+		i += 1
+	end
+	flush(#chars)
+	return out
+end
+N.VOICES = { { id = "901", name = "남자" }, { id = "902", name = "여자" } }
+
 return N

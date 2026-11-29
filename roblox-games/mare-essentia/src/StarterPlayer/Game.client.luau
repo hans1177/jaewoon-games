@@ -3243,7 +3243,7 @@ do
 		local narrow = vp.X < 720
 		local head = mkLabel(book, "지금까지의 이야기", 24, COLORS.ink, true)
 		head.Position = UDim2.fromOffset(18, 10)
-		head.Size = UDim2.new(1, -140, 0, 40)
+		head.Size = if narrow then UDim2.new(1, -140, 0, 40) else UDim2.fromOffset(330, 40)
 		head.AutomaticSize = Enum.AutomaticSize.None
 		local closeBtn = mkButton(book, "덮기", COLORS.gold, UDim2.fromOffset(96, 42), function() g:Destroy() end, true)
 		closeBtn.AnchorPoint = Vector2.new(1, 0)
@@ -3307,9 +3307,11 @@ do
 		-- [자동 읽기] 글자가 한 자씩 써지고, 쓰이는 곳을 따라 책장이 내려가며, 장이 끝나면 다음 장으로 넘어간다
 		local auto = { on = false, speed = 2, token = 0 }
 		local autoBtn, speedBtn
+		local voiceRef = {} -- 음성(아래에서 채움)
 		local function stopAuto()
 			auto.on = false
 			auto.token += 1
+			if voiceRef.tts then pcall(function() voiceRef.tts:Pause() end) end
 			text.MaxVisibleGraphemes = -1
 			if autoBtn then autoBtn.Text = "▶ 자동 읽기" end
 			g:SetAttribute("AutoRead", false)
@@ -3345,6 +3347,80 @@ do
 			b.Activated:Connect(function() showChapter(i) end)
 			tocButtons[i] = b
 		end
+		-- [음성 자동 읽기 · 2026-11-29 오너: "음성나오게 자동읽기"] 로블록스 음성 합성(한국어 901 남자·902 여자)으로 읽어 준다.
+		-- 300자 제한이라 문장 단위 조각으로 나눠 차례로 읽고, 말소리 진행에 맞춰 글자를 드러낸다. 실패하면 글자만 자동으로 넘긴다.
+		local voice = { on = true, who = 1, tts = nil :: any, failed = false }
+		local SPEECH_SPEED = { 0.85, 1.0, 1.25 }
+		local function ensureVoice(): boolean
+			if voice.tts and voice.tts.Parent then return true end
+			local ok = pcall(function()
+				local holder = Instance.new("Folder")
+				holder.Name = "StoryVoice"
+				holder.Parent = game:GetService("SoundService")
+				local tts = Instance.new("AudioTextToSpeech")
+				tts.Volume = 1.6
+				tts.Parent = holder
+				local out = Instance.new("AudioDeviceOutput")
+				out.Parent = holder
+				local wire = Instance.new("Wire")
+				wire.SourceInstance = tts
+				wire.TargetInstance = out
+				wire.Parent = holder
+				voice.tts = tts
+				voiceRef.tts = tts
+				g.Destroying:Connect(function() holder:Destroy() end)
+			end)
+			return ok and voice.tts ~= nil
+		end
+		local function follow(shown, total)
+			text.MaxVisibleGraphemes = math.floor(shown)
+			-- 쓰이는 줄이 책장 가운데쯤 오도록 따라 내려간다
+			local full = text.AbsoluteSize.Y
+			local viewH = page.AbsoluteWindowSize.Y
+			if full > viewH then
+				local want = math.clamp(full * (shown / total) - viewH * 0.55, 0, full - viewH + 40)
+				page.CanvasPosition = Vector2.new(0, page.CanvasPosition.Y + (want - page.CanvasPosition.Y) * 0.15)
+			end
+			g:SetAttribute("AutoReadProgress", math.floor(shown / math.max(1, total) * 100))
+		end
+		local function speakChapter(token, total): number?
+			-- 음성으로 읽은 글자 수를 돌려준다. 음성이 안 되면 nil
+			if not (voice.on and okN and NV.speechChunks and ensureVoice()) then return nil end
+			local tts = voice.tts
+			local chunks = NV.speechChunks(NV.plainOf(text.Text))
+			local shown = 0
+			for _, ch in chunks do
+				if auto.token ~= token or not g.Parent then return shown end
+				tts.VoiceId = NV.VOICES[voice.who].id
+				tts.Speed = SPEECH_SPEED[auto.speed] or 1
+				tts.Text = ch.text
+				local okL, status = pcall(function() return tts:LoadAsync() end)
+				if not okL or status ~= Enum.AssetFetchStatus.Success then
+					voice.failed = true
+					g:SetAttribute("VoiceError", tostring(status))
+					return nil
+				end
+				if auto.token ~= token then return shown end
+				tts.TimePosition = 0
+				tts:Play()
+				g:SetAttribute("VoicePlaying", ch.start)
+				local t0 = os.clock()
+				while auto.token == token and g.Parent and tts.IsPlaying do
+					task.wait(0.05)
+					local len = tts.TimeLength
+					local ratio = if len and len > 0 then math.clamp(tts.TimePosition / len, 0, 1) else math.clamp((os.clock() - t0) / 8, 0, 1)
+					shown = ch.start + ch.len * ratio
+					follow(shown, total)
+				end
+				if auto.token ~= token then
+					pcall(function() tts:Pause() end)
+					return shown
+				end
+				shown = ch.start + ch.len
+				follow(shown, total)
+			end
+			return total
+		end
 		startAuto = function()
 			auto.on = true
 			auto.token += 1
@@ -3355,23 +3431,16 @@ do
 			text.MaxVisibleGraphemes = 0
 			page.CanvasPosition = Vector2.zero
 			task.spawn(function()
-				local shown = 0
+				local shown = speakChapter(token, total) or 0
 				local last = os.clock()
+				-- 음성이 꺼졌거나 안 되면(또는 남은 글이 있으면) 글자만 정해진 속도로 드러낸다
 				while auto.token == token and g.Parent and shown < total do
 					task.wait(0.05)
 					local now = os.clock()
 					local cps = if okN then NV.SPEEDS[auto.speed].cps else 24
 					shown = math.min(total, shown + cps * (now - last))
 					last = now
-					text.MaxVisibleGraphemes = math.floor(shown)
-					-- 쓰이는 줄이 책장 가운데쯤 오도록 따라 내려간다
-					local full = text.AbsoluteSize.Y
-					local viewH = page.AbsoluteWindowSize.Y
-					if full > viewH then
-						local want = math.clamp(full * (shown / total) - viewH * 0.55, 0, full - viewH + 40)
-						page.CanvasPosition = Vector2.new(0, page.CanvasPosition.Y + (want - page.CanvasPosition.Y) * 0.15)
-					end
-					g:SetAttribute("AutoReadProgress", math.floor(shown / math.max(1, total) * 100))
+					follow(shown, total)
 				end
 				if auto.token ~= token or not g.Parent then return end
 				text.MaxVisibleGraphemes = -1
@@ -3380,19 +3449,37 @@ do
 				if current < #groups then showChapter(current + 1) else stopAuto() end
 			end)
 		end
-		autoBtn = mkButton(book, "▶ 자동 읽기", COLORS.gold, UDim2.fromOffset(130, 44), function()
+		autoBtn = mkButton(book, "▶ 자동 읽기", COLORS.gold, UDim2.fromOffset(122, 42), function()
 			if auto.on then stopAuto() else startAuto() end
 		end, true)
 		autoBtn.Name = "AutoReadButton"
-		autoBtn.AnchorPoint = Vector2.new(0.5, 1)
-		autoBtn.Position = UDim2.new(0.5, if narrow then -70 else 60, 1, -12)
-		speedBtn = mkButton(book, "속도: 보통", COLORS.grey, UDim2.fromOffset(120, 44), function()
+		-- 넓은 화면: 제목 줄 오른쪽(덮기 왼쪽)에 한 줄 / 좁은 화면: 목차 아래 한 줄(책장을 그만큼 내린다)
+		autoBtn.AnchorPoint = Vector2.new(1, 0)
+		autoBtn.Position = if narrow then UDim2.new(0, 144, 0, 112) else UDim2.new(1, -394, 0, 8)
+		if narrow then
+			page.Position = UDim2.fromOffset(14, 162)
+			page.Size = UDim2.new(1, -28, 1, -222)
+		end
+		speedBtn = mkButton(book, "속도: 보통", COLORS.grey, UDim2.fromOffset(120, 42), function()
 			auto.speed = auto.speed % #(if okN then NV.SPEEDS else { 1, 2, 3 }) + 1
 			speedBtn.Text = "속도: " .. (if okN then NV.SPEEDS[auto.speed].name else tostring(auto.speed))
 		end, true)
 		speedBtn.Name = "AutoReadSpeed"
-		speedBtn.AnchorPoint = Vector2.new(0.5, 1)
-		speedBtn.Position = UDim2.new(0.5, if narrow then 66 else 196, 1, -12)
+		local voiceBtn
+		voiceBtn = mkButton(book, "🔊 남자 목소리", COLORS.grey, UDim2.fromOffset(140, 42), function()
+			-- 남자 → 여자 → 소리 끔 → 남자
+			if not voice.on then voice.on, voice.who = true, 1
+			elseif voice.who == 1 then voice.who = 2
+			else voice.on = false; if voice.tts then pcall(function() voice.tts:Pause() end) end end
+			voiceBtn.Text = if not voice.on then "🔇 소리 끔" else "🔊 " .. NV.VOICES[voice.who].name .. " 목소리"
+			if auto.on then startAuto() end
+		end, true)
+		voiceBtn.Name = "AutoReadVoice"
+		voiceBtn.AnchorPoint = Vector2.new(1, 0)
+		voiceBtn.Position = if narrow then UDim2.new(0, 416, 0, 112) else UDim2.new(1, -122, 0, 8)
+		voiceBtn.Visible = okN
+		speedBtn.AnchorPoint = Vector2.new(1, 0)
+		speedBtn.Position = if narrow then UDim2.new(0, 270, 0, 112) else UDim2.new(1, -268, 0, 8)
 		-- 책장을 직접 굴리면 자동 읽기 따라가기만 잠깐 양보하도록, 누르면 멈춘다
 		page.InputBegan:Connect(function(input)
 			if auto.on and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then stopAuto() end

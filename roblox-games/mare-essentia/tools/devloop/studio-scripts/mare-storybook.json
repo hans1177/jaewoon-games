@@ -55,7 +55,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local b=pg:FindFirstChild('StoryBook',true) if b then b:Destroy() end workspace:SetAttribute('StoryBookAutoStart',true) workspace:SetAttribute('DevCall','StoryBookSample') task.wait(4) local g=pg:FindFirstChild('StoryBook',true) local t=pg:FindFirstChild('StoryText',true) return 'BOOK auto='..tostring(g and g:GetAttribute('AutoRead'))..' pct='..tostring(g and g:GetAttribute('AutoReadProgress'))..' vis='..tostring(t and t.MaxVisibleGraphemes)"
+  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local b=pg:FindFirstChild('StoryBook',true) if b then b:Destroy() end workspace:SetAttribute('StoryBookAutoStart',true) workspace:SetAttribute('DevCall','StoryBookSample') task.wait(4) local g=pg:FindFirstChild('StoryBook',true) local t=pg:FindFirstChild('StoryText',true) return 'BOOK voice='..tostring(g and g:GetAttribute('VoicePlaying'))..' verr='..tostring(g and g:GetAttribute('VoiceError'))..' auto='..tostring(g and g:GetAttribute('AutoRead'))..' pct='..tostring(g and g:GetAttribute('AutoReadProgress'))..' vis='..tostring(t and t.MaxVisibleGraphemes)"
  },
  {
   "type": "capture",
@@ -68,7 +68,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local g=pg:FindFirstChild('StoryBook',true) local p=pg:FindFirstChild('Page',true) return 'BOOK auto pct='..tostring(g and g:GetAttribute('AutoReadProgress'))..' scrollY='..tostring(p and math.floor(p.CanvasPosition.Y))"
+  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local g=pg:FindFirstChild('StoryBook',true) local p=pg:FindFirstChild('Page',true) return 'BOOK voice='..tostring(g and g:GetAttribute('VoicePlaying'))..' verr='..tostring(g and g:GetAttribute('VoiceError'))..' auto pct='..tostring(g and g:GetAttribute('AutoReadProgress'))..' scrollY='..tostring(p and math.floor(p.CanvasPosition.Y))"
  },
  {
   "type": "capture",
@@ -81,7 +81,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local g=pg:FindFirstChild('StoryBook',true) local p=pg:FindFirstChild('Page',true) workspace:SetAttribute('StoryBookAutoStart',nil) return 'BOOK auto pct='..tostring(g and g:GetAttribute('AutoReadProgress'))..' scrollY='..tostring(p and math.floor(p.CanvasPosition.Y))"
+  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local g=pg:FindFirstChild('StoryBook',true) local p=pg:FindFirstChild('Page',true) workspace:SetAttribute('StoryBookAutoStart',nil) return 'BOOK voice='..tostring(g and g:GetAttribute('VoicePlaying'))..' verr='..tostring(g and g:GetAttribute('VoiceError'))..' auto pct='..tostring(g and g:GetAttribute('AutoReadProgress'))..' scrollY='..tostring(p and math.floor(p.CanvasPosition.Y))"
  },
  {
   "type": "capture",
