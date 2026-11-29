@@ -180,3 +180,14 @@ test('specialist and royal resident refresh uses existing scene and route audit'
   assert.ok(scene.includes('then 6 else 12'));
   assert.ok(scene.includes('info.auditResidents({ entry })'));
 });
+
+// 완공 시설의 기존 단계 계산 및 개별 교체를 유지한다.
+test('방문 시설은 해당 건물만 교체하고 출입구와 다른 장면을 유지한다', () => {
+  const from = scene.indexOf('info.refreshFacilities = function(nextSim)');
+  const to = scene.indexOf('-- 조선소:', from);
+  assert.ok(from >= 0 && to > from);
+  const region = scene.slice(from, to);
+  for (const token of ['old.tier == facilityTier', 'old.body:SetAttribute("FacilityEconomicCount", count or 0)', 'for _, node in old.nodes do node:Destroy() end', 'for _, node in nodes do node.Parent = folder end', 'entryPrompt.CFrame = CFrame.new(f.pos.X, 3, doorZ)', 'keeper:PivotTo(pivot + Vector3.new', 'info.auditResidents(addedWorkers)', 'info.refreshFacilities(info.sim)']) assert.ok(region.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshFacilities(sim)'));
+  assert.ok(!game.includes('math.floor(math.sqrt(math.max(0, bld.tavern or 0)))'));
+});
