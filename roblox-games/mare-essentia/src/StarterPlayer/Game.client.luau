@@ -6380,12 +6380,12 @@ end
 function H.statStrip(items)
 	if #items == 0 then return end
 	local metricArt = { ["선체"] = "hull", ["화물"] = "cargo", ["화물칸"] = "cargo", ["명성"] = "fame", ["코인"] = "coin", ["보유 코인"] = "coin", ["승조원"] = "crew", ["승선 동료"] = "crew", ["동료"] = "crew", ["조건 잠금"] = "lock", ["잠긴 지점"] = "lock", ["오늘 보상"] = "gift", ["함대전"] = "war" }
-	-- [전체 메뉴 공통 지표] 작은 화면은 2열로 나눠 수치가 잘리지 않게 한다.
+	-- [전체 메뉴 공통 지표] 실제 폭에 따라 열 수를 줄이고 제목 두 줄, 수치, 진행 막대를 분리한다.
 	add(function()
 		local strip = Instance.new("Frame")
 		strip.Name = "MenuSummaryMetrics"
 		strip.BackgroundTransparency = 1
-		strip.Size = UDim2.new(1, -6, 0, 56)
+		strip.Size = UDim2.new(1, -6, 0, 82)
 		local lay = Instance.new("UIGridLayout")
 		lay.CellPadding = UDim2.fromOffset(6, 6)
 		lay.SortOrder = Enum.SortOrder.LayoutOrder
@@ -6405,20 +6405,21 @@ function H.statStrip(items)
 			local lb = Instance.new("TextLabel")
 			lb.BackgroundTransparency = 1
 			lb.Position = UDim2.fromOffset(8, 4)
-			lb.Size = UDim2.new(1, -16, 0, 16)
+			lb.Size = UDim2.new(1, -16, 0, 32)
 			lb.Font = Enum.Font.Gotham
-			lb.TextSize = 14
+			lb.TextSize = 16
 			lb.TextXAlignment = Enum.TextXAlignment.Left
-			lb.TextTruncate = Enum.TextTruncate.AtEnd
+			lb.TextWrapped = true
+			lb.TextYAlignment = Enum.TextYAlignment.Center
 			lb.TextColor3 = INK_SOFT
 			lb.Text = it[1]
 			lb.Parent = chip
 			local vl = Instance.new("TextLabel")
 			vl.BackgroundTransparency = 1
-			vl.Position = UDim2.fromOffset(8, 20)
-			vl.Size = UDim2.new(1, -16, 0, 26)
+			vl.Position = UDim2.fromOffset(8, 36)
+			vl.Size = UDim2.new(1, -16, 0, 28)
 			vl.Font = Enum.Font.GothamBold
-			vl.TextSize = 20
+			vl.TextSize = 23
 			vl.TextXAlignment = Enum.TextXAlignment.Left
 			vl.TextTruncate = Enum.TextTruncate.AtEnd
 			vl.TextColor3 = H.TONE[it.tone or "key"] or INK
@@ -6426,8 +6427,8 @@ function H.statStrip(items)
 			vl.TextScaled = true
 			vl.Parent = chip
 			local valueLimit = Instance.new("UITextSizeConstraint")
-			valueLimit.MinTextSize = 13
-			valueLimit.MaxTextSize = 20
+			valueLimit.MinTextSize = 15
+			valueLimit.MaxTextSize = 23
 			valueLimit.Parent = vl
 			-- [실수치 그래프] 실제 분자/분모가 있는 지표만 막대로 표시한다.
 			local used, capacity = string.match(tostring(it[2]), "^(%d+)%s*/%s*(%d+)$")
@@ -6437,8 +6438,8 @@ function H.statStrip(items)
 				track.Name = "MenuMetricTrack"
 				track.BackgroundColor3 = Color3.fromRGB(178, 151, 112)
 				track.BorderSizePixel = 0
-				track.Position = UDim2.new(0, 8, 1, -7)
-				track.Size = UDim2.new(1, -16, 0, 4)
+				track.Position = UDim2.new(0, 8, 1, -12)
+				track.Size = UDim2.new(1, -16, 0, 8)
 				track.ClipsDescendants = true
 				track.Parent = chip
 				corner(track, 2)
@@ -6456,16 +6457,16 @@ function H.statStrip(items)
 				icon.Position = UDim2.fromOffset(6, 3)
 				icon.Active = false
 				lb.Position = UDim2.fromOffset(30, 4)
-				lb.Size = UDim2.new(1, -38, 0, 16)
+				lb.Size = UDim2.new(1, -38, 0, 32)
 			end
 		end
 		local function fitStrip()
 			local width = strip.AbsoluteSize.X
 			if width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 6) / 136), 1, #items)
+			local cols = math.clamp(math.floor((width + 6) / 156), 1, #items)
 			local rows = math.ceil(#items / cols)
-			lay.CellSize = UDim2.new(1 / cols, -6 * (cols - 1) / cols, 0, 56)
-			local height = rows * 56 + (rows - 1) * 6
+			lay.CellSize = UDim2.new(1 / cols, -6 * (cols - 1) / cols, 0, 82)
+			local height = rows * 82 + (rows - 1) * 6
 			if strip.Size.Y.Offset ~= height then
 				strip.Size = UDim2.new(1, -6, 0, height)
 			end

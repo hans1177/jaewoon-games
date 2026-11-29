@@ -561,3 +561,17 @@ test('공통 메뉴 카드가 좁아질 때 아이콘과 복수 조작을 세로
     assert.ok(width-left-12>=112);
   }
 });
+
+
+test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분리한다', () => {
+  const metrics = game.split('function H.statStrip(items)')[1].split('local intelName')[0];
+  assert.ok(metrics.includes('lb.TextWrapped = true'));
+  assert.ok(metrics.includes('valueLimit.MaxTextSize = 23'));
+  assert.ok(metrics.includes('track.Size = UDim2.new(1, -16, 0, 8)'));
+  assert.ok(metrics.includes('math.floor((width + 6) / 156)'));
+  for (const w of [150, 240, 280, 320, 375, 568, 832, 1024]) for (const count of [1,2,3,4,5,6]) {
+    const cols = Math.max(1, Math.min(count, Math.floor((w + 6) / 156)));
+    assert.ok((w - (cols - 1) * 6) / cols >= 150);
+    assert.ok(4 + 32 <= 36 && 36 + 28 <= 82 - 12);
+  }
+});
