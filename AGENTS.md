@@ -123,6 +123,14 @@
 - **서버·데이터:** 저장 크기(save_compat 에 오래 플레이 표본 크기), 클라이언트 서버 요청 수(`H.callCount` · 개발 호출 `CallStats`).
 - **QA:** `repro_new.py <이름> "<볼 것>" [--tab][--dev][--port][--clock]` → 재현 촬영 스크립트. ※ 휴대폰(터치) 모드 촬영은 Studio 에서 터치 여부를 스크립트로 못 바꿔 아직 못 함.
 
+## 바이브 엔진 v7 — 선박·몹 제작 돕기 (2026-11-29 오너: "선박 몹 제작 중 … 바이브 도움되는 기능 … 모두 적용")
+게임 코드(NavalBattle·FieldScene)는 건드리지 않고, 만든 모델·수치를 숫자와 사진으로 본다.
+- **모양·연결:** `DevChecks.ship(m)` / `ships()`(등록 배 전부: 떨어진조각·안붙은조각·옆으로놓임(길이는 Z축)·공중에뜸/너무잠김·돛·대포 수), `DevChecks.mobs()`(사람형 필수 관절·발 박힘/뜸·맞는 범위(몸통 상자 대비 키)·무기 손에서 떨어짐).
+- **사진:** `python3 roblox-games/mare-essentia/tools/devloop/gen_ship_mob_scripts.py` → `mare-ship-gallery-1/2.json`(배마다 앞·옆·뒤 한 장, `DevChecks.stageShip`) · `mare-mob-check.json`(필드 몹 대기→맞음→뒤 동작 사진). **배를 새로 등록하면 다시 돌린다**(qa 가 빠진 배를 잡는다).
+- **전투 미리 돌리기·수치 튐·등록:** `tests/naval_sim.luau`(run.sh 안): 같은 등급끼리 승률(85%↑ 너무 셈 / 15%↓ 너무 약함), 등급별 해적, 신화 괴물을 2등급·최상 등급 배로, 같은 등급 가격 대비 능력 2표준편차↑, 전용 모델(-v5·휴대폰판)·괴물 모델 빠짐. 승률은 기본 스킬 기준 '보고'.
+- **렉·행동:** `DevChecks.crowd()`(몹·배 수와 부품, Studio 는 화면 속도 기록만), `DevChecks.mobTrace(초)`(대기·순찰·추적·공격·도망·쓰러짐 순서, 경고: 멈춤·왔다갔다).
+- **표·자동:** `tools/devloop/ship_mob_table.py <REPORT.md|실행번호>` → 배·몹 점검표. `_map.json`: Ships/NavalBattle/Bosses/Combat/AssetLoader 바뀌면 배 사진첩, FieldScene/FieldMotion/CommonMotion/Pose/ActionCombat 바뀌면 몹 검사가 자동 선택(merge_train `--studio`).
+
 ## 한방패치
 
 중앙정책 fixedAutonomousDevelopmentOperatingContract.ownerRequestedVibeOneShotPatch를 따른다.

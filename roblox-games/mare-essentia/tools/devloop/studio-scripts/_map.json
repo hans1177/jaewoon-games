@@ -66,6 +66,31 @@
    "scripts": [
     "mare-nextstep-top.json"
    ]
+  },
+  {
+   "match": [
+    "**/Ships.luau",
+    "**/NavalBattle.luau",
+    "**/Bosses.luau",
+    "**/Combat.luau",
+    "**/AssetLoader.server.luau"
+   ],
+   "scripts": [
+    "mare-ship-gallery-1.json",
+    "mare-ship-gallery-2.json"
+   ]
+  },
+  {
+   "match": [
+    "**/FieldScene.luau",
+    "**/FieldMotion.luau",
+    "**/CommonMotion.luau",
+    "**/Pose.luau",
+    "**/ActionCombat.luau"
+   ],
+   "scripts": [
+    "mare-mob-check.json"
+   ]
   }
  ],
  "max": 3
