@@ -147,6 +147,8 @@ test('강화 모델 사진 검토: 개별 답과 증빙 해시 요구, 일괄 �
     ' report={"decision":"NUMERIC_CANDIDATE_ONLY","selected":h,"sourceSha256":s,"reviewEvidence":e}; proof={"sourceSha256":h,"originalFiles":[{"sha256":s}],"visualComparison":{"candidateSha256":h,"sourceSha256":s,"status":"NUMERIC_CANDIDATE_ONLY","reviewEvidence":e}}\n'+
     ' pathlib.Path(str(p)+".quality.json").write_text(json.dumps(report)); pathlib.Path(str(p)+".license.json").write_text(json.dumps(proof)); args=[str(folder)]; answers=sum([["--answer","compare_"+v["view"]+"=예"] for v in e["views"]],[]); before=(folder/"REVIEW.md").read_bytes()\n'+
     ' assert a.main(args+["--all-yes"])==1; assert a.main(args+answers[:-2])==1; assert (folder/"REVIEW.md").read_bytes()==before; assert a.main(args+answers)==0; assert (folder/"REVIEW.md").read_text().count("✅ 예")==12\n'+
-    ' photo=folder/e["views"][0]["file"]; photo.write_bytes(b"tampered"); assert a.main(args+answers)==1\n'],{encoding:'utf8'});
+    ' approved=(folder/"REVIEW.md").read_bytes(); assert a.main(args+["--check-approved"])==0; assert (folder/"REVIEW.md").read_bytes()==approved; assert a.main(args+["--check-approved","--all-yes"])==1\n'+
+    ' (folder/"REVIEW.md").write_bytes(before); assert a.main(args+["--check-approved"])==1; (folder/"REVIEW.md").write_bytes(approved.replace("✅ 예".encode(),"❌ 아니오".encode(),1)); assert a.main(args+["--check-approved"])==1; (folder/"REVIEW.md").write_bytes(approved)\n'+
+    ' photo=folder/e["views"][0]["file"]; photo.write_bytes(b"tampered"); assert a.main(args+answers)==1; assert a.main(args+["--check-approved"])==1; assert (folder/"REVIEW.md").read_bytes()==approved\n'],{encoding:'utf8'});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
