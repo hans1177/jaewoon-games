@@ -1,0 +1,1155 @@
+[
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 1/3 model-audit'"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+1,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_relics',1,'models', {'Relics'}, 400) end) return if ok then r else 'PAGE models_relics error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_relics',2)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_relics',3)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_relics',4)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_relics',5)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_relics',6)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_relics',7)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_relics',8)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_relics',9)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_relics',10)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_relics',11)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_relics',12)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',1,'models', {'Cargo'}, 400) end) return if ok then r else 'PAGE models_cargo error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',2)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',3)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',4)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',5)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',6)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',7)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',8)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',9)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',10)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',11)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',12)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',13)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',14)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',15)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',16)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',17)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',18)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',19)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',20)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',21)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',22)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',23)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',24)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',25)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',26)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',27)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',28)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',29)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',30)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',31)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',32)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',33)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',34)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',35)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_cargo',36)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',1,'models', {'Naval'}, 400) end) return if ok then r else 'PAGE models_naval error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',2)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',3)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',4)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',5)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',6)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',7)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',8)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',9)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',10)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',11)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',12)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',13)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',14)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',15)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',16)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',17)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',18)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',19)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',20)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',21)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',22)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',23)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',24)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',25)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',26)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',27)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',28)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',29)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',30)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',31)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',32)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',33)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',34)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',35)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',36)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',37)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',38)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',39)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_naval',40)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_animals',1,'models', {'Animals'}, 400) end) return if ok then r else 'PAGE models_animals error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_animals',2)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_animals',3)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_animals',4)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_animals',5)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_animals',6)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_animals',7)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('models_animals',8)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','ResetUI') for i=1,12 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return 'RESET '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 2/3 resident-life'"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+1,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local ok,err=pcall(function() local PS=require(RS.Shared.PortScene) PS.build({portId='london',portName='london',level=3,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'BUILD london '..tostring(ok)..' '..tostring(err)"
+ },
+ {
+  "type": "wait",
+  "ms": 8000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local ok,err=pcall(function() local PS=require(RS.Shared.PortScene) PS.build({portId='london',portName='london',level=3,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'BUILD london '..tostring(ok)..' '..tostring(err)"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'LIFE noscene' end f:SetAttribute('ResidentBubblesAll',true) local out={} local n=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then n+=1 if n<=12 then table.insert(out,string.format('%s/%s/%s/%s/%s',tostring(d:GetAttribute('ResidentName')),tostring(d:GetAttribute('Job')),tostring(d:GetAttribute('ResidentTraits')),tostring(d:GetAttribute('DailyRoutine')),tostring(d:GetAttribute('Activity')))) end end end local b=0 for _,d in ipairs(f:GetDescendants()) do if d.Name=='ResidentBubble' and d.Enabled then b+=1 end end return 'LIFE n='..n..' bubbles='..b..' clock='..string.format('%.1f',game:GetService('Lighting').ClockTime)..' | '..table.concat(out,' ; ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'OVER'"
+ },
+ {
+  "type": "wait",
+  "ms": 1000
+ },
+ {
+  "type": "capture",
+  "name": "life_london_over",
+  "expect": "마을 전경에 주민이 흩어져 각자 일을 하고, 말풍선이 겹쳐 화면을 덮지 않는다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[1] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "life_london_close1",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "life_london_close2",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[3] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "life_london_close3",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[4] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "life_london_close4",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[5] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "life_london_close5",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 45000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'LIFE noscene' end f:SetAttribute('ResidentBubblesAll',true) local out={} local n=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then n+=1 if n<=12 then table.insert(out,string.format('%s/%s/%s/%s/%s',tostring(d:GetAttribute('ResidentName')),tostring(d:GetAttribute('Job')),tostring(d:GetAttribute('ResidentTraits')),tostring(d:GetAttribute('DailyRoutine')),tostring(d:GetAttribute('Activity')))) end end end local b=0 for _,d in ipairs(f:GetDescendants()) do if d.Name=='ResidentBubble' and d.Enabled then b+=1 end end return 'LIFE n='..n..' bubbles='..b..' clock='..string.format('%.1f',game:GetService('Lighting').ClockTime)..' | '..table.concat(out,' ; ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'OVER'"
+ },
+ {
+  "type": "wait",
+  "ms": 1000
+ },
+ {
+  "type": "capture",
+  "name": "life_london_later",
+  "expect": "마을 전경에 주민이 흩어져 각자 일을 하고, 말풍선이 겹쳐 화면을 덮지 않는다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[1] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "life_london_later1",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "life_london_later2",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[3] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "life_london_later3",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local ok,err=pcall(function() local PS=require(RS.Shared.PortScene) PS.build({portId='nagasaki',portName='nagasaki',level=3,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'BUILD nagasaki '..tostring(ok)..' '..tostring(err)"
+ },
+ {
+  "type": "wait",
+  "ms": 7000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'LIFE noscene' end f:SetAttribute('ResidentBubblesAll',true) local out={} local n=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then n+=1 if n<=12 then table.insert(out,string.format('%s/%s/%s/%s/%s',tostring(d:GetAttribute('ResidentName')),tostring(d:GetAttribute('Job')),tostring(d:GetAttribute('ResidentTraits')),tostring(d:GetAttribute('DailyRoutine')),tostring(d:GetAttribute('Activity')))) end end end local b=0 for _,d in ipairs(f:GetDescendants()) do if d.Name=='ResidentBubble' and d.Enabled then b+=1 end end return 'LIFE n='..n..' bubbles='..b..' clock='..string.format('%.1f',game:GetService('Lighting').ClockTime)..' | '..table.concat(out,' ; ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'OVER'"
+ },
+ {
+  "type": "wait",
+  "ms": 1000
+ },
+ {
+  "type": "capture",
+  "name": "life_nagasaki_over",
+  "expect": "마을 전경에 주민이 흩어져 각자 일을 하고, 말풍선이 겹쳐 화면을 덮지 않는다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[1] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "life_nagasaki_close1",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "life_nagasaki_close2",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[3] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "life_nagasaki_close3",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','ResetUI') for i=1,12 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return 'RESET '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 3/3 ship-gallery-1'"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) pcall(function() RS:UnbindFromRenderStep('FcCam') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+2,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local t=os.clock() while not RS:GetAttribute('MareAssetsSettled') and os.clock()-t<40 do task.wait(1) end local g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Naval') local n=0 for _,m in ipairs(g and g:GetChildren() or {}) do if string.sub(m.Name,-3)=='-v5' then n+=1 end end return 'ASSETS settled='..tostring(RS:GetAttribute('MareAssetsSettled'))..' navalV5='..n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',1,'ships', 60) end) return if ok then r else 'PAGE ships error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',2)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',3)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',4)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',5)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',6)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',7)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',8)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',9)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',10)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',11)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',12)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',13)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',14)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',15)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',16)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',17)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',18)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('astheria_flagship-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_astheria_flagship",
+  "expect": "'astheria_flagship' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('atlantic_brigantine-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_atlantic_brigantine",
+  "expect": "'atlantic_brigantine' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('atlantis_carrier-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_atlantis_carrier",
+  "expect": "'atlantis_carrier' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('baghlah-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_baghlah",
+  "expect": "'baghlah' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('bermuda_sloop-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_bermuda_sloop",
+  "expect": "'bermuda_sloop' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('caravel-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_caravel",
+  "expect": "'caravel' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('carrack-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_carrack",
+  "expect": "'carrack' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('chesapeake_schooner-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_chesapeake_schooner",
+  "expect": "'chesapeake_schooner' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('chola_warship-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_chola_warship",
+  "expect": "'chola_warship' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('cog-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_cog",
+  "expect": "'cog' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('coracora-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_coracora",
+  "expect": "'coracora' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('dhow-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_dhow",
+  "expect": "'dhow' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('flying_dutchman-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_flying_dutchman",
+  "expect": "'flying_dutchman' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('galleon-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_galleon",
+  "expect": "'galleon' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('geobukseon-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_geobukseon",
+  "expect": "'geobukseon' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('javanese_jong-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_javanese_jong",
+  "expect": "'javanese_jong' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('kobaya-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_kobaya",
+  "expect": "'kobaya' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('lemuria_scout-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_lemuria_scout",
+  "expect": "'lemuria_scout' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local s=workspace:FindFirstChild('MareShipStage') if s then s:Destroy() end workspace:SetAttribute('ShotCF',nil) return 'stage cleared'"
+ }
+]
