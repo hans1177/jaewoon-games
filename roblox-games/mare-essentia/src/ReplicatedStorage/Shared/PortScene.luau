@@ -2340,19 +2340,61 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 	-- 경제 지표 연출: 실업자는 광장 가장자리에서 서성이고, 호황엔 짐꾼이 오가며 장터가 커진다.
 	-- 부흥 사건은 눈에 띄는 상징물(문화=조각상·깃발, 학술=오벨리스크, 박람회=천막 장터, 해양=항구 깃발)을 세운다.
 	do
+		-- [경제 주민 개별 갱신] 실업자·하역꾼은 고정 슬롯으로 보존한다.
+		-- 실제 수치가 달라져도 기존 주민/마을/카메라를 다시 만들지 않는다.
+		local slots = { idle = {}, busy = {} }
+		local lastSettled
+		info.refreshEconomyResidents = function(nextIndex, nextUnemployment)
+			local idx = nextIndex or 100
+			local unemp = nextUnemployment or 12
+			local idle = math.min(5, math.floor(math.clamp(unemp - 8, 0, 24) / 4))
+			local busy = math.min(4, math.floor(math.clamp(idx - 105, 0, 80) / 20))
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			for _, group in { "idle", "busy" } do
+				local list = slots[group]
+				local count = if group == "idle" then idle else busy
+				for i = #list, count + 1, -1 do
+					local entry = list[i]
+					if entry then
+						local index = table.find(walkers, entry)
+						if index then table.remove(walkers, index) end
+						if entry.model.Parent then entry.model:Destroy() end
+					end
+					list[i] = nil
+				end
+				for i = 1, count do
+					-- 자산 미입고로 생성되지 않은 슬롯만 입고 완료 시 한 번 재시도한다.
+					-- 장애물 검사에서 제외된 주민은 매 동기화마다 생성하지 않는다.
+					if list[i] == nil or (list[i] == false and settled and lastSettled == false) then
+						local before = #walkers
+						if group == "idle" then
+							local z = if i % 2 == 0 then 15 else -15
+							local at = Vector3.new(-14 - i * 3.5, 0, z)
+							stay(at, Vector3.new(-26, 0, 0), "talk", { role = "Rogue", hat = i % 2 == 0, age = "elder" })
+						else
+							local pz = if i % 2 == 0 then 10 + i else -10 - i
+							path(Vector3.new(14, 0, pz), Vector3.new(-40, 0, pz), "carry", 1.6, { role = "Barbarian", hat = false })
+						end
+						local entry = if #walkers > before then walkers[#walkers] else false
+						list[i] = entry
+						if entry and info.auditResidents then
+							local ok, err = info.auditResidents({ entry })
+							if not ok then
+								table.remove(walkers, #walkers)
+								if entry.model.Parent then entry.model:Destroy() end
+								list[i] = nil
+								error(err)
+							end
+						end
+					end
+				end
+			end
+			lastSettled = settled
+			folder:SetAttribute("PortEconomyIdleSlots", idle)
+			folder:SetAttribute("PortEconomyBusySlots", busy)
+		end
 		local idx = info.econIndex or 100
-		local unemp = info.unemployment or 12
-		local idle = math.min(5, math.floor(math.clamp(unemp - 8, 0, 24) / 4))
-		for i = 1, idle do
-			local z = if i % 2 == 0 then 15 else -15
-			local at = Vector3.new(-14 - i * 3.5, 0, z)
-			stay(at, Vector3.new(-26, 0, 0), "talk", { role = "Rogue", hat = i % 2 == 0, age = "elder" })
-		end
-		local busy = math.min(4, math.floor(math.clamp(idx - 105, 0, 80) / 20))
-		for i = 1, busy do
-			local pz = if i % 2 == 0 then 10 + i else -10 - i
-			path(Vector3.new(14, 0, pz), Vector3.new(-40, 0, pz), "carry", 1.6, { role = "Barbarian", hat = false })
-		end
+		info.refreshEconomyResidents(idx, info.unemployment)
 		if idx >= 130 then
 			for k = 1, 2 do
 				importedModel(folder, "Town", if k == 1 then "stall-red" else "stall-green", Vector3.new(-18 - k * 9, 0, 13), 7, false)
@@ -9906,6 +9948,7 @@ function PortScene.build(info, onFacility)
 	folder:SetAttribute("PortNationAudit", if nationOk then "PASS" else "FAIL:" .. tostring(nationError))
 	-- [마을 주민·건축물 간섭] 완성된 마을에서 초기 위치와 실제 이동 궤적을 확인한다.
 	-- 이동형·고정형·일과형 모두 생성 직후 한 번만 검사한다(프레임별 공간 질의 금지).
+	info.auditResidents = function(candidates)
 	local routeOk, routeError = pcall(function()
 		local params = OverlapParams.new()
 		params.FilterType = Enum.RaycastFilterType.Include
@@ -9945,6 +9988,14 @@ function PortScene.build(info, onFacility)
 		local relocated, stopped, inspected, shortened = 0, 0, 0, 0
 		-- [주민끼리 겹침 방지] 제자리 주민은 서로 2.4스터드 안에 서지 않는다(한 몸에 두 사람 겹침 방지).
 		local claimed = {}
+		if candidates then
+			for _, existing in walkers do
+				if not table.find(candidates, existing) and existing.model.Parent
+					and existing.mode == "stay" then
+					table.insert(claimed, existing.base.Position)
+				end
+			end
+		end
 		local function crowded(pos)
 			for _, other in claimed do
 				local d = other - pos
@@ -9952,7 +10003,7 @@ function PortScene.build(info, onFacility)
 			end
 			return false
 		end
-		for _, walker in walkers do
+		for _, walker in candidates or walkers do
 			if not walker.model.Parent or walker.mode == "sparring" or walker.mode == "animal" then
 				continue
 			end
@@ -10096,14 +10147,23 @@ function PortScene.build(info, onFacility)
 				stopped += 1
 			end
 		end
-		folder:SetAttribute("NpcRouteChecked", inspected)
-		folder:SetAttribute("NpcRouteRelocated", relocated)
-		folder:SetAttribute("NpcRouteBlocked", stopped)
-		folder:SetAttribute("NpcRouteShortened", shortened)
+		if candidates then
+			folder:SetAttribute("NpcPartialRouteChecked", inspected)
+			folder:SetAttribute("NpcPartialRouteBlocked", stopped)
+		else
+			folder:SetAttribute("NpcRouteChecked", inspected)
+			folder:SetAttribute("NpcRouteRelocated", relocated)
+			folder:SetAttribute("NpcRouteBlocked", stopped)
+			folder:SetAttribute("NpcRouteShortened", shortened)
+		end
 	end)
-	-- [진단] 질의가 실패하면 성공으로 간주하지 않고 스튜디오에서 확인할 수 있게 보존한다.
-	folder:SetAttribute("NpcRouteAudit", if routeOk then "PASS" else "FAIL")
-	if not routeOk then folder:SetAttribute("NpcRouteFailure", tostring(routeError)) end
+	-- [진단] 초기 검사와 개별 주민 검사의 증거를 구별한다.
+	local auditKey = if candidates then "NpcPartialRouteAudit" else "NpcRouteAudit"
+	folder:SetAttribute(auditKey, if routeOk then "PASS" else "FAIL")
+	folder:SetAttribute(if candidates then "NpcPartialRouteFailure" else "NpcRouteFailure", if routeOk then nil else tostring(routeError))
+	return routeOk, routeError
+	end
+	info.auditResidents()
 
 	-- [주민 직업 실물 장비] People·Cargo·Relics 등록 경로 그대로 활용하며 최종 인입 시 누락 부착만 재검사한다.
 	do
@@ -10362,6 +10422,7 @@ function PortScene.build(info, onFacility)
 	end)
 
 	local controls = { setDay = updateWeather, refreshConstruction = info.refreshConstruction, refreshCelebration = info.refreshCelebration }
+	controls.refreshEconomyResidents = info.refreshEconomyResidents
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
