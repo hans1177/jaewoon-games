@@ -1048,7 +1048,7 @@ end
 local villageSessions={}
 local villageInteractionCooldown={}
 -- 기존 단서 비트(0~5)는 보존하고 전투 완료에 6번 비트를 사용한다.
-local villageCenter=Vector3.new(0,3,-111)
+local villageCenter=Vector3.new(-182,3,-174)
 local function villageNear(player,position,radius)
   if player.Parent~=Players or player:GetAttribute("ProfileReady")~=true then return false end
   local character=player.Character
@@ -1458,6 +1458,9 @@ local function createMeadowVillage()
   local nativeVillageReady=table.find(studioBuildingAtoms,"WALL_SOLID")~=nil
     and table.find(studioBuildingAtoms,"DOOR_SINGLE")~=nil
     and table.find(studioBuildingAtoms,"ROOF_GABLE")~=nil
+  for _,key in ipairs(houseKeys) do
+    if typeof(NativeCreatureAssets[key])~="number" or NativeCreatureAssets[key]<1 then nativeVillageReady=false;break end
+  end
   if not nativeVillageReady then
     gameWorld:SetAttribute("MeadowVillageReady",false)
     gameWorld:SetAttribute("MushroomVillagesReady",0)
@@ -1605,7 +1608,280 @@ local function createMeadowVillage()
     end)
     if placed==expected and forgeReady and marketReady then townsReady+=1 end
   end
-  gameWorld:SetAttribute("MeadowVillageReady",townsReady==#mushroomVillages)
+  local board=worldAsset("villageWall",Vector3.new(-182,3,-162),5.2)
+  if board then
+    board.Name="Meadow_Village_ContractBoard"
+    board:SetAttribute("MeadowVillageScenery",true)
+    board:PivotTo(board:GetPivot()*CFrame.Angles(0,math.pi*.5,0))
+    local mesh=board:FindFirstChildWhichIsA("MeshPart",true)
+    if mesh then
+      mesh.Color=Color3.fromRGB(113,80,54)
+      mesh.Material=Enum.Material.Wood
+      mesh.CanCollide=true
+      -- [화면 터치] 원본 메시의 CanQuery=false를 게시판에서만 켠다.
+      mesh.CanQuery=true
+    end
+
+    -- [게시판 지붕] 기존 Kenney 박공지붕 끝판을 판자 위에 얹는다.
+    local canopy=worldAsset("villageRoofEnd",Vector3.new(-182,3,-162),2.6,4.35)
+    if canopy then
+      canopy.Name="Meadow_Village_ContractBoardRoof"
+      canopy:SetAttribute("MeadowVillageScenery",true)
+      canopy:PivotTo(canopy:GetPivot()*CFrame.Angles(0,math.pi*.5,0))
+      for _,roofMesh in ipairs(canopy:GetDescendants()) do
+        if roofMesh:IsA("MeshPart") then
+          roofMesh.Color=Color3.fromRGB(104,79,62)
+          roofMesh.Material=Enum.Material.Slate
+          roofMesh.CanCollide=false
+        end
+      end
+    end
+
+    local promptReady=villagePrompt(board,"초원 마을 의뢰 접수소","의뢰 살펴보기",villageBoardDialogue)
+    if mesh and promptReady then
+      -- [모바일/PC] 게시판 탭 및 근처 버튼으로 원래 서버 의뢰 화면을 연다.
+      local prompt=mesh:FindFirstChild("MeadowVillageInteraction")
+      if prompt then
+        prompt.HoldDuration=0
+        prompt.MaxActivationDistance=18
+        prompt.RequiresLineOfSight=false
+        prompt.ClickablePrompt=true
+      end
+      local click=Instance.new("ClickDetector")
+      click.Name="MeadowVillageBoardClick"
+      click.MaxActivationDistance=18
+      click.Parent=mesh
+      click.MouseClick:Connect(function(player)
+        if villageNear(player,mesh.Position,18) then
+          villageBoardDialogue(player,mesh.Position)
+        end
+      end)
+      board:SetAttribute("MeadowVillageClickable",true)
+    end
+    if mesh then
+      -- [의뢰 공고] 목재 게시판 앞의 실제 의뢰서 세 장. 게임 경제·퀘스트는 그대로.
+      -- 3D 구조물은 CC0 원본만 사용하고 종이는 화면 UI로 표시한다.
+      local notices=Instance.new("BillboardGui")
+      notices.Name="MeadowVillageNoticePapers"
+      notices.Adornee=mesh
+      notices.Size=UDim2.fromOffset(206,118)
+      notices.StudsOffsetWorldSpace=Vector3.new(0,.45,0)
+      notices.MaxDistance=30
+      notices.AlwaysOnTop=false
+      notices.Parent=mesh
+      local backing=Instance.new("Frame")
+      backing.Name="WoodenNoticeSurface"
+      backing.Size=UDim2.fromScale(1,1)
+      backing.BorderSizePixel=0
+      backing.BackgroundColor3=Color3.fromRGB(75,52,34)
+      backing.Parent=notices
+      local heading=Instance.new("TextLabel")
+      heading.Name="NoticeHeading"
+      heading.Size=UDim2.new(1,0,.26,0)
+      heading.Position=UDim2.fromScale(0,.02)
+      heading.BackgroundTransparency=1
+      heading.Text="마을 의뢰 공고"
+      heading.TextColor3=Color3.fromRGB(240,209,151)
+      heading.TextStrokeTransparency=.55
+      heading.Font=Enum.Font.GothamBold
+      heading.TextSize=18
+      heading.Parent=backing
+      for index,notice in ipairs({"실종된 약초","우물의 기이한 소리","길가의 부서진 수레"}) do
+        local paper=Instance.new("Frame")
+        paper.Name="ContractNotice_"..index
+        paper.Size=UDim2.fromScale(.28,.59)
+        paper.Position=UDim2.fromScale(.04+(index-1)*.32,.34)
+        paper.Rotation=(index-2)*3
+        paper.BorderSizePixel=0
+        paper.BackgroundColor3=Color3.fromRGB(229,209,166)
+        paper.Parent=backing
+        local note=Instance.new("TextLabel")
+        note.Size=UDim2.new(1,-8,1,-8)
+        note.Position=UDim2.fromOffset(4,4)
+        note.BackgroundTransparency=1
+        note.Text=notice
+        note.TextWrapped=true
+        note.TextColor3=Color3.fromRGB(73,54,36)
+        note.Font=Enum.Font.GothamBold
+        note.TextSize=12
+        note.Parent=paper
+      end
+      local sign=Instance.new("BillboardGui")
+      sign.Name="MeadowVillageBoardSign"
+      sign.Adornee=mesh
+      sign.Size=UDim2.fromOffset(172,28)
+      sign.StudsOffsetWorldSpace=Vector3.new(0,3.65,0)
+      sign.MaxDistance=46
+      sign.Parent=mesh
+      local title=Instance.new("TextLabel")
+      title.Size=UDim2.fromScale(1,1)
+      title.BackgroundTransparency=1
+      title.Font=Enum.Font.GothamBold
+      title.TextSize=14
+      title.TextStrokeTransparency=.28
+      title.TextColor3=Color3.fromRGB(251,222,164)
+      title.Text="초원 마을 의뢰 접수소"
+      title.Parent=sign
+    end
+  end
+  local villagers={
+    {id="Elder",name="촌장 나린",role="ELDER",location=Vector3.new(-194,5,-162),
+      skin=Color3.fromRGB(208,165,132),cloth=Color3.fromRGB(91,106,83),pants=Color3.fromRGB(72,65,54)},
+    -- [서쪽 골목] 약초상은 서쪽 숲길로 향하는 입구에, 동쪽 추적자는 동문 갈림길에 배치.
+    {id="Herbalist",name="약초상 미라",role="HERBALIST",location=Vector3.new(-170,5,-187),
+      skin=Color3.fromRGB(220,177,144),cloth=Color3.fromRGB(77,131,102),pants=Color3.fromRGB(100,82,69),
+      patrolOffsets={Vector3.new(-12,0,-4),Vector3.new(10,0,3),Vector3.zero}},
+    {id="Tracker",name="추적자 라온",role="TRACKER",location=Vector3.new(170,5,-162),
+      skin=Color3.fromRGB(191,147,114),cloth=Color3.fromRGB(115,87,65),pants=Color3.fromRGB(67,68,69),
+      patrolOffsets={Vector3.new(13,0,-3),Vector3.new(-9,0,4),Vector3.zero}},
+    -- [마을 남쪽 중심로] 경비병은 남쪽 주거/농경 구역 진입부를 순찰한다.
+    {id="Guard",name="경비병 아린",role="GUARD",location=Vector3.new(194,5,-187),
+      skin=Color3.fromRGB(201,157,126),cloth=Color3.fromRGB(95,103,123),pants=Color3.fromRGB(62,70,81),
+      patrolOffsets={Vector3.new(6,0,-15),Vector3.new(-8,0,6),Vector3.zero}},
+  }
+  -- [마을 사람들] 퀘스트와 무관한 생활 NPC. 말을 걸 때마다 다른 대사가 돌아가며 나오고
+  -- 렌스기사단·카인 이야기와 마을 사건의 소문을 흘린다. 보상·진행도·저장에는 영향이 없다.
+  local ambientLines={
+    Innkeeper={"여관주인 돌라",{
+      "어서 와. 오늘 밤 묵을 거면 방이 있어. 요즘은 손님이 통 없지만.",
+      "저 기사단 깃발을 알아보는 손님이 가끔 와. 다들 말없이 한참 보다 가더라.",
+      "밤마다 우물 쪽에서 박쥐 소리가 들린다던데, 경비병 아린이 잘 알 거야."}},
+    Smith={"대장장이 브란",{
+      "검이 무뎌졌으면 가져와. 기억은 못 벼려도 칼날은 벼릴 수 있지.",
+      "숲 늑대 털이 대장간 앞까지 날려 와. 서쪽 길은 조심해.",
+      "렌스기사단 문장이 새겨진 칼자루를 여러 번 고쳤어. 누구 것인지는 기억이 안 나."}},
+    Farmer={"농부 하르",{
+      "올해는 곡식 자루가 자꾸 사라져. 수레가 습격당한 뒤로는 더 그래.",
+      "동쪽 숲에서 밤마다 날개 소리가 나. 가축이 겁먹었어.",
+      "촌장 나린은 우리 모두에게 일을 나눠 줘. 기억을 잃어도 하루는 계속되니까."}},
+    Baker={"제빵사 펠",{
+      "갓 구운 빵이야. 배고프면 마을 광장 근처에서 약초도 구할 수 있어.",
+      "길 잃은 사람들이 이 마을로 흘러와. 너처럼 이름밖에 기억 못 하는 사람도 있지.",
+      "약초상 미라가 열병 걸린 아이 얘기를 했어. 그 약초가 사라졌다더라."}},
+    Child={"아이 토리",{
+      "깃발 있는 아저씨 알아! 아니, 그냥 낡은 깃발이야.",
+      "촌장님이 그러는데 숲에는 이름 없는 기사들이 아직 있대.",
+      "우물 근처에서 이상한 불빛 봤어. 비밀이야!"}},
+    Keeper={"창고지기 마르",{
+      "곡물 창고는 내가 지켜. 도적단 표식이 수레 근처에 떨어져 있었어.",
+      "서쪽 초원 늑대가 길목을 막고 있어. 보급이 끊긴 지 며칠째야.",
+      "렌스, 닉, 미나... 그 이름들, 어디서 들어본 것 같은데."}},
+  }
+  local ambientSpecs={
+    {id="Innkeeper",name="여관주인 돌라",role="AMBIENT",location=Vector3.new(182,5,-150),
+      skin=Color3.fromRGB(214,171,138),cloth=Color3.fromRGB(139,84,62),pants=Color3.fromRGB(74,60,52),
+      patrolOffsets={Vector3.new(-6,0,3),Vector3.new(5,0,-4),Vector3.zero}},
+    {id="Smith",name="대장장이 브란",role="AMBIENT",location=Vector3.new(-194,5,-179),
+      skin=Color3.fromRGB(186,142,112),cloth=Color3.fromRGB(78,78,86),pants=Color3.fromRGB(60,56,52),
+      patrolOffsets={Vector3.new(5,0,6),Vector3.new(-4,0,-5),Vector3.zero}},
+    {id="Farmer",name="농부 하르",role="AMBIENT",location=Vector3.new(170,5,186),
+      skin=Color3.fromRGB(205,160,126),cloth=Color3.fromRGB(150,126,84),pants=Color3.fromRGB(88,72,56),
+      patrolOffsets={Vector3.new(8,0,-6),Vector3.new(-6,0,5),Vector3.zero}},
+    {id="Baker",name="제빵사 펠",role="AMBIENT",location=Vector3.new(194,5,186),
+      skin=Color3.fromRGB(224,182,150),cloth=Color3.fromRGB(226,214,190),pants=Color3.fromRGB(96,80,66),
+      patrolOffsets={Vector3.new(-5,0,5),Vector3.new(6,0,-3),Vector3.zero}},
+    {id="Child",name="아이 토리",role="AMBIENT",location=Vector3.new(-170,5,186),
+      skin=Color3.fromRGB(226,184,152),cloth=Color3.fromRGB(88,128,160),pants=Color3.fromRGB(90,80,70),
+      patrolOffsets={Vector3.new(10,0,8),Vector3.new(-10,0,4),Vector3.new(0,0,-9),Vector3.zero}},
+    {id="Keeper",name="창고지기 마르",role="AMBIENT",location=Vector3.new(-194,5,186),
+      skin=Color3.fromRGB(196,152,120),cloth=Color3.fromRGB(104,96,72),pants=Color3.fromRGB(70,64,56),
+      patrolOffsets={Vector3.new(6,0,5),Vector3.new(-5,0,-4),Vector3.zero}},
+  }
+  local ambientTalk={}
+  for _,spec in ipairs(ambientSpecs) do
+    -- 지형 높이에 맞춰 발을 땅에 붙인다(앵커 NPC가 떠 있거나 묻히지 않게).
+    local rp=RaycastParams.new()
+    rp.FilterType=Enum.RaycastFilterType.Include
+    rp.FilterDescendantsInstances={meadowTerrain}
+    local hit=workspace:Raycast(Vector3.new(spec.location.X,80,spec.location.Z),Vector3.new(0,-160,0),rp)
+    if hit then spec.location=Vector3.new(spec.location.X,hit.Position.Y+3.1,spec.location.Z) end
+    villagers[#villagers+1]=spec
+  end
+  local readyCount=0
+  for _,spec in ipairs(villagers) do
+    local npc=villageNativeNpc(spec)
+    if npc then
+      local callback=spec.id=="Smith" and function(player)
+          local row=ambientLines.Smith
+          local n=((ambientTalk[player] or {}).Smith or 0)%#row[2]+1
+          ambientTalk[player]=ambientTalk[player] or {}
+          ambientTalk[player].Smith=n
+          local xp=readNumber(player,"SmithXp",0)
+          local level=Config.SmithLevel(xp)
+          local nextNeed=Config.SmithThresholds[level+1]
+          smithSessions[player]=os.clock()+60
+          local options={
+            {label="대장 훈련 ("..(40*level).." 코인)",action="smith:train"},
+            {label="대장 기술·작업대 안내",action="smith:info"},
+            {label="기본 장비 구매",action="shop:open:village"},
+          }
+          villageDialogue(player,row[1],row[2][n].."\n\n대장 Lv"..level.." · 경험치 "..xp..(nextNeed and ("/"..nextNeed) or " (최고)"),options)
+        end
+        or spec.role=="AMBIENT" and function(player)
+          local row=ambientLines[spec.id]
+          local n=((ambientTalk[player] or {})[spec.id] or 0)%#row[2]+1
+          ambientTalk[player]=ambientTalk[player] or {}
+          ambientTalk[player][spec.id]=n
+          villageDialogue(player,row[1],row[2][n])
+        end
+        or spec.role=="ELDER" and villageBoardDialogue
+        or spec.role=="HERBALIST" and function(player) villageInvestigate(player,1,spec.name) end
+        or spec.role=="TRACKER" and function(player) villageInvestigate(player,2,spec.name) end
+        or function(player) villageInvestigate(player,3,spec.name) end
+      if villagePrompt(npc,spec.name,"대화하기",callback) then readyCount+=1 end
+    end
+    task.wait(.1)
+  end
+  -- [위치별 사건 단서] 각 사건에 실제 조사 지점 1곳만 둔다.
+  local evidenceCount=0
+  for contractIndex,contract in ipairs(Config.VillageContracts) do
+    for sceneIndex,site in ipairs(contract.Sites) do
+      local scenePosition=Vector3.new(site[1],3,site[2])
+      -- [현장별 실물 단서] 약초 꾸러미=원본 가죽 주머니, 우물 봉인석=원본 석벽,
+      -- 수레 습격=원본 나무 수레. 등록/로딩 실패 시 기존 승인된 유적 메시로만 복구한다.
+      local clueAsset=contractIndex==1 and "item_pouch"
+        or contractIndex==2 and ((NativeCreatureAssets.villageRuinWall or 0)>0 and "villageRuinWall" or "ruin")
+        or "villageCart"
+      local model=worldAsset(clueAsset,scenePosition,contractIndex==3 and 5.2 or 3.8)
+      if not model then model=worldAsset("ruin",scenePosition,3.8) end
+      if model then
+        model.Name="Meadow_Village_Evidence_"..contractIndex.."_"..sceneIndex
+        model:SetAttribute("VillageContractIndex",contractIndex)
+        model:SetAttribute("VillageClueIndex",sceneIndex+3)
+        local title=({"찢긴 약초 포대","저주받은 우물","부서진 짐수레"})[contractIndex]
+        if villagePrompt(model,title,"현장 조사",function(player)
+          villageInvestigate(player,sceneIndex+3,title,contractIndex)
+        end) then evidenceCount+=1 end
+        local mesh=model:FindFirstChildWhichIsA("MeshPart",true)
+        if mesh then
+          local marker=Instance.new("BillboardGui")
+          marker.Name="MeadowVillageInvestigationMarker"
+          marker.Adornee=mesh
+          marker.Size=UDim2.fromOffset(130,34)
+          marker.StudsOffsetWorldSpace=Vector3.new(0,4.4,0)
+          marker.MaxDistance=35
+          marker.Parent=mesh
+          local caption=Instance.new("TextLabel")
+          caption.Size=UDim2.fromScale(1,1)
+          caption.BackgroundTransparency=1
+          caption.Font=Enum.Font.GothamBold
+          caption.TextSize=13
+          caption.TextStrokeTransparency=.45
+          caption.TextColor3=Color3.fromRGB(239,201,125)
+          caption.Text="조사할 흔적"
+          caption.Parent=marker
+        end
+      end
+      -- 조사 지점까지의 보행길은 위 villageRoadRoutes와 연결한다.
+      -- 우물에서 단서까지 무조건 직선으로 긋던 중복 길은 생성하지 않는다.
+      task.wait(.08)
+    end
+  end
+  -- 원본 CC0 메시 이외에 임시 건축 파츠를 생성하지 않는다.
+  gameWorld:SetAttribute("MeadowVillageEvidenceCount",evidenceCount)
+  gameWorld:SetAttribute("MeadowVillageNPCCount",readyCount)
+  gameWorld:SetAttribute("MeadowVillageBoardReady",board~=nil)
+  gameWorld:SetAttribute("MeadowVillageReady",townsReady==#mushroomVillages and readyCount>=4 and board~=nil and evidenceCount==3)
   gameWorld:SetAttribute("MushroomVillagesReady",townsReady)
 end
 task.defer(createMeadowVillage)
@@ -3283,7 +3559,7 @@ local function spawnEnemy(site, siteIndex)
   if #enemies >= MAX_ENEMIES and not site.studioGallery then return false end
   -- 마을과 주변 완충 구역은 모든 몬스터의 출현을 차단한다.
   if meadowVillageContains(site.position) then return false end
-  if not site.mushroomForest and math.abs(site.position.X)<348 and math.abs(site.position.Z)<348 then
+  if not site.mushroomForest and not site.questIndex and not site.questBoss and not (site.alpha and not site.bonusBoss) and math.abs(site.position.X)<348 and math.abs(site.position.Z)<348 then
     return false
   end
   local isBoss=site.id=="golem" and not site.neutral and not site.noBossSkills
