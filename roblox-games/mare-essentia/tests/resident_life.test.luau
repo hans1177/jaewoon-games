@@ -227,5 +227,32 @@ do
 	check("생일엔 축하 말", bday)
 end
 
+-- 자율 욕구 회복: 기존 장소 안에서 실제 욕구 회복과 모션 연결을 검사한다.
+do
+	local count = 0
+	for lvl = 1, 5 do
+		for s = 1, 20 do
+			local p = L.profile(s * 37 + 11, "merchant", "north", false, lvl)
+			p.hungerRate = 3
+			local rows = L.agenda(p, times, 0, 0)
+			local recovered = 0
+			for _, r in rows do
+				if r.routine == "recovery" then
+					recovered += 1
+					count += 1
+					check("회복은 기존 작업 장소에서만", (r.stop == "work" or r.stop == "market") and not r.from)
+					local key = string.sub(r.tag, 6)
+					local before = L.needs(p, rows, r.t0 - 0.0001)[key]
+					local after = L.needs(p, rows, r.t1 - 0.0001)[key]
+					check("욕구 회복량 반영", after > before, key)
+					check("회복 모션 연결", #L.kindsFor(r.routine, kinds, r) > 0)
+				end
+			end
+			check("자율 휴식 하루 3회 이하", recovered <= 3, recovered)
+		end
+	end
+	check("발전 단계 전반에서 자율 회복 발생", count >= 5, count)
+end
+
 print(string.format("주민 생활 테스트: 통과 %d, 실패 %d", passed, failed))
 if failed > 0 then error("주민 생활 테스트 실패") end
