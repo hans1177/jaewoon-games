@@ -182,6 +182,19 @@ test('강화 등록기: 실제 GLB와 승인 원본, 개별 답 증빙이 맞을
     ' def fixture_render(model,dest,*flags):\n'+
     '  paths=[pathlib.Path(dest)/("view_"+k+".png") for k in angles]; [((A if pathlib.Path(model)==parent else B).save(q)) for q in paths]; return {"views":[str(q) for q in paths]}\n'+
     ' with patch.object(v,"render",fixture_render): assert v.compare(parent,built,staged,True,game)==str(staged)\n'+
-    ' sf=pathlib.Path(str(staged)+".review"); assert "✅" not in (sf/"REVIEW.md").read_text(); assert a.main([str(sf)]+sum([["--answer","compare_"+k+"=예"] for k in angles],[]))==0; x=subprocess.run([sys.executable,str(script),str(game),"--refined-private-check",str(staged)],capture_output=True,text=True); assert x.returncode==0,x.stderr+x.stdout; assert built.read_bytes()==candidate and parent.read_bytes()==original\n'],{encoding:'utf8'});
+    ' sf=pathlib.Path(str(staged)+".review"); before=(sf/"REVIEW.md").read_bytes(); assert "✅" not in before.decode(); assert a.main([str(sf),"--check-evidence"])==0; assert a.main([str(sf),"--check-evidence","--all-yes"])==1; assert a.main([str(sf),"--check-approved"])==1; assert (sf/"REVIEW.md").read_bytes()==before; assert a.main([str(sf)]+sum([["--answer","compare_"+k+"=예"] for k in angles],[]))==0; x=subprocess.run([sys.executable,str(script),str(game),"--refined-private-check",str(staged)],capture_output=True,text=True); assert x.returncode==0,x.stderr+x.stdout; assert built.read_bytes()==candidate and parent.read_bytes()==original\n'],{encoding:'utf8'});
   assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+test('강화 자산 실제 시각 검수: 무료 로컬 사진별 답만 허용', () => {
+  const source=rd('tools/mare-essentia-upload-assets.mjs');
+  const mode=source.split('const refinedReviewArg =')[1].split('// [동물 원본 시각 관찰]')[0];
+  assert.ok(mode.includes("check('--check-evidence')"));
+  assert.ok(mode.includes('for (const row of evidence.views)'));
+  assert.ok(mode.includes('images:[bytes.toString(\'base64\')]'));
+  assert.ok(mode.includes('result.uncertain===false'));
+  assert.ok(mode.includes("hash(bytes)!==row.sha256"));
+  assert.ok(mode.includes("flag:'wx'"));
+  assert.doesNotMatch(mode,/askChain|buildProviders|--all-yes|https:\/\/apis\.roblox\.com/);
+  assert.equal(spawnSync('node',['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'}).status,0);
 });
