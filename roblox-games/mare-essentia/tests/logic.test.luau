@@ -2455,10 +2455,18 @@ local function testSpecialties()
 	local newState: any = newState
 -- 전문 분야와 동료 ---------------------------------------------------
 do
-	-- [학문 연결] 15개 전문 분야와 동료 49명이 기존 학문에 연결되며, 6개 선박 직책은 유지된다.
+	-- [학문 연결] 기존 동료 49명과 신규 국가 동료 3명, 전문 분야 15개와 선박 직책 6개를 검증한다.
 	local Sp = D.Specialties
 	check("학문 연결: 전문 분야 15개", #Sp.Specialties == 15)
-	check("학문 연결: 기존 동료 49명", #Sp.Companions == 49)
+	check("학문 연결: 기존 동료 49명과 신규 3명", #Sp.Companions == 52)
+	local seenCompanions: { [string]: boolean } = {}
+	for _, c in Sp.Companions do
+		check("학문 연결: 동료 ID 중복 없음 " .. c.id, not seenCompanions[c.id] and Sp.CompanionById[c.id] == c)
+		seenCompanions[c.id] = true
+	end
+	for _, id in { "c_merian", "c_halley", "c_leeuwenhoek", "c_linnaeus", "c_boyle", "c_newton", "c_huygens", "c_harrison", "c_banks", "c_lind", "c_wren", "c_franklin", "c_galileo", "c_papin", "t_priest", "t_nun", "t_monk", "t_bhikkhuni", "t_scribe", "t_pilgrim", "t_navigator", "t_gunner", "t_purser", "t_surgeon", "t_helmsman", "t_mate", "t_boatswain", "t_master_gunner", "h_england", "h_netherlands", "h_france", "h_ottoman", "h_swahili", "h_malabar", "h_japan", "h_new_spain", "h_portugal", "n_england", "n_netherlands", "n_france", "n_portugal", "n_ottoman", "n_swahili", "n_malabar", "n_japan", "n_china", "n_spain", "n_korea", "n_new_spain" } do
+		check("학문 연결: 기존 동료 보존 " .. id, seenCompanions[id] == true)
+	end
 	check("학문 연결: 기존 선박 직책 6개", #Sp.Stations == 6)
 	for _, sp in Sp.Specialties do
 		local good = type(sp.disciplines) == "table" and #sp.disciplines > 0
