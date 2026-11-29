@@ -85,6 +85,7 @@ return function(D, S)
 		local bonusHull = S.State.fleetHull(state)
 		local trait = def.trait or {}
 		local sup: any = S.Cardbook.navalSupport(state) -- 덱의 지식 카드가 자동으로 거드는 효과
+		local duty = S.Perk.navalDuty(state)
 		return {
 			name = if #state.fleet > 0 then string.format("우리 선단(%d척)", #state.fleet + 1) else "우리 배",
 			hull = state.ship.hull + bonusHull,
@@ -92,13 +93,14 @@ return function(D, S)
 			crew = state.ship.crew,
 			maxCrew = def.crew,
 			cannons = def.cannons + S.State.fleetCannons(state),
-			speed = def.speed * (1 + (trait.sail or 0)) + sup.speed,
+			speed = (def.speed * (1 + (trait.sail or 0)) + sup.speed) * (1 + duty.speed),
 			steam = def.steam,
 			fuel = if def.steam then (state.cargo.coal or 0) else 0,
 			-- [지역별 전투 특화] 서버가 계산한 포격·백병전 결과가 유일한 기준.
-			cannonMult = 1 + S.State.techSum(state, "cannonMult") + S.Perk.cannonBonus(state) + S.Shipyard.cannonMult(state) + 0.02 * (battleLv - 1) + sup.cannonMult + (trait.cannon or 0),
-			meleeMult = 1 + 0.03 * (battleLv - 1) + sup.meleeMult + (trait.melee or 0),
-			pumpReduction = S.State.techSum(state, "pumpReduction") + sup.pump,
+			cannonMult = 1 + S.State.techSum(state, "cannonMult") + S.Perk.cannonBonus(state) + S.Shipyard.cannonMult(state) + 0.02 * (battleLv - 1) + sup.cannonMult + (trait.cannon or 0) + duty.cannon,
+			meleeMult = 1 + 0.03 * (battleLv - 1) + sup.meleeMult + (trait.melee or 0) + duty.melee,
+			pumpReduction = S.State.techSum(state, "pumpReduction") + sup.pump + duty.pump,
+			duty = duty,
 			cardSupport = sup,
 			skills = skills,
 			level = battleLv,
@@ -147,6 +149,24 @@ return function(D, S)
 			table.insert(msgs, if captured then "밀수선 나포 성공! 기존 나포 전리품 보너스 적용" elseif pb.winner == "a" then "전투 승리, 그러나 밀수선 나포 실패: 접현 백병전이나 항복이 필요합니다" else "밀수선 나포 실패")
 		end
 		if pb.winner == "a" then
+			-- 승리 확정 후 서버의 실제 손실만 복구한다. 승패와 기존 보상은 바꾸지 않는다.
+			local duty = pb.duty
+			if duty then
+				for _, info in duty.entries do
+					local amount = 0
+					if info.field == "repair" then
+						amount = math.floor(math.max(0, pb.startHull - state.ship.hull) * info.rate)
+						state.ship.hull += amount
+					elseif info.field == "medic" then
+						amount = math.floor(math.max(0, pb.startCrew - state.ship.crew) * info.rate)
+						state.ship.crew += amount
+					end
+					if amount > 0 then
+						table.insert(msgs, string.format("%s · 패시브 %s +%d", D.Specialties.CompanionById[info.id].name, info.name, amount))
+					end
+				end
+				S.Perk.gainNavalDuty(state, duty.entries, msgs)
+			end
 			local coins = if pb.reason == "boarded" or pb.reason == "surrender"
 				then math.floor(reward.coins * 1.5)
 				else reward.coins
@@ -239,6 +259,7 @@ return function(D, S)
 			winner = result.winner, reason = result.reason, reward = D.Combat.pirateReward(enemyLv),
 			fleeChance = math.clamp(0.5 + (me.speed - enemy.speed) * 0.08, 0.15, 0.9),
 			startHull = state.ship.hull, startCrew = state.ship.crew, medic = me.cardSupport.medic,
+			duty = me.duty,
 			job = if wave then wave.job else nil,
 			fort = kind == "fort",
 			escort = if kind == "escort" then { hull = D.Combat.escortHull(result.rounds * 10) } else nil,
@@ -265,6 +286,11 @@ return function(D, S)
 		end
 		if wave and wave.captureRequired then
 			table.insert(msgs, "작전 목표: 은 보물선을 침몰시키지 말고 접현 백병전 또는 항복으로 나포하세요")
+		end
+		for _, info in me.duty.entries do
+			if info.field ~= "repair" and info.field ~= "medic" then
+				table.insert(msgs, string.format("%s · 해전 패시브 %s", D.Specialties.CompanionById[info.id].name, info.name))
+			end
 		end
 		if #me.cardSupport.lines > 0 then
 			table.insert(msgs, "카드 지원: " .. table.concat(me.cardSupport.lines, " · "))
