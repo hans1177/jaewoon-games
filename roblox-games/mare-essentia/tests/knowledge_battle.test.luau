@@ -1454,5 +1454,29 @@ do
 	check("연습전 승리 판정", S.Quest.progress(st, Q.intro_card_2) == 1)
 end
 
+-- 동료 직책 패시브: 정확한 직책, 숙련 경계, 상한, 기존 저장 호환.
+do
+	local st = S.State.new("england", 1700)
+	check("동료 없이 해전 패시브 없음", #S.Perk.navalDuty(st).entries == 0)
+	table.insert(st.companions, "c_halley")
+	st.stations.gunner = "c_halley"
+	check("추천 직책 불일치 비활성", #S.Perk.navalDuty(st).entries == 0)
+	st.stations.gunner = nil
+	st.stations.helm = "c_halley"
+	local duty = S.Perk.navalDuty(st)
+	check("적합 조타수 1단계", #duty.entries == 1 and duty.speed == 0.01)
+	st.companionDutyXp.c_halley = 4
+	S.Perk.gainNavalDuty(st, duty.entries, {})
+	check("직책 숙련 단계 성장", S.Perk.dutyInfo(st, "c_halley").level == 2)
+	st.companionDutyXp.c_halley = 50
+	S.Perk.gainNavalDuty(st, duty.entries, {})
+	check("직책 숙련 상한", st.companionDutyXp.c_halley == 50 and math.abs(S.Perk.navalDuty(st).speed - 0.03) < 0.00001)
+	local saved = S.State.serialize(st)
+	local restored = S.State.sanitize(saved)
+	check("동료 직책 숙련 저장 복원", restored.companionDutyXp.c_halley == 50)
+	saved.companionDutyXp = nil
+	check("기존 저장 직책 숙련 기본값", S.Perk.dutyInfo(S.State.sanitize(saved), "c_halley").level == 1)
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end
