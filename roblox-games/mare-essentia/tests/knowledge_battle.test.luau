@@ -1328,5 +1328,87 @@ do
 	check("기존 사략선 유지", Registry.handlers.Hunt(st, {}, ctx) and st.lastBattle.enemyKind == nil and st.lastBattle.sim.foe.speed == 7)
 end
 
+-- 밀수선 나포는 서버가 확정한 백병/항복 승리에서만 성공한다.
+do
+	for _, reason in { "boarded", "surrender", "sunk" } do
+		local st = S.State.new("england", 1700)
+		local ok = Registry.handlers.Hunt(st, { kind = "smuggler" }, ctx)
+		check("밀수선 나포 목표 시작 " .. reason, ok and st.lastBattle.capture == "pending")
+		local pb = st.pendingBattle
+		-- 정산 분기 단위 검사: 서버가 이미 판정한 전투 결과를 주입한다.
+		pb.winner, pb.reason = "a", reason
+		local resolved, msg = Registry.handlers.ResolveBattle(st, {}, ctx)
+		local captured = reason ~= "sunk"
+		check("밀수선 나포 결과 " .. reason, resolved and st.lastBattle.capture == (if captured then "captured" else "failed"))
+		check("밀수선 나포 안내 " .. reason, string.find(msg, if captured then "나포 성공" else "나포 실패", 1, true) ~= nil)
+		check("밀수선 중복 정산 차단 " .. reason, not Registry.handlers.ResolveBattle(st, {}, ctx))
+	end
+	local st = S.State.new("england", 1700)
+	Registry.handlers.Hunt(st, { kind = "smuggler" }, ctx)
+	local sim = st.pendingBattle.sim
+	local ok = Registry.handlers.NavalResult(st, { winner = "a", reason = "boarded", elapsed = 600, meHull = sim.me.hull, foeHull = 0, meCrew = sim.me.crew, foeCrew = sim.foe.crew })
+	check("침몰 보고의 임의 나포 사유 거부", ok and st.pendingBattle.reason == "sunk")
+end
+
+-- 상선 호위: 실제 보호 대상 내구는 서버가 동일 시간 규칙으로 계산한다.
+do
+	check("상선 호위: 보호 시간 규칙", D.Combat.escortHull(0) == 120 and D.Combat.escortHull(10) == 112 and D.Combat.escortHull(150) == 0)
+	for _, elapsed in { 60, 160 } do
+		local st = S.State.new("england", 1700)
+		check("상선 호위: 출격 " .. elapsed, Registry.handlers.Hunt(st, { kind = "escort" }, ctx))
+		local sim = st.pendingBattle.sim
+		check("상선 호위: 상선 별도 내구", st.lastBattle.escort.hull == 120 and D.Ships.Ships[st.lastBattle.escort.shipId] ~= nil)
+		local ok = Registry.handlers.NavalResult(st, { winner = "a", elapsed = elapsed, meHull = sim.me.hull, foeHull = 0, meCrew = sim.me.crew, foeCrew = sim.foe.crew, escortHull = 120 })
+		check("상선 호위: 서버 계산 " .. elapsed, ok and st.pendingBattle.escort.hull == D.Combat.escortHull(elapsed))
+		local wins = st.stats.battlesWon
+		Registry.handlers.ResolveBattle(st, {}, ctx)
+		local survived = elapsed < 150
+		check("상선 호위: 보호 성공 조건 " .. elapsed, st.lastBattle.escort.status == (if survived then "saved" else "failed") and st.stats.battlesWon == wins + (if survived then 1 else 0))
+		check("상선 호위: 재정산 차단 " .. elapsed, not Registry.handlers.ResolveBattle(st, {}, ctx))
+	end
+end
+
+-- 해안 요새는 기존 서버 전투에서 포격만 허용한다.
+do
+	for _, board in { false, true } do
+		local st = S.State.new("england", 1700)
+		check("요새 포격 출격", Registry.handlers.Hunt(st, { kind = "fort" }, ctx))
+		local sim = st.pendingBattle.sim
+		check("요새 고정 포대", st.lastBattle.enemyKind == "fort" and sim.foe.speed == 0 and st.pendingBattle.fort)
+		local report = { winner = "a", elapsed = 600, meHull = sim.me.hull, foeHull = 0, meCrew = sim.me.crew, foeCrew = sim.foe.crew }
+		if board then report.board = { seed = 123, meCrew = sim.me.crew, foeCrew = sim.foe.crew } end
+		local ok = Registry.handlers.NavalResult(st, report)
+		check("요새 백병전 차단 및 포격 허용", ok == not board)
+		if not board then
+			local resolved, msg = Registry.handlers.ResolveBattle(st, {}, ctx)
+			check("요새 파괴 정산", resolved and string.find(msg, "포대 파괴 완료", 1, true) ~= nil)
+			check("요새 중복 정산 차단", not Registry.handlers.ResolveBattle(st, {}, ctx))
+		else
+			check("요새 자동전투 백병전 없음", st.pendingBattle.reason ~= "boarded" and st.pendingBattle.reason ~= "surrender")
+		end
+	end
+end
+
+-- 신화 보스 체력 단계와 개별 패턴, 시작 최대 체력은 기존 서버 데이터에서 읽는다.
+do
+	local B = D.Bosses
+	check("해상 보스 단계 경계", B.phase(1) == 1 and B.phase(0.71) == 1 and B.phase(0.7) == 2 and B.phase(0.4) == 3 and B.phase(0.15) == 4)
+	for _, boss in B.Bosses do
+		local patterns = B.Patterns[boss.id]
+		local unique = {}
+		local valid = patterns ~= nil and #patterns == 4
+		for _, p in patterns or {} do
+			valid = valid and not unique[p.name] and p.radius > 0 and p.interval >= 1.8
+			unique[p.name] = true
+		end
+		check("해상 보스 고유 단계 패턴 " .. boss.id, valid)
+		local st = S.State.new("england", 1700)
+		st.careers.battle.level = 10
+		if #boss.portIds > 0 then st.portId = boss.portIds[1] else st.seaBoss = boss.id end
+		local ok = Registry.handlers.ChallengeBoss(st, { bossId = boss.id, sea = #boss.portIds == 0 }, ctx)
+		check("해상 보스 최대 체력 및 식별자 " .. boss.id, ok and st.lastBattle.bossId == boss.id and st.pendingBattle.sim.foe.hull == boss.hull and st.pendingBattle.sim.foe.maxHull == boss.hull)
+	end
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end

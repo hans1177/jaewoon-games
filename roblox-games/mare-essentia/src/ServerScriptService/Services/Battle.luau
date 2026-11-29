@@ -121,6 +121,20 @@ return function(D, S)
 			S.State.removeCargo(state, "coal", math.min(used, state.cargo.coal or 0))
 		end
 		local reward = pb.reward
+		if pb.fort then table.insert(msgs, if pb.winner == "a" then "해안 요새 포대 파괴 완료!" else "해안 요새 파괴 실패") end
+		if pb.escort then
+			local survived = pb.escort.hull > 0 and pb.winner == "a"
+			state.lastBattle.escort.hull = pb.escort.hull
+			state.lastBattle.escort.status = if survived then "saved" else "failed"
+			table.insert(msgs, if survived then string.format("상선 호위 성공! 남은 상선 내구 %d/%d", pb.escort.hull, D.Combat.ESCORT_HULL) else "상선 호위 실패: 상선을 잃었거나 적을 격퇴하지 못했다")
+			if not survived and pb.winner == "a" then pb.winner, pb.reason = "draw", "stalemate" end
+			state.lastBattle.winner, state.lastBattle.reason = pb.winner, pb.reason
+		end
+		if pb.huntKind == "smuggler" then
+			local captured = pb.winner == "a" and (pb.reason == "boarded" or pb.reason == "surrender")
+			state.lastBattle.capture = if captured then "captured" else "failed"
+			table.insert(msgs, if captured then "밀수선 나포 성공! 기존 나포 전리품 보너스 적용" elseif pb.winner == "a" then "전투 승리, 그러나 밀수선 나포 실패: 접현 백병전이나 항복이 필요합니다" else "밀수선 나포 실패")
+		end
 		if pb.winner == "a" then
 			local coins = if pb.reason == "boarded" or pb.reason == "surrender"
 				then math.floor(reward.coins * 1.5)
@@ -167,6 +181,8 @@ return function(D, S)
 		smuggler = { name = "무장 밀수선", ship = "xebec", speed = 9, cannon = 0.85, melee = 1, skills = { "chain_shot", "broadside", "pistol_volley" } },
 		supply = { name = "적 무장 보급선", ship = "fluyt", speed = 5, cannon = 1, melee = 0.9, skills = { "repair", "broadside", "rally" } },
 		warship = { name = "적 해군 전열함", ship = "galleon", speed = 6, cannon = 1.15, melee = 0.9, skills = { "broadside", "chain_shot", "pistol_volley" } },
+		fort = { name = "해안 요새 포대", speed = 0, cannon = 1.2, melee = 1, skills = { "broadside", "grapeshot" } },
+		escort = { name = "상선 습격 해적", ship = "brigantine", speed = 8, cannon = 0.9, melee = 1.1, skills = { "grapeshot", "broadside", "cutlass_flurry", "pistol_volley" } },
 	}
 	local REGIONAL_HUNT_SHIPS = {
 		indian = { pirate = "dhow", smuggler = "pattamar", supply = "baghlah" },
@@ -193,7 +209,12 @@ return function(D, S)
 			enemy.name = wave.name
 		end
 		local me = playerFighter(state)
-		local result = D.Combat.run(me, enemy, ctx.rng)
+		if kind == "fort" then
+			enemy.name = profile.name
+			enemy.hull = math.floor(enemy.hull * 1.4)
+			enemy.maxHull = enemy.hull
+		end
+		local result = D.Combat.run(me, enemy, ctx.rng, kind == "fort")
 		-- 카드 대결: 시드와 두 배의 능력을 클라이언트에 알려 주고, 승패는 카드 대결 기록을 서버가 다시 돌려 정한다.
 		local card = {
 			seed = math.floor(ctx.rng() * 1000000) + 1,
@@ -208,9 +229,15 @@ return function(D, S)
 			fleeChance = math.clamp(0.5 + (me.speed - enemy.speed) * 0.08, 0.15, 0.9),
 			startHull = state.ship.hull, startCrew = state.ship.crew, medic = me.cardSupport.medic,
 			job = if wave then wave.job else nil,
+			fort = kind == "fort",
+			escort = if kind == "escort" then { hull = D.Combat.escortHull(result.rounds * 10) } else nil,
+			huntKind = kind,
 		}
 		-- 해상전은 카드 대결 없이 원래 전투 판정을 따른다 (카드 대결은 주점의 지식 카드 배틀에서만 한다)
-		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = enemy.name, enemyShipId = enemyShipId, enemyKind = kind, canFlee = deferred == true, pending = deferred == true }
+		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = enemy.name, enemyShipId = enemyShipId, enemyKind = kind, capture = if kind == "smuggler" then "pending" else nil, canFlee = deferred == true, pending = deferred == true }
+		if pb.escort then
+			state.lastBattle.escort = { hull = D.Combat.ESCORT_HULL, maxHull = D.Combat.ESCORT_HULL, shipId = "fluyt", status = "pending" }
+		end
 		if deferred then
 			-- 실시간 해전: 클라이언트가 두 배의 능력으로 직접 싸운다. 서버는 끝난 뒤 결과가 말이 되는지만 확인한다.
 			local keep = function(f)
@@ -220,6 +247,11 @@ return function(D, S)
 			state.lastBattle.sim = { me = pb.sim.me, foe = pb.sim.foe }
 		end
 		table.insert(msgs, if wave then string.format("적 '%s'(Lv.%d)와 교전!", enemy.name, enemyLv) else string.format("사략선 '%s'(Lv.%d)와 조우!", enemy.name, enemyLv))
+		if pb.fort then table.insert(msgs, "작전 목표: 해안 요새 포대를 포격으로 파괴하세요. 접현 백병전은 불가능합니다") end
+		if pb.escort then table.insert(msgs, "호위 목표: 상선이 침몰하기 전에 습격 해적을 격퇴하세요") end
+		if kind == "smuggler" then
+			table.insert(msgs, "나포 목표: 밀수선을 침몰시키지 말고 접현 백병전 또는 항복으로 제압하세요")
+		end
 		if wave and wave.captureRequired then
 			table.insert(msgs, "작전 목표: 은 보물선을 침몰시키지 말고 접현 백병전 또는 항복으로 나포하세요")
 		end
@@ -247,6 +279,8 @@ return function(D, S)
 		if flee then
 			if ctx.rng() < pb.fleeChance then
 				state.lastBattle.fled = true
+				if pb.escort then state.lastBattle.escort.status = "failed" end
+				if pb.huntKind == "smuggler" then state.lastBattle.capture = "failed" end
 				state.lastBattle.pending = false
 				state.war = nil
 				state.ship.hull = math.max(1, math.floor(state.ship.hull * 0.9))
@@ -512,6 +546,7 @@ return function(D, S)
 		if winner ~= "a" and winner ~= "b" and winner ~= "draw" then
 			return reject("잘못된 보고")
 		end
+		if pb.fort and p.board ~= nil then return reject("요새는 포격으로만 파괴할 수 있어요") end
 		if p.board and type(p.board) == "table" and type(p.board.seed) == "number" then
 			-- 접현: 서버가 같은 시드로 백병전을 다시 돌려 승패와 선원 수를 정한다
 			local mc = num(p.board.meCrew, 1, me.maxCrew)
@@ -547,6 +582,11 @@ return function(D, S)
 		end
 		if winner == "a" and elapsed < 3 then
 			return reject("너무 빠른 승리예요")
+		end
+		if pb.escort then
+			pb.escort.hull = D.Combat.escortHull(elapsed)
+			state.lastBattle.escort.hull = pb.escort.hull
+			if pb.escort.hull <= 0 and winner == "a" then winner, reason = "draw", "stalemate" end
 		end
 		pb.hull = math.max(1, math.floor(meHull))
 		pb.crew = math.max(1, math.floor(meCrew + math.max(0, me.crew - meCrew) * (pb.medic or 0)))
