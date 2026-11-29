@@ -760,8 +760,8 @@ test('흥정 기억과 산지 퀴즈는 안내와 조작 영역을 분리한다'
 test('의뢰 바로가기와 첫 경험 안내는 실제 본문 폭과 글자 높이를 확보한다', () => {
   const home = game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
   assert.ok(home.includes('local compact = content.AbsoluteSize.X < 606'));
-  assert.ok(home.includes('if compact then cardCount * 116 - 6 else 110'));
-  assert.ok(home.includes('d.Size = UDim2.new(1, -16, 0, 72)'));
+  assert.ok(home.includes('if compact then cardCount * (cardHeight + 6) - 6 else cardHeight'));
+  assert.ok(home.includes('d.Size = UDim2.new(1, -16, 0, cardHeight - 48)'));
   const coach = game.split('function H.firstTimeCoach(tab)')[1].split('-- 해전에서 졌을 때')[0];
   assert.ok(coach.includes('row.AutomaticSize = Enum.AutomaticSize.Y'));
   assert.ok(coach.includes('words.AutomaticSize = Enum.AutomaticSize.Y'));
@@ -846,7 +846,17 @@ test('일지 탭 전환은 목록 처음으로 돌아가고 동일 안내는 하
   assert.ok(game.includes('local cardCount = if duplicateAdvice then 2 else 3'));
   assert.ok(game.includes('if order == 3 and tab == "quest" then'));
   for(const w of [160,220,280,320,375,606,640,832,1024,1440]) for(const n of [2,3]) {
-    if(w<606) assert.equal(n*116-6,n*110+(n-1)*6);
+    if(w<606) assert.equal(n*150-6,n*144+(n-1)*6);
     else assert.ok(w/n-6*(n-1)/n>=44);
+  }
+});
+
+
+test('메뉴 안내 카드는 읽기 영역과 활성 조작을 구분한다', () => {
+  const home = game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
+  for (const value of ['local cardHeight = 144','mkLabel(b, title, 17,','mkLabel(b, body, 16,','b.AutoButtonColor = tab ~= nil','b.Selectable = tab ~= nil','b.Active = tab ~= nil','if rewards > 0 then "보상 받기" else "보상 현황"']) assert.ok(home.includes(value), value);
+  for(const width of [160,220,280,320,375,568,606,640,832,1024]) for(const count of [2,3]) {
+    const cellWidth = width<606 ? width-6 : (width-6-(count-1)*6)/count;
+    assert.ok(cellWidth-16-34>=44 && 144-48>=16*4);
   }
 });

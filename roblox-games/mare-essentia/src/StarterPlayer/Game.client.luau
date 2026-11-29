@@ -13198,10 +13198,11 @@ do
 			row.Name = "MenuHomeStrip"
 			local cardCount = if duplicateAdvice then 2 else 3
 			local compact = content.AbsoluteSize.X < 606
-			row.Size = UDim2.new(1, -6, 0, if compact then cardCount * 116 - 6 else 110)
+			local cardHeight = 144
+			row.Size = UDim2.new(1, -6, 0, if compact then cardCount * (cardHeight + 6) - 6 else cardHeight)
 			row.BackgroundTransparency = 1
 			local grid = Instance.new("UIGridLayout")
-			grid.CellSize = if compact then UDim2.new(1, 0, 0, 110) else UDim2.new(1 / cardCount, -6 * (cardCount - 1) / cardCount, 1, 0)
+			grid.CellSize = if compact then UDim2.new(1, 0, 0, cardHeight) else UDim2.new(1 / cardCount, -6 * (cardCount - 1) / cardCount, 1, 0)
 			grid.CellPadding = UDim2.fromOffset(6, if compact then 6 else 0)
 			grid.FillDirectionMaxCells = if compact then 1 else cardCount
 			grid.SortOrder = Enum.SortOrder.LayoutOrder
@@ -13209,7 +13210,8 @@ do
 			local function cell(order, title, body, color, tab)
 				local b = Instance.new("TextButton")
 				b.LayoutOrder = order
-				b.AutoButtonColor = true
+				b.AutoButtonColor = tab ~= nil
+				b.Selectable = tab ~= nil
 				b.BackgroundColor3 = COLORS.coverRaised
 				b.BorderSizePixel = 0
 				b.Text = ""
@@ -13217,7 +13219,7 @@ do
 				b.Parent = row
 				corner(b, 6)
 				local edge = Instance.new("UIStroke")
-				edge.Color = if order == 1 then UI_BRASS elseif order == 3 and tab then color else INK_EDGE
+				edge.Color = if not tab then INK_EDGE elseif order == 1 then UI_BRASS elseif order == 3 then color else UI_BRASS
 				edge.Thickness = if order == 1 then 1.5 else 1
 				edge.Parent = b
 				local frameArt = AssetIds["CardArt/ui_frame_card"]
@@ -13236,25 +13238,25 @@ do
 				end
 				local key = ({ "nextstep", "recommend", "reward" })[order]
 				local hasArt = H.hasIconArt(key)
-				local inset = if hasArt then 30 else 0
+				local inset = if hasArt then 34 else 0
 				if hasArt then
-					local icon = modelIcon(b, "FacilityArt", key, nil, 24, title)
+					local icon = modelIcon(b, "FacilityArt", key, nil, 28, title)
 					icon.Name = "MenuHomeIcon"
 					icon.Position = UDim2.fromOffset(5, 3)
 					icon.ZIndex = b.ZIndex + 1
 					icon.Active = false
-					title = if order == 1 then "지금 할 일" elseif order == 2 then "추천" else "보상 받기"
+					title = if order == 1 then "지금 할 일" elseif order == 2 then "추천" else title
 				end
-				local t = mkLabel(b, title, 14, if frameArt then INK else Color3.fromRGB(255, 236, 196), true)
+				local t = mkLabel(b, title, 17, if frameArt then INK else Color3.fromRGB(255, 236, 196), true)
 				t.ZIndex = b.ZIndex + 1
 				t.Position = UDim2.fromOffset(8 + inset, 5)
-				t.Size = UDim2.new(1, -16 - inset, 0, 24)
+				t.Size = UDim2.new(1, -16 - inset, 0, 32)
 				t.TextWrapped = true
 				t.AutomaticSize = Enum.AutomaticSize.None
-				local d = mkLabel(b, body, 14, if frameArt then INK else Color3.fromRGB(250, 244, 230), false)
+				local d = mkLabel(b, body, 16, if frameArt then INK else Color3.fromRGB(250, 244, 230), false)
 				d.ZIndex = b.ZIndex + 1
-				d.Position = UDim2.fromOffset(8, 32)
-				d.Size = UDim2.new(1, -16, 0, 72)
+				d.Position = UDim2.fromOffset(8, 40)
+				d.Size = UDim2.new(1, -16, 0, cardHeight - 48)
 				d.TextWrapped = true
 				d.AutomaticSize = Enum.AutomaticSize.None
 				d.TextTruncate = Enum.TextTruncate.AtEnd
@@ -13276,7 +13278,7 @@ do
 			if not duplicateAdvice then
 				cell(2, "추천", counsel and tostring(counsel.text) or "시세가 싼 특산품을 찾아봐", Color3.fromRGB(64, 78, 112), counsel and counsel.tab or "trade")
 			end
-			cell(3, "보상 받기", if rewards > 0 then string.format("받을 보상 %d개", rewards) else "받을 보상 없음", if rewards > 0 then Color3.fromRGB(140, 98, 34) else Color3.fromRGB(90, 84, 76), if rewards > 0 then "quest" else nil)
+			cell(3, if rewards > 0 then "보상 받기" else "보상 현황", if rewards > 0 then string.format("받을 보상 %d개", rewards) else "받을 보상 없음", if rewards > 0 then Color3.fromRGB(140, 98, 34) else Color3.fromRGB(90, 84, 76), if rewards > 0 then "quest" else nil)
 			return row
 		end)
 	end
