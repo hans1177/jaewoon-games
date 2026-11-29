@@ -1317,10 +1317,20 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	end
 	-- [전체 메뉴 공통 가독성] 휴대폰에서는 긴 설명 위에 행동 버튼이 겹치지 않도록
 	-- 한 카드 안에서 '내용 위 / 버튼 아래'로 배치한다. 넓은 화면의 오른쪽 버튼 배치는 유지.
+	-- [메뉴 성능] 실제 너비·본문 높이·아이콘·하단 영역이 변한 경우에만 재배치한다.
+	local lastWidth, lastTextHeight, lastIcon, lastIconSize, lastFooterHeight
 	local function fitRow()
+		if not row.Parent then return end
 		local width = row.AbsoluteSize.X
-		-- [모바일 장부] 버튼이 많은 정보 카드에서는 글과 조작 영역을 세로로 나눈다.
+		if width <= 0 then return end
+		local measuredHeight = layout.AbsoluteContentSize.Y
+		local footerHeight = row:GetAttribute("FooterHeight") or 0
 		local rowIcon = row:FindFirstChild("RowIcon")
+		local iconSize = rowIcon and rowIcon.Size
+		if width == lastWidth and measuredHeight == lastTextHeight and rowIcon == lastIcon
+			and iconSize == lastIconSize and footerHeight == lastFooterHeight then return end
+		lastWidth, lastTextHeight, lastIcon, lastIconSize, lastFooterHeight = width, measuredHeight, rowIcon, iconSize, footerHeight
+		-- [모바일 장부] 버튼이 많은 정보 카드에서는 글과 조작 영역을 세로로 나눈다.
 		local iconHeight = if rowIcon then rowIcon.Size.Y.Offset + 16 else 0
 		local iconInset = if rowIcon then rowIcon.Size.X.Offset + 16 else 8
 		local stackIcon = rowIcon ~= nil and width > 0 and width - iconInset - 12 < 150
@@ -1328,14 +1338,14 @@ local function mkRow(parent, title, subtitle, buttons, height)
 		local narrow = width > 0 and btnCount > 0 and width < math.max(520, left + btnWidth + 240)
 		local buttonSpace = if narrow then 0 else btnWidth
 		textBox.Position = UDim2.fromOffset(left, if stackIcon then iconHeight else 4)
-		textBox.Size = UDim2.new(1, -(left + buttonSpace + 12), if narrow or stackIcon then 0 else 1, if narrow or stackIcon then math.max(30, layout.AbsoluteContentSize.Y + 10) else -8)
-		local textHeight = math.max(layout.AbsoluteContentSize.Y + 12, iconHeight)
-		if stackIcon then textHeight = iconHeight + layout.AbsoluteContentSize.Y + 12 end
+		textBox.Size = UDim2.new(1, -(left + buttonSpace + 12), if narrow or stackIcon then 0 else 1, if narrow or stackIcon then math.max(30, measuredHeight + 10) else -8)
+		local textHeight = math.max(measuredHeight + 12, iconHeight)
+		if stackIcon then textHeight = iconHeight + measuredHeight + 12 end
 		row:SetAttribute("IconStacked", stackIcon)
 		-- [모바일 조작] 좁은 화면의 3~4개 버튼을 두 줄로 나눠 읽기 쉬운 너비 확보.
         local buttonColumns = if narrow then math.clamp(math.floor(width / 126), 1, btnCount) else btnCount
         local buttonRows = if narrow then math.ceil(btnCount / math.max(1, buttonColumns)) else 0
-        local targetHeight = math.max(minH, textHeight + (row:GetAttribute("FooterHeight") or 0) + (if narrow then buttonRows * 60 + 6 else 0))
+        local targetHeight = math.max(minH, textHeight + footerHeight + (if narrow then buttonRows * 60 + 6 else 0))
 		if row.Size.Y.Offset ~= targetHeight then row.Size = UDim2.new(1, -6, 0, targetHeight) end
 		for i, button in buttonRefs do
 			if narrow then
@@ -4315,8 +4325,10 @@ local function call(action, payload)
 		message, messageOk = result.message, result.ok
 	end
 	-- 서버 상태 로드가 끝날 때 제목 화면만 한 번 만들고, 실제 게임 창은 이어하기에서 구성한다.
+	-- 기존 장부만 갱신한다. render에서 새로 열린 장부는 이미 최신 view로 구성됐다.
+	local previousHallRefresh = tradeHallRefresh
 	if not startupStateRequest then render() end
-	if tradeHallRefresh then
+	if previousHallRefresh and tradeHallRefresh == previousHallRefresh then
 		tradeHallRefresh()
 	end
 	if H.cabinRefresh then
@@ -9043,7 +9055,7 @@ local function openTradeHall()
 		detail.CanvasPosition = Vector2.new(0, math.clamp(detailScroll, 0, detailLimit))
 		-- [교역] 전체 화면 확대는 제거하고 원화·정보·거래를 한 화면에 유지한다.
 	end
-	local lastSize
+	local lastSize = root.AbsoluteSize
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local size = root.AbsoluteSize
 		if size.X > 0 and size.Y > 0 and size ~= lastSize then lastSize = size; build() end
@@ -10502,7 +10514,7 @@ function openYardHall()
 			done.Position = UDim2.new(1, -10, 0, 8)
 		end
 	end
-	local lastSize
+	local lastSize = root.AbsoluteSize
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		local size = root.AbsoluteSize
 		if size.X > 0 and size.Y > 0 and size ~= lastSize then
