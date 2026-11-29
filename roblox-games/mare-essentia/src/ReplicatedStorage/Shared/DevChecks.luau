@@ -191,10 +191,42 @@ function C.inside()
 	return line("inside", inside <= math.max(1, n * 0.05), string.format("residents=%d inside=%d [%s]", n, inside, table.concat(names, ",")))
 end
 
+-- 6) 성능 예산(바이브 엔진 v4): 화면 속도·물체 수·메모리. 휴대폰은 예산 절반.
+C.BUDGET = { fps = 40, parts = 30000, memoryMb = 2600, residents = 80 }
+function C.perf()
+	local RunService = game:GetService("RunService")
+	local UserInputService = game:GetService("UserInputService")
+	local phone = UserInputService.TouchEnabled
+	local frames, t0 = 0, os.clock()
+	local conn = RunService.Heartbeat:Connect(function() frames += 1 end)
+	task.wait(2)
+	conn:Disconnect()
+	local fps = frames / math.max(0.01, os.clock() - t0)
+	local f = scene()
+	local parts, residents = 0, 0
+	if f then
+		for _, d in f:GetDescendants() do
+			if d:IsA("BasePart") then parts += 1 end
+			if d:IsA("Model") and d:GetAttribute("ResidentName") then residents += 1 end
+		end
+	end
+	local okMem, mem = pcall(function() return game:GetService("Stats"):GetTotalMemoryUsageMb() end)
+	mem = if okMem then mem else 0
+	local b = C.BUDGET
+	local k = if phone then 0.5 else 1
+	local bad = {}
+	if fps < b.fps * (if phone then 0.75 else 1) then table.insert(bad, "fps") end
+	if parts > b.parts * k then table.insert(bad, "parts") end
+	if mem > b.memoryMb * (if phone then 0.6 else 1) then table.insert(bad, "memory") end
+	if residents > b.residents * k then table.insert(bad, "residents") end
+	return line("perf", #bad == 0, string.format("fps=%.0f parts=%d memMb=%.0f residents=%d phone=%s over=[%s]",
+		fps, parts, mem, residents, tostring(phone), table.concat(bad, ",")))
+end
+
 -- 모두
 function C.all(ignore)
 	local out = {}
-	for _, fn in { C.ui, C.props, C.joints, C.feet, C.inside } do
+	for _, fn in { C.ui, C.props, C.joints, C.feet, C.inside, C.perf } do
 		local ok, res = pcall(fn, ignore)
 		table.insert(out, if ok then res else "CHECK error=FAIL " .. tostring(res))
 	end
