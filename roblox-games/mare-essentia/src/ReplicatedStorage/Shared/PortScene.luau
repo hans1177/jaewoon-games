@@ -4661,16 +4661,19 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		info.refreshCivicSites = function(nextSim)
 		local stock = nextSim and nextSim.buildings
 		local live = folder:GetAttribute("PortSceneActive") == true
-		local nextDecor = PortBuildings.decorativeVisual(lvl, stock, nextSim and nextSim.prosperity)
+		local simStage = math.clamp(math.floor(tonumber(nextSim and nextSim.stage) or lvl), 1, 5)
+		local visualLevel = math.clamp(simStage + (if (tonumber(info.level) or lvl) > simStage then 1 else 0), 1, 5)
+		local nextDecor = PortBuildings.decorativeVisual(visualLevel, stock, nextSim and nextSim.prosperity)
 		local root = if live and Players.LocalPlayer and Players.LocalPlayer.Character
 			then Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") else nil
 		local townFloor = if live then folder:FindFirstChild("TownFloor") else nil
+		if live and not root then return end
 		local placed, changed, deferred = 0, false, 0
 		-- 기존 필지와 건물은 유지한다. 건물 수가 감소했어도 이용 중인 구획은 안전하게 비워진 뒤 정리한다.
 		for id, slot in civicSlots do
 			local c = civic[slot.index]
-			local count = if stock then stock[c[1]] or 0 else math.max(0, lvl - c[3] + 1)
-			local quota = if lvl < c[3] or count <= 0 then 0 elseif c[7] then 1
+			local count = if stock then stock[c[1]] or 0 else math.max(0, visualLevel - c[3] + 1)
+			local quota = if visualLevel < c[3] or count <= 0 then 0 elseif c[7] then 1
 				else math.min(3, math.max(1, math.floor(math.sqrt(count) / 2.8 + 0.5)))
 			if slot.n > quota and not (root and math.abs(root.Position.X - slot.lot.X) < 30 and math.abs(root.Position.Z - slot.lot.Z) < 30) then
 				for _, node in slot.nodes do node:Destroy() end
@@ -4684,13 +4687,13 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				if slot.n > quota then deferred += 1 end
 				if slot.ground.Parent then
 					slot.ground:SetAttribute("BuildEconomicCount", count)
-					slot.ground:SetAttribute("BuildTier", math.clamp(1 + math.floor(math.sqrt(math.max(0, count)) / 3), 1, lvl))
+					slot.ground:SetAttribute("BuildTier", math.clamp(1 + math.floor(math.sqrt(math.max(0, count)) / 3), 1, visualLevel))
 				end
 			end
 		end
 		for index, c in ipairs(civic) do
-			local count = if stock then stock[c[1]] or 0 else math.max(0, lvl - c[3] + 1)
-			if lvl >= c[3] and count > 0 then
+			local count = if stock then stock[c[1]] or 0 else math.max(0, visualLevel - c[3] + 1)
+			if visualLevel >= c[3] and count > 0 then
 				local quota = if c[7] then 1 else math.min(3, math.max(1, math.floor(math.sqrt(count) / 2.8 + 0.5)))
 				for n = 1, quota do
 					local id = index .. ":" .. n
@@ -4706,10 +4709,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						x = -278 - (index - 1) * 56
 					end
 					if onStreet(x, 14) then x += math.max(25, S * 0.6) end
-					-- 이미 축소된 시가지 경계와 인접 주택·도로를 침범하지 않는다.
+					-- 지면 부족은 실물 외곽과 충돌 검사를 마친 뒤 기존 확장 경로로 처리한다.
 					if live and (not townFloor or not townFloor:IsA("BasePart")
-						or math.abs(x - townFloor.Position.X) + 26 > townFloor.Size.X * 0.5
-						or math.abs(z - townFloor.Position.Z) + 26 > townFloor.Size.Z * 0.5
 						or (root and math.abs(root.Position.X - x) < 30 and math.abs(root.Position.Z - z) < 30)) then
 						deferred += 1
 						continue
@@ -4723,7 +4724,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							or key == "pacific" or key == "swahili" or key == "wafrica" then "kenney_wood_wall_01" else "kenney_grey_wall_01"
 						-- [항구 지시서 공방] 해당 항구의 정확한 2단계 대장간·목공소만 기존 필지에서 선택한다.
 						-- 런던 기존 연출 유지. 등록 또는 실제 복제 실패 시 기존 개방형 공방을 유지한다.
-						local portWorkshop = if c[1] == "workshop" and (lvl >= 2 or info.portId == "london")
+						local portWorkshop = if c[1] == "workshop" and (visualLevel >= 2 or info.portId == "london")
 							then info.portId .. (if n % 2 == 0 then "_bld_carpenter" else "_bld_smithy") else nil
 						if portWorkshop and not AssetIds["Town/" .. portWorkshop] then portWorkshop = nil end
 						local ground = if portWorkshop then importedModel(siteParent, "Town", portWorkshop, at, 21, true, c[6]) else nil
@@ -4736,9 +4737,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							ground:SetAttribute("IndustryGood", c[7] or "")
 							if portWorkshop then ground:SetAttribute("PortOriginalIndustry", portWorkshop) end
 							ground:SetAttribute("PortId", info.portId)
-							ground:SetAttribute("DevelopmentTier", lvl)
+							ground:SetAttribute("DevelopmentTier", visualLevel)
 							-- [경제↔건축] 현재 시설 숫자만 읽어 준공 및 증축 가능 등급을 표시한다. 건설비·저장값 변경 없음.
-							local visualTier = math.clamp(1 + math.floor(math.sqrt(math.max(0, count)) / 3), 1, lvl)
+							local visualTier = math.clamp(1 + math.floor(math.sqrt(math.max(0, count)) / 3), 1, visualLevel)
 							ground:SetAttribute("BuildPlotId", ("%s:industry:%d:%d"):format(info.portId, index, n))
 							ground:SetAttribute("BuildType", c[1])
 							ground:SetAttribute("BuildPhase", 4)
@@ -4756,7 +4757,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 									local sideWall = importedModel(siteParent, "Town", wallName, sideAt, 17, true, c[6])
 									if sideWall then rotateAround(sideWall, sideAt, math.pi * 0.5) end
 								end
-								if lvl >= 3 then
+								if visualLevel >= 3 then
 									importedModel(siteParent, "Town", if wallName == "kenney_wood_wall_01" then "kenney_roof_straight_green_01" else "kenney_roof_straight_red_01",
 										at + Vector3.new(0, 9, 0), 21, false)
 								end
@@ -4840,8 +4841,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local hx = math.max(18, math.abs(bounds.Position.X - x) + ext.X * 0.5 + 2)
 							local hz = math.max(18, math.abs(bounds.Position.Z - z) + ext.Z * 0.5 + 2)
 							local safe = not live or (not reserved(x, z, hx, hz) and not onStreet(x, hx)
-								and math.abs(x - townFloor.Position.X) + hx <= townFloor.Size.X * 0.5
-								and math.abs(z - townFloor.Position.Z) + hz <= townFloor.Size.Z * 0.5)
+								and (math.abs(root.Position.X - x) >= hx + 8 or math.abs(root.Position.Z - z) >= hz + 8))
 							if safe and live then
 								local params = OverlapParams.new()
 								params.FilterType = Enum.RaycastFilterType.Include
@@ -4852,6 +4852,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 										safe = false; break
 									end
 								end
+							end
+							if safe and live and (math.abs(x - townFloor.Position.X) + hx > townFloor.Size.X * 0.5
+								or math.abs(z - townFloor.Position.Z) + hz > townFloor.Size.Z * 0.5) then
+								safe = info.expandHousingGround ~= nil and info.expandHousingGround(at, hx, hz) == true
 							end
 							if safe then
 								local nodes = siteParent:GetChildren()

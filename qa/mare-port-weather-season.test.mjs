@@ -405,3 +405,13 @@ test('주거 외곽 지면은 기존 범위와 도로를 유지하며 개별 확
   assert.ok(scene.includes('if clear then info.expandHousingGround(at, actualHalfX, actualHalfZ) end'));
   assert.ok(scene.includes('road:SetAttribute("CityRoadOutsideTown", true)'));
 });
+
+// 실제 시설 외곽과 충돌 확인 뒤에만 기존 지면 확장을 허용한다.
+test('경제 시설 발전 단계와 외곽 지면은 기존 슬롯에서 부분 갱신한다', () => {
+  const a = scene.indexOf('info.refreshCivicSites = function(nextSim)');
+  const b = scene.indexOf('info.refreshCivicSites(info.sim)', a);
+  const block = scene.slice(a,b);
+  for (const token of ['tonumber(nextSim and nextSim.stage)', 'PortBuildings.decorativeVisual(visualLevel', 'if visualLevel < c[3]', 'if live and not root then return end', 'info.expandHousingGround(at, hx, hz) == true', 'math.abs(root.Position.X - x) >= hx + 8']) assert.ok(block.includes(token), token);
+  assert.ok(block.indexOf('workspace:GetPartBoundsInBox') < block.indexOf('info.expandHousingGround(at, hx, hz)'));
+  assert.ok(block.indexOf('info.expandHousingGround(at, hx, hz)') < block.indexOf('for _, node in nodes do node.Parent = folder end'));
+});
