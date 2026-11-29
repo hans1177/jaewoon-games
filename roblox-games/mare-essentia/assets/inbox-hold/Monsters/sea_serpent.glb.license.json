@@ -6,8 +6,8 @@
   "sourceSha256": "265ee01b665e21650ede581659fda432b7827ba59454cbac6975c2169f984091",
   "pinnedBlobSha": "4b44c32c306b963aeac6de64de26ffa715d51c35",
   "commercialUseAllowed": true,
-  "derivedSha256": "6c335fa80768f76a805dce636c356f4011f902a6cfdacb20b44187bde2640e9b",
-  "bytes": 326616,
+  "derivedSha256": "4800cc7af844f80242fc59e22625adc91b72c769a9c4a4cb9fe3f0395452c706",
+  "bytes": 1113704,
   "triangles": 1130,
   "skinCount": 1,
   "boneCount": 28,
@@ -49,9 +49,17 @@
       "sha256": "66aac3bac4e6d57c6f6d8d9b70bf89fafea6008467259a5fdf9634e8336d5459"
     }
   ],
-  "modification": "Source mesh, skin, weights, texture preserved; renamed existing chain; 6 existing clips and 6 authored clips. Original head-first hierarchy and material/texture not yet approved.",
+  "modification": "Source mesh, skin, weights, texture preserved; renamed existing chain; 6 existing clips and 6 authored clips. Original head-first hierarchy and material/texture not yet approved. Source indexed texture decoded and sampled to 512x512 RGB24 with subtle authored tonal detail; no visual quality approval implied. Original UV and mesh unchanged.",
   "registration": "PENDING_RIG_VISUAL_TEXTURE_REVIEW",
   "visualQualityApproved": false,
   "actualRobloxRuntimeVerified": false,
-  "robloxPublishedVerified": false
+  "robloxPublishedVerified": false,
+  "texture": {
+    "width": 512,
+    "height": 512,
+    "mode": "RGB24",
+    "distinctColors": 6927,
+    "sourceIndexedPalette": true,
+    "visualQualityApproved": false
+  }
 }
