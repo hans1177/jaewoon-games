@@ -129091,7 +129091,7 @@
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -129126,7 +129126,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 36,
-      "previousReservationId": "system-ai:46297814819:1",
+      "previousReservationId": "system-ai:46319862559:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -129134,12 +129134,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46319862559:1",
-      "reservedAt": "2026-11-29T22:55:22.771Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-implementation-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -130392,7 +130392,8 @@
         "model-output-sha256:69f8bdde229d7c09833edc667ab7cfb12aafafc798f62f7e09c0ebf71e5ca67e",
         "system-ai-handoff-to-reservation:system-ai:46297814819:1",
         "system-ai-handoff-from-reservation:system-ai:46297814819:1",
-        "system-ai-handoff-to-reservation:system-ai:46319862559:1"
+        "system-ai-handoff-to-reservation:system-ai:46319862559:1",
+        "actions-run:46319862559"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 652,
@@ -130407,7 +130408,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-11-29T22:55:22.771Z"
+      "updatedAt": "2026-11-29T23:00:32.007Z"
     },
     {
       "id": "recovery-recovery-37392cc553524768aa02",
@@ -159215,7 +159216,7 @@
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -159249,7 +159250,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 11,
-      "previousReservationId": "system-ai:46306945424:1",
+      "previousReservationId": "system-ai:46319862559:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -159257,12 +159258,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46319862559:1",
-      "reservedAt": "2026-11-29T22:55:22.771Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -159818,7 +159819,13 @@
         "system-ai-blocked-task-count:38",
         "system-ai-handoff-to-reservation:system-ai:46306945424:1",
         "actions-run:46306945424",
-        "system-ai-handoff-to-reservation:system-ai:46319862559:1"
+        "system-ai-handoff-to-reservation:system-ai:46319862559:1",
+        "actions-run:46319862559",
+        "external-ai-raw-output-sha256:4e7e091efc5b9e362e0244ac789e8badf2eddab62e68b733b1638c879f8795c8",
+        "system-ai-applied-answer-sha256:275b14e9f40efe78e5599a426b7d7fd6f5f639d71bbddc45cf6a59ce292c0ee7",
+        "repair-strategy-fingerprint:e6c9787f35e17d5c5d302fbd24478171918efac5410ef3b73692c96d5ab25d7f",
+        "failed-strategy-fingerprint:e6c9787f35e17d5c5d302fbd24478171918efac5410ef3b73692c96d5ab25d7f",
+        "model-output-sha256:4e7e091efc5b9e362e0244ac789e8badf2eddab62e68b733b1638c879f8795c8"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1834,
@@ -159833,7 +159840,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-11-29T22:55:22.771Z"
+      "updatedAt": "2026-11-29T23:00:32.007Z"
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
