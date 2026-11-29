@@ -6390,6 +6390,7 @@ function RENDERERS.harbor()
 		local b = view.bank
 		section("은행")
 		H.statStrip({
+			{ "소지 코인", H.commas(view.player.coins or 0), tone = "key" },
 			{ "예금 잔액", H.commas(b.deposit), tone = "good" },
 			{ "대출 잔액", H.commas(b.loan), tone = if b.loan > 0 then "bad" else "key" },
 			{ "대출 한도", H.commas(b.limit), tone = "key" },
@@ -6397,6 +6398,11 @@ function RENDERERS.harbor()
 			{ "대출 이자", string.format("%.2f%%", b.loanRate * 100), tone = "key" },
 		})
 		local amt = H.bankAmount or 100
+		local cash = math.max(0, view.player.coins or 0)
+		local depositAmount = math.min(amt, cash)
+		local withdrawAmount = math.min(amt, b.deposit)
+		local borrowAmount = math.max(0, math.min(amt, b.limit - b.loan))
+		local repayAmount = math.min(amt, b.loan, cash)
 		add(function()
 			local bar = Instance.new("Frame")
 			bar.Name = "BankAmountSelector"
@@ -6412,13 +6418,13 @@ function RENDERERS.harbor()
 		end)
 		add(function()
 			return H.tileGrid({
-				{ icon = "coin", title = "예금", sub = H.commas(amt) .. "코인", btn = "예금", color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
-				{ icon = "coin", title = "인출", sub = H.commas(amt) .. "코인", btn = "인출", color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
-				{ icon = "coin", title = "대출", sub = H.commas(amt) .. "코인", btn = "대출", color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
-				{ icon = "coin", title = "상환", sub = H.commas(amt) .. "코인", btn = "상환", color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
+				{ icon = "coin", title = "예금", sub = H.commas(depositAmount) .. "코인 · 이후 잔액 " .. H.commas(b.deposit + depositAmount), btn = "예금", enabled = depositAmount > 0, color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
+				{ icon = "coin", title = "인출", sub = H.commas(withdrawAmount) .. "코인 · 이후 잔액 " .. H.commas(b.deposit - withdrawAmount), btn = "인출", enabled = withdrawAmount > 0, color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
+				{ icon = "coin", title = "대출", sub = H.commas(borrowAmount) .. "코인 · 이후 대출 " .. H.commas(b.loan + borrowAmount), btn = "대출", enabled = borrowAmount > 0, color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
+				{ icon = "coin", title = "상환", sub = H.commas(repayAmount) .. "코인 · 이후 대출 " .. H.commas(b.loan - repayAmount), btn = "상환", enabled = repayAmount > 0, color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
 			}, content)
 		end)
-		add(function() return mkLabel(content, "이자는 30일 기준 · 항구 발전에 따라 한도와 이자가 달라져요.", 15, INK_SOFT, false) end)
+		add(function() return mkLabel(content, "선택 금액 중 현재 처리 가능한 예상 금액을 표시해요. 이자는 30일 기준이며 실제 처리는 서버가 결정해요.", 15, INK_SOFT, false) end)
 	end
 
 	if view.exchange then
@@ -8319,7 +8325,7 @@ function RENDERERS.market()
 		if g.contract then
 			local c = g.contract
 			add(function()
-				return mkRow(content, string.format("진행 중: %s %d개 → %s", c.goodName, c.amount, c.toPortName), string.format("보상 %d · 남은 %d일 · 보유 %d", c.reward, c.daysLeft, c.have), {
+				return mkRow(content, string.format("진행 중: %s %d개 → %s", c.goodName, c.amount, c.toPortName), string.format("보상 %d · 남은 %d일 · 보유 %d/%d", c.reward, c.daysLeft, c.have, c.amount), {
 					{ text = "납품", color = COLORS.green, onClick = function() call("TurnInContract", {}) end },
 					{ text = "포기", color = COLORS.red, onClick = function() call("AbandonContract", {}) end },
 				}, 60)
@@ -8398,7 +8404,8 @@ function RENDERERS.market()
 				then { text = "취소", color = COLORS.red, onClick = function() call("MarketCancel", { id = l.id }) end }
 				else { text = "구매", color = COLORS.green, onClick = function() call("MarketBuy", { id = l.id }) end }
 			local name = (PortData.Goods[l.goodId] and PortData.Goods[l.goodId].name) or l.goodId
-			return mkRow(content, string.format("%s %d개 · %d코인", name, l.amount, l.price), string.format("판매자 %s", l.sellerName), { btn }, 52)
+			local row = mkRow(content, string.format("%s %d개 · %d코인", name, l.amount, l.price), string.format("판매자 %s · 개당 %.1f코인%s", l.sellerName, l.price / math.max(1, l.amount), if mine then " · 내 등록 상품" else ""), { btn }, 78)
+			return row
 		end)
 	end
 	return
@@ -8413,7 +8420,7 @@ function RENDERERS.market()
 				frame.BackgroundColor3 = COLORS.row
 				frame.BorderSizePixel = 0
 				corner(frame, 8)
-				local lbl = mkLabel(frame, string.format("%s (보유 %d)", g.name, g.owned), 14, COLORS.text, true)
+				local lbl = mkLabel(frame, string.format("%s · 보유 %d개 · 등록 %d개", g.name, g.owned, math.min(amount(), g.owned)), 14, COLORS.text, true)
 				lbl.Position = UDim2.fromOffset(8, 8)
 				lbl.Size = UDim2.new(1, -16, 0, 22)
 				lbl.AutomaticSize = Enum.AutomaticSize.None
@@ -17046,7 +17053,12 @@ function RENDERERS.board()
 			end
 		end
 	else
-		add(function() return mkLabel(content, "맡은 의뢰가 없어요. 아래에서 소문을 듣거나 술을 사 주고 일감을 받아 보세요.", 15, COLORS.muted, true) end)
+		add(function() return mkLabel(content, "맡은 의뢰가 없어요. 주점 활동에서 새 일감을 받을 수 있어요.", 15, COLORS.muted, true) end)
+	end
+	if not q.active and #(q.offer or {}) == 0 then
+		add(function() return mkButton(content, "주점 활동으로 이동", COLORS.gold, UDim2.new(1, -6, 0, 48), function()
+			H.tavernMenuPage = "visit"; content.CanvasPosition = Vector2.zero; render()
+		end, true) end)
 	end
 	-- 2) 제안 중인 일감 (고르면 맡는다)
 	if #(q.offer or {}) > 0 then
