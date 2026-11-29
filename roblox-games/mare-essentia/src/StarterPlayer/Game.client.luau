@@ -18662,13 +18662,10 @@ syncScene = function()
 	-- 세계경제 건물 재고가 변할 때 장면이 정지한 상태로 남지 않도록 단계 버킷만 캐시에 반영한다.
 	-- 방문할 때마다 무조건 재생성하지 않고, 시장·창고·부두·주택의 의미 있는 변화에서만 갱신한다.
 	local bld = sim and sim.buildings or {}
-	local harborShape = require(Shared:WaitForChild("PortBuildings")).harborVisual(portLevel, if sim then bld else nil)
 	local buildStamp = table.concat({
-		math.floor(math.sqrt(math.max(0, bld.house or 0)) / 2),
+		-- 주택 수는 고정 필지의 개별 증감으로 반영한다.
 		math.floor(math.sqrt(math.max(0, bld.market or 0))),
 		math.floor(math.sqrt(math.max(0, bld.warehouse or 0))),
-		-- 정박선·도르래·신호는 기존 슬롯에서 개별 갱신. 경비탑·간판·접안 외곽 단계는 아직 구조 키에 남긴다.
-		harborShape.tier,
 		math.floor(math.sqrt(math.max(0, bld.farm or 0))),
 		math.floor(math.sqrt(math.max(0, bld.workshop or 0))),
 		math.floor(math.sqrt(math.max(0, bld.school or 0))),
@@ -18688,9 +18685,9 @@ syncScene = function()
 	-- 지표 숫자만 바뀌거나 부흥 사건 순서만 바뀌면 장면을 유지한다.
 	table.sort(boostIds)
 	local econIndex = eco.index or 100
-	-- 경제 주민 수는 기존 장면에서 개별 갱신한다. 실제 시장/천막 배치 변화만 구조 키에 남긴다.
+	-- 인구·고용은 기존 주민 슬롯에서 개별 갱신한다. 실제 시장/천막 배치 변화만 구조 키에 남긴다.
 	local econBucket = table.concat({if econIndex >= 130 then "market" else "-", if (eco.migration or 0) >= 25 then "migration" else "-", table.concat(boostIds, "+")}, ":")
-	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_" .. math.floor(sim.residents / 4) .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|" .. table.concat(crewIds, ",") .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
+	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|" .. table.concat(crewIds, ",") .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
 	-- [분할 생성 재진입 방지] 기존 키와 같더라도 생성 중에는 최신 상태 확인을 예약한다.
 	-- A→B 생성 중 다시 A로 돌아오면 이전 A의 키만 보고 갱신을 누락하지 않는다.
 	if H.portBuilding then
@@ -18705,21 +18702,30 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
 			if sceneCtl and sceneCtl.refreshFacilities then sceneCtl.refreshFacilities(sim) end
 			if sceneCtl and sceneCtl.refreshFarmland then sceneCtl.refreshFarmland(sim) end
-			if sceneCtl and sceneCtl.refreshPierGeometry then sceneCtl.refreshPierGeometry(sim) end
-			if sceneCtl and sceneCtl.refreshHarborCargo then sceneCtl.refreshHarborCargo(sim) end
-			if sceneCtl and sceneCtl.refreshQuayCargo then sceneCtl.refreshQuayCargo(sim) end
+			local pierReady = not (sceneCtl and sceneCtl.refreshPierGeometry) or sceneCtl.refreshPierGeometry(sim)
+			if pierReady then
+				if sceneCtl and sceneCtl.refreshHarborCargo then sceneCtl.refreshHarborCargo(sim) end
+				if sceneCtl and sceneCtl.refreshQuayCargo then sceneCtl.refreshQuayCargo(sim) end
+			end
 			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
 			if sceneCtl and sceneCtl.refreshCivicSites then sceneCtl.refreshCivicSites(sim) end
 			if sceneCtl and sceneCtl.refreshHousing then sceneCtl.refreshHousing(sim) end
+			if sceneCtl and sceneCtl.refreshStreetPaving then sceneCtl.refreshStreetPaving(sim) end
+			if sceneCtl and sceneCtl.refreshStreetLanterns then sceneCtl.refreshStreetLanterns(sim) end
+			if sceneCtl and sceneCtl.refreshMarketStalls then sceneCtl.refreshMarketStalls(sim) end
+			if sceneCtl and sceneCtl.refreshDistrictMarket then sceneCtl.refreshDistrictMarket(sim, p.day) end
 			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
 			if sceneCtl and sceneCtl.refreshLandmarkOwnership then sceneCtl.refreshLandmarkOwnership(owned) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
 			if sceneCtl and sceneCtl.refreshEconomyResidents and not (sceneCtl.arriving and sceneCtl.arriving()) then
 				sceneCtl.refreshEconomyResidents(eco.index, eco.unemployment)
 				if sceneCtl.refreshStreetResidents then sceneCtl.refreshStreetResidents(sim) end
+				if sceneCtl.refreshMarketVendors then sceneCtl.refreshMarketVendors() end
 				if sceneCtl.refreshPlazaResidents then sceneCtl.refreshPlazaResidents(sim) end
-				if sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
+				if pierReady and sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
+				if pierReady and sceneCtl.refreshRegionalHarborWorkers then sceneCtl.refreshRegionalHarborWorkers(sim) end
 				if sceneCtl.refreshScheduledResidents then sceneCtl.refreshScheduledResidents(sim) end
+				if sceneCtl.refreshYardResidents then sceneCtl.refreshYardResidents(sim) end
 				if sceneCtl.refreshSpecialistResidents then sceneCtl.refreshSpecialistResidents(sim) end
 				if sceneCtl.refreshRoyalResidents then sceneCtl.refreshRoyalResidents(sim) end
 			end

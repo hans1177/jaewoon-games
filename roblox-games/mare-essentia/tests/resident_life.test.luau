@@ -206,5 +206,26 @@ do
 	check("세부 직업 목표", baker ~= nil and string.find(baker.goal, "마치기", 1, true) ~= nil)
 end
 
+
+-- 주민 말풍선 대화
+do
+	local p = L.profile(21, "merchant", "britain", false, 3)
+	local said, kinds = {}, 0
+	for slot = 0, 60 do
+		for _, k in { "gossip", "talk", "bargain", "cheer", "wave", "listen" } do
+			local t = L.speechLine(p, "trade", k, nil, slot)
+			if t then said[t] = true end
+		end
+	end
+	for _ in said do kinds += 1 end
+	check("말풍선 대화 25가지 이상", kinds >= 25, kinds)
+	check("일 동작엔 말풍선 없음", L.speechLine(p, "work", "hammer", nil, 1) == nil)
+	local bday = false
+	for slot = 0, 30 do
+		if L.speechLine(p, "leisure", "cheer", "birthday", slot) == "생일 축하해요!" then bday = true end
+	end
+	check("생일엔 축하 말", bday)
+end
+
 print(string.format("주민 생활 테스트: 통과 %d, 실패 %d", passed, failed))
 if failed > 0 then error("주민 생활 테스트 실패") end
