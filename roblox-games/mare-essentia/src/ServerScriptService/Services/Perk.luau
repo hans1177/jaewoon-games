@@ -31,6 +31,61 @@ return function(D, S)
 		return state.affinity[companionId] or 0
 	end
 
+	-- 해전 직책 패시브: 기존 친밀도·직책 보정과 분리, 적합하게 배치한 동료만 활성.
+	-- 소폭의 숙련 보너스(1~3%), 응급 정비·치료는 승리 후 해당 전투 손실에 한해 한 번.
+	local DUTY = {
+		helm = { name = "항로 조율", effect = "해전 이동 속도", field = "speed" },
+		gunner = { name = "정밀 포격", effect = "포격 위력", field = "cannon" },
+		mate = { name = "전술 지휘", effect = "백병전 위력", field = "melee" },
+		scholar = { name = "피해 분석", effect = "해전 선체 피해 감소", field = "pump" },
+		boatswain = { name = "응급 정비", effect = "승리 후 이번 전투 기함 손실 일부 복구", field = "repair" },
+		surgeon = { name = "부상자 치료", effect = "승리 후 이번 전투 선원 손실 일부 복구", field = "medic" },
+	}
+	local DUTY_THRESHOLDS = { 0, 5, 15, 30, 50 }
+	local DUTY_NAMES = { "초보", "숙련", "전문가", "달인", "거장" }
+	local function dutyInfo(state, id)
+		local station = Sp.CompanionStation[id]
+		local def = station and DUTY[station]
+		if not def then return nil end
+		local xp = math.clamp((state.companionDutyXp or {})[id] or 0, 0, 50)
+		local level = 1
+		for i, threshold in DUTY_THRESHOLDS do if xp >= threshold then level = i end end
+		local recovery = def.field == "repair" or def.field == "medic"
+		local rate = if recovery then 0.05 + 0.025 * (level - 1) else 0.01 + 0.005 * (level - 1)
+		return { id = id, station = station, name = def.name, effect = def.effect, field = def.field, rate = rate,
+			level = level, rank = DUTY_NAMES[level], xp = xp, nextXp = DUTY_THRESHOLDS[level + 1],
+			active = table.find(state.companions, id) ~= nil and state.stations[station] == id,
+			condition = if recovery then "승리 및 해당 손실 발생 시 전투당 1회" else "해전 중 상시" }
+	end
+
+	local function navalDuty(state)
+		local out = { speed = 0, cannon = 0, melee = 0, pump = 0, repair = 0, medic = 0, entries = {} }
+		for _, station in Sp.Stations do
+			local id = state.stations[station.id]
+			local info = id and dutyInfo(state, id)
+			if info and info.active then
+				out[info.field] = info.rate
+				table.insert(out.entries, info)
+			end
+		end
+		return out
+	end
+
+	local function gainNavalDuty(state, entries, msgs)
+		state.companionDutyXp = state.companionDutyXp or {}
+		for _, info in entries or {} do
+			local id = info.id
+			local current = dutyInfo(state, id)
+			if current and current.active then
+				state.companionDutyXp[id] = math.min(50, current.xp + 1)
+				local after = dutyInfo(state, id)
+				if after.level > current.level and msgs then
+					table.insert(msgs, Sp.CompanionById[id].name .. " 직책 숙련 " .. after.rank)
+				end
+			end
+		end
+	end
+
 	local function activePerks(state)
 		local list = {}
 		if state.specialty and Sp.SpecialtyById[state.specialty] then
@@ -546,6 +601,9 @@ return function(D, S)
 	return {
 		handlers = handlers,
 		companionLines = companionLines,
+		dutyInfo = dutyInfo,
+		navalDuty = navalDuty,
+		gainNavalDuty = gainNavalDuty,
 		gainSpec = gainSpec,
 		researchAssist = researchAssist,
 		cardsIn = cardsIn,
