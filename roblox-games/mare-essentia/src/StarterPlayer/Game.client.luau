@@ -12644,7 +12644,7 @@ do
 		local captain = view.captain
 		local sailed = (p.day or 0) > 0
 		local starterOffer
-		for _, giver in { "board", "market", "battle", "scholar", "diplomacy" } do
+		for _, giver in { "board", "market", "battle", "harbor", "scholar", "diplomacy", "gwent", "explore", "tech", "war" } do
 			for _, q in (view.quests and view.quests.available) or {} do
 				if q.starterGiver == giver then starterOffer = q; break end
 			end
@@ -20272,18 +20272,17 @@ function render()
 		local hasPalace = table.find(view.facilities or {}, "palace") ~= nil
 		if currentTab == "harbor" and hasPalace then giver = "diplomacy"
 		elseif currentTab == "diplomacy" and hasPalace then giver = nil end
-		local commissioning = nil
+		local commissions = {}
 		local accepted = false
 		for _, q in (view.quests and view.quests.active) or {} do
-			if giver and q.starterGiver == giver then commissioning = q; accepted = true; break end
+			if giver and (q.starterGiver == giver or (currentTab == "harbor" and q.starterGiver == "harbor")) then table.insert(commissions, { quest = q, accepted = true }) end
 		end
-		if not commissioning then
-			for _, q in (view.quests and view.quests.available) or {} do
-				if giver and q.starterGiver == giver then commissioning = q; break end
-			end
+		for _, q in (view.quests and view.quests.available) or {} do
+				if giver and (q.starterGiver == giver or (currentTab == "harbor" and q.starterGiver == "harbor")) then table.insert(commissions, { quest = q, accepted = false }) end
 		end
-		if commissioning then
-			local q = commissioning
+		for _, item in commissions do
+			local q = item.quest
+			local accepted = item.accepted
 			local ready = accepted and q.progress >= q.amount
 			local title = if accepted then q.name else (q.speaker .. " · 입문 의뢰")
 			if not accepted and ((giver == "market" and not table.find(view.facilities or {}, "guild")) or (giver == "diplomacy" and not hasPalace)) then title ..= " 서신" end
