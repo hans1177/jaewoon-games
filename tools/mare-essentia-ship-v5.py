@@ -309,7 +309,9 @@ class Builder:
      self.beam([xx,dy+B*.12,side*B*.25],[xx,dy+B*.47,side*B*.25],B*.025,'wood',9)
    self.box(aft,dy+B*.50,0,L*.30,B*.035,B*.63,'darkwood')
    for side in (-1,1):
-    self.path([[aft-L*.15,dy+B*.51,side*B*.31],[aft,dy+B*.61,side*B*.32],[aft+L*.15,dy+B*.51,side*B*.31]],B*.018,'gold',8)
+    canopy_rise=.61 if not self.refit else (.65 if self.faction=='middle_east' else .55)
+    canopy_trim='gold' if not self.refit else ('bronze' if self.faction=='middle_east' else 'wood')
+    self.path([[aft-L*.15,dy+B*.51,side*B*.31],[aft,dy+B*canopy_rise,side*B*.32],[aft+L*.15,dy+B*.51,side*B*.31]],B*.018,canopy_trim,8)
    for q in np.linspace(-.8,.8,5):
     x=aft+q*L*.135
     self.beam([x,dy+B*.48,-B*.32],[x,dy+B*.48,B*.32],B*.017,'pale',7)
@@ -357,9 +359,17 @@ class Builder:
     yy=dy+height*(.20+level*.43)
     for i in range(5):
      xx=-L*.42+i*L*.05
-     self.box(xx,yy,side*B*.348,L*.028,B*.095,B*.014,'darkwood')
-     self.box(xx,yy,side*B*.367,L*.019,B*.065,B*.016,'window' if self.faction!='lost' else 'turquoise')
-     self.beam([xx,yy-B*.05,side*B*.381],[xx,yy+B*.05,side*B*.381],B*.012,'gold',6)
+     # 기존 선미 창틀의 좌표와 개수는 유지. 문화권별 창 비례·금속/목조 창살 구분.
+     win_w,win_h,trim=(1.,1.,'gold') if not self.refit else {
+      'europe':(.92,1.12,'gold'),'east_asia':(1.12,.82,'wood'),
+      'new_world':(1.,.90,'bronze'),'middle_east':(.84,1.12,'pale'),
+      'southeast_asia':(1.08,.88,'wood'),'africa':(.90,.92,'wood'),
+      'lost':(.86,1.10,'gold'),
+     }[self.faction]
+     if self.refit and self.e['stage']<=2:trim='wood'
+     self.box(xx,yy,side*B*.348,L*.028*win_w,B*.095*win_h,B*.014,'darkwood')
+     self.box(xx,yy,side*B*.367,L*.019*win_w,B*.065*win_h,B*.016,'window' if self.faction!='lost' else 'turquoise')
+     self.beam([xx,yy-B*.05*win_h,side*B*.381],[xx,yy+B*.05*win_h,side*B*.381],B*.012,trim,6)
   for side in (-1,1):
    self.path([[(-.48+i*.012)*L,dy+height+B*.045,side*B*.39] for i in range(18)],B*.018,'gold',7)
   if self.form in ('tall','battleship'):
@@ -461,9 +471,15 @@ class Builder:
   for s in (-1,1):
    for q in np.linspace(-.73,.72,n):
     x=q*self.L*.43;y=self.deck_y-self.B*.04;z=s*self.B*.46*self.width(float(q))
-    self.beam([x,y,z],[x-self.L*.018,y-self.B*.29,z+s*self.B*.49],self.B*.017,'wood')
+    # 노의 원래 회전축·개수·끝점은 유지하고 날 폭·두께·손잡이 비율만 변경.
+    shaft,blade_l,blade_t,blade_w=(.017,.045,.025,.14)
+    if self.refit:
+     if self.form in ('reed','outrigger'):shaft,blade_l,blade_t,blade_w=.014,.058,.017,.13
+     elif self.form in ('war','flat','turtle'):shaft,blade_l,blade_t,blade_w=.020,.050,.024,.15
+     else:shaft,blade_l,blade_t,blade_w=.016,.040,.020,.12
+    self.beam([x,y,z],[x-self.L*.018,y-self.B*.29,z+s*self.B*.49],self.B*shaft,'wood')
     endz=z+s*self.B*.49
-    self.box(x-self.L*.018,y-self.B*.29,endz+self.B*.025*s,self.L*.045,self.B*.025,self.B*.14,'darkwood')
+    self.box(x-self.L*.018,y-self.B*.29,endz+self.B*.025*s,self.L*blade_l,self.B*blade_t,self.B*blade_w,'darkwood')
   if self.form=='outrigger':
    for s in (-1,1):
     z=s*self.B*.92
@@ -485,17 +501,27 @@ class Builder:
   B,D=self.B,self.deck_y
   base=[x,D-B*.015,0];end=[x-B*.025,D+top,0]
   heavy=self.form in ('deep','cargo','tall','battleship') and self.faction in ('europe','new_world','lost')
-  self.beam(base,end,B*.067 if heavy else B*.043,'darkwood',12,r2=B*.025 if heavy else B*.017)
+  # 기존 돛대의 중심선·돛 연결 좌표는 고정하고 굵기·끝단·결속 재질을 범장별로 구분.
+  root,tip,band,bandmat=(.067,.025,.061,'bronze') if heavy else (.043,.017,.050,'bronze')
+  if self.refit:
+   if self.rigtype=='junk':root,tip,band,bandmat=.052,.022,.055,'rope'
+   elif self.rigtype in ('lateen','crab'):root,tip,band,bandmat=.038,.015,.043,'rope'
+   elif self.rigtype=='gaff':root,tip,band,bandmat=.046,.018,.050,'iron'
+   elif self.rigtype=='oar':root,tip,band,bandmat=.036,.014,.040,'rope'
+   elif heavy:root,tip,band,bandmat=.070,.023,.073,'iron' if self.form=='battleship' else 'bronze'
+  self.beam(base,end,B*root,'darkwood',12,r2=B*tip)
   for h in (.26,.55,.82):
    pos=[x-B*.025*h,D+top*h,0]
-   self.beam([pos[0]-B*.014,pos[1],0],[pos[0]+B*.014,pos[1],0],B*.061 if heavy else B*.050,'bronze',10)
+   self.beam([pos[0]-B*.014,pos[1],0],[pos[0]+B*.014,pos[1],0],B*band,bandmat,10)
   if heavy:
    # 까마귀 둥지와 선측 슈라우드: 2~4돛대 원양 범선의 입체 장비.
    y=D+top*.63
-   self.box(x,y,0,B*.36,B*.045,B*.44,'darkwood')
+   # 기존 감시 망루 크기만 전열함·대형 원양선·화물선에 맞춰 가공.
+   lookout=1. if not self.refit else (1.12 if self.form=='battleship' else 1.05 if self.form=='tall' else .86)
+   self.box(x,y,0,B*.36*lookout,B*.045,B*.44*lookout,'darkwood')
    for side in (-1,1):
-    for xx in (x-B*.17,x+B*.17):
-     self.beam([xx,y,side*B*.21],[xx,y+B*.17,side*B*.21],B*.023,'wood')
+    for xx in (x-B*.17*lookout,x+B*.17*lookout):
+     self.beam([xx,y,side*B*.21*lookout],[xx,y+B*.17,side*B*.21*lookout],B*.023,'wood')
    for side in (-1,1):
     anchors=[]
     for ax in (-1,1):
@@ -504,7 +530,8 @@ class Builder:
      anchors.append(anchor)
      self.beam([x-B*.017,D+top*.72,0],anchor,B*.007,'rope',6)
     crown=np.array([x-B*.017,D+top*.72,0.]);left,right=anchors
-    for step in range(2,11):
+    # 모바일은 기존 줄사다리의 가로삭만 간격을 넓힌다. 양쪽 지지삭과 높이는 유지.
+    for step in (range(2,11,2) if self.refit and self.mobile else range(2,11)):
      t=step/12
      a=left*(1-t)+crown*t;b=right*(1-t)+crown*t
      self.beam(a,b,B*.0048,'rig',5)
@@ -518,7 +545,8 @@ class Builder:
   for ratio in (.48,.78):
    px=x-B*.025*ratio;yy=D+top*ratio
    for side in (-1,1):
-    self.sphere([px,yy,side*B*.070],[B*.031,B*.058,B*.035],'darkwood',1)
+    pulley=(.031,.058,.035) if not self.refit else ((.036,.070,.038) if heavy else (.024,.048,.029))
+    self.sphere([px,yy,side*B*.070],[B*v for v in pulley],'darkwood',1)
  def square_sail(self,x,y_top,y_bottom,span,sailmat='sail',torn=False,accent=False):
   # 3D 볼록한 천: 격자 생성 대신 세로 패널과 자연스런 곡면 봉합
   NX,NY=(14,8) if self.mobile else (22,12);v=[];f=[]; L,B=self.L,self.B
@@ -889,7 +917,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions and role-specific PBR','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
