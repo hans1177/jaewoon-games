@@ -7178,12 +7178,6 @@ function RENDERERS.crew()
 			if st.matched then matched += 1 end
 		end
 	end
-	H.statStrip({
-		{ "직책 배치", tostring(filled) .. "/" .. tostring(#(view.companions.stations or {})), tone = "good" },
-		{ "미배치", tostring(math.max(0, joined - filled)) .. "명", tone = if joined > filled then "bad" else "good" },
-		{ "빈 직책", tostring(#(view.companions.stations or {}) - filled) .. "곳", tone = "key" },
-		{ "적합 배치", tostring(matched) .. "/" .. tostring(filled), tone = if matched == filled then "good" else "key" },
-	})
 	local page = H.crewPage or "roster"
 	add(function()
 		local bar = Instance.new("Frame")
@@ -7256,6 +7250,12 @@ function RENDERERS.crew()
 		return bar
 	end)
 	if page == "station" then
+	H.statStrip({
+		{ "직책 배치", tostring(filled) .. "/" .. tostring(#(view.companions.stations or {})), tone = "good" },
+		{ "미배치", tostring(math.max(0, joined - filled)) .. "명", tone = if joined > filled then "bad" else "good" },
+		{ "빈 직책", tostring(#(view.companions.stations or {}) - filled) .. "곳", tone = "key" },
+		{ "적합 배치", tostring(matched) .. "/" .. tostring(filled), tone = if matched == filled then "good" else "key" },
+	})
 	add(function() return mkHeader(content, string.format("내 배 · 동료 자리 %d칸", view.companions.max)) end)
 	add(function()
 		local sh = view.ship
@@ -7455,7 +7455,9 @@ function RENDERERS.status()
 		grid.CellSize = UDim2.new(1/3, -3, 0, 64)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
-		local metrics = { "명성 " .. tostring(p.fame or 0), tostring(#(view.gear.list or {})) .. "종 장비", "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록" }
+		local equipped = 0
+		for _, item in view.gear.list do if item.equipped then equipped += 1 end end
+		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록" }
 		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "설정", "settings", "route" }, { "기록", "records", "codex" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(128, 64), function()
 				H.captainPage = item[2]
@@ -7516,7 +7518,7 @@ function RENDERERS.status()
 		task.defer(fitIndex)
 		return bar
 	end)
-	if page == "captain" or page == "gear" then
+	if page == "captain" then
 		add(function()
 			local captain = view.captain or {}
 			local card = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 214), COLORS.paper)
@@ -8089,35 +8091,33 @@ function RENDERERS.status()
 		if filter == "all" or (filter == "equipped" and g.equipped) or (filter == "owned" and g.owned) or (filter == "shop" and not g.owned) then
 		shown += 1
 		add(function()
+			local freeSlot = equippedCount < view.gear.slots
+			local okFame = view.player.fame >= g.minFame
+			local okCoins = view.player.coins >= g.price
+			local canBuy = not g.owned and okFame and okCoins
+			local canChange = g.equipped or (freeSlot and (g.owned or canBuy))
 			local btn
 			if g.owned then
-				btn = { text = if g.equipped then "해제" else "장착", color = if g.equipped then COLORS.red else COLORS.green, onClick = function() call("ToggleGear", { gearId = g.id }) end }
+				btn = { text = if g.equipped then "해제" elseif freeSlot then "장착" else "빈칸 없음", color = if g.equipped then COLORS.red elseif freeSlot then COLORS.green else COLORS.grey, enabled = g.equipped or freeSlot, onClick = function() call("ToggleGear", { gearId = g.id }) end }
 			else
-				local okFame = view.player.fame >= g.minFame
-				btn = { text = tostring(g.price), color = if okFame then COLORS.gold else COLORS.grey, onClick = function()
-					if not okFame then
-						message, messageOk = string.format("명성이 부족해요 (필요 %d / 현재 %d). 퀘스트·이야기·발견으로 명성을 모으세요", g.minFame, view.player.fame), false
-						render()
-						return
-					end
-					call("BuyGear", { gearId = g.id })
-				end }
+				btn = { text = if canBuy then (if freeSlot then "구매·장착" else "구매") elseif not okFame then "명성 부족" else "자금 부족", color = if canBuy then COLORS.gold else COLORS.grey, enabled = canBuy, onClick = function() call("BuyGear", { gearId = g.id }) end }
 			end
 			local expanded = H.gearSelectedId == g.id
-			local status = if g.equipped then "장착 중" elseif g.owned then "보유" elseif view.player.fame < g.minFame then "명성 잠김" else "구매 가능"
-			local grow = mkRow(content, g.name .. " · " .. status, if expanded then g.summary .. (if not g.owned then string.format(" · 명성 %d 필요", g.minFame) else "") else (if g.owned then status else string.format("%s · %s코인", status, H.commas(g.price))),
+			local status = if g.equipped then "장착 중" elseif g.owned then (if freeSlot then "장착 가능" else "보유 · 빈칸 없음") elseif not okFame then "명성 잠김" elseif not okCoins then "자금 부족" else "구매 가능"
+			local detail = g.summary .. (if not g.owned then string.format("\n%s코인 · 명성 %d 필요", H.commas(g.price), g.minFame) else "")
+			local grow = mkRow(content, g.name .. " · " .. status, detail,
 				if expanded then { { text = "접기", color = COLORS.grey, onClick = function() H.gearSelectedId = nil; render() end }, btn } else { { text = "상세", color = COLORS.paper, onClick = function() H.gearSelectedId = g.id; render() end } }, 88)
 			if expanded and gearDefs[g.id] then
 				local box = grow:FindFirstChild("RowText")
 				if box then
 					local perks = gearDefs[g.id].perk
-					local action = if g.equipped then "해제" elseif g.owned then "장착" else "구매 후 장착"
-					mkLabel(box, action .. " 시 예상 장비 보너스", 17, INK, true)
+					local action = if g.equipped then "해제" elseif g.owned then "장착" elseif freeSlot then "구매 후 장착" else "구매만"
+					mkLabel(box, if canChange then action .. " 시 예상 장비 보너스" else "현재 조건에서는 장비 보너스 변화 없음", 17, INK, true)
 					for _, spec in {{ "speedMult", "항해 속도" }, { "cannonMult", "포격" }, { "sellBonus", "판매 보너스" }, { "healMult", "회복·사기 보호" }} do
 						local value = perks[spec[1]]
 						if value then
 							local before = totalPerks[spec[1]] or 0
-							local after = before + (if g.equipped then -value else value)
+							local after = before + (if g.equipped then -value elseif canChange then value else 0)
 							local tone = if after > before then Color3.fromRGB(47, 122, 58) elseif after < before then COLORS.red else INK
 							mkLabel(box, string.format("%s · %+.1f%%p", spec[2], (after - before) * 100), 17, tone, true)
 							local scale = math.max(math.abs(before), math.abs(after), 0.001)
@@ -8131,8 +8131,11 @@ function RENDERERS.status()
 							end
 						end
 					end
-					if not g.equipped and equippedCount >= view.gear.slots then
-						mkLabel(box, "빈 장착칸 없음 · 기존 장비 해제 후 실제 효과가 달라져요", 16, COLORS.red, true)
+					if not g.equipped and not freeSlot then
+						mkLabel(box, if g.owned then "빈 장착칸 없음 · 기존 장비부터 해제하세요" else "빈 장착칸 없음 · 구매해도 장착되지 않아요", 16, COLORS.red, true)
+					end
+					if not g.owned and not okFame then
+						mkLabel(box, string.format("명성 %d 더 필요", g.minFame - view.player.fame), 16, COLORS.red, true)
 					end
 					if not g.owned and view.player.coins < g.price then
 						mkLabel(box, "구매 자금 부족 · " .. H.commas(g.price - view.player.coins) .. "코인 더 필요", 16, COLORS.red, true)
