@@ -256,7 +256,7 @@ jobs:
   refit_review:
     needs: gates
     if: needs.gates.outputs.review_run != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 85
     strategy:
       fail-fast: false
@@ -330,11 +330,24 @@ jobs:
                       quality = pathlib.Path(str(out)+'.quality.json')
                       evidence = json.loads(quality.read_text(encoding='utf-8')) if quality.is_file() else {}
                       selected = code==0 and evidence.get('selected')==digest and out.is_file() and pathlib.Path(str(out)+'.review/REVIEW.md').is_file()
-                      report.append({'candidate':out.name,'candidateSha256':digest,'sourceRun':os.environ['REVIEW_RUN'],'sourceRevision':os.environ['REVIEW_SHA'],'decision':'NUMERIC_CANDIDATE_ONLY' if selected else 'KEEP_ORIGINAL' if evidence.get('decision')=='KEEP_ORIGINAL' else 'RENDER_OR_EVIDENCE_FAILED','actualVisualReview':False,'registered':False})
+                      report.append({'candidate':out.name,'candidateSha256':digest,'sourceRun':os.environ['REVIEW_RUN'],'sourceRevision':os.environ['REVIEW_SHA'],'registrationKey':'Naval/'+model.stem,'variant':'mobile' if directory=='models_mobile' else 'full','decision':'NUMERIC_CANDIDATE_ONLY' if selected else 'KEEP_ORIGINAL' if evidence.get('decision')=='KEEP_ORIGINAL' else 'RENDER_OR_EVIDENCE_FAILED','actualVisualReview':False,'registered':False})
                       print('MARE_REFIT_REVIEW_RESULT',out.name,report[-1]['decision'],flush=True)
           assert len(report)==24
+          # 일반형은 비교 증빙 전용. 각 선박/강화 조합의 모바일 최적화 통합형만 후속 검수 대상으로 선택한다.
+          keys = sorted({row['registrationKey'] for row in report})
+          assert len(keys)==12
+          for key in keys:
+              pair = [row for row in report if row['registrationKey']==key]
+              assert len(pair)==2 and {row['variant'] for row in pair}=={'full','mobile'}
+              for row in pair:
+                  row['unifiedReviewSelected'] = row['variant']=='mobile' and row['decision']=='NUMERIC_CANDIDATE_ONLY'
+                  row['registrationEligible'] = False  # 기존 실제 시각·보안 검사 및 등록 정책을 우회하지 않는다.
+                  row['registrationDisposition'] = ('HOLD_VISUAL_AND_SECURITY_QA' if row['unifiedReviewSelected'] else 'KEEP_ORIGINAL' if row['variant']=='mobile' else 'COMPARISON_ONLY')
+          chosen = [row for row in report if row['unifiedReviewSelected']]
+          assert len({row['registrationKey'] for row in chosen})==len(chosen)<=12
           (hold/'batch-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
           print('MARE_REFIT_REVIEW_BATCH_RECORDED=24',flush=True)
+          print('MARE_REFIT_UNIFIED_REVIEW_SELECTED='+str(len(chosen))+'/12',flush=True)
           if any(row['decision']=='RENDER_OR_EVIDENCE_FAILED' for row in report):
               raise SystemExit('MARE_REFIT_REVIEW_BATCH_HAS_RENDER_FAILURES')
           PY
