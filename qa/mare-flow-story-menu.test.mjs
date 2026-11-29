@@ -1065,3 +1065,13 @@ test('공통 카드 자기 높이 갱신과 신규 장부의 중복 구축을 �
   const old=()=>{},fresh=()=>{};
   for(const [before,after,refresh] of [[old,old,true],[old,fresh,false],[null,fresh,false],[old,null,false],[null,null,false]]) assert.equal(Boolean(before&&before===after),refresh);
 });
+
+
+test('입체 표본은 가시 영역에서만 회전하고 닫힌 메뉴의 슬롯을 즉시 정리한다',()=>{
+ const motion=game.split('local function addItemMotion(entry)')[1].split('function H.iconPaper')[0];
+ for(const key of ['#itemMotion >= 10','entry.gui.Destroying:Connect','table.find(itemMotion, entry)','not e.model.Parent','elapsed < 1 / 30','not node.Visible','node.AbsoluteWindowSize','right > left and bottom > top','not node.Enabled','if not reduced then e.phase += step * 0.35 end','if e.lastAngle ~= a then','itemMotionConn:Disconnect()']) assert.ok(motion.includes(key),key);
+ assert.ok(game.includes('if px >= 144 then'));
+ for(const [box,clip,visible] of [[[0,0,30,30],[0,0,100,100],true],[[100,0,130,30],[0,0,100,100],false],[[90,90,120,120],[0,0,100,100],true],[[0,-30,30,0],[0,0,100,100],false],[[15,15,15,30],[0,0,100,100],false]]){
+  assert.equal(Math.min(box[2],clip[2])>Math.max(box[0],clip[0])&&Math.min(box[3],clip[3])>Math.max(box[1],clip[1]),visible);
+ }
+});
