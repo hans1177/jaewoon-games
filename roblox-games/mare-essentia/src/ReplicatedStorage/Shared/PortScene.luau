@@ -3108,24 +3108,58 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		local z = if i % 2 == 0 then -3.2 else 3.2
 		path(Vector3.new(-24 - i * 10, 0, z), Vector3.new(-172, 0, z), "look", 1.7, { role = "Knight", hat = false })
 	end
-	-- [항구 주민 일자리] 기존 짐꾼 동선만 1~5단계에 맞춰 확대한다. 신규 경제 직군은 만들지 않는다.
+	-- [항구 주민 일자리] 실제 고용·인구·항만 단계에 맞춰 기존 짐꾼 슬롯만 갱신한다.
 	do
-		local porters = PortBuildings.harborVisual(lvl, info.sim and info.sim.buildings).porters
-		if info.sim and info.sim.jobs and (info.sim.jobs.laborer or 0) <= 0 then porters = 0 end
-		if info.sim and type(info.sim.residents) == "number" then
-			porters = math.min(porters, math.max(0, math.floor(info.sim.residents / 5)))
-		end
-		if game:GetService("UserInputService").TouchEnabled then porters = math.min(porters, 2) end
-		for i = 1, porters do
-			local pz = 24 + i * 3
-			local fig = path(Vector3.new(14, 0, pz), Vector3.new(-6, 0, pz - 6), "carry", 1.5,
-				{ role = "Barbarian", hat = false, profession = "docker" })
-			if fig then
-				fig:SetAttribute("Job", "docker")
-				fig:SetAttribute("Workplace", "부두 하역장")
-				holdProp(fig, "Cargo", pick({ "box-open", "barrel", "bag" }), 2.2)
+		local porterSlots = {}
+		local lastSettled
+		info.refreshHarborPorters = function(nextSim)
+			local porters = PortBuildings.harborVisual(lvl, nextSim and nextSim.buildings).porters
+			if nextSim and nextSim.jobs and (nextSim.jobs.laborer or 0) <= 0 then porters = 0 end
+			if nextSim and type(nextSim.residents) == "number" then
+				porters = math.min(porters, math.max(0, math.floor(nextSim.residents / 5)))
 			end
+			if touchJobs then porters = math.min(porters, 2) end
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			for i = #porterSlots, porters + 1, -1 do
+				local entry = porterSlots[i]
+				if entry then
+					local index = table.find(walkers, entry)
+					if index then table.remove(walkers, index) end
+					if entry.model.Parent then entry.model:Destroy() end
+				end
+				porterSlots[i] = nil
+			end
+			for i = 1, porters do
+				if porterSlots[i] == nil or (porterSlots[i] == false and settled and lastSettled == false) then
+					local pz = 24 + i * 3
+					local before = #walkers
+					local fig = path(Vector3.new(14, 0, pz), Vector3.new(-6, 0, pz - 6), "carry", 1.5,
+						{ role = "Barbarian", hat = false, profession = "docker" })
+					if fig then
+						fig:SetAttribute("Job", "docker")
+						fig:SetAttribute("Workplace", "부두 하역장")
+						holdProp(fig, "Cargo", pick({ "box-open", "barrel", "bag" }), 2.2)
+					end
+					local entry = if #walkers > before then walkers[#walkers] else false
+					porterSlots[i] = entry
+					if entry and info.auditResidents then
+						local ok, err = info.auditResidents({ entry })
+						if not ok then
+							local index = table.find(walkers, entry)
+							if index then table.remove(walkers, index) end
+							if entry.model.Parent then entry.model:Destroy() end
+							porterSlots[i] = nil
+							error(err)
+						end
+					end
+				end
+			end
+			lastSettled = settled
+			local visible = 0
+			for _, entry in porterSlots do if entry and entry.model.Parent then visible += 1 end end
+			folder:SetAttribute("PortHarborPorterCount", visible)
 		end
+		info.refreshHarborPorters(info.sim)
 	end
 	-- 낚시: 부두 가장자리에 앉아 낚싯대를 던지는 사람 (1단계부터)
 	do
@@ -10576,6 +10610,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshLandmarkOwnership = info.refreshLandmarkOwnership
 	controls.refreshStreetResidents = info.refreshStreetResidents
 	controls.refreshPlazaResidents = info.refreshPlazaResidents
+	controls.refreshHarborPorters = info.refreshHarborPorters
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
