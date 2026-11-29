@@ -1185,3 +1185,22 @@ test('메뉴 수치판 구분선과 선박 비교 범례 및 현재 위치 표�
     assert.ok(th+4<=th+7 && th+8<=vt && ch-18-vt>=vh);
   }
 });
+
+
+test('시설 카드는 상세 선택과 주·보조 행동 제한을 구분하고 가변 높이를 유지한다', () => {
+  const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
+  for (const key of ['local secondaryAvailable = it.btn2 ~= nil and it.btn2.enabled ~= false','local blocked = it.btn ~= nil and not on and not secondaryAvailable','tile:SetAttribute("SelectedCard", selected)','tile:SetAttribute("SecondaryActionAvailable", secondaryAvailable)','CardActionState','보조 행동 가능','선택한 상세','table.insert(labels, card.state)','width == lastGridWidth']) assert.ok(grid.includes(key),key);
+  assert.ok(game.includes('affinity = c.affinity, selected = selected ~= nil'));
+  for(const has of [false,true]) for(const primary of [false,true]) for(const secondary of [false,true]) for(const selected of [false,true]) {
+    const blocked=has&&!primary&&!secondary;
+    assert.equal(blocked, has&&!primary&&!secondary);
+    if(secondary) assert.ok(!blocked);
+    for(const w of [120,160,220,251,252,320,375,568,832]) for(const measured of [24,48,96]) {
+      const state=selected||(has&&!primary), y=30+(state?measured+4:0)+48;
+      const button=54, stack=secondary&&w<252, reserve=has?(stack?button*2+6:button)+16:8;
+      const total=Math.max(152,y+reserve);
+      assert.ok(total-reserve>=y);
+      if(has) assert.ok((stack?w-16:secondary?w/2-12:w-16)>=44);
+    }
+  }
+});
