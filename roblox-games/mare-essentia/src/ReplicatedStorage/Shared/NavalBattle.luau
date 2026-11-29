@@ -1079,7 +1079,10 @@ function NavalBattle.play(opts)
 	local myTop = if shipDef then 12 + shipDef.speed * 1.2 else 19
 	local cannon = NC[SHIP_CANNON[opts.shipId or ""] or "demi"]
 	local me = newShip(PLAYER_SHIP[opts.shipId] or "ship-medium", myLen, Vector3.new(-80, 0, 50), 0, nil, opts.shipId)
-	local foe = newShip(if opts.isBoss then "ship-pirate-large" else "ship-pirate-medium", if opts.isBoss then 54 else 40, Vector3.new(80, 0, -50), math.pi)
+	local enemyDef = not opts.isBoss and opts.enemyShipId and ShipDefs.Ships[opts.enemyShipId]
+	local enemyAsset = if opts.isBoss then "ship-pirate-large" elseif enemyDef then PLAYER_SHIP[opts.enemyShipId] or "ship-medium" else "ship-pirate-medium"
+	local enemyLength = if opts.isBoss then 54 elseif enemyDef then math.clamp(24 + enemyDef.hull * 0.08, 30, 54) else 40
+	local foe = newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
 	-- 해적 호위선: 연출용 (싸움 결과에는 영향 없음)
 	local escorts = {}
 	local escortCount = if opts.isBoss or opts.cardOnly then 0 else 2
@@ -6418,9 +6421,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local toMe = me.pos - foe.pos
 			local dist = toMe.Magnitude
 			local bearing = math.atan2(toMe.Z, toMe.X)
-			local want = bearing + (if dist > 88 then 0.15 elseif dist < 52 then -1.9 else 1.45)
+			local preferred = if opts.enemyKind == "pirate" then 66 elseif opts.enemyKind == "smuggler" then 108 elseif opts.enemyKind == "supply" then 96 elseif opts.enemyKind == "warship" then 112 else 88
+			local want = bearing + (if dist > preferred then 0.15 elseif dist < preferred - 36 then -1.9 else 1.45)
 			steerToward(foe, want, dt, 1.1)
-			foe.speed = (if dist > 88 then 17 else 11) * windFactor(foe.theta)
+			local speedScale = if opts.enemyKind and opts.sim and opts.sim.foe then opts.sim.foe.speed / 7 else 1
+			foe.speed = (if dist > preferred then 17 else 11) * speedScale * windFactor(foe.theta)
 			if cardBusy then foe.speed = 0 end
 			foe.pos += forward(foe.theta) * foe.speed * dt
 			if phase == "board" and not (rt and rt.sunk) then

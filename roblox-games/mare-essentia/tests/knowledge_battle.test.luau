@@ -1281,5 +1281,20 @@ do
 	check("네 장 파도 인장 복선·결말 연결", linked)
 end
 
+-- 일반 출격은 서버가 함종과 능력치를 정하고 기존 사략선 호출을 보존한다.
+do
+	local profiles = { pirate = 8, smuggler = 9, supply = 5, warship = 6 }
+	for kind, speed in profiles do
+		local st = S.State.new("england", 1700)
+		local ok = Registry.handlers.Hunt(st, { kind = kind }, ctx)
+		local lb = st.lastBattle
+		check("해전 함종 " .. kind, ok and lb and lb.enemyKind == kind and D.Ships.Ships[lb.enemyShipId] ~= nil and lb.sim.foe.speed == speed)
+	end
+	local st = S.State.new("england", 1700)
+	local day = st.day
+	check("미등록 함종 차단", not Registry.handlers.Hunt(st, { kind = "unknown" }, ctx) and st.day == day and st.pendingBattle == nil)
+	check("기존 사략선 유지", Registry.handlers.Hunt(st, {}, ctx) and st.lastBattle.enemyKind == nil and st.lastBattle.sim.foe.speed == 7)
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end
