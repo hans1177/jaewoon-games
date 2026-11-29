@@ -6575,15 +6575,17 @@ function RENDERERS.harbor()
 		local bar = Instance.new("Frame")
 		bar.Name = "HarborFacilityIndex"
 		bar.BackgroundTransparency = 1
-		bar.Size = UDim2.new(1, -6, 0, 94)
+		local overview = page == "overview"
+		local cellHeight = if overview then 90 else 60
+		bar.Size = UDim2.new(1, -6, 0, cellHeight)
 		local grid = Instance.new("UIGridLayout")
 		grid.CellPadding = UDim2.fromOffset(4, 4)
-		grid.CellSize = UDim2.new(1/3, -3, 0, 90)
+		grid.CellSize = UDim2.new(1/3, -3, 0, cellHeight)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
 		local metrics = { tostring(h.level) .. "단계", tostring(#(h.produces or {})) .. "종 특산", if table.find(view.facilities or {}, "bank") then "은행 운영" else "시설 확인", "건물·투자", "보급·의뢰", "소문·회식" }
 		for i, item in {{ "항구 현황", "overview", "harbor" }, { "교역 소식", "trade", "trade" }, { "금융 시설", "finance", "coin" }, { "건설·행정", "build", "yard" }, { "길드·출항", "depart", "route" }, { "주점", "tavern", "crew" }} do
-			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 90), function()
+			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, cellHeight), function()
 				H.harborPage = item[2]
 				content.CanvasPosition = Vector2.zero
 				render()
@@ -6591,7 +6593,7 @@ function RENDERERS.harbor()
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
 			button:SetAttribute("SelectedSection", page == item[2])
-			button.TextSize = 14
+			button.TextSize = 16
 			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
 				local decoration = button:FindFirstChild(name)
 				if decoration then decoration.Visible = false end
@@ -6599,9 +6601,9 @@ function RENDERERS.harbor()
 			local key = item[3]
 			local icon
 			if H.hasIconArt(key) then
-				icon = modelIcon(button, "FacilityArt", key, nil, 42, item[1])
+				icon = modelIcon(button, "FacilityArt", key, nil, if overview then 42 else 28, item[1])
 				icon.Name = "SectionMedallion"
-				icon.Position = UDim2.new(0.5, -21, 0, 4)
+				icon.Position = UDim2.new(0.5, if overview then -21 else -14, 0, 4)
 				icon.ZIndex = button.ZIndex + 2
 				icon.Active = false
 			end
@@ -6612,13 +6614,15 @@ function RENDERERS.harbor()
 				caption.Name = "PrintedCaption"
 			end
 			caption.AutomaticSize = Enum.AutomaticSize.None
-			caption.Position = UDim2.fromOffset(3, if icon then 47 else 22)
-			caption.Size = UDim2.new(1, -6, 0, 20)
+			caption.Position = UDim2.fromOffset(3, if icon then (if overview then 47 else 33) else 10)
+			caption.Size = UDim2.new(1, -6, 0, if overview then 20 else 23)
+			caption.TextSize = 16
 			caption.TextXAlignment = Enum.TextXAlignment.Center
 			caption.TextTruncate = Enum.TextTruncate.AtEnd
 			caption.ZIndex = button.ZIndex + 2
 			local metric = mkLabel(button, metrics[i], 13, INK_SOFT, false)
 			metric.Name = "SectionLiveMetric"
+			metric.Visible = overview
 			metric.AutomaticSize = Enum.AutomaticSize.None
 			metric.TextXAlignment = Enum.TextXAlignment.Center
 			metric.TextTruncate = Enum.TextTruncate.AtEnd
@@ -6629,23 +6633,23 @@ function RENDERERS.harbor()
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if width <= 0 then return end
-			local cols = math.min(6, math.max(2, math.floor((width + 4) / 100)))
+			local cols = math.clamp(math.floor((width + 4) / 112), 1, 6)
 			local rows = math.ceil(6 / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 90)
-			local height = rows * 90 + (rows - 1) * 4
+			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, cellHeight)
+			local height = rows * cellHeight + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
 		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)
 		task.defer(fitIndex)
 		return bar
 	end)
-	H.walletBar("harbor")
+	if page == "overview" or page == "depart" then H.walletBar("harbor") end
 	-- [항구 수요·산업] 특산/수요/발전의 실측 항목을 한눈에 확인.
-	H.statStrip({
+	if page == "overview" or page == "trade" then H.statStrip({
 		{ "지역 특산", tostring(#(h.produces or {})) .. "종", tone = "good" },
 		{ "항구 수요", tostring(#(h.demands or {})) .. "종", tone = "key" },
 		{ "항구 발전", tostring(h.level) .. "단계", tone = "key" },
-	})
+	}) end
 	-- [교역 재미] 상회 등급·축제 예고·라이벌 상단·희귀 화물·신상품 열풍
 	if page == "trade" then
 	local tf = view.tradeFun
@@ -6797,13 +6801,15 @@ function RENDERERS.harbor()
 		local b = view.bank
 		section("은행")
 		H.statStrip({
+			{ "보유 코인", H.commas(view.player.coins), tone = "key" },
 			{ "예금 잔액", H.commas(b.deposit), tone = "good" },
 			{ "대출 잔액", H.commas(b.loan), tone = if b.loan > 0 then "bad" else "key" },
-			{ "대출 한도", H.commas(b.limit), tone = "key" },
+			{ "추가 대출 가능", H.commas(math.max(0, b.limit - b.loan)), tone = "key" },
 			{ "예금 이자", string.format("%.2f%%", b.depositRate * 100), tone = "good" },
 			{ "대출 이자", string.format("%.2f%%", b.loanRate * 100), tone = "key" },
 		})
 		local amt = H.bankAmount or 100
+		add(function() return mkHeader(content, "거래 신청 금액") end)
 		add(function()
 			local bar = Instance.new("Frame")
 			bar.Name = "BankAmountSelector"
@@ -6814,18 +6820,26 @@ function RENDERERS.harbor()
 					H.bankAmount = value; render()
 				end, true)
 				button.Position = UDim2.new((n - 1)/3, 2, 0, 2)
+				button:SetAttribute("SelectedAmount", amt == value)
 			end
 			return bar
 		end)
+		-- 서버는 신청 금액을 현재 잔액/한도로 제한한다. 화면은 예상 처리액만 표시하고 기존 요청은 보존한다.
+		local coins = view.player.coins
+		local depositAmount = math.max(0, math.min(amt, coins))
+		local withdrawAmount = math.max(0, math.min(amt, b.deposit))
+		local borrowAmount = math.max(0, math.min(amt, b.limit - b.loan))
+		local repayAmount = math.max(0, math.min(amt, b.loan, coins))
+		add(function() return mkHeader(content, "예상 거래 금액 · 현재 잔액 기준") end)
 		add(function()
 			return H.tileGrid({
-				{ icon = "coin", title = "예금", sub = H.commas(amt) .. "코인", btn = "예금", color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
-				{ icon = "coin", title = "인출", sub = H.commas(amt) .. "코인", btn = "인출", color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
-				{ icon = "coin", title = "대출", sub = H.commas(amt) .. "코인", btn = "대출", color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
-				{ icon = "coin", title = "상환", sub = H.commas(amt) .. "코인", btn = "상환", color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
+				{ icon = "coin", title = "예금", sub = if depositAmount > 0 then H.commas(depositAmount) .. "코인" else "현재 거래 가능액 없음", btn = "예금", color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
+				{ icon = "coin", title = "인출", sub = if withdrawAmount > 0 then H.commas(withdrawAmount) .. "코인" else "현재 거래 가능액 없음", btn = "인출", color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
+				{ icon = "coin", title = "대출", sub = if borrowAmount > 0 then H.commas(borrowAmount) .. "코인" else "현재 거래 가능액 없음", btn = "대출", color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
+				{ icon = "coin", title = "상환", sub = if repayAmount > 0 then H.commas(repayAmount) .. "코인" else "현재 거래 가능액 없음", btn = "상환", color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
 			}, content)
 		end)
-		add(function() return mkLabel(content, "이자는 30일 기준 · 항구 발전에 따라 한도와 이자가 달라져요.", 15, INK_SOFT, false) end)
+		add(function() return mkLabel(content, "이자는 30일 기준 · 실제 처리액은 서버의 최신 잔액과 이자에 따라 달라질 수 있어요.", 15, INK_SOFT, false) end)
 	end
 
 	if view.exchange then

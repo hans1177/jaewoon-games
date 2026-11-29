@@ -591,3 +591,19 @@ test('의뢰 일지 다섯 기능은 폭에 맞게 줄바꿈하고 본문과 겹
     assert.ok(rows*cols >= 5 && rows*60+(rows-1)*4 >= 60);
   }
 });
+
+
+test('항구 기능 탭은 현재 메뉴에 집중하고 은행은 서버와 같은 현재 잔액 기준 예상액을 보여 준다', () => {
+  const harbor = game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.recruit()')[0];
+  assert.ok(harbor.includes('local cellHeight = if overview then 90 else 60'));
+  assert.ok(harbor.includes('rows * cellHeight + (rows - 1) * 4'));
+  assert.ok(harbor.includes('metric.Visible = overview'));
+  assert.ok(harbor.includes('math.min(amt, b.limit - b.loan)'));
+  assert.ok(harbor.includes('math.min(amt, b.loan, coins)'));
+  for (const action of ['Deposit','Withdraw','Borrow','Repay']) assert.ok(harbor.includes('call("'+action+'", { amount = amt })'));
+  for (const w of [160,240,320,375,480,568,832,1024]) {
+    const cols = Math.max(1, Math.min(6, Math.floor((w+4)/112)));
+    assert.ok((w-4*(cols-1))/cols >= 108);
+    for (const h of [60,90]) assert.ok(Math.ceil(6/cols)*(h+4)-4 >= h);
+  }
+});
