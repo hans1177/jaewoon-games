@@ -2612,14 +2612,27 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			-- [품종별 코트] 직업·서식지·사육량을 바꾸지 않도록 기존 RNG 소비 없이 좌표로만 품종을 선택한다.
 			local coatIndex = if skin then 1 + math.floor(math.abs(pos.X * 0.21 + pos.Z * 0.39 + #walkers * 0.67)) % #skin.coats else 0
 			local coat = if skin then Color3.fromRGB(table.unpack(skin.coats[coatIndex])) else nil
+			-- [무리 개체차 · 2026-11-29 오너: "가축 묘사 디테일 색 다양하게"] 같은 품종이라도 한 마리씩
+			-- 털 밝기(±12%)·색조와 몸집(어린 개체 0.72~어른 1.12)이 다르다. 좌표 해시만 써서 RNG 순서는 그대로.
+			local hashA = math.abs(math.sin(pos.X * 12.9898 + pos.Z * 78.233 + #walkers * 3.7)) % 1
+			local hashB = math.abs(math.sin(pos.X * 39.346 + pos.Z * 11.135 + #walkers * 1.3)) % 1
+			if coat then
+				local hh, ss, vv = coat:ToHSV()
+				coat = Color3.fromHSV((hh + (hashA - 0.5) * 0.04) % 1, math.clamp(ss * (0.85 + hashB * 0.3), 0, 1),
+					math.clamp(vv * (0.88 + hashA * 0.24), 0, 1))
+			end
+			local young = hashB < 0.18 and species ~= "cat" and species ~= "dog"
+			local bodyScale = if young then 0.72 + hashA * 0.1 else 0.92 + hashA * 0.2
 			-- [승인 모델만 표시] 오리 실물 자산이 없는 상태에서 금지된 구체 파츠로 대체하지 않는다.
 			local m = if k and AssetIds["Animals/" .. asset]
-				then importedModel(folder, "Animals", asset, pos, k[1], false, coat) else nil
+				then importedModel(folder, "Animals", asset, pos, k[1] * bodyScale, false, coat) else nil
 			if not m then return end
 			-- [시각 진단] 실제 동물 몸체 스케일과 털색 품종. 저장 키·경제 가축 수가 아니다.
 			m:SetAttribute("AnimalSpecies", species)
 			m:SetAttribute("AnimalVisualSize", k and k[1] or 1.35)
 			m:SetAttribute("AnimalCoatIndex", coatIndex)
+			m:SetAttribute("AnimalBodyScale", math.floor(bodyScale * 100 + 0.5) / 100)
+			if young then m:SetAttribute("AnimalYoung", true) end
 			-- [가축 방향 · 2026-11-29 Studio 실측: 소·말·돼지가 엉덩이로 수직으로 서 있음]
 			-- 원인: 수입 원본(FBX)은 기준점(뼈대 루트)이 -90도 누워 있고 몸 메시는 원래 똑바로 서 있다.
 			-- 예전 코드는 기준점을 똑바로 세워(lookAt) 몸을 90도 넘어뜨렸다. 이제 원본 기울기를 그대로 두고
