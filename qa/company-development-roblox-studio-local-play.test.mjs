@@ -4415,9 +4415,11 @@ test('Mare official Studio QA records complete registered media, model loading a
   assert.match(port,/Pose\.applyRegisteredMobOutfit\(subject\)/);
   assert.match(port,/outfitConn:Disconnect\(\)/);
   // [항구 중복 생성] 다른 항구의 공사 완료와 생성 중 이전 키 복귀를 구분한다.
-  assert.match(client,/H\.shownLv\[pid\] = nil[^\n]*\n[^\n]*\n\s+if view and view\.player and view\.player\.portId == pid then\s+sceneKey = nil\s+if syncScene then pcall\(syncScene\) end/);
+  assert.match(client,/H\.shownLv\[pid\] = nil[^\n]*\n[^\n]*\n\s+if view and view\.player and view\.player\.portId == pid then\s+--[^\n]*\n\s+if syncScene then pcall\(syncScene\) end/);
+  assert.doesNotMatch(client,/H\.shownLv\[pid\] = nil[\s\S]{0,250}sceneKey = nil/);
   const sceneSync=client.slice(client.indexOf('syncScene = function()'),client.indexOf('function H.measurePortTransition'));
-  assert.match(sceneSync,/if H\.portBuilding then\s+H\.portBuildPending = true\s+return\s+end\s+if key == sceneKey then/);
+  assert.match(sceneSync,/if H\.portBuilding then\s+H\.portBuildPending = true\s+return\s+end\s+workspace:SetAttribute\("PortMood", sim and sim\.mood or "steady"\)\s+if key == sceneKey then/);
+  assert.match(sceneSync,/if key == sceneKey then[\s\S]{0,250}H\.portBuilding = true[\s\S]{0,250}sceneCtl\.refreshConstruction\(construction, sim\)/);
   assert.match(sceneSync,/if H\.portBuildPending then[\s\S]*?H\.portBuildPending = false\s+task\.defer\(function\(\) if syncScene then syncScene\(\) end end\)/);
   assert.match(qa,/local modelReadyDeadline = os\.clock\(\) \+ 60/);
   assert.match(qa,/while ReplicatedStorage:GetAttribute\("MareAssetsSettled"\) ~= true and os\.clock\(\) < modelReadyDeadline do/);
