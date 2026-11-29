@@ -3060,3 +3060,30 @@ assert model.read_bytes()==b'fixture'
     execFileSync('python3',['-c',script,process.cwd(),dir],{encoding:'utf8',timeout:30000});
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('강화 통합형 업로드는 기존 등록 루프와 원격 미장착 장부만 사용하고 활성 게시를 변경하지 않는다',()=>{
+  const file='tools/mare-essentia-upload-assets.mjs';
+  const source=fs.readFileSync(file,'utf8');
+  execFileSync(process.execPath,['--check',file],{encoding:'utf8'});
+  const gate=source.slice(source.indexOf('if (refinedRegisterArg) {'),source.indexOf('async function persistRefinedLedger()'));
+  assert.ok(gate.includes("GITHUB_WORKFLOW!=='Owner Mare Essentia Register Assets'"));
+  assert.ok(gate.includes("tools/company-shared-context.mjs"));
+  assert.ok(gate.includes("MODEL_REFINEMENT_UNIFIED_PREFLIGHT="));
+  assert.ok(gate.includes("MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS"));
+  assert.ok(gate.includes("report.selected!==digest"));
+  const save=source.slice(source.indexOf('async function persistRefinedLedger()'),source.indexOf('async function prepareLicensedOriginals()'));
+  assert.ok(save.includes("current!==refinedLedgerSha"));
+  assert.ok(save.includes("readRemote()!==expected"));
+  const upload=source.slice(source.indexOf("registrationStatus:'UPLOAD_REQUEST_RESERVED'"));
+  assert.ok(upload.indexOf('await persistRefinedLedger()')<upload.indexOf("method: 'POST'"));
+  assert.ok(upload.indexOf('UPLOAD_OPERATION_PENDING')<upload.indexOf('let assetId = null'));
+  assert.ok(upload.indexOf('ASSET_ID_ISSUED_PERMISSION_PENDING')<upload.indexOf('pendingPermissions.push({id, assetId})'));
+  assert.ok(upload.includes('REFINED_REGISTER_ASSET_ID_CONFLICT'));
+  assert.ok(upload.includes("registrationStatus='REGISTERED_PRIVATE_RUNTIME_QA_PENDING'"));
+  assert.ok(source.includes("refinedPlan ? refinedLedgerPath : JSON_OUT"));
+  const finish=source.slice(source.indexOf("const row=registry.assets['Naval/'+refinedPlan.name]"));
+  assert.ok(finish.indexOf('process.exit(confirmed?0:1)')<finish.indexOf('await fs.writeFile(JSON_OUT'));
+  assert.ok(finish.indexOf('process.exit(confirmed?0:1)')<finish.indexOf('await fs.writeFile(LUAU_OUT'));
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  assert.ok(workflow.includes('gh workflow run owner-mare-essentia-direct-publish.yml --ref main'));
+});
