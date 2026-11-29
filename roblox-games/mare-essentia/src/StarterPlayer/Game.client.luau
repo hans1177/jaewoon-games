@@ -687,7 +687,7 @@ function H.hasIconArt(key)
 	if r and H.reserveIconAtlas[r[1]] ~= nil then return true end
 	return H.facilityIconAtlas ~= nil and H.facilityIconCells[key] ~= nil
 end
-local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, portraitOffset)
+local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, portraitOffset, shipRefit)
 	local reserve = if kind == "FacilityArt" then H.reserveIconCells[asset] else nil
 	local reserveAtlas = reserve and H.reserveIconAtlas[reserve[1]]
 	local atlas = if reserveAtlas then reserveAtlas else H.facilityIconAtlas
@@ -972,6 +972,9 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 				if tint and part:IsA("MeshPart") then part.Color = tint end
 			end
 		end
+		if kind == "Naval" and shipRefit then
+			ShipsData.applyRefitAppearance(model, shipRefit.id, shipRefit.cannonId, shipRefit.plating)
+		end
 		model.Parent = world
 		local cf, size = model:GetBoundingBox()
 		local radius = math.max(size.Magnitude * 0.5, 0.1)
@@ -1058,10 +1061,10 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 end
 
 -- 줄(row) 왼쪽에 아이콘을 붙이고 글자 상자를 오른쪽으로 민다
-local function withIcon(row, kind, asset, tint, px, portraitOffset)
+local function withIcon(row, kind, asset, tint, px, portraitOffset, shipRefit)
 	local previous = row:FindFirstChild("RowIcon")
 	if previous then previous:Destroy() end
-	local icon = modelIcon(row, kind, asset, tint, px, nil, nil, portraitOffset)
+	local icon = modelIcon(row, kind, asset, tint, px, nil, nil, portraitOffset, shipRefit)
 	icon.Name = "RowIcon"
 	icon.Position = UDim2.new(0, 8, 0.5, -px / 2)
 	local box = row:FindFirstChild("RowText")
@@ -4363,6 +4366,7 @@ local function call(action, payload)
 		-- 포격·착탄·파도·선체 충격음은 실제 해전 3D 장면에 맞춰 재생한다.
 		NavalBattle.play({
 			shipId = view.ship and view.ship.id,
+			shipRefit = view.ship,
 			shipName = view.ship and view.ship.name,
 			fleetIds = (function()
 				local ids = {}
@@ -4842,6 +4846,7 @@ local function sail(portId)
             VoyageScene = VoyageScene or require(Shared:WaitForChild("VoyageScene"))
             return VoyageScene.play({
 			shipId = view.ship.id,
+			shipRefit = view.ship,
 			steam = steam,
 			days = days,
 			departureDay = departureDay,
@@ -9819,8 +9824,25 @@ local function renderYard(page)
 	end
 	if not page or page == "refit" then
 		local rf = view.refit
+		local selectedRefit = H.yardRefitPreview
+		if not selectedRefit or selectedRefit.id ~= sh.id or selectedRefit.baseCannon ~= sh.cannonId or selectedRefit.basePlating ~= sh.plating then
+			H.yardRefitPreview = nil
+			selectedRefit = sh
+		end
 		local upgradeHeader = add(function() return mkHeader(content, string.format("대포 · 선체 개조 (등급 %d · %s)", rf.class, rf.className)) end)
 		upgradeHeader.Name = "YardSectionRefit"
+		add(function()
+			local icon = SHIP_ICON[sh.id]
+			local chosen = ShipsData.CannonById[selectedRefit.cannonId or "basic"] or ShipsData.CannonById.basic
+			local row = mkRow(content, if selectedRefit == sh then "현재 장착 외형" else "구매 전 외형 비교",
+				string.format("%s · 보강 %d단계\n등록 모델의 기존 부위 색상 비교. 개별 포신·장갑판 형상은 별도 모델 필요.", chosen.name, selectedRefit.plating or 0),
+				if selectedRefit ~= sh then {{ text = "현재 외형", color = COLORS.paper, onClick = function()
+					H.yardRefitPreview = nil
+					if tradeHallRefresh then tradeHallRefresh() else render() end
+				end }} else nil, 155)
+			if icon then withIcon(row, icon[1], icon[2], icon[3], 128, nil, selectedRefit) end
+			return row
+		end)
 		add(function()
 			return mkLabel(content, "현재 장착: " .. rf.cannonName .. string.format(" (포격 +%d%%) · 보강 %d단계\n교체 전후 화물·내구·대포 성능과 실제 결제 금액을 확인해. 새 배를 사면 개조가 초기화돼.", math.floor(rf.cannonMult * 100 + 0.5), rf.plating), 14, COLORS.muted, false)
 		end)
@@ -9837,6 +9859,10 @@ local function renderYard(page)
 					{ text = if c.owned then "장착 중" else "장착\n" .. H.commas(c.netCost), color = COLORS.steam,
 						enabled = yard.available and not c.owned and not c.locked and c.canCarry and view.player.coins >= c.netCost,
 						onClick = function() call("BuyCannon", { cannonId = c.id }) end },
+					{ text = "외형 보기", color = COLORS.paper, onClick = function()
+						H.yardRefitPreview = { id = sh.id, cannonId = c.id, plating = sh.plating, baseCannon = sh.cannonId, basePlating = sh.plating }
+						if tradeHallRefresh then tradeHallRefresh() else render() end
+					end },
 				}, 144)
 				withIcon(crow, "Naval", if c.id == "basic" then "cannon" else "cannon-mobile", if c.id == "steam_gun" then Color3.fromRGB(150, 110, 70) else nil, 88)
 				return crow
@@ -9855,6 +9881,10 @@ local function renderYard(page)
 					{ text = "보강\n" .. H.commas(np.price), color = COLORS.green,
 						enabled = yard.available and not np.locked and np.canCarry and view.player.coins >= np.price,
 						onClick = function() call("BuyPlating", {}) end },
+					{ text = "외형 보기", color = COLORS.paper, onClick = function()
+						H.yardRefitPreview = { id = sh.id, cannonId = sh.cannonId, plating = (sh.plating or 0) + 1, baseCannon = sh.cannonId, basePlating = sh.plating }
+						if tradeHallRefresh then tradeHallRefresh() else render() end
+					end },
 				}, 135)
 				withIcon(row, "Naval", "ship-large", Color3.fromRGB(110, 96, 82), 88)
 				return row
@@ -10016,7 +10046,7 @@ local function renderYard(page)
 			corner(f, 8)
 			local si = SHIP_ICON[previewShip.id]
 			if si then
-				local model = modelIcon(f, si[1], si[2], si[3], 144, previewShip.name)
+				local model = modelIcon(f, si[1], si[2], si[3], 144, previewShip.name, nil, nil, if previewShip.owned then sh else nil)
 				model.Position = UDim2.fromOffset(8, 10)
 			else
 				local unavailable = mkLabel(f, "해당 함종\n검증된 모형 없음", 13, INK_SOFT, true)
@@ -10386,7 +10416,7 @@ function openYardHall()
 		card.ClipsDescendants = true
 		card.Parent = gallery
 		if shipArt then
-			local model = modelIcon(card, shipArt[1], shipArt[2], shipArt[3], math.max(cardW, 44), shipName)
+			local model = modelIcon(card, shipArt[1], shipArt[2], shipArt[3], math.max(cardW, 44), shipName, nil, nil, if shipId == ship.id then ship else nil)
 			model.Size = UDim2.fromScale(1, 1)
 			model.Position = UDim2.fromOffset(0, 0)
 			model.BackgroundTransparency = 1
@@ -10434,7 +10464,7 @@ function openYardHall()
 			shade.ZIndex = 50
 			local px = math.floor(math.min(root.AbsoluteSize.X * 0.78, root.AbsoluteSize.Y * 0.76, 520))
 			if shipArt then
-				local art = modelIcon(shade, shipArt[1], shipArt[2], shipArt[3], px, shipName)
+				local art = modelIcon(shade, shipArt[1], shipArt[2], shipArt[3], px, shipName, nil, nil, if shipId == ship.id then ship else nil)
 				art.AnchorPoint = Vector2.new(0.5, 0.5)
 				art.Position = UDim2.fromScale(0.5, 0.5)
 			end
@@ -19498,6 +19528,7 @@ syncScene = function()
 				if sceneCtl and sceneCtl.refreshQuayCargo then sceneCtl.refreshQuayCargo(sim) end
 			end
 			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
+			if sceneCtl and sceneCtl.refreshShipRefit then sceneCtl.refreshShipRefit(ship) end
 			if sceneCtl and sceneCtl.refreshCivicSites then sceneCtl.refreshCivicSites(sim) end
 			if sceneCtl and sceneCtl.refreshHousing then sceneCtl.refreshHousing(sim) end
 			if sceneCtl and sceneCtl.refreshStreetPaving then sceneCtl.refreshStreetPaving(sim) end
@@ -19562,6 +19593,7 @@ syncScene = function()
 		migration = eco.migration,
 		boosts = boostIds,
 		shipId = ship.id,
+		shipRefit = ship,
 		hasShipyard = p.hasShipyard,
 		facilities = view.facilities,
 		palaceName = view.palace and view.palace.name,
