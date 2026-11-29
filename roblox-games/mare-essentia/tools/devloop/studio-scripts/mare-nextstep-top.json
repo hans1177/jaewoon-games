@@ -1,0 +1,50 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,8 do task.wait(0.6) a=r:InvokeServer('State',{}) if a.needsNewGame then task.wait(0.4) a=r:InvokeServer('NewGame',{nationId='england',startYear=1700}) end if a.ok and a.view then break end end task.wait(1.2) workspace:SetAttribute('DevCall','State') return 'NEWGAME ok='..tostring(a and a.ok)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..tostring(x and x.ok) task.wait(0.3) step='companion' end if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) note=note..' comp='..tostring(x and x.ok) task.wait(0.3) step='portrait' end if step=='portrait' then local x=r:InvokeServer('IntroPortrait',{portrait='hero:england'}) note=note..' portrait='..tostring(x and x.ok) end task.wait(0.5) workspace:SetAttribute('DevCall','State') task.wait(2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local left=0 for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextButton') and (d.Text=='장부에 올린다' or d.Text=='함께 가자' or d.Text=='이 얼굴로 그려 주세요') and d.Visible then left+=1 end end return note..' dialogsLeft='..left"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local c=nil for _,d in ipairs(pg:GetDescendants()) do if d.Name=='NextStepChip' then c=d end end local vp=workspace.CurrentCamera.ViewportSize if not c then return 'NEXTSTEP none vp='..tostring(vp) end return string.format('NEXTSTEP vis=%s pos=%.0f,%.0f size=%.0fx%.0f vp=%.0fx%.0f', tostring(c.Visible), c.AbsolutePosition.X, c.AbsolutePosition.Y, c.AbsoluteSize.X, c.AbsoluteSize.Y, vp.X, vp.Y)"
+ },
+ {
+  "type": "capture",
+  "name": "nextstep_top"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local c=nil for _,d in ipairs(pg:GetDescendants()) do if d.Name=='NextStepChip' then c=d end end local vp=workspace.CurrentCamera.ViewportSize if not c then return 'NEXTSTEP none vp='..tostring(vp) end return string.format('NEXTSTEP vis=%s pos=%.0f,%.0f size=%.0fx%.0f vp=%.0fx%.0f', tostring(c.Visible), c.AbsolutePosition.X, c.AbsolutePosition.Y, c.AbsoluteSize.X, c.AbsoluteSize.Y, vp.X, vp.Y)"
+ },
+ {
+  "type": "capture",
+  "name": "nextstep_top_b"
+ }
+]
