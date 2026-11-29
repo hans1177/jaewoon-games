@@ -1,29 +1,27 @@
 {
-  "runId": "46235778681",
+  "runId": "46236694322",
   "kind": "studio",
   "portBatch": null,
-  "sourceRevision": "4e89e5a3839e84246f3e94ae3867d0ba4139adf3",
-  "result": "FAIL",
+  "sourceRevision": "d96a89cff4f7ebfe937113341ad1dc216e50e3c7",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-46235778681",
+    "name": "studio-frames-46236694322",
     "retentionDays": 1,
-    "runId": "46235778681"
+    "runId": "46236694322"
   },
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 58,
-    "completedSteps": 46,
+    "plannedSteps": 109,
+    "completedSteps": 109,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 19,
-    "capturedFrames": 15,
-    "abortedEarly": true
+    "plannedFrames": 41,
+    "capturedFrames": 41,
+    "abortedEarly": false
   },
-  "errors": [
-    "step45:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] stant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:14: TOWN_FLOOR_TOO_LARGE:670, 0.30000001192092896, 884 | text"
-  ],
+  "errors": [],
   "audits": {
     "models": "NOT_RUN",
     "registered": "NOT_RUN",
@@ -33,14 +31,14 @@
   "steps": [
     {
       "step": 0,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 1,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -54,14 +52,14 @@
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -75,7 +73,7 @@
     },
     {
       "step": 6,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -83,10 +81,10 @@
     {
       "step": 7,
       "type": "capture",
-      "name": "01_top",
+      "name": "repro_chatter-portrait",
       "status": "PASS",
       "screenshots": [
-        "01_top-0.jpg"
+        "repro_chatter-portrait-0.jpg"
       ]
     },
     {
@@ -98,65 +96,59 @@
     },
     {
       "step": 9,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "02_plaza",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "02_plaza-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 11,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "capture",
-      "name": "03_street",
-      "status": "PASS",
-      "screenshots": [
-        "03_street-0.jpg"
-      ]
-    },
-    {
-      "step": 14,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 15,
+      "step": 13,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 16,
-      "type": "capture",
-      "name": "04_dock",
+      "step": 15,
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "04_dock-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 17,
@@ -167,7 +159,7 @@
     },
     {
       "step": 18,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -175,10 +167,10 @@
     {
       "step": 19,
       "type": "capture",
-      "name": "05_aerial",
+      "name": "pose_bargain",
       "status": "PASS",
       "screenshots": [
-        "05_aerial-0.jpg"
+        "pose_bargain-0.jpg"
       ]
     },
     {
@@ -190,30 +182,32 @@
     },
     {
       "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
       "type": "capture",
-      "name": "06_backstreet",
+      "name": "pose_bell",
       "status": "PASS",
       "screenshots": [
-        "06_backstreet-0.jpg"
+        "pose_bell-0.jpg"
       ]
     },
     {
-      "step": 23,
+      "step": 22,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 23,
+      "type": "capture",
+      "name": "pose_bless",
+      "status": "PASS",
+      "screenshots": [
+        "pose_bless-0.jpg"
+      ]
+    },
+    {
       "step": 24,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -221,10 +215,10 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "07_wall",
+      "name": "pose_carry",
       "status": "PASS",
       "screenshots": [
-        "07_wall-0.jpg"
+        "pose_carry-0.jpg"
       ]
     },
     {
@@ -236,10 +230,12 @@
     },
     {
       "step": 27,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "pose_carve",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "pose_carve-0.jpg"
+      ]
     },
     {
       "step": 28,
@@ -250,421 +246,1170 @@
     },
     {
       "step": 29,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "pose_chart",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "pose_chart-0.jpg"
+      ]
     },
     {
       "step": 30,
-      "type": "capture",
-      "name": "08_harbor_npc_sparring_01",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "08_harbor_npc_sparring_01-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 31,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "pose_check_compass",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "pose_check_compass-0.jpg"
+      ]
     },
     {
       "step": 32,
-      "type": "capture",
-      "name": "08_harbor_npc_sparring_02",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "08_harbor_npc_sparring_02-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 33,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "pose_cheer",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "pose_cheer-0.jpg"
+      ]
     },
     {
       "step": 34,
-      "type": "capture",
-      "name": "08_harbor_npc_sparring_03",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "08_harbor_npc_sparring_03-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 35,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "pose_clap",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "pose_clap-0.jpg"
+      ]
     },
     {
       "step": 36,
-      "type": "capture",
-      "name": "08_harbor_npc_sparring_04",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "08_harbor_npc_sparring_04-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 37,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "pose_count",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "pose_count-0.jpg"
+      ]
     },
     {
       "step": 38,
-      "type": "capture",
-      "name": "08_harbor_npc_sparring_05",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "08_harbor_npc_sparring_05-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 39,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "pose_dance",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "pose_dance-0.jpg"
+      ]
     },
     {
       "step": 40,
-      "type": "capture",
-      "name": "08_harbor_npc_sparring_06",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "08_harbor_npc_sparring_06-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 41,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "pose_drill",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "pose_drill-0.jpg"
+      ]
     },
     {
       "step": 42,
-      "type": "capture",
-      "name": "08_harbor_npc_sparring_07",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "08_harbor_npc_sparring_07-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 43,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 44,
       "type": "capture",
-      "name": "08_harbor_npc_sparring_08",
+      "name": "pose_drink",
       "status": "PASS",
       "screenshots": [
-        "08_harbor_npc_sparring_08-0.jpg"
+        "pose_drink-0.jpg"
       ]
     },
     {
-      "step": 45,
+      "step": 44,
       "type": "luau",
       "name": "",
-      "status": "FAIL",
+      "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 45,
+      "type": "capture",
+      "name": "pose_feed",
+      "status": "PASS",
+      "screenshots": [
+        "pose_feed-0.jpg"
+      ]
     },
     {
       "step": 46,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 47,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "pose_fish",
+      "status": "PASS",
+      "screenshots": [
+        "pose_fish-0.jpg"
+      ]
     },
     {
       "step": 48,
-      "type": "capture",
-      "name": "09_rural",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 49,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "pose_fold",
+      "status": "PASS",
+      "screenshots": [
+        "pose_fold-0.jpg"
+      ]
     },
     {
       "step": 50,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 51,
       "type": "capture",
-      "name": "10_economy",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "pose_forge",
+      "status": "PASS",
+      "screenshots": [
+        "pose_forge-0.jpg"
+      ]
     },
     {
       "step": 52,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 53,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "pose_gossip",
+      "status": "PASS",
+      "screenshots": [
+        "pose_gossip-0.jpg"
+      ]
     },
     {
       "step": 54,
-      "type": "capture",
-      "name": "11_npc_front",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 55,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "pose_guard",
+      "status": "PASS",
+      "screenshots": [
+        "pose_guard-0.jpg"
+      ]
     },
     {
       "step": 56,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 57,
       "type": "capture",
-      "name": "12_npc_hair",
-      "status": "NOT_RUN",
+      "name": "pose_guide",
+      "status": "PASS",
+      "screenshots": [
+        "pose_guide-0.jpg"
+      ]
+    },
+    {
+      "step": 58,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 59,
+      "type": "capture",
+      "name": "pose_hammer",
+      "status": "PASS",
+      "screenshots": [
+        "pose_hammer-0.jpg"
+      ]
+    },
+    {
+      "step": 60,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 61,
+      "type": "capture",
+      "name": "pose_harvest",
+      "status": "PASS",
+      "screenshots": [
+        "pose_harvest-0.jpg"
+      ]
+    },
+    {
+      "step": 62,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 63,
+      "type": "capture",
+      "name": "pose_haul_rope",
+      "status": "PASS",
+      "screenshots": [
+        "pose_haul_rope-0.jpg"
+      ]
+    },
+    {
+      "step": 64,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 65,
+      "type": "capture",
+      "name": "pose_hoe",
+      "status": "PASS",
+      "screenshots": [
+        "pose_hoe-0.jpg"
+      ]
+    },
+    {
+      "step": 66,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 67,
+      "type": "capture",
+      "name": "pose_inspect",
+      "status": "PASS",
+      "screenshots": [
+        "pose_inspect-0.jpg"
+      ]
+    },
+    {
+      "step": 68,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 69,
+      "type": "capture",
+      "name": "pose_knead",
+      "status": "PASS",
+      "screenshots": [
+        "pose_knead-0.jpg"
+      ]
+    },
+    {
+      "step": 70,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 71,
+      "type": "capture",
+      "name": "pose_kneel",
+      "status": "PASS",
+      "screenshots": [
+        "pose_kneel-0.jpg"
+      ]
+    },
+    {
+      "step": 72,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 73,
+      "type": "capture",
+      "name": "pose_knit",
+      "status": "PASS",
+      "screenshots": [
+        "pose_knit-0.jpg"
+      ]
+    },
+    {
+      "step": 74,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 75,
+      "type": "capture",
+      "name": "pose_knot",
+      "status": "PASS",
+      "screenshots": [
+        "pose_knot-0.jpg"
+      ]
+    },
+    {
+      "step": 76,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 77,
+      "type": "capture",
+      "name": "pose_lean",
+      "status": "PASS",
+      "screenshots": [
+        "pose_lean-0.jpg"
+      ]
+    },
+    {
+      "step": 78,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 79,
+      "type": "capture",
+      "name": "pose_ledger",
+      "status": "PASS",
+      "screenshots": [
+        "pose_ledger-0.jpg"
+      ]
+    },
+    {
+      "step": 80,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 81,
+      "type": "capture",
+      "name": "pose_lift",
+      "status": "PASS",
+      "screenshots": [
+        "pose_lift-0.jpg"
+      ]
+    },
+    {
+      "step": 82,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 83,
+      "type": "capture",
+      "name": "pose_listen",
+      "status": "PASS",
+      "screenshots": [
+        "pose_listen-0.jpg"
+      ]
+    },
+    {
+      "step": 84,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 85,
+      "type": "capture",
+      "name": "pose_lock_gate",
+      "status": "PASS",
+      "screenshots": [
+        "pose_lock_gate-0.jpg"
+      ]
+    },
+    {
+      "step": 86,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 87,
+      "type": "capture",
+      "name": "pose_look",
+      "status": "PASS",
+      "screenshots": [
+        "pose_look-0.jpg"
+      ]
+    },
+    {
+      "step": 88,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 89,
+      "type": "capture",
+      "name": "pose_measure",
+      "status": "PASS",
+      "screenshots": [
+        "pose_measure-0.jpg"
+      ]
+    },
+    {
+      "step": 90,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 91,
+      "type": "capture",
+      "name": "pose_mend_net",
+      "status": "PASS",
+      "screenshots": [
+        "pose_mend_net-0.jpg"
+      ]
+    },
+    {
+      "step": 92,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 93,
+      "type": "capture",
+      "name": "pose_milk",
+      "status": "PASS",
+      "screenshots": [
+        "pose_milk-0.jpg"
+      ]
+    },
+    {
+      "step": 94,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 95,
+      "type": "capture",
+      "name": "pose_net",
+      "status": "PASS",
+      "screenshots": [
+        "pose_net-0.jpg"
+      ]
+    },
+    {
+      "step": 96,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 97,
+      "type": "capture",
+      "name": "pose_nod",
+      "status": "PASS",
+      "screenshots": [
+        "pose_nod-0.jpg"
+      ]
+    },
+    {
+      "step": 98,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 99,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 100,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 101,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 102,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 103,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 104,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 105,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 106,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 107,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 108,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "01_top-0.jpg",
-      "sha256": "cb51cedb05865076c7e05edd371606ca3586b45365f377d5475fbcc184eb3fec",
+      "name": "pose_bargain-0.jpg",
+      "sha256": "c61600987a1f934c429c8e8fd2ec0700848b5347893b7b94f2704dc005c1ea30",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "02_plaza-0.jpg",
-      "sha256": "11815ccc4d396969ad170badd48efd151811e801a26c8fe6492cec0c81132afb",
+      "name": "pose_bell-0.jpg",
+      "sha256": "1ffb30aaf93aad9850608a529ae33bc9ac0c020dcdd91d0e567ed3435f452651",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "03_street-0.jpg",
-      "sha256": "4f40bb8a18454e4c65d49dd0e75cb7a32afe6687fdf9c905952f2d0d8d0d3fef",
+      "name": "pose_bless-0.jpg",
+      "sha256": "95d1990b9b2797a1cc24608311e6e8b55c3133833ed70c9e74a4a46a4d5922ee",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "04_dock-0.jpg",
-      "sha256": "8199aca1a1e3023b982e51ce17906d09ee503e3bb04d76735f1c764efd8fb797",
+      "name": "pose_carry-0.jpg",
+      "sha256": "f62030a5b000401a8aed716aa95c3647b0e3c5a84f1b33bcd87c29ddfd7b1ade",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "05_aerial-0.jpg",
-      "sha256": "6a2143fed17000d370a0805a0b7e3d4199ba60757ece55f58424d510e1e8d20e",
+      "name": "pose_carve-0.jpg",
+      "sha256": "dd4edb4ae141ada5d51df7dcd630b9f8739e80194b846fefd777fa1e51bc9873",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "06_backstreet-0.jpg",
-      "sha256": "d0cc6705ac1b947926babd734b5a4312e4c36a2d741e27f1a484d41ca7061e61",
+      "name": "pose_chart-0.jpg",
+      "sha256": "c9afd3434ac2e978fdf4ed08dd215a09f8d714a489f14afd8c1f24e206bd64b7",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "07_wall-0.jpg",
-      "sha256": "9685c07f9fcecb5f869919ffc3fa06948b65776ad91f09fc19970e9945021e5f",
+      "name": "pose_check_compass-0.jpg",
+      "sha256": "9fe49bec18c97d3bbf42a22cad7d61afe37aae1e3a09b1ad9acb4101a28c6ca9",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "08_harbor_npc_sparring_01-0.jpg",
-      "sha256": "416c691881eeb414bcc0708e6090e9e8d5dcbc84cb01e277fe4cf53b9a9ac83f",
+      "name": "pose_cheer-0.jpg",
+      "sha256": "0ca881d4515365cd3751b5f2c4f662151b25278f59ba91662a7094aa67f39d98",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "08_harbor_npc_sparring_02-0.jpg",
-      "sha256": "a956fcbffb7ec95cd2e5519a4588598c0fa2f0a23f49a3558111f93a75709162",
+      "name": "pose_clap-0.jpg",
+      "sha256": "6eb9de3a13c154e709830283d42e97c7708bcb51d7db907d72a215eaab0b777c",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "08_harbor_npc_sparring_03-0.jpg",
-      "sha256": "a911dc662f6c3218abbc6d317864d63c40807f5767691391a805231c9d885b4b",
+      "name": "pose_count-0.jpg",
+      "sha256": "36ab092166ac3cb92ac6528b4e55b682236e3383cf54813350504e3c9d86b7dd",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "08_harbor_npc_sparring_04-0.jpg",
-      "sha256": "41a53921498d9e0fd7304c38e5537641af34e63e15330e419b650f1a5c048e36",
+      "name": "pose_dance-0.jpg",
+      "sha256": "59397659e839727bc04dbdaed44644d9246a300fe3fb04d13c78d25d9985db0a",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "08_harbor_npc_sparring_05-0.jpg",
-      "sha256": "593afb95dcb00a5554bdb4cfbe7395d5d9848c878ac86770591e5dfd71555dd7",
+      "name": "pose_drill-0.jpg",
+      "sha256": "1629bdcde2ad12acd4ee3bb794da655d9f2f6fc599a39fa5507a950db6e79de7",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "08_harbor_npc_sparring_06-0.jpg",
-      "sha256": "8dcadfa02b52993bf13d766ca74beeeace17d22420a1d17b36de70788ec75490",
+      "name": "pose_drink-0.jpg",
+      "sha256": "e70f3645a969d065ba02d42c061047ea4db583ceb050006d17341b4a35c9f277",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "08_harbor_npc_sparring_07-0.jpg",
-      "sha256": "3b3c6381f614443255735f923d163626769ab973368e5d4e3cc6da5e42a93c06",
+      "name": "pose_feed-0.jpg",
+      "sha256": "d2ac5f31f27f86896ea5e80c34d4fc44e741c037f6bd247180af6a54ae11b753",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     },
     {
-      "name": "08_harbor_npc_sparring_08-0.jpg",
-      "sha256": "ab76462955d14b7f763ebe61c2ceadda98885ee01f1b046d5b685c8b827fae1d",
+      "name": "pose_fish-0.jpg",
+      "sha256": "cb5902339514ec1dc8f4de73cff31b17d0aaa885d19410d3c776e6ecb110eb29",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46235778681"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_fold-0.jpg",
+      "sha256": "08c3668a793e7b4edeebe0957b23c2e3498bb048af4437a931e66c6eb672ed98",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_forge-0.jpg",
+      "sha256": "27dc8336341913178092421637339255236f07f744cd31159661f0c90a63974b",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_gossip-0.jpg",
+      "sha256": "55785140617d5e3d3a36305644ac0317bbddb3b1dde13dd6b8473f0b040d6501",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_guard-0.jpg",
+      "sha256": "fc8afa959afed4d39544da48fa2fa5bfe2c30cefc77168f3abcb9e20a806fcae",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_guide-0.jpg",
+      "sha256": "693feaa4395415911543256905356449f5750b51764d3353fd0d23471ac9271c",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_hammer-0.jpg",
+      "sha256": "fc6a34709618004d0d22cd0a247bb6b069f91410fd633c24e5ac5b5d5f512f8f",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_harvest-0.jpg",
+      "sha256": "cb986b654a55313be9992d53320ddb0e1688ac4984acde8de8a627bde1355e7b",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_haul_rope-0.jpg",
+      "sha256": "696613b0e54f5189686c05b710b96505bb4a6c9f8601a798c8bcbc41b9cdc385",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_hoe-0.jpg",
+      "sha256": "dbefdf448bcf5fcc7aa6135200b1cb333b333f69bc02c6531f72503017e4ef17",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_inspect-0.jpg",
+      "sha256": "314ec841f3eecd31ccf52b603425381d65cdcdbcd2c897fcef075de7326d85e0",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_knead-0.jpg",
+      "sha256": "47b70efbaa2c5c1dffefae877a74d2962d633bda86fe0898b3e02b6ac9ce6543",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_kneel-0.jpg",
+      "sha256": "68e4f4e0c3b26b15969cfbcd540324ba42a49f95f9a1a8edca179d406728ffc6",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_knit-0.jpg",
+      "sha256": "6ca5271bc30d5a1381c7016032289eb45274a2c6d5742a10413d0760d6427a7e",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_knot-0.jpg",
+      "sha256": "357f5d7a55f842fe179bb78edaa97b220205f202afba0bc327876b876b475b34",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_lean-0.jpg",
+      "sha256": "26c5d8b0da7a7640b7bb3e1a6d59d761c72c9e20da1530a5a8d51fa9599ef053",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_ledger-0.jpg",
+      "sha256": "4e6cf894f8ec6c2543413844cd2498809c07ddb20fd4dd6b456ee9c7927911df",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_lift-0.jpg",
+      "sha256": "96ac4bd036ab71ad652f399c847fb71a222b3bac96720d025d50dbd8412f63d5",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_listen-0.jpg",
+      "sha256": "11a99a2eef544a4ae44f61a38028bed7baf60cff6e2a4addd1c97fc68b97eda1",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_lock_gate-0.jpg",
+      "sha256": "3135690762a959a47c50f396681783198fb227778b01484a14ca42415e77eb82",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_look-0.jpg",
+      "sha256": "b9d67d805ebff8e68adb42b2831726e13e2c845e0520019a28bc975c63cc5aa5",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_measure-0.jpg",
+      "sha256": "e5a154632944f735c264b4fc0bdf6369877c0e4e68ccd9228e3114925a54d105",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_mend_net-0.jpg",
+      "sha256": "9ea6498517b53b81d512059e63208d401eb94650c41a72545ed51b870c883110",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_milk-0.jpg",
+      "sha256": "2d084c1b2c89e716201f3837b11ff2002865e00ec920ca566d646462e22af70d",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_net-0.jpg",
+      "sha256": "9d79d5426eb6b21e7854d71ec2719f3f6b5a3c7c3f2e131f990d929140ab2182",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "pose_nod-0.jpg",
+      "sha256": "f8029f56e5c1690e8cb0bab16554a28930560ae14aa7bac79634b909d4eed25c",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
+    },
+    {
+      "name": "repro_chatter-portrait-0.jpg",
+      "sha256": "a26aca7888572e18739721f9ac8b1a3151bae056d689bab54adc05ba7615635e",
+      "comparison": "NO_BASELINE",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46236694322"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 15,
+    "checked": 41,
     "invalid": 0,
     "images": [
       {
-        "name": "01_top-0.jpg",
-        "bytes": 127944,
+        "name": "pose_bargain-0.jpg",
+        "bytes": 193633,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "02_plaza-0.jpg",
-        "bytes": 229168,
+        "name": "pose_bell-0.jpg",
+        "bytes": 219090,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "03_street-0.jpg",
-        "bytes": 177330,
+        "name": "pose_bless-0.jpg",
+        "bytes": 215747,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "04_dock-0.jpg",
-        "bytes": 155677,
+        "name": "pose_carry-0.jpg",
+        "bytes": 216166,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "05_aerial-0.jpg",
-        "bytes": 185766,
+        "name": "pose_carve-0.jpg",
+        "bytes": 217318,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "06_backstreet-0.jpg",
-        "bytes": 164863,
+        "name": "pose_chart-0.jpg",
+        "bytes": 218763,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "07_wall-0.jpg",
-        "bytes": 183933,
+        "name": "pose_check_compass-0.jpg",
+        "bytes": 220679,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "08_harbor_npc_sparring_01-0.jpg",
-        "bytes": 113469,
+        "name": "pose_cheer-0.jpg",
+        "bytes": 220394,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "08_harbor_npc_sparring_02-0.jpg",
-        "bytes": 113948,
+        "name": "pose_clap-0.jpg",
+        "bytes": 214864,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "08_harbor_npc_sparring_03-0.jpg",
-        "bytes": 112202,
+        "name": "pose_count-0.jpg",
+        "bytes": 217339,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "08_harbor_npc_sparring_04-0.jpg",
-        "bytes": 113326,
+        "name": "pose_dance-0.jpg",
+        "bytes": 217764,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "08_harbor_npc_sparring_05-0.jpg",
-        "bytes": 112625,
+        "name": "pose_drill-0.jpg",
+        "bytes": 219862,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "08_harbor_npc_sparring_06-0.jpg",
-        "bytes": 113489,
+        "name": "pose_drink-0.jpg",
+        "bytes": 220110,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "08_harbor_npc_sparring_07-0.jpg",
-        "bytes": 113498,
+        "name": "pose_feed-0.jpg",
+        "bytes": 218897,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "08_harbor_npc_sparring_08-0.jpg",
-        "bytes": 113477,
+        "name": "pose_fish-0.jpg",
+        "bytes": 218252,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_fold-0.jpg",
+        "bytes": 216898,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_forge-0.jpg",
+        "bytes": 217146,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_gossip-0.jpg",
+        "bytes": 212654,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_guard-0.jpg",
+        "bytes": 216793,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_guide-0.jpg",
+        "bytes": 216972,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_hammer-0.jpg",
+        "bytes": 217178,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_harvest-0.jpg",
+        "bytes": 213352,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_haul_rope-0.jpg",
+        "bytes": 213934,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_hoe-0.jpg",
+        "bytes": 213727,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_inspect-0.jpg",
+        "bytes": 217580,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_knead-0.jpg",
+        "bytes": 217772,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_kneel-0.jpg",
+        "bytes": 215353,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_knit-0.jpg",
+        "bytes": 215037,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_knot-0.jpg",
+        "bytes": 217712,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_lean-0.jpg",
+        "bytes": 219507,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_ledger-0.jpg",
+        "bytes": 216137,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_lift-0.jpg",
+        "bytes": 217728,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_listen-0.jpg",
+        "bytes": 215709,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_lock_gate-0.jpg",
+        "bytes": 216208,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_look-0.jpg",
+        "bytes": 216232,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_measure-0.jpg",
+        "bytes": 216770,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_mend_net-0.jpg",
+        "bytes": 214520,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_milk-0.jpg",
+        "bytes": 217606,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_net-0.jpg",
+        "bytes": 214547,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "pose_nod-0.jpg",
+        "bytes": 215715,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "repro_chatter-portrait-0.jpg",
+        "bytes": 122138,
         "width": 1311,
         "height": 475,
         "status": "PASS"
@@ -673,5 +1418,5 @@
     "meaning": "Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review"
   },
   "comparisonMeaning": "SHA256 byte equality only; not visual quality evidence",
-  "previousRunId": "46233555572"
+  "previousRunId": "46235778681"
 }

@@ -1,414 +1,1088 @@
 {
- "sourceRevision": "4e89e5a3839e84246f3e94ae3867d0ba4139adf3",
+ "sourceRevision": "d96a89cff4f7ebfe937113341ad1dc216e50e3c7",
  "log": [
   {
-   "step": 1,
+   "step": 0,
    "ctx": "Client",
-   "out": "ready=true Animals:0,Cargo:168,Castle:0,Interior:17,Monsters:0,Naval:196,People:35,Relics:27,Ships:0,Terrain:121,Town:296\ntext"
+   "out": "BATCH 1/3 repro-chatter-portrait\ntext"
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "build ok=true nil\ntext"
+   "out": "NEWGAME ok=true\ntext"
   },
   {
-   "step": 4,
+   "step": 3,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true comp=true portrait=true dialogsLeft=0\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "REPRO hud\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "REPRO dev CHATTER true true cat=trade who=n_ottoman line=요즘 가죽 제품 값이 오르는 중이에요. 소문이 돌았나 봐요.\ntext"
+  },
+  {
+   "step": 7,
+   "capture": "repro_chatter-portrait",
+   "files": 1
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "CHECK ui=FAIL panels=2 overlap=1[Main×CompanionChatter(100%)] offscreen=0[] textOverflow=0[] || CHECK props=PASS held=15 far=0 [] || CHECK joints=PASS rigs=95 reversed=0 [] || CHECK feet=PASS people=95 floating=4 [Villager@6.0,Villager@6.0,Villager@6.0,Villager@0.9] || CHECK error=FAIL Invalid type 'FilterType' for enum 'RaycastFilterType' || CHECK perf=FAIL fps=5 parts=4361 memMb=3525 residents=10 phone=false over=[fps,memory]\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "RESET ResetUI true reset 0\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "BATCH 2/3 pose-gallery\ntext"
+  },
+  {
+   "step": 12,
    "ctx": "Client",
    "out": "bound\ntext"
   },
   {
-   "step": 5,
-   "ctx": "Client",
-   "out": "ok\ntext"
-  },
-  {
-   "step": 7,
-   "capture": "01_top",
-   "files": 1
-  },
-  {
-   "step": 8,
-   "ctx": "Client",
-   "out": "ok\ntext"
-  },
-  {
-   "step": 10,
-   "capture": "02_plaza",
-   "files": 1
-  },
-  {
-   "step": 11,
-   "ctx": "Client",
-   "out": "ok\ntext"
-  },
-  {
    "step": 13,
-   "capture": "03_street",
-   "files": 1
-  },
-  {
-   "step": 14,
    "ctx": "Client",
-   "out": "ok\ntext"
+   "out": "BUILD london true nil\ntext"
   },
   {
-   "step": 16,
-   "capture": "04_dock",
-   "files": 1
+   "step": 15,
+   "ctx": "Client",
+   "out": "BUILD london true nil\ntext"
   },
   {
    "step": 17,
    "ctx": "Client",
-   "out": "ok\ntext"
+   "out": "GALLERY 엘리자베스\ntext"
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "POSE bargain prop=Relics/weapon-flintlock-musket@RightHand\ntext"
   },
   {
    "step": 19,
-   "capture": "05_aerial",
+   "capture": "pose_bargain",
    "files": 1
   },
   {
    "step": 20,
    "ctx": "Client",
-   "out": "ok\ntext"
+   "out": "POSE bell prop=\ntext"
   },
   {
-   "step": 22,
-   "capture": "06_backstreet",
+   "step": 21,
+   "capture": "pose_bell",
    "files": 1
   },
   {
-   "step": 23,
+   "step": 22,
    "ctx": "Client",
-   "out": "ok\ntext"
+   "out": "POSE bless prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 23,
+   "capture": "pose_bless",
+   "files": 1
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "POSE carry prop=Relics/weapon-flintlock-musket@RightHand\ntext"
   },
   {
    "step": 25,
-   "capture": "07_wall",
+   "capture": "pose_carry",
    "files": 1
   },
   {
    "step": 26,
    "ctx": "Client",
-   "out": "TOWN_LIVE_SPACING_PASS relocated=13 stopped=4 industry_sites=0 npc_faces=24 reversed_rigs=0 plaza_structures=0 inspected=559 GRAPHIC_AUDIT floating=48 [PortBackdropRidge@-390,-513+40.0;PortBackdropRidge@-398,-399+40.0;PortBackdropRidge@-217,-534+40.0;PortBackdropRidge@-436,424+40.0;PortBackdropRidge@-445,-376+40.0;PortBackdropRidge@-458,421+40.0] houseOverlap=7 [-32,-30~-45,-28=73%;-32,-30~-4,-49=52%;-45,27~-45,-28=39%;-45,27~-60,27=72%;-45,27~-15,27=45%;-45,-28~-60,27=41%] OUTFIT_AUDIT models=50 states=[ready=50] visible=488/488 lodHidden=0 hairMesh=47 missing=[] CITY_TIER source=nil display=1 scene=1 DISTRIBUTION all=[29,61,62,76,38,293] houses=[2,4,0,1,0,0] edges=40/80/120/170/240\ntext"
+   "out": "POSE carve prop=Relics/weapon-flintlock-musket@RightHand\ntext"
   },
   {
    "step": 27,
-   "ctx": "Client",
-   "out": "parts=3934 meshparts=3330 models=2311 houses=7\ntext"
+   "capture": "pose_carve",
+   "files": 1
   },
   {
    "step": 28,
    "ctx": "Client",
-   "out": "HARBOR_NPC_SPARRING_PAIR_FOUND distance=5\ntext"
+   "out": "POSE chart prop=\ntext"
+  },
+  {
+   "step": 29,
+   "capture": "pose_chart",
+   "files": 1
   },
   {
    "step": 30,
-   "capture": "08_harbor_npc_sparring_01",
+   "ctx": "Client",
+   "out": "POSE check_compass prop=\ntext"
+  },
+  {
+   "step": 31,
+   "capture": "pose_check_compass",
    "files": 1
   },
   {
    "step": 32,
-   "capture": "08_harbor_npc_sparring_02",
+   "ctx": "Client",
+   "out": "POSE cheer prop=\ntext"
+  },
+  {
+   "step": 33,
+   "capture": "pose_cheer",
    "files": 1
   },
   {
    "step": 34,
-   "capture": "08_harbor_npc_sparring_03",
+   "ctx": "Client",
+   "out": "POSE clap prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 35,
+   "capture": "pose_clap",
    "files": 1
   },
   {
    "step": 36,
-   "capture": "08_harbor_npc_sparring_04",
+   "ctx": "Client",
+   "out": "POSE count prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 37,
+   "capture": "pose_count",
    "files": 1
   },
   {
    "step": 38,
-   "capture": "08_harbor_npc_sparring_05",
+   "ctx": "Client",
+   "out": "POSE dance prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 39,
+   "capture": "pose_dance",
    "files": 1
   },
   {
    "step": 40,
-   "capture": "08_harbor_npc_sparring_06",
+   "ctx": "Client",
+   "out": "POSE drill prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 41,
+   "capture": "pose_drill",
    "files": 1
   },
   {
    "step": 42,
-   "capture": "08_harbor_npc_sparring_07",
+   "ctx": "Client",
+   "out": "POSE drink prop=\ntext"
+  },
+  {
+   "step": 43,
+   "capture": "pose_drink",
    "files": 1
   },
   {
    "step": 44,
-   "capture": "08_harbor_npc_sparring_08",
+   "ctx": "Client",
+   "out": "POSE feed prop=\ntext"
+  },
+  {
+   "step": 45,
+   "capture": "pose_feed",
    "files": 1
+  },
+  {
+   "step": 46,
+   "ctx": "Client",
+   "out": "POSE fish prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 47,
+   "capture": "pose_fish",
+   "files": 1
+  },
+  {
+   "step": 48,
+   "ctx": "Client",
+   "out": "POSE fold prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 49,
+   "capture": "pose_fold",
+   "files": 1
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "POSE forge prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 51,
+   "capture": "pose_forge",
+   "files": 1
+  },
+  {
+   "step": 52,
+   "ctx": "Client",
+   "out": "POSE gossip prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 53,
+   "capture": "pose_gossip",
+   "files": 1
+  },
+  {
+   "step": 54,
+   "ctx": "Client",
+   "out": "POSE guard prop=\ntext"
+  },
+  {
+   "step": 55,
+   "capture": "pose_guard",
+   "files": 1
+  },
+  {
+   "step": 56,
+   "ctx": "Client",
+   "out": "POSE guide prop=\ntext"
+  },
+  {
+   "step": 57,
+   "capture": "pose_guide",
+   "files": 1
+  },
+  {
+   "step": 58,
+   "ctx": "Client",
+   "out": "POSE hammer prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 59,
+   "capture": "pose_hammer",
+   "files": 1
+  },
+  {
+   "step": 60,
+   "ctx": "Client",
+   "out": "POSE harvest prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 61,
+   "capture": "pose_harvest",
+   "files": 1
+  },
+  {
+   "step": 62,
+   "ctx": "Client",
+   "out": "POSE haul_rope prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 63,
+   "capture": "pose_haul_rope",
+   "files": 1
+  },
+  {
+   "step": 64,
+   "ctx": "Client",
+   "out": "POSE hoe prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 65,
+   "capture": "pose_hoe",
+   "files": 1
+  },
+  {
+   "step": 66,
+   "ctx": "Client",
+   "out": "POSE inspect prop=\ntext"
+  },
+  {
+   "step": 67,
+   "capture": "pose_inspect",
+   "files": 1
+  },
+  {
+   "step": 68,
+   "ctx": "Client",
+   "out": "POSE knead prop=\ntext"
+  },
+  {
+   "step": 69,
+   "capture": "pose_knead",
+   "files": 1
+  },
+  {
+   "step": 70,
+   "ctx": "Client",
+   "out": "POSE kneel prop=\ntext"
+  },
+  {
+   "step": 71,
+   "capture": "pose_kneel",
+   "files": 1
+  },
+  {
+   "step": 72,
+   "ctx": "Client",
+   "out": "POSE knit prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 73,
+   "capture": "pose_knit",
+   "files": 1
+  },
+  {
+   "step": 74,
+   "ctx": "Client",
+   "out": "POSE knot prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 75,
+   "capture": "pose_knot",
+   "files": 1
+  },
+  {
+   "step": 76,
+   "ctx": "Client",
+   "out": "POSE lean prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 77,
+   "capture": "pose_lean",
+   "files": 1
+  },
+  {
+   "step": 78,
+   "ctx": "Client",
+   "out": "POSE ledger prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 79,
+   "capture": "pose_ledger",
+   "files": 1
+  },
+  {
+   "step": 80,
+   "ctx": "Client",
+   "out": "POSE lift prop=\ntext"
+  },
+  {
+   "step": 81,
+   "capture": "pose_lift",
+   "files": 1
+  },
+  {
+   "step": 82,
+   "ctx": "Client",
+   "out": "POSE listen prop=\ntext"
+  },
+  {
+   "step": 83,
+   "capture": "pose_listen",
+   "files": 1
+  },
+  {
+   "step": 84,
+   "ctx": "Client",
+   "out": "POSE lock_gate prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 85,
+   "capture": "pose_lock_gate",
+   "files": 1
+  },
+  {
+   "step": 86,
+   "ctx": "Client",
+   "out": "POSE look prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 87,
+   "capture": "pose_look",
+   "files": 1
+  },
+  {
+   "step": 88,
+   "ctx": "Client",
+   "out": "POSE measure prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 89,
+   "capture": "pose_measure",
+   "files": 1
+  },
+  {
+   "step": 90,
+   "ctx": "Client",
+   "out": "POSE mend_net prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 91,
+   "capture": "pose_mend_net",
+   "files": 1
+  },
+  {
+   "step": 92,
+   "ctx": "Client",
+   "out": "POSE milk prop=\ntext"
+  },
+  {
+   "step": 93,
+   "capture": "pose_milk",
+   "files": 1
+  },
+  {
+   "step": 94,
+   "ctx": "Client",
+   "out": "POSE net prop=\ntext"
+  },
+  {
+   "step": 95,
+   "capture": "pose_net",
+   "files": 1
+  },
+  {
+   "step": 96,
+   "ctx": "Client",
+   "out": "POSE nod prop=Relics/weapon-flintlock-musket@RightHand\ntext"
+  },
+  {
+   "step": 97,
+   "capture": "pose_nod",
+   "files": 1
+  },
+  {
+   "step": 98,
+   "ctx": "Client",
+   "out": "GALLERY done\ntext"
+  },
+  {
+   "step": 99,
+   "ctx": "Client",
+   "out": "CHECK props=PASS held=19 far=0 []\ntext"
+  },
+  {
+   "step": 100,
+   "ctx": "Client",
+   "out": "CHECK joints=PASS rigs=84 reversed=0 []\ntext"
+  },
+  {
+   "step": 101,
+   "ctx": "Client",
+   "out": "RESET ResetUI true reset 0\ntext"
+  },
+  {
+   "step": 102,
+   "ctx": "Client",
+   "out": "BATCH 3/3 model-audit\ntext"
+  },
+  {
+   "step": 104,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 105,
+   "ctx": "Client",
+   "out": "MODELS error AssistantCommand:1: attempt to call a nil value\ntext"
+  },
+  {
+   "step": 106,
+   "ctx": "Client",
+   "out": "MODELS error AssistantCommand:1: attempt to call a nil value\ntext"
+  },
+  {
+   "step": 107,
+   "ctx": "Client",
+   "out": "MODELS error AssistantCommand:1: attempt to call a nil value\ntext"
+  },
+  {
+   "step": 108,
+   "ctx": "Client",
+   "out": "MODELS error AssistantCommand:1: attempt to call a nil value\ntext"
   }
  ],
- "errors": [
-  "step45:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] stant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:14: TOWN_FLOOR_TOO_LARGE:670, 0.30000001192092896, 884 | text"
- ],
+ "errors": [],
  "stepTimings": [
   {
    "step": 0,
-   "type": "wait",
-   "elapsedMs": 35012
+   "type": "luau",
+   "elapsedMs": 297
   },
   {
    "step": 1,
-   "type": "luau",
-   "elapsedMs": 457
+   "type": "wait",
+   "elapsedMs": 35007
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 9427
+   "elapsedMs": 4076
   },
   {
    "step": 3,
-   "type": "wait",
-   "elapsedMs": 8011
+   "type": "luau",
+   "elapsedMs": 9226
   },
   {
    "step": 4,
-   "type": "luau",
-   "elapsedMs": 226
+   "type": "wait",
+   "elapsedMs": 3011
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 305
+   "elapsedMs": 3044
   },
   {
    "step": 6,
-   "type": "wait",
-   "elapsedMs": 2508
+   "type": "luau",
+   "elapsedMs": 2498
   },
   {
    "step": 7,
    "type": "capture",
-   "elapsedMs": 1353
+   "elapsedMs": 3526
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 301
+   "elapsedMs": 3230
   },
   {
    "step": 9,
-   "type": "wait",
-   "elapsedMs": 2509
+   "type": "luau",
+   "elapsedMs": 1761
   },
   {
    "step": 10,
-   "type": "capture",
-   "elapsedMs": 1455
+   "type": "luau",
+   "elapsedMs": 807
   },
   {
    "step": 11,
-   "type": "luau",
-   "elapsedMs": 514
+   "type": "wait",
+   "elapsedMs": 3005
   },
   {
    "step": 12,
-   "type": "wait",
-   "elapsedMs": 2501
+   "type": "luau",
+   "elapsedMs": 869
   },
   {
    "step": 13,
-   "type": "capture",
-   "elapsedMs": 1477
+   "type": "luau",
+   "elapsedMs": 19636
   },
   {
    "step": 14,
-   "type": "luau",
-   "elapsedMs": 294
+   "type": "wait",
+   "elapsedMs": 8006
   },
   {
    "step": 15,
-   "type": "wait",
-   "elapsedMs": 2515
+   "type": "luau",
+   "elapsedMs": 15335
   },
   {
    "step": 16,
-   "type": "capture",
-   "elapsedMs": 1100
+   "type": "wait",
+   "elapsedMs": 6004
   },
   {
    "step": 17,
    "type": "luau",
-   "elapsedMs": 292
+   "elapsedMs": 530
   },
   {
    "step": 18,
-   "type": "wait",
-   "elapsedMs": 2512
+   "type": "luau",
+   "elapsedMs": 1685
   },
   {
    "step": 19,
    "type": "capture",
-   "elapsedMs": 1367
+   "elapsedMs": 2478
   },
   {
    "step": 20,
    "type": "luau",
-   "elapsedMs": 282
+   "elapsedMs": 2300
   },
   {
    "step": 21,
-   "type": "wait",
-   "elapsedMs": 2513
+   "type": "capture",
+   "elapsedMs": 2339
   },
   {
    "step": 22,
-   "type": "capture",
-   "elapsedMs": 1127
+   "type": "luau",
+   "elapsedMs": 1764
   },
   {
    "step": 23,
-   "type": "luau",
-   "elapsedMs": 273
+   "type": "capture",
+   "elapsedMs": 1409
   },
   {
    "step": 24,
-   "type": "wait",
-   "elapsedMs": 2501
+   "type": "luau",
+   "elapsedMs": 2083
   },
   {
    "step": 25,
    "type": "capture",
-   "elapsedMs": 1345
+   "elapsedMs": 1617
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 371
+   "elapsedMs": 1678
   },
   {
    "step": 27,
-   "type": "luau",
-   "elapsedMs": 625
+   "type": "capture",
+   "elapsedMs": 1198
   },
   {
    "step": 28,
    "type": "luau",
-   "elapsedMs": 356
+   "elapsedMs": 1828
   },
   {
    "step": 29,
-   "type": "wait",
-   "elapsedMs": 459
+   "type": "capture",
+   "elapsedMs": 1025
   },
   {
    "step": 30,
-   "type": "capture",
-   "elapsedMs": 1385
+   "type": "luau",
+   "elapsedMs": 1787
   },
   {
    "step": 31,
-   "type": "wait",
-   "elapsedMs": 461
+   "type": "capture",
+   "elapsedMs": 929
   },
   {
    "step": 32,
-   "type": "capture",
-   "elapsedMs": 1609
+   "type": "luau",
+   "elapsedMs": 1691
   },
   {
    "step": 33,
-   "type": "wait",
-   "elapsedMs": 453
+   "type": "capture",
+   "elapsedMs": 1288
   },
   {
    "step": 34,
-   "type": "capture",
-   "elapsedMs": 1719
+   "type": "luau",
+   "elapsedMs": 1720
   },
   {
    "step": 35,
-   "type": "wait",
-   "elapsedMs": 450
+   "type": "capture",
+   "elapsedMs": 1041
   },
   {
    "step": 36,
-   "type": "capture",
-   "elapsedMs": 1966
+   "type": "luau",
+   "elapsedMs": 1676
   },
   {
    "step": 37,
-   "type": "wait",
-   "elapsedMs": 464
+   "type": "capture",
+   "elapsedMs": 1076
   },
   {
    "step": 38,
-   "type": "capture",
-   "elapsedMs": 1826
+   "type": "luau",
+   "elapsedMs": 1671
   },
   {
    "step": 39,
-   "type": "wait",
-   "elapsedMs": 463
+   "type": "capture",
+   "elapsedMs": 1198
   },
   {
    "step": 40,
-   "type": "capture",
-   "elapsedMs": 1345
+   "type": "luau",
+   "elapsedMs": 1743
   },
   {
    "step": 41,
-   "type": "wait",
-   "elapsedMs": 461
+   "type": "capture",
+   "elapsedMs": 1202
   },
   {
    "step": 42,
-   "type": "capture",
-   "elapsedMs": 1352
+   "type": "luau",
+   "elapsedMs": 1787
   },
   {
    "step": 43,
-   "type": "wait",
-   "elapsedMs": 453
+   "type": "capture",
+   "elapsedMs": 838
   },
   {
    "step": 44,
-   "type": "capture",
-   "elapsedMs": 1057
+   "type": "luau",
+   "elapsedMs": 1782
   },
   {
    "step": 45,
+   "type": "capture",
+   "elapsedMs": 958
+  },
+  {
+   "step": 46,
    "type": "luau",
-   "elapsedMs": 813
+   "elapsedMs": 1685
+  },
+  {
+   "step": 47,
+   "type": "capture",
+   "elapsedMs": 946
+  },
+  {
+   "step": 48,
+   "type": "luau",
+   "elapsedMs": 1705
+  },
+  {
+   "step": 49,
+   "type": "capture",
+   "elapsedMs": 989
+  },
+  {
+   "step": 50,
+   "type": "luau",
+   "elapsedMs": 1713
+  },
+  {
+   "step": 51,
+   "type": "capture",
+   "elapsedMs": 995
+  },
+  {
+   "step": 52,
+   "type": "luau",
+   "elapsedMs": 1693
+  },
+  {
+   "step": 53,
+   "type": "capture",
+   "elapsedMs": 1008
+  },
+  {
+   "step": 54,
+   "type": "luau",
+   "elapsedMs": 1922
+  },
+  {
+   "step": 55,
+   "type": "capture",
+   "elapsedMs": 1184
+  },
+  {
+   "step": 56,
+   "type": "luau",
+   "elapsedMs": 1805
+  },
+  {
+   "step": 57,
+   "type": "capture",
+   "elapsedMs": 763
+  },
+  {
+   "step": 58,
+   "type": "luau",
+   "elapsedMs": 1828
+  },
+  {
+   "step": 59,
+   "type": "capture",
+   "elapsedMs": 789
+  },
+  {
+   "step": 60,
+   "type": "luau",
+   "elapsedMs": 1753
+  },
+  {
+   "step": 61,
+   "type": "capture",
+   "elapsedMs": 783
+  },
+  {
+   "step": 62,
+   "type": "luau",
+   "elapsedMs": 1695
+  },
+  {
+   "step": 63,
+   "type": "capture",
+   "elapsedMs": 1270
+  },
+  {
+   "step": 64,
+   "type": "luau",
+   "elapsedMs": 1795
+  },
+  {
+   "step": 65,
+   "type": "capture",
+   "elapsedMs": 1044
+  },
+  {
+   "step": 66,
+   "type": "luau",
+   "elapsedMs": 1890
+  },
+  {
+   "step": 67,
+   "type": "capture",
+   "elapsedMs": 1016
+  },
+  {
+   "step": 68,
+   "type": "luau",
+   "elapsedMs": 1850
+  },
+  {
+   "step": 69,
+   "type": "capture",
+   "elapsedMs": 961
+  },
+  {
+   "step": 70,
+   "type": "luau",
+   "elapsedMs": 1740
+  },
+  {
+   "step": 71,
+   "type": "capture",
+   "elapsedMs": 961
+  },
+  {
+   "step": 72,
+   "type": "luau",
+   "elapsedMs": 1823
+  },
+  {
+   "step": 73,
+   "type": "capture",
+   "elapsedMs": 897
+  },
+  {
+   "step": 74,
+   "type": "luau",
+   "elapsedMs": 1655
+  },
+  {
+   "step": 75,
+   "type": "capture",
+   "elapsedMs": 804
+  },
+  {
+   "step": 76,
+   "type": "luau",
+   "elapsedMs": 1900
+  },
+  {
+   "step": 77,
+   "type": "capture",
+   "elapsedMs": 928
+  },
+  {
+   "step": 78,
+   "type": "luau",
+   "elapsedMs": 1761
+  },
+  {
+   "step": 79,
+   "type": "capture",
+   "elapsedMs": 774
+  },
+  {
+   "step": 80,
+   "type": "luau",
+   "elapsedMs": 1796
+  },
+  {
+   "step": 81,
+   "type": "capture",
+   "elapsedMs": 922
+  },
+  {
+   "step": 82,
+   "type": "luau",
+   "elapsedMs": 1911
+  },
+  {
+   "step": 83,
+   "type": "capture",
+   "elapsedMs": 904
+  },
+  {
+   "step": 84,
+   "type": "luau",
+   "elapsedMs": 1777
+  },
+  {
+   "step": 85,
+   "type": "capture",
+   "elapsedMs": 1281
+  },
+  {
+   "step": 86,
+   "type": "luau",
+   "elapsedMs": 1831
+  },
+  {
+   "step": 87,
+   "type": "capture",
+   "elapsedMs": 1240
+  },
+  {
+   "step": 88,
+   "type": "luau",
+   "elapsedMs": 1691
+  },
+  {
+   "step": 89,
+   "type": "capture",
+   "elapsedMs": 1130
+  },
+  {
+   "step": 90,
+   "type": "luau",
+   "elapsedMs": 1722
+  },
+  {
+   "step": 91,
+   "type": "capture",
+   "elapsedMs": 1169
+  },
+  {
+   "step": 92,
+   "type": "luau",
+   "elapsedMs": 1940
+  },
+  {
+   "step": 93,
+   "type": "capture",
+   "elapsedMs": 1116
+  },
+  {
+   "step": 94,
+   "type": "luau",
+   "elapsedMs": 1667
+  },
+  {
+   "step": 95,
+   "type": "capture",
+   "elapsedMs": 973
+  },
+  {
+   "step": 96,
+   "type": "luau",
+   "elapsedMs": 1868
+  },
+  {
+   "step": 97,
+   "type": "capture",
+   "elapsedMs": 924
+  },
+  {
+   "step": 98,
+   "type": "luau",
+   "elapsedMs": 190
+  },
+  {
+   "step": 99,
+   "type": "luau",
+   "elapsedMs": 217
+  },
+  {
+   "step": 100,
+   "type": "luau",
+   "elapsedMs": 201
+  },
+  {
+   "step": 101,
+   "type": "luau",
+   "elapsedMs": 1394
+  },
+  {
+   "step": 102,
+   "type": "luau",
+   "elapsedMs": 199
+  },
+  {
+   "step": 103,
+   "type": "wait",
+   "elapsedMs": 3004
+  },
+  {
+   "step": 104,
+   "type": "luau",
+   "elapsedMs": 91
+  },
+  {
+   "step": 105,
+   "type": "luau",
+   "elapsedMs": 189
+  },
+  {
+   "step": 106,
+   "type": "luau",
+   "elapsedMs": 308
+  },
+  {
+   "step": 107,
+   "type": "luau",
+   "elapsedMs": 190
+  },
+  {
+   "step": 108,
+   "type": "luau",
+   "elapsedMs": 194
   }
  ],
  "consoleCapture": {
   "captured": true,
+  "contexts": [
+   "Client",
+   "Server"
+  ],
   "errorCount": 0,
-  "warningCount": 0,
+  "warningCount": 12,
   "errors": []
  },
  "summary": {
-  "plannedSteps": 58,
-  "completedSteps": 46,
+  "plannedSteps": 109,
+  "completedSteps": 109,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 19,
-  "capturedFrames": 15,
-  "abortedEarly": true
- },
- "abortDiagnostics": {
-  "step": 45,
-  "type": "luau",
-  "elapsedMs": 286,
-  "context": "Client",
-  "lastScreenshot": "08_harbor_npc_sparring_08",
-  "lastClick": null,
-  "probes": {
-   "Client": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_CLIENT\ntext"
-   },
-   "Server": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_SERVER\ntext"
-   }
-  }
+  "plannedFrames": 41,
+  "capturedFrames": 41,
+  "abortedEarly": false
  }
 }
