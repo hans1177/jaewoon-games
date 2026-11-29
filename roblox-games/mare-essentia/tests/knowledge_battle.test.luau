@@ -1296,5 +1296,27 @@ do
 	check("기존 사략선 유지", Registry.handlers.Hunt(st, {}, ctx) and st.lastBattle.enemyKind == nil and st.lastBattle.sim.foe.speed == 7)
 end
 
+-- 밀수선 나포는 서버가 확정한 백병/항복 승리에서만 성공한다.
+do
+	for _, reason in { "boarded", "surrender", "sunk" } do
+		local st = S.State.new("england", 1700)
+		local ok = Registry.handlers.Hunt(st, { kind = "smuggler" }, ctx)
+		check("밀수선 나포 목표 시작 " .. reason, ok and st.lastBattle.capture == "pending")
+		local pb = st.pendingBattle
+		-- 정산 분기 단위 검사: 서버가 이미 판정한 전투 결과를 주입한다.
+		pb.winner, pb.reason = "a", reason
+		local resolved, msg = Registry.handlers.ResolveBattle(st, {}, ctx)
+		local captured = reason ~= "sunk"
+		check("밀수선 나포 결과 " .. reason, resolved and st.lastBattle.capture == (if captured then "captured" else "failed"))
+		check("밀수선 나포 안내 " .. reason, string.find(msg, if captured then "나포 성공" else "나포 실패", 1, true) ~= nil)
+		check("밀수선 중복 정산 차단 " .. reason, not Registry.handlers.ResolveBattle(st, {}, ctx))
+	end
+	local st = S.State.new("england", 1700)
+	Registry.handlers.Hunt(st, { kind = "smuggler" }, ctx)
+	local sim = st.pendingBattle.sim
+	local ok = Registry.handlers.NavalResult(st, { winner = "a", reason = "boarded", elapsed = 600, meHull = sim.me.hull, foeHull = 0, meCrew = sim.me.crew, foeCrew = sim.foe.crew })
+	check("침몰 보고의 임의 나포 사유 거부", ok and st.pendingBattle.reason == "sunk")
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end
