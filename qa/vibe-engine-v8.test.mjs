@@ -67,3 +67,17 @@ test('정밀 가공 소재 9종 및 전후 12각도 비교 연결', () => {
   assert.match(tool, /def refine\(/);
   assert.match(rd('tools/devloop/glb_preview.py'), /len\(ra\.get\("views", \[\]\)\) != 12/);
 });
+
+
+test('형태 보정: 기존 정점 이동 제한·경계 보존·면 방향 및 개선 점수', {skip: !hasNumpy}, () => {
+  const r = spawnSync('python3',['-c', 
+    'import sys; sys.path.insert(0,"tools/devloop"); import glb_tool as g; import numpy as n\n'+
+    'p=n.array([[x,y,0.03 if x==2 and y==2 else 0.] for y in range(5) for x in range(5)],float)\n'+
+    'p[:,2]+=0.04*(p[:,0]+p[:,1]); t=n.array([[a,a+1,a+5] if k==0 else [a+1,a+6,a+5] for y in range(4) for x in range(4) for a in [y*5+x] for k in range(2)])\n'+
+    'norm=n.tile([0.,0.,1.],(25,1)); q,m,r=g.smooth_surface(p,norm,t,.2,3)\n'+
+    'assert r["movedVertices"]>0 and r["energyAfter"]<r["energyBefore"],r\n'+
+    'assert r["maxRelativeDisplacement"]<=.00500001,r\n'+
+    'edge=[i for i in range(25) if i//5 in (0,4) or i%5 in (0,4)]; assert n.array_equal(q[edge],p[edge]); assert n.array_equal(m[edge],norm[edge])\n'+
+    'assert n.isfinite(q).all() and n.isfinite(m).all(); print(r)'], {encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
