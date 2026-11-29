@@ -425,3 +425,13 @@ test('경제 시설 외형 교체는 기존 슬롯 및 충돌 검사와 승인 �
   const attach = block.indexOf('for _, node in nodes do node.Parent = folder end');
   assert.ok(attach >= 0 && attach < block.indexOf('for _, node in old.nodes do node:Destroy() end', attach));
 });
+
+// 발전 단계는 기존 골목의 후보·상한·새 주택 외형에만 반영한다.
+test('주거 성장 단계는 고정 행과 기존 주택을 보존한다', () => {
+  const a = scene.indexOf('info.refreshHousing = function(nextSim)');
+  const b = scene.indexOf('-- [도시 외곽 자연 완충지]',a);
+  const block = scene.slice(a,b);
+  for (const token of ['stock >= homeRefresh.lastStock', 'math.max(homeRefresh.density, nextDensity)', 'PortIdentity.tier(visualLevel).plots', 'rowPlotLimit = if identity then math.max(2, math.ceil(portPlotLimit / 4))', 'fillRow(table.unpack(row.args))']) assert.ok(block.includes(token), token);
+  assert.ok(scene.includes('houseSizeBands[visualLevel][sizeClass]'));
+  assert.ok(scene.includes('house(staged, pos, ww, dd, fl, style, rng, nil, visualLevel)'));
+});
