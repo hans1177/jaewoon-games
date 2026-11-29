@@ -5570,14 +5570,18 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					end
 				end
 			elseif d.kind == "market" then
+				local marketSlots, marketDisplays = {}, {}
+				local marketCargo, initialStalls, appliedSignature
+				info.refreshDistrictMarket = function(nextSim, day)
 				-- [시장] 실제 상업 시설이 없는 항구에 가짜 10개 가판대를 배치하지 않는다.
+				local districtBuildings = nextSim and nextSim.buildings
 				local marketBuilt = if districtBuildings then math.max(0, math.floor(tonumber(districtBuildings.market) or 0)) else lvl * 2
 				local warehouseBuilt = if districtBuildings then math.max(0, math.floor(tonumber(districtBuildings.warehouse) or 0)) else lvl
 				local stalls = math.min(if districtTouch then 4 else 6, lvl + 1,
 					if marketBuilt > 0 then 1 + math.floor(math.sqrt(marketBuilt)) else 0)
 				-- [런던 지시서] 기존 Harbor 지역 축제·정기시 판정만 따라 장날을 표시하며 경제·저장은 그대로 둔다.
-				local londonMarketDay = info.portId == "london" and type(info.day) == "number"
-					and require(script.Parent:WaitForChild("Harbor")).festivalAt("europe", info.day) ~= nil
+				local londonMarketDay = info.portId == "london" and type(day) == "number"
+					and require(script.Parent:WaitForChild("Harbor")).festivalAt("europe", day) ~= nil
 				local londonExtraStalls = 0
 				-- [시장 보행축] 중앙 통로는 비우고 기본 가판대와 장날 추가 가판대 사이도 띄운다.
 				-- 시장의 예약 필지(반폭 41/43) 안에서만 기존 전시물을 옮긴다.
@@ -5585,42 +5589,84 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local festivalRowZ = 22
 				local cargoEdgeZ = cz - 33
 				local displayEdgeZ = cz + 33
-				for k = 1, stalls do
-					local x = cx + (k - (stalls + 1) / 2) * 10
+				-- 플레이어가 시장 안에 있으면 기존 진열물을 유지한다.
+				local live = folder:GetAttribute("PortSceneActive") == true
+				local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+				local signature = table.concat({ tostring(stalls), tostring(warehouseBuilt > 0), tostring(londonMarketDay), tostring(settled) }, ":")
+				if signature == appliedSignature then return end
+				local character = if live and Players.LocalPlayer then Players.LocalPlayer.Character else nil
+				local root = character and character:FindFirstChild("HumanoidRootPart")
+				if live and (not root or (math.abs(root.Position.X - cx) < d.hx + 8 and math.abs(root.Position.Z - cz) < d.hz + 8)) then
+					folder:SetAttribute("CityMarketDeferred", true)
+					return
+				end
+				if initialStalls == nil then initialStalls = stalls end
+				-- 최초 배치 좌표를 고정하고 증축분은 양쪽 빈 슬롯에만 배치한다.
+				for k = 1, math.min(if districtTouch then 4 else 6, lvl + 1) do
+					local slot = marketSlots[k]
+					if k > stalls then
+						if slot then
+							if slot.base then slot.base:Destroy() end
+							if slot.extra then slot.extra:Destroy() end
+							marketSlots[k] = nil
+						end
+						continue
+					end
+					local x = cx + (k - (initialStalls + 1) / 2) * 10
+					if initialStalls == 0 then
+						x = cx + (if k % 2 == 0 then -1 else 1) * math.floor(k / 2) * 10
+					elseif k > initialStalls then
+						local n = k - initialStalls
+						x = cx + (if n % 2 == 0 then -1 else 1) * ((initialStalls - 1) * 5 + math.ceil(n / 2) * 10)
+					end
 					local side = if k % 2 == 0 then -1 else 1
 					local localMarket = PortScene.cultureSlot(info.portId .. "_bld_market_stalls")
 					local fallbackStall = if (k + lvl) % 2 == 0 then "stall-red" else "stall-green"
 					local stallAsset = if lvl >= 2 and k == 1 and AssetIds["Town/" .. localMarket] then localMarket else fallbackStall
-					local originalStall = put("Town", stallAsset, 7, x, cz + side * stallRowZ, false,
-						if side > 0 then face else face + math.pi)
-					if not originalStall and stallAsset == localMarket then
-						stallAsset = fallbackStall
-						originalStall = put("Town", stallAsset, 7, x, cz + side * stallRowZ, false,
+					if not slot then slot = {}; marketSlots[k] = slot end
+					if not slot.base then
+						local originalStall = put("Town", stallAsset, 7, x, cz + side * stallRowZ, false,
 							if side > 0 then face else face + math.pi)
-					end
-					if originalStall then originalStall.Name = "CityMarketStall" end
-					if londonMarketDay and originalStall then
-						local extra = put("Town", stallAsset, 7, x, cz + side * festivalRowZ, false,
-							if side > 0 then face else face + math.pi)
-						if extra then
-							extra.Name = "CityMarketStall"
-							londonExtraStalls += 1
+						if not originalStall and stallAsset == localMarket then
+							stallAsset = fallbackStall
+							originalStall = put("Town", stallAsset, 7, x, cz + side * stallRowZ, false,
+								if side > 0 then face else face + math.pi)
 						end
+						if originalStall then originalStall.Name = "CityMarketStall" end
+						slot.base, slot.asset = originalStall, stallAsset
+					end
+					if londonMarketDay and slot.base then
+						if not slot.extra then
+							local extra = put("Town", slot.asset, 7, x, cz + side * festivalRowZ, false,
+								if side > 0 then face else face + math.pi)
+							if extra then extra.Name = "CityMarketStall" end
+							slot.extra = extra
+						end
+						if slot.extra then londonExtraStalls += 1 end
+					elseif slot.extra then
+						slot.extra:Destroy()
+						slot.extra = nil
 					end
 				end
 				if stalls >= 2 and warehouseBuilt > 0 then
+					if not marketCargo then
+						marketCargo = {}
 					-- [등록 원본 자동 검증] 같은 항구의 정확한 역할 원본만 기존 시장 슬롯에서 평가한다.
 					-- 원본 등록 전용 자산은 Studio 후보이며, 실제 플레이의 승인된 소품은 유지한다.
 					local cartSource = info.portId .. "-wheelbarrow-source"
 					local crateSource = info.portId .. "-wooden-produce-crate-source"
-					if not (RunService:IsStudio() and AssetIds["Town/" .. cartSource]
-						and put("Town", cartSource, 4, cx - 14, cargoEdgeZ, false)) then
-						put("Town", "cart", 4, cx - 14, cargoEdgeZ, false)
+					local cart = if RunService:IsStudio() and AssetIds["Town/" .. cartSource]
+						then put("Town", cartSource, 4, cx - 14, cargoEdgeZ, false) else nil
+					cart = cart or put("Town", "cart", 4, cx - 14, cargoEdgeZ, false)
+					if cart then table.insert(marketCargo, cart) end
+					local crate = if RunService:IsStudio() and AssetIds["Town/" .. crateSource]
+						then put("Town", crateSource, 2.4, cx + 13, cargoEdgeZ, false) else nil
+					crate = crate or put("Cargo", "box-open", 2.4, cx + 13, cargoEdgeZ, false)
+					if crate then table.insert(marketCargo, crate) end
 					end
-					if not (RunService:IsStudio() and AssetIds["Town/" .. crateSource]
-						and put("Town", crateSource, 2.4, cx + 13, cargoEdgeZ, false)) then
-						put("Cargo", "box-open", 2.4, cx + 13, cargoEdgeZ, false)
-					end
+				elseif marketCargo then
+					for _, node in marketCargo do node:Destroy() end
+					marketCargo = nil
 				end
 				-- [장날] 런던만 같은 승인 가판대를 두 줄로 진열, 다른 항구는 기존 연출을 보존한다.
 				if stalls > 0 then
@@ -5629,7 +5675,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					else
 						folder:SetAttribute("CityMarketStalls", stalls)
 					end
-				end
+				else folder:SetAttribute("CityMarketStalls", 0) end
 				if info.portId == "london" then folder:SetAttribute("CityLondonMarketDay", londonMarketDay) end
 				-- [런던 특산품] 양모·석탄·주석 모두 승인된 Cargo 실물로 시장에 놓는다.
 				local marketGoods = if info.portId == "london" then { "wool", "coal", "tin" }
@@ -5638,16 +5684,25 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				for i, good in marketGoods do
 					-- 실물 시장 0개인 도시에는 교역품이 허공에 진열되지 않는다.
 					local mesh = if stalls > 0 then GOOD_MESH[good] else nil
-					if mesh and AssetIds[mesh[1] .. "/" .. mesh[2]] then
+					if mesh and AssetIds[mesh[1] .. "/" .. mesh[2]] and not marketDisplays[i] then
 						local item = put(mesh[1], mesh[2], goodSize(good, 2.5),
 							cx + (i - (#marketGoods + 1) / 2) * 18, displayEdgeZ, false)
 						if item then
 							item.Name = "MarketSpecialtyDisplay_" .. good
 							item:SetAttribute("LocalProduct", good)
 							item:SetAttribute("ShowcaseOnly", true)
+							marketDisplays[i] = item
 						end
+					elseif not mesh and marketDisplays[i] then
+						marketDisplays[i]:Destroy()
+						marketDisplays[i] = nil
 					end
 				end
+				appliedSignature = signature
+				folder:SetAttribute("CityMarketDeferred", false)
+				folder:SetAttribute("PortWeatherInput", nil)
+				end
+				info.refreshDistrictMarket(info.sim, info.day)
 			else -- farm
 				-- [항구별 자원 농촌] 실제 생산품에 맞는 식재 모델만 배치. 논·차밭·후추밭에 밀/옥수수 대용 금지.
 				local ruralProduct = if table.find(made, "rice") then "rice"
@@ -11414,6 +11469,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshCivicSites = info.refreshCivicSites
 	controls.refreshHousing = info.refreshHousing
 	controls.refreshMarketStalls = info.refreshMarketStalls
+	controls.refreshDistrictMarket = info.refreshDistrictMarket
 	controls.refreshMarketVendors = info.refreshMarketVendors
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
