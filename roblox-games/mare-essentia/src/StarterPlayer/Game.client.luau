@@ -18250,6 +18250,7 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshCivicSites then sceneCtl.refreshCivicSites(sim) end
 			if sceneCtl and sceneCtl.refreshHousing then sceneCtl.refreshHousing(sim) end
 			if sceneCtl and sceneCtl.refreshMarketStalls then sceneCtl.refreshMarketStalls(sim) end
+			if sceneCtl and sceneCtl.refreshDistrictMarket then sceneCtl.refreshDistrictMarket(sim, p.day) end
 			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
 			if sceneCtl and sceneCtl.refreshLandmarkOwnership then sceneCtl.refreshLandmarkOwnership(owned) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
