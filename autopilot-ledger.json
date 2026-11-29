@@ -159,9 +159,9 @@
       "lastSha": "24ab9557bd2470b9bc43932b7a1dd4f5f91b7c31"
     },
     "mare-essentia:ships": {
-      "lastAt": 1795909111772,
+      "lastAt": 1795936331881,
       "pending": true,
-      "lastSha": "8d00376992123d5a7fea6d2ee7803f200509e58a",
+      "lastSha": "0776917ba60498b0cf4e12846df6bd66fbc7d57b",
       "runs": 1,
       "ema": 0.35,
       "failStreak": 1,
@@ -180,7 +180,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:46232075030:c3c502a1aaae4ba632246bf13efc99f074882f0d"
+    "mare-essentia": "studio:46235778681:4e89e5a3839e84246f3e94ae3867d0ba4139adf3"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -298,12 +298,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step74:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Inde",
+      "text": "Studio 점검이 중간에 멈춤: step45:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] stant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandE",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1795932449182,
-      "seen": 26
+      "lastAt": 1795936331880,
+      "seen": 27
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -318,7 +318,6 @@
     }
   },
   "history": [
-    "mare-essentia:assetsizes",
     "mare-essentia:trade",
     "mare-essentia:europe",
     "mare-essentia:town",
@@ -329,8 +328,9 @@
     "mare-essentia:facilities",
     "mare-essentia:health",
     "mare-essentia:regions",
-    "mare-essentia:town"
+    "mare-essentia:town",
+    "mare-essentia:ships"
   ],
-  "lastDispatchAt": 1795935440179,
-  "lastDecisionAt": 1795935440179
+  "lastDispatchAt": 1795936331881,
+  "lastDecisionAt": 1795936331881
 }
