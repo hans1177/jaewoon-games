@@ -1426,28 +1426,33 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 	local textService = game:GetService("TextService")
 	for i, it in items do
 		local on = it.enabled ~= false
+		local secondaryAvailable = it.btn2 ~= nil and it.btn2.enabled ~= false
+		local blocked = it.btn ~= nil and not on and not secondaryAvailable
+		local selected = it.selected == true
 		local tile = Instance.new("Frame")
 		tile.LayoutOrder = i
 		tile.Name = "BookTile"
 		tile:SetAttribute("CompactActionCard", compactCards)
 		tile:SetAttribute("ActionAvailable", on)
-		tile.BackgroundColor3 = if on then COLORS.paper else Color3.fromRGB(193, 177, 149)
+		tile:SetAttribute("SecondaryActionAvailable", secondaryAvailable)
+		tile:SetAttribute("SelectedCard", selected)
+		tile.BackgroundColor3 = if blocked then Color3.fromRGB(219, 198, 180) else COLORS.paper
 		tile.BorderSizePixel = 0
 		corner(tile, 8)
 		local paperGradient = Instance.new("UIGradient")
-		paperGradient.Color = ColorSequence.new(PARCHMENT_TOP, PARCHMENT_BOTTOM)
+		paperGradient.Color = if blocked then ColorSequence.new(Color3.fromRGB(237, 217, 197), Color3.fromRGB(203, 181, 161)) else ColorSequence.new(PARCHMENT_TOP, PARCHMENT_BOTTOM)
 		paperGradient.Rotation = 90
 		paperGradient.Parent = tile
 		local st = Instance.new("UIStroke")
 		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		st.Color = if on then INK_EDGE else COLORS.grey
-		st.Thickness = 1.5
+		st.Color = if selected then UI_BRASS_DARK elseif blocked then H.TONE.bad else INK_EDGE
+		st.Thickness = if selected then 2.5 else 1.5
 		st.Parent = tile
 		tile.Parent = grid
 		local seal = Instance.new("Frame")
 		seal.Name = "BrassRule"
-		seal.BackgroundColor3 = if on then UI_BRASS else COLORS.grey
-		seal.BackgroundTransparency = if on then 0.1 else 0.5
+		seal.BackgroundColor3 = if blocked then H.TONE.bad elseif selected then UI_BRASS_DARK elseif secondaryAvailable or (it.btn and on and it.color == COLORS.green) then H.TONE.good else UI_BRASS
+		seal.BackgroundTransparency = if selected or blocked then 0 else 0.15
 		seal.BorderSizePixel = 0
 		seal.Position = UDim2.fromOffset(6, 5)
 		seal.Size = UDim2.new(1, -12, 0, 3)
@@ -1468,6 +1473,16 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		nm.TextWrapped = true
 		local cardLayout: {[string]: any} = { title = nm, icon = ic, iconPx = iconPx, textX = textX, textY = textY, hasButtons = it.btn ~= nil }
 		cardLayouts[i] = cardLayout
+		-- 상세 선택과 실행 제한을 색뿐 아니라 실제 상태 문구로 구분한다.
+		if selected or (it.btn and not on) then
+			local statusText = if blocked then "실행 불가" elseif it.btn and not on and secondaryAvailable then "보조 행동 가능" else "선택한 상세"
+			local state = mkLabel(tile, (if selected and statusText ~= "선택한 상세" then "선택 · " else "") .. statusText, 17, if blocked then H.TONE.bad elseif secondaryAvailable and not on then H.TONE.good else UI_BRASS_DARK, true)
+			state.Name = "CardActionState"
+			state.AutomaticSize = Enum.AutomaticSize.None
+			state.TextWrapped = true
+			state.TextTruncate = Enum.TextTruncate.None
+			cardLayout.state = state
+		end
 		if it.sub then
 			local sb = mkLabel(tile, it.sub, 18, INK_SOFT, false)
 			sb.AutomaticSize = Enum.AutomaticSize.None
@@ -1522,9 +1537,11 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 	end
 	grid.Parent = parent
 	-- [모바일] 카드 수·실제 화면 너비에 따라 열 수와 카드 너비를 조정한다.
+	local lastGridWidth
 	local function fitGrid()
 		local width = grid.AbsoluteSize.X
-		if width <= 0 then return end
+		if not grid.Parent or width <= 0 or width == lastGridWidth then return end
+		lastGridWidth = width
 		local gap = 8
 		local columns = math.max(1, math.floor((width + gap) / (cellW + gap)))
 		columns = math.min(columns, math.max(1, #items))
@@ -1539,7 +1556,11 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			card.icon.Position = if compactCards and not stackIcon then UDim2.fromOffset(10, 12) else UDim2.new(0.5, 0, 0, 8)
 			card.title.TextXAlignment = if compactCards and not stackIcon then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 			if card.subtitle then card.subtitle.TextXAlignment = card.title.TextXAlignment end
-			for _, label in { card.title, card.subtitle } do
+			if card.state then card.state.TextXAlignment = card.title.TextXAlignment end
+			local labels = { card.title }
+			if card.state then table.insert(labels, card.state) end
+			if card.subtitle then table.insert(labels, card.subtitle) end
+			for _, label in labels do
 				if label then
 					local bounds = textService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(textW, 10000))
 					local h = math.max(label.TextSize + 4, math.ceil(bounds.Y) + 4)
@@ -7217,7 +7238,7 @@ function RENDERERS.recruit()
 			local desc = if c.blocked and not c.joined then c.blocked else c.summary
 			local scholarId = string.match(c.id, "^c_(.+)$")
 			local portrait = COMPANION_PORTRAIT[c.id]
-			local tile: any = { title = string.format("[%s] %s", c.role, c.name), sub = sub, desc = if selected then desc else nil, icon = "status", affinity = c.affinity }
+			local tile: any = { title = string.format("[%s] %s", c.role, c.name), sub = sub, desc = if selected then desc else nil, icon = "status", affinity = c.affinity, selected = selected ~= nil }
 			if portrait then
 				tile.portrait = { atlas = portrait.atlas, offset = portrait.offset }
 			elseif scholarId and SCHOLAR_SKETCH and AssetIds["Portraits/scholar_" .. scholarId] then
@@ -7537,7 +7558,7 @@ function RENDERERS.crew()
 				title = c.name .. (if c.joined then " (합류)" else ""),
 				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치") else (if c.blocked then "영입 조건 잠김" else "영입 가능") .. " · " .. H.commas(c.fee) .. "코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
 				desc = if selected then (if c.blocked and not c.joined then c.blocked .. "\n" else "") .. c.summary else nil,
-				icon = "status", affinity = c.affinity,
+				icon = "status", affinity = c.affinity, selected = selected ~= nil,
 			}
 			local scholarId = string.match(c.id, "^c_(.+)$")
 			local portrait = COMPANION_PORTRAIT[c.id]
