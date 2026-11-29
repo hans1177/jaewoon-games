@@ -8866,14 +8866,29 @@ function RENDERERS.market()
 		bar.BackgroundTransparency = 1
 		bar.Size = UDim2.new(1, -6, 0, if hasGuild then 104 else 52)
 		local sections = if hasGuild then {{ "guild", "길드 계약" }, { "board", "거래 게시판" }, { "post", "내 상품 등록" }, { "mail", "우편" }} else {{ "board", "거래 게시판" }, { "post", "내 상품 등록" }, { "mail", "우편" }}
-		local cols = if hasGuild then 2 else 3
+		local grid = Instance.new("UIGridLayout")
+		grid.CellPadding = UDim2.fromOffset(4, 4)
+		grid.SortOrder = Enum.SortOrder.LayoutOrder
+		grid.Parent = bar
 		for n, spec in sections do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(1/cols, -4, 0, 48), function()
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 54), function()
 				H.marketPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true)
-			button.Position = UDim2.new(((n - 1)%cols)/cols, 2, 0, math.floor((n - 1)/cols)*52 + 2)
+			button.LayoutOrder = n
+			button.TextSize = 17
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
+		local function fitMarketIndex()
+			local width = bar.AbsoluteSize.X
+			if width <= 0 then return end
+			local cols = math.clamp(math.floor((width + 4) / 128), 1, #sections)
+			local rows = math.ceil(#sections / cols)
+			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 54)
+			local height = rows * 54 + (rows - 1) * 4
+			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
+		end
+		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitMarketIndex)
+		task.defer(fitMarketIndex)
 		return bar
 	end)
 	-- [시설 역할 분리] 상인 길드 계약을 별도 영역에 표시한다. 기존 서버 호출 유지.
@@ -8882,6 +8897,7 @@ function RENDERERS.market()
 		local g = view.guild
 		if g.contract then
 			local c = g.contract
+			H.statStrip({ { "납품 준비", string.format("%d/%d", math.min(c.have, c.amount), c.amount), tone = if c.have >= c.amount then "good" else "key" }, { "남은 기간", tostring(c.daysLeft) .. "일", tone = if c.daysLeft <= 2 then "bad" else "key" }, { "계약 보상", H.commas(c.reward) .. "코인", tone = "good" } })
 			add(function()
 				return mkRow(content, string.format("진행 중: %s %d개 → %s", c.goodName, c.amount, c.toPortName), string.format("보상 %d · 남은 %d일 · 보유 %d", c.reward, c.daysLeft, c.have), {
 					{ text = "납품", color = COLORS.green, onClick = function() call("TurnInContract", {}) end },
@@ -8920,14 +8936,6 @@ function RENDERERS.market()
 		return frame
 	end)
 	end
-	-- [교역소 부가 정보] 게시판에서만 소문과 시장 소식을 표시한다.
-	if page == "board" then
-	if view.news and #view.news > 0 then
-		add(function() return mkHeader(content, "시장 소식") end)
-		add(function() return mkLabel(content, table.concat(view.news, "\n"), 16, COLORS.gold, true) end)
-	end
-	addRumorPanel()
-	end
 
 	-- 거래소 게시판: 다른 항해자와 고정가로 사고판다 (수수료 5%)
 	local function mkInput(parent, placeholder, text, width, onChanged)
@@ -8955,6 +8963,9 @@ function RENDERERS.market()
 			{ text = "새로고침", color = COLORS.blue, onClick = function() call("MarketList", {}) end },
 		}, 52)
 	end)
+	if marketList ~= nil and #marketList == 0 then
+		add(function() return mkLabel(content, "등록된 상품 없음", 16, INK_SOFT, true) end)
+	end
 	for _, l in marketList or {} do
 		add(function()
 			local mine = l.sellerId == player.UserId
@@ -8962,9 +8973,18 @@ function RENDERERS.market()
 				then { text = "취소", color = COLORS.red, onClick = function() call("MarketCancel", { id = l.id }) end }
 				else { text = "구매", color = COLORS.green, onClick = function() call("MarketBuy", { id = l.id }) end }
 			local name = (PortData.Goods[l.goodId] and PortData.Goods[l.goodId].name) or l.goodId
-			return mkRow(content, string.format("%s %d개 · %d코인", name, l.amount, l.price), string.format("판매자 %s", l.sellerName), { btn }, 52)
+			return mkRow(content, string.format("%s %d개 · %s코인", name, l.amount, H.commas(l.price)), string.format("판매자 %s%s · 개당 %.1f코인", l.sellerName, if mine then " (내 상품)" else "", l.price / math.max(1, l.amount)), { btn }, 78)
 		end)
 	end
+	-- [교역소 부가 정보] 게시판에서만 소문과 시장 소식을 표시한다.
+	if page == "board" then
+	if view.news and #view.news > 0 then
+		add(function() return mkHeader(content, "시장 소식") end)
+		add(function() return mkLabel(content, table.concat(view.news, "\n"), 16, COLORS.gold, true) end)
+	end
+	addRumorPanel()
+	end
+
 	return
 	end
 	if page == "post" then
@@ -8977,11 +8997,11 @@ function RENDERERS.market()
 				frame.BackgroundColor3 = COLORS.row
 				frame.BorderSizePixel = 0
 				corner(frame, 8)
-				local lbl = mkLabel(frame, string.format("%s (보유 %d)", g.name, g.owned), 14, COLORS.text, true)
+				local qty = math.min(amount(), g.owned)
+				local lbl = mkLabel(frame, string.format("%s · 등록 %d / 보유 %d", g.name, qty, g.owned), 17, COLORS.text, true)
 				lbl.Position = UDim2.fromOffset(8, 8)
 				lbl.Size = UDim2.new(1, -16, 0, 22)
 				lbl.AutomaticSize = Enum.AutomaticSize.None
-				local qty = math.min(amount(), g.owned)
 				local input = mkInput(frame, "총 가격", tostring(postPrice[g.id] or (g.sell * qty)), 90, function(t) postPrice[g.id] = tonumber(t) end)
 				input.Size = UDim2.new(0.58, -12, 0, 44)
 				input.Position = UDim2.fromOffset(8, 34)
@@ -8990,7 +9010,19 @@ function RENDERERS.market()
 				end, true)
 				post.Size = UDim2.new(0.42, -8, 0, 44)
 				post.Position = UDim2.new(0.58, 0, 0, 34)
+				local function fitPost()
+					local w = frame.AbsoluteSize.X
+					if w <= 0 then return end
+					local narrow = w < 300
+					input.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(0.58, -12, 0, 44)
+					post.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(0.42, -8, 0, 44)
+					post.Position = if narrow then UDim2.fromOffset(8, 88) else UDim2.new(0.58, 0, 0, 34)
+					local height = if narrow then 144 else 84
+					if frame.Size.Y.Offset ~= height then frame.Size = UDim2.new(1, -6, 0, height) end
+				end
 				frame.Parent = content
+				frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPost)
+				task.defer(fitPost)
 				return frame
 			end)
 		end
@@ -9027,7 +9059,23 @@ function RENDERERS.market()
 		end, true)
 		send.Size = UDim2.new(0.38, -8, 0, 44)
 		send.Position = UDim2.new(0.62, 0, 0, 56)
+		local function fitMail()
+			local w = frame.AbsoluteSize.X
+			if w <= 0 then return end
+			local narrow = w < 420
+			a.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(0.62, -12, 0, 44)
+			b.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(0.38, -8, 0, 44)
+			c.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(0.62, -12, 0, 44)
+			send.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(0.38, -8, 0, 44)
+			b.Position = if narrow then UDim2.fromOffset(8, 60) else UDim2.new(0.62, 0, 0, 6)
+			c.Position = UDim2.fromOffset(8, if narrow then 114 else 56)
+			send.Position = if narrow then UDim2.fromOffset(8, 168) else UDim2.new(0.62, 0, 0, 56)
+			local height = if narrow then 224 else 108
+			if frame.Size.Y.Offset ~= height then frame.Size = UDim2.new(1, -6, 0, height) end
+		end
 		frame.Parent = content
+		frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitMail)
+		task.defer(fitMail)
 		return frame
 	end)
 end
@@ -18167,27 +18215,43 @@ function RENDERERS.diplomacy()
 		return
 	end
 	local STATUS = { war = "⚔ 전쟁", hostile = "적대", neutral = "중립", friend = "우호", ally = "동맹", own = "우리" }
+	local page = H.diplomacyPage or "relations"
+	add(function()
+		local bar = Instance.new("Frame")
+		bar.Name = "DiplomacySectionIndex"
+		bar.BackgroundTransparency = 1
+		bar.Size = UDim2.new(1, -6, 0, 58)
+		local grid = Instance.new("UIGridLayout")
+		grid.CellPadding = UDim2.fromOffset(4, 4)
+		grid.SortOrder = Enum.SortOrder.LayoutOrder
+		grid.Parent = bar
+		for n, spec in {{ "relations", "외교·관계" }, { "world", "세계 정세" }, { "voyagers", "항해자" }} do
+			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(112, 54), function()
+				H.diplomacyPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
+			end, true)
+			button.LayoutOrder = n
+			button.TextSize = 17
+			button:SetAttribute("SelectedSection", page == spec[1])
+		end
+		local function fitDiplomacyIndex()
+			local width = bar.AbsoluteSize.X
+			if width <= 0 then return end
+			local cols = math.clamp(math.floor((width + 4) / 112), 1, 3)
+			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 54)
+			local rows = math.ceil(3 / cols)
+			local height = rows * 54 + (rows - 1) * 4
+			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
+		end
+		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitDiplomacyIndex)
+		task.defer(fitDiplomacyIndex)
+		return bar
+	end)
 	-- 1) 한눈에: 우리 나라 · 이 항구 나라 · 전쟁 수
 	H.statStrip({
 		{ "우리 나라", dp.power.name, tone = "key" },
 		{ "이 항구", if dp.here and dp.here.power then string.format("%s · %s", dp.here.power, STATUS[dp.here.status] or "") else "-", tone = "key" },
 		{ "큰 전쟁", tostring(#dp.wars) .. "건", tone = if #dp.wars > 0 then "bad" else "good" },
 	})
-	local page = H.diplomacyPage or "relations"
-	add(function()
-		local bar = Instance.new("Frame")
-		bar.Name = "DiplomacySectionIndex"
-		bar.BackgroundTransparency = 1
-		bar.Size = UDim2.new(1, -6, 0, 52)
-		for n, spec in {{ "relations", "외교·관계" }, { "world", "세계 정세" }, { "voyagers", "항해자" }} do
-			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 48), function()
-				H.diplomacyPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
-			end, true)
-			button.Position = UDim2.new((n - 1)/3, 2, 0, 2)
-			button:SetAttribute("SelectedSection", page == spec[1])
-		end
-		return bar
-	end)
 	if page == "world" then
 	-- 2) 이 항구 나라: 지도자·군사·연구·문화권·관세 (국가 시뮬 요약)
 	local nat = view.harbor and view.harbor.sim and view.harbor.sim.nation
@@ -18229,6 +18293,21 @@ function RENDERERS.diplomacy()
 	add(function()
 		return mkLabel(content, string.format("🏳 국가 관계 — 우리는 %s%s", dp.power.name, if dp.here and dp.here.power then string.format(" · 이 항구: %s (%s)", dp.here.power, STATUS[dp.here.status] or "") else " · 이 항구: 자유 항구"), 15, COLORS.gold, true)
 	end)
+	add(function() return mkHeader(content, "현재 항구에서 가능한 외교 행동") end)
+	add(function()
+		return mkRow(content, "외교", string.format("선물로 호감을 쌓거나, 통행 증서(%d일)로 적국 항구의 입항세를 면해요.%s", 60, if dp.here and dp.here.passLeft > 0 then string.format(" 증서 %d일 남음", dp.here.passLeft) else ""), {
+			{ text = string.format("선물 %d", dp.giftCost), color = COLORS.green, onClick = function() call("DiploGift", {}) end, enabled = dp.here ~= nil and dp.here.canGift == true },
+			{ text = string.format("증서 %d", dp.passCost), color = COLORS.blue, onClick = function() call("DiploPass", {}) end, enabled = true },
+		}, 84)
+	end)
+	add(function()
+		return mkRow(content, "전쟁 개입", "이 항구 나라가 전쟁 중이면 군수 물자(전쟁 점수↑), 중재(휴전 시도), 용병 해군(6개월)을 쓸 수 있어요. 성공할 때만 코인이 나가요.", {
+			{ text = "군수 500", color = COLORS.green, onClick = function() call("DiploAid", { kind = "supply", amount = 500 }) end, enabled = true },
+			{ text = "중재 500", color = COLORS.blue, onClick = function() call("DiploAid", { kind = "mediate", amount = 500 }) end, enabled = true },
+			{ text = "용병 500", color = COLORS.gold, onClick = function() call("DiploAid", { kind = "mercenary", amount = 500 }) end, enabled = true },
+		}, 96)
+	end)
+	add(function() return mkHeader(content, "전쟁 상황") end)
 	if #dp.wars == 0 then
 		add(function() return mkLabel(content, "지금은 큰 전쟁이 없어요. 항구들이 평화롭게 오가요.", 12, COLORS.muted, false) end)
 	end
@@ -18243,19 +18322,6 @@ function RENDERERS.diplomacy()
 			return mkRow(content, r.name, string.format("%s · 관계 점수 %d", STATUS[r.status] or "", r.rep), nil, 60)
 		end)
 	end
-	add(function()
-		return mkRow(content, "외교", string.format("선물로 호감을 쌓거나, 통행 증서(%d일)로 적국 항구의 입항세를 면해요.%s", 60, if dp.here and dp.here.passLeft > 0 then string.format(" 증서 %d일 남음", dp.here.passLeft) else ""), {
-			{ text = string.format("선물 %d", dp.giftCost), color = COLORS.green, onClick = function() call("DiploGift", {}) end, enabled = dp.here ~= nil and dp.here.canGift == true },
-			{ text = string.format("증서 %d", dp.passCost), color = COLORS.blue, onClick = function() call("DiploPass", {}) end, enabled = true },
-		}, 84)
-	end)
-	add(function()
-		return mkRow(content, "전쟁 개입", "이 항구 나라가 전쟁 중이면 군수 물자(전쟁 점수↑), 중재(휴전 시도), 용병 해군(6개월)을 쓸 수 있어요. 성공할 때만 코인이 나가요.", {
-			{ text = "군수 500", color = COLORS.green, onClick = function() call("DiploAid", { kind = "supply", amount = 500 }) end, enabled = true },
-			{ text = "중재 500", color = COLORS.blue, onClick = function() call("DiploAid", { kind = "mediate", amount = 500 }) end, enabled = true },
-			{ text = "용병 500", color = COLORS.gold, onClick = function() call("DiploAid", { kind = "mercenary", amount = 500 }) end, enabled = true },
-		}, 96)
-	end)
 	return
 	end
 	add(function() return mkHeader(content, "이 항구의 항해자") end)

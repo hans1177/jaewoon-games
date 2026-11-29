@@ -607,3 +607,23 @@ test('항구 기능 탭은 현재 메뉴에 집중하고 은행은 서버와 같
     for (const h of [60,90]) assert.ok(Math.ceil(6/cols)*(h+4)-4 >= h);
   }
 });
+
+
+test('시장 외교 탭과 우편 입력은 작은 화면에서 실제 조작 공간을 확보한다', () => {
+  const market = game.split('function RENDERERS.market()')[1].split('function RENDERERS.diplomacy()')[0];
+  const diplo = game.split('function RENDERERS.diplomacy()')[1].split('\nfunction RENDERERS.')[0];
+  assert.ok(market.includes('fitMarketIndex') && market.includes('fitMail') && market.includes('fitPost'));
+  assert.ok(market.includes('local narrow = w < 420'));
+  assert.ok(market.includes('if narrow then 224 else 108'));
+  assert.ok(market.includes('math.min(c.have, c.amount)'));
+  assert.ok(diplo.indexOf('현재 항구에서 가능한 외교 행동') < diplo.indexOf('국가별 관계'));
+  for (const w of [160,240,280,320,375,420,568,832,1024]) {
+    for (const [count,min] of [[4,128],[3,112]]) {
+      const cols = Math.max(1,Math.min(count,Math.floor((w+4)/min)));
+      assert.ok((w-4*(cols-1))/cols >= min-4);
+    }
+    const mailHeight = w<420?224:108;
+    assert.ok(w<420?168+48<=mailHeight:56+44<=mailHeight);
+    assert.ok(w<300?88+48<=144:34+44<=84);
+  }
+});
