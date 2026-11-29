@@ -736,6 +736,7 @@ return function(D, S)
 				local chapterName = dq.chapter or (string.find(dq.summary or "", " — ", 1, true) and string.sub(dq.summary, 1, (string.find(dq.summary, " — ", 1, true) :: number) - 1)) or nil
 				table.insert(view.quests.done, { id = dq.id, name = dq.name, summary = dq.summary, strand = dq.strand, grade = D.Quests.Grade(dq), ending = ending,
 					chapter = chapterName, chapterEnd = D.Quests.ChapterEnd[dq.id] == true or (not dq.chapter and chapterName ~= nil and D.Quests.Followups[dq.id] == nil),
+					starterGiver = dq.starterGiver, speaker = dq.speaker,
 					hasNext = D.Quests.Followups[dq.id] ~= nil, result = dq.result,
 					rewardCoins = dq.rewardCoins, rewardFame = dq.rewardFame, rewardXp = dq.rewardCareer and dq.rewardXp or nil, rewardCareer = dq.rewardCareer,
 					receipt = state._questRewards and state._questRewards[dq.id] or nil,
@@ -785,7 +786,10 @@ return function(D, S)
 					-- [퀘스트 대화 연출 · 2026-11-28] 누가 말하는지(초상·이름·역할). 판정·저장 무관.
 					talk = (function()
 						local comp = q.companionId and D.Specialties.CompanionById[q.companionId]
-						if q.speaker then return { name = q.speaker, role = q.speakerRole or "", key = "name" } end
+						if q.speaker then
+						local role = if q.speaker == "학자" then "scholar" elseif q.speaker == "길드 서기" then "trade" elseif q.speaker == "제독" then "harbor" elseif string.find(q.speaker, "조선", 1, true) then "yard" elseif string.find(q.speaker, "주점", 1, true) then "tavern" else nil
+						return { name = q.speaker, role = q.speakerRole or "", key = if q.starterGiver and role then "keeper:" .. role else "name" }
+					end
 						if comp then return { name = comp.name, role = "동료", key = "comp:" .. q.companionId } end
 						local scholar = string.match(q.summary or "", "학자의 길 · ([^ ]+)")
 						if scholar then return { name = scholar, role = "학자", key = "keeper:scholar" } end

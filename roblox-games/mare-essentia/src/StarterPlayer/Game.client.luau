@@ -12199,8 +12199,8 @@ do
 					local isChron = sc.kind == "chronicle"
 					local ok, err = pcall(playStory, {
 						id = "quest_" .. tostring(sc.name), title = tostring(sc.name),
-						chapter = if isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif isStart then "새 이야기" else "이야기의 끝",
-						npc = if isChron then tostring(sc.npc or "학자") elseif isStart then "의뢰인" else "일지", art = if isChron then tostring(sc.art or "library") else "tavern",
+						chapter = if isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" else "이야기의 끝",
+						npc = if sc.npc then tostring(sc.npc) elseif isChron then "학자" elseif isStart then "의뢰인" else "일지", art = if isChron then tostring(sc.art or "library") else "tavern",
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
@@ -12962,19 +12962,21 @@ do
 		local sailed = (p.day or 0) > 0
 		-- 필수 동선 먼저, 선택 심화는 이후 안내한다. 해전 뒤 정비가 다른 의뢰에 묻히지 않게 한다.
 		local core = { intro_tavern_1 = true, intro_tavern_2 = true, intro_guild_1 = true, intro_admiral_1 = true, intro_guild_2 = true, intro_admiral_2 = true, intro_yard_1 = true, intro_yard_2 = true, intro_scholar_1 = true, intro_scholar_2 = true, intro_palace_1 = true, intro_palace_2 = true }
+		local active = (view.quests and view.quests.active) or {}
+		local hasStarter = false
+		for _, q in active do if q.starterGiver then hasStarter = true; break end end
 		local starterOffer
 		for _, q in (view.quests and view.quests.available) or {} do
 			if q.starterGiver and (not starterOffer or core[q.id]) then starterOffer = q end
 			if starterOffer and core[starterOffer.id] then break end
 		end
-		if captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer)) then
+		if captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer and not hasStarter)) then
 			if captain.step == "name" then return { text = "상인 길드 서기에게 이름 올리기", why = "선장 등록을 해야 교역을 할 수 있어", tab = "trade" } end
 			if captain.step == "companion" then return { text = "주점에서 첫 동료 맞이하기", why = "혼자서는 배를 몰 수 없어", tab = "board" } end
 			if captain.step ~= "done" then return { text = "떠돌이 화가에게 초상 받기", why = "선장 증명서에 쓸 초상이 필요해", tab = "status" } end
 			if (ship.cargoUsed or 0) == 0 then return { text = "교역소에서 이 항구 특산품 사기", why = "싸게 사서 다른 항구에 비싸게 파는 게 돈 버는 첫걸음", tab = "trade" } end
 			return { text = "항만청에서 다른 항구로 출항하기", why = "산 물건은 다른 항구에서 비싸게 팔려", tab = "route" }
 		end
-		local active = (view.quests and view.quests.active) or {}
 		local pick = nil
 		for _, q in active do
 			if q.starterGiver and (not pick or core[q.id]) then pick = q end
@@ -13442,7 +13444,9 @@ do
 		local pg = player:WaitForChild("PlayerGui")
 		if pg:FindFirstChild("QuestResult") then return end
 		local g = overlayGui("QuestResult", 72)
-		local chapterEnd = d.chapterEnd == true
+		local graduation = d.receipt and d.receipt.starterGraduation
+		local chapterEnd = d.chapterEnd == true or graduation ~= nil
+		local chapterTitle = if graduation == "all" then "신임 선장 전체 입문 과정" elseif graduation == "basic" then "신임 선장 기본 항해 과정" else d.chapter
 		local grade = if d.id then math.clamp(math.floor(tonumber(d.grade) or 1), 1, 5) else 0
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		local rankName = ({ "일반", "숙련", "희귀", "영웅", "전설" })[grade]
@@ -13494,7 +13498,7 @@ do
 		-- [대화 연출] 의뢰를 준 사람이 결말을 말한다(초상)
 		local talk = d.id and H.questTalkMemo and H.questTalkMemo[d.id]
 		if talk and H.portraitFor then
-			local img, off, size = H.portraitFor(talk)
+			local img, off, size = H.portraitFor(talk, d.starterGiver ~= nil)
 			if img then
 				local face = Instance.new("ImageLabel")
 				face.Name = "ResultSpeaker"
@@ -13514,7 +13518,7 @@ do
 			end
 		end
 		local chapterArt = if chapterEnd then AssetIds["CardArt/ui_banner_chapter"] else nil
-		local heading = if d.boss then "보스 격파 · " .. tostring(d.name) elseif d.field then "탐험 귀환 · " .. tostring(d.name) elseif chapterEnd then "📖 " .. tostring(d.chapter) .. " 완료!" elseif d.name == "지난 이야기" then "지난 이야기" else "의뢰 완료 · " .. tostring(d.name)
+		local heading = if d.boss then "보스 격파 · " .. tostring(d.name) elseif d.field then "탐험 귀환 · " .. tostring(d.name) elseif chapterEnd then tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!") elseif d.name == "지난 이야기" then "지난 이야기" else "의뢰 완료 · " .. tostring(d.name)
 		if chapterArt then
 			local banner = Instance.new("ImageLabel")
 			banner.Name = "ChapterCompletionBanner"
@@ -13525,7 +13529,7 @@ do
 			banner.ScaleType = Enum.ScaleType.Fit
 			banner.Active = false
 			banner.Parent = box
-			local title = mkLabel(banner, tostring(d.chapter) .. " 완료!", 24, Color3.fromRGB(255, 242, 208), true)
+			local title = mkLabel(banner, tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!"), 24, Color3.fromRGB(255, 242, 208), true)
 			title.AutomaticSize = Enum.AutomaticSize.None
 			title.Position = UDim2.fromScale(0.15, 0.15)
 			title.Size = UDim2.fromScale(0.7, 0.7)
@@ -13703,7 +13707,7 @@ do
 				end
 			end
 		end
-		local hint = mkLabel(box, if d.boss then "카드 보상은 기존 카드 메뉴에서 선택해 줘." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
+		local hint = mkLabel(box, if graduation == "all" then "모든 입문 의뢰를 마쳤어. 이제 자유롭게 세계를 항해해." elseif graduation == "basic" then "기본 항해 수료! 카드 대결·연구·함대전 등 심화 의뢰를 이어 갈 수 있어." elseif d.boss then "카드 보상은 기존 카드 메뉴에서 선택해 줘." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
 		hint.Size = UDim2.new(1, 0, 0, 0)
 		hint.TextXAlignment = Enum.TextXAlignment.Center
 		local epic = chapterEnd or grade >= 4

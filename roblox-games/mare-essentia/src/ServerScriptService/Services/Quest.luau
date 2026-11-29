@@ -17,6 +17,11 @@ return function(D, S)
 		scene.portId = quest.portId
 		scene.mood = MOOD[quest.kind] or "voyage"
 		scene.long = quest.after ~= nil or quest.routeId ~= nil or quest.strand == "main" or quest.strand == "history" or (quest.difficulty or 0) >= 4
+		if quest.starterGiver then
+			scene.npc = quest.speaker
+			scene.starter = true
+			scene.long = false -- 입문 23종에서 긴 카메라 연출을 반복하지 않는다.
+		end
 		return scene
 	end
 
@@ -298,7 +303,7 @@ return function(D, S)
 		-- [첫 카드] '첫 발견' 보상·일지는 유지하지만 자동 퀘스트 컷신을 재생하지 않는다.
 		-- [도시 자동 이벤트] 자동 달성 퀘스트는 같은 방문에서 한 편만 연출한다.
 		-- 플레이어가 수동으로 수행한 일반 의뢰 완료 장면은 종전처럼 모두 재생한다.
-		local showScene = quest.id ~= "q_first_discovery" and (not AUTO_KINDS[quest.kind]
+		local showScene = quest.id ~= "q_first_discovery" and (quest.starterGiver ~= nil or not AUTO_KINDS[quest.kind]
 			or (state._autoEventPort ~= state.portId and not (state.history and state.history.pending)))
 		if showScene then
 			state._scenes = state._scenes or {}
@@ -322,6 +327,13 @@ return function(D, S)
 			receipt.afterLevel, receipt.afterXp = after.level, after.xp
 			receipt.beforeNextXp, receipt.afterNextXp = D.Careers.xpForNext(beforeLevel), D.Careers.xpForNext(after.level)
 			receipt.maxLevel = D.Careers.MAX_LEVEL
+		end
+		if quest.starterGiver then
+			local complete = true
+			for _, starter in D.Quests.Quests do
+				if starter.starterGiver and not state.quests.done[starter.id] then complete = false; break end
+			end
+			receipt.starterGraduation = if complete then "all" elseif quest.id == "intro_palace_2" then "basic" else nil
 		end
 		state._questRewards = state._questRewards or {}
 		state._questRewards[quest.id] = receipt
