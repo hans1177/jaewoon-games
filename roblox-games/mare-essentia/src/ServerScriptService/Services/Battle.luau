@@ -290,7 +290,7 @@ return function(D, S)
 	end
 
 	function handlers.Hunt(state, p, ctx)
-		local kind = type(p) == "table" and p.kind or nil
+		local kind = if type(p) == "table" then p.kind else nil
 		if kind ~= nil and (type(kind) ~= "string" or not HUNT_TYPES[kind]) then return false, "알 수 없는 출격 대상이에요" end
 		if state.pendingBattle then
 			resolve(state, ctx, false)
