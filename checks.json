@@ -1,24 +1,24 @@
 {
-  "runId": "46261074517",
+  "runId": "46263778607",
   "kind": "studio",
   "portBatch": null,
-  "sourceRevision": "aaf13e0019aebd3a199eacec1eada62b38cfc0be",
+  "sourceRevision": "b14d8b9fa3fc62ecf2c1480a596882aaf7162c72",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-46261074517",
+    "name": "studio-frames-46263778607",
     "retentionDays": 1,
-    "runId": "46261074517"
+    "runId": "46263778607"
   },
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 148,
-    "completedSteps": 148,
+    "plannedSteps": 24,
+    "completedSteps": 24,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 39,
-    "capturedFrames": 39,
+    "plannedFrames": 3,
+    "capturedFrames": 3,
     "abortedEarly": false
   },
   "errors": [],
@@ -31,21 +31,21 @@
   "steps": [
     {
       "step": 0,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 1,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 2,
+      "step": 1,
       "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 2,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -59,56 +59,56 @@
     },
     {
       "step": 4,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "k0_deck",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "k0_deck-0.jpg"
+      ]
     },
     {
       "step": 6,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "capture",
-      "name": "ship_astheria_flagship",
-      "status": "PASS",
-      "screenshots": [
-        "ship_astheria_flagship-0.jpg"
-      ]
-    },
-    {
-      "step": 8,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 9,
+      "step": 8,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 10,
+      "step": 9,
       "type": "capture",
-      "name": "ship_atlantic_brigantine",
+      "name": "k1_practice",
       "status": "PASS",
       "screenshots": [
-        "ship_atlantic_brigantine-0.jpg"
+        "k1_practice-0.jpg"
       ]
+    },
+    {
+      "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 11,
@@ -119,19 +119,17 @@
     },
     {
       "step": 12,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "ship_atlantis_carrier",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "ship_atlantis_carrier-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 14,
@@ -149,35 +147,33 @@
     },
     {
       "step": 16,
-      "type": "capture",
-      "name": "ship_baghlah",
-      "status": "PASS",
-      "screenshots": [
-        "ship_baghlah-0.jpg"
-      ]
-    },
-    {
-      "step": 17,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 18,
+      "step": 17,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 19,
+      "step": 18,
       "type": "capture",
-      "name": "ship_bermuda_sloop",
+      "name": "k2_tactics_hand",
       "status": "PASS",
       "screenshots": [
-        "ship_bermuda_sloop-0.jpg"
+        "k2_tactics_hand-0.jpg"
       ]
+    },
+    {
+      "step": 19,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 20,
@@ -195,949 +191,13 @@
     },
     {
       "step": 22,
-      "type": "capture",
-      "name": "ship_caravel",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "ship_caravel-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "ship_carrack",
-      "status": "PASS",
-      "screenshots": [
-        "ship_carrack-0.jpg"
-      ]
-    },
-    {
-      "step": 26,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "capture",
-      "name": "ship_chesapeake_schooner",
-      "status": "PASS",
-      "screenshots": [
-        "ship_chesapeake_schooner-0.jpg"
-      ]
-    },
-    {
-      "step": 29,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "capture",
-      "name": "ship_chola_warship",
-      "status": "PASS",
-      "screenshots": [
-        "ship_chola_warship-0.jpg"
-      ]
-    },
-    {
-      "step": 32,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 33,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "capture",
-      "name": "ship_cog",
-      "status": "PASS",
-      "screenshots": [
-        "ship_cog-0.jpg"
-      ]
-    },
-    {
-      "step": 35,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "capture",
-      "name": "ship_coracora",
-      "status": "PASS",
-      "screenshots": [
-        "ship_coracora-0.jpg"
-      ]
-    },
-    {
-      "step": 38,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 39,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "capture",
-      "name": "ship_dhow",
-      "status": "PASS",
-      "screenshots": [
-        "ship_dhow-0.jpg"
-      ]
-    },
-    {
-      "step": 41,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 42,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 43,
-      "type": "capture",
-      "name": "ship_flying_dutchman",
-      "status": "PASS",
-      "screenshots": [
-        "ship_flying_dutchman-0.jpg"
-      ]
-    },
-    {
-      "step": 44,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 45,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 46,
-      "type": "capture",
-      "name": "ship_galleon",
-      "status": "PASS",
-      "screenshots": [
-        "ship_galleon-0.jpg"
-      ]
-    },
-    {
-      "step": 47,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 48,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 49,
-      "type": "capture",
-      "name": "ship_geobukseon",
-      "status": "PASS",
-      "screenshots": [
-        "ship_geobukseon-0.jpg"
-      ]
-    },
-    {
-      "step": 50,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 51,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 52,
-      "type": "capture",
-      "name": "ship_javanese_jong",
-      "status": "PASS",
-      "screenshots": [
-        "ship_javanese_jong-0.jpg"
-      ]
-    },
-    {
-      "step": 53,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 54,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 55,
-      "type": "capture",
-      "name": "ship_kobaya",
-      "status": "PASS",
-      "screenshots": [
-        "ship_kobaya-0.jpg"
-      ]
-    },
-    {
-      "step": 56,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 57,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 58,
-      "type": "capture",
-      "name": "ship_lemuria_scout",
-      "status": "PASS",
-      "screenshots": [
-        "ship_lemuria_scout-0.jpg"
-      ]
-    },
-    {
-      "step": 59,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 60,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 61,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 62,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 63,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 64,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 65,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 66,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 67,
-      "type": "capture",
-      "name": "ship_manila_galleon",
-      "status": "PASS",
-      "screenshots": [
-        "ship_manila_galleon-0.jpg"
-      ]
-    },
-    {
-      "step": 68,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 69,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 70,
-      "type": "capture",
-      "name": "ship_mist_seeker",
-      "status": "PASS",
-      "screenshots": [
-        "ship_mist_seeker-0.jpg"
-      ]
-    },
-    {
-      "step": 71,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 72,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 73,
-      "type": "capture",
-      "name": "ship_mtepe",
-      "status": "PASS",
-      "screenshots": [
-        "ship_mtepe-0.jpg"
-      ]
-    },
-    {
-      "step": 74,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 75,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 76,
-      "type": "capture",
-      "name": "ship_mu_voyager",
-      "status": "PASS",
-      "screenshots": [
-        "ship_mu_voyager-0.jpg"
-      ]
-    },
-    {
-      "step": 77,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 78,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 79,
-      "type": "capture",
-      "name": "ship_new_england_ketch",
-      "status": "PASS",
-      "screenshots": [
-        "ship_new_england_ketch-0.jpg"
-      ]
-    },
-    {
-      "step": 80,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 81,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 82,
-      "type": "capture",
-      "name": "ship_nile_papyrus",
-      "status": "PASS",
-      "screenshots": [
-        "ship_nile_papyrus-0.jpg"
-      ]
-    },
-    {
-      "step": 83,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 84,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 85,
-      "type": "capture",
-      "name": "ship_oman_boom",
-      "status": "PASS",
-      "screenshots": [
-        "ship_oman_boom-0.jpg"
-      ]
-    },
-    {
-      "step": 86,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 87,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 88,
-      "type": "capture",
-      "name": "ship_panokseon",
-      "status": "PASS",
-      "screenshots": [
-        "ship_panokseon-0.jpg"
-      ]
-    },
-    {
-      "step": 89,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 90,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 91,
-      "type": "capture",
-      "name": "ship_pattamar",
-      "status": "PASS",
-      "screenshots": [
-        "ship_pattamar-0.jpg"
-      ]
-    },
-    {
-      "step": 92,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 93,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 94,
-      "type": "capture",
-      "name": "ship_pirogue",
-      "status": "PASS",
-      "screenshots": [
-        "ship_pirogue-0.jpg"
-      ]
-    },
-    {
-      "step": 95,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 96,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 97,
-      "type": "capture",
-      "name": "ship_prau",
-      "status": "PASS",
-      "screenshots": [
-        "ship_prau-0.jpg"
-      ]
-    },
-    {
-      "step": 98,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 99,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 100,
-      "type": "capture",
-      "name": "ship_sambuk",
-      "status": "PASS",
-      "screenshots": [
-        "ship_sambuk-0.jpg"
-      ]
-    },
-    {
-      "step": 101,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 102,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 103,
-      "type": "capture",
-      "name": "ship_sekibune",
-      "status": "PASS",
-      "screenshots": [
-        "ship_sekibune-0.jpg"
-      ]
-    },
-    {
-      "step": 104,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 105,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 106,
-      "type": "capture",
-      "name": "ship_ship_of_line",
-      "status": "PASS",
-      "screenshots": [
-        "ship_ship_of_line-0.jpg"
-      ]
-    },
-    {
-      "step": 107,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 108,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 109,
-      "type": "capture",
-      "name": "ship_treasure_ship",
-      "status": "PASS",
-      "screenshots": [
-        "ship_treasure_ship-0.jpg"
-      ]
-    },
-    {
-      "step": 110,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 111,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 112,
-      "type": "capture",
-      "name": "ship_zanzibar_dhow",
-      "status": "PASS",
-      "screenshots": [
-        "ship_zanzibar_dhow-0.jpg"
-      ]
-    },
-    {
-      "step": 113,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 114,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 115,
-      "type": "capture",
-      "name": "ship_zanzibar_jahazi",
-      "status": "PASS",
-      "screenshots": [
-        "ship_zanzibar_jahazi-0.jpg"
-      ]
-    },
-    {
-      "step": 116,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 117,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 118,
-      "type": "capture",
-      "name": "ship_zaruk",
-      "status": "PASS",
-      "screenshots": [
-        "ship_zaruk-0.jpg"
-      ]
-    },
-    {
-      "step": 119,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 120,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 121,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 122,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 123,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 124,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 125,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 126,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 127,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 128,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 129,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 130,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 131,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 132,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 133,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 134,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 135,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 136,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 137,
-      "type": "capture",
-      "name": "mob_idle",
-      "status": "PASS",
-      "screenshots": [
-        "mob_idle-0.jpg"
-      ]
-    },
-    {
-      "step": 138,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 139,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 140,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 141,
-      "type": "capture",
-      "name": "mob_hit",
-      "status": "PASS",
-      "screenshots": [
-        "mob_hit-0.jpg"
-      ]
-    },
-    {
-      "step": 142,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 143,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 144,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 145,
-      "type": "capture",
-      "name": "mob_after",
-      "status": "PASS",
-      "screenshots": [
-        "mob_after-0.jpg"
-      ]
-    },
-    {
-      "step": 146,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 147,
       "type": "luau",
       "name": "",
       "status": "PASS",
@@ -1146,513 +206,45 @@
   ],
   "screenshotComparison": [
     {
-      "name": "mob_after-0.jpg",
-      "sha256": "c3dcb92559d93452881dd747917a958eef278808d8fd19394ab2644fc1904915",
+      "name": "k0_deck-0.jpg",
+      "sha256": "9439a46802f39f93b3da0beff8b13332e90ba9606fd855f39982950edb622186",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46263778607"
     },
     {
-      "name": "mob_hit-0.jpg",
-      "sha256": "9a4ce3fa800bc88b17dc6812fbb2a37fff677330cddd66214b00fb3831e645a1",
+      "name": "k1_practice-0.jpg",
+      "sha256": "90706db89e1dc7373faad4bbe47d7a71927c4924aa83e3a0fbc3e1d3b877ced0",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46263778607"
     },
     {
-      "name": "mob_idle-0.jpg",
-      "sha256": "26dec14feba970f8502dbd7ce5c8127aec25209ad142b3303120670fc346421a",
+      "name": "k2_tactics_hand-0.jpg",
+      "sha256": "231e7fe320e1132c577ec0676c98ebceafd542acc5d78d8d1f7f0e4c6810cf05",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_astheria_flagship-0.jpg",
-      "sha256": "8cf9efa10233619f5e5e06a383e4fc29f83938216135db48136620dda5f3edac",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_atlantic_brigantine-0.jpg",
-      "sha256": "31163dc4475a460e718e7e37dd898308f9d96bbb352174a2227cf92e82e8cc17",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_atlantis_carrier-0.jpg",
-      "sha256": "d4a8f4a145c112c218e548fce575f49c63bb7ea84688ee27fb0ba7738170e6a8",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_baghlah-0.jpg",
-      "sha256": "1e5e211b50adee9f071b082fba70595d9e0f5d386e538bd792530cb0f44c6849",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_bermuda_sloop-0.jpg",
-      "sha256": "e64f10af66fabc7be9b816ca91a599e131de13f0f57742e40cd121ddc7a409c3",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_caravel-0.jpg",
-      "sha256": "e0b301d79c4b53da2452ea6904b16c9369141c6a4d342b18d1354424c9004ebd",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_carrack-0.jpg",
-      "sha256": "ab27dd8a15c35ed0ae6479864af4b1242f061a5b6a92dafde109e284da62a531",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_chesapeake_schooner-0.jpg",
-      "sha256": "a8a94cc98ad8d3802c0bcb356403ca8610c47230af5169e14c3b318fefb3c7a5",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_chola_warship-0.jpg",
-      "sha256": "f474b714dd86d7c4954c89809db25a23689d095124df5b7af57fb93bf9803ff9",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_cog-0.jpg",
-      "sha256": "22dab90d2c0621c73b2513709ab43a6d119c3970e611ecb5ca8bccc3e12ca4c6",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_coracora-0.jpg",
-      "sha256": "dad2f4a5d5a094dca985b55adca6b693de999bca320b038d1c1ed970f5a5ee57",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_dhow-0.jpg",
-      "sha256": "eac714dcaaa12efcb27787278fd62403c5733bffe9aa35e6b800aaeedaecb473",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_flying_dutchman-0.jpg",
-      "sha256": "056b1076b35685683204899a58fe5f0452765bd93d34843038278df0e8da34b5",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_galleon-0.jpg",
-      "sha256": "db147160684edaa2a156c7bd49fd2ab4584e54fb399aff5be252ea3d5cf919ac",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_geobukseon-0.jpg",
-      "sha256": "5eb15d44f4e6524e4021a4b887e95d05dfe198ea47bc0a13ee7c7b595ec19190",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_javanese_jong-0.jpg",
-      "sha256": "352252b9ee617cc75fb0b1003c376961439931004c261dd89a2ae79ee2a4035f",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_kobaya-0.jpg",
-      "sha256": "ddcfedd206f867d35540cd347e234255e4f4bde76848bbdb8071a3e9ea5ba806",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_lemuria_scout-0.jpg",
-      "sha256": "8429c041a0bc8d85dd8de648f8f083512b248c5da6835988116992041c95ad9e",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_manila_galleon-0.jpg",
-      "sha256": "3705dc9f7e8b6c431730810659e3b87eb7115c30287de65195cc0c73a2c8ea96",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_mist_seeker-0.jpg",
-      "sha256": "e738e1c98f050b3541959207c2bc04644f4c54c0fa3a84def0d445816427e3c6",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_mtepe-0.jpg",
-      "sha256": "5abaa1c705686b37f5bde91840b8b37f64f098369f686b33ca8457ae708b60c5",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_mu_voyager-0.jpg",
-      "sha256": "889f9daa06842e0e067d90e43a458b7fd1c9368d3eb27bbb7dce53081a1a2255",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_new_england_ketch-0.jpg",
-      "sha256": "6492979dcd7a009b1ee03dcd0164b93e7b0574d22ee442a34960df88c4ca9b0f",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_nile_papyrus-0.jpg",
-      "sha256": "a2c4e31e2ece8bca64dcc2eabc693b427149270e02e45517f3134770ce77ee1f",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_oman_boom-0.jpg",
-      "sha256": "e738cf723150f6e8ab16ed6961e2cd00d2383cde9847825a7a741b715327801f",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_panokseon-0.jpg",
-      "sha256": "26c46f1cb42f4d458e5b085f5f6a41336f0cafe866e28c7cda772ef72ecb53c3",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_pattamar-0.jpg",
-      "sha256": "5ed3730980b101ae5bb4b87e45cbb919d036abc3b923c79bdfd6bfb415af65c3",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_pirogue-0.jpg",
-      "sha256": "ece50ce704638fc59b76a3e2a16a143aba00d7102cc7c795621e39872eb70cb5",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_prau-0.jpg",
-      "sha256": "4eb8b477fa1c4b47fe74111ae1496c24e22f0f7422c0febd991858a926c5e08f",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_sambuk-0.jpg",
-      "sha256": "6cc13f780ddab4dd3c48b56855e863deca337a63acd6e9e2464a18b6f967826a",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_sekibune-0.jpg",
-      "sha256": "c4e8460dae7d4822a43f7557303d6b081a3193ed1788aefe67181674639e160f",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_ship_of_line-0.jpg",
-      "sha256": "9e9db8e838ddc03e4ee87c78227aa2882f110b4d43f4f6285fb3b061d5c3b2b6",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_treasure_ship-0.jpg",
-      "sha256": "b6c854b4be3265847bed7e9752e4d3757aa2297b044301ffe676d32b46e9c786",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_zanzibar_dhow-0.jpg",
-      "sha256": "d9c6a29770c4b027e4b277d5b763cf343150606d01ccfc9977b92351a71c6ce6",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_zanzibar_jahazi-0.jpg",
-      "sha256": "266e067b380d4867bce8476816efb79ca7900c3ae115bbffac7d398f5750b1c7",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
-    },
-    {
-      "name": "ship_zaruk-0.jpg",
-      "sha256": "895a5d17ac4dd0771854cf38230d4e5e54fe1306bb441dad97e93fa9cd0c6018",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46261074517"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46263778607"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 39,
+    "checked": 3,
     "invalid": 0,
     "images": [
       {
-        "name": "mob_after-0.jpg",
-        "bytes": 141373,
+        "name": "k0_deck-0.jpg",
+        "bytes": 251309,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "mob_hit-0.jpg",
-        "bytes": 145959,
+        "name": "k1_practice-0.jpg",
+        "bytes": 251549,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "mob_idle-0.jpg",
-        "bytes": 138546,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_astheria_flagship-0.jpg",
-        "bytes": 94276,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_atlantic_brigantine-0.jpg",
-        "bytes": 80529,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_atlantis_carrier-0.jpg",
-        "bytes": 91882,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_baghlah-0.jpg",
-        "bytes": 85073,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_bermuda_sloop-0.jpg",
-        "bytes": 79468,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_caravel-0.jpg",
-        "bytes": 88235,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_carrack-0.jpg",
-        "bytes": 92274,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_chesapeake_schooner-0.jpg",
-        "bytes": 79139,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_chola_warship-0.jpg",
-        "bytes": 85862,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_cog-0.jpg",
-        "bytes": 80498,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_coracora-0.jpg",
-        "bytes": 77346,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_dhow-0.jpg",
-        "bytes": 86758,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_flying_dutchman-0.jpg",
-        "bytes": 92658,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_galleon-0.jpg",
-        "bytes": 93494,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_geobukseon-0.jpg",
-        "bytes": 77631,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_javanese_jong-0.jpg",
-        "bytes": 87530,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_kobaya-0.jpg",
-        "bytes": 75233,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_lemuria_scout-0.jpg",
-        "bytes": 89767,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_manila_galleon-0.jpg",
-        "bytes": 92464,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_mist_seeker-0.jpg",
-        "bytes": 79592,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_mtepe-0.jpg",
-        "bytes": 75955,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_mu_voyager-0.jpg",
-        "bytes": 85111,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_new_england_ketch-0.jpg",
-        "bytes": 81840,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_nile_papyrus-0.jpg",
-        "bytes": 75267,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_oman_boom-0.jpg",
-        "bytes": 84213,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_panokseon-0.jpg",
-        "bytes": 79412,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_pattamar-0.jpg",
-        "bytes": 82887,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_pirogue-0.jpg",
-        "bytes": 71226,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_prau-0.jpg",
-        "bytes": 82569,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_sambuk-0.jpg",
-        "bytes": 81665,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_sekibune-0.jpg",
-        "bytes": 74986,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_ship_of_line-0.jpg",
-        "bytes": 91330,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_treasure_ship-0.jpg",
-        "bytes": 89115,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_zanzibar_dhow-0.jpg",
-        "bytes": 84650,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_zanzibar_jahazi-0.jpg",
-        "bytes": 87074,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_zaruk-0.jpg",
-        "bytes": 72305,
+        "name": "k2_tactics_hand-0.jpg",
+        "bytes": 250812,
         "width": 1311,
         "height": 475,
         "status": "PASS"
@@ -1661,5 +253,5 @@
     "meaning": "Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review"
   },
   "comparisonMeaning": "SHA256 byte equality only; not visual quality evidence",
-  "previousRunId": "46260962925"
+  "previousRunId": "46261074517"
 }

@@ -1,0 +1,229 @@
+{
+ "sourceRevision": "b14d8b9fa3fc62ecf2c1480a596882aaf7162c72",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "DEV Deck\ntext"
+  },
+  {
+   "step": 5,
+   "capture": "k0_deck",
+   "files": 1
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "CHK deck view=1048x380 texts=152 issues=3 ; CUT[999997749] box=76x20 text=80x16 ; CUT[Label] box=24x20 text=34x16 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "DEV Practice\ntext"
+  },
+  {
+   "step": 9,
+   "capture": "k1_practice",
+   "files": 1
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "CHK practice view=1048x380 texts=152 issues=3 ; CUT[999997749] box=76x20 text=80x16 ; CUT[Label] box=24x20 text=34x16 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "DEVRESULT Practice false Players.Anyanguy1980.PlayerScripts.Client.Game:23177: attempt to index nil with 'practice'\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "ERR Client count=0\ntext"
+  },
+  {
+   "step": 13,
+   "ctx": "Server",
+   "out": "TAC_START ok=false\ntext"
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "x\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "DEV Tactics\ntext"
+  },
+  {
+   "step": 18,
+   "capture": "k2_tactics_hand",
+   "files": 1
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "CHK tactics view=1048x380 texts=152 issues=3 ; CUT[999997749] box=76x20 text=80x16 ; CUT[Label] box=24x20 text=34x16 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "HAND none\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "ERR Client count=0\ntext"
+  },
+  {
+   "step": 23,
+   "ctx": "Server",
+   "out": "ERR Server count=0\ntext"
+  }
+ ],
+ "errors": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35006
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 3274
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 4002
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 884
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 3014
+  },
+  {
+   "step": 5,
+   "type": "capture",
+   "elapsedMs": 3471
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 798
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 1299
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 9007
+  },
+  {
+   "step": 9,
+   "type": "capture",
+   "elapsedMs": 1635
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 321
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 55
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 301
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 742
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 1356
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 3504
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 181
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 3504
+  },
+  {
+   "step": 18,
+   "type": "capture",
+   "elapsedMs": 1753
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 314
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 1404
+  },
+  {
+   "step": 21,
+   "type": "wait",
+   "elapsedMs": 1515
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 86
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 301
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 24,
+  "completedSteps": 24,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 3,
+  "capturedFrames": 3,
+  "abortedEarly": false
+ }
+}
