@@ -4920,7 +4920,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end
 
 	-- 적 포탄 낙하 경고: 바다 위 붉은 원. 포탄이 떨어질 때 원 밖에 있으면 "회피"로 콤보가 쌓인다.
-	local function warnRing(center, onLand, bossRadius)
+	local function warnRing(center, onLand, bossRadius, decoy)
 		local diameter = if bossRadius then bossRadius * 2 else 26
 		local ring = part(folder, Vector3.new(0.4, diameter, diameter), CFrame.new(ORIGIN + center + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(235, 60, 50), Enum.Material.Neon, Enum.PartType.Cylinder)
 		ring.Transparency = 0.45
@@ -4943,6 +4943,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if finished or not folder.Parent then
 				return
 			end
+			if decoy then return end -- 환영은 피해와 회피 점수를 모두 발생시키지 않는다.
 			local radius = if os.clock() < skillUntil.evade then 11 else 20
 			if bossRadius then radius *= bossRadius / 20 end
 			if onLand then
@@ -6086,6 +6087,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 		local dip, rollAdd, pitchAdd = -(1 - hp) * 1.6, 0, 0
+		if sh.bossDiveStart and t < sh.bossDiveStart + 0.9 and not sink then
+			local k = math.clamp((t - sh.bossDiveStart) / 0.9, 0, 1)
+			dip -= math.sin(k * math.pi) * 16
+		end
 		if sink then
 			-- [5가지 선체 침몰] 기존 승인 모델의 Pivot만 움직인다. 함종·피격 방향·화재 상태를 반영한다.
 			local k = sink.k
@@ -6494,7 +6499,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if opts.enemyKind ~= "fort" then steerToward(foe, want, dt, 1.1) end
 			local speedScale = if opts.enemyKind and opts.sim and opts.sim.foe then opts.sim.foe.speed / 7 else 1
 			foe.speed = (if dist > preferred then 17 else 11) * speedScale * windFactor(foe.theta)
-			if cardBusy or opts.enemyKind == "fort" then foe.speed = 0 end
+			if cardBusy or opts.enemyKind == "fort" or now < (foe.bossDiveUntil or 0) then foe.speed = 0 end
 			foe.pos += forward(foe.theta) * foe.speed * dt
 			if phase == "board" and not (rt and rt.sunk) then
 				-- 접현: 서로 가까이 붙는다
@@ -6598,7 +6603,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 										rt.hits += 1
 										rtDamage(false, base * acc)
 									end, cannon, function()
-										return not rt.ended and (foe.pos - lead).Magnitude < 26
+										return not rt.ended and os.clock() >= (foe.bossDiveUntil or 0) and os.clock() >= (foe.bossPhaseUntil or 0) and (foe.pos - lead).Magnitude < 26
 									end)
 								else
 									-- [포격 연출] 추가 탄은 적선 앞·뒤·바깥쪽 수면에 엇갈려 떨어진다.
@@ -6631,11 +6636,31 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						if pattern then
 							gui:SetAttribute("NavalBossSkill", pattern.name)
 							popText(pattern.name .. "!", Color3.fromRGB(255, 150, 105))
+							if opts.bossId == "sea_serpent" and attackPhase == 3 then
+								foe.bossDiveStart, foe.bossDiveUntil = now, now + 0.9
+								rt.contact = 0
+								FX.splash(ORIGIN + foe.pos, foe.fx, 1.1)
+							elseif opts.bossId == "siren" and attackPhase == 3 then
+								local cross = Vector3.new(-math.sin(me.theta), 0, math.cos(me.theta))
+								for _, side in { -1, 1 } do
+									local illusion = ringC + cross * (pattern.radius * 2.2 * side)
+									warnRing(illusion, nil, pattern.radius, true)
+									FX.smoke(ORIGIN + illusion, 1, 1.4, false)
+								end
+							elseif opts.bossId == "ghost_ship" and attackPhase == 2 then
+								foe.bossPhaseUntil = now + 0.9
+								rt.contact = 0
+							end
 						end
 						local foeBase = opts.sim.foe.cannons * 1.6 * opts.sim.foe.cannonMult * (0.85 + 0.3 * math.random()) * Combat.SIM.volley
 						warnRing(ringC, function(hit)
 							if rt.ended then
 								return
+							end
+							if pattern and opts.bossId == "sea_serpent" and attackPhase == 3 then
+								local opposite = me.pos - (foe.pos - me.pos)
+								foe.pos = Vector3.new(math.clamp(opposite.X, -350, 350), 0, math.clamp(opposite.Z, -350, 350))
+								FX.splash(ORIGIN + foe.pos, foe.fx, 1.1)
 							end
 							if hit then
 								shake = 1.6
@@ -6660,7 +6685,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						shoot(foe.pos, ringC, nil)
 					end
 					-- 맞닿아 있으면 접현, 너무 오래 끌면 서로 물러난다
-					if d < 30 then
+					if d < 30 and now >= (foe.bossDiveUntil or 0) and now >= (foe.bossPhaseUntil or 0) then
 						rt.contact += dt
 					else
 						rt.contact = math.max(0, rt.contact - dt)
@@ -7060,6 +7085,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local seaMood = if opts.cardOnly then "card" else (folder:GetAttribute("NavalWeatherMode") or "clear")
 			poseShip(me, now, meSink, seaMood)
 			if opts.enemyKind ~= "fort" then poseShip(foe, now, foeSink, seaMood) end
+			if opts.bossId == "ghost_ship" then
+				local phased = rt ~= nil and not rt.ended and now < (foe.bossPhaseUntil or 0)
+				if foe.bossPhased ~= phased then
+					foe.bossPhased = phased
+					for _, obj in foe.model:GetDescendants() do
+						if obj:IsA("BasePart") then obj.LocalTransparencyModifier = if phased then 0.65 else 0 end
+					end
+				end
+			end
 			if opts.escort then poseShip(opts.escort.ship, now, if opts.escort.hull <= 0 then { k = 1, side = 1 } else nil, seaMood) end
 			updateCrews(now)
 			for _, e in escorts do
