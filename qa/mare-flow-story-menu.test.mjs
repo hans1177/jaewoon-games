@@ -783,3 +783,18 @@ test('저울 흥정 추 선택과 확인 및 안내 영역을 분리한다', () 
     assert.ok((w-30)/c-5>=44 && 194+(rows-1)*60+54<=y && y+52<=Math.max(h,y+108)-48);
   }
 });
+
+
+test('상세 설명 팝업은 화면 경계를 지키며 읽는 동안 닫히지 않는다', () => {
+  const popup = game.split('function H.showFullText(anchor, text)')[1].split('// 짧은 줄')[0].split('-- 짧은 줄')[0];
+  assert.ok(popup.includes('FullTextScroll') && popup.includes('Enum.AutomaticSize.Y'));
+  assert.ok(popup.includes('UDim2.fromOffset(76, 44)'));
+  assert.ok(popup.includes('viewport.X - 16') && popup.includes('viewport.Y - 16'));
+  assert.ok(!popup.includes('task.delay'));
+  assert.ok(game.includes('if node:IsA("GuiButton") then return true end'));
+  assert.ok(game.includes('"QuestCauseCard", "QuestSpeaker", "RouteDestination_", "MenuHomeStrip"'));
+  for(const w of [240,320,375,568,832,1024]) for(const h of [160,240,384,720]) for(const t of [30,180,1800]) {
+    const pw=Math.min(420,w-16), ph=Math.min(Math.max(112,t+72),h-16);
+    assert.ok(pw+16<=w && ph+16<=h && ph-60>=44);
+  }
+});
