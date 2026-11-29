@@ -2,33 +2,59 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "46207580994",
-    "kind": "deep",
+    "runId": "46207967045",
+    "kind": "studio",
     "portBatch": null,
-    "at": "2026-11-29T00:48:19.607Z",
-    "sourceRevision": "f8d0da4dde5963ca04350aceb87db9dc62bcd192",
+    "at": "2026-11-29T01:00:48.855Z",
+    "sourceRevision": "5add182b0aa07d105ff318b46fdfec09bc8f278f",
     "captureArtifact": {
-      "name": "studio-frames-46207580994",
+      "name": "studio-frames-46207967045",
       "retentionDays": 1,
-      "runId": "46207580994"
+      "runId": "46207967045"
     },
     "result": "FAIL",
     "frames": 17,
-    "changedFrames": 17,
+    "changedFrames": 0,
     "summary": {
-      "plannedSteps": 1000,
-      "completedSteps": 75,
-      "plannedClicks": 12,
-      "successfulClicks": 5,
+      "plannedSteps": 149,
+      "completedSteps": 144,
+      "plannedClicks": 2,
+      "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 70,
+      "plannedFrames": 17,
       "capturedFrames": 17,
       "abortedEarly": true
     },
-    "path": "runs/46207580994"
+    "path": "runs/46207967045"
   },
   "lastDeepAt": "2026-11-29T00:48:19.607Z",
   "runs": [
+    {
+      "runId": "46207967045",
+      "kind": "studio",
+      "portBatch": null,
+      "at": "2026-11-29T01:00:48.855Z",
+      "sourceRevision": "5add182b0aa07d105ff318b46fdfec09bc8f278f",
+      "captureArtifact": {
+        "name": "studio-frames-46207967045",
+        "retentionDays": 1,
+        "runId": "46207967045"
+      },
+      "result": "FAIL",
+      "frames": 17,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 149,
+        "completedSteps": 144,
+        "plannedClicks": 2,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 17,
+        "capturedFrames": 17,
+        "abortedEarly": true
+      },
+      "path": "runs/46207967045"
+    },
     {
       "runId": "46207580994",
       "kind": "deep",
@@ -262,32 +288,6 @@
         "abortedEarly": false
       },
       "path": "runs/46199175133"
-    },
-    {
-      "runId": "46198040186",
-      "kind": "studio",
-      "portBatch": null,
-      "at": "2026-11-28T23:05:27.428Z",
-      "sourceRevision": "b2115acfa948bd9e460b30cfb1ff9954c2fd309c",
-      "captureArtifact": {
-        "name": "studio-frames-46198040186",
-        "retentionDays": 1,
-        "runId": "46198040186"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 7,
-        "completedSteps": 7,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 0,
-        "capturedFrames": 0,
-        "abortedEarly": false
-      },
-      "path": "runs/46198040186"
     }
   ]
 }
