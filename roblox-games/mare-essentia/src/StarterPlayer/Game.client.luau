@@ -13346,7 +13346,7 @@ do
 			if not g.Parent then return end
 			local ok = res and res.ok ~= false
 			local deal = view and view.haggle and view.haggle.deal
-			local pct = if ok and deal and deal.goodId == goodId then tonumber(deal.pct) else nil
+			local pct = if deal and deal.goodId == goodId then tonumber(deal.pct) else nil
 			if ok then Sfx.play("sfx_card_coin", 0.5) end -- 실패 음향은 기존 H.call에서 재생
 			scroll.Visible = false
 			local banner = mkLabel(box, if not res then "결과 확인 불가" elseif ok then "흥정 성공!" else "정가대로…", 26, Color3.fromRGB(255, 239, 202), true)
@@ -13359,7 +13359,7 @@ do
 			banner.BackgroundTransparency = 0
 			banner.ZIndex = 30
 			corner(banner, 8)
-			local detail = mkLabel(box, if pct then string.format("다음 구매 %d%% 할인", pct) elseif not res then "서버 응답을 확인하지 못했어." elseif ok then "다음 구매에 적용돼." else "추가 손해 없이 정가 구매", 17, INK, true)
+			local detail = mkLabel(box, if ok and pct and pct > 0 then string.format("다음 구매 %d%% 할인", pct) elseif not res then "서버 응답을 확인하지 못했어." elseif ok then "다음 구매에 적용돼." else "추가 손해 없이 정가 구매", 17, INK, true)
 			detail.AnchorPoint = Vector2.new(0.5, 0.5)
 			detail.Position = UDim2.fromScale(0.5, 0.64)
 			detail.Size = UDim2.new(1, -32, 0, 44)
@@ -13376,7 +13376,7 @@ do
 				scale.Parent = banner
 				TS:Create(scale, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 			end
-			task.delay(1.8, function() if g.Parent then g:Destroy() end end)
+			task.delay(2.4, function() if g.Parent then g:Destroy() end end)
 		end
 
 		local hint = mkLabel(stage, "", 14, INK, false)
@@ -13619,7 +13619,8 @@ do
 			confirm.Position = UDim2.new(0.66, 2, 0, 234)
 			refresh()
 		elseif pend.game == "memory" then
-			hint.Text = "3초 동안 순서를 기억하고, 같은 순서로 상품을 눌러!"
+			local revealSec = pend.reveal or 3
+			hint.Text = tostring(revealSec) .. "초 동안 순서를 기억하고, 같은 순서로 상품을 눌러!"
 			local seq = pend.sequence or {}
 			local goods = pend.goods or {}
 			local preview = Instance.new("Frame")
@@ -13678,7 +13679,7 @@ do
 				goodTile(b, good, 0, 4, 1, 52)
 				buttons[i] = b
 			end
-			task.delay(3, function()
+			task.delay(revealSec, function()
 				if not g.Parent or finished then return end
 				preview.Visible = false; cover.Visible = true; progress.Visible = true
 				for _, b in buttons do b.Visible = true end

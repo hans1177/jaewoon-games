@@ -218,34 +218,26 @@ return function(D: any, S: any)
 		return { question = string.format("%s은(는) 어느 항구의 특산품일까?", D.Ports.Goods[goodId].name), options = names, answer = table.find(options, right) }
 	end
 
-	function handlers.HaggleStart(state, p, ctx)
-		local goodId = p.goodId
-		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] then return false, "잘못된 요청" end
-		if embargoed(state) or lockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
-		local h = haggleState(state)
-		if h.tried[goodId] then return false, "이미 흥정해 봤어요. 다음 항구에서 다시 해 봐요" end
-		if h.deal and h.deal.goodId == goodId then return false, "이미 흥정한 값이 있어요. 먼저 사세요" end
-		local port = D.Ports.Ports[state.portId]
-		local ease = math.clamp(S.Harbor.intel(state) * 0.12 + (state.rep[port.country] or 0) / 100 * 0.15, 0, 0.4)
-		local quiz = quizFor(state, goodId, ctx.rng)
-		local games = table.clone(HAGGLE_GAMES)
-		if not quiz then table.remove(games, 2) end -- 생산지 자료 없는 품목에는 정답 없는 문제를 내지 않는다.
-		local game = games[math.floor(ctx.rng() * #games) + 1]
-		local pending: any = { goodId = goodId, game = game, ease = ease, started = if ctx.now then ctx.now() else os.time() }
+	-- [흥정 판 만들기 · 2026-11-29 오너: "시간 너무 짧고 재미도 없어"] 시간 2배(20~45초), 1판 승부.
+	local function makeHagglePending(goodId, game, ease, round, quiz, ctx)
+		local pending: any = { goodId = goodId, game = game, ease = ease, round = round, started = if ctx.now then ctx.now() else os.time() }
 		if game == "coin" then
-			pending.count = if ease >= 0.2 then 3 else 4
+			-- 판이 올라갈수록 동전이 늘어난다(3~6개). 보고 고를 시간 20초.
+			pending.count = math.clamp((if ease >= 0.2 then 3 else 4) + (round - 1), 3, 6)
+			pending.duration = 20
 			pending.real = math.floor(ctx.rng() * pending.count) + 1
 		elseif game == "quiz" then
 			pending.quiz = quiz
+			pending.duration = 20
 		elseif game == "balance" then
 			-- 다섯 추 중 임의 부분집합의 합: 항상 정확한 균형을 만들 수 있다.
-			pending.weights = { 1, 2, 3, 5, 8 }
+			pending.weights = if round >= 3 then { 1, 2, 3, 5, 8, 13 } else { 1, 2, 3, 5, 8 }
 			pending.target = 0
 			for _, weight in pending.weights do
 				if ctx.rng() < 0.5 then pending.target += weight end
 			end
-			if pending.target == 0 or pending.target == 19 then pending.target = 9 end
-			pending.duration = 15
+			if pending.target == 0 or pending.target == 19 or pending.target == 32 then pending.target = 9 + round end
+			pending.duration = 30
 		elseif game == "cargo" then
 			-- 4×3 직사각형을 다섯 조각으로 분할한다. 섞고 회전해도 원래 배치는 항상 해답이다.
 			local pieces = { { w = 4, h = 3 } }
@@ -270,7 +262,7 @@ return function(D: any, S: any)
 			end
 			for _, piece in pieces do if ctx.rng() < 0.5 then piece.w, piece.h = piece.h, piece.w end end
 			pending.pieces = pieces
-			pending.duration = 20
+			pending.duration = 45
 		else
 			local pool = {}
 			for id in D.Ports.Goods do table.insert(pool, id) end
@@ -286,8 +278,30 @@ return function(D: any, S: any)
 				local j = math.floor(ctx.rng() * i) + 1
 				pending.sequence[i], pending.sequence[j] = pending.sequence[j], pending.sequence[i]
 			end
-			pending.duration = 18 -- 3초 공개 + 15초 입력
+			pending.reveal = 5
+			pending.duration = 35 -- 5초 공개 + 30초 입력
 		end
+		return pending
+	end
+	local function pickHaggleGame(quiz, ctx, avoid)
+		local games = table.clone(HAGGLE_GAMES)
+		if not quiz then table.remove(games, table.find(games, "quiz")) end
+		if avoid and #games > 1 then table.remove(games, table.find(games, avoid) or #games + 1) end
+		return games[math.floor(ctx.rng() * #games) + 1]
+	end
+
+	function handlers.HaggleStart(state, p, ctx)
+		local goodId = p.goodId
+		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] then return false, "잘못된 요청" end
+		if embargoed(state) or lockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
+		local h = haggleState(state)
+		if h.tried[goodId] then return false, "이미 흥정해 봤어요. 다음 항구에서 다시 해 봐요" end
+		if h.deal and h.deal.goodId == goodId then return false, "이미 흥정한 값이 있어요. 먼저 사세요" end
+		local port = D.Ports.Ports[state.portId]
+		local ease = math.clamp(S.Harbor.intel(state) * 0.12 + (state.rep[port.country] or 0) / 100 * 0.15, 0, 0.4)
+		local quiz = quizFor(state, goodId, ctx.rng)
+		local game = pickHaggleGame(quiz, ctx, nil)
+		local pending: any = makeHagglePending(goodId, game, ease, 1, quiz, ctx)
 		-- 시작 자체가 한 번의 도전이다. 창 닫기·재요청으로 문제를 바꿀 수 없다.
 		h.tried[goodId] = true
 		h.pending = pending
@@ -309,9 +323,9 @@ return function(D: any, S: any)
 			return math.clamp(4 + math.floor(8 * (1 - elapsed / pend.duration) + 0.5), 4, 12)
 		end
 		if pend.game == "coin" then
-			if integer(p.pick, 1, pend.count) and p.pick == pend.real then pct = 8 + math.floor(pend.ease * 10) end
+			if elapsed <= (pend.duration or 20) + 2 and integer(p.pick, 1, pend.count) and p.pick == pend.real then pct = 8 + math.floor(pend.ease * 10) end
 		elseif pend.game == "quiz" then
-			if pend.quiz and integer(p.pick, 1, 4) and p.pick == pend.quiz.answer then pct = 10 end
+			if elapsed <= (pend.duration or 20) + 2 and pend.quiz and integer(p.pick, 1, 4) and p.pick == pend.quiz.answer then pct = 10 end
 		elseif pend.game == "balance" and elapsed <= pend.duration + 2 then
 			if type(p.weights) == "table" and #p.weights <= #pend.weights then
 				local used, total, valid = {}, 0, true
@@ -341,7 +355,7 @@ return function(D: any, S: any)
 				end
 				if valid and count == 12 then pct = timedPct() end
 			end
-		elseif pend.game == "memory" and elapsed >= 3 and elapsed <= pend.duration + 2 then
+		elseif pend.game == "memory" and elapsed >= (pend.reveal or 3) and elapsed <= pend.duration + 2 then
 			if type(p.sequence) == "table" and #p.sequence == 5 then
 				local correct, used, valid = 0, {}, true
 				for i = 1, 5 do
@@ -355,12 +369,14 @@ return function(D: any, S: any)
 		end
 		pct = math.clamp(pct, 0, 12)
 		local name = D.Ports.Goods[pend.goodId].name
+		-- [1판 승부 · 2026-11-29 오너: "1판으로, 3판 말고"] 이기면 4~12% 할인, 지면 정가.
 		if pct > 0 then
 			h.deal = { goodId = pend.goodId, mult = 1 - pct / 100 }
 			return true, string.format("흥정 성공! %s 다음 구매가 %d%% 싸져요", name, pct)
 		end
 		return false, "정가대로 사요 (손해는 없어요)"
 	end
+
 
 	-- 흥정: 물건마다 항구에서 한 번만 시도할 수 있다. 성공하면 다음 구매가 4~8% 싸진다.
 	-- 동료의 장사 감각(intel)과 그 나라 우호도가 높을수록 잘 통한다.

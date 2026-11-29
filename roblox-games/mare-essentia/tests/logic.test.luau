@@ -5425,7 +5425,7 @@ local function testHaggleGames()
 				if sum == pend.target then payload.weights = picks; break end
 			end
 		elseif expected == "cargo" then payload.placements = pack(pend.pieces)
-		else payload.sequence = table.clone(pend.sequence); now += 3 end
+		else payload.sequence = table.clone(pend.sequence); now += 5 end
 		local won, msg = trade.HagglePlay(st, payload, c)
 		local pct = st.haggle.deal and math.floor((1 - st.haggle.deal.mult) * 100 + 0.5) or 0
 		check("흥정 정답 할인: " .. expected, won and pct >= 4 and pct <= 12, msg)
@@ -5439,8 +5439,14 @@ local function testHaggleGames()
 	end
 	do
 		local st, c = start(4)
-		now += 30
+		now += 60
 		check("흥정 시간 초과 실패", trade.HagglePlay(st, { goodId = goodId, placements = pack(st.haggle.pending.pieces) }, c) == false and not st.haggle.deal)
+	end
+	do
+		local st, c = start(1)
+		check("흥정 1판 시간 20초 이상", (st.haggle.pending.duration or 0) >= 20)
+		trade.HagglePlay(st, { goodId = goodId, pick = st.haggle.pending.real }, c)
+		check("흥정 1판으로 끝(다음 판 없음)", st.haggle.pending == nil and st.haggle.deal ~= nil)
 	end
 	do
 		local st, c = start(5)
