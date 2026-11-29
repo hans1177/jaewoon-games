@@ -214,3 +214,15 @@ test('부두 화물은 기존 경제와 모바일 상한으로 개별 슬롯을 
     assert.ok(game.includes('sceneCtl.' + name + '(sim)'));
   }
 });
+
+// 기존 항만 단계의 1/2/4/8 경계와 안전벽은 같은 생성 키에서 유지한다.
+test('조선소는 선대·골조·자재 슬롯을 기존 경제로 갱신하고 축소 안전을 지킨다', () => {
+  const start = scene.indexOf('info.refreshShipyard = function(nextSim)');
+  const end = scene.indexOf('info.refreshShipyard(info.sim)', start);
+  assert.ok(start >= 0 && end > start);
+  const region = scene.slice(start, end);
+  for (const token of ['nextSim.buildings.dock', 'ramp.Size, ramp.CFrame = rampSize, rampFrame', 'shipFrames < lastFrames', 'ShipyardGrowthDeferred', 'frameSlots[i] = nil', 'storageSlots[i] = nil', 'PortWeatherInput']) assert.ok(region.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshShipyard(sim)'));
+  assert.ok(game.includes('harborVisual(5, if sim then bld else nil).tier'));
+  assert.ok(scene.includes('local endX = 22 + dockGrowth.pierLength'));
+});
