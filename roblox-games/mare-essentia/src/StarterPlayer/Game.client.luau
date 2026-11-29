@@ -2178,7 +2178,9 @@ content.Position = UDim2.fromOffset(8, 100)
 content.Size = UDim2.new(1, -16, 1, -108)
 content.CanvasSize = UDim2.new()
 content.AutomaticCanvasSize = Enum.AutomaticSize.Y
-content.ScrollBarThickness = 4
+content.ScrollingDirection = Enum.ScrollingDirection.Y
+content.VerticalScrollBarInset = Enum.ScrollBarInset.Always
+content.ScrollBarThickness = 6
 content.Parent = mainInner
 H.richParent = content
 do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
@@ -10058,28 +10060,12 @@ local function renderYard(page)
 			end
 			local si = SHIP_ICON[s.id]
 			if si then withIcon(row, si[1], si[2], si[3], 100) end
-			-- [선박 원화 선택] 상세장부에서도 이름·사진을 누르면 중앙 7:10 선박이 바뀐다.
-			-- 선택만 하는 터치 영역이며 기존 실제 교체/구매 버튼과 겹치지 않는다.
-			local selectArea = Instance.new("TextButton")
-			selectArea.Name = "SelectShip3D_" .. tostring(s.id)
-			selectArea.Text = ""
-			selectArea.BackgroundTransparency = 1
-			selectArea.BorderSizePixel = 0
-			selectArea.AutoButtonColor = false
-			selectArea.Size = UDim2.new(1, -4, 0, 78)
-			selectArea.ZIndex = 4
-			selectArea.Parent = row
-			local inYardHall = H.yardHallActive
-			selectArea.Activated:Connect(function()
-				if H.shipPreviewId == s.id then return end
-				H.shipPreviewId = s.id
-				-- [선택 원화 갱신] 콜백 시점에는 H.yardHallActive가 false이므로 생성 시의 소속을 사용한다.
-				if inYardHall and tradeHallRefresh then tradeHallRefresh() else render() end
-			end)
+			-- 선택은 위 함종 목록에서만 처리한다. 이미 선택된 상세에는 구매를 가리는 투명 버튼을 만들지 않는다.
 			-- [선박 시각 비교] 실제 교체 후 화물칸·속도·선체를 표시한다.
 			-- 공통 카드의 본문 높이에 비교 영역을 예약해 모바일에서도 버튼·설명과 겹치지 않게 한다.
 			row:SetAttribute("FooterHeight", 146)
 			local chart = Instance.new("Frame")
+			local chartLabels, chartTracks = {}, {}
 			chart.Name = "ShipComparisonBars"
 			chart.BackgroundTransparency = 1
 			chart.Parent = row
@@ -10100,12 +10086,14 @@ local function renderYard(page)
 				label.Position = UDim2.fromOffset(0, y)
 				label.Size = UDim2.fromOffset(148, 23)
 				label.AutomaticSize = Enum.AutomaticSize.None
+				chartLabels[i] = label
 				local track = Instance.new("Frame")
 				track.BackgroundColor3 = Color3.fromRGB(80, 68, 57)
 				track.BorderSizePixel = 0
 				track.Position = UDim2.new(0, 152, 0, y + 6)
 				track.Size = UDim2.new(1, -156, 0, 12)
 				track.Parent = chart
+				chartTracks[i] = track
 				corner(track, 4)
 				local fill = Instance.new("Frame")
 				fill.BackgroundColor3 = st[5]
@@ -10125,9 +10113,25 @@ local function renderYard(page)
 				local textBox = row:FindFirstChild("RowText")
 				local left = if textBox and textBox:IsA("Frame") then textBox.Position.X.Offset else 8
 				-- mkRow의 버튼 전환 기준과 동일: 좁으면 하단 66px 버튼 영역을 비운다.
-				local narrow = row.AbsoluteSize.X < math.max(520, left + 120 + 240)
-				chart.Position = UDim2.new(0, if narrow then 12 else left, 1, if narrow then -204 else -138)
-				chart.Size = UDim2.new(1, if narrow then -24 else -left - 132, 0, 125)
+				local width = row.AbsoluteSize.X
+				if width <= 0 then return end
+				local narrow = width < math.max(520, left + 120 + 240)
+				local chartWidth = math.max(1, width - (if narrow then 24 else left + 132))
+				local stacked = chartWidth < 240
+				local stride = if stacked then 43 else 25
+				local chartHeight = #stats * stride
+				local footerHeight = chartHeight + 21
+				if row:GetAttribute("FooterHeight") ~= footerHeight then row:SetAttribute("FooterHeight", footerHeight) end
+				chart.Position = UDim2.new(0, if narrow then 12 else left, 1, -chartHeight - (if narrow then 79 else 13))
+				chart.Size = UDim2.new(1, if narrow then -24 else -left - 132, 0, chartHeight)
+				for i, label in chartLabels do
+					local y = (i - 1) * stride
+					label.Position = UDim2.fromOffset(0, y)
+					label.Size = if stacked then UDim2.new(1, 0, 0, 26) else UDim2.fromOffset(148, 23)
+					local track = chartTracks[i]
+					track.Position = if stacked then UDim2.fromOffset(0, y + 27) else UDim2.fromOffset(152, y + 6)
+					track.Size = UDim2.new(1, if stacked then 0 else -156, 0, 12)
+				end
 			end
 			row:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitChart)
 			task.defer(fitChart)
@@ -21041,7 +21045,7 @@ function render()
 			task.defer(function()
 				-- 실제 UIListLayout이 배치된 다음 은행 섹션 위치를 사용한다.
 				game:GetService("RunService").Heartbeat:Wait()
-				if currentTab ~= "harbor" or H.visitFacility ~= "은행" then return end
+				if H.contentRenderSerial ~= renderSerial or currentTab ~= "harbor" or H.visitFacility ~= "은행" then return end
 				local bank = content:FindFirstChild("BankEntry")
 				if bank then
 					local y = bank.AbsolutePosition.Y - content.AbsolutePosition.Y + content.CanvasPosition.Y

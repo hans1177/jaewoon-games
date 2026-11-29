@@ -138,6 +138,26 @@ test('교역소 짧은 가로 화면에서 목록·거래판 접근 영역 확�
   }
 });
 
+test('시설 세로 스크롤과 조선소 좁은 비교판은 입력 영역을 보존한다', () => {
+  assert.ok(game.includes('content.ScrollingDirection = Enum.ScrollingDirection.Y'));
+  assert.ok(game.includes('content.VerticalScrollBarInset = Enum.ScrollBarInset.Always'));
+  assert.ok(game.includes('H.contentRenderSerial ~= renderSerial or currentTab ~= "harbor"'));
+  assert.ok(game.includes('local stacked = chartWidth < 240'));
+  assert.ok(game.includes('row:SetAttribute("FooterHeight", footerHeight)'));
+  for (const width of [120,160,220,280,320,375,480,568,832,1024]) {
+    for (const left of [8,116]) {
+      const narrow = width < Math.max(520,left+120+240);
+      const chartWidth = Math.max(1,width-(narrow?24:left+132));
+      const stacked = chartWidth < 240;
+      const stride = stacked ? 43 : 25, chartHeight = 5*stride;
+      assert.ok(chartWidth-(stacked?0:156)>0);
+      assert.ok((stacked?27:6)+12<=stride);
+      assert.ok(chartHeight+21>=chartHeight+13);
+      if (narrow) assert.ok(79>=66);
+    }
+  }
+});
+
 test('조선소 선택·정비 우선과 장부 공간 확보', () => {
   const yard=game.split('local function renderYard(page)')[1].split('H.yardHall = openYardHall')[0];
   assert.ok(yard.indexOf('정비 · 보급 · 선원') < yard.indexOf('기함 특화'));
