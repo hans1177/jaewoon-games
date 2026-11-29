@@ -9606,12 +9606,26 @@ function PortScene.build(info, onFacility)
 	-- 예전엔 날씨가 항구 장면에 전달되지 않았고(info.weather 없음), 지시서 항구의 길 색만 바뀌었다.
 	-- 이제 날짜·위도·항구로 정해지는 날씨(Voyage.weather)와 계절(Voyage.season)을 모든 항구의 땅·길·지붕·나무에 입힌다.
 	-- 색·재질만 바꾸는 화면 효과(새 도형 없음). 저장·경제·충돌 불변.
-	local weatherOk, weatherError = pcall(function()
+	-- 변경된 표면만 원래 재질로 복구하고 동일한 장면에서 기존 날씨 효과를 다시 적용한다.
+	local weatherBase = {}
+	local function updateWeather(day, forecast)
+		local weatherOk, weatherError = pcall(function()
 		local port = PortData.Ports[info.portId] or {}
 		local lat = tonumber(port.lat) or 0
-		local day = tonumber(info.day) or 0
+		day = tonumber(day) or 0
 		local season = Voyage.season(day, lat) -- 1 겨울 2 봄 3 여름 4 가을
-		local w = if type(info.weather) == "string" and info.weather ~= "" then info.weather else Voyage.weather(day, info.portId).id
+		local w = if type(forecast) == "string" and forecast ~= "" then forecast else Voyage.weather(day, info.portId).id
+		if folder:GetAttribute("PortWeatherInput") == w and folder:GetAttribute("PortSeason") == season then return end
+		for surface, original in weatherBase do
+			if surface:IsDescendantOf(folder) then
+				surface.Color, surface.Material, surface.Reflectance = original.color, original.material, original.reflectance
+			end
+		end
+		table.clear(weatherBase)
+		local previousSource = folder:FindFirstChild("PortPrecipitationSource")
+		if previousSource then previousSource:Destroy() end
+		folder:SetAttribute("PortWeatherParticles", nil)
+		setDay(day)
 		local cold = math.abs(lat) >= 40
 		local tropical = math.abs(lat) < 23.5
 		local wet = w == "rain" or w == "storm"
@@ -9620,10 +9634,25 @@ function PortScene.build(info, onFacility)
 			elseif tropical then (if season == 3 then "monsoon_green" else "dry_bright")
 			elseif season == 4 then "autumn" elseif season == 2 then "spring"
 			elseif season == 3 and math.abs(lat) < 42 then "dry_summer" else "plain"
-		folder:SetAttribute("PortVisualWeather", if snow then "snow" else w)
+		local visualWeather = if snow then "snow" else w
+		local previousWeather = folder:GetAttribute("PortVisualWeather")
+		folder:SetAttribute("PortVisualWeather", visualWeather)
 		folder:SetAttribute("PortSeason", season)
 		folder:SetAttribute("PortGroundLook", look)
-		if look == "plain" then return end
+		if previousWeather ~= visualWeather then
+			for _, subject in folder:GetDescendants() do
+				if subject:IsA("Model") and subject:GetAttribute("NpcAssetProfile") then
+					Pose.applyRegisteredMobOutfit(subject)
+				end
+			end
+		end
+		if look == "plain" then
+			for _, attribute in { "PortWeatherGroundParts", "PortWeatherRoads", "PortWeatherRoofs", "PortWeatherLeaves" } do
+				folder:SetAttribute(attribute, 0)
+			end
+			folder:SetAttribute("PortWeatherInput", w)
+			return
+		end
 		local SNOW, WET, DUST = Color3.fromRGB(236, 240, 246), Color3.fromRGB(58, 62, 66), Color3.fromRGB(206, 176, 130)
 		local AUTUMN = { Color3.fromRGB(196, 112, 44), Color3.fromRGB(214, 160, 52), Color3.fromRGB(150, 70, 40) }
 		local BLOSSOM = Color3.fromRGB(240, 186, 206)
@@ -9645,6 +9674,10 @@ function PortScene.build(info, onFacility)
 					or string.find(lowerAsset, "plant", 1, true) or string.find(name, "leaf", 1, true)
 					or string.find(name, "foliage", 1, true) or string.find(name, "canopy", 1, true)
 				local roof = string.find(name, "roof", 1, true) ~= nil
+				if not (model and model:FindFirstChildOfClass("Humanoid"))
+					and (isGround or isRoad or roof or (plant and greenish(d.Color))) then
+					weatherBase[d] = { color = d.Color, material = d.Material, reflectance = d.Reflectance }
+				end
 				if model and model:FindFirstChildOfClass("Humanoid") then
 					-- 사람은 옷 규칙(PortVisualWeather)으로 따로 처리
 				elseif isGround then
@@ -9731,13 +9764,17 @@ function PortScene.build(info, onFacility)
 				local cam = workspace.CurrentCamera
 				if cam then source.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(0, 26, 0)) end
 			end)
+			source.Destroying:Connect(function() follow:Disconnect() end)
 		end
 		folder:SetAttribute("PortWeatherGroundParts", ground)
 		folder:SetAttribute("PortWeatherRoads", roads)
 		folder:SetAttribute("PortWeatherRoofs", roofs)
 		folder:SetAttribute("PortWeatherLeaves", leaves)
-	end)
-	folder:SetAttribute("PortWeatherAudit", if weatherOk then "PASS" else "FAIL:" .. tostring(weatherError))
+		folder:SetAttribute("PortWeatherInput", w)
+		end)
+		folder:SetAttribute("PortWeatherAudit", if weatherOk then "PASS" else "FAIL:" .. tostring(weatherError))
+	end
+	updateWeather(info.day, info.weather)
 	-- [마을에 국가 표시 · 2026-11-29 오너: "항구별 국가별 연결"] 지금 주인 나라(점령·식민 반영, Econ.portNation)의
 	-- 국기 색을 마을 깃발에 입히고, 항만청 앞에 국기 2개. 식민지는 원래 나라 작은 깃발, 전쟁 중이면 붉은 전쟁 깃발.
 	-- 화면 표시만(저장·경제 판정 불변).
@@ -10230,6 +10267,7 @@ function PortScene.build(info, onFacility)
 				flow = math.clamp(remain * 1.6, 0, 1)
 				if a >= 1 then
 					anim = nil
+					if info.onArrived then task.defer(info.onArrived) end
 				end
 			end
 		end
@@ -10258,7 +10296,10 @@ function PortScene.build(info, onFacility)
 		conn:Disconnect()
 	end)
 
-	local controls = { setDay = setDay }
+	local controls = { setDay = updateWeather }
+	function controls.arriving()
+		return anim ~= nil and anim.kind == "arrive"
+	end
 	-- 출항 연출 시작. 배가 부두를 떠난다. 걸리는 시간(초)을 돌려준다.
 	function controls.depart(dur)
 		anim = { kind = "depart", start = os.clock(), dur = dur or 5 }
