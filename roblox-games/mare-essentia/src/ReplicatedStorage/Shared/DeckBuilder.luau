@@ -1,4 +1,5 @@
 --!nonstrict
+-- 파일명: DeckBuilder.luau
 -- 내 카드(덱 구성) 화면: 카드 게임 컬렉션처럼 [왼쪽 카드 격자 | 오른쪽 덱 목록] 두 칸 + 위 상태줄 + 아래 큰 행동 버튼.
 -- 규칙·저장은 CardBook/서버가 그대로 맡고, 여기서는 보여 주고 누르는 일만 한다 (ctx 로 동작을 받는다).
 --   카드 누르기 = 큰 카드 보기 · + = 덱에 1장 넣기 · 덱 줄의 − = 1장 빼기
@@ -1106,7 +1107,12 @@ function DeckBuilder.build(parent, ctx)
 				shine.Rotation = 25
 				shine.Offset = Vector2.new(-1, 0)
 				shine.Parent = img
-				TweenService:Create(shine, TweenInfo.new(2.6, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1, false, 1.2), { Offset = Vector2.new(1, 0) }):Play()
+				local shineTween = TweenService:Create(shine, TweenInfo.new(2.6, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1, false, 1.2), { Offset = Vector2.new(1, 0) })
+				tile.Destroying:Once(function()
+					shineTween:Cancel()
+					shineTween:Destroy()
+				end)
+				shineTween:Play()
 			end
 		end
 		if not detail.Visible and owned > (want[id] or 0) and not d.archiveOnly then
@@ -1199,7 +1205,11 @@ function DeckBuilder.build(parent, ctx)
 	end)
 
 	-- 덱 목록 줄
-	local function rebuildDeckList()
+	local renderedDeckKey = nil
+	local function rebuildDeckList(ids)
+		-- 정렬된 카드 ID에는 중복 수량까지 포함된다. 덱이 같으면 원화와 입력 객체를 유지한다.
+		local deckKey = table.concat(ids, "|")
+		if renderedDeckKey == deckKey then return end
 		for _, ch in deckScroll:GetChildren() do
 			if not ch:IsA("UIListLayout") then ch:Destroy() end
 		end
@@ -1286,14 +1296,21 @@ function DeckBuilder.build(parent, ctx)
 				caption.TextTruncate = Enum.TextTruncate.AtEnd
 			end
 		end
+		renderedDeckKey = deckKey
 	end
 
 	-- 승리 보상: 카드 한 장 고르기 (화면 가운데에 큰 안내)
 	-- [선택 보상] 후보 선택과 서버 지급을 별개 터치로 처리한다.
+	local renderedPickKey = nil
 	local function rebuildPick()
-		if pickBanner then pickBanner:Destroy(); pickBanner = nil end
 		local candidates = ctx.getBook().pick
-		if not candidates or #candidates == 0 then return end
+		-- 후보 순서는 서버 선택 인덱스와 같아야 한다. 같은 보상은 원화와 선택 상태를 그대로 둔다.
+		local pickKey = if candidates and #candidates > 0 then table.concat(candidates, "|") else nil
+		if pickKey and renderedPickKey == pickKey and pickBanner and pickBanner.Parent == root then return end
+		if pickBanner then pickBanner:Destroy(); pickBanner = nil end
+		renderedPickKey = pickKey
+		if not pickKey then return end
+		candidates = table.clone(candidates)
 		local panel = Instance.new("Frame")
 		pickBanner = panel
 		panel.Name = "RewardCardChoice"
@@ -1501,7 +1518,7 @@ function DeckBuilder.build(parent, ctx)
 		if cur.saveMode then statusLine.Text = "저장할 칸을 누르세요"; statusLine.TextColor3 = GOLD end
 
 		if not keepGrid then rebuildGrid() end
-		rebuildDeckList()
+		rebuildDeckList(ids)
 		if selectedTab == "deck" then
 			selectCard(if selectedCard and (ctx.getWant()[selectedCard] or 0) > 0 then selectedCard else ids[1])
 		end
