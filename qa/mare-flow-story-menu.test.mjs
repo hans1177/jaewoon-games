@@ -978,3 +978,23 @@ test('선박 개조 외형은 서버 확정 상태를 공유하고 구매 전에
  assert.ok(voyage.includes('info.shipRefit)'));
  assert.ok(battle.includes('ShipDefs.applyRefitAppearance(me.model, opts.shipId'));
 });
+
+
+test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승인 V5 등록을 유지한다',()=>{
+ const producer=fs.readFileSync('tools/mare-essentia-ship-v5.py','utf8');
+ for(const id of ['culverin','demi','carronade','steam_gun']) assert.ok(producer.includes("'"+id+"':("),id);
+ assert.match(producer,/if cannon=='basic':\s*self\.beam\(\[x,y,z\+side\*\.015\*self\.B\],\[x,y,z\+side\*\.067\*self\.B\],self\.B\*\.014,'iron',8\)/);
+ assert.ok(producer.includes("self.role='armor'"));
+ assert.ok(producer.includes("self.form in ('reed','outrigger','low')"));
+ assert.ok(producer.includes("steps=12 if self.mobile else 18"));
+ assert.ok(producer.includes("self.id+'-refit-'+self.refit[0]+'-p'+str(self.refit[1])"));
+ const candidate=producer.split("if len(sys.argv)>1 and sys.argv[1]=='--refit-preview':")[1].split('  sys.exit(0)')[0];
+ assert.ok(candidate.includes('for light in (False,True)'));
+ assert.ok(candidate.includes('REFIT_MOBILE_NOT_LIGHTER'));
+ assert.ok(candidate.includes('REFIT_MOBILE_ROLE_DRIFT'));
+ assert.ok(candidate.includes("'visualQualityApproved':False"));
+ assert.ok(candidate.includes("'robloxPublishedVerified':False"));
+ assert.doesNotMatch(candidate,/shutil\.copyfile|assets\/naval|EXPECTED_SHIP_HASHES/);
+ assert.ok(producer.includes('MARE_V5_SOURCE_SHA256_DRIFT'));
+ assert.ok(producer.includes('MARE_V5_EXISTING_ASSET_DRIFT'));
+});
