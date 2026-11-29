@@ -13,3 +13,24 @@ test('계절·날씨별 땅·길·지붕·나무 표현과 내리는 비·눈·�
   assert.ok(!scene.includes('PortCultures.REGION'), '정의 안 된 전역 금지');
   assert.match(scene, /source\.CFrame = CFrame\.new\(cam\.CFrame\.Position \+ Vector3\.new\(0, 26, 0\)\)/);
 });
+
+test('자산 수입 완료 및 같은 항구 입항 중에는 장면을 강제 재생성하지 않는다', () => {
+  const start = game.indexOf('syncScene = function()');
+  const end = game.indexOf('function H.measurePortTransition', start);
+  assert.ok(start >= 0 && end > start);
+  const sync = game.slice(start, end);
+  assert.doesNotMatch(sync, /MareAssetsSettled|sceneKey = nil/);
+  assert.match(sync, /H\.scenePortId == p\.portId and sceneCtl and sceneCtl\.arriving and sceneCtl\.arriving\(\)/);
+  assert.match(sync, /onArrived = function\(\)[\s\S]*?syncScene\(\)/);
+  assert.match(scene, /anim = nil\s+if info\.onArrived then task\.defer\(info\.onArrived\) end/);
+  assert.match(sync, /PortSceneBuildCount/);
+});
+test('같은 항구의 날씨 갱신은 기존 장면에서 원래 표면과 입자 연결을 복구한다', () => {
+  assert.match(scene, /PortWeatherInput"\) == w and folder:GetAttribute\("PortSeason"\) == season then return end/);
+  assert.match(scene, /surface\.Color, surface\.Material, surface\.Reflectance = original\.color, original\.material, original\.reflectance/);
+  assert.match(scene, /weatherBase\[d\] = \{ color = d\.Color, material = d\.Material, reflectance = d\.Reflectance \}/);
+  assert.match(scene, /if previousSource then previousSource:Destroy\(\) end/);
+  assert.match(scene, /source\.Destroying:Connect\(function\(\) follow:Disconnect\(\) end\)/);
+  assert.match(scene, /local controls = \{ setDay = updateWeather \}/);
+  assert.match(game, /if key == sceneKey then\s+if sceneCtl and sceneCtl\.setDay then sceneCtl\.setDay\(p\.day\) end/);
+});
