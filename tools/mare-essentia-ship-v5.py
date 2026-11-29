@@ -375,11 +375,20 @@ class Builder:
  def fittings(self):
   L,B,d=self.L,self.B,self.deck_y
   # 화물 선창과 테두리
+  # 기존 해치의 길이·폭·격자 간격만 선형에 맞춰 가공한다.
+  hatch_scale=(1.,1.) if not self.refit else {
+   'cargo':(1.20,1.12),'deep':(1.12,1.06),'tall':(1.08,1.06),
+   'battleship':(.86,.82),'war':(.82,.82),'flat':(.84,.86),
+   'turtle':(.78,.80),'slim':(.80,.78),'low':(.74,.70),
+   'outrigger':(.70,.65),'reed':(.65,.62),
+  }[self.form]
+  hl,hw=hatch_scale
   for q in (-.05,.16):
-   w=B*.29
-   self.box(q*L,d+B*.015,0,L*.095,B*.04,B*.44,'darkwood')
-   self.box(q*L,d+B*.043,0,L*.077,B*.022,B*.37,'wood')
-   for k in range(5):self.box(q*L-L*.032+k*L*.016,d+B*.06,0,L*.006,B*.012,B*.34,'seam')
+   self.box(q*L,d+B*.015,0,L*.095*hl,B*.04,B*.44*hw,'darkwood')
+   self.box(q*L,d+B*.043,0,L*.077*hl,B*.022,B*.37*hw,'wood')
+   for k in range(5):
+    xx=q*L+(-L*.032+k*L*.016)*hl if self.refit else q*L-L*.032+k*L*.016
+    self.box(xx,d+B*.06,0,L*.006*hl,B*.012,B*.34*hw,'seam')
   # [갑판 직접 제작] 볼라드와 선박용 로프 감개, 래쉬드 화물 받침.
   # 갑판 위에서 보이는 실제 입체 장비이며 전투/화물 수치는 건드리지 않는다.
   if self.form not in ('reed','low','outrigger'):
@@ -396,10 +405,12 @@ class Builder:
       pts=[[xx+rr*math.cos(t),d+B*.063+B*.005*math.sin(t*3),zz+rr*math.sin(t)] for t in np.linspace(0,math.tau,25)]
       self.path(pts,B*.010,'rope',6)
   # 도르래식 닻 권양기 캡스턴
-  x=L*.26;self.beam([x,d,0],[x,d+B*.25,0],B*.072,'darkwood',12)
+  # 기존 권양기는 원양선과 연안선의 작업 공간에 맞춰 비율만 변경.
+  hoist=1. if not self.refit else (1.12 if self.form in ('cargo','deep','tall','battleship') else .72 if self.form in ('reed','low','outrigger','slim') else .92)
+  x=L*.26;self.beam([x,d,0],[x,d+B*.25*hoist,0],B*.072*hoist,'darkwood',12)
   for a in range(6):
    th=a*math.tau/6
-   self.beam([x,d+B*.20,0],[x+B*.23*math.cos(th),d+B*.20,B*.23*math.sin(th)],B*.027,'wood')
+   self.beam([x,d+B*.20*hoist,0],[x+B*.23*hoist*math.cos(th),d+B*.20*hoist,B*.23*hoist*math.sin(th)],B*.027*hoist,'wood')
   # 닻 고리/사슬
   for side in (-1,1):
    x=L*.36;z=side*B*.39
@@ -410,8 +421,14 @@ class Builder:
    if self.form in ('turtle','low','outrigger','reed') and self.faction!='lost':continue
    x=-L*.44;z=side*B*.33
    self.beam([x,d+B*.08,z],[x,d+B*.56,z],B*.019,'iron')
-   self.sphere([x,d+B*.49,z],[B*.075,B*.105,B*.075],'window' if self.id!='flying_dutchman' else 'ghost',2)
-   self.beam([x,d+B*.59,z],[x,d+B*.64,z],B*.026,'gold')
+   lantern=(.075,.105,.075) if not self.refit else {
+    'europe':(.065,.115,.065),'east_asia':(.090,.082,.075),
+    'new_world':(.063,.090,.063),'middle_east':(.055,.115,.055),
+    'southeast_asia':(.070,.085,.070),'africa':(.065,.090,.065),
+    'lost':(.070,.115,.070),
+   }[self.faction]
+   self.sphere([x,d+B*.49,z],[B*v for v in lantern],'window' if self.id!='flying_dutchman' else 'ghost',2)
+   self.beam([x,d+B*.59,z],[x,d+B*.64,z],B*.026,'bronze' if self.refit and self.e['stage']<=2 else 'gold')
   # 선수상: 끝에 오목 곡선 + 머리 장식
   if self.form not in ('reed','low','turtle','outrigger'):
    if self.refit:
@@ -563,8 +580,13 @@ class Builder:
   for pt in points:
    self.beam([x,D+B*.05,0],pt,B*.006,'rope',5)
   for k in range(1,7):
-   t=k/8;a=np.array(points[0])*(1-t)+np.array(points[2])*t;b=np.array(points[1])*(1-t)+np.array(points[2])*t
-   self.beam(a,b,B*.005,'sailshade',4)
+   if self.refit:
+    # 삼각돛 봉합선은 천을 가로지르는 공중 직선이 아니라 실제 곡면 격자를 따른다.
+    row=round(N*k/8);j=N-row
+    self.path([np.array(v[idx[(i,j)]])+[0,0,B*.004] for i in range(row+1)],B*.004,'sailshade',4)
+   else:
+    t=k/8;a=np.array(points[0])*(1-t)+np.array(points[2])*t;b=np.array(points[1])*(1-t)+np.array(points[2])*t
+    self.beam(a,b,B*.005,'sailshade',4)
  def gaff_sail(self,x,ht,span,mat='sail'):
   B,D=self.B,self.deck_y;P=[[x-span*.48,D+ht*.22,0],[x-span*.38,D+ht*.82,0],[x+span*.42,D+ht*.72,0],[x+span*.50,D+ht*.2,0]]
   NX,NY=(10,8) if self.mobile else (14,12);v=[];f=[]
@@ -668,11 +690,11 @@ class Builder:
     for i in range(5):
      xx=-L*.39+i*L*.045
      self.beam([xx,D+B*.08,side*B*.33],[xx,D+B*.29,side*B*.33],B*.018,'wood',8)
-   self.beam([-L*.40,D+B*.13,0],[-L*.42,D+B*.34,0],B*.05,'wood',10)
-   self.sphere([-L*.42,D+B*.35,0],[B*.11,B*.035,B*.11],'bronze',1)
+   self.beam([-L*.40,D+B*.13,0],[-L*.42,D+B*.34,0],B*.05,'wood',10,r2=B*.036 if self.refit else None)
+   self.sphere([-L*.42,D+B*.35,0],[B*.11,B*(.025 if self.refit else .035),B*.11],'bronze',1)
   elif self.id=='zanzibar_jahazi':
    # 자하즈: 후방 격자목공·긴 조타키와 옆판의 봉합못/줄 결구.
-   self.beam([-L*.42,D+B*.11,0],[-L*.50,D-B*.35,0],B*.052,'darkwood',10)
+   self.beam([-L*.42,D+B*.11,0],[-L*.50,D-B*.35,0],B*(.060 if self.refit else .052),'darkwood',10,r2=B*.032 if self.refit else None)
    for side in (-1,1):
     for j in range(7):
      q=-.36+j*.10
@@ -867,7 +889,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow proportions and role-specific PBR','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions and role-specific PBR','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
