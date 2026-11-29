@@ -236,3 +236,13 @@ test('경제 시설의 고정 슬롯은 실제 건축량과 기존 안전 경계
   for (const token of ['civicSlots[id]', 'slot.ground:SetAttribute("BuildEconomicCount", count)', 'table.remove(placedLots, lotIndex)', 'not reserved(x, z, hx, hz)', 'townFloor.Size.X', 'workspace:GetPartBoundsInBox', 'for _, node in nodes do node.Parent = folder end', 'CityEconomicSiteDeferred']) assert.ok(region.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshCivicSites(sim)'));
 });
+
+// 주택 신규 건설은 기존 골목·필지 후보를 재사용하고 안전한 빈 땅만 채운다.
+test('주거 증축은 기존 필지·실물 외곽·현재 지면 경계를 유지한다', () => {
+  const start = scene.indexOf('local homeRefresh =');
+  const end = scene.indexOf('-- [도시 외곽 자연 완충지]', start);
+  assert.ok(start >= 0 && end > start);
+  const region = scene.slice(start, end);
+  for (const token of ['row.slots[slotIndex]', 'entry.used = true', 'entry.roll >= dens', 'row.placed = rowPlaced', 'workspace:GetPartBoundsInBox', 'actualHalfX > floor.Size.X * 0.5', 'fillRow(table.unpack(row.args))', 'nextDensity <= homeRefresh.density', 'CityHousingIncrementalAdded']) assert.ok(region.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshHousing(sim)'));
+});
