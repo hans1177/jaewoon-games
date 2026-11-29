@@ -129069,7 +129069,7 @@
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -129104,7 +129104,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 35,
-      "previousReservationId": "system-ai:46275990316:1",
+      "previousReservationId": "system-ai:46277027267:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -129112,12 +129112,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46277027267:1",
-      "reservedAt": "2026-11-29T15:17:07.690Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -130346,7 +130346,15 @@
         "actions-run:46274944523",
         "system-ai-handoff-to-reservation:system-ai:46275990316:1",
         "actions-run:46275990316",
-        "system-ai-handoff-to-reservation:system-ai:46277027267:1"
+        "system-ai-handoff-to-reservation:system-ai:46277027267:1",
+        "actions-run:46277027267",
+        "external-ai-raw-output-sha256:ccdb3883ecd0a9166c998ef76435953c71cbc876a11c24e196dd3a3b50acb9c8",
+        "selected-strategy:strategy-territory-war-marketing-package-v1",
+        "system-ai-critic-decision-sha256:c5484b3dc5b9f3ecc464d256e3c2f32b6d0765e4751e91a99371b242b2bd159d",
+        "system-ai-applied-answer-sha256:ccdb3883ecd0a9166c998ef76435953c71cbc876a11c24e196dd3a3b50acb9c8",
+        "repair-strategy-fingerprint:0f354bdcde70c3a753b64daf083afb09c11bea23d7521a0d19bac146d5163e57",
+        "failed-strategy-fingerprint:0f354bdcde70c3a753b64daf083afb09c11bea23d7521a0d19bac146d5163e57",
+        "model-output-sha256:ccdb3883ecd0a9166c998ef76435953c71cbc876a11c24e196dd3a3b50acb9c8"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1918,
@@ -130361,7 +130369,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-11-29T15:17:07.690Z"
+      "updatedAt": "2026-11-29T15:22:45.170Z"
     },
     {
       "id": "recovery-recovery-37392cc553524768aa02",
