@@ -9616,6 +9616,8 @@ function PortScene.build(info, onFacility)
 		local season = Voyage.season(day, lat) -- 1 겨울 2 봄 3 여름 4 가을
 		local w = if type(forecast) == "string" and forecast ~= "" then forecast else Voyage.weather(day, info.portId).id
 		if folder:GetAttribute("PortWeatherInput") == w and folder:GetAttribute("PortSeason") == season then return end
+		-- 실패 중간 상태는 완료로 캐시하지 않는다.
+		folder:SetAttribute("PortWeatherInput", nil)
 		for surface, original in weatherBase do
 			if surface:IsDescendantOf(folder) then
 				surface.Color, surface.Material, surface.Reflectance = original.color, original.material, original.reflectance
