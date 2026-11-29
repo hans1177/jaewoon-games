@@ -1129,7 +1129,15 @@ return function(D, S)
 		view.tech = {}
 		for _, id in D.Tech.Order do
 			local t = D.Tech.Tech[id]
+			local requirements = {}
+			for _, cardId in t.requiresCards do
+				table.insert(requirements, { kind = "card", id = cardId, name = D.Cards.ById[cardId].name, met = state.discovered[cardId] and true or false })
+			end
+			for _, techId in t.requiresTech do
+				table.insert(requirements, { kind = "tech", id = techId, name = D.Tech.Tech[techId].name, met = state.tech[techId] and true or false })
+			end
 			table.insert(view.tech, {
+				requirements = requirements,
 				id = t.id,
 				name = t.name,
 				cost = t.cost,
