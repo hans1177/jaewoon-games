@@ -7355,7 +7355,7 @@ function RENDERERS.crew()
 			local st = currentSeats[selected.id]
 			local role = if jobs.Categories[selected.role or ""] then selected.role else jobs.categoryOf(selected.role)
 			local category = jobs.Categories[role]
-			local row = mkRow(content, "직책 · 지상 지원", (if st then st.name .. (if st.matched then " · 적합 ×1.2" else " · 다른 직책 ×0.6") else "미배치") .. "\n추천 직책: " .. selected.bestSeat, if selected.joined then {
+			local row = mkRow(content, "직책 · 지상 자동 패시브", (if st then st.name .. (if st.matched then " · 적합 ×1.2" else " · 다른 직책 ×0.6") else "미배치") .. "\n추천 직책: " .. selected.bestSeat, if selected.joined then {
 				{ text = "직책판 열기", color = COLORS.gold, onClick = function() H.crewPage = "station"; render() end },
 			} else nil, 100)
 			row.Name = "CrewSupportDetail"
@@ -7364,11 +7364,21 @@ function RENDERERS.crew()
 				mkLabel(box, if supportOrder[selected.id] then "자동 지원 순서 " .. tostring(supportOrder[selected.id]) else "자동 지원 대상 아님", 16, INK, true)
 				for _, id in (category and category.skills or {}) do
 					local skill = jobs.Skills[id]
-					if skill then mkLabel(box, skill.name .. " · 재사용 " .. tostring(skill.cooldown) .. "초", 16, INK_SOFT, false) end
+					if skill then mkLabel(box, skill.name .. " · 자동 발동 · 재사용 " .. tostring(skill.cooldown) .. "초", 16, INK_SOFT, false) end
 				end
 			end
 			return row
 		end)
+		if selected.navalDuty then
+			add(function()
+				local d = selected.navalDuty
+				local progress = if d.nextXp then string.format("경험치 %d/%d", d.xp, d.nextXp) else "최고 숙련"
+				local detail = string.format("숙련 %d단계 · %s · %s\n%s %.1f%% · %s\n%s", d.level, d.rank, progress, d.effect, d.rate * 100, d.condition, if d.active then "활성 · 추천 직책 배치 완료" else "비활성 · 영입 후 추천 직책 배치 필요")
+				local row = mkRow(content, "해전 패시브 · " .. d.name, detail, nil, 154)
+				row.Name = "CrewNavalPassive"
+				return row
+			end)
+		end
 	end
 	if view.talk then
 		add(function()
