@@ -611,8 +611,8 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
   assert.ok(metrics.includes('vl.TextWrapped = true') && metrics.includes('vl.TextTruncate = Enum.TextTruncate.None'));
   assert.ok(metrics.includes('titleHeight = math.max(titleHeight, math.ceil(measuredTitle.Y) + 4)'));
   assert.ok(metrics.includes('valueHeight = math.max(valueHeight, math.ceil(measured.Y) + 4)'));
-  assert.ok(metrics.includes('cellHeight = math.max(118, valueTop + valueHeight + 24)'));
-  assert.ok(metrics.includes('pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + 24))'));
+  assert.ok(metrics.includes('cellHeight = math.max(84, valueTop + valueHeight + bottomReserve)'));
+  assert.ok(metrics.includes('pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + bottomReserve))'));
   assert.ok(metrics.includes('valueLimit.MinTextSize = 18'));
   assert.ok(metrics.includes('valueLimit.MaxTextSize = 26'));
   assert.ok(metrics.includes('"주의 · " .. it[1]'));
@@ -622,12 +622,14 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
   for (const w of [150, 240, 280, 320, 375, 568, 832, 1024]) for (const count of [1,2,3,4,5,6]) {
     const cols = Math.max(1, Math.min(count, Math.floor((w + 6) / 156)));
     assert.ok((w - (cols - 1) * 6) / cols >= 150);
-    for (const titleMeasured of [20,40,60,100]) for (const measured of [26,52,78,130]) {
-      const titleHeight = Math.max(44, titleMeasured + 4);
+    for (const titleMeasured of [20,40,60,100]) for (const measured of [26,52,78,130]) for(const hasProgress of [false,true]) {
+      const titleHeight = Math.max(24, titleMeasured + 4);
       const valueTop = titleHeight + 12;
-      const cellHeight = Math.max(118, valueTop + Math.max(32, measured + 4) + 24);
-      const valueHeight = cellHeight - valueTop - 24;
-      assert.ok(4 + titleHeight <= valueTop && valueHeight >= measured && valueTop + valueHeight <= cellHeight - 16);
+      const reserve = hasProgress ? 24 : 8;
+      const cellHeight = Math.max(84, valueTop + Math.max(32, measured + 4) + reserve);
+      const valueHeight = cellHeight - valueTop - reserve;
+      assert.ok(4 + titleHeight <= valueTop && valueHeight >= measured && valueTop + valueHeight <= cellHeight - reserve);
+      if(hasProgress) assert.ok(cellHeight - 16 - (valueTop + valueHeight) >= 8);
     }
   }
 });
@@ -1190,9 +1192,9 @@ test('메뉴 수치판 구분선과 선박 비교 범례 및 현재 위치 표�
     assert.ok((stack?40:8)+14+2.52<=stride);
     assert.ok(ch+21>=ch+13);
   }
-  for(const th of [44,60,104]) for(const vh of [32,56,82,134]) {
-    const vt=th+12, ch=Math.max(118,vt+vh+24);
-    assert.ok(th+4<=th+7 && th+8<=vt && ch-24-vt>=vh);
+  for(const th of [24,44,60,104]) for(const vh of [32,56,82,134]) for(const reserve of [8,24]) {
+    const vt=th+12, ch=Math.max(84,vt+vh+reserve);
+    assert.ok(th+4<=th+7 && th+8<=vt && ch-reserve-vt>=vh);
   }
 });
 
@@ -1243,10 +1245,10 @@ test('메뉴 수치판과 항해 연구 실행 영역은 상세 정보와 겹치
   assert.ok(tech.includes('if wide then 0.40 else 1'));
   for (const section of [route, tech]) {
     assert.ok(section.includes('0, 54)'));
-    assert.ok(section.includes('then -64 else 0'));
+    assert.ok(section.includes('then -actionHeight - 10 else 0'));
   }
-  for (const h of [180,220,320,384,600]) for (const th of [44,60,104]) for (const vh of [32,56,134]) {
-    const cell = Math.max(118, th + 12 + vh + 24);
+  for (const h of [180,220,320,384,600]) for (const th of [24,44,60,104]) for (const vh of [32,56,134]) {
+    const cell = Math.max(84, th + 12 + vh + 24);
     assert.ok(cell - 16 - (th + 12 + vh) >= 8);
     assert.ok((h - 54) - (h - 64) >= 10);
   }
@@ -1483,4 +1485,23 @@ test('좁은 모바일 장부는 목록 복귀와 실행 버튼을 분리하고 
    else assert.ok(back+8+action<=width+.00001);
   }
  }
+});
+
+
+test('실제 수치판만 막대 여백을 확보하고 정비 버튼은 좁은 폭에서 줄바꿈한다',()=>{
+ const metrics=game.split('function H.statStrip(items)')[1].split('local intelName')[0];
+ for(const key of ['local hasProgress = false','hasProgress = true','local titleHeight = 24','local bottomReserve = if hasProgress then 24 else 8','math.max(84, valueTop + valueHeight + bottomReserve)']) assert.ok(metrics.includes(key),key);
+ const wallet=game.split('function H.walletBar(mode)')[1].split('function H.statStrip(items)')[0];
+ for(const key of ['width == lastWidth','width * (1 - begin) / #buttons < 174','rows * 54 + 2','limit.MinTextSize = 17','call("Resupply"','call("Repair")','call("TurnIn"']) assert.ok(wallet.includes(key),key);
+ for(const width of [120,160,220,320,347,348,429,430,480,640,832]) for(const n of [1,2]){
+  const begin=width<430?0:.28, cols=n>1&&width*(1-begin)/n<174?1:n;
+  const rows=Math.ceil(n/cols), h=rows*54+2;
+  assert.ok(width*(1-begin)/cols-10>=44);
+  assert.ok(4+(rows-1)*54+48<=h);
+ }
+ const explore=game.split('function RENDERERS.explore()')[1].split('function RENDERERS.codex()')[0];
+ assert.ok(explore.includes('if site.id == H.exploreSiteId then hasSelectedSite = true end'));
+ assert.ok(explore.includes('if not hasSelectedSite then'));
+ assert.ok(explore.includes('availableSites == 0'));
+ assert.ok(explore.includes('call("'));
 });
