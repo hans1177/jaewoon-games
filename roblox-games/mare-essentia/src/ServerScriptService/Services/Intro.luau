@@ -82,8 +82,7 @@ return function(D, S)
 		end
 		local id = "n_" .. state.nationId
 		if not D.Specialties.CompanionById[id] then
-			i.companion = true
-			return true, "혼자 길을 나선다"
+			return false, "고향 동료 정보가 준비되지 않았어요"
 		end
 		if not table.find(state.companions, id) then
 			local ok, msg = S.Perk.handlers.Recruit(state, { companionId = id })
