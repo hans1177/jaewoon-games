@@ -77,7 +77,7 @@ def check_refined_private(game, candidate):
             or parent_hash != original["sha256"] or parent_hash != parent_proof["sourceSha256"]
             or parent_hash != report["sourceSha256"]
             or (row.get("sourceSha256") and parent_hash != row["sourceSha256"])
-            or original["gitBlobSha1"] != hashlib.sha1(("blob %d\\0" % len(parent_data)).encode() + parent_data).hexdigest()):
+            or original["gitBlobSha1"] != hashlib.sha1(("blob %d\0" % len(parent_data)).encode() + parent_data).hexdigest()):
         raise ValueError("REFINED_PRIVATE_PARENT_RIGHTS_OR_HASH_MISMATCH")
     # 기존 실제 GLB 검사와 내장 데이터 조건을 재실행한다.
     if len(data) < 20 or struct.unpack_from("<4sII", data) != (b"glTF", 2, len(data)):
@@ -103,7 +103,7 @@ def check_refined_private(game, candidate):
         raise ValueError("MODEL_REFINEMENT_VISUAL_FIT_REVIEW_REQUIRED")
     # 기존 승인 파일과 동일한 실제 바이트도 중복으로 간주한다(구형 등록표에 해시 없는 경우 포함).
     for src in (game / "assets").glob("*/*"):
-        if src.is_file() and src.suffix.lower() in (".glb", ".fbx") and hashlib.sha256(src.read_bytes()).hexdigest() == digest:
+        if src.is_file() and hold not in src.resolve().parents and src.suffix.lower() in (".glb", ".fbx") and hashlib.sha256(src.read_bytes()).hexdigest() == digest:
             raise ValueError("REFINED_PRIVATE_DUPLICATE_SOURCE")
     print("MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS; REGISTRATION=UNVERIFIED; NATIVE_QA=UNVERIFIED")
 
