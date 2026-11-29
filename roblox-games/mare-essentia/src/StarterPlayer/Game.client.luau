@@ -219,7 +219,7 @@ local TABS = {
 	{ id = "recruit", name = "동료 영입" },
 	{ id = "scholar", name = "지식 보고" },
 	{ id = "yard", name = "조선소" },
-	{ id = "codex", name = "지식 카드" },
+	{ id = "codex", name = "지식 도감" },
     { id = "encyclopedia", name = "백과사전" },
 	{ id = "tech", name = "연구" },
 	{ id = "map", name = "지도" },
@@ -231,7 +231,7 @@ local TABS = {
 }
 
 -- 시설별 창: 건물에 들어가면 그 시설의 탭만 열린다
--- [메뉴 5묶음 · 2026-11-28 오너 지시: 직관·편의 완전 재배치] 탭 20개를 하는 일 기준 5묶음으로 모은다.
+-- [메뉴 5묶음 · 2026-11-28 오너 지시: 직관·편의 완전 재배치] 기존 기능 20개를 19개 노출 탭과 5묶음으로 모은다. 지식 카드·백과는 같은 도감에서 전환한다.
 -- 하단 버튼 5개(항해·교역·모험·성장·기록)로 어디서든 열고, 3D 건물에 들어가면 그 건물 탭이 먼저 열린다.
 -- 같은 묶음 안의 탭은 위쪽 가로 탭으로 바로 옮겨 다닌다. 저장·서버 동작은 그대로.
 local GROUPS = {
@@ -239,7 +239,7 @@ local GROUPS = {
 	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
 	{ name = "모험", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "board", "quest", "explore", "battle", "war", "gwent" } },
 	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "recruit", "tech" } },
-	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "scholar", "codex", "encyclopedia" } },
+	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "scholar", "codex" } },
 }
 -- 건물(시설) 단위 이름·담당자·초상은 예전 시설표를 그대로 쓴다.
 H.FACILITY_GROUPS = {
@@ -259,6 +259,7 @@ function H.facilityOf(tabId)
 	return H.FACILITY_GROUPS[1]
 end
 local function groupOf(tabId)
+	if tabId == "encyclopedia" then tabId = "codex" end
 	for _, g in GROUPS do
 		if table.find(g.tabs, tabId) then
 			return g
@@ -15644,6 +15645,7 @@ local function renderCodexOverview()
 		return mkRow(content, "대항해 지식 대백과", "대표 삽화 1장 · 역사 해설 · 관련 지식 · 책갈피", {
 			{ text = "책 펼치기", color = COLORS.gold, onClick = function()
 				codexField = "book"
+				content.CanvasPosition = Vector2.zero
 				render()
 			end },
 		}, 76)
@@ -16499,6 +16501,14 @@ end
 function RENDERERS.codex()
 	-- [지식 백과의 책 펼치기] 기존 검색·분류·카드 기능은 보존한다.
 	if codexField == "book" then
+		-- 같은 도감 안에서 카드 목록으로 돌아간다. 책갈피·검색·해설 상태는 유지한다.
+		add(function()
+			return mkButton(content, "지식 카드 목록으로", COLORS.leather, UDim2.new(1, -8, 0, 48), function()
+				codexField = nil
+				content.CanvasPosition = Vector2.zero
+				render()
+			end)
+		end)
 		RENDERERS.encyclopedia()
 	elseif codexField then
 		H.renderCodexField()
@@ -19576,7 +19586,7 @@ H.TAB_ICON = {
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
 	board = "의뢰 받기", quest = "진행 일지", explore = "지상 탐험", battle = "해적 사냥", war = "함대전", gwent = "카드 대결",
-	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "지식 보고", codex = "지식 카드", encyclopedia = "백과사전" }
+	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "지식 보고", codex = "지식 도감", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.
@@ -21487,7 +21497,8 @@ function render()
 	local tabName = TAB_NAME[currentTab] or ""
 	headerLabel.Text = if #grp.tabs <= 1 and currentTab ~= "yard" and placeName ~= tabName
 		then placeName .. " · " .. tabName else placeName
-	H.pageDetails.Text = p.portName .. " · " .. (H.visitFacility or facilityGroup.name)
+	local detailFacility = H.visitFacility or facilityGroup.name
+	H.pageDetails.Text = p.portName .. (if detailFacility == placeName then "" else " · " .. detailFacility)
 	coinValue.Text = tostring(p.coins)
 	H.updateHud(p, ship)
 	-- [현재 시설 표시] 가죽 도크의 선택 상태와 실제 열려 있는 시설을 동기화한다.
@@ -22156,6 +22167,11 @@ function H.goAdvice(tab)
 end
 
 openTab = function(tabId, mapPage, facility, sectionPage)
+	-- 기존 백과 바로가기 ID는 보존하고 같은 도감 탭의 책 본문으로 연결한다.
+	if tabId == "encyclopedia" then
+		tabId = "codex"
+		sectionPage = "book"
+	end
 	-- [같은 메뉴 재진입] 이미 열린 탭이면 장부·버튼·원화를 불필요하게 다시 만들지 않는다.
 	-- 숨겨진 창 재개방·지도 페이지 변경·건물 방문·백과 연결은 기존 흐름으로 연다.
 	local origin = if facility == "은행" or facility == "상인 길드" then facility else nil
@@ -22186,7 +22202,11 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	if tabId == "yard" and sectionPage == "refit" then H.yardMenuPage = "refit"
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
 	elseif tabId == "battle" and sectionPage == "skills" then H.battleMenuPage = "skills"
-	elseif tabId == "harbor" and sectionPage == "finance" then H.harborPage = "finance" end
+	elseif tabId == "harbor" and sectionPage == "finance" then H.harborPage = "finance"
+	elseif tabId == "codex" and sectionPage == "book" then
+		codexField = "book"
+		content.CanvasPosition = Vector2.zero
+	end
 	H.bankVisitPending = origin == "은행"
 	if origin == "상인 길드" then H.marketPage = "guild" end
 	-- [교역 장부→서재] 선택한 상품의 분류는 백과 상태 변수 선언 이후,

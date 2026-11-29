@@ -11,7 +11,10 @@ test('메뉴 5묶음·하단 5버튼·건물 이름 보존', () => {
   const groups = game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
   assert.equal([...groups.matchAll(/\{ name = "/g)].length, 5);
   const all = [...groups.matchAll(/"([a-z]+)"/g)].map(m => m[1]);
-  for (const t of ['board','quest','route','trade','market','status','harbor','crew','recruit','scholar','yard','codex','encyclopedia','tech','map','diplomacy','explore','battle','gwent','war']) assert.ok(all.includes(t), t);
+  for (const t of ['board','quest','route','trade','market','status','harbor','crew','recruit','scholar','yard','codex','tech','map','diplomacy','explore','battle','gwent','war']) assert.ok(all.includes(t), t);
+  assert.equal(all.length, 19);
+  assert.equal(new Set(all).size, 19);
+  assert.ok(!all.includes('encyclopedia'));
   assert.match(game, /H\.FACILITY_GROUPS = \{/);
   assert.match(game, /H\.pageDetails\.Text = p\.portName/);
   assert.match(game, /\{ "route", "항해", if H\.reserveIconAtlas\[3\] then "nav" else "route" \}/);
@@ -1043,7 +1046,8 @@ test('공통 탭 선택 표식과 스크롤 및 현재 시설 경로 표시', ()
   assert.ok(tabs.includes('marker.Name = "ActiveTabMarker"'));
   assert.ok(tabs.includes('if marker then marker.Visible = selected end'));
   assert.ok(game.includes('H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 5 else 0'));
-  assert.ok(game.includes('H.pageDetails.Text = p.portName .. " · " .. (H.visitFacility or facilityGroup.name)'));
+  assert.ok(game.includes('local detailFacility = H.visitFacility or facilityGroup.name'));
+  assert.ok(game.includes('H.pageDetails.Text = p.portName .. (if detailFacility == placeName then "" else " · " .. detailFacility)'));
 });
 
 
@@ -1356,4 +1360,18 @@ test('교역 목록은 상품 순서·검색·높이를 유지하고 화면 근�
   }
   assert.ok(count<=Math.ceil((window+640)/130)+1);
  }
+});
+
+
+test('지식 카드와 백과는 한 도감 탭에서 양방향 이동하고 이전 바로가기를 보존한다',()=>{
+ const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
+ assert.ok(groups.includes('tabs = { "scholar", "codex" }'));
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ assert.ok(open.includes('if tabId == "encyclopedia" then\n\t\ttabId = "codex"\n\t\tsectionPage = "book"'));
+ assert.ok(open.indexOf('sectionPage = "book"')<open.indexOf('if main.Visible'));
+ assert.ok(open.includes('elseif tabId == "codex" and sectionPage == "book" then\n\t\tcodexField = "book"'));
+ const dex=game.split('function RENDERERS.codex()')[1].split('-- [세계 백과사전]')[0];
+ assert.ok(dex.includes('지식 카드 목록으로')&&dex.includes('codexField = nil'));
+ assert.ok(dex.includes('RENDERERS.encyclopedia()')&&dex.includes('H.renderCodexField()')&&dex.includes('renderCodexOverview()'));
+ assert.ok(game.includes('openTab("encyclopedia")')&&game.includes('H.encyclopediaBookmarkId = cx.bookmarkId'));
 });
