@@ -1730,7 +1730,8 @@ test('마을 7개 시설은 승인된 건축물과 업종별 실물 구조로 �
  assert.match(facilities,/signatureAsset = if localArchitecture then nil/);
  assert.match(facilities,/signature:SetAttribute\("FacilityIdentity", f.tab\)/);
  assert.match(facilities,/local body = \(signature and signature:FindFirstChildWhichIsA\("BasePart", true\)\)/);
- assert.match(facilities,/or house\(folder, f.pos, f.w \* grow, f.d \* grow, visualFloors, style, rng, tone\)/);
+ assert.match(facilities,/or house\(facilityParent, f.pos, f.w \* grow, f.d \* grow, visualFloors, style, rng, tone\)/);
+ assert.match(facilities,/for _, node in nodes do node.Parent = folder end/);
  assert.match(facilities,/style.kit == "eastasia"/);
  assert.match(facilities,/localArchitecture/);
  for(const [group,asset] of [
