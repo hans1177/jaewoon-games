@@ -1211,7 +1211,7 @@ def smooth_surface(pos, normals, tri, strength, passes):
                                "energyBefore": initial_energy, "energyAfter": energy(current), "acceptedPasses": accepted}
 
 
-def refine(src, out, game, materials, size=256, passes=3, shape=0.0):
+def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_strength=0.7):
     """실제 승인 모델에만 가공. 수치 검사는 화면 평가가 아니며 항상 검증 후보로 남긴다."""
     raw, original, proof = approved_original(src, game)
     src, out = Path(src).resolve(), Path(out).resolve()
@@ -1220,6 +1220,8 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0):
         raise ValueError("새 검증 보관 경로만 허용, 원본/기존 후보 덮어쓰기 금지")
     if size not in (128, 256, 512, 1024) or not 1 <= passes <= 5 or not materials or any(role not in SURFACE_PROFILES for role in materials.values()):
         raise ValueError("소재·해상도·반복 횟수 범위 오류")
+    if not 0.5 <= surface_strength <= 1.3:
+        raise ValueError("표면 강도는 0.5~1.3")
     if not 0 <= shape <= 0.25:
         raise ValueError("형상 보정 강도는 0~0.25")
     g = Glb(raw)
@@ -1302,7 +1304,7 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0):
         selected = None
         # 수치 목표 미달만 강도를 조절한다. 최고 점수/시각 합격을 가장하지 않는다.
         for step in range(passes):
-            strength = 0.7 + step * 0.2
+            strength = min(1.5, surface_strength + step * 0.2)
             maps, metrics = surface_maps(role, size, strength, int(original["sha256"][:8], 16) + mi)
             ok = 0.001 <= metrics["normalDetail"] <= 0.18 and 0.005 <= metrics["baseContrast"] <= 0.14
             trials.append({"material": mi, "pass": step + 1, "strength": strength, **metrics, "numericPass": ok})
@@ -1347,7 +1349,7 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0):
             "originalGeometrySha256": hashlib.sha256(before_bin).hexdigest(), "triangles": len(fb), "textureSize": size,
             "modification": ("Approved original material-slot PBR and bounded static surface smoothing; triangles, boundaries, transforms and original buffer preserved" if shape_report and shape_report[0]["movedVertices"] else "Approved original material-slot PBR detail; existing geometry, transforms, rig and animations preserved"),
             "shapeRefinement": shape_report, "maxWorldDisplacement": moved_world,
-            "materials": changes, "uvAddedPrimitives": uv_added, "trials": trials,
+            "materials": changes, "uvAddedPrimitives": uv_added, "trials": trials, "surfaceStrength": surface_strength,
             "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED", "r15FitQa": "UNVERIFIED"}
     with out.open("xb") as f:
         f.write(data)
@@ -1392,7 +1394,7 @@ def main(argv):
     if cmd == "refine":
         try:
             materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(","))}
-            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)))
+            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)), float(opt("--strength", 0.7)))
             print(json.dumps(rep, ensure_ascii=False, indent=2))
             return 0
         except (ValueError, OSError, KeyError, TypeError, IndexError) as e:
