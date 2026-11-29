@@ -11273,7 +11273,7 @@ function RENDERERS.explore()
 	end
 	local selected
 	for _, site in view.sites do if site.id == H.exploreSiteId then selected = site; break end end
-	if not selected then H.exploreSiteId = nil end
+	if not selected then H.exploreSiteId = nil; H.exploreListReturn = nil end
 	local filter = H.exploreFilter or "all"
 	add(function()
 		local bar = Instance.new("Frame")
@@ -11290,6 +11290,7 @@ function RENDERERS.explore()
 			local button = mkButton(bar, item[1], if filter == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 90), function()
 				H.exploreFilter = item[2]
 				H.exploreSiteId = nil
+				H.exploreListReturn = nil
 				content.CanvasPosition = Vector2.zero
 				render()
 			end, true, filter == item[2])
@@ -11347,7 +11348,11 @@ function RENDERERS.explore()
 
 	if selected then
 		add(function()
-			return mkButton(content, "탐험지 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function() H.exploreSiteId = nil; content.CanvasPosition = Vector2.zero; render() end, true)
+			return mkButton(content, "탐험지 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
+				H.exploreSiteId = nil
+				H.menuRestoreScroll = H.exploreListReturn; H.exploreListReturn = nil
+				content.CanvasPosition = Vector2.zero; render()
+			end, true)
 		end)
 		add(function()
 			local site = selected
@@ -11392,7 +11397,10 @@ function RENDERERS.explore()
 			add(function()
 				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김 · " .. (site.locked or "연구 조건 필요") else (if site.fieldCheckpoint then "이어하기 가능" else "탐험 가능") .. string.format(" · 남은 발견 %d · %d일", site.left, site.days)
 				local row = mkRow(content, site.name, caption, {
-					{ text = "상세", color = COLORS.paper, onClick = function() H.exploreSiteId = site.id; content.CanvasPosition = Vector2.zero; render() end },
+					{ text = "상세", color = COLORS.paper, onClick = function()
+						H.exploreListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
+						H.exploreSiteId = site.id; content.CanvasPosition = Vector2.zero; render()
+					end },
 				}, 86)
 				local key = if state == "locked" then "lock" elseif state == "done" then "cc0_yes" else "explore"
 				if H.hasIconArt(key) then withIcon(row, "FacilityArt", key, nil, 44) end
@@ -18417,14 +18425,14 @@ function RENDERERS.quest()
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = tabs
 		local specs = {
-			{ text = string.format("진행 %d", #view.quests.active), color = if section == "active" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "active"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
-			{ text = string.format("목표 %d", #autos), color = if section == "auto" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "auto"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
-			{ text = "지상 탐험", color = if section == "field" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "field"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
-			{ text = "해상 전투", color = if section == "sea" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "sea"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
-			{ text = string.format("완료 %d", #view.quests.done), color = if section == "done" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "done"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
-			{ text = "주점 의뢰", color = if section == "tavern" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "tavern"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = string.format("진행 %d", #view.quests.active), color = if section == "active" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "active"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = string.format("목표 %d", #autos), color = if section == "auto" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "auto"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = "지상 탐험", color = if section == "field" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "field"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = "해상 전투", color = if section == "sea" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "sea"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = string.format("완료 %d", #view.quests.done), color = if section == "done" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "done"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = "주점 의뢰", color = if section == "tavern" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "tavern"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end },
 		}
-		if intro then table.insert(specs, { text = "입문 과정", color = if section == "starter" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "starter"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end }) end
+		if intro then table.insert(specs, { text = "입문 과정", color = if section == "starter" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "starter"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end }) end
 		for i, spec in specs do
 			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true)
 			button.LayoutOrder = i
@@ -18525,11 +18533,13 @@ function RENDERERS.quest()
 	end)
 	local selected
 	for _, quest in active do if quest.id == H.questDetailId then selected = quest; break end end
-	if not selected then H.questDetailId = nil end
+	if not selected then H.questDetailId = nil; H.questListReturn = nil end
 	if selected then
 		add(function()
 			return mkButton(content, "의뢰 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
-				H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render()
+				H.questDetailId = nil
+				H.menuRestoreScroll = H.questListReturn; H.questListReturn = nil
+				content.CanvasPosition = Vector2.zero; render()
 			end, true)
 		end)
 	end
@@ -18538,6 +18548,11 @@ function RENDERERS.quest()
 		add(function()
 			local buttons = {
 				{ text = if expanded then "접기" else "상세", color = COLORS.grey, onClick = function()
+					if expanded then
+						H.menuRestoreScroll = H.questListReturn; H.questListReturn = nil
+					else
+						H.questListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
+					end
 					H.questDetailId = if expanded then nil else q.id
 					content.CanvasPosition = Vector2.zero
 					render()
@@ -18969,12 +18984,14 @@ function RENDERERS.war()
 	for _, c in view.wars or {} do
 		if c.id == H.warDetailId then selected = c; break end
 	end
-	if not selected then H.warDetailId = nil end
+	if not selected then H.warDetailId = nil; H.warListReturn = nil end
 	if selected then
 		local c = selected
 		add(function()
 			return mkButton(content, "← 작전 목록", COLORS.leather, UDim2.new(1, -6, 0, 48), function()
-				H.warDetailId = nil; content.CanvasPosition = Vector2.zero; render()
+				H.warDetailId = nil
+				H.menuRestoreScroll = H.warListReturn; H.warListReturn = nil
+				content.CanvasPosition = Vector2.zero; render()
 			end, true)
 		end)
 		add(function() return mkHeader(content, c.name) end)
@@ -19001,6 +19018,7 @@ function RENDERERS.war()
 				local tiles = {}
 				for _, c in view.wars or {} do
 					table.insert(tiles, { icon = "cc0_shield", title = c.name, sub = if c.blocked then c.blocked else string.format("%d차수 · Lv.%d", c.waves, c.minLevel), btn = "상세", color = COLORS.leather, onClick = function()
+						H.warListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
 						H.warDetailId = c.id; content.CanvasPosition = Vector2.zero; render()
 					end })
 				end
@@ -21578,6 +21596,9 @@ function render()
 		H.menuLastTab = nil
 		H.menuScroll = nil
 		H.menuRestoreScroll = nil
+		H.exploreListReturn = nil
+		H.questListReturn = nil
+		H.warListReturn = nil
 		headerLabel.Text = "새 게임"
 		setPortrait("선장실")
 		tabBar.Visible = false
@@ -22329,6 +22350,7 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	elseif tabId == "quest" and table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, sectionPage) then
 		H.questSection = sectionPage
 		H.questDetailId = nil
+		H.questListReturn = nil
 		content.CanvasPosition = Vector2.zero
 	elseif tabId == "crew" and (sectionPage == "recruit" or sectionPage == "roster" or sectionPage == "station") then
 		H.crewPage = sectionPage
