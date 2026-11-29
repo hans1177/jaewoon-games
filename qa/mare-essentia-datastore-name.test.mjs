@@ -2368,7 +2368,7 @@ test('개인별 직업 소품·복장·퇴근 표시가 기존 R15 일정에 연
   't.mode == "schedule" and t.job == "official"',
   't.workProp = held',
   'mesh:SetAttribute("WorkPropOriginalTransparency", mesh.Transparency)',
-  'local showWorkProp = routine == "work" or routine == "trade" or routine == "market_day"',
+  'local showWorkProp = (routine == "work" or routine == "trade" or routine == "market_day"',
   'if w.workProp and w.workProp.Parent and w.workPropVisible ~= showWorkProp then',
   'mesh.Transparency = if showWorkProp then (mesh:GetAttribute("WorkPropOriginalTransparency") or 0) else 1',
   'attire.hat = "straw"',

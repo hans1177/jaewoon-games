@@ -48,3 +48,15 @@ test('세부 직업: 마을 발전도에 따라(항구 단계·경제 단계)', 
   assert.match(ps, /SetAttribute\("ResidentJob", life\.subName or duty\.job\)/);
   for (const j of ['"빵 굽는 사람"', '"대장장이"', '"은행가"', '"인쇄공"', '"지도 제작자"', '"의원"', '"훈장"']) assert.ok(life.includes(j), j);
 });
+test('활동 소품: 동작마다 등록 소품을 손·몸 관절에 붙이고 바꿀 땐 투명도만', () => {
+  const assets = fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/AssetIds.luau`, 'utf8');
+  const block = ps.split('local ACTIVITY_PROP = {')[1].split('\n}')[0];
+  const used = [...block.matchAll(/\{ "(Relics|Cargo|Naval)", "([a-z0-9-]+)", "(RightHand|LeftHand|UpperTorso)"/g)];
+  assert.ok(used.length >= 30, String(used.length));
+  for (const m of used) assert.ok(assets.includes(`["${m[1]}/${m[2]}"]`), `미등록 소품 ${m[1]}/${m[2]}`);
+  for (const m of used) assert.ok(pose.includes(`kind == "`) , 'pose');
+  assert.match(ps, /joint\.Part0, joint\.Part1 = mount, mesh/);
+  assert.match(ps, /if w\.life then setActivityProp\(w, kind\) end/);
+  assert.match(ps, /and not w\.propShown/);
+  assert.match(ps, /local PROP_RACK_MAX = if UserInputService\.TouchEnabled then 2 else 4/);
+});
