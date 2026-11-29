@@ -1242,15 +1242,16 @@ local function withIcon(row, kind, asset, tint, px, portraitOffset, shipRefit)
 end
 
 -- [가죽 장정의 양피지 버튼] 재질·음각·손으로 찍힌 황동 리벳. 클릭·활성/비활성 로직 보존.
-local function mkButton(parent, text, color, size, onClick, enabled)
+local function mkButton(parent, text, color, size, onClick, enabled, selectedOption)
 	local b = Instance.new("TextButton")
 	b.Text = text
 	b.Size = size
 	local active = enabled ~= false
-	local highlighted = color == COLORS.gold or color == UI_BRASS
+	local highlighted = active and (selectedOption == true or color == COLORS.gold or color == UI_BRASS)
+	b:SetAttribute("SelectedMenuOption", selectedOption == true)
 	local danger = active and color == COLORS.red
 	local good = active and color == COLORS.green
-	local travel = active and color == COLORS.blue
+	local travel = active and color == COLORS.blue and selectedOption ~= true
 	local back = active and color == COLORS.leather
 	-- [장정 색채] 실행은 황동, 선택·확인은 양피지, 돌아가기는 가죽, 위험은 붉은 인주.
 	-- 기존 color 식별값은 행동 의미 구분에만 사용하고 파랑·초록 단색 채움은 없앤다.
@@ -1264,7 +1265,7 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 		else Color3.fromRGB(232, 211, 174)
 	b.TextColor3 = if active then inkTint else Color3.fromRGB(97, 93, 89)
 	b.Font = Enum.Font.GothamBold
-	b.TextSize = if size.Y.Offset >= 48 then math.clamp(math.floor(size.Y.Offset * 0.40), 20, 22) else math.clamp(math.floor((size.Y.Offset > 0 and size.Y.Offset or 40) * 0.37), 14, 20)
+	b.TextSize = if size.Y.Offset >= 48 then math.clamp(math.floor(size.Y.Offset * 0.40), 20, 22) else math.clamp(math.floor((size.Y.Offset > 0 and size.Y.Offset or 40) * 0.37), 16, 20)
 	b.TextWrapped = true
 	-- [모바일 실제 입력] 장식용 종이·황동 테두리가 클릭을 가리지 않도록 버튼이 카드보다 앞에서 입력을 받는다.
 	b.AutoButtonColor = active
@@ -1325,7 +1326,7 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 			elseif good then H.TONE.good
 			elseif travel then groupOf(currentTab).accent
 			elseif back then Color3.fromRGB(205, 163, 93) else INK_EDGE
-		edge.Thickness = if highlighted or danger or good or travel then 2.3 else 1.6
+		edge.Thickness = if selectedOption == true then 3 elseif highlighted or danger or good or travel then 2.3 else 1.6
 		edge.Transparency = if active then 0.02 else 0.4
 		edge.Parent = b
 		-- 깊이를 주는 안쪽 인쇄 테두리
@@ -1358,6 +1359,19 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 		mark.Parent = b
 		mark.Visible = not buttonArt and (size.X.Scale > 0 or size.X.Offset >= 60)
 		corner(mark, 2)
+		-- 선택은 실행 버튼의 금색과 구분한다. 기존 시설 탭의 하단 표식 규격을 재사용한다.
+		if selectedOption ~= nil then
+			local rule = Instance.new("Frame")
+			rule.Name = "SelectedOptionRule"
+			rule.BackgroundColor3 = UI_BRASS_DARK
+			rule.BorderSizePixel = 0
+			rule.Position = UDim2.new(0, 8, 1, -4)
+			rule.Size = UDim2.new(1, -16, 0, 3)
+			rule.ZIndex = b.ZIndex + 3
+			rule.Active = false
+			rule.Visible = active and selectedOption == true
+			rule.Parent = b
+		end
 		-- 눌림 표시는 기존 테두리 안에서만 바꾼다. 크기·입력 영역·원화는 유지한다.
 		if active and parent ~= H.tabStrip then
 			local normalEdgeColor, normalThickness = edge.Color, edge.Thickness
@@ -1388,7 +1402,7 @@ local function mkButton(parent, text, color, size, onClick, enabled)
 		corner(rivet, 3)
 		-- 인쇄 글자가 실제 종이 텍스처 아래로 가라앉지 않도록 별도 잉크 층을 둔다.
 		-- TextButton.Text 자체는 그대로 유지해 기존 상태 변경과 접근성을 보존한다.
-		if grain then
+		if grain or parent == H.tabStrip then
 			b.TextTransparency = 1
 			local caption = Instance.new("TextLabel")
 			caption.Name = "PrintedCaption"
@@ -2838,7 +2852,7 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 		caption.Position = UDim2.fromOffset(0, 53)
 		caption.Size = UDim2.new(1, 0, 0, 19)
 		caption.Font = Enum.Font.GothamBold
-		caption.TextSize = 14
+		caption.TextSize = 15
 		caption.TextWrapped = false
 		caption.ZIndex = 3
 		caption.TextColor3 = Color3.fromRGB(255, 244, 214)
@@ -4167,7 +4181,7 @@ do
 				if caption and caption:IsA("TextLabel") then
 					caption.Position = UDim2.fromOffset(0, CH - 23)
 					caption.Size = UDim2.new(1, 0, 0, 19)
-					caption.TextSize = if CW < 52 then 11 else 13
+					caption.TextSize = if CW < 52 then 13 else 15
 				end
 			end
 		end
@@ -6896,11 +6910,11 @@ function RENDERERS.harbor()
 				H.harborPage = item[2]
 				content.CanvasPosition = Vector2.zero
 				render()
-			end, true)
+			end, true, page == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
 			button:SetAttribute("SelectedSection", page == item[2])
-			button.TextSize = 16
+			button.TextSize = 17
 			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
 				local decoration = button:FindFirstChild(name)
 				if decoration then decoration.Visible = false end
@@ -6923,7 +6937,7 @@ function RENDERERS.harbor()
 			caption.AutomaticSize = Enum.AutomaticSize.None
 			caption.Position = UDim2.fromOffset(3, if icon then (if overview then 47 else 33) else 10)
 			caption.Size = UDim2.new(1, -6, 0, if overview then 20 else 23)
-			caption.TextSize = 16
+			caption.TextSize = 17
 			caption.TextXAlignment = Enum.TextXAlignment.Center
 			caption.TextTruncate = Enum.TextTruncate.AtEnd
 			caption.ZIndex = button.ZIndex + 2
@@ -7434,11 +7448,11 @@ function RENDERERS.crew()
 				H.crewDetailId = nil
 				content.CanvasPosition = Vector2.zero
 				render()
-			end, true)
+			end, true, page == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
 			button:SetAttribute("SelectedSection", page == item[2])
-			button.TextSize = 14
+			button.TextSize = 17
 			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
 				local decoration = button:FindFirstChild(name)
 				if decoration then decoration.Visible = false end
@@ -7749,11 +7763,11 @@ function RENDERERS.status()
 				H.captainPage = item[2]
 				content.CanvasPosition = Vector2.zero
 				render()
-			end, true)
+			end, true, page == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
 			button:SetAttribute("SelectedSection", page == item[2])
-			button.TextSize = 16
+			button.TextSize = 17
 			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
 				local decoration = button:FindFirstChild(name)
 				if decoration then decoration.Visible = false end
@@ -7776,7 +7790,7 @@ function RENDERERS.status()
 			caption.AutomaticSize = Enum.AutomaticSize.None
 			caption.Position = UDim2.fromOffset(if icon then 39 else 6, 5)
 			caption.Size = UDim2.new(1, if icon then -45 else -12, 0, 29)
-			caption.TextSize = 16
+			caption.TextSize = 17
 			caption.TextWrapped = true
 			caption.TextXAlignment = Enum.TextXAlignment.Center
 			caption.TextTruncate = Enum.TextTruncate.AtEnd
@@ -8354,7 +8368,7 @@ function RENDERERS.status()
 		for n, spec in specs do
 			local button = mkButton(bar, spec[2], if filter == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
 				H.gearFilter = spec[1]; H.gearSelectedId = nil; render()
-			end, true)
+			end, true, filter == spec[1])
 			button.TextSize = 16
 			button.TextWrapped = true
 			button.LayoutOrder = n
@@ -9379,7 +9393,7 @@ function RENDERERS.market()
 		for n, spec in sections do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 54), function()
 				H.marketPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
-			end, true)
+			end, true, page == spec[1])
 			button.LayoutOrder = n
 			button.TextSize = 17
 			button:SetAttribute("SelectedSection", page == spec[1])
@@ -9627,7 +9641,7 @@ function RENDERERS.route()
 		for i, spec in {{ "항로", "routes" }, { "해도", "chart" }, { "항해 기록", "journal" }} do
 			local button = mkButton(bar, spec[1], if page == spec[2] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
 				if spec[2] == "routes" then openTab("route") else openTab("map", spec[2]) end
-			end, true)
+			end, true, page == spec[2])
 			button.LayoutOrder = i
 			button.TextSize = 16
 			button.TextWrapped = true
@@ -10433,7 +10447,7 @@ local function renderYard(page)
 							if parent and parent:IsA("ScrollingFrame") then parent.CanvasPosition = Vector2.zero end
 							tradeHallRefresh()
 						else content.CanvasPosition = Vector2.zero; render() end
-					end, true)
+					end, true, selected)
 				button.Name = "YardShipChoice_" .. tostring(candidate.id)
 				button:SetAttribute("SelectedShip", selected)
 				button.Position = UDim2.fromOffset((n - 1) * 150, 2)
@@ -11244,11 +11258,11 @@ function RENDERERS.explore()
 				H.exploreSiteId = nil
 				content.CanvasPosition = Vector2.zero
 				render()
-			end, true)
+			end, true, filter == item[2])
 			button.LayoutOrder = i
 			button.Name = "VisualSection_" .. item[2]
 			button:SetAttribute("SelectedSection", filter == item[2])
-			button.TextSize = 14
+			button.TextSize = 17
 			for _, name in { "PressedEdge", "BookRibbon", "BrassRivet" } do
 				local decoration = button:FindFirstChild(name)
 				if decoration then decoration.Visible = false end
@@ -18764,7 +18778,7 @@ function RENDERERS.board()
 		for n, spec in {{ "visit", "주점 활동" }, { "jobs", "의뢰 장부" }, { "stories", "소문·이야기" }} do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 48), function()
 				H.tavernMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
-			end, true)
+			end, true, page == spec[1])
 			button.TextSize = 16
 			button.TextWrapped = true
 			buttons[n] = button
@@ -18992,7 +19006,7 @@ function RENDERERS.battle()
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather,
 				UDim2.new(1/3, -4, 0, 48), function()
 					H.battleMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
-				end, true)
+				end, true, page == spec[1])
 			button.TextSize = 16
 			button.TextWrapped = true
 			buttons[n] = button
@@ -19151,7 +19165,7 @@ function RENDERERS.diplomacy()
 		for n, spec in {{ "relations", "외교·관계" }, { "world", "세계 정세" }, { "voyagers", "항해자" }} do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(112, 54), function()
 				H.diplomacyPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
-			end, true)
+			end, true, page == spec[1])
 			button.LayoutOrder = n
 			button.TextSize = 17
 			button:SetAttribute("SelectedSection", page == spec[1])
@@ -19811,7 +19825,7 @@ function H.renderTabs()
 				textLimit.Parent = caption
 			else
 				b.TextXAlignment = Enum.TextXAlignment.Right
-				b.TextSize = 14
+				b.TextSize = 17
 			end
 		end
 		if selected then
