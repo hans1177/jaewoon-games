@@ -36,9 +36,15 @@ test('세부 일과(방대한 스케줄): 취미·가족·문화 습관·그날 
 });
 test('세부 일과 동작은 모두 실제 Pose 동작', () => {
   const kinds = new Set();
-  for (const blk of [life.split('L.HOBBIES = {')[1].split('\n}')[0], life.split('L.JOB_PHASES = {')[1].split('\n}')[0], life.split('L.JOB_TRADE = {')[1].split('\n}')[0], life.split('local POOLS = {')[1].split('\n}')[0], life.split('local CULTURE_HABITS = {')[1].split('\n}')[0]]) {
+  for (const blk of [life.split('L.HOBBIES = {')[1].split('\n}')[0], life.split('L.JOB_PHASES = {')[1].split('\n}')[0], life.split('L.JOB_TRADE = {')[1].split('\n}')[0], life.split('local POOLS = {')[1].split('\n}')[0], life.split('local CULTURE_HABITS = {')[1].split('\n}')[0], life.split('L.SUBJOBS = {')[1].split('\n}\n')[0]]) {
     for (const m of blk.matchAll(/kinds = \{([^}]*)\}|\{ "[^"]+", \{([^}]*)\} \}/g)) for (const k of (m[1] || m[2]).matchAll(/"([a-z_]+)"/g)) kinds.add(k[1]);
   }
   assert.ok(kinds.size > 40, String(kinds.size));
   for (const k of kinds) assert.ok(pose.includes(`kind == "${k}"`), `Pose 에 ${k} 없음`);
+});
+test('세부 직업: 마을 발전도에 따라(항구 단계·경제 단계)', () => {
+  assert.match(life, /function L\.subjob\(job: string, lvl: number, seed: number\)/);
+  assert.match(ps, /math\.clamp\(math\.floor\(tonumber\(nextSim and nextSim\.stage\) or lvl\), 1, 5\)/);
+  assert.match(ps, /SetAttribute\("ResidentJob", life\.subName or duty\.job\)/);
+  for (const j of ['"빵 굽는 사람"', '"대장장이"', '"은행가"', '"인쇄공"', '"지도 제작자"', '"의원"', '"훈장"']) assert.ok(life.includes(j), j);
 });

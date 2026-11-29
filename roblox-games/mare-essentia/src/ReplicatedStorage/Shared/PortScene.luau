@@ -2102,7 +2102,7 @@ local function residentBubble(w, show: boolean, now: number)
 	local nextRow = w.lifeRows and ResidentLife.nextOf(w.lifeRows, hour)
 	local event = w.lifeEvent and ResidentLife.EVENT_TEXT[w.lifeEvent]
 	local text = string.format("<b>%s</b> <font color=\"#e2b65c\">%s</font>  <font size=\"10\" color=\"#bba588\">%s · %s</font>%s\n%s\n%s %s %s %s\n<font size=\"11\" color=\"#c9b48f\">다음: %s</font>\n<font size=\"11\" color=\"#d9c7a5\">오늘 목표: %s %d%%</font>",
-		life.name, RESIDENT_JOB_KO[life.job] or "", life.traitText, life.family or "",
+		life.name, life.subName or RESIDENT_JOB_KO[life.job] or "", life.traitText, life.family or "",
 		if event then "  <font color=\"#ff9f6a\">" .. event .. "</font>" else "",
 		ResidentLife.describe(life, routine, kind, needs, w.lifeRow),
 		needBar("🍞", needs.hunger), needBar("⚡", needs.energy), needBar("💬", needs.social), needBar("🎭", needs.fun),
@@ -2398,8 +2398,11 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						-- [개인 생활 · 2026-11-29 오너: "주민들 심즈수준으로 모션 일거리 개인일정 디테일 강화"]
 						-- 이름·성격 두 개·오늘의 목표·요일별 일정(평일/장날/쉬는 날)·욕구(배고픔·기운·어울림·재미). 연출 전용.
 						local life = ResidentLife.profile(math.floor(math.abs(work.X * 7.13 + work.Z * 3.71)) + i * 131 + #tostring(info.portId or ""),
-							duty.job, key, fig:GetAttribute("Female") == true)
+							duty.job, key, fig:GetAttribute("Female") == true,
+							math.clamp(math.floor(tonumber(nextSim and nextSim.stage) or lvl), 1, 5))
 						this.life = life
+						-- [세부 직업 · 마을 발전도] 1단계 13가지 → 5단계 56가지(빵집·대장간 … 은행가·인쇄공·지도 제작자)
+						fig:SetAttribute("ResidentJob", life.subName or duty.job)
 						this.lifeTimes = { wake = duty.wake + shift, market = marketAt, leave = marketEnd, home = homeAt }
 						fig:SetAttribute("ResidentName", life.name)
 						fig:SetAttribute("ResidentTraits", life.traitText)
