@@ -13188,6 +13188,7 @@ do
 		if not view or currentTab == "trade" or currentTab == "yard" then return end
 		local step = H.nextStep()
 		local counsel = view.counsel and view.counsel[1]
+		local duplicateAdvice = step and counsel and step.tab == counsel.tab and step.text == counsel.text
 		local rewards = 0
 		for _, q in (view.quests and view.quests.active) or {} do
 			if q.kind ~= "deliver" and (q.progress or 0) >= (q.amount or math.huge) then rewards += 1 end
@@ -13195,13 +13196,14 @@ do
 		add(function()
 			local row = Instance.new("Frame")
 			row.Name = "MenuHomeStrip"
+			local cardCount = if duplicateAdvice then 2 else 3
 			local compact = content.AbsoluteSize.X < 606
-			row.Size = UDim2.new(1, -6, 0, if compact then 342 else 110)
+			row.Size = UDim2.new(1, -6, 0, if compact then cardCount * 116 - 6 else 110)
 			row.BackgroundTransparency = 1
 			local grid = Instance.new("UIGridLayout")
-			grid.CellSize = if compact then UDim2.new(1, 0, 0, 110) else UDim2.new(1 / 3, -4, 1, 0)
+			grid.CellSize = if compact then UDim2.new(1, 0, 0, 110) else UDim2.new(1 / cardCount, -6 * (cardCount - 1) / cardCount, 1, 0)
 			grid.CellPadding = UDim2.fromOffset(6, if compact then 6 else 0)
-			grid.FillDirectionMaxCells = if compact then 1 else 3
+			grid.FillDirectionMaxCells = if compact then 1 else cardCount
 			grid.SortOrder = Enum.SortOrder.LayoutOrder
 			grid.Parent = row
 			local function cell(order, title, body, color, tab)
@@ -13259,12 +13261,21 @@ do
 				if tab then
 					b.Activated:Connect(function()
 						Sfx.play("sfx_click", 0.4)
-						openTab(tab)
+						if order == 3 and tab == "quest" then
+							H.questSection = "active"
+							H.questDetailId = nil
+							content.CanvasPosition = Vector2.zero
+							render()
+						else
+							openTab(tab)
+						end
 					end)
 				end
 			end
 			cell(1, "지금 할 일", step and step.text or "자유롭게 교역해 봐", Color3.fromRGB(58, 98, 64), step and step.tab or nil)
-			cell(2, "추천", counsel and tostring(counsel.text) or "시세가 싼 특산품을 찾아봐", Color3.fromRGB(64, 78, 112), counsel and counsel.tab or "trade")
+			if not duplicateAdvice then
+				cell(2, "추천", counsel and tostring(counsel.text) or "시세가 싼 특산품을 찾아봐", Color3.fromRGB(64, 78, 112), counsel and counsel.tab or "trade")
+			end
 			cell(3, "보상 받기", if rewards > 0 then string.format("받을 보상 %d개", rewards) else "받을 보상 없음", if rewards > 0 then Color3.fromRGB(140, 98, 34) else Color3.fromRGB(90, 84, 76), if rewards > 0 then "quest" else nil)
 			return row
 		end)
@@ -17701,11 +17712,11 @@ function RENDERERS.quest()
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = tabs
 		local specs = {
-			{ text = string.format("진행 %d", #view.quests.active), color = if section == "active" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "active"; H.questDetailId = nil; render() end },
-			{ text = string.format("목표 %d", #autos), color = if section == "auto" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "auto"; render() end },
-			{ text = "지상 탐험", color = if section == "field" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "field"; render() end },
-			{ text = "해상 전투", color = if section == "sea" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "sea"; render() end },
-			{ text = string.format("완료 %d", #view.quests.done), color = if section == "done" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "done"; render() end },
+			{ text = string.format("진행 %d", #view.quests.active), color = if section == "active" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "active"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = string.format("목표 %d", #autos), color = if section == "auto" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "auto"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = "지상 탐험", color = if section == "field" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "field"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = "해상 전투", color = if section == "sea" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "sea"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
+			{ text = string.format("완료 %d", #view.quests.done), color = if section == "done" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "done"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
 		}
 		for i, spec in specs do
 			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true)
