@@ -1187,7 +1187,40 @@ for option,reason in [('bad_index','GLB_INDEX_RANGE'),('nan','GLB_NONFINITE_POSI
     try: inspect_held_animal_glb(glb(**{option:True}))
     except ValueError as e: assert str(e)==reason,(option,e)
     else: raise AssertionError(option)
+# 동일 검사 함수로 실제 스킨 버퍼를 검증한다.
+def skinned_glb(case='valid'):
+    pos=struct.pack('<9f',0,0,0,1,0,0,0,1,0)
+    idx=struct.pack('<3000H',*([0,1,2]*1000))
+    ji=bytes([2 if case=='joint_index' else 1,0,0,0]*3)
+    integer=case in ('normalized','unnormalized')
+    we=bytes([128,127,0,0]*3) if integer else struct.pack('<12f',*([float('nan') if case=='nan_weight' else -0.1 if case=='negative_weight' else 0.2 if case=='weight_sum' else 0.5,0.5,0,0]*3))
+    chunks=[pos,idx,ji,we]
+    views=[];binary=b''
+    for chunk in chunks:
+        views.append({'buffer':0,'byteOffset':len(binary),'byteLength':len(chunk)})
+        binary+=chunk
+    attrs={'POSITION':0,'JOINTS_0':2,'WEIGHTS_0':3}
+    if case=='missing_weights': del attrs['WEIGHTS_0']
+    model={'asset':{'version':'2.0'},'buffers':[{'byteLength':len(binary)}],
+      'bufferViews':views,'accessors':[
+        {'bufferView':0,'componentType':5126,'count':3,'type':'VEC3'},
+        {'bufferView':1,'componentType':5123,'count':3000,'type':'SCALAR'},
+        {'bufferView':2,'componentType':5121,'count':3,'type':'VEC4'},
+        {'bufferView':3,'componentType':5121 if integer else 5126,'count':2 if case=='count' else 3,'type':'VEC4','normalized':case=='normalized'}],
+      'meshes':[{'primitives':[{'attributes':attrs,'indices':1}]}],
+      'nodes':[{'name':'Root','children':[1]},{'name':'Body'},{'mesh':0,'skin':0}],
+      'skins':[{'joints':[0,1]}]}
+    meta=json.dumps(model).encode();meta+=b' '*((-len(meta))%4);binary+=b'\x00'*((-len(binary))%4)
+    return b'glTF'+struct.pack('<III',2,28+len(meta)+len(binary),len(meta))+b'JSON'+meta+struct.pack('<I',len(binary))+b'BIN\x00'+binary
+for case in ('valid','normalized'):
+    result=inspect_held_animal_glb(skinned_glb(case))
+    assert result['jointCount']==2 and result['visualQualityApproved'] is False
+for case,reason in [('joint_index','GLB_SKIN_JOINT_INDEX'),('nan_weight','GLB_SKIN_WEIGHT_VALUE'),('negative_weight','GLB_SKIN_WEIGHT_VALUE'),('weight_sum','GLB_SKIN_WEIGHT_SUM'),('missing_weights','GLB_SKIN_ATTRIBUTES'),('count','GLB_SKIN_ACCESSOR_LAYOUT'),('unnormalized','GLB_SKIN_ACCESSOR_LAYOUT')]:
+    try: inspect_held_animal_glb(skinned_glb(case))
+    except ValueError as e: assert str(e)==reason,(case,e)
+    else: raise AssertionError(case)
 print('MARE_HELD_ANIMAL_GEOMETRY_FIXTURES=8')
+print('MARE_HELD_ANIMAL_SKIN_FIXTURES=9')
 data=glb()
 digest=hashlib.sha256(data).hexdigest()
 proof={'source':'https://github.com/owner/repo/blob/'+'a'*40+'/animal/Goat.glb',
