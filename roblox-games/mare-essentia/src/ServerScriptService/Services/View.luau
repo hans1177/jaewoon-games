@@ -1255,6 +1255,7 @@ return function(D, S)
 				joined = table.find(state.companions, c.id) ~= nil,
 				affinity = state.affinity[c.id] or 0,
 				tier = D.Specialties.affinityTier(state.affinity[c.id] or 0),
+				navalDuty = S.Perk.dutyInfo(state, c.id),
 				blocked = S.Perk.recruitBlock(state, c),
 			})
 			end
