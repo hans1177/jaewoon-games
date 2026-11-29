@@ -2,15 +2,15 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "46203818449",
+    "runId": "46205314470",
     "kind": "deep",
     "portBatch": null,
-    "at": "2026-11-29T00:00:18.989Z",
-    "sourceRevision": "09df7dc5db8afc398966ef3664147bf82ae93eb5",
+    "at": "2026-11-29T00:18:26.534Z",
+    "sourceRevision": "e87b4deaa2be30c98f1943ca1b4eca4e591a2df8",
     "captureArtifact": {
-      "name": "studio-frames-46203818449",
+      "name": "studio-frames-46205314470",
       "retentionDays": 1,
-      "runId": "46203818449"
+      "runId": "46205314470"
     },
     "result": "FAIL",
     "frames": 9,
@@ -25,10 +25,36 @@
       "capturedFrames": 9,
       "abortedEarly": true
     },
-    "path": "runs/46203818449"
+    "path": "runs/46205314470"
   },
-  "lastDeepAt": "2026-11-29T00:00:18.989Z",
+  "lastDeepAt": "2026-11-29T00:18:26.534Z",
   "runs": [
+    {
+      "runId": "46205314470",
+      "kind": "deep",
+      "portBatch": null,
+      "at": "2026-11-29T00:18:26.534Z",
+      "sourceRevision": "e87b4deaa2be30c98f1943ca1b4eca4e591a2df8",
+      "captureArtifact": {
+        "name": "studio-frames-46205314470",
+        "retentionDays": 1,
+        "runId": "46205314470"
+      },
+      "result": "FAIL",
+      "frames": 9,
+      "changedFrames": 9,
+      "summary": {
+        "plannedSteps": 1000,
+        "completedSteps": 36,
+        "plannedClicks": 12,
+        "successfulClicks": 3,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 70,
+        "capturedFrames": 9,
+        "abortedEarly": true
+      },
+      "path": "runs/46205314470"
+    },
     {
       "runId": "46203818449",
       "kind": "deep",
@@ -262,32 +288,6 @@
         "abortedEarly": true
       },
       "path": "runs/46196304045"
-    },
-    {
-      "runId": "46184754288",
-      "kind": "deep",
-      "portBatch": null,
-      "at": "2026-11-28T20:14:56.646Z",
-      "sourceRevision": "d8538ecef0e8a77ed88e07678b2d6c849919ff50",
-      "captureArtifact": {
-        "name": "studio-frames-46184754288",
-        "retentionDays": 1,
-        "runId": "46184754288"
-      },
-      "result": "FAIL",
-      "frames": 9,
-      "changedFrames": 9,
-      "summary": {
-        "plannedSteps": 1000,
-        "completedSteps": 36,
-        "plannedClicks": 12,
-        "successfulClicks": 3,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 70,
-        "capturedFrames": 9,
-        "abortedEarly": true
-      },
-      "path": "runs/46184754288"
     }
   ]
 }
