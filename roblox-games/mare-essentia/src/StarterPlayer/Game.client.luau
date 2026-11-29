@@ -6499,7 +6499,7 @@ function H.statStrip(items)
 			local st = Instance.new("UIStroke")
 			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			st.Color = H.TONE[it.tone or "key"] or INK_EDGE
-			st.Thickness = if it.tone == "bad" then 2.3 else 1.3
+			st.Thickness = if it.tone == "bad" then 2.3 elseif it.tone == "key" then 2 else 1.3
 			st.Transparency = if it.tone == "bad" then 0.05 else 0.35
 			st.Parent = chip
 			local lb = Instance.new("TextLabel")
@@ -6539,8 +6539,8 @@ function H.statStrip(items)
 				track.Name = "MenuMetricTrack"
 				track.BackgroundColor3 = Color3.fromRGB(178, 151, 112)
 				track.BorderSizePixel = 0
-				track.Position = UDim2.new(0, 8, 1, -12)
-				track.Size = UDim2.new(1, -16, 0, 8)
+				track.Position = UDim2.new(0, 8, 1, -16)
+				track.Size = UDim2.new(1, -16, 0, 12)
 				track.ClipsDescendants = true
 				track.Parent = chip
 				corner(track, 2)
@@ -6588,12 +6588,12 @@ function H.statStrip(items)
 				valueHeight = math.max(valueHeight, math.ceil(measured.Y) + 4)
 			end
 			local valueTop = titleHeight + 12
-			local cellHeight = math.max(112, valueTop + valueHeight + 18)
+			local cellHeight = math.max(118, valueTop + valueHeight + 24)
 			for _, pair in metricLabels do
 				pair.title.Size = UDim2.new(1, pair.title.Size.X.Offset, 0, titleHeight)
 				pair.divider.Position = UDim2.fromOffset(8, titleHeight + 7)
 				pair.value.Position = UDim2.fromOffset(8, valueTop)
-				pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + 18))
+				pair.value.Size = UDim2.new(1, -16, 1, -(valueTop + 24))
 			end
 			lay.CellSize = UDim2.new(1 / cols, -6 * (cols - 1) / cols, 0, cellHeight)
 			local height = rows * cellHeight + (rows - 1) * 6
@@ -9457,9 +9457,9 @@ function RENDERERS.route()
 		list.Position = UDim2.fromOffset(0, 0)
 		list.Size = UDim2.new(if wide then 0.43 else 1, if wide then -5 else 0, 1, 0)
 		detail.Position = if wide then UDim2.new(0.43, 5, 0, 0) else UDim2.fromOffset(0, 0)
-		detail.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 1, if showActions then -54 else 0)
-		footer.Position = if wide then UDim2.new(0.43, 5, 1, -48) else UDim2.new(0, 0, 1, -48)
-		footer.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 0, 48)
+		detail.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 1, if showActions then -64 else 0)
+		footer.Position = if wide then UDim2.new(0.43, 5, 1, -54) else UDim2.new(0, 0, 1, -54)
+		footer.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 0, 54)
 		if depart then
 			depart.Position = if wide then UDim2.fromOffset(0, 0) else UDim2.new(0.38, 4, 0, 0)
 			depart.Size = if wide then UDim2.fromScale(1, 1) else UDim2.new(0.62, -4, 1, 0)
@@ -17796,11 +17796,11 @@ function RENDERERS.tech()
 		footer.Visible = selected ~= nil
 		back.Visible = not wide and selected ~= nil
 		list.Position = UDim2.fromOffset(0, 0)
-		list.Size = UDim2.new(if wide then 0.43 else 1, if wide then -5 else 0, 1, 0)
-		detail.Position = if wide then UDim2.new(0.43, 5, 0, 0) else UDim2.fromOffset(0, 0)
-		detail.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 1, if selected then -54 else 0)
-		footer.Position = if wide then UDim2.new(0.43, 5, 1, -48) else UDim2.new(0, 0, 1, -48)
-		footer.Size = UDim2.new(if wide then 0.57 else 1, if wide then -5 else 0, 0, 48)
+		list.Size = UDim2.new(if wide then 0.40 else 1, if wide then -5 else 0, 1, 0)
+		detail.Position = if wide then UDim2.new(0.40, 5, 0, 0) else UDim2.fromOffset(0, 0)
+		detail.Size = UDim2.new(if wide then 0.60 else 1, if wide then -5 else 0, 1, if selected then -64 else 0)
+		footer.Position = if wide then UDim2.new(0.40, 5, 1, -54) else UDim2.new(0, 0, 1, -54)
+		footer.Size = UDim2.new(if wide then 0.60 else 1, if wide then -5 else 0, 0, 54)
 		if action then
 			action.Position = if wide then UDim2.fromOffset(0, 0) else UDim2.new(0.38, 4, 0, 0)
 			action.Size = if wide then UDim2.fromScale(1, 1) else UDim2.new(0.62, -4, 1, 0)
