@@ -102,6 +102,7 @@ return function(D, S)
 			crew = state.ship.crew,
 			maxCrew = def.crew,
 			supplies = state.ship.supplies,
+			maxSupplies = S.State.maxSupplies(),
 			cannons = def.cannons,
 			speed = def.speed,
 			cargoUsed = S.State.cargoUsed(state),
@@ -235,11 +236,16 @@ return function(D, S)
 			})
 		end
 
-		-- 이 항구에서 다루는 물건만 보인다: 특산 > 수요 > 내가 가진 것. (너무 적으면 전부)
+		-- 이 항구의 특산·수요·보유품과 실제 진행 중인 납품 목표만 표시한다.
 		do
+			local targetGoods = {}
+			for questId in state.quests.active do
+				local q = D.Quests.ById[questId]
+				if q and q.kind == "deliver" and q.goodId then targetGoods[q.goodId] = true end
+			end
 			local shown = {}
 			for _, g in view.goods do
-				if g.tag ~= "" or g.owned > 0 then
+				if g.tag ~= "" or g.owned > 0 or targetGoods[g.id] then
 					table.insert(shown, g)
 				end
 			end
@@ -522,9 +528,10 @@ return function(D, S)
 			if portId ~= port.id and D.PortEras.isOpen(portId, S.State.year(state)) then
 				local plan = S.Sailing.preview(state, portId)
 				local region = D.Regions.of(D.Ports.Ports[portId])
+				local locked, blockTab = S.Sailing.regionBlock(state, D.Ports.Ports[portId])
 				table.insert(view.routes, {
 					region = region.name,
-					locked = if not D.Regions.isOpen(state.careers.adventure.level, D.Regions.homeTier(D.Ports.Ports, D.Ports.Nations[state.nationId]), D.Regions.tierOf(portId, D.Ports.Ports[portId].lat, D.Ports.Ports[portId].lon)) then string.format("모험 Lv.%d 필요", region.minLevel) else nil,
+					locked = locked, blockTab = blockTab,
 					id = portId,
 					yard = D.Ports.Ports[portId].shipyard == true,
 					quest = questTargets[portId],
