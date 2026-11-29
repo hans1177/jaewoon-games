@@ -1786,6 +1786,29 @@ do
 	ok = act(st, "Accept", { questId = "q_first_trade" })
 	check("cannot redo quest", ok == false)
 
+	-- 완료 안내는 실제 후속 의뢰와 담당자를 사용하며, 이미 완료한 갈래는 제외한다.
+	do
+		local ns = newState("england")
+		table.insert(ns.companions, "c_halley")
+		local accepted = S.Quest.handlers.Accept(ns, { questId = "intro_tavern_1" })
+		local claimed, msg = S.Quest.handlers.Claim(ns, { questId = "intro_tavern_1" })
+		check("연계 안내: 실제 다음 의뢰 담당자와 의뢰처", accepted and claimed
+			and string.find(msg, "각자의 자리", 1, true) ~= nil
+			and string.find(msg, "담당: 주점 주인", 1, true) ~= nil
+			and string.find(msg, "의뢰처: 주점", 1, true) ~= nil)
+		local sceneFound = false
+		for _, scene in (ns :: any)._scenes or {} do
+			if scene.kind == "end" and string.find(scene.text, "연계 의뢰 안내", 1, true) then sceneFound = true end
+		end
+		check("연계 안내: 기존 완료 장면에도 전달", sceneFound)
+		local bs = newState("england")
+		table.insert(bs.companions, "c_halley")
+		bs.quests.done.intro_tavern_2 = true
+		S.Quest.handlers.Accept(bs, { questId = "intro_tavern_1" })
+		local ok, text = S.Quest.handlers.Claim(bs, { questId = "intro_tavern_1" })
+		check("연계 안내: 이미 완료한 의뢰 제외", ok and not string.find(text, "연계 의뢰 안내", 1, true))
+	end
+
 	-- 동시 진행 제한
 	local many = newState()
 	local accepted = 0
