@@ -4677,15 +4677,37 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local homeRejectRoad, homeRejectStreet, homeRejectReserved = 0, 0, 0
 	local homeRejectSize, homePreLoose, homeRejectBody = 0, 0, 0
 	local houseSpots = {}
+	local homeRefresh = { rows = {}, order = {}, live = false, density = dens }
 	local function fillRow(z, t, xStart, side, laneIndex, rowIndex)
+		local live = homeRefresh.live
+		local rowKey = ("%d:%d:%d"):format(side, laneIndex, rowIndex)
+		local row = homeRefresh.rows[rowKey]
+		if not row then
+			row = { args = { z, t, xStart, side, laneIndex, rowIndex }, slots = {}, placed = 0 }
+			homeRefresh.rows[rowKey] = row
+			table.insert(homeRefresh.order, row)
+		end
+		local rng = if live then seeded(info.portId .. ":home-growth:" .. rowKey) else rng
 		local x = xStart
-		local slotIndex, rowPlaced = 0, 0
+		local slotIndex, rowPlaced = 0, row.placed
 		while x > X_END do
 			slotIndex += 1
+			local entry
+			if live then
+				entry = row.slots[slotIndex]
+				if not entry then break end
+				x = entry.x
+			else
+				entry = { x = x, roll = rng:NextNumber() }
+				row.slots[slotIndex] = entry
+			end
 			local plotId = ("%s:home:%d:%d:%d:%d"):format(info.portId, side, laneIndex, rowIndex, slotIndex)
 			-- [도시 성장] 항구 쪽 오래된 구획과 발전 후 새로 열린 외곽 구획을 구분한다.
 			local quarter = if laneIndex == 0 then "old" elseif lvl >= 3 then "new" else "edge"
-			if rng:NextNumber() < dens and homePlaced < portPlotLimit and rowPlaced < rowPlotLimit then
+			if entry.roll < (if live then homeRefresh.density else dens)
+				and (not live or (not entry.used and not entry.attempted and entry.roll >= dens))
+				and homePlaced < portPlotLimit and rowPlaced < rowPlotLimit then
+				entry.attempted = true
 				homeCandidates += 1
 				local sz = S * rng:NextNumber(0.9, 1.08)
 				-- [주택 정렬] 바둑판·운하는 곧게, 구시가지 골목은 불규칙하게, 언덕은 층차형으로.
@@ -4706,7 +4728,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					elseif roll <= mix[1] + mix[2] + mix[3] then 3
 					elseif roll <= mix[1] + mix[2] + mix[3] + mix[4] then 4 else 5
 				-- [시장·창고 성장] 실제 상업시설이 늘어난 신시가지에서만 일부 상가를 한 등급 크게 만든다.
-				local built = info.sim and info.sim.buildings
+				local built = if live then homeRefresh.stock else info.sim and info.sim.buildings
 				local merchantGrowth = built and ((built.market or 0) >= 3 or (built.warehouse or 0) >= 4)
 				if merchantGrowth and lvl >= 3 and quarter == "new"
 					and sizeClass == 3 and roll % 3 == 0 then sizeClass = 4 end
@@ -4844,11 +4866,35 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								break
 							end
 						end
+						if chosenShift and live then
+							local at = pos + chosenShift
+							local floor = folder:FindFirstChild("TownFloor")
+							local root = homeRefresh.root
+							if not floor or not floor:IsA("BasePart")
+								or math.abs(at.X - floor.Position.X) + actualHalfX > floor.Size.X * 0.5
+								or math.abs(at.Z - floor.Position.Z) + actualHalfZ > floor.Size.Z * 0.5
+								or (root and math.abs(root.Position.X - at.X) < actualHalfX + 8
+									and math.abs(root.Position.Z - at.Z) < actualHalfZ + 8) then
+								chosenShift = nil
+							else
+								local params = OverlapParams.new()
+								params.FilterType = Enum.RaycastFilterType.Include
+								params.FilterDescendantsInstances = { folder }
+								for _, hit in workspace:GetPartBoundsInBox(CFrame.new(at.X, 5, at.Z),
+									Vector3.new(actualHalfX * 2, 9, actualHalfZ * 2), params) do
+									if hit.CanCollide and hit.Transparency < 0.9 and hit.Size.Y > 1
+										and hit.Name ~= "Ground" and hit.Name ~= "TownFloor" and not hit:GetAttribute("RoadStrip") then
+										chosenShift = nil; break
+									end
+								end
+							end
+						end
 						if chosenShift then
 							if chosenShift.Magnitude > 0 then staged:PivotTo(CFrame.new(chosenShift) * staged:GetPivot()) end
 							pos += chosenShift
 							for _, object in staged:GetChildren() do object.Parent = folder end
 							homePlaced += 1
+							entry.used = true
 							table.insert(houseSpots, { pos = pos, side = side, laneZ = laneNear, laneW = laneWidth })
 							rowPlaced += 1
 							if chosenShift.Magnitude > 0 then homeShifted += 1 end
@@ -4877,7 +4923,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local facadeFront = if pos.Z > 0 then -1 else 1
 							local anchor = bounds.Position + chosenShift
 							local accentName = homeArch.growthAccent
-							if lvl >= 2 and villageAccents < villageAccentCap and accentName
+							if not live and lvl >= 2 and villageAccents < villageAccentCap and accentName
 								and AssetIds["Town/" .. accentName] and homePlaced % (if touchHousing then 13 else 9) == 2 then
 								local at = Vector3.new(anchor.X, pos.Y + math.max(1.2, dimensions.Y * 0.24),
 									anchor.Z + facadeFront * dimensions.Z * 0.34)
@@ -4897,7 +4943,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							-- [상업 주택 지붕 성장] 4단계 이상 신시가지 중 실제 상가 성장 조건을 충족한 주택만.
 							-- 평지붕·고상가옥·동아시아 기와에는 유럽식 박공을 혼용하지 않는다.
 							local crownName = homeArch.growthCrown
-							if lvl >= 4 and quarter == "new" and merchantGrowth and sizeClass >= 3
+							if not live and lvl >= 4 and quarter == "new" and merchantGrowth and sizeClass >= 3
 								and villageCrowns < villageCrownCap and crownName
 								and AssetIds["Town/" .. crownName] and homePlaced % (if touchHousing then 17 else 11) == 3 then
 								local at = Vector3.new(anchor.X, pos.Y + dimensions.Y * 0.77,
@@ -4915,7 +4961,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							-- [밤이 밝아지는 창] 기존 주야 조명의 PointLight 갱신 경로에 자동 연결된다.
 							-- 모바일 5곳/PC 11곳만 만들고 야간 시간에만 조도가 강해진다.
-							if lvl >= 2 and nightWindows < nightWindowLimit and homePlaced % 13 == 1 then
+							if not live and lvl >= 2 and nightWindows < nightWindowLimit and homePlaced % 13 == 1 then
 								local streetFront = if pos.Z > 0 then -1 else 1
 								-- 창을 건물 중앙이 아닌 전면 실제 외곽 바로 앞에 놓아 외벽 속에 묻히지 않게 한다.
 								local lampAt = Vector3.new(bounds.Position.X, pos.Y + math.clamp(dimensions.Y * 0.37, 2.5, 4.8),
@@ -4934,7 +4980,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							-- [주거 성장] 이미 존재하는 주택 앞에 주민 휴식 시설·우물을 하나만 건설한다.
 							-- 첫 세대에 보이면 완공 상태로, 도시 발전 중 새로 해금된 경우에만 설치 모션을 사용한다.
-							if not residentialDecorationPlaced and decor.residential > 0 and decorPlaced < decorLimit then
+							if not live and not residentialDecorationPlaced and decor.residential > 0 and decorPlaced < decorLimit then
 								local newGrade = previousDecor and decor.residential > (previousDecor.residential or 0)
 									and decorAnimated < animationLimit
 								local originalWell = PortScene.cultureSlot(info.portId .. "_bld_well")
@@ -4964,7 +5010,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							table.insert(placedLots, { X = pos.X, Z = pos.Z, kind = "house",
 								H = math.max(actualHalfX, actualHalfZ), HX = actualHalfX, HZ = actualHalfZ })
-							if smokers < 28 and rng:NextNumber() < 0.22 then
+							if not live and smokers < 28 and rng:NextNumber() < 0.22 then
 								smokers += 1
 								smokeOn(folder, pos + Vector3.new(ww * 0.2, fl * 6 + 4, 0))
 							end
@@ -4981,7 +5027,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			else
 				-- [미개발 주거 필지] 도시 발전 전에는 지형·농업 생산·해안 위치에 맞는 자연 소품만 표시한다.
 				-- 기존 경제의 주택 수/필지 ID와 실제 건축 가능성은 변경하지 않는다.
-				if wildernessQuota > 0 and wildernessRng:NextNumber() < 0.72 then
+				if not live and wildernessQuota > 0 and wildernessRng:NextNumber() < 0.72 then
 					local plotRng = seeded(plotId .. ":geographic-land")
 					local z0 = z + plotRng:NextNumber(-S * 0.16, S * 0.16)
 					local half = math.min(9, S * 0.27)
@@ -5045,8 +5091,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					end
 				end
 			end
-			x -= S * (1 + P.gapf * (countryPlan and countryPlan.gap or 1) * rng:NextNumber(0.6, 1.4))
+			if live then
+				local nextEntry = row.slots[slotIndex + 1]
+				if not nextEntry then break end
+				x = nextEntry.x
+			else
+				x -= S * (1 + P.gapf * (countryPlan and countryPlan.gap or 1) * rng:NextNumber(0.6, 1.4))
+			end
 		end
+		row.placed = rowPlaced
 	end
 	-- [발전도별 종합 필지] 주택 줄 시작점: 1단계는 광장 바로 옆(-45), 5단계는 예전처럼 멀리(-210).
 	-- 예전엔 모든 단계가 -260 이라 광장과 집 사이 260 스터드가 빈 길·맨땅이었다. 겹침은 reserved() 가 그대로 막는다.
@@ -5093,6 +5146,37 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local nextLaneZ = LANE_BASE + laneOffset + (p + 1) * laneL + nextBend
 				fillRow(side * (nextLaneZ - laneWidth / 2 - 6 - S / 2), t, cityRowStart - rowShift, side, p, 2)
 			end
+		end
+	end
+	-- 기존 골목과 초기 필지 후보를 재사용하여 건설량 증가 시 빈 필지만 채운다.
+	info.refreshHousing = function(nextSim)
+		if not nextSim or not nextSim.buildings or not info.sim or not info.sim.buildings then return end
+		local target = ({ 40, 130, 430, 1600, 4000 })[lvl]
+		local base = math.clamp((0.5 + 0.1 * lvl) * P.dens * (countryPlan and countryPlan.density or 1)
+			* economicDensity * (if nextSim.mood == "slump" then 0.88 else 1) * (if cityTier >= 6 then 1.08 else 1), 0.3, 0.97)
+		local nextDensity = base * math.clamp((nextSim.buildings.house or 0) / target, 0.3, 1)
+		if nextDensity <= homeRefresh.density or homePlaced >= portPlotLimit then return end
+		local character = Players.LocalPlayer and Players.LocalPlayer.Character
+		homeRefresh.root = character and character:FindFirstChild("HumanoidRootPart")
+		homeRefresh.stock = nextSim.buildings
+		homeRefresh.density = nextDensity
+		local before = homePlaced
+		homeRefresh.live = true
+		local ok, err = pcall(function()
+			for _, row in homeRefresh.order do fillRow(table.unpack(row.args)) end
+		end)
+		homeRefresh.live = false
+		homeRefresh.root, homeRefresh.stock = nil, nil
+		if not ok then error(err) end
+		if homePlaced > before then
+			folder:SetAttribute("CityHousingCandidates", homeCandidates)
+			folder:SetAttribute("CityHousingPlaced", homePlaced)
+			folder:SetAttribute("CityOldTownHomes", oldTownHomes)
+			folder:SetAttribute("CityNewTownHomes", newTownHomes)
+			folder:SetAttribute("CityHousingPlacedPercent", math.floor(homePlaced * 100 / math.max(1, homeCandidates) + 0.5))
+			for sizeClass = 1, 5 do folder:SetAttribute("CityHousingSize" .. sizeClass, homeSizeCounts[sizeClass]) end
+			folder:SetAttribute("CityHousingIncrementalAdded", (folder:GetAttribute("CityHousingIncrementalAdded") or 0) + homePlaced - before)
+			folder:SetAttribute("PortWeatherInput", nil)
 		end
 	end
 	-- [도시 외곽 자연 완충지] 마지막 주택 골목 바깥의 실제 빈땅만 기존 지형 팔레트로 채운다.
@@ -11123,6 +11207,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshQuayCargo = info.refreshQuayCargo
 	controls.refreshShipyard = info.refreshShipyard
 	controls.refreshCivicSites = info.refreshCivicSites
+	controls.refreshHousing = info.refreshHousing
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
