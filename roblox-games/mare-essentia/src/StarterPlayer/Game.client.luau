@@ -14,6 +14,7 @@ local H: { [string]: any } = {} -- 화면 보조 상태는 사용 전 먼저 준
 -- [개발 호출 등록표 · 바이브 엔진 v3] 촬영용 개발 호출은 각 기능 바로 옆에서 H.devCalls.<이름> = function(arg) 로 등록한다.
 -- 파일 끝 처리기 한 곳에 계속 덧붙이면 작업끼리 같은 자리에서 충돌한다(2026-11-29 실제로 3번 충돌).
 H.devCalls = {}
+H.overlayBoot = true -- 시작할 때 만든 화면층(제목·HUD 등)은 '오래 있는 층'으로 표시한다(촬영 정리 ResetUI 가 남겨 둠)
 local gui = Instance.new("ScreenGui")
 gui.Name = "MareEssentiaGui"
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -349,6 +350,8 @@ local function overlayGui(name, order)
 	g.IgnoreGuiInset = true
 	g.DisplayOrder = order
 	g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	g:SetAttribute("MareOverlay", true)
+	if H.overlayBoot then g:SetAttribute("MarePersistent", true) end
 	g.Parent = player:WaitForChild("PlayerGui")
 	return g
 end
@@ -11293,7 +11296,7 @@ function H.showCardDetail(card)
 				local txt = mkLabel(body, sec.body, 15, ink, false, 41 + i * 2)
 				txt.Visible = open
 				local function sync()
-					head.Text = (if txt.Visible then "▾ " else "▸ ") .. sec.title
+					head.Text = (if txt.Visible then "- " else "+ ") .. sec.title -- ▸ 는 글꼴에 없어 네모(2026-11-29 촬영)
 				end
 				sync()
 				head.Activated:Connect(function()
@@ -11330,7 +11333,7 @@ function H.showCardDetail(card)
 					quizLay.SortOrder = Enum.SortOrder.LayoutOrder
 					quizLay.Parent = quizBox
 					local function syncQuizHead()
-						quizHead.Text = (if quizBox.Visible then "▾ " else "▸ ") .. string.format("읽기 퀴즈 (+%d코인 · 명성 +%d, 카드당 한 번)", reward.coins, reward.fame)
+						quizHead.Text = (if quizBox.Visible then "- " else "+ ") .. string.format("읽기 퀴즈 (+%d코인 · 명성 +%d, 카드당 한 번)", reward.coins, reward.fame)
 					end
 					syncQuizHead()
 					quizHead.Activated:Connect(function()
@@ -19947,6 +19950,26 @@ H.devCalls.HudOnly = function()
 	if H.refreshNextStep then pcall(H.refreshNextStep) end
 	return "hud"
 end
+-- 개발 캡처용(바이브 엔진 v5 · 묶음 촬영 사이 정리): 촬영 중 연 창·이야기책·대화·팝업을 모두 닫고 시각 고정을 푼다.
+-- 2026-11-29 묶음 촬영에서 앞 스크립트의 이야기책이 열린 채 다음 대화 장면이 찍혀 겹쳤다.
+H.devCalls.ResetUI = function()
+	local pg = player:WaitForChild("PlayerGui")
+	local closed = 0
+	for _, g in pg:GetChildren() do
+		if g:IsA("ScreenGui") and g:GetAttribute("MareOverlay") and not g:GetAttribute("MarePersistent") then
+			g:Destroy()
+			closed += 1
+		end
+	end
+	local chat = pg:FindFirstChild("CompanionChatter", true)
+	if chat and chat:IsA("GuiObject") then chat.Visible = false end
+	if main.Visible then main.Visible = false end
+	workspace:SetAttribute("PortClockHour", nil)
+	workspace:SetAttribute("PortDayIndex", nil)
+	workspace:SetAttribute("StoryBookAutoStart", nil)
+	pcall(H.devCalls.HudOnly)
+	return "reset " .. closed
+end
 titleGui.ScreenInsets = Enum.ScreenInsets.None
 titleGui.ClipToDeviceSafeArea = false
 titleGui.Enabled = false
@@ -22798,3 +22821,5 @@ task.spawn(function()
 	local ok, err = pcall(applyView)
 	if not ok then warn("[Game] 시작 시점 설정 실패", err) end
 end)
+
+H.overlayBoot = false -- 여기까지가 시작 때 만든 화면층
