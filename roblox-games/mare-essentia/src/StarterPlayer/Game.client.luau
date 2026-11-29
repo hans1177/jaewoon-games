@@ -18205,7 +18205,6 @@ syncScene = function()
 		math.floor(math.sqrt(math.max(0, bld.house or 0)) / 2),
 		math.floor(math.sqrt(math.max(0, bld.market or 0))),
 		math.floor(math.sqrt(math.max(0, bld.warehouse or 0))),
-		math.floor(math.sqrt(math.max(0, bld.dock or 0))),
 		math.floor(math.sqrt(math.max(0, bld.farm or 0))),
 		math.floor(math.sqrt(math.max(0, bld.workshop or 0))),
 		math.floor(math.sqrt(math.max(0, bld.school or 0))),
@@ -18242,6 +18241,14 @@ syncScene = function()
 			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
 			if sceneCtl and sceneCtl.refreshFacilities then sceneCtl.refreshFacilities(sim) end
 			if sceneCtl and sceneCtl.refreshFarmland then sceneCtl.refreshFarmland(sim) end
+			local pierReady = not (sceneCtl and sceneCtl.refreshPierGeometry) or sceneCtl.refreshPierGeometry(sim)
+			if pierReady then
+				if sceneCtl and sceneCtl.refreshHarborCargo then sceneCtl.refreshHarborCargo(sim) end
+				if sceneCtl and sceneCtl.refreshQuayCargo then sceneCtl.refreshQuayCargo(sim) end
+			end
+			if sceneCtl and sceneCtl.refreshShipyard then sceneCtl.refreshShipyard(sim) end
+			if sceneCtl and sceneCtl.refreshCivicSites then sceneCtl.refreshCivicSites(sim) end
+			if sceneCtl and sceneCtl.refreshHousing then sceneCtl.refreshHousing(sim) end
 			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
 			if sceneCtl and sceneCtl.refreshLandmarkOwnership then sceneCtl.refreshLandmarkOwnership(owned) end
 			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
@@ -18249,7 +18256,7 @@ syncScene = function()
 				sceneCtl.refreshEconomyResidents(eco.index, eco.unemployment)
 				if sceneCtl.refreshStreetResidents then sceneCtl.refreshStreetResidents(sim) end
 				if sceneCtl.refreshPlazaResidents then sceneCtl.refreshPlazaResidents(sim) end
-				if sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
+				if pierReady and sceneCtl.refreshHarborPorters then sceneCtl.refreshHarborPorters(sim) end
 				if sceneCtl.refreshScheduledResidents then sceneCtl.refreshScheduledResidents(sim) end
 				if sceneCtl.refreshSpecialistResidents then sceneCtl.refreshSpecialistResidents(sim) end
 				if sceneCtl.refreshRoyalResidents then sceneCtl.refreshRoyalResidents(sim) end
