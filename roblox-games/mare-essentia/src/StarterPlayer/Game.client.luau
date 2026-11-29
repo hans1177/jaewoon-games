@@ -7717,7 +7717,7 @@ function RENDERERS.status()
 				for i, need in thresholds do
 					local stage = Instance.new("TextButton")
 					stage.Text = tostring(i) .. "단\n" .. (if i == rank then "현재" elseif i < rank then "해금" else "+" .. tostring(math.max(0, need - xp)) .. " 경험치")
-					stage.TextSize = 15
+					stage.TextSize = 16
 					stage.TextWrapped = true
 					stage.Font = Enum.Font.GothamBold
 					stage.TextColor3 = if i <= rank then INK else INK_SOFT
@@ -7746,28 +7746,30 @@ function RENDERERS.status()
 						rim.Parent = stage
 						local panel = Instance.new("Frame")
 						panel.Name = "MasteryMotionPreview"
-						panel.Size = UDim2.new(1, -4, 0, 206)
+						panel.Size = UDim2.new(1, -4, 0, 244)
 						panel.BackgroundColor3 = COLORS.paper
 						panel.BorderSizePixel = 0
 						panel.Parent = box
 						activePreview = panel
-						local label = mkLabel(panel, string.format("%d단 · %s · %s", i, names[i] or design.basic, if i <= rank then "해금" else "미해금"), 14, INK, true)
+						local label = mkLabel(panel, string.format("%d단 · %s · %s", i, names[i] or design.basic, if i <= rank then "해금" else "미해금"), 16, INK, true)
 						label.AutomaticSize = Enum.AutomaticSize.None
-						label.Size = UDim2.new(1, -8, 0, 24)
+						label.Size = UDim2.new(1, -8, 0, 40)
+						label.TextWrapped = true
 						label.Position = UDim2.fromOffset(4, 2)
 						local preview = Instance.new("ViewportFrame")
 						preview.Name = "MasteryJointViewport"
 						preview.Size = UDim2.new(1, -8, 0, 144)
-						preview.Position = UDim2.fromOffset(4, 26)
+						preview.Position = UDim2.fromOffset(4, 44)
 						preview.BackgroundColor3 = Color3.fromRGB(76, 59, 44)
 						preview.Ambient = Color3.fromRGB(180, 171, 153)
 						preview.LightColor = Color3.fromRGB(255, 240, 213)
 						preview.Parent = panel
 						corner(preview, 5)
-						local note = mkLabel(panel, string.format("필요 경험치 %d · 관절 동작만 재생", need), 13, INK_SOFT, false)
+						local note = mkLabel(panel, string.format("필요 경험치 %d · 관절 동작만 재생", need), 16, INK_SOFT, false)
 						note.AutomaticSize = Enum.AutomaticSize.None
-						note.Size = UDim2.new(1, -8, 0, 32)
-						note.Position = UDim2.fromOffset(4, 174)
+						note.Size = UDim2.new(1, -8, 0, 48)
+						note.TextWrapped = true
+						note.Position = UDim2.fromOffset(4, 192)
 						task.spawn(function()
 							local ok, fm = pcall(function() return require(Shared:WaitForChild("FieldMotion", 5)) end)
 							if not panel.Parent then return end
@@ -7846,9 +7848,9 @@ function RENDERERS.status()
 					end)
 				end
 				local skillText = if rank == 1 then "기본 공격 · 자동 스킬 잠김" elseif rank < 4 then design.heavyName .. " 해금" else design.heavyName .. "·" .. design.sweepName .. " 해금"
-				mkLabel(box, string.format("연속 공격 %d단 · %s", rank, skillText), 13, INK, true)
-				mkLabel(box, if rank >= 8 then "필살기 해금 · 전투 중 충전 필요" else "필살기 잠김(8단) · 경험치 " .. tostring(Weapons.MasteryXp[8]) .. " 필요", 13, if rank >= 8 then Color3.fromRGB(47, 122, 58) else INK_SOFT, true)
-				mkLabel(box, if rank >= 9 then "동료 연계 해금" else "동료 연계 잠김(9단)", 13, INK, true)
+				mkLabel(box, string.format("연속 공격 %d단 · %s", rank, skillText), 16, INK, true)
+				mkLabel(box, if rank >= 8 then "필살기 해금 · 전투 중 충전 필요" else "필살기 잠김(8단) · 경험치 " .. tostring(Weapons.MasteryXp[8]) .. " 필요", 16, if rank >= 8 then Color3.fromRGB(47, 122, 58) else INK_SOFT, true)
+				mkLabel(box, if rank >= 9 then "동료 연계 해금" else "동료 연계 잠김(9단)", 16, INK, true)
 			end
 			return row
 		end)
@@ -8092,20 +8094,21 @@ function RENDERERS.status()
 			end
 			local expanded = H.gearSelectedId == g.id
 			local status = if g.equipped then "장착 중" elseif g.owned then "보유" elseif view.player.fame < g.minFame then "명성 잠김" else "구매 가능"
-			local grow = mkRow(content, g.name .. " · " .. status, if expanded then g.summary .. (if not g.owned then string.format(" · 명성 %d 필요", g.minFame) else "") else (if g.owned then status else string.format("%s · %s코인", status, H.commas(g.price))),
+			local grow = mkRow(content, g.name .. " · " .. status, if expanded then g.summary .. (if not g.owned then string.format(" · 명성 %d 필요", g.minFame) else "") else (if g.owned then "상세에서 능력치 비교" else H.commas(g.price) .. "코인"),
 				if expanded then { { text = "접기", color = COLORS.grey, onClick = function() H.gearSelectedId = nil; render() end }, btn } else { { text = "상세", color = COLORS.paper, onClick = function() H.gearSelectedId = g.id; render() end } }, 88)
 			if expanded and gearDefs[g.id] then
 				local box = grow:FindFirstChild("RowText")
 				local names = { speedMult = "항해 속도", cannonMult = "포격", sellBonus = "판매 보너스", healMult = "회복·사기 보호" }
 				if box then
+					mkLabel(box, if g.equipped then "해제 시 예상 변화" elseif g.owned then "장착 시 예상 변화" else "구매 후 장착 시 예상 변화", 16, INK, true)
 					for key, value in gearDefs[g.id].perk do
 						local before = totalPerks[key] or 0
 						local after = before + (if g.equipped then -value else value)
-						mkLabel(box, string.format("%s  %.1f%% → %.1f%%", names[key] or key, before * 100, after * 100), 14,
+						mkLabel(box, string.format("%s  %.1f%% → %.1f%%\n변화 %+.1f%%p", names[key] or key, before * 100, after * 100, (after - before) * 100), 16,
 							if after >= before then Color3.fromRGB(47, 122, 58) else COLORS.red, true)
 					end
 					if not g.equipped and equippedCount >= view.gear.slots then
-						mkLabel(box, "장착 자리가 가득 참 · 기존 장비 해제 필요", 13, COLORS.red, true)
+						mkLabel(box, "장착 자리가 가득 참 · 기존 장비 해제 필요", 16, COLORS.red, true)
 					end
 				end
 			end

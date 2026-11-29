@@ -912,3 +912,12 @@ test('성장 메뉴는 연구 조건과 자금 부족을 분리하고 선택 글
   for(let i=0;i<5;i++) assert.ok(width/cols-4>=44 && Math.floor(i/cols)*52+48<=height);
  }
 });
+
+
+test('숙련 시연과 장비 비교는 실제 수치와 읽기 영역을 유지한다', () => {
+ const mastery=game.split('row.Name = "WeaponMasteryTree_"')[1].split('add(function() return mkHeader(content, "직업 성장")')[0];
+ for(const key of ['stage.TextSize = 16','panel.Size = UDim2.new(1, -4, 0, 244)','label.Size = UDim2.new(1, -8, 0, 40)','preview.Position = UDim2.fromOffset(4, 44)','note.Position = UDim2.fromOffset(4, 192)','note.Size = UDim2.new(1, -8, 0, 48)']) assert.ok(mastery.includes(key),key);
+ assert.ok(2+40<=44&&44+144<=192&&192+48<=244);
+ const gear=game.split('local expanded = H.gearSelectedId == g.id')[1].split('local accent = grow:FindFirstChild')[0];
+ for(const key of ['해제 시 예상 변화','장착 시 예상 변화','구매 후 장착 시 예상 변화','(after - before) * 100','변화 %+.1f%%p']) assert.ok(gear.includes(key),key);
+});
