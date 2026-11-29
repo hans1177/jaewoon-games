@@ -8233,6 +8233,9 @@ local function openTradeHall()
 		local availableW = width - inset - 16
 		local listWidth = if narrow then availableW else math.floor(availableW * 0.43)
 		local detailWidth = if narrow then availableW else availableW - listWidth
+		local filterColumns = math.clamp(math.floor((listWidth - 8) / 88), 1, 5)
+		local filtersInList = compactTrade or filterColumns < 5
+		local filterHeight = math.ceil(5 / filterColumns) * 48 - 2
 		-- [교역 장부] 목록 24% · 승인 원화·백과 약 42% · 판단 수치·거래 약 34%. 세로는 목록/상세 전환.
 		-- [교역 머리줄] 공통 머리줄의 시설·항구 이름을 반복하지 않는다.
 		-- 자금·최근 메뉴 한 줄, 실제 거래 결과나 목록 복귀가 있을 때만 두 번째 줄.
@@ -8311,8 +8314,8 @@ local function openTradeHall()
 		-- 가운데: 물품 목록
 		local list = Instance.new("ScrollingFrame")
 		list.Name = "TradeIndex"
-		list.Position = UDim2.fromOffset(inset, menuY + (if compactTrade then 0 else 100))
-		list.Size = UDim2.new(0, listWidth, 1, -menuY - (if compactTrade then 4 else 104))
+		list.Position = UDim2.fromOffset(inset, menuY + (if filtersInList then 0 else 100))
+		list.Size = UDim2.new(0, listWidth, 1, -menuY - (if filtersInList then 4 else 104))
 		list.Visible = not narrow or not detailOpen
 		list.BackgroundTransparency = 1
 		list.BorderSizePixel = 0
@@ -8327,7 +8330,7 @@ local function openTradeHall()
 		local search = Instance.new("TextBox")
 		search.Name = "TradeSearch"
 		search.Position = UDim2.fromOffset(inset, menuY)
-		search.Size = if compactTrade then UDim2.new(1, -8, 0, 44) else UDim2.new(0, listWidth, 0, 44)
+		search.Size = if filtersInList then UDim2.new(1, -8, 0, 44) else UDim2.new(0, listWidth, 0, 44)
 		search.LayoutOrder = -3
 		search.BackgroundColor3 = COLORS.paper
 		search.BorderSizePixel = 0
@@ -8340,7 +8343,7 @@ local function openTradeHall()
 		search.PlaceholderText = "상품 이름·분류 검색"
 		search.Text = query
 		search.Visible = list.Visible
-		search.Parent = if compactTrade then list else root
+		search.Parent = if filtersInList then list else root
 		corner(search, 5)
 		local searchPad = Instance.new("UIPadding")
 		searchPad.PaddingLeft = UDim.new(0, 12)
@@ -8378,13 +8381,13 @@ local function openTradeHall()
 		end
 		do
 			-- 걸러 보기 칩 + 보유 전부 팔기 (일괄)
-			local chips = mkBox(if compactTrade then list else root, UDim2.fromOffset(inset, menuY + 48), if compactTrade then UDim2.new(1, -8, 0, 46) else UDim2.new(0, listWidth, 0, 46), Color3.fromRGB(34, 26, 20))
+			local chips = mkBox(if filtersInList then list else root, UDim2.fromOffset(inset, menuY + 48), if filtersInList then UDim2.new(1, -8, 0, filterHeight) else UDim2.new(0, listWidth, 0, filterHeight), Color3.fromRGB(34, 26, 20))
 			chips.LayoutOrder = -2
 			chips.BackgroundTransparency = 1
 			chips.Visible = list.Visible
 			local chipIndex = 0
 			local function chip(id, text)
-				local c = mkButton(chips, text, if H.hallFilter == id then COLORS.gold else COLORS.paper, UDim2.new(0.2, -4, 0, 44), function()
+				local c = mkButton(chips, text, if H.hallFilter == id then COLORS.gold else COLORS.paper, UDim2.new(1 / filterColumns, -4, 0, 44), function()
 					H.hallFilter = id
 					if id == "owned" then H.tradeSort = "owned" end
 					lastScroll = 0
@@ -8404,8 +8407,9 @@ local function openTradeHall()
                     selectedRule.ZIndex = c.ZIndex + 3
                     selectedRule.Parent = c
                 end
-                c.TextSize = 13
-				c.Position = UDim2.new(chipIndex * 0.2, 2, 0, 0)
+                c.TextSize = 15
+				c.TextWrapped = true
+				c.Position = UDim2.new((chipIndex % filterColumns) / filterColumns, 2, 0, math.floor(chipIndex / filterColumns) * 48)
 				chipIndex += 1
 			end
 			chip("all", "전체")
@@ -8418,7 +8422,7 @@ local function openTradeHall()
 					ownedCount += 1
 				end
 			end
-			local sellAll = mkButton(chips, "일괄 판매", COLORS.green, UDim2.new(0.2, -4, 0, 44), function()
+			local sellAll = mkButton(chips, "일괄 판매", COLORS.green, UDim2.new(1 / filterColumns, -4, 0, 44), function()
 				task.spawn(function()
 					for _, g in goods do
 						local left = g.owned
@@ -8430,27 +8434,30 @@ local function openTradeHall()
 					end
 				end)
 			end, ownedCount > 0)
-			sellAll.TextSize = 13
-			sellAll.Position = UDim2.new(0.8, 2, 0, 0)
+			sellAll.TextSize = 15
+			sellAll.TextWrapped = true
+			sellAll.Position = UDim2.new((4 % filterColumns) / filterColumns, 2, 0, math.floor(4 / filterColumns) * 48)
 		end
 		-- [교역품 정렬 복구] 기존 싼 순·판매이익·보유순·이름순을 교역 장부 목록 위에 그대로 둔다.
 		H.tradeSort = H.tradeSort or "price"
 		local sortBar = Instance.new("Frame")
 		sortBar.Name = "TradeSort"
 		sortBar.BackgroundTransparency = 1
-		sortBar.Size = UDim2.new(1, -8, 0, 48)
+		local sortColumns = math.clamp(math.floor((listWidth - 8) / 88), 1, 4)
+		sortBar.Size = UDim2.new(1, -8, 0, math.ceil(4 / sortColumns) * 48)
 		sortBar.LayoutOrder = -1
 		sortBar.Parent = list
 		for i, spec in { { "싼 순", "price" }, { "판매이익", "profit" }, { "보유순", "owned" }, { "이름순", "name" } } do
 			local key = spec[2]
 			local button = mkButton(sortBar, spec[1], if H.tradeSort == key then COLORS.gold else COLORS.paper,
-				UDim2.new(0.25, -4, 0, 44), function()
+				UDim2.new(1 / sortColumns, -4, 0, 44), function()
 					H.tradeSort = key
 					list.CanvasPosition = Vector2.zero
 					build()
 				end, true)
-			button.Position = UDim2.new((i - 1) * 0.25, 2, 0, 0)
+			button.Position = UDim2.new(((i - 1) % sortColumns) / sortColumns, 2, 0, math.floor((i - 1) / sortColumns) * 48)
 			button.TextSize = 15
+			button.TextWrapped = true
 		end
 		if H.hallFilter == "owned" and list.Visible then
 			local count = 0
@@ -13327,7 +13334,7 @@ do
 				description.TextWrapped = true
 			end
 			if q.prevEnding then
-				local prev = mkLabel(card, "지난 이야기 — " .. tostring(q.prevName or "") .. ": " .. tostring(q.prevEnding), 12, Color3.fromRGB(96, 80, 60), false, 3)
+				local prev = mkLabel(card, "지난 이야기 — " .. tostring(q.prevName or "") .. ": " .. tostring(q.prevEnding), 16, Color3.fromRGB(96, 80, 60), false, 3)
 				prev.Size = UDim2.new(1, 0, 0, 0)
 			end
 			local values = { q.problem, q.cause, doText, q.result }
@@ -13343,11 +13350,11 @@ do
 					row.Parent = card
 					order += 1
 					local tag = Instance.new("TextLabel")
-					tag.Size = UDim2.fromOffset(70, 22)
+					tag.Size = UDim2.fromOffset(112, 28)
 					tag.BackgroundColor3 = spec[2]
 					tag.BorderSizePixel = 0
 					tag.Font = Enum.Font.GothamBold
-					tag.TextSize = 12
+					tag.TextSize = 16
 					tag.TextColor3 = Color3.new(1, 1, 1)
 					tag.Text = (if i > 1 then "→ " else "") .. spec[1]
 					tag.Parent = row
@@ -13355,19 +13362,20 @@ do
 					local key = ({ "problem", "cause", "todo", "result" })[i]
 					if H.hasIconArt(key) then
 						local icon = modelIcon(tag, "FacilityArt", key, nil, 16, spec[1])
-						icon.Position = UDim2.fromOffset(2, 3)
+						icon.Position = UDim2.fromOffset(4, 6)
 						icon.ZIndex = tag.ZIndex + 1
 						icon.Active = false
 						tag.Text = spec[1] .. " "
 						tag.TextXAlignment = Enum.TextXAlignment.Right
 					end
-					local body = mkLabel(row, tostring(v), 13, Color3.fromRGB(52, 38, 24), i == 3)
-					body.Position = UDim2.fromOffset(78, 2)
-					body.Size = UDim2.new(1, -78, 0, 0)
+					local body = mkLabel(row, tostring(v), 17, Color3.fromRGB(52, 38, 24), i == 3)
+					body.Position = UDim2.fromOffset(0, 32)
+					body.Size = UDim2.new(1, 0, 0, 0)
+					body.TextWrapped = true
 				end
 			end
 			if q.nextName then
-				local nx = mkLabel(card, "다음 이야기 — " .. tostring(q.nextName) .. " (끝내면 열림)", 12, Color3.fromRGB(96, 80, 60), false, 20)
+				local nx = mkLabel(card, "다음 이야기 — " .. tostring(q.nextName) .. " (끝내면 열림)", 16, Color3.fromRGB(96, 80, 60), false, 20)
 				nx.Size = UDim2.new(1, 0, 0, 0)
 			end
 			if step and step.quest and step.quest.id == q.id and step.tab then
@@ -15910,23 +15918,25 @@ do
 	function H.encyHeader(sheet, order, card, article, category)
 		local row = Instance.new("Frame")
 		row.Name = "EncyHeaderBadges"
-		row.Size = UDim2.new(1, -8, 0, 30)
+		row.Size = UDim2.new(1, -8, 0, 32)
+		row.AutomaticSize = Enum.AutomaticSize.Y
 		row.BackgroundTransparency = 1
 		row.LayoutOrder = order
 		row.Parent = sheet
 		local stamp = Instance.new("TextLabel")
-		stamp.Size = UDim2.fromOffset(120, 26)
+		stamp.Size = UDim2.new(0.5, -4, 0, 28)
+		stamp.TextWrapped = true
 		stamp.BackgroundColor3 = Color3.fromRGB(table.unpack(category.color or { 122, 89, 48 }))
 		stamp.Font = Enum.Font.GothamBold
-		stamp.TextSize = 13
+		stamp.TextSize = 15
 		stamp.TextColor3 = Color3.new(1, 1, 1)
 		stamp.Text = tostring(category.name or "")
 		stamp.Parent = row
 		corner(stamp, 6)
 		local stars = ({ Common = 1, Uncommon = 2, Rare = 3, Epic = 4, Legendary = 5 })[card.rarity] or 1
 		local st = Instance.new("TextLabel")
-		st.Position = UDim2.fromOffset(128, 0)
-		st.Size = UDim2.fromOffset(110, 26)
+		st.Position = UDim2.new(0.5, 4, 0, 0)
+		st.Size = UDim2.new(0.5, -4, 0, 28)
 		st.BackgroundTransparency = 1
 		st.Font = Enum.Font.GothamBlack
 		st.TextSize = 16
@@ -15936,15 +15946,16 @@ do
 		st.Parent = row
 		if article and article.latin then
 			local lt = Instance.new("TextLabel")
-			lt.Position = UDim2.fromOffset(240, 0)
-			lt.Size = UDim2.new(1, -240, 0, 26)
+			lt.Position = UDim2.fromOffset(0, 32)
+			lt.Size = UDim2.new(1, 0, 0, 0)
+			lt.AutomaticSize = Enum.AutomaticSize.Y
+			lt.TextWrapped = true
 			lt.BackgroundTransparency = 1
 			lt.Font = Enum.Font.SourceSansItalic
 			lt.TextSize = 17
 			lt.TextXAlignment = Enum.TextXAlignment.Left
 			lt.TextColor3 = SOFT
 			lt.Text = tostring(article.latin)
-			lt.TextTruncate = Enum.TextTruncate.AtEnd
 			lt.Parent = row
 		end
 	end
