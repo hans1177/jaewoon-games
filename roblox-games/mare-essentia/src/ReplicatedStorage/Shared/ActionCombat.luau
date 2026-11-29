@@ -35,12 +35,15 @@ A.Enemies = {
 }
 
 -- ── 주인공 상태 ──────────────────────────────────────────────────────────────────
-function A.newPlayer(hp: number?)
-	return { hp = hp or 100, maxHp = hp or 100, stamina = A.STAMINA_MAX, combo = 0, lastHit = -100, cd = {} :: { [string]: number }, invulnUntil = -1, guarding = false }
+function A.newPlayer(hp: number?, resources: { staminaMax: number, staminaRegen: number }?)
+	local cap = if resources then resources.staminaMax else A.STAMINA_MAX
+	return { hp = hp or 100, maxHp = hp or 100, stamina = cap, staminaMax = cap,
+		staminaRegen = if resources then resources.staminaRegen else A.STAMINA_REGEN,
+		combo = 0, lastHit = -100, cd = {} :: { [string]: number }, invulnUntil = -1, guarding = false }
 end
 
 function A.regen(p: any, dt: number)
-	p.stamina = math.min(A.STAMINA_MAX, p.stamina + A.STAMINA_REGEN * dt)
+	p.stamina = math.min(p.staminaMax or A.STAMINA_MAX, p.stamina + (p.staminaRegen or A.STAMINA_REGEN) * dt)
 end
 
 -- 동작 시도. 성공하면 (true, 피해 배수, 동작표). 콤보 기본 공격은 rush 로 쓴다.
