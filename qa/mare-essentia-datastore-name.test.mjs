@@ -5333,20 +5333,20 @@ test('중세 백과 분야 도판은 등록 시트만 사용하며 책장 연출
  assert.ok(yard.includes('call("BuyShip", { shipId = s.id })'));
  assert.ok(yard.includes('s.canCarry and s.netCost <= view.player.coins'));
  assert.ok(yard.includes('math.max(520, left + 120 + 240)'));
- assert.ok(yard.includes('local stacked = chartWidth < 240'));
+ assert.ok(yard.includes('local stacked = chartWidth < 280'));
  assert.ok(yard.includes('local footerHeight = chartHeight + 21'));
  assert.ok(yard.includes('-chartHeight - (if narrow then 79 else 13)'));
  assert.ok(yard.includes('row:SetAttribute("FooterHeight", footerHeight)'));
  for (const width of [120,160,220,280,320,375,480,568,832,1024]) for (const left of [8,116]) {
    const narrow=width<Math.max(520,left+120+240);
    const chartWidth=Math.max(1,width-(narrow?24:left+132));
-   const stacked=chartWidth<240, stride=stacked?43:25, chartHeight=5*stride;
+   const stacked=chartWidth<280, stride=stacked?58:30, chartHeight=44+5*stride;
    const footerHeight=chartHeight+21, buttonSpace=narrow?66:0;
    const minimumRowHeight=100+footerHeight+buttonSpace;
    const chartTop=minimumRowHeight-chartHeight-(narrow?79:13);
    const chartBottom=chartTop+chartHeight;
    assert.ok(chartTop>=100 && chartBottom<=minimumRowHeight-buttonSpace);
-   assert.ok(chartWidth-(stacked?0:156)>0 && (stacked?27:6)+12<=stride);
+   assert.ok(chartWidth-(stacked?0:192)>0 && (stacked?40:8)+14+2.52<=stride);
  }
  assert.ok(yard.includes('YardShipSelection'));
 });
@@ -5567,7 +5567,9 @@ test('기능 카드와 상세 카드를 구분하고 실제 수치와 터치 영
  assert.ok(grid.includes('it.btn2.onClick, it.btn2.enabled ~= false'));
  assert.ok(grid.includes('CompanionAffinityFill'));
  const row=source.slice(source.indexOf('local function mkRow('),source.indexOf('function H.tileGrid('));
- assert.ok(row.includes('math.max(layout.AbsoluteContentSize.Y + 12, iconHeight)'));
+ assert.ok(row.includes('local contentHeight = layout.AbsoluteContentSize.Y'));
+ assert.ok(row.includes('math.max(contentHeight + 12, iconHeight)'));
+ assert.ok(row.includes('lastWidth == width and lastContentHeight == contentHeight and lastFooter == footerHeight'));
  assert.ok(row.includes('buttonRows * 60 + 6'));
  const metrics=source.slice(source.indexOf('function H.statStrip('),source.indexOf('function RENDERERS.harbor('));
  assert.ok(metrics.includes('math.clamp(math.floor((width + 6) / 156), 1, #items)'));
