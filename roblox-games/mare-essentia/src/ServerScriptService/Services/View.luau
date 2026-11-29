@@ -713,6 +713,19 @@ return function(D, S)
 
 		-- 퀘스트
 		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
+		-- 입문 진행률은 기존 완료 기록에서만 계산한다. 별도 저장 없음.
+		do
+			local total, done = 0, 0
+			for _, q in D.Quests.Quests do
+				if q.starterGiver then
+					total += 1
+					if state.quests.done[q.id] then done += 1 end
+				end
+			end
+			if done > 0 or not state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] then
+				view.quests.starter = { total = total, done = done, basicDone = state.quests.done.intro_palace_2 == true }
+			end
+		end
 		local shownDeliver = 0
 		for id in state.quests.done do
 			view.quests.doneCount += 1
@@ -723,6 +736,7 @@ return function(D, S)
 				local chapterName = dq.chapter or (string.find(dq.summary or "", " — ", 1, true) and string.sub(dq.summary, 1, (string.find(dq.summary, " — ", 1, true) :: number) - 1)) or nil
 				table.insert(view.quests.done, { id = dq.id, name = dq.name, summary = dq.summary, strand = dq.strand, grade = D.Quests.Grade(dq), ending = ending,
 					chapter = chapterName, chapterEnd = D.Quests.ChapterEnd[dq.id] == true or (not dq.chapter and chapterName ~= nil and D.Quests.Followups[dq.id] == nil),
+					starterGiver = dq.starterGiver, speaker = dq.speaker,
 					hasNext = D.Quests.Followups[dq.id] ~= nil, result = dq.result,
 					rewardCoins = dq.rewardCoins, rewardFame = dq.rewardFame, rewardXp = dq.rewardCareer and dq.rewardXp or nil, rewardCareer = dq.rewardCareer,
 					receipt = state._questRewards and state._questRewards[dq.id] or nil,
@@ -762,6 +776,7 @@ return function(D, S)
 					story = (S.Quest.storyOf(q)),
 					strand = q.strand or (if q.companionId then "companion" else nil),
 					kind = q.kind,
+					starterGiver = q.starterGiver, starterTab = q.starterTab,
 					grade = D.Quests.Grade(q),
 					progress = S.Quest.progress(state, q),
 					amount = q.amount,
@@ -771,7 +786,10 @@ return function(D, S)
 					-- [퀘스트 대화 연출 · 2026-11-28] 누가 말하는지(초상·이름·역할). 판정·저장 무관.
 					talk = (function()
 						local comp = q.companionId and D.Specialties.CompanionById[q.companionId]
-						if q.speaker then return { name = q.speaker, role = q.speakerRole or "", key = "name" } end
+						if q.speaker then
+						local role = if q.speaker == "학자" then "scholar" elseif q.speaker == "길드 서기" then "trade" elseif q.speaker == "제독" then "harbor" elseif string.find(q.speaker, "조선", 1, true) then "yard" elseif string.find(q.speaker, "주점", 1, true) then "tavern" else nil
+						return { name = q.speaker, role = q.speakerRole or "", key = if q.starterGiver and role then "keeper:" .. role else "name" }
+					end
 						if comp then return { name = comp.name, role = "동료", key = "comp:" .. q.companionId } end
 						local scholar = string.match(q.summary or "", "학자의 길 · ([^ ]+)")
 						if scholar then return { name = scholar, role = "학자", key = "keeper:scholar" } end
@@ -812,8 +830,23 @@ return function(D, S)
 				if q.kind == "deliver" then
 					shownDeliver += 1
 				end
-				table.insert(view.quests.available, { id = q.id, name = q.name, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
+				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, speaker = q.speaker, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
 			end
+		end
+
+		-- [입문 과정] 기존 완료·수락·해금 기록에서만 일지 상태를 계산한다.
+		if view.quests.starter then
+			local entries = {}
+			for _, q in D.Quests.Quests do
+				if q.starterGiver then
+					local previous = q.after and D.Quests.ById[q.after]
+					local status = if state.quests.done[q.id] then "done" elseif state.quests.active[q.id] then "active" elseif S.Quest.visible(state, q) then "available" else "locked"
+					table.insert(entries, { id = q.id, name = q.name, speaker = q.speaker, summary = q.summary, giver = q.starterGiver, tab = q.starterTab,
+						status = status, previous = previous and previous.name or nil, after = q.after, amount = q.amount,
+						progress = if status == "done" then q.amount elseif status == "active" then S.Quest.progress(state, q) else 0 })
+				end
+			end
+			view.quests.starter.entries = entries
 		end
 
 		-- [세계 현장 탐험] 10대 지역별 이야기 항로의 다음 목적지와 단서 유형을 표시한다.

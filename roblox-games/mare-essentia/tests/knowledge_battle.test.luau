@@ -1418,5 +1418,41 @@ do
 	end
 end
 
+-- 입문 의뢰: 기존 서막 보존, 실제 선행·진행·저장 검증.
+do
+	local st = S.State.new("england", 1700)
+	local Q = D.Quests.ById
+	local H = Registry.handlers
+	local chain = { "tavern_1", "tavern_2", "guild_1", "admiral_1", "guild_2", "admiral_2", "yard_1", "yard_2", "scholar_1", "scholar_2", "palace_1", "palace_2" }
+	for i, key in chain do
+		local q = Q["intro_" .. key]
+		check("입문 동선 " .. key, q and q.starterGiver ~= nil and q.after == (if i == 1 then nil else "intro_" .. chain[i-1]))
+	end
+	for _, q in D.Quests.Quests do
+		if q.starterGiver then
+			check("입문 의뢰 수락 필요 " .. q.id, not S.Quest.isAuto(q) and D.Cards.ById[q.loreCardId] ~= nil)
+		end
+	end
+	check("입문 선행 잠금", not S.Quest.visible(st, Q.intro_yard_1))
+	st.quests.done.intro_admiral_2 = true
+	check("해전 뒤 조선소 의뢰 해금", S.Quest.visible(st, Q.intro_yard_1))
+	check("조선소 의뢰 수락", H.Accept(st, { questId = "intro_yard_1" }) == true)
+	local hull = S.State.shipDef(st).hull
+	st.ship.hull = hull - 1
+	check("손상 선체 정비 전 미완료", S.Quest.progress(st, Q.intro_yard_1) == 0)
+	st.ship.hull = hull
+	check("정비 후 실제 조건 충족", S.Quest.progress(st, Q.intro_yard_1) == 1)
+	local restored = S.State.sanitize(S.State.serialize(st))
+	check("입문 의뢰 저장 복원", restored and restored.quests.active.intro_yard_1 ~= nil and restored.quests.done.intro_admiral_2 == true)
+	check("카드 배틀 연습전 선행", Q.intro_card_2.after == "intro_card_1" and Q.intro_card_3.after == "intro_card_2")
+	st.quests.done.intro_card_1 = true
+	check("카드 연습전 수락", H.Accept(st, { questId = "intro_card_2" }) == true)
+	st.cardbook = st.cardbook or {}
+	st.cardbook.practiceDone = false
+	check("연습전 미승리", S.Quest.progress(st, Q.intro_card_2) == 0)
+	st.cardbook.practiceDone = true
+	check("연습전 승리 판정", S.Quest.progress(st, Q.intro_card_2) == 1)
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end

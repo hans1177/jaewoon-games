@@ -12261,8 +12261,8 @@ do
 					local isChron = sc.kind == "chronicle"
 					local ok, err = pcall(playStory, {
 						id = "quest_" .. tostring(sc.name), title = tostring(sc.name),
-						chapter = if isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif isStart then "새 이야기" else "이야기의 끝",
-						npc = if isChron then tostring(sc.npc or "학자") elseif isStart then "의뢰인" else "일지", art = if isChron then tostring(sc.art or "library") else "tavern",
+						chapter = if isChron then string.format("%d년 · 역사의 현장", sc.year or 0) elseif sc.starter then "신임 선장 입문 의뢰" elseif isStart then "새 이야기" else "이야기의 끝",
+						npc = if sc.npc then tostring(sc.npc) elseif isChron then "학자" elseif isStart then "의뢰인" else "일지", art = if isChron then tostring(sc.art or "library") else "tavern",
 						-- [연출씬] 목적지 항로·분위기·길이·수락 도장
 						portId = sc.portId, mood = sc.mood, long = sc.long == true, questKind = sc.kind,
 						lines = if isChron then sc.lines else sentences(tostring(sc.text or "")),
@@ -13008,6 +13008,7 @@ do
 		board = "board", quest = "board", recruit = "board",
 		route = "route", map = "route", diplomacy = "route",
 		tech = "tech", scholar = "tech", codex = "codex", encyclopedia = "codex",
+		yard = "yard", battle = "battle", war = "battle", gwent = "board", crew = "board", explore = "explore",
 	}
 	local KIND_TAB = {
 		visit = "route", field = "explore", discover = "explore", war_clear = "war", win = "battle",
@@ -13021,17 +13022,37 @@ do
 		local here = p.portId
 		local captain = view.captain
 		local sailed = (p.day or 0) > 0
-		if captain and not H.tutorialHidden and (captain.step ~= "done" or not sailed) then
+		-- 필수 동선 먼저, 선택 심화는 이후 안내한다. 해전 뒤 정비가 다른 의뢰에 묻히지 않게 한다.
+		local core = { intro_tavern_1 = true, intro_tavern_2 = true, intro_guild_1 = true, intro_admiral_1 = true, intro_guild_2 = true, intro_admiral_2 = true, intro_yard_1 = true, intro_yard_2 = true, intro_scholar_1 = true, intro_scholar_2 = true, intro_palace_1 = true, intro_palace_2 = true }
+		local active = (view.quests and view.quests.active) or {}
+		local hasStarter = false
+		for _, q in active do if q.starterGiver then hasStarter = true; break end end
+		local starterOffer
+		for _, q in (view.quests and view.quests.available) or {} do
+			if q.starterGiver and (not starterOffer or core[q.id]) then starterOffer = q end
+			if starterOffer and core[starterOffer.id] then break end
+		end
+		if captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer and not hasStarter)) then
 			if captain.step == "name" then return { text = "상인 길드 서기에게 이름 올리기", why = "선장 등록을 해야 교역을 할 수 있어", tab = "trade" } end
 			if captain.step == "companion" then return { text = "주점에서 첫 동료 맞이하기", why = "혼자서는 배를 몰 수 없어", tab = "board" } end
 			if captain.step ~= "done" then return { text = "떠돌이 화가에게 초상 받기", why = "선장 증명서에 쓸 초상이 필요해", tab = "status" } end
 			if (ship.cargoUsed or 0) == 0 then return { text = "교역소에서 이 항구 특산품 사기", why = "싸게 사서 다른 항구에 비싸게 파는 게 돈 버는 첫걸음", tab = "trade" } end
 			return { text = "항만청에서 다른 항구로 출항하기", why = "산 물건은 다른 항구에서 비싸게 팔려", tab = "route" }
 		end
-		local active = (view.quests and view.quests.active) or {}
 		local pick = nil
 		for _, q in active do
-			if q.strand == "main" then pick = q; break end
+			if q.starterGiver and (not pick or core[q.id]) then pick = q end
+			if pick and core[pick.id] then break end
+		end
+		if (not pick or (not core[pick.id] and starterOffer and core[starterOffer.id])) and starterOffer and not H.tutorialHidden and #active < 5 then
+			local target = starterOffer.starterGiver
+			if target == "diplomacy" and table.find(view.facilities or {}, "palace") then target = "harbor" end
+			return { text = starterOffer.speaker .. "에게 입문 의뢰 받기", why = starterOffer.summary, tab = target }
+		end
+		if not pick then
+			for _, q in active do
+				if q.strand == "main" then pick = q; break end
+			end
 		end
 		pick = pick or active[1]
 		if pick then
@@ -13050,7 +13071,7 @@ do
 				end
 				return { text = string.format("교역소에서 %s 사기 → %s에 납품 (%d/%d)", good, port, pick.progress or 0, pick.amount or 0), why = why, tab = "trade", portId = pick.portId, quest = pick }
 			end
-			local tab = KIND_TAB[pick.kind] or "quest"
+			local tab = pick.starterTab or KIND_TAB[pick.kind] or "quest"
 			if (pick.kind == "field" or pick.kind == "visit") and pick.portId and pick.portId ~= here then
 				return { text = string.format("%s(으)로 출항하기 · %s", pick.portName or "목적지", pick.name or ""), why = why, tab = "route", portId = pick.portId, quest = pick }
 			end
@@ -13471,8 +13492,9 @@ do
 				local nx = mkLabel(card, "다음 이야기 — " .. tostring(q.nextName) .. " (끝내면 열림)", 16, Color3.fromRGB(96, 80, 60), false, 20)
 				nx.Size = UDim2.new(1, 0, 0, 0)
 			end
-			if step and step.quest and step.quest.id == q.id and step.tab then
-				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function() openTab(step.tab) end, true)
+			local actionTab = q.starterTab or (step and step.quest and step.quest.id == q.id and step.tab)
+			if actionTab then
+				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function() openTab(actionTab) end, true)
 				go.LayoutOrder = 21
 			end
 			return card
@@ -13484,7 +13506,9 @@ do
 		local pg = player:WaitForChild("PlayerGui")
 		if pg:FindFirstChild("QuestResult") then return end
 		local g = overlayGui("QuestResult", 72)
-		local chapterEnd = d.chapterEnd == true
+		local graduation = d.receipt and d.receipt.starterGraduation
+		local chapterEnd = d.chapterEnd == true or graduation ~= nil
+		local chapterTitle = if graduation == "all" then "신임 선장 전체 입문 과정" elseif graduation == "basic" then "신임 선장 기본 항해 과정" else d.chapter
 		local grade = if d.id then math.clamp(math.floor(tonumber(d.grade) or 1), 1, 5) else 0
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		local rankName = ({ "일반", "숙련", "희귀", "영웅", "전설" })[grade]
@@ -13536,7 +13560,7 @@ do
 		-- [대화 연출] 의뢰를 준 사람이 결말을 말한다(초상)
 		local talk = d.id and H.questTalkMemo and H.questTalkMemo[d.id]
 		if talk and H.portraitFor then
-			local img, off, size = H.portraitFor(talk)
+			local img, off, size = H.portraitFor(talk, d.starterGiver ~= nil)
 			if img then
 				local face = Instance.new("ImageLabel")
 				face.Name = "ResultSpeaker"
@@ -13556,7 +13580,7 @@ do
 			end
 		end
 		local chapterArt = if chapterEnd then AssetIds["CardArt/ui_banner_chapter"] else nil
-		local heading = if d.boss then "보스 격파 · " .. tostring(d.name) elseif d.field then "탐험 귀환 · " .. tostring(d.name) elseif chapterEnd then "📖 " .. tostring(d.chapter) .. " 완료!" elseif d.name == "지난 이야기" then "지난 이야기" else "의뢰 완료 · " .. tostring(d.name)
+		local heading = if d.boss then "보스 격파 · " .. tostring(d.name) elseif d.field then "탐험 귀환 · " .. tostring(d.name) elseif chapterEnd then tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!") elseif d.name == "지난 이야기" then "지난 이야기" else "의뢰 완료 · " .. tostring(d.name)
 		if chapterArt then
 			local banner = Instance.new("ImageLabel")
 			banner.Name = "ChapterCompletionBanner"
@@ -13567,7 +13591,7 @@ do
 			banner.ScaleType = Enum.ScaleType.Fit
 			banner.Active = false
 			banner.Parent = box
-			local title = mkLabel(banner, tostring(d.chapter) .. " 완료!", 24, Color3.fromRGB(255, 242, 208), true)
+			local title = mkLabel(banner, tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!"), 24, Color3.fromRGB(255, 242, 208), true)
 			title.AutomaticSize = Enum.AutomaticSize.None
 			title.Position = UDim2.fromScale(0.15, 0.15)
 			title.Size = UDim2.fromScale(0.7, 0.7)
@@ -13745,7 +13769,7 @@ do
 				end
 			end
 		end
-		local hint = mkLabel(box, if d.boss then "카드 보상은 기존 카드 메뉴에서 선택해 줘." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
+		local hint = mkLabel(box, if graduation == "all" then "모든 입문 의뢰를 마쳤어. 이제 자유롭게 세계를 항해해." elseif graduation == "basic" then "기본 항해 수료! 카드 대결·연구·함대전 등 심화 의뢰를 이어 갈 수 있어." elseif d.boss then "카드 보상은 기존 카드 메뉴에서 선택해 줘." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
 		hint.Size = UDim2.new(1, 0, 0, 0)
 		hint.TextXAlignment = Enum.TextXAlignment.Center
 		local epic = chapterEnd or grade >= 4
@@ -17776,11 +17800,20 @@ function RENDERERS.tech()
 end
 
 function RENDERERS.quest()
+	local intro = view.quests.starter
+	if intro and intro.total > 0 then
+		H.statStrip({
+			{ "입문 의뢰", string.format("%d/%d", intro.done, intro.total), tone = "key" },
+			{ "기본 항해", if intro.basicDone then "수료" else "진행 가능", tone = if intro.basicDone then "good" else "key" },
+			{ "전체 과정", if intro.done >= intro.total then "수료" else string.format("%d%%", math.floor(100 * intro.done / intro.total)), tone = "good" },
+		})
+	end
 	local autos = {}
 	for _, q in view.quests.available do
 		if q.auto then table.insert(autos, q) end
 	end
 	local section = H.questSection or "active"
+	if section == "starter" and not intro then section = "active" end
 	add(function()
 		local tabs = Instance.new("Frame")
 		tabs.Name = "JournalVisualSections"
@@ -17798,11 +17831,12 @@ function RENDERERS.quest()
 			{ text = "해상 전투", color = if section == "sea" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "sea"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
 			{ text = string.format("완료 %d", #view.quests.done), color = if section == "done" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "done"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end },
 		}
+		if intro then table.insert(specs, { text = "입문 과정", color = if section == "starter" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "starter"; H.questDetailId = nil; content.CanvasPosition = Vector2.zero; render() end }) end
 		for i, spec in specs do
 			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true)
 			button.LayoutOrder = i
-			local key = ({ "quest", "todo", "map_pin", "battle", "reward" })[i]
-			button:SetAttribute("SelectedSection", i == (table.find({ "active", "auto", "field", "sea", "done" }, section) or 1))
+			local key = ({ "quest", "todo", "map_pin", "battle", "reward", "quest" })[i]
+			button:SetAttribute("SelectedSection", i == (table.find({ "active", "auto", "field", "sea", "done", "starter" }, section) or 1))
 			if H.hasIconArt(key) then
 				local icon = modelIcon(button, "FacilityArt", key, nil, 26, spec.text)
 				icon.Position = UDim2.new(0.5, -13, 0, 3)
@@ -17838,6 +17872,43 @@ function RENDERERS.quest()
 		return string.format("[난이도 %d/5 · %s] ", grade, GRADE[grade])
 			.. (if q.strand then "[" .. (STRAND[q.strand] or "이야기") .. "] " else "")
 			.. q.summary .. (if q.story then "\n" .. q.story else "")
+	end
+	if section == "starter" then
+		local entries = intro.entries or {}
+		local byId = {}
+		for _, q in entries do byId[q.id] = q end
+		local core = { "intro_tavern_1", "intro_tavern_2", "intro_guild_1", "intro_admiral_1", "intro_guild_2", "intro_admiral_2", "intro_yard_1", "intro_yard_2", "intro_scholar_1", "intro_scholar_2", "intro_palace_1", "intro_palace_2" }
+		local ordered = {}
+		for _, id in core do if byId[id] then table.insert(ordered, byId[id]) end end
+		for _, q in entries do if not table.find(core, q.id) then table.insert(ordered, q) end end
+		for i, q in ordered do
+			if i == 1 or i == #core + 1 then
+				add(function() return mkHeader(content, if i == 1 then "기본 항해 과정" else "선택 심화 과정") end)
+			end
+			local stateName = ({ done = "완료", active = "진행 중", available = "수락 가능", locked = "잠김" })[q.status] or ""
+			local buttons = {}
+			if q.status == "active" then
+				table.insert(buttons, { text = "목표로 이동", color = COLORS.green, onClick = function()
+					if q.id == "intro_bank_1" then H.harborPage = "finance" end
+					openTab(q.tab or "quest")
+				end })
+			elseif q.status == "available" then
+				table.insert(buttons, { text = "담당자 찾아가기", color = COLORS.gold, onClick = function()
+					local target = q.giver
+					if target == "diplomacy" and table.find(view.facilities or {}, "palace") then target = "harbor" end
+					openTab(target)
+				end })
+			end
+			local detail = tostring(q.speaker) .. " · " .. q.summary
+			if q.status == "locked" then detail ..= "\n선행 의뢰: " .. tostring(q.previous or "시작 조건 확인")
+			elseif q.status == "active" then detail ..= string.format("\n진행 %d/%d", math.min(q.progress, q.amount), q.amount) end
+			add(function()
+				local row = mkRow(content, string.format("%02d · %s · %s", i, stateName, q.name), detail, buttons, 144)
+				row.Name = "StarterCourseEntry"
+				return row
+			end)
+		end
+		return
 	end
 	if section == "active" then
 	if #view.quests.active == 0 then
@@ -20930,6 +21001,36 @@ function render()
 	elseif currentTab == "yard" then
 		if not mainInner:FindFirstChild("FacilityDetail") then H.yardHall() end
 	else
+		-- [신임 선장 입문 의뢰] 해당 담당자의 실제 수락/진행 버튼만 기존 시설 본문에 표시한다.
+		local giver = currentTab
+		local hasPalace = table.find(view.facilities or {}, "palace") ~= nil
+		if currentTab == "harbor" and hasPalace then giver = "diplomacy"
+		elseif currentTab == "diplomacy" and hasPalace then giver = nil end
+		local commissions = {}
+		for _, q in (view.quests and view.quests.active) or {} do
+			if giver and (q.starterGiver == giver or (currentTab == "harbor" and q.starterGiver == "harbor")) then table.insert(commissions, { quest = q, accepted = true }) end
+		end
+		for _, q in (view.quests and view.quests.available) or {} do
+				if giver and (q.starterGiver == giver or (currentTab == "harbor" and q.starterGiver == "harbor")) then table.insert(commissions, { quest = q, accepted = false }) end
+		end
+		for _, item in commissions do
+			local q = item.quest
+			local accepted = item.accepted
+			local ready = accepted and q.progress >= q.amount
+			local title = if accepted then q.name else (q.speaker .. " · 입문 의뢰")
+			if not accepted and ((giver == "market" and not table.find(view.facilities or {}, "guild")) or (giver == "diplomacy" and not hasPalace)) then title ..= " 서신" end
+			local sub = (if accepted then string.format("%d/%d · ", math.min(q.progress, q.amount), q.amount) else q.name .. "\n") .. q.summary
+			if not accepted then sub ..= "\n보상 " .. tostring(q.rewardCoins) .. "코인" end
+			add(function()
+				local row = mkRow(content, title, sub, {{ text = if ready then "보상 받기" elseif accepted then "목표로 이동" else "의뢰 받기", color = COLORS.green, onClick = function()
+					if ready then call("Claim", { questId = q.id })
+					elseif accepted then openTab(q.starterTab or "quest")
+					else call("Accept", { questId = q.id }) end
+				end }}, 140)
+				row.Name = "StarterCommission"
+				return row
+			end)
+		end
 		RENDERERS[currentTab]()
 		-- 첫 경험 안내와 실제 의뢰 바로가기는 기능 본문 뒤에만 둔다.
 		if currentTab == "quest" and H.menuHomeStrip then H.menuHomeStrip() end
