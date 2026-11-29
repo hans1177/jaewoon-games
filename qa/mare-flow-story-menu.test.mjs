@@ -627,18 +627,20 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
 });
 
 
-test('의뢰 일지 다섯 기능은 폭에 맞게 줄바꿈하고 본문과 겹치지 않는다', () => {
+test('의뢰 일지 기본 다섯 기능과 입문 과정은 폭에 맞게 줄바꿈한다', () => {
   const quest = game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
   assert.ok(quest.includes('math.floor((width + 4) / 112)'));
   assert.ok(quest.includes('rows * 60 + (rows - 1) * 4'));
-  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward" }'));
+  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward", "quest" }'));
+  assert.ok(quest.includes('if intro then table.insert(specs'));
+  assert.ok(quest.includes('math.ceil(#specs / cols)'));
   assert.ok(quest.includes('local ex = q.story2\n\t\t\tif expanded then'));
   assert.ok(quest.includes('string.format("진행 %d/%d", done, q.amount)'));
-  for (const w of [160,240,280,320,375,480,568,832,1024]) {
-    const cols = Math.max(1, Math.min(5, Math.floor((w+4)/112)));
-    const rows = Math.ceil(5/cols);
+  for (const w of [160,240,280,320,375,480,568,832,1024]) for (const count of [5,6]) {
+    const cols = Math.max(1, Math.min(count, Math.floor((w+4)/112)));
+    const rows = Math.ceil(count/cols);
     assert.ok((w - 4*(cols-1))/cols >= 108);
-    assert.ok(rows*cols >= 5 && rows*60+(rows-1)*4 >= 60);
+    assert.ok(rows*cols >= count && rows*60+(rows-1)*4 >= 60);
   }
 });
 
@@ -961,4 +963,30 @@ test('성장 메뉴는 연구 조건과 자금 부족을 분리하고 선택 글
   const cols=Math.max(1,Math.min(5,Math.floor((width+4)/112))), height=Math.ceil(5/cols)*52-4;
   for(let i=0;i<5;i++) assert.ok(width/cols-4>=44 && Math.floor(i/cols)*52+48<=height);
  }
+});
+
+test('항해 준비량·교역 읽기 위치·탐험 상태의 실제 정보 표시', () => {
+  const route=game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
+  const trade=game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
+  const explore=game.split('function RENDERERS.explore()')[1].split('-- 학자 방문')[0];
+  assert.ok(route.includes('local missing = math.max(0, data[2] - data[3])'));
+  assert.ok(route.includes('meter.Size = UDim2.new(1, 0, 0, 58)'));
+  assert.ok(route.includes('list.CanvasPosition ~= initialPosition'));
+  assert.ok(trade.includes('query ~= initialQuery or list.CanvasPosition ~= initialListPosition'));
+  assert.ok(trade.includes('math.clamp(detailScroll, 0, detailLimit)'));
+  assert.ok(explore.includes('for _, group in { "ready", "locked", "done" } do'));
+  assert.ok(explore.includes('site.locked or "연구 조건 필요"'));
+  assert.ok(explore.includes('math.clamp(math.floor((width + 4) / 100), 1, 4)'));
+  for (const w of [100,144,160,220,280,320,375,480,832]) {
+    const cols=Math.min(4,Math.max(1,Math.floor((w+4)/100)));
+    assert.ok((w-4*(cols-1))/cols>=96);
+  }
+  for (const need of [0,10,50]) for (const have of [0,5,10,50,100]) {
+    const missing=Math.max(0,need-have), ratio=Math.min(1,Math.max(0,have/Math.max(1,need)));
+    assert.ok(missing>=0&&ratio>=0&&ratio<=1);if(need>0)assert.equal(missing===0,ratio===1);
+  }
+  for (const saved of [0,40,400,1200]) for (const canvas of [0,120,600,1600]) for (const viewport of [120,320,640]) {
+    const limit=Math.max(0,canvas-viewport), restored=Math.min(saved,limit);
+    assert.ok(restored>=0&&restored<=limit&&restored<=saved);
+  }
 });
