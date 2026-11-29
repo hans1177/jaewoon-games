@@ -28,6 +28,17 @@ test('지시서: 궨트급·보스·지도, 읽기 입구 연결', () => {
   assert.ok(fs.readFileSync('START_HERE.md', 'utf8').includes('BRIEF_MAP.md'));
 });
 
+test('지상 두목 돌진은 예고 경로·지형·벽과 공격 높이를 검사한다', () => {
+  const start = field.indexOf('local bossSkillTick =');
+  const end = field.indexOf('local function boulderEvent()', start);
+  assert.ok(start >= 0 && end > start);
+  const boss = field.slice(start, end);
+  for (const token of ['c.path = { e.root.Position }', 'half - 8', 'floor.Material == Enum.Material.Water', 'floor.Normal.Y <= 0.45', 'c.obstacle.RespectCanCollide = true', 'at - previous, c.obstacle', 'for i, at in c.path do', 'cast.path[index]:Lerp', 'pos - previous, cast.obstacle', 'e.ac.stagger <= 0', 'math.abs(h.Position.Y - e.root.Position.Y) < 6', 'hurtPlayerBy(dmg * 1.2)']) assert.ok(boss.includes(token), token);
+  assert.ok(boss.indexOf('if not cast.path or #cast.path < 2') < boss.indexOf('cast.path[index]:Lerp'));
+  assert.ok(boss.indexOf('floor.Material == Enum.Material.Water') < boss.indexOf('table.insert(c.path, at)'));
+  assert.doesNotMatch(boss, /start\.Position \+ dir \* cast\.length \* k/);
+});
+
 test('플레이어 전용 동료 호출·필살기는 독립 버튼과 기존 숙련 및 지원 판정을 사용한다', () => {
   const start = field.indexOf('// [직업 지원 파티]') >= 0 ? field.indexOf('// [직업 지원 파티]') : field.indexOf('-- [직업 지원 파티]');
   const end = field.indexOf('-- 폰: 기본 터치 조이스틱', start);
