@@ -28,6 +28,7 @@ local PortScene = {}
 
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-PortCultures")
 local Cultures = require(script.Parent:WaitForChild("PortCultures"))
+local ResidentLife = require(script.Parent:WaitForChild("ResidentLife")) -- [주민 개인 생활] 이름·성격·일정·욕구(연출 전용)
 local PortIdentity = require(script.Parent:WaitForChild("PortIdentity")) -- [항구 정체성] 항구별 길·땅·상징·조명 표
 local MED, STYLE, REGION, PROFILE, OUTFIT = Cultures.MED, Cultures.STYLE, Cultures.REGION, Cultures.PROFILE, Cultures.OUTFIT
 local C = Color3.fromRGB
@@ -2029,6 +2030,87 @@ local function penAt(i, n)
 	return Vector3.new(rural.centerX, 0, (i - (n + 1) / 2) * rural.penSpacing)
 end
 
+-- [주민 정보 말풍선 · 심즈처럼] 주민을 누르거나 가까이 가면 이름·직업·성격·지금 하는 일·욕구·오늘 목표를 띄운다.
+-- 화면 연출 전용. 말풍선은 처음 보일 때 한 번만 만들고 글자는 0.5초마다만 바꾼다.
+local RESIDENT_JOB_KO = { merchant = "상인", sailor = "선원", guard = "경비병", craftsman = "장인", farmer = "농부",
+	fisher = "어부", official = "관리", laborer = "일꾼", clergy = "성직자" }
+local function needBar(icon: string, v: number): string
+	local n = math.clamp(math.floor(v / 25 + 0.5), 0, 4)
+	local color = if v < 25 then "#e0604a" elseif v < 50 then "#e7b54a" else "#6cc46a"
+	return icon .. "<font color=\"" .. color .. "\">" .. string.rep("■", n) .. "</font><font color=\"#5a4a3a\">" .. string.rep("□", 4 - n) .. "</font>"
+end
+local function residentBubble(w, show: boolean, now: number)
+	local bb = w.bubble
+	if not show then
+		if bb and bb.Enabled then bb.Enabled = false end
+		return
+	end
+	if not bb or not bb.Parent then
+		local head = w.model:FindFirstChild("Head", true) or w.model.PrimaryPart
+		if not head or not head:IsA("BasePart") then return end
+		bb = Instance.new("BillboardGui")
+		bb.Name = "ResidentBubble"
+		bb.Size = UDim2.fromOffset(210, 96)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
+		bb.AlwaysOnTop = true
+		bb.LightInfluence = 0
+		bb.MaxDistance = 220
+		bb.Adornee = head
+		bb.Parent = w.model
+		local box = Instance.new("Frame")
+		box.Name = "Box"
+		box.Size = UDim2.fromScale(1, 1)
+		box.BackgroundColor3 = Color3.fromRGB(34, 26, 20)
+		box.BackgroundTransparency = 0.18
+		box.BorderSizePixel = 0
+		box.Parent = bb
+		local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 10); c.Parent = box
+		local st = Instance.new("UIStroke"); st.Color = Color3.fromRGB(226, 182, 92); st.Thickness = 1.5; st.Parent = box
+		local t = Instance.new("TextLabel")
+		t.Name = "Info"
+		t.BackgroundTransparency = 1
+		t.Size = UDim2.new(1, -12, 1, -8)
+		t.Position = UDim2.fromOffset(6, 4)
+		t.Font = Enum.Font.Gotham
+		t.TextSize = 12
+		t.RichText = true
+		t.TextWrapped = true
+		t.TextXAlignment = Enum.TextXAlignment.Left
+		t.TextYAlignment = Enum.TextYAlignment.Top
+		t.TextColor3 = Color3.fromRGB(245, 232, 210)
+		t.Parent = box
+		w.bubble = bb
+		w.bubbleText = nil
+	end
+	bb.Enabled = true
+	if w.bubbleAt and now < w.bubbleAt then return end
+	w.bubbleAt = now + 0.5
+	local life, needs = w.life, w.lifeNeeds or { hunger = 80, energy = 80, social = 80, fun = 80 }
+	local routine = w.lastRoutine or "work"
+	local kind = if routine == "commute" then nil else w.lastActivity
+	-- 오늘 목표 진행: 오늘 일한 시간(일·장사·집안일) 비율
+	local hour = game:GetService("Lighting").ClockTime
+	local worked, total = 0, 0
+	for _, r in w.lifeRows or {} do
+		if r.routine == "work" or r.routine == "trade" or r.routine == "market_day" or r.routine == "chores" then
+			total += r.t1 - r.t0
+			worked += math.clamp(hour - r.t0, 0, r.t1 - r.t0)
+		end
+	end
+	local pct = if total > 0 then math.floor(worked / total * 100) else 0
+	local text = string.format("<b>%s</b> <font color=\"#e2b65c\">%s</font>  <font size=\"10\" color=\"#bba588\">%s</font>\n%s\n%s %s %s %s\n<font size=\"11\" color=\"#d9c7a5\">오늘 목표: %s %d%%</font>",
+		life.name, RESIDENT_JOB_KO[life.job] or "", life.traitText,
+		ResidentLife.describe(life, routine, kind, needs),
+		needBar("🍞", needs.hunger), needBar("⚡", needs.energy), needBar("💬", needs.social), needBar("🎭", needs.fun),
+		life.goal, pct)
+	if w.bubbleText ~= text then
+		w.bubbleText = text
+		local label = bb:FindFirstChild("Info", true)
+		if label then label.Text = text end
+		w.model:SetAttribute("ResidentBubbleText", text)
+	end
+end
+
 local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 	local year = info.year or currentYear
 	local o = OUTFIT[key] or OUTFIT.north or {}
@@ -2066,6 +2148,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		end
 		-- villager() 는 지역 복식표의 모자를 기본으로 쓰므로 hat=nil 이면 모자 없이 만들도록 표시
 		local fig = villager(folder, pos, facing, spec.coat, rng, spec.role or "Rogue", spec.coat ~= nil, extra)
+		if fig then fig:SetAttribute("Female", female) end
 		return fig
 	end
 	local function addTask(fig, t)
@@ -2307,6 +2390,26 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					local this = fig and walkers[#walkers]
 					if this and this.model == fig then
 						scheduledPeople[i] = this
+						-- [개인 생활 · 2026-11-29 오너: "주민들 심즈수준으로 모션 일거리 개인일정 디테일 강화"]
+						-- 이름·성격 두 개·오늘의 목표·요일별 일정(평일/장날/쉬는 날)·욕구(배고픔·기운·어울림·재미). 연출 전용.
+						local life = ResidentLife.profile(math.floor(math.abs(work.X * 7.13 + work.Z * 3.71)) + i * 131 + #tostring(info.portId or ""),
+							duty.job, key, fig:GetAttribute("Female") == true)
+						this.life = life
+						this.lifeTimes = { wake = duty.wake + shift, market = marketAt, leave = marketEnd, home = homeAt }
+						fig:SetAttribute("ResidentName", life.name)
+						fig:SetAttribute("ResidentTraits", life.traitText)
+						fig:SetAttribute("ResidentGoal", life.goal)
+						-- 누르면(마우스·터치) 10초 동안 이 사람의 말풍선을 띄운다
+						local body = fig:FindFirstChild("UpperTorso", true) or fig:FindFirstChild("HumanoidRootPart", true)
+						if body and body:IsA("BasePart") then
+							local click = Instance.new("ClickDetector")
+							click.Name = "ResidentClick"
+							click.MaxActivationDistance = 400
+							click.Parent = body
+							click.MouseClick:Connect(function()
+								this.bubbleUntil = if (this.bubbleUntil or 0) > os.clock() then 0 else os.clock() + 10
+							end)
+						end
 						if info.auditResidents then
 							local ok, err = info.auditResidents({ this })
 							if not ok then
@@ -8685,7 +8788,30 @@ function PortScene.build(info, onFacility)
 					local marketEnd, homeAt = w.marketEnd or 17, w.homeAt or 22
 					local where, routine, route, progress
 					local commuteSpan = 0.8
-					if w.job == "guard" and (hour >= 22.5 or hour < 4.8) then
+					local lifeNeeds = nil
+					if w.life and w.lifeTimes then
+						-- [개인 일정표] 요일(항구 하루 = 실제 10분)마다 일정이 바뀐다: 평일·장날·쉬는 날.
+						local weekday = math.floor((os.clock() - PORT_CLOCK_EPOCH + 8.2 * 25) / 600) % 7
+						if w.lifeDay ~= weekday or not w.lifeRows then
+							w.lifeDay = weekday
+							w.lifeRows = ResidentLife.schedule(w.life, w.lifeTimes, weekday)
+						end
+						local row, p = ResidentLife.at(w.lifeRows, hour)
+						local stops = { home = home, work = w.morning, market = w.market, evening = w.evening }
+						local target = stops[row.stop] or home
+						routine = row.routine
+						if row.from and stops[row.from] then
+							progress = p
+							where, route = stops[row.from]:Lerp(target, p), target - stops[row.from]
+						else
+							where = target
+						end
+						if not w.lifeNeedsAt or now >= w.lifeNeedsAt then
+							w.lifeNeedsAt = now + 0.5
+							w.lifeNeeds = ResidentLife.needs(w.life, w.lifeRows, hour)
+						end
+						lifeNeeds = w.lifeNeeds
+					elseif w.job == "guard" and (hour >= 22.5 or hour < 4.8) then
 						where, routine = w.morning, "night_watch"
 					elseif hour < wakeAt then
 						where, routine = home, "rest"
@@ -8720,7 +8846,7 @@ function PortScene.build(info, onFacility)
 					end
 					-- [걷기 전환] 시간 동기화가 튀어도 한 프레임에 순간이동하지 않는다.
 					local previous = w.lastPos or where
-					local alpha = 1 - math.exp(-math.max(2.4, (w.travelPace or 1) * 5) * dt)
+					local alpha = 1 - math.exp(-math.max(2.4, (w.travelPace or 1) * (if lifeNeeds then ResidentLife.walkPace(lifeNeeds, w.life) else 1) * 5) * dt)
 					where = previous:Lerp(where, alpha)
 					local delta = where - previous
 					local moving = delta.Magnitude > 0.025
@@ -8731,7 +8857,7 @@ function PortScene.build(info, onFacility)
 					-- [만남 동선] 둘 다 장터에 멈춰 있고 서로 가까우면 상대를 바라본다.
 					local partner = w.socialPartner
 					local facingPartner = false
-					if not moving and routine == "trade" and partner and partner.model.Parent then
+					if not moving and (routine == "trade" or routine == "market_day" or routine == "stroll") and partner and partner.model.Parent then
 						local other = partner.lastPos or partner.market
 						local toward = other - where
 						if toward.Magnitude > 0.5 and toward.Magnitude < 12 then
@@ -8746,9 +8872,17 @@ function PortScene.build(info, onFacility)
 						w.lastRoutine = routine
 						w.model:SetAttribute("DailyRoutine", routine)
 					end
+					if w.life then
+						-- 눌렀거나, 가까이 있거나(30스터드), 촬영 점검 중이면 말풍선을 보인다
+						local eye = workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
+						residentBubble(w, (w.bubbleUntil or 0) > now or folder:GetAttribute("ResidentBubblesAll") == true
+							or (eye ~= nil and (eye - where).Magnitude < 30), now)
+					end
 					-- [근무 소품] 작업·장터·출퇴근에만 보이고 집·주점·휴식에는 숨긴다.
 					-- 시각 상태가 바뀔 때만 실제 MeshPart 투명도를 조절해 모바일 프레임당 순회를 피한다.
-					local showWorkProp = routine == "work" or routine == "trade" or routine == "commute"
+					local showWorkProp = routine == "work" or routine == "trade" or routine == "market_day"
+						or (routine == "commute" and w.lastWorkRoutine == true)
+					if routine ~= "commute" then w.lastWorkRoutine = routine == "work" or routine == "trade" or routine == "market_day" end
 					if w.workProp and w.workProp.Parent and w.workPropVisible ~= showWorkProp then
 						w.workPropVisible = showWorkProp
 						for _, mesh in w.workProp:GetDescendants() do
@@ -8763,7 +8897,8 @@ function PortScene.build(info, onFacility)
 							w.travelled = (w.travelled or 0) + delta.Magnitude
 							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2))
 						else
-							local roster = if routine == "work" then w.workKinds
+							local roster = if w.life then ResidentLife.kindsFor(routine, w)
+								elseif routine == "work" then w.workKinds
 								elseif routine == "trade" then w.tradeKinds
 								elseif routine == "leisure" or routine == "break" then w.leisureKinds
 								elseif routine == "night_watch" then NIGHT_DUTY else EVENING_REST
@@ -8775,6 +8910,11 @@ function PortScene.build(info, onFacility)
 								local interval = math.floor((now + w.phase) / 5) % 4
 								kind = if interval == 0 then "drink" elseif interval == 1 then "talk"
 									elseif interval == 2 then "stretch" else "listen"
+							end
+							-- [욕구 행동] 배고프면 한 입, 지치면 땀 닦기·기대기, 외로우면 수다(심즈처럼 잠깐 멈추고 채운다)
+							if lifeNeeds then
+								local urge = ResidentLife.urge(lifeNeeds, routine, math.floor((now + w.phase) / 3.5))
+								if urge then kind = urge end
 							end
 							if facingPartner then
 								-- [인사→거래→반응→작별] 짝끼리 같은 시계로 동작을 맞추되 역할을 나눠 자연스럽게 연출.
@@ -10555,7 +10695,15 @@ function PortScene.build(info, onFacility)
 					local hour = game:GetService("Lighting").ClockTime
 					local wakeAt, marketAt = walker.wakeAt or 6, walker.marketAt or 10
 					local marketEnd, homeAt = walker.marketEnd or 17, walker.homeAt or 22
-					startAt = if walker.job == "guard" and (hour >= 22.5 or hour < 4.8) then walker.morning
+					local lifeStop = nil
+					if walker.life and walker.lifeTimes then
+						-- [개인 일정표] 첫 화면도 오늘 일정 칸의 장소에서 시작한다
+						local weekday = math.floor((os.clock() - PORT_CLOCK_EPOCH + 8.2 * 25) / 600) % 7
+						local row = ResidentLife.at(ResidentLife.schedule(walker.life, walker.lifeTimes, weekday), hour)
+						lifeStop = ({ home = walker.home or walker.morning, work = walker.morning, market = walker.market, evening = walker.evening })[row.stop]
+					end
+					startAt = if lifeStop then lifeStop
+						elseif walker.job == "guard" and (hour >= 22.5 or hour < 4.8) then walker.morning
 						elseif hour < wakeAt then walker.home
 						elseif hour < marketAt then walker.morning
 						elseif hour < marketEnd then walker.market
