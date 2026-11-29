@@ -120,8 +120,8 @@ test('골목·광장 주민 표본은 같은 장면에서 인구에 따라 개�
   assert.ok(scene.includes('plazaSlots[i] = nil'));
   assert.ok(scene.includes('info.auditResidents(added)'));
   assert.ok(scene.includes('if sparring then return end'));
-  // 다른 고용·왕궁 인력의 실제 인원 제한이 아직 전체 장면에 묶여 있으므로 인구 키는 유지한다.
-  assert.ok(game.includes('math.floor(sim.residents / 4)'));
+  // 직업·항만·왕궁·건설 인력도 개별 갱신하므로 인구만으로 전체 장면을 교체하지 않는다.
+  assert.ok(!game.includes('math.floor(sim.residents / 4)'));
 });
 
 // 실제 항만 고용과 거주민에 맞춰 기존 부두 하역 인력만 증감한다.
@@ -323,4 +323,10 @@ test('직업 주민과 항만 근무자는 개별 고용 변화만 반영한다'
   for (const token of ['nextSim.jobs', 'nextSim.residents', 'visibleWorkers >= workerLimit', 'harborWorkers[id] = nil', 'table.remove(walkers, index)']) assert.ok(harbor.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshJobResidents(sim)'));
   assert.ok(game.includes('sceneCtl.refreshHarborWorkers(sim)'));
+});
+
+test('장식 공사 인력은 실제 고용 상한을 갱신하고 완료된 동작 목록을 정리한다', () => {
+  for (const token of ['info.refreshDecorationBuilders = function(nextSim)', 'nextSim.residents', 'builderLimit = math.min(availableBuilders,', 'releaseDecorationWorker(activeDecorCrew[index])', 'table.remove(walkers, walkerIndex)', 'decorBuilders = #activeDecorCrew']) assert.ok(scene.includes(token), token);
+  const refresh = game.indexOf('sceneCtl.refreshDecorationBuilders(sim)');
+  assert.ok(refresh >= 0 && refresh < game.indexOf('sceneCtl.refreshCivicSites(sim)', refresh));
 });
