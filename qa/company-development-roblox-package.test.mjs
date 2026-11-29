@@ -1199,7 +1199,7 @@ test('fantasy meadow forest edges reuse verified trees and wildlife with quiet d
   assert.match(server,/tree=worldAsset\("tree",position,height\)/);
   assert.match(server,/tree:SetAttribute\("MeadowScenery",true\)/);
   assert.match(server,/gameWorld:SetAttribute\("MeadowWoodlandSceneryCount",sceneryCount\)/);
-  assert.match(server,/local animal=worldAsset\(spec\[1\],Vector3.new\(spec\[2\],3,spec\[3\]\),spec\[4\]\)/);
+  assert.match(server,/local position=Vector3\.new\(spec\[2\],3,spec\[3\]\)\s+if meadowVillageContains\(position\) then continue end\s+local animal=worldAsset\(spec\[1\],position,spec\[4\]\)/);
   assert.match(server,/table.insert\(meadowWildlife,\{/);
   assert.match(server,/meadowTerrain:FillBall\(Vector3.new\(patch\[1\],-2,patch\[2\]\),patch\[3\],patch\[4\]\)/);
   assert.doesNotMatch(server,/Instance.new\("Part"\)/);
@@ -1261,7 +1261,8 @@ test('fantasy grove composition reuses licensed meshes and terrain without intro
   assert.match(server,/meadowColorGrade\.Saturation=\.025/);
   assert.match(server,/local cover=weather=="STORM" and \.96/);
   assert.match(server,/DARK_MEDIEVAL_FOREST_CC0_NATIVE_V6/);
-  assert.match(server,/glow\.Parent=lanternMesh/);
+  assert.match(server,/local lightHost=well:FindFirstChildWhichIsA\("MeshPart",true\)/);
+  assert.match(server,/glow\.Parent=lightHost/);
   assert.match(server,/glow\.Name="MeadowWellAzureGlow"/);
   assert.match(server,/\{-119,-340\},\{-101,-344\}/);
   assert.match(server,/meadowAtmosphere.Density\+=\(forestAirDensity-meadowAtmosphere.Density\)\*\.12/);
