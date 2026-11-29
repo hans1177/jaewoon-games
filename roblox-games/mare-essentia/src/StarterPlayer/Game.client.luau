@@ -2090,7 +2090,7 @@ H.menuStatusLabel.Name = "MenuGlobalMoneyCargo"
 H.menuStatusLabel.AnchorPoint = Vector2.new(0.5, 0)
 H.menuStatusLabel.AutomaticSize = Enum.AutomaticSize.None
 H.menuStatusLabel.TextXAlignment = Enum.TextXAlignment.Center
-H.menuStatusLabel.TextYAlignment = Enum.TextYAlignment.Center
+H.menuStatusLabel.TextYAlignment = Enum.TextYAlignment.Top
 H.menuStatusLabel.TextTruncate = Enum.TextTruncate.AtEnd
 H.menuStatusLabel.BackgroundTransparency = 0
 H.menuStatusLabel.BackgroundColor3 = Color3.fromRGB(55, 40, 27) -- [자금·화물] 어두운 가죽판에 금빛 글씨
@@ -2201,7 +2201,7 @@ function H.layoutBook()
   local rail = tabs and not ledger and (compactLandscape or (width >= 700 and width > height))
   local status = live and not facilityDetail
   local statusInline = status and width >= 660
-  local headerH = if status and not statusInline then 98 else 58
+  local headerH = if status and not statusInline then 102 else 58
   local railW = if compactLandscape and rail then 112 elseif rail then math.clamp(math.floor(width * 0.19), 132, 176) else 0
   local compactLedger = compactLandscape and ledger
   local tabH, gap = if rail and compactLandscape then 66 else 52, 6
@@ -2225,8 +2225,8 @@ function H.layoutBook()
   H.menuStatusLabel.Visible = status
   H.menuStatusLabel.AnchorPoint = Vector2.zero
   H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -308 - recentW, 0, 7) else UDim2.fromOffset(8, 48)
-  H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 44)
-  H.menuStatusLabel.TextSize = if statusW >= 244 then 17 else 15
+  H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 48)
+  H.menuStatusLabel.TextSize = if statusW >= 244 then 17 else 16
   H.menuRecentButton.Visible = not not showRecent
   H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 7) else UDim2.new(1, -8 - recentW, 0, 48)
   H.menuRecentButton.Size = UDim2.fromOffset(recentW, 44)
@@ -3765,7 +3765,7 @@ function H.updateHud(p, ship)
 	hullFill.BackgroundColor3 = if ship.hull / math.max(1, ship.maxHull) < 0.35 then Color3.fromRGB(255, 80, 40) else Color3.fromRGB(214, 40, 36)
 	H.hudShip.Text = string.format("화물 %d/%d · 명성 %d", ship.cargoUsed, ship.cargoCapacity, p.fame)
 	H.hudCoin.Text = tostring(p.coins) .. " 코인"
-	H.menuStatusLabel.Text = H.statusMoneyCargo(p, ship, mainInner.AbsoluteSize.X < 740 or H.headerTabs == true)
+	H.menuStatusLabel.Text = string.format("자금 %s코인\n화물 %d/%d", H.commas(p.coins), ship.cargoUsed, ship.cargoCapacity)
 	local cargoRatio = math.clamp((ship.cargoUsed or 0) / math.max(1, ship.cargoCapacity or 0), 0, 1)
 	H.menuCargoFill.Size = UDim2.fromScale(cargoRatio, 1)
 	H.menuCargoFill.BackgroundColor3 = if cargoRatio >= 0.95 then Color3.fromRGB(208, 105, 77)
@@ -20856,7 +20856,7 @@ function render()
 	local tabName = TAB_NAME[currentTab] or ""
 	headerLabel.Text = if #grp.tabs <= 1 and currentTab ~= "yard" and placeName ~= tabName
 		then placeName .. " · " .. tabName else placeName
-	H.pageDetails.Text = if #grp.tabs > 1 and tabName ~= placeName then p.portName .. " · " .. tabName else p.portName
+	H.pageDetails.Text = p.portName
 	coinValue.Text = tostring(p.coins)
 	H.updateHud(p, ship)
 	-- [현재 시설 표시] 가죽 도크의 선택 상태와 실제 열려 있는 시설을 동기화한다.

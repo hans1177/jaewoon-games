@@ -5557,7 +5557,9 @@ test('기능 카드와 상세 카드를 구분하고 실제 수치와 터치 영
  assert.ok(metrics.includes('math.clamp(math.floor((width + 6) / 156), 1, #items)'));
  assert.ok(metrics.includes('if used and maximum > 0 then'));
  assert.ok(metrics.includes('math.clamp((tonumber(used) or 0) / maximum, 0, 1)'));
- assert.ok(source.includes('p.portName .. " · " .. tabName'));
+ assert.ok(source.includes('H.pageDetails.Text = p.portName'));
+ assert.ok(!source.includes('H.pageDetails.Text = if #grp.tabs > 1'));
+ assert.ok(source.includes('local selectedIndex = table.find(grp.tabs, currentTab) or 1'));
  for(const width of [240,280,320,384,520,800]){
   for(const count of [1,2,3,5,8]){
    const cols=Math.min(count,Math.max(1,Math.floor((width+6)/156)));
