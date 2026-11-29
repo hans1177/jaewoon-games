@@ -12643,7 +12643,14 @@ do
 		local here = p.portId
 		local captain = view.captain
 		local sailed = (p.day or 0) > 0
-		if captain and not H.tutorialHidden and (captain.step ~= "done" or not sailed) then
+		local starterOffer
+		for _, giver in { "board", "market", "battle", "scholar", "diplomacy" } do
+			for _, q in (view.quests and view.quests.available) or {} do
+				if q.starterGiver == giver then starterOffer = q; break end
+			end
+			if starterOffer then break end
+		end
+		if captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer)) then
 			if captain.step == "name" then return { text = "상인 길드 서기에게 이름 올리기", why = "선장 등록을 해야 교역을 할 수 있어", tab = "trade" } end
 			if captain.step == "companion" then return { text = "주점에서 첫 동료 맞이하기", why = "혼자서는 배를 몰 수 없어", tab = "board" } end
 			if captain.step ~= "done" then return { text = "떠돌이 화가에게 초상 받기", why = "선장 증명서에 쓸 초상이 필요해", tab = "status" } end
@@ -12653,7 +12660,17 @@ do
 		local active = (view.quests and view.quests.active) or {}
 		local pick = nil
 		for _, q in active do
-			if q.strand == "main" then pick = q; break end
+			if q.starterGiver then pick = q; break end
+		end
+		if not pick and starterOffer and not H.tutorialHidden and #active < 5 then
+			local target = starterOffer.starterGiver
+			if target == "diplomacy" and table.find(view.facilities or {}, "palace") then target = "harbor" end
+			return { text = starterOffer.speaker .. "에게 입문 의뢰 받기", why = starterOffer.summary, tab = target }
+		end
+		if not pick then
+			for _, q in active do
+				if q.strand == "main" then pick = q; break end
+			end
 		end
 		pick = pick or active[1]
 		if pick then
@@ -12672,7 +12689,7 @@ do
 				end
 				return { text = string.format("교역소에서 %s 사기 → %s에 납품 (%d/%d)", good, port, pick.progress or 0, pick.amount or 0), why = why, tab = "trade", portId = pick.portId, quest = pick }
 			end
-			local tab = KIND_TAB[pick.kind] or "quest"
+			local tab = pick.starterTab or KIND_TAB[pick.kind] or "quest"
 			if (pick.kind == "field" or pick.kind == "visit") and pick.portId and pick.portId ~= here then
 				return { text = string.format("%s(으)로 출항하기 · %s", pick.portName or "목적지", pick.name or ""), why = why, tab = "route", portId = pick.portId, quest = pick }
 			end
@@ -13079,8 +13096,9 @@ do
 				local nx = mkLabel(card, "다음 이야기 — " .. tostring(q.nextName) .. " (끝내면 열림)", 12, Color3.fromRGB(96, 80, 60), false, 20)
 				nx.Size = UDim2.new(1, 0, 0, 0)
 			end
-			if step and step.quest and step.quest.id == q.id and step.tab then
-				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function() openTab(step.tab) end, true)
+			local actionTab = q.starterTab or (step and step.quest and step.quest.id == q.id and step.tab)
+			if actionTab then
+				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function() openTab(actionTab) end, true)
 				go.LayoutOrder = 21
 			end
 			return card
@@ -20249,6 +20267,38 @@ function render()
 	elseif currentTab == "yard" then
 		if not mainInner:FindFirstChild("FacilityDetail") then H.yardHall() end
 	else
+		-- [신임 선장 입문 의뢰] 해당 담당자의 실제 수락/진행 버튼만 기존 시설 본문에 표시한다.
+		local giver = currentTab
+		local hasPalace = table.find(view.facilities or {}, "palace") ~= nil
+		if currentTab == "harbor" and hasPalace then giver = "diplomacy"
+		elseif currentTab == "diplomacy" and hasPalace then giver = nil end
+		local commissioning = nil
+		local accepted = false
+		for _, q in (view.quests and view.quests.active) or {} do
+			if giver and q.starterGiver == giver then commissioning = q; accepted = true; break end
+		end
+		if not commissioning then
+			for _, q in (view.quests and view.quests.available) or {} do
+				if giver and q.starterGiver == giver then commissioning = q; break end
+			end
+		end
+		if commissioning then
+			local q = commissioning
+			local ready = accepted and q.progress >= q.amount
+			local title = if accepted then q.name else (q.speaker .. " · 입문 의뢰")
+			if not accepted and ((giver == "market" and not table.find(view.facilities or {}, "guild")) or (giver == "diplomacy" and not hasPalace)) then title ..= " 서신" end
+			local sub = (if accepted then string.format("%d/%d · ", math.min(q.progress, q.amount), q.amount) else q.name .. "\n") .. q.summary
+			if not accepted then sub ..= "\n보상 " .. tostring(q.rewardCoins) .. "코인" end
+			add(function()
+				local row = mkRow(content, title, sub, {{ text = if ready then "보상 받기" elseif accepted then "목표로 이동" else "의뢰 받기", color = COLORS.green, onClick = function()
+					if ready then call("Claim", { questId = q.id })
+					elseif accepted then openTab(q.starterTab or "quest")
+					else call("Accept", { questId = q.id }) end
+				end }}, 140)
+				row.Name = "StarterCommission"
+				return row
+			end)
+		end
 		RENDERERS[currentTab]()
 		-- 첫 경험 안내와 실제 의뢰 바로가기는 기능 본문 뒤에만 둔다.
 		if currentTab == "quest" and H.menuHomeStrip then H.menuHomeStrip() end
