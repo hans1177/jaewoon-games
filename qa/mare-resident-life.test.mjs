@@ -56,7 +56,14 @@ test('활동 소품: 동작마다 등록 소품을 손·몸 관절에 붙이고 
   for (const m of used) assert.ok(assets.includes(`["${m[1]}/${m[2]}"]`), `미등록 소품 ${m[1]}/${m[2]}`);
   for (const m of used) assert.ok(pose.includes(`kind == "`) , 'pose');
   assert.match(ps, /joint\.Part0, joint\.Part1 = mount, mesh/);
-  assert.match(ps, /if w\.life then setActivityProp\(w, kind\) end/);
+  assert.match(ps, /if w\.life then\n\t+setActivityProp\(w, kind\)/);
   assert.match(ps, /and not w\.propShown/);
   assert.match(ps, /local PROP_RACK_MAX = if UserInputService\.TouchEnabled then 2 else 4/);
+});
+test('주민 말풍선 대화: 이야기 동작일 때만, 3.5초 말하고 쉬기, 정보 말풍선과 겹치지 않음', () => {
+  assert.match(life, /function L\.speechLine\(p, routine: string, kind: string\?, event: string\?, slot: number\): string\?/);
+  assert.match(ps, /sb\.Name = "ResidentSpeech"/);
+  assert.match(ps, /not \(w\.bubble and w\.bubble\.Enabled\)/);
+  assert.match(ps, /local turn = slot % 3 == math\.floor\(w\.phase or 0\) % 3/);
+  assert.match(ps, /if w\.speech and w\.speech\.Enabled then w\.speech\.Enabled = false end/);
 });

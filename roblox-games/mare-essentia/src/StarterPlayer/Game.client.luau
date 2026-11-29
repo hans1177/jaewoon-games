@@ -8018,7 +8018,42 @@ function RENDERERS.status()
 		return row
 	end)
 	add(function() return mkHeader(content, string.format("항해 장비 (장착 최대 %d개)", view.gear.slots)) end)
+	local filter = H.gearFilter or "all"
+	local ownedCount = 0
+	for _, item in view.gear.list do if item.owned then ownedCount += 1 end end
+	add(function()
+		local bar = Instance.new("Frame")
+		bar.Name = "CaptainGearFilter"
+		bar.BackgroundTransparency = 1
+		bar.Size = UDim2.new(1, -6, 0, 100)
+		local grid = Instance.new("UIGridLayout")
+		grid.CellPadding = UDim2.fromOffset(4, 4)
+		grid.SortOrder = Enum.SortOrder.LayoutOrder
+		grid.Parent = bar
+		local specs = { {"all", "전체 " .. #view.gear.list}, {"equipped", "장착 " .. equippedCount}, {"owned", "보유 " .. ownedCount}, {"shop", "미보유 " .. (#view.gear.list - ownedCount)} }
+		for n, spec in specs do
+			local button = mkButton(bar, spec[2], if filter == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
+				H.gearFilter = spec[1]; H.gearSelectedId = nil; render()
+			end, true)
+			button.LayoutOrder = n
+			button:SetAttribute("SelectedSection", filter == spec[1])
+		end
+		local function fit()
+			local w = bar.AbsoluteSize.X
+			if w <= 0 then return end
+			local cols = math.clamp(math.floor((w + 4) / 104), 1, 4)
+			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 48)
+			local h = math.ceil(4 / cols) * 52 - 4
+			if bar.Size.Y.Offset ~= h then bar.Size = UDim2.new(1, -6, 0, h) end
+		end
+		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+		task.defer(fit)
+		return bar
+	end)
+	local shown = 0
 	for _, g in view.gear.list do
+		if filter == "all" or (filter == "equipped" and g.equipped) or (filter == "owned" and g.owned) or (filter == "shop" and not g.owned) then
+		shown += 1
 		add(function()
 			local btn
 			if g.owned then
@@ -8036,7 +8071,7 @@ function RENDERERS.status()
 			end
 			local expanded = H.gearSelectedId == g.id
 			local status = if g.equipped then "장착 중" elseif g.owned then "보유" elseif view.player.fame < g.minFame then "명성 잠김" else "구매 가능"
-			local grow = mkRow(content, g.name .. " · " .. status, if expanded then g.summary .. (if not g.owned then string.format(" · 명성 %d 필요", g.minFame) else "") else status,
+			local grow = mkRow(content, g.name .. " · " .. status, if expanded then g.summary .. (if not g.owned then string.format(" · 명성 %d 필요", g.minFame) else "") else (if g.owned then status else string.format("%s · %s코인", status, H.commas(g.price))),
 				if expanded then { { text = "접기", color = COLORS.grey, onClick = function() H.gearSelectedId = nil; render() end }, btn } else { { text = "상세", color = COLORS.paper, onClick = function() H.gearSelectedId = g.id; render() end } }, 88)
 			if expanded and gearDefs[g.id] then
 				local box = grow:FindFirstChild("RowText")
@@ -8064,7 +8099,9 @@ function RENDERERS.status()
 			end
 			return grow
 		end)
+		end
 	end
+	if shown == 0 then add(function() return mkLabel(content, "해당 장비 없음", 16, INK_SOFT, true) end) end
 	end
 	if page == "records" then
 	add(function() return mkHeader(content, "명성 랭킹 (서버 전체 상위 10)") end)

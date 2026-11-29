@@ -475,7 +475,7 @@ function DeckBuilder.build(parent, ctx)
 	chips.BackgroundTransparency = 1
 	chips.BorderSizePixel = 0
 	chips.Position = UDim2.fromOffset(6, 6)
-	chips.Size = UDim2.new(1, -12, 0, 38)
+	chips.Size = UDim2.new(1, -12, 0, 48)
 	chips.ScrollingDirection = Enum.ScrollingDirection.X
 	chips.AutomaticCanvasSize = Enum.AutomaticSize.X
 	chips.CanvasSize = UDim2.new()
@@ -502,7 +502,7 @@ function DeckBuilder.build(parent, ctx)
 	gl.Parent = gridScroll
 	local function layoutCardGrid()
 		local width = math.max(1, gridScroll.AbsoluteSize.X - gridScroll.ScrollBarThickness)
-		local columns = math.max(2, math.floor((width + 8) / 128))
+		local columns = math.clamp(math.floor((width + 8) / 128), 1, 8)
 		local cell = math.floor((width - (columns - 1) * 8) / columns)
 		if cell < 1 then return end
 		gl.FillDirectionMaxCells = columns
@@ -821,8 +821,8 @@ function DeckBuilder.build(parent, ctx)
 	local vaultQuery, pickerQuery = "", ""
 	local search = Instance.new("TextBox")
 	search.Name = "CollectionSearch"
-	search.Position = UDim2.fromOffset(6, 48)
-	search.Size = UDim2.new(1, -12, 0, 38)
+	search.Position = UDim2.fromOffset(6, 58)
+	search.Size = UDim2.new(1, -12, 0, 44)
 	search.BackgroundColor3 = CardTheme.inset
 	search.TextColor3 = INK
 	search.PlaceholderColor3 = Color3.fromRGB(183, 173, 152)
@@ -962,9 +962,9 @@ function DeckBuilder.build(parent, ctx)
 		deckScroll.Size = UDim2.new(if showFormationDetail then 0.66 else 1, -12, deckScroll.Size.Y.Scale, deckScroll.Size.Y.Offset)
 		local width = if showAlbum and showVaultDetail then 0.62
 			elseif (wide and addingToFormation) or showVaultDetail then 0.66 else 1
-		chips.Size = UDim2.new(width, -12, 0, 38)
-		search.Size = UDim2.new(width, -12, 0, 38)
-		local gridTop = if search.Visible then 92 else 50
+		chips.Size = UDim2.new(width, -12, 0, 48)
+		search.Size = UDim2.new(width, -12, 0, 44)
+		local gridTop = if search.Visible then 108 else 60
 		gridScroll.Position = UDim2.fromOffset(6, gridTop)
 		gridScroll.Size = UDim2.new(width, -12, 1, -gridTop - 6)
 		if formation then
@@ -1225,16 +1225,16 @@ function DeckBuilder.build(parent, ctx)
 			strip.BorderSizePixel = 0
 			strip.ScrollBarThickness = 3
 			strip.ScrollingDirection = Enum.ScrollingDirection.X
-			strip.CanvasSize = UDim2.fromOffset(if #list == 0 then 0 else (#list - 1) * 52 + 72, 0)
+			strip.CanvasSize = UDim2.fromOffset(if #list == 0 then 0 else (#list - 1) * 76 + 74, 0)
 			strip.Parent = lanePanel
 			for index, e in list do
 				local card = button(strip, "", PAPER, 14, function()
 					if detail.Visible then selectCard(e.id) else Gallery.showDetail(ctx.galleryCtx, e.id) end
 				end)
-				card.Position = UDim2.fromOffset((index - 1) * 52 + 2, 4)
+				card.Position = UDim2.fromOffset((index - 1) * 76 + 2, 2)
 				card.Size = UDim2.fromOffset(68, 97)
 				card.ZIndex = index * 2 + 1
-				card.Rotation = ((index - 1) % 3 - 1) * 3
+				card.Rotation = 0
 				local shadow = Instance.new("Frame")
 				shadow.BackgroundColor3 = Color3.fromRGB(6, 11, 11)
 				shadow.BackgroundTransparency = 0.42
@@ -1252,7 +1252,7 @@ function DeckBuilder.build(parent, ctx)
 				image.ScaleType = Enum.ScaleType.Fit
 				image.ZIndex = card.ZIndex
 				image.Parent = card
-				local caption = text(card, e.d.name .. " ×" .. e.n, 11, SEPIA, true)
+				local caption = text(card, e.d.name .. " ×" .. e.n, 13, SEPIA, true)
 				caption.Position = UDim2.new(0, 3, 1, -19)
 				caption.Size = UDim2.new(1, -6, 0, 19)
 				caption.ZIndex = card.ZIndex

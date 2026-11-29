@@ -651,4 +651,53 @@ function L.agendaText(rows): string
 	return table.concat(parts, " · ")
 end
 
+-- ═══════════════════════════════════════════════════════════════════
+-- 8) 주민 말풍선 대화(심즈처럼 머리 위에 짧은 한마디) · 2026-11-29
+-- 이야기·수다·흥정·인사 동작일 때 몇 초 뜬다. 일정·직업·그날 사건·문화 습관에 맞는 말을 고른다. 화면 연출 전용.
+-- ═══════════════════════════════════════════════════════════════════
+L.SPEECH = {
+	gossip = { "옆집 아들이 선원이 됐대요", "어제 항구에 낯선 배가 들어왔다던데", "요즘 빵값이 또 올랐어요", "광장 우물이 말랐다는 소문이…", "새 총독이 깐깐하다더군", "그 집 딸 혼례가 다음 달이래요" },
+	talk = { "오늘 날씨 좋네요", "일은 할 만해요?", "바다 바람이 차졌어요", "저녁에 주점에서 봐요", "아이들은 잘 크죠?", "요즘 장사가 어때요?" },
+	listen = { "정말요?", "에이, 설마", "그래서요?", "허허, 그럴 수가", "음… 그렇군요" },
+	bargain = { "조금만 깎아 주시오", "이 값이면 손해요!", "둘 사면 하나 덤?", "다른 집은 더 싸던데" },
+	offer = { "갓 들어온 물건이오", "구경만 해도 됩니다", "오늘 제일 좋은 물건!" },
+	receive = { "고맙소", "좋은 물건이군요", "다음에도 부탁해요" },
+	wave = { "안녕하세요!", "좋은 아침이에요!", "어서 오세요" },
+	cheer = { "건배!", "오늘 같은 날만 같아라!", "한 잔 더!" },
+	pray = { "오늘도 무사히…", "바다에 나간 이들을 지켜 주소서" },
+	teach = { "자, 따라 읽어 보거라", "이 글자는 '바다'란다" },
+	serve = { "따뜻할 때 드세요", "더 드릴까요?" },
+	yawn = { "아함… 졸려", "어젯밤 늦게 잤더니…" },
+}
+L.SPEECH_ROUTINE = {
+	lunch = { "배고파서 죽는 줄 알았어요", "오늘 수프 맛있네", "점심엔 생선이죠" },
+	dinner = { "오늘 하루도 고생했어요", "한 잔 하고 들어가요" },
+	market_day = { "오늘은 장날! 사람 많네요", "장날엔 물건이 금방 동나요" },
+	stroll = { "쉬는 날은 역시 장 구경", "저 노점 냄새 좋다" },
+	worship = { "오늘 설교 좋았어요" },
+	sick = { "콜록… 오늘은 쉬어야겠어", "약초차 좀 주시오" },
+	night_watch = { "이상 없음", "밤바다가 조용하군" },
+}
+L.SPEECH_EVENT = {
+	birthday = { "생일 축하해요!", "오늘 내 생일이오!", "다들 고마워요!" },
+	payday = { "품삯 받는 날이다!", "오늘은 내가 한턱 쏜다!" },
+}
+L.SPEECH_KINDS = { gossip = true, talk = true, listen = true, bargain = true, offer = true, receive = true, wave = true, cheer = true, pray = true, teach = true, serve = true, yawn = true }
+
+-- 지금 동작에 맞는 한마디(없으면 nil). slot 으로 고정 선택(같은 순간엔 같은 말).
+function L.speechLine(p, routine: string, kind: string?, event: string?, slot: number): string?
+	if not kind or not L.SPEECH_KINDS[kind] then return nil end
+	local s = (p and p.seed or 0) + slot * 7
+	local pool
+	if event and L.SPEECH_EVENT[event] and (kind == "cheer" or kind == "talk" or kind == "wave") and s % 2 == 0 then
+		pool = L.SPEECH_EVENT[event]
+	elseif L.SPEECH_ROUTINE[routine] and s % 3 == 0 then
+		pool = L.SPEECH_ROUTINE[routine]
+	else
+		pool = L.SPEECH[kind]
+	end
+	if not pool or #pool == 0 then return nil end
+	return pool[(s // 3) % #pool + 1]
+end
+
 return L

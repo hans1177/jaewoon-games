@@ -650,3 +650,15 @@ test('백과 책장 조작부는 좁은 화면에 두 줄로 분리하고 접현
     }
   }
 });
+
+
+test('장비 필터는 실제 장착 및 보유 상태를 사용하고 작은 폭에서도 터치 영역을 유지한다', () => {
+  const gear = game.split('if page == "gear" then')[1].split('if page == "records" then')[0];
+  assert.ok(gear.includes('CaptainGearFilter') && gear.includes('filter == "equipped" and g.equipped'));
+  assert.ok(gear.includes('call("ToggleGear"') && gear.includes('call("BuyGear"'));
+  for (const w of [160,240,280,320,375,480,568,832]) {
+    const cols = Math.max(1,Math.min(4,Math.floor((w+4)/104)));
+    assert.ok((w-4*(cols-1))/cols >= 100);
+    assert.ok(Math.ceil(4/cols)*52-4>=48);
+  }
+});
