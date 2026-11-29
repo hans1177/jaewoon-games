@@ -623,18 +623,23 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
 });
 
 
-test('의뢰 일지 다섯 기능은 폭에 맞게 줄바꿈하고 본문과 겹치지 않는다', () => {
+test('의뢰 일지 기본 다섯 기능과 입문 과정은 폭에 맞게 줄바꿈한다', () => {
   const quest = game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
   assert.ok(quest.includes('math.floor((width + 4) / 112)'));
   assert.ok(quest.includes('rows * 60 + (rows - 1) * 4'));
-  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward" }'));
+  assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward", "quest" }'));
+  assert.ok(quest.includes('if intro then table.insert(specs'));
+  assert.ok(quest.includes('math.ceil(#specs / cols)'));
+  assert.ok(quest.indexOf('JournalVisualSections') < quest.indexOf('H.statStrip({'));
+  assert.ok(quest.includes('if section == "starter" then\n\t\tif intro and intro.total > 0 then'));
+  assert.ok(!quest.includes('if expanded then "접기" else "상세"'));
   assert.ok(quest.includes('local ex = q.story2\n\t\t\tif expanded then'));
   assert.ok(quest.includes('string.format("진행 %d/%d", done, q.amount)'));
-  for (const w of [160,240,280,320,375,480,568,832,1024]) {
-    const cols = Math.max(1, Math.min(5, Math.floor((w+4)/112)));
-    const rows = Math.ceil(5/cols);
+  for (const w of [160,240,280,320,375,480,568,832,1024]) for (const count of [5,6]) {
+    const cols = Math.max(1, Math.min(count, Math.floor((w+4)/112)));
+    const rows = Math.ceil(count/cols);
     assert.ok((w - 4*(cols-1))/cols >= 108);
-    assert.ok(rows*cols >= 5 && rows*60+(rows-1)*4 >= 60);
+    assert.ok(rows*cols >= count && rows*60+(rows-1)*4 >= 60);
   }
 });
 
@@ -963,6 +968,8 @@ test('전체 메뉴 카드 순서·남은 버튼 폭·선택 표시·읽기 위�
   const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
   assert.ok(row.includes('layout.SortOrder = Enum.SortOrder.LayoutOrder'));
   assert.ok(row.includes('layout.Padding = UDim.new(0, 4)'));
+  assert.ok(row.includes('mkLabel(textBox, title, 19, INK, true, -2)'));
+  assert.ok(row.includes('mkLabel(textBox, subtitle, 16, INK_SOFT, false, -1)'));
   assert.ok(row.includes('local rowColumns = math.min(buttonColumns, btnCount - rowIndex * buttonColumns)'));
   assert.ok(row.includes('button.Size = UDim2.new(1 / rowColumns, -10, 0, 54)'));
   for (const width of [144,180,240,252,280,320,375,480,568,832]) for (const count of [1,2,3,4,5,6]) {
