@@ -298,3 +298,13 @@ test('길가 시장 고정 필지와 상인은 개별 증감한다', () => {
   assert.ok(game.includes('sceneCtl.refreshMarketStalls(sim)'));
   assert.ok(game.includes('sceneCtl.refreshMarketVendors()'));
 });
+
+// 중앙시장의 최초 배치를 보존하고 장날·창고·진열품만 변경한다.
+test('중앙시장 가판대와 장날은 기존 필지에서 개별 갱신한다', () => {
+  const a = scene.indexOf('info.refreshDistrictMarket = function');
+  const b = scene.indexOf('info.refreshDistrictMarket(info.sim, info.day)', a);
+  assert.ok(a >= 0 && b > a);
+  const region = scene.slice(a,b);
+  for (const token of ['initialStalls', 'marketSlots[k]', 'slot.base:Destroy()', 'slot.extra:Destroy()', 'marketDisplays[i]:Destroy()', 'CityMarketDeferred', 'signature == appliedSignature', 'festivalAt("europe", day)']) assert.ok(region.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshDistrictMarket(sim, p.day)'));
+});
