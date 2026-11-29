@@ -208,7 +208,8 @@ test('항해·연구 선택과 상세를 분리하고 실제 서버 행동을 �
     assert.match(body, /root\.AbsoluteSize\.X >= 640/);
     assert.match(body, /list\.Visible = wide or selected == nil/);
     assert.match(body, /detail\.Visible = wide or selected ~= nil/);
-    assert.match(body, /footer\.Size = UDim2\.new\(if wide then 0\.57 else 1, if wide then -5 else 0, 0, 48\)/);
+    const detailWidth = prefix === 'Route' ? '0.57' : '0.60';
+    assert.ok(body.includes('footer.Size = UDim2.new(if wide then '+detailWidth+' else 1, if wide then -5 else 0, 0, 54)'));
     assert.match(body, /root\.Destroying:Connect\(function\(\) resize:Disconnect\(\) end\)/);
     assert.match(body, /bookmark\.Name = "SelectedBookmark"/);
     assert.match(body, /ReducedMotionEnabled/);
@@ -584,7 +585,8 @@ test('공통 메뉴 카드가 좁아질 때 아이콘과 복수 조작을 세로
   const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
   const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
   assert.match(row, /width - iconInset - 12 < 150/);
-  assert.match(row, /if stackIcon then textHeight = iconHeight \+ layout\.AbsoluteContentSize\.Y \+ 12 end/);
+  assert.match(row, /local contentHeight = layout\.AbsoluteContentSize\.Y/);
+  assert.match(row, /if stackIcon then textHeight = iconHeight \+ contentHeight \+ 12 end/);
   assert.match(grid, /actualW - card\.textX - 8 < 112/);
   assert.match(grid, /card\.secondButton ~= nil and actualW < 252/);
   for (const width of [144,180,240,251,252,320,480,832]) {
@@ -609,7 +611,7 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
   assert.ok(metrics.includes('valueLimit.MaxTextSize = 26'));
   assert.ok(metrics.includes('"주의 · " .. it[1]'));
   assert.ok(metrics.includes('width == lastWidth'));
-  assert.ok(metrics.includes('track.Size = UDim2.new(1, -16, 0, 8)'));
+  assert.ok(metrics.includes('track.Size = UDim2.new(1, -16, 0, 12)'));
   assert.ok(metrics.includes('math.floor((width + 6) / 156)'));
   for (const w of [150, 240, 280, 320, 375, 568, 832, 1024]) for (const count of [1,2,3,4,5,6]) {
     const cols = Math.max(1, Math.min(count, Math.floor((w + 6) / 156)));
@@ -1259,8 +1261,8 @@ test('메뉴 버튼은 행동별 테두리와 눌림 복원 및 고정 실행 �
 
 
 test('입체 표본은 보이는 영역에서만 회전하고 수동 입력과 자동 회전의 빈도를 분리한다',()=>{
- const motion=game.split('local function addItemMotion(entry)')[1].split('function H.iconPaper')[0];
- for(const key of ['#itemMotion >= 10','entry.gui.Destroying:Connect','table.find(itemMotion, entry)','not e.model.Parent','elapsed >= 1 / 30','not node.Visible','node.AbsoluteWindowSize','right > left and bottom > top','not node.Enabled','if autoDue and not reduced then e.phase += step * 0.35 end','if e.lastAngle ~= a then','elseif autoDue or e.manualDirty then','entry.manualDirty = true','itemMotionConn:Disconnect()']) assert.ok(motion.includes(key),key);
+ const motion=game.split('function H.itemPreviewVisible(gui)')[1].split('function H.iconPaper')[0];
+ for(const key of ['#itemMotion >= 10','entry.gui.Destroying:Connect','table.find(entries, entry)','not e.model.Parent','elapsed >= 1 / 30','not node.Visible','node.AbsoluteWindowSize','right > left and bottom > top','not node.Enabled','if autoDue and not reduced then e.phase += step * 0.35 end','if e.lastAngle ~= a then','elseif autoDue or e.manualDirty then','entry.manualDirty = true','itemMotionConn:Disconnect()']) assert.ok(motion.includes(key),key);
  assert.ok(game.includes('if px >= 144 then'));
  for(const [box,clip,visible] of [[[0,0,30,30],[0,0,100,100],true],[[100,0,130,30],[0,0,100,100],false],[[90,90,120,120],[0,0,100,100],true],[[0,-30,30,0],[0,0,100,100],false],[[15,15,15,30],[0,0,100,100],false]]) assert.equal(Math.min(box[2],clip[2])>Math.max(box[0],clip[0])&&Math.min(box[3],clip[3])>Math.max(box[1],clip[1]),visible);
  for(const auto of [false,true]) for(const manual of [false,true]) for(const visible of [false,true]) for(const reduced of [false,true]) {const scan=auto||manual;const automatic=scan&&visible&&auto&&!reduced;assert.equal(automatic,auto&&visible&&!reduced);assert.equal(scan&&visible&&manual,visible&&manual);}
@@ -1269,12 +1271,27 @@ test('입체 표본은 보이는 영역에서만 회전하고 수동 입력과 �
 
 test('입체 표본은 등록 모델이 준비된 뒤 화면을 구성하고 동일 행의 복제를 피한다',()=>{
  const icon=game.split('local function modelIcon(')[1].split('local function withIcon(')[0];
- const model=icon.split('local function showRegisteredModel(template)')[1].split('local template = group')[0];
- assert.ok(!icon.split('local function showRegisteredModel(template)')[0].includes('Instance.new("WorldModel")'));
+ const model=icon.split('local function showRegisteredModel(template, visibleReady)')[1].split('local template = group')[0];
+ assert.ok(!icon.split('local function showRegisteredModel(template, visibleReady)')[0].includes('Instance.new("WorldModel")'));
  assert.ok(model.indexOf('if currentModel or not template') < model.indexOf('template:Clone()'));
  assert.ok(model.indexOf('template:Clone()') < model.indexOf('Instance.new("Camera")'));
  assert.ok(model.indexOf('cam.CFrame = CFrame.lookAt') < model.indexOf('world.Parent = vf'));
  assert.ok(model.indexOf('world.Parent = vf') < model.indexOf('fallback:Destroy()'));
  const row=game.split('local function withIcon(')[1].split('local function mkButton(')[0];
  for(const key of ['previous and not shipRefit','IconReuse','IconKind','IconAsset','IconTint','IconPx','IconPortraitOffset','if previous and not reuse then previous:Destroy() end','if reuse then previous else modelIcon','icon:SetAttribute("IconReuse", not shipRefit)']) assert.ok(row.includes(key),key);
+});
+
+
+test('목록 입체 표본은 화면 진입 후 제한된 개수만 로딩하며 닫히면 참조를 반환한다',()=>{
+ const motion=game.split('function H.itemPreviewVisible(gui)')[1].split('function H.iconPaper')[0];
+ const icon=game.split('local function modelIcon(')[1].split('local function withIcon(')[0];
+ for(const key of ['loadElapsed >= 1 / 15','loaded < 2','e.gui:IsDescendantOf(game) and H.itemPreviewVisible(e.gui)','table.remove(H.itemPreviewPending, index)','e.destroyConnection:Disconnect()','e.load()','#itemMotion == 0 and #H.itemPreviewPending == 0']) assert.ok(motion.includes(key),key);
+ assert.ok(icon.includes('deferPreview and px < 144 and not shipRefit'));
+ assert.ok(icon.indexOf('if lazy and not visibleReady then') < icon.indexOf('template:Clone()'));
+ assert.ok(icon.includes('if not queued then') && icon.includes('showRegisteredModel(group and group:FindFirstChild(asset), true)'));
+ assert.ok(game.includes('modelIcon(row, gi[1], gi[2], gi[3], listPx, g.name, gi[4], nil, nil, true)'));
+ assert.ok(game.includes('modelIcon(row, kind, asset, tint, px, nil, nil, portraitOffset, shipRefit, true)'));
+ const pending=[{visible:false},{visible:true},{visible:true},{visible:true}];
+ const tick=()=>{let loaded=0;for(let i=0;i<pending.length&&loaded<2;){if(pending[i].visible){pending.splice(i,1);loaded++;}else i++;}return loaded;};
+ assert.equal(tick(),2);assert.equal(tick(),1);assert.equal(tick(),0);pending[0].visible=true;assert.equal(tick(),1);assert.equal(pending.length,0);
 });
