@@ -8374,6 +8374,7 @@ local function openTradeHall()
 		list.BackgroundTransparency = 1
 		list.BorderSizePixel = 0
 		list.ScrollBarThickness = 6
+		list.ScrollingDirection = Enum.ScrollingDirection.Y
 		list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		list.CanvasSize = UDim2.new()
 		list.Parent = root
@@ -8704,7 +8705,18 @@ local function openTradeHall()
 			list.CanvasPosition = Vector2.zero
 		end)
 		filter()
-		list.CanvasPosition = Vector2.new(0, lastScroll)
+		local savedListScroll = lastScroll
+		local listLimit = math.max(0, list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y)
+		list.CanvasPosition = Vector2.new(0, math.clamp(savedListScroll, 0, listLimit))
+		local initialListPosition, initialQuery = list.CanvasPosition, query
+		if list.Visible and savedListScroll > 0 then
+			task.defer(function()
+				game:GetService("RunService").Heartbeat:Wait()
+				if not list.Parent or not list.Visible or query ~= initialQuery or list.CanvasPosition ~= initialListPosition then return end
+				local limit = math.max(0, list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y)
+				list.CanvasPosition = Vector2.new(0, math.clamp(savedListScroll, 0, limit))
+			end)
+		end
 
 		-- 오른쪽: 선택한 물품의 거래 상자
 		local detail = Instance.new("ScrollingFrame")
@@ -8976,7 +8988,8 @@ local function openTradeHall()
 			hint.Size = UDim2.new(1, -28, 0, 24)
 			hint.AutomaticSize = Enum.AutomaticSize.None
 		end
-		detail.CanvasPosition = Vector2.new(0, detailScroll)
+		local detailLimit = math.max(0, detail.AbsoluteCanvasSize.Y - detail.AbsoluteWindowSize.Y)
+		detail.CanvasPosition = Vector2.new(0, math.clamp(detailScroll, 0, detailLimit))
 		-- [교역] 전체 화면 확대는 제거하고 원화·정보·거래를 한 화면에 유지한다.
 	end
 	local lastSize
@@ -9253,7 +9266,9 @@ function RENDERERS.route()
 	list.Name = "RouteDestinationList"
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
-	list.ScrollBarThickness = 4
+	list.ScrollBarThickness = 6
+	list.ScrollingDirection = Enum.ScrollingDirection.Y
+	list.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	list.CanvasSize = UDim2.fromOffset(0, 0)
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.Parent = root
@@ -9265,7 +9280,9 @@ function RENDERERS.route()
 	detail.Name = "RouteDecision"
 	detail.BackgroundTransparency = 1
 	detail.BorderSizePixel = 0
-	detail.ScrollBarThickness = 4
+	detail.ScrollBarThickness = 6
+	detail.ScrollingDirection = Enum.ScrollingDirection.Y
+	detail.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	detail.CanvasSize = UDim2.fromOffset(0, 0)
 	detail.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	detail.Parent = root
@@ -9435,14 +9452,15 @@ function RENDERERS.route()
 						local meter = Instance.new("Frame")
 						meter.Name = if index == 1 then "RouteSupplyMeter" else "RouteCoalMeter"
 						meter.BackgroundTransparency = 1
-						meter.Size = UDim2.new(1, 0, 0, 28)
+						meter.Size = UDim2.new(1, 0, 0, 58)
 						meter.Parent = textBox
-						local label = mkLabel(meter, string.format("%s %d / %d", data[1], data[3], data[2]), 13, INK, true)
-						label.Size = UDim2.new(0.55, 0, 1, 0)
+						local missing = math.max(0, data[2] - data[3])
+						local label = mkLabel(meter, string.format("%s %d/%d\n%s", data[1], data[3], data[2], if missing > 0 then string.format("%d 부족", missing) else "준비 완료"), 15, if missing > 0 then COLORS.red else INK, true)
+						label.Size = UDim2.new(1, -6, 0, 42)
 						label.AutomaticSize = Enum.AutomaticSize.None
 						local track = Instance.new("Frame")
-						track.Position = UDim2.new(0.55, 0, 0, 9)
-						track.Size = UDim2.new(0.45, -6, 0, 10)
+						track.Position = UDim2.fromOffset(0, 46)
+						track.Size = UDim2.new(1, -6, 0, 10)
 						track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
 						track.BorderSizePixel = 0
 						track.Parent = meter
@@ -9533,9 +9551,18 @@ function RENDERERS.route()
 		empty.LayoutOrder = 0
 	end
 	layoutWorkspace()
-	task.defer(function()
-		if list.Parent and list.Visible then list.CanvasPosition = Vector2.new(0, H.routeListScroll or 0) end
-	end)
+	local savedListScroll = H.routeListScroll or 0
+	local initialLimit = math.max(0, list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y)
+	list.CanvasPosition = Vector2.new(0, math.clamp(savedListScroll, 0, initialLimit))
+	local initialPosition = list.CanvasPosition
+	if list.Visible and savedListScroll > 0 then
+		task.defer(function()
+			game:GetService("RunService").Heartbeat:Wait()
+			if not list.Parent or not list.Visible or list.CanvasPosition ~= initialPosition then return end
+			local limit = math.max(0, list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y)
+			list.CanvasPosition = Vector2.new(0, math.clamp(savedListScroll, 0, limit))
+		end)
+	end
 end
 
 local openYardHall
@@ -10779,7 +10806,7 @@ function RENDERERS.explore()
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if width <= 0 then return end
-			local cols = math.min(4, math.max(2, math.floor((width + 4) / 100)))
+			local cols = math.clamp(math.floor((width + 4) / 100), 1, 4)
 			local rows = math.ceil(4 / cols)
 			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 90)
 			local height = rows * 90 + (rows - 1) * 4
@@ -10821,18 +10848,27 @@ function RENDERERS.explore()
 			return row
 		end)
 	else
-		for _, site in view.sites do
-			local state = if site.left == 0 then "done" elseif site.unlocked then "ready" else "locked"
-			if filter ~= "all" and filter ~= state then continue end
-			add(function()
-				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김" else string.format("발견 %d · %d일", site.left, site.days)
-				local row = mkRow(content, site.name, caption, {
-					{ text = "상세", color = COLORS.paper, onClick = function() H.exploreSiteId = site.id; content.CanvasPosition = Vector2.zero; render() end },
-				}, 86)
-				local key = if state == "locked" then "lock" elseif state == "done" then "cc0_yes" else "explore"
-				if H.hasIconArt(key) then withIcon(row, "FacilityArt", key, nil, 44) end
-				return row
-			end)
+		local shown = 0
+		-- 실제 입장 가능 지점부터, 같은 상태에서는 서버 목록 순서를 유지한다.
+		for _, group in { "ready", "locked", "done" } do
+			if filter ~= "all" and filter ~= group then continue end
+			for _, site in view.sites do
+				local state = if site.left == 0 then "done" elseif site.unlocked then "ready" else "locked"
+				if state ~= group then continue end
+				shown += 1
+				add(function()
+					local caption = if state == "done" then "조사 완료" elseif state == "locked" then "잠김 · " .. (site.locked or "연구 조건 필요") else string.format("남은 발견 %d · %d일%s", site.left, site.days, if site.fieldCheckpoint then " · 이어하기 가능" else "")
+					local row = mkRow(content, site.name, caption, {
+						{ text = "상세", color = COLORS.paper, onClick = function() H.exploreSiteId = site.id; content.CanvasPosition = Vector2.zero; render() end },
+					}, 86)
+					local key = if state == "locked" then "lock" elseif state == "done" then "cc0_yes" else "explore"
+					if H.hasIconArt(key) then withIcon(row, "FacilityArt", key, nil, 44) end
+					return row
+				end)
+			end
+		end
+		if shown == 0 and #view.sites > 0 then
+			add(function() return mkLabel(content, "선택한 조건의 탐험지가 없어요.", 16, INK_SOFT, true) end)
 		end
 	end
 	end
