@@ -327,12 +327,12 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 		m:Destroy()
 	end
 	if assetGroup then
-		-- 요새는 등록 원본만 사용한다. 로딩 실패를 가짜 배/도형으로 숨기지 않는다.
+		-- 요새와 괴물은 등록 원본만 사용한다. 로딩 실패를 가짜 배/도형으로 숨기지 않는다.
 		local missing = Instance.new("Model")
-		missing.Name = "MissingRegisteredFort"
+		missing.Name = if assetGroup == "Monsters" then "MissingRegisteredCreature" else "MissingRegisteredFort"
 		missing.WorldPivot = CFrame.new(at)
 		missing.Parent = parent
-		parent:SetAttribute("NavalFortAssetMissing", true)
+		parent:SetAttribute(if assetGroup == "Monsters" then "NavalCreatureAssetMissing" else "NavalFortAssetMissing", true)
 		return missing
 	end
 	-- 모델이 없으면 간단한 도형 배
@@ -1092,7 +1092,32 @@ function NavalBattle.play(opts)
 	local enemyDef = not opts.isBoss and opts.enemyShipId and ShipDefs.Ships[opts.enemyShipId]
 	local enemyAsset = if opts.isBoss then "ship-pirate-large" elseif enemyDef then PLAYER_SHIP[opts.enemyShipId] or "ship-medium" else "ship-pirate-medium"
 	local enemyLength = if opts.isBoss then 54 elseif enemyDef then math.clamp(24 + enemyDef.hull * 0.08, 30, 54) else 40
-	local foe = if opts.enemyKind == "fort" then newShip("fortress", 68, Vector3.new(80, 0, -50), math.pi, nil, nil, "Castle") elseif opts.bossId == "ghost_ship" then newShip("ship-ghost", enemyLength, Vector3.new(80, 0, -50), math.pi, nil, "flying_dutchman") else newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
+	local foe
+	do
+		-- 승인 등록된 신화 괴물 원본과 실제 스킨 뼈대가 로딩된 경우만 기존 전투 모델 경로로 연결한다.
+		local id = opts.bossId
+		if opts.isBoss and (id == "kraken" or id == "sea_serpent" or id == "siren") and AssetIds["Monsters/" .. id] then
+			local library = ReplicatedStorage:FindFirstChild("MareAssets")
+			local monsters = library and library:FindFirstChild("Monsters")
+			local source = monsters and monsters:FindFirstChild(id)
+			if source and source:IsA("Model") and source:FindFirstChildWhichIsA("MeshPart", true)
+				and source:FindFirstChildWhichIsA("Bone", true) then
+				local creature = newShip(id, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, nil, "Monsters")
+				if creature.model:FindFirstChildWhichIsA("MeshPart", true) and creature.model:FindFirstChildWhichIsA("Bone", true) then
+					creature.isSeaCreature = true
+					foe = creature
+				else
+					creature.model:Destroy()
+				end
+			end
+		end
+		if not foe then
+			foe = if opts.enemyKind == "fort" then newShip("fortress", 68, Vector3.new(80, 0, -50), math.pi, nil, nil, "Castle") elseif opts.bossId == "ghost_ship" then newShip("ship-ghost", enemyLength, Vector3.new(80, 0, -50), math.pi, nil, "flying_dutchman") else newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
+		end
+		if opts.isBoss then
+			folder:SetAttribute("NavalBossCreatureModel", if foe.isSeaCreature then id else "")
+		end
+	end
 	if opts.escort then
 		opts.escort.ship = newShip(PLAYER_SHIP[opts.escort.shipId] or "ship-medium", 38, me.pos + Vector3.new(-45, 0, 28), 0, nil, opts.escort.shipId)
 	end
@@ -5567,6 +5592,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end
 	-- [선체 손상 단계] 갑판 고정 불꽃과 매연이 피해율에 따라 진해지고 회복 시 사라진다.
 	function FX.damage(sh, key, now)
+		if sh.isSeaCreature then return end -- 괴물 몸체에는 선박 화재 부착물을 생성하지 않는다.
 		FX.shipFire(sh, key, sh.hp or 1, now)
 	end
 
@@ -6169,6 +6195,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end)
 	local function spawnCrew(sh, side, coat, role)
 		if finished or not folder.Parent or not sh.model.Parent then return end
+		if sh.isSeaCreature then return end -- 괴물은 갑판 선원 생성 대상이 아니다.
 		local box, size = sh.model:GetBoundingBox()
 		local deckY = box.Position.Y - size.Y / 2 + size.Y * 0.3
 		local along = size.X >= size.Z
@@ -7120,7 +7147,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- 손상 연출: 체력이 줄수록 연기, 더 줄면 불길이 오른다
 		for _, side in { { me, meHp, loser == "me" }, { foe, foeHp, loser == "foe" } } do
 			local sh, hp = side[1] :: any, side[2] :: number
-			if not side[3] and hp < 0.5 and not sh.dismasted and not (sh == foe and opts.enemyKind == "fort") then
+			if not side[3] and hp < 0.5 and not sh.dismasted and not (sh == foe and opts.enemyKind == "fort") and not sh.isSeaCreature then
 				dismast(sh)
 				popText(if sh == me then "돛대가 부러졌다!" else "적선의 돛대가 부러졌다!", if sh == me then Color3.fromRGB(255, 130, 110) else Color3.fromRGB(255, 226, 120))
 			end
