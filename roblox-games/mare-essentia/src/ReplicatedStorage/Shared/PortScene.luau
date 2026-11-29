@@ -2620,6 +2620,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						fig:SetAttribute("ResidentJob", life.subName or duty.job)
 						this.lifeTimes = { wake = duty.wake + shift, market = marketAt, leave = marketEnd, home = homeAt }
 						fig:SetAttribute("ResidentName", life.name)
+						game:GetService("CollectionService"):AddTag(fig, "MareResident") -- 촬영 단계가 장면 전체를 뒤지지 않게(MCP 시간 초과 방지)
 						fig:SetAttribute("ResidentTraits", life.traitText)
 						fig:SetAttribute("ResidentGoal", life.goal)
 						-- 누르면(마우스·터치) 10초 동안 이 사람의 말풍선을 띄운다
@@ -10037,6 +10038,9 @@ function PortScene.build(info, onFacility)
 									elseif scene == 4 then (if lead then "clap" else "cheer")
 									else (if lead then "talk" else "listen")
 							end
+							-- [동작 사진첩 · 바이브 엔진 v6] 촬영 때 folder 속성 ForceActivity 로 모든 주민에게 같은 동작을 시킨다
+							local forcedKind = folder:GetAttribute("ForceActivity")
+							if type(forcedKind) == "string" and forcedKind ~= "" then kind = forcedKind end
 							if w.lastActivity ~= kind then w.lastActivity = kind; w.model:SetAttribute("Activity", kind) end
 							if w.life then
 								setActivityProp(w, kind)
@@ -11790,6 +11794,7 @@ function PortScene.build(info, onFacility)
 			return false
 		end
 		local relocated, stopped, inspected, shortened = 0, 0, 0, 0
+		local blockedAt = nil -- 막힌 주민 자리(길 막힘 지도)
 		-- [주민끼리 겹침 방지] 제자리 주민은 서로 2.4스터드 안에 서지 않는다(한 몸에 두 사람 겹침 방지).
 		local claimed = {}
 		if candidates then
@@ -11889,6 +11894,8 @@ function PortScene.build(info, onFacility)
 						local roster = walker.workKinds or walker.tradeKinds
 						walker.mode, walker.kind = "stay", (roster and roster[1]) or walker.socialKind or "look"
 						stopped += 1
+						blockedAt = blockedAt or {}
+						if #blockedAt < 40 then table.insert(blockedAt, string.format("%d,%d", math.floor(original.Position.X), math.floor(original.Position.Z))) end
 						break
 					end
 				end
@@ -11961,6 +11968,8 @@ function PortScene.build(info, onFacility)
 				end
 				walker.lastPos = startAt
 			else
+				blockedAt = blockedAt or {}
+				if #blockedAt < 40 then table.insert(blockedAt, string.format("%d,%d", math.floor(original.Position.X), math.floor(original.Position.Z))) end
 				walker.model:Destroy()
 				stopped += 1
 			end
@@ -11973,6 +11982,8 @@ function PortScene.build(info, onFacility)
 			folder:SetAttribute("NpcRouteRelocated", relocated)
 			folder:SetAttribute("NpcRouteBlocked", stopped)
 			folder:SetAttribute("NpcRouteShortened", shortened)
+			-- [길 막힘 지도 · 바이브 엔진 v6] 막힌 주민 원래 자리(x,z; 최대 40) → tools/devloop/block_map.py 가 위에서 본 사진에 점으로
+			folder:SetAttribute("NpcRouteBlockedAt", table.concat(blockedAt or {}, ";"))
 		end
 	end)
 	-- [진단] 초기 검사와 개별 주민 검사의 증거를 구별한다.

@@ -1086,7 +1086,8 @@ function NavalBattle.play(opts)
 	end
 	local shipDef = ShipDefs.Ships[opts.shipId or ""]
 	local myLen = if shipDef then math.clamp(26 + shipDef.hull * 0.1, 30, 52) else 40
-	local myTop = if shipDef then 12 + shipDef.speed * 1.2 else 19
+	local myTop = (if shipDef then 12 + shipDef.speed * 1.2 else 19)
+		* (1 + (opts.sim and opts.sim.me.duty and opts.sim.me.duty.speed or 0))
 	local cannon = NC[SHIP_CANNON[opts.shipId or ""] or "demi"]
 	local me = newShip(PLAYER_SHIP[opts.shipId] or "ship-medium", myLen, Vector3.new(-80, 0, 50), 0, nil, opts.shipId)
 	local enemyDef = not opts.isBoss and opts.enemyShipId and ShipDefs.Ships[opts.enemyShipId]
@@ -1424,17 +1425,47 @@ function NavalBattle.play(opts)
 	adviceCorner.CornerRadius = UDim.new(0, 8)
 	adviceCorner.Parent = adviceLine
 	local adviceNext, adviceShown = 0, {}
-	local function navalSay(key, text, now)
-		if now < adviceNext or (adviceShown[key] or 0) >= 2 then return false end
+	do
+		local portrait = Instance.new("ImageLabel")
+		portrait.Name = "DutyPortrait"
+		portrait.BackgroundTransparency = 1
+		portrait.Size = UDim2.fromOffset(32, 42)
+		portrait.Position = UDim2.fromOffset(3, 0)
+		portrait.ScaleType = Enum.ScaleType.Fit
+		portrait.ZIndex = 26
+		portrait.Visible = false
+		portrait.Parent = adviceLine
+	end
+	local function navalSay(key, text, now, dutyField)
+		if now < adviceNext or (adviceShown[key] or 0) >= (if dutyField then 1 else 2) then return false end
+		local support = nil
+		if dutyField then
+			for _, info in (opts.sim and opts.sim.me.duty and opts.sim.me.duty.entries) or {} do
+				if info.field == dutyField then support = info; break end
+			end
+			if not support then return false end
+		end
+		local portrait = adviceLine.DutyPortrait
+		portrait.Visible = false
+		if support and opts.dutyPortrait then
+			local asset, offset, size = opts.dutyPortrait(support.id)
+			if asset then
+				portrait.Image = "rbxassetid://" .. tostring(asset)
+				portrait.ImageRectOffset = offset or Vector2.zero
+				portrait.ImageRectSize = size or Vector2.zero
+				portrait.Visible = true
+			end
+		end
 		adviceShown[key] = (adviceShown[key] or 0) + 1
 		adviceNext = now + 9
-		adviceLine.Text = string.format("%s: %s", opts.advisorName or "동료", text)
+		adviceLine.Text = string.format("%s%s: %s", if portrait.Visible then "　　　" else "", if support then support.companionName else opts.advisorName or "동료", text)
 		adviceLine.BackgroundTransparency = 0.35
 		adviceLine.TextTransparency = 0
 		adviceLine.TextStrokeTransparency = 1
 		local Tw = game:GetService("TweenService")
 		task.delay(5.5, function()
 			if adviceLine.Parent then
+				portrait.Visible = false
 				Tw:Create(adviceLine, TweenInfo.new(0.6), { BackgroundTransparency = 1, TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 			end
 		end)
@@ -6389,6 +6420,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			return
 		end
 		if toPlayer then
+			navalSay("duty_pump", "피해 분석 · 패시브 지원", os.clock(), "pump")
 			amount = amount * (1 - math.clamp(opts.sim.me.pumpReduction or 0, 0, 0.8))
 			rt.meHull = math.max(0, rt.meHull - amount)
 			rt.meCrew = math.max(1, rt.meCrew - amount * 0.06)
@@ -6424,6 +6456,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 	end
 	local function rtBoard()
+		navalSay("duty_melee", "전술 지휘 · 패시브 지원", os.clock(), "melee")
 		local fa = table.clone(opts.sim.me)
 		fa.hull, fa.crew = math.max(1, rt.meHull), math.max(1, math.floor(rt.meCrew))
 		local fb = table.clone(opts.sim.foe)
@@ -6476,6 +6509,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local wf = windFactor(me.theta)
 			if phase == "duel" and not opts.cardOnly and not finished then
 				local dist = (foe.pos - me.pos).Magnitude
+				if RT and (stickThrottle or throttle) > 0 then
+					navalSay("duty_helm", "항로 조율 · 패시브 지원", now, "speed")
+				end
 				if meHp < 0.35 then
 					navalSay("hull", "선체가 위험해요! 회피 기동으로 빠지거나 적선과 거리를 벌려요.", now)
 				elseif foeHp < 0.25 then
@@ -6641,6 +6677,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									shoot(me.pos, lead, function()
 										shake = 1.2
 										rt.hits += 1
+										navalSay("duty_gunner", "정밀 포격 · 패시브 지원", os.clock(), "cannon")
 										rtDamage(false, base * acc)
 									end, cannon, function()
 										return not rt.ended and os.clock() >= (foe.bossDiveUntil or 0) and os.clock() >= (foe.bossPhaseUntil or 0) and (foe.pos - lead).Magnitude < 26

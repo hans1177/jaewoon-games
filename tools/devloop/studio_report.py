@@ -164,6 +164,28 @@ def console_check(src, repo):
     return f"console:CHECK console={'PASS' if ok else 'FAIL'} errors={len(errs)} new={len(new)} warnings={cap.get('warningCount', 0)} [{' / '.join(new[:3])}]", new
 
 
+FAIL_KEYS = ("STUDIO_SCRIPT_ABORT_STEP", "STUDIO_SCRIPT_FAILURE_DETAIL", "STUDIO_SCRIPT_RESULT", "STUDIO_QA_STEP_FAILURE",
+             "STUDIO_QA_FAILURE_STAGE", "STUDIO_QA_FAILURE_SIGNATURE", "STUDIO_QA_CHECKLIST_STEPS")
+
+
+def failure_reason(src, repo):
+    """(v5) 실행이 실패면 기록에서 실패 이유 줄만 뽑는다. 성공·폴더면 []."""
+    if not str(src).isdigit():
+        return []
+    st = subprocess.run(["gh", "run", "view", str(src), "-R", repo, "--json", "conclusion"], capture_output=True, text=True).stdout
+    if '"failure"' not in st:
+        return []
+    log = subprocess.run(["gh", "run", "view", str(src), "-R", repo, "--log-failed"], capture_output=True, text=True).stdout
+    out = []
+    for l in log.splitlines():
+        m = re.search(r"(" + "|".join(FAIL_KEYS) + r")=(.*)$", l)
+        if m and ("$" in m.group(2) or "\x1b" in m.group(2)):
+            continue  # 실행기 스크립트 원문 줄(값이 아님)
+        if m and (m.group(1), m.group(2)) not in [tuple(x.split("=", 1)) for x in out]:
+            out.append(f"{m.group(1)}={m.group(2)[:200]}")
+    return out
+
+
 def review_sheet(paths, out, cols=6, w=320, h=180):
     """모든 사진을 한 장에(이름 붙임)."""
     if not paths:
@@ -276,9 +298,15 @@ def main():
         name = re.sub(r"-\d+$", "", base)
         R.append(f"| {base} | {expects.get(name, '화면이 깨지지 않고 의도한 장면이 보인다')} |  |")
     open(os.path.join(out, "REVIEW.md"), "w", encoding="utf-8").write("\n".join(R) + "\n")
+    reasons = failure_reason(sys.argv[1], repo)
     # 보고서
     L = [f"# Studio 화면 검수 보고서", "", f"- 사진 {len(files)}장 · 장면 {len(ports)}곳 · 이상 {len(bad)} · 경고 {len(warns)} · 비슷함 {len(similar)}"
          + (f" · 전후 비교 {compared}장" if prev_dir else ""), ""]
+    if reasons:
+        L += ["## ❗ 실행 실패 이유", "", "```"] + reasons + ["```", ""]
+        sig = next((r for r in reasons if r.startswith("STUDIO_QA_FAILURE_SIGNATURE")), "")
+        if "MCP_TOOL_TIMEOUT" in sig:
+            L += ["- 뜻: Studio 한 단계가 45초 안에 끝나지 않음(무거운 luau 단계 또는 Studio 멈칫). 그 단계를 가볍게 나누거나 다시 돌린다.", ""]
     if checks:
         L += [f"## 자동 판정 {len(checks) - len(failed)}/{len(checks)} 통과", "", "| 단계 | 검사 | 결과 | 내용 |", "|---|---|---|---|"]
         L += [f"| {s_} | {n} | {'✅' if r == 'PASS' else '❌'} | {d[:160]} |" for s_, n, r, d in checks]

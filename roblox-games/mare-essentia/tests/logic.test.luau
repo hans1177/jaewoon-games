@@ -1786,6 +1786,29 @@ do
 	ok = act(st, "Accept", { questId = "q_first_trade" })
 	check("cannot redo quest", ok == false)
 
+	-- 완료 안내는 실제 후속 의뢰와 담당자를 사용하며, 이미 완료한 갈래는 제외한다.
+	do
+		local ns = newState("england")
+		table.insert(ns.companions, "c_halley")
+		local accepted = S.Quest.handlers.Accept(ns, { questId = "intro_tavern_1" })
+		local claimed, msg = S.Quest.handlers.Claim(ns, { questId = "intro_tavern_1" })
+		check("연계 안내: 실제 다음 의뢰 담당자와 의뢰처", accepted and claimed
+			and string.find(msg, "각자의 자리", 1, true) ~= nil
+			and string.find(msg, "담당: 주점 주인", 1, true) ~= nil
+			and string.find(msg, "의뢰처: 주점", 1, true) ~= nil)
+		local sceneFound = false
+		for _, scene in (ns :: any)._scenes or {} do
+			if scene.kind == "end" and string.find(scene.text, "연계 의뢰 안내", 1, true) then sceneFound = true end
+		end
+		check("연계 안내: 기존 완료 장면에도 전달", sceneFound)
+		local bs = newState("england")
+		table.insert(bs.companions, "c_halley")
+		bs.quests.done.intro_tavern_2 = true
+		S.Quest.handlers.Accept(bs, { questId = "intro_tavern_1" })
+		local ok, text = S.Quest.handlers.Claim(bs, { questId = "intro_tavern_1" })
+		check("연계 안내: 이미 완료한 의뢰 제외", ok and not string.find(text, "연계 의뢰 안내", 1, true))
+	end
+
 	-- 동시 진행 제한
 	local many = newState()
 	local accepted = 0
@@ -2563,6 +2586,36 @@ do
 		local gone = true
 		for _, a2 in S.Advice.list(sa) do if a2.id == "g_trade" then gone = false end end
 		check("조언: 끝낸 안내는 다시 안 나옴", gone)
+		-- 길잡이 자동 완료: 실제 영입·직책·덱·연습·실전 기록을 순서대로 사용한다.
+		do
+			local gs = newState("england")
+			for _, guide in S.Advice.GUIDE do
+				if guide.id == "g_crew" then break end
+				gs.advDone[guide.id] = true
+			end
+			local function guideId()
+				for _, advice in S.Advice.list(gs) do
+					if string.sub(advice.id, 1, 2) == "g_" then return advice.id end
+				end
+				return nil
+			end
+			table.insert(gs.companions, "c_halley")
+			gs.stations.mate = "c_halley"
+			check("길잡이: 잘못된 직책은 완료하지 않음", guideId() == "g_crew")
+			gs.stations.mate = nil
+			gs.stations.helm = "c_halley"
+			check("길잡이: 추천 직책 배치 뒤 덱 안내", guideId() == "g_deck")
+			local book = S.Cardbook.get(gs)
+			book.deck = D.CardBook.deckIds(book, book.faction)
+			check("길잡이: 덱 저장 뒤 연습전 안내", guideId() == "g_cards")
+			book.practiceDone = true
+			check("길잡이: 연습전 승리 뒤 실전 안내", guideId() == "g_duel")
+			book.duelWins = 1
+			check("길잡이: 실전 승리 뒤 반복 안내 없음", guideId() == nil)
+			book.duelWins = 0
+			gs.quests.done.intro_card_3 = true
+			check("길잡이: 실전 의뢰 완료 기록 유지", guideId() == nil)
+		end
 		local vy = S.View.build(sa, ctx)
 		check("조선소: 수리 비용 정보가 화면에 있음", vy.shipyard.missing > 0 and vy.shipyard.repairTotal == vy.shipyard.missing * vy.shipyard.repairCost)
 		check("조언: 화면에 조언 목록이 실림", vy.counsel ~= nil and #vy.counsel >= 1)

@@ -339,7 +339,7 @@ local function showDetail(ctx, id, readOnly)
 		btn("강화", Color3.fromRGB(150, 118, 40), up ~= nil and owned >= up.copies + 1, function() Sfx.play("sfx_card_coin", 0.7, 1, "sfx_coin") ctx.onUpgrade(id) showDetail(ctx, nil) end)
 	end
 	local close = Instance.new("TextButton")
-	close.Text = "✕"
+	close.Text = "X" -- ✕ 는 글꼴에 없어 네모(2026-11-29 촬영)
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.new(1, -8, 0, 8)
 	close.Size = UDim2.fromOffset(44, 36)
