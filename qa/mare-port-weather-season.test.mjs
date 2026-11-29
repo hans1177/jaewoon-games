@@ -37,9 +37,7 @@ test('같은 항구의 날씨 갱신은 기존 장면에서 원래 표면과 입
 
 test('경제 수치와 출항 실패가 불필요한 전체 장면 재생성을 유발하지 않는다', () => {
   assert.match(game, /table\.sort\(boostIds\)/);
-  assert.match(game, /math\.min\(5, math\.floor\(math\.clamp\(\(eco\.unemployment or 12\) - 8, 0, 24\) \/ 4\)\)/);
   assert.match(scene, /math\.min\(5, math\.floor\(math\.clamp\(unemp - 8, 0, 24\) \/ 4\)\)/);
-  assert.match(game, /math\.min\(4, math\.floor\(math\.clamp\(econIndex - 105, 0, 80\) \/ 20\)\)/);
   assert.match(scene, /math\.min\(4, math\.floor\(math\.clamp\(idx - 105, 0, 80\) \/ 20\)\)/);
   assert.match(game, /if econIndex >= 130 then "market"/);
   assert.match(game, /if \(eco\.migration or 0\) >= 25 then "migration"/);
@@ -55,7 +53,16 @@ test('동일 공사 필지의 공정 변경은 기존 모델과 주민을 유지
   assert.match(scene, /ConstructionPlacedPhase", placed/);
   assert.match(scene, /refreshConstruction\(info\.construction, info\.sim\)/);
   assert.match(scene, /info\.refreshConstruction = refreshConstruction/);
-  assert.match(game, /table\.concat\(constructionSites, ","\)/);
+  const key = game.split('\n').find(line => line.includes('local key = p.portId'));
+  assert.ok(key);
+  assert.doesNotMatch(key, /construction|\|C/);
+  assert.ok(!game.includes('local constructionSites = {}'));
+  assert.ok(scene.includes('if not wanted[i] then'));
+  assert.ok(scene.includes('constructionPlots[i] = nil'));
+  assert.ok(scene.includes('if not constructionPlots[i] then'));
+  assert.ok(scene.includes('for _, worker in plot.workers do'));
+  assert.ok(scene.includes('plot.mark:Destroy()'));
+  assert.ok(scene.includes('info.auditResidents(plot.workers)'));
   assert.match(game, /sceneCtl\.refreshConstruction\(construction, sim\)/);
   assert.match(scene, /if changed then folder:SetAttribute\("PortWeatherInput", nil\) end/);
 });
@@ -70,6 +77,22 @@ test('완공 축하 기간 변경은 승인된 깃발만 갱신한다', () => {
   assert.match(game, /sceneCtl\.refreshCelebration\(H\.buildCelebrate\)/);
 });
 
+// 개별 주민 슬롯과 기존 충돌 검사 연결의 소스 회귀 검사.
+test('경제 주민 수 증감은 기존 항구에서 해당 슬롯만 갱신한다', () => {
+  const key = game.split('\n').find(line => line.includes('local econBucket ='));
+  assert.ok(key);
+  assert.doesNotMatch(key, /idleCount|busyCount|unemployment/);
+  assert.match(game, /sceneCtl\.refreshEconomyResidents\(eco\.index, eco\.unemployment\)/);
+  assert.ok(scene.includes('local slots = { idle = {}, busy = {} }'));
+  assert.ok(scene.includes('for i = #list, count + 1, -1 do'));
+  assert.ok(scene.includes('table.remove(walkers, index)'));
+  assert.ok(scene.includes('if entry.model.Parent then entry.model:Destroy() end'));
+  assert.ok(scene.includes('list[i] == nil or (list[i] == false and settled and lastSettled == false)'));
+  assert.ok(scene.includes('info.auditResidents({ entry })'));
+  assert.ok(scene.includes('for _, walker in candidates or walkers do'));
+  assert.ok(scene.includes('controls.refreshEconomyResidents = info.refreshEconomyResidents'));
+});
+
 // 기존 랜드마크 건축 해금은 유지하며 소유 표시만 부분 갱신한다.
 test('랜드마크 소유 변경은 기존 시설을 유지하고 해당 깃발만 갱신한다', () => {
   assert.ok(!game.includes('table.concat(builtIds'));
@@ -82,4 +105,21 @@ test('랜드마크 소유 변경은 기존 시설을 유지하고 해당 깃발�
   assert.ok(scene.includes('flag.Name = "LandmarkOwnedFlag_" .. id'));
   assert.ok(scene.includes('folder:GetAttribute("PortNationFlagColor")'));
   assert.ok(scene.includes('lvl >= lm.minLevel and year >= (lm.since or 0) and (not lm.tech or adopted[lm.tech])'));
+});
+
+// 기존 인구 표본 규칙 및 동선 검사는 유지하며 골목과 광장의 슬롯을 증감한다.
+test('골목·광장 주민 표본은 같은 장면에서 인구에 따라 개별 갱신한다', () => {
+  assert.ok(scene.includes('math.clamp(math.floor(nextSim.residents / 6), 0, 14)'));
+  assert.ok(scene.includes('math.clamp(math.floor(math.max(0, tonumber(nextSim.residents) or 0) / 12), 0, 4)'));
+  for (const name of ['Street', 'Plaza']) {
+    assert.ok(scene.includes('info.refresh' + name + 'Residents(info.sim)'));
+    assert.ok(game.includes('sceneCtl.refresh' + name + 'Residents(sim)'));
+    assert.ok(scene.includes('Port' + name + 'ResidentCount'));
+  }
+  assert.ok(scene.includes('streetSlots[i] = nil'));
+  assert.ok(scene.includes('plazaSlots[i] = nil'));
+  assert.ok(scene.includes('info.auditResidents(added)'));
+  assert.ok(scene.includes('if sparring then return end'));
+  // 다른 고용·왕궁 인력의 실제 인원 제한이 아직 전체 장면에 묶여 있으므로 인구 키는 유지한다.
+  assert.ok(game.includes('math.floor(sim.residents / 4)'));
 });
