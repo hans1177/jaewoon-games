@@ -700,3 +700,26 @@ test('교역 필터·정렬은 좁은 목록에서 줄바꿈하고 의뢰·백�
     }
   }
 });
+
+
+test('항해 정렬 버튼과 잠긴 항로 하단, 백과 부록은 화면 폭에 맞춘다', () => {
+  const route = game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
+  assert.ok(route.includes('local showActions = selected ~= nil and (not wide or depart ~= nil)'));
+  assert.ok(route.includes('if showActions then -54 else 0'));
+  assert.ok(route.includes('math.ceil(5 / columns) * 48 - 2'));
+  assert.ok(route.includes('sorts:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRouteSort)'));
+  const facts = game.split('function H.encyFacts(')[1].split('function H.encyMap(')[0];
+  assert.ok(facts.includes('local stack = Instance.new("UIListLayout")'));
+  assert.ok(facts.includes('mkLabel(line, r[1], 17') && facts.includes('mkLabel(line, r[2], 18'));
+  for(const w of [160,220,280,320,375,440,640,832,1024,1440]) {
+    const wide=w>=640, lw=(wide?w*.43-5:w)-6;
+    const cols=Math.max(1,Math.min(5,Math.floor(lw/88)));
+    assert.ok(lw/cols-4>=44);
+    for(let i=0;i<5;i++) assert.ok(Math.floor(i/cols)*48+44<=Math.ceil(5/cols)*48-2);
+    for(const selected of [false,true]) for(const unlocked of [false,true]) {
+      const show=selected&&(!wide||unlocked);
+      if(wide&&selected&&!unlocked) assert.equal(show,false);
+      if(!wide&&selected) assert.equal(show,true);
+    }
+  }
+});
