@@ -144,16 +144,16 @@ test('시설 세로 스크롤과 조선소 좁은 비교판은 입력 영역을 
   assert.ok(game.includes('content.ScrollingDirection = Enum.ScrollingDirection.Y'));
   assert.ok(game.includes('content.VerticalScrollBarInset = Enum.ScrollBarInset.Always'));
   assert.ok(game.includes('H.contentRenderSerial ~= renderSerial or currentTab ~= "harbor"'));
-  assert.ok(game.includes('local stacked = chartWidth < 240'));
+  assert.ok(game.includes('local stacked = chartWidth < 280'));
   assert.ok(game.includes('row:SetAttribute("FooterHeight", footerHeight)'));
   for (const width of [120,160,220,280,320,375,480,568,832,1024]) {
     for (const left of [8,116]) {
       const narrow = width < Math.max(520,left+120+240);
       const chartWidth = Math.max(1,width-(narrow?24:left+132));
-      const stacked = chartWidth < 240;
-      const stride = stacked ? 43 : 25, chartHeight = 5*stride;
-      assert.ok(chartWidth-(stacked?0:156)>0);
-      assert.ok((stacked?27:6)+12<=stride);
+      const stacked = chartWidth < 280;
+      const stride = stacked ? 58 : 30, chartHeight = 44+5*stride;
+      assert.ok(chartWidth-(stacked?0:192)>0);
+      assert.ok((stacked?40:8)+14+2.52<=stride);
       assert.ok(chartHeight+21>=chartHeight+13);
       if (narrow) assert.ok(79>=66);
     }
@@ -165,7 +165,7 @@ test('조선소 선택·정비 우선과 장부 공간 확보', () => {
   assert.ok(yard.indexOf('정비 · 보급 · 선원') < yard.indexOf('기함 특화'));
   assert.ok(yard.indexOf('YardShipSelection') < yard.indexOf('ShipComparisonBars'));
   assert.match(yard, /button:SetAttribute\("SelectedShip", selected\)/);
-  assert.match(yard, /row:SetAttribute\("FooterHeight", 146\)/);
+  assert.match(yard, /row:SetAttribute\("FooterHeight", 215\)/);
   assert.match(yard, /if landscape then 60 else 118/);
   assert.match(yard, /width >= 1000 and availableH >= 360/);
   for(const [w,h] of [[280,400],[320,620],[460,180],[540,200],[640,230],[832,320],[1000,360],[1200,700]]) {
@@ -616,7 +616,7 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
     assert.ok((w - (cols - 1) * 6) / cols >= 150);
     for (const titleMeasured of [20,40,60,100]) for (const measured of [26,52,78,130]) {
       const titleHeight = Math.max(44, titleMeasured + 4);
-      const valueTop = titleHeight + 4;
+      const valueTop = titleHeight + 12;
       const cellHeight = Math.max(112, valueTop + Math.max(32, measured + 4) + 18);
       const valueHeight = cellHeight - valueTop - 18;
       assert.ok(4 + titleHeight <= valueTop && valueHeight >= measured && valueTop + valueHeight <= cellHeight - 12);
@@ -1165,5 +1165,23 @@ test('공통 메뉴의 소제목 여백과 가로 화면 선택 탭의 두 줄 �
     assert.ok(4+32<=38 && 38+36<=th-4 && 107-10>=44);
     assert.ok(offset>=0 && offset<=Math.max(0,total-viewport));
     if(viewport>=th) assert.ok(i*(th+6)>=offset && i*(th+6)+th<=offset+viewport);
+  }
+});
+
+
+test('메뉴 수치판 구분선과 선박 비교 범례 및 현재 위치 표식이 실제 표시 영역을 지킨다', () => {
+  const metrics = game.split('function H.statStrip(items)')[1].split('local intelName')[0];
+  const yard = game.split('local function renderYard(page)')[1].split('H.yardHall = openYardHall')[0];
+  for (const key of ['MetricTitleDivider','local valueTop = titleHeight + 12','pair.divider.Position = UDim2.fromOffset(8, titleHeight + 7)']) assert.ok(metrics.includes(key),key);
+  for (const key of ['ShipComparisonLegend','│ 현재 기함  ·  ■ 교체 후','local chartHeight = 44 + #stats * stride','if delta > 0.05 then H.TONE.good elseif delta < -0.05 then H.TONE.bad','current.Position = UDim2.new(currentRatio, -3 * currentRatio, -0.18, 0)','current.ZIndex = fill.ZIndex + 1']) assert.ok(yard.includes(key),key);
+  for(const w of [120,160,220,280,320,375,440,480,519,520,568,640,832,1024]) for(const left of [8,82,116]) for(const ratio of [0,.25,.5,.75,1]) {
+    const narrow=w<Math.max(520,left+120+240), cw=Math.max(1,w-(narrow?24:left+132)), stack=cw<280, stride=stack?58:30, ch=44+5*stride, tw=cw-(stack?0:192), marker=ratio*(tw-3);
+    assert.ok(tw>=3 && marker>=0 && marker+3<=tw+1e-9);
+    assert.ok((stack?40:8)+14+2.52<=stride);
+    assert.ok(ch+21>=ch+13);
+  }
+  for(const th of [44,60,104]) for(const vh of [32,56,82,134]) {
+    const vt=th+12, ch=Math.max(112,vt+vh+18);
+    assert.ok(th+4<=th+7 && th+8<=vt && ch-18-vt>=vh);
   }
 });
