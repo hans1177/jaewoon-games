@@ -18684,6 +18684,7 @@ function RENDERERS.map()
 			end
 			local nearYardId = view.nearestYard and view.nearestYard.id
 			H.mapMark = H.mapMark or "all"
+			local portLabels = {}
 			for id, pt in PortData.Ports do
 				local isHere = (id == view.player.portId)
 				local dot = Instance.new("TextButton")
@@ -18751,15 +18752,50 @@ function RENDERERS.map()
 				tag.TextColor3 = Color3.new(1, 1, 1)
 				tag.TextXAlignment = Enum.TextXAlignment.Left
 				tag.Parent = dot
+				local rank = if id == H.selectedMapPort then 0 elseif isHere then 1 elseif permitHere or warHere or isQuest then 2 elseif id == nearYardId then 3 else 4
+				table.insert(portLabels, { id = id, tag = tag, dot = dot, x = mapX(pt.lon), y = mapY(pt.lat), rank = rank, width = labelWidth })
 				dot.Activated:Connect(function()
 					H.selectedMapPort = id
 					render()
 				end)
 			end
+			-- [해도] 항구 좌표 유지, 이름만 우선순위별 빈 공간에 배치한다.
+			table.sort(portLabels, function(a, b)
+				if a.rank == b.rank then return a.id < b.id end
+				return a.rank < b.rank
+			end)
+			local function placePortLabels()
+				local w, h = frame.AbsoluteSize.X, frame.AbsoluteSize.Y
+				if w < 8 or h < 8 then return end
+				local used = {}
+				for _, entry in portLabels do
+					local tag, dot = entry.tag, entry.dot
+					local tw, th = math.min(entry.width, w - 4), tag.Size.Y.Offset
+					local x, y = entry.x * w, entry.y * h
+					local dx, dy = dot.Size.X.Offset / 2, dot.Size.Y.Offset / 2
+					tag.Visible = false
+					for _, offset in { Vector2.new(dx + 3, -th / 2), Vector2.new(-tw - dx - 3, -th / 2), Vector2.new(-tw / 2, dy + 3), Vector2.new(-tw / 2, -th - dy - 3) } do
+						local left, top = math.clamp(x + offset.X, 2, math.max(2, w - tw - 2)), math.clamp(y + offset.Y, 2, math.max(2, h - th - 2))
+						local fits = h >= th + 4 and w >= tw + 4
+						for _, rect in used do
+							if left < rect.x + rect.w + 3 and left + tw + 3 > rect.x and top < rect.y + rect.h + 3 and top + th + 3 > rect.y then fits = false; break end
+						end
+						if fits then
+							tag.Size = UDim2.fromOffset(tw, th)
+							tag.Position = UDim2.fromOffset(left - x + dx, top - y + dy)
+							tag.Visible = true
+							table.insert(used, { x = left, y = top, w = tw, h = th })
+							break
+						end
+					end
+				end
+			end
+			frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(placePortLabels)
+			placePortLabels()
 			return frame
 		end)
 		add(function()
-			return mkLabel(content, "금색=현재 항구 · 초록=조선소 · 주황=의뢰 목적지 · 빨강=항구 · 항구를 누르면 항로 정보가 나와요", 12, COLORS.muted, false)
+			return mkLabel(content, "금색=현재 항구 · 초록=조선소 · 주황=의뢰 목적지 · 빨강=항구 · 점을 누르거나 항로 목록에서 항구 선택", 15, COLORS.muted, false)
 		end)
 		add(function()
 			return mkRow(content, "지도 보기", "강조할 항구를 고르세요", {
@@ -18767,6 +18803,9 @@ function RENDERERS.map()
 				{ text = "조선소", color = if H.mapMark == "yard" then COLORS.gold else COLORS.blue, onClick = function() H.mapMark = "yard"; render() end },
 				{ text = "의뢰", color = if H.mapMark == "quest" then COLORS.gold else COLORS.blue, onClick = function() H.mapMark = "quest"; render() end },
 			}, 56)
+		end)
+		add(function()
+			return mkButton(content, "전체 항로 목록", COLORS.blue, UDim2.new(1, -6, 0, 48), function() openTab("route") end, true)
 		end)
 	end
 	local function addSelectedRoute()
