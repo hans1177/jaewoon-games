@@ -400925,11 +400925,137 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_245c1ec48b42904af752e884",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-16066",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "572022d33fe790b4fe29c990661d4943056641c5",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 16066,
+        "baseBranch": "main",
+        "headBranch": "mare-snake-fbx-reference",
+        "baseSha": "572022d33fe790b4fe29c990661d4943056641c5",
+        "headSha": "628f355dd967580374f9073fa40675f44223582d",
+        "mergeCommitSha": "3b1c8aa94133a1396a1d3ec7538b43c73ff2304b",
+        "mergedAt": "2026-11-29T10:55:40Z",
+        "authorLogin": "hans1177",
+        "titleHash": "34ba8ef99779de961114ef1cda31b15d5a3605ec6196ba2adc1ba2be1f523e7c",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-snake-fbx-reference",
+        "candidateSha": "628f355dd967580374f9073fa40675f44223582d"
+      },
+      "changeStats": {
+        "changedFileCount": 7,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 106,
+        "deletedLineCount": 44,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/fox.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/quaternius-dragon.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/quaternius-dragon.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/snake-source.fbx",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/snake-source.fbx.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/snake.license.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/fox.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/quaternius-dragon.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/snake-source.fbx.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/snake.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:16066",
+        "merge-commit:3b1c8aa94133a1396a1d3ec7538b43c73ff2304b",
+        "base-main:572022d33fe790b4fe29c990661d4943056641c5"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3131
+    "total": 3132
   }
 }
