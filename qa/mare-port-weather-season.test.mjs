@@ -34,3 +34,15 @@ test('같은 항구의 날씨 갱신은 기존 장면에서 원래 표면과 입
   assert.match(scene, /local controls = \{ setDay = updateWeather \}/);
   assert.match(game, /if key == sceneKey then\s+if sceneCtl and sceneCtl\.setDay then sceneCtl\.setDay\(p\.day\) end/);
 });
+
+test('경제 수치와 출항 실패가 불필요한 전체 장면 재생성을 유발하지 않는다', () => {
+  assert.match(game, /table\.sort\(boostIds\)/);
+  assert.match(game, /math\.min\(5, math\.floor\(math\.clamp\(\(eco\.unemployment or 12\) - 8, 0, 24\) \/ 4\)\)/);
+  assert.match(scene, /math\.min\(5, math\.floor\(math\.clamp\(unemp - 8, 0, 24\) \/ 4\)\)/);
+  assert.match(game, /math\.min\(4, math\.floor\(math\.clamp\(econIndex - 105, 0, 80\) \/ 20\)\)/);
+  assert.match(scene, /math\.min\(4, math\.floor\(math\.clamp\(idx - 105, 0, 80\) \/ 20\)\)/);
+  assert.match(game, /if econIndex >= 130 then "market"/);
+  assert.match(game, /if \(eco\.migration or 0\) >= 25 then "migration"/);
+  assert.match(game, /if result and result\.ok then sceneKey = nil end/);
+  assert.match(game, /if not PortScene then return end[^\n]*\n\s*if not view then return end/);
+});
