@@ -105,6 +105,24 @@
 - **저장 호환:** `tests/save_fixtures.luau`(2026-11-29 저장 표본, 다시 만들지 말 것) + `tests/save_compat.test.luau`(run.sh 포함) — 새 코드가 옛 저장을 불러와도 돈·명성·화물·동료·끝낸 의뢰가 그대로.
 - **불안정 시험:** `python3 tools/devloop/flaky_finder.py --times 3 [글롭]` — 돌릴 때마다 결과가 바뀌는 시험.
 
+## 바이브 엔진 v6 (2026-11-29 오너: "기존 체크 강화 + 부서별 기능 강화 … 모두 적용")
+**기존 검사 강화**
+- **검사 한 번에:** 변경 묶음 올리기 전 `python3 tools/devloop/vibe_check.py [--full]` (린트·컴파일·local 여유·코드 함정·화면 글자·새 실패·luau 빠른 시험).
+- **판정 기준 다듬기(실측 반영):** DevChecks.feet 은 앉기·무릎·기대기·말 탄 사람 제외, perf 는 Studio 에서 화면 속도·메모리를 기록만(실행기 실측 5~25fps·3.7GB), inside 의 잘못된 열거형 수정.
+- **영향 미리보기:** 지운 줄 조각을 실제로 찾는 시험만 돌린다(빨라짐). **장부 자동 갱신:** studio_queue 보고서 뒤 `.studio/LEDGER.md`·`SUMMARY.md/html`. **추세:** `vibe_trend.py --record` → `docs/data/vibe_trend.jsonl`.
+- **묶음 정리 강화:** ResetUI 가 꺼진 게임 화면·고정 카메라(ShotCF)도 되돌린다(주민 촬영 뒤 잡담 팝업이 안 보이던 문제).
+
+**부서별**
+- **기획:** `feature_map.py`(기능별 시험·촬영·미확인, `docs/data/features.json`), 자동 플레이 로봇이 단계마다 `FLOW 화면층 || calls 요청=횟수` → `flow_diff.py <REPORT.md> [--save]` 로 기준(`docs/data/flow_baseline.txt`)과 비교.
+- **스토리:** `speech_style.py`(동료별 말투 섞임·같은 대사 반복), `tests/story_links.test.luau`(장 연결·사연·선택지·인물 이름 오타).
+- **아트:** `studio-scripts/mare-model-audit.json` + `model_table.py`(크기·부품·긴 축·원점 치우침), `mare-pose-gallery(-2).json`(folder 속성 `ForceActivity` 로 동작 87가지를 차례로 찍기).
+- **화면(UI):** `DevChecks.readable()`(11 미만 글자·대비 3:1 미만). ※ 화면 크기별(휴대폰·태블릿) 배치 계산은 Studio 창 크기를 스크립트로 못 바꿔 아직 못 함.
+- **사운드:** `sound_ledger.py`(부르는데 미등록·등록됐는데 안 씀), `tests/tts_budget.test.luau`(음성 조각 300자·분당 요청 7회 아래).
+- **월드:** `port_similarity.py <전수 촬영 실행들>`(항구별 가장 닮은 항구 순위), 항구 장면 `NpcRouteBlockedAt` + `block_map.py`(위에서 본 사진에 막힌 자리 점).
+- **경제:** `tests/economy_sim.luau`(모든 특산→수요 항로 한 칸 하루 이익 순위·산 값 4배↑ 항로·퀘스트 보상 대비 교역 일수).
+- **서버·데이터:** 저장 크기(save_compat 에 오래 플레이 표본 크기), 클라이언트 서버 요청 수(`H.callCount` · 개발 호출 `CallStats`).
+- **QA:** `repro_new.py <이름> "<볼 것>" [--tab][--dev][--port][--clock]` → 재현 촬영 스크립트. ※ 휴대폰(터치) 모드 촬영은 Studio 에서 터치 여부를 스크립트로 못 바꿔 아직 못 함.
+
 ## 한방패치
 
 중앙정책 fixedAutonomousDevelopmentOperatingContract.ownerRequestedVibeOneShotPatch를 따른다.

@@ -145,7 +145,10 @@ function C.feet()
 		if h:IsA("Humanoid") then
 			local m = h.Parent
 			local foot = m:FindFirstChild("LeftFoot", true) or m:FindFirstChild("RightFoot", true)
-			if foot and foot:IsA("BasePart") and foot.Transparency < 0.99 then
+			-- (v6 판정 기준 다듬기) 앉기·무릎 꿇기·기대기·말 탄 사람은 발이 뜨는 게 정상이라 세지 않는다
+			local act = m:GetAttribute("Activity")
+			local seated = act == "sit" or act == "kneel" or act == "lean" or m:GetAttribute("Mount") ~= nil or m:FindFirstAncestor("RoyalGuard") ~= nil
+			if foot and foot:IsA("BasePart") and foot.Transparency < 0.99 and not seated then
 				n += 1
 				params.FilterDescendantsInstances = { m }
 				local hit = workspace:Raycast(foot.Position + Vector3.new(0, 0.5, 0), Vector3.new(0, -6, 0), params)
@@ -166,7 +169,7 @@ function C.inside()
 	local f = scene()
 	if not f then return line("inside", true, "no-scene") end
 	local params = OverlapParams.new()
-	params.FilterType = Enum.FilterType.Exclude
+	params.FilterType = Enum.RaycastFilterType.Exclude -- (v6) Enum.FilterType 은 없는 이름이라 오류였음(촬영 46233555572)
 	local n, inside, names = 0, 0, {}
 	for _, m in f:GetDescendants() do
 		if m:IsA("Model") and m:GetAttribute("ResidentName") then
@@ -215,18 +218,98 @@ function C.perf()
 	local b = C.BUDGET
 	local k = if phone then 0.5 else 1
 	local bad = {}
-	if fps < b.fps * (if phone then 0.75 else 1) then table.insert(bad, "fps") end
+	-- (v6 판정 기준 다듬기) Studio 촬영 실행기는 화면 속도가 5~25, 메모리 3.7GB(편집기 포함)라
+	-- 화면 속도·메모리는 Studio 에서는 기록만 하고 판정하지 않는다(물체 수·주민 수만 판정). 실제 기기에서만 판정.
+	local studio = game:GetService("RunService"):IsStudio()
+	if not studio and fps < b.fps * (if phone then 0.75 else 1) then table.insert(bad, "fps") end
 	if parts > b.parts * k then table.insert(bad, "parts") end
-	if mem > b.memoryMb * (if phone then 0.6 else 1) then table.insert(bad, "memory") end
+	if not studio and mem > b.memoryMb * (if phone then 0.6 else 1) then table.insert(bad, "memory") end
 	if residents > b.residents * k then table.insert(bad, "residents") end
 	return line("perf", #bad == 0, string.format("fps=%.0f parts=%d memMb=%.0f residents=%d phone=%s over=[%s]",
 		fps, parts, mem, residents, tostring(phone), table.concat(bad, ",")))
 end
 
+
+-- 7) 읽기 쉬움(v6 UI): 너무 작은 글자(11 미만)와 배경과 색이 비슷한 글자(대비 3:1 미만)
+local function lum(c: Color3)
+	local function ch(v)
+		return if v <= 0.03928 then v / 12.92 else ((v + 0.055) / 1.055) ^ 2.4
+	end
+	return 0.2126 * ch(c.R) + 0.7152 * ch(c.G) + 0.0722 * ch(c.B)
+end
+local function backOf(g)
+	local x = g
+	while x and x:IsA("GuiObject") do
+		if x ~= g and x.BackgroundTransparency < 0.4 then return x.BackgroundColor3 end
+		if x == g and g.BackgroundTransparency < 0.4 then return g.BackgroundColor3 end
+		x = x.Parent
+	end
+	return nil
+end
+function C.readable()
+	local pg = Players.LocalPlayer and Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	if not pg then return line("readable", true, "no-gui") end
+	local small, low, names = 0, 0, {}
+	for _, d in pg:GetDescendants() do
+		if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and shown(d) then
+			if not d.TextScaled and d.TextSize < 11 then
+				small += 1
+				if #names < 6 then table.insert(names, "작음:" .. d.Name) end
+			end
+			local bg = backOf(d)
+			if bg and d.TextStrokeTransparency > 0.6 then
+				local a, b = lum(d.TextColor3), lum(bg)
+				local ratio = (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05)
+				if ratio < 3 then
+					low += 1
+					if #names < 6 then table.insert(names, string.format("대비%.1f:%s", ratio, d.Name)) end
+				end
+			end
+		end
+	end
+	return line("readable", small + low <= 3, string.format("small=%d lowContrast=%d [%s]", small, low, table.concat(names, ",")))
+end
+
+-- 8) 연출 흐름(v6 기획): 지금 보이는 화면층 이름들(자동 플레이 로봇이 단계마다 기록 → 기준과 비교)
+function C.screens()
+	local pg = Players.LocalPlayer and Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local out = {}
+	for _, g in (pg and pg:GetChildren() or {}) do
+		if g:IsA("ScreenGui") and g.Enabled and g:GetAttribute("MareOverlay") and not g:GetAttribute("MarePersistent") then table.insert(out, g.Name) end
+	end
+	table.sort(out)
+	return "FLOW " .. (if #out > 0 then table.concat(out, ",") else "-")
+end
+
+-- 9) 모델 점검표(v6 아트): 등록 모델 그룹마다 크기·부품 수·긴 축·원점 치우침
+function C.models(groups: { string }?, limit: number?)
+	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
+	if not assets then return "MODELS none" end
+	local out = {}
+	-- 기본 묶음(에셋 검사가 에셋 이름으로 오해하지 않게 따로 둔다)
+	local defaultGroups = string.split("Relics,Cargo", ",")
+	for _, gname in groups or defaultGroups do
+		local g = assets:FindFirstChild(gname)
+		for _, m in (g and g:GetChildren() or {}) do
+			if m:IsA("Model") and #out < (limit or 400) then
+				local ok, cf, size = pcall(function() return m:GetBoundingBox() end)
+				if ok then
+					local parts = 0
+					for _, d in m:GetDescendants() do if d:IsA("BasePart") then parts += 1 end end
+					local long = if size.X >= size.Y and size.X >= size.Z then "X" elseif size.Y >= size.Z then "Y" else "Z"
+					local off = (m:GetPivot().Position - cf.Position).Magnitude / math.max(0.01, size.Magnitude)
+					table.insert(out, string.format("%s/%s %.2fx%.2fx%.2f p=%d long=%s pivot=%.2f", gname, m.Name, size.X, size.Y, size.Z, parts, long, off))
+				end
+			end
+		end
+	end
+	return "MODELS " .. #out .. " || " .. table.concat(out, " || ")
+end
+
 -- 모두
 function C.all(ignore)
 	local out = {}
-	for _, fn in { C.ui, C.props, C.joints, C.feet, C.inside, C.perf } do
+	for _, fn in { C.ui, C.readable, C.props, C.joints, C.feet, C.inside, C.perf } do
 		local ok, res = pcall(fn, ignore)
 		table.insert(out, if ok then res else "CHECK error=FAIL " .. tostring(res))
 	end

@@ -7,7 +7,10 @@
   - 진짜 충돌(dirty)이면 멈추지 않고 그 묶음만 건너뛰며 이유를 남긴다(사람·에이전트가 고친 뒤 다시 넣는다).
   - 쌓인 묶음(앞 묶음 위에 만든 것)은 앞 묶음이 합쳐진 뒤 자동으로 다시 본판을 받는다.
 
-사용: merge_train.py 15986 15989 [--repo owner/name] [--checks gates,qa,discover-and-verify] [--minutes 120]
+사용: merge_train.py 15986 15989 [--repo owner/name] [--checks gates,qa,discover-and-verify] [--minutes 120] [--studio]
+  --studio (v6 "실제 바이브 엔진"): 합칠 때마다 그 묶음이 바꾼 파일에 맞는 Studio 확인을 골라
+           합친 커밋으로 우편함에 넣고, 마지막에 우편함을 한 판으로 돌려 사진 보고서를 그 묶음에 댓글로 단다.
+           (사람이 따로 Studio 확인을 시키지 않아도 합치기 → 화면 검수가 이어진다)
 종료 코드: 0 모두 합침 · 1 일부 남음
 """
 import json
@@ -38,6 +41,23 @@ def checks_of(repo, sha, names):
         if c["name"] in names:
             got[c["name"]] = c.get("conclusion") or c.get("status")
     return got
+
+
+def studio_enqueue(sha, pr):
+    """합친 커밋 기준으로 Studio 확인을 우편함에 넣는다(바뀐 파일 → studio_pick 이 고름)."""
+    import os
+    here = os.path.dirname(os.path.abspath(__file__))
+    subprocess.run(["git", "fetch", "-q", "origin", "main"], capture_output=True)
+    r = subprocess.run([sys.executable, os.path.join(here, "studio_queue.py"), "--ref", sha, "--base", sha + "^",
+                        "--auto", "--enqueue", "--pr", str(pr)], capture_output=True, text=True)
+    print(f"  Studio 확인 예약: {(r.stdout.strip().splitlines() or ['?'])[-1]}")
+
+
+def studio_drain():
+    import os
+    here = os.path.dirname(os.path.abspath(__file__))
+    r = subprocess.run([sys.executable, os.path.join(here, "studio_queue.py"), "--drain"], capture_output=True, text=True)
+    print("Studio 확인:", "\n".join((r.stdout + r.stderr).strip().splitlines()[-6:]))
 
 
 def main(argv):
@@ -84,12 +104,16 @@ def main(argv):
         if res.get("merged"):
             print(f"{n} 합침")
             left.pop(0)
+            if "--studio" in argv and res.get("sha"):
+                studio_enqueue(res["sha"], n)
             # 다음 묶음이 뒤처졌으면 다음 바퀴에서 본판을 받는다
         else:
             print(f"{n} 합치기 실패 {res.get('message')}")
             time.sleep(30)
             if "conflict" in str(res.get("message", "")).lower():
                 left.pop(0)
+    if "--studio" in argv:
+        studio_drain()
     if left:
         print(f"남음: {left}")
         return 1
