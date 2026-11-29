@@ -19,7 +19,6 @@ test('일정 동작은 모두 실제 Pose 동작', () => {
 });
 test('항구 장면: 일정표·욕구 걸음·욕구 행동·말풍선·클릭', () => {
   assert.match(ps, /local ResidentLife = require\(script\.Parent:WaitForChild\("ResidentLife"\)\)/);
-  assert.match(ps, /w\.lifeRows = ResidentLife\.schedule\(w\.life, w\.lifeTimes, weekday\)/);
   assert.match(ps, /ResidentLife\.walkPace\(lifeNeeds, w\.life\)/);
   assert.match(ps, /ResidentLife\.urge\(lifeNeeds, routine/);
   assert.match(ps, /bb\.Name = "ResidentBubble"/);
@@ -27,4 +26,19 @@ test('항구 장면: 일정표·욕구 걸음·욕구 행동·말풍선·클릭'
   assert.match(ps, /ResidentBubblesAll/);
   // 새 길을 만들지 않고 검사된 4곳만 쓴다
   assert.match(ps, /local stops = \{ home = home, work = w\.morning, market = w\.market, evening = w\.evening \}/);
+});
+test('세부 일과(방대한 스케줄): 취미·가족·문화 습관·그날 사건·다음 일정', () => {
+  for (const f of ['L.HOBBIES', 'L.FAMILY', 'L.JOB_PHASES', 'L.JOB_TRADE', 'CULTURE_HABITS', 'function L.detail', 'function L.dayEvent', 'function L.agenda', 'function L.nextOf', 'function L.agendaText']) assert.ok(life.includes(f), f);
+  assert.match(ps, /w\.lifeRows, w\.lifeEvent = ResidentLife\.agenda\(w\.life, w\.lifeTimes, weekday, dayIndex\)/);
+  assert.match(ps, /ResidentLife\.kindsFor\(routine, w, w\.lifeRow\)/);
+  assert.match(ps, /SetAttribute\("ResidentAgenda"/);
+  assert.match(ps, /다음: %s/);
+});
+test('세부 일과 동작은 모두 실제 Pose 동작', () => {
+  const kinds = new Set();
+  for (const blk of [life.split('L.HOBBIES = {')[1].split('\n}')[0], life.split('L.JOB_PHASES = {')[1].split('\n}')[0], life.split('L.JOB_TRADE = {')[1].split('\n}')[0], life.split('local POOLS = {')[1].split('\n}')[0], life.split('local CULTURE_HABITS = {')[1].split('\n}')[0]]) {
+    for (const m of blk.matchAll(/kinds = \{([^}]*)\}|\{ "[^"]+", \{([^}]*)\} \}/g)) for (const k of (m[1] || m[2]).matchAll(/"([a-z_]+)"/g)) kinds.add(k[1]);
+  }
+  assert.ok(kinds.size > 40, String(kinds.size));
+  for (const k of kinds) assert.ok(pose.includes(`kind == "${k}"`), `Pose 에 ${k} 없음`);
 });

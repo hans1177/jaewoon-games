@@ -115,6 +115,8 @@ function L.profile(seed: number, job: string, cultureKey: string?, female: boole
 		energyRate = trait.energy * (0.7 + second.energy * 0.3),
 		hungerRate = trait.hunger * (0.7 + second.hunger * 0.3),
 		devout = trait.id == "devout" or second.id == "devout" or job == "clergy",
+		culture = cultureKey or "north",
+		family = L.FAMILY and L.FAMILY[(s // 17) % 5 + 1] or "혼자 삶",
 		seed = s,
 	}
 end
@@ -140,7 +142,7 @@ function L.schedule(p, times, weekday: number)
 	else
 		row(0, wake, "home", "sleep")
 	end
-	local breakfastEnd = wake + 0.45
+	local breakfastEnd = wake + 0.75 -- 세수·옷 입기·아침 식사
 	row(wake, breakfastEnd, "home", "breakfast")
 	if weekday == L.REST_DAY then
 		-- 쉬는 날: 집안일 → (신앙심) 예배 → 장 구경 → 저녁 여가 → 귀가
@@ -180,7 +182,10 @@ function L.schedule(p, times, weekday: number)
 		row(22.4, 22.4 + c, "work", "commute", "home")
 		row(22.4 + c, 24, "work", "night_watch")
 	else
-		row(homeAt + c, 24, "home", "sleep")
+		-- 집에 와서 잠들기 전: 취미·아이들 재우기·집안일(세부 일과에서 나뉜다)
+		local bed = math.min(23.9, homeAt + c + 0.8)
+		row(homeAt + c, bed, "home", "rest")
+		row(bed, 24, "home", "sleep")
 	end
 	return rows
 end
@@ -204,7 +209,7 @@ function L.needs(p, rows, hour: number)
 		local done = math.min(hour, r.t1)
 		-- 자는 동안은 배고픔이 줄지 않는다(일어난 때부터 센다)
 		if r.routine == "breakfast" or r.routine == "lunch" or r.routine == "dinner" or r.routine == "sleep" then lastMeal = done end
-		if r.routine == "sleep" or r.routine == "rest" then lastSleepEnd = done end
+		if r.routine == "sleep" or r.routine == "rest" or r.routine == "sick" then lastSleepEnd = done end
 		if r.routine == "leisure" or r.routine == "lunch" or r.routine == "dinner" or r.routine == "stroll" or r.routine == "worship" then lastSocial = done end
 		if r.routine == "leisure" or r.routine == "stroll" or r.routine == "chores" then lastFun = done end
 	end
@@ -231,7 +236,8 @@ local ROUTINE_KINDS = {
 }
 L.ROUTINE_KINDS = ROUTINE_KINDS
 
-function L.kindsFor(routine: string, w)
+function L.kindsFor(routine: string, w, row)
+	if row and row.kinds then return row.kinds end -- 세부 일과 칸의 동작
 	if ROUTINE_KINDS[routine] then return ROUTINE_KINDS[routine] end
 	if routine == "work" then return w.workKinds end
 	if routine == "trade" or routine == "market_day" then return w.tradeKinds end
@@ -260,12 +266,257 @@ function L.walkPace(needs, p): number
 end
 
 -- 말풍선 한 줄 설명
-function L.describe(p, routine: string, kind: string?, needs): string
-	local act = if routine == "commute" then "이동 중" else (kind and L.ACT[kind]) or L.ROUTINE[routine] or "쉬는 중"
+function L.describe(p, routine: string, kind: string?, needs, row): string
+	local act = if routine == "commute" then "이동 중"
+		elseif row and row.label then row.label .. " 중"
+		else (kind and L.ACT[kind]) or L.ROUTINE[routine] or "쉬는 중"
 	local low = nil
 	if needs.hunger < 25 then low = "배고파요" elseif needs.energy < 25 then low = "피곤해요"
 	elseif needs.social < 22 then low = "외로워요" elseif needs.fun < 15 then low = "심심해요" end
 	return act .. (if low then " · " .. low else "")
+end
+
+
+-- ═══════════════════════════════════════════════════════════════════
+-- 6) 세부 하루 일과(심즈처럼 방대한 일정) · 2026-11-29 오너: "주민 심즈처럼 방대한 스케줄"
+-- 큰 일정(집·일터·시장·저녁) 한 칸을 30~60분짜리 세부 활동으로 쪼갠다. 장소는 그대로라 새 길이 생기지 않는다.
+-- 사람마다 취미·가족·문화(시에스타·기도 시간·티타임·새참)·그날 사건(아픈 날·생일·품삯 날)이 달라 일정이 모두 다르다.
+-- ═══════════════════════════════════════════════════════════════════
+L.HOBBIES = {
+	{ id = "knit", name = "뜨개질", label = "뜨개질", kinds = { "knit", "sew" }, at = "home" },
+	{ id = "read", name = "독서", label = "책 읽기", kinds = { "read", "read", "yawn" }, at = "home" },
+	{ id = "garden", name = "텃밭 가꾸기", label = "텃밭 돌보기", kinds = { "water", "weed", "plant" }, at = "home" },
+	{ id = "cook", name = "요리", label = "새 요리 연습", kinds = { "stir", "taste", "knead" }, at = "home" },
+	{ id = "carve", name = "나무 깎기", label = "나무 인형 깎기", kinds = { "carve", "polish" }, at = "home" },
+	{ id = "music", name = "노래", label = "노래 부르기", kinds = { "clap", "cheer", "dance" }, at = "evening" },
+	{ id = "dice", name = "주사위 놀이", label = "주사위 놀이", kinds = { "gossip", "cheer", "clap", "point" }, at = "evening" },
+	{ id = "dance", name = "춤", label = "춤추기", kinds = { "dance", "clap", "dance" }, at = "evening" },
+	{ id = "story", name = "옛날이야기", label = "옛날이야기 들려주기", kinds = { "talk", "point", "talk" }, at = "evening" },
+	{ id = "pray", name = "기도", label = "조용히 기도", kinds = { "pray", "kneel" }, at = "home" },
+}
+L.FAMILY = { "혼자 삶", "부부", "아이 둘", "아이 하나", "노부모 모심" }
+
+-- 직업별 일하는 순서(준비 → 본일 → 마무리)
+L.JOB_PHASES = {
+	merchant = { { "가게 문 열기", { "sweep", "wipe_brow" } }, { "물건 진열", { "stack", "pack" } }, { "재고 세기", { "count", "ledger" } }, { "무게 달아 포장", { "weigh", "pack" } }, { "장부 정리", { "ledger", "write" } } },
+	sailor = { { "갑판 닦기", { "scrub", "sweep" } }, { "돛줄 매듭", { "knot", "haul_rope" } }, { "해도 확인", { "chart", "check_compass" } }, { "짐 싣기", { "lift", "carry" } }, { "밧줄 감기", { "haul_rope", "knot" } } },
+	guard = { { "무기 손질", { "sharpen", "polish" } }, { "성문 순찰", { "patrol", "scan" } }, { "통행인 검문", { "salute", "inspect" } }, { "망루 감시", { "watch", "scan_horizon" } }, { "교대 보고", { "salute", "talk" } } },
+	craftsman = { { "연장 갈기", { "sharpen" } }, { "치수 재기", { "measure", "inspect" } }, { "톱질", { "saw" } }, { "대패질", { "plane_wood", "carve" } }, { "다듬고 광내기", { "polish", "inspect" } } },
+	farmer = { { "가축 먹이 주기", { "feed", "milk" } }, { "밭 갈기", { "hoe", "wipe_brow" } }, { "씨 뿌리기", { "sow", "plant" } }, { "김매기", { "weed", "hoe" } }, { "물 주기", { "water" } }, { "거두기", { "harvest", "sort_crop" } } },
+	fisher = { { "그물 펼치기", { "net" } }, { "낚시", { "fish", "reel" } }, { "그물 걷기", { "reel", "net" } }, { "생선 손질", { "weigh", "pack" } }, { "그물 깁기", { "mend_net", "knot" } } },
+	official = { { "서류 받기", { "receive", "read" } }, { "도장 찍기", { "seal", "write" } }, { "세금 계산", { "count", "ledger" } }, { "보고서 쓰기", { "write", "read" } }, { "민원 듣기", { "listen", "guide" } } },
+	laborer = { { "짐 내리기", { "unload", "lift" } }, { "상자 나르기", { "carry", "lift" } }, { "창고 쌓기", { "stack", "lift" } }, { "땀 식히기", { "wipe_brow", "drink" } }, { "마당 쓸기", { "sweep" } } },
+	clergy = { { "아침 기도", { "pray", "kneel" } }, { "종 치기", { "bell" } }, { "성경 읽기", { "read", "pray" } }, { "아이들 가르치기", { "teach", "talk" } }, { "축복 주기", { "bless", "listen" } } },
+}
+-- 오후 장터 시간에 직업마다 하는 일(상인 말고는 '물건 팔기'가 어색하다)
+L.JOB_TRADE = {
+	clergy = { { "구호품 나누기", { "serve", "bless" } }, { "고민 상담", { "listen", "nod" } }, { "아이들 축복", { "bless", "wave" } } },
+	guard = { { "장터 순찰", { "patrol", "scan" } }, { "길 안내", { "guide", "point" } }, { "소매치기 감시", { "watch", "scan" } } },
+	official = { { "장터 세금 걷기", { "count", "ledger" } }, { "저울 검사", { "weigh", "inspect" } }, { "포고문 읽기", { "read", "point" } } },
+	sailor = { { "짐 부리기", { "unload", "carry" } }, { "선원 모집", { "talk", "point" } }, { "바다 이야기", { "talk", "cheer" } } },
+	laborer = { { "짐 나르기", { "carry", "lift" } }, { "수레 밀기", { "push_cart", "carry" } }, { "품 팔기", { "offer", "wave" } } },
+	fisher = { { "생선 팔기", { "offer", "weigh" } }, { "흥정", { "bargain", "receive" } }, { "남은 생선 소금 절이기", { "pack", "stack" } } },
+	farmer = { { "작물 팔기", { "offer", "sort_crop" } }, { "씨앗 사기", { "bargain", "receive" } }, { "이웃과 품앗이 약속", { "talk", "nod" } } },
+	craftsman = { { "만든 물건 팔기", { "offer", "receive" } }, { "주문 받기", { "listen", "write" } }, { "고쳐 주기", { "repair", "inspect" } } },
+}
+local POOLS = {
+	breakfast = { { "세수", { "scrub", "stretch" } }, { "옷 차려입기", { "fold", "stretch" } }, { "아침 식사", { "taste", "drink" } } },
+	trade = { { "손님맞이", { "wave", "offer" } }, { "흥정", { "bargain", "listen" } }, { "물건 팔기", { "offer", "receive" } }, { "새 물건 들이기", { "receive", "inspect" } }, { "단골과 수다", { "gossip", "talk" } } },
+	market_day = { { "장날 큰 장사", { "offer", "bargain" } }, { "호객", { "wave", "point" } }, { "물건 대 주기", { "carry", "offer" } }, { "흥정", { "bargain", "receive" } } },
+	lunch = { { "점심 먹기", { "taste", "drink", "taste" } }, { "식후 수다", { "gossip", "listen" } } },
+	dinner = { { "저녁 식사", { "taste", "drink" } }, { "건배", { "cheer", "drink" } } },
+	leisure = { { "술 한잔", { "drink", "cheer" } }, { "이웃과 수다", { "gossip", "listen", "talk" } }, { "소문 듣기", { "listen", "nod" } }, { "광장 구경", { "look", "point" } }, { "기대어 쉬기", { "lean", "warm" } } },
+	chores = { { "빨래", { "scrub", "fold" } }, { "집 청소", { "sweep", "scrub" } }, { "옷 수선", { "sew", "knit" } }, { "장작 패기", { "lift", "stack" } }, { "물 길어 오기", { "carry", "water" } }, { "닭 모이 주기", { "feed" } } },
+	stroll = { { "장 구경", { "inspect", "look" } }, { "장보기", { "bargain", "receive" } }, { "군것질", { "taste", "drink" } }, { "광대 구경", { "clap", "cheer" } }, { "친구 만나기", { "wave", "gossip" } } },
+	worship = { { "예배", { "pray", "kneel", "listen" } }, { "찬송", { "clap", "listen" } } },
+	night_watch = { { "야간 순찰", { "patrol", "scan" } }, { "수평선 감시", { "scan_horizon", "watch" } }, { "모닥불 쬐기", { "warm", "yawn" } } },
+	rest = { { "저녁 집안일", { "sweep", "scrub" } }, { "잠자리 준비", { "yawn", "stretch" } } },
+	sick = { { "앓아누움", { "lean", "yawn" } }, { "약초차 마시기", { "drink", "warm" } }, { "창밖 보기", { "look", "lean" } } },
+}
+L.POOLS = POOLS
+
+local function hash(a: number, b: number): number
+	return bit32.bxor(math.floor(a * 7919) % 2147483647, math.floor(b * 104729) % 2147483647) % 1000003
+end
+
+-- 문화권 습관(시각·길이·이름·동작·허용 큰일정)
+local CULTURE_HABITS = {
+	siesta = { keys = { med = true, iberia = true, italy = true, tropic = true, creole = true }, t = 13.6, span = 1.0, label = "시에스타(낮잠)", kinds = { "sit", "yawn", "lean" }, in_ = { trade = true, market_day = true, stroll = true, lunch = true } },
+	tea = { keys = { britain = true, colonial = true }, t = 15.3, span = 0.35, label = "티타임", kinds = { "drink", "talk" }, in_ = { trade = true, work = true, market_day = true, stroll = true, chores = true } },
+	chaa = { keys = { china = true, japan = true }, t = 15.0, span = 0.35, label = "차 한잔", kinds = { "drink", "sit" }, in_ = { trade = true, work = true, market_day = true, stroll = true, chores = true } },
+	saecham = { keys = { korea = true }, t = 9.0, span = 0.4, label = "새참", kinds = { "taste", "drink" }, in_ = { work = true, chores = true } },
+	coffee = { keys = { ottoman = true, desert = true }, t = 16.4, span = 0.35, label = "커피 한잔", kinds = { "drink", "gossip" }, in_ = { trade = true, market_day = true, stroll = true } },
+}
+local PRAYER_TIMES = { 5.4, 12.9, 15.9, 18.6, 20.4 }
+local PRAYER_KEYS = { ottoman = true, desert = true }
+
+-- rows(큰 일정) → 세부 일정. 각 칸에 label(한글)·kinds(동작)를 붙인다.
+function L.detail(rows, p, weekday: number, dayIndex: number?)
+	local day = dayIndex or weekday
+	local seed = p.seed or 0
+	local out = {}
+	local function push(r, t0, t1, label, kinds, tag)
+		if t1 - t0 > 0.02 then
+			table.insert(out, { t0 = t0, t1 = t1, stop = r.stop, routine = r.routine, from = r.from, label = label, kinds = kinds, tag = tag })
+		end
+	end
+	local hobby = L.HOBBIES[(seed // 13) % #L.HOBBIES + 1]
+	local family = p.family or "혼자 삶"
+	local withKids = string.find(family, "아이", 1, true) ~= nil
+	local phases = L.JOB_PHASES[p.job or ""] or L.JOB_PHASES.laborer
+	local special = {}
+	for _, h in CULTURE_HABITS do
+		if h.keys[p.culture or ""] then table.insert(special, h) end
+	end
+	if PRAYER_KEYS[p.culture or ""] or p.devout then
+		for k, t in PRAYER_TIMES do
+			if not PRAYER_KEYS[p.culture or ""] and k ~= 1 and k ~= 5 then continue end -- 신앙심 깊은 사람은 아침·밤 기도만
+			table.insert(special, { t = t, span = 0.22, label = if PRAYER_KEYS[p.culture or ""] then "기도 시간" else "짧은 기도", kinds = { "kneel", "pray" }, in_ = { work = true, trade = true, market_day = true, stroll = true, chores = true, leisure = true, breakfast = true, rest = true, lunch = true } })
+		end
+	end
+	local phaseIndex = 0
+	for _, r in rows do
+		local span = r.t1 - r.t0
+		if r.from or r.routine == "sleep" or span < 0.3 then
+			-- 이동·잠·짧은 칸은 그대로(이름만 붙임)
+			local label = if r.from then "이동" elseif r.routine == "sleep" then "잠" else nil
+			push(r, r.t0, r.t1, label or (L.ROUTINE[r.routine] or r.routine), nil)
+			continue
+		end
+		-- 이 칸 안에 들어오는 문화 습관 시각
+		local marks = {}
+		for _, h in special do
+			if h.in_[r.routine] and h.t >= r.t0 + 0.1 and h.t + h.span <= r.t1 - 0.05 then table.insert(marks, h) end
+		end
+		table.sort(marks, function(a, b) return a.t < b.t end)
+		local t = r.t0
+		local k = 0
+		local function fillTo(stop: number)
+			while stop - t > 0.05 do
+				k += 1
+				local meal = r.routine == "breakfast" or r.routine == "lunch" or r.routine == "dinner"
+				-- 식사는 정해진 순서(세수→옷→밥, 먹기→수다)로 고르게 나누고, 나머지는 24~54분씩
+				local len = if meal then math.max(0.2, span / #(POOLS[r.routine] or { 1 }))
+					else math.min(stop - t, 0.4 + (hash(seed + k, day + math.floor(t * 10)) % 6) * 0.1)
+				if stop - (t + len) < 0.25 then len = stop - t end
+				local label, kinds, tag
+				if r.routine == "work" then
+					phaseIndex += 1
+					local ph = phases[((phaseIndex - 1) % #phases) + 1]
+					label, kinds = ph[1], ph[2]
+				elseif r.routine == "breakfast" and withKids and k == 2 then
+					label, kinds = "아이들 깨워 밥 먹이기", { "talk", "serve", "wave" }
+				elseif r.routine == "leisure" and hobby.at == "evening" and k % 3 == 2 then
+					label, kinds, tag = hobby.label, hobby.kinds, "hobby"
+				elseif r.routine == "rest" and hobby.at == "home" and k == 1 then
+					label, kinds, tag = hobby.label, hobby.kinds, "hobby"
+				elseif r.routine == "rest" and withKids and k == 2 then
+					label, kinds = "아이들 재우기", { "talk", "listen", "yawn" }
+				elseif r.routine == "chores" and hobby.at == "home" and k == 3 then
+					label, kinds, tag = hobby.label, hobby.kinds, "hobby"
+				else
+					local pool = (r.routine == "trade" and L.JOB_TRADE[p.job or ""]) or POOLS[r.routine]
+					if pool then
+						-- 같은 칸 안에서는 겹치지 않게 차례로 돌린다(시작점만 사람·날마다 다름)
+						local item = pool[((hash(seed, day * 31 + r.t0 * 10) + k) % #pool) + 1]
+						if meal then item = pool[math.min(k, #pool)] end
+						label, kinds = item[1], item[2]
+					else
+						label = L.ROUTINE[r.routine] or r.routine
+					end
+				end
+				push(r, t, t + len, label, kinds, tag)
+				t += len
+			end
+		end
+		for _, h in marks do
+			if h.t > t then fillTo(h.t) end
+			if h.t >= t then
+				push(r, h.t, h.t + h.span, h.label, h.kinds, "culture")
+				t = h.t + h.span
+			end
+		end
+		fillTo(r.t1)
+	end
+	return out
+end
+
+-- 그날 사건: 아픈 날·생일·품삯 날(같은 사람·같은 날이면 늘 같다)
+function L.dayEvent(p, dayIndex: number, weekday: number): string?
+	local seed = p.seed or 0
+	if (seed % 47) == (dayIndex % 47) then return "birthday" end
+	if hash(seed, dayIndex) % 29 == 0 then return "sick" end
+	if weekday == 5 and p.job ~= "clergy" then return "payday" end
+	return nil
+end
+L.EVENT_TEXT = { birthday = "🎂 오늘 생일", sick = "🤒 몸살 난 날", payday = "💰 품삯 받는 날" }
+
+-- 하루 전체(큰 일정 + 사건 + 세부)
+function L.agenda(p, times, weekday: number, dayIndex: number?)
+	local day = dayIndex or weekday
+	local event = L.dayEvent(p, day, weekday)
+	local rows
+	if event == "sick" then
+		-- 아픈 날: 하루 종일 집(이동 없음)
+		local wake = math.clamp(times.wake + (p.wakeShift or 0) + 1.2, 5, 10)
+		rows = {
+			{ t0 = 0, t1 = wake, stop = "home", routine = "sleep" },
+			{ t0 = wake, t1 = wake + 0.5, stop = "home", routine = "breakfast" },
+			{ t0 = wake + 0.5, t1 = 12.5, stop = "home", routine = "sick" },
+			{ t0 = 12.5, t1 = 13.2, stop = "home", routine = "lunch" },
+			{ t0 = 13.2, t1 = 18.4, stop = "home", routine = "sick" },
+			{ t0 = 18.4, t1 = 19.0, stop = "home", routine = "dinner" },
+			{ t0 = 19.0, t1 = 21.0, stop = "home", routine = "sick" },
+			{ t0 = 21.0, t1 = 24, stop = "home", routine = "sleep" },
+		}
+	else
+		rows = L.schedule(p, times, weekday)
+	end
+	local detailed = L.detail(rows, p, weekday, day)
+	if event == "birthday" or event == "payday" then
+		-- 저녁 여가의 첫 세부 칸들을 잔치/한잔으로 바꾼다
+		local n = 0
+		for _, r in detailed do
+			if r.routine == "leisure" and n < 2 then
+				n += 1
+				r.label = if event == "birthday" then (if n == 1 then "생일 잔치" else "생일 축하 춤") else (if n == 1 then "품삯 날 한턱" else "건배")
+				r.kinds = if event == "birthday" then { "cheer", "clap", "dance", "drink" } else { "drink", "cheer", "count" }
+				r.tag = "event"
+			end
+		end
+		if event == "payday" then
+			for i = #detailed, 1, -1 do
+				local r = detailed[i]
+				if r.routine == "work" or r.routine == "trade" or r.routine == "market_day" then
+					r.label, r.kinds, r.tag = "품삯 받기", { "receive", "count", "cheer" }, "event"
+					break
+				end
+			end
+		end
+	end
+	return detailed, event
+end
+
+-- 지금 칸 다음의 일정(말풍선 '다음:' 줄)
+function L.nextOf(rows, hour: number)
+	for _, r in rows do
+		if r.t0 > hour and not r.from and r.label then return r end
+	end
+	return nil
+end
+function L.clock(t: number): string
+	local h = math.floor(t) % 24
+	local m = math.floor((t - math.floor(t)) * 60 + 0.5)
+	if m >= 60 then h, m = (h + 1) % 24, 0 end
+	return string.format("%02d:%02d", h, m)
+end
+-- 하루 일정표 글(점검·말풍선용)
+function L.agendaText(rows): string
+	local parts = {}
+	for _, r in rows do
+		if not r.from then table.insert(parts, L.clock(r.t0) .. " " .. tostring(r.label or r.routine)) end
+	end
+	return table.concat(parts, " · ")
 end
 
 return L
