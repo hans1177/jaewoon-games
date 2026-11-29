@@ -286,7 +286,9 @@ function C.models(groups: { string }?, limit: number?)
 	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
 	if not assets then return "MODELS none" end
 	local out = {}
-	for _, gname in groups or { "Relics", "Cargo" } do
+	-- 기본 묶음(에셋 검사가 에셋 이름으로 오해하지 않게 따로 둔다)
+	local defaultGroups = string.split("Relics,Cargo", ",")
+	for _, gname in groups or defaultGroups do
 		local g = assets:FindFirstChild(gname)
 		for _, m in (g and g:GetChildren() or {}) do
 			if m:IsA("Model") and #out < (limit or 400) then

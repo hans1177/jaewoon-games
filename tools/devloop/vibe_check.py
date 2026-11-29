@@ -4,6 +4,9 @@
 변경 묶음을 올리기 전에 이것 하나만 돌린다. 바뀐 것만 빠르게 본다(기본 기준 origin/main).
   1. 린트(lint_luau --diff)  2. 컴파일·최상위 local 여유(바뀐 .luau)  3. 코드 함정(바뀐 줄)  4. 화면 글자
   5. 새 실패만(바뀐 파일 관련 qa)  6. luau 빠른 시험(주민 생활·주민 미리 돌리기·저장 호환) — --full 이면 tests/run.sh 전체
+  7. 진짜 CI 단계 그대로: .github/workflows/devloop-gates.yml 의 gates 단계를 읽어 같은 명령을 돌린다
+     (설치 단계 제외, 오래 걸리는 run.sh 단계는 --full 일 때만). 여기서 통과 = CI gates 통과에 가깝게.
+     2026-11-29: 16017 이 에셋 등록 검사에서만 떨어진 일이 계기.
 사용: vibe_check.py [--base origin/main] [--full]
 종료 코드: 하나라도 실패면 1
 """
@@ -48,6 +51,26 @@ def quick_luau():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def ci_steps(full, env):
+    """CI gates 단계를 워크플로 파일에서 그대로 읽어 돌린다(목록을 따로 베끼지 않는다)."""
+    try:
+        import yaml
+    except ImportError:
+        print("⚠️ yaml 없음 → CI 단계 건너뜀")
+        return True
+    wf = os.path.join(ROOT, ".github", "workflows", "devloop-gates.yml")
+    steps = yaml.safe_load(open(wf, encoding="utf-8"))["jobs"]["gates"]["steps"]
+    ok = True
+    for st in steps:
+        cmd, name = st.get("run"), st.get("name", "?")
+        if not cmd or "Install" in name:
+            continue
+        if "run.sh" in cmd and not full:
+            continue
+        ok &= run(f"CI: {name}", ["bash", "-e", "-c", cmd], env=dict(env, LUAU_DIR="/tmp/luau"))
+    return ok
+
+
 def main(argv):
     base = argv[argv.index("--base") + 1] if "--base" in argv else "origin/main"
     changed = subprocess.run(["git", "diff", "--name-only", base], capture_output=True, text=True, cwd=ROOT).stdout.split()
@@ -64,9 +87,9 @@ def main(argv):
     ok &= run("코드 함정(바뀐 줄)", [sys.executable, os.path.join(HERE, "luau_pitfalls.py"), "--diff", base])
     ok &= run("화면 글자", [sys.executable, os.path.join(HERE, "text_check.py")])
     ok &= run("새 실패만(qa)", [sys.executable, os.path.join(HERE, "qa_new_failures.py"), "qa/mare-*.test.mjs", "qa/vibe-*.test.mjs"])
-    if "--full" in argv:
-        ok &= run("tests/run.sh 전체", ["bash", os.path.join(GAME, "tests", "run.sh")], env=env)
-    else:
+    # --full 이면 CI 의 run.sh 단계까지 그대로 돈다(따로 run.sh 를 또 돌리지 않는다)
+    ok &= ci_steps("--full" in argv, env)
+    if "--full" not in argv:
         ok &= quick_luau()
     print("검사 한 번에:", "모두 통과" if ok else "실패 있음")
     return 0 if ok else 1
