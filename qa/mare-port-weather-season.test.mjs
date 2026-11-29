@@ -191,3 +191,14 @@ test('방문 시설은 해당 건물만 교체하고 출입구와 다른 장면�
   assert.ok(game.includes('sceneCtl.refreshFacilities(sim)'));
   assert.ok(!game.includes('math.floor(math.sqrt(math.max(0, bld.tavern or 0)))'));
 });
+
+// 대형 농지의 기존 작물/고랑만 부분 갱신하고 농장 전체 지형은 유지한다.
+test('대형 농지는 실제 농장 수량으로 고랑과 작물 슬롯만 갱신한다', () => {
+  const from = scene.indexOf('info.refreshFarmland = function(nextSim)');
+  const to = scene.indexOf('-- 상업구역', from);
+  assert.ok(from >= 0 && to > from);
+  const farm = scene.slice(from, to);
+  for (const token of ['nextSim.buildings.farm or 0', 'rural.maxCropRowsTouch else rural.maxCropRowsDesktop', 'plot.rows[rz] = nil', 'entry.furrow.CFrame += delta', 'model:PivotTo(model:GetPivot() + delta)', '(cropCounts[asset] or 0) < 6', 'info.refreshFarmland(info.sim)']) assert.ok(farm.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshFarmland(sim)'));
+  assert.ok(game.includes('math.floor(math.sqrt(math.max(0, bld.farm or 0)))'));
+});
