@@ -6061,11 +6061,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		-- 모바일에서 한 필지 최대 6x7, PC 최대 9x10 포기만 사용해 기존 메시 부하를 넘기지 않는다.
 		-- 항구 지역 생산품에 옥수수가 있을 때만 옥수수 작물을 배치한다. 생산·재고 계산은 읽기 전용이다.
 		if lay.farm then
-			local farmland = if info.sim and info.sim.buildings then info.sim.buildings.farm or 0 else lvl * 4
+			local fieldPlots = {}
+			local lastRows, lastSettled
 			local rural = PortBuildings.RuralPlots
 			local touch = game:GetService("UserInputService").TouchEnabled
-			local rows = math.clamp(math.floor(4 + math.sqrt(math.max(0, farmland)) / 3), 4,
-				if touch then rural.maxCropRowsTouch else rural.maxCropRowsDesktop)
 			local columns = if touch then rural.cropColumnsTouch else rural.cropColumnsDesktop
 			local produced = (PortData.Ports[info.portId] and PortData.Ports[info.portId].produces) or {}
 			local maize = table.find(produced, "maize") ~= nil
@@ -6082,28 +6081,90 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				soil:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 				soil:SetAttribute("PlotHalfWidth", rural.cropWidth / 2)
 				soil:SetAttribute("PlotHalfDepth", rural.cropDepth / 2)
-				soil:SetAttribute("EconomicFarmCount", tonumber(farmland) or -1)
 				-- 길게 뻗은 관개 수로가 넓은 경작지의 경계를 한눈에 구분해 준다.
 				local water = part(folder, Vector3.new(rural.cropWidth - 12, 0.12, 5),
 					CFrame.new(center.X, 0.30, center.Z - rural.cropDepth / 2 + 8), C(69, 131, 153), Enum.Material.Glass)
 				water.Name = "FarmIrrigationChannel"
 				water.CanCollide = false
 				water.CanQuery = false
-				for rz = 1, rows do
-					local z = center.Z + (rz - (rows + 1) / 2) * (rural.cropDepth - 38) / rows
-					local furrow = part(folder, Vector3.new(rural.cropWidth - 18, 0.17, 5.5),
-						CFrame.new(center.X, 0.35, z), C(88, 62, 40), Enum.Material.Ground)
-					furrow.Name = "FarmFurrow"
-					furrow.CanCollide = false
-					furrow.CanQuery = false
-					for k = 1, columns do
-						local x = center.X + (k - (columns + 1) / 2) * (rural.cropWidth - 54) / (columns - 1)
-						local crop = if maize then "crops-cornstagec"
-							elseif (k + rz) % 3 == 0 then "crops-wheatstageb" else "crops-wheatstagea"
-						one("Terrain", crop, 5.5, x, 0, z)
+				fieldPlots[i] = { soil = soil, center = center, rows = {} }
+			end
+			info.refreshFarmland = function(nextSim)
+				local farmland = if nextSim and nextSim.buildings then nextSim.buildings.farm or 0 else lvl * 4
+				local rows = math.clamp(math.floor(4 + math.sqrt(math.max(0, farmland)) / 3), 4,
+					if touch then rural.maxCropRowsTouch else rural.maxCropRowsDesktop)
+				for _, plot in fieldPlots do
+					plot.soil:SetAttribute("EconomicFarmCount", tonumber(farmland) or -1)
+				end
+				local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+				if rows == lastRows and settled == lastSettled then return end
+				-- 최초 생성은 기존 전역 소품 검사에 맡긴다. 이후에는 그 검사와 동일한 원본별 6개 상한을 넘지 않는다.
+				local live = info.auditResidents ~= nil
+				local cropCounts = {}
+				if live then
+					for _, child in folder:GetChildren() do
+						local asset = child:GetAttribute("ImportedAsset")
+						if type(asset) == "string" and string.find(asset, "Terrain/crops-", 1, true) == 1 then
+							cropCounts[asset] = (cropCounts[asset] or 0) + 1
+						end
 					end
 				end
+				for _, plot in fieldPlots do
+					local center = plot.center
+					for rz = #plot.rows, rows + 1, -1 do
+						local entry = plot.rows[rz]
+						entry.furrow:Destroy()
+						for _, model in entry.crops do
+							if model then
+								if model.Parent then
+									local key = model:GetAttribute("ImportedAsset")
+									if key then cropCounts[key] = math.max(0, (cropCounts[key] or 0) - 1) end
+								end
+								model:Destroy()
+							end
+						end
+						plot.rows[rz] = nil
+					end
+					for rz = 1, rows do
+						local z = center.Z + (rz - (rows + 1) / 2) * (rural.cropDepth - 38) / rows
+						local entry = plot.rows[rz]
+						if not entry then
+							local furrow = part(folder, Vector3.new(rural.cropWidth - 18, 0.17, 5.5),
+								CFrame.new(center.X, 0.35, z), C(88, 62, 40), Enum.Material.Ground)
+							furrow.Name = "FarmFurrow"
+							furrow.CanCollide = false
+							furrow.CanQuery = false
+							entry = { furrow = furrow, crops = {}, z = z }
+							plot.rows[rz] = entry
+						elseif entry.z ~= z then
+							local delta = Vector3.new(0, 0, z - entry.z)
+							entry.furrow.CFrame += delta
+							for _, model in entry.crops do
+								if model and model.Parent then model:PivotTo(model:GetPivot() + delta) end
+							end
+							entry.z = z
+						end
+						for k = 1, columns do
+							-- 이미 배치됐거나 전역 소품 검사에서 정리된 원본은 반복 복제하지 않는다.
+							if entry.crops[k] ~= nil and not (entry.crops[k] == false and settled and lastSettled == false) then continue end
+							local x = center.X + (k - (columns + 1) / 2) * (rural.cropWidth - 54) / (columns - 1)
+							local crop = if maize then "crops-cornstagec"
+								elseif (k + rz) % 3 == 0 then "crops-wheatstageb" else "crops-wheatstagea"
+							local asset = "Terrain/" .. crop
+							local model
+							if not live or (cropCounts[asset] or 0) < 6 then
+								model = one("Terrain", crop, 5.5, x, 0, z)
+								if model then cropCounts[asset] = (cropCounts[asset] or 0) + 1 end
+							end
+							entry.crops[k] = model or false
+						end
+					end
+				end
+				lastRows, lastSettled = rows, settled
+				folder:SetAttribute("GrandFarmRowsPerPlot", rows)
+				folder:SetAttribute("PortWeatherInput", nil)
 			end
+			info.refreshFarmland(info.sim)
 		end
 		-- 상업구역(큰길 안쪽): 수레와 장터. 생산품이 많은 무역 항구일수록 가판이 늘어난다.
 		if lvl >= 2 then
@@ -10830,6 +10891,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshSpecialistResidents = info.refreshSpecialistResidents
 	controls.refreshRoyalResidents = info.refreshRoyalResidents
 	controls.refreshFacilities = info.refreshFacilities
+	controls.refreshFarmland = info.refreshFarmland
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
