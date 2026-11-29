@@ -9219,8 +9219,8 @@ function PortScene.build(info, onFacility)
 							local targetPose
 							if limb.kind == "leg" then
 								-- 검증되지 않은 축의 다리는 원본 자세를 유지한다. 발목에 보폭을 중복 적용하지 않는다.
-								targetPose = if limb.legAxis and hasGait and not limb.legChild
-									then CFrame.fromAxisAngle(limb.legAxis, pitch * legSwingScale) else CFrame.identity
+								targetPose = if limb.legAxis and hasGait
+									then CFrame.fromAxisAngle(limb.legAxis, if limb.legChild then 0 else pitch * legSwingScale) else CFrame.identity
 							elseif limb.pitchAxis and limb.yawAxis and limb.rollAxis then
 								targetPose = CFrame.fromAxisAngle(limb.pitchAxis, pitch)
 									* CFrame.fromAxisAngle(limb.yawAxis, yaw) * CFrame.fromAxisAngle(limb.rollAxis, roll)
