@@ -1,1088 +1,1077 @@
 {
- "sourceRevision": "d96a89cff4f7ebfe937113341ad1dc216e50e3c7",
+ "sourceRevision": "6eab2eb19e79148e959712bc54fe88c228ce54ad",
  "log": [
   {
-   "step": 0,
-   "ctx": "Client",
-   "out": "BATCH 1/3 repro-chatter-portrait\ntext"
-  },
-  {
-   "step": 2,
-   "ctx": "Client",
-   "out": "NEWGAME ok=true\ntext"
-  },
-  {
-   "step": 3,
-   "ctx": "Client",
-   "out": "INTRO step=name name=true comp=true portrait=true dialogsLeft=0\ntext"
-  },
-  {
-   "step": 5,
-   "ctx": "Client",
-   "out": "REPRO hud\ntext"
-  },
-  {
-   "step": 6,
-   "ctx": "Client",
-   "out": "REPRO dev CHATTER true true cat=trade who=n_ottoman line=요즘 가죽 제품 값이 오르는 중이에요. 소문이 돌았나 봐요.\ntext"
-  },
-  {
-   "step": 7,
-   "capture": "repro_chatter-portrait",
-   "files": 1
-  },
-  {
-   "step": 8,
-   "ctx": "Client",
-   "out": "CHECK ui=FAIL panels=2 overlap=1[Main×CompanionChatter(100%)] offscreen=0[] textOverflow=0[] || CHECK props=PASS held=15 far=0 [] || CHECK joints=PASS rigs=95 reversed=0 [] || CHECK feet=PASS people=95 floating=4 [Villager@6.0,Villager@6.0,Villager@6.0,Villager@0.9] || CHECK error=FAIL Invalid type 'FilterType' for enum 'RaycastFilterType' || CHECK perf=FAIL fps=5 parts=4361 memMb=3525 residents=10 phone=false over=[fps,memory]\ntext"
-  },
-  {
-   "step": 9,
-   "ctx": "Client",
-   "out": "RESET ResetUI true reset 0\ntext"
-  },
-  {
-   "step": 10,
-   "ctx": "Client",
-   "out": "BATCH 2/3 pose-gallery\ntext"
-  },
-  {
-   "step": 12,
-   "ctx": "Client",
-   "out": "bound\ntext"
-  },
-  {
-   "step": 13,
-   "ctx": "Client",
-   "out": "BUILD london true nil\ntext"
-  },
-  {
-   "step": 15,
-   "ctx": "Client",
-   "out": "BUILD london true nil\ntext"
-  },
-  {
-   "step": 17,
-   "ctx": "Client",
-   "out": "GALLERY 엘리자베스\ntext"
-  },
-  {
-   "step": 18,
-   "ctx": "Client",
-   "out": "POSE bargain prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 19,
-   "capture": "pose_bargain",
-   "files": 1
-  },
-  {
-   "step": 20,
-   "ctx": "Client",
-   "out": "POSE bell prop=\ntext"
-  },
-  {
-   "step": 21,
-   "capture": "pose_bell",
-   "files": 1
-  },
-  {
-   "step": 22,
-   "ctx": "Client",
-   "out": "POSE bless prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 23,
-   "capture": "pose_bless",
-   "files": 1
-  },
-  {
-   "step": 24,
-   "ctx": "Client",
-   "out": "POSE carry prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 25,
-   "capture": "pose_carry",
-   "files": 1
-  },
-  {
-   "step": 26,
-   "ctx": "Client",
-   "out": "POSE carve prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 27,
-   "capture": "pose_carve",
-   "files": 1
-  },
-  {
-   "step": 28,
-   "ctx": "Client",
-   "out": "POSE chart prop=\ntext"
-  },
-  {
-   "step": 29,
-   "capture": "pose_chart",
-   "files": 1
-  },
-  {
-   "step": 30,
-   "ctx": "Client",
-   "out": "POSE check_compass prop=\ntext"
-  },
-  {
-   "step": 31,
-   "capture": "pose_check_compass",
-   "files": 1
-  },
-  {
-   "step": 32,
-   "ctx": "Client",
-   "out": "POSE cheer prop=\ntext"
-  },
-  {
-   "step": 33,
-   "capture": "pose_cheer",
-   "files": 1
-  },
-  {
-   "step": 34,
-   "ctx": "Client",
-   "out": "POSE clap prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 35,
-   "capture": "pose_clap",
-   "files": 1
-  },
-  {
-   "step": 36,
-   "ctx": "Client",
-   "out": "POSE count prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 37,
-   "capture": "pose_count",
-   "files": 1
-  },
-  {
-   "step": 38,
-   "ctx": "Client",
-   "out": "POSE dance prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 39,
-   "capture": "pose_dance",
-   "files": 1
-  },
-  {
-   "step": 40,
-   "ctx": "Client",
-   "out": "POSE drill prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 41,
-   "capture": "pose_drill",
-   "files": 1
-  },
-  {
-   "step": 42,
-   "ctx": "Client",
-   "out": "POSE drink prop=\ntext"
-  },
-  {
-   "step": 43,
-   "capture": "pose_drink",
-   "files": 1
-  },
-  {
-   "step": 44,
-   "ctx": "Client",
-   "out": "POSE feed prop=\ntext"
-  },
-  {
-   "step": 45,
-   "capture": "pose_feed",
-   "files": 1
-  },
-  {
-   "step": 46,
-   "ctx": "Client",
-   "out": "POSE fish prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 47,
-   "capture": "pose_fish",
-   "files": 1
-  },
-  {
-   "step": 48,
-   "ctx": "Client",
-   "out": "POSE fold prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 49,
-   "capture": "pose_fold",
-   "files": 1
-  },
-  {
-   "step": 50,
-   "ctx": "Client",
-   "out": "POSE forge prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 51,
-   "capture": "pose_forge",
-   "files": 1
-  },
-  {
-   "step": 52,
-   "ctx": "Client",
-   "out": "POSE gossip prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 53,
-   "capture": "pose_gossip",
-   "files": 1
-  },
-  {
-   "step": 54,
-   "ctx": "Client",
-   "out": "POSE guard prop=\ntext"
-  },
-  {
-   "step": 55,
-   "capture": "pose_guard",
-   "files": 1
-  },
-  {
-   "step": 56,
-   "ctx": "Client",
-   "out": "POSE guide prop=\ntext"
-  },
-  {
-   "step": 57,
-   "capture": "pose_guide",
-   "files": 1
-  },
-  {
-   "step": 58,
-   "ctx": "Client",
-   "out": "POSE hammer prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 59,
-   "capture": "pose_hammer",
-   "files": 1
-  },
-  {
-   "step": 60,
-   "ctx": "Client",
-   "out": "POSE harvest prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 61,
-   "capture": "pose_harvest",
-   "files": 1
-  },
-  {
-   "step": 62,
-   "ctx": "Client",
-   "out": "POSE haul_rope prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 63,
-   "capture": "pose_haul_rope",
-   "files": 1
-  },
-  {
-   "step": 64,
-   "ctx": "Client",
-   "out": "POSE hoe prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 65,
-   "capture": "pose_hoe",
-   "files": 1
-  },
-  {
-   "step": 66,
-   "ctx": "Client",
-   "out": "POSE inspect prop=\ntext"
-  },
-  {
-   "step": 67,
-   "capture": "pose_inspect",
-   "files": 1
-  },
-  {
-   "step": 68,
-   "ctx": "Client",
-   "out": "POSE knead prop=\ntext"
-  },
-  {
-   "step": 69,
-   "capture": "pose_knead",
-   "files": 1
-  },
-  {
-   "step": 70,
-   "ctx": "Client",
-   "out": "POSE kneel prop=\ntext"
-  },
-  {
-   "step": 71,
-   "capture": "pose_kneel",
-   "files": 1
-  },
-  {
-   "step": 72,
-   "ctx": "Client",
-   "out": "POSE knit prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 73,
-   "capture": "pose_knit",
-   "files": 1
-  },
-  {
-   "step": 74,
-   "ctx": "Client",
-   "out": "POSE knot prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 75,
-   "capture": "pose_knot",
-   "files": 1
-  },
-  {
-   "step": 76,
-   "ctx": "Client",
-   "out": "POSE lean prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 77,
-   "capture": "pose_lean",
-   "files": 1
-  },
-  {
-   "step": 78,
-   "ctx": "Client",
-   "out": "POSE ledger prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 79,
-   "capture": "pose_ledger",
-   "files": 1
-  },
-  {
-   "step": 80,
-   "ctx": "Client",
-   "out": "POSE lift prop=\ntext"
-  },
-  {
-   "step": 81,
-   "capture": "pose_lift",
-   "files": 1
-  },
-  {
-   "step": 82,
-   "ctx": "Client",
-   "out": "POSE listen prop=\ntext"
-  },
-  {
-   "step": 83,
-   "capture": "pose_listen",
-   "files": 1
-  },
-  {
-   "step": 84,
-   "ctx": "Client",
-   "out": "POSE lock_gate prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 85,
-   "capture": "pose_lock_gate",
-   "files": 1
-  },
-  {
-   "step": 86,
-   "ctx": "Client",
-   "out": "POSE look prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 87,
-   "capture": "pose_look",
-   "files": 1
-  },
-  {
-   "step": 88,
-   "ctx": "Client",
-   "out": "POSE measure prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 89,
-   "capture": "pose_measure",
-   "files": 1
-  },
-  {
-   "step": 90,
-   "ctx": "Client",
-   "out": "POSE mend_net prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 91,
-   "capture": "pose_mend_net",
-   "files": 1
-  },
-  {
-   "step": 92,
-   "ctx": "Client",
-   "out": "POSE milk prop=\ntext"
-  },
-  {
-   "step": 93,
-   "capture": "pose_milk",
-   "files": 1
-  },
-  {
-   "step": 94,
-   "ctx": "Client",
-   "out": "POSE net prop=\ntext"
-  },
-  {
-   "step": 95,
-   "capture": "pose_net",
-   "files": 1
-  },
-  {
-   "step": 96,
-   "ctx": "Client",
-   "out": "POSE nod prop=Relics/weapon-flintlock-musket@RightHand\ntext"
-  },
-  {
-   "step": 97,
-   "capture": "pose_nod",
-   "files": 1
-  },
-  {
-   "step": 98,
-   "ctx": "Client",
-   "out": "GALLERY done\ntext"
-  },
-  {
-   "step": 99,
-   "ctx": "Client",
-   "out": "CHECK props=PASS held=19 far=0 []\ntext"
-  },
-  {
-   "step": 100,
-   "ctx": "Client",
-   "out": "CHECK joints=PASS rigs=84 reversed=0 []\ntext"
-  },
-  {
-   "step": 101,
-   "ctx": "Client",
-   "out": "RESET ResetUI true reset 0\ntext"
-  },
-  {
-   "step": 102,
-   "ctx": "Client",
-   "out": "BATCH 3/3 model-audit\ntext"
-  },
-  {
-   "step": 104,
-   "ctx": "Client",
-   "out": "bound\ntext"
-  },
-  {
-   "step": 105,
-   "ctx": "Client",
-   "out": "MODELS error AssistantCommand:1: attempt to call a nil value\ntext"
-  },
-  {
-   "step": 106,
-   "ctx": "Client",
-   "out": "MODELS error AssistantCommand:1: attempt to call a nil value\ntext"
-  },
-  {
-   "step": 107,
-   "ctx": "Client",
-   "out": "MODELS error AssistantCommand:1: attempt to call a nil value\ntext"
-  },
-  {
-   "step": 108,
-   "ctx": "Client",
-   "out": "MODELS error AssistantCommand:1: attempt to call a nil value\ntext"
-  }
- ],
- "errors": [],
- "stepTimings": [
-  {
-   "step": 0,
-   "type": "luau",
-   "elapsedMs": 297
-  },
-  {
    "step": 1,
-   "type": "wait",
-   "elapsedMs": 35007
+   "capture": "c00_start",
+   "files": 1
   },
   {
    "step": 2,
-   "type": "luau",
-   "elapsedMs": 4076
+   "ctx": "Client",
+   "out": "QAAutoIntro on\ntext"
   },
   {
    "step": 3,
-   "type": "luau",
-   "elapsedMs": 9226
+   "ctx": "Client",
+   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
   },
   {
    "step": 4,
-   "type": "wait",
-   "elapsedMs": 3011
-  },
-  {
-   "step": 5,
-   "type": "luau",
-   "elapsedMs": 3044
+   "ctx": "Client",
+   "out": "MARE_TITLE_READY:TitleBackdrop:프랑스\ntext"
   },
   {
    "step": 6,
-   "type": "luau",
-   "elapsedMs": 2498
-  },
-  {
-   "step": 7,
-   "type": "capture",
-   "elapsedMs": 3526
+   "click": "title01",
+   "at": "922,84",
+   "out": "922,84 CLICK=프랑스\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 922,
+      "y": 84
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
   },
   {
    "step": 8,
+   "capture": "t01",
+   "files": 1
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "SCROLLED 상인 집안\ntext"
+  },
+  {
+   "step": 11,
+   "click": "title02",
+   "at": "585,132",
+   "out": "585,132 CLICK=상인 집안\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 585,
+      "y": 132
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 13,
+   "capture": "t02",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "SCROLLED ⚓ 출항하기\ntext"
+  },
+  {
+   "step": 16,
+   "click": "title03",
+   "at": "730,206",
+   "out": "730,206 CLICK=⚓ 출항하기\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 730,
+      "y": 206
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 18,
+   "capture": "intro_center_early",
+   "files": 1
+  },
+  {
+   "step": 20,
+   "capture": "intro_center_next",
+   "files": 1
+  },
+  {
+   "step": 22,
+   "capture": "intro_center_late",
+   "files": 1
+  },
+  {
+   "step": 24,
+   "capture": "t03",
+   "files": 1
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "INTRO_OK\ntext"
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "INTRO_CENTER_SIZE_UNIFIED_PASS stages=3 |길드 서기|대상 상인 카심|떠돌이 화가\ntext"
+  },
+  {
+   "step": 28,
+   "capture": "intro_done",
+   "files": 1
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "INTRO_RUNTIME_STATE_PASS_NO_DECK_POPUP\ntext"
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 현황 | 성장 | 999997749 | 돈 999,997,749 · 짐 19/19 | ← 최근 메뉴 | 선장 현황 | 조선소 | 동료 관리 | 동료 영입 | 연구\ntext"
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "tab harbor\ntext"
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:harbor\ntext"
+  },
+  {
+   "step": 34,
+   "capture": "tab_harbor",
+   "files": 1
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 항구 정보 | 교역 | 999997749 | 돈 999,997,749 · 짐 19/19 | ← 최근 메뉴 | 교역 | 거래소 | 항구 정보 | 항구 시설 지도 · 시설 선택 | 교역소\ntext"
+  },
+  {
+   "step": 36,
+   "ctx": "Client",
+   "out": "tab trade\ntext"
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:trade\ntext"
+  },
+  {
+   "step": 39,
+   "ctx": "Client",
+   "out": "TRADE_MENU_CONTEXT_PRICE_UI_PASS\ntext"
+  },
+  {
+   "step": 40,
+   "capture": "tab_trade",
+   "files": 1
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 | 교역 | 999997749 | ← 최근 메뉴 | 교역 | 거래소 | 항구 정보 | 돈 999,997,749 · 짐 19/19 | ← 성장 | 닫기\ntext"
+  },
+  {
+   "step": 42,
+   "click": "qa_tab_trade_to_harbor",
+   "at": "473,103",
+   "out": "473,103 CLICK=FACILITY_TAB_trade_TO_harbor\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 473,
+      "y": 103
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 44,
+   "ctx": "Client",
+   "out": "QA_REAL_TAB_CLICK_PASS:trade_TO_harbor\ntext"
+  },
+  {
+   "step": 45,
+   "capture": "qa_click_trade_to_harbor",
+   "files": 1
+  },
+  {
+   "step": 46,
+   "ctx": "Client",
+   "out": "tab route\ntext"
+  },
+  {
+   "step": 48,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:route\ntext"
+  },
+  {
+   "step": 49,
+   "capture": "tab_route",
+   "files": 1
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 | 항해 | 999997749 | 돈 999,997,749 · 짐 19/19 | ← 최근 메뉴 | 항해 | 해도 | 외교 | 역풍 · 역풍·무풍 · 지연 주의 | 바람 x0.85 · 맞바람이에요. 시간이 더 걸려요\n\ntext"
+  },
+  {
+   "step": 51,
+   "click": "qa_tab_route_to_map",
+   "at": "291,103",
+   "out": "291,103 CLICK=FACILITY_TAB_route_TO_map\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 291,
+      "y": 103
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 53,
+   "ctx": "Client",
+   "out": "QA_REAL_TAB_CLICK_PASS:route_TO_map\ntext"
+  },
+  {
+   "step": 54,
+   "capture": "qa_click_route_to_map",
+   "files": 1
+  },
+  {
+   "step": 55,
+   "ctx": "Client",
+   "out": "tab map\ntext"
+  },
+  {
+   "step": 57,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:map\ntext"
+  },
+  {
+   "step": 58,
+   "capture": "tab_map",
+   "files": 1
+  },
+  {
+   "step": 59,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 지도 | 항해 | 999997749 | 돈 999,997,749 · 짐 19/19 | ← 최근 메뉴 | 항해 | 해도 | 외교 | ◆ 항해 일지 | 오스만 제국 · 1517년 0일째 · 이스탄불 정박\ntext"
+  },
+  {
+   "step": 60,
+   "ctx": "Client",
+   "out": "tab yard\ntext"
+  },
+  {
+   "step": 62,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:yard\ntext"
+  },
+  {
+   "step": 63,
+   "capture": "tab_yard",
+   "files": 1
+  },
+  {
+   "step": 64,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 조선소 | 성장 | 999997749 | ← 최근 메뉴 | 선장 현황 | 조선소 | 동료 관리 | 동료 영입 | 연구 | 필요한 정비\ntext"
+  },
+  {
+   "step": 65,
+   "ctx": "Client",
+   "out": "tab quest\ntext"
+  },
+  {
+   "step": 67,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:quest\ntext"
+  },
+  {
+   "step": 68,
+   "capture": "tab_quest",
+   "files": 1
+  },
+  {
+   "step": 69,
+   "ctx": "Client",
+   "out": "TEXTS: 이스탄불 · 진행 일지 | 모험 | 999997749 | 돈 999,997,749 · 짐 19/19 | ← 최근 메뉴 | 의뢰 받기 | 진행 일지 | 지상 탐험 | 해적 사냥 | 함대전\ntext"
+  },
+  {
+   "step": 70,
+   "ctx": "Client",
+   "out": "tab explore\ntext"
+  },
+  {
+   "step": 72,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_RUNTIME_PASS:explore\ntext"
+  },
+  {
+   "step": 73,
+   "capture": "tab_explore",
+   "files": 1
+  }
+ ],
+ "errors": [
+  "step74:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:34: FACILITY_DOCK_COUNT=9 | text"
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 28000
+  },
+  {
+   "step": 1,
+   "type": "capture",
+   "elapsedMs": 2366
+  },
+  {
+   "step": 2,
    "type": "luau",
-   "elapsedMs": 3230
+   "elapsedMs": 331
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 316
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 317
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 413
+  },
+  {
+   "step": 6,
+   "type": "click_from_luau",
+   "elapsedMs": 1771
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 2009
+  },
+  {
+   "step": 8,
+   "type": "capture",
+   "elapsedMs": 2158
   },
   {
    "step": 9,
    "type": "luau",
-   "elapsedMs": 1761
+   "elapsedMs": 400
   },
   {
    "step": 10,
-   "type": "luau",
-   "elapsedMs": 807
+   "type": "wait",
+   "elapsedMs": 404
   },
   {
    "step": 11,
-   "type": "wait",
-   "elapsedMs": 3005
+   "type": "click_from_luau",
+   "elapsedMs": 1380
   },
   {
    "step": 12,
-   "type": "luau",
-   "elapsedMs": 869
+   "type": "wait",
+   "elapsedMs": 2001
   },
   {
    "step": 13,
-   "type": "luau",
-   "elapsedMs": 19636
+   "type": "capture",
+   "elapsedMs": 2956
   },
   {
    "step": 14,
-   "type": "wait",
-   "elapsedMs": 8006
+   "type": "luau",
+   "elapsedMs": 492
   },
   {
    "step": 15,
-   "type": "luau",
-   "elapsedMs": 15335
+   "type": "wait",
+   "elapsedMs": 405
   },
   {
    "step": 16,
-   "type": "wait",
-   "elapsedMs": 6004
+   "type": "click_from_luau",
+   "elapsedMs": 2061
   },
   {
    "step": 17,
-   "type": "luau",
-   "elapsedMs": 530
+   "type": "wait",
+   "elapsedMs": 1706
   },
   {
    "step": 18,
-   "type": "luau",
-   "elapsedMs": 1685
+   "type": "capture",
+   "elapsedMs": 2762
   },
   {
    "step": 19,
-   "type": "capture",
-   "elapsedMs": 2478
+   "type": "wait",
+   "elapsedMs": 1811
   },
   {
    "step": 20,
-   "type": "luau",
-   "elapsedMs": 2300
+   "type": "capture",
+   "elapsedMs": 3678
   },
   {
    "step": 21,
-   "type": "capture",
-   "elapsedMs": 2339
+   "type": "wait",
+   "elapsedMs": 1800
   },
   {
    "step": 22,
-   "type": "luau",
-   "elapsedMs": 1764
+   "type": "capture",
+   "elapsedMs": 4090
   },
   {
    "step": 23,
-   "type": "capture",
-   "elapsedMs": 1409
+   "type": "wait",
+   "elapsedMs": 3710
   },
   {
    "step": 24,
-   "type": "luau",
-   "elapsedMs": 2083
+   "type": "capture",
+   "elapsedMs": 3051
   },
   {
    "step": 25,
-   "type": "capture",
-   "elapsedMs": 1617
+   "type": "luau",
+   "elapsedMs": 3632
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 1678
+   "elapsedMs": 473
   },
   {
    "step": 27,
-   "type": "capture",
-   "elapsedMs": 1198
+   "type": "wait",
+   "elapsedMs": 2510
   },
   {
    "step": 28,
-   "type": "luau",
-   "elapsedMs": 1828
+   "type": "capture",
+   "elapsedMs": 2052
   },
   {
    "step": 29,
-   "type": "capture",
-   "elapsedMs": 1025
+   "type": "luau",
+   "elapsedMs": 1855
   },
   {
    "step": 30,
    "type": "luau",
-   "elapsedMs": 1787
+   "elapsedMs": 431
   },
   {
    "step": 31,
-   "type": "capture",
-   "elapsedMs": 929
+   "type": "luau",
+   "elapsedMs": 423
   },
   {
    "step": 32,
-   "type": "luau",
-   "elapsedMs": 1691
+   "type": "wait",
+   "elapsedMs": 2503
   },
   {
    "step": 33,
-   "type": "capture",
-   "elapsedMs": 1288
+   "type": "luau",
+   "elapsedMs": 409
   },
   {
    "step": 34,
-   "type": "luau",
-   "elapsedMs": 1720
+   "type": "capture",
+   "elapsedMs": 1293
   },
   {
    "step": 35,
-   "type": "capture",
-   "elapsedMs": 1041
+   "type": "luau",
+   "elapsedMs": 411
   },
   {
    "step": 36,
    "type": "luau",
-   "elapsedMs": 1676
+   "elapsedMs": 450
   },
   {
    "step": 37,
-   "type": "capture",
-   "elapsedMs": 1076
+   "type": "wait",
+   "elapsedMs": 2515
   },
   {
    "step": 38,
    "type": "luau",
-   "elapsedMs": 1671
+   "elapsedMs": 169
   },
   {
    "step": 39,
-   "type": "capture",
-   "elapsedMs": 1198
+   "type": "luau",
+   "elapsedMs": 433
   },
   {
    "step": 40,
-   "type": "luau",
-   "elapsedMs": 1743
+   "type": "capture",
+   "elapsedMs": 1688
   },
   {
    "step": 41,
-   "type": "capture",
-   "elapsedMs": 1202
+   "type": "luau",
+   "elapsedMs": 413
   },
   {
    "step": 42,
-   "type": "luau",
-   "elapsedMs": 1787
+   "type": "click_from_luau",
+   "elapsedMs": 1761
   },
   {
    "step": 43,
-   "type": "capture",
-   "elapsedMs": 838
+   "type": "wait",
+   "elapsedMs": 851
   },
   {
    "step": 44,
    "type": "luau",
-   "elapsedMs": 1782
+   "elapsedMs": 403
   },
   {
    "step": 45,
    "type": "capture",
-   "elapsedMs": 958
+   "elapsedMs": 1732
   },
   {
    "step": 46,
    "type": "luau",
-   "elapsedMs": 1685
+   "elapsedMs": 424
   },
   {
    "step": 47,
-   "type": "capture",
-   "elapsedMs": 946
+   "type": "wait",
+   "elapsedMs": 2509
   },
   {
    "step": 48,
    "type": "luau",
-   "elapsedMs": 1705
+   "elapsedMs": 362
   },
   {
    "step": 49,
    "type": "capture",
-   "elapsedMs": 989
+   "elapsedMs": 1766
   },
   {
    "step": 50,
    "type": "luau",
-   "elapsedMs": 1713
+   "elapsedMs": 457
   },
   {
    "step": 51,
-   "type": "capture",
-   "elapsedMs": 995
+   "type": "click_from_luau",
+   "elapsedMs": 1767
   },
   {
    "step": 52,
-   "type": "luau",
-   "elapsedMs": 1693
+   "type": "wait",
+   "elapsedMs": 853
   },
   {
    "step": 53,
-   "type": "capture",
-   "elapsedMs": 1008
+   "type": "luau",
+   "elapsedMs": 232
   },
   {
    "step": 54,
-   "type": "luau",
-   "elapsedMs": 1922
+   "type": "capture",
+   "elapsedMs": 1822
   },
   {
    "step": 55,
-   "type": "capture",
-   "elapsedMs": 1184
+   "type": "luau",
+   "elapsedMs": 436
   },
   {
    "step": 56,
-   "type": "luau",
-   "elapsedMs": 1805
+   "type": "wait",
+   "elapsedMs": 2513
   },
   {
    "step": 57,
-   "type": "capture",
-   "elapsedMs": 763
+   "type": "luau",
+   "elapsedMs": 243
   },
   {
    "step": 58,
-   "type": "luau",
-   "elapsedMs": 1828
+   "type": "capture",
+   "elapsedMs": 2162
   },
   {
    "step": 59,
-   "type": "capture",
-   "elapsedMs": 789
+   "type": "luau",
+   "elapsedMs": 1124
   },
   {
    "step": 60,
    "type": "luau",
-   "elapsedMs": 1753
+   "elapsedMs": 67
   },
   {
    "step": 61,
-   "type": "capture",
-   "elapsedMs": 783
+   "type": "wait",
+   "elapsedMs": 2506
   },
   {
    "step": 62,
    "type": "luau",
-   "elapsedMs": 1695
+   "elapsedMs": 450
   },
   {
    "step": 63,
    "type": "capture",
-   "elapsedMs": 1270
+   "elapsedMs": 3533
   },
   {
    "step": 64,
    "type": "luau",
-   "elapsedMs": 1795
+   "elapsedMs": 848
   },
   {
    "step": 65,
-   "type": "capture",
-   "elapsedMs": 1044
+   "type": "luau",
+   "elapsedMs": 1506
   },
   {
    "step": 66,
-   "type": "luau",
-   "elapsedMs": 1890
+   "type": "wait",
+   "elapsedMs": 2512
   },
   {
    "step": 67,
-   "type": "capture",
-   "elapsedMs": 1016
+   "type": "luau",
+   "elapsedMs": 975
   },
   {
    "step": 68,
-   "type": "luau",
-   "elapsedMs": 1850
+   "type": "capture",
+   "elapsedMs": 2188
   },
   {
    "step": 69,
-   "type": "capture",
-   "elapsedMs": 961
+   "type": "luau",
+   "elapsedMs": 2748
   },
   {
    "step": 70,
    "type": "luau",
-   "elapsedMs": 1740
+   "elapsedMs": 381
   },
   {
    "step": 71,
-   "type": "capture",
-   "elapsedMs": 961
+   "type": "wait",
+   "elapsedMs": 2500
   },
   {
    "step": 72,
    "type": "luau",
-   "elapsedMs": 1823
+   "elapsedMs": 249
   },
   {
    "step": 73,
    "type": "capture",
-   "elapsedMs": 897
+   "elapsedMs": 1089
   },
   {
    "step": 74,
    "type": "luau",
-   "elapsedMs": 1655
-  },
-  {
-   "step": 75,
-   "type": "capture",
-   "elapsedMs": 804
-  },
-  {
-   "step": 76,
-   "type": "luau",
-   "elapsedMs": 1900
-  },
-  {
-   "step": 77,
-   "type": "capture",
-   "elapsedMs": 928
-  },
-  {
-   "step": 78,
-   "type": "luau",
-   "elapsedMs": 1761
-  },
-  {
-   "step": 79,
-   "type": "capture",
-   "elapsedMs": 774
-  },
-  {
-   "step": 80,
-   "type": "luau",
-   "elapsedMs": 1796
-  },
-  {
-   "step": 81,
-   "type": "capture",
-   "elapsedMs": 922
-  },
-  {
-   "step": 82,
-   "type": "luau",
-   "elapsedMs": 1911
-  },
-  {
-   "step": 83,
-   "type": "capture",
-   "elapsedMs": 904
-  },
-  {
-   "step": 84,
-   "type": "luau",
-   "elapsedMs": 1777
-  },
-  {
-   "step": 85,
-   "type": "capture",
-   "elapsedMs": 1281
-  },
-  {
-   "step": 86,
-   "type": "luau",
-   "elapsedMs": 1831
-  },
-  {
-   "step": 87,
-   "type": "capture",
-   "elapsedMs": 1240
-  },
-  {
-   "step": 88,
-   "type": "luau",
-   "elapsedMs": 1691
-  },
-  {
-   "step": 89,
-   "type": "capture",
-   "elapsedMs": 1130
-  },
-  {
-   "step": 90,
-   "type": "luau",
-   "elapsedMs": 1722
-  },
-  {
-   "step": 91,
-   "type": "capture",
-   "elapsedMs": 1169
-  },
-  {
-   "step": 92,
-   "type": "luau",
-   "elapsedMs": 1940
-  },
-  {
-   "step": 93,
-   "type": "capture",
-   "elapsedMs": 1116
-  },
-  {
-   "step": 94,
-   "type": "luau",
-   "elapsedMs": 1667
-  },
-  {
-   "step": 95,
-   "type": "capture",
-   "elapsedMs": 973
-  },
-  {
-   "step": 96,
-   "type": "luau",
-   "elapsedMs": 1868
-  },
-  {
-   "step": 97,
-   "type": "capture",
-   "elapsedMs": 924
-  },
-  {
-   "step": 98,
-   "type": "luau",
-   "elapsedMs": 190
-  },
-  {
-   "step": 99,
-   "type": "luau",
-   "elapsedMs": 217
-  },
-  {
-   "step": 100,
-   "type": "luau",
-   "elapsedMs": 201
-  },
-  {
-   "step": 101,
-   "type": "luau",
-   "elapsedMs": 1394
-  },
-  {
-   "step": 102,
-   "type": "luau",
-   "elapsedMs": 199
-  },
-  {
-   "step": 103,
-   "type": "wait",
-   "elapsedMs": 3004
-  },
-  {
-   "step": 104,
-   "type": "luau",
-   "elapsedMs": 91
-  },
-  {
-   "step": 105,
-   "type": "luau",
-   "elapsedMs": 189
-  },
-  {
-   "step": 106,
-   "type": "luau",
-   "elapsedMs": 308
-  },
-  {
-   "step": 107,
-   "type": "luau",
-   "elapsedMs": 190
-  },
-  {
-   "step": 108,
-   "type": "luau",
-   "elapsedMs": 194
+   "elapsedMs": 965
   }
  ],
  "consoleCapture": {
   "captured": true,
-  "contexts": [
-   "Client",
-   "Server"
-  ],
   "errorCount": 0,
-  "warningCount": 12,
+  "warningCount": 0,
   "errors": []
  },
  "summary": {
-  "plannedSteps": 109,
-  "completedSteps": 109,
-  "plannedClicks": 0,
-  "successfulClicks": 0,
+  "plannedSteps": 1000,
+  "completedSteps": 75,
+  "plannedClicks": 12,
+  "successfulClicks": 5,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 41,
-  "capturedFrames": 41,
-  "abortedEarly": false
+  "plannedFrames": 70,
+  "capturedFrames": 17,
+  "abortedEarly": true
+ },
+ "visualSamples": [
+  {
+   "name": "c00_start",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 251371,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t01",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 250841,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "프랑스"
+  },
+  {
+   "name": "t02",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 195508,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "상인 집안"
+  },
+  {
+   "name": "intro_center_early",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 207221,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "⚓ 출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_center_next",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 147159,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "⚓ 출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_center_late",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 109229,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "⚓ 출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t03",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 146436,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "⚓ 출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 2.029754161834717,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "intro_done",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 147152,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "⚓ 출항하기",
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": true,
+    "brightness": 2.0356438159942627,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "tab_harbor",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 129600,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "⚓ 출항하기"
+  },
+  {
+   "name": "tab_trade",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 156691,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "⚓ 출항하기"
+  },
+  {
+   "name": "qa_click_trade_to_harbor",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 129869,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_trade_TO_harbor"
+  },
+  {
+   "name": "tab_route",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 163822,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_trade_TO_harbor"
+  },
+  {
+   "name": "qa_click_route_to_map",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 144116,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_route_TO_map"
+  },
+  {
+   "name": "tab_map",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 144041,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_route_TO_map"
+  },
+  {
+   "name": "tab_yard",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 170147,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_route_TO_map"
+  },
+  {
+   "name": "tab_quest",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 190076,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_route_TO_map"
+  },
+  {
+   "name": "tab_explore",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 144178,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_route_TO_map"
+  }
+ ],
+ "abortDiagnostics": {
+  "step": 74,
+  "type": "luau",
+  "elapsedMs": 585,
+  "context": "Client",
+  "lastScreenshot": "tab_explore",
+  "lastClick": "qa_tab_route_to_map",
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  }
+ },
+ "visualEvidence": {
+  "framesChecked": 17,
+  "framesWithInvalidSize": 0,
+  "voyageSceneObserved": false,
+  "departureObserved": false,
+  "voyageDiagnostics": [],
+  "graphicalQuality": "REVIEW_CAPTURED_FRAMES"
  }
 }
