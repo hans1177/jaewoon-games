@@ -11,9 +11,10 @@ test('메뉴 5묶음·하단 5버튼·건물 이름 보존', () => {
   const groups = game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
   assert.equal([...groups.matchAll(/\{ name = "/g)].length, 5);
   const all = [...groups.matchAll(/"([a-z]+)"/g)].map(m => m[1]);
-  for (const t of ['board','quest','route','trade','market','status','harbor','crew','recruit','scholar','yard','codex','tech','map','diplomacy','explore','battle','gwent','war']) assert.ok(all.includes(t), t);
-  assert.equal(all.length, 19);
-  assert.equal(new Set(all).size, 19);
+  for (const t of ['board','quest','route','trade','market','status','harbor','crew','scholar','yard','codex','tech','map','diplomacy','explore','battle','gwent','war']) assert.ok(all.includes(t), t);
+  assert.equal(all.length, 18);
+  assert.equal(new Set(all).size, 18);
+  assert.ok(!all.includes('recruit'));
   assert.ok(!all.includes('encyclopedia'));
   assert.match(game, /H\.FACILITY_GROUPS = \{/);
   assert.match(game, /H\.pageDetails\.Text = p\.portName/);
@@ -231,7 +232,7 @@ test('항해·연구 선택과 상세를 분리하고 실제 서버 행동을 �
 });
 
 test('항구·선장·동료·탐험 기능별 장부와 실제 상태 연결', () => {
-  const harbor = game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.recruit()')[0];
+  const harbor = game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.crew()')[0];
   const crew = game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
   const captain = game.split('function RENDERERS.status()')[1].split('function intelName')[0];
   const explore = game.split('function RENDERERS.explore()')[1].split('-- 학자 방문')[0];
@@ -651,7 +652,7 @@ test('의뢰 일지 기본 다섯 기능과 입문 조건부 탭은 폭에 맞�
 
 
 test('항구 기능 탭은 현재 메뉴에 집중하고 은행은 서버와 같은 현재 잔액 기준 예상액을 보여 준다', () => {
-  const harbor = game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.recruit()')[0];
+  const harbor = game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.crew()')[0];
   assert.ok(harbor.includes('local cellHeight = if overview then 90 else 60'));
   assert.ok(harbor.includes('rows * cellHeight + (rows - 1) * 4'));
   assert.ok(harbor.includes('metric.Visible = overview'));
@@ -1374,4 +1375,17 @@ test('지식 카드와 백과는 한 도감 탭에서 양방향 이동하고 이
  assert.ok(dex.includes('지식 카드 목록으로')&&dex.includes('codexField = nil'));
  assert.ok(dex.includes('RENDERERS.encyclopedia()')&&dex.includes('H.renderCodexField()')&&dex.includes('renderCodexOverview()'));
  assert.ok(game.includes('openTab("encyclopedia")')&&game.includes('H.encyclopediaBookmarkId = cx.bookmarkId'));
+});
+
+
+test('동료는 단일 관리 탭에서 명단·직책·영입을 전환하고 서버 행동을 보존한다',()=>{
+ const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
+ assert.ok(groups.includes('tabs = { "status", "yard", "crew", "tech" }'));
+ assert.ok(!game.includes('function RENDERERS.recruit()'));
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ assert.ok(open.includes('elseif tabId == "recruit" then\n\t\ttabId = "crew"\n\t\tsectionPage = "recruit"'));
+ assert.ok(open.includes('H.crewPage = sectionPage\n\t\tH.crewDetailId = nil'));
+ const crew=game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
+ for(const key of ['CrewSectionIndex','CrewFullBodyCard','CrewStandingPassive','CrewNavalPassive','table.sort(members','recruitable += 1','page = "roster"; H.crewPage = page','call("Talk"','call("TalkChoice"','call("Dismiss"','call("Recruit"','H.openCabin()']) assert.ok(crew.includes(key),key);
+ assert.ok(game.includes('local giver = if currentTab == "crew" and H.crewPage == "recruit" then "recruit" else currentTab'));
 });

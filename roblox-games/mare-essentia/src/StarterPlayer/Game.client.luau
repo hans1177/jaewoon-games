@@ -231,14 +231,14 @@ local TABS = {
 }
 
 -- 시설별 창: 건물에 들어가면 그 시설의 탭만 열린다
--- [메뉴 5묶음 · 2026-11-28 오너 지시: 직관·편의 완전 재배치] 기존 기능 20개를 19개 노출 탭과 5묶음으로 모은다. 지식 카드·백과는 같은 도감에서 전환한다.
+-- [메뉴 5묶음 · 2026-11-28 오너 지시: 직관·편의 완전 재배치] 기존 기능 20개를 18개 노출 탭과 5묶음으로 모은다. 지식 카드·백과 및 동료 관리·영입은 각각 통합한다.
 -- 하단 버튼 5개(항해·교역·모험·성장·기록)로 어디서든 열고, 3D 건물에 들어가면 그 건물 탭이 먼저 열린다.
 -- 같은 묶음 안의 탭은 위쪽 가로 탭으로 바로 옮겨 다닌다. 저장·서버 동작은 그대로.
 local GROUPS = {
 	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "map", "diplomacy" } },
 	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
 	{ name = "모험", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "board", "quest", "explore", "battle", "war", "gwent" } },
-	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "recruit", "tech" } },
+	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "tech" } },
 	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "scholar", "codex" } },
 }
 -- 건물(시설) 단위 이름·담당자·초상은 예전 시설표를 그대로 쓴다.
@@ -259,7 +259,8 @@ function H.facilityOf(tabId)
 	return H.FACILITY_GROUPS[1]
 end
 local function groupOf(tabId)
-	if tabId == "encyclopedia" then tabId = "codex" end
+	if tabId == "encyclopedia" then tabId = "codex"
+	elseif tabId == "recruit" then tabId = "crew" end
 	for _, g in GROUPS do
 		if table.find(g.tabs, tabId) then
 			return g
@@ -7364,89 +7365,17 @@ function RENDERERS.harbor()
 end
 
 -- 주점 '동료' 탭: 영입할 수 있는 동료를 위에 모아 표시한다
-function RENDERERS.recruit()
-	local list = {}
-	local open = 0
-	for _, c in view.companions.list do
-		if c.role then
-			table.insert(list, c)
-			if not c.joined and c.blocked == nil then open += 1 end
-		end
-	end
-	-- 영입 가능 → 영입 불가 → 이미 합류 순서
-	local function rank(c)
-		if c.joined then return 3 end
-		if c.blocked == nil then return 1 end
-		return 2
-	end
-	table.sort(list, function(a, b)
-		if rank(a) ~= rank(b) then return rank(a) < rank(b) end
-		return a.fee < b.fee
-	end)
-	local joined = 0
-	for _, c in view.companions.list do if c.joined then joined += 1 end end
-	H.statStrip({
-		{ "영입 가능", tostring(open) .. "명", tone = "good" },
-		{ "승선 동료", tostring(joined) .. "명", tone = "key" },
-		{ "배치 가능", tostring(math.max(0, (view.companions.max or 0) - joined)) .. "자리", tone = "key" },
-		{ "보유 코인", H.commas(view.player.coins), tone = "key" },
-	})
-	local selected = nil
-	for _, c in list do if c.id == H.recruitDetailId then selected = c; break end end
-	if not selected then H.recruitDetailId = nil end
-	if selected then
-		add(function()
-			return mkButton(content, "동료 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
-				H.recruitDetailId = nil; render()
-			end, true)
-		end)
-	end
-	add(function() return mkHeader(content, if selected then "동료 상세" else "주점 동료") end)
-	if #list == 0 then
-		add(function() return mkLabel(content, "이 항구의 주점에는 영입할 동료가 없어요.", 14, COLORS.muted, true) end)
-	end
-	add(function()
-		local tiles = {}
-		for _, c in (if selected then { selected } else list) do
-			local sub = if c.joined then string.format("합류 중 · 호감도 %d", c.affinity)
-				else string.format("영입 %d코인 · 호감도 %d", c.fee, c.affinity)
-			local desc = if c.blocked and not c.joined then c.blocked else c.summary
-			local scholarId = string.match(c.id, "^c_(.+)$")
-			local portrait = COMPANION_PORTRAIT[c.id]
-			local tile: any = { title = string.format("[%s] %s", c.role, c.name), sub = sub, desc = if selected then desc else nil, icon = "status", affinity = c.affinity, selected = selected ~= nil }
-			if portrait then
-				tile.portrait = { atlas = portrait.atlas, offset = portrait.offset }
-			elseif scholarId and SCHOLAR_SKETCH and AssetIds["Portraits/scholar_" .. scholarId] then
-				tile.portrait = { atlas = "scholar_" .. scholarId }
-			elseif COMPANION_MODEL[c.id] then
-				tile.kind, tile.icon = "People", COMPANION_MODEL[c.id]
-			end
-			if not selected then
-				tile.btn, tile.color = "상세", COLORS.leather
-				tile.onClick = function() H.recruitDetailId = c.id; render() end
-			elseif c.joined then
-				tile.btn, tile.color = "대화", COLORS.blue
-				tile.onClick = function() call("Talk", { companionId = c.id }) end
-				tile.btn2 = { text = "작별", color = COLORS.red, onClick = function() call("Dismiss", { companionId = c.id }) end }
-			else
-				tile.btn, tile.color, tile.enabled = "영입", COLORS.green, c.blocked == nil
-				tile.onClick = function() call("Recruit", { companionId = c.id }) end
-			end
-			table.insert(tiles, tile)
-		end
-		return H.tileGrid(tiles, content, 190, 210, not selected)
-	end)
-end
-
 function RENDERERS.crew()
 	-- [동료 배치 현황] 기존 선장실 배치 데이터를 그대로 요약한다.
-	local joined, filled, matched = 0, 0, 0
+	local joined, filled, matched, recruitable = 0, 0, 0, 0
 	local currentSeats, supportOrder = {}, {}
 	local jobs = require(Shared:WaitForChild("JobSkills"))
 	for _, c in (view.companions.list or {}) do
 		if c.joined then
 			joined += 1
 			if joined <= 2 then supportOrder[c.id] = joined end
+		elseif c.blocked == nil then
+			recruitable += 1
 		end
 	end
 	for _, st in (view.companions.stations or {}) do
@@ -7456,13 +7385,27 @@ function RENDERERS.crew()
 			if st.matched then matched += 1 end
 		end
 	end
+	local page = H.crewPage or "roster"
+	-- 영입 직후 같은 상세를 유지하며 합류 목록으로 이동한다.
+	if page == "recruit" and H.crewDetailId then
+		for _, c in view.companions.list do
+			if c.id == H.crewDetailId and c.joined then page = "roster"; H.crewPage = page; break end
+		end
+	end
+	if page == "station" then
 	H.statStrip({
 		{ "직책 배치", tostring(filled) .. "/" .. tostring(#(view.companions.stations or {})), tone = "good" },
 		{ "미배치", tostring(math.max(0, joined - filled)) .. "명", tone = if joined > filled then "bad" else "good" },
 		{ "빈 직책", tostring(#(view.companions.stations or {}) - filled) .. "곳", tone = "key" },
 		{ "적합 배치", tostring(matched) .. "/" .. tostring(filled), tone = if matched == filled then "good" else "key" },
 	})
-	local page = H.crewPage or "roster"
+	else
+		H.statStrip({
+			{ "승선 정원", tostring(joined) .. "/" .. tostring(view.companions.max or 0), tone = "key" },
+			{ "남은 자리", tostring(math.max(0, (view.companions.max or 0) - joined)) .. "곳", tone = if joined >= (view.companions.max or 0) then "bad" else "good" },
+			{ "영입 가능", tostring(recruitable) .. "명", tone = "good" },
+		})
+	end
 	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "CrewSectionIndex"
@@ -7473,7 +7416,7 @@ function RENDERERS.crew()
 		grid.CellSize = UDim2.new(1/3, -3, 0, 90)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
-		local metrics = { tostring(joined) .. "명 합류", tostring(filled) .. "/" .. tostring(#(view.companions.stations or {})) .. " 배치", "영입 후보" }
+		local metrics = { tostring(joined) .. "명 합류", tostring(filled) .. "/" .. tostring(#(view.companions.stations or {})) .. " 배치", tostring(recruitable) .. "명 가능" }
 		for i, item in {{ "동료 명단", "roster", "crew" }, { "직책 배치", "station", "route" }, { "동료 영입", "recruit", "recruit" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 90), function()
 				H.crewPage = item[2]
@@ -7600,9 +7543,11 @@ function RENDERERS.crew()
 	end
 	if page == "station" then return end
 	local selected = nil
-	for _, c in view.companions.list do if c.id == H.crewDetailId then selected = c; break end end
+	for _, c in view.companions.list do
+		if c.id == H.crewDetailId and ((page == "roster" and c.joined) or (page == "recruit" and not c.joined)) then selected = c; break end
+	end
 	if not selected then H.crewDetailId = nil end
-	add(function() return mkHeader(content, if selected then "동료 상세" else "동료") end)
+	add(function() return mkHeader(content, if selected then "동료 상세" elseif page == "recruit" then "영입 후보" else "승선 동료") end)
 	if selected then
 		add(function()
 			return mkButton(content, "동료 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
@@ -7726,11 +7671,24 @@ function RENDERERS.crew()
 	end
 	add(function()
 		local tiles = {}
-		for _, c in (if selected then { selected } else view.companions.list) do
-			if not selected and ((page == "recruit" and c.joined) or (page == "roster" and not c.joined)) then continue end
+		local members = {}
+		for _, c in view.companions.list do
+			if (page == "recruit" and not c.joined) or (page == "roster" and c.joined) then table.insert(members, c) end
+		end
+		if page == "recruit" then
+			table.sort(members, function(a, b)
+				if (a.blocked == nil) ~= (b.blocked == nil) then return a.blocked == nil end
+				if a.fee ~= b.fee then return a.fee < b.fee end
+				return a.id < b.id
+			end)
+		end
+		if not selected and #members == 0 then
+			return mkLabel(content, if page == "recruit" then "현재 영입할 동료가 없어요." else "승선 동료가 없어요. 동료 영입에서 찾아봐요.", 17, COLORS.muted, true)
+		end
+		for _, c in (if selected then { selected } else members) do
 			local tier = ({ "낯선 사이", "믿는 사이", "오랜 벗" })[c.tier]
 			local tile: any = {
-				title = c.name .. (if c.joined then " (합류)" else ""),
+				title = c.name .. (if c.joined then " (합류)" elseif c.role then " · " .. c.role else ""),
 				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치") else (if c.blocked then "영입 조건 잠김" else "영입 가능") .. " · " .. H.commas(c.fee) .. "코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
 				desc = if selected then (if c.blocked and not c.joined then c.blocked .. "\n" else "") .. c.summary else nil,
 				icon = "status", affinity = c.affinity, selected = selected ~= nil,
@@ -21522,7 +21480,7 @@ function render()
 		if not mainInner:FindFirstChild("FacilityDetail") then H.yardHall() end
 	else
 		-- [신임 선장 입문 의뢰] 해당 담당자의 실제 수락/진행 버튼만 기존 시설 본문에 표시한다.
-		local giver = currentTab
+		local giver = if currentTab == "crew" and H.crewPage == "recruit" then "recruit" else currentTab
 		local hasPalace = table.find(view.facilities or {}, "palace") ~= nil
 		if currentTab == "harbor" and hasPalace then giver = "diplomacy"
 		elseif currentTab == "diplomacy" and hasPalace then giver = nil end
@@ -22171,6 +22129,9 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	if tabId == "encyclopedia" then
 		tabId = "codex"
 		sectionPage = "book"
+	elseif tabId == "recruit" then
+		tabId = "crew"
+		sectionPage = "recruit"
 	end
 	-- [같은 메뉴 재진입] 이미 열린 탭이면 장부·버튼·원화를 불필요하게 다시 만들지 않는다.
 	-- 숨겨진 창 재개방·지도 페이지 변경·건물 방문·백과 연결은 기존 흐름으로 연다.
@@ -22203,6 +22164,10 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
 	elseif tabId == "battle" and sectionPage == "skills" then H.battleMenuPage = "skills"
 	elseif tabId == "harbor" and sectionPage == "finance" then H.harborPage = "finance"
+	elseif tabId == "crew" and (sectionPage == "recruit" or sectionPage == "roster" or sectionPage == "station") then
+		H.crewPage = sectionPage
+		H.crewDetailId = nil
+		content.CanvasPosition = Vector2.zero
 	elseif tabId == "codex" and sectionPage == "book" then
 		codexField = "book"
 		content.CanvasPosition = Vector2.zero
