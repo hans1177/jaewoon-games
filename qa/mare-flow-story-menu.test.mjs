@@ -11,9 +11,10 @@ test('메뉴 5묶음·하단 5버튼·건물 이름 보존', () => {
   const groups = game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
   assert.equal([...groups.matchAll(/\{ name = "/g)].length, 5);
   const all = [...groups.matchAll(/"([a-z]+)"/g)].map(m => m[1]);
-  for (const t of ['quest','route','trade','market','status','harbor','crew','scholar','yard','codex','tech','map','diplomacy','explore','battle','gwent','war']) assert.ok(all.includes(t), t);
-  assert.equal(all.length, 17);
-  assert.equal(new Set(all).size, 17);
+  for (const t of ['quest','route','trade','market','status','harbor','crew','scholar','yard','codex','tech','diplomacy','explore','battle','gwent','war']) assert.ok(all.includes(t), t);
+  assert.equal(all.length, 16);
+  assert.equal(new Set(all).size, 16);
+  assert.ok(!all.includes('map'));
   assert.ok(!all.includes('board'));
   assert.ok(!all.includes('recruit'));
   assert.ok(!all.includes('encyclopedia'));
@@ -1404,4 +1405,16 @@ test('의뢰 일지는 주점과 진행·완료를 한 탭으로 연결하고 �
  assert.ok(quest.includes('fill.Size = UDim2.fromScale(math.clamp(done / total, 0, 1), 1)'));
  for(const action of ['TurnIn','StoryChoose','WarStart','WarNext']) assert.ok(quest.includes('call("'+action+'"'),action);
  assert.ok(game.includes('if currentTab == "quest" and H.questSection == "tavern" then giver = "board" end'));
+});
+
+
+test('항해 장부는 항로·해도·기록을 단일 탭에서 전환하고 출항을 보존한다',()=>{
+ const route=game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
+ const map=game.split('function RENDERERS.map()')[1].split('H.TAB_ICON =')[0];
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ for(const key of ['RouteSectionIndex','RENDERERS.map(); return','nav.Size.Y.Offset','navResize:Disconnect()','confirmSail(selected)']) assert.ok(route.includes(key),key);
+ assert.ok(open.includes('elseif tabId == "map" then\n\t\ttabId = "route"\n\t\tmapPage = mapPage or "chart"'));
+ assert.ok(map.includes('H.routeDetailId = r.id; openTab("route")'));
+ assert.ok(map.includes('confirmSail(r)'));
+ for(const width of [120,160,220,280,320,375,568,832]) {const cols=Math.max(1,Math.min(3,Math.floor((width+4)/88)));assert.ok((width-4*(cols-1))/cols>=44);assert.ok(Math.ceil(3/cols)*52-4>=48);}
 });

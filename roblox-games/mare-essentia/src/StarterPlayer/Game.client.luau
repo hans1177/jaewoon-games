@@ -231,11 +231,11 @@ local TABS = {
 }
 
 -- 시설별 창: 건물에 들어가면 그 시설의 탭만 열린다
--- [메뉴 5묶음 · 2026-11-28 오너 지시: 직관·편의 완전 재배치] 기존 기능 20개를 17개 노출 탭과 5묶음으로 모은다. 도감·동료·의뢰 일지는 중복 탭을 통합한다.
+-- [메뉴 5묶음 · 2026-11-28 오너 지시: 직관·편의 완전 재배치] 기존 기능 20개를 16개 노출 탭과 5묶음으로 모은다. 도감·동료·의뢰·항해는 중복 탭을 통합한다.
 -- 하단 버튼 5개(항해·교역·모험·성장·기록)로 어디서든 열고, 3D 건물에 들어가면 그 건물 탭이 먼저 열린다.
 -- 같은 묶음 안의 탭은 위쪽 가로 탭으로 바로 옮겨 다닌다. 저장·서버 동작은 그대로.
 local GROUPS = {
-	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "map", "diplomacy" } },
+	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "diplomacy" } },
 	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
 	{ name = "모험", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "quest", "explore", "battle", "war", "gwent" } },
 	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "tech" } },
@@ -261,7 +261,8 @@ end
 local function groupOf(tabId)
 	if tabId == "encyclopedia" then tabId = "codex"
 	elseif tabId == "recruit" then tabId = "crew"
-	elseif tabId == "board" then tabId = "quest" end
+	elseif tabId == "board" then tabId = "quest"
+	elseif tabId == "map" then tabId = "route" end
 	for _, g in GROUPS do
 		if table.find(g.tabs, tabId) then
 			return g
@@ -9591,6 +9592,39 @@ function RENDERERS.market()
 end
 
 function RENDERERS.route()
+	-- 항로·해도·기록을 동일 항해 장부에서 전환한다.
+	local page = H.mapPage or "routes"
+	local nav = add(function()
+		local bar = Instance.new("Frame")
+		bar.Name = "RouteSectionIndex"
+		bar.Size = UDim2.new(1, -6, 0, 48)
+		bar.BackgroundTransparency = 1
+		local grid = Instance.new("UIGridLayout")
+		grid.CellSize = UDim2.new(1/3, -3, 0, 48)
+		grid.CellPadding = UDim2.fromOffset(4, 4)
+		grid.SortOrder = Enum.SortOrder.LayoutOrder
+		grid.Parent = bar
+		for i, spec in {{ "항로", "routes" }, { "해도", "chart" }, { "항해 기록", "journal" }} do
+			local button = mkButton(bar, spec[1], if page == spec[2] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
+				if spec[2] == "routes" then openTab("route") else openTab("map", spec[2]) end
+			end, true)
+			button.LayoutOrder = i
+			button.TextSize = 16
+			button.TextWrapped = true
+			button:SetAttribute("SelectedSection", page == spec[2])
+		end
+		local function fitRouteSections()
+			if bar.AbsoluteSize.X <= 0 then return end
+			local cols = math.clamp(math.floor((bar.AbsoluteSize.X + 4) / 88), 1, 3)
+			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 48)
+			local height = math.ceil(3 / cols) * 52 - 4
+			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
+		end
+		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitRouteSections)
+		fitRouteSections()
+		return bar
+	end)
+	if page ~= "routes" then RENDERERS.map(); return end
 	local ship = view.ship
 	local selected
 	for _, r in view.routes do
@@ -9605,7 +9639,7 @@ function RENDERERS.route()
 		local frame = Instance.new("Frame")
 		frame.Name = "RouteWorkspace"
 		frame.BackgroundTransparency = 1
-		frame.Size = UDim2.new(1, -6, 0, math.max(180, content.AbsoluteSize.Y - 8))
+		frame.Size = UDim2.new(1, -6, 0, math.max(180, content.AbsoluteSize.Y - nav.Size.Y.Offset - 13))
 		return frame
 	end)
 	local list = Instance.new("ScrollingFrame")
@@ -9670,10 +9704,12 @@ function RENDERERS.route()
 			back.Size = UDim2.fromScale(1, 1)
 		end
 	end
-	local resize = content:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		root.Size = UDim2.new(1, -6, 0, math.max(180, content.AbsoluteSize.Y - 8))
-	end)
-	root.Destroying:Connect(function() resize:Disconnect() end)
+	local function resizeWorkspace()
+		root.Size = UDim2.new(1, -6, 0, math.max(180, content.AbsoluteSize.Y - nav.Size.Y.Offset - 13))
+	end
+	local resize = content:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeWorkspace)
+	local navResize = nav:GetPropertyChangedSignal("Size"):Connect(resizeWorkspace)
+	root.Destroying:Connect(function() resize:Disconnect(); navResize:Disconnect() end)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutWorkspace)
 
 	-- 현재 날씨와 예보는 목록 위에서 출항 전에 확인한다.
@@ -9944,14 +9980,14 @@ function H.counselRows(n)
 			else
 				adviceText = "새 배와 현재 기함의 다섯 성능을 비교해. 교체하면 기존 개조는 초기화돼."
 			end
-		elseif currentTab == "route" then
+		elseif currentTab == "route" and not H.mapPage then
 			local missing = nil
 			for _, r in (view.routes or {}) do
 				if not r.locked and (r.supplies > view.ship.supplies or (r.coal or 0) > (view.ship.coal or 0)) then missing = r; break end
 			end
 			adviceText = if missing then missing.name .. " 항로는 보급품·석탄이 모자라. 출항 전 준비량을 확인해."
 				else "항로별 항해일과 보급 필요량·의뢰 목적지를 비교하고 지도를 확인해."
-		elseif currentTab == "map" then
+		elseif currentTab == "route" and H.mapPage then
 			adviceText = "항구를 누르면 거리·항해일·보급량이 보여. 금색=현재, 주황=의뢰, 초록=조선소야."
 		elseif currentTab == "battle" then
 			adviceText = if view.ship.hull < view.ship.maxHull * 0.5 then "기함 내구도가 절반 이하여서 위험해. 수리 후 자동스킬을 확인해."
@@ -19201,14 +19237,7 @@ function RENDERERS.map()
 				add(function() return mkLabel(content, string.format("%d년 %s — %s", r.year, r.title, r.choice), 12, COLORS.muted, false) end)
 			end
 		end
-		if H.mapPage == "journal" then
-			add(function()
-				return mkButton(content, "항해 지도 펼치기", COLORS.blue, UDim2.new(1, -6, 0, 44), function()
-					openTab("map", "chart")
-				end)
-			end)
-			return
-		end
+		if H.mapPage == "journal" then return end
 	end
 	add(function() return mkHeader(content, "항해 지도") end)
 	-- 한 번에 현재 보고 있는 지도 한 장만 화면에 붙인다.
@@ -19469,7 +19498,7 @@ function RENDERERS.map()
 			}, 56)
 		end)
 		add(function()
-			return mkButton(content, "전체 항로 목록", COLORS.blue, UDim2.new(1, -6, 0, 48), function() openTab("route") end, true)
+			return mkLabel(content, "항구를 선택하면 항로 상세에서 출항 준비를 확인할 수 있어요.", 16, INK_SOFT, false)
 		end)
 	end
 	local function addSelectedRoute()
@@ -19479,7 +19508,7 @@ function RENDERERS.map()
 					add(function()
 						if r.locked then
 							return mkRow(content, r.name, string.format("%s · 🔒 %s", r.region, r.locked), {
-								{ text = "잠김", color = COLORS.grey, onClick = function() message = r.region .. " 해역은 " .. r.locked; messageOk = false; render() end },
+								{ text = "항로 상세", color = COLORS.grey, onClick = function() H.routeDetailId = r.id; openTab("route") end },
 							}, 56)
 						end
 						local supplyLeft = view.ship.supplies - r.supplies
@@ -19492,7 +19521,8 @@ function RENDERERS.map()
 						end
 						return mkRow(content, r.name .. (if r.quest then " 📜의뢰" else "") .. (if r.yard then " 🔧조선소" else ""),
 							string.format("%s · 항해 %d일 · %d km\n필요 보급 %d%s · %s", r.region, r.days, r.distanceKm, r.supplies, if r.coal > 0 then (" · 석탄 " .. r.coal) else "", status), {
-							{ text = "출항 확인", color = if supplyLeft < 0 or coalLeft < 0 then COLORS.red else COLORS.blue, onClick = function() H.selectedMapPort = nil; confirmSail(r) end },
+							{ text = "항로 상세", color = if supplyLeft < 0 or coalLeft < 0 then COLORS.red else COLORS.blue, onClick = function() H.routeDetailId = r.id; openTab("route") end },
+							{ text = "출항 확인", color = COLORS.gold, onClick = function() H.selectedMapPort = nil; confirmSail(r) end },
 						}, 82)
 					end)
 				end
@@ -22152,6 +22182,9 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 		sectionPage = "tavern"
 	elseif tabId == "quest" and H.questSection == "tavern" and not sectionPage then
 		sectionPage = "active"
+	elseif tabId == "map" then
+		tabId = "route"
+		mapPage = mapPage or "chart"
 	end
 	-- [같은 메뉴 재진입] 이미 열린 탭이면 장부·버튼·원화를 불필요하게 다시 만들지 않는다.
 	-- 숨겨진 창 재개방·지도 페이지 변경·건물 방문·백과 연결은 기존 흐름으로 연다.
@@ -22235,6 +22268,7 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	currentTab = tabId
 	message = "" -- 창을 새로 열 때 지난 안내 문구는 지운다
 	H.mapPage = mapPage
+	if tabId == "route" then content.CanvasPosition = Vector2.zero end
 	-- 지도·서책·선장실은 등록된 CC0 효과음이 있을 때만 추가 연출한다.
 	if mapPage == "journal" then
 		Sfx.play("sfx_book_turn", 0.24)
