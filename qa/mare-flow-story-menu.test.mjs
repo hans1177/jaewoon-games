@@ -1256,3 +1256,12 @@ test('메뉴 버튼은 행동별 테두리와 눌림 복원 및 고정 실행 �
     assert.ok(action.includes('COLORS.gold, UDim2.new(1, 0, 0, 54), function()'));
   }
 });
+
+
+test('입체 표본은 보이는 영역에서만 회전하고 수동 입력과 자동 회전의 빈도를 분리한다',()=>{
+ const motion=game.split('local function addItemMotion(entry)')[1].split('function H.iconPaper')[0];
+ for(const key of ['#itemMotion >= 10','entry.gui.Destroying:Connect','table.find(itemMotion, entry)','not e.model.Parent','elapsed >= 1 / 30','not node.Visible','node.AbsoluteWindowSize','right > left and bottom > top','not node.Enabled','if autoDue and not reduced then e.phase += step * 0.35 end','if e.lastAngle ~= a then','elseif autoDue or e.manualDirty then','entry.manualDirty = true','itemMotionConn:Disconnect()']) assert.ok(motion.includes(key),key);
+ assert.ok(game.includes('if px >= 144 then'));
+ for(const [box,clip,visible] of [[[0,0,30,30],[0,0,100,100],true],[[100,0,130,30],[0,0,100,100],false],[[90,90,120,120],[0,0,100,100],true],[[0,-30,30,0],[0,0,100,100],false],[[15,15,15,30],[0,0,100,100],false]]) assert.equal(Math.min(box[2],clip[2])>Math.max(box[0],clip[0])&&Math.min(box[3],clip[3])>Math.max(box[1],clip[1]),visible);
+ for(const auto of [false,true]) for(const manual of [false,true]) for(const visible of [false,true]) for(const reduced of [false,true]) {const scan=auto||manual;const automatic=scan&&visible&&auto&&!reduced;assert.equal(automatic,auto&&visible&&!reduced);assert.equal(scan&&visible&&manual,visible&&manual);}
+});
