@@ -427,9 +427,10 @@ if (refinedRegisterArg) {
   const match=/^([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb$/.exec(path.basename(file));
   if (!match || !file.startsWith(path.resolve(ROOT,'assets/inbox-hold/refit-review')+path.sep) ||
       await fs.realpath(file)!==file) throw Error('REFINED_REGISTER_CANDIDATE_PATH_INVALID');
+  const resume=process.argv.includes('--refined-resume');
   execFileSync('git',['fetch','--no-tags','--depth=1','origin','+refs/heads/company-runtime:refs/remotes/origin/company-runtime'],{stdio:'inherit'});
   const preflight=execFileSync('python3',['tools/devloop/register_asset.py',ROOT,'--refined-private-check',file,
-    '--target',UNIVERSE_ID,String(target.placeId)],{encoding:'utf8',timeout:180000});
+    '--target',UNIVERSE_ID,String(target.placeId),...(resume?['--resume']:[])],{encoding:'utf8',timeout:180000});
   const sourceLicense=JSON.parse(await fs.readFile(file+'.license.json','utf8'));
   const report=JSON.parse(await fs.readFile(file+'.quality.json','utf8'));
   const digest=crypto.createHash('sha256').update(await fs.readFile(file)).digest('hex');
@@ -440,12 +441,19 @@ if (refinedRegisterArg) {
       !/^[a-f0-9]{64}$/.test(report.reviewEvidence?.sheetSha256||''))
     throw Error('REFINED_REGISTER_PREFLIGHT_EVIDENCE_INVALID');
   refinedPlan={kind:'Naval',name:match[1],file:path.relative(process.cwd(),file),ext:'.glb',
-    sourceLicense,license:sourceLicense.license,assetType:'Model',refined:true,sourceSha256:digest,
+    sourceLicense,license:sourceLicense.license,assetType:'Model',refined:true,resume,sourceSha256:digest,
     parentSha256:report.sourceSha256,sheetSha256:report.reviewEvidence.sheetSha256,
     qualityReportSha256:crypto.createHash('sha256').update(await fs.readFile(file+'.quality.json')).digest('hex'),
     reviewSha256:crypto.createHash('sha256').update(await fs.readFile(file+'.review/REVIEW.md')).digest('hex')};
   // 동일한 GitHub Contents API의 정확한 blob 대조로 요청 전부터 상태를 보존한다.
-  try { refinedLedgerSha=execFileSync('git',['rev-parse','--verify','HEAD:'+refinedLedgerPath],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim(); } catch {}
+  let ledgerBytes;
+  try { ledgerBytes=await fs.readFile(refinedLedgerPath); } catch (error) { if (error.code!=='ENOENT') throw error; }
+  if (ledgerBytes) refinedLedgerSha=crypto.createHash('sha1').update('blob '+ledgerBytes.length+'\0').update(ledgerBytes).digest('hex');
+  let remoteSha='';
+  try { remoteSha=execFileSync('gh',['api','repos/'+process.env.GITHUB_REPOSITORY+'/contents/'+refinedLedgerPath+'?ref=main','--jq','.sha'],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim(); }
+  catch (error) { if (refinedLedgerSha || !String(error.stderr).includes('HTTP 404')) throw error; }
+  if (remoteSha!==refinedLedgerSha) throw Error('REFINED_REGISTER_LEDGER_CONCURRENT_WRITE');
+  if (resume && !preflight.includes('MODEL_REFINEMENT_UNIFIED_RESUME=')) throw Error('REFINED_REGISTER_RESUME_PREFLIGHT_REQUIRED');
 }
 async function persistRefinedLedger() {
   const endpoint='repos/'+process.env.GITHUB_REPOSITORY+'/contents/'+refinedLedgerPath;
@@ -2650,7 +2658,7 @@ for (const item of plan) {
       continue;
     }
   }
-  if (registry.assets[id]?.assetId) {
+  if (!item.refined && registry.assets[id]?.assetId) {
     // 이미 발급된 ID는 다시 업로드하지 않고 실제 파일 형식/경로만 갱신한다.
     // 승인 해시가 없는 카드 변형은 기존 등록 원본 경로를 바꾸지 않는다.
     if (item.kind !== 'CardArt' || approvedImages[id] === sourceSha256 || registry.assets[id].source === item.file)
@@ -2768,7 +2776,7 @@ for (const item of plan) {
       creationContext: {creator: {userId: Number(creatorId)}},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
-    if (item.refined) {
+    if (item.refined && !item.resume) {
       if (sourceSha256!==item.sourceSha256 || blockedHashes.has(sourceSha256) ||
           registry.assets[id] || Object.values(registry.assets).some(row=>row.sourceSha256===sourceSha256))
         throw Error('REFINED_REGISTER_DUPLICATE_OR_CHANGED');
@@ -2779,14 +2787,24 @@ for (const item of plan) {
         activeBinding:false,nativeRuntimeVerified:false,usePermissionGranted:false};
       await persistRefinedLedger();
     }
-    const initial = await request('https://apis.roblox.com/assets/v1/assets', {method: 'POST', body: form});
-    if (!/^operations\/[A-Za-z0-9_\-/]+$/.test(String(initial.path))) throw new Error('NO_UPLOAD_OPERATION');
-    if (item.refined) {
+    let initial;
+    if (item.refined && item.resume) {
+      const row=registry.assets[id];
+      if (sourceSha256!==item.sourceSha256 || row?.sourceSha256!==sourceSha256 ||
+          !['UPLOAD_OPERATION_PENDING','ASSET_ID_ISSUED_PERMISSION_PENDING'].includes(row.registrationStatus))
+        throw Error('REFINED_REGISTER_RESUME_RECORD_INVALID');
+      initial={path:row.operationPath};
+      console.log('REFINED_REGISTER_RESUME_EXISTING_OPERATION',id,row.registrationStatus);
+    } else {
+      initial = await request('https://apis.roblox.com/assets/v1/assets', {method: 'POST', body: form});
+    }
+    if (!/^operations\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(String(initial.path))) throw new Error('NO_UPLOAD_OPERATION');
+    if (item.refined && !item.resume) {
       registry.assets[id].operationPath=initial.path;
       registry.assets[id].registrationStatus='UPLOAD_OPERATION_PENDING';
       await persistRefinedLedger();
     }
-    let assetId = null;
+    let assetId = item.refined && item.resume && registry.assets[id].registrationStatus==='ASSET_ID_ISSUED_PERMISSION_PENDING' ? String(registry.assets[id].assetId) : null;
     for (let n = 0; n < 40 && !assetId; n++) {
       await new Promise(r => setTimeout(r, 2000));
       const op = await request('https://apis.roblox.com/assets/v1/' + initial.path);
