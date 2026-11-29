@@ -169,11 +169,35 @@ local meadowEncounterSites = {
   {id="wolf",atom="HEAD_CANINE",tier=2,height=3.15,position=Vector3.new(-306,3,125)},
   {id="wolf",atom="HEAD_CANINE",tier=2,height=3.15,position=Vector3.new(306,3,128)},
 }
--- [마을 안전 경계] 16채의 주거·농가·성문 주변을 포함하는 서버 소유 X/Z 구역.
--- 늑대만 제한하며 기존 원혼·도적 의뢰 전투는 그대로 허용한다.
+-- [버섯 숲 마을] 같은 위치표로 건물과 몬스터 안전 구역을 배치한다.
+local mushroomVillages={
+  {name="이끼 마을",center=Vector3.new(-182,3,-174),houses=4},
+  {name="새벽 마을",center=Vector3.new(182,3,-174),houses=5},
+  {name="나무그늘 마을",center=Vector3.new(-182,3,174),houses=6},
+  {name="솔잎 마을",center=Vector3.new(182,3,174),houses=5},
+}
 local function meadowVillageContains(position)
-  return position.X>=-280 and position.X<=280
-    and position.Z>=-351 and position.Z<=-42
+  for _,village in ipairs(mushroomVillages) do
+    local dx=position.X-village.center.X
+    local dz=position.Z-village.center.Z
+    if dx*dx+dz*dz<=66*66 then return true end
+  end
+  return false
+end
+do
+  -- 중앙 숲의 출현 지점은 드문드문 두고 다른 동물은 기존 배경용 토끼·사슴만 쓴다.
+  for _,site in ipairs({
+    {id="wolf",atom="HEAD_CANINE",height=3.15,position=Vector3.new(-106,3,-19)},
+    {id="wolf",atom="HEAD_CANINE",height=3.15,position=Vector3.new(112,3,101)},
+    {id="boar",atom="JAW_SHORT",height=3.1,position=Vector3.new(112,3,-61)},
+    {id="boar",atom="JAW_SHORT",height=3.1,position=Vector3.new(-118,3,109)},
+    {id="golem",atom="HEAD_GOLEM",height=5,position=Vector3.new(-18,3,193),neutral=true},
+  }) do
+    site.tier=1
+    site.mushroomForest=true
+    site.respawnAt=os.clock()+math.random(4,26)
+    table.insert(meadowEncounterSites,site)
+  end
 end
 -- Roblox Terrain is native collidable terrain, never an assembled visual Part.
 -- All meadow vegetation and animals must come from the game's registered CC0 meshes.
@@ -263,7 +287,7 @@ nativeFoundationSpawn.Size = Vector3.new(8, 1, 8)
 nativeFoundationSpawn.Transparency = 1 -- Engine spawn locator only, never visible scenery
 -- [제1마을 실제 등장] 처음 접속/부활 위치는 초원 마을 북쪽 흙길.
 -- 저장된 이어하기 위치는 기존 MeadowResumeReady 복구가 우선하며 변경하지 않는다.
-nativeFoundationSpawn.Position = Vector3.new(0, 3, -75)
+nativeFoundationSpawn.Position = Vector3.new(0, 3, -20)
 nativeFoundationSpawn.Anchored = true
 nativeFoundationSpawn.Enabled = true
 nativeFoundationSpawn.CanCollide = false
@@ -1171,18 +1195,12 @@ local function meadowOpenGearShop(player,shopId,position)
   end
   villageDialogue(player,shop.Title.."  "..affinityHearts(level),affinityGreetings[level]..
     ((game:GetService("Lighting").ClockTime>=18 or game:GetService("Lighting").ClockTime<5) and "\n(밤이라 등불 아래서 장사 중이야. 길 조심해.)" or "")..
-    "\n기본 장비만 팔아. 더 좋은 장비는 대장간에서 직접 제작해."..(discount>0 and string.format("\n단골 할인 %d%%",math.floor(discount*100+.5)) or "")..
+    "\n기본 무기와 방어구를 살 수 있어."..(discount>0 and string.format("\n단골 할인 %d%%",math.floor(discount*100+.5)) or "")..
     "\n보유 재화 "..readNumber(player,"Coins",0),options)
 end
 local function meadowGearShopAction(player,actionId)
   if player:GetAttribute("ProfileReady")~=true then return end
   local session=gearShopSessions[player]
-  local open=actionId:match("^shop:open:([%w_]+)$")
-  if open then
-    local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-    if root then meadowOpenGearShop(player,open,root.Position) end
-    return
-  end
   local id=actionId:match("^shop:buy:([%w_]+)$")
   if not id or not session or os.clock()>session.expires or not villageNear(player,session.position,24) then return end
   local shop=meadowGearShops[session.shop] or meadowGearShopDefault
@@ -1203,6 +1221,28 @@ local function villageChoose(player,actionId)
   local session=villageSessions[player]
   if not session or os.clock()>session.expires
     or not villageNear(player,session.position,16) then return end
+  if session.market then
+    local direction,field=actionId:match("^village:market:(%a+):(%a+)$")
+    local item=field and session.market[field]
+    if not item or (direction~="buy" and direction~="sell") then return end
+    villageInteractionCooldown[player]=os.clock()
+    local coins=readNumber(player,"Coins",0)
+    local amount=readNumber(player,field,0)
+    local message
+    if direction=="buy" and coins>=item.buy then
+      setNumber(player,"Coins",coins-item.buy)
+      setNumber(player,field,amount+1)
+      message=item.name.." 1개를 샀어."
+    elseif direction=="sell" and amount>=1 then
+      setNumber(player,field,amount-1)
+      setNumber(player,"Coins",coins+item.sell)
+      message=item.name.." 1개를 팔았어."
+    else
+      message=direction=="buy" and "골드가 부족해." or "팔 물건이 없어."
+    end
+    villageDialogue(player,session.title,message.."\n보유 골드 "..readNumber(player,"Coins",0),session.options)
+    return
+  end
   local storyPick=actionId:match("^village:story:([123])$")
   if storyPick and readNumber(player,"NarinStory",0)==0 and readNumber(player,"QuestStage",1)>=6 then
     local pick=tonumber(storyPick)
@@ -1407,2025 +1447,59 @@ local function villageNativeNpc(spec)
   return npc
 end
 local function createMeadowVillage()
-  -- 외곽 지형 생성이 끝나고 조사 흔적을 배치해야 월드 확장에 흔적이 묻히지 않는다.
   while gameWorld:GetAttribute("MeadowOuterRegionReady")~=true do task.wait(.15) end
-  -- [마을 중앙] 구형 분수·이전 우물을 먼저 전부 제거하고 검증된 실물 Well만 다시 배치한다.
-  -- 다른 마을 건물·NPC·퀘스트 단서·저장 데이터는 건드리지 않는다.
-  for _,scenery in ipairs(gameWorld:GetChildren()) do
-    if scenery.Name=="Meadow_Village_Well"
-      or scenery.Name:match("^Meadow_Village_villageFountain_%d+$") then
-      scenery:Destroy()
-    end
-  end
-  -- [중앙 흰색 바닥 제거] 얇은 길 메시가 높이 기준으로 과도하게 확대된 이전 배치만 정리한다.
-  -- 원래 Terrain 흙길·주거·NPC·퀘스트 지점은 건드리지 않는다.
-  for _,scenery in ipairs(gameWorld:GetChildren()) do
-    if scenery.Name:match("^Meadow_Village_villageRoad_%d+$") then
-      scenery:Destroy()
-    end
-  end
-  -- [마을 평탄화] 초원 자체에 만들어진 봉우리와 뒤늦게 남는 울퉁불퉁한 언덕을 제거한다.
-  -- 마을 구역의 Terrain만 고르게 정리하며 바위 채집/의뢰/모델 개체와 세이브는 손대지 않는다.
-  -- 동쪽 외곽 개울과 북쪽의 원래 초원은 제외한다.
-  for _,district in ipairs({
-    {-180,-205,190,272},{0,-205,190,272},{180,-205,190,272},
-  }) do
-    meadowTerrain:FillBlock(CFrame.new(district[1],34,district[2]),
-      Vector3.new(district[3],62,district[4]),Enum.Material.Air)
-    meadowTerrain:FillBlock(CFrame.new(district[1],-4,district[2]),
-      Vector3.new(district[3],12,district[4]),Enum.Material.Grass)
-    task.wait()
-  end
-  gameWorld:SetAttribute("MeadowVillageFlatGroundReady",true)
-  -- [마을 구역 / 퀘스트 동선] 광장(촌장/게시판)에서 서쪽 약초, 동쪽 추적,
-  -- 우물/경비 초소, 양쪽 사냥 출구, 남부 생활·농경 구역으로 실제 Terrain 흙길을 잇는다.
-  -- 몬스터·단서·NPC·저장 좌표는 그대로 두고 기존 모델 주택의 문 앞으로 샛길을 낸다.
-  local villageRoadRoutes={
-    -- [첫 진입] 북쪽 진입로 → 게시판 → 돌우물 → 수정문 → 남부 정착지
-    {width=6.1,points={{0,-53},{3,-79},{-3,-101},{-7,-128},{-9,-146},{-4,-169},{0,-187},{3,-220},{-2,-252},{2,-287},{-2,-333}}},
-    {width=3.7,points={{-11,-126},{-20,-137},{-21,-150},{-17,-161},{-5,-169},{13,-164},{20,-152},{18,-139},{10,-128}}},
-    -- [의뢰 1] 의뢰판 → 약초상 미라 → 찢긴 약초 꾸러미
-    {width=5.1,points={{-5,-105},{-34,-116},{-42,-128},{-68,-122},{-78,-131}}},
-    -- [의뢰 3] 의뢰판 → 추적자 라온 → 보급 수레 조사
-    {width=5.1,points={{4,-104},{34,-115},{69,-129},{72,-163},{57,-207},{28,-214},{5,-219}}},
-    -- [의뢰 2] 우물의 봉인석 → 경비병 아린
-    {width=4.6,points={{-9,-146},{-18,-159},{-24,-174},{-2,-188}}},
-    -- [중앙 마을] 여관·시장, 회관, 공방으로 이어지는 골목
-    {width=4.4,points={{35,-115},{54,-106},{78,-100}}},
-    {width=4.4,points={{69,-129},{79,-146},{86,-161}}},
-    {width=4.4,points={{-18,-159},{-50,-176},{-73,-184},{-87,-191}}},
-    -- [서문 / 의뢰 1] 약초상 → 서쪽 숲 → 우두머리 늑대
-    {width=5.1,points={{-68,-122},{-107,-153},{-139,-178},{-149,-213},{-191,-221},{-239,-217},{-282,-211},{-317,-194}}},
-    -- [서문 / 의뢰 3] 수레 현장 이후 남부 골목을 통해 서쪽 초원 늑대
-    {width=4.8,points={{3,-219},{-38,-219},{-81,-223},{-120,-234},{-168,-235},{-215,-234},{-261,-232},{-300,-233}}},
-    -- [동문 / 의뢰 2] 경비 초소 → 동쪽 숲 → 황혼 박쥐
-    {width=5.1,points={{1,-189},{37,-202},{58,-208},{73,-174},{110,-203},{160,-217},{209,-214},{250,-210},{300,-212}}},
-    -- [직업 마을] 약초집·벌목집·목수집, 여관·빵집·숲지기집
-    {width=4.1,points={{-78,-131},{-119,-123},{-151,-113},{-167,-109}}},
-    {width=4.1,points={{-107,-153},{-137,-170},{-160,-190}}},
-    {width=4.1,points={{78,-100},{116,-105},{149,-112},{164,-113}}},
-    {width=4.1,points={{110,-203},{140,-192},{164,-182}}},
-    -- [주거 지구] 대로와 가까운 집 문까지만 샛길 연결
-    {width=4.0,points={{-38,-219},{-64,-243},{-79,-252}}},
-    {width=4.0,points={{28,-214},{56,-235},{75,-247}}},
-    -- [남부 농경 지구] 창고·마구간·과수원과 동서 출입
-    {width=4.5,points={{-2,-280},{-46,-288},{-76,-298},{-93,-308},{-147,-289},{-170,-271},{-208,-311}}},
-    {width=4.5,points={{2,-280},{48,-288},{77,-298},{92,-310},{145,-291},{168,-274},{207,-313}}},
+  local houseKeys={"villageHouseA","villageHouseB","villageHouseC","villageHouseD"}
+  local market={
+    Mushroom={name="숲 버섯",buy=8,sell=4},
+    Hide={name="가죽",buy=12,sell=6},
   }
-  local villageRoadSegments=0
-  for routeIndex,route in ipairs(villageRoadRoutes) do
-    for segment=1,#route.points-1 do
-      local a,b=route.points[segment],route.points[segment+1]
-      local dx,dz=b[1]-a[1],b[2]-a[2]
-      local length=math.sqrt(dx*dx+dz*dz)
-      local steps=math.max(4,math.ceil(length/6))
-      for step=0,steps do
-        local t=step/steps
-        -- 양 끝은 고정하고 중앙에만 완만한 굴곡을 주어 샛길 연결을 보존한다.
-        local bend=math.sin(t*math.pi)*math.sin(routeIndex*1.7+segment*.9)*2.2
-        local x=a[1]+dx*t-dz/math.max(length,1)*bend
-        local z=a[2]+dz*t+dx/math.max(length,1)*bend
-        local radius=route.width*(.97+.055*math.sin(routeIndex*2.1+segment+t*5.6))
-        -- [보이는 흙길] 옛 도로가 잔디에 묻히지 않게 지면 위로 0.35만 올린다.
-        -- 실제 Terrain만 사용하며 모바일 보행과 NPC 의뢰 위치를 가리지 않는다.
-        meadowTerrain:FillBall(Vector3.new(x,2.06-radius+.35,z),radius,Enum.Material.Ground)
-        -- [마을 돌길] 주 출입로·여관·회관 앞에만 닳은 자갈길을 자연스럽게 드러낸다.
-        if (routeIndex==1 and z>-183 and step%4==0)
-          or (routeIndex==6 and step%5==0)
-          or (routeIndex==7 and step%5==0) then
-          local stoneRadius=1.55+((routeIndex+segment+step)%3)*.19
-          meadowTerrain:FillBall(Vector3.new(x,2.06-stoneRadius+.48,z),
-            stoneRadius,Enum.Material.Cobblestone)
-        end
-        if step%9==0 then task.wait() end
-      end
-      villageRoadSegments+=1
-    end
+  local options={}
+  for _,field in ipairs({"Mushroom","Hide"}) do
+    local item=market[field]
+    table.insert(options,{label=item.name.." 사기 · "..item.buy.." 골드",action="village:market:buy:"..field})
+    table.insert(options,{label=item.name.." 팔기 · "..item.sell.." 골드",action="village:market:sell:"..field})
   end
-  gameWorld:SetAttribute("MeadowVillageRoadRoutes",#villageRoadRoutes)
-  gameWorld:SetAttribute("MeadowVillageRoadSegments",villageRoadSegments)
-  gameWorld:SetAttribute("MeadowVillageLayoutStyle","WITCHER_SKYRIM_QUEST_DISTRICTS_V2")
-  gameWorld:SetAttribute("MeadowVillageDistricts","CIVIC,HERBALISTS,MARKET,CRAFT,RESIDENTIAL,FARMLAND,FOREST_EDGE")
-  -- [마을 광장 바닥] 초원과 동떨어진 흰색 Cobblestone 직사각형 덮개는 두지 않는다.
-  -- 기존 Grass 지면과 Ground 골목을 그대로 연결해 의뢰판·주민·우물 위치를 보존한다.
-  -- [실제 건물] 기둥/벽/지붕/문은 저장소 Kenney 원본 3D GLB 등록본만 사용한다.
-  -- 마력숲 Universe의 모델 등록·사용 권한이 없으면 임의 파츠 집으로 대체하지 않는다.
-  local villagePrefabKeys={"villageWall","villageDoor","villageWindow","villageRoof",
-    "villageRoofEnd","villageStall","villageFence","villageLantern","villageCart"}
-  -- [원본 건물] 승인된 BUILDING 선택값과 실제 Kenney 모델 ID를 모두 확인한다.
-  local nativeVillageReady=table.find(studioBuildingAtoms,"WALL_SOLID")~=nil
-    and table.find(studioBuildingAtoms,"DOOR_SINGLE")~=nil
-    and table.find(studioBuildingAtoms,"ROOF_GABLE")~=nil
-  for _,key in ipairs(villagePrefabKeys) do
-    if typeof(NativeCreatureAssets[key])~="number" or NativeCreatureAssets[key]<1 then
-      nativeVillageReady=false;break
-    end
-  end
-  -- [확장 모델] 9종은 실제 모델 ID가 등록·권한 부여된 경우에만 사용한다.
-  -- 새 업로드가 아직 승인되지 않아도 기존 10종으로 이루어진 16개 집과 의뢰는 지운다거나 바꾸지 않는다.
-  local villageDetailReady=nativeVillageReady
-  for _,key in ipairs({"villageStoneWall","villageFlatRoof","villageChimney",
-    "villagePillar","villageArch","villageRuinWall",
-    "villageTallTree","villageCrookedTree"}) do
-    if typeof(NativeCreatureAssets[key])~="number" or NativeCreatureAssets[key]<1 then
-      villageDetailReady=false;break
-    end
-  end
-  -- [완성형 집 4종] 원본 .blend에서 내보낸 실제 CC0 집만 사용한다.
-  -- 게임별 Model ID 등록 전에는 기존 16개 조립형 집을 그대로 유지한다.
-  local villageWholeHouseReady=nativeVillageReady
-  for _,key in ipairs({"villageHouseA","villageHouseB","villageHouseC","villageHouseD"}) do
-    if typeof(NativeCreatureAssets[key])~="number" or NativeCreatureAssets[key]<1 then
-      villageWholeHouseReady=false;break
-    end
-  end
-  -- [위쳐·스카이림식 구역] 기존 16채를 북쪽 여관/시장, 서쪽 약초·공방, 동쪽 회관,
-  -- 남쪽 주민·농가, 외곽 숲지기 생활권으로 묶는다. 실제 CC0 완성형·모듈만 사용한다.
-  local villageArchitectureScale=2.35
-  local villageBuildings=0
-  local villageProps=0
-  local villageWellReady=false
-  -- [마을 생활감] 검증된 원본 CC0 랜턴에만 빛과 불씨를 연결한다. 장식 파츠 신규 제작 없음.
-  local villageLanternLights={}
-  local villageWindowLightCount=0
-  local expectedVillageBuildings=16
-  if nativeVillageReady then
-    -- [집 유형] 짧은 초가, 긴 농가/공방, 이층 여관/회관. 문 방향은 광장·골목을 향하게 한다.
-    -- 원래 등장한 건물 이름을 유지해서 기존 컨텐츠 참조에 영향이 없게 한다.
-    local houses={
-      {x=-91,z=-133,angle=.17,name="Village_HealerHouse",label="약초상 · 의원",district="HERBALISTS",scale=.96,length=2,storeys=1,roofPitch=.93,doorZ=-2.7,sideWindow=true,porch=1,lantern=true,chimney=true,wing=-1,wingZ=2.7,
-       timber=Color3.fromRGB(125,107,88),roof=Color3.fromRGB(134,113,82)},
-      {x=92,z=-99,angle=math.pi-.21,name="Village_Guesthouse",label="마을 여관",district="MARKET",scale=1.15,length=3,storeys=2,roofPitch=1.09,doorZ=0,sideWindow=true,porch=2,lantern=true,prefab="villageHouseA",masonry=true,chimney=true,archway=true,balcony=true,
-       timber=Color3.fromRGB(151,117,88),roof=Color3.fromRGB(123,91,72)},
-      {x=-98,z=-193,angle=.21,name="Village_Workshop",label="대장간 · 공방",district="CRAFT",scale=1.02,length=3,storeys=1,roofPitch=.85,doorZ=0,sideWindow=false,porch=1,lantern=true,masonry=true,chimney=true,wing=-1,wingZ=5.4,
-       timber=Color3.fromRGB(106,94,83),roof=Color3.fromRGB(116,105,88)},
-      {x=99,z=-161,angle=math.pi+.14,name="Village_WardenHall",label="마을 회관",district="CIVIC",scale=1.24,length=3,storeys=2,roofPitch=1.13,doorZ=0,sideWindow=true,porch=2,lantern=true,prefab="villageHouseB",masonry=true,chimney=true,archway=true,balcony=true,wing=-1,wingZ=5.4,
-       timber=Color3.fromRGB(146,119,91),roof=Color3.fromRGB(121,92,77)},
-      {x=-89,z=-256,angle=-.18,name="Village_ResidentHouseWest",label="서쪽 주민집",district="RESIDENTIAL",scale=.87,length=2,storeys=1,roofPitch=.85,doorZ=2.7,sideWindow=false,porch=0,lantern=false,chimney=true,wing=-1,wingZ=-2.7,
-       timber=Color3.fromRGB(153,132,107),roof=Color3.fromRGB(139,112,82)},
-      {x=89,z=-250,angle=math.pi+.23,name="Village_ResidentHouseEast",label="동쪽 주민집",district="RESIDENTIAL",scale=.96,length=2,storeys=1,roofPitch=1.09,doorZ=-2.7,sideWindow=true,porch=1,lantern=false,flatRoof=true,wing=-1,wingZ=2.7,
-       timber=Color3.fromRGB(116,102,87),roof=Color3.fromRGB(123,118,95)},
-      {x=-178,z=-109,angle=-.14,name="Village_WoodcutterHome",label="벌목꾼의 집",district="FOREST_EDGE",scale=.86,length=2,storeys=1,roofPitch=.96,doorZ=2.7,sideWindow=false,porch=0,lantern=false,chimney=true,wing=-1,wingZ=2.7,
-       timber=Color3.fromRGB(119,103,80),roof=Color3.fromRGB(131,108,80)},
-      {x=178,z=-112,angle=math.pi-.33,name="Village_WoodsmanHome",label="숲지기 오두막",district="FOREST_EDGE",scale=.91,length=2,storeys=1,roofPitch=1.08,doorZ=-2.7,sideWindow=true,porch=1,lantern=false,flatRoof=true,leanTo=true,
-       timber=Color3.fromRGB(111,108,91),roof=Color3.fromRGB(122,110,80)},
-      {x=-179,z=-191,angle=.24,name="Village_CarpenterHome",label="목수 작업집",district="CRAFT",scale=.94,length=3,storeys=1,roofPitch=.91,doorZ=0,sideWindow=true,porch=1,lantern=true,masonry=true,chimney=true,wing=-1,wingZ=-5.4,
-       timber=Color3.fromRGB(134,109,88),roof=Color3.fromRGB(138,111,83)},
-      {x=178,z=-180,angle=math.pi-.25,name="Village_BakerHome",label="빵 굽는 집",district="MARKET",scale=.91,length=2,storeys=1,roofPitch=1.05,doorZ=2.7,sideWindow=true,porch=1,lantern=true,masonry=true,chimney=true,leanTo=true,
-       timber=Color3.fromRGB(162,126,96),roof=Color3.fromRGB(142,102,80)},
-      {x=-182,z=-270,angle=-.11,name="Village_Granary",label="곡물 창고",district="FARMLAND",scale=1.04,length=3,storeys=1,roofPitch=1.13,doorZ=0,sideWindow=false,porch=0,lantern=false,prefab="villageHouseC",masonry=true,flatRoof=true,leanTo=true,
-       timber=Color3.fromRGB(129,107,81),roof=Color3.fromRGB(147,118,88)},
-      {x=182,z=-274,angle=math.pi+.19,name="Village_Farmstead",label="농가 · 마구간",district="FARMLAND",scale=1.02,length=3,storeys=1,roofPitch=.82,doorZ=0,sideWindow=false,porch=1,lantern=false,prefab="villageHouseD",masonry=true,flatRoof=true,wing=-1,wingZ=5.4,
-       timber=Color3.fromRGB(117,98,75),roof=Color3.fromRGB(133,110,87)},
-      {x=-104,z=-312,angle=.23,name="Village_SouthCottageWest",label="남쪽 농가",district="RESIDENTIAL",scale=.89,length=2,storeys=1,roofPitch=.92,doorZ=-2.7,sideWindow=true,porch=0,lantern=false,chimney=true,wing=-1,wingZ=-2.7,
-       timber=Color3.fromRGB(148,126,102),roof=Color3.fromRGB(137,110,83)},
-      {x=105,z=-312,angle=math.pi-.19,name="Village_SouthCottageEast",label="길가 주민집",district="RESIDENTIAL",scale=.92,length=2,storeys=1,roofPitch=1.02,doorZ=2.7,sideWindow=false,porch=1,lantern=false,flatRoof=true,leanTo=true,
-       timber=Color3.fromRGB(112,98,82),roof=Color3.fromRGB(127,101,78)},
-      {x=-229,z=-323,angle=-.11,name="Village_OrchardHome",label="과수원 농가",district="FARMLAND",scale=.84,length=2,storeys=1,roofPitch=.87,doorZ=2.7,sideWindow=true,porch=0,lantern=false,chimney=true,leanTo=true,
-       timber=Color3.fromRGB(133,121,98),roof=Color3.fromRGB(139,120,83)},
-      {x=226,z=-324,angle=math.pi+.29,name="Village_EastFarmhouse",label="동쪽 농가",district="FARMLAND",scale=.94,length=2,storeys=1,roofPitch=1.08,doorZ=-2.7,sideWindow=true,porch=1,lantern=false,flatRoof=true,wing=-1,wingZ=2.7,
-       timber=Color3.fromRGB(123,102,87),roof=Color3.fromRGB(125,115,91)},
-    }
-    for houseIndex,house in ipairs(houses) do
-      -- [서로 다른 완성형 건물] 기존 여관·회관·창고·농가를 각각 별개 중세 모델로 구성.
-      -- 등록·로드 실패 시 해당 건물은 기존 조립형으로 남기고 저장 및 의뢰 좌표를 보존한다.
-      local hasOriginalHouse=false
-      local houseWindowLit=false
-      if house.prefab and villageWholeHouseReady then
-        -- [완성형 CC0 집] 링크가 끊긴 원본 재질 때문에 거대 회색 집이 되지 않도록
-        -- 실제 원본 MeshPart만 집의 지붕/목재/회벽 팔레트로 마감한다.
-        local targetHeight=(house.storeys==2 and 8.1 or 6.5)*villageArchitectureScale*house.scale
-        local houseModel=worldAsset(house.prefab,Vector3.new(house.x,3,house.z),targetHeight)
-        if houseModel then
-          -- [실측 크기] 원본마다 다른 폭을 좁은 중앙 골목의 건물 부지에 맞춘다.
-          local _,sourceSize=houseModel:GetBoundingBox()
-          local maxFootprint=(house.storeys==2 and 34 or 28)*house.scale
-          local actualFootprint=math.max(sourceSize.X,sourceSize.Z)
-          if actualFootprint>maxFootprint then
-            houseModel:ScaleTo(houseModel:GetScale()*maxFootprint/actualFootprint)
-            local centered,scaledSize=houseModel:GetBoundingBox()
-            local rayParams=RaycastParams.new()
-            rayParams.FilterType=Enum.RaycastFilterType.Include
-            rayParams.FilterDescendantsInstances={meadowTerrain}
-            local ground=workspace:Raycast(Vector3.new(house.x,44,house.z),
-              Vector3.new(0,-105,0),rayParams)
-            if ground then
-              houseModel:PivotTo(houseModel:GetPivot()+Vector3.new(0,
-                ground.Position.Y+.15-(centered.Position.Y-scaledSize.Y*.5),0))
-            end
-          end
-          local meshCount=0
-          for _,mesh in ipairs(houseModel:GetDescendants()) do
-            if mesh:IsA("MeshPart") and mesh.Transparency<.98 then meshCount+=1 end
-          end
-          -- 원본이 한 덩어리로 깨진 경우 기존 정상 Kenney 집을 사용한다.
-          if meshCount<3 then
-            warn("마력숲 원본 완성형 집 메시 불완전: "..house.prefab)
-            houseModel:Destroy()
-            houseModel=nil
-          end
-        end
-        if houseModel then
-          houseModel.Name=house.name.."_OriginalCC0House"
-          houseModel:SetAttribute("MeadowVillageScenery",true)
-          houseModel:SetAttribute("VillageBuilding",house.name)
-          houseModel:SetAttribute("VillageRoofSilhouette","COMPLETE_CC0_"..house.prefab)
-          houseModel:SetAttribute("VillageDistrict",house.district)
-          houseModel:PivotTo(houseModel:GetPivot()*CFrame.Angles(0,house.angle,0))
-          local fullBox,fullSize=houseModel:GetBoundingBox()
-          local plaster=house.timber:Lerp(Color3.fromRGB(220,201,170),.78)
-          for _,mesh in ipairs(houseModel:GetDescendants()) do
-            if mesh:IsA("MeshPart") then
-              local name=mesh.Name:lower()
-              -- [원형 완성형 집] 높이만으로 벽/창을 지붕으로 오분류하지 않는다.
-              local roof=name:find("roof",1,true) or name:find("shingle",1,true)
-                or name:find("thatch",1,true) or name:find("tile",1,true)
-              local timber=name:find("beam",1,true) or name:find("wood",1,true)
-                or name:find("plank",1,true) or name:find("timber",1,true)
-                or name:find("door",1,true)
-              local stone=name:find("stone",1,true) or name:find("brick",1,true)
-                or name:find("chimney",1,true) or name:find("foundation",1,true)
-              local glass=name:find("glass",1,true) or name:find("window",1,true)
-              local appearance=mesh:FindFirstChildOfClass("SurfaceAppearance")
-              if appearance then appearance:Destroy() end
-              if mesh.TextureID~="" then mesh.TextureID="" end
-              mesh.MaterialVariant=""
-              mesh.Reflectance=0
-              if roof then
-                -- [위쳐풍 지붕] 원본 경사 메시 그대로, 민가에는 풍화 목재/여관에는 석재를 적용.
-                mesh.Color=house.roof
-                mesh.Material=house.masonry and Enum.Material.Slate or Enum.Material.WoodPlanks
-              elseif glass then
-                mesh.Color=Color3.fromRGB(70,91,94)
-                mesh.Material=Enum.Material.Glass
-              elseif timber then
-                mesh.Color=house.timber
-                mesh.Material=Enum.Material.Wood
-              elseif stone then
-                mesh.Color=Color3.fromRGB(148,143,130)
-                mesh.Material=Enum.Material.Slate
-              else
-                mesh.Color=plaster
-                mesh.Material=Enum.Material.Concrete
-              end
-              mesh.CanCollide=true
-            end
-          end
-          -- [밤의 여관·회관] 원본 집의 실제 창문 메시만 빛나게 한다.
-          if house.lantern then
-            for _,window in ipairs(houseModel:GetDescendants()) do
-              if window:IsA("MeshPart") then
-                local label=window.Name:lower()
-                if label:find("window",1,true) or label:find("glass",1,true) then
-                  local light=Instance.new("PointLight")
-                  light.Name="MeadowVillageWindowGlow"
-                  light.Color=Color3.fromRGB(255,193,124)
-                  light.Brightness=0
-                  light.Range=10
-                  light.Shadows=false
-                  light.Parent=window
-                  villageLanternLights[#villageLanternLights+1]=light
-                  villageWindowLightCount+=1
-                  houseWindowLit=true
-                  break
-                end
-              end
-            end
-          end
-          local signMesh=houseModel:FindFirstChildWhichIsA("MeshPart",true)
-          if signMesh then
-            local sign=Instance.new("BillboardGui")
-            sign.Name="MeadowVillageHouseSign"
-            sign.Adornee=signMesh
-            sign.Size=UDim2.fromOffset(158,28)
-            -- [간판 위치] 작은 건물에서는 원래 10.5스터드 고정 오프셋이 공중에 뜬다.
-            sign.StudsOffsetWorldSpace=Vector3.new(0,
-              math.max(2,fullBox.Position.Y+fullSize.Y*.5-signMesh.Position.Y+1.5),0)
-            sign.MaxDistance=(house.district=="MARKET" or house.district=="CIVIC"
-              or house.district=="HERBALISTS" or house.district=="CRAFT") and 50 or 29
-            sign.Parent=signMesh
-            local caption=Instance.new("TextLabel")
-            caption.Size=UDim2.fromScale(1,1)
-            caption.BackgroundTransparency=1
-            caption.Font=Enum.Font.GothamBold
-            caption.TextSize=14
-            caption.TextStrokeTransparency=.3
-            caption.TextColor3=Color3.fromRGB(246,216,163)
-            caption.Text=house.label
-            caption.Parent=sign
-            villageBuildings+=1
-            hasOriginalHouse=true
-          else
-            houseModel:Destroy()
-          end
-        end
-      end
-      if not hasOriginalHouse then
-      -- [16종 중세 민가] 실제 GLB 벽(5 너비)과 경사지붕(폭 1.1/높이 .57)의 비율을 맞춘다.
-      -- 이전 x=±6 벽은 지붕 양옆으로 튀어나와 집이 찢어진 원인이었다.
-      local rowCount=house.length
-      local roofRows=rowCount==3 and {-5.4,0,5.4} or {-2.7,2.7}
-      local endZ=rowCount*2.7
-      local roofLift=house.storeys==2 and 9.65 or 4.65
-      local wallHalfWidth=2.5
-      local roofOffset=((houseIndex%5)-2)*.10
-      local gableHeight=3.7
-      local roofSilhouette=(house.storeys==2 and "TALL_GABLE" or "STEEP_GABLE")
-        ..(house.wing and "_CROSS_WING" or "")..(house.leanTo and "_LEAN_TO" or "")
-        ..(house.chimney and "_CHIMNEY" or "")
-      local pieces={}
-      for rowIndex,z in ipairs(roofRows) do
-        pieces[#pieces+1]={asset=z==house.doorZ and "villageDoor"
-          or (house.masonry and villageDetailReady and rowIndex%2==1 and "villageStoneWall")
-          or (rowIndex%2==0 and "villageWindow" or "villageWall"),
-          x=wallHalfWidth,z=z,height=5,lift=0}
-        pieces[#pieces+1]={asset=house.masonry and villageDetailReady and "villageStoneWall"
-          or (house.sideWindow and "villageWindow" or "villageWall"),
-          x=-wallHalfWidth,z=z,height=5,lift=0}
-        if house.storeys==2 then
-          pieces[#pieces+1]={asset="villageWindow",x=wallHalfWidth,z=z,height=5,lift=5}
-          pieces[#pieces+1]={asset=rowIndex%2==0 and "villageWall" or "villageWindow",x=-wallHalfWidth,z=z,height=5,lift=5}
-        end
-        -- [본채] 모든 집에 오리지널 경사 박공지붕, 평지붕은 헛간에만.
-        pieces[#pieces+1]={asset="villageRoof",
-          x=roofOffset,z=z,height=gableHeight,lift=roofLift}
-      end
-      for _,sideZ in ipairs({-endZ,endZ}) do
-        -- [박공 양쪽] 폭 5 벽 한 개씩, 예전 두 개 병렬 배치로 생긴 과잉 폭 제거.
-        pieces[#pieces+1]={asset=house.masonry and villageDetailReady and "villageStoneWall"
-          or (house.sideWindow and sideZ<0 and "villageWindow" or "villageWall"),
-          x=0,z=sideZ,height=5,lift=0,angle=math.pi*.5}
-        if house.storeys==2 then
-          pieces[#pieces+1]={asset=sideZ>0 and "villageWindow" or "villageWall",
-            x=0,z=sideZ,height=5,lift=5,angle=math.pi*.5}
-        end
-        pieces[#pieces+1]={asset="villageRoofEnd",x=roofOffset,z=sideZ,
-          height=gableHeight,lift=roofLift,angle=sideZ>0 and math.pi or 0}
-      end
-            -- [완성형 건축 디테일] 기존 창/문 배치를 유지한 채 원본 굴뚝·석주·아치를 더한다.
-      -- Kenney 등록 모델 외의 단순 파츠·원형 장식은 사용하지 않는다.
-      if villageDetailReady then
-        if house.chimney then
-          pieces[#pieces+1]={asset="villageChimney",x=-3.1,z=house.length==3 and 2.7 or 0,
-            height=3.2,lift=roofLift+1.55,decoration=true}
-        end
-        if house.masonry then
-          for _,offset in ipairs({-3.1,3.1}) do
-            pieces[#pieces+1]={asset="villagePillar",x=3.1,z=house.doorZ+offset,
-              height=3.7,lift=0,decoration=true}
-          end
-        end
-        if house.archway then
-          pieces[#pieces+1]={asset="villageArch",x=4.1,z=house.doorZ,
-            height=4.9,lift=0,angle=math.pi*.5,decoration=true}
-        end
-      end
-      -- [ㄱ자 집 / 마당 작업동] 기존에 다운로드·검증해 등록한 Kenney CC0 벽·문·지붕을
-      -- 본채 측면에 직각으로 연결한다. 단색 집을 복제하지 않고 실제 외곽 실루엣을 바꾼다.
-      -- 현관 반대편에 붙여 원래 문·NPC 동선을 가리지 않는다.
-      if house.wing then
-        -- [실제 연결된 ㄱ자 옆채] 한 장의 경사지붕과 원본 벽 세 장을 연결.
-        -- 예전 겹친 두 지붕과 떨어져 있는 x=16.2 외벽은 제거.
-        local w=house.wing
-        local wingZ=house.wingZ or 0
-        local wingRoofX=w*5.3
-        local wingWallX=w*8.2
-        pieces[#pieces+1]={asset="villageRoof",x=wingRoofX,z=wingZ,
-          height=3.5,lift=4.65,angle=math.pi*.5}
-        pieces[#pieces+1]={asset="villageWindow",x=wingWallX,z=wingZ,
-          height=5,lift=0,secondary=true}
-        for _,side in ipairs({-2.5,2.5}) do
-          pieces[#pieces+1]={asset="villageWall",x=wingRoofX,z=wingZ+side,
-            height=5,lift=0,angle=math.pi*.5,secondary=true}
-        end
-        pieces[#pieces+1]={asset="villageRoofEnd",x=wingWallX,z=wingZ,
-          height=3.5,lift=4.65,angle=w<0 and -math.pi*.5 or math.pi*.5}
-      end
-            -- [헛간·오두막] 낮은 측면 창고 차양. 원본 지붕 부재를 이용하고 빈 파츠는 만들지 않는다.
-      if house.leanTo then
-        -- [헛간 차양] 평판 원본 지붕을 본채 측면에 붙여 가로 길이에 맞춰 연결.
-        for _,z in ipairs(roofRows) do
-          pieces[#pieces+1]={asset=villageDetailReady and "villageFlatRoof" or "villageRoof",
-            x=-4.35,z=z,height=2.45,lift=3.05,angle=math.pi*.5,decoration=true}
-        end
-      end
-            -- [큰 건물 전면 회랑] 여관·회관의 2층 처마를 넓게 이어 단층 주택과 구별한다.
-      if house.balcony and house.storeys==2 then
-        for _,offset in ipairs({-5.4,0,5.4}) do
-          pieces[#pieces+1]={asset=villageDetailReady and "villageFlatRoof" or "villageRoof",
-            x=4.05,z=offset,height=2.15,lift=5.1,angle=math.pi*.5,decoration=true}
-        end
-      end
-      -- [차양] 집의 원본 지붕 메시를 재사용하며 단순 Part를 새로 생성하지 않는다.
-      for porchIndex=1,house.porch do
-        local porchZ=house.porch==1 and house.doorZ
-          or (porchIndex==1 and house.doorZ-2.7 or house.doorZ+2.7)
-        pieces[#pieces+1]={asset="villageRoof",x=4.05,z=porchZ,height=2.2,
-          lift=3.25,angle=math.pi*.5,decoration=true}
-      end
-      local created=0
-      for partIndex,piece in ipairs(pieces) do
-        local houseScale=villageArchitectureScale*house.scale
-        local rot=house.angle
-        local x=house.x+piece.x*houseScale*math.cos(rot)-piece.z*houseScale*math.sin(rot)
-        local z=house.z+piece.x*houseScale*math.sin(rot)+piece.z*houseScale*math.cos(rot)
-        local roofPitch=(piece.asset=="villageRoof" or piece.asset=="villageRoofEnd" or piece.asset=="villageFlatRoof")
-          and (piece.decoration and 1 or house.roofPitch) or 1
-        local model=worldAsset(piece.asset,Vector3.new(x,3,z),
-          piece.height*houseScale*roofPitch,piece.lift*houseScale)
-        if model then
-          model.Name=house.name.."_"..partIndex
-          model:SetAttribute("MeadowVillageScenery",true)
-          model:SetAttribute("VillageBuilding",house.name)
-          model:SetAttribute("VillageDistrict",house.district)
-          model:SetAttribute("VillageRoofSilhouette",roofSilhouette)
-          model:PivotTo(model:GetPivot()*CFrame.Angles(0,rot+(piece.angle or 0),0))
-          -- [대장간·농가 굴뚝 연기] 등록된 실제 CC0 굴뚝 메시 꼭대기에만 매우 작은 연무를 만든다.
-          if piece.asset=="villageChimney" then
-            local top=model:FindFirstChildWhichIsA("MeshPart",true)
-            if top then
-              local mouth=Instance.new("Attachment")
-              mouth.Name="VillageChimneyFlue"
-              mouth.Position=Vector3.new(0,top.Size.Y*.48,0)
-              mouth.Parent=top
-              local smoke=Instance.new("ParticleEmitter")
-              smoke.Name="MeadowVillageHearthSmoke"
-              smoke.Texture="rbxasset://textures/particles/smoke_main.dds"
-              smoke.Color=ColorSequence.new(Color3.fromRGB(135,130,117),Color3.fromRGB(175,175,164))
-              smoke.Transparency=NumberSequence.new({
-                NumberSequenceKeypoint.new(0,.78),
-                NumberSequenceKeypoint.new(.38,.65),
-                NumberSequenceKeypoint.new(1,1),
-              })
-              smoke.Size=NumberSequence.new({
-                NumberSequenceKeypoint.new(0,.55),
-                NumberSequenceKeypoint.new(1,2.2),
-              })
-              smoke.Lifetime=NumberRange.new(2.8,4.4)
-              smoke.Speed=NumberRange.new(.6,1.25)
-              smoke.Drag=1.4
-              smoke.SpreadAngle=Vector2.new(13,13)
-              smoke.Rate=.7
-              smoke.Parent=mouth
-            end
-          end
-          for _,mesh in ipairs(model:GetDescendants()) do
-            if mesh:IsA("MeshPart") then
-              mesh.CanCollide=piece.lift==0
-              -- [지붕 색 보존] 원본 청록색 텍스처가 집별 Slate·Wood 색을 덮지 않는다.
-              if piece.asset=="villageRoof" or piece.asset=="villageRoofEnd"
-                or piece.asset=="villageFlatRoof" or piece.asset=="villageWall"
-                or piece.asset=="villageStoneWall" then
-                local appearance=mesh:FindFirstChildOfClass("SurfaceAppearance")
-                if appearance then appearance:Destroy() end
-                if mesh.TextureID~="" then mesh.TextureID="" end
-                mesh.MaterialVariant=""
-              end
-              if piece.asset=="villageRoof" or piece.asset=="villageRoofEnd" or piece.asset=="villageFlatRoof" then
-                mesh.Color=house.roof:Lerp(Color3.fromRGB(87,83,73),(partIndex%3)*.055)
-                mesh.Material=house.masonry and Enum.Material.Slate or Enum.Material.WoodPlanks
-              elseif piece.asset=="villageStoneWall" or piece.asset=="villagePillar" or piece.asset=="villageArch" then
-                mesh.Color=Color3.fromRGB(137,133,117)
-                mesh.Material=Enum.Material.Slate
-              elseif piece.asset=="villageWall" then
-                mesh.Color=house.timber:Lerp(Color3.fromRGB(91,85,73),(partIndex%4)*.06)
-                mesh.Material=Enum.Material.Wood
-              end
-            end
-          end
-          -- [밤의 주거지] 기존 CC0 벽창에만 창문 불빛을 한 집당 하나 켠다.
-          if piece.asset=="villageWindow" and house.lantern and not houseWindowLit then
-            local host=model:FindFirstChildWhichIsA("MeshPart",true)
-            if host then
-              local light=Instance.new("PointLight")
-              light.Name="MeadowVillageWindowGlow"
-              light.Color=Color3.fromRGB(255,193,124)
-              light.Brightness=0
-              light.Range=10
-              light.Shadows=false
-              light.Parent=host
-              villageLanternLights[#villageLanternLights+1]=light
-              villageWindowLightCount+=1
-              houseWindowLit=true
-            end
-          end
-          if piece.asset=="villageDoor" and not piece.secondary then
-            local front=model:FindFirstChildWhichIsA("MeshPart",true)
-            if front then
-              local sign=Instance.new("BillboardGui")
-              sign.Name="MeadowVillageHouseSign"
-              sign.Adornee=front
-              sign.Size=UDim2.fromOffset(158,28)
-              sign.StudsOffsetWorldSpace=Vector3.new(0,7.8,0)
-              sign.MaxDistance=(house.district=="MARKET" or house.district=="CIVIC"
-              or house.district=="HERBALISTS" or house.district=="CRAFT") and 50 or 29
-              sign.Parent=front
-              local caption=Instance.new("TextLabel")
-              caption.Size=UDim2.fromScale(1,1)
-              caption.BackgroundTransparency=1
-              caption.Font=Enum.Font.GothamBold
-              caption.TextSize=14
-              caption.TextStrokeTransparency=.3
-              caption.TextColor3=Color3.fromRGB(246,216,163)
-              caption.Text=house.label
-              caption.Parent=sign
-            end
-          end
-          created+=1
-        end
-        if partIndex%4==0 then task.wait(.03) end
-      end
-      if created==#pieces then villageBuildings+=1 end
-      end -- 완성형 집과 조립형 집 중복 배치 금지
-      if house.lantern then
-        local scale=villageArchitectureScale*house.scale
-        local sideX,sideZ=3.8*scale,house.doorZ*scale
-        local x=house.x+sideX*math.cos(house.angle)-sideZ*math.sin(house.angle)
-        local z=house.z+sideX*math.sin(house.angle)+sideZ*math.cos(house.angle)
-        local entryLantern=worldAsset("villageLantern",Vector3.new(x,3,z),1.9,3.3*scale)
-        if entryLantern then
-          entryLantern.Name=house.name.."_EntranceLantern"
-          entryLantern:SetAttribute("MeadowVillageScenery",true)
-          -- [등불] 원본 CC0 랜턴 메시에서만 빛을 내며 새 외형 파츠를 만들지 않는다.
-          local lanternMesh=entryLantern:FindFirstChildWhichIsA("MeshPart",true)
-          if lanternMesh then
-            local glow=Instance.new("PointLight")
-            glow.Name="MeadowVillageLanternGlow"
-            glow.Color=Color3.fromRGB(255,177,103)
-            glow.Brightness=.85
-            glow.Range=13
-            glow.Shadows=false
-            glow.Parent=lanternMesh
-            villageLanternLights[#villageLanternLights+1]=glow
-          end
-        end
-      end
-      task.wait(.04)
-    end
-    -- [마을 숲 바닥·실물 수목] 평평한 검은 초원을 뒤덮던 단색 지면을
-    -- 기존 Roblox Terrain 잔디/낙엽의 낮은 얼룩과 승인된 CC0 굽은 나무로 채운다.
-    -- 건물 16채, 우물/게시판, 네 NPC, 굽은 길 19개와 상호작용 반경은 비운다.
-    local villageGroundPatches=0
-    local villageInteriorTrees=0
-    for index=1,540 do
-      local x=-265+((index*173)%529)+math.sin(index*.73)*3.1
-      local z=-341+((index*113)%285)+math.cos(index*1.31)*3.1
-      local position=Vector2.new(x,z)
-      local blocked=math.abs(x)>265 or z < -345 or z > -52
-        or (position-Vector2.new(0,-146)).Magnitude<25
-        or (position-Vector2.new(0,-101)).Magnitude<19
-        or (position-Vector2.new(-68,-122)).Magnitude<20
-        or (position-Vector2.new(69,-129)).Magnitude<20
-        or (position-Vector2.new(-2,-188)).Magnitude<19
-      if not blocked then
-        for _,house in ipairs(houses) do
-          if (position-Vector2.new(house.x,house.z)).Magnitude<30*house.scale then
-            blocked=true
-            break
-          end
-        end
-      end
-      if not blocked then
-        for _,route in ipairs(villageRoadRoutes) do
-          for segment=1,#route.points-1 do
-            local a,b=route.points[segment],route.points[segment+1]
-            local first=Vector2.new(a[1],a[2])
-            local axis=Vector2.new(b[1]-a[1],b[2]-a[2])
-            local t=math.clamp((position-first):Dot(axis)/math.max(1,axis:Dot(axis)),0,1)
-            if (position-(first+axis*t)).Magnitude<route.width+6 then
-              blocked=true
-              break
-            end
-          end
-          if blocked then break end
-        end
-      end
-      if not blocked and villageDetailReady and index%13==0 then
-        -- 실제 등록된 Kenney 구부러진 나무와 높은 나무만 사용한다. 임시 구체·원뿔 없음.
-        local treeType=index%3==0 and "villageTallTree" or "villageCrookedTree"
-        local height=23+((index*7)%5)*1.8
-        local tree=worldAsset(treeType,Vector3.new(x,3,z),height)
-        if tree then
-          tree.Name="Meadow_Village_InteriorTree_"..index
-          tree:SetAttribute("MeadowVillageScenery",true)
-          tree:SetAttribute("VillageTreeSource","REGISTERED_CC0")
-          tree:PivotTo(tree:GetPivot()*CFrame.Angles(0,math.rad((index*73)%360),0))
-          for _,mesh in ipairs(tree:GetDescendants()) do
-            if mesh:IsA("MeshPart") then
-              mesh.CanCollide=false
-              mesh.CanQuery=false
-              mesh.CastShadow=true
-            end
-          end
-          villageInteriorTrees+=1
-        end
-      elseif not blocked then
-        -- 반경 3~5 스터드, 지표 높이 변화 0.5 이내: 새 구조물/충돌 장식 생성 없음.
-        local radius=3+((index*11)%5)*.55
-        meadowTerrain:FillBall(Vector3.new(x,2.06-radius+.43,z),radius,
-          index%7==0 and Enum.Material.Ground or
-          index%5==0 and Enum.Material.Grass or Enum.Material.LeafyGrass)
-        villageGroundPatches+=1
-      end
-      if index%16==0 then task.wait() end
-    end
-    gameWorld:SetAttribute("MeadowVillageGroundPatchCount",villageGroundPatches)
-    gameWorld:SetAttribute("MeadowVillageInteriorTreeCount",villageInteriorTrees)
-    -- [시장·생활 마당] 식탁처럼 보이던 가판대를 늘리지 않고 두 장터만 유지한다.
-    -- 기존 CC0 카트·울타리·등불을 농가와 골목에 비대칭 분산 배치한다.
-    local furnishings={
-      {"villageStall",-42,-151,3.15,.21},{"villageStall",43,-151,3.4,-.28},
-      {"villageCart",-65,-187,6,.34},{"villageCart",62,-253,5.6,-.31},
-      {"villageCart",-165,-234,6.1,.15},{"villageCart",176,-148,6.1,-.5},
-      {"villageLantern",-17,-102,5,0},{"villageLantern",19,-113,5,0},
-      {"villageLantern",-14,-184,5,0},{"villageLantern",18,-201,5,0},
-      {"villageLantern",-33,-269,5,0},{"villageLantern",24,-285,5,0},
-      {"villageLantern",-143,-119,4.8,0},{"villageLantern",157,-185,4.8,0},
-      -- [첫마을 동선] 실제 등록된 랜턴·수레를 골목 가장자리에 분산해 살아 있는 거리로 연출.
-      -- 촌장·우물·의뢰판·주요 흙길의 충돌/접근 지점은 비워 둔다.
-      {"villageLantern",-22,-69,4.5,.1},{"villageLantern",27,-86,4.5,-.1},
-      {"villageLantern",-27,-205,4.8,.2},{"villageLantern",27,-280,4.8,-.2},
-      -- [스카이림식 마을길 디테일] 중앙 길 양옆에 등불을 간격 맞춰 더 세우고 외곽 수레를 추가한다.
-      -- 모두 기존 등록 CC0 랜턴·수레만 재사용한다. 지면을 못 찾는 자리는 자동으로 건너뛴다.
-      {"villageLantern",-24,-126,4.8,.05},{"villageLantern",25,-136,4.8,-.05},
-      {"villageLantern",-25,-168,4.8,.1},{"villageLantern",26,-176,4.8,-.1},
-      {"villageLantern",-24,-224,4.8,.05},{"villageLantern",25,-236,4.8,-.05},
-      {"villageLantern",-26,-252,4.8,.1},{"villageLantern",26,-262,4.8,-.1},
-      {"villageCart",-112,-302,5.6,.2},{"villageCart",114,-312,5.8,-.25},
-      {"villageCart",-96,-76,5.6,-.18},{"villageCart",101,-72,5.8,.22},
-      {"villageCart",-135,-285,5.5,.32},{"villageCart",147,-291,5.8,-.27},
-      {"villageFence",-153,-77,4.8,.22},{"villageFence",-159,-94,4.8,.14},
-      {"villageFence",167,-84,4.8,-.27},{"villageFence",173,-106,4.8,-.12},
-      {"villageFence",-145,-231,4.8,.32},{"villageFence",-163,-241,4.8,.14},
-      {"villageFence",149,-238,4.8,-.25},{"villageFence",165,-247,4.8,-.18},
-      {"villageFence",-234,-150,4.8,math.pi*.5},{"villageFence",-234,-170,4.8,math.pi*.5},
-      {"villageFence",243,-158,4.8,math.pi*.5},{"villageFence",243,-178,4.8,math.pi*.5},
-      {"villageFence",-238,-278,4.8,.15},{"villageFence",-239,-295,4.8,.15},
-      {"villageFence",253,-271,4.8,-.13},{"villageFence",253,-289,4.8,-.13},
-      {"villageFence",-75,-326,4.8,0},{"villageFence",-57,-327,4.8,0},
-      {"villageFence",85,-330,4.8,0},{"villageFence",105,-331,4.8,0},
-    }
-    -- [마을 소품] 실물 CC0 원본: 아치형 입구, 낡은 성벽, 돌기둥, 돌길, 두 종류의 나무.
-    -- 모델의 게임별 사용권한이 미확정일 때는 기존 10종 소품만 유지한다.
-    if villageDetailReady then
-      for _,extra in ipairs({
-        {"villageArch",-251,-218,11.2,math.pi*.5,"서문 · 늑대 숲"},{"villageArch",251,-210,11.2,math.pi*.5,"동문 · 황혼 박쥐"},
-        {"villageRuinWall",-263,-181,6.2,.1},{"villageRuinWall",249,-302,5.6,-.2},
-        {"villagePillar",-31,-151,5.0,0},{"villagePillar",30,-153,5.0,0},
-        {"villagePillar",-32,-237,5.0,.1},{"villagePillar",32,-239,5.0,-.1},
-        {"villageTallTree",-250,-125,15,.22},{"villageTallTree",258,-226,16,-.28},
-        {"villageCrookedTree",-246,-300,12,.13},{"villageCrookedTree",240,-73,14,-.15},
-        -- 마을을 감싸는 외곽 숲 가장자리(키 큰 나무 + 휘어진 나무를 번갈아)
-        {"villageTallTree",-217,-86,15,.3},{"villageCrookedTree",226,-96,13,-.2},
-        {"villageTallTree",-206,-256,16,-.1},{"villageCrookedTree",216,-266,13,.25},
-        {"villageTallTree",-124,-334,15,.2},{"villageCrookedTree",132,-338,14,-.3},
-        {"villageCrookedTree",-206,-52,13,.1},{"villageTallTree",205,-48,16,-.2},
-      }) do
-        furnishings[#furnishings+1]=extra
-      end
-    end
-    for index,row in ipairs(furnishings) do
-      local propHeight=row[4]*1.3
-      local model=worldAsset(row[1],Vector3.new(row[2],3,row[3]),propHeight)
-      if model then
-        model.Name="Meadow_Village_"..row[1].."_"..index
-        model:SetAttribute("MeadowVillageScenery",true)
-        model:PivotTo(model:GetPivot()*CFrame.Angles(0,row[5],0))
-        -- [길잡이] 실제 등록된 석조 아치에만 동서문 표시를 달아 외곽 전투 동선을 명확히 한다.
-        if row[6] then
-          model:SetAttribute("VillageGate",row[6])
-          local gateMesh=model:FindFirstChildWhichIsA("MeshPart",true)
-          if gateMesh then
-            local sign=Instance.new("BillboardGui")
-            sign.Name="MeadowVillageGateSign"
-            sign.Adornee=gateMesh
-            sign.Size=UDim2.fromOffset(186,32)
-            sign.StudsOffsetWorldSpace=Vector3.new(0,propHeight*.6,0)
-            sign.MaxDistance=95
-            sign.AlwaysOnTop=false
-            sign.Parent=gateMesh
-            local caption=Instance.new("TextLabel")
-            caption.Size=UDim2.fromScale(1,1)
-            caption.BackgroundTransparency=1
-            caption.Font=Enum.Font.GothamBold
-            caption.TextSize=16
-            caption.TextStrokeTransparency=.28
-            caption.TextColor3=Color3.fromRGB(247,219,168)
-            caption.Text=row[6]
-            caption.Parent=sign
-          end
-        end
-        if row[1]=="villageFence" or row[1]=="villageCart" then
-          for _,mesh in ipairs(model:GetDescendants()) do
-            if mesh:IsA("MeshPart") then
-              mesh.Color=Color3.fromRGB(118,94,71)
-              mesh.Material=Enum.Material.Wood
-              mesh.CanCollide=row[1]=="villageFence"
-            end
-          end
-        elseif row[1]=="villageRuinWall"
-          or row[1]=="villagePillar" or row[1]=="villageArch" then
-          for _,mesh in ipairs(model:GetDescendants()) do
-            if mesh:IsA("MeshPart") then
-              mesh.Material=Enum.Material.Slate
-              mesh.Color=Color3.fromRGB(127,125,114)
-              mesh.CanCollide=false
-            end
-          end
-        elseif row[1]=="villageLantern" then
-          local mesh=model:FindFirstChildWhichIsA("MeshPart",true)
-          if mesh then
-            local glow=Instance.new("PointLight")
-            glow.Name="MeadowVillageLanternGlow"
-            glow.Color=Color3.fromRGB(255,176,101)
-            glow.Brightness=1.05
-            glow.Range=15
-            glow.Shadows=false
-            glow.Parent=mesh
-            villageLanternLights[#villageLanternLights+1]=glow
-          end
-        end
-        villageProps+=1
-      end
-      if index%4==0 then task.wait(.03) end
-    end
-    -- [위쳐·스카이림식 생활 공간] 실제 등록된 CC0 모델만 구역별로 재사용한다.
-    -- 장식은 퀘스트·길·충돌·경제의 소유권을 갖지 않는다.
-    local villageLivedInScenes={
-      -- [약초상 뒷마당] 약초 꾸러미·약병·울타리.
-      {"villageFence",-120,-116,4.4,.14,"HERBALISTS"},
-      {"villageFence",-121,-143,4.4,.05,"HERBALISTS"},
-      {"item_potion1_filled",-128,-131,1.8,.32,"HERBALISTS"},
-      {"item_pouch",-126,-149,2.4,-.24,"HERBALISTS"},
-      {"villageCart",-135,-136,5.5,.27,"HERBALISTS"},
-      -- [여관·장터] 짐수레·천막·보따리.
-      {"villageStall",54,-76,5.1,.23,"MARKET"},
-      {"item_chalice",50,-87,1.65,.12,"MARKET"},
-      {"item_backpack",143,-131,3.0,-.35,"MARKET"},
-      {"item_pouch",136,-132,2.4,.27,"MARKET"},
-      {"villageCart",152,-137,6.1,-.3,"MARKET"},
-      {"item_chickenleg",159,-155,1.7,.28,"MARKET"},
-      -- [대장간·목수] 작업용 망치·벌목 도끼·석재와 장작.
-      {"item_hammer_double",-130,-202,2.4,-.18,"CRAFT"},
-      {"item_rock_1",-141,-195,3.3,.19,"CRAFT"},
-      {"item_woodlog",-135,-209,3.4,.38,"CRAFT"},
-      {"villageCart",-148,-211,5.8,-.25,"CRAFT"},
-      {"item_axe_small",-215,-183,2.2,.28,"CRAFT"},
-      {"item_woodlog",-221,-199,3.6,-.14,"CRAFT"},
-      {"item_woodlog",-216,-212,3.0,.36,"CRAFT"},
-      -- [숲 가장자리] 벌목꾼·숲지기의 작업 흔적.
-      {"item_woodlog",-215,-121,4.1,.32,"FOREST_EDGE"},
-      {"item_axe_small",-210,-131,2.5,-.18,"FOREST_EDGE"},
-      {"villageCart",-222,-136,5.8,.43,"FOREST_EDGE"},
-      {"item_bow_wooden",216,-130,2.5,.18,"FOREST_EDGE"},
-      {"villageFence",227,-143,5.0,-.18,"FOREST_EDGE"},
-      -- [주거지] 땔감·보따리·가벼운 뒷마당.
-      {"villageFence",-126,-260,4.6,.12,"RESIDENTIAL"},
-      {"item_woodlog",-129,-276,2.9,-.29,"RESIDENTIAL"},
-      {"item_pouch",128,-256,2.0,.34,"RESIDENTIAL"},
-      {"villageCart",139,-265,5.2,-.21,"RESIDENTIAL"},
-      {"villageFence",143,-282,4.4,-.12,"RESIDENTIAL"},
-      -- [농가·창고] 곡물 수송로를 따라 수레·울타리.
-      {"villageFence",-237,-266,4.7,.12,"FARMLAND"},
-      {"villageFence",-239,-284,4.7,.08,"FARMLAND"},
-      {"villageCart",-228,-284,5.7,-.16,"FARMLAND"},
-      {"item_pouch",-213,-298,2.6,.19,"FARMLAND"},
-      {"item_woodlog",221,-291,3.2,-.19,"FARMLAND"},
-      {"villageFence",242,-291,4.8,-.17,"FARMLAND"},
-      {"item_pouch",250,-322,2.7,.13,"FARMLAND"},
-      {"villageCart",247,-276,5.6,.3,"FARMLAND"},
-      -- [여관 앞마당] 술잔·닭다리·책 한 권이 놓인 손님 자리, 입구 등불, 짐수레.
-      {"item_chalice",76,-92,1.65,.4,"MARKET"},{"item_chickenleg",72,-100,1.7,-.3,"MARKET"},
-      {"item_book1_closed",69,-90,1.6,.6,"MARKET"},{"item_chalice",73,-107,1.65,-.5,"MARKET"},
-      {"villageLantern",80,-84,4.6,0,"MARKET"},{"villageLantern",79,-116,4.6,0,"MARKET"},
-      {"villageCart",114,-82,5.6,.2,"MARKET"},{"item_backpack",120,-90,3.0,-.4,"MARKET"},
-      -- [마을 회관] 공고 두루마리와 열쇠, 양옆 등불.
-      {"villageLantern",83,-149,4.6,0,"MARKET"},{"villageLantern",83,-174,4.6,0,"MARKET"},
-      {"item_scroll",84,-158,1.8,.3,"MARKET"},{"item_key1",83,-165,1.5,-.2,"MARKET"},
-      -- [대장간] 만들다 만 검, 철 갑옷, 금괴, 화로 곁 횃불.
-      {"item_sword",-112,-184,2.6,.9,"CRAFT"},{"item_armor_metal",-84,-205,3.2,-.3,"CRAFT"},
-      {"item_gold_ingots",-120,-196,1.8,.5,"CRAFT"},{"item_torch",-86,-178,2.4,0,"CRAFT"},
-      {"item_dagger",-109,-206,1.8,-.7,"CRAFT"},
-      -- [약초상] 약병 선반 느낌의 병들과 광물, 약초 책.
-      {"item_potion2_filled",-100,-124,1.8,.2,"HERBALISTS"},{"item_potion3_filled",-82,-124,1.8,-.3,"HERBALISTS"},
-      {"item_potion4_filled",-96,-146,1.8,.5,"HERBALISTS"},{"item_mineral",-104,-143,2.2,.1,"HERBALISTS"},
-      {"item_book1_closed",-83,-146,1.6,.4,"HERBALISTS"},
-      -- [농가·마구간] 장작더미, 짐수레, 울타리, 곡식 자루.
-      {"item_woodlog",166,-262,3.0,.4,"FARMLAND"},{"item_woodlog",168,-286,3.2,.7,"FARMLAND"},
-      {"villageCart",200,-258,5.6,.2,"FARMLAND"},{"villageFence",208,-264,4.8,.1,"FARMLAND"},
-      {"item_pouch",196,-290,2.6,-.3,"FARMLAND"},
-      -- [곡물 창고] 곡식 자루와 수레, 장작.
-      {"item_pouch",-168,-256,2.6,.2,"FARMLAND"},{"villageCart",-196,-254,5.6,-.2,"FARMLAND"},
-      {"item_woodlog",-166,-284,3.2,.3,"FARMLAND"},{"item_pouch",-196,-284,2.6,.6,"FARMLAND"},
-      -- [동서 숲길] 등록된 실제 랜턴에만 밤빛을 더한다.
-      {"villageLantern",-243,-234,4.3,0,"GATE"},
-      {"villageLantern",241,-229,4.3,0,"GATE"},
-    }
-    local livedInCount=0
-    for index,row in ipairs(villageLivedInScenes) do
-      local position=Vector2.new(row[2],row[3])
-      local protected=false
-      for _,node in ipairs({
-        {0,-101,19},{0,-146,19},{-68,-122,15},{69,-129,15},
-        {-2,-188,15},{-41,-128,13},{-24,-174,13},{57,-207,13},
-      }) do
-        if (position-Vector2.new(node[1],node[2])).Magnitude<node[3] then
-          protected=true
-          break
-        end
-      end
-      if not protected then
-        local item=worldAsset(row[1],Vector3.new(row[2],3,row[3]),row[4])
-        if item then
-          item.Name="Meadow_Village_LivedIn_"..row[6].."_"..index
-          item:SetAttribute("MeadowVillageScenery",true)
-          item:SetAttribute("VillageDistrict",row[6])
-          item:SetAttribute("VillageDressingSource","REGISTERED_CC0_NATIVE_ASSET")
-          -- 수입 모델의 피벗이 떠 있어도 보이는 메시 중심으로만 회전한다.
-          local box=item:GetBoundingBox()
-          item:PivotTo(CFrame.new(box.Position)*CFrame.Angles(0,row[5],0)
-            *CFrame.new(-box.Position)*item:GetPivot())
-          for _,mesh in ipairs(item:GetDescendants()) do
-            if mesh:IsA("MeshPart") then
-              mesh.CanCollide=false
-              mesh.CanQuery=false
-              mesh.CanTouch=false
-              if row[1]=="villageFence" or row[1]=="villageCart" then
-                mesh.Material=Enum.Material.Wood
-                mesh.Color=row[6]=="FARMLAND" and Color3.fromRGB(121,104,78)
-                  or row[6]=="CRAFT" and Color3.fromRGB(102,83,69)
-                  or Color3.fromRGB(130,104,80)
-              end
-            end
-          end
-          if row[1]=="villageLantern" then
-            local host=item:FindFirstChildWhichIsA("MeshPart",true)
-            if host then
-              local light=Instance.new("PointLight")
-              light.Name="MeadowVillageLanternGlow"
-              light.Color=Color3.fromRGB(255,179,111)
-              light.Brightness=0
-              light.Range=13
-              light.Shadows=false
-              light.Parent=host
-              villageLanternLights[#villageLanternLights+1]=light
-            end
-          end
-          livedInCount+=1
-        end
-      end
-      if index%5==0 then task.wait(.03) end
-    end
-    gameWorld:SetAttribute("MeadowVillageLivedInDetailCount",livedInCount)
-    gameWorld:SetAttribute("MeadowVillageWindowLightCount",villageWindowLightCount)
-    -- [마을 3D 디테일 V2] Kenney CC0(Town/Survival/Food/Nature) 실물 모델만 사용한다. 파츠 조립 없음.
-    -- 좌표는 도로·건물·퀘스트 보호 지점·기존 소품과 겹치지 않도록 미리 검증한 값이다.
-    -- {키, x, z, 높이, 회전, 구역, 지면 위 높이(상자·통 위 음식)}
-    do
-    local villageDetailV2={
-      {"vxBucket",-109.3,-137.2,1.79,0.36,"HERBALISTS",0},
-      {"vxBarrelOpen",-107.6,-133.8,3.2,2.72,"HERBALISTS",0},
-      {"villageHedge",-82.5,-114.7,1.55,4.01,"HERBALISTS",0},
-      {"villageHedge",-104.9,-118.6,1.55,0.39,"HERBALISTS",0},
-      {"vxPotStew",-85.2,-153.2,0.61,1.53,"HERBALISTS",0},
-      {"vxCabbage",-76.0,-148.0,0.9,1.81,"HERBALISTS",0},
-      {"vxFoodPumpkin",-89.2,-153.1,1.2,5.5,"HERBALISTS",0},
-      {"vxBox",-72.7,-139.6,2.35,4.17,"HERBALISTS",0},
-      {"vxApple",-72.5,-139.5,0.45,6.24,"HERBALISTS",2.3},
-      {"vxPie",-72.3,-139.9,0.26,2.42,"HERBALISTS",2.3},
-      {"villageStallRed",92.3,-76.3,7.69,0.13,"MARKET",0},
-      {"villageStallGreen",111.4,-116.5,7.69,-3.01,"MARKET",0},
-      {"villageBannerRed",83.3,-121.1,5.21,1.04,"MARKET",0},
-      {"villageStallBench",97.0,-125.1,1.43,-3.01,"MARKET",0},
-      {"villageStallStool",75.6,-86.9,1.43,3.99,"MARKET",0},
-      {"vxBarrel",112.8,-99.0,3.2,0.64,"MARKET",0},
-      {"vxBarrel",115.5,-95.0,3.2,6.15,"MARKET",0},
-      {"vxBarrelOpen",104.8,-76.7,3.2,3.35,"MARKET",0},
-      {"vxBox",96.0,-120.8,2.35,1.4,"MARKET",0},
-      {"vxFoodPumpkin",96.3,-120.5,1.2,4.65,"MARKET",2.3},
-      {"vxFoodCarrot",95.8,-120.8,1.0,2.23,"MARKET",2.3},
-      {"vxBoxOpen",111.4,-95.4,2.91,1.76,"MARKET",0},
-      {"vxCheese",111.4,-95.4,0.37,1.22,"MARKET",2.51},
-      {"vxBoxOpen",74.4,-112.7,2.91,5.08,"MARKET",0},
-      {"vxPie",74.4,-112.7,0.26,6.21,"MARKET",2.51},
-      {"vxBarrel",92.0,-122.4,3.2,1.12,"MARKET",0},
-      {"vxMug",92.3,-122.4,0.46,4.96,"MARKET",3.15},
-      {"vxMug",91.6,-122.2,0.46,2.09,"MARKET",3.15},
-      {"vxWorkbenchAnvil",-90.4,-216.1,3.2,2.49,"CRAFT",0},
-      {"vxWorkbench",-117.6,-179.0,2.73,4.55,"CRAFT",0},
-      {"vxWorkbenchGrind",-91.6,-210.2,2.63,5.19,"CRAFT",0},
-      {"vxResourcePlanks",-76.1,-195.7,0.85,2.2,"CRAFT",0},
-      {"vxResourceWood",-115.4,-198.5,0.56,0.09,"CRAFT",0},
-      {"vxResourceStone",-119.6,-183.5,1.03,5.19,"CRAFT",0},
-      {"vxBoxLarge",-93.4,-174.4,2.35,1.84,"CRAFT",0},
-      {"vxBarrel",-96.7,-171.5,3.2,1.63,"CRAFT",0},
-      {"vxToolPickaxe",-118.8,-187.4,2.26,5.68,"CRAFT",0},
-      {"vxToolShovel",-75.0,-192.4,2.73,1.08,"CRAFT",0},
-      {"vxPlanks",-101.8,-170.5,0.37,3.19,"CRAFT",0},
-      {"vxPoles",-105.4,-215.4,6.2,5.92,"CRAFT",0},
-      {"villageBannerRed",97.4,-135.1,5.21,1.04,"CIVIC",0},
-      {"villageBannerGreen",125.6,-170.9,5.21,-0.35,"CIVIC",0},
-      {"vxChest",113.4,-144.2,2.44,2.78,"CIVIC",0},
-      {"vxSignpost",105.1,-189.2,4.32,0.66,"CIVIC",0},
-      {"villageHedgeLarge",114.4,-138.5,3.72,4.15,"CIVIC",0},
-      {"villageHedge",110.1,-180.5,1.55,2.71,"CIVIC",0},
-      {"villagePillarWood",107.0,-138.5,6.2,4.54,"CIVIC",0},
-      {"villageHedge",-98.1,-239.8,1.55,3.22,"RESIDENTIAL",0},
-      {"vxBucket",-69.9,-247.8,1.79,4.95,"RESIDENTIAL",0},
-      {"vxBarrel",-90.5,-241.0,3.2,4.89,"RESIDENTIAL",0},
-      {"vxResourceWood",-107.0,-246.5,0.56,5.15,"RESIDENTIAL",0},
-      {"villageStallBench",-73.0,-264.9,1.43,-2.75,"RESIDENTIAL",0},
-      {"villageWheel",-102.6,-249.1,2.98,5.9,"RESIDENTIAL",0},
-      {"vxFoodPumpkin",-102.1,-270.7,1.2,0.53,"RESIDENTIAL",0},
-      {"vxBox",-79.6,-267.9,2.35,5.42,"RESIDENTIAL",0},
-      {"vxLoafRound",-79.8,-267.9,0.49,5.82,"RESIDENTIAL",2.3},
-      {"vxApple",-79.8,-268.3,0.45,3.31,"RESIDENTIAL",2.3},
-      {"villageHedge",90.2,-233.0,1.55,1.01,"RESIDENTIAL",0},
-      {"vxBucket",105.8,-244.5,1.79,1.96,"RESIDENTIAL",0},
-      {"vxBarrel",81.7,-229.8,3.2,1.82,"RESIDENTIAL",0},
-      {"vxResourceWood",79.6,-236.5,0.56,1.57,"RESIDENTIAL",0},
-      {"villageStallBench",110.1,-248.0,1.43,-2.87,"RESIDENTIAL",0},
-      {"villageWheel",72.3,-255.5,2.98,2.98,"RESIDENTIAL",0},
-      {"vxFoodPumpkin",104.6,-256.8,1.2,5.15,"RESIDENTIAL",0},
-      {"vxBox",71.1,-241.9,2.35,5.24,"RESIDENTIAL",0},
-      {"vxFoodFish",70.9,-242.2,0.54,1.44,"RESIDENTIAL",2.3},
-      {"vxLoafBaguette",70.8,-241.5,0.42,4.58,"RESIDENTIAL",2.3},
-      {"vxTreeLog",-164.9,-93.2,2.63,6.17,"FOREST_EDGE",0},
-      {"vxTreeLog",-170.4,-121.6,2.63,3.93,"FOREST_EDGE",0},
-      {"vxResourceWood",-165.5,-120.8,0.56,0.35,"FOREST_EDGE",0},
-      {"vxToolAxe",-186.6,-123.6,2.44,3.18,"FOREST_EDGE",0},
-      {"vxCampfirePit",-160.1,-112.3,1.03,4.35,"FOREST_EDGE",0},
-      {"vxTent",-162.9,-104.6,4.61,1.69,"FOREST_EDGE",0},
-      {"vxBedrollPacked",-187.8,-90.9,0.85,2.03,"FOREST_EDGE",0},
-      {"vxRockA",-174.8,-93.6,3.67,2.11,"FOREST_EDGE",0},
-      {"vxTreeLog",192.9,-103.3,2.63,4.12,"FOREST_EDGE",0},
-      {"vxTreeLog",178.2,-91.6,2.63,0.57,"FOREST_EDGE",0},
-      {"vxResourceWood",184.7,-127.0,0.56,3.69,"FOREST_EDGE",0},
-      {"vxToolAxe",164.3,-101.3,2.44,3.96,"FOREST_EDGE",0},
-      {"vxCampfirePit",196.6,-101.1,1.03,5.36,"FOREST_EDGE",0},
-      {"vxTent",189.9,-94.5,4.61,4.93,"FOREST_EDGE",0},
-      {"vxBedrollPacked",161.3,-123.6,0.85,4.53,"FOREST_EDGE",0},
-      {"vxRockA",160.7,-111.4,3.67,3.89,"FOREST_EDGE",0},
-      {"vxWorkbenchAnvil",-165.9,-174.1,3.2,4.49,"CRAFT",0},
-      {"vxWorkbench",-197.7,-192.5,2.73,4.4,"CRAFT",0},
-      {"vxWorkbenchGrind",-201.0,-191.8,2.63,4.73,"CRAFT",0},
-      {"vxResourcePlanks",-198.4,-199.9,0.85,0.1,"CRAFT",0},
-      {"vxResourceWood",-187.3,-210.6,0.56,4.47,"CRAFT",0},
-      {"vxResourceStone",-159.6,-196.5,1.03,0.53,"CRAFT",0},
-      {"vxBoxLarge",-159.5,-185.8,2.35,6.03,"CRAFT",0},
-      {"vxBarrel",-192.5,-177.7,3.2,0.32,"CRAFT",0},
-      {"vxToolPickaxe",-178.4,-173.3,2.26,2.87,"CRAFT",0},
-      {"vxToolShovel",-159.0,-181.6,2.73,5.64,"CRAFT",0},
-      {"vxPlanks",-162.7,-180.4,0.37,4.69,"CRAFT",0},
-      {"vxPoles",-169.0,-205.4,6.2,4.75,"CRAFT",0},
-      {"villageStallRed",157.8,-174.9,7.69,0.8,"MARKET",0},
-      {"villageStallGreen",196.8,-170.1,7.69,-0.06,"MARKET",0},
-      {"villageBannerRed",163.8,-190.3,5.21,1.5,"MARKET",0},
-      {"villageStallBench",193.9,-182.8,1.43,-0.06,"MARKET",0},
-      {"villageStallStool",173.6,-196.7,1.43,2.93,"MARKET",0},
-      {"vxBarrel",180.3,-201.7,3.2,3.45,"MARKET",0},
-      {"vxBarrel",199.8,-180.7,3.2,2.43,"MARKET",0},
-      {"vxBarrelOpen",177.7,-197.1,3.2,2.26,"MARKET",0},
-      {"vxBox",165.7,-166.0,2.35,5.5,"MARKET",0},
-      {"vxFoodFish",165.3,-165.6,0.54,4.28,"MARKET",2.3},
-      {"vxApple",165.6,-165.8,0.45,2.61,"MARKET",2.3},
-      {"vxBoxOpen",193.5,-186.2,2.91,0.07,"MARKET",0},
-      {"vxPie",193.5,-186.2,0.26,1.82,"MARKET",2.51},
-      {"vxBoxOpen",173.2,-159.1,2.91,1.57,"MARKET",0},
-      {"vxCheese",173.2,-159.1,0.37,2.74,"MARKET",2.51},
-      {"vxBarrel",182.0,-197.8,3.2,0.18,"MARKET",0},
-      {"vxMug",182.3,-197.8,0.46,4.79,"MARKET",3.15},
-      {"vxMug",181.6,-197.6,0.46,2.51,"MARKET",3.15},
-      {"villageCartHigh",-176.7,-252.5,5.33,5.86,"FARMLAND",0},
-      {"vxBoxLarge",-200.8,-258.2,2.35,0.87,"FARMLAND",0},
-      {"vxBarrel",-185.9,-250.8,3.2,4.64,"FARMLAND",0},
-      {"vxBucket",-191.1,-286.2,1.79,4.04,"FARMLAND",0},
-      {"vxToolHoe",-163.0,-260.3,2.26,5.1,"FARMLAND",0},
-      {"villageWheel",-201.9,-276.5,2.98,2.09,"FARMLAND",0},
-      {"villageFenceGate",-190.6,-251.5,2.36,-3.12,"FARMLAND",0},
-      {"vxFoodPumpkin",-175.0,-287.8,1.2,0.13,"FARMLAND",0},
-      {"vxFoodPumpkin",-184.9,-247.0,1.2,3.13,"FARMLAND",0},
-      {"villageHedge",-200.1,-279.1,1.55,4.31,"FARMLAND",0},
-      {"vxBox",-205.0,-274.3,2.35,5.33,"FARMLAND",0},
-      {"vxBread",-204.6,-274.4,0.07,4.06,"FARMLAND",2.3},
-      {"vxCheese",-205.1,-274.5,0.37,5.12,"FARMLAND",2.3},
-      {"villageCartHigh",199.9,-277.6,5.33,2.67,"FARMLAND",0},
-      {"vxBoxLarge",184.0,-297.0,2.35,6.08,"FARMLAND",0},
-      {"vxBarrel",203.7,-284.2,3.2,3.32,"FARMLAND",0},
-      {"vxBucket",161.9,-269.9,1.79,4.92,"FARMLAND",0},
-      {"vxToolHoe",185.0,-255.8,2.26,6.11,"FARMLAND",0},
-      {"villageWheel",196.2,-285.0,2.98,4.88,"FARMLAND",0},
-      {"villageFenceGate",166.0,-281.4,2.36,2.51,"FARMLAND",0},
-      {"vxFoodPumpkin",176.7,-297.6,1.2,3.94,"FARMLAND",0},
-      {"vxFoodPumpkin",183.6,-292.0,1.2,1.89,"FARMLAND",0},
-      {"villageHedge",183.0,-252.9,1.55,3.44,"FARMLAND",0},
-      {"vxBox",201.9,-270.3,2.35,4.08,"FARMLAND",0},
-      {"vxApple",201.6,-269.9,0.45,4.07,"FARMLAND",2.3},
-      {"vxFoodPumpkin",201.5,-270.6,1.2,2.67,"FARMLAND",2.3},
-      {"villageHedge",-110.5,-330.5,1.55,2.28,"RESIDENTIAL",0},
-      {"vxBucket",-109.3,-292.3,1.79,0.42,"RESIDENTIAL",0},
-      {"vxBarrel",-120.4,-311.6,3.2,4.81,"RESIDENTIAL",0},
-      {"vxResourceWood",-97.8,-295.1,0.56,1.67,"RESIDENTIAL",0},
-      {"villageStallBench",-91.9,-322.1,1.43,3.06,"RESIDENTIAL",0},
-      {"villageWheel",-118.6,-322.1,2.98,4.46,"RESIDENTIAL",0},
-      {"vxFoodPumpkin",-92.2,-301.8,1.2,1.04,"RESIDENTIAL",0},
-      {"vxBox",-121.8,-314.8,2.35,1.96,"RESIDENTIAL",0},
-      {"vxPie",-121.5,-314.3,0.26,2.78,"RESIDENTIAL",2.3},
-      {"vxFoodFish",-122.2,-315.2,0.54,0.51,"RESIDENTIAL",2.3},
-      {"villageHedge",97.5,-292.6,1.55,0.55,"RESIDENTIAL",0},
-      {"vxBucket",100.3,-328.2,1.79,3.4,"RESIDENTIAL",0},
-      {"vxBarrel",93.3,-324.7,3.2,3.93,"RESIDENTIAL",0},
-      {"vxResourceWood",120.3,-316.6,0.56,4.69,"RESIDENTIAL",0},
-      {"villageStallBench",97.0,-332.1,1.43,2.92,"RESIDENTIAL",0},
-      {"villageWheel",87.8,-323.8,2.98,5.95,"RESIDENTIAL",0},
-      {"vxFoodPumpkin",110.3,-332.9,1.2,5.12,"RESIDENTIAL",0},
-      {"vxBox",126.6,-310.8,2.35,1.91,"RESIDENTIAL",0},
-      {"vxPie",126.7,-311.0,0.26,2.01,"RESIDENTIAL",2.3},
-      {"vxCabbage",126.5,-310.5,0.9,0.5,"RESIDENTIAL",2.3},
-      {"villageCartHigh",-211.9,-319.3,5.33,2.05,"FARMLAND",0},
-      {"vxBoxLarge",-247.5,-322.8,2.35,2.81,"FARMLAND",0},
-      {"vxBarrel",-242.3,-335.5,3.2,4.7,"FARMLAND",0},
-      {"vxBucket",-218.6,-337.9,1.79,0.76,"FARMLAND",0},
-      {"vxToolHoe",-230.2,-338.4,2.26,1.55,"FARMLAND",0},
-      {"villageWheel",-215.8,-334.8,2.98,2.05,"FARMLAND",0},
-      {"villageFenceGate",-222.5,-339.9,2.36,-2.48,"FARMLAND",0},
-      {"vxFoodPumpkin",-217.7,-312.5,1.2,6.11,"FARMLAND",0},
-      {"vxFoodPumpkin",-246.1,-332.9,1.2,2.34,"FARMLAND",0},
-      {"villageHedge",-238.0,-335.6,1.55,0.07,"FARMLAND",0},
-      {"vxBox",-237.5,-306.8,2.35,1.16,"FARMLAND",0},
-      {"vxCheese",-237.8,-306.5,0.37,3.44,"FARMLAND",2.3},
-      {"vxBread",-238.0,-307.2,0.07,2.48,"FARMLAND",2.3},
-      {"villageCartHigh",206.8,-330.3,5.33,0.57,"FARMLAND",0},
-      {"vxBoxLarge",236.6,-306.4,2.35,2.57,"FARMLAND",0},
-      {"vxBarrel",222.3,-306.4,3.2,5.99,"FARMLAND",0},
-      {"vxBucket",218.5,-305.8,1.79,2.24,"FARMLAND",0},
-      {"vxToolHoe",244.4,-324.4,2.26,1.24,"FARMLAND",0},
-      {"villageWheel",223.6,-341.2,2.98,0.04,"FARMLAND",0},
-      {"villageFenceGate",234.0,-340.9,2.36,2.36,"FARMLAND",0},
-      {"vxFoodPumpkin",234.4,-310.3,1.2,3.47,"FARMLAND",0},
-      {"vxFoodPumpkin",212.1,-341.0,1.2,0.56,"FARMLAND",0},
-      {"villageHedge",212.7,-336.8,1.55,3.17,"FARMLAND",0},
-      {"vxBox",233.5,-345.0,2.35,1.24,"FARMLAND",0},
-      {"vxCabbage",234.0,-345.0,0.9,0.34,"FARMLAND",2.3},
-      {"vxApple",234.0,-345.1,0.45,5.68,"FARMLAND",2.3},
-      {"vxSignpost",12.0,-63.6,4.32,1.46,"GATE",0},
-      {"vxSignpost",-12.9,-206.7,4.32,-0.0,"GATE",0},
-      {"vxSignpost",8.7,-292.6,4.32,2.26,"GATE",0},
-      {"vxSignpost",-155.7,-201.9,4.32,-1.29,"GATE",0},
-      {"vxSignpost",143.8,-201.9,4.32,0.27,"GATE",0},
-      {"SOIL",-201.3,-301.2,0.1,0,"FARMLAND",0},
-      {"SOIL",-201.3,-298.4,0.1,0,"FARMLAND",0},
-      {"SOIL",-201.3,-295.6,0.1,0,"FARMLAND",0},
-      {"SOIL",-197.0,-301.2,0.1,0,"FARMLAND",0},
-      {"SOIL",-197.0,-298.4,0.1,0,"FARMLAND",0},
-      {"SOIL",-197.0,-295.6,0.1,0,"FARMLAND",0},
-      {"SOIL",-192.7,-301.2,0.1,0,"FARMLAND",0},
-      {"SOIL",-192.7,-298.4,0.1,0,"FARMLAND",0},
-      {"SOIL",-192.7,-295.6,0.1,0,"FARMLAND",0},
-      {"SOIL",-188.4,-301.2,0.1,0,"FARMLAND",0},
-      {"SOIL",-188.4,-298.4,0.1,0,"FARMLAND",0},
-      {"SOIL",-188.4,-295.6,0.1,0,"FARMLAND",0},
-      {"vxFoodPumpkin",-202.2,-301.2,1.3,0.02,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-200.4,-301.2,1.3,6.19,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-202.2,-298.4,1.3,2.92,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-200.4,-298.4,1.3,2.81,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-202.2,-295.6,1.3,3.88,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-200.4,-295.6,1.3,5.14,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-197.9,-301.2,1.3,5.25,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-196.1,-301.2,1.3,5.09,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-197.9,-298.4,1.3,2.51,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-196.1,-298.4,1.3,0.42,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-197.9,-295.6,1.3,2.25,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-196.1,-295.6,1.3,2.29,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-193.6,-301.2,1.3,5.04,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-191.8,-301.2,1.3,3.17,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-193.6,-298.4,1.3,4.13,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-191.8,-298.4,1.3,0.26,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-193.6,-295.6,1.3,0.82,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-191.8,-295.6,1.3,5.79,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-189.3,-301.2,1.3,1.97,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-187.5,-301.2,1.3,4.52,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-189.3,-298.4,1.3,0.5,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-187.5,-298.4,1.3,4.72,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-189.3,-295.6,1.3,5.62,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-187.5,-295.6,1.3,4.1,"FARMLAND",0.05},
-      {"SOIL",-143.2,-329.5,0.1,0,"FARMLAND",0},
-      {"SOIL",-143.2,-326.7,0.1,0,"FARMLAND",0},
-      {"SOIL",-143.2,-323.9,0.1,0,"FARMLAND",0},
-      {"SOIL",-138.9,-329.5,0.1,0,"FARMLAND",0},
-      {"SOIL",-138.9,-326.7,0.1,0,"FARMLAND",0},
-      {"SOIL",-138.9,-323.9,0.1,0,"FARMLAND",0},
-      {"SOIL",-134.6,-329.5,0.1,0,"FARMLAND",0},
-      {"SOIL",-134.6,-326.7,0.1,0,"FARMLAND",0},
-      {"SOIL",-134.6,-323.9,0.1,0,"FARMLAND",0},
-      {"SOIL",-130.3,-329.5,0.1,0,"FARMLAND",0},
-      {"SOIL",-130.3,-326.7,0.1,0,"FARMLAND",0},
-      {"SOIL",-130.3,-323.9,0.1,0,"FARMLAND",0},
-      {"vxFoodPumpkin",-144.1,-329.5,1.3,6.26,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-142.3,-329.5,1.3,4.6,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-144.1,-326.7,1.3,5.12,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-142.3,-326.7,1.3,1.22,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-144.1,-323.9,1.3,6.17,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-142.3,-323.9,1.3,3.09,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-139.8,-329.5,1.3,6.01,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-138.0,-329.5,1.3,5.75,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-139.8,-326.7,1.3,1.04,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-138.0,-326.7,1.3,4.95,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-139.8,-323.9,1.3,5.84,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-138.0,-323.9,1.3,0.41,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-135.5,-329.5,1.3,2.2,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-133.7,-329.5,1.3,4.75,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-135.5,-326.7,1.3,1.0,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-133.7,-326.7,1.3,5.63,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-135.5,-323.9,1.3,1.73,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-133.7,-323.9,1.3,5.12,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-131.2,-329.5,1.3,0.9,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-129.4,-329.5,1.3,3.15,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-131.2,-326.7,1.3,5.78,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-129.4,-326.7,1.3,1.31,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-131.2,-323.9,1.3,1.65,"FARMLAND",0.05},
-      {"vxFoodPumpkin",-129.4,-323.9,1.3,3.18,"FARMLAND",0.05},
-      {"SOIL",195.7,-309.3,0.1,0,"FARMLAND",0},
-      {"SOIL",195.7,-306.5,0.1,0,"FARMLAND",0},
-      {"SOIL",195.7,-303.7,0.1,0,"FARMLAND",0},
-      {"SOIL",200.0,-309.3,0.1,0,"FARMLAND",0},
-      {"SOIL",200.0,-306.5,0.1,0,"FARMLAND",0},
-      {"SOIL",200.0,-303.7,0.1,0,"FARMLAND",0},
-      {"SOIL",204.3,-309.3,0.1,0,"FARMLAND",0},
-      {"SOIL",204.3,-306.5,0.1,0,"FARMLAND",0},
-      {"SOIL",204.3,-303.7,0.1,0,"FARMLAND",0},
-      {"SOIL",208.6,-309.3,0.1,0,"FARMLAND",0},
-      {"SOIL",208.6,-306.5,0.1,0,"FARMLAND",0},
-      {"SOIL",208.6,-303.7,0.1,0,"FARMLAND",0},
-      {"vxCabbage",194.8,-309.3,1.1,2.53,"FARMLAND",0.05},
-      {"vxCabbage",196.6,-309.3,1.1,4.0,"FARMLAND",0.05},
-      {"vxCabbage",194.8,-306.5,1.1,1.75,"FARMLAND",0.05},
-      {"vxCabbage",196.6,-306.5,1.1,2.06,"FARMLAND",0.05},
-      {"vxCabbage",194.8,-303.7,1.1,2.37,"FARMLAND",0.05},
-      {"vxCabbage",196.6,-303.7,1.1,4.97,"FARMLAND",0.05},
-      {"vxCabbage",199.1,-309.3,1.1,1.66,"FARMLAND",0.05},
-      {"vxCabbage",200.9,-309.3,1.1,4.82,"FARMLAND",0.05},
-      {"vxCabbage",199.1,-306.5,1.1,0.31,"FARMLAND",0.05},
-      {"vxCabbage",200.9,-306.5,1.1,5.39,"FARMLAND",0.05},
-      {"vxCabbage",199.1,-303.7,1.1,6.07,"FARMLAND",0.05},
-      {"vxCabbage",200.9,-303.7,1.1,2.85,"FARMLAND",0.05},
-      {"vxCabbage",203.4,-309.3,1.1,3.27,"FARMLAND",0.05},
-      {"vxCabbage",205.2,-309.3,1.1,4.33,"FARMLAND",0.05},
-      {"vxCabbage",203.4,-306.5,1.1,5.63,"FARMLAND",0.05},
-      {"vxCabbage",205.2,-306.5,1.1,1.58,"FARMLAND",0.05},
-      {"vxCabbage",203.4,-303.7,1.1,3.36,"FARMLAND",0.05},
-      {"vxCabbage",205.2,-303.7,1.1,5.38,"FARMLAND",0.05},
-      {"vxCabbage",207.7,-309.3,1.1,4.63,"FARMLAND",0.05},
-      {"vxCabbage",209.5,-309.3,1.1,2.33,"FARMLAND",0.05},
-      {"vxCabbage",207.7,-306.5,1.1,2.36,"FARMLAND",0.05},
-      {"vxCabbage",209.5,-306.5,1.1,2.32,"FARMLAND",0.05},
-      {"vxCabbage",207.7,-303.7,1.1,0.92,"FARMLAND",0.05},
-      {"vxCabbage",209.5,-303.7,1.1,2.08,"FARMLAND",0.05},
-      {"SOIL",140.0,-330.4,0.1,0,"FARMLAND",0},
-      {"SOIL",140.0,-327.6,0.1,0,"FARMLAND",0},
-      {"SOIL",140.0,-324.8,0.1,0,"FARMLAND",0},
-      {"SOIL",144.3,-330.4,0.1,0,"FARMLAND",0},
-      {"SOIL",144.3,-327.6,0.1,0,"FARMLAND",0},
-      {"SOIL",144.3,-324.8,0.1,0,"FARMLAND",0},
-      {"SOIL",148.6,-330.4,0.1,0,"FARMLAND",0},
-      {"SOIL",148.6,-327.6,0.1,0,"FARMLAND",0},
-      {"SOIL",148.6,-324.8,0.1,0,"FARMLAND",0},
-      {"SOIL",152.9,-330.4,0.1,0,"FARMLAND",0},
-      {"SOIL",152.9,-327.6,0.1,0,"FARMLAND",0},
-      {"SOIL",152.9,-324.8,0.1,0,"FARMLAND",0},
-      {"vxFoodPumpkin",139.1,-330.4,1.3,1.86,"FARMLAND",0.05},
-      {"vxFoodPumpkin",140.9,-330.4,1.3,3.24,"FARMLAND",0.05},
-      {"vxFoodPumpkin",139.1,-327.6,1.3,1.95,"FARMLAND",0.05},
-      {"vxFoodPumpkin",140.9,-327.6,1.3,6.07,"FARMLAND",0.05},
-      {"vxFoodPumpkin",139.1,-324.8,1.3,5.47,"FARMLAND",0.05},
-      {"vxFoodPumpkin",140.9,-324.8,1.3,5.83,"FARMLAND",0.05},
-      {"vxFoodPumpkin",143.4,-330.4,1.3,5.63,"FARMLAND",0.05},
-      {"vxFoodPumpkin",145.2,-330.4,1.3,4.6,"FARMLAND",0.05},
-      {"vxFoodPumpkin",143.4,-327.6,1.3,4.69,"FARMLAND",0.05},
-      {"vxFoodPumpkin",145.2,-327.6,1.3,1.39,"FARMLAND",0.05},
-      {"vxFoodPumpkin",143.4,-324.8,1.3,1.83,"FARMLAND",0.05},
-      {"vxFoodPumpkin",145.2,-324.8,1.3,3.93,"FARMLAND",0.05},
-      {"vxFoodPumpkin",147.7,-330.4,1.3,2.62,"FARMLAND",0.05},
-      {"vxFoodPumpkin",149.5,-330.4,1.3,2.29,"FARMLAND",0.05},
-      {"vxFoodPumpkin",147.7,-327.6,1.3,0.3,"FARMLAND",0.05},
-      {"vxFoodPumpkin",149.5,-327.6,1.3,3.07,"FARMLAND",0.05},
-      {"vxFoodPumpkin",147.7,-324.8,1.3,3.85,"FARMLAND",0.05},
-      {"vxFoodPumpkin",149.5,-324.8,1.3,0.29,"FARMLAND",0.05},
-      {"vxFoodPumpkin",152.0,-330.4,1.3,0.34,"FARMLAND",0.05},
-      {"vxFoodPumpkin",153.8,-330.4,1.3,3.56,"FARMLAND",0.05},
-      {"vxFoodPumpkin",152.0,-327.6,1.3,1.91,"FARMLAND",0.05},
-      {"vxFoodPumpkin",153.8,-327.6,1.3,3.28,"FARMLAND",0.05},
-      {"vxFoodPumpkin",152.0,-324.8,1.3,3.35,"FARMLAND",0.05},
-      {"vxFoodPumpkin",153.8,-324.8,1.3,2.6,"FARMLAND",0.05},
-      {"SOIL",-249.8,-257.3,0.1,0,"FARMLAND",0},
-      {"SOIL",-249.8,-254.5,0.1,0,"FARMLAND",0},
-      {"SOIL",-249.8,-251.7,0.1,0,"FARMLAND",0},
-      {"SOIL",-245.5,-257.3,0.1,0,"FARMLAND",0},
-      {"SOIL",-245.5,-254.5,0.1,0,"FARMLAND",0},
-      {"SOIL",-245.5,-251.7,0.1,0,"FARMLAND",0},
-      {"SOIL",-241.2,-257.3,0.1,0,"FARMLAND",0},
-      {"SOIL",-241.2,-254.5,0.1,0,"FARMLAND",0},
-      {"SOIL",-241.2,-251.7,0.1,0,"FARMLAND",0},
-      {"SOIL",-236.9,-257.3,0.1,0,"FARMLAND",0},
-      {"SOIL",-236.9,-254.5,0.1,0,"FARMLAND",0},
-      {"SOIL",-236.9,-251.7,0.1,0,"FARMLAND",0},
-      {"vxFoodCarrot",-250.7,-257.3,1.4,3.92,"FARMLAND",0.05},
-      {"vxFoodCarrot",-248.9,-257.3,1.4,2.98,"FARMLAND",0.05},
-      {"vxFoodCarrot",-250.7,-254.5,1.4,0.85,"FARMLAND",0.05},
-      {"vxFoodCarrot",-248.9,-254.5,1.4,5.88,"FARMLAND",0.05},
-      {"vxFoodCarrot",-250.7,-251.7,1.4,1.53,"FARMLAND",0.05},
-      {"vxFoodCarrot",-248.9,-251.7,1.4,0.94,"FARMLAND",0.05},
-      {"vxFoodCarrot",-246.4,-257.3,1.4,0.6,"FARMLAND",0.05},
-      {"vxFoodCarrot",-244.6,-257.3,1.4,4.01,"FARMLAND",0.05},
-      {"vxFoodCarrot",-246.4,-254.5,1.4,5.47,"FARMLAND",0.05},
-      {"vxFoodCarrot",-244.6,-254.5,1.4,4.91,"FARMLAND",0.05},
-      {"vxFoodCarrot",-246.4,-251.7,1.4,2.52,"FARMLAND",0.05},
-      {"vxFoodCarrot",-244.6,-251.7,1.4,1.66,"FARMLAND",0.05},
-      {"vxFoodCarrot",-242.1,-257.3,1.4,0.07,"FARMLAND",0.05},
-      {"vxFoodCarrot",-240.3,-257.3,1.4,4.05,"FARMLAND",0.05},
-      {"vxFoodCarrot",-242.1,-254.5,1.4,3.53,"FARMLAND",0.05},
-      {"vxFoodCarrot",-240.3,-254.5,1.4,2.2,"FARMLAND",0.05},
-      {"vxFoodCarrot",-242.1,-251.7,1.4,4.05,"FARMLAND",0.05},
-      {"vxFoodCarrot",-240.3,-251.7,1.4,2.79,"FARMLAND",0.05},
-      {"vxFoodCarrot",-237.8,-257.3,1.4,5.89,"FARMLAND",0.05},
-      {"vxFoodCarrot",-236.0,-257.3,1.4,4.61,"FARMLAND",0.05},
-      {"vxFoodCarrot",-237.8,-254.5,1.4,1.56,"FARMLAND",0.05},
-      {"vxFoodCarrot",-236.0,-254.5,1.4,5.67,"FARMLAND",0.05},
-      {"vxFoodCarrot",-237.8,-251.7,1.4,0.28,"FARMLAND",0.05},
-      {"vxFoodCarrot",-236.0,-251.7,1.4,3.34,"FARMLAND",0.05},
-      {"SOIL",237.7,-255.2,0.1,0,"FARMLAND",0},
-      {"SOIL",237.7,-252.4,0.1,0,"FARMLAND",0},
-      {"SOIL",237.7,-249.6,0.1,0,"FARMLAND",0},
-      {"SOIL",242.0,-255.2,0.1,0,"FARMLAND",0},
-      {"SOIL",242.0,-252.4,0.1,0,"FARMLAND",0},
-      {"SOIL",242.0,-249.6,0.1,0,"FARMLAND",0},
-      {"SOIL",246.3,-255.2,0.1,0,"FARMLAND",0},
-      {"SOIL",246.3,-252.4,0.1,0,"FARMLAND",0},
-      {"SOIL",246.3,-249.6,0.1,0,"FARMLAND",0},
-      {"SOIL",250.6,-255.2,0.1,0,"FARMLAND",0},
-      {"SOIL",250.6,-252.4,0.1,0,"FARMLAND",0},
-      {"SOIL",250.6,-249.6,0.1,0,"FARMLAND",0},
-      {"vxFoodPumpkin",236.8,-255.2,1.3,5.73,"FARMLAND",0.05},
-      {"vxFoodPumpkin",238.6,-255.2,1.3,0.66,"FARMLAND",0.05},
-      {"vxFoodPumpkin",236.8,-252.4,1.3,3.85,"FARMLAND",0.05},
-      {"vxFoodPumpkin",238.6,-252.4,1.3,4.12,"FARMLAND",0.05},
-      {"vxFoodPumpkin",236.8,-249.6,1.3,1.24,"FARMLAND",0.05},
-      {"vxFoodPumpkin",238.6,-249.6,1.3,2.59,"FARMLAND",0.05},
-      {"vxFoodPumpkin",241.1,-255.2,1.3,3.25,"FARMLAND",0.05},
-      {"vxFoodPumpkin",242.9,-255.2,1.3,4.04,"FARMLAND",0.05},
-      {"vxFoodPumpkin",241.1,-252.4,1.3,4.07,"FARMLAND",0.05},
-      {"vxFoodPumpkin",242.9,-252.4,1.3,2.61,"FARMLAND",0.05},
-      {"vxFoodPumpkin",241.1,-249.6,1.3,3.85,"FARMLAND",0.05},
-      {"vxFoodPumpkin",242.9,-249.6,1.3,3.19,"FARMLAND",0.05},
-      {"vxFoodPumpkin",245.4,-255.2,1.3,0.4,"FARMLAND",0.05},
-      {"vxFoodPumpkin",247.2,-255.2,1.3,3.93,"FARMLAND",0.05},
-      {"vxFoodPumpkin",245.4,-252.4,1.3,6.24,"FARMLAND",0.05},
-      {"vxFoodPumpkin",247.2,-252.4,1.3,4.55,"FARMLAND",0.05},
-      {"vxFoodPumpkin",245.4,-249.6,1.3,3.0,"FARMLAND",0.05},
-      {"vxFoodPumpkin",247.2,-249.6,1.3,3.38,"FARMLAND",0.05},
-      {"vxFoodPumpkin",249.7,-255.2,1.3,2.36,"FARMLAND",0.05},
-      {"vxFoodPumpkin",251.5,-255.2,1.3,2.74,"FARMLAND",0.05},
-      {"vxFoodPumpkin",249.7,-252.4,1.3,5.73,"FARMLAND",0.05},
-      {"vxFoodPumpkin",251.5,-252.4,1.3,0.51,"FARMLAND",0.05},
-      {"vxFoodPumpkin",249.7,-249.6,1.3,4.12,"FARMLAND",0.05},
-      {"vxFoodPumpkin",251.5,-249.6,1.3,1.1,"FARMLAND",0.05},
-      {"villageWindmill",-256.1,-139.5,23.32,5.79,"FARMLAND",0},
-      {"vxRockB",-252.1,-104.5,3.95,2.97,"OUTSKIRTS",0},
-      {"vxTreeHigh",-256.9,-111.6,20.79,1.93,"OUTSKIRTS",0},
-      {"vxRockLarge",253.4,-120.7,5.22,0.21,"OUTSKIRTS",0},
-      {"vxTreeHigh",267.0,-110.5,20.79,2.17,"OUTSKIRTS",0},
-      {"vxRockLarge",-258.1,-330.3,5.22,0.87,"OUTSKIRTS",0},
-      {"vxTreeHigh",-262.4,-342.6,20.79,0.41,"OUTSKIRTS",0},
-      {"vxRockB",258.1,-337.0,3.95,6.0,"OUTSKIRTS",0},
-      {"vxTreeHigh",267.9,-344.3,20.79,4.47,"OUTSKIRTS",0},
-      {"vxRockWide",-118.4,-58.7,4.59,0.7,"OUTSKIRTS",0},
-      {"vxTreeHigh",-105.7,-64.7,20.79,4.74,"OUTSKIRTS",0},
-      {"vxRockLarge",132.9,-63.6,5.22,1.81,"OUTSKIRTS",0},
-      {"vxTreeHigh",139.4,-47.7,20.79,4.06,"OUTSKIRTS",0},
-      {"vxRockWide",-201.8,-56.2,4.59,0.13,"OUTSKIRTS",0},
-      {"villageTreeHighRound",-194.1,-62.8,19.25,4.77,"OUTSKIRTS",0},
-      {"vxRockWide",197.2,-339.6,4.59,4.68,"OUTSKIRTS",0},
-      {"villageTreeHighRound",196.8,-353.9,19.25,3.61,"OUTSKIRTS",0},
-      {"vxFountainRoundDetail",38.6,-74.1,2.64,3.29,"MARKET",0},
-    }
-    task.spawn(function()
-      local count=0
-      for index,row in ipairs(villageDetailV2) do
-        if row[1]=="SOIL" then
-          -- [밭 이랑] 파츠 없이 Terrain 흙으로 갈아 놓은 밭 한 칸(4×2.4)을 만든다.
-          meadowTerrain:FillBlock(CFrame.new(row[2],2.0,row[3]),Vector3.new(4,1.2,2.2),Enum.Material.Ground)
-          continue
-        end
-        local item=worldAsset(row[1],Vector3.new(row[2],3,row[3]),row[4],row[7]>0 and row[7] or nil)
-        if item then
-          item.Name="Meadow_Village_Detail_"..row[6].."_"..index
-          item:SetAttribute("MeadowVillageScenery",true)
-          item:SetAttribute("VillageDistrict",row[6])
-          item:SetAttribute("VillageDressingSource","REGISTERED_CC0_NATIVE_ASSET")
-          local box=item:GetBoundingBox()
-          item:PivotTo(CFrame.new(box.Position)*CFrame.Angles(0,row[5],0)
-            *CFrame.new(-box.Position)*item:GetPivot())
-          -- 큰 구조물(풍차·노점·수레·바위·나무)만 충돌, 작은 소품은 통과.
-          local solid=row[4]>=4.5 and not row[1]:find("Crop",1,true)
-          for _,mesh in ipairs(item:GetDescendants()) do
-            if mesh:IsA("MeshPart") then
-              mesh.CanCollide=solid
-              mesh.CanQuery=false
-              mesh.CanTouch=false
-              mesh.CastShadow=row[4]>=1
-            end
-          end
-          if row[1]=="vxCampfirePit" then
-            local host=item:FindFirstChildWhichIsA("MeshPart",true)
-            if host then
-              local light=Instance.new("PointLight")
-              light.Name="MeadowVillageLanternGlow"
-              light.Color=Color3.fromRGB(255,150,80)
-              light.Brightness=0
-              light.Range=14
-              light.Shadows=false
-              light.Parent=host
-              villageLanternLights[#villageLanternLights+1]=light
-            end
-          end
-          count+=1
-        end
-        if index%6==0 then task.wait(.03) end
-      end
-      gameWorld:SetAttribute("MeadowVillageDetailV2Count",count)
-    end)
-    end
-    -- [농가 밭] 조립형 직사각 밭 대신 낮은 Terrain 흙얼룩으로 경작 흔적을 남긴다.
-    for _,patch in ipairs({
-      {-218,-305,2.8},{-224,-309,3.3},{-236,-307,2.5},
-      {-198,-322,2.9},{-185,-331,2.5},
-      {201,-302,2.7},{213,-306,3.1},{219,-311,2.6},
-      {191,-334,2.6},{241,-336,2.4},
-    }) do
-      meadowTerrain:FillBall(Vector3.new(patch[1],2.06-patch[3]+.38,patch[2]),
-        patch[3],Enum.Material.Ground)
-    end
-    -- [저녁 마을] 밤에는 밝아지고 낮에는 잔잔하게 남는 등불. 원본 MeshPart/PointLight만 갱신.
-    -- 폰에서도 1.3초 간격으로 20여 개 조명만 바꾸며 전투·저장 데이터와 무관하다.
-    gameWorld:SetAttribute("MeadowVillageLivingLights",#villageLanternLights)
-    task.spawn(function()
-      while gameWorld.Parent and #villageLanternLights>0 do
-        local night=gameWorld:GetAttribute("MeadowDayPhase")=="NIGHT"
-        local now=os.clock()
-        for index,glow in ipairs(villageLanternLights) do
-          if glow.Parent then
-            local flicker=math.sin(now*1.7+index*2.2)*.12
-            if glow.Name=="MeadowVillageWindowGlow" then
-              glow.Brightness=night and (.62+flicker*.3) or 0
-              glow.Range=night and 12 or 0
-            else
-              glow.Brightness=(night and 1.42 or .43)+flicker
-              glow.Range=night and 18 or 11
-            end
-          end
-        end
-        task.wait(1.3)
-      end
-    end)
-    -- [마을 바깥 풍경] 몬스터 모델로 마을 장식을 만드는 대신 CC0 나무만 외곽에 둔다.
-    for index,pos in ipairs({
-      {-259,-57},{271,-62},{-275,-121},{270,-128},
-      {-278,-209},{275,-218},{-274,-305},{276,-312},
-      {-166,-41},{174,-47},{-53,-345},{51,-343},
-      {-31,-68},{36,-70},{-164,-338},{164,-338},
-      -- [숲 원경] 이미 등록된 CC0 나무를 외곽에만 배치해 길·16채 집·몬스터 스폰을 보존한다.
-      {-261,-89},{-269,-149},{-264,-183},{-269,-247},
-      {-262,-284},{-246,-338},{-201,-44},{-116,-48},
-      {258,-95},{263,-148},{266,-209},{263,-267},
-      {264,-299},{248,-338},{208,-46},{119,-48},
-      {-238,-56},{-249,-104},{-250,-200},{-253,-272},
-      {243,-59},{249,-121},{252,-238},{246,-281},
-      {-119,-340},{-101,-344},{115,-342},{141,-338},
-    }) do
-      -- [경계 수목] 원뿔처럼 반복되는 한 가지 나무 대신 기존 등록 원본 2종을 번갈아 사용.
-      local treeType=villageDetailReady
-        and (index%3==0 and "villageTallTree" or "villageCrookedTree") or "tree"
-      local tree=worldAsset(treeType,Vector3.new(pos[1],3,pos[2]),
-        23+((index*7)%5)*2)
-      if tree then
-        tree.Name="Meadow_Village_BoundaryTree_"..index
-        tree:SetAttribute("MeadowVillageScenery",true)
-        tree:PivotTo(tree:GetPivot()*CFrame.Angles(0,math.rad((index*91)%360),0))
-        for _,mesh in ipairs(tree:GetDescendants()) do
-          if mesh:IsA("MeshPart") then
-            mesh.CanCollide=false
-            mesh.CanQuery=false
-            mesh.CastShadow=true
-          end
-        end
-      end
-      if index%3==0 then task.wait(.05) end
-    end
-  end
-  -- [실물 돌우물] 독립 CC0 Innerscene 원본: 지붕과 테두리를 함께 실제 사람 크기로 배치한다.
-  -- 원본 GLB 총 높이 2.85m, 돌 테두리 높이 .80m·너비 1.44m, 지붕 너비 2.10m.
-  -- Roblox 성인 R15 약 5스터드 기준, 총 12.2스터드면 테두리 3.42·폭 6.16·지붕 폭 8.99.
-  -- 광장 중심 좌표, 건물·NPC·기존 의뢰/저장/몬스터 동선은 그대로 유지한다.
-  if typeof(NativeCreatureAssets.villageWell)=="number" and NativeCreatureAssets.villageWell>0 then
-    local wellHeightStuds=12.2
-    local well=worldAsset("villageWell",Vector3.new(0,3,-146),wellHeightStuds)
-    if well then
-      well.Name="Meadow_Village_Well"
-      well:SetAttribute("MeadowVillageScenery",true)
-      well:SetAttribute("MeadowVillageWellOriginal",true)
-      well:SetAttribute("MeadowVillageWellHeightStuds",wellHeightStuds)
-      -- [중세 마을 우물 재질] 등록된 CC0 GLB의 메시 10개·형태·크기는 보존한다.
-      -- 원본에 내장된 64픽셀 단색 팔레트 6장은 마모·나뭇결이 없으므로 복제본에서만
-      -- Roblox 기본 석재·목재·금속 재질로 교체한다. 원본 에셋과 서버 저장/게임 규칙은 불변.
-      -- 돌 우물통과 지붕 지지대만 충돌하고 지붕·두레박·밧줄은 장식으로 유지한다.
-      for _,mesh in ipairs(well:GetDescendants()) do
-        if mesh:IsA("MeshPart") then
-          local name=mesh.Name:lower()
-          local ring=name:find("stone ring",1,true)~=nil
-          local post=name:find("roof post",1,true)~=nil
-          local roof=name:find("pitched roof",1,true)~=nil
-          local windlass=name:find("windlass",1,true)~=nil
-          local iron=name:find("bucket bail",1,true)~=nil
-          local rope=name:find("rope",1,true)~=nil
-          local bucket=name:find("bucket",1,true)~=nil
-          mesh.CanCollide=ring or post
-          mesh.CanQuery=ring or post
-          mesh.CanTouch=false
-          mesh.CastShadow=true
-          -- 원본 GLB의 단색 팔레트만 제거하며 MeshId/스케일/배치/구조는 유지한다.
-          local palette=mesh:FindFirstChildOfClass("SurfaceAppearance")
-          if palette then palette:Destroy() end
-          if mesh.TextureID~="" then mesh.TextureID="" end
-          mesh.MaterialVariant=""
-          if ring then
-            mesh.Material=Enum.Material.Slate
-            mesh.Color=Color3.fromRGB(120,119,110)
-          elseif roof then
-            mesh.Material=Enum.Material.WoodPlanks
-            mesh.Color=Color3.fromRGB(93,77,63)
-          elseif post then
-            mesh.Material=Enum.Material.Wood
-            mesh.Color=Color3.fromRGB(119,95,70)
-          elseif windlass then
-            mesh.Material=Enum.Material.Wood
-            mesh.Color=Color3.fromRGB(98,77,58)
-          elseif iron then
-            mesh.Material=Enum.Material.CorrodedMetal
-            mesh.Color=Color3.fromRGB(105,105,99)
-          elseif rope then
-            mesh.Material=Enum.Material.Fabric
-            mesh.Color=Color3.fromRGB(161,148,117)
-          elseif bucket then
-            mesh.Material=Enum.Material.WoodPlanks
-            mesh.Color=Color3.fromRGB(115,86,62)
-          end
-          mesh.Reflectance=0
-        end
-      end
-      -- [광장 파란 빛] 승인된 실물 우물 MeshPart에만 청색 조명을 추가한다.
-      -- 없는 수정 크리스털을 임의 파츠로 만들지 않는다.
-      local lightHost=well:FindFirstChildWhichIsA("MeshPart",true)
-      if lightHost then
-        local glow=lightHost:FindFirstChild("MeadowWellAzureGlow")
-        if not glow then
-          glow=Instance.new("PointLight")
-          glow.Name="MeadowWellAzureGlow"
-          glow.Parent=lightHost
-        end
-        glow.Color=Color3.fromRGB(83,183,244)
-        glow.Brightness=1.35
-        glow.Range=19
-        glow.Shadows=false
-      end
-      well:SetAttribute("MeadowVillageWellSurface","WEATHERED_STONE_OAK")
-      villageWellReady=true
-      villageProps+=1
-      -- [상단 표지] 두레박이 아닌 실제 지붕을 기준으로 띄워 우물 입구를 가리지 않는다.
-      local wellMesh=well:FindFirstChild("Well pitched roof 004",true)
-        or well:FindFirstChildWhichIsA("MeshPart",true)
-      if wellMesh and wellMesh:IsA("MeshPart") then
-        local sign=Instance.new("BillboardGui")
-        sign.Name="MeadowVillageWellSign"
-        sign.Adornee=wellMesh
-        sign.Size=UDim2.fromOffset(118,30)
-        sign.StudsOffsetWorldSpace=Vector3.new(0,1.65,0)
-        sign.MaxDistance=52
-        sign.AlwaysOnTop=false
-        sign.Parent=wellMesh
-        local caption=Instance.new("TextLabel")
-        caption.Size=UDim2.fromScale(1,1)
-        caption.BackgroundTransparency=1
-        caption.Text="마을 우물"
-        caption.TextColor3=Color3.fromRGB(244,219,169)
-        caption.TextStrokeTransparency=.35
-        caption.Font=Enum.Font.GothamBold
-        caption.TextSize=17
-        caption.Parent=sign
-      end
-    end
-  else
-    warn("마력숲 원본 돌우물 등록 대기: villageWell CC0 Model ID 없음")
-  end
-  -- [마력숲 마을 / 중앙 3D 배경] 실제 CC0 승인 등록 메시만 재사용한다.
-  -- [원본] 마력나무=Kenney tree-crooked.glb / 수정문 석조 틀=Kenney wall-arch.glb
-  -- [광원] Attachments/Beams/Particles는 원본 MeshPart에만 붙이며 새 기본 파츠·가짜 크리스털 모델 없음.
-  -- [저장·진행] 기존 우물, NPC, 퀘스트, 통행·전투·지형·세이브는 변경하지 않는다.
-  local groveTreeReady=false
-  local crystalGateReady=false
-  if villageDetailReady then
-    -- [후경 마력나무] 마을 북쪽 수풀, 중앙 우물 뒤로 보이는 거대한 진짜 굽은 나무 메시.
-    local tree=worldAsset("villageCrookedTree",Vector3.new(7,3,-359),75)
-    if tree then
-      tree.Name="Meadow_Village_AncientAzureTree"
-      tree:SetAttribute("MeadowVillageScenery",true)
-      tree:SetAttribute("MeadowLandmarkRole","AZURE_ANCIENT_TREE")
-      tree:SetAttribute("MeadowOriginalCC0Source","assets/shared/party/tree-crooked.glb")
-      local bounds,extent=tree:GetBoundingBox()
-      local crownY=bounds.Position.Y+extent.Y*.27
-      local shimmerHost=nil
-      local distinctLeafMeshes=false
-      for _,part in ipairs(tree:GetDescendants()) do
-        if part:IsA("MeshPart") then
-          local label=part.Name:lower()
-          if label:find("leaf",1,true) or label:find("crown",1,true)
-            or label:find("foliage",1,true) then
-            distinctLeafMeshes=true
-            break
-          end
-        end
-      end
-      for _,mesh in ipairs(tree:GetDescendants()) do
-        if mesh:IsA("MeshPart") then
-          -- 소유·해시가 검증된 나무 형태는 그대로. 렌더 색과 소재만 변경한다.
-          mesh.CanCollide=false
-          mesh.CanTouch=false
-          mesh.CanQuery=false
-          mesh.CastShadow=true
-          local name=mesh.Name:lower()
-          -- 단일 메시 원본은 이름에 leaves가 없으므로 전체 색조를 푸르게 적용한다.
-          -- 실제 분리된 수관 메시가 있으면 줄기는 어두운 목재로 유지한다.
-          local crown=not distinctLeafMeshes
-            or name:find("leaf",1,true) or name:find("crown",1,true)
-            or name:find("foliage",1,true)
-            or (name:find("branch",1,true) and mesh.Position.Y>crownY)
-          if crown then
-            local surface=mesh:FindFirstChildOfClass("SurfaceAppearance")
-            if surface then surface:Destroy() end
-            mesh.TextureID=""
-            mesh.Color=Color3.fromRGB(69,131,191)
-            mesh.Material=Enum.Material.SmoothPlastic
-            shimmerHost=shimmerHost or mesh
-          else
-            mesh.Color=Color3.fromRGB(75,69,84)
-            mesh.Material=Enum.Material.Wood
-            shimmerHost=shimmerHost or mesh
-          end
-        end
-      end
-      local host=shimmerHost
-      if host then
-        local halo=Instance.new("Highlight")
-        halo.Name="MeadowAncientTreeOutline"
-        halo.Adornee=tree
-        halo.FillColor=Color3.fromRGB(75,128,196)
-        halo.FillTransparency=.94
-        halo.OutlineColor=Color3.fromRGB(60,153,227)
-        halo.OutlineTransparency=.57
-        halo.DepthMode=Enum.HighlightDepthMode.Occluded
-        halo.Parent=tree
-        local crownLight=Instance.new("PointLight")
-        crownLight.Name="MeadowTreeAzureLight"
-        crownLight.Color=Color3.fromRGB(64,157,250)
-        crownLight.Brightness=2.05
-        crownLight.Range=39
-        crownLight.Shadows=false
-        crownLight.Parent=host
-        local moteAttachment=Instance.new("Attachment")
-        moteAttachment.Name="MeadowTreeGlowingMotes"
-        moteAttachment.Position=host.CFrame:PointToObjectSpace(bounds.Position+Vector3.new(0,extent.Y*.3,0))
-        moteAttachment.Parent=host
-        local motes=Instance.new("ParticleEmitter")
-        motes.Name="MeadowTreeFireflies"
-        motes.Texture="rbxasset://textures/particles/sparkles_main.dds"
-        motes.Color=ColorSequence.new(Color3.fromRGB(73,173,255),Color3.fromRGB(184,225,255))
-        motes.LightEmission=.88
-        motes.LightInfluence=0
-        motes.Lifetime=NumberRange.new(3,5)
-        motes.Rate=8
-        motes.Speed=NumberRange.new(.9,2.0)
-        motes.SpreadAngle=Vector2.new(180,180)
-        motes.Size=NumberSequence.new({
-          NumberSequenceKeypoint.new(0,.24),
-          NumberSequenceKeypoint.new(.35,.61),
-          NumberSequenceKeypoint.new(1,0)
-        })
-        motes.Transparency=NumberSequence.new({
-          NumberSequenceKeypoint.new(0,1),
-          NumberSequenceKeypoint.new(.28,.12),
-          NumberSequenceKeypoint.new(1,1)
-        })
-        motes.Parent=moteAttachment
-        groveTreeReady=true
-      end
-    end
-    -- [광장 수정문] 기존 우물보다 뒤쪽에 진짜 CC0 석조 아치를 배치한다.
-    -- 단순 크리스털 파츠를 만들지 않고 내부의 보석형 빛 경계·푸른 마력 입자를 3D 광선으로 표현한다.
-    local gateway=worldAsset("villageArch",Vector3.new(0,3,-185),24)
-    if gateway then
-      gateway.Name="Meadow_Village_AzureCrystalGate"
-      gateway:SetAttribute("MeadowVillageScenery",true)
-      gateway:SetAttribute("MeadowLandmarkRole","AZURE_CRYSTAL_GATE")
-      gateway:SetAttribute("MeadowOriginalCC0Source","assets/shared/party/wall-arch.glb")
-      local archHost=gateway:FindFirstChildWhichIsA("MeshPart",true)
-      for _,mesh in ipairs(gateway:GetDescendants()) do
-        if mesh:IsA("MeshPart") then
-          mesh.CanCollide=false -- [통로] 플레이어와 의뢰 경로는 보존한다.
-          mesh.CanTouch=false
-          mesh.CanQuery=false
-          mesh.CastShadow=true
-          mesh.Material=Enum.Material.Slate
-          mesh.Color=Color3.fromRGB(100,111,132)
-        end
-      end
-      if archHost then
-        local center=gateway:GetPivot().Position+Vector3.new(0,1.0,0)
-        -- [입체 수정 광선] 실제 석조 원본을 관통하는 앞·뒤 깊이의 3D 다면체 빛면.
-        -- 크리스털 메시가 아닌 광학 효과이며 별도 가짜 물리 파츠를 추가하지 않는다.
-        local crystalOffsets={
-          Vector3.new(0,7.5,-.75),
-          Vector3.new(2.9,4.5,.85),
-          Vector3.new(2.3,-3.4,-.65),
-          Vector3.new(0,-7.0,.75),
-          Vector3.new(-2.3,-3.4,-.65),
-          Vector3.new(-2.9,4.5,.85),
-        }
-        local corners={}
-        for i,offset in ipairs(crystalOffsets) do
-          local point=Instance.new("Attachment")
-          point.Name="MeadowCrystalRayVertex"..i
-          point.Position=archHost.CFrame:PointToObjectSpace(center+offset)
-          point.Parent=archHost
-          corners[i]=point
-        end
-        local function rayBetween(a,b,inner)
-          local beam=Instance.new("Beam")
-          beam.Name=inner and "MeadowCrystalInnerRay" or "MeadowCrystalEdgeRay"
-          beam.Attachment0=corners[a]
-          beam.Attachment1=corners[b]
-          beam.Color=ColorSequence.new(
-            inner and Color3.fromRGB(63,175,249) or Color3.fromRGB(116,224,255),
-            Color3.fromRGB(210,246,255)
-          )
-          beam.LightEmission=1
-          beam.LightInfluence=0
-          beam.Transparency=NumberSequence.new({
-            NumberSequenceKeypoint.new(0,.1),
-            NumberSequenceKeypoint.new(.45,inner and .6 or .23),
-            NumberSequenceKeypoint.new(1,.1)
-          })
-          beam.Width0=inner and .09 or .21
-          beam.Width1=inner and .09 or .21
-          beam.FaceCamera=true
-          beam.Segments=2
-          beam.Parent=archHost
-        end
-        for i=1,#corners do rayBetween(i,i%#corners+1,false) end
-        for _,edge in ipairs({{1,3},{1,5},{2,4},{4,6},{2,5},{3,6}}) do
-          rayBetween(edge[1],edge[2],true)
-        end
-        local core=Instance.new("Attachment")
-        core.Name="MeadowCrystalMagicCore"
-        core.Position=archHost.CFrame:PointToObjectSpace(center)
-        core.Parent=archHost
-        local light=Instance.new("PointLight")
-        light.Name="MeadowCrystalInnerGlow"
-        light.Color=Color3.fromRGB(58,176,255)
-        light.Brightness=2.4
-        light.Range=34
-        light.Shadows=false
-        light.Parent=core
-        local sparks=Instance.new("ParticleEmitter")
-        sparks.Name="MeadowCrystalShimmer"
-        sparks.Texture="rbxasset://textures/particles/sparkles_main.dds"
-        sparks.Color=ColorSequence.new(Color3.fromRGB(73,186,255),Color3.fromRGB(234,247,255))
-        sparks.LightEmission=1
-        sparks.LightInfluence=0
-        sparks.Rate=17
-        sparks.Lifetime=NumberRange.new(1.6,3.6)
-        sparks.Speed=NumberRange.new(.3,1.8)
-        sparks.SpreadAngle=Vector2.new(160,160)
-        sparks.Shape=Enum.ParticleEmitterShape.Box
-        sparks.ShapeStyle=Enum.ParticleEmitterShapeStyle.Volume
-        sparks.ShapeInOut=Enum.ParticleEmitterShapeInOut.Outward
-        sparks.Size=NumberSequence.new({
-          NumberSequenceKeypoint.new(0,.35),
-          NumberSequenceKeypoint.new(.5,.7),
-          NumberSequenceKeypoint.new(1,0)
-        })
-        sparks.Transparency=NumberSequence.new({
-          NumberSequenceKeypoint.new(0,1),
-          NumberSequenceKeypoint.new(.2,.15),
-          NumberSequenceKeypoint.new(1,1)
-        })
-        sparks.Parent=core
-        crystalGateReady=true
-      end
-    end
-  end
-  gameWorld:SetAttribute("MeadowAzureTreeReady",groveTreeReady)
-  gameWorld:SetAttribute("MeadowCrystalGateReady",crystalGateReady)
-  gameWorld:SetAttribute("MeadowLandmarkAssetSource",groveTreeReady and crystalGateReady
-    and "REGISTERED_KENNEY_CC0_NATIVE_MESH_AND_NATIVE_VFX" or "CC0_SOURCE_UNAVAILABLE")
-  if not groveTreeReady or not crystalGateReady then
-    warn("마력숲 마력나무/수정문 승인 3D 메시 로딩 미완료: tree="..tostring(groveTreeReady)
-      .." crystalGate="..tostring(crystalGateReady))
-  end
-  gameWorld:SetAttribute("MeadowVillageBuildingCount",villageBuildings)
-  gameWorld:SetAttribute("MeadowVillagePropCount",villageProps)
-  gameWorld:SetAttribute("MeadowVillageWellReady",villageWellReady)
-  gameWorld:SetAttribute("MeadowVillagePrefabReady",nativeVillageReady and villageBuildings==expectedVillageBuildings)
-  -- [유적 제거] 예전 12개 파손 석벽을 집 옆에 세워 폐허로 보이던 배치를 제거한다.
-  -- 돌벽을 집으로 위장하지 않으며 실제 마을 프리팹의 울타리·건물만 사용한다.
-  local wallCount=0
-  -- [마을 의뢰 게시판] 식탁처럼 보이던 가판대 대신 승인된 CC0 목재 벽판을 세워
-  -- 실제 공고가 붙은 세로형 게시판으로 구성한다. 신규 기본 Part/임시 메시를 생성하지 않는다.
-  -- 원래 접수 좌표·NPC 의뢰·저장·상호작용은 그대로 사용한다.
-  local board=worldAsset("villageWall",Vector3.new(0,3,-101),5.2)
-  if board then
-    board.Name="Meadow_Village_ContractBoard"
-    board:SetAttribute("MeadowVillageScenery",true)
-    board:PivotTo(board:GetPivot()*CFrame.Angles(0,math.pi*.5,0))
-    local mesh=board:FindFirstChildWhichIsA("MeshPart",true)
-    if mesh then
-      mesh.Color=Color3.fromRGB(113,80,54)
-      mesh.Material=Enum.Material.Wood
-      mesh.CanCollide=true
-      -- [화면 터치] 원본 메시의 CanQuery=false를 게시판에서만 켠다.
-      mesh.CanQuery=true
-    end
 
-    -- [게시판 지붕] 기존 Kenney 박공지붕 끝판을 판자 위에 얹는다.
-    local canopy=worldAsset("villageRoofEnd",Vector3.new(0,3,-101),2.6,4.35)
-    if canopy then
-      canopy.Name="Meadow_Village_ContractBoardRoof"
-      canopy:SetAttribute("MeadowVillageScenery",true)
-      canopy:PivotTo(canopy:GetPivot()*CFrame.Angles(0,math.pi*.5,0))
-      for _,roofMesh in ipairs(canopy:GetDescendants()) do
-        if roofMesh:IsA("MeshPart") then
-          roofMesh.Color=Color3.fromRGB(104,79,62)
-          roofMesh.Material=Enum.Material.Slate
-          roofMesh.CanCollide=false
+  local townsReady=0
+  for index,village in ipairs(mushroomVillages) do
+    local center=village.center
+    local expected=village.houses+4
+    local placed=0
+    local function place(key,label,offset,height,collide)
+      local model=worldAsset(key,center+offset,height)
+      if not model then return nil end
+      model.Name="MushroomVillage_"..index.."_"..label
+      model:SetAttribute("MeadowScenery",true)
+      if collide then
+        for _,piece in ipairs(model:GetDescendants()) do
+          if piece:IsA("MeshPart") and piece.Transparency<.98 then piece.CanCollide=true end
         end
       end
+      placed+=1
+      return model
     end
-
-    local promptReady=villagePrompt(board,"초원 마을 의뢰 접수소","의뢰 살펴보기",villageBoardDialogue)
-    if mesh and promptReady then
-      -- [모바일/PC] 게시판 탭 및 근처 버튼으로 원래 서버 의뢰 화면을 연다.
-      local prompt=mesh:FindFirstChild("MeadowVillageInteraction")
-      if prompt then
-        prompt.HoldDuration=0
-        prompt.MaxActivationDistance=18
-        prompt.RequiresLineOfSight=false
-        prompt.ClickablePrompt=true
-      end
-      local click=Instance.new("ClickDetector")
-      click.Name="MeadowVillageBoardClick"
-      click.MaxActivationDistance=18
-      click.Parent=mesh
-      click.MouseClick:Connect(function(player)
-        if villageNear(player,mesh.Position,18) then
-          villageBoardDialogue(player,mesh.Position)
-        end
-      end)
-      board:SetAttribute("MeadowVillageClickable",true)
+    for house=1,village.houses do
+      local angle=2*math.pi*(house-1)/village.houses
+      place(houseKeys[(house-1)%#houseKeys+1],"House"..house,
+        Vector3.new(math.cos(angle)*33,0,math.sin(angle)*33),11,true)
+      task.wait()
     end
-    if mesh then
-      -- [의뢰 공고] 목재 게시판 앞의 실제 의뢰서 세 장. 게임 경제·퀘스트는 그대로.
-      -- 3D 구조물은 CC0 원본만 사용하고 종이는 화면 UI로 표시한다.
-      local notices=Instance.new("BillboardGui")
-      notices.Name="MeadowVillageNoticePapers"
-      notices.Adornee=mesh
-      notices.Size=UDim2.fromOffset(206,118)
-      notices.StudsOffsetWorldSpace=Vector3.new(0,.45,0)
-      notices.MaxDistance=30
-      notices.AlwaysOnTop=false
-      notices.Parent=mesh
-      local backing=Instance.new("Frame")
-      backing.Name="WoodenNoticeSurface"
-      backing.Size=UDim2.fromScale(1,1)
-      backing.BorderSizePixel=0
-      backing.BackgroundColor3=Color3.fromRGB(75,52,34)
-      backing.Parent=notices
-      local heading=Instance.new("TextLabel")
-      heading.Name="NoticeHeading"
-      heading.Size=UDim2.new(1,0,.26,0)
-      heading.Position=UDim2.fromScale(0,.02)
-      heading.BackgroundTransparency=1
-      heading.Text="마을 의뢰 공고"
-      heading.TextColor3=Color3.fromRGB(240,209,151)
-      heading.TextStrokeTransparency=.55
-      heading.Font=Enum.Font.GothamBold
-      heading.TextSize=18
-      heading.Parent=backing
-      for index,notice in ipairs({"실종된 약초","우물의 기이한 소리","길가의 부서진 수레"}) do
-        local paper=Instance.new("Frame")
-        paper.Name="ContractNotice_"..index
-        paper.Size=UDim2.fromScale(.28,.59)
-        paper.Position=UDim2.fromScale(.04+(index-1)*.32,.34)
-        paper.Rotation=(index-2)*3
-        paper.BorderSizePixel=0
-        paper.BackgroundColor3=Color3.fromRGB(229,209,166)
-        paper.Parent=backing
-        local note=Instance.new("TextLabel")
-        note.Size=UDim2.new(1,-8,1,-8)
-        note.Position=UDim2.fromOffset(4,4)
-        note.BackgroundTransparency=1
-        note.Text=notice
-        note.TextWrapped=true
-        note.TextColor3=Color3.fromRGB(73,54,36)
-        note.Font=Enum.Font.GothamBold
-        note.TextSize=12
-        note.Parent=paper
-      end
-      local sign=Instance.new("BillboardGui")
-      sign.Name="MeadowVillageBoardSign"
-      sign.Adornee=mesh
-      sign.Size=UDim2.fromOffset(172,28)
-      sign.StudsOffsetWorldSpace=Vector3.new(0,3.65,0)
-      sign.MaxDistance=46
-      sign.Parent=mesh
-      local title=Instance.new("TextLabel")
-      title.Size=UDim2.fromScale(1,1)
-      title.BackgroundTransparency=1
-      title.Font=Enum.Font.GothamBold
-      title.TextSize=14
-      title.TextStrokeTransparency=.28
-      title.TextColor3=Color3.fromRGB(251,222,164)
-      title.Text="초원 마을 의뢰 접수소"
-      title.Parent=sign
-    end
+    place("villageWell","Well",Vector3.zero,4,true)
+    place("villageHouseB","Smithy",Vector3.new(-12,0,-13),11,true)
+    local forge=place("vxWorkbenchAnvil","Anvil",Vector3.new(-11,0,-5),3,true)
+    local stall=place("vxStall","Market",Vector3.new(14,0,11),5,true)
+    local forgeReady=villagePrompt(forge,village.name.." 대장간","무기·방어구 사기",function(player,position)
+      meadowOpenGearShop(player,"village",position)
+    end)
+    local marketReady=villagePrompt(stall,village.name.." 시장","물건 사고팔기",function(player,position)
+      local title=village.name.." 시장"
+      villageSessions[player]={position=position,expires=os.clock()+60,market=market,title=title,options=options}
+      villageDialogue(player,title,"보유 골드 "..readNumber(player,"Coins",0),options)
+    end)
+    if placed==expected and forgeReady and marketReady then townsReady+=1 end
   end
-  local villagers={
-    {id="Elder",name="촌장 나린",role="ELDER",location=Vector3.new(-7,5,-109),
-      skin=Color3.fromRGB(208,165,132),cloth=Color3.fromRGB(91,106,83),pants=Color3.fromRGB(72,65,54)},
-    -- [서쪽 골목] 약초상은 서쪽 숲길로 향하는 입구에, 동쪽 추적자는 동문 갈림길에 배치.
-    {id="Herbalist",name="약초상 미라",role="HERBALIST",location=Vector3.new(-68,5,-122),
-      skin=Color3.fromRGB(220,177,144),cloth=Color3.fromRGB(77,131,102),pants=Color3.fromRGB(100,82,69),
-      patrolOffsets={Vector3.new(-12,0,-4),Vector3.new(10,0,3),Vector3.zero}},
-    {id="Tracker",name="추적자 라온",role="TRACKER",location=Vector3.new(69,5,-129),
-      skin=Color3.fromRGB(191,147,114),cloth=Color3.fromRGB(115,87,65),pants=Color3.fromRGB(67,68,69),
-      patrolOffsets={Vector3.new(13,0,-3),Vector3.new(-9,0,4),Vector3.zero}},
-    -- [마을 남쪽 중심로] 경비병은 남쪽 주거/농경 구역 진입부를 순찰한다.
-    {id="Guard",name="경비병 아린",role="GUARD",location=Vector3.new(-2,5,-188),
-      skin=Color3.fromRGB(201,157,126),cloth=Color3.fromRGB(95,103,123),pants=Color3.fromRGB(62,70,81),
-      patrolOffsets={Vector3.new(6,0,-15),Vector3.new(-8,0,6),Vector3.zero}},
-  }
-  -- [마을 사람들] 퀘스트와 무관한 생활 NPC. 말을 걸 때마다 다른 대사가 돌아가며 나오고
-  -- 렌스기사단·카인 이야기와 마을 사건의 소문을 흘린다. 보상·진행도·저장에는 영향이 없다.
-  local ambientLines={
-    Innkeeper={"여관주인 돌라",{
-      "어서 와. 오늘 밤 묵을 거면 방이 있어. 요즘은 손님이 통 없지만.",
-      "저 기사단 깃발을 알아보는 손님이 가끔 와. 다들 말없이 한참 보다 가더라.",
-      "밤마다 우물 쪽에서 박쥐 소리가 들린다던데, 경비병 아린이 잘 알 거야."}},
-    Smith={"대장장이 브란",{
-      "검이 무뎌졌으면 가져와. 기억은 못 벼려도 칼날은 벼릴 수 있지.",
-      "숲 늑대 털이 대장간 앞까지 날려 와. 서쪽 길은 조심해.",
-      "렌스기사단 문장이 새겨진 칼자루를 여러 번 고쳤어. 누구 것인지는 기억이 안 나."}},
-    Farmer={"농부 하르",{
-      "올해는 곡식 자루가 자꾸 사라져. 수레가 습격당한 뒤로는 더 그래.",
-      "동쪽 숲에서 밤마다 날개 소리가 나. 가축이 겁먹었어.",
-      "촌장 나린은 우리 모두에게 일을 나눠 줘. 기억을 잃어도 하루는 계속되니까."}},
-    Baker={"제빵사 펠",{
-      "갓 구운 빵이야. 배고프면 마을 광장 근처에서 약초도 구할 수 있어.",
-      "길 잃은 사람들이 이 마을로 흘러와. 너처럼 이름밖에 기억 못 하는 사람도 있지.",
-      "약초상 미라가 열병 걸린 아이 얘기를 했어. 그 약초가 사라졌다더라."}},
-    Child={"아이 토리",{
-      "깃발 있는 아저씨 알아! 아니, 그냥 낡은 깃발이야.",
-      "촌장님이 그러는데 숲에는 이름 없는 기사들이 아직 있대.",
-      "우물 근처에서 이상한 불빛 봤어. 비밀이야!"}},
-    Keeper={"창고지기 마르",{
-      "곡물 창고는 내가 지켜. 도적단 표식이 수레 근처에 떨어져 있었어.",
-      "서쪽 초원 늑대가 길목을 막고 있어. 보급이 끊긴 지 며칠째야.",
-      "렌스, 닉, 미나... 그 이름들, 어디서 들어본 것 같은데."}},
-  }
-  local ambientSpecs={
-    {id="Innkeeper",name="여관주인 돌라",role="AMBIENT",location=Vector3.new(70,5,-110),
-      skin=Color3.fromRGB(214,171,138),cloth=Color3.fromRGB(139,84,62),pants=Color3.fromRGB(74,60,52),
-      patrolOffsets={Vector3.new(-6,0,3),Vector3.new(5,0,-4),Vector3.zero}},
-    {id="Smith",name="대장장이 브란",role="AMBIENT",location=Vector3.new(-80,5,-190),
-      skin=Color3.fromRGB(186,142,112),cloth=Color3.fromRGB(78,78,86),pants=Color3.fromRGB(60,56,52),
-      patrolOffsets={Vector3.new(5,0,6),Vector3.new(-4,0,-5),Vector3.zero}},
-    {id="Farmer",name="농부 하르",role="AMBIENT",location=Vector3.new(160,5,-276),
-      skin=Color3.fromRGB(205,160,126),cloth=Color3.fromRGB(150,126,84),pants=Color3.fromRGB(88,72,56),
-      patrolOffsets={Vector3.new(8,0,-6),Vector3.new(-6,0,5),Vector3.zero}},
-    {id="Baker",name="제빵사 펠",role="AMBIENT",location=Vector3.new(160,5,-186),
-      skin=Color3.fromRGB(224,182,150),cloth=Color3.fromRGB(226,214,190),pants=Color3.fromRGB(96,80,66),
-      patrolOffsets={Vector3.new(-5,0,5),Vector3.new(6,0,-3),Vector3.zero}},
-    {id="Child",name="아이 토리",role="AMBIENT",location=Vector3.new(12,5,-140),
-      skin=Color3.fromRGB(226,184,152),cloth=Color3.fromRGB(88,128,160),pants=Color3.fromRGB(90,80,70),
-      patrolOffsets={Vector3.new(10,0,8),Vector3.new(-10,0,4),Vector3.new(0,0,-9),Vector3.zero}},
-    {id="Keeper",name="창고지기 마르",role="AMBIENT",location=Vector3.new(-165,5,-262),
-      skin=Color3.fromRGB(196,152,120),cloth=Color3.fromRGB(104,96,72),pants=Color3.fromRGB(70,64,56),
-      patrolOffsets={Vector3.new(6,0,5),Vector3.new(-5,0,-4),Vector3.zero}},
-  }
-  local ambientTalk={}
-  for _,spec in ipairs(ambientSpecs) do
-    -- 지형 높이에 맞춰 발을 땅에 붙인다(앵커 NPC가 떠 있거나 묻히지 않게).
-    local rp=RaycastParams.new()
-    rp.FilterType=Enum.RaycastFilterType.Include
-    rp.FilterDescendantsInstances={meadowTerrain}
-    local hit=workspace:Raycast(Vector3.new(spec.location.X,80,spec.location.Z),Vector3.new(0,-160,0),rp)
-    if hit then spec.location=Vector3.new(spec.location.X,hit.Position.Y+3.1,spec.location.Z) end
-    villagers[#villagers+1]=spec
-  end
-  local readyCount=0
-  for _,spec in ipairs(villagers) do
-    local npc=villageNativeNpc(spec)
-    if npc then
-      local callback=spec.id=="Smith" and function(player)
-          local row=ambientLines.Smith
-          local n=((ambientTalk[player] or {}).Smith or 0)%#row[2]+1
-          ambientTalk[player]=ambientTalk[player] or {}
-          ambientTalk[player].Smith=n
-          local xp=readNumber(player,"SmithXp",0)
-          local level=Config.SmithLevel(xp)
-          local nextNeed=Config.SmithThresholds[level+1]
-          smithSessions[player]=os.clock()+60
-          local options={
-            {label="대장 훈련 ("..(40*level).." 코인)",action="smith:train"},
-            {label="대장 기술·작업대 안내",action="smith:info"},
-            {label="기본 장비 구매",action="shop:open:village"},
-          }
-          villageDialogue(player,row[1],row[2][n].."\n\n대장 Lv"..level.." · 경험치 "..xp..(nextNeed and ("/"..nextNeed) or " (최고)"),options)
-        end
-        or spec.role=="AMBIENT" and function(player)
-          local row=ambientLines[spec.id]
-          local n=((ambientTalk[player] or {})[spec.id] or 0)%#row[2]+1
-          ambientTalk[player]=ambientTalk[player] or {}
-          ambientTalk[player][spec.id]=n
-          villageDialogue(player,row[1],row[2][n])
-        end
-        or spec.role=="ELDER" and villageBoardDialogue
-        or spec.role=="HERBALIST" and function(player) villageInvestigate(player,1,spec.name) end
-        or spec.role=="TRACKER" and function(player) villageInvestigate(player,2,spec.name) end
-        or function(player) villageInvestigate(player,3,spec.name) end
-      if villagePrompt(npc,spec.name,"대화하기",callback) then readyCount+=1 end
-    end
-    task.wait(.1)
-  end
-  -- [위치별 사건 단서] 각 사건에 실제 조사 지점 1곳만 둔다.
-  local evidenceCount=0
-  for contractIndex,contract in ipairs(Config.VillageContracts) do
-    for sceneIndex,site in ipairs(contract.Sites) do
-      local scenePosition=Vector3.new(site[1],3,site[2])
-      -- [현장별 실물 단서] 약초 꾸러미=원본 가죽 주머니, 우물 봉인석=원본 석벽,
-      -- 수레 습격=원본 나무 수레. 등록/로딩 실패 시 기존 승인된 유적 메시로만 복구한다.
-      local clueAsset=contractIndex==1 and "item_pouch"
-        or contractIndex==2 and (villageDetailReady and "villageRuinWall" or "ruin")
-        or "villageCart"
-      local model=worldAsset(clueAsset,scenePosition,contractIndex==3 and 5.2 or 3.8)
-      if not model then model=worldAsset("ruin",scenePosition,3.8) end
-      if model then
-        model.Name="Meadow_Village_Evidence_"..contractIndex.."_"..sceneIndex
-        model:SetAttribute("VillageContractIndex",contractIndex)
-        model:SetAttribute("VillageClueIndex",sceneIndex+3)
-        local title=({"찢긴 약초 포대","저주받은 우물","부서진 짐수레"})[contractIndex]
-        if villagePrompt(model,title,"현장 조사",function(player)
-          villageInvestigate(player,sceneIndex+3,title,contractIndex)
-        end) then evidenceCount+=1 end
-        local mesh=model:FindFirstChildWhichIsA("MeshPart",true)
-        if mesh then
-          local marker=Instance.new("BillboardGui")
-          marker.Name="MeadowVillageInvestigationMarker"
-          marker.Adornee=mesh
-          marker.Size=UDim2.fromOffset(130,34)
-          marker.StudsOffsetWorldSpace=Vector3.new(0,4.4,0)
-          marker.MaxDistance=35
-          marker.Parent=mesh
-          local caption=Instance.new("TextLabel")
-          caption.Size=UDim2.fromScale(1,1)
-          caption.BackgroundTransparency=1
-          caption.Font=Enum.Font.GothamBold
-          caption.TextSize=13
-          caption.TextStrokeTransparency=.45
-          caption.TextColor3=Color3.fromRGB(239,201,125)
-          caption.Text="조사할 흔적"
-          caption.Parent=marker
-        end
-      end
-      -- 조사 지점까지의 보행길은 위 villageRoadRoutes와 연결한다.
-      -- 우물에서 단서까지 무조건 직선으로 긋던 중복 길은 생성하지 않는다.
-      task.wait(.08)
-    end
-  end
-  -- 원본 CC0 메시 이외에 임시 건축 파츠를 생성하지 않는다.
-  gameWorld:SetAttribute("MeadowVillageEvidenceCount",evidenceCount)
-  gameWorld:SetAttribute("MeadowVillageNPCCount",readyCount)
-  gameWorld:SetAttribute("MeadowVillageWallCount",wallCount)
-  gameWorld:SetAttribute("MeadowVillageBoardReady",board~=nil)
-  gameWorld:SetAttribute("MeadowVillageReady",nativeVillageReady and villageBuildings==expectedVillageBuildings
-    and readyCount==4 and board~=nil and evidenceCount==3)
+  gameWorld:SetAttribute("MeadowVillageReady",townsReady==#mushroomVillages)
+  gameWorld:SetAttribute("MushroomVillagesReady",townsReady)
 end
 task.defer(createMeadowVillage)
 
@@ -4643,10 +2717,10 @@ task.defer(function()
   }
   local sceneryCount=0
   for index,spec in ipairs(woodland) do
-    -- [마을 시야] 기존 16개 건물과 길에 울창한 숲 메시가 겹치지 않게 관상 나무만 외곽으로 남긴다.
-    -- 채집 자원/퀘스트 조사 좌표는 이전대로 유지한다.
-    if spec[2]<-61 and math.abs(spec[1])<275 then continue end
-    local tree=worldAsset("tree",Vector3.new(spec[1],3,spec[2]),spec[3])
+    local position=Vector3.new(spec[1],3,spec[2])
+    if meadowVillageContains(position) then continue end
+    local height=index%11==0 and 44 or spec[3]
+    local tree=worldAsset("tree",position,height)
     if tree then
       tree.Name="Meadow_Woodland_"..index
       tree:SetAttribute("MeadowScenery",true)
@@ -4891,7 +2965,9 @@ task.defer(function()
     table.insert(forestWildlife,{"deer",202,-232,4.4})
   end
   for index,spec in ipairs(forestWildlife) do
-    local animal=worldAsset(spec[1],Vector3.new(spec[2],3,spec[3]),spec[4])
+    local position=Vector3.new(spec[2],3,spec[3])
+    if meadowVillageContains(position) then continue end
+    local animal=worldAsset(spec[1],position,spec[4])
     if animal then
       animal:SetAttribute("MeadowWildlife",spec[1])
       bindMeadowInspection(animal,spec[1])
@@ -5093,9 +3169,12 @@ end
 -- [지역 몬스터] 서식지의 위치와 위험도를 서버가 소유한다.
 local function spawnEnemy(site, siteIndex)
   if #enemies >= MAX_ENEMIES and not site.studioGallery then return false end
-  -- [늑대 안전 스폰] 추가된 지점이나 오래된 설정도 마을 구역이면 거부한다.
-  if site.id=="wolf" and meadowVillageContains(site.position) and not site.named and not site.questBoss and not site.name then return false end
-  local isBoss=site.id=="golem"
+  -- 마을과 주변 완충 구역은 모든 몬스터의 출현을 차단한다.
+  if meadowVillageContains(site.position) then return false end
+  if not site.mushroomForest and math.abs(site.position.X)<348 and math.abs(site.position.Z)<348 then
+    return false
+  end
+  local isBoss=site.id=="golem" and not site.neutral
   local isAlpha=site.alpha==true -- 우두머리 늑대는 돌 골렘과 별도 보스 패턴을 가진다.
   local location=site.position
   local partId=site.id
@@ -5665,7 +3744,7 @@ local function spawnEnemy(site, siteIndex)
     windupTargetUserId=nil,telegraph=attackTelegraph,attackState="IDLE",
     baseHeight=location.Y,visualFacing=Vector3.new(0,0,-1),
     visualPosition=location,visualFacingSmooth=Vector3.new(0,0,-1),
-    focusUserId=nil
+    focusUserId=nil,neutral=site.neutral,mushroomForest=site.mushroomForest
   })
   if isBoss or isAlpha then
     remote:FireAllClients("MEADOW_BOSS_INTRO",{model=model,name=model.Name,site=siteIndex})
@@ -5968,6 +4047,7 @@ end)
 
 local function applyMeadowDamage(player,target,damage,isDot)
   if not target or target.HP<=0 or not target.model.Parent then return false end
+  if target.neutral then target.neutral=false end
   if not isDot then addAdrenaline(player,3) end
   do
     local fb=foodBuff[player]
@@ -6728,6 +4808,8 @@ local function chooseMeadowMobSkill(enemy)
 end
 local function applyMeadowMobHit(player,humanoid,damage,attacker)
   if player:GetAttribute("ProfileReady")~=true or humanoid.Health<=0 then return end
+  local root=humanoid.RootPart
+  if root and meadowVillageContains(root.Position) then return end
   player:SetAttribute("MeadowCombatUntil",workspace:GetServerTimeNow()+8)
   local defense=meadowDefense[player] or {}
   local now=os.clock()
@@ -6903,7 +4985,8 @@ local function bossBlast(enemy,center,radius,damageScale,knock,groundY)
     local avatar=victim.Character
     local root=avatar and avatar:FindFirstChild("HumanoidRootPart")
     local human=avatar and avatar:FindFirstChildOfClass("Humanoid")
-    if root and human and human.Health>0 and Vector3.new(root.Position.X-center.X,0,root.Position.Z-center.Z).Magnitude<=radius then
+    if root and human and human.Health>0 and not meadowVillageContains(root.Position)
+      and Vector3.new(root.Position.X-center.X,0,root.Position.Z-center.Z).Magnitude<=radius then
       applyMeadowMobHit(victim,human,damage,enemy)
       if knock and knock>0 then
         local away=Vector3.new(root.Position.X-center.X,0,root.Position.Z-center.Z)
@@ -7030,6 +5113,7 @@ local function updateEnemyAI(dt,now)
       end
       animal.escape=(animal.escape or Vector3.zero):Lerp(escape,math.min(1,dt*3))
       desired+=animal.escape
+      if meadowVillageContains(desired) then desired=animal.origin end
       -- [사슴 원본 보행] 실제 위치 변화와 사람 접근 거리로 대기·걷기·질주를 구분한다.
       -- 늑대와 동일한 NativeMobMotion 상태를 사용하며 리스폰·체력·전투를 바꾸지 않는다.
       local traveled=(Vector3.new(desired.X,0,desired.Z)
@@ -7103,17 +5187,17 @@ local function updateEnemyAI(dt,now)
       -- 기존 140 탐지 범위와 서버의 사거리·공격·피해 검증은 그대로 사용한다.
       local targetPlayer,targetRoot,targetHuman=nil,nil,nil
       local focusPlayer,focusRoot,focusHuman,focusDistance=nil,nil,nil,nil
-      local range=enemy.questIndex and 38 or 140
+      local detectionRange=enemy.mushroomForest and 40 or enemy.questIndex and 38 or 140
+      local range=detectionRange
       for _,player in ipairs(Players:GetPlayers()) do
         local character=player.Character
         local rootPart=character and character:FindFirstChild("HumanoidRootPart")
         local human=character and character:FindFirstChildOfClass("Humanoid")
         if player:GetAttribute("ProfileReady")==true and rootPart and human and human.Health>0
-          and not ((enemy.kind=="wolf" or enemy.questIndex==2)
-            and meadowVillageContains(rootPart.Position)) then
+          and not enemy.neutral and not meadowVillageContains(rootPart.Position) then
           local d=(rootPart.Position-enemy.position).Magnitude
           if d<range then targetPlayer,targetRoot,targetHuman,range=player,rootPart,human,d end
-          if player.UserId==enemy.focusUserId and d<(enemy.questIndex and 38 or 140) then
+          if player.UserId==enemy.focusUserId and d<detectionRange then
             focusPlayer,focusRoot,focusHuman,focusDistance=player,rootPart,human,d
           end
         end
@@ -7133,7 +5217,7 @@ local function updateEnemyAI(dt,now)
         if homeOffset.Magnitude>1 then
           setEnemyAttackState(enemy,"RETURN_TO_SPAWN")
           local nextPosition=enemy.position+homeOffset.Unit*math.min(enemy.speed*dt,homeOffset.Magnitude)
-          if enemy.kind~="wolf" or not meadowVillageContains(nextPosition) then
+          if not meadowVillageContains(nextPosition) then
             enemy.position=nextPosition
             enemy.visualFacing=homeOffset.Unit
           end
@@ -7276,7 +5360,7 @@ local function updateEnemyAI(dt,now)
             direction=(direction+tangent*.85).Unit
           end
           local nextPosition=enemy.position+direction*step
-          if enemy.kind~="wolf" or not meadowVillageContains(nextPosition) then
+          if not meadowVillageContains(nextPosition) then
             enemy.position=nextPosition
             -- 원본 이동 방향을 유지하며 속도/공격력은 변경하지 않는다.
             enemy.visualFacing=enemy.kind=="wolf" and direction or offset.Unit
@@ -8514,6 +6598,7 @@ Players.PlayerRemoving:Connect(function(player)
   meadowDefense[player]=nil
   meadowInspectReady[player]=nil
   villageSessions[player]=nil
+  gearShopSessions[player]=nil
   villageInteractionCooldown[player]=nil
 end)
 

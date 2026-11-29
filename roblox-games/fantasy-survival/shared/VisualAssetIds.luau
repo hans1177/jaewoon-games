@@ -99,6 +99,8 @@ return {
  item_sword_golden=77600635251141,
  item_torch=97644076537890,
  item_woodlog=79047513534472,
+ vxWorkbenchAnvil=76558180942315,
+ vxStall=104575358138304,
  vxShieldA=77881807944923,
  vxShieldB=109159510909304,
  vxShieldC=74447962618860,
