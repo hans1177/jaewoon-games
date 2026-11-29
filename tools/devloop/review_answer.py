@@ -5,6 +5,7 @@
 이 도구는 답을 REVIEW.md 에 채우고, --pr 이면 '🔎 사진 검토' 댓글로 단다 → verify_ledger.py 가 화면 확인 판정에 쓴다.
 답 파일(JSON): {"사진이름": ["예"|"아니오", "이유(선택)"], ...}  또는  --all-yes / --answer 이름=아니오:이유
 사용: review_answer.py <보고서 폴더> [answers.json] [--answer 이름=예|아니오[:이유]] [--pr N]
+등록 전 재검증: review_answer.py <가공 후보 보고서 폴더> --check-approved (읽기 전용)
 """
 import json
 import hashlib
@@ -23,7 +24,15 @@ def main(argv):
         return 2
     folder = argv[0]
     review = os.path.join(folder, "REVIEW.md")
-    rows = [l for l in open(review, encoding="utf-8").read().splitlines()]
+    check_approved = "--check-approved" in argv
+    if check_approved and (argv != [folder, "--check-approved"] or Path(folder).is_symlink() or Path(review).is_symlink()):
+        print("MODEL_REFINEMENT_REVIEW_REJECTED: 읽기 전용 재검증 인수 또는 경로 오류")
+        return 1
+    try:
+        rows = Path(review).read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError) as exc:
+        print("MODEL_REFINEMENT_REVIEW_REJECTED:", exc)
+        return 1
     answers = {}
     if len(argv) > 1 and argv[1].endswith(".json"):
         answers.update(json.load(open(argv[1], encoding="utf-8")))
@@ -34,11 +43,14 @@ def main(argv):
             answers[k] = [yn, why]
     # 가공 후보는 기존 Studio 검토와 구분하고 12각도 실물 검토를 일괄 승인하지 않는다.
     refined = bool(rows and rows[0] == "# 원본 가공 후보 사진 검토") or folder.rstrip("/").endswith(".glb.review")
+    if check_approved and not refined:
+        print("MODEL_REFINEMENT_REVIEW_REJECTED: 가공 후보 전용")
+        return 1
     if refined:
         try:
             base = Path(folder).resolve()
             candidate = Path(str(base).removesuffix(".review"))
-            if candidate.suffix != ".glb" or not candidate.is_file():
+            if candidate.suffix != ".glb" or not candidate.is_file() or candidate.is_symlink():
                 raise ValueError("후보 모델 없음")
             digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
             report = json.loads(Path(str(candidate) + ".quality.json").read_text(encoding="utf-8"))
@@ -70,6 +82,16 @@ def main(argv):
                 raise ValueError("검토판 해시 불일치")
             names = [m.group(1).strip() for line in rows
                      if (m := re.match(r"^\| (compare_[^|]+) \|", line))]
+            if check_approved:
+                # 이미 실제 검토한 표를 읽고 동일한 모델·원본·사진 해시를 다시 대조한다.
+                # 자동 승인이나 파일 수정은 하지 않는다.
+                for line in rows:
+                    match = re.fullmatch(r"\| (compare_[^|]+) \| [^|]+ \| ✅ 예(?: — ([^|\r\n]+))? \|", line)
+                    if match:
+                        name = match[1].strip()
+                        if name in answers:
+                            raise ValueError("중복 검토 답: " + name)
+                        answers[name] = ["예", match[2] or ""]
             if names != expected or "--all-yes" in argv or set(answers) != set(expected):
                 raise ValueError("12각도 각각 명시 검토 필요; 일괄 승인 금지")
             for name, ans in answers.items():
@@ -80,6 +102,9 @@ def main(argv):
         except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
             print("MODEL_REFINEMENT_REVIEW_REJECTED:", exc)
             return 1
+    if check_approved:
+        print("MODEL_REFINEMENT_LOCAL_REVIEW_RECHECK=PASS; NATIVE_QA=UNVERIFIED; REGISTRATION=UNVERIFIED")
+        return 0
     out, yes, no = [], 0, 0
     for l in rows:
         m = re.match(r"^\| ([^|]+) \| ([^|]+) \|\s*([^|]*)\|$", l)
