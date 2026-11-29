@@ -2167,8 +2167,6 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 	-- [주민 일상 동선] 기존 직업 주민 중 소수만 작업장→시장→주점/광장으로 이동한다.
 	-- 모바일은 2명 상한이며 카메라에서 멀면 관절 연출만 생략한다. 경제 및 저장 상태에는 관여하지 않는다.
 	local touchJobs = game:GetService("UserInputService").TouchEnabled
-	local residents = if info.sim then math.max(0, math.floor(tonumber(info.sim.residents) or 0)) else 20 + lvl * 12
-	local employment = info.sim and info.sim.jobs
 	-- [직업별 시간표] 경제 직업 ID와 실제 고용 인원만 사용한다. 생활 단계와 위치는 연출 전용.
 	local dayJobs = {
 		{ job = "merchant", role = "Rogue", wake = 6.6, market = 9.4, leave = 17.2, home = 21.8,
@@ -2190,106 +2188,156 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		{ job = "clergy", role = "Mage", wake = 6.8, market = 11.2, leave = 16.0, home = 20.6,
 			work = { "pray", "read", "bless", "bell" }, trade = { "listen", "guide", "talk" }, rest = { "read", "warm", "look" } },
 	}
-	local remainingJobs, dayJobCount = {}, 0
-	for _, duty in dayJobs do
-		local employed = if employment then math.max(0, math.floor(tonumber(employment[duty.job]) or 0))
-			else math.max(1, lvl)
-		remainingJobs[duty.job] = employed
-		dayJobCount += employed
-	end
-	local livingCount = math.min(residents, dayJobCount,
-		if touchJobs then math.min(6, 1 + lvl + math.floor(residents / 24))
-		else math.min(12, 2 + lvl * 2 + math.floor(residents / 16)))
-	local scheduledPeople = {}
-	for i = 1, livingCount do
-		-- [고용 명수] 1명을 여러 직업에 재사용하지 않고 각 직업의 실제 보유 슬롯을 소진한다.
-		local duty
-		for offset = 0, #dayJobs - 1 do
-			local candidate = dayJobs[(i + offset - 1) % #dayJobs + 1]
-			if remainingJobs[candidate.job] > 0 then
-				duty = candidate
-				remainingJobs[candidate.job] -= 1
-				break
+	do
+		local scheduledPeople = {}
+		local lastSettled
+		info.refreshScheduledResidents = function(nextSim)
+			local residents = if nextSim then math.max(0, math.floor(tonumber(nextSim.residents) or 0)) else 20 + lvl * 12
+			local employment = nextSim and nextSim.jobs
+			local remainingJobs, dayJobCount = {}, 0
+			for _, duty in dayJobs do
+				local employed = if employment then math.max(0, math.floor(tonumber(employment[duty.job]) or 0))
+					else math.max(1, lvl)
+				remainingJobs[duty.job] = employed
+				dayJobCount += employed
 			end
-		end
-		if not duty then break end
-		local side = if i % 2 == 0 then 1 else -1
-		local work = Vector3.new(-56 - i * 5, 0, side * 22)
-		local market = Vector3.new(-44 - i * 4, 0, side * 12)
-		local evening = if side > 0 then Vector3.new(-26 - i * 3, 0, 12)
-			else Vector3.new(-18 - i * 2, 0, -24)
-		-- [귀가] 작업장과 분리된 근처 주거 골목. 기존 도로를 횡단하지 않는 같은 쪽 동선.
-		local home = work + Vector3.new(0, 0, side * 10)
-		-- [각자의 생활 · 2026-11-29 오너: "중앙 광장에만 모여 있다, 주민들 각자 생활하라고, 현실처럼"]
-		-- 예전엔 모든 주민의 일터·시장·저녁·집이 광장 옆 좁은 칸(x -18~-116, z ±24)에 몰렸다.
-		-- 이제 집 = 실제 지어진 집 앞 골목, 일터 = 직업별 실제 장소(부두·교역소·항만청·길드·서재·마을 가장자리 밭),
-		-- 저녁 = 주점 앞, 시장 = 광장 가장자리 원 위 각자 다른 자리. 같은 장소도 사람마다 몇 걸음씩 다르게.
-		do
-			local function fac(tab: string): Vector3?
-				local v = folder:GetAttribute("CityFacilityPosition_" .. tab)
-				return if typeof(v) == "Vector3" then v else nil
-			end
-			local jitter = Vector3.new(rng:NextNumber(-5, 5), 0, rng:NextNumber(-5, 5))
-			local dock = Vector3.new(rng:NextNumber(24, 66), 0, rng:NextNumber(-26, 26))
-			local edgeX = -120 - lvl * 18
-			local workAt = {
-				merchant = fac("trade"), sailor = dock, fisher = dock + Vector3.new(0, 0, 8), laborer = dock,
-				guard = fac("route"), official = fac("harbor") or fac("route"), craftsman = fac("market"),
-				clergy = fac("codex") or fac("tech"), farmer = Vector3.new(edgeX, 0, side * rng:NextNumber(30, 90)),
-			}
-			local w = workAt[duty.job]
-			if w then work = w + jitter end
-			local angle = (i * 2.399) % (2 * math.pi) -- 황금각: 시장 원 위에 겹치지 않게 흩어짐
-			market = Vector3.new(-6 + math.cos(angle) * 31, 0, math.sin(angle) * 31)
-			local tavern = fac("board")
-			if tavern then evening = tavern + Vector3.new(rng:NextNumber(-7, 7), 0, rng:NextNumber(4, 9) * (if tavern.Z >= 0 then -1 else 1)) end
-			local spots = houseSpots or {}
-			if #spots > 0 then
-				local spot = spots[(i - 1) % #spots + 1]
-				-- 집 앞 골목(길 가장자리)에 선다. 집 몸체 안으로 들어가지 않는다.
-				local doorZ = spot.side * (spot.laneZ + spot.laneW * 0.5 + 1)
-				home = Vector3.new(spot.pos.X + rng:NextNumber(-3, 3), 0, doorZ)
-			end
-		end
-		local shift = rng:NextNumber(-0.32, 0.32)
-		local marketAt = duty.market + shift
-		local marketEnd = duty.leave + shift
-		local homeAt = duty.home + shift
-		-- [복장 다양화] 일괄 선원모를 제거하고 지역 전통모자·직업별 모자·장년층 머리색을 활용한다.
-		local attire = { role = duty.role, profession = duty.job }
-		if duty.job == "farmer" or duty.job == "fisher" then
-			attire.hat = "straw"
-		elseif duty.job == "sailor" or duty.job == "laborer" then
-			attire.hat = "cap"
-		elseif duty.job == "clergy" then
-			attire.hat = false
-		end
-		if (duty.job == "merchant" or duty.job == "official" or duty.job == "clergy") and i % 5 == 0 then
-			attire.age = "elder"
-		end
-		local fig = person(work, faceTo(work, market), attire, duty.job)
-		addTask(fig, { mode = "schedule", morning = work, market = market, evening = evening, home = home,
-			job = duty.job, workKinds = duty.work, tradeKinds = duty.trade, leisureKinds = duty.rest,
-			phase = rng:NextNumber(0, 10), socialKind = duty.rest[(i - 1) % #duty.rest + 1],
-			wakeAt = duty.wake + shift, marketAt = marketAt, marketEnd = marketEnd, homeAt = homeAt,
-			breakAt = math.min(marketEnd - 1.3, marketAt + 1.8 + rng:NextNumber(0.4, 1.2)),
-			breakSpan = rng:NextNumber(0.5, 0.9),
-			travelPace = rng:NextNumber(0.83, 1.12), travelOffset = rng:NextNumber(-1.3, 1.3) })
-		if fig then
-			fig:SetAttribute("Job", duty.job)
-			fig:SetAttribute("DailyRoutine", "work")
-			local this = walkers[#walkers]
-			if this and this.model == fig then
-				-- [동선·만남] 같은 시장 골목에서 출퇴근하는 두 직업을 고정 파트너로 묶는다.
-				-- 홀/짝 Z측 골목을 넘어 순간이동하지 않도록 두 칸 떨어진 주민만 짝을 맺는다.
-				local previous = (i % 4 == 3 or i % 4 == 0) and scheduledPeople[i - 2] or nil
-				if previous and previous.model.Parent then
-					this.socialPartner, previous.socialPartner = previous, this
-					this.socialLead, previous.socialLead = false, true
+			local livingCount = math.min(residents, dayJobCount,
+				if touchJobs then math.min(6, 1 + lvl + math.floor(residents / 24))
+				else math.min(12, 2 + lvl * 2 + math.floor(residents / 16)))
+			local wanted = {}
+			for i = 1, livingCount do
+				-- [고용 명수] 1명을 여러 직업에 재사용하지 않고 각 직업의 실제 보유 슬롯을 소진한다.
+				local duty
+				for offset = 0, #dayJobs - 1 do
+					local candidate = dayJobs[(i + offset - 1) % #dayJobs + 1]
+					if remainingJobs[candidate.job] > 0 then
+						duty = candidate
+						remainingJobs[candidate.job] -= 1
+						break
+					end
 				end
-				table.insert(scheduledPeople, this)
+				if not duty then break end
+				wanted[i] = duty
 			end
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			-- 직업이 같고 같은 슬롯에 남는 주민은 시간표·복장·진행 중인 동작을 보존한다.
+			for i = #scheduledPeople, 1, -1 do
+				local entry = scheduledPeople[i]
+				if not wanted[i] or (entry and entry.job ~= wanted[i].job) then
+					if entry then
+						local partner = entry.socialPartner
+						if partner and partner.socialPartner == entry then
+							partner.socialPartner, partner.socialLead = nil, nil
+						end
+						local index = table.find(walkers, entry)
+						if index then table.remove(walkers, index) end
+						if entry.model.Parent then entry.model:Destroy() end
+					end
+					scheduledPeople[i] = nil
+				end
+			end
+			for i, duty in wanted do
+				if scheduledPeople[i] == nil or (scheduledPeople[i] == false and settled and lastSettled == false) then
+					local side = if i % 2 == 0 then 1 else -1
+					local work = Vector3.new(-56 - i * 5, 0, side * 22)
+					local market = Vector3.new(-44 - i * 4, 0, side * 12)
+					local evening = if side > 0 then Vector3.new(-26 - i * 3, 0, 12)
+						else Vector3.new(-18 - i * 2, 0, -24)
+					-- [귀가] 작업장과 분리된 근처 주거 골목. 기존 도로를 횡단하지 않는 같은 쪽 동선.
+					local home = work + Vector3.new(0, 0, side * 10)
+					-- [각자의 생활 · 2026-11-29 오너: "중앙 광장에만 모여 있다, 주민들 각자 생활하라고, 현실처럼"]
+					-- 예전엔 모든 주민의 일터·시장·저녁·집이 광장 옆 좁은 칸(x -18~-116, z ±24)에 몰렸다.
+					-- 이제 집 = 실제 지어진 집 앞 골목, 일터 = 직업별 실제 장소(부두·교역소·항만청·길드·서재·마을 가장자리 밭),
+					-- 저녁 = 주점 앞, 시장 = 광장 가장자리 원 위 각자 다른 자리. 같은 장소도 사람마다 몇 걸음씩 다르게.
+					do
+						local function fac(tab: string): Vector3?
+							local v = folder:GetAttribute("CityFacilityPosition_" .. tab)
+							return if typeof(v) == "Vector3" then v else nil
+						end
+						local jitter = Vector3.new(rng:NextNumber(-5, 5), 0, rng:NextNumber(-5, 5))
+						local dock = Vector3.new(rng:NextNumber(24, 66), 0, rng:NextNumber(-26, 26))
+						local edgeX = -120 - lvl * 18
+						local workAt = {
+							merchant = fac("trade"), sailor = dock, fisher = dock + Vector3.new(0, 0, 8), laborer = dock,
+							guard = fac("route"), official = fac("harbor") or fac("route"), craftsman = fac("market"),
+							clergy = fac("codex") or fac("tech"), farmer = Vector3.new(edgeX, 0, side * rng:NextNumber(30, 90)),
+						}
+						local w = workAt[duty.job]
+						if w then work = w + jitter end
+						local angle = (i * 2.399) % (2 * math.pi) -- 황금각: 시장 원 위에 겹치지 않게 흩어짐
+						market = Vector3.new(-6 + math.cos(angle) * 31, 0, math.sin(angle) * 31)
+						local tavern = fac("board")
+						if tavern then evening = tavern + Vector3.new(rng:NextNumber(-7, 7), 0, rng:NextNumber(4, 9) * (if tavern.Z >= 0 then -1 else 1)) end
+						local spots = houseSpots or {}
+						if #spots > 0 then
+							local spot = spots[(i - 1) % #spots + 1]
+							-- 집 앞 골목(길 가장자리)에 선다. 집 몸체 안으로 들어가지 않는다.
+							local doorZ = spot.side * (spot.laneZ + spot.laneW * 0.5 + 1)
+							home = Vector3.new(spot.pos.X + rng:NextNumber(-3, 3), 0, doorZ)
+						end
+					end
+					local shift = rng:NextNumber(-0.32, 0.32)
+					local marketAt = duty.market + shift
+					local marketEnd = duty.leave + shift
+					local homeAt = duty.home + shift
+					-- [복장 다양화] 일괄 선원모를 제거하고 지역 전통모자·직업별 모자·장년층 머리색을 활용한다.
+					local attire = { role = duty.role, profession = duty.job }
+					if duty.job == "farmer" or duty.job == "fisher" then
+						attire.hat = "straw"
+					elseif duty.job == "sailor" or duty.job == "laborer" then
+						attire.hat = "cap"
+					elseif duty.job == "clergy" then
+						attire.hat = false
+					end
+					if (duty.job == "merchant" or duty.job == "official" or duty.job == "clergy") and i % 5 == 0 then
+						attire.age = "elder"
+					end
+					local fig = person(work, faceTo(work, market), attire, duty.job)
+					addTask(fig, { mode = "schedule", morning = work, market = market, evening = evening, home = home,
+						job = duty.job, workKinds = duty.work, tradeKinds = duty.trade, leisureKinds = duty.rest,
+						phase = rng:NextNumber(0, 10), socialKind = duty.rest[(i - 1) % #duty.rest + 1],
+						wakeAt = duty.wake + shift, marketAt = marketAt, marketEnd = marketEnd, homeAt = homeAt,
+						breakAt = math.min(marketEnd - 1.3, marketAt + 1.8 + rng:NextNumber(0.4, 1.2)),
+						breakSpan = rng:NextNumber(0.5, 0.9),
+						travelPace = rng:NextNumber(0.83, 1.12), travelOffset = rng:NextNumber(-1.3, 1.3) })
+					if fig then
+						fig:SetAttribute("Job", duty.job)
+						fig:SetAttribute("DailyRoutine", "work")
+					end
+					local this = fig and walkers[#walkers]
+					if this and this.model == fig then
+						scheduledPeople[i] = this
+						if info.auditResidents then
+							local ok, err = info.auditResidents({ this })
+							if not ok then
+								local index = table.find(walkers, this)
+								if index then table.remove(walkers, index) end
+								if this.model.Parent then this.model:Destroy() end
+								scheduledPeople[i] = nil
+								error(err)
+							end
+						end
+					else
+						scheduledPeople[i] = false
+					end
+				end
+			end
+			-- 기존 짝은 유지하고 교체된 슬롯의 짝만 다시 연결한다.
+			local visible = 0
+			for i, this in scheduledPeople do
+				if this and this.model.Parent then
+					visible += 1
+					local previous = (i % 4 == 3 or i % 4 == 0) and scheduledPeople[i - 2] or nil
+					if previous and previous.model.Parent and this.socialPartner ~= previous then
+						this.socialPartner, previous.socialPartner = previous, this
+						this.socialLead, previous.socialLead = false, true
+					end
+				end
+			end
+			lastSettled = settled
+			folder:SetAttribute("PortScheduledResidentCount", visible)
 		end
+		info.refreshScheduledResidents(info.sim)
 	end
 
 	-- [지역 물류] 현재 항구에서 실제 생산하는 품목만 작업장→시장→부두 보행으로 운송한다.
@@ -10611,6 +10659,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshStreetResidents = info.refreshStreetResidents
 	controls.refreshPlazaResidents = info.refreshPlazaResidents
 	controls.refreshHarborPorters = info.refreshHarborPorters
+	controls.refreshScheduledResidents = info.refreshScheduledResidents
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
