@@ -52,7 +52,11 @@ def ledger(days=2, author=None, title_filter=None):
             tests = "✅" if got and all(v == "success" for v in got.values()) and len(got) == 3 else ("❌" if any(v in ("failure", "cancelled") for v in got.values()) else "…")
         comments = gh(f"repos/{REPO}/issues/{n}/comments?per_page=100") or []
         studio = [c["body"] for c in comments if "🎬 Studio 확인" in (c.get("body") or "")]
+        review = [c["body"] for c in comments if "🔎 사진 검토" in (c.get("body") or "")]
         screen = "미확인" if not studio else ("❌ 불합격" if "❌" in studio[-1] else "✅ 확인")
+        # (v5) 사진 검토 답이 있으면 그것까지 본다: 아니오가 하나라도 있으면 불합격, 없으면 판정만으로 '확인'은 '판정만'으로 표시
+        if studio and screen == "✅ 확인":
+            screen = "✅ 확인" if review and "❌" not in review[-1] else ("❌ 사진 불합격" if review else "△ 판정만(사진 미검토)")
         m = re.search(r"\*\*미검증 항목:\*\*\s*(.+)", body)
         rows.append({"n": n, "title": it["title"], "state": state, "tests": tests, "screen": screen, "todo": (m.group(1).strip() if m else "")[:80]})
     rows.sort(key=lambda r: -r["n"])

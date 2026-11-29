@@ -1,0 +1,114 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,8 do task.wait(0.6) a=r:InvokeServer('State',{}) if a.needsNewGame then task.wait(0.4) a=r:InvokeServer('NewGame',{nationId='england',startYear=1700}) end if a.ok and a.view then break end end task.wait(1.2) workspace:SetAttribute('DevCall','State') return 'NEWGAME ok='..tostring(a and a.ok)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..tostring(x and x.ok) task.wait(0.3) step='companion' end if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) note=note..' comp='..tostring(x and x.ok) task.wait(0.3) step='portrait' end if step=='portrait' then local x=r:InvokeServer('IntroPortrait',{portrait='hero:england'}) note=note..' portrait='..tostring(x and x.ok) end task.wait(0.5) workspace:SetAttribute('DevCall','State') task.wait(2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local left=0 for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextButton') and (d.Text=='장부에 올린다' or d.Text=='함께 가자' or d.Text=='이 얼굴로 그려 주세요') and d.Visible then left+=1 end end return note..' dialogsLeft='..left"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','HudOnly') task.wait(1.5) return 'BOT hud'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local t0=os.clock() local a=r:InvokeServer('State',{}) local v=a and a.view local note='ok='..tostring(a and a.ok)..' port='..tostring(v and v.player.portId)..' coins='..tostring(v and v.player.coins)..' goods='..tostring(v and v.goods and #v.goods) return 'BOT state '..note..string.format(' %.1fs',os.clock()-t0)"
+ },
+ {
+  "type": "capture",
+  "name": "bot_start",
+  "expect": "항구 첫 화면이 깨지지 않고 HUD 가 보인다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local t0=os.clock() local a=r:InvokeServer('State',{}) local g=nil for _,x in ipairs(a.view.goods or {}) do if not x.lock and (not g or x.buy<g.buy) then g=x end end local note='none' if g then local b=r:InvokeServer('Buy',{goodId=g.id,amount=3}) note=g.id..' ok='..tostring(b and b.ok)..' '..tostring(b and b.message) end return 'BOT buy '..note..string.format(' %.1fs',os.clock()-t0)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','Tab:trade') task.wait(2) return 'BOT tradeTab'"
+ },
+ {
+  "type": "capture",
+  "name": "bot_trade",
+  "expect": "교역소 창이 열리고 산 물건이 화물칸에 보인다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','ResetUI') task.wait(1.5) return 'BOT reset '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local t0=os.clock() local a=r:InvokeServer('State',{}) local note='none' for _,x in ipairs(a.view.goods or {}) do if (x.owned or 0)>0 then local b=r:InvokeServer('Sell',{goodId=x.id,amount=x.owned}) note=x.id..' ok='..tostring(b and b.ok) break end end return 'BOT sell '..note..string.format(' %.1fs',os.clock()-t0)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local t0=os.clock() local b=r:InvokeServer('WaitDay',{}) local note='ok='..tostring(b and b.ok)..' '..tostring(b and b.message) return 'BOT waitday '..note..string.format(' %.1fs',os.clock()-t0)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','Tab:quest') task.wait(2) return 'BOT questTab'"
+ },
+ {
+  "type": "capture",
+  "name": "bot_quest",
+  "expect": "의뢰 창이 열리고 글자가 칸 안에 보인다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','ResetUI') task.wait(1.5) return 'BOT reset2'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local t0=os.clock() local a=r:InvokeServer('State',{}) local here=a.view.player.portId local P=require(RS.Shared.Ports) local hp=P.Ports[here] local best,bd=nil,1e9 for id,p in pairs(P.Ports) do if id~=here and p.lat and hp.lat then local d=(p.lat-hp.lat)^2+((p.lon or 0)-(hp.lon or 0))^2 if d<bd then best,bd=id,d end end end local note='none' if best then local b=r:InvokeServer('Sail',{portId=best}) note=best..' ok='..tostring(b and b.ok)..' '..tostring(b and b.message) end return 'BOT sail '..note..string.format(' %.1fs',os.clock()-t0)"
+ },
+ {
+  "type": "wait",
+  "ms": 8000
+ },
+ {
+  "type": "capture",
+  "name": "bot_after_sail",
+  "expect": "출항 뒤 항해 화면이나 새 항구가 보이고 멈추지 않았다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local t0=os.clock() local a=r:InvokeServer('State',{}) local note='port='..tostring(a and a.view and a.view.player.portId)..' day='..tostring(a and a.view and a.view.player.day) return 'BOT final '..note..string.format(' %.1fs',os.clock()-t0)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ }
+]

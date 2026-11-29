@@ -71,6 +71,9 @@ def merge_scripts(paths, read=None):
     for idx, p in enumerate(paths):
         steps = read(p)
         tag = os.path.splitext(os.path.basename(p))[0].replace("mare-", "")
+        if idx > 0:
+            # (v5) 앞 스크립트가 연 창·이야기책·대화·시각 고정을 닫는다(묶음 사이 겹침 방지)
+            merged.append({"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','ResetUI') for i=1,12 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return 'RESET '..tostring(workspace:GetAttribute('DevResult'))"})
         merged.append({"type": "luau", "ctx": "Client", "code": f"return 'BATCH {idx + 1}/{len(paths)} {tag}'"})
         for k, st in enumerate(steps):
             st = dict(st)
@@ -177,7 +180,33 @@ def wait_run(tag, since_ids, timeout=3600):
 
 
 # ── 5. 보고서 · 댓글 ──────────────────────────────────────────────────
-def report(rid, out, pr, merged=None):
+def attach_sheet(tag, path, rid):
+    """(v5) 검토판 사진을 실행 전용 가지에 덧붙여 올리고(빨리 감기, 강제 없음) 댓글용 그림 줄을 돌려준다."""
+    try:
+        from PIL import Image
+        small = path.replace(".png", "_small.jpg")
+        im = Image.open(path).convert("RGB")
+        im.thumbnail((1600, 1600))
+        im.save(small, quality=78)
+        rel = f"studio-review/{rid}.jpg"
+        blob = sh(["git", "hash-object", "-w", small])
+        base = sh(["git", "ls-remote", "origin", f"refs/heads/{tag}"]).split()[0]
+        sh(["git", "fetch", "-q", "origin", base], check=False)
+        env_idx = os.path.join(ROOT, ".git", f"studio-review-{rid}.idx")
+        env = dict(os.environ, GIT_INDEX_FILE=env_idx)
+        subprocess.run(["git", "read-tree", base], cwd=ROOT, env=env, check=True)
+        subprocess.run(["git", "update-index", "--add", "--cacheinfo", f"100644,{blob},{rel}"], cwd=ROOT, env=env, check=True)
+        tree = subprocess.run(["git", "write-tree"], cwd=ROOT, env=env, capture_output=True, text=True, check=True).stdout.strip()
+        os.remove(env_idx)
+        commit = sh(["git", "commit-tree", tree, "-p", base, "-m", f"review sheet {rid}"])
+        sh(["git", "push", "-q", "origin", f"{commit}:refs/heads/{tag}"])
+        return f"![검토판](https://github.com/{REPO}/blob/{tag}/{rel}?raw=true)\n\n"
+    except Exception as e:  # 사진 첨부 실패는 보고를 막지 않는다
+        print("검토판 첨부 실패:", e)
+        return ""
+
+
+def report(rid, out, pr, merged=None, tag=None):
     os.makedirs(out, exist_ok=True)
     extra = []
     if merged is not None:
@@ -188,10 +217,13 @@ def report(rid, out, pr, merged=None):
                          capture_output=True, text=True, cwd=ROOT)
     print(rep.stdout[-2000:])
     md = os.path.join(out, "REPORT.md")
+    image_md = ""
+    if pr and tag and os.path.exists(os.path.join(out, "review_sheet.png")):
+        image_md = attach_sheet(tag, os.path.join(out, "review_sheet.png"), rid)
     if pr and os.path.exists(md):
         body = open(md, encoding="utf-8").read()
         head = body.split("## 단계 출력")[0][:6000]
-        msg = f"### 🎬 Studio 확인 (실행 {rid})\n\n{head}\n\n사진·전체 보고서: https://github.com/{REPO}/actions/runs/{rid}\n"
+        msg = f"### 🎬 Studio 확인 (실행 {rid})\n\n{image_md}{head}\n\n사진·전체 보고서: https://github.com/{REPO}/actions/runs/{rid}\n"
         sh(["gh", "api", f"repos/{REPO}/issues/{pr}/comments", "-f", f"body={msg}"], check=False)
     return rep.returncode
 
@@ -283,7 +315,7 @@ def main(argv):
         for r in runs_for(tag):
             if r.get("conclusion") == "success":
                 print(f"재사용 {tag} 실행 {r['databaseId']} (이미 성공)")
-                return report(r["databaseId"], out, a["pr"], merged)
+                return report(r["databaseId"], out, a["pr"], merged, tag)
     commit, rel = batch_commit(base, a["game"], merged, h)
     if a.get("dry_run"):
         print(f"계획: {tag} → {commit[:12]} 파일 {rel} 단계 {len(merged)}")
@@ -304,10 +336,16 @@ def main(argv):
             dispatch(tag, a["game"], rel)
         rid, concl = wait_run(tag, before)
         print(f"try{attempt} {rid} {concl}")
+        if concl == "failure" and attempt == 1:
+            # (v5) Studio 도구 시간 초과(환경 멈칫)는 한 번 더 돌린다
+            log = sh(["gh", "run", "view", str(rid), "-R", REPO, "--log-failed"], check=False)
+            if "STUDIO_MCP_TOOL_TIMEOUT" in log:
+                print("  Studio 도구 시간 초과 → 한 번 더")
+                continue
         if concl != "cancelled":
             break
     if concl == "success" or concl == "failure":
-        code = report(rid, out, a["pr"], merged)
+        code = report(rid, out, a["pr"], merged, tag)
         return 0 if concl == "success" and code == 0 else 1
     return 1
 

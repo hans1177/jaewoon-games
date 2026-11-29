@@ -93,6 +93,18 @@
 - **큰 파일 쪼개기 계획:** `tools/devloop/client_sections.py --md roblox-games/mare-essentia/docs/GAME_CLIENT_SPLIT.md` — Game.client 구역별 크기·바깥 local 사용 수로 '먼저 떼어 낼 순서'.
 - **미확인 장부·하루 요약:** `tools/devloop/verify_ledger.py`(변경 묶음별 시험·화면·합쳐짐), `tools/devloop/daily_summary.py [--html]`. 화면 확인은 `studio_queue.py --pr` 댓글(❌ 없음)로 판정한다.
 
+## 바이브 엔진 v5 (2026-11-29 오너: "또 아이디어 … 모두 적용") — 오늘 실제 사고에서 나온 검사
+- **코드 함정:** `python3 tools/devloop/luau_pitfalls.py [--diff origin/main]` — `local a, b = X and f()`(여러 반환값이 첫 값만 남음: 동료 초상 시트 전체 사고), `f() or g()`, 촬영 스크립트 한 줄 코드 속 `--`.
+- **화면 글자:** `python3 tools/devloop/text_check.py [--warn]` — 글꼴에 없어 네모로 보이는 기호(`tools/devloop/glyph_deny.txt`, 촬영으로 확인한 것만: ▸ ✕), 받침 뒤 '를'(선장님를 → 선장님을), 자리표시 뒤 조사 경고.
+- **묶음 사이 정리:** `studio_queue.py` 가 스크립트 사이마다 `DevCall=ResetUI`(촬영 중 연 창·이야기책·대화·팝업 닫기, 시각 고정 풀기)를 넣는다. 화면층은 `overlayGui` 가 `MareOverlay`/`MarePersistent` 로 표시.
+- **실패 이유:** `studio_report.py` 가 실패한 실행 기록에서 `STUDIO_SCRIPT_ABORT_STEP`·`FAILURE_DETAIL`·`QA_FAILURE_SIGNATURE` 를 뽑아 보고서 맨 위 '실행 실패 이유'에 적는다. Studio 도구 시간 초과(`STUDIO_MCP_TOOL_TIMEOUT`)는 studio_queue 가 한 번 더 돌린다. 촬영 단계는 장면 전체를 뒤지지 말고 `CollectionService` 태그(`MareResident`)를 쓴다.
+- **사진 검토:** 촬영이 끝나면 `review_sheet.png` 를 보고 `python3 tools/devloop/review_answer.py <보고서 폴더> --answer 사진=예|아니오[:이유] … --pr N` 으로 답한다 → '🔎 사진 검토' 댓글 → `verify_ledger.py` 가 '✅ 확인 / ❌ 사진 불합격 / △ 판정만' 으로 본다. `studio_queue --pr` 댓글에는 검토판 사진이 바로 보인다.
+- **합치기 전 영향:** `python3 tools/devloop/impact_preview.py` — 바꾼 파일을 읽는 시험만 돌려 이 변경 때문에 깨질 시험과 고칠 줄 후보.
+- **그림판 칸 정보표:** `roblox-games/mare-essentia/docs/data/atlas_spec.json` (열·행·칸·축소 비율). 칸 번호가 그림판 밖이면 qa 가 잡는다.
+- **자동 플레이 로봇:** `studio-scripts/mare-playbot.json` — 새 게임 → 교역소 사기 → 팔기 → 하루 기다리기 → 의뢰 창 → 가까운 항구로 출항, 단계마다 걸린 시간·판정·사진.
+- **저장 호환:** `tests/save_fixtures.luau`(2026-11-29 저장 표본, 다시 만들지 말 것) + `tests/save_compat.test.luau`(run.sh 포함) — 새 코드가 옛 저장을 불러와도 돈·명성·화물·동료·끝낸 의뢰가 그대로.
+- **불안정 시험:** `python3 tools/devloop/flaky_finder.py --times 3 [글롭]` — 돌릴 때마다 결과가 바뀌는 시험.
+
 ## 한방패치
 
 중앙정책 fixedAutonomousDevelopmentOperatingContract.ownerRequestedVibeOneShotPatch를 따른다.
