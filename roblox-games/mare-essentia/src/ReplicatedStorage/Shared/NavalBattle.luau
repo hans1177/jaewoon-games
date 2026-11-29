@@ -6176,7 +6176,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		table.clear(crewMode)
 	end)
 	local function spawnCrew(sh, side, coat, role)
-		if finished or not folder.Parent or not sh.model.Parent or sh.isSeaCreature then return end
+		if finished or not folder.Parent or not sh.model.Parent then return end
+		if sh.isSeaCreature then return end -- 괴물은 갑판 선원 생성 대상이 아니다.
 		local box, size = sh.model:GetBoundingBox()
 		local deckY = box.Position.Y - size.Y / 2 + size.Y * 0.3
 		local along = size.X >= size.Z
