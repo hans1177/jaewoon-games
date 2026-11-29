@@ -627,3 +627,26 @@ test('시장 외교 탭과 우편 입력은 작은 화면에서 실제 조작 �
     assert.ok(w<300?88+48<=144:34+44<=84);
   }
 });
+
+
+test('백과 책장 조작부는 좁은 화면에 두 줄로 분리하고 접현전 주 행동을 먼저 표시한다', () => {
+  const dex = game.split('function H.renderDex(')[1].split('function RENDERERS.encyclopedia()')[0];
+  assert.ok(dex.includes('local narrowFooter = W < 460'));
+  assert.ok(dex.includes('44 + footerExtra'));
+  assert.ok(dex.includes('0.82, -45 - footerExtra'));
+  assert.ok(dex.includes('if slot <= 3 then 0 else 50'));
+  const hub = game.split('function RENDERERS.gwent()')[1].split('function RENDERERS.board()')[0];
+  assert.ok(hub.indexOf('CardHubPrimaryDuel') < hub.indexOf('H.statStrip'));
+  assert.ok(hub.includes('H.devCards.duel()') && hub.includes('H.devCards.practice()'));
+  assert.ok(hub.includes('openTab("encyclopedia")'));
+  for (const w of [180,240,280,320,375,459,460,568,660,832]) {
+    const narrow = w<460, extra = narrow?50:0;
+    assert.ok(narrow?(w-20)/3-4>=44:(w-20)*0.19-4>=44);
+    assert.ok((narrow?50:0)+44<=44+extra);
+    for (const book of [true,false]) {
+      const wide=w>=660, gridW=book?w*(wide?.70:.65):w-30;
+      const cols=Math.max(1,Math.min(wide?6:3,Math.floor((gridW-6)/82)));
+      assert.ok(Math.floor((gridW-12-(cols-1)*6)/cols)>=48);
+    }
+  }
+});

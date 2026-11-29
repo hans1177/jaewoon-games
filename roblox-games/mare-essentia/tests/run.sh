@@ -16,7 +16,7 @@ cp "$ROOT"/src/ReplicatedStorage/Shared/*.luau "$TMP/Shared/"
 cp "$ROOT"/src/ServerScriptService/Services/*.luau "$TMP/Services/"
 cp "$ROOT"/tests/*.luau "$TMP/"
 # Roblox 엔진 전용 장면과 카드 UI는 CLI 타입 검사 대상에서 제외한다.
-rm -f "$TMP"/Shared/PortScene.luau "$TMP"/Shared/VoyageScene.luau "$TMP"/Shared/FieldScene.luau "$TMP"/Shared/CommonVFX.luau "$TMP"/Shared/CommonMotion.luau "$TMP"/Shared/FieldMotion.luau "$TMP"/Shared/Pose.luau "$TMP"/Shared/Flags.luau "$TMP"/Shared/NavalBattle.luau "$TMP"/Shared/Sfx.luau "$TMP"/Shared/CardGallery.luau "$TMP"/Shared/DeckBuilder.luau "$TMP"/Shared/PortCultures.luau "$TMP"/Shared/CardSymbols.luau "$TMP"/Shared/CardTheme.luau "$TMP"/Shared/DiscoveryStage.luau "$TMP"/Shared/PlacementOverrides.luau "$TMP"/Shared/BattleButtonFx.luau
+rm -f "$TMP"/Shared/PortScene.luau "$TMP"/Shared/VoyageScene.luau "$TMP"/Shared/FieldScene.luau "$TMP"/Shared/CommonVFX.luau "$TMP"/Shared/CommonMotion.luau "$TMP"/Shared/FieldMotion.luau "$TMP"/Shared/Pose.luau "$TMP"/Shared/Flags.luau "$TMP"/Shared/NavalBattle.luau "$TMP"/Shared/Sfx.luau "$TMP"/Shared/CardGallery.luau "$TMP"/Shared/DeckBuilder.luau "$TMP"/Shared/PortCultures.luau "$TMP"/Shared/CardSymbols.luau "$TMP"/Shared/CardTheme.luau "$TMP"/Shared/DiscoveryStage.luau "$TMP"/Shared/PlacementOverrides.luau "$TMP"/Shared/BattleButtonFx.luau "$TMP"/Shared/DevChecks.luau
 
 sed -i -E 's/require\(script\.Parent\.([A-Za-z0-9]+)\)/require(".\/\1")/g' "$TMP"/Shared/*.luau "$TMP"/Services/*.luau
 
@@ -228,7 +228,7 @@ else
   echo "PIL 없음: 256색 검사 건너뜀"
 fi
 echo "== 타입 검사 =="
-"$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau"
+"$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau" "$TMP/resident_sim.test.luau"
 echo "OK"
 
 echo "== 로직 테스트 =="
@@ -246,6 +246,8 @@ echo "== 무기 테스트 =="
 (cd "$TMP" && "$LUAU" weapons.test.luau)
 echo "== 주민 개인 생활 테스트 =="
 (cd "$TMP" && "$LUAU" resident_life.test.luau)
+echo "== 주민 하루 미리 돌리기(통계) =="
+(cd "$TMP" && "$LUAU" resident_sim.test.luau)
 
 echo "== 마을 경제 테스트 =="
 (cd "$TMP" && "$LUAU" economy.test.luau)

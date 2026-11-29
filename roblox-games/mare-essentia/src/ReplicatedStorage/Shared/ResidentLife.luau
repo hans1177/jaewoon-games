@@ -135,6 +135,9 @@ end
 -- times = { wake, market, leave, home } (PortScene 직업 시간표 + 개인 시차)
 function L.schedule(p, times, weekday: number)
 	local wake = math.clamp(times.wake + (p.wakeShift or 0), 3.8, 9.5)
+	if p.job == "guard" and weekday ~= L.REST_DAY then
+		wake = math.max(wake, 4.8 + 0.8 + 0.6) -- 야간 근무 뒤 집에 와서 잠깐 자고 일어난다
+	end
 	local marketAt = math.max(wake + 1.6, times.market)
 	local leave = math.max(marketAt + 2.5, times.leave)
 	local homeAt = math.clamp(times.home + (p.homeShift or 0), leave + 1.2, 23.4)
@@ -142,8 +145,14 @@ function L.schedule(p, times, weekday: number)
 	local lunchSpan = math.clamp(0.55 + (p.lunchExtra or 0), 0.3, 1.2)
 	local c = 0.8 -- 이동 시간
 	local rows = {}
+	local cursor = 0
+	-- 칸은 항상 앞 칸 끝에서 이어 붙이고 24시를 넘지 않는다(늦은 귀가·야간 근무에서 겹치던 문제 · 주민 시뮬레이션이 찾음)
 	local function row(t0, t1, stop, routine, from)
-		if t1 > t0 then table.insert(rows, { t0 = t0, t1 = t1, stop = stop, routine = routine, from = from }) end
+		t0, t1 = math.max(t0, cursor), math.min(t1, 24)
+		if t1 > t0 + 0.001 then
+			table.insert(rows, { t0 = t0, t1 = t1, stop = stop, routine = routine, from = from })
+			cursor = t1
+		end
 	end
 	if p.job == "guard" and weekday ~= L.REST_DAY then
 		row(0, 4.8, "work", "night_watch")
@@ -197,6 +206,7 @@ function L.schedule(p, times, weekday: number)
 		row(homeAt + c, bed, "home", "rest")
 		row(bed, 24, "home", "sleep")
 	end
+	if #rows > 0 and rows[#rows].t1 < 24 then rows[#rows].t1 = 24 end
 	return rows
 end
 

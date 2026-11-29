@@ -69,6 +69,19 @@
 - PR 본문 "검증" 칸에 REPORT.md 요약(사진 수·이상·비슷함·핵심 숫자)을 붙인다. 보고서가 없으면 화면 항목은 **미검증**으로 적는다(완료 처리 금지).
 - ChatGPT 협업: REPORT.md 와 시트 PNG 를 그대로 넘기면 같은 기준으로 판단한다(별도 형식 만들지 않음).
 
+## 바이브 엔진 v3 (2026-11-29 오너: "바이브 엔진 고도화 … 모두 적용") — 새 워크플로 없이 기존 도구 위에
+- **확인 줄:** Studio 는 `python3 tools/devloop/studio_queue.py --ref <가지|커밋> --script a.json [--script b.json …] [--pr N]` 로 돌린다.
+  여러 스크립트를 **한 판으로 묶고**, 대상 커밋 위에 묶음 파일만 더한 커밋을 `studio-run/<커밋12>-<묶음8>` 전용 가지로 실행한다
+  (작업 가지가 병합돼 지워져도 실행됨 · 같은 커밋+묶음이 이미 성공했으면 **재사용** · 대기열이 빌 때만 넣고 취소되면 다시 넣음 · 이미 넣은 판이 있으면 중복으로 넣지 않음).
+  끝나면 보고서를 만들고 `--pr` 이면 요약을 변경 묶음에 댓글로 단다. 사흘 지난 실행 가지는 `--cleanup`.
+- **자동 판정:** 스크립트에 `studio_shots.check_step("all"|"ui"|"props"|"joints"|"feet"|"inside")` 단계를 넣는다
+  (`Shared/DevChecks.luau`: 화면 창 겹침·화면 밖·글자 넘침, 손에 든 물건이 손에서 떨어짐, 팔꿈치 반대 꺾임, 발 뜸, 주민이 건물 속).
+  `studio_report.py` 가 `CHECK 이름=PASS|FAIL` 을 표로 모으고 FAIL 이 있으면 종료 코드 1. 사진 단계에 `"expect": "볼 것"` 을 적으면 `REVIEW.md`(사진마다 예/아니오)와 `review_sheet.png`(전체 한 장)가 나온다 → 사람·인공지능이 그 질문에만 답한다.
+- **개발 호출:** 촬영용 개발 호출은 파일 끝 처리기에 덧붙이지 말고 기능 옆에서 `H.devCalls.<이름> = function(arg) … end` 로 등록한다(`DevCall="이름:인자"`). 같은 자리 충돌 방지.
+- **순서대로 합치기:** `python3 tools/devloop/merge_train.py <번호> <번호> …` — 검사 통과 순서대로 squash 병합, 뒤처지면 서버에서 본판 받기(update-branch), 충돌은 건너뛰고 알림.
+- **새 실패만:** 본판에서 원래 실패하던 시험은 `qa/KNOWN_FAILURES.txt`. `python3 tools/devloop/qa_new_failures.py` 가 새 실패·고쳐진 것만 보여 준다(새 실패면 종료 코드 1).
+- **주민 미리 돌리기:** `tests/resident_sim.test.luau` 가 주민 270명×14일을 돌려 빈 시간·같은 일 반복·하루 활동 가짓수·멍하니 비율을 숫자로 거른다(run.sh 포함).
+
 ## 한방패치
 
 중앙정책 fixedAutonomousDevelopmentOperatingContract.ownerRequestedVibeOneShotPatch를 따른다.

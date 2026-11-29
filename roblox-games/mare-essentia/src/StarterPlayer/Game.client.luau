@@ -11,6 +11,9 @@ local player = Players.LocalPlayer
 local overview = true -- 항구 전경(고정 시점) / 걷기 전환
 local sceneSpawn = nil
 local H: { [string]: any } = {} -- 화면 보조 상태는 사용 전 먼저 준비한다. 제목/아이콘 런타임 오류 방지.
+-- [개발 호출 등록표 · 바이브 엔진 v3] 촬영용 개발 호출은 각 기능 바로 옆에서 H.devCalls.<이름> = function(arg) 로 등록한다.
+-- 파일 끝 처리기 한 곳에 계속 덧붙이면 작업끼리 같은 자리에서 충돌한다(2026-11-29 실제로 3번 충돌).
+H.devCalls = {}
 local gui = Instance.new("ScreenGui")
 gui.Name = "MareEssentiaGui"
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -3517,6 +3520,16 @@ do
 		nextB.Position = UDim2.new(1, -14, 1, -12)
 		showChapter(1)
 		if workspace:GetAttribute("StoryBookAutoStart") == true then startAuto() end -- 촬영 점검용
+	end
+	-- 개발 캡처용: 화면 표시만 제1장 의뢰를 끝낸 것처럼 바꿔 이야기책을 연다(저장·서버 변경 없음)
+	H.devCalls.StoryBookSample = function()
+		if not (view and view.quests) then return "no-view" end
+		local real, realChoices = view.quests.done, view.quests.choices
+		view.quests.done = { { id = "ch1_1" }, { id = "ch1_2" }, { id = "ch1_3" }, { id = "ch1_4" }, { id = "ch1_5b" }, { id = "ch2_1" } }
+		view.quests.choices = { ch1_captain = "crew" }
+		pcall(H.openStoryBook)
+		view.quests.done, view.quests.choices = real, realChoices
+		return "opened"
 	end
 end
 
@@ -14665,6 +14678,19 @@ do
 		skip.Activated:Connect(close)
 		show()
 	end
+	-- 개발 캡처용: 의뢰 대화(마주 보는 초상·한 글자씩·선장 대답)를 표본 의뢰로 띄운다(서버 변경 없음)
+	H.devCalls.TalkCheck = function()
+		local q = (view and view.quests and view.quests.active and view.quests.active[1]) or {
+			id = "dev_talk", name = "연출 점검 의뢰", kind = "deliver", summary = "리스본으로 양모 10상자",
+			story = "부두에 낯선 배가 들어왔다. \"선장, 양모가 급히 필요하오. 겨울이 오기 전에 리스본까지 가져다주시오.\"",
+			talk = { name = "주점 주인", role = "주점", key = "keeper:tavern" } }
+		H.storyTalk(H.questTalkLines(q), function() end)
+		return "shown"
+	end
+	H.devCalls.TalkNext = function()
+		if H.talkAdvance then H.talkAdvance(); H.talkAdvance() end
+		return "next"
+	end
 
 	-- 의뢰 하나를 대화로: 사연 → (인물 한마디) → 지금 할 일
 	function H.questTalkLines(q)
@@ -16189,15 +16215,17 @@ do
 
 	-- found: 지금 보이는 목록, current: 펼친 카드, article, category, cx
 	function H.renderDex(found, current, article, category, cx, onPick)
-		local W = math.max(280, content.AbsoluteSize.X)
+		local W = if content.AbsoluteSize.X > 0 then content.AbsoluteSize.X else 280
 		local wide = W >= 660
+		local narrowFooter = W < 460
+		local footerExtra = if narrowFooter then 50 else 0
 		local pageNo = H.encyclopediaPage or 1
 		add(function()
 			local root = Instance.new("Frame")
 			root.Name = "DexRoot"
 			root.BackgroundColor3 = Color3.fromRGB(79, 50, 30)
 			root.BorderSizePixel = 0
-			local height = math.clamp(content.AbsoluteSize.Y - 8, 300, 850)
+			local height = math.clamp(content.AbsoluteSize.Y - 8, 300 + footerExtra, 850)
 			root.Size = UDim2.new(1, -6, 0, height)
 			root.ClipsDescendants = true
 			corner(root, 8)
@@ -16209,11 +16237,11 @@ do
 				art.Name = "EncyclopediaBookArt"
 				art.BackgroundTransparency = 1
 				art.Image = "rbxassetid://" .. tostring(bookId)
-				art.Size = UDim2.new(1, 0, 1, -55)
+				art.Size = UDim2.new(1, 0, 1, -55 - footerExtra)
 				art.ScaleType = Enum.ScaleType.Stretch
 				-- 단면에서도 같은 원본의 왼쪽/오른쪽 삽화 페이지를 각각 사용한다.
 				if not wide then
-					art.Size = UDim2.new(2, 0, 1, -55)
+					art.Size = UDim2.new(2, 0, 1, -55 - footerExtra)
 					art.Position = UDim2.fromScale(if H.dexReading then -1 else 0, 0)
 				end
 				art.Parent = root
@@ -16222,11 +16250,11 @@ do
 			leaf.Name = "EncyclopediaLeaves"
 			leaf.BackgroundTransparency = 1
 			leaf.Position = UDim2.fromOffset(12, 10)
-			leaf.Size = UDim2.new(1, -24, 1, -66)
+			leaf.Size = UDim2.new(1, -24, 1, -66 - footerExtra)
 			if bookId then
 				-- 바깥쪽 금박 삽화(약 15%)와 중앙 제본선을 가리지 않는다.
 				leaf.Position = UDim2.new(if wide then 0.15 elseif H.dexReading then 0.08 else 0.27, 0, 0.10, 0)
-				leaf.Size = UDim2.new(if wide then 0.70 else 0.65, 0, 0.82, -45)
+				leaf.Size = UDim2.new(if wide then 0.70 else 0.65, 0, 0.82, -45 - footerExtra)
 			end
 			leaf.Parent = root
 
@@ -16457,9 +16485,9 @@ do
 				grid.ScrollBarThickness = 4
 				grid.Parent = root
 				local gl = Instance.new("UIGridLayout")
-				local cols = if wide then 6 else 3
 				local gridW = if bookId then W * (if wide then 0.70 else 0.65) else W - 30
-				local cw = math.max(48, math.floor((gridW - 12 - (cols - 1) * 6) / cols))
+				local cols = math.clamp(math.floor((gridW - 6) / 82), 1, if wide then 6 else 3)
+				local cw = math.max(1, math.floor((gridW - 12 - (cols - 1) * 6) / cols))
 				gl.CellSize = UDim2.fromOffset(cw, math.floor(cw * 1.4) + 26)
 				gl.CellPadding = UDim2.fromOffset(6, 6)
 				gl.SortOrder = Enum.SortOrder.LayoutOrder
@@ -16499,14 +16527,20 @@ do
 			local footer = Instance.new("Frame")
 			footer.Name = "EncyclopediaPageFooter"
 			footer.BackgroundTransparency = 1
-			footer.Position = UDim2.new(0, 10, 1, -51)
-			footer.Size = UDim2.new(1, -20, 0, 44)
+			footer.Position = UDim2.new(0, 10, 1, -51 - footerExtra)
+			footer.Size = UDim2.new(1, -20, 0, 44 + footerExtra)
 			footer.Parent = root
-			local function button(text, x, width, action, enabled)
+			local function button(text, x, width, action, enabled, slot)
 				local b = Instance.new("TextButton")
 				b.Name = "EncyclopediaPrintedButton"
 				b.Size = UDim2.new(width, -4, 1, 0)
 				b.Position = UDim2.new(x, 2, 0, 0)
+				if narrowFooter then
+					local columns = if slot <= 3 then 3 else (if current.combatArt then 1 else 2)
+					local col = if slot <= 3 then slot - 1 else slot - 4
+					b.Size = UDim2.new(1 / columns, -4, 0, 44)
+					b.Position = UDim2.new(col / columns, 2, 0, if slot <= 3 then 0 else 50)
+				end
 				b.BackgroundColor3 = if enabled then Color3.fromRGB(226, 205, 162) else Color3.fromRGB(166, 149, 123)
 				b.BorderSizePixel = 0
 				b.TextColor3 = if enabled then Color3.fromRGB(83, 37, 30) else Color3.fromRGB(75, 65, 53)
@@ -16523,16 +16557,16 @@ do
 				return b
 			end
 			local stride = if H.dexPlateIndex then 12 else 1
-			button("이전", 0, 0.19, function() onPick(math.max(1, pageNo - stride)) end, pageNo > 1)
-			button(if H.dexPlateIndex then "책으로" else "도판", 0.19, 0.19, function() H.dexPlateIndex = not H.dexPlateIndex; render() end, true)
-			button(if wide then string.format("%d/%d", pageNo, #found) else (if reading then "도판 보기" else "해설 읽기"), 0.38, 0.24, function() if not wide then H.dexReading = not reading; H.dexPlateIndex = false; render() end end, not wide)
+			button("이전", 0, 0.19, function() onPick(math.max(1, pageNo - stride)) end, pageNo > 1, 1)
+			button(if H.dexPlateIndex then "책으로" else "도판", 0.19, 0.19, function() H.dexPlateIndex = not H.dexPlateIndex; render() end, true, 4)
+			button(if wide then string.format("%d/%d", pageNo, #found) else (if reading then "도판 보기" else "해설 읽기"), 0.38, 0.24, function() if not wide then H.dexReading = not reading; H.dexPlateIndex = false; render() end end, not wide, 2)
 			if not current.combatArt then
 				button(if H.encyclopediaBookmarkId == current.id then "책갈피 빼기" else "책갈피", 0.62, 0.19, function()
 					local result = call("SetEncyclopediaBookmark", { id = current.id })
 					if result and result.ok then Sfx.play("sfx_book_turn", 0.3) end
-				end, true)
+				end, true, 5)
 			end
-			button("다음", 0.81, 0.19, function() onPick(math.min(#found, pageNo + stride)) end, pageNo < #found)
+			button("다음", 0.81, 0.19, function() onPick(math.min(#found, pageNo + stride)) end, pageNo < #found, 3)
 			-- 실제 페이지 이동에서만 짧은 종이 넘김 연출. 모션 감소 설정이면 즉시 표시한다.
 			local direction = H.dexTurnDirection
 			H.dexTurnDirection = nil
@@ -17830,12 +17864,22 @@ function RENDERERS.gwent()
 		end
 	end
 	local total = cnt.melee + cnt.ranged + cnt.cannon + cnt.special
+	local duelLeft = (bk and bk.duelLeft) or 0
+	add(function()
+		local row = mkRow(content, "갑판 접현 카드 대결", string.format("%s 진영 · 오늘 보상 %d회 남음", fac and fac.name or "기본", duelLeft), {
+			{ text = "대결 시작", color = COLORS.gold, onClick = function()
+				if H.openDeck then H.openDeck(true) end
+				task.defer(function() if H.devCards and H.devCards.duel then H.devCards.duel() end end)
+			end },
+		}, 100)
+		row.Name = "CardHubPrimaryDuel"
+		return row
+	end)
 	H.statStrip({
 		{ "덱 진영", fac and fac.name or "기본", tone = "key" },
 		{ "보관함", string.format("%d장", total), tone = "key" },
 		{ "근접 · 사격", string.format("%d · %d", cnt.melee, cnt.ranged), tone = "key" },
 		{ "포 · 특수", string.format("%d · %d", cnt.cannon, cnt.special), tone = "key" },
-		{ "오늘 보상", string.format("%d회", (bk and bk.duelLeft) or 0), tone = "good" },
 	})
 	add(function()
 		return H.tileGrid({
@@ -17844,10 +17888,7 @@ function RENDERERS.gwent()
 				if H.openDeck then H.openDeck(true) end
 				task.defer(function() if H.devCards and H.devCards.practice then H.devCards.practice() end end)
 			end },
-			{ icon = "cc0_sword", title = "카드 대결", sub = "이기면 새 지식 카드", btn = "대결", color = COLORS.red, onClick = function()
-				if H.openDeck then H.openDeck(true) end
-				task.defer(function() if H.devCards and H.devCards.duel then H.devCards.duel() end end)
-			end },
+			{ kind = "FacilityArt", icon = "codex", title = "카드 원화 도감", sub = "발견·소장 기록 보기", btn = "열기", color = COLORS.blue, onClick = function() openTab("encyclopedia") end },
 		}, content, 176, 150)
 	end)
 	add(function()
@@ -19681,6 +19722,20 @@ end
 
 -- 시작 화면: 백과사전 원화와 표지 제목
 local titleGui = overlayGui("TitleBackdrop", 1)
+-- 개발 캡처용: 타이틀 메뉴와 열린 창을 닫고 항구 HUD(다음 할 일·아이콘)만 보이게 한다(서버 변경 없음)
+-- (2026-11-29 촬영에서 '성장' 창이 열린 채 HUD 를 가려 확인 실패 → 열린 창도 닫는다)
+H.devCalls.HudOnly = function()
+	if H.titleMenuOpen then
+		H.titleMenuOpen = false
+		local tg = player:WaitForChild("PlayerGui"):FindFirstChild("TitleGui")
+		if tg then tg:Destroy() end
+		titleGui.Enabled = false
+		menuToggle.Visible = false
+	end
+	if main.Visible then main.Visible = false end
+	if H.refreshNextStep then pcall(H.refreshNextStep) end
+	return "hud"
+end
 titleGui.ScreenInsets = Enum.ScreenInsets.None
 titleGui.ClipToDeviceSafeArea = false
 titleGui.Enabled = false
@@ -22458,39 +22513,16 @@ task.spawn(function()
 			workspace:SetAttribute("DevCall", nil)
 			openTab("trade")
 		end
-		if workspace:GetAttribute("DevCall") == "StoryBookSample" and H.openStoryBook and view and view.quests then
-			-- 개발 캡처용: 화면 표시만 제1장 의뢰를 끝낸 것처럼 바꿔 이야기책을 연다(저장·서버 변경 없음)
-			workspace:SetAttribute("DevCall", nil)
-			local real, realChoices = view.quests.done, view.quests.choices
-			view.quests.done = { { id = "ch1_1" }, { id = "ch1_2" }, { id = "ch1_3" }, { id = "ch1_4" }, { id = "ch1_5b" }, { id = "ch2_1" } }
-			view.quests.choices = { ch1_captain = "crew" }
-			pcall(H.openStoryBook)
-			view.quests.done, view.quests.choices = real, realChoices
-		end
-		if workspace:GetAttribute("DevCall") == "TalkCheck" and H.storyTalk and H.questTalkLines then
-			-- 개발 캡처용: 의뢰 대화(마주 보는 초상·한 글자씩·선장 대답)를 표본 의뢰로 띄운다(서버 변경 없음)
-			workspace:SetAttribute("DevCall", nil)
-			local q = (view and view.quests and view.quests.active and view.quests.active[1]) or {
-				id = "dev_talk", name = "연출 점검 의뢰", kind = "deliver", summary = "리스본으로 양모 10상자",
-				story = "부두에 낯선 배가 들어왔다. \"선장, 양모가 급히 필요하오. 겨울이 오기 전에 리스본까지 가져다주시오.\"",
-				talk = { name = "주점 주인", role = "주점", key = "keeper:tavern" } }
-			H.storyTalk(H.questTalkLines(q), function() end)
-		end
-		if workspace:GetAttribute("DevCall") == "TalkNext" then
-			workspace:SetAttribute("DevCall", nil)
-			if H.talkAdvance then H.talkAdvance(); H.talkAdvance() end
-		end
-		if workspace:GetAttribute("DevCall") == "HudOnly" then
-			-- 개발 캡처용: 타이틀 메뉴를 닫고 항구 HUD(다음 할 일·아이콘)만 보이게 한다(서버 변경 없음)
-			workspace:SetAttribute("DevCall", nil)
-			if H.titleMenuOpen then
-				H.titleMenuOpen = false
-				local tg = player:WaitForChild("PlayerGui"):FindFirstChild("TitleGui")
-				if tg then tg:Destroy() end
-				titleGui.Enabled = false
-				menuToggle.Visible = false
+		-- 등록표 처리기: "이름" 또는 "이름:인자" → H.devCalls[이름](인자)
+		local reg = workspace:GetAttribute("DevCall")
+		if type(reg) == "string" then
+			local name, argText = string.match(reg, "^([%w_]+):?(.*)$")
+			local fn = name and H.devCalls[name]
+			if fn then
+				workspace:SetAttribute("DevCall", nil)
+				local okReg, errReg = pcall(fn, argText)
+				workspace:SetAttribute("DevResult", name .. " " .. tostring(okReg) .. " " .. tostring(errReg))
 			end
-			if H.refreshNextStep then pcall(H.refreshNextStep) end
 		end
 		local dc = workspace:GetAttribute("DevCall")
 		if type(dc) == "string" and dc:sub(1, 4) == "Tab:" then

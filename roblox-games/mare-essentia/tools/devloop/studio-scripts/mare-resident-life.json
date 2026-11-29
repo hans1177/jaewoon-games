@@ -38,7 +38,8 @@
  },
  {
   "type": "capture",
-  "name": "life_london_over"
+  "name": "life_london_over",
+  "expect": "마을 전경에 주민이 흩어져 각자 일을 하고, 말풍선이 겹쳐 화면을 덮지 않는다"
  },
  {
   "type": "luau",
@@ -47,7 +48,8 @@
  },
  {
   "type": "capture",
-  "name": "life_london_close1"
+  "name": "life_london_close1",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
  },
  {
   "type": "luau",
@@ -56,7 +58,8 @@
  },
  {
   "type": "capture",
-  "name": "life_london_close2"
+  "name": "life_london_close2",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
  },
  {
   "type": "luau",
@@ -65,7 +68,8 @@
  },
  {
   "type": "capture",
-  "name": "life_london_close3"
+  "name": "life_london_close3",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
  },
  {
   "type": "luau",
@@ -74,7 +78,8 @@
  },
  {
   "type": "capture",
-  "name": "life_london_close4"
+  "name": "life_london_close4",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
  },
  {
   "type": "luau",
@@ -83,7 +88,13 @@
  },
  {
   "type": "capture",
-  "name": "life_london_close5"
+  "name": "life_london_close5",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
  },
  {
   "type": "wait",
@@ -101,7 +112,8 @@
  },
  {
   "type": "capture",
-  "name": "life_london_later"
+  "name": "life_london_later",
+  "expect": "마을 전경에 주민이 흩어져 각자 일을 하고, 말풍선이 겹쳐 화면을 덮지 않는다"
  },
  {
   "type": "luau",
@@ -110,7 +122,8 @@
  },
  {
   "type": "capture",
-  "name": "life_london_later1"
+  "name": "life_london_later1",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
  },
  {
   "type": "luau",
@@ -119,7 +132,8 @@
  },
  {
   "type": "capture",
-  "name": "life_london_later2"
+  "name": "life_london_later2",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
  },
  {
   "type": "luau",
@@ -128,7 +142,13 @@
  },
  {
   "type": "capture",
-  "name": "life_london_later3"
+  "name": "life_london_later3",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
  },
  {
   "type": "luau",
@@ -151,7 +171,8 @@
  },
  {
   "type": "capture",
-  "name": "life_nagasaki_over"
+  "name": "life_nagasaki_over",
+  "expect": "마을 전경에 주민이 흩어져 각자 일을 하고, 말풍선이 겹쳐 화면을 덮지 않는다"
  },
  {
   "type": "luau",
@@ -160,7 +181,8 @@
  },
  {
   "type": "capture",
-  "name": "life_nagasaki_close1"
+  "name": "life_nagasaki_close1",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
  },
  {
   "type": "luau",
@@ -169,7 +191,8 @@
  },
  {
   "type": "capture",
-  "name": "life_nagasaki_close2"
+  "name": "life_nagasaki_close2",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
  },
  {
   "type": "luau",
@@ -178,6 +201,12 @@
  },
  {
   "type": "capture",
-  "name": "life_nagasaki_close3"
+  "name": "life_nagasaki_close3",
+  "expect": "주민 머리 위 말풍선에 이름·직업·지금 하는 일·욕구 막대·다음 일정이 보이고, 손에 든 물건이 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).all() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
  }
 ]
