@@ -1,24 +1,24 @@
 {
-  "runId": "46233429177",
+  "runId": "46233555572",
   "kind": "studio",
   "portBatch": null,
-  "sourceRevision": "16d620afba140b38fb37eca6bccc541452546c99",
-  "result": "FAIL",
+  "sourceRevision": "c7bdf539fc2fb0d2289a90a533e1bf0469c8f73e",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-46233429177",
+    "name": "studio-frames-46233555572",
     "retentionDays": 1,
-    "runId": "46233429177"
+    "runId": "46233555572"
   },
-  "failureStage": "STUDIO_GAME_SOURCE",
-  "failureSignature": "STUDIO_OBSERVED_SOURCE_RUNTIME_ERROR",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 99,
-    "completedSteps": 99,
+    "plannedSteps": 95,
+    "completedSteps": 95,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 24,
-    "capturedFrames": 24,
+    "plannedFrames": 21,
+    "capturedFrames": 21,
     "abortedEarly": false
   },
   "errors": [],
@@ -31,14 +31,14 @@
   "steps": [
     {
       "step": 0,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 1,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -52,26 +52,24 @@
     },
     {
       "step": 3,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 4,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 5,
-      "type": "capture",
-      "name": "region_00_london",
+      "step": 4,
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "region_00_london-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 6,
@@ -82,10 +80,12 @@
     },
     {
       "step": 7,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "bot_start",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "bot_start-0.jpg"
+      ]
     },
     {
       "step": 8,
@@ -96,23 +96,23 @@
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "region_01_bergen",
-      "status": "PASS",
-      "screenshots": [
-        "region_01_bergen-0.jpg"
-      ]
-    },
-    {
-      "step": 10,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 10,
+      "type": "capture",
+      "name": "bot_trade",
+      "status": "PASS",
+      "screenshots": [
+        "bot_trade-0.jpg"
+      ]
+    },
+    {
       "step": 11,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -126,12 +126,10 @@
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "region_02_naples",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "region_02_naples-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 14,
@@ -142,26 +140,26 @@
     },
     {
       "step": 15,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 16,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 17,
+      "step": 16,
       "type": "capture",
-      "name": "region_03_aden",
+      "name": "bot_quest",
       "status": "PASS",
       "screenshots": [
-        "region_03_aden-0.jpg"
+        "bot_quest-0.jpg"
       ]
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 18,
@@ -172,14 +170,14 @@
     },
     {
       "step": 19,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 20,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -187,10 +185,10 @@
     {
       "step": 21,
       "type": "capture",
-      "name": "region_04_malacca",
+      "name": "bot_after_sail",
       "status": "PASS",
       "screenshots": [
-        "region_04_malacca-0.jpg"
+        "bot_after_sail-0.jpg"
       ]
     },
     {
@@ -202,7 +200,7 @@
     },
     {
       "step": 23,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -216,23 +214,21 @@
     },
     {
       "step": 25,
-      "type": "capture",
-      "name": "region_05_nagasaki",
-      "status": "PASS",
-      "screenshots": [
-        "region_05_nagasaki-0.jpg"
-      ]
-    },
-    {
-      "step": 26,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 27,
+      "step": 26,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -246,12 +242,10 @@
     },
     {
       "step": 29,
-      "type": "capture",
-      "name": "region_06_havana",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "region_06_havana-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 30,
@@ -276,26 +270,26 @@
     },
     {
       "step": 33,
-      "type": "capture",
-      "name": "region_07_mombasa",
-      "status": "PASS",
-      "screenshots": [
-        "region_07_mombasa-0.jpg"
-      ]
-    },
-    {
-      "step": 34,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 35,
+      "step": 34,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "capture",
+      "name": "life_timelapse_065",
+      "status": "PASS",
+      "screenshots": [
+        "life_timelapse_065-0.jpg"
+      ]
     },
     {
       "step": 36,
@@ -306,30 +300,30 @@
     },
     {
       "step": 37,
-      "type": "capture",
-      "name": "region_08_canton",
-      "status": "PASS",
-      "screenshots": [
-        "region_08_canton-0.jpg"
-      ]
-    },
-    {
-      "step": 38,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 39,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 40,
+      "step": 38,
+      "type": "capture",
+      "name": "life_timelapse_095",
+      "status": "PASS",
+      "screenshots": [
+        "life_timelapse_095-0.jpg"
+      ]
+    },
+    {
+      "step": 39,
       "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -337,10 +331,10 @@
     {
       "step": 41,
       "type": "capture",
-      "name": "region_09_stockholm",
+      "name": "life_timelapse_125",
       "status": "PASS",
       "screenshots": [
-        "region_09_stockholm-0.jpg"
+        "life_timelapse_125-0.jpg"
       ]
     },
     {
@@ -359,33 +353,35 @@
     },
     {
       "step": 44,
+      "type": "capture",
+      "name": "life_timelapse_155",
+      "status": "PASS",
+      "screenshots": [
+        "life_timelapse_155-0.jpg"
+      ]
+    },
+    {
+      "step": 45,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 45,
-      "type": "capture",
-      "name": "region_10_sydney",
-      "status": "PASS",
-      "screenshots": [
-        "region_10_sydney-0.jpg"
-      ]
-    },
-    {
       "step": 46,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 47,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "life_timelapse_185",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "life_timelapse_185-0.jpg"
+      ]
     },
     {
       "step": 48,
@@ -396,23 +392,23 @@
     },
     {
       "step": 49,
-      "type": "capture",
-      "name": "region_11_seville",
-      "status": "PASS",
-      "screenshots": [
-        "region_11_seville-0.jpg"
-      ]
-    },
-    {
-      "step": 50,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 50,
+      "type": "capture",
+      "name": "life_timelapse_215",
+      "status": "PASS",
+      "screenshots": [
+        "life_timelapse_215-0.jpg"
+      ]
+    },
+    {
       "step": 51,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -426,23 +422,23 @@
     },
     {
       "step": 53,
-      "type": "capture",
-      "name": "region_12_rouen",
-      "status": "PASS",
-      "screenshots": [
-        "region_12_rouen-0.jpg"
-      ]
-    },
-    {
-      "step": 54,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 54,
+      "type": "capture",
+      "name": "life_restday_1300",
+      "status": "PASS",
+      "screenshots": [
+        "life_restday_1300-0.jpg"
+      ]
+    },
+    {
       "step": 55,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -456,12 +452,10 @@
     },
     {
       "step": 57,
-      "type": "capture",
-      "name": "region_13_hamburg",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "region_13_hamburg-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 58,
@@ -486,16 +480,14 @@
     },
     {
       "step": 61,
-      "type": "capture",
-      "name": "region_14_st_petersburg",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "region_14_st_petersburg-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 62,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -509,19 +501,17 @@
     },
     {
       "step": 64,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 65,
-      "type": "capture",
-      "name": "region_15_rhodes",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "region_15_rhodes-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 66,
@@ -532,10 +522,12 @@
     },
     {
       "step": 67,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "chatter_main",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "chatter_main-0.jpg"
+      ]
     },
     {
       "step": 68,
@@ -546,23 +538,23 @@
     },
     {
       "step": 69,
-      "type": "capture",
-      "name": "region_16_santo_domingo",
-      "status": "PASS",
-      "screenshots": [
-        "region_16_santo_domingo-0.jpg"
-      ]
-    },
-    {
-      "step": 70,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 70,
+      "type": "capture",
+      "name": "chatter_quest",
+      "status": "PASS",
+      "screenshots": [
+        "chatter_quest-0.jpg"
+      ]
+    },
+    {
       "step": 71,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -577,10 +569,10 @@
     {
       "step": 73,
       "type": "capture",
-      "name": "region_17_busan",
+      "name": "chatter_trade",
       "status": "PASS",
       "screenshots": [
-        "region_17_busan-0.jpg"
+        "chatter_trade-0.jpg"
       ]
     },
     {
@@ -592,26 +584,26 @@
     },
     {
       "step": 75,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 76,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 77,
+      "step": 76,
       "type": "capture",
-      "name": "region_18_hoi_an",
+      "name": "chatter_port",
       "status": "PASS",
       "screenshots": [
-        "region_18_hoi_an-0.jpg"
+        "chatter_port-0.jpg"
       ]
+    },
+    {
+      "step": 77,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 78,
@@ -622,10 +614,12 @@
     },
     {
       "step": 79,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "chatter_field",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "chatter_field-0.jpg"
+      ]
     },
     {
       "step": 80,
@@ -636,23 +630,23 @@
     },
     {
       "step": 81,
-      "type": "capture",
-      "name": "region_19_tangier",
-      "status": "PASS",
-      "screenshots": [
-        "region_19_tangier-0.jpg"
-      ]
-    },
-    {
-      "step": 82,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 82,
+      "type": "capture",
+      "name": "chatter_history",
+      "status": "PASS",
+      "screenshots": [
+        "chatter_history-0.jpg"
+      ]
+    },
+    {
       "step": 83,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -667,10 +661,10 @@
     {
       "step": 85,
       "type": "capture",
-      "name": "region_20_port_louis",
+      "name": "chatter_joke",
       "status": "PASS",
       "screenshots": [
-        "region_20_port_louis-0.jpg"
+        "chatter_joke-0.jpg"
       ]
     },
     {
@@ -682,26 +676,26 @@
     },
     {
       "step": 87,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 88,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 89,
+      "step": 88,
       "type": "capture",
-      "name": "region_21_praia",
+      "name": "chatter_any1",
       "status": "PASS",
       "screenshots": [
-        "region_21_praia-0.jpg"
+        "chatter_any1-0.jpg"
       ]
+    },
+    {
+      "step": 89,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 90,
@@ -712,10 +706,12 @@
     },
     {
       "step": 91,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "chatter_any2",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "chatter_any2-0.jpg"
+      ]
     },
     {
       "step": 92,
@@ -726,365 +722,296 @@
     },
     {
       "step": 93,
-      "type": "capture",
-      "name": "region_22_algiers",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "region_22_algiers-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 94,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 95,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 96,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 97,
       "type": "capture",
-      "name": "region_23_amsterdam",
+      "name": "chatter_any3",
       "status": "PASS",
       "screenshots": [
-        "region_23_amsterdam-0.jpg"
+        "chatter_any3-0.jpg"
       ]
-    },
-    {
-      "step": 98,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "region_00_london-0.jpg",
-      "sha256": "b9a6b62e1f56d02a3a683bb521f876dad4f9d3b4907d30335620ed3384b21f28",
+      "name": "bot_after_sail-0.jpg",
+      "sha256": "9b6970b4b3117ca6457b5bd18608dc4fb5fd8fb07d4dd307d223a7f3837871a9",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_01_bergen-0.jpg",
-      "sha256": "5374cfb0feacfd99b7233fee561bd9db0e1b75aab2aaf8a5d375b5d3356bfb93",
+      "name": "bot_quest-0.jpg",
+      "sha256": "8249a4bc6c543c370aa6f0e370b4f2fb0d2bb32e693d6de3d19b826fa9b80b76",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_02_naples-0.jpg",
-      "sha256": "3540afaaf125cd312b2d821655e899785d119bacd54dd79bc3f41f675b35efc6",
+      "name": "bot_start-0.jpg",
+      "sha256": "e5c6e97dd34083f088eeebcd0477a5488e3d1c9d427e796631683990c27abcc5",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_03_aden-0.jpg",
-      "sha256": "77791dc608223c255b73efbe1e4122cd78685c6b72dcdc728dbe34116b63939b",
+      "name": "bot_trade-0.jpg",
+      "sha256": "519f1f62244e83ff95bbc9e543cbc6b1c4c08f89bb64c18356515687c9652d7a",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_04_malacca-0.jpg",
-      "sha256": "a455705bd634a50eded0d24d83020aef9a3f9149fc668e797f5a13d06a87c4f9",
+      "name": "chatter_any1-0.jpg",
+      "sha256": "66ab9d5d8e6c672a0f3cef811631562148c2a260821d03881743a98fa2ef4f85",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_05_nagasaki-0.jpg",
-      "sha256": "6d30dae2e6bd35db9c5c8bf7eacdfb2e3b857bcae3bc66990cea1e3f074b85b5",
+      "name": "chatter_any2-0.jpg",
+      "sha256": "e4b5621802ceb8798984799455bacc650335941abcb588fb11e881cb06ae7b4a",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_06_havana-0.jpg",
-      "sha256": "d2f5dbacf741a97e9cae07a3f82c348e38058766607476d02025b7bca4824b84",
+      "name": "chatter_any3-0.jpg",
+      "sha256": "fbac674fbf6f4c1188987cdc6fd60506694731591b7a84573b8f09f6e8067ce2",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_07_mombasa-0.jpg",
-      "sha256": "8b819c8a365b3710401e73ee4148bd6fde89912a3cb17c475bd0a5dac24c481e",
+      "name": "chatter_field-0.jpg",
+      "sha256": "ea6bc34e9569481161b11de6cd464bb713112858fd8f37fbbc47965f0523e75b",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_08_canton-0.jpg",
-      "sha256": "99c2d93956022154770aacae3cb5c79c43704aa770f94c2e3ae3869eefe20d61",
+      "name": "chatter_history-0.jpg",
+      "sha256": "8896706372cca9a844f9f8e0a9f90b22c9cb5c88f789af6c1918d09d3f66e13b",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_09_stockholm-0.jpg",
-      "sha256": "bec2bd26fef0da32a9907d5d90e51fbe729d053368c4b49b904f021608887679",
+      "name": "chatter_joke-0.jpg",
+      "sha256": "22f28c43c6716e3872bffff9e7eee06a5e1c2abcee273deb7bb3adb687678697",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_10_sydney-0.jpg",
-      "sha256": "0ff53a5ba908874096ab726f74048a2c5b26b89c52630a72223c290648847612",
+      "name": "chatter_main-0.jpg",
+      "sha256": "c46f81749ff85a048965fe4a14288979a0fd463c22dff70b89a5613756a89446",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_11_seville-0.jpg",
-      "sha256": "18e844b25098362e4b5b60084b9a503810cd7f24f40cff3e4836f539e6a98b3e",
+      "name": "chatter_port-0.jpg",
+      "sha256": "b099385e9c83f4539b2f5315afa098965c7cefc5d9649f37fc08383c8d5f8bb4",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_12_rouen-0.jpg",
-      "sha256": "0026e15ebc7856f21637e1653196b50e497ecc674c212532ec2761c4cea6c7bd",
+      "name": "chatter_quest-0.jpg",
+      "sha256": "c8a5ab2c31557e5d00683f1c5aa0eaddd3e0a5e6074d178f74f70707610aafc9",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_13_hamburg-0.jpg",
-      "sha256": "444b3e70f60564b672e2e6af098c40dff94b380162b10d94bc796585aa1d98be",
+      "name": "chatter_trade-0.jpg",
+      "sha256": "9fb750de9761ab5afc197f50494914a65288d5e28904a1f584fbadde59da79d5",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_14_st_petersburg-0.jpg",
-      "sha256": "0ef31c31965c7a4c32735db6a9c0abe78070775103fe4646f6969da9170c2dde",
+      "name": "life_restday_1300-0.jpg",
+      "sha256": "295d42d6927412dd030e74504a234173b8814b9301aa6fee75780a216a893d29",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_15_rhodes-0.jpg",
-      "sha256": "8c32f0d95f228c5decf41100cbd0c7d1a8e78cb4596db2f3840784da1017587b",
+      "name": "life_timelapse_065-0.jpg",
+      "sha256": "dd25ace24b7cc2f1b86df6f87b4cb01f88c2a4f38d84036f07dfe598096793c3",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_16_santo_domingo-0.jpg",
-      "sha256": "4ba2bab00749f1030edb2317fe0c01f456b1e48f3b0fda8360b147b2b8333561",
+      "name": "life_timelapse_095-0.jpg",
+      "sha256": "ba8d5606e66c9d26031b540e5eb0d09b1f08216aa4f219c893cd4128c31afafe",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_17_busan-0.jpg",
-      "sha256": "1420ae9299f0a4bdebae4e1d5e19ab2e4a1d37e5f8232551184ce3b3481d96fe",
+      "name": "life_timelapse_125-0.jpg",
+      "sha256": "b41ca357ce3632473fe538af142217d8e2992c89b8c9ef0d4cfa18b657b20425",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_18_hoi_an-0.jpg",
-      "sha256": "a25e17c930ce94f3b05d654b5ca15cf8b1fa89f71c4be8873ed2690c10821d5a",
+      "name": "life_timelapse_155-0.jpg",
+      "sha256": "a571c17257bf3291510fc417d4fa63b0cd565b186c952db99125e37ef507ae78",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_19_tangier-0.jpg",
-      "sha256": "de5cc115506f351d27df485b6fb0bfcc7fdef9c5edb0cfdd7dd716094c488e43",
+      "name": "life_timelapse_185-0.jpg",
+      "sha256": "c57a5ca48cf7d48d3be4323e302e77ebf18605ac424d3ce61ddcb5c9fe9906a2",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     },
     {
-      "name": "region_20_port_louis-0.jpg",
-      "sha256": "28fa3f40fe2b67d686e36999c2ca4207f50110b698df09f6703ed803923d74a1",
+      "name": "life_timelapse_215-0.jpg",
+      "sha256": "f6c5079c4fa94d1619419f042fb902f4d5f5a344a5ee99f4dfefd0de2bb5cf64",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
-    },
-    {
-      "name": "region_21_praia-0.jpg",
-      "sha256": "2b2f90e98655c4eaa8ebf5fb0b33787a8cf909f5fa227fa73e73afb9bd00d0dd",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
-    },
-    {
-      "name": "region_22_algiers-0.jpg",
-      "sha256": "57e2df9bcff6bebc51d87d3465842494b1adf29470f3b7e357fca121b03f594d",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
-    },
-    {
-      "name": "region_23_amsterdam-0.jpg",
-      "sha256": "0999f988c6a39db2f4a913f64fe793775dcabc0f641f5c170ec2432bb5fecd59",
-      "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233429177"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46233555572"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 24,
+    "checked": 21,
     "invalid": 0,
     "images": [
       {
-        "name": "region_00_london-0.jpg",
-        "bytes": 174013,
+        "name": "bot_after_sail-0.jpg",
+        "bytes": 249191,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_01_bergen-0.jpg",
-        "bytes": 202435,
+        "name": "bot_quest-0.jpg",
+        "bytes": 192664,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_02_naples-0.jpg",
-        "bytes": 181758,
+        "name": "bot_start-0.jpg",
+        "bytes": 127745,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_03_aden-0.jpg",
-        "bytes": 182649,
+        "name": "bot_trade-0.jpg",
+        "bytes": 169397,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_04_malacca-0.jpg",
-        "bytes": 195557,
+        "name": "chatter_any1-0.jpg",
+        "bytes": 272011,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_05_nagasaki-0.jpg",
-        "bytes": 199690,
+        "name": "chatter_any2-0.jpg",
+        "bytes": 271103,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_06_havana-0.jpg",
-        "bytes": 196996,
+        "name": "chatter_any3-0.jpg",
+        "bytes": 271589,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_07_mombasa-0.jpg",
-        "bytes": 190683,
+        "name": "chatter_field-0.jpg",
+        "bytes": 271725,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_08_canton-0.jpg",
-        "bytes": 198798,
+        "name": "chatter_history-0.jpg",
+        "bytes": 271365,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_09_stockholm-0.jpg",
-        "bytes": 171211,
+        "name": "chatter_joke-0.jpg",
+        "bytes": 271570,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_10_sydney-0.jpg",
-        "bytes": 190009,
+        "name": "chatter_main-0.jpg",
+        "bytes": 271585,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_11_seville-0.jpg",
-        "bytes": 199016,
+        "name": "chatter_port-0.jpg",
+        "bytes": 271606,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_12_rouen-0.jpg",
-        "bytes": 185303,
+        "name": "chatter_quest-0.jpg",
+        "bytes": 271497,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_13_hamburg-0.jpg",
-        "bytes": 202283,
+        "name": "chatter_trade-0.jpg",
+        "bytes": 271275,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_14_st_petersburg-0.jpg",
-        "bytes": 191901,
+        "name": "life_restday_1300-0.jpg",
+        "bytes": 300537,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_15_rhodes-0.jpg",
-        "bytes": 200328,
+        "name": "life_timelapse_065-0.jpg",
+        "bytes": 295531,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_16_santo_domingo-0.jpg",
-        "bytes": 186474,
+        "name": "life_timelapse_095-0.jpg",
+        "bytes": 299345,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_17_busan-0.jpg",
-        "bytes": 199555,
+        "name": "life_timelapse_125-0.jpg",
+        "bytes": 304708,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_18_hoi_an-0.jpg",
-        "bytes": 192825,
+        "name": "life_timelapse_155-0.jpg",
+        "bytes": 290145,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_19_tangier-0.jpg",
-        "bytes": 173670,
+        "name": "life_timelapse_185-0.jpg",
+        "bytes": 214330,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "region_20_port_louis-0.jpg",
-        "bytes": 189889,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "region_21_praia-0.jpg",
-        "bytes": 184134,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "region_22_algiers-0.jpg",
-        "bytes": 185882,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "region_23_amsterdam-0.jpg",
-        "bytes": 201956,
+        "name": "life_timelapse_215-0.jpg",
+        "bytes": 223663,
         "width": 1311,
         "height": 475,
         "status": "PASS"
@@ -1093,5 +1020,5 @@
     "meaning": "Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review"
   },
   "comparisonMeaning": "SHA256 byte equality only; not visual quality evidence",
-  "previousRunId": "46228911195"
+  "previousRunId": "46233429177"
 }
