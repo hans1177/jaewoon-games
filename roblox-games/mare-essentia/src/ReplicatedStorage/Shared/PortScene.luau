@@ -2394,13 +2394,31 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			end
 		end
 	end
-	-- [완공 축하] 최근 완공한 건물이 있으면 광장 쪽에 깃발 줄을 세운다(승인된 깃발 에셋만, 3일간).
-	if info.celebrate then
+	-- [완공 축하] 서버의 기존 3일 축하 상태에 맞춰 해당 깃발만 설치·정리한다.
+	do
+		local flags = {}
 		local spots = { Vector3.new(-28, 0, 22), Vector3.new(-28, 0, -22), Vector3.new(-52, 0, 26), Vector3.new(-52, 0, -26), Vector3.new(-76, 0, 22), Vector3.new(-76, 0, -22) }
-		for _, at in spots do
-			importedModel(folder, "Castle", "flag-banner-short", at, 7, false)
+		local lastName, lastSettled
+		info.refreshCelebration = function(celebrate)
+			local name = celebrate and tostring(celebrate.name) or nil
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			if name == lastName and settled == lastSettled then return end
+			if not name then
+				for _, model in flags do
+					if model.Parent then model:Destroy() end
+				end
+				table.clear(flags)
+			else
+				for i, at in spots do
+					if not flags[i] or not flags[i].Parent then
+						flags[i] = importedModel(folder, "Castle", "flag-banner-short", at, 7, false)
+					end
+				end
+			end
+			lastName, lastSettled = name, settled
+			folder:SetAttribute("BuildCelebrate", name)
 		end
-		folder:SetAttribute("BuildCelebrate", tostring(info.celebrate.name))
+		info.refreshCelebration(info.celebrate)
 	end
 	-- 발전도 상승 공사: 새 단계가 열리면 바로 바뀌지 않고, 공사 기간 동안 비계·자재 더미와
 	-- 망치질·자재 나르는 일꾼이 보인다. (공사가 끝나면 클라이언트가 새 단계 장면으로 다시 짓는다)
@@ -10343,7 +10361,7 @@ function PortScene.build(info, onFacility)
 		conn:Disconnect()
 	end)
 
-	local controls = { setDay = updateWeather, refreshConstruction = info.refreshConstruction }
+	local controls = { setDay = updateWeather, refreshConstruction = info.refreshConstruction, refreshCelebration = info.refreshCelebration }
 	function controls.arriving()
 		return anim ~= nil and anim.kind == "arrive"
 	end
