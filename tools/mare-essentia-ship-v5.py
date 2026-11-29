@@ -1020,7 +1020,10 @@ class Builder:
    if maps:
     # 승인 원본에는 UV가 없으므로 가공 후보에만 면 방향별 좌표를 생성.
     # 수평/측면/선수 면 경계는 정점 분리로 UV 간섭 방지. 삼각형 수와 형상은 그대로.
-    verts=[];faces_uv=[];uv=[];offset=0
+    # UV 분리 전에 원래 곡면 법선을 계산하고, 분리 정점에 같은 법선을 전달한다.
+    # UV 경계의 인위적인 음영 단절을 막고 원래 부품의 분리 구조는 유지한다.
+    original_normals=mesh.vertex_normals.copy()
+    verts=[];faces_uv=[];uv=[];normals=[];offset=0
     if surface=='cloth':
      # 돛 한 장마다 고유 투영면을 유지하여 주름이 생겨도 좌표가 끊기지 않도록 한다.
      for pos,face in shapes:
@@ -1028,7 +1031,7 @@ class Builder:
       plane=(2,1) if axis==0 else (0,2) if axis==1 else (0,1)
       coords=pos[:,plane]/max(self.B*.26,1e-6)
       coords[:,0]*=maps['bc'].height/maps['bc'].width
-      verts.append(pos);uv.append(coords);faces_uv.append(face+offset);offset+=len(pos)
+      verts.append(pos);uv.append(coords);normals.append(original_normals[offset:offset+len(pos)]);faces_uv.append(face+offset);offset+=len(pos)
     else:
      axes=np.argmax(np.abs(mesh.face_normals),axis=1)
      for axis in range(3):
@@ -1038,8 +1041,9 @@ class Builder:
       pos=mesh.vertices[unique]
       plane=(2,1) if axis==0 else (0,2) if axis==1 else (0,1)
       coords=pos[:,plane]/max(self.B*(.30 if surface=='iron' else .42),1e-6)
-      verts.append(pos);uv.append(coords);faces_uv.append(inv.reshape(-1,3)+offset);offset+=len(unique)
+      verts.append(pos);uv.append(coords);normals.append(original_normals[unique]);faces_uv.append(inv.reshape(-1,3)+offset);offset+=len(unique)
     mesh=trimesh.Trimesh(vertices=np.concatenate(verts),faces=np.concatenate(faces_uv),process=False,validate=False)
+    mesh.vertex_normals=np.concatenate(normals)
     tint=np.asarray(PALETTE[mat][:3],dtype=float)
     tint=np.clip(tint/max(float(tint.max()),1),.55,1)
     material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=[*tint.tolist(),1.],baseColorTexture=maps['bc'],normalTexture=maps['n'],metallicRoughnessTexture=maps['mr'],metallicFactor=1. if surface=='iron' else 0.,roughnessFactor=1.,doubleSided=True)
@@ -1052,7 +1056,18 @@ class Builder:
    info.append(entry)
   # 후보는 기존 임시 출력에만 둔다. 승인 V5 파일과 등록 폴더를 덮지 않는다.
   stem=self.id if not self.refit else self.id+'-refit-'+self.refit[0]+'-p'+str(self.refit[1])
-  p=ROOT/('models_mobile' if self.mobile else 'models')/(stem+'.glb');p.parent.mkdir(parents=True,exist_ok=True);blob=scene.export(file_type='glb');p.write_bytes(blob)
+  p=ROOT/('models_mobile' if self.mobile else 'models')/(stem+'.glb');p.parent.mkdir(parents=True,exist_ok=True)
+  # 승인 원본의 바이트 출력은 그대로. 검수 후보에만 실제 정점 법선을 내장한다.
+  blob=scene.export(file_type='glb',include_normals=True) if self.refit else scene.export(file_type='glb')
+  if self.refit:
+   size=int.from_bytes(blob[12:16],'little')
+   gltf=json.loads(blob[20:20+size])
+   for item in gltf['meshes']:
+    for primitive in item['primitives']:
+     attrs=primitive['attributes'];normal=gltf['accessors'][attrs['NORMAL']];position=gltf['accessors'][attrs['POSITION']]
+     if normal['type']!='VEC3' or normal['componentType']!=5126 or normal['count']!=position['count']:
+      raise RuntimeError('REFIT_NORMAL_ACCESSOR_INVALID:'+item['name'])
+  p.write_bytes(blob)
   return p,info
  def build(self):
   # 메인: 역할별 분리. 실제 돛/노/돛대 단위로 Roblox 개별 MeshPart 조작 가능.
@@ -1108,7 +1123,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
