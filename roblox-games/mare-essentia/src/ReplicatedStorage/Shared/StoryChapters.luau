@@ -334,7 +334,7 @@ table.insert(Q, { id = "ch5_5a", name = "청어 절임으로 버틴 겨울", cha
 	speaker = "잉그리드", speakerRole = "고래잡이 선주", line = "소금만 있으면 청어로 겨울을 버틸 수 있소.",
 	rewardCoins = 5200, rewardFame = 90, rewardCareer = "trade", rewardXp = 680 })
 HAND["ch5_5a"] = { "고래잡이를 쉬기로 한 마을은 청어잡이로 겨울을 준비한다. 청어를 절일 소금 열두 짐을 실어 오자. 잉그리드는 어장 관리 규칙을 처음으로 장부에 적었다.",
-	"봄이 오자 피오르 입구에 고래 떼의 물줄기가 솟았다. 잉그리드는 레비아탄 전승과 밀수 사건, 그리고 마을의 선택을 따로 기록했다. 붉은 해도는 암스테르담으로 떠났다." }
+	"봄이 오자 피오르 입구에 고래 떼의 물줄기가 솟았다. 잉그리드는 레비아탄 전승과 밀수 사건, 그리고 마을의 선택을 따로 기록했다. 세 줄 파도 인장이 찍힌 붉은 해도는 암스테르담으로 떠났다." }
 
 table.insert(Q, { id = "ch5_5b", name = "다시 켜진 고래기름 등불", chapter = CH5, guide = GUIDE5, afterPrologue = true, strand = "main", after = "ch5_4", needChoice = "ch5_whale=hunt",
 	summary = "제5장 · 북해의 레비아탄 — 고래기름 8개를 암스테르담에 납품", kind = "deliver", goodId = "whale_oil", portId = "amsterdam", amount = 8,
@@ -344,7 +344,7 @@ table.insert(Q, { id = "ch5_5b", name = "다시 켜진 고래기름 등불", cha
 	speaker = "잉그리드", speakerRole = "고래잡이 선주", line = "이번엔 정직한 값으로 팔겠소. 암스테르담까지 부탁하오.",
 	rewardCoins = 5200, rewardFame = 90, rewardCareer = "trade", rewardXp = 680 })
 HAND["ch5_5b"] = { "고래잡이를 다시 연 마을은 밀수꾼이 빼앗아 가던 값을 되찾으려 한다. 고래기름 여덟 짐을 암스테르담에 정직한 값으로 팔자. 잉그리드는 한 철에 잡을 고래 수를 스스로 정했다.",
-	"암스테르담 운하의 등불이 다시 밝아졌다. 잉그리드의 소개로 노선장 판 데르 베일이 붉은 해도를 받아 들었다. 그는 희망봉 이야기를 꺼내자 얼굴이 굳었다." }
+	"암스테르담 운하의 등불이 다시 밝아졌다. 잉그리드의 소개로 노선장 판 데르 베일이 세 줄 파도 인장이 찍힌 붉은 해도를 받아 들었다. 그는 희망봉 이야기를 꺼내자 얼굴이 굳었다." }
 
 local CH6 = "제6장 · 안개 속의 유령선"
 local GUIDE6 = "판 데르 베일(암스테르담 노선장)"
@@ -356,7 +356,7 @@ table.insert(Q, { id = "ch6_1", name = "안개 낀 부두의 노래", chapter = 
 	result = "전설 속 유령선과 실제 목격담이 다르다는 것을 알아낸다.",
 	speaker = "판 데르 베일", speakerRole = "노선장", line = "나도 젊을 때 그 노래를 불렀지. 노래와 목격담을 나란히 놓아 보게.",
 	rewardCoins = 5600, rewardFame = 96, rewardCareer = "adventure", rewardXp = 720 })
-HAND["ch6_1"] = { "안개 낀 밤이면 암스테르담 부두의 선원들은 영원히 곶을 돌지 못하는 저주받은 배의 노래를 부른다. 붉은 돛을 본 배는 돌아오지 못한다는 것이다. 노선장 판 데르 베일은 노래보다 목격담을 모으자고 한다. 안개 낀 부두에서 유령선 전설을 찾아보자.",
+HAND["ch6_1"] = { "안개 낀 밤이면 암스테르담 부두의 선원들은 영원히 곶을 돌지 못하는 저주받은 배의 노래를 부른다. 붉은 돛을 본 배는 돌아오지 못한다는 것이다. 노선장 판 데르 베일은 세 줄 파도가 찍힌 해도를 접어 두고, 노래보다 목격담을 모으자고 한다. 안개 낀 부두에서 유령선 전설을 찾아보자.",
 	"전설 속 유령선은 폭풍에 맞서다 저주를 받은 배였다. 그런데 최근 목격담 속 배는 폭풍이 없는 밤에만, 그것도 짐을 실은 상선 곁에만 나타났다. 판 데르 베일은 잉그리드의 붉은 해도를 펼쳤다. 표시된 곳은 희망봉 바로 앞이었다." }
 
 table.insert(Q, { id = "ch6_2", name = "폭풍의 곶", chapter = CH6, guide = GUIDE6, afterPrologue = true, strand = "main", after = "ch6_1",
@@ -401,7 +401,7 @@ table.insert(Q, { id = "ch6_5a", name = "보고서와 함께 온 쌀", chapter =
 	speaker = "판 데르 베일", speakerRole = "노선장", line = "보고서가 퍼지면 선단이 돌아올 걸세. 첫 배는 우리가 채우세.",
 	rewardCoins = 7400, rewardFame = 120, rewardCareer = "trade", rewardXp = 900 })
 HAND["ch6_5a"] = { "학회 보고서가 인쇄되는 동안 보급항에 먹거리를 채워야 한다. 쌀 열두 짐을 케이프타운에 실어 가자. 판 데르 베일은 안개 시각표를 보고서에 붙였다.",
-	"보급항 창고가 채워지자 동인도 선단들이 하나둘 곶을 돌아왔다. 판 데르 베일은 아바나의 해운 서기 이사벨에게 명령서 사본을 보냈다." }
+	"보급항 창고가 채워지자 동인도 선단들이 하나둘 곶을 돌아왔다. 판 데르 베일은 세 줄 파도가 찍힌 명령서 사본을 아바나의 해운 서기 이사벨에게 보냈다." }
 
 table.insert(Q, { id = "ch6_5b", name = "노래를 싣고 온 와인", chapter = CH6, guide = GUIDE6, afterPrologue = true, strand = "main", after = "ch6_4", needChoice = "ch6_legend=song",
 	summary = "제6장 · 안개 속의 유령선 — 와인 10개를 케이프타운에 납품", kind = "deliver", goodId = "wine", portId = "cape_town", amount = 10,
@@ -411,7 +411,7 @@ table.insert(Q, { id = "ch6_5b", name = "노래를 싣고 온 와인", chapter =
 	speaker = "판 데르 베일", speakerRole = "노선장", line = "노래는 잔치에서 퍼지는 법이지. 와인을 싣고 가세.",
 	rewardCoins = 7400, rewardFame = 120, rewardCareer = "trade", rewardXp = 900 })
 HAND["ch6_5b"] = { "선원들은 새 소절을 붙인 유령선 노래를 보급항에서 처음 부르고 싶어 한다. 와인 열 짐을 케이프타운에 실어 가자. 판 데르 베일은 노래 가사와 함께 안개 시각을 선원 수첩에 적어 주었다.",
-	"보급항의 잔치에서 붉은 돛을 내린 선장의 소절이 울려 퍼졌다. 판 데르 베일은 아바나의 해운 서기 이사벨에게 명령서 사본을 보냈다." }
+	"보급항의 잔치에서 붉은 돛을 내린 선장의 소절이 울려 퍼졌다. 판 데르 베일은 세 줄 파도가 찍힌 명령서 사본을 아바나의 해운 서기 이사벨에게 보냈다." }
 
 local CH7 = "제7장 · 사라진 은 함대"
 local GUIDE7 = "이사벨(아바나 해운 서기)"
@@ -468,7 +468,7 @@ table.insert(Q, { id = "ch7_5a", name = "세비야로 가는 은 상자", chapte
 	speaker = "이사벨", speakerRole = "해운 서기", line = "은이 금고에 들어가면 왕실도 함대를 내줄 거예요.",
 	rewardCoins = 9800, rewardFame = 156, rewardCareer = "trade", rewardXp = 1160 })
 HAND["ch7_5a"] = { "은 여덟 짐을 세비야 왕실 금고까지 실어 가자. 이사벨은 실종 선원 명단을 따로 왕실에 올려 위로금을 청하기로 했다.",
-	"은이 금고에 들어가자 왕실은 리스본 원정 함대에 군선 두 척을 보탰다. 이사벨은 리스본의 페레이라 제독에게 연합의 집결지를 알렸다." }
+	"은이 금고에 들어가자 왕실은 리스본 원정 함대에 군선 두 척을 보탰다. 이사벨은 리스본의 페레이라 제독에게 세 줄 파도 연합의 집결지를 알렸다." }
 
 table.insert(Q, { id = "ch7_5b", name = "부두에 돌아온 은", chapter = CH7, guide = GUIDE7, afterPrologue = true, strand = "main", after = "ch7_4", needChoice = "ch7_silver=families",
 	summary = "제7장 · 사라진 은 함대 — 은 8개를 아바나에 납품해 실종 선원 가족에게 나누기", kind = "deliver", goodId = "silver", portId = "havana", amount = 8,
@@ -478,7 +478,7 @@ table.insert(Q, { id = "ch7_5b", name = "부두에 돌아온 은", chapter = CH7
 	speaker = "이사벨", speakerRole = "해운 서기", line = "가족들 몫은 제가 장부에 정직하게 적어 둘게요.",
 	rewardCoins = 9800, rewardFame = 156, rewardCareer = "trade", rewardXp = 1160 })
 HAND["ch7_5b"] = { "은 여덟 짐을 아바나 부두로 가져와 실종 선원 가족에게 나누자. 이사벨은 나눈 몫을 하나하나 장부에 적고 왕실에 경위서를 보냈다.",
-	"가족들은 선원들의 이름을 부두 돌기둥에 새겼다. 그 이야기를 들은 선원들이 리스본 원정에 자원했다. 이사벨은 리스본의 페레이라 제독에게 연합의 집결지를 알렸다." }
+	"가족들은 선원들의 이름을 부두 돌기둥에 새겼다. 그 이야기를 들은 선원들이 리스본 원정에 자원했다. 이사벨은 리스본의 페레이라 제독에게 세 줄 파도 연합의 집결지를 알렸다." }
 
 local CH8 = "제8장 · 대양의 결전"
 local GUIDE8 = "페레이라 제독(리스본 함대 사령관)"

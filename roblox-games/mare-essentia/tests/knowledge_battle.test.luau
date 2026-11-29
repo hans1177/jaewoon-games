@@ -1259,14 +1259,14 @@ do
 		visit(quest.id)
 	end
 	check("전체 퀘스트 선행·후속 그래프: " .. table.concat(bad, ","), #bad == 0)
-	for n = 1, 4 do
+	for n = 1, 8 do
 		local prefix = "ch" .. tostring(n)
 		local list = Q.Followups[prefix .. "_4"] or {}
 		check(prefix .. " 두 결말 보존", #list == 2 and table.find(list, prefix .. "_5a") ~= nil and table.find(list, prefix .. "_5b") ~= nil)
 		for _, suffix in { "_5a", "_5b" } do
 			local id = prefix .. suffix
 			check(id .. " 장 완료 식별", Q.ChapterEnd[id] == true)
-			check(id .. " 다음 장 연결", if n < 4 then table.find(Q.Followups[id] or {}, "ch" .. tostring(n + 1) .. "_1") ~= nil else Q.Followups[id] == nil)
+			check(id .. " 다음 장 연결", if n < 8 then table.find(Q.Followups[id] or {}, "ch" .. tostring(n + 1) .. "_1") ~= nil else Q.Followups[id] == nil)
 		end
 	end
 end
@@ -1286,7 +1286,7 @@ do
 			end
 		end
 	end
-	check("네 장 파도 인장 복선·결말 연결", linked)
+	check("여덟 장 파도 인장 복선·결말 연결", linked)
 end
 
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
