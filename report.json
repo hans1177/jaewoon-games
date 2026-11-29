@@ -1,893 +1,414 @@
 {
- "sourceRevision": "c7bdf539fc2fb0d2289a90a533e1bf0469c8f73e",
+ "sourceRevision": "4e89e5a3839e84246f3e94ae3867d0ba4139adf3",
  "log": [
   {
-   "step": 0,
+   "step": 1,
    "ctx": "Client",
-   "out": "BATCH 1/3 playbot\ntext"
+   "out": "ready=true Animals:0,Cargo:168,Castle:0,Interior:17,Monsters:0,Naval:196,People:35,Relics:27,Ships:0,Terrain:121,Town:296\ntext"
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "NEWGAME ok=true\ntext"
+   "out": "build ok=true nil\ntext"
   },
   {
-   "step": 3,
-   "ctx": "Client",
-   "out": "INTRO step=name name=true comp=true portrait=true dialogsLeft=0\ntext"
-  },
-  {
-   "step": 5,
-   "ctx": "Client",
-   "out": "BOT hud\ntext"
-  },
-  {
-   "step": 6,
-   "ctx": "Client",
-   "out": "BOT state ok=true port=istanbul coins=999997749 goods=22 1.7s\ntext"
-  },
-  {
-   "step": 7,
-   "capture": "bot_start",
-   "files": 1
-  },
-  {
-   "step": 8,
-   "ctx": "Client",
-   "out": "BOT buy fish ok=false 화물칸이 부족해요 3.3s\ntext"
-  },
-  {
-   "step": 9,
-   "ctx": "Client",
-   "out": "BOT tradeTab\ntext"
-  },
-  {
-   "step": 10,
-   "capture": "bot_trade",
-   "files": 1
-  },
-  {
-   "step": 11,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=1 overlap=0[] offscreen=0[] textOverflow=0[]\ntext"
-  },
-  {
-   "step": 12,
-   "ctx": "Client",
-   "out": "BOT reset ResetUI true reset 0\ntext"
-  },
-  {
-   "step": 13,
-   "ctx": "Client",
-   "out": "BOT sell saffron ok=true 2.8s\ntext"
-  },
-  {
-   "step": 14,
-   "ctx": "Client",
-   "out": "BOT waitday ok=true 하루를 기다렸다. 오늘 날씨: 맑음 1.2s\ntext"
-  },
-  {
-   "step": 15,
-   "ctx": "Client",
-   "out": "BOT questTab\ntext"
-  },
-  {
-   "step": 16,
-   "capture": "bot_quest",
-   "files": 1
-  },
-  {
-   "step": 17,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=1 overlap=0[] offscreen=0[] textOverflow=0[]\ntext"
-  },
-  {
-   "step": 18,
-   "ctx": "Client",
-   "out": "BOT reset2\ntext"
-  },
-  {
-   "step": 19,
-   "ctx": "Client",
-   "out": "BOT sail smyrna ok=true 이스탄불을(를) 출발해 4일 만에 이즈미르에 도착했다 (534 km)\n사략선 '붉은 파도호'(Lv.2)와 조우!\n카드 지원: 접현 +12% (근접·사격 카드) · 포격 +8% (포·사격 카드)\n대상 상인 카심: \"상인이라고 칼을 못 쥐는 건 아니오!\"\n승리! 전리품 240코인, 명성 +2\n지식 카드 3장 중 1장을 고를 수 있다\n대상 상인 카심: \"전리품은 공정하게 나눕시다.\"\n전투 레벨 2!\n항해 기록 · 이스탄불 → 이즈미르: 해상 약탈과 항로 위험 / 관련 백과: 해적이 즐겨 숨는 바다 2.3s\ntext"
-  },
-  {
-   "step": 21,
-   "capture": "bot_after_sail",
-   "files": 1
-  },
-  {
-   "step": 22,
-   "ctx": "Client",
-   "out": "BOT final port=smyrna day=5 1.9s\ntext"
-  },
-  {
-   "step": 23,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[] || CHECK props=PASS held=19 far=0 [] || CHECK joints=PASS rigs=96 reversed=0 [] || CHECK feet=PASS people=96 floating=3 [Villager@6.0,Villager@6.0,Villager@0.9] || CHECK error=FAIL Invalid type 'FilterType' for enum 'RaycastFilterType' || CHECK perf=FAIL fps=5 parts=4458 memMb=3755 residents=9 phone=false over=[fps,memory]\ntext"
-  },
-  {
-   "step": 24,
-   "ctx": "Client",
-   "out": "RESET ResetUI true reset 0\ntext"
-  },
-  {
-   "step": 25,
-   "ctx": "Client",
-   "out": "BATCH 2/3 resident-timelapse\ntext"
-  },
-  {
-   "step": 27,
+   "step": 4,
    "ctx": "Client",
    "out": "bound\ntext"
   },
   {
+   "step": 5,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 7,
+   "capture": "01_top",
+   "files": 1
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 10,
+   "capture": "02_plaza",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "03_street",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "04_dock",
+   "files": 1
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 19,
+   "capture": "05_aerial",
+   "files": 1
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 22,
+   "capture": "06_backstreet",
+   "files": 1
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "ok\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "07_wall",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "TOWN_LIVE_SPACING_PASS relocated=13 stopped=4 industry_sites=0 npc_faces=24 reversed_rigs=0 plaza_structures=0 inspected=559 GRAPHIC_AUDIT floating=48 [PortBackdropRidge@-390,-513+40.0;PortBackdropRidge@-398,-399+40.0;PortBackdropRidge@-217,-534+40.0;PortBackdropRidge@-436,424+40.0;PortBackdropRidge@-445,-376+40.0;PortBackdropRidge@-458,421+40.0] houseOverlap=7 [-32,-30~-45,-28=73%;-32,-30~-4,-49=52%;-45,27~-45,-28=39%;-45,27~-60,27=72%;-45,27~-15,27=45%;-45,-28~-60,27=41%] OUTFIT_AUDIT models=50 states=[ready=50] visible=488/488 lodHidden=0 hairMesh=47 missing=[] CITY_TIER source=nil display=1 scene=1 DISTRIBUTION all=[29,61,62,76,38,293] houses=[2,4,0,1,0,0] edges=40/80/120/170/240\ntext"
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "parts=3934 meshparts=3330 models=2311 houses=7\ntext"
+  },
+  {
    "step": 28,
    "ctx": "Client",
-   "out": "BUILD london true nil\ntext"
+   "out": "HARBOR_NPC_SPARRING_PAIR_FOUND distance=5\ntext"
   },
   {
    "step": 30,
-   "ctx": "Client",
-   "out": "BUILD london true nil\ntext"
+   "capture": "08_harbor_npc_sparring_01",
+   "files": 1
   },
   {
    "step": 32,
-   "ctx": "Client",
-   "out": "TL ready\ntext"
+   "capture": "08_harbor_npc_sparring_02",
+   "files": 1
   },
   {
-   "step": 33,
-   "ctx": "Client",
-   "out": "CLOCK 6.5\ntext"
-  },
-  {
-   "step": 35,
-   "capture": "life_timelapse_065",
+   "step": 34,
+   "capture": "08_harbor_npc_sparring_03",
    "files": 1
   },
   {
    "step": 36,
-   "ctx": "Client",
-   "out": "CLOCK 9.5\ntext"
-  },
-  {
-   "step": 38,
-   "capture": "life_timelapse_095",
+   "capture": "08_harbor_npc_sparring_04",
    "files": 1
   },
   {
-   "step": 39,
-   "ctx": "Client",
-   "out": "CLOCK 12.5\ntext"
+   "step": 38,
+   "capture": "08_harbor_npc_sparring_05",
+   "files": 1
   },
   {
-   "step": 41,
-   "capture": "life_timelapse_125",
+   "step": 40,
+   "capture": "08_harbor_npc_sparring_06",
    "files": 1
   },
   {
    "step": 42,
-   "ctx": "Client",
-   "out": "CLOCK 15.5\ntext"
+   "capture": "08_harbor_npc_sparring_07",
+   "files": 1
   },
   {
    "step": 44,
-   "capture": "life_timelapse_155",
-   "files": 1
-  },
-  {
-   "step": 45,
-   "ctx": "Client",
-   "out": "CLOCK 18.5\ntext"
-  },
-  {
-   "step": 47,
-   "capture": "life_timelapse_185",
-   "files": 1
-  },
-  {
-   "step": 48,
-   "ctx": "Client",
-   "out": "CLOCK 21.5\ntext"
-  },
-  {
-   "step": 50,
-   "capture": "life_timelapse_215",
-   "files": 1
-  },
-  {
-   "step": 51,
-   "ctx": "Client",
-   "out": "CLOCK 21.5\ntext"
-  },
-  {
-   "step": 52,
-   "ctx": "Client",
-   "out": "CLOCK 13\ntext"
-  },
-  {
-   "step": 54,
-   "capture": "life_restday_1300",
-   "files": 1
-  },
-  {
-   "step": 55,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[] || CHECK props=PASS held=9 far=0 [] || CHECK joints=PASS rigs=84 reversed=0 [] || CHECK feet=PASS people=84 floating=3 [Villager@6.0,Villager@6.0,Villager@0.9] || CHECK error=FAIL Invalid type 'FilterType' for enum 'RaycastFilterType' || CHECK perf=FAIL fps=25 parts=6471 memMb=3930 residents=11 phone=false over=[fps,memory]\ntext"
-  },
-  {
-   "step": 56,
-   "ctx": "Client",
-   "out": "CLOCK 13\ntext"
-  },
-  {
-   "step": 57,
-   "ctx": "Client",
-   "out": "RESET ResetUI true reset 0\ntext"
-  },
-  {
-   "step": 58,
-   "ctx": "Client",
-   "out": "BATCH 3/3 companion-chatter\ntext"
-  },
-  {
-   "step": 60,
-   "ctx": "Client",
-   "out": "NEWGAME ok=true\ntext"
-  },
-  {
-   "step": 61,
-   "ctx": "Client",
-   "out": "INTRO step=done dialogsLeft=0\ntext"
-  },
-  {
-   "step": 65,
-   "ctx": "Client",
-   "out": "CHATTER true false cat=nil who=nil line=nil box=0,0 0x0 vis=false\ntext"
-  },
-  {
-   "step": 66,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[]\ntext"
-  },
-  {
-   "step": 67,
-   "capture": "chatter_main",
-   "files": 1
-  },
-  {
-   "step": 68,
-   "ctx": "Client",
-   "out": "CHATTER true true cat=quest who=t_priest line=향신료 주문 일, 다음에 할 건 이거예요: 향신료 5개를 런던에 납품 box=12,40 508x102 vis=true\ntext"
-  },
-  {
-   "step": 69,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[]\ntext"
-  },
-  {
-   "step": 70,
-   "capture": "chatter_quest",
-   "files": 1
-  },
-  {
-   "step": 71,
-   "ctx": "Client",
-   "out": "CHATTER true true cat=trade who=t_priest line=요즘 올리브유 값이 오르는 중이에요. 소문이 돌았나 봐요. box=12,40 508x102 vis=true\ntext"
-  },
-  {
-   "step": 72,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[]\ntext"
-  },
-  {
-   "step": 73,
-   "capture": "chatter_trade",
-   "files": 1
-  },
-  {
-   "step": 74,
-   "ctx": "Client",
-   "out": "CHATTER true true cat=port who=t_priest line=이즈미르 항구 냄새는 늘 똑같아요. 생선, 타르, 그리고 기회. box=12,40 508x102 vis=true\ntext"
-  },
-  {
-   "step": 75,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[]\ntext"
-  },
-  {
-   "step": 76,
-   "capture": "chatter_port",
-   "files": 1
-  },
-  {
-   "step": 77,
-   "ctx": "Client",
-   "out": "CHATTER true true cat=field who=t_priest line=이 항구 돌기둥에 새겨진 글, 꽤 오래된 거예요. 읽어 볼까요? box=12,40 508x102 vis=true\ntext"
-  },
-  {
-   "step": 78,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[]\ntext"
-  },
-  {
-   "step": 79,
-   "capture": "chatter_field",
-   "files": 1
-  },
-  {
-   "step": 80,
-   "ctx": "Client",
-   "out": "CHATTER true true cat=history who=t_priest line=기도는 배를 움직이지 않지만 사람을 움직이지요. box=12,40 508x102 vis=true\ntext"
-  },
-  {
-   "step": 81,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[]\ntext"
-  },
-  {
-   "step": 82,
-   "capture": "chatter_history",
-   "files": 1
-  },
-  {
-   "step": 83,
-   "ctx": "Client",
-   "out": "CHATTER true true cat=joke who=t_priest line=기도는 공짜예요. 효과는 장담 못 하지만요. box=12,40 508x102 vis=true\ntext"
-  },
-  {
-   "step": 84,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[]\ntext"
-  },
-  {
-   "step": 85,
-   "capture": "chatter_joke",
-   "files": 1
-  },
-  {
-   "step": 86,
-   "ctx": "Client",
-   "out": "CHATTER true true cat=quest who=t_priest line=강변의 버드나무 말인데요, 제1단계. box=12,40 508x102 vis=true\ntext"
-  },
-  {
-   "step": 87,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[]\ntext"
-  },
-  {
-   "step": 88,
-   "capture": "chatter_any1",
-   "files": 1
-  },
-  {
-   "step": 89,
-   "ctx": "Client",
-   "out": "CHATTER true true cat=quest who=t_priest line=첫 발견 일, 다음에 할 건 이거예요: 도감 카드 1장 발견 box=12,40 508x102 vis=true\ntext"
-  },
-  {
-   "step": 90,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[]\ntext"
-  },
-  {
-   "step": 91,
-   "capture": "chatter_any2",
-   "files": 1
-  },
-  {
-   "step": 92,
-   "ctx": "Client",
-   "out": "CHATTER true true cat=history who=t_priest line=안셀모입니다. 병든 이의 곁에 있는 것이 제 일입니다. box=12,40 508x102 vis=true\ntext"
-  },
-  {
-   "step": 93,
-   "ctx": "Client",
-   "out": "CHECK ui=PASS panels=0 overlap=0[] offscreen=0[] textOverflow=0[]\ntext"
-  },
-  {
-   "step": 94,
-   "capture": "chatter_any3",
+   "capture": "08_harbor_npc_sparring_08",
    "files": 1
   }
  ],
- "errors": [],
+ "errors": [
+  "step45:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] stant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:14: TOWN_FLOOR_TOO_LARGE:670, 0.30000001192092896, 884 | text"
+ ],
  "stepTimings": [
   {
    "step": 0,
-   "type": "luau",
-   "elapsedMs": 320
+   "type": "wait",
+   "elapsedMs": 35012
   },
   {
    "step": 1,
-   "type": "wait",
-   "elapsedMs": 35004
+   "type": "luau",
+   "elapsedMs": 457
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 3258
+   "elapsedMs": 9427
   },
   {
    "step": 3,
-   "type": "luau",
-   "elapsedMs": 8834
+   "type": "wait",
+   "elapsedMs": 8011
   },
   {
    "step": 4,
-   "type": "wait",
-   "elapsedMs": 3010
+   "type": "luau",
+   "elapsedMs": 226
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 2791
+   "elapsedMs": 305
   },
   {
    "step": 6,
-   "type": "luau",
-   "elapsedMs": 2757
+   "type": "wait",
+   "elapsedMs": 2508
   },
   {
    "step": 7,
    "type": "capture",
-   "elapsedMs": 2873
+   "elapsedMs": 1353
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 4390
+   "elapsedMs": 301
   },
   {
    "step": 9,
-   "type": "luau",
-   "elapsedMs": 3047
-  },
-  {
-   "step": 10,
-   "type": "capture",
-   "elapsedMs": 2440
-  },
-  {
-   "step": 11,
-   "type": "luau",
-   "elapsedMs": 994
-  },
-  {
-   "step": 12,
-   "type": "luau",
-   "elapsedMs": 2525
-  },
-  {
-   "step": 13,
-   "type": "luau",
-   "elapsedMs": 3254
-  },
-  {
-   "step": 14,
-   "type": "luau",
-   "elapsedMs": 1599
-  },
-  {
-   "step": 15,
-   "type": "luau",
-   "elapsedMs": 2513
-  },
-  {
-   "step": 16,
-   "type": "capture",
-   "elapsedMs": 1811
-  },
-  {
-   "step": 17,
-   "type": "luau",
-   "elapsedMs": 782
-  },
-  {
-   "step": 18,
-   "type": "luau",
-   "elapsedMs": 1833
-  },
-  {
-   "step": 19,
-   "type": "luau",
-   "elapsedMs": 3076
-  },
-  {
-   "step": 20,
-   "type": "wait",
-   "elapsedMs": 8001
-  },
-  {
-   "step": 21,
-   "type": "capture",
-   "elapsedMs": 2711
-  },
-  {
-   "step": 22,
-   "type": "luau",
-   "elapsedMs": 2495
-  },
-  {
-   "step": 23,
-   "type": "luau",
-   "elapsedMs": 3303
-  },
-  {
-   "step": 24,
-   "type": "luau",
-   "elapsedMs": 1140
-  },
-  {
-   "step": 25,
-   "type": "luau",
-   "elapsedMs": 572
-  },
-  {
-   "step": 26,
-   "type": "wait",
-   "elapsedMs": 3003
-  },
-  {
-   "step": 27,
-   "type": "luau",
-   "elapsedMs": 826
-  },
-  {
-   "step": 28,
-   "type": "luau",
-   "elapsedMs": 17525
-  },
-  {
-   "step": 29,
-   "type": "wait",
-   "elapsedMs": 8014
-  },
-  {
-   "step": 30,
-   "type": "luau",
-   "elapsedMs": 8369
-  },
-  {
-   "step": 31,
-   "type": "wait",
-   "elapsedMs": 6010
-  },
-  {
-   "step": 32,
-   "type": "luau",
-   "elapsedMs": 96
-  },
-  {
-   "step": 33,
-   "type": "luau",
-   "elapsedMs": 1504
-  },
-  {
-   "step": 34,
-   "type": "wait",
-   "elapsedMs": 2501
-  },
-  {
-   "step": 35,
-   "type": "capture",
-   "elapsedMs": 1094
-  },
-  {
-   "step": 36,
-   "type": "luau",
-   "elapsedMs": 1507
-  },
-  {
-   "step": 37,
-   "type": "wait",
-   "elapsedMs": 2515
-  },
-  {
-   "step": 38,
-   "type": "capture",
-   "elapsedMs": 1054
-  },
-  {
-   "step": 39,
-   "type": "luau",
-   "elapsedMs": 1409
-  },
-  {
-   "step": 40,
-   "type": "wait",
-   "elapsedMs": 2513
-  },
-  {
-   "step": 41,
-   "type": "capture",
-   "elapsedMs": 926
-  },
-  {
-   "step": 42,
-   "type": "luau",
-   "elapsedMs": 1312
-  },
-  {
-   "step": 43,
-   "type": "wait",
-   "elapsedMs": 2506
-  },
-  {
-   "step": 44,
-   "type": "capture",
-   "elapsedMs": 1439
-  },
-  {
-   "step": 45,
-   "type": "luau",
-   "elapsedMs": 1295
-  },
-  {
-   "step": 46,
    "type": "wait",
    "elapsedMs": 2509
   },
   {
-   "step": 47,
+   "step": 10,
    "type": "capture",
-   "elapsedMs": 1442
+   "elapsedMs": 1455
   },
   {
-   "step": 48,
+   "step": 11,
    "type": "luau",
-   "elapsedMs": 1280
+   "elapsedMs": 514
   },
   {
-   "step": 49,
+   "step": 12,
    "type": "wait",
-   "elapsedMs": 2514
+   "elapsedMs": 2501
   },
   {
-   "step": 50,
+   "step": 13,
    "type": "capture",
-   "elapsedMs": 898
+   "elapsedMs": 1477
   },
   {
-   "step": 51,
+   "step": 14,
    "type": "luau",
-   "elapsedMs": 1295
+   "elapsedMs": 294
   },
   {
-   "step": 52,
-   "type": "luau",
-   "elapsedMs": 1302
-  },
-  {
-   "step": 53,
+   "step": 15,
    "type": "wait",
-   "elapsedMs": 2500
+   "elapsedMs": 2515
   },
   {
-   "step": 54,
+   "step": 16,
    "type": "capture",
-   "elapsedMs": 1241
+   "elapsedMs": 1100
   },
   {
-   "step": 55,
+   "step": 17,
    "type": "luau",
-   "elapsedMs": 2469
+   "elapsedMs": 292
   },
   {
-   "step": 56,
-   "type": "luau",
-   "elapsedMs": 1359
-  },
-  {
-   "step": 57,
-   "type": "luau",
-   "elapsedMs": 589
-  },
-  {
-   "step": 58,
-   "type": "luau",
-   "elapsedMs": 196
-  },
-  {
-   "step": 59,
+   "step": 18,
    "type": "wait",
-   "elapsedMs": 3002
+   "elapsedMs": 2512
   },
   {
-   "step": 60,
+   "step": 19,
+   "type": "capture",
+   "elapsedMs": 1367
+  },
+  {
+   "step": 20,
    "type": "luau",
-   "elapsedMs": 2626
+   "elapsedMs": 282
   },
   {
-   "step": 61,
-   "type": "luau",
-   "elapsedMs": 3490
-  },
-  {
-   "step": 62,
+   "step": 21,
    "type": "wait",
-   "elapsedMs": 3012
+   "elapsedMs": 2513
   },
   {
-   "step": 63,
+   "step": 22,
+   "type": "capture",
+   "elapsedMs": 1127
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 273
+  },
+  {
+   "step": 24,
    "type": "wait",
-   "elapsedMs": 4001
+   "elapsedMs": 2501
   },
   {
-   "step": 64,
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 1345
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 371
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 625
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 356
+  },
+  {
+   "step": 29,
    "type": "wait",
-   "elapsedMs": 3014
+   "elapsedMs": 459
   },
   {
-   "step": 65,
-   "type": "luau",
-   "elapsedMs": 3010
-  },
-  {
-   "step": 66,
-   "type": "luau",
-   "elapsedMs": 227
-  },
-  {
-   "step": 67,
+   "step": 30,
    "type": "capture",
-   "elapsedMs": 1674
+   "elapsedMs": 1385
   },
   {
-   "step": 68,
-   "type": "luau",
-   "elapsedMs": 3198
+   "step": 31,
+   "type": "wait",
+   "elapsedMs": 461
   },
   {
-   "step": 69,
-   "type": "luau",
-   "elapsedMs": 179
-  },
-  {
-   "step": 70,
+   "step": 32,
    "type": "capture",
-   "elapsedMs": 1123
+   "elapsedMs": 1609
   },
   {
-   "step": 71,
-   "type": "luau",
-   "elapsedMs": 2959
+   "step": 33,
+   "type": "wait",
+   "elapsedMs": 453
   },
   {
-   "step": 72,
-   "type": "luau",
-   "elapsedMs": 184
-  },
-  {
-   "step": 73,
+   "step": 34,
    "type": "capture",
-   "elapsedMs": 1213
+   "elapsedMs": 1719
   },
   {
-   "step": 74,
-   "type": "luau",
-   "elapsedMs": 3053
+   "step": 35,
+   "type": "wait",
+   "elapsedMs": 450
   },
   {
-   "step": 75,
-   "type": "luau",
-   "elapsedMs": 170
-  },
-  {
-   "step": 76,
+   "step": 36,
    "type": "capture",
-   "elapsedMs": 948
+   "elapsedMs": 1966
   },
   {
-   "step": 77,
-   "type": "luau",
-   "elapsedMs": 3115
+   "step": 37,
+   "type": "wait",
+   "elapsedMs": 464
   },
   {
-   "step": 78,
-   "type": "luau",
-   "elapsedMs": 172
-  },
-  {
-   "step": 79,
+   "step": 38,
    "type": "capture",
-   "elapsedMs": 959
+   "elapsedMs": 1826
   },
   {
-   "step": 80,
-   "type": "luau",
-   "elapsedMs": 3118
+   "step": 39,
+   "type": "wait",
+   "elapsedMs": 463
   },
   {
-   "step": 81,
-   "type": "luau",
-   "elapsedMs": 184
-  },
-  {
-   "step": 82,
+   "step": 40,
    "type": "capture",
-   "elapsedMs": 1047
+   "elapsedMs": 1345
   },
   {
-   "step": 83,
-   "type": "luau",
-   "elapsedMs": 3155
+   "step": 41,
+   "type": "wait",
+   "elapsedMs": 461
   },
   {
-   "step": 84,
-   "type": "luau",
-   "elapsedMs": 188
-  },
-  {
-   "step": 85,
+   "step": 42,
    "type": "capture",
-   "elapsedMs": 935
+   "elapsedMs": 1352
   },
   {
-   "step": 86,
-   "type": "luau",
-   "elapsedMs": 2694
+   "step": 43,
+   "type": "wait",
+   "elapsedMs": 453
   },
   {
-   "step": 87,
-   "type": "luau",
-   "elapsedMs": 199
-  },
-  {
-   "step": 88,
+   "step": 44,
    "type": "capture",
-   "elapsedMs": 1394
+   "elapsedMs": 1057
   },
   {
-   "step": 89,
+   "step": 45,
    "type": "luau",
-   "elapsedMs": 3889
-  },
-  {
-   "step": 90,
-   "type": "luau",
-   "elapsedMs": 200
-  },
-  {
-   "step": 91,
-   "type": "capture",
-   "elapsedMs": 1443
-  },
-  {
-   "step": 92,
-   "type": "luau",
-   "elapsedMs": 3290
-  },
-  {
-   "step": 93,
-   "type": "luau",
-   "elapsedMs": 166
-  },
-  {
-   "step": 94,
-   "type": "capture",
-   "elapsedMs": 942
+   "elapsedMs": 813
   }
  ],
  "consoleCapture": {
   "captured": true,
-  "contexts": [
-   "Client",
-   "Server"
-  ],
   "errorCount": 0,
-  "warningCount": 12,
+  "warningCount": 0,
   "errors": []
  },
  "summary": {
-  "plannedSteps": 95,
-  "completedSteps": 95,
+  "plannedSteps": 58,
+  "completedSteps": 46,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 21,
-  "capturedFrames": 21,
-  "abortedEarly": false
+  "plannedFrames": 19,
+  "capturedFrames": 15,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 45,
+  "type": "luau",
+  "elapsedMs": 286,
+  "context": "Client",
+  "lastScreenshot": "08_harbor_npc_sparring_08",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  }
  }
 }

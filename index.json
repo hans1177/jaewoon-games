@@ -2,33 +2,59 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "46233555572",
+    "runId": "46235778681",
     "kind": "studio",
     "portBatch": null,
-    "at": "2026-11-29T06:55:55.030Z",
-    "sourceRevision": "c7bdf539fc2fb0d2289a90a533e1bf0469c8f73e",
+    "at": "2026-11-29T07:06:32.975Z",
+    "sourceRevision": "4e89e5a3839e84246f3e94ae3867d0ba4139adf3",
     "captureArtifact": {
-      "name": "studio-frames-46233555572",
+      "name": "studio-frames-46235778681",
       "retentionDays": 1,
-      "runId": "46233555572"
+      "runId": "46235778681"
     },
-    "result": "PASS",
-    "frames": 21,
+    "result": "FAIL",
+    "frames": 15,
     "changedFrames": 0,
     "summary": {
-      "plannedSteps": 95,
-      "completedSteps": 95,
+      "plannedSteps": 58,
+      "completedSteps": 46,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 21,
-      "capturedFrames": 21,
-      "abortedEarly": false
+      "plannedFrames": 19,
+      "capturedFrames": 15,
+      "abortedEarly": true
     },
-    "path": "runs/46233555572"
+    "path": "runs/46235778681"
   },
   "lastDeepAt": "2026-11-29T06:32:33.131Z",
   "runs": [
+    {
+      "runId": "46235778681",
+      "kind": "studio",
+      "portBatch": null,
+      "at": "2026-11-29T07:06:32.975Z",
+      "sourceRevision": "4e89e5a3839e84246f3e94ae3867d0ba4139adf3",
+      "captureArtifact": {
+        "name": "studio-frames-46235778681",
+        "retentionDays": 1,
+        "runId": "46235778681"
+      },
+      "result": "FAIL",
+      "frames": 15,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 58,
+        "completedSteps": 46,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 19,
+        "capturedFrames": 15,
+        "abortedEarly": true
+      },
+      "path": "runs/46235778681"
+    },
     {
       "runId": "46233555572",
       "kind": "studio",
@@ -262,32 +288,6 @@
         "abortedEarly": true
       },
       "path": "runs/46226067478"
-    },
-    {
-      "runId": "46226002952",
-      "kind": "studio",
-      "portBatch": null,
-      "at": "2026-11-29T04:57:14.784Z",
-      "sourceRevision": "844786febdb489be1358758efcabfe12ea385d9f",
-      "captureArtifact": {
-        "name": "studio-frames-46226002952",
-        "retentionDays": 1,
-        "runId": "46226002952"
-      },
-      "result": "PASS",
-      "frames": 2,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 6,
-        "completedSteps": 6,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 2,
-        "abortedEarly": false
-      },
-      "path": "runs/46226002952"
     }
   ]
 }
