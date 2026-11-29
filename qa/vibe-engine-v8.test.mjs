@@ -152,3 +152,36 @@ test('강화 모델 사진 검토: 개별 답과 증빙 해시 요구, 일괄 �
     ' photo=folder/e["views"][0]["file"]; photo.write_bytes(b"tampered"); assert a.main(args+answers)==1; assert a.main(args+["--check-approved"])==1; assert (folder/"REVIEW.md").read_bytes()==approved\n'],{encoding:'utf8'});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('강화 자산 등록 전 기존 등록기: 범위 외 후보와 증빙 없는 후보 거부, 원본 불변', {skip: !hasNumpy}, () => {
+  const r=spawnSync('python3',['-c',
+    'import sys,tempfile,pathlib,subprocess; root=pathlib.Path.cwd(); script=root/"tools/devloop/register_asset.py"\n'+
+    'with tempfile.TemporaryDirectory(dir=root) as d:\n'+
+    ' game=pathlib.Path(d); hold=game/"assets/inbox-hold"; hold.mkdir(parents=True); candidate=hold/"candidate.glb"; candidate.write_bytes(b"unverified"); outside=game/"original.glb"; outside.write_bytes(b"original")\n'+
+    ' run=lambda p: subprocess.run([sys.executable,str(script),str(game),"--refined-private-check",str(p)],capture_output=True,text=True)\n'+
+    ' x=run(outside); assert x.returncode!=0 and "REFINED_PRIVATE_HOLD_PATH_REQUIRED" in x.stderr,x.stderr; x=run(candidate); assert x.returncode!=0 and "PREFLIGHT=REJECTED" in x.stderr,x.stderr; assert candidate.read_bytes()==b"unverified" and outside.read_bytes()==b"original"\n'+
+    ' link=hold/"linked.glb"; link.symlink_to(outside); x=run(link); assert x.returncode!=0 and "REFINED_PRIVATE_HOLD_PATH_REQUIRED" in x.stderr,x.stderr\n'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+  const registrar=rd('tools/devloop/register_asset.py');
+  assert.match(registrar,/quality_result\(attempt\["views"\]\)/);
+  assert.match(registrar,/review\(\[str\(p\) \+ "\.review", "--check-approved"\]\)/);
+  assert.match(registrar,/REGISTRATION=UNVERIFIED; NATIVE_QA=UNVERIFIED/);
+});
+
+
+test('강화 등록기: 실제 GLB와 승인 원본, 개별 답 증빙이 맞을 때만 읽기 전용 통과', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
+  const r=spawnSync('python3',['-c',
+    'import sys,tempfile,pathlib,subprocess,hashlib,json,struct; sys.path.insert(0,"tools/devloop"); import glb_tool as g,glb_preview as v,review_answer as a; import numpy as n; from PIL import Image; root=pathlib.Path.cwd(); script=root/"tools/devloop/register_asset.py"\n'+
+    'j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}; raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4); b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw); pos=b.add_accessor(n.array([[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]]),5126,"VEC3",34962,True); idx=b.add_accessor(n.array([0,1,2]),5123,"SCALAR",34963); b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":pos},"indices":idx}]; original=b.to_bytes(); b.j["asset"]["generator"]="candidate fixture"; candidate=b.to_bytes(); sha=lambda data:hashlib.sha256(data).hexdigest(); s,h=sha(original),sha(candidate)\n'+
+    'with tempfile.TemporaryDirectory(dir=root) as d:\n'+
+    ' game=pathlib.Path(d); hold=game/"assets/inbox-hold"; hold.mkdir(parents=True); naval=game/"assets/naval"; naval.mkdir(); parent=naval/"galleon-v5.glb"; parent.write_bytes(original); p=hold/"candidate.glb"; p.write_bytes(candidate); rel=str(parent.relative_to(root)); pp={"license":"PROJECT_ORIGINAL_ART","author":"fixture","source":"original fixture","sourceSha256":s,"shipBlueprintId":"galleon","variant":"full"}; pathlib.Path(str(parent)+".license.json").write_text(json.dumps(pp)); reg={"assets":{"Naval/galleon-v5":{**pp,"source":rel,"assetType":"Model","assetId":"1","usePermissionGranted":True}}}; (game/"assets-registered.json").write_text(json.dumps(reg)); proof={**pp,"sourceSha256":h,"derived":True,"triangles":1,"originalFiles":[{"repositoryPath":rel,"assetKey":"Naval/galleon-v5","license":pp["license"],"sha256":s,"gitBlobSha1":hashlib.sha1(("blob %d"+chr(0)).encode()%len(original)+original).hexdigest()}]}\n'+
+    ' im=n.zeros((96,96,4),dtype=n.uint8); im[12:84,12:84,:3]=128; im[12:84,12:84,3]=255; after=im.copy(); yy,xx=n.indices((72,72)); after[12:84,12:84,:3]=(128+12*n.sin(xx*.8)+8*n.sin(yy*.7)).astype(n.uint8)[:,:,None]; A,B=Image.fromarray(im),Image.fromarray(after); angles=v.QUALITY_VIEWS.split(","); rows=[{"view":k,**v.quality_view(A,B)} for k in angles]; score=v.quality_result(rows); assert score["eligible"]; folder=pathlib.Path(str(p)+".review"); e=v.write_quality_review(folder,[A]*12,[B]*12,s,h); e["folder"]=folder.name; report={"sourceSha256":s,"selected":h,"decision":"NUMERIC_CANDIDATE_ONLY","reviewEvidence":e,"attempts":[{"candidateSha256":h,"views":rows,**score}]}; proof["visualComparison"]={"sourceSha256":s,"candidateSha256":h,"status":"NUMERIC_CANDIDATE_ONLY","reviewEvidence":e,**score}; pathlib.Path(str(p)+".quality.json").write_text(json.dumps(report)); pathlib.Path(str(p)+".license.json").write_text(json.dumps(proof)); run=lambda:subprocess.run([sys.executable,str(script),str(game),"--refined-private-check",str(p)],capture_output=True,text=True)\n'+
+    ' x=run(); assert x.returncode!=0 and "MODEL_REFINEMENT_VISUAL_FIT_REVIEW_REQUIRED" in x.stderr,x.stderr+x.stdout; assert a.main([str(folder)]+sum([["--answer","compare_"+k+"=예"] for k in angles],[]))==0; x=run(); assert x.returncode==0 and "REGISTRATION=UNVERIFIED" in x.stdout,x.stderr+x.stdout; assert parent.read_bytes()==original and p.read_bytes()==candidate and json.loads((game/"assets-registered.json").read_text())==reg; (naval/"duplicate.glb").write_bytes(candidate); x=run(); assert x.returncode!=0 and "REFINED_PRIVATE_DUPLICATE_SOURCE" in x.stderr,x.stderr+x.stdout; (naval/"duplicate.glb").unlink()\n'+
+    ' from unittest.mock import patch; built=game/"built.glb"; built.write_bytes(candidate); pathlib.Path(str(built)+".license.json").write_text(json.dumps({"variant":"full","shipBlueprintId":"galleon","parentAsset":parent.name,"parentSha256":s,"approvedReferenceSha256":s,"referenceComparisonVerified":True,"derived":True,"sourceSha256":h,"license":"PROJECT_ORIGINAL_ART","triangles":1,"source":"producer fixture"})); staged=hold/"refit.glb"\n'+
+    ' def fixture_render(model,dest,*flags):\n'+
+    '  paths=[pathlib.Path(dest)/("view_"+k+".png") for k in angles]; [((A if pathlib.Path(model)==parent else B).save(q)) for q in paths]; return {"views":[str(q) for q in paths]}\n'+
+    ' with patch.object(v,"render",fixture_render): assert v.compare(parent,built,staged,True,game)==str(staged)\n'+
+    ' sf=pathlib.Path(str(staged)+".review"); assert "✅" not in (sf/"REVIEW.md").read_text(); assert a.main([str(sf)]+sum([["--answer","compare_"+k+"=예"] for k in angles],[]))==0; x=subprocess.run([sys.executable,str(script),str(game),"--refined-private-check",str(staged)],capture_output=True,text=True); assert x.returncode==0,x.stderr+x.stdout; assert built.read_bytes()==candidate and parent.read_bytes()==original\n'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});

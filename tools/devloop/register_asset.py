@@ -4,6 +4,118 @@
 차단: 라이선스 누락·허용 목록 밖, 출처 URL 없음, 이미 차단된 해시(company-learning/platform-release-roadmap.json), 중복 해시,
       256색(팔레트·저색상) 이미지 — 2026-11-24 오너 지시로 절대 등록 금지(asset_color_check.py)."""
 import json, os, sys, shutil, hashlib, glob, struct, re
+# [강화 자산] 기존 등록기의 비공개 등록 사전검사. 보관 후보를 정식 폴더로 옮기지 않는다.
+# 자산번호 발급·사용권 부여·활성 게임 연결은 이 검사에서 수행하거나 주장하지 않는다.
+from pathlib import Path
+
+def check_refined_private(game, candidate):
+    from glb_tool import Glb, inspect
+    from glb_preview import quality_result
+    from review_answer import main as review
+    repo = Path(__file__).resolve().parents[2]
+    game = Path(game).resolve()
+    hold = (game / "assets/inbox-hold").resolve()
+    p = Path(candidate)
+    if p.is_symlink() or p.resolve() == hold or hold not in p.resolve().parents or p.suffix != ".glb":
+        raise ValueError("REFINED_PRIVATE_HOLD_PATH_REQUIRED")
+    p = p.resolve()
+    policy = json.loads((repo / "company-learning/platform-release-roadmap.json").read_text(encoding="utf-8"))
+    rule = policy["assetProductionParallelContract"]["companyGraphicsLibrary24h"]["promotionRules"]["refinedModelPrivateRegistration"]
+    if not (rule["automaticPrivateCandidateRegistrationAllowed"] is True
+            and rule["registrationPurpose"] == "PRIVATE_PLATFORM_VALIDATION_ONLY"
+            and rule["existingRegistrar"] == "tools/devloop/register_asset.py"
+            and rule["privateValidationTargetOnly"] is True
+            and rule["freeExistingRouteOnly"] is True
+            and rule["activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden"] is True
+            and rule["originalAssetAndExistingAssetIdsPreserved"] is True):
+        raise ValueError("REFINED_PRIVATE_POLICY_NOT_AUTHORIZED")
+    safety = policy["livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]
+    if safety.get("enabled") is not True:
+        raise ValueError("REFINED_PRIVATE_SECURITY_REQUIRED")
+    blocked_hashes = {h for row in safety["blockedAssets"] for h in row.get("sha256", [])}
+    blocked_paths = {v for row in safety["blockedAssets"] for v in row.get("sourcePaths", [])}
+    blocked_ids = {str(v) for row in safety["blockedAssets"] for v in row.get("assetIds", [])}
+    proof_path, report_path = (Path(str(p) + suffix) for suffix in (".license.json", ".quality.json"))
+    if proof_path.is_symlink() or report_path.is_symlink():
+        raise ValueError("REFINED_PRIVATE_PROOF_SYMLINK")
+    proof = json.loads(proof_path.read_text(encoding="utf-8"))
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    registry = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"]
+    if p.stat().st_size > 20_000_000:
+        raise ValueError("REFINED_PRIVATE_SIZE_LIMIT")
+    data = p.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    if (digest in blocked_hashes or str(p.relative_to(repo)) in blocked_paths
+            or any(v.get("sourceSha256") == digest for v in registry.values())):
+        raise ValueError("REFINED_PRIVATE_BLOCKED_OR_DUPLICATE")
+    if proof.get("derived") is not True or proof.get("sourceSha256") != digest or report.get("selected") != digest:
+        raise ValueError("REFINED_PRIVATE_CANDIDATE_HASH_MISMATCH")
+    originals = proof["originalFiles"]
+    if not isinstance(originals, list) or len(originals) != 1:
+        raise ValueError("REFINED_PRIVATE_EXACT_PARENT_REQUIRED")
+    original = originals[0]
+    source = original["repositoryPath"]
+    parent = repo / source
+    row = registry[original["assetKey"]]
+    if (not parent.is_file() or parent.is_symlink() or game not in parent.resolve().parents
+            or source in blocked_paths or row.get("source") != source
+            or row.get("assetType") != "Model" or row.get("usePermissionGranted") is not True
+            or not str(row.get("assetId", "")).isdigit() or int(row["assetId"]) <= 0
+            or str(row["assetId"]) in blocked_ids):
+        raise ValueError("REFINED_PRIVATE_PARENT_NOT_APPROVED")
+    parent_proof = json.loads(Path(str(parent) + ".license.json").read_text(encoding="utf-8"))
+    parent_data = parent.read_bytes()
+    parent_hash = hashlib.sha256(parent_data).hexdigest()
+    license = proof.get("license")
+    if (license not in ("CC0-1.0", "PROJECT_ORIGINAL_ART")
+            or any(v.get("license") != license for v in (original, row, parent_proof))
+            or not parent_proof.get("author") or not parent_proof.get("source")
+            or proof.get("author") != parent_proof["author"]
+            or proof.get("source") != parent_proof["source"]
+            or (license == "CC0-1.0" and not str(parent_proof["source"]).startswith("https://"))
+            or parent_hash == digest or parent_hash in blocked_hashes
+            or parent_hash != original["sha256"] or parent_hash != parent_proof["sourceSha256"]
+            or parent_hash != report["sourceSha256"]
+            or (row.get("sourceSha256") and parent_hash != row["sourceSha256"])
+            or original["gitBlobSha1"] != hashlib.sha1(("blob %d\0" % len(parent_data)).encode() + parent_data).hexdigest()):
+        raise ValueError("REFINED_PRIVATE_PARENT_RIGHTS_OR_HASH_MISMATCH")
+    # 기존 실제 GLB 검사와 내장 데이터 조건을 재실행한다.
+    if len(data) < 20 or struct.unpack_from("<4sII", data) != (b"glTF", 2, len(data)):
+        raise ValueError("REFINED_PRIVATE_GLB_HEADER_INVALID")
+    model = Glb(data)
+    if (len(model.j.get("buffers", [])) != 1 or any("uri" in v for v in model.j["buffers"])
+            or any("uri" in v or "bufferView" not in v for v in model.j.get("images", []))):
+        raise ValueError("REFINED_PRIVATE_EXTERNAL_DATA_FORBIDDEN")
+    actual = inspect(str(p))
+    if actual["fail"] or not actual["tris"] or actual["tris"] != proof["triangles"]:
+        raise ValueError("REFINED_PRIVATE_GEOMETRY_REJECTED")
+    attempts = [a for a in report["attempts"] if a.get("candidateSha256") == digest]
+    if len(attempts) != 1 or report["decision"] != "NUMERIC_CANDIDATE_ONLY":
+        raise ValueError("REFINED_PRIVATE_NUMERIC_SELECTION_MISSING")
+    attempt = attempts[0]
+    if [v["view"] for v in attempt["views"]] != "front,side,back,left,frontLeft,frontRight,backLeft,backRight,top,highFront,highBack,lowFront".split(","):
+        raise ValueError("REFINED_PRIVATE_NUMERIC_ANGLES_INVALID")
+    score = quality_result(attempt["views"])
+    if (not score["eligible"] or any(attempt.get(k) != v for k, v in score.items())
+            or any(proof["visualComparison"].get(k) != score[k] for k in ("meanGain", "worstGain", "minSilhouetteIoU"))):
+        raise ValueError("REFINED_PRIVATE_NUMERIC_REJECTED")
+    if review([str(p) + ".review", "--check-approved"]) != 0:
+        raise ValueError("MODEL_REFINEMENT_VISUAL_FIT_REVIEW_REQUIRED")
+    # 기존 승인 파일과 동일한 실제 바이트도 중복으로 간주한다(구형 등록표에 해시 없는 경우 포함).
+    for src in (game / "assets").glob("*/*"):
+        if src.is_file() and hold not in src.resolve().parents and src.suffix.lower() in (".glb", ".fbx") and hashlib.sha256(src.read_bytes()).hexdigest() == digest:
+            raise ValueError("REFINED_PRIVATE_DUPLICATE_SOURCE")
+    print("MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS; REGISTRATION=UNVERIFIED; NATIVE_QA=UNVERIFIED")
+
+if "--refined-private-check" in sys.argv:
+    if len(sys.argv) != 4 or sys.argv[2] != "--refined-private-check":
+        sys.exit("사용: register_asset.py <게임폴더> --refined-private-check <후보.glb>")
+    try:
+        check_refined_private(sys.argv[1], sys.argv[3])
+    except (OSError, ValueError, KeyError, TypeError, IndexError, struct.error, ImportError, RuntimeError) as exc:
+        sys.exit("MODEL_REFINEMENT_PRIVATE_PREFLIGHT=REJECTED: " + str(exc))
+    sys.exit(0)
+
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 dry = "--dry-run" in sys.argv
 root = args[0] if args else "roblox-games/mare-essentia"
