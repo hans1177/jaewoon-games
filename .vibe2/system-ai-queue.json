@@ -159020,7 +159020,7 @@
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -159062,12 +159062,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46246534483:1",
+      "reservedAt": "2026-11-29T09:23:36.669Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-verification-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -159564,14 +159564,15 @@
         "system-ai-applied-answer-sha256:2d1d1f5d5bd7ef660f0ecba1f661dafd211a526ad8f3442163cdc73f93b148d7",
         "repair-strategy-fingerprint:151acaa56e5f95ec3b778fc243d392eab1a75e2a273245564cac0b5ccb6ce034",
         "failed-strategy-fingerprint:151acaa56e5f95ec3b778fc243d392eab1a75e2a273245564cac0b5ccb6ce034",
-        "model-output-sha256:e13f1d40dfbc4c5699749cd0fdea017aedfea4ce92572293359c0231ee1f98be"
+        "model-output-sha256:e13f1d40dfbc4c5699749cd0fdea017aedfea4ce92572293359c0231ee1f98be",
+        "system-ai-handoff-to-reservation:system-ai:46246534483:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 1890,
+      "impactScore": 302,
       "impactComponents": {
         "severity": 2,
-        "blockedTaskCount": 41,
-        "recurrenceCount": 41,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 0,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -159579,7 +159580,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-11-29T08:52:05.075Z"
+      "updatedAt": "2026-11-29T09:23:36.669Z"
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
@@ -159871,7 +159872,7 @@
     },
     {
       "id": "marketing-seed-roblox-survival-horror-es-doors-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -159913,12 +159914,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46246534483:1",
+      "reservedAt": "2026-11-29T09:23:36.669Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -160103,7 +160104,8 @@
         "system-ai-handoff-to-reservation:system-ai:46188801101:1",
         "actions-run:46188801101",
         "system-ai-handoff-to-reservation:system-ai:46244966833:1",
-        "actions-run:46244966833"
+        "actions-run:46244966833",
+        "system-ai-handoff-to-reservation:system-ai:46246534483:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1834,
@@ -160118,7 +160120,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-11-29T09:15:38.593Z"
+      "updatedAt": "2026-11-29T09:23:36.669Z"
     },
     {
       "id": "marketing-star-frontier-pre-release-v1",
