@@ -22111,6 +22111,10 @@ end)()
 			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen
 			and not player.PlayerGui:FindFirstChild("StoryScene", true)
 	end
+	-- 말하는 중에 큰 창(main)이 열리면 바로 닫는다 (바이브 엔진 ui 검사: Main×CompanionChatter 100% 겹침)
+	main:GetPropertyChangedSignal("Visible"):Connect(function()
+		if main.Visible and root.Visible then hide() end
+	end)
 	task.spawn(function()
 		local nextAt = os.clock() + 40
 		local lastPort = nil

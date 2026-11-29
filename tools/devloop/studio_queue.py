@@ -22,6 +22,7 @@
   studio_queue.py --cleanup
   (v4) studio_queue.py --ref X --auto                 # 바뀐 파일로 스크립트 고르기(studio_pick.py · _map.json)
   (v4) studio_queue.py --ref X --script a.json --enqueue   # 우편함에 넣기만(바로 안 돌림)
+  (v6) studio_queue.py --ref <합친커밋> --base <합친커밋>^ --auto   # 합친 뒤 자동 확인(merge_train --studio)
   (v4) studio_queue.py --drain                        # 우편함을 가지(ref)별로 한 판씩 묶어 돌림 → 내 요청끼리 줄을 다투지 않음
 종료 코드: 0 성공 · 1 실패/판정 실패 · 2 사용법
 """
@@ -50,7 +51,7 @@ def args_of(argv):
     i = 0
     while i < len(argv):
         k = argv[i]
-        if k in ("--script", "--ref", "--game", "--out", "--pr", "--tries"):
+        if k in ("--script", "--ref", "--game", "--out", "--pr", "--tries", "--base"):
             v = argv[i + 1]
             if k == "--script":
                 a["script"].append(v)
@@ -277,7 +278,8 @@ def main(argv):
     if a.get("auto") and a["ref"]:
         sys.path.insert(0, HERE)
         import studio_pick
-        base = "origin/main"
+        # 합쳐진 커밋을 볼 때는 --base <커밋>^ 로 "그 묶음이 바꾼 것"만 고른다(v6, merge_train --studio)
+        base = a.get("base") or "origin/main"
         a["script"] += [p for p in studio_pick.pick(base, resolve(a["ref"]), a["game"]) if p not in a["script"]]
         print("자동 선택:", a["script"])
     if a.get("enqueue"):
