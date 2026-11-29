@@ -202,3 +202,15 @@ test('대형 농지는 실제 농장 수량으로 고랑과 작물 슬롯만 갱
   assert.ok(game.includes('sceneCtl.refreshFarmland(sim)'));
   assert.ok(game.includes('math.floor(math.sqrt(math.max(0, bld.farm or 0)))'));
 });
+
+// 기존 부두 안전벽과 외형 단계는 유지하고 두 하역 구역의 화물만 개별 증감한다.
+test('부두 화물은 기존 경제와 모바일 상한으로 개별 슬롯을 갱신한다', () => {
+  for (const [name, slots, tier] of [['refreshHarborCargo', 'cargoSlots', 'growth'], ['refreshQuayCargo', 'quayCargo', 'dockGrowth']]) {
+    const start = scene.indexOf('info.' + name + ' = function(nextSim)');
+    const end = scene.indexOf('info.' + name + '(info.sim)', start);
+    assert.ok(start >= 0 && end > start, name);
+    const region = scene.slice(start, end);
+    for (const token of ['nextGrowth.tier ~= ' + tier + '.tier', 'nextSim and nextSim.buildings', 'barrelCount < 6', 'model:Destroy()', slots, 'PortWeatherInput']) assert.ok(region.includes(token), token);
+    assert.ok(game.includes('sceneCtl.' + name + '(sim)'));
+  }
+});
