@@ -180,7 +180,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:46212619760:19e57fc36efbe4ecc273f45f12dd5c0db690d74a"
+    "mare-essentia": "studio:46212679289:07809542a2d1bb5ec5d19d9d1f84565a73497629"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -275,13 +275,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 1건. 첫 오류: BackgroundImage is not a valid member of Frame \"SelectedFrame\"",
+      "text": "콘솔 오류 1건. 첫 오류: [MareEssentia] 모델 초기 로드 19개, 실패 0개, 대기 1091개, 필수 요청 종료 18/18, 경과 3.87초 [Game] call State true false 먼저 나라를 선택하세요 [QA] OK NewGame ottoman [QA] OK FEATURE Quest.Accept q_willow_field -> 퀘스트 수락: 강변의 버드나무",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1795806445759,
-      "seen": 2,
-      "resolvedAt": 1794462200681
+      "lastAt": 1795917786042,
+      "seen": 3
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -332,5 +331,5 @@
     "mare-essentia:weapons"
   ],
   "lastDispatchAt": 1795917122147,
-  "lastDecisionAt": 1795917122147
+  "lastDecisionAt": 1795917786043
 }
