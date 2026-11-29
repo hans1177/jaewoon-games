@@ -1454,5 +1454,25 @@ do
 	check("연습전 승리 판정", S.Quest.progress(st, Q.intro_card_2) == 1)
 end
 
+-- 추가 입문 의뢰: 실제 서버 상태 및 거래 기록을 사용한다.
+do
+	local st = S.State.new("england", 1700)
+	local Q = D.Quests.ById
+	local H = Registry.handlers
+	st.quests.done.intro_tavern_2 = true
+	st.quests.done.intro_yard_2 = true
+	st.quests.done.intro_bank_1 = true
+	check("장비 의뢰 수락", H.Accept(st, { questId = "intro_gear_1" }) == true)
+	check("미장착 진행 없음", S.Quest.progress(st, Q.intro_gear_1) == 0)
+	st.gear.equipped = { "test" }
+	check("장비 착용 판정", S.Quest.progress(st, Q.intro_gear_1) == 1)
+	check("개장 의뢰 수락", H.Accept(st, { questId = "intro_refit_1" }) == true)
+	check("기본 선박 미완료", S.Quest.progress(st, Q.intro_refit_1) == 0)
+	st.ship.plating = 1
+	check("선체 보강 판정", S.Quest.progress(st, Q.intro_refit_1) == 1)
+	check("인출 의뢰 수락", H.Accept(st, { questId = "intro_bank_2" }) == true)
+	check("예금 잔액만으로 인출 완료 금지", S.Quest.progress(st, Q.intro_bank_2) == 0)
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end
