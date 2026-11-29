@@ -1,19 +1,19 @@
 {
-  "runId": "46211070882",
+  "runId": "46226002952",
   "kind": "studio",
   "portBatch": null,
-  "sourceRevision": "81694d0fcb8a75e33ee5909c04e53ece9268cfb0",
+  "sourceRevision": "844786febdb489be1358758efcabfe12ea385d9f",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-46211070882",
+    "name": "studio-frames-46226002952",
     "retentionDays": 1,
-    "runId": "46211070882"
+    "runId": "46226002952"
   },
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 11,
-    "completedSteps": 11,
+    "plannedSteps": 6,
+    "completedSteps": 6,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -45,84 +45,49 @@
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "poselab_stage",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "poselab_stage-0.jpg"
+      ]
     },
     {
       "step": 4,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 6,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 7,
       "type": "capture",
-      "name": "nextstep_top",
+      "name": "poselab_probe",
       "status": "PASS",
       "screenshots": [
-        "nextstep_top-0.jpg"
-      ]
-    },
-    {
-      "step": 8,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 9,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "capture",
-      "name": "nextstep_top_b",
-      "status": "PASS",
-      "screenshots": [
-        "nextstep_top_b-0.jpg"
+        "poselab_probe-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "nextstep_top-0.jpg",
-      "sha256": "0205fd4ec916ee4a06ee5b9a1edaf7b33bcdcf3548f33859a02470b3ea28f9c1",
+      "name": "poselab_probe-0.jpg",
+      "sha256": "1a14e9a5e658a6851f154dc4b3a68e3eb1abd9363ae01b5a1f7735b61014f1f9",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46211070882"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46226002952"
     },
     {
-      "name": "nextstep_top_b-0.jpg",
-      "sha256": "a1ec694389d858cf8e02d591a02e6412145e096da225bfd2b1c675e0f7c7d56d",
+      "name": "poselab_stage-0.jpg",
+      "sha256": "49f12e727b06e3074b2ea4fe28e942cb107ed86b056a519e6fb4dbd3c3f7d2f1",
       "comparison": "NO_BASELINE",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46211070882"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46226002952"
     }
   ],
   "screenshotFrameAudit": {
@@ -130,15 +95,15 @@
     "invalid": 0,
     "images": [
       {
-        "name": "nextstep_top-0.jpg",
-        "bytes": 251110,
+        "name": "poselab_probe-0.jpg",
+        "bytes": 72296,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "nextstep_top_b-0.jpg",
-        "bytes": 251459,
+        "name": "poselab_stage-0.jpg",
+        "bytes": 71579,
         "width": 1311,
         "height": 475,
         "status": "PASS"
@@ -147,5 +112,5 @@
     "meaning": "Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review"
   },
   "comparisonMeaning": "SHA256 byte equality only; not visual quality evidence",
-  "previousRunId": "46207967045"
+  "previousRunId": "46221370220"
 }
