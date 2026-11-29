@@ -37,7 +37,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local c=nil for _,d in ipairs(pg:GetDescendants()) do if d.Name=='NextStepChip' then c=d end end local vp=workspace.CurrentCamera.ViewportSize if not c then return 'NEXTSTEP none vp='..tostring(vp) end return string.format('NEXTSTEP vis=%s pos=%.0f,%.0f size=%.0fx%.0f vp=%.0fx%.0f', tostring(c.Visible), c.AbsolutePosition.X, c.AbsolutePosition.Y, c.AbsoluteSize.X, c.AbsoluteSize.Y, vp.X, vp.Y)"
+  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local c=nil for _,d in ipairs(pg:GetDescendants()) do if d.Name=='NextStepChip' then c=d end end local vp=workspace.CurrentCamera.ViewportSize if not c then return 'NEXTSTEP none vp='..tostring(vp) end return string.format('NEXTSTEP vis=%s why=%s pos=%.0f,%.0f size=%.0fx%.0f vp=%.0fx%.0f', tostring(c.Visible), tostring(c:GetAttribute('HiddenReason')), c.AbsolutePosition.X, c.AbsolutePosition.Y, c.AbsoluteSize.X, c.AbsoluteSize.Y, vp.X, vp.Y)"
  },
  {
   "type": "capture",
@@ -50,7 +50,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local c=nil for _,d in ipairs(pg:GetDescendants()) do if d.Name=='NextStepChip' then c=d end end local vp=workspace.CurrentCamera.ViewportSize if not c then return 'NEXTSTEP none vp='..tostring(vp) end return string.format('NEXTSTEP vis=%s pos=%.0f,%.0f size=%.0fx%.0f vp=%.0fx%.0f', tostring(c.Visible), c.AbsolutePosition.X, c.AbsolutePosition.Y, c.AbsoluteSize.X, c.AbsoluteSize.Y, vp.X, vp.Y)"
+  "code": "local pg=game:GetService('Players').LocalPlayer.PlayerGui local c=nil for _,d in ipairs(pg:GetDescendants()) do if d.Name=='NextStepChip' then c=d end end local vp=workspace.CurrentCamera.ViewportSize if not c then return 'NEXTSTEP none vp='..tostring(vp) end return string.format('NEXTSTEP vis=%s why=%s pos=%.0f,%.0f size=%.0fx%.0f vp=%.0fx%.0f', tostring(c.Visible), tostring(c:GetAttribute('HiddenReason')), c.AbsolutePosition.X, c.AbsolutePosition.Y, c.AbsoluteSize.X, c.AbsoluteSize.Y, vp.X, vp.Y)"
  },
  {
   "type": "capture",
