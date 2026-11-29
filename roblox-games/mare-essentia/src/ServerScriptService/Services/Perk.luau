@@ -401,7 +401,23 @@ return function(D, S)
 	end
 
 	-- 동료를 직책에 가장 잘 맞게 한 번에 앉힌다: 맞는 직책 자리를 먼저 채우고, 남은 동료는 빈 자리에 앉힌다.
-	function handlers.AutoStations(state)
+	function handlers.AutoStations(state, p)
+		local mode = p and p.mode or "battle"
+		if mode ~= "battle" and mode ~= "trade" and mode ~= "explore" then
+			return false, "알 수 없는 배치 목적이에요"
+		end
+		-- 같은 추천 직책 후보끼리만 비교한다. 점수는 선택용이며 실제 효과나 저장 규칙은 변경하지 않는다.
+		local function priority(id)
+			local perk = Sp.CompanionById[id].perk
+			local affinity = Sp.affinityMult(affinityOf(state, id))
+			if mode == "trade" then
+				return (perk.sellBonus or 0) * affinity, (perk.speedMult or 0) * affinity, (perk.healMult or 0) * affinity
+			elseif mode == "explore" then
+				return (perk.discoverBonus or 0) * #(perk.discoverFields or {}) * affinity, (perk.coinMult or 0) * #(perk.coinFields or {}) * affinity, (perk.speedMult or 0) * affinity
+			end
+			local duty = dutyInfo(state, id)
+			return duty and duty.rate or 0, 0, 0
+		end
 		if #state.companions == 0 then
 			return false, "함께하는 동료가 없어요"
 		end
@@ -410,13 +426,17 @@ return function(D, S)
 			local want = Sp.CompanionStation[id]
 			if want then
 				local incumbent = newSeat[want]
-				local duty = dutyInfo(state, id)
-				local other = incumbent and dutyInfo(state, incumbent)
-				-- 같은 직책: 실제 해전 효과 우선, 동률이면 친밀도, 다시 동률이면 기존 적합 배치 유지.
-				local better = not incumbent or (duty and other and duty.rate > other.rate)
-				if incumbent and duty and other and duty.rate == other.rate then
-					local a, b = affinityOf(state, id), affinityOf(state, incumbent)
-					better = a > b or (a == b and state.stations[want] == id)
+				local better = not incumbent
+				if incumbent then
+					local a, b, d = priority(id)
+					local x, y, z = priority(incumbent)
+					if a ~= x then better = a > x
+					elseif b ~= y then better = b > y
+					elseif d ~= z then better = d > z
+					else
+						local af, bf = affinityOf(state, id), affinityOf(state, incumbent)
+						better = af > bf or (af == bf and state.stations[want] == id)
+					end
 				end
 				if better then newSeat[want] = id end
 			end
@@ -499,12 +519,12 @@ return function(D, S)
 		return totals
 	end
 
-	local function stationPreview(state, id, station)
+	local function stationPreview(state, id, station, mode)
 		local trial = table.clone(state)
 		trial.stations = table.clone(state.stations)
 		local ok
 		if id == nil and station == nil then
-			ok = handlers.AutoStations(trial)
+			ok = handlers.AutoStations(trial, { mode = mode })
 		else
 			ok = handlers.Station(trial, { companionId = id, station = station })
 		end
