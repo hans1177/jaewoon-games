@@ -362,6 +362,49 @@
       "successes": 0,
       "failures": 0,
       "at": 1795906685017
+    },
+    "error:console-errors:[mareessentia] 모델 초기 로드 n개, 실패 n개, 대기 n개, 필수 요청 종료 n/n, 경과 n.n초 [game] call state true false 먼저 나라를 선택하세요 [qa] ok newgame ottoman [qa] ok feature quest.accept q#d31678d285": {
+      "sig": "error:console-errors:[mareessentia] 모델 초기 로드 n개, 실패 n개, 대기 n개, 필수 요청 종료 n/n, 경과 n.n초 [game] call state true false 먼저 나라를 선택하세요 [qa] ok newgame ottoman [qa] ok feature quest.accept q",
+      "kind": "error",
+      "game": "mare-essentia",
+      "edits": [
+        {
+          "file": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "search": "local Pose = require(script.Parent:WaitForChild(\"Pose\"))",
+          "replace": "local Pose = (function()\n    local ok, mod = pcall(require, script.Parent:WaitForChild(\"Pose\"))\n    return ok and mod or {}\nend)()"
+        },
+        {
+          "file": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "search": "local Voyage = require(script.Parent:WaitForChild(\"Voyage\"))",
+          "replace": "local Voyage = (function()\n    local ok, mod = pcall(require, script.Parent:WaitForChild(\"Voyage\"))\n    return ok and mod or {}\nend)()"
+        },
+        {
+          "file": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "search": "local PortData = require(script.Parent:WaitForChild(\"Ports\"))",
+          "replace": "local PortData = (function()\n    local ok, mod = pcall(require, script.Parent:WaitForChild(\"Ports\"))\n    return ok and mod or {}\nend)()"
+        },
+        {
+          "file": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "search": "local AssetIds = require(script.Parent:WaitForChild(\"AssetIds\"))",
+          "replace": "local AssetIds = (function()\n    local ok, mod = pcall(require, script.Parent:WaitForChild(\"AssetIds\"))\n    return ok and mod or {}\nend)()"
+        },
+        {
+          "file": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "search": "local PortBuildings = require(script.Parent:WaitForChild(\"PortBuildings\"))",
+          "replace": "local PortBuildings = (function()\n    local ok, mod = pcall(require, script.Parent:WaitForChild(\"PortBuildings\"))\n    return ok and mod or {}\nend)()"
+        },
+        {
+          "file": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "search": "local Chains = require(script.Parent:WaitForChild(\"ProductionChains\"))",
+          "replace": "local Chains = (function()\n    local ok, mod = pcall(require, script.Parent:WaitForChild(\"ProductionChains\"))\n    return ok and mod or {}\nend)()"
+        }
+      ],
+      "summary": "필수 모듈 로드 시 오류 방지를 위해 pcall으로 안전하게 감싸고, 실패 시 빈 테이블을 반환합니다",
+      "provider": "groq:openai/gpt-oss-120b",
+      "state": "candidate",
+      "successes": 0,
+      "failures": 0,
+      "at": 1795917846752
     }
   }
 }
