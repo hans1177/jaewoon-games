@@ -8897,6 +8897,14 @@ function FieldScene.start(opts)
 			return
 		end
 		local now = os.clock()
+		-- [처음부터 연타 금지 · 2026-11-29 오너: "지상전투 연타 처음부터 가능하면 안 되는데"] 기본 공격은
+		-- 재사용 0이라 마구 누르면 숙련 1단부터 기관총처럼 나갔다. 숙련 단계에 따라 최소 간격을 둔다
+		-- (1단 0.6초 → 10단 0.26초). 너무 빨리 누른 입력은 무시한다. 피해·경험치 규칙은 그대로.
+		if moveId == "rush" then
+			local rushGap = math.max(0.26, 0.6 - (math.clamp(pl.masteryRank or 1, 1, 10) - 1) * 0.038)
+			if now - (pl.lastRushAt or -100) < rushGap then return end
+			pl.lastRushAt = now
+		end
 		local ok, mult, mv = AC.tryMove(pl, moveId, now)
 		if not ok then
 			if mv and pl.stamina < mv.stamina then

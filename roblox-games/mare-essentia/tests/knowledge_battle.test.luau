@@ -363,7 +363,7 @@ do
 	check("함대전: 레벨이 모자라면 거부", okBlock == false)
 	local okS = Registry.handlers.WarStart(stW, { id = "blockade" }, ctx)
 	check("함대전: 시작하면 첫 파도 해전이 열린다", okS == true and stW.war ~= nil and stW.war.wave == 1 and stW.pendingBattle ~= nil)
-	check("함대전: 화면 정보에 진행이 보인다", S.View.build(stW, ctx).war ~= nil and #S.View.build(stW, ctx).wars == 9)
+	check("함대전: 화면 정보에 진행이 보인다", S.View.build(stW, ctx).war ~= nil and #S.View.build(stW, ctx).wars == 10)
 	for wave = 1, 3 do
 		stW.pendingBattle.winner = "a"
 		stW.pendingBattle.reason = "sunk"
@@ -386,6 +386,38 @@ do
 	check("함대전: 한 파도라도 지면 작전 실패", stL.war == nil)
 	local again = Registry.handlers.WarStart(stW, { id = "blockade" }, ctx)
 	check("함대전: 완수 직후엔 같은 의뢰를 바로 못 받는다", again == false)
+end
+
+-- 독립 보물선 회수 작전: 마지막 적의 나포만 완료로 인정한다.
+do
+	local blocked = S.State.new("england", 1700)
+	blocked.careers.battle.level = 7
+	check("보물선: 아바나 외 항구 출격 차단", not Registry.handlers.WarStart(blocked, { id = "treasure_convoy" }, ctx) and blocked.war == nil)
+	for _, reason in { "boarded", "surrender", "sunk" } do
+		local st = S.State.new("england", 1700)
+		st.portId = "havana"
+		st.careers.battle.level = 7
+		check("보물선: 독립 작전 출격 " .. reason, Registry.handlers.WarStart(st, { id = "treasure_convoy" }, ctx))
+		for wave = 1, 3 do
+			local pb = st.pendingBattle
+			pb.winner, pb.reason = "a", if wave == 3 then reason else "sunk"
+			pb.hull, pb.crew = st.ship.hull, st.ship.crew
+			local before = st.coins
+			local baseReward = if reason ~= "sunk" and wave == 3 then math.floor(pb.reward.coins * 1.5) else pb.reward.coins
+			local ok, msg = Registry.handlers.ResolveBattle(st, {}, ctx)
+			check("보물선: 정산 " .. reason .. "/" .. wave, ok)
+			if wave < 3 then
+				check("보물선: 호위함 돌파 " .. reason .. "/" .. wave, st.war and st.war.next and Registry.handlers.WarNext(st, {}, ctx))
+			else
+				local captured = reason ~= "sunk"
+				local clears = st.stats.warClears or {}
+				check("보물선: 나포에만 작전 보상 " .. reason, st.war == nil and st.coins - before == baseReward + (if captured then 2200 else 0))
+				check("보물선: 독립 완료 기록 " .. reason, (clears.treasure_convoy or 0) == (if captured then 1 else 0) and (clears.new_world or 0) == 0)
+				check("보물선: 결과 메시지 " .. reason, string.find(msg, if captured then "은 보물 회수 완료" else "작전 보상 없음", 1, true) ~= nil)
+				check("보물선: 중복 정산 차단 " .. reason, not Registry.handlers.ResolveBattle(st, {}, ctx))
+			end
+		end
+	end
 end
 
 -- 해역별 함대전: 그 해역 항구에서만 받고, 완수 기록이 해상 연속 퀘스트로 이어진다
@@ -1077,8 +1109,8 @@ do
 	local Q = D.Quests.ById
 	local siteById = {}
 	for _, site in D.Sites.Sites do siteById[site.id] = site end
-	local valid = #D.Quests.Chapters == 4
-	for n = 2, 4 do
+	local valid = #D.Quests.Chapters == 8
+	for n = 2, 8 do
 		for _, suffix in { "1", "2", "3", "4", "5a", "5b" } do
 			local q = Q["ch" .. tostring(n) .. "_" .. suffix]
 			valid = valid and q ~= nil and q.problem ~= nil and q.cause ~= nil and q.result ~= nil and q.speaker ~= nil and q.line ~= nil
@@ -1102,7 +1134,7 @@ do
 			st.quests.done[id] = nil
 		end
 	end
-	check("제2~4장 실제 상품·항구·탐험지·카드 참조", valid)
+	check("제2~8장 실제 상품·항구·탐험지·카드 참조", valid)
 	local st = S.State.new("england", 1700)
 	st.quests.done.pr_england_4 = true
 	st.quests.done.ch2_2 = true
@@ -1125,6 +1157,14 @@ do
 	sb.quests.done.ch4_4 = true
 	sb.stats.storyChoices = { ch4_treaty = "permit" }
 	check("장 결말은 선택한 분기만 해금", S.Quest.visible(sb, Q.ch4_5b) and not S.Quest.visible(sb, Q.ch4_5a))
+	-- [제5~8장] 이야기 전용 함대전이 실제 작전표에 있고, 앞 장 결말에서 다음 장이 이어진다.
+	for _, pair in { { "ch5_3", "war_ch5" }, { "ch6_3", "war_ch6" }, { "ch7_3", "war_ch7" }, { "ch8_2", "war_ch8a" }, { "ch8_3", "war_ch8b" } } do
+		check("제5~8장 함대전 연결 " .. pair[1], Q[pair[1]] and Q[pair[1]].warId == pair[2])
+	end
+	for n, prev in { [5] = "ch4", [6] = "ch5", [7] = "ch6", [8] = "ch7" } do
+		local first = Q["ch" .. n .. "_1"]
+		check("장 연결 " .. prev .. "→ch" .. n, first and table.find(first.afterAny, prev .. "_5a") ~= nil and table.find(first.afterAny, prev .. "_5b") ~= nil)
+	end
 end
 
 -- 모든 지상·해상·교역·연구·서막·허가증 의뢰는 실제 카드에 연결된다.
@@ -1251,14 +1291,14 @@ do
 		visit(quest.id)
 	end
 	check("전체 퀘스트 선행·후속 그래프: " .. table.concat(bad, ","), #bad == 0)
-	for n = 1, 4 do
+	for n = 1, 8 do
 		local prefix = "ch" .. tostring(n)
 		local list = Q.Followups[prefix .. "_4"] or {}
 		check(prefix .. " 두 결말 보존", #list == 2 and table.find(list, prefix .. "_5a") ~= nil and table.find(list, prefix .. "_5b") ~= nil)
 		for _, suffix in { "_5a", "_5b" } do
 			local id = prefix .. suffix
 			check(id .. " 장 완료 식별", Q.ChapterEnd[id] == true)
-			check(id .. " 다음 장 연결", if n < 4 then table.find(Q.Followups[id] or {}, "ch" .. tostring(n + 1) .. "_1") ~= nil else Q.Followups[id] == nil)
+			check(id .. " 다음 장 연결", if n < 8 then table.find(Q.Followups[id] or {}, "ch" .. tostring(n + 1) .. "_1") ~= nil else Q.Followups[id] == nil)
 		end
 	end
 end
@@ -1278,7 +1318,7 @@ do
 			end
 		end
 	end
-	check("네 장 파도 인장 복선·결말 연결", linked)
+	check("여덟 장 파도 인장 복선·결말 연결", linked)
 end
 
 -- 일반 출격은 서버가 함종과 능력치를 정하고 기존 사략선 호출을 보존한다.
@@ -1294,6 +1334,88 @@ do
 	local day = st.day
 	check("미등록 함종 차단", not Registry.handlers.Hunt(st, { kind = "unknown" }, ctx) and st.day == day and st.pendingBattle == nil)
 	check("기존 사략선 유지", Registry.handlers.Hunt(st, {}, ctx) and st.lastBattle.enemyKind == nil and st.lastBattle.sim.foe.speed == 7)
+end
+
+-- 밀수선 나포는 서버가 확정한 백병/항복 승리에서만 성공한다.
+do
+	for _, reason in { "boarded", "surrender", "sunk" } do
+		local st = S.State.new("england", 1700)
+		local ok = Registry.handlers.Hunt(st, { kind = "smuggler" }, ctx)
+		check("밀수선 나포 목표 시작 " .. reason, ok and st.lastBattle.capture == "pending")
+		local pb = st.pendingBattle
+		-- 정산 분기 단위 검사: 서버가 이미 판정한 전투 결과를 주입한다.
+		pb.winner, pb.reason = "a", reason
+		local resolved, msg = Registry.handlers.ResolveBattle(st, {}, ctx)
+		local captured = reason ~= "sunk"
+		check("밀수선 나포 결과 " .. reason, resolved and st.lastBattle.capture == (if captured then "captured" else "failed"))
+		check("밀수선 나포 안내 " .. reason, string.find(msg, if captured then "나포 성공" else "나포 실패", 1, true) ~= nil)
+		check("밀수선 중복 정산 차단 " .. reason, not Registry.handlers.ResolveBattle(st, {}, ctx))
+	end
+	local st = S.State.new("england", 1700)
+	Registry.handlers.Hunt(st, { kind = "smuggler" }, ctx)
+	local sim = st.pendingBattle.sim
+	local ok = Registry.handlers.NavalResult(st, { winner = "a", reason = "boarded", elapsed = 600, meHull = sim.me.hull, foeHull = 0, meCrew = sim.me.crew, foeCrew = sim.foe.crew })
+	check("침몰 보고의 임의 나포 사유 거부", ok and st.pendingBattle.reason == "sunk")
+end
+
+-- 상선 호위: 실제 보호 대상 내구는 서버가 동일 시간 규칙으로 계산한다.
+do
+	check("상선 호위: 보호 시간 규칙", D.Combat.escortHull(0) == 120 and D.Combat.escortHull(10) == 112 and D.Combat.escortHull(150) == 0)
+	for _, elapsed in { 60, 160 } do
+		local st = S.State.new("england", 1700)
+		check("상선 호위: 출격 " .. elapsed, Registry.handlers.Hunt(st, { kind = "escort" }, ctx))
+		local sim = st.pendingBattle.sim
+		check("상선 호위: 상선 별도 내구", st.lastBattle.escort.hull == 120 and D.Ships.Ships[st.lastBattle.escort.shipId] ~= nil)
+		local ok = Registry.handlers.NavalResult(st, { winner = "a", elapsed = elapsed, meHull = sim.me.hull, foeHull = 0, meCrew = sim.me.crew, foeCrew = sim.foe.crew, escortHull = 120 })
+		check("상선 호위: 서버 계산 " .. elapsed, ok and st.pendingBattle.escort.hull == D.Combat.escortHull(elapsed))
+		local wins = st.stats.battlesWon
+		Registry.handlers.ResolveBattle(st, {}, ctx)
+		local survived = elapsed < 150
+		check("상선 호위: 보호 성공 조건 " .. elapsed, st.lastBattle.escort.status == (if survived then "saved" else "failed") and st.stats.battlesWon == wins + (if survived then 1 else 0))
+		check("상선 호위: 재정산 차단 " .. elapsed, not Registry.handlers.ResolveBattle(st, {}, ctx))
+	end
+end
+
+-- 해안 요새는 기존 서버 전투에서 포격만 허용한다.
+do
+	for _, board in { false, true } do
+		local st = S.State.new("england", 1700)
+		check("요새 포격 출격", Registry.handlers.Hunt(st, { kind = "fort" }, ctx))
+		local sim = st.pendingBattle.sim
+		check("요새 고정 포대", st.lastBattle.enemyKind == "fort" and sim.foe.speed == 0 and st.pendingBattle.fort)
+		local report = { winner = "a", elapsed = 600, meHull = sim.me.hull, foeHull = 0, meCrew = sim.me.crew, foeCrew = sim.foe.crew }
+		if board then report.board = { seed = 123, meCrew = sim.me.crew, foeCrew = sim.foe.crew } end
+		local ok = Registry.handlers.NavalResult(st, report)
+		check("요새 백병전 차단 및 포격 허용", ok == not board)
+		if not board then
+			local resolved, msg = Registry.handlers.ResolveBattle(st, {}, ctx)
+			check("요새 파괴 정산", resolved and string.find(msg, "포대 파괴 완료", 1, true) ~= nil)
+			check("요새 중복 정산 차단", not Registry.handlers.ResolveBattle(st, {}, ctx))
+		else
+			check("요새 자동전투 백병전 없음", st.pendingBattle.reason ~= "boarded" and st.pendingBattle.reason ~= "surrender")
+		end
+	end
+end
+
+-- 신화 보스 체력 단계와 개별 패턴, 시작 최대 체력은 기존 서버 데이터에서 읽는다.
+do
+	local B = D.Bosses
+	check("해상 보스 단계 경계", B.phase(1) == 1 and B.phase(0.71) == 1 and B.phase(0.7) == 2 and B.phase(0.4) == 3 and B.phase(0.15) == 4)
+	for _, boss in B.Bosses do
+		local patterns = B.Patterns[boss.id]
+		local unique = {}
+		local valid = patterns ~= nil and #patterns == 4
+		for _, p in patterns or {} do
+			valid = valid and not unique[p.name] and p.radius > 0 and p.interval >= 1.8
+			unique[p.name] = true
+		end
+		check("해상 보스 고유 단계 패턴 " .. boss.id, valid)
+		local st = S.State.new("england", 1700)
+		st.careers.battle.level = 10
+		if #boss.portIds > 0 then st.portId = boss.portIds[1] else st.seaBoss = boss.id end
+		local ok = Registry.handlers.ChallengeBoss(st, { bossId = boss.id, sea = #boss.portIds == 0 }, ctx)
+		check("해상 보스 최대 체력 및 식별자 " .. boss.id, ok and st.lastBattle.bossId == boss.id and st.pendingBattle.sim.foe.hull == boss.hull and st.pendingBattle.sim.foe.maxHull == boss.hull)
+	end
 end
 
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))

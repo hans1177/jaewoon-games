@@ -1730,7 +1730,8 @@ test('마을 7개 시설은 승인된 건축물과 업종별 실물 구조로 �
  assert.match(facilities,/signatureAsset = if localArchitecture then nil/);
  assert.match(facilities,/signature:SetAttribute\("FacilityIdentity", f.tab\)/);
  assert.match(facilities,/local body = \(signature and signature:FindFirstChildWhichIsA\("BasePart", true\)\)/);
- assert.match(facilities,/or house\(folder, f.pos, f.w \* grow, f.d \* grow, visualFloors, style, rng, tone\)/);
+ assert.match(facilities,/or house\(facilityParent, f.pos, f.w \* grow, f.d \* grow, visualFloors, style, rng, tone\)/);
+ assert.match(facilities,/for _, node in nodes do node.Parent = folder end/);
  assert.match(facilities,/style.kit == "eastasia"/);
  assert.match(facilities,/localArchitecture/);
  for(const [group,asset] of [
@@ -1771,7 +1772,7 @@ test('마을 7개 시설은 실제 건설 수량·번영도·항구 발전도에
   assert.ok(facilities.includes(threshold),'실제 수량 증축 경계 '+threshold);
  }
  assert.match(facilities,/local facilityTier = math\.min\(sceneLevel, builtTier\)/);
- assert.match(facilities,/if info\.sim and \(tonumber\(info\.sim\.prosperity\) or 100\) < 90 then/);
+ assert.match(facilities,/if nextSim and \(tonumber\(nextSim\.prosperity\) or 100\) < 90 then/);
  assert.match(facilities,/facilityTier = math\.min\(facilityTier, 4\)/);
  assert.match(facilities,/local lv = facilityTier/);
  assert.match(facilities,/local visualFloors = math\.min\(3, f\.floors/);
@@ -1779,7 +1780,8 @@ test('마을 7개 시설은 실제 건설 수량·번영도·항구 발전도에
  assert.match(facilities,/body:SetAttribute\("FacilityEconomyKind", f\.economy\)/);
  assert.match(facilities,/body:SetAttribute\("FacilityEconomicCount", count or 0\)/);
  assert.match(facilities,/body:SetAttribute\("BuildAuthority", "VISUAL_ONLY"\)/);
- assert.match(client,/bld\.tavern or 0/);
+ assert.doesNotMatch(client,/math\.floor\(math\.sqrt\(math\.max\(0, bld\.tavern or 0\)\)\)/);
+ assert.match(client,/sceneCtl\.refreshFacilities\(sim\)/);
  assert.match(client,/if \(tonumber\(sim and sim\.prosperity\) or 100\) >= 90 then "P1" else "P0"/);
  assert.match(facilities,/prompt\(folder, Vector3\.new\(f\.pos\.X, 3, doorZ\), f\.name, "들어가기", f\.tab, onFacility\)/);
  assert.doesNotMatch(facilities,/Instance\.new\("(?:Part|MeshPart|WedgePart)"\)/);
@@ -1811,7 +1813,7 @@ test('경제 시설 증축 연출은 발전 시에만 실행되고 재입항과 
  assert.match(region,/while builder\.Parent and not folder\.Parent/);
  assert.match(region,/if builder\.Parent then builder:Destroy\(\) end/);
  assert.match(region,/if scaffold\.Parent then scaffold:Destroy\(\) end/);
- assert.match(region,/if info\.sim and info\.sim\.buildings then lastFacilityGrowth\[info\.portId\] = currentFacilityGrowth end/);
+ assert.match(region,/if nextSim and nextSim\.buildings then lastFacilityGrowth\[info\.portId\] = currentFacilityGrowth end/);
  assert.match(region,/folder:SetAttribute\("FacilityUpgradesThisVisit", facilityUpgradeAnimations\)/);
  assert.match(region,/folder:SetAttribute\("FacilityUpgradeMode", "ECONOMY_VISUAL_ONLY"\)/);
  assert.match(region,/if f\.key == "bank" then\s+if facilityTier >= 3 then/);
@@ -2412,7 +2414,7 @@ test('주민 귀가 안전과 시설 업무 종료 시각을 함께 검증한다
 test('항구는 실제 거주민과 시설 근무표를 따르고 추가 소품 없이 원본 풀·관목을 재사용한다',()=>{
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
  for(const token of [
-  'math.floor(math.max(0, tonumber(info.sim.residents) or 0) / 12), 0, 4',
+  'math.floor(math.max(0, tonumber(nextSim.residents) or 0) / 12), 0, 4',
   'w.districtJob = job',
   'w.shiftStart = (if job == "farmer" then 5 elseif job == "merchant" then 7 else 6)',
   'w.shiftEnd = (if job == "farmer" then 18 elseif job == "merchant" then 20 else 21)',
@@ -2422,7 +2424,7 @@ test('항구는 실제 거주민과 시설 근무표를 따르고 추가 소품 
   '"Terrain", "Bush_Small", 3.6',
   '"Terrain", "Grass_Small", 2.5'
  ]) assert.ok(scene.includes(token),'도시 생활 검증 누락: '+token);
- assert.ok(!scene.includes('local plazaResidents = if info.sim then math.clamp(math.floor((info.sim.residents or 6) / 12), 1, 4)'),
+ assert.ok(!scene.includes('local plazaResidents = if info.sim then math.clamp(math.floor((info.sim.residents or 6) / 12), 1, 4)') && !scene.includes('local plazaResidents = if nextSim then math.clamp(math.floor((nextSim.residents or 6) / 12), 1, 4)'),
   '거주민 0명에도 주민을 강제로 배치하면 안 된다');
  const woodland=scene.match(/woodland = \{ \{ "Terrain", "tree-oak"[\s\S]*?\} \},/);
  assert.ok(woodland,'미개발 구획 기존 녹지 팔레트');

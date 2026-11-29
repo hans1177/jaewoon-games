@@ -92,3 +92,113 @@ test('경제 주민 수 증감은 기존 항구에서 해당 슬롯만 갱신한
   assert.ok(scene.includes('for _, walker in candidates or walkers do'));
   assert.ok(scene.includes('controls.refreshEconomyResidents = info.refreshEconomyResidents'));
 });
+
+// 기존 랜드마크 건축 해금은 유지하며 소유 표시만 부분 갱신한다.
+test('랜드마크 소유 변경은 기존 시설을 유지하고 해당 깃발만 갱신한다', () => {
+  assert.ok(!game.includes('table.concat(builtIds'));
+  assert.ok(game.includes('sceneCtl.refreshLandmarkOwnership(owned)'));
+  assert.ok(scene.includes('info.refreshLandmarkOwnership(info.builtLandmarks)'));
+  assert.ok(scene.includes('local ownedFlags = {}'));
+  assert.ok(scene.includes('owned[id] == true or (id == "academy" and owned.hall == true)'));
+  assert.ok(scene.includes('ownedFlags[id] = nil'));
+  assert.ok(scene.includes('existing:Destroy(); changed = true'));
+  assert.ok(scene.includes('flag.Name = "LandmarkOwnedFlag_" .. id'));
+  assert.ok(scene.includes('folder:GetAttribute("PortNationFlagColor")'));
+  assert.ok(scene.includes('lvl >= lm.minLevel and year >= (lm.since or 0) and (not lm.tech or adopted[lm.tech])'));
+});
+
+// 기존 인구 표본 규칙 및 동선 검사는 유지하며 골목과 광장의 슬롯을 증감한다.
+test('골목·광장 주민 표본은 같은 장면에서 인구에 따라 개별 갱신한다', () => {
+  assert.ok(scene.includes('math.clamp(math.floor(nextSim.residents / 6), 0, 14)'));
+  assert.ok(scene.includes('math.clamp(math.floor(math.max(0, tonumber(nextSim.residents) or 0) / 12), 0, 4)'));
+  for (const name of ['Street', 'Plaza']) {
+    assert.ok(scene.includes('info.refresh' + name + 'Residents(info.sim)'));
+    assert.ok(game.includes('sceneCtl.refresh' + name + 'Residents(sim)'));
+    assert.ok(scene.includes('Port' + name + 'ResidentCount'));
+  }
+  assert.ok(scene.includes('streetSlots[i] = nil'));
+  assert.ok(scene.includes('plazaSlots[i] = nil'));
+  assert.ok(scene.includes('info.auditResidents(added)'));
+  assert.ok(scene.includes('if sparring then return end'));
+  // 다른 고용·왕궁 인력의 실제 인원 제한이 아직 전체 장면에 묶여 있으므로 인구 키는 유지한다.
+  assert.ok(game.includes('math.floor(sim.residents / 4)'));
+});
+
+// 실제 항만 고용과 거주민에 맞춰 기존 부두 하역 인력만 증감한다.
+test('부두 하역 인력은 기존 고용·인구·모바일 제한을 따라 개별 갱신한다', () => {
+  const from = scene.indexOf('info.refreshHarborPorters = function(nextSim)');
+  const to = scene.indexOf('-- 낚시: 부두', from);
+  assert.ok(from >= 0 && to > from);
+  const porters = scene.slice(from, to);
+  for (const token of [
+    'PortBuildings.harborVisual(lvl, nextSim and nextSim.buildings).porters',
+    '(nextSim.jobs.laborer or 0) <= 0 then porters = 0',
+    'math.floor(nextSim.residents / 5)',
+    'if touchJobs then porters = math.min(porters, 2) end',
+    'porterSlots[i] = nil',
+    'table.remove(walkers, index)',
+    'info.auditResidents({ entry })',
+    'holdProp(fig, "Cargo", pick({ "box-open", "barrel", "bag" }), 2.2)',
+    'PortHarborPorterCount',
+    'info.refreshHarborPorters(info.sim)'
+  ]) assert.ok(porters.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshHarborPorters(sim)'));
+});
+
+// 직업별 기존 출퇴근 배정과 고용 상한은 보존하고 실제 슬롯만 교체한다.
+test('출퇴근 주민은 최신 고용에 따라 해당 직업 슬롯만 갱신한다', () => {
+  const from = scene.indexOf('info.refreshScheduledResidents = function(nextSim)');
+  const to = scene.indexOf('-- [지역 물류]', from);
+  assert.ok(from >= 0 && to > from);
+  const roster = scene.slice(from, to);
+  for (const token of [
+    'local employment = nextSim and nextSim.jobs',
+    'remainingJobs[candidate.job] -= 1',
+    'local livingCount = math.min(residents, dayJobCount,',
+    'math.min(6, 1 + lvl + math.floor(residents / 24))',
+    'math.min(12, 2 + lvl * 2 + math.floor(residents / 16))',
+    'entry.job ~= wanted[i].job',
+    'scheduledPeople[i] = nil',
+    'partner.socialPartner, partner.socialLead = nil, nil',
+    'info.auditResidents({ this })',
+    'PortScheduledResidentCount',
+    'info.refreshScheduledResidents(info.sim)'
+  ]) assert.ok(roster.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshScheduledResidents(sim)'));
+});
+
+// 기존 전문 직업 및 궁정 인력 슬롯의 개별 갱신 연결을 유지한다.
+test('specialist and royal resident refresh uses existing scene and route audit', () => {
+  for (const name of ['Specialist', 'Royal']) {
+    assert.ok(scene.includes('info.refresh' + name + 'Residents = function(nextSim)'));
+    assert.ok(scene.includes('info.refresh' + name + 'Residents(info.sim)'));
+    assert.ok(game.includes('sceneCtl.refresh' + name + 'Residents(sim)'));
+  }
+  assert.ok(scene.includes('specialistSlots[id] = nil'));
+  assert.ok(scene.includes('royalSlots[id] = nil'));
+  assert.ok(scene.includes('PortBuildings.royalPopulation(nextSim and nextSim.residents, nextSim and nextSim.prosperity, palaceTier)'));
+  assert.ok(scene.includes('then 6 else 12'));
+  assert.ok(scene.includes('info.auditResidents({ entry })'));
+});
+
+// 완공 시설의 기존 단계 계산 및 개별 교체를 유지한다.
+test('방문 시설은 해당 건물만 교체하고 출입구와 다른 장면을 유지한다', () => {
+  const from = scene.indexOf('info.refreshFacilities = function(nextSim)');
+  const to = scene.indexOf('-- 조선소:', from);
+  assert.ok(from >= 0 && to > from);
+  const region = scene.slice(from, to);
+  for (const token of ['old.tier == facilityTier', 'old.body:SetAttribute("FacilityEconomicCount", count or 0)', 'for _, node in old.nodes do node:Destroy() end', 'for _, node in nodes do node.Parent = folder end', 'entryPrompt.CFrame = CFrame.new(f.pos.X, 3, doorZ)', 'keeper:PivotTo(pivot + Vector3.new', 'info.auditResidents(addedWorkers)', 'info.refreshFacilities(info.sim)']) assert.ok(region.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshFacilities(sim)'));
+  assert.ok(!game.includes('math.floor(math.sqrt(math.max(0, bld.tavern or 0)))'));
+});
+
+// 대형 농지의 기존 작물/고랑만 부분 갱신하고 농장 전체 지형은 유지한다.
+test('대형 농지는 실제 농장 수량으로 고랑과 작물 슬롯만 갱신한다', () => {
+  const from = scene.indexOf('info.refreshFarmland = function(nextSim)');
+  const to = scene.indexOf('-- 상업구역', from);
+  assert.ok(from >= 0 && to > from);
+  const farm = scene.slice(from, to);
+  for (const token of ['nextSim.buildings.farm or 0', 'rural.maxCropRowsTouch else rural.maxCropRowsDesktop', 'plot.rows[rz] = nil', 'entry.furrow.CFrame += delta', 'model:PivotTo(model:GetPivot() + delta)', '(cropCounts[asset] or 0) < 6', 'info.refreshFarmland(info.sim)']) assert.ok(farm.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshFarmland(sim)'));
+  assert.ok(game.includes('math.floor(math.sqrt(math.max(0, bld.farm or 0)))'));
+});
