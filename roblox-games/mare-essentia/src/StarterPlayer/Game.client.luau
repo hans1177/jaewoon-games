@@ -14187,7 +14187,7 @@ do
 			local pieceColumns = math.clamp(math.floor((boxWidth - 30) / 64), 1, 5)
 			local pieceRows = math.ceil(#pieces / pieceColumns)
 			local controlsY = 190 + pieceRows * 68 + 4
-			local cargoHeight = math.max(stageHeight, controlsY + 50)
+			local cargoHeight = math.max(stageHeight, controlsY + 100)
 			stage.Size = UDim2.new(1, -6, 0, cargoHeight)
 			scroll.CanvasSize = UDim2.fromOffset(0, cargoHeight)
 			local chosen, placed, rotated = 1, {}, {}
@@ -14337,9 +14337,14 @@ do
 			hint.Text = tostring(revealSec) .. "초 동안 순서를 기억하고, 같은 순서로 상품을 눌러!"
 			local seq = pend.sequence or {}
 			local goods = pend.goods or {}
+			local memoryColumns = math.clamp(math.floor((boxWidth - 30) / 76), 1, 5)
+			local memoryRows = math.ceil(#goods / memoryColumns)
+			local memoryHeight = math.max(stageHeight, 104 + memoryRows * 94 + 54)
+			stage.Size = UDim2.new(1, -6, 0, memoryHeight)
+			scroll.CanvasSize = UDim2.fromOffset(0, memoryHeight)
 			local preview = Instance.new("Frame")
 			preview.Position = UDim2.fromOffset(0, 40)
-			preview.Size = UDim2.new(1, 0, 0, 96)
+			preview.Size = UDim2.new(1, 0, 0, memoryRows * 94)
 			preview.BackgroundTransparency = 1
 			preview.Parent = stage
 			local function goodTile(parent, good, x, y, w, ht)
@@ -14355,17 +14360,19 @@ do
 			end
 			for i, id in seq do
 				local good = goods[id]
-				goodTile(preview, good, (i - 1) / 5, 0, 0.2, 60)
-				local label = mkLabel(preview, good.name, 12, INK, true)
-				label.Position = UDim2.new((i - 1) / 5, 0, 0, 60)
-				label.Size = UDim2.new(0.2, 0, 0, 35)
+				local x = ((i - 1) % memoryColumns) / memoryColumns
+				local y = math.floor((i - 1) / memoryColumns) * 94
+				goodTile(preview, good, x, y, 1 / memoryColumns, 46)
+				local label = mkLabel(preview, tostring(i) .. ". " .. good.name, 15, INK, true)
+				label.Position = UDim2.new(x, 2, 0, y + 46)
+				label.Size = UDim2.new(1 / memoryColumns, -4, 0, 44)
 				label.AutomaticSize = Enum.AutomaticSize.None
 				label.TextWrapped = true
 				label.TextXAlignment = Enum.TextXAlignment.Center
 			end
 			local cover = mkLabel(stage, "상품이 가려졌어", 20, INK, true)
 			cover.Position = preview.Position
-			cover.Size = preview.Size
+			cover.Size = UDim2.new(1, 0, 0, 28)
 			cover.AutomaticSize = Enum.AutomaticSize.None
 			cover.TextXAlignment = Enum.TextXAlignment.Center
 			cover.BackgroundColor3 = PAPER
@@ -14373,12 +14380,12 @@ do
 			cover.Visible = false
 			local picks, used, buttons = {}, {}, {}
 			local progress = mkLabel(stage, "0 / 5", 16, INK, true)
-			progress.Position = UDim2.fromOffset(0, 140)
+			progress.Position = UDim2.fromOffset(0, 70)
 			progress.Size = UDim2.new(1, 0, 0, 25)
 			progress.AutomaticSize = Enum.AutomaticSize.None
 			progress.Visible = false
 			for i, good in goods do
-				local b = mkButton(stage, good.name, COLORS.gold, UDim2.new(0.2, -4, 0, 96), function()
+				local b = mkButton(stage, good.name, COLORS.gold, UDim2.new(1 / memoryColumns, -4, 0, 90), function()
 					if finished or not cover.Visible or used[i] then return end
 					used[i] = true; table.insert(picks, i)
 					buttons[i].Text = tostring(#picks) .. ". " .. good.name
@@ -14386,11 +14393,11 @@ do
 					progress.Text = tostring(#picks) .. " / 5"
 					if #picks == 5 then finish({ sequence = picks }) end
 				end, true)
-				b.Position = UDim2.new((i - 1) / 5, 2, 0, 170)
-				b.TextSize = 13
+				b.Position = UDim2.new(((i - 1) % memoryColumns) / memoryColumns, 2, 0, 104 + math.floor((i - 1) / memoryColumns) * 94)
+				b.TextSize = 15
 				b.TextYAlignment = Enum.TextYAlignment.Bottom
 				b.Visible = false
-				goodTile(b, good, 0, 4, 1, 52)
+				goodTile(b, good, 0, 4, 1, 42)
 				buttons[i] = b
 			end
 			task.delay(revealSec, function()
@@ -14429,9 +14436,9 @@ do
 			local sample = coin(stage, "real", 64)
 			sample.Position = UDim2.new(0.5, -32, 0, 4)
 			sample.Active = false
-			local cap = mkLabel(stage, "정품 견본", 12, INK, true)
+			local cap = mkLabel(stage, "정품 견본", 16, INK, true)
 			cap.Position = UDim2.new(0, 0, 0, 70)
-			cap.Size = UDim2.new(1, 0, 0, 16)
+			cap.Size = UDim2.new(1, 0, 0, 24)
 			cap.AutomaticSize = Enum.AutomaticSize.None
 			cap.TextXAlignment = Enum.TextXAlignment.Center
 			local row = Instance.new("Frame")
@@ -14472,14 +14479,20 @@ do
 		elseif pend.game == "quiz" then
 			-- 산지 퀴즈: 정답이면 10% (백과 카드와 연결)
 			hint.Text = "맞히면 상인이 '물건 좀 아시네' 하며 깎아 줘. 백과에서 산지를 미리 봐 두면 쉬워."
-			local q = mkLabel(stage, tostring(pend.question or ""), 18, INK, true)
-			q.Position = UDim2.fromOffset(0, 10)
-			q.Size = UDim2.new(1, 0, 0, 50)
+			local quizColumns = if boxWidth < 360 then 1 else 2
+			local quizRows = math.ceil(#(pend.options or {}) / quizColumns)
+			local quizHeight = math.max(stageHeight, 104 + quizRows * 60 + 54)
+			stage.Size = UDim2.new(1, -6, 0, quizHeight)
+			scroll.CanvasSize = UDim2.fromOffset(0, quizHeight)
+			local q = mkLabel(stage, tostring(pend.question or ""), 19, INK, true)
+			q.Position = UDim2.fromOffset(0, 24)
+			q.Size = UDim2.new(1, 0, 0, 76)
 			q.AutomaticSize = Enum.AutomaticSize.None
 			q.TextWrapped = true
 			for i, name in pend.options or {} do
-				local b = mkButton(stage, string.format("%d. %s", i, name), COLORS.blue, UDim2.new(0.5, -6, 0, 52), function() finish({ pick = i }) end, true)
-				b.Position = UDim2.new(if i % 2 == 1 then 0 else 0.5, if i % 2 == 1 then 0 else 6, 0, 70 + math.floor((i - 1) / 2) * 60)
+				local b = mkButton(stage, string.format("%d. %s", i, name), COLORS.blue, UDim2.new(1 / quizColumns, -6, 0, 54), function() finish({ pick = i }) end, true)
+				b.Position = UDim2.new(((i - 1) % quizColumns) / quizColumns, 3, 0, 104 + math.floor((i - 1) / quizColumns) * 60)
+				b.TextSize = 17
 			end
 		end
 		if not reduced then
