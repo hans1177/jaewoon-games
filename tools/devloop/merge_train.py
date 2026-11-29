@@ -44,7 +44,9 @@ def main(argv):
     repo = arg(argv, "--repo", "hans1177/jaewoon-games")
     names = arg(argv, "--checks", "gates,qa,discover-and-verify").split(",")
     deadline = time.time() + int(arg(argv, "--minutes", "120")) * 60
-    prs = [int(a) for a in argv if a.isdigit()]
+    # 깃발 다음 값(--minutes 110 등)은 묶음 번호로 세지 않는다
+    flagged = {i + 1 for i, a in enumerate(argv) if a.startswith("--")}
+    prs = [int(a) for i, a in enumerate(argv) if a.isdigit() and i not in flagged]
     if not prs:
         print(__doc__)
         return 2

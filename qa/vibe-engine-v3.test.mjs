@@ -44,6 +44,8 @@ test('개발 호출 등록표: 처리기 한 곳 + 기능 옆 등록, HudOnly �
 test('순서대로 합치기·새 실패만·주민 미리 돌리기·문서', () => {
   const mt = fs.readFileSync('tools/devloop/merge_train.py', 'utf8');
   assert.match(mt, /update-branch/);
+  assert.match(mt, /flagged = \{i \+ 1 for i, a in enumerate\(argv\) if a\.startswith\("--"\)\}/);
+  assert.match(fs.readFileSync('roblox-games/mare-essentia/tests/run.sh', 'utf8'), /Shared\/DevChecks\.luau/);
   assert.match(mt, /"merge_method": "squash"/);
   assert.ok(fs.existsSync('qa/KNOWN_FAILURES.txt'));
   assert.match(fs.readFileSync('tools/devloop/qa_new_failures.py', 'utf8'), /새 실패/);
