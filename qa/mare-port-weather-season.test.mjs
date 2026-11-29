@@ -69,3 +69,17 @@ test('완공 축하 기간 변경은 승인된 깃발만 갱신한다', () => {
   assert.match(scene, /info\.refreshCelebration\(info\.celebrate\)/);
   assert.match(game, /sceneCtl\.refreshCelebration\(H\.buildCelebrate\)/);
 });
+
+// 기존 랜드마크 건축 해금은 유지하며 소유 표시만 부분 갱신한다.
+test('랜드마크 소유 변경은 기존 시설을 유지하고 해당 깃발만 갱신한다', () => {
+  assert.ok(!game.includes('table.concat(builtIds'));
+  assert.ok(game.includes('sceneCtl.refreshLandmarkOwnership(owned)'));
+  assert.ok(scene.includes('info.refreshLandmarkOwnership(info.builtLandmarks)'));
+  assert.ok(scene.includes('local ownedFlags = {}'));
+  assert.ok(scene.includes('owned[id] == true or (id == "academy" and owned.hall == true)'));
+  assert.ok(scene.includes('ownedFlags[id] = nil'));
+  assert.ok(scene.includes('existing:Destroy(); changed = true'));
+  assert.ok(scene.includes('flag.Name = "LandmarkOwnedFlag_" .. id'));
+  assert.ok(scene.includes('folder:GetAttribute("PortNationFlagColor")'));
+  assert.ok(scene.includes('lvl >= lm.minLevel and year >= (lm.since or 0) and (not lm.tech or adopted[lm.tech])'));
+});
