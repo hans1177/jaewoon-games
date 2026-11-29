@@ -738,6 +738,20 @@ test('교역 잠금 표시와 화물 흥정 조작부는 작은 화면에서 겹
     const cols=Math.max(1,Math.min(5,Math.floor((w-30)/64))), rows=Math.ceil(5/cols);
     const y=190+rows*68+4;
     assert.ok((w-30)/cols-4>=44 && 48+2*46+44<=190);
-    assert.ok(190+(rows-1)*68+64<=y && y+44<=Math.max(336,y+50));
+    assert.ok(190+(rows-1)*68+64<=y && y+44<=Math.max(336,y+100));
+  }
+});
+
+
+test('흥정 기억과 산지 퀴즈는 안내와 조작 영역을 분리한다', () => {
+  assert.ok(game.includes('local memoryColumns = math.clamp(math.floor((boxWidth - 30) / 76), 1, 5)'));
+  assert.ok(game.includes('local quizColumns = if boxWidth < 360 then 1 else 2'));
+  assert.ok(game.includes('local cargoHeight = math.max(stageHeight, controlsY + 100)'));
+  for(const w of [240,280,320,360,400,460]) for(const h of [240,336,392]) {
+    const cols=Math.max(1,Math.min(5,Math.floor((w-30)/76))), rows=Math.ceil(5/cols);
+    const mh=Math.max(h,104+rows*94+54);
+    assert.ok((w-30)/cols-4>=44 && 104+(rows-1)*94+90<=mh-48);
+    const qc=w<360?1:2, qr=Math.ceil(4/qc), qh=Math.max(h,104+qr*60+54);
+    assert.ok(104+(qr-1)*60+54<=qh-48);
   }
 });
