@@ -1068,3 +1068,15 @@ test('시설 거래 판단 정보가 우선 표시되고 기존 서버 행동은
   assert.ok(tech.includes('cost.LayoutOrder = 0') && tech.includes('header.LayoutOrder = 1'));
   assert.ok(tech.includes('call("Research", { techId = selected.id })'));
 });
+
+
+test('항해와 탐험의 준비 상태를 먼저 표시하고 기존 진행 경로를 보존한다', () => {
+  const route = game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
+  for(const key of ['math.max(0, r.supplies - ship.supplies)', 'math.max(0, (r.coal or 0) - (ship.coal or 0))', '보급 준비 완료', 'subtitle = readiness', 'confirmSail(selected)']) assert.ok(route.includes(key),key);
+  const quest = game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
+  for(const key of ['납품 준비 · %d개 부족','math.max(0, q.amount - done)','compact .. "\\n" .. strandText(q)','call("TurnIn", { questId = q.id })']) assert.ok(quest.includes(key),key);
+  const explore = game.split('function RENDERERS.explore()')[1];
+  for(const key of ['local orderedSites = table.clone(view.sites)','if a.left == 0 then 3 elseif a.unlocked then 1 else 2','return siteOrder[a] < siteOrder[b]','for _, site in orderedSites do','이어하기 가능','H.startField(site)']) assert.ok(explore.includes(key),key);
+  const battle = game.split('function RENDERERS.battle()')[1];
+  for(const key of ['view.ship.hull < view.ship.maxHull * 0.5','조선소 정비','openTab("yard")','슬롯 가득 참','call("SetLoadout", { skills = equipped })','call("ChallengeBoss", { bossId = b.id })']) assert.ok(battle.includes(key),key);
+});
