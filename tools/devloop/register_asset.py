@@ -122,6 +122,33 @@ def check_refined_private(game, candidate, target=None):
     if not isinstance(originals, list) or len(originals) != 1:
         raise ValueError("REFINED_PRIVATE_EXACT_PARENT_REQUIRED")
     original = originals[0]
+    # [선박 통합형] 본편 강화 등록은 모바일 최적화 실물 하나만 허용한다.
+    # 기존 일반형과 모바일 원본, 비교용 일반형 후보는 그대로 보존한다.
+    unified_key = None
+    if target is not None and canonical_target and (
+            "-refit-" in p.stem or "cannon" in proof or "plating" in proof):
+        ship, cannon, plating = proof.get("shipBlueprintId"), proof.get("cannon"), proof.get("plating")
+        if (not isinstance(ship, str) or not re.fullmatch(r"[a-z0-9_]+", ship)
+                or type(plating) is not int or (cannon, plating) not in (("basic", 0), ("culverin", 3))
+                or proof.get("variant") != "mobile"
+                or p.stem != f"{ship}-refit-{cannon}-p{plating}-mobile"
+                or original["assetKey"] != f"Naval/{ship}-v5-mobile"):
+            raise ValueError("REFINED_UNIFIED_MOBILE_CANDIDATE_REQUIRED")
+        unified_key = f"Naval/{ship}-refit-{cannon}-p{plating}"
+        if unified_key in registry:
+            raise ValueError("REFINED_UNIFIED_ACTIVE_KEY_ALREADY_EXISTS")
+        # 미장착 장부는 활성 AssetIds 생성 입력과 분리한다. 이미 발급된 키/해시 재등록 금지.
+        pending_path = game / "assets-refined-pending.json"
+        if pending_path.is_symlink():
+            raise ValueError("REFINED_UNIFIED_PENDING_LEDGER_SYMLINK")
+        if pending_path.exists():
+            pending = json.loads(pending_path.read_text(encoding="utf-8"))
+            if (pending.get("gameId") != game.name or str(pending.get("universeId")) != universe
+                    or not isinstance(pending.get("assets"), dict)):
+                raise ValueError("REFINED_UNIFIED_PENDING_LEDGER_INVALID")
+            if unified_key in pending["assets"] or any(
+                    row.get("sourceSha256") == digest for row in pending["assets"].values()):
+                raise ValueError("REFINED_UNIFIED_ALREADY_RECORDED")
     source = original["repositoryPath"]
     parent = repo / source
     row = registry[original["assetKey"]]
@@ -173,6 +200,8 @@ def check_refined_private(game, candidate, target=None):
     for src in (game / "assets").glob("*/*"):
         if src.is_file() and hold not in src.resolve().parents and src.suffix.lower() in (".glb", ".fbx") and hashlib.sha256(src.read_bytes()).hexdigest() == digest:
             raise ValueError("REFINED_PRIVATE_DUPLICATE_SOURCE")
+    if unified_key is not None:
+        print("MODEL_REFINEMENT_UNIFIED_PREFLIGHT=" + unified_key + ":" + digest)
     print("MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS; REGISTRATION=UNVERIFIED; NATIVE_QA=UNVERIFIED")
 
 if "--refined-private-check" in sys.argv:
