@@ -13,6 +13,7 @@ test('작은 소품끼리 40% 넘게 겹치면 옮기거나 뺀다', () => {
 });
 test('주민: 실제 집 앞·직업별 일터·주점·시장 원 위 각자 자리', () => {
   assert.match(scene, /spawnJobs\(folder, info, rng, lvl, walkers, key, houseSpots\)/);
-  assert.match(scene, /table\.insert\(houseSpots, \{ pos = pos, side = side, laneZ = laneNear, laneW = laneWidth \}\)/);
+  assert.match(scene, /entry\.spot = \{ pos = pos, side = side, laneZ = laneNear, laneW = laneWidth \}/);
+  assert.match(scene, /table\.insert\(houseSpots, entry\.spot\)/);
   assert.match(scene, /local angle = \(i \* 2\.399\) % \(2 \* math\.pi\)/);
 });
