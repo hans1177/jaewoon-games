@@ -4473,7 +4473,8 @@ local function sail(portId)
 	end
 	departureEventPhase = false
 	sceneHold = false
-	sceneKey = nil
+	-- 출항이 거절됐으면 현재 항구와 정박 중인 배를 그대로 유지한다.
+	if result and result.ok then sceneKey = nil end
 	audioLock = false
 	sailingNow = false
 	Sfx.play("sfx_bell")
@@ -17916,7 +17917,8 @@ end)
 
 -- 3D 항구 장면: 항구나 배가 바뀔 때만 다시 만든다
 syncScene = function()
-	if not PortScene or not view then return end -- 메뉴·저장 상태는 3D 항구 준비와 무관하게 정상 응답한다.
+	if not PortScene then return end -- 메뉴·저장 상태는 3D 항구 준비와 무관하게 정상 응답한다.
+	if not view then return end
 	if sceneHold or inField then
 		return -- 항해 중·지상 탐험 중에는 항구 장면을 다시 짓거나 캐릭터를 항구로 되돌리지 않는다
 	end
@@ -18029,7 +18031,13 @@ syncScene = function()
 	for _, b in eco.boosts or {} do
 		table.insert(boostIds, b.id or b.name)
 	end
-	local econBucket = tostring(math.floor((eco.index or 100) / 25)) .. "u" .. tostring(math.floor((eco.unemployment or 12) / 5)) .. table.concat(boostIds, "+")
+	-- PortScene의 실제 경제 주민·가판대 배치 기준과 동일하게 비교한다.
+	-- 지표 숫자만 바뀌거나 부흥 사건 순서만 바뀌면 장면을 유지한다.
+	table.sort(boostIds)
+	local econIndex = eco.index or 100
+	local idleCount = math.min(5, math.floor(math.clamp((eco.unemployment or 12) - 8, 0, 24) / 4))
+	local busyCount = math.min(4, math.floor(math.clamp(econIndex - 105, 0, 80) / 20))
+	local econBucket = table.concat({idleCount, busyCount, if econIndex >= 130 then "market" else "-", if (eco.migration or 0) >= 25 then "migration" else "-", table.concat(boostIds, "+")}, ":")
 	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_" .. math.floor(sim.residents / 4) .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. (if construction then "|C" else "") .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|" .. table.concat(crewIds, ",") .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
 	-- [분할 생성 재진입 방지] 기존 키와 같더라도 생성 중에는 최신 상태 확인을 예약한다.
 	-- A→B 생성 중 다시 A로 돌아오면 이전 A의 키만 보고 갱신을 누락하지 않는다.
