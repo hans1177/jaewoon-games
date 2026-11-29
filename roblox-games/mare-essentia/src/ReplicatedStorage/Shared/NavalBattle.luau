@@ -327,12 +327,12 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 		m:Destroy()
 	end
 	if assetGroup then
-		-- 요새는 등록 원본만 사용한다. 로딩 실패를 가짜 배/도형으로 숨기지 않는다.
+		-- 요새와 괴물은 등록 원본만 사용한다. 로딩 실패를 가짜 배/도형으로 숨기지 않는다.
 		local missing = Instance.new("Model")
-		missing.Name = "MissingRegisteredFort"
+		missing.Name = if assetGroup == "Monsters" then "MissingRegisteredCreature" else "MissingRegisteredFort"
 		missing.WorldPivot = CFrame.new(at)
 		missing.Parent = parent
-		parent:SetAttribute("NavalFortAssetMissing", true)
+		parent:SetAttribute(if assetGroup == "Monsters" then "NavalCreatureAssetMissing" else "NavalFortAssetMissing", true)
 		return missing
 	end
 	-- 모델이 없으면 간단한 도형 배
@@ -1092,7 +1092,32 @@ function NavalBattle.play(opts)
 	local enemyDef = not opts.isBoss and opts.enemyShipId and ShipDefs.Ships[opts.enemyShipId]
 	local enemyAsset = if opts.isBoss then "ship-pirate-large" elseif enemyDef then PLAYER_SHIP[opts.enemyShipId] or "ship-medium" else "ship-pirate-medium"
 	local enemyLength = if opts.isBoss then 54 elseif enemyDef then math.clamp(24 + enemyDef.hull * 0.08, 30, 54) else 40
-	local foe = if opts.enemyKind == "fort" then newShip("fortress", 68, Vector3.new(80, 0, -50), math.pi, nil, nil, "Castle") elseif opts.bossId == "ghost_ship" then newShip("ship-ghost", enemyLength, Vector3.new(80, 0, -50), math.pi, nil, "flying_dutchman") else newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
+	local foe
+	do
+		-- 승인 등록된 신화 괴물 원본과 실제 스킨 뼈대가 로딩된 경우만 기존 전투 모델 경로로 연결한다.
+		local id = opts.bossId
+		if opts.isBoss and (id == "kraken" or id == "sea_serpent" or id == "siren") and AssetIds["Monsters/" .. id] then
+			local library = ReplicatedStorage:FindFirstChild("MareAssets")
+			local monsters = library and library:FindFirstChild("Monsters")
+			local source = monsters and monsters:FindFirstChild(id)
+			if source and source:IsA("Model") and source:FindFirstChildWhichIsA("MeshPart", true)
+				and source:FindFirstChildWhichIsA("Bone", true) then
+				local creature = newShip(id, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, nil, "Monsters")
+				if creature.model:FindFirstChildWhichIsA("MeshPart", true) and creature.model:FindFirstChildWhichIsA("Bone", true) then
+					creature.isSeaCreature = true
+					foe = creature
+				else
+					creature.model:Destroy()
+				end
+			end
+		end
+		if not foe then
+			foe = if opts.enemyKind == "fort" then newShip("fortress", 68, Vector3.new(80, 0, -50), math.pi, nil, nil, "Castle") elseif opts.bossId == "ghost_ship" then newShip("ship-ghost", enemyLength, Vector3.new(80, 0, -50), math.pi, nil, "flying_dutchman") else newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
+		end
+		if opts.isBoss then
+			folder:SetAttribute("NavalBossCreatureModel", if foe.isSeaCreature then id else "")
+		end
+	end
 	if opts.escort then
 		opts.escort.ship = newShip(PLAYER_SHIP[opts.escort.shipId] or "ship-medium", 38, me.pos + Vector3.new(-45, 0, 28), 0, nil, opts.escort.shipId)
 	end
@@ -4920,7 +4945,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end
 
 	-- 적 포탄 낙하 경고: 바다 위 붉은 원. 포탄이 떨어질 때 원 밖에 있으면 "회피"로 콤보가 쌓인다.
-	local function warnRing(center, onLand, bossRadius)
+	local function warnRing(center, onLand, bossRadius, decoy)
 		local diameter = if bossRadius then bossRadius * 2 else 26
 		local ring = part(folder, Vector3.new(0.4, diameter, diameter), CFrame.new(ORIGIN + center + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(235, 60, 50), Enum.Material.Neon, Enum.PartType.Cylinder)
 		ring.Transparency = 0.45
@@ -4943,6 +4968,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if finished or not folder.Parent then
 				return
 			end
+			if decoy then return end -- 환영은 피해와 회피 점수를 모두 발생시키지 않는다.
 			local radius = if os.clock() < skillUntil.evade then 11 else 20
 			if bossRadius then radius *= bossRadius / 20 end
 			if onLand then
@@ -5566,6 +5592,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end
 	-- [선체 손상 단계] 갑판 고정 불꽃과 매연이 피해율에 따라 진해지고 회복 시 사라진다.
 	function FX.damage(sh, key, now)
+		if sh.isSeaCreature then return end -- 괴물 몸체에는 선박 화재 부착물을 생성하지 않는다.
 		FX.shipFire(sh, key, sh.hp or 1, now)
 	end
 
@@ -6086,6 +6113,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 		local dip, rollAdd, pitchAdd = -(1 - hp) * 1.6, 0, 0
+		if sh.bossDiveStart and t < sh.bossDiveStart + 0.9 and not sink then
+			local k = math.clamp((t - sh.bossDiveStart) / 0.9, 0, 1)
+			dip -= math.sin(k * math.pi) * 16
+		end
 		if sink then
 			-- [5가지 선체 침몰] 기존 승인 모델의 Pivot만 움직인다. 함종·피격 방향·화재 상태를 반영한다.
 			local k = sink.k
@@ -6103,6 +6134,19 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				dip += (1 - k) * k * 3.5
 			elseif mode == "mast" then
 				rollAdd, pitchAdd = sink.side * k * 1.12, -k * 0.68
+			elseif mode == "kraken" then
+				rollAdd = math.sin(k * math.pi * 4) * (1 - k) * 0.52
+				pitchAdd = -k * 0.42
+				dip += math.sin(k * math.pi) * 5
+			elseif mode == "sea_serpent" then
+				pitchAdd = math.sin(k * math.pi) * 0.85 - k * 0.8
+				rollAdd = math.sin(k * math.pi * 2) * 0.35
+			elseif mode == "siren" then
+				rollAdd = math.sin(k * math.pi * 2) * (1 - k) * 0.22
+				dip += math.sin(k * math.pi) * 3
+			elseif mode == "ghost_ship" then
+				rollAdd, pitchAdd = sink.side * k * 0.24, -k * 0.18
+				dip += k * (1 - k) * 6
 			end
 		end
 		-- [다중 파도·함종별 부력] 서로 다른 파동의 위상과 선박 위치를 사용해 물결을 입체적으로 탄다.
@@ -6151,6 +6195,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end)
 	local function spawnCrew(sh, side, coat, role)
 		if finished or not folder.Parent or not sh.model.Parent then return end
+		if sh.isSeaCreature then return end -- 괴물은 갑판 선원 생성 대상이 아니다.
 		local box, size = sh.model:GetBoundingBox()
 		local deckY = box.Position.Y - size.Y / 2 + size.Y * 0.3
 		local along = size.X >= size.Z
@@ -6494,7 +6539,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if opts.enemyKind ~= "fort" then steerToward(foe, want, dt, 1.1) end
 			local speedScale = if opts.enemyKind and opts.sim and opts.sim.foe then opts.sim.foe.speed / 7 else 1
 			foe.speed = (if dist > preferred then 17 else 11) * speedScale * windFactor(foe.theta)
-			if cardBusy or opts.enemyKind == "fort" then foe.speed = 0 end
+			if cardBusy or opts.enemyKind == "fort" or now < (foe.bossDiveUntil or 0) then foe.speed = 0 end
 			foe.pos += forward(foe.theta) * foe.speed * dt
 			if phase == "board" and not (rt and rt.sunk) then
 				-- 접현: 서로 가까이 붙는다
@@ -6598,7 +6643,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 										rt.hits += 1
 										rtDamage(false, base * acc)
 									end, cannon, function()
-										return not rt.ended and (foe.pos - lead).Magnitude < 26
+										return not rt.ended and os.clock() >= (foe.bossDiveUntil or 0) and os.clock() >= (foe.bossPhaseUntil or 0) and (foe.pos - lead).Magnitude < 26
 									end)
 								else
 									-- [포격 연출] 추가 탄은 적선 앞·뒤·바깥쪽 수면에 엇갈려 떨어진다.
@@ -6631,11 +6676,31 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						if pattern then
 							gui:SetAttribute("NavalBossSkill", pattern.name)
 							popText(pattern.name .. "!", Color3.fromRGB(255, 150, 105))
+							if opts.bossId == "sea_serpent" and attackPhase == 3 then
+								foe.bossDiveStart, foe.bossDiveUntil = now, now + 0.9
+								rt.contact = 0
+								FX.splash(ORIGIN + foe.pos, foe.fx, 1.1)
+							elseif opts.bossId == "siren" and attackPhase == 3 then
+								local cross = Vector3.new(-math.sin(me.theta), 0, math.cos(me.theta))
+								for _, side in { -1, 1 } do
+									local illusion = ringC + cross * (pattern.radius * 2.2 * side)
+									warnRing(illusion, nil, pattern.radius, true)
+									FX.smoke(ORIGIN + illusion, 1, 1.4, false)
+								end
+							elseif opts.bossId == "ghost_ship" and attackPhase == 2 then
+								foe.bossPhaseUntil = now + 0.9
+								rt.contact = 0
+							end
 						end
 						local foeBase = opts.sim.foe.cannons * 1.6 * opts.sim.foe.cannonMult * (0.85 + 0.3 * math.random()) * Combat.SIM.volley
 						warnRing(ringC, function(hit)
 							if rt.ended then
 								return
+							end
+							if pattern and opts.bossId == "sea_serpent" and attackPhase == 3 then
+								local opposite = me.pos - (foe.pos - me.pos)
+								foe.pos = Vector3.new(math.clamp(opposite.X, -350, 350), 0, math.clamp(opposite.Z, -350, 350))
+								FX.splash(ORIGIN + foe.pos, foe.fx, 1.1)
 							end
 							if hit then
 								shake = 1.6
@@ -6660,7 +6725,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						shoot(foe.pos, ringC, nil)
 					end
 					-- 맞닿아 있으면 접현, 너무 오래 끌면 서로 물러난다
-					if d < 30 then
+					if d < 30 and now >= (foe.bossDiveUntil or 0) and now >= (foe.bossPhaseUntil or 0) then
 						rt.contact += dt
 					else
 						rt.contact = math.max(0, rt.contact - dt)
@@ -6913,12 +6978,22 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						local mode = modes[seed % #modes + 1]
 						if mode == "mast" and not sunk.dismasted then mode = "bow" end
 						if mode == "fire" and (sunk.hp or 1) > 0.45 then mode = "stern" end
-						FX.sink = { mode = mode, side = sunk.lastHitSide or 1,
+						-- 신화 보스 격파: 기존 모델의 연출만 분기한다. 판정과 정산은 변경하지 않는다.
+						local myth = loser == "foe" and opts.isBoss and (opts.bossId == "kraken"
+							or opts.bossId == "sea_serpent" or opts.bossId == "siren" or opts.bossId == "ghost_ship")
+						if myth then mode = opts.bossId end
+						FX.sink = { mode = mode, side = sunk.lastHitSide or 1, myth = myth,
 							duration = if sunk.length >= 48 then 6.6 elseif sunk.length >= 38 then 5.2 else 3.9,
 							nextSplash = now + 0.4, nextSound = now + 0.9,
 							nextSmoke = now + 0.18, lastSplash = false }
 						sinkStart = now
-						Sfx.play("sfx_naval_sink", 0.64 + math.min(sunk.length / 200, 0.2), if sunk.length > 45 then 0.77 else 0.95, "sfx_splash")
+						if myth then
+							gui:SetAttribute("NavalBossDefeat", mode)
+							shake = math.max(shake, if mode == "kraken" then 2.4 else 1.2)
+							Sfx.play("sfx_waves", 0.65, if mode == "sea_serpent" then 0.82 else 0.95)
+						else
+							Sfx.play("sfx_naval_sink", 0.64 + math.min(sunk.length / 200, 0.2), if sunk.length > 45 then 0.77 else 0.95, "sfx_splash")
+						end
 					end
 					banner.Text = if opts.winner == "a" and opts.enemyKind == "fort" then "요새 포대 파괴!" elseif opts.winner == "a" and opts.isBoss then "신화 보스 격파!" elseif opts.winner == "a" then "승리!" elseif opts.winner == "b" then "패배..." else "물러났다"
 					CH.flash("medic")
@@ -6995,10 +7070,25 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local forwardShip = forward(sunk.theta)
 			local along = if sink.mode == "stern" then -1 else 1
 			local endPos = sunk.pos + forwardShip * sunk.length * 0.25 * along
+			if sink.myth then
+				if sink.mode == "kraken" then
+					local angle = k * math.pi * 4
+					endPos = sunk.pos + Vector3.new(math.cos(angle), 0, math.sin(angle)) * sunk.length * 0.30 * (1 - k)
+				elseif sink.mode == "sea_serpent" then
+					endPos = sunk.pos + forwardShip * sunk.length * (0.4 - k * 0.8)
+				else
+					endPos = sunk.pos
+				end
+			end
 			if now >= sink.nextSplash and k < 0.95 then
 				sink.nextSplash = now + (if MOBILE_VFX then 0.85 else 0.50)
 				FX.splash(ORIGIN + Vector3.new(endPos.X, 0, endPos.Z), sunk.fx,
 					math.clamp(1.1 + k * 1.5 + sunk.length / 90, 1.0, 3.0))
+				if sink.myth then
+					FX.shockRing(ORIGIN + endPos, if sink.mode == "siren" then Color3.fromRGB(153, 220, 220)
+						elseif sink.mode == "ghost_ship" then Color3.fromRGB(135, 195, 231)
+						else Color3.fromRGB(213, 238, 250), 18 + k * 20, 0.8)
+				end
 				-- [침수선] 뱃전 양옆 포말이 함선과 함께 커진다. 새로운 원통·네모 도형은 사용하지 않는다.
 				local beam = Vector3.new(-forwardShip.Z, 0, forwardShip.X)
 				local foamTint = (sunk.fx and sunk.fx.theme and sunk.fx.theme.foam) or Color3.fromRGB(238, 248, 252)
@@ -7012,7 +7102,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							acc = Vector3.new(0, -11, 0) },
 					})
 				end
-				if k > 0.3 and not MOBILE_VFX then
+				if k > 0.3 and not MOBILE_VFX and not sink.myth then
 					FX.splinters(ORIGIN + sunk.pos + Vector3.new(0, 4 - k * 6, 0), 4)
 				end
 			end
@@ -7020,9 +7110,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if now >= sink.nextSmoke and k < 0.93 then
 				sink.nextSmoke = now + (if MOBILE_VFX then 1.05 else 0.65)
 				local mist = (sunk.fx and sunk.fx.theme) or FX_THEMES.europe
+				local mistColor = if sink.myth then (if sink.mode == "kraken" then Color3.fromRGB(45, 65, 83)
+					elseif sink.mode == "siren" then Color3.fromRGB(160, 210, 217)
+					elseif sink.mode == "ghost_ship" then Color3.fromRGB(105, 161, 199)
+					else Color3.fromRGB(195, 224, 235)) else C_DARK
 				FX.burst(ORIGIN + sunk.pos + Vector3.new(0, 7 - k * 7, 0), nil, {
 					-- [침몰 구도] 큰 연기가 선박 전체를 가리지 않도록 연기 입자의 크기와 불투명도를 줄인다.
-					{ tex = "smoke", c0 = C_DARK, c1 = mist.smoke, s0 = 3.8 + k * 2, s1 = 11 + k * 9,
+					{ tex = "smoke", c0 = mistColor, c1 = if sink.myth then mistColor:Lerp(Color3.new(1, 1, 1), 0.25) else mist.smoke, s0 = 3.8 + k * 2, s1 = 11 + k * 9,
 						life = 2.35, v0 = 5, v1 = 11, spread = 48, n = if MOBILE_VFX then 4 else 9,
 						a0 = 0.43, acc = Vector3.new(0, 5, 0), drag = 1.6 },
 				})
@@ -7033,9 +7127,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			if now >= sink.nextSound and k < 0.85 then
 				sink.nextSound = now + (if MOBILE_VFX then 1.45 else 0.9)
-				Sfx.play("sfx_naval_wood", 0.48 + k * 0.2, 0.95 - k * 0.23, "sfx_creak")
-				if not MOBILE_VFX and k > 0.48 then
-					Sfx.play("sfx_rope_release", 0.26, 0.78, "sfx_creak")
+				if sink.myth then
+					Sfx.play("sfx_splash", 0.48, if sink.mode == "kraken" then 0.72 else 1.0)
+				else
+					Sfx.play("sfx_naval_wood", 0.48 + k * 0.2, 0.95 - k * 0.23, "sfx_creak")
+					if not MOBILE_VFX and k > 0.48 then
+						Sfx.play("sfx_rope_release", 0.26, 0.78, "sfx_creak")
+					end
 				end
 			end
 			if k >= 0.93 and not sink.lastSplash then
@@ -7049,7 +7147,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- 손상 연출: 체력이 줄수록 연기, 더 줄면 불길이 오른다
 		for _, side in { { me, meHp, loser == "me" }, { foe, foeHp, loser == "foe" } } do
 			local sh, hp = side[1] :: any, side[2] :: number
-			if not side[3] and hp < 0.5 and not sh.dismasted and not (sh == foe and opts.enemyKind == "fort") then
+			if not side[3] and hp < 0.5 and not sh.dismasted and not (sh == foe and opts.enemyKind == "fort") and not sh.isSeaCreature then
 				dismast(sh)
 				popText(if sh == me then "돛대가 부러졌다!" else "적선의 돛대가 부러졌다!", if sh == me then Color3.fromRGB(255, 130, 110) else Color3.fromRGB(255, 226, 120))
 			end
@@ -7060,6 +7158,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local seaMood = if opts.cardOnly then "card" else (folder:GetAttribute("NavalWeatherMode") or "clear")
 			poseShip(me, now, meSink, seaMood)
 			if opts.enemyKind ~= "fort" then poseShip(foe, now, foeSink, seaMood) end
+			if opts.bossId == "ghost_ship" then
+				local phased = rt ~= nil and not rt.ended and now < (foe.bossPhaseUntil or 0)
+				if foe.bossPhased ~= phased then
+					foe.bossPhased = phased
+					for _, obj in foe.model:GetDescendants() do
+						if obj:IsA("BasePart") then obj.LocalTransparencyModifier = if phased then 0.65 else 0 end
+					end
+				end
+			end
 			if opts.escort then poseShip(opts.escort.ship, now, if opts.escort.hull <= 0 then { k = 1, side = 1 } else nil, seaMood) end
 			updateCrews(now)
 			for _, e in escorts do
@@ -7460,6 +7567,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local retreat = forward(focusShip.theta)
 				local desired = shot - retreat * (if showingSinking then 95 - sinkingTime * 12 else 110)
 					+ Vector3.new(35, if showingSinking then 27 - sinkingTime * 8 else 36, 22)
+				if showingSinking and FX.sink.myth then
+					local arc = math.sin(sinkingTime * math.pi) * (if MOBILE_VFX then 12 else 24)
+					desired += Vector3.new(-retreat.Z, 0, retreat.X) * arc
+				end
 				focus = focus:Lerp(shot, 0.92)
 				camPos = camPos:Lerp(desired, if MOBILE_VFX then 0.78 else 0.91)
 				cameraFov = 66 - (if showingSinking then 7 else 3) * math.clamp((now - endAt) / 1.5, 0, 1)
