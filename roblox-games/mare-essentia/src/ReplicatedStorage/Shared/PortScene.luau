@@ -4482,10 +4482,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local reflow = identity and identity.reflow
 	local villageLayout = identity and identity.layout or nil
 	-- [전 항구 시설 실제 좌표] 고정된 옛 건물 보호 박스를 버리고 새 방문 시설과 광장 위치를 사용한다.
-	local facilityLocations = {}
+	local facilityLocations, facilityFootprints = {}, {}
 	for _, tab in { "trade", "board", "route", "harbor", "market", "tech", "codex" } do
 		local location = folder:GetAttribute("CityFacilityPosition_" .. tab)
-		if typeof(location) == "Vector3" then table.insert(facilityLocations, location) end
+		if typeof(location) == "Vector3" then
+			table.insert(facilityLocations, location)
+			facilityFootprints[location] = Vector2.new(
+				math.max(25, tonumber(folder:GetAttribute("CityFacilityHalfX_" .. tab)) or 0),
+				math.max(25, tonumber(folder:GetAttribute("CityFacilityHalfZ_" .. tab)) or 0))
+		end
 	end
 	local plazaLocation = folder:GetAttribute("CityPortPlazaLocation")
 	local lvl = sceneLevel
@@ -4734,7 +4739,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			-- [방문 건물/중앙 광장] 실제 새 좌표의 충돌 반경을 피한다.
 			if clear then
 				for _, site in facilityLocations do
-					if math.abs(x - site.X) < hx + 25 and math.abs(z - site.Z) < hz + 25 then
+					local footprint = facilityFootprints[site]
+					if math.abs(x - site.X) < hx + footprint.X and math.abs(z - site.Z) < hz + footprint.Y then
 						clear = false
 						break
 					end
@@ -4792,7 +4798,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		-- [새 도시 예약] 방문 시설·광장·왕궁의 실제 배치 좌표와 주거 충돌을 검증한다.
 		halfZ = halfZ or halfX
 		for _, site in facilityLocations do
-			if math.abs(x - site.X) < halfX + 25 and math.abs(z - site.Z) < halfZ + 25 then reserveWhy.last = "facility" return true end
+			local footprint = facilityFootprints[site]
+			if math.abs(x - site.X) < halfX + footprint.X and math.abs(z - site.Z) < halfZ + footprint.Y then reserveWhy.last = "facility" return true end
 		end
 		if typeof(plazaLocation) == "Vector3"
 			and math.abs(x - plazaLocation.X) < halfX + 25
@@ -5838,9 +5845,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				bz1 = math.max(bz1, lot.Z + hz)
 			end
 			for _, at in facilityLocations do
-				bx0 = math.min(bx0, at.X - 24)
-				bz0 = math.min(bz0, at.Z - 24)
-				bz1 = math.max(bz1, at.Z + 24)
+				local footprint = facilityFootprints[at]
+				bx0 = math.min(bx0, at.X - footprint.X)
+				bz0 = math.min(bz0, at.Z - footprint.Y)
+				bz1 = math.max(bz1, at.Z + footprint.Y)
 			end
 			-- 지시서 항구는 집 범위까지 더 줄이고, 그 외 항구는 단계 표 크기. 어느 쪽이든 집·시설은 덮는다.
 			-- 모든 항구: 실제 집·시설 범위 + 32, 단계 표 크기를 넘지 않게. (예전: 일반 항구는 단계 표 크기 고정 → 집 14채에 땅 505×736)
@@ -7421,16 +7429,17 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			local character = if live and Players.LocalPlayer then Players.LocalPlayer.Character else nil
 			local root = character and character:FindFirstChild("HumanoidRootPart")
 			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
-			local changed, deferred = false, 0
+			local changed, deferred, rejected = false, 0, 0
 			for i, spot in extraStalls do
 				local slot = stallSlots[i]
-				local near = live and (not root or (math.abs(root.Position.X - spot.X) < 12
-					and math.abs(root.Position.Z - spot.Z) < 12))
+				local actual = stallSpots[i] or spot
+				local near = live and (not root or (math.abs(root.Position.X - actual.X) < 12
+					and math.abs(root.Position.Z - actual.Z) < 12))
 				if i > stallMax then
 					if slot then
 						if near then deferred += 1
 						else
-							for _, node in slot do node:Destroy() end
+							for _, node in slot.nodes do node:Destroy() end
 							stallSlots[i], stallSpots[i] = nil, nil
 							changed = true
 						end
@@ -7449,14 +7458,43 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 									importedModel(staged, mesh[1], mesh[2], spot + Vector3.new((k - 2.5) * 1.7, 2.5, 0), goodSize(good, 1.8), false, mesh[3])
 								end
 							end
-							-- 모델 준비 중 접근한 경우에도 기존 장면은 변경하지 않는다.
-							if live and (not root.Parent or (math.abs(root.Position.X - spot.X) < 12
-								and math.abs(root.Position.Z - spot.Z) < 12)) then
+							-- 가판대와 진열품을 하나의 실측 외곽으로 취급한다. 고정 필지·시설·길·다른 가판대와 분리한다.
+							local box, size = staged:GetBoundingBox()
+							local hx = math.abs(box.Position.X - spot.X) + (math.abs(box.RightVector.X) * size.X
+								+ math.abs(box.UpVector.X) * size.Y + math.abs(box.LookVector.X) * size.Z) / 2 + 2
+							local hz = math.abs(box.Position.Z - spot.Z) + (math.abs(box.RightVector.Z) * size.X
+								+ math.abs(box.UpVector.Z) * size.Y + math.abs(box.LookVector.Z) * size.Z) / 2 + 2
+							local chosen
+							for _, dx in { 0, 7, -7, 14, -14 } do
+								for _, dz in { 0, 4, -4 } do
+									local at = spot + Vector3.new(dx, 0, dz)
+									local px, pz = math.max(0, math.abs(at.X + 6) - hx), math.max(0, math.abs(at.Z) - hz)
+									local clear = px * px + pz * pz >= CENTRAL_PLAZA_RADIUS * CENTRAL_PLAZA_RADIUS
+										and not reserved(at.X, at.Z, hx, hz) and not nearStreet(at.X, hx * 2)
+										and math.abs(at.Z) - hz >= 4
+									if clear then
+										for j, other in stallSpots do
+											local otherSize = stallSlots[j] and stallSlots[j].footprint
+											if otherSize and math.abs(at.X - other.X) < hx + otherSize.X
+												and math.abs(at.Z - other.Z) < hz + otherSize.Y then clear = false break end
+										end
+									end
+									if clear then chosen = at break end
+									rejected += 1
+								end
+								if chosen then break end
+							end
+							-- 실제 후보가 플레이어 근처이면 기존 갱신 지연을 유지한다.
+							if not chosen then
+								stallSlots[i] = false
+							elseif live and (not root.Parent or (math.abs(root.Position.X - chosen.X) < 12
+								and math.abs(root.Position.Z - chosen.Z) < 12)) then
 								deferred += 1
 							else
+								staged:PivotTo(staged:GetPivot() + chosen - spot)
 								local nodes = staged:GetChildren()
 								for _, node in nodes do node.Parent = folder end
-								stallSlots[i], stallSpots[i] = nodes, spot
+								stallSlots[i], stallSpots[i] = { nodes = nodes, footprint = Vector2.new(hx, hz) }, chosen
 								changed = true
 							end
 						else stallSlots[i] = false end
@@ -7469,6 +7507,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			for _ in stallSpots do visible += 1 end
 			folder:SetAttribute("RoadsideMarketStalls", visible)
 			folder:SetAttribute("RoadsideMarketDeferred", deferred)
+			folder:SetAttribute("RoadsideMarketRejectedCandidates", rejected)
 			if changed then folder:SetAttribute("PortWeatherInput", nil) end
 		end
 		info.refreshMarketStalls(info.sim)
@@ -8852,11 +8891,13 @@ function PortScene.build(info, onFacility)
 	do
 		local facilityRng = seeded(info.portId .. ":facility-block-reposition-v2")
 		local reflow = identity and identity.reflow
+	-- 31스터드 간격은 5단계 교역소·학술관 본체와 부속물의 성장 폭보다 작다.
+	-- 동일한 7개 고정 필지와 항구별 회전/반사를 유지하고 중심 간격을 52로 확보한다.
 	local facilitySites = {
 		Vector3.new(-18, 0, 46), Vector3.new(-18, 0, -46),
-		Vector3.new(-49, 0, 46), Vector3.new(-49, 0, -46),
-		Vector3.new(-80, 0, 46), Vector3.new(-80, 0, -46),
-		Vector3.new(-112, 0, 46),
+		Vector3.new(-70, 0, 46), Vector3.new(-70, 0, -46),
+		Vector3.new(-122, 0, 46), Vector3.new(-122, 0, -46),
+		Vector3.new(-174, 0, 46),
 	}
 	local rotation = if reflow then reflow.facility else facilityRng:NextInteger(1, #facilitySites - 1)
 	local reflection = if reflow then reflow.side elseif facilityRng:NextInteger(0, 1) == 0 then -1 else 1
@@ -8864,6 +8905,10 @@ function PortScene.build(info, onFacility)
 		local site = facilitySites[(index + rotation - 1) % #facilitySites + 1]
 		f.pos = Vector3.new(site.X + facilityRng:NextInteger(-2, 2), 0, site.Z * reflection)
 		folder:SetAttribute("CityFacilityPosition_" .. f.tab, f.pos)
+		-- 발전 단계가 바뀌어도 필지가 이동하지 않도록 최고 성장 외곽을 먼저 예약한다.
+		local maximum = math.max(f.w, f.d) * 1.31 * HOUSE_SCALE * math.max(1.165, 1.32 * (style.sizeMul or 1))
+		folder:SetAttribute("CityFacilityHalfX_" .. f.tab, math.max(25, maximum / 2 + 6))
+		folder:SetAttribute("CityFacilityHalfZ_" .. f.tab, math.max(25, maximum / 2 + 6))
 	end
 	end -- 방문 시설 슬롯 배치 완료, 임시 시드·슬롯 해제
 	folder:SetAttribute("CityFacilityLayoutMode", "WHOLE_PORT_REPOSITION_V2")
@@ -9178,6 +9223,19 @@ function PortScene.build(info, onFacility)
 			local entryPrompt = old and old.prompt
 			local keeper = old and old.keeper
 			local nodes = facilityParent:GetChildren()
+			-- 승인된 실제 시설의 회전 외곽과 6스터드 여유를 주거/지구 예약에 반영한다.
+			local hx, hz = 0, 0
+			for _, piece in facilityParent:GetDescendants() do
+				if piece:IsA("BasePart") and piece.Transparency < 0.95 then
+					local cf, h = piece.CFrame, piece.Size * 0.5
+					hx = math.max(hx, math.abs(cf.Position.X - f.pos.X) + math.abs(cf.RightVector.X) * h.X
+						+ math.abs(cf.UpVector.X) * h.Y + math.abs(cf.LookVector.X) * h.Z)
+					hz = math.max(hz, math.abs(cf.Position.Z - f.pos.Z) + math.abs(cf.RightVector.Z) * h.X
+						+ math.abs(cf.UpVector.Z) * h.Y + math.abs(cf.LookVector.Z) * h.Z)
+				end
+			end
+			folder:SetAttribute("CityFacilityHalfX_" .. f.tab, math.max(folder:GetAttribute("CityFacilityHalfX_" .. f.tab) or 25, hx + 6))
+			folder:SetAttribute("CityFacilityHalfZ_" .. f.tab, math.max(folder:GetAttribute("CityFacilityHalfZ_" .. f.tab) or 25, hz + 6))
 			-- 완성된 외형이 있을 때만 이전 시설을 제거한다. 다른 건물, 항구, 배, 주민은 건드리지 않는다.
 			if old then
 				for _, node in old.nodes do node:Destroy() end
