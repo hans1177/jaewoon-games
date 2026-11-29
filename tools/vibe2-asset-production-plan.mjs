@@ -6391,16 +6391,26 @@ export function buildVibeAssetProductionPlan({
   // [품질 반복] 중앙의 기존 품질 우선 경로에서만 등급별 누적 제작 예산을 제안한다.
   // 생성기 120초/3회 제한, 큐·파일 잠금·실제 검수 권한은 변경하지 않는다.
   const qualityFirst=currentRoadmap?.assetProductionParallelContract?.parallelism?.qualityFirstDevelopment?.qualityBeforeVolume===true;
-  const qualityGrade=clean(task.assetRarity||task.assetGrade||task.assetRequirements?.[0]?.rarity).toUpperCase();
-  const bossAsset=clean(task.assetRole||task.assetRequirements?.[0]?.role).toUpperCase()==='BOSS';
-  const refinementTier=bossAsset||['MYTHIC','MYTHICAL','신화','신화급','BOSS','보스'].includes(qualityGrade)?'MYTHIC_BOSS'
-    :['LEGENDARY','전설','전설급'].includes(qualityGrade)?'LEGENDARY'
-    :['RARE','희귀','희귀급'].includes(qualityGrade)?'RARE':'NORMAL';
+  const requiredQualityAssets=(Array.isArray(task.assetRequirements)?task.assetRequirements:[]).filter(row=>row?.required!==false);
+  const qualityGrades=[task.assetRarity,task.assetGrade,...requiredQualityAssets.map(row=>row?.rarity||row?.grade)].map(value=>clean(value).toUpperCase());
+  const bossAsset=[task.assetRole,...requiredQualityAssets.flatMap(row=>[row?.role,row?.family,row?.subfamily])].some(value=>['BOSS','보스'].includes(clean(value).toUpperCase()));
+  const refinementTier=bossAsset||qualityGrades.some(value=>['MYTHIC','MYTHICAL','신화','신화급','BOSS','보스'].includes(value))?'MYTHIC_BOSS'
+    :qualityGrades.some(value=>['LEGENDARY','전설','전설급'].includes(value))?'LEGENDARY'
+    :qualityGrades.some(value=>['RARE','희귀','희귀급'].includes(value))?'RARE':'NORMAL';
+  const measuredWork=(task.evidence||[]).findLast(value=>typeof value==='string'&&/^asset-quality-workload:v1:\d+:\d+:[^:]+$/.test(value));
+  const measuredMatch=/^asset-quality-workload:v1:(\d+):(\d+):[^:]+$/.exec(measuredWork||'');
+  const measuredMs=Number(measuredMatch?.[1]),measuredCount=Number(measuredMatch?.[2]);
   const precisionProduction=freeze({
     version:1,
     mode:'INSPECT_REPAIR_AUTHOR_APPLY_REINSPECT',
     iterativeQuality:qualityFirst?freeze({
       tier:refinementTier,
+      measuredCandidateWork:freeze({
+        candidateMs:Number.isSafeInteger(measuredMs)?measuredMs:null,
+        reservationCount:Number.isSafeInteger(measuredCount)?measuredCount:null,
+        scope:'SAME_TASK_SELECTED_CANDIDATE_ELAPSED_ONLY',
+        includesNativeQaOrOtherTasks:false,qualityPassEvidence:false
+      }),
       budgets:freeze({
         NORMAL:freeze({recommendedPasses:[2,3],recommendedCumulativeMinutes:10}),
         RARE:freeze({recommendedPasses:[3,5],recommendedCumulativeMinutes:20}),
