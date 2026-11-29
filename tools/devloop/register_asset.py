@@ -8,7 +8,7 @@ import json, os, sys, shutil, hashlib, glob, struct, re, subprocess
 # 자산번호 발급·사용권 부여·활성 게임 연결은 이 검사에서 수행하거나 주장하지 않는다.
 from pathlib import Path
 
-def check_refined_private(game, candidate, target=None):
+def check_refined_private(game, candidate, target=None, resume=False):
     from glb_tool import Glb, inspect
     from glb_preview import quality_result
     from review_answer import main as review
@@ -125,6 +125,7 @@ def check_refined_private(game, candidate, target=None):
     # [선박 통합형] 본편 강화 등록은 모바일 최적화 실물 하나만 허용한다.
     # 기존 일반형과 모바일 원본, 비교용 일반형 후보는 그대로 보존한다.
     unified_key = None
+    pending_resume = None
     if target is not None and canonical_target and (
             "-refit-" in p.stem or "cannon" in proof or "plating" in proof):
         ship, cannon, plating = proof.get("shipBlueprintId"), proof.get("cannon"), proof.get("plating")
@@ -146,9 +147,39 @@ def check_refined_private(game, candidate, target=None):
             if (pending.get("gameId") != game.name or str(pending.get("universeId")) != universe
                     or not isinstance(pending.get("assets"), dict)):
                 raise ValueError("REFINED_UNIFIED_PENDING_LEDGER_INVALID")
-            if unified_key in pending["assets"] or any(
-                    row.get("sourceSha256") == digest for row in pending["assets"].values()):
+            existing = pending["assets"].get(unified_key)
+            if any(key != unified_key and row.get("sourceSha256") == digest
+                   for key, row in pending["assets"].items()):
                 raise ValueError("REFINED_UNIFIED_ALREADY_RECORDED")
+            if existing is not None:
+                if not resume:
+                    raise ValueError("REFINED_UNIFIED_ALREADY_RECORDED")
+                state = existing.get("registrationStatus")
+                op = existing.get("operationPath", "")
+                asset_id = str(existing.get("assetId", ""))
+                if (existing.get("sourceSha256") != digest
+                        or existing.get("source") != str(p.relative_to(repo))
+                        or existing.get("parentSha256") != report["sourceSha256"]
+                        or existing.get("sheetSha256") != report["reviewEvidence"]["sheetSha256"]
+                        or existing.get("qualityReportSha256") != hashlib.sha256(report_path.read_bytes()).hexdigest()
+                        or existing.get("reviewSha256") != hashlib.sha256(Path(str(p)+".review/REVIEW.md").read_bytes()).hexdigest()
+                        or existing.get("assetType") != "Model"
+                        or existing.get("license") != proof.get("license")
+                        or existing.get("activeBinding") is not False
+                        or existing.get("nativeRuntimeVerified") is not False
+                        or existing.get("usePermissionGranted") is not False
+                        or state not in ("UPLOAD_OPERATION_PENDING", "ASSET_ID_ISSUED_PERMISSION_PENDING")
+                        or not re.fullmatch(r"operations/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*", op)
+                        or (state == "UPLOAD_OPERATION_PENDING" and asset_id)
+                        or (state == "ASSET_ID_ISSUED_PERMISSION_PENDING" and
+                            (not valid_id(asset_id) or asset_id in blocked_ids
+                             or any(str(row.get("assetId")) == asset_id for row in registry.values())
+                             or any(key != unified_key and str(row.get("assetId")) == asset_id
+                                    for key, row in pending["assets"].items())))):
+                    raise ValueError("REFINED_UNIFIED_RESUME_EVIDENCE_INVALID")
+                pending_resume = state
+    if resume and pending_resume is None:
+        raise ValueError("REFINED_UNIFIED_RESUME_RECORD_REQUIRED")
     source = original["repositoryPath"]
     parent = repo / source
     row = registry[original["assetKey"]]
@@ -202,14 +233,17 @@ def check_refined_private(game, candidate, target=None):
             raise ValueError("REFINED_PRIVATE_DUPLICATE_SOURCE")
     if unified_key is not None:
         print("MODEL_REFINEMENT_UNIFIED_PREFLIGHT=" + unified_key + ":" + digest)
+        if pending_resume:
+            print("MODEL_REFINEMENT_UNIFIED_RESUME=" + pending_resume)
     print("MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS; REGISTRATION=UNVERIFIED; NATIVE_QA=UNVERIFIED")
 
 if "--refined-private-check" in sys.argv:
-    if (len(sys.argv) not in (4, 7) or sys.argv[2] != "--refined-private-check"
-            or (len(sys.argv) == 7 and sys.argv[4] != "--target")):
+    if (len(sys.argv) not in (4, 7, 8) or sys.argv[2] != "--refined-private-check"
+            or (len(sys.argv) >= 7 and sys.argv[4] != "--target")
+            or (len(sys.argv) == 8 and sys.argv[7] != "--resume")):
         sys.exit("사용: register_asset.py <게임폴더> --refined-private-check <후보.glb> [--target <Universe ID> <Place ID>]")
     try:
-        check_refined_private(sys.argv[1], sys.argv[3], tuple(sys.argv[5:7]) if len(sys.argv) == 7 else None)
+        check_refined_private(sys.argv[1], sys.argv[3], tuple(sys.argv[5:7]) if len(sys.argv) >= 7 else None, len(sys.argv) == 8)
     except (OSError, ValueError, KeyError, TypeError, IndexError, struct.error, ImportError, RuntimeError, subprocess.SubprocessError) as exc:
         sys.exit("MODEL_REFINEMENT_PRIVATE_PREFLIGHT=REJECTED: " + str(exc))
     sys.exit(0)

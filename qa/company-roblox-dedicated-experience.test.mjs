@@ -3013,8 +3013,8 @@ def record(items,refresh=True):
     (fixture/'development-queue.json').write_text(json.dumps({'items':items}))
     git('add','development-queue.json'); git('commit','--allow-empty','-m','fixture'); 
     if refresh: git('update-ref','refs/remotes/origin/company-runtime',git('rev-parse','HEAD'))
-def run(u='101',p='201'):
-    r=subprocess.run([sys.executable,str(tools/'register_asset.py'),str(game),'--refined-private-check',str(model),'--target',u,p],cwd=fixture,text=True,capture_output=True)
+def run(u='101',p='201',resume=False):
+    r=subprocess.run([sys.executable,str(tools/'register_asset.py'),str(game),'--refined-private-check',str(model),'--target',u,p]+(['--resume'] if resume else []),cwd=fixture,text=True,capture_output=True)
     assert r.returncode!=0
     return r.stdout+r.stderr
 record([item])
@@ -3049,7 +3049,22 @@ pending.write_text(json.dumps({'gameId':'mare-essentia','universeId':'100','asse
 assert 'UNIFIED_ALREADY_RECORDED' in run('100','200')
 pending.write_text(json.dumps({'gameId':'other','universeId':'100','assets':{}}))
 assert 'UNIFIED_PENDING_LEDGER_INVALID' in run('100','200')
+quality=pathlib.Path(str(model)+'.quality.json'); quality.write_text(json.dumps({'selected':digest,'sourceSha256':'a'*64,'reviewEvidence':{'sheetSha256':'b'*64}}))
+review=pathlib.Path(str(model)+'.review'); review.mkdir(); (review/'REVIEW.md').write_text('fixture')
+entry={'sourceSha256':digest,'source':str(model.relative_to(fixture)),'parentSha256':'a'*64,'sheetSha256':'b'*64,'qualityReportSha256':hashlib.sha256(quality.read_bytes()).hexdigest(),'reviewSha256':hashlib.sha256((review/'REVIEW.md').read_bytes()).hexdigest(),'assetType':'Model','license':proof.get('license'),'activeBinding':False,'nativeRuntimeVerified':False,'usePermissionGranted':False,'registrationStatus':'UPLOAD_OPERATION_PENDING','operationPath':'operations/known'}
+def save_entry():
+    pending.write_text(json.dumps({'gameId':'mare-essentia','universeId':'100','assets':{'Naval/ship-refit-basic-p0':entry}}))
+save_entry()
+assert 'UNIFIED_ALREADY_RECORDED' in run('100','200')
+assert "PREFLIGHT=REJECTED: 'Naval/ship-v5-mobile'" in run('100','200',True)
+entry['registrationStatus']='UPLOAD_REQUEST_RESERVED'; save_entry()
+assert 'UNIFIED_RESUME_EVIDENCE_INVALID' in run('100','200',True)
+entry['registrationStatus']='ASSET_ID_ISSUED_PERMISSION_PENDING'; entry['assetId']='300'; save_entry()
+assert "PREFLIGHT=REJECTED: 'Naval/ship-v5-mobile'" in run('100','200',True)
+entry['reviewSha256']='c'*64; save_entry()
+assert 'UNIFIED_RESUME_EVIDENCE_INVALID' in run('100','200',True)
 pending.unlink()
+assert 'UNIFIED_RESUME_RECORD_REQUIRED' in run('100','200',True)
 (game/'assets-registered.json').write_text(json.dumps({'assets':{'Naval/ship-refit-basic-p0':{}}}))
 assert 'UNIFIED_ACTIVE_KEY_ALREADY_EXISTS' in run('100','200')
 assert model.read_bytes()==b'fixture'
@@ -3076,7 +3091,7 @@ test('강화 통합형 업로드는 기존 등록 루프와 원격 미장착 장
   assert.ok(save.includes("readRemote()!==expected"));
   const upload=source.slice(source.indexOf("registrationStatus:'UPLOAD_REQUEST_RESERVED'"));
   assert.ok(upload.indexOf('await persistRefinedLedger()')<upload.indexOf("method: 'POST'"));
-  assert.ok(upload.indexOf('UPLOAD_OPERATION_PENDING')<upload.indexOf('let assetId = null'));
+  assert.ok(upload.indexOf('UPLOAD_OPERATION_PENDING')>=0 && upload.indexOf('let assetId =')>upload.indexOf('UPLOAD_OPERATION_PENDING'));
   assert.ok(upload.indexOf('ASSET_ID_ISSUED_PERMISSION_PENDING')<upload.indexOf('pendingPermissions.push({id, assetId})'));
   assert.ok(upload.includes('REFINED_REGISTER_ASSET_ID_CONFLICT'));
   assert.ok(upload.includes("registrationStatus='REGISTERED_PRIVATE_RUNTIME_QA_PENDING'"));
@@ -3086,4 +3101,15 @@ test('강화 통합형 업로드는 기존 등록 루프와 원격 미장착 장
   assert.ok(finish.indexOf('process.exit(confirmed?0:1)')<finish.indexOf('await fs.writeFile(LUAU_OUT'));
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.ok(workflow.includes('gh workflow run owner-mare-essentia-direct-publish.yml --ref main'));
+});
+
+test('강화 등록 중단 복구는 기존 작업 번호나 발급 ID만 사용한다',()=>{
+  const source=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const flow=source.slice(source.indexOf("registrationStatus:'UPLOAD_REQUEST_RESERVED'"),source.indexOf('// 사용 권한: 공식 BatchGrantPermissionsRequest'));
+  assert.ok(flow.includes('if (item.refined && item.resume)'));
+  assert.ok(flow.includes('initial={path:row.operationPath}'));
+  assert.ok(flow.includes("} else {\n      initial = await request"));
+  assert.ok(flow.includes("item.resume && registry.assets[id].registrationStatus==='ASSET_ID_ISSUED_PERMISSION_PENDING'"));
+  assert.ok(source.includes('remoteSha!==refinedLedgerSha'));
+  assert.ok(source.includes("MODEL_REFINEMENT_UNIFIED_RESUME="));
 });
