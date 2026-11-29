@@ -152,7 +152,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
         source = str(a.relative_to(repo))
         parent_proof = json.loads(Path(str(a) + ".license.json").read_text(encoding="utf-8"))
         key = "Naval/" + a.stem
-        row = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"][key]
+        registered_row = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"][key]
         def verify_candidate(b):
             data = b.read_bytes()
             candidate_hash = hashlib.sha256(data).hexdigest()
@@ -165,10 +165,10 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                     or proof.get("approvedReferenceSha256") != source_hash or proof.get("referenceComparisonVerified") is not True
                     or proof.get("derived") is not True or proof.get("sourceSha256") != candidate_hash
                     or source_hash == candidate_hash or parent_proof.get("sourceSha256") != source_hash
-                    or row.get("sourceSha256") != source_hash or row.get("source") != source
-                    or row.get("assetType") != "Model" or row.get("usePermissionGranted") is not True
-                    or not str(row.get("assetId", "")).isdigit() or int(row["assetId"]) <= 0
-                    or any(v.get("license") != "PROJECT_ORIGINAL_ART" for v in (row, proof, parent_proof))
+                    or registered_row.get("sourceSha256") != source_hash or registered_row.get("source") != source
+                    or registered_row.get("assetType") != "Model" or registered_row.get("usePermissionGranted") is not True
+                    or not str(registered_row.get("assetId", "")).isdigit() or int(registered_row["assetId"]) <= 0
+                    or any(v.get("license") != "PROJECT_ORIGINAL_ART" for v in (registered_row, proof, parent_proof))
                     or not parent_proof.get("author") or not parent_proof.get("source")):
                 raise ValueError("선박 승인 원본·후보 증빙 불일치")
             actual = glb_tool.inspect(str(b))
