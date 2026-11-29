@@ -824,7 +824,8 @@ test('Mare harbor animals preserve imported mesh scale and verify final bounds',
   assert.match(scene,/math\.abs\(actualAxis - desiredSize\) > desiredSize \* 0\.2/);
   assert.match(scene,/local asset = if species == "dog" then "dog-pug" else species/);
   // 오리도 승인된 원본 등록 전에는 숨기고, 등록 이후 기존 수입 모델 경로만 사용한다.
-  assert.match(scene,/local m = if k and AssetIds\["Animals\/" \.\. asset\]\s*then importedModel\(folder, "Animals", asset, pos, k\[1\], false, coat\) else nil\s*if not m then return end/);
+  assert.match(scene,/local bodyScale = if young then 0\.72 \+ hashA \* 0\.1 else 0\.92 \+ hashA \* 0\.2/);
+  assert.match(scene,/local m = if k and AssetIds\["Animals\/" \.\. asset\]\s*then importedModel\(folder, "Animals", asset, pos, k\[1\] \* bodyScale, false, coat\) else nil\s*if not m then return end/);
 });
 
 test('Mare animals and harbor life models retain exact CC0 source hashes without a fake native quality pass',()=>{
@@ -2796,6 +2797,17 @@ test('Mare V5 original 38 material colors and wood cloth metal visuals survive R
   assert.doesNotMatch(loader,/piece\.TextureID\s*=\s*""/,'do not destroy real ship textures');
   assert.match(loader,/shipColorModels \+= 1/,'track whether registered models are actually colored');
   assert.match(loader,/MareShipV5ColorAudit/,'Studio can inspect remaining uncolored parts');
+  const restore=loader.split('local function restoreShipV5Materials(model, assetName)')[1].split('-- 메인 화면에서')[0];
+  assert.match(restore,/name:sub\(1, #prefix\) == prefix/,'ship IDs with underscores retain the exact role');
+  assert.match(restore,/role == "sails" or role == "flags"[\s\S]*?finish = Enum\.Material\.Fabric/);
+  assert.match(restore,/role == "hull" and material == "black"[\s\S]*?finish = Enum\.Material\.WoodPlanks/);
+  assert.match(restore,/shipId == "geobukseon" and role == "deck" and material == "olive"[\s\S]*?finish = Enum\.Material\.Metal/);
+  assert.match(restore,/role == "cannons" and \(material == "black" or material == "iron"\)[\s\S]*?finish = Enum\.Material\.Metal/);
+  assert.match(restore,/piece\.MaterialVariant ~= ""/);
+  assert.match(restore,/surface\.NormalMap ~= "" or surface\.RoughnessMap ~= "" or surface\.MetalnessMap ~= ""/);
+  assert.match(restore,/textured = not ok or hasMaps/);
+  assert.ok(restore.indexOf('piece.Color = color') > restore.indexOf('if not textured then'),'protected original surfaces must not be recolored');
+
   assert.match(ui,/SHIP_ICON\[blueprint\.id\] = \{ "Naval", if touch and AssetIds\["Naval\/" \.\. light\] then light else model \}/);
   assert.match(ui,/if \(kind == "Cargo" or kind == "Naval"\) and group and asset and knownId then/,'delayed ship models appear in preview');
   assert.match(ui,/local regionMaterials = \{/);
