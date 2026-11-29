@@ -841,7 +841,7 @@ class Builder:
   # 여러 부품을 재질별 병합: Roblox GLB import 호환을 위해 재질 25개 이하 유지
   scene=trimesh.Scene();info=[];materials={}
   # [대표 선박 실물 재질] 등록된 CC0 풍화 판재 원본만 재사용. 승인 기본 출력에는 영향 없음.
-  wood_maps={};wood_sources={}
+  wood_maps={};wood_sources={};external_maps={};external_sources={}
   if self.refit and self.id in ('galleon','geobukseon','nile_papyrus'):
    asset_root=Path(__file__).resolve().parents[1]/'roblox-games/mare-essentia'
    registry=json.loads((asset_root/'assets-registered.json').read_text(encoding='utf-8'))['assets']
@@ -858,6 +858,32 @@ class Builder:
     wood_sources[stem]={'sha256':digest,'license':'CC0-1.0','author':license_data['author'],'source':license_data['sourcePage']}
    rough=wood_maps['r'].convert('L')
    wood_maps['mr']=Image.merge('RGB',(Image.new('L',rough.size,255),rough,Image.new('L',rough.size,0)))
+   # 외부 재질은 검수 후보 환경에서만, 다운로드 검증한 정확한 원본으로 사용한다.
+   # 등록·게시 승인이나 실물 갈대 대체로 취급하지 않는다.
+   source_dir=os.environ.get('MARE_REFIT_MATERIAL_CANDIDATES')
+   if source_dir:
+    pinned={
+     'Metal054B':('da5c4d581fb20b0e84f0f8ab5e17d52151671b0ec24f255957dd527fb6147e4d',{'Color':'114a08d0cb9570ed21a9b016e8191e66649778548ebdbac3563c836dcad9c5e6','NormalGL':'4cf573948169bb5b196edf45910d865253ae462af85aa03ca9a431f7bc5c1779','Roughness':'7d83aaa87e59dd054acda4040ea5a040e8dee2bd3485d725561b325a0ffb2e33','Metalness':'60bc9dc9f1b91a379a8607deb9d32e56d17363beeb5c2f542f2fc75c5343f706'}),
+     'Fabric001':('cea13f8f2b44ba8a9d4bced83d26ab344e39502dba24b0b4025b7bd3a180a4c2',{'Color':'e4d03bf5210d01b4b21a846b0256b5d322104094688a7f2f7babb84e8140a20a','NormalGL':'c2b8a5e28b31b330095500eb2d4b03c635e62d526f2fac0781f1409309be1d63','Roughness':'1ecb388fff96904e1eead5dd1ebb270e0645c222b96c4f7343b2e84a869ef7b7'})}
+    for name,(archive_hash,hashes) in pinned.items():
+     folder=Path(source_dir)/name
+     proof=json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
+     if proof['license']!='CC0-1.0' or proof['provider']!='ambientCG' or proof['asset']!=name or proof['archiveSha256']!=archive_hash or proof['robloxRegistrationVerified'] is not False:
+      raise RuntimeError('REFIT_EXTERNAL_MATERIAL_PROVENANCE:'+name)
+     if hashlib.sha256((folder/(name+'_1K-JPG.zip')).read_bytes()).hexdigest()!=archive_hash:
+      raise RuntimeError('REFIT_EXTERNAL_MATERIAL_ARCHIVE_DRIFT:'+name)
+     maps={}
+     for kind,digest in hashes.items():
+      path=folder/(kind+'.jpg')
+      if hashlib.sha256(path.read_bytes()).hexdigest()!=digest or proof['maps'][kind]['sha256']!=digest:
+       raise RuntimeError('REFIT_EXTERNAL_MATERIAL_MAP_DRIFT:'+name+':'+kind)
+      with Image.open(path) as im:
+       if list(im.size)!=proof['maps'][kind]['resolution']:raise RuntimeError('REFIT_EXTERNAL_MATERIAL_DIMENSION:'+name)
+       image=im.convert('RGB');image.thumbnail((256,256) if self.mobile else (512,512),Image.Resampling.LANCZOS);maps[kind]=image
+     rough=maps['Roughness'].convert('L')
+     metal=maps['Metalness'].convert('L') if 'Metalness' in maps else Image.new('L',rough.size,0)
+     external_maps[name]={'bc':maps['Color'],'n':maps['NormalGL'],'mr':Image.merge('RGB',(Image.new('L',rough.size,255),rough,metal))}
+     external_sources[name]={name:{'sha256':archive_hash,'license':'CC0-1.0','author':'ambientCG / Lennart Demes','source':proof['sourcePage'],'maps':hashes,'registrationVerified':False,'visualQualityApproved':False}}
   for (role,mat),shapes in self.parts.items():
    offset=0;vv=[];ff=[]
    for v,f in shapes:
@@ -876,29 +902,43 @@ class Builder:
     elif mat=='olive' and role=='armor':metallic,roughness=.60,.58
    # 판재 방향은 선체 길이축, 갑판은 수평면. 갈대·돛·금속·밧줄에는 목재 맵을 사용하지 않는다.
    textured=bool(wood_maps) and mat in ('hull','hull2','darkwood','wood','deck','decklight') and role in ('hull','deck','fittings','railings') and not (self.form=='reed' and role=='hull')
-   if textured:
+   maps=wood_maps if textured else {};sources=wood_sources if textured else {};surface='wood'
+   if external_maps and role in ('armor','cannons') and mat in ('iron','black'):
+    maps=external_maps['Metal054B'];sources=external_sources['Metal054B'];surface='iron'
+   elif external_maps and role=='sails' and mat in ('sail','sail2','sailbright','ivory','cream','white'):
+    maps=external_maps['Fabric001'];sources=external_sources['Fabric001'];surface='cloth'
+   if maps:
     # 승인 원본에는 UV가 없으므로 가공 후보에만 면 방향별 좌표를 생성.
     # 수평/측면/선수 면 경계는 정점 분리로 UV 간섭 방지. 삼각형 수와 형상은 그대로.
-    axes=np.argmax(np.abs(mesh.face_normals),axis=1)
     verts=[];faces_uv=[];uv=[];offset=0
-    for axis in range(3):
-     selected=mesh.faces[axes==axis]
-     if not len(selected):continue
-     unique,inv=np.unique(selected.reshape(-1),return_inverse=True)
-     pos=mesh.vertices[unique]
-     plane=(2,1) if axis==0 else (0,2) if axis==1 else (0,1)
-     coords=pos[:,plane]/max(self.B*.42,1e-6)
-     verts.append(pos);uv.append(coords);faces_uv.append(inv.reshape(-1,3)+offset);offset+=len(unique)
+    if surface=='cloth':
+     # 돛 한 장마다 고유 투영면을 유지하여 주름이 생겨도 좌표가 끊기지 않도록 한다.
+     for pos,face in shapes:
+      axis=int(np.argmin(np.ptp(pos,axis=0)))
+      plane=(2,1) if axis==0 else (0,2) if axis==1 else (0,1)
+      coords=pos[:,plane]/max(self.B*.26,1e-6)
+      coords[:,0]*=maps['bc'].height/maps['bc'].width
+      verts.append(pos);uv.append(coords);faces_uv.append(face+offset);offset+=len(pos)
+    else:
+     axes=np.argmax(np.abs(mesh.face_normals),axis=1)
+     for axis in range(3):
+      selected=mesh.faces[axes==axis]
+      if not len(selected):continue
+      unique,inv=np.unique(selected.reshape(-1),return_inverse=True)
+      pos=mesh.vertices[unique]
+      plane=(2,1) if axis==0 else (0,2) if axis==1 else (0,1)
+      coords=pos[:,plane]/max(self.B*(.30 if surface=='iron' else .42),1e-6)
+      verts.append(pos);uv.append(coords);faces_uv.append(inv.reshape(-1,3)+offset);offset+=len(unique)
     mesh=trimesh.Trimesh(vertices=np.concatenate(verts),faces=np.concatenate(faces_uv),process=False,validate=False)
     tint=np.asarray(PALETTE[mat][:3],dtype=float)
     tint=np.clip(tint/max(float(tint.max()),1),.55,1)
-    material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=[*tint.tolist(),1.],baseColorTexture=wood_maps['bc'],normalTexture=wood_maps['n'],metallicRoughnessTexture=wood_maps['mr'],metallicFactor=0.,roughnessFactor=1.,doubleSided=True)
+    material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=[*tint.tolist(),1.],baseColorTexture=maps['bc'],normalTexture=maps['n'],metallicRoughnessTexture=maps['mr'],metallicFactor=1. if surface=='iron' else 0.,roughnessFactor=1.,doubleSided=True)
     mesh.visual=trimesh.visual.TextureVisuals(uv=np.concatenate(uv),material=material)
    else:
     mesh.visual=trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=PALETTE[mat],metallicFactor=metallic,roughnessFactor=roughness,doubleSided=True))
    scene.add_geometry(mesh,geom_name=self.id+'_'+role+'_'+mat,node_name=self.id+'_'+role+'_'+mat)
    entry={'role':role,'name':mat,'vertices':len(mesh.vertices),'triangles':len(mesh.faces)}
-   if textured:entry['textureSources']=wood_sources
+   if maps:entry['textureSources']=sources
    info.append(entry)
   # 후보는 기존 임시 출력에만 둔다. 승인 V5 파일과 등록 폴더를 덮지 않는다.
   stem=self.id if not self.refit else self.id+'-refit-'+self.refit[0]+'-p'+str(self.refit[1])

@@ -82,53 +82,13 @@ jobs:
           path: ${{ runner.temp }}/mare-v5-originals
           if-no-files-found: error
           retention-days: 3
-      - name: Build all 36 ship refit candidates using existing producer
-        if: steps.ship_change.outputs.changed == 'true'
-        env:
-          MARE_V5_BUILD_DIR: ${{ runner.temp }}/mare-v5-refit
-        run: |
-          set -euo pipefail
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0
-          # [36척 실물 후보] 기존 V5 등록기와 동일한 6척 단위 실행으로 메모리 누적 방지.
-          python3 - <<'PY'
-          import json, os, pathlib, subprocess, sys
-          source = 'tools/mare-essentia-ship-v5.py'
-          manifest = json.loads((pathlib.Path(os.environ['RUNNER_TEMP']) / 'mare-v5-originals' / 'manifest.json').read_text(encoding='utf-8'))
-          ids = [row['ship'] for row in manifest if row['variant'] == 'full']
-          assert len(ids) == len(set(ids)) == 36
-          for start in range(0, len(ids), 6):
-              batch = ids[start:start + 6]
-              for cannon, plating in [('basic', '0'), ('culverin', '3')]:
-                  print('MARE_REFIT_BUILD_BATCH', start // 6 + 1, cannon, plating, batch, flush=True)
-                  subprocess.run([sys.executable, source, '--refit-preview', '--cannon', cannon, '--plating', plating, *batch], check=True)
-          root = pathlib.Path(os.environ['MARE_V5_BUILD_DIR'])
-          for directory, variant in [('models', 'full'), ('models_mobile', 'mobile')]:
-              for ship in ids:
-                  for cannon, plating in [('basic', '0'), ('culverin', '3')]:
-                      model = root / directory / (ship + '-refit-' + cannon + '-p' + plating + '.glb')
-                      proof = json.loads(model.with_suffix('.glb.license.json').read_text(encoding='utf-8'))
-                      assert model.is_file() and proof['shipBlueprintId'] == ship and proof['variant'] == variant
-                      assert proof['referenceComparisonVerified'] is True and proof['visualQualityApproved'] is False
-          print('MARE_REFIT_CANDIDATES_VERIFIED=144', flush=True)
-          PY
-      - name: Retain verified refit candidates for visual QA
-        if: steps.ship_change.outputs.changed == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: mare-v5-refit-candidates
-          path: |
-            ${{ runner.temp }}/mare-v5-refit/models/*-refit-*.glb
-            ${{ runner.temp }}/mare-v5-refit/models/*-refit-*.glb.license.json
-            ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb
-            ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb.license.json
-          if-no-files-found: error
-          retention-days: 3
       # [미등록 CC0 재질 후보] 원본 확보와 파일 검사만 한다. 승인·등록·배포 및 모델 적용은 하지 않는다.
       - name: Acquire and inspect missing ship material candidates
         if: steps.ship_change.outputs.changed == 'true'
         timeout-minutes: 4
         run: |
           set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0
           python3 - <<'PY'
           import hashlib, json, os, pathlib, subprocess, zipfile
           from PIL import Image
@@ -182,6 +142,53 @@ jobs:
         with:
           name: mare-ship-material-candidates
           path: ${{ runner.temp }}/mare-ship-material-candidates
+          if-no-files-found: error
+          retention-days: 3
+      - name: Build all 36 ship refit candidates using existing producer
+        if: steps.ship_change.outputs.changed == 'true'
+        env:
+          MARE_V5_BUILD_DIR: ${{ runner.temp }}/mare-v5-refit
+          MARE_REFIT_MATERIAL_CANDIDATES: ${{ runner.temp }}/mare-ship-material-candidates
+        run: |
+          set -euo pipefail
+          # [36척 실물 후보] 기존 V5 등록기와 동일한 6척 단위 실행으로 메모리 누적 방지.
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess, sys
+          source = 'tools/mare-essentia-ship-v5.py'
+          manifest = json.loads((pathlib.Path(os.environ['RUNNER_TEMP']) / 'mare-v5-originals' / 'manifest.json').read_text(encoding='utf-8'))
+          ids = [row['ship'] for row in manifest if row['variant'] == 'full']
+          assert len(ids) == len(set(ids)) == 36
+          for start in range(0, len(ids), 6):
+              batch = ids[start:start + 6]
+              for cannon, plating in [('basic', '0'), ('culverin', '3')]:
+                  print('MARE_REFIT_BUILD_BATCH', start // 6 + 1, cannon, plating, batch, flush=True)
+                  subprocess.run([sys.executable, source, '--refit-preview', '--cannon', cannon, '--plating', plating, *batch], check=True)
+          root = pathlib.Path(os.environ['MARE_V5_BUILD_DIR'])
+          for directory, variant in [('models', 'full'), ('models_mobile', 'mobile')]:
+              for ship in ids:
+                  for cannon, plating in [('basic', '0'), ('culverin', '3')]:
+                      model = root / directory / (ship + '-refit-' + cannon + '-p' + plating + '.glb')
+                      proof = json.loads(model.with_suffix('.glb.license.json').read_text(encoding='utf-8'))
+                      assert model.is_file() and proof['shipBlueprintId'] == ship and proof['variant'] == variant
+                      assert proof['referenceComparisonVerified'] is True and proof['visualQualityApproved'] is False
+                      if ship=='galleon':
+                          assert 'Fabric001' in proof['materialSources'] and 'Metal054B' in proof['materialSources'], (ship,variant,cannon,plating)
+                      if ship=='geobukseon':
+                          assert 'Metal054B' in proof['materialSources'] and 'Fabric001' not in proof['materialSources'], (ship,variant,cannon,plating)
+                      if ship=='nile_papyrus':
+                          assert not ({'Fabric001','Metal054B','Wicker010A'} & set(proof['materialSources'])), (ship,variant,cannon,plating)
+          print('MARE_REFIT_CANDIDATES_VERIFIED=144', flush=True)
+          PY
+      - name: Retain verified refit candidates for visual QA
+        if: steps.ship_change.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-v5-refit-candidates
+          path: |
+            ${{ runner.temp }}/mare-v5-refit/models/*-refit-*.glb
+            ${{ runner.temp }}/mare-v5-refit/models/*-refit-*.glb.license.json
+            ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb
+            ${{ runner.temp }}/mare-v5-refit/models_mobile/*-refit-*.glb.license.json
           if-no-files-found: error
           retention-days: 3
       - name: Install Luau
