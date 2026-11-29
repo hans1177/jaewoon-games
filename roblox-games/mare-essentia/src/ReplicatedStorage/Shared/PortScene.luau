@@ -11383,85 +11383,145 @@ function PortScene.build(info, onFacility)
 			end
 			return false
 		end
+		-- 실제 회전된 외곽과 높이를 사용한다. 피벗이 모델 중앙이라는 가정은 하지 않는다.
+		local function bounds(cf, size)
+			local r, u, l = cf.RightVector, cf.UpVector, cf.LookVector
+			local h = size * 0.5
+			return cf.Position, Vector3.new(
+				math.abs(r.X) * h.X + math.abs(u.X) * h.Y + math.abs(l.X) * h.Z,
+				math.abs(r.Y) * h.X + math.abs(u.Y) * h.Y + math.abs(l.Y) * h.Z,
+				math.abs(r.Z) * h.X + math.abs(u.Z) * h.Y + math.abs(l.Z) * h.Z)
+		end
 		local function embedded(prop, cf, size)
-			local bottom = cf.Position.Y - size.Y / 2
-			local box = CFrame.new(cf.Position.X, bottom + math.min(size.Y, 4) / 2 + 0.3, cf.Position.Z)
-			local probe = Vector3.new(math.max(1, size.X * 0.6), math.max(1, math.min(size.Y, 4) - 0.6), math.max(1, size.Z * 0.6))
+			local center, half = bounds(cf, size)
+			local bottom = center.Y - half.Y
+			local height = math.min(half.Y * 2, 6)
+			local box = CFrame.new(center.X, bottom + height / 2 + 0.15, center.Z)
+			local probe = Vector3.new(math.max(0.2, half.X * 1.85), math.max(0.2, height - 0.3), math.max(0.2, half.Z * 1.85))
 			for _, hit in workspace:GetPartBoundsInBox(box, probe, params) do
-				if not hit:IsDescendantOf(prop) and hit.Anchored and hit.Transparency < 0.9
-					and hit.Size.Y >= 6 and hit.Size.X >= 6 and hit.Size.Z >= 6 then
+				if not hit:IsDescendantOf(prop) and hit.Anchored and hit.Transparency < 0.9 and hit.Size.Y >= 2 then
 					local l = string.lower(hit.Name)
-					if not (string.find(l, "ground", 1, true) or string.find(l, "floor", 1, true)
-						or string.find(l, "water", 1, true) or string.find(l, "road", 1, true)
-						or string.find(l, "plaza", 1, true) or string.find(l, "terrain", 1, true)) then
-						local owner = hit:FindFirstAncestorOfClass("Model")
-						if not (owner and owner:FindFirstChildOfClass("Humanoid")) then return true end
+					local owner = hit:FindFirstAncestorOfClass("Model")
+					local isActor = owner and (owner:FindFirstChildOfClass("Humanoid") or owner:FindFirstChildOfClass("AnimationController"))
+					local solidStructure = hit.CanCollide or (owner and (owner:GetAttribute("FacilityIdentity") or owner:GetAttribute("BuildType") == "house"))
+						or (hit.Size.X >= 4 and hit.Size.Z >= 4 and hit.Size.Y >= 4)
+					local top = hit.Position.Y + select(2, bounds(hit.CFrame, hit.Size)).Y
+					if solidStructure and not isActor and top > bottom + 0.45
+						and not (l:find("ground", 1, true) or l:find("floor", 1, true) or l:find("water", 1, true)
+							or l:find("road", 1, true) or l:find("plaza", 1, true) or l:find("terrain", 1, true)
+							or l:find("soil", 1, true) or l:find("furrow", 1, true) or hit:GetAttribute("RoadStrip")) then
+						return true
 					end
 				end
 			end
 			return false
 		end
+		-- 길 띠는 CanQuery=false이므로 공간 질의가 아닌 실제 외곽으로 확인한다.
+		local roads = {}
+		for _, node in folder:GetChildren() do
+			if node:IsA("BasePart") and node:GetAttribute("RoadStrip") and node.Transparency < 0.9 then
+				local p, h = bounds(node.CFrame, node.Size)
+				table.insert(roads, { p = p, h = h })
+			end
+		end
+		local function roadBlocked(center, half)
+			for _, road in roads do
+				-- 길 중심의 최소 통행 폭을 비운다. 가장자리 장식은 보존한다.
+				local hx = math.max(0, road.h.X - (if road.h.X < road.h.Z then 1.5 else 0))
+				local hz = math.max(0, road.h.Z - (if road.h.Z <= road.h.X then 1.5 else 0))
+				if math.abs(center.X - road.p.X) < hx + half.X and math.abs(center.Z - road.p.Z) < hz + half.Z then return true end
+			end
+			return false
+		end
 		local moved, hidden, checked = 0, 0, 0
 		local propBoxes, propSpread, propStackHidden = {}, 0, 0
+		local roadMoved, roadHidden = 0, 0
+		local function clash(center, half)
+			for _, o in propBoxes do
+				local ox = math.min(center.X + half.X, o.p.X + o.h.X) - math.max(center.X - half.X, o.p.X - o.h.X)
+				local oz = math.min(center.Z + half.Z, o.p.Z + o.h.Z) - math.max(center.Z - half.Z, o.p.Z - o.h.Z)
+				local oy = math.min(center.Y + half.Y, o.p.Y + o.h.Y) - math.max(center.Y - half.Y, o.p.Y - o.h.Y)
+				-- 높이가 다른 정상 적재물은 유지하되, 같은 높이에서 실질적으로 겹친 소품만 처리한다.
+				if ox > 0.15 and oz > 0.15 and oy > 0.15
+					and ox * oz > 0.12 * math.min(4 * half.X * half.Z, 4 * o.h.X * o.h.Z) then return true end
+			end
+			return false
+		end
 		for _, child in folder:GetChildren() do
-			if child:IsA("Model") and not child:FindFirstChildOfClass("Humanoid") and not skipName(child.Name) then
-				local okBox, cf, size = pcall(function() return child:GetBoundingBox() end)
-				if okBox and math.max(size.X, size.Z) <= 12 and size.Y <= 14 then
-					checked += 1
-					if embedded(child, cf, size) then
-						local fixed = false
-						for _, d in { Vector3.new(4, 0, 0), Vector3.new(-4, 0, 0), Vector3.new(0, 0, 4), Vector3.new(0, 0, -4),
-							Vector3.new(8, 0, 0), Vector3.new(-8, 0, 0), Vector3.new(0, 0, 8), Vector3.new(0, 0, -8) } do
-							if not embedded(child, cf + d, size) then
-								child:PivotTo(child:GetPivot() + d)
-								child:SetAttribute("PropOverlapNudge", tostring(d))
-								moved += 1
-								fixed = true
-								break
-							end
-						end
-						if not fixed then
-							child:SetAttribute("PropOverlapHidden", true)
-							child.Parent = nil -- 건물 속에 박힌 장식만 뺀다(저장·경제·충돌벽 무관)
-							hidden += 1
-						end
-					end
-					-- [소품끼리 겹침 · 2026-11-29 오너: "오브젝트 겹침"] 깔개 위 의자, 상자 속 상자처럼 작은 소품끼리
-					-- 바닥 면적이 40% 넘게 겹치면 뒤에 놓인 쪽을 옆 빈자리로 옮기고, 자리가 없으면 뺀다.
-					if child.Parent then
-						local p = child:GetPivot().Position
-						local hx, hz = size.X * 0.5, size.Z * 0.5
-						local function clash(cx: number, cz: number)
-							for _, o in propBoxes do
-								local ox = math.min(cx + hx, o[1] + o[3]) - math.max(cx - hx, o[1] - o[3])
-								local oz = math.min(cz + hz, o[2] + o[4]) - math.max(cz - hz, o[2] - o[4])
-								if ox > 0 and oz > 0 and ox * oz > 0.4 * math.min(4 * hx * hz, 4 * o[3] * o[4]) then return true end
-							end
-							return false
-						end
-						if clash(p.X, p.Z) then
-							local placed = false
-							for _, d in { Vector3.new(hx * 2 + 1, 0, 0), Vector3.new(-hx * 2 - 1, 0, 0),
-								Vector3.new(0, 0, hz * 2 + 1), Vector3.new(0, 0, -hz * 2 - 1) } do
-								if not clash(p.X + d.X, p.Z + d.Z) and not embedded(child, cf + d, size) then
-									child:PivotTo(child:GetPivot() + d)
-									p += d
-									placed = true
-									propSpread += 1
-									break
+			if child:IsA("Model") and not child:FindFirstChildOfClass("Humanoid")
+				and not child:FindFirstChildOfClass("AnimationController") and not child:FindFirstChildWhichIsA("ProximityPrompt", true)
+				and not child:GetAttribute("FacilityIdentity") and not child:GetAttribute("BuildPlotId")
+				and not skipName(child.Name) then
+				local key = tostring(child:GetAttribute("ImportedAsset") or "")
+				local kind = key:match("^([^/]+)/")
+				local okBox, cf, size = pcall(child.GetBoundingBox, child)
+				if okBox and kind ~= "People" and kind ~= "Animals" and kind ~= "Naval" and kind ~= "Interior" then
+					local center, half = bounds(cf, size)
+					-- 기존 자유 배치 소품만 대상으로 한다. 건물 본체, 높은 선반·가판대 진열품은 움직이지 않는다.
+					if math.max(half.X, half.Z) <= 8 and half.Y <= 7 and center.Y - half.Y <= 1.2
+						and center.Y - half.Y >= -1.2 then
+						checked += 1
+						local blocked, stacked = embedded(child, cf, size), clash(center, half)
+						local onRoad = roadBlocked(center, half)
+						if blocked or stacked or onRoad then
+							local fixed = false
+							-- 하나의 후보 검사에서 건물·다른 소품·길을 동시에 확인한다.
+							for _, radius in { 4, 8, 12 } do
+								for _, d in { Vector3.new(radius, 0, 0), Vector3.new(-radius, 0, 0),
+									Vector3.new(0, 0, radius), Vector3.new(0, 0, -radius),
+									Vector3.new(radius, 0, radius), Vector3.new(-radius, 0, radius),
+									Vector3.new(radius, 0, -radius), Vector3.new(-radius, 0, -radius) } do
+									local nextCenter = center + d
+									-- 마을 바닥의 기존 배치 범위와 광장 중심을 보존한다. 해안 밖으로 밀지 않는다.
+									local town = folder:FindFirstChild("TownFloor")
+									local safe = true
+									if town and town:IsA("BasePart") then
+										local tp, th = bounds(town.CFrame, town.Size)
+										-- 원래 마을 땅에 있는 소품만 땅 내부로 제한한다(항만/농촌은 별도 유지).
+										if math.abs(center.X - tp.X) <= th.X and math.abs(center.Z - tp.Z) <= th.Z then
+											safe = math.abs(nextCenter.X - tp.X) + half.X <= th.X and math.abs(nextCenter.Z - tp.Z) + half.Z <= th.Z
+										else
+											-- 항만·농촌의 지정 배치에서 수평 이동 시 지지면을 다시 확인한다.
+											local groundParams = RaycastParams.new()
+											groundParams.FilterType = Enum.RaycastFilterType.Exclude
+											groundParams.FilterDescendantsInstances = { child }
+											local hit = workspace:Raycast(Vector3.new(nextCenter.X, center.Y - half.Y + 1, nextCenter.Z), Vector3.new(0, -2, 0), groundParams)
+											safe = hit ~= nil and math.abs(hit.Position.Y - (center.Y - half.Y)) <= 0.6
+										end
+									end
+									local px, pz = math.max(0, math.abs(nextCenter.X + 6) - half.X), math.max(0, math.abs(nextCenter.Z) - half.Z)
+									if safe and px * px + pz * pz >= CENTRAL_PLAZA_RADIUS * CENTRAL_PLAZA_RADIUS
+										and not roadBlocked(nextCenter, half) and not clash(nextCenter, half) and not embedded(child, cf + d, size) then
+										child:PivotTo(child:GetPivot() + d)
+										child:SetAttribute("PropOverlapNudge", tostring(d))
+										-- 이동 직후 실제 중심/회전 외곽을 다시 읽어 후속 소품 검사에 사용한다.
+										cf, size = child:GetBoundingBox()
+										center, half = bounds(cf, size)
+										if blocked then moved += 1 end
+										if stacked then propSpread += 1 end
+										if onRoad then roadMoved += 1 end
+										fixed = true
+										break
+									end
 								end
+								if fixed then break end
 							end
-							if not placed then
-								child:SetAttribute("PropStackHidden", true)
-								child.Parent = nil
-								propStackHidden += 1
+							if not fixed then
+								if blocked then child:SetAttribute("PropOverlapHidden", true); hidden += 1 end
+								if stacked then child:SetAttribute("PropStackHidden", true); propStackHidden += 1 end
+								if onRoad then child:SetAttribute("PropRoadHidden", true); roadHidden += 1 end
+								child.Parent = nil -- 기존 비필수 장식만 제외하고 시설·경제·저장에는 영향 없음
 							end
 						end
-						if child.Parent then table.insert(propBoxes, { p.X, p.Z, hx, hz }) end
+						if child.Parent then table.insert(propBoxes, { p = center, h = half }) end
+						if checked % 16 == 0 then sliceYield("propOverlap") end
 					end
 				end
 			end
 		end
+		folder:SetAttribute("PropRoadMoved", roadMoved)
+		folder:SetAttribute("PropRoadHidden", roadHidden)
+		folder:SetAttribute("PropOverlapQuality", if hidden + propStackHidden + roadHidden <= 3 then "PASS" else "FAIL")
 		folder:SetAttribute("PropSpread", propSpread)
 		folder:SetAttribute("PropStackHidden", propStackHidden)
 		-- [같은 소품 개수 제한 · 2026-11-29 오너: "소품도 같은 종류 오브젝트 개수 제한"]
