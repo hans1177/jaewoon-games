@@ -4516,7 +4516,8 @@ local function sail(portId)
 	end
 	departureEventPhase = false
 	sceneHold = false
-	sceneKey = nil
+	-- 출항이 거절됐으면 현재 항구와 정박 중인 배를 그대로 유지한다.
+	if result and result.ok then sceneKey = nil end
 	audioLock = false
 	sailingNow = false
 	Sfx.play("sfx_bell")
@@ -17994,11 +17995,12 @@ end)
 -- 3D 항구 장면: 항구나 배가 바뀔 때만 다시 만든다
 syncScene = function()
 	if not PortScene then return end -- 메뉴·저장 상태는 3D 항구 준비와 무관하게 정상 응답한다.
+	if not view then return end
 	if sceneHold or inField then
 		return -- 항해 중·지상 탐험 중에는 항구 장면을 다시 짓거나 캐릭터를 항구로 되돌리지 않는다
 	end
 	-- [시작 로딩 단축] 첫 장면 모델만 최대 5초 기다리고 기존 항구를 만든다.
-	-- 전체 모델 수입 종료 후 현재 항구를 한 번 갱신하며 메뉴·저장·항해는 기다리지 않는다.
+	-- 전체 모델 수입 종료는 활성 항구를 재생성하지 않는다. 주민의 지연 자산은 기존 PortScene 부분 갱신 경로로 처리한다.
 	local RS = game:GetService("ReplicatedStorage")
 	if not H.assetWaitDone then
 		if not assetWaitStarted then
@@ -18009,25 +18011,12 @@ syncScene = function()
 					task.wait(0.2)
 				end
 				if not player.Parent then return end
-				local assetsSettled = RS:GetAttribute("MareAssetsSettled") == true
 				H.assetWaitDone = true
-				sceneKey = nil
 				if view and not sceneHold and not inField then
 					syncScene()
 				end
-				if not assetsSettled then
-					-- 초기 준비가 먼저 끝나도 전체 수입 종료까지 한 번만 기다린다.
-					-- 출항·탐험 중 장면을 빼앗지 않고 다음 항구 진입에서 최신 모델을 사용한다.
-					while not RS:GetAttribute("MareAssetsSettled") and player.Parent do
-						task.wait(0.5)
-					end
-					if player.Parent and RS:GetAttribute("MareAssetsSettled") and view then
-						sceneKey = nil
-						if not sceneHold and not inField then
-							syncScene()
-						end
-					end
-				end
+				-- 전체 수입 종료를 기다리는 별도 재생성은 없다.
+				-- 늦게 도착한 건축 모델은 다음 정상 항구 생성에서 사용한다.
 			end)
 		end
 		return
@@ -18077,7 +18066,7 @@ syncScene = function()
 				H.shownLv[pid] = nil -- 다음 동기화에서 현재 단계로 확정
 				-- [항구 중복 생성 방지] 다른 항구의 공사 완료는 그 항구를 다시 방문할 때 반영한다.
 				if view and view.player and view.player.portId == pid then
-					sceneKey = nil
+					-- 실제 발전 단계·공사 상태의 변경만 기존 키로 판정한다.
 					if syncScene then pcall(syncScene) end
 				end
 			end)
@@ -18112,14 +18101,29 @@ syncScene = function()
 	local builtIds = {}
 	for id, has in pairs(owned) do if has == true then table.insert(builtIds, id) end end
 	table.sort(builtIds)
+	-- 공사 종류가 바뀌면 실제 필지 배치를 다시 확인한다. 진행률만 바뀌면 동일 필지 갱신.
+	local activeConstruction = sim and sim.construction
+	local constructionSites = {}
+	for _, kind in { "house", "workshop", "farm", "warehouse", "market", "hall" } do
+		if (tonumber(activeConstruction and activeConstruction[kind]) or 0) > 0.01 then
+			table.insert(constructionSites, kind)
+		end
+	end
 	local siteStamp = tostring(developed and developed.blocks or 4) .. "|"
-		.. tostring(sim and sim.construction and sim.construction.active or false)
+		.. tostring(activeConstruction and activeConstruction.active or false)
+		.. "|" .. table.concat(constructionSites, ",")
 		.. "|" .. table.concat(builtIds, ",")
 	local boostIds = {}
 	for _, b in eco.boosts or {} do
 		table.insert(boostIds, b.id or b.name)
 	end
-	local econBucket = tostring(math.floor((eco.index or 100) / 25)) .. "u" .. tostring(math.floor((eco.unemployment or 12) / 5)) .. table.concat(boostIds, "+")
+	-- PortScene의 실제 경제 주민·가판대 배치 기준과 동일하게 비교한다.
+	-- 지표 숫자만 바뀌거나 부흥 사건 순서만 바뀌면 장면을 유지한다.
+	table.sort(boostIds)
+	local econIndex = eco.index or 100
+	local idleCount = math.min(5, math.floor(math.clamp((eco.unemployment or 12) - 8, 0, 24) / 4))
+	local busyCount = math.min(4, math.floor(math.clamp(econIndex - 105, 0, 80) / 20))
+	local econBucket = table.concat({idleCount, busyCount, if econIndex >= 130 then "market" else "-", if (eco.migration or 0) >= 25 then "migration" else "-", table.concat(boostIds, "+")}, ":")
 	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_" .. math.floor(sim.residents / 4) .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. (if construction then "|C" else "") .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|" .. table.concat(crewIds, ",") .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
 	-- [분할 생성 재진입 방지] 기존 키와 같더라도 생성 중에는 최신 상태 확인을 예약한다.
 	-- A→B 생성 중 다시 A로 돌아오면 이전 A의 키만 보고 갱신을 누락하지 않는다.
@@ -18127,11 +18131,34 @@ syncScene = function()
 		H.portBuildPending = true
 		return
 	end
+	workspace:SetAttribute("PortMood", sim and sim.mood or "steady")
 	if key == sceneKey then
-		if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
+		-- 기존 생성 잠금으로 부분 갱신 중 장면 교체도 막는다.
+		H.portBuilding = true
+		local ok, err = pcall(function()
+			if sceneCtl and sceneCtl.refreshConstruction then sceneCtl.refreshConstruction(construction, sim) end
+			if sceneCtl and sceneCtl.refreshCelebration then sceneCtl.refreshCelebration(H.buildCelebrate) end
+			if sceneCtl and sceneCtl.setDay then sceneCtl.setDay(p.day) end
+		end)
+		H.portBuilding = false
+		if not ok and H.portRefreshError ~= tostring(err) then
+			H.portRefreshError = tostring(err)
+			warn("[Game] 항구 부분 갱신 오류", err)
+		elseif ok then
+			H.portRefreshError = nil
+		end
+		if H.portBuildPending then
+			H.portBuildPending = false
+			task.defer(syncScene)
+		end
 		return
 	end
-	workspace:SetAttribute("PortMood", sim and sim.mood or "steady")
+	-- 입항 중 같은 항구의 상태가 바뀌어도 선체·마을을 교체하지 않는다.
+	-- 실제 입항 완료 콜백에서 최신 상태를 한 번 확인한다.
+	if sceneKey and H.scenePortId == p.portId and sceneCtl and sceneCtl.arriving and sceneCtl.arriving() then
+		if sceneCtl.setDay then sceneCtl.setDay(p.day) end
+		return
+	end
 	H.portBuilding = true
 	H.portBuildPending = false
 	-- [상태 갱신과 장면 생성 분리] 분할 생성(약 6.5초)을 호출한 쪽이 끝까지 기다리면 State 갱신·탭 전환 같은
@@ -18171,6 +18198,9 @@ syncScene = function()
 		companions = crew,
 		voyagers = view.diplo and view.diplo.voyagers,
 		arrive = arriveNext,
+		onArrived = function()
+			if view and view.player.portId == p.portId and syncScene then syncScene() end
+		end,
 	}, function(tab, facility)
 		-- [방문 단일화] 건물·HUD 이동은 동일한 탭 함수를 사용한다. 건물명만 UI에 전달한다.
 		if TAB_NAME[tab] then openTab(tab, nil, facility) end
@@ -18189,6 +18219,8 @@ syncScene = function()
 	end
 	local postStart = os.clock()
 	sceneKey = key
+	H.scenePortId = p.portId
+	workspace:SetAttribute("PortSceneBuildCount", (workspace:GetAttribute("PortSceneBuildCount") or 0) + 1)
 	sceneCtl = res.controls
 	arriveNext = false
 	sceneSpawn = res.spawn

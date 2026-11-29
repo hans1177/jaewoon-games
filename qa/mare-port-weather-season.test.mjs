@@ -13,3 +13,59 @@ test('계절·날씨별 땅·길·지붕·나무 표현과 내리는 비·눈·�
   assert.ok(!scene.includes('PortCultures.REGION'), '정의 안 된 전역 금지');
   assert.match(scene, /source\.CFrame = CFrame\.new\(cam\.CFrame\.Position \+ Vector3\.new\(0, 26, 0\)\)/);
 });
+
+test('자산 수입 완료 및 같은 항구 입항 중에는 장면을 강제 재생성하지 않는다', () => {
+  const start = game.indexOf('syncScene = function()');
+  const end = game.indexOf('function H.measurePortTransition', start);
+  assert.ok(start >= 0 && end > start);
+  const sync = game.slice(start, end);
+  assert.doesNotMatch(sync, /MareAssetsSettled|sceneKey = nil/);
+  assert.match(sync, /H\.scenePortId == p\.portId and sceneCtl and sceneCtl\.arriving and sceneCtl\.arriving\(\)/);
+  assert.match(sync, /onArrived = function\(\)[\s\S]*?syncScene\(\)/);
+  assert.match(scene, /anim = nil\s+if info\.onArrived then task\.defer\(info\.onArrived\) end/);
+  assert.match(sync, /PortSceneBuildCount/);
+});
+test('같은 항구의 날씨 갱신은 기존 장면에서 원래 표면과 입자 연결을 복구한다', () => {
+  assert.match(scene, /PortWeatherInput"\) == w and folder:GetAttribute\("PortSeason"\) == season then return end/);
+  assert.match(scene, /surface\.Color, surface\.Material, surface\.Reflectance = original\.color, original\.material, original\.reflectance/);
+  assert.match(scene, /weatherBase\[d\] = \{ color = d\.Color, material = d\.Material, reflectance = d\.Reflectance \}/);
+  assert.match(scene, /if previousSource then previousSource:Destroy\(\) end/);
+  assert.match(scene, /source\.Destroying:Connect\(function\(\) follow:Disconnect\(\) end\)/);
+  assert.match(scene, /local controls = \{ setDay = updateWeather, refreshConstruction = info\.refreshConstruction, refreshCelebration = info\.refreshCelebration \}/);
+  assert.match(game, /if key == sceneKey then[\s\S]*?sceneCtl\.refreshConstruction\(construction, sim\)[\s\S]*?sceneCtl\.setDay\(p\.day\)/);
+});
+
+test('경제 수치와 출항 실패가 불필요한 전체 장면 재생성을 유발하지 않는다', () => {
+  assert.match(game, /table\.sort\(boostIds\)/);
+  assert.match(game, /math\.min\(5, math\.floor\(math\.clamp\(\(eco\.unemployment or 12\) - 8, 0, 24\) \/ 4\)\)/);
+  assert.match(scene, /math\.min\(5, math\.floor\(math\.clamp\(unemp - 8, 0, 24\) \/ 4\)\)/);
+  assert.match(game, /math\.min\(4, math\.floor\(math\.clamp\(econIndex - 105, 0, 80\) \/ 20\)\)/);
+  assert.match(scene, /math\.min\(4, math\.floor\(math\.clamp\(idx - 105, 0, 80\) \/ 20\)\)/);
+  assert.match(game, /if econIndex >= 130 then "market"/);
+  assert.match(game, /if \(eco\.migration or 0\) >= 25 then "migration"/);
+  assert.match(game, /if result and result\.ok then sceneKey = nil end/);
+  assert.match(game, /if not PortScene then return end[^\n]*\n\s*if not view then return end/);
+});
+
+test('동일 공사 필지의 공정 변경은 기존 모델과 주민을 유지한다', () => {
+  assert.match(scene, /local function refreshConstruction\(nextConstruction, nextSim\)/);
+  assert.match(scene, /if plot\.phase ~= phase or plot\.settled ~= settled then/);
+  assert.match(scene, /if stage > phase then\s+if model and model\.Parent then model:Destroy\(\); changed = true end/);
+  assert.match(scene, /elseif not model or not model\.Parent then/);
+  assert.match(scene, /ConstructionPlacedPhase", placed/);
+  assert.match(scene, /refreshConstruction\(info\.construction, info\.sim\)/);
+  assert.match(scene, /info\.refreshConstruction = refreshConstruction/);
+  assert.match(game, /table\.concat\(constructionSites, ","\)/);
+  assert.match(game, /sceneCtl\.refreshConstruction\(construction, sim\)/);
+  assert.match(scene, /if changed then folder:SetAttribute\("PortWeatherInput", nil\) end/);
+});
+
+test('완공 축하 기간 변경은 승인된 깃발만 갱신한다', () => {
+  assert.match(scene, /info\.refreshCelebration = function\(celebrate\)/);
+  assert.match(scene, /if name == lastName and settled == lastSettled then return end/);
+  assert.match(scene, /for _, model in flags do\s+if model\.Parent then model:Destroy\(\) end/);
+  assert.match(scene, /if not flags\[i\] or not flags\[i\]\.Parent then/);
+  assert.match(scene, /flags\[i\] = importedModel\(folder, "Castle", "flag-banner-short", at, 7, false\)/);
+  assert.match(scene, /info\.refreshCelebration\(info\.celebrate\)/);
+  assert.match(game, /sceneCtl\.refreshCelebration\(H\.buildCelebrate\)/);
+});

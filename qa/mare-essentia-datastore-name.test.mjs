@@ -1565,9 +1565,15 @@ test('발전도 해금 장식은 단계적으로 설치되고 기존 완공물�
  assert.match(scene,/TweenService:Create\(piece\.part, timing, \{ CFrame = piece\.final, Transparency = piece\.alpha \}\):Play\(\)/);
  assert.match(scene,/piece\.part\.CanCollide = piece\.solid/);
  assert.match(scene,/if not m\.Parent or not parent\.Parent then return end/);
- assert.match(scene,/phase >= 1 then importedModel\(folder, "Town", "floor_base", at, 13, false, nil, 0\.14\)/);
- assert.match(scene,/phase >= 2 then importedModel\(folder, "Town", "kenney_wood_wall_01",/);
- assert.match(scene,/phase >= 3 then importedModel\(folder, "Town", "kenney_roof_straight_red_01",/);
+ // 공정별 모델은 기존 설치 지연을 유지하고 목표 단계까지 순서대로 추가한다.
+ const constructionStart=scene.indexOf('local function refreshConstruction(nextConstruction, nextSim)');
+ const constructionEnd=scene.indexOf('-- 건축: 널빤지를 쌓고 벽을 세우는 목수',constructionStart);
+ assert.ok(constructionStart>0&&constructionEnd>constructionStart);
+ const construction=scene.slice(constructionStart,constructionEnd);
+ assert.match(construction,/for stage = 1, 3 do/);
+ assert.match(construction,/if stage > phase then[\s\S]*?elseif not model or not model\.Parent then[\s\S]*?importedModel\(folder, "Town", spec\.asset, spec\.position, spec\.size, false, nil, spec\.delay\)/);
+ assert.match(construction,/\{ asset = "floor_base", position = at, size = 13, delay = 0\.14 \},\s*\{ asset = "kenney_wood_wall_01", position = at \+ Vector3\.new\(0, 0, zs \* 4\), size = 12, delay = 0\.85 \},\s*\{ asset = "kenney_roof_straight_red_01", position = at \+ Vector3\.new\(0, 7, zs \* 4\), size = 13, delay = 1\.55 \}/);
+ assert.match(construction,/refreshConstruction\(info\.construction, info\.sim\)/);
  assert.match(scene,/local newGrade = previousDecor and tier > \(previousDecor\[d\.kind\] or 0\)/);
  assert.match(scene,/if info\.sim and info\.sim\.buildings then lastDecorationGrowth\[info\.portId\] = decor end/);
  assert.match(scene,/CityDecorationScaffold/);

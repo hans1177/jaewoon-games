@@ -2394,13 +2394,31 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			end
 		end
 	end
-	-- [완공 축하] 최근 완공한 건물이 있으면 광장 쪽에 깃발 줄을 세운다(승인된 깃발 에셋만, 3일간).
-	if info.celebrate then
+	-- [완공 축하] 서버의 기존 3일 축하 상태에 맞춰 해당 깃발만 설치·정리한다.
+	do
+		local flags = {}
 		local spots = { Vector3.new(-28, 0, 22), Vector3.new(-28, 0, -22), Vector3.new(-52, 0, 26), Vector3.new(-52, 0, -26), Vector3.new(-76, 0, 22), Vector3.new(-76, 0, -22) }
-		for _, at in spots do
-			importedModel(folder, "Castle", "flag-banner-short", at, 7, false)
+		local lastName, lastSettled
+		info.refreshCelebration = function(celebrate)
+			local name = celebrate and tostring(celebrate.name) or nil
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			if name == lastName and settled == lastSettled then return end
+			if not name then
+				for _, model in flags do
+					if model.Parent then model:Destroy() end
+				end
+				table.clear(flags)
+			else
+				for i, at in spots do
+					if not flags[i] or not flags[i].Parent then
+						flags[i] = importedModel(folder, "Castle", "flag-banner-short", at, 7, false)
+					end
+				end
+			end
+			lastName, lastSettled = name, settled
+			folder:SetAttribute("BuildCelebrate", name)
 		end
-		folder:SetAttribute("BuildCelebrate", tostring(info.celebrate.name))
+		info.refreshCelebration(info.celebrate)
 	end
 	-- 발전도 상승 공사: 새 단계가 열리면 바로 바뀌지 않고, 공사 기간 동안 비계·자재 더미와
 	-- 망치질·자재 나르는 일꾼이 보인다. (공사가 끝나면 클라이언트가 새 단계 장면으로 다시 짓는다)
@@ -2424,6 +2442,57 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			for index = 1, count do table.insert(activeSites, index) end
 		end
 		local n = math.min(#activeSites, maxSites)
+		local constructionPlots = {}
+		-- 동일 필지의 기초·벽·지붕만 증감한다. 비계, 작업 주민, 다른 건물은 유지한다.
+		local function refreshConstruction(nextConstruction, nextSim)
+			local live = nextSim and nextSim.construction
+			if not nextConstruction and not (live and live.active) then return end
+			local stock = nextSim and nextSim.buildings
+			local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+			local changed = false
+			for _, plot in constructionPlots do
+				local builtCount = tonumber(stock and stock[plot.kind]) or 0
+				local unfinished = tonumber(live and live[plot.kind]) or 0
+				local progress = tonumber(nextConstruction and nextConstruction.progress)
+				if progress == nil and unfinished > 0 then progress = builtCount / (builtCount + unfinished) end
+				local phase = math.clamp(math.floor(math.clamp(progress or 0, 0, 1) * 3 + 0.001), 0, 3)
+				if plot.phase ~= phase or plot.settled ~= settled then
+					for stage = 1, 3 do
+						local model = plot.models[stage]
+						if stage > phase then
+							if model and model.Parent then model:Destroy(); changed = true end
+							plot.models[stage] = nil
+						elseif not model or not model.Parent then
+							local spec = plot.specs[stage]
+							model = importedModel(folder, "Town", spec.asset, spec.position, spec.size, false, nil, spec.delay)
+							if model then
+								plot.models[stage] = model
+								model:SetAttribute("BuildPlotId", plot.mark:GetAttribute("BuildPlotId"))
+								model:SetAttribute("ConstructionStageModel", stage)
+								changed = true
+							end
+						end
+					end
+					plot.phase, plot.settled = phase, settled
+					plot.mark:SetAttribute("ConstructionPhase", phase)
+					plot.mark:SetAttribute("BuildPhase", phase)
+					local placed = 0
+					for stage = 1, phase do
+						local model = plot.models[stage]
+						if model and model.Parent then placed += 1 else break end
+					end
+					plot.mark:SetAttribute("ConstructionPlacedPhase", placed)
+				end
+				local spending = tonumber(live and live.spending) or 0
+				if plot.mark:GetAttribute("EconomicConstructionSpending") ~= spending then
+					plot.mark:SetAttribute("EconomicConstructionSpending", spending)
+				end
+				if plot.mark:GetAttribute("EconomicConstructionNeed") ~= unfinished then
+					plot.mark:SetAttribute("EconomicConstructionNeed", unfinished)
+				end
+			end
+			if changed then folder:SetAttribute("PortWeatherInput", nil) end
+		end
 		for slot = 1, n do
 			local i = activeSites[slot]
 			local at = sites[i]
@@ -2437,31 +2506,23 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			-- [실제 공사 단계] 현재 경제의 건설 부족분 대비 이미 건축된 비율로 기초→벽→지붕을 표시한다.
 			-- 원본 저장값이나 공사 완료 판정은 수정하지 않으며, 승인된 3D 건축 메시만 사용한다.
 			local buildingType = types[i]
-			local liveStock = info.sim and info.sim.buildings
-			local buildNeed = info.sim and info.sim.construction
-			local builtCount = tonumber(liveStock and liveStock[buildingType]) or 0
-			local unfinished = tonumber(buildNeed and buildNeed[buildingType]) or 0
-			local progress = tonumber(info.construction.progress)
-			if progress == nil and unfinished > 0 then progress = builtCount / (builtCount + unfinished) end
-			local phase = math.clamp(math.floor(math.clamp(progress or 0, 0, 1) * 3 + 0.001), 0, 3)
-			-- [공정 1→2→3] 바닥·벽체·지붕을 실제 건축 진행도 순서로 세우는 모션.
-			-- 실물경제가 허용한 공정 외에는 모델을 추가하지 않는다.
-			if phase >= 1 then importedModel(folder, "Town", "floor_base", at, 13, false, nil, 0.14) end
-			if phase >= 2 then importedModel(folder, "Town", "kenney_wood_wall_01", at + Vector3.new(0, 0, zs * 4), 12, false, nil, 0.85) end
-			if phase >= 3 then importedModel(folder, "Town", "kenney_roof_straight_red_01", at + Vector3.new(0, 7, zs * 4), 13, false, nil, 1.55) end
 			local mark = part(folder, Vector3.new(1, 1, 1), CFrame.new(at + Vector3.new(0, 0, 0)), Color3.new(1, 1, 1))
-			mark:SetAttribute("ConstructionPhase", phase)
+			mark:SetAttribute("ConstructionPhase", 0)
 			mark:SetAttribute("ConstructionWork", buildingType)
 			-- [건축 필지] 경제 엔진의 기존 공사 상태를 읽는 표시 전용 값. 추후 직접 건축과 동일 키를 사용한다.
 			mark.Name = "ConstructionPlot_" .. buildingType
 			mark:SetAttribute("BuildPlotId", info.portId .. ":construction:" .. buildingType)
 			mark:SetAttribute("BuildType", buildingType)
-			mark:SetAttribute("BuildPhase", phase)
+			mark:SetAttribute("BuildPhase", 0)
 			mark:SetAttribute("BuildState", "constructing")
 			mark:SetAttribute("BuildTier", lvl)
 			mark:SetAttribute("BuildAuthority", "VISUAL_ONLY")
-			mark:SetAttribute("EconomicConstructionSpending", tonumber(liveConstruction and liveConstruction.spending) or 0)
-			mark:SetAttribute("EconomicConstructionNeed", unfinished)
+			-- 기존 공정 모델·좌표·등장 지연 그대로 사용.
+			table.insert(constructionPlots, { kind = buildingType, mark = mark, models = {}, specs = {
+				{ asset = "floor_base", position = at, size = 13, delay = 0.14 },
+				{ asset = "kenney_wood_wall_01", position = at + Vector3.new(0, 0, zs * 4), size = 12, delay = 0.85 },
+				{ asset = "kenney_roof_straight_red_01", position = at + Vector3.new(0, 7, zs * 4), size = 13, delay = 1.55 },
+			} })
 			mark.Transparency = 1
 			mark.CanCollide = false
 			sign(folder, mark, "🚧 공사 중", Color3.fromRGB(200, 120, 30), 9)
@@ -2471,6 +2532,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			end
 			path(at + Vector3.new(-8, 0, -zs * 8), at + Vector3.new(10, 0, -zs * 8), "carry", 1.7, { role = "Barbarian", hat = "cap" })
 		end
+		refreshConstruction(info.construction, info.sim)
+		info.refreshConstruction = refreshConstruction
 	end
 	-- 건축: 널빤지를 쌓고 벽을 세우는 목수 (2단계부터)
 	if lvl >= 2 then
@@ -9606,12 +9669,28 @@ function PortScene.build(info, onFacility)
 	-- 예전엔 날씨가 항구 장면에 전달되지 않았고(info.weather 없음), 지시서 항구의 길 색만 바뀌었다.
 	-- 이제 날짜·위도·항구로 정해지는 날씨(Voyage.weather)와 계절(Voyage.season)을 모든 항구의 땅·길·지붕·나무에 입힌다.
 	-- 색·재질만 바꾸는 화면 효과(새 도형 없음). 저장·경제·충돌 불변.
-	local weatherOk, weatherError = pcall(function()
+	-- 변경된 표면만 원래 재질로 복구하고 동일한 장면에서 기존 날씨 효과를 다시 적용한다.
+	local weatherBase = {}
+	local function updateWeather(day, forecast)
+		local weatherOk, weatherError = pcall(function()
 		local port = PortData.Ports[info.portId] or {}
 		local lat = tonumber(port.lat) or 0
-		local day = tonumber(info.day) or 0
+		day = tonumber(day) or 0
 		local season = Voyage.season(day, lat) -- 1 겨울 2 봄 3 여름 4 가을
-		local w = if type(info.weather) == "string" and info.weather ~= "" then info.weather else Voyage.weather(day, info.portId).id
+		local w = if type(forecast) == "string" and forecast ~= "" then forecast else Voyage.weather(day, info.portId).id
+		if folder:GetAttribute("PortWeatherInput") == w and folder:GetAttribute("PortSeason") == season then return end
+		-- 실패 중간 상태는 완료로 캐시하지 않는다.
+		folder:SetAttribute("PortWeatherInput", nil)
+		for surface, original in weatherBase do
+			if surface:IsDescendantOf(folder) then
+				surface.Color, surface.Material, surface.Reflectance = original.color, original.material, original.reflectance
+			end
+		end
+		table.clear(weatherBase)
+		local previousSource = folder:FindFirstChild("PortPrecipitationSource")
+		if previousSource then previousSource:Destroy() end
+		folder:SetAttribute("PortWeatherParticles", nil)
+		setDay(day)
 		local cold = math.abs(lat) >= 40
 		local tropical = math.abs(lat) < 23.5
 		local wet = w == "rain" or w == "storm"
@@ -9620,10 +9699,25 @@ function PortScene.build(info, onFacility)
 			elseif tropical then (if season == 3 then "monsoon_green" else "dry_bright")
 			elseif season == 4 then "autumn" elseif season == 2 then "spring"
 			elseif season == 3 and math.abs(lat) < 42 then "dry_summer" else "plain"
-		folder:SetAttribute("PortVisualWeather", if snow then "snow" else w)
+		local visualWeather = if snow then "snow" else w
+		local previousWeather = folder:GetAttribute("PortVisualWeather")
+		folder:SetAttribute("PortVisualWeather", visualWeather)
 		folder:SetAttribute("PortSeason", season)
 		folder:SetAttribute("PortGroundLook", look)
-		if look == "plain" then return end
+		if previousWeather ~= visualWeather then
+			for _, subject in folder:GetDescendants() do
+				if subject:IsA("Model") and subject:GetAttribute("NpcAssetProfile") then
+					Pose.applyRegisteredMobOutfit(subject)
+				end
+			end
+		end
+		if look == "plain" then
+			for _, attribute in { "PortWeatherGroundParts", "PortWeatherRoads", "PortWeatherRoofs", "PortWeatherLeaves" } do
+				folder:SetAttribute(attribute, 0)
+			end
+			folder:SetAttribute("PortWeatherInput", w)
+			return
+		end
 		local SNOW, WET, DUST = Color3.fromRGB(236, 240, 246), Color3.fromRGB(58, 62, 66), Color3.fromRGB(206, 176, 130)
 		local AUTUMN = { Color3.fromRGB(196, 112, 44), Color3.fromRGB(214, 160, 52), Color3.fromRGB(150, 70, 40) }
 		local BLOSSOM = Color3.fromRGB(240, 186, 206)
@@ -9645,6 +9739,10 @@ function PortScene.build(info, onFacility)
 					or string.find(lowerAsset, "plant", 1, true) or string.find(name, "leaf", 1, true)
 					or string.find(name, "foliage", 1, true) or string.find(name, "canopy", 1, true)
 				local roof = string.find(name, "roof", 1, true) ~= nil
+				if not (model and model:FindFirstChildOfClass("Humanoid"))
+					and (isGround or isRoad or roof or (plant and greenish(d.Color))) then
+					weatherBase[d] = { color = d.Color, material = d.Material, reflectance = d.Reflectance }
+				end
 				if model and model:FindFirstChildOfClass("Humanoid") then
 					-- 사람은 옷 규칙(PortVisualWeather)으로 따로 처리
 				elseif isGround then
@@ -9731,13 +9829,17 @@ function PortScene.build(info, onFacility)
 				local cam = workspace.CurrentCamera
 				if cam then source.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(0, 26, 0)) end
 			end)
+			source.Destroying:Connect(function() follow:Disconnect() end)
 		end
 		folder:SetAttribute("PortWeatherGroundParts", ground)
 		folder:SetAttribute("PortWeatherRoads", roads)
 		folder:SetAttribute("PortWeatherRoofs", roofs)
 		folder:SetAttribute("PortWeatherLeaves", leaves)
-	end)
-	folder:SetAttribute("PortWeatherAudit", if weatherOk then "PASS" else "FAIL:" .. tostring(weatherError))
+		folder:SetAttribute("PortWeatherInput", w)
+		end)
+		folder:SetAttribute("PortWeatherAudit", if weatherOk then "PASS" else "FAIL:" .. tostring(weatherError))
+	end
+	updateWeather(info.day, info.weather)
 	-- [마을에 국가 표시 · 2026-11-29 오너: "항구별 국가별 연결"] 지금 주인 나라(점령·식민 반영, Econ.portNation)의
 	-- 국기 색을 마을 깃발에 입히고, 항만청 앞에 국기 2개. 식민지는 원래 나라 작은 깃발, 전쟁 중이면 붉은 전쟁 깃발.
 	-- 화면 표시만(저장·경제 판정 불변).
@@ -10230,6 +10332,7 @@ function PortScene.build(info, onFacility)
 				flow = math.clamp(remain * 1.6, 0, 1)
 				if a >= 1 then
 					anim = nil
+					if info.onArrived then task.defer(info.onArrived) end
 				end
 			end
 		end
@@ -10258,7 +10361,10 @@ function PortScene.build(info, onFacility)
 		conn:Disconnect()
 	end)
 
-	local controls = { setDay = setDay }
+	local controls = { setDay = updateWeather, refreshConstruction = info.refreshConstruction, refreshCelebration = info.refreshCelebration }
+	function controls.arriving()
+		return anim ~= nil and anim.kind == "arrive"
+	end
 	-- 출항 연출 시작. 배가 부두를 떠난다. 걸리는 시간(초)을 돌려준다.
 	function controls.depart(dur)
 		anim = { kind = "depart", start = os.clock(), dur = dur or 5 }
