@@ -3965,6 +3965,8 @@ local function call(action, payload)
 				return names
 			end)(),
 			weatherName = view.weather and view.weather.name,
+			weatherId = view.weather and view.weather.id,
+			clockTime = game:GetService("Lighting").ClockTime,
 			-- [해역별 해전 연출] 기존 항구 좌표를 배경 선택에만 전달한다. 서버 전투·저장 불변.
 			portId = view.player and view.player.portId,
 			portLat = view.player and PortData.Ports[view.player.portId] and PortData.Ports[view.player.portId].lat,
@@ -6529,7 +6531,17 @@ function RENDERERS.harbor()
 			else
 				btn = { text = "수락", color = COLORS.blue, onClick = function() call("AcceptBounty", { bountyId = b.id }) end }
 			end
-			local brow = mkRow(content, b.title, sub, { btn }, 60)
+			local buttons = { btn }
+			if b.loreCardId and view.codex then
+				for _, card in view.codex.cards or {} do
+					if card.id == b.loreCardId and card.found then
+						table.insert(buttons, { text = "백과", color = COLORS.gold, onClick = function() H.showCardDetail(card) end })
+						break
+					end
+				end
+			end
+			local detail = (b.ending or b.story or "") .. (if b.loreName then "\n관련 백과: " .. b.loreName else "")
+			local brow = mkRow(content, b.title, sub .. (if detail ~= "" then "\n" .. detail else ""), buttons, 126)
 			withIcon(brow, "Cargo", if b.kind == "hunt" then "box-open" else "crate" , nil, 44)
 			return brow
 		end)
@@ -7108,13 +7120,14 @@ function RENDERERS.status()
 		add(function()
 			local weapon = Weapons.get(id)
 			local xp = math.max(0, math.floor((view.weaponPractice or {})[id] or 0))
-			-- 전투 후보 #15817의 실제 숙련 기준. 메뉴는 저장 경험치만 읽고 전투 판정은 하지 않는다.
-			local thresholds = { 0, 8, 26, 55, 100, 170, 260, 380, 530, 720 }
-			local rank = 1
-			for i, need in thresholds do if xp >= need then rank = i end end
-			local nextXp = thresholds[rank + 1]
+			-- 서버와 전투가 공유하는 숙련 정본만 사용한다.
+			local thresholds = Weapons.MasteryXp
+			local rank = Weapons.masteryRank(xp)
+			local nextXp = Weapons.MasteryXp[rank + 1]
 			local row = mkRow(content, weapon.name .. " · 숙련 " .. rank .. "단", string.format("경험치 %d%s · %s", xp, if nextXp then "/" .. nextXp else " · 최고", weapon.note), nil, 194)
 			row.Name = "WeaponMasteryTree_" .. id
+			row:SetAttribute("WeaponMasteryRank", rank)
+			row:SetAttribute("WeaponMasteryExperience", xp)
 			if weapon.model then withIcon(row, "Relics", weapon.model, nil, 52) end
 			local box = row:FindFirstChild("RowText")
 			if box then
@@ -7284,7 +7297,8 @@ function RENDERERS.status()
 				corner(fill, 4)
 				local skillText = if rank == 1 then "기본 공격 · 자동 스킬 잠김" elseif rank < 4 then design.heavyName .. " 해금" else design.heavyName .. "·" .. design.sweepName .. " 해금"
 				mkLabel(box, string.format("연속 공격 %d단 · %s", rank, skillText), 13, INK, true)
-				mkLabel(box, if rank >= 8 then "필살기 해금 · 전투 중 충전 필요" else "필살기 8단 해금 · 경험치 380 필요", 13, if rank >= 8 then Color3.fromRGB(47, 122, 58) else INK_SOFT, true)
+				mkLabel(box, if rank >= 8 then "필살기 해금 · 전투 중 충전 필요" else "필살기 잠김(8단) · 경험치 " .. tostring(Weapons.MasteryXp[8]) .. " 필요", 13, if rank >= 8 then Color3.fromRGB(47, 122, 58) else INK_SOFT, true)
+				mkLabel(box, if rank >= 9 then "동료 연계 해금" else "동료 연계 잠김(9단)", 13, INK, true)
 			end
 			return row
 		end)
@@ -9714,7 +9728,21 @@ function H.startField(s)
 	end
 	-- [무기 숙련] 기존 서버 탐험 자격을 확인하고 이번 탐험의 정산 시작 시각을 기록한다.
 	local beginResult = call("FieldPracticeBegin", { siteId = s.id })
-	local practiceAllowed = beginResult ~= nil and beginResult.ok == true
+	local fieldRunId = beginResult and beginResult.fieldRunId
+	local practiceAllowed = beginResult ~= nil and beginResult.ok == true and type(fieldRunId) == "number"
+	if not practiceAllowed then
+		inField = false
+		applyView()
+		main.Visible = true
+		workspace:SetAttribute("FieldEntryStage", "FAILED")
+		message, messageOk = "탐험 기록을 연결하지 못했어요. 다시 시도해 주세요", false
+		render()
+		return
+	end
+	-- 서버 입장 확인에서 다시 읽은 현재 탐험 진행만 복원한다.
+	for _, site in (view and view.sites or {}) do
+		if site.id == s.id then s = site break end
+	end
 	workspace:SetAttribute("FieldEntryStage", "BUILDING")
 	local startOk, startResult = pcall(FieldScene.start, {
 		battleLevel = battleLevel,
@@ -9736,8 +9764,17 @@ function H.startField(s)
 		name = s.name,
 		portId = s.portId,
 		siteId = s.id, -- 기존 Sites의 지역·도감 후보를 탐험 시각 연출에 그대로 연결한다.
+		clockTime = game:GetService("Lighting").ClockTime,
+		weatherId = view and view.weather and view.weather.id,
 		portScenery = PortScene and PortScene.Signatures and PortScene.Signatures[s.portId], -- 항구 경관 정본, 시각 전용
 		observableCards = s.observableCards, -- 서버에서 미발견/시대/선행지식 검증한 카드만 표시한다.
+		fieldStory = s.fieldStory, -- 현재 현장 의뢰와 다음 이야기의 정본 연결
+		fieldCheckpoint = s.fieldCheckpoint,
+		fieldEncounter = beginResult.fieldEncounter, -- 서버가 검증한 탐험지 편성
+		onCheckpoint = function(stage, cardId)
+			local response = call("FieldCheckpoint", { siteId = s.id, stage = stage, observedCardId = cardId, runId = fieldRunId })
+			return response ~= nil and response.ok == true
+		end,
 		nodes = math.clamp(s.days, 1, 3),
 		danger = s.minLevel,
 		seed = #s.id * 31 + s.days,
@@ -9748,14 +9785,16 @@ function H.startField(s)
 			-- [귀환 저장] 클리어·패배·철수 모두 기존 저장 흐름에 숙련 경험치만 기록한다.
 			-- 기존 Explore 보상은 이 기록과 무관하게 원래 서버 판정으로만 지급한다.
 			if practiceAllowed then
-				call("FieldPracticeCommit", { siteId = s.id, hits = gainedPractice or {},
+				call("FieldPracticeCommit", { siteId = s.id, runId = fieldRunId, hits = gainedPractice or {},
 					record = streakRecord and streakRecord.hits or 0 })
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				call("Explore", { siteId = s.id, observedCardId = observedCardId })
+				call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
 			else
-				message = if result == "defeat" then "산적에게 쫓겨 탐험을 접었어요" else "탐험을 중단하고 항구로 돌아왔어요"
+				message = if result == "defeat" then "탐험에서 패배했어요. 저장된 구역부터 재도전할 수 있어요" else "항구로 돌아왔어요. 저장된 구역부터 이어갈 수 있어요"
+				-- 미완료 보스는 중간 체력을 복원하지 않는다. 완료 구역은 기존 서버 기록을 유지한다.
+				if s.minLevel >= 3 then message ..= " · 미완료 두목은 만피로 재시작" end
 				messageOk = false
 				render()
 			end
@@ -9978,7 +10017,7 @@ function RENDERERS.explore()
 			local site = selected
 			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" else string.format("난이도 %d/5단 · 발견 %d · %d일", math.clamp(site.minLevel or 1, 1, 5), site.left, site.days)
 			local row = mkRow(content, site.name, reason .. (if site.fieldQuest then "\n현장 의뢰: " .. site.fieldQuest else ""), {
-				{ text = if site.left == 0 then "조사 완료" elseif not site.unlocked then "조건 잠김" else "지상맵 입장", color = COLORS.gold, enabled = site.unlocked and site.left > 0, onClick = function() H.startField(site) end },
+				{ text = if site.left == 0 then "조사 완료" elseif not site.unlocked then "조건 잠김" elseif site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장", color = COLORS.gold, enabled = site.unlocked and site.left > 0, onClick = function() H.startField(site) end },
 			}, 136)
 			if H.hasIconArt("explore") then withIcon(row, "FacilityArt", "explore", nil, 66) end
 			local box = row:FindFirstChild("RowText")
@@ -12914,7 +12953,7 @@ do
 				end
 			end
 		end
-		local hint = mkLabel(box, if d.boss then "카드 보상은 기존 카드 메뉴에서 선택해 줘." elseif chapterEnd then "다음 장은 일지에서 확인해 줘." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
+		local hint = mkLabel(box, if d.boss then "카드 보상은 기존 카드 메뉴에서 선택해 줘." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
 		hint.Size = UDim2.new(1, 0, 0, 0)
 		hint.TextXAlignment = Enum.TextXAlignment.Center
 		local epic = chapterEnd or grade >= 4
@@ -16738,7 +16777,8 @@ function RENDERERS.quest()
 		local specs = {
 			{ text = string.format("진행 %d", #view.quests.active), color = if section == "active" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "active"; H.questDetailId = nil; render() end },
 			{ text = string.format("목표 %d", #autos), color = if section == "auto" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "auto"; render() end },
-			{ text = "탐험", color = if section == "field" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "field"; render() end },
+			{ text = "지상 탐험", color = if section == "field" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "field"; render() end },
+			{ text = "해상 전투", color = if section == "sea" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "sea"; render() end },
 			{ text = string.format("완료 %d", #view.quests.done), color = if section == "done" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "done"; render() end },
 		}
 		for i, spec in specs do
@@ -16823,7 +16863,8 @@ function RENDERERS.quest()
 			local said = if ex and ex.speaker then string.format("\n%s: \"%s\"", ex.speaker, ex.line) else ""
 			local compact = (if q.chapter then tostring(q.chapter) .. " · " else "") .. (if q.kind == "deliver" and done >= q.amount then "납품 가능" else "진행 중")
 			local row = mkRow(content, q.name, if expanded then strandText(q) .. (if q.problem or q.chapter or q.prevEnding then "" else said) else compact, buttons, 92)
-			local stamp = if q.chapter and H.hasIconArt("chapter") then "chapter" else "quest"
+			local stamp = if q.kind == "win" then "battle" elseif q.kind == "war_clear" then "war"
+				elseif q.chapter and H.hasIconArt("chapter") then "chapter" else "quest"
 			if H.hasIconArt(stamp) then withIcon(row, "FacilityArt", stamp, nil, 44) end
 			local textBox = row:FindFirstChild("RowText")
 			if textBox then
@@ -16916,6 +16957,64 @@ function RENDERERS.quest()
 		end
 	else
 		add(function() return mkLabel(content, "기록된 탐험 항로 없음", 14, INK_SOFT, true) end)
+	end
+	elseif section == "sea" then
+	-- [해상 일지] 지상 탐험과 같은 승인 원화 카드·직접 진입 버튼을 사용한다.
+	-- 기존 서버 Hunt/WarStart/WarNext만 호출하며 의뢰 진행·보상·해금은 그대로.
+	local tiles, seen = {}, {}
+	local function navalTile(q, active)
+		if seen[q.id] or (q.kind ~= "win" and q.kind ~= "war_clear") then return end
+		seen[q.id] = true
+		local done = math.min(q.progress or 0, q.amount or 1)
+		local total = math.max(1, q.amount or 1)
+		local w = view.war
+		local targetId = q.warId or (q.story2 and q.story2.warId)
+		if not targetId and q.regionId then targetId = "war_" .. q.regionId end
+		local operation
+		for _, candidate in view.wars or {} do
+			if targetId and candidate.id == targetId then operation = candidate; break end
+		end
+		local caption, enabled, action = "출격", true, nil
+		local detail = string.format("%d/%d · 난이도 %d/5", done, total, math.clamp(q.grade or 1, 1, 5))
+		if done >= total then
+			caption, enabled = "목표 달성", false
+		elseif not active and not q.auto then
+			caption, action = "의뢰 확인", function() openTab("board") end
+		elseif q.portId and q.portId ~= view.player.portId then
+			caption, action = "항해 지도", function() openTab("map") end
+			detail ..= " · " .. (q.portName or "목적지")
+		elseif q.kind == "war_clear" then
+			if w then
+				if w.id == targetId then
+					caption, enabled, action = "해전 이어하기", w.next == true, function() call("WarNext") end
+					detail ..= string.format(" · %d/%d파도", w.wave, w.total)
+				else
+					caption, enabled = "다른 작전 진행 중", false
+				end
+			elseif operation then
+				caption, enabled, action = "해상맵 입장", operation.blocked == nil, function() call("WarStart", { id = operation.id }) end
+				detail ..= if operation.blocked then " · " .. operation.blocked else string.format(" · %d파도", operation.waves)
+			else
+				caption, action = "작전 확인", function() openTab("war") end
+			end
+		elseif w then
+			-- Hunt는 진행 중인 함대전을 종료하므로 일지에서 실수로 포기하지 않게 한다.
+			caption, enabled = "함대전 진행 중", false
+		elseif view.ship.hull < view.ship.maxHull * 0.3 then
+			caption, enabled = "선체 수리 필요", false
+		else
+			caption, action = "해상맵 입장", function() call("Hunt") end
+		end
+		table.insert(tiles, { kind = "FacilityArt", icon = if q.kind == "war_clear" then "war" else "battle",
+			title = q.name, sub = detail, btn = caption, color = COLORS.red, enabled = enabled and action ~= nil, onClick = action,
+			btn2 = if operation and operation.blocked and not w and done < total then { text = "해도", color = COLORS.blue, onClick = function() openTab("map") end } else nil })
+	end
+	for _, q in view.quests.active do navalTile(q, true) end
+	for _, q in view.quests.available do navalTile(q, false) end
+	if #tiles > 0 then
+		add(function() return H.tileGrid(tiles, content, 176, 210) end)
+	else
+		add(function() return mkLabel(content, "진행 가능한 해상 전투 의뢰 없음", 14, INK_SOFT, true) end)
 	end
 	elseif section == "done" then
 	if #view.quests.done == 0 then
@@ -19903,7 +20002,7 @@ function H.openCabin()
 
 		-- 왼쪽: 큰 배 그림과 능력
 		local shipW = if wide then 0.42 else 1
-		local shipHeight = if wide then 370 else 254
+		local shipHeight = if wide then 400 else 330
 		local shipBox = mkBox(root, UDim2.fromOffset(8, 74), if wide then UDim2.new(shipW, -12, 0, shipHeight) else UDim2.new(1, -16, 0, shipHeight), COLORS.leather)
 		corner(shipBox, 8)
 		local si = SHIP_ICON[sh.id]
@@ -19918,6 +20017,22 @@ function H.openCabin()
 		info.Size = UDim2.new(1, -20, 0, 90)
 		info.AutomaticSize = Enum.AutomaticSize.None
 		info.TextXAlignment = Enum.TextXAlignment.Center
+		-- [선장실 성장 요약] 기존 배치 현황과 별도로 실제 숙련 경험치에서 상세 성장으로 이동한다.
+		local mainWeapon = Weapons.originWeapon(view.captain and view.captain.origin and view.captain.origin.id, view.player and view.player.year)
+		local xp = math.max(0, math.floor(tonumber((view.weaponPractice or {})[mainWeapon.id]) or 0))
+		local rank = Weapons.masteryRank(xp)
+		local nextXp = Weapons.MasteryXp[rank + 1]
+		local masteryText = string.format("%s %d단 · %s", mainWeapon.name, rank, if nextXp then tostring(xp) .. "/" .. tostring(nextXp) else "최고 단계")
+		local mastery = mkButton(shipBox, masteryText, COLORS.gold, UDim2.new(1, -20, 0, 44), function()
+			close()
+			H.captainPage = "skills"
+			openTab("status")
+		end, true)
+		mastery.Name = "CabinWeaponMastery"
+		mastery.Position = UDim2.fromOffset(10, px + 118)
+		mastery.TextSize = 14
+		mastery:SetAttribute("WeaponMasteryRank", rank)
+		mastery:SetAttribute("WeaponMasteryExperience", xp)
 		local vac = v.vacancy
 		if vac and (vac.speed < 0 or vac.cannon < 0) then
 			local w = mkLabel(shipBox, "조타수/포술장 자리가 비어 있어요 (" .. (if vac.speed < 0 then "속도 -2% " else "") .. (if vac.cannon < 0 then "포격 -2%" else "") .. ")", 12, COLORS.gold, true)
