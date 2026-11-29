@@ -544,3 +544,20 @@ test('연구 목록은 실제 조건 진행률과 계보 이동 선택을 함께
   assert.match(tech, /H\.techSelectedId = nextTech\.id\s+H\.techFilter = "all"/);
   assert.match(tech, /row\.AbsolutePosition\.Y - list\.AbsolutePosition\.Y/);
 });
+
+
+test('공통 메뉴 카드가 좁아질 때 아이콘과 복수 조작을 세로로 재배치한다', () => {
+  const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
+  const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
+  assert.match(row, /width - iconInset - 12 < 150/);
+  assert.match(row, /if stackIcon then textHeight = iconHeight \+ layout\.AbsoluteContentSize\.Y \+ 12 end/);
+  assert.match(grid, /actualW - card\.textX - 8 < 112/);
+  assert.match(grid, /card\.secondButton ~= nil and actualW < 252/);
+  for (const width of [144,180,240,251,252,320,480,832]) {
+    const stacked = width < 252;
+    assert.ok((stacked ? width - 16 : width / 2 - 12) >= 114);
+    const iconInset=112;
+    const left=width-iconInset-12<150?8:iconInset;
+    assert.ok(width-left-12>=112);
+  }
+});

@@ -1312,13 +1312,18 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	local function fitRow()
 		local width = row.AbsoluteSize.X
 		-- [모바일 장부] 버튼이 많은 정보 카드에서는 글과 조작 영역을 세로로 나눈다.
-        local left = textBox.Position.X.Offset
-		local narrow = width > 0 and btnCount > 0 and width < math.max(520, left + btnWidth + 240)
-		local buttonSpace = if narrow then 0 else btnWidth
-		textBox.Size = UDim2.new(1, -(left + buttonSpace + 12), if narrow then 0 else 1, if narrow then math.max(30, layout.AbsoluteContentSize.Y + 10) else -8)
 		local rowIcon = row:FindFirstChild("RowIcon")
 		local iconHeight = if rowIcon then rowIcon.Size.Y.Offset + 16 else 0
+		local iconInset = if rowIcon then rowIcon.Size.X.Offset + 16 else 8
+		local stackIcon = rowIcon ~= nil and width > 0 and width - iconInset - 12 < 150
+		local left = if stackIcon then 8 else iconInset
+		local narrow = width > 0 and btnCount > 0 and width < math.max(520, left + btnWidth + 240)
+		local buttonSpace = if narrow then 0 else btnWidth
+		textBox.Position = UDim2.fromOffset(left, if stackIcon then iconHeight else 4)
+		textBox.Size = UDim2.new(1, -(left + buttonSpace + 12), if narrow or stackIcon then 0 else 1, if narrow or stackIcon then math.max(30, layout.AbsoluteContentSize.Y + 10) else -8)
 		local textHeight = math.max(layout.AbsoluteContentSize.Y + 12, iconHeight)
+		if stackIcon then textHeight = iconHeight + layout.AbsoluteContentSize.Y + 12 end
+		row:SetAttribute("IconStacked", stackIcon)
 		-- [모바일 조작] 좁은 화면의 3~4개 버튼을 두 줄로 나눠 읽기 쉬운 너비 확보.
         local buttonColumns = if narrow then math.clamp(math.floor(width / 126), 1, btnCount) else btnCount
         local buttonRows = if narrow then math.ceil(btnCount / math.max(1, buttonColumns)) else 0
@@ -1338,7 +1343,8 @@ local function mkRow(parent, title, subtitle, buttons, height)
 			end
 		end
 		if rowIcon then
-			rowIcon.Position = if narrow then UDim2.fromOffset(8, 8)
+			rowIcon.Position = if stackIcon then UDim2.new(0.5, -rowIcon.Size.X.Offset / 2, 0, 8)
+				elseif narrow then UDim2.fromOffset(8, 8)
 				else UDim2.new(0, 8, 0.5, -rowIcon.Size.Y.Offset / 2)
 		end
 	end
@@ -1420,7 +1426,7 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		nm.TextXAlignment = if compactCards then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 		nm.TextTruncate = Enum.TextTruncate.None
 		nm.TextWrapped = true
-		local cardLayout: {[string]: any} = { title = nm, iconPx = iconPx, textX = textX, textY = textY, hasButtons = it.btn ~= nil }
+		local cardLayout: {[string]: any} = { title = nm, icon = ic, iconPx = iconPx, textX = textX, textY = textY, hasButtons = it.btn ~= nil }
 		cardLayouts[i] = cardLayout
 		if it.sub then
 			local sb = mkLabel(tile, it.sub, 17, INK_SOFT, false)
@@ -1468,6 +1474,7 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			b1.Position = UDim2.new(0, 8, 1, -buttonHeight - 8)
 			local b2 = mkButton(tile, it.btn2.text, it.btn2.color or COLORS.red, UDim2.new(0.5, -12, 0, buttonHeight), it.btn2.onClick, it.btn2.enabled ~= false)
 			b2.Position = UDim2.new(0.5, 4, 1, -buttonHeight - 8)
+			cardLayout.firstButton, cardLayout.secondButton = b1, b2
 		elseif it.btn then
 			local b = mkButton(tile, it.btn, it.color or COLORS.gold, UDim2.new(1, -16, 0, buttonHeight), it.onClick, on)
 			b.Position = UDim2.new(0, 8, 1, -buttonHeight - 8)
@@ -1481,12 +1488,17 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		local gap = 8
 		local columns = math.max(1, math.floor((width + gap) / (cellW + gap)))
 		columns = math.min(columns, math.max(1, #items))
-		local actualW = math.max(120, math.floor((width - gap * (columns - 1)) / columns))
+		local actualW = math.max(1, math.floor((width - gap * (columns - 1)) / columns))
 		local actualH = cellH
 		for _, card in cardLayouts do
-			local x = if compactCards then card.textX else 8
-			local y = if compactCards then 10 else card.textY
-			local textW = math.max(32, actualW - x - 8)
+			local stackIcon = compactCards and actualW - card.textX - 8 < 112
+			local x = if compactCards and not stackIcon then card.textX else 8
+			local y = if compactCards and not stackIcon then 10 else card.textY
+			local textW = math.max(1, actualW - x - 8)
+			card.icon.AnchorPoint = if compactCards and not stackIcon then Vector2.zero else Vector2.new(0.5, 0)
+			card.icon.Position = if compactCards and not stackIcon then UDim2.fromOffset(10, 12) else UDim2.new(0.5, 0, 0, 8)
+			card.title.TextXAlignment = if compactCards and not stackIcon then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
+			if card.subtitle then card.subtitle.TextXAlignment = card.title.TextXAlignment end
 			for _, label in { card.title, card.subtitle } do
 				if label then
 					local bounds = textService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(textW, 10000))
@@ -1512,7 +1524,15 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 				y += h + 4
 			end
 			if compactCards then y = math.max(y, card.iconPx + 20) end
-			actualH = math.max(actualH, y + (if card.hasButtons then (if compactCards then 48 else 54) + 16 else 8))
+			local buttonHeight = if compactCards then 48 else 54
+			local stackButtons = card.secondButton ~= nil and actualW < 252
+			if card.secondButton then
+				card.firstButton.Size = if stackButtons then UDim2.new(1, -16, 0, buttonHeight) else UDim2.new(0.5, -12, 0, buttonHeight)
+				card.secondButton.Size = card.firstButton.Size
+				card.firstButton.Position = UDim2.new(0, 8, 1, if stackButtons then -2 * buttonHeight - 14 else -buttonHeight - 8)
+				card.secondButton.Position = if stackButtons then UDim2.new(0, 8, 1, -buttonHeight - 8) else UDim2.new(0.5, 4, 1, -buttonHeight - 8)
+			end
+			actualH = math.max(actualH, y + (if card.hasButtons then (if stackButtons then buttonHeight * 2 + 6 else buttonHeight) + 16 else 8))
 		end
 		gl.CellSize = UDim2.fromOffset(actualW, actualH)
 	end
@@ -12933,7 +12953,7 @@ do
 			label.Position = UDim2.fromOffset(64, 3)
 			label.Size = UDim2.new(1, -74, 0, 22)
 			label.Font = Enum.Font.GothamBold
-			label.TextSize = 15
+			label.TextSize = 18
 			label.TextColor3 = Color3.fromRGB(255, 244, 222)
 			label.TextXAlignment = Enum.TextXAlignment.Left
 			label.TextTruncate = Enum.TextTruncate.AtEnd
@@ -12945,7 +12965,7 @@ do
 			why.Position = UDim2.fromOffset(64, 24)
 			why.Size = UDim2.new(1, -74, 0, 18)
 			why.Font = Enum.Font.Gotham
-			why.TextSize = 12
+			why.TextSize = 15
 			why.TextColor3 = Color3.fromRGB(214, 196, 160)
 			why.TextXAlignment = Enum.TextXAlignment.Left
 			why.TextTruncate = Enum.TextTruncate.AtEnd
@@ -12978,7 +12998,7 @@ do
 		-- 넓은 화면: 왼쪽 선장 카드(270)와 오른쪽 메뉴(236) 사이 폭. 좁은 화면: 위쪽 메뉴 아래(layoutDock 이 자리 계산).
 		local wide = vp.X >= 790
 		local w = if wide then math.clamp(vp.X - 590, 260, 480) else math.max(1, math.min(460, vp.X - 24))
-		local chipHeight = if step.why then 52 else 44
+		local chipHeight = if step.why then 58 else 48
 		chip.AnchorPoint = Vector2.new(0.5, 0)
 		chip.Size = UDim2.fromOffset(w, chipHeight)
 		chip.Position = UDim2.fromOffset(vp.X / 2, H.nextChipTop or 8)
