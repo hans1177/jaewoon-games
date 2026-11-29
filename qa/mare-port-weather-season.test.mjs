@@ -288,3 +288,13 @@ test('주택 철거와 빈 필지 교체는 기존 장면을 유지한다', () =
   const key = game.slice(game.indexOf('local buildStamp = table.concat({'), game.indexOf('local developed =', game.indexOf('local buildStamp = table.concat({')));
   assert.ok(!key.includes('bld.house'));
 });
+
+// 길가 시장의 건축량 갱신은 실제 가판대 및 상인 슬롯을 함께 관리한다.
+test('길가 시장 고정 필지와 상인은 개별 증감한다', () => {
+  const stall = scene.slice(scene.indexOf('info.refreshMarketStalls = function'), scene.indexOf('info.refreshMarketStalls(info.sim)'));
+  for (const token of ['nextSim.buildings.market', 'i > stallMax', 'if near then deferred += 1', 'stallSlots[i], stallSpots[i] = nil, nil', 'stallSlots[i], stallSpots[i] = nodes, spot', 'RoadsideMarketDeferred']) assert.ok(stall.includes(token), token);
+  const vendor = scene.slice(scene.indexOf('info.refreshMarketVendors = function'), scene.indexOf('info.refreshMarketVendors()'));
+  for (const token of ['info.marketStallSpots', 'if not spots[i] then', 'table.remove(walkers, index)', 'model:Destroy()', 'stay(back, spot, "stall"']) assert.ok(vendor.includes(token), token);
+  assert.ok(game.includes('sceneCtl.refreshMarketStalls(sim)'));
+  assert.ok(game.includes('sceneCtl.refreshMarketVendors()'));
+});
