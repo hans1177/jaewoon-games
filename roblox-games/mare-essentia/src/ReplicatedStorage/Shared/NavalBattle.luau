@@ -1895,19 +1895,22 @@ function NavalBattle.play(opts)
 			if not ok then warn("[MareEssentia] 해전 연결 정리 오류", err) end
 		end
 		table.clear(conns)
-		-- 기존 전투 입력과 연결을 정리한 뒤 실제 서버 정산 결과만 표시한다.
-		if opts.onSettle and not opts.cardOnly then
-			local ok, receipts = pcall(opts.onSettle)
-			if ok and type(receipts) == "table" then
-				local lines = { repair = "선체를 고쳤소!", medic = "부상자를 치료했어요!", morale = "용기를 잃지 마세요!", supplies = "비상 보급품을 나눴소!" }
-				for _, receipt in receipts do
-					if gui.Parent and lines[receipt.field] and type(receipt.amount) == "number" and receipt.amount > 0 then
-						navalSay("settled_" .. receipt.field, lines[receipt.field], os.clock(), receipt.field, receipt)
-						task.wait(2.2)
+		-- 정산 연출 실패와 무관하게 아래의 장면 정리는 반드시 수행한다.
+		local settledOk, settledErr = pcall(function()
+			if opts.onSettle and not opts.cardOnly then
+				local receipts = opts.onSettle()
+				if type(receipts) == "table" then
+					local lines = { repair = "선체를 고쳤소!", medic = "부상자를 치료했어요!", morale = "용기를 잃지 마세요!", supplies = "비상 보급품을 나눴소!" }
+					for _, receipt in receipts do
+						if gui.Parent and lines[receipt.field] and type(receipt.amount) == "number" and receipt.amount > 0 then
+							navalSay("settled_" .. receipt.field, lines[receipt.field], os.clock(), receipt.field, receipt)
+							task.wait(2.2)
+						end
 					end
 				end
 			end
-		end
+		end)
+		if not settledOk then warn("[MareEssentia] 해전 동료 정산 연출 오류", settledErr) end
 		gui:Destroy()
 		folder:Destroy()
 		if opts.onDone then
