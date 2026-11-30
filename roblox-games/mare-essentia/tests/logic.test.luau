@@ -5449,7 +5449,7 @@ local function testHaggleGames()
 		now = 1000
 		local ok, msg = trade.HaggleStart(st, { goodId = goodId, game = "coin" }, c)
 		check("교역 리듬 시작", ok == true, msg)
-		check("교역 리듬만 출제", st.haggle.pending.game == "rhythm")
+		check("교역 리듬 서버 출제", st.haggle.pending.game == "rhythm")
 		return st, c
 	end
 	local function play(st, c, fraction)
@@ -5500,6 +5500,48 @@ local function testHaggleGames()
 		now += 60
 		check("교역 리듬 기한 초과 결과 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
 		check("교역 리듬 미시작 결과 차단", not trade.HagglePlay(newState(), { goodId = goodId }, c))
+	end
+	do
+		local T: any = D.TradeMath
+		local st = newState()
+		local c = { rng = function() return 0.75 end, now = function() return now end, market = S.MarketClass.new() }
+		now = 1000
+		check("상품 포획 시작", trade.HaggleStart(st, { goodId = goodId, game = "rhythm" }, c))
+		local pend: any = st.haggle.pending
+		check("상품 포획 서버 출제", pend.game == "capture" and #pend.items == 7)
+		local v = S.View.build(st, c).haggle.pending
+		check("상품 포획 공개 자료와 서버 상태 분리", v and #v.items == 7 and v.capture == nil)
+		check("상품 포획 입력 자료 검증", not trade.HaggleCaptureInput(st, { goodId = goodId, held = 1 }, c))
+		for _, entry in { { 2, 0 }, { 3, 4 }, { 5, 8 }, { 7, 12 } } do
+			check("상품 포획 할인 경계 " .. entry[1], T.captureDiscount({ caught = entry[1], missed = 7 - entry[1] }) == entry[2])
+		end
+		check("상품 포획 최고 할인 놓침 제한", T.captureDiscount({ caught = 7, missed = 1 }) == 8)
+		for i = 0, 798, 3 do
+			now = pend.started + pend.countdown + i * T.CAPTURE_STEP
+			local cap = pend.capture
+			local localTime = (i % T.CAPTURE_ROUND_TICKS) * T.CAPTURE_STEP
+			local y = T.captureTarget(pend.items[cap.round], cap.round, localTime + 0.12)
+			local held = cap.pos + cap.velocity * 0.11 < y
+			local ok, _, snap = trade.HaggleCaptureInput(st, { goodId = goodId, held = held }, c)
+			check("상품 포획 경량 입력 응답", ok and snap and snap.tick <= 798)
+		end
+		now = pend.started + pend.duration + 0.4
+		local won = trade.HagglePlay(st, { goodId = goodId, caught = 999, pct = 12 }, c)
+		local pct = st.haggle.deal and math.floor((1 - st.haggle.deal.mult) * 100 + 0.5) or 0
+		check("상품 포획 실제 조작으로 할인 달성", won and pct >= 4 and pct <= 12)
+		check("상품 포획 결과 재전송 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
+		local idle = T.captureNew()
+		T.captureAdvance(idle, pend.items, 40)
+		check("상품 포획 무입력 실패", idle.caught == 0 and idle.missed == 7)
+		local always = T.captureNew()
+		always.held = true
+		T.captureAdvance(always, pend.items, 40)
+		check("상품 포획 누르기만 하면 실패", always.caught == 0 and always.missed == 7)
+		local st2 = newState()
+		now = 1000
+		check("상품 포획 위조 검사 시작", trade.HaggleStart(st2, { goodId = goodId }, c))
+		now += 43.4
+		check("상품 포획 위조 수량 거부", not trade.HagglePlay(st2, { goodId = goodId, caught = 7, pct = 12 }, c) and not st2.haggle.deal)
 	end
 end
 testHaggleGames()
