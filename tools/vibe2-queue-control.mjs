@@ -476,10 +476,19 @@ export function releaseCompletedWorkerArtifactSlots(queueInput,{runArtifacts=[]}
   return{released:releasedTaskIds.length,releasedTaskIds,queue:next};
 }
 
-export function recoverStaleRunningReservations(queueInput, { nowMs = Date.now(), staleMs = DEFAULT_STALE_RUNNING_MS } = {}) {
+export function recoverStaleRunningReservations(queueInput, { nowMs = Date.now(), staleMs = DEFAULT_STALE_RUNNING_MS, assetSourceGameIds = null } = {}) {
   const queue = createVibeContinuousQueue(queueInput);
   let recovered = 0;
+  // [자산 기획] 예약 작업이 없는 경우에도 기존 복구 판정만 선행한다.
+  // 기획에서 전달된 현재 유효 게임의 결정론적 자산 실패 외에는 상태를 건드리지 않는다.
+  const assetSourceScope=assetSourceGameIds===null?null:new Set(assetSourceGameIds);
   const tasks = queue.tasks.map((task) => {
+    if(assetSourceScope&&(
+      !assetSourceScope.has(clean(task.gameId))||task.status!=='blocked'
+      ||task.blocker!=='SOURCE_MODEL_UNAVAILABLE'||task.assetProductionLane!==true
+      ||clean(task.executionLane).toUpperCase()!=='ASSET_DEVELOPMENT'
+      ||clean(task.target).toLowerCase()!=='roblox'
+      ||!(task.evidence||[]).includes('source-no-model-failure-kind:DETERMINISTIC_ROBLOX')))return task;
     // 과거 asset-development 실행 구간에 혼입된 읽기 전용 연구만 구별해 기존 큐로 복귀한다.
     // 실제 게임/에셋 구현과 외부 원칙 미분류 차단은 변경하지 않는다.
     if(task.status==='blocked'

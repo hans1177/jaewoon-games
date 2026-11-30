@@ -4129,3 +4129,30 @@ test('자산 자체 제작기 개선만으로 동일한 차단 자산을 한 번
     assert.equal(recover({...base,[flag]:true}).recovered,0,flag);
   }
 });
+
+test('자산 기획 복구는 대기열이 비어도 승인 게임의 결정론적 실패만 기존 복구로 되돌린다',()=>{
+  const base={gameId:'mare-essentia',target:'roblox',department:'development',type:'implementation',
+    assetProductionLane:true,executionLane:'ASSET_DEVELOPMENT',sourceRoot:'roblox-games/mare-essentia',
+    responsibleFiles:['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau'],
+    goal:'verified asset adaptation',status:'blocked',blocker:'SOURCE_MODEL_UNAVAILABLE',retries:2,
+    evidence:['source-no-model-failure-kind:DETERMINISTIC_ROBLOX','source-no-model-codegen-sha256:'+SOURCE_CODEGEN_SHA256]};
+  const tasks=[{...base,id:'eligible'},
+    {...base,id:'not-approved',gameId:'unapproved'},
+    {...base,id:'primary',assetProductionLane:false,executionLane:'GAME_PRIMARY'},
+    {...base,id:'external',evidence:['source-no-model-failure-kind:EXTERNAL_AI','source-no-model-retry-at:2000-01-01T00:00:00Z']},
+    {...base,id:'held',ownerDevelopmentHold:true},
+    {...base,id:'duplicate',evidence:['source-no-model-failure-kind:DETERMINISTIC_ROBLOX','source-no-model-codegen-sha256:'+ASSET_SOURCE_CODEGEN_SHA256]},
+    {...base,id:'running',status:'running',blocker:null,reservationId:'old-lease',reservedAt:'2000-01-01T00:00:00Z'}];
+  const initial=createVibeContinuousQueue({tasks});
+  assert.equal(recoverStaleRunningReservations(initial,{assetSourceGameIds:[]}).recovered,0);
+  const result=recoverStaleRunningReservations(initial,{assetSourceGameIds:['mare-essentia']});
+  assert.equal(result.recovered,1);
+  assert.equal(result.queue.tasks.find(row=>row.id==='eligible').status,'queued');
+  for(const row of initial.tasks.filter(row=>row.id!=='eligible')){
+    assert.deepEqual(result.queue.tasks.find(next=>next.id===row.id),row,row.id);
+  }
+  const eligible=result.queue.tasks.find(row=>row.id==='eligible');
+  assert.equal(eligible.retries,2);
+  assert.equal(eligible.reservationId,null);
+  assert.equal(recoverStaleRunningReservations(result.queue,{assetSourceGameIds:['mare-essentia']}).recovered,0);
+});
