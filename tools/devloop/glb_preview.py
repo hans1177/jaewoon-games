@@ -55,6 +55,13 @@ def render(glb, out, *args):
         return None
     if res.get("errs"):
         print("⚠️ 페이지 오류:", "; ".join(res["errs"])[:300])
+    if "--parts" in args:
+        names = res.get("partNames")
+        part_views = res.get("partViews")
+        views = res.get("views", [])
+        if not isinstance(names, dict) or not names or not isinstance(part_views, list) or len(part_views)!=len(views) or not all(Path(p).is_file() and Path(p).name=="parts_"+Path(v).name.removeprefix("view_") for p,v in zip(part_views,views)):
+            print("부품 식별 촬영 증빙 누락")
+            return None
     return res
 
 
@@ -183,7 +190,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
     elif alternatives:
         raise ValueError("다중 후보는 등록 증빙 비교 전용")
     with tempfile.TemporaryDirectory() as da, tempfile.TemporaryDirectory() as db:
-        flags = ("--quality",) if registration_evidence else ()
+        flags = ("--quality","--parts") if repair_rounds else ("--quality",) if registration_evidence else ()
         ra = render(str(a), da, "--views", views, "--size", "384", *flags)
         if not ra or ra.get("errs") or len(ra.get("views", [])) != 12:
             return None
@@ -195,44 +202,91 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
             for shot in ra["views"]:
                 with Image.open(shot) as im:
                     A.append(im.convert("RGBA"))
+            A_parts = []
+            for shot in ra.get("partViews", []):
+                with Image.open(shot) as im:
+                    A_parts.append((im.convert("RGBA"),ra["partNames"]))
+            if A_parts and len(A_parts)!=len(A):raise ValueError("원본 부품 촬영 누락")
             attempts, best = [], None
             seen = {}
             pending = list(verified)
             repair_history = []
             repair_stop = 'NOT_REQUESTED' if not repair_rounds else 'ROUND_LIMIT'
-            stalled = False
             while pending or repair_rounds:
                 if not pending:
                     if best[0][0]:
                         repair_stop = 'QUALIFIED'; break
-                    if stalled:
-                        repair_stop = 'NO_IMPROVEMENT'; break
-                    if len(repair_history) >= repair_rounds: break
                     _, _, _, base_hash, base_proof, _, base_rows, base_score = best
-                    causes = set()
+                    # 실패 원인별 초과량과 실제 실패 각도를 모아 가장 심한 결함부터 처방한다.
+                    diagnosis = {}
                     for row in base_rows:
                         x,y=row['before'],row['after']
-                        if row['silhouetteIoU']<.97:causes.add('SILHOUETTE_CHANGED')
-                        if y['dark']>x['dark']+.035:causes.add('DARK_AREA_INCREASED')
-                        if y['bright']>x['bright']+.035:causes.add('BRIGHT_AREA_INCREASED')
-                        if y['harsh']>x['harsh']+.025:causes.add('HARSH_EDGE_INCREASED')
-                        if row['rgbDelta']>.25:causes.add('COLOR_DRIFT')
-                        if row['gain'] < -3.:causes.add('VIEW_QUALITY_LOSS')
-                    if base_score['meanGain']<.15:causes.add('LOW_MEAN_GAIN')
-                    if not causes:raise ValueError('재가공 근거 없음')
+                        excesses = {
+                            'SILHOUETTE_CHANGED': (.97-row['silhouetteIoU'])/.03,
+                            'DARK_AREA_INCREASED': (y['dark']-x['dark']-.035)/.035,
+                            'BRIGHT_AREA_INCREASED': (y['bright']-x['bright']-.035)/.035,
+                            'HARSH_EDGE_INCREASED': (y['harsh']-x['harsh']-.025)/.025,
+                            'COLOR_DRIFT': (row['rgbDelta']-.25)/.25,
+                            'VIEW_QUALITY_LOSS': (-3.-row['gain'])/3.,
+                        }
+                        for cause, excess in excesses.items():
+                            if excess > 0:
+                                diagnosis.setdefault(cause, []).append({'view':row['view'],'severity':excess,'region':row.get('defectRegions',{}).get(cause)})
+                    if base_score['meanGain']<.15:
+                        diagnosis['LOW_MEAN_GAIN']=[{'view':'all','severity':(.15-base_score['meanGain'])/.15,'region':None}]
+                    if not diagnosis:raise ValueError('재가공 근거 없음')
+                    # 실제 안전 결함이 있으면 평균 점수를 높이는 처방보다 먼저 해결한다.
+                    priorities = sorted(diagnosis, key=lambda c:(c=='LOW_MEAN_GAIN',-max(d['severity'] for d in diagnosis[c]),-len(diagnosis[c]),c))
+                    retained = set(base_proof.get('repairCauses',[])) - {'LOW_MEAN_GAIN'}
+                    tried = {step['focusCause'] for step in repair_history if step['baseCandidateSha256']==base_hash}
+                    available = [c for c in priorities if c not in tried and (c!='LOW_MEAN_GAIN' or not retained and len(diagnosis)==1)]
+                    # 실제 결함 픽셀의 절반 이상을 동일 후보 메시가 차지할 때만 표면 처방을 제한한다.
+                    # 부품 식별이 모호하면 추측하여 전체 표면을 바꾸지 않는다.
+                    mesh_targets={}
+                    if A_parts:
+                        for cause in available:
+                            if cause=='LOW_MEAN_GAIN':continue
+                            counts={}
+                            total=0
+                            for entry in diagnosis[cause]:
+                                region=entry.get('region') or {}
+                                total+=region.get('pixels',0)
+                                for part in region.get('parts',[]):
+                                    name=part['mesh']
+                                    if part['side']=='candidate' and name.startswith(base_proof['shipBlueprintId']+'_'):
+                                        counts[name]=counts.get(name,0)+part['pixels']
+                            if total and counts:
+                                name=max(counts,key=lambda n:(counts[n],n))
+                                # 형상은 새로 돌출한 후보 픽셀과 제작기의 실제 조절 가능 부위가 일치해야 한다.
+                                # 사라진 원본 형상은 축소 처방으로 복구할 수 없으므로 보류한다.
+                                if counts[name]*2>=total and (cause!='SILHOUETTE_CHANGED' or name in base_proof.get('shapeRepairableMeshes',[])):
+                                    mesh_targets[cause]=name
+                        available=[c for c in available if c in mesh_targets or c=='LOW_MEAN_GAIN']
+                    if not available:
+                        repair_stop = 'NO_IMPROVEMENT'; break
+                    if len(repair_history) >= repair_rounds: break
+                    focus = available[0]
+                    # 개선된 후보의 기존 처방만 유지. 실패한 처방은 다음 후보에 누적하지 않는다.
+                    causes = retained | {focus}
+                    targets={t for t in base_proof.get('repairTargets',[]) if t.partition('=')[0] in retained}
+                    if focus in mesh_targets:
+                        targets.add(focus+'='+mesh_targets[focus])
                     if not Path(os.environ.get('MARE_REFIT_MATERIAL_CANDIDATES','/nonexistent')).is_dir():
                         raise ValueError('재가공에 동일 검증 재질 원본 필요')
                     round_no=len(repair_history)+1
                     trial=Path(db)/('repair-build-%d'%round_no)
                     cmd=[sys.executable,str(repo/'tools/mare-essentia-ship-v5.py'),'--refit-preview','--cannon',base_proof['cannon'],'--plating',str(base_proof['plating']),'--surface-strength',str(base_proof['surfaceStrength']),'--repair-round',str(round_no)]
                     for cause in sorted(causes):cmd.extend(['--repair-cause',cause])
+                    for target in sorted(targets):cmd.extend(['--repair-target',target])
                     cmd.append(base_proof['shipBlueprintId'])
                     subprocess.run(cmd,env={**os.environ,'MARE_V5_BUILD_DIR':str(trial)},check=True,timeout=180)
                     model=trial/('models_mobile' if base_proof['variant']=='mobile' else 'models')/(base_proof['shipBlueprintId']+'-refit-'+base_proof['cannon']+'-p'+str(base_proof['plating'])+'.glb')
                     item=verify_candidate(model)
                     new_proof=item[3]
                     if any(new_proof[k]!=base_proof[k] for k in ('shipBlueprintId','variant','cannon','plating','surfaceStrength')) or new_proof.get('repairRound')!=round_no or new_proof.get('repairCauses')!=sorted(causes):raise ValueError('재가공 증빙 불일치')
-                    repair_history.append({'round':round_no,'baseCandidateSha256':base_hash,'candidateSha256':item[2],'causes':sorted(causes)})
+                    if new_proof.get('repairTargets',[])!=sorted(targets) or new_proof.get('repairAppliedTargets',[])!=sorted(targets) or any(t.partition('=')[2] not in new_proof.get('shapeRepairableMeshes',[]) for t in targets if t.startswith('SILHOUETTE_CHANGED=')):
+                        raise ValueError('재가공 부품 증빙 불일치')
+                    repair_history.append({'round':round_no,'baseCandidateSha256':base_hash,'candidateSha256':item[2],'causes':sorted(causes),'focusCause':focus,'diagnosis':diagnosis,'targets':sorted(targets)})
                     verified.append(item)
                     if item[2] in seen:
                         repair_history[-1]['duplicate']=True
@@ -254,13 +308,20 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                 for shot in rb["views"]:
                     with Image.open(shot) as im:
                         B.append(im.convert("RGBA"))
-                rows = [{"view": angle, **quality_view(x, y)} for angle, x, y in zip(views.split(","), A, B)]
+                B_parts = []
+                for shot in rb.get("partViews", []):
+                    with Image.open(shot) as im:
+                        B_parts.append((im.convert("RGBA"),rb["partNames"]))
+                if bool(A_parts)!=bool(B_parts) or (B_parts and len(B_parts)!=len(B)):
+                    raise ValueError("원본·후보 부품 촬영 불일치")
+                rows = [{"view": angle, **quality_view(x,y,(A_parts[i],B_parts[i]) if A_parts else None)} for i,(angle,x,y) in enumerate(zip(views.split(","),A,B))]
                 score = quality_result(rows)
                 attempt = {"candidateSha256": candidate_hash, "views": rows, **score}
                 if "surfaceStrength" in proof:
                     attempt["surfaceStrength"] = proof["surfaceStrength"]
                 if proof.get('repairRound',0):
                     attempt['repairRound']=proof['repairRound'];attempt['repairCauses']=proof['repairCauses']
+                    attempt['repairTargets']=proof.get('repairTargets',[])
                 attempts.append(attempt)
                 seen[candidate_hash] = attempt
                 rank = (score["eligible"], score["meanGain"], score["worstGain"], score["minSilhouetteIoU"])
@@ -269,7 +330,6 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                     best = (rank, b, data, candidate_hash, proof, B, rows, score)
                 if proof.get('repairRound',0):
                     repair_history[-1]['improved']=improved
-                    stalled=not improved
             if hashlib.sha256(a.read_bytes()).hexdigest() != source_hash or any(hashlib.sha256(p.read_bytes()).hexdigest() != h for p, _, h, _ in verified):
                 raise ValueError("촬영 중 원본·후보 변경")
             _, b, data, candidate_hash, proof, B, rows, score = best
@@ -377,7 +437,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
 QUALITY_VIEWS = "front,side,back,left,frontLeft,frontRight,backLeft,backRight,top,highFront,highBack,lowFront"
 
 
-def quality_view(before, after):
+def quality_view(before, after, part_maps=None):
     """투명 렌더에서 공통 물체 내부만 비교한다. 화질 수치는 미학/Studio 합격과 구분."""
     import numpy as np
     a, b = (np.asarray(im.convert("RGBA"), dtype=np.float64) / 255 for im in (before, after))
@@ -410,7 +470,47 @@ def quality_view(before, after):
     iou = float(both.sum() / union.sum())
     rgb_delta = float(np.abs(a[:, :, :3] - b[:, :, :3])[both].mean())
     safe = iou >= 0.97 and y["dark"] <= x["dark"] + 0.035 and y["bright"] <= x["bright"] + 0.035 and y["harsh"] <= x["harsh"] + 0.025 and rgb_delta <= 0.25
-    return {"before": x, "after": y, "silhouetteIoU": iou, "rgbDelta": rgb_delta, "safe": safe, "gain": y["score"] - x["score"]}
+    # 실패 픽셀을 동일 카메라의 실제 메시 식별 색상에 대조한다. 가려진 부품은 추정하지 않는다.
+    decoded = []
+    if part_maps is not None:
+        for im,names in part_maps:
+            rgba = np.asarray(im.convert("RGBA"),dtype=np.int32)
+            if rgba.shape!=a.shape:raise ValueError("부품 촬영 크기 불일치")
+            ids = rgba[:,:,0] | (rgba[:,:,1]<<8) | (rgba[:,:,2]<<16)
+            ids[rgba[:,:,3]==0]=0
+            if any(str(int(i)) not in names for i in np.unique(ids) if i):
+                raise ValueError("알 수 없는 부품 식별 색상")
+            decoded.append((ids,names))
+    defects = {}
+    if not safe:
+        masks = {}
+        if iou < .97: masks['SILHOUETTE_CHANGED'] = ma ^ mb
+        ya, yb = (im[:, :, :3] @ np.array([.2126,.7152,.0722]) for im in (a,b))
+        if y['dark'] > x['dark']+.035: masks['DARK_AREA_INCREASED'] = both & (yb<.075) & (ya>=.075)
+        if y['bright'] > x['bright']+.035: masks['BRIGHT_AREA_INCREASED'] = both & (yb>.965) & (ya<=.965)
+        if y['harsh'] > x['harsh']+.025:
+            ga, gb = ((np.abs(v[1:-1,2:]-v[1:-1,1:-1])+np.abs(v[2:,1:-1]-v[1:-1,1:-1]))/2 for v in (ya,yb))
+            mask = np.zeros_like(both); mask[1:-1,1:-1] = inner & (gb>.18) & (ga<=.18)
+            masks['HARSH_EDGE_INCREASED'] = mask
+        if rgb_delta > .25: masks['COLOR_DRIFT'] = both & (np.abs(a[:,:,:3]-b[:,:,:3]).mean(axis=2)>.25)
+        for cause, mask in masks.items():
+            yy,xx = np.nonzero(mask)
+            if len(xx):
+                h,w = mask.shape
+                grid = np.bincount(np.minimum(2,yy*3//h)*3+np.minimum(2,xx*3//w), minlength=9)
+                cells = sorted((int(i) for i in np.flatnonzero(grid)),key=lambda i:(-int(grid[i]),i))[:3]
+                defects[cause] = {'pixels':int(len(xx)),'bounds':[int(xx.min()),int(yy.min()),int(xx.max())+1,int(yy.max())+1],'imageSize':[w,h],'hotspots':[{'row':i//3,'column':i%3,'pixels':int(grid[i])} for i in cells]}
+                if decoded:
+                    parts = []
+                    # 윤곽에서 사라진 픽셀은 원본, 나머지는 후보의 실제 보이는 메시로 기록.
+                    for side, (ids,names), selected in [('candidate',decoded[1],mask & mb),('original',decoded[0],mask & ma & ~mb)]:
+                        unique,counts=np.unique(ids[selected],return_counts=True)
+                        parts.extend({'side':side,'mesh':names[str(int(i))],'pixels':int(n)} for i,n in zip(unique,counts) if i and names[str(int(i))])
+                    attributed=sum(p['pixels'] for p in parts)
+                    defects[cause]['attributedPixels']=attributed
+                    defects[cause]['unattributedPixels']=int(len(xx))-attributed
+                    defects[cause]['parts']=sorted(parts,key=lambda p:(-p['pixels'],p['side'],p['mesh']))[:8]
+    return {"before": x, "after": y, "silhouetteIoU": iou, "rgbDelta": rgb_delta, "safe": safe, "gain": y["score"] - x["score"],"defectRegions":defects}
 
 
 def quality_result(rows):

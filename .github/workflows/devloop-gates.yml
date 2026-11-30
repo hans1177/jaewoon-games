@@ -100,7 +100,9 @@ jobs:
         timeout-minutes: 4
         run: |
           set -euo pipefail
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0
+          # 법선의 각도 가중 희소행렬 계산을 사용해 느린 정점별 반복과 경고 폭증을 방지.
+          python3 -m pip install --disable-pip-version-check --quiet --only-binary=scipy numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 pillow==12.3.0
+          python3 -c 'from scipy.sparse import coo_matrix; assert coo_matrix(([1.0], ([0], [0])), shape=(1, 1)).dot([1.0])[0] == 1.0'
           python3 - <<'PY'
           import hashlib, json, os, pathlib, subprocess, zipfile
           from PIL import Image
@@ -207,6 +209,51 @@ jobs:
           path: ${{ runner.temp }}/mare-v5-refit/s*/models*/*-refit-*.glb*
           if-no-files-found: error
           retention-days: 7
+      # [곡면 돛 문양] 기존 제작기 옵션으로 대표 6개 함종의 일반/모바일 실물 및 UV를 검증.
+      - name: Verify independent sail UV candidates
+        if: steps.ship_change.outputs.changed == 'true'
+        env:
+          MARE_V5_BUILD_DIR: ${{ runner.temp }}/mare-v5-sail-uv
+          MARE_REFIT_MATERIAL_CANDIDATES: ${{ runner.temp }}/mare-ship-material-candidates
+        run: |
+          set -euo pipefail
+          python3 tools/mare-essentia-ship-v5.py --refit-preview --sail-uv-preview --cannon basic --plating 0 galleon caravel bermuda_sloop treasure_ship prau geobukseon
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path(os.environ['MARE_V5_BUILD_DIR'])
+          counts = {}
+          for ship in ('galleon','caravel','bermuda_sloop','treasure_ship','prau','geobukseon'):
+              variants = []
+              for folder, variant in [('models','full'),('models_mobile','mobile')]:
+                  model = root / folder / (ship + '-refit-basic-p0-sail-uv.glb')
+                  proof = json.loads(model.with_suffix('.glb.license.json').read_text(encoding='utf-8'))
+                  blob = model.read_bytes()
+                  assert proof['sourceSha256'] == hashlib.sha256(blob).hexdigest()
+                  assert proof['shipBlueprintId'] == ship and proof['variant'] == variant
+                  assert proof['sailUvPreview'] is True and proof['referenceComparisonVerified'] is True
+                  assert proof['visualQualityApproved'] is False and proof['actualRobloxRuntimeVerified'] is False
+                  gltf = json.loads(blob[20:20+int.from_bytes(blob[12:16],'little')])
+                  sails = [m for m in gltf['meshes'] if m['name'].startswith(ship+'_sails_')]
+                  rows = proof['sailUvMeshes']
+                  assert len(sails) == len(rows) and bool(rows) == (ship != 'geobukseon')
+                  for m in sails:
+                      for p in m['primitives']:
+                          attrs = p['attributes']
+                          assert 'TEXCOORD_0' in attrs
+                          assert gltf['accessors'][attrs['TEXCOORD_0']]['count'] == gltf['accessors'][attrs['POSITION']]['count']
+                  variants.append([(r['id'],r['material']) for r in rows])
+              assert variants[0] == variants[1], ship
+              counts[ship] = len(variants[0])
+          print('MARE_SAIL_UV_CANDIDATES_VERIFIED=12',counts,flush=True)
+          PY
+      - name: Retain sail UV candidate evidence
+        if: steps.ship_change.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-v5-sail-uv-candidates
+          path: ${{ runner.temp }}/mare-v5-sail-uv/models*/*-sail-uv.glb*
+          if-no-files-found: error
+          retention-days: 7
       - name: Install Luau
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
@@ -306,7 +353,9 @@ jobs:
         env:
           MARE_THREE_DIR: ${{ runner.temp }}/mare-render
         run: |
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0
+          # 법선의 각도 가중 희소행렬 계산을 사용해 느린 정점별 반복과 경고 폭증을 방지.
+          python3 -m pip install --disable-pip-version-check --quiet --only-binary=scipy numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 pillow==12.3.0
+          python3 -c 'from scipy.sparse import coo_matrix; assert coo_matrix(([1.0], ([0], [0])), shape=(1, 1)).dot([1.0])[0] == 1.0'
           npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
           "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
       - name: Capture original and candidate twelve-angle evidence

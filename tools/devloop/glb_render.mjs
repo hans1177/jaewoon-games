@@ -15,6 +15,7 @@ const anim = opt('--anim', '');
 const frames = Number(opt('--frames', '12'));
 const far = rest.includes('--far');
 const quality = rest.includes('--quality');
+const parts = rest.includes('--parts');
 const size = Number(opt('--size', '512'));
 const THREE_DIR = process.env.MARE_THREE_DIR;
 if (!glbPath || !outDir || !THREE_DIR) { console.error('사용: MARE_THREE_DIR=... node glb_render.mjs <glb> <out>'); process.exit(2); }
@@ -54,6 +55,41 @@ const R = Math.max(s.x, s.y, s.z) * 0.5 || 1;
 const grid = new THREE.GridHelper(Math.ceil(R * 4 / 0.28) * 0.28, Math.ceil(R * 4 / 0.28), 0x8a7f70, 0xb8b0a4);
 grid.position.set(c.x, box.min.y, c.z); scene.add(grid); grid.visible = !${quality};
 const mixer = new THREE.AnimationMixer(root);
+// [부품 진단] 별도 무조명/비안티앨리어싱 식별 색상. 실제 품질 렌더러는 변경하지 않는다.
+const partMeshes = [];
+const partNames = {};
+let partRenderer = null;
+if (${parts}) {
+  partRenderer = new THREE.WebGLRenderer({antialias:false, preserveDrawingBuffer:true, alpha:true});
+  partRenderer.setSize(${size}, ${size}, false);
+  partRenderer.outputColorSpace = THREE.SRGBColorSpace;
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const id = partMeshes.length + 1;
+    if (id > 0xffffff) throw new Error('PART_ID_LIMIT');
+    const color = new THREE.Color().setRGB((id & 255)/255, ((id >> 8)&255)/255, ((id >> 16)&255)/255, THREE.SRGBColorSpace);
+    const original = o.material;
+    const materials = (Array.isArray(original) ? original : [original]).map(m => new THREE.MeshBasicMaterial({color,side:m.side,toneMapped:false,fog:false}));
+    partMeshes.push({mesh:o,original,diagnostic:Array.isArray(original)?materials:materials[0]});
+    partNames[id] = o.name || o.parent?.name || '';
+  });
+}
+function partShot(dir) {
+  const d = new THREE.Vector3(...dir).normalize();
+  cam.position.copy(c).addScaledVector(d,R*(${quality}?5.8:3.2));
+  cam.up.set(0,1,0); if(Math.abs(d.y)>0.99)cam.up.set(0,0,-1);
+  cam.lookAt(c);
+  const bg=scene.background, showGrid=grid.visible;
+  try {
+    scene.background=null; grid.visible=false;
+    for(const p of partMeshes)p.mesh.material=p.diagnostic;
+    partRenderer.render(scene,cam);
+    return partRenderer.domElement.toDataURL('image/png');
+  } finally {
+    for(const p of partMeshes)p.mesh.material=p.original;
+    scene.background=bg;grid.visible=showGrid;
+  }
+}
 function shot(dir, dist) {
   const d = new THREE.Vector3(...dir).normalize();
   cam.position.copy(c).addScaledVector(d, dist || R * (${quality} ? 5.8 : 3.2));
@@ -64,6 +100,7 @@ const DIRS = { front: [0, 0.25, 1], side: [1, 0.25, 0], back: [0, 0.25, -1], top
 window.MARE = {
   info: () => ({ size: [s.x, s.y, s.z], anims: gltf.animations.map(a => [a.name, a.duration]) }),
   views: (list) => list.map(v => [v, shot(DIRS[v] || DIRS.three)]),
+  parts: (list) => ({names:partNames,views:list.map(v=>[v,partShot(DIRS[v]||DIRS.three)])}),
   anim: (name, n) => {
     const clip = gltf.animations.find(a => a.name === name); if (!clip) return [];
     mixer.stopAllAction(); const act = mixer.clipAction(clip); act.play();
@@ -106,6 +143,11 @@ const save = (name, url) => { const p = path.join(outDir, name); fs.writeFileSyn
 const info = await pg.evaluate(() => window.MARE.info());
 const out = { info, views: [], anim: [], far: null, errs };
 for (const [v, url] of await pg.evaluate((l) => window.MARE.views(l), views)) out.views.push(save(`view_${v}.png`, url));
+if (parts) {
+  const data = await pg.evaluate(l => window.MARE.parts(l),views);
+  out.partNames=data.names;
+  out.partViews=data.views.map(([v,url])=>save(`parts_${v}.png`,url));
+}
 if (anim) {
   const names = anim === 'all' ? info.anims.map(a => a[0]) : anim.split(',');
   for (const n of names.slice(0, 12)) {
