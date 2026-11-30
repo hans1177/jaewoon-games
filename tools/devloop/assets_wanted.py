@@ -799,7 +799,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                 continue
             # 동일 GLB 구조 검사 재사용. 동물 전용 권장 폴리곤 범위는 주민에 적용하지 않는다.
             geometry = inspect_held_animal_glb(data)
-            if not 0 < geometry["triangles"] <= 6000:
+            if not 0 < geometry["triangles"] <= 8000:
                 continue
             resident_reuse[name] = {"sourceAssetKey": key, "sourceSha256": digest,
                                     "sourcePath": "assets/people/" + name + ".glb"}
