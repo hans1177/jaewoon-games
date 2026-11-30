@@ -94,18 +94,41 @@ local r15RetryAt = 0 -- 일시적인 아바타 생성 실패 후 재시도. 영�
 local rigMotors = setmetatable({}, { __mode = "k" })
 -- R15 모션 전환: 게임 데이터에 저장하지 않는 NPC별 관절 보간 상태.
 local r15ActionBlends = setmetatable({}, { __mode = "k" })
--- [모바일 실제 성능] 임의 기기 등급표 대신 현재 프레임으로 복식 여유를 판단한다.
--- 장면당 새 갱신기를 만들지 않고 Pose 모듈의 기존 생명주기 동안 한 번만 수집한다.
+-- [공통 실측 그래픽 예산] 기존 Pose 생명주기에서 렌더 프레임을 한 번만 수집.
+-- 2초 표본, 하향 1회 / 상향 3회 연속으로 품질 왕복을 억제한다.
 local mobileDetailFps = 48
-if UserInputService.TouchEnabled then
-	local RunService = game:GetService("RunService")
+local visualTier = if UserInputService.TouchEnabled then 2 else 3
+local stableSamples = 0
+local RunService = game:GetService("RunService")
+function Pose.nextVisualTier(tier, fps, stable)
+	local down = if tier == 4 then 50 elseif tier == 3 then 40 elseif tier == 2 then 27 else 0
+	local up = if tier == 1 then 34 elseif tier == 2 then 48 else 56
+	if tier > 1 and fps < down then
+		return tier - 1, 0
+	elseif tier < 4 and fps >= up then
+		stable += 1
+		if stable >= 3 then return tier + 1, 0 end
+		return tier, stable
+	end
+	return tier, 0
+end
+function Pose.visualTier()
+	return visualTier
+end
+function Pose.visualScale()
+	return if visualTier == 4 then 1 elseif visualTier == 3 then 0.85 elseif visualTier == 2 then 0.65 else 0.45
+end
+if RunService:IsClient() then
 	local fpsTime, fpsFrames = 0, 0
-	RunService.Heartbeat:Connect(function(dt)
-		if dt <= 0 or dt >= 0.2 then return end
+	RunService.RenderStepped:Connect(function(dt)
+		if dt <= 0 then return end
+		if dt > 1 then fpsTime, fpsFrames, stableSamples = 0, 0, 0; return end
 		fpsTime += dt
 		fpsFrames += 1
 		if fpsTime >= 2 then
-			mobileDetailFps = mobileDetailFps * 0.55 + fpsFrames / fpsTime * 0.45
+			local fps = fpsFrames / fpsTime
+			mobileDetailFps = mobileDetailFps * 0.35 + fps * 0.65
+			visualTier, stableSamples = Pose.nextVisualTier(visualTier, mobileDetailFps, stableSamples)
 			fpsTime, fpsFrames = 0, 0
 		end
 	end)
@@ -1350,10 +1373,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			elseif camera and torso then (camera.CFrame.Position - torso.Position).Magnitude else 0
 		local previous = model:GetAttribute("NpcOutfitDetailLimit") or 4
 		if distance > (if previous > 2 then 85 else 70)
-			or (mobileDetailFps < 38 and distance > (if previous > 2 then 48 else 38)) then
+			or (visualTier <= 2 and distance > (if previous > 2 then 48 else 38)) then
 			-- [원거리·저사양] 주요 직업 실루엣을 구별하는 복식 3종까지 유지하되 관절·머리·저장은 보존한다.
 			detailLimit = 3
-		elseif mobileDetailFps >= 52 and distance <= (if previous == 2 then 26 else 36) then
+		elseif visualTier >= 3 and distance <= (if previous == 2 then 26 else 36) then
 			-- [실측 고성능 근거리] 재단복 전체 표시(장식·소매·허리띠·장화).
 			detailLimit = 99
 		else
