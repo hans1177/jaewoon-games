@@ -1301,6 +1301,8 @@ with tempfile.TemporaryDirectory() as root:
     shared=Path(root)/'src'/'ReplicatedStorage'/'Shared'
     shared.mkdir(parents=True)
     (shared/'Pose.luau').write_text('"hair_test"',encoding='utf-8')
+    (shared/'NavalBattle.luau').write_text('if opts.isBoss and (id == "kraken" or id == "sea_serpent" or id == "siren") and AssetIds["Monsters/" .. id] then\nelseif opts.bossId == "ghost_ship" then newShip("ship-ghost"',encoding='utf-8')
+    (docs/'BOSS_BRIEF.md').write_text('### 8-3. 대상\n| G13 | 돌거인 | 거상 | Monsters/boss_g13.glb | 암벽 |\n| H01 | 크라켄 | 촉수 | Monsters/kraken.glb | 촉수 |\n| H02 | 바다뱀 | 긴 몸 | Monsters/sea_serpent.glb | 비늘 |\n| H03 | 세이렌 | 수생 | Monsters/siren.glb | 꼬리 |\n| H04 | 유령선 | 선박 | Naval/ghost_ship-v5.glb | 돛 |\n| G01 | 거인 | 인간형 | 기존 People 조합 | 체형 |\n### 8-4. 인계\n',encoding='utf-8')
     (docs/'residents').mkdir()
     (docs/'residents'/'jobs.md').write_text('| Sailor ('+tick+'sailor'+tick+') | x |',encoding='utf-8')
     (docs/'residents'/'OUTFIT_SPEC.md').write_text('| korea | x |\n| desert(북아프리카) | x |\n',encoding='utf-8')
@@ -1319,6 +1321,8 @@ with tempfile.TemporaryDirectory() as root:
                                       'Town/b_house_1':{'assetId':'11','assetType':'Image','usePermissionGranted':True},
                                       'Town/korea_house_1':{'assetId':'13','assetType':'Model','usePermissionGranted':True},
                                       'Town/desert_house_1':{'assetId':'14','assetType':'Model','usePermissionGranted':False},
+                                      'Naval/ship-ghost':{'assetId':'15','assetType':'Model','usePermissionGranted':True},
+                                      'Monsters/siren':{'assetId':'16','assetType':'Model','usePermissionGranted':True},
                                       'Naval/sea_test_far':{'assetId':'12','assetType':'Model','usePermissionGranted':True}},status,battle_status)
     assert status['portCount']==2 and status['planned']==4 and status['registeredModelRights']==1
     assert status['heldUnverified']==1 and status['missingOriginal']==2
@@ -1336,6 +1340,13 @@ with tempfile.TemporaryDirectory() as root:
     assert outstanding['korea_bld_mill']=='Town' and outstanding['desert_plaza_center']=='Town'
     assert common['nativeRuntimeVerified'] is False and common['visualQualityApproved'] is False
     assert {k:v for k,v in outstanding.items() if v in ('Town','Naval','Terrain') and not k.startswith(('korea_','desert_'))}=={'a_lamp':'Town','b_house_1':'Town','b_plaza':'Town','field_one':'Terrain','sea_test_near':'Naval','sea_test_mid':'Naval'}
+    boss=battle_status['bossImplementation']
+    assert boss['plannedBosses']==6 and len(boss['runtimeModelReferences'])==4
+    assert boss['candidateKeysUnconfirmed']==1 and boss['combinationReviewRequired']==1
+    assert outstanding['kraken']=='Monsters' and outstanding['sea_serpent']=='Monsters'
+    assert 'siren' not in outstanding and 'ship-ghost' not in outstanding and 'boss_g13' not in outstanding
+    assert boss['bosses'][4]['assetKey']=='Naval/ship-ghost'
+    assert boss['nativeRuntimeVerified'] is False and boss['visualQualityApproved'] is False
     assert battle_status['seaCount']==1 and battle_status['siteCount']==1 and battle_status['questBriefCount']==2
     assert battle_status['planned']==4 and battle_status['registeredModelRights']==1 and battle_status['missingOriginal']==3
     assert battle_status['seas'][0]['layers']['far']['state']=='REGISTERED_MODEL_RIGHTS'
