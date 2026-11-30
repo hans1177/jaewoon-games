@@ -10871,8 +10871,9 @@ function FieldScene.start(opts)
 		local now = os.clock()
 		local pos = hp0.Position + Vector3.new(0, 2, 0)
 		if sk == "heal" then
+			local before = pl.hp
 			pl.hp = math.min(pl.maxHp, pl.hp + pl.maxHp * 0.25)
-			say(name .. ": 체력 회복")
+			say(name .. ": 체력 회복" .. (if supportRole then string.format(" +%d", math.floor(pl.hp - before + 0.5)) else ""))
 			sfx("sfx_card_magic", 0.7, 1)
 			burst(pos, 20, false)
 			auraOn(ch, Color3.fromRGB(110, 230, 140), Color3.fromRGB(230, 255, 230), 1.1)
@@ -12162,9 +12163,25 @@ function FieldScene.start(opts)
 			member.ready[id] = now + JobSkills.Skills[id].cooldown
 			member.status:SetAttribute("FieldSupportSkill", id)
 			member.status:SetAttribute("FieldSupportMode", if automatic then "automatic" else "called")
-			showCombo(member.name .. " · " .. JobSkills.Skills[id].name, true, Color3.fromRGB(125, 228, 215))
-			member.outline.Color = Color3.fromRGB(255, 222, 124)
-			screenFlash(Color3.fromRGB(125, 228, 215), if visualMobile then 0.96 else 0.91)
+			-- 실제 호출/자동지원 성공 시에만 초상 맥동과 직업 색상 표시. 기술 자체의 효과음/연출은 기존 castEffect가 담당한다.
+			local tints = {
+				heal = Color3.fromRGB(125, 228, 150), armor = Color3.fromRGB(151, 205, 255),
+				read = Color3.fromRGB(179, 172, 244), rally = Color3.fromRGB(255, 218, 143),
+				luck = Color3.fromRGB(255, 225, 120), volley = Color3.fromRGB(255, 184, 125),
+				snipe = Color3.fromRGB(255, 184, 125), bash = Color3.fromRGB(245, 154, 133),
+			}
+			local tint = tints[id] or Color3.fromRGB(125, 228, 215)
+			member.visualUntil = now + 2.2
+			member.visualTint = tint
+			member.status:SetAttribute("FieldSupportVisualActive", true)
+			member.statusText.Text = JobSkills.Skills[id].name
+			member.statusText.TextColor3 = tint
+			member.outline.Color = tint
+			if member.pulseTween then member.pulseTween:Cancel() end
+			member.pulse.Scale = 1.08
+			member.pulseTween = game:GetService("TweenService"):Create(member.pulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Scale = 1})
+			member.pulseTween:Play()
+			showCombo(member.name .. " · " .. JobSkills.Skills[id].name, true, tint)
 			castEffect(id, member.name, ctx.ch, ctx.root, member.role)
 			return true
 		end
@@ -12235,6 +12252,9 @@ function FieldScene.start(opts)
 				ui.faceRounded = Instance.new("UICorner")
 				ui.faceRounded.CornerRadius = UDim.new(0, 7)
 				ui.faceRounded.Parent = ui.face
+				ui.pulse = Instance.new("UIScale")
+				ui.pulse.Name = "FieldSupportPortraitPulse"
+				ui.pulse.Parent = ui.face
 				ui.nameText = label(status, member.name, if visualMobile then 12 else 13)
 				ui.nameText.Name = "FieldAllyName"
 				ui.nameText.Position = UDim2.fromOffset(if visualMobile then 43 else 51, 4)
@@ -12251,7 +12271,7 @@ function FieldScene.start(opts)
 				ui.nameText.Size = UDim2.fromOffset(if visualMobile then 83 else 77, 18)
 				ui.statusText.Size = ui.nameText.Size
 				local role = if JobSkills.Categories[ui.role] then ui.role else JobSkills.categoryOf(ui.role)
-				local entry = { name = member.name, role = role, skills = JobSkills.Categories[role].skills, ready = {}, status = status, outline = ui.outline }
+				local entry = { name = member.name, role = role, roleLabel = ui.role, skills = JobSkills.Categories[role].skills, ready = {}, status = status, outline = ui.outline, statusText = ui.statusText, pulse = ui.pulse, visualUntil = 0 }
 				local call = btn(status, "호출", Color3.fromRGB(44, 98, 108), UDim2.fromOffset(66, 38), UDim2.new(1, -3, 0.5, 0), Vector2.new(1, 0.5))
 				call.Name = "FieldAllyCall" .. count
 				call.TextSize = 12
@@ -12306,7 +12326,16 @@ function FieldScene.start(opts)
 				member.button.Text = if ready then "호출!" else string.format("호출 %d%%", math.floor(support.gauge))
 				member.button:SetAttribute("SupportReady", ready)
 				member.button:SetAttribute("SupportGauge", support.gauge)
-				member.outline.Color = if ready then Color3.fromRGB(255, 222, 124) else Color3.fromRGB(105, 200, 223)
+				if now < member.visualUntil then
+					member.outline.Color = member.visualTint
+				else
+					member.outline.Color = if ready then Color3.fromRGB(255, 222, 124) else Color3.fromRGB(105, 200, 223)
+					if member.status:GetAttribute("FieldSupportVisualActive") == true then
+						member.status:SetAttribute("FieldSupportVisualActive", false)
+						member.statusText.Text = member.roleLabel .. " · 파티원"
+						member.statusText.TextColor3 = Color3.fromRGB(168, 210, 190)
+					end
+				end
 				member.button:SetAttribute("SupportNextSkill", id or "")
 				member.button:SetAttribute("SkillFullName", if id then JobSkills.Skills[id].name else "동료 호출")
 			end
