@@ -3026,15 +3026,32 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker))
           &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
           &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\b(?:Pose|FM)\.\w+\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(st.code));
+        // [주민 관절 검사] 기존 걷기·달리기 관절 측정에서만 자동 갱신 잠금 해제 후 독립 검사를 계속한다.
+        const motionCode=st.code||'';
+        const motionPhase=motionCode.includes('return "MOTION_WALK_CONTRALATERAL_PASS ')?'walk':
+          motionCode.includes('return "MOTION_RUN_CONTRALATERAL_PASS ')?'run':'';
+        const nextMotion=motionPhase==='walk'?'run':motionPhase==='run'?'attack':'';
+        const recoverableMotion=Boolean(mareScript&&st.type==='luau'&&(st.ctx||'Client')==='Client'&&motionPhase
+          &&motionCode.startsWith('local RS=game:GetService("ReplicatedStorage")\nlocal Pose=require(')
+          &&motionCode.includes('scene:SetAttribute("R15MotionProbe",true)')
+          &&motionCode.includes('scene:SetAttribute("R15MotionProbe",false)')
+          &&motionCode.includes('Pose.makeR15Action(model,"'+motionPhase+'",0,')
+          &&/^MOTION_(?:SAME_SIDE_ARM_LEG_REVERSED|LEFT_RIGHT_NOT_ALTERNATING|ARMS_NOT_SWINGING_THROUGH_GAIT|LEGS_NOT_SWINGING_THROUGH_GAIT|WORLD_ARM_LEG_NOT_CROSSED|FORWARD_ARM_GOES_BACK|RETURN_ARM_GOES_BACK|CARRY_ARMS_BEHIND|REAL_VILLAGER_NOT_WALKING|VILLAGER_FACING_BACKWARDS)$/.test(assertionMarker)
+          &&motionCode.includes('"'+assertionMarker)
+          &&nextCapture?.type==='luau'&&(nextCapture.ctx||'Client')==='Client'
+          &&nextCapture.code==='local scene=assert(workspace:FindFirstChild("PortScene")) scene:SetAttribute("R15MotionShowcase",true) scene:SetAttribute("R15MotionState","'+nextMotion+'") return "R15_MOTION_'+nextMotion.toUpperCase()+'"'
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(
+            motionCode.replaceAll('scene:SetAttribute("R15MotionProbe",true)','').replaceAll('scene:SetAttribute("R15MotionProbe",false)','')));
         let collectAndContinue=Boolean(started&&!motionExport&&((menuObservation
-          &&nextCapture?.type==='capture'&&independentMenuReset)||independentRuntime));
+          &&nextCapture?.type==='capture'&&independentMenuReset)||independentRuntime||recoverableMotion));
         const failureRecord={step:n,type:st.type,context:st.ctx||st.context||null,
           signature:assertionMarker||'UNCLASSIFIED_STEP_FAILURE',detail:failureText.slice(-520),
           nextScreenshot:nextCapture?.type==='capture'?nextCapture.name||'cap'+(n+1):null,
-          continuation:collectAndContinue?(independentRuntime?'INDEPENDENT_RUNTIME_OBSERVATION':'INDEPENDENT_MENU_RESET'):'ABORT_REQUIRED'};
+          continuation:collectAndContinue?(recoverableMotion?'MOTION_PROBE_RECOVERY_PENDING':independentRuntime?'INDEPENDENT_RUNTIME_OBSERVATION':'INDEPENDENT_MENU_RESET'):'ABORT_REQUIRED'};
         report.stepFailures.push(failureRecord);
         // [오류 순간 화면] 다음 조작 전에 실제 화면을 촬영한다. 계획된 촬영 수는 변경하지 않는다.
-        if(collectAndContinue&&independentRuntime){
+        if(collectAndContinue&&(independentRuntime||recoverableMotion)){
           const name='failure_step_'+n;
           const captureTimeout=client.timeoutMs;
           client.timeoutMs=Math.min(captureTimeout,5000);
@@ -3056,6 +3073,33 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
               failureText+=' | '+message;
             }
           }finally{client.timeoutMs=captureTimeout;}
+        }
+        if(collectAndContinue&&recoverableMotion){
+          // 기존 PortScene의 Studio 대련 갱신 플래그만 복구한다. 장면/실행 상태가 다르면 중단한다.
+          const recoveryTimeout=client.timeoutMs;
+          client.timeoutMs=Math.min(recoveryTimeout,5000);
+          try{
+            const output=await luau('Client',[
+              'local rs=game:GetService("RunService")',
+              'assert(rs:IsStudio() and rs:IsClient(),"MOTION_QA_RECOVERY_CONTEXT_INVALID")',
+              'local scene=assert(workspace:FindFirstChild("PortScene"),"MOTION_QA_RECOVERY_SCENE_MISSING")',
+              'assert(scene:GetAttribute("R15SparringTest")==true and typeof(scene:GetAttribute("R15SparringStage"))=="Vector3","MOTION_QA_RECOVERY_STAGE_MISSING")',
+              'assert(scene:GetAttribute("R15MotionShowcase")==true and scene:GetAttribute("R15MotionState")=="'+motionPhase+'" and scene:GetAttribute("R15MotionProbe")==true,"MOTION_QA_RECOVERY_STATE_MISMATCH")',
+              'scene:SetAttribute("R15MotionProbe",false)',
+              'task.wait(0.35)',
+              'assert(workspace:FindFirstChild("PortScene")==scene and scene:GetAttribute("R15MotionProbe")==false and scene:GetAttribute("R15MotionState")=="'+motionPhase+'","MOTION_QA_RECOVERY_NOT_CONFIRMED")',
+              'return "MOTION_QA_PROBE_RELEASE_CONFIRMED"'
+            ].join('\n'));
+            if(!output.split(/\r?\n/).some(line=>line.trim()==='MOTION_QA_PROBE_RELEASE_CONFIRMED'))throw Error('MOTION_QA_RECOVERY_ACK_MISSING');
+            failureRecord.recovery={status:'PROBE_RELEASE_CONFIRMED',phase:motionPhase};
+            failureRecord.continuation='INDEPENDENT_MOTION_RECOVERED';
+          }catch(recoveryError){
+            const message=clean(recoveryError?.message||recoveryError);
+            failureRecord.recovery={status:'FAILED',phase:motionPhase,detail:message.slice(-300)};
+            failureRecord.continuation='ABORT_REQUIRED';
+            collectAndContinue=false;
+            failureText+=' | '+message;
+          }finally{client.timeoutMs=recoveryTimeout;}
         }
         if(collectAndContinue){
           console.log('STUDIO_SCRIPT_COLLECTED_FAILURE='+n+':'+assertionMarker);
@@ -3508,7 +3552,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
   const failureGroups=new Map();
   for(const row of report.stepFailures){
     const key=row.signature==='UNCLASSIFIED_STEP_FAILURE'?row.signature+':'+row.step:row.signature;
-    const group=failureGroups.get(key)||{signature:row.signature,count:0,steps:[],screenshots:[],screenshotFiles:[]};
+    const group=failureGroups.get(key)||{signature:row.signature,count:0,steps:[],screenshots:[],screenshotFiles:[],recoveries:[]};
     group.count++;group.steps.push(row.step);
     if(row.nextScreenshot&&report.log.some(item=>item.step===row.step+1&&item.capture===row.nextScreenshot&&item.files>0)
       &&!group.screenshots.includes(row.nextScreenshot))group.screenshots.push(row.nextScreenshot);
@@ -3516,10 +3560,11 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       if(!group.screenshots.includes(row.failureScreenshot))group.screenshots.push(row.failureScreenshot);
       for(const file of row.screenshotFiles)if(!group.screenshotFiles.includes(file))group.screenshotFiles.push(file);
     }
+    if(row.recovery)group.recoveries.push({step:row.step,...row.recovery});
     failureGroups.set(key,group);
   }
   report.compositeErrors={groups:[...failureGroups.values()],failedSteps:report.stepFailures.length,
-    continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET'||row.continuation==='INDEPENDENT_RUNTIME_OBSERVATION').length,
+    continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET'||row.continuation==='INDEPENDENT_RUNTIME_OBSERVATION'||row.continuation==='INDEPENDENT_MOTION_RECOVERED').length,
     remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps),
     consoleErrors:report.consoleCapture.errors||[],otherErrors:report.errors.filter(value=>!/^step\d+:/.test(value))};
   console.log('STUDIO_SCRIPT_COMPOSITE_ERRORS='+JSON.stringify({failedSteps:report.compositeErrors.failedSteps,
