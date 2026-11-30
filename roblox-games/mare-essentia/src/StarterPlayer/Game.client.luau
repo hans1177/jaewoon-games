@@ -15106,11 +15106,15 @@ do
 			local template = town and town:FindFirstChild("kenney_stairs_wood_01")
 			local character = player.Character
 			local stairs, avatar, avatarBase, stairBase = {}, nil, nil, nil
+			local cargo, cargoBase, rig, leftHand, rightHand
+			local motion = require(Shared:WaitForChild("FieldMotion"))
+			local routeX = {0}
+			for i, dir in pend.route do routeX[i + 1] = routeX[i] + dir * 0.85 end
 			local avatarHeight, stairHeight = 0, 0
 			local function normalize(model, target, heightOnly)
 				for _, obj in model:GetDescendants() do
-					if obj:IsA("LuaSourceContainer") then obj:Destroy()
-					elseif obj:IsA("BasePart") then obj.Anchored = true; obj.CanCollide = false end
+					if obj:IsA("LuaSourceContainer") or obj:IsA("BillboardGui") or obj:IsA("SurfaceGui") or obj:IsA("Sound") or obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") then obj:Destroy()
+					elseif obj:IsA("BasePart") then obj.Anchored = true; obj.CanCollide = false; obj.LocalTransparencyModifier = 0 end
 				end
 				local cf, size = model:GetBoundingBox()
 				local span = if heightOnly then size.Y else math.max(size.X, size.Z)
@@ -15129,6 +15133,17 @@ do
 				if ok and copy then
 					avatar = copy
 					avatarBase, avatarHeight = normalize(avatar, 1.35, true)
+					local rootPart = avatar:FindFirstChild("HumanoidRootPart")
+					if avatarBase and rootPart and rootPart:IsA("BasePart") then
+						rig = motion.new(avatar, false)
+						if avatar:GetAttribute("FieldJointReady") then
+							for _, obj in avatar:GetDescendants() do
+								if obj:IsA("BasePart") then obj.Anchored = obj == rootPart end
+							end
+						end
+						leftHand = avatar:FindFirstChild("LeftHand") or avatar:FindFirstChild("Left Arm")
+						rightHand = avatar:FindFirstChild("RightHand") or avatar:FindFirstChild("Right Arm")
+					end
 				end
 				for i = 1, 7 do
 					local model = template:Clone()
@@ -15138,7 +15153,18 @@ do
 					stairs[i] = model
 				end
 			end
+			local cargoGroup = library and library:FindFirstChild("Cargo")
+			local cargoTemplate = cargoGroup and cargoGroup:FindFirstChild(goodId)
+			if cargoTemplate and cargoTemplate:IsA("Model") and cargoTemplate:FindFirstChildWhichIsA("BasePart", true) then
+				cargo = cargoTemplate:Clone()
+				cargo.Name = "StairCargo"
+				cargoBase = normalize(cargo, 0.48, false)
+				if not cargoBase then cargo:Destroy(); cargo = nil end
+			end
 			local assetsReady = avatarBase ~= nil and stairBase ~= nil and #stairs == 7
+			local fromStep, moveAt, fallAt = 0, -math.huge, nil
+			local fromDir, turnAt = 1, -math.huge
+			local motionReady = rig ~= nil and avatar:GetAttribute("FieldJointReady") == true
 			local assetNotice = mkLabel(arena, "계단 또는 주인공 모델을 불러오지 못했어.", 15, Color3.fromRGB(255, 236, 196), true)
 			assetNotice.Size = UDim2.fromScale(1, 1)
 			assetNotice.AutomaticSize = Enum.AutomaticSize.None
@@ -15147,15 +15173,61 @@ do
 			assetNotice.Visible = not assetsReady
 			local function drawRoute()
 				if not assetsReady then return end
-				local x = 0
 				for i, model in stairs do
-					local dir = pend.route[snap.step + i] or snap.dir
-					if i > 1 then x += (pend.route[snap.step + i - 1] or dir) * 0.85 end
-					model:PivotTo(CFrame.new(x, (i - 1) * 0.72, 0) * CFrame.Angles(0, math.rad(90 * dir), 0) * stairBase)
+					local index = snap.step + i
+					local dir = pend.route[index] or snap.dir
+					model:PivotTo(CFrame.new(routeX[index] or routeX[#routeX], (index - 1) * 0.72, 0) * CFrame.Angles(0, math.rad(-90 * dir), 0) * stairBase)
 				end
-				avatar:PivotTo(CFrame.new(0, stairHeight * 0.5 + avatarHeight * 0.5, 0) * CFrame.Angles(0, math.rad(90 * snap.dir), 0) * avatarBase)
+			end
+			local function drawAvatar(dt)
+				if not assetsReady then return end
+				local now = os.clock()
+				local phase = math.clamp((now - moveAt) / 0.16, 0, 1)
+				local turning = math.clamp((now - turnAt) / 0.13, 0, 1)
+				if reduced then phase, turning = 1, 1 end
+				local eased = phase * phase * (3 - 2 * phase)
+				local px = (routeX[fromStep + 1] or 0) * (1 - eased) + (routeX[snap.step + 1] or 0) * eased
+				local py = (fromStep * (1 - eased) + snap.step * eased) * 0.72
+				local yaw = math.rad(-90 * (fromDir * (1 - turning) + snap.dir * turning))
+				local fall = if fallAt then math.clamp((now - fallAt) / 0.55, 0, 1) else 0
+				if reduced and fallAt then fall = 1 end
+				local stride = if reduced then 0 else math.sin(phase * math.pi) * (if snap.step % 2 == 0 then -1 else 1)
+				local body = CFrame.new(px + snap.dir * fall * 0.85, py + stairHeight * 0.5 + avatarHeight * 0.5 + math.abs(stride) * 0.13 - fall * fall * 2, 0)
+					* CFrame.Angles(0, yaw, 0) * CFrame.Angles(0, 0, -snap.dir * fall * 1.1)
+				avatar:PivotTo(body * avatarBase)
+				if motionReady then
+					if fallAt then
+						motion.actor(rig, "KNOCKDOWN", fall, math.min(dt, 0.05))
+					else
+						table.clear(rig.canon)
+						rig.canon.ThighL = CFrame.Angles(-stride * 0.65, 0, 0)
+						rig.canon.ThighR = CFrame.Angles(stride * 0.65, 0, 0)
+						rig.canon.ShinL = CFrame.Angles(math.max(0, stride) * 0.58, 0, 0)
+						rig.canon.ShinR = CFrame.Angles(math.max(0, -stride) * 0.58, 0, 0)
+						rig.canon.Spine = CFrame.Angles(-0.10 - math.abs(stride) * 0.12, 0, 0)
+						if cargoBase then
+							rig.canon.UpperArmL = CFrame.Angles(-0.65, 0, -0.18)
+							rig.canon.UpperArmR = CFrame.Angles(-0.65, 0, 0.18)
+							rig.canon.ForearmL = CFrame.Angles(-0.9, 0, 0)
+							rig.canon.ForearmR = CFrame.Angles(-0.9, 0, 0)
+						end
+						motion.step(rig, math.min(dt, 0.05), nil, 2)
+					end
+				end
+				if cargoBase and cargo then
+					local at = body:PointToWorldSpace(Vector3.new(0, -0.06, -0.42))
+					if leftHand and rightHand and leftHand:IsA("BasePart") and rightHand:IsA("BasePart") and not fallAt then
+						at = (leftHand.Position + rightHand.Position) * 0.5 + body.LookVector * 0.08
+					elseif fallAt then
+						at += Vector3.new(snap.dir * fall * 0.32, -fall * 0.38, 0)
+					end
+					cargo:PivotTo(CFrame.new(at) * CFrame.Angles(fall * 1.2, yaw, fall * 0.65) * cargoBase)
+				end
+				local focus = Vector3.new(px, py + 1.9, 0)
+				cam.CFrame = CFrame.lookAt(focus + Vector3.new(0, 2.3, 10.6), focus)
 			end
 			drawRoute()
+			drawAvatar(0.05)
 			local inFlight, seq, lastSend = false, 0, -math.huge
 			local function send(action)
 				if finished or not g.Parent or not assetsReady or snap.done or inFlight or os.clock() - lastSend < 0.17 then return end
@@ -15170,9 +15242,12 @@ do
 					inFlight = false
 					if finished or not g.Parent then return end
 					if ok and response and response.stairs then
-						local oldStep = snap.step
+						local oldStep, oldDir = snap.step, snap.dir
 						snap = response.stairs
-						drawRoute()
+						if snap.step > oldStep then fromStep, moveAt = oldStep, os.clock() end
+						if snap.dir ~= oldDir then fromDir, turnAt = oldDir, os.clock() end
+						if snap.fallen and not fallAt then fallAt = os.clock() end
+						if snap.step ~= oldStep then drawRoute() end
 						if snap.fallen then Sfx.play("sfx_error", 0.4)
 						elseif snap.step > oldStep then Sfx.play("sfx_card_coin", 0.24) end
 					end
@@ -15190,8 +15265,9 @@ do
 				elseif input.KeyCode == Enum.KeyCode.J then send("step") end
 			end)
 			local frameConn
-			frameConn = game:GetService("RunService").RenderStepped:Connect(function()
+			frameConn = game:GetService("RunService").RenderStepped:Connect(function(dt)
 				if finished or not g.Parent then return end
+				drawAvatar(dt)
 				local t = workspace:GetServerTimeNow() - pend.started - pend.countdown
 				local energyLeft = if snap.done then snap.energy else math.max(0, snap.energy - math.max(0, t - snap.last))
 				fill.Size = UDim2.fromScale(math.clamp(energyLeft / 5, 0, 1), 1)
@@ -15199,7 +15275,7 @@ do
 				local nextDir = if pend.route[snap.step + 1] == 1 then "오른쪽" else "왼쪽"
 				stats.Text = if t < 0 then "준비  " .. math.max(1, math.ceil(-t)) else string.format("%d계단 · %d초 · %s", snap.step, math.max(0, math.ceil(mathTrade.STAIR_DURATION - t)), face)
 				hint.Text = if snap.fallen then "추락 · 도달 계단으로 정산" elseif t >= 0 then "다음 " .. nextDir .. " · 40/65/90계단 할인" else "40계단 4% · 65계단 8% · 90계단 12%"
-				if t >= 0 and (snap.done or energyLeft <= 0 or t >= mathTrade.STAIR_DURATION) and not inFlight and os.clock() - lastSend >= 0.18 then
+				if t >= 0 and (snap.done or energyLeft <= 0 or t >= mathTrade.STAIR_DURATION) and not inFlight and os.clock() - lastSend >= 0.18 and (not fallAt or reduced or os.clock() - fallAt >= 0.55) then
 					frameConn:Disconnect()
 					finish({})
 				end
@@ -15207,6 +15283,7 @@ do
 			g.Destroying:Connect(function()
 				keyConn:Disconnect()
 				if frameConn then frameConn:Disconnect() end
+				if rig then motion.destroy(rig) end
 			end)
 			Sfx.play("sfx_card_deal", 0.35)
 			return

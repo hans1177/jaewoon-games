@@ -45,3 +45,9 @@ test('무한계단 서버 입력·중복 차단·등록 모델·기존 정산',(
   assert.doesNotMatch(view.split('pending = (function()')[1].split('end)(),')[0],/stairs = pend\.stairs/);
   for(const token of ['StairArena','StairEnergy','StairTurn','StairStep','kenney_stairs_wood_01','character:Clone()','HaggleStairInput','frameConn:Disconnect()']) assert.ok(game.includes(token),token);
 });
+
+test('무한계단 등록 상품과 기존 관절 움직임',()=>{
+  const section=game.split('if pend.game == "stairs"')[1].split('if pend.game == "capture"')[0];
+  for(const token of ['FindFirstChild("Cargo")','FindFirstChild(goodId)','StairCargo','motion.new(avatar, false)','motion.step(rig','motion.actor(rig, "KNOCKDOWN"','motion.destroy(rig)','leftHand.Position + rightHand.Position']) assert.ok(section.includes(token),token);
+  assert.doesNotMatch(section,/Instance\.new\("(Part|MeshPart|WedgePart)"\)/);
+});
