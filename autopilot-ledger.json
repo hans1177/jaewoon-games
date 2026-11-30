@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1796039914652,
+      "lastAt": 1796046640591,
       "pending": true,
-      "lastSha": "0c5f005c444d3a03d4b36ff3c1b36770d1fa87ce",
+      "lastSha": "f743eabebb7917ab493dc1562a508b19dc99c669",
       "runs": 16,
       "ema": 0.998,
       "failStreak": 0,
@@ -317,7 +317,6 @@
     }
   },
   "history": [
-    "mare-essentia:poselab",
     "mare-essentia:health",
     "mare-essentia:holes",
     "mare-essentia:health",
@@ -328,8 +327,10 @@
     "mare-essentia:holes",
     "mare-essentia:facilities",
     "mare-essentia:health",
+    "mare-essentia:health",
     "mare-essentia:health"
   ],
-  "lastDispatchAt": 1796039914652,
-  "lastDecisionAt": 1796039914652
+  "lastDispatchAt": 1796046640591,
+  "lastDecisionAt": 1796046640591,
+  "syncRecoveries": {}
 }
