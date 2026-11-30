@@ -1627,7 +1627,19 @@ test('실측 공통 품질 단계는 기존 Pose 수집기를 공유하고 조�
   assert.ok(code.includes('Pose.visualScale()'), name);
  }
  const port = read('PortScene'), naval = read('NavalBattle'), voyage = read('VoyageScene');
- assert.ok(port.includes('local hasMobile = Pose.visualTier() <= 2'));
+ assert.ok(port.includes('local hasMobile = (visualQuality or Pose.visualTier()) <= 2'));
+ assert.ok(port.includes('if exactVariant and not upgraded then return nil end'));
+ assert.ok(port.includes('if not anim and not shipVisual.switching and t >= shipVisual.nextAt'));
+ assert.ok(port.includes('shipVisual.nextAt = t + 2'));
+ assert.ok(port.includes('tier <= 2 or distance > 180 then light elseif tier >= 3 and distance < 140 then full else current'));
+ assert.ok(port.includes('source and source:IsA("Model")'));
+ assert.ok(port.includes('replacement:GetAttribute("MareShipV5Model") == target'));
+ assert.ok(port.includes('and not anim and folder.Parent'));
+ assert.ok(port.includes('foamParts = nil'));
+ assert.ok(port.includes('shipVisual.measure()'));
+ assert.ok(port.includes('table.clear(wheels)'));
+ assert.ok(port.includes('old:Destroy()'));
+ assert.ok(port.includes('if refit then info.shipRefit = refit end'));
  assert.ok(naval.includes('asset = if Pose.visualTier() <= 2'));
  assert.ok(voyage.includes('local mobile = UserInputService.TouchEnabled'));
  assert.ok(voyage.includes('turnGain = if mobile then 1.5 else 1'));
