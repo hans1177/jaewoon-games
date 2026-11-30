@@ -1063,15 +1063,33 @@ jobs:
             return {name, sha256: currentHash, comparison: baseline
               ? (baseline === currentHash ? 'SAME_BYTES' : 'CHANGED_BYTES') : 'NO_BASELINE'};
           });
+          // [단계별 증거] 실패한 시도와 미실행을 구별하고 실제 저장된 사진만 연결한다.
+          const log = Array.isArray(report.log) ? report.log : [];
+          const failures = new Map((Array.isArray(report.stepFailures) ? report.stepFailures : [])
+            .filter(row => Number.isInteger(row.step)).map(row => [row.step, row]));
+          const frameNames = new Set(frames);
+          const frameStatus = new Map(frameIntegrity.map(row => [row.name, row.status]));
           const rows = script.map((step, n) => {
             const executed = n < Number(summary.completedSteps || 0);
-            const failed = errors.some(value => String(value).startsWith('step' + n + ':'));
-            const skipped = (report.log || []).some(row => row.step === n && row.at === 'OPTIONAL_SKIPPED');
+            const failure = failures.get(n);
+            const failed = !!failure || errors.some(value => String(value).startsWith('step' + n + ':'));
+            const skipped = log.some(row => row.step === n && row.at === 'OPTIONAL_SKIPPED');
             const captures = step.type === 'capture'
               ? frames.filter(name => name.startsWith(String(step.name || 'cap' + n) + '-')) : [];
+            const direct = failure && log.some(row => row.step === n && row.capture === failure.failureScreenshot && row.failureEvidence && row.files > 0)
+              ? (Array.isArray(failure.screenshotFiles) ? failure.screenshotFiles : []).filter(name => frameNames.has(name)) : [];
+            const following = failure?.nextScreenshot && log.some(row => row.step === n + 1 && row.capture === failure.nextScreenshot && row.files > 0)
+              ? frames.filter(name => name.startsWith(failure.nextScreenshot + '-')) : [];
+            const evidence = [...new Set([...direct, ...following])].map(name => ({
+              name, phase: direct.includes(name) ? (failure.screenshotPhase || 'AT_FAILURE') : 'AFTER_FAILURE',
+              integrity: frameStatus.get(name) || 'UNVERIFIED'
+            }));
             return {step: n, type: step.type, name: step.name || step.label || step.text || '',
-              status: !executed ? 'NOT_RUN' : failed || (step.type === 'capture' && !captures.length) ? 'FAIL' : skipped ? 'SKIPPED' : 'PASS',
-              screenshots: captures};
+              status: failed ? 'FAIL' : !executed ? 'NOT_RUN' : (step.type === 'capture' && !captures.length) ? 'FAIL' : skipped ? 'SKIPPED' : 'PASS',
+              screenshots: captures, ...(failed ? {failure: {signature: failure?.signature || null,
+                detail: failure?.detail || errors.find(value => String(value).startsWith('step' + n + ':')) || null,
+                continuation: failure?.continuation || null, recovery: failure?.recovery || null,
+                screenshotError: failure?.screenshotError || null, evidence}} : {})};
           });
           const audits = Object.fromEntries(['models', 'registered', 'features'].map(key =>
             [key, report.assetAudit?.[key]?.status || (deep ? 'UNVERIFIED' : 'NOT_RUN')]));
@@ -1086,7 +1104,10 @@ jobs:
             result = 'UNVERIFIED';
           const captureArtifact = {name: 'studio-frames-' + runId, retentionDays: 1, runId};
           const link = 'https://github.com/' + repo + '/actions/runs/' + runId;
+          const scriptPath = scriptName.replace(/\\/g, '/');
+          const scriptSha256 = fs.existsSync(scriptFile) && fs.statSync(scriptFile).isFile() ? digest(scriptFile) : null;
           const checks = {runId, kind, portBatch: portBatch || null, sourceRevision: report.sourceRevision || '', result, captureArtifact,
+            scriptPath, scriptSha256,
             failureStage: qaStage || null, failureSignature: qaSignature || null,
             summary, errors, compositeErrors: report.compositeErrors || null, audits, steps: rows,
             screenshotComparison: comparisons.map(row => ({...row, url: link})),
