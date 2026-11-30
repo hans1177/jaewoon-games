@@ -124,7 +124,7 @@ if (animalReviewArg) {
     ? (await buildProviders({env:{GEMINI_API_KEY:freeKey},allowGemini:true})).filter(p=>p.acceptsImages===true)
     : [];
   const configured=localConfigured || freeProviders.length>0;
-  let billingBlocked=false;
+  let billingBlocked=false,quotaBlocked=false;
   const sourceRevision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
   let observed=0;
   for(const row of candidates){
@@ -138,9 +138,15 @@ if (animalReviewArg) {
     const review={state:'LOCAL_VISION_UNAVAILABLE',sourceRevision,sourceMemberSha256:preview.sourceMemberSha256,
       registrationApproved:false,visualQualityApproved:false};
     row.sourceVisualObservation=review;
-    if(!configured||billingBlocked){
+    if(!configured||billingBlocked||quotaBlocked){
       if(previous?.state==='SOURCE_VISUAL_OBSERVED_ONLY'&&previous.sourceMemberSha256===preview.sourceMemberSha256)
         row.sourceVisualObservation=previous;
+      if(quotaBlocked||billingBlocked){
+        review.state='SOURCE_VISUAL_RETRY_REQUIRED';
+        review.failureReason=quotaBlocked?'FREE_QUOTA_LIMIT':'BILLING_BLOCKED';
+        row.sourceVisualLastAttempt=review;
+        if(comparison)comparison.failureReason=review.failureReason;
+      }
       continue;
     }
     try{
@@ -227,6 +233,7 @@ if (animalReviewArg) {
         error instanceof SyntaxError||error?.message==='SOURCE_VISUAL_RESPONSE_INVALID'?'INVALID_VISUAL_RESPONSE':
         error?.name==='AbortError'||error?.trace?.some(t=>/abort|timeout/i.test(String(t.message)))?'PROVIDER_TIMEOUT':
         'SOURCE_VISUAL_EVIDENCE_OR_PROVIDER_FAILURE';
+      quotaBlocked=!localConfigured&&statuses.includes(429);
       review.httpStatuses=statuses;
       if(comparison){
         comparison.failureReason=review.failureReason;
@@ -241,7 +248,7 @@ if (animalReviewArg) {
       }
     }
   }
-  if(audit)audit.sourceVisualObservationState=billingBlocked?'FREE_VISION_BILLING_BLOCKED':!candidates.length?'NO_RENDERED_CANDIDATES':!configured?'LOCAL_VISION_NOT_CONFIGURED':observed===candidates.length?'SOURCE_OBSERVATION_RECORDED':observed?'PARTIAL_SOURCE_OBSERVATION_RETRY_REQUIRED':'VISION_RETRY_REQUIRED';
+  if(audit)audit.sourceVisualObservationState=billingBlocked?'FREE_VISION_BILLING_BLOCKED':quotaBlocked?'FREE_VISION_QUOTA_RETRY_REQUIRED':!candidates.length?'NO_RENDERED_CANDIDATES':!configured?'LOCAL_VISION_NOT_CONFIGURED':observed===candidates.length?'SOURCE_OBSERVATION_RECORDED':observed?'PARTIAL_SOURCE_OBSERVATION_RETRY_REQUIRED':'VISION_RETRY_REQUIRED';
   if(audit?.lastPreviewRun){
     audit.lastPreviewRun.sourceVisualObservationState=audit.sourceVisualObservationState;
     audit.lastPreviewRun.visualObservationCount=observed;
