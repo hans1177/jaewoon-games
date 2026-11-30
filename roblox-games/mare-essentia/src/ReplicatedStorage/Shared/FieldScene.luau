@@ -3665,8 +3665,8 @@ function FieldScene.start(opts)
 	pl.heroLayout = {}
 	pl.heroLayout.compact = (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)).X < 610
 		or (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)).Y < 450
-	pl.heroLayout.pl.fieldDialogue.portraitSize = if pl.heroLayout.compact then Vector2.new(58, 76) else Vector2.new(78, 102)
-	pl.heroLayout.textX = pl.heroLayout.pl.fieldDialogue.portraitSize.X + 10
+	pl.heroLayout.portraitSize = if pl.heroLayout.compact then Vector2.new(58, 76) else Vector2.new(78, 102)
+	pl.heroLayout.textX = pl.heroLayout.portraitSize.X + 10
 	pl.heroLayout.textWidth = (if pl.heroLayout.compact then 216 else 258) - pl.heroLayout.textX - 8
 	local heroPanel = Instance.new("Frame")
 	heroPanel.Name = "FieldHeroStatus"
@@ -3687,8 +3687,8 @@ function FieldScene.start(opts)
 	end
 	local heroFace = Instance.new("ImageLabel")
 	heroFace.Name = "FieldHeroPortrait"
-	heroFace.Size = UDim2.fromOffset(pl.heroLayout.pl.fieldDialogue.portraitSize.X, pl.heroLayout.pl.fieldDialogue.portraitSize.Y)
-	heroFace.Position = UDim2.fromOffset(5, math.floor((heroPanel.Size.Y.Offset - pl.heroLayout.pl.fieldDialogue.portraitSize.Y) / 2))
+	heroFace.Size = UDim2.fromOffset(pl.heroLayout.portraitSize.X, pl.heroLayout.portraitSize.Y)
+	heroFace.Position = UDim2.fromOffset(5, math.floor((heroPanel.Size.Y.Offset - pl.heroLayout.portraitSize.Y) / 2))
 	heroFace.BackgroundColor3 = Color3.fromRGB(56, 66, 75)
 	heroFace.BorderSizePixel = 0
 	heroFace.ScaleType = Enum.ScaleType.Crop
@@ -5707,10 +5707,10 @@ function FieldScene.start(opts)
 		if #pl.fieldDialogue.rows > 0 then
 			pl.fieldDialogue.compact = (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)).X < 610
 				or (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)).Y < 450
-			pl.fieldDialogue.pl.fieldDialogue.portraitSize = if pl.fieldDialogue.compact then Vector2.new(58, 76) else Vector2.new(78, 102)
-			pl.fieldDialogue.pl.fieldDialogue.totalWidth = math.min(if pl.fieldDialogue.compact then 360 else 520,
+			pl.fieldDialogue.portraitSize = if pl.fieldDialogue.compact then Vector2.new(58, 76) else Vector2.new(78, 102)
+			pl.fieldDialogue.totalWidth = math.min(if pl.fieldDialogue.compact then 360 else 520,
 				(workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)).X - 20)
-			pl.fieldDialogue.pl.fieldDialogue.bubbleWidth = math.max(110, pl.fieldDialogue.pl.fieldDialogue.totalWidth - pl.fieldDialogue.pl.fieldDialogue.portraitSize.X - 10)
+			pl.fieldDialogue.bubbleWidth = math.max(110, pl.fieldDialogue.totalWidth - pl.fieldDialogue.portraitSize.X - 10)
 			pl.fieldDialogue.frame = Instance.new("Frame")
 			pl.fieldDialogue.frame.Name = "FieldCompanionDialogue"
 			pl.fieldDialogue.frame.AnchorPoint = Vector2.new(0.5, 0.5)
