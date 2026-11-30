@@ -24,6 +24,7 @@ import {
   runStudioMultiplayerAudit,
   runOfficialStudioMcpPlay,
   runStudioScript,
+  decodeStudioMotionExport,
   stopOwnedStudioMultiplayerTests,
   validateStudioPlaceArtifactPreOpen,
   evaluateStudioSaveRejoin,
@@ -4892,4 +4893,21 @@ evidenceTest('studio-script luau 단계 결과를 STUDIO_STEP_OUT 으로 로그�
   const lint = evidenceFs.readFileSync('tools/devloop/visual_lint.py', 'utf8');
   evidenceAssert.match(lint, /for ext in \("png", "jpg", "jpeg"\)/);
   evidenceAssert.match(lint, /빈 영역/);
+});
+
+// 실제 Studio 결과가 잘리거나 원본/형식/동작 조건이 다르면 발급용 파일로 저장할 수 없다.
+test('Studio motion export accepts only exact round-tripped binary data',()=>{
+ const atom={atomId:'WALK',looped:true,priority:'Movement',duration:1};
+ const bytes=Buffer.concat([Buffer.from([60,114,111,98,108,111,120,33,137,255,13,10,26,10]),Buffer.alloc(64)]);
+ const row={...atom,roundTripVerified:true,keyframes:8,bytes:bytes.length,base64:bytes.toString('base64')};
+ const run=r=>decodeStudioMotionExport('ROBLOX_MOTION_EXPORT='+JSON.stringify(r),atom);
+ const result=run(row);assert.ok(result.bytes.equals(bytes));
+ assert.equal(result.sha256,crypto.createHash('sha256').update(bytes).digest('hex'));
+ for(const patch of [{atomId:'RUN'},{roundTripVerified:false},{duration:2},{looped:false},{bytes:1},{base64:row.base64.slice(0,-4)},{base64:Buffer.alloc(bytes.length).toString('base64')}])assert.throws(()=>run({...row,...patch}),/ROBLOX_MOTION_EXPORT_/);
+ assert.throws(()=>decodeStudioMotionExport('preview ID only',atom),/RESPONSE_REQUIRED/);
+ assert.ok(helper.includes('STUDIO_SERIALIZED_UPLOAD_PENDING'));
+ assert.ok(helper.includes("luau('Edit',code)"));
+ assert.ok(helper.includes('SerializeInstancesAsync({sequence})'));
+ assert.ok(helper.includes('DeserializeInstancesAsync(binary)'));
+ assert.ok(helper.includes('registered:false,runtimeVerified:false,productionVerified:false'));
 });
