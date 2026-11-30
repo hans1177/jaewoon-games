@@ -3726,7 +3726,8 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
   // [자체 엔진 충원] 확보된 원본과 해시·크기가 고정된 요청형 다운로드를 기존 제작 계획에 연결한다.
   // 다운로드 전 출력 경로를 잠그고, 실제 제작 실행기는 원본 실물 SHA256을 다시 검사한다.
   const acquiredGapSources=new Map();
-  if(materialDerivationRequested&&!declaredTaskRecipes.length&&!internalMotion
+  // 신규 자체 충원 자동화는 로블록스만 실행한다. 기존 타 플랫폼 수동 제작과 내부 자산 재사용은 유지한다.
+  if(targetName==='roblox'&&materialDerivationRequested&&!declaredTaskRecipes.length&&!internalMotion
     &&task.assetAuthoring?.reconstruction==null&&!inferOfflineMeshReconstruction(task)){
     for(const row of assetSupplySummary?.nextActions||[]){
       const e=row?.externalAcquisition,role=clean(row?.requestedRole),family=clean(row?.family).toUpperCase();
