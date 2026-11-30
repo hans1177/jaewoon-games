@@ -411975,11 +411975,153 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_1023af36222d3546612edb13",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-16283",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "4c60ad37a487bee4966bdff67078bc00c3be9599",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 16283,
+        "baseBranch": "main",
+        "headBranch": "studio-composite-errors",
+        "baseSha": "4c60ad37a487bee4966bdff67078bc00c3be9599",
+        "headSha": "8625021988519706d33a28c3c6bd61e705ef5081",
+        "mergeCommitSha": "dbe8af1deaa67915c1e43a52b50f347930429e95",
+        "mergedAt": "2026-11-30T09:14:54Z",
+        "authorLogin": "hans1177",
+        "titleHash": "a38d3a23f8c4d9643c85685af9a401c1062a7333726b6954681c29eb566dbb3e",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "studio-composite-errors",
+        "candidateSha": "8625021988519706d33a28c3c6bd61e705ef5081"
+      },
+      "changeStats": {
+        "changedFileCount": 14,
+        "codingRelevantFileCount": 14,
+        "addedLineCount": 2680,
+        "deletedLineCount": 1443,
+        "changedFiles": [
+          ".github/workflows/devloop-studio.yml",
+          ".github/workflows/studio-autoqa.yml",
+          "qa/company-development-roblox-studio-local-play.test.mjs",
+          "qa/mare-flow-story-menu.test.mjs",
+          "qa/vibe-engine-v4.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/_map.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-houses-check.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-menus.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json",
+          "tools/company-development-roblox-studio-local-play.mjs",
+          "vibe-ladder-status.json"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-studio.yml",
+          ".github/workflows/studio-autoqa.yml",
+          "qa/company-development-roblox-studio-local-play.test.mjs",
+          "qa/mare-flow-story-menu.test.mjs",
+          "qa/vibe-engine-v4.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/_map.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-houses-check.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-menus.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json",
+          "tools/company-development-roblox-studio-local-play.mjs",
+          "vibe-ladder-status.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:16283",
+        "merge-commit:dbe8af1deaa67915c1e43a52b50f347930429e95",
+        "base-main:4c60ad37a487bee4966bdff67078bc00c3be9599"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3212
+    "total": 3213
   }
 }
