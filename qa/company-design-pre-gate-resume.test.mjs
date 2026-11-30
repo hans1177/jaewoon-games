@@ -769,8 +769,8 @@ test('downloaded exact CC0 role gaps enter existing model-free Blender recipes i
   };
   const chair=makeSource('chair',1),table=makeSource('table',2);
   const task={gameId:'g',goal:'prop'},decisions=[{type:'prop',required:true,directAuthoring:['blender-python-original-mesh-rig-and-glb']}];
-  const plan=rows=>buildNativeAuthoringExecution({target:'roblox',task,decisions,repoRoot:root,
-    assetSupplySummary:{gameId:'g',nextActions:rows}});
+  const plan=(rows,gameId='g',taskOverrides={},target='roblox')=>buildNativeAuthoringExecution({target,task:{...task,...taskOverrides},decisions,repoRoot:root,
+    assetSupplySummary:{gameId,nextActions:rows}});
   const result=plan([chair,table,chair]);
   const recipes=result.dcc.executionRecipes;
   assert.equal(recipes.length,2);
@@ -783,8 +783,30 @@ test('downloaded exact CC0 role gaps enter existing model-free Blender recipes i
   }
   assert.equal(plan([{...chair,externalAcquisition:{...chair.externalAcquisition,downloaded:false}}]).dcc.executionRecipes.length,0);
   assert.equal(plan([{...chair,similarCC0VisualProxy:true}]).dcc.executionRecipes.length,0);
+  assert.equal(plan([chair],'different-game').dcc.executionRecipes.length,0);
+  for(const target of ['unity','web','fortnite_uefn']){
+    assert.equal(plan([chair],'g',{},target).dcc.executionRecipes.length,0);
+  }
+  assert.equal(plan([chair],'g',{imageToAsset:true}).dcc.executionRecipes.length,0);
+  assert.equal(plan([chair],'g',{assetAuthoring:{mode:'IMAGE_TO_3D'}}).dcc.executionRecipes.length,0);
   assert.equal(plan([{...chair,externalAcquisition:{...chair.externalAcquisition,license:'CC-BY-NC'}}]).dcc.executionRecipes.length,0);
-  fs.appendFileSync(path.join(root,chair.externalAcquisition.localSourcePath),'# stale');
+  const original=path.join(root,chair.externalAcquisition.localSourcePath);
+  const bytes=fs.statSync(original).size;
+  const pending={...chair,externalAcquisition:{...chair.externalAcquisition,downloaded:false,
+    archiveBytes:bytes,acquisitionState:'PINNED_ARCHIVE_ON_DEMAND_DOWNLOAD_REQUIRED'}};
+  assert.equal(plan([pending]).dcc.executionRecipes.length,1);
+  for(const target of ['unity','web','fortnite_uefn']){
+    assert.equal(plan([pending],'g',{},target).dcc.executionRecipes.length,0);
+  }
+  fs.writeFileSync(original,'version https://git-lfs.github.com/spec/v1\noid sha256:'+chair.externalAcquisition.sourceHash+'\nsize '+bytes+'\n');
+  assert.deepEqual(plan([pending]).dcc.executionRecipes[0].outputs,recipes[0].outputs);
+  fs.writeFileSync(original,'version https://git-lfs.github.com/spec/v1\noid sha256:'+'0'.repeat(64)+'\nsize '+bytes+'\n');
+  assert.equal(plan([pending]).dcc.executionRecipes.length,0);
+  fs.unlinkSync(original);
+  assert.equal(plan([pending]).dcc.executionRecipes.length,1);
+  assert.equal(plan([chair]).dcc.executionRecipes.length,0);
+  fs.writeFileSync(original,'corrupt');
+  assert.equal(plan([pending]).dcc.executionRecipes.length,0);
   assert.equal(plan([chair]).dcc.executionRecipes.length,0);
   assert.equal(result.completion.promotionRequiresRuntimeVerifiedConsumer,true);
 });
