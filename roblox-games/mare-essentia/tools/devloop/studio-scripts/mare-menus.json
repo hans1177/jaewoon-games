@@ -1,1 +1,1097 @@
-[{"type": "wait", "ms": 35000}, {"type": "luau", "ctx": "Client", "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,8 do task.wait(0.6) a=r:InvokeServer('State',{}) if a.needsNewGame then task.wait(0.4) a=r:InvokeServer('NewGame',{nationId='england',startYear=1700}) end if a.ok and a.view then break end end task.wait(1.2) workspace:SetAttribute('DevCall','State') return 'NEWGAME ok='..tostring(a and a.ok)"}, {"type": "wait", "ms": 4000}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 800}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:trade') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:trade') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute(\"QAMenuAudit\",\"\") return \"audit reset\""}, {"type": "luau", "ctx": "Client", "code": "local tab=\"trade\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_trade"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:harbor') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:harbor') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"harbor\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_harbor"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:route') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:route') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"route\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_route"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:map') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:map') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"map\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_map"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:yard') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:yard') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"yard\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_yard"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:board') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:board') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"board\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_board"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:quest') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:quest') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"quest\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_quest"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:recruit') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:recruit') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"recruit\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_recruit"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:explore') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:explore') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"explore\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_explore"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:battle') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:battle') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"battle\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_battle"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:war') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:war') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"war\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_war"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:gwent') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:gwent') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"gwent\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_gwent"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:scholar') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:scholar') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"scholar\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_scholar"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:codex') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:codex') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"codex\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_codex"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:tech') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:tech') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"tech\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_tech"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:status') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:status') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"status\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_status"}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:crew') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevCall','Tab:crew') return 'dev'"}, {"type": "wait", "ms": 2500}, {"type": "luau", "ctx": "Client", "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"}, {"type": "wait", "ms": 600}, {"type": "luau", "ctx": "Client", "code": "local tab=\"crew\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"}, {"type": "capture", "name": "m_crew"}, {"type": "wait", "ms": 800}, {"type": "click_from_luau", "ctx": "Client", "label": "menu_book_close", "code": "-- [도크 실클릭 준비] 열린 시설 책을 기존 X 버튼으로 닫아야 아래 도크가 보인다.\nlocal gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal btn=assert(gui:FindFirstChild(\"CloseX\",true),\"MENU_BOOK_CLOSE_MISSING\")\nassert(btn.Visible and btn.Active,\"MENU_BOOK_CLOSE_DISABLED\")\nreturn string.format(\"%d,%d CLICK=시설닫기\",math.floor(btn.AbsolutePosition.X+btn.AbsoluteSize.X/2),math.floor(btn.AbsolutePosition.Y+btn.AbsoluteSize.Y/2))"}, {"type": "wait", "ms": 2000}, {"type": "click_from_luau", "ctx": "Client", "label": "dock_real_click", "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal pick\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"GuiButton\") and d:GetAttribute(\"SelectedFacility\")==false and shown(d) and d.AbsoluteSize.X>1 then pick=d break end\nend\nassert(pick,\"MENU_DOCK_NO_UNSELECTED_BUTTON\")\npick:SetAttribute(\"QADockTarget\",true)\nreturn string.format(\"%d,%d CLICK=dock_%s\",math.floor(pick.AbsolutePosition.X+pick.AbsoluteSize.X/2),math.floor(pick.AbsolutePosition.Y+pick.AbsoluteSize.Y/2),pick.Name)"}, {"type": "wait", "ms": 1500}, {"type": "luau", "ctx": "Client", "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal t\nfor _,d in pg:GetDescendants() do if d:IsA(\"GuiButton\") and d:GetAttribute(\"QADockTarget\") then t=d end end\nassert(t,\"MENU_DOCK_TARGET_LOST\")\nt:SetAttribute(\"QADockTarget\",nil)\n-- [실제 클릭 결과] 누른 시설 버튼이 선택 상태가 되어야 실제 메뉴 이동으로 인정한다.\nassert(t:GetAttribute(\"SelectedFacility\")==true,\"MENU_DOCK_CLICK_NO_CHANGE:\"..t.Name)\nreturn \"MENU_DOCK_CLICK_PASS \"..t.Name"}, {"type": "luau", "ctx": "Client", "code": "local a=tostring(workspace:GetAttribute(\"QAMenuAudit\"))\nlocal notOpen,offBad={},{}\nfor tab,state,off in string.gmatch(a,\"|([%w_]+):([%w_]+):off(%d+)\") do\n if state~=\"open\" then table.insert(notOpen,tab) end\n if tonumber(off)>0 then table.insert(offBad,tab..\":\"..off) end\nend\n-- [메뉴 결함 판정] 열리지 않은 메뉴, 화면 밖으로 나간 버튼이 있으면 실패. 작은 터치·잘린 글자는 수치로 보고.\nassert(#notOpen==0,\"MENU_NOT_OPENED:\"..table.concat(notOpen,\",\"))\nassert(#offBad==0,\"MENU_BUTTON_OFFSCREEN:\"..table.concat(offBad,\",\"))\nreturn \"MENU_AUDIT_SUMMARY \"..a"}]
+[
+  {
+    "type": "wait",
+    "ms": 35000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,8 do task.wait(0.6) a=r:InvokeServer('State',{}) if a.needsNewGame then task.wait(0.4) a=r:InvokeServer('NewGame',{nationId='england',startYear=1700}) end if a.ok and a.view then break end end task.wait(1.2) workspace:SetAttribute('DevCall','State') return 'NEWGAME ok='..tostring(a and a.ok)"
+  },
+  {
+    "type": "wait",
+    "ms": 4000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 800
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:trade') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:trade') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute(\"QAMenuAudit\",\"\") return \"audit reset\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"trade\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_trade\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_trade"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:harbor') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:harbor') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"harbor\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_harbor\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_harbor"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:route') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:route') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"route\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_route\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_route"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:map') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:map') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"map\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_route\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal bar=gui and gui:FindFirstChild(\"RouteSectionIndex\",true)\nlocal chart=false\nif bar then for _,b in bar:GetChildren() do if b:IsA(\"TextButton\") and b.LayoutOrder==2 and b:GetAttribute(\"SelectedSection\")==true then chart=true end end end\nopened=opened and chart\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_map"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:yard') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:yard') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"yard\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_yard\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_yard"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:board') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:board') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"board\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_quest\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nopened=opened and gui:FindFirstChild(\"TavernSectionIndex\",true)~=nil\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_board"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:quest') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:quest') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"quest\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_quest\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_quest"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:recruit') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:recruit') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"recruit\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_crew\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal bar=gui and gui:FindFirstChild(\"CrewSectionIndex\",true)\nlocal button=bar and bar:FindFirstChild(\"VisualSection_recruit\")\nopened=opened and button~=nil and button:GetAttribute(\"SelectedSection\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_recruit"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:explore') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:explore') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"explore\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_explore\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_explore"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:battle') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:battle') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"battle\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_battle\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_battle"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:war') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:war') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"war\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_war\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_war"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:gwent') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:gwent') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"gwent\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_gwent\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_gwent"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:scholar') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:scholar') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"scholar\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_scholar\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_scholar"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:codex') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:codex') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"codex\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_codex\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_codex"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:tech') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:tech') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"tech\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_tech\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_tech"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:status') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:status') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"status\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_status\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_status"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:crew') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCall','Tab:crew') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local n=0 for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then for _,x in ipairs(g:GetDescendants()) do if x:IsA('TextLabel') and string.find(x.Text,'길드 서기') then g:Destroy() n+=1 break end end end end return 'killed '..n"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"crew\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_crew\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_crew"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Tab:market') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"market\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_market\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_market",
+    "expect": "메뉴 본문과 글자·버튼 배치 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Tab:diplomacy') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"diplomacy\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_diplomacy\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_diplomacy",
+    "expect": "메뉴 본문과 글자·버튼 배치 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Tab:encyclopedia') return 'dev'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local tab=\"encyclopedia\"\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal res=tostring(workspace:GetAttribute(\"DevResult\"))\nlocal gui=pg:FindFirstChild(\"MareEssentiaGui\")\nlocal selected=gui and gui:FindFirstChild(\"FacilityTab_codex\",true)\nlocal opened=string.find(res,\"Tab:\"..tab..\" true\",1,true)~=nil and gui~=nil and gui.Enabled and selected~=nil and selected:GetAttribute(\"SelectedTab\")==true\nopened=opened and (gui:FindFirstChild(\"EncyclopediaIndex\",true)~=nil or gui:FindFirstChild(\"EncyclopediaBookPage\",true)~=nil)\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal off,small,clip,btns={},0,0,0\nfor _,g in pg:GetChildren() do\n if g:IsA(\"ScreenGui\") and g.Enabled then\n  for _,d in g:GetDescendants() do\n   if d:IsA(\"GuiButton\") and d.AbsoluteSize.X>1 and shown(d) then\n    local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n    local p,s=d.AbsolutePosition,d.AbsoluteSize\n    btns+=1\n    if not sf and (p.X<-2 or p.Y<-2 or p.X+s.X>vp.X+2 or p.Y+s.Y>vp.Y+2) and #off<4 then table.insert(off,(d.Name~=\"\" and d.Name or d.ClassName)..\"@\"..math.floor(p.X)..\",\"..math.floor(p.Y)) end\n    if math.min(s.X,s.Y)<36 then small+=1 end\n   end\n   if (d:IsA(\"TextLabel\") or d:IsA(\"TextButton\")) and d.Text~=\"\" and not d.TextScaled and d.AbsoluteSize.X>1 and shown(d) and not d.TextFits then clip+=1 end\n  end\n end\nend\nworkspace:SetAttribute(\"QAMenuAudit\",(workspace:GetAttribute(\"QAMenuAudit\") or \"\")..string.format(\"|%s:%s:off%d:small%d:clip%d\",tab,opened and \"open\" or \"NOT_OPEN\",#off,small,clip))\nreturn string.format(\"MENU_AUDIT tab=%s opened=%s buttons=%d offscreen=%d[%s] small<36=%d clippedText=%d vp=%dx%d\",tab,tostring(opened),btns,#off,table.concat(off,\";\"),small,clip,vp.X,vp.Y)"
+  },
+  {
+    "type": "capture",
+    "name": "m_encyclopedia",
+    "expect": "메뉴 본문과 글자·버튼 배치 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Tab:route') return 'connection group'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_route_to_diplomacy",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_route\",true),\"MENU_LINK_SOURCE_MISSING:route\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:route\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_diplomacy\",true),\"MENU_LINK_TARGET_MISSING:diplomacy\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:diplomacy\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:diplomacy\")\nreturn string.format(\"%d,%d CLICK=route_TO_diplomacy\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_diplomacy\",true),\"MENU_LINK_RESULT_MISSING:diplomacy\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_route\",true),\"MENU_LINK_SOURCE_LOST:route\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:route_TO_diplomacy\")\nreturn \"MENU_LINK_PASS:route_TO_diplomacy\""
+  },
+  {
+    "type": "capture",
+    "name": "link_diplomacy",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_diplomacy_to_route",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_diplomacy\",true),\"MENU_LINK_SOURCE_MISSING:diplomacy\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:diplomacy\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_route\",true),\"MENU_LINK_TARGET_MISSING:route\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:route\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:route\")\nreturn string.format(\"%d,%d CLICK=diplomacy_TO_route\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_route\",true),\"MENU_LINK_RESULT_MISSING:route\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_diplomacy\",true),\"MENU_LINK_SOURCE_LOST:diplomacy\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:diplomacy_TO_route\")\nreturn \"MENU_LINK_PASS:diplomacy_TO_route\""
+  },
+  {
+    "type": "capture",
+    "name": "link_route",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Tab:trade') return 'connection group'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_trade_to_market",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_trade\",true),\"MENU_LINK_SOURCE_MISSING:trade\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:trade\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_market\",true),\"MENU_LINK_TARGET_MISSING:market\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:market\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:market\")\nreturn string.format(\"%d,%d CLICK=trade_TO_market\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_market\",true),\"MENU_LINK_RESULT_MISSING:market\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_trade\",true),\"MENU_LINK_SOURCE_LOST:trade\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:trade_TO_market\")\nreturn \"MENU_LINK_PASS:trade_TO_market\""
+  },
+  {
+    "type": "capture",
+    "name": "link_market",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_market_to_harbor",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_market\",true),\"MENU_LINK_SOURCE_MISSING:market\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:market\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_harbor\",true),\"MENU_LINK_TARGET_MISSING:harbor\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:harbor\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:harbor\")\nreturn string.format(\"%d,%d CLICK=market_TO_harbor\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_harbor\",true),\"MENU_LINK_RESULT_MISSING:harbor\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_market\",true),\"MENU_LINK_SOURCE_LOST:market\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:market_TO_harbor\")\nreturn \"MENU_LINK_PASS:market_TO_harbor\""
+  },
+  {
+    "type": "capture",
+    "name": "link_harbor",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_harbor_to_trade",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_harbor\",true),\"MENU_LINK_SOURCE_MISSING:harbor\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:harbor\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_trade\",true),\"MENU_LINK_TARGET_MISSING:trade\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:trade\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:trade\")\nreturn string.format(\"%d,%d CLICK=harbor_TO_trade\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_trade\",true),\"MENU_LINK_RESULT_MISSING:trade\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_harbor\",true),\"MENU_LINK_SOURCE_LOST:harbor\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:harbor_TO_trade\")\nreturn \"MENU_LINK_PASS:harbor_TO_trade\""
+  },
+  {
+    "type": "capture",
+    "name": "link_trade",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Tab:quest') return 'connection group'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_quest_to_explore",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_quest\",true),\"MENU_LINK_SOURCE_MISSING:quest\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:quest\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_explore\",true),\"MENU_LINK_TARGET_MISSING:explore\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:explore\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:explore\")\nreturn string.format(\"%d,%d CLICK=quest_TO_explore\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_explore\",true),\"MENU_LINK_RESULT_MISSING:explore\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_quest\",true),\"MENU_LINK_SOURCE_LOST:quest\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:quest_TO_explore\")\nreturn \"MENU_LINK_PASS:quest_TO_explore\""
+  },
+  {
+    "type": "capture",
+    "name": "link_explore",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_explore_to_battle",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_explore\",true),\"MENU_LINK_SOURCE_MISSING:explore\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:explore\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_battle\",true),\"MENU_LINK_TARGET_MISSING:battle\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:battle\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:battle\")\nreturn string.format(\"%d,%d CLICK=explore_TO_battle\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_battle\",true),\"MENU_LINK_RESULT_MISSING:battle\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_explore\",true),\"MENU_LINK_SOURCE_LOST:explore\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:explore_TO_battle\")\nreturn \"MENU_LINK_PASS:explore_TO_battle\""
+  },
+  {
+    "type": "capture",
+    "name": "link_battle",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_battle_to_war",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_battle\",true),\"MENU_LINK_SOURCE_MISSING:battle\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:battle\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_war\",true),\"MENU_LINK_TARGET_MISSING:war\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:war\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:war\")\nreturn string.format(\"%d,%d CLICK=battle_TO_war\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_war\",true),\"MENU_LINK_RESULT_MISSING:war\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_battle\",true),\"MENU_LINK_SOURCE_LOST:battle\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:battle_TO_war\")\nreturn \"MENU_LINK_PASS:battle_TO_war\""
+  },
+  {
+    "type": "capture",
+    "name": "link_war",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_war_to_gwent",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_war\",true),\"MENU_LINK_SOURCE_MISSING:war\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:war\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_gwent\",true),\"MENU_LINK_TARGET_MISSING:gwent\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:gwent\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:gwent\")\nreturn string.format(\"%d,%d CLICK=war_TO_gwent\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_gwent\",true),\"MENU_LINK_RESULT_MISSING:gwent\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_war\",true),\"MENU_LINK_SOURCE_LOST:war\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:war_TO_gwent\")\nreturn \"MENU_LINK_PASS:war_TO_gwent\""
+  },
+  {
+    "type": "capture",
+    "name": "link_gwent",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_gwent_to_quest",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_gwent\",true),\"MENU_LINK_SOURCE_MISSING:gwent\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:gwent\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_quest\",true),\"MENU_LINK_TARGET_MISSING:quest\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:quest\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:quest\")\nreturn string.format(\"%d,%d CLICK=gwent_TO_quest\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_quest\",true),\"MENU_LINK_RESULT_MISSING:quest\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_gwent\",true),\"MENU_LINK_SOURCE_LOST:gwent\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:gwent_TO_quest\")\nreturn \"MENU_LINK_PASS:gwent_TO_quest\""
+  },
+  {
+    "type": "capture",
+    "name": "link_quest",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Tab:status') return 'connection group'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_status_to_yard",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_status\",true),\"MENU_LINK_SOURCE_MISSING:status\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:status\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_yard\",true),\"MENU_LINK_TARGET_MISSING:yard\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:yard\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:yard\")\nreturn string.format(\"%d,%d CLICK=status_TO_yard\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_yard\",true),\"MENU_LINK_RESULT_MISSING:yard\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_status\",true),\"MENU_LINK_SOURCE_LOST:status\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:status_TO_yard\")\nreturn \"MENU_LINK_PASS:status_TO_yard\""
+  },
+  {
+    "type": "capture",
+    "name": "link_yard",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_yard_to_crew",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_yard\",true),\"MENU_LINK_SOURCE_MISSING:yard\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:yard\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_crew\",true),\"MENU_LINK_TARGET_MISSING:crew\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:crew\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:crew\")\nreturn string.format(\"%d,%d CLICK=yard_TO_crew\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_crew\",true),\"MENU_LINK_RESULT_MISSING:crew\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_yard\",true),\"MENU_LINK_SOURCE_LOST:yard\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:yard_TO_crew\")\nreturn \"MENU_LINK_PASS:yard_TO_crew\""
+  },
+  {
+    "type": "capture",
+    "name": "link_crew",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_crew_to_tech",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_crew\",true),\"MENU_LINK_SOURCE_MISSING:crew\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:crew\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_tech\",true),\"MENU_LINK_TARGET_MISSING:tech\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:tech\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:tech\")\nreturn string.format(\"%d,%d CLICK=crew_TO_tech\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_tech\",true),\"MENU_LINK_RESULT_MISSING:tech\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_crew\",true),\"MENU_LINK_SOURCE_LOST:crew\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:crew_TO_tech\")\nreturn \"MENU_LINK_PASS:crew_TO_tech\""
+  },
+  {
+    "type": "capture",
+    "name": "link_tech",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_tech_to_status",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_tech\",true),\"MENU_LINK_SOURCE_MISSING:tech\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:tech\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_status\",true),\"MENU_LINK_TARGET_MISSING:status\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:status\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:status\")\nreturn string.format(\"%d,%d CLICK=tech_TO_status\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_status\",true),\"MENU_LINK_RESULT_MISSING:status\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_tech\",true),\"MENU_LINK_SOURCE_LOST:tech\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:tech_TO_status\")\nreturn \"MENU_LINK_PASS:tech_TO_status\""
+  },
+  {
+    "type": "capture",
+    "name": "link_status",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Tab:scholar') return 'connection group'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_scholar_to_codex",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_scholar\",true),\"MENU_LINK_SOURCE_MISSING:scholar\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:scholar\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_codex\",true),\"MENU_LINK_TARGET_MISSING:codex\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:codex\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:codex\")\nreturn string.format(\"%d,%d CLICK=scholar_TO_codex\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_codex\",true),\"MENU_LINK_RESULT_MISSING:codex\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_scholar\",true),\"MENU_LINK_SOURCE_LOST:scholar\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:scholar_TO_codex\")\nreturn \"MENU_LINK_PASS:scholar_TO_codex\""
+  },
+  {
+    "type": "capture",
+    "name": "link_codex",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_link_codex_to_scholar",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_codex\",true),\"MENU_LINK_SOURCE_MISSING:codex\")\nassert(source:GetAttribute(\"SelectedTab\")==true,\"MENU_LINK_SOURCE_NOT_SELECTED:codex\")\nlocal b=assert(gui:FindFirstChild(\"FacilityTab_scholar\",true),\"MENU_LINK_TARGET_MISSING:scholar\")\nassert(b.Visible and b.Active and b.Interactable and b:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_TARGET_DISABLED:scholar\")\nlocal p,s=b.AbsolutePosition,b.AbsoluteSize\nlocal vp=workspace.CurrentCamera.ViewportSize\nlocal x,y=math.floor(p.X+s.X/2),math.floor(p.Y+s.Y/2)\nassert(s.X>=30 and s.Y>=20 and x>=0 and y>=0 and x<vp.X and y<vp.Y,\"MENU_LINK_TARGET_OFFSCREEN:scholar\")\nreturn string.format(\"%d,%d CLICK=codex_TO_scholar\",x,y)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal target=assert(gui:FindFirstChild(\"FacilityTab_scholar\",true),\"MENU_LINK_RESULT_MISSING:scholar\")\nlocal source=assert(gui:FindFirstChild(\"FacilityTab_codex\",true),\"MENU_LINK_SOURCE_LOST:codex\")\nassert(target:GetAttribute(\"SelectedTab\")==true and source:GetAttribute(\"SelectedTab\")~=true,\"MENU_LINK_NO_CHANGE:codex_TO_scholar\")\nreturn \"MENU_LINK_PASS:codex_TO_scholar\""
+  },
+  {
+    "type": "capture",
+    "name": "link_scholar",
+    "expect": "실제 클릭 후 목적 메뉴 선택 및 표시"
+  },
+  {
+    "type": "wait",
+    "ms": 800
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "menu_book_close",
+    "code": "-- [도크 실클릭 준비] 열린 시설 책을 기존 X 버튼으로 닫아야 아래 도크가 보인다.\nlocal gui=assert(game:GetService(\"Players\").LocalPlayer.PlayerGui:FindFirstChild(\"MareEssentiaGui\"))\nlocal btn=assert(gui:FindFirstChild(\"CloseX\",true),\"MENU_BOOK_CLOSE_MISSING\")\nassert(btn.Visible and btn.Active,\"MENU_BOOK_CLOSE_DISABLED\")\nreturn string.format(\"%d,%d CLICK=시설닫기\",math.floor(btn.AbsolutePosition.X+btn.AbsoluteSize.X/2),math.floor(btn.AbsolutePosition.Y+btn.AbsoluteSize.Y/2))"
+  },
+  {
+    "type": "wait",
+    "ms": 2000
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "dock_real_click",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d) local x=d while x and x~=pg do if x:IsA(\"GuiObject\") and not x.Visible then return false end if x:IsA(\"LayerCollector\") and not x.Enabled then return false end x=x.Parent end return x==pg end\nlocal pick\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"GuiButton\") and d:GetAttribute(\"SelectedFacility\")==false and shown(d) and d.AbsoluteSize.X>1 then pick=d break end\nend\nassert(pick,\"MENU_DOCK_NO_UNSELECTED_BUTTON\")\npick:SetAttribute(\"QADockTarget\",true)\nreturn string.format(\"%d,%d CLICK=dock_%s\",math.floor(pick.AbsolutePosition.X+pick.AbsoluteSize.X/2),math.floor(pick.AbsolutePosition.Y+pick.AbsoluteSize.Y/2),pick.Name)"
+  },
+  {
+    "type": "wait",
+    "ms": 1500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal t\nfor _,d in pg:GetDescendants() do if d:IsA(\"GuiButton\") and d:GetAttribute(\"QADockTarget\") then t=d end end\nassert(t,\"MENU_DOCK_TARGET_LOST\")\nt:SetAttribute(\"QADockTarget\",nil)\n-- [실제 클릭 결과] 누른 시설 버튼이 선택 상태가 되어야 실제 메뉴 이동으로 인정한다.\nassert(t:GetAttribute(\"SelectedFacility\")==true,\"MENU_DOCK_CLICK_NO_CHANGE:\"..t.Name)\nreturn \"MENU_DOCK_CLICK_PASS \"..t.Name"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local a=tostring(workspace:GetAttribute(\"QAMenuAudit\"))\nlocal notOpen,offBad={},{}\nlocal count,seen=0,{}\nfor tab,state,off in string.gmatch(a,\"|([%w_]+):([%w_]+):off(%d+)\") do\n assert(not seen[tab],\"MENU_AUDIT_DUPLICATE:\"..tab) seen[tab]=true count+=1\n if state~=\"open\" then table.insert(notOpen,tab) end\n if tonumber(off)>0 then table.insert(offBad,tab..\":\"..off) end\nend\n-- [메뉴 결함 판정] 열리지 않은 메뉴, 화면 밖으로 나간 버튼이 있으면 실패. 작은 터치·잘린 글자는 수치로 보고.\nassert(count==20,\"MENU_AUDIT_COUNT:\"..count)\nassert(#notOpen==0,\"MENU_NOT_OPENED:\"..table.concat(notOpen,\",\"))\nassert(#offBad==0,\"MENU_BUTTON_OFFSCREEN:\"..table.concat(offBad,\",\"))\nreturn \"MENU_AUDIT_SUMMARY \"..a"
+  }
+]
