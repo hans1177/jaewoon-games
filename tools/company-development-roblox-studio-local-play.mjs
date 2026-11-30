@@ -3011,6 +3011,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           &&/^workspace:SetAttribute\('DevCall','(?:Tab_[a-z]+|Yard)'\) return '[^'\r\n]+'$/.test(nextReset.code||'');
         // [독립 런타임 관측] 실제로 검토한 읽기 전용 검사만 실패를 수집한다.
         const observationRules=[
+          [/^local function __cut\(s,n\)[^\n]*\n-- \[메뉴 전체 실측 1\/2\]/,/^(?:FACILITY_DOCK_(?:COUNT|GRID_MISSING|GRID_INVALID|UNEXPECTED|ORDER|BUTTON_MISSING)|DOCK_(?:ICON_BACKPLATE|CIRCLE_MISSING|CIRCLE_NOT_ROUND|SQUARE_BORDER_RETURNED|ICON_GLOW_MISSING|GLOW_NOT_TRANSPARENT|ICON_TEXTURE|ART_NOT_TRANSPARENT|ICON_HEARTBEAT_MISSING|ART_SIZE_NOT_RESPONSIVE|ART_VERTICAL_MISALIGN|BRASS_SHADING_MISSING))$/],
           [/^-- \[함대전 실증\]/,/^NAVAL_BATTLE_(?:ACTIVE_GUI_COUNT|SCENE_MISSING|SCENE_EMPTY)$/],
           [/^-- \[마을 동선 검증\]/,/^(?:NPC_ROUTE_(?:AUDIT_FAILED|INSPECTION_EMPTY|METRICS_MISSING)|PORT_COAST_CLIFF_RENDER_MISSING)$/],
           [/^-- \[탐험 HUD·실제 동작\]/,/^FIELD_(?:WEAPON_(?:QUICKSWAP_MISSING|CHOICES_NOT_TWO)|DODGE_(?:HUD_MISSING|ICON_MISSING|ICON_UNAPPROVED|TOUCH_ICON_BAD)|ATTACK_(?:HUD_MISSING|ICON_MISSING|WEAPON_ICON_UNAPPROVED|TOUCH_PRIORITY_BAD)|MOTION_ACTOR_SAMPLE_TOO_SMALL|ACTOR_BLINK)$/],

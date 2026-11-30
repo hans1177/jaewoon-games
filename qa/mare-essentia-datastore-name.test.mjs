@@ -5654,3 +5654,32 @@ test('야간 해전 노출 원복과 구매 호위함의 실제 지원 포격 �
   assert.ok(battle.includes('def.cannons + S.State.fleetCannons(state) + escortCannons'));
   for(const source of [battle,boss]) assert.ok(source.includes('escortCount = f.escortCount'));
 });
+
+// [현행 도크] 5개 주 메뉴와 4개 보조 도구의 실제 이름·순서·원화 검사를 보존한다.
+test('Studio dock audit matches current nine ordered HUD buttons',()=>{
+  const client=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
+  const script=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'));
+  const row=script.find(step=>step.code?.includes('FACILITY_DOCK_COUNT='));
+  assert.ok(row);
+  const dock=client.slice(client.indexOf('H.DOCK = {'),client.indexOf('H.dockButtons = {}'));
+  const ids=[...dock.matchAll(/\{\s*"([a-z]+)",/g)].map(match=>'Menu_'+match[1]);
+  assert.deepEqual(ids,['Menu_route','Menu_trade','Menu_board','Menu_status','Menu_scholar']);
+  assert.ok(client.includes('local sysOrder = { "JournalButton", "DeckButton", "OptionsButton" }'));
+  assert.ok(client.includes('walkBtn.LayoutOrder = #H.DOCK + 1'));
+  const names=[...ids,'ViewToggle','JournalButton','DeckButton','OptionsButton'];
+  for(const [i,name] of names.entries())assert.ok(row.code.includes(name+'='+(i+1)),name);
+  assert.ok(row.code.includes('assert(n==9,"FACILITY_DOCK_COUNT="..n)'));
+  assert.ok(row.code.includes('grid.FillDirectionMaxCells==5'));
+  assert.ok(row.code.includes('v.LayoutOrder==expected[v.Name]'));
+  for(const marker of ['DOCK_ICON_BACKPLATE','DOCK_CIRCLE_NOT_ROUND','DOCK_ICON_HEARTBEAT_MISSING','DOCK_ART_SIZE_NOT_RESPONSIVE','DOCK_ART_VERTICAL_MISALIGN'])assert.ok(row.code.includes(marker));
+  const helper=readText('tools/company-development-roblox-studio-local-play.mjs');
+  const begin=helper.indexOf('const assertionMarker='),end=helper.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',helper.slice(begin,end)+'return collectAndContinue;');
+  const i=script.indexOf(row);
+  for(const marker of ['FACILITY_DOCK_COUNT','FACILITY_DOCK_ORDER','DOCK_ICON_BACKPLATE']){
+    const msg='AssistantCommand:34: '+marker;
+    assert.equal(decide(msg,script,i,row,true,false,true),true);
+    assert.equal(decide(msg+' MCP timeout: tools/call',script,i,row,true,false,true),false);
+    assert.equal(decide(msg,script,i,{...row,code:row.code+'\nworkspace:SetAttribute("DevCall","State")'},true,false,true),false);
+  }
+});
