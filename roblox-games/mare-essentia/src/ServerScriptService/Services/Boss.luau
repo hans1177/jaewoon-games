@@ -113,7 +113,7 @@ return function(D, S)
 		-- 실시간 해전: 클라이언트가 직접 싸우고, 서버는 결과가 말이 되는지만 확인한 뒤 정산한다.
 		-- (싸우지 않고 끝내면 서버가 미리 돌려 둔 자동 해전 결과로 정산한다)
 		local keep = function(f)
-			return { name = f.name, hull = f.hull, maxHull = f.maxHull, crew = f.crew, maxCrew = f.maxCrew, cannons = f.cannons, speed = f.speed, cannonMult = f.cannonMult, meleeMult = f.meleeMult, pumpReduction = f.pumpReduction, level = f.level, steam = f.steam, fuel = f.fuel, skills = table.clone(f.skills), duty = f.duty }
+			return { name = f.name, hull = f.hull, maxHull = f.maxHull, crew = f.crew, maxCrew = f.maxCrew, cannons = f.cannons, speed = f.speed, cannonMult = f.cannonMult, meleeMult = f.meleeMult, pumpReduction = f.pumpReduction, level = f.level, steam = f.steam, fuel = f.fuel, skills = table.clone(f.skills), duty = f.duty, escortCount = f.escortCount }
 		end
 		local sim = { me = keep(me), foe = keep(foe), done = false }
 		state.pendingBattle = {
