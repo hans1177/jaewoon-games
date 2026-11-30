@@ -10698,7 +10698,7 @@ function FieldScene.start(opts)
 				holdFrom = os.clock()
 				local mine = holdFrom
 				task.delay(0.5, function()
-					if holdFrom == mine and not finished and os.clock() - lastUltimateAttackAt > 0.5 then
+					if holdFrom == mine and not finished and lastUltimateAttackAt < mine - 0.08 then
 						-- [원거리 터치 조작] 활·석궁·총은 꾹 눌러도 근접 돌진으로 무기를 바꾸지 않는다.
 						say(if wpn.ranged then "원거리 조준 중" else "차징 완료! 손을 떼면 돌진 베기")
 					end
@@ -10707,9 +10707,10 @@ function FieldScene.start(opts)
 		end)
 		b.InputEnded:Connect(function(input)
 			if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and holdFrom > 0 then
-				local held = os.clock() - holdFrom
+				local startedAt = holdFrom
+				local held = os.clock() - startedAt
 				holdFrom = 0
-				if held >= 0.5 and not wpn.ranged and os.clock() - lastUltimateAttackAt > 0.6 then
+				if held >= 0.5 and not wpn.ranged and lastUltimateAttackAt < startedAt - 0.08 then
 					-- 기본 사격은 누른 순간 이미 한 발 발사된다. 손 뗄 때 중복 공격·순간 이동은 만들지 않는다.
 					dashSlash()
 				end
