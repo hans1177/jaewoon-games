@@ -3723,8 +3723,8 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
       }catch{} // 원본·권리·해시 불일치는 자동 제작이 아니라 기존 검수/수리 경로로 돌린다.
     }
   }
-  // [자체 엔진 충원] 정확한 역할로 선정되어 이미 확보한 CC0 모델만 기존 Blender에 전달한다.
-  // 원본 해시와 실제 파일을 다시 검사하고 역할별 결과를 별도 식별한다. 미확보·대체 추정·권리 불명은 보류한다.
+  // [자체 엔진 충원] 확보된 원본과 해시·크기가 고정된 요청형 다운로드를 기존 제작 계획에 연결한다.
+  // 다운로드 전 출력 경로를 잠그고, 실제 제작 실행기는 원본 실물 SHA256을 다시 검사한다.
   const acquiredGapSources=new Map();
   if(materialDerivationRequested&&!declaredTaskRecipes.length&&!internalMotion
     &&task.assetAuthoring?.reconstruction==null&&!inferOfflineMeshReconstruction(task)){
@@ -3732,7 +3732,7 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
       const e=row?.externalAcquisition,role=clean(row?.requestedRole),family=clean(row?.family).toUpperCase();
       if(row?.action!=='ACQUIRE_ADAPT'||row.reason!=='CURRENT_GAME_MISSING_ROLE_CC0_SOURCE'
         ||row.automaticSourceSelectionAuthorized!==true||row.similarCC0VisualProxy===true
-        ||e?.downloaded!==true||e.visualProxy===true||e.sourceType!=='SHARED_ORIGINAL_ARCHIVE'
+        ||!e||e.visualProxy===true||e.sourceType!=='SHARED_ORIGINAL_ARCHIVE'
         ||!['PROP','WEAPON','ENVIRONMENT'].includes(family)||!role||! /^[a-z0-9_]{1,64}$/.test(role)
         ||!row.roleEvidence?.matchedRoles?.includes(role))continue;
       // 기존 내부 원본이 정확히 선정되어 있으면 우선순위를 바꾸지 않는다.
@@ -3743,10 +3743,34 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
         ||! /^(?:cc0(?:-1\.0)?|cc0 1\.0 universal)$/i.test(clean(e.license)))continue;
       const validHttps=value=>{try{const u=new URL(clean(value));return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
       if(!validHttps(e.sourceUrl)||!validHttps(e.licenseEvidenceUrl))continue;
+      const bytes=Number(e.archiveBytes);
+      const pinnedDownload=e.downloaded===false
+        &&e.acquisitionState==='PINNED_ARCHIVE_ON_DEMAND_DOWNLOAD_REQUIRED'
+        &&Number.isSafeInteger(bytes)&&bytes>=512&&bytes<=64*1024*1024;
+      if(e.downloaded!==true&&!pinnedDownload)continue;
       try{
-        const root=fs.realpathSync(repoRoot),full=path.resolve(root,model),real=fs.realpathSync(full),info=fs.statSync(real);
-        if(real!==full||!real.startsWith(root+path.sep)||!info.isFile()||info.size<512||info.size>64*1024*1024
-          ||crypto.createHash('sha256').update(fs.readFileSync(real)).digest('hex')!==hash)continue;
+        const root=fs.realpathSync(repoRoot),full=path.resolve(root,model);
+        if(!full.startsWith(root+path.sep))continue;
+        let sourceReady=false;
+        try{
+          const real=fs.realpathSync(full),info=fs.statSync(real);
+          if(real!==full||!info.isFile())continue;
+          if(info.size>=512&&info.size<=64*1024*1024
+            &&(!pinnedDownload||info.size===bytes)
+            &&crypto.createHash('sha256').update(fs.readFileSync(real)).digest('hex')===hash)sourceReady=true;
+          else if(pinnedDownload&&info.size<=256){
+            const pointer=/^version https:\/\/git-lfs\.github\.com\/spec\/v1\r?\noid sha256:([0-9a-f]{64})\r?\nsize ([0-9]+)\r?\n?$/.exec(fs.readFileSync(real,'utf8'));
+            sourceReady=Boolean(pointer&&pointer[1]===hash&&Number(pointer[2])===bytes);
+          }
+        }catch(error){
+          if(error?.code!=='ENOENT'||!pinnedDownload)continue;
+          // 기존 부모가 심볼릭 링크이면 미확보 원본으로 가장하지 않는다.
+          let ancestor=path.dirname(full);
+          while(!fs.existsSync(ancestor)&&ancestor!==root)ancestor=path.dirname(ancestor);
+          if(fs.realpathSync(ancestor)!==ancestor)continue;
+          sourceReady=true;
+        }
+        if(!sourceReady)continue;
         const list=acquiredGapSources.get(family)||[];
         if(!list.some(source=>source.automaticGapRole===role))list.push(freeze({sourceAssetId:parent,sourceModel:model,
           sourceLicense:'cc0-1.0',sourceCredit:clean(e.sourceUrl),sourceSha256:hash,automaticGapRole:role}));
