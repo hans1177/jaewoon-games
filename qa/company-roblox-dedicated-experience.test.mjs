@@ -1420,9 +1420,11 @@ with tempfile.TemporaryDirectory() as root:
     assert outstanding['outfit_korea_vest']=='People' and outstanding['outfit_desert_stole']=='People'
     assert outstanding['hair_korea_female_old']=='People' and outstanding['hair_desert_male_child']=='People'
     resident=status['residentAppearance']
-    assert resident['cultureCount']==2 and resident['planned']==30
+    assert resident['cultureCount']==2 and resident['planned']==38
+    assert all(outstanding['outfit_'+culture+'_'+slot+'_'+gender]=='People'
+               for culture in ('korea','desert') for slot in ('vest','coat') for gender in ('male','female'))
     assert resident['registeredModelRights']==1 and resident['registrationOrRightsRepair']==1
-    assert resident['sourcePresentReviewRequired']==1 and resident['missingOriginal']==27
+    assert resident['sourcePresentReviewRequired']==1 and resident['missingOriginal']==35
     assert resident['nativeRuntimeVerified'] is False and resident['visualQualityApproved'] is False
     assert not {'outfit_korea_coat','outfit_korea_boot','hair_korea_male'} & outstanding.keys()
     assert outstanding['sailor_work']=='Motion' and outstanding['otter_rig']=='Rig'
@@ -1539,6 +1541,14 @@ test('Mare donkey rig candidate keeps original geometry and has real skinned joi
   assert.equal(license.license,'CC0-1.0');
   assert.equal(license.sourceGitBlobSha1,'408de349a14a3d270441fc61033f09646cdca866');
   assert.equal(license.runtimeVerified,false,'new asset cannot auto-replace existing donkey without Roblox visual QA');
+});
+
+test('Mare resident gender garment variants require registered loaded models and preserve common assets',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  assert.ok(pose.includes('local variant = alt .. "_" .. gender'));
+  assert.ok(pose.includes('if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end'));
+  assert.ok(pose.includes('local common = string.gsub(assetName, "_female$", "")'));
+  assert.ok(pose.includes('if AssetIds["People/" .. selected[1]] and loaded and loaded:IsA("Model") then'));
 });
 
 // [주민 정면] 얼굴 표면은 머리의 원본 데칼 면을 따라야 한다. 몸통 축으로 반대쪽에 덧그리지 않는다.

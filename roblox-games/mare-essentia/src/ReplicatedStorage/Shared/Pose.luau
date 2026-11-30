@@ -1313,6 +1313,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			local alt = nil
 			if slot then
 				alt = "outfit_" .. culture .. "_" .. slot
+				-- 남녀 재단이 다른 상의·겉옷은 실제 등록/로드된 전용 모델을 먼저 쓴다.
+				-- 공용 문화권 모델과 기존 복장은 전용 모델이 준비되기 전까지 보존한다.
+				if (slot == "vest" or slot == "coat") and (gender == "male" or gender == "female") then
+					local variant = alt .. "_" .. gender
+					local loaded = peopleNow and peopleNow:FindFirstChild(variant)
+					if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end
+				end
 			elseif string.sub(name, 1, 5) == "hair_" and name ~= "hair_beard" and (gender == "male" or gender == "female") then
 				alt = "hair_" .. culture .. "_" .. gender
 				local age = model:GetAttribute("Age")
@@ -1386,7 +1393,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 등록 전에는 기등록 복식만 사용한다. 기존 프로필 표는 수정하지 않는다.
 	local profession = npcOutfit and model:GetAttribute("AppearanceProfession")
 	local professionAccessory = detailAllowed and profession and NPC_PROFESSION_ACCESSORY[profession]
+	local professionModel = professionAccessory and peopleNow and peopleNow:FindFirstChild(professionAccessory[1])
 	local accessory = professionAccessory and AssetIds["People/" .. professionAccessory[1]]
+		and professionModel and professionModel:IsA("Model")
 		and professionAccessory or (npcOutfit and NPC_REGISTERED_ACCESSORY[profile])
 	-- [기등록 액세서리 개성] 머리핀과 리본은 성별/직업을 보존하며 기존 실물 중 한 가지를 선택한다.
 	-- 신규 자산 번호 없이 개인 해시의 머리 변형만 사용해 같은 마을 주민의 반복을 줄인다.
@@ -1395,7 +1404,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		and (tonumber(model:GetAttribute("NpcHairVariant")) or 1) % 2 == 0 then
 		local alternate = if profile == "citizen_official_female" then NPC_REGISTERED_ACCESSORY.citizen_female
 			else NPC_REGISTERED_ACCESSORY.citizen_official_female
-		if alternate and AssetIds["People/" .. alternate[1]] then accessory = alternate end
+		local loaded = alternate and peopleNow and peopleNow:FindFirstChild(alternate[1])
+		if alternate and AssetIds["People/" .. alternate[1]] and loaded and loaded:IsA("Model") then accessory = alternate end
 	end
 	-- [직업·신분·문화권 기반 무료 복식] 개인별 헤어 해시로 등록 완료된 실물 후보를 1개만 선택한다.
 	-- 모바일 원거리에서는 추가 후보를 포기하고 기존 복식을 보존한다. 번호 미발급 시 기존 장신구 유지.
@@ -1404,7 +1414,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local variant = math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1)
 		for offset = 0, #cc0Choices - 1 do
 			local selected = cc0Choices[((variant + offset - 1) % #cc0Choices) + 1]
-			if AssetIds["People/" .. selected[1]] then
+			local loaded = peopleNow and peopleNow:FindFirstChild(selected[1])
+			if AssetIds["People/" .. selected[1]] and loaded and loaded:IsA("Model") then
 				accessory = selected
 				model:SetAttribute("NpcExternalAccessorySelected", selected[1])
 				break
@@ -2017,6 +2028,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if cultureSlots[assetName] then
 				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
 				if previous then previous:Destroy(); merged += 1 end
+				local common = string.gsub(assetName, "_female$", "")
+				common = string.gsub(common, "_male$", "")
+				if common ~= assetName then
+					local old = model:FindFirstChild("R15Asset_" .. common .. "_" .. boneName)
+					if old then old:Destroy(); merged += 1 end
+				end
 			end
 			if string.sub(assetName, 1, 7) == "outfit_" then garmentVisible += 1 end
 			if assetName == "hair_beard" or string.sub(assetName, 1, 4) == "acc_"
