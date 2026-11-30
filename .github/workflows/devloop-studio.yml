@@ -1150,7 +1150,22 @@ jobs:
             result = 'UNVERIFIED';
           const captureArtifact = {name: 'studio-frames-' + runId, retentionDays: 1, runId};
           const link = 'https://github.com/' + repo + '/actions/runs/' + runId;
-          const checks = {runId, kind, scriptIdentity, portBatch: portBatch || null, sourceRevision: report.sourceRevision || '', result, captureArtifact,
+          // [동일 장면 자동수리] 실행 스크립트의 원본 경로/해시를 실제 소스 커밋과 대조한다.
+          let scriptPath = null, scriptSha256 = null;
+          if (!portBatch && /^[a-f0-9]{40}$/.test(report.sourceRevision || '') && report.sourceRevision === process.env.GITHUB_SHA &&
+              /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(scriptIdentity)) {
+            try {
+              const root = path.join(process.env.GITHUB_WORKSPACE || '', 'main');
+              const original = require('node:child_process').execFileSync('git', ['-C', root, 'show', report.sourceRevision + ':' + scriptIdentity],
+                {maxBuffer: 4 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore']});
+              const actual = fs.readFileSync(scriptFile);
+              if (original.toString('utf8').replace(/\r\n/g, '\n') === actual.toString('utf8').replace(/\r\n/g, '\n')) {
+                scriptPath = scriptIdentity;
+                scriptSha256 = crypto.createHash('sha256').update(original).digest('hex');
+              }
+            } catch { /* 출처를 확인하지 못한 경우 자동수리/동일 장면 재검증의 근거로 사용하지 않는다. */ }
+          }
+          const checks = {runId, kind, scriptIdentity, scriptPath, scriptSha256, portBatch: portBatch || null, sourceRevision: report.sourceRevision || '', result, captureArtifact,
             failureStage: qaStage || null, failureSignature: qaSignature || null,
             summary, errors, compositeErrors: report.compositeErrors || null, directiveCoverage, audits, steps: rows,
             screenshotComparison: comparisons.map(row => ({...row, url: link})),
