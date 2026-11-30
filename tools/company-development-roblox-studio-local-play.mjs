@@ -1034,7 +1034,31 @@ function executeLuauArgs(schema,studioId,code,datamodelType='Client'){
   }
   return fillRequired(args,schema);
 }
-function mouseClickItem(schema,x,y){
+function mouseClickItem(schema,x,y,scrollDelta=0){
+  if(scrollDelta!==0){
+    // [공식 입력] 실제 스키마가 스크롤 동작과 방향을 선언할 때만 사용한다.
+    const props=schemaProps(schema),item={};
+    const isScroll=v=>/^(scroll|mousewheel|mousescroll|mousewheelscroll|scrollwheel)$/i.test(String(v).replace(/[_ -]/g,''));
+    const actionKey=Object.keys(props).find(k=>/^(action|type|event|operation)$/i.test(k)&&Array.isArray(props[k]?.enum)&&props[k].enum.some(isScroll));
+    if(!actionKey)throw new Error('STUDIO_MCP_MOUSE_SCROLL_ACTION_UNSUPPORTED');
+    item[actionKey]=props[actionKey].enum.find(isScroll);
+    let hasDirection=false,hasX=false,hasY=false;
+    for(const [name,def] of Object.entries(props)){
+      if(/^(x|screen.?x|position.?x)$/i.test(name)){item[name]=Math.round(x);hasX=true;continue;}
+      if(/^(y|screen.?y|position.?y)$/i.test(name)){item[name]=Math.round(y);hasY=true;continue;}
+      if(/position|coordinates|screen.?point/i.test(name)&&def.type==='object'){item[name]={x:Math.round(x),y:Math.round(y)};hasX=true;hasY=true;continue;}
+      if(/^(scroll.?direction|direction)$/i.test(name)&&Array.isArray(def.enum)){
+        const dir=def.enum.find(v=>String(v).toLowerCase()===(scrollDelta>0?'up':'down'));
+        if(dir!==undefined){item[name]=dir;hasDirection=true;}continue;
+      }
+      if(/^(scroll.?delta|wheel.?delta|delta.?y|scroll.?y|delta)$/i.test(name)&&['number','integer'].includes(def.type)){
+        item[name]=scrollDelta;hasDirection=true;continue;
+      }
+    }
+    if(!hasDirection||!hasX||!hasY)throw new Error('STUDIO_MCP_MOUSE_SCROLL_SCHEMA_UNSUPPORTED');
+    return fillRequired(item,schema);
+  }
+
   const props=schemaProps(schema),item={};
   for(const [name,def] of Object.entries(props)){
     if(/^(x|screen.?x|position.?x)$/i.test(name)){item[name]=Math.round(Number(x)||0);continue;}
@@ -1045,7 +1069,7 @@ function mouseClickItem(schema,x,y){
   }
   return fillRequired(item,schema);
 }
-function mouseClickArgs(schema,studioId,x,y){
+function mouseClickArgs(schema,studioId,x,y,scrollDelta=0){
   const args={};setStudioId(args,schema,studioId);
   const props=schemaProps(schema);
   // [MCP 입력] Play 중 게임 화면의 사용자 클릭은 공식 Client DataModel로 명시한다.
@@ -1055,8 +1079,8 @@ function mouseClickArgs(schema,studioId,x,y){
     args[contextKey]=Array.isArray(def.enum)?datamodelEnumValue(def,'Client'):'Client';
   }
   const actionsKey=Object.keys(props).find(k=>/actions|events|inputs/i.test(k)&&props[k]?.type==='array');
-  if(actionsKey)args[actionsKey]=[mouseClickItem(props[actionsKey]?.items||{},x,y)];
-  else{const built=mouseClickItem(schema,x,y);for(const [k,v] of Object.entries(built))if(!/studio.*id/i.test(k))args[k]=v;}
+  if(actionsKey)args[actionsKey]=[mouseClickItem(props[actionsKey]?.items||{},x,y,scrollDelta)];
+  else{const built=mouseClickItem(schema,x,y,scrollDelta);for(const [k,v] of Object.entries(built))if(!/studio.*id/i.test(k))args[k]=v;}
   return fillRequired(args,schema);
 }
 function pngDimensions(buffer){
@@ -2828,6 +2852,45 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           report.motionExports.push({atomId:atom.atomId,file,sourceRevision:report.sourceRevision,sourceHash,sha256:result.sha256,
             bytes:result.bytes.length,keyframes:result.keyframes,duration:result.duration,rig:'R15',
             status:'STUDIO_SERIALIZED_UPLOAD_PENDING',roundTripVerified:true,registered:false,runtimeVerified:false,productionVerified:false});
+        }else if(st.type==='save_rejoin'){
+          // [실제 저장·재접속] 기존 F9의 공식 Studio 종료/시작 경로를 사용한다.
+          if(st.ctx!=='Client'||!st.code.includes('GUIDE_SAVE_SNAPSHOT='))throw new Error('STUDIO_SAVE_REJOIN_CONTRACT_INVALID');
+          const oldTimeout=client.timeoutMs;
+          client.timeoutMs=90000;
+          const snapshot=async()=>{
+            const output=await luau('Client',st.code);
+            const marker=output.split(/\r?\n/).find(line=>line.startsWith('GUIDE_SAVE_SNAPSHOT='));
+            if(!marker)throw new Error('STUDIO_SAVE_REJOIN_SNAPSHOT_MISSING:'+output.slice(-300));
+            const row=JSON.parse(marker.slice('GUIDE_SAVE_SNAPSHOT='.length));
+            if(!Number.isSafeInteger(row.userId)||typeof row.captain!=='string'||!row.captain||typeof row.nation!=='string'||typeof row.port!=='string'
+              ||!Number.isFinite(row.coins)||!Number.isFinite(row.fame)||!Number.isSafeInteger(row.done)||row.done<1
+              ||!Array.isArray(row.ship)||!Array.isArray(row.goods)||!Array.isArray(row.careers)||!Array.isArray(row.tech)
+              ||!Array.isArray(row.course)||row.course.filter(q=>q[1]==='done').length!==row.done)
+              throw new Error('STUDIO_SAVE_REJOIN_SNAPSHOT_INVALID');
+            return row;
+          };
+          report.saveRejoin={pass:false,restartOk:false,before:null,after:null,changedFields:[]};
+          try{
+            report.saveRejoin.before=await snapshot();
+            const restartTool=client.tool('start_stop_play');
+            await client.call('start_stop_play',startStopArgs(restartTool.inputSchema||{},studioId,false));
+            started=false;
+            await wait(900);
+            await client.call('start_stop_play',startStopArgs(restartTool.inputSchema||{},studioId,true));
+            started=true;
+            await wait(2800);
+            report.saveRejoin.after=await snapshot();
+            report.saveRejoin.restartOk=true;
+            const {before,after}=report.saveRejoin;
+            report.saveRejoin.changedFields=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(key=>stableSha256(before[key]??null)!==stableSha256(after[key]??null));
+            if(report.saveRejoin.changedFields.length)throw new Error('STUDIO_SAVE_REJOIN_STATE_MISMATCH:'+report.saveRejoin.changedFields.join(','));
+            report.saveRejoin.pass=true;
+            report.log.push({step:n,out:'GUIDE_SAVE_REJOIN_PASS',saveRejoin:report.saveRejoin});
+            console.log('STUDIO_SAVE_REJOIN_PASS=TRUE');
+          }catch(error){
+            report.saveRejoin.error=String(error?.message||error);
+            throw error;
+          }finally{client.timeoutMs=oldTimeout;}
         }else if(st.type==='wait'){
           await wait(st.ms||1000);
         }else if(st.type==='luau'){
@@ -2907,6 +2970,27 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           const code=st.type==='click_text'
             ?'local p=game:GetService("Players").LocalPlayer.PlayerGui local out="NONE" local bestY=nil for _,d in ipairs(p:GetDescendants()) do if d:IsA("TextButton") and d.Text==\''+String(st.text).replace(/'/g,"")+'\' and d.Visible and d.AbsoluteSize.X>0 and (bestY==nil or d.AbsolutePosition.Y<bestY) then bestY=d.AbsolutePosition.Y out=string.format("%d,%d",math.floor(d.AbsolutePosition.X+d.AbsoluteSize.X/2),math.floor(d.AbsolutePosition.Y+d.AbsoluteSize.Y/2)) end end return out'
             :st.code;
+          // [실제 스크롤] 위치는 읽기만 하고 공식 마우스 입력 결과로 캔버스 이동을 확인한다.
+          if(st.scrollCode){
+            let previous=null,ready=false;
+            for(let attempt=0;attempt<=24;attempt++){
+              const observation=await luau('Client',st.scrollCode);
+              if(observation.includes('GUIDE_SCROLL_TARGET_READY')||observation.includes('GUIDE_SCROLL_NOT_APPLICABLE')){ready=true;break;}
+              const probe=observation.match(/(?:^|\n)GUIDE_SCROLL=(\d+),(\d+),(-?1),(\d+)/);
+              if(!probe)throw new Error('STUDIO_SCROLL_TARGET_PROBE_INVALID');
+              const [,x,y,delta,position]=probe.map(Number);
+              if(previous&&previous.position===position&&previous.x===x&&previous.y===y)throw new Error('STUDIO_SCROLL_NO_CANVAS_MOVEMENT');
+              if(attempt===24)break;
+              const mt=client.tool('user_mouse_input');
+              const args=mouseClickArgs(mt.inputSchema||{},studioId,x,y,delta);
+              const response=await client.call('user_mouse_input',args);
+              if(response?.isError===true)throw new Error('STUDIO_SCROLL_INPUT_REJECTED');
+              previous={x,y,position};
+              report.log.push({step:n,scroll:{x,y,delta,before:position}});
+              await wait(650);
+            }
+            if(!ready)throw new Error('STUDIO_SCROLL_TARGET_NOT_REACHED');
+          }
           const out=await luau(st.type==='click_text'?'Client':(st.ctx||'Client'),code);
           const m=out.match(/(?:^|\n)\s*(-?\d+),(-?\d+)(?=\s|$)/);
           const label=st.type==='click_text'?st.text:(st.label||'luau');
