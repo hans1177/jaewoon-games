@@ -5188,3 +5188,41 @@ test('Studio watchdog rotates existing independent checks without treating prior
   assert.ok(workflow.includes('qa-log/STOP'));
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT')<workflow.indexOf('gh workflow run devloop-studio.yml'));
 });
+
+ 
+// [실패 화면 증거] 중단 전 사진을 남기되 통신 실패를 재호출하지 않는다.
+test('Studio captures reachable abort evidence without altering continuation or planned frame totals',async()=>{
+  const start=helper.indexOf('        if((collectAndContinue&&(independentRuntime');
+  const end=helper.indexOf('        if(collectAndContinue&&recoverableMotion){',start);
+  assert.ok(start>=0&&end>start);
+  const capture=new Function('env','return (async()=>{let {collectAndContinue,independentRuntime,recoverableMotion,fieldControllerReleased,mareScript,started,studioId,motionExport,st,failureText,fs,path,outDir,report,n,client,fillRequired,setStudioId,collectImages,clean,failureRecord}=env;'+helper.slice(start,end)+'return {collectAndContinue,failureRecord};})()');
+  for(const [label,over,expected] of [
+    ['abort',{},1],['transport',{failureText:'MCP timeout: tools/call'},0],
+    ['capture',{st:{type:'capture'}},0],['not-started',{started:false},0],
+    ['export',{motionExport:true},0],['other-game',{mareScript:false},0],
+    ['menu',{collectAndContinue:true},0],['runtime',{collectAndContinue:true,independentRuntime:true},1],
+    ['capture-failure',{fail:true},1]
+  ]){
+    let calls=0,writes=0;
+    const record={},report={log:[],summary:{capturedFrames:4}};
+    const client={timeoutMs:45000,tool:()=>({}),call:async()=>{
+      calls++;assert.equal(writes,1);assert.equal(client.timeoutMs,5000);
+      if(over.fail)throw Error('capture failed');return {};
+    }};
+    const result=await capture({collectAndContinue:false,independentRuntime:false,recoverableMotion:false,
+      fieldControllerReleased:false,mareScript:true,started:true,studioId:'id',motionExport:false,
+      st:{type:'luau'},failureText:'assertion',fs:{writeFileSync:()=>writes++},
+      path:{join:(...x)=>x.join('/'),basename:x=>x.split('/').at(-1)},outDir:'/tmp',report,n:74,client,
+      fillRequired:x=>x,setStudioId:()=>{},collectImages:()=>[{path:'/tmp/failure_step_74-0.png'}],
+      clean:String,failureRecord:record,...over});
+    assert.equal(calls,expected,label);
+    assert.equal(client.timeoutMs,45000,label);
+    assert.equal(result.collectAndContinue,Boolean(over.collectAndContinue),label);
+    assert.equal(Boolean(record.failureScreenshot),Boolean(expected&&!over.fail),label);
+    assert.equal(Boolean(record.screenshotError),Boolean(over.fail),label);
+    assert.equal(report.summary.capturedFrames,4,label);
+    if(expected&&!over.fail)assert.equal(record.screenshotPhase,over.collectAndContinue?'BEFORE_RECOVERY':'AT_ABORT_BEFORE_CLEANUP');
+  }
+  assert.ok(helper.includes('previousScreenshot:row.previousScreenshot||null'));
+  assert.ok(helper.includes('group.occurrences.push({step:row.step'));
+});
