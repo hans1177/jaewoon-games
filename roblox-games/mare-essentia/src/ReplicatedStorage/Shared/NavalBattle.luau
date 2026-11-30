@@ -1512,7 +1512,7 @@ function NavalBattle.play(opts)
 	local adviceLine = label(gui, "", 14, Color3.fromRGB(255, 236, 190))
 	adviceLine.AnchorPoint = Vector2.new(0.5, 0)
 	adviceLine.Position = UDim2.new(0.5, 0, 0, 112)
-	adviceLine.Size = UDim2.fromOffset(math.min(520, battleViewport.X - 32), 42)
+	adviceLine.Size = UDim2.fromOffset(math.max(240, math.min(520, battleViewport.X - 32)), 72)
 	adviceLine.TextSize = if battleViewport.X < 480 then 16 else 20
 	adviceLine.ZIndex = 25
 	adviceLine.Active = false
@@ -1530,8 +1530,8 @@ function NavalBattle.play(opts)
 		local portrait = Instance.new("ImageLabel")
 		portrait.Name = "DutyPortrait"
 		portrait.BackgroundTransparency = 1
-		portrait.Size = UDim2.fromOffset(32, 42)
-		portrait.Position = UDim2.fromOffset(3, 0)
+		portrait.Size = UDim2.fromOffset(44, 58)
+		portrait.Position = UDim2.fromOffset(6, 7)
 		portrait.ScaleType = Enum.ScaleType.Fit
 		portrait.ZIndex = 26
 		portrait.Visible = false

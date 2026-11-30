@@ -3679,7 +3679,7 @@ function FieldScene.start(opts)
 	end
 	local heroFace = Instance.new("ImageLabel")
 	heroFace.Name = "FieldHeroPortrait"
-	heroFace.Size = UDim2.fromOffset(44, 56)
+	heroFace.Size = UDim2.fromOffset(44, 58) -- [공통 초상 규격] 항구 대화 초상 비율 0.76
 	heroFace.Position = UDim2.fromOffset(7, 10)
 	heroFace.BackgroundColor3 = Color3.fromRGB(56, 66, 75)
 	heroFace.BorderSizePixel = 0
@@ -5691,17 +5691,19 @@ function FieldScene.start(opts)
 		me.Parent = map
 		-- [탐험 동료 대화] 영입된 실제 동료의 기존 개인사와 현장 좌표/전투를 엮어 중앙에 한마디씩 보여 준다.
 		-- 게임 보상·호감도·드랍 판정은 건드리지 않는다. 한 번에 한 대사만 비차단으로 표시한다.
-		local companionRows: { any } = {} -- [지상전투 단독] 동료는 지상전투에 나오지 않으므로 대화도 없다.
+		local companionRows: { any } = if type(opts.allies) == "table" then opts.allies else {}
 		local talkHistory = require(script.Parent:WaitForChild("CompanionTalk")).Talk
 		local talkRng = Random.new(math.floor(os.clock() * 1000) % 2147483647)
-		local dialogueFrame, speakerLabel, speechLabel = nil, nil, nil
+		local dialogueFrame, speakerLabel, speechLabel, speakerFace = nil, nil, nil, nil
 		local nextTalkAt, lastSpeech, dialogueSerial = os.clock() + 3.5, "", 0
 		if #companionRows > 0 then
 			dialogueFrame = Instance.new("Frame")
 			dialogueFrame.Name = "FieldCompanionDialogue"
-			dialogueFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-			dialogueFrame.Position = UDim2.fromScale(0.5, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 350 then 0.68 else 0.57)
-			dialogueFrame.Size = UDim2.new(if compactTouch then 0.62 else 0.45, 0, 0, if compactTouch then 76 else 70)
+			dialogueFrame.AnchorPoint = Vector2.new(0.5, 0)
+			-- [해상전과 동일] 중앙 상단 고정, 기기 폭에 맞추되 좌우 안전 여백을 지킨다.
+			local dialogueViewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(720, 900)
+			dialogueFrame.Position = UDim2.new(0.5, 0, 0, 112)
+			dialogueFrame.Size = UDim2.fromOffset(math.max(240, math.min(520, dialogueViewport.X - 32)), 72)
 			dialogueFrame.BackgroundColor3 = Color3.fromRGB(29, 35, 47)
 			dialogueFrame.BackgroundTransparency = 0.13
 			dialogueFrame.BorderSizePixel = 0
@@ -5716,17 +5718,27 @@ function FieldScene.start(opts)
 			border.Color = Color3.fromRGB(222, 184, 112)
 			border.Thickness = 1.7
 			border.Parent = dialogueFrame
+			speakerFace = Instance.new("ImageLabel")
+			speakerFace.Name = "FieldCompanionPortrait"
+			speakerFace.Size = UDim2.fromOffset(44, 58)
+			speakerFace.Position = UDim2.fromOffset(8, 7)
+			speakerFace.BackgroundTransparency = 1
+			speakerFace.BorderSizePixel = 0
+			speakerFace.ScaleType = Enum.ScaleType.Crop
+			speakerFace.Visible = false
+			speakerFace.ZIndex = 11
+			speakerFace.Parent = dialogueFrame
 			speakerLabel = label(dialogueFrame, "", 15, Color3.fromRGB(255, 220, 143))
 			speakerLabel.Name = "FieldCompanionSpeaker"
-			speakerLabel.Position = UDim2.fromOffset(12, 5)
-			speakerLabel.Size = UDim2.new(1, -24, 0, 21)
+			speakerLabel.Position = UDim2.fromOffset(62, 6)
+			speakerLabel.Size = UDim2.new(1, -70, 0, 21)
 			speakerLabel.TextXAlignment = Enum.TextXAlignment.Left
 			speakerLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			speakerLabel.ZIndex = 11
 			speechLabel = label(dialogueFrame, "", if compactTouch then 13 else 15, Color3.fromRGB(252, 245, 223))
 			speechLabel.Name = "FieldCompanionLine"
-			speechLabel.Position = UDim2.fromOffset(12, 27)
-			speechLabel.Size = UDim2.new(1, -24, 1, -31)
+			speechLabel.Position = UDim2.fromOffset(62, 29)
+			speechLabel.Size = UDim2.new(1, -70, 1, -34)
 			speechLabel.TextXAlignment = Enum.TextXAlignment.Left
 			speechLabel.TextYAlignment = Enum.TextYAlignment.Top
 			speechLabel.TextWrapped = true
@@ -5805,6 +5817,15 @@ function FieldScene.start(opts)
 				lastSpeech = speech
 				dialogueSerial += 1
 				local serial = dialogueSerial
+				local portrait = opts.allyPortraits and opts.allyPortraits[speakerId]
+				if speakerFace and portrait and portrait.id then
+					speakerFace.Image = "rbxassetid://" .. tostring(portrait.id)
+					speakerFace.ImageRectOffset = portrait.offset or Vector2.zero
+					speakerFace.ImageRectSize = portrait.size or Vector2.zero
+					speakerFace.Visible = true
+				else
+					speakerFace.Visible = false
+				end
 				speakerLabel.Text = speakerName .. " · " .. category
 				speechLabel.Text = speech
 				dialogueFrame:SetAttribute("FieldDialogueKind", category)
@@ -12207,8 +12228,15 @@ function FieldScene.start(opts)
 			member.pulse.Scale = 1.08
 			member.pulseTween = game:GetService("TweenService"):Create(member.pulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Scale = 1})
 			member.pulseTween:Play()
-			showCombo(member.name .. " · " .. (if automatic then JobSkills.Skills[id].name else chain), true, tint)
-			if not automatic then pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10) end
+			showCombo(if automatic then string.format("패시브 · %s · %s 발동", member.name, JobSkills.Skills[id].name)
+				else member.name .. " · " .. chain, true, tint)
+			if automatic then
+				-- 실제 패시브 지원 성공 순간에만 동료 직업색 광륜을 한 번 표시한다.
+				pulseAt("BUFF_PULSE", ctx.root.CFrame * CFrame.new(0, -1.8, 0), tint,
+					Color3.fromRGB(245, 249, 255), 7, if visualMobile then 3 else 5)
+			else
+				pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10)
+			end
 			return true
 		end
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
@@ -12264,8 +12292,8 @@ function FieldScene.start(opts)
 				status:SetAttribute("CombatEnabled", false)
 				status:SetAttribute("SupportEnabled", true)
 				status.Position = UDim2.fromOffset(heroPanel.Position.X.Offset,
-					heroPanel.Position.Y.Offset + heroPanel.Size.Y.Offset + 6 + (count - 1) * (if visualMobile then 48 else 56))
-				status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, if visualMobile then 44 else 52)
+					heroPanel.Position.Y.Offset + heroPanel.Size.Y.Offset + 6 + (count - 1) * 68)
+				status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, 64)
 				status.BackgroundColor3 = Color3.fromRGB(24, 33, 49)
 				status.BackgroundTransparency = 0.12
 				status.BorderSizePixel = 0
@@ -12279,8 +12307,8 @@ function FieldScene.start(opts)
 				ui.outline.Parent = status
 				ui.face = Instance.new("ImageLabel")
 				ui.face.Name = "FieldAllyPortrait"
-				ui.face.Size = UDim2.fromOffset(if visualMobile then 29 else 39, if visualMobile then 35 else 43)
-				ui.face.Position = UDim2.fromOffset(6, 5)
+				ui.face.Size = UDim2.fromOffset(44, 58)
+				ui.face.Position = UDim2.fromOffset(6, 3)
 				ui.face.BackgroundColor3 = Color3.fromRGB(56, 70, 82)
 				ui.face.BorderSizePixel = 0
 				ui.face.ScaleType = Enum.ScaleType.Crop
@@ -12299,15 +12327,15 @@ function FieldScene.start(opts)
 				ui.pulse.Parent = ui.face
 				ui.nameText = label(status, member.name, if visualMobile then 12 else 13)
 				ui.nameText.Name = "FieldAllyName"
-				ui.nameText.Position = UDim2.fromOffset(if visualMobile then 43 else 51, 4)
-				ui.nameText.Size = UDim2.fromOffset(if visualMobile then 151 else 143, 18)
+				ui.nameText.Position = UDim2.fromOffset(58, 5)
+				ui.nameText.Size = UDim2.fromOffset(136, 18)
 				ui.nameText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.nameText.TextTruncate = Enum.TextTruncate.AtEnd
 				ui.role = if type(member.role) == "string" and member.role ~= "" then member.role else "동료"
 				ui.statusText = label(status, ui.role .. " · 자동 지원", if visualMobile then 10 else 11, Color3.fromRGB(168, 210, 190))
 				ui.statusText.Name = "FieldAllyPartyRole"
-				ui.statusText.Position = UDim2.fromOffset(if visualMobile then 43 else 51, if visualMobile then 23 else 27)
-				ui.statusText.Size = UDim2.fromOffset(if visualMobile then 151 else 143, 18)
+				ui.statusText.Position = UDim2.fromOffset(58, 29)
+				ui.statusText.Size = UDim2.fromOffset(136, 18)
 				ui.statusText.TextSize = if visualMobile then 11 else 12
 				ui.statusText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.statusText.TextTruncate = Enum.TextTruncate.AtEnd
