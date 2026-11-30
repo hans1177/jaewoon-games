@@ -702,7 +702,8 @@ class Builder:
      edge=math.exp(-8*min(u,1-u))
      folds=.023*math.sin(10*math.pi*u+1.8*vj)+.011*math.sin(18*math.pi*u-2*vj)
      target=x+B*(.29*tension+folds*math.sin(math.pi*vj)*(.45+.55*edge))*(1 if (int(x*10)%2) else -1)
-     xx=target if self.shape_strength==1. else xx+(target-xx)*self.shape_strength
+     # 기존 봉합 외곽과 활대 연결은 유지하며 내부 곡률만 변경.
+     xx+=(target-xx)*self.shape_strength*tension
     if torn and vj<.25 and (i%5 in (0,1)):yy2+=(.25-vj)*B*.35
     v.append([xx,yy2,zz])
   for j in range(NY):
@@ -744,7 +745,7 @@ class Builder:
      # 삼각범·크랩클로의 세 꼭짓점과 외곽선을 보존하며 내부 장력만 개선한다.
      tension=27*a*b*c
      target=B*tension*(.25+.018*math.sin(8*math.pi*a+3*b)+.009*math.sin(14*math.pi*b))
-     p[2]+= (target-p[2])*self.shape_strength
+     p[2]+=(target-p[2])*self.shape_strength*tension
     idx[(i,j)]=len(v);v.append(p)
   for i in range(N):
    for j in range(N-i):
