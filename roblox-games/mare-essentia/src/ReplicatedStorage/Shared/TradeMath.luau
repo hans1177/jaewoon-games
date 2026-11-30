@@ -61,4 +61,64 @@ function TradeMath.recover(current: number, dt: number): number
 	return math.min(1, current + rate)
 end
 
+
+-- [상품 포획] 서버와 화면 예측이 같은 고정 시간 간격 계산을 사용한다.
+-- 위치 0=아래, 1=위. 상품별 진동·급전환, 점차 좁아지는 포획 범위.
+TradeMath.CAPTURE_STEP = 0.05
+TradeMath.CAPTURE_ROUND_TICKS = 114
+TradeMath.CAPTURE_ROUNDS = 7
+
+function TradeMath.captureNew(): any
+	return { tick = 0, round = 1, pos = 0.5, velocity = 0, progress = 0, caught = 0, missed = 0, done = false, held = false }
+end
+
+function TradeMath.captureTarget(item: any, round: number, t: number): number
+	local phase = item.phase
+	local speed = item.speed + (round - 1) * 0.12
+	local wave = math.sin(t * speed + phase) * (0.16 + round * 0.012)
+	local turn = math.sin(t * speed * 2.3 + phase * 1.7) * (0.04 + round * 0.006)
+	local burst = math.sin(t * speed * 0.61 + phase * 0.7)
+	local dart = math.max(0, math.abs(burst) - 0.74) * (if burst >= 0 then 1 else -1) * 0.38
+	return math.clamp(0.5 + wave + turn + dart, 0.08, 0.92)
+end
+
+function TradeMath.captureHalf(round: number): number
+	return math.max(0.105, 0.175 - (round - 1) * 0.011)
+end
+
+function TradeMath.captureAdvance(s: any, items: {any}, elapsed: number)
+	local dt = TradeMath.CAPTURE_STEP
+	local span = TradeMath.CAPTURE_ROUND_TICKS
+	local maxTick = span * TradeMath.CAPTURE_ROUNDS
+	local targetTick = math.clamp(math.floor(elapsed / dt + 0.00001), s.tick, maxTick)
+	while s.tick < targetTick do
+		s.tick += 1
+		local localTick = (s.tick - 1) % span + 1
+		local desired = if s.held then 0.68 else -0.68
+		s.velocity += math.clamp(desired - s.velocity, -3.8 * dt, 3.8 * dt)
+		s.pos = math.clamp(s.pos + s.velocity * dt, 0.04, 0.96)
+		if s.pos <= 0.04 or s.pos >= 0.96 then s.velocity = 0 end
+		if not s.done then
+			local y = TradeMath.captureTarget(items[s.round], s.round, localTick * dt)
+			local inside = math.abs(y - s.pos) <= TradeMath.captureHalf(s.round)
+			s.progress = math.clamp(s.progress + (if inside then dt / 2.65 else -dt / 4.6), 0, 1)
+			if s.progress >= 1 then s.caught += 1; s.done = true end
+		end
+		if localTick == span then
+			if not s.done then s.missed += 1 end
+			if s.round < TradeMath.CAPTURE_ROUNDS then
+				s.round += 1
+				s.progress, s.done, s.pos, s.velocity = 0, false, 0.5, 0
+			end
+		end
+	end
+end
+
+function TradeMath.captureDiscount(s: any): number
+	if s.caught == 7 and s.missed == 0 then return 12 end
+	if s.caught >= 5 then return 8 end
+	if s.caught >= 3 then return 4 end
+	return 0
+end
+
 return TradeMath
