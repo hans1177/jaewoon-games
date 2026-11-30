@@ -5664,3 +5664,18 @@ test('야간 해전 노출 원복과 구매 호위함의 실제 지원 포격 �
   assert.ok(battle.includes('def.cannons + S.State.fleetCannons(state) + escortCannons'));
   for(const source of [battle,boss]) assert.ok(source.includes('escortCount = f.escortCount'));
 });
+
+
+test('등록 문화권 복장 지연 도착은 이미 완성된 주민도 재착용하며 기존 배치·해제 유지',()=>{
+  const port=read('ReplicatedStorage/Shared/PortScene.luau');
+  const pose=read('ReplicatedStorage/Shared/Pose.luau');
+  const event=port.split('local outfitConn = people.ChildAdded:Connect(function(asset)')[1].split('local gearConns = {}')[0];
+  assert.ok(event.includes('not AssetIds["People/" .. asset.Name]'));
+  const refresh=event.split('refreshOutfits(')[1].split(')\n')[0];
+  for(const prefix of ['hair_','acc_','outfit_']) assert.ok(refresh.includes('== "'+prefix+'"'),prefix);
+  assert.ok(port.includes('if includeReady == true then refreshReady = true end'));
+  assert.ok(port.includes('includeCompleted or subject:GetAttribute("NpcAppearanceState") ~= "ready"'));
+  assert.ok(port.includes('Pose.applyRegisteredMobOutfit(subject)'));
+  assert.ok(port.includes('outfitConn:Disconnect()'));
+  assert.ok(pose.includes('AssetIds["People/" .. alt] and loaded and loaded:IsA("Model")'));
+});
