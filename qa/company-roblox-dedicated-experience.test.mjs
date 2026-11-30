@@ -3333,5 +3333,15 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
     'assert not check(row,uid,"other","hanfu")',
     'assert not check(row,uid,"artist","hanbok")',
     'assert not check({**row,"isAgeRestricted":True},uid,"artist","hanfu")',
+    'collector=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="collect_resident_objaverse")',
+    'targets=dict((name,(query,terms)) for name,query,terms in ast.literal_eval(next(n.value for n in collector.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="targets")))',
+    'aliases=ast.literal_eval(next(n.value for n in collector.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="query_aliases"))',
+    'assert len(targets)==42 and set(aliases)<=set(targets)',
+    'assert "한복 치마" in aliases["outfit_korea_coat_female"]',
+    'assert "Kerala mundu" in aliases["outfit_malabar_coat_male"]',
+    'assert re.search(targets["outfit_china_coat_female"][1],"传统襦裙")',
+    'assert not re.search(targets["outfit_wafrica_coat_female"][1],"Gele headwear",re.I)',
+    'assert not re.search(targets["outfit_iberia_coat_female"][1],"Mantilla veil",re.I)',
+    'assert not re.search(targets["outfit_creole_coat_female"][1],"Tignon headwrap",re.I)',
   ].join('\n')],{stdio:'pipe'});
 });
