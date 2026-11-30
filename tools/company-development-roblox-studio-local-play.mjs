@@ -2899,6 +2899,24 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           report.log.push({step:n,ctx:st.ctx||'Client',out:out.slice(0,6000),...(report.recoveries?.at(-1)?.step===n?{recoveredAfterPlayClientUnreachable:true}:{})});
           // [검증 증거] 스크립트가 돌려준 값(수치)을 Actions 로그에도 남긴다. 예전엔 report.json 에만 있어 확인 불가였다.
           console.log('STUDIO_STEP_OUT='+n+':'+out.replace(/\s+/g,' ').slice(0,400));
+          // [독립 품질 검사] DevChecks는 예외 대신 CHECK 결과를 반환한다. 실패를 기록하고 다음 단계는 계속한다.
+          if(started&&!motionExport&&st.code.includes('DevChecks')){
+            for(const match of out.matchAll(/(?:^|\r?\n|\s+\|\|\s+)CHECK ([A-Za-z0-9_]+)=(PASS|FAIL)(?:[ \t]+([^\r\n]*?))?(?=\s+\|\|\s+|\r?\n|$)/g)){
+              const [,check,status,rawDetail='']=match;
+              const detail=rawDetail.trim().slice(0,400);
+              // 대상이 없는 검사는 성공 증거가 아니다. 기존 검사 함수의 반환 형식은 보존한다.
+              const noTarget=status==='PASS'&&/^(?:no-scene|no-gui|no-mobs)\b/.test(detail);
+              if(status!=='FAIL'&&!noTarget)continue;
+              const signature='DEV_CHECK_'+check.toUpperCase()+(noTarget?'_UNVERIFIED':'_FAIL');
+              report.errors.push('step'+n+':'+signature+':'+detail);
+              const priorFrame=report.log.findLast(item=>item.step<n&&item.capture&&item.files>0&&!item.failureEvidence);
+              const next=steps[n+1];
+              report.stepFailures.push({step:n,type:st.type,context:st.ctx||'Client',signature,detail,
+                continuation:'INDEPENDENT_DEV_CHECK',nextScreenshot:next?.type==='capture'?next.name||'cap'+(n+1):null,
+                ...(priorFrame?{previousScreenshot:{step:priorFrame.step,name:priorFrame.capture,files:priorFrame.screenshotFiles||[]}}:{})});
+              console.log('STUDIO_SCRIPT_COLLECTED_FAILURE='+n+':'+signature);
+            }
+          }
         }else if(st.type==='click_text'||st.type==='click_from_luau'){
           const code=st.type==='click_text'
             ?'local p=game:GetService("Players").LocalPlayer.PlayerGui local out="NONE" local bestY=nil for _,d in ipairs(p:GetDescendants()) do if d:IsA("TextButton") and d.Text==\''+String(st.text).replace(/'/g,"")+'\' and d.Visible and d.AbsoluteSize.X>0 and (bestY==nil or d.AbsolutePosition.Y<bestY) then bestY=d.AbsolutePosition.Y out=string.format("%d,%d",math.floor(d.AbsolutePosition.X+d.AbsoluteSize.X/2),math.floor(d.AbsolutePosition.Y+d.AbsoluteSize.Y/2)) end end return out'
@@ -2963,7 +2981,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           const a=fillRequired((()=>{const x={};setStudioId(x,capTool.inputSchema||{},studioId);return x;})(),capTool.inputSchema||{});
           const r=await client.call('screen_capture',a);
           const imgs=collectImages(r,[],outDir,String(st.name||'cap'+n));
-          report.log.push({step:n,capture:st.name,files:imgs.length});
+          report.log.push({step:n,capture:st.name||'cap'+n,files:imgs.length,screenshotFiles:imgs.map(image=>path.basename(image.path))});
           if(imgs.length===0)throw new Error('STUDIO_SCREEN_CAPTURE_EMPTY:'+clean(st.name));
           report.summary.capturedFrames+=imgs.length;
           if(mareScript){
@@ -3074,9 +3092,15 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           signature:assertionMarker||'UNCLASSIFIED_STEP_FAILURE',detail:failureText.slice(-520),
           nextScreenshot:nextCapture?.type==='capture'?nextCapture.name||'cap'+(n+1):null,
           continuation:collectAndContinue?(recoverableMotion?'MOTION_PROBE_RECOVERY_PENDING':fieldControllerReleased?'INDEPENDENT_FIELD_CONTROLLER_RELEASED':independentRuntime?'INDEPENDENT_RUNTIME_OBSERVATION':'INDEPENDENT_MENU_RESET'):'ABORT_REQUIRED'};
+        const priorFrame=report.log.findLast(item=>item.step<n&&item.capture&&item.files>0&&!item.failureEvidence);
+        if(priorFrame)failureRecord.previousScreenshot={step:priorFrame.step,name:priorFrame.capture,files:priorFrame.screenshotFiles||[]};
         report.stepFailures.push(failureRecord);
         // [오류 순간 화면] 다음 조작 전에 실제 화면을 촬영한다. 계획된 촬영 수는 변경하지 않는다.
-        if(collectAndContinue&&(independentRuntime||recoverableMotion||fieldControllerReleased)){
+        if((collectAndContinue&&(independentRuntime||recoverableMotion||fieldControllerReleased))
+          ||(mareScript&&started&&studioId&&!motionExport&&!collectAndContinue&&st.type!=='capture'
+            &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText))){
+          // 중단 원인은 추가 촬영 전에 기록한다. 촬영 실패가 최초 오류를 가리지 않는다.
+          fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
           const name='failure_step_'+n;
           const captureTimeout=client.timeoutMs;
           client.timeoutMs=Math.min(captureTimeout,5000);
@@ -3087,9 +3111,9 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
             const images=collectImages(response,[],outDir,name);
             if(!images.length)throw new Error('STUDIO_SCREEN_CAPTURE_EMPTY:'+name);
             failureRecord.failureScreenshot=name;
-            if(fieldControllerReleased)failureRecord.screenshotPhase='AFTER_CONTROLLER_CLEANUP';
+            failureRecord.screenshotPhase=fieldControllerReleased?'AFTER_CONTROLLER_CLEANUP':collectAndContinue?'BEFORE_RECOVERY':'AT_ABORT_BEFORE_CLEANUP';
             failureRecord.screenshotFiles=images.map(image=>path.basename(image.path));
-            report.log.push({step:n,capture:name,files:images.length,failureEvidence:true});
+            report.log.push({step:n,capture:name,files:images.length,screenshotFiles:failureRecord.screenshotFiles,failureEvidence:true});
           }catch(captureError){
             const message=clean(captureError?.message||captureError);
             failureRecord.screenshotError=message.slice(-300);
@@ -3579,7 +3603,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
   const failureGroups=new Map();
   for(const row of report.stepFailures){
     const key=row.signature==='UNCLASSIFIED_STEP_FAILURE'?row.signature+':'+row.step:row.signature;
-    const group=failureGroups.get(key)||{signature:row.signature,count:0,steps:[],screenshots:[],screenshotFiles:[],recoveries:[]};
+    const group=failureGroups.get(key)||{signature:row.signature,count:0,steps:[],screenshots:[],screenshotFiles:[],recoveries:[],occurrences:[]};
     group.count++;group.steps.push(row.step);
     if(row.nextScreenshot&&report.log.some(item=>item.step===row.step+1&&item.capture===row.nextScreenshot&&item.files>0)
       &&!group.screenshots.includes(row.nextScreenshot))group.screenshots.push(row.nextScreenshot);
@@ -3587,11 +3611,17 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       if(!group.screenshots.includes(row.failureScreenshot))group.screenshots.push(row.failureScreenshot);
       for(const file of row.screenshotFiles)if(!group.screenshotFiles.includes(file))group.screenshotFiles.push(file);
     }
+    const nextFrame=report.log.find(item=>item.step===row.step+1&&item.capture===row.nextScreenshot&&item.files>0);
+    for(const file of nextFrame?.screenshotFiles||[])if(!group.screenshotFiles.includes(file))group.screenshotFiles.push(file);
+    group.occurrences.push({step:row.step,previousScreenshot:row.previousScreenshot||null,
+      failureScreenshot:row.failureScreenshot?{name:row.failureScreenshot,files:row.screenshotFiles||[],phase:row.screenshotPhase||null}:null,
+      nextScreenshot:nextFrame?{step:nextFrame.step,name:nextFrame.capture,files:nextFrame.screenshotFiles||[]}:null,
+      screenshotError:row.screenshotError||null});
     if(row.recovery)group.recoveries.push({step:row.step,...row.recovery});
     failureGroups.set(key,group);
   }
   report.compositeErrors={groups:[...failureGroups.values()],failedSteps:report.stepFailures.length,
-    continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET'||row.continuation==='INDEPENDENT_RUNTIME_OBSERVATION'||row.continuation==='INDEPENDENT_MOTION_RECOVERED'||row.continuation==='INDEPENDENT_FIELD_CONTROLLER_RELEASED').length,
+    continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET'||row.continuation==='INDEPENDENT_RUNTIME_OBSERVATION'||row.continuation==='INDEPENDENT_MOTION_RECOVERED'||row.continuation==='INDEPENDENT_FIELD_CONTROLLER_RELEASED'||row.continuation==='INDEPENDENT_DEV_CHECK').length,
     remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps),
     consoleErrors:report.consoleCapture.errors||[],otherErrors:report.errors.filter(value=>!/^step\d+:/.test(value))};
   console.log('STUDIO_SCRIPT_COMPOSITE_ERRORS='+JSON.stringify({failedSteps:report.compositeErrors.failedSteps,

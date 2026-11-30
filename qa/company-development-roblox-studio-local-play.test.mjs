@@ -5170,14 +5170,14 @@ test('Studio isolates field observations and closed controllers before mandatory
   assert.equal(decide('AssistantCommand:30: MOTION_BLEND_DID_NOT_SETTLE | FIELD_QA_MOTION_CONTROLLER_CLOSED',broken,motion,steps[motion],true,false,true),false);
 });
 
-// [무중단 순환] 성공·실패와 독립적으로 기존 검사 9개를 재개한다.
+// [무중단 순환] 성공·실패와 독립적으로 기존 검사 17개를 재개한다.
 test('Studio watchdog rotates existing independent checks without treating prior failure as completion',()=>{
   const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
-  const rotation=workflow.slice(workflow.indexOf('case $((checked % 9))'),workflow.indexOf('echo "STUDIO_WATCHDOG_ROTATION_NEXT'));
+  const rotation=workflow.slice(workflow.indexOf('case $((checked % 17))'),workflow.indexOf('echo "STUDIO_WATCHDOG_ROTATION_NEXT'));
   const cases=[...rotation.matchAll(/^\s*(\d+)\) script=(\S+) ;;/gm)].map(m=>[Number(m[1]),m[2]]);
-  assert.equal(cases.length,9);
-  assert.deepEqual(cases.map(row=>row[0]),[0,1,2,3,4,5,6,7,8]);
-  assert.equal(new Set(cases.map(row=>row[1])).size,9);
+  assert.equal(cases.length,17);
+  assert.deepEqual(cases.map(row=>row[0]),Array.from({length:17},(_,i)=>i));
+  assert.equal(new Set(cases.map(row=>row[1])).size,17);
   for(const [,file] of cases)assert.ok(JSON.parse(fs.readFileSync(file,'utf8')).length>0,file);
   assert.ok(cases[0][1].endsWith('/mare-qa-click.json'));
   assert.ok(workflow.includes('head_sha=$head&per_page=100'));
@@ -5186,5 +5186,68 @@ test('Studio watchdog rotates existing independent checks without treating prior
   assert.ok(!workflow.includes('STUDIO_WATCHDOG_SKIP=SOURCE_ALREADY_CHECKED'));
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<workflow.indexOf('STUDIO_WATCHDOG_ROTATION_CURSOR'));
   assert.ok(workflow.includes('qa-log/STOP'));
+  assert.ok(workflow.includes('STUDIO_WATCHDOG_CURSOR_RESTORED'));
+  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_DISPATCHED_NEXT=$(((')>workflow.indexOf('gh workflow run devloop-studio.yml'));
+  assert.ok(workflow.includes('mare-essentia/docs/**'));
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT')<workflow.indexOf('gh workflow run devloop-studio.yml'));
+});
+
+ 
+// [실패 화면 증거] 중단 전 사진을 남기되 통신 실패를 재호출하지 않는다.
+test('Studio captures reachable abort evidence without altering continuation or planned frame totals',async()=>{
+  const start=helper.indexOf('        if((collectAndContinue&&(independentRuntime');
+  const end=helper.indexOf('        if(collectAndContinue&&recoverableMotion){',start);
+  assert.ok(start>=0&&end>start);
+  const capture=new Function('env','return (async()=>{let {collectAndContinue,independentRuntime,recoverableMotion,fieldControllerReleased,mareScript,started,studioId,motionExport,st,failureText,fs,path,outDir,report,n,client,fillRequired,setStudioId,collectImages,clean,failureRecord}=env;'+helper.slice(start,end)+'return {collectAndContinue,failureRecord};})()');
+  for(const [label,over,expected] of [
+    ['abort',{},1],['transport',{failureText:'MCP timeout: tools/call'},0],
+    ['capture',{st:{type:'capture'}},0],['not-started',{started:false},0],
+    ['export',{motionExport:true},0],['other-game',{mareScript:false},0],
+    ['menu',{collectAndContinue:true},0],['runtime',{collectAndContinue:true,independentRuntime:true},1],
+    ['capture-failure',{fail:true},1]
+  ]){
+    let calls=0,writes=0;
+    const record={},report={log:[],summary:{capturedFrames:4}};
+    const client={timeoutMs:45000,tool:()=>({}),call:async()=>{
+      calls++;assert.equal(writes,1);assert.equal(client.timeoutMs,5000);
+      if(over.fail)throw Error('capture failed');return {};
+    }};
+    const result=await capture({collectAndContinue:false,independentRuntime:false,recoverableMotion:false,
+      fieldControllerReleased:false,mareScript:true,started:true,studioId:'id',motionExport:false,
+      st:{type:'luau'},failureText:'assertion',fs:{writeFileSync:()=>writes++},
+      path:{join:(...x)=>x.join('/'),basename:x=>x.split('/').at(-1)},outDir:'/tmp',report,n:74,client,
+      fillRequired:x=>x,setStudioId:()=>{},collectImages:()=>[{path:'/tmp/failure_step_74-0.png'}],
+      clean:String,failureRecord:record,...over});
+    assert.equal(calls,expected,label);
+    assert.equal(client.timeoutMs,45000,label);
+    assert.equal(result.collectAndContinue,Boolean(over.collectAndContinue),label);
+    assert.equal(Boolean(record.failureScreenshot),Boolean(expected&&!over.fail),label);
+    assert.equal(Boolean(record.screenshotError),Boolean(over.fail),label);
+    assert.equal(report.summary.capturedFrames,4,label);
+    if(expected&&!over.fail)assert.equal(record.screenshotPhase,over.collectAndContinue?'BEFORE_RECOVERY':'AT_ABORT_BEFORE_CLEANUP');
+  }
+  assert.ok(helper.includes('previousScreenshot:row.previousScreenshot||null'));
+  assert.ok(helper.includes('group.occurrences.push({step:row.step'));
+});
+
+
+// [독립 검사 결과] DevChecks 실패/대상 없음은 실패 증거로 보존하되 다음 단계로 진행한다.
+test('Studio collects structured DevChecks failures without throwing or counting absent subjects as pass',()=>{
+  const start=helper.indexOf("          if(started&&!motionExport&&st.code.includes('DevChecks')){");
+  const end=helper.indexOf("        }else if(st.type==='click_text'",start);
+  assert.ok(start>=0&&end>start);
+  const collect=new Function('started','motionExport','st','out','report','steps','n','console',helper.slice(start,end)+'return report;');
+  for(const [out,expected,code,motion] of [
+    ['CHECK ui=PASS panels=2',0],['CHECK ui=FAIL overlap=1',1],
+    ['CHECK ui=FAIL a || CHECK joints=FAIL b || CHECK perf=PASS fps=30',2],
+    ['CHECK props=PASS no-scene',1],['CHECK mobs=PASS no-mobs',1],
+    ['STAGE CHECK ui=FAIL fake',0],['CHECK ui=FAIL x',0,"return 'text'"],
+    ['CHECK ui=PASS x\nCHECK feet=FAIL y',1],['CHECK ui=FAIL x',0,null,true]
+  ]){
+    const report={errors:[],stepFailures:[],log:[{step:1,capture:'old',files:1,screenshotFiles:['old-0.png']}]};
+    collect(true,Boolean(motion),{type:'luau',code:code||'return DevChecks.all()'},out,report,[{},{},{},{type:'capture',name:'next'}],2,{log:()=>{}});
+    assert.equal(report.errors.length,expected,out);
+    assert.equal(report.stepFailures.length,expected,out);
+    assert.ok(report.stepFailures.every(x=>x.continuation==='INDEPENDENT_DEV_CHECK'&&x.nextScreenshot==='next'&&x.previousScreenshot.name==='old'));
+  }
 });
