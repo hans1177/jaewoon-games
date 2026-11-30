@@ -729,6 +729,29 @@ test('CC0 role-grounded selection rejects unrelated score and unlicensed origina
   assert.equal(current.nextActions[0].assetId,'bed','existing consumers remain reusable and quality work is not globally stopped');
 });
 
+test('first supply of an empty asset family retains every required role independently',()=>{
+  const entry=(id,role,license='CC0')=>({id,family:'MOTION',role,platform:'ROBLOX',license,status:'REPO_ASSET',
+    sourceUrl:'https://example.org/cc0/motion',licenseEvidenceUrl:'https://example.org/cc0/license',sourceHash:'a'.repeat(64),
+    productionVerified:false,internalAuditScore:10});
+  const registry={assets:[entry('walk','WALK'),entry('run','RUN'),entry('jump-unlicensed','JUMP','project-original'),entry('unrelated','BED_LIE_DOWN')]};
+  const requirements=['WALK','RUN','JUMP','JUMP'].map(role=>({family:'MOTION',role}));
+  const result=buildAssetSupplyDecisionSummary({gameId:'g',target:'ROBLOX',requirements,registry});
+  assert.equal(result.families.MOTION.used,0);
+  assert.equal(result.missingRoleCount,3);
+  assert.equal(result.nextActions.length,3);
+  assert.deepEqual(result.nextActions.map(row=>[row.requestedRole,row.action,row.assetId]),[
+    ['walk','ADAPT','walk'],['run','ADAPT','run'],['jump','HOLD',null]
+  ]);
+  assert.equal(result.libraryDownloadRequests.length,1);
+  assert.equal(result.libraryDownloadRequests[0].requestedRole,'jump');
+  assert.equal(result.libraryDownloadRequests[0].autoSourceFetchAllowed,false);
+  assert.equal(result.runtimeVerificationGranted,false);
+  const empty=buildAssetSupplyDecisionSummary({gameId:'g',target:'ROBLOX',requirements,registry:{assets:[]}});
+  assert.deepEqual(empty.nextActions.map(row=>row.requestedRole),['walk','run','jump']);
+  assert.ok(empty.nextActions.every(row=>row.action==='HOLD'));
+  assert.equal(empty.libraryDownloadRequests.length,3);
+});
+
 test('bad cached slices refresh nested identities across retries and valid results are reused',async()=>{
   const source=authoredHandoffSource+'\n'+design.slice(design.indexOf('async function authorDesignInCheckpointedSlices('),design.indexOf('function mergeDesignerDesign('));
   const checkpoint={tasks:{'designer_draft_slices::mode':{multiplayerMode:'SINGLE'}}};
