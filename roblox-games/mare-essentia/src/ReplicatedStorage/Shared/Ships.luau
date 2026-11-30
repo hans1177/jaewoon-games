@@ -374,8 +374,11 @@ local function applyRefitAppearance(model: any, shipId: string, cannonId: string
 end
 
 -- [돛 문장] 서버와 편집기가 공유하는 고정 목록. 외부 이미지 ID·임의 문자열은 저장하지 않는다.
-local SailPatterns = { anchor = "닻", compass = "나침반", sun = "태양", moon = "초승달", star = "별" }
-local SailPatternOrder = { "anchor", "compass", "sun", "moon", "star" }
+local SailPatterns = { anchor = "닻", compass = "나침반", sun = "태양", moon = "초승달", star = "별", cross = "십자", diamond = "마름모", chevron = "갈매기 문장", stripe = "사선 띠" }
+local SailPatternOrder = { "anchor", "compass", "sun", "moon", "star", "cross", "diamond", "chevron", "stripe" }
+-- 기존 모델의 재질별 돛 메시 이름만 허용. 합쳐진 개별 돛의 편집 권한은 아님.
+local SailTargetOrder = {"all","sail","sail2","sailbright","ivory","cream","white","mint","turquoise"}
+local SailTargetNames = {all="전체 돛",sail="기본 천",sail2="보조 천",sailbright="밝은 천",ivory="상아색 천",cream="미색 천",white="흰 천",mint="민트 천",turquoise="청록 천"}
 local SailColors = {
 	original = {255, 245, 222}, cream = {241, 220, 173}, navy = {35, 58, 92},
 	red = {146, 52, 43}, gold = {223, 178, 78}, black = {31, 41, 43},
@@ -408,7 +411,10 @@ local function sanitizeSailDesign(raw: any): any
 			or type(layer.color) ~= "string" or not (SailColors :: any)[layer.color] or layer.color == "original"
 			or not sailNumber(layer.x, 25, 75) or not sailNumber(layer.y, 25, 75)
 			or not sailNumber(layer.size, 15, 45) or not sailNumber(layer.rotation, -180, 180) then return nil end
+		if layer.target ~= nil and (type(layer.target) ~= "string" or not (SailTargetNames :: any)[layer.target]) then return nil end
 		out.layers[i] = {pattern=layer.pattern, color=layer.color, x=layer.x, y=layer.y, size=layer.size, rotation=layer.rotation}
+		-- 기존 저장은 전체 적용으로 유지하고 명시적 재질 지정만 기록한다.
+		if layer.target ~= nil and layer.target ~= "all" then out.layers[i].target = layer.target end
 	end
 	return out
 end
@@ -417,7 +423,7 @@ local function sailDesignKey(raw: any): string
 	if not design then return "original" end
 	local keys = {design.base}
 	for _, l in design.layers do
-		table.insert(keys, table.concat({l.pattern,l.color,tostring(l.x),tostring(l.y),tostring(l.size),tostring(l.rotation)}, ":"))
+		table.insert(keys, table.concat({l.pattern,l.color,tostring(l.x),tostring(l.y),tostring(l.size),tostring(l.rotation)}, ":") .. (if l.target then ":" .. l.target else ""))
 	end
 	return table.concat(keys, "|")
 end
@@ -479,7 +485,7 @@ return {
 	Plating = Plating,
 	refit = refit,
 	applyRefitAppearance = applyRefitAppearance,
-	SailPatterns = SailPatterns, SailPatternOrder = SailPatternOrder, SailColors = SailColors, SailColorOrder = SailColorOrder, SailColorNames = SailColorNames, SailShips = SailShips,
+	SailPatterns = SailPatterns, SailPatternOrder = SailPatternOrder, SailTargetOrder = SailTargetOrder, SailTargetNames = SailTargetNames, SailColors = SailColors, SailColorOrder = SailColorOrder, SailColorNames = SailColorNames, SailShips = SailShips,
 	sanitizeSailDesign = sanitizeSailDesign, sailDesignKey = sailDesignKey,
 	saleBlock = saleBlock,
 	RegionNames = RegionNames,
