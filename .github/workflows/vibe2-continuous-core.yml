@@ -643,7 +643,15 @@ jobs:
           playbooks="$learning_root/company-learning/vibe3-task-playbooks.json"
           rm -rf "$learning_root"
           mkdir -p "$learning_root/company-learning"
-          git fetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet
+          # [학습 원본 복구] 얕은 저장소의 pack delta 불일치 시 동일 브랜치를 협상 없이 재수신한다.
+          # 실패한 FETCH_HEAD, 이전 학습 파일, 미검증 대체 데이터로 작업자를 시작하지 않는다.
+          if ! timeout --kill-after=10s 3m git fetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet; then
+            echo 'VIBE2_LEARNING_MEMORY_FETCH_RETRY=REFETCH_SAME_BRANCH' >&2
+            if ! timeout --kill-after=10s 3m git fetch --refetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet; then
+              echo 'FAILURE_STAGE=VERIFIED_LEARNING_MEMORY_FETCH' >&2
+              exit 1
+            fi
+          fi
           learning_sha="$(git rev-parse FETCH_HEAD)"
           test -n "$learning_sha"
           git show "$learning_sha:company-learning/vibe3-task-playbooks.json" > "$playbooks"
