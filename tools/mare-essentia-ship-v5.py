@@ -1097,6 +1097,11 @@ class Builder:
      maps['bc']=Image.fromarray(np.clip(np.rint(rgb),0,255).astype(np.uint8))
     ao,rough,metal=maps['mr'].split()
     rough=Image.blend(rough,Image.new('L',rough.size,{'wood':214,'iron':190,'cloth':232}[kind]),.42)
+    # 거친 경계·과다 반사 수리: 실제 텍스처 거칠기 채널에도 반복 처방을 적용한다.
+    if {'HARSH_EDGE_INCREASED','BRIGHT_AREA_INCREASED','VIEW_QUALITY_LOSS'} & self.repair_causes:
+     floor={'wood':224,'iron':218,'cloth':240}[kind]
+     softened=np.maximum(np.asarray(rough,dtype=np.uint8),floor).astype(np.uint8)
+     rough=Image.blend(rough,Image.fromarray(softened),.22*self.repair_round)
     maps['mr']=Image.merge('RGB',(ao,rough,metal))
   for (role,mat),shapes in self.parts.items():
    offset=0;vv=[];ff=[]
@@ -1152,7 +1157,11 @@ class Builder:
     mesh.vertex_normals=np.concatenate(normals)
     tint=np.asarray(PALETTE[mat][:3],dtype=float)
     tint=np.clip(tint/max(float(tint.max()),1),.55,1)
-    material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=[*tint.tolist(),1.],baseColorTexture=maps['bc'],normalTexture=maps['n'],metallicRoughnessTexture=maps['mr'],metallicFactor=.62 if surface=='iron' else 0.,roughnessFactor=1.,doubleSided=True)
+    # 텍스처 철판도 동일한 재가공 강도를 사용한다. 기본 네 강도 후보는 불변.
+    texture_metallic=.62 if surface=='iron' else 0.
+    if {'HARSH_EDGE_INCREASED','BRIGHT_AREA_INCREASED','VIEW_QUALITY_LOSS'} & self.repair_causes:
+     texture_metallic*=1.-.16*self.repair_round
+    material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=[*tint.tolist(),1.],baseColorTexture=maps['bc'],normalTexture=maps['n'],metallicRoughnessTexture=maps['mr'],metallicFactor=texture_metallic,roughnessFactor=1.,doubleSided=True)
     mesh.visual=trimesh.visual.TextureVisuals(uv=np.concatenate(uv),material=material)
    else:
     # 후보의 밝은 천/금장과 짙은 이음선은 재질 고유 색을 유지하면서 대비만 줄인다.
