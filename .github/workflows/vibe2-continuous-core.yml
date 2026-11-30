@@ -123,8 +123,9 @@ jobs:
     # Result callbacks and stateless refills use ubuntu-latest because the ARM control pool was observed queued
     # while ubuntu-latest game workers were actively running. Push/manual reserve stays on slim.
     runs-on: ${{ (github.event_name == 'repository_dispatch' && (github.event.action == 'vibe2-fanin-refill' || github.event.action == 'vibe2-neuron-complete') && 'ubuntu-latest' || 'ubuntu-slim') }}
-    # 예약 전 준비·계획과 저장 충돌 재시도가 7분에 잘려 작업자 실행이 사라지지 않게 한다.
-    timeout-minutes: 15
+    # 전체 메인 소스 준비가 지연되어도 검증과 실제 배정 시간을 확보한다.
+    # 다운로드 자체는 아래에서 제한 및 재시도하며 러너/병렬성은 그대로 유지한다.
+    timeout-minutes: 40
     # Reserve runs are run-unique. Shared queue writes use optimistic fetch/reset/replan/push retry,
     # so fan-in refill wakes must not serialize by lane or occupy a single pending concurrency slot.
     outputs:
@@ -416,18 +417,41 @@ jobs:
               requested_contract_sha="$(node -e "const fs=require('fs');const e=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));process.stdout.write(String(e.client_payload?.contract_sha||''))")"
             fi
           fi
-          if [ -n "$requested_contract_sha" ]; then
-            git fetch --depth=1 --no-tags origin "$requested_contract_sha" --quiet
-          else
-            git fetch --depth=1 --no-tags origin main --quiet
+          # [배정 소스 준비] 대용량 전체 소스의 네트워크 지연과 체크아웃 지연을 구분한다.
+          # 콜백은 요청된 정확한 커밋, 일반 배정은 현재 main만 사용한다.
+          contract_ref="${requested_contract_sha:-main}"
+          fetch_ok=0
+          for fetch_attempt in 1 2; do
+            echo "VIBE2_RESERVE_CONTRACT_FETCH_START=$fetch_attempt:$contract_ref"
+            if timeout --kill-after=10s 14m git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 fetch --depth=1 --no-tags --progress origin "$contract_ref"; then
+              fetch_ok=1
+              echo "VIBE2_RESERVE_CONTRACT_FETCH_DONE=$fetch_attempt"
+              break
+            else
+              fetch_rc=$?
+              echo "VIBE2_RESERVE_CONTRACT_FETCH_FAILED=$fetch_attempt:$fetch_rc" >&2
+              if [ "$fetch_attempt" = 1 ]; then sleep 5; fi
+            fi
+          done
+          if [ "$fetch_ok" != 1 ]; then
+            echo 'FAILURE_STAGE=RESERVE_CONTRACT_FETCH' >&2
+            exit 1
           fi
           contract_sha="$(git rev-parse FETCH_HEAD)"
+          if [ -n "$requested_contract_sha" ]; then
+            test "$contract_sha" = "$requested_contract_sha"
+          fi
           git worktree remove --force /tmp/vibe2-main 2>/dev/null || true
           rm -rf /tmp/vibe2-main
           git worktree prune
           # 소스 식별: 고정된 main의 Git 트리 정보를 보존하고 LFS 자동 다운로드는 하지 않는다.
-          GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach /tmp/vibe2-main "$contract_sha" >/dev/null
+          echo "VIBE2_RESERVE_CONTRACT_CHECKOUT_START=$contract_sha"
+          if ! GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach /tmp/vibe2-main "$contract_sha"; then
+            echo 'FAILURE_STAGE=RESERVE_CONTRACT_CHECKOUT' >&2
+            exit 1
+          fi
           test "$(git -C /tmp/vibe2-main rev-parse HEAD)" = "$contract_sha"
+          echo "VIBE2_RESERVE_CONTRACT_CHECKOUT_DONE=$contract_sha"
           # An old callback contract must not silently execute index summaries.
           grep -q '^export function unpackVibeQueueStorage' /tmp/vibe2-main/tools/vibe2-queue-control.mjs
           test -f /tmp/vibe2-main/vibe2-runtime.json
