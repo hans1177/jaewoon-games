@@ -1843,7 +1843,9 @@ export function buildAssetSupplyDecisionSummary({gameId='',target='',request='',
       missingRoles:freezeList(missingRoles),nativeRoleInspectionPending:needsNativeRoleInspection,
       sourceConnectionIsNotRuntimeProof:true
     }));
-    if(usedCount&&missingRoles.length&&!needsNativeRoleInspection){
+    // 최초 충원에서도 여러 필수 역할을 각각 처리한다. 가족 대표 하나가 나머지 역할을 가리지 않는다.
+    const firstMultiRoleFill=!usedCount&&missingRoles.length>1;
+    if((usedCount||firstMultiRoleFill)&&missingRoles.length&&!needsNativeRoleInspection){
       for(const role of missingRoles){
         // 기존 회사 에셋 중 정확히 일치하는 역할을 먼저 비교하며 타 종족 치환은 금지한다.
         let reusable=null;
@@ -1870,6 +1872,7 @@ export function buildAssetSupplyDecisionSummary({gameId='',target='',request='',
         }
       }
     }
+    if(firstMultiRoleFill)continue; // 모든 요청 역할을 개별 재사용·원본 확보·미해결로 기록했다.
     if(usedCount){
       // [공용 자산 즉시 업그레이드] 점수가 조금이라도 높고 현재 역할/플랫폼에 맞으면
       // 별도 승인 대기 없이 기존 Vibe 소스 작업자에게 교체를 우선 배정한다.
