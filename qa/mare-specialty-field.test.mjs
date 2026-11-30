@@ -135,7 +135,7 @@ test('필살기 단일 버튼과 직업별 자동 지원·합동 필살기', () 
   assert.match(field, /attackBtn:SetAttribute\("UltimateReady", ultimateReady\)/);
   assert.match(field, /if attackUltimate and attackUltimate\(\) then/);
   assert.match(field, /lastUltimateAttackAt = now/);
-  assert.match(field, /os\.clock\(\) - lastUltimateAttackAt > 0\.6/);
+  assert.match(field, /lastUltimateAttackAt < startedAt - 0\.08/);
   assert.doesNotMatch(field, /btn\(gui, "필살기 0%"/);
   assert.match(field, /local limit = if \(pl\.masteryRank or 1\) >= 10 then 2 else 1/);
   assert.match(field, /if \(pl\.masteryRank or 1\) >= 9 then/);
