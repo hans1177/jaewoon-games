@@ -5064,3 +5064,51 @@ test('Studio collects reviewed runtime observations and retains critical abort b
   assert.ok(script.includes("failureRecord.screenshotFiles=images.map(image=>path.basename(image.path))"));
   assert.ok(script.includes("failureRecord.continuation='ABORT_REQUIRED'"));
 });
+
+// [주민 관절 복구] 기존 자동 갱신 잠금 해제가 검증돼야 다음 모션을 검사한다.
+test('Studio recovers only verified resident motion probe boundaries',async()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decision=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return {collectAndContinue,recoverableMotion,motionPhase};');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  for(const phase of ['walk','run']){
+    const i=steps.findIndex(row=>row.code?.includes('return "MOTION_'+phase.toUpperCase()+'_CONTRALATERAL_PASS '));
+    assert.ok(i>=0);
+    const row=steps[i],msg='AssistantCommand:30: MOTION_WORLD_ARM_LEG_NOT_CROSSED: detail';
+    assert.equal(decision(msg,steps,i,row,true,false,true).recoverableMotion,true);
+    assert.equal(decision(msg,steps,i,row,true,false,true).collectAndContinue,true);
+    assert.equal(decision(msg,steps,i,row,true,false,true).motionPhase,phase);
+    for(const marker of ['MOTION_SCENE_MISSING','MOTION_STAGE_MISSING','MOTION_JOINT_MISSING','MOTION_WORLD_POSE_FAILED','MOTION_R15_ACTOR_MISSING']){
+      assert.equal(decision('AssistantCommand:30: '+marker,steps,i,row,true,false,true).collectAndContinue,false);
+    }
+    assert.equal(decision(msg+' MCP timeout: tools/call',steps,i,row,true,false,true).collectAndContinue,false);
+    assert.equal(decision(msg,steps,i,row,false,false,true).collectAndContinue,false);
+    assert.equal(decision(msg,steps,i,row,true,true,true).collectAndContinue,false);
+    assert.equal(decision(msg,steps,i,row,true,false,false).collectAndContinue,false);
+    assert.equal(decision(msg,steps,i,{...row,ctx:'Server'},true,false,true).collectAndContinue,false);
+    assert.equal(decision(msg,steps,i,{...row,code:row.code+' scene:Destroy()'},true,false,true).collectAndContinue,false);
+    const broken=steps.slice();broken[i+1]={type:'click_from_luau'};
+    assert.equal(decision(msg,broken,i,row,true,false,true).collectAndContinue,false);
+  }
+  const start=script.indexOf('if(collectAndContinue&&recoverableMotion){');
+  const stop=script.indexOf('if(collectAndContinue){',start);
+  const recover=new Function('client','luau','clean','failureRecord','collectAndContinue','recoverableMotion','motionPhase','failureText',
+    'return (async()=>{'+script.slice(start,stop)+'return {collectAndContinue,failureText};})()');
+  for(const scenario of ['confirmed','missing-ack','transport','wrong-phase']){
+    const client={timeoutMs:45000},record={};
+    const outcome=await recover(client,async(ctx,code)=>{
+      assert.equal(ctx,'Client');
+      assert.equal(client.timeoutMs,5000);
+      assert.ok(code.includes('scene:SetAttribute("R15MotionProbe",false)'));
+      assert.ok(code.includes('rs:IsStudio() and rs:IsClient()'));
+      assert.ok(code.includes('scene:GetAttribute("R15MotionState")=="walk"'));
+      if(scenario==='transport')throw Error('MCP timeout: tools/call');
+      if(scenario==='wrong-phase')throw Error('MOTION_QA_RECOVERY_STATE_MISMATCH');
+      return scenario==='confirmed'?'MOTION_QA_PROBE_RELEASE_CONFIRMED':'missing';
+    },String,record,true,true,'walk','original');
+    assert.equal(client.timeoutMs,45000);
+    assert.equal(outcome.collectAndContinue,scenario==='confirmed');
+    assert.equal(record.continuation,scenario==='confirmed'?'INDEPENDENT_MOTION_RECOVERED':'ABORT_REQUIRED');
+    assert.equal(record.recovery.status,scenario==='confirmed'?'PROBE_RELEASE_CONFIRMED':'FAILED');
+  }
+});
