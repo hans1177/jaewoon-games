@@ -671,9 +671,11 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             targets.setdefault("ship-ghost", "Naval")
 
     # 공용 R15 동작은 재수집하지 않는다. 직업별 작업 동작과 동물별 리그·클립만 찾는다.
+    resident_motion = []
     with open(os.path.join(docs, "residents", "jobs.md"), encoding="utf-8") as handle:
         for job in re.findall(r"^\| [^\n|]+? \(`([a-z0-9_]+)`\)", handle.read(), re.M):
             targets.setdefault(job + "_work", "Motion")
+            resident_motion.append(job + "_work")
     for name in ("rig_f", "rig_m"):
         if not os.path.isfile(os.path.join(root, "assets", "people", name + ".glb")):
             targets.setdefault(name, "Rig")
@@ -683,19 +685,89 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
     with open(os.path.join(docs, "discoveries", "MISSING.md"), encoding="utf-8") as handle:
         species.update(re.findall(r"^- (?:am|pac|zoo)_([a-z0-9_]+) ", handle.read(), re.M))
     species.update(key.split("/", 1)[1] for key in registry if key.startswith(("Animals/", "Monsters/")))
+    # 기존 등록된 리그/개선형은 별도 종으로 늘리지 않는다.
+    species = {name.removesuffix("-rig").removesuffix("_v2") for name in species}
+    motion_actions = ("idle", "idle_look", "walk", "run", "alert", "flee_start", "threat", "attack", "hit", "death")
+    animal_motion = {}
     for name in sorted(species):
         if not re.fullmatch(r"[a-z0-9_-]+", name):
             continue
         targets.setdefault(name + "_rig", "Rig")
-        for action in ("idle", "idle_look", "walk", "run", "alert", "flee_start", "threat",
-                       "attack", "hit", "death"):
+        for action in motion_actions:
             targets.setdefault(name + "_" + action, "Motion")
+        # 실제 등록된 동물 원본에 포함된 리그와 클립을 재사용한다.
+        # FBX, LFS 포인터, 검사 실패 등은 원본 부족으로 확정하지 않는다.
+        source_rows = []
+        for variant in (name + "_v2", name + "-rig", name):
+            for group in ("Animals", "Monsters"):
+                asset_key = group + "/" + variant
+                row = registry.get(asset_key, {})
+                if not row.get("assetId"):
+                    continue
+                source_dir = os.path.join(root, "assets", group.lower())
+                source = os.path.join(source_dir, variant + ".glb")
+                evidence = {"assetKey": asset_key, "state": "SOURCE_INSPECTION_PENDING", "clips": [], "jointCount": None}
+                try:
+                    if os.path.islink(source) or not os.path.isfile(source):
+                        raise ValueError("SOURCE_UNAVAILABLE")
+                    with open(source, "rb") as handle:
+                        data = handle.read(20_000_001)
+                    if len(data) > 20_000_000:
+                        raise ValueError("SOURCE_SIZE")
+                    geometry = inspect_held_animal_glb(data)
+                    doc = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
+                    evidence.update(state="GLB_STRUCTURE_INSPECTED", jointCount=geometry["jointCount"],
+                                    clips=sorted({clip["name"].lower() for clip in doc.get("animations", [])
+                                                  if isinstance(clip.get("name"), str)}))
+                except (OSError, ValueError, KeyError, TypeError, struct.error):
+                    pass
+                source_rows.append(evidence)
+        animal_motion[name] = source_rows
     def registered(asset, kind):
         row = registry.get(kind + "/" + asset, {})
         asset_id = str(row.get("assetId") or "")
         return (row.get("assetType") == "Model" and re.fullmatch(r"[1-9][0-9]*", asset_id) is not None
                 and row.get("usePermissionGranted") is True)
     outstanding = {asset: kind for asset, kind in targets.items() if not registered(asset, kind)}
+    # 이미 존재하는 리그/동작은 중복 확보하지 않고, 미검사 원본은 검증 대기로 구분한다.
+    motion_rows = []
+    for name, sources in animal_motion.items():
+        inspected = [row for row in sources if row["state"] == "GLB_STRUCTURE_INSPECTED"]
+        clips = {clip for row in inspected if row["jointCount"] > 0 for clip in row["clips"]}
+        rig_ready = any(row["jointCount"] > 0 for row in inspected)
+        source_pending = any(row["state"] == "SOURCE_INSPECTION_PENDING" for row in sources)
+        required = [(name + "_rig", "Rig", rig_ready)] + [
+            (name + "_" + action, "Motion", action in clips) for action in motion_actions]
+        items = []
+        for asset, kind, included in required:
+            animation = registry.get("Animations/" + asset, {})
+            if included:
+                state = "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+            elif kind == "Motion" and animation.get("assetType") == "Animation" and animation.get("usePermissionGranted") is True and re.fullmatch(r"[1-9][0-9]*", str(animation.get("assetId") or "")):
+                state = "REGISTERED_ANIMATION_RUNTIME_PENDING"
+            elif source_pending:
+                state = "SOURCE_INSPECTION_PENDING"
+            elif kind + "/" + asset in registry or animation:
+                state = "REGISTRATION_OR_RIGHTS_REPAIR"
+            elif any(os.path.lexists(os.path.join(root, "assets", directory, kind, filename))
+                     for directory in ("inbox", "inbox-hold") for filename in
+                     (asset + ".glb", "gobkit-free-" + asset + ".glb", asset + ".rbxm")):
+                state = "SOURCE_PRESENT_REVIEW_REQUIRED"
+            else:
+                state = "MISSING_ORIGINAL"
+            if state != "MISSING_ORIGINAL":
+                outstanding.pop(asset, None)
+            items.append({"assetKey": kind + "/" + asset, "state": state})
+        motion_rows.append({"species": name, "sources": sources, "assets": items})
+    if progress is not None:
+        states = [item["state"] for row in motion_rows for item in row["assets"]]
+        progress["motionImplementation"] = {
+            "speciesCount": len(motion_rows), "plannedAnimalSlots": len(states),
+            "states": {state: states.count(state) for state in sorted(set(states))},
+            "residentWorkTargets": ["Motion/" + asset for asset in resident_motion],
+            "nativeRuntimeVerified": False, "animals": motion_rows,
+        }
+        print("MARE_MOTION_SOURCE_COVERAGE", json.dumps(progress["motionImplementation"]["states"], sort_keys=True))
     # 문화권별 원본 부족과 이미 보유한 원본/등록의 복구를 분리한다.
     # 실제 Studio 장착이나 외형 승인은 이 장부가 대신하지 않는다.
     resident_rows = []
@@ -1293,10 +1365,10 @@ def animal_source_practice():
     start = slot * 3
     picks = picks[start % len(picks):] + picks[:start % len(picks)]
     # 분야마다 먼저 한 자리를 배정한다. 세 자리에서 밀린 분야는 다음 회차에 먼저 본다.
-    fields = ("harbor", "wildlife", "field", "naval", "resident")
+    fields = ("harbor", "wildlife", "field", "naval", "resident", "motion")
     fields = fields[slot % len(fields):] + fields[:slot % len(fields)]
     field_for_kind = {"Town": "harbor", "People": "resident", "Outfits": "resident",
-                      "Naval": "naval", "Terrain": "field"}
+                      "Naval": "naval", "Terrain": "field", "Rig": "motion", "Motion": "motion"}
     resident_priority_keys = report["portImplementation"].get("residentAppearance", {}).get("priorityMissingKeys", [])
     resident_rank = {key.split("/", 1)[1]: rank for rank, key in enumerate(resident_priority_keys)}
     batch = []

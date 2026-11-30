@@ -1344,6 +1344,12 @@ with tempfile.TemporaryDirectory() as root:
     assert resident['nativeRuntimeVerified'] is False and resident['visualQualityApproved'] is False
     assert not {'outfit_korea_coat','outfit_korea_boot','hair_korea_male'} & outstanding.keys()
     assert outstanding['sailor_work']=='Motion' and outstanding['otter_rig']=='Rig'
+    motion=status['motionImplementation']
+    assert motion['nativeRuntimeVerified'] is False
+    assert motion['residentWorkTargets']==['Motion/sailor_work']
+    assert next(row for row in motion['animals'] if row['species']=='otter')['assets'][0]['state']=='MISSING_ORIGINAL'
+    assert next(row for row in motion['animals'] if row['species']=='siren')['assets'][0]['state']=='SOURCE_INSPECTION_PENDING'
+    assert 'siren_rig' not in outstanding
     common=status['cultureCommon']
     assert common['cultureCount']==2 and common['planned']==16 and common['registeredModelRights']==1
     assert common['missingOriginal']==15 and common['heldUnverified']==0
