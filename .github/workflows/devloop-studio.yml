@@ -1088,7 +1088,7 @@ jobs:
           const link = 'https://github.com/' + repo + '/actions/runs/' + runId;
           const checks = {runId, kind, portBatch: portBatch || null, sourceRevision: report.sourceRevision || '', result, captureArtifact,
             failureStage: qaStage || null, failureSignature: qaSignature || null,
-            summary, errors, audits, steps: rows,
+            summary, errors, compositeErrors: report.compositeErrors || null, audits, steps: rows,
             screenshotComparison: comparisons.map(row => ({...row, url: link})),
             screenshotFrameAudit: {checked: frameIntegrity.length, invalid: badFrames.length,
               images: frameIntegrity, meaning: 'Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review'},
