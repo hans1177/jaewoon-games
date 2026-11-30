@@ -4684,6 +4684,19 @@ local function call(action, payload)
 			portLat = view.player and PortData.Ports[view.player.portId] and PortData.Ports[view.player.portId].lat,
 			portLon = view.player and PortData.Ports[view.player.portId] and PortData.Ports[view.player.portId].lon,
 			dutyPortrait = function(id) return H.portraitFor({ key = "comp:" .. id }, true) end,
+			heroPortrait = (function()
+				if H.capPortraitAsset and view.captain then
+					local id, offset, size = H.capPortraitAsset(view.captain.portrait)
+					if id then return { id = id, offset = offset, size = size } end
+				end
+				return nil
+			end)(),
+			advisorId = (function()
+				for _, c in (view.companions and view.companions.list) or {} do
+					if c.joined then return c.id end
+				end
+				return nil
+			end)(),
 			advisorName = (function()
 				for _, c in (view.companions and view.companions.list) or {} do
 					if c.joined then return c.name end
@@ -24155,7 +24168,7 @@ end)()
 		-- 주의: `H.portraitFor and H.portraitFor(...)` 꼴은 첫 값만 남아 시트 칸(offset·size)이 사라진다
 		-- (2026-11-29 촬영: 초상 자리에 얼굴 20개짜리 시트 전체가 보임) → 따로 부른다.
 		local img, off, size = nil, nil, nil
-		if H.portraitFor then img, off, size = H.portraitFor({ key = "comp:" .. tostring(comp.id) }) end
+		if H.portraitFor then img, off, size = H.portraitFor({ key = "comp:" .. tostring(comp.id) }, true) end
 		face.Visible = img ~= nil
 		if img then
 			face.Image = "rbxassetid://" .. tostring(img)
