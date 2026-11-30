@@ -4770,7 +4770,13 @@ test('Mare 36 designed ships have source-verified registered models and seven-co
   assert.equal(steps.filter(x=>x.type==='capture').length,7);
   for(const f of expected){
     assert.ok(steps.some(x=>x.type==='capture'&&x.name==='ships_'+f),'missing continent capture: '+f);
-    assert.ok(steps.some(x=>x.code?.includes('SHIP_CONTINENT_RUNTIME_PASS:'+f)),'missing runtime loading: '+f);
+    const scenario=steps.find(x=>x.code?.includes('SHIP_CONTINENT_RUNTIME_PASS:'+f));
+    assert.ok(scenario,'missing runtime loading: '+f);
+    assert.ok(scenario.code.includes('{"-v5","-v5-mobile"}'));
+    assert.ok(scenario.code.includes('SHIP_V5_REGISTRATION_MISSING:'));
+    assert.ok(scenario.code.includes('SHIP_V5_IMPORT_MISSING:'));
+    assert.ok(scenario.code.includes('ship:GetAttribute("MareShipV5Model")==expected'));
+    assert.ok(scenario.code.includes('SHIP_V5_RENDER_FALLBACK:'));
   }
   assert.ok(!steps.some(x=>x.code?.includes('atlantic_brigantine="brigantine-custom"')
     || x.code?.includes('zanzibar_jahazi="jahazi-custom"')),'Studio must load two new unique original GLBs');
