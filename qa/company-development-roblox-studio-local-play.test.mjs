@@ -4333,7 +4333,8 @@ test('Mare nine weapon families have distinct authored normal and skill R15 game
   assert.ok(field.includes('local party = if type(opts.allies) == "table" then opts.allies else {}')
     && field.includes('status:SetAttribute("CompanionId", member.id)')
     && field.includes('status:SetAttribute("CombatEnabled", false)')
-    && field.includes('FieldAllyPortrait')&&field.includes('local companionRows: { any } = {}')
+    && field.includes('FieldAllyPortrait')&&field.includes('local companionRows: { any } = if type(opts.allies) == "table" then opts.allies else {}')
+    && field.includes('showCompanionBubble(member.name .. " · " .. skillLabel, dialogue, member.portrait, tint')
     && !field.includes('a.nextSkill')&&!field.includes('a.skillCd[sid]')&&!field.includes('castEffect(sid, a.name')&&!field.includes('activeHealers'),
     'party IDs and portraits are preserved but party combat and healing must stay disabled');
   assert.ok(field.includes('not fieldStreakResult.credited[creditedSeq]')

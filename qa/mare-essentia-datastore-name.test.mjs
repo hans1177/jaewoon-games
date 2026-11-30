@@ -601,7 +601,9 @@ test('적 무기 모션과 비전투 파티 표시는 R15 전투 및 원본 PBR�
   assert.match(party,/support\.gauge -= cost/);
   assert.doesNotMatch(field,/local activeHealers = \{\}/,'파티 치유 보정 제거');
   assert.match(field,/pl\.hp = math\.min\(pl\.maxHp, pl\.hp \+ 0\.12 \* math\.min\(dt, 0\.1\)\)/);
-  assert.match(field,/local companionRows: \{ any \} = \{\}/,'지상 대화 연출은 독립 유지');
+  assert.match(field,/pl\.fieldDialogue\.rows = if type\(opts\.allies\) == "table" then opts\.allies else \{\}/,'지상 대화는 실제 영입 동료 목록을 사용');
+  assert.match(field,/showCompanionBubble\(speakerName \.\. " · " \.\. category, speech, portrait/,'지상 동료 대화 초상·말풍선 연결');
+  assert.match(field,/FieldCompanionPortrait/,'지상 중앙 동료 초상 표시');
   assert.match(field,/if not quiet then/);
   assert.match(field,/local thrust = family == "spear" or family == "dagger"/);
   assert.match(field,/local heavy = family == "axe" or family == "blunt"/);

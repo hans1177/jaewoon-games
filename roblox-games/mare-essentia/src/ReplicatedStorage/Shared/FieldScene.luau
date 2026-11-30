@@ -3559,6 +3559,8 @@ function FieldScene.start(opts)
 	local finished = false
 	local enemies = {}
 	local conns = {}
+	-- 기존 항구 동료 말풍선과 같은 초상·대사 UI를 지상전에서도 재사용한다.
+	pl.fieldDialogue = {}
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "FieldGui"
@@ -3660,9 +3662,15 @@ function FieldScene.start(opts)
 	end
 
 	-- [탐험 파티 HUD] 기존 선장실 초상 시트 좌표를 그대로 표시하고 체력·기력·마력을 한 카드에 모은다.
+	pl.heroLayout = {}
+	pl.heroLayout.compact = (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)).X < 610
+		or (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)).Y < 450
+	pl.heroLayout.portraitSize = if pl.heroLayout.compact then Vector2.new(58, 76) else Vector2.new(78, 102)
+	pl.heroLayout.textX = pl.heroLayout.portraitSize.X + 10
+	pl.heroLayout.textWidth = (if pl.heroLayout.compact then 216 else 258) - pl.heroLayout.textX - 8
 	local heroPanel = Instance.new("Frame")
 	heroPanel.Name = "FieldHeroStatus"
-	heroPanel.Size = UDim2.fromOffset(202, 82)
+	heroPanel.Size = UDim2.fromOffset(if pl.heroLayout.compact then 216 else 258, if pl.heroLayout.compact then 82 else 110)
 	heroPanel.Position = UDim2.fromOffset(12, 74)
 	heroPanel.BackgroundColor3 = Color3.fromRGB(23, 32, 47)
 	heroPanel.BackgroundTransparency = 0.12
@@ -3679,8 +3687,8 @@ function FieldScene.start(opts)
 	end
 	local heroFace = Instance.new("ImageLabel")
 	heroFace.Name = "FieldHeroPortrait"
-	heroFace.Size = UDim2.fromOffset(44, 56)
-	heroFace.Position = UDim2.fromOffset(7, 10)
+	heroFace.Size = UDim2.fromOffset(pl.heroLayout.portraitSize.X, pl.heroLayout.portraitSize.Y)
+	heroFace.Position = UDim2.fromOffset(5, math.floor((heroPanel.Size.Y.Offset - pl.heroLayout.portraitSize.Y) / 2))
 	heroFace.BackgroundColor3 = Color3.fromRGB(56, 66, 75)
 	heroFace.BorderSizePixel = 0
 	heroFace.ScaleType = Enum.ScaleType.Crop
@@ -3697,24 +3705,24 @@ function FieldScene.start(opts)
 	end
 	local heroName = label(heroPanel, tostring(opts.heroName or player.DisplayName), 14)
 	heroName.Name = "FieldHeroName"
-	heroName.Size = UDim2.fromOffset(136, 20)
-	heroName.Position = UDim2.fromOffset(58, 5)
+	heroName.Size = UDim2.fromOffset(pl.heroLayout.textWidth, 20)
+	heroName.Position = UDim2.fromOffset(pl.heroLayout.textX, if pl.heroLayout.compact then 5 else 7)
 	heroName.TextXAlignment = Enum.TextXAlignment.Left
 	heroName.TextTruncate = Enum.TextTruncate.AtEnd
 	hpBack.Parent = heroPanel
 	hpBack.AnchorPoint = Vector2.zero
-	hpBack.Position = UDim2.fromOffset(58, 29)
-	hpBack.Size = UDim2.fromOffset(133, 11)
+	hpBack.Position = UDim2.fromOffset(pl.heroLayout.textX, if pl.heroLayout.compact then 29 else 36)
+	hpBack.Size = UDim2.fromOffset(pl.heroLayout.textWidth, if pl.heroLayout.compact then 11 else 12)
 	local healthNumber = label(heroPanel, "", 11, Color3.fromRGB(233, 255, 234))
 	healthNumber.Name = "FieldHeroHealthText"
-	healthNumber.Position = UDim2.fromOffset(58, 29)
-	healthNumber.Size = UDim2.fromOffset(133, 11)
+	healthNumber.Position = hpBack.Position
+	healthNumber.Size = hpBack.Size
 	healthNumber.ZIndex = 6
 	-- [상태이상 HUD] 초상화 아래에 간결하게 표시해 기존 기력·마력 진행선과 겹치지 않는다.
 	local debuffLabel = label(heroPanel, "", 10, Color3.fromRGB(151, 210, 249))
 	debuffLabel.Name = "FieldHeroDebuff"
-	debuffLabel.Position = UDim2.fromOffset(5, 67)
-	debuffLabel.Size = UDim2.fromOffset(52, 13)
+	debuffLabel.Position = UDim2.fromOffset(pl.heroLayout.textX, if pl.heroLayout.compact then 44 else 54)
+	debuffLabel.Size = UDim2.fromOffset(pl.heroLayout.textWidth, 13)
 	debuffLabel.TextScaled = true
 	debuffLabel.ZIndex = 7
 	local magicUser = opts.heroUsesMana == true
@@ -3722,8 +3730,8 @@ function FieldScene.start(opts)
 	if magicUser then
 		local magicBack = Instance.new("Frame")
 		magicBack.Name = "FieldHeroMana"
-		magicBack.Size = UDim2.fromOffset(133, 7)
-		magicBack.Position = UDim2.fromOffset(58, 66)
+		magicBack.Size = UDim2.fromOffset(pl.heroLayout.textWidth, 7)
+		magicBack.Position = UDim2.fromOffset(pl.heroLayout.textX, if pl.heroLayout.compact then 65 else 82)
 		magicBack.BackgroundColor3 = Color3.fromRGB(34, 40, 65)
 		magicBack.BorderSizePixel = 0
 		magicBack.Parent = heroPanel
@@ -3734,8 +3742,8 @@ function FieldScene.start(opts)
 		magicFill.BorderSizePixel = 0
 		magicFill.Parent = magicBack
 		magicAmount = label(heroPanel, "마력 100", 10, Color3.fromRGB(194, 222, 255))
-		magicAmount.Size = UDim2.fromOffset(127, 12)
-		magicAmount.Position = UDim2.fromOffset(58, 68)
+		magicAmount.Size = UDim2.fromOffset(pl.heroLayout.textWidth - 6, 12)
+		magicAmount.Position = UDim2.fromOffset(pl.heroLayout.textX, if pl.heroLayout.compact then 65 else 82)
 		magicAmount.TextXAlignment = Enum.TextXAlignment.Right
 		magicAmount.ZIndex = 6
 	end
@@ -5691,46 +5699,129 @@ function FieldScene.start(opts)
 		me.Parent = map
 		-- [탐험 동료 대화] 영입된 실제 동료의 기존 개인사와 현장 좌표/전투를 엮어 중앙에 한마디씩 보여 준다.
 		-- 게임 보상·호감도·드랍 판정은 건드리지 않는다. 한 번에 한 대사만 비차단으로 표시한다.
-		local companionRows: { any } = {} -- [지상전투 단독] 동료는 지상전투에 나오지 않으므로 대화도 없다.
-		local talkHistory = require(script.Parent:WaitForChild("CompanionTalk")).Talk
-		local talkRng = Random.new(math.floor(os.clock() * 1000) % 2147483647)
-		local dialogueFrame, speakerLabel, speechLabel = nil, nil, nil
-		local nextTalkAt, lastSpeech, dialogueSerial = os.clock() + 3.5, "", 0
-		if #companionRows > 0 then
-			dialogueFrame = Instance.new("Frame")
-			dialogueFrame.Name = "FieldCompanionDialogue"
-			dialogueFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-			dialogueFrame.Position = UDim2.fromScale(0.5, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 350 then 0.68 else 0.57)
-			dialogueFrame.Size = UDim2.new(if compactTouch then 0.62 else 0.45, 0, 0, if compactTouch then 76 else 70)
-			dialogueFrame.BackgroundColor3 = Color3.fromRGB(29, 35, 47)
-			dialogueFrame.BackgroundTransparency = 0.13
-			dialogueFrame.BorderSizePixel = 0
-			dialogueFrame.Active = false
-			dialogueFrame.ZIndex = 10
-			dialogueFrame.Visible = false
-			dialogueFrame.Parent = gui
-			local rounded = Instance.new("UICorner")
-			rounded.CornerRadius = UDim.new(0, 10)
-			rounded.Parent = dialogueFrame
-			local border = Instance.new("UIStroke")
-			border.Color = Color3.fromRGB(222, 184, 112)
-			border.Thickness = 1.7
-			border.Parent = dialogueFrame
-			speakerLabel = label(dialogueFrame, "", 15, Color3.fromRGB(255, 220, 143))
-			speakerLabel.Name = "FieldCompanionSpeaker"
-			speakerLabel.Position = UDim2.fromOffset(12, 5)
-			speakerLabel.Size = UDim2.new(1, -24, 0, 21)
-			speakerLabel.TextXAlignment = Enum.TextXAlignment.Left
-			speakerLabel.TextTruncate = Enum.TextTruncate.AtEnd
-			speakerLabel.ZIndex = 11
-			speechLabel = label(dialogueFrame, "", if compactTouch then 13 else 15, Color3.fromRGB(252, 245, 223))
-			speechLabel.Name = "FieldCompanionLine"
-			speechLabel.Position = UDim2.fromOffset(12, 27)
-			speechLabel.Size = UDim2.new(1, -24, 1, -31)
-			speechLabel.TextXAlignment = Enum.TextXAlignment.Left
-			speechLabel.TextYAlignment = Enum.TextYAlignment.Top
-			speechLabel.TextWrapped = true
-			speechLabel.ZIndex = 11
+		pl.fieldDialogue.rows = if type(opts.allies) == "table" then opts.allies else {}
+		pl.fieldDialogue.history = require(script.Parent:WaitForChild("CompanionTalk")).Talk
+		pl.fieldDialogue.rng = Random.new(math.floor(os.clock() * 1000) % 2147483647)
+		pl.fieldDialogue.serial = 0
+		pl.fieldDialogue.nextAt, pl.fieldDialogue.lastLine = os.clock() + 3.5, ""
+		if #pl.fieldDialogue.rows > 0 then
+			pl.fieldDialogue.compact = (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)).X < 610
+				or (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)).Y < 450
+			pl.fieldDialogue.portraitSize = if pl.fieldDialogue.compact then Vector2.new(58, 76) else Vector2.new(78, 102)
+			pl.fieldDialogue.totalWidth = math.min(if pl.fieldDialogue.compact then 360 else 520,
+				(workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)).X - 20)
+			pl.fieldDialogue.bubbleWidth = math.max(110, pl.fieldDialogue.totalWidth - pl.fieldDialogue.portraitSize.X - 10)
+			pl.fieldDialogue.frame = Instance.new("Frame")
+			pl.fieldDialogue.frame.Name = "FieldCompanionDialogue"
+			pl.fieldDialogue.frame.AnchorPoint = Vector2.new(0.5, 0.5)
+			pl.fieldDialogue.frame.Position = UDim2.fromScale(0.5, if pl.fieldDialogue.compact then 0.64 else 0.62)
+			pl.fieldDialogue.frame.Size = UDim2.fromOffset(pl.fieldDialogue.totalWidth, pl.fieldDialogue.portraitSize.Y)
+			pl.fieldDialogue.frame.BackgroundTransparency = 1
+			pl.fieldDialogue.frame.BorderSizePixel = 0
+			pl.fieldDialogue.frame.Active = false
+			pl.fieldDialogue.frame.ZIndex = 30
+			pl.fieldDialogue.frame.Visible = false
+			pl.fieldDialogue.frame.Parent = gui
+			pl.fieldDialogue.portrait = Instance.new("ImageLabel")
+			pl.fieldDialogue.portrait.Name = "FieldCompanionPortrait"
+			pl.fieldDialogue.portrait.Size = UDim2.fromOffset(pl.fieldDialogue.portraitSize.X, pl.fieldDialogue.portraitSize.Y)
+			pl.fieldDialogue.portrait.Position = UDim2.fromOffset(0, 0)
+			pl.fieldDialogue.portrait.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
+			pl.fieldDialogue.portrait.BorderSizePixel = 0
+			pl.fieldDialogue.portrait.ScaleType = Enum.ScaleType.Crop
+			pl.fieldDialogue.portrait.ZIndex = 32
+			pl.fieldDialogue.portrait.Visible = false
+			pl.fieldDialogue.portrait.Parent = pl.fieldDialogue.frame
+			local faceCorner = Instance.new("UICorner")
+			faceCorner.CornerRadius = UDim.new(0, 12)
+			faceCorner.Parent = pl.fieldDialogue.portrait
+			local faceStroke = Instance.new("UIStroke")
+			faceStroke.Color = Color3.fromRGB(226, 182, 92)
+			faceStroke.Thickness = 2
+			faceStroke.Parent = pl.fieldDialogue.portrait
+			local bubble = Instance.new("Frame")
+			bubble.Name = "Bubble"
+			bubble.Position = UDim2.fromOffset(pl.fieldDialogue.portraitSize.X + 10, 0)
+			bubble.Size = UDim2.fromOffset(pl.fieldDialogue.bubbleWidth, pl.fieldDialogue.portraitSize.Y)
+			bubble.BackgroundColor3 = Color3.fromRGB(250, 241, 222)
+			bubble.BackgroundTransparency = 0.04
+			bubble.BorderSizePixel = 0
+			bubble.ZIndex = 31
+			bubble.Parent = pl.fieldDialogue.frame
+			local bubbleCorner = Instance.new("UICorner")
+			bubbleCorner.CornerRadius = UDim.new(0, 14)
+			bubbleCorner.Parent = bubble
+			local bubbleStroke = Instance.new("UIStroke")
+			bubbleStroke.Color = Color3.fromRGB(150, 110, 60)
+			bubbleStroke.Thickness = 1.5
+			bubbleStroke.Parent = bubble
+			local tail = Instance.new("Frame")
+			tail.Name = "Tail"
+			tail.Size = UDim2.fromOffset(14, 14)
+			tail.Position = UDim2.fromOffset(pl.fieldDialogue.portraitSize.X + 3, math.floor(pl.fieldDialogue.portraitSize.Y * 0.30))
+			tail.Rotation = 45
+			tail.BackgroundColor3 = bubble.BackgroundColor3
+			tail.BorderSizePixel = 0
+			tail.ZIndex = 30
+			tail.Parent = pl.fieldDialogue.frame
+			pl.fieldDialogue.speaker = label(bubble, "", if pl.fieldDialogue.compact then 13 else 15, Color3.fromRGB(120, 76, 30))
+			pl.fieldDialogue.speaker.Name = "FieldCompanionSpeaker"
+			pl.fieldDialogue.speaker.Position = UDim2.fromOffset(12, 7)
+			pl.fieldDialogue.speaker.Size = UDim2.new(1, -24, 0, 19)
+			pl.fieldDialogue.speaker.TextXAlignment = Enum.TextXAlignment.Left
+			pl.fieldDialogue.speaker.TextTruncate = Enum.TextTruncate.AtEnd
+			pl.fieldDialogue.speaker.ZIndex = 33
+			pl.fieldDialogue.scroll = Instance.new("ScrollingFrame")
+			pl.fieldDialogue.scroll.Name = "DialogueText"
+			pl.fieldDialogue.scroll.Position = UDim2.fromOffset(12, 29)
+			pl.fieldDialogue.scroll.Size = UDim2.new(1, -24, 1, -38)
+			pl.fieldDialogue.scroll.BackgroundTransparency = 1
+			pl.fieldDialogue.scroll.BorderSizePixel = 0
+			pl.fieldDialogue.scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+			pl.fieldDialogue.scroll.ScrollBarThickness = 3
+			pl.fieldDialogue.scroll.ZIndex = 33
+			pl.fieldDialogue.scroll.Parent = bubble
+			pl.fieldDialogue.speech = label(pl.fieldDialogue.scroll, "", if pl.fieldDialogue.compact then 14 else 16, Color3.fromRGB(48, 34, 22))
+			pl.fieldDialogue.speech.Name = "FieldCompanionLine"
+			pl.fieldDialogue.speech.Size = UDim2.new(1, -4, 0, 44)
+			pl.fieldDialogue.speech.TextXAlignment = Enum.TextXAlignment.Left
+			pl.fieldDialogue.speech.TextYAlignment = Enum.TextYAlignment.Top
+			pl.fieldDialogue.speech.TextWrapped = true
+			pl.fieldDialogue.speech.ZIndex = 34
+			pl.fieldDialogue.show = function(name: string, text: string, portrait: any, tint: Color3?, kind: string?)
+				if finished or not pl.fieldDialogue.frame or not pl.fieldDialogue.frame.Parent then return end
+				pl.fieldDialogue.serial += 1
+				local serial = pl.fieldDialogue.serial
+				local hasPortrait = type(portrait) == "table" and portrait.id ~= nil
+				pl.fieldDialogue.portrait.Visible = hasPortrait
+				if hasPortrait then
+					pl.fieldDialogue.portrait.Image = "rbxassetid://" .. tostring(portrait.id)
+					pl.fieldDialogue.portrait.ImageRectOffset = portrait.offset or Vector2.zero
+					pl.fieldDialogue.portrait.ImageRectSize = portrait.size or Vector2.zero
+				end
+				pl.fieldDialogue.portrait.ImageColor3 = Color3.new(1, 1, 1)
+				pl.fieldDialogue.speaker.Text = name
+				pl.fieldDialogue.speaker.TextColor3 = tint or Color3.fromRGB(120, 76, 30)
+				pl.fieldDialogue.speech.Text = text
+				pl.fieldDialogue.speech.TextColor3 = Color3.fromRGB(48, 34, 22)
+				local textService = game:GetService("TextService")
+				local okText, bounds = pcall(function()
+					return textService:GetTextSize(text, pl.fieldDialogue.speech.TextSize, pl.fieldDialogue.speech.Font, Vector2.new(math.max(1, pl.fieldDialogue.bubbleWidth - 32), 1000))
+				end)
+				local textHeight = (if okText then bounds.Y else 44) + 4
+				pl.fieldDialogue.speech.Size = UDim2.new(1, -4, 0, textHeight)
+				pl.fieldDialogue.scroll.CanvasSize = UDim2.fromOffset(0, textHeight)
+				pl.fieldDialogue.scroll.ScrollingEnabled = textHeight > pl.fieldDialogue.scroll.AbsoluteSize.Y
+				pl.fieldDialogue.scroll.CanvasPosition = Vector2.zero
+				pl.fieldDialogue.frame:SetAttribute("FieldDialogueKind", kind or "companion")
+				pl.fieldDialogue.frame:SetAttribute("CompanionBubbleLine", text)
+				pl.fieldDialogue.frame.Visible = true
+				task.delay(5.8, function()
+					if pl.fieldDialogue.frame and pl.fieldDialogue.frame.Parent and pl.fieldDialogue.serial == serial then
+						pl.fieldDialogue.frame.Visible = false
+					end
+				end)
+			end
 		end
 		local acc = 0
 		table.insert(conns, RunService.Heartbeat:Connect(function(dt)
@@ -5744,8 +5835,8 @@ function FieldScene.start(opts)
 				return
 			end
 			local p0 = hrp0.Position
-			if dialogueFrame and os.clock() >= nextTalkAt then
-				local speaker = companionRows[talkRng:NextInteger(1, #companionRows)]
+			if pl.fieldDialogue.frame and os.clock() >= pl.fieldDialogue.nextAt then
+				local speaker = pl.fieldDialogue.rows[pl.fieldDialogue.rng:NextInteger(1, #pl.fieldDialogue.rows)]
 				local speakerId = if type(speaker) == "table" then tostring(speaker.id or "") else ""
 				local speakerName = if type(speaker) == "table" then tostring(speaker.name or "동료") else tostring(speaker)
 				local nearEnemy = false
@@ -5765,7 +5856,7 @@ function FieldScene.start(opts)
 						end
 					end
 				end
-				local kind = talkRng:NextInteger(1, 6)
+				local kind = pl.fieldDialogue.rng:NextInteger(1, 6)
 				local speech, category
 				if nearEnemy and kind <= 3 then
 					local battleLines = {
@@ -5774,7 +5865,7 @@ function FieldScene.start(opts)
 						"지금은 흩어지지 말고 서로의 뒤를 봐요.",
 						"주변을 살펴요. 다른 적이 끼어들 수 있어요.",
 					}
-					speech, category = battleLines[talkRng:NextInteger(1, #battleLines)], "전투 조언"
+					speech, category = battleLines[pl.fieldDialogue.rng:NextInteger(1, #battleLines)], "전투 조언"
 				elseif nearbyDiscovery and kind <= 4 then
 					local offset = nearbyDiscovery.Position - p0
 					local direction = if math.abs(offset.X) >= math.abs(offset.Z)
@@ -5784,9 +5875,9 @@ function FieldScene.start(opts)
 					speech = string.format("%s %s에 발견물의 흔적이 있어요. 지도를 확인해요.", direction, rangeText)
 					category = "발견물 힌트"
 				else
-					local lines = talkHistory[speakerId] and talkHistory[speakerId][1]
+					local lines = pl.fieldDialogue.history[speakerId] and pl.fieldDialogue.history[speakerId][1]
 					if lines and #lines > 0 and kind >= 3 then
-						speech, category = lines[talkRng:NextInteger(1, #lines)], "개인 이야기"
+						speech, category = lines[pl.fieldDialogue.rng:NextInteger(1, #lines)], "개인 이야기"
 					else
 							local feelings = {
 							"이곳의 공기는 항구와 전혀 다르네요. 조금 설레요.",
@@ -5795,26 +5886,19 @@ function FieldScene.start(opts)
 							"함께 걸으니 조금은 마음이 놓여요.",
 							"무사히 돌아가면 따뜻한 식사가 그립겠어요.",
 						}
-							speech, category = feelings[talkRng:NextInteger(1, #feelings)], "동료의 마음"
+							speech, category = feelings[pl.fieldDialogue.rng:NextInteger(1, #feelings)], "동료의 마음"
 					end
 				end
-				if speech == lastSpeech then
+				if speech == pl.fieldDialogue.lastLine then
 					speech = if nearbyDiscovery then "발견물이 남아 있어요. 금빛 지점을 따라가 봐요."
 						else "함께 탐험하니 새로운 이야기가 쌓이네요."
 				end
-				lastSpeech = speech
-				dialogueSerial += 1
-				local serial = dialogueSerial
-				speakerLabel.Text = speakerName .. " · " .. category
-				speechLabel.Text = speech
-				dialogueFrame:SetAttribute("FieldDialogueKind", category)
-				dialogueFrame.Visible = true
-				nextTalkAt = os.clock() + talkRng:NextNumber(12, 18)
-				task.delay(5.8, function()
-					if dialogueFrame and dialogueFrame.Parent and dialogueSerial == serial then
-						dialogueFrame.Visible = false
-					end
-				end)
+				pl.fieldDialogue.lastLine = speech
+				pl.fieldDialogue.serial += 1
+				local serial = pl.fieldDialogue.serial
+				local portrait = if type(speaker) == "table" and type(opts.allyPortraits) == "table" then opts.allyPortraits[speakerId] else nil
+				if pl.fieldDialogue.show then pl.fieldDialogue.show(speakerName .. " · " .. category, speech, portrait, nil, "ambient") end
+				pl.fieldDialogue.nextAt = os.clock() + pl.fieldDialogue.rng:NextNumber(12, 18)
 			end
 			local used = 0
 			local function place(worldPos: Vector3, color: Color3, size: number, clampEdge: boolean): boolean
@@ -12207,8 +12291,14 @@ function FieldScene.start(opts)
 			member.pulse.Scale = 1.08
 			member.pulseTween = game:GetService("TweenService"):Create(member.pulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Scale = 1})
 			member.pulseTween:Play()
-			showCombo(member.name .. " · " .. (if automatic then JobSkills.Skills[id].name else chain), true, tint)
-			if not automatic then pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10) end
+			local skillLabel = if automatic then JobSkills.Skills[id].name else chain
+			showCombo((if automatic then "패시브 발동 · " else "합동 필살 · ") .. member.name .. " · " .. skillLabel, true, tint)
+			if pl.fieldDialogue.show then
+				pl.fieldDialogue.show(member.name .. " · " .. skillLabel, dialogue, member.portrait, tint, if automatic then "passive" else "ultimate")
+			end
+			-- 패시브와 필살 연계 모두 같은 기존 VFX 원형 효과를 사용한다. 전투 수치에는 관여하지 않는다.
+			pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), if automatic then 9 else 12,
+				if visualMobile then 5 else (if automatic then 8 else 10))
 			return true
 		end
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
@@ -12279,7 +12369,7 @@ function FieldScene.start(opts)
 				ui.outline.Parent = status
 				ui.face = Instance.new("ImageLabel")
 				ui.face.Name = "FieldAllyPortrait"
-				ui.face.Size = UDim2.fromOffset(if visualMobile then 29 else 39, if visualMobile then 35 else 43)
+				ui.face.Size = UDim2.fromOffset(if visualMobile then 29 else 39, if visualMobile then 38 else 51)
 				ui.face.Position = UDim2.fromOffset(6, 5)
 				ui.face.BackgroundColor3 = Color3.fromRGB(56, 70, 82)
 				ui.face.BorderSizePixel = 0
@@ -12312,7 +12402,7 @@ function FieldScene.start(opts)
 				ui.statusText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.statusText.TextTruncate = Enum.TextTruncate.AtEnd
 				local role = if JobSkills.Categories[ui.role] then ui.role else JobSkills.categoryOf(ui.role)
-				local entry = { name = member.name, role = role, roleLabel = ui.role, nameText = ui.nameText, skills = JobSkills.Categories[role].skills, ready = {}, status = status, outline = ui.outline, statusText = ui.statusText, pulse = ui.pulse, visualUntil = 0 }
+				local entry = { id = member.id, name = member.name, role = role, roleLabel = ui.role, portrait = ui.portrait, nameText = ui.nameText, skills = JobSkills.Categories[role].skills, ready = {}, status = status, outline = ui.outline, statusText = ui.statusText, pulse = ui.pulse, visualUntil = 0 }
 				table.insert(support.members, entry)
 			end
 		end
