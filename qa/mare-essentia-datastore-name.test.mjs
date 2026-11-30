@@ -871,16 +871,17 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   const audioIds=read('ReplicatedStorage/Shared/AudioIds.luau');
   assert.ok(upload.includes("process.env.MARE_UNIVERSE_ID||'10775310508'"));
   assert.ok(upload.includes("if(universeId!=='10775310508')"));
-  assert.ok(upload.includes('if(rec.granted!==true||rec.grantedUniverseId!==universeId)'), '승인 여부와 대상 Universe가 모두 일치해야 기존 권한을 신뢰한다');
-  assert.ok(upload.includes('grant.successAssetIds.some(id=>String(id)===String(rec.assetId))'), '실제 요청한 음원 ID 승인 확인');
+  assert.ok(upload.includes('if(rec.granted!==true||rec.grantedUniverseId!==universeId)'));
+  assert.ok(upload.includes('grant.successAssetIds.some(id=>String(id)===String(rec.assetId))'));
   assert.ok(upload.includes('(!Array.isArray(grant.errors)||grant.errors.length===0)'), '부분 오류가 있는 승인 응답은 차단');
   assert.ok(upload.includes('String(grant.errors[0].assetId)===String(rec.assetId)'), '기존 권한도 동일 음원 ID에 한해 인정');
   assert.ok(upload.includes("if(!ok&&!already)throw Error('AUDIO_LIVE_UNIVERSE_GRANT_UNVERIFIED:"), '권한 검증 실패 차단');
+  assert.ok(upload.includes("if(lines.length!==meta.tracks.length)throw Error('AUDIO_LIVE_UNIVERSE_GRANTS_INCOMPLETE:"), '미승인 음원이 있으면 전체 등록 성공으로 처리하지 않는다');
+  assert.ok(upload.includes('AUDIO_REGISTRATION_DEFERRED_FREE_LIMIT_OR_PERMISSION'));
   assert.ok(upload.includes("grant.errors[0].code==='AlreadyHasAccess'"));
   assert.ok(upload.includes('rec.grantedUniverseId=universeId'));
   assert.ok(upload.includes('if(provenance&&!(rec.sha256===sha'));
   assert.ok(upload.includes('receipts[t.name]?.granted===true&&receipts[t.name]?.grantedUniverseId===universeId'), '실제 승인과 대상 Universe가 일치한 음원만 게임에 연결한다');
-  assert.ok(upload.includes("if(lines.length!==meta.tracks.length)throw Error('AUDIO_LIVE_UNIVERSE_GRANTS_INCOMPLETE:"), '미승인 음원이 있으면 전체 등록 성공으로 처리하지 않는다');
   assert.ok(Object.keys(receipts).length >= 100,'기존 오디오 100종 영수증 보존');
   for(const [name, receipt] of Object.entries(receipts)) {
     assert.equal(audioIds.includes(name+'="rbxassetid://'+receipt.assetId+'"'),true,'등록 음원 ID 원본 보존: '+name);
