@@ -87,7 +87,7 @@ jobs:
     timeout-minutes: 330
     env:
       MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true }}
-      MARE_ANIMAL_PREVIEW: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-animal-preview]')) || (github.event_name == 'workflow_dispatch' && inputs.animal_preview == true && inputs.studio_regrant != true) }}
+      MARE_ANIMAL_PREVIEW: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[mare-animal-preview]') || contains(github.event.head_commit.modified, 'tools/devloop/assets_wanted.py') || contains(github.event.head_commit.modified, '.github/workflows/owner-mare-essentia-assets.yml'))) || (github.event_name == 'workflow_dispatch' && inputs.animal_preview == true && inputs.studio_regrant != true) }}
     steps:
       - uses: actions/checkout@v4
         with:
