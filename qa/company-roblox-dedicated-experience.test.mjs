@@ -1191,9 +1191,12 @@ def row():
     return {'name':'goat','sourceSha256':'b'*64,'modelMembers':[{'sha256':member}], 'geometry':{}}
 def run(old):
     report={'candidates':[row()]}
-    prior={'animalSourcePractice':{'candidates':[old],'lastPreviewRun':{'runId':'123'}}}
+    history={'runId':'123','studioSourcePriority':{'missingAssetKeys':['Town/istanbul_landmark_base']},'sceneDatasetSources':{'istanbul_landmark_base':'NO_CC0_DATASET_MATCH'}}
+    prior={'animalSourcePractice':{'candidates':[old],'lastPreviewRun':history}}
     with patch.object(subprocess,'check_output',return_value=json.dumps(prior).encode()):
         render_animal_review_candidates(report,'')
+    assert report['lastPreviewRun']==history
+    assert 'studioSourcePriority' not in report and 'sceneDatasetSources' not in report
     return report['candidates'][0]
 old=row()
 old['sourcePreview']={'state':'RENDERED_AWAITING_VISUAL_REVIEW','sourceMemberSha256':member,'registrationApproved':False,'visualQualityApproved':False,'artifactDirectory':'old','frames':[{'name':'front.png','sha256':'c'*64}]}
