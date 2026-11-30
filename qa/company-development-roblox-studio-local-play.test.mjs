@@ -5183,14 +5183,14 @@ test('Studio isolates field observations and closed controllers before mandatory
   assert.equal(decide('AssistantCommand:30: MOTION_BLEND_DID_NOT_SETTLE | FIELD_QA_MOTION_CONTROLLER_CLOSED',broken,motion,steps[motion],true,false,true),false);
 });
 
-// [무중단 순환] 성공·실패와 독립적으로 기존 검사 9개를 재개한다.
+// [무중단 순환] 성공·실패와 독립적으로 기존 검사 17개를 재개한다.
 test('Studio watchdog rotates existing independent checks without treating prior failure as completion',()=>{
   const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
-  const rotation=workflow.slice(workflow.indexOf('case $((checked % 9))'),workflow.indexOf('echo "STUDIO_WATCHDOG_ROTATION_NEXT'));
+  const rotation=workflow.slice(workflow.indexOf('case $((checked % 17))'),workflow.indexOf('echo "STUDIO_WATCHDOG_ROTATION_NEXT'));
   const cases=[...rotation.matchAll(/^\s*(\d+)\) script=(\S+) ;;/gm)].map(m=>[Number(m[1]),m[2]]);
-  assert.equal(cases.length,9);
-  assert.deepEqual(cases.map(row=>row[0]),[0,1,2,3,4,5,6,7,8]);
-  assert.equal(new Set(cases.map(row=>row[1])).size,9);
+  assert.equal(cases.length,17);
+  assert.deepEqual(cases.map(row=>row[0]),Array.from({length:17},(_,i)=>i));
+  assert.equal(new Set(cases.map(row=>row[1])).size,17);
   for(const [,file] of cases)assert.ok(JSON.parse(fs.readFileSync(file,'utf8')).length>0,file);
   assert.ok(cases[0][1].endsWith('/mare-qa-click.json'));
   assert.ok(workflow.includes('head_sha=$head&per_page=100'));
@@ -5199,5 +5199,9 @@ test('Studio watchdog rotates existing independent checks without treating prior
   assert.ok(!workflow.includes('STUDIO_WATCHDOG_SKIP=SOURCE_ALREADY_CHECKED'));
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<workflow.indexOf('STUDIO_WATCHDOG_ROTATION_CURSOR'));
   assert.ok(workflow.includes('qa-log/STOP'));
+  assert.ok(workflow.includes('STUDIO_WATCHDOG_CURSOR_RESTORED'));
+  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_DISPATCHED_NEXT=$(((')>workflow.indexOf('gh workflow run devloop-studio.yml'));
+  assert.ok(workflow.includes('mare-essentia/docs/**'));
+  assert.ok(workflow.includes('GUIDE) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-nextstep-top.json'));
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT')<workflow.indexOf('gh workflow run devloop-studio.yml'));
 });
