@@ -11183,12 +11183,10 @@ function H.startField(s)
 	end
 	local allyPortraits = {}
 	for _, ally in allyNames do
-		local image = COMPANION_PORTRAIT[ally.id]
-		local id = image and AssetIds["Portraits/" .. image.atlas]
+		local id, offset, size = H.portraitFor({ key = "comp:" .. ally.id }, true)
 		if id then
-			local scale = sheetK(image.atlas)
-			allyPortraits[ally.id] = { id = id, offset = image.offset * scale,
-				size = (image.size or Vector2.new(256, 336)) * scale }
+			allyPortraits[ally.id] = { id = id, offset = offset or Vector2.zero,
+				size = size or Vector2.zero }
 		end
 	end
 	local usesMana = false
