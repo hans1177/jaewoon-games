@@ -279,3 +279,25 @@ test('mare story/event audio uses verified CC0 parents and decodable game-specif
   const ownerCount=manifest.tracks.filter(x=>x.source==='OWNER_ORIGINAL_COMPOSITION').length;
   assert.match(run.stdout,new RegExp('AUDIO_CC0_PREFLIGHT_OK '+(cc0Count+ownerCount)));
 });
+
+// 번호 발급만으로 사용권을 확정하지 않는다. 무료 한도 초과 시 다음 음원 발급을 중단한다.
+test('Roblox audio and model registration require exact grant evidence',()=>{
+ const mare=fs.readFileSync('tools/mare-audio-upload.mjs','utf8');
+ const forest=fs.readFileSync('tools/fantasy-opening-audio.mjs','utf8');
+ const model=fs.readFileSync('tools/baeksu-war-upload-meshes.mjs','utf8');
+ assert.ok(mare.includes('rec.granted!==true||rec.grantedUniverseId!==universeId'));
+ assert.ok(mare.includes('AUDIO_REGISTRATION_DEFERRED_FREE_LIMIT_OR_PERMISSION'));
+ assert.ok(mare.includes('ROBLOX_HTTP_(?:429|402|403)'));
+ assert.ok(forest.includes('String(receipt.universeId)!==universeId'));
+ assert.ok(model.includes('String(prior.universeId)===targetUniverse'));
+ for(const source of [forest,model]){
+  assert.ok(source.includes('grant.successAssetIds.some('));
+  assert.ok(source.includes("code==='AlreadyHasAccess'"));
+ }
+ const gate=forest.slice(forest.indexOf('  const granted=Array.isArray(grant.successAssetIds)'),forest.indexOf('  receipt.universeId=universeId;'));
+ const evaluate=new Function('grant','receipt',gate+'return true;');
+ assert.equal(evaluate({successAssetIds:[123]},{assetId:'123'}),true);
+ assert.equal(evaluate({errors:[{assetId:123,code:'AlreadyHasAccess'}]},{assetId:'123'}),true);
+ for(const grant of [{},{successAssetIds:[999]},{successAssetIds:[123],errors:[{assetId:123,code:'Denied'}]},{errors:[{assetId:999,code:'AlreadyHasAccess'}]}])assert.throws(()=>evaluate(grant,{assetId:'123'}),/OPENING_AUDIO_UNIVERSE_PERMISSION_REJECTED/);
+ for(const file of ['tools/mare-audio-upload.mjs','tools/fantasy-opening-audio.mjs','tools/baeksu-war-upload-meshes.mjs'])assert.equal(spawnSync(process.execPath,['--check',file],{encoding:'utf8'}).status,0);
+});
