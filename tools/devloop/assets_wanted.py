@@ -542,10 +542,10 @@ def read_gobkit_free(path, limit, scene=False):
     return data
 
 
-def gobkit_animal_sources(manifest, targets, scene=False):
+def gobkit_animal_sources(manifest, targets, scene=False, excluded_urls=()):
     if manifest.get("schemaVersion") != 2 or not isinstance(manifest.get("packs"), list):
         raise ValueError("PUBLISHER_MANIFEST_SCHEMA")
-    listed = set(manifest.get("glbs", []))
+    listed = set(manifest.get("glbs", [])) - set(excluded_urls)
     selected = {}
     pack_path = r"[A-Za-z0-9_-]+" if scene else r"(?:animal[A-Za-z0-9]*|birds[A-Za-z0-9]*)"
     target_names = {}
@@ -1231,11 +1231,30 @@ def animal_source_practice():
     if not missing and not scene_targets:
         report["publisherSearchState"] = "NO_MISSING_SOURCE_TARGETS"
         return report
+    held_urls = set()
+    for kind in ("Town", "Naval", "Terrain", "People", "Outfits", "Monsters", "Rig", "Motion", "Animals"):
+        directory = os.path.join(os.path.dirname(hold), kind)
+        if not os.path.isdir(directory) or os.path.islink(directory):
+            continue
+        for filename in sorted(os.listdir(directory)):
+            if not filename.endswith(".glb.license.json"):
+                continue
+            path = os.path.join(directory, filename)
+            if os.path.islink(path) or os.path.islink(path.removesuffix(".license.json")):
+                continue
+            try:
+                proof = read_json(path)
+                if (proof.get("sourceAcquisition") == "PUBLISHER_FREE_CATALOG_HELD_ONLY"
+                        and os.path.isfile(path.removesuffix(".license.json"))):
+                    held_urls.add(proof["source"])
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+    held_urls.update(row.get("source") for row in registry.values() if isinstance(row, dict))
     try:
         manifest_bytes = read_gobkit_free("/api/free", 4_000_000)
         manifest = json.loads(manifest_bytes)
-        catalog = gobkit_animal_sources(manifest, missing)
-        scene_catalog = gobkit_animal_sources(manifest, scene_targets, scene=True)
+        catalog = gobkit_animal_sources(manifest, missing, excluded_urls=held_urls)
+        scene_catalog = gobkit_animal_sources(manifest, scene_targets, scene=True, excluded_urls=held_urls)
     except (OSError,ValueError,TypeError,KeyError,AttributeError) as error:
         report["publisherSearchState"] = "PUBLISHER_CATALOG_RETRY"
         print("MARE_ANIMAL_PUBLISHER_CATALOG_RETRY")
@@ -1302,25 +1321,6 @@ def animal_source_practice():
             role_targets[key] = sorted(set(component_targets[match.group(1)]))
             component_roles.add(key)
     role_catalog = gobkit_animal_sources(manifest, role_targets, scene=True)
-    held_urls = set()
-    for kind in ("Town", "Naval", "Terrain", "People", "Outfits", "Monsters", "Rig", "Motion", "Animals"):
-        directory = os.path.join(os.path.dirname(hold), kind)
-        if not os.path.isdir(directory) or os.path.islink(directory):
-            continue
-        for filename in sorted(os.listdir(directory)):
-            if not filename.endswith(".glb.license.json"):
-                continue
-            path = os.path.join(directory, filename)
-            if os.path.islink(path) or os.path.islink(path.removesuffix(".license.json")):
-                continue
-            try:
-                proof = read_json(path)
-                if (proof.get("sourceAcquisition") == "PUBLISHER_FREE_CATALOG_HELD_ONLY"
-                        and os.path.isfile(path.removesuffix(".license.json"))):
-                    held_urls.add(proof["source"])
-            except (OSError, ValueError, KeyError, TypeError):
-                continue
-    held_urls.update(row.get("source") for row in registry.values() if isinstance(row, dict))
     chosen_urls = {entry["url"] for entry in scene_catalog.values()} | {entry["url"] for entry in catalog.values()}
     role_candidates = 0
     for role, entry in sorted(role_catalog.items()):
@@ -1400,7 +1400,19 @@ def animal_source_practice():
         else:
             selected_fields.add(field)
             primary.append((scene, name))
-    picks = (primary + extra)[:remaining]
+    # 같은 제작자 원본으로 다운로드 한도를 중복 소비하지 않는다.
+    picks = []
+    selected_urls = set(held_urls)
+    if remaining <= 0:
+        return report
+    for scene, name in primary + extra:
+        url = (scene_catalog if scene else catalog)[name]["url"]
+        if url in selected_urls:
+            continue
+        selected_urls.add(url)
+        picks.append((scene, name))
+        if len(picks) >= remaining:
+            break
     if not picks:
         return report
     # 내려받기만 병렬로 실행하고 파일·증빙·중복 검사 상태는 아래 한 곳에서 갱신한다.
