@@ -75,7 +75,7 @@ jobs:
           # Git 객체, 러너 인증정보, 게임 저장은 로컬에 유지한다.
           $motionOnly = $env:MOTION_CHECKOUT -eq 'true'
           if ($motionOnly) {
-            $paths = @('/*','!/*/','/.github/','/company-learning/','/tools/','/assets/roblox/common-motion-v1/','/roblox-games/mare-essentia/default.project.json','/roblox-games/mare-essentia/src/')
+            $paths = @('/*','!/*/','/.github/','/company-learning/','/tools/','/assets/*.js','/assets/*.mjs','/assets/*.json','/assets/roblox/common-motion-v1/','/roblox-games/mare-essentia/default.project.json','/roblox-games/mare-essentia/src/')
             $n = [IO.DriveInfo]::new('N:\')
             $personal = Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))
             if (-not $n.IsReady -or -not (Test-Path -LiteralPath $personal -PathType Container) -or $n.AvailableFreeSpace -lt 2GB) { throw 'STUDIO_MOTION_MYBOX_UNAVAILABLE' }
@@ -83,8 +83,9 @@ jobs:
             Write-Host 'STUDIO_CHECKOUT_SCOPE=COMMON_MOTION_MINIMAL'
           } else {
             # 실기에는 사용하지 않는 다른 게임 원본 및 교체 검수 대기 그림만 로컬 수신에서 제외한다.
+            # 카드 원화는 등록 AssetIds로 실기에서 로드한다. 로컬 그림/전송 원본만 제외하고 JSON·문서·등록 모델을 유지한다.
             # Git 원본, 승인 게임 자산, 공용 모션·네이티브 모델, 원본 목록과 라이선스는 그대로 보존한다.
-            $paths = @('/*','!/*/','/.github/','/assets/','/company-learning/','/qa/','/tools/','/roblox-games/mare-essentia/','!/assets/external/simple-rpg/**/*.zip','!/assets/external/simple-rpg/**/*.7z','!/assets/external/simple-rpg/','!/assets/roblox/actors/sources/','!/assets/roblox/world-ghosts/','!/assets/roblox/midnight-manor/','!/roblox-games/mare-essentia/assets/inbox-hold/')
+            $paths = @('/*','!/*/','/.github/','/assets/','/company-learning/','/qa/','/tools/','/roblox-games/mare-essentia/','!/assets/external/simple-rpg/**/*.zip','!/assets/external/simple-rpg/**/*.7z','!/assets/external/simple-rpg/','!/assets/roblox/actors/sources/','!/assets/roblox/world-ghosts/','!/assets/roblox/midnight-manor/','!/roblox-games/mare-essentia/assets/inbox-hold/','!/roblox-games/mare-essentia/assets/cardart/**/*.png','!/roblox-games/mare-essentia/assets/cardart/**/*.jpg','!/roblox-games/mare-essentia/assets/cardart/**/*.jpeg','!/roblox-games/mare-essentia/assets/cardart/**/*.webp','!/roblox-games/mare-essentia/assets/cardart/**/*.svg','!/roblox-games/mare-essentia/assets/cardart/**/*.b64')
             Write-Host 'STUDIO_CHECKOUT_SCOPE=EXISTING_GAME'
           }
           (@('paths<<STUDIO_SPARSE_END') + $paths + @('STUDIO_SPARSE_END')) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
@@ -283,6 +284,9 @@ jobs:
             try {
               & node tools/company-shared-context.mjs
               if ($LASTEXITCODE -ne 0) { throw 'STUDIO_MOTION_EXPORT_CONTEXT_INVALID' }
+              # 실제 실행기의 전체 정적 의존성 로딩을 Studio 시작 전에 확인한다.
+              & node --input-type=module -e "await import('./tools/company-development-roblox-studio-local-play.mjs'); console.log('STUDIO_MOTION_IMPORT_GRAPH=PASS')"
+              if ($LASTEXITCODE -ne 0) { throw 'STUDIO_MOTION_IMPORT_GRAPH_INCOMPLETE' }
             } finally { Pop-Location }
             $generated = Join-Path $env:RUNNER_TEMP 'common-motion-export.json'
             ConvertTo-Json -InputObject @(@{type='motion_export';atomId=$atom}) -Compress | Set-Content -LiteralPath $generated -Encoding ASCII
