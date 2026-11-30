@@ -5639,6 +5639,19 @@ do
 	check("돛: 재접속 기함·선단 복원", loaded.ship.sailDesign.layers[1].pattern == "anchor" and loaded.fleet[1].sailDesign.layers[1].rotation == 15)
 	check("돛: 서버 화면 동기화", S.View.build(loaded,ctx).ship.sailDesign.layers[1].color == "navy")
 	check("돛: 기함 교체 시 문장 보존", act(loaded,"SetFlagship",{index=1}) == true and loaded.ship.id == "dhow" and loaded.ship.sailDesign.layers[1].pattern == "anchor" and loaded.fleet[1].sailDesign.layers[1].pattern == "anchor")
+	local oldKey = D.Ships.sailDesignKey(design)
+	local allDesign = D.Ships.sanitizeSailDesign(design)
+	allDesign.layers[1].target = "all"
+	check("돛: 이전 전체 문양 키 보존", D.Ships.sailDesignKey(allDesign) == oldKey)
+	local grouped = {base="cream",layers={{pattern="cross",color="navy",x=50,y=50,size=35,rotation=0,target="sail2"},{pattern="diamond",color="gold",x=50,y=50,size=25,rotation=0}}}
+	check("돛: 재질 대상 문장 저장", act(st,"SetSailDesign",{shipId="caravel",design=grouped,all=true}) == true)
+	local groupLoaded = S.State.sanitize(S.State.serialize(st))
+	check("돛: 재질별 문장 저장·복원", groupLoaded.ship.sailDesign.layers[1].target == "sail2" and groupLoaded.fleet[1].sailDesign.layers[1].target == "sail2" and groupLoaded.ship.sailDesign.layers[2].target == nil)
+	local changedTarget = D.Ships.sanitizeSailDesign(grouped)
+	changedTarget.layers[1].target = "sail"
+	check("돛: 재질 변경 캐시 키 갱신", D.Ships.sailDesignKey(grouped) ~= D.Ships.sailDesignKey(changedTarget))
+	changedTarget.layers[1].target = "arbitrary-mesh"
+	check("돛: 임의 메시 대상 거부", D.Ships.sanitizeSailDesign(changedTarget) == nil)
 	check("돛: 초기화", act(st,"SetSailDesign",{shipId="caravel",design={base="original",layers={}}}) == true and #st.ship.sailDesign.layers == 0)
 	local blocked
 	for id, p in D.Ports.Ports do if not p.shipyard then blocked = id; break end end
