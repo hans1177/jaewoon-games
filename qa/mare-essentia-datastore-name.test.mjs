@@ -4283,7 +4283,7 @@ test('대항해시대 4차 하천·절벽·수관 CC0 등록 및 지형 시차 �
 test('Mare naval weather and distant merchants preserve cadence and restore the scene',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const env=naval.slice(naval.indexOf('local envConnection'),naval.indexOf('-- [후미 흰 포말]'));
-  for(const token of ['if tickSum < (if MOBILE_VFX then 0.20 else 0.10) then return end','elapsed += tickSum','tickSum = 0','local driftTime, bobTime = elapsed * 0.055, elapsed * 1.2','math.sin(driftTime + merchant.speed) * 50','math.sin(bobTime + merchant.speed) * 0.27','if merchant.model:GetPivot() ~= pivot then merchant.model:PivotTo(pivot) end','0.035 + math.sin(elapsed * (if mode == "storm" then 1.5 else 0.6)) * 0.012','if sea.Color ~= waterColor then sea.Color = waterColor end','local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994','local brightness = -0.12 + 0.145 * daylightMix + (if flash then 0.23 else 0)','if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end','for _, anchor in oceanNodes do anchor:Destroy() end','for _, anchor in weatherNodes do anchor:Destroy() end','lighting.ClockTime, lighting.FogColor = savedLighting.clock, savedLighting.fogColor','bloom:Destroy()','sunRays:Destroy()','colorGrade:Destroy()']) assert.ok(env.includes(token),token);
+  for(const token of ['if tickSum < (if MOBILE_VFX then 0.20 else 0.10) then return end','elapsed += tickSum','tickSum = 0','local driftTime, bobTime = elapsed * 0.055, elapsed * 1.2','math.sin(driftTime + merchant.speed) * 50','math.sin(bobTime + merchant.speed) * 0.27','if merchant.model:GetPivot() ~= pivot then merchant.model:PivotTo(pivot) end','0.035 + math.sin(elapsed * (if mode == "storm" then 1.5 else 0.6)) * 0.012','if sea.Color ~= waterColor then sea.Color = waterColor end','local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994','local brightness = 0.035 - 0.010 * daylightMix + (if flash then 0.18 else 0)','if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end','for _, anchor in oceanNodes do anchor:Destroy() end','for _, anchor in weatherNodes do anchor:Destroy() end','lighting.ClockTime, lighting.FogColor = savedLighting.clock, savedLighting.fogColor','bloom:Destroy()','sunRays:Destroy()','colorGrade:Destroy()']) assert.ok(env.includes(token),token);
   assert.equal(env.split('envConnection:Disconnect()').length-1,2);
 });
 
@@ -4740,7 +4740,10 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.match(naval,/local tideColor = coast\.water:Lerp\(Color3\.fromRGB\(17, 37, 54\), 0\.12 \+ \(1 - daylight\) \* 0\.24\)/);
  assert.match(naval,/if oceanTerrain\.WaterColor ~= tideColor then oceanTerrain\.WaterColor = tideColor end/);
  assert.match(naval,/daylightMix = daylight/);
- assert.match(naval,/local brightness = -0\.12 \+ 0\.145 \* daylightMix \+ \(if flash then 0\.23 else 0\)/);
+ assert.match(naval,/local brightness = 0\.035 - 0\.010 \* daylightMix \+ \(if flash then 0\.18 else 0\)/);
+ assert.match(naval,/colorGrade\.Brightness = if phase == "night" then 0\.035/);
+ assert.match(naval,/if mode ~= "storm" then colorGrade\.Brightness = 0\.035 - 0\.010 \* daylight end/);
+ assert.match(naval,/lighting\.Ambient, lighting\.ExposureCompensation = savedLighting\.indoorAmbient, savedLighting\.exposure/);
  assert.match(naval,/oceanTerrain\.WaterColor = oldWater\.color/);
  assert.match(naval,/lighting\.ClockTime, lighting\.FogColor = savedLighting\.clock, savedLighting\.fogColor/);
 });
@@ -5633,4 +5636,15 @@ test('의뢰 보상은 실제 수치 우선과 고정 확인 버튼을 유지한
  for(const key of ['discovery','card','permit']) assert.ok(reward.includes('d.receipt.'+key));
  assert.ok(reward.includes('if epic and not reduced then'));
  for(const h of [320,360,384,480,600,800]) assert.ok(Math.min(560,h*0.88)-70>=210);
+});
+
+test('야간 해전 노출 원복과 구매 호위함의 실제 지원 포격 연결',()=>{
+  const root='roblox-games/mare-essentia/src/';
+  const naval=readText(root+'ReplicatedStorage/Shared/NavalBattle.luau');
+  const battle=readText(root+'ServerScriptService/Services/Battle.luau');
+  const boss=readText(root+'ServerScriptService/Services/Boss.luau');
+  for(const token of ['savedLighting.indoorAmbient, savedLighting.exposure','NavalNightIdentification','NavalNightDeckLight','NavalPurchasedEscort','NavalAlliedHits','base *= 1 - allyGuns / math.max(1, opts.sim.me.cannons)','and not RT then']) assert.ok(naval.includes(token),token);
+  assert.ok(battle.includes('math.floor(escortCount * escortDef.cannons * 0.6)'));
+  assert.ok(battle.includes('def.cannons + S.State.fleetCannons(state) + escortCannons'));
+  for(const source of [battle,boss]) assert.ok(source.includes('escortCount = f.escortCount'));
 });
