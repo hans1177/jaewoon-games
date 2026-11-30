@@ -871,7 +871,9 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   const audioIds=read('ReplicatedStorage/Shared/AudioIds.luau');
   assert.ok(upload.includes("process.env.MARE_UNIVERSE_ID||'10775310508'"));
   assert.ok(upload.includes("if(universeId!=='10775310508')"));
-  assert.ok(upload.includes('if(rec.grantedUniverseId!==universeId)'));
+  assert.ok(upload.includes('if(rec.granted!==true||rec.grantedUniverseId!==universeId)'));
+  assert.ok(upload.includes('grant.successAssetIds.some(id=>String(id)===String(rec.assetId))'));
+  assert.ok(upload.includes('AUDIO_REGISTRATION_DEFERRED_FREE_LIMIT_OR_PERMISSION'));
   assert.ok(upload.includes("grant.errors[0].code==='AlreadyHasAccess'"));
   assert.ok(upload.includes('rec.grantedUniverseId=universeId'));
   assert.ok(upload.includes('if(provenance&&!(rec.sha256===sha'));
