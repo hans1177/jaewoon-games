@@ -3019,7 +3019,9 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           [/^-- \[확장 05\]/,/^FIELD_EXT_TOUCH_BUTTON_(?:MISSING|DISABLED|TOO_SMALL|CLIPPED)$/],
           [/^-- \[확장 06\]/,/^FIELD_EXT_HITBOX_(?:BUTTON_MISSING|NOT_AT_BUTTON)$/],
           [/^-- \[확장 07\]/,/^FIELD_EXT_(?:CARD_GAIN_BLOCKING|CARD_GAIN_ACTIVE_BUTTON|NOTICE_DISABLED_COMBAT)$/],
-          [/^-- \[확장 08\]/,/^FIELD_EXT_RENDER_OBSERVATION_MISSING$/]
+          [/^-- \[확장 08\]/,/^FIELD_EXT_RENDER_OBSERVATION_MISSING$/],
+          [/^-- \[지상전투 독립 관측\]/,/^(?:MOTION_(?:ENEMY_ROLE_MISSING|ROLE_ACTOR_MISSING|BOSS_ACTOR_MISSING|UNEXPECTED_ENEMY_ROLE|ENEMY_ROLE_VARIETY_FAIL|MONSTER_JOINTS_STATIC)|R15_ENEMY_(?:BODY_MISSING|MOTION_STYLE_MISSING|PERSONALITY_MISSING|SILHOUETTES_IDENTICAL)|FIELD_(?:MOB_STYLE_MISSING|MOB_STYLES_NOT_VARIANT|COMPANION_COMBAT_MODEL_PRESENT|PARTY_(?:ID_MISSING|ID_DUPLICATED|COMBAT_ENABLED|PORTRAIT_MISSING|NAME_MISSING|ROLE_MISSING|UI_INVALID|COMBAT_STATS_PRESENT|OVER_CAPACITY)|HARBOR_COMPANION_TELEPORTED))$/],
+          [/^-- \[지상전투 지형 조사 독립 검사\]/,/^FIELD_SURVEY_(?:ATTACHMENT_MISSING|KEY_CONFLICT|REACH_BLOCKED|PROMPTS_MISSING)$/]
         ];
         const independentRuntime=Boolean(mareScript&&st.type==='luau'&&(st.ctx||'Client')==='Client'
           &&assertionMarker&&observationRules.some(([header,marker])=>header.test(st.code||'')&&marker.test(assertionMarker))
@@ -3057,15 +3059,24 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(
             motionCode.replaceAll('scene:SetAttribute("R15MotionShowcase",true)','').replaceAll('scene:SetAttribute("R15MotionState","walk")','')));
         const recoverableMotion=recoverableGait||recoverableWork;
+        // [전투 관절] 임시 제어기가 닫힌 것이 증명되면 지형 조사와 필수 낙사 검사를 계속한다.
+        const fieldControllerReleased=Boolean(mareScript&&st.type==='luau'&&(st.ctx||'Client')==='Client'
+          &&/^-- \[지상전투 관절 독립 검사\]/.test(motionCode)
+          &&motionCode.includes('fm.ctl.Destroy(true)')&&motionCode.includes('enemyMotion.ctl.Destroy(true)')
+          &&motionCode.includes('"'+assertionMarker)
+          &&((/^MOTION_(?:ROLE_RIG_INCOMPLETE|ROLE_ARMS_MISSING|BLEND_ON_STOP_MISSING|BLEND_DID_NOT_SETTLE)$/.test(assertionMarker)&&failureText.includes('FIELD_QA_MOTION_CONTROLLER_CLOSED'))||assertionMarker==='MOTION_ENEMY_POSES_IDENTICAL')
+          &&nextCapture?.type==='luau'&&/^-- \[지상전투 지형 조사 독립 검사\]/.test(nextCapture.code||'')
+          &&/^-- \[지상전투 필수 낙사 복구\]/.test(steps[n+2]?.code||'')
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText));
         let collectAndContinue=Boolean(started&&!motionExport&&((menuObservation
-          &&nextCapture?.type==='capture'&&independentMenuReset)||independentRuntime||recoverableMotion));
+          &&nextCapture?.type==='capture'&&independentMenuReset)||independentRuntime||recoverableMotion||fieldControllerReleased));
         const failureRecord={step:n,type:st.type,context:st.ctx||st.context||null,
           signature:assertionMarker||'UNCLASSIFIED_STEP_FAILURE',detail:failureText.slice(-520),
           nextScreenshot:nextCapture?.type==='capture'?nextCapture.name||'cap'+(n+1):null,
-          continuation:collectAndContinue?(recoverableMotion?'MOTION_PROBE_RECOVERY_PENDING':independentRuntime?'INDEPENDENT_RUNTIME_OBSERVATION':'INDEPENDENT_MENU_RESET'):'ABORT_REQUIRED'};
+          continuation:collectAndContinue?(recoverableMotion?'MOTION_PROBE_RECOVERY_PENDING':fieldControllerReleased?'INDEPENDENT_FIELD_CONTROLLER_RELEASED':independentRuntime?'INDEPENDENT_RUNTIME_OBSERVATION':'INDEPENDENT_MENU_RESET'):'ABORT_REQUIRED'};
         report.stepFailures.push(failureRecord);
         // [오류 순간 화면] 다음 조작 전에 실제 화면을 촬영한다. 계획된 촬영 수는 변경하지 않는다.
-        if(collectAndContinue&&(independentRuntime||recoverableMotion)){
+        if(collectAndContinue&&(independentRuntime||recoverableMotion||fieldControllerReleased)){
           const name='failure_step_'+n;
           const captureTimeout=client.timeoutMs;
           client.timeoutMs=Math.min(captureTimeout,5000);
@@ -3076,6 +3087,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
             const images=collectImages(response,[],outDir,name);
             if(!images.length)throw new Error('STUDIO_SCREEN_CAPTURE_EMPTY:'+name);
             failureRecord.failureScreenshot=name;
+            if(fieldControllerReleased)failureRecord.screenshotPhase='AFTER_CONTROLLER_CLEANUP';
             failureRecord.screenshotFiles=images.map(image=>path.basename(image.path));
             report.log.push({step:n,capture:name,files:images.length,failureEvidence:true});
           }catch(captureError){
@@ -3579,7 +3591,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     failureGroups.set(key,group);
   }
   report.compositeErrors={groups:[...failureGroups.values()],failedSteps:report.stepFailures.length,
-    continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET'||row.continuation==='INDEPENDENT_RUNTIME_OBSERVATION'||row.continuation==='INDEPENDENT_MOTION_RECOVERED').length,
+    continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET'||row.continuation==='INDEPENDENT_RUNTIME_OBSERVATION'||row.continuation==='INDEPENDENT_MOTION_RECOVERED'||row.continuation==='INDEPENDENT_FIELD_CONTROLLER_RELEASED').length,
     remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps),
     consoleErrors:report.consoleCapture.errors||[],otherErrors:report.errors.filter(value=>!/^step\d+:/.test(value))};
   console.log('STUDIO_SCRIPT_COMPOSITE_ERRORS='+JSON.stringify({failedSteps:report.compositeErrors.failedSteps,
