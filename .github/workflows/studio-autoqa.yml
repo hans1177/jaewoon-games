@@ -3,7 +3,7 @@
 # [배포 이벤트] 실행 이름(run-name)은 커밋별로 변하므로 변경되지 않는 워크플로 경로(path)로 판별한다.
 # [개발 우선] 게임 소스 변경은 영향받은 실제 장면을 Studio에서 플레이·촬영한다.
 # [전체 회귀] 게시 완료·수동 요청은 기존 정밀 QA를 유지하며 정식 배포 검증을 생략하지 않는다.
-# [10분 감시] 미실행 소스 및 최초 실행 환경 실패만 복구하며 코드 실패는 반복하지 않는다.
+# [10분 감시] 실행 환경 복구 후 독립 검사 순환을 유지한다. 실패 증거와 배포 판정은 보존한다.
 # 결과 사진·리포트는 브랜치 <game>-studio-frames 에 올라가고, 클라우드 바이브가 읽고 고친다.
 name: Studio Auto QA
 on:
@@ -32,7 +32,7 @@ on:
       - 'roblox-games/mare-essentia/assets-registered.json'
       - 'roblox-games/mare-essentia/assets-wanted.json'
       - 'roblox-games/mare-essentia/assets-wanted.seed.json'
-  # [정기 감시] 매 10분 최신 소스의 실검사 여부만 확인한다. 반복 순환 대신 개발 실행기를 비워 둔다.
+  # [정기 감시] 매 10분 실행기가 비어 있으면 최신 소스의 독립 검사 순환을 이어간다.
   # 기존 push·게시 완료·수동 실행은 그대로 유지한다.
   schedule:
     - cron: '*/10 * * * *'
@@ -133,14 +133,13 @@ jobs:
               echo "STUDIO_WATCHDOG_INFRA_RETRY=$retry_run:$head"
               exit 0
             fi
-            # [중복 실검사 제거] 게임 코드 실패는 원인 수정 뒤 새 소스로 검증하고, 성공 증거는 재사용한다.
-            checked=$(printf '%s' "$runs" | jq --arg head "$head" --arg game "$game" '[.workflow_runs[] |
-              select(.head_sha == $head) |
-              select((.display_title // "") | contains(" · " + $game + " ·"))] | length')
-            if [ "$checked" -ge 1 ]; then
-              echo "STUDIO_WATCHDOG_SKIP=SOURCE_ALREADY_CHECKED:$head:$checked"
-              exit 0
-            fi
+            # [무중단 순환] 완료 회차 수를 기존 GitHub 실행 기록에서 복원한다.
+            # 성공·실패 모두 다음 독립 검사로 이동한다. 전체 페이지를 읽어 100건 이후에도 계속한다.
+            checked=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs?head_sha=$head&per_page=100" \
+              --jq '.workflow_runs[] | select(.status == "completed" and .head_branch == "main" and .event == "workflow_dispatch") | .display_title' |
+              awk -v title="Devloop Studio Capture · $game · $head" '$0 == title {n++} END {print n+0}')
+            if ! [[ "$checked" =~ ^[0-9]+$ ]]; then echo 'STUDIO_WATCHDOG_HISTORY_INVALID'; exit 1; fi
+            echo "STUDIO_WATCHDOG_ROTATION_CURSOR=$head:$checked"
           elif [ "$pending" -ge 1 ]; then
             echo "studio already queued/running for $game on $head, skip duplicate"
             exit 0
@@ -231,7 +230,24 @@ jobs:
             fi
             echo "STUDIO_PUSH_DEVELOPMENT_SCOPE=$scope"
           elif [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            echo "STUDIO_WATCHDOG_RECOVERY=SOURCE_NOT_YET_CHECKED:$head"
+            # [독립 검사] 기존 스크립트를 새 세션에서 실행한다. 앞 회차의 상태를 신뢰하지 않는다.
+            case $((checked % 9)) in
+              0) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json ;;
+              1) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json ;;
+              2) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json ;;
+              3) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-houses-check.json ;;
+              4) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json ;;
+              5) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-menus.json ;;
+              6) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-motionlab.json ;;
+              7) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json ;;
+              8) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-startports.json ;;
+            esac
+            echo "STUDIO_WATCHDOG_ROTATION_NEXT=$head:$checked:$script"
+            current_head=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
+            if [ "$current_head" != "$head" ]; then
+              echo "STUDIO_WATCHDOG_SKIP=MAIN_CHANGED"
+              exit 0
+            fi
           else
             echo "STUDIO_RELEASE_REGRESSION=FULL"
           fi
