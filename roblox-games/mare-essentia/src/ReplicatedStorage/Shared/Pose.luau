@@ -1505,6 +1505,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local missing = {}
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
+		local baseSlot = cultureSlots[assetName] or assetName
 		local propGroup, propName = string.match(assetName, "^(Relics)/(.+)$")
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
 		local jobProp = propGroup ~= nil
@@ -1525,7 +1526,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- [입체 복식 거리 제어] 근접 시 추가 메시를 장착하고 멀어지면 보이는 부품만 숨긴다.
 		-- 이미 생성된 원본은 재복제하지 않으므로 LOD 왕복 시 메시/메모리가 중복되지 않는다.
 		if string.sub(assetName, 1, 7) == "outfit_" then
-			local baseSlot = cultureSlots[assetName] or assetName
 			local allowed = ((detailAllowed or cultureSlots[assetName] ~= nil) and (not mobileEssentials or mobileEssentials[baseSlot] == true))
 				or (bossSpecs ~= nil and type(year) == "number" and year >= 1500 and year < 1800)
 			if allowed and not detailOrder[assetName] then
@@ -1659,9 +1659,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if ext.X < 0.01 or ext.Y < 0.01 or ext.Z < 0.01 then error("empty mesh") end
 			-- [소매·장화 실물 맞춤] 흰 띠처럼 과대 출력되던 커프/장화의 R15 관절 대비 높이를 줄인다.
 			-- 기존 메시·관절·피부/복장 색상과 직업별 착용 슬롯은 그대로 사용한다.
-			local belt = npcOutfit and assetName == "outfit_belt"
-			local cuff = npcOutfit and assetName == "outfit_cuff"
-			local boot = npcOutfit and assetName == "outfit_boot"
+			local belt = npcOutfit and baseSlot == "outfit_belt"
+			local cuff = npcOutfit and baseSlot == "outfit_cuff"
+			local boot = npcOutfit and baseSlot == "outfit_boot"
 			local beard = npcOutfit and assetName == "hair_beard"
 			-- [수염 전용 크기] 얼굴용 실물 수염을 머리카락 크기(가로 114%, 높이 125%)로 늘리지 않는다.
 			-- 다른 헤어·소매·장화·모자는 원래 비율을 유지한다.

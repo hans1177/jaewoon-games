@@ -772,6 +772,36 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         print("MARE_MOTION_SOURCE_COVERAGE", json.dumps(progress["motionImplementation"]["states"], sort_keys=True))
     # 문화권별 원본 부족과 이미 보유한 원본/등록의 복구를 분리한다.
     # 실제 Studio 장착이나 외형 승인은 이 장부가 대신하지 않는다.
+    # 실제 해시가 일치하는 공용 부품만 가공 후보로 제안한다.
+    # 원본은 보존하고 지역 복식 완성/등록으로 집계하지 않는다.
+    resident_reuse = {}
+    reusable = ("vest", "coat", "apron", "guard", "belt", "boot", "cuff", "sash", "stole")
+    for name in ["outfit_" + slot for slot in reusable] + ["hair_low_bun"]:
+        key = "People/" + name
+        if not registered(name, "People"):
+            continue
+        record = registry[key]
+        original = os.path.join(root, "assets", "people", name + ".glb")
+        proof_path = original + ".license.json"
+        try:
+            if any(os.path.islink(p) or not os.path.isfile(p) for p in (original, proof_path)):
+                continue
+            if not 20 <= os.path.getsize(original) <= 20_000_000:
+                continue
+            proof = read_json(proof_path)
+            with open(original, "rb") as handle:
+                data = handle.read()
+            digest = hashlib.sha256(data).hexdigest()
+            if (data[:4] != b"glTF" or struct.unpack_from("<II", data, 4) != (2, len(data))
+                    or proof.get("license") != "CC0-1.0" or not proof.get("author")
+                    or not proof.get("source") or record.get("license") != "CC0-1.0"
+                    or proof.get("sourceSha256") != digest or record.get("sourceSha256") != digest):
+                continue
+            resident_reuse[name] = {"sourceAssetKey": key, "sourceSha256": digest,
+                                    "sourcePath": "assets/people/" + name + ".glb"}
+        except (OSError, ValueError, TypeError, AttributeError, struct.error):
+            continue
+    western_reuse = {"brick", "britain", "france", "iberia", "italy", "med", "nordic", "stone"}
     resident_rows = []
     for culture, assets in resident_assets.items():
         items = []
@@ -790,7 +820,23 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                 state = "MISSING_ORIGINAL"
             if state != "MISSING_ORIGINAL":
                 outstanding.pop(asset, None)
-            items.append({"assetKey": key, "state": state})
+            item = {"assetKey": key, "state": state}
+            if state == "MISSING_ORIGINAL":
+                base = None
+                if culture in western_reuse and asset.startswith("outfit_" + culture + "_"):
+                    slot = asset.removeprefix("outfit_" + culture + "_").removesuffix("_male").removesuffix("_female")
+                    base = "outfit_" + slot
+                elif culture in {"korea", "china", "japan"} and asset == "hair_" + culture + "_female":
+                    base = "hair_low_bun"
+                if base in resident_reuse:
+                    item["refinementCandidate"] = {
+                        **resident_reuse[base],
+                        "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+                        "requiredChecks": ["HISTORICAL_SHAPE", "BODY_PART_FIT", "JOINT_CLEARANCE",
+                                           "FULL_COLOR_MATERIAL", "MOBILE_BUDGET", "NATIVE_VISUAL"],
+                        "sourcePreserved": True, "automaticBindingAllowed": False,
+                    }
+            items.append(item)
         resident_rows.append({"culture": culture, "assets": items})
     if progress is not None:
         resident_states = [item["state"] for row in resident_rows for item in row["assets"]]
@@ -802,6 +848,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             "registrationOrRightsRepair": resident_states.count("REGISTRATION_OR_RIGHTS_REPAIR"),
             "sourcePresentReviewRequired": resident_states.count("SOURCE_PRESENT_REVIEW_REQUIRED"),
             "missingOriginal": resident_states.count("MISSING_ORIGINAL"),
+            "refinementCandidateCount": sum("refinementCandidate" in item for row in resident_rows for item in row["assets"]),
             "priorityMissingKeys": ["People/" + asset for asset in dict.fromkeys(resident_priority)
                                     if asset in missing_residents],
             "nativeRuntimeVerified": False, "visualQualityApproved": False, "cultures": resident_rows,
