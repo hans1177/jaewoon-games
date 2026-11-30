@@ -56,6 +56,22 @@ return function(D, S)
 		return true, string.format("%s 인수 (-%d)", def.name, net)
 	end
 
+	-- [돛 문장] 서버 소유의 기함/선단에만 적용. 능력치·경제·등록 ID는 변경하지 않는다.
+	function handlers.SetSailDesign(state, p)
+		if not currentPort(state).shipyard then return false, "조선소가 있는 항구에서만 편집할 수 있어요" end
+		if type(p) ~= "table" or p.shipId ~= state.ship.id or not D.Ships.SailShips[state.ship.id] then return false, "문양을 적용할 수 없는 선박이에요" end
+		if p.all ~= nil and type(p.all) ~= "boolean" then return false, "잘못된 요청" end
+		local design = D.Ships.sanitizeSailDesign(p.design)
+		if not design then return false, "문양 설정이 잘못되었어요" end
+		state.ship.sailDesign = design
+		if p.all == true then
+			for _, f in state.fleet do
+				if D.Ships.SailShips[f.id] then f.sailDesign = D.Ships.sanitizeSailDesign(design) end
+			end
+		end
+		return true, if p.all == true then "돛 문장을 기함과 적용 가능한 선단에 저장했어요" else "기함의 돛 문장을 저장했어요"
+	end
+
 	-- 현재 개조가 주는 대포 위력 보너스
 	local function cannonMult(state)
 		local c = D.Ships.CannonById[state.ship.cannon or "basic"]
@@ -297,15 +313,17 @@ return function(D, S)
 		end
 		local newDef = D.Ships.Ships[f.id]
 		local oldDef = S.State.shipDef(state)
-		local oldId, oldHull = state.ship.id, state.ship.hull
-		state.fleet[idx] = { id = oldId, hull = oldHull }
+		local oldId, oldHull, oldDesign = state.ship.id, state.ship.hull, state.ship.sailDesign
+		state.fleet[idx] = { id = oldId, hull = oldHull, sailDesign = oldDesign }
 		state.ship.id = f.id
+		state.ship.sailDesign = f.sailDesign
 		local rdef = S.State.shipDef(state)
 		state.ship.hull = math.min(f.hull, rdef.hull)
 		state.ship.crew = math.min(state.ship.crew, newDef.crew)
 		if S.State.cargoUsed(state) > S.State.cargoCapacity(state) then
 			state.fleet[idx] = f
 			state.ship.id = oldId
+			state.ship.sailDesign = oldDesign
 			state.ship.hull = oldHull
 			state.ship.crew = math.min(state.ship.crew, oldDef.crew)
 			return false, "화물을 먼저 비워 주세요"

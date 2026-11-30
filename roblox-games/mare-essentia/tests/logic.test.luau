@@ -5617,6 +5617,34 @@ do
 	check("보스 중간 전투 상태 저장 복원 금지", cp ~= nil and cp.bossHp == nil and cp.bossPhase == nil and cp.bosses == nil)
 end
 
+-- [돛 문장] 무료 외형 설정은 기존 저장과 서버 권한을 보존한다.
+do
+	local st: any = S.State.new("england", 1700)
+	st.portId = "london"
+	st.ship.id = "caravel"
+	st.fleet = {{id="dhow",hull=50},{id="geobukseon",hull=50}}
+	local design = {base="cream",layers={{pattern="anchor",color="navy",x=50,y=45,size=35,rotation=15}}}
+	local coins, hull, cannon, plating = st.coins, st.ship.hull, st.ship.cannon, st.ship.plating
+	check("돛: 기존 저장 문양 없음", S.State.sanitize(S.State.serialize(st)).ship.sailDesign == nil)
+	check("돛: 기함 저장", act(st,"SetSailDesign",{shipId="caravel",design=design}) == true)
+	check("돛: 경제·능력치 보존", st.coins == coins and st.ship.hull == hull and st.ship.cannon == cannon and st.ship.plating == plating)
+	check("돛: 다른 선박 요청 거부", act(st,"SetSailDesign",{shipId="cog",design=design}) == false)
+	check("돛: 외부 이미지 거부", act(st,"SetSailDesign",{shipId="caravel",design={base="cream",layers={{pattern="https://example.com",color="navy",x=50,y=50,size=35,rotation=0}}}}) == false)
+	local invalid = {base="cream",layers={}}
+	for _ = 1,6 do table.insert(invalid.layers, design.layers[1]) end
+	check("돛: 여섯 겹 거부", act(st,"SetSailDesign",{shipId="caravel",design=invalid}) == false)
+	check("돛: NaN 거부", D.Ships.sanitizeSailDesign({base="cream",layers={{pattern="anchor",color="navy",x=0/0,y=50,size=35,rotation=0}}}) == nil)
+	check("돛: 선단 복사", act(st,"SetSailDesign",{shipId="caravel",design=design,all=true}) == true and st.fleet[1].sailDesign ~= st.ship.sailDesign and st.fleet[2].sailDesign == nil)
+	local loaded = S.State.sanitize(S.State.serialize(st))
+	check("돛: 재접속 기함·선단 복원", loaded.ship.sailDesign.layers[1].pattern == "anchor" and loaded.fleet[1].sailDesign.layers[1].rotation == 15)
+	check("돛: 서버 화면 동기화", S.View.build(loaded,ctx).ship.sailDesign.layers[1].color == "navy")
+	check("돛: 기함 교체 시 문장 보존", act(loaded,"SetFlagship",{index=1}) == true and loaded.ship.id == "dhow" and loaded.ship.sailDesign.layers[1].pattern == "anchor" and loaded.fleet[1].sailDesign.layers[1].pattern == "anchor")
+	check("돛: 초기화", act(st,"SetSailDesign",{shipId="caravel",design={base="original",layers={}}}) == true and #st.ship.sailDesign.layers == 0)
+	local blocked
+	for id, p in D.Ports.Ports do if not p.shipyard then blocked = id; break end end
+	if blocked then st.portId = blocked; check("돛: 조선소 밖 저장 거부", act(st,"SetSailDesign",{shipId="caravel",design=design}) == false) end
+end
+
 print(string.format("\n통과 %d, 실패 %d", passed, failed))
 if failed > 0 then
 	error("tests failed")

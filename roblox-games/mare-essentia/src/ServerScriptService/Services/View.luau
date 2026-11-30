@@ -97,6 +97,7 @@ return function(D, S)
 			cannonName = (D.Ships.CannonById[state.ship.cannon or "basic"] or D.Ships.CannonById.basic).name,
 			cannonBonus = (D.Ships.CannonById[state.ship.cannon or "basic"] or D.Ships.CannonById.basic).mult,
 			plating = state.ship.plating or 0,
+			sailDesign = D.Ships.sanitizeSailDesign(state.ship.sailDesign),
 			hull = state.ship.hull,
 			maxHull = def.hull,
 			crew = state.ship.crew,
@@ -369,7 +370,7 @@ return function(D, S)
 			local fd = D.Ships.Ships[f.id]
 			table.insert(view.fleet.ships, {
 				index = i, id = f.id, name = fd.name, hull = f.hull, maxHull = fd.hull, cargo = fd.cargo, cannons = fd.cannons,
-				speed = fd.speed, sell = math.floor(fd.price * 0.5),
+				speed = fd.speed, sell = math.floor(fd.price * 0.5), sailDesign = D.Ships.sanitizeSailDesign(f.sailDesign),
 			})
 		end
 		view.fleet.max = S.State.MAX_FLEET

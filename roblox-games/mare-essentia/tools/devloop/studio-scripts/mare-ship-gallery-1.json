@@ -359,5 +359,351 @@
   "type": "luau",
   "ctx": "Client",
   "code": "local s=workspace:FindFirstChild('MareShipStage') if s then s:Destroy() end workspace:SetAttribute('ShotCF',nil) return 'stage cleared'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService(\"ReplicatedStorage\")\nlocal defs=require(RS.Shared.Ships)\nlocal flags=require(RS.Shared.Flags)\nlocal ids=require(RS.Shared.AssetIds)\nlocal naval=assert(RS:FindFirstChild(\"MareAssets\") and RS.MareAssets:FindFirstChild(\"Naval\"),\"SAIL_NAVAL_MISSING\")\nlocal old=workspace:FindFirstChild(\"MareSailQA\")\nif old then old:Destroy() end\nlocal folder=Instance.new(\"Folder\")\nfolder.Name=\"MareSailQA\"\nfolder.Parent=workspace\nlocal design={base=\"navy\",layers={{pattern=\"anchor\",color=\"gold\",x=50,y=50,size=35,rotation=0},{pattern=\"star\",color=\"white\",x=65,y=35,size=20,rotation=15}}}\nfor i,variant in {\"caravel-v5\",\"caravel-v5-mobile\"} do\n local t=naval:FindFirstChild(variant)\n assert(t and t:IsA(\"Model\"),\"SAIL_TEMPLATE_MISSING:\"..variant)\n local model=t:Clone()\n model.Name=variant\n model.Parent=folder\n for _,p in model:GetDescendants() do if p:IsA(\"BasePart\") then p.Anchored=true end end\n model:PivotTo(CFrame.new(8000+(i-1)*100,300,8000))\n local before={}\n for _,p in model:GetDescendants() do if p:IsA(\"MeshPart\") then before[p]={p.Color,p.TextureID,p.MaterialVariant} end end\n flags.applySailDesign(model,\"caravel\",design,defs,ids)\n local n=model:GetAttribute(\"SailDesignMeshCount\") or 0\n assert(n>0 and n<=8,\"SAIL_MESH_COUNT:\"..variant..\":\"..n)\n local function inspect()\n  local count=0\n  for _,p in model:GetDescendants() do\n   if p:IsA(\"SurfaceGui\") and p.Name==\"MareSailDesign\" then\n    count+=1\n    assert(p.Adornee==p.Parent and p:FindFirstChild(\"SailDesignCanvas\"),\"SAIL_GUI_BINDING\")\n    assert(p.SailDesignCanvas:FindFirstChild(\"SailLayer_1\") and p.SailDesignCanvas:FindFirstChild(\"SailLayer_2\"),\"SAIL_LAYERS\")\n   end\n  end\n  return count\n end\n assert(inspect()==n*2,\"SAIL_TWO_FACES\")\n flags.applySailDesign(model,\"caravel\",design,defs,ids)\n assert(inspect()==n*2,\"SAIL_DUPLICATE_GUI\")\n flags.applySailDesign(model,\"caravel\",{base=\"original\",layers={}},defs,ids)\n assert(inspect()==0,\"SAIL_RESET_GUI\")\n for p,v in before do assert(p.Color==v[1] and p.TextureID==v[2] and p.MaterialVariant==v[3],\"SAIL_ORIGINAL_CHANGED\") end\n flags.applySailDesign(model,\"caravel\",design,defs,ids)\n assert(inspect()==n*2,\"SAIL_REAPPLY\")\nend\nreturn \"CHECK sail_design_structure=PASS\""
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(0) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 0\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_0",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(30) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 30\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_30",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(60) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 60\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_60",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(90) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 90\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_90",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(120) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 120\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_120",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(150) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 150\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_150",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(180) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 180\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_180",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(210) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 210\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_210",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(240) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 240\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_240",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(270) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 270\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_270",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(300) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 300\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_300",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(330) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 330\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_330",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(0) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 0\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_0",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(30) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 30\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_30",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(60) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 60\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_60",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(90) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 90\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_90",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(120) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 120\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_120",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(150) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 150\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_150",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(180) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 180\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_180",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(210) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 210\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_210",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(240) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 240\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_240",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(270) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 270\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_270",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(300) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 300\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_300",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(330) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 330\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_330",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('MareSailQA') if f then f:Destroy() end workspace:SetAttribute('ShotCF',nil) return 'sail stage cleared'"
  }
 ]

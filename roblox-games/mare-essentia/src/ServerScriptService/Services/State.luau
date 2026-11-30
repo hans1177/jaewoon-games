@@ -266,6 +266,7 @@ return function(D)
 				supplies = math.floor(num(saved.ship.supplies, 0, 0, MAX_SUPPLIES)),
 				cannon = cannon,
 				plating = plating,
+				sailDesign = if D.Ships.SailShips[def.id] then D.Ships.sanitizeSailDesign(saved.ship.sailDesign) else nil,
 			}
 		end
 
@@ -513,7 +514,7 @@ return function(D)
 			for _, f in saved.fleet do
 				if type(f) == "table" and type(f.id) == "string" and D.Ships.Ships[f.id] and #s.fleet < 3 then
 					local fd = D.Ships.Ships[f.id]
-					table.insert(s.fleet, { id = f.id, hull = math.floor(num(f.hull, fd.hull, 1, fd.hull)) })
+					table.insert(s.fleet, { id = f.id, hull = math.floor(num(f.hull, fd.hull, 1, fd.hull)), sailDesign = if D.Ships.SailShips[f.id] then D.Ships.sanitizeSailDesign(f.sailDesign) else nil })
 				end
 			end
 		end

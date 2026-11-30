@@ -373,6 +373,55 @@ local function applyRefitAppearance(model: any, shipId: string, cannonId: string
 	return changed
 end
 
+-- [돛 문장] 서버와 편집기가 공유하는 고정 목록. 외부 이미지 ID·임의 문자열은 저장하지 않는다.
+local SailPatterns = { anchor = "닻", compass = "나침반", sun = "태양", moon = "초승달", star = "별" }
+local SailPatternOrder = { "anchor", "compass", "sun", "moon", "star" }
+local SailColors = {
+	original = {255, 245, 222}, cream = {241, 220, 173}, navy = {35, 58, 92},
+	red = {146, 52, 43}, gold = {223, 178, 78}, black = {31, 41, 43},
+	teal = {29, 114, 126}, white = {245, 241, 224},
+}
+local SailColorOrder = { "original", "cream", "navy", "red", "gold", "black", "teal", "white" }
+local SailColorNames = {original="원래 색", cream="미색", navy="남색", red="적색", gold="금색", black="먹색", teal="청록", white="흰색"}
+local SailShips: {[string]: boolean} = {}
+-- 승인 일반·모바일 GLB 양쪽에서 얇은 돛 메시가 확인된 19종만 평면 투영 후보.
+for _, id in {"baghlah","bermuda_sloop","caravel","chesapeake_schooner","dhow","javanese_jong","lemuria_scout","mist_seeker","mtepe","mu_voyager","new_england_ketch","oman_boom","pattamar","prau","sambuk","treasure_ship","zanzibar_dhow","zanzibar_jahazi","zaruk"} do
+	SailShips[id] = true
+end
+local function sailNumber(v: any, lo: number, hi: number): boolean
+	return type(v) == "number" and v == v and v >= lo and v <= hi and v % 1 == 0
+end
+local function sanitizeSailDesign(raw: any): any
+	if type(raw) ~= "table" or type(raw.base) ~= "string" or not (SailColors :: any)[raw.base] or type(raw.layers) ~= "table" then return nil end
+	local n = #raw.layers
+	if n > 5 then return nil end
+	local count = 0
+	for k in raw.layers do
+		if not sailNumber(k, 1, n) then return nil end
+		count += 1
+	end
+	if count ~= n then return nil end
+	local out: any = {base = raw.base, layers = {}}
+	for i = 1, n do
+		local layer = raw.layers[i]
+		if type(layer) ~= "table" or type(layer.pattern) ~= "string" or not (SailPatterns :: any)[layer.pattern]
+			or type(layer.color) ~= "string" or not (SailColors :: any)[layer.color] or layer.color == "original"
+			or not sailNumber(layer.x, 25, 75) or not sailNumber(layer.y, 25, 75)
+			or not sailNumber(layer.size, 15, 45) or not sailNumber(layer.rotation, -180, 180) then return nil end
+		out.layers[i] = {pattern=layer.pattern, color=layer.color, x=layer.x, y=layer.y, size=layer.size, rotation=layer.rotation}
+	end
+	return out
+end
+local function sailDesignKey(raw: any): string
+	local design = sanitizeSailDesign(raw)
+	if not design then return "original" end
+	local keys = {design.base}
+	for _, l in design.layers do
+		table.insert(keys, table.concat({l.pattern,l.color,tostring(l.x),tostring(l.y),tostring(l.size),tostring(l.rotation)}, ":"))
+	end
+	return table.concat(keys, "|")
+end
+
 -- 조선소에 진열되는 순서
 local Order = {
 	"caravel", "fluyt", "frigate", "galleon",
@@ -430,6 +479,8 @@ return {
 	Plating = Plating,
 	refit = refit,
 	applyRefitAppearance = applyRefitAppearance,
+	SailPatterns = SailPatterns, SailPatternOrder = SailPatternOrder, SailColors = SailColors, SailColorOrder = SailColorOrder, SailColorNames = SailColorNames, SailShips = SailShips,
+	sanitizeSailDesign = sanitizeSailDesign, sailDesignKey = sailDesignKey,
 	saleBlock = saleBlock,
 	RegionNames = RegionNames,
 	visualOf = visualOf,
