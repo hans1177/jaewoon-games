@@ -5031,6 +5031,6 @@ test('Studio collects independent menu assertion failures without suppressing fa
   assert.equal(decision(message,dependent,index,current,true,false),false);
   assert.ok(script.indexOf('report.errors.push(\'step\'+n')<script.indexOf('if(collectAndContinue)'));
   assert.ok(script.includes('remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps)'));
-  assert.ok(script.includes('report.log.some(item=>item.capture===row.nextScreenshot&&item.files>0)'));
+  assert.ok(script.includes('report.log.some(item=>item.step===row.step+1&&item.capture===row.nextScreenshot&&item.files>0)'));
   assert.ok(script.includes("(!report.errors.length?'PASS':'FAIL')"));
 });
