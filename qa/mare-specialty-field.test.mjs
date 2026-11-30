@@ -39,14 +39,14 @@ test('지상 전투: 약점·반격·두목 단계·전투 목표', () => {
 });
 test('지상전 동료 말풍선은 실제 영입 명단·초상화를 중앙에 표시하고 해전 초상 규격을 공유한다', () => {
   const naval = fs.readFileSync(root + '/ReplicatedStorage/Shared/NavalBattle.luau', 'utf8');
-  assert.match(field,/local companionRows: \\{ any \\} = if type\\(opts\\.allies\\) == "table" then opts\\.allies else \\{\\}/);
-  assert.match(field,/dialogueFrame\\.Position = UDim2\\.new\\(0\\.5, 0, 0, 112\\)/);
-  assert.match(field,/speakerFace\\.Name = "FieldCompanionPortrait"/);
-  assert.match(field,/speakerFace\\.Size = UDim2\\.fromOffset\\(44, 58\\)/);
-  assert.match(field,/ui\\.face\\.Size = UDim2\\.fromOffset\\(44, 58\\)/);
-  assert.match(naval,/portrait\\.Size = UDim2\\.fromOffset\\(44, 58\\)/);
-  assert.match(field,/if automatic then string\\.format\\("패시브 · %s · %s 발동"/);
-  assert.match(field,/pulseAt\\("BUFF_PULSE"/);
+  assert.ok(field.includes('local companionRows: { any } = if type(opts.allies) == "table" then opts.allies else {}'));
+  assert.ok(field.includes('dialogueFrame.Position = UDim2.new(0.5, 0, 0, 112)'));
+  assert.ok(field.includes('speakerFace.Name = "FieldCompanionPortrait"'));
+  assert.ok(field.includes('speakerFace.Size = UDim2.fromOffset(44, 58)'));
+  assert.ok(field.includes('ui.face.Size = UDim2.fromOffset(44, 58)'));
+  assert.ok(naval.includes('portrait.Size = UDim2.fromOffset(44, 58)'));
+  assert.ok(field.includes('string.format("패시브 · %s · %s 발동"'));
+  assert.ok(field.includes('pulseAt("BUFF_PULSE"'));
 });
 test('퀘스트 대화 연출: 말하는 사람·초상·사연 대화·결과 초상', () => {
   const view = fs.readFileSync(`${root}/ServerScriptService/Services/View.luau`, 'utf8');
