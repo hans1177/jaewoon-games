@@ -126,7 +126,7 @@ function Flags.applySailDesign(model, shipId, raw, defs, ids)
 		if name:sub(1,#prefix) ~= prefix and piece.Parent then name = piece.Parent.Name:lower() end
 		if name:sub(1,#prefix) ~= prefix then continue end
 		local role, material = name:sub(#prefix+1):match("^([%w]+)_([%w]+)$")
-		if role ~= "sails" or not table.find({"sail","sail2","sailbright","ivory","cream","white"}, material) then continue end
+		if role ~= "sails" or not table.find({"sail","sail2","sailbright","ivory","cream","white","mint","turquoise"}, material) then continue end
 		for _, child in piece:GetChildren() do
 			if child:IsA("SurfaceGui") and child.Name == "MareSailDesign" then child:Destroy() end
 		end
@@ -145,14 +145,15 @@ function Flags.applySailDesign(model, shipId, raw, defs, ids)
 		local thin = if thinX then s.X else s.Z
 		local wide = if thinX then s.Z else s.X
 		if thin > math.min(wide, s.Y) * .35 then continue end
-		for _, face in if thinX then {Enum.NormalId.Left,Enum.NormalId.Right} else {Enum.NormalId.Front,Enum.NormalId.Back} do
+		local faces = if thinX then {Enum.NormalId.Left,Enum.NormalId.Right} else {Enum.NormalId.Front,Enum.NormalId.Back}
+		for _, face in faces do
 			local gui = Instance.new("SurfaceGui")
 			gui.Name = "MareSailDesign"
 			gui.Face = face
 			gui.Adornee = piece
 			gui.AlwaysOnTop = false
 			gui.LightInfluence = 1
-			gui.CanvasSize = Vector2.new(256,256)
+			gui.CanvasSize = Vector2.new(math.clamp(math.floor(256 * wide / math.max(s.Y, .01)), 64, 512), 256)
 			gui.Parent = piece
 			Flags.drawSailDesign(gui, design, defs, ids, false)
 		end
