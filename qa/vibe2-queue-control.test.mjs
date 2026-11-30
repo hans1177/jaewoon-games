@@ -520,6 +520,29 @@ test('asset detail review survives existing queue normalization and reservation 
   assert.equal(Object.hasOwn(plain,'assetDetailReview'),false);
 });
 
+test('asset customization recipes and NPC population settings survive queue persistence and reservation',()=>{
+  const customization={assetCustomization:{baseRevision:2,recipes:[{id:'ship',baseAssetId:'approved-ship',parameters:{sailColor:[.2,.3,.4]},lockedParameters:['hull']}],motionBindings:[{clipId:'idle',assetId:'approved-idle'}]},
+    characterCustomization:{seed:'citizen',npcPreviewCount:12},
+    npcCustomization:{roles:['merchant','guard'],regions:['harbor'],species:['human'],previewCount:24}};
+  const baseline=structuredClone(customization);
+  const queue=add(createVibeContinuousQueue(),'customize-prop','fantasy-survival','roblox',{
+    assetProductionLane:true,responsibleFiles:['roblox-games/fantasy-survival/World.luau'],evidence:['asset-production-parallel:v1'],...customization
+  });
+  customization.assetCustomization.recipes[0].parameters.sailColor[0]=.9;
+  customization.npcCustomization.roles.push('unrelated');
+  const restored=createVibeContinuousQueue(JSON.parse(JSON.stringify(queue)));
+  const reserved=reserveNextVibeTask(restored,{lane:'asset-development',policy:{}});
+  assert.equal(reserved.reserved,true);
+  for(const [key,value] of Object.entries(baseline)){
+    assert.deepEqual(queue.tasks[0][key],value);
+    assert.deepEqual(restored.tasks[0][key],value);
+    assert.deepEqual(reserved.task[key],value);
+  }
+  assert.notEqual(reserved.task.status,'verified');
+  const plain=createVibeContinuousQueue({tasks:[{id:'plain-customization'},{id:'invalid-customization',assetCustomization:[],characterCustomization:'invalid',npcCustomization:7}]}).tasks;
+  for(const item of plain)for(const key of Object.keys(baseline))assert.equal(Object.hasOwn(item,key),false);
+});
+
 test('internal asset focus reserves 63 independent objects without consuming game presentation tasks',()=>{
   const tasks=Array.from({length:100},(_,i)=>({id:'motion-'+i,gameId:'fantasy-survival',target:'roblox',department:'graphics',type:'implementation',goal:'motion',assetProductionLane:true,ownerDirective:true,priority:'critical',status:'queued',sourceRoot:'assets/roblox/world-ghosts/motions',responsibleFiles:['assets/roblox/world-ghosts/motions/ghost-'+i+'.luau'],motionRepairWorkUnit:{scope:'INTERNAL_ASSET_LIBRARY',objectId:'ghost-'+i,clipId:'walk'}}));
   tasks.push({id:'game-presentation',gameId:'other',target:'roblox',goal:'game',assetProductionLane:true,status:'queued',priority:'critical',ownerDirective:true,responsibleFiles:['roblox-games/other/client/Game.client.luau']});
