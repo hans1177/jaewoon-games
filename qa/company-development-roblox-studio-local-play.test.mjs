@@ -24,6 +24,7 @@ import {
   runStudioMultiplayerAudit,
   runOfficialStudioMcpPlay,
   runStudioScript,
+  decodeStudioMotionExport,
   stopOwnedStudioMultiplayerTests,
   validateStudioPlaceArtifactPreOpen,
   evaluateStudioSaveRejoin,
@@ -776,17 +777,21 @@ test('runtime workflow uses exact local artifact plus official Studio MCP and no
   const studioMcpBlock=workflow.slice(workflow.indexOf('\n  studio-mcp-auto-play:'));
   assert.match(studioMcpBlock,/studio-mcp-auto-play:/);
   assert.match(studioMcpBlock,/runs-on: \[self-hosted, Windows, X64, roblox-studio-authenticated\]/);
-  assert.match(studioMcpBlock,/development-roblox-package-\$\{\{ matrix\.gameId \}\}/);
-  assert.match(studioMcpBlock,/run-id: \$\{\{ matrix\.artifactRunId \}\}/);
-  assert.match(studioMcpBlock,/id: artifact_download/);
-  assert.match(studioMcpBlock,/continue-on-error: true/);
-  assert.match(studioMcpBlock,/Rebuild byte-identical exact artifact when GitHub artifact API is unavailable/);
-  assert.match(studioMcpBlock,/steps\.artifact_download\.outcome != 'success'/);
-  assert.match(studioMcpBlock,/rojo-7\.7\.0-windows-x86_64\.zip/);
-  assert.match(studioMcpBlock,/2179c44862a10ecbd725bdfeb4abc64e16dc4aad9b6c8f3e1a7c46a87280b949/);
-  assert.match(studioMcpBlock,/company-development-roblox-package\.mjs/);
-  assert.match(studioMcpBlock,/Studio MCP exact rebuild identity mismatch/);
-  assert.match(studioMcpBlock,/ROBLOX_STUDIO_MCP_ARTIFACT_SOURCE=DETERMINISTIC_EXACT_HASH_MATCH/);
+  const hostedPlan=workflow.slice(workflow.indexOf('\n  studio-local-plan:'),workflow.indexOf('\n  studio-mcp-auto-play:'));
+  assert.match(hostedPlan,/Prepare exact Place artifacts on hosted runner/);
+  assert.match(hostedPlan,/gh run download "\$run" --repo "\$GITHUB_REPOSITORY" --name "development-roblox-package-\$game"/);
+  assert.match(hostedPlan,/rojo-7\.7\.0-linux-x86_64\.zip/);
+  assert.match(hostedPlan,/22503e5839864f9d7c2171c48b536fc229f2cc4d8774c9cc149f60941d864073/);
+  assert.match(hostedPlan,/company-development-roblox-package\.mjs/);
+  assert.match(hostedPlan,/ROBLOX_STUDIO_CLOUD_REBUILD_IDENTITY_MISMATCH/);
+  assert.match(hostedPlan,/ROBLOX_STUDIO_CLOUD_PLACE_HASH_MISMATCH/);
+  assert.match(hostedPlan,/--mode=validate-place/);
+  assert.match(hostedPlan,/ROBLOX_STUDIO_CLOUD_PREPARED/);
+  assert.match(hostedPlan,/name: studio-prepared-exact-places-\$\{\{/);
+  assert.match(studioMcpBlock,/Download exact cloud-prepared Studio Place/);
+  assert.match(studioMcpBlock,/name: studio-prepared-exact-places-\$\{\{/);
+  assert.match(studioMcpBlock,/Exact cloud-prepared Studio game directory missing/);
+  assert.doesNotMatch(studioMcpBlock,/rojo-7\.7\.0-windows-x86_64\.zip|Rebuild byte-identical exact artifact/);
   assert.match(studioMcpBlock,/Roblox\\mcp\.bat/);
   assert.match(studioMcpBlock,/StudioMCP\.exe/);
   assert.match(studioMcpBlock,/ROBLOX_DOCUMENTED_MCP_BATCH/);
@@ -1182,7 +1187,7 @@ test('official Studio MCP planner runs automatically for push and exact candidat
   const central=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'));
   const architecture=JSON.parse(fs.readFileSync('company-learning/company-architecture-map.json','utf8'));
   const studioPlanBlock=workflow.slice(workflow.indexOf('\n  studio-local-plan:'),workflow.indexOf('\n  studio-mcp-auto-play:'));
-  assert.match(studioPlanBlock,/runs-on: ubuntu-slim/);
+  assert.match(studioPlanBlock,/runs-on: ubuntu-24\.04/);
   assert.match(studioPlanBlock,/shell: bash/);
   assert.match(studioPlanBlock,/ROBLOX_STUDIO_MCP_PLAN_RUNNER=HOSTED_CONTROL/);
   assert.match(studioPlanBlock,/ROBLOX_STUDIO_SHARED_HOST_CONSUMED_BY_PLANNER=NO/);
@@ -1199,7 +1204,7 @@ test('official Studio MCP planner runs automatically for push and exact candidat
   assert.equal(central.robloxNativeCodingQualityContract.actualPlayFeedback.portfolioWideFoundationJobWaitForbidden,true);
   assert.equal(architecture.sourceOfTruthRole,'STATIC_MACHINE_TOPOLOGY_AND_COMPATIBILITY_REGISTRY_ONLY');
   assert.equal(architecture.centralPolicy,'company-learning/platform-release-roadmap.json');
-  assert.match(studioPlanBlock,/runs-on: ubuntu-slim/);
+  assert.match(studioPlanBlock,/runs-on: ubuntu-24\.04/);
   assert.doesNotMatch(studioPlanBlock,/needs: runtime-foundation-qa/);
   assert.match(workflow,/studio-mcp-auto-play:[\s\S]*needs: studio-local-plan[\s\S]*if: always\(\) && needs\.studio-local-plan\.result == 'success' && needs\.studio-local-plan\.outputs\.count != '0'/);
   assert.match(workflow,/event_type = 'vibe2-fanin-refill'/);
@@ -1299,7 +1304,7 @@ test('Studio MCP recovery blocks explicit disabled state but probes missing or u
   assert.match(studioMcpBlock,/ROBLOX_STUDIO_MCP_SETTING_DIAGNOSTIC_ADVISORY=/);
   assert.match(studioMcpBlock,/ROBLOX_STUDIO_MCP_ENABLEMENT_AUTHORITY=OFFICIAL_REQUIRED_TOOL_HANDSHAKE/);
   assert.match(studioMcpBlock,/ROBLOX_STUDIO_MCP_PLAY_ATTEMPT=PROBE_OFFICIAL_TOOL_HANDSHAKE/);
-  assert.match(studioMcpBlock,/Download exact immutable Roblox build artifact[\s\S]{0,180}if: steps\.mcp_preflight\.outputs\.setting_blocked != 'true'/);
+  assert.match(studioMcpBlock,/Download exact cloud-prepared Studio Place[\s\S]{0,180}if: steps\.mcp_preflight\.outputs\.setting_blocked != 'true'/);
   assert.match(studioMcpBlock,/Run actual local play through official Studio MCP[\s\S]{0,180}if: steps\.mcp_preflight\.outputs\.setting_blocked != 'true'/);
   assert.doesNotMatch(studioMcpBlock,/Set-Content .*AssistantSettings|Out-File .*AssistantSettings|Remove-Item .*AssistantSettings/i);
   assert.doesNotMatch(studioMcpBlock,/Set-Content .*VIBE2_ROBLOX_STUDIO_MCP_SETTINGS_ROOT|Remove-Item .*VIBE2_ROBLOX_STUDIO_MCP_SETTINGS_ROOT/i);
@@ -3855,7 +3860,7 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   assert.match(naval,/if opts\.cardOnly then\s+skip\.Parent = g/);
   assert.match(naval,/skip\.ZIndex = 30/);
   assert.match(naval,/skip\.Visible = true/);
-  for(const [from,to] of [['trade','harbor'],['route','map'],['codex','tech'],['status','crew']]){
+  for(const [from,to] of [['trade','harbor'],['route','map'],['status','tech'],['status','crew']]){
     assert.ok(steps.some(step=>step.type==='click_from_luau'&&step.label==='qa_tab_'+from+'_to_'+to&&step.code.includes('QA_NAV_TARGET_NOT_CLICKABLE')));
     assert.ok(steps.some(step=>step.code?.includes('QA_REAL_TAB_CLICK_PASS:'+from+'_TO_'+to)));
     assert.ok(steps.some(step=>step.type==='capture'&&step.name==='qa_click_'+from+'_to_'+to));
@@ -4542,7 +4547,7 @@ test('Mare Studio media repair regrants only exact failed registered IDs without
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.match(uploader,/const studioRegrantPath = studioRegrantArg/);
-  assert.match(uploader,/if \(!studioRegrantPath\) for \(const \[dir, kind\] of/);
+  assert.match(uploader,/if \(!studioRegrantPath && !refinedPlan\) for \(const \[dir, kind\] of/);
   assert.match(uploader,/report\.summary\?\.completedSteps !== report\.summary\.plannedSteps/);
   assert.match(uploader,/report\.assetRegistryAudit\?\.status !== 'PASS'/);
   assert.match(uploader,/report\.assetRegistryAudit\.mismatched\.length !== 0/);
@@ -4888,4 +4893,41 @@ evidenceTest('studio-script luau 단계 결과를 STUDIO_STEP_OUT 으로 로그�
   const lint = evidenceFs.readFileSync('tools/devloop/visual_lint.py', 'utf8');
   evidenceAssert.match(lint, /for ext in \("png", "jpg", "jpeg"\)/);
   evidenceAssert.match(lint, /빈 영역/);
+});
+
+// 실제 Studio 결과가 잘리거나 원본/형식/동작 조건이 다르면 발급용 파일로 저장할 수 없다.
+test('Studio motion export accepts only exact round-tripped binary data',()=>{
+ const atom={atomId:'WALK',looped:true,priority:'Movement',duration:1};
+ const bytes=Buffer.concat([Buffer.from([60,114,111,98,108,111,120,33,137,255,13,10,26,10]),Buffer.alloc(64)]);
+ const row={...atom,roundTripVerified:true,keyframes:8,bytes:bytes.length,base64:bytes.toString('base64')};
+ const run=r=>decodeStudioMotionExport('ROBLOX_MOTION_EXPORT='+JSON.stringify(r),atom);
+ const result=run(row);assert.ok(result.bytes.equals(bytes));
+ assert.equal(result.sha256,crypto.createHash('sha256').update(bytes).digest('hex'));
+ for(const patch of [{atomId:'RUN'},{roundTripVerified:false},{duration:2},{looped:false},{bytes:1},{base64:row.base64.slice(0,-4)},{base64:Buffer.alloc(bytes.length).toString('base64')}])assert.throws(()=>run({...row,...patch}),/ROBLOX_MOTION_EXPORT_/);
+ assert.throws(()=>decodeStudioMotionExport('preview ID only',atom),/RESPONSE_REQUIRED/);
+ assert.ok(helper.includes('STUDIO_SERIALIZED_UPLOAD_PENDING'));
+ assert.ok(helper.includes("luau('Edit',code)"));
+ assert.ok(helper.includes('SerializeInstancesAsync({sequence})'));
+ assert.ok(helper.includes('DeserializeInstancesAsync(binary)'));
+ assert.ok(helper.includes('registered:false,runtimeVerified:false,productionVerified:false'));
+});
+
+ 
+// [공용 모션 실기] 기존 인증 Studio 작업에서만 변환을 실행하며 게임 검증과 섞지 않는다.
+test('Devloop Studio routes native motion conversion independently and retains exact binary evidence',()=>{
+  const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  assert.ok(workflow.includes('      motion_atom:'));
+  assert.ok(workflow.includes("github.event_name == 'push' && 'WALK' || inputs.motion_atom"));
+  assert.ok(workflow.includes("$env:GITHUB_REF -cne 'refs/heads/main'"));
+  assert.ok(workflow.includes("type='motion_export';atomId=$atom"));
+  assert.ok(workflow.includes('node tools/company-shared-context.mjs'));
+  const exportStart=workflow.indexOf('if ($env:STUDIO_MOTION_ATOM) {');
+  const exportEnd=workflow.indexOf('# Windows PowerShell only consumes fields',exportStart);
+  assert.ok(exportStart>0&&exportEnd>exportStart);
+  const gate=workflow.slice(exportStart,exportEnd);
+  for(const evidence of ['STUDIO_MOTION_EXPORT_INCOMPLETE','STUDIO_MOTION_EXPORT_EVIDENCE_INVALID','STUDIO_MOTION_EXPORT_HASH_MISMATCH','Get-FileHash','$row.roundTripVerified -ne $true','$row.registered -ne $false','$row.runtimeVerified -ne $false','$row.productionVerified -ne $false','exit 0'])assert.ok(gate.includes(evidence),evidence);
+  assert.ok(workflow.includes('studio-motion-'));
+  assert.ok(workflow.includes('/mare-frames/*.rbxm'));
+  assert.ok(workflow.includes("env.STUDIO_MOTION_ATOM == ''"));
+  assert.ok(workflow.includes('STUDIO_SCREENSHOTS_INCOMPLETE'));
 });

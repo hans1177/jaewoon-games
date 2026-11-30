@@ -8626,7 +8626,8 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
     for(const label of ['ROBLOX BUILD UP OPTIMIZATION','PRODUCTION REQUEST CONTRACT','ASSET IMPLEMENTATION CONTRACT','APPLY USABLE ASSETS FIRST','PRECISION PRODUCTION CHAIN','IMAGE ASSET OBSERVATION','ASSET DETAIL REPAIR','RUNTIME VISUAL REVIEW','RUNTIME VISUAL REPAIR','SINGLE MOTION WORK UNIT','INTERNAL MOTION COACHING','ROBLOX SOURCE COACHING','INTERNAL ASSET TEACHER PRACTICE']){
       const block=prompt.match(new RegExp('\\['+label+' BEGIN\\][\\s\\S]*?\\['+label+' END\\]'))?.[0]||'';
       if(!block||attemptPrompt.includes(block))continue;
-      const retryBlock=['ROBLOX BUILD UP OPTIMIZATION','PRODUCTION REQUEST CONTRACT','ASSET IMPLEMENTATION CONTRACT','APPLY USABLE ASSETS FIRST','RUNTIME VISUAL REPAIR','PRECISION PRODUCTION CHAIN','SINGLE MOTION WORK UNIT','INTERNAL MOTION COACHING','ROBLOX SOURCE COACHING','INTERNAL ASSET TEACHER PRACTICE'].includes(label)?block:retry?boundedLargeExcerpt(block,RETRY_OBSERVATION_CHUNK_BYTES).content:block;
+      // 국소 자산 수리는 원본 해시·부위·편집 잠금이 필수 실행 계약이므로 재시도에도 전체 보존한다.
+      const retryBlock=['ROBLOX BUILD UP OPTIMIZATION','PRODUCTION REQUEST CONTRACT','ASSET IMPLEMENTATION CONTRACT','APPLY USABLE ASSETS FIRST','ASSET DETAIL REPAIR','RUNTIME VISUAL REPAIR','PRECISION PRODUCTION CHAIN','SINGLE MOTION WORK UNIT','INTERNAL MOTION COACHING','ROBLOX SOURCE COACHING','INTERNAL ASSET TEACHER PRACTICE'].includes(label)?block:retry?boundedLargeExcerpt(block,RETRY_OBSERVATION_CHUNK_BYTES).content:block;
       attemptPrompt+='\n'+retryBlock;
       if(retry&&retryBlock!==block)console.log(`VIBE2_RETRY_OBSERVATION_COMPACTED=${label}:${Buffer.byteLength(block,'utf8')}->${Buffer.byteLength(retryBlock,'utf8')}`);
     }
@@ -8639,7 +8640,7 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
     // 원본 작업 주문·검증 계약은 보존하고 모델 참고 문맥만 명시적 발췌로 전달한다.
     // 수정 경로·정확 소스 앵커·검증된 학습·단일 모션 작업 계약은 이 대상에 포함하지 않는다.
     if(sourceCandidatePressureInitial){
-      for(const label of ['ASSET IMPLEMENTATION CONTRACT','IMAGE ASSET OBSERVATION','ASSET DETAIL REPAIR','RUNTIME VISUAL REVIEW']){
+      for(const label of ['ASSET IMPLEMENTATION CONTRACT','IMAGE ASSET OBSERVATION','RUNTIME VISUAL REVIEW']){
         const begin='['+label+' BEGIN]',end='['+label+' END]';
         let cursor=0;
         while(cursor<attemptPrompt.length){

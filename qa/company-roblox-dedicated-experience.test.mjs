@@ -3155,3 +3155,22 @@ test('refined automatic registration uses the existing scheduled owner route onl
   const py=s.split("python3 - <<'PY'\n")[1].split('\n          PY')[0].replace(/^          /gm,'');
   execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:py,encoding:'utf8'});
 });
+
+// 모든 승인 원화 종류는 기존 정기 등록 경로에서만 발급한다.
+test('approved art recovery covers all existing image directories and preserves original IDs',()=>{
+ const w=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+ const s=w.slice(w.indexOf('      - name: Select existing full registration'),w.indexOf('      - name: Restore full-color originals'));
+ for(const kind of ['CardArt','Goods','Menu','Portraits','Materials'])assert.ok(s.includes(kind));
+ assert.ok(s.includes('name in sealed'));
+ assert.ok(s.includes("old.get('sourceSha256')==digest and old.get('usePermissionGranted') is True"));
+ assert.ok(s.includes('hashlib.sha256(raw).hexdigest()!=digest'));
+ assert.ok(s.includes('raw[25] in (2,6)'));
+ const py=s.split("python3 - <<'PYRECOVERY'\n")[1].split('\n          PYRECOVERY')[0].replace(/^          /gm,'');
+ execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:py,encoding:'utf8'});
+ const u=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+ assert.ok(u.includes("['Menu','Portraits','Materials'].includes(item.kind)"));
+ assert.ok(u.includes('APPROVED_IMAGE_SOURCE_CHANGED_REUPLOAD'));
+ assert.ok(u.includes("(item.assetType === 'Image' && approvedImages[id] === sourceSha256)"));
+ assert.ok(u.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
+ execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
+});

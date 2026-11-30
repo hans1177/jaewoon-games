@@ -4,7 +4,13 @@
 name: Devloop Studio Capture
 run-name: Devloop Studio Capture · ${{ inputs.game || 'mare-essentia' }} · ${{ inputs.candidate_ref || github.sha }}
 on:
-  # push 트리거는 뺐다: 병합마다 Studio가 줄을 서서 서로 취소되던 문제. 점검은 vibe-autopilot(주기 실행)과 수동 실행이 맡는다.
+  # 일반 게임 검사는 기존 자동 호출/수동 실행 유지. 공용 모션 원본 변경만 실물 변환을 독립 실행한다.
+  push:
+    branches: [main]
+    paths:
+      - 'assets/roblox/common-motion-v1/catalog.json'
+      - 'assets/roblox/common-motion-v1/RobloxCommonMotion.luau'
+      - '.github/workflows/devloop-studio.yml'
   workflow_dispatch:
     inputs:
       game:
@@ -19,6 +25,11 @@ on:
         type: string
       script:
         description: Studio script JSON path in repo (비우면 게임의 tools/devloop/studio-scripts/default.json, 없으면 opening-capture)
+        required: false
+        default: ''
+        type: string
+      motion_atom:
+        description: '공용 R15 모션 1종 실제 Studio 변환 (예: WALK); 게임 플레이 검사와 별도'
         required: false
         default: ''
         type: string
@@ -241,6 +252,7 @@ jobs:
         env:
           GAME_IN: ${{ github.event_name == 'push' && 'mare-essentia' || inputs.game }}
           SCRIPT_IN: ${{ github.event_name == 'push' && 'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json' || inputs.candidate_ref != '' && 'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json' || inputs.script }}
+          MOTION_ATOM_IN: ${{ github.event_name == 'push' && 'WALK' || inputs.motion_atom || '' }}
           DESIGN_CANDIDATE_IN: ${{ inputs.candidate_ref || '' }}
           PORT_BATCH_IN: ${{ inputs.port_batch || '0' }}
           PORT_REVISION_IN: ${{ inputs.port_revision || '' }}
@@ -252,6 +264,26 @@ jobs:
           if ($g -notmatch '^[a-z0-9-]+$') { throw "bad game id" }
           if (-not (Test-Path "main/roblox-games/$g/default.project.json")) { throw "no project for $g" }
           $sc = $env:SCRIPT_IN
+          $atom = [string]$env:MOTION_ATOM_IN
+          if ($atom -ne '') {
+            if ($env:GITHUB_REF -cne 'refs/heads/main' -or $atom -cnotmatch '^[A-Z0-9_]+$' -or $candidateRef -ne '' -or $env:PORT_BATCH_IN -ne '0' -or ($env:GITHUB_EVENT_NAME -ne 'push' -and $sc -ne '')) { throw 'STUDIO_MOTION_EXPORT_SCOPE_INVALID' }
+            $catalog = Get-Content -LiteralPath 'main/assets/roblox/common-motion-v1/catalog.json' -Encoding UTF8 -Raw | ConvertFrom-Json
+            if (@($catalog.atoms | Where-Object { $_.atomId -ceq $atom }).Count -ne 1 -or $catalog.platform -cne 'ROBLOX' -or $catalog.compatibleRig -cne 'R15' -or $catalog.license -cne 'project-original') { throw 'STUDIO_MOTION_EXPORT_CATALOG_INVALID' }
+            Push-Location main
+            try {
+              & node tools/company-shared-context.mjs
+              if ($LASTEXITCODE -ne 0) { throw 'STUDIO_MOTION_EXPORT_CONTEXT_INVALID' }
+            } finally { Pop-Location }
+            $generated = Join-Path $env:RUNNER_TEMP 'common-motion-export.json'
+            ConvertTo-Json -InputObject @(@{type='motion_export';atomId=$atom}) -Compress | Set-Content -LiteralPath $generated -Encoding ASCII
+            "STUDIO_MOTION_ATOM=$atom" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            "CAP_SCRIPT_FILE=$generated" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            "CAP_SCRIPT=motion-export" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            "CAP_GAME=$g" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            "STUDIO_PORT_BATCH=0" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            Write-Host "STUDIO_MOTION_EXPORT_REQUEST=$atom"
+            return
+          }
           if ($sc -eq '') {
             $d = "roblox-games/$g/tools/devloop/studio-scripts/default.json"
             if (Test-Path "main/$d") { $sc = $d } elseif ($g -eq 'mare-essentia') { $sc = "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town.json" } else { $sc = '' }
@@ -635,6 +667,20 @@ jobs:
               errors = @('STUDIO_REPORT_MISSING')
               evidenceScope = 'WORKFLOW_FAILURE_DIAGNOSTIC_ONLY_NOT_STUDIO_PLAY'
             } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $reportFile -Encoding UTF8
+          }
+          # [공용 모션] 편집 문맥 실물 변환은 클릭·화면·게임 플레이 판정과 독립이다.
+          if ($env:STUDIO_MOTION_ATOM) {
+            $motionReport = Get-Content -LiteralPath $reportFile -Raw -Encoding UTF8 | ConvertFrom-Json
+            $exports = @($motionReport.motionExports)
+            if ($studioNodeExitCode -ne 0 -or @($motionReport.errors).Count -ne 0 -or $motionReport.sourceRevision -cne $sourceSha -or $motionReport.summary.plannedSteps -ne 1 -or $motionReport.summary.completedSteps -ne 1 -or $exports.Count -ne 1) { throw 'STUDIO_MOTION_EXPORT_INCOMPLETE' }
+            $row = $exports[0]
+            $file = Join-Path $out ($env:STUDIO_MOTION_ATOM + '.rbxm')
+            if ($row.atomId -cne $env:STUDIO_MOTION_ATOM -or $row.file -cne ($env:STUDIO_MOTION_ATOM + '.rbxm') -or $row.sourceRevision -cne $sourceSha -or $row.status -cne 'STUDIO_SERIALIZED_UPLOAD_PENDING' -or $row.roundTripVerified -ne $true -or $row.registered -ne $false -or $row.runtimeVerified -ne $false -or $row.productionVerified -ne $false -or $row.rig -cne 'R15' -or -not (Test-Path -LiteralPath $file -PathType Leaf)) { throw 'STUDIO_MOTION_EXPORT_EVIDENCE_INVALID' }
+            $nativeHash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            $sourceHash = (Get-FileHash -LiteralPath 'main/assets/roblox/common-motion-v1/RobloxCommonMotion.luau' -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($nativeHash -cne $row.sha256 -or $sourceHash -cne $row.sourceHash -or (Get-Item -LiteralPath $file).Length -ne $row.bytes) { throw 'STUDIO_MOTION_EXPORT_HASH_MISMATCH' }
+            Write-Host "STUDIO_MOTION_EXPORT_VERIFIED=$($row.atomId):$nativeHash"
+            exit 0
           }
           # Windows PowerShell only consumes fields needed for routing. Keep the full UTF-8 evidence intact.
           $triageFile = Join-Path $env:RUNNER_TEMP 'mare-studio-triage.json'
@@ -1339,9 +1385,19 @@ jobs:
           # (실행 44900555159·44901499291: STUDIO_QA_RESULT=PASS 직후 exit code 1). 실패 판정은 위 throw만 사용한다.
           exit 0
 
+      - name: Upload actual Studio motion conversion evidence
+        if: ${{ !cancelled() && env.STUDIO_MOTION_ATOM != '' && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-motion-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/mare-frames/report.json
+            ${{ runner.temp }}/mare-frames/*.rbxm
+          retention-days: 1
+          if-no-files-found: error
       - name: Upload actual Studio screenshots for one day
         id: studio_photo_artifact
-        if: ${{ !cancelled() && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' }}
+        if: ${{ !cancelled() && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' && env.STUDIO_MOTION_ATOM == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: studio-frames-${{ github.run_id }}
@@ -1441,7 +1497,7 @@ jobs:
         # [백업 전용] 무료 네이버 MYBOX N:이 연결된 경우에만 기존 등록 원본을 증분 복사한다.
         # [게임 보호] QA 스크린샷, .git, 게임 저장 파일, 미검증 바이너리, 러너 등록정보는 백업하지 않는다.
         # [승인 분리] 원본 해시/사용권한 확인은 백업 자격일 뿐 실제 게임 품질 승인 또는 출시 PASS가 아니다.
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.STUDIO_MOTION_ATOM == '' }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           $ErrorActionPreference = 'Stop'
