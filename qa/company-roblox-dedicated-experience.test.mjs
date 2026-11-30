@@ -3345,3 +3345,24 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
     'assert not re.search(targets["outfit_creole_coat_female"][1],"Tignon headwrap",re.I)',
   ].join('\n')],{stdio:'pipe'});
 });
+
+test('오너 자체 주민 외형 예외는 복장 헤어 착용 장신구에만 적용되고 원본 검수는 유지된다', () => {
+  const rules=fs.readFileSync('roblox-games/mare-essentia/docs/RULES.md','utf8');
+  const spec=fs.readFileSync('roblox-games/mare-essentia/docs/residents/OUTFIT_SPEC.md','utf8');
+  const agent=fs.readFileSync('AGENTS.md','utf8');
+  for(const doc of [rules,spec,agent]) for(const prefix of ['outfit_','hair_','acc_']) assert.ok(doc.includes(prefix));
+  const code=fs.readFileSync('tools/devloop/register_asset.py','utf8');
+  const upload=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  assert.ok(code.includes('or kind != "People"'));
+  assert.ok(code.includes('m.get("reviewedSha256") != h'));
+  assert.ok(code.includes('m.get("r15FitQa") != "PASS"'));
+  assert.ok(upload.includes("const projectResidentAppearance = characterFinish && sourceLicense?.license === 'PROJECT_ORIGINAL_ART'"));
+  assert.ok(upload.includes("sourceLicense.source === 'owner-directed-original-resident-appearance'"));
+  assert.ok(upload.includes("sourceLicense.license !== 'CC0-1.0' && !projectResidentAppearance"));
+  assert.ok(upload.includes('sourceLicense.reviewedSha256 !== digest'));
+  assert.ok(upload.includes('R15_PROJECT_APPEARANCE_GEOMETRY_PBR_INVALID'));
+  assert.ok(upload.includes('triangles > 6000'));
+  assert.ok(upload.includes('R15_EXTERNAL_CC0_PROOF_REQUIRED'));
+  execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:code,encoding:'utf8'});
+  execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
+});
