@@ -4231,11 +4231,11 @@ test('대항해시대 3차 원근·계절 숲·선박 항적 CC0 자산 실물 �
   assert.match(naval,/wakeCount < \(if MOBILE_VFX then 2 else 6\)/);
   assert.match(naval,/local enabled = \(sh\.speed or 0\) > 2 and not sink/);
   assert.match(naval,/if sh\.wakeFx\.Enabled ~= enabled then sh\.wakeFx\.Enabled = enabled end/);
-  assert.match(naval,/local rate = math\.clamp\(\(sh\.speed or 0\) \* \(if MOBILE_VFX then 0\.42 else 0\.75\), 1\.5, if MOBILE_VFX then 8 else 16\)/);
+  assert.match(naval,/local rate = math\.clamp\(\(sh\.speed or 0\) \* 0\.75 \* Pose\.visualScale\(\), 1\.5, 16 \* Pose\.visualScale\(\)\)/);
   assert.match(naval,/if sh\.wakeRate ~= rate then\s+sh\.wakeFx\.Rate = rate\s+sh\.wakeRate = rate\s+end/);
   assert.match(naval,/if #crews.me == 0 and #crews.foe == 0 then return end[\s\S]*?local mePivot, foePivot = me\.model:GetPivot\(\), foe\.model:GetPivot\(\)/);
   assert.match(naval,/local shipPivot = if side == "me" then mePivot else foePivot\s+local otherPosition = if side == "me" then foePivot.Position else mePivot.Position\s+for _, c in list do\s+local pos = \(shipPivot \* c\.off\)\.Position\s+local look = Vector3\.new\(otherPosition\.X, pos\.Y, otherPosition\.Z\)/);
-  for(const token of ['last.pos, last.t, last.frame = sh.pos, now, (last.frame or 0) + 1','FX.wakeAt[key] = last','if moved <= 0.35 or (sh.speed or 0) <= 1.5 then return end','local step = if MOBILE_VFX then 0.31 else 0.22','local crossCos = if seaMood == "card" then 0 else math.cos(crossTime)','crossCos * 0.27','crossCos * 0.038','poseShip(me, now, meSink, seaMood)','poseShip(foe, now, foeSink, seaMood)','poseShip(e, now, nil, seaMood)','poseShip(al, now, nil, seaMood)']) assert.ok(naval.includes(token),token);
+  for(const token of ['last.pos, last.t, last.frame = sh.pos, now, (last.frame or 0) + 1','FX.wakeAt[key] = last','if moved <= 0.35 or (sh.speed or 0) <= 1.5 then return end','local step = if Pose.visualTier() <= 2 then 0.31 else 0.22','local crossCos = if seaMood == "card" then 0 else math.cos(crossTime)','crossCos * 0.27','crossCos * 0.038','poseShip(me, now, meSink, seaMood)','poseShip(foe, now, foeSink, seaMood)','poseShip(e, now, nil, seaMood)','poseShip(al, now, nil, seaMood)']) assert.ok(naval.includes(token),token);
   assert.match(naval,/local stern = ORIGIN \+ sh\.pos - heading \* sh\.length \* 0\.40/);
   assert.match(naval,/cliff-cornerlarge-rock/);
   assert.match(naval,/cliff-waterfall-stone/);
@@ -4292,7 +4292,7 @@ test('대항해시대 4차 하천·절벽·수관 CC0 등록 및 지형 시차 �
 test('Mare naval weather and distant merchants preserve cadence and restore the scene',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const env=naval.slice(naval.indexOf('local envConnection'),naval.indexOf('-- [후미 흰 포말]'));
-  for(const token of ['if tickSum < (if MOBILE_VFX then 0.20 else 0.10) then return end','elapsed += tickSum','tickSum = 0','local driftTime, bobTime = elapsed * 0.055, elapsed * 1.2','math.sin(driftTime + merchant.speed) * 50','math.sin(bobTime + merchant.speed) * 0.27','if merchant.model:GetPivot() ~= pivot then merchant.model:PivotTo(pivot) end','0.035 + math.sin(elapsed * (if mode == "storm" then 1.5 else 0.6)) * 0.012','if sea.Color ~= waterColor then sea.Color = waterColor end','local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994','local brightness = 0.035 - 0.010 * daylightMix + (if flash then 0.18 else 0)','if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end','for _, anchor in oceanNodes do anchor:Destroy() end','for _, anchor in weatherNodes do anchor:Destroy() end','lighting.ClockTime, lighting.FogColor = savedLighting.clock, savedLighting.fogColor','bloom:Destroy()','sunRays:Destroy()','colorGrade:Destroy()']) assert.ok(env.includes(token),token);
+  for(const token of ['if tickSum < (if Pose.visualTier() <= 2 then 0.20 else 0.10) then return end','elapsed += tickSum','tickSum = 0','local driftTime, bobTime = elapsed * 0.055, elapsed * 1.2','math.sin(driftTime + merchant.speed) * 50','math.sin(bobTime + merchant.speed) * 0.27','if merchant.model:GetPivot() ~= pivot then merchant.model:PivotTo(pivot) end','0.035 + math.sin(elapsed * (if mode == "storm" then 1.5 else 0.6)) * 0.012','if sea.Color ~= waterColor then sea.Color = waterColor end','local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994','local brightness = 0.035 - 0.010 * daylightMix + (if flash then 0.18 else 0)','if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end','for _, anchor in oceanNodes do anchor:Destroy() end','for _, anchor in weatherNodes do anchor:Destroy() end','lighting.ClockTime, lighting.FogColor = savedLighting.clock, savedLighting.fogColor','bloom:Destroy()','sunRays:Destroy()','colorGrade:Destroy()']) assert.ok(env.includes(token),token);
   assert.equal(env.split('envConnection:Disconnect()').length-1,2);
 });
 
@@ -4327,7 +4327,7 @@ test('대항해시대 4차 원경 능선·자연 메시 8종·해안 시각 모�
   const field=readText(root+'src/ReplicatedStorage/Shared/FieldScene.luau');
   const naval=readText(root+'src/ReplicatedStorage/Shared/NavalBattle.luau');
   assert.match(field,/FieldBackdropCrestCount/);
-  assert.match(field,/local backdropCount = if visualMobile then 2 else 4/);
+  assert.match(field,/local backdropCount = if Pose\.visualTier\(\) <= 2 then 2 else 4/);
   assert.match(field,/terrain:FillBall\(center, r, mat\)/);
   assert.match(field,/table.insert\(hills, \{ center, r \}\)/);
   assert.match(field,/AssetIds\["Terrain\/tree-plateau"\]/);
@@ -4749,7 +4749,7 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.match(naval,/elapsed >= nextLightAt[\s\S]*?nextLightAt = elapsed \+ 0\.5/);
  assert.match(naval,/\(startClock \+ elapsed \* \(24 \/ 720\)\) % 24/);
  assert.match(naval,/folder:SetAttribute\("NavalClockTime", clock\)/);
- assert.match(naval,/oceanTerrain\.WaterReflectance = 0\.08 \+ 0\.07 \* daylight/);
+ assert.match(naval,/oceanTerrain\.WaterReflectance = \(0\.08 \+ 0\.07 \* daylight\) \* scale/);
  assert.match(naval,/local tideColor = coast\.water:Lerp\(Color3\.fromRGB\(17, 37, 54\), 0\.12 \+ \(1 - daylight\) \* 0\.24\)/);
  assert.match(naval,/if oceanTerrain\.WaterColor ~= tideColor then oceanTerrain\.WaterColor = tideColor end/);
  assert.match(naval,/daylightMix = daylight/);
@@ -4872,7 +4872,7 @@ test('Mare naval burst timers release external terrain effects on scene destruct
   assert.match(naval,/folder\.Destroying:Connect\(function\(\)\s+for anchor, timer in FX\.burstTimers do\s+task\.cancel\(timer\)\s+anchor:Destroy\(\)\s+end\s+table\.clear\(FX\.burstTimers\)/);
   assert.match(naval,/function FX\.burst\(pos, dir, list, light\)\s+if finished or not folder\.Parent then return end/);
   assert.match(naval,/FX\.burstTimers\[anchor\] = task\.delay\(longest, function\(\)\s+FX\.burstTimers\[anchor\] = nil/);
-  for(const token of ['for _, node in FX.burstPool do node.anchor:Destroy() end','table.clear(FX.burstPool)','if #FX.burstPool[i].emitters == #list then','node = table.remove(FX.burstPool, i)','local pe = existing or Instance.new("ParticleEmitter")','local l = existing or Instance.new("PointLight")','local pe = emitterOn(anchor, e, node.emitters[i])','pe:Emit(math.min(e.n or 8, if MOBILE_VFX then 12 else 26))','if lightTween then lightTween:Cancel(); lightTween:Destroy() end','if finished or not folder.Parent or #FX.burstPool >= (if MOBILE_VFX then 8 else 16) then','pe.Enabled = false','pe.Rate = 0','pe:Clear()','if node.light then node.light.Enabled = false; node.light.Brightness = 0 end','anchor.Parent = nil','table.insert(FX.burstPool, node)']) assert.ok(naval.includes(token),token);
+  for(const token of ['for _, node in FX.burstPool do node.anchor:Destroy() end','table.clear(FX.burstPool)','if #FX.burstPool[i].emitters == #list then','node = table.remove(FX.burstPool, i)','local pe = existing or Instance.new("ParticleEmitter")','local l = existing or Instance.new("PointLight")','local pe = emitterOn(anchor, e, node.emitters[i])','pe:Emit(math.max(1, math.min(math.ceil((e.n or 8) * Pose.visualScale()), 26)))','if lightTween then lightTween:Cancel(); lightTween:Destroy() end','if finished or not folder.Parent or #FX.burstPool >= (if (Pose.visualTier() <= 2) then 8 else 16) then','pe.Enabled = false','pe.Rate = 0','pe:Clear()','if node.light then node.light.Enabled = false; node.light.Brightness = 0 end','anchor.Parent = nil','table.insert(FX.burstPool, node)']) assert.ok(naval.includes(token),token);
   const burst=naval.slice(naval.indexOf('function FX.burst('),naval.indexOf('local ORANGE, YELLOW, RED'));
   assert.ok(burst.indexOf('FX.burstTimers[anchor] = task.delay(longest') < burst.indexOf('table.insert(FX.burstPool, node)'));
   assert.ok(burst.indexOf('anchor.Parent = nil') < burst.indexOf('table.insert(FX.burstPool, node)'));
@@ -4928,9 +4928,9 @@ test('Mare voyage avoids repeated emitter and parent writes and destroys detache
   for(const [property,value] of [['jet.emitter.Rate','jetRate'],['sternEm.Rate','sternRate'],['wake.trail.Enabled','trailEnabled'],['g.model.Parent','gullParent'],['precip.Rate','precipRate'],['hailBurst.Rate','hailRate']]){
     assert.ok(voyage.includes('if '+property+' ~= '+value+' then '+property+' = '+value+' end'),property);
   }
-  assert.match(voyage,/local jetRate = math\.floor\(flow \* \(15 \+ 10 \* roughness\)\)/);
-  assert.match(voyage,/local precipRate = math\.floor\(weather\.rate \* weatherLevel \* \(if mobile then 0\.60 else 1\)\)/);
-  assert.match(voyage,/if breakWave then\s+jet\.emitter:Emit\(math\.ceil\(3 \+ 5 \* flow \+ 4 \* roughness\)\)/);
+  assert.match(voyage,/local jetRate = math\.floor\(flow \* \(15 \+ 10 \* roughness\) \* visualScale\)/);
+  assert.match(voyage,/local precipRate = math\.floor\(weather\.rate \* weatherLevel \* visualScale\)/);
+  assert.match(voyage,/if breakWave then\s+jet\.emitter:Emit\(math\.ceil\(\(3 \+ 5 \* flow \+ 4 \* roughness\) \* visualScale\)\)/);
   assert.match(voyage,/table\.clear\(helmConns\)\s+--[^\n]*\n\s+for _, g in gulls do\s+if not g\.model\.Parent then g\.model:Destroy\(\) end\s+end\s+folder:Destroy\(\)/);
 });
 
@@ -4973,7 +4973,7 @@ test('Mare naval damage fire reuses per-ship emission values and preserves thres
   const fire=naval.slice(naval.indexOf('function FX.shipFire'),naval.indexOf('-- [접현 충돌]'));
   assert.ok(fire.indexOf('if not state and hp >= 0.62 then return end') < fire.indexOf('local profile = sh.fx or DEFAULT_FX'));
   assert.ok(fire.indexOf('if state and now < state.next then return end') < fire.indexOf('local profile = sh.fx or DEFAULT_FX'));
-  for(const token of ['state.next = now + 0.14','local rootFrame = root.CFrame','vent.Position = rootFrame:PointToObjectSpace(origin)','if MOBILE_VFX then 1 elseif stage <= 2 then 1 elseif stage <= 4 then 2 else 3','local severity = math.clamp((0.62 - hp) / 0.62, 0, 1)','local sootRate = math.floor(severity * (if MOBILE_VFX then 10 else (7 + stage * 3)))','local fireRate = if hp < 0.42 then math.floor((0.42 - hp) * (if MOBILE_VFX then 46 else (38 + stage * 9))) else 0','local brightness = if hp < 0.42 then severity * (if MOBILE_VFX then 1.1 else (1.0 + stage * 0.2)) * (0.85 + 0.15 * math.sin(now * 13)) else 0','if vent.soot.Rate ~= sootRate then vent.soot.Rate = sootRate end','if vent.fire.Rate ~= fireRate then vent.fire.Rate = fireRate end','if vent.soot.Enabled ~= sootEnabled then vent.soot.Enabled = sootEnabled end','if vent.fire.Enabled ~= fireEnabled then vent.fire.Enabled = fireEnabled end','if vent.glow.Brightness ~= brightness then vent.glow.Brightness = brightness end']) assert.ok(fire.includes(token),token);
+  for(const token of ['state.next = now + 0.14','local rootFrame = root.CFrame','vent.Position = rootFrame:PointToObjectSpace(origin)','if (Pose.visualTier() <= 2) then 1 elseif stage <= 2 then 1 elseif stage <= 4 then 2 else 3','local severity = math.clamp((0.62 - hp) / 0.62, 0, 1)','local sootRate = math.floor(severity * (if (Pose.visualTier() <= 2) then 10 else (7 + stage * 3)))','local fireRate = if hp < 0.42 then math.floor((0.42 - hp) * (if (Pose.visualTier() <= 2) then 46 else (38 + stage * 9))) else 0','local brightness = if hp < 0.42 then severity * (if (Pose.visualTier() <= 2) then 1.1 else (1.0 + stage * 0.2)) * (0.85 + 0.15 * math.sin(now * 13)) else 0','if vent.soot.Rate ~= sootRate then vent.soot.Rate = sootRate end','if vent.fire.Rate ~= fireRate then vent.fire.Rate = fireRate end','if vent.soot.Enabled ~= sootEnabled then vent.soot.Enabled = sootEnabled end','if vent.fire.Enabled ~= fireEnabled then vent.fire.Enabled = fireEnabled end','if vent.glow.Brightness ~= brightness then vent.glow.Brightness = brightness end']) assert.ok(fire.includes(token),token);
   assert.ok(fire.indexOf('local brightness =') < fire.indexOf('for _, vent in state.vents do'));
 });
 
@@ -5036,7 +5036,7 @@ test('Mare naval fleet wake shares weather and alternation without changing part
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const wake=naval.slice(naval.indexOf('function FX.wake('),naval.indexOf('function FX.damage('));
   assert.ok(!wake.includes('GetAttribute("NavalWeatherMode")'));
-  for(const token of ['function FX.wake(sh, key, now, waveBoost)','local step = if MOBILE_VFX then 0.31 else 0.22','if moved <= 0.35 or (sh.speed or 0) <= 1.5 then return end','local evenFrame = last.frame % 2 == 0','local spraySide = if evenFrame then 1 else -1','if not MOBILE_VFX or side == spraySide then','if rowing and not MOBILE_VFX and evenFrame then','n = if MOBILE_VFX then 5 else 9']) assert.ok(wake.includes(token),token);
+  for(const token of ['function FX.wake(sh, key, now, waveBoost)','local step = if Pose.visualTier() <= 2 then 0.31 else 0.22','if moved <= 0.35 or (sh.speed or 0) <= 1.5 then return end','local evenFrame = last.frame % 2 == 0','local spraySide = if evenFrame then 1 else -1','if Pose.visualTier() >= 3 or side == spraySide then','if rowing and Pose.visualTier() >= 3 and evenFrame then','n = if (Pose.visualTier() <= 2) then 5 else 9']) assert.ok(wake.includes(token),token);
   const fleet=naval.slice(naval.indexOf('-- [함대 항적]'),naval.indexOf('FX.damage(me, "me", now)'));
   assert.equal(fleet.split('GetAttribute("NavalWeatherMode")').length-1,1);
   for(const token of ['local waveBoost = if wakeMood == "storm" then 1.45 elseif wakeMood == "rain" then 1.18 else 1','FX.wake(me, "me", now, waveBoost)','FX.wake(foe, "foe", now, waveBoost)','FX.wake(e, "e" .. i, now, waveBoost)','FX.wake(al, "a" .. i, now, waveBoost)','local wakePhase = math.floor(now * 3)','if not MOBILE_VFX or (i + wakePhase) % 2 == 0 then']) assert.ok(fleet.includes(token),token);
