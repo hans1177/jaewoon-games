@@ -4740,7 +4740,10 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.match(naval,/local tideColor = coast\.water:Lerp\(Color3\.fromRGB\(17, 37, 54\), 0\.12 \+ \(1 - daylight\) \* 0\.24\)/);
  assert.match(naval,/if oceanTerrain\.WaterColor ~= tideColor then oceanTerrain\.WaterColor = tideColor end/);
  assert.match(naval,/daylightMix = daylight/);
- assert.match(naval,/local brightness = -0\.12 \+ 0\.145 \* daylightMix \+ \(if flash then 0\.23 else 0\)/);
+ assert.match(naval,/local brightness = 0\.035 - 0\.010 \* daylightMix \+ \(if flash then 0\.18 else 0\)/);
+ assert.match(naval,/colorGrade\.Brightness = if phase == "night" then 0\.035/);
+ assert.match(naval,/if mode ~= "storm" then colorGrade\.Brightness = 0\.035 - 0\.010 \* daylight end/);
+ assert.match(naval,/lighting\.Ambient, lighting\.ExposureCompensation = savedLighting\.indoorAmbient, savedLighting\.exposure/);
  assert.match(naval,/oceanTerrain\.WaterColor = oldWater\.color/);
  assert.match(naval,/lighting\.ClockTime, lighting\.FogColor = savedLighting\.clock, savedLighting\.fogColor/);
 });
