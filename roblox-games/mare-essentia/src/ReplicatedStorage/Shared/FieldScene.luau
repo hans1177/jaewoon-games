@@ -2310,12 +2310,17 @@ function FieldScene.start(opts)
 		end
 		-- 실제 등록된 계절·수종 원본만 군락에 합류한다. 미등록 식생은 기존 수종을 보존한다.
 		do
+			-- [기후 우선] 건조 산지에 알프스 수목, 열대 습지에 온대 수목을 강제로 넣지 않는다.
 			local candidates = if winterScene then { "veg_birch_snow", "veg_alpine_conifer" }
-				elseif questTerrain == "highland" then { "veg_alpine_conifer", "veg_conifer_grove" }
-				elseif tropical then { "veg_coconut_palm_3", "veg_coconut_palm_4", "veg_palm_grove" }
-				elseif questTerrain == "lake" or questTerrain == "swamp" then { "veg_river_willow_1", "veg_river_willow_2" }
-				elseif region == "korea" or region == "japan" or region == "china" then { "veg_bamboo_tall", "veg_conifer_grove" }
 				elseif arid then { "veg_dry_canopy" }
+				elseif tropical then
+					(if questTerrain == "highland" then { "tree_large", "tree-high" }
+						else { "veg_coconut_palm_3", "veg_coconut_palm_4", "veg_palm_grove" })
+				elseif questTerrain == "lake" or questTerrain == "swamp" then { "veg_river_willow_1", "veg_river_willow_2" }
+				elseif region == "korea" or region == "japan" or region == "china" then
+					(if questTerrain == "highland" then { "tree-pinedefaulta", "veg_conifer_grove" }
+						else { "veg_bamboo_tall", "veg_conifer_grove" })
+				elseif questTerrain == "highland" then { "veg_alpine_conifer", "veg_conifer_grove" }
 				elseif season == "가을" then { "veg_birch_autumn", "veg_autumn_grove" }
 				elseif northern then { "veg_birch_green", "veg_northern_grove", "veg_conifer_grove" }
 				else { "veg_birch_green", "veg_forest_edge" }
@@ -3126,10 +3131,19 @@ function FieldScene.start(opts)
 			if type(siteId) == "string" and string.match(siteId, "^[a-z0-9_]+$") then
 				local asset = "field_" .. siteId
 				if AssetIds["Terrain/" .. asset] then
-					local entry = { "Terrain", asset, if visualMobile then 60 else 85, nil, nil, false }
-					entry.position = ORIGIN + Vector3.new(half * 0.65, 0, horizonZ)
-					entry.band, entry.horizon, entry.briefBackdrop = "far", true, true
-					stageFeature(entry)
+					-- [전용 원경 접지] 전장 크기에 비례한 X는 기존 원경 복셀 지반을 벗어날 수 있다.
+					-- 지반 중심의 제한된 좌표에서 실제 지면을 확인한 뒤 기존 지연 배치로 전달한다.
+					local x = math.min(half * 0.65, if visualMobile then 24 else 32)
+					local hit = workspace:Raycast(ORIGIN + Vector3.new(x, 100, horizonZ - 24),
+						Vector3.new(0, -140, 0), groundRay)
+					if hit then
+						local entry = { "Terrain", asset, if visualMobile then 60 else 85, nil, nil, false }
+						entry.position = hit.Position
+						entry.band, entry.horizon, entry.briefBackdrop = "far", true, true
+						stageFeature(entry)
+					else
+						folder:SetAttribute("FieldBriefBackdropGroundMissing", asset)
+					end
 				end
 			end
 		end
