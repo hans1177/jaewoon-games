@@ -109,9 +109,51 @@ with tempfile.TemporaryDirectory() as root:
     assert json.loads(git('show',candidate+':'+batch)) == merged
     assert git('show',candidate+':roblox-games/demo/src/Ui.luau') == git('show',head+':roblox-games/demo/src/Ui.luau')
     assert (folder/'check.json').read_text() == '[]'
+    permanent, batch_path = q.batch_commit(head,'demo',None,h,{rel:result})
+    assert batch_path is None
+    assert git('diff','--name-only',head,permanent) == rel
+    assert json.loads(git('show',permanent+':'+rel)) == result
+    assert git('show',permanent+':roblox-games/demo/src/Ui.luau') == git('show',head+':roblox-games/demo/src/Ui.luau')
     src.write_text('local root = overlayGui("NewRoot", 1)\nlocal value = 1\nlocal dlg = { button = "OtherLabel", callback = broken }\n')
     git('add',str(src))
     git('commit','-qm','behavior changed')
     assert not p.selector_changes(head,git('rev-parse','HEAD'),'demo')
+`], {stdio:'pipe'});
+});
+
+test('검증 코드 원본 반영: 실제 실행 근거, 모든 클릭, 단계, 캡처, 콘솔 확인 필수', () => {
+  execFileSync('python3', ['-c', String.raw`
+import sys, copy
+sys.path.insert(0, 'tools/devloop')
+import studio_queue as q
+head='a'*40
+tag='studio-run/test'
+rel='roblox-games/mare-essentia/tools/devloop/studio-scripts/_batch/example.json'
+merged=[{'type':'click_text','text':'새 버튼'}, {'type':'luau','code':'assert(state.ok)'}, {'type':'capture','name':'after'}]
+summary={'plannedSteps':3,'completedSteps':3,'plannedClicks':1,'successfulClicks':1,'plannedFrames':1,'capturedFrames':1,'skippedOptionalClicks':0,'abortedEarly':False}
+run={'headSha':head,'headBranch':tag,'conclusion':'success','workflowName':'Devloop Studio Capture'}
+checks={'runId':12345,'sourceRevision':head,'scriptIdentity':rel,'result':'PASS','errors':[],'portBatch':None,'summary':summary.copy(),
+        'steps':[{'step':i,'type':step['type'],'status':'PASS'} for i,step in enumerate(merged)]}
+raw={'sourceRevision':head,'errors':[],'summary':summary.copy(),'consoleCapture':{'captured':True,'errors':[]}}
+def valid(r=run,c=checks,w=raw):
+    return q.verified_sync_evidence(r,c,w,12345,tag,rel,merged)
+assert valid()
+for field,value in [('conclusion','failure'),('headSha','b'*40),('headBranch','main'),('workflowName','Other')]:
+    r=copy.deepcopy(run);r[field]=value
+    assert not valid(r=r), field
+for field,value in [('result','FAIL'),('sourceRevision','b'*40),('scriptIdentity','different.json'),('runId',12346),('errors',['error']),('portBatch',2)]:
+    c=copy.deepcopy(checks);c[field]=value
+    assert not valid(c=c), field
+for status in ['SKIPPED','NOT_RUN','FAIL']:
+    c=copy.deepcopy(checks);c['steps'][0]['status']=status
+    assert not valid(c=c), status
+for field,value in [('successfulClicks',0),('capturedFrames',0),('completedSteps',2),('skippedOptionalClicks',1),('abortedEarly',True)]:
+    c,w=copy.deepcopy(checks),copy.deepcopy(raw)
+    c['summary'][field]=w['summary'][field]=value
+    assert not valid(c=c,w=w), field
+w=copy.deepcopy(raw);w['consoleCapture']['errors']=['runtime error']
+assert not valid(w=w)
+w=copy.deepcopy(raw);w['consoleCapture']['captured']=False
+assert not valid(w=w)
 `], {stdio:'pipe'});
 });

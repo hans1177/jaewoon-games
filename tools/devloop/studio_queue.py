@@ -107,8 +107,7 @@ def resolve(ref):
 
 def batch_commit(base_sha, game, merged, h, synced_scripts=None):
     """대상 커밋 + 검증 묶음 및 동기화 후보만 격리 가지에 기록한다."""
-    rel = f"roblox-games/{game}/tools/devloop/studio-scripts/_batch/{h}.json"
-    blob = sh(["git", "hash-object", "-w", "--stdin"], inp=json.dumps(merged, ensure_ascii=False, indent=1) + "\n")
+    rel = f"roblox-games/{game}/tools/devloop/studio-scripts/_batch/{h}.json" if merged is not None else None
     env = dict(os.environ, GIT_INDEX_FILE=os.path.join(ROOT, ".git", f"studio-batch-{h}.idx"))
     def g(cmd, inp=None):
         r = subprocess.run(cmd, capture_output=True, text=True, input=inp, cwd=ROOT, env=env)
@@ -116,7 +115,9 @@ def batch_commit(base_sha, game, merged, h, synced_scripts=None):
             raise RuntimeError(r.stderr)
         return r.stdout.strip()
     g(["git", "read-tree", base_sha])
-    g(["git", "update-index", "--add", "--cacheinfo", f"100644,{blob},{rel}"])
+    if rel:
+        blob = sh(["git", "hash-object", "-w", "--stdin"], inp=json.dumps(merged, ensure_ascii=False, indent=1) + "\n")
+        g(["git", "update-index", "--add", "--cacheinfo", f"100644,{blob},{rel}"])
     for script, steps in sorted((synced_scripts or {}).items()):
         prefix = f"roblox-games/{game}/tools/devloop/studio-scripts/"
         if not script.startswith(prefix) or "/" in script[len(prefix):] or not script.endswith(".json") or script[len(prefix):].startswith("_"):
@@ -128,7 +129,8 @@ def batch_commit(base_sha, game, merged, h, synced_scripts=None):
         os.remove(env["GIT_INDEX_FILE"])
     except OSError:
         pass
-    commit = sh(["git", "commit-tree", tree, "-p", base_sha, "-m", f"studio batch {h} on {base_sha[:12]}"])
+    message = f"studio batch {h} on {base_sha[:12]}" if rel else f"qa selector sync {h} on {base_sha[:12]}"
+    commit = sh(["git", "commit-tree", tree, "-p", base_sha, "-m", message])
     return commit, rel
 
 
@@ -361,6 +363,105 @@ def drain_once(items):
         return code
 
 
+# ── 검증 코드 영구 반영: 실제 Studio 성공 근거가 있는 후보만 기존 PR 경로로 ──
+def verified_sync_evidence(run, checks, raw, rid, tag, rel, merged):
+    """실제 실행 커밋과 검사 단계 전부를 대조한다. 일반 검사 판정을 완화하지 않는다."""
+    head = run.get("headSha", "")
+    if (run.get("conclusion") != "success" or run.get("headBranch") != tag
+            or run.get("workflowName") != "Devloop Studio Capture"
+            or len(head) != 40 or any(c not in "0123456789abcdef" for c in head)):
+        return False
+    if (str(checks.get("runId")) != str(rid) or checks.get("sourceRevision") != head
+            or raw.get("sourceRevision") != head or checks.get("scriptIdentity") != rel
+            or checks.get("result") != "PASS" or checks.get("portBatch")
+            or checks.get("errors") != [] or raw.get("errors") != []):
+        return False
+    summary = raw.get("summary") or {}
+    clicks = sum(st.get("type") in ("click_text", "click_from_luau") for st in merged)
+    frames = sum(st.get("type") == "capture" for st in merged)
+    if (not clicks or not frames or summary != checks.get("summary")
+            or summary.get("plannedSteps") != len(merged) or summary.get("completedSteps") != len(merged)
+            or summary.get("plannedClicks") != clicks or summary.get("successfulClicks") != clicks
+            or summary.get("plannedFrames") != frames or summary.get("capturedFrames", 0) < frames
+            or summary.get("skippedOptionalClicks", 0) or summary.get("abortedEarly")):
+        return False
+    rows = checks.get("steps")
+    cap = raw.get("consoleCapture") or {}
+    return (isinstance(rows, list) and len(rows) == len(merged)
+            and all(row.get("step") == i and row.get("type") == step.get("type")
+                    and row.get("status") == "PASS" for i, (row, step) in enumerate(zip(rows, merged)))
+            and cap.get("captured") is True and cap.get("errors") == [])
+
+
+def persist_sync(base, game, merged, synced, h, tag, rel, rid):
+    """실물 검사 성공 후 원본 검사 파일만 PR에 남긴다. main 직접 쓰기/강제 병합 금지."""
+    if not synced:
+        return 0
+    if game != "mare-essentia":
+        print("STUDIO_QA_SYNC_UNVERIFIED=NO_CANONICAL_ARCHIVE_ROUTE")
+        return 1
+    try:
+        run = json.loads(sh(["gh", "run", "view", str(rid), "-R", REPO,
+                             "--json", "headSha,headBranch,conclusion,workflowName"]))
+        def archived(name):
+            return json.loads(sh(["gh", "api", f"repos/{REPO}/contents/runs/{rid}/{name}?ref={game}-studio-frames",
+                                  "-H", "Accept: application/vnd.github.raw"]))
+        checks, raw = archived("checks.json"), archived("report.json")
+        if not verified_sync_evidence(run, checks, raw, rid, tag, rel, merged):
+            raise RuntimeError("EXACT_STUDIO_EVIDENCE_REQUIRED")
+        head = run["headSha"]
+        sh(["git", "fetch", "--no-tags", "-q", "origin", head])
+        if sh(["git", "rev-parse", head + "^"]) != base:
+            raise RuntimeError("EXECUTED_CANDIDATE_PARENT_MISMATCH")
+        if set(sh(["git", "diff", "--name-only", base, head]).splitlines()) != set(synced) | {rel}:
+            raise RuntimeError("EXECUTED_CANDIDATE_SCOPE_MISMATCH")
+        for file, steps in {**synced, rel: merged}.items():
+            if json.loads(sh(["git", "show", f"{head}:{file}"])) != steps:
+                raise RuntimeError("EXECUTED_SCRIPT_CONTENT_MISMATCH:" + file)
+        # main의 동일 게임 트리와 중앙 정책이 달라졌으면 오래된 검사로 반영하지 않는다.
+        sh(["git", "fetch", "--no-tags", "-q", "origin", "main"])
+        main = sh(["git", "rev-parse", "FETCH_HEAD^{commit}"])
+        sh(["git", "merge-base", "--is-ancestor", base, main])
+        policy = ["company-learning/platform-release-roadmap.json", "company-learning/company-log-map.json",
+                  "company-learning/company-architecture-map.json", "company-learning/security-immune-system.json"]
+        hashes = {}
+        for file in [f"roblox-games/{game}", *policy]:
+            old = sh(["git", "rev-parse", f"{base}:{file}"])
+            if old != sh(["git", "rev-parse", f"{main}:{file}"]):
+                raise RuntimeError("CURRENT_SOURCE_OR_POLICY_CHANGED:" + file)
+            hashes[file] = old
+        branch = f"vibe/qa-sync-{base[:12]}-{h}"
+        prs = json.loads(sh(["gh", "pr", "list", "-R", REPO, "--head", branch, "--base", "main",
+                              "--state", "all", "--json", "number,state,url"]))
+        if prs:
+            pr = prs[0]
+            print(f"STUDIO_QA_SYNC_PR={pr['state']}:{pr['url']}")
+            return 0 if pr["state"] in ("OPEN", "MERGED") else 1
+        commit, _ = batch_commit(base, game, None, h, synced)
+        if set(sh(["git", "diff", "--name-only", base, commit]).splitlines()) != set(synced):
+            raise RuntimeError("PERSISTENT_QA_SCOPE_MISMATCH")
+        remote = sh(["git", "ls-remote", "origin", f"refs/heads/{branch}"])
+        if remote:
+            sh(["git", "fetch", "--no-tags", "-q", "origin", f"refs/heads/{branch}"])
+            if sh(["git", "rev-parse", "FETCH_HEAD^{tree}"]) != sh(["git", "rev-parse", commit + "^{tree}"]):
+                raise RuntimeError("EXISTING_SYNC_BRANCH_CONTENT_MISMATCH")
+        else:
+            sh(["git", "push", "-q", "origin", f"{commit}:refs/heads/{branch}"])
+        body = (f"실제 Studio 실행 {rid}: https://github.com/{REPO}/actions/runs/{rid}\n"
+                f"기준 소스 {base}, 실행 커밋 {head}, 현재 main {main}\n"
+                "기존 검사 단계·단언·선택 여부·시간 제한 보존. 게임 소스 변경 없음.\n"
+                "실제 클릭·화면·단계·콘솔·스크립트 원본 확인. 실행용 묶음 파일 제외.\n"
+                "기존 PR 검사와 병합 권한 유지. 이 PR 생성만으로 main 반영 또는 배포 완료 아님.\n"
+                + "\n".join(f"{file}: {digest}" for file, digest in hashes.items()))
+        url = sh(["gh", "pr", "create", "-R", REPO, "--base", "main", "--head", branch,
+                  "--title", "검증된 게임 화면 변경과 Studio 검사 동기화", "--body", body])
+        print("STUDIO_QA_SYNC_PR=OPEN:" + url)
+        return 0
+    except (RuntimeError, ValueError, TypeError, KeyError) as error:
+        print("STUDIO_QA_SYNC_UNVERIFIED=" + str(error))
+        return 1
+
+
 def run_batch(a):
     base = resolve(a["ref"]) if a["ref"] else None
     synced = {}
@@ -391,13 +492,15 @@ def run_batch(a):
         print("--ref 가 필요해요")
         return 2
     tag = tag_name(base, h)
+    rel = f"roblox-games/{a['game']}/tools/devloop/studio-scripts/_batch/{h}.json"
     out = a["out"] or os.path.join(ROOT, ".studio", tag.replace("/", "_"))
     # 재사용
     if not a.get("force"):
         for r in runs_for(tag):
             if r.get("conclusion") == "success":
                 print(f"재사용 {tag} 실행 {r['databaseId']} (이미 성공)")
-                return report(r["databaseId"], out, a["pr"], merged, tag)
+                code = report(r["databaseId"], out, a["pr"], merged, tag)
+                return code or persist_sync(base, a["game"], merged, synced, h, tag, rel, r["databaseId"])
     commit, rel = batch_commit(base, a["game"], merged, h, synced)
     if a.get("dry_run"):
         print(f"계획: {tag} → {commit[:12]} 파일 {rel} 단계 {len(merged)}")
@@ -431,7 +534,7 @@ def run_batch(a):
         if concl != "success" or code != 0:
             print(f"STUDIO_QA_REPAIR_REQUIRED={base}:{rid}: {concl}, report={code}")
             return 1
-        return 0
+        return persist_sync(base, a["game"], merged, synced, h, tag, rel, rid)
     return 1
 
 
