@@ -5035,3 +5035,29 @@ test('Studio retains errors and continues only existing independent Mare observa
   assert.ok(script.includes('remainingSteps:unexecutedSteps.length,unexecutedSteps'));
   assert.ok(script.includes("(!report.errors.length?'PASS':'FAIL')"));
 });
+
+// [종합 오류표] 실제 독립 메뉴 실패만 다음 장면으로 연결하고 나머지 실패는 중단한다.
+test('Studio collects independent menu assertion failures without suppressing failures or dependent actions',()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const scheduledCaptureIndex=',begin);
+  assert.ok(begin>=0&&end>begin);
+  const decision=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const index=steps.findIndex((row,i)=>row.code?.includes('ROUTE_CHART_CONTENT_MISSING')&&steps[i+1]?.name==='qa_click_route_to_map');
+  assert.ok(index>=0);
+  const message='ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:AssistantCommand:30: ROUTE_CHART_CONTENT_MISSING | text';
+  const current=steps[index];
+  assert.equal(decision(message,steps,index,current,true,false),true);
+  assert.equal(decision(message,steps,index,current,false,false),false);
+  assert.equal(decision(message,steps,index,current,true,true),false);
+  for(const error of ['MCP timeout: tools/call','Target is not reachable','AssistantCommand:30: UNKNOWN_ERROR'])
+    assert.equal(decision(error,steps,index,current,true,false),false);
+  for(const row of [{...current,type:'click_from_luau'},{...current,ctx:'Server'},{...current,code:current.code+' workspace:SetAttribute("x",1)'}])
+    assert.equal(decision(message,steps,index,row,true,false),false);
+  const dependent=steps.slice();dependent[index+2]={type:'click_from_luau'};
+  assert.equal(decision(message,dependent,index,current,true,false),false);
+  assert.ok(script.indexOf('report.errors.push(\'step\'+n')<script.indexOf('if(collectAndContinue)'));
+  assert.ok(script.includes('remainingSteps:unexecutedSteps.length,unexecutedSteps'));
+  assert.ok(script.includes('report.log.some(item=>item.step===row.screenshotStep&&item.capture===row.nextScreenshot&&item.files>0)'));
+  assert.ok(script.includes("(!report.errors.length?'PASS':'FAIL')"));
+});
