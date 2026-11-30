@@ -44,8 +44,11 @@ jobs:
         with:
           ref: main
           fetch-depth: 100
-          filter: blob:none
+          sparse-checkout: tools/devloop
           lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Verify completed Studio synchronization and retain only proven QA
         env:
           GH_TOKEN: ${{ github.token }}
