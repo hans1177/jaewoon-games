@@ -4333,9 +4333,9 @@ test('Mare nine weapon families have distinct authored normal and skill R15 game
   assert.ok(field.includes('local party = if type(opts.allies) == "table" then opts.allies else {}')
     && field.includes('status:SetAttribute("CompanionId", member.id)')
     && field.includes('status:SetAttribute("CombatEnabled", false)')
-    && field.includes('FieldAllyPortrait')&&field.includes('local companionRows: { any } = {}')
+    && field.includes('FieldAllyPortrait')&&field.includes('local companionRows: { any } = if type(opts.allies) == "table" then opts.allies else {}')
     && !field.includes('a.nextSkill')&&!field.includes('a.skillCd[sid]')&&!field.includes('castEffect(sid, a.name')&&!field.includes('activeHealers'),
-    'party IDs and portraits are preserved but party combat and healing must stay disabled');
+    'party IDs and portraits are preserved; advice and existing passive support do not create independent 3D combat companions');
   assert.ok(field.includes('not fieldStreakResult.credited[creditedSeq]')
     && field.includes('if hits == 0 and not sceneryHit and hitActionSeq >= streakCountedSeq then endStreak("헛손질") end')
     && field.includes('now - lastCombatAt >= 8')

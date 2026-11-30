@@ -1368,6 +1368,37 @@ function NavalBattle.play(opts)
 		return fill, pct, nm
 	end
 	local meFill, mePct, meName = bar("L", "우리 배")
+	do
+		-- 항구/지상전과 같은 반응형 주인공 초상 규격.
+		local spec = opts.heroPortrait
+		if not opts.cardOnly and spec and spec.id then
+			local face = Instance.new("ImageLabel")
+			face.Name = "NavalHeroPortrait"
+			face.Size = if battleViewport.X < 610 or battleViewport.Y < 450 then UDim2.fromOffset(58, 76) else UDim2.fromOffset(78, 102)
+			face.Position = UDim2.fromOffset(16, 8)
+			face.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
+			face.BorderSizePixel = 0
+			face.ScaleType = Enum.ScaleType.Crop
+			face.Image = "rbxassetid://" .. tostring(spec.id)
+			face.ImageRectOffset = spec.offset or Vector2.zero
+			face.ImageRectSize = spec.size or Vector2.zero
+			face.ZIndex = 6
+			face.Parent = gui
+			Instance.new("UICorner", face).CornerRadius = UDim.new(0, 12)
+			local border = Instance.new("UIStroke", face)
+			border.Color, border.Thickness = Color3.fromRGB(226, 182, 92), 2
+			-- 좁은 세로 화면에서는 기존 체력 막대를 초상 밑에 유지한다.
+			if battleViewport.X >= 610 then
+				local shift = face.Size.X.Offset + 10
+				meFill.Parent.Position += UDim2.fromOffset(shift, 0)
+				meFill.Parent.Size -= UDim2.fromOffset(shift, 0)
+				meName.Position += UDim2.fromOffset(shift, 0)
+				meName.Size -= UDim2.fromOffset(shift, 0)
+			else
+				face.Position = UDim2.fromOffset(16, 66)
+			end
+		end
+	end
 	local foeFill, foePct = bar("R", opts.enemyName or "해적선")
 	if opts.bossId and BossDefs.Patterns[opts.bossId] then
 		foe.bossPhase = 1
@@ -1463,7 +1494,7 @@ function NavalBattle.play(opts)
 	end
 	local myCards, foeCards = {}, {}
 	do
-		local mine = cardRow(0, 0, 66)
+		local mine = cardRow(0, 0, if gui:FindFirstChild("NavalHeroPortrait") then (if battleViewport.X < 610 then 148 elseif battleViewport.Y < 450 then 90 else 116) else 66)
 		table.insert(myCards, { c = card(mine, opts.shipName or "기함", Color3.fromRGB(91, 181, 120), true), share = 1 })
 		for _, f in opts.fleet or {} do
 			table.insert(myCards, { c = card(mine, f, Color3.fromRGB(91, 181, 120), false), share = 0.5 })
@@ -1509,36 +1540,85 @@ function NavalBattle.play(opts)
 	end
 	local sailLabel = label(gui, "", 14, Color3.fromRGB(150, 220, 255))
 	-- 동료 조언 띠: 항해사·포수 등이 상황을 보고 한마디 (한 번에 하나, 같은 말은 두 번까지)
-	local adviceLine = label(gui, "", 14, Color3.fromRGB(255, 236, 190))
-	adviceLine.AnchorPoint = Vector2.new(0.5, 0)
-	adviceLine.Position = UDim2.new(0.5, 0, 0, 112)
-	adviceLine.Size = UDim2.fromOffset(math.min(520, battleViewport.X - 32), 42)
-	adviceLine.TextSize = if battleViewport.X < 480 then 16 else 20
-	adviceLine.ZIndex = 25
-	adviceLine.Active = false
-	adviceLine.Visible = true -- [상단 중앙] 모바일에서도 동료 길잡이 도움말 표시.
-	adviceLine.BackgroundColor3 = Color3.fromRGB(34, 28, 22)
+	local adviceLine = Instance.new("Frame")
+	adviceLine.Name = "NavalCompanionDialogue"
+	adviceLine.Position = UDim2.fromOffset(16, if gui:FindFirstChild("NavalHeroPortrait") then (if battleViewport.X < 610 then 200 elseif battleViewport.Y < 450 then 142 else 168) else 118)
+	adviceLine.Size = UDim2.fromOffset(math.min(360, battleViewport.X - 32), if battleViewport.X < 610 or battleViewport.Y < 450 then 88 else 114)
 	adviceLine.BackgroundTransparency = 1
-	adviceLine.TextTransparency = 1
-	adviceLine.TextStrokeTransparency = 1
-	adviceLine.TextWrapped = true
-	local adviceCorner = Instance.new("UICorner")
-	adviceCorner.CornerRadius = UDim.new(0, 8)
-	adviceCorner.Parent = adviceLine
+	adviceLine.ZIndex = 40
+	adviceLine.Active = false
+	adviceLine.Visible = false
+	adviceLine.Parent = gui
 	local adviceNext, adviceShown = 0, {}
 	do
 		local portrait = Instance.new("ImageLabel")
 		portrait.Name = "DutyPortrait"
-		portrait.BackgroundTransparency = 1
-		portrait.Size = UDim2.fromOffset(32, 42)
-		portrait.Position = UDim2.fromOffset(3, 0)
-		portrait.ScaleType = Enum.ScaleType.Fit
-		portrait.ZIndex = 26
+		portrait.Size = if battleViewport.X < 610 or battleViewport.Y < 450 then UDim2.fromOffset(58, 76) else UDim2.fromOffset(78, 102)
+		portrait.Position = UDim2.fromOffset(0, 0)
+		portrait.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
+		portrait.BorderSizePixel = 0
+		portrait.ScaleType = Enum.ScaleType.Crop
+		portrait.ZIndex = 41
 		portrait.Visible = false
 		portrait.Parent = adviceLine
+		Instance.new("UICorner", portrait).CornerRadius = UDim.new(0, 12)
+		local outline = Instance.new("UIStroke", portrait)
+		outline.Color, outline.Thickness = Color3.fromRGB(226, 182, 92), 2
 		local pulse = Instance.new("UIScale")
 		pulse.Name = "DutyPortraitPulse"
 		pulse.Parent = portrait
+		local bubble = Instance.new("Frame")
+		bubble.Name = "Bubble"
+		bubble.Position = UDim2.fromOffset(portrait.Size.X.Offset + 10, 0)
+		bubble.Size = UDim2.new(1, -portrait.Size.X.Offset - 10, 1, 0)
+		bubble.BackgroundColor3 = Color3.fromRGB(250, 241, 222)
+		bubble.BackgroundTransparency = 0.04
+		bubble.BorderSizePixel = 0
+		bubble.ZIndex = 41
+		bubble.Parent = adviceLine
+		Instance.new("UICorner", bubble).CornerRadius = UDim.new(0, 14)
+		local border = Instance.new("UIStroke", bubble)
+		border.Color, border.Thickness = Color3.fromRGB(150, 110, 60), 1.5
+		local tail = Instance.new("Frame")
+		tail.Name = "Tail"
+		tail.Size = UDim2.fromOffset(14, 14)
+		tail.Position = UDim2.fromOffset(portrait.Size.X.Offset + 3, 24)
+		tail.Rotation = 45
+		tail.BackgroundColor3 = bubble.BackgroundColor3
+		tail.BorderSizePixel = 0
+		tail.ZIndex = 40
+		tail.Parent = adviceLine
+		local who = label(bubble, "", 16, Color3.fromRGB(120, 76, 30))
+		who.Name = "Who"
+		who.Position = UDim2.fromOffset(12, 5)
+		who.Size = UDim2.new(1, -24, 0, 20)
+		who.TextXAlignment = Enum.TextXAlignment.Left
+		who.TextTruncate = Enum.TextTruncate.AtEnd
+		who.TextStrokeTransparency = 1
+		who.Font = Enum.Font.GothamBold
+		who.ZIndex = 42
+		local scroll = Instance.new("ScrollingFrame")
+		scroll.Name = "DialogueText"
+		scroll.Position = UDim2.fromOffset(12, 28)
+		scroll.Size = UDim2.new(1, -24, 1, -36)
+		scroll.BackgroundTransparency = 1
+		scroll.BorderSizePixel = 0
+		scroll.CanvasSize = UDim2.new()
+		scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+		scroll.ScrollBarThickness = 3
+		scroll.ZIndex = 42
+		scroll.Parent = bubble
+		local line = label(scroll, "", 16, Color3.fromRGB(48, 34, 22))
+		line.Name = "Say"
+		line.Size = UDim2.new(1, -4, 0, 0)
+		line.AutomaticSize = Enum.AutomaticSize.Y
+		line.TextXAlignment = Enum.TextXAlignment.Left
+		line.TextYAlignment = Enum.TextYAlignment.Top
+		line.TextWrapped = true
+		line.TextStrokeTransparency = 1
+		line.Font = Enum.Font.Gotham
+		line.ZIndex = 42
 	end
 	local function navalSay(key, text, now, dutyField, receipt)
 		-- 직책은 실제 지원이 다시 발생하면 재표시한다. 연속 포격·매 프레임 조타는 제한한다.
@@ -1562,8 +1642,8 @@ function NavalBattle.play(opts)
 		local portrait = adviceLine.DutyPortrait
 		portrait.Visible = false
 		portrait.DutyPortraitPulse.Scale = 1
-		if support and opts.dutyPortrait then
-			local asset, offset, size = opts.dutyPortrait(support.id)
+		if opts.dutyPortrait and (support or opts.advisorId) then
+			local asset, offset, size = opts.dutyPortrait(if support then support.id else opts.advisorId)
 			if asset then
 				portrait.Image = "rbxassetid://" .. tostring(asset)
 				portrait.ImageRectOffset = offset or Vector2.zero
@@ -1582,7 +1662,7 @@ function NavalBattle.play(opts)
 		adviceNext = now + 9
 		adviceLine:SetAttribute("NavalDutyField", dutyField or "")
 		adviceLine:SetAttribute("NavalDutyActive", support ~= nil)
-		adviceLine.TextColor3 = Color3.fromRGB(255, 236, 190)
+		local tint = Color3.fromRGB(255, 236, 190)
 		local cue = "sfx_bell"
 		if support then
 			local cues = {
@@ -1596,8 +1676,8 @@ function NavalBattle.play(opts)
 				supplies = {Color3.fromRGB(238, 218, 139), "sfx_cargo_drop"},
 			}
 			local style = cues[dutyField]
-			if style then adviceLine.TextColor3 = style[1]; cue = style[2] end
-			if portrait.Visible then
+			if style then tint = style[1]; cue = style[2] end
+			if portrait.Visible and not game:GetService("GuiService").ReducedMotionEnabled then
 				portrait.DutyPortraitPulse.Scale = 1.08
 				adviceShown.pulse = Tw:Create(portrait.DutyPortraitPulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 })
 				adviceShown.pulse:Play()
@@ -1609,16 +1689,20 @@ function NavalBattle.play(opts)
 				text = string.format("%s · %s · %s %.1f%%", text, support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
 			end
 		end
-		adviceLine.Text = string.format("%s%s: %s", if portrait.Visible then "　　　" else "", if support then support.companionName else opts.advisorName or "동료", text)
-		adviceLine.BackgroundTransparency = 0.35
-		adviceLine.TextTransparency = 0
-		adviceLine.TextStrokeTransparency = 1
+		adviceLine.Bubble.Who.Text = (if support then support.companionName else opts.advisorName or "항해 조언") .. (if support then " · 패시브" else "")
+		adviceLine.Bubble.DialogueText.Say.Text = text
+		adviceLine.Bubble.DialogueText.CanvasPosition = Vector2.zero
+		adviceLine.Tail.Visible = portrait.Visible
+		adviceLine.Visible = true
+		if support and (receipt and receipt.amount > 0 or not receipt and (support.rate or 0) > 0) then
+			if adviceShown.passiveCue then adviceShown.passiveCue("패시브 · " .. support.companionName .. " · " .. support.name, tint, true, false, true) end
+			if adviceShown.passiveFx then adviceShown.passiveFx(dutyField, tint) end
+		end
 		task.delay(5.5, function()
 			if adviceLine.Parent and adviceShown.serial == serial then
 				portrait.Visible = false
 				adviceLine:SetAttribute("NavalDutyActive", false)
-				adviceShown.fade = Tw:Create(adviceLine, TweenInfo.new(0.6), { BackgroundTransparency = 1, TextTransparency = 1, TextStrokeTransparency = 1 })
-				adviceShown.fade:Play()
+				adviceLine.Visible = false
 			end
 		end)
 		Sfx.play(cue, 0.25, if support then 1.1 else 1.4, "sfx_click")
@@ -5798,8 +5882,38 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	-- 대포 한 발
 	local kick = 0 -- 포격·피격 때 순간적으로 화각이 튀는 정도
 	-- [중앙 전투 알림] 지상 showCombo와 같은 맥동과 상승 페이드.
-	local function popText(text, color, milestone, isStreak)
-		if finished or not navalHitCue.Parent then return end
+	local function popText(text, color, milestone, isStreak, passive)
+		if not navalHitCue.Parent then return end
+		-- 기존 연타 숫자와 패시브 안내를 별도 줄로 유지한다.
+		if passive then
+			local notice = gui:FindFirstChild("NavalPassiveNotice")
+			if not notice then
+				notice = label(gui, "", 24, Color3.new(1, 1, 1))
+				notice.Name = "NavalPassiveNotice"
+				notice.AnchorPoint = Vector2.new(0.5, 0.5)
+				notice.Position = UDim2.fromScale(0.5, if battleViewport.Y < 480 then 0.51 else 0.37)
+				notice.Size = UDim2.new(0.90, 0, 0, 30)
+				notice.Font = Enum.Font.GothamBlack
+				notice.TextStrokeColor3 = Color3.fromRGB(22, 22, 37)
+				notice.BackgroundTransparency = 1
+				notice.ZIndex = 29
+				Instance.new("UIScale", notice)
+			end
+			local token = (notice:GetAttribute("Serial") or 0) + 1
+			notice:SetAttribute("Serial", token)
+			notice.Text = text
+			notice.TextColor3 = color or Color3.fromRGB(255, 226, 112)
+			notice.TextSize = math.min(28, math.max(16, math.floor(battleViewport.X * 0.84 / math.max(1, utf8.len(text) or #text))))
+			notice.TextStrokeTransparency = 0.15
+			notice.Visible = true
+			notice.UIScale.Scale = if game:GetService("GuiService").ReducedMotionEnabled then 1 else 1.13
+			TweenService:Create(notice.UIScale, TweenInfo.new(0.18), {Scale = 1}):Play()
+			task.delay(2.8, function()
+				if notice.Parent and notice:GetAttribute("Serial") == token then notice.Visible = false end
+			end)
+			return
+		end
+		if finished then return end
 		navalCue.serial += 1
 		local serial = navalCue.serial
 		if navalCue.fade then navalCue.fade:Cancel() end
@@ -5835,6 +5949,20 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		conns[navalCue.timer] = navalCue.timer
 	end
 	skillPop = popText
+	adviceShown.passiveCue = popText
+	adviceShown.passiveFx = function(field, tint)
+		if finished then return end
+		-- 기존 입자 풀/포말 효과만 사용한다. 실제 함선 보정·피해·확률은 변경하지 않는다.
+		local fast = field == "speed" or field == "cannon" or field == "melee"
+		FX.shockRing(ORIGIN + me.pos, tint, if fast then 22 else 16, 0.65)
+		FX.burst(ORIGIN + me.pos + Vector3.new(0, 5, 0), nil, {
+			{tex = "spark", c0 = tint, c1 = Color3.fromRGB(255, 244, 215), s0 = 1.0, s1 = 0.1, life = 0.8,
+				v0 = if fast then 14 else 5, v1 = if fast then 28 else 13, spread = 110, glow = 0.9,
+				n = if MOBILE_VFX then 7 else 16, a0 = 0.03},
+			{tex = "smoke", c0 = tint, c1 = Color3.fromRGB(245, 252, 255), s0 = 1.8, s1 = 4.2, life = 0.65,
+				v0 = 4, v1 = 10, spread = 85, n = if MOBILE_VFX then 3 else 7, a0 = 0.25},
+		}, {color = tint, bright = if MOBILE_VFX then 1.3 else 2.6, range = 22, dur = 0.3})
+	end
 	skillFx = function(id, dur)
 		if not finished then FX.skill(me, id, dur) end
 	end
