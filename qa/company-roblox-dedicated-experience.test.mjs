@@ -567,7 +567,9 @@ test('Mare trade cards use registered 3D Cargo viewports even at compact mobile 
   assert.match(client,/local listPx = 44/);
   assert.match(client,/icon\.Size = UDim2\.fromOffset\(listPx, listPx\)/);
   assert.match(client,/icon\.Name = "TradeIndexArt"/);
-  assert.match(client,/modelIcon\(row, gi\[1\], gi\[2\], gi\[3\], listPx, g\.name, gi\[4\]\)/);
+  assert.match(client,/modelIcon\(row, gi\[1\], gi\[2\], gi\[3\], listPx, g\.name, gi\[4\], nil, nil, true\)/);
+  // 목록의 지연 생성은 실제 등록 Cargo 모델 사용을 대체하지 않는다.
+  assert.match(client,/local lazy = deferPreview and px < 144 and not shipRefit and \(kind == "Cargo" or kind == "Naval"\)/);
   // [현행 탭 교역] 제거된 별도 cardF 화면 대신 목록의 실제 상품 ID와 원화 바인딩을 확인한다.
   assert.match(client,/local listArtId = AssetIds\["Goods\/" \.\. g\.id\]/);
   // 현행 디자인은 별도 음영 이미지 대신 종이 프레임 안에 승인 원화를 직접 표시한다.
