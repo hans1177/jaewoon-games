@@ -1191,7 +1191,7 @@ export function createVibeGraphicsProduction({
     defects:Object.freeze([...(runtimeAudit.repairTargets||[]),...spatialRepairTargets,...nativeImportRepairTargets]),
     beforeAfter:beforeAfterAudit,
     artDirectionReview,
-    preciseArtDirectionRepairTargets:Object.freeze((artDirectionReview?.repairTargets||[]).filter(row=>row.sourcePath&&row.targetId&&row.property)),
+    preciseArtDirectionRepairTargets:Object.freeze((runtimeAudit.repairTargets||[]).filter(row=>row.surface==='ART_DIRECTION'&&row.sourcePath&&row.targetId&&row.property)),
     highEndFrames:highEndFrameAudit,
     sameCaptureConditionsRequired:true,
     changedVisualResponsibilityOnly:true,
