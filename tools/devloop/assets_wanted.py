@@ -814,11 +814,12 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             original = os.path.join(root, "assets", "people", asset + ".glb")
             inbox = os.path.join(root, "assets", "inbox", "People", asset + ".glb")
             held = os.path.join(root, "assets", "inbox-hold", "People", "gobkit-free-" + asset + ".glb")
+            dataset_held = os.path.join(root, "assets", "inbox-hold", "People", "objaverse-free-" + asset + ".glb")
             if registered(asset, "People"):
                 state = "REGISTERED_MODEL_RIGHTS"
             elif key in registry:
                 state = "REGISTRATION_OR_RIGHTS_REPAIR"
-            elif any(os.path.lexists(path) or os.path.lexists(path + ".license.json") for path in (original, inbox, held)):
+            elif any(os.path.lexists(path) or os.path.lexists(path + ".license.json") for path in (original, inbox, held, dataset_held)):
                 state = "SOURCE_PRESENT_REVIEW_REQUIRED"
             else:
                 state = "MISSING_ORIGINAL"
@@ -1044,6 +1045,200 @@ def studio_missing_asset_sources(report, registry, scene_targets, game_root):
                 continue
             result.add(asset)
     return result
+
+
+# [문화권 원본 수급] 기존 정기 수집기에서 CC0 공개 자료만 찾아 보관한다.
+def resident_dataset_identity(entry, uid, author, terms):
+    return (isinstance(entry, dict) and entry.get("uid") == uid
+            and isinstance(entry.get("user"), dict)
+            and entry["user"].get("username") == author
+            and isinstance(entry.get("name"), str)
+            and bool(re.search(terms, entry["name"], re.I))
+            and entry.get("isAgeRestricted") is False)
+
+
+def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen):
+    import gzip
+    import urllib.request
+    import urllib.parse
+    revision = "556637099bf4fa79ea7b239d0d9c328b8a2e9ac8"
+    base = "https://huggingface.co/datasets/allenai/objaverse/resolve/" + revision + "/"
+    api = "https://api.sketchfab.com/v3/"
+    license_uid = "7c23a1ba438d4306920229c12afcb5f9"
+    directory = os.path.join(root, "assets", "inbox-hold", "People")
+    if os.path.islink(directory) or os.path.islink(os.path.dirname(directory)):
+        return
+    # 일본 기모노 보관 원본은 재수집하지 않는다. 문화권별 남녀 복식 후보를 구분한다.
+    targets = (
+        ("outfit_malabar_coat_female", "saree", r"\b(?:saree|sari|mundum neriyathum)\b"),
+        ("outfit_malabar_coat_male", "dhoti", r"\b(?:dhoti|mundu)\b"),
+        ("outfit_britain_coat_female", "stays dress", r"\b(?:stays|bodice)\b"),
+        ("outfit_britain_coat_male", "waistcoat", r"\b(?:waistcoat)\b"),
+        ("outfit_wafrica_coat_female", "gele", r"\b(?:gele)\b"),
+        ("outfit_wafrica_coat_male", "agbada", r"\b(?:agbada)\b"),
+        ("outfit_colonial_coat_female", "rebozo", r"\b(?:rebozo)\b"),
+        ("outfit_colonial_coat_male", "poncho", r"\b(?:poncho)\b"),
+        ("outfit_china_coat_female", "hanfu ruqun", r"\b(?:ruqun|襦裙)\b"),
+        ("outfit_china_coat_male", "changshan", r"\b(?:changshan|changpao|長衫|长衫)\b"),
+        ("outfit_france_coat_female", "robe a la francaise", r"\b(?:robe [aà] la fran[cç]aise)\b"),
+        ("outfit_france_coat_male", "justaucorps", r"\b(?:justaucorps)\b"),
+        ("outfit_swahili_coat_female", "kanga garment", r"\b(?:kanga garment|kanga dress|khanga)\b"),
+        ("outfit_swahili_coat_male", "kanzu", r"\b(?:kanzu)\b"),
+        ("outfit_pacific_coat_female", "tapa skirt", r"\b(?:tapa skirt)\b"),
+        ("outfit_pacific_coat_male", "tapa loincloth", r"\b(?:tapa loincloth)\b"),
+        ("outfit_korea_coat_female", "hanbok chima", r"\b(?:chima|치마)\b"),
+        ("outfit_korea_coat_male", "hanbok durumagi", r"\b(?:durumagi|두루마기)\b"),
+        ("outfit_iberia_coat_female", "mantilla", r"\b(?:mantilla)\b"),
+        ("outfit_iberia_coat_male", "spanish doublet", r"\b(?:spanish doublet)\b"),
+        ("outfit_desert_coat_female", "haik garment", r"\b(?:haik garment|haik veil)\b"),
+        ("outfit_desert_coat_male", "djellaba", r"\b(?:djellaba|jellaba)\b"),
+        ("outfit_creole_coat_female", "madras tignon", r"\b(?:tignon|madras dress)\b"),
+        ("outfit_creole_coat_male", "creole waistcoat", r"\b(?:creole waistcoat)\b"),
+        ("outfit_seasia_coat_female", "kebaya", r"\b(?:kebaya)\b"),
+        ("outfit_seasia_coat_male", "baju melayu", r"\b(?:baju melayu)\b"),
+        ("outfit_italy_coat_female", "italian renaissance dress", r"\b(?:italian renaissance dress)\b"),
+        ("outfit_italy_coat_male", "italian doublet", r"\b(?:italian doublet)\b"),
+        ("outfit_tropic_coat_female", "mauritian dress", r"\b(?:mauritian dress)\b"),
+        ("outfit_tropic_coat_male", "mauritian shirt", r"\b(?:mauritian shirt)\b"),
+        ("outfit_ottoman_coat_female", "ferace", r"\b(?:ferace|feradje)\b"),
+        ("outfit_ottoman_coat_male", "ottoman kaftan", r"\b(?:ottoman kaftan|ottoman caftan)\b"),
+        ("outfit_brick_coat_female", "dutch bonnet dress", r"\b(?:dutch dress|dutch bonnet)\b"),
+        ("outfit_brick_coat_male", "dutch doublet", r"\b(?:dutch doublet)\b"),
+        ("outfit_hanse_coat_female", "hanseatic dress", r"\b(?:hanseatic dress)\b"),
+        ("outfit_hanse_coat_male", "hanseatic tunic", r"\b(?:hanseatic tunic)\b"),
+        ("outfit_nordic_coat_female", "nordic apron dress", r"\b(?:nordic apron dress|norse apron dress)\b"),
+        ("outfit_nordic_coat_male", "nordic wool tunic", r"\b(?:nordic wool tunic|norse tunic)\b"),
+        ("outfit_stone_coat_female", "sarafan", r"\b(?:sarafan)\b"),
+        ("outfit_stone_coat_male", "russian kaftan", r"\b(?:russian kaftan|russian caftan)\b"),
+        ("outfit_med_coat_female", "mediterranean shawl dress", r"\b(?:mediterranean shawl dress)\b"),
+        ("outfit_med_coat_male", "mediterranean linen vest", r"\b(?:mediterranean linen vest)\b"),
+    )
+    # 기존 5분 수집 주기에서 매번 세 개 검색 슬롯만 순환한다.
+    import time
+    start = (int(time.time() // 300) * 3) % len(targets)
+    targets = (targets + targets)[start:start+3]
+    held_uids = set()
+    held_hashes = set()
+    if os.path.isdir(directory):
+        for filename in sorted(os.listdir(directory)):
+            if not re.fullmatch(r"objaverse-free-outfit_[a-z]+_coat_(?:male|female)\.glb\.license\.json", filename):
+                continue
+            held_proof = os.path.join(directory, filename)
+            held_model = held_proof.removesuffix(".license.json")
+            if any(os.path.islink(p) or not os.path.isfile(p) for p in (held_proof, held_model)):
+                continue
+            try:
+                previous = read_json(held_proof)
+                if previous.get("sourceAcquisition") == "OBJAVERSE_RESIDENT_HELD_ONLY":
+                    held_uids.add(previous.get("datasetUid"))
+                    held_hashes.add(previous.get("sourceSha256"))
+            except (OSError, ValueError, TypeError, AttributeError):
+                continue
+    rows = report.setdefault("residentDatasetSources", {})
+    class DatasetRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            u = urllib.parse.urlsplit(newurl)
+            if (not req.full_url.startswith("https://huggingface.co/") and
+                    urllib.parse.urlsplit(req.full_url).hostname not in {"cdn-lfs.huggingface.co","cdn-lfs.hf.co","cdn-lfs-us-1.hf.co","cdn-lfs-eu-1.hf.co","cas-bridge.xethub.hf.co"}):
+                raise ValueError("RESIDENT_DATASET_API_REDIRECT")
+            if (u.scheme != "https" or u.username or u.password or u.port not in (None, 443)
+                    or u.hostname not in {"huggingface.co","cdn-lfs.huggingface.co","cdn-lfs.hf.co",
+                                          "cdn-lfs-us-1.hf.co","cdn-lfs-eu-1.hf.co","cas-bridge.xethub.hf.co"}):
+                raise ValueError("RESIDENT_DATASET_REDIRECT")
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+    opener = urllib.request.build_opener(DatasetRedirect())
+    def read_public(url, limit, compressed=False):
+        with opener.open(urllib.request.Request(url, headers={"Accept-Encoding":"identity"}), timeout=40) as response:
+            if response.status != 200:
+                raise ValueError("RESIDENT_DATASET_HTTP")
+            data = response.read(limit + 1)
+        if not 0 < len(data) <= limit:
+            raise ValueError("RESIDENT_DATASET_SIZE")
+        if compressed:
+            with gzip.GzipFile(fileobj=io.BytesIO(data)) as f:
+                decoded = f.read(128_000_001)
+            if len(decoded) > 128_000_000:
+                raise ValueError("RESIDENT_DATASET_METADATA_SIZE")
+            return json.loads(decoded), hashlib.sha256(data).hexdigest()
+        return data
+    index = None
+    shards = {}
+    for name, query, terms in targets:
+        if report["downloadAttempts"] >= 3:
+            break
+        source = os.path.join(directory, "objaverse-free-" + name + ".glb")
+        proof_path = source + ".license.json"
+        if name not in scene_targets or any(os.path.lexists(p) or p in blocked_paths for p in (source, proof_path)):
+            continue
+        rows[name] = "NO_CC0_DATASET_MATCH"
+        try:
+            search = api + "search?" + urllib.parse.urlencode({"type":"models","q":query,"downloadable":"free","licenses":license_uid})
+            result = json.loads(read_public(search, 2_000_000))
+            for hit in result.get("results", [])[:10]:
+                uid = hit.get("uid", "")
+                author = (hit.get("user") or {}).get("username", "")
+                if (not re.fullmatch(r"[a-f0-9]{32}", uid) or uid in held_uids
+                        or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", author)
+                        or not isinstance(hit.get("name"), str) or not re.search(terms, hit["name"], re.I)):
+                    continue
+                detail = json.loads(read_public(api+"models/"+uid, 2_000_000))
+                if (not resident_dataset_identity(detail, uid, author, terms)
+                        or detail.get("isDownloadable") is not True or detail.get("isAiGenerated") is True
+                        or (detail.get("license") or {}).get("uid") != license_uid
+                        or (detail.get("license") or {}).get("slug") != "cc0"):
+                    continue
+                if index is None:
+                    index, _ = read_public(base+"object-paths.json.gz", 25_000_000, True)
+                member = index.get(uid)
+                if not isinstance(member, str) or not re.fullmatch(r"glbs/[0-9]{3}-[0-9]{3}/"+uid+r"\.glb", member):
+                    continue
+                shard = "metadata/" + member.split("/")[1] + ".json.gz"
+                if shard not in shards:
+                    shards[shard] = read_public(base+shard, 40_000_000, True)
+                metadata, metadata_hash = shards[shard]
+                entry = metadata.get(uid)
+                if not resident_dataset_identity(entry, uid, author, terms) or entry.get("license") != "cc0":
+                    continue
+                report["downloadAttempts"] += 1
+                data = read_public(base+member, 20_000_000)
+                digest = hashlib.sha256(data).hexdigest()
+                if digest in blocked_hashes or digest in seen or digest in held_hashes or any(row.get("sourceSha256") == digest for row in registry.values()):
+                    raise ValueError("RESIDENT_DATASET_DUPLICATE_OR_BLOCKED")
+                geometry = inspect_held_animal_glb(data)
+                doc = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
+                proof = {"license":"CC0-1.0","commercialUseAllowed":True,"author":author,
+                         "sourcePage":"https://sketchfab.com/3d-models/"+uid,
+                         "source":base+member,"sourceAcquisition":"OBJAVERSE_RESIDENT_HELD_ONLY",
+                         "sourceType":"Dataset archived GLB, not verified author upload archive",
+                         "datasetRevision":revision,"datasetUid":uid,"metadataSource":base+shard,
+                         "metadataSha256":metadata_hash,"metadataLicense":"cc0","publisherLicenseUid":license_uid,
+                         "sourceSha256":digest,"originalSha256":digest,
+                         "downloadedBlobSha":hashlib.sha1(("blob %d\0"%len(data)).encode()+data).hexdigest(),
+                         "bytes":len(data),"triangles":geometry["triangles"],
+                         "embeddedImageCount":len(doc.get("images",[])),
+                         "candidateTargetIds":["People/"+name],"historicalFitVerified":False,
+                         "originalModelHandcraftedVerified":False,"visualQualityApproved":False,
+                         "actualRobloxRuntimeVerified":False,"registration":"PENDING_SOURCE_AND_VISUAL_REVIEW"}
+                os.makedirs(directory, exist_ok=True)
+                with open(source,"xb") as f:
+                    f.write(data)
+                try:
+                    with open(proof_path,"x",encoding="utf-8") as f:
+                        json.dump(proof,f,ensure_ascii=False,indent=2)
+                        f.write("\n")
+                except (OSError,ValueError):
+                    os.unlink(source)
+                    raise
+                seen.add(digest)
+                held_uids.add(uid)
+                held_hashes.add(digest)
+                report["newOriginals"].append(source)
+                rows[name] = "HELD_SOURCE_BYTES_VERIFIED"
+                print("MARE_RESIDENT_DATASET_ORIGINAL_HELD", name, digest)
+                break
+        except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,struct.error,EOFError):
+            rows[name] = "SOURCE_RETRY_OR_UNVERIFIED"
+            print("MARE_RESIDENT_DATASET_SOURCE_RETRY", name)
 
 
 def animal_source_practice():
@@ -1279,6 +1474,7 @@ def animal_source_practice():
     if (not any(arg.startswith("--animal-preview-dir=") for arg in sys.argv)
             or os.path.islink(os.path.dirname(hold)) or os.path.islink(hold)):
         return report
+    collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
     covered = {row["name"] for row in report["candidates"]}
     missing = sorted(set(targets)-covered)
     if not missing and not scene_targets:

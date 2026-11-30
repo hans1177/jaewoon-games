@@ -712,7 +712,10 @@ test('Mare trade 69-item 3D practice stays source-bound and feeds existing Vibe 
   assert.match(fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8'),/lastPreviewRun\.visualObservationCount=observed/);
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.match(workflow,/schedule:\s*\n\s*- cron: '2,7,12,17,22,27,32,37,42,47,52,57 \* \* \* \*'/);
-  assert.equal((fs.readFileSync('tools/devloop/assets_wanted.py','utf8').match(/time\.time\(\) \/\/ 300/g)||[]).length,2);
+  const animalPractice=script.split('def animal_source_practice():')[1].split('\ndef ')[0];
+  const animalPreview=script.split('def render_animal_review_candidates(')[1].split('\ndef ')[0];
+  assert.match(animalPractice,/time\.time\(\) \/\/ 300/);
+  assert.match(animalPreview,/time\.time\(\) \/\/ 300/);
   assert.match(workflow,/id: animal_practice\s*\n\s*if: \$\{\{ env\.MARE_MODELS_ONLY == 'true' \}\}/);
   assert.match(workflow,/run: node tools\/mare-essentia-upload-assets\.mjs --animal-source-preflight/);
   const sourceSearch=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8').split("if (process.argv.includes('--animal-source-preflight'))")[1].split('const key = process.env.ROBLOX_OPEN_CLOUD_API_KEY')[0];
@@ -3303,4 +3306,32 @@ test('approved art recovery covers all existing image directories and preserves 
  assert.ok(u.includes("(item.assetType === 'Image' && approvedImages[id] === sourceSha256)"));
  assert.ok(u.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
  execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
+});
+
+test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 원본 식별자를 검사한다', () => {
+  const code=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  for(const name of ["malabar","britain","wafrica","colonial","china","france","swahili","pacific","korea","iberia","desert","creole","seasia","italy","tropic","ottoman","brick","hanse","nordic","stone","med"]) for(const gender of ['male','female']) assert.ok(code.includes('outfit_'+name+'_coat_'+gender));
+  assert.ok(code.includes('uid in held_uids'));
+  assert.ok(code.includes('digest in held_hashes'));
+  const residentCollector=code.split('def collect_resident_objaverse(')[1].split('\ndef ')[0];
+  assert.match(residentCollector,/time\.time\(\) \/\/ 300/);
+  assert.ok(residentCollector.includes('(targets + targets)[start:start+3]'));
+  assert.ok(residentCollector.includes('if report["downloadAttempts"] >= 3:'));
+  assert.ok(code.includes('entry.get("license") != "cc0"'));
+  assert.ok(code.includes('collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
+  assert.ok(workflow.includes('MARE_RESIDENT_DATASET_PROOF_INVALID'));
+  execFileSync('python3',['-c', [
+    'import ast,re',
+    'tree=ast.parse(open("tools/devloop/assets_wanted.py", encoding="utf-8").read())',
+    'fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="resident_dataset_identity")',
+    'ns={"re":re}; exec(compile(ast.Module(body=[fn],type_ignores=[]),"<identity>","exec"),ns)',
+    'check=ns["resident_dataset_identity"]; uid="a"*32',
+    'row={"uid":uid,"name":"Traditional Hanfu","user":{"username":"artist"},"isAgeRestricted":False}',
+    'assert check(row,uid,"artist","hanfu")',
+    'assert not check(row,"b"*32,"artist","hanfu")',
+    'assert not check(row,uid,"other","hanfu")',
+    'assert not check(row,uid,"artist","hanbok")',
+    'assert not check({**row,"isAgeRestricted":True},uid,"artist","hanfu")',
+  ].join('\n')],{stdio:'pipe'});
 });
