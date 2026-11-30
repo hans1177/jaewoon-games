@@ -5691,17 +5691,17 @@ function FieldScene.start(opts)
 		me.Parent = map
 		-- [탐험 동료 대화] 영입된 실제 동료의 기존 개인사와 현장 좌표/전투를 엮어 중앙에 한마디씩 보여 준다.
 		-- 게임 보상·호감도·드랍 판정은 건드리지 않는다. 한 번에 한 대사만 비차단으로 표시한다.
-		local companionRows: { any } = {} -- [지상전투 단독] 동료는 지상전투에 나오지 않으므로 대화도 없다.
+		local companionRows: { any } = opts.allies or {} -- 영입된 동료의 기존 목록을 재사용한다.
 		local talkHistory = require(script.Parent:WaitForChild("CompanionTalk")).Talk
 		local talkRng = Random.new(math.floor(os.clock() * 1000) % 2147483647)
-		local dialogueFrame, speakerLabel, speechLabel = nil, nil, nil
+		local dialogueFrame, dialoguePortrait, speakerLabel, speechLabel = nil, nil, nil, nil
 		local nextTalkAt, lastSpeech, dialogueSerial = os.clock() + 3.5, "", 0
 		if #companionRows > 0 then
 			dialogueFrame = Instance.new("Frame")
 			dialogueFrame.Name = "FieldCompanionDialogue"
 			dialogueFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 			dialogueFrame.Position = UDim2.fromScale(0.5, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 350 then 0.68 else 0.57)
-			dialogueFrame.Size = UDim2.new(if compactTouch then 0.62 else 0.45, 0, 0, if compactTouch then 76 else 70)
+			dialogueFrame.Size = UDim2.new(if compactTouch then 0.88 else 0.48, 0, 0, if compactTouch then 88 else 86)
 			dialogueFrame.BackgroundColor3 = Color3.fromRGB(29, 35, 47)
 			dialogueFrame.BackgroundTransparency = 0.13
 			dialogueFrame.BorderSizePixel = 0
@@ -5716,17 +5716,33 @@ function FieldScene.start(opts)
 			border.Color = Color3.fromRGB(222, 184, 112)
 			border.Thickness = 1.7
 			border.Parent = dialogueFrame
+			dialoguePortrait = Instance.new("ImageLabel")
+			dialoguePortrait.Name = "FieldCompanionPortrait"
+			dialoguePortrait.Size = UDim2.fromOffset(48, 63)
+			dialoguePortrait.Position = UDim2.fromOffset(8, 10)
+			dialoguePortrait.BackgroundColor3 = Color3.fromRGB(56, 70, 82)
+			dialoguePortrait.BorderSizePixel = 0
+			dialoguePortrait.ScaleType = Enum.ScaleType.Crop
+			dialoguePortrait.ZIndex = 11
+			dialoguePortrait.Parent = dialogueFrame
+			local portraitCorner = Instance.new("UICorner")
+			portraitCorner.CornerRadius = UDim.new(0, 7)
+			portraitCorner.Parent = dialoguePortrait
+			local portraitStroke = Instance.new("UIStroke")
+			portraitStroke.Color = Color3.fromRGB(214, 170, 82)
+			portraitStroke.Thickness = 1.4
+			portraitStroke.Parent = dialoguePortrait
 			speakerLabel = label(dialogueFrame, "", 15, Color3.fromRGB(255, 220, 143))
 			speakerLabel.Name = "FieldCompanionSpeaker"
-			speakerLabel.Position = UDim2.fromOffset(12, 5)
-			speakerLabel.Size = UDim2.new(1, -24, 0, 21)
+			speakerLabel.Position = UDim2.fromOffset(64, 8)
+			speakerLabel.Size = UDim2.new(1, -76, 0, 21)
 			speakerLabel.TextXAlignment = Enum.TextXAlignment.Left
 			speakerLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			speakerLabel.ZIndex = 11
 			speechLabel = label(dialogueFrame, "", if compactTouch then 13 else 15, Color3.fromRGB(252, 245, 223))
 			speechLabel.Name = "FieldCompanionLine"
-			speechLabel.Position = UDim2.fromOffset(12, 27)
-			speechLabel.Size = UDim2.new(1, -24, 1, -31)
+			speechLabel.Position = UDim2.fromOffset(64, 31)
+			speechLabel.Size = UDim2.new(1, -76, 1, -36)
 			speechLabel.TextXAlignment = Enum.TextXAlignment.Left
 			speechLabel.TextYAlignment = Enum.TextYAlignment.Top
 			speechLabel.TextWrapped = true
@@ -5783,6 +5799,10 @@ function FieldScene.start(opts)
 					local rangeText = if nearestDistance < 25 then "바로 근처" elseif nearestDistance < 70 then "조금 앞" else "멀리"
 					speech = string.format("%s %s에 발견물의 흔적이 있어요. 지도를 확인해요.", direction, rangeText)
 					category = "발견물 힌트"
+				elseif found < nodeCount and kind == 5 then
+					local currentHint = questHint and questHint.Text or ""
+					speech = if currentHint ~= "" then string.format("진행 %d/%d · %s", found, nodeCount, currentHint) else string.format("현재 기록 %d/%d. 주변의 금빛 표식을 따라가요.", found, nodeCount)
+					category = "진행 힌트"
 				else
 					local lines = talkHistory[speakerId] and talkHistory[speakerId][1]
 					if lines and #lines > 0 and kind >= 3 then
@@ -5805,9 +5825,15 @@ function FieldScene.start(opts)
 				lastSpeech = speech
 				dialogueSerial += 1
 				local serial = dialogueSerial
+				local portraitData = opts.allyPortraits and opts.allyPortraits[speakerId]
+				dialoguePortrait.Image = if portraitData and portraitData.id then "rbxassetid://" .. tostring(portraitData.id) else ""
+				dialoguePortrait.ImageRectOffset = portraitData and portraitData.offset or Vector2.zero
+				dialoguePortrait.ImageRectSize = portraitData and portraitData.size or Vector2.zero
+				dialoguePortrait.Visible = portraitData ~= nil and portraitData.id ~= nil
 				speakerLabel.Text = speakerName .. " · " .. category
 				speechLabel.Text = speech
 				dialogueFrame:SetAttribute("FieldDialogueKind", category)
+				dialogueFrame:SetAttribute("CompanionId", speakerId)
 				dialogueFrame.Visible = true
 				nextTalkAt = os.clock() + talkRng:NextNumber(12, 18)
 				task.delay(5.8, function()
@@ -12208,7 +12234,8 @@ function FieldScene.start(opts)
 			member.pulseTween = game:GetService("TweenService"):Create(member.pulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Scale = 1})
 			member.pulseTween:Play()
 			showCombo(member.name .. " · " .. (if automatic then JobSkills.Skills[id].name else chain), true, tint)
-			if not automatic then pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10) end
+			-- 자동 패시브와 필살 연계를 같은 중앙 펄스/파편 효과로 알린다. 판정·수치는 바꾸지 않는다.
+			pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10)
 			return true
 		end
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
@@ -12632,7 +12659,7 @@ function FieldScene.start(opts)
 	end))
 
 	refresh()
-	say("공격 F · 회피 R · 방어 G · 동료 자동 지원 · 필살기")
+	say(if visualMobile then "모바일 조작 · 왼쪽 패드 이동 / 공격·회피 버튼 / 동료 자동 지원" else "공격 F · 회피 R · 방어 G · 동료 자동 지원 · 필살기")
 	-- [필드 입장] 큰 탐험 맵의 생성 중 서버/항구 시점이 캐릭터를 되돌렸다면 기존 출발 좌표로 한 번 복구한다.
 	local readyCharacter = player.Character
 	local readyRoot = readyCharacter and readyCharacter:FindFirstChild("HumanoidRootPart")
