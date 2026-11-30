@@ -2824,6 +2824,45 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           report.motionExports.push({atomId:atom.atomId,file,sourceRevision:report.sourceRevision,sourceHash,sha256:result.sha256,
             bytes:result.bytes.length,keyframes:result.keyframes,duration:result.duration,rig:'R15',
             status:'STUDIO_SERIALIZED_UPLOAD_PENDING',roundTripVerified:true,registered:false,runtimeVerified:false,productionVerified:false});
+        }else if(st.type==='save_rejoin'){
+          // [실제 저장·재접속] 기존 F9의 공식 Studio 종료/시작 경로를 사용한다.
+          if(st.ctx!=='Client'||!st.code.includes('GUIDE_SAVE_SNAPSHOT='))throw new Error('STUDIO_SAVE_REJOIN_CONTRACT_INVALID');
+          const oldTimeout=client.timeoutMs;
+          client.timeoutMs=90000;
+          const snapshot=async()=>{
+            const output=await luau('Client',st.code);
+            const marker=output.split(/\r?\n/).find(line=>line.startsWith('GUIDE_SAVE_SNAPSHOT='));
+            if(!marker)throw new Error('STUDIO_SAVE_REJOIN_SNAPSHOT_MISSING:'+output.slice(-300));
+            const row=JSON.parse(marker.slice('GUIDE_SAVE_SNAPSHOT='.length));
+            if(!Number.isSafeInteger(row.userId)||typeof row.captain!=='string'||!row.captain||typeof row.nation!=='string'||typeof row.port!=='string'
+              ||!Number.isFinite(row.coins)||!Number.isFinite(row.fame)||!Number.isSafeInteger(row.done)||row.done<1
+              ||!Array.isArray(row.ship)||!Array.isArray(row.goods)||!Array.isArray(row.careers)||!Array.isArray(row.tech)
+              ||!Array.isArray(row.course)||row.course.filter(q=>q[1]==='done').length!==row.done)
+              throw new Error('STUDIO_SAVE_REJOIN_SNAPSHOT_INVALID');
+            return row;
+          };
+          report.saveRejoin={pass:false,restartOk:false,before:null,after:null,changedFields:[]};
+          try{
+            report.saveRejoin.before=await snapshot();
+            const restartTool=client.tool('start_stop_play');
+            await client.call('start_stop_play',startStopArgs(restartTool.inputSchema||{},studioId,false));
+            started=false;
+            await wait(900);
+            await client.call('start_stop_play',startStopArgs(restartTool.inputSchema||{},studioId,true));
+            started=true;
+            await wait(2800);
+            report.saveRejoin.after=await snapshot();
+            report.saveRejoin.restartOk=true;
+            const {before,after}=report.saveRejoin;
+            report.saveRejoin.changedFields=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(key=>stableSha256(before[key]??null)!==stableSha256(after[key]??null));
+            if(report.saveRejoin.changedFields.length)throw new Error('STUDIO_SAVE_REJOIN_STATE_MISMATCH:'+report.saveRejoin.changedFields.join(','));
+            report.saveRejoin.pass=true;
+            report.log.push({step:n,out:'GUIDE_SAVE_REJOIN_PASS',saveRejoin:report.saveRejoin});
+            console.log('STUDIO_SAVE_REJOIN_PASS=TRUE');
+          }catch(error){
+            report.saveRejoin.error=String(error?.message||error);
+            throw error;
+          }finally{client.timeoutMs=oldTimeout;}
         }else if(st.type==='wait'){
           await wait(st.ms||1000);
         }else if(st.type==='luau'){
