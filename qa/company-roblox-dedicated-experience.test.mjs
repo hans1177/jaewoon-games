@@ -1315,12 +1315,17 @@ with tempfile.TemporaryDirectory() as root:
     hold.mkdir(parents=True)
     (hold/'gobkit-free-a_lamp.glb').touch()
     (hold/'gobkit-free-a_lamp.glb.license.json').touch()
+    held_people=Path(root)/'assets'/'inbox-hold'/'People'
+    held_people.mkdir(parents=True)
+    (held_people/'gobkit-free-hair_korea_male.glb').touch()
     status={}
     battle_status={}
     outstanding=scene_source_targets({'Town/a_house_1':{'assetId':'10','assetType':'Model','usePermissionGranted':True},
                                       'Town/b_house_1':{'assetId':'11','assetType':'Image','usePermissionGranted':True},
                                       'Town/korea_house_1':{'assetId':'13','assetType':'Model','usePermissionGranted':True},
                                       'Town/desert_house_1':{'assetId':'14','assetType':'Model','usePermissionGranted':False},
+                                      'People/outfit_korea_coat':{'assetId':'17','assetType':'Model','usePermissionGranted':True},
+                                      'People/outfit_korea_boot':{'assetId':'18','assetType':'Model','usePermissionGranted':False},
                                       'Naval/ship-ghost':{'assetId':'15','assetType':'Model','usePermissionGranted':True},
                                       'Monsters/siren':{'assetId':'16','assetType':'Model','usePermissionGranted':True},
                                       'Naval/sea_test_far':{'assetId':'12','assetType':'Model','usePermissionGranted':True}},status,battle_status)
@@ -1332,6 +1337,12 @@ with tempfile.TemporaryDirectory() as root:
     assert outstanding['hair_test']=='People' and outstanding['example']=='Monsters'
     assert outstanding['outfit_korea_vest']=='People' and outstanding['outfit_desert_stole']=='People'
     assert outstanding['hair_korea_female_old']=='People' and outstanding['hair_desert_male_child']=='People'
+    resident=status['residentAppearance']
+    assert resident['cultureCount']==2 and resident['planned']==30
+    assert resident['registeredModelRights']==1 and resident['registrationOrRightsRepair']==1
+    assert resident['sourcePresentReviewRequired']==1 and resident['missingOriginal']==27
+    assert resident['nativeRuntimeVerified'] is False and resident['visualQualityApproved'] is False
+    assert not {'outfit_korea_coat','outfit_korea_boot','hair_korea_male'} & outstanding.keys()
     assert outstanding['sailor_work']=='Motion' and outstanding['otter_rig']=='Rig'
     common=status['cultureCommon']
     assert common['cultureCount']==2 and common['planned']==16 and common['registeredModelRights']==1

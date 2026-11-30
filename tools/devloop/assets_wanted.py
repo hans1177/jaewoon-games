@@ -625,11 +625,15 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             targets.setdefault(asset, "People")
     # 동적 문화권 키는 정적 문자열 검색에서 빠지므로 기존 복식 정본의 22개 문화권을 수집한다.
     culture_assets = {}
+    resident_assets = {}
+    resident_priority = []
     outfit_spec = os.path.join(docs, "residents", "OUTFIT_SPEC.md")
     if os.path.isfile(outfit_spec):
         with open(outfit_spec, encoding="utf-8") as handle:
             brief = handle.read()
         cultures = re.findall(r"^\| ([a-z]+)(?:\([^|]*\))? \|", brief, re.M)
+        priority_line = next((line for line in brief.splitlines() if line.startswith("**먼저 만들 10개")), "")
+        resident_priority = re.findall(r"\x60((?:hair|outfit)_[a-z0-9_]+)\x60", priority_line)
         # [공용 건축] 문화권 22종은 기존 정본, 슬롯 8종은 CULTURE_SET의 실제 표에서 읽는다.
         culture_spec = os.path.join(ports_dir, "CULTURE_SET.md")
         town_slots = []
@@ -640,11 +644,12 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             culture_assets[culture] = [culture + "_" + slot for slot in town_slots]
             for asset in culture_assets[culture]:
                 targets.setdefault(asset, "Town")
-            for slot in ("vest", "coat", "apron", "guard", "belt", "boot", "cuff", "sash", "stole"):
-                targets.setdefault("outfit_" + culture + "_" + slot, "People")
-            for gender in ("male", "female"):
-                for suffix in ("", "_old", "_child"):
-                    targets.setdefault("hair_" + culture + "_" + gender + suffix, "People")
+            resident_assets[culture] = ["outfit_" + culture + "_" + slot
+                                        for slot in ("vest", "coat", "apron", "guard", "belt", "boot", "cuff", "sash", "stole")]
+            resident_assets[culture] += ["hair_" + culture + "_" + gender + suffix
+                                         for gender in ("male", "female") for suffix in ("", "_old", "_child")]
+            for asset in resident_assets[culture]:
+                targets.setdefault(asset, "People")
     for _, asset_key in missing:
         kind, _, asset = asset_key.partition("/")
         if kind in ("People", "Outfits", "Monsters", "Animals") and re.fullmatch(r"[a-z0-9_-]+", asset):
@@ -691,7 +696,47 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         return (row.get("assetType") == "Model" and re.fullmatch(r"[1-9][0-9]*", asset_id) is not None
                 and row.get("usePermissionGranted") is True)
     outstanding = {asset: kind for asset, kind in targets.items() if not registered(asset, kind)}
+    # 문화권별 원본 부족과 이미 보유한 원본/등록의 복구를 분리한다.
+    # 실제 Studio 장착이나 외형 승인은 이 장부가 대신하지 않는다.
+    resident_rows = []
+    for culture, assets in resident_assets.items():
+        items = []
+        for asset in assets:
+            key = "People/" + asset
+            original = os.path.join(root, "assets", "people", asset + ".glb")
+            inbox = os.path.join(root, "assets", "inbox", "People", asset + ".glb")
+            held = os.path.join(root, "assets", "inbox-hold", "People", "gobkit-free-" + asset + ".glb")
+            if registered(asset, "People"):
+                state = "REGISTERED_MODEL_RIGHTS"
+            elif key in registry:
+                state = "REGISTRATION_OR_RIGHTS_REPAIR"
+            elif any(os.path.lexists(path) or os.path.lexists(path + ".license.json") for path in (original, inbox, held)):
+                state = "SOURCE_PRESENT_REVIEW_REQUIRED"
+            else:
+                state = "MISSING_ORIGINAL"
+            if state != "MISSING_ORIGINAL":
+                outstanding.pop(asset, None)
+            items.append({"assetKey": key, "state": state})
+        resident_rows.append({"culture": culture, "assets": items})
     if progress is not None:
+        resident_states = [item["state"] for row in resident_rows for item in row["assets"]]
+        missing_residents = {item["assetKey"].split("/", 1)[1] for row in resident_rows
+                             for item in row["assets"] if item["state"] == "MISSING_ORIGINAL"}
+        progress["residentAppearance"] = {
+            "cultureCount": len(resident_rows), "planned": len(resident_states),
+            "registeredModelRights": resident_states.count("REGISTERED_MODEL_RIGHTS"),
+            "registrationOrRightsRepair": resident_states.count("REGISTRATION_OR_RIGHTS_REPAIR"),
+            "sourcePresentReviewRequired": resident_states.count("SOURCE_PRESENT_REVIEW_REQUIRED"),
+            "missingOriginal": resident_states.count("MISSING_ORIGINAL"),
+            "priorityMissingKeys": ["People/" + asset for asset in dict.fromkeys(resident_priority)
+                                    if asset in missing_residents],
+            "nativeRuntimeVerified": False, "visualQualityApproved": False, "cultures": resident_rows,
+        }
+        print("MARE_RESIDENT_APPEARANCE_COVERAGE", json.dumps({
+            key: progress["residentAppearance"][key] for key in
+            ("cultureCount", "planned", "registeredModelRights", "registrationOrRightsRepair",
+             "sourcePresentReviewRequired", "missingOriginal")
+        }, sort_keys=True))
         # 공용 건축은 여러 항구에서 재사용되므로 항구별 고유 슬롯 합계에 중복 합산하지 않는다.
         common_rows = []
         for culture, assets in culture_assets.items():
@@ -1237,10 +1282,12 @@ def animal_source_practice():
     start = slot * 3
     picks = picks[start % len(picks):] + picks[:start % len(picks)]
     # 분야마다 먼저 한 자리를 배정한다. 세 자리에서 밀린 분야는 다음 회차에 먼저 본다.
-    fields = ("harbor", "wildlife", "field", "naval")
+    fields = ("harbor", "wildlife", "field", "naval", "resident")
     fields = fields[slot % len(fields):] + fields[:slot % len(fields)]
-    field_for_kind = {"Town": "harbor", "People": "harbor", "Outfits": "harbor",
+    field_for_kind = {"Town": "harbor", "People": "resident", "Outfits": "resident",
                       "Naval": "naval", "Terrain": "field"}
+    resident_priority_keys = report["portImplementation"].get("residentAppearance", {}).get("priorityMissingKeys", [])
+    resident_rank = {key.split("/", 1)[1]: rank for rank, key in enumerate(resident_priority_keys)}
     batch = []
     remaining = 3 - report["downloadAttempts"]
     for scene, name in picks:
@@ -1254,7 +1301,8 @@ def animal_source_practice():
             continue
         batch.append((field_for_kind.get(kind, "wildlife"), scene, name))
     batch.sort(key=lambda pair: (fields.index(pair[0]),
-                                 0 if pair[1] and pair[2] in common_missing else 1))
+                                 resident_rank.get(pair[2], len(resident_rank)) if pair[0] == "resident"
+                                 else 0 if pair[1] and pair[2] in common_missing else 1))
     primary, extra = [], []
     selected_fields = set()
     # 확인된 누락 원본에 최대 한 자리 우선 배정하고 나머지는 기존 분야 순환으로 진행한다.
