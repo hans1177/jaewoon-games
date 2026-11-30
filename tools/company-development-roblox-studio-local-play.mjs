@@ -2899,6 +2899,24 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           report.log.push({step:n,ctx:st.ctx||'Client',out:out.slice(0,6000),...(report.recoveries?.at(-1)?.step===n?{recoveredAfterPlayClientUnreachable:true}:{})});
           // [검증 증거] 스크립트가 돌려준 값(수치)을 Actions 로그에도 남긴다. 예전엔 report.json 에만 있어 확인 불가였다.
           console.log('STUDIO_STEP_OUT='+n+':'+out.replace(/\s+/g,' ').slice(0,400));
+          // [독립 품질 검사] DevChecks는 예외 대신 CHECK 결과를 반환한다. 실패를 기록하고 다음 단계는 계속한다.
+          if(started&&!motionExport&&st.code.includes('DevChecks')){
+            for(const match of out.matchAll(/(?:^|\r?\n|\s+\|\|\s+)CHECK ([A-Za-z0-9_]+)=(PASS|FAIL)(?:[ \t]+([^\r\n]*?))?(?=\s+\|\|\s+|\r?\n|$)/g)){
+              const [,check,status,rawDetail='']=match;
+              const detail=rawDetail.trim().slice(0,400);
+              // 대상이 없는 검사는 성공 증거가 아니다. 기존 검사 함수의 반환 형식은 보존한다.
+              const noTarget=status==='PASS'&&/^(?:no-scene|no-gui|no-mobs)\b/.test(detail);
+              if(status!=='FAIL'&&!noTarget)continue;
+              const signature='DEV_CHECK_'+check.toUpperCase()+(noTarget?'_UNVERIFIED':'_FAIL');
+              report.errors.push('step'+n+':'+signature+':'+detail);
+              const priorFrame=report.log.findLast(item=>item.step<n&&item.capture&&item.files>0&&!item.failureEvidence);
+              const next=steps[n+1];
+              report.stepFailures.push({step:n,type:st.type,context:st.ctx||'Client',signature,detail,
+                continuation:'INDEPENDENT_DEV_CHECK',nextScreenshot:next?.type==='capture'?next.name||'cap'+(n+1):null,
+                ...(priorFrame?{previousScreenshot:{step:priorFrame.step,name:priorFrame.capture,files:priorFrame.screenshotFiles||[]}}:{})});
+              console.log('STUDIO_SCRIPT_COLLECTED_FAILURE='+n+':'+signature);
+            }
+          }
         }else if(st.type==='click_text'||st.type==='click_from_luau'){
           const code=st.type==='click_text'
             ?'local p=game:GetService("Players").LocalPlayer.PlayerGui local out="NONE" local bestY=nil for _,d in ipairs(p:GetDescendants()) do if d:IsA("TextButton") and d.Text==\''+String(st.text).replace(/'/g,"")+'\' and d.Visible and d.AbsoluteSize.X>0 and (bestY==nil or d.AbsolutePosition.Y<bestY) then bestY=d.AbsolutePosition.Y out=string.format("%d,%d",math.floor(d.AbsolutePosition.X+d.AbsoluteSize.X/2),math.floor(d.AbsolutePosition.Y+d.AbsoluteSize.Y/2)) end end return out'
@@ -3603,7 +3621,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     failureGroups.set(key,group);
   }
   report.compositeErrors={groups:[...failureGroups.values()],failedSteps:report.stepFailures.length,
-    continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET'||row.continuation==='INDEPENDENT_RUNTIME_OBSERVATION'||row.continuation==='INDEPENDENT_MOTION_RECOVERED'||row.continuation==='INDEPENDENT_FIELD_CONTROLLER_RELEASED').length,
+    continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET'||row.continuation==='INDEPENDENT_RUNTIME_OBSERVATION'||row.continuation==='INDEPENDENT_MOTION_RECOVERED'||row.continuation==='INDEPENDENT_FIELD_CONTROLLER_RELEASED'||row.continuation==='INDEPENDENT_DEV_CHECK').length,
     remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps),
     consoleErrors:report.consoleCapture.errors||[],otherErrors:report.errors.filter(value=>!/^step\d+:/.test(value))};
   console.log('STUDIO_SCRIPT_COMPOSITE_ERRORS='+JSON.stringify({failedSteps:report.compositeErrors.failedSteps,
