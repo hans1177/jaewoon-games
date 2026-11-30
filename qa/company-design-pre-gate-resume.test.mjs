@@ -9,7 +9,7 @@ import {spawnSync} from 'node:child_process';
 import {runInNewContext} from 'node:vm';
 import {EventEmitter} from 'node:events';
 import {createHash} from 'node:crypto';
-import {buildAllGameDynamicLibraryBindingPlan,buildAssetSupplyDecisionSummary} from '../tools/vibe2-asset-production-plan.mjs';
+import {buildAllGameDynamicLibraryBindingPlan,buildAssetSupplyDecisionSummary,buildNativeAuthoringExecution} from '../tools/vibe2-asset-production-plan.mjs';
 import {validateDesignAuthoringContent,scoreDesignGateV2,designPlayabilityRequirements} from '../tools/company-design-gate-scoring-v2.mjs';
 import {activeSeedForGame,normalizeSeedState} from '../tools/game-seed-state.mjs';
 import {ownerDesignResetSeedForGame} from '../tools/owner-design-reset.mjs';
@@ -750,6 +750,43 @@ test('first supply of an empty asset family retains every required role independ
   assert.deepEqual(empty.nextActions.map(row=>row.requestedRole),['walk','run','jump']);
   assert.ok(empty.nextActions.every(row=>row.action==='HOLD'));
   assert.equal(empty.libraryDownloadRequests.length,3);
+});
+
+test('downloaded exact CC0 role gaps enter existing model-free Blender recipes independently',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-native-gap-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const makeSource=(role,byte)=>{
+    const relative='assets/external/simple-rpg/'+role+'.obj',file=path.join(root,relative);
+    fs.mkdirSync(path.dirname(file),{recursive:true});
+    const bytes=Buffer.from('# '+String(byte).repeat(600)+'\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n');
+    fs.writeFileSync(file,bytes);
+    const hash=createHash('sha256').update(bytes).digest('hex');
+    return {action:'ACQUIRE_ADAPT',reason:'CURRENT_GAME_MISSING_ROLE_CC0_SOURCE',family:'PROP',requestedRole:role,
+      automaticSourceSelectionAuthorized:true,roleEvidence:{matchedRoles:[role]},
+      externalAcquisition:{sourceId:'shared-original-'+hash.slice(0,16),localSourcePath:relative,sourceHash:hash,
+        sourceType:'SHARED_ORIGINAL_ARCHIVE',downloaded:true,license:'CC0-1.0',sourceUrl:'https://example.org/source',
+        licenseEvidenceUrl:'https://example.org/license'}};
+  };
+  const chair=makeSource('chair',1),table=makeSource('table',2);
+  const task={gameId:'g',goal:'prop'},decisions=[{type:'prop',required:true,directAuthoring:['blender-python-original-mesh-rig-and-glb']}];
+  const plan=rows=>buildNativeAuthoringExecution({target:'roblox',task,decisions,repoRoot:root,
+    assetSupplySummary:{gameId:'g',nextActions:rows}});
+  const result=plan([chair,table,chair]);
+  const recipes=result.dcc.executionRecipes;
+  assert.equal(recipes.length,2);
+  assert.deepEqual(recipes.map(r=>r.role),['CHAIR','TABLE']);
+  assert.equal(new Set(recipes.map(r=>r.outputs[0])).size,2);
+  assert.ok(recipes.every(r=>r.automaticLibraryDerivative&&r.executor==='BLENDER_PYTHON'&&!r.companyPromotionAllowed));
+  for(const [i,row] of [chair,table].entries()){
+    assert.equal(recipes[i].sourceModel,row.externalAcquisition.localSourcePath);
+    assert.equal(recipes[i].librarySourceSha256,row.externalAcquisition.sourceHash);
+  }
+  assert.equal(plan([{...chair,externalAcquisition:{...chair.externalAcquisition,downloaded:false}}]).dcc.executionRecipes.length,0);
+  assert.equal(plan([{...chair,similarCC0VisualProxy:true}]).dcc.executionRecipes.length,0);
+  assert.equal(plan([{...chair,externalAcquisition:{...chair.externalAcquisition,license:'CC-BY-NC'}}]).dcc.executionRecipes.length,0);
+  fs.appendFileSync(path.join(root,chair.externalAcquisition.localSourcePath),'# stale');
+  assert.equal(plan([chair]).dcc.executionRecipes.length,0);
+  assert.equal(result.completion.promotionRequiresRuntimeVerifiedConsumer,true);
 });
 
 test('bad cached slices refresh nested identities across retries and valid results are reused',async()=>{
