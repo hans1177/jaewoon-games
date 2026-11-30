@@ -1152,7 +1152,19 @@ class Builder:
     mesh.vertex_normals=np.concatenate(normals)
     tint=np.asarray(PALETTE[mat][:3],dtype=float)
     tint=np.clip(tint/max(float(tint.max()),1),.55,1)
-    material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=[*tint.tolist(),1.],baseColorTexture=maps['bc'],normalTexture=maps['n'],metallicRoughnessTexture=maps['mr'],metallicFactor=.62 if surface=='iron' else 0.,roughnessFactor=1.,doubleSided=True)
+    # [텍스처 금속 재가공] 기존 원인별 처방을 실제 PBR 출력에 반영한다.
+    # 승인 원본과 최초 네 강도는 그대로 유지하고 재가공 후보만 수정한다.
+    metallic_factor=.62 if surface=='iron' else 0.
+    mr_texture=maps['mr']
+    if self.repair_round:
+     if 'BRIGHT_AREA_INCREASED' in self.repair_causes:
+      tint=tint*(1.-.075*self.repair_round)
+     if surface=='iron' and {'BRIGHT_AREA_INCREASED','HARSH_EDGE_INCREASED','VIEW_QUALITY_LOSS'} & self.repair_causes:
+      metallic_factor=min(metallic_factor,metallic)*(1.-.10*self.repair_round)
+      ao,rough,metal=mr_texture.split()
+      rough=Image.blend(rough,Image.new('L',rough.size,244),.18*self.repair_round)
+      mr_texture=Image.merge('RGB',(ao,rough,metal))
+    material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=[*tint.tolist(),1.],baseColorTexture=maps['bc'],normalTexture=maps['n'],metallicRoughnessTexture=mr_texture,metallicFactor=metallic_factor,roughnessFactor=1.,doubleSided=True)
     mesh.visual=trimesh.visual.TextureVisuals(uv=np.concatenate(uv),material=material)
    else:
     # 후보의 밝은 천/금장과 짙은 이음선은 재질 고유 색을 유지하면서 대비만 줄인다.
