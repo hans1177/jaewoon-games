@@ -787,7 +787,20 @@ test('downloaded exact CC0 role gaps enter existing model-free Blender recipes i
   assert.equal(plan([chair],'g',{imageToAsset:true}).dcc.executionRecipes.length,0);
   assert.equal(plan([chair],'g',{assetAuthoring:{mode:'IMAGE_TO_3D'}}).dcc.executionRecipes.length,0);
   assert.equal(plan([{...chair,externalAcquisition:{...chair.externalAcquisition,license:'CC-BY-NC'}}]).dcc.executionRecipes.length,0);
-  fs.appendFileSync(path.join(root,chair.externalAcquisition.localSourcePath),'# stale');
+  const original=path.join(root,chair.externalAcquisition.localSourcePath);
+  const bytes=fs.statSync(original).size;
+  const pending={...chair,externalAcquisition:{...chair.externalAcquisition,downloaded:false,
+    archiveBytes:bytes,acquisitionState:'PINNED_ARCHIVE_ON_DEMAND_DOWNLOAD_REQUIRED'}};
+  assert.equal(plan([pending]).dcc.executionRecipes.length,1);
+  fs.writeFileSync(original,'version https://git-lfs.github.com/spec/v1\noid sha256:'+chair.externalAcquisition.sourceHash+'\nsize '+bytes+'\n');
+  assert.deepEqual(plan([pending]).dcc.executionRecipes[0].outputs,recipes[0].outputs);
+  fs.writeFileSync(original,'version https://git-lfs.github.com/spec/v1\noid sha256:'+'0'.repeat(64)+'\nsize '+bytes+'\n');
+  assert.equal(plan([pending]).dcc.executionRecipes.length,0);
+  fs.unlinkSync(original);
+  assert.equal(plan([pending]).dcc.executionRecipes.length,1);
+  assert.equal(plan([chair]).dcc.executionRecipes.length,0);
+  fs.writeFileSync(original,'corrupt');
+  assert.equal(plan([pending]).dcc.executionRecipes.length,0);
   assert.equal(plan([chair]).dcc.executionRecipes.length,0);
   assert.equal(result.completion.promotionRequiresRuntimeVerifiedConsumer,true);
 });
