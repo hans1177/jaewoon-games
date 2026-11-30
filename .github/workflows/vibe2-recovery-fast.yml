@@ -221,11 +221,15 @@ jobs:
                 .filter(e=>String(e).startsWith('deployment-failure-run:'))
                 .map(e=>String(e).slice('deployment-failure-run:'.length))));
               const recent=await get('https://api.github.com/repos/'+repo+'/actions/workflows/devloop-studio.yml/runs?status=failure&per_page=25');
+              // 공용 모션은 게임 SHA 대신 동작명이 실행 이름에 붙는다. 기존 실패 회차 보충 경로에서 함께 처리한다.
+              const motionRun=run=>run.head_branch==='main'
+                &&/^Devloop Studio Capture · common-motion · [A-Z][A-Z0-9_]{0,63}$/.test(String(run.name||''))
+                &&(run.event==='workflow_dispatch'||(run.event==='push'&&run.name==='Devloop Studio Capture · common-motion · WALK'));
               const missing=(recent.workflow_runs||[]).filter(run=>
                 run.conclusion==='failure'&&run.path==='.github/workflows/devloop-studio.yml'
                 &&run.head_repository?.full_name===repo
                 &&/^[0-9a-f]{40}$/.test(String(run.head_sha||''))
-                &&/^Devloop Studio Capture · [a-z0-9-]+ · [a-f0-9]{40}$/.test(String(run.name||''))
+                &&(/^Devloop Studio Capture · [a-z0-9-]+ · [a-f0-9]{40}$/.test(String(run.name||''))||motionRun(run))
                 &&run.name===run.display_title
                 &&Date.parse(run.created_at)>Date.now()-86400000
                 &&!seen.has(String(run.id)+':'+String(run.run_attempt||1))
@@ -243,7 +247,7 @@ jobs:
                   const marks=[...log.matchAll(/STUDIO_QA_(?:GAME_ID|FAILURE_STAGE|FAILURE_SIGNATURE|SOURCE_FILE)=[A-Za-z0-9_./-]{1,160}/g)].map(m=>m[0]);
                   const fields=['GAME_ID','FAILURE_STAGE','FAILURE_SIGNATURE','SOURCE_FILE'];
                   const filtered=fields.map(field=>[...marks].reverse().find(m=>m.startsWith('STUDIO_QA_'+field+'='))).filter(Boolean);
-                  if(fields.slice(0,3).some(field=>!filtered.some(m=>m.startsWith('STUDIO_QA_'+field+'='))))continue;
+                  if(!motionRun(run)&&fields.slice(0,3).some(field=>!filtered.some(m=>m.startsWith('STUDIO_QA_'+field+'='))))continue;
                   const file=dir+'/studio-backfill-'+run.id;
                   fs.writeFileSync(file+'.event.json',JSON.stringify({workflow_run:run,repository:{full_name:repo}}));
                   fs.writeFileSync(file+'.jobs.json',JSON.stringify({jobs:[{
