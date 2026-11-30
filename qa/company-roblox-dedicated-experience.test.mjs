@@ -3304,3 +3304,25 @@ test('approved art recovery covers all existing image directories and preserves 
  assert.ok(u.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
  execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
 });
+
+test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 원본 식별자를 검사한다', () => {
+  const code=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  for(const name of ['malabar','china','korea']) assert.ok(code.includes('outfit_'+name+'_coat_female'));
+  assert.ok(code.includes('entry.get("license") != "cc0"'));
+  assert.ok(code.includes('collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
+  assert.ok(workflow.includes('MARE_RESIDENT_DATASET_PROOF_INVALID'));
+  execFileSync('python3',['-c', [
+    'import ast,re',
+    'tree=ast.parse(open("tools/devloop/assets_wanted.py", encoding="utf-8").read())',
+    'fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="resident_dataset_identity")',
+    'ns={"re":re}; exec(compile(ast.Module(body=[fn],type_ignores=[]),"<identity>","exec"),ns)',
+    'check=ns["resident_dataset_identity"]; uid="a"*32',
+    'row={"uid":uid,"name":"Traditional Hanfu","user":{"username":"artist"},"isAgeRestricted":False}',
+    'assert check(row,uid,"artist","hanfu")',
+    'assert not check(row,"b"*32,"artist","hanfu")',
+    'assert not check(row,uid,"other","hanfu")',
+    'assert not check(row,uid,"artist","hanbok")',
+    'assert not check({**row,"isAgeRestricted":True},uid,"artist","hanfu")',
+  ].join('\n')],{stdio:'pipe'});
+});
