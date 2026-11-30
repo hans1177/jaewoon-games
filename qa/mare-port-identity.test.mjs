@@ -640,7 +640,7 @@ test('항구 분할 교체 중 이전 모션을 중단하고 새 장면의 낙�
   assert.match(safety, /folder\.Destroying:Connect\(function\(\) conn:Disconnect\(\) end\)/);
   assert.match(safety, /hrp\.Position\.Y < -12/);
   assert.match(safety, /char:PivotTo\(CFrame\.new\(-6, 6, 10\)\)/);
-  for (const loop of ['swayConn = RunService.Heartbeat', 'local walkConn = RunService.PreSimulation', 'local climateConn = RunService.Heartbeat', 'followConn = RunService.PreSimulation']) {
+  for (const loop of ['swayConn = RunService.Heartbeat', 'local walkConn = RunService.PreSimulation', 'local climateConn = RunService.Heartbeat']) {
     const start = scene.indexOf(loop);
     assert.ok(start >= 0 && scene.slice(start, start + 500).includes('folder:GetAttribute("PortSceneActive") ~= true'), loop);
   }
@@ -681,9 +681,8 @@ test('항해 중 항구 간판과 동료 연산을 중단하고 해상 날씨 �
   assert.match(signs, /local sailing = workspace:GetAttribute\("VoyageActive"\) == true/);
   assert.match(signs, /if not a\.bb\.Parent then\s+table\.remove\(signAnims, i\)\s+elseif not sailing then/);
   assert.match(signs, /if #signAnims == 0 then\s+signLoop:Disconnect\(\)/);
-  const followers = scene.split('followConn = RunService.PreSimulation:Connect')[1].split('followConn:Disconnect()')[0];
-  assert.match(followers, /if workspace:GetAttribute\("VoyageActive"\) or workspace:FindFirstChild\("FieldScene"\) then return end/);
-  assert.ok(followers.indexOf('workspace:GetAttribute("VoyageActive")') < followers.indexOf('workspace:Raycast('));
+  assert.doesNotMatch(scene, /info\.companions|followConn|local followers\s*=|"Companion_"|SetAttribute\("CompanionId"/);
+  assert.match(scene, /for i, v in info\.voyagers or \{\} do/);
   const climate = scene.split('local climateConn = RunService.Heartbeat:Connect')[1].split('climateConn:Disconnect()')[0];
   assert.match(climate, /if workspace:GetAttribute\("VoyageActive"\) or workspace:GetAttribute\("ShotCF"\) or workspace:FindFirstChild\("FieldScene"\) then\s+if snow and snow\.Rate ~= 0 then snow\.Rate = 0 end\s+return\s+end/);
   assert.ok(climate.indexOf('workspace:GetAttribute("VoyageActive")') < climate.indexOf('portClouds.Cover ='));
