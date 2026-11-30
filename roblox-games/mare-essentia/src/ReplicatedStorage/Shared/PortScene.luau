@@ -952,7 +952,7 @@ do
 		local raw = importedModel
 		importedModel = function(parent, kind, asset, bottomPosition, desiredSize, solid, tint, buildDelay)
 			local ov = Overrides.get(kind, asset)
-			if ov and (ov.disabled or (ov.mobileHide and game:GetService("UserInputService").TouchEnabled)) then return nil end
+			if ov and (ov.disabled or (ov.mobileHide and Pose.visualTier() <= 2)) then return nil end
 			local m = raw(parent, kind, asset, bottomPosition, desiredSize * ((ov and ov.scale) or 1), solid, tint, buildDelay)
 			if m and ov then Overrides.apply(m, ov) end
 			-- 이름 규칙으로 자동 들어온 항구·문화권 슬롯만 겹침 피하기·지역색을 적용한다(기존 정본 배치는 그대로).
@@ -1697,7 +1697,7 @@ local function buildShip(parent, shipId, at, refit)
 	-- [5차 선박 원본] 기존 자산 업로더가 승인·등록한 실제 GLB만 사용한다.
 	-- 터치 기기에는 경량판 우선. 미등록·로딩 지연 시 기존 수입본을 보존한다.
 	local fullName, mobileName = shipId .. "-v5", shipId .. "-v5-mobile"
-	local hasMobile = UserInputService.TouchEnabled and AssetIds["Naval/" .. mobileName] ~= nil
+	local hasMobile = Pose.visualTier() <= 2 and AssetIds["Naval/" .. mobileName] ~= nil
 	local preferredName = if hasMobile then mobileName elseif AssetIds["Naval/" .. fullName] then fullName else nil
 	local upgraded = if preferredName then importedModel(parent, "Naval", preferredName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false) else nil
 	if not upgraded and hasMobile and AssetIds["Naval/" .. fullName] then
@@ -9895,7 +9895,7 @@ function PortScene.build(info, onFacility)
 		-- [항구 모션 거리] 카메라·거리 기준은 프레임당 한 번만 읽는다. 실측 스튜디오 모션 검사는 보존한다.
 		local motionCamera = workspace.CurrentCamera
 		local motionEye = motionCamera and motionCamera.CFrame.Position
-		local motionRange = if UserInputService.TouchEnabled then 135 else 180
+		local motionRange = 80 + 100 * Pose.visualScale()
 		local fullMotion = RunService:IsStudio() or not motionEye
 		for _, w in walkers do
 			-- [주민 이동 접지] 생성 시 확인한 발판의 높이를 기준으로 근거리 이동 주민만 분산 질의한다.
@@ -10304,7 +10304,7 @@ function PortScene.build(info, onFacility)
 						w.model:SetAttribute("AnimalActivity", action)
 					end
 					local destination = w.base.Position + w.forward * d
-					local close = not motionEye or (motionEye - destination).Magnitude < (if UserInputService.TouchEnabled then 105 else 155)
+					local close = not motionEye or (motionEye - destination).Magnitude < (65 + 90 * Pose.visualScale())
 					-- [지면 접촉] 타일·경사·부두 높이를 0.18초마다 확인하고 실제 높이로 지수 보간한다.
 					-- 원본 모델 발-몸통 간격과 축은 그대로 보존한다. 레이캐스트 실패 시 원래 높이를 따른다.
 					if close and now >= w.groundCheckAt then
@@ -10700,10 +10700,10 @@ function PortScene.build(info, onFacility)
 	local grade = Lighting:FindFirstChild("MareGrade")
 	local bloom = Lighting:FindFirstChild("MareBloom")
 	-- [모바일 후처리] 항구에서는 터치 기기의 기존 심도/블룸 모두 비활성화한다.
-	if bloom then bloom.Enabled = not UserInputService.TouchEnabled end
+	if bloom then bloom.Enabled = Pose.visualTier() >= 3 end
 	if UserInputService.TouchEnabled then
 		for _, effect in Lighting:GetChildren() do
-			if effect:IsA("DepthOfFieldEffect") or effect:IsA("BloomEffect") then effect.Enabled = false end
+			if effect:IsA("DepthOfFieldEffect") or (effect:IsA("BloomEffect") and effect ~= bloom) then effect.Enabled = false end
 		end
 	end
 	local rays = Lighting:FindFirstChild("MareRays")
@@ -10729,10 +10729,11 @@ function PortScene.build(info, onFacility)
 			if snow and snow.Rate ~= 0 then snow.Rate = 0 end
 			return
 		end
+		local quality, visualScale = Pose.visualTier(), Pose.visualScale()
 		-- [원경 구름 움직임] 항구에서만 기존 구름 덮임을 2.5초마다 미세 변화시킨다.
 		if portClouds and portClouds.Parent and now >= cloudUpdateAt then
 			cloudUpdateAt = now + 2.5
-			portClouds.Cover = (if UserInputService.TouchEnabled then 0.16 else 0.26) + math.sin(now / 48) * 0.025
+			portClouds.Cover = (0.10 + 0.16 * visualScale) + math.sin(now / 48) * 0.025
 		end
 		local fixedHour = workspace:GetAttribute("PortClockHour")
 		local clock = if type(fixedHour) == "number" then fixedHour % 24 else (8.2 + (now - PORT_CLOCK_EPOCH) * 24 / 600) % 24
@@ -10759,7 +10760,8 @@ function PortScene.build(info, onFacility)
 		end
 		if bloom then
 			bloom.Threshold = 2.2 - night * 0.55
-			bloom.Intensity = 0.17 + night * 0.12 + season.sun * noon
+			bloom.Enabled = quality >= 3
+			bloom.Intensity = (0.17 + night * 0.12 + season.sun * noon) * visualScale
 		end
 		if rays then rays.Intensity = season.sun * day * (0.38 + noon * 0.62) end
 		-- [GPU/메모리] 항구에서 제거된 조명을 기존 목록에서 즉시 해제해 반복 갱신을 막는다.
@@ -10769,7 +10771,7 @@ function PortScene.build(info, onFacility)
 				table.remove(lights, index)
 			else
 				entry.light.Brightness = entry.brightness * (0.16 + 2.15 * night)
-				entry.light.Range = entry.range * (0.82 + 0.6 * night)
+				entry.light.Range = entry.range * (0.82 + 0.6 * night) * (0.65 + 0.35 * visualScale)
 				-- [밤에만 창문 발광] 기존 0.1초 주야 갱신에 편승하며 일반 등불에는 영향을 주지 않는다.
 				local window = entry.light.Parent
 				if window and window:IsA("BasePart") and window.Name == "CityNightWindow" then
@@ -10785,7 +10787,7 @@ function PortScene.build(info, onFacility)
 				local center = root.Position
 				snowAnchor.Position = Vector3.new(math.min(center.X, 18), 23, center.Z)
 			end
-			snow.Rate = if seasonIndex == 1 then 18 + dawn * 9 else 0
+			snow.Rate = if seasonIndex == 1 then (18 + dawn * 9) * visualScale else 0
 		end
 	end)
 	folder.Destroying:Connect(function()
@@ -12200,7 +12202,7 @@ function PortScene.build(info, onFacility)
 		wasVoyageActive = false
 		local t = os.clock() - t0
 		if t >= nextWindStep then
-			nextWindStep = t + (if UserInputService.TouchEnabled then 0.22 else 0.14)
+			nextWindStep = t + (if Pose.visualTier() <= 2 then 0.22 else 0.14)
 			for _, plant in windPlants do
 				if plant.model.Parent then
 					plant.model:PivotTo(plant.pivot * CFrame.Angles(0, 0, math.sin(t * 0.9 + plant.phase) * 0.026))
