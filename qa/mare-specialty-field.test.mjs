@@ -63,15 +63,22 @@ test('등록 개별 초상은 기존 동료·주인공·담당자 경로에서 �
 test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지와 전투 판정을 보존한다', () => {
   const naval = fs.readFileSync(root + '/ReplicatedStorage/Shared/NavalBattle.luau', 'utf8');
   const perk = fs.readFileSync(root + '/ServerScriptService/Services/Perk.luau', 'utf8');
-  const invoke = field.slice(field.indexOf('local function invoke(member, id, ctx, automatic)'), field.indexOf('local ultimate = btn(gui, "필살기 0%"'));
+  const invoke = field.slice(field.indexOf('local function invoke(member, id, ctx, automatic)'), field.indexOf('attackUltimate = function()'));
   assert.ok(invoke.indexOf('support.gauge -= cost') < invoke.indexOf('FieldSupportVisualActive'));
   assert.match(invoke, /local cost = if automatic then 35 else 0/);
   assert.match(invoke, /member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
   assert.match(invoke, /member\.pulse\.Scale = 1\.08/);
   assert.match(invoke, /member\.visualUntil = now \+ 2\.8/);
+  assert.match(invoke, /showCombo\(member\.name \.\. dialogue, true, tint\)/);
   assert.equal((invoke.match(/castEffect\(/g) || []).length, 1);
   assert.doesNotMatch(invoke, /screenFlash\(/);
   assert.match(field, /if now < member\.visualUntil then/);
+  assert.match(field, /local companionRows: \{ any \} = opts\.allies or \{\}/);
+  assert.match(field, /FieldCompanionPortrait/);
+  assert.match(field, /category = "진행 힌트"/);
+  assert.match(field, /local currentHint = questHint and questHint\.Text or ""/);
+  assert.match(field, /say\(if visualMobile then "모바일 조작/);
+  assert.match(naval, /adviceLine\.Position = UDim2\.fromScale\(0\.5, 0\.27\)/);
   assert.match(field, /SetAttribute\("FieldSupportVisualActive", false\)/);
   assert.match(field, /math\.floor\(pl\.hp - before \+ 0\.5\)/);
   const say = naval.slice(naval.indexOf('local function navalSay('), naval.indexOf('-- [해전 전술 판넬]'));
@@ -91,7 +98,7 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
 });
 
 test('지상 동료 지원은 충전 완료 후에도 자동 발동과 실패 재시도가 가능하다', () => {
-  const loop = field.slice(field.indexOf('local hits, defense = pl.supportHits'), field.indexOf('ultimate:SetAttribute("UltimateReady"'));
+  const loop = field.slice(field.indexOf('local hits, defense = pl.supportHits'), field.indexOf('attackBtn:SetAttribute("UltimateReady", ultimateReady)'));
   assert.match(loop, /support\.ultimate = math\.min\(100, support\.ultimate \+ gain\)/);
   assert.match(loop, /local combatActive = ctx\.ranged > 0/);
   assert.doesNotMatch(loop, /manualReserved|manualUntil/);
@@ -122,6 +129,11 @@ test('지상 동료 0명·1명·2명 실기 검사 자동 선택 및 인원별 �
 test('필살기 단일 버튼과 직업별 자동 지원·합동 필살기', () => {
   assert.doesNotMatch(field, /local call = btn\(status, "호출"/);
   assert.doesNotMatch(field, /ultimate\.Name = "FieldUltimate"/);
+  assert.match(field, /attackUltimate = function\(\)/);
+  assert.match(field, /UltimateButtonIntegrated/);
+  assert.match(field, /FieldUltimateChargeTag/);
+  assert.match(field, /if attackUltimate and attackUltimate\(\) then/);
+  assert.doesNotMatch(field, /btn\(gui, "필살기 0%"/);
   assert.match(field, /attackUltimate = function\(\)/);
   assert.match(field, /UltimateButtonIntegrated/);
   assert.match(field, /FieldUltimateChargeTag/);
