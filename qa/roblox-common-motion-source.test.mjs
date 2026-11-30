@@ -38,8 +38,13 @@ CFrame.Angles = function(x,y,z)
 end
 local Instance={new=function(class)
   local o={ClassName=class,children={},attributes={}}
-  function o:AddPose(p) table.insert(self.children,p) end
-  function o:AddKeyframe(k) table.insert(self.children,k) end
+  if class=='Keyframe' then
+    function o:AddPose(p) assert(p.ClassName=='Pose'); table.insert(self.children,p) end
+  elseif class=='Pose' then
+    function o:AddSubPose(p) assert(p.ClassName=='Pose'); table.insert(self.children,p) end
+  elseif class=='KeyframeSequence' then
+    function o:AddKeyframe(k) assert(k.ClassName=='Keyframe'); table.insert(self.children,k) end
+  end
   function o:SetAttribute(k,v) self.attributes[k]=v end
   return o
 end}
@@ -67,6 +72,14 @@ local function capture(sequence)
   return {looped=sequence.Loop,priority=sequence.Priority.Name,frames=frames,attributes=sequence.attributes}
 end
 `;
+test('native pose tree uses Keyframe AddPose and Pose AddSubPose on every existing source copy',()=>{
+  for(const file of ['../assets/roblox/common-motion-v1/RobloxCommonMotion.luau','../roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CommonMotion.luau','../roblox-games/deep-diver/shared/RobloxCommonMotion.luau']){
+    const source=fs.readFileSync(new URL(file,import.meta.url),'utf8');
+    assert.ok(source.includes('pose:AddSubPose(poseTree(child, transforms, easing))'),file);
+    assert.ok(source.includes('keyframe:AddPose(poseTree(HIERARCHY, transforms, easing))'),file);
+    assert.ok(!source.includes('root:AddPose(pose)'),file);
+  }
+});
 const binary=process.env.VIBE2_LUAU_BINARY;
 
 // Pure teaching snippets share Lua/Luau syntax. Standard Lua execution tests arithmetic
