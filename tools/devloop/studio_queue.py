@@ -640,7 +640,7 @@ def classify_sync_failure(run, checks, raw, head, rid, tag, rel, merged, scripts
                          "replayable": unchanged and literal})
     # 기존 스크립트를 독립 실행해 실패를 재현해야 자동 수리 두뇌가 게임 소스를 변경할 수 있다.
     paths = sorted({row["script"] for row in failures if row["replayable"]})
-    if len(paths) == 1 and failures and all(row["replayable"] for row in failures):
+    if len(paths) == 1 and len(failures) == len(errors) and all(row["replayable"] for row in failures):
         return {"action": "REPLAY_CANONICAL", "attempt": attempt, "script": paths[0], "failures": failures}
     return {"action": "CAUSE_UNVERIFIED", "attempt": attempt, "failures": failures}
 
