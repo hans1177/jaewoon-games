@@ -228,6 +228,10 @@ def classify(r=run,c=checks,w=raw,s=synced):
 decision=classify()
 assert decision['action']=='REPLAY_CANONICAL' and decision['script']==two
 assert decision['failures'][0]['step']==0
+# 복합 오류 중 하나라도 원본 단계에 대응하지 않으면 독립 재현 요청을 차단한다.
+for extra in ['MCP timeout: tools/call','unclassified runtime failure','step9999:E:AssistantCommand:2: QA_NAV_FAILED']:
+    mixed=dict(checks,errors=[error,extra]); mixed_raw=dict(raw,errors=mixed['errors'])
+    assert classify(c=mixed,w=mixed_raw)['action']=='CAUSE_UNVERIFIED'
 c=copy.deepcopy(checks);c['steps'][index]['status']='NOT_RUN'
 assert classify(c=c)['action']=='CAUSE_UNVERIFIED'
 c=copy.deepcopy(checks);c['failureSignature']='STUDIO_MCP_TOOL_TIMEOUT'
