@@ -1420,6 +1420,13 @@ test('항해 장부는 항로·해도·기록을 단일 탭에서 전환하고 �
  assert.ok(open.includes('elseif tabId == "map" then\n\t\ttabId = "route"\n\t\tmapPage = mapPage or "chart"'));
  assert.ok(map.includes('H.routeDetailId = r.id; openTab("route")'));
  assert.ok(map.includes('confirmSail(r)'));
+ assert.ok(route.includes('grid.FillDirectionMaxCells = cols'));
+ assert.ok(route.includes('grid.CellSize = UDim2.new(1 / cols, -6, 0, 48)'));
+ const steps=JSON.parse(fs.readFileSync(root+'/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+ const bounds=steps.filter(step=>step.code?.includes('ROUTE_SECTION_DISABLED'));
+ assert.equal(bounds.length,5);
+ for(const step of bounds) assert.ok(step.code.includes('ROUTE_SECTION_CLIPPED'));
+ for(const width of [120,160,220,280,320,375,568,832,1250]) {const cols=Math.max(1,Math.min(3,Math.floor((width+4)/88)));const cell=Math.ceil(width/cols-6);assert.ok(cell>=44);assert.ok(cell*cols+4*(cols-1)<=width);}
  for(const width of [120,160,220,280,320,375,568,832]) {const cols=Math.max(1,Math.min(3,Math.floor((width+4)/88)));assert.ok((width-4*(cols-1))/cols>=44);assert.ok(Math.ceil(3/cols)*52-4>=48);}
 });
 
