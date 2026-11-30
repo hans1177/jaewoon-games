@@ -3006,13 +3006,23 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           step:n,type:st.type,elapsedMs:failedElapsedMs,context:st.ctx||st.context||null,
           lastScreenshot:lastFrame?.capture||null,lastClick:lastClick?.click||null,probes:{}
         };
-        for(const context of ['Client','Server']){
+        // 실패 증거를 먼저 남기고, 끊어진 통신 또는 편집 전용 모션에서 Play 진단을 반복하지 않는다.
+        const transportUnavailable=/MCP timeout: tools\/call|MCP process exited code=/.test(failureText);
+        report.abortDiagnostics.transportUnavailable=transportUnavailable;
+        fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
+        if(started&&!transportUnavailable){
+          const diagnosticTimeout=client.timeoutMs;
+          client.timeoutMs=Math.min(diagnosticTimeout,5000);
           try{
-            const output=await luau(context,"local r=game:GetService('RunService') return r:IsClient() and 'STUDIO_CONTEXT_CLIENT' or 'STUDIO_CONTEXT_SERVER'");
-            report.abortDiagnostics.probes[context]={reachable:output.includes('STUDIO_CONTEXT_'+context.toUpperCase()),output:output.slice(0,300)};
-          }catch(probeError){
-            report.abortDiagnostics.probes[context]={reachable:false,error:clean(probeError?.message||probeError).slice(0,300)};
-          }
+            for(const context of ['Client','Server']){
+              try{
+                const output=await luau(context,"local r=game:GetService('RunService') return r:IsClient() and 'STUDIO_CONTEXT_CLIENT' or 'STUDIO_CONTEXT_SERVER'");
+                report.abortDiagnostics.probes[context]={reachable:output.includes('STUDIO_CONTEXT_'+context.toUpperCase()),output:output.slice(0,300)};
+              }catch(probeError){
+                report.abortDiagnostics.probes[context]={reachable:false,error:clean(probeError?.message||probeError).slice(0,300)};
+              }
+            }
+          }finally{client.timeoutMs=diagnosticTimeout;}
         }
         break;
       }finally{
@@ -3369,9 +3379,14 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     if(!report.errors.length&&report.summary.capturedFrames<report.summary.plannedFrames){
       report.errors.push('STUDIO_FRAME_COVERAGE_INCOMPLETE');
     }
-  }catch(e){report.errors.push(clean(e?.message||e).slice(0,400));}
+  }catch(e){
+    report.errors.push(clean(e?.message||e).slice(0,400));
+    fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
+  }
   finally{
-    if(started&&studioId){
+    // 실패 후 정리 RPC는 짧게 제한하되 기존 실패 판정과 Studio 종료는 유지한다.
+    if(report.errors.length)client.timeoutMs=Math.min(client.timeoutMs,5000);
+    if(started&&studioId&&!report.abortDiagnostics?.transportUnavailable){
       try{
         const tool=client.tool('get_console_output');
         const args={};setStudioId(args,tool.inputSchema||{},studioId);
