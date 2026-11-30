@@ -63,12 +63,12 @@ test('등록 개별 초상은 기존 동료·주인공·담당자 경로에서 �
 test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지와 전투 판정을 보존한다', () => {
   const naval = fs.readFileSync(root + '/ReplicatedStorage/Shared/NavalBattle.luau', 'utf8');
   const perk = fs.readFileSync(root + '/ServerScriptService/Services/Perk.luau', 'utf8');
-  const invoke = field.slice(field.indexOf('local function invoke(member, id, ctx, automatic)'), field.indexOf('local ultimate = btn(gui, "필살기 8단"'));
+  const invoke = field.slice(field.indexOf('local function invoke(member, id, ctx, automatic)'), field.indexOf('local ultimate = btn(gui, "필살기 0%"'));
   assert.ok(invoke.indexOf('support.gauge -= cost') < invoke.indexOf('FieldSupportVisualActive'));
-  assert.match(invoke, /local cost = if automatic then 35 else 60/);
+  assert.match(invoke, /local cost = if automatic then 35 else 0/);
   assert.match(invoke, /member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
   assert.match(invoke, /member\.pulse\.Scale = 1\.08/);
-  assert.match(invoke, /member\.visualUntil = now \+ 2\.2/);
+  assert.match(invoke, /member\.visualUntil = now \+ 2\.8/);
   assert.equal((invoke.match(/castEffect\(/g) || []).length, 1);
   assert.doesNotMatch(invoke, /screenFlash\(/);
   assert.match(field, /if now < member\.visualUntil then/);
@@ -88,4 +88,44 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
   assert.match(game, /if final and final\.pending == false then return final\.companionSupport end/);
   assert.match(naval, /receipt\.amount > 0/);
   assert.match(naval, /navalSay\("settled_" \.\. receipt\.field/);
+});
+
+test('지상 동료 지원은 충전 완료 후에도 자동 발동과 실패 재시도가 가능하다', () => {
+  const loop = field.slice(field.indexOf('local hits, defense = pl.supportHits'), field.indexOf('ultimate:SetAttribute("UltimateReady"'));
+  assert.match(loop, /support\.ultimate = math\.min\(100, support\.ultimate \+ gain\)/);
+  assert.match(loop, /local combatActive = ctx\.ranged > 0/);
+  assert.doesNotMatch(loop, /manualReserved|manualUntil/);
+  assert.match(loop, /\(event or combatActive or pl\.hp < pl\.maxHp\)/);
+  assert.doesNotMatch(loop, /support\.gauge < 60 or/);
+  assert.match(loop, /support\.failed >= 5 or comboRng:NextNumber\(\) < chance/);
+  assert.match(loop, /support\.nextAt = now \+ 0\.75/);
+  assert.match(game, /if c\.joined and #allyNames < 2 then/);
+  assert.match(game, /allies = allyNames/);
+});
+
+test('지상 동료 0명·1명·2명 실기 검사 자동 선택 및 인원별 기대값', () => {
+  const base = 'roblox-games/mare-essentia/tools/devloop/studio-scripts/';
+  const load = name => JSON.parse(fs.readFileSync(base + name + '.json', 'utf8'));
+  const rule = load('_map').rules.find(r => r.match.includes('**/FieldScene.luau'));
+  for (const name of ['mare-mob-check','mare-field','mare-fieldcombat']) assert.ok(rule.scripts.includes(name + '.json'));
+  const solo = JSON.stringify(load('mare-mob-check'));
+  const one = JSON.stringify(load('mare-field'));
+  const two = JSON.stringify(load('mare-fieldcombat'));
+  assert.ok(solo.includes('allies={}') && solo.includes('FIELD_SOLO_PARTY_PASS'));
+  assert.ok(one.includes("allies={{id='t_gunner',name='포수 아나',role='포수'}}") && one.includes('FIELD_SINGLE_PARTY_PASS'));
+  for (const script of [one,two]) for (const marker of ['FIELD_SUPPORT_AUTOMATIC_PASS','FIELD_ULTIMATE_CLICK_PASS']) assert.ok(script.includes(marker));
+  assert.ok(two.includes('FIELD_PARTY_CARD_COUNT'));
+  assert.match(field, /if count >= 2 then break end/);
+  assert.match(field, /for _, member in party do/);
+});
+
+test('필살기 단일 버튼과 직업별 자동 지원·합동 필살기', () => {
+  assert.doesNotMatch(field, /local call = btn\(status, "호출"/);
+  assert.equal((field.match(/ultimate\.Name = "FieldUltimate"/g)||[]).length,1);
+  assert.match(field, /local limit = if \(pl\.masteryRank or 1\) >= 10 then 2 else 1/);
+  assert.match(field, /if \(pl\.masteryRank or 1\) >= 9 then/);
+  assert.match(field, /FieldSupportDialogue/);
+  assert.match(field, /FieldSupportEffect/);
+  for (const name of ['돌격의 맹세','폭풍 포화','성역의 가호','생명의 손길','승리의 항로','황금의 축복','전장의 해석']) assert.ok(field.includes(name));
+  assert.doesNotMatch(field, /필살기 8단/);
 });

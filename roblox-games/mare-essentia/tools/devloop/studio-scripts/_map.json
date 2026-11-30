@@ -88,10 +88,15 @@
         "**/FieldMotion.luau",
         "**/CommonMotion.luau",
         "**/Pose.luau",
-        "**/ActionCombat.luau"
+        "**/ActionCombat.luau",
+        "**/mare-fieldcombat.json",
+        "**/mare-field.json",
+        "**/mare-mob-check.json"
       ],
       "scripts": [
-        "mare-mob-check.json"
+        "mare-mob-check.json",
+        "mare-field.json",
+        "mare-fieldcombat.json"
       ]
     },
     {

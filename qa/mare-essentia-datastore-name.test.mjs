@@ -505,7 +505,7 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.match(field,/pl\.cd\[key\] = now \+ 8/);
 });
 
-test('영입 동료는 상시 출전하지 않고 기존 초상·직업별 호출과 자동 지원을 사용한다',()=>{
+test('영입 동료는 상시 출전하지 않고 기존 초상·직업별 자동 지원과 단일 필살기를 사용한다',()=>{
   assert.match(field,/local party = if type\(opts\.allies\) == "table" then opts\.allies else \{\}/);
   assert.match(field,/for _, member in party do/);
   assert.match(field,/status:SetAttribute\("CompanionId", member\.id\)/);
@@ -515,14 +515,15 @@ test('영입 동료는 상시 출전하지 않고 기존 초상·직업별 호�
   assert.doesNotMatch(field,/local function prepareAllyDefs\(\)/,'지상전투 동료 리그 생성 제거');
   assert.doesNotMatch(field,/m\.Name = "FieldAlly"/,'전투 지역 동료 모델 금지');
   assert.doesNotMatch(field,/equipFieldWeapon\(m, ad\.weapon\)/,'동료 무기 생성 금지');
-  assert.match(field,/공격 F · 회피 R · 방어 G · 숙련 연타 · 동료 호출 · 8단 필살기/);
+  assert.match(field,/공격 F · 회피 R · 방어 G · 동료 자동 지원 · 필살기/);
   assert.match(field,/status:SetAttribute\("SupportEnabled", true\)/);
-  assert.match(field,/call\.Name = "FieldAllyCall" \.\. count/);
+  assert.doesNotMatch(field,/call\.Name = "FieldAllyCall" \.\. count/);
+  assert.equal((field.match(/ultimate\.Name = "FieldUltimate"/g)||[]).length,1);
   assert.match(field,/ultimate\.Name = "FieldUltimate"/);
   assert.match(field,/if compactTouch then UDim2\.new\(0, 12, 1, -226\) else UDim2\.new\(1, -12, 0, 62\)/);
   assert.match(field,/JobSkills\.Categories\[role\]\.skills/);
   assert.match(field,/member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
-  assert.match(field,/support\.nextAt, support\.failed = now \+ \(if automatic then 12 else 4\), 0/);
+  assert.match(field,/support\.nextAt, support\.failed = math\.max\(support\.nextAt, now \+ \(if automatic then 12 else 4\)\), 0/);
   assert.match(field,/support\.failed >= 5 or comboRng:NextNumber\(\) < chance/);
   assert.match(field,/support\.ultimate < 100/);
   assert.match(field,/local success = useMove\(move, true\)/);
@@ -595,7 +596,8 @@ test('적 무기 모션과 비전투 파티 표시는 R15 전투 및 원본 PBR�
   assert.match(party,/FieldAllyPartyRole/);
   assert.doesNotMatch(party,/Pose\.createR15|equipFieldWeapon|FM\.actor|strikeEnemy/);
   assert.match(party,/castEffect\(id, member\.name, ctx\.ch, ctx\.root, member\.role\)/);
-  assert.match(party,/if finished or pl\.hp <= 0 or support\.gauge < cost/);
+  assert.match(party,/if finished or pl\.hp <= 0 or \(automatic and \(support\.gauge < cost or now < support\.nextAt\)\)/);
+  assert.match(party,/if not effect or effect <= 0 then return false end\s+support\.gauge -= cost/);
   assert.match(party,/support\.gauge -= cost/);
   assert.doesNotMatch(field,/local activeHealers = \{\}/,'파티 치유 보정 제거');
   assert.match(field,/pl\.hp = math\.min\(pl\.maxHp, pl\.hp \+ 0\.12 \* math\.min\(dt, 0\.1\)\)/);
@@ -4559,7 +4561,7 @@ test('지상전 21종 무료 자연 모델과 대륙·항구·퀘스트별 환�
   assert.match(autoQa,/candidate=FIELD/,'지상전 변경 전용 검사 라우팅');
   assert.ok(autoQa.includes('FIELD) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json'),'기존 Studio 실행기 사용');
   assert.deepEqual(script.filter(row=>row.type==='capture').map(row=>row.name),
-    ['f0_environment','f1_start','f2_later'],'실제 캐릭터 근경 포함한 3회 촬영');
+    ['f0_environment','f1_start','f2_later','f3_single_support'],'기존 환경 3회 촬영과 실제 동료 지원 추가 촬영');
   assert.ok(script.some(row=>row.code?.includes("workspace:SetAttribute('DevGod',true)")),'Studio 전경 촬영 중 적 공격에 따른 장면 조기 종료 방지');
   assert.ok(script.some(row=>row.code?.includes('FIELD_SCENERY_NEAR_MISSING')),'근경 실물 생성 검사');
   assert.ok(script.some(row=>row.code?.includes('FIELD_SCENERY_MID_MISSING')),'중경 실물 생성 검사');
