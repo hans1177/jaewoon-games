@@ -217,7 +217,7 @@ local TABS = {
 	{ id = "harbor", name = "항구 정보" },
 	{ id = "crew", name = "동료 관리" },
 	{ id = "recruit", name = "동료 영입" },
-	{ id = "scholar", name = "지식 보고" },
+	{ id = "scholar", name = "학자 보고" },
 	{ id = "yard", name = "조선소" },
 	{ id = "codex", name = "지식 도감" },
     { id = "encyclopedia", name = "백과사전" },
@@ -11554,6 +11554,16 @@ function RENDERERS.explore()
 		{ "보고 가능 건수", tostring(view.portReportable or 0) .. "건", tone = "key" },
 		{ "만난 학자", tostring(metScholars) .. "명", tone = "key" },
 	})
+	-- [전 항구 보고] 학자 방문 여부와 무관하게 현재 항구 서재의 기존 지식 보고를 실행한다.
+	add(function()
+		local count = view.portReportable or 0
+		local reportRow = mkRow(content, "학자 보고 · 발견 지식", string.format("학자 없이 모든 항구에서 가능 · 보고 가능 %d건", count), {
+			{ text = if count > 0 then string.format("보고 (%d)", count) else "보고할 지식 없음", color = COLORS.gold, enabled = count > 0,
+				onClick = function() call("ReportKnowledge", { scholarId = "port_report" }) end },
+		}, 100)
+		reportRow.Name = "PortKnowledgeReportRow"
+		return reportRow
+	end)
 	-- 연구 논문: 관찰 노트 -> 초안 -> 학회 발표 -> 출판 (플레이어도 학자처럼 단계별로 올라간다)
 	if view.chron then
 		local ch = view.chron
@@ -11568,14 +11578,6 @@ function RENDERERS.explore()
 		end)
 		add(function() return mkLabel(content, "역사의 현장은 학문과 이어져요. 같은 학문의 노트 3개와 그 학문 지식으로 초안을 쓰고, 아래 학회에서 발표한 뒤 출판해요.", 14, COLORS.muted, false) end)
 	end
-	-- [전 항구 보고] 학자 방문 여부와 무관하게 현재 항구 서재의 기존 지식 보고를 실행한다.
-	add(function()
-		local count = view.portReportable or 0
-		return mkRow(content, "발견 지식 보고", string.format("학자 없이 모든 항구에서 가능 · 보고 가능 %d건", count), {
-			{ text = "지식 보고", color = COLORS.gold, enabled = count > 0,
-				onClick = function() call("ReportKnowledge", { scholarId = "port_report" }) end },
-		}, 100)
-	end)
 	add(function() return mkHeader(content, "이 항구의 학자") end)
 	if #view.scholars == 0 then
 		add(function() return mkLabel(content, "이 항구에는 방문할 학자가 없어요. 위의 지식 보고는 이용할 수 있어요.", 13, COLORS.muted, false) end)
@@ -17067,6 +17069,13 @@ local f = findField(codexField)
 end
 
 function RENDERERS.codex()
+	-- [학자 보고 바로가기] 마지막 기록 탭이 도감이어도 보고 메뉴를 첫 줄에서 열 수 있다.
+	add(function()
+		local button = mkButton(content, string.format("학자 보고 · %d건", view.portReportable or 0), COLORS.gold,
+			UDim2.new(1, -8, 0, 48), function() openTab("scholar") end, true)
+		button.Name = "CodexScholarReport"
+		return button
+	end)
 	-- [지식 백과의 책 펼치기] 기존 검색·분류·카드 기능은 보존한다.
 	if codexField == "book" then
 		-- 같은 도감 안에서 카드 목록으로 돌아간다. 책갈피·검색·해설 상태는 유지한다.
@@ -20201,7 +20210,7 @@ H.TAB_ICON = {
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
 	board = "의뢰 받기", quest = "의뢰 일지", explore = "지상 탐험", battle = "해적 사냥", war = "함대전", gwent = "카드 대결",
-	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "지식 보고", codex = "지식 도감", encyclopedia = "백과사전" }
+	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "학자 보고", codex = "지식 도감", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.

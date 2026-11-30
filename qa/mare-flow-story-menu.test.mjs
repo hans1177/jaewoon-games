@@ -421,6 +421,11 @@ test('지식 보고 메뉴는 탐험 통계 대신 실제 학자 방문 및 보�
   assert.ok(section.includes('reportable += math.max(0, sc.reportable or 0)'));
   assert.ok(section.includes('call("Visit", { scholarId = sc.id })'));
   assert.ok(section.includes('call("ReportKnowledge", { scholarId = sc.id })'));
+  assert.ok(section.includes('call("ReportKnowledge", { scholarId = "port_report" })'));
+  assert.ok(section.indexOf('reportRow.Name = "PortKnowledgeReportRow"') < section.indexOf('-- 연구 논문:'));
+  assert.ok(game.includes('scholar = "학자 보고", codex = "지식 도감"'));
+  const codex = game.split('function RENDERERS.codex()')[1].split('-- [세계 백과사전]')[0];
+  assert.ok(codex.includes('button.Name = "CodexScholarReport"') && codex.includes('openTab("scholar")'));
 });
 
 test('탐험 재개는 완료된 기록 수호 두목만 제거하고 다른 전투와 보상을 유지한다', () => {
