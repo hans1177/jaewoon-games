@@ -3798,7 +3798,12 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
   const actorTypeBySource=new Map();
   for(const family of ['CHARACTER','CREATURE']){
     const types=decisions.filter(row=>row.required!==false&&crossPlatform3dActorFamilyForType(row.type)===family)
-      .map(row=>clean(row.type).toLowerCase());
+      .map(row=>clean(row.type).toLowerCase())
+      // 명시한 제작 모듈이 있으면 자동 배우 충원으로 덮어쓰지 않는다.
+      .filter(type=>{
+        const module=clean(task.assetAuthoring?.modulesByType?.[type]||task.assetAuthoring?.module||task.assetModule).toLowerCase();
+        return !module||module==='auto';
+      });
     for(const source of acquiredGapSources.get(family)||[]){
       const type=types.find(value=>normalizeActorType(value)===source.automaticGapRole)
         ||(family==='CHARACTER'?['character']:['creature','monster']).find(value=>types.includes(value));
@@ -3858,8 +3863,10 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
       const family=nativeDccFamilyForTypes([type]);
       const buildingSources=type===buildingDerivationType?acquiredGapSources.get('BUILDING')||[]:[];
       const actorSources=[...actorTypeBySource].filter(([,selectedType])=>selectedType===type).map(([source])=>source);
-      const regularSources=['CHARACTER','CREATURE'].includes(family)?actorSources:
-        acquiredGapSources.get(family)||(librarySourceByFamily.has(family)?[librarySourceByFamily.get(family)]:[]);
+      const internalSources=librarySourceByFamily.has(family)?[librarySourceByFamily.get(family)]:[];
+      // 자동 배우 원본이 없더라도 이전부터 사용하던 검증된 내부 제작 원본을 유지한다.
+      const regularSources=['CHARACTER','CREATURE'].includes(family)?(actorSources.length?actorSources:internalSources):
+        acquiredGapSources.get(family)||internalSources;
       // 별도 건물 역할이 있으면 관계없는 기본 환경 후보를 임의 생성하지 않는다.
       const sources=concreteCovers(type)?buildingSources
         :[...regularSources,...buildingSources];
