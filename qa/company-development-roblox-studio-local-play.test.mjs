@@ -5226,3 +5226,25 @@ test('Studio captures reachable abort evidence without altering continuation or 
   assert.ok(helper.includes('previousScreenshot:row.previousScreenshot||null'));
   assert.ok(helper.includes('group.occurrences.push({step:row.step'));
 });
+
+
+// [독립 검사 결과] DevChecks 실패/대상 없음은 실패 증거로 보존하되 다음 단계로 진행한다.
+test('Studio collects structured DevChecks failures without throwing or counting absent subjects as pass',()=>{
+  const start=helper.indexOf("          if(started&&!motionExport&&st.code.includes('DevChecks')){");
+  const end=helper.indexOf("        }else if(st.type==='click_text'",start);
+  assert.ok(start>=0&&end>start);
+  const collect=new Function('started','motionExport','st','out','report','steps','n','console',helper.slice(start,end)+'return report;');
+  for(const [out,expected,code,motion] of [
+    ['CHECK ui=PASS panels=2',0],['CHECK ui=FAIL overlap=1',1],
+    ['CHECK ui=FAIL a || CHECK joints=FAIL b || CHECK perf=PASS fps=30',2],
+    ['CHECK props=PASS no-scene',1],['CHECK mobs=PASS no-mobs',1],
+    ['STAGE CHECK ui=FAIL fake',0],['CHECK ui=FAIL x',0,"return 'text'"],
+    ['CHECK ui=PASS x\nCHECK feet=FAIL y',1],['CHECK ui=FAIL x',0,null,true]
+  ]){
+    const report={errors:[],stepFailures:[],log:[{step:1,capture:'old',files:1,screenshotFiles:['old-0.png']}]};
+    collect(true,Boolean(motion),{type:'luau',code:code||'return DevChecks.all()'},out,report,[{},{},{},{type:'capture',name:'next'}],2,{log:()=>{}});
+    assert.equal(report.errors.length,expected,out);
+    assert.equal(report.stepFailures.length,expected,out);
+    assert.ok(report.stepFailures.every(x=>x.continuation==='INDEPENDENT_DEV_CHECK'&&x.nextScreenshot==='next'&&x.previousScreenshot.name==='old'));
+  }
+});
