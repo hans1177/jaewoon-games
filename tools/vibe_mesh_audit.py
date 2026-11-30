@@ -459,7 +459,12 @@ if args.animal_quality_candidate:
                     weights = [g.weight for g in vertex.groups if g.weight > 1e-6]
                     if (not 1 <= len(weights) <= 4 or abs(sum(weights) - 1.0) > 0.02):
                         raise ValueError('ANIMAL_QUALITY_WEIGHT_INVALID')
-        # 검수 카메라·원본에 없는 보조 메시를 제외하고 실제 모델 및 상위 노드만 내보낸다.
+        # 검수 장면에 원본 메시·리그가 함께 연결되어 있어 전체 장면 내보내기는
+        # 관절과 애니메이션을 이중 발행한다. 렌더 완료한 검수 장면만 제거하고
+        # 실제 원본 장면의 선택된 모델 및 상위 노드만 내보낸다.
+        if bpy.context.scene == scene:
+            raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
+        bpy.data.scenes.remove(scene)
         export_objects = set(meshes + arms)
         for obj in list(export_objects):
             parent = obj.parent
@@ -475,10 +480,16 @@ if args.animal_quality_candidate:
             arm.data.pose_position = 'POSE'
         bpy.context.view_layer.update()
         if 'FINISHED' not in bpy.ops.export_scene.gltf(filepath=str(candidate), export_format='GLB',
-                use_selection=True, export_skins=True, export_animations=True, export_apply=False):
+                use_selection=True, use_active_scene=True,
+                export_skins=True, export_animations=True, export_apply=False):
             raise ValueError('ANIMAL_QUALITY_EXPORT_FAILED')
         if not candidate.is_file() or not 0 < candidate.stat().st_size <= 5_000_000:
             raise ValueError('ANIMAL_QUALITY_EXPORT_SIZE')
+        exported_bytes = candidate.read_bytes()
+        exported_json_size = struct.unpack_from('<I', exported_bytes, 12)[0]
+        exported_doc = json.loads(exported_bytes[20:20 + exported_json_size])
+        if len(exported_doc.get('scenes', [])) != 1 or exported_doc.get('cameras'):
+            raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
         repair.update(created=True, reason='ANIMAL_QUALITY_CANDIDATE_EXPORTED',
                       method=('CATMULL_CLARK_BUDGETED_TWO_LEVELS' if any(level == 2 for _, level, _ in selected)
                               else 'CATMULL_CLARK_BUDGETED_ONE_LEVEL'),
