@@ -29,6 +29,7 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -51,7 +52,7 @@ def args_of(argv):
     i = 0
     while i < len(argv):
         k = argv[i]
-        if k in ("--script", "--ref", "--game", "--out", "--pr", "--tries", "--base"):
+        if k in ("--script", "--ref", "--game", "--out", "--pr", "--tries", "--base", "--finalize-run"):
             v = argv[i + 1]
             if k == "--script":
                 a["script"].append(v)
@@ -105,7 +106,7 @@ def resolve(ref):
     return sh(["git", "rev-parse", "--verify", f"origin/{ref}^{{commit}}"])
 
 
-def batch_commit(base_sha, game, merged, h, synced_scripts=None):
+def batch_commit(base_sha, game, merged, h, synced_scripts=None, sync_base=None):
     """대상 커밋 + 검증 묶음 및 동기화 후보만 격리 가지에 기록한다."""
     rel = f"roblox-games/{game}/tools/devloop/studio-scripts/_batch/{h}.json" if merged is not None else None
     env = dict(os.environ, GIT_INDEX_FILE=os.path.join(ROOT, ".git", f"studio-batch-{h}.idx"))
@@ -130,6 +131,8 @@ def batch_commit(base_sha, game, merged, h, synced_scripts=None):
     except OSError:
         pass
     message = f"studio batch {h} on {base_sha[:12]}" if rel else f"qa selector sync {h} on {base_sha[:12]}"
+    if sync_base:
+        message += "\n\nSTUDIO_QA_SYNC_BASE=" + sync_base
     commit = sh(["git", "commit-tree", tree, "-p", base_sha, "-m", message])
     return commit, rel
 
@@ -302,6 +305,8 @@ def main(argv):
     a = args_of(argv)
     if a.get("cleanup"):
         return cleanup()
+    if a.get("finalize_run"):
+        return finalize_sync(a["ref"], a["finalize_run"])
     if a.get("auto") and a["ref"]:
         sys.path.insert(0, HERE)
         import studio_pick
@@ -310,6 +315,9 @@ def main(argv):
         a["base"], a["ref"] = studio_pick.revision_pair(base, resolve(a["ref"]))
         a["script"] += [p for p in studio_pick.pick(a["base"], a["ref"], a["game"]) if p not in a["script"]]
         print("자동 선택:", a["script"])
+        if a.get("dispatch_only") and not a["script"]:
+            print("STUDIO_QA_SYNC_NO_CHANGES")
+            return 0
     if a.get("enqueue"):
         items = inbox_load()
         for sc in a["script"]:
@@ -462,8 +470,9 @@ def persist_sync(base, game, merged, synced, h, tag, rel, rid):
         return 1
 
 
-def run_batch(a):
+def prepare_batch(a):
     base = resolve(a["ref"]) if a["ref"] else None
+    before = None
     synced = {}
     if base:
         import studio_pick
@@ -484,7 +493,81 @@ def run_batch(a):
         merged = merge_scripts(a["script"], read=read)
     else:
         merged = merge_scripts(a["script"])
-    h = batch_hash({"steps": merged, "scripts": synced} if synced else merged)
+    payload = {"steps": merged, "scripts": synced} if synced else merged
+    if a.get("dispatch_only") and synced:
+        payload["sourceBefore"] = before
+    return base, before, merged, synced, batch_hash(payload)
+
+
+# [자동 연결] 일반 main 변경의 후보만 기존 Studio 대기열에 넣고, 완료 이벤트에서 다시 검증한다.
+def dispatch_sync(a, base, before, merged, synced, h):
+    if not synced:
+        print("STUDIO_QA_SYNC_NO_CHANGES")
+        return 0
+    if (a["game"] != "mare-essentia" or not a.get("auto") or not before
+            or not re.fullmatch(r"[a-f0-9]{40}", base or "") or not re.fullmatch(r"[a-f0-9]{40}", before)):
+        raise RuntimeError("STUDIO_QA_SYNC_INVALID_SOURCE")
+    tag = tag_name(base, h)
+    commit, rel = batch_commit(base, a["game"], merged, h, synced, sync_base=before)
+    remote = sh(["git", "ls-remote", "origin", f"refs/heads/{tag}"])
+    if remote:
+        sh(["git", "fetch", "--no-tags", "-q", "origin", f"refs/heads/{tag}"])
+        remote_sha = sh(["git", "rev-parse", "FETCH_HEAD"])
+        if (sh(["git", "rev-parse", remote_sha + "^{tree}"]) != sh(["git", "rev-parse", commit + "^{tree}"])
+                or sh(["git", "rev-parse", remote_sha + "^"]) != base
+                or sh(["git", "show", "-s", "--format=%B", remote_sha]) != sh(["git", "show", "-s", "--format=%B", commit])):
+            raise RuntimeError("STUDIO_QA_SYNC_EXISTING_CANDIDATE_MISMATCH")
+    else:
+        sh(["git", "push", "-q", "origin", f"{commit}:refs/heads/{tag}"])
+    # 성공·실패·실행 중 모두 같은 후보를 새로 만들지 않는다. 실패는 별도 원인 분석 대상으로 남는다.
+    if runs_for(tag):
+        print("STUDIO_QA_SYNC_ALREADY_REQUESTED=" + tag)
+        return 0
+    dispatch(tag, a["game"], rel)
+    print("STUDIO_QA_SYNC_DISPATCHED=" + tag)
+    return 0
+
+
+def finalize_sync(head, rid):
+    """완료 이벤트에서 main의 도구만 실행한다. 후보 Git 객체는 읽기만 한다."""
+    import studio_pick
+    if not re.fullmatch(r"[a-f0-9]{40}", head or "") or not re.fullmatch(r"[1-9][0-9]{4,14}", str(rid)):
+        raise RuntimeError("STUDIO_QA_SYNC_INVALID_RUN")
+    sh(["git", "fetch", "--no-tags", "-q", "origin", head])
+    message = sh(["git", "show", "-s", "--format=%B", head])
+    match = re.fullmatch(r"studio batch ([a-f0-9]{8}) on ([a-f0-9]{12})\n\nSTUDIO_QA_SYNC_BASE=([a-f0-9]{40})", message)
+    if not match:
+        print("STUDIO_QA_SYNC_SKIP=NOT_AUTOMATIC_SYNC_CANDIDATE")
+        return 0
+    h, prefix, before = match.groups()
+    base = sh(["git", "rev-parse", head + "^"])
+    if not base.startswith(prefix):
+        raise RuntimeError("STUDIO_QA_SYNC_PARENT_MISMATCH")
+    sh(["git", "merge-base", "--is-ancestor", before, base])
+    game = "mare-essentia"
+    a = {"ref": base, "base": before, "game": game, "dispatch_only": True,
+         "script": studio_pick.pick(before, base, game)}
+    revision, original, merged, synced, expected = prepare_batch(a)
+    tag = tag_name(base, h)
+    rel = f"roblox-games/{game}/tools/devloop/studio-scripts/_batch/{h}.json"
+    if not synced or revision != base or original != before or expected != h:
+        raise RuntimeError("STUDIO_QA_SYNC_PLAN_MISMATCH")
+    if set(sh(["git", "diff", "--name-only", base, head]).splitlines()) != set(synced) | {rel}:
+        raise RuntimeError("STUDIO_QA_SYNC_CANDIDATE_SCOPE_MISMATCH")
+    for file, steps in {**synced, rel: merged}.items():
+        if studio_pick.read_revision_json(head, file) != steps:
+            raise RuntimeError("STUDIO_QA_SYNC_CANDIDATE_CONTENT_MISMATCH")
+    out = os.path.join(ROOT, ".studio", tag.replace("/", "_"))
+    if report(rid, out, None, merged, tag):
+        print("STUDIO_QA_REPAIR_REQUIRED=" + str(rid))
+        return 1
+    return persist_sync(base, game, merged, synced, h, tag, rel, rid)
+
+
+def run_batch(a):
+    base, before, merged, synced, h = prepare_batch(a)
+    if a.get("dispatch_only"):
+        return dispatch_sync(a, base, before, merged, synced, h)
     if a.get("plan"):
         print(json.dumps({"hash": h, "steps": len(merged), "captures": [s["name"] for s in merged if s.get("type") == "capture"]}, ensure_ascii=False, indent=1))
         return 0
