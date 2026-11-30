@@ -200,26 +200,40 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
             pending = list(verified)
             repair_history = []
             repair_stop = 'NOT_REQUESTED' if not repair_rounds else 'ROUND_LIMIT'
-            stalled = False
             while pending or repair_rounds:
                 if not pending:
                     if best[0][0]:
                         repair_stop = 'QUALIFIED'; break
-                    if stalled:
-                        repair_stop = 'NO_IMPROVEMENT'; break
-                    if len(repair_history) >= repair_rounds: break
                     _, _, _, base_hash, base_proof, _, base_rows, base_score = best
-                    causes = set()
+                    # 실패 원인별 초과량과 실제 실패 각도를 모아 가장 심한 결함부터 처방한다.
+                    diagnosis = {}
                     for row in base_rows:
                         x,y=row['before'],row['after']
-                        if row['silhouetteIoU']<.97:causes.add('SILHOUETTE_CHANGED')
-                        if y['dark']>x['dark']+.035:causes.add('DARK_AREA_INCREASED')
-                        if y['bright']>x['bright']+.035:causes.add('BRIGHT_AREA_INCREASED')
-                        if y['harsh']>x['harsh']+.025:causes.add('HARSH_EDGE_INCREASED')
-                        if row['rgbDelta']>.25:causes.add('COLOR_DRIFT')
-                        if row['gain'] < -3.:causes.add('VIEW_QUALITY_LOSS')
-                    if base_score['meanGain']<.15:causes.add('LOW_MEAN_GAIN')
-                    if not causes:raise ValueError('재가공 근거 없음')
+                        excesses = {
+                            'SILHOUETTE_CHANGED': (.97-row['silhouetteIoU'])/.03,
+                            'DARK_AREA_INCREASED': (y['dark']-x['dark']-.035)/.035,
+                            'BRIGHT_AREA_INCREASED': (y['bright']-x['bright']-.035)/.035,
+                            'HARSH_EDGE_INCREASED': (y['harsh']-x['harsh']-.025)/.025,
+                            'COLOR_DRIFT': (row['rgbDelta']-.25)/.25,
+                            'VIEW_QUALITY_LOSS': (-3.-row['gain'])/3.,
+                        }
+                        for cause, excess in excesses.items():
+                            if excess > 0:
+                                diagnosis.setdefault(cause, []).append({'view':row['view'],'severity':excess,'region':row.get('defectRegions',{}).get(cause)})
+                    if base_score['meanGain']<.15:
+                        diagnosis['LOW_MEAN_GAIN']=[{'view':'all','severity':(.15-base_score['meanGain'])/.15,'region':None}]
+                    if not diagnosis:raise ValueError('재가공 근거 없음')
+                    # 실제 안전 결함이 있으면 평균 점수를 높이는 처방보다 먼저 해결한다.
+                    priorities = sorted(diagnosis, key=lambda c:(c=='LOW_MEAN_GAIN',-max(d['severity'] for d in diagnosis[c]),-len(diagnosis[c]),c))
+                    retained = set(base_proof.get('repairCauses',[])) - {'LOW_MEAN_GAIN'}
+                    tried = {step['focusCause'] for step in repair_history if step['baseCandidateSha256']==base_hash}
+                    available = [c for c in priorities if c not in tried and (c!='LOW_MEAN_GAIN' or not retained and len(diagnosis)==1)]
+                    if not available:
+                        repair_stop = 'NO_IMPROVEMENT'; break
+                    if len(repair_history) >= repair_rounds: break
+                    focus = available[0]
+                    # 개선된 후보의 기존 처방만 유지. 실패한 처방은 다음 후보에 누적하지 않는다.
+                    causes = retained | {focus}
                     if not Path(os.environ.get('MARE_REFIT_MATERIAL_CANDIDATES','/nonexistent')).is_dir():
                         raise ValueError('재가공에 동일 검증 재질 원본 필요')
                     round_no=len(repair_history)+1
@@ -232,7 +246,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                     item=verify_candidate(model)
                     new_proof=item[3]
                     if any(new_proof[k]!=base_proof[k] for k in ('shipBlueprintId','variant','cannon','plating','surfaceStrength')) or new_proof.get('repairRound')!=round_no or new_proof.get('repairCauses')!=sorted(causes):raise ValueError('재가공 증빙 불일치')
-                    repair_history.append({'round':round_no,'baseCandidateSha256':base_hash,'candidateSha256':item[2],'causes':sorted(causes)})
+                    repair_history.append({'round':round_no,'baseCandidateSha256':base_hash,'candidateSha256':item[2],'causes':sorted(causes),'focusCause':focus,'diagnosis':diagnosis})
                     verified.append(item)
                     if item[2] in seen:
                         repair_history[-1]['duplicate']=True
@@ -269,7 +283,6 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                     best = (rank, b, data, candidate_hash, proof, B, rows, score)
                 if proof.get('repairRound',0):
                     repair_history[-1]['improved']=improved
-                    stalled=not improved
             if hashlib.sha256(a.read_bytes()).hexdigest() != source_hash or any(hashlib.sha256(p.read_bytes()).hexdigest() != h for p, _, h, _ in verified):
                 raise ValueError("촬영 중 원본·후보 변경")
             _, b, data, candidate_hash, proof, B, rows, score = best
@@ -410,7 +423,27 @@ def quality_view(before, after):
     iou = float(both.sum() / union.sum())
     rgb_delta = float(np.abs(a[:, :, :3] - b[:, :, :3])[both].mean())
     safe = iou >= 0.97 and y["dark"] <= x["dark"] + 0.035 and y["bright"] <= x["bright"] + 0.035 and y["harsh"] <= x["harsh"] + 0.025 and rgb_delta <= 0.25
-    return {"before": x, "after": y, "silhouetteIoU": iou, "rgbDelta": rgb_delta, "safe": safe, "gain": y["score"] - x["score"]}
+    # 실패 픽셀의 실제 화면 위치를 기록한다. 화면 좌표는 메시 부품 ID로 추정하지 않는다.
+    defects = {}
+    if not safe:
+        masks = {}
+        if iou < .97: masks['SILHOUETTE_CHANGED'] = ma ^ mb
+        ya, yb = (im[:, :, :3] @ np.array([.2126,.7152,.0722]) for im in (a,b))
+        if y['dark'] > x['dark']+.035: masks['DARK_AREA_INCREASED'] = both & (yb<.075) & (ya>=.075)
+        if y['bright'] > x['bright']+.035: masks['BRIGHT_AREA_INCREASED'] = both & (yb>.965) & (ya<=.965)
+        if y['harsh'] > x['harsh']+.025:
+            ga, gb = ((np.abs(v[1:-1,2:]-v[1:-1,1:-1])+np.abs(v[2:,1:-1]-v[1:-1,1:-1]))/2 for v in (ya,yb))
+            mask = np.zeros_like(both); mask[1:-1,1:-1] = inner & (gb>.18) & (ga<=.18)
+            masks['HARSH_EDGE_INCREASED'] = mask
+        if rgb_delta > .25: masks['COLOR_DRIFT'] = both & (np.abs(a[:,:,:3]-b[:,:,:3]).mean(axis=2)>.25)
+        for cause, mask in masks.items():
+            yy,xx = np.nonzero(mask)
+            if len(xx):
+                h,w = mask.shape
+                grid = np.bincount(np.minimum(2,yy*3//h)*3+np.minimum(2,xx*3//w), minlength=9)
+                cells = sorted((int(i) for i in np.flatnonzero(grid)),key=lambda i:(-int(grid[i]),i))[:3]
+                defects[cause] = {'pixels':int(len(xx)),'bounds':[int(xx.min()),int(yy.min()),int(xx.max())+1,int(yy.max())+1],'imageSize':[w,h],'hotspots':[{'row':i//3,'column':i%3,'pixels':int(grid[i])} for i in cells]}
+    return {"before": x, "after": y, "silhouetteIoU": iou, "rgbDelta": rgb_delta, "safe": safe, "gain": y["score"] - x["score"],"defectRegions":defects}
 
 
 def quality_result(rows):
