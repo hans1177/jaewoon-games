@@ -1510,13 +1510,13 @@ function NavalBattle.play(opts)
 	local sailLabel = label(gui, "", 14, Color3.fromRGB(150, 220, 255))
 	-- 동료 조언 띠: 항해사·포수 등이 상황을 보고 한마디 (한 번에 하나, 같은 말은 두 번까지)
 	local adviceLine = label(gui, "", 14, Color3.fromRGB(255, 236, 190))
-	adviceLine.AnchorPoint = Vector2.new(0.5, 0)
-	adviceLine.Position = UDim2.new(0.5, 0, 0, 112)
-	adviceLine.Size = UDim2.fromOffset(math.min(520, battleViewport.X - 32), 42)
+	adviceLine.AnchorPoint = Vector2.new(0.5, 0.5)
+	adviceLine.Position = UDim2.fromScale(0.5, 0.27)
+	adviceLine.Size = UDim2.fromOffset(math.min(620, battleViewport.X - 28), 82)
 	adviceLine.TextSize = if battleViewport.X < 480 then 16 else 20
 	adviceLine.ZIndex = 25
 	adviceLine.Active = false
-	adviceLine.Visible = true -- [상단 중앙] 모바일에서도 동료 길잡이 도움말 표시.
+	adviceLine.Visible = true -- [중앙 공통] 지상전 동료 말풍선과 같은 중앙 위치.
 	adviceLine.BackgroundColor3 = Color3.fromRGB(34, 28, 22)
 	adviceLine.BackgroundTransparency = 1
 	adviceLine.TextTransparency = 1
@@ -1530,8 +1530,8 @@ function NavalBattle.play(opts)
 		local portrait = Instance.new("ImageLabel")
 		portrait.Name = "DutyPortrait"
 		portrait.BackgroundTransparency = 1
-		portrait.Size = UDim2.fromOffset(32, 42)
-		portrait.Position = UDim2.fromOffset(3, 0)
+		portrait.Size = UDim2.fromOffset(48, 63)
+		portrait.Position = UDim2.fromOffset(8, 9)
 		portrait.ScaleType = Enum.ScaleType.Fit
 		portrait.ZIndex = 26
 		portrait.Visible = false
@@ -1735,12 +1735,12 @@ function NavalBattle.play(opts)
 	subtitle.TextWrapped = true
 	subtitle.Visible = opts.cardOnly or battleViewport.X >= 1000 -- [전술 화면] 짧은 화면 하단 조작과 설명 자막 분리
 
-	local hint = label(gui, if opts.sim ~= nil and not opts.card and not opts.cardOnly then "배의 옆면을 적선 쪽으로 돌리면 대포가 나가요! 붉은 원은 적 포탄 낙하 지점 — 벗어나서 피하세요. 맞닿으면 백병전! 해역 가장자리까지 달리면 도망칠 수 있어요." elseif opts.card then "적선 가까이 다가가면 카드 대결이 시작돼요. 카드에서 이기면 전투 승리! 해역 가장자리까지 달리면 도망칠 수 있어요." else "가까이 가면 대포가 자동으로 나가고, 배가 맞닿으면 백병전! 해역 가장자리까지 달리면 도망칠 수 있어요.", 14, Color3.fromRGB(255, 226, 170))
+	local hint = label(gui, if MOBILE_VFX then "모바일 조작 · 왼쪽 스틱 조타 / 오른쪽 전투 버튼 / 스킬 버튼으로 특수 행동" elseif opts.sim ~= nil and not opts.card and not opts.cardOnly then "배의 옆면을 적선 쪽으로 돌리면 대포가 나가요! 붉은 원은 적 포탄 낙하 지점 — 벗어나서 피하세요. 맞닿으면 백병전! 해역 가장자리까지 달리면 도망칠 수 있어요." elseif opts.card then "적선 가까이 다가가면 카드 대결이 시작돼요. 카드에서 이기면 전투 승리! 해역 가장자리까지 달리면 도망칠 수 있어요." else "가까이 가면 대포가 자동으로 나가고, 배가 맞닿으면 백병전! 해역 가장자리까지 달리면 도망칠 수 있어요.", 14, Color3.fromRGB(255, 226, 170))
 	hint.AnchorPoint = Vector2.new(0.5, 1)
 	hint.Position = UDim2.new(0.5, 0, 1, -150)
 	hint.Size = UDim2.new(0.8, 0, 0, 36)
 	hint.TextWrapped = true
-	hint.Visible = opts.cardOnly or opts.card == true -- [폰트 정돈] 긴 도움말 대신 두 줄 전술 패널을 남긴다.
+	hint.Visible = MOBILE_VFX or opts.cardOnly or opts.card == true -- 모바일에는 키보드 안내 없이 터치 조작만 안내한다.
 
 	local banner = label(gui, "", 44)
 	banner.AnchorPoint = Vector2.new(0.5, 0.5)

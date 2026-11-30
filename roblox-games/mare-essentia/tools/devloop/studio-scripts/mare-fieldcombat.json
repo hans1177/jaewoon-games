@@ -1,267 +1,267 @@
 [
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCards',true) workspace:SetAttribute('DevGod',true) return 'cards on'"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "workspace:SetAttribute('DevAllies',true) return 'allies on'"
- },
- {
-  "type": "wait",
-  "ms": 30000
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local ch0=game.Players.LocalPlayer.Character if ch0 and ch0:FindFirstChild('HumanoidRootPart') then ch0.HumanoidRootPart.Anchored=true end local ch=game.Players.LocalPlayer.Character local RS=game:GetService('ReplicatedStorage') local FS=require(RS.Shared.FieldScene) local pg=game.Players.LocalPlayer.PlayerGui local before={} for _,g in pg:GetChildren() do if g:IsA('ScreenGui') then before[g]=true g.Enabled=false end end workspace:SetAttribute('VoyageActive',true) task.spawn(function() local ok,err=xpcall(function() return FS.start({name='카리브 해적 소굴',nodes=2,danger=3,seed=5,allies={{id='t_gunner',name='포수 아나',role='포수'},{id='t_master_gunner',name='포술장 이사벨',role='포술장'}},onFinish=function(r) workspace:SetAttribute('FieldDone',tostring(r)) end}) end,function(e) return debug.traceback(tostring(e)) end) workspace:SetAttribute('FieldErr',tostring(ok)..' '..tostring(err)) end) task.wait(1) for _,g in pg:GetChildren() do if g:IsA('ScreenGui') and not before[g] then g.Enabled=true end end return 'started'"
- },
- {
-  "type": "wait",
-  "ms": 2500
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('FcCam') end) RS:BindToRenderStep('FcCam',Enum.RenderPriority.Last.Value+1,function() local ch=game.Players.LocalPlayer.Character local h=ch and ch:FindFirstChild('HumanoidRootPart') if not h then return end local c=workspace.CurrentCamera c.CameraType=Enum.CameraType.Scriptable c.FieldOfView=60 local f=workspace:FindFirstChild('FieldScene') local tgt=nil local bd=1e9 if f then for _,m in f:GetChildren() do local r=m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('HumanoidRootPart') if r and m~=ch then local d=(r.Position-h.Position).Magnitude if d<bd then bd=d tgt=r end end end end local look=if tgt then (tgt.Position-h.Position)*Vector3.new(1,0,1) else h.CFrame.LookVector if look.Magnitude<0.1 then look=Vector3.new(0,0,-1) end look=look.Unit local side=Vector3.new(-look.Z,0,look.X) c.CFrame=CFrame.lookAt(h.Position-look*13+side*5+Vector3.new(0,7,0),h.Position+look*5+Vector3.new(0,2,0)) end) return 'cam'"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('FieldScene') local n=0 if f then for _,m in f:GetChildren() do if m:IsA('Model') then n+=1 end end end return 'scene='..tostring(f~=nil)..' models='..n..' done='..tostring(workspace:GetAttribute('FieldDone'))..' err='..tostring(workspace:GetAttribute('FieldErr'))"
- },
- {
-  "type": "wait",
-  "ms": 6000
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local ch=game.Players.LocalPlayer.Character local h=ch:WaitForChild('HumanoidRootPart',5) local f=workspace.FieldScene local tg=nil local bd=1e9 for _,m in f:GetChildren() do local r=m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('HumanoidRootPart') if r and m~=ch then local d=(r.Position-h.Position).Magnitude if d<bd then bd=d tg=r end end end if tg then local m=tg.Parent h.CFrame=CFrame.lookAt(h.Position,Vector3.new(tg.Position.X,h.Position.Y,tg.Position.Z)) m:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*7)) end return 'faced '..tostring(bd)"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild(\"FieldScene\") local sum,cnt=0,0\nif f then for _,m in f:GetChildren() do if m.Name==\"FieldEnemy\" and m:IsA(\"Model\") then cnt+=1 sum+=(m:GetAttribute(\"FieldEnemyHpRatio\") or 1) end end end\nworkspace:SetAttribute(\"QASkill_sum\",sum) workspace:SetAttribute(\"QASkill_cnt\",cnt) return string.format(\"FIELD_HP_BEFORE sum=%.2f enemies=%d\",sum,cnt)"
- },
- {
-  "type": "capture",
-  "name": "c1_approach"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "workspace:SetAttribute('DevFieldSkill','attack') return 'attack'"
- },
- {
-  "type": "wait",
-  "ms": 150
- },
- {
-  "type": "capture",
-  "name": "c2_attack"
- },
- {
-  "type": "wait",
-  "ms": 700
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local ch=game.Players.LocalPlayer.Character local h=ch:WaitForChild('HumanoidRootPart',5) local f=workspace.FieldScene local tg=nil local bd=1e9 for _,m in f:GetChildren() do local r=m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('HumanoidRootPart') if r and m~=ch then local d=(r.Position-h.Position).Magnitude if d<bd then bd=d tg=r end end end if tg then local m=tg.Parent h.CFrame=CFrame.lookAt(h.Position,Vector3.new(tg.Position.X,h.Position.Y,tg.Position.Z)) m:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*7)) end return 'faced '..tostring(bd)"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "workspace:SetAttribute('DevFieldSkill','heavy') return 'heavy'"
- },
- {
-  "type": "wait",
-  "ms": 330
- },
- {
-  "type": "capture",
-  "name": "c3_heavy"
- },
- {
-  "type": "wait",
-  "ms": 800
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "workspace:SetAttribute('DevFieldSkill','spin') return 'spin'"
- },
- {
-  "type": "wait",
-  "ms": 330
- },
- {
-  "type": "capture",
-  "name": "c4_spin"
- },
- {
-  "type": "wait",
-  "ms": 900
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild(\"FieldScene\") local sum,cnt=0,0\nif f then for _,m in f:GetChildren() do if m.Name==\"FieldEnemy\" and m:IsA(\"Model\") then cnt+=1 sum+=(m:GetAttribute(\"FieldEnemyHpRatio\") or 1) end end end\nlocal s0,c0=workspace:GetAttribute(\"QASkill_sum\"),workspace:GetAttribute(\"QASkill_cnt\")\nassert(s0 and c0,\"FIELD_QA_NO_BASELINE\")\nassert(c0>0,\"FIELD_QA_NO_ENEMIES\")\n-- [실제 타격] 적 체력 합이 줄었거나 적 수가 줄었어야 실제 공격 발생으로 인정한다.\nassert(sum<s0-0.001 or cnt<c0,\"FIELD_SKILL_NO_DAMAGE:hp=\"..string.format(\"%.2f->%.2f\",s0,sum)..\" enemies=\"..c0..\"->\"..cnt)\nreturn string.format(\"FIELD_SKILL_NO_DAMAGE_PASS hp=%.2f->%.2f enemies=%d->%d\",s0,sum,c0,cnt)"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "workspace:SetAttribute('DevFieldSkill','dash') return 'dash'"
- },
- {
-  "type": "wait",
-  "ms": 150
- },
- {
-  "type": "capture",
-  "name": "c5_dash"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local pg=game.Players.LocalPlayer.PlayerGui local o={} for _,g in pg:GetDescendants() do if g:IsA('TextButton') and g.Parent.Name=='FieldGui' then table.insert(o,g.Text) end end return 'ready='..tostring(workspace:GetAttribute('FieldCombatReady'))..' err='..tostring(workspace:GetAttribute('FieldErr'))..' btns='..table.concat(o,'|')"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild(\"FieldScene\") local sum,cnt=0,0\nif f then for _,m in f:GetChildren() do if m.Name==\"FieldEnemy\" and m:IsA(\"Model\") then cnt+=1 sum+=(m:GetAttribute(\"FieldEnemyHpRatio\") or 1) end end end\nworkspace:SetAttribute(\"QAClick_sum\",sum) workspace:SetAttribute(\"QAClick_cnt\",cnt) return string.format(\"FIELD_HP_BEFORE sum=%.2f enemies=%d\",sum,cnt)"
- },
- {
-  "type": "click_from_luau",
-  "ctx": "Client",
-  "label": "field_attack_button",
-  "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal b=pg:FindFirstChild(\"FieldAttack\",true) or pg:FindFirstChild(\"FieldAttackButton\",true)\nassert(b and b:IsA(\"GuiButton\") and b.Visible and b.AbsoluteSize.X>0,\"FIELD_ATTACK_BUTTON_MISSING\")\n-- 공격 버튼 근처에 적을 다시 세워 실제 클릭 결과를 확인한다(위치만 조정, 판정 불변).\nlocal ch=game.Players.LocalPlayer.Character local h=ch:WaitForChild(\"HumanoidRootPart\",5) local f=workspace.FieldScene\nfor _,m in f:GetChildren() do if m.Name==\"FieldEnemy\" and m:IsA(\"Model\") then m:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*6)) break end end\nreturn string.format(\"%d,%d CLICK=field_attack_button\",math.floor(b.AbsolutePosition.X+b.AbsoluteSize.X/2),math.floor(b.AbsolutePosition.Y+b.AbsoluteSize.Y/2))"
- },
- {
-  "type": "wait",
-  "ms": 900
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild(\"FieldScene\") local sum,cnt=0,0\nif f then for _,m in f:GetChildren() do if m.Name==\"FieldEnemy\" and m:IsA(\"Model\") then cnt+=1 sum+=(m:GetAttribute(\"FieldEnemyHpRatio\") or 1) end end end\nlocal s0,c0=workspace:GetAttribute(\"QAClick_sum\"),workspace:GetAttribute(\"QAClick_cnt\")\nassert(s0 and c0,\"FIELD_QA_NO_BASELINE\")\nassert(c0>0,\"FIELD_QA_NO_ENEMIES\")\n-- [실제 타격] 적 체력 합이 줄었거나 적 수가 줄었어야 실제 공격 발생으로 인정한다.\nassert(sum<s0-0.001 or cnt<c0,\"FIELD_ATTACK_CLICK_NO_DAMAGE:hp=\"..string.format(\"%.2f->%.2f\",s0,sum)..\" enemies=\"..c0..\"->\"..cnt)\nreturn string.format(\"FIELD_ATTACK_CLICK_NO_DAMAGE_PASS hp=%.2f->%.2f enemies=%d->%d\",s0,sum,c0,cnt)"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local ch=game.Players.LocalPlayer.Character local h=ch:WaitForChild('HumanoidRootPart',5) local hum=ch:FindFirstChildOfClass('Humanoid') local p0=h.Position local RS=game:GetService('RunService') local c=RS.Heartbeat:Connect(function() hum:Move(Vector3.new(0,0,1),false) end) task.wait(1.2) c:Disconnect() local p1=h.Position hum:Move(Vector3.zero,false) local f=workspace:FindFirstChild('FieldScene') local mobs=0 if f then for _,m in f:GetChildren() do if m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m~=ch then mobs+=1 end end end return 'MOVE anchored='..tostring(h.Anchored)..' moved='..string.format('%.1f',(p1-p0).Magnitude)..' ws='..tostring(hum.WalkSpeed)..' mobs='..mobs"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "workspace:SetAttribute('DevFieldSkill','guard') return 'guard'"
- },
- {
-  "type": "wait",
-  "ms": 300
- },
- {
-  "type": "capture",
-  "name": "c6_guard"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local ch=game.Players.LocalPlayer.Character local sw=ch and ch:FindFirstChild('FieldSword') local lib=game:GetService('ReplicatedStorage'):FindFirstChild('MareAssets') local rel=lib and lib:FindFirstChild('Relics') local tpl=rel and rel:FindFirstChild('weapon-sword') return 'SWORD equipped='..tostring(sw~=nil)..' template='..tostring(tpl~=nil)..' relics='..tostring(rel and #rel:GetChildren())"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "-- [파티 전용 지상전투] 동료 출전 모델은 0명, 파티 초상은 최대 2명만 허용한다.\nlocal field=assert(workspace:FindFirstChild(\"FieldScene\"),\"FIELD_SCENE_MISSING\")\nlocal gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"),\"FIELD_GUI_MISSING\")\nlocal models=0\nfor _,m in field:GetDescendants() do\n if m:IsA(\"Model\") and m.Name==\"FieldAlly\" then models+=1 end\nend\nassert(models==0,\"FIELD_COMPANION_COMBAT_MODEL_PRESENT:\"..models)\nlocal cards=0\nfor _,c in gui:GetChildren() do\n if c.Name==\"FieldAllyStatus1\" or c.Name==\"FieldAllyStatus2\" then\n  cards+=1\n  assert(type(c:GetAttribute(\"CompanionId\"))==\"string\" and c:GetAttribute(\"CombatEnabled\")==false,\"FIELD_PARTY_CARD_INVALID:\"..c.Name)\n end\nend\nassert(cards==2,\"FIELD_PARTY_CARD_COUNT:\"..cards)\nfor i=1,2 do local c=assert(gui:FindFirstChild(\"FieldAllyStatus\"..i),\"FIELD_SUPPORT_CARD_MISSING\") assert(c:GetAttribute(\"SupportEnabled\")==true,\"FIELD_SUPPORT_CARD_INVALID\") end\nassert(not gui:FindFirstChild(\"FieldAllyCall1\",true) and not gui:FindFirstChild(\"FieldAllyCall2\",true),\"FIELD_PASSIVE_EXTRA_BUTTON\")\nlocal u=assert(gui:FindFirstChild(\"FieldUltimate\"),\"FIELD_ULTIMATE_MISSING\")\nassert(u:IsA(\"GuiButton\") and u.Visible,\"FIELD_ULTIMATE_BUTTON_INVALID\")\nreturn \"FIELD_PARTY_ONLY_PASS models=\"..models..\" cards=\"..cards"
- },
- {
-  "type": "capture",
-  "name": "c7_allies"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"))\nlocal field=assert(workspace:FindFirstChild(\"FieldScene\"))\nlocal h=game.Players.LocalPlayer.Character:WaitForChild(\"HumanoidRootPart\")\nlocal cards={assert(gui:FindFirstChild(\"FieldAllyStatus1\")),assert(gui:FindFirstChild(\"FieldAllyStatus2\"))}\nlocal function automatic() for _,c in cards do if c:GetAttribute(\"FieldSupportMode\")==\"automatic\" then return c end end end\nlocal function target()\n local best=nil local ratio=-1\n for _,m in field:GetChildren() do if m:IsA(\"Model\") and m.Name==\"FieldEnemy\" and m:FindFirstChild(\"HumanoidRootPart\") then local r=m:GetAttribute(\"FieldEnemyHpRatio\") or 1 if r>ratio and r>0 then best=m ratio=r end end end\n return best\nend\nlocal deadline=os.clock()+45\nwhile not automatic() and os.clock()<deadline do\n local m=assert(target(),\"FIELD_SUPPORT_NO_ENEMY\")\n m:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*6))\n workspace:SetAttribute(\"DevFieldSkill\",\"attack\")\n task.wait(0.9)\nend\nlocal c=assert(automatic(),\"FIELD_SUPPORT_AUTOMATIC_NOT_FIRED\")\nassert(c:GetAttribute(\"FieldSupportSkill\")==\"snipe\" or c:GetAttribute(\"FieldSupportSkill\")==\"volley\",\"FIELD_SUPPORT_WRONG_SKILL\")\nassert((c:GetAttribute(\"FieldSupportEffect\") or 0)>0,\"FIELD_PASSIVE_NO_EFFECT\")\nassert(c:GetAttribute(\"FieldSupportCost\")==35,\"FIELD_PASSIVE_WRONG_COST\")\nassert(c:GetAttribute(\"FieldSupportVisualActive\")==true,\"FIELD_PASSIVE_NO_VISUAL\")\nlocal line=c:GetAttribute(\"FieldSupportDialogue\")\nassert(type(line)==\"string\" and #line>0 and c.FieldAllyPartyRole.Text==line,\"FIELD_PASSIVE_DIALOGUE_MISSING\")\nreturn \"FIELD_SUPPORT_AUTOMATIC_PASS \"..c.Name..\" \"..line",
-  "timeoutMs": 55000
- },
- {
-  "type": "click_from_luau",
-  "ctx": "Client",
-  "label": "field_ultimate",
-  "code": "local gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"))\nlocal field=assert(workspace:FindFirstChild(\"FieldScene\"))\nlocal h=game.Players.LocalPlayer.Character:WaitForChild(\"HumanoidRootPart\")\nlocal u=assert(gui:FindFirstChild(\"FieldUltimate\"),\"FIELD_ULTIMATE_MISSING\")\nlocal function target()\n local best=nil local ratio=-1\n for _,m in field:GetChildren() do if m:IsA(\"Model\") and m.Name==\"FieldEnemy\" and m:FindFirstChild(\"HumanoidRootPart\") then local r=m:GetAttribute(\"FieldEnemyHpRatio\") or 1 if r>ratio and r>0 then best=m ratio=r end end end\n return best\nend\nlocal deadline=os.clock()+75\nwhile not u:GetAttribute(\"UltimateReady\") and os.clock()<deadline do\n local m=assert(target(),\"FIELD_ULTIMATE_NO_ENEMY\")\n m:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*6))\n workspace:SetAttribute(\"DevFieldSkill\",\"attack\")\n task.wait(0.9)\nend\nassert(u:GetAttribute(\"UltimateReady\")==true,\"FIELD_ULTIMATE_NEVER_READY\")\nlocal m=assert(target(),\"FIELD_ULTIMATE_NO_TARGET\")\nm:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*6))\nworkspace:SetAttribute(\"QAUltimateBefore\",u:GetAttribute(\"UltimateActivated\") or 0)\nreturn string.format(\"%d,%d CLICK=field_ultimate\",math.floor(u.AbsolutePosition.X+u.AbsoluteSize.X/2),math.floor(u.AbsolutePosition.Y+u.AbsoluteSize.Y/2))",
-  "timeoutMs": 85000
- },
- {
-  "type": "wait",
-  "ms": 350
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local u=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldUltimate\",true))\nassert((u:GetAttribute(\"UltimateActivated\") or 0)>workspace:GetAttribute(\"QAUltimateBefore\"),\"FIELD_ULTIMATE_CLICK_NO_CAST\")\nassert((u:GetAttribute(\"UltimateGauge\") or 100)<100,\"FIELD_ULTIMATE_GAUGE_NOT_SPENT\")\nassert((u:GetAttribute(\"UltimateLinkedCount\") or 0)<=2,\"FIELD_ULTIMATE_LINK_LIMIT\")\nreturn \"FIELD_ULTIMATE_CLICK_PASS rank=\"..tostring(u:GetAttribute(\"UltimateRank\"))"
- },
- {
-  "type": "capture",
-  "name": "c7b_support_called"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCardSkill',2) return 'volley'"
- },
- {
-  "type": "wait",
-  "ms": 400
- },
- {
-  "type": "capture",
-  "name": "c8_cardvolley"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCardSkill',3) return 'ward'"
- },
- {
-  "type": "wait",
-  "ms": 300
- },
- {
-  "type": "capture",
-  "name": "c9_cardward"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('FieldScene') local me=game.Players.LocalPlayer.Character local function motors(m) local t={} if m then for _,d in m:GetDescendants() do if (d:IsA('Motor6D') or d:IsA('AnimationConstraint')) then t[#t+1]=d end end end return t end local function sig(m) local s=0 local n=0 for _,d in motors(m) do n+=1 local x,y,z=d.Transform:ToEulerAnglesXYZ() s+=math.abs(x)+math.abs(y)+math.abs(z) end return n,s end local en=nil if f then for _,d in f:GetDescendants() do if d:IsA('Model') and d.Name=='FieldEnemy' then en=d break end end end local hum=me and me:FindFirstChildOfClass('Humanoid') local out={'RIG='..tostring(hum and hum.RigType)..' enemyFound='..tostring(en~=nil)..' enemyRig='..tostring(en and en:FindFirstChildOfClass('Humanoid') and en.Humanoid.RigType)} for i=1,6 do local n1,s1=sig(me) local n2,s2=sig(en) out[#out+1]=string.format('ME motors=%d sum=%.3f | ENEMY motors=%d sum=%.3f',n1,s1,n2,s2) task.wait(0.25) end return table.concat(out,'\\n')"
- },
- {
-  "type": "wait",
-  "ms": 3500
- },
- {
-  "type": "capture",
-  "name": "c10_mobs"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('FieldScene') local me=game.Players.LocalPlayer.Character local function motors(m) local t={} if m then for _,d in m:GetDescendants() do if (d:IsA('Motor6D') or d:IsA('AnimationConstraint')) then t[#t+1]=d end end end return t end local function sig(m) local s=0 local n=0 for _,d in motors(m) do n+=1 local x,y,z=d.Transform:ToEulerAnglesXYZ() s+=math.abs(x)+math.abs(y)+math.abs(z) end return n,s end local en=nil if f then for _,d in f:GetDescendants() do if d:IsA('Model') and d.Name=='FieldEnemy' then en=d break end end end local hum=me and me:FindFirstChildOfClass('Humanoid') local out={'RIG='..tostring(hum and hum.RigType)..' enemyFound='..tostring(en~=nil)..' enemyRig='..tostring(en and en:FindFirstChildOfClass('Humanoid') and en.Humanoid.RigType)} for i=1,6 do local n1,s1=sig(me) local n2,s2=sig(en) out[#out+1]=string.format('ME motors=%d sum=%.3f | ENEMY motors=%d sum=%.3f',n1,s1,n2,s2) task.wait(0.25) end return table.concat(out,'\\n')"
- },
- {
-  "type": "wait",
-  "ms": 1500
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('FieldScene') local me=game.Players.LocalPlayer.Character local hrp=me and me:FindFirstChild('HumanoidRootPart') local out={} if f and hrp then for _,m in f:GetChildren() do if m.Name=='FieldEnemy' and m:IsA('Model') then local n,s=0,0 for _,x in m:GetDescendants() do if x:IsA('Motor6D') or x:IsA('AnimationConstraint') then n+=1 local a,b,c=x.Transform:ToEulerAnglesXYZ() s+=math.abs(a)+math.abs(b)+math.abs(c) end end out[#out+1]=string.format('ENEMY d=%.0f motors=%d sum=%.3f',(m:GetPivot().Position-hrp.Position).Magnitude,n,s) end end end return table.concat(out,'\\n')"
- },
- {
-  "type": "capture",
-  "name": "c11_mobs2"
- }
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCards',true) workspace:SetAttribute('DevGod',true) return 'cards on'"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevAllies',true) return 'allies on'"
+  },
+  {
+    "type": "wait",
+    "ms": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local ch0=game.Players.LocalPlayer.Character if ch0 and ch0:FindFirstChild('HumanoidRootPart') then ch0.HumanoidRootPart.Anchored=true end local ch=game.Players.LocalPlayer.Character local RS=game:GetService('ReplicatedStorage') local FS=require(RS.Shared.FieldScene) local pg=game.Players.LocalPlayer.PlayerGui local before={} for _,g in pg:GetChildren() do if g:IsA('ScreenGui') then before[g]=true g.Enabled=false end end workspace:SetAttribute('VoyageActive',true) task.spawn(function() local ok,err=xpcall(function() return FS.start({name='카리브 해적 소굴',nodes=2,danger=3,seed=5,allies={{id='t_gunner',name='포수 아나',role='포수'},{id='t_master_gunner',name='포술장 이사벨',role='포술장'}},onFinish=function(r) workspace:SetAttribute('FieldDone',tostring(r)) end}) end,function(e) return debug.traceback(tostring(e)) end) workspace:SetAttribute('FieldErr',tostring(ok)..' '..tostring(err)) end) task.wait(1) for _,g in pg:GetChildren() do if g:IsA('ScreenGui') and not before[g] then g.Enabled=true end end return 'started'"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('FcCam') end) RS:BindToRenderStep('FcCam',Enum.RenderPriority.Last.Value+1,function() local ch=game.Players.LocalPlayer.Character local h=ch and ch:FindFirstChild('HumanoidRootPart') if not h then return end local c=workspace.CurrentCamera c.CameraType=Enum.CameraType.Scriptable c.FieldOfView=60 local f=workspace:FindFirstChild('FieldScene') local tgt=nil local bd=1e9 if f then for _,m in f:GetChildren() do local r=m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('HumanoidRootPart') if r and m~=ch then local d=(r.Position-h.Position).Magnitude if d<bd then bd=d tgt=r end end end end local look=if tgt then (tgt.Position-h.Position)*Vector3.new(1,0,1) else h.CFrame.LookVector if look.Magnitude<0.1 then look=Vector3.new(0,0,-1) end look=look.Unit local side=Vector3.new(-look.Z,0,look.X) c.CFrame=CFrame.lookAt(h.Position-look*13+side*5+Vector3.new(0,7,0),h.Position+look*5+Vector3.new(0,2,0)) end) return 'cam'"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('FieldScene') local n=0 if f then for _,m in f:GetChildren() do if m:IsA('Model') then n+=1 end end end return 'scene='..tostring(f~=nil)..' models='..n..' done='..tostring(workspace:GetAttribute('FieldDone'))..' err='..tostring(workspace:GetAttribute('FieldErr'))"
+  },
+  {
+    "type": "wait",
+    "ms": 6000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local ch=game.Players.LocalPlayer.Character local h=ch:WaitForChild('HumanoidRootPart',5) local f=workspace.FieldScene local tg=nil local bd=1e9 for _,m in f:GetChildren() do local r=m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('HumanoidRootPart') if r and m~=ch then local d=(r.Position-h.Position).Magnitude if d<bd then bd=d tg=r end end end if tg then local m=tg.Parent h.CFrame=CFrame.lookAt(h.Position,Vector3.new(tg.Position.X,h.Position.Y,tg.Position.Z)) m:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*7)) end return 'faced '..tostring(bd)"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild(\"FieldScene\") local sum,cnt=0,0\nif f then for _,m in f:GetChildren() do if m.Name==\"FieldEnemy\" and m:IsA(\"Model\") then cnt+=1 sum+=(m:GetAttribute(\"FieldEnemyHpRatio\") or 1) end end end\nworkspace:SetAttribute(\"QASkill_sum\",sum) workspace:SetAttribute(\"QASkill_cnt\",cnt) return string.format(\"FIELD_HP_BEFORE sum=%.2f enemies=%d\",sum,cnt)"
+  },
+  {
+    "type": "capture",
+    "name": "c1_approach"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevFieldSkill','attack') return 'attack'"
+  },
+  {
+    "type": "wait",
+    "ms": 150
+  },
+  {
+    "type": "capture",
+    "name": "c2_attack"
+  },
+  {
+    "type": "wait",
+    "ms": 700
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local ch=game.Players.LocalPlayer.Character local h=ch:WaitForChild('HumanoidRootPart',5) local f=workspace.FieldScene local tg=nil local bd=1e9 for _,m in f:GetChildren() do local r=m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('HumanoidRootPart') if r and m~=ch then local d=(r.Position-h.Position).Magnitude if d<bd then bd=d tg=r end end end if tg then local m=tg.Parent h.CFrame=CFrame.lookAt(h.Position,Vector3.new(tg.Position.X,h.Position.Y,tg.Position.Z)) m:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*7)) end return 'faced '..tostring(bd)"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevFieldSkill','heavy') return 'heavy'"
+  },
+  {
+    "type": "wait",
+    "ms": 330
+  },
+  {
+    "type": "capture",
+    "name": "c3_heavy"
+  },
+  {
+    "type": "wait",
+    "ms": 800
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevFieldSkill','spin') return 'spin'"
+  },
+  {
+    "type": "wait",
+    "ms": 330
+  },
+  {
+    "type": "capture",
+    "name": "c4_spin"
+  },
+  {
+    "type": "wait",
+    "ms": 900
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild(\"FieldScene\") local sum,cnt=0,0\nif f then for _,m in f:GetChildren() do if m.Name==\"FieldEnemy\" and m:IsA(\"Model\") then cnt+=1 sum+=(m:GetAttribute(\"FieldEnemyHpRatio\") or 1) end end end\nlocal s0,c0=workspace:GetAttribute(\"QASkill_sum\"),workspace:GetAttribute(\"QASkill_cnt\")\nassert(s0 and c0,\"FIELD_QA_NO_BASELINE\")\nassert(c0>0,\"FIELD_QA_NO_ENEMIES\")\n-- [실제 타격] 적 체력 합이 줄었거나 적 수가 줄었어야 실제 공격 발생으로 인정한다.\nassert(sum<s0-0.001 or cnt<c0,\"FIELD_SKILL_NO_DAMAGE:hp=\"..string.format(\"%.2f->%.2f\",s0,sum)..\" enemies=\"..c0..\"->\"..cnt)\nreturn string.format(\"FIELD_SKILL_NO_DAMAGE_PASS hp=%.2f->%.2f enemies=%d->%d\",s0,sum,c0,cnt)"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevFieldSkill','dash') return 'dash'"
+  },
+  {
+    "type": "wait",
+    "ms": 150
+  },
+  {
+    "type": "capture",
+    "name": "c5_dash"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local pg=game.Players.LocalPlayer.PlayerGui local o={} for _,g in pg:GetDescendants() do if g:IsA('TextButton') and g.Parent.Name=='FieldGui' then table.insert(o,g.Text) end end return 'ready='..tostring(workspace:GetAttribute('FieldCombatReady'))..' err='..tostring(workspace:GetAttribute('FieldErr'))..' btns='..table.concat(o,'|')"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild(\"FieldScene\") local sum,cnt=0,0\nif f then for _,m in f:GetChildren() do if m.Name==\"FieldEnemy\" and m:IsA(\"Model\") then cnt+=1 sum+=(m:GetAttribute(\"FieldEnemyHpRatio\") or 1) end end end\nworkspace:SetAttribute(\"QAClick_sum\",sum) workspace:SetAttribute(\"QAClick_cnt\",cnt) return string.format(\"FIELD_HP_BEFORE sum=%.2f enemies=%d\",sum,cnt)"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "field_attack_button",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal b=pg:FindFirstChild(\"FieldAttack\",true) or pg:FindFirstChild(\"FieldAttackButton\",true)\nassert(b and b:IsA(\"GuiButton\") and b.Visible and b.AbsoluteSize.X>0,\"FIELD_ATTACK_BUTTON_MISSING\")\n-- 공격 버튼 근처에 적을 다시 세워 실제 클릭 결과를 확인한다(위치만 조정, 판정 불변).\nlocal ch=game.Players.LocalPlayer.Character local h=ch:WaitForChild(\"HumanoidRootPart\",5) local f=workspace.FieldScene\nfor _,m in f:GetChildren() do if m.Name==\"FieldEnemy\" and m:IsA(\"Model\") then m:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*6)) break end end\nreturn string.format(\"%d,%d CLICK=field_attack_button\",math.floor(b.AbsolutePosition.X+b.AbsoluteSize.X/2),math.floor(b.AbsolutePosition.Y+b.AbsoluteSize.Y/2))"
+  },
+  {
+    "type": "wait",
+    "ms": 900
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild(\"FieldScene\") local sum,cnt=0,0\nif f then for _,m in f:GetChildren() do if m.Name==\"FieldEnemy\" and m:IsA(\"Model\") then cnt+=1 sum+=(m:GetAttribute(\"FieldEnemyHpRatio\") or 1) end end end\nlocal s0,c0=workspace:GetAttribute(\"QAClick_sum\"),workspace:GetAttribute(\"QAClick_cnt\")\nassert(s0 and c0,\"FIELD_QA_NO_BASELINE\")\nassert(c0>0,\"FIELD_QA_NO_ENEMIES\")\n-- [실제 타격] 적 체력 합이 줄었거나 적 수가 줄었어야 실제 공격 발생으로 인정한다.\nassert(sum<s0-0.001 or cnt<c0,\"FIELD_ATTACK_CLICK_NO_DAMAGE:hp=\"..string.format(\"%.2f->%.2f\",s0,sum)..\" enemies=\"..c0..\"->\"..cnt)\nreturn string.format(\"FIELD_ATTACK_CLICK_NO_DAMAGE_PASS hp=%.2f->%.2f enemies=%d->%d\",s0,sum,c0,cnt)"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local ch=game.Players.LocalPlayer.Character local h=ch:WaitForChild('HumanoidRootPart',5) local hum=ch:FindFirstChildOfClass('Humanoid') local p0=h.Position local RS=game:GetService('RunService') local c=RS.Heartbeat:Connect(function() hum:Move(Vector3.new(0,0,1),false) end) task.wait(1.2) c:Disconnect() local p1=h.Position hum:Move(Vector3.zero,false) local f=workspace:FindFirstChild('FieldScene') local mobs=0 if f then for _,m in f:GetChildren() do if m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m~=ch then mobs+=1 end end end return 'MOVE anchored='..tostring(h.Anchored)..' moved='..string.format('%.1f',(p1-p0).Magnitude)..' ws='..tostring(hum.WalkSpeed)..' mobs='..mobs"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevFieldSkill','guard') return 'guard'"
+  },
+  {
+    "type": "wait",
+    "ms": 300
+  },
+  {
+    "type": "capture",
+    "name": "c6_guard"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local ch=game.Players.LocalPlayer.Character local sw=ch and ch:FindFirstChild('FieldSword') local lib=game:GetService('ReplicatedStorage'):FindFirstChild('MareAssets') local rel=lib and lib:FindFirstChild('Relics') local tpl=rel and rel:FindFirstChild('weapon-sword') return 'SWORD equipped='..tostring(sw~=nil)..' template='..tostring(tpl~=nil)..' relics='..tostring(rel and #rel:GetChildren())"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "-- [파티 전용 지상전투] 동료 출전 모델은 0명, 파티 초상은 최대 2명만 허용한다.\nlocal field=assert(workspace:FindFirstChild(\"FieldScene\"),\"FIELD_SCENE_MISSING\")\nlocal gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"),\"FIELD_GUI_MISSING\")\nlocal models=0\nfor _,m in field:GetDescendants() do\n if m:IsA(\"Model\") and m.Name==\"FieldAlly\" then models+=1 end\nend\nassert(models==0,\"FIELD_COMPANION_COMBAT_MODEL_PRESENT:\"..models)\nlocal cards=0\nfor _,c in gui:GetChildren() do\n if c.Name==\"FieldAllyStatus1\" or c.Name==\"FieldAllyStatus2\" then\n  cards+=1\n  assert(type(c:GetAttribute(\"CompanionId\"))==\"string\" and c:GetAttribute(\"CombatEnabled\")==false,\"FIELD_PARTY_CARD_INVALID:\"..c.Name)\n end\nend\nassert(cards==2,\"FIELD_PARTY_CARD_COUNT:\"..cards)\nfor i=1,2 do local c=assert(gui:FindFirstChild(\"FieldAllyStatus\"..i),\"FIELD_SUPPORT_CARD_MISSING\") assert(c:GetAttribute(\"SupportEnabled\")==true,\"FIELD_SUPPORT_CARD_INVALID\") end\nassert(not gui:FindFirstChild(\"FieldAllyCall1\",true) and not gui:FindFirstChild(\"FieldAllyCall2\",true),\"FIELD_PASSIVE_EXTRA_BUTTON\")\nlocal u=assert(gui:FindFirstChild(\"FieldAttack\"),\"FIELD_ATTACK_MISSING\")\nassert(u:IsA(\"GuiButton\") and u.Visible and u:GetAttribute(\"UltimateButtonIntegrated\")==true,\"FIELD_ULTIMATE_BUTTON_INVALID\")\nreturn \"FIELD_PARTY_ONLY_PASS models=\"..models..\" cards=\"..cards"
+  },
+  {
+    "type": "capture",
+    "name": "c7_allies"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"))\nlocal field=assert(workspace:FindFirstChild(\"FieldScene\"))\nlocal h=game.Players.LocalPlayer.Character:WaitForChild(\"HumanoidRootPart\")\nlocal cards={assert(gui:FindFirstChild(\"FieldAllyStatus1\")),assert(gui:FindFirstChild(\"FieldAllyStatus2\"))}\nlocal function automatic() for _,c in cards do if c:GetAttribute(\"FieldSupportMode\")==\"automatic\" then return c end end end\nlocal function target()\n local best=nil local ratio=-1\n for _,m in field:GetChildren() do if m:IsA(\"Model\") and m.Name==\"FieldEnemy\" and m:FindFirstChild(\"HumanoidRootPart\") then local r=m:GetAttribute(\"FieldEnemyHpRatio\") or 1 if r>ratio and r>0 then best=m ratio=r end end end\n return best\nend\nlocal deadline=os.clock()+45\nwhile not automatic() and os.clock()<deadline do\n local m=assert(target(),\"FIELD_SUPPORT_NO_ENEMY\")\n m:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*6))\n workspace:SetAttribute(\"DevFieldSkill\",\"attack\")\n task.wait(0.9)\nend\nlocal c=assert(automatic(),\"FIELD_SUPPORT_AUTOMATIC_NOT_FIRED\")\nassert(c:GetAttribute(\"FieldSupportSkill\")==\"snipe\" or c:GetAttribute(\"FieldSupportSkill\")==\"volley\",\"FIELD_SUPPORT_WRONG_SKILL\")\nassert((c:GetAttribute(\"FieldSupportEffect\") or 0)>0,\"FIELD_PASSIVE_NO_EFFECT\")\nassert(c:GetAttribute(\"FieldSupportCost\")==35,\"FIELD_PASSIVE_WRONG_COST\")\nassert(c:GetAttribute(\"FieldSupportVisualActive\")==true,\"FIELD_PASSIVE_NO_VISUAL\")\nlocal line=c:GetAttribute(\"FieldSupportDialogue\")\nassert(type(line)==\"string\" and #line>0 and c.FieldAllyPartyRole.Text==line,\"FIELD_PASSIVE_DIALOGUE_MISSING\")\nreturn \"FIELD_SUPPORT_AUTOMATIC_PASS \"..c.Name..\" \"..line",
+    "timeoutMs": 55000
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "field_ultimate",
+    "code": "local gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"))\nlocal field=assert(workspace:FindFirstChild(\"FieldScene\"))\nlocal h=game.Players.LocalPlayer.Character:WaitForChild(\"HumanoidRootPart\")\nlocal u=assert(gui:FindFirstChild(\"FieldAttack\"),\"FIELD_ULTIMATE_MISSING\")\nlocal function target()\n local best=nil local ratio=-1\n for _,m in field:GetChildren() do if m:IsA(\"Model\") and m.Name==\"FieldEnemy\" and m:FindFirstChild(\"HumanoidRootPart\") then local r=m:GetAttribute(\"FieldEnemyHpRatio\") or 1 if r>ratio and r>0 then best=m ratio=r end end end\n return best\nend\nlocal deadline=os.clock()+75\nwhile not u:GetAttribute(\"UltimateReady\") and os.clock()<deadline do\n local m=assert(target(),\"FIELD_ULTIMATE_NO_ENEMY\")\n m:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*6))\n workspace:SetAttribute(\"DevFieldSkill\",\"attack\")\n task.wait(0.9)\nend\nassert(u:GetAttribute(\"UltimateReady\")==true,\"FIELD_ULTIMATE_NEVER_READY\")\nlocal m=assert(target(),\"FIELD_ULTIMATE_NO_TARGET\")\nm:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*6))\nworkspace:SetAttribute(\"QAUltimateBefore\",u:GetAttribute(\"UltimateActivated\") or 0)\nreturn string.format(\"%d,%d CLICK=field_attack_ultimate\",math.floor(u.AbsolutePosition.X+u.AbsoluteSize.X/2),math.floor(u.AbsolutePosition.Y+u.AbsoluteSize.Y/2))",
+    "timeoutMs": 85000
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local u=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldAttack\",true))\nassert((u:GetAttribute(\"UltimateActivated\") or 0)>workspace:GetAttribute(\"QAUltimateBefore\"),\"FIELD_ULTIMATE_CLICK_NO_CAST\")\nassert((u:GetAttribute(\"UltimateGauge\") or 100)<100,\"FIELD_ULTIMATE_GAUGE_NOT_SPENT\")\nassert((u:GetAttribute(\"UltimateLinkedCount\") or 0)<=2,\"FIELD_ULTIMATE_LINK_LIMIT\")\nreturn \"FIELD_ULTIMATE_CLICK_PASS rank=\"..tostring(u:GetAttribute(\"UltimateRank\"))"
+  },
+  {
+    "type": "capture",
+    "name": "c7b_support_called"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCardSkill',2) return 'volley'"
+  },
+  {
+    "type": "wait",
+    "ms": 400
+  },
+  {
+    "type": "capture",
+    "name": "c8_cardvolley"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('DevCardSkill',3) return 'ward'"
+  },
+  {
+    "type": "wait",
+    "ms": 300
+  },
+  {
+    "type": "capture",
+    "name": "c9_cardward"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('FieldScene') local me=game.Players.LocalPlayer.Character local function motors(m) local t={} if m then for _,d in m:GetDescendants() do if (d:IsA('Motor6D') or d:IsA('AnimationConstraint')) then t[#t+1]=d end end end return t end local function sig(m) local s=0 local n=0 for _,d in motors(m) do n+=1 local x,y,z=d.Transform:ToEulerAnglesXYZ() s+=math.abs(x)+math.abs(y)+math.abs(z) end return n,s end local en=nil if f then for _,d in f:GetDescendants() do if d:IsA('Model') and d.Name=='FieldEnemy' then en=d break end end end local hum=me and me:FindFirstChildOfClass('Humanoid') local out={'RIG='..tostring(hum and hum.RigType)..' enemyFound='..tostring(en~=nil)..' enemyRig='..tostring(en and en:FindFirstChildOfClass('Humanoid') and en.Humanoid.RigType)} for i=1,6 do local n1,s1=sig(me) local n2,s2=sig(en) out[#out+1]=string.format('ME motors=%d sum=%.3f | ENEMY motors=%d sum=%.3f',n1,s1,n2,s2) task.wait(0.25) end return table.concat(out,'\\n')"
+  },
+  {
+    "type": "wait",
+    "ms": 3500
+  },
+  {
+    "type": "capture",
+    "name": "c10_mobs"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('FieldScene') local me=game.Players.LocalPlayer.Character local function motors(m) local t={} if m then for _,d in m:GetDescendants() do if (d:IsA('Motor6D') or d:IsA('AnimationConstraint')) then t[#t+1]=d end end end return t end local function sig(m) local s=0 local n=0 for _,d in motors(m) do n+=1 local x,y,z=d.Transform:ToEulerAnglesXYZ() s+=math.abs(x)+math.abs(y)+math.abs(z) end return n,s end local en=nil if f then for _,d in f:GetDescendants() do if d:IsA('Model') and d.Name=='FieldEnemy' then en=d break end end end local hum=me and me:FindFirstChildOfClass('Humanoid') local out={'RIG='..tostring(hum and hum.RigType)..' enemyFound='..tostring(en~=nil)..' enemyRig='..tostring(en and en:FindFirstChildOfClass('Humanoid') and en.Humanoid.RigType)} for i=1,6 do local n1,s1=sig(me) local n2,s2=sig(en) out[#out+1]=string.format('ME motors=%d sum=%.3f | ENEMY motors=%d sum=%.3f',n1,s1,n2,s2) task.wait(0.25) end return table.concat(out,'\\n')"
+  },
+  {
+    "type": "wait",
+    "ms": 1500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('FieldScene') local me=game.Players.LocalPlayer.Character local hrp=me and me:FindFirstChild('HumanoidRootPart') local out={} if f and hrp then for _,m in f:GetChildren() do if m.Name=='FieldEnemy' and m:IsA('Model') then local n,s=0,0 for _,x in m:GetDescendants() do if x:IsA('Motor6D') or x:IsA('AnimationConstraint') then n+=1 local a,b,c=x.Transform:ToEulerAnglesXYZ() s+=math.abs(a)+math.abs(b)+math.abs(c) end end out[#out+1]=string.format('ENEMY d=%.0f motors=%d sum=%.3f',(m:GetPivot().Position-hrp.Position).Magnitude,n,s) end end end return table.concat(out,'\\n')"
+  },
+  {
+    "type": "capture",
+    "name": "c11_mobs2"
+  }
 ]

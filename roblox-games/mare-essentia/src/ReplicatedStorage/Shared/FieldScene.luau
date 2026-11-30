@@ -5691,17 +5691,17 @@ function FieldScene.start(opts)
 		me.Parent = map
 		-- [탐험 동료 대화] 영입된 실제 동료의 기존 개인사와 현장 좌표/전투를 엮어 중앙에 한마디씩 보여 준다.
 		-- 게임 보상·호감도·드랍 판정은 건드리지 않는다. 한 번에 한 대사만 비차단으로 표시한다.
-		local companionRows: { any } = {} -- [지상전투 단독] 동료는 지상전투에 나오지 않으므로 대화도 없다.
+		local companionRows: { any } = opts.allies or {} -- 영입된 동료의 기존 목록을 재사용한다.
 		local talkHistory = require(script.Parent:WaitForChild("CompanionTalk")).Talk
 		local talkRng = Random.new(math.floor(os.clock() * 1000) % 2147483647)
-		local dialogueFrame, speakerLabel, speechLabel = nil, nil, nil
+		local dialogueFrame, dialoguePortrait, speakerLabel, speechLabel = nil, nil, nil, nil
 		local nextTalkAt, lastSpeech, dialogueSerial = os.clock() + 3.5, "", 0
 		if #companionRows > 0 then
 			dialogueFrame = Instance.new("Frame")
 			dialogueFrame.Name = "FieldCompanionDialogue"
 			dialogueFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 			dialogueFrame.Position = UDim2.fromScale(0.5, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 350 then 0.68 else 0.57)
-			dialogueFrame.Size = UDim2.new(if compactTouch then 0.62 else 0.45, 0, 0, if compactTouch then 76 else 70)
+			dialogueFrame.Size = UDim2.new(if compactTouch then 0.88 else 0.48, 0, 0, if compactTouch then 88 else 86)
 			dialogueFrame.BackgroundColor3 = Color3.fromRGB(29, 35, 47)
 			dialogueFrame.BackgroundTransparency = 0.13
 			dialogueFrame.BorderSizePixel = 0
@@ -5716,17 +5716,33 @@ function FieldScene.start(opts)
 			border.Color = Color3.fromRGB(222, 184, 112)
 			border.Thickness = 1.7
 			border.Parent = dialogueFrame
+			dialoguePortrait = Instance.new("ImageLabel")
+			dialoguePortrait.Name = "FieldCompanionPortrait"
+			dialoguePortrait.Size = UDim2.fromOffset(48, 63)
+			dialoguePortrait.Position = UDim2.fromOffset(8, 10)
+			dialoguePortrait.BackgroundColor3 = Color3.fromRGB(56, 70, 82)
+			dialoguePortrait.BorderSizePixel = 0
+			dialoguePortrait.ScaleType = Enum.ScaleType.Crop
+			dialoguePortrait.ZIndex = 11
+			dialoguePortrait.Parent = dialogueFrame
+			local portraitCorner = Instance.new("UICorner")
+			portraitCorner.CornerRadius = UDim.new(0, 7)
+			portraitCorner.Parent = dialoguePortrait
+			local portraitStroke = Instance.new("UIStroke")
+			portraitStroke.Color = Color3.fromRGB(214, 170, 82)
+			portraitStroke.Thickness = 1.4
+			portraitStroke.Parent = dialoguePortrait
 			speakerLabel = label(dialogueFrame, "", 15, Color3.fromRGB(255, 220, 143))
 			speakerLabel.Name = "FieldCompanionSpeaker"
-			speakerLabel.Position = UDim2.fromOffset(12, 5)
-			speakerLabel.Size = UDim2.new(1, -24, 0, 21)
+			speakerLabel.Position = UDim2.fromOffset(64, 8)
+			speakerLabel.Size = UDim2.new(1, -76, 0, 21)
 			speakerLabel.TextXAlignment = Enum.TextXAlignment.Left
 			speakerLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			speakerLabel.ZIndex = 11
 			speechLabel = label(dialogueFrame, "", if compactTouch then 13 else 15, Color3.fromRGB(252, 245, 223))
 			speechLabel.Name = "FieldCompanionLine"
-			speechLabel.Position = UDim2.fromOffset(12, 27)
-			speechLabel.Size = UDim2.new(1, -24, 1, -31)
+			speechLabel.Position = UDim2.fromOffset(64, 31)
+			speechLabel.Size = UDim2.new(1, -76, 1, -36)
 			speechLabel.TextXAlignment = Enum.TextXAlignment.Left
 			speechLabel.TextYAlignment = Enum.TextYAlignment.Top
 			speechLabel.TextWrapped = true
@@ -5783,6 +5799,10 @@ function FieldScene.start(opts)
 					local rangeText = if nearestDistance < 25 then "바로 근처" elseif nearestDistance < 70 then "조금 앞" else "멀리"
 					speech = string.format("%s %s에 발견물의 흔적이 있어요. 지도를 확인해요.", direction, rangeText)
 					category = "발견물 힌트"
+				elseif found < nodeCount and kind == 5 then
+					local currentHint = questHint and questHint.Text or ""
+					speech = if currentHint ~= "" then string.format("진행 %d/%d · %s", found, nodeCount, currentHint) else string.format("현재 기록 %d/%d. 주변의 금빛 표식을 따라가요.", found, nodeCount)
+					category = "진행 힌트"
 				else
 					local lines = talkHistory[speakerId] and talkHistory[speakerId][1]
 					if lines and #lines > 0 and kind >= 3 then
@@ -5805,9 +5825,15 @@ function FieldScene.start(opts)
 				lastSpeech = speech
 				dialogueSerial += 1
 				local serial = dialogueSerial
+				local portraitData = opts.allyPortraits and opts.allyPortraits[speakerId]
+				dialoguePortrait.Image = if portraitData and portraitData.id then "rbxassetid://" .. tostring(portraitData.id) else ""
+				dialoguePortrait.ImageRectOffset = portraitData and portraitData.offset or Vector2.zero
+				dialoguePortrait.ImageRectSize = portraitData and portraitData.size or Vector2.zero
+				dialoguePortrait.Visible = portraitData ~= nil and portraitData.id ~= nil
 				speakerLabel.Text = speakerName .. " · " .. category
 				speechLabel.Text = speech
 				dialogueFrame:SetAttribute("FieldDialogueKind", category)
+				dialogueFrame:SetAttribute("CompanionId", speakerId)
 				dialogueFrame.Visible = true
 				nextTalkAt = os.clock() + talkRng:NextNumber(12, 18)
 				task.delay(5.8, function()
@@ -5920,6 +5946,22 @@ function FieldScene.start(opts)
 		attackIcon.ImageColor3 = Color3.fromRGB(255, 242, 218)
 	end
 	local attackCaption = label(attackBtn, "공격", if visualMobile then 17 else 16, Color3.fromRGB(255, 235, 189))
+	local ultimateChargeTag = label(attackBtn, "", if visualMobile then 10 else 11, Color3.fromRGB(255, 242, 211))
+	ultimateChargeTag.Name = "FieldUltimateChargeTag"
+	ultimateChargeTag.AnchorPoint = Vector2.new(0.5, 0.5)
+	ultimateChargeTag.Position = UDim2.fromScale(0.5, 0.10)
+	ultimateChargeTag.Size = UDim2.fromScale(0.78, 0.18)
+	ultimateChargeTag.BackgroundColor3 = Color3.fromRGB(45, 26, 25)
+	ultimateChargeTag.BackgroundTransparency = 0.12
+	ultimateChargeTag.Font = Enum.Font.GothamBlack
+	ultimateChargeTag.TextStrokeTransparency = 1
+	ultimateChargeTag.ZIndex = attackBtn.ZIndex + 8
+	ultimateChargeTag.Visible = false
+	Instance.new("UICorner", ultimateChargeTag).CornerRadius = UDim.new(1, 0)
+	local chargeStroke = Instance.new("UIStroke")
+	chargeStroke.Color = Color3.fromRGB(255, 214, 126)
+	chargeStroke.Thickness = 1.4
+	chargeStroke.Parent = ultimateChargeTag
 	attackCaption.Name = "FieldAttackCaption"
 	attackCaption.Visible = attackBtn:GetAttribute("IconArtKey") ~= "Menu/field_attack"
 	attackCaption.Font = Enum.Font.GothamBlack
@@ -10584,12 +10626,27 @@ function FieldScene.start(opts)
 			pl.guarding = false
 		end)
 	end
+	local attackUltimate: (() -> boolean)? = nil
+	local lastUltimateAttackAt = -100
 	local lastAttackTap = -100
 	local function useAttack()
 		-- [버튼/넓은 터치면] 동시에 인식된 같은 탭은 한 번만 처리한다.
 		local now = os.clock()
 		if now - lastAttackTap < 0.08 then return end
 		lastAttackTap = now
+		-- 충전 완료 시 같은 일반 공격 버튼이 기존 필살 동작을 우선 실행한다.
+		if attackUltimate and attackUltimate() then
+			lastUltimateAttackAt = now
+			local attackPulse = attackBtn:FindFirstChild("FieldAttackPulse")
+			local pulseRim = attackPulse and attackPulse:FindFirstChild("FieldAttackPulseRim")
+			if attackPulse and pulseRim then
+				pulseRim.Transparency = 0.02
+				attackPulse.Size = UDim2.fromScale(0.58, 0.58)
+				TweenService:Create(attackPulse, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.fromScale(1.02, 1.02)}):Play()
+				TweenService:Create(pulseRim, TweenInfo.new(0.32), {Transparency = 1}):Play()
+			end
+			return
+		end
 		useMove("rush")
 		-- [공격 눌림 반응] 실제 동작에는 영향을 주지 않는 0.16초 빛의 원형 파문.
 		local attackPulse = attackBtn:FindFirstChild("FieldAttackPulse")
@@ -10641,7 +10698,7 @@ function FieldScene.start(opts)
 				holdFrom = os.clock()
 				local mine = holdFrom
 				task.delay(0.5, function()
-					if holdFrom == mine and not finished then
+					if holdFrom == mine and not finished and lastUltimateAttackAt < mine - 0.08 then
 						-- [원거리 터치 조작] 활·석궁·총은 꾹 눌러도 근접 돌진으로 무기를 바꾸지 않는다.
 						say(if wpn.ranged then "원거리 조준 중" else "차징 완료! 손을 떼면 돌진 베기")
 					end
@@ -10650,9 +10707,10 @@ function FieldScene.start(opts)
 		end)
 		b.InputEnded:Connect(function(input)
 			if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and holdFrom > 0 then
-				local held = os.clock() - holdFrom
+				local startedAt = holdFrom
+				local held = os.clock() - startedAt
 				holdFrom = 0
-				if held >= 0.5 and not wpn.ranged then
+				if held >= 0.5 and not wpn.ranged and lastUltimateAttackAt < startedAt - 0.08 then
 					-- 기본 사격은 누른 순간 이미 한 발 발사된다. 손 뗄 때 중복 공격·순간 이동은 만들지 않는다.
 					dashSlash()
 				end
@@ -12207,27 +12265,23 @@ function FieldScene.start(opts)
 			member.pulse.Scale = 1.08
 			member.pulseTween = game:GetService("TweenService"):Create(member.pulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Scale = 1})
 			member.pulseTween:Play()
-			showCombo(member.name .. " · " .. (if automatic then JobSkills.Skills[id].name else chain), true, tint)
-			if not automatic then pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10) end
+			showCombo(member.name .. " · " .. dialogue, true, tint)
+			-- 자동 패시브와 필살 연계를 같은 중앙 펄스/파편 효과로 알린다. 판정·수치는 바꾸지 않는다.
+			pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10)
 			return true
 		end
-		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
-			UDim2.fromOffset(88, 42), if compactTouch then UDim2.new(0, 12, 1, -226) else UDim2.new(1, -12, 0, 62),
-			if compactTouch then Vector2.zero else Vector2.new(1, 0))
-		ultimate.Name = "FieldUltimate"
-		ultimate.TextSize = 13
-		ultimate.TextYAlignment = Enum.TextYAlignment.Center
-		ultimate:SetAttribute("SkillFullName", "무기 필살기")
-		bindPress(ultimate, function()
-			if finished or pl.hp <= 0 or support.ultimate < 100 or os.clock() < support.nextUltimate then return end
+		-- [필살기 통합] 별도 버튼 없이 일반 공격 버튼이 충전 완료 시 발동한다.
+		attackBtn:SetAttribute("UltimateButtonIntegrated", true)
+		attackUltimate = function()
+			if finished or pl.hp <= 0 or support.ultimate < 100 or os.clock() < support.nextUltimate then return false end
 			local ctx = context()
-			if not ctx or ctx.ranged == 0 then return end
+			if not ctx or ctx.ranged == 0 then return false end
 			local move = if (pl.masteryRank or 1) >= 4 and not wpn.ranged and ctx.close >= 2 then "sweep" else "heavy"
 			local success = useMove(move, true)
-			if not success then return end
+			if not success then return false end
 			support.ultimate, support.nextUltimate = 0, os.clock() + 18
 			showCombo(wpn.name .. " · 필살기!", true, Color3.fromRGB(255, 219, 135))
-			ultimate:SetAttribute("UltimateActivated", (ultimate:GetAttribute("UltimateActivated") or 0) + 1)
+			attackBtn:SetAttribute("UltimateActivated", (attackBtn:GetAttribute("UltimateActivated") or 0) + 1)
 			if (pl.masteryRank or 1) >= 8 then pulseAt("CRITICAL_BURST", ctx.root.CFrame, Color3.fromRGB(255, 219, 135), Color3.fromRGB(255, 248, 220), 10, if visualMobile then 5 else 9) end
 			local linked = 0
 			if (pl.masteryRank or 1) >= 9 then
@@ -12248,8 +12302,9 @@ function FieldScene.start(opts)
 					if invoke(best, skill, current, false) then linked += 1 end
 				end
 			end
-			ultimate:SetAttribute("UltimateLinkedCount", linked)
-		end)
+			attackBtn:SetAttribute("UltimateLinkedCount", linked)
+			return true
+		end
 		for _, member in party do
 			if count >= 2 then break end
 			if type(member) == "table" and type(member.id) == "string" and type(member.name) == "string"
@@ -12368,10 +12423,27 @@ function FieldScene.start(opts)
 				end
 				member.status:SetAttribute("SupportNextSkill", id or "")
 			end
-			ultimate.Text = if support.ultimate >= 100 and now >= support.nextUltimate then "필살기!" else string.format("필살기 %d%%", math.floor(support.ultimate))
-			ultimate:SetAttribute("UltimateRank", pl.masteryRank or 1)
-			ultimate:SetAttribute("UltimateGauge", support.ultimate)
-			ultimate:SetAttribute("UltimateReady", support.ultimate >= 100 and now >= support.nextUltimate)
+			local ultimateReady = support.ultimate >= 100 and now >= support.nextUltimate
+			attackBtn:SetAttribute("UltimateRank", pl.masteryRank or 1)
+			attackBtn:SetAttribute("UltimateGauge", support.ultimate)
+			attackBtn:SetAttribute("UltimateReady", ultimateReady)
+			local chargeTag = attackBtn:FindFirstChild("FieldUltimateChargeTag")
+			if chargeTag and chargeTag:IsA("TextLabel") then
+				chargeTag.Visible = support.ultimate > 0
+				chargeTag.Text = if ultimateReady then "필살 발동!" else string.format("필살 %d%%", math.floor(support.ultimate))
+				chargeTag.TextColor3 = if ultimateReady then Color3.fromRGB(255, 237, 170) else Color3.fromRGB(220, 205, 181)
+				chargeTag.BackgroundColor3 = if ultimateReady then Color3.fromRGB(111, 71, 27) else Color3.fromRGB(45, 26, 25)
+			end
+			local attackRim = attackBtn:FindFirstChildOfClass("UIStroke")
+			if attackRim then
+				attackRim.Color = if ultimateReady then Color3.fromRGB(255, 226, 112) else Color3.fromRGB(255, 192, 112)
+				attackRim.Thickness = if ultimateReady then (if visualMobile then 5 else 4) else (if visualMobile then 4 else 3)
+			end
+			local attackCaption = attackBtn:FindFirstChild("FieldAttackCaption")
+			if attackCaption and attackCaption:IsA("TextLabel") then
+				attackCaption.Text = if ultimateReady then "필살!" else "공격"
+				attackCaption.Visible = ultimateReady or attackBtn:GetAttribute("IconArtKey") ~= "Menu/field_attack"
+			end
 		end))
 	end)()
 
@@ -12632,7 +12704,7 @@ function FieldScene.start(opts)
 	end))
 
 	refresh()
-	say("공격 F · 회피 R · 방어 G · 동료 자동 지원 · 필살기")
+	say(if visualMobile then "모바일 조작 · 왼쪽 패드 이동 / 공격·회피 버튼 / 동료 자동 지원" else "공격 F · 회피 R · 방어 G · 동료 자동 지원 · 필살기")
 	-- [필드 입장] 큰 탐험 맵의 생성 중 서버/항구 시점이 캐릭터를 되돌렸다면 기존 출발 좌표로 한 번 복구한다.
 	local readyCharacter = player.Character
 	local readyRoot = readyCharacter and readyCharacter:FindFirstChild("HumanoidRootPart")

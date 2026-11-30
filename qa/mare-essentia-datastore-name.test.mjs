@@ -518,16 +518,17 @@ test('영입 동료는 상시 출전하지 않고 기존 초상·직업별 자�
   assert.match(field,/공격 F · 회피 R · 방어 G · 동료 자동 지원 · 필살기/);
   assert.match(field,/status:SetAttribute\("SupportEnabled", true\)/);
   assert.doesNotMatch(field,/call\.Name = "FieldAllyCall" \.\. count/);
-  assert.equal((field.match(/ultimate\.Name = "FieldUltimate"/g)||[]).length,1);
-  assert.match(field,/ultimate\.Name = "FieldUltimate"/);
-  assert.match(field,/if compactTouch then UDim2\.new\(0, 12, 1, -226\) else UDim2\.new\(1, -12, 0, 62\)/);
+  assert.equal((field.match(/ultimate\.Name = "FieldUltimate"/g)||[]).length,0);
+  assert.match(field,/attackBtn:SetAttribute\("UltimateButtonIntegrated", true\)/);
+  assert.match(field,/attackUltimate = function\(\)/);
+  assert.match(field,/attackBtn:SetAttribute\("UltimateReady", ultimateReady\)/);
   assert.match(field,/JobSkills\.Categories\[role\]\.skills/);
   assert.match(field,/member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
   assert.match(field,/support\.nextAt, support\.failed = math\.max\(support\.nextAt, now \+ \(if automatic then 12 else 4\)\), 0/);
   assert.match(field,/support\.failed >= 5 or comboRng:NextNumber\(\) < chance/);
   assert.match(field,/support\.ultimate < 100/);
   assert.match(field,/local success = useMove\(move, true\)/);
-  assert.match(field,/if not success then return end\s+support\.ultimate, support\.nextUltimate = 0, os\.clock\(\) \+ 18/);
+  assert.match(field,/if not success then return false end\s+support\.ultimate, support\.nextUltimate = 0, os\.clock\(\) \+ 18/);
   assert.doesNotMatch(field,/무기 숙련 시 2~5단 확률 발동/);
 });
 
@@ -601,7 +602,7 @@ test('적 무기 모션과 비전투 파티 표시는 R15 전투 및 원본 PBR�
   assert.match(party,/support\.gauge -= cost/);
   assert.doesNotMatch(field,/local activeHealers = \{\}/,'파티 치유 보정 제거');
   assert.match(field,/pl\.hp = math\.min\(pl\.maxHp, pl\.hp \+ 0\.12 \* math\.min\(dt, 0\.1\)\)/);
-  assert.match(field,/local companionRows: \{ any \} = \{\}/,'지상 대화 연출은 독립 유지');
+  assert.match(field,/local companionRows: \{ any \} = opts\.allies or \{\}/,'지상 동료 말풍선은 실제 동행 목록 사용');
   assert.match(field,/if not quiet then/);
   assert.match(field,/local thrust = family == "spear" or family == "dagger"/);
   assert.match(field,/local heavy = family == "axe" or family == "blunt"/);
@@ -630,7 +631,7 @@ test('원거리 공격은 무기 사거리로 조준·발사하며 석궁 R15 �
   assert.match(field,/arrowTrail\(a0, b0, nil, nil, wpn\.motion, moveId ~= "rush"\)/);
   assert.match(field,/if not wpn\.ranged and nd > reach - 2 then/);
   // 원거리 공격은 눌렀을 때 이미 발사됐으므로 길게 누른 뒤 떼어도 근접 돌진을 발동하지 않는다.
-  assert.match(field,/if held >= 0\.5 and not wpn\.ranged then/);
+  assert.match(field,/if held >= 0\.5 and not wpn\.ranged and lastUltimateAttackAt < startedAt - 0\.08 then/);
   assert.match(field,/say\(if wpn\.ranged then "원거리 조준 중"/);
 });
 
