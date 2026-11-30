@@ -11551,7 +11551,7 @@ function RENDERERS.explore()
 	end
 	H.statStrip({
 		{ "방문 가능 학자", tostring(readyScholars) .. "명", tone = "good" },
-		{ "보고 가능 건수", tostring(reportable) .. "건", tone = "key" },
+		{ "보고 가능 건수", tostring(view.portReportable or 0) .. "건", tone = "key" },
 		{ "만난 학자", tostring(metScholars) .. "명", tone = "key" },
 	})
 	-- 연구 논문: 관찰 노트 -> 초안 -> 학회 발표 -> 출판 (플레이어도 학자처럼 단계별로 올라간다)
@@ -11568,9 +11568,17 @@ function RENDERERS.explore()
 		end)
 		add(function() return mkLabel(content, "역사의 현장은 학문과 이어져요. 같은 학문의 노트 3개와 그 학문 지식으로 초안을 쓰고, 아래 학회에서 발표한 뒤 출판해요.", 14, COLORS.muted, false) end)
 	end
+	-- [전 항구 보고] 학자 방문 여부와 무관하게 현재 항구 서재의 기존 지식 보고를 실행한다.
+	add(function()
+		local count = view.portReportable or 0
+		return mkRow(content, "발견 지식 보고", string.format("학자 없이 모든 항구에서 가능 · 보고 가능 %d건", count), {
+			{ text = "지식 보고", color = COLORS.gold, enabled = count > 0,
+				onClick = function() call("ReportKnowledge", { scholarId = "port_report" }) end },
+		}, 100)
+	end)
 	add(function() return mkHeader(content, "이 항구의 학자") end)
 	if #view.scholars == 0 then
-		add(function() return mkLabel(content, "지금 이 항구에는 학자가 없어요. 지식 카드 보고는 학자가 있는 항구의 서재에서만 받아 줘요.", 13, COLORS.muted, false) end)
+		add(function() return mkLabel(content, "이 항구에는 방문할 학자가 없어요. 위의 지식 보고는 이용할 수 있어요.", 13, COLORS.muted, false) end)
 		-- 어디로 가면 되는지 알려 준다: 올해 활동 중인 학자와 그 항구
 		local where = {}
 		for _, sc in require(Shared:WaitForChild("Scholars")).Scholars do

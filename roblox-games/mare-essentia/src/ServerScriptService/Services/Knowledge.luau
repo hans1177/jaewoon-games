@@ -33,6 +33,17 @@ return function(D, S)
 
 	-- 이 학자가 받아 줄 수 있는 학문 id 목록
 	local function scholarDisciplines(scholar)
+		-- [전 항구 일반 보고] 실제 학자 방문과 별개로 기존 모든 학문을 보고받는다.
+		if not scholar then
+			local disciplines, seen = {}, {}
+			for _, node in K.Nodes do
+				if not seen[node.disc] then
+					seen[node.disc] = true
+					table.insert(disciplines, node.disc)
+				end
+			end
+			return disciplines
+		end
 		local main = K.ScholarDisciplines[scholar.id] or {}
 		-- 학자는 기존 주학문과 관련된 하위 세부 학문도 보고받는다.
 		-- 예전 학자의 주학문 지정과 기존 카드 보고 횟수는 그대로 보존한다.
@@ -88,17 +99,23 @@ return function(D, S)
 	end
 
 	function handlers.ReportKnowledge(state, p)
-		local scholar = type(p.scholarId) == "string" and findScholar(p.scholarId)
-		if not scholar then
+		local general = p.scholarId == "port_report"
+		local scholar = if general then nil else (type(p.scholarId) == "string" and findScholar(p.scholarId))
+		if not general and not scholar then
 			return false, "잘못된 요청"
 		end
-		if scholar.portId ~= state.portId then
-			return false, "이 항구에 있지 않아요"
+		if general then
+			if not D.Ports.Ports[state.portId] then return false, "현재 항구를 확인할 수 없어요" end
+		else
+			if scholar.portId ~= state.portId then
+				return false, "이 항구에 있지 않아요"
+			end
+			local year = S.State.year(state)
+			if year < scholar.fromYear or year > scholar.toYear then
+				return false, string.format("지금(%d년)은 만날 수 없어요", year)
+			end
 		end
-		local year = S.State.year(state)
-		if year < scholar.fromYear or year > scholar.toYear then
-			return false, string.format("지금(%d년)은 만날 수 없어요", year)
-		end
+		local reporter = if general then "항구 서재" else scholar.name
 		local discs = scholarDisciplines(scholar)
 		if #discs == 0 then
 			return false, "이 학자는 보고를 받지 않아요"
@@ -150,11 +167,11 @@ return function(D, S)
 				end
 			end
 			if #hints > 0 then
-				return false, scholar.name .. ": 아직 이어 설명할 수 없네.\n" .. table.concat(hints, "\n")
+				return false, reporter .. ": 아직 이어 설명할 수 없네.\n" .. table.concat(hints, "\n")
 			end
-			return false, scholar.name .. ": 새로 보고할 발견이 없네. 더 탐험하고 오게."
+			return false, reporter .. ": 새로 보고할 발견이 없네. 더 탐험하고 오게."
 		end
-		table.insert(msgs, 1, string.format("%s에게 발견을 보고했다.", scholar.name))
+		table.insert(msgs, 1, if general then "항구 서재에 발견을 보고했다." else string.format("%s에게 발견을 보고했다.", reporter))
 		table.insert(msgs, string.format("보고 보상: 명성 +%d, +%d코인", totalFame, totalCoins))
 		-- [연구 단계 분리] 보고는 이해만 기록한다. 다음 문헌·비교 연구는 도감에서 직접 시작한다.
 		-- 같은 학자에게 즉시 재보고해 후속 연구가 자동 수령되는 현상을 막는다.

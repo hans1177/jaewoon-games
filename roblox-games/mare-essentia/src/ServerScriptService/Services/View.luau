@@ -694,6 +694,7 @@ return function(D, S)
 
 		-- 학자
 		view.scholars = {}
+		view.portReportable = S.Knowledge.reportableCount(state, nil)
 		for _, sc in D.Scholars.Scholars do
 			if sc.portId == port.id then
 				local status = "ready"

@@ -4125,6 +4125,24 @@ do
 	check("지식: 같은 걸 다시 보고하면 새 발견 없음", select(1, act(st, "ReportKnowledge", { scholarId = "newton" })) == false)
 	check("지식: 다른 항구의 학자에게는 보고 불가", (function() st.portId = "amsterdam" local r = select(1, act(st, "ReportKnowledge", { scholarId = "newton" })) st.portId = "london" return r == false end)())
 	check("지식: 잘못된 학자 id 는 거부", select(1, act(st, "ReportKnowledge", { scholarId = "nobody" })) == false)
+	-- [전 항구 보고] 실제 학자 없는 항구에서도 선행 조건과 한 번만 지급하는 보상 유지.
+	do
+		local localReport = newState("england")
+		local scholarPorts = {}
+		for _, scholar in D.Scholars.Scholars do scholarPorts[scholar.portId] = true end
+		for id in D.Ports.Ports do
+			if not scholarPorts[id] then localReport.portId = id; break end
+		end
+		check("지식: 학자 없는 항구 검사", not scholarPorts[localReport.portId])
+		localReport.discovered.phy_gravity = true
+		check("지식: 일반 보고도 선행 조건 유지", select(1, act(localReport, "ReportKnowledge", { scholarId = "port_report" })) == false)
+		localReport.discovered.phy_pendulum = true
+		localReport.discovered.phy_lever = true
+		check("지식: 일반 보고 가능 건수", S.Knowledge.reportableCount(localReport, nil) > 0)
+		check("지식: 학자 없는 항구 일반 보고 성공", select(1, act(localReport, "ReportKnowledge", { scholarId = "port_report" })) == true and localReport.reported.phy_gravity == true)
+		local after = localReport.coins
+		check("지식: 일반 보고 중복 보상 금지", select(1, act(localReport, "ReportKnowledge", { scholarId = "port_report" })) == false and localReport.coins == after)
+	end
 	-- 효과: 지레(phy_lever)를 이해하면 목재·대리석 값이 오른다
 	check("지식: 이해한 지식이 교역품 값을 올림", K.goodsMult(st, "timber") > 1.0 and K.goodsMult(st, "wool") == 1.0)
 	-- 천문: 항해 속도 효과는 상한이 있다
