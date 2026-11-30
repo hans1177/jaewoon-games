@@ -157,7 +157,7 @@ export function studioStepFailure(errorText, root = process.cwd(), script = M + 
         const unique = [...new Map(hits.map(h=>[h.key,h])).values()];
         if (unique.length >= 2 && unique.some(h=>h.key.startsWith('attr:')) &&
             unique.some(h=>!h.key.startsWith('attr:'))) {
-          const nearest = unique.find(h=>h.key.startsWith('label:')) || unique.find(h=>h.key.startsWith('name:'));
+          const nearest = unique.find(h=>h.key.startsWith('label:')) || unique.find(h=>h.key.startsWith('name:') && h.key.endsWith('_')) || unique.find(h=>h.key.startsWith('name:'));
           candidates.push({file:f,line:nearest.line,anchors:unique.map(h=>h.key)});
         }
       }
