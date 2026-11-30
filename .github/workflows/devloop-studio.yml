@@ -1085,6 +1085,58 @@ jobs:
               screenshots: captures, ...(failure ? {failureScreenshots: evidence, failureScreenshotPhase: failure.screenshotPhase || null,
                 failureScreenshotError: failure.screenshotError || null} : {})};
           });
+          // [지시서 실증] 기존 검사 결과에 정본 문서와 실행 증거를 연결한다. 검사/출시 권한은 변경하지 않는다.
+          let directiveCoverage = null;
+          if (process.env.CAP_GAME === 'mare-essentia') {
+            const revision = report.sourceRevision || '';
+            const root = path.join(process.env.GITHUB_WORKSPACE || '', 'main');
+            const docs = 'roblox-games/mare-essentia/docs/';
+            const canonicalScript = 'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json';
+            const gitRead = (command, file) => {
+              try {
+                if (!/^[a-f0-9]{40}$/.test(revision) || revision !== process.env.GITHUB_SHA) return '';
+                return require('node:child_process').execFileSync('git', ['-C', root, command, revision + ':' + file],
+                  {encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore']});
+              } catch { return ''; }
+            };
+            const definitions = [["DESIGN.md","a4791e197b76422156ca4a1509d2dde03e19ce3a","게임 시작 상태","INTRO_RUNTIME_STATE_PASS","intro_done"],["MENU_UI_BRIEF.md","1352c97603677d4044b326327c2676ca88d60f3a","시설 메뉴 실제 전환","QA_REAL_TAB_CLICK_PASS","qa_click_trade_to_harbor"],["READ_FIRST.md","667d36af17c782142e3fe95800aca08b399fc921","승인 아이콘 시트 및 투명 원화","DOCK_ICON_ATLAS_GLOW_PASS","ui_main_menu_icons"],["MENU_UI_BRIEF.md","1352c97603677d4044b326327c2676ca88d60f3a","메뉴 도크와 탭 도달성","UI_MOBILE_BOTTOM_DOCK_PASS","ui_mobile_bottom_dock"],["DESIGN.md","a4791e197b76422156ca4a1509d2dde03e19ce3a","교역 본문 표시 및 조건부 버튼 검사","TRADE_TAB_PRICES_AND_ACTIONS_PASS","ui_trade_inline"],["DESIGN.md","a4791e197b76422156ca4a1509d2dde03e19ce3a","선박 비교 막대 표시","SHIP_INLINE_COMPARISON_PASS","ui_yard_inline"],["card_battle/MOBILE_GRADE_BRIEF.md","54df3aaeca81670606a6905b816c7ffc4ad88054","덱 상태와 창 표시","CARD_DECK_RUNTIME_PASS","cb0_deck"],["card_battle/MOBILE_GRADE_BRIEF.md","54df3aaeca81670606a6905b816c7ffc4ad88054","실전 보드 및 손패 표시","CARD_BOARD_RUNTIME_PASS","cb2"],["VILLAGE_LAYOUT_SPEC.md","85b4341db77d9e54fdcf0610a45e1cb88361d840","주민 동선 검사 결과 및 절벽 실물 수","NPC_ROUTE_AUDIT_PASS","harbor_npc_sparring_01"],["residents/README.md","652df9cbf26d28c85ef90145b85c44f9d9ee3c2d","걷기 관절 및 전진 방향","MOTION_WALK_CONTRALATERAL_PASS","harbor_motion_walk"],["residents/README.md","652df9cbf26d28c85ef90145b85c44f9d9ee3c2d","달리기 관절 방향","MOTION_RUN_CONTRALATERAL_PASS","harbor_motion_run"],["DESIGN.md","a4791e197b76422156ca4a1509d2dde03e19ce3a","함대전 장면과 조작 화면 생성","NAVAL_BATTLE_RUNTIME_PASS","b2_mid"],["FIELD_COMBAT_BRIEF.md","9380a6e345fe4200472c1897672e04c14cd852b4","지상 전투 버튼 화면 경계","FIELD_EXT_TOUCH_LAYOUT_PASS","field_hud_touch_bounds"],["FIELD_COMBAT_BRIEF.md","9380a6e345fe4200472c1897672e04c14cd852b4","지상 전투 버튼 좌표 검증","FIELD_EXT_POINTER_HITBOX_PASS","field_hud_hitbox"],["FIELD_COMBAT_BRIEF.md","9380a6e345fe4200472c1897672e04c14cd852b4","지상 조사 프롬프트 조건부 검사","FIELD_SURVEY_RUNTIME_PASS","field_actor_after_motion"]];
+            const sourceScript = scriptIdentity === canonicalScript ? gitRead('show', canonicalScript) : '';
+            const exactScript = Boolean(sourceScript && fs.existsSync(scriptFile) &&
+              sourceScript.replace(/\r\n/g, '\n') === fs.readFileSync(scriptFile,'utf8').replace(/\r\n/g, '\n'));
+            const documentBlobs = new Map();
+            const evidence = definitions.map(([file, reviewedBlob, requirement, marker, shot]) => {
+              if (!documentBlobs.has(file)) documentBlobs.set(file, gitRead('rev-parse',docs + file).trim());
+              const documentBlob = documentBlobs.get(file);
+              const matches = script.flatMap((step, n) => step.type === 'luau' && (step.code || '').includes(marker)
+                && (step.code || '').includes('assert(') ? [n] : []);
+              const observed = matches.map(n => {
+                const row = rows[n];
+                const logs = (report.log || []).filter(item => item.step === n && typeof item.out === 'string');
+                const output = logs.flatMap(item => item.out.split(/\r?\n/)).find(line =>
+                  line.trim() === marker || line.trim().startsWith(marker + ' ') || line.trim().startsWith(marker + ':'));
+                return {step:n,status:row?.status || 'NOT_RUN',output:output?.slice(0,300) || null,
+                  failureScreenshots:row?.failureScreenshots || []};
+              });
+              const status = !documentBlob ? 'DOCUMENT_UNVERIFIED' : documentBlob !== reviewedBlob ? 'DOCUMENT_CHANGED_REVIEW_REQUIRED'
+                : !exactScript ? 'SCRIPT_NOT_BOUND' : !matches.length ? 'CHECK_MISSING'
+                : observed.some(item => item.status === 'FAIL') ? 'CHECK_FAILED'
+                : observed.some(item => item.status === 'NOT_RUN' || item.status === 'SKIPPED') ? 'CHECK_NOT_RUN'
+                : observed.every(item => item.status === 'PASS' && item.output) ? 'CHECK_OBSERVED' : 'EVIDENCE_MISSING';
+              const screenshots = exactScript ? rows.filter(row => row.type === 'capture' && row.name === shot && row.status === 'PASS')
+                .flatMap(row => row.screenshots).filter(name => frameIntegrity.some(frame => frame.name === name && frame.status === 'PASS')) : [];
+              return {document:docs + file,documentBlob:documentBlob || null,requirement,marker,status,
+                steps:exactScript ? observed : [],relatedScreenshots:screenshots,visualQuality:'UNVERIFIED'};
+            });
+            const map = gitRead('show',docs + 'BRIEF_MAP.md');
+            const inventory = [...new Set([...map.matchAll(/\x60([A-Za-z0-9_./-]+\.md)\x60/g)].map(match => match[1]))]
+              .filter(file => file !== 'START_HERE.md' && !file.includes('..'))
+              .map(file => ({document:docs + file,status:documentBlobs.has(file) ? 'PARTIAL_MAPPING_ONLY' : 'REQUIREMENTS_NOT_MAPPED'}));
+            directiveCoverage = {sourceRevision:revision, exactScript, mapBlob:gitRead('rev-parse',docs+'BRIEF_MAP.md').trim() || null,
+              status:'PARTIAL_COVERAGE_NOT_ACCEPTANCE',requirements:evidence,inventory,
+              unmapped:['마을 건물 간격과 전 구획 실측','주민 복장·헤어·직업별 전체 모션','선박 부위·등급별 손상·재질','보스 단계·기술·재도전','퀘스트 인과관계 전체','실제 모바일 기기 및 저장 재접속','항구별·문화권별·선박별 개별 지시서','외형 품질 및 수정 전후 동일 카메라'],
+              observed:evidence.filter(row=>row.status==='CHECK_OBSERVED').length, total:evidence.length};
+            console.log('STUDIO_DIRECTIVE_COVERAGE='+JSON.stringify({observed:directiveCoverage.observed,total:directiveCoverage.total,exactScript,status:directiveCoverage.status}));
+          }
           const audits = Object.fromEntries(['models', 'registered', 'features'].map(key =>
             [key, report.assetAudit?.[key]?.status || (deep ? 'UNVERIFIED' : 'NOT_RUN')]));
           audits.registry = report.assetRegistryAudit?.status || (deep ? 'UNVERIFIED' : 'NOT_RUN');
@@ -1100,7 +1152,7 @@ jobs:
           const link = 'https://github.com/' + repo + '/actions/runs/' + runId;
           const checks = {runId, kind, scriptIdentity, portBatch: portBatch || null, sourceRevision: report.sourceRevision || '', result, captureArtifact,
             failureStage: qaStage || null, failureSignature: qaSignature || null,
-            summary, errors, compositeErrors: report.compositeErrors || null, audits, steps: rows,
+            summary, errors, compositeErrors: report.compositeErrors || null, directiveCoverage, audits, steps: rows,
             screenshotComparison: comparisons.map(row => ({...row, url: link})),
             screenshotFrameAudit: {checked: frameIntegrity.length, invalid: badFrames.length,
               images: frameIntegrity, meaning: 'Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review'},
