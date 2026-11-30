@@ -1178,7 +1178,8 @@ jobs:
                   out.write(file+'\n')
               for file in acquired:
                   dataset = re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/People/objaverse-free-(outfit_(?:malabar|britain|wafrica|colonial|china|france|swahili|pacific|korea|iberia|desert|creole|seasia|italy|tropic|ottoman|brick|hanse|nordic|stone|med)_coat_(?:male|female))\.glb',file)
-                  if dataset:
+                  scene_dataset = re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/objaverse-free-(istanbul_landmark_(?:base|full))\.glb',file)
+                  if dataset or scene_dataset:
                       path=pathlib.Path(file)
                       proof_path=pathlib.Path(file+'.license.json')
                       if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink():
@@ -1188,14 +1189,17 @@ jobs:
                           raise SystemExit('MARE_RESIDENT_DATASET_SIZE_INVALID')
                       data=path.read_bytes()
                       digest=hashlib.sha256(data).hexdigest()
-                      name=dataset.group(1)
+                      name=(dataset or scene_dataset).group(1)
+                      kind='Town' if scene_dataset else 'People'
+                      acquisition='OBJAVERSE_SCENE_HELD_ONLY' if scene_dataset else 'OBJAVERSE_RESIDENT_HELD_ONLY'
                       uid=proof.get('datasetUid','')
                       revision='556637099bf4fa79ea7b239d0d9c328b8a2e9ac8'
                       base='https://huggingface.co/datasets/allenai/objaverse/resolve/'+revision+'/'
                       if not re.fullmatch(r'[a-f0-9]{32}',uid):
                           raise SystemExit('MARE_RESIDENT_DATASET_UID_INVALID')
                       source=re.fullmatch(re.escape(base)+r'glbs/([0-9]{3}-[0-9]{3})/'+uid+r'\.glb',proof.get('source',''))
-                      if (not source or proof.get('sourceAcquisition')!='OBJAVERSE_RESIDENT_HELD_ONLY'
+                      if (not source or proof.get('sourceAcquisition')!=acquisition
+                          or (scene_dataset and (proof.get('regionalAdaptationRequired') is not True or proof.get('sourceMatchMode')!='BRIEF_BUILDING_ROLE_CANDIDATE_ONLY'))
                           or proof.get('datasetRevision')!=revision
                           or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}',str(proof.get('author','')))
                           or proof.get('sourcePage')!='https://sketchfab.com/3d-models/'+uid
@@ -1203,7 +1207,7 @@ jobs:
                           or not re.fullmatch(r'[a-f0-9]{64}',str(proof.get('metadataSha256','')))
                           or proof.get('metadataLicense')!='cc0' or proof.get('license')!='CC0-1.0'
                           or proof.get('publisherLicenseUid')!='7c23a1ba438d4306920229c12afcb5f9'
-                          or proof.get('commercialUseAllowed') is not True or proof.get('candidateTargetIds')!=['People/'+name]
+                          or proof.get('commercialUseAllowed') is not True or proof.get('candidateTargetIds')!=[kind+'/'+name]
                           or proof.get('registration')!='PENDING_SOURCE_AND_VISUAL_REVIEW'
                           or any(proof.get(key) is not False for key in ('historicalFitVerified','originalModelHandcraftedVerified','visualQualityApproved','actualRobloxRuntimeVerified'))
                           or proof.get('bytes')!=len(data) or data[:4]!=b'glTF' or int.from_bytes(data[4:8],'little')!=2
