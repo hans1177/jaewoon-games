@@ -71,11 +71,11 @@ with tempfile.TemporaryDirectory() as root:
     git('init', '-q')
     git('config', 'user.email', 'qa@example.invalid')
     git('config', 'user.name', 'qa')
-    src = Path(root, 'roblox-games/demo/src/Ui.luau')
+    src = Path(root, 'roblox-games/mare-essentia/src/Ui.luau')
     src.parent.mkdir(parents=True)
-    folder = Path(root, 'roblox-games/demo/tools/devloop/studio-scripts')
+    folder = Path(root, 'roblox-games/mare-essentia/tools/devloop/studio-scripts')
     folder.mkdir(parents=True)
-    rel = 'roblox-games/demo/tools/devloop/studio-scripts/check.json'
+    rel = 'roblox-games/mare-essentia/tools/devloop/studio-scripts/check.json'
     steps = [{'type':'click_from_luau','code':"return point(awaitButton('OldRoot','OldLabel'),'tag')",'timeoutMs':123,'optional':False},
              {'type':'luau','code':"assert(state == 'old')"},
              {'type':'click_text','text':'OldLabel'}]
@@ -91,9 +91,9 @@ with tempfile.TemporaryDirectory() as root:
     git('commit','-qm','after')
     head = git('rev-parse','HEAD')
     (folder/'check.json').write_text('[]')
-    changes = p.selector_changes(before,head,'demo')
+    changes = p.selector_changes(before,head,'mare-essentia')
     assert len(changes) == 2, changes
-    assert p.pick(before,head,'demo') == ['roblox-games/demo/tools/devloop/studio-scripts/mapped.json',rel]
+    assert p.pick(before,head,'mare-essentia') == ['roblox-games/mare-essentia/tools/devloop/studio-scripts/mapped.json',rel]
     assert p.read_revision_json(head,rel) == steps
     result, evidence = p.sync_steps(steps,changes)
     assert len(evidence) == 3, evidence
@@ -104,20 +104,46 @@ with tempfile.TemporaryDirectory() as root:
     assert steps[2]['text'] == 'OldLabel'
     merged = q.merge_scripts([rel],read=lambda _: result)
     h = q.batch_hash({'steps':merged,'scripts':{rel:result}})
-    candidate, batch = q.batch_commit(head,'demo',merged,h,{rel:result})
+    candidate, batch = q.batch_commit(head,'mare-essentia',merged,h,{rel:result})
     assert json.loads(git('show',candidate+':'+rel)) == result
     assert json.loads(git('show',candidate+':'+batch)) == merged
-    assert git('show',candidate+':roblox-games/demo/src/Ui.luau') == git('show',head+':roblox-games/demo/src/Ui.luau')
+    assert git('show',candidate+':roblox-games/mare-essentia/src/Ui.luau') == git('show',head+':roblox-games/mare-essentia/src/Ui.luau')
     assert (folder/'check.json').read_text() == '[]'
-    permanent, batch_path = q.batch_commit(head,'demo',None,h,{rel:result})
+    permanent, batch_path = q.batch_commit(head,'mare-essentia',None,h,{rel:result})
     assert batch_path is None
     assert git('diff','--name-only',head,permanent) == rel
     assert json.loads(git('show',permanent+':'+rel)) == result
-    assert git('show',permanent+':roblox-games/demo/src/Ui.luau') == git('show',head+':roblox-games/demo/src/Ui.luau')
+    assert git('show',permanent+':roblox-games/mare-essentia/src/Ui.luau') == git('show',head+':roblox-games/mare-essentia/src/Ui.luau')
+    # 실제 Git 후보를 원본 전후 소스에서 다시 계산한다. 완료 후보 파일은 실행하지 않는다.
+    args = {'ref':head,'base':before,'game':'mare-essentia','auto':True,'dispatch_only':True,
+            'script':p.pick(before,head,'mare-essentia')}
+    source, origin, batch_steps, updates, key = q.prepare_batch(args)
+    assert source == head and origin == before and updates == {rel:result}
+    automatic, batch_rel = q.batch_commit(head,'mare-essentia',batch_steps,key,updates,sync_base=before)
+    assert git('show','-s','--format=%B',automatic).endswith('STUDIO_QA_SYNC_BASE='+before)
+    original_sh, original_report, original_persist = q.sh, q.report, q.persist_sync
+    calls = []
+    def local_sh(cmd, **kwargs):
+        if cmd[:2] == ['git','fetch']: return ''
+        return original_sh(cmd,**kwargs)
+    q.sh = local_sh
+    q.report = lambda rid,out,pr,steps,tag: 0 if steps == batch_steps else 1
+    def persist(base,game,steps,synced,h,tag,rel_path,rid):
+        calls.append((base,game,steps,synced,h,tag,rel_path,rid))
+        return 0
+    q.persist_sync = persist
+    try:
+        assert q.finalize_sync(automatic,'12345') == 0
+        assert calls == [(head,'mare-essentia',batch_steps,updates,key,q.tag_name(head,key),batch_rel,'12345')]
+        assert q.finalize_sync(candidate,'12345') == 0 and len(calls) == 1
+        q.report = lambda *args: 1
+        assert q.finalize_sync(automatic,'12345') == 1 and len(calls) == 1
+    finally:
+        q.sh, q.report, q.persist_sync = original_sh, original_report, original_persist
     src.write_text('local root = overlayGui("NewRoot", 1)\nlocal value = 1\nlocal dlg = { button = "OtherLabel", callback = broken }\n')
     git('add',str(src))
     git('commit','-qm','behavior changed')
-    assert not p.selector_changes(head,git('rev-parse','HEAD'),'demo')
+    assert not p.selector_changes(head,git('rev-parse','HEAD'),'mare-essentia')
 `], {stdio:'pipe'});
 });
 
@@ -156,4 +182,20 @@ assert not valid(w=w)
 w=copy.deepcopy(raw);w['consoleCapture']['captured']=False
 assert not valid(w=w)
 `], {stdio:'pipe'});
+});
+
+test('기존 자동 판단기와 공식 Studio 완료 경로를 사용하며 격리 후보는 취소하지 않는다', () => {
+  const auto = rd('.github/workflows/vibe-autopilot.yml');
+  const brain = rd('.github/workflows/vibe-brain.yml');
+  const studio = rd('.github/workflows/studio-autoqa.yml');
+  const queue = rd('tools/devloop/studio_queue.py');
+  assert.ok(auto.includes('roblox-games/mare-essentia/src/**'));
+  assert.ok(auto.includes('github.event.before'));
+  assert.ok(auto.includes('--auto --dispatch-only'));
+  assert.ok(brain.includes("github.event.workflow_run.path == '.github/workflows/devloop-studio.yml'"));
+  assert.ok(brain.includes('github.event.workflow_run.head_repository.full_name == github.repository'));
+  assert.ok(brain.includes('--finalize-run "$SYNC_RUN"'));
+  assert.ok(studio.includes('.head_branch == "main" and .head_sha != $head'));
+  assert.ok(queue.includes('STUDIO_QA_SYNC_PLAN_MISMATCH'));
+  assert.ok(queue.includes('STUDIO_QA_FULL_AUDIT_REQUIRED'));
 });
