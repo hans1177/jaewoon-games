@@ -1122,6 +1122,10 @@ print('MARE_ANIMAL_SURFACE_BUDGET_FIXTURES=4')
 `;
   assert.match(execFileSync('python3',['-c',surfaceBudgetFixture],{encoding:'utf8',timeout:15000}),/MARE_ANIMAL_SURFACE_BUDGET_FIXTURES=4/);
   assert.match(mesh,/ANIMAL_QUALITY_WEIGHT_INVALID/);
+  assert.match(mesh,/bpy\.data\.scenes\.remove\(scene\)/);
+  assert.match(mesh,/use_selection=True, use_active_scene=True/);
+  assert.match(mesh,/len\(exported_doc\.get\('scenes', \[\]\)\) != 1 or exported_doc\.get\('cameras'\)/);
+  assert.ok(mesh.indexOf('bpy.data.scenes.remove(scene)') < mesh.indexOf('bpy.ops.export_scene.gltf(filepath=str(candidate)'));
   assert.match(source,/ANIMAL_QUALITY_CANDIDATE_REGRESSION/);
   assert.match(source,/MARE_ANIMAL_QUALITY_STRUCTURE_FAILURE/);
   const structureFixture=String.raw`
