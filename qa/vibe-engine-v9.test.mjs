@@ -199,3 +199,46 @@ test('기존 자동 판단기와 공식 Studio 완료 경로를 사용하며 격
   assert.ok(queue.includes('STUDIO_QA_SYNC_PLAN_MISMATCH'));
   assert.ok(queue.includes('STUDIO_QA_FULL_AUDIT_REQUIRED'));
 });
+
+
+test('격리 묶음 실패는 원본 검사 위치를 대조하고 환경 오류만 한 번 재시도한다',()=>{
+  execFileSync('python3',['-c',String.raw`
+import sys, copy
+sys.path.insert(0,'tools/devloop')
+import studio_queue as q
+repo=q.REPO
+head='a'*40
+tag='studio-run/test'
+rel='roblox-games/mare-essentia/tools/devloop/studio-scripts/_batch/x.json'
+one='roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-one.json'
+two='roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-two.json'
+originals={one:[{'type':'click_text','text':'old'}],two:[{'type':'luau','code':"assert(ok,'QA_NAV_FAILED')"}]}
+synced={one:[{'type':'click_text','text':'new'}]}
+steps=q.merge_scripts([one,two],read=lambda p:synced.get(p,originals[p]))
+index=len(steps)-1
+run={'id':12345,'head_sha':head,'head_branch':tag,'head_repository':{'full_name':repo},
+     'path':'.github/workflows/devloop-studio.yml','event':'workflow_dispatch','status':'completed',
+     'conclusion':'failure','run_attempt':1}
+error=f'step{index}:E:AssistantCommand:2: QA_NAV_FAILED'
+raw={'sourceRevision':head,'errors':[error]}
+checks={'runId':12345,'sourceRevision':head,'scriptIdentity':rel,'result':'FAIL','errors':[error],
+        'steps':[{'step':i,'type':step['type'],'status':'FAIL' if i==index else 'PASS'} for i,step in enumerate(steps)]}
+def classify(r=run,c=checks,w=raw,s=synced):
+    return q.classify_sync_failure(r,c,w,head,'12345',tag,rel,steps,[one,two],originals,s)
+decision=classify()
+assert decision['action']=='REPLAY_CANONICAL' and decision['script']==two
+assert decision['failures'][0]['step']==0
+c=copy.deepcopy(checks);c['steps'][index]['status']='NOT_RUN'
+assert classify(c=c)['action']=='CAUSE_UNVERIFIED'
+c=copy.deepcopy(checks);c['failureSignature']='STUDIO_MCP_TOOL_TIMEOUT'
+assert classify(c=c)['action']=='REPLAY_CANONICAL'
+c['errors']=['MCP timeout: tools/call'];w={'sourceRevision':head,'errors':c['errors']}
+assert classify(c=c,w=w)['action']=='RETRY_INFRA'
+r=dict(run,run_attempt=2)
+assert classify(r=r,c=c,w=w)['action']=='INFRA_UNRESOLVED'
+r=dict(run,head_sha='b'*40)
+try: classify(r=r)
+except RuntimeError: pass
+else: raise AssertionError('wrong run accepted')
+`],{stdio:'pipe'});
+});
