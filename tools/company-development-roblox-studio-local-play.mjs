@@ -3469,7 +3469,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     const key=row.signature==='UNCLASSIFIED_STEP_FAILURE'?row.signature+':'+row.step:row.signature;
     const group=failureGroups.get(key)||{signature:row.signature,count:0,steps:[],screenshots:[]};
     group.count++;group.steps.push(row.step);
-    if(row.nextScreenshot&&report.log.some(item=>item.capture===row.nextScreenshot&&item.files>0)
+    if(row.nextScreenshot&&report.log.some(item=>item.step===row.step+1&&item.capture===row.nextScreenshot&&item.files>0)
       &&!group.screenshots.includes(row.nextScreenshot))group.screenshots.push(row.nextScreenshot);
     failureGroups.set(key,group);
   }
