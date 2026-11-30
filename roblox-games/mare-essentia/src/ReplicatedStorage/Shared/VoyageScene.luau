@@ -14,6 +14,7 @@ local Voyage = require(script.Parent:WaitForChild("Voyage"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local HelmPhys = require(script.Parent:WaitForChild("Helm"))
 local Rings = require(script.Parent:WaitForChild("Rings"))
+local Pose = require(script.Parent:WaitForChild("Pose"))
 
 local ORIGIN = Vector3.new(0, 0, 20000) -- 항구와 겹치지 않는 먼 곳
 local SPEED = 70 -- 스터드/초
@@ -1006,8 +1007,8 @@ function VoyageScene.play(info)
 	grade.Parent = Lighting
 	local bloom = Instance.new("BloomEffect")
 	-- [모바일 수평선] 수면 반짝임은 원본 채광만 유지하고 과한 후처리를 없앤다.
-	bloom.Enabled = not UserInputService.TouchEnabled
-	bloom.Intensity = if UserInputService.TouchEnabled then 0 else 0.35
+	bloom.Enabled = Pose.visualTier() >= 3
+	bloom.Intensity = 0.35 * Pose.visualScale()
 	bloom.Size = 28
 	bloom.Threshold = 1.1
 	bloom.Parent = Lighting
@@ -1719,6 +1720,7 @@ function VoyageScene.play(info)
 	local fading = false
 	while not skipped and dist < total and gui.Parent do
 		local dt = RunService.Heartbeat:Wait()
+		local quality, visualScale = Pose.visualTier(), Pose.visualScale()
 		t += dt
 		beaconTick += dt
 		if beacon and beaconTick > 0.2 then
@@ -2116,17 +2118,17 @@ function VoyageScene.play(info)
 				local point = surface + fwd * shipLen * 0.40 + rgt * jet.side * shipLen * 0.115
 				local sprayDirection = fwd * 0.26 + rgt * jet.side * 0.78 + Vector3.new(0, 0.58, 0)
 				jet.anchor.CFrame = CFrame.lookAt(point, point + sprayDirection)
-				local jetRate = math.floor(flow * (15 + 10 * roughness))
+				local jetRate = math.floor(flow * (15 + 10 * roughness) * visualScale)
 				if jet.emitter.Rate ~= jetRate then jet.emitter.Rate = jetRate end
 				local force = 8 + 11 * flow + 7 * roughness
 				jet.emitter.Speed = NumberRange.new(force * 0.57, force)
 				if breakWave then
-					jet.emitter:Emit(math.ceil(3 + 5 * flow + 4 * roughness))
+					jet.emitter:Emit(math.ceil((3 + 5 * flow + 4 * roughness) * visualScale))
 				end
 			end
 			local stern = surface - fwd * shipLen * 0.41
 			sternPart.CFrame = CFrame.lookAt(stern, stern - fwd + Vector3.new(0, 0.14, 0))
-			local sternRate = math.floor(flow * 16)
+			local sternRate = math.floor(flow * 16 * visualScale)
 			if sternEm.Rate ~= sternRate then sternEm.Rate = sternRate end
 			for _, wake in trailParts do
 				local point = stern + rgt * wake.side * shipLen * 0.14
@@ -2201,7 +2203,7 @@ function VoyageScene.play(info)
 		atmosphere.Haze = (if weather == SEA_WEATHER.haze then 3.6 else 1.4) * weatherLevel
 		-- [깊이별 색감/움직이는 구름] 실물 하늘과 먼 해무를 맞추되 0.2~0.35초마다만 갱신한다.
 		if t >= nextSkyWeatherAt then
-			nextSkyWeatherAt = t + (if mobile then 0.35 else 0.20)
+			nextSkyWeatherAt = t + (if quality <= 2 then 0.35 else 0.20)
 			atmosphere.Decay = Color3.fromRGB(106, 148, 185):Lerp(weather.fog, weatherLevel * 0.52)
 			skyClouds.Cover = math.clamp(0.24 + weatherLevel * (if weather.thunder then 0.53 else 0.35), 0.15, 0.79)
 			skyClouds.Density = 0.34 + weatherLevel * 0.34
@@ -2209,19 +2211,20 @@ function VoyageScene.play(info)
 		end
 		sea.Color = season.sea:Lerp(weather.sea, weatherLevel)
 		rays.Intensity = season.rays * (1 - weatherLevel * 0.82)
-		bloom.Intensity = if mobile then 0 else (0.24 + season.rays * 0.9) * (1 - weatherLevel * 0.55)
+		bloom.Enabled = quality >= 3
+		bloom.Intensity = (0.24 + season.rays * 0.9) * (1 - weatherLevel * 0.55) * visualScale
 		grade.TintColor = season.tint:Lerp(weather.fog:Lerp(Color3.new(1, 1, 1), 0.72), weatherLevel)
 		grade.Saturation = 0.16 - weatherLevel * 0.32
 		if precip then
 			local high = if weather.kind == "snow" then 24 else 45
 			local cloud = Vector3.new(pos.X, high, pos.Z)
 			precipAnchor.CFrame = CFrame.new(cloud - right * 17)
-			local precipRate = math.floor(weather.rate * weatherLevel * (if mobile then 0.60 else 1))
+			local precipRate = math.floor(weather.rate * weatherLevel * visualScale)
 			if precip.Rate ~= precipRate then precip.Rate = precipRate end
 		end
 		if hailBurst then
 			hailAnchor.CFrame = CFrame.new(pos.X, waterline + 0.16, pos.Z) * CFrame.Angles(0, yaw, 0)
-			local hailRate = math.floor(weatherLevel * (if mobile then 12 else 22))
+			local hailRate = math.floor(weatherLevel * 22 * visualScale)
 			if hailBurst.Rate ~= hailRate then hailBurst.Rate = hailRate end
 		end
 		if weather.thunder and weatherLevel > 0.42 and t > lightning then
