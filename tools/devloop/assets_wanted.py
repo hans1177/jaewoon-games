@@ -1074,25 +1074,25 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
         ("outfit_malabar_coat_male", "dhoti", r"\b(?:dhoti|mundu)\b"),
         ("outfit_britain_coat_female", "stays dress", r"\b(?:stays|bodice)\b"),
         ("outfit_britain_coat_male", "waistcoat", r"\b(?:waistcoat)\b"),
-        ("outfit_wafrica_coat_female", "gele", r"\b(?:gele)\b"),
+        ("outfit_wafrica_coat_female", "iro buba", r"\b(?:iro(?: and| &) buba|iro buba|buba dress|yoruba wrapper dress)\b"),
         ("outfit_wafrica_coat_male", "agbada", r"\b(?:agbada)\b"),
         ("outfit_colonial_coat_female", "rebozo", r"\b(?:rebozo)\b"),
         ("outfit_colonial_coat_male", "poncho", r"\b(?:poncho)\b"),
-        ("outfit_china_coat_female", "hanfu ruqun", r"\b(?:ruqun|襦裙)\b"),
-        ("outfit_china_coat_male", "changshan", r"\b(?:changshan|changpao|長衫|长衫)\b"),
+        ("outfit_china_coat_female", "hanfu ruqun", r"\b(?:ruqun|female hanfu|women's hanfu)\b|襦裙|女式汉服|女式漢服"),
+        ("outfit_china_coat_male", "changshan", r"\b(?:changshan|changpao|male hanfu|men's hanfu)\b|長衫|长衫|男式汉服|男式漢服"),
         ("outfit_france_coat_female", "robe a la francaise", r"\b(?:robe [aà] la fran[cç]aise)\b"),
         ("outfit_france_coat_male", "justaucorps", r"\b(?:justaucorps)\b"),
         ("outfit_swahili_coat_female", "kanga garment", r"\b(?:kanga garment|kanga dress|khanga)\b"),
         ("outfit_swahili_coat_male", "kanzu", r"\b(?:kanzu)\b"),
         ("outfit_pacific_coat_female", "tapa skirt", r"\b(?:tapa skirt)\b"),
         ("outfit_pacific_coat_male", "tapa loincloth", r"\b(?:tapa loincloth)\b"),
-        ("outfit_korea_coat_female", "hanbok chima", r"\b(?:chima|치마)\b"),
-        ("outfit_korea_coat_male", "hanbok durumagi", r"\b(?:durumagi|두루마기)\b"),
-        ("outfit_iberia_coat_female", "mantilla", r"\b(?:mantilla)\b"),
+        ("outfit_korea_coat_female", "hanbok chima", r"\b(?:chima|female hanbok|women's hanbok)\b|치마|여자 한복"),
+        ("outfit_korea_coat_male", "hanbok durumagi", r"\b(?:durumagi|male hanbok|men's hanbok)\b|두루마기|남자 한복"),
+        ("outfit_iberia_coat_female", "spanish historical dress", r"\b(?:spanish historical dress|spanish renaissance dress|mantilla dress|portuguese historical dress)\b"),
         ("outfit_iberia_coat_male", "spanish doublet", r"\b(?:spanish doublet)\b"),
         ("outfit_desert_coat_female", "haik garment", r"\b(?:haik garment|haik veil)\b"),
         ("outfit_desert_coat_male", "djellaba", r"\b(?:djellaba|jellaba)\b"),
-        ("outfit_creole_coat_female", "madras tignon", r"\b(?:tignon|madras dress)\b"),
+        ("outfit_creole_coat_female", "madras dress", r"\b(?:madras dress|creole dress|tignon dress)\b"),
         ("outfit_creole_coat_male", "creole waistcoat", r"\b(?:creole waistcoat)\b"),
         ("outfit_seasia_coat_female", "kebaya", r"\b(?:kebaya)\b"),
         ("outfit_seasia_coat_male", "baju melayu", r"\b(?:baju melayu)\b"),
@@ -1115,7 +1115,29 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
     )
     # 기존 5분 수집 주기에서 매번 세 개 검색 슬롯만 순환한다.
     import time
-    start = (int(time.time() // 300) * 3) % len(targets)
+    slot = int(time.time() // 300)
+    start = (slot * 3) % len(targets)
+    # 같은 등록 키로 국가별·현지 표기 검색어를 교대로 사용한다. 등록 슬롯을 새로 만들지 않는다.
+    query_aliases = {
+        "outfit_korea_coat_female": ("한복 치마", "female hanbok"),
+        "outfit_korea_coat_male": ("조선 두루마기", "male hanbok"),
+        "outfit_china_coat_female": ("汉服 襦裙", "female hanfu"),
+        "outfit_china_coat_male": ("長衫", "male hanfu"),
+        "outfit_malabar_coat_female": ("Indian sari", "mundum neriyathum"),
+        "outfit_malabar_coat_male": ("Indian dhoti", "Kerala mundu"),
+        "outfit_wafrica_coat_female": ("Nigeria iro and buba",),
+        "outfit_wafrica_coat_male": ("Nigeria agbada",),
+        "outfit_swahili_coat_female": ("Tanzania kanga dress", "Kenya khanga"),
+        "outfit_swahili_coat_male": ("Tanzania kanzu", "Kenya kanzu"),
+        "outfit_desert_coat_female": ("Algerian haik garment",),
+        "outfit_desert_coat_male": ("Moroccan djellaba",),
+        "outfit_colonial_coat_female": ("Mexican rebozo",),
+        "outfit_colonial_coat_male": ("Peruvian poncho", "Chilean poncho"),
+        "outfit_pacific_coat_female": ("Samoan tapa skirt", "Tongan tapa skirt"),
+        "outfit_pacific_coat_male": ("Samoan tapa loincloth", "Tongan tapa loincloth"),
+        "outfit_iberia_coat_female": ("portuguese historical dress", "spanish renaissance dress"),
+    }
+    cycle = slot // ((len(targets) + 2) // 3)
     targets = (targets + targets)[start:start+3]
     held_uids = set()
     held_hashes = set()
@@ -1171,6 +1193,8 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
         if name not in scene_targets or any(os.path.lexists(p) or p in blocked_paths for p in (source, proof_path)):
             continue
         rows[name] = "NO_CC0_DATASET_MATCH"
+        queries = (query,) + query_aliases.get(name, ())
+        query = queries[cycle % len(queries)]
         try:
             search = api + "search?" + urllib.parse.urlencode({"type":"models","q":query,"downloadable":"free","licenses":license_uid})
             result = json.loads(read_public(search, 2_000_000))
@@ -1239,6 +1263,8 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
         except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,struct.error,EOFError):
             rows[name] = "SOURCE_RETRY_OR_UNVERIFIED"
             print("MARE_RESIDENT_DATASET_SOURCE_RETRY", name)
+        if rows[name] == "NO_CC0_DATASET_MATCH":
+            print("MARE_RESIDENT_DATASET_NO_MATCH", name, query)
 
 
 def animal_source_practice():
