@@ -1505,6 +1505,7 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	if buttons then
 		for i, spec in buttons do
 			local b = mkButton(row, spec.text, spec.color or COLORS.blue, UDim2.fromOffset(104, 54), spec.onClick, spec.enabled)
+			if spec.name then b.Name = spec.name end
 			-- 카드 행동 문구는 기존 최대 글자 크기를 유지하며 두 줄을 활용한다.
 			local caption = b:FindFirstChild("PrintedCaption") or b
 			caption.TextTruncate = Enum.TextTruncate.None
@@ -11205,6 +11206,29 @@ function H.startField(s)
 	for _, site in (view and view.sites or {}) do
 		if site.id == s.id then s = site break end
 	end
+	-- [연결맵] 서버가 준 현재 항구 탐험지 순서에서 앞뒤의 입장 가능한 지도만 제안한다.
+	-- 기존 하나의 진행 기록을 보호하기 위해 현재 지도의 정산 이후에만 이동한다.
+	local fieldLinks = {}
+	do
+		local sites = (view and view.sites) or {}
+		local index = nil
+		for i, site in sites do
+			if site.id == s.id then index = i; break end
+		end
+		if index then
+			for _, direction in { -1, 1 } do
+				local i = index + direction
+				while i >= 1 and i <= #sites do
+					local site = sites[i]
+					if site.portId == s.portId and site.unlocked and site.left > 0 then
+						table.insert(fieldLinks, { id = site.id, name = site.name, direction = direction })
+						break
+					end
+					i += direction
+				end
+			end
+		end
+	end
 	workspace:SetAttribute("FieldEntryStage", "BUILDING")
 	local startOk, startResult = pcall(FieldScene.start, {
 		battleLevel = battleLevel,
@@ -11232,6 +11256,7 @@ function H.startField(s)
 		observableCards = s.observableCards, -- 서버에서 미발견/시대/선행지식 검증한 카드만 표시한다.
 		fieldStory = s.fieldStory, -- 현재 현장 의뢰와 다음 이야기의 정본 연결
 		fieldCheckpoint = s.fieldCheckpoint,
+		fieldLinks = fieldLinks, -- 기존 완료창에서만 실제 다른 탐험지로 이어진다.
 		fieldEncounter = beginResult.fieldEncounter, -- 서버가 검증한 탐험지 편성
 		onCheckpoint = function(stage, cardId)
 			local response = call("FieldCheckpoint", { siteId = s.id, stage = stage, observedCardId = cardId, runId = fieldRunId })
@@ -11240,19 +11265,56 @@ function H.startField(s)
 		nodes = math.clamp(s.days, 1, 3),
 		danger = s.minLevel,
 		seed = #s.id * 31 + s.days,
-		onFinish = function(result, observedCardId, gainedPractice, streakRecord)
+		onFinish = function(result, observedCardId, gainedPractice, streakRecord, linkedSiteId)
 			inField = false
 			applyView()
 			main.Visible = true
 			-- [귀환 저장] 클리어·패배·철수 모두 기존 저장 흐름에 숙련 경험치만 기록한다.
 			-- 기존 Explore 보상은 이 기록과 무관하게 원래 서버 판정으로만 지급한다.
+			local committed
 			if practiceAllowed then
-				call("FieldPracticeCommit", { siteId = s.id, runId = fieldRunId, hits = gainedPractice or {},
+				committed = call("FieldPracticeCommit", { siteId = s.id, runId = fieldRunId, hits = gainedPractice or {},
 					record = streakRecord and streakRecord.hits or 0 })
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
+				local settled = call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
+				if linkedSiteId then
+					-- 정산 실패/잠금 변경/다른 항구 이동 시 다음 지도에 들어가지 않는다.
+					local allowed = false
+					for _, link in fieldLinks do if link.id == linkedSiteId then allowed = true; break end end
+					local destination
+					if allowed and committed and committed.ok and settled and settled.ok and view and view.player and view.player.portId == s.portId then
+						for _, site in view.sites or {} do
+							if site.id == linkedSiteId and site.portId == s.portId and site.unlocked and site.left > 0 then destination = site; break end
+						end
+					end
+					if not destination then
+						workspace:SetAttribute("FieldLinkResult", "BLOCKED")
+						message, messageOk = "연결 탐험지에 입장할 수 없어요. 현재 탐험 결과와 조건을 확인해 주세요", false
+						render()
+						return
+					end
+					-- 보상 선택이나 이야기 확인을 건너뛰지 않는다. 필요한 경우 기존 상세 화면에서 입장을 이어간다.
+					H.exploreSiteId = destination.id
+					H.exploreFilter = "all"
+					local pg = player:WaitForChild("PlayerGui")
+					local pick = view.cardbook and view.cardbook.pick
+					if sceneHold or H.sceneBusy or H.questScenesPlaying or H.worldEventQueueRunning
+						or pg:FindFirstChild("StoryScene", true) or pg:FindFirstChild("WonderScene", true)
+						or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("WorldEventScene")
+						or (type(pick) == "table" and #pick > 0) then
+						workspace:SetAttribute("FieldLinkResult", "CONFIRM_REQUIRED")
+						openTab("explore")
+						message, messageOk = "보상·이야기를 확인한 뒤 연결 탐험지에 입장해 주세요", true
+						render()
+						return
+					end
+					workspace:SetAttribute("FieldLinkResult", "ENTERING")
+					H.startField(destination)
+					local active = workspace:FindFirstChild("FieldScene")
+					workspace:SetAttribute("FieldLinkResult", if workspace:GetAttribute("FieldEntryStage") == "ACTIVE" and active and active:GetAttribute("FieldSiteId") == destination.id then "ACTIVE" else "FAILED")
+				end
 			else
 				message = if result == "defeat" then "탐험에서 패배했어요. 저장된 구역부터 재도전할 수 있어요" else "항구로 돌아왔어요. 저장된 구역부터 이어갈 수 있어요"
 				-- 미완료 보스는 중간 체력을 복원하지 않는다. 완료 구역은 기존 서버 기록을 유지한다.
@@ -11489,8 +11551,8 @@ function RENDERERS.explore()
 			local site = selected
 			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" else string.format("난이도 %d/5단 · 발견 %d · %d일", math.clamp(site.minLevel or 1, 1, 5), site.left, site.days)
 			local row = mkRow(content, site.name, reason .. (if site.fieldQuest then "\n현장 의뢰: " .. site.fieldQuest else ""), {
-				{ text = if site.left == 0 then "조사 완료" elseif not site.unlocked then "조건 잠김" elseif site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장", color = COLORS.gold, enabled = site.unlocked and site.left > 0, onClick = function() H.startField(site) end },
-			}, 136)
+				{ name = "FieldEntry_" .. site.id, text = if site.left == 0 then "조사 완료" elseif not site.unlocked then "조건 잠김" elseif site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장", color = COLORS.gold, enabled = site.unlocked and site.left > 0, onClick = function() H.startField(site) end },
+			}, 200)
 			if H.hasIconArt("explore") then withIcon(row, "FacilityArt", "explore", nil, 66) end
 			local box = row:FindFirstChild("RowText")
 			if box then
@@ -11527,12 +11589,18 @@ function RENDERERS.explore()
 			if filter ~= "all" and filter ~= state then continue end
 			add(function()
 				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김 · " .. (site.locked or "연구 조건 필요") else (if site.fieldCheckpoint then "이어하기 가능" else "탐험 가능") .. string.format(" · 남은 발견 %d · %d일", site.left, site.days)
-				local row = mkRow(content, site.name, caption, {
+				local buttons = {
 					{ text = "상세", color = COLORS.paper, onClick = function()
 						H.exploreListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
 						H.exploreSiteId = site.id; content.CanvasPosition = Vector2.zero; render()
 					end },
-				}, 86)
+				}
+				-- [실제 지상맵 입장] 목록의 열린 탐험지마다 기존 서버 검증 입장 동작을 연결한다.
+				if state == "ready" then
+					table.insert(buttons, { name = "FieldEntry_" .. site.id, text = if site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장", color = COLORS.gold,
+						enabled = true, onClick = function() H.startField(site) end })
+				end
+				local row = mkRow(content, site.name, caption, buttons, if state == "ready" then 200 else 86)
 				local key = if state == "locked" then "lock" elseif state == "done" then "cc0_yes" else "explore"
 				if H.hasIconArt(key) then withIcon(row, "FacilityArt", key, nil, 44) end
 				return row

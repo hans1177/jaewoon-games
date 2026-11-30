@@ -3918,7 +3918,7 @@ function FieldScene.start(opts)
 	local killcamToken = 0
 	local killcamCamera = nil
 	local killcamFov = 70
-	local function finish(result)
+	local function finish(result, linkedSiteId)
 		if finished then
 			return
 		end
@@ -3971,7 +3971,7 @@ function FieldScene.start(opts)
 			if previousFieldMusic then Sfx.music(previousFieldMusic) end
 		end)
 		if opts.onFinish then
-			local ok, err = pcall(opts.onFinish, result, observedCardId, earnedPractice, fieldStreakResult)
+			local ok, err = pcall(opts.onFinish, result, observedCardId, earnedPractice, fieldStreakResult, linkedSiteId)
 			if not ok then warn("[MareEssentia] 탐험 복귀 오류", err) end
 		end
 	end
@@ -4069,6 +4069,30 @@ function FieldScene.start(opts)
 	completeBtn.Activated:Connect(function()
 		if not finished and found >= nodeCount then finish("clear") end
 	end)
+	do -- [연결맵] 완료된 현장에서 실제 다른 지도를 선택한다. 기존 정산과 장면 정리를 한 번만 실행한다.
+		local links = opts.fieldLinks or {}
+		if #links > 0 then
+			-- 좁은 가로 화면에서도 기존 두 버튼과 연결맵을 겹치지 않게 배치한다.
+			local height = 310
+			completePopup.Size = UDim2.new(0.88, 0, 0, height)
+			completePopup.Position = UDim2.fromScale(0.5, 0.5)
+			local limit = completePopup:FindFirstChildOfClass("UISizeConstraint")
+			if limit then limit.MaxSize = Vector2.new(480, height) end
+			for i, link in links do
+				local route = btn(completePopup, (if link.direction < 0 then "이전: " else "다음: ") .. link.name,
+					Color3.fromRGB(63, 94, 110), UDim2.new(0.94 / #links, -4, 0, 48),
+					UDim2.new((i - 0.5) / #links, 0, 0, 200), Vector2.new(0.5, 0))
+				route.Name = "FieldLinkedMap_" .. link.id
+				route:SetAttribute("FieldLinkedSiteId", link.id)
+				route.ZIndex = 25
+				route.TextSize = 17
+				route.TextWrapped = true
+				route.Activated:Connect(function()
+					if not finished and found >= nodeCount then finish("clear", link.id) end
+				end)
+			end
+		end
+	end
 	-- [지역 도감] 서버가 미발견·시대·연구 선행 조건을 검사한 기존 탐험지 카드만 현장에 출현한다.
 	-- 카드 희귀도·획득 확률은 서버의 원래 Explore 처리에서 결정하고, 현장 연출은 저장하지 않는다.
 	local availableCards = {}
