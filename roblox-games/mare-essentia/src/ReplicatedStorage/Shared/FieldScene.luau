@@ -7319,6 +7319,80 @@ function FieldScene.start(opts)
 				if debris and debris:IsA("ParticleEmitter") then debris:Emit(math.max(1, math.floor(count * 0.65))) end
 				local flash = fxPart:FindFirstChild(kind .. "Flash")
 				if flash and flash:IsA("ParticleEmitter") then flash:Emit(if visualMobile then 3 else 6) end
+				-- [실물 파편] 기존 승인 돌/목재 모델만 사용한다. 입자나 기본 도형을 실물로 사칭하지 않는다.
+				if big and (kind == "barrelBlast" or kind == "rockImpact" or kind == "envDebris") and folder.Parent then
+					local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+					local group = lib and lib:FindFirstChild(if kind == "barrelBlast" then "Cargo" else "Town")
+					local tpl = group and group:FindFirstChild(if kind == "barrelBlast" then "wood-plank-a" else "rock-small")
+					local debrisFolder = folder:FindFirstChild("FieldGimmickDebris")
+					if not debrisFolder then
+						debrisFolder = Instance.new("Folder")
+						debrisFolder.Name = "FieldGimmickDebris"
+						debrisFolder.Parent = folder
+					end
+					if tpl and tpl:IsA("Model") and (tpl:FindFirstChildWhichIsA("MeshPart", true) or tpl:FindFirstChildWhichIsA("SpecialMesh", true)) then
+						local fragments = {}
+						local budget = if visualMobile then 6 else 12
+						local amount = math.min(if visualMobile then 3 else 6, math.max(0, budget - #debrisFolder:GetChildren()))
+						for i = 1, amount do
+							local piece = tpl:Clone()
+							piece.Name = "GimmickMeshFragment"
+							local _, ext = piece:GetBoundingBox()
+							local longest = math.max(ext.X, ext.Y, ext.Z)
+							if longest <= 0.05 then piece:Destroy(); continue end
+							piece:ScaleTo(piece:GetScale() * (0.6 + i * 0.12) / longest)
+							for _, bp in piece:GetDescendants() do
+								if bp:IsA("BasePart") then
+									bp.Anchored, bp.CanCollide, bp.CanQuery, bp.CanTouch = true, false, false, false
+									bp.CastShadow = not visualMobile
+								end
+							end
+							local angle = i * 2.399963
+							local target = at + Vector3.new(math.cos(angle), 0, math.sin(angle)) * (3 + i * 0.8)
+							local groundHit = workspace:Raycast(target + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+							if not groundHit then piece:Destroy(); continue end
+							local box, size = piece:GetBoundingBox()
+							local offset = box:ToObjectSpace(piece:GetPivot())
+							local landing = groundHit.Position + Vector3.new(0, size.Magnitude * 0.5, 0)
+							piece:PivotTo(CFrame.new(at + Vector3.new(0, 0.8, 0)) * offset)
+							piece.Parent = debrisFolder
+							table.insert(fragments, { model = piece, offset = offset, landing = landing, angle = angle, lift = 3 + i * 0.55 })
+						end
+						if #fragments > 0 then
+							task.spawn(function()
+								local started = os.clock()
+								while not finished and debrisFolder.Parent do
+									local t = math.clamp((os.clock() - started) / 0.72, 0, 1)
+									for _, item in fragments do
+										if item.model.Parent then
+											local pos = (at + Vector3.new(0, 0.8, 0)):Lerp(item.landing, t) + Vector3.new(0, 4 * t * (1 - t) * item.lift, 0)
+											item.model:PivotTo(CFrame.new(pos) * CFrame.Angles(t * 5, item.angle + t * 4, t * 3) * item.offset)
+										end
+									end
+									if t >= 1 then break end
+									RunService.Heartbeat:Wait()
+								end
+								task.wait(0.28)
+								for _, item in fragments do if item.model.Parent then item.model:Destroy() end end
+							end)
+						end
+					end
+				end
+				-- 발사대는 이동하므로 폭발 광원은 독립된 투명 발원점에 고정하고 즉시 회수한다.
+				if big and (kind == "barrelBlast" or kind == "envLava") and folder.Parent then
+					local anchor = part(folder, Vector3.one * 0.1, CFrame.new(at), Color3.new(1, 1, 1))
+					anchor.Name = "FieldGimmickFlashSource"
+					anchor.Transparency, anchor.CastShadow = 1, false
+					anchor.CanCollide, anchor.CanQuery, anchor.CanTouch = false, false, false
+					local light = Instance.new("PointLight")
+					light.Color = Color3.fromRGB(255, 171, 82)
+					light.Range = if visualMobile then 15 else 24
+					light.Brightness = if visualMobile then 3 else 5
+					light.Shadows = false
+					light.Parent = anchor
+					TweenService:Create(light, TweenInfo.new(0.32), { Brightness = 0, Range = 0 }):Play()
+					task.delay(0.36, function() if anchor.Parent then anchor:Destroy() end end)
+				end
 				return
 			end
 		end
@@ -10288,7 +10362,8 @@ function FieldScene.start(opts)
 			return
 		end
 		local alongX = math.random() < 0.5
-		local lane = if alongX then hrp.Position.Z else hrp.Position.X
+		local lane = if alongX then math.clamp(hrp.Position.Z, ORIGIN.Z - half + 7, ORIGIN.Z + half - 7)
+			else math.clamp(hrp.Position.X, ORIGIN.X - half + 7, ORIGIN.X + half - 7)
 		local a = if alongX then Vector3.new(ORIGIN.X - half + 4, ORIGIN.Y, lane) else Vector3.new(lane, ORIGIN.Y, ORIGIN.Z - half + 4)
 		local dir = if alongX then Vector3.new(1, 0, 0) else Vector3.new(0, 0, 1)
 		local len = half * 2 - 8
@@ -10299,30 +10374,29 @@ function FieldScene.start(opts)
 		warn.Parent = folder
 		for side = -1, 1, 2 do
 			local shift = Vector3.new(-dir.Z, 0, dir.X) * (7 * side)
-			local begin = part(warn, Vector3.one * 0.1, CFrame.new(a + shift + Vector3.new(0, 0.35, 0)),
-				Color3.fromRGB(255, 70, 50))
-			local finishAt = part(warn, Vector3.one * 0.1, CFrame.new(a + dir * len + shift + Vector3.new(0, 0.35, 0)),
-				Color3.fromRGB(255, 70, 50))
-			begin.Transparency, finishAt.Transparency = 1, 1
-			begin.CanCollide, begin.CanQuery, begin.CanTouch = false, false, false
-			finishAt.CanCollide, finishAt.CanQuery, finishAt.CanTouch = false, false, false
-			local p0 = Instance.new("Attachment")
-			p0.Parent = begin
-			local p1 = Instance.new("Attachment")
-			p1.Parent = finishAt
-			local beam = Instance.new("Beam")
-			beam.Attachment0, beam.Attachment1 = p0, p1
-			beam.Width0, beam.Width1 = 0.38, 0.38
-			beam.Color = ColorSequence.new(Color3.fromRGB(255, 70, 50))
-			beam.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.8),
-				NumberSequenceKeypoint.new(0.13, 0.18),
-				NumberSequenceKeypoint.new(0.87, 0.18),
-				NumberSequenceKeypoint.new(1, 0.8),
-			})
-			beam.LightEmission = 0.8
-			beam.FaceCamera = true
-			beam.Parent = warn
+			local previousAttachment: Attachment? = nil
+			local segments = if visualMobile then 8 else 14
+			for i = 0, segments do
+				local at = a + shift + dir * (len * i / segments)
+				local hit = workspace:Raycast(at + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+				if not hit then previousAttachment = nil; continue end
+				local marker = part(warn, Vector3.one * 0.1, CFrame.new(hit.Position + Vector3.new(0, 0.48, 0)), Color3.fromRGB(255, 70, 50))
+				marker.Transparency, marker.CastShadow = 1, false
+				marker.CanCollide, marker.CanQuery, marker.CanTouch = false, false, false
+				local attach = Instance.new("Attachment")
+				attach.Parent = marker
+				if previousAttachment then
+					local beam = Instance.new("Beam")
+					beam.Attachment0, beam.Attachment1 = previousAttachment, attach
+					beam.Width0, beam.Width1 = 0.38, 0.38
+					beam.Color = ColorSequence.new(Color3.fromRGB(255, 70, 50))
+					beam.Transparency = NumberSequence.new(0.18)
+					beam.LightEmission = 0.8
+					beam.FaceCamera = true
+					beam.Parent = warn
+				end
+				previousAttachment = attach
+			end
 		end
 		say("⚠ 바위가 굴러와요! 경고선에서 비켜요")
 		sfx("sfx_event_danger", 0.55, 0.72)
@@ -10358,7 +10432,7 @@ function FieldScene.start(opts)
 			local dustAt = 0
 			m.Parent = folder
 			sfx("sfx_naval_cannon", 0.52, 0.63)
-			if startGround then burst(startGround.Position, 16, false, "rockImpact") end
+			if startGround then burst(startGround.Position, 16, true, "rockImpact") end
 			while not finished and m.Parent and d < len do
 				local dt2 = RunService.Heartbeat:Wait()
 				if finished or not m.Parent then break end
@@ -10386,7 +10460,7 @@ function FieldScene.start(opts)
 					local t = if denom > 0 then math.clamp((h3.Position - from):Dot(segment) / denom, 0, 1) else 0
 					if (h3.Position - (from + segment * t)).Magnitude < 7 then
 						hitP = true
-						burst(hit.Position, 16, false, "rockImpact")
+						burst(hit.Position, 16, true, "rockImpact")
 						shakeUntil, shakeAmp = os.clock() + 0.32, 1.4
 						hurtPlayerBy(14)
 					end
