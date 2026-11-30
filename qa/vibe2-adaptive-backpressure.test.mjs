@@ -315,7 +315,7 @@ test('fixed game development target survives physical runner pressure while auxi
   assert.equal(withOwner.concurrentCeiling,128);
   assert.equal(ownerFirstRunnerAllocation({tasks:[
     {id:'running-game',status:'running',executionLane:'GAME_PRIMARY'}
-  ]},{lane:'asset-development',requestedMax:128,totalSlots:20,ownerReservedSlots:8}).concurrentCeiling,11);
+  ]},{lane:'asset-development',requestedMax:128,totalSlots:20,ownerReservedSlots:8}).concurrentCeiling,63);
 });
 
 test('canonical Vibe reserve activates owner-first budget but does not weaken QA, release or security checks',()=>{
@@ -329,41 +329,37 @@ test('canonical Vibe reserve activates owner-first budget but does not weaken QA
   assert.match(workflow,/candidate-awaiting-qa-and-deployment|verified_learning_memory_sha/);
 });
 
-test('asset reservation only hands off its own proven hosted runner slot',()=>{
+test('asset logical reservation is independent of shared hosted pressure',()=>{
   const opts={lane:'asset-development',requestedMax:63,observedActiveHostedJobs:'12'};
-  const blocked=ownerFirstRunnerAllocation({tasks:[]},opts);
-  assert.equal(blocked.admissionClosed,true);
-  assert.equal(blocked.concurrentCeiling,0);
-  assert.equal(blocked.reserveHandoffSlot,0);
-  const handed=ownerFirstRunnerAllocation({tasks:[]},{...opts,observedCurrentReserveHostedJob:'1'});
-  assert.equal(handed.observedHostedJobs,12,'real observation is never fabricated or reduced');
-  assert.equal(handed.reserveHandoffSlot,1);
-  assert.equal(handed.concurrentCeiling,1);
-  assert.equal(handed.admissionClosed,false);
-  const atPhysicalLimit=ownerFirstRunnerAllocation({tasks:[]},{...opts,observedActiveHostedJobs:'20',observedCurrentReserveHostedJob:'1'});
-  assert.equal(atPhysicalLimit.concurrentCeiling,0,'no handoff if all 20 runners are occupied');
-  assert.equal(atPhysicalLimit.admissionClosed,true);
-  const unknownQueue={tasks:Array.from({length:128},(_,i)=>({id:'running-'+i,status:'running',executionLane:'GAME_PRIMARY'}))};
-  const missing=ownerFirstRunnerAllocation(unknownQueue,{lane:'asset-development',requestedMax:63,observedCurrentReserveHostedJob:'1'});
-  assert.equal(missing.concurrentCeiling,0,'handoff proof cannot override conservative unknown-capacity queue pressure');
+  for(const observed of ['12','18','20',null]){
+    const result=ownerFirstRunnerAllocation({tasks:[]},{...opts,observedActiveHostedJobs:observed,observedCurrentReserveHostedJob:'1'});
+    assert.equal(result.admissionClosed,false);
+    assert.equal(result.concurrentCeiling,63);
+    assert.equal(result.reserveHandoffSlot,0);
+    assert.equal(result.observedHostedJobs,observed===null?null:Number(observed));
+    assert.equal(result.reason,'FIXED_ASSET_TARGET_EXTERNAL_QUEUEING');
+  }
   const otherLane=ownerFirstRunnerAllocation({tasks:[]},{...opts,lane:'learning-idle',observedCurrentReserveHostedJob:'1'});
-  assert.equal(otherLane.concurrentCeiling,0,'non-asset lanes may not borrow proof');
+  assert.equal(otherLane.concurrentCeiling,0);
   const primary=ownerFirstRunnerAllocation({tasks:[]},{...opts,lane:'game-primary',observedCurrentReserveHostedJob:'1'});
-  assert.equal(primary.concurrentCeiling,63,'game-primary logical target unchanged when separately requested');
+  assert.equal(primary.concurrentCeiling,63);
 });
 
 // 보조 작업: 자리가 없으면 가짜 한 슬롯을 만들지 않고 실제 여유가 관측되면 재개한다.
-test('auxiliary admission uses actual runner availability rather than logical development reservations',()=>{
+test('learning pressure remains conservative while production uses logical reservations',()=>{
   const tasks=Array.from({length:128},(_,i)=>({id:'game-'+i,status:'running',executionLane:'GAME_PRIMARY'}));
-  const unknown=ownerFirstRunnerAllocation({tasks},{lane:'asset-development',requestedMax:63});
+  const unknown=ownerFirstRunnerAllocation({tasks},{lane:'learning-idle',requestedMax:1});
   assert.equal(unknown.admissionClosed,true);
   assert.equal(unknown.concurrentCeiling,0);
-  const free=ownerFirstRunnerAllocation({tasks},{lane:'asset-development',requestedMax:63,observedActiveHostedJobs:'2'});
+  const free=ownerFirstRunnerAllocation({tasks},{lane:'learning-idle',requestedMax:1,observedActiveHostedJobs:'2'});
   assert.equal(free.admissionClosed,false);
-  assert.equal(free.concurrentCeiling,10);
-  const full=ownerFirstRunnerAllocation({tasks},{lane:'asset-development',requestedMax:63,observedActiveHostedJobs:'12'});
+  assert.equal(free.concurrentCeiling,1);
+  const full=ownerFirstRunnerAllocation({tasks},{lane:'learning-idle',requestedMax:1,observedActiveHostedJobs:'12'});
   assert.equal(full.admissionClosed,true);
   assert.equal(full.concurrentCeiling,0);
+  const asset=ownerFirstRunnerAllocation({tasks},{lane:'asset-development',requestedMax:63,observedActiveHostedJobs:'18'});
+  assert.equal(asset.admissionClosed,false);
+  assert.equal(asset.concurrentCeiling,63);
   const primary=ownerFirstRunnerAllocation({tasks},{lane:'GAME_PRIMARY',requestedMax:128,observedActiveHostedJobs:'20'});
   assert.equal(primary.admissionClosed,false);
   assert.equal(primary.concurrentCeiling,128);
