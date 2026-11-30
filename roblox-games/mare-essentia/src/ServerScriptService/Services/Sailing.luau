@@ -18,7 +18,7 @@ return function(D, S)
 		wind += (if wind < 1 then 1 - wind else wind - 1) * (trait.wind or 0)
 		local speedBonus = (trait.sail or 0) + (if dist >= 2000 then trait.long or 0 else 0)
 		local speed = S.State.fleetSpeed(state, def.speed) * nation.speedMult * S.Perk.speedMult(state) * (1 + speedBonus)
-		return D.Voyage.plan(speed, def.steam, def.fuelPerDay, coal, S.State.totalCrew(state), dist, wind, (1 + (trait.supplies or 0)) * (1 - S.Perk.voyageSupport(state).supplies))
+		return D.Voyage.plan(speed, def.steam, def.fuelPerDay, coal, S.State.totalCrew(state), dist, wind, 1 + (trait.supplies or 0))
 	end
 
 	-- 보물지도: 목적지 항구 근처 해역에 묻힌 보물. 도착하면 찾는다.
@@ -114,9 +114,7 @@ return function(D, S)
 		windFactor += (if windFactor < 1 then 1 - windFactor else windFactor - 1) * (trait.wind or 0)
 		local speedBonus = (trait.sail or 0) + (if dist >= 2000 then trait.long or 0 else 0)
 		local effectiveSpeed = S.State.fleetSpeed(state, def.speed) * nation.speedMult * S.Perk.speedMult(state) * (1 + speedBonus)
-		local support = S.Perk.voyageSupport(state)
-		local supplyMult = (1 + (trait.supplies or 0)) * (1 - support.supplies)
-		local plan = D.Voyage.plan(effectiveSpeed, def.steam, def.fuelPerDay, coalAvailable, S.State.totalCrew(state), dist, windFactor, supplyMult)
+		local plan = D.Voyage.plan(effectiveSpeed, def.steam, def.fuelPerDay, coalAvailable, S.State.totalCrew(state), dist, windFactor, 1 + (trait.supplies or 0))
 		local event = D.Voyage.rollEvent(ctx.rng, plan.days, weather.id)
 
 		local msgs = {}
@@ -137,11 +135,7 @@ return function(D, S)
 
 		-- 보급품 소모
 		-- 예보/실제 출항/날짜 보정 모두 같은 보급률을 사용해 보급 부족 판정을 왜곡하지 않는다.
-		local baseNeed = math.max(1, math.ceil(D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * days * (1 + (trait.supplies or 0))))
-		local need = math.max(1, math.ceil(D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * days * supplyMult))
-		if baseNeed > need and support.entries.supplies then
-			table.insert(msgs, string.format("%s: 보급품을 아꼈소! · 보급 지원 %d 절약", support.entries.supplies.companionName, baseNeed - need))
-		end
+		local need = math.max(1, math.ceil(D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * days * (1 + (trait.supplies or 0))))
 		if state.ship.supplies >= need then
 			state.ship.supplies -= need
 		else
@@ -155,13 +149,9 @@ return function(D, S)
 		-- 사기: 항해가 길수록 떨어진다. 의사 동료가 있으면 하락이 줄어든다.
 		local heal = S.Perk.healReduction(state)
 		local moraleDrop = math.floor(days * 1.5 * (1 - heal) + 0.5)
-		local moraleSaved = 0
 		local function moraleAdd(n)
 			if n < 0 then
 				n = math.floor(n * (1 - heal) - 0.5)
-				local before = math.clamp(state.morale + n, 0, 100)
-				n += math.floor(-n * support.morale + 0.5)
-				moraleSaved += math.clamp(state.morale + n, 0, 100) - before
 			end
 			state.morale = math.clamp(state.morale + n, 0, 100)
 		end
@@ -393,10 +383,6 @@ return function(D, S)
 					S.Battle.encounter(state, ctx, msgs)
 				end
 			end
-		end
-
-		if moraleSaved > 0 and support.entries.morale then
-			table.insert(msgs, string.format("%s: 두려워하지 마세요. · 사기 보호 +%d", support.entries.morale.companionName, moraleSaved))
 		end
 
 		-- 연출용 기록(저장 안 함): 3D 항해 장면이 사건을 그린다

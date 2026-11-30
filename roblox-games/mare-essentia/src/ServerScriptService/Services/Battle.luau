@@ -90,7 +90,7 @@ return function(D, S)
 		local escortCannons = if escortDef then math.floor(escortCount * escortDef.cannons * 0.6) else 0
 		local trait = def.trait or {}
 		local sup: any = S.Cardbook.navalSupport(state) -- 덱의 지식 카드가 자동으로 거드는 효과
-		local duty = S.Perk.navalDuty(state)
+		local duty = S.Perk.navalDuty(state, true)
 		return {
 			name = if #state.fleet > 0 then string.format("우리 선단(%d척)", #state.fleet + 1) else "우리 배",
 			hull = state.ship.hull + bonusHull,
@@ -277,7 +277,7 @@ return function(D, S)
 			table.insert(msgs, "작전 목표: 은 보물선을 침몰시키지 말고 접현 백병전 또는 항복으로 나포하세요")
 		end
 		for _, info in me.duty.entries do
-			if info.field ~= "repair" and info.field ~= "medic" then
+			if info.field ~= "repair" and info.field ~= "medic" and info.field ~= "morale" and info.field ~= "supplies" then
 				table.insert(msgs, string.format("%s · 해전 패시브 %s", D.Specialties.CompanionById[info.id].name, info.name))
 			end
 		end
