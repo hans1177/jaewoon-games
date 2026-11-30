@@ -75,7 +75,7 @@ jobs:
           # Git 객체, 러너 인증정보, 게임 저장은 로컬에 유지한다.
           $motionOnly = $env:MOTION_CHECKOUT -eq 'true'
           if ($motionOnly) {
-            $paths = @('/*','!/*/','/.github/','/company-learning/','/tools/','/assets/roblox/common-motion-v1/','/roblox-games/mare-essentia/default.project.json','/roblox-games/mare-essentia/src/')
+            $paths = @('/*','!/*/','/.github/','/company-learning/','/tools/','/assets/*.js','/assets/*.json','/assets/shared/','/assets/roblox/common-motion-v1/','/roblox-games/mare-essentia/default.project.json','/roblox-games/mare-essentia/src/')
             $n = [IO.DriveInfo]::new('N:\')
             $personal = Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))
             if (-not $n.IsReady -or -not (Test-Path -LiteralPath $personal -PathType Container) -or $n.AvailableFreeSpace -lt 2GB) { throw 'STUDIO_MOTION_MYBOX_UNAVAILABLE' }
@@ -1426,6 +1426,7 @@ jobs:
           exit 0
 
       - name: Upload actual Studio motion conversion evidence
+        id: studio_motion_artifact
         if: ${{ !cancelled() && env.STUDIO_MOTION_ATOM != '' && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1451,7 +1452,7 @@ jobs:
           if-no-files-found: error
           overwrite: true
       - name: Clean local Studio screenshots after upload
-        if: ${{ !cancelled() && steps.studio_photo_artifact.outcome == 'success' }}
+        if: ${{ !cancelled() && (steps.studio_photo_artifact.outcome == 'success' || steps.studio_motion_artifact.outcome == 'success') }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           # [검사 디스크 자동 정리] 스크린샷·임시 Git 아카이브는 1일 결과물 업로드 성공 뒤에만 로컬에서 지운다.
@@ -1463,6 +1464,27 @@ jobs:
           if (-not [string]::Equals($cleanRoot, $expectedCleanRoot, [StringComparison]::OrdinalIgnoreCase)) {
             Write-Warning 'STUDIO_LOCAL_EVIDENCE_CLEAN_SKIP=UNEXPECTED_TEMP_PATH'
           } else {
+            # [실행기 임시 빌드 정리] 업로드된 실행의 재생성 가능한 고정 파일만 즉시 삭제한다.
+            $cleanInfo = Get-Item -LiteralPath $cleanRoot -Force -ErrorAction Stop
+            if ($cleanInfo.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'STUDIO_LOCAL_BUILD_CLEAN_REPARSE_ROOT' }
+            if (@(Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue).Count -gt 0) { Write-Warning 'STUDIO_LOCAL_BUILD_CLEAN_SKIP=STUDIO_ACTIVE'; return }
+            $buildCleanBytes = [long]0
+            $buildCleanCount = 0
+            foreach ($name in @('marecheck.rbxl','rojo.zip','common-motion-export.json')) {
+              $generatedFile = Join-Path $cleanRoot $name
+              if (-not (Test-Path -LiteralPath $generatedFile -PathType Leaf)) { continue }
+              try {
+                $generatedInfo = Get-Item -LiteralPath $generatedFile -Force -ErrorAction Stop
+                if ($generatedInfo.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+                Remove-Item -LiteralPath $generatedFile -Force -ErrorAction Stop
+                $buildCleanBytes += $generatedInfo.Length
+                $buildCleanCount++
+              } catch { Write-Warning "STUDIO_LOCAL_BUILD_CLEAN_FAILED=$name" }
+            }
+            Write-Host "STUDIO_LOCAL_BUILD_CLEANED_FILES=$buildCleanCount MB=$([math]::Round($buildCleanBytes/1MB,2))"
+            Write-Host "STUDIO_E_DRIVE_FREE_MB_AFTER_BUILD_CLEAN=$([math]::Round(([IO.DriveInfo]::new('E:\')).AvailableFreeSpace/1MB,2))"
+            # 모션 보고서와 RBXM은 기존 보존 경로에 남겨 실제 변환 실패 증거를 보존한다.
+            if ($env:STUDIO_MOTION_ATOM) { return }
             $localCleanCount = 0
             $localCleanBytes = [long]0
             $qaArchive = $null
