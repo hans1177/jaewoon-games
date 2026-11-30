@@ -6745,3 +6745,15 @@ test('existing Web recurring CORE_FUN and PROGRESSION may tune balance after own
   const isolated={...first,evidence:[...first.evidence,'web-recurring-focus:GRAPHICS_AUDIO'],autonomousEvolution:{...first.autonomousEvolution,focus:'GRAPHICS_AUDIO'}};
   assert.equal(authorizedContinuousGameplayImprovement({task:{...isolated,evidence:isolated.evidence.filter(v=>v!=='web-recurring-focus:CORE_FUN')},centralPolicy:{valid:true,document:policy},repoRoot:root}),false);
 });
+
+test('자산 기획은 기존 생명주기와 소유자 보류 확인 후 예약 전 복구를 호출한다',()=>{
+  const source=fs.readFileSync(new URL('../tools/vibe2-auto-planner.mjs',import.meta.url),'utf8');
+  const plan=source.slice(source.indexOf('export function planVibe2AutonomousTasks('));
+  const hold=plan.indexOf('queue=synchronizeOwnerDevelopmentHolds(');
+  const scope=plan.indexOf('const assetSourceGameIds=');
+  const recover=plan.indexOf('queue=recoverStaleRunningReservations(queue,{assetSourceGameIds}).queue;');
+  const capacity=plan.indexOf('const developmentPool=developmentPlanningPool(queue)');
+  assert.ok(hold>=0&&scope>hold&&recover>scope&&capacity>recover);
+  assert.ok(plan.slice(scope,recover).includes('lifecycleAllowsDevelopment(game)'));
+  assert.ok(plan.slice(scope,recover).includes("['release-confirmed','development-confirmed'].includes(stateFromCatalog(game))"));
+});
