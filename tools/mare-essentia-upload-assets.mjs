@@ -2295,7 +2295,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
             throw new Error('R15_PROJECT_APPEARANCE_GEOMETRY_PBR_INVALID:' + f);
           triangles += count / 3;
         }
-        if (triangles <= 0 || triangles > 6000 || triangles !== sourceLicense.triangles
+        if (triangles <= 0 || triangles > 8000 || triangles !== sourceLicense.triangles
           || !gltf.images?.length || gltf.images.some(image => image.uri !== undefined || image.bufferView === undefined))
           throw new Error('R15_PROJECT_APPEARANCE_BUDGET_OR_TEXTURE_INVALID:' + f);
       }
