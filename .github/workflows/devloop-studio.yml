@@ -266,7 +266,7 @@ jobs:
           $sc = $env:SCRIPT_IN
           $atom = [string]$env:MOTION_ATOM_IN
           if ($atom -ne '') {
-            if ($atom -cnotmatch '^[A-Z0-9_]+$' -or $candidateRef -ne '' -or $env:PORT_BATCH_IN -ne '0' -or ($env:GITHUB_EVENT_NAME -ne 'push' -and $sc -ne '')) { throw 'STUDIO_MOTION_EXPORT_SCOPE_INVALID' }
+            if ($env:GITHUB_REF -cne 'refs/heads/main' -or $atom -cnotmatch '^[A-Z0-9_]+$' -or $candidateRef -ne '' -or $env:PORT_BATCH_IN -ne '0' -or ($env:GITHUB_EVENT_NAME -ne 'push' -and $sc -ne '')) { throw 'STUDIO_MOTION_EXPORT_SCOPE_INVALID' }
             $catalog = Get-Content -LiteralPath 'main/assets/roblox/common-motion-v1/catalog.json' -Encoding UTF8 -Raw | ConvertFrom-Json
             if (@($catalog.atoms | Where-Object { $_.atomId -ceq $atom }).Count -ne 1 -or $catalog.platform -cne 'ROBLOX' -or $catalog.compatibleRig -cne 'R15' -or $catalog.license -cne 'project-original') { throw 'STUDIO_MOTION_EXPORT_CATALOG_INVALID' }
             Push-Location main
