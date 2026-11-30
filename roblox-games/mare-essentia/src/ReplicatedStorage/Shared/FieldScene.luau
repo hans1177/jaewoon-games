@@ -9098,7 +9098,7 @@ function FieldScene.start(opts)
 		if finished then
 			return
 		end
-		if ultimateCast and ((pl.masteryRank or 1) < 8 or (moveId ~= "heavy" and moveId ~= "sweep")) then return end
+		if ultimateCast and (moveId ~= "heavy" and (moveId ~= "sweep" or (pl.masteryRank or 1) < 4)) then return end
 		if (moveId == "heavy" or moveId == "sweep") and not equipped[moveId] and not ultimateCast
 			and not (moveId == "sweep" and (pl.masteryRank or 1) >= 4) then
 			say("장착한 스킬이 아니에요")
@@ -9636,7 +9636,7 @@ function FieldScene.start(opts)
 		end
 		-- 필살기와 실제 연속 명중 보너스도 기존 단일 피해 판정에서만 처리한다.
 		if ultimateCast then
-			mult *= (if (pl.masteryRank or 1) >= 10 then 1.5 else 1.35)
+			mult *= (if (pl.masteryRank or 1) >= 10 then 1.5 elseif (pl.masteryRank or 1) >= 8 then 1.35 elseif (pl.masteryRank or 1) >= 4 then 1.2 else 1.1)
 			screenFlash(Color3.fromRGB(255, 224, 145), if visualMobile then 0.91 else 0.82)
 			shockRing(hrp.Position - Vector3.new(0, 2.5, 0), 12, Color3.fromRGB(255, 218, 140), 0.65)
 			sfx("sfx_card_ring", 0.7, 0.85)
@@ -10881,6 +10881,7 @@ function FieldScene.start(opts)
 			auraOn(ch, Color3.fromRGB(110, 230, 140), Color3.fromRGB(230, 255, 230), 1.1)
 			pulseAt("HEAL_PULSE", hp0.CFrame * CFrame.new(0, -2.3, 0), Color3.fromRGB(120, 235, 150), Color3.fromRGB(235, 255, 240), 9, 14)
 			refresh()
+			return pl.hp - before
 		elseif sk == "ward" or sk == "armor" then
 			pl.ward = true
 			say(name .. ": 보호막 (다음 공격 1회 무효)")
@@ -10888,6 +10889,7 @@ function FieldScene.start(opts)
 			burst(pos, 26, true)
 			auraOn(ch, Color3.fromRGB(100, 170, 255), Color3.fromRGB(235, 245, 255), 1.4)
 			pulseAt("BLOCK_IMPACT", hp0.CFrame * CFrame.new(0, 0.5, 0), Color3.fromRGB(120, 190, 255), Color3.fromRGB(255, 255, 255), 8, 12)
+			return 1
 		elseif sk == "volley" or sk == "snipe" then
 			-- [카드 원거리 스킬] 실제 사용자의 무기 장착 ID로 투사체·발포음을 선택한다.
 			-- 명중 수/배율/사거리/쿨타임은 기존 카드 규칙을 그대로 유지한다.
@@ -10934,6 +10936,7 @@ function FieldScene.start(opts)
 			else
 				sfx("sfx_card_fire", 0.4, 1.52)
 			end
+			return hitLanded
 		elseif sk == "rally" then
 			pl.buffUntil = now + 8
 			say(name .. ": 8초간 공격력 +30%")
@@ -10941,7 +10944,9 @@ function FieldScene.start(opts)
 			burst(pos, 26, true)
 			auraOn(ch, Color3.fromRGB(255, 190, 80), Color3.fromRGB(255, 240, 180), 1.6)
 			pulseAt("BUFF_PULSE", hp0.CFrame * CFrame.new(0, -2.3, 0), Color3.fromRGB(255, 200, 90), Color3.fromRGB(255, 245, 210), 10, 14)
+			return 1
 		elseif sk == "luck" then
+			local beforeHp, beforeStamina = pl.hp, pl.stamina
 			pl.stamina = AC.STAMINA_MAX
 			pl.hp = math.min(pl.maxHp, pl.hp + pl.maxHp * 0.1)
 			say(name .. ": 행운! 기력 가득")
@@ -10949,18 +10954,23 @@ function FieldScene.start(opts)
 			burst(pos, 24, true)
 			pulseAt("UPGRADE_BURST", hp0.CFrame * CFrame.new(0, -2.3, 0), Color3.fromRGB(255, 225, 120), Color3.fromRGB(255, 255, 220), 10, 14)
 			refresh()
+			return (pl.hp - beforeHp) + (pl.stamina - beforeStamina)
 		elseif sk == "bash" then
 			local near, nd = nil, 12 * STUD
 			for _, e in enemies do
 				local d = (e.root.Position - hp0.Position).Magnitude
 				if not e.ac.dead and e.root.Parent and d < nd then near, nd = e, d end
 			end
+			local landed = false
 			if near then
-				if not strikeEnemy(near, 1.8, hp0.Position, 5, true, false, not supportRole and ch == player.Character) and not supportRole and ch == player.Character then endStreak("헛손질") end
+				landed = strikeEnemy(near, 1.8, hp0.Position, 5, true, false, not supportRole and ch == player.Character)
+				if not landed and not supportRole and ch == player.Character then endStreak("헛손질") end
+				if landed and supportRole and near.root.Parent then pulseAt("CRITICAL_BURST", near.root.CFrame, Color3.fromRGB(245, 154, 133), Color3.fromRGB(255, 235, 205), 7, if visualMobile then 4 else 8) end
 			elseif not supportRole and ch == player.Character then endStreak("헛손질") end
 			say(name .. (if near then ": 강타!" else ": 맞힐 적이 없다"))
 			sfx("sfx_card_blade", 0.7, 0.9)
 			burst(pos, 22, true)
+			return if landed then 1 else 0
 		else
 			local n = 0
 			for _, e in enemies do
@@ -10972,6 +10982,8 @@ function FieldScene.start(opts)
 			say(name .. (if n > 0 then ": 적의 움직임을 읽었다!" else ": 주변에 적이 없다"))
 			sfx("sfx_card_spell", 0.7, 1)
 			burst(pos, 22, false)
+			if n > 0 and supportRole then pulseAt("SHAPE_BURST", hp0.CFrame, Color3.fromRGB(179, 172, 244), Color3.fromRGB(240, 225, 255), 10, if visualMobile then 4 else 8) end
+			return n
 		end
 	end
 	-- 카드 스킬: 덱의 학문·우군 카드가 둘째 줄 버튼이 된다(최대 3장, 재사용 14초). 효과는 카드의 skill 종류가 정한다.
@@ -12111,12 +12123,12 @@ function FieldScene.start(opts)
 	end))
 
 	-- [직업 지원 파티] 상시 동료 모델/추적 AI는 만들지 않는다. 기존 영입 명단과 직업별 스킬만 사용한다.
-	-- 호출/자동지원/필살 게이지는 이번 탐험 한정이며 저장 키를 추가하지 않는다.
+	-- 동료 지원은 자동 패시브 전용. 필살기는 1단부터 기존 단일 버튼으로 충전·사용한다. 저장 키 추가 없음.
 	;(function()
 		local party = if type(opts.allies) == "table" then opts.allies else {}
 		local seen = {}
 		local count = 0
-		local support = { members = {}, gauge = 0, ultimate = 0, failed = 0, nextAt = 0, nextCheck = 0, nextUltimate = 0, hits = 0, defense = 0, hp = pl.hp, threat = false, manualUntil = 0 }
+		local support = { members = {}, gauge = 0, ultimate = 0, failed = 0, nextAt = 0, nextCheck = 0, nextUltimate = 0, hits = 0, defense = 0, hp = pl.hp, threat = false }
 		local function context()
 			local ch, root = char3()
 			if not root or not ch or pl.hp <= 0 then return nil end
@@ -12127,9 +12139,9 @@ function FieldScene.start(opts)
 					if d <= 30 * STUD then ctx.ranged += 1 end
 					if d <= 12 * STUD then ctx.close += 1 end
 					if d <= 14 * STUD and not e.boss then ctx.regular += 1 end
+					if d <= 28 * STUD then ctx.warning = ctx.warning or e.ac.state == "windup" or e.bossCast ~= nil end
 					if e.boss and d <= 28 * STUD then
 						ctx.boss = true
-						ctx.warning = ctx.warning or e.ac.state == "windup" or e.bossCast ~= nil
 						ctx.weak = ctx.weak or os.clock() < (e.bossWeakUntil or 0) or e.ac.state == "recover"
 					end
 				end
@@ -12152,21 +12164,27 @@ function FieldScene.start(opts)
 			local best, value = nil, 0
 			for _, id in member.skills do
 				local n = score(id, ctx)
+				-- 직업마다 주력 기술을 우선하되 응급 상황의 기존 점수는 유지한다.
+				local primary = ({warrior = "bash", gunner = "volley", clergy = "armor", doctor = "heal", navigator = "rally", merchant = "luck", scholar = "read"})[member.role]
+				if n > 0 and id == primary then n += 8 end
 				if (member.ready[id] or 0) <= os.clock() and n > value and (not automatic or n >= 45) then best, value = id, n end
 			end
 			return best, value
 		end
 		local function invoke(member, id, ctx, automatic)
 			local now = os.clock()
-			local cost = if automatic then 35 else 60
-			if finished or pl.hp <= 0 or support.gauge < cost or now < support.nextAt or (member.ready[id] or 0) > now then return false end
+			local cost = if automatic then 35 else 0 -- 필살 연계는 필살기 충전으로 결제, 패시브 게이지와 분리
+			if finished or pl.hp <= 0 or (automatic and (support.gauge < cost or now < support.nextAt)) or (member.ready[id] or 0) > now then return false end
+			local effect = castEffect(id, member.name, ctx.ch, ctx.root, member.role)
+			if not effect or effect <= 0 then return false end
 			support.gauge -= cost
-			support.manualUntil = if support.gauge >= 60 then now + 4 else 0
-			support.nextAt, support.failed = now + (if automatic then 12 else 4), 0
+			support.nextAt, support.failed = math.max(support.nextAt, now + (if automatic then 12 else 4)), 0
 			member.ready[id] = now + JobSkills.Skills[id].cooldown
 			member.status:SetAttribute("FieldSupportSkill", id)
-			member.status:SetAttribute("FieldSupportMode", if automatic then "automatic" else "called")
-			-- 실제 호출/자동지원 성공 시에만 초상 맥동과 직업 색상 표시. 기술 자체의 효과음/연출은 기존 castEffect가 담당한다.
+			member.status:SetAttribute("FieldSupportMode", if automatic then "automatic" else "ultimate")
+			member.status:SetAttribute("FieldSupportEffect", effect)
+			member.status:SetAttribute("FieldSupportCost", cost)
+			-- 실제 패시브/필살 연계 성공 시에만 대사·초상·직업 색상을 표시한다.
 			local tints = {
 				heal = Color3.fromRGB(125, 228, 150), armor = Color3.fromRGB(151, 205, 255),
 				read = Color3.fromRGB(179, 172, 244), rally = Color3.fromRGB(255, 218, 143),
@@ -12174,21 +12192,26 @@ function FieldScene.start(opts)
 				snipe = Color3.fromRGB(255, 184, 125), bash = Color3.fromRGB(245, 154, 133),
 			}
 			local tint = tints[id] or Color3.fromRGB(125, 228, 215)
-			member.visualUntil = now + 2.2
+			member.visualUntil = now + 2.8
 			member.visualTint = tint
 			member.status:SetAttribute("FieldSupportVisualActive", true)
-			member.statusText.Text = JobSkills.Skills[id].name
+			local lines = { heal = "상처는 내가 맡지!", armor = "내가 막아 주겠어!", read = "지금이 빈틈이야!", rally = "선장, 밀어붙여!", luck = "기운을 되찾아!", volley = "일제 사격 개시!", snipe = "한 발이면 충분해!", bash = "내가 길을 열지!" }
+			local chain = ({warrior = "돌격의 맹세", gunner = "폭풍 포화", clergy = "성역의 가호", doctor = "생명의 손길", navigator = "승리의 항로", merchant = "황금의 축복", scholar = "전장의 해석"})[member.role]
+			local dialogue = if automatic then (lines[id] or "지원하겠어!") else (chain .. "! " .. (lines[id] or "지원하겠어!"))
+			member.status:SetAttribute("FieldSupportDialogue", dialogue)
+			member.nameText.Text = member.name .. " · " .. (if automatic then JobSkills.Skills[id].name else chain)
+			member.statusText.Text = dialogue
 			member.statusText.TextColor3 = tint
 			member.outline.Color = tint
 			if member.pulseTween then member.pulseTween:Cancel() end
 			member.pulse.Scale = 1.08
 			member.pulseTween = game:GetService("TweenService"):Create(member.pulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Scale = 1})
 			member.pulseTween:Play()
-			showCombo(member.name .. " · " .. JobSkills.Skills[id].name, true, tint)
-			castEffect(id, member.name, ctx.ch, ctx.root, member.role)
+			showCombo(member.name .. " · " .. (if automatic then JobSkills.Skills[id].name else chain), true, tint)
+			if not automatic then pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10) end
 			return true
 		end
-		local ultimate = btn(gui, "필살기 8단", Color3.fromRGB(99, 69, 119),
+		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
 			UDim2.fromOffset(88, 42), if compactTouch then UDim2.new(0, 12, 1, -226) else UDim2.new(1, -12, 0, 62),
 			if compactTouch then Vector2.zero else Vector2.new(1, 0))
 		ultimate.Name = "FieldUltimate"
@@ -12196,20 +12219,36 @@ function FieldScene.start(opts)
 		ultimate.TextYAlignment = Enum.TextYAlignment.Center
 		ultimate:SetAttribute("SkillFullName", "무기 필살기")
 		bindPress(ultimate, function()
-			if finished or pl.hp <= 0 or (pl.masteryRank or 1) < 8 or support.ultimate < 100 or os.clock() < support.nextUltimate then return end
+			if finished or pl.hp <= 0 or support.ultimate < 100 or os.clock() < support.nextUltimate then return end
 			local ctx = context()
 			if not ctx or ctx.ranged == 0 then return end
-			local move = if not wpn.ranged and ctx.close >= 2 then "sweep" else "heavy"
+			local move = if (pl.masteryRank or 1) >= 4 and not wpn.ranged and ctx.close >= 2 then "sweep" else "heavy"
 			local success = useMove(move, true)
 			if not success then return end
 			support.ultimate, support.nextUltimate = 0, os.clock() + 18
 			showCombo(wpn.name .. " · 필살기!", true, Color3.fromRGB(255, 219, 135))
+			ultimate:SetAttribute("UltimateActivated", (ultimate:GetAttribute("UltimateActivated") or 0) + 1)
+			if (pl.masteryRank or 1) >= 8 then pulseAt("CRITICAL_BURST", ctx.root.CFrame, Color3.fromRGB(255, 219, 135), Color3.fromRGB(255, 248, 220), 10, if visualMobile then 5 else 9) end
+			local linked = 0
 			if (pl.masteryRank or 1) >= 9 then
-				for _, member in support.members do
-					local id = choose(member, ctx, false)
-					if id and invoke(member, id, ctx, false) then break end
+				local used = {}
+				local limit = if (pl.masteryRank or 1) >= 10 then 2 else 1
+				for _ = 1, limit do
+					local best, skill, value = nil, nil, 0
+					local current = context()
+					if not current then break end
+					for _, member in support.members do
+						if not used[member] then
+							local id, n = choose(member, current, false)
+							if id and n > value then best, skill, value = member, id, n end
+						end
+					end
+					if not best then break end
+					used[best] = true
+					if invoke(best, skill, current, false) then linked += 1 end
 				end
 			end
+			ultimate:SetAttribute("UltimateLinkedCount", linked)
 		end)
 		for _, member in party do
 			if count >= 2 then break end
@@ -12265,30 +12304,16 @@ function FieldScene.start(opts)
 				ui.nameText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.nameText.TextTruncate = Enum.TextTruncate.AtEnd
 				ui.role = if type(member.role) == "string" and member.role ~= "" then member.role else "동료"
-				ui.statusText = label(status, ui.role .. " · 파티원", if visualMobile then 10 else 11, Color3.fromRGB(168, 210, 190))
+				ui.statusText = label(status, ui.role .. " · 자동 지원", if visualMobile then 10 else 11, Color3.fromRGB(168, 210, 190))
 				ui.statusText.Name = "FieldAllyPartyRole"
 				ui.statusText.Position = UDim2.fromOffset(if visualMobile then 43 else 51, if visualMobile then 23 else 27)
 				ui.statusText.Size = UDim2.fromOffset(if visualMobile then 151 else 143, 18)
+				ui.statusText.TextSize = if visualMobile then 11 else 12
 				ui.statusText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.statusText.TextTruncate = Enum.TextTruncate.AtEnd
-				ui.nameText.Size = UDim2.fromOffset(if visualMobile then 83 else 77, 18)
-				ui.statusText.Size = ui.nameText.Size
 				local role = if JobSkills.Categories[ui.role] then ui.role else JobSkills.categoryOf(ui.role)
-				local entry = { name = member.name, role = role, roleLabel = ui.role, skills = JobSkills.Categories[role].skills, ready = {}, status = status, outline = ui.outline, statusText = ui.statusText, pulse = ui.pulse, visualUntil = 0 }
-				local call = btn(status, "호출", Color3.fromRGB(44, 98, 108), UDim2.fromOffset(66, 38), UDim2.new(1, -3, 0.5, 0), Vector2.new(1, 0.5))
-				call.Name = "FieldAllyCall" .. count
-				call.TextSize = 12
-				call.TextYAlignment = Enum.TextYAlignment.Center
-				call.ZIndex = status.ZIndex + 3
-				call:SetAttribute("SkillFullName", "동료 호출")
-				entry.button = call
+				local entry = { name = member.name, role = role, roleLabel = ui.role, nameText = ui.nameText, skills = JobSkills.Categories[role].skills, ready = {}, status = status, outline = ui.outline, statusText = ui.statusText, pulse = ui.pulse, visualUntil = 0 }
 				table.insert(support.members, entry)
-				bindPress(call, function()
-					local ctx = context()
-					if not ctx then return end
-					local id = choose(entry, ctx, false)
-					if id then invoke(entry, id, ctx, false) end
-				end)
 			end
 		end
 		table.insert(conns, RunService.Heartbeat:Connect(function()
@@ -12299,20 +12324,16 @@ function FieldScene.start(opts)
 			local gain = math.max(0, hits - support.hits) * 7 + math.max(0, defense - support.defense) * 18
 			local damage = math.max(0, support.hp - pl.hp)
 			support.hits, support.defense, support.hp = hits, defense, pl.hp
-			local previousGauge = support.gauge
-			support.gauge = math.min(100, support.gauge + gain)
-			if previousGauge < 60 and support.gauge >= 60 then support.manualUntil = now + 4 end
-			if (pl.masteryRank or 1) >= 8 then support.ultimate = math.min(100, support.ultimate + gain) end
+			if #support.members > 0 then support.gauge = math.min(100, support.gauge + gain) end
+			support.ultimate = math.min(100, support.ultimate + gain)
 			local ctx = context()
 			if not ctx then return end
 			local event = gain > 0 or damage > 0 or (ctx.warning and not support.threat)
 			support.threat = ctx.warning
-			-- [자동 지원 복구] 수동 호출에 4초 우선권을 주되, 충전 완료 후 자동 지원을 영구 차단하지 않는다.
+			-- [패시브 전용] 수동 호출 예약 없이 전투 상황에 맞는 지원을 자동 선택한다.
 			-- 기존 0.75초 재시도·실패 누적·기술별 재사용·게이지 비용은 유지한다.
 			local combatActive = ctx.ranged > 0
-			local manualReserved = support.gauge >= 60 and now < support.manualUntil
-			if (event or combatActive or (support.failed > 0 and pl.hp < pl.maxHp)) and now >= support.nextAt and support.gauge >= 35
-				and (not manualReserved or pl.hp / math.max(1, pl.maxHp) <= 0.35) then
+			if #support.members > 0 and (event or combatActive or pl.hp < pl.maxHp) and now >= support.nextAt and support.gauge >= 35 then
 				local best, skill, value = nil, nil, 0
 				for _, member in support.members do
 					local id, n = choose(member, ctx, true)
@@ -12321,7 +12342,7 @@ function FieldScene.start(opts)
 				if best then
 					local chance = math.min(0.9, 0.12 + value * 0.003 + support.failed * 0.12)
 					if support.failed >= 5 or comboRng:NextNumber() < chance then
-						invoke(best, skill, ctx, true)
+						if not invoke(best, skill, ctx, true) then support.nextAt = now + 0.75 end
 					else
 						support.failed += 1
 						support.nextAt = now + 0.75
@@ -12329,29 +12350,28 @@ function FieldScene.start(opts)
 				end
 			end
 			for _, member in support.members do
-				local id = choose(member, ctx, false)
-				local ready = id ~= nil and support.gauge >= 60 and now >= support.nextAt
-				member.button.Text = if ready then "호출!" else string.format("호출 %d%%", math.floor(support.gauge))
+				local id = choose(member, ctx, true)
+				local ready = id ~= nil and support.gauge >= 35 and now >= support.nextAt
 				member.status:SetAttribute("FieldSupportGauge", support.gauge)
 				member.status:SetAttribute("FieldSupportAutoRetry", support.failed)
-				member.button:SetAttribute("SupportReady", ready)
-				member.button:SetAttribute("SupportGauge", support.gauge)
+				member.status:SetAttribute("SupportReady", ready)
 				if now < member.visualUntil then
 					member.outline.Color = member.visualTint
 				else
 					member.outline.Color = if ready then Color3.fromRGB(255, 222, 124) else Color3.fromRGB(105, 200, 223)
 					if member.status:GetAttribute("FieldSupportVisualActive") == true then
 						member.status:SetAttribute("FieldSupportVisualActive", false)
-						member.statusText.Text = member.roleLabel .. " · 파티원"
+						member.nameText.Text = member.name
+						member.statusText.Text = member.roleLabel .. " · 자동 지원"
 						member.statusText.TextColor3 = Color3.fromRGB(168, 210, 190)
 					end
 				end
-				member.button:SetAttribute("SupportNextSkill", id or "")
-				member.button:SetAttribute("SkillFullName", if id then JobSkills.Skills[id].name else "동료 호출")
+				member.status:SetAttribute("SupportNextSkill", id or "")
 			end
-			ultimate.Text = if (pl.masteryRank or 1) < 8 then "필살기 8단" elseif support.ultimate >= 100 and now >= support.nextUltimate then "필살기!" else string.format("필살기 %d%%", math.floor(support.ultimate))
+			ultimate.Text = if support.ultimate >= 100 and now >= support.nextUltimate then "필살기!" else string.format("필살기 %d%%", math.floor(support.ultimate))
+			ultimate:SetAttribute("UltimateRank", pl.masteryRank or 1)
 			ultimate:SetAttribute("UltimateGauge", support.ultimate)
-			ultimate:SetAttribute("UltimateReady", (pl.masteryRank or 1) >= 8 and support.ultimate >= 100 and now >= support.nextUltimate)
+			ultimate:SetAttribute("UltimateReady", support.ultimate >= 100 and now >= support.nextUltimate)
 		end))
 	end)()
 

@@ -39,7 +39,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"),\"FIELD_SOLO_GUI_MISSING\")\nassert(workspace:GetAttribute(\"FieldCombatReady\")==true,\"FIELD_SOLO_COMBAT_NOT_READY\")\nassert(not gui:FindFirstChild(\"FieldAllyStatus1\") and not gui:FindFirstChild(\"FieldAllyStatus2\"),\"FIELD_SOLO_UNEXPECTED_COMPANION\")\nassert(not gui:FindFirstChild(\"FieldAllyCall1\",true) and not gui:FindFirstChild(\"FieldAllyCall2\",true),\"FIELD_SOLO_UNEXPECTED_CALL\")\nlocal b=assert(gui:FindFirstChild(\"FieldAttack\",true),\"FIELD_SOLO_ATTACK_MISSING\")\nassert(b:IsA(\"GuiButton\") and b.Visible,\"FIELD_SOLO_ATTACK_INVALID\")\nreturn \"FIELD_SOLO_PARTY_PASS cards=0\""
+  "code": "local gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"),\"FIELD_SOLO_GUI_MISSING\")\nassert(workspace:GetAttribute(\"FieldCombatReady\")==true,\"FIELD_SOLO_COMBAT_NOT_READY\")\nassert(not gui:FindFirstChild(\"FieldAllyStatus1\") and not gui:FindFirstChild(\"FieldAllyStatus2\"),\"FIELD_SOLO_UNEXPECTED_COMPANION\")\nassert(not gui:FindFirstChild(\"FieldAllyCall1\",true) and not gui:FindFirstChild(\"FieldAllyCall2\",true),\"FIELD_SOLO_UNEXPECTED_CALL\")\nlocal b=assert(gui:FindFirstChild(\"FieldAttack\",true),\"FIELD_SOLO_ATTACK_MISSING\")\nassert(b:IsA(\"GuiButton\") and b.Visible,\"FIELD_SOLO_ATTACK_INVALID\")\nlocal u=assert(gui:FindFirstChild(\"FieldUltimate\"),\"FIELD_ULTIMATE_MISSING\")\nassert(u:IsA(\"GuiButton\") and u.Visible and u:GetAttribute(\"UltimateRank\")==1,\"FIELD_BASIC_ULTIMATE_NOT_AVAILABLE\")\nreturn \"FIELD_SOLO_PARTY_PASS cards=0 ultimate=1\""
  },
  {
   "type": "luau",
