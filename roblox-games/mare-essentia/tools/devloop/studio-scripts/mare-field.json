@@ -73,7 +73,7 @@
   {
     "type": "luau",
     "ctx": "Client",
-    "code": "local u=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldUltimate\",true))\nassert((u:GetAttribute(\"UltimateActivated\") or 0)>workspace:GetAttribute(\"QAUltimateBefore\"),\"FIELD_ULTIMATE_CLICK_NO_CAST\")\nassert((u:GetAttribute(\"UltimateGauge\") or 100)<100,\"FIELD_ULTIMATE_GAUGE_NOT_SPENT\")\nassert((u:GetAttribute(\"UltimateLinkedCount\") or 0)<=2,\"FIELD_ULTIMATE_LINK_LIMIT\")\nreturn \"FIELD_ULTIMATE_CLICK_PASS rank=\"..tostring(u:GetAttribute(\"UltimateRank\"))"
+    "code": "local u=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldAttack\",true))\nassert((u:GetAttribute(\"UltimateActivated\") or 0)>workspace:GetAttribute(\"QAUltimateBefore\"),\"FIELD_ULTIMATE_CLICK_NO_CAST\")\nassert((u:GetAttribute(\"UltimateGauge\") or 100)<100,\"FIELD_ULTIMATE_GAUGE_NOT_SPENT\")\nassert((u:GetAttribute(\"UltimateLinkedCount\") or 0)<=2,\"FIELD_ULTIMATE_LINK_LIMIT\")\nreturn \"FIELD_ULTIMATE_CLICK_PASS rank=\"..tostring(u:GetAttribute(\"UltimateRank\"))"
   },
   {
     "type": "capture",
