@@ -175,6 +175,37 @@ export function parseReport(report, root = process.cwd()) {
     s.stepFailures.push(sf);
   }
   s.stepFailure = s.stepFailures[0] || null;
+  // [지시서 증거] 동일 회차·스크립트가 검증된 검사 결과만 작업에 연결한다.
+  // 문서 불일치/미실행은 구현 실패로 추정하지 않는다.
+  s.directiveChecks = [];
+  const coverage = evidence?.directiveCoverage;
+  if (exactScript && coverage?.exactScript === true && coverage.sourceRevision === report.sourceRevision &&
+      /^[a-f0-9]{40}$/.test(String(report.sourceRevision || '')) &&
+      /^[1-9]\d{4,14}$/.test(String(evidence.runId || '')) &&
+      /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(script)) {
+    const seen = new Set();
+    for (const row of (Array.isArray(coverage.requirements) ? coverage.requirements : []).slice(0,200)) {
+      const document = String(row?.document || ''), marker = String(row?.marker || '');
+      if (!/^roblox-games\/mare-essentia\/docs\/[A-Za-z0-9_./-]+\.md$/.test(document) ||
+          document.includes('..') || !/^[A-Z][A-Z0-9_]{3,100}$/.test(marker) ||
+          !['CHECK_OBSERVED','CHECK_FAILED','CHECK_NOT_RUN','CHECK_MISSING','EVIDENCE_MISSING','DOCUMENT_CHANGED_REVIEW_REQUIRED','DOCUMENT_UNVERIFIED'].includes(row.status)) continue;
+      const key = document + ':' + marker;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const steps = (Array.isArray(row.steps) ? row.steps : []).filter(x=>Number.isInteger(x?.step)&&x.step>=0);
+      const failedSteps = steps.filter(x=>x.status==='FAIL').map(x=>x.step);
+      const matched = s.stepFailures.filter(sf=>failedSteps.includes(sf.step)&&sf.sourceFile&&['error','ui'].includes(sf.kind));
+      const requirement = String(row.requirement || '').slice(0,180);
+      const item = {document,marker,requirement,status:row.status,steps:steps.map(x=>x.step),
+        matchedMarkers:matched.map(sf=>sf.marker),retestScript:{path:script,sha256:evidence.scriptSha256,runId:String(evidence.runId)}};
+      s.directiveChecks.push(item);
+      if (row.status==='CHECK_FAILED') for(const sf of matched) {
+        sf.directiveRequirements ||= [];
+        sf.directiveRequirements.push({document,marker,requirement});
+      }
+    }
+  }
+
   // [실물 Studio] HEALTH_* 로그가 없는 241단계 점검도 콘솔 오류를 작업으로 인식한다.
   const capturedConsole = Array.isArray(report.consoleCapture?.errors)
     ? report.consoleCapture.errors.filter(e => e?.type === 'studio-console-error' && String(e.signature || '').trim())
@@ -222,8 +253,10 @@ export function findingsFrom(game, s) {
   for (const sf of repairable) {
     f.push({ id: 'studio-step-' + sf.marker.toLowerCase().replace(/_/g, '-'), kind: sf.kind, task: 'health',
       sourceFile: sf.sourceFile, sourceLine: sf.sourceLine, category: sf.category, retestScript:sf.retestScript || null,
+      directiveRequirements:sf.directiveRequirements || [],
       text: 'Studio 검사 '+sf.step+'단계 실패 '+sf.marker+(sf.value?':'+sf.value:'')+' ('+sf.category+'). '+
         '검사 단언: '+sf.qaAssert+'. 단언 직전 호출한 게임 함수: '+sf.sourceFunction+' ('+sf.sourceFile+':'+sf.sourceLine+'). '+
+        (sf.directiveRequirements || []).map(row=>'정본 지시서: '+row.document+' / '+row.requirement+'. ').join('') +
         '게임 함수의 실제 동작이 틀린 경우에만 고친다. 검사 측정 시점·위상 문제로 보이면 수정하지 않는다(cannot fix).' });
   }
   // 책임 코드 미확인, 자산, 실행 오류는 코드 자동수리 대상이 아니다.
@@ -234,6 +267,13 @@ export function findingsFrom(game, s) {
   if (!failures.length && !s.ok && !s.aborted && s.studioErrors.length && s.captured > 0)
     f.push({ id: 'studio-qa-incomplete', kind: 'infra', task: 'health',
       text: 'Studio 원본 보고서에 정상 판정 없음: ' + s.studioErrors[0] });
+  // [미검증 지시서] 기존 원장에 증거 누락을 남긴다. 책임 코드가 없는 항목은 두뇌의 코드 수리 대상으로 보내지 않는다.
+  for(const row of s.directiveChecks || []){
+    if(row.status==='CHECK_OBSERVED'||(row.status==='CHECK_FAILED'&&row.matchedMarkers.length))continue;
+    const id='directive-gap-'+row.marker.toLowerCase().replace(/_/g,'-');
+    f.push({id,kind:'infra',task:'health',directiveMarker:row.marker,directiveDocument:row.document,
+      retestScript:row.retestScript,text:'지시서 '+row.document+' / '+row.requirement+' : '+row.status+' (검사 증거 보강 필요)'});
+  }
   if (s.cardErr > 0) f.push({ id: 'card-console-errors', kind: 'error', task: 'cards', text: `카드 화면 점검 중 콘솔 오류 ${s.cardErr}건` });
   if (s.cardIssues.length) f.push({ id: 'card-ui-issues', kind: 'ui', task: 'cards', text: '카드 화면 글자 잘림/겹침: ' + s.cardIssues.slice(0, 3).join(' | ') });
   if (s.assetFail > 0) f.push({ id: 'asset-fail', kind: 'asset_link', task: 'health', text: `화면 이미지 ${s.assetFail}/${s.assetTotal} 불러오기 실패. ID: ${s.failedIds.slice(0, 8).join(',')}`, ids: s.failedIds });
@@ -381,7 +421,10 @@ export function learn({ ledger, reports, signals, now = Date.now() }) {
           'sky-missing': s.light?.atmos === true && s.light?.sky === true,
           'sparse-world': s.parts !== null && s.parts >= 300
         }[o.id] === true;
-        if (verified) o.resolvedAt = now;
+        const directiveVerified = o.directiveMarker && o.directiveDocument && (s.directiveChecks || []).some(row =>
+          row.marker === o.directiveMarker && row.document === o.directiveDocument && row.status === 'CHECK_OBSERVED' &&
+          row.retestScript.path === o.retestScript?.path && row.retestScript.sha256 === o.retestScript?.sha256);
+        if (verified || directiveVerified) o.resolvedAt = now;
       }
     }
     if (pending) {
