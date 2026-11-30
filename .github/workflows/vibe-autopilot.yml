@@ -6,6 +6,11 @@
 name: Vibe Autopilot
 run-name: Vibe Autopilot · ${{ github.run_number }}
 on:
+  # [게임 변경] 기존 자동 판단기에서 정확한 main 전후 소스로 검사 동기화 후보를 요청한다.
+  push:
+    branches: [main]
+    paths:
+      - 'roblox-games/mare-essentia/src/**'
   schedule:
     - cron: '8-58/10 * * * *'
   # [예약 누락 복구] 기존 Studio 결과와 독립 System AI 이벤트를 사용한다.
@@ -21,10 +26,35 @@ concurrency:
   group: vibe-autopilot
   cancel-in-progress: false
 jobs:
+  # 기존 공식 Studio 대기열에만 전달한다. 일반 개발·게시 검사를 대신하지 않는다.
+  sync:
+    if: github.repository == 'hans1177/jaewoon-games' && vars.VIBE_AUTOPILOT != 'off' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 100
+          sparse-checkout: tools/devloop
+          lfs: false
+      - name: Request source-bound Studio selector synchronization
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_BASE: ${{ github.event.before }}
+          SYNC_HEAD: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SYNC_BASE" =~ ^[a-f0-9]{40}$ && "$SYNC_HEAD" =~ ^[a-f0-9]{40}$ ]]
+          git merge-base --is-ancestor "$SYNC_BASE" "$SYNC_HEAD"
+          git config user.name vibe-autopilot
+          git config user.email vibe-autopilot@users.noreply.github.com
+          python3 tools/devloop/studio_queue.py --ref "$SYNC_HEAD" --base "$SYNC_BASE" --auto --dispatch-only
   decide:
     if: >-
       github.repository == 'hans1177/jaewoon-games' &&
       vars.VIBE_AUTOPILOT != 'off' &&
+      github.event_name != 'push' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.path == '.github/workflows/devloop-studio.yml' &&
         github.event.action == 'completed') ||

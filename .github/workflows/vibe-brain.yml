@@ -27,6 +27,40 @@ concurrency:
   group: vibe-brain
   cancel-in-progress: false
 jobs:
+  # [후보 실증] 기존 Studio 완료 이벤트의 정확한 회차만 읽는다. 후보 브랜치 코드는 실행하지 않는다.
+  sync:
+    if: >-
+      github.repository == 'hans1177/jaewoon-games' &&
+      vars.VIBE_BRAIN != 'off' &&
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.path == '.github/workflows/devloop-studio.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'studio-run/') &&
+      (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 100
+          sparse-checkout: tools/devloop
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify completed Studio synchronization and retain only proven QA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_HEAD: ${{ github.event.workflow_run.head_sha }}
+          SYNC_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          [[ "$SYNC_HEAD" =~ ^[a-f0-9]{40}$ && "$SYNC_RUN" =~ ^[1-9][0-9]{4,14}$ ]]
+          git config user.name vibe-brain
+          git config user.email vibe-brain@users.noreply.github.com
+          python3 -m pip install pillow
+          python3 tools/devloop/studio_queue.py --ref "$SYNC_HEAD" --finalize-run "$SYNC_RUN"
   think:
     if: >-
       github.repository == 'hans1177/jaewoon-games' &&
