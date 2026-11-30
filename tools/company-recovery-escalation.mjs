@@ -190,8 +190,11 @@ export function escalateDeploymentFailure({event={},jobsInput={},gameQueueInput=
   // 검증된 워크플로 경로·저장소·실행명·SHA가 모두 일치할 때만 canonical Studio로 분류한다.
   const runName=clean(run?.name);
   const studioLabel=/^Devloop Studio Capture · ([a-z0-9][a-z0-9-]*) · ([a-f0-9]{40})$/.exec(runName);
-  const canonicalName=studioLabel&&studioLabel[2]===clean(run?.head_sha).toLowerCase()
-    &&clean(run?.display_title)===runName?'Devloop Studio Capture':runName;
+  const motionLabel=/^Devloop Studio Capture · common-motion · ([A-Z][A-Z0-9_]{0,63})$/.exec(runName);
+  const motionAtom=motionLabel&&clean(run?.display_title)===runName&&clean(run?.head_branch)==='main'
+    &&(clean(run?.event)==='workflow_dispatch'||(clean(run?.event)==='push'&&motionLabel[1]==='WALK'))?motionLabel[1]:'';
+  const canonicalName=motionAtom||(studioLabel&&studioLabel[2]===clean(run?.head_sha).toLowerCase()
+    &&clean(run?.display_title)===runName)?'Devloop Studio Capture':runName;
   const definition=DEPLOYMENT_WORKFLOWS.get(canonicalName);
   const repository=clean(run?.head_repository?.full_name||event?.repository?.full_name);
   const runId=Number(run?.id),attempt=Math.max(1,Math.floor(Number(run?.run_attempt)||1));
@@ -220,15 +223,16 @@ export function escalateDeploymentFailure({event={},jobsInput={},gameQueueInput=
     .filter(step=>clean(step?.conclusion)==='failure')
     .map(step=>({job:clean(job.name),step:clean(step.name)})))[0]
     ||(failedJobs.length?{job:clean(failedJobs[0].name),step:clean(failedJobs[0].name)}:{job:'UNKNOWN',step:'UNKNOWN'});
+  if(motionAtom&&!failedJobs.length)return{queue,added:[],reactivated:[],ignored:'STUDIO_MOTION_FAILED_JOB_UNVERIFIED'};
   const stepKey=deploymentStepKey(failedStep.step);
   // Only strict machine markers extracted from the exact failed GitHub job may identify
   // a Unity compile/QA failure. The generic "repair requirement" step is ambiguous:
   // it can also be caused by a Cloudflare/PR publication failure.
   const markers=uniq(jobsInput.failureMarkers).filter(value=>
     /^UNITY_WEB_REPAIR_FAILURE_(?:STAGE|SIGNATURE)=[A-Za-z0-9_.:/-]{1,160}$/.test(value));
-  const exactStage=studio?studioStage:platform==='UNITY_WEB'
+  const exactStage=motionAtom?(stepKey==='LAUNCH_STUDIO_RUN_SCRIPT_CAPTURE_FRAMES'?'STUDIO_EXECUTION':''):studio?studioStage:platform==='UNITY_WEB'
     ?clean(markers.find(value=>value.startsWith('UNITY_WEB_REPAIR_FAILURE_STAGE='))?.slice('UNITY_WEB_REPAIR_FAILURE_STAGE='.length)):'';
-  const exactSignature=studio?studioSignature:platform==='UNITY_WEB'
+  const exactSignature=motionAtom?(stepKey==='LAUNCH_STUDIO_RUN_SCRIPT_CAPTURE_FRAMES'?'STUDIO_MOTION_CONVERSION_FAILED':''):studio?studioSignature:platform==='UNITY_WEB'
     ?clean(markers.find(value=>value.startsWith('UNITY_WEB_REPAIR_FAILURE_SIGNATURE='))?.slice('UNITY_WEB_REPAIR_FAILURE_SIGNATURE='.length)):'';
   const stage=exactStage||'DEPLOYMENT_'+platform+'_'+stepKey;
   const diagnostics=jobsInput.failureDiagnostics&&typeof jobsInput.failureDiagnostics==='object'?jobsInput.failureDiagnostics:{};
@@ -241,7 +245,7 @@ export function escalateDeploymentFailure({event={},jobsInput={},gameQueueInput=
   const matching=known.filter(id=>new RegExp('(^|[^a-z0-9_-])'+id+'(?=$|[^a-z0-9_-])','i').test(title));
   // [Studio 게임 식별] 신뢰할 수 있는 워크플로 제목과 실행 ID가 일치해야 한다.
   const studioGame=studioValue('GAME_ID');
-  const gameId=studio
+  const gameId=motionAtom?'':studio
     ? (known.includes(studioGame)&&matching.length===1&&matching[0]===studioGame?studioGame:'')
     :clean(run?.name)==='Magic Forest Static Play'&&known.includes('fantasy-survival')
     ?'fantasy-survival':matching.length===1?matching[0]:'';
@@ -287,7 +291,7 @@ export function escalateDeploymentFailure({event={},jobsInput={},gameQueueInput=
   const sourceRepair=(sourceFailure&&codeFiles.length>0&&releaseEligible)||studioAssetRepair;
   const owner=sourceRepair?'VIBE2_VIBE3':'SYSTEM_AI';
   const runMarker='deployment-failure-run:'+runId+':'+attempt;
-  const sourceKey='deployment:'+workflowFile+':'+sha+':'+(gameId||'unresolved-run-'+runId);
+  const sourceKey='deployment:'+workflowFile+':'+sha+':'+(motionAtom?'common-motion-'+motionAtom:gameId||'unresolved-run-'+runId);
   let sourceTaskId=sourceKey;
   const previous=queue.tasks.find(item=>item.sourceQueue==='deployment'&&item.sourceTaskId===sourceKey
     &&item.failureStage===stage&&item.failureSignature===signature);
@@ -300,11 +304,11 @@ export function escalateDeploymentFailure({event={},jobsInput={},gameQueueInput=
   const responsibleFiles=studioAssetRepair?[]:sourceRepair?codeFiles:[workflowFile];
   const result=enqueueRecovery(queue,{
     sourceQueue:'deployment',sourceTaskId,gameId:gameId||null,relatedTaskIds:studioAssetRepair?[clean(studioAssetTask.id)]:sourceRepair&&linkedTask?[clean(linkedTask.id)]:[],
-    responsibleFiles,contextFiles:uniq([workflowFile,...(gameId?[(platform==='UNITY_WEB'?'unity':platform.toLowerCase())+'-games/'+gameId]:[])]),
+    responsibleFiles,contextFiles:uniq([workflowFile,...(motionAtom?['assets/roblox/common-motion-v1/RobloxCommonMotion.luau','assets/roblox/common-motion-v1/catalog.json','tools/company-development-roblox-studio-local-play.mjs']:[]),...(gameId?[(platform==='UNITY_WEB'?'unity':platform.toLowerCase())+'-games/'+gameId]:[])]),
     priority:'critical',failureStage:stage,failureSignature:signature,checkpoint:sha,
     blastRadius:sourceRepair?'game:'+gameId:'deployment-workflow:'+workflowFile,
     recoveryOwner:owner,
-    goal:(studioAssetRepair?'Inspect the actual archived Studio screenshots and model/feature checklist for run '+runId+', verify the failing asset responsibility within the existing assigned game task before changing it, then rerun the identical Studio scenario. ': '')
+    goal:motionAtom?'Inspect the exact failed official Studio common-motion conversion '+motionAtom+' at source revision '+sha+' and run '+runId+'. Diagnose the existing capture workflow only; shared motion source is read-only context. If source repair is required, hand off the verified cause to the existing authorized asset development owner without granting source write authority here. Revalidate the identical motion atom after the verified repair, preserve hashes and N drive evidence, and never treat conversion as gameplay or release proof. Do not retry unchanged failing code.':(studioAssetRepair?'Inspect the actual archived Studio screenshots and model/feature checklist for run '+runId+', verify the failing asset responsibility within the existing assigned game task before changing it, then rerun the identical Studio scenario. ': '')
       +(studio&&!sourceRepair?(studioSignature==='STUDIO_RUNNER_DISK_EXHAUSTED'
         ?'The verified Studio checkout failed because the authenticated runner E drive has no writable space. Reclaim only known disposable old runner artifacts; preserve runner registration, existing git checkout, current work, game code and saves. Require at least 2 GB free on E before retrying checkout. Never retry the unchanged no-space checkout or mutate game source. '
         :'Studio runtime source is unresolved. Inspect the exact official Studio run and archived evidence first. The assigned workflow file is for diagnostic and capture-reliability repair only; do not treat unknown game source as an infrastructure defect, invent source files, or change gameplay to hide the failure. Preserve unresolved evidence for canonical Vibe game-source intake. '):'')+
@@ -319,6 +323,7 @@ export function escalateDeploymentFailure({event={},jobsInput={},gameQueueInput=
     recurrenceCount:Math.max(1,Number(previous?.recurrenceCount||0)+1),
     evidence:uniq([runMarker,'deployment-workflow:'+workflowFile,'deployment-platform:'+platform,
       'deployment-game:'+(gameId||'UNRESOLVED'),'deployment-head-sha:'+sha,
+      ...(motionAtom?['studio-motion-atom:'+motionAtom,'studio-motion-run:'+runId]:[]),
       ...(studio&&gameId?['studio-qa-run:'+runId,
         'studio-qa-checks:https://github.com/hans1177/jaewoon-games/blob/'+gameId+'-studio-frames/runs/'+runId+'/checks.json',
         'studio-qa-screenshots:https://github.com/hans1177/jaewoon-games/tree/'+gameId+'-studio-frames/runs/'+runId]:[]),
