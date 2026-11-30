@@ -3453,10 +3453,10 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   const typeBaseSlug=typeName.replace(/[^a-z0-9._-]+/g,'-')||'asset';
   // 선택한 원본과 역할을 기존 출력 경로의 식별자에 묶어 다른 충원 결과를 덮지 않는다.
   const typeSlug=librarySource?.automaticGapRole
-    ?typeBaseSlug+'-'+librarySource.automaticGapRole.replace(/_/g,'-')+'-'+librarySource.sourceSha256.slice(0,16)
+    ?typeBaseSlug+(librarySource.automaticGapFamily==='BUILDING'?'-building':'')+'-'+librarySource.automaticGapRole.replace(/_/g,'-')+'-'+librarySource.sourceSha256.slice(0,16)
     :typeBaseSlug;
   const outputRoot=`assets/generated/${targetName}/${gameSlug}/${typeSlug}`;
-  const family=nativeDccFamilyForTypes([typeName]);
+  const family=librarySource?.automaticGapFamily==='BUILDING'?'BUILDING':nativeDccFamilyForTypes([typeName]);
   const concept=inferRequestedConcept(task,clean(task.goal||task.request));
   const expression=resolveInternalAssetStyleExpressionProfile({
     styleFamily:concept.styles?.[0]?.family,styles:concept.styles,artTone:concept.artTone,
@@ -3734,7 +3734,7 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
       if(row?.action!=='ACQUIRE_ADAPT'||row.reason!=='CURRENT_GAME_MISSING_ROLE_CC0_SOURCE'
         ||row.automaticSourceSelectionAuthorized!==true||row.similarCC0VisualProxy===true
         ||!e||e.visualProxy===true||e.sourceType!=='SHARED_ORIGINAL_ARCHIVE'
-        ||!['PROP','WEAPON','ENVIRONMENT'].includes(family)||!role||! /^[a-z0-9_]{1,64}$/.test(role)
+        ||!['PROP','WEAPON','ENVIRONMENT','BUILDING'].includes(family)||!role||! /^[a-z0-9_]{1,64}$/.test(role)
         ||!row.roleEvidence?.matchedRoles?.includes(role))continue;
       // 기존 내부 원본이 정확히 선정되어 있으면 우선순위를 바꾸지 않는다.
       if(librarySourceByFamily.has(family)||ambiguousLibraryFamilies.has(family))continue;
@@ -3774,14 +3774,21 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
         if(!sourceReady)continue;
         const list=acquiredGapSources.get(family)||[];
         if(!list.some(source=>source.automaticGapRole===role))list.push(freeze({sourceAssetId:parent,sourceModel:model,
-          sourceLicense:'cc0-1.0',sourceCredit:clean(e.sourceUrl),sourceSha256:hash,automaticGapRole:role}));
+          sourceLicense:'cc0-1.0',sourceCredit:clean(e.sourceUrl),sourceSha256:hash,automaticGapRole:role,
+          ...(family==='BUILDING'?{automaticGapFamily:family}:{})}));
         acquiredGapSources.set(family,list);
       }catch{} // 기존 취득·검증 경로를 유지하며, 누락을 제작 성공으로 처리하지 않는다.
     }
   }
+  // [건물 실물 충원] 정확한 건물 원본은 기존 환경 메시 제작기의 입력으로 사용한다.
+  // 환경과 배경이 함께 요청되어도 동일 건물을 한 번만 제작하며 계열·역할은 보존한다.
+  const buildingDerivationType=acquiredGapSources.has('BUILDING')
+    ?['environment','background'].find(type=>decisions.some(row=>row.required!==false&&clean(row.type).toLowerCase()===type))
+    :undefined;
   const libraryDerivationTypes=decisions.filter(row=>
     ['background','environment','item','weapon','prop'].includes(clean(row.type).toLowerCase())
-    &&(librarySourceByFamily.has(nativeDccFamilyForTypes([row.type]))||acquiredGapSources.has(nativeDccFamilyForTypes([row.type])))
+    &&(librarySourceByFamily.has(nativeDccFamilyForTypes([row.type]))||acquiredGapSources.has(nativeDccFamilyForTypes([row.type]))
+      ||buildingDerivationType===clean(row.type).toLowerCase())
   ).map(row=>clean(row.type).toLowerCase());
   const requestedDccScope=explicitRecipeHasUntyped
     ?dccCapableTypes
@@ -3825,11 +3832,15 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
     .filter((row,index,rows)=>rows.findIndex(other=>other.id===row.id)===index);
   const concreteCovers=type=>concreteRecipes.some(row=>!row.types.length||row.types.includes(type));
   const normalizedGeneric=uniqueDccTypes
-    .filter(type=>!explicitRecipeTypes.includes(type)&&!concreteCovers(type))
+    .filter(type=>!explicitRecipeTypes.includes(type)&&(!concreteCovers(type)||type===buildingDerivationType))
     .flatMap(type=>{
       const family=nativeDccFamilyForTypes([type]);
-      const sources=acquiredGapSources.get(family)||[librarySourceByFamily.get(family)||null];
-      return sources.map(librarySource=>genericNativeDccRecipeForType({target:targetName,task,type,librarySource,verifiedPartById}));
+      const buildingSources=type===buildingDerivationType?acquiredGapSources.get('BUILDING')||[]:[];
+      const regularSources=acquiredGapSources.get(family)||(librarySourceByFamily.has(family)?[librarySourceByFamily.get(family)]:[]);
+      // 별도 건물 역할이 있으면 관계없는 기본 환경 후보를 임의 생성하지 않는다.
+      const sources=concreteCovers(type)?buildingSources
+        :[...regularSources,...buildingSources];
+      return (sources.length?sources:[null]).map(librarySource=>genericNativeDccRecipeForType({target:targetName,task,type,librarySource,verifiedPartById}));
     })
     .filter(Boolean)
     .map(recipe=>normalizeNativeDccAuthoringRecipe(recipe,{},target,uniqueDccTypes))

@@ -808,6 +808,29 @@ test('downloaded exact CC0 role gaps enter existing model-free Blender recipes i
   fs.writeFileSync(original,'corrupt');
   assert.equal(plan([pending]).dcc.executionRecipes.length,0);
   assert.equal(plan([chair]).dcc.executionRecipes.length,0);
+  // 건물은 환경용 실물 제작기로 연결하되 환경/배경과 중복 제작하지 않는다.
+  const house={...makeSource('house',3),family:'BUILDING'};
+  const tree={...makeSource('tree',4),family:'ENVIRONMENT'};
+  const envDecisions=['background','environment'].map(type=>({type,required:true,directAuthoring:['blender-python-original-mesh-rig-and-glb']}));
+  const envPlan=(rows,target='roblox',overrides={})=>buildNativeAuthoringExecution({target,
+    task:{gameId:'g',goal:'environment and building',...overrides},decisions:envDecisions,repoRoot:root,
+    assetSupplySummary:{gameId:'g',nextActions:rows}});
+  const buildingRecipes=envPlan([house,house]).dcc.executionRecipes.filter(row=>row.family==='BUILDING');
+  assert.equal(buildingRecipes.length,1);
+  assert.equal(buildingRecipes[0].role,'HOUSE');
+  assert.deepEqual(buildingRecipes[0].types,['environment']);
+  assert.equal(buildingRecipes[0].sourceModel,house.externalAcquisition.localSourcePath);
+  assert.equal(buildingRecipes[0].librarySourceSha256,house.externalAcquisition.sourceHash);
+  assert.ok(buildingRecipes[0].outputs.every(file=>file.includes('environment-building-house-')));
+  const combined=envPlan([house,tree]).dcc.executionRecipes;
+  assert.equal(combined.filter(row=>row.family==='BUILDING').length,1);
+  assert.ok(combined.some(row=>row.family==='ENVIRONMENT'&&row.role==='TREE'));
+  assert.equal(new Set(combined.map(row=>row.outputs[0])).size,combined.length);
+  assert.equal(envPlan([house],'unity').dcc.executionRecipes.filter(row=>row.family==='BUILDING').length,0);
+  assert.equal(envPlan([house],'roblox',{imageToAsset:true}).dcc.executionRecipes.filter(row=>row.family==='BUILDING').length,0);
+  assert.equal(envPlan([{...house,similarCC0VisualProxy:true}]).dcc.executionRecipes.filter(row=>row.family==='BUILDING').length,0);
+  assert.equal(envPlan([{...house,externalAcquisition:{...house.externalAcquisition,license:'CC-BY-NC'}}]).dcc.executionRecipes.filter(row=>row.family==='BUILDING').length,0);
+  assert.equal(plan([house]).dcc.executionRecipes.filter(row=>row.family==='BUILDING').length,0);
   assert.equal(result.completion.promotionRequiresRuntimeVerifiedConsumer,true);
 });
 
