@@ -16,7 +16,7 @@
   },
   "outline:soft": {
    "n": 1995,
-   "gainSum": 14354.6,
+   "gainSum": 14353.2,
    "keep": 896,
    "improved": 787,
    "broken": 0,
@@ -60,18 +60,18 @@
    "qualityGainSum": 530.8
   },
   "saturate_contrast:soft": {
-   "n": 125,
+   "n": 126,
    "gainSum": 145,
    "keep": 55,
    "improved": 25,
    "broken": 0,
    "fail": {
     "REGRESSED": 10,
-    "TOO_SIMILAR": 57,
+    "TOO_SIMILAR": 58,
     "DARKENED": 2,
     "DETAIL_LOST": 1
    },
-   "qualityTrials": 89,
+   "qualityTrials": 90,
    "qualityGainSum": 49
   },
   "bevel:soft": {
@@ -120,17 +120,17 @@
    "qualityGainSum": -12.8
   },
   "bevel:strong": {
-   "n": 133,
+   "n": 132,
    "gainSum": -46.8,
    "keep": 48,
    "improved": 21,
    "broken": 0,
    "fail": {
-    "TOO_SIMILAR": 50,
+    "TOO_SIMILAR": 49,
     "DARKENED": 5,
     "REGRESSED": 30
    },
-   "qualityTrials": 91,
+   "qualityTrials": 90,
    "qualityGainSum": -62.8
   },
   "hue_shift:strong": {
@@ -163,17 +163,17 @@
    "qualityGainSum": 1527
   },
   "saturate_contrast:strong": {
-   "n": 138,
+   "n": 139,
    "gainSum": -399.6,
    "keep": 56,
    "improved": 43,
    "broken": 0,
    "fail": {
-    "TOO_SIMILAR": 35,
+    "TOO_SIMILAR": 36,
     "REGRESSED": 39,
     "DARKENED": 8
    },
-   "qualityTrials": 99,
+   "qualityTrials": 100,
    "qualityGainSum": -324.6
   },
   "noise_displace:strong": {
@@ -267,13 +267,13 @@
    "qualityGainSum": 114.2
   },
   "kitbash:strong": {
-   "n": 26,
-   "gainSum": 84.2,
-   "keep": 26,
-   "improved": 26,
+   "n": 24,
+   "gainSum": 77.8,
+   "keep": 24,
+   "improved": 24,
    "broken": 0,
-   "qualityTrials": 25,
-   "qualityGainSum": 78.8
+   "qualityTrials": 23,
+   "qualityGainSum": 72.4
   },
   "kitbash:soft": {
    "n": 8,
