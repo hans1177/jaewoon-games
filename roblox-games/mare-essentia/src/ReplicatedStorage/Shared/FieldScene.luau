@@ -3662,9 +3662,14 @@ function FieldScene.start(opts)
 	end
 
 	-- [탐험 파티 HUD] 기존 선장실 초상 시트 좌표를 그대로 표시하고 체력·기력·마력을 한 카드에 모은다.
+	local heroViewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
+	local heroPortraitCompact = heroViewport.X < 610 or heroViewport.Y < 450
+	local heroPortraitSize = if heroPortraitCompact then Vector2.new(58, 76) else Vector2.new(78, 102)
+	local heroTextX = heroPortraitSize.X + 10
+	local heroTextWidth = (if heroPortraitCompact then 216 else 258) - heroTextX - 8
 	local heroPanel = Instance.new("Frame")
 	heroPanel.Name = "FieldHeroStatus"
-	heroPanel.Size = UDim2.fromOffset(202, 82)
+	heroPanel.Size = UDim2.fromOffset(if heroPortraitCompact then 216 else 258, if heroPortraitCompact then 82 else 110)
 	heroPanel.Position = UDim2.fromOffset(12, 74)
 	heroPanel.BackgroundColor3 = Color3.fromRGB(23, 32, 47)
 	heroPanel.BackgroundTransparency = 0.12
@@ -3681,8 +3686,8 @@ function FieldScene.start(opts)
 	end
 	local heroFace = Instance.new("ImageLabel")
 	heroFace.Name = "FieldHeroPortrait"
-	heroFace.Size = UDim2.fromOffset(44, 56)
-	heroFace.Position = UDim2.fromOffset(7, 10)
+	heroFace.Size = UDim2.fromOffset(heroPortraitSize.X, heroPortraitSize.Y)
+	heroFace.Position = UDim2.fromOffset(5, math.floor((heroPanel.Size.Y.Offset - heroPortraitSize.Y) / 2))
 	heroFace.BackgroundColor3 = Color3.fromRGB(56, 66, 75)
 	heroFace.BorderSizePixel = 0
 	heroFace.ScaleType = Enum.ScaleType.Crop
@@ -3699,24 +3704,24 @@ function FieldScene.start(opts)
 	end
 	local heroName = label(heroPanel, tostring(opts.heroName or player.DisplayName), 14)
 	heroName.Name = "FieldHeroName"
-	heroName.Size = UDim2.fromOffset(136, 20)
-	heroName.Position = UDim2.fromOffset(58, 5)
+	heroName.Size = UDim2.fromOffset(heroTextWidth, 20)
+	heroName.Position = UDim2.fromOffset(heroTextX, if heroPortraitCompact then 5 else 7)
 	heroName.TextXAlignment = Enum.TextXAlignment.Left
 	heroName.TextTruncate = Enum.TextTruncate.AtEnd
 	hpBack.Parent = heroPanel
 	hpBack.AnchorPoint = Vector2.zero
-	hpBack.Position = UDim2.fromOffset(58, 29)
-	hpBack.Size = UDim2.fromOffset(133, 11)
+	hpBack.Position = UDim2.fromOffset(heroTextX, if heroPortraitCompact then 29 else 36)
+	hpBack.Size = UDim2.fromOffset(heroTextWidth, if heroPortraitCompact then 11 else 12)
 	local healthNumber = label(heroPanel, "", 11, Color3.fromRGB(233, 255, 234))
 	healthNumber.Name = "FieldHeroHealthText"
-	healthNumber.Position = UDim2.fromOffset(58, 29)
-	healthNumber.Size = UDim2.fromOffset(133, 11)
+	healthNumber.Position = hpBack.Position
+	healthNumber.Size = hpBack.Size
 	healthNumber.ZIndex = 6
 	-- [상태이상 HUD] 초상화 아래에 간결하게 표시해 기존 기력·마력 진행선과 겹치지 않는다.
 	local debuffLabel = label(heroPanel, "", 10, Color3.fromRGB(151, 210, 249))
 	debuffLabel.Name = "FieldHeroDebuff"
-	debuffLabel.Position = UDim2.fromOffset(5, 67)
-	debuffLabel.Size = UDim2.fromOffset(52, 13)
+	debuffLabel.Position = UDim2.fromOffset(heroTextX, if heroPortraitCompact then 44 else 54)
+	debuffLabel.Size = UDim2.fromOffset(heroTextWidth, 13)
 	debuffLabel.TextScaled = true
 	debuffLabel.ZIndex = 7
 	local magicUser = opts.heroUsesMana == true
@@ -3724,8 +3729,8 @@ function FieldScene.start(opts)
 	if magicUser then
 		local magicBack = Instance.new("Frame")
 		magicBack.Name = "FieldHeroMana"
-		magicBack.Size = UDim2.fromOffset(133, 7)
-		magicBack.Position = UDim2.fromOffset(58, 66)
+		magicBack.Size = UDim2.fromOffset(heroTextWidth, 7)
+		magicBack.Position = UDim2.fromOffset(heroTextX, if heroPortraitCompact then 65 else 82)
 		magicBack.BackgroundColor3 = Color3.fromRGB(34, 40, 65)
 		magicBack.BorderSizePixel = 0
 		magicBack.Parent = heroPanel
@@ -3736,8 +3741,8 @@ function FieldScene.start(opts)
 		magicFill.BorderSizePixel = 0
 		magicFill.Parent = magicBack
 		magicAmount = label(heroPanel, "마력 100", 10, Color3.fromRGB(194, 222, 255))
-		magicAmount.Size = UDim2.fromOffset(127, 12)
-		magicAmount.Position = UDim2.fromOffset(58, 68)
+		magicAmount.Size = UDim2.fromOffset(heroTextWidth - 6, 12)
+		magicAmount.Position = UDim2.fromOffset(heroTextX, if heroPortraitCompact then 65 else 82)
 		magicAmount.TextXAlignment = Enum.TextXAlignment.Right
 		magicAmount.ZIndex = 6
 	end
