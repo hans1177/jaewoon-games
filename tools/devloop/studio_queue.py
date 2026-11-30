@@ -105,8 +105,8 @@ def resolve(ref):
     return sh(["git", "rev-parse", "--verify", f"origin/{ref}^{{commit}}"])
 
 
-def batch_commit(base_sha, game, merged, h):
-    """base 커밋 트리 + 묶음 파일 하나 → 새 커밋(작업 폴더·인덱스 안 건드림)."""
+def batch_commit(base_sha, game, merged, h, synced_scripts=None):
+    """대상 커밋 + 검증 묶음 및 동기화 후보만 격리 가지에 기록한다."""
     rel = f"roblox-games/{game}/tools/devloop/studio-scripts/_batch/{h}.json"
     blob = sh(["git", "hash-object", "-w", "--stdin"], inp=json.dumps(merged, ensure_ascii=False, indent=1) + "\n")
     env = dict(os.environ, GIT_INDEX_FILE=os.path.join(ROOT, ".git", f"studio-batch-{h}.idx"))
@@ -117,6 +117,12 @@ def batch_commit(base_sha, game, merged, h):
         return r.stdout.strip()
     g(["git", "read-tree", base_sha])
     g(["git", "update-index", "--add", "--cacheinfo", f"100644,{blob},{rel}"])
+    for script, steps in sorted((synced_scripts or {}).items()):
+        prefix = f"roblox-games/{game}/tools/devloop/studio-scripts/"
+        if not script.startswith(prefix) or "/" in script[len(prefix):] or not script.endswith(".json") or script[len(prefix):].startswith("_"):
+            raise ValueError(f"동기화 대상 경로 오류: {script}")
+        candidate = sh(["git", "hash-object", "-w", "--stdin"], inp=json.dumps(steps, ensure_ascii=False, indent=2) + "\n")
+        g(["git", "update-index", "--cacheinfo", f"100644,{candidate},{script}"])
     tree = g(["git", "write-tree"])
     try:
         os.remove(env["GIT_INDEX_FILE"])
@@ -299,12 +305,13 @@ def main(argv):
         import studio_pick
         # 합쳐진 커밋을 볼 때는 --base <커밋>^ 로 "그 묶음이 바꾼 것"만 고른다(v6, merge_train --studio)
         base = a.get("base") or "origin/main"
-        a["script"] += [p for p in studio_pick.pick(base, resolve(a["ref"]), a["game"]) if p not in a["script"]]
+        a["base"], a["ref"] = studio_pick.revision_pair(base, resolve(a["ref"]))
+        a["script"] += [p for p in studio_pick.pick(a["base"], a["ref"], a["game"]) if p not in a["script"]]
         print("자동 선택:", a["script"])
     if a.get("enqueue"):
         items = inbox_load()
         for sc in a["script"]:
-            items.append({"ref": a["ref"], "script": sc, "pr": a["pr"], "game": a["game"]})
+            items.append({"ref": resolve(a["ref"]), "base": a.get("base"), "script": sc, "pr": a["pr"], "game": a["game"]})
         inbox_save(items)
         print(f"우편함 {len(items)}건")
         return 0
@@ -340,27 +347,49 @@ def drain_once(items):
         inbox_save([])
         groups = {}
         for it in items:
-            groups.setdefault((it["ref"], it["game"]), {"scripts": [], "pr": it.get("pr")})
-            if it["script"] not in groups[(it["ref"], it["game"])]["scripts"]:
-                groups[(it["ref"], it["game"])]["scripts"].append(it["script"])
+            key = (it["ref"], it["game"], it.get("base"))
+            groups.setdefault(key, {"scripts": [], "pr": it.get("pr")})
+            if it["script"] not in groups[key]["scripts"]:
+                groups[key]["scripts"].append(it["script"])
         code = 0
-        for (ref, game), g in groups.items():
+        for (ref, game, base), g in groups.items():
             sub = ["--ref", ref, "--game", game] + sum((["--script", s_] for s_ in g["scripts"]), []) + (["--pr", str(g["pr"])] if g["pr"] else [])
+            if base:
+                sub += ["--base", base]
             print(f"== 묶음 {ref}: {len(g['scripts'])}개")
             code |= main(sub)
         return code
 
 
 def run_batch(a):
-    merged = merge_scripts(a["script"])
-    h = batch_hash(merged)
+    base = resolve(a["ref"]) if a["ref"] else None
+    synced = {}
+    if base:
+        import studio_pick
+        changes = {}
+        if a.get("base"):
+            before, base = studio_pick.revision_pair(a["base"], base)
+            changes = studio_pick.selector_changes(before, base, a["game"])
+        def read(script):
+            steps = studio_pick.read_revision_json(base, script)
+            prefix = f"roblox-games/{a['game']}/tools/devloop/studio-scripts/"
+            if not script.startswith(prefix) or "/" in script[len(prefix):] or script[len(prefix):].startswith("_"):
+                return steps
+            updated, evidence = studio_pick.sync_steps(steps, changes)
+            if evidence:
+                synced[script] = updated
+                print("STUDIO_QA_SELECTOR_SYNC=" + json.dumps({"head": base, "base": before, "script": script, "changes": evidence}, ensure_ascii=False))
+            return updated
+        merged = merge_scripts(a["script"], read=read)
+    else:
+        merged = merge_scripts(a["script"])
+    h = batch_hash({"steps": merged, "scripts": synced} if synced else merged)
     if a.get("plan"):
         print(json.dumps({"hash": h, "steps": len(merged), "captures": [s["name"] for s in merged if s.get("type") == "capture"]}, ensure_ascii=False, indent=1))
         return 0
     if not a["ref"]:
         print("--ref 가 필요해요")
         return 2
-    base = resolve(a["ref"])
     tag = tag_name(base, h)
     out = a["out"] or os.path.join(ROOT, ".studio", tag.replace("/", "_"))
     # 재사용
@@ -369,7 +398,7 @@ def run_batch(a):
             if r.get("conclusion") == "success":
                 print(f"재사용 {tag} 실행 {r['databaseId']} (이미 성공)")
                 return report(r["databaseId"], out, a["pr"], merged, tag)
-    commit, rel = batch_commit(base, a["game"], merged, h)
+    commit, rel = batch_commit(base, a["game"], merged, h, synced)
     if a.get("dry_run"):
         print(f"계획: {tag} → {commit[:12]} 파일 {rel} 단계 {len(merged)}")
         return 0
@@ -399,7 +428,10 @@ def run_batch(a):
             break
     if concl == "success" or concl == "failure":
         code = report(rid, out, a["pr"], merged, tag)
-        return 0 if concl == "success" and code == 0 else 1
+        if concl != "success" or code != 0:
+            print(f"STUDIO_QA_REPAIR_REQUIRED={base}:{rid}: {concl}, report={code}")
+            return 1
+        return 0
     return 1
 
 
