@@ -1034,7 +1034,31 @@ function executeLuauArgs(schema,studioId,code,datamodelType='Client'){
   }
   return fillRequired(args,schema);
 }
-function mouseClickItem(schema,x,y){
+function mouseClickItem(schema,x,y,scrollDelta=0){
+  if(scrollDelta!==0){
+    // [공식 입력] 실제 스키마가 스크롤 동작과 방향을 선언할 때만 사용한다.
+    const props=schemaProps(schema),item={};
+    const isScroll=v=>/^(scroll|mousewheel|mousescroll|mousewheelscroll|scrollwheel)$/i.test(String(v).replace(/[_ -]/g,''));
+    const actionKey=Object.keys(props).find(k=>/^(action|type|event|operation)$/i.test(k)&&Array.isArray(props[k]?.enum)&&props[k].enum.some(isScroll));
+    if(!actionKey)throw new Error('STUDIO_MCP_MOUSE_SCROLL_ACTION_UNSUPPORTED');
+    item[actionKey]=props[actionKey].enum.find(isScroll);
+    let hasDirection=false,hasX=false,hasY=false;
+    for(const [name,def] of Object.entries(props)){
+      if(/^(x|screen.?x|position.?x)$/i.test(name)){item[name]=Math.round(x);hasX=true;continue;}
+      if(/^(y|screen.?y|position.?y)$/i.test(name)){item[name]=Math.round(y);hasY=true;continue;}
+      if(/position|coordinates|screen.?point/i.test(name)&&def.type==='object'){item[name]={x:Math.round(x),y:Math.round(y)};hasX=true;hasY=true;continue;}
+      if(/^(scroll.?direction|direction)$/i.test(name)&&Array.isArray(def.enum)){
+        const dir=def.enum.find(v=>String(v).toLowerCase()===(scrollDelta>0?'up':'down'));
+        if(dir!==undefined){item[name]=dir;hasDirection=true;}continue;
+      }
+      if(/^(scroll.?delta|wheel.?delta|delta.?y|scroll.?y|delta)$/i.test(name)&&['number','integer'].includes(def.type)){
+        item[name]=scrollDelta;hasDirection=true;continue;
+      }
+    }
+    if(!hasDirection||!hasX||!hasY)throw new Error('STUDIO_MCP_MOUSE_SCROLL_SCHEMA_UNSUPPORTED');
+    return fillRequired(item,schema);
+  }
+
   const props=schemaProps(schema),item={};
   for(const [name,def] of Object.entries(props)){
     if(/^(x|screen.?x|position.?x)$/i.test(name)){item[name]=Math.round(Number(x)||0);continue;}
@@ -1045,7 +1069,7 @@ function mouseClickItem(schema,x,y){
   }
   return fillRequired(item,schema);
 }
-function mouseClickArgs(schema,studioId,x,y){
+function mouseClickArgs(schema,studioId,x,y,scrollDelta=0){
   const args={};setStudioId(args,schema,studioId);
   const props=schemaProps(schema);
   // [MCP 입력] Play 중 게임 화면의 사용자 클릭은 공식 Client DataModel로 명시한다.
@@ -1055,8 +1079,8 @@ function mouseClickArgs(schema,studioId,x,y){
     args[contextKey]=Array.isArray(def.enum)?datamodelEnumValue(def,'Client'):'Client';
   }
   const actionsKey=Object.keys(props).find(k=>/actions|events|inputs/i.test(k)&&props[k]?.type==='array');
-  if(actionsKey)args[actionsKey]=[mouseClickItem(props[actionsKey]?.items||{},x,y)];
-  else{const built=mouseClickItem(schema,x,y);for(const [k,v] of Object.entries(built))if(!/studio.*id/i.test(k))args[k]=v;}
+  if(actionsKey)args[actionsKey]=[mouseClickItem(props[actionsKey]?.items||{},x,y,scrollDelta)];
+  else{const built=mouseClickItem(schema,x,y,scrollDelta);for(const [k,v] of Object.entries(built))if(!/studio.*id/i.test(k))args[k]=v;}
   return fillRequired(args,schema);
 }
 function pngDimensions(buffer){
@@ -2738,13 +2762,17 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
   const mareScript=steps.some(st=>st.type==='click_from_luau'&&st.code.includes('"프랑스"'));
   if(mareScript)report.visualSamples=[];
   const voyageDiagnostics=new Set();
+  const assetDemandObservations=new Set();
   const inspectVoyageConsole=response=>{
-    if(!mareScript)return;
     const entries=collectStudioConsoleEntries(response,[]);
     const messages=entries.length?entries.map(row=>row.message):flattenText(response,[]);
     for(const line of messages.flatMap(value=>value.split(/\r?\n/))){
       const match=line.match(/\[Game\] (?:3D 항해 오류, 2D로 대체|voyage scene error):?[^\r\n]*/i);
-      if(match)voyageDiagnostics.add(match[0].slice(0,300));
+      if(mareScript&&match)voyageDiagnostics.add(match[0].slice(0,300));
+      // [실측 수요] 일반 출력은 오류로 분류하지 않고 기존 보고서에 정확한 키만 보존한다.
+      const demand=line.match(/\[QA\] ASSET_SOURCE_DEMAND (?:Naval|Terrain|Monsters)\/[a-z0-9_-]+(?=\s|$)/);
+      const landmark=line.match(/\[QA\] PORT_ASSET_IMPORT_OBSERVED port=[a-z0-9_]+ level=[2-5] unique=\d+ sceneryExpected=(?:\d+|nil) sceneryFailed=(?:\d+|nil) missingLandmark=[a-z0-9_]+(?=\s|$)/);
+      if(assetDemandObservations.size<512&&(demand||landmark))assetDemandObservations.add((demand||landmark)[0]);
     }
   };
   let studioId='',started=false;
@@ -2942,6 +2970,27 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           const code=st.type==='click_text'
             ?'local p=game:GetService("Players").LocalPlayer.PlayerGui local out="NONE" local bestY=nil for _,d in ipairs(p:GetDescendants()) do if d:IsA("TextButton") and d.Text==\''+String(st.text).replace(/'/g,"")+'\' and d.Visible and d.AbsoluteSize.X>0 and (bestY==nil or d.AbsolutePosition.Y<bestY) then bestY=d.AbsolutePosition.Y out=string.format("%d,%d",math.floor(d.AbsolutePosition.X+d.AbsoluteSize.X/2),math.floor(d.AbsolutePosition.Y+d.AbsoluteSize.Y/2)) end end return out'
             :st.code;
+          // [실제 스크롤] 위치는 읽기만 하고 공식 마우스 입력 결과로 캔버스 이동을 확인한다.
+          if(st.scrollCode){
+            let previous=null,ready=false;
+            for(let attempt=0;attempt<=24;attempt++){
+              const observation=await luau('Client',st.scrollCode);
+              if(observation.includes('GUIDE_SCROLL_TARGET_READY')||observation.includes('GUIDE_SCROLL_NOT_APPLICABLE')){ready=true;break;}
+              const probe=observation.match(/(?:^|\n)GUIDE_SCROLL=(\d+),(\d+),(-?1),(\d+)/);
+              if(!probe)throw new Error('STUDIO_SCROLL_TARGET_PROBE_INVALID');
+              const [,x,y,delta,position]=probe.map(Number);
+              if(previous&&previous.position===position&&previous.x===x&&previous.y===y)throw new Error('STUDIO_SCROLL_NO_CANVAS_MOVEMENT');
+              if(attempt===24)break;
+              const mt=client.tool('user_mouse_input');
+              const args=mouseClickArgs(mt.inputSchema||{},studioId,x,y,delta);
+              const response=await client.call('user_mouse_input',args);
+              if(response?.isError===true)throw new Error('STUDIO_SCROLL_INPUT_REJECTED');
+              previous={x,y,position};
+              report.log.push({step:n,scroll:{x,y,delta,before:position}});
+              await wait(650);
+            }
+            if(!ready)throw new Error('STUDIO_SCROLL_TARGET_NOT_REACHED');
+          }
           const out=await luau(st.type==='click_text'?'Client':(st.ctx||'Client'),code);
           const m=out.match(/(?:^|\n)\s*(-?\d+),(-?\d+)(?=\s|$)/);
           const label=st.type==='click_text'?st.text:(st.label||'luau');
@@ -3578,7 +3627,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         // 기존 검사와 동일한 Studio LogService를 Play 세션이 살아 있을 때 읽는다.
         const code="local rows={} local history=game:GetService('LogService'):GetLogHistory() "
           +"for i=math.max(1,#history-119),#history do local row=history[i] "
-          +"if row.messageType==Enum.MessageType.MessageError or row.messageType==Enum.MessageType.MessageWarning then "
+          +"if row.messageType==Enum.MessageType.MessageError or row.messageType==Enum.MessageType.MessageWarning or string.find(row.message,'[QA] ASSET_SOURCE_DEMAND ',1,true) or string.find(row.message,'[QA] PORT_ASSET_IMPORT_OBSERVED ',1,true) then "
           +"rows[#rows+1]={messageType=row.messageType.Value,message=string.sub(row.message,1,500)} end end "
           +"return 'STUDIO_LOG_HISTORY='..game:GetService('HttpService'):JSONEncode(rows)";
         const contexts=[],rows=[];
@@ -3600,6 +3649,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         };
       }
     }
+    report.assetDemandObservations=[...assetDemandObservations].sort();
     if(mareScript){
       const samples=report.visualSamples;
       report.visualEvidence={

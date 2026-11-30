@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 const root = 'roblox-games/mare-essentia';
 const sh = `${root}/src/ReplicatedStorage/Shared`;
 const ov = fs.readFileSync(`${sh}/PlacementOverrides.luau`, 'utf8');
@@ -29,4 +30,45 @@ test('도구·점검 스크립트', () => {
   assert.ok(fs.existsSync('tools/devloop/placement_autofix.py'));
   const steps = JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/asset-autocheck.json`, 'utf8'));
   assert.ok(steps.filter(s => s.type === 'luau' && s.ctx === 'Server').length >= 10);
+});
+
+test('스튜디오 실측 누락 경관만 기존 제작 순환에서 우선한다', () => {
+  const script = String.raw`
+import ast, os, re, tempfile
+source = open("tools/devloop/assets_wanted.py", encoding="utf-8").read()
+tree = ast.parse(source)
+fn = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "studio_missing_asset_sources")
+exec(compile(ast.Module(body=[fn], type_ignores=[]), "<studio-priority>", "exec"))
+def row(port, level, asset, ctx="Client"):
+    return {"ctx":ctx, "out":f"[QA] PORT_ASSET_IMPORT_OBSERVED port={port} level={level} unique=3 sceneryExpected=nil sceneryFailed=0 missingLandmark={asset}"}
+targets = {"london_landmark_full":"Town", "lisbon_landmark_base":"Town", "goa_landmark_full":"Town", "rome_landmark_full":"Town"}
+report = {"sourceRevision":"a"*40, "log":[row("london",4,"london_landmark_full"), row("london",5,"london_landmark_full"),
+    row("lisbon",2,"lisbon_landmark_base"), row("goa",4,"goa_landmark_full"), row("rome",2,"rome_landmark_full"),
+    row("other",4,"other_landmark_full"), row("rome",4,"rome_landmark_full","Tool")]}
+with tempfile.TemporaryDirectory() as root:
+    os.makedirs(os.path.join(root,"assets","town"))
+    open(os.path.join(root,"assets","town","goa_landmark_full.glb"),"wb").close()
+    assert studio_missing_asset_sources(report, {"Town/lisbon_landmark_base":{}}, targets, root) == {"london_landmark_full"}
+    assert studio_missing_asset_sources({"sourceRevision":"invalid","log":report["log"]}, {}, targets, root) == set()
+    assert studio_missing_asset_sources({"sourceRevision":"b"*40,"log":[],"errors":["SHIP_ASSET_ID_MISSING:london"]}, {}, targets, root) == set()
+    targets.update({"sea_arabian_far":"Naval", "field_goa":"Terrain", "kraken":"Monsters", "siren":"Monsters", "sea_arabian_near":"Naval"})
+    observed = {"sourceRevision":"a"*40,"log":[], "assetDemandObservations":[
+        "[QA] ASSET_SOURCE_DEMAND Naval/sea_arabian_far", "[QA] ASSET_SOURCE_DEMAND Terrain/field_goa",
+        "[QA] ASSET_SOURCE_DEMAND Monsters/kraken", "[QA] ASSET_SOURCE_DEMAND Monsters/kraken",
+        "[QA] ASSET_SOURCE_DEMAND Monsters/siren", "[QA] ASSET_SOURCE_DEMAND Naval/sea_arabian_near",
+        "[QA] ASSET_SOURCE_DEMAND Terrain/kraken", "[QA] ASSET_SOURCE_DEMAND Monsters/not_planned",
+        "[QA] ASSET_SOURCE_DEMAND Monsters/../bad"]}
+    os.makedirs(os.path.join(root,"assets","inbox-hold","Naval"))
+    open(os.path.join(root,"assets","inbox-hold","Naval","gobkit-free-sea_arabian_near.glb"),"wb").close()
+    assert studio_missing_asset_sources(observed, {"Monsters/siren":{}}, targets, root) == {"sea_arabian_far","field_goa","kraken"}
+
+`;
+  const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.error?.message || result.stderr);
+  const source = fs.readFileSync('tools/devloop/assets_wanted.py', 'utf8');
+  assert.match(source, /urgent = next\(\(row for row in batch if row\[1\] and row\[2\] in studio_priority\)/);
+  assert.match(source, /picks = \(primary \+ extra\)\[:remaining\]/);
+  const workflow = fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml', 'utf8');
+  assert.match(workflow, /\.head_branch == "main" and \.head_sha == \$sha and \.status == "completed"/);
+  assert.match(workflow, /--studio-report=\$studio_dir\/report\.json/);
 });

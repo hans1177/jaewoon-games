@@ -91,6 +91,11 @@ export function auditVibeRuntimeBeforeAfterComparison(evidence={}){
   // [실화면 비교 감독] 픽셀 비교를 주장하는 경우 원본 이미지 해시와 동일 장면 조건을 검증한다.
   // [자동 재작업] 퇴보가 발견되면 통과시키지 않고 기존 아트 디렉션 책임 함수로 되돌린다.
   const repairTargets=[];
+  // [원본 보존] 픽셀 검증 여부와 무관하게 보고된 퇴보는 후보 합격을 차단한다.
+  // 다만 원본과 연결된 픽셀 증거 없이는 자동 수정 책임 위치를 발행하지 않는다.
+  if(comparison.pixelVerified!==true&&Array.isArray(comparison.regressions)&&comparison.regressions.length>0){
+    reasons.push('before-after-visible-regression-detected','before-after-regression-repair-evidence-not-trusted');
+  }
   if(comparison.pixelVerified===true){
     const beforeHash=String(before.imageSha256||'').trim().toLowerCase();
     const afterHash=String(after.imageSha256||'').trim().toLowerCase();

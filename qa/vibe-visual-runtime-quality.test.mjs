@@ -36,6 +36,16 @@ test('실화면 픽셀 비교 감독은 동일 장면과 원본 해시 검증 �
   const regressed=structuredClone(evidence);
   regressed.comparison.regressions=['UI_CLIPPED'];
   assert.ok(auditVibeRuntimeBeforeAfterComparison(regressed).reasons.includes('before-after-visible-regression-detected'));
+  // 픽셀 확인 플래그를 없애도 이미 보고된 퇴보는 합격할 수 없다.
+  for(const pixelVerified of [false,undefined]){
+    const unverified=structuredClone(regressed);
+    unverified.comparison.pixelVerified=pixelVerified;
+    const blocked=auditVibeRuntimeBeforeAfterComparison(unverified);
+    assert.equal(blocked.pass,false);
+    assert.ok(blocked.reasons.includes('before-after-visible-regression-detected'));
+    assert.ok(blocked.reasons.includes('before-after-regression-repair-evidence-not-trusted'));
+    assert.equal(blocked.repairTargets.length,0);
+  }
   const mismatched=structuredClone(evidence);
   mismatched.comparison.pixelReview.afterSha256=beforeHash;
   assert.ok(auditVibeRuntimeBeforeAfterComparison(mismatched).reasons.includes('before-after-source-bound-pixel-review-required'));
