@@ -2770,7 +2770,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       const match=line.match(/\[Game\] (?:3D 항해 오류, 2D로 대체|voyage scene error):?[^\r\n]*/i);
       if(mareScript&&match)voyageDiagnostics.add(match[0].slice(0,300));
       // [실측 수요] 일반 출력은 오류로 분류하지 않고 기존 보고서에 정확한 키만 보존한다.
-      const demand=line.match(/\[QA\] ASSET_SOURCE_DEMAND (?:Naval|Terrain|Monsters)\/[a-z0-9_-]+(?=\s|$)/);
+      const demand=line.match(/\[QA\] ASSET_SOURCE_DEMAND (?:Town|Naval|Terrain|Monsters)\/[a-z0-9_-]+(?=\s|$)/);
       const landmark=line.match(/\[QA\] PORT_ASSET_IMPORT_OBSERVED port=[a-z0-9_]+ level=[2-5] unique=\d+ sceneryExpected=(?:\d+|nil) sceneryFailed=(?:\d+|nil) missingLandmark=[a-z0-9_]+(?=\s|$)/);
       if(assetDemandObservations.size<512&&(demand||landmark))assetDemandObservations.add((demand||landmark)[0]);
     }
