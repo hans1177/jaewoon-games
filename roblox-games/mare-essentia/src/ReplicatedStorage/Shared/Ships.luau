@@ -384,7 +384,8 @@ local SailColors = {
 local SailColorOrder = { "original", "cream", "navy", "red", "gold", "black", "teal", "white" }
 local SailColorNames = {original="원래 색", cream="미색", navy="남색", red="적색", gold="금색", black="먹색", teal="청록", white="흰색"}
 local SailShips: {[string]: boolean} = {}
-for _, id in {"cog","caravel","carrack","galleon","ship_of_line","kobaya","sekibune","panokseon","treasure_ship","bermuda_sloop","new_england_ketch","chesapeake_schooner","atlantic_brigantine","manila_galleon","zaruk","sambuk","dhow","baghlah","oman_boom","prau","pattamar","coracora","chola_warship","javanese_jong","pirogue","mtepe","zanzibar_dhow","zanzibar_jahazi","mu_voyager","mist_seeker","lemuria_scout","atlantis_carrier","flying_dutchman","astheria_flagship"} do
+-- 승인 일반·모바일 GLB 양쪽에서 얇은 돛 메시가 확인된 19종만 평면 투영 후보.
+for _, id in {"baghlah","bermuda_sloop","caravel","chesapeake_schooner","dhow","javanese_jong","lemuria_scout","mist_seeker","mtepe","mu_voyager","new_england_ketch","oman_boom","pattamar","prau","sambuk","treasure_ship","zanzibar_dhow","zanzibar_jahazi","zaruk"} do
 	SailShips[id] = true
 end
 local function sailNumber(v: any, lo: number, hi: number): boolean
