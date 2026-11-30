@@ -289,3 +289,27 @@ test('출처가 있는 검사 결과는 동일 작업만 완료 처리한다',()
   assert.equal(ledger.tasks[game+':cards'].pending,false);
   assert.equal(ledger.tasks[game+':cards'].lastResult,'CLEAN');
 });
+
+
+test('지시서의 실제 실패와 미실행을 구별하고 원본이 다른 보고서는 수리하지 않는다', async()=>{
+  const {createHash}=await import('node:crypto');
+  const game='mare-essentia',script=GAMES[game].scripts.ui,revision='a'.repeat(40);
+  const hash=createHash('sha256').update(fs.readFileSync(script)).digest('hex');
+  const document='roblox-games/mare-essentia/docs/residents/README.md';
+  const error='step230:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:x:101: y:54: AssistantCommand:57: MOTION_FOOTPLANT_STATIC:0.0591';
+  const row={document,marker:'MOTION_WALK_CONTRALATERAL_PASS',requirement:'모션 검사',status:'CHECK_FAILED',steps:[{step:230,status:'FAIL'}]};
+  const report={errors:[error,error],log:[],summary:{capturedFrames:57,abortedEarly:true},sourceRevision:revision,
+    autopilotEvidence:{runId:'12345',scriptPath:script,scriptSha256:hash,directiveCoverage:{exactScript:true,sourceRevision:revision,requirements:[row,row,{...row,marker:'NPC_FACE_FRONT_PASS',status:'CHECK_NOT_RUN',steps:[]}]}}};
+  const signals=parseReport(report);
+  assert.equal(signals.stepFailures.length,1);
+  assert.equal(signals.directiveChecks.length,2);
+  const findings=findingsFrom(game,signals);
+  const repair=findings.find(o=>o.kind==='error');
+  assert.equal(repair.directiveRequirements[0].document,document);
+  assert.equal(repair.retestScript.sha256,hash);
+  assert.ok(findings.some(o=>o.kind==='infra'&&o.directiveMarker==='NPC_FACE_FRONT_PASS'));
+  const stale=parseReport({...report,autopilotEvidence:{...report.autopilotEvidence,scriptSha256:'b'.repeat(64)}});
+  assert.equal(stale.stepFailures.length,0);
+  assert.equal(stale.directiveChecks.length,0);
+  assert.ok(findingsFrom(game,stale).every(o=>o.kind!=='error'));
+});
