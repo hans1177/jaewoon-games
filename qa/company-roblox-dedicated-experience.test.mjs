@@ -529,7 +529,7 @@ test('Mare facility tabs provide unique nonempty labels for every rendered group
     .flatMap(m=>[...m[1].matchAll(/"([a-z_]+)"/g)].map(v=>v[1]));
   assert.ok(used.length>0,'facility tabs exist');
   for(const id of used)assert.ok(names.get(id),'facility tab has no Text label: '+id);
-  assert.equal(names.get('quest'),'진행 일지');
+  assert.equal(names.get('quest'),'의뢰 일지');
   assert.equal(names.get('map'),'지도');
   assert.equal(names.get('explore'),'지상 탐험');
 });
@@ -2839,8 +2839,11 @@ test('Mare V5 original 38 material colors and wood cloth metal visuals survive R
   assert.match(ui,/local regionMaterials = \{/);
   assert.match(ui,/local regionPaint = \{/);
   assert.match(ui,/if icon then withIcon\(row, icon\[1\], icon\[2\], icon\[3\], 76\) end/,'all 36 cards show small distinct models');
-  assert.match(ui,/local textHeight = math\.max\(layout\.AbsoluteContentSize\.Y \+ 12, iconHeight\)/,'descriptions and icons grow with content to avoid mobile clipping');
-  assert.match(ui,/local targetHeight = math\.max\(minH, textHeight \+ \(row:GetAttribute\("FooterHeight"\) or 0\)/,'row height preserves content and footer');
+  assert.match(ui,/local contentHeight = layout\.AbsoluteContentSize\.Y/,'measure current description content');
+  assert.match(ui,/local textHeight = math\.max\(contentHeight \+ 12, iconHeight\)/,'descriptions and icons grow with content to avoid mobile clipping');
+  assert.match(ui,/if stackIcon then textHeight = iconHeight \+ contentHeight \+ 12 end/,'narrow rows reserve vertical space for both icon and description');
+  assert.match(ui,/local footerHeight = row:GetAttribute\("FooterHeight"\) or 0/,'measure current footer');
+  assert.match(ui,/local targetHeight = math\.max\(minH, textHeight \+ footerHeight \+ \(if narrow then buttonRows \* 60 \+ 6 else 0\)\)/,'row height preserves content, footer and narrow action buttons');
   assert.match(ui,/if row\.Size\.Y\.Offset ~= targetHeight then row\.Size = UDim2\.new\(1, -6, 0, targetHeight\) end/,'actual row resizes to measured content');
   assert.match(ui,/if kind == "Naval" then Color3\.fromRGB\(135, 140, 145\)/,'neutral ship lighting reveals materials');
 });
