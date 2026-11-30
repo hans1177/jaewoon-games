@@ -1541,7 +1541,10 @@ function NavalBattle.play(opts)
 		pulse.Parent = portrait
 	end
 	local function navalSay(key, text, now, dutyField)
-		if (adviceShown[key] or 0) >= (if dutyField then 1 else 2) then return false end
+		-- 직책은 실제 지원이 다시 발생하면 재표시한다. 연속 포격·매 프레임 조타는 제한한다.
+		if dutyField then
+			if now < (adviceShown[key] or 0) or now < (adviceShown.dutyNext or 0) then return false end
+		elseif (adviceShown[key] or 0) >= 2 then return false end
 		if not dutyField and now < adviceNext then return false end
 		local support = nil
 		if dutyField then
@@ -1566,7 +1569,12 @@ function NavalBattle.play(opts)
 				portrait.Visible = true
 			end
 		end
-		adviceShown[key] = (adviceShown[key] or 0) + 1
+		if dutyField then
+			adviceShown[key] = now + (if dutyField == "speed" then 24 else 12)
+			adviceShown.dutyNext = now + 3
+		else
+			adviceShown[key] = (adviceShown[key] or 0) + 1
+		end
 		adviceShown.serial = (adviceShown.serial or 0) + 1
 		local serial = adviceShown.serial
 		adviceNext = now + 9
@@ -1589,7 +1597,7 @@ function NavalBattle.play(opts)
 				adviceShown.pulse:Play()
 			end
 			-- 기존 서버의 보정 비율만 표시한다. 새로운 확률/추가 피해/회복 없음.
-			text = string.format("%s · %s %.1f%%", support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
+			text = string.format("%s · %s · %s %.1f%%", text, support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
 		end
 		adviceLine.Text = string.format("%s%s: %s", if portrait.Visible then "　　　" else "", if support then support.companionName else opts.advisorName or "동료", text)
 		adviceLine.BackgroundTransparency = 0.35
@@ -6560,7 +6568,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			return
 		end
 		if toPlayer then
-			navalSay("duty_pump", "피해 분석 · 패시브 지원", os.clock(), "pump")
+			navalSay("duty_pump", "충격을 분산시키겠소!", os.clock(), "pump")
 			amount = amount * (1 - math.clamp(opts.sim.me.pumpReduction or 0, 0, 0.8))
 			rt.meHull = math.max(0, rt.meHull - amount)
 			rt.meCrew = math.max(1, rt.meCrew - amount * 0.06)
@@ -6596,7 +6604,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 	end
 	local function rtBoard()
-		navalSay("duty_melee", "전술 지휘 · 패시브 지원", os.clock(), "melee")
+		navalSay("duty_melee", "대열을 유지하고 돌격!", os.clock(), "melee")
 		local fa = table.clone(opts.sim.me)
 		fa.hull, fa.crew = math.max(1, rt.meHull), math.max(1, math.floor(rt.meCrew))
 		local fb = table.clone(opts.sim.foe)
@@ -6650,7 +6658,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if phase == "duel" and not opts.cardOnly and not finished then
 				local dist = (foe.pos - me.pos).Magnitude
 				if RT and (stickThrottle or throttle) > 0 then
-					navalSay("duty_helm", "항로 조율 · 패시브 지원", now, "speed")
+					navalSay("duty_helm", "바람을 타고 돌파하겠소!", now, "speed")
 				end
 				if meHp < 0.35 then
 					navalSay("hull", "선체가 위험해요! 회피 기동으로 빠지거나 적선과 거리를 벌려요.", now)
@@ -6844,7 +6852,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									shoot(me.pos, lead, function()
 										shake = 1.2
 										rt.hits += 1
-										navalSay("duty_gunner", "정밀 포격 · 패시브 지원", os.clock(), "cannon")
+										navalSay("duty_gunner", "조준 완료, 명중이다!", os.clock(), "cannon")
 										rtDamage(false, base * acc)
 									end, cannon, function()
 										return not rt.ended and os.clock() >= (foe.bossDiveUntil or 0) and os.clock() >= (foe.bossPhaseUntil or 0) and (foe.pos - lead).Magnitude < 26

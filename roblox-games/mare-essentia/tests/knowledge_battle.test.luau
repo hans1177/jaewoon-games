@@ -1484,6 +1484,24 @@ do
 	check("기존 저장 직책 숙련 기본값", S.Perk.dutyInfo(S.State.sanitize(saved), "c_halley").level == 1)
 end
 
+-- 성직자·상인 항해 지원: 적합 직책, 성장, 중복 제한, 기존 해전 직책 및 저장 보존.
+do
+	local st = S.State.new("england", 1700)
+	st.companions = { "t_priest", "t_monk", "t_purser" }
+	st.stations.mate = "t_purser"
+	st.stations.boatswain = "t_monk"
+	st.stations.helm = "t_priest"
+	st.companionDutyXp.t_monk = 50
+	local support = S.Perk.voyageSupport(st)
+	check("성직자 사기 보호 및 상인 보급 지원", math.abs(support.morale - 0.15) < 0.00001 and support.supplies == 0.05)
+	check("적합하지 않은 성직자는 지원하지 않음", support.entries.morale.id == "t_monk")
+	check("기존 해전 정비 백병전 유지", S.Perk.navalDuty(st).repair > 0 and S.Perk.navalDuty(st).melee > 0)
+	local passive = S.Perk.fleetPassive(st)
+	check("항해 지원 함대 효과 표시", passive["항해 사기 하락 감소"] == support.morale and passive["항해 보급품 절약"] == support.supplies)
+	st.stations.mate = "t_priest"
+	check("성직자 중복 합산 차단 및 상인 해제", S.Perk.voyageSupport(st).morale == support.morale and S.Perk.voyageSupport(st).supplies == 0)
+end
+
 -- 직책 비교는 실제 교환과 일치하고, 미리보기만으로 저장 상태를 변경하지 않는다.
 do
 	local st = S.State.new("england", 1700)

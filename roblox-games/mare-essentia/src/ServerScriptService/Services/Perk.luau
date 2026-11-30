@@ -71,6 +71,29 @@ return function(D, S)
 		return out
 	end
 
+	-- 해상 생활 지원: 기존 해전 직책 보정은 유지하고 직업별 항해 지원을 별도로 집계한다.
+	-- 실제 추천 직책에 배치된 동료만, 같은 효과는 가장 숙련된 한 명만 적용한다.
+	local function voyageSupport(state)
+		local out = { morale = 0, supplies = 0, entries = {} }
+		local clergy = { t_priest = true, t_nun = true, t_monk = true, t_bhikkhuni = true, t_pilgrim = true }
+		local merchant = { t_purser = true, h_netherlands = true, h_ottoman = true, n_ottoman = true, n_netherlands = true }
+		for _, station in Sp.Stations do
+			local id = state.stations[station.id]
+			local info = id and dutyInfo(state, id)
+			if info and info.active then
+				local field = if clergy[id] then "morale" elseif merchant[id] then "supplies" else nil
+				if field then
+					local rate = 0.05 + 0.025 * (info.level - 1)
+					if rate > out[field] then
+						out[field] = rate
+						out.entries[field] = { id = id, companionName = info.companionName, rate = rate }
+					end
+				end
+			end
+		end
+		return out
+	end
+
 	-- 일반 해전과 보스전의 승리 정산에서만 실행. 출격 당시 직책과 실제 손실을 기준으로 한 번 복구.
 	local function settleNavalDuty(state, pb, msgs)
 		if pb.winner ~= "a" or not pb.duty then return end
@@ -516,6 +539,9 @@ return function(D, S)
 		for _, def in DUTY do
 			add(def.effect, duty[def.field])
 		end
+		local voyage = voyageSupport(state)
+		add("항해 사기 하락 감소", voyage.morale)
+		add("항해 보급품 절약", voyage.supplies)
 		return totals
 	end
 
@@ -708,6 +734,7 @@ return function(D, S)
 		stationPreview = stationPreview,
 		dutyInfo = dutyInfo,
 		navalDuty = navalDuty,
+		voyageSupport = voyageSupport,
 		settleNavalDuty = settleNavalDuty,
 		gainSpec = gainSpec,
 		researchAssist = researchAssist,

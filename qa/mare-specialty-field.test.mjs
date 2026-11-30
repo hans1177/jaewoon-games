@@ -78,6 +78,8 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
   assert.match(say, /if not support then return false end/);
   assert.match(say, /if not dutyField and now < adviceNext then return false end/);
   assert.match(say, /adviceShown\.serial == serial/);
+  assert.match(say, /adviceShown\[key\] = now \+ \(if dutyField == "speed" then 24 else 12\)/);
+  assert.match(say, /adviceShown\.dutyNext = now \+ 3/);
   assert.match(say, /portrait\.DutyPortraitPulse\.Scale = 1\.08/);
   assert.match(say, /\(support\.rate or 0\) \* 100/);
   assert.match(perk, /if pb\.winner ~= "a" or not pb\.duty then return end/);
