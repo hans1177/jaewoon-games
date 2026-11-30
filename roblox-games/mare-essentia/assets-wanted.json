@@ -2735,44 +2735,6 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "122822412b86c33e04e4e5cdb03b01c3d1085bb57e3a8ef467805708d4d578a5",
-       "bytes": 241401
-      },
-      {
-       "name": "rear.png",
-       "sha256": "6d22054aa9000e3aecdc52bebbe1fed29e1cf3e80242e22b304785bfe1d82717",
-       "bytes": 240486
-      },
-      {
-       "name": "side.png",
-       "sha256": "d21a21478507ab8718b45607e493fd73a26b87d36a9f51a803612ca4fbd10f27",
-       "bytes": 240364
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46428942791",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "5f475576ab32ce24b90274c1d26845a7142c07e6",
-     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "15ca99527b87af6d-15ca99527b87af6d",
-     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
-     "triangles": 390,
-     "frames": [
-      {
-       "name": "front.png",
        "sha256": "635649de7251ed2f40fc663f6c56ced744dd3d5d47ab28337492b6b23d856629",
        "bytes": 241401
       },
@@ -2788,19 +2750,21 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "46431202493",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
-    "sourceVisualLastAttempt": {
+    "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
      "sourceRevision": "5f475576ab32ce24b90274c1d26845a7142c07e6",
      "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "failureReason": "FREE_QUOTA_LIMIT"
-    }
+    },
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "frigatebird",
@@ -3889,22 +3853,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "7712770822fb44138f110be8f3601bf9f645c1dbd02690a94e031117f768e78e",
+       "sha256": "f81c3c815cba34f930064a12e9fd7db9bc6c7876b53becf4519b8c425e6ac24f",
        "bytes": 227100
       },
       {
        "name": "rear.png",
-       "sha256": "c8f54690d9b8eba1dbbeda67d5a3f07f178d023f1ecdce86b4f6340d9915365a",
+       "sha256": "95d2c201ab8f95f22e97ddb75e25e053e2ea9afd5560d90c9e1275ca75f0fb11",
        "bytes": 225803
       },
       {
        "name": "side.png",
-       "sha256": "e4ca97c6aca87471d9e305ba6ba5075f3f669fb905f50718dc3843032e968887",
+       "sha256": "f36f070a407bd9d477903ce74bcaf7b8c32b4aeee595d0f4ae6f99e50cd9a9b4",
        "bytes": 232972
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46412029260",
+     "runId": "46431202493",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3941,43 +3905,7 @@
      "uncertain": false,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "4e1b93cc5a4d8de9-4e1b93cc5a4d8de9",
-     "sourceMemberSha256": "4e1b93cc5a4d8de964a47b37629f198da9356b7c78faa285c4a9ee9d816ba621",
-     "triangles": 432,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "f81c3c815cba34f930064a12e9fd7db9bc6c7876b53becf4519b8c425e6ac24f",
-       "bytes": 227100
-      },
-      {
-       "name": "rear.png",
-       "sha256": "95d2c201ab8f95f22e97ddb75e25e053e2ea9afd5560d90c9e1275ca75f0fb11",
-       "bytes": 225803
-      },
-      {
-       "name": "side.png",
-       "sha256": "f36f070a407bd9d477903ce74bcaf7b8c32b4aeee595d0f4ae6f99e50cd9a9b4",
-       "bytes": 232972
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "sourceVisualLastAttempt": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "5f475576ab32ce24b90274c1d26845a7142c07e6",
-     "sourceMemberSha256": "4e1b93cc5a4d8de964a47b37629f198da9356b7c78faa285c4a9ee9d816ba621",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "hippo",
@@ -4019,22 +3947,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "2ae866c1c569bbb2f0b51543618bf4c463ebb3a753cf7c5da682bab44224a5e1",
+       "sha256": "00a75fb2f8ffd344144f68a30b9be3245d3ef9052fefb1fae6f937dd73697022",
        "bytes": 245283
       },
       {
        "name": "rear.png",
-       "sha256": "2d57d587a3d0f4b756b9d70de5ac3045180b7549b18caa39423b7696f80e14a0",
+       "sha256": "b32a2abbe45f35d3517e00d28e428f2d2dba0f6274fcd954ad1ee614e46cab12",
        "bytes": 236018
       },
       {
        "name": "side.png",
-       "sha256": "0df9a92c9b2fd783f5d9e4be1e4280c8e6605a5e4e29652a94f2ff80eb5a6559",
+       "sha256": "af7f8bdd205bd577a5f611544ed36444906855270fd64fbda46fd16d12b301af",
        "bytes": 240071
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46428942791",
+     "runId": "46431202493",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4050,22 +3978,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "4244f8784dcf93447454301f7c80898a9aa3f123bf8507c21eb24d0da4214c98",
+       "sha256": "29e9027790c2cafb7a7baa577f85679530efb3f1afd76bccca3b50f95030a7ca",
        "bytes": 244240
       },
       {
        "name": "rear.png",
-       "sha256": "a88e7594d6defa1e7d4a2fc774649ef6aab7d19506b5b36dd19a37ee44ce438b",
+       "sha256": "95dd03b456207eac52586b084d97ddbb0d11b90126c038fcca7973c55f6eb09f",
        "bytes": 236276
       },
       {
        "name": "side.png",
-       "sha256": "320532694bbb7e844020cf616c0478d60b07cc780b03b90d6b4ceaea2fcf0a80",
+       "sha256": "1f37d86e63d818288cb93471512cb19ed9db6d6755df36d74a5fa3389e99e0e1",
        "bytes": 242691
       }
      ],
      "originalPreserved": true,
-     "runId": "46428942791",
+     "runId": "46431202493",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4093,7 +4021,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "260c6b13b23ffafb01d6f1213c1d7da376b3ef08",
+     "sourceRevision": "5f475576ab32ce24b90274c1d26845a7142c07e6",
      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
      "registrationApproved": false,
@@ -4104,92 +4032,7 @@
       429
      ]
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "6a911f141482994f-6a911f141482994f",
-     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-     "triangles": 382,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "00a75fb2f8ffd344144f68a30b9be3245d3ef9052fefb1fae6f937dd73697022",
-       "bytes": 245283
-      },
-      {
-       "name": "rear.png",
-       "sha256": "b32a2abbe45f35d3517e00d28e428f2d2dba0f6274fcd954ad1ee614e46cab12",
-       "bytes": 236018
-      },
-      {
-       "name": "side.png",
-       "sha256": "af7f8bdd205bd577a5f611544ed36444906855270fd64fbda46fd16d12b301af",
-       "bytes": 240071
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
-     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "sha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
-     "bytes": 165832,
-     "method": "CATMULL_CLARK_BUDGETED_ONE_LEVEL",
-     "trianglesBefore": 382,
-     "trianglesAfter": 2292,
-     "jointCount": 16,
-     "animationCount": 1,
-     "artifactDirectory": "6a911f141482994f-6a911f141482994f/quality",
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "29e9027790c2cafb7a7baa577f85679530efb3f1afd76bccca3b50f95030a7ca",
-       "bytes": 244240
-      },
-      {
-       "name": "rear.png",
-       "sha256": "95dd03b456207eac52586b084d97ddbb0d11b90126c038fcca7973c55f6eb09f",
-       "bytes": 236276
-      },
-      {
-       "name": "side.png",
-       "sha256": "1f37d86e63d818288cb93471512cb19ed9db6d6755df36d74a5fa3389e99e0e1",
-       "bytes": 242691
-      }
-     ],
-     "comparison": {
-      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-      "sourceRevision": "5f475576ab32ce24b90274c1d26845a7142c07e6",
-      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
-      "registrationApproved": false,
-      "visualQualityApproved": false,
-      "nativeRuntimeVerified": false,
-      "failureReason": "FREE_QUOTA_LIMIT",
-      "httpStatuses": [
-       429
-      ]
-     }
-    },
-    "sourceVisualLastAttempt": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "5f475576ab32ce24b90274c1d26845a7142c07e6",
-     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "koala",
@@ -4748,14 +4591,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -4941,7 +4777,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "motionImplementation": {
     "speciesCount": 125,
@@ -11603,6 +11439,7 @@
     "registrationOrRightsRepair": 0,
     "sourcePresentReviewRequired": 0,
     "missingOriginal": 418,
+    "refinementCandidateCount": 107,
     "priorityMissingKeys": [
      "People/hair_korea_male",
      "People/hair_korea_female",
@@ -11623,55 +11460,263 @@
       "assets": [
        {
         "assetKey": "People/outfit_brick_vest",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_brick_coat",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_brick_apron",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_apron",
+         "sourceSha256": "074b2abbc1da097bd10ada5c84f25325fbaf0302a4b7ec8434ab190600b2e500",
+         "sourcePath": "assets/people/outfit_apron.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_brick_guard",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_guard",
+         "sourceSha256": "c2bb8cfd203f7665dd93302eb727da686004fe1bcdc202c07da48228e05ff2c0",
+         "sourcePath": "assets/people/outfit_guard.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_brick_belt",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_belt",
+         "sourceSha256": "fcf43454d4904ceb7bd703055f05e2342dd55de56f32eb1fe3db03f7ee670d7d",
+         "sourcePath": "assets/people/outfit_belt.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_brick_boot",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_boot",
+         "sourceSha256": "0f4ca2c2e2bfd57359fada2eb2046da07b36d0297f6aa1df64e6c044efcb7116",
+         "sourcePath": "assets/people/outfit_boot.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_brick_cuff",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_cuff",
+         "sourceSha256": "e608fec59ade30e096c868a910c653f752e87d78760ccd0ce0b4524a6c9231d6",
+         "sourcePath": "assets/people/outfit_cuff.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_brick_sash",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_sash",
+         "sourceSha256": "662fe25c41648045b952c03a1776d9e4646ec7e36b02d08c2a08b8ce2ed811f3",
+         "sourcePath": "assets/people/outfit_sash.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_brick_stole",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_stole",
+         "sourceSha256": "5dc01f04d281210ddbe8f100cc4c05baa90deee79ca10389db1d85895562bffe",
+         "sourcePath": "assets/people/outfit_stole.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_brick_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_brick_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_brick_coat_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_brick_coat_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/hair_brick_male",
@@ -11704,55 +11749,263 @@
       "assets": [
        {
         "assetKey": "People/outfit_britain_vest",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_britain_coat",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_britain_apron",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_apron",
+         "sourceSha256": "074b2abbc1da097bd10ada5c84f25325fbaf0302a4b7ec8434ab190600b2e500",
+         "sourcePath": "assets/people/outfit_apron.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_britain_guard",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_guard",
+         "sourceSha256": "c2bb8cfd203f7665dd93302eb727da686004fe1bcdc202c07da48228e05ff2c0",
+         "sourcePath": "assets/people/outfit_guard.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_britain_belt",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_belt",
+         "sourceSha256": "fcf43454d4904ceb7bd703055f05e2342dd55de56f32eb1fe3db03f7ee670d7d",
+         "sourcePath": "assets/people/outfit_belt.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_britain_boot",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_boot",
+         "sourceSha256": "0f4ca2c2e2bfd57359fada2eb2046da07b36d0297f6aa1df64e6c044efcb7116",
+         "sourcePath": "assets/people/outfit_boot.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_britain_cuff",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_cuff",
+         "sourceSha256": "e608fec59ade30e096c868a910c653f752e87d78760ccd0ce0b4524a6c9231d6",
+         "sourcePath": "assets/people/outfit_cuff.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_britain_sash",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_sash",
+         "sourceSha256": "662fe25c41648045b952c03a1776d9e4646ec7e36b02d08c2a08b8ce2ed811f3",
+         "sourcePath": "assets/people/outfit_sash.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_britain_stole",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_stole",
+         "sourceSha256": "5dc01f04d281210ddbe8f100cc4c05baa90deee79ca10389db1d85895562bffe",
+         "sourcePath": "assets/people/outfit_stole.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_britain_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_britain_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_britain_coat_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_britain_coat_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/hair_britain_male",
@@ -11849,7 +12102,23 @@
        },
        {
         "assetKey": "People/hair_china_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/hair_low_bun",
+         "sourceSha256": "156f1f33555e3827be77e93817041de72fc6b6d64bf077bdeb0e6949e27bffb3",
+         "sourcePath": "assets/people/hair_low_bun.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/hair_china_female_old",
@@ -12109,55 +12378,263 @@
       "assets": [
        {
         "assetKey": "People/outfit_france_vest",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_france_coat",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_france_apron",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_apron",
+         "sourceSha256": "074b2abbc1da097bd10ada5c84f25325fbaf0302a4b7ec8434ab190600b2e500",
+         "sourcePath": "assets/people/outfit_apron.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_france_guard",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_guard",
+         "sourceSha256": "c2bb8cfd203f7665dd93302eb727da686004fe1bcdc202c07da48228e05ff2c0",
+         "sourcePath": "assets/people/outfit_guard.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_france_belt",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_belt",
+         "sourceSha256": "fcf43454d4904ceb7bd703055f05e2342dd55de56f32eb1fe3db03f7ee670d7d",
+         "sourcePath": "assets/people/outfit_belt.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_france_boot",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_boot",
+         "sourceSha256": "0f4ca2c2e2bfd57359fada2eb2046da07b36d0297f6aa1df64e6c044efcb7116",
+         "sourcePath": "assets/people/outfit_boot.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_france_cuff",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_cuff",
+         "sourceSha256": "e608fec59ade30e096c868a910c653f752e87d78760ccd0ce0b4524a6c9231d6",
+         "sourcePath": "assets/people/outfit_cuff.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_france_sash",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_sash",
+         "sourceSha256": "662fe25c41648045b952c03a1776d9e4646ec7e36b02d08c2a08b8ce2ed811f3",
+         "sourcePath": "assets/people/outfit_sash.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_france_stole",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_stole",
+         "sourceSha256": "5dc01f04d281210ddbe8f100cc4c05baa90deee79ca10389db1d85895562bffe",
+         "sourcePath": "assets/people/outfit_stole.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_france_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_france_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_france_coat_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_france_coat_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/hair_france_male",
@@ -12271,55 +12748,263 @@
       "assets": [
        {
         "assetKey": "People/outfit_iberia_vest",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_iberia_coat",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_iberia_apron",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_apron",
+         "sourceSha256": "074b2abbc1da097bd10ada5c84f25325fbaf0302a4b7ec8434ab190600b2e500",
+         "sourcePath": "assets/people/outfit_apron.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_iberia_guard",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_guard",
+         "sourceSha256": "c2bb8cfd203f7665dd93302eb727da686004fe1bcdc202c07da48228e05ff2c0",
+         "sourcePath": "assets/people/outfit_guard.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_iberia_belt",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_belt",
+         "sourceSha256": "fcf43454d4904ceb7bd703055f05e2342dd55de56f32eb1fe3db03f7ee670d7d",
+         "sourcePath": "assets/people/outfit_belt.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_iberia_boot",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_boot",
+         "sourceSha256": "0f4ca2c2e2bfd57359fada2eb2046da07b36d0297f6aa1df64e6c044efcb7116",
+         "sourcePath": "assets/people/outfit_boot.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_iberia_cuff",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_cuff",
+         "sourceSha256": "e608fec59ade30e096c868a910c653f752e87d78760ccd0ce0b4524a6c9231d6",
+         "sourcePath": "assets/people/outfit_cuff.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_iberia_sash",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_sash",
+         "sourceSha256": "662fe25c41648045b952c03a1776d9e4646ec7e36b02d08c2a08b8ce2ed811f3",
+         "sourcePath": "assets/people/outfit_sash.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_iberia_stole",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_stole",
+         "sourceSha256": "5dc01f04d281210ddbe8f100cc4c05baa90deee79ca10389db1d85895562bffe",
+         "sourcePath": "assets/people/outfit_stole.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_iberia_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_iberia_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_iberia_coat_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_iberia_coat_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/hair_iberia_male",
@@ -12352,55 +13037,263 @@
       "assets": [
        {
         "assetKey": "People/outfit_italy_vest",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_italy_coat",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_italy_apron",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_apron",
+         "sourceSha256": "074b2abbc1da097bd10ada5c84f25325fbaf0302a4b7ec8434ab190600b2e500",
+         "sourcePath": "assets/people/outfit_apron.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_italy_guard",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_guard",
+         "sourceSha256": "c2bb8cfd203f7665dd93302eb727da686004fe1bcdc202c07da48228e05ff2c0",
+         "sourcePath": "assets/people/outfit_guard.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_italy_belt",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_belt",
+         "sourceSha256": "fcf43454d4904ceb7bd703055f05e2342dd55de56f32eb1fe3db03f7ee670d7d",
+         "sourcePath": "assets/people/outfit_belt.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_italy_boot",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_boot",
+         "sourceSha256": "0f4ca2c2e2bfd57359fada2eb2046da07b36d0297f6aa1df64e6c044efcb7116",
+         "sourcePath": "assets/people/outfit_boot.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_italy_cuff",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_cuff",
+         "sourceSha256": "e608fec59ade30e096c868a910c653f752e87d78760ccd0ce0b4524a6c9231d6",
+         "sourcePath": "assets/people/outfit_cuff.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_italy_sash",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_sash",
+         "sourceSha256": "662fe25c41648045b952c03a1776d9e4646ec7e36b02d08c2a08b8ce2ed811f3",
+         "sourcePath": "assets/people/outfit_sash.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_italy_stole",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_stole",
+         "sourceSha256": "5dc01f04d281210ddbe8f100cc4c05baa90deee79ca10389db1d85895562bffe",
+         "sourcePath": "assets/people/outfit_stole.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_italy_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_italy_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_italy_coat_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_italy_coat_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/hair_italy_male",
@@ -12497,7 +13390,23 @@
        },
        {
         "assetKey": "People/hair_japan_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/hair_low_bun",
+         "sourceSha256": "156f1f33555e3827be77e93817041de72fc6b6d64bf077bdeb0e6949e27bffb3",
+         "sourcePath": "assets/people/hair_low_bun.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/hair_japan_female_old",
@@ -12578,7 +13487,23 @@
        },
        {
         "assetKey": "People/hair_korea_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/hair_low_bun",
+         "sourceSha256": "156f1f33555e3827be77e93817041de72fc6b6d64bf077bdeb0e6949e27bffb3",
+         "sourcePath": "assets/people/hair_low_bun.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/hair_korea_female_old",
@@ -12676,55 +13601,263 @@
       "assets": [
        {
         "assetKey": "People/outfit_med_vest",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_med_coat",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_med_apron",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_apron",
+         "sourceSha256": "074b2abbc1da097bd10ada5c84f25325fbaf0302a4b7ec8434ab190600b2e500",
+         "sourcePath": "assets/people/outfit_apron.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_med_guard",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_guard",
+         "sourceSha256": "c2bb8cfd203f7665dd93302eb727da686004fe1bcdc202c07da48228e05ff2c0",
+         "sourcePath": "assets/people/outfit_guard.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_med_belt",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_belt",
+         "sourceSha256": "fcf43454d4904ceb7bd703055f05e2342dd55de56f32eb1fe3db03f7ee670d7d",
+         "sourcePath": "assets/people/outfit_belt.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_med_boot",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_boot",
+         "sourceSha256": "0f4ca2c2e2bfd57359fada2eb2046da07b36d0297f6aa1df64e6c044efcb7116",
+         "sourcePath": "assets/people/outfit_boot.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_med_cuff",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_cuff",
+         "sourceSha256": "e608fec59ade30e096c868a910c653f752e87d78760ccd0ce0b4524a6c9231d6",
+         "sourcePath": "assets/people/outfit_cuff.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_med_sash",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_sash",
+         "sourceSha256": "662fe25c41648045b952c03a1776d9e4646ec7e36b02d08c2a08b8ce2ed811f3",
+         "sourcePath": "assets/people/outfit_sash.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_med_stole",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_stole",
+         "sourceSha256": "5dc01f04d281210ddbe8f100cc4c05baa90deee79ca10389db1d85895562bffe",
+         "sourcePath": "assets/people/outfit_stole.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_med_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_med_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_med_coat_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_med_coat_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/hair_med_male",
@@ -12757,55 +13890,263 @@
       "assets": [
        {
         "assetKey": "People/outfit_nordic_vest",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_nordic_coat",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_nordic_apron",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_apron",
+         "sourceSha256": "074b2abbc1da097bd10ada5c84f25325fbaf0302a4b7ec8434ab190600b2e500",
+         "sourcePath": "assets/people/outfit_apron.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_nordic_guard",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_guard",
+         "sourceSha256": "c2bb8cfd203f7665dd93302eb727da686004fe1bcdc202c07da48228e05ff2c0",
+         "sourcePath": "assets/people/outfit_guard.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_nordic_belt",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_belt",
+         "sourceSha256": "fcf43454d4904ceb7bd703055f05e2342dd55de56f32eb1fe3db03f7ee670d7d",
+         "sourcePath": "assets/people/outfit_belt.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_nordic_boot",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_boot",
+         "sourceSha256": "0f4ca2c2e2bfd57359fada2eb2046da07b36d0297f6aa1df64e6c044efcb7116",
+         "sourcePath": "assets/people/outfit_boot.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_nordic_cuff",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_cuff",
+         "sourceSha256": "e608fec59ade30e096c868a910c653f752e87d78760ccd0ce0b4524a6c9231d6",
+         "sourcePath": "assets/people/outfit_cuff.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_nordic_sash",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_sash",
+         "sourceSha256": "662fe25c41648045b952c03a1776d9e4646ec7e36b02d08c2a08b8ce2ed811f3",
+         "sourcePath": "assets/people/outfit_sash.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_nordic_stole",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_stole",
+         "sourceSha256": "5dc01f04d281210ddbe8f100cc4c05baa90deee79ca10389db1d85895562bffe",
+         "sourcePath": "assets/people/outfit_stole.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_nordic_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_nordic_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_nordic_coat_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_nordic_coat_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/hair_nordic_male",
@@ -13081,55 +14422,263 @@
       "assets": [
        {
         "assetKey": "People/outfit_stone_vest",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_stone_coat",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_stone_apron",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_apron",
+         "sourceSha256": "074b2abbc1da097bd10ada5c84f25325fbaf0302a4b7ec8434ab190600b2e500",
+         "sourcePath": "assets/people/outfit_apron.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_stone_guard",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_guard",
+         "sourceSha256": "c2bb8cfd203f7665dd93302eb727da686004fe1bcdc202c07da48228e05ff2c0",
+         "sourcePath": "assets/people/outfit_guard.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_stone_belt",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_belt",
+         "sourceSha256": "fcf43454d4904ceb7bd703055f05e2342dd55de56f32eb1fe3db03f7ee670d7d",
+         "sourcePath": "assets/people/outfit_belt.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_stone_boot",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_boot",
+         "sourceSha256": "0f4ca2c2e2bfd57359fada2eb2046da07b36d0297f6aa1df64e6c044efcb7116",
+         "sourcePath": "assets/people/outfit_boot.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_stone_cuff",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_cuff",
+         "sourceSha256": "e608fec59ade30e096c868a910c653f752e87d78760ccd0ce0b4524a6c9231d6",
+         "sourcePath": "assets/people/outfit_cuff.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_stone_sash",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_sash",
+         "sourceSha256": "662fe25c41648045b952c03a1776d9e4646ec7e36b02d08c2a08b8ce2ed811f3",
+         "sourcePath": "assets/people/outfit_sash.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_stone_stole",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_stole",
+         "sourceSha256": "5dc01f04d281210ddbe8f100cc4c05baa90deee79ca10389db1d85895562bffe",
+         "sourcePath": "assets/people/outfit_stole.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_stone_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_stone_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_vest",
+         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
+         "sourcePath": "assets/people/outfit_vest.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_stone_coat_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/outfit_stone_coat_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "People/outfit_coat",
+         "sourceSha256": "69346825ced6ed60aa14dbfaeaa598078030b4ca929859ebc1124aceaa34755e",
+         "sourcePath": "assets/people/outfit_coat.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "BODY_PART_FIT",
+          "JOINT_CLEARANCE",
+          "FULL_COLOR_MATERIAL",
+          "MOBILE_BUDGET",
+          "NATIVE_VISUAL"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "People/hair_stone_male",
@@ -27669,9 +29218,6 @@
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
    "nativeRuntimeVerified": false
   },
-  "publisherExactNameCandidates": 0,
-  "scenePublisherExactNameCandidates": 0,
-  "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
    "runId": "46431202493",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
@@ -27695,7 +29241,6 @@
    "visualObservationCount": 0,
    "visionRoute": "VERIFIED_FREE"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
