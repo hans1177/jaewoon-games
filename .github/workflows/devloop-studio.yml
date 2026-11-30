@@ -2,7 +2,7 @@
 # 기존 Studio MCP 도구(tools/company-development-roblox-studio-local-play.mjs, studio-script 모드)를 그대로 쓴다.
 # 사진은 1일 만료 Actions 결과물에만 보관한다. 기존 <game>-studio-frames 브랜치는 검사 보고서와 사진 해시만 유지한다.
 name: Devloop Studio Capture
-run-name: Devloop Studio Capture · ${{ inputs.game || 'mare-essentia' }} · ${{ inputs.candidate_ref || github.sha }}
+run-name: Devloop Studio Capture · ${{ (github.event_name == 'push' || inputs.motion_atom != '') && 'common-motion' || inputs.game || 'mare-essentia' }} · ${{ github.event_name == 'push' && 'WALK' || inputs.motion_atom || inputs.candidate_ref || github.sha }}
 on:
   # 일반 게임 검사는 기존 자동 호출/수동 실행 유지. 공용 모션 원본 변경만 실물 변환을 독립 실행한다.
   push:
@@ -63,22 +63,42 @@ jobs:
     timeout-minutes: 50
     steps:
       - name: Free runner E drive space
+        id: studio_disk
+        env:
+          MOTION_CHECKOUT: ${{ github.event_name == 'push' || inputs.motion_atom != '' }}
         # [E: 실행기 보존] 등록정보·실행기·게임 원본·현재 작업은 건드리지 않는다.
         # [지난 작업 정리] 6시간이 지난 QA 캡처·임시 빌드만 정리하고 실제 삭제 성공 용량을 기록한다.
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           $ErrorActionPreference = 'Stop'
+          # [N: 고정 보관] 공용 모션은 원본·검증기·기존 실행기와 place 제작 소스만 받는다.
+          # Git 객체, 러너 인증정보, 게임 저장은 로컬에 유지한다.
+          $motionOnly = $env:MOTION_CHECKOUT -eq 'true'
+          if ($motionOnly) {
+            $paths = @('/*','!/*/','/.github/','/company-learning/','/tools/','/assets/*.js','/assets/*.json','/assets/shared/','/assets/roblox/common-motion-v1/','/roblox-games/mare-essentia/default.project.json','/roblox-games/mare-essentia/src/')
+            $n = [IO.DriveInfo]::new('N:\')
+            $personal = Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))
+            if (-not $n.IsReady -or -not (Test-Path -LiteralPath $personal -PathType Container) -or $n.AvailableFreeSpace -lt 2GB) { throw 'STUDIO_MOTION_MYBOX_UNAVAILABLE' }
+            if (([IO.DriveInfo]::new('C:\')).AvailableFreeSpace -lt 1GB) { throw 'STUDIO_MOTION_MYBOX_CACHE_SPACE_LOW' }
+            Write-Host 'STUDIO_CHECKOUT_SCOPE=COMMON_MOTION_MINIMAL'
+          } else {
+            # 실기에는 사용하지 않는 다른 게임 원본 및 교체 검수 대기 그림만 로컬 수신에서 제외한다.
+            # Git 원본, 승인 게임 자산, 공용 모션·네이티브 모델, 원본 목록과 라이선스는 그대로 보존한다.
+            $paths = @('/*','!/*/','/.github/','/assets/','/company-learning/','/qa/','/tools/','/roblox-games/mare-essentia/','!/assets/external/simple-rpg/**/*.zip','!/assets/external/simple-rpg/**/*.7z','!/assets/external/simple-rpg/','!/assets/roblox/actors/sources/','!/assets/roblox/world-ghosts/','!/assets/roblox/midnight-manor/','!/roblox-games/mare-essentia/assets/inbox-hold/')
+            Write-Host 'STUDIO_CHECKOUT_SCOPE=EXISTING_GAME'
+          }
+          (@('paths<<STUDIO_SPARSE_END') + $paths + @('STUDIO_SPARSE_END')) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           $runnerRoot = [IO.Path]::GetFullPath('E:\JaewoonRobloxStudioRunner').TrimEnd('\')
           $work = Join-Path $runnerRoot '_work'
           $temp = [IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\')
           $expectedTemp = Join-Path $work '_temp'
           if (-not [string]::Equals($temp, $expectedTemp, [StringComparison]::OrdinalIgnoreCase)) {
-            Write-Warning 'RUNNER_DISK_CLEAN_SKIP=UNEXPECTED_TEMP_PATH'
-            return
+            Write-Host 'STUDIO_QA_FAILURE_SIGNATURE=STUDIO_RUNNER_TEMP_PATH_UNVERIFIED'
+            throw 'RUNNER_DISK_CLEAN_SKIP=UNEXPECTED_TEMP_PATH'
           }
           if (-not (Test-Path -LiteralPath $temp -PathType Container)) {
-            Write-Warning 'RUNNER_DISK_CLEAN_SKIP=TEMP_MISSING'
-            return
+            Write-Host 'STUDIO_QA_FAILURE_SIGNATURE=STUDIO_RUNNER_TEMP_MISSING'
+            throw 'RUNNER_DISK_CLEAN_SKIP=TEMP_MISSING'
           }
           $volume = [IO.DriveInfo]::new('E:\')
           $before = $volume.AvailableFreeSpace
@@ -203,20 +223,10 @@ jobs:
           fetch-tags: false
           # [E: 재발 방지] 촬영에 사용하지 않는 공용 외부 원본 압축 파일만 부분 체크아웃에서 제외한다.
           # filter를 별도 지정하지 않아 actions/checkout의 blob:none 부분 수신을 유지한다.
-          # [필수 보존] 루트 파일, 공용 모듈/라이선스, QA, 중앙정책, 게임 전체 원본 에셋을 유지한다.
+          # [필수 보존] 루트 파일, 공용 모듈/라이선스, QA, 중앙정책, 게임 승인·사용 자산을 유지한다.
           # 제외된 압축 파일의 Git 원본과 기존 자산 등록/배포 작업은 변경하지 않는다.
           sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/*/
-            /.github/
-            /assets/
-            /company-learning/
-            /qa/
-            /tools/
-            /roblox-games/mare-essentia/
-            !/assets/external/simple-rpg/**/*.zip
-            !/assets/external/simple-rpg/**/*.7z
+          sparse-checkout: ${{ steps.studio_disk.outputs.paths }}
       - name: Verify E drive after Studio checkout
         # [운영 복구] 스파스 체크아웃의 실제 Git 팩 크기와 남은 용량을 기록해 0GB 재발을 탐지한다.
         # [실패 차단] 작업 폴더나 Git 객체를 임의 삭제하지 않는다. 로컬 공간 부족이면 빌드 전에 중단한다.
@@ -680,6 +690,36 @@ jobs:
             $sourceHash = (Get-FileHash -LiteralPath 'main/assets/roblox/common-motion-v1/RobloxCommonMotion.luau' -Algorithm SHA256).Hash.ToLowerInvariant()
             if ($nativeHash -cne $row.sha256 -or $sourceHash -cne $row.sourceHash -or (Get-Item -LiteralPath $file).Length -ne $row.bytes) { throw 'STUDIO_MOTION_EXPORT_HASH_MISMATCH' }
             Write-Host "STUDIO_MOTION_EXPORT_VERIFIED=$($row.atomId):$nativeHash"
+            # [N: 고정 저장] 기존 MYBOX 개인/Jaewoon3D에 검증된 모션 파일만 보관한다.
+            if ($sourceSha -cnotmatch '^[a-f0-9]{40}$' -or $sourceHash -cnotmatch '^[a-f0-9]{64}$' -or $nativeHash -cnotmatch '^[a-f0-9]{64}$' -or $row.atomId -cnotmatch '^[A-Z0-9_]+$') { throw 'STUDIO_MOTION_MYBOX_IDENTITY_INVALID' }
+            $n = [IO.DriveInfo]::new('N:\')
+            $personal = Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))
+            if (-not $n.IsReady -or -not (Test-Path -LiteralPath $personal -PathType Container) -or $n.AvailableFreeSpace -lt 2GB) { throw 'STUDIO_MOTION_MYBOX_UNAVAILABLE' }
+            if (([IO.DriveInfo]::new('C:\')).AvailableFreeSpace -lt 1GB) { throw 'STUDIO_MOTION_MYBOX_CACHE_SPACE_LOW' }
+            $archiveRoot = Join-Path (Join-Path $personal 'Jaewoon3D') 'common-motion-v1'
+            $archiveDir = Join-Path (Join-Path $archiveRoot $sourceHash) $row.atomId
+            New-Item -ItemType Directory -Path $archiveDir -Force | Out-Null
+            $saved = Join-Path $archiveDir ($nativeHash + '.rbxm')
+            $pending = Join-Path $archiveDir ($nativeHash + '-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT + '.pending')
+            if (-not (Test-Path -LiteralPath $saved -PathType Leaf)) {
+              if (Test-Path -LiteralPath $pending) { throw 'STUDIO_MOTION_MYBOX_PENDING_EXISTS' }
+              try {
+                Copy-Item -LiteralPath $file -Destination $pending -ErrorAction Stop
+                if ((Get-FileHash -LiteralPath $pending -Algorithm SHA256).Hash.ToLowerInvariant() -cne $nativeHash) { throw 'STUDIO_MOTION_MYBOX_COPY_HASH_MISMATCH' }
+                Move-Item -LiteralPath $pending -Destination $saved -ErrorAction Stop
+              } finally {
+                if (Test-Path -LiteralPath $pending -PathType Leaf) { Remove-Item -LiteralPath $pending -Force -ErrorAction SilentlyContinue }
+              }
+            }
+            if ((Get-FileHash -LiteralPath $saved -Algorithm SHA256).Hash.ToLowerInvariant() -cne $nativeHash -or (Get-Item -LiteralPath $saved).Length -ne $row.bytes) { throw 'STUDIO_MOTION_MYBOX_FINAL_HASH_MISMATCH' }
+            $manifest = [ordered]@{atomId=$row.atomId;sourceRevision=$sourceSha;sourceHash=$sourceHash;sha256=$nativeHash;bytes=$row.bytes;rig='R15';roundTripVerified=$true;registered=$false;runtimeVerified=$false;productionVerified=$false;status='STUDIO_SERIALIZED_UPLOAD_PENDING'}
+            $manifestText = $manifest | ConvertTo-Json -Compress
+            $manifestFile = Join-Path $archiveDir ($sourceSha + '-' + $nativeHash + '.json')
+            if (-not (Test-Path -LiteralPath $manifestFile -PathType Leaf)) {
+              [IO.File]::WriteAllText($manifestFile,$manifestText,[Text.UTF8Encoding]::new($false))
+            }
+            if ([IO.File]::ReadAllText($manifestFile) -cne $manifestText) { throw 'STUDIO_MOTION_MYBOX_MANIFEST_MISMATCH' }
+            Write-Host "STUDIO_MOTION_MYBOX=LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED:$($row.atomId):$nativeHash"
             exit 0
           }
           # Windows PowerShell only consumes fields needed for routing. Keep the full UTF-8 evidence intact.
@@ -1386,6 +1426,7 @@ jobs:
           exit 0
 
       - name: Upload actual Studio motion conversion evidence
+        id: studio_motion_artifact
         if: ${{ !cancelled() && env.STUDIO_MOTION_ATOM != '' && env.STUDIO_CAPTURE_ATTEMPTED == 'YES' }}
         uses: actions/upload-artifact@v4
         with:
@@ -1411,7 +1452,7 @@ jobs:
           if-no-files-found: error
           overwrite: true
       - name: Clean local Studio screenshots after upload
-        if: ${{ !cancelled() && steps.studio_photo_artifact.outcome == 'success' }}
+        if: ${{ !cancelled() && (steps.studio_photo_artifact.outcome == 'success' || steps.studio_motion_artifact.outcome == 'success') }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           # [검사 디스크 자동 정리] 스크린샷·임시 Git 아카이브는 1일 결과물 업로드 성공 뒤에만 로컬에서 지운다.
@@ -1423,6 +1464,27 @@ jobs:
           if (-not [string]::Equals($cleanRoot, $expectedCleanRoot, [StringComparison]::OrdinalIgnoreCase)) {
             Write-Warning 'STUDIO_LOCAL_EVIDENCE_CLEAN_SKIP=UNEXPECTED_TEMP_PATH'
           } else {
+            # [실행기 임시 빌드 정리] 업로드된 실행의 재생성 가능한 고정 파일만 즉시 삭제한다.
+            $cleanInfo = Get-Item -LiteralPath $cleanRoot -Force -ErrorAction Stop
+            if ($cleanInfo.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'STUDIO_LOCAL_BUILD_CLEAN_REPARSE_ROOT' }
+            if (@(Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue).Count -gt 0) { Write-Warning 'STUDIO_LOCAL_BUILD_CLEAN_SKIP=STUDIO_ACTIVE'; return }
+            $buildCleanBytes = [long]0
+            $buildCleanCount = 0
+            foreach ($name in @('marecheck.rbxl','rojo.zip','common-motion-export.json')) {
+              $generatedFile = Join-Path $cleanRoot $name
+              if (-not (Test-Path -LiteralPath $generatedFile -PathType Leaf)) { continue }
+              try {
+                $generatedInfo = Get-Item -LiteralPath $generatedFile -Force -ErrorAction Stop
+                if ($generatedInfo.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+                Remove-Item -LiteralPath $generatedFile -Force -ErrorAction Stop
+                $buildCleanBytes += $generatedInfo.Length
+                $buildCleanCount++
+              } catch { Write-Warning "STUDIO_LOCAL_BUILD_CLEAN_FAILED=$name" }
+            }
+            Write-Host "STUDIO_LOCAL_BUILD_CLEANED_FILES=$buildCleanCount MB=$([math]::Round($buildCleanBytes/1MB,2))"
+            Write-Host "STUDIO_E_DRIVE_FREE_MB_AFTER_BUILD_CLEAN=$([math]::Round(([IO.DriveInfo]::new('E:\')).AvailableFreeSpace/1MB,2))"
+            # 모션 보고서와 RBXM은 기존 보존 경로에 남겨 실제 변환 실패 증거를 보존한다.
+            if ($env:STUDIO_MOTION_ATOM) { return }
             $localCleanCount = 0
             $localCleanBytes = [long]0
             $qaArchive = $null
