@@ -88,7 +88,7 @@
 ## 코드 위치
 
 - 외형 조립: `src/ReplicatedStorage/Shared/Pose.luau`(옷·헤어·악세 층), 배치·직업: `PortScene.luau`(professionId)
-- 등록: `assets/inbox/People/<id>.glb` + `.license.json`(원본 가공 derived)
+- 등록: `assets/inbox/People/<id>.glb` + `.license.json`(원본 가공 derived 또는 `RULES.md`의 오너 승인 자체 제작 복장 예외). 예외는 `outfit_`만 해당하며 검수 전 보관한다.
 
 ## 검증
 
