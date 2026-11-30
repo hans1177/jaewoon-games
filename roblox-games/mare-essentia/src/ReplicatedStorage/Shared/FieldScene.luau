@@ -12116,7 +12116,7 @@ function FieldScene.start(opts)
 		local party = if type(opts.allies) == "table" then opts.allies else {}
 		local seen = {}
 		local count = 0
-		local support = { members = {}, gauge = 0, ultimate = 0, failed = 0, nextAt = 0, nextCheck = 0, nextUltimate = 0, hits = 0, defense = 0, hp = pl.hp, threat = false }
+		local support = { members = {}, gauge = 0, ultimate = 0, failed = 0, nextAt = 0, nextCheck = 0, nextUltimate = 0, hits = 0, defense = 0, hp = pl.hp, threat = false, manualUntil = 0 }
 		local function context()
 			local ch, root = char3()
 			if not root or not ch or pl.hp <= 0 then return nil end
@@ -12161,6 +12161,7 @@ function FieldScene.start(opts)
 			local cost = if automatic then 35 else 60
 			if finished or pl.hp <= 0 or support.gauge < cost or now < support.nextAt or (member.ready[id] or 0) > now then return false end
 			support.gauge -= cost
+			support.manualUntil = if support.gauge >= 60 then now + 4 else 0
 			support.nextAt, support.failed = now + (if automatic then 12 else 4), 0
 			member.ready[id] = now + JobSkills.Skills[id].cooldown
 			member.status:SetAttribute("FieldSupportSkill", id)
@@ -12298,15 +12299,20 @@ function FieldScene.start(opts)
 			local gain = math.max(0, hits - support.hits) * 7 + math.max(0, defense - support.defense) * 18
 			local damage = math.max(0, support.hp - pl.hp)
 			support.hits, support.defense, support.hp = hits, defense, pl.hp
+			local previousGauge = support.gauge
 			support.gauge = math.min(100, support.gauge + gain)
+			if previousGauge < 60 and support.gauge >= 60 then support.manualUntil = now + 4 end
 			if (pl.masteryRank or 1) >= 8 then support.ultimate = math.min(100, support.ultimate + gain) end
 			local ctx = context()
 			if not ctx then return end
 			local event = gain > 0 or damage > 0 or (ctx.warning and not support.threat)
 			support.threat = ctx.warning
-			-- 수동 호출 준비가 되면 자동 지원은 게이지를 선점하지 않는다. 위기에서만 예외.
-			if event and now >= support.nextAt and support.gauge >= 35
-				and (support.gauge < 60 or pl.hp / math.max(1, pl.maxHp) <= 0.35) then
+			-- [자동 지원 복구] 수동 호출에 4초 우선권을 주되, 충전 완료 후 자동 지원을 영구 차단하지 않는다.
+			-- 기존 0.75초 재시도·실패 누적·기술별 재사용·게이지 비용은 유지한다.
+			local combatActive = ctx.ranged > 0
+			local manualReserved = support.gauge >= 60 and now < support.manualUntil
+			if (event or combatActive or (support.failed > 0 and pl.hp < pl.maxHp)) and now >= support.nextAt and support.gauge >= 35
+				and (not manualReserved or pl.hp / math.max(1, pl.maxHp) <= 0.35) then
 				local best, skill, value = nil, nil, 0
 				for _, member in support.members do
 					local id, n = choose(member, ctx, true)
@@ -12326,6 +12332,8 @@ function FieldScene.start(opts)
 				local id = choose(member, ctx, false)
 				local ready = id ~= nil and support.gauge >= 60 and now >= support.nextAt
 				member.button.Text = if ready then "호출!" else string.format("호출 %d%%", math.floor(support.gauge))
+				member.status:SetAttribute("FieldSupportGauge", support.gauge)
+				member.status:SetAttribute("FieldSupportAutoRetry", support.failed)
 				member.button:SetAttribute("SupportReady", ready)
 				member.button:SetAttribute("SupportGauge", support.gauge)
 				if now < member.visualUntil then

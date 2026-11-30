@@ -82,3 +82,17 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
   assert.match(say, /\(support\.rate or 0\) \* 100/);
   assert.match(perk, /if pb\.winner ~= "a" or not pb\.duty then return end/);
 });
+
+test('지상 동료 지원은 충전 완료 후에도 자동 발동과 실패 재시도가 가능하다', () => {
+  const loop = field.slice(field.indexOf('local hits, defense = pl.supportHits'), field.indexOf('ultimate:SetAttribute("UltimateReady"'));
+  assert.match(loop, /previousGauge < 60 and support\.gauge >= 60 then support\.manualUntil = now \+ 4/);
+  assert.match(loop, /local combatActive = ctx\.ranged > 0/);
+  assert.match(loop, /local manualReserved = support\.gauge >= 60 and now < support\.manualUntil/);
+  assert.match(loop, /\(event or combatActive or \(support\.failed > 0 and pl\.hp < pl\.maxHp\)\)/);
+  assert.match(loop, /not manualReserved or pl\.hp \/ math\.max\(1, pl\.maxHp\) <= 0\.35/);
+  assert.doesNotMatch(loop, /support\.gauge < 60 or/);
+  assert.match(loop, /support\.failed >= 5 or comboRng:NextNumber\(\) < chance/);
+  assert.match(loop, /support\.nextAt = now \+ 0\.75/);
+  assert.match(game, /if c\.joined and #allyNames < 2 then/);
+  assert.match(game, /allies = allyNames/);
+});
