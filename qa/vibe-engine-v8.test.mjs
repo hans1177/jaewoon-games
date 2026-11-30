@@ -219,6 +219,10 @@ test('강화 선박 재가공: 기존 후보 비교 안에서 제한 반복, 승
   assert.match(preview,/repair_stop='DUPLICATE_CANDIDATE'/);
   assert.match(preview,/item=verify_candidate\(model\)/);
   assert.match(producer,/self\.shape_strength=1\.-\.16\*repair_round/);
+  assert.match(producer,/if self\.repair_round:\s+if 'BRIGHT_AREA_INCREASED' in self\.repair_causes:\s+tint=tint\*\(1\.-\.075\*self\.repair_round\)/);
+  assert.match(producer,/metallic_factor=min\(metallic_factor,metallic\)\*\(1\.-\.10\*self\.repair_round\)/);
+  assert.match(producer,/rough=Image\.blend\(rough,Image\.new\('L',rough\.size,244\),\.18\*self\.repair_round\)/);
+  assert.match(producer,/metallicRoughnessTexture=mr_texture,metallicFactor=metallic_factor,roughnessFactor=1\./);
   assert.match(workflow,/repair_rounds = 3 if len\(labels\)==4 and os\.environ\['REVIEW_RUN'\]==os\.environ\['GITHUB_RUN_ID'\] else 0/);
   assert.match(workflow,/registrationEligible'\] = False/);
 });
