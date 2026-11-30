@@ -12,8 +12,8 @@ test('시설 탭 아이콘과 글자는 첫 생성부터 모바일 규격으로 
   assert.match(game,/icon\.Position = if not compactTabs then UDim2\.new\(0, 6, 0\.5, -16\) else UDim2\.new\(0\.5, -16, 0, 4\)/);
   assert.match(game,/icon\.Position = if not iconAbove then UDim2\.new\(0, 6, 0\.5, -16\) else UDim2\.new\(0\.5, -16, 0, 4\)/);
   assert.match(game,/caption\.TextXAlignment = if compactTabs then Enum\.TextXAlignment\.Center else Enum\.TextXAlignment\.Left/);
-  assert.match(game,/textLimit\.MaxTextSize = 16/);
-  assert.match(game,/limit\.MinTextSize = 13; limit\.MaxTextSize = 16/);
+  assert.match(game,/textLimit\.MaxTextSize = 18/);
+  assert.match(game,/limit\.MinTextSize = 15; limit\.MaxTextSize = 18/);
 });
 
 // DataStore 이름이 개명·유니버스 변경 중에 조용히 바뀌어 플레이어 저장이 초기화되는 사고를 막는다.
@@ -103,7 +103,7 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
   assert.match(capture[16].code,/local pref=\{"출항하기"\}/);
   // [모바일 기능판] 실제 본문과 도크·레일의 겹침 및 모든 탭 접근을 검사한다.
   assert.match(capture[87].code,/MENU_RAIL_BODY_OVERLAP/);
-  assert.match(capture[87].code,/MOBILE_DOCK_BODY_OVERLAP/);
+  assert.match(capture[87].code,/MOBILE_TAB_BODY_OVERLAP/);
   assert.match(capture[87].code,/MOBILE_LAST_TAB_NOT_REACHABLE/);
   assert.match(capture[87].code,/MOBILE_ICON_CAPTION_OVERLAP/);
   assert.match(capture[4].code,/MARE_TITLE_NOT_READY_AFTER_50S;LOADING=/);
@@ -187,8 +187,8 @@ test('시각 우선 메뉴는 하단 도크 또는 넓은 화면 기능 레일�
   const capture=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'));
   assert.match(source,/tabBar\.Name = "FacilityTabBar"/);
   assert.match(source,/H\.tabStrip\.Name = "FacilityTabStrip"/);
-  assert.match(layout,/tabBar\.Position = if rail then UDim2\.fromOffset\(6, headerH \+ 4\) else UDim2\.new\(0, 6, 1, -tabH - 6\)/);
-  assert.match(layout,/local bottomInset = if tabs and not rail then tabH \+ 10 else 6/);
+  assert.match(layout,/tabBar\.Position = UDim2\.fromOffset\(6, headerH \+ 4\)/);
+  assert.match(layout,/local bottomInset = 6/);
   assert.match(layout,/content\.Position = UDim2\.fromOffset\(bodyX, bodyY\)/);
   assert.match(layout,/content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.match(layout,/H\.tabWidth = tabWidth/);
@@ -199,7 +199,7 @@ test('시각 우선 메뉴는 하단 도크 또는 넓은 화면 기능 레일�
   assert.match(tabs,/openTab\(id\)/);
   assert.equal(capture.length,1000);
   assert.equal(capture[88].name,'ui_mobile_bottom_dock');
-  for(const claim of ['MOBILE_TABS_NOT_ONE_ROW','MOBILE_DOCK_NOT_BOTTOM','MOBILE_DOCK_BODY_OVERLAP','MOBILE_LEFT_SPACE_NOT_RECLAIMED','MOBILE_TABS_WRAPPED_TO_SECOND_ROW','MOBILE_LAST_TAB_NOT_REACHABLE','MENU_RAIL_BODY_OVERLAP']) assert.ok(capture[87].code.includes(claim),claim);
+  for(const claim of ['MOBILE_TABS_NOT_ONE_ROW','MOBILE_TAB_NOT_TOP','MOBILE_TAB_BODY_OVERLAP','MOBILE_LEFT_SPACE_NOT_RECLAIMED','MOBILE_TABS_WRAPPED_TO_SECOND_ROW','MOBILE_LAST_TAB_NOT_REACHABLE','MENU_RAIL_BODY_OVERLAP']) assert.ok(capture[87].code.includes(claim),claim);
 });
 
 test('새 항해 첫 카드 창 오발동 차단과 가죽·양피지 버튼 계약', () => {
@@ -4287,7 +4287,7 @@ test('대항해시대 4차 하천·절벽·수관 CC0 등록 및 지형 시차 �
 test('Mare naval weather and distant merchants preserve cadence and restore the scene',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const env=naval.slice(naval.indexOf('local envConnection'),naval.indexOf('-- [후미 흰 포말]'));
-  for(const token of ['if tickSum < (if MOBILE_VFX then 0.20 else 0.10) then return end','elapsed += tickSum','tickSum = 0','local driftTime, bobTime = elapsed * 0.055, elapsed * 1.2','math.sin(driftTime + merchant.speed) * 50','math.sin(bobTime + merchant.speed) * 0.27','if merchant.model:GetPivot() ~= pivot then merchant.model:PivotTo(pivot) end','0.035 + math.sin(elapsed * (if mode == "storm" then 1.5 else 0.6)) * 0.012','if sea.Color ~= waterColor then sea.Color = waterColor end','local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994','local brightness = -0.12 + 0.145 * daylightMix + (if flash then 0.23 else 0)','if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end','for _, anchor in oceanNodes do anchor:Destroy() end','for _, anchor in weatherNodes do anchor:Destroy() end','lighting.ClockTime, lighting.FogColor = savedLighting.clock, savedLighting.fogColor','bloom:Destroy()','sunRays:Destroy()','colorGrade:Destroy()']) assert.ok(env.includes(token),token);
+  for(const token of ['if tickSum < (if MOBILE_VFX then 0.20 else 0.10) then return end','elapsed += tickSum','tickSum = 0','local driftTime, bobTime = elapsed * 0.055, elapsed * 1.2','math.sin(driftTime + merchant.speed) * 50','math.sin(bobTime + merchant.speed) * 0.27','if merchant.model:GetPivot() ~= pivot then merchant.model:PivotTo(pivot) end','0.035 + math.sin(elapsed * (if mode == "storm" then 1.5 else 0.6)) * 0.012','if sea.Color ~= waterColor then sea.Color = waterColor end','local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994','local brightness = 0.035 - 0.010 * daylightMix + (if flash then 0.18 else 0)','if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end','for _, anchor in oceanNodes do anchor:Destroy() end','for _, anchor in weatherNodes do anchor:Destroy() end','lighting.ClockTime, lighting.FogColor = savedLighting.clock, savedLighting.fogColor','bloom:Destroy()','sunRays:Destroy()','colorGrade:Destroy()']) assert.ok(env.includes(token),token);
   assert.equal(env.split('envConnection:Disconnect()').length-1,2);
 });
 
@@ -4723,7 +4723,16 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.match(field,/biome\.clock = opts\.clockTime/);
  assert.match(field,/if initialWeather and table\.find\(weatherOptions, initialWeather\) then weather = initialWeather end/);
  assert.match(field,/biome\.clock \+ \(now - clockStart\) \* \(24 \/ 720\)/);
- assert.match(naval,/if not opts\.weatherId then\s+if mode == "fog"/);
+ assert.match(naval,/elseif not opts\.weatherId then\s+--[^\n]*\n\s*if mode == "fog"/);
+ const seaAreas=readText(root+'ReplicatedStorage/Shared/SeaAreas.luau');
+ const portTable=seaAreas.split('SeaAreas.PORTS = {')[1].split('\n}')[0];
+ const regionTable=naval.split('local seaRegions = {')[1].split('\n\t\t}')[0];
+ const seaIds=[...portTable.matchAll(/^\s*(\w+) = "/gm)].map(m=>m[1]).sort();
+ const regionRows=[...regionTable.matchAll(/^\s*(\w+) = \{ ([\d, ]+) \},/gm)];
+ assert.equal(seaIds.length,27);
+ assert.deepEqual(regionRows.map(m=>m[1]).sort(),seaIds);
+ for(const row of regionRows)for(const n of row[2].split(','))assert.ok(Number(n)>=1&&Number(n)<=16);
+ assert.match(naval,/if regionalCoasts then[\s\S]*?local portKey = tostring\(opts\.portId\)[\s\S]*?coastIndex = regionalCoasts\[portSeed % #regionalCoasts \+ 1\]\s*elseif not opts\.weatherId then/);
  assert.match(naval,/if not opts\.weatherId then\s+if coast\.id == "ghost"/);
  assert.match(naval,/elseif opts\.clockTime < 8 then "dawn" elseif opts\.clockTime < 17 then "day" else "sunset"/);
  assert.match(naval,/lighting\.ClockTime = if type\(opts\.clockTime\) == "number"/);
@@ -4735,7 +4744,10 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.match(naval,/local tideColor = coast\.water:Lerp\(Color3\.fromRGB\(17, 37, 54\), 0\.12 \+ \(1 - daylight\) \* 0\.24\)/);
  assert.match(naval,/if oceanTerrain\.WaterColor ~= tideColor then oceanTerrain\.WaterColor = tideColor end/);
  assert.match(naval,/daylightMix = daylight/);
- assert.match(naval,/local brightness = -0\.12 \+ 0\.145 \* daylightMix \+ \(if flash then 0\.23 else 0\)/);
+ assert.match(naval,/local brightness = 0\.035 - 0\.010 \* daylightMix \+ \(if flash then 0\.18 else 0\)/);
+ assert.match(naval,/colorGrade\.Brightness = if phase == "night" then 0\.035/);
+ assert.match(naval,/if mode ~= "storm" then colorGrade\.Brightness = 0\.035 - 0\.010 \* daylight end/);
+ assert.match(naval,/lighting\.Ambient, lighting\.ExposureCompensation = savedLighting\.indoorAmbient, savedLighting\.exposure/);
  assert.match(naval,/oceanTerrain\.WaterColor = oldWater\.color/);
  assert.match(naval,/lighting\.ClockTime, lighting\.FogColor = savedLighting\.clock, savedLighting\.fogColor/);
 });
@@ -5180,15 +5192,15 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   assert.match(source,/mastheadSize\.MinTextSize = 15/);
   assert.match(layout,/local compactLandscape = width >= 600 and width > height and height < 440/);
   assert.match(layout,/local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height/);
-  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if compactLedger then 120 else 72, 176\)/);
+  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if compactLedger then 132 else 128, 176\)/);
   for (const [width,height,count] of [[320,600,6],[390,700,3],[740,390,6],[832,384,6],[1024,768,6]]) {
     const compactLandscape=width>=600&&width>height&&height<440;
-    const rail=compactLandscape||(width>=700&&width>height), gap=4;
-    const railW=rail?(compactLandscape?88:Math.max(120,Math.min(172,Math.floor(width*.18)))):0;
-    const tab=rail?railW-5:Math.max(72,Math.min(176,Math.floor((width-12-(count-1)*gap)/count)));
+    const rail=compactLandscape||(width>=700&&width>height), gap=6;
+    const railW=rail?(compactLandscape?112:Math.max(132,Math.min(176,Math.floor(width*.19)))):0;
+    const tab=rail?railW-5:Math.max(128,Math.min(176,Math.floor((width-12-(count-1)*gap)/count)));
     assert.ok(tab>=44);
-    const total=count*(rail?(compactLandscape?62:50):tab)+(count-1)*gap;
-    const viewport=rail?height-52-10:width-12;
+    const total=count*(rail?(compactLandscape?66:52):tab)+(count-1)*gap;
+    const viewport=rail?height-(width>=660?58:98)-10:width-12;
     assert.ok(Math.max(0,total-viewport)+viewport>=total);
     assert.ok(width-(rail?railW+18:12)>=200);
   }
@@ -5216,14 +5228,14 @@ test('교역·조선의 상세 메뉴는 중복 머리줄을 줄이고 승인 �
   const trade=source.slice(source.indexOf('local function openTradeHall()'),source.indexOf('function openYardHall()'));
   const yard=source.slice(source.indexOf('function openYardHall()'));
   assert.match(trade,/local narrow = width < 640/);
-  assert.match(trade,/local headH = if message ~= "" then 84 else 44/);
+  assert.match(trade,/local headH = if message ~= "" then 92 else 52/);
   assert.doesNotMatch(trade,/local title = mkLabel\(top, "교역 장부 · "/);
   assert.match(trade,/commonStatus\.Size = UDim2\.fromOffset\(if backToList then math\.max\(90, width - 112\) else cashWidth, 36\)/);
   assert.match(trade,/local listWidth = if narrow then availableW else math\.floor\(availableW \* 0\.43\)/);
   assert.match(trade,/leave\.Visible = backToList/);
   assert.match(yard,/modelIcon\(button, "FacilityArt", entry\[3\], nil, 22, entry\[1\]\)/);
   assert.match(yard,/icon\.Name = "YardTabIcon"/);
-  assert.match(yard,/limit\.MinTextSize = 13/);
+  assert.match(yard,/limit\.MinTextSize = 14/);
 });
 
 
@@ -5266,7 +5278,7 @@ test('백과 필사본의 삽화 여백을 보존하고 모바일은 해상도 �
  const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
  const dex=source.slice(source.indexOf('function H.renderDex('),source.indexOf('function RENDERERS.encyclopedia()'));
  assert.match(dex,/AssetIds\["CardArt\/ency_bg_book"\]/);
- assert.match(dex,/art\.Size = UDim2\.new\(2, 0, 1, -55\)/);
+ assert.match(dex,/art\.Size = UDim2\.new\(2, 0, 1, -55 - footerExtra\)/);
  assert.match(dex,/art\.Position = UDim2\.fromScale\(if H\.dexReading then -1 else 0, 0\)/);
  assert.match(dex,/leaf\.Position = UDim2\.new\(if wide then 0\.15 elseif H\.dexReading then 0\.08 else 0\.27/);
  assert.match(dex,/leaf\.Size = UDim2\.new\(if wide then 0\.70 else 0\.65/);
@@ -5315,11 +5327,16 @@ test('중세 백과 분야 도판은 등록 시트만 사용하며 책장 연출
  const grid=source.slice(source.indexOf('function H.tileGrid('),source.indexOf('local function mkHeader('));
  assert.ok(grid.includes('CompanionAffinityFill'));
  assert.ok(grid.includes('math.clamp(it.affinity / 100, 0, 1)'));
- for(const [name,next,id] of [['recruit','crew','recruitDetailId'],['crew','status','crewDetailId']]){
+ assert.ok(!source.includes('function RENDERERS.recruit()'));
+ assert.ok(source.includes('elseif tabId == "recruit" then\n\t\ttabId = "crew"\n\t\tsectionPage = "recruit"'));
+ for(const [name,next,id] of [['crew','status','crewDetailId']]){
    const section=source.slice(source.indexOf('function RENDERERS.'+name+'()'),source.indexOf('function RENDERERS.'+next+'()'));
    assert.ok(section.includes('H.'+id+' = c.id; render()'));
    assert.ok(section.includes('H.'+id+' = nil; render()'));
    assert.ok(section.includes('affinity = c.affinity'));
+   assert.ok(section.includes('page == "recruit" and not c.joined'));
+   assert.ok(section.includes('page == "roster" and c.joined'));
+   assert.ok(section.includes('page = "roster"; H.crewPage = page'));
    assert.ok(section.includes('if not selected then'));
    for(const action of ['Recruit','Talk','Dismiss']) assert.ok(section.includes('call("'+action+'"'));
    assert.ok(section.includes('H.tileGrid(tiles, content, 190, 210, not selected)'));
@@ -5331,11 +5348,28 @@ test('중세 백과 분야 도판은 등록 시트만 사용하며 책장 연출
  const yard=source.slice(source.indexOf('local function renderYard(page)'),source.indexOf('function openYardHall()'));
  assert.ok(yard.includes('for _, s in (if previewShip then { previewShip } else {}) do'));
  assert.ok(yard.includes('YardShipChoice_'));
- assert.ok(yard.includes('H.shipPreviewId = s.id'));
+ assert.ok(yard.includes('H.shipPreviewId = candidate.id'));
+ assert.ok(!yard.includes('SelectShip3D_'));
+ assert.ok(yard.includes('if previewShip then H.shipPreviewId = previewShip.id end'));
  assert.ok(yard.includes('call("BuyShip", { shipId = s.id })'));
  assert.ok(yard.includes('s.canCarry and s.netCost <= view.player.coins'));
  assert.ok(yard.includes('math.max(520, left + 120 + 240)'));
- assert.ok(yard.includes('if narrow then -178 else -112'));
+ assert.ok(yard.includes('local stacked = chartWidth < 280'));
+ assert.ok(yard.includes('local footerHeight = chartHeight + 21'));
+ assert.ok(yard.includes('-chartHeight - (if narrow then 79 else 13)'));
+ assert.ok(yard.includes('row:SetAttribute("FooterHeight", footerHeight)'));
+ for (const width of [120,160,220,280,320,375,480,568,832,1024]) for (const left of [8,116]) {
+   const narrow=width<Math.max(520,left+120+240);
+   const chartWidth=Math.max(1,width-(narrow?24:left+132));
+   const stacked=chartWidth<280, stride=stacked?58:30, chartHeight=44+5*stride;
+   const footerHeight=chartHeight+21, buttonSpace=narrow?66:0;
+   const minimumRowHeight=100+footerHeight+buttonSpace;
+   const chartTop=minimumRowHeight-chartHeight-(narrow?79:13);
+   const chartBottom=chartTop+chartHeight;
+   assert.ok(chartTop>=100 && chartBottom<=minimumRowHeight-buttonSpace);
+   assert.ok(chartWidth-(stacked?0:192)>0 && (stacked?40:8)+14+2.52<=stride);
+ }
+ assert.ok(yard.includes('YardShipSelection'));
 });
 
  test('교역 목록과 상세는 특산 잠금·실제 세후손익·기준가를 동일하게 표시한다',()=>{
@@ -5554,17 +5588,21 @@ test('기능 카드와 상세 카드를 구분하고 실제 수치와 터치 영
  assert.ok(grid.includes('it.btn2.onClick, it.btn2.enabled ~= false'));
  assert.ok(grid.includes('CompanionAffinityFill'));
  const row=source.slice(source.indexOf('local function mkRow('),source.indexOf('function H.tileGrid('));
- assert.ok(row.includes('math.max(layout.AbsoluteContentSize.Y + 12, iconHeight)'));
+ assert.ok(row.includes('local contentHeight = layout.AbsoluteContentSize.Y'));
+ assert.ok(row.includes('math.max(contentHeight + 12, iconHeight)'));
+ assert.ok(row.includes('lastWidth == width and lastContentHeight == contentHeight and lastFooter == footerHeight'));
  assert.ok(row.includes('buttonRows * 60 + 6'));
  const metrics=source.slice(source.indexOf('function H.statStrip('),source.indexOf('function RENDERERS.harbor('));
- assert.ok(metrics.includes('math.clamp(math.floor((width + 6) / 136), 1, #items)'));
+ assert.ok(metrics.includes('math.clamp(math.floor((width + 6) / 156), 1, #items)'));
  assert.ok(metrics.includes('if used and maximum > 0 then'));
  assert.ok(metrics.includes('math.clamp((tonumber(used) or 0) / maximum, 0, 1)'));
- assert.ok(source.includes('p.portName .. " · " .. tabName'));
+ assert.ok(source.includes('H.pageDetails.Text = p.portName'));
+ assert.ok(!source.includes('H.pageDetails.Text = if #grp.tabs > 1'));
+ assert.ok(source.includes('local selectedIndex = table.find(grp.tabs, currentTab) or 1'));
  for(const width of [240,280,320,384,520,800]){
   for(const count of [1,2,3,5,8]){
-   const cols=Math.min(count,Math.max(1,Math.floor((width+6)/136)));
-   assert.ok((width-6*(cols-1))/cols>=130);
+   const cols=Math.min(count,Math.max(1,Math.floor((width+6)/156)));
+   assert.ok((width-6*(cols-1))/cols>=150);
   }
  }
  assert.ok(49+42<=152-48-8,'일반 카드 설명과 행동 버튼이 겹치지 않는다');
@@ -5602,4 +5640,15 @@ test('의뢰 보상은 실제 수치 우선과 고정 확인 버튼을 유지한
  for(const key of ['discovery','card','permit']) assert.ok(reward.includes('d.receipt.'+key));
  assert.ok(reward.includes('if epic and not reduced then'));
  for(const h of [320,360,384,480,600,800]) assert.ok(Math.min(560,h*0.88)-70>=210);
+});
+
+test('야간 해전 노출 원복과 구매 호위함의 실제 지원 포격 연결',()=>{
+  const root='roblox-games/mare-essentia/src/';
+  const naval=readText(root+'ReplicatedStorage/Shared/NavalBattle.luau');
+  const battle=readText(root+'ServerScriptService/Services/Battle.luau');
+  const boss=readText(root+'ServerScriptService/Services/Boss.luau');
+  for(const token of ['savedLighting.indoorAmbient, savedLighting.exposure','NavalNightIdentification','NavalNightDeckLight','NavalPurchasedEscort','NavalAlliedHits','base *= 1 - allyGuns / math.max(1, opts.sim.me.cannons)','and not RT then']) assert.ok(naval.includes(token),token);
+  assert.ok(battle.includes('math.floor(escortCount * escortDef.cannons * 0.6)'));
+  assert.ok(battle.includes('def.cannons + S.State.fleetCannons(state) + escortCannons'));
+  for(const source of [battle,boss]) assert.ok(source.includes('escortCount = f.escortCount'));
 });

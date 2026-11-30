@@ -1478,6 +1478,27 @@ export function applyVibeFanInResults(queueInput, results = []) {
       ...codingStrategyFailureEvidence(row),
       ...neuralTransactions.get(row).evidence
     ]).map(clean).filter(Boolean))];
+    // [자산 제작 시간] 현재 예약의 선택된 후보 생성 구간만 한 번 누적한다.
+    // 재질 다운로드·검수·대기 시간과 다른 추측 후보의 병렬 시간은 합산하지 않는다.
+    const candidateMs=Number(winner?.metrics?.candidateMs);
+    const practiceOnly=variants.some(row=>(row.evidence||[]).includes('learning-practice-only'));
+    if(currentTask.assetProductionLane===true&&expectedReservationId&&!practiceOnly
+      &&Number.isSafeInteger(candidateMs)&&candidateMs>0){
+      const prefix='asset-quality-workload:v1:';
+      const previous=(currentTask.evidence||[]).findLast(value=>value.startsWith(prefix))||'';
+      const match=/^asset-quality-workload:v1:(\d+):(\d+):([^:]+)$/.exec(previous);
+      const lease=encodeURIComponent(expectedReservationId);
+      if(match?.[3]!==lease){
+        const oldMs=Number(match?.[1]||0),oldCount=Number(match?.[2]||0);
+        const total=Math.min(Number.MAX_SAFE_INTEGER,(Number.isSafeInteger(oldMs)?oldMs:0)+candidateMs);
+        const count=Math.min(Number.MAX_SAFE_INTEGER,(Number.isSafeInteger(oldCount)?oldCount:0)+1);
+        queue=createVibeContinuousQueue({maxConcurrentTasks:queue.maxConcurrentTasks,
+          tasks:queue.tasks.map(task=>task.id===taskId?{...task,evidence:[
+            ...(task.evidence||[]).filter(value=>!value.startsWith(prefix)),
+            prefix+total+':'+count+':'+lease
+          ]}:task)});
+      }
+    }
     if (passes.length) {
       const practiceWinner=passes.find(row=>{
         const ev=(Array.isArray(row.evidence)?row.evidence:[]).map(clean);

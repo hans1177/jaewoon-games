@@ -32,3 +32,19 @@ test('화면: 초상+말풍선·눌러서 다음·창/장면 중 숨김·개발 
   assert.match(c, /"Chatter"/);
   assert.match(c, /ReducedMotionEnabled/);
 });
+
+test('잡담 창은 플레이어 상태 카드 바로 아래에 배치되고 긴 문장은 스크롤한다', () => {
+  const c = game.split('[동료 잡담 팝업')[1].split('-- 개발 캡처용: 로컬에서 "DevCall"')[0];
+  assert.match(c, /local anchor = H\.hudCard/);
+  assert.match(c, /local top = at\.Y \+ anchor\.AbsoluteSize\.Y \+ 6/);
+  assert.match(c, /root\.Position = UDim2\.fromOffset\(at\.X, top\)/);
+  assert.match(c, /textScroll\.CanvasSize = UDim2\.fromOffset\(0, textH\)/);
+  assert.match(c, /root\.Parent = hud/);
+});
+test('항구는 영입 동료를 소환하지 않고 탐험에서만 기존 동료 목록을 전달한다', () => {
+  const port = game.split('pcall(PortScene.build, {')[1].split('}, function(tab, facility)')[0];
+  assert.doesNotMatch(port, /companions\s*=/);
+  assert.doesNotMatch(game, /table\.concat\(crewIds, ","\)/);
+  assert.match(game, /if c\.joined and #allyNames < 2 then/);
+  assert.match(game, /allies = allyNames/);
+});

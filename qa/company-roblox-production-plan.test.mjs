@@ -755,3 +755,31 @@ test('Roblox Vibe ten capability upgrades remain scoped to existing owned source
     row.mode==='REPAIR_EXISTING_ONLY'&&!row.runtimeVerified));
   assert.match(robloxProductionPromptLines(repair).join('\n'),/REPAIR_EXISTING_ONLY forbids new gameplay/);
 });
+
+test('existing precision production assigns advisory refinement budgets without accepting source-only quality',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-iterative-quality-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ fs.mkdirSync(path.join(root,'company-learning'),{recursive:true});
+ const policyPath=path.join(root,'company-learning','platform-release-roadmap.json');
+ fs.writeFileSync(policyPath,JSON.stringify({assetProductionParallelContract:{parallelism:{qualityFirstDevelopment:{qualityBeforeVolume:true}}}}));
+ const base={gameId:'asset-demo',goal:'기존 모델 검수'};
+ const cases=[['일반','NORMAL',10,[2,3]],['희귀','RARE',20,[3,5]],['전설','LEGENDARY',40,[5,8]],['신화','MYTHIC_BOSS',60,[8,12]]];
+ for(const [grade,tier,minutes,passes] of cases){
+  const plan=buildVibeAssetProductionPlan({task:{...base,assetRarity:grade},repoRoot:root,target:'roblox',manifest:{assets:[]}});
+  const q=plan.precisionProduction.iterativeQuality;
+  assert.equal(q.tier,tier);
+  assert.equal(q.budgets[tier].recommendedCumulativeMinutes,minutes);
+  assert.deepEqual(q.budgets[tier].recommendedPasses,passes);
+  assert.equal(q.runtimeVerified,false);
+  assert.equal(q.retainKnownGoodBindingUntilVerifiedImprovement,true);
+  assert.equal(q.nativeBeforeAfterAndMobileRegressionRequired,true);
+  assert.equal(q.noNewQueueOrScheduler,true);
+  assert.match(assetProductionGuidance(plan),/ITERATIVE ASSET QUALITY/);
+ }
+ const boss=buildVibeAssetProductionPlan({task:{...base,assetRole:'BOSS'},repoRoot:root,target:'roblox',manifest:{assets:[]}});
+ assert.equal(boss.precisionProduction.iterativeQuality.tier,'MYTHIC_BOSS');
+ fs.writeFileSync(policyPath,'{}');
+ const disabled=buildVibeAssetProductionPlan({task:base,repoRoot:root,target:'roblox',manifest:{assets:[]}});
+ assert.equal(disabled.precisionProduction.iterativeQuality,null);
+ assert.doesNotMatch(assetProductionGuidance(disabled),/ITERATIVE ASSET QUALITY/);
+});

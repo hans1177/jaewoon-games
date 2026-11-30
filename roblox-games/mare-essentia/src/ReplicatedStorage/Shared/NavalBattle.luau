@@ -518,14 +518,51 @@ function NavalBattle.play(opts)
 			elseif string.find(weather, "맑", 1, true) or string.find(weather, "clear", 1, true) then "clear"
 			elseif sceneSeed % 3 == 0 then "rain" else "clear"
 		local coastIndex = regions[sceneSeed % #regions + 1]
-		-- 예보가 전달된 실제 플레이에서는 기상만으로 다른 대륙 해안 모델을 고르지 않는다.
-		if not opts.weatherId then
+		-- [해역 지시서] 해전·항해에서 같은 항구→해역 정본을 참조한다.
+		local briefSea = SeaAreas.seaOf(opts.portId)
+		-- 27해역 전용 원본 확보 전에도 승인 공용 해안은 지역에 맞게 고정한다.
+		-- 기존 coasts의 번호만 사용한다. 적·선박·날씨가 바뀌어도 같은 항구의 해안은 유지한다.
+		local seaRegions = {
+			north_sea = { 7 },
+			baltic = { 7 },
+			channel = { 7, 13 },
+			biscay = { 2 },
+			iberian_atlantic = { 3, 9 },
+			med_west = { 3 },
+			med_east = { 3, 14 },
+			red_sea = { 14 },
+			arabian = { 14, 6 },
+			swahili = { 15, 11 },
+			cape = { 9 },
+			malabar = { 6 },
+			bengal = { 6, 5 },
+			malacca = { 5, 14 },
+			spice_islands = { 10, 11 },
+			south_china = { 5 },
+			east_china = { 4, 5 },
+			japan_sea = { 4 },
+			caribbean = { 1 },
+			gulf_mexico = { 1, 11 },
+			brazil = { 11, 15 },
+			pacific_south_america = { 9, 2 },
+			north_atlantic_america = { 7, 2 },
+			west_africa = { 15, 11 },
+			atlantic_islands = { 10, 9 },
+			south_pacific = { 11, 10 },
+			north_pacific = { 7, 2 },
+		}
+		local regionalCoasts = briefSea and seaRegions[briefSea]
+		if regionalCoasts then
+			local portSeed = 17
+			local portKey = tostring(opts.portId)
+			for i = 1, #portKey do portSeed = (portSeed * 131 + string.byte(portKey, i)) % 2147483647 end
+			coastIndex = regionalCoasts[portSeed % #regionalCoasts + 1]
+		elseif not opts.weatherId then
+			-- 해역을 확인할 수 없는 기존 호출의 연출만 유지한다.
 			if mode == "fog" and sceneSeed % 3 == 0 then coastIndex = 12 end
 			if roughSeas and sceneSeed % 4 == 0 then coastIndex = 2 end
 		end
 		local coast = coasts[coastIndex]
-		-- [해역 지시서] 해전·항해에서 같은 항구→해역 정본을 참조한다.
-		local briefSea = SeaAreas.seaOf(opts.portId)
 		folder:SetAttribute("NavalBriefSea", briefSea or "")
 		-- [해역 고유 정체성] 지중해는 노을, 야간 해역은 달빛, 유령 해역은 해무를 반드시 유지한다.
 		if coast.id == "mediterranean" or coast.id == "gold_coast" then phase = "sunset"
@@ -573,19 +610,21 @@ function NavalBattle.play(opts)
 		local savedLighting = {
 			clock = lighting.ClockTime, fogColor = lighting.FogColor,
 			fogStart = lighting.FogStart, fogEnd = lighting.FogEnd,
-			ambient = lighting.OutdoorAmbient, shadowSoftness = lighting.ShadowSoftness,
+			ambient = lighting.OutdoorAmbient, indoorAmbient = lighting.Ambient, exposure = lighting.ExposureCompensation, shadowSoftness = lighting.ShadowSoftness,
 		}
 		-- [수평선 실루엣] 기존 태양 방향은 유지하고 물가·돛·절벽의 그림자 경계를 부드럽게 한다.
 		lighting.ShadowSoftness = if mode == "storm" or mode == "fog" then 0.48 else 0.30
 		lighting.ClockTime = if type(opts.clockTime) == "number" and opts.clockTime >= 0 and opts.clockTime < 24 then opts.clockTime
 			elseif phase == "night" then 21.15 elseif phase == "sunset" then 17.45 else 11.8
 		lighting.FogColor = skyColor
-		lighting.FogStart = if mode == "fog" then 210 elseif mode == "storm" then 370 else 690
+		lighting.FogStart = if mode == "fog" then 340 elseif mode == "storm" then 460 else 690
 		lighting.FogEnd = if mode == "fog" then 950 elseif mode == "storm" then 1250 else 1900
-		lighting.OutdoorAmbient = if phase == "night" then Color3.fromRGB(72, 96, 132)
+		lighting.OutdoorAmbient = if phase == "night" then Color3.fromRGB(116, 139, 170)
 			elseif mode == "storm" then Color3.fromRGB(101, 117, 130)
 			elseif phase == "dawn" then Color3.fromRGB(121, 144, 177)
 			else Color3.fromRGB(153, 174, 184)
+		lighting.Ambient = if phase == "night" then Color3.fromRGB(82, 99, 125) else savedLighting.indoorAmbient
+		lighting.ExposureCompensation = if phase == "night" then math.max(savedLighting.exposure, 0.25) else savedLighting.exposure
 		local originalAtmosphere = lighting:FindFirstChildOfClass("Atmosphere")
 		local atmosphere = originalAtmosphere or Instance.new("Atmosphere")
 		local savedAtmosphere = if originalAtmosphere then {
@@ -600,9 +639,9 @@ function NavalBattle.play(opts)
 		atmosphere.Decay = if phase == "sunset" then Color3.fromRGB(216, 153, 120)
 			elseif phase == "night" then Color3.fromRGB(90, 125, 170)
 			else coast.sky:Lerp(Color3.fromRGB(113, 154, 186), if mode == "storm" then 0.24 else 0.39)
-		atmosphere.Density = if mode == "fog" then 0.43 elseif mode == "storm" then 0.34 else 0.20
+		atmosphere.Density = if mode == "fog" then 0.32 elseif mode == "storm" then 0.28 else 0.18
 		atmosphere.Offset = if mode == "fog" then 0.05 else 0.22
-		atmosphere.Haze = if mode == "fog" then 3.1 elseif mode == "storm" then 2.0 else 0.85
+		atmosphere.Haze = if mode == "fog" then 2.0 elseif mode == "storm" then 1.6 else 0.70
 		atmosphere.Glare = if mode == "storm" or phase == "night" then 0 else 0.22
 		if not originalAtmosphere then atmosphere.Parent = lighting end
 		local terrain = workspace.Terrain
@@ -632,10 +671,10 @@ function NavalBattle.play(opts)
 		sunRays.Parent = lighting
 		local colorGrade = Instance.new("ColorCorrectionEffect")
 		colorGrade.Name = "NavalBattleEnvironmentGrade"
-		colorGrade.TintColor = if phase == "night" then Color3.fromRGB(162, 181, 219)
+		colorGrade.TintColor = if phase == "night" then Color3.fromRGB(208, 224, 250)
 			elseif phase == "dawn" then Color3.fromRGB(205, 219, 245)
 			elseif phase == "sunset" then Color3.fromRGB(255, 220, 188) else Color3.fromRGB(241, 249, 255)
-		colorGrade.Brightness = if phase == "night" then -0.12 elseif phase == "sunset" then 0.015 else 0.025
+		colorGrade.Brightness = if phase == "night" then 0.035 elseif phase == "sunset" then 0.015 else 0.025
 		colorGrade.Contrast = if mode == "storm" then 0.09 else 0.035
 		colorGrade.Saturation = if mode == "storm" then -0.24 elseif phase == "night" then -0.12 else 0
 		colorGrade.Parent = lighting
@@ -779,8 +818,8 @@ function NavalBattle.play(opts)
 		task.delay(1.0, function()
 			if not folder.Parent then return end
 			local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-			local terrain = lib and lib:FindFirstChild("Terrain")
-			if not terrain then return end
+			-- Terrain이 비어 있어도 승인 Naval 전용 배경은 독립적으로 로드한다.
+			if not lib then return end
 			local shoreModels = {}
 			for index, spec in coast.props do
 				if not MOBILE_VFX or index <= 3 then table.insert(shoreModels, spec) end
@@ -964,8 +1003,10 @@ function NavalBattle.play(opts)
 					:Lerp(Color3.fromRGB(255, 190, 142), dusk * 0.65)
 				skyColor = coast.sky:Lerp(horizon, 0.60 - daylight * 0.28)
 				lighting.FogColor = skyColor
-				lighting.OutdoorAmbient = Color3.fromRGB(72, 96, 132):Lerp(
+				lighting.OutdoorAmbient = Color3.fromRGB(116, 139, 170):Lerp(
 					if mode == "storm" then Color3.fromRGB(101, 117, 130) else Color3.fromRGB(153, 174, 184), daylight)
+				lighting.Ambient = Color3.fromRGB(82, 99, 125):Lerp(savedLighting.indoorAmbient, daylight)
+				lighting.ExposureCompensation = math.max(savedLighting.exposure, 0.25) * (1 - daylight) + savedLighting.exposure * daylight
 				atmosphere.Color = skyColor:Lerp(Color3.fromRGB(222, 231, 238), 0.20 + daylight * 0.15)
 				atmosphere.Decay = Color3.fromRGB(90, 125, 170):Lerp(coast.sky:Lerp(Color3.fromRGB(113, 154, 186), 0.39), daylight)
 					:Lerp(Color3.fromRGB(216, 153, 120), dusk * 0.65)
@@ -974,10 +1015,10 @@ function NavalBattle.play(opts)
 					else Color3.fromRGB(110, 124, 157):Lerp(Color3.fromRGB(233, 232, 220), daylight)
 						:Lerp(Color3.fromRGB(192, 192, 223), dawn * 0.65):Lerp(Color3.fromRGB(230, 171, 146), dusk * 0.65)
 				sunRays.Intensity = if mode == "storm" then 0 else daylight * (if MOBILE_VFX then 0.025 else 0.07)
-				colorGrade.TintColor = Color3.fromRGB(162, 181, 219):Lerp(Color3.fromRGB(241, 249, 255), daylight)
+				colorGrade.TintColor = Color3.fromRGB(208, 224, 250):Lerp(Color3.fromRGB(241, 249, 255), daylight)
 					:Lerp(Color3.fromRGB(205, 219, 245), dawn * 0.65):Lerp(Color3.fromRGB(255, 220, 188), dusk * 0.65)
 				colorGrade.Saturation = if mode == "storm" then -0.24 else -0.12 * (1 - daylight)
-				if mode ~= "storm" then colorGrade.Brightness = -0.12 + 0.145 * daylight end
+				if mode ~= "storm" then colorGrade.Brightness = 0.035 - 0.010 * daylight end
 				foamColor = Color3.fromRGB(123, 163, 198):Lerp(Color3.fromRGB(198, 238, 237), daylight)
 				if oceanReady then
 					oceanTerrain.WaterReflectance = 0.08 + 0.07 * daylight
@@ -1004,7 +1045,7 @@ function NavalBattle.play(opts)
 			if sea.Color ~= waterColor then sea.Color = waterColor end
 			if mode == "storm" then
 				local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994
-				local brightness = -0.12 + 0.145 * daylightMix + (if flash then 0.23 else 0)
+				local brightness = 0.035 - 0.010 * daylightMix + (if flash then 0.18 else 0)
 				if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end
 			end
 		end)
@@ -1016,6 +1057,7 @@ function NavalBattle.play(opts)
 			lighting.ClockTime, lighting.FogColor = savedLighting.clock, savedLighting.fogColor
 			lighting.FogStart, lighting.FogEnd = savedLighting.fogStart, savedLighting.fogEnd
 			lighting.OutdoorAmbient = savedLighting.ambient
+			lighting.Ambient, lighting.ExposureCompensation = savedLighting.indoorAmbient, savedLighting.exposure
 			lighting.ShadowSoftness = savedLighting.shadowSoftness
 			if savedAtmosphere and atmosphere.Parent then
 				atmosphere.Density, atmosphere.Offset = savedAtmosphere.density, savedAtmosphere.offset
@@ -1086,9 +1128,14 @@ function NavalBattle.play(opts)
 	end
 	local shipDef = ShipDefs.Ships[opts.shipId or ""]
 	local myLen = if shipDef then math.clamp(26 + shipDef.hull * 0.1, 30, 52) else 40
-	local myTop = if shipDef then 12 + shipDef.speed * 1.2 else 19
+	local myTop = (if shipDef then 12 + shipDef.speed * 1.2 else 19)
+		* (1 + (opts.sim and opts.sim.me.duty and opts.sim.me.duty.speed or 0))
 	local cannon = NC[SHIP_CANNON[opts.shipId or ""] or "demi"]
 	local me = newShip(PLAYER_SHIP[opts.shipId] or "ship-medium", myLen, Vector3.new(-80, 0, 50), 0, nil, opts.shipId)
+	if opts.shipRefit and opts.shipId then
+		ShipDefs.applyRefitAppearance(me.model, opts.shipId, opts.shipRefit.cannonId, opts.shipRefit.plating, Color3.fromRGB)
+		require(script.Parent.Flags).applySailDesign(me.model, opts.shipId, opts.shipRefit.sailDesign, ShipDefs, AssetIds)
+	end
 	local enemyDef = not opts.isBoss and opts.enemyShipId and ShipDefs.Ships[opts.enemyShipId]
 	local enemyAsset = if opts.isBoss then "ship-pirate-large" elseif enemyDef then PLAYER_SHIP[opts.enemyShipId] or "ship-medium" else "ship-pirate-medium"
 	local enemyLength = if opts.isBoss then 54 elseif enemyDef then math.clamp(24 + enemyDef.hull * 0.08, 30, 54) else 40
@@ -1121,11 +1168,13 @@ function NavalBattle.play(opts)
 	if opts.escort then
 		opts.escort.ship = newShip(PLAYER_SHIP[opts.escort.shipId] or "ship-medium", 38, me.pos + Vector3.new(-45, 0, 28), 0, nil, opts.escort.shipId)
 	end
-	-- 해적 호위선: 연출용 (싸움 결과에는 영향 없음)
+	-- 적 호위선: 기존 퀘스트 종류별 승인 함선만 사용. 장식 호위선은 기존처럼 피해를 주지 않는다.
 	local escorts = {}
-	local escortCount = if opts.isBoss or opts.cardOnly or opts.enemyKind == "fort" then 0 else 2
+	local escortCount = if opts.isBoss or opts.cardOnly or opts.enemyKind == "fort" or opts.enemyKind == "smuggler" then 0
+		elseif opts.enemyKind == "pirate" or opts.enemyKind == "escort" then 1 else 2
 	for i = 1, escortCount do
-		local e = newShip("ship-pirate-small", 28, Vector3.new(80 + i * 40, 0, -70 + i * 80), math.pi + (i - 1.5) * 0.4)
+		local supportId = if opts.enemyKind == "warship" then "frigate" elseif opts.enemyKind == "supply" then "brigantine" else nil
+		local e = newShip(if supportId then PLAYER_SHIP[supportId] or "ship-small" else "ship-pirate-small", 28, Vector3.new(80 + i * 40, 0, -70 + i * 80), math.pi + (i - 1.5) * 0.4, nil, supportId)
 		e.speed = 5
 		table.insert(escorts, e)
 	end
@@ -1134,20 +1183,67 @@ function NavalBattle.play(opts)
 	local allies = {}
 	do
 		local ShipsMod = require(script.Parent:WaitForChild("Ships")).Ships
-		for i, id in (opts.fleetIds or {}) do
-			if i > 4 then
-				break
-			end
+		local fleetIds = table.clone(opts.fleetIds or {})
+		-- 구매형 호위함은 기존 보유 수량에서 생성한다. 저장된 선박 ID는 바꾸지 않는다.
+		local ownedCount = if opts.sim and opts.sim.me and opts.sim.me.escortCount ~= nil then opts.sim.me.escortCount
+			else math.max(0, #(opts.fleet or {}) - #fleetIds)
+		if not opts.cardOnly and not opts.card then
+			for _ = 1, math.clamp(math.floor(ownedCount), 0, 3) do table.insert(fleetIds, "brigantine") end
+		end
+		for i, id in fleetIds do
+			if i > 7 then break end
 			local fd = ShipsMod[id]
 			if fd then
 				local len = math.clamp(24 + fd.hull * 0.08, 26, 44)
 				local side = if i % 2 == 1 then 1 else -1
 				local al = newShip(PLAYER_SHIP[id] or "ship-small", len, me.pos + Vector3.new(-26 * math.ceil(i / 2), 0, 22 * side * math.ceil(i / 2)), 0, nil, id)
 				al.nc = NC[SHIP_CANNON[id] or "demi"]
+				al.cannonCount = fd.cannons
+				al.model:SetAttribute("NavalPurchasedEscort", i > #(opts.fleetIds or {}))
 				al.slot = Vector3.new(-30 * math.ceil(i / 2), 0, 24 * side * math.ceil(i / 2))
 				al.topSpeed = 12 + fd.speed * 1.2
 				al.nextFire = os.clock() + 2 + i * 0.6
 				table.insert(allies, al)
+			end
+		end
+	end
+
+	-- [야간 식별] 실제 선체에만 부착. 전투가 아닌 카드 장면과 해상 괴물에는 등불을 붙이지 않는다.
+	if not opts.cardOnly then
+		folder:SetAttribute("NavalAlliedShipCount", #allies)
+		for _, group in { { me }, { foe }, allies, escorts } do
+			for _, sh in group do
+				local enemy = sh == foe or table.find(escorts, sh) ~= nil
+				sh.model:SetAttribute("NavalShipRole", if enemy then "enemy" elseif sh == me then "flagship" else "ally")
+				if not sh.isSeaCreature then
+					local outline = Instance.new("Highlight")
+					outline.Name = "NavalNightIdentification"
+					outline.FillTransparency = 1
+					outline.OutlineColor = if enemy then Color3.fromRGB(244, 120, 105) else Color3.fromRGB(118, 220, 222)
+					outline.OutlineTransparency = 0.52
+					outline.DepthMode = Enum.HighlightDepthMode.Occluded
+					outline.Enabled = folder:GetAttribute("NavalTimePhase") == "night"
+					outline.Parent = sh.model
+					sh.nightOutline = outline
+					if sh == me or sh == foe then
+						local rootPart = sh.model.PrimaryPart or sh.model:FindFirstChildWhichIsA("BasePart", true)
+						if rootPart then
+							local box, size = sh.model:GetBoundingBox()
+							local anchor = Instance.new("Attachment")
+							anchor.Name = "NavalNightDeckLight"
+							anchor.Parent = rootPart
+							anchor.WorldPosition = box.Position + Vector3.new(0, size.Y * 0.16, 0)
+							local lamp = Instance.new("PointLight")
+							lamp.Color = Color3.fromRGB(255, 216, 158)
+							lamp.Range = if MOBILE_VFX then 22 else 35
+							lamp.Brightness = 1.5
+							lamp.Shadows = false
+							lamp.Enabled = outline.Enabled
+							lamp.Parent = anchor
+							sh.nightLamp = lamp
+						end
+					end
+				end
 			end
 		end
 	end
@@ -1424,17 +1520,47 @@ function NavalBattle.play(opts)
 	adviceCorner.CornerRadius = UDim.new(0, 8)
 	adviceCorner.Parent = adviceLine
 	local adviceNext, adviceShown = 0, {}
-	local function navalSay(key, text, now)
-		if now < adviceNext or (adviceShown[key] or 0) >= 2 then return false end
+	do
+		local portrait = Instance.new("ImageLabel")
+		portrait.Name = "DutyPortrait"
+		portrait.BackgroundTransparency = 1
+		portrait.Size = UDim2.fromOffset(32, 42)
+		portrait.Position = UDim2.fromOffset(3, 0)
+		portrait.ScaleType = Enum.ScaleType.Fit
+		portrait.ZIndex = 26
+		portrait.Visible = false
+		portrait.Parent = adviceLine
+	end
+	local function navalSay(key, text, now, dutyField)
+		if now < adviceNext or (adviceShown[key] or 0) >= (if dutyField then 1 else 2) then return false end
+		local support = nil
+		if dutyField then
+			for _, info in (opts.sim and opts.sim.me.duty and opts.sim.me.duty.entries) or {} do
+				if info.field == dutyField then support = info; break end
+			end
+			if not support then return false end
+		end
+		local portrait = adviceLine.DutyPortrait
+		portrait.Visible = false
+		if support and opts.dutyPortrait then
+			local asset, offset, size = opts.dutyPortrait(support.id)
+			if asset then
+				portrait.Image = "rbxassetid://" .. tostring(asset)
+				portrait.ImageRectOffset = offset or Vector2.zero
+				portrait.ImageRectSize = size or Vector2.zero
+				portrait.Visible = true
+			end
+		end
 		adviceShown[key] = (adviceShown[key] or 0) + 1
 		adviceNext = now + 9
-		adviceLine.Text = string.format("%s: %s", opts.advisorName or "동료", text)
+		adviceLine.Text = string.format("%s%s: %s", if portrait.Visible then "　　　" else "", if support then support.companionName else opts.advisorName or "동료", text)
 		adviceLine.BackgroundTransparency = 0.35
 		adviceLine.TextTransparency = 0
 		adviceLine.TextStrokeTransparency = 1
 		local Tw = game:GetService("TweenService")
 		task.delay(5.5, function()
 			if adviceLine.Parent then
+				portrait.Visible = false
 				Tw:Create(adviceLine, TweenInfo.new(0.6), { BackgroundTransparency = 1, TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 			end
 		end)
@@ -6085,6 +6211,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end
 	-- sink: nil 또는 { k = 0~1 침몰 진행, side = ±1 기우는 쪽 }
 	local function poseShip(sh, t, sink, seaMood)
+		if sh.nightOutline and t >= (sh.nextNightAt or 0) then
+			sh.nextNightAt = t + 0.5
+			local enabled = folder:GetAttribute("NavalTimePhase") == "night" and not sink
+			sh.nightOutline.Enabled = enabled
+			if sh.nightLamp then sh.nightLamp.Enabled = enabled end
+		end
 		-- 방향을 틀면 바깥쪽으로 기울고(롤), 속도가 붙으면 선수가 살짝 든다. 피해가 쌓이면 한쪽으로 기울며 가라앉는다.
 		local dTheta = (sh.theta - (sh.lastTheta or sh.theta) + math.pi) % (math.pi * 2) - math.pi
 		sh.lastTheta = sh.theta
@@ -6389,6 +6521,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			return
 		end
 		if toPlayer then
+			navalSay("duty_pump", "피해 분석 · 패시브 지원", os.clock(), "pump")
 			amount = amount * (1 - math.clamp(opts.sim.me.pumpReduction or 0, 0, 0.8))
 			rt.meHull = math.max(0, rt.meHull - amount)
 			rt.meCrew = math.max(1, rt.meCrew - amount * 0.06)
@@ -6424,6 +6557,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 	end
 	local function rtBoard()
+		navalSay("duty_melee", "전술 지휘 · 패시브 지원", os.clock(), "melee")
 		local fa = table.clone(opts.sim.me)
 		fa.hull, fa.crew = math.max(1, rt.meHull), math.max(1, math.floor(rt.meCrew))
 		local fb = table.clone(opts.sim.foe)
@@ -6476,6 +6610,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local wf = windFactor(me.theta)
 			if phase == "duel" and not opts.cardOnly and not finished then
 				local dist = (foe.pos - me.pos).Magnitude
+				if RT and (stickThrottle or throttle) > 0 then
+					navalSay("duty_helm", "항로 조율 · 패시브 지원", now, "speed")
+				end
 				if meHp < 0.35 then
 					navalSay("hull", "선체가 위험해요! 회피 기동으로 빠지거나 적선과 거리를 벌려요.", now)
 				elseif foeHp < 0.25 then
@@ -6517,8 +6654,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local rot = CFrame.Angles(0, -me.theta, 0)
 				local slot = me.pos + rot:VectorToWorldSpace(al.slot)
 				local dv = slot - al.pos
-				al.theta = al.theta + (((math.atan2(dv.Z, dv.X) - al.theta + math.pi) % (math.pi * 2)) - math.pi) * math.min(1, dt * 2)
-				al.speed = math.min(al.topSpeed * 1.3, dv.Magnitude * 1.2)
+				local targetAngle = if dv.Magnitude > 10 then math.atan2(dv.Z, dv.X)
+					else math.atan2(foe.pos.Z - al.pos.Z, foe.pos.X - al.pos.X) + math.pi * 0.5
+				steerToward(al, targetAngle, dt, 2)
+				al.speed = if dv.Magnitude > 10 then math.min(al.topSpeed * 1.3, dv.Magnitude * 1.2) else 0
 				al.pos += forward(al.theta) * al.speed * dt
 			end
 
@@ -6628,6 +6767,31 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						local lead = foe.pos + forward(foe.theta) * foe.speed * cannon.dur
 						local acc = math.clamp((side - 0.3) / 0.7, 0.35, 1) * (1 - 0.3 * d / cannon.range)
 						local base = opts.sim.me.cannons * 1.6 * opts.sim.me.cannonMult * (0.85 + 0.3 * math.random()) * Combat.SIM.volley
+						-- 서버가 계산한 선단 포격 예산을 실제 호위함 포탄에 분배한다. 추가 피해를 이중 계상하지 않는다.
+						local shareLeft = math.max(0, opts.sim.me.cannons - (shipDef and shipDef.cannons or opts.sim.me.cannons))
+						for _, al in allies do
+							if shareLeft <= 0 then break end
+							local target = foe.pos - al.pos
+							local angle = if target.Magnitude > 0.1 then math.abs(forward(al.theta):Cross(target.Unit).Y) else 0
+							if now >= al.nextFire and target.Magnitude < al.nc.range and angle > 0.5 then
+								local guns = math.min(shareLeft, math.max(0, al.cannonCount * 0.6))
+								local fraction = guns / math.max(1, opts.sim.me.cannons)
+								local amount = base * fraction * acc
+								local aim = foe.pos + forward(foe.theta) * foe.speed * al.nc.dur
+								al.nextFire = now + al.nc.cd
+								shareLeft -= guns
+								-- 기준 총 피해는 base로 고정하고 기함 몫에서 실제 지원 포격 몫을 뺀다.
+								shoot(al.pos, aim, function()
+									rt.hits += 1
+									folder:SetAttribute("NavalAlliedHits", (folder:GetAttribute("NavalAlliedHits") or 0) + 1)
+									rtDamage(false, amount)
+								end, al.nc, function()
+									return not rt.ended and os.clock() >= (foe.bossDiveUntil or 0) and os.clock() >= (foe.bossPhaseUntil or 0) and (foe.pos - aim).Magnitude < 26
+								end)
+							end
+						end
+						local allyGuns = math.max(0, opts.sim.me.cannons - (shipDef and shipDef.cannons or opts.sim.me.cannons) - shareLeft)
+						base *= 1 - allyGuns / math.max(1, opts.sim.me.cannons)
 						rt.shots += 1
 						-- 대형 포격선은 포문 수에 맞춰 추가 포탄 궤적 한 발만 표현한다. 피해 판정은 마지막 포탄 1회 그대로.
 						local volley = if now < skillUntil.rapid then (if shipDef and shipDef.cannons >= 14 and not MOBILE_VFX then 4 else 3) else 2
@@ -6641,6 +6805,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									shoot(me.pos, lead, function()
 										shake = 1.2
 										rt.hits += 1
+										navalSay("duty_gunner", "정밀 포격 · 패시브 지원", os.clock(), "cannon")
 										rtDamage(false, base * acc)
 									end, cannon, function()
 										return not rt.ended and os.clock() >= (foe.bossDiveUntil or 0) and os.clock() >= (foe.bossPhaseUntil or 0) and (foe.pos - lead).Magnitude < 26
@@ -7050,7 +7215,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 
-		if phase == "duel" and not opts.card then
+		if phase == "duel" and not opts.card and not RT then
 			for _, al in allies do
 				if now >= al.nextFire and (foe.pos - al.pos).Magnitude < al.nc.range then
 					al.nextFire = now + al.nc.cd * 2.2 + math.random()

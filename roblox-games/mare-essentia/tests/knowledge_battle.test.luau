@@ -13,6 +13,7 @@ local D: { [string]: any } = {
 	CultureRegions = require("./Shared/CultureRegions"),
 	Tech = require("./Shared/Tech"),
 	Skills = require("./Shared/Skills"),
+	Weapons = require("./Shared/Weapons"),
 	Cards = require("./Shared/KnowledgeCards"),
 	Sites = require("./Shared/Sites"),
 	Scholars = require("./Shared/Scholars"),
@@ -1416,6 +1417,222 @@ do
 		local ok = Registry.handlers.ChallengeBoss(st, { bossId = boss.id, sea = #boss.portIds == 0 }, ctx)
 		check("해상 보스 최대 체력 및 식별자 " .. boss.id, ok and st.lastBattle.bossId == boss.id and st.pendingBattle.sim.foe.hull == boss.hull and st.pendingBattle.sim.foe.maxHull == boss.hull)
 	end
+end
+
+-- 입문 의뢰: 기존 서막 보존, 실제 선행·진행·저장 검증.
+do
+	local st = S.State.new("england", 1700)
+	local Q = D.Quests.ById
+	local H = Registry.handlers
+	local chain = { "tavern_1", "tavern_2", "guild_1", "admiral_1", "guild_2", "admiral_2", "yard_1", "yard_2", "scholar_1", "scholar_2", "palace_1", "palace_2" }
+	for i, key in chain do
+		local q = Q["intro_" .. key]
+		check("입문 동선 " .. key, q and q.starterGiver ~= nil and q.after == (if i == 1 then nil else "intro_" .. chain[i-1]))
+	end
+	for _, q in D.Quests.Quests do
+		if q.starterGiver then
+			check("입문 의뢰 수락 필요 " .. q.id, not S.Quest.isAuto(q) and D.Cards.ById[q.loreCardId] ~= nil)
+		end
+	end
+	check("입문 선행 잠금", not S.Quest.visible(st, Q.intro_yard_1))
+	st.quests.done.intro_admiral_2 = true
+	check("해전 뒤 조선소 의뢰 해금", S.Quest.visible(st, Q.intro_yard_1))
+	check("조선소 의뢰 수락", H.Accept(st, { questId = "intro_yard_1" }) == true)
+	local hull = S.State.shipDef(st).hull
+	st.ship.hull = hull - 1
+	check("손상 선체 정비 전 미완료", S.Quest.progress(st, Q.intro_yard_1) == 0)
+	st.ship.hull = hull
+	check("정비 후 실제 조건 충족", S.Quest.progress(st, Q.intro_yard_1) == 1)
+	local restored = S.State.sanitize(S.State.serialize(st))
+	check("입문 의뢰 저장 복원", restored and restored.quests.active.intro_yard_1 ~= nil and restored.quests.done.intro_admiral_2 == true)
+	check("카드 배틀 연습전 선행", Q.intro_card_2.after == "intro_card_1" and Q.intro_card_3.after == "intro_card_2")
+	st.quests.done.intro_card_1 = true
+	check("카드 연습전 수락", H.Accept(st, { questId = "intro_card_2" }) == true)
+	st.cardbook = st.cardbook or {}
+	st.cardbook.practiceDone = false
+	check("연습전 미승리", S.Quest.progress(st, Q.intro_card_2) == 0)
+	st.cardbook.practiceDone = true
+	check("연습전 승리 판정", S.Quest.progress(st, Q.intro_card_2) == 1)
+end
+
+-- 동료 직책 패시브: 정확한 직책, 숙련 경계, 상한, 기존 저장 호환.
+do
+	local st = S.State.new("england", 1700)
+	check("동료 없이 해전 패시브 없음", #S.Perk.navalDuty(st).entries == 0)
+	table.insert(st.companions, "c_halley")
+	st.stations.gunner = "c_halley"
+	check("추천 직책 불일치 비활성", #S.Perk.navalDuty(st).entries == 0)
+	local wrongPerk, wrongFit, wrongAffinity = S.Perk.companionPerk(st, "c_halley")
+	check("고유 패시브 부적합 보정 유지", wrongFit == D.Specialties.STATION_MISMATCH and wrongAffinity == 1 and math.abs(wrongPerk.speedMult - D.Specialties.CompanionById.c_halley.perk.speedMult * wrongFit) < 0.00001)
+	st.stations.gunner = nil
+	st.stations.helm = "c_halley"
+	st.affinity.c_halley = 70
+	local rightPerk, rightFit, rightAffinity = S.Perk.companionPerk(st, "c_halley")
+	check("고유 패시브 친밀도·적합 보정 유지", rightFit == D.Specialties.STATION_MATCH and rightAffinity == D.Specialties.affinityMult(70) and math.abs(rightPerk.speedMult - D.Specialties.CompanionById.c_halley.perk.speedMult * rightFit * rightAffinity) < 0.00001)
+	local duty = S.Perk.navalDuty(st)
+	check("적합 조타수 1단계", #duty.entries == 1 and duty.speed == 0.01)
+	st.companionDutyXp.c_halley = 4
+	S.Perk.settleNavalDuty(st, { winner = "a", duty = duty, startHull = st.ship.hull, startCrew = st.ship.crew }, {})
+	check("직책 숙련 단계 성장", S.Perk.dutyInfo(st, "c_halley").level == 2)
+	st.companionDutyXp.c_halley = 50
+	S.Perk.settleNavalDuty(st, { winner = "a", duty = duty, startHull = st.ship.hull, startCrew = st.ship.crew }, {})
+	check("직책 숙련 상한", st.companionDutyXp.c_halley == 50 and math.abs(S.Perk.navalDuty(st).speed - 0.03) < 0.00001)
+	local saved = S.State.serialize(st)
+	local restored = S.State.sanitize(saved)
+	check("동료 직책 숙련 저장 복원", restored.companionDutyXp.c_halley == 50)
+	saved.companionDutyXp = nil
+	check("기존 저장 직책 숙련 기본값", S.Perk.dutyInfo(S.State.sanitize(saved), "c_halley").level == 1)
+end
+
+-- 직책 비교는 실제 교환과 일치하고, 미리보기만으로 저장 상태를 변경하지 않는다.
+do
+	local st = S.State.new("england", 1700)
+	table.insert(st.companions, "c_halley")
+	table.insert(st.companions, "c_wren")
+	st.stations.helm = "c_wren"
+	st.stations.boatswain = "c_halley"
+	st.companionDutyXp.c_halley = 50
+	local before = S.Perk.fleetPassive(st)
+	local changes = S.Perk.stationPreview(st, "c_halley", "helm")
+	check("직책 미리보기 상태 불변", st.stations.helm == "c_wren" and st.stations.boatswain == "c_halley" and st.companionDutyXp.c_halley == 50)
+	check("직책 미리보기 비영입 제한", S.Perk.stationPreview(st, "t_surgeon", "surgeon") == nil)
+	local ok = S.Perk.handlers.Station(st, { companionId = "c_halley", station = "helm" })
+	local after = S.Perk.fleetPassive(st)
+	check("실제 자리 교환", ok and st.stations.helm == "c_halley" and st.stations.boatswain == "c_wren")
+	local seen, matched = {}, true
+	for _, change in changes or {} do
+		seen[change.label] = true
+		matched = matched and math.abs(change.before - (before[change.label] or 0)) < 0.000001 and math.abs(change.after - (after[change.label] or 0)) < 0.000001
+	end
+	for label, value in after do
+		if math.abs(value - (before[label] or 0)) > 0.000001 and not seen[label] then matched = false end
+	end
+	check("직책 미리보기와 실제 효과 일치", matched and changes ~= nil and #changes > 0)
+	check("함대 해전 숙련 및 정비 합계", math.abs(after["해전 이동 속도"] - 0.03) < 0.000001 and math.abs(after["승리 후 이번 전투 기함 손실 일부 복구"] - 0.05) < 0.000001)
+	check("동일 직책 미리보기 거절", S.Perk.stationPreview(st, "c_halley", "helm") == nil)
+end
+
+-- 추천 배치: 해전 효과 우선, 친밀도 동률 기준, 현재 배치 불변 및 확정 결과 일치.
+do
+	local st = S.State.new("england", 1700)
+	table.insert(st.companions, "c_halley")
+	table.insert(st.companions, "c_huygens")
+	table.insert(st.companions, "c_wren")
+	st.stations.helm = "c_halley"
+	st.affinity.c_halley = 100
+	st.companionDutyXp.c_huygens = 50
+	local changes, seats = S.Perk.stationPreview(st)
+	check("추천 배치 숙련 효과 우선", seats and seats.helm == "c_huygens" and seats.boatswain == "c_wren")
+	check("추천 배치 미리보기 원본 유지", st.stations.helm == "c_halley" and st.stations.boatswain == nil)
+	local before = S.Perk.fleetPassive(st)
+	local ok = S.Perk.handlers.AutoStations(st)
+	local after = S.Perk.fleetPassive(st)
+	local matched = ok and changes ~= nil
+	for station, id in seats or {} do matched = matched and st.stations[station] == id end
+	for _, change in changes or {} do
+		matched = matched and math.abs(change.before - (before[change.label] or 0)) < 0.000001 and math.abs(change.after - (after[change.label] or 0)) < 0.000001
+	end
+	check("추천 배치 확정과 미리보기 일치", matched)
+	st.companionDutyXp.c_halley = 50
+	local _, tied = S.Perk.stationPreview(st)
+	check("추천 배치 동률 친밀도 우선", tied and tied.helm == "c_halley")
+	st.affinity.c_huygens = 100
+	local _, stable = S.Perk.stationPreview(st)
+	check("추천 배치 완전 동률 기존 자리 유지", stable and stable.helm == "c_huygens")
+end
+
+-- 목적별 추천: 기존 고유 능력과 직책 숙련을 각각 비교하고 실제 배치에 동일한 목적을 사용한다.
+do
+	local st = S.State.new("england", 1700)
+	st.companions = { "c_halley", "c_harrison", "c_boyle", "c_linnaeus" }
+	st.stations.helm = "c_halley"
+	st.companionDutyXp.c_halley = 50
+	local _, battle = S.Perk.stationPreview(st, nil, nil, "battle")
+	local changes, trade = S.Perk.stationPreview(st, nil, nil, "trade")
+	local _, explore = S.Perk.stationPreview(st, nil, nil, "explore")
+	check("해전 추천 숙련 우선", battle and battle.helm == "c_halley")
+	check("교역 추천 항해와 판매 우선", trade and trade.helm == "c_harrison" and trade.scholar == "c_boyle")
+	check("탐험 추천 발견 분야 우선", explore and explore.helm == "c_halley" and explore.scholar == "c_linnaeus")
+	check("목적 변경 미리보기 원본 유지", st.stations.helm == "c_halley" and st.stations.scholar == nil)
+	check("알 수 없는 추천 목적 거절", S.Perk.handlers.AutoStations(st, { mode = "invalid" }) == false and S.Perk.stationPreview(st, nil, nil, "invalid") == nil)
+	local before = S.Perk.fleetPassive(st)
+	local ok = S.Perk.handlers.AutoStations(st, { mode = "trade" })
+	local after = S.Perk.fleetPassive(st)
+	local matched = ok and changes ~= nil
+	for station, id in trade or {} do matched = matched and st.stations[station] == id end
+	for _, change in changes or {} do
+		matched = matched and math.abs(change.before - (before[change.label] or 0)) < 0.000001 and math.abs(change.after - (after[change.label] or 0)) < 0.000001
+	end
+	check("목적별 추천 확정과 미리보기 일치", matched)
+end
+
+-- 일반/보스 해전의 실제 서버 결과 처리: 손실 복구, 승리 숙련, 재정산 차단.
+do
+	for _, isBoss in { false, true } do
+		local st = S.State.new("england", 1700)
+		table.insert(st.companions, "c_wren")
+		table.insert(st.companions, "t_surgeon")
+		st.stations.boatswain = "c_wren"
+		st.stations.surgeon = "t_surgeon"
+		st.companionDutyXp.c_wren = 50
+		st.companionDutyXp.t_surgeon = 30
+		local started
+		if isBoss then
+			st.seaBoss = "kraken"
+			st.careers.battle.level = 30
+			started = Registry.handlers.ChallengeBoss(st, { bossId = "kraken", sea = true }, ctx)
+		else
+			started = Registry.handlers.Hunt(st, { kind = "pirate" }, ctx)
+		end
+		local pb = st.pendingBattle
+		local label = if isBoss then "보스" else "일반"
+		check(label .. " 해전 직책 패시브 전달", started and pb and pb.sim.me.duty and #pb.duty.entries == 2)
+		if pb and pb.duty then
+			-- 서버가 판정한 승리·손실을 정산에 주입 (기존 해전 분기 시험과 동일).
+			pb.winner, pb.reason = "a", "sunk"
+			pb.hull = math.max(1, pb.startHull - 40)
+			pb.crew = math.max(1, pb.startCrew - 20)
+			local hull = pb.hull + math.floor((pb.startHull - pb.hull) * pb.duty.repair)
+			local crew = pb.crew + math.floor((pb.startCrew - pb.crew) * pb.duty.medic)
+			local ok = Registry.handlers.ResolveBattle(st, {}, ctx)
+			check(label .. " 해전 실제 손실 복구", ok and st.ship.hull == hull and st.ship.crew == crew)
+			check(label .. " 해전 승리 숙련", st.companionDutyXp.c_wren == 50 and st.companionDutyXp.t_surgeon == 31)
+			check(label .. " 해전 중복 정산 차단", not Registry.handlers.ResolveBattle(st, {}, ctx) and st.companionDutyXp.t_surgeon == 31)
+		end
+	end
+end
+
+-- 입문 심화: 선행 잠금·수락 후 실제 서버 상태·저장 호환.
+do
+	local st = S.State.new("england", 1700)
+	local Q = D.Quests.ById
+	local H = Registry.handlers
+	local ids = { "intro_yard_3", "intro_gear_1", "intro_support_1", "intro_mastery_1", "intro_cannon_1" }
+	for _, id in ids do
+		local q = Q[id]
+		check("심화 의뢰 선행 잠금 " .. id, not S.Quest.visible(st, q))
+		st.quests.done[q.after] = true
+		check("심화 의뢰 수락 " .. id, H.Accept(st, { questId = id }) == true)
+		check("심화 의뢰 초기 미완료 " .. id, S.Quest.progress(st, q) == 0)
+	end
+	st.ship.plating = 1
+	check("선체 보강 실제 상태", S.Quest.progress(st, Q.intro_yard_3) == 1)
+	st.ship.cannon = "culverin"
+	check("함포 교체 실제 상태", S.Quest.progress(st, Q.intro_cannon_1) == 1)
+	table.insert(st.gear.owned, "sextant")
+	check("장비 보유만으로 완료 금지", S.Quest.progress(st, Q.intro_gear_1) == 0)
+	check("장비 실제 장착", H.ToggleGear(st, { gearId = "sextant" }) == true and S.Quest.progress(st, Q.intro_gear_1) == 1)
+	table.insert(st.companions, "c_halley")
+	check("동료 영입만으로 완료 금지", S.Quest.progress(st, Q.intro_support_1) == 0)
+	st.stations.gunner = "c_halley"
+	check("동료 다른 직책 배치 미완료", S.Quest.progress(st, Q.intro_support_1) == 0)
+	st.stations.gunner = nil
+	st.stations.helm = "c_halley"
+	check("동료 추천 직책 실제 배치", S.Quest.progress(st, Q.intro_support_1) == 1)
+	st.weaponPractice["sword"] = 1
+	check("무기 숙련 실제 경험치", S.Quest.progress(st, Q.intro_mastery_1) == 1)
+	local restored = S.State.sanitize(S.State.serialize(st))
+	check("심화 의뢰 저장 복원", restored and restored.quests.active.intro_gear_1 ~= nil and restored.quests.done.intro_guild_2 == true)
 end
 
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))

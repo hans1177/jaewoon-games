@@ -20,6 +20,8 @@ test('verified Roblox final publication restarts the same Vibe2 BUILD_UP planner
 import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
+import crypto from 'node:crypto';
 import {assembleRobloxDevelopmentReleaseEvidence,assertRobloxLatestPublishCandidate} from '../tools/vibe3-roblox-platform.mjs';
 
 const workflow=fs.readFileSync('.github/workflows/company-development-roblox-release-promotion.yml','utf8');
@@ -847,4 +849,30 @@ test('approved Roblox games including exact fantasy candidate auto-retry only du
  assert.doesNotMatch(retry,/publishRobloxPlace|ROBLOX_PUBLISHED_VERSION_NUMBER|autoActivate/);
  const thumbnail=workflow.slice(workflow.indexOf('  thumbnail-sync:'));
  assert.ok(thumbnail.includes("github.event.schedule == '17 2 * * *'"));
+});
+
+// 기존 등록 장부를 현재 게임의 정확한 소스와 대상에 결합한다. 실물 업로드는 하지 않는다.
+test('per-game registered model grants require exact source and canonical Universe',()=>{
+ const start=workflow.indexOf('          const gameRegistryPath=');
+ const end=workflow.indexOf('          const selectedIds=',start);
+ assert.ok(start>=0&&end>start);
+ const code=workflow.slice(start,end)+'\nselected;';
+ const sourceRoot='roblox-games/test-game',revision='a'.repeat(40),file=sourceRoot+'/assets/prop.glb';
+ const data=Buffer.from('verified bytes'),sha=crypto.createHash('sha256').update(data).digest('hex');
+ const row={assetType:'Model',license:'CC0-1.0',usePermissionGranted:true,assetId:'1234567',source:file,sourceSha256:sha};
+ const target={gameId:'test-game',universeId:'101',placeId:'202'};
+ const ledger={schema:1,universeId:'101',assets:{prop:row}};
+ const run=({registry=ledger,gameTarget=target,body=data,gameCode='local model=1234567',universe='101',paths=[sourceRoot+'/assets-registered.json',file]}={})=>runInNewContext(code,{
+  sourceRoot,revision,gameTreePaths:paths,gameCode,selected:[],crypto,console:{log(){}},
+  process:{env:{GAME_ID:'test-game',ROBLOX_UNIVERSE_ID:universe,ROBLOX_PLACE_ID:'202'}},
+  git:(verb,arg)=>JSON.stringify(arg.endsWith('assets-registered.json')?registry:gameTarget),execFileSync:()=>body
+ });
+ assert.deepEqual(Array.from(run()),[1234567]);
+ assert.deepEqual(Array.from(run({gameCode:'local model=999'})),[]);
+ assert.deepEqual(Array.from(run({paths:[]})),[]);
+ assert.deepEqual(Array.from(run({registry:{...ledger,assets:{prop:{...row,sourceSha256:null}}}})),[]);
+ assert.throws(()=>run({universe:'999'}),/ROBLOX_GAME_ASSET_REGISTRY_TARGET_MISMATCH/);
+ assert.throws(()=>run({body:Buffer.from('changed')}),/ROBLOX_GAME_ASSET_REGISTRY_SOURCE_HASH_MISMATCH/);
+ assert.throws(()=>run({registry:{...ledger,assets:{prop:{...row,source:'roblox-games/other/assets/prop.glb'}}}}),/ROBLOX_GAME_ASSET_REGISTRY_SOURCE_INVALID/);
+ assert.match(workflow,/for\(let offset=0;offset<selectedIds.length;offset\+=50\)/);
 });

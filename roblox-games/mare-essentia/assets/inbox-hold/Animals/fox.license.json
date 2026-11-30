@@ -1,0 +1,45 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/ultimateanimatedanimals.html",
+  "downloadUrl": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/0128ca510d653bb04d6d1e4885bd8890b5050b4f/public/glb/animals_pack/Fox.glb",
+  "redistributionLicense": "https://github.com/trebeljahr/quaternius-showcase/blob/0128ca510d653bb04d6d1e4885bd8890b5050b4f/LICENSES.md",
+  "gitBlobSha1": "4b9e53701955206f394e3ebfd12831d74e0e3d31",
+  "sourceCommit": "0128ca510d653bb04d6d1e4885bd8890b5050b4f",
+  "commercialUseAllowed": true,
+  "derived": false,
+  "sourceOriginalByteEquivalenceVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "productionVerified": false,
+  "status": "SOURCE_CANDIDATE_HOLD",
+  "purpose": "구미호",
+  "glbInspection": {
+    "name": "fox",
+    "bytes": 590112,
+    "meshes": 1,
+    "skins": 1,
+    "joints": [
+      51
+    ],
+    "animations": [
+      "AnimalArmature|Attack",
+      "AnimalArmature|Death",
+      "AnimalArmature|Eating",
+      "AnimalArmature|Gallop",
+      "AnimalArmature|Gallop_Jump",
+      "AnimalArmature|Idle",
+      "AnimalArmature|Idle_2",
+      "AnimalArmature|Idle_2_HeadLow",
+      "AnimalArmature|Idle_HitReact_Left",
+      "AnimalArmature|Idle_HitReact_Right",
+      "AnimalArmature|Jump_ToIdle",
+      "AnimalArmature|Walk"
+    ],
+    "generator": "FBX2glTF v0.9.7",
+    "hasTexcoord0": false,
+    "embeddedImages": 0,
+    "skinAttributesPresent": true
+  },
+  "note": "제작자 공식 CC0 표기와 재배포처 라이선스 일치. 재배포 GLB 바이트 그대로 보존. 공식 원본과 바이너리 동등성 및 제작 방식·실제 화면·관절 변형 미검증. 승인 전 자동 등록/게임 연결 금지. GLB 헤더에서 FBX2glTF v0.9.7 변환 이력 확인. derived:false는 이 저장소에서 재가공하지 않았다는 의미이며 제작자 공식 원본과의 동등성을 뜻하지 않는다. 모든 프리미티브에 UV가 없고 이미지가 0개이므로 털/비늘 텍스처 적용 전 승인 원본 및 UV 가공 경로 확인이 필요하다."
+}

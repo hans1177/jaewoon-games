@@ -406,6 +406,37 @@ test('style comparison findings require current matched captures and produce bou
   assert.equal(staleParameters.acceptedCaptureCount,0);assert.deepEqual(staleParameters.repairs,[]);
 });
 
+test('all twelve asset families receive typed local repair prescriptions without duplicate work or approval',()=>{
+  const codes={CHARACTER:'JOINT_DEFORMATION',CREATURE:'FOOT_SLIP',BUILDING:'NAVIGATION_CLEARANCE',ENVIRONMENT:'GROUND_CONTACT',
+    WEAPON:'ATTACHMENT_PENETRATION',SKILL:'VFX_DENSITY',MATERIAL:'EXCESS_REFLECTION',AUDIO:'AUDIO_DISTORTION',
+    VFX:'BRIGHT_AREA_INCREASED',UI:'UI_CLIPPING',MOTION:'MOTION_TRANSITION',PROP:'OVERLAP'};
+  assert.deepEqual(Object.keys(codes).sort(),[...STUDIO_ASSET_FAMILIES].sort());
+  const contract={cameraHash:'camera',lightingHash:'light',actionId:'current',seed:12,durationSeconds:2,normalizedTimes:[0,.5,1]};
+  for(const [family,failureCode] of Object.entries(codes)){
+    const item={id:'asset',family,baseAssetId:'base',sourceHash:'source',parameters:{local:.3,other:.2,locked:.5},
+      editableParameters:['local'],lockedParameters:['locked'],identityAnchors:['identity']};
+    const capture={...contract,recipeId:item.id,sourceHash:item.sourceHash,parameters:item.parameters,identityAnchors:item.identityAnchors,
+      styleFamily:'CARTOON',platform:'ROBLOX',artifactRef:'qa/asset.png',artifactHash:'capture',iconPreviewPixels:[24,32,48,64]};
+    const finding={id:'one',recipeId:item.id,sourceHash:item.sourceHash,styleFamily:'CARTOON',platform:'ROBLOX',artifactHash:'capture',
+      region:'local',severity:'HIGH',normalizedTimeRange:[0,.5],parameterKeys:['local'],observed:'Measured defect',requestedChange:'Repair existing parameter',failureCode};
+    const input={customization:{items:[item]},styles:['CARTOON'],platforms:['ROBLOX'],captureContract:contract,captures:[capture]};
+    const result=createAssetDetailReviewPlan({...input,findings:[finding,{...finding,id:'duplicate'},{...finding,id:'other-region',region:'different'}]});
+    assert.equal(result.status,'LOCAL_REPAIR_REQUIRED',family);
+    assert.equal(result.repairs.length,2,family);
+    assert.deepEqual(result.duplicateFindings,['duplicate']);
+    assert.ok(result.repairs.every(row=>row.failureCode===failureCode&&row.repairPrescription&&row.recaptureRequired&&row.retainPriorVerifiedBinding&&!row.closed&&!row.runtimeVerified));
+    assert.deepEqual(result.repairs[0].recipe.parameters,{});
+    assert.deepEqual(result.repairs[0].recipe.previousParameters,item.parameters);
+    assert.equal(result.sourceMutationPerformed,false);
+    for(const bad of [{failureCode:'UNKNOWN'},{failureCode:''},{parameterKeys:['other']},{parameterKeys:['locked']},{artifactHash:'stale'}]){
+      const rejected=createAssetDetailReviewPlan({...input,findings:[{...finding,...bad}]});
+      assert.equal(rejected.repairs.length,0);
+      assert.equal(rejected.rejectedFindings.length,1);
+    }
+    if(family!=='AUDIO')assert.equal(createAssetDetailReviewPlan({...input,findings:[{...finding,failureCode:'AUDIO_DISTORTION'}]}).repairs.length,0);
+  }
+});
+
 test('Unity and Web round-trip one visual document with explicit morph scales and matching motion events',()=>{
   const input=sharedCustomizationFixture(),web=synchronizeAssetCustomization(input);
   assert.equal(web.status,'READY_FOR_PLATFORM_APPLICATION');

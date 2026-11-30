@@ -352,7 +352,8 @@ def inspect_held_animal_glb(data):
                 or type(count) is not int or not 0 < count <= 100000 or v.get("buffer") != 0):
             raise ValueError("GLB_UNSUPPORTED_ACCESSOR")
         fmt, component = {5121: ("B", 1), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}[typ]
-        width = component * (3 if shape == "VEC3" else 1)
+        components = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}[shape]
+        width = component * components
         stride = v.get("byteStride", width)
         offset = a.get("byteOffset", 0)
         start = v.get("byteOffset", 0)
@@ -362,7 +363,7 @@ def inspect_held_animal_glb(data):
                 or start + length > buffers[0]["byteLength"]
                 or offset + (count-1)*stride + width > length):
             raise ValueError("GLB_ACCESSOR_RANGE")
-        return count, (struct.unpack_from("<" + fmt*(3 if shape == "VEC3" else 1),
+        return count, (struct.unpack_from("<" + fmt*components,
                                            binary, start+offset+i*stride) for i in range(count))
 
     triangles = inspected_vertices = 0
@@ -400,6 +401,56 @@ def inspect_held_animal_glb(data):
     if any(type(joint) is not int or not 0 <= joint < len(model.get("nodes", []))
            for skin in skins for joint in skin["joints"]):
         raise ValueError("GLB_INVALID_JOINT")
+    # 실제 스킨 인덱스와 가중치를 검사한다. 정적 메시 및 승인 상태는 변경하지 않는다.
+    checked_bindings = set()
+    skin_vertices = 0
+    for node in model.get("nodes", []):
+        if "skin" not in node:
+            continue
+        skin_index, mesh_index = node["skin"], node.get("mesh")
+        if (type(skin_index) is not int or not 0 <= skin_index < len(skins)
+                or type(mesh_index) is not int or not 0 <= mesh_index < len(model["meshes"])):
+            raise ValueError("GLB_SKIN_BINDING")
+        if (mesh_index, skin_index) in checked_bindings:
+            continue
+        checked_bindings.add((mesh_index, skin_index))
+        joints = skins[skin_index]["joints"]
+        if not joints or len(set(joints)) != len(joints):
+            raise ValueError("GLB_SKIN_JOINTS")
+        for primitive in model["meshes"][mesh_index]["primitives"]:
+            attrs = primitive["attributes"]
+            joint_sets = {key[7:] for key in attrs if key.startswith("JOINTS_")}
+            weight_sets = {key[8:] for key in attrs if key.startswith("WEIGHTS_")}
+            if ("0" not in joint_sets or joint_sets != weight_sets
+                    or len(joint_sets) > 4 or any(not re.fullmatch(r"[0-3]", key) for key in joint_sets)):
+                raise ValueError("GLB_SKIN_ATTRIBUTES")
+            count = model["accessors"][attrs["POSITION"]]["count"]
+            skin_vertices += count * len(joint_sets)
+            if skin_vertices > 1_000_000:
+                raise ValueError("GLB_SKIN_INSPECTION_LIMIT")
+            streams = []
+            for key in sorted(joint_sets):
+                ji, wi = attrs["JOINTS_" + key], attrs["WEIGHTS_" + key]
+                jc, indices = accessor(ji, {5121, 5123}, "VEC4")
+                wc, weights = accessor(wi, {5121, 5123, 5126}, "VEC4")
+                ja, wa = model["accessors"][ji], model["accessors"][wi]
+                typ = wa["componentType"]
+                if (jc != count or wc != count or ja.get("normalized", False)
+                        or bool(wa.get("normalized", False)) != (typ != 5126)):
+                    raise ValueError("GLB_SKIN_ACCESSOR_LAYOUT")
+                streams.append((indices, weights, {5121: 255, 5123: 65535, 5126: 1}[typ]))
+            for _ in range(count):
+                total = 0.0
+                for indices, weights, divisor in streams:
+                    row_j, row_w = next(indices), next(weights)
+                    if any(index >= len(joints) for index in row_j):
+                        raise ValueError("GLB_SKIN_JOINT_INDEX")
+                    if any(not math.isfinite(w) or not 0 <= w <= divisor for w in row_w):
+                        raise ValueError("GLB_SKIN_WEIGHT_VALUE")
+                    total += sum(row_w) / divisor
+                if abs(total - 1.0) > 0.01:
+                    raise ValueError("GLB_SKIN_WEIGHT_SUM")
+
     animations = model.get("animations", [])
     for clip in animations:
         channels = clip.get("channels", [])
@@ -572,10 +623,47 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
     with open(os.path.join(shared, "Pose.luau"), encoding="utf-8") as handle:
         for asset in re.findall(r'"((?:hair|outfit|acc)_[a-z0-9_]+)"', handle.read()):
             targets.setdefault(asset, "People")
+    # 동적 문화권 키는 정적 문자열 검색에서 빠지므로 기존 복식 정본의 22개 문화권을 수집한다.
+    culture_assets = {}
+    outfit_spec = os.path.join(docs, "residents", "OUTFIT_SPEC.md")
+    if os.path.isfile(outfit_spec):
+        with open(outfit_spec, encoding="utf-8") as handle:
+            brief = handle.read()
+        cultures = re.findall(r"^\| ([a-z]+)(?:\([^|]*\))? \|", brief, re.M)
+        # [공용 건축] 문화권 22종은 기존 정본, 슬롯 8종은 CULTURE_SET의 실제 표에서 읽는다.
+        culture_spec = os.path.join(ports_dir, "CULTURE_SET.md")
+        town_slots = []
+        if os.path.isfile(culture_spec):
+            with open(culture_spec, encoding="utf-8") as handle:
+                town_slots = list(dict.fromkeys(re.findall(r"^\| \x60([a-z0-9_]+)\x60 \|", handle.read(), re.M)))
+        for culture in sorted(set(cultures)):
+            culture_assets[culture] = [culture + "_" + slot for slot in town_slots]
+            for asset in culture_assets[culture]:
+                targets.setdefault(asset, "Town")
+            for slot in ("vest", "coat", "apron", "guard", "belt", "boot", "cuff", "sash", "stole"):
+                targets.setdefault("outfit_" + culture + "_" + slot, "People")
+            for gender in ("male", "female"):
+                for suffix in ("", "_old", "_child"):
+                    targets.setdefault("hair_" + culture + "_" + gender + suffix, "People")
     for _, asset_key in missing:
         kind, _, asset = asset_key.partition("/")
         if kind in ("People", "Outfits", "Monsters", "Animals") and re.fullmatch(r"[a-z0-9_-]+", asset):
             targets.setdefault(asset, kind)
+
+    # [해상 보스] 실제 동적 모델 참조만 수집한다. 지시서 후보 파일명은 아직 게임 ID가 아니다.
+    boss_model_keys = {}
+    naval_source = os.path.join(shared, "NavalBattle.luau")
+    if os.path.isfile(naval_source):
+        with open(naval_source, encoding="utf-8") as handle:
+            naval_code = handle.read()
+        match = re.search(r'opts\.isBoss and \(([^)\n]+)\) and AssetIds\["Monsters/" \.\. id\]', naval_code)
+        if match:
+            for asset in re.findall(r'id == "([a-z0-9_]+)"', match.group(1)):
+                boss_model_keys[asset] = "Monsters"
+                targets.setdefault(asset, "Monsters")
+        if re.search(r'opts\.bossId == "ghost_ship" then newShip\("ship-ghost"', naval_code):
+            boss_model_keys["ship-ghost"] = "Naval"
+            targets.setdefault("ship-ghost", "Naval")
 
     # 공용 R15 동작은 재수집하지 않는다. 직업별 작업 동작과 동물별 리그·클립만 찾는다.
     with open(os.path.join(docs, "residents", "jobs.md"), encoding="utf-8") as handle:
@@ -604,6 +692,30 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                 and row.get("usePermissionGranted") is True)
     outstanding = {asset: kind for asset, kind in targets.items() if not registered(asset, kind)}
     if progress is not None:
+        # 공용 건축은 여러 항구에서 재사용되므로 항구별 고유 슬롯 합계에 중복 합산하지 않는다.
+        common_rows = []
+        for culture, assets in culture_assets.items():
+            items = []
+            for asset in assets:
+                candidate = os.path.join(root, "assets", "inbox-hold", "Town", "gobkit-free-" + asset + ".glb")
+                state = ("REGISTERED_MODEL_RIGHTS" if registered(asset, "Town") else
+                         "HELD_UNVERIFIED" if os.path.isfile(candidate) and os.path.isfile(candidate + ".license.json")
+                         and not os.path.islink(candidate) and not os.path.islink(candidate + ".license.json")
+                         else "MISSING_ORIGINAL")
+                items.append({"assetKey": "Town/" + asset, "state": state})
+            common_rows.append({"culture": culture, "assets": items})
+        common_states = [item["state"] for row in common_rows for item in row["assets"]]
+        progress["cultureCommon"] = {
+            "cultureCount": len(common_rows), "planned": len(common_states),
+            "registeredModelRights": common_states.count("REGISTERED_MODEL_RIGHTS"),
+            "heldUnverified": common_states.count("HELD_UNVERIFIED"),
+            "missingOriginal": common_states.count("MISSING_ORIGINAL"),
+            "nativeRuntimeVerified": False, "visualQualityApproved": False, "cultures": common_rows,
+        }
+        print("MARE_CULTURE_COMMON_COVERAGE", json.dumps({
+            key: progress["cultureCommon"][key] for key in
+            ("cultureCount", "planned", "registeredModelRights", "heldUnverified", "missingOriginal")
+        }, sort_keys=True))
         rows = []
         for port in ports:
             stages = {str(i): {"planned": 0, "registeredModelRights": 0} for i in range(1, 6)}
@@ -649,6 +761,38 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             else:
                 state = "MISSING_ORIGINAL"
             return {"assetKey": kind + "/" + asset, "state": state}
+        # [보스 제작 상태] 후보와 확정 런타임 참조를 분리해 실제 부족분만 확보한다.
+        boss_brief = os.path.join(docs, "BOSS_BRIEF.md")
+        boss_rows = []
+        if os.path.isfile(boss_brief):
+            with open(boss_brief, encoding="utf-8") as handle:
+                production = handle.read().partition("### 8-3.")[2].partition("### 8-4.")[0]
+            for line in production.splitlines():
+                match = re.fullmatch(r"\| ([GH]\d{2}) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|", line)
+                if not match:
+                    continue
+                number, name, family, candidate, feature = (value.strip() for value in match.groups())
+                asset_match = re.fullmatch(r"(Monsters|Naval)/([a-z0-9_-]+)\.glb", candidate)
+                row = {"briefId": number, "name": name, "family": family, "candidate": candidate,
+                       "feature": feature, "state": "COMBINATION_REVIEW_REQUIRED",
+                       "runtimeVerified": False}
+                if asset_match:
+                    kind, asset = asset_match.groups()
+                    row["candidateAssetKey"] = kind + "/" + asset
+                    row["state"] = "CANDIDATE_KEY_UNCONFIRMED"
+                    if boss_model_keys.get(asset) == kind:
+                        row.update(model_status(asset, kind))
+                if number == "H04" and "ship-ghost" in boss_model_keys:
+                    row.update(model_status("ship-ghost", "Naval"))
+                boss_rows.append(row)
+        battle_progress["bossImplementation"] = {
+            "state": "BRIEF_SOURCE_COVERAGE_ONLY",
+            "plannedBosses": len(boss_rows),
+            "runtimeModelReferences": [model_status(asset, kind) for asset, kind in sorted(boss_model_keys.items())],
+            "candidateKeysUnconfirmed": sum(row["state"] == "CANDIDATE_KEY_UNCONFIRMED" for row in boss_rows),
+            "combinationReviewRequired": sum(row["state"] == "COMBINATION_REVIEW_REQUIRED" for row in boss_rows),
+            "nativeRuntimeVerified": False, "visualQualityApproved": False, "bosses": boss_rows,
+        }
         sea_rows = [{"seaId": sea, "layers": {
                          layer: model_status(assets[layer], "Naval") if layer in assets
                          else {"state": "BRIEF_LAYER_UNSPECIFIED"}
@@ -925,6 +1069,9 @@ def animal_source_practice():
         report["publisherSearchState"] = "PUBLISHER_CATALOG_RETRY"
         print("MARE_ANIMAL_PUBLISHER_CATALOG_RETRY")
         return report
+    common_missing = {item["assetKey"].split("/", 1)[1]
+                      for row in report["portImplementation"].get("cultureCommon", {}).get("cultures", [])
+                      for item in row["assets"] if item["state"] == "MISSING_ORIGINAL"}
     report["publisherSearchState"] = "PUBLISHER_CATALOG_CHECKED"
     report["publisherExactNameCandidates"] = len(catalog)
     report["scenePublisherExactNameCandidates"] = len(scene_catalog)
@@ -1022,6 +1169,9 @@ def animal_source_practice():
             options.append(asset)
         if not options:
             continue
+        common_options = [asset for asset in options if asset in common_missing]
+        # 공유 원본 후보를 우선 확보하되 매 회차 전체 분야 순환과 3건 상한을 유지한다.
+        options = common_options or options
         target = options[slot % len(options)]
         scene_catalog[target] = {**entry, "matchMode": ("BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY" if is_component
                                                         else "BRIEF_BUILDING_ROLE_CANDIDATE_ONLY"),
@@ -1059,7 +1209,8 @@ def animal_source_practice():
                 or path in blocked_paths or proof_path in blocked_paths or os.path.lexists(proof_path)):
             continue
         batch.append((field_for_kind.get(kind, "wildlife"), scene, name))
-    batch.sort(key=lambda pair: fields.index(pair[0]))
+    batch.sort(key=lambda pair: (fields.index(pair[0]),
+                                 0 if pair[1] and pair[2] in common_missing else 1))
     primary, extra = [], []
     selected_fields = set()
     for field, scene, name in batch:

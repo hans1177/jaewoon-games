@@ -1,0 +1,181 @@
+[
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCards',true) workspace:SetAttribute('DevGod',true) return 'cards on'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevAllies',true) return 'allies on'"
+ },
+ {
+  "type": "wait",
+  "ms": 30000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ch0=game.Players.LocalPlayer.Character if ch0 and ch0:FindFirstChild('HumanoidRootPart') then ch0.HumanoidRootPart.Anchored=true end local ch=game.Players.LocalPlayer.Character local RS=game:GetService('ReplicatedStorage') local FS=require(RS.Shared.FieldScene) local pg=game.Players.LocalPlayer.PlayerGui local before={} for _,g in pg:GetChildren() do if g:IsA('ScreenGui') then before[g]=true g.Enabled=false end end workspace:SetAttribute('VoyageActive',true) task.spawn(function() local ok,err=xpcall(function() return FS.start({name='카리브 해적 소굴',nodes=2,danger=3,seed=5,onFinish=function(r) workspace:SetAttribute('FieldDone',tostring(r)) end}) end,function(e) return debug.traceback(tostring(e)) end) workspace:SetAttribute('FieldErr',tostring(ok)..' '..tostring(err)) end) task.wait(1) for _,g in pg:GetChildren() do if g:IsA('ScreenGui') and not before[g] then g.Enabled=true end end return 'started'"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('FcCam') end) RS:BindToRenderStep('FcCam',Enum.RenderPriority.Last.Value+1,function() local ch=game.Players.LocalPlayer.Character local h=ch and ch:FindFirstChild('HumanoidRootPart') if not h then return end local c=workspace.CurrentCamera c.CameraType=Enum.CameraType.Scriptable c.FieldOfView=60 local f=workspace:FindFirstChild('FieldScene') local tgt=nil local bd=1e9 if f then for _,m in f:GetChildren() do local r=m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('HumanoidRootPart') if r and m~=ch then local d=(r.Position-h.Position).Magnitude if d<bd then bd=d tgt=r end end end end local look=if tgt then (tgt.Position-h.Position)*Vector3.new(1,0,1) else h.CFrame.LookVector if look.Magnitude<0.1 then look=Vector3.new(0,0,-1) end look=look.Unit local side=Vector3.new(-look.Z,0,look.X) c.CFrame=CFrame.lookAt(h.Position-look*13+side*5+Vector3.new(0,7,0),h.Position+look*5+Vector3.new(0,2,0)) end) return 'cam'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('FieldScene') local n=0 if f then for _,m in f:GetChildren() do if m:IsA('Model') then n+=1 end end end return 'scene='..tostring(f~=nil)..' models='..n..' done='..tostring(workspace:GetAttribute('FieldDone'))..' err='..tostring(workspace:GetAttribute('FieldErr'))"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',1,'rigs') end) return if ok then r else 'PAGE rigs error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',2)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',3)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',4)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',5)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',6)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',7)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',8)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',9)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',10)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',11)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',12)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).mobs() end) return if ok then r else 'CHECK mobs=FAIL error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).crowd() end) return if ok then r else 'CHECK crowd=FAIL error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).mobTrace(8) end) return if ok then r else 'MOBTRACE error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) pcall(function() RS:UnbindFromRenderStep('FcCam') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+2,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('FieldScene') local ch=game.Players.LocalPlayer.Character local me=ch and ch:FindFirstChild('HumanoidRootPart') local best,bd=nil,1e9 for _,m in ipairs(f and f:GetChildren() or {}) do if m:IsA('Model') and m.Name=='FieldEnemy' then local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) local away=me and (cf.Position-me.Position)*Vector3.new(1,0,1) or cf.LookVector local dir=away.Magnitude>0.1 and away.Unit or Vector3.new(0,0,1) local side=Vector3.new(-dir.Z,0,dir.X) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+dir*far+side*far*0.35+Vector3.new(0,size.Y*0.3,0),cf.Position)) return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)"
+ },
+ {
+  "type": "wait",
+  "ms": 600
+ },
+ {
+  "type": "capture",
+  "name": "mob_idle",
+  "expect": "몹이 땅 위에 서 있고(박히거나 뜨지 않음) 무기가 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevFieldSkill','attack') return 'attack'"
+ },
+ {
+  "type": "wait",
+  "ms": 250
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('FieldScene') local ch=game.Players.LocalPlayer.Character local me=ch and ch:FindFirstChild('HumanoidRootPart') local best,bd=nil,1e9 for _,m in ipairs(f and f:GetChildren() or {}) do if m:IsA('Model') and m.Name=='FieldEnemy' then local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) local away=me and (cf.Position-me.Position)*Vector3.new(1,0,1) or cf.LookVector local dir=away.Magnitude>0.1 and away.Unit or Vector3.new(0,0,1) local side=Vector3.new(-dir.Z,0,dir.X) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+dir*far+side*far*0.35+Vector3.new(0,size.Y*0.3,0),cf.Position)) return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)"
+ },
+ {
+  "type": "capture",
+  "name": "mob_hit",
+  "expect": "공격받은 몹이 맞는 반응을 보이고 관절이 꺾이지 않는다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevFieldSkill','heavy') return 'heavy'"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('FieldScene') local ch=game.Players.LocalPlayer.Character local me=ch and ch:FindFirstChild('HumanoidRootPart') local best,bd=nil,1e9 for _,m in ipairs(f and f:GetChildren() or {}) do if m:IsA('Model') and m.Name=='FieldEnemy' then local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) local away=me and (cf.Position-me.Position)*Vector3.new(1,0,1) or cf.LookVector local dir=away.Magnitude>0.1 and away.Unit or Vector3.new(0,0,1) local side=Vector3.new(-dir.Z,0,dir.X) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+dir*far+side*far*0.35+Vector3.new(0,size.Y*0.3,0),cf.Position)) return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)"
+ },
+ {
+  "type": "capture",
+  "name": "mob_after",
+  "expect": "몹 동작(공격·쓰러짐 등)이 자연스럽고 몸이 땅에 박히지 않는다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).mobTrace(6) end) return if ok then r else 'MOBTRACE error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).mobs() end) return if ok then r else 'CHECK mobs=FAIL error '..tostring(r)"
+ }
+]
