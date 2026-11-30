@@ -5031,6 +5031,9 @@ test('Studio collects independent menu assertion failures without suppressing fa
   assert.equal(decision(message,dependent,index,current,true,false),false);
   assert.ok(script.indexOf('report.errors.push(\'step\'+n')<script.indexOf('if(collectAndContinue)'));
   assert.ok(script.includes('remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps)'));
+  assert.ok(script.includes('unexecutedSteps:steps.slice(report.summary.completedSteps).map'));
+  assert.ok(script.includes('step:report.summary.completedSteps+index'));
+  assert.ok(script.includes("reason:report.summary.abortedEarly?'EARLIER_STEP_FAILURE':'STARTUP_OR_EXECUTION_INTERRUPTED'"));
   assert.ok(script.includes('report.log.some(item=>item.step===row.step+1&&item.capture===row.nextScreenshot&&item.files>0)'));
   assert.ok(script.includes("(!report.errors.length?'PASS':'FAIL')"));
 });
@@ -5187,4 +5190,17 @@ test('Studio watchdog rotates existing independent checks without treating prior
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<workflow.indexOf('STUDIO_WATCHDOG_ROTATION_CURSOR'));
   assert.ok(workflow.includes('qa-log/STOP'));
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT')<workflow.indexOf('gh workflow run devloop-studio.yml'));
+});
+
+// [메뉴 통합 회귀] 과거 12개 도크 기준을 최신 5+4 구조에 적용하지 않는다.
+test('Mare Studio dock audit matches the five main groups and four utility buttons',()=>{
+  const rows=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const row=rows.find(item=>item.code?.includes('FACILITY_DOCK_COUNT='));
+  assert.ok(row);
+  assert.ok(row.code.includes('assert(n==9,'));
+  assert.ok(row.code.includes('expected[v.Name]=nil'));
+  assert.ok(row.code.includes('assert(next(expected)==nil,'));
+  const names=['Menu_route','Menu_trade','Menu_board','Menu_status','Menu_scholar','ViewToggle','JournalButton','DeckButton','OptionsButton'];
+  for(const name of names)assert.ok(row.code.includes(name+'=true'),name);
+  assert.equal((row.code.match(/=true(?=[,}])/g)||[]).length,9);
 });
