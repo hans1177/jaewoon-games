@@ -313,3 +313,74 @@ test('지시서의 실제 실패와 미실행을 구별하고 원본이 다른 �
   assert.equal(stale.directiveChecks.length,0);
   assert.ok(findingsFrom(game,stale).every(o=>o.kind!=='error'));
 });
+
+
+test('UI 단언을 두 가지 실제 생성 근거로 연결하고 모호한 파일은 수리하지 않는다', async()=>{
+  const {studioStepFailure}=await import('../tools/vibe-autopilot.mjs');
+  const {default:os}=await import('node:os');
+  const {default:path}=await import('node:path');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-ui-'));
+  try {
+    const game='mare-essentia', script='roblox-games/'+game+'/tools/devloop/studio-scripts/mare-fixture.json';
+    const src='roblox-games/'+game+'/src/Client.luau';
+    fs.mkdirSync(path.dirname(path.join(root,script)),{recursive:true});
+    fs.mkdirSync(path.dirname(path.join(root,src)),{recursive:true});
+    fs.writeFileSync(path.join(root,script),JSON.stringify([{type:'luau',code:"local b=gui:FindFirstChild('FacilityTab_tech',true)\nassert(b:GetAttribute('SelectedTab'),'QA_NAV_AFTER_TARGET_NOT_SELECTED')"}]));
+    const source='button.Name = "FacilityTab_" .. id\nbutton:SetAttribute("SelectedTab", selected)\n';
+    fs.writeFileSync(path.join(root,src),source);
+    const error='step0:E:AssistantCommand:2: QA_NAV_AFTER_TARGET_NOT_SELECTED';
+    const bound=studioStepFailure(error,root,script,true);
+    assert.equal(bound.sourceFile,src);
+    assert.equal(bound.sourceLine,1);
+    assert.equal(bound.kind,'ui');
+    assert.deepEqual(bound.sourceAnchors,['attr:SelectedTab','name:FacilityTab_']);
+    assert.equal(studioStepFailure(error,root,script,false).sourceFile,'');
+    fs.writeFileSync(path.join(root,'roblox-games/'+game+'/src/Duplicate.luau'),source);
+    assert.equal(studioStepFailure(error,root,script,true).sourceFile,'');
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('실제 동일 검사 단계의 독립 성공만 수리 원장을 닫는다',async()=>{
+  const {createHash}=await import('node:crypto');
+  const {default:os}=await import('node:os');
+  const {default:path}=await import('node:path');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-retest-'));
+  try {
+    const game='mare-essentia', script='roblox-games/'+game+'/tools/devloop/studio-scripts/mare-fixture.json';
+    const src='roblox-games/'+game+'/src/Client.luau';
+    fs.mkdirSync(path.dirname(path.join(root,script)),{recursive:true});
+    fs.mkdirSync(path.dirname(path.join(root,src)),{recursive:true});
+    fs.writeFileSync(path.join(root,src),'button.Name = "FacilityTab_" .. id\nbutton:SetAttribute("SelectedTab", selected)\n');
+    fs.writeFileSync(path.join(root,script),JSON.stringify([{type:'luau',code:"local b=gui:FindFirstChild('FacilityTab_tech',true)\nassert(b:GetAttribute('SelectedTab'),'QA_NAV_AFTER_TARGET_NOT_SELECTED')\nreturn 'NAV_PASS'"},{type:'capture',name:'tab'}]));
+    const hash=createHash('sha256').update(fs.readFileSync(path.join(root,script))).digest('hex');
+    const make=(runId,result='PASS')=>({sourceRevision:'a'.repeat(40),errors:[],log:[{step:0,out:'NAV_PASS'}],
+      summary:{plannedSteps:2,completedSteps:2,plannedFrames:1,capturedFrames:1,abortedEarly:false},
+      consoleCapture:{captured:true,errors:[]},
+      autopilotEvidence:{runId,scriptPath:script,scriptSha256:hash,result,sourceTreeMatch:true,
+        steps:[{step:0,type:'luau',status:'PASS'},{step:1,type:'capture',status:'PASS'}]}});
+    const failure=make('30001','FAIL');
+    failure.errors=['step0:E:AssistantCommand:2: QA_NAV_AFTER_TARGET_NOT_SELECTED'];
+    failure.log=[]; failure.summary.abortedEarly=true;failure.autopilotEvidence.steps[0].status='FAIL';
+    const apply=(ledger,r,now)=>learn({ledger,reports:{[game]:r},signals:{[game]:parseReport(r,root)},now});
+    const ledger=apply(emptyLedger(),failure,1);
+    const order=Object.values(ledger.orders).find(o=>o.kind==='ui');
+    assert.ok(order);
+    assert.equal(order.qaStep,0);
+    assert.equal(order.sourceFile,src);
+    for(const mutate of [
+      r=>r.autopilotEvidence.sourceTreeMatch=false,
+      r=>r.autopilotEvidence.scriptSha256='b'.repeat(64),
+      r=>r.autopilotEvidence.scriptPath='other.json',
+      r=>r.autopilotEvidence.steps[0].status='SKIPPED',
+      r=>r.autopilotEvidence.steps.pop(),
+      r=>r.log=[],
+      r=>r.consoleCapture.errors.push({type:'studio-console-error',signature:'error'}),
+      r=>r.summary.completedSteps=1,
+      r=>r.autopilotEvidence.result='FAIL'
+    ]) {
+      const r=make('30002');mutate(r);
+      assert.equal(apply(ledger,r,2).orders[order.fingerprint].resolvedAt,undefined);
+    }
+    assert.equal(apply(ledger,make('30002'),2).orders[order.fingerprint].resolvedAt,2);
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});

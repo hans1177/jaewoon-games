@@ -93,9 +93,19 @@ jobs:
                 ancestry=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${revision}...${GITHUB_SHA}" --jq .status 2>/dev/null) || continue
                 [[ "$ancestry" == "ahead" || "$ancestry" == "identical" ]] || continue
               fi
-              jq -e --arg run "$run_id" --slurpfile checks build/checks-candidate.json '
+              # [책임 코드·재검증] 현재 정본과 검사 당시 게임·중앙정책 원본이 일치해야 수리 근거로 인정한다.
+              source_match=false
+              if git cat-file -e "$revision^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$revision"; then
+                source_match=true
+                for source_path in "roblox-games/$g" company-learning/platform-release-roadmap.json company-learning/company-log-map.json company-learning/company-architecture-map.json company-learning/security-immune-system.json; do
+                  old=$(git rev-parse "$revision:$source_path" 2>/dev/null) || { source_match=false; break; }
+                  current=$(git rev-parse "HEAD:$source_path" 2>/dev/null) || { source_match=false; break; }
+                  if [[ "$old" != "$current" ]]; then source_match=false; break; fi
+                done
+              fi
+              jq -e --arg run "$run_id" --argjson source_match "$source_match" --slurpfile checks build/checks-candidate.json '
                 select((.log | type) == "array" and (.errors | type) == "array") |
-                . + {autopilotEvidence: {runId: $run, kind: $checks[0].kind, result: $checks[0].result, scriptPath: $checks[0].scriptPath, scriptSha256: $checks[0].scriptSha256, directiveCoverage: $checks[0].directiveCoverage}}
+                . + {autopilotEvidence: {runId: $run, kind: $checks[0].kind, result: $checks[0].result, scriptPath: $checks[0].scriptPath, scriptSha256: $checks[0].scriptSha256, directiveCoverage: $checks[0].directiveCoverage, steps: $checks[0].steps, sourceTreeMatch: $source_match}}
               ' build/report-candidate.json > build/report-selected.json || continue
               mv build/report-selected.json "build/reports/${g}.json"
               best=$run_id
