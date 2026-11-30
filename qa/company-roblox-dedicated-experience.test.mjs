@@ -3141,3 +3141,17 @@ test('강화 등록 중단 복구는 기존 작업 번호나 발급 ID만 사용
   assert.ok(source.includes('remoteSha!==refinedLedgerSha'));
   assert.ok(source.includes("MODEL_REFINEMENT_UNIFIED_RESUME="));
 });
+
+// 기존 정기 등록 경로에서 미장착 승인 후보만 발급하고 재개한다.
+test('refined automatic registration uses the existing scheduled owner route only',()=>{
+  const w=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  const start=w.indexOf('      - name: Register one reviewed refined model through existing owner route');
+  const end=w.indexOf('      - name: Upload licensed models and menu icons to Roblox and write AssetIds',start);
+  assert.ok(start>=0&&end>start);
+  const s=w.slice(start,end);
+  for(const required of ['github.event_name == \'schedule\'','tools/company-shared-context.mjs','refs/remotes/origin/company-runtime','UPLOAD_OPERATION_PENDING','ASSET_ID_ISSUED_PERMISSION_PENDING','git\',\'ls-files\',\'--error-unmatch','MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS','tools/devloop/register_asset.py','tools/mare-essentia-upload-assets.mjs','--refined-register=','--refined-resume','REFINED_AUTO_REGISTERED_RUNTIME_QA_PENDING'])assert.ok(s.includes(required),required);
+  assert.ok(s.indexOf('MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS')<s.indexOf('--refined-register='));
+  assert.doesNotMatch(s,/--all-yes|publishRobloxPlace|activateUniverse|AssetIds\.luau/);
+  const py=s.split("python3 - <<'PY'\n")[1].split('\n          PY')[0].replace(/^          /gm,'');
+  execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:py,encoding:'utf8'});
+});
