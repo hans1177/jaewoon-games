@@ -3593,6 +3593,9 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
   report.compositeErrors={groups:[...failureGroups.values()],failedSteps:report.stepFailures.length,
     continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET'||row.continuation==='INDEPENDENT_RUNTIME_OBSERVATION'||row.continuation==='INDEPENDENT_MOTION_RECOVERED'||row.continuation==='INDEPENDENT_FIELD_CONTROLLER_RELEASED').length,
     remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps),
+    unexecutedSteps:steps.slice(report.summary.completedSteps).map((row,index)=>({
+      step:report.summary.completedSteps+index,type:row.type,name:row.name||row.label||null,
+      reason:report.summary.abortedEarly?'EARLIER_STEP_FAILURE':'STARTUP_OR_EXECUTION_INTERRUPTED'})),
     consoleErrors:report.consoleCapture.errors||[],otherErrors:report.errors.filter(value=>!/^step\d+:/.test(value))};
   console.log('STUDIO_SCRIPT_COMPOSITE_ERRORS='+JSON.stringify({failedSteps:report.compositeErrors.failedSteps,
     distinct:failureGroups.size,continued:report.compositeErrors.continuedFailures,remaining:report.compositeErrors.remainingSteps}));
