@@ -2853,10 +2853,11 @@ jobs:
         if: steps.plan.outputs.count != '0'
         uses: actions/upload-artifact@v4
         with:
-          name: studio-prepared-exact-places
+          name: studio-prepared-exact-places-${{ inputs.candidate_context || inputs.game_id || 'canonical' }}
           path: ${{ runner.temp }}/studio-prepared-places
           if-no-files-found: error
           retention-days: 7
+          overwrite: true
 
       - name: Report Studio-first deployment prerequisites
         if: steps.plan.outputs.count != '0'
@@ -3436,7 +3437,7 @@ jobs:
         if: steps.mcp_preflight.outputs.setting_blocked != 'true'
         uses: actions/download-artifact@v4
         with:
-          name: studio-prepared-exact-places
+          name: studio-prepared-exact-places-${{ inputs.candidate_context || inputs.game_id || 'canonical' }}
           path: ${{ env.VIBE2_STUDIO_PACKAGE_ROOT }}
 
       - name: Bind and open exact local Place artifact
