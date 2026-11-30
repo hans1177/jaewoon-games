@@ -108,6 +108,10 @@ test('지상 동료 지원은 충전 완료 후에도 자동 발동과 실패 �
 test('지상전 동료는 실제 영입 명단·항구 공용 초상 크기의 중앙 말풍선으로 대화한다', () => {
   assert.match(field, /local companionRows: \{ any \} = if type\(opts\.allies\) == "table" then opts\.allies else \{\}/);
   assert.match(field, /portraitSize = if compactDialogue then Vector2\.new\(58, 76\) else Vector2\.new\(78, 102\)/);
+  assert.match(field, /heroPortraitSize = if heroPortraitCompact then Vector2\.new\(58, 76\) else Vector2\.new\(78, 102\)/);
+  assert.match(field, /heroPanel\.Size = UDim2\.fromOffset\(if heroPortraitCompact then 216 else 258, if heroPortraitCompact then 82 else 110\)/);
+  assert.match(field, /heroFace\.Size = UDim2\.fromOffset\(heroPortraitSize\.X, heroPortraitSize\.Y\)/);
+  assert.match(field, /debuffLabel\.Position = UDim2\.fromOffset\(heroTextX/);
   assert.match(field, /dialogueFrame\.Position = UDim2\.fromScale\(0\.5, if compactDialogue then 0\.64 else 0\.62\)/);
   assert.match(field, /portraitFace\.ImageRectOffset = portrait\.offset or Vector2\.zero/);
   assert.match(field, /showCompanionBubble\(member\.name \.\. " · " \.\. skillLabel, dialogue, member\.portrait, tint/);
