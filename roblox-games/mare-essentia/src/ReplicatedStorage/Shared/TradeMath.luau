@@ -94,8 +94,8 @@ function TradeMath.captureAdvance(s: any, items: {any}, elapsed: number)
 	while s.tick < targetTick do
 		s.tick += 1
 		local localTick = (s.tick - 1) % span + 1
-		local desired = if s.held then 0.68 else -0.68
-		s.velocity += math.clamp(desired - s.velocity, -3.8 * dt, 3.8 * dt)
+		local desired = if s.held then 0.90 else -0.90
+		s.velocity += math.clamp(desired - s.velocity, -6 * dt, 6 * dt)
 		s.pos = math.clamp(s.pos + s.velocity * dt, 0.04, 0.96)
 		if s.pos <= 0.04 or s.pos >= 0.96 then s.velocity = 0 end
 		if not s.done then
