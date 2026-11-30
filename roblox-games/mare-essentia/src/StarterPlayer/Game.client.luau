@@ -15052,13 +15052,202 @@ do
 			task.delay(2.4, function() if g.Parent then g:Destroy() end end)
 		end
 
-		-- [교역 리듬] 기존 흥정 창·상품 원화·효과음 재사용. 화면은 서버 시계에 맞춰 표시한다.
-		if pend.game ~= "rhythm" or type(pend.notes) ~= "table" then g:Destroy(); return end
+		-- [교역 미니게임] 기존 흥정 창과 최종 정산을 공유한다.
 		stageHeight = math.max(1, boxHeight - 68)
 		stage.Size = UDim2.new(1, 0, 0, stageHeight)
 		scroll.CanvasSize = UDim2.fromOffset(0, stageHeight)
 		scroll.ScrollingEnabled = false
 		scroll.ScrollBarThickness = 0
+
+		if pend.game == "capture" and type(pend.items) == "table" then
+			local mathTrade = require(Shared:WaitForChild("TradeMath"))
+			local serverState = mathTrade.captureNew()
+			local prediction = table.clone(serverState)
+			local pressed, sentHeld, inFlight = false, false, false
+			local lastSend, nextPoll = -math.huge, 0
+			local activeInput = nil
+			local stats = mkLabel(stage, "상품 포획 · 준비", 17, INK, true)
+			stats.Size = UDim2.new(1, 0, 0, 25)
+			stats.AutomaticSize = Enum.AutomaticSize.None
+			stats.TextXAlignment = Enum.TextXAlignment.Center
+			local arena = Instance.new("Frame")
+			arena.Name = "CaptureArena"
+			arena.Position = UDim2.fromOffset(0, 28)
+			arena.Size = UDim2.new(1, 0, 1, -100)
+			arena.BackgroundColor3 = Color3.fromRGB(40, 33, 26)
+			arena.BorderSizePixel = 0
+			arena.Parent = stage
+			corner(arena, 8)
+			local lane = Instance.new("Frame")
+			lane.Name = "CaptureTrack"
+			lane.Position = UDim2.new(0, 10, 0, 8)
+			lane.Size = UDim2.new(0.48, -14, 1, -16)
+			lane.BackgroundColor3 = Color3.fromRGB(77, 61, 44)
+			lane.BorderSizePixel = 0
+			lane.ClipsDescendants = true
+			lane.Parent = arena
+			corner(lane, 6)
+			local catchBar = Instance.new("Frame")
+			catchBar.Name = "CaptureZone"
+			catchBar.AnchorPoint = Vector2.new(0.5, 0.5)
+			catchBar.Position = UDim2.fromScale(0.5, 0.5)
+			catchBar.Size = UDim2.fromScale(0.94, 0.35)
+			catchBar.BackgroundColor3 = Color3.fromRGB(83, 183, 148)
+			catchBar.BackgroundTransparency = 0.38
+			catchBar.BorderSizePixel = 0
+			catchBar.Parent = lane
+			corner(catchBar, 6)
+			local border = Instance.new("UIStroke")
+			border.Color = Color3.fromRGB(173, 244, 201)
+			border.Thickness = 2
+			border.Parent = catchBar
+			local product = Instance.new("ImageLabel")
+			product.Name = "CaptureProduct"
+			product.AnchorPoint = Vector2.new(0.5, 0.5)
+			product.Position = UDim2.fromScale(0.5, 0.5)
+			product.Size = UDim2.fromOffset(42, 42)
+			product.BackgroundTransparency = 1
+			product.ScaleType = Enum.ScaleType.Fit
+			product.ZIndex = 4
+			product.Parent = lane
+			local fallback = mkLabel(product, "", 12, Color3.new(1, 1, 1), true)
+			fallback.Size = UDim2.fromScale(1, 1)
+			fallback.AutomaticSize = Enum.AutomaticSize.None
+			fallback.TextWrapped = true
+			fallback.TextXAlignment = Enum.TextXAlignment.Center
+			fallback.ZIndex = 5
+			local itemName = mkLabel(arena, "", 16, Color3.fromRGB(255, 236, 196), true)
+			itemName.Position = UDim2.new(0.49, 2, 0, 6)
+			itemName.Size = UDim2.new(0.51, -10, 0.26, 0)
+			itemName.AutomaticSize = Enum.AutomaticSize.None
+			itemName.TextWrapped = true
+			itemName.TextXAlignment = Enum.TextXAlignment.Center
+			local meter = Instance.new("Frame")
+			meter.Name = "CaptureProgress"
+			meter.Position = UDim2.new(0.51, 0, 0.34, 0)
+			meter.Size = UDim2.new(0.45, 0, 0, 16)
+			meter.BackgroundColor3 = Color3.fromRGB(94, 78, 62)
+			meter.BorderSizePixel = 0
+			meter.Parent = arena
+			corner(meter, 5)
+			local fill = Instance.new("Frame")
+			fill.Size = UDim2.fromScale(0, 1)
+			fill.BackgroundColor3 = Color3.fromRGB(218, 171, 77)
+			fill.BorderSizePixel = 0
+			fill.Parent = meter
+			corner(fill, 5)
+			local cue = mkLabel(arena, "포획 영역에 상품을 유지해", 14, Color3.fromRGB(242, 223, 187), true)
+			cue.Position = UDim2.new(0.49, 2, 0.48, 0)
+			cue.Size = UDim2.new(0.51, -10, 0.48, 0)
+			cue.AutomaticSize = Enum.AutomaticSize.None
+			cue.TextWrapped = true
+			cue.TextXAlignment = Enum.TextXAlignment.Center
+			local button = mkButton(stage, "누르고 있으면 상승", COLORS.green, UDim2.new(1, 0, 0, 44), function() end, true)
+			button.Name = "CaptureHold"
+			button.Position = UDim2.new(0, 0, 1, -70)
+			local tip = mkLabel(stage, "3개 4% · 5개 8% · 7개 모두 12%", 14, INK, true)
+			tip.Position = UDim2.new(0, 0, 1, -22)
+			tip.Size = UDim2.new(1, 0, 0, 22)
+			tip.AutomaticSize = Enum.AutomaticSize.None
+			tip.TextXAlignment = Enum.TextXAlignment.Center
+
+			local function requestInput()
+				inFlight = true
+				lastSend = os.clock()
+				local value = pressed
+				task.spawn(function()
+					local ok, response = pcall(function()
+						return remote:InvokeServer("HaggleCaptureInput", { goodId = goodId, held = value })
+					end)
+					inFlight = false
+					if finished or not g.Parent then return end
+					if ok and response and response.ok and response.capture then
+						local oldCaught, oldMissed = serverState.caught, serverState.missed
+						serverState = response.capture
+						prediction = table.clone(serverState)
+						prediction.held = pressed
+						sentHeld = value
+						if serverState.caught > oldCaught then
+							Sfx.play("sfx_card_coin", 0.55, 1.16)
+						elseif serverState.missed > oldMissed then
+							Sfx.play("sfx_error", 0.35)
+						end
+					end
+				end)
+			end
+			local function press(input)
+				if activeInput or finished then return end
+				activeInput, pressed = input, true
+				prediction.held = true
+			end
+			button.InputBegan:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then press(input) end
+			end)
+			local inputService = game:GetService("UserInputService")
+			local keyConn = inputService.InputBegan:Connect(function(input, processed)
+				if not processed and input.KeyCode == Enum.KeyCode.Space then press(input) end
+			end)
+			local releaseConn = inputService.InputEnded:Connect(function(input)
+				if input ~= activeInput then return end
+				activeInput, pressed = nil, false
+				prediction.held = false
+			end)
+			local focusConn = inputService.WindowFocusReleased:Connect(function()
+				activeInput, pressed = nil, false
+				prediction.held = false
+			end)
+			local displayedRound = 0
+			local frameConn
+			frameConn = game:GetService("RunService").RenderStepped:Connect(function()
+				if finished or not g.Parent then return end
+				local t = workspace:GetServerTimeNow() - pend.started
+				local localNow = os.clock()
+				if t < pend.duration and not inFlight and localNow - lastSend >= 0.12
+					and (pressed ~= sentHeld or localNow >= nextPoll) then
+					nextPoll = localNow + 0.28
+					requestInput()
+				end
+				if t < pend.countdown then
+					stats.Text = "준비  " .. math.max(1, math.ceil(pend.countdown - t))
+				else
+					stats.Text = string.format("%d초  ·  포획 %d/7  ·  놓침 %d", math.max(0, math.ceil(pend.duration - t)), serverState.caught, serverState.missed)
+				end
+				mathTrade.captureAdvance(prediction, pend.items, math.max(0, t - pend.countdown))
+				local round = prediction.round
+				local item = pend.items[round]
+				if displayedRound ~= round then
+					displayedRound = round
+					local imageId = AssetIds["Goods/" .. item.id]
+					product.Image = if imageId then "rbxassetid://" .. tostring(imageId) else ""
+					fallback.Text = if imageId then "" else item.name
+					itemName.Text = string.format("%d/7 · %s", round, item.name)
+				end
+				local within = math.max(0, prediction.tick - (round - 1) * mathTrade.CAPTURE_ROUND_TICKS) * mathTrade.CAPTURE_STEP
+				local y = mathTrade.captureTarget(item, round, within)
+				local inside = math.abs(y - prediction.pos) <= mathTrade.captureHalf(round)
+				catchBar.Position = UDim2.fromScale(0.5, 1 - prediction.pos)
+				catchBar.Size = UDim2.fromScale(0.94, mathTrade.captureHalf(round) * 2)
+				catchBar.BackgroundColor3 = if inside then Color3.fromRGB(92, 193, 144) else Color3.fromRGB(139, 114, 82)
+				product.Position = UDim2.fromScale(0.5, 1 - y)
+				product.ImageTransparency = if prediction.done then 0.65 else 0
+				fill.Size = UDim2.fromScale(prediction.progress, 1)
+				cue.Text = if t < pend.countdown then "준비해!" elseif prediction.done then "포획 성공!\n다음 상품 대기" elseif inside then "포획 중\n" .. math.floor(prediction.progress * 100) .. "%" else "상품을 따라가!"
+				button.Text = if pressed then "상승 중 · 떼면 하강" else "누르고 있으면 상승"
+				if t >= pend.duration + 0.35 and (not inFlight or t >= pend.duration + 1.5) then
+					frameConn:Disconnect()
+					finish({})
+				end
+			end)
+			g.Destroying:Connect(function()
+				keyConn:Disconnect(); releaseConn:Disconnect(); focusConn:Disconnect()
+				if frameConn then frameConn:Disconnect() end
+			end)
+			Sfx.play("sfx_card_deal", 0.35)
+			return
+		end
+
+		-- [교역 리듬] 기존 상품 원화·효과음 재사용. 화면은 서버 시계에 맞춰 표시한다.
+		if pend.game ~= "rhythm" or type(pend.notes) ~= "table" then g:Destroy(); return end
 		local stats = mkLabel(stage, "준비 · 3초", 17, INK, true)
 		stats.Size = UDim2.new(1, 0, 0, 25)
 		stats.AutomaticSize = Enum.AutomaticSize.None
