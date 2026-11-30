@@ -5112,3 +5112,32 @@ test('Studio recovers only verified resident motion probe boundaries',async()=>{
     assert.equal(record.recovery.status,scenario==='confirmed'?'PROBE_RELEASE_CONFIRMED':'FAILED');
   }
 });
+
+// [직업 몸짓 복구] 원래 대화 쇼케이스가 확인되면 얼굴 검사 계속.
+test('Studio recovers resident work showcase before face inspection',async()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const i=steps.findIndex(s=>s.code?.includes('return "MOTION_VILLAGER_GESTURES_PASS '));
+  assert.ok(i>=0);
+  for(const [marker,allowed] of [['MOTION_GESTURE_STATIC',true],['MOTION_WORK_ERASED_ANKLE',true],['NPC_FACE_ON_BACK',true],['MOTION_WORK_ACTOR_MISSING',false],['MOTION_WORK_WALK_BASE_MISSING',false]]){
+    const row=steps[i],msg='AssistantCommand:30: '+marker;
+    assert.equal(decide(msg,steps,i,row,true,false,true),allowed,marker);
+    assert.equal(decide(msg+' MCP timeout: tools/call',steps,i,row,true,false,true),false,marker);
+    assert.equal(decide(msg,steps,i,{...row,ctx:'Server'},true,false,true),false,marker);
+  }
+  const start=script.indexOf('if(collectAndContinue&&recoverableMotion){'),stop=script.indexOf('if(collectAndContinue){',start);
+  const recover=new Function('client','luau','clean','failureRecord','collectAndContinue','recoverableMotion','motionPhase','failureText','return (async()=>{'+script.slice(start,stop)+'return collectAndContinue;})()');
+  for(const confirmed of [true,false]){
+    const record={},client={timeoutMs:45000};
+    assert.equal(await recover(client,async(ctx,code)=>{
+      assert.equal(ctx,'Client');
+      assert.ok(code.includes('scene:SetAttribute("R15MotionState","talk")'));
+      assert.ok(code.includes('scene:GetAttribute("R15MotionProbe")~=true'));
+      return confirmed?'MOTION_QA_PROBE_RELEASE_CONFIRMED':'missing';
+    },String,record,true,true,'work','original'),confirmed);
+    assert.equal(record.recovery.status,confirmed?'SHOWCASE_RESTORED':'FAILED');
+    assert.equal(client.timeoutMs,45000);
+  }
+});
