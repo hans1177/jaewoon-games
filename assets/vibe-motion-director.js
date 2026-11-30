@@ -2891,7 +2891,8 @@ function donorCompatibilityScore(target={},donor={},group=''){
   const t=target.groups?target:createCreatureMotionSetProfile(target);
   const d=donor.groups?donor:createCreatureMotionSetProfile(donor);
   if(text(group)==='signature'&&t.archetype!==d.archetype)return -Infinity;
-  if(t.bodyPlan!==d.bodyPlan)return -Infinity;
+  // 같은 체형 이름만으로 다른 관절 구조의 모션을 직접 재사용하지 않는다.
+  if(t.bodyPlan!==d.bodyPlan||!t.rigProfile||t.rigProfile!==d.rigProfile)return -Infinity;
   let score=40;
   if(t.rigProfile===d.rigProfile)score+=25;
   if(t.archetype===d.archetype)score+=30;
@@ -2912,11 +2913,11 @@ export function findCompatibleMotionDonors({targetProfile={},librarySets=[],grou
       bodyPlan:row.bodyPlan,
       rigProfile:row.rigProfile,
       group:text(group),
-      motionIds:Object.freeze([...(row.groups?.[group]||[])]),
+      motionIds:Object.freeze(unique(row.groups?.[group]||[]).filter(id=>!(target.motionIds||[]).some(used=>upper(used)===upper(id)))),
       productionVerified:row.productionVerified===true,
       score:donorCompatibilityScore(target,row,group)
     }))
-    .filter(row=>Number.isFinite(row.score))
+    .filter(row=>Number.isFinite(row.score)&&row.motionIds.length>0)
     .sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)));
 }
 
@@ -2963,7 +2964,15 @@ export function buildAutomaticMotionGapFillPlan({
 }={}){
   const target=profile.groups?profile:createCreatureMotionSetProfile(profile);
   const audit=auditMotionCoverage(target,requirements);
-  const externalMotionSources=(externalSources||[]).filter(row=>upper(row.category)==='MOTION'&&/LICENSE_VERIFIED/.test(upper(row.status||'')));
+  const externalMotionSources=(externalSources||[]).filter(row=>upper(row.category)==='MOTION'
+    &&upper(row.status)==='LICENSE_VERIFIED_EXTERNAL_CANDIDATE'
+    &&/^(?:CC0(?:-1\.0)?|CC0 1\.0 UNIVERSAL)$/.test(upper(row.license))
+    &&row.gameUseForbidden!==true&&row.securityBlocked!==true&&row.quarantined!==true
+    &&row.practiceOnly!==true&&row.automaticAcquisitionWhenSelected!==false
+    &&row.commercialUseAllowed!==false&&row.derivativesAllowed!==false
+    &&(!row.bodyPlan||upper(row.bodyPlan)===target.bodyPlan)
+    &&(!row.rigProfile||upper(row.rigProfile)===target.rigProfile)
+    &&(upper(platform)==='SHARED'||!Array.isArray(row.platformTargets)||row.platformTargets.map(upper).includes(upper(platform))));
   const actions=[];
   for(const gap of audit.gaps){
     const donors=findCompatibleMotionDonors({targetProfile:target,librarySets,group:gap.group});
@@ -2995,9 +3004,11 @@ export function buildAutomaticMotionGapFillPlan({
       route,
       sourceId,
       commonRetarget,
+      sourceMotionIds:Object.freeze((verifiedDonor||(!externalMotionSources.length?preparedDonor:null))?.motionIds?.slice(0,gap.missing)||[]),
       semanticSeeds:semanticSeedIds(target,gap.group,gap.missing),
-      verifiedFill:route.startsWith('REUSE_VERIFIED_'),
-      promotionBlockedUntilRuntimeQa:!route.startsWith('REUSE_VERIFIED_')
+      // 기존 원본의 검증은 새 게임/배우의 실제 클립 바인딩 검증을 대신하지 않는다.
+      verifiedFill:false,
+      promotionBlockedUntilRuntimeQa:true
     }));
   }
   for(const role of audit.requiredRoleGaps){
