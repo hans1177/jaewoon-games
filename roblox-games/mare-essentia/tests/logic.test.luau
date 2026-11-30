@@ -5622,7 +5622,7 @@ do
 	local st: any = S.State.new("england", 1700)
 	st.portId = "london"
 	st.ship.id = "caravel"
-	st.fleet = {{id="cog",hull=50},{id="geobukseon",hull=50}}
+	st.fleet = {{id="dhow",hull=50},{id="geobukseon",hull=50}}
 	local design = {base="cream",layers={{pattern="anchor",color="navy",x=50,y=45,size=35,rotation=15}}}
 	local coins, hull, cannon, plating = st.coins, st.ship.hull, st.ship.cannon, st.ship.plating
 	check("돛: 기존 저장 문양 없음", S.State.sanitize(S.State.serialize(st)).ship.sailDesign == nil)
@@ -5638,6 +5638,7 @@ do
 	local loaded = S.State.sanitize(S.State.serialize(st))
 	check("돛: 재접속 기함·선단 복원", loaded.ship.sailDesign.layers[1].pattern == "anchor" and loaded.fleet[1].sailDesign.layers[1].rotation == 15)
 	check("돛: 서버 화면 동기화", S.View.build(loaded,ctx).ship.sailDesign.layers[1].color == "navy")
+	check("돛: 기함 교체 시 문장 보존", act(loaded,"SetFlagship",{index=1}) == true and loaded.ship.id == "dhow" and loaded.ship.sailDesign.layers[1].pattern == "anchor" and loaded.fleet[1].sailDesign.layers[1].pattern == "anchor")
 	check("돛: 초기화", act(st,"SetSailDesign",{shipId="caravel",design={base="original",layers={}}}) == true and #st.ship.sailDesign.layers == 0)
 	local blocked
 	for id, p in D.Ports.Ports do if not p.shipyard then blocked = id; break end end
