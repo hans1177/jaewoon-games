@@ -4768,6 +4768,19 @@ test('Mare 36 designed ships have source-verified registered models and seven-co
   const steps=JSON.parse(fs.readFileSync(base+'tools/devloop/studio-scripts/mare-ships.json','utf8'));
   const expected=['europe','east_asia','new_world','middle_east','southeast_asia','africa','lost'];
   assert.equal(steps.filter(x=>x.type==='capture').length,7);
+  const preflight=steps.find(x=>x.code?.includes('SHIP_REGISTERED_KEY_AUDIT expected=108'));
+  assert.ok(preflight?.code.includes('for _,bp in Ships.Blueprints do'));
+  assert.ok(preflight.code.includes('table.concat(missing,",")'));
+  const variantAudits=steps.filter(x=>x.code?.includes('SHIP_V5_RENDER_FALLBACK:'));
+  assert.equal(variantAudits.length,7);
+  for(const audit of variantAudits){
+    assert.ok(audit.code.includes('for _,name in {asset,full,mobile} do'));
+    assert.ok(audit.code.includes('bp.id.."-v5-mobile"'));
+    assert.ok(audit.code.includes('ship:GetAttribute("MareShipV5Model")==expected'));
+    assert.ok(audit.code.includes('UserInputService").TouchEnabled'));
+    assert.ok(audit.code.includes('SHIP_MODEL_IMPORT_MISSING:'));
+    assert.equal(audit.code.split('local deadline=os.clock()+140').length-1,1);
+  }
   for(const f of expected){
     assert.ok(steps.some(x=>x.type==='capture'&&x.name==='ships_'+f),'missing continent capture: '+f);
     assert.ok(steps.some(x=>x.code?.includes('SHIP_CONTINENT_RUNTIME_PASS:'+f)),'missing runtime loading: '+f);
