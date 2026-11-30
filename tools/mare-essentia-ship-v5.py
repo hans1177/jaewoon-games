@@ -194,7 +194,14 @@ class Builder:
     for k in range(N):
      a=4*k;b=a+4
      for side in (0,2):
-      f.extend([(a+side,b+side,b+side+1),(a+side,b+side+1,a+side+1)])
+      faces=[(a+side,b+side,b+side+1),(a+side,b+side+1,a+side+1)]
+      # 가공 후보의 좌현 외판만 외향으로 정렬. 승인 기본 출력의 인덱스는 보존.
+      f.extend([(x,z,y) for x,y,z in faces] if self.refit and side==0 else faces)
+   if self.refit:
+    # 독립 패널의 winding consistency만으로는 안쪽 방향을 검출할 수 없다.
+    triangles=np.asarray(v,dtype=np.float64)[np.asarray(f,dtype=np.int32)]
+    outward=np.cross(triangles[:,1]-triangles[:,0],triangles[:,2]-triangles[:,0])[:,2]*np.sign(triangles[:,:,2].mean(axis=1))
+    if not np.isfinite(outward).all() or np.any(outward<=0):raise RuntimeError('REFIT_HULL_PANEL_OUTWARD:'+self.id)
    material=['darkwood','hull','hull2','hull','hull2'][row]
    self.add(v,f,material)
   # 유선형 선수/선미 실제 3D 닫힌 면
@@ -202,7 +209,14 @@ class Builder:
    v=[]
    for s in (-1,1):
     for lev in range(6):v.append(self.hull_cross(end,lev)[:2]+(s*self.hull_cross(end,lev)[2],))
-   self.add(v,[(i,i+1,6+i) for i in range(5)]+[(i+1,7+i,6+i) for i in range(5)],'darkwood')
+   f=[(i,i+1,6+i) for i in range(5)]+[(i+1,7+i,6+i) for i in range(5)]
+   if self.refit:
+    # 선미와 선수의 외향은 반대. 정점 위치 및 삼각형 개수는 그대로 유지.
+    if end<0:f=[(x,z,y) for x,y,z in f]
+    triangles=np.asarray(v,dtype=np.float64)[np.asarray(f,dtype=np.int32)]
+    outward=np.cross(triangles[:,1]-triangles[:,0],triangles[:,2]-triangles[:,0])[:,0]*end
+    if not np.isfinite(outward).all() or np.any(outward<=0):raise RuntimeError('REFIT_HULL_CAP_OUTWARD:'+self.id)
+   self.add(v,f,'darkwood')
   # [선체 외판] 함종별 선수 곡선을 따라 실제 외판 접합선·리벳·세로 뼈대를 더한다.
   # 입체 선체 위에 배치하므로 단순히 선체 색을 바꾼 장식이 아니다.
   for side in (-1,1):
@@ -1312,7 +1326,7 @@ if __name__=='__main__':
     if full_sails!=mobile_sails or bool(full_sails)!=('sails' in {r['role'] for r in full[2]}):raise RuntimeError('SAIL_UV_MOBILE_BINDING:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction, candidate-only outward hull panel and end-cap winding correction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     if args.sail_uv_preview:
      proof['sailUvPreview']=True
      proof['sailUvMeshes']=[{'id':r['sailUvId'],'material':r['name'],'vertices':r['vertices'],'triangles':r['triangles']} for r in info if 'sailUvId' in r]
