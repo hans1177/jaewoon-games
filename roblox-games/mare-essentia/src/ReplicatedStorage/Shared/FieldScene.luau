@@ -5699,8 +5699,9 @@ function FieldScene.start(opts)
 		if #companionRows > 0 then
 			dialogueFrame = Instance.new("Frame")
 			dialogueFrame.Name = "FieldCompanionDialogue"
-			dialogueFrame.Position = UDim2.fromOffset(heroPanel.Position.X.Offset, heroPanel.Position.Y.Offset + heroPanel.Size.Y.Offset + 6)
-			dialogueFrame.Size = UDim2.fromOffset(math.min(360, workspace.CurrentCamera.ViewportSize.X - 24), heroFace.Size.Y.Offset + 12)
+			dialogueFrame.AnchorPoint = Vector2.new(0.5, 0)
+			dialogueFrame.Position = UDim2.fromScale(0.5, 0.53)
+			dialogueFrame.Size = UDim2.fromOffset(math.min(360, workspace.CurrentCamera.ViewportSize.X - 32), heroFace.Size.Y.Offset + 12)
 			dialogueFrame.BackgroundTransparency = 1
 			dialogueFrame.Active = false
 			dialogueFrame.ZIndex = 40
@@ -5849,6 +5850,7 @@ function FieldScene.start(opts)
 				face.ImageRectOffset = if portrait then portrait.offset or Vector2.zero else Vector2.zero
 				face.ImageRectSize = if portrait then portrait.size or Vector2.zero else Vector2.zero
 				face.Visible = face.Image ~= ""
+				dialogueFrame.Tail.Visible = face.Visible
 				speakerLabel.Text = speakerName .. " · " .. category
 				speechLabel.Text = speech
 				dialogueFrame.Bubble.DialogueText.CanvasPosition = Vector2.zero
@@ -12291,6 +12293,7 @@ function FieldScene.start(opts)
 				face.ImageRectOffset = if portrait then portrait.offset or Vector2.zero else Vector2.zero
 				face.ImageRectSize = if portrait then portrait.size or Vector2.zero else Vector2.zero
 				face.Visible = face.Image ~= ""
+				advice.Tail.Visible = face.Visible
 				advice.Bubble.FieldCompanionSpeaker.Text = member.name .. " · " .. title
 				advice.Bubble.DialogueText.FieldCompanionLine.Text = dialogue
 				advice.Bubble.DialogueText.CanvasPosition = Vector2.zero
