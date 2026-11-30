@@ -659,8 +659,8 @@ function NavalBattle.play(opts)
 		local bloom = Instance.new("BloomEffect")
 		bloom.Name = "NavalSeaGlow"
 		-- [모바일] 햇빛·파도는 엔진 수면으로 표현하고 후처리 블룸은 끈다.
-		bloom.Enabled = not MOBILE_VFX
-		bloom.Intensity = if MOBILE_VFX then 0 else 0.19
+		bloom.Enabled = Pose.visualTier() >= 3
+		bloom.Intensity = 0.19 * Pose.visualScale()
 		bloom.Size = 18
 		bloom.Threshold = 1.4
 		bloom.Parent = lighting
@@ -980,9 +980,19 @@ function NavalBattle.play(opts)
 				return
 			end
 			tickSum += dt
-			if tickSum < (if MOBILE_VFX then 0.20 else 0.10) then return end
+			if tickSum < (if Pose.visualTier() <= 2 then 0.20 else 0.10) then return end
 			elapsed += tickSum
 			tickSum = 0
+			local quality = Pose.visualTier()
+			local scale = Pose.visualScale()
+			bloom.Enabled = quality >= 3
+			bloom.Intensity = 0.19 * scale
+			sunRays.Intensity = if mode == "storm" or phase == "night" then 0 else daylightMix * 0.07 * scale
+			for _, anchor in oceanNodes do
+				local foam = anchor:FindFirstChildOfClass("ParticleEmitter")
+				if foam then foam.Rate = (if mode == "storm" then 3.1 else 1.8) * scale end
+			end
+			if oceanReady then oceanTerrain.WaterReflectance = (0.08 + 0.07 * daylightMix) * scale end
 			-- [해상 시간 순환] 지상과 같은 12분 주기. 기존 환경 틱에서 0.5초마다 자연광만 갱신한다.
 			-- 촬영 등 시각 전달이 없는 기존 호출은 지정된 해역 분위기를 그대로 유지한다.
 			if opts.clockTime ~= nil and elapsed >= nextLightAt then
@@ -1016,14 +1026,14 @@ function NavalBattle.play(opts)
 				clouds.Color = if mode == "storm" then Color3.fromRGB(70, 78, 99)
 					else Color3.fromRGB(110, 124, 157):Lerp(Color3.fromRGB(233, 232, 220), daylight)
 						:Lerp(Color3.fromRGB(192, 192, 223), dawn * 0.65):Lerp(Color3.fromRGB(230, 171, 146), dusk * 0.65)
-				sunRays.Intensity = if mode == "storm" then 0 else daylight * (if MOBILE_VFX then 0.025 else 0.07)
+				sunRays.Intensity = if mode == "storm" then 0 else daylight * 0.07 * scale
 				colorGrade.TintColor = Color3.fromRGB(208, 224, 250):Lerp(Color3.fromRGB(241, 249, 255), daylight)
 					:Lerp(Color3.fromRGB(205, 219, 245), dawn * 0.65):Lerp(Color3.fromRGB(255, 220, 188), dusk * 0.65)
 				colorGrade.Saturation = if mode == "storm" then -0.24 else -0.12 * (1 - daylight)
 				if mode ~= "storm" then colorGrade.Brightness = 0.035 - 0.010 * daylight end
 				foamColor = Color3.fromRGB(123, 163, 198):Lerp(Color3.fromRGB(198, 238, 237), daylight)
 				if oceanReady then
-					oceanTerrain.WaterReflectance = 0.08 + 0.07 * daylight
+					oceanTerrain.WaterReflectance = (0.08 + 0.07 * daylight) * scale
 					-- 실제 Terrain 수면을 갱신한다. 숨겨진 평면의 색만 바뀌지 않게 한다.
 					local tideColor = coast.water:Lerp(Color3.fromRGB(17, 37, 54), 0.12 + (1 - daylight) * 0.24)
 					if oceanTerrain.WaterColor ~= tideColor then oceanTerrain.WaterColor = tideColor end
@@ -1088,7 +1098,7 @@ function NavalBattle.play(opts)
 	local function newShip(asset, length, pos, theta, tint, shipId, assetGroup)
 		if shipId and AssetIds["Naval/" .. shipId .. "-v5"] then
 			local light = shipId .. "-v5-mobile"
-			asset = if MOBILE_VFX and AssetIds["Naval/" .. light] then light else shipId .. "-v5"
+			asset = if Pose.visualTier() <= 2 and AssetIds["Naval/" .. light] then light else shipId .. "-v5"
 		end
 		local m = placeShip(folder, asset, ORIGIN + pos, length, 0, tint, assetGroup)
 		local base = m:GetPivot()
@@ -5352,7 +5362,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		for i, e in list do
 			local pe = emitterOn(anchor, e, node.emitters[i])
 			node.emitters[i] = pe
-			pe:Emit(math.min(e.n or 8, if MOBILE_VFX then 12 else 26))
+			pe:Emit(math.max(1, math.min(math.ceil((e.n or 8) * Pose.visualScale()), 26)))
 			longest = math.max(longest, e.life + 0.2)
 		end
 		local lightTween
@@ -5362,7 +5372,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		FX.burstTimers[anchor] = task.delay(longest, function()
 			FX.burstTimers[anchor] = nil
 			if lightTween then lightTween:Cancel(); lightTween:Destroy() end
-			if finished or not folder.Parent or #FX.burstPool >= (if MOBILE_VFX then 8 else 16) then
+			if finished or not folder.Parent or #FX.burstPool >= (if (Pose.visualTier() <= 2) then 8 else 16) then
 				anchor:Destroy()
 				return
 			end
@@ -5387,10 +5397,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local radius = math.clamp(size or 14, 4, 42)
 		FX.burst(pos + Vector3.new(0, 0.2, 0), nil, {
 			{ tex = "spark", c0 = color, c1 = color:Lerp(Color3.new(1, 1, 1), 0.55),
-				s0 = if MOBILE_VFX then 0.30 else 0.42, s1 = 0.03,
+				s0 = if (Pose.visualTier() <= 2) then 0.30 else 0.42, s1 = 0.03,
 				life = duration, v0 = radius * 0.34 / duration,
 				v1 = math.min(40, radius * 0.58 / duration), spread = 165,
-				n = if MOBILE_VFX then 5 else 12, a0 = 0.10, drag = 4, glow = 0.45,
+				n = if (Pose.visualTier() <= 2) then 5 else 12, a0 = 0.10, drag = 4, glow = 0.45,
 				acc = Vector3.new(0, -7, 0) },
 		})
 	end
@@ -5406,7 +5416,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local swivel = cannon.dur <= 0.36
 		local mortar = cannon.arc >= 35
 		local longGun = cannon.range >= 180
-		local density = if MOBILE_VFX then 0.56 else 1
+		local density = if (Pose.visualTier() <= 2) then 0.56 else 1
 		local spread = if swivel then 14 elseif longGun then 8 elseif mortar then 34
 			elseif style.faction == "east_asia" then 30 else 19
 		local flash = if swivel then 1.15 elseif longGun then 1.55 elseif mortar then 2.2 else 1.85
@@ -5431,11 +5441,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			{ tex = "smoke", c0 = Color3.fromRGB(108, 106, 106), c1 = theme.smoke,
 				s0 = 0.8, s1 = if mortar then 3.3 else 2.4, life = 0.85,
 				v0 = 2.0, v1 = 4.3, spread = 68, axis = "forward",
-				n = if MOBILE_VFX then 2 else 4, a0 = 0.67,
+				n = if (Pose.visualTier() <= 2) then 2 else 4, a0 = 0.67,
 				drag = 2.7, acc = Vector3.new(0, 4, 0) },
-		}, { color = theme.flash, bright = if MOBILE_VFX then 1.65 else 2.5 + stage * 0.27,
+		}, { color = theme.flash, bright = if (Pose.visualTier() <= 2) then 1.65 else 2.5 + stage * 0.27,
 			range = if mortar then 25 else 19, dur = if swivel then 0.12 else 0.23 })
-		if (longGun or mortar) and not MOBILE_VFX then
+		if (longGun or mortar) and not (Pose.visualTier() <= 2) then
 			FX.burst(from + dir * 3.2, dir, {
 				{ tex = "spark", c0 = theme.tracer, c1 = theme.flash,
 					s0 = 0.40, s1 = 0.02, life = 0.32,
@@ -5453,7 +5463,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local stage = math.clamp(style.stage or 2, 1, 6)
 		local theme = style.theme or FX_THEMES.europe
 		local cannon = cannonProfile or NC.demi
-		local density = if MOBILE_VFX then 0.5 else 1
+		local density = if (Pose.visualTier() <= 2) then 0.5 else 1
 		local heavy = cannon.arc >= 35
 		local piercing = cannon.range >= 180
 		local quick = cannon.dur <= 0.36
@@ -5476,11 +5486,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				spread = if heavy then 70 else 48,
 				n = math.max(2, math.floor((3 + stage * 0.9) * density)),
 				a0 = 0.60, acc = Vector3.new(0, 6, 0), drag = 1.8 },
-		}, { color = theme.flash, bright = if MOBILE_VFX then 1.8 else 3.1 + stage * 0.3,
+		}, { color = theme.flash, bright = if (Pose.visualTier() <= 2) then 1.8 else 3.1 + stage * 0.3,
 			range = 20 + stage * 2, dur = 0.20 + stage * 0.018 })
 		FX.shockRing(pos - Vector3.new(0, 4, 0), theme.flash,
 			9 + stage * 2.3 + force * (if heavy then 2.2 else 1), 0.40 + stage * 0.03)
-		if heavy and not MOBILE_VFX then
+		if heavy and not (Pose.visualTier() <= 2) then
 			FX.shockRing(pos - Vector3.new(0, 3.7, 0), theme.foam, 12 + stage * 1.8, 0.72)
 		end
 	end
@@ -5498,12 +5508,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				s0 = math.min(1.5, (0.61 + stage * 0.06) * strength), s1 = 0.05,
 				life = (0.77 + stage * 0.055) * math.sqrt(strength),
 				v0 = 13 * strength, v1 = (22 + stage * 1.3) * strength,
-				spread = spread, n = if MOBILE_VFX then 12 else math.min(25, math.floor((12 + stage * 2) * strength)),
+				spread = spread, n = if (Pose.visualTier() <= 2) then 12 else math.min(25, math.floor((12 + stage * 2) * strength)),
 				a0 = 0.08, acc = Vector3.new(0, -50, 0), drag = 0.5, glow = 0.26 },
 			{ tex = "smoke", c0 = Color3.fromRGB(229, 250, 255), c1 = theme.foam,
 				s0 = math.min(1.3, 0.65 * strength), s1 = math.min(2.6, 1.9 * strength),
 				life = 0.45, v0 = 8 * strength, v1 = 14 * strength,
-				spread = spread * 0.7, n = if MOBILE_VFX then 2 else 5,
+				spread = spread * 0.7, n = if (Pose.visualTier() <= 2) then 2 else 5,
 				a0 = 0.78, acc = Vector3.new(0, -14, 0), drag = 1.5 },
 		})
 		FX.shockRing(pos, theme.foam, (7 + stage * 1.4) * strength, 0.6 + strength * 0.12)
@@ -5537,7 +5547,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			list = {
 				{ tex = "spark", c0 = Color3.fromRGB(191, 233, 255), c1 = ringColor,
 					s0 = 1.2, s1 = 0.15, life = 0.8, v0 = 5, v1 = 16, spread = 120,
-					glow = 0.85, rate = if MOBILE_VFX then 9 else 20, a0 = 0.06 },
+					glow = 0.85, rate = if (Pose.visualTier() <= 2) then 9 else 20, a0 = 0.06 },
 			}
 			light = { color = ringColor, bright = 2.6, range = 25 }
 		else
@@ -5547,8 +5557,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				elseif (role.wind or 0) >= 0.08 then Color3.fromRGB(147, 242, 204)
 				else Color3.fromRGB(150, 220, 255)
 			list = {
-				{ tex = "smoke", c0 = FOAM, c1 = SEA, s0 = 2.5, s1 = 6, life = 0.9, v0 = 22, v1 = 40, spread = 18, rate = if MOBILE_VFX then 18 else 44, a0 = 0.35, drag = 3 },
-				{ tex = "spark", c0 = ringColor, s0 = 0.9, s1 = 0.2, life = 0.7, v0 = 24, v1 = 50, spread = 25, glow = 1, rate = if MOBILE_VFX then 12 else 36, a0 = 0 },
+				{ tex = "smoke", c0 = FOAM, c1 = SEA, s0 = 2.5, s1 = 6, life = 0.9, v0 = 22, v1 = 40, spread = 18, rate = if (Pose.visualTier() <= 2) then 18 else 44, a0 = 0.35, drag = 3 },
+				{ tex = "spark", c0 = ringColor, s0 = 0.9, s1 = 0.2, life = 0.7, v0 = 24, v1 = 50, spread = 25, glow = 1, rate = if (Pose.visualTier() <= 2) then 12 else 36, a0 = 0 },
 			}
 			light = { color = ringColor, bright = 2, range = 26 }
 		end
@@ -5566,7 +5576,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local right = Vector3.new(-fwd.Z, 0, fwd.X)
 		if id == "dash" then
 			-- 노선은 양옆 노가 물을 젓는 듯한 좌우 포말, 거북선은 선수 수면 돌파.
-			local foamCount = if MOBILE_VFX then 3 else 7
+			local foamCount = if (Pose.visualTier() <= 2) then 3 else 7
 			for side = -1, 1, 2 do
 				local offset = ORIGIN + sh.pos - fwd * sh.length * 0.16 + right * side * sh.length * 0.18
 				FX.burst(offset, nil, {
@@ -5575,7 +5585,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						n = foamCount, a0 = 0.23, drag = 1.6 },
 				})
 			end
-		elseif id == "rapid" and heavyGun and not MOBILE_VFX then
+		elseif id == "rapid" and heavyGun and not (Pose.visualTier() <= 2) then
 			-- 대구경 전열함의 양현 포문 충격. 실제 공격력/포탄 수치엔 변화가 없다.
 			FX.shockRing(ORIGIN + sh.pos + right * sh.length * 0.17, ringColor, 11, 0.4)
 			FX.shockRing(ORIGIN + sh.pos - right * sh.length * 0.17, ringColor, 11, 0.4)
@@ -5583,7 +5593,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			FX.burst(ORIGIN + sh.pos - fwd * sh.length * 0.2, nil, {
 				{ tex = "smoke", c0 = Color3.fromRGB(188, 207, 220), c1 = Color3.fromRGB(133, 158, 186),
 					s0 = 3.2, s1 = 8.5, life = 1.3, v0 = 3, v1 = 9, spread = 100,
-					n = if MOBILE_VFX then 4 else 11, a0 = 0.43, drag = 1.8 },
+					n = if (Pose.visualTier() <= 2) then 4 else 11, a0 = 0.43, drag = 1.8 },
 			})
 		end
 		-- [스킬 지역 문양] 원래 스킬 색은 보존하고 높은 단계에서 지역 색의 보조 파문을 표시한다.
@@ -5593,9 +5603,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 		-- 스킬 발동 순간 선체를 가로지르는 강한 빛·바람과 파편. 기존 공격 판정에는 영향 없음.
 		FX.burst(ORIGIN + sh.pos + Vector3.new(0, 7, 0), nil, {
-			{ tex = "spark", c0 = ringColor, c1 = light.color, s0 = 1.1, s1 = 0.18, life = 0.75, v0 = 14, v1 = 34, spread = 100, glow = 0.9, n = if MOBILE_VFX then 10 else 24, a0 = 0 },
-			{ tex = if id == "rapid" then "fire" else "smoke", c0 = light.color, c1 = ringColor, s0 = 2.6, s1 = 5.2, life = 0.65, v0 = 3, v1 = 18, spread = 90, glow = 0.7, n = if MOBILE_VFX then 5 else 12, a0 = 0.22 },
-		}, { color = ringColor, bright = if MOBILE_VFX then 2 else 4, range = 30, dur = 0.33 })
+			{ tex = "spark", c0 = ringColor, c1 = light.color, s0 = 1.1, s1 = 0.18, life = 0.75, v0 = 14, v1 = 34, spread = 100, glow = 0.9, n = if (Pose.visualTier() <= 2) then 10 else 24, a0 = 0 },
+			{ tex = if id == "rapid" then "fire" else "smoke", c0 = light.color, c1 = ringColor, s0 = 2.6, s1 = 5.2, life = 0.65, v0 = 3, v1 = 18, spread = 90, glow = 0.7, n = if (Pose.visualTier() <= 2) then 5 else 12, a0 = 0.22 },
+		}, { color = ringColor, bright = if (Pose.visualTier() <= 2) then 2 else 4, range = 30, dur = 0.33 })
 		FX.effectTimers[at] = task.delay(dur, function()
 			FX.effectTimers[at] = nil
 			if finished or not at.Parent or not lt.Parent then return end
@@ -5627,7 +5637,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			FX.fireStates[key] = state
 			local along = Vector3.new(math.cos(sh.theta), 0, math.sin(sh.theta))
 			local rootFrame = root.CFrame
-			for i = 1, (if MOBILE_VFX then 1 elseif stage <= 2 then 1 elseif stage <= 4 then 2 else 3) do
+			for i = 1, (if (Pose.visualTier() <= 2) then 1 elseif stage <= 2 then 1 elseif stage <= 4 then 2 else 3) do
 				local offset = if i == 1 then -0.23 elseif i == 2 then 0.2 else 0
 				local origin = ORIGIN + sh.pos + along * (sh.length * offset) + Vector3.new(0, 7, 0)
 				local vent = Instance.new("Attachment")
@@ -5659,10 +5669,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		state.next = now + 0.14
 		local severity = math.clamp((0.62 - hp) / 0.62, 0, 1)
 		-- [화재 공통값] 같은 함선의 모든 배출구는 동일한 계산 결과를 공유한다.
-		local sootRate = math.floor(severity * (if MOBILE_VFX then 10 else (7 + stage * 3)))
-		local fireRate = if hp < 0.42 then math.floor((0.42 - hp) * (if MOBILE_VFX then 46 else (38 + stage * 9))) else 0
+		local sootRate = math.floor(severity * (if (Pose.visualTier() <= 2) then 10 else (7 + stage * 3)))
+		local fireRate = if hp < 0.42 then math.floor((0.42 - hp) * (if (Pose.visualTier() <= 2) then 46 else (38 + stage * 9))) else 0
 		local sootEnabled, fireEnabled = sootRate > 0, fireRate > 0
-		local brightness = if hp < 0.42 then severity * (if MOBILE_VFX then 1.1 else (1.0 + stage * 0.2)) * (0.85 + 0.15 * math.sin(now * 13)) else 0
+		local brightness = if hp < 0.42 then severity * (if (Pose.visualTier() <= 2) then 1.1 else (1.0 + stage * 0.2)) * (0.85 + 0.15 * math.sin(now * 13)) else 0
 		for _, vent in state.vents do
 			if vent.soot.Rate ~= sootRate then vent.soot.Rate = sootRate end
 			if vent.fire.Rate ~= fireRate then vent.fire.Rate = fireRate end
@@ -5680,10 +5690,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		FX.burst(center + Vector3.new(0, 6, 0), nil, {
 			{ tex = "spark", c0 = theme.spark, c1 = theme.flash, s0 = 0.6 + stage * 0.08, s1 = 0.1,
 				life = 0.55 + stage * 0.03, v0 = 9, v1 = 18 + stage * 2,
-				spread = 120, glow = 0.7, n = if MOBILE_VFX then 7 else 8 + stage * 3, a0 = 0.08 },
+				spread = 120, glow = 0.7, n = if (Pose.visualTier() <= 2) then 7 else 8 + stage * 3, a0 = 0.08 },
 			{ tex = "smoke", c0 = theme.smoke, c1 = SOOT, s0 = 2 + stage * 0.2, s1 = 5 + stage * 0.6,
 				life = 1.35, v0 = 3, v1 = 8, spread = 85,
-				n = if MOBILE_VFX then 4 else 5 + stage, a0 = 0.38 },
+				n = if (Pose.visualTier() <= 2) then 4 else 5 + stage, a0 = 0.38 },
 		})
 		FX.waterColumn(Vector3.new(center.X, ORIGIN.Y, center.Z), me.fx, 1.15)
 		Sfx.play("sfx_rope_pull", 0.38, 0.95, "sfx_creak")
@@ -5703,7 +5713,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local trail = Instance.new("Trail")
 		trail.Attachment0, trail.Attachment1 = a0, a1
 		trail.FaceCamera = true
-		trail.Lifetime = if MOBILE_VFX then 0.12 + stage * 0.015 else 0.16 + stage * 0.035
+		trail.Lifetime = if (Pose.visualTier() <= 2) then 0.12 + stage * 0.015 else 0.16 + stage * 0.035
 		trail.MinLength = 0.08
 		trail.Color = ColorSequence.new(theme.tracer, if style.faction == "lost" then theme.spark else theme.smoke)
 		trail.Transparency = NumberSequence.new({
@@ -5722,7 +5732,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		emitterOn(ball, {
 			tex = "smoke", c0 = theme.smoke, c1 = if style.faction == "lost" then theme.tracer else C_SMOKE,
 			s0 = 0.5 + stage * 0.1, s1 = 1.5 + stage * 0.32, life = 0.4 + stage * 0.06,
-			v0 = 0.1, v1 = 1.8, rate = if MOBILE_VFX then 4 + stage else 7 + stage * 2,
+			v0 = 0.1, v1 = 1.8, rate = if (Pose.visualTier() <= 2) then 4 + stage else 7 + stage * 2,
 			a0 = 0.46, spread = 45, drag = 2.4
 		})
 	end
@@ -5732,7 +5742,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- [항적·뱃머리 파도] 선박 이동 방향에 맞춰 선수 좌우 물보라와 V자형 포말을 생성한다.
 		-- 새로운 3D 물/기본 도형 없이 승인된 선박 모델과 기존 spark 입자만 사용한다.
 		local last = FX.wakeAt[key]
-		local step = if MOBILE_VFX then 0.31 else 0.22
+		local step = if Pose.visualTier() <= 2 then 0.31 else 0.22
 		if last and now - last.t < step then return end
 		local moved = last and (sh.pos - last.pos).Magnitude or 0
 		-- [항적 상태 재사용] 기존 선박별 기록을 갱신하고 샘플마다 새 표를 만들지 않는다.
@@ -5755,7 +5765,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			{ tex = "spark", c0 = Color3.fromRGB(245, 255, 255), c1 = theme.foam,
 				s0 = (if rowing then 0.76 else 0.62) * waveBoost, s1 = 0.025, life = (if rowing then 0.88 else 0.72) * waveBoost,
 				v0 = 2 * drive, v1 = 7 * drive * waveBoost, spreadX = if rowing then 92 else 55, spreadY = 15,
-				axis = "forward", n = if MOBILE_VFX then 5 else 9,
+				axis = "forward", n = if (Pose.visualTier() <= 2) then 5 else 9,
 				a0 = 0.25, drag = 4.2, acc = Vector3.new(0, -4, 0), glow = 0.13 },
 		})
 		-- [선수] 좌현·우현 물보라가 배 앞에서 갈라진다. 모바일은 반씩 번갈아 표시한다.
@@ -5763,20 +5773,20 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local evenFrame = last.frame % 2 == 0
 		local spraySide = if evenFrame then 1 else -1
 		for side = -1, 1, 2 do
-			if not MOBILE_VFX or side == spraySide then
+			if Pose.visualTier() >= 3 or side == spraySide then
 				local sprayDir = right * side * 0.72 - heading * 0.35 + Vector3.new(0, 0.7, 0)
 				FX.burst(bow + right * side * sh.length * 0.075, sprayDir, {
 					{ tex = "spark", c0 = Color3.fromRGB(248, 255, 255), c1 = theme.foam,
 						s0 = math.min(1.5, 0.57 * drive * waveBoost), s1 = 0.04,
 						life = 0.45 * waveBoost, v0 = 7 * drive, v1 = 15 * drive * waveBoost,
 						spreadX = 28, spreadY = 38, axis = "forward",
-						n = if MOBILE_VFX then 5 else 9, a0 = 0.11,
+						n = if (Pose.visualTier() <= 2) then 5 else 9, a0 = 0.11,
 						acc = Vector3.new(0, -20, 0), drag = 1.9, glow = 0.25 },
 				})
 			end
 		end
 		-- [노선] 실제 노로 젓는 함선은 양쪽에서 짧은 흰 물줄기를 추가한다.
-		if rowing and not MOBILE_VFX and evenFrame then
+		if rowing and Pose.visualTier() >= 3 and evenFrame then
 			for side = -1, 1, 2 do
 				local oar = ORIGIN + sh.pos - heading * sh.length * 0.15
 					+ right * side * sh.length * 0.22 + Vector3.new(0, 0.30, 0)
@@ -6380,7 +6390,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if sh.wake.WorldCFrame ~= wakeFrame then sh.wake.WorldCFrame = wakeFrame end
 			-- [항적 중복 갱신] 속도와 침몰 상태가 같으면 입자 속성을 다시 쓰지 않는다.
 			local enabled = (sh.speed or 0) > 2 and not sink
-			local rate = math.clamp((sh.speed or 0) * (if MOBILE_VFX then 0.42 else 0.75), 1.5, if MOBILE_VFX then 8 else 16)
+			local rate = math.clamp((sh.speed or 0) * 0.75 * Pose.visualScale(), 1.5, 16 * Pose.visualScale())
 			if sh.wakeFx.Enabled ~= enabled then sh.wakeFx.Enabled = enabled end
 			if sh.wakeRate ~= rate then
 				sh.wakeFx.Rate = rate
