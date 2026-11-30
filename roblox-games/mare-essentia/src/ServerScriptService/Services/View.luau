@@ -156,12 +156,12 @@ return function(D, S)
 				source = if merchant then "상인 전문" elseif intel >= 1 then "승선 동료 장사 감각" else "관련 능력 없음",
 				tried = if h and h.portId == port.id then h.tried or {} else {},
 				deal = h and h.portId == port.id and h.deal and { goodId = h.deal.goodId, pct = math.floor((1 - h.deal.mult) * 100 + 0.5) } or nil,
-				-- [교역 리듬] 출제 시간과 노트만 공개한다. 실제 입력 판정과 할인은 서버에만 둔다.
+				-- [교역 미니게임] 출제 자료만 공개하고 입력 판정과 할인은 서버에 둔다.
 				pending = (function()
 					local pend = h and h.portId == port.id and h.pending
-					if not pend or pend.game ~= "rhythm" then return nil end
+					if not pend or (pend.game ~= "rhythm" and pend.game ~= "capture") then return nil end
 					return { goodId = pend.goodId, game = pend.game, started = pend.started, duration = pend.duration,
-						countdown = pend.countdown, notes = pend.notes }
+						countdown = pend.countdown, notes = pend.notes, items = pend.items }
 				end)(),
 			}
 		end
