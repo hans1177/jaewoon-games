@@ -1036,7 +1036,7 @@ def studio_missing_asset_sources(report, registry, scene_targets, game_root):
             if asset == expected:
                 candidates.append(("Town", asset))
         candidates.extend(re.findall(
-            r"\[QA\] ASSET_SOURCE_DEMAND (Naval|Terrain|Monsters)/([a-z0-9_-]+)(?=\s|$)", message))
+            r"\[QA\] ASSET_SOURCE_DEMAND (Town|Naval|Terrain|Monsters)/([a-z0-9_-]+)(?=\s|$)", message))
         for kind, asset in candidates:
             if scene_targets.get(asset) != kind or kind + "/" + asset in registry:
                 continue
@@ -1516,7 +1516,7 @@ def animal_source_practice():
             report["studioSourcePriority"] = {"runId": studio_run,
                 "sourceRevision": studio_report.get("sourceRevision"),
                 "missingLandmarkKeys": ["Town/" + asset for asset in sorted(studio_priority)
-                                        if scene_targets[asset] == "Town"],
+                                        if scene_targets[asset] == "Town" and re.search(r"_landmark_(?:base|full)$", asset)],
                 "missingAssetKeys": [scene_targets[asset] + "/" + asset for asset in sorted(studio_priority)],
                 "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
                 "nativeRuntimeVerified": False}

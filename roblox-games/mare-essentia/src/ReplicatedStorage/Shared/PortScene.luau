@@ -487,6 +487,8 @@ local CENTRAL_PLAZA_RADIUS = 26
 local currentKey = "north"
 -- [항구별 원본 메시 색] 수입 모델 함수에서도 같은 항구 ID를 읽는다.
 local scenePortId: string? = nil
+-- Studio 장면별 실측 미등록 슬롯만 중복 없이 기록한다.
+local sceneMissingTownSlots: {[string]: boolean} = {}
 -- [항구 생성 분할] 큰 모델 복제·R15 인물 생성 사이에 프레임을 양보해 클라이언트가 수 초씩 멈추지 않게 한다.
 -- 한 프레임에 30ms까지만 만들고 다음 프레임으로 넘긴다(약 30fps 유지). 12ms에서는 첫 항구 생성이 6초+로 길어져
 -- 시작 안내 진행이 QA 대기(21초) 안에 끝나지 않는 회차가 생겼다(실행 44912240071 INTRO_STUCK). 양보할 수 없는 호출(테스트·비동기 불가 문맥)에서는 그대로 한 번에 만든다.
@@ -975,7 +977,10 @@ function PortScene.cultureSlot(name: string?): string?
 	local slot = string.sub(name, #prefix + 1)
 	if string.find(slot, "landmark", 1, true) then return name end
 	local alt = tostring(currentKey) .. "_" .. slot
-	return if AssetIds["Town/" .. alt] then alt else name
+	if AssetIds["Town/" .. alt] then return alt end
+	-- 기존 문화권 대체도 없을 때만 원본 수급 대상. 게임 배치 동작은 그대로 유지한다.
+	if RunService:IsStudio() then sceneMissingTownSlots[name] = true end
+	return name
 end
 
 -- 등불: 승인된 Town/lantern 위에 불빛을 단다 (낮엔 약하고 밤엔 밝아진다)
@@ -8420,6 +8425,7 @@ function PortScene.build(info, onFacility)
 	end
 	houseTier = sceneLevel
 	scenePortId = info.portId
+	table.clear(sceneMissingTownSlots)
 	-- [181개 항구 외형 증거] 기존 문화권·위치·소유·성장 데이터와 독립된 읽기 전용 진단.
 	local localFacade, localRoof, localStreet = PortIdentity.appearance(
 		info.portId, style.walls[1], style.roofs[1], style.street, Color3)
@@ -12367,6 +12373,12 @@ function PortScene.build(info, onFacility)
 		print(("[QA] PORT_ASSET_IMPORT_OBSERVED port=%s level=%d unique=%d sceneryExpected=%s sceneryFailed=%s missingLandmark=%s"):format(
 			info.portId, sceneLevel, #allKeys, tostring(folder:GetAttribute("CityPortSceneryExpectedCount")),
 			tostring(folder:GetAttribute("CityPortSceneryFailedCount")), tostring(folder:GetAttribute("CityPortMissingLandmark"))))
+		local missingTownKeys = {}
+		for name in sceneMissingTownSlots do table.insert(missingTownKeys, name) end
+		table.sort(missingTownKeys)
+		for _, name in missingTownKeys do
+			print("[QA] ASSET_SOURCE_DEMAND Town/" .. name)
+		end
 		for assetKey in registered do
 			if observed[assetKey] then
 				table.insert(placed, assetKey)
