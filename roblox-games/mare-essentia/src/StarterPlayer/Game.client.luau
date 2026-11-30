@@ -13747,6 +13747,18 @@ do
 			if (ship.cargoUsed or 0) == 0 then return { text = "교역소에서 이 항구 특산품 사기", why = "싸게 사서 다른 항구에 비싸게 파는 게 돈 버는 첫걸음", tab = "trade" } end
 			return { text = "항만청에서 다른 항구로 출항하기", why = "산 물건은 다른 항구에서 비싸게 팔려", tab = "route" }
 		end
+		-- 완료한 수동 의뢰는 새 수락보다 먼저 정산한다. 자동 의뢰는 기존 자동 정산에 맡긴다.
+		local completed
+		for _, q in active do
+			if not q.auto and (q.progress or 0) >= (q.amount or math.huge) then
+				if not completed or core[q.id] then completed = q end
+				if core[q.id] then break end
+			end
+		end
+		if completed then
+			return { text = "의뢰 보상 받기 · " .. tostring(completed.name or ""), why = completed.problem or completed.summary, tab = "quest", quest = completed,
+				progress = string.format("진행 %d/%d", completed.amount, completed.amount) }
+		end
 		local pick = nil
 		for _, q in active do
 			if q.starterGiver and (not pick or core[q.id]) then pick = q end
@@ -13770,6 +13782,20 @@ do
 			-- 납품 진행도는 이미 넘긴 수량이며 전체 화물 또는 현재 보유량과 다르다.
 			if done then return { text = "의뢰 보상 받기 · " .. tostring(pick.name or ""), why = why, tab = "quest", quest = pick, progress = progress } end
 			local step = { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = why, tab = pick.starterTab or KIND_TAB[pick.kind] or "quest", quest = pick, progress = progress, page = pick.starterPage }
+			if pick.kind == "starter_repair" or pick.kind == "starter_supply" then
+				step.tab, step.page = "yard", "maintenance"
+			elseif pick.kind == "starter_station" or pick.kind == "starter_support" then
+				if (view.companions and view.companions.joinedCount or 0) == 0 then
+					local joined = false
+					for _, companion in (view.companions and view.companions.list) or {} do if companion.joined then joined = true; break end end
+					if not joined then step.text, step.tab, step.page = "동료를 먼저 영입하기", "crew", "recruit"
+					else step.tab, step.page = "crew", "station" end
+				else step.tab, step.page = "crew", "station" end
+			elseif pick.kind == "discover" then
+				step.tab, step.page = "explore", nil
+			elseif pick.kind == "starter_mastery" then
+				step.tab, step.page = "explore", nil
+			end
 			if pick.kind == "deliver" then
 				local good, port = pick.goodName or "물건", pick.portName or "목적지"
 				local needed = math.max(0, (pick.amount or 0) - (pick.progress or 0))
@@ -13848,7 +13874,7 @@ do
 				else
 					local supply = math.max(0, (route.supplies or 0) - (ship.supplies or 0))
 					local coal = math.max(0, (route.coal or 0) - (ship.coal or 0))
-					if route.supplies > (ship.maxSupplies or math.huge) then
+					if (route.supplies or 0) > (ship.maxSupplies or math.huge) then
 						-- 현재 보급으로 닿을 수 있고 목적지 방향에 가까운 항구만 경유 후보로 제안한다.
 						local best, bestDistance
 						local ports = PortData.Ports
@@ -13856,7 +13882,7 @@ do
 							local direct = SeaRoutes.lengthKm(here, route.id, ports)
 							for _, candidate in view.routes or {} do
 								if candidate.id ~= route.id and not candidate.locked and ports[candidate.id]
-									and candidate.supplies <= (ship.supplies or 0) and (candidate.coal or 0) <= (ship.coal or 0) then
+									and (candidate.supplies or math.huge) <= (ship.supplies or 0) and (candidate.coal or 0) <= (ship.coal or 0) then
 									local remaining = SeaRoutes.lengthKm(candidate.id, route.id, ports)
 									if remaining < direct and (not bestDistance or remaining < bestDistance) then
 										best, bestDistance = candidate, remaining
@@ -14069,7 +14095,7 @@ do
 		chip:SetAttribute("HiddenReason", if step then "" elseif not show then string.format("gui=%s view=%s hud=%s main=%s new=%s field=%s sail=%s scene=%s",
 			tostring(gui.Enabled), tostring(view ~= nil), tostring(hud.Visible), tostring(main.Visible), tostring(newGameMode), tostring(inField), tostring(sailingNow), tostring(H.sceneBusy or H.questScenesPlaying)) else "no-step")
 		if not step then
-			if H.lastStepKey then H.markFacility(nil); H.lastStepKey = nil end
+			if H.lastStepKey then H.markFacility(nil); H.lastStepKey = nil; if H.setGuidePulse then H.setGuidePulse(nil) end end
 			return
 		end
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
@@ -18775,8 +18801,14 @@ function RENDERERS.quest()
 			local stateName = ({ done = "완료", active = "진행 중", available = "수락 가능", locked = "잠김" })[q.status] or ""
 			local buttons = {}
 			if q.status == "active" then
-				table.insert(buttons, { text = "목표로 이동", color = COLORS.green, onClick = function()
-					openTab(q.tab or "quest", nil, nil, q.page)
+				local ready = (q.progress or 0) >= (q.amount or math.huge)
+				table.insert(buttons, { text = if ready then "보상 받기" else "목표로 이동", color = COLORS.green, onClick = function()
+					if ready then call("Claim", { questId = q.id })
+					else
+						local step = H.nextStep()
+						if step and step.quest and step.quest.id == q.id then H.goAdvice(step.tab, step)
+						else openTab(q.tab or "quest", nil, nil, q.page) end
+					end
 				end })
 			elseif q.status == "available" then
 				table.insert(buttons, { text = "담당자 찾아가기", color = COLORS.gold, onClick = function()
@@ -22649,7 +22681,7 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	-- [시설 방문 표시] 출입 건물명은 실행 중 화면에만 사용한다. 저장 구조 변경 없음.
 	H.visitFacility = origin
 	-- 입문 목표는 기존 메뉴의 실제 조작 구역을 연다.
-	if tabId == "yard" and sectionPage == "refit" then H.yardMenuPage = "refit"
+	if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance") then H.yardMenuPage = sectionPage
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
 	elseif tabId == "battle" and sectionPage == "skills" then H.battleMenuPage = "skills"
 	elseif tabId == "harbor" and table.find({ "overview", "trade", "finance", "build", "depart", "tavern" }, sectionPage) then
