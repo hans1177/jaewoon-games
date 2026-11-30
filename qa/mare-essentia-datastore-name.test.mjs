@@ -1485,7 +1485,7 @@ test('무기별 정밀 R15 동작은 타격 전후 영점 복귀와 기존 전�
 });
 
 // [R15 주민·동료 실물복식] 남녀 네 계열과 기존 15관절/저장키 보존 회귀.
-test('항구 주민·동료 남녀 4계열은 등록된 실제 3D 의상 메시를 사용한다',()=>{
+test('항구 주민과 보존된 동료 남녀 4계열은 등록된 실제 3D 의상 메시를 사용한다',()=>{
   const pose=read('ReplicatedStorage/Shared/Pose.luau');
   const port=read('ReplicatedStorage/Shared/PortScene.luau');
   for(const profile of ['citizen_male','citizen_female','companion_male','companion_female']) {
@@ -1498,7 +1498,7 @@ test('항구 주민·동료 남녀 4계열은 등록된 실제 3D 의상 메시�
   assert.match(pose,/model:SetAttribute\("NpcAssetProfile"/);
   assert.match(pose,/pcall\(drawFace, headPart\)/);
   assert.match(port,/extra\.female = female/);
-  assert.match(port,/c\.id == "c_merian"/);
+  assert.doesNotMatch(port,/info\.companions|"Companion_"|SetAttribute\("CompanionId"/);
   assert.match(port,/people\.ChildAdded:Connect\(function\(asset\)/);
   assert.match(port,/outfitConn:Disconnect\(\)/);
   assert.match(pose,/part\.Massless = true/);
@@ -1507,7 +1507,7 @@ test('항구 주민·동료 남녀 4계열은 등록된 실제 3D 의상 메시�
 });
 
 // [주민·동료 실물복식 2차] 직업군과 탐험 현장 동료 복식을 기존 R15·자산 인입 책임 안에서 검증한다.
-test('직업별 주민과 남녀 탐험 동료의 실제 메시 복식은 등록 자산과 R15 결합을 재사용한다',()=>{
+test('직업별 주민·동료 복식 원본과 탐험 동료 초상은 기존 자산을 재사용한다',()=>{
   const pose=read('ReplicatedStorage/Shared/Pose.luau');
   const port=read('ReplicatedStorage/Shared/PortScene.luau');
   const field=read('ReplicatedStorage/Shared/FieldScene.luau');
@@ -1522,13 +1522,13 @@ test('직업별 주민과 남녀 탐험 동료의 실제 메시 복식은 등록
   assert.match(pose,/NPC_PROFESSION_LOOK\[outfit\.profession\]/);
   assert.match(pose,/look = "companion_clergy"/);
   assert.match(pose,/model:SetAttribute\("NpcAssetProfile", look \.\. "_" \.\. outfit\.gender\)/);
-  // [오너 파티 전용] 복식 원본은 Pose·항구에 보존하고 탐험에는 3D 동료를 만들지 않는다.
+  // [오너 미소환] 복식 원본은 Pose에 보존하고 항구·탐험에는 영입 동료 3D 모델을 만들지 않는다.
   assert.match(field,/local party = if type\(opts\.allies\) == "table"/);
   assert.match(field,/ui\.portrait = opts\.allyPortraits and opts\.allyPortraits\[member\.id\]/);
   assert.doesNotMatch(field,/local knownFemale = id == "c_merian"|Pose\.createR15\(folder, pos0/);
   assert.match(field,/for _, subject in folder:GetChildren\(\) do[\s\S]*?subject:GetAttribute\("NpcAppearanceState"\) ~= "ready"/);
-  assert.match(port,/profession = c\.role/);
-  assert.match(port,/c\.id == "t_nun" or c\.id == "t_bhikkhuni"/);
+  assert.doesNotMatch(port,/info\.companions|profession = c\.role|followConn/);
+  assert.match(port,/for i, v in info\.voyagers or \{\} do/);
   assert.match(pose,/skin:ScaleTo\(ratio\)/);
   assert.match(pose,/weld\.Part0, weld\.Part1, weld\.Parent = target, part, part/);
 });
