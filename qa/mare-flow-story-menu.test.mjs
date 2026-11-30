@@ -1021,6 +1021,16 @@ test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승
  assert.ok(producer.includes("mat=='black' and role in ('armor','cannons')"));
  assert.ok(producer.includes('MARE_V5_SOURCE_SHA256_DRIFT'));
  assert.ok(producer.includes('MARE_V5_EXISTING_ASSET_DRIFT'));
+ // 전체 함종 후보에 동일 원본 검증과 부위별 재질 적용, 갈대 선체는 보호.
+ const surface=producer.split(' def export(self):')[1].split(' def build(self):')[0];
+ assert.match(surface,/if self\.refit:\s+asset_root=/);
+ assert.ok(surface.includes("if source_dir and self.form!='reed':"));
+ assert.ok(surface.includes("not (self.form=='reed' and role=='hull')"));
+ assert.ok(surface.includes("role=='sails'"));
+ assert.ok(surface.includes('REFIT_WOOD_TEXTURE_SOURCE_DRIFT'));
+ assert.ok(surface.includes('REFIT_EXTERNAL_MATERIAL_MAP_DRIFT'));
+ assert.ok(producer.includes('refined=bool(self.refit)'));
+ assert.ok(producer.includes('tension=27*a*b*c'));
 });
 
 test('공통 메뉴는 분류별 마지막 탭과 동일 항구의 스크롤 위치를 복원한다', () => {
