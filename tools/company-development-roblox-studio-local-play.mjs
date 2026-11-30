@@ -2691,7 +2691,26 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
 }
 
 
-// [스튜디오 자동 QA] 기존 MCP 실행 흐름에서 실제 클릭·화면 증거를 검증한다. 명시적 독립 검사만 실패 격리한다.
+// [스튜디오 자동 QA] 명시적 독립 검사만 실패 격리하며 공용 모션 편집 검증은 분리한다.
+// [공용 모션] 실제 Studio 편집 문맥에서 생성된 바이너리만 기존 스크립트 결과물로 저장한다.
+// 미리보기 ID, 외부 XML 생성물 및 발급/실행 증명은 대신하지 않는다.
+export function decodeStudioMotionExport(output,expected={}){
+  const marker=String(output||'').split(/\r?\n/).find(line=>line.startsWith('ROBLOX_MOTION_EXPORT='));
+  if(!marker)throw new Error('ROBLOX_MOTION_EXPORT_RESPONSE_REQUIRED');
+  const row=JSON.parse(marker.slice('ROBLOX_MOTION_EXPORT='.length));
+  if(row.atomId!==expected.atomId||row.roundTripVerified!==true||row.looped!==expected.looped
+    ||row.priority!==expected.priority||!Number.isSafeInteger(row.keyframes)||row.keyframes<2
+    ||!Number.isFinite(row.duration)||Math.abs(row.duration-expected.duration)>.01
+    ||!Number.isSafeInteger(row.bytes)||row.bytes<32||row.bytes>1024*1024
+    ||typeof row.base64!=='string'||row.base64.length>1400000
+    ||! /^[A-Za-z0-9+/]+={0,2}$/.test(row.base64))throw new Error('ROBLOX_MOTION_EXPORT_IDENTITY_INVALID');
+  const bytes=Buffer.from(row.base64,'base64');
+  if(bytes.length!==row.bytes||bytes.toString('base64')!==row.base64
+    ||!bytes.subarray(0,14).equals(Buffer.from([60,114,111,98,108,111,120,33,137,255,13,10,26,10])))
+    throw new Error('ROBLOX_MOTION_EXPORT_BINARY_FORMAT_INVALID');
+  return{bytes,sha256:crypto.createHash('sha256').update(bytes).digest('hex'),keyframes:row.keyframes,duration:row.duration};
+}
+
 export async function runStudioScript({mcpCommand='',expectedStudioName='',outDir='',steps=[],sourceRevision=''}={}){
   // [메인] 대기 중인 공식 MCP 요청을 조기에 실패로 기록해 기존 Studio 세션 재시도를 허용한다.
   const client=new McpStdioClient({...mcpCommandArgs(mcpCommand),timeoutMs:45000});
@@ -2711,6 +2730,12 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       abortedEarly:false
     }
   };
+  const motionExport=steps.some(st=>st.type==='motion_export');
+  if(motionExport){
+    if(!/^[a-f0-9]{40}$/.test(report.sourceRevision)||steps.some(st=>st.type!=='motion_export')
+      ||steps.length!==1)throw new Error('ROBLOX_MOTION_EXPORT_EXACT_SINGLE_WORK_UNIT_REQUIRED');
+    report.motionExports=[];
+  }
   const mareScript=steps.some(st=>st.type==='click_from_luau'&&st.code.includes('"프랑스"'));
   if(mareScript)report.visualSamples=[];
   const voyageDiagnostics=new Set();
@@ -2748,9 +2773,11 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       }else await wait(3000);
     }
     if(!studioId)throw new Error('NO_STUDIO');
-    const playTool=client.tool('start_stop_play');
-    await client.call('start_stop_play',startStopArgs(playTool.inputSchema||{},studioId,true));
-    started=true;
+    if(!motionExport){
+      const playTool=client.tool('start_stop_play');
+      await client.call('start_stop_play',startStopArgs(playTool.inputSchema||{},studioId,true));
+      started=true;
+    }
     let activeScope='',skipUntil=-1;
     for(let n=0;n<steps.length;n++){
       const st=steps[n];
@@ -2763,7 +2790,49 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       const stepStarted=Date.now();
       console.log('STUDIO_SCRIPT_PROGRESS='+n+'/'+steps.length+':'+st.type);
       try{
-        if(st.type==='wait'){
+        if(st.type==='motion_export'){
+          const pack=new URL('../assets/roblox/common-motion-v1/',import.meta.url);
+          const catalog=JSON.parse(fs.readFileSync(new URL('catalog.json',pack),'utf8'));
+          const motionSource=fs.readFileSync(new URL('RobloxCommonMotion.luau',pack),'utf8');
+          const atom=catalog.atoms?.find(row=>row.atomId===st.atomId);
+          if(catalog.platform!=='ROBLOX'||catalog.compatibleRig!=='R15'||catalog.license!=='project-original'
+            ||!atom||! /^[A-Z0-9_]+$/.test(atom.atomId)||atom.source!=='RobloxCommonMotion.luau')
+            throw new Error('ROBLOX_MOTION_EXPORT_CATALOG_ATOM_REQUIRED');
+          const sourceHash=crypto.createHash('sha256').update(motionSource).digest('hex');
+          const code=[
+            'assert(game:GetService("RunService"):IsStudio() and not game:GetService("RunService"):IsRunning(),"MOTION_EDIT_CONTEXT_REQUIRED")',
+            'local motion=(function()',motionSource,'end)()',
+            'local atom='+JSON.stringify(atom.atomId),
+            'local sequence=motion.CreateSequence(atom)',
+            'local service=game:GetService("SerializationService")',
+            'local encoded=game:GetService("EncodingService")',
+            'local binary=service:SerializeInstancesAsync({sequence})',
+            'assert(buffer.len(binary)<=1024*1024,"MOTION_EXPORT_TOO_LARGE")',
+            'local restored=service:DeserializeInstancesAsync(binary)',
+            'assert(#restored==1 and restored[1]:IsA("KeyframeSequence"),"MOTION_EXPORT_WRONG_CLASS")',
+            'local clone=restored[1]',
+            'local function signature(seq)',
+            ' local frames=seq:GetKeyframes() table.sort(frames,function(a,b)return a.Time<b.Time end)',
+            ' local result={} for _,frame in ipairs(frames) do',
+            '  local poses={} for _,p in ipairs(frame:GetDescendants()) do if p:IsA("Pose") then',
+            '   table.insert(poses,{path=p:GetFullName():gsub("^"..seq.Name.."%\u002e",""),matrix={p.CFrame:GetComponents()},weight=p.Weight,easingStyle=p.EasingStyle.Name,easingDirection=p.EasingDirection.Name}) end end',
+            '  table.sort(poses,function(a,b)return a.path<b.path end)',
+            '  table.insert(result,{name=frame.Name,time=frame.Time,poses=poses})',
+            ' end return result,frames end',
+            'local first,frames=signature(sequence) local second=signature(clone)',
+            'local http=game:GetService("HttpService")',
+            'assert(clone.Name==sequence.Name and clone.Loop==sequence.Loop and clone.Priority==sequence.Priority and http:JSONEncode(first)==http:JSONEncode(second),"MOTION_EXPORT_ROUNDTRIP_MISMATCH")',
+            'local row={atomId=atom,looped=sequence.Loop,priority=sequence.Priority.Name,keyframes=#frames,duration=frames[#frames].Time,roundTripVerified=true,bytes=buffer.len(binary),base64=buffer.tostring(encoded:Base64Encode(binary))}',
+            'clone:Destroy() sequence:Destroy()',
+            'return "ROBLOX_MOTION_EXPORT="..http:JSONEncode(row)'
+          ].join('\n');
+          const result=decodeStudioMotionExport(await luau('Edit',code),atom);
+          const file=atom.atomId+'.rbxm';
+          fs.writeFileSync(path.join(outDir,file),result.bytes);
+          report.motionExports.push({atomId:atom.atomId,file,sourceRevision:report.sourceRevision,sourceHash,sha256:result.sha256,
+            bytes:result.bytes.length,keyframes:result.keyframes,duration:result.duration,rig:'R15',
+            status:'STUDIO_SERIALIZED_UPLOAD_PENDING',roundTripVerified:true,registered:false,runtimeVerified:false,productionVerified:false});
+        }else if(st.type==='wait'){
           await wait(st.ms||1000);
         }else if(st.type==='luau'){
           // [메인] 첫 실제 클릭·후속 화면 캡처 뒤 공식 Studio 플레이 상태를 함께 기록한다.
@@ -2957,7 +3026,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         // 실패 증거와 의존 단계 미실행은 남기며 전체 통과 판정을 변경하지 않는다.
         const nextScope=steps.findIndex((row,index)=>index>n&&typeof row.independentScope==='string'&&row.independentScope.length>0);
         const reachable=['Client','Server'].every(context=>report.abortDiagnostics.probes[context]?.reachable===true);
-        const scopedFailure=Boolean(activeScope)&&nextScope>n&&reachable
+        const scopedFailure=!motionExport&&Boolean(activeScope)&&nextScope>n&&reachable
           &&failureText.includes('ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:')
           &&!/timeout|timed out|not reachable|connection|disconnected/i.test(failureText);
         report.scopeFailures.push({scope:activeScope||'startup',step:n,nextScope:scopedFailure?steps[nextScope].independentScope:null,diagnostics:report.abortDiagnostics});
@@ -5023,6 +5092,7 @@ async function main(){
     const steps=JSON.parse(fs.readFileSync(clean(a['script']),'utf8'));
     const rep=await runStudioScript({mcpCommand:clean(a['mcp-command']),expectedStudioName:clean(a['studio-name']),outDir:clean(a['out-dir']),steps,sourceRevision:headGuard.checkoutSha});
     console.log('STUDIO_SCRIPT_ERRORS='+rep.errors.length+' LOG='+rep.log.length);
+    if(steps.some(st=>st.type==='motion_export')&&rep.errors.length)process.exitCode=1;
     return;
   }
   if(mode==='opening-capture'){
