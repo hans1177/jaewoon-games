@@ -417576,11 +417576,159 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_3284e1847497e74e1ed305b7",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-16386",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "260c6b13b23ffafb01d6f1213c1d7da376b3ef08",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 16386,
+        "baseBranch": "main",
+        "headBranch": "vibe/resident-refinement-reuse",
+        "baseSha": "260c6b13b23ffafb01d6f1213c1d7da376b3ef08",
+        "headSha": "6aafee42557894a83ef2d58568911230541bce82",
+        "mergeCommitSha": "b393784f440bcc05b8d98b7e10e97eec36ecefb2",
+        "mergedAt": "2026-11-30T13:46:17Z",
+        "authorLogin": "hans1177",
+        "titleHash": "c54ae15f537855873a40dba479bd3e5b993845d42c5916bab8f76f2f1ee1a2b6",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/resident-refinement-reuse",
+        "candidateSha": "6aafee42557894a83ef2d58568911230541bce82"
+      },
+      "changeStats": {
+        "changedFileCount": 22,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 50803,
+        "deletedLineCount": 51,
+        "changedFiles": [
+          ".github/workflows/devloop-studio.yml",
+          "qa/company-roblox-dedicated-experience.test.mjs",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "qa/vibe-autopilot.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/donitz_monk_robe.mhclo",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/donitz_monk_robe.obj",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/donitz_monk_robe.obj.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/donitz_monk_robe_hood.mhclo",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/donitz_monk_robe_hood.obj",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/donitz_monk_robe_hood.obj.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/mindfront_kimono.mhclo",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/mindfront_kimono.obj",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/mindfront_kimono.obj.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/rehmanpolanski_viking_boots.mhclo",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/rehmanpolanski_viking_boots.obj",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/rehmanpolanski_viking_boots.obj.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/rehmanpolanski_viking_tunic.mhclo",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/rehmanpolanski_viking_tunic.obj",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/rehmanpolanski_viking_tunic.obj.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "tools/devloop/assets_wanted.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-studio.yml",
+          "qa/company-roblox-dedicated-experience.test.mjs",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "qa/vibe-autopilot.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/donitz_monk_robe.obj.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/donitz_monk_robe_hood.obj.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/mindfront_kimono.obj.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/rehmanpolanski_viking_boots.obj.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/rehmanpolanski_viking_tunic.obj.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "tools/devloop/assets_wanted.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:16386",
+        "merge-commit:b393784f440bcc05b8d98b7e10e97eec36ecefb2",
+        "base-main:260c6b13b23ffafb01d6f1213c1d7da376b3ef08"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3255
+    "total": 3256
   }
 }
