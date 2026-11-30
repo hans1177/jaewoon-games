@@ -135,6 +135,41 @@ test('Studio 완료와 System AI 완료로 10분 예약 누락을 복구하고 5
   assert.equal(decide({ signals: none, ledger: L, now: now + 8 * 60000, heads }).skipped.includes('방금'), false);
 });
 
+test('Studio 저장 스크립트는 UTF-8 파일로 실행하고 실패 원본 및 검사표를 보존한다', async () => {
+  const {default:os}=await import('node:os');
+  const {default:path}=await import('node:path');
+  const {execFileSync}=await import('node:child_process');
+  const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  assert.match(workflow, /WriteAllText\(\$archiveFile, \$archive, \[System\.Text\.UTF8Encoding\]::new\(\$false\)\)/);
+  assert.match(workflow, /& node \$archiveFile \$dst \$out/);
+  assert.doesNotMatch(workflow, /\$archive \| & node -/);
+  const start=workflow.indexOf("          $archive = @'");
+  const end=workflow.indexOf("          '@",start);
+  assert.ok(start>=0 && end>start);
+  const program=workflow.slice(start,end).split('\n').slice(1).map(line=>line.replace(/^ {10}/,'')).join('\n');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'studio-archive-'));
+  try {
+    const dst=path.join(root,'archive'),out=path.join(root,'out'),file=path.join(root,'archive.cjs'),script=path.join(root,'script.json');
+    fs.mkdirSync(dst);fs.mkdirSync(out);
+    fs.writeFileSync(file,program,'utf8');
+    fs.writeFileSync(script,JSON.stringify([{type:'luau',code:"assert(false,'QA_NAV_FAILED')"}]));
+    const revision='a'.repeat(40),errors=['step0:AssistantCommand:1: QA_NAV_FAILED'];
+    const raw={sourceRevision:revision,errors,log:[],summary:{plannedSteps:1,completedSteps:1,plannedFrames:1,capturedFrames:0,abortedEarly:true}};
+    fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(raw));
+    execFileSync(process.execPath,[file,dst,out,'12345','roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',script,'hans1177/jaewoon-games','STUDIO_EXECUTION','QA_NAV_FAILED'],
+      {env:{...process.env,CAP_GAME:'mare-essentia',STUDIO_PORT_BATCH:'0',GITHUB_SHA:revision,GITHUB_WORKSPACE:root},stdio:'pipe'});
+    const saved=JSON.parse(fs.readFileSync(path.join(dst,'runs','12345','checks.json'),'utf8'));
+    assert.equal(saved.result,'FAIL');
+    assert.equal(saved.runId,'12345');
+    assert.equal(saved.sourceRevision,revision);
+    assert.deepEqual(saved.errors,errors);
+    assert.equal(saved.steps[0].status,'FAIL');
+    assert.ok(saved.directiveCoverage.requirements.some(row=>row.requirement==='시설 메뉴 실제 전환'));
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dst,'runs','12345','report.json'),'utf8')),raw);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dst,'checks.json'),'utf8')),saved);
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
+
 test('autopilot 점검 결과는 별도 브랜치에 보관되고 판단기가 그걸 먼저 읽는다', () => {
   const d = fs.readFileSync('.github/workflows/devloop-studio.yml', 'utf8');
   assert.match(d, /CAP_SCRIPT -match 'autopilot'/);
