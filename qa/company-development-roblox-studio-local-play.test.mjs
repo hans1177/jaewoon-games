@@ -5009,12 +5009,39 @@ test('Studio failure persists before bounded diagnostic calls',async()=>{
   assert.ok(script.includes('if(started&&studioId&&!report.abortDiagnostics?.transportUnavailable)'));
 });
 
+test('Studio retains errors and continues only existing independent Mare observations',()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const scheduledCaptureIndex=',begin);
+  assert.ok(begin>=0&&end>begin);
+  const decision=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const cases=[[44,'QA_NAV_WRONG_TAB'],[53,'ROUTE_CHART_CONTENT_MISSING'],[172,'NAVAL_BATTLE_SCENE_MISSING'],[180,'NPC_ROUTE_AUDIT_FAILED'],[241,'FIELD_DODGE_ICON_MISSING'],[258,'FIELD_EXT_TOUCH_BUTTON_CLIPPED'],[261,'FIELD_EXT_HITBOX_NOT_AT_BUTTON'],[264,'FIELD_EXT_CARD_GAIN_BLOCKING'],[270,'PORT_GEO_ID'],[271,'PORT_TRADE_LIST']];
+  for(const [i,marker] of cases.slice(1)){
+    const st=steps[i];
+    assert.ok(st.code.includes(marker),marker);
+    const msg='ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:AssistantCommand:30: '+marker+' | text';
+    assert.equal(decision(msg,steps,i,st,true,false,true),true,marker);
+    assert.equal(decision(msg,steps,i,st,false,false,true),false);
+    assert.equal(decision(msg,steps,i,st,true,true,true),false);
+    assert.equal(decision(msg,steps,i,{...st,type:'click_from_luau'},true,false,true),false);
+    assert.equal(decision(msg,steps,i,{...st,code:st.code+' workspace:SetAttribute("x",1)'},true,false,true),false);
+    assert.equal(decision('MCP timeout: tools/call',steps,i,st,true,false,true),false);
+  }
+  for(const [i,marker] of [[180,'NPC_ROUTE_SCENE_MISSING'],[241,'FIELD_MOTION_SCENE_MISSING'],[252,'FIELD_EXT_SAFETY_MISSING'],[255,'FIELD_EXT_CHARACTER_NOT_ALIVE'],[204,'MOTION_JOINT_MISSING'],[246,'FIELD_QA_ALIVE_BEFORE_HOLD']]){
+    assert.equal(decision('ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:AssistantCommand:30: '+marker,steps,i,steps[i],true,false,true),false,marker);
+  }
+  assert.ok(script.includes('report.stepFailures.push(failureRecord)'));
+  assert.ok(script.includes('item.step===row.screenshotStep&&item.capture===row.nextScreenshot&&item.files>0'));
+  assert.ok(script.includes('remainingSteps:unexecutedSteps.length,unexecutedSteps'));
+  assert.ok(script.includes("(!report.errors.length?'PASS':'FAIL')"));
+});
+
 // [종합 오류표] 실제 독립 메뉴 실패만 다음 장면으로 연결하고 나머지 실패는 중단한다.
 test('Studio collects independent menu assertion failures without suppressing failures or dependent actions',()=>{
   const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
-  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const scheduledCaptureIndex=',begin);
   assert.ok(begin>=0&&end>begin);
-  const decision=new Function('failureText','steps','n','st','started','motionExport',script.slice(begin,end)+'return collectAndContinue;');
+  const decision=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
   const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   const index=steps.findIndex((row,i)=>row.code?.includes('ROUTE_CHART_CONTENT_MISSING')&&steps[i+1]?.name==='qa_click_route_to_map');
   assert.ok(index>=0);
@@ -5030,7 +5057,7 @@ test('Studio collects independent menu assertion failures without suppressing fa
   const dependent=steps.slice();dependent[index+2]={type:'click_from_luau'};
   assert.equal(decision(message,dependent,index,current,true,false),false);
   assert.ok(script.indexOf('report.errors.push(\'step\'+n')<script.indexOf('if(collectAndContinue)'));
-  assert.ok(script.includes('remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps)'));
-  assert.ok(script.includes('report.log.some(item=>item.step===row.step+1&&item.capture===row.nextScreenshot&&item.files>0)'));
+  assert.ok(script.includes('remainingSteps:unexecutedSteps.length,unexecutedSteps'));
+  assert.ok(script.includes('report.log.some(item=>item.step===row.screenshotStep&&item.capture===row.nextScreenshot&&item.files>0)'));
   assert.ok(script.includes("(!report.errors.length?'PASS':'FAIL')"));
 });
