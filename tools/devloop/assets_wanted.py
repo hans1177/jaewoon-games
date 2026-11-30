@@ -2279,6 +2279,9 @@ if animal_audit:
         animal_audit["lastPreviewRun"] = {
             "runId": os.environ.get("GITHUB_RUN_ID", ""),
             "publisherSearchState": animal_audit.get("publisherSearchState"),
+            # 직전 탐색의 실측 수요 및 검색 결과만 남긴다. 다음 탐색의 입력으로 재사용하지 않는다.
+            "studioSourcePriority": animal_audit.get("studioSourcePriority"),
+            "sceneDatasetSources": animal_audit.get("sceneDatasetSources", {}),
             "publisherExactNameCandidates": animal_audit.get("publisherExactNameCandidates", 0),
             "scenePublisherExactNameCandidates": animal_audit.get("scenePublisherExactNameCandidates", 0),
             "scenePublisherRoleCandidates": animal_audit.get("scenePublisherRoleCandidates", 0),
