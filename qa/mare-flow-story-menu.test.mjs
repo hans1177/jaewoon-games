@@ -1596,3 +1596,16 @@ test('막힌 주 의뢰를 유지하고 실제 제출·보상 가능한 대체 �
   assert.equal(quantity>0&&owned-quantity>=Math.min(owned,reserved),expected);
  }
 });
+
+test('길잡이는 완료 보상을 우선하고 수리·동료 직책·실제 탐험 화면으로 이동한다',()=>{
+ const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ assert.ok(guide.indexOf('if completed then') < guide.indexOf('local pick = nil'));
+ assert.ok(guide.includes('not q.auto and (q.progress or 0) >= (q.amount or math.huge)'));
+ assert.ok(guide.includes('step.tab, step.page = "yard", "maintenance"'));
+ assert.ok(guide.includes('step.tab, step.page = "crew", "station"'));
+ assert.ok(guide.includes('"동료를 먼저 영입하기", "crew", "recruit"'));
+ assert.ok(guide.includes('pick.kind == "starter_mastery"'));
+ assert.ok(game.includes('if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance") then H.yardMenuPage = sectionPage'));
+ assert.ok(game.includes('if ready then call("Claim", { questId = q.id })'));
+ assert.ok(game.includes('H.lastStepKey = nil; if H.setGuidePulse then H.setGuidePulse(nil) end'));
+});
