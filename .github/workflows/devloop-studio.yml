@@ -1061,7 +1061,9 @@ jobs:
               ? (baseline === currentHash ? 'SAME_BYTES' : 'CHANGED_BYTES') : 'NO_BASELINE'};
           });
           const rows = script.map((step, n) => {
-            const executed = n < Number(summary.completedSteps || 0);
+            const dependencySkipped = (report.log || []).some(row => row.step === n && row.status === 'DEPENDENCY_NOT_RUN');
+            const executed = !dependencySkipped && (Array.isArray(report.stepTimings)
+              ? report.stepTimings.some(row => row.step === n) : n < Number(summary.completedSteps || 0));
             const failed = errors.some(value => String(value).startsWith('step' + n + ':'));
             const skipped = (report.log || []).some(row => row.step === n && row.at === 'OPTIONAL_SKIPPED');
             const captures = step.type === 'capture'
@@ -1085,7 +1087,7 @@ jobs:
           const link = 'https://github.com/' + repo + '/actions/runs/' + runId;
           const checks = {runId, kind, portBatch: portBatch || null, sourceRevision: report.sourceRevision || '', result, captureArtifact,
             failureStage: qaStage || null, failureSignature: qaSignature || null,
-            summary, errors, audits, steps: rows,
+            summary, errors, audits, scopeFailures: report.scopeFailures || [], steps: rows,
             screenshotComparison: comparisons.map(row => ({...row, url: link})),
             screenshotFrameAudit: {checked: frameIntegrity.length, invalid: badFrames.length,
               images: frameIntegrity, meaning: 'Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review'},
