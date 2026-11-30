@@ -12,6 +12,7 @@ import {runInNewContext} from 'node:vm';
 import {
   synchronizeOwnerDevelopmentHolds,
   SOURCE_CODEGEN_SHA256,
+  ASSET_SOURCE_CODEGEN_SHA256,
   webSourceRetiredInCatalog,
   completeOwnerExclusiveGameScope,
   enqueueVibeTask,
@@ -4099,4 +4100,32 @@ test('asset candidate time accumulates once per current reservation and preserve
  assert.notEqual(next.queue.tasks[0].status,'verified');
  const normal=applyVibeFanInResults(createVibeContinuousQueue({tasks:[{...task,assetProductionLane:false}]}),[result]);
  assert.ok(!normal.queue.tasks[0].evidence.some(value=>value.startsWith('asset-quality-workload:')));
+});
+
+test('자산 자체 제작기 개선만으로 동일한 차단 자산을 한 번 재검토하고 보류와 중복을 유지한다',()=>{
+  const expected=createHash('sha256').update([
+    SOURCE_CODEGEN_SHA256,'vibe2-asset-production-plan.mjs',
+    fs.readFileSync(new URL('../tools/vibe2-asset-production-plan.mjs',import.meta.url),'utf8')
+  ].join('\n')).digest('hex');
+  assert.equal(ASSET_SOURCE_CODEGEN_SHA256,expected);
+  assert.notEqual(ASSET_SOURCE_CODEGEN_SHA256,SOURCE_CODEGEN_SHA256);
+  const base={id:'asset-refill-native',gameId:'mare-essentia',target:'roblox',
+    department:'development',type:'implementation',executionLane:'ASSET_DEVELOPMENT',
+    assetProductionLane:true,sourceRoot:'roblox-games/mare-essentia',
+    responsibleFiles:['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau'],
+    goal:'verified asset source adaptation',status:'blocked',blocker:'SOURCE_MODEL_UNAVAILABLE',retries:2,
+    evidence:['source-no-model-failure-kind:DETERMINISTIC_ROBLOX','source-no-model-codegen-sha256:'+SOURCE_CODEGEN_SHA256]};
+  const recover=task=>recoverStaleRunningReservations(createVibeContinuousQueue({tasks:[task]}),{nowMs:Date.now()});
+  const first=recover(base);
+  assert.equal(first.recovered,1);
+  const queued=first.queue.tasks[0];
+  assert.equal(queued.status,'queued');
+  assert.equal(queued.retries,2);
+  assert.ok(queued.evidence.includes('source-no-model-codegen-sha256:'+ASSET_SOURCE_CODEGEN_SHA256));
+  assert.equal(recover({...queued,status:'blocked',blocker:'SOURCE_MODEL_UNAVAILABLE'}).recovered,0);
+  assert.equal(recover({...base,assetProductionLane:false,executionLane:'GAME_PRIMARY'}).recovered,0);
+  for(const flag of ['ownerDevelopmentHold','ownerDevelopmentStopped','requiresOwnerDecision','protectedChange',
+    'paidResourceRequired','securityReviewRequired','securityQuarantined']){
+    assert.equal(recover({...base,[flag]:true}).recovered,0,flag);
+  }
 });
