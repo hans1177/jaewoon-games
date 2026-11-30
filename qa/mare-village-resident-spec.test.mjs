@@ -9,7 +9,9 @@ const readFirst = fs.readFileSync(`${root}/docs/READ_FIRST.md`, 'utf8');
 test('문화권 전용 옷·머리 이름이면 자동으로 입힌다', () => {
   assert.match(pose, /alt = "outfit_" \.\. culture \.\. "_" \.\. slot/);
   assert.match(pose, /alt = "hair_" \.\. culture \.\. "_" \.\. gender/);
-  assert.match(pose, /model:SetAttribute\("NpcCultureOutfit", culture\)/);
+  assert.match(pose, /cultureSlots\[assetName\] ~= nil/);
+  assert.match(pose, /assetName ~= cultureHair/);
+  assert.match(pose, /if cultureVisible then model:SetAttribute\("NpcCultureOutfit", culture\)/);
 });
 test('규격 문서: 코드 실측 좌표·판정 기준·파일 이름', () => {
   const lay = fs.readFileSync(`${root}/docs/VILLAGE_LAYOUT_SPEC.md`, 'utf8');

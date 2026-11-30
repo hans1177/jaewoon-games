@@ -623,6 +623,28 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
     with open(os.path.join(shared, "Pose.luau"), encoding="utf-8") as handle:
         for asset in re.findall(r'"((?:hair|outfit|acc)_[a-z0-9_]+)"', handle.read()):
             targets.setdefault(asset, "People")
+    # 동적 문화권 키는 정적 문자열 검색에서 빠지므로 기존 복식 정본의 22개 문화권을 수집한다.
+    culture_assets = {}
+    outfit_spec = os.path.join(docs, "residents", "OUTFIT_SPEC.md")
+    if os.path.isfile(outfit_spec):
+        with open(outfit_spec, encoding="utf-8") as handle:
+            brief = handle.read()
+        cultures = re.findall(r"^\| ([a-z]+)(?:\([^|]*\))? \|", brief, re.M)
+        # [공용 건축] 문화권 22종은 기존 정본, 슬롯 8종은 CULTURE_SET의 실제 표에서 읽는다.
+        culture_spec = os.path.join(ports_dir, "CULTURE_SET.md")
+        town_slots = []
+        if os.path.isfile(culture_spec):
+            with open(culture_spec, encoding="utf-8") as handle:
+                town_slots = list(dict.fromkeys(re.findall(r"^\| \x60([a-z0-9_]+)\x60 \|", handle.read(), re.M)))
+        for culture in sorted(set(cultures)):
+            culture_assets[culture] = [culture + "_" + slot for slot in town_slots]
+            for asset in culture_assets[culture]:
+                targets.setdefault(asset, "Town")
+            for slot in ("vest", "coat", "apron", "guard", "belt", "boot", "cuff", "sash", "stole"):
+                targets.setdefault("outfit_" + culture + "_" + slot, "People")
+            for gender in ("male", "female"):
+                for suffix in ("", "_old", "_child"):
+                    targets.setdefault("hair_" + culture + "_" + gender + suffix, "People")
     for _, asset_key in missing:
         kind, _, asset = asset_key.partition("/")
         if kind in ("People", "Outfits", "Monsters", "Animals") and re.fullmatch(r"[a-z0-9_-]+", asset):
@@ -655,6 +677,30 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                 and row.get("usePermissionGranted") is True)
     outstanding = {asset: kind for asset, kind in targets.items() if not registered(asset, kind)}
     if progress is not None:
+        # 공용 건축은 여러 항구에서 재사용되므로 항구별 고유 슬롯 합계에 중복 합산하지 않는다.
+        common_rows = []
+        for culture, assets in culture_assets.items():
+            items = []
+            for asset in assets:
+                candidate = os.path.join(root, "assets", "inbox-hold", "Town", "gobkit-free-" + asset + ".glb")
+                state = ("REGISTERED_MODEL_RIGHTS" if registered(asset, "Town") else
+                         "HELD_UNVERIFIED" if os.path.isfile(candidate) and os.path.isfile(candidate + ".license.json")
+                         and not os.path.islink(candidate) and not os.path.islink(candidate + ".license.json")
+                         else "MISSING_ORIGINAL")
+                items.append({"assetKey": "Town/" + asset, "state": state})
+            common_rows.append({"culture": culture, "assets": items})
+        common_states = [item["state"] for row in common_rows for item in row["assets"]]
+        progress["cultureCommon"] = {
+            "cultureCount": len(common_rows), "planned": len(common_states),
+            "registeredModelRights": common_states.count("REGISTERED_MODEL_RIGHTS"),
+            "heldUnverified": common_states.count("HELD_UNVERIFIED"),
+            "missingOriginal": common_states.count("MISSING_ORIGINAL"),
+            "nativeRuntimeVerified": False, "visualQualityApproved": False, "cultures": common_rows,
+        }
+        print("MARE_CULTURE_COMMON_COVERAGE", json.dumps({
+            key: progress["cultureCommon"][key] for key in
+            ("cultureCount", "planned", "registeredModelRights", "heldUnverified", "missingOriginal")
+        }, sort_keys=True))
         rows = []
         for port in ports:
             stages = {str(i): {"planned": 0, "registeredModelRights": 0} for i in range(1, 6)}
@@ -976,6 +1022,9 @@ def animal_source_practice():
         report["publisherSearchState"] = "PUBLISHER_CATALOG_RETRY"
         print("MARE_ANIMAL_PUBLISHER_CATALOG_RETRY")
         return report
+    common_missing = {item["assetKey"].split("/", 1)[1]
+                      for row in report["portImplementation"].get("cultureCommon", {}).get("cultures", [])
+                      for item in row["assets"] if item["state"] == "MISSING_ORIGINAL"}
     report["publisherSearchState"] = "PUBLISHER_CATALOG_CHECKED"
     report["publisherExactNameCandidates"] = len(catalog)
     report["scenePublisherExactNameCandidates"] = len(scene_catalog)
@@ -1073,6 +1122,9 @@ def animal_source_practice():
             options.append(asset)
         if not options:
             continue
+        common_options = [asset for asset in options if asset in common_missing]
+        # 공유 원본 후보를 우선 확보하되 매 회차 전체 분야 순환과 3건 상한을 유지한다.
+        options = common_options or options
         target = options[slot % len(options)]
         scene_catalog[target] = {**entry, "matchMode": ("BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY" if is_component
                                                         else "BRIEF_BUILDING_ROLE_CANDIDATE_ONLY"),
@@ -1110,7 +1162,8 @@ def animal_source_practice():
                 or path in blocked_paths or proof_path in blocked_paths or os.path.lexists(proof_path)):
             continue
         batch.append((field_for_kind.get(kind, "wildlife"), scene, name))
-    batch.sort(key=lambda pair: fields.index(pair[0]))
+    batch.sort(key=lambda pair: (fields.index(pair[0]),
+                                 0 if pair[1] and pair[2] in common_missing else 1))
     primary, extra = [], []
     selected_fields = set()
     for field, scene, name in batch:

@@ -1298,13 +1298,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 	end
-	-- [문화권 전용 복식 자동 연결 · 2026-11-28 오너: "주민 복장·헤어 미흡"]
-	-- 지금은 모든 문화권이 같은 서유럽 조각(조끼·장화·머리 13종)을 색만 바꿔 입는다.
-	-- docs/residents/OUTFIT_SPEC.md 이름대로 드롭박스에 올라와 등록되면(AssetIds) 그 조각으로 자동 교체한다:
-	--   outfit_<문화권>_<슬롯>.glb (슬롯 = vest·coat·apron·guard·belt·boot·cuff·sash·stole)
-	--   hair_<문화권>_<male|female>.glb (수염은 교체하지 않음)
-	-- 같은 부위·크기 비율을 그대로 써서 관절·판정·저장은 바뀌지 않는다. 없으면 기존 조각 그대로.
-	if npcOutfit and type(culture) == "string" and culture ~= "" then
+	-- [문화권 전용 실물 복식] 정확한 등록 ID와 로드된 모델만 사용한다.
+	-- 기존 서유럽 제한은 일반 복장에 유지하고, 승인된 지역 전용 모델만 별도로 허용한다.
+	local cultureSlots = {}
+	local cultureHair = nil
+	local shelfNow = ReplicatedStorage:FindFirstChild("MareAssets")
+	local peopleNow = shelfNow and shelfNow:FindFirstChild("People")
+	if npcOutfit and type(culture) == "string" and culture ~= "" and type(year) == "number" and year >= 1500 and year < 1800 then
 		local gender = string.match(tostring(npcProfile), "_(%a+)$")
 		local swapped = nil
 		for index, item in specs do
@@ -1315,19 +1315,27 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				alt = "outfit_" .. culture .. "_" .. slot
 			elseif string.sub(name, 1, 5) == "hair_" and name ~= "hair_beard" and (gender == "male" or gender == "female") then
 				alt = "hair_" .. culture .. "_" .. gender
+				local age = model:GetAttribute("Age")
+				local suffix = if age == "elder" then "_old" elseif age == "child" then "_child" else nil
+				if suffix then
+					local variant = alt .. suffix
+					local loaded = peopleNow and peopleNow:FindFirstChild(variant)
+					if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end
+				end
 			end
-			if alt and AssetIds["People/" .. alt] then
+			local loaded = alt and peopleNow and peopleNow:FindFirstChild(alt)
+			if alt and AssetIds["People/" .. alt] and loaded and loaded:IsA("Model") then
 				swapped = swapped or table.clone(specs)
-				swapped[index] = { alt, item[2], item[3], item[4], item[5], item[6] }
+				local replacement = table.clone(item)
+				replacement[1] = alt
+				swapped[index] = replacement
+				if slot then cultureSlots[alt] = name else cultureHair = alt end
 			end
 		end
-		if swapped then
-			specs = swapped
-			model:SetAttribute("NpcCultureOutfit", culture)
-		end
+		if swapped then specs = swapped end
 	end
 	local mobileEssentials = nil
-	if UserInputService.TouchEnabled and detailAllowed then
+	if UserInputService.TouchEnabled and (detailAllowed or next(cultureSlots) ~= nil) then
 		local camera, torso = workspace.CurrentCamera, model:FindFirstChild("UpperTorso")
 		-- [초상화 보호] WorldModel의 로컬 좌표를 월드 카메라 거리로 오인해
 		-- 동료 상세 복식이 2종으로 줄어드는 일을 막는다.
@@ -1482,6 +1490,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 숨긴 메시를 "표시됨"으로 세지 않고, 실패한 필수 복장은 이름과 원인을 남긴다.
 	local visibleCount, lodHidden, merged = 0, 0, 0
 	local garmentVisible, accessoryVisible = 0, 0
+	local cultureVisible = false
 	local missing = {}
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
@@ -1505,7 +1514,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- [입체 복식 거리 제어] 근접 시 추가 메시를 장착하고 멀어지면 보이는 부품만 숨긴다.
 		-- 이미 생성된 원본은 재복제하지 않으므로 LOD 왕복 시 메시/메모리가 중복되지 않는다.
 		if string.sub(assetName, 1, 7) == "outfit_" then
-			local allowed = (detailAllowed and (not mobileEssentials or mobileEssentials[assetName] == true))
+			local baseSlot = cultureSlots[assetName] or assetName
+			local allowed = ((detailAllowed or cultureSlots[assetName] ~= nil) and (not mobileEssentials or mobileEssentials[baseSlot] == true))
 				or (bossSpecs ~= nil and type(year) == "number" and year >= 1500 and year < 1800)
 			if allowed and not detailOrder[assetName] then
 				detailKinds += 1
@@ -1525,7 +1535,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 		-- [신규 메시 자동 선택] 실제로 등록된 머리만 기존 스타일·성별·직업에 맞춰 교체한다.
 		-- 신규 등록이 없으면 기등록 긴머리/올림머리/짧은머리를 정확히 보존한다.
-		if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
+		if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and assetName ~= cultureHair then
 			local hairstyle = model:GetAttribute("NpcHairStyle")
 			local femaleLong = profile == "citizen_female" or profile == "citizen_official_female"
 				or profile == "citizen_sailor_female" or profile == "citizen_artisan_female"
@@ -1587,6 +1597,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 			attached += 1
 			visibleCount += 1
+			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
 			if string.sub(assetName, 1, 7) == "outfit_" then garmentVisible += 1 end
 			if assetName == "hair_beard" or string.sub(assetName, 1, 4) == "acc_"
 				or string.sub(assetName, 1, 4) == "cc0_" then accessoryVisible += 1 end
@@ -2002,6 +2013,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if ok then
 			attached += 1
 			visibleCount += 1
+			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
+			if cultureSlots[assetName] then
+				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
+				if previous then previous:Destroy(); merged += 1 end
+			end
 			if string.sub(assetName, 1, 7) == "outfit_" then garmentVisible += 1 end
 			if assetName == "hair_beard" or string.sub(assetName, 1, 4) == "acc_"
 				or string.sub(assetName, 1, 4) == "cc0_" then accessoryVisible += 1 end
@@ -2024,6 +2040,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			table.insert(missing, assetName .. ":fit_failed:" .. string.sub(reason, 1, 72))
 			skin:Destroy()
 		end
+	end
+	if npcOutfit then
+		if cultureVisible then model:SetAttribute("NpcCultureOutfit", culture)
+		else model:SetAttribute("NpcCultureOutfit", nil) end
 	end
 	-- [헤어 겹침/대머리 복구] 실물 등록 머리의 실제 표시 여부를 기준으로 보조 헤어를 정리한다.
 	-- 2차 호출에서 이미 장착된 머리도 동일하게 처리하며, 에셋 로드 실패 때는 예비 헤어를 되살린다.
