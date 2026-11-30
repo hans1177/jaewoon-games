@@ -3432,7 +3432,9 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   const explicitSourceModel=clean(task.assetAuthoring?.sourceModel);
   const linkedSourceModel=imageRequested||Boolean(explicitSourceModel)?'':clean(librarySource?.sourceModel);
   const modelRequested=Boolean(explicitSourceModel||linkedSourceModel);
-  const module=selected&&selected!=='auto'?selected:imageRequested?'mesh-ai'
+  // 검증된 자동 배우 원본은 정적 오브젝트 모듈 대신 기존 리그 보존 제작 경로를 사용한다.
+  const automaticActor=Boolean(linkedSourceModel&&['CHARACTER','CREATURE'].includes(librarySource?.automaticGapFamily));
+  const module=automaticActor?'auto':selected&&selected!=='auto'?selected:imageRequested?'mesh-ai'
     :modelRequested?(/\.fbx$/i.test(clean(task.assetAuthoring?.sourceModel))?'animation':'object'):'auto';
   const meshModel=clean(task.assetAuthoring?.meshModel||'auto').toLowerCase();
   const cinematicStyle=clean(task.assetAuthoring?.cinematicStyle||'studio').toLowerCase();
@@ -3444,7 +3446,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   // 이 저장소의 제작물은 상업 게임용이다. 권리 미확인 GPU 의존성을 실행 계획에 편입하지 않는다.
   if(imageRequested&&meshModel==='trellis2')
     throw new Error('IMAGE_TO_MESH_TRELLIS2_NVIDIA_COMMERCIAL_RIGHTS_UNVERIFIED');
-  if(module==='auto'&&!GENERIC_NATIVE_DCC_TYPES.includes(typeName))return null;
+  if(module==='auto'&&!GENERIC_NATIVE_DCC_TYPES.includes(typeName)&&!automaticActor)return null;
   if(module!=='auto'&&!VIBE_NATIVE_OPEN_SOURCE_MODULES[module].types.includes(typeName))return null;
   if(imageRequested&&module==='human')throw new Error('HUMAN_MPFB_REQUIRES_MODEL_OR_LOCAL_ADDON');
   if(imageRequested&&['animation','video'].includes(module))throw new Error('VIDEO_IMAGE_TO_3D_SEPARATE_AUTHORING_STAGE_REQUIRED');
@@ -3511,7 +3513,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   const genre=clean(task.genre||task.genreFamily||task.concept?.genre).slice(0,80);
   const modelModule=module==='human'?'human':module==='medical'?'medical':
     module==='auto'?'auto':module;
-  const actualProfile=GENERIC_NATIVE_DCC_TYPES.includes(typeName)?typeName:'prop';
+  const actualProfile=automaticActor?librarySource.automaticGapFamily.toLowerCase():GENERIC_NATIVE_DCC_TYPES.includes(typeName)?typeName:'prop';
   const resolvedLicense=(imageRequested||modelRequested)?sourceLicense:(module==='human'?'CC0':'project-original');
   // [기존 자산 제작기] 스키마를 제한하고 실제 원본 파일·해시를 검증한 CC0 부위만 결합한다.
   // 외부 모델, 선언만으로 통과, 임의 모델 파일 경로 허용은 전부 금지한다.
@@ -3731,16 +3733,20 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
     &&task.assetAuthoring?.reconstruction==null&&!inferOfflineMeshReconstruction(task)){
     for(const row of assetSupplySummary?.nextActions||[]){
       const e=row?.externalAcquisition,role=clean(row?.requestedRole),family=clean(row?.family).toUpperCase();
+      const actor=['CHARACTER','CREATURE'].includes(family);
       if(row?.action!=='ACQUIRE_ADAPT'||row.reason!=='CURRENT_GAME_MISSING_ROLE_CC0_SOURCE'
         ||row.automaticSourceSelectionAuthorized!==true||row.similarCC0VisualProxy===true
-        ||!e||e.visualProxy===true||e.sourceType!=='SHARED_ORIGINAL_ARCHIVE'
-        ||!['PROP','WEAPON','ENVIRONMENT','BUILDING'].includes(family)||!role||! /^[a-z0-9_]{1,64}$/.test(role)
+        ||!e||e.visualProxy===true||(!actor&&e.sourceType!=='SHARED_ORIGINAL_ARCHIVE')
+        ||(actor&&e.sourceType!=='ROBLOX_ACTOR_3D')
+        ||!['PROP','WEAPON','ENVIRONMENT','BUILDING','CHARACTER','CREATURE'].includes(family)||!role||! /^[a-z0-9_]{1,64}$/.test(role)
         ||!row.roleEvidence?.matchedRoles?.includes(role))continue;
       // 기존 내부 원본이 정확히 선정되어 있으면 우선순위를 바꾸지 않는다.
       if(librarySourceByFamily.has(family)||ambiguousLibraryFamilies.has(family))continue;
       const model=clean(e.localSourcePath),hash=clean(e.sourceHash).toLowerCase(),parent=clean(e.sourceId);
-      if(!/^assets\/external\/simple-rpg\/(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_.-]+\.(?:glb|obj)$/i.test(model)
-        ||model.split('/').includes('..')||! /^[a-f0-9]{64}$/.test(hash)||parent!=='shared-original-'+hash.slice(0,16)
+      const sourcePathValid=actor?(/^assets\/roblox\/actors\/sources\/[a-z0-9-]+\/[a-zA-Z0-9_.\/-]+\.glb$/i.test(model)
+        &&/^[a-f0-9]{40}$/i.test(clean(e.repositoryGitBlobSha))&&e.downloaded===true)
+        :/^assets\/external\/simple-rpg\/(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_.-]+\.(?:glb|obj)$/i.test(model);
+      if(!sourcePathValid||model.split('/').includes('..')||! /^[a-f0-9]{64}$/.test(hash)||parent!==(actor?'actor-original-':'shared-original-')+hash.slice(0,16)
         ||! /^(?:cc0(?:-1\.0)?|cc0 1\.0 universal)$/i.test(clean(e.license)))continue;
       const validHttps=value=>{try{const u=new URL(clean(value));return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
       if(!validHttps(e.sourceUrl)||!validHttps(e.licenseEvidenceUrl))continue;
@@ -3772,10 +3778,13 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
           sourceReady=true;
         }
         if(!sourceReady)continue;
+        // 배우는 실제 GLB의 메시·스킨·관절 애니메이션 및 역할 계약을 기존 검사로 확인한다.
+        // 원본 클립이 부족한 경우는 새 동작을 지어내지 않고 기존 모션 수리 대상으로 남긴다.
+        if(actor&&!evaluateCrossPlatform3dMasterGlb({repoRoot,source:{path:model,sourceHash:hash},family,role}).pass)continue;
         const list=acquiredGapSources.get(family)||[];
         if(!list.some(source=>source.automaticGapRole===role))list.push(freeze({sourceAssetId:parent,sourceModel:model,
           sourceLicense:'cc0-1.0',sourceCredit:clean(e.sourceUrl),sourceSha256:hash,automaticGapRole:role,
-          ...(family==='BUILDING'?{automaticGapFamily:family}:{})}));
+          ...(family==='BUILDING'||actor?{automaticGapFamily:family}:{})}));
         acquiredGapSources.set(family,list);
       }catch{} // 기존 취득·검증 경로를 유지하며, 누락을 제작 성공으로 처리하지 않는다.
     }
@@ -3785,11 +3794,23 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
   const buildingDerivationType=acquiredGapSources.has('BUILDING')
     ?['environment','background'].find(type=>decisions.some(row=>row.required!==false&&clean(row.type).toLowerCase()===type))
     :undefined;
+  // 역할이 일치하는 배우 유형 또는 명시된 일반 배우 유형에만 원본을 연결한다.
+  const actorTypeBySource=new Map();
+  for(const family of ['CHARACTER','CREATURE']){
+    const types=decisions.filter(row=>row.required!==false&&crossPlatform3dActorFamilyForType(row.type)===family)
+      .map(row=>clean(row.type).toLowerCase());
+    for(const source of acquiredGapSources.get(family)||[]){
+      const type=types.find(value=>normalizeActorType(value)===source.automaticGapRole)
+        ||(family==='CHARACTER'?['character']:['creature','monster']).find(value=>types.includes(value));
+      if(type)actorTypeBySource.set(source,type);
+    }
+  }
   const libraryDerivationTypes=decisions.filter(row=>
     ['background','environment','item','weapon','prop'].includes(clean(row.type).toLowerCase())
     &&(librarySourceByFamily.has(nativeDccFamilyForTypes([row.type]))||acquiredGapSources.has(nativeDccFamilyForTypes([row.type]))
       ||buildingDerivationType===clean(row.type).toLowerCase())
   ).map(row=>clean(row.type).toLowerCase());
+  libraryDerivationTypes.push(...new Set(actorTypeBySource.values()));
   const requestedDccScope=explicitRecipeHasUntyped
     ?dccCapableTypes
     :unique([...(explicitRequestedTypes||[]),...explicitRecipeTypes,...webRequestedActorDccTypes,...libraryDerivationTypes].map(value=>clean(value).toLowerCase()).filter(Boolean));
@@ -3836,7 +3857,9 @@ export function buildNativeAuthoringExecution({target='',task={},decisions=[],ma
     .flatMap(type=>{
       const family=nativeDccFamilyForTypes([type]);
       const buildingSources=type===buildingDerivationType?acquiredGapSources.get('BUILDING')||[]:[];
-      const regularSources=acquiredGapSources.get(family)||(librarySourceByFamily.has(family)?[librarySourceByFamily.get(family)]:[]);
+      const actorSources=[...actorTypeBySource].filter(([,selectedType])=>selectedType===type).map(([source])=>source);
+      const regularSources=['CHARACTER','CREATURE'].includes(family)?actorSources:
+        acquiredGapSources.get(family)||(librarySourceByFamily.has(family)?[librarySourceByFamily.get(family)]:[]);
       // 별도 건물 역할이 있으면 관계없는 기본 환경 후보를 임의 생성하지 않는다.
       const sources=concreteCovers(type)?buildingSources
         :[...regularSources,...buildingSources];
