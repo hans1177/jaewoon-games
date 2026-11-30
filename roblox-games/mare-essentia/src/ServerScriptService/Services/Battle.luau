@@ -83,6 +83,11 @@ return function(D, S)
 			end
 		end
 		local bonusHull = S.State.fleetHull(state)
+		-- 구매형 호위함은 기존 저장 수량만 사용하며, 소형 브리간틴의 포문을 선단과 같은 60% 비율로 환산한다.
+		-- 별도 선체/보상/저장 키는 만들지 않는다.
+		local escortCount = math.clamp(math.floor(state.escorts or 0), 0, 3)
+		local escortDef = D.Ships.Ships.brigantine
+		local escortCannons = if escortDef then math.floor(escortCount * escortDef.cannons * 0.6) else 0
 		local trait = def.trait or {}
 		local sup: any = S.Cardbook.navalSupport(state) -- 덱의 지식 카드가 자동으로 거드는 효과
 		local duty = S.Perk.navalDuty(state)
@@ -92,7 +97,8 @@ return function(D, S)
 			maxHull = def.hull + bonusHull,
 			crew = state.ship.crew,
 			maxCrew = def.crew,
-			cannons = def.cannons + S.State.fleetCannons(state),
+			cannons = def.cannons + S.State.fleetCannons(state) + escortCannons,
+			escortCount = escortCount,
 			speed = (def.speed * (1 + (trait.sail or 0)) + sup.speed) * (1 + duty.speed),
 			steam = def.steam,
 			fuel = if def.steam then (state.cargo.coal or 0) else 0,
@@ -256,7 +262,7 @@ return function(D, S)
 		if deferred then
 			-- 실시간 해전: 클라이언트가 두 배의 능력으로 직접 싸운다. 서버는 끝난 뒤 결과가 말이 되는지만 확인한다.
 			local keep = function(f)
-				return { name = f.name, hull = f.hull, maxHull = f.maxHull, crew = f.crew, maxCrew = f.maxCrew, cannons = f.cannons, speed = f.speed, cannonMult = f.cannonMult, meleeMult = f.meleeMult, pumpReduction = f.pumpReduction, level = f.level, steam = f.steam, fuel = f.fuel, skills = table.clone(f.skills), duty = f.duty }
+				return { name = f.name, hull = f.hull, maxHull = f.maxHull, crew = f.crew, maxCrew = f.maxCrew, cannons = f.cannons, speed = f.speed, cannonMult = f.cannonMult, meleeMult = f.meleeMult, pumpReduction = f.pumpReduction, level = f.level, steam = f.steam, fuel = f.fuel, skills = table.clone(f.skills), duty = f.duty, escortCount = f.escortCount }
 			end
 			pb.sim = { me = keep(me), foe = keep(enemy), done = false }
 			state.lastBattle.sim = { me = pb.sim.me, foe = pb.sim.foe }
