@@ -378,7 +378,7 @@ local function onInvoke(player, action, payload)
 	-- 시작 안내(Intro*)는 한 번만 되는 검증된 동작이라 제한에서 뺀다: 다른 요청과 겹쳐도 막히지 않게
 	if action ~= "State" and string.sub(action, 1, 5) ~= "Intro" then
 		if now - session.lastAction < RATE_LIMIT then
-			if action == "HaggleRhythmInput" then return { ok = false, message = "너무 빨라요" } end
+			if action == "HaggleRhythmInput" or action == "HaggleCaptureInput" then return { ok = false, message = "너무 빨라요" } end
 			return reply(session.state, false, "너무 빨라요")
 		end
 		session.lastAction = now
@@ -459,6 +459,9 @@ local function onInvoke(player, action, payload)
 	if not ok then
 		warn("[Core] handler error:", action, success)
 		return reply(state, false, "오류가 발생했어요")
+	end
+	if action == "HaggleCaptureInput" then
+		return { ok = success, message = message or "", capture = fieldRunId }
 	end
 	if action == "HaggleRhythmInput" then
 		-- 기존 원격 호출·속도 제한 사용. 입력마다 전체 시장 스냅샷이나 저장·퀘스트 갱신을 만들지 않는다.
