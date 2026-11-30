@@ -2261,10 +2261,44 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       if (kind === 'Materials' && (!sourceLicense || sourceLicense.license !== 'CC0-1.0'
         || !sourceLicense.author || !sourceLicense.sourceSha256 || !sourceLicense.source))
         throw new Error('CC0_MATERIAL_SOURCE_METADATA_REQUIRED:' + f);
-      if (characterFinish && (!sourceLicense || sourceLicense.license !== 'CC0-1.0'
+      // [오너 자체 외형] 기존 People 의상·헤어·착용 장신구만 별도 출처로 인정한다.
+      const projectResidentAppearance = characterFinish && sourceLicense?.license === 'PROJECT_ORIGINAL_ART'
+        && sourceLicense.source === 'owner-directed-original-resident-appearance';
+      if (characterFinish && (!sourceLicense || (sourceLicense.license !== 'CC0-1.0' && !projectResidentAppearance)
         || ![3,4,5].includes(sourceLicense.pbrVersion) || !sourceLicense.pbrColorMap || !sourceLicense.pbrNormalMap
         || !sourceLicense.pbrRoughnessMetallicMap || !sourceLicense.sourceGitBlobSha1 || !sourceLicense.sourceSha256))
         throw new Error('R15_CHARACTER_PBR_PROOF_REQUIRED:' + f);
+      if (projectResidentAppearance) {
+        const bytes = await fs.readFile(path.join(ROOT,'assets',dir,sourceFileName));
+        const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+        const blob = crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+        if (compressedGlb || sourceLicense.projectOriginal !== true || sourceLicense.ownerDirective !== '2026-11-30'
+          || !sourceLicense.tool || !sourceLicense.date || sourceLicense.sourceSha256 !== digest
+          || sourceLicense.reviewedSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
+          || sourceLicense.bytes !== bytes.length || blockedHashes.has(digest)
+          || sourceLicense.visualQualityApproved !== true || sourceLicense.historicalFitVerified !== true
+          || sourceLicense.r15FitQa !== 'PASS' || sourceLicense.registrationStatus !== 'APPROVED_SOURCE_VISUAL_FIT'
+          || bytes.length < 28 || bytes.length > 20_000_000 || bytes.toString('ascii',0,4) !== 'glTF'
+          || bytes.readUInt32LE(4) !== 2 || bytes.readUInt32LE(8) !== bytes.length
+          || bytes.readUInt32LE(16) !== 0x4e4f534a || 20 + bytes.readUInt32LE(12) >= bytes.length)
+          throw new Error('R15_PROJECT_APPEARANCE_PROOF_INVALID:' + f);
+        const gltf = JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString('utf8'));
+        let triangles = 0;
+        for (const mesh of gltf.meshes || []) for (const primitive of mesh.primitives || []) {
+          const count = gltf.accessors?.[primitive.indices]?.count;
+          const material = gltf.materials?.[primitive.material];
+          if ((primitive.mode ?? 4) !== 4 || !Number.isSafeInteger(count) || count <= 0 || count % 3
+            || primitive.attributes?.TEXCOORD_0 === undefined
+            || material?.pbrMetallicRoughness?.baseColorTexture?.index === undefined
+            || material?.normalTexture?.index === undefined
+            || material?.pbrMetallicRoughness?.metallicRoughnessTexture?.index === undefined)
+            throw new Error('R15_PROJECT_APPEARANCE_GEOMETRY_PBR_INVALID:' + f);
+          triangles += count / 3;
+        }
+        if (triangles <= 0 || triangles > 6000 || triangles !== sourceLicense.triangles
+          || !gltf.images?.length || gltf.images.some(image => image.uri !== undefined || image.bufferView === undefined))
+          throw new Error('R15_PROJECT_APPEARANCE_BUDGET_OR_TEXTURE_INVALID:' + f);
+      }
       if (originalOutfit && (!sourceLicense || sourceLicense.uvVersion !== 1 || !sourceLicense.originalGeometrySha256))
         throw new Error('R15_OUTFIT_UV_AND_SOURCE_PROOF_REQUIRED:' + f);
       if (sourceLicense && (!['PROJECT_ORIGINAL_ART', 'CC0-1.0', 'CC-BY-4.0'].includes(sourceLicense.license)
