@@ -12168,13 +12168,41 @@ function FieldScene.start(opts)
 			castEffect(id, member.name, ctx.ch, ctx.root, member.role)
 			return true
 		end
-		local ultimate = btn(gui, "필살기 8단", Color3.fromRGB(99, 69, 119),
-			UDim2.fromOffset(88, 42), if compactTouch then UDim2.new(0, 12, 1, -226) else UDim2.new(1, -12, 0, 62),
+		-- 플레이어 공용 호출/필살기 두 버튼. 파티 초상은 상태 표시만 담당한다.
+		local call = btn(gui, "동료 호출", Color3.fromRGB(44, 98, 108), UDim2.fromOffset(92, 48),
+			if compactTouch then UDim2.new(0, 12, 1, -230) else UDim2.new(1, -12, 0, 62),
+			if compactTouch then Vector2.zero else Vector2.new(1, 0))
+		call.Name = "FieldCompanionCall"
+		call:SetAttribute("SkillFullName", "동료 호출")
+		local ultimate = btn(gui, "필살기 8단", Color3.fromRGB(99, 69, 119), UDim2.fromOffset(92, 48),
+			if compactTouch then UDim2.new(0, 110, 1, -230) else UDim2.new(1, -12, 0, 116),
 			if compactTouch then Vector2.zero else Vector2.new(1, 0))
 		ultimate.Name = "FieldUltimate"
-		ultimate.TextSize = 13
-		ultimate.TextYAlignment = Enum.TextYAlignment.Center
 		ultimate:SetAttribute("SkillFullName", "무기 필살기")
+		for _, button in { call, ultimate } do
+			button.TextSize = 14
+			button.TextYAlignment = Enum.TextYAlignment.Center
+			button.AutoButtonColor = false
+			local key = if button == call then "Menu/field_call" else "Menu/field_ultimate"
+			if AssetIds[key] then
+				local art = addIcon(button, key)
+				if art then
+					art.Size, art.Position = UDim2.fromScale(0.62, 0.62), UDim2.fromScale(0.5, 0.34)
+					button.TextYAlignment = Enum.TextYAlignment.Bottom
+				end
+			end
+		end
+		bindPress(call, function()
+			if finished or pl.hp <= 0 then return end
+			local ctx = context()
+			if not ctx then return end
+			local best, skill, value = nil, nil, 0
+			for _, member in support.members do
+				local id, n = choose(member, ctx, false)
+				if id and n > value then best, skill, value = member, id, n end
+			end
+			if best then invoke(best, skill, ctx, false) end
+		end)
 		bindPress(ultimate, function()
 			if finished or pl.hp <= 0 or (pl.masteryRank or 1) < 8 or support.ultimate < 100 or os.clock() < support.nextUltimate then return end
 			local ctx = context()
@@ -12248,24 +12276,13 @@ function FieldScene.start(opts)
 				ui.statusText.Size = UDim2.fromOffset(if visualMobile then 151 else 143, 18)
 				ui.statusText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.statusText.TextTruncate = Enum.TextTruncate.AtEnd
-				ui.nameText.Size = UDim2.fromOffset(if visualMobile then 83 else 77, 18)
+				ui.nameText.Size = UDim2.fromOffset(if visualMobile then 151 else 143, 18)
 				ui.statusText.Size = ui.nameText.Size
 				local role = if JobSkills.Categories[ui.role] then ui.role else JobSkills.categoryOf(ui.role)
 				local entry = { name = member.name, role = role, skills = JobSkills.Categories[role].skills, ready = {}, status = status, outline = ui.outline }
-				local call = btn(status, "호출", Color3.fromRGB(44, 98, 108), UDim2.fromOffset(66, 38), UDim2.new(1, -3, 0.5, 0), Vector2.new(1, 0.5))
-				call.Name = "FieldAllyCall" .. count
-				call.TextSize = 12
-				call.TextYAlignment = Enum.TextYAlignment.Center
-				call.ZIndex = status.ZIndex + 3
-				call:SetAttribute("SkillFullName", "동료 호출")
-				entry.button = call
+				entry.statusText = ui.statusText
+				entry.roleText = ui.role
 				table.insert(support.members, entry)
-				bindPress(call, function()
-					local ctx = context()
-					if not ctx then return end
-					local id = choose(entry, ctx, false)
-					if id then invoke(entry, id, ctx, false) end
-				end)
 			end
 		end
 		table.insert(conns, RunService.Heartbeat:Connect(function()
@@ -12300,19 +12317,37 @@ function FieldScene.start(opts)
 					end
 				end
 			end
+			local bestSkill, bestValue, bestName = nil, 0, ""
 			for _, member in support.members do
-				local id = choose(member, ctx, false)
+				local id, value = choose(member, ctx, false)
+				if id and value > bestValue then bestSkill, bestValue, bestName = id, value, member.name end
 				local ready = id ~= nil and support.gauge >= 60 and now >= support.nextAt
-				member.button.Text = if ready then "호출!" else string.format("호출 %d%%", math.floor(support.gauge))
-				member.button:SetAttribute("SupportReady", ready)
-				member.button:SetAttribute("SupportGauge", support.gauge)
+				member.status:SetAttribute("SupportReady", ready)
+				member.status:SetAttribute("SupportNextSkill", id or "")
+				member.statusText.Text = member.roleText .. " · " .. (if id then JobSkills.Skills[id].name else "대기")
 				member.outline.Color = if ready then Color3.fromRGB(255, 222, 124) else Color3.fromRGB(105, 200, 223)
-				member.button:SetAttribute("SupportNextSkill", id or "")
-				member.button:SetAttribute("SkillFullName", if id then JobSkills.Skills[id].name else "동료 호출")
 			end
-			ultimate.Text = if (pl.masteryRank or 1) < 8 then "필살기 8단" elseif support.ultimate >= 100 and now >= support.nextUltimate then "필살기!" else string.format("필살기 %d%%", math.floor(support.ultimate))
+			local callReady = bestSkill ~= nil and support.gauge >= 60 and now >= support.nextAt
+			local ultimateReady = (pl.masteryRank or 1) >= 8 and support.ultimate >= 100 and now >= support.nextUltimate and ctx.ranged > 0
+			call.Text = if #support.members == 0 then "동료 없음" elseif callReady then "동료 호출!" else string.format("호출 %d%%", math.floor(support.gauge))
+			call:SetAttribute("SupportReady", callReady)
+			call:SetAttribute("SupportGauge", support.gauge)
+			call:SetAttribute("SupportNextSkill", bestSkill or "")
+			call:SetAttribute("SupportNextMember", bestName)
+			call:SetAttribute("SkillFullName", if bestSkill then bestName .. " · " .. JobSkills.Skills[bestSkill].name else "동료 호출")
+			ultimate.Text = if (pl.masteryRank or 1) < 8 then "필살기 8단" elseif ultimateReady then "필살기!" else string.format("필살기 %d%%", math.floor(support.ultimate))
 			ultimate:SetAttribute("UltimateGauge", support.ultimate)
-			ultimate:SetAttribute("UltimateReady", (pl.masteryRank or 1) >= 8 and support.ultimate >= 100 and now >= support.nextUltimate)
+			ultimate:SetAttribute("UltimateReady", ultimateReady)
+			for _, button in { call, ultimate } do
+				local ready = if button == call then callReady else ultimateReady
+				local art = button:FindFirstChild("FieldButtonIcon")
+				if art then art.ImageColor3 = if ready then Color3.new(1, 1, 1) else Color3.fromRGB(120, 120, 120) end
+				button.TextColor3 = if ready then Color3.fromRGB(255, 230, 158) else Color3.fromRGB(210, 215, 221)
+				local rim = button:FindFirstChildOfClass("UIStroke")
+				if rim then rim.Color = if ready then Color3.fromRGB(255, 225, 145) else Color3.fromRGB(125, 112, 92) end
+				if ready and not button:GetAttribute("FieldSupportWasReady") and okButtonFx and ButtonFx then ButtonFx.ready(button) end
+				button:SetAttribute("FieldSupportWasReady", ready)
+			end
 		end))
 	end)()
 

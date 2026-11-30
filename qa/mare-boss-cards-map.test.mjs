@@ -39,6 +39,18 @@ test('지상 두목 돌진은 예고 경로·지형·벽과 공격 높이를 검
   assert.doesNotMatch(boss, /start\.Position \+ dir \* cast\.length \* k/);
 });
 
+test('플레이어 전용 동료 호출·필살기는 독립 버튼과 기존 숙련 및 지원 판정을 사용한다', () => {
+  const start = field.indexOf('// [직업 지원 파티]') >= 0 ? field.indexOf('// [직업 지원 파티]') : field.indexOf('-- [직업 지원 파티]');
+  const end = field.indexOf('-- 폰: 기본 터치 조이스틱', start);
+  assert.ok(start >= 0 && end > start);
+  const support = field.slice(start, end);
+  for (const token of ['call.Name = "FieldCompanionCall"', 'ultimate.Name = "FieldUltimate"', 'bindPress(call, function()', 'bindPress(ultimate, function()', 'choose(member, ctx, false)', 'invoke(best, skill, ctx, false)', 'support.gauge >= 60', '(pl.masteryRank or 1) < 8', 'support.ultimate < 100', 'Menu/field_call', 'Menu/field_ultimate', 'if AssetIds[key] then', 'SupportNextMember', 'FieldSupportWasReady']) assert.ok(support.includes(token), token);
+  assert.ok(!support.includes('btn(status, "호출"'));
+  assert.ok(!support.includes('FieldAllyCall'));
+  assert.ok(field.includes('if rank > 1 and comboNow - lastMasteryComboAt >= 7'));
+  assert.ok(field.includes('local rank = practiceRank(practice.xp)'));
+});
+
 test('기존 지상 두목은 역할별 승인 복식·체형·걸음을 쓰고 키와 체력 정본을 보존한다', () => {
   const appearance = field.slice(field.indexOf('local bodyType = if isBoss then'), field.indexOf('if not created and not finished then', field.indexOf('local bodyType = if isBoss then')));
   assert.match(appearance,/bossRole == "hunter" or bossRole == "bandit" then "slim"/);
