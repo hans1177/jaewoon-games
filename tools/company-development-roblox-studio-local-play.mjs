@@ -2738,13 +2738,17 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
   const mareScript=steps.some(st=>st.type==='click_from_luau'&&st.code.includes('"프랑스"'));
   if(mareScript)report.visualSamples=[];
   const voyageDiagnostics=new Set();
+  const assetDemandObservations=new Set();
   const inspectVoyageConsole=response=>{
-    if(!mareScript)return;
     const entries=collectStudioConsoleEntries(response,[]);
     const messages=entries.length?entries.map(row=>row.message):flattenText(response,[]);
     for(const line of messages.flatMap(value=>value.split(/\r?\n/))){
       const match=line.match(/\[Game\] (?:3D 항해 오류, 2D로 대체|voyage scene error):?[^\r\n]*/i);
-      if(match)voyageDiagnostics.add(match[0].slice(0,300));
+      if(mareScript&&match)voyageDiagnostics.add(match[0].slice(0,300));
+      // [실측 수요] 일반 출력은 오류로 분류하지 않고 기존 보고서에 정확한 키만 보존한다.
+      const demand=line.match(/\[QA\] ASSET_SOURCE_DEMAND (?:Naval|Terrain|Monsters)\/[a-z0-9_-]+(?=\s|$)/);
+      const landmark=line.match(/\[QA\] PORT_ASSET_IMPORT_OBSERVED port=[a-z0-9_]+ level=[2-5] unique=\d+ sceneryExpected=(?:\d+|nil) sceneryFailed=(?:\d+|nil) missingLandmark=[a-z0-9_]+(?=\s|$)/);
+      if(assetDemandObservations.size<512&&(demand||landmark))assetDemandObservations.add((demand||landmark)[0]);
     }
   };
   let studioId='',started=false;
@@ -3539,7 +3543,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         // 기존 검사와 동일한 Studio LogService를 Play 세션이 살아 있을 때 읽는다.
         const code="local rows={} local history=game:GetService('LogService'):GetLogHistory() "
           +"for i=math.max(1,#history-119),#history do local row=history[i] "
-          +"if row.messageType==Enum.MessageType.MessageError or row.messageType==Enum.MessageType.MessageWarning then "
+          +"if row.messageType==Enum.MessageType.MessageError or row.messageType==Enum.MessageType.MessageWarning or string.find(row.message,'[QA] ASSET_SOURCE_DEMAND ',1,true) or string.find(row.message,'[QA] PORT_ASSET_IMPORT_OBSERVED ',1,true) then "
           +"rows[#rows+1]={messageType=row.messageType.Value,message=string.sub(row.message,1,500)} end end "
           +"return 'STUDIO_LOG_HISTORY='..game:GetService('HttpService'):JSONEncode(rows)";
         const contexts=[],rows=[];
@@ -3561,6 +3565,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         };
       }
     }
+    report.assetDemandObservations=[...assetDemandObservations].sort();
     if(mareScript){
       const samples=report.visualSamples;
       report.visualEvidence={

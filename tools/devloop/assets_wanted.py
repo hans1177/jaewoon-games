@@ -839,28 +839,37 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
     return outstanding
 
 
-# [스튜디오 실측 수요] 현재 지시서와 원장에 대조된 미등록 대표 경관만 우선한다.
+# [스튜디오 실측 수요] 기존 지시서·원장에 있는 미등록 원본만 수급 우선순위에 반영한다.
 # 검사 오류·로딩 실패·권한 대기를 미제작으로 해석하지 않는다.
-def studio_missing_landmarks(report, registry, scene_targets, game_root):
+def studio_missing_asset_sources(report, registry, scene_targets, game_root):
     if (not isinstance(report, dict)
             or not re.fullmatch(r"[a-f0-9]{40}", str(report.get("sourceRevision", "")))
             or not isinstance(report.get("log"), list)):
         return set()
     result = set()
-    for row in report["log"]:
-        if not isinstance(row, dict) or row.get("ctx") not in ("Client", "Server"):
-            continue
+    messages = [str(row.get("out", "")) for row in report["log"]
+                if isinstance(row, dict) and row.get("ctx") in ("Client", "Server")]
+    observations = report.get("assetDemandObservations")
+    if isinstance(observations, list):
+        messages.extend(row for row in observations[:512] if isinstance(row, str))
+    for message in messages:
+        candidates = []
         for match in re.finditer(
                 r"\[QA\] PORT_ASSET_IMPORT_OBSERVED port=([a-z0-9_]+) level=([2-5]) "
                 r"unique=\d+ sceneryExpected=(?:\d+|nil) sceneryFailed=(?:\d+|nil) "
-                r"missingLandmark=([a-z0-9_]+)(?=\s|$)", str(row.get("out", ""))):
+                r"missingLandmark=([a-z0-9_]+)(?=\s|$)", message):
             port, level, asset = match.groups()
             expected = port + "_landmark_" + ("full" if int(level) >= 4 else "base")
-            if asset != expected or scene_targets.get(asset) != "Town" or "Town/" + asset in registry:
+            if asset == expected:
+                candidates.append(("Town", asset))
+        candidates.extend(re.findall(
+            r"\[QA\] ASSET_SOURCE_DEMAND (Naval|Terrain|Monsters)/([a-z0-9_-]+)(?=\s|$)", message))
+        for kind, asset in candidates:
+            if scene_targets.get(asset) != kind or kind + "/" + asset in registry:
                 continue
-            # 기존 원본·반입 후보가 있으면 재제작이 아니라 기존 검수/등록 책임이다.
+            # 이미 반입·보관된 원본은 기존 검수/등록 대상이며 새 수급 우선 대상이 아니다.
             if any(os.path.lexists(os.path.join(game_root, "assets", directory, filename))
-                   for directory in ("town", "inbox/Town", "inbox-hold/Town")
+                   for directory in (kind.lower(), "inbox/" + kind, "inbox-hold/" + kind)
                    for filename in (asset + ".glb", "gobkit-free-" + asset + ".glb")):
                 continue
             result.add(asset)
@@ -1086,10 +1095,12 @@ def animal_source_practice():
     if studio_file and re.fullmatch(r"[1-9][0-9]{4,14}", studio_run):
         try:
             studio_report = read_json(studio_file)
-            studio_priority = studio_missing_landmarks(studio_report, registry, scene_targets, root)
+            studio_priority = studio_missing_asset_sources(studio_report, registry, scene_targets, root)
             report["studioSourcePriority"] = {"runId": studio_run,
                 "sourceRevision": studio_report.get("sourceRevision"),
-                "missingLandmarkKeys": ["Town/" + asset for asset in sorted(studio_priority)],
+                "missingLandmarkKeys": ["Town/" + asset for asset in sorted(studio_priority)
+                                        if scene_targets[asset] == "Town"],
+                "missingAssetKeys": [scene_targets[asset] + "/" + asset for asset in sorted(studio_priority)],
                 "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
                 "nativeRuntimeVerified": False}
         except (OSError, ValueError, TypeError, AttributeError):

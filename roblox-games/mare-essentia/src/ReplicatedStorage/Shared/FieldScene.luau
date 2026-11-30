@@ -3144,6 +3144,8 @@ function FieldScene.start(opts)
 					else
 						folder:SetAttribute("FieldBriefBackdropGroundMissing", asset)
 					end
+				elseif RunService:IsStudio() then
+					print("[QA] ASSET_SOURCE_DEMAND Terrain/" .. asset)
 				end
 			end
 		end
