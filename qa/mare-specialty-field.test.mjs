@@ -32,7 +32,7 @@ test('잠금 이유 표시', () => {
 test('지상 전투: 약점·반격·두목 단계·전투 목표', () => {
   assert.match(ac, /function A\.weakness\(e: any, fromFront: boolean, dist: number\)/);
   assert.match(field, /pl\.counterUntil = now \+ 1\.6/);
-  assert.match(field, /"두목 분노! · 2단계/);
+  assert.match(field, /"두목 분노! · 더 빨라졌다/);
   assert.match(field, /"최후의 일격!/);
   assert.match(field, /pl\.fieldChallenge = \{ kind = pick\.kind/);
   assert.match(field, /" · 약점: " \.\. AC\.WEAK\[ac\.kind\]\.label/);
@@ -58,4 +58,27 @@ test('등록 개별 초상은 기존 동료·주인공·담당자 경로에서 �
   assert.match(game, /if exact then return nil end/);
   assert.match(game, /return H.portraitFor\(\{ key = "keeper:tavern" \}, true\)/);
   assert.match(game, /face.ScaleType = if face.ImageRectSize == Vector2.zero then Enum.ScaleType.Fit/);
+});
+
+test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지와 전투 판정을 보존한다', () => {
+  const naval = fs.readFileSync(root + '/ReplicatedStorage/Shared/NavalBattle.luau', 'utf8');
+  const perk = fs.readFileSync(root + '/ServerScriptService/Services/Perk.luau', 'utf8');
+  const invoke = field.slice(field.indexOf('local function invoke(member, id, ctx, automatic)'), field.indexOf('local ultimate = btn(gui, "필살기 8단"'));
+  assert.ok(invoke.indexOf('support.gauge -= cost') < invoke.indexOf('FieldSupportVisualActive'));
+  assert.match(invoke, /local cost = if automatic then 35 else 60/);
+  assert.match(invoke, /member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
+  assert.match(invoke, /member\.pulse\.Scale = 1\.08/);
+  assert.match(invoke, /member\.visualUntil = now \+ 2\.2/);
+  assert.equal((invoke.match(/castEffect\(/g) || []).length, 1);
+  assert.doesNotMatch(invoke, /screenFlash\(/);
+  assert.match(field, /if now < member\.visualUntil then/);
+  assert.match(field, /SetAttribute\("FieldSupportVisualActive", false\)/);
+  assert.match(field, /math\.floor\(pl\.hp - before \+ 0\.5\)/);
+  const say = naval.slice(naval.indexOf('local function navalSay('), naval.indexOf('-- [해전 전술 판넬]'));
+  assert.match(say, /if not support then return false end/);
+  assert.match(say, /if not dutyField and now < adviceNext then return false end/);
+  assert.match(say, /adviceShown\.serial == serial/);
+  assert.match(say, /portrait\.DutyPortraitPulse\.Scale = 1\.08/);
+  assert.match(say, /\(support\.rate or 0\) \* 100/);
+  assert.match(perk, /if pb\.winner ~= "a" or not pb\.duty then return end/);
 });
