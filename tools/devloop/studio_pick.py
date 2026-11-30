@@ -121,20 +121,22 @@ def pick(base, head, game):
             a, d, f = (line.split("\t") + ["", "", ""])[:3]
             size[f] = (int(a) if a.isdigit() else 0) + (int(d) if d.isdigit() else 0)
         out.extend(sorted(changed, key=lambda x: -size.get(x, 0)))
-    changes = selector_changes(base, head, game)
-    if changes:
-        for p in sorted(available):
-            if p not in out and sync_steps(read_revision_json(head, p), changes)[1]:
-                out.append(p)
-    # 직접 바뀐 검사와 정확히 연결된 검사는 기존 개수 제한으로 누락시키지 않는다.
-    required_count = len(out)
+    # 기존 파일 규칙의 검사와 직접 변경 검사를 먼저 보존한다.
+    direct = list(out)
     for rule in m["rules"]:
         if any(fnmatch.fnmatch(f, g) or fnmatch.fnmatch("/" + f, g) for f in files for g in rule["match"]):
             for sc in rule["scripts"]:
                 p = f"{sdir}/{sc}"
                 if p not in out and p in available:
                     out.append(p)
-    return out[:max(required_count, m.get("max", 3))]
+    out = out[:max(len(direct), m.get("max", 3))]
+    # 새로 발견한 검사가 기존 검사 자리를 차지하거나 개수 제한으로 누락되지 않게 한다.
+    changes = selector_changes(base, head, game)
+    if changes:
+        for p in sorted(available):
+            if p not in out and sync_steps(read_revision_json(head, p), changes)[1]:
+                out.append(p)
+    return out
 
 
 def main(argv):
