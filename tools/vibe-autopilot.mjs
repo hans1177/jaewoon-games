@@ -128,8 +128,7 @@ export function studioStepFailure(errorText, root = process.cwd(), script = M + 
     const labels = [...new Set([...section.matchAll(/\.Text\s*==\s*["']([^"'\r\n]+)["']/g)].map(m=>m[1]))];
     const candidates = [];
     const scope = path.join(root, 'roblox-games', script.split('/')[1], 'src');
-    const escape = value=>value.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g,'\\  if (!call) return out;
-  const mod = modules[call[1]], fn = call[2];');
+    const escape = value=>value.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g, ch => '\\' + ch);
     const visit = dir => {
       for (const e of fs.readdirSync(dir, {withFileTypes:true})) {
         const f = path.join(dir,e.name);
