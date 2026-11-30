@@ -1,5 +1,5 @@
 {
- "sourceRevision": "5bcd5c2b5a64b4bd88f6e9c4bab3769f98f08b42",
+ "sourceRevision": "67b6c67b18152b1fd02a499f1879d0aead87338f",
  "log": [
   {
    "step": 1,
@@ -240,15 +240,15 @@
   {
    "step": 51,
    "click": "qa_tab_route_to_map",
-   "at": "519,161",
-   "out": "519,161 CLICK=FACILITY_TAB_route_TO_map\ntext",
+   "at": "513,161",
+   "out": "513,161 CLICK=FACILITY_TAB_route_TO_map\ntext",
    "inputAction": {
     "datamodel_type": "Client",
     "actions": [
      {
       "action": "mouseButtonClick",
       "mouse_button": "left",
-      "x": 519,
+      "x": 513,
       "y": 161
      }
     ]
@@ -349,117 +349,117 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28007
+   "elapsedMs": 28009
   },
   {
    "step": 1,
    "type": "capture",
-   "elapsedMs": 1645
+   "elapsedMs": 1643
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 267
+   "elapsedMs": 317
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 266
+   "elapsedMs": 334
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 268
+   "elapsedMs": 317
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 406
+   "elapsedMs": 410
   },
   {
    "step": 6,
    "type": "click_from_luau",
-   "elapsedMs": 1359
+   "elapsedMs": 1374
   },
   {
    "step": 7,
    "type": "wait",
-   "elapsedMs": 2010
+   "elapsedMs": 2004
   },
   {
    "step": 8,
    "type": "capture",
-   "elapsedMs": 1200
+   "elapsedMs": 1866
   },
   {
    "step": 9,
    "type": "luau",
-   "elapsedMs": 291
+   "elapsedMs": 329
   },
   {
    "step": 10,
    "type": "wait",
-   "elapsedMs": 403
+   "elapsedMs": 413
   },
   {
    "step": 11,
    "type": "click_from_luau",
-   "elapsedMs": 1162
+   "elapsedMs": 1188
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 2006
+   "elapsedMs": 2001
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 978
+   "elapsedMs": 1085
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 250
+   "elapsedMs": 294
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 403
+   "elapsedMs": 402
   },
   {
    "step": 16,
    "type": "click_from_luau",
-   "elapsedMs": 1280
+   "elapsedMs": 1117
   },
   {
    "step": 17,
    "type": "wait",
-   "elapsedMs": 1708
+   "elapsedMs": 1701
   },
   {
    "step": 18,
    "type": "capture",
-   "elapsedMs": 1492
+   "elapsedMs": 1364
   },
   {
    "step": 19,
    "type": "wait",
-   "elapsedMs": 1813
+   "elapsedMs": 1801
   },
   {
    "step": 20,
    "type": "capture",
-   "elapsedMs": 3575
+   "elapsedMs": 3248
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 1814
+   "elapsedMs": 1811
   },
   {
    "step": 22,
    "type": "capture",
-   "elapsedMs": 3907
+   "elapsedMs": 4478
   },
   {
    "step": 23,
@@ -469,17 +469,17 @@
   {
    "step": 24,
    "type": "capture",
-   "elapsedMs": 2989
+   "elapsedMs": 1878
   },
   {
    "step": 25,
    "type": "luau",
-   "elapsedMs": 3885
+   "elapsedMs": 3558
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 547
+   "elapsedMs": 439
   },
   {
    "step": 27,
@@ -489,237 +489,237 @@
   {
    "step": 28,
    "type": "capture",
-   "elapsedMs": 3193
+   "elapsedMs": 1964
   },
   {
    "step": 29,
    "type": "luau",
-   "elapsedMs": 1768
+   "elapsedMs": 1648
   },
   {
    "step": 30,
    "type": "luau",
-   "elapsedMs": 833
+   "elapsedMs": 771
   },
   {
    "step": 31,
    "type": "luau",
-   "elapsedMs": 432
+   "elapsedMs": 462
   },
   {
    "step": 32,
    "type": "wait",
-   "elapsedMs": 2502
+   "elapsedMs": 2507
   },
   {
    "step": 33,
    "type": "luau",
-   "elapsedMs": 182
+   "elapsedMs": 732
   },
   {
    "step": 34,
    "type": "capture",
-   "elapsedMs": 1743
+   "elapsedMs": 1416
   },
   {
    "step": 35,
    "type": "luau",
-   "elapsedMs": 426
+   "elapsedMs": 431
   },
   {
    "step": 36,
    "type": "luau",
-   "elapsedMs": 419
+   "elapsedMs": 411
   },
   {
    "step": 37,
    "type": "wait",
-   "elapsedMs": 2508
+   "elapsedMs": 2512
   },
   {
    "step": 38,
    "type": "luau",
-   "elapsedMs": 425
+   "elapsedMs": 322
   },
   {
    "step": 39,
    "type": "luau",
-   "elapsedMs": 417
+   "elapsedMs": 401
   },
   {
    "step": 40,
    "type": "capture",
-   "elapsedMs": 1385
+   "elapsedMs": 1556
   },
   {
    "step": 41,
    "type": "luau",
-   "elapsedMs": 451
+   "elapsedMs": 511
   },
   {
    "step": 42,
    "type": "click_from_luau",
-   "elapsedMs": 1807
+   "elapsedMs": 1565
   },
   {
    "step": 43,
    "type": "wait",
-   "elapsedMs": 862
+   "elapsedMs": 857
   },
   {
    "step": 44,
    "type": "luau",
-   "elapsedMs": 408
+   "elapsedMs": 377
   },
   {
    "step": 45,
    "type": "capture",
-   "elapsedMs": 1323
+   "elapsedMs": 1515
   },
   {
    "step": 46,
    "type": "luau",
-   "elapsedMs": 414
+   "elapsedMs": 401
   },
   {
    "step": 47,
    "type": "wait",
-   "elapsedMs": 2506
+   "elapsedMs": 2507
   },
   {
    "step": 48,
    "type": "luau",
-   "elapsedMs": 256
+   "elapsedMs": 370
   },
   {
    "step": 49,
    "type": "capture",
-   "elapsedMs": 1707
+   "elapsedMs": 1563
   },
   {
    "step": 50,
    "type": "luau",
-   "elapsedMs": 427
+   "elapsedMs": 395
   },
   {
    "step": 51,
    "type": "click_from_luau",
-   "elapsedMs": 1620
+   "elapsedMs": 1534
   },
   {
    "step": 52,
    "type": "wait",
-   "elapsedMs": 854
+   "elapsedMs": 861
   },
   {
    "step": 53,
    "type": "luau",
-   "elapsedMs": 76
+   "elapsedMs": 355
   },
   {
    "step": 54,
    "type": "capture",
-   "elapsedMs": 1648
+   "elapsedMs": 1512
   },
   {
    "step": 55,
    "type": "luau",
-   "elapsedMs": 403
+   "elapsedMs": 405
   },
   {
    "step": 56,
    "type": "wait",
-   "elapsedMs": 2506
+   "elapsedMs": 2508
   },
   {
    "step": 57,
    "type": "luau",
-   "elapsedMs": 293
+   "elapsedMs": 275
   },
   {
    "step": 58,
    "type": "capture",
-   "elapsedMs": 1555
+   "elapsedMs": 1842
   },
   {
    "step": 59,
    "type": "luau",
-   "elapsedMs": 395
+   "elapsedMs": 460
   },
   {
    "step": 60,
    "type": "luau",
-   "elapsedMs": 384
+   "elapsedMs": 453
   },
   {
    "step": 61,
    "type": "wait",
-   "elapsedMs": 2505
+   "elapsedMs": 2513
   },
   {
    "step": 62,
    "type": "luau",
-   "elapsedMs": 263
+   "elapsedMs": 183
   },
   {
    "step": 63,
    "type": "capture",
-   "elapsedMs": 1562
+   "elapsedMs": 1710
   },
   {
    "step": 64,
    "type": "luau",
-   "elapsedMs": 268
+   "elapsedMs": 439
   },
   {
    "step": 65,
    "type": "luau",
-   "elapsedMs": 243
+   "elapsedMs": 404
   },
   {
    "step": 66,
    "type": "wait",
-   "elapsedMs": 2501
+   "elapsedMs": 2513
   },
   {
    "step": 67,
    "type": "luau",
-   "elapsedMs": 107
+   "elapsedMs": 167
   },
   {
    "step": 68,
    "type": "capture",
-   "elapsedMs": 950
+   "elapsedMs": 957
   },
   {
    "step": 69,
    "type": "luau",
-   "elapsedMs": 3050
+   "elapsedMs": 3339
   },
   {
    "step": 70,
    "type": "luau",
-   "elapsedMs": 183
+   "elapsedMs": 203
   },
   {
    "step": 71,
    "type": "wait",
-   "elapsedMs": 2512
+   "elapsedMs": 2514
   },
   {
    "step": 72,
    "type": "luau",
-   "elapsedMs": 71
+   "elapsedMs": 103
   },
   {
    "step": 73,
    "type": "capture",
-   "elapsedMs": 778
+   "elapsedMs": 813
   },
   {
    "step": 74,
    "type": "luau",
-   "elapsedMs": 925
+   "elapsedMs": 977
   }
  ],
  "consoleCapture": {
@@ -745,7 +745,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 251340,
+      "bytes": 251425,
       "width": 0,
       "height": 0,
       "pass": true
@@ -768,7 +768,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 250808,
+      "bytes": 250714,
       "width": 0,
       "height": 0,
       "pass": true
@@ -783,7 +783,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 195220,
+      "bytes": 195466,
       "width": 0,
       "height": 0,
       "pass": true
@@ -798,7 +798,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 207238,
+      "bytes": 145427,
       "width": 0,
       "height": 0,
       "pass": true
@@ -822,7 +822,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 141431,
+      "bytes": 141398,
       "width": 0,
       "height": 0,
       "pass": true
@@ -846,7 +846,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 178021,
+      "bytes": 177949,
       "width": 0,
       "height": 0,
       "pass": true
@@ -859,7 +859,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.0200703144073486,
+    "brightness": 1,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -870,7 +870,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 137907,
+      "bytes": 139306,
       "width": 0,
       "height": 0,
       "pass": true
@@ -883,7 +883,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.0244176387786865,
+    "brightness": 2.024280309677124,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -894,7 +894,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 139726,
+      "bytes": 146313,
       "width": 0,
       "height": 0,
       "pass": true
@@ -907,7 +907,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.030992031097412,
+    "brightness": 2.0297739505767822,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -918,7 +918,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 128753,
+      "bytes": 129299,
       "width": 0,
       "height": 0,
       "pass": true
@@ -933,7 +933,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 157324,
+      "bytes": 157032,
       "width": 0,
       "height": 0,
       "pass": true
@@ -948,7 +948,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 129405,
+      "bytes": 129690,
       "width": 0,
       "height": 0,
       "pass": true
@@ -963,7 +963,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 161417,
+      "bytes": 167363,
       "width": 0,
       "height": 0,
       "pass": true
@@ -978,7 +978,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 154187,
+      "bytes": 159383,
       "width": 0,
       "height": 0,
       "pass": true
@@ -993,7 +993,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 154307,
+      "bytes": 159750,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1008,7 +1008,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 165059,
+      "bytes": 165786,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1023,7 +1023,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 189327,
+      "bytes": 189224,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1038,7 +1038,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 147017,
+      "bytes": 147098,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1051,7 +1051,7 @@
  "abortDiagnostics": {
   "step": 74,
   "type": "luau",
-  "elapsedMs": 555,
+  "elapsedMs": 587,
   "context": "Client",
   "lastScreenshot": "tab_explore",
   "lastClick": "qa_tab_route_to_map",
