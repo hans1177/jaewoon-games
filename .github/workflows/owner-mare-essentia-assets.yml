@@ -508,25 +508,35 @@ jobs:
           root=pathlib.Path('roblox-games/mare-essentia')
           doc=json.loads((root/'assets/APPROVED_IMAGES.json').read_text(encoding='utf-8'))
           registry=json.loads((root/'assets-registered.json').read_text(encoding='utf-8'))['assets']
-          # 승인된 화면 PNG도 이전 번호를 보존한 채 동일 등록기로 재시도한다.
+          # 등록기에서 실제 사용하는 원화 종류와 승인 해시만 누락 탐지에 사용한다.
+          folders={'CardArt':'cardart','Goods':'goods','Menu':'icons','Portraits':'portraits','Materials':'materials'}
+          sealed=json.loads((root/'assets/cardart/SEALED.json').read_text(encoding='utf-8')).get('sealed',{})
           for card,digest in doc.get('approved',{}).items():
-              if not re.fullmatch(r'CardArt/(?:ui_[a-z0-9_]+|event_title_(?:ship|parchment)|history_(?:open|map|record))',card):
+              if not re.fullmatch(r'(?:CardArt|Goods|Menu|Portraits|Materials)/[a-zA-Z0-9_-]+',card) or not re.fullmatch(r'[a-f0-9]{64}',str(digest)):
+                  continue
+              kind,name=card.split('/')
+              if kind=='CardArt' and (name in sealed or card in doc.get('modelOriginals',{})):
                   continue
               old=registry.get(card,{})
-              if not old.get('sourceSha256') or old.get('sourceSha256')==digest or old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True:
-                  continue
-              name=card.split('/')[1]
+              if old.get('assetId'):
+                  if old.get('assetType')!='Image':
+                      continue
+                  if old.get('sourceSha256')==digest and old.get('usePermissionGranted') is True:
+                      continue
+                  # 구형 해시 없는 정상 번호는 강제 교체하지 않는다.
+                  if not old.get('sourceSha256') and old.get('usePermissionGranted') is True:
+                      continue
               valid=False
-              for suffix in ('.png','.jpg'):
-                  source=root/'assets/cardart'/(name+suffix)
-                  if not source.is_file() or source.stat().st_size>20*1024*1024:
+              for suffix in ('.png','.jpg','.jpeg'):
+                  source=root/'assets'/folders[kind]/(name+suffix)
+                  if source.is_symlink() or not source.is_file() or source.stat().st_size>20*1024*1024:
                       continue
                   raw=source.read_bytes()
                   if hashlib.sha256(raw).hexdigest()!=digest:
                       continue
                   if suffix=='.png':
                       valid=len(raw)>=33 and raw[:8]==b'\x89PNG\r\n\x1a\n' and raw[12:16]==b'IHDR' and raw[24]==8 and raw[25] in (2,6)
-                  elif not name.startswith('ui_'):
+                  elif not (kind=='CardArt' and name.startswith('ui_')):
                       valid=raw[:3]==b'\xff\xd8\xff'
                   if valid:
                       break
