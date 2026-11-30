@@ -845,6 +845,8 @@ function NavalBattle.play(opts)
 					local asset = "sea_" .. briefSea .. "_" .. layer[1]
 					if AssetIds["Naval/" .. asset] then
 						table.insert(shoreModels, { asset, layer[2], layer[3], layer[4], "Naval", string.upper(layer[1]) })
+					elseif RunService:IsStudio() then
+						print("[QA] ASSET_SOURCE_DEMAND Naval/" .. asset)
 					end
 				end
 			end
@@ -1143,6 +1145,10 @@ function NavalBattle.play(opts)
 	do
 		-- 승인 등록된 신화 괴물 원본과 실제 스킨 뼈대가 로딩된 경우만 기존 전투 모델 경로로 연결한다.
 		local id = opts.bossId
+		if RunService:IsStudio() and opts.isBoss and (id == "kraken" or id == "sea_serpent" or id == "siren")
+			and not AssetIds["Monsters/" .. id] then
+			print("[QA] ASSET_SOURCE_DEMAND Monsters/" .. id)
+		end
 		if opts.isBoss and (id == "kraken" or id == "sea_serpent" or id == "siren") and AssetIds["Monsters/" .. id] then
 			local library = ReplicatedStorage:FindFirstChild("MareAssets")
 			local monsters = library and library:FindFirstChild("Monsters")
