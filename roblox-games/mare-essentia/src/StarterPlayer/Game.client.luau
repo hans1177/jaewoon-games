@@ -10301,6 +10301,7 @@ local function renderYard(page)
 				H.yardSailDraft = {key = savedKey, design = ShipsData.sanitizeSailDesign(sh.sailDesign) or {base = "original", layers = {}}}
 			end
 			local draft = H.yardSailDraft.design
+			local previewTarget = H.yardSailDraft.previewTarget or "all"
 			local function redraw()
 				if tradeHallRefresh then tradeHallRefresh() else render() end
 			end
@@ -10316,7 +10317,9 @@ local function renderYard(page)
 				return header
 			end)
 			add(function()
-				local row = mkRow(content, "문장 미리보기", "최대 5겹 · 무료 외형 설정\n저장하면 기함의 실제 돛에 적용해요. 곡면이 큰 돛은 원본을 보존해요.", nil, 196)
+				local row = mkRow(content, "문장 미리보기 · " .. ShipsData.SailTargetNames[previewTarget], "최대 5겹 · 무료 외형 설정\n재질별 문양은 해당 메시가 있는 선박에만 적용해요. 곡면 돛은 원본을 보존해요.", {
+					{ text = "미리보기 전환", color = COLORS.paper, onClick = function() H.yardSailDraft.previewTarget = nextOf(ShipsData.SailTargetOrder, previewTarget); redraw() end },
+				}, 220)
 				local box = row:FindFirstChild("RowText")
 				if box then
 					local canvas = Instance.new("Frame")
@@ -10324,7 +10327,7 @@ local function renderYard(page)
 					canvas.Size = UDim2.new(1, -8, 0, 144)
 					canvas.BackgroundTransparency = 1
 					canvas.Parent = box
-					require(Shared.Flags).drawSailDesign(canvas, draft, ShipsData, AssetIds, true)
+					require(Shared.Flags).drawSailDesign(canvas, draft, ShipsData, AssetIds, true, previewTarget)
 				end
 				return row
 			end)
@@ -10332,13 +10335,13 @@ local function renderYard(page)
 				return mkRow(content, "돛 바탕 · " .. ShipsData.SailColorNames[draft.base], "등록 원본의 재질 지도는 그대로 유지해요.", {
 					{ text = "바탕색 변경", color = COLORS.blue, onClick = function() draft.base = nextOf(ShipsData.SailColorOrder, draft.base); redraw() end },
 					{ text = "문양 추가", color = COLORS.green, enabled = #draft.layers < 5, onClick = function()
-						if #draft.layers < 5 then table.insert(draft.layers, {pattern="anchor",color="navy",x=50,y=50,size=35,rotation=0}); redraw() end
+						if #draft.layers < 5 then table.insert(draft.layers, {pattern="anchor",color="navy",x=50,y=50,size=35,rotation=0,target=if previewTarget == "all" then nil else previewTarget}); redraw() end
 					end },
 				}, 86)
 			end)
 			for i, layer in draft.layers do
 				add(function()
-					return mkRow(content, string.format("%d번 문양 · %s", i, ShipsData.SailPatterns[layer.pattern]), ShipsData.SailColorNames[layer.color], {
+					return mkRow(content, string.format("%d번 문양 · %s", i, ShipsData.SailPatterns[layer.pattern]), ShipsData.SailColorNames[layer.color] .. " · " .. ShipsData.SailTargetNames[layer.target or "all"], {
 						{ text = "문양 변경", color = COLORS.blue, onClick = function() layer.pattern = nextOf(ShipsData.SailPatternOrder, layer.pattern); redraw() end },
 						{ text = "색 변경", color = COLORS.blue, onClick = function()
 							layer.color = nextOf(ShipsData.SailColorOrder, layer.color)
@@ -10347,6 +10350,15 @@ local function renderYard(page)
 						end },
 						{ text = "삭제", color = COLORS.red, onClick = function() table.remove(draft.layers, i); redraw() end },
 					}, 80)
+				end)
+				add(function()
+					return mkRow(content, string.format("%d번 돛 재질 대상", i), ShipsData.SailTargetNames[layer.target or "all"] .. " · 해당 재질 메시가 있을 때만 적용", {
+						{ text = "대상 변경", color = COLORS.paper, onClick = function()
+							local target = nextOf(ShipsData.SailTargetOrder, layer.target or "all")
+							layer.target = if target == "all" then nil else target
+							H.yardSailDraft.previewTarget = target; redraw()
+						end },
+					}, 76)
 				end)
 				add(function()
 					return mkRow(content, string.format("%d번 문양 배치", i), string.format("가로 %d%% · 세로 %d%% · 크기 %d%% · 회전 %d도", layer.x, layer.y, layer.size, layer.rotation), {
