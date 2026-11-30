@@ -4889,3 +4889,79 @@ evidenceTest('studio-script luau 단계 결과를 STUDIO_STEP_OUT 으로 로그�
   evidenceAssert.match(lint, /for ext in \("png", "jpg", "jpeg"\)/);
   evidenceAssert.match(lint, /빈 영역/);
 });
+
+ 
+// [클라우드 분리] 기존 스튜디오 실행기를 모의 공식 MCP에 연결해 독립 구간만 재개하는 실제 분기를 확인한다.
+test('Studio split isolates a feature failure without converting it or its skipped dependencies to PASS',{skip:process.platform==='win32'},async()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-split-'));
+  const executable=path.join(dir,'mcp.cjs');
+  fs.writeFileSync(executable,`#!/usr/bin/env node
+const readline=require('node:readline');
+const names=['list_roblox_studios','get_studio_state','start_stop_play','screen_capture','execute_luau','get_console_output'];
+readline.createInterface({input:process.stdin}).on('line',line=>{
+ const req=JSON.parse(line);if(req.id==null)return;
+ let result={};
+ if(req.method==='initialize')result={protocolVersion:'2024-11-05',capabilities:{},serverInfo:{name:'test'}};
+ if(req.method==='tools/list')result={tools:names.map(name=>({name,inputSchema:{type:'object',properties:{studio_id:{type:'string'},...(name==='start_stop_play'?{action:{type:'string',enum:['start','stop']}}:{}),...(name==='execute_luau'?{code:{type:'string'},data_model_type:{type:'string',enum:['Client','Server','Edit']}}:{})}}}))};
+ if(req.method==='tools/call'){
+  const {name,arguments:args}=req.params;
+  if(name==='list_roblox_studios')result={studios:[{studio_id:'test-studio',name:'test'}]};
+  if(name==='execute_luau'){
+   const code=args.code;
+   if(code==='FAIL_FEATURE')result={isError:true,content:[{type:'text',text:'FEATURE_ASSERTION_FAILED'}]};
+   else if(code.includes('STUDIO_CONTEXT_CLIENT'))result={content:[{type:'text',text:args.data_model_type==='Server'?'STUDIO_CONTEXT_SERVER':'STUDIO_CONTEXT_CLIENT'}]};
+   else result={content:[{type:'text',text:code}]};
+  }
+  if(name==='get_console_output')result={content:[{type:'text',text:'[]'}]};
+ }
+ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:req.id,result})+'\\n');
+});
+`);
+  fs.chmodSync(executable,0o755);
+  try{
+    const step=(code,independentScope)=>({type:'luau',ctx:'Client',code,...(independentScope?{independentScope}:{})});
+    const report=await runStudioScript({mcpCommand:executable,expectedStudioName:'test',outDir:dir,steps:[
+      step('FAIL_FEATURE','trade'),step('DEPENDENT'),step('INDEPENDENT','naval')
+    ]});
+    assert.equal(report.errors.length,1);
+    assert.equal(report.summary.completedSteps,2);
+    assert.equal(report.summary.skippedDependentSteps,1);
+    assert.equal(report.summary.abortedEarly,false);
+    assert.equal(report.scopeFailures[0].nextScope,'naval');
+    assert.deepEqual(report.stepTimings.map(row=>row.step),[0,2]);
+    assert.ok(report.log.some(row=>row.step===1&&row.status==='DEPENDENCY_NOT_RUN'));
+    assert.ok(report.log.some(row=>row.step===2&&row.out.includes('INDEPENDENT')));
+    const startup=await runStudioScript({mcpCommand:executable,expectedStudioName:'test',outDir:dir,steps:[
+      step('FAIL_FEATURE'),step('INDEPENDENT','naval')
+    ]});
+    assert.equal(startup.summary.abortedEarly,true);
+    assert.equal(startup.summary.completedSteps,1);
+    assert.equal(startup.errors.length,1);
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('Studio split cloud contract preserves local runtime authority and exact checklist coverage',()=>{
+  const file='roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json';
+  const steps=JSON.parse(fs.readFileSync(file,'utf8'));
+  const local=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const gate=fs.readFileSync('.github/workflows/devloop-gates.yml','utf8');
+  const queue=fs.readFileSync('tools/devloop/studio_queue.py','utf8');
+  const scopes=steps.filter(row=>row.independentScope);
+  assert.equal(steps.length,1000);
+  assert.ok(scopes.length>=12);
+  assert.equal(new Set(scopes.map(row=>row.independentScope)).size,scopes.length);
+  assert.ok(scopes.every(row=>row.type==='luau'&&typeof row.code==='string'));
+  assert.ok(steps.some(row=>row.code?.includes('assert(n==9,"FACILITY_DOCK_COUNT="..n)')));
+  assert.ok(!steps.some(row=>row.code?.includes('assert(n==12,"FACILITY_DOCK_COUNT="..n)')));
+  assert.ok(steps.some(row=>row.code?.includes('LEGACY_MAP_TAB_RETURNED')));
+  assert.ok(local.includes("row.status === 'DEPENDENCY_NOT_RUN'"));
+  assert.ok(local.includes('report.stepTimings.some(row => row.step === n)'));
+  assert.ok(local.includes("!executed ? 'NOT_RUN'"));
+  assert.ok(local.includes("errors.length || !requiredDone"));
+  assert.ok(local.includes('roblox-studio-authenticated'));
+  assert.ok(gate.includes('runs-on: ubuntu-latest'));
+  assert.ok(gate.includes("steps.luau.outcome == 'success'"));
+  assert.ok(gate.includes("steps.checkout.outcome == 'success'"));
+  assert.ok(queue.includes('STUDIO_BATCH_RESET_FAILED'));
+  assert.ok(queue.includes('"independentScope": tag'));
+});

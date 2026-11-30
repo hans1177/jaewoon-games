@@ -74,8 +74,11 @@ def merge_scripts(paths, read=None):
         tag = os.path.splitext(os.path.basename(p))[0].replace("mare-", "")
         if idx > 0:
             # (v5) 앞 스크립트가 연 창·이야기책·대화·시각 고정을 닫는다(묶음 사이 겹침 방지)
-            merged.append({"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','ResetUI') for i=1,12 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return 'RESET '..tostring(workspace:GetAttribute('DevResult'))"})
-        merged.append({"type": "luau", "ctx": "Client", "code": f"return 'BATCH {idx + 1}/{len(paths)} {tag}'"})
+            merged.append({"type": "luau", "ctx": "Client", "independentScope": tag, "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','ResetUI') for i=1,12 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end local result=tostring(workspace:GetAttribute('DevResult')) assert(string.find(result,'ResetUI true ',1,true)==1,'STUDIO_BATCH_RESET_FAILED:'..result) return 'RESET '..result"})
+        marker = {"type": "luau", "ctx": "Client", "code": f"return 'BATCH {idx + 1}/{len(paths)} {tag}'"}
+        if idx == 0:
+            marker["independentScope"] = tag
+        merged.append(marker)
         for k, st in enumerate(steps):
             st = dict(st)
             # 첫 스크립트만 부팅 대기를 그대로 둔다(뒤는 이미 켜진 Studio)

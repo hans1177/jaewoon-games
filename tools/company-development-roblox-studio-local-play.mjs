@@ -2691,17 +2691,18 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
 }
 
 
-// [스튜디오 자동 QA] 기존 MCP 실행 흐름에서 실제 클릭·화면 증거를 검증하고 첫 실패에서 종료한다.
+// [스튜디오 자동 QA] 기존 MCP 실행 흐름에서 실제 클릭·화면 증거를 검증한다. 명시적 독립 검사만 실패 격리한다.
 export async function runStudioScript({mcpCommand='',expectedStudioName='',outDir='',steps=[],sourceRevision=''}={}){
   // [메인] 대기 중인 공식 MCP 요청을 조기에 실패로 기록해 기존 Studio 세션 재시도를 허용한다.
   const client=new McpStdioClient({...mcpCommandArgs(mcpCommand),timeoutMs:45000});
   fs.mkdirSync(outDir,{recursive:true});
   const report={
     sourceRevision:clean(sourceRevision),
-    log:[],errors:[],stepTimings:[],consoleCapture:{captured:false},
+    log:[],errors:[],stepTimings:[],scopeFailures:[],consoleCapture:{captured:false},
     summary:{
       plannedSteps:steps.length,
       completedSteps:0,
+      skippedDependentSteps:0,
       plannedClicks:steps.filter(st=>st.type==='click_text'||st.type==='click_from_luau').length,
       successfulClicks:0,
       skippedOptionalClicks:0,
@@ -2750,8 +2751,15 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     const playTool=client.tool('start_stop_play');
     await client.call('start_stop_play',startStopArgs(playTool.inputSchema||{},studioId,true));
     started=true;
+    let activeScope='',skipUntil=-1;
     for(let n=0;n<steps.length;n++){
       const st=steps[n];
+      if(n<skipUntil){
+        report.log.push({step:n,status:'DEPENDENCY_NOT_RUN',scope:activeScope});
+        report.summary.skippedDependentSteps++;
+        continue;
+      }
+      if(typeof st.independentScope==='string'&&st.independentScope.length)activeScope=st.independentScope;
       const stepStarted=Date.now();
       console.log('STUDIO_SCRIPT_PROGRESS='+n+'/'+steps.length+':'+st.type);
       try{
@@ -2841,7 +2849,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
             // 선택 버튼이 실제로 없을 때만 생략한다. 다른 응답 오류는 기존 실패로 처리한다.
             report.log.push({step:n,click:label,at:'OPTIONAL_SKIPPED',out:out.slice(0,300)});
             report.summary.skippedOptionalClicks++;
-            report.summary.completedSteps=n+1;
+            report.summary.completedSteps++;
             continue;
           }
           if(!m){
@@ -2919,16 +2927,15 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         }else{
           throw new Error('STUDIO_SCRIPT_UNKNOWN_STEP_TYPE:'+clean(st.type));
         }
-        report.summary.completedSteps=n+1;
+        report.summary.completedSteps++;
       }catch(e){
         // [스튜디오 실패 증거] 스택 경로가 앞부분을 채워 실제 Lua 오류가 잘리는 문제를 바로잡는다.
         // 오류일 때 한 번만 상세 원인을 기록하며 통과 판정이나 재시도 흐름은 바꾸지 않는다.
         const failureText=clean(e?.message||e);
         report.errors.push('step'+n+':'+(failureText.length>300
           ?failureText.slice(0,110)+' [중간 생략] '+failureText.slice(-165):failureText));
-        report.summary.completedSteps=n+1;
-        report.summary.abortedEarly=true;
-        console.log('STUDIO_SCRIPT_ABORT_STEP='+n+':'+st.type);
+        report.summary.completedSteps++;
+        console.log('STUDIO_SCRIPT_FAILURE_STEP='+n+':'+st.type);
         console.log('STUDIO_SCRIPT_FAILURE_DETAIL='+n+':'+failureText.slice(-520));
         const failedElapsedMs=Date.now()-stepStarted;
         const lastFrame=report.log.findLast(row=>row.capture&&row.files>0);
@@ -2945,6 +2952,22 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
             report.abortDiagnostics.probes[context]={reachable:false,error:clean(probeError?.message||probeError).slice(0,300)};
           }
         }
+        // [실패 격리] 명시적으로 독립 초기화하는 다음 검사만 재개한다.
+        // 실제 MCP 실행 오류와 두 컨텍스트의 정상 응답이 확인된 경우에 한한다.
+        // 실패 증거와 의존 단계 미실행은 남기며 전체 통과 판정을 변경하지 않는다.
+        const nextScope=steps.findIndex((row,index)=>index>n&&typeof row.independentScope==='string'&&row.independentScope.length>0);
+        const reachable=['Client','Server'].every(context=>report.abortDiagnostics.probes[context]?.reachable===true);
+        const scopedFailure=Boolean(activeScope)&&nextScope>n&&reachable
+          &&failureText.includes('ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:')
+          &&!/timeout|timed out|not reachable|connection|disconnected/i.test(failureText);
+        report.scopeFailures.push({scope:activeScope||'startup',step:n,nextScope:scopedFailure?steps[nextScope].independentScope:null,diagnostics:report.abortDiagnostics});
+        if(scopedFailure){
+          skipUntil=nextScope;
+          console.log('STUDIO_SCOPE_FAILURE_ISOLATED='+activeScope+':'+n+'->'+steps[nextScope].independentScope+':'+nextScope);
+          continue;
+        }
+        report.summary.abortedEarly=true;
+        console.log('STUDIO_SCRIPT_ABORT_STEP='+n+':'+st.type);
         break;
       }finally{
         report.stepTimings.push({step:n,type:st.type,elapsedMs:Date.now()-stepStarted});
