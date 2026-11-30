@@ -4681,7 +4681,11 @@ test('Mare naval finish releases connection references and cancels pending timeo
   assert.match(finish,/finished = true/);
   assert.match(finish,/for _, c in conns do\s+local ok, err = pcall\(function\(\)/);
   assert.match(finish,/if type\(c\) == "thread" then\s+if c ~= coroutine.running\(\) and coroutine.status\(c\) ~= "dead" then task.cancel\(c\) end\s+else\s+c:Disconnect\(\)/);
-  assert.match(finish,/table\.clear\(conns\)\s+gui:Destroy\(\)\s+folder:Destroy\(\)/);
+  assert.match(finish,/table\.clear\(conns\)\s+--[^\n]*\n\s+local settledOk, settledErr = pcall\(function\(\)/);
+  assert.match(finish,/if not settledOk then warn\([^\n]*settledErr\) end\s+gui:Destroy\(\)\s+folder:Destroy\(\)/);
+  assert.ok(finish.indexOf('table.clear(conns)') < finish.indexOf('opts.onSettle()'));
+  assert.ok(finish.indexOf('opts.onSettle()') < finish.indexOf('gui:Destroy()'));
+  assert.match(finish,/receipt\.amount > 0/);
   assert.ok(finish.includes('opts.onDone(math.floor(flair), replay == true)'));
   const timeout=naval.slice(naval.indexOf('local timeout = task.delay(130'),naval.lastIndexOf('return { finish = finish }'));
   assert.match(timeout,/while cardBusy and not finished do/);

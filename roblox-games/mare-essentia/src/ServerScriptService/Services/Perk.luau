@@ -41,32 +41,57 @@ return function(D, S)
 		boatswain = { name = "응급 정비", effect = "승리 후 이번 전투 기함 손실 일부 복구", field = "repair" },
 		surgeon = { name = "부상자 치료", effect = "승리 후 이번 전투 선원 손실 일부 복구", field = "medic" },
 	}
+	-- 동료의 해전 지원은 배치된 직책과 별개다. 기존 고유 전문 분야와 선박 직책 추천은 보존한다.
+	local COMBAT_PROFESSION = {
+		t_priest = "clergy", t_nun = "clergy", t_monk = "clergy", t_bhikkhuni = "clergy", t_pilgrim = "clergy",
+		t_purser = "merchant", h_netherlands = "merchant", h_ottoman = "merchant", n_ottoman = "merchant", n_netherlands = "merchant",
+		h_england = "scholar", h_japan = "scholar", h_portugal = "helm",
+	}
+	local COMBAT_SUPPORT = {
+		clergy = { name = "위로의 기도", effect = "승리 후 선원 손실에 비례한 사기 회복", field = "morale" },
+		merchant = { name = "비상 보급", effect = "승리 후 보급품을 사용해 부상 선원 추가 치료", field = "supplies" },
+	}
 	local DUTY_THRESHOLDS = { 0, 5, 15, 30, 50 }
 	local DUTY_NAMES = { "초보", "숙련", "전문가", "달인", "거장" }
-	local function dutyInfo(state, id)
+	local function dutyInfo(state, id, companionCombat)
 		local station = Sp.CompanionStation[id]
-		local def = station and DUTY[station]
+		local profession = if companionCombat then COMBAT_PROFESSION[id] or station else station
+		local def = profession and (COMBAT_SUPPORT[profession] or DUTY[profession])
 		if not def then return nil end
 		local xp = math.clamp((state.companionDutyXp or {})[id] or 0, 0, 50)
 		local level = 1
 		for i, threshold in DUTY_THRESHOLDS do if xp >= threshold then level = i end end
-		local recovery = def.field == "repair" or def.field == "medic"
+		local recovery = def.field == "repair" or def.field == "medic" or def.field == "morale" or def.field == "supplies"
 		local rate = if recovery then 0.05 + 0.025 * (level - 1) else 0.01 + 0.005 * (level - 1)
 		return { id = id, companionName = Sp.CompanionById[id].name, station = station, name = def.name, effect = def.effect, field = def.field, rate = rate,
 			level = level, rank = DUTY_NAMES[level], xp = xp, nextXp = DUTY_THRESHOLDS[level + 1],
-			active = table.find(state.companions, id) ~= nil and state.stations[station] == id,
+			active = table.find(state.companions, id) ~= nil and (companionCombat == true or state.stations[station] == id),
 			condition = if recovery then "승리 및 해당 손실 발생 시 전투당 1회" else "해전 중 상시" }
 	end
 
-	local function navalDuty(state)
-		local out = { speed = 0, cannon = 0, melee = 0, pump = 0, repair = 0, medic = 0, entries = {} }
+	local function navalDuty(state, companionCombat)
+		local out = { speed = 0, cannon = 0, melee = 0, pump = 0, repair = 0, medic = 0, morale = 0, supplies = 0, entries = {} }
+		local byField = {}
 		for _, station in Sp.Stations do
 			local id = state.stations[station.id]
 			local info = id and dutyInfo(state, id)
 			if info and info.active then
 				out[info.field] = info.rate
-				table.insert(out.entries, info)
+				byField[info.field] = info
 			end
+		end
+		if companionCombat then
+			for _, id in state.companions do
+				local info = dutyInfo(state, id, true)
+				-- 동일 효과는 가장 강한 한 명만 적용해 기존 직책 효과와 이중 가산하지 않는다.
+				if info and info.active and info.rate > out[info.field] then
+					out[info.field] = info.rate
+					byField[info.field] = info
+				end
+			end
+		end
+		for _, field in { "speed", "cannon", "melee", "pump", "repair", "medic", "morale", "supplies" } do
+			if byField[field] then table.insert(out.entries, byField[field]) end
 		end
 		return out
 	end
@@ -75,6 +100,11 @@ return function(D, S)
 	local function settleNavalDuty(state, pb, msgs)
 		if pb.winner ~= "a" or not pb.duty then return end
 		state.companionDutyXp = state.companionDutyXp or {}
+		-- 이번 해전 정산의 실제 발동 결과. 저장 키나 클라이언트 보상 권한은 추가하지 않는다.
+		local applied = {}
+		if state.lastBattle then state.lastBattle.companionSupport = applied end
+		local crewLoss = math.max(0, pb.startCrew - state.ship.crew)
+		local trained = {}
 		for _, info in pb.duty.entries do
 			local amount = 0
 			if info.field == "repair" then
@@ -83,15 +113,25 @@ return function(D, S)
 			elseif info.field == "medic" then
 				amount = math.floor(math.max(0, pb.startCrew - state.ship.crew) * info.rate)
 				state.ship.crew += amount
+			elseif info.field == "morale" then
+				amount = math.min(100 - state.morale, math.floor(crewLoss * info.rate))
+				state.morale += amount
+			elseif info.field == "supplies" then
+				amount = math.min(state.ship.supplies, math.max(0, pb.startCrew - state.ship.crew), math.floor(crewLoss * info.rate))
+				state.ship.supplies -= amount
+				state.ship.crew += amount
+				if amount > 0 and msgs then table.insert(msgs, string.format("%s: 비상 식량을 나누겠소! · 보급품 -%d", info.companionName, amount)) end
 			end
-			if amount > 0 and msgs then
-				table.insert(msgs, string.format("%s · 패시브 %s +%d", Sp.CompanionById[info.id].name, info.name, amount))
+			if amount > 0 then
+				table.insert(applied, { id = info.id, companionName = info.companionName, name = info.name, field = info.field, amount = amount })
+				if msgs then table.insert(msgs, string.format("%s · 패시브 %s +%d", Sp.CompanionById[info.id].name, info.name, amount)) end
 			end
 			local id = info.id
-			local current = dutyInfo(state, id)
-			if current and current.active then
+			local current = dutyInfo(state, id, true)
+			if current and current.active and not trained[id] then
+				trained[id] = true
 				state.companionDutyXp[id] = math.min(50, current.xp + 1)
-				local after = dutyInfo(state, id)
+				local after = dutyInfo(state, id, true)
 				if after.level > current.level and msgs then
 					table.insert(msgs, Sp.CompanionById[id].name .. " 직책 숙련 " .. after.rank)
 				end

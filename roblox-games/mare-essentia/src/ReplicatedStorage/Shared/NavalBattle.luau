@@ -1540,13 +1540,18 @@ function NavalBattle.play(opts)
 		pulse.Name = "DutyPortraitPulse"
 		pulse.Parent = portrait
 	end
-	local function navalSay(key, text, now, dutyField)
-		if (adviceShown[key] or 0) >= (if dutyField then 1 else 2) then return false end
-		if not dutyField and now < adviceNext then return false end
-		local support = nil
+	local function navalSay(key, text, now, dutyField, receipt)
+		-- 직책은 실제 지원이 다시 발생하면 재표시한다. 연속 포격·매 프레임 조타는 제한한다.
 		if dutyField then
-			for _, info in (opts.sim and opts.sim.me.duty and opts.sim.me.duty.entries) or {} do
-				if info.field == dutyField then support = info; break end
+			if not receipt and (now < (adviceShown[key] or 0) or now < (adviceShown.dutyNext or 0)) then return false end
+		elseif (adviceShown[key] or 0) >= 2 then return false end
+		if not dutyField and now < adviceNext then return false end
+		local support = receipt
+		if dutyField then
+			if not receipt then
+				for _, info in (opts.sim and opts.sim.me.duty and opts.sim.me.duty.entries) or {} do
+					if info.field == dutyField then support = info; break end
+				end
 			end
 			if not support then return false end
 		end
@@ -1566,7 +1571,12 @@ function NavalBattle.play(opts)
 				portrait.Visible = true
 			end
 		end
-		adviceShown[key] = (adviceShown[key] or 0) + 1
+		if dutyField then
+			adviceShown[key] = now + (if dutyField == "speed" then 24 else 12)
+			adviceShown.dutyNext = now + 3
+		else
+			adviceShown[key] = (adviceShown[key] or 0) + 1
+		end
 		adviceShown.serial = (adviceShown.serial or 0) + 1
 		local serial = adviceShown.serial
 		adviceNext = now + 9
@@ -1580,6 +1590,10 @@ function NavalBattle.play(opts)
 				cannon = {Color3.fromRGB(255, 184, 125), "sfx_cannon_reload"},
 				melee = {Color3.fromRGB(255, 218, 143), "sfx_horn"},
 				pump = {Color3.fromRGB(151, 205, 255), "sfx_metal_clash"},
+				repair = {Color3.fromRGB(242, 190, 118), "sfx_workshop_chop"},
+				medic = {Color3.fromRGB(150, 230, 176), "sfx_bell"},
+				morale = {Color3.fromRGB(225, 208, 255), "sfx_bell"},
+				supplies = {Color3.fromRGB(238, 218, 139), "sfx_cargo_drop"},
 			}
 			local style = cues[dutyField]
 			if style then adviceLine.TextColor3 = style[1]; cue = style[2] end
@@ -1589,7 +1603,11 @@ function NavalBattle.play(opts)
 				adviceShown.pulse:Play()
 			end
 			-- 기존 서버의 보정 비율만 표시한다. 새로운 확률/추가 피해/회복 없음.
-			text = string.format("%s · %s %.1f%%", support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
+			if receipt then
+				text = string.format("%s · %s +%d", text, support.name, receipt.amount)
+			else
+				text = string.format("%s · %s · %s %.1f%%", text, support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
+			end
 		end
 		adviceLine.Text = string.format("%s%s: %s", if portrait.Visible then "　　　" else "", if support then support.companionName else opts.advisorName or "동료", text)
 		adviceLine.BackgroundTransparency = 0.35
@@ -1877,6 +1895,22 @@ function NavalBattle.play(opts)
 			if not ok then warn("[MareEssentia] 해전 연결 정리 오류", err) end
 		end
 		table.clear(conns)
+		-- 정산 연출 실패와 무관하게 아래의 장면 정리는 반드시 수행한다.
+		local settledOk, settledErr = pcall(function()
+			if opts.onSettle and not opts.cardOnly then
+				local receipts = opts.onSettle()
+				if type(receipts) == "table" then
+					local lines = { repair = "선체를 고쳤소!", medic = "부상자를 치료했어요!", morale = "용기를 잃지 마세요!", supplies = "비상 보급품을 나눴소!" }
+					for _, receipt in receipts do
+						if gui.Parent and lines[receipt.field] and type(receipt.amount) == "number" and receipt.amount > 0 then
+							navalSay("settled_" .. receipt.field, lines[receipt.field], os.clock(), receipt.field, receipt)
+							task.wait(2.2)
+						end
+					end
+				end
+			end
+		end)
+		if not settledOk then warn("[MareEssentia] 해전 동료 정산 연출 오류", settledErr) end
 		gui:Destroy()
 		folder:Destroy()
 		if opts.onDone then
@@ -6560,7 +6594,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			return
 		end
 		if toPlayer then
-			navalSay("duty_pump", "피해 분석 · 패시브 지원", os.clock(), "pump")
+			navalSay("duty_pump", "충격을 분산시키겠소!", os.clock(), "pump")
 			amount = amount * (1 - math.clamp(opts.sim.me.pumpReduction or 0, 0, 0.8))
 			rt.meHull = math.max(0, rt.meHull - amount)
 			rt.meCrew = math.max(1, rt.meCrew - amount * 0.06)
@@ -6596,7 +6630,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 	end
 	local function rtBoard()
-		navalSay("duty_melee", "전술 지휘 · 패시브 지원", os.clock(), "melee")
+		navalSay("duty_melee", "대열을 유지하고 돌격!", os.clock(), "melee")
 		local fa = table.clone(opts.sim.me)
 		fa.hull, fa.crew = math.max(1, rt.meHull), math.max(1, math.floor(rt.meCrew))
 		local fb = table.clone(opts.sim.foe)
@@ -6650,7 +6684,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			if phase == "duel" and not opts.cardOnly and not finished then
 				local dist = (foe.pos - me.pos).Magnitude
 				if RT and (stickThrottle or throttle) > 0 then
-					navalSay("duty_helm", "항로 조율 · 패시브 지원", now, "speed")
+					navalSay("duty_helm", "바람을 타고 돌파하겠소!", now, "speed")
 				end
 				if meHp < 0.35 then
 					navalSay("hull", "선체가 위험해요! 회피 기동으로 빠지거나 적선과 거리를 벌려요.", now)
@@ -6844,7 +6878,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									shoot(me.pos, lead, function()
 										shake = 1.2
 										rt.hits += 1
-										navalSay("duty_gunner", "정밀 포격 · 패시브 지원", os.clock(), "cannon")
+										navalSay("duty_gunner", "조준 완료, 명중이다!", os.clock(), "cannon")
 										rtDamage(false, base * acc)
 									end, cannon, function()
 										return not rt.ended and os.clock() >= (foe.bossDiveUntil or 0) and os.clock() >= (foe.bossPhaseUntil or 0) and (foe.pos - lead).Magnitude < 26
