@@ -1075,7 +1075,27 @@ print('MARE_ALTERNATE_RETRY_FIXTURES=4')
   assert.match(uploader,/PARTIAL_SOURCE_OBSERVATION_RETRY_REQUIRED/);
   assert.match(uploader,/FREE_QUOTA_LIMIT/);
   assert.match(source,/SOURCE_GEOMETRY_REPAIR_REQUIRED/);
-  assert.match(source,/\(retry, 1\), \(quality, 1\), \(preferred, 1\), \(fresh, 3\)/);
+  assert.match(source,/\(quality, 1\), \(retry, 1\), \(preferred, 1\), \(fresh, 3\)/);
+  assert.match(uploader,/FREE_VISION_QUOTA_RETRY_REQUIRED/);
+  assert.match(uploader,/quotaBlocked=!localConfigured&&statuses\.includes\(429\)/);
+  const priorityFixture=String.raw`
+import pathlib
+from textwrap import dedent
+s=pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf8')
+start=s.index('    quality.sort(key=lambda row:')
+end=s.index('    selected = []',start)
+code=compile(dedent(s[start:end]),'quality-priority','exec')
+base={'name':'unfinished','modelMembers':[{'sha256':'same'}]}
+ready={'name':'ready','modelMembers':[{'sha256':'same'}],
+       'lastQualityCandidate':{'state':'QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON','sourceMemberSha256':'same','sha256':'derived'},
+       'lastQualityComparison':{'state':'QUALITY_COMPARISON_RETRY_REQUIRED','sourceMemberSha256':'same','candidateSha256':'derived'}}
+stale=dict(ready,name='stale',lastQualityComparison=dict(ready['lastQualityComparison'],candidateSha256='other'))
+quality=[base,stale,ready]
+exec(code,{'quality':quality})
+assert [row['name'] for row in quality]==['ready','unfinished','stale']
+print('MARE_QUALITY_RETRY_PRIORITY=PASS')
+`;
+  assert.match(execFileSync('python3',['-c',priorityFixture],{encoding:'utf8',timeout:15000}),/MARE_QUALITY_RETRY_PRIORITY=PASS/);
   assert.match(mesh,/CATMULL_CLARK_BUDGETED_ONE_LEVEL/);
   assert.match(mesh,/CATMULL_CLARK_BUDGETED_TWO_LEVELS/);
   const surfaceBudgetFixture=String.raw`

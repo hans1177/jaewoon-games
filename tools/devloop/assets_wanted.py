@@ -1693,8 +1693,16 @@ def render_animal_review_candidates(report, out):
                and row["sourceVisualObservation"].get("contentSafe") is True
                and row["sourceVisualObservation"].get("speciesMatch") is True
                and row["sourceVisualObservation"].get("uncertain") is False]
+    # 실제 GLB 재제작에 성공했지만 무료 검수 한도 등으로 비교가 중단된 원본을 먼저 마무리한다.
+    # 과거 성공은 우선순위에만 사용하고 현재 GLB/이미지/권리 검사를 다시 실행한다.
+    quality.sort(key=lambda row: (
+        not (row.get("lastQualityCandidate", {}).get("state") == "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON"
+             and row["lastQualityCandidate"].get("sourceMemberSha256") == row["modelMembers"][0]["sha256"]
+             and row.get("lastQualityComparison", {}).get("state") == "QUALITY_COMPARISON_RETRY_REQUIRED"
+             and row["lastQualityComparison"].get("sourceMemberSha256") == row["modelMembers"][0]["sha256"]
+             and row["lastQualityComparison"].get("candidateSha256") == row["lastQualityCandidate"].get("sha256"))))
     selected = []
-    for pool, limit in ((retry, 1), (quality, 1), (preferred, 1), (fresh, 3), (retry, 3), (ordered, 3)):
+    for pool, limit in ((quality, 1), (retry, 1), (preferred, 1), (fresh, 3), (retry, 3), (ordered, 3)):
         for row in pool:
             if len(selected) >= 3 or limit <= 0:
                 break
