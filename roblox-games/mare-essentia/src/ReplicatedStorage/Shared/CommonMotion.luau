@@ -132,18 +132,15 @@ local function clamp(value, a, b)
 	return math.max(a, math.min(b, tonumber(value) or 0))
 end
 
-local function poseTree(node, transforms, root, easing)
+local function poseTree(node, transforms, easing)
 	local pose = Instance.new("Pose")
 	pose.Name = node.name
 	pose.Weight = node.name == "HumanoidRootPart" and 0 or 1
 	pose.CFrame = transforms[node.name] or CFrame.new()
 	pose.EasingStyle = easing or Enum.PoseEasingStyle.Linear
 	pose.EasingDirection = Enum.PoseEasingDirection.InOut
-	if root then
-		root:AddPose(pose)
-	end
 	for _, child in ipairs(node.children or {}) do
-		poseTree(child, transforms, pose, easing)
+		pose:AddSubPose(poseTree(child, transforms, easing))
 	end
 	return pose
 end
@@ -152,7 +149,7 @@ local function addFrame(sequence, time, transforms, name, easing)
 	local keyframe = Instance.new("Keyframe")
 	keyframe.Name = name or string.format("K_%03d", math.floor(time * 1000 + 0.5))
 	keyframe.Time = time
-	poseTree(HIERARCHY, transforms, keyframe, easing)
+	keyframe:AddPose(poseTree(HIERARCHY, transforms, easing))
 	sequence:AddKeyframe(keyframe)
 	return keyframe
 end
