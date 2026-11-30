@@ -95,11 +95,11 @@ export const KINDS = {
 const STEP_CATEGORY = [
   [/^(MOTION|R15|ANIM|GAIT|POSE)_/, 'animation', 'error'],
   [/^NPC_/, 'npc', 'error'],
-  [/^(UI|CLICK|BUTTON|MENU|HUD)_/, 'ui', 'ui'],
+  [/^(UI|CLICK|BUTTON|MENU|HUD|QA_NAV|FIELD_ENTRY)_/, 'ui', 'ui'],
   [/^(ASSET|MEDIA|IMAGE|SOUND|MODEL)_/, 'asset', 'asset_link'],
   [/^(STUDIO|MCP|ROBLOX_STUDIO)_/, 'runtime', 'infra']
 ];
-export function studioStepFailure(errorText, root = process.cwd(), script = M + 'mare-qa-click.json') {
+export function studioStepFailure(errorText, root = process.cwd(), script = M + 'mare-qa-click.json', sourceVerified = false) {
   const m = String(errorText || '').match(/^step(\d+):.*AssistantCommand:\d+:\s*([A-Z][A-Z0-9_]{3,80})(?::([^\s]{0,60}))?/);
   if (!m) return null;
   const step = Number(m[1]), marker = m[2];
@@ -118,6 +118,59 @@ export function studioStepFailure(errorText, root = process.cwd(), script = M + 
   for (let i = at; i >= 0 && !call; i--) {
     const calls = [...lines[i].matchAll(/\b([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*\(/g)].filter(c => modules[c[1]]);
     if (calls.length) call = calls[calls.length - 1];
+  }
+  if (!call && sourceVerified && kind === 'ui') {
+    // 실제 UI 단언의 인스턴스명·속성·버튼 문구가 같은 책임 파일에서 생성되는 경우만 연결한다.
+    // 흔한 GUI 이름 하나나 가장 가까운 문자열만으로 수리 파일을 추정하지 않는다.
+    const section = lines.slice(0, at + 1).join('\n');
+    const attrs = [...new Set([...section.matchAll(/:GetAttribute\(\s*["']([A-Za-z_]\w*)["']\s*\)/g)].map(m=>m[1]))];
+    const names = [...new Set([...section.matchAll(/:(?:FindFirstChild|WaitForChild)\(\s*["']([A-Za-z_]\w*)["']/g)].map(m=>m[1]))];
+    const labels = [...new Set([...section.matchAll(/\.Text\s*==\s*["']([^"'\r\n]+)["']/g)].map(m=>m[1]))];
+    const candidates = [];
+    const scope = path.join(root, 'roblox-games', script.split('/')[1], 'src');
+    const escape = value=>value.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g,'\\  if (!call) return out;
+  const mod = modules[call[1]], fn = call[2];');
+    const visit = dir => {
+      for (const e of fs.readdirSync(dir, {withFileTypes:true})) {
+        const f = path.join(dir,e.name);
+        if (e.isDirectory()) { visit(f); continue; }
+        if (!e.isFile() || !e.name.endsWith('.luau')) continue;
+        const src = fs.readFileSync(f,'utf8').split('\n');
+        const hits = [];
+        for (const attr of attrs) {
+          const re = new RegExp(':SetAttribute\\(\\s*["\\x27]'+escape(attr)+'["\\x27]');
+          const n = src.findIndex(l=>re.test(l) && !l.trimStart().startsWith('--'));
+          if (n >= 0) hits.push({key:'attr:'+attr,line:n+1});
+        }
+        for (const name of names) {
+          const re = new RegExp('\\.Name\\s*=\\s*["\\x27]'+escape(name)+'["\\x27]');
+          const prefix = name.match(/^([A-Za-z][A-Za-z0-9]*_)[a-z][a-z0-9_]*$/)?.[1];
+          const dynamic = prefix && new RegExp('\\.Name\\s*=\\s*["\\x27]'+escape(prefix)+'["\\x27]\\s*\\.\\.');
+          const n = src.findIndex(l=>(re.test(l) || (dynamic && dynamic.test(l))) && !l.trimStart().startsWith('--'));
+          if (n >= 0) hits.push({key:'name:'+(dynamic?prefix:name),line:n+1});
+        }
+        for (const label of labels) {
+          const re = new RegExp('\\b(?:text|Text)\\s*=.*["\\x27]'+escape(label)+'["\\x27]');
+          const n = src.findIndex(l=>re.test(l) && !l.trimStart().startsWith('--'));
+          if (n >= 0) hits.push({key:'label:'+label,line:n+1});
+        }
+        const unique = [...new Map(hits.map(h=>[h.key,h])).values()];
+        if (unique.length >= 2 && unique.some(h=>h.key.startsWith('attr:')) &&
+            unique.some(h=>!h.key.startsWith('attr:'))) {
+          const nearest = unique.find(h=>h.key.startsWith('label:')) || unique.find(h=>h.key.startsWith('name:'));
+          candidates.push({file:f,line:nearest.line,anchors:unique.map(h=>h.key)});
+        }
+      }
+    };
+    try { visit(scope); } catch { return out; }
+    if (candidates.length === 1) {
+      const hit = candidates[0];
+      out.sourceFile = path.relative(root,hit.file).replace(/\\/g,'/');
+      out.sourceLine = hit.line;
+      out.sourceFunction = 'UI creation';
+      out.sourceAnchors = hit.anchors;
+    }
+    return out;
   }
   if (!call) return out;
   const mod = modules[call[1]], fn = call[2];
@@ -157,7 +210,7 @@ export function parseReport(report, root = process.cwd()) {
   const validScript = Object.values(GAMES).some(game => Object.values(game.scripts).includes(script)) ||
     /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(script);
   let exactScript = false;
-  if (evidence && validScript && /^[a-f0-9]{64}$/.test(String(evidence.scriptSha256 || ''))) {
+  if (evidence && evidence.sourceTreeMatch !== false && validScript && /^[a-f0-9]{64}$/.test(String(evidence.scriptSha256 || ''))) {
     try {
       const raw = fs.readFileSync(path.join(root, script));
       exactScript = createHash('sha256').update(raw).digest('hex') === evidence.scriptSha256;
@@ -166,10 +219,13 @@ export function parseReport(report, root = process.cwd()) {
   // 원본 검사 해시가 같을 때만 책임 파일을 찾는다. 첫 실패가 다른 실패를 가리지 않는다.
   const seenFailures = new Set();
   s.stepFailures = [];
+  s.exactScript = exactScript;
   for (const error of (Array.isArray(report.errors) ? report.errors : [])) {
-    const sf = evidence ? (exactScript ? studioStepFailure(error, root, script) : null) : studioStepFailure(error, root);
-    if (!sf || seenFailures.has(sf.marker + ':' + sf.sourceFile)) continue;
-    seenFailures.add(sf.marker + ':' + sf.sourceFile);
+    const sf = evidence ? (exactScript ? studioStepFailure(error, root, script, evidence.sourceTreeMatch === true) : null) : studioStepFailure(error, root);
+    if (!sf) continue;
+    const key = sf.step + ':' + sf.marker + ':' + sf.sourceFile;
+    if (seenFailures.has(key)) continue;
+    seenFailures.add(key);
     if (exactScript && /^[1-9]\d{4,14}$/.test(String(evidence.runId || '')))
       sf.retestScript = {path:script,sha256:evidence.scriptSha256,runId:String(evidence.runId)};
     s.stepFailures.push(sf);
@@ -247,16 +303,19 @@ export function findingsFrom(game, s) {
   // [단계 단언 중단] 단언 실패로 멈춘 회차는 Studio 연결 불가가 아니라 책임 함수 작업이다.
   const failures = s.stepFailures || (s.stepFailure ? [s.stepFailure] : []);
   const repairable = failures.filter(sf => sf.sourceFile && (sf.kind === 'error' || sf.kind === 'ui'));
-  if (!repairable.length && (s.aborted || (!s.ok && s.captured === 0 && s.studioErrors.length)))
+  if (!failures.length && (s.aborted || (!s.ok && s.captured === 0 && s.studioErrors.length)))
     f.push({ id: 'studio-unreachable', kind: 'infra', task: 'health', text: 'Studio 점검이 중간에 멈춤: ' + (s.studioErrors[0] || '원인 불명') });
   if (s.err > 0) f.push({ id: 'console-errors', kind: 'error', task: 'health', text: '콘솔 오류 '+s.err+'건. 첫 오류: '+s.errFirst });
   for (const sf of repairable) {
-    f.push({ id: 'studio-step-' + sf.marker.toLowerCase().replace(/_/g, '-'), kind: sf.kind, task: 'health',
+    const exactId = sf.retestScript ? '-' + createHash('sha256').update(sf.retestScript.path).digest('hex').slice(0,12) + '-' + sf.step : '';
+    f.push({ id: 'studio-step-' + sf.marker.toLowerCase().replace(/_/g, '-') + exactId, kind: sf.kind, task: 'health',
+      qaStep: sf.step, qaMarker: sf.marker,
       sourceFile: sf.sourceFile, sourceLine: sf.sourceLine, category: sf.category, retestScript:sf.retestScript || null,
       directiveRequirements:sf.directiveRequirements || [],
       text: 'Studio 검사 '+sf.step+'단계 실패 '+sf.marker+(sf.value?':'+sf.value:'')+' ('+sf.category+'). '+
         '검사 단언: '+sf.qaAssert+'. 단언 직전 호출한 게임 함수: '+sf.sourceFunction+' ('+sf.sourceFile+':'+sf.sourceLine+'). '+
         (sf.directiveRequirements || []).map(row=>'정본 지시서: '+row.document+' / '+row.requirement+'. ').join('') +
+        (sf.sourceAnchors?.length ? '실제 UI 생성 근거: '+sf.sourceAnchors.join(', ')+'. ' : '') +
         '게임 함수의 실제 동작이 틀린 경우에만 고친다. 검사 측정 시점·위상 문제로 보이면 수정하지 않는다(cannot fix).' });
   }
   // 책임 코드 미확인, 자산, 실행 오류는 코드 자동수리 대상이 아니다.
@@ -399,7 +458,13 @@ export function learn({ ledger, reports, signals, now = Date.now() }) {
     // [성공 학습] 실패·중단·사진 없는 결과는 이전 오류를 해결한 근거가 아니다.
     const report = reports[game] || {};
     const summary = report.summary || {};
-    const complete = s.ok && !s.aborted && s.captured > 0
+    const exactRun = s.exactScript && evidence?.sourceTreeMatch === true && evidence.result === 'PASS' &&
+      /^[1-9]\d{4,14}$/.test(String(evidence.runId || '')) && Array.isArray(evidence.steps) &&
+      Number.isInteger(summary.plannedSteps) && summary.plannedSteps > 0 && summary.completedSteps === summary.plannedSteps &&
+      evidence.steps.length === summary.plannedSteps && evidence.steps.every((row,i)=>row.step===i && ['PASS','SKIPPED'].includes(row.status)) &&
+      Number.isInteger(summary.plannedFrames) && summary.plannedFrames > 0 && s.captured >= summary.plannedFrames &&
+      report.consoleCapture?.captured === true && Array.isArray(report.consoleCapture.errors) && report.consoleCapture.errors.length === 0;
+    const complete = (s.ok || exactRun) && evidence?.sourceTreeMatch !== false && !s.aborted && s.captured > 0
       && (!report.autopilotEvidence || report.autopilotEvidence.result === 'PASS')
       && !(Array.isArray(report.errors) && report.errors.length)
       && !(Number(summary.plannedSteps || 0) > Number(summary.completedSteps || 0))
@@ -424,7 +489,12 @@ export function learn({ ledger, reports, signals, now = Date.now() }) {
         const directiveVerified = o.directiveMarker && o.directiveDocument && (s.directiveChecks || []).some(row =>
           row.marker === o.directiveMarker && row.document === o.directiveDocument && row.status === 'CHECK_OBSERVED' &&
           row.retestScript.path === o.retestScript?.path && row.retestScript.sha256 === o.retestScript?.sha256);
-        if (verified || directiveVerified) o.resolvedAt = now;
+        const stepVerified = exactRun && Number.isInteger(o.qaStep) && o.qaStep >= 0 && o.qaMarker &&
+          o.retestScript?.path === script && o.retestScript?.sha256 === evidence.scriptSha256 &&
+          Number(evidence.runId) > Number(o.retestScript.runId) &&
+          evidence.steps[o.qaStep]?.status === 'PASS' && evidence.steps[o.qaStep]?.type === 'luau' &&
+          (report.log || []).some(row=>row.step === o.qaStep && typeof row.out === 'string' && row.out.trim() && row.at !== 'OPTIONAL_SKIPPED');
+        if (verified || directiveVerified || stepVerified) o.resolvedAt = now;
       }
     }
     if (pending) {
