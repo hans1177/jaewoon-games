@@ -82,7 +82,9 @@ jobs:
             if (([IO.DriveInfo]::new('C:\')).AvailableFreeSpace -lt 1GB) { throw 'STUDIO_MOTION_MYBOX_CACHE_SPACE_LOW' }
             Write-Host 'STUDIO_CHECKOUT_SCOPE=COMMON_MOTION_MINIMAL'
           } else {
-            $paths = @('/*','!/*/','/.github/','/assets/','/company-learning/','/qa/','/tools/','/roblox-games/mare-essentia/','!/assets/external/simple-rpg/**/*.zip','!/assets/external/simple-rpg/**/*.7z')
+            # 실기에는 사용하지 않는 다른 게임 원본 및 교체 검수 대기 그림만 로컬 수신에서 제외한다.
+            # Git 원본, 승인 게임 자산, 공용 모션·네이티브 모델, 원본 목록과 라이선스는 그대로 보존한다.
+            $paths = @('/*','!/*/','/.github/','/assets/','/company-learning/','/qa/','/tools/','/roblox-games/mare-essentia/','!/assets/external/simple-rpg/**/*.zip','!/assets/external/simple-rpg/**/*.7z','!/assets/external/simple-rpg/','!/assets/roblox/actors/sources/','!/assets/roblox/world-ghosts/','!/assets/roblox/midnight-manor/','!/roblox-games/mare-essentia/assets/inbox-hold/')
             Write-Host 'STUDIO_CHECKOUT_SCOPE=EXISTING_GAME'
           }
           (@('paths<<STUDIO_SPARSE_END') + $paths + @('STUDIO_SPARSE_END')) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
@@ -91,12 +93,12 @@ jobs:
           $temp = [IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\')
           $expectedTemp = Join-Path $work '_temp'
           if (-not [string]::Equals($temp, $expectedTemp, [StringComparison]::OrdinalIgnoreCase)) {
-            Write-Warning 'RUNNER_DISK_CLEAN_SKIP=UNEXPECTED_TEMP_PATH'
-            return
+            Write-Host 'STUDIO_QA_FAILURE_SIGNATURE=STUDIO_RUNNER_TEMP_PATH_UNVERIFIED'
+            throw 'RUNNER_DISK_CLEAN_SKIP=UNEXPECTED_TEMP_PATH'
           }
           if (-not (Test-Path -LiteralPath $temp -PathType Container)) {
-            Write-Warning 'RUNNER_DISK_CLEAN_SKIP=TEMP_MISSING'
-            return
+            Write-Host 'STUDIO_QA_FAILURE_SIGNATURE=STUDIO_RUNNER_TEMP_MISSING'
+            throw 'RUNNER_DISK_CLEAN_SKIP=TEMP_MISSING'
           }
           $volume = [IO.DriveInfo]::new('E:\')
           $before = $volume.AvailableFreeSpace
@@ -221,7 +223,7 @@ jobs:
           fetch-tags: false
           # [E: 재발 방지] 촬영에 사용하지 않는 공용 외부 원본 압축 파일만 부분 체크아웃에서 제외한다.
           # filter를 별도 지정하지 않아 actions/checkout의 blob:none 부분 수신을 유지한다.
-          # [필수 보존] 루트 파일, 공용 모듈/라이선스, QA, 중앙정책, 게임 전체 원본 에셋을 유지한다.
+          # [필수 보존] 루트 파일, 공용 모듈/라이선스, QA, 중앙정책, 게임 승인·사용 자산을 유지한다.
           # 제외된 압축 파일의 Git 원본과 기존 자산 등록/배포 작업은 변경하지 않는다.
           sparse-checkout-cone-mode: false
           sparse-checkout: ${{ steps.studio_disk.outputs.paths }}
