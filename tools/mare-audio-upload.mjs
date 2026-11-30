@@ -340,13 +340,14 @@ for(const t of meta.tracks){
     }
     // [실제 게임 사용 권한] 무조건 granted=true였던 과거 영수증은 어느 Universe였는지 알 수 없다.
     // 현재 대상이 명시된 영수증만 신뢰한다. 이미 권한이 있으면 Roblox의 AlreadyHasAccess도 성공으로 확인한다.
-    if(rec.grantedUniverseId!==universeId){
+    if(rec.granted!==true||rec.grantedUniverseId!==universeId){
       const grant=await request('https://apis.roblox.com/asset-permissions-api/v1/assets/permissions',{
         method:'PATCH',headers:{'x-api-key':key,'content-type':'application/json'},
         body:JSON.stringify({subjectType:'Universe',subjectId:universeId,action:'Use',
           requests:[{assetId:Number(rec.assetId),grantToDependencies:true}]}),
       });
-      const ok=Array.isArray(grant.successAssetIds)&&grant.successAssetIds.some(id=>String(id)===String(rec.assetId));
+      const ok=Array.isArray(grant.successAssetIds)&&grant.successAssetIds.some(id=>String(id)===String(rec.assetId))
+        &&(!Array.isArray(grant.errors)||grant.errors.length===0);
       const already=Array.isArray(grant.errors)&&grant.errors.length===1
         &&String(grant.errors[0].assetId)===String(rec.assetId)&&grant.errors[0].code==='AlreadyHasAccess';
       if(!ok&&!already)throw Error('AUDIO_LIVE_UNIVERSE_GRANT_UNVERIFIED:'+t.name+':'+JSON.stringify(grant.errors||[]).slice(0,160));
@@ -359,10 +360,17 @@ for(const t of meta.tracks){
     receipts[t.name]=rec;save();
   }catch(e){
     failures++;
-    console.log('AUDIO_FAILED '+t.name+' '+String(e.message||e).slice(0,200));
+    const reason=String(e.message||e);
+    console.log('AUDIO_FAILED '+t.name+' '+reason.slice(0,200));
+    // 무료 한도/계정 제한이면 다음 곡의 신규 발급도 중지한다. 유료 결제나 다른 계정으로 우회하지 않는다.
+    if(/ROBLOX_HTTP_(?:429|402|403):|quota|upload limit|payment required|moderated/i.test(reason)){
+      console.log('AUDIO_REGISTRATION_DEFERRED_FREE_LIMIT_OR_PERMISSION');
+      break;
+    }
   }
 }
-const lines=meta.tracks.filter(t=>receipts[t.name]?.granted&&receipts[t.name]?.grantedUniverseId===universeId)
+const lines=meta.tracks.filter(t=>receipts[t.name]?.granted===true&&receipts[t.name]?.grantedUniverseId===universeId
+  &&/^[1-9]\d*$/.test(String(receipts[t.name]?.assetId||'')))
   .map(t=>' '+t.name+'="rbxassetid://'+receipts[t.name].assetId+'",');
 fs.writeFileSync(idsPath,
   '-- 업로드 워크플로(mare-audio-upload)가 기록한 음악·효과음 ID. 등록과 권한 승인이 끝난 것만 들어간다. 없으면 소리 없이 지나간다.\nreturn {\n'+lines.join('\n')+'\n}\n');
