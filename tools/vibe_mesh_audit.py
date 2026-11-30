@@ -16,7 +16,78 @@ args = ap.parse_args(argv)
 if args.source_preview_dir:
     print("MARE_SOURCE_PREVIEW_STAGE IMPORT", flush=True)
 
-if args.input.lower().endswith(('.glb', '.gltf')):
+held_clothing_evidence = None
+if args.input.lower().endswith('.obj'):
+    # [주민 보관 원본] 외부 파일 참조를 허용하지 않고, 정확한 보관 메시·색상만 시각 검수.
+    # 원본 등록/가공 승인이 아니며 기존 후보 내보내기 경로를 열지 않는다.
+    from pathlib import Path
+    source = Path(args.input)
+    if (not args.source_preview_dir or args.candidate_output or args.animal_quality_candidate
+            or source.is_symlink() or not source.is_file()
+            or source.parent.name != 'People' or source.parent.parent.name != 'inbox-hold'):
+        raise ValueError('HELD_CLOTHING_PREVIEW_ONLY')
+    source = source.resolve()
+    proof_path = Path(str(source) + '.license.json')
+    if proof_path.is_symlink() or not proof_path.is_file() or proof_path.stat().st_size > 100000:
+        raise ValueError('HELD_CLOTHING_PROOF_REQUIRED')
+    proof = json.loads(proof_path.read_text(encoding='utf8'))
+    if (proof.get('license') != 'CC0-1.0' or not proof.get('author') or not proof.get('officialLicenseCatalog')
+            or proof.get('sourceAcquisition') != 'HELD_ONLY_REVIEW_REQUIRED'
+            or proof.get('registrationStatus') != 'NOT_REGISTERED'):
+        raise ValueError('HELD_CLOTHING_PROOF_REQUIRED')
+    def held_bytes(name, sha, limit):
+        if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9_.-]+', name):
+            raise ValueError('HELD_CLOTHING_LOCAL_PATH_REQUIRED')
+        local = source.parent / name
+        if (local.is_symlink() or not local.is_file() or local.resolve().parent != source.parent
+                or not 0 < local.stat().st_size <= limit):
+            raise ValueError('HELD_CLOTHING_LOCAL_PATH_REQUIRED')
+        raw = local.read_bytes()
+        blob = hashlib.sha1(('blob %d\\0' % len(raw)).encode() + raw).hexdigest()
+        if blob != sha:
+            raise ValueError('HELD_CLOTHING_HASH_MISMATCH')
+        return local, raw
+    members = proof.get('files', [])
+    obj_proof = next((row for row in members if row.get('file') == source.name), {})
+    _, raw = held_bytes(source.name, obj_proof.get('sourceGitBlobSha1'), 5_000_000)
+    # OBJ 의 외부 MTL·명령·파일 포함 기능을 쓰지 않는 실제 보관 원본만 허용.
+    for line in raw.decode('utf8').splitlines():
+        tokens = line.split()
+        if tokens and not tokens[0].startswith('#') and tokens[0] not in ('o', 'g', 'v', 'vt', 'vn', 's', 'f'):
+            raise ValueError('HELD_CLOTHING_EXTERNAL_OBJ_DIRECTIVE')
+    fit_name = source.stem + '.mhclo'
+    fit_proof = next((row for row in members if row.get('file') == fit_name), {})
+    _, fit = held_bytes(fit_name, fit_proof.get('sourceGitBlobSha1'), 5_000_000)
+    color = proof.get('colorImageCandidate', {})
+    texture, pixels = held_bytes(color.get('file'), color.get('sourceGitBlobSha1'), 5_000_000)
+    if texture.suffix.lower() != '.jpg' or not pixels.startswith(b'\\xff\\xd8\\xff') or not pixels.endswith(b'\\xff\\xd9'):
+        raise ValueError('HELD_CLOTHING_INVALID_COLOR_IMAGE')
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.wm.obj_import(filepath=str(source), forward_axis='NEGATIVE_Z', up_axis='Y')
+    image = bpy.data.images.load(str(texture), check_existing=False)
+    if not image.has_data or min(image.size) <= 0:
+        raise ValueError('HELD_CLOTHING_INVALID_COLOR_IMAGE')
+    material = bpy.data.materials.new('HeldClothingColorReview')
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    tex = nodes.new('ShaderNodeTexImage')
+    tex.image = image
+    material.node_tree.links.new(tex.outputs['Color'], nodes.get('Principled BSDF').inputs['Base Color'])
+    nodes.active = tex
+    for obj in bpy.context.scene.objects:
+        if obj.type == 'MESH':
+            if not obj.data.uv_layers:
+                raise ValueError('HELD_CLOTHING_UV_REQUIRED')
+            obj.data.materials.clear()
+            obj.data.materials.append(material)
+            for poly in obj.data.polygons:
+                poly.material_index = 0
+    held_clothing_evidence = {'fitSha256': hashlib.sha256(fit).hexdigest(),
+                              'colorSha256': hashlib.sha256(pixels).hexdigest(),
+                              'colorSize': list(image.size), 'originalMaterialAcquired': False,
+                              'r15FitVerified': False, 'nativeRuntimeVerified': False,
+                              'registrationApproved': False}
+elif args.input.lower().endswith(('.glb', '.gltf')):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=args.input)
 else:
@@ -392,6 +463,8 @@ if args.source_preview_dir:
                                'ignoredReferenceImages': ignored_reference_images,
                                'restoredTextureReferences': restored_texture_references,
                                'visualQualityApproved': False, 'registrationApproved': False}
+    if held_clothing_evidence is not None:
+        result['sourcePreview']['heldClothing'] = held_clothing_evidence
 
 # [동물 품질 수리] 원본 렌더 완료 후 별도 후보만 제작한다. 기존 범용 후보 차단은 유지한다.
 if args.animal_quality_candidate:
