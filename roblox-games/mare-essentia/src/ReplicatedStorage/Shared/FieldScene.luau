@@ -7232,11 +7232,96 @@ function FieldScene.start(opts)
 	slash.LightEmission = 1
 	slash.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 210, 255))
 	slash.Parent = fxPart
+	-- [환경 기믹 전용 연출] 기존 발사대와 내장 텍스처를 재사용한다.
+	-- 타격 불꽃과 달리 지면 먼지·분출·포연을 물리 방향과 수명으로 구별한다.
+	do
+		local profiles = {
+			rockDust = { Color3.fromRGB(151, 127, 96), Color3.fromRGB(89, 79, 69), 1.7, 5.2, 1.25, 5, 12, 4, 0, 75 },
+			rockImpact = { Color3.fromRGB(185, 164, 130), Color3.fromRGB(91, 81, 67), 1.5, 6.2, 1.4, 12, 24, -7, 0, 76 },
+			barrelFuse = { Color3.fromRGB(110, 104, 97), Color3.fromRGB(59, 55, 52), 0.35, 1.6, 1.1, 2, 5, 4, 0, 24 },
+			barrelBlast = { Color3.fromRGB(92, 74, 60), Color3.fromRGB(40, 37, 36), 2.8, 10, 2.4, 9, 23, 9, 0, 68 },
+			envLava = { Color3.fromRGB(255, 149, 38), Color3.fromRGB(89, 39, 22), 1.2, 4.5, 1.35, 22, 38, -28, 0.65, 22 },
+			envIce = { Color3.fromRGB(232, 248, 255), Color3.fromRGB(137, 189, 214), 1.0, 4.2, 1.45, 10, 24, -10, 0.12, 65 },
+			envWater = { Color3.fromRGB(220, 247, 255), Color3.fromRGB(107, 177, 198), 1.0, 3.5, 1.1, 18, 31, -45, 0.08, 45 },
+			envMud = { Color3.fromRGB(103, 86, 59), Color3.fromRGB(71, 65, 45), 0.9, 3.2, 1.4, 9, 19, -25, 0, 65 },
+			envVines = { Color3.fromRGB(132, 156, 74), Color3.fromRGB(57, 83, 40), 0.7, 2.7, 1.35, 8, 17, -12, 0, 55 },
+			envSand = { Color3.fromRGB(224, 186, 119), Color3.fromRGB(156, 118, 70), 2.1, 6.8, 2, 16, 29, 2, 0, 80 },
+			envDebris = { Color3.fromRGB(180, 162, 134), Color3.fromRGB(100, 90, 78), 1.4, 5.5, 1.5, 12, 23, -20, 0, 72 },
+		}
+		for name, v in profiles do
+			local cloud = Instance.new("ParticleEmitter")
+			cloud.Name = name .. "Cloud"
+			cloud.Texture = "rbxasset://textures/particles/smoke_main.dds"
+			cloud.Rate = 0
+			cloud.Lifetime = NumberRange.new(v[5] * 0.65, v[5])
+			cloud.Speed = NumberRange.new(v[6], v[7])
+			cloud.Acceleration = Vector3.new(if name == "envSand" then 15 else 0, v[8], 0)
+			cloud.Drag = if name == "envWater" then 0.8 else 3
+			cloud.EmissionDirection = Enum.NormalId.Top
+			cloud.SpreadAngle = Vector2.new(v[10], v[10])
+			cloud.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, v[3] * 0.6),
+				NumberSequenceKeypoint.new(0.24, v[3]), NumberSequenceKeypoint.new(1, v[4]) })
+			cloud.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.18),
+				NumberSequenceKeypoint.new(0.45, 0.36), NumberSequenceKeypoint.new(1, 1) })
+			cloud.Color = ColorSequence.new(v[1], v[2])
+			cloud.LightEmission = v[9]
+			cloud.LightInfluence = 0.7
+			cloud.Rotation = NumberRange.new(0, 360)
+			cloud.RotSpeed = NumberRange.new(-70, 70)
+			cloud.LockedToPart = false
+			cloud.Parent = fxPart
+			-- 분출과 파열에는 별도 작은 고속 입자를 겹쳐 깊이와 방향을 읽게 한다.
+			local debris = Instance.new("ParticleEmitter")
+			debris.Name = name .. "Debris"
+			local hot = name == "barrelBlast" or name == "barrelFuse" or name == "envLava"
+			debris.Texture = if hot then "rbxasset://textures/particles/sparkles_main.dds" else cloud.Texture
+			debris.Rate = 0
+			debris.Lifetime = NumberRange.new(0.28, if name == "barrelBlast" then 1.05 else 0.75)
+			debris.Speed = NumberRange.new(v[6] * 1.4, v[7] * 1.65)
+			debris.EmissionDirection = Enum.NormalId.Top
+			debris.SpreadAngle = Vector2.new(v[10], v[10])
+			debris.Acceleration = Vector3.new(0, -55, 0)
+			debris.Drag = 0.8
+			debris.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, if hot then 0.55 else 0.62), NumberSequenceKeypoint.new(1, 0.08) })
+			debris.Transparency = NumberSequence.new(0.05, 1)
+			debris.Color = if hot then ColorSequence.new(Color3.fromRGB(255, 240, 147), Color3.fromRGB(245, 67, 21)) else ColorSequence.new(v[1], v[2])
+			debris.LightEmission = if hot then 1 else 0.1
+			debris.Rotation = NumberRange.new(0, 360)
+			debris.RotSpeed = NumberRange.new(-140, 140)
+			debris.Parent = fxPart
+		end
+		local flash = Instance.new("ParticleEmitter")
+		flash.Name = "barrelBlastFlash"
+		flash.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		flash.Rate = 0
+		flash.Lifetime = NumberRange.new(0.22, 0.38)
+		flash.Speed = NumberRange.new(5, 12)
+		flash.SpreadAngle = Vector2.new(85, 85)
+		flash.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2), NumberSequenceKeypoint.new(0.35, 6.5), NumberSequenceKeypoint.new(1, 9) })
+		flash.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.06), NumberSequenceKeypoint.new(0.4, 0.2), NumberSequenceKeypoint.new(1, 1) })
+		flash.Color = ColorSequence.new(Color3.fromRGB(255, 249, 205), Color3.fromRGB(255, 89, 22))
+		flash.LightEmission = 1
+		flash.LightInfluence = 0
+		flash.Parent = fxPart
+	end
 	table.insert(conns, { Disconnect = function()
 		fxPart:Destroy()
 	end })
 	local function burst(at: Vector3, n: number, big: boolean?, kind: string?)
+		if not fxPart.Parent then return end
 		fxPart.Position = at
+		if kind then
+			local cloud = fxPart:FindFirstChild(kind .. "Cloud")
+			if cloud and cloud:IsA("ParticleEmitter") then
+				local count = math.max(1, math.floor(n * (if visualMobile then 0.5 else 1)))
+				cloud:Emit(count)
+				local debris = fxPart:FindFirstChild(kind .. "Debris")
+				if debris and debris:IsA("ParticleEmitter") then debris:Emit(math.max(1, math.floor(count * 0.65))) end
+				local flash = fxPart:FindFirstChild(kind .. "Flash")
+				if flash and flash:IsA("ParticleEmitter") then flash:Emit(if visualMobile then 3 else 6) end
+				return
+			end
+		end
 		sparks:Emit(n)
 		if big then
 			slash:Emit(3)
@@ -8883,12 +8968,19 @@ function FieldScene.start(opts)
 		if b.hp > 0 then
 			pulseAt("IMPACT_FLASH", CFrame.new(b.pos), Color3.fromRGB(242, 144, 72),
 				Color3.fromRGB(255, 238, 162), 3.5, if visualMobile then 2 else 5)
+			burst(b.pos + Vector3.new(0, 1.2, 0), if b.hp == 1 then 12 else 5, false, "barrelFuse")
+			local highlight = b.model:FindFirstChildOfClass("Highlight")
+			if highlight then
+				highlight.FillTransparency = if b.hp == 1 then 0.38 else 0.68
+				highlight.OutlineColor = Color3.fromRGB(255, 104, 32)
+			end
 			sfx("sfx_metal_clash", 0.31, 1.25)
 			return "damaged"
 		end
 		table.remove(barrels, idx)
 		b.model:Destroy()
-		burst(b.pos, 60, true)
+		burst(b.pos, 26, true, "barrelBlast")
+		shockRing(b.pos - Vector3.new(0, 1.4, 0), 14, Color3.fromRGB(232, 154, 75), 0.48)
 		sfx("sfx_naval_cannon", 0.9, 1.1)
 		shakeUntil, shakeAmp = os.clock() + 0.4, 1.6
 		local n = 0
@@ -10200,13 +10292,13 @@ function FieldScene.start(opts)
 		local a = if alongX then Vector3.new(ORIGIN.X - half + 4, ORIGIN.Y, lane) else Vector3.new(lane, ORIGIN.Y, ORIGIN.Z - half + 4)
 		local dir = if alongX then Vector3.new(1, 0, 0) else Vector3.new(0, 0, 1)
 		local len = half * 2 - 8
-		-- [바위 경고] 충돌 폭 9스터드를 따라 두 줄 경계선을 표시한다.
+		-- [바위 경고] 실제 타격 거리 7스터드의 좌우 경계를 표시한다.
 		-- 네모난 네온판은 없애고 실제 바위 이동축과 동일한 방향을 사용한다.
 		local warn = Instance.new("Folder")
 		warn.Name = "FieldBoulderWarning"
 		warn.Parent = folder
 		for side = -1, 1, 2 do
-			local shift = Vector3.new(-dir.Z, 0, dir.X) * (4.5 * side)
+			local shift = Vector3.new(-dir.Z, 0, dir.X) * (7 * side)
 			local begin = part(warn, Vector3.one * 0.1, CFrame.new(a + shift + Vector3.new(0, 0.35, 0)),
 				Color3.fromRGB(255, 70, 50))
 			local finishAt = part(warn, Vector3.one * 0.1, CFrame.new(a + dir * len + shift + Vector3.new(0, 0.35, 0)),
@@ -10220,7 +10312,7 @@ function FieldScene.start(opts)
 			p1.Parent = finishAt
 			local beam = Instance.new("Beam")
 			beam.Attachment0, beam.Attachment1 = p0, p1
-			beam.Width0, beam.Width1 = 0.18, 0.18
+			beam.Width0, beam.Width1 = 0.38, 0.38
 			beam.Color = ColorSequence.new(Color3.fromRGB(255, 70, 50))
 			beam.Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 0.8),
@@ -10229,11 +10321,13 @@ function FieldScene.start(opts)
 				NumberSequenceKeypoint.new(1, 0.8),
 			})
 			beam.LightEmission = 0.8
-			beam.FaceCamera = false
+			beam.FaceCamera = true
 			beam.Parent = warn
 		end
 		say("⚠ 바위가 굴러와요! 경고선에서 비켜요")
-		sfx("sfx_naval_cannon", 0.5, 0.6)
+		sfx("sfx_event_danger", 0.55, 0.72)
+		local startGround = workspace:Raycast(a + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+		if startGround then burst(startGround.Position, 12, false, "rockDust") end
 		task.delay(2, function()
 			warn:Destroy()
 			if finished then
@@ -10263,6 +10357,8 @@ function FieldScene.start(opts)
 			local previous: Vector3? = nil
 			local dustAt = 0
 			m.Parent = folder
+			sfx("sfx_naval_cannon", 0.52, 0.63)
+			if startGround then burst(startGround.Position, 16, false, "rockImpact") end
 			while not finished and m.Parent and d < len do
 				local dt2 = RunService.Heartbeat:Wait()
 				if finished or not m.Parent then break end
@@ -10278,8 +10374,8 @@ function FieldScene.start(opts)
 				local p = hit.Position + Vector3.new(0, extentY, 0)
 				m:PivotTo(CFrame.new(p) * rotation * pivotOffset)
 				if d >= dustAt then
-					burst(hit.Position, if visualMobile then 2 else 5, false)
-					dustAt = d + 12
+					burst(hit.Position - dir * 1.8, 7, false, "rockDust")
+					dustAt = d + (if visualMobile then 14 else 8)
 				end
 				-- 프레임 지연에도 이동 구간을 검사해 빠른 바위가 대상을 통과하지 않는다.
 				local from = previous or p
@@ -10290,6 +10386,8 @@ function FieldScene.start(opts)
 					local t = if denom > 0 then math.clamp((h3.Position - from):Dot(segment) / denom, 0, 1) else 0
 					if (h3.Position - (from + segment * t)).Magnitude < 7 then
 						hitP = true
+						burst(hit.Position, 16, false, "rockImpact")
+						shakeUntil, shakeAmp = os.clock() + 0.32, 1.4
 						hurtPlayerBy(14)
 					end
 				end
@@ -10298,11 +10396,15 @@ function FieldScene.start(opts)
 						local t = if denom > 0 then math.clamp((e.root.Position - from):Dot(segment) / denom, 0, 1) else 0
 						if (e.root.Position - (from + segment * t)).Magnitude < 7 then
 							hitE[e] = true
+							burst(hit.Position, 10, false, "rockImpact")
 							strikeEnemy(e, 3, p, 8, true, true)
 						end
 					end
 				end
 				previous = p
+			end
+			if not finished and previous then
+				burst(previous - Vector3.new(0, radius, 0), 12, false, "rockDust")
 			end
 			m:Destroy()
 		end)
@@ -10322,17 +10424,34 @@ function FieldScene.start(opts)
 		end
 		local at = hrp.Position + Vector3.new(rng:NextNumber(-22, 22), 0, rng:NextNumber(-22, 22))
 		at = Vector3.new(math.clamp(at.X, ORIGIN.X - half + 8, ORIGIN.X + half - 8), ORIGIN.Y, math.clamp(at.Z, ORIGIN.Z - half + 8, ORIGIN.Z + half - 8))
+		local floor = workspace:Raycast(at + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+		if not floor then return end
+		at = floor.Position
+		local fxKind = if theme == "volcanic" then "envLava" elseif theme == "glacier" then "envIce"
+			elseif theme == "coast" then "envWater" elseif theme == "swamp" then "envMud"
+			elseif theme == "jungle" or theme == "forest" then "envVines" elseif theme == "desert" then "envSand" else "envDebris"
 		groundRing(at, 9, 1.6)
+		burst(at + Vector3.new(0, 0.2, 0), 5, false, fxKind)
+		sfx("sfx_event_danger", 0.4, 0.92)
 		say("⚠ " .. effect .. " — 경고 범위에서 벗어나라")
 		folder:SetAttribute("FieldEnvironmentAttack", effect)
 		task.delay(1.6, function()
 			if finished then
 				return
 			end
-			burst(at + Vector3.new(0, 1.5, 0), 50, true)
-			shockRing(at, 10, color, 0.5)
-			pulseAt("SHAPE_BURST", CFrame.new(at + Vector3.new(0, 1, 0)), color, Color3.fromRGB(255, 240, 205), 10, if visualMobile then 3 else 8)
-			sfx("sfx_naval_cannon", 0.7, 1.2)
+			burst(at + Vector3.new(0, 0.5, 0), 24, true, fxKind)
+			shockRing(at, 9, color, 0.58)
+			-- 발동 중심과 둘레에 시차를 두어 단일 불꽃 대신 방향성 있는 분출을 표시한다.
+			for i = 1, (if visualMobile then 3 else 5) do
+				local angle = i * 2.399963
+				local edge = at + Vector3.new(math.cos(angle) * 5.8, 0, math.sin(angle) * 5.8)
+				task.delay(i * 0.055, function()
+					if finished or not folder.Parent then return end
+					local contact = workspace:Raycast(edge + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+					if contact then burst(contact.Position + Vector3.new(0, 0.4, 0), 5, false, fxKind) end
+				end)
+			end
+			sfx(if theme == "coast" or theme == "swamp" then "sfx_waves" elseif theme == "desert" then "sfx_wind" else "sfx_naval_cannon", 0.7, 1.2)
 			shakeUntil, shakeAmp = os.clock() + 0.3, 1.2
 			local _, h3 = char3()
 			if h3 and ((h3.Position - at) * Vector3.new(1, 0, 1)).Magnitude < 9 then
