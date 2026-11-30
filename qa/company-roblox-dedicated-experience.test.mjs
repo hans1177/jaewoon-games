@@ -1077,6 +1077,30 @@ print('MARE_ALTERNATE_RETRY_FIXTURES=4')
   assert.match(source,/SOURCE_GEOMETRY_REPAIR_REQUIRED/);
   assert.match(source,/\(retry, 1\), \(quality, 1\), \(preferred, 1\), \(fresh, 3\)/);
   assert.match(mesh,/CATMULL_CLARK_BUDGETED_ONE_LEVEL/);
+  assert.match(mesh,/CATMULL_CLARK_BUDGETED_TWO_LEVELS/);
+  const surfaceBudgetFixture=String.raw`
+import pathlib
+from types import SimpleNamespace as N
+s=pathlib.Path('tools/vibe_mesh_audit.py').read_text(encoding='utf8')
+start=s.index("        predicted = result['triangles']")
+end=s.index("        for obj, level, _ in selected:",start)
+from textwrap import dedent
+code=compile(dedent(s[start:end]),'surface-budget','exec')
+def mesh(name,faces):
+    return N(name=name,data=N(polygons=[N(vertices=(0,1,2)) for _ in range(faces)]))
+for faces,expected in [(60,1440),(200,1200),(400,2400)]:
+    ns={'result':{'triangles':faces},'meshes':[mesh('original',faces)]}
+    exec(code,ns)
+    assert ns['predicted']==expected
+    assert ns['selected'][0][1]==(2 if faces==60 else 1)
+try:
+    exec(code,{'result':{'triangles':10},'meshes':[mesh('tiny',10)]})
+    raise AssertionError('unreachable source accepted')
+except ValueError as exc:
+    assert str(exc)=='ANIMAL_QUALITY_BUDGET_UNREACHABLE'
+print('MARE_ANIMAL_SURFACE_BUDGET_FIXTURES=4')
+`;
+  assert.match(execFileSync('python3',['-c',surfaceBudgetFixture],{encoding:'utf8',timeout:15000}),/MARE_ANIMAL_SURFACE_BUDGET_FIXTURES=4/);
   assert.match(mesh,/ANIMAL_QUALITY_WEIGHT_INVALID/);
   assert.match(source,/ANIMAL_QUALITY_CANDIDATE_REGRESSION/);
   assert.match(source,/QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON/);
