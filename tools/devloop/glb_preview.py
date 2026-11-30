@@ -240,25 +240,51 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                     retained = set(base_proof.get('repairCauses',[])) - {'LOW_MEAN_GAIN'}
                     tried = {step['focusCause'] for step in repair_history if step['baseCandidateSha256']==base_hash}
                     available = [c for c in priorities if c not in tried and (c!='LOW_MEAN_GAIN' or not retained and len(diagnosis)==1)]
+                    # 실제 결함 픽셀의 절반 이상을 동일 후보 메시가 차지할 때만 표면 처방을 제한한다.
+                    # 부품 식별이 모호하면 추측하여 전체 표면을 바꾸지 않는다.
+                    mesh_targets={}
+                    if A_parts:
+                        for cause in available:
+                            if cause in ('SILHOUETTE_CHANGED','LOW_MEAN_GAIN'):continue
+                            counts={}
+                            total=0
+                            for entry in diagnosis[cause]:
+                                region=entry.get('region') or {}
+                                total+=region.get('pixels',0)
+                                for part in region.get('parts',[]):
+                                    name=part['mesh']
+                                    if part['side']=='candidate' and name.startswith(base_proof['shipBlueprintId']+'_'):
+                                        counts[name]=counts.get(name,0)+part['pixels']
+                            if total and counts:
+                                name=max(counts,key=lambda n:(counts[n],n))
+                                if counts[name]*2>=total:
+                                    mesh_targets[cause]=name
+                        available=[c for c in available if c in mesh_targets or c in ('SILHOUETTE_CHANGED','LOW_MEAN_GAIN')]
                     if not available:
                         repair_stop = 'NO_IMPROVEMENT'; break
                     if len(repair_history) >= repair_rounds: break
                     focus = available[0]
                     # 개선된 후보의 기존 처방만 유지. 실패한 처방은 다음 후보에 누적하지 않는다.
                     causes = retained | {focus}
+                    targets={t for t in base_proof.get('repairTargets',[]) if t.partition('=')[0] in retained}
+                    if focus in mesh_targets:
+                        targets.add(focus+'='+mesh_targets[focus])
                     if not Path(os.environ.get('MARE_REFIT_MATERIAL_CANDIDATES','/nonexistent')).is_dir():
                         raise ValueError('재가공에 동일 검증 재질 원본 필요')
                     round_no=len(repair_history)+1
                     trial=Path(db)/('repair-build-%d'%round_no)
                     cmd=[sys.executable,str(repo/'tools/mare-essentia-ship-v5.py'),'--refit-preview','--cannon',base_proof['cannon'],'--plating',str(base_proof['plating']),'--surface-strength',str(base_proof['surfaceStrength']),'--repair-round',str(round_no)]
                     for cause in sorted(causes):cmd.extend(['--repair-cause',cause])
+                    for target in sorted(targets):cmd.extend(['--repair-target',target])
                     cmd.append(base_proof['shipBlueprintId'])
                     subprocess.run(cmd,env={**os.environ,'MARE_V5_BUILD_DIR':str(trial)},check=True,timeout=180)
                     model=trial/('models_mobile' if base_proof['variant']=='mobile' else 'models')/(base_proof['shipBlueprintId']+'-refit-'+base_proof['cannon']+'-p'+str(base_proof['plating'])+'.glb')
                     item=verify_candidate(model)
                     new_proof=item[3]
                     if any(new_proof[k]!=base_proof[k] for k in ('shipBlueprintId','variant','cannon','plating','surfaceStrength')) or new_proof.get('repairRound')!=round_no or new_proof.get('repairCauses')!=sorted(causes):raise ValueError('재가공 증빙 불일치')
-                    repair_history.append({'round':round_no,'baseCandidateSha256':base_hash,'candidateSha256':item[2],'causes':sorted(causes),'focusCause':focus,'diagnosis':diagnosis})
+                    if new_proof.get('repairTargets',[])!=sorted(targets) or new_proof.get('repairAppliedTargets',[])!=sorted(targets):
+                        raise ValueError('재가공 부품 증빙 불일치')
+                    repair_history.append({'round':round_no,'baseCandidateSha256':base_hash,'candidateSha256':item[2],'causes':sorted(causes),'focusCause':focus,'diagnosis':diagnosis,'targets':sorted(targets)})
                     verified.append(item)
                     if item[2] in seen:
                         repair_history[-1]['duplicate']=True
@@ -293,6 +319,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                     attempt["surfaceStrength"] = proof["surfaceStrength"]
                 if proof.get('repairRound',0):
                     attempt['repairRound']=proof['repairRound'];attempt['repairCauses']=proof['repairCauses']
+                    attempt['repairTargets']=proof.get('repairTargets',[])
                 attempts.append(attempt)
                 seen[candidate_hash] = attempt
                 rank = (score["eligible"], score["meanGain"], score["worstGain"], score["minSilhouetteIoU"])
