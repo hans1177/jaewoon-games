@@ -688,7 +688,7 @@ class Builder:
   # 3D 볼록한 천: 격자 생성 대신 세로 패널과 자연스런 곡면 봉합
   NX,NY=(14,8) if self.mobile else (22,12);v=[];f=[]; L,B=self.L,self.B
   shrink=.18
-  refined=bool(self.refit and self.id=='galleon')
+  refined=bool(self.refit)
   for j in range(NY+1):
    vj=j/NY; yy=y_bottom+(y_top-y_bottom)*vj
    halfspan=span*.5*(1-shrink*(1-vj))
@@ -740,9 +740,11 @@ class Builder:
     a=i/N;b=j/N;c=1-a-b
     p=np.array(points[0])*c+np.array(points[1])*a+np.array(points[2])*b
     p[2]=B*(.30*math.sin(math.pi*a)*math.sin(math.pi*b)+.02*math.sin(i*.9+j*.5))
-    if self.refit and self.id=='galleon':
+    if self.refit:
+     # 삼각범·크랩클로의 세 꼭짓점과 외곽선을 보존하며 내부 장력만 개선한다.
      tension=27*a*b*c
-     p[2]=B*tension*(.25+.018*math.sin(8*math.pi*a+3*b)+.009*math.sin(14*math.pi*b))
+     target=B*tension*(.25+.018*math.sin(8*math.pi*a+3*b)+.009*math.sin(14*math.pi*b))
+     p[2]+= (target-p[2])*self.shape_strength
     idx[(i,j)]=len(v);v.append(p)
   for i in range(N):
    for j in range(N-i):
@@ -1035,9 +1037,9 @@ class Builder:
  def export(self):
   # 여러 부품을 재질별 병합: Roblox GLB import 호환을 위해 재질 25개 이하 유지
   scene=trimesh.Scene();info=[];materials={}
-  # [대표 선박 실물 재질] 등록된 CC0 풍화 판재 원본만 재사용. 승인 기본 출력에는 영향 없음.
+  # [전 함종 실물 재질] 등록된 CC0 풍화 판재 원본만 재사용. 승인 기본 출력에는 영향 없음.
   wood_maps={};wood_sources={};external_maps={};external_sources={}
-  if self.refit and self.id in ('galleon','geobukseon','nile_papyrus'):
+  if self.refit:
    asset_root=Path(__file__).resolve().parents[1]/'roblox-games/mare-essentia'
    registry=json.loads((asset_root/'assets-registered.json').read_text(encoding='utf-8'))['assets']
    for suffix in ('bc','n','r'):
@@ -1056,7 +1058,7 @@ class Builder:
    # 외부 재질은 검수 후보 환경에서만, 다운로드 검증한 정확한 원본으로 사용한다.
    # 등록·게시 승인이나 실물 갈대 대체로 취급하지 않는다.
    source_dir=os.environ.get('MARE_REFIT_MATERIAL_CANDIDATES')
-   if source_dir:
+   if source_dir and self.form!='reed':
     pinned={
      'Metal054B':('da5c4d581fb20b0e84f0f8ab5e17d52151671b0ec24f255957dd527fb6147e4d',{'Color':'114a08d0cb9570ed21a9b016e8191e66649778548ebdbac3563c836dcad9c5e6','NormalGL':'4cf573948169bb5b196edf45910d865253ae462af85aa03ca9a431f7bc5c1779','Roughness':'7d83aaa87e59dd054acda4040ea5a040e8dee2bd3485d725561b325a0ffb2e33','Metalness':'60bc9dc9f1b91a379a8607deb9d32e56d17363beeb5c2f542f2fc75c5343f706'}),
      'Fabric001':('cea13f8f2b44ba8a9d4bced83d26ab344e39502dba24b0b4025b7bd3a180a4c2',{'Color':'e4d03bf5210d01b4b21a846b0256b5d322104094688a7f2f7babb84e8140a20a','NormalGL':'c2b8a5e28b31b330095500eb2d4b03c635e62d526f2fac0781f1409309be1d63','Roughness':'1ecb388fff96904e1eead5dd1ebb270e0645c222b96c4f7343b2e84a869ef7b7'})}
@@ -1254,7 +1256,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, fleet-wide approved wood and role-specific candidate cloth/metal maps, tension-shaped square and triangular sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
