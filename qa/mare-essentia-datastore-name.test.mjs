@@ -5537,25 +5537,34 @@ test("미래 탐험 구역의 일반 발견물과 조명은 서버 접수 전 �
  assert.match(field,/point:GetAttribute\("FieldRouteStep"\) == found \+ 1 then/);
 });
 
- test('흥정은 확정 5종만 서버 출제하고 저울·화물·기억을 서버가 판정한다',()=>{
+ test('흥정은 확정 3종만 서버 출제하고 리듬·상품 포획·무한계단을 서버가 판정한다',()=>{
  const trade=readText('roblox-games/mare-essentia/src/ServerScriptService/Services/Trade.luau');
  const view=readText('roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau');
  const client=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
+ const physics=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TradeMath.luau');
  const game=trade.slice(trade.indexOf('local HAGGLE_GAMES'),trade.indexOf('-- 흥정: 물건마다'));
- assert.ok(game.includes('{ "coin", "quiz", "balance", "cargo", "memory" }'));
+ assert.ok(game.includes('{ "rhythm", "capture", "stairs" }'));
  assert.ok(!game.includes('p.game'));
  assert.ok(!game.includes('pend.game == "face"'));
  assert.ok(game.includes('h.tried[goodId] = true'));
- assert.ok(game.includes('total == pend.target'));
- assert.ok(game.includes('occupied[cell]'));
- assert.ok(game.includes('count == 12'));
- assert.ok(game.includes('index == pend.sequence[i]'));
+ assert.ok(game.includes('h.pending = nil'));
  assert.ok(game.includes('ctx.now()'));
+ assert.ok(game.includes('now - pend.started - 0.06'));
+ assert.ok(game.includes('pend.judged[index] = 0'));
+ assert.ok(game.includes('T.captureAdvance(pend.capture, pend.items'));
+ assert.ok(game.includes('T.captureDiscount(pend.capture)'));
+ assert.ok(game.includes('T.stairInput(pend.stairs, pend.route'));
+ assert.ok(game.includes('if pend.stairs.done then pct = T.stairDiscount(pend.stairs) end'));
+ assert.doesNotMatch(game,/p\.(score|accuracy|combo|timestamp|pct|caught|step)/);
+ assert.ok(physics.includes('seq <= s.seq'));
+ assert.ok(physics.includes('s.dir ~= route[s.step + 1]'));
  const core=readText('roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau');
  assert.ok(core.includes('now = function() return workspace:GetServerTimeNow() end'));
- for(const kind of ['balance','cargo','memory','coin','quiz']) assert.ok(client.includes('pend.game == "'+kind+'"'));
- assert.ok(view.includes('pieces = pend.pieces'));
- assert.ok(view.includes('sequence = pend.sequence'));
+ for(const kind of ['rhythm','capture','stairs']) assert.ok(client.includes('pend.game '+(kind==='rhythm'?'~=':'==')+' "'+kind+'"'));
+ for(const kind of ['balance','cargo','memory','coin','quiz']) assert.ok(!client.includes('pend.game == "'+kind+'"'));
+ const pending=view.split('pending = (function()')[1].split('end)(),')[0];
+ for(const token of ['notes = pend.notes','items = pend.items','route = pend.route']) assert.ok(pending.includes(token));
+ assert.doesNotMatch(pending,/judged =|held =|capture = pend\.capture|stairs = pend\.stairs/);
 });
 
 
