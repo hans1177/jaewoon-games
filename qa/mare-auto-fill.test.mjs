@@ -25,6 +25,14 @@ test('문화권 공통 대체: 대표 경관은 제외', () => {
     assert.match(port, new RegExp(`cultureSlot\\(info\\.portId \\.\\. "${s}`), s);
   }
 });
+test('항구 실측 수요는 문화권 대체도 없을 때만 기존 수급기로 전달한다', () => {
+  const fn = port.split('function PortScene.cultureSlot')[1].split('\nend')[0];
+  assert.match(fn, /if AssetIds\["Town\/" \.\. alt\] then return alt end/);
+  assert.match(fn, /if RunService:IsStudio\(\) then sceneMissingTownSlots\[name\] = true end/);
+  assert.match(port, /table\.clear\(sceneMissingTownSlots\)/);
+  assert.match(port, /print\("\[QA\] ASSET_SOURCE_DEMAND Town\/" \.\. name\)/);
+  assert.match(fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs', 'utf8'), /ASSET_SOURCE_DEMAND \(\?:Town\|Naval\|Terrain\|Monsters\)/);
+});
 test('도구·점검 스크립트', () => {
   assert.ok(fs.existsSync('tools/devloop/auto_placement_status.py'));
   assert.ok(fs.existsSync('tools/devloop/placement_autofix.py'));
@@ -51,16 +59,19 @@ with tempfile.TemporaryDirectory() as root:
     assert studio_missing_asset_sources(report, {"Town/lisbon_landmark_base":{}}, targets, root) == {"london_landmark_full"}
     assert studio_missing_asset_sources({"sourceRevision":"invalid","log":report["log"]}, {}, targets, root) == set()
     assert studio_missing_asset_sources({"sourceRevision":"b"*40,"log":[],"errors":["SHIP_ASSET_ID_MISSING:london"]}, {}, targets, root) == set()
-    targets.update({"sea_arabian_far":"Naval", "field_goa":"Terrain", "kraken":"Monsters", "siren":"Monsters", "sea_arabian_near":"Naval"})
+    targets.update({"london_house_1":"Town", "london_house_2":"Town", "london_house_3":"Town", "sea_arabian_far":"Naval", "field_goa":"Terrain", "kraken":"Monsters", "siren":"Monsters", "sea_arabian_near":"Naval"})
     observed = {"sourceRevision":"a"*40,"log":[], "assetDemandObservations":[
         "[QA] ASSET_SOURCE_DEMAND Naval/sea_arabian_far", "[QA] ASSET_SOURCE_DEMAND Terrain/field_goa",
         "[QA] ASSET_SOURCE_DEMAND Monsters/kraken", "[QA] ASSET_SOURCE_DEMAND Monsters/kraken",
         "[QA] ASSET_SOURCE_DEMAND Monsters/siren", "[QA] ASSET_SOURCE_DEMAND Naval/sea_arabian_near",
         "[QA] ASSET_SOURCE_DEMAND Terrain/kraken", "[QA] ASSET_SOURCE_DEMAND Monsters/not_planned",
-        "[QA] ASSET_SOURCE_DEMAND Monsters/../bad"]}
+        "[QA] ASSET_SOURCE_DEMAND Town/london_house_1", "[QA] ASSET_SOURCE_DEMAND Town/london_house_1",
+        "[QA] ASSET_SOURCE_DEMAND Town/london_house_2", "[QA] ASSET_SOURCE_DEMAND Town/london_house_3",
+        "[QA] ASSET_SOURCE_DEMAND Town/not_planned", "[QA] ASSET_SOURCE_DEMAND Monsters/../bad"]}
     os.makedirs(os.path.join(root,"assets","inbox-hold","Naval"))
     open(os.path.join(root,"assets","inbox-hold","Naval","gobkit-free-sea_arabian_near.glb"),"wb").close()
-    assert studio_missing_asset_sources(observed, {"Monsters/siren":{}}, targets, root) == {"sea_arabian_far","field_goa","kraken"}
+    open(os.path.join(root,"assets","town","london_house_3.glb"),"wb").close()
+    assert studio_missing_asset_sources(observed, {"Monsters/siren":{}, "Town/london_house_2":{}}, targets, root) == {"sea_arabian_far","field_goa","kraken","london_house_1"}
 
 `;
   const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' });
