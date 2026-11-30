@@ -36,7 +36,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 100
-          filter: blob:none
+          sparse-checkout: tools/devloop
           lfs: false
       - name: Request source-bound Studio selector synchronization
         env:
