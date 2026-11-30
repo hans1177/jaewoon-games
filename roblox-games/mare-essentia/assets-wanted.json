@@ -4778,7 +4778,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
   "portImplementation": {
    "motionImplementation": {
     "speciesCount": 125,
@@ -27154,6 +27154,9 @@
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
    "nativeRuntimeVerified": false
   },
+  "publisherExactNameCandidates": 0,
+  "scenePublisherExactNameCandidates": 0,
+  "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
    "runId": "46419788698",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
@@ -27162,21 +27165,17 @@
    "scenePublisherRoleCandidates": 0,
    "downloadAttempts": 0,
    "newOriginalCount": 0,
-   "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-   "renderedCount": 3,
+   "sourcePreviewState": "BLENDER_UNAVAILABLE",
+   "renderedCount": 0,
    "renderFailures": [],
-   "deferredTextureOriginals": [
-    {
-     "name": "hippo",
-     "reason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
-    }
-   ],
+   "deferredTextureOriginals": [],
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
-   "sourceVisualObservationState": "VISION_RETRY_REQUIRED",
+   "sourceVisualObservationState": "NO_RENDERED_CANDIDATES",
    "visualObservationCount": 0,
-   "visionRoute": "VERIFIED_FREE"
+   "visionRoute": "UNAVAILABLE"
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "BLENDER_UNAVAILABLE",
+  "sourceVisualObservationState": "NO_RENDERED_CANDIDATES"
  }
 }
