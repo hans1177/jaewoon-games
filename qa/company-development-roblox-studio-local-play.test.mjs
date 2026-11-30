@@ -5014,7 +5014,7 @@ test('Studio collects independent menu assertion failures without suppressing fa
   const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
   const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
   assert.ok(begin>=0&&end>begin);
-  const decision=new Function('failureText','steps','n','st','started','motionExport',script.slice(begin,end)+'return collectAndContinue;');
+  const decision=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
   const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   const index=steps.findIndex((row,i)=>row.code?.includes('ROUTE_CHART_CONTENT_MISSING')&&steps[i+1]?.name==='qa_click_route_to_map');
   assert.ok(index>=0);
@@ -5033,4 +5033,34 @@ test('Studio collects independent menu assertion failures without suppressing fa
   assert.ok(script.includes('remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps)'));
   assert.ok(script.includes('report.log.some(item=>item.step===row.step+1&&item.capture===row.nextScreenshot&&item.files>0)'));
   assert.ok(script.includes("(!report.errors.length?'PASS':'FAIL')"));
+});
+
+ 
+// [독립 런타임 관측] 읽기 전용 실패만 계속하고 치명적 경계를 보존한다.
+test('Studio collects reviewed runtime observations and retains critical abort boundaries',()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decision=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+
+  const markers=['NAVAL_BATTLE_ACTIVE_GUI_COUNT','NPC_ROUTE_AUDIT_FAILED','FIELD_ACTOR_BLINK','PORT_181_FORM_VARIETY_LOW','FIELD_EXT_WORLD_TOO_EMPTY','FIELD_EXT_TOUCH_BUTTON_CLIPPED','FIELD_EXT_HITBOX_NOT_AT_BUTTON','FIELD_EXT_CARD_GAIN_BLOCKING','FIELD_EXT_RENDER_OBSERVATION_MISSING'];
+  for(const marker of markers){
+    const index=steps.findIndex(row=>row.code?.includes('"'+marker)||row.code?.includes("'"+marker));
+    assert.ok(index>=0,marker);
+    const row=steps[index],message='AssistantCommand:30: '+marker+': detail';
+    assert.equal(decision(message,steps,index,row,true,false,true),true,marker);
+    assert.equal(decision(message,steps,index,row,false,false,true),false);
+    assert.equal(decision(message,steps,index,row,true,true,true),false);
+    assert.equal(decision(message,steps,index,row,true,false,false),false);
+    assert.equal(decision(message+' MCP timeout: tools/call',steps,index,row,true,false,true),false);
+    assert.equal(decision(message,steps,index,{...row,ctx:'Server'},true,false,true),false);
+    assert.equal(decision(message,steps,index,{...row,code:row.code+' workspace:SetAttribute("x",1)'},true,false,true),false);
+  }
+  for(const marker of ['NPC_ROUTE_SCENE_MISSING','FIELD_MOTION_SCENE_MISSING','MOTION_JOINT_MISSING','FIELD_QA_ENTRY_FAIL','FIELD_FALL_RECOVERY_FAILED']){
+    const index=steps.findIndex(row=>row.code?.includes(marker));
+    assert.ok(index>=0,marker);
+    assert.equal(decision('AssistantCommand:30: '+marker,steps,index,steps[index],true,false,true),false,marker);
+  }
+  assert.ok(script.includes("failureRecord.screenshotFiles=images.map(image=>path.basename(image.path))"));
+  assert.ok(script.includes("failureRecord.continuation='ABORT_REQUIRED'"));
 });
