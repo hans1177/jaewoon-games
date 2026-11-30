@@ -839,6 +839,34 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
     return outstanding
 
 
+# [스튜디오 실측 수요] 현재 지시서와 원장에 대조된 미등록 대표 경관만 우선한다.
+# 검사 오류·로딩 실패·권한 대기를 미제작으로 해석하지 않는다.
+def studio_missing_landmarks(report, registry, scene_targets, game_root):
+    if (not isinstance(report, dict)
+            or not re.fullmatch(r"[a-f0-9]{40}", str(report.get("sourceRevision", "")))
+            or not isinstance(report.get("log"), list)):
+        return set()
+    result = set()
+    for row in report["log"]:
+        if not isinstance(row, dict) or row.get("ctx") not in ("Client", "Server"):
+            continue
+        for match in re.finditer(
+                r"\[QA\] PORT_ASSET_IMPORT_OBSERVED port=([a-z0-9_]+) level=([2-5]) "
+                r"unique=\d+ sceneryExpected=(?:\d+|nil) sceneryFailed=(?:\d+|nil) "
+                r"missingLandmark=([a-z0-9_]+)(?=\s|$)", str(row.get("out", ""))):
+            port, level, asset = match.groups()
+            expected = port + "_landmark_" + ("full" if int(level) >= 4 else "base")
+            if asset != expected or scene_targets.get(asset) != "Town" or "Town/" + asset in registry:
+                continue
+            # 기존 원본·반입 후보가 있으면 재제작이 아니라 기존 검수/등록 책임이다.
+            if any(os.path.lexists(os.path.join(game_root, "assets", directory, filename))
+                   for directory in ("town", "inbox/Town", "inbox-hold/Town")
+                   for filename in (asset + ".glb", "gobkit-free-" + asset + ".glb")):
+                continue
+            result.add(asset)
+    return result
+
+
 def animal_source_practice():
     goal = next((row for row in seed if row.get("id") == "mare-farm-animals"), None)
     if not goal:
@@ -1052,6 +1080,21 @@ def animal_source_practice():
     report["portImplementation"] = {}
     report["battleImplementation"] = {}
     scene_targets = scene_source_targets(registry, report["portImplementation"], report["battleImplementation"])
+    studio_priority = set()
+    studio_file = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--studio-report=")), "")
+    studio_run = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--studio-run=")), "")
+    if studio_file and re.fullmatch(r"[1-9][0-9]{4,14}", studio_run):
+        try:
+            studio_report = read_json(studio_file)
+            studio_priority = studio_missing_landmarks(studio_report, registry, scene_targets, root)
+            report["studioSourcePriority"] = {"runId": studio_run,
+                "sourceRevision": studio_report.get("sourceRevision"),
+                "missingLandmarkKeys": ["Town/" + asset for asset in sorted(studio_priority)],
+                "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
+                "nativeRuntimeVerified": False}
+        except (OSError, ValueError, TypeError, AttributeError):
+            print("MARE_STUDIO_SOURCE_PRIORITY_UNAVAILABLE")
+    print("MARE_STUDIO_SOURCE_PRIORITY_COUNT=" + str(len(studio_priority)))
     if (not any(arg.startswith("--animal-preview-dir=") for arg in sys.argv)
             or os.path.islink(os.path.dirname(hold)) or os.path.islink(hold)):
         return report
@@ -1171,7 +1214,8 @@ def animal_source_practice():
             continue
         common_options = [asset for asset in options if asset in common_missing]
         # 공유 원본 후보를 우선 확보하되 매 회차 전체 분야 순환과 3건 상한을 유지한다.
-        options = common_options or options
+        observed_options = [asset for asset in options if asset in studio_priority]
+        options = observed_options or common_options or options
         target = options[slot % len(options)]
         scene_catalog[target] = {**entry, "matchMode": ("BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY" if is_component
                                                         else "BRIEF_BUILDING_ROLE_CANDIDATE_ONLY"),
@@ -1213,6 +1257,12 @@ def animal_source_practice():
                                  0 if pair[1] and pair[2] in common_missing else 1))
     primary, extra = [], []
     selected_fields = set()
+    # 확인된 누락 원본에 최대 한 자리 우선 배정하고 나머지는 기존 분야 순환으로 진행한다.
+    urgent = next((row for row in batch if row[1] and row[2] in studio_priority), None)
+    if urgent and remaining > 0:
+        batch.remove(urgent)
+        primary.append((urgent[1], urgent[2]))
+        selected_fields.add(urgent[0])
     for field, scene, name in batch:
         if field in selected_fields:
             extra.append((scene, name))

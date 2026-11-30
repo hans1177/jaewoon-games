@@ -984,7 +984,27 @@ jobs:
           if [[ "$MARE_ANIMAL_PREVIEW" == "true" ]]; then
             preview_args+=("--animal-preview-dir=$RUNNER_TEMP/mare-animal-source-preview")
           fi
-          python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia --verify-goods "${preview_args[@]}"
+          # [실측 수요] 공식 main Studio 실행의 최신 보관 보고서만 읽는다. 실패하면 기존 제작 순환은 계속한다.
+          studio_args=()
+          studio_dir="$(mktemp -d "$RUNNER_TEMP/mare-source-priority.XXXXXX")"
+          if git fetch --no-tags --depth=1 origin refs/heads/mare-essentia-studio-frames &&
+             git show FETCH_HEAD:checks.json > "$studio_dir/checks.json" &&
+             git show FETCH_HEAD:report.json > "$studio_dir/report.json"; then
+            studio_run="$(jq -r '.runId // empty' "$studio_dir/checks.json" 2>/dev/null || true)"
+            studio_sha="$(jq -r '.sourceRevision // empty' "$studio_dir/checks.json" 2>/dev/null || true)"
+            if [[ "$studio_run" =~ ^[1-9][0-9]{4,14}$ && "$studio_sha" =~ ^[a-f0-9]{40}$ ]] &&
+               jq -e --arg sha "$studio_sha" '.sourceRevision == $sha and (.log | type == "array")' "$studio_dir/report.json" >/dev/null &&
+               GH_TOKEN="${{ github.token }}" gh api "repos/$GITHUB_REPOSITORY/actions/runs/$studio_run" > "$studio_dir/run.json" &&
+               jq -e --arg sha "$studio_sha" '
+                 .head_branch == "main" and .head_sha == $sha and .status == "completed"
+                 and (.path | split("@")[0]) == ".github/workflows/devloop-studio.yml"
+                 and ((now - (.created_at | fromdateiso8601)) as $age | $age >= 0 and $age <= 86400)
+               ' "$studio_dir/run.json" >/dev/null; then
+              studio_args+=("--studio-report=$studio_dir/report.json" "--studio-run=$studio_run")
+            fi
+          fi
+          python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia --verify-goods "${preview_args[@]}" "${studio_args[@]}"
+          rm -rf -- "$studio_dir"
           if [[ "$MARE_ANIMAL_PREVIEW" == "true" ]]; then
             node tools/mare-essentia-upload-assets.mjs --animal-source-visual-review="$RUNNER_TEMP/mare-animal-source-preview"
           fi
