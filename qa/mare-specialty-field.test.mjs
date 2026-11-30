@@ -81,6 +81,8 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
   assert.match(say, /adviceShown\[key\] = now \+ \(if dutyField == "speed" then 24 else 12\)/);
   assert.match(say, /adviceShown\.dutyNext = now \+ 3/);
   assert.match(say, /portrait\.DutyPortraitPulse\.Scale = 1\.08/);
+  assert.match(naval, /dutyPortraitSize = if battleViewport\.X < 610 or battleViewport\.Y < 450 then Vector2\.new\(58, 76\) else Vector2\.new\(78, 102\)/);
+  assert.match(naval, /portrait\.ScaleType = Enum\.ScaleType\.Crop/);
   assert.match(say, /\(support\.rate or 0\) \* 100/);
   assert.match(perk, /if pb\.winner ~= "a" or not pb\.duty then return end/);
   assert.match(perk, /state\.lastBattle\.companionSupport = applied/);
@@ -101,6 +103,20 @@ test('지상 동료 지원은 충전 완료 후에도 자동 발동과 실패 �
   assert.match(loop, /support\.nextAt = now \+ 0\.75/);
   assert.match(game, /if c\.joined and #allyNames < 2 then/);
   assert.match(game, /allies = allyNames/);
+});
+
+test('지상전 동료는 실제 영입 명단·항구 공용 초상 크기의 중앙 말풍선으로 대화한다', () => {
+  assert.match(field, /local companionRows: \{ any \} = if type\(opts\.allies\) == "table" then opts\.allies else \{\}/);
+  assert.match(field, /portraitSize = if compactDialogue then Vector2\.new\(58, 76\) else Vector2\.new\(78, 102\)/);
+  assert.match(field, /dialogueFrame\.Position = UDim2\.fromScale\(0\.5, if compactDialogue then 0\.64 else 0\.62\)/);
+  assert.match(field, /portraitFace\.ImageRectOffset = portrait\.offset or Vector2\.zero/);
+  assert.match(field, /showCompanionBubble\(member\.name \.\. " · " \.\. skillLabel, dialogue, member\.portrait, tint/);
+  assert.match(field, /showCombo\(\(if automatic then "패시브 발동 · " else "합동 필살 · "\)/);
+  assert.match(field, /pulseAt\("UPGRADE_BURST", ctx\.root\.CFrame, tint/);
+  assert.match(field, /portrait = ui\.portrait/);
+  assert.match(field, /ui\.face\.Size = UDim2\.fromOffset\(if visualMobile then 29 else 39, if visualMobile then 38 else 51\)/);
+  assert.match(field, /status:SetAttribute\("CombatEnabled", false\)/);
+  assert.doesNotMatch(field, /local pos0 = Vector3\.new\(footX|pcall\(Pose\.createR15, folder, pos0/);
 });
 
 test('지상 동료 0명·1명·2명 실기 검사 자동 선택 및 인원별 기대값', () => {
