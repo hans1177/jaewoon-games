@@ -37,7 +37,7 @@ test('스튜디오 실측 누락 경관만 기존 제작 순환에서 우선한�
 import ast, os, re, tempfile
 source = open("tools/devloop/assets_wanted.py", encoding="utf-8").read()
 tree = ast.parse(source)
-fn = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "studio_missing_landmarks")
+fn = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "studio_missing_asset_sources")
 exec(compile(ast.Module(body=[fn], type_ignores=[]), "<studio-priority>", "exec"))
 def row(port, level, asset, ctx="Client"):
     return {"ctx":ctx, "out":f"[QA] PORT_ASSET_IMPORT_OBSERVED port={port} level={level} unique=3 sceneryExpected=nil sceneryFailed=0 missingLandmark={asset}"}
@@ -48,9 +48,20 @@ report = {"sourceRevision":"a"*40, "log":[row("london",4,"london_landmark_full")
 with tempfile.TemporaryDirectory() as root:
     os.makedirs(os.path.join(root,"assets","town"))
     open(os.path.join(root,"assets","town","goa_landmark_full.glb"),"wb").close()
-    assert studio_missing_landmarks(report, {"Town/lisbon_landmark_base":{}}, targets, root) == {"london_landmark_full"}
-    assert studio_missing_landmarks({"sourceRevision":"invalid","log":report["log"]}, {}, targets, root) == set()
-    assert studio_missing_landmarks({"sourceRevision":"b"*40,"log":[],"errors":["SHIP_ASSET_ID_MISSING:london"]}, {}, targets, root) == set()
+    assert studio_missing_asset_sources(report, {"Town/lisbon_landmark_base":{}}, targets, root) == {"london_landmark_full"}
+    assert studio_missing_asset_sources({"sourceRevision":"invalid","log":report["log"]}, {}, targets, root) == set()
+    assert studio_missing_asset_sources({"sourceRevision":"b"*40,"log":[],"errors":["SHIP_ASSET_ID_MISSING:london"]}, {}, targets, root) == set()
+    targets.update({"sea_arabian_far":"Naval", "field_goa":"Terrain", "kraken":"Monsters", "siren":"Monsters", "sea_arabian_near":"Naval"})
+    observed = {"sourceRevision":"a"*40,"log":[], "assetDemandObservations":[
+        "[QA] ASSET_SOURCE_DEMAND Naval/sea_arabian_far", "[QA] ASSET_SOURCE_DEMAND Terrain/field_goa",
+        "[QA] ASSET_SOURCE_DEMAND Monsters/kraken", "[QA] ASSET_SOURCE_DEMAND Monsters/kraken",
+        "[QA] ASSET_SOURCE_DEMAND Monsters/siren", "[QA] ASSET_SOURCE_DEMAND Naval/sea_arabian_near",
+        "[QA] ASSET_SOURCE_DEMAND Terrain/kraken", "[QA] ASSET_SOURCE_DEMAND Monsters/not_planned",
+        "[QA] ASSET_SOURCE_DEMAND Monsters/../bad"]}
+    os.makedirs(os.path.join(root,"assets","inbox-hold","Naval"))
+    open(os.path.join(root,"assets","inbox-hold","Naval","gobkit-free-sea_arabian_near.glb"),"wb").close()
+    assert studio_missing_asset_sources(observed, {"Monsters/siren":{}}, targets, root) == {"sea_arabian_far","field_goa","kraken"}
+
 `;
   const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.error?.message || result.stderr);
