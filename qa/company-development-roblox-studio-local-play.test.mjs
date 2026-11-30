@@ -4948,7 +4948,16 @@ test('Studio motion uses narrow checkout and exact MYBOX artifact identity',()=>
   const gameScope=pre.slice(pre.indexOf('} else {'));
   for(const excluded of ["!/assets/external/simple-rpg/","!/assets/roblox/actors/sources/","!/assets/roblox/world-ghosts/","!/assets/roblox/midnight-manor/","!/roblox-games/mare-essentia/assets/inbox-hold/"])assert.ok(gameScope.includes(excluded),excluded);
   for(const retained of ["'/roblox-games/mare-essentia/'","'/assets/'","'/qa/'","'/company-learning/'"])assert.ok(gameScope.includes(retained),retained);
-  assert.ok(!gameScope.includes('!/roblox-games/mare-essentia/assets/cardart/'));
+  // [로컬 촬영 전용] 원화는 Roblox 등록 ID에서 로드한다. 소스·등록표·문서·모델은 유지한다.
+  for(const ext of ['png','jpg','jpeg','webp','svg','b64'])assert.ok(gameScope.includes("'!/roblox-games/mare-essentia/assets/cardart/**/*."+ext+"'"),ext);
+  assert.ok(!gameScope.includes("'!/roblox-games/mare-essentia/assets/cardart/'"));
+  const project=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/default.project.json','utf8'));
+  const paths=[];
+  const visit=node=>{if(!node||typeof node!=='object')return;if(typeof node.$path==='string')paths.push(node.$path);for(const child of Object.values(node))visit(child);};
+  visit(project);
+  assert.ok(paths.length>0&&paths.every(p=>p.startsWith('src/')),'Studio build must not require excluded image originals');
+  assert.ok(fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau','utf8').includes('CardArt/'),'registered card images must remain available');
+
   assert.ok(!gameScope.includes('!/assets/roblox/actors/native/'));
   assert.ok(workflow.includes("throw 'RUNNER_DISK_CLEAN_SKIP=UNEXPECTED_TEMP_PATH'"));
   assert.ok(workflow.includes("throw 'RUNNER_DISK_CLEAN_SKIP=TEMP_MISSING'"));
