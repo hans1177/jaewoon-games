@@ -760,6 +760,72 @@ jobs:
             python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Terrain --prefix=veg_
           fi
 
+      # [검수된 강화형] 기존 정기 등록 루프에서 승인된 실물 한 개만 발급/재개한다.
+      # 미장착 장부만 기록하며, 활성 AssetIds와 게시 관문은 변경하지 않는다.
+      - name: Register one reviewed refined model through existing owner route
+        if: ${{ (github.event_name == 'schedule' || inputs.scheduled_recovery == true) && inputs.studio_regrant != true }}
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
+          ROBLOX_CREATOR_USER_ID: '11664914771'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/company-shared-context.mjs
+          git fetch --no-tags --depth=1 origin '+refs/heads/company-runtime:refs/remotes/origin/company-runtime'
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess
+          root=pathlib.Path('roblox-games/mare-essentia')
+          target=json.loads((root/'experience-target.json').read_text())
+          universe,place=str(target['universeId']),str(target['placeId'])
+          if target.get('gameId')!=root.name or not all(re.fullmatch(r'[1-9][0-9]*',v) for v in (universe,place)):
+              raise SystemExit('REFINED_AUTO_TARGET_INVALID')
+          ledger_path=root/'assets-refined-pending.json'
+          if ledger_path.is_symlink():
+              raise SystemExit('REFINED_AUTO_LEDGER_SYMLINK')
+          ledger=json.loads(ledger_path.read_text()) if ledger_path.exists() else {'gameId':root.name,'universeId':universe,'assets':{}}
+          if ledger.get('gameId')!=root.name or str(ledger.get('universeId'))!=universe or not isinstance(ledger.get('assets'),dict):
+              raise SystemExit('REFINED_AUTO_LEDGER_INVALID')
+          hold=root/'assets/inbox-hold/refit-review'
+          candidates=[]
+          for p in sorted(hold.glob('*-mobile.glb')):
+              match=re.fullmatch(r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
+              if not match or p.is_symlink() or not p.is_file():
+                  continue
+              key='Naval/'+match[1]
+              previous=ledger['assets'].get(key)
+              resume=previous is not None and previous.get('registrationStatus') in ('UPLOAD_OPERATION_PENDING','ASSET_ID_ISSUED_PERMISSION_PENDING')
+              if previous is not None and not resume:
+                  continue
+              candidates.append((not resume,p,resume))
+          for _,p,resume in sorted(candidates):
+              # 로컬에서 생성되거나 수정된 미승인 증빙으로는 발급하지 않는다.
+              tracked=[p,pathlib.Path(str(p)+'.license.json'),pathlib.Path(str(p)+'.quality.json')]
+              review=pathlib.Path(str(p)+'.review')
+              tracked.extend(sorted(v for v in review.rglob('*') if v.is_file()))
+              if not (review/'REVIEW.md').is_file() or any(v.is_symlink() for v in tracked):
+                  continue
+              if any(subprocess.run(['git','ls-files','--error-unmatch',str(v)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode for v in tracked):
+                  continue
+              if subprocess.check_output(['git','status','--porcelain','--',*[str(v) for v in tracked]],text=True).strip():
+                  continue
+              args=['--target',universe,place]+(['--resume'] if resume else [])
+              check=subprocess.run(['python3','tools/devloop/register_asset.py',str(root),'--refined-private-check',str(p),*args],capture_output=True,text=True,timeout=180)
+              if check.returncode or 'MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS' not in check.stdout:
+                  print('REFINED_AUTO_PREFLIGHT_REJECTED='+p.name)
+                  continue
+              if not os.environ.get('ROBLOX_OPEN_CLOUD_API_KEY'):
+                  raise SystemExit('REFINED_AUTO_OPEN_CLOUD_KEY_REQUIRED')
+              # 기존 발급기에서 정책·해시·대상·장부를 다시 검사하고 실제 발급 및 권한을 확인한다.
+              subprocess.run(['node','tools/mare-essentia-upload-assets.mjs','--refined-register='+str(p)]+(['--refined-resume'] if resume else []),check=True,timeout=360,env={**os.environ,'MARE_UNIVERSE_ID':universe})
+              print('REFINED_AUTO_REGISTERED_RUNTIME_QA_PENDING='+p.name)
+              break
+          else:
+              print('REFINED_AUTO_NO_APPROVED_CANDIDATE')
+          PY
+
       - name: Upload licensed models and menu icons to Roblox and write AssetIds
         id: asset_registration
         # 검수 원본이 존재하는 정기 실행만 기존 정식 업로드 경로를 사용한다.
