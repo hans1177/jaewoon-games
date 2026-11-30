@@ -46,3 +46,24 @@ test('쪼개기 계획 도구가 실제로 표를 만든다', () => {
   const out = execFileSync('python3', ['tools/devloop/client_sections.py']).toString();
   assert.match(out, /\| 순서 \| 구역 \|/);
 });
+
+
+test('전체 메뉴 연결과 주민·마을 실화면 검사는 기존 Studio 경로에서 실행한다',()=>{
+ const root='roblox-games/mare-essentia/tools/devloop/studio-scripts/';
+ const menu=JSON.parse(rd(root+'mare-menus.json'));
+ const names=menu.filter(s=>s.type==='capture').map(s=>s.name);
+ assert.equal(names.filter(n=>n.startsWith('m_')).length,20);
+ const canonical=['route','diplomacy','trade','market','harbor','quest','explore','battle','war','gwent','status','yard','crew','tech','scholar','codex'];
+ for(const tab of [...canonical,'map','board','recruit','encyclopedia']) assert.ok(names.includes('m_'+tab),tab);
+ for(const tab of canonical) {assert.ok(names.includes('link_'+tab),tab);assert.ok(menu.some(s=>s.type==='click_from_luau'&&s.label?.endsWith('_to_'+tab)),tab);}
+ assert.ok(menu.some(s=>s.code?.includes('MENU_AUDIT_COUNT')));
+ for(const file of ['mare-resident-life.json','mare-houses-check.json']) {
+  const script=JSON.parse(rd(root+file));
+  assert.ok(script.filter(s=>s.code?.includes('PS.build({')).every(s=>s.code.includes('PORT_CAPTURE_BUILD_FAILED')));
+ }
+ const map=JSON.parse(rd(root+'_map.json'));
+ assert.ok(map.rules.find(r=>r.match.includes('**/Game.client.luau')).scripts.includes('mare-menus.json'));
+ assert.ok(map.rules.find(r=>r.match.includes('**/PortScene.luau')).scripts.includes('mare-houses-check.json'));
+ const auto=rd('.github/workflows/studio-autoqa.yml');
+ for(const marker of ['candidate=HOUSES','candidate=RESIDENTS','HOUSES) script=','RESIDENTS) script=']) assert.ok(auto.includes(marker),marker);
+});
