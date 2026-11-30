@@ -4968,3 +4968,29 @@ test('Studio motion uses narrow checkout and exact MYBOX artifact identity',()=>
   assert.ok(workflow.indexOf('STUDIO_MOTION_EXPORT_HASH_MISMATCH')<workflow.indexOf('# [N: 고정 저장]'));
   assert.ok(!archive.includes('.credentials')&&!archive.includes('report.json'));
 });
+
+ // [실패 복구] 실기 오류는 진단 RPC 전에 보존하고, 편집 전용 및 끊긴 세션에는 불필요한 Play 호출을 하지 않는다.
+test('Studio failure persists before bounded diagnostic calls',async()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const start=script.indexOf('const transportUnavailable=');
+  const end=script.indexOf('        break;',start);
+  assert.ok(start>=0&&end>start);
+  const run=new Function('failureText','started','report','fs','path','outDir','client','luau','clean','return (async()=>{'+script.slice(start,end)+'})()');
+  for(const scenario of [{started:false,error:'Pose.AddPose invalid',calls:0},{started:true,error:'MCP timeout: tools/call',calls:0},{started:true,error:'MCP process exited code=1',calls:0},{started:true,error:'game script failed',calls:2}]){
+    const report={errors:[scenario.error],abortDiagnostics:{probes:{}}};
+    const client={timeoutMs:45000};
+    const events=[];
+    const fakeFs={writeFileSync(file,value){events.push('saved');assert.equal(JSON.parse(value).errors[0],scenario.error);}};
+    await run(scenario.error,scenario.started,report,fakeFs,path,'test',client,async context=>{
+      assert.equal(events[0],'saved');
+      assert.equal(client.timeoutMs,5000);
+      events.push(context);
+      throw Error('diagnostic unavailable');
+    },String);
+    assert.equal(events.length,1+scenario.calls);
+    assert.equal(client.timeoutMs,45000);
+    assert.equal(report.abortDiagnostics.transportUnavailable,scenario.error.startsWith('MCP'));
+  }
+  assert.ok(script.includes('if(report.errors.length)client.timeoutMs=Math.min(client.timeoutMs,5000);'));
+  assert.ok(script.includes('if(started&&studioId&&!report.abortDiagnostics?.transportUnavailable)'));
+});
