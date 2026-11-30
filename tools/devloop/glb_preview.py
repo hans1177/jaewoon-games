@@ -245,7 +245,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                     mesh_targets={}
                     if A_parts:
                         for cause in available:
-                            if cause in ('SILHOUETTE_CHANGED','LOW_MEAN_GAIN'):continue
+                            if cause=='LOW_MEAN_GAIN':continue
                             counts={}
                             total=0
                             for entry in diagnosis[cause]:
@@ -257,9 +257,11 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                                         counts[name]=counts.get(name,0)+part['pixels']
                             if total and counts:
                                 name=max(counts,key=lambda n:(counts[n],n))
-                                if counts[name]*2>=total:
+                                # 형상은 새로 돌출한 후보 픽셀과 제작기의 실제 조절 가능 부위가 일치해야 한다.
+                                # 사라진 원본 형상은 축소 처방으로 복구할 수 없으므로 보류한다.
+                                if counts[name]*2>=total and (cause!='SILHOUETTE_CHANGED' or name in base_proof.get('shapeRepairableMeshes',[])):
                                     mesh_targets[cause]=name
-                        available=[c for c in available if c in mesh_targets or c in ('SILHOUETTE_CHANGED','LOW_MEAN_GAIN')]
+                        available=[c for c in available if c in mesh_targets or c=='LOW_MEAN_GAIN']
                     if not available:
                         repair_stop = 'NO_IMPROVEMENT'; break
                     if len(repair_history) >= repair_rounds: break
@@ -282,7 +284,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                     item=verify_candidate(model)
                     new_proof=item[3]
                     if any(new_proof[k]!=base_proof[k] for k in ('shipBlueprintId','variant','cannon','plating','surfaceStrength')) or new_proof.get('repairRound')!=round_no or new_proof.get('repairCauses')!=sorted(causes):raise ValueError('재가공 증빙 불일치')
-                    if new_proof.get('repairTargets',[])!=sorted(targets) or new_proof.get('repairAppliedTargets',[])!=sorted(targets):
+                    if new_proof.get('repairTargets',[])!=sorted(targets) or new_proof.get('repairAppliedTargets',[])!=sorted(targets) or any(t.partition('=')[2] not in new_proof.get('shapeRepairableMeshes',[]) for t in targets if t.startswith('SILHOUETTE_CHANGED=')):
                         raise ValueError('재가공 부품 증빙 불일치')
                     repair_history.append({'round':round_no,'baseCandidateSha256':base_hash,'candidateSha256':item[2],'causes':sorted(causes),'focusCause':focus,'diagnosis':diagnosis,'targets':sorted(targets)})
                     verified.append(item)
