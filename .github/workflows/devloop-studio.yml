@@ -2,7 +2,7 @@
 # 기존 Studio MCP 도구(tools/company-development-roblox-studio-local-play.mjs, studio-script 모드)를 그대로 쓴다.
 # 사진은 1일 만료 Actions 결과물에만 보관한다. 기존 <game>-studio-frames 브랜치는 검사 보고서와 사진 해시만 유지한다.
 name: Devloop Studio Capture
-run-name: Devloop Studio Capture · ${{ inputs.game || 'mare-essentia' }} · ${{ inputs.candidate_ref || github.sha }}
+run-name: Devloop Studio Capture · ${{ (github.event_name == 'push' || inputs.motion_atom != '') && 'common-motion' || inputs.game || 'mare-essentia' }} · ${{ github.event_name == 'push' && 'WALK' || inputs.motion_atom || inputs.candidate_ref || github.sha }}
 on:
   # 일반 게임 검사는 기존 자동 호출/수동 실행 유지. 공용 모션 원본 변경만 실물 변환을 독립 실행한다.
   push:
