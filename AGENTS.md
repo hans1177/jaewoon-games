@@ -105,6 +105,58 @@
 - **저장 호환:** `tests/save_fixtures.luau`(2026-11-29 저장 표본, 다시 만들지 말 것) + `tests/save_compat.test.luau`(run.sh 포함) — 새 코드가 옛 저장을 불러와도 돈·명성·화물·동료·끝낸 의뢰가 그대로.
 - **불안정 시험:** `python3 tools/devloop/flaky_finder.py --times 3 [글롭]` — 돌릴 때마다 결과가 바뀌는 시험.
 
+## 바이브 엔진 v6 (2026-11-29 오너: "기존 체크 강화 + 부서별 기능 강화 … 모두 적용")
+**기존 검사 강화**
+- **검사 한 번에:** 변경 묶음 올리기 전 `python3 tools/devloop/vibe_check.py [--full]` (린트·컴파일·local 여유·코드 함정·화면 글자·새 실패·luau 빠른 시험).
+- **판정 기준 다듬기(실측 반영):** DevChecks.feet 은 앉기·무릎·기대기·말 탄 사람 제외, perf 는 Studio 에서 화면 속도·메모리를 기록만(실행기 실측 5~25fps·3.7GB), inside 의 잘못된 열거형 수정.
+- **영향 미리보기:** 지운 줄 조각을 실제로 찾는 시험만 돌린다(빨라짐). **장부 자동 갱신:** studio_queue 보고서 뒤 `.studio/LEDGER.md`·`SUMMARY.md/html`. **추세:** `vibe_trend.py --record` → `docs/data/vibe_trend.jsonl`.
+- **묶음 정리 강화:** ResetUI 가 꺼진 게임 화면·고정 카메라(ShotCF)도 되돌린다(주민 촬영 뒤 잡담 팝업이 안 보이던 문제).
+
+**부서별**
+- **기획:** `feature_map.py`(기능별 시험·촬영·미확인, `docs/data/features.json`), 자동 플레이 로봇이 단계마다 `FLOW 화면층 || calls 요청=횟수` → `flow_diff.py <REPORT.md> [--save]` 로 기준(`docs/data/flow_baseline.txt`)과 비교.
+- **스토리:** `speech_style.py`(동료별 말투 섞임·같은 대사 반복), `tests/story_links.test.luau`(장 연결·사연·선택지·인물 이름 오타).
+- **아트:** `studio-scripts/mare-model-audit.json` + `model_table.py`(크기·부품·긴 축·원점 치우침), `mare-pose-gallery(-2).json`(folder 속성 `ForceActivity` 로 동작 87가지를 차례로 찍기).
+- **화면(UI):** `DevChecks.readable()`(11 미만 글자·대비 3:1 미만). ※ 화면 크기별(휴대폰·태블릿) 배치 계산은 Studio 창 크기를 스크립트로 못 바꿔 아직 못 함.
+- **사운드:** `sound_ledger.py`(부르는데 미등록·등록됐는데 안 씀), `tests/tts_budget.test.luau`(음성 조각 300자·분당 요청 7회 아래).
+- **월드:** `port_similarity.py <전수 촬영 실행들>`(항구별 가장 닮은 항구 순위), 항구 장면 `NpcRouteBlockedAt` + `block_map.py`(위에서 본 사진에 막힌 자리 점).
+- **경제:** `tests/economy_sim.luau`(모든 특산→수요 항로 한 칸 하루 이익 순위·산 값 4배↑ 항로·퀘스트 보상 대비 교역 일수).
+- **서버·데이터:** 저장 크기(save_compat 에 오래 플레이 표본 크기), 클라이언트 서버 요청 수(`H.callCount` · 개발 호출 `CallStats`).
+- **QA:** `repro_new.py <이름> "<볼 것>" [--tab][--dev][--port][--clock]` → 재현 촬영 스크립트. ※ 휴대폰(터치) 모드 촬영은 Studio 에서 터치 여부를 스크립트로 못 바꿔 아직 못 함.
+
+## 바이브 엔진 v7 — 선박·몹 제작 돕기 (2026-11-29 오너: "선박 몹 제작 중 … 바이브 도움되는 기능 … 모두 적용")
+게임 코드(NavalBattle·FieldScene)는 건드리지 않고, 만든 모델·수치를 숫자와 사진으로 본다.
+- **모양·연결:** `DevChecks.ship(m)` / `ships()`(등록 배 전부: 떨어진조각·안붙은조각·옆으로놓임(길이는 Z축)·공중에뜸/너무잠김·돛·대포 수), `DevChecks.mobs()`(사람형 필수 관절·발 박힘/뜸·맞는 범위(몸통 상자 대비 키)·무기 손에서 떨어짐).
+- **사진:** `python3 roblox-games/mare-essentia/tools/devloop/gen_ship_mob_scripts.py` → `mare-ship-gallery-1/2.json`(배마다 앞·옆·뒤 한 장, `DevChecks.stageShip`) · `mare-mob-check.json`(필드 몹 대기→맞음→뒤 동작 사진). **배를 새로 등록하면 다시 돌린다**(qa 가 빠진 배를 잡는다).
+- **전투 미리 돌리기·수치 튐·등록:** `tests/naval_sim.luau`(run.sh 안): 같은 등급끼리 승률(85%↑ 너무 셈 / 15%↓ 너무 약함), 등급별 해적, 신화 괴물을 2등급·최상 등급 배로, 같은 등급 가격 대비 능력 2표준편차↑, 전용 모델(-v5·휴대폰판)·괴물 모델 빠짐. 승률은 기본 스킬 기준 '보고'.
+- **뼈대 표준·만들 것:** `DevChecks.rig(m)` / `rigs()`(docs/discoveries/ANIMAL_RIG_MOTION.md 몸 구조 7종 필수 뼈·뼈 50 이하·Root 발밑·-Z 정면·AnimationController·Idle/Walk/Attack/Hit/Death 애니), `tools/devloop/mob_assets.py`(BOSS_BRIEF·FIELD_COMBAT·NAVAL_QUEST 지시서와 자동 배치 목록에 적혔는데 아직 미등록인 배·몹 파일 = 지금 만들 것, 등록됐는데 안 쓰는 몹 모델).
+- **렉·행동:** `DevChecks.crowd()`(몹·배 수와 부품, Studio 는 화면 속도 기록만), `DevChecks.mobTrace(초)`(대기·순찰·추적·공격·도망·쓰러짐 순서, 경고: 멈춤·왔다갔다).
+- **표·자동:** `tools/devloop/ship_mob_table.py <REPORT.md|실행번호>` → 배·몹 점검표. `_map.json`: Ships/NavalBattle/Bosses/Combat/AssetLoader 바뀌면 배 사진첩, FieldScene/FieldMotion/CommonMotion/Pose/ActionCombat 바뀌면 몹 검사가 자동 선택(merge_train `--studio`).
+
+## 바이브 엔진 v8 — 렌더링·리깅·메쉬 제작 돕기 (2026-11-29 오너: "렌더링이나 리깅 메쉬 등등 제작에 도움되는 엔진 코드 … 모두 적용")
+GLB 를 로블록스에 올리기 전에 이 컴퓨터에서 바로 보고 고친다. 게임 코드는 안 건드린다.
+- **검사:** `python3 tools/devloop/glb_tool.py inspect <glb> [--kind Monsters]` — 폴리곤·재질·텍스처(크기·색 수·하얗게 빠짐·너무 어두움)·크기(스터드)·원점·긴 축, 메쉬 고장(뒤집힌 면·구멍·겹친 점·떠 있는 조각·찌그러진 면), 리그(뼈 수·표준 뼈·안 묶인 점·4개 넘게 묶인 점), 애니(필수 이름·공격 예고 0.45초·걷기 발 미끄럼+권장 속도·관절 반대로 꺾임).
+- **고치기:** `fix <glb> -o out [--yaw 90|180|270] [--height 스터드] [--tex 1024]`(원점 발밑 가운데=감싸는 MareRoot 노드, 메쉬 점은 그대로) · `mobile <glb> -o out [--ratio 0.5]`(뼈 없는 메쉬 폴리곤 줄이기, 초안 — 비교 사진으로 확인) · `rename-bones <glb> -o out --to r15|animal`(KayKit·Mixamo·Kenney → 표준, 원래 이름은 extras.originalName).
+- **바로 보기:** `python3 tools/devloop/glb_preview.py sheet|gif|far|compare|all <glb>` — 앞·옆·뒤·위 한 장(격자 1칸=1스터드), 동작별 GIF, 60스터드 실루엣(720 화면 키 픽셀), 전·후 나란히. three.js 는 ~/.cache 에 받음(저장소에 안 넣음).
+- **무게표:** `glb_tool.py budget <폴더…>` — 종류별 삼각형·텍스처 MB·예산 넘는 모델·긴 축 방향이 다른 모델. 예산: Monsters/Animals 3천(지시서), 나머지는 임시.
+- **입고 연결:** `dropbox_inbox.py` 가 GLB 를 검사해 읽기 불가·뼈에 안 묶인 점만 거부, 나머지는 경고로 `docs/assets/dropbox_inbox_report.md` 이유 칸에 남긴다(검사기 오류는 업로드를 막지 않음).
+- ※ 아직 없음: Step·Hit 키프레임 표시는 glTF 에 저장 안 돼 검사 못 함(Roblox 애니 편집기에서 넣기).
+## 바이브 엔진 v9 — 실제로 돌아가게 (2026-11-29 오너: "실제 바이브 엔진이어야 한다" · "게속 업데이트 너 아이디어 적용")
+이번 판에서 실제로 막혔던 곳을 고쳤다.
+- **qa 새 실패 가르기:** `qa_new_failures.py` 가 KNOWN 에 없는 실패를 origin/main 임시 작업 폴더에서 다시 돌려 "본판에서도 실패(내 탓 아님)"을 따로 보인다(`--no-main` 으로 끔). vibe_check 도 이걸 쓴다.
+- **합치기:** `merge_train.py` 는 방금 올린 직후의 옛 '충돌' 상태를 두 번 더 확인한 뒤에만 건너뛰고(실제로 v8 이 헛충돌로 건너뛰어짐), 검사가 떨어지면 떨어진 단계·끝쪽 오류 줄을 바로 찍는다. 경로 조건으로 아예 안 도는 검사(tools 만 바꾸면 gates 없음)는 나머지가 끝나고 10분 뒤 "해당 없음"으로 보고 진행(v8 이 이걸 영원히 기다렸음).
+- **400자 자름 피하기:** Studio 실행기는 단계 출력을 약 400자에서 자른다(MODELS 196개 중 25개만 남았음). 긴 결과는 `DevChecks.page("이름", 장, "함수", 인자…)` 로 360바이트씩 «…» 나눠 받고(`studio_pages.steps` 가 단계 생성), 표 도구가 `studio_pages.join` 으로 잇는다. 모델 감사·배 사진첩·몹 뼈대 검사가 이 방식.
+- **한글 바이트 자르기 금지(Studio 스크립트):** `string.sub(글,1,N)` 은 한글 중간을 잘라 깨진 글자를 남기고, 그 출력이 Studio 도구 응답을 망가뜨려 단계가 시간 초과로 끝날 수 있다(주민 생활 10단계 3번 연속 — 원인 후보). `tools/devloop/studio_utf8_cut.py --fix` 가 글자 경계 `__cut(글,N)` 으로 바꾸고(127곳 바꿈), vibe_check 가 `--check` 로 막는다.
+- **배·몹 검사 헛경보 고침(첫 실측 뒤):** 배 36척 모두 '옆으로놓임'은 헛경보 — NavalBattle 이 긴 쪽을 X축으로 돌려 놓는다 → 긴 축은 기록만 하고 다른 배와 다를 때만 표시. 보관 원본의 '안붙은조각'도 헛경보(원본은 원래 안 고정) → 놓인 모델만 센다. 몹 '박힘'은 몸 가운데가 아니라 발 부품마다 땅을 잰다(모래 언덕 비탈 헛경보). 몹 사진 카메라는 몹 너머에서(플레이어가 가렸음).
+- **모델 크기 튐:** `model_table.py` 가 같은 그룹 가운데값의 12배 넘는 모델을 표시(닭 227·소 917 스터드 원본 — 놓을 때 크기 맞추는 곳은 괜찮음).
+- **Studio 우편함:** `studio_queue.py --drain` 은 잠금으로 한 번에 하나만 돈다(둘이 돌면 같은 Studio 자리를 두고 서로 취소됨). 도는 중 새로 들어온 것도 이어서 처리. 보고서에 SHIPS·RIGS·MOBTRACE·MODELS 줄이 있으면 배·몹·모델 점검표를 자동으로 만들어 묶음 댓글에 붙인다.
+
+## 바이브 엔진 v10 — 검사의 검사 (2026-11-29 오너: "게속 엔진 고도화")
+검사가 틀리면 엔진 전체가 거짓말을 한다. 오늘 실제로 겪은 세 가지를 자동으로 잡는다(`tools/devloop/studio_report.py`).
+- **검사 자체 의심:** 같은 검사가 5번 넘게 나왔는데 모두 실패면 "🤔 검사 자체 의심" 절을 띄운다(배 36척 모두 '옆으로놓임' — 게임은 긴 쪽을 X축으로 돌려 놓으므로 헛경보였음). 사진·게임 코드로 먼저 확인.
+- **헛경보 장부:** 확인된 헛경보는 `tools/devloop/false_alarms.json`(check·match 정규식·why·since)에 적는다 → 보고서에 "🟡 헛경보"로 따로 두고 실패로 세지 않는다. 검사를 고쳐 더 안 나오면 지운다.
+- **CI 흉내(vibe_check):** gates 단계를 돌릴 때 GitHub 처럼 단계끼리 같은 RUNNER_TEMP·GITHUB_OUTPUT 을 쓰고, `if:` 조건(event_name·steps 출력)을 계산하며, PR 바뀐 파일 목록은 로컬 git diff 로 답하는 gh 대역을 쓴다(전엔 배 생산 단계가 로컬에서만 헛실패).
+- **같은 단계 반복 실패:** 실패 단계를 `.studio/abort_history.jsonl` 에 원래 스크립트 이름·단계(합친 스크립트의 'BATCH i/n 이름' 표시로 역산)로 쌓고, 같은 곳이 또 멈추면 "🔁 반복 실패 — 다시 돌리지 말고 그 단계 코드를 고친다"를 띄운다(주민 생활 10단계 3번).
+
 ## 한방패치
 
 중앙정책 fixedAutonomousDevelopmentOperatingContract.ownerRequestedVibeOneShotPatch를 따른다.

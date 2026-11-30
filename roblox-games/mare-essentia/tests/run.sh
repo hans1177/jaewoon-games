@@ -228,7 +228,7 @@ else
   echo "PIL 없음: 256색 검사 건너뜀"
 fi
 echo "== 타입 검사 =="
-"$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau" "$TMP/resident_sim.test.luau" "$TMP/save_compat.test.luau" "$TMP/save_fixtures.luau"
+"$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau" "$TMP/resident_sim.test.luau" "$TMP/save_compat.test.luau" "$TMP/save_fixtures.luau" "$TMP/story_links.test.luau" "$TMP/economy_sim.luau" "$TMP/tts_budget.test.luau" "$TMP/naval_sim.luau"
 echo "OK"
 
 echo "== 로직 테스트 =="
@@ -250,6 +250,13 @@ echo "== 주민 하루 미리 돌리기(통계) =="
 (cd "$TMP" && "$LUAU" resident_sim.test.luau)
 echo "== 저장 호환(옛 저장 표본) =="
 (cd "$TMP" && "$LUAU" save_compat.test.luau)
+echo "== 이야기 연결 =="
+(cd "$TMP" && "$LUAU" story_links.test.luau)
+echo "== 시세 모의실험·보상 균형(보고) =="
+(cd "$TMP" && "$LUAU" economy_sim.luau)
+(cd "$TMP" && "$LUAU" naval_sim.luau)
+echo "== 음성 예산 =="
+(cd "$TMP" && "$LUAU" tts_budget.test.luau)
 
 echo "== 마을 경제 테스트 =="
 (cd "$TMP" && "$LUAU" economy.test.luau)

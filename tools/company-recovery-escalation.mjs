@@ -270,7 +270,14 @@ export function escalateDeploymentFailure({event={},jobsInput={},gameQueueInput=
     &&['STUDIO_ASSET_AUDIT_FAILED','STUDIO_FEATURE_AUDIT_FAILED','STUDIO_OBSERVED_RUNTIME_WARNINGS'].includes(studioSignature)
     ?tasks.filter(task=>clean(task.gameId)===gameId&&clean(task.target).toLowerCase()==='roblox'
       &&task.assetProductionLane===true&&clean(task.id).includes('studio-evolution')
-      &&['queued','failed'].includes(clean(task.status).toLowerCase())
+      &&(['queued','failed'].includes(clean(task.status).toLowerCase())
+        // 완료 자산은 새로운 공식 main 실화면 실패와 정확한 검증 소스가 일치할 때만 다시 검수한다.
+        ||(clean(task.status).toLowerCase()==='verified'
+          &&studioSignature==='STUDIO_ASSET_AUDIT_FAILED'&&clean(run.head_branch)==='main'
+          &&clean(task.sourceRevision).toLowerCase()===sha
+          &&!uniq(task.evidence).includes('studio-qa-run:'+runId)
+          &&!tasks.some(other=>['queued','running','blocked'].includes(clean(other.status).toLowerCase())
+            &&uniq(other.dependencies).includes(clean(task.id)))))
       &&task.ownerDevelopmentHold!==true&&task.ownerDevelopmentStopped!==true
       &&task.requiresOwnerDecision!==true&&task.protectedChange!==true
       &&task.paidResourceRequired!==true&&task.securityReviewRequired!==true

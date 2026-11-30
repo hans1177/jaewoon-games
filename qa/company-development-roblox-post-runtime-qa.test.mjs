@@ -253,7 +253,10 @@ test('post-runtime QA deduplicates heavy scans while Studio planning avoids the 
   const studioPlan=workflow.slice(studioPlanAt,studioAutoPlayAt);
   assert.doesNotMatch(studioPlan,/\n\s+needs:\s+dedupe(?:\s|$)/);
   assert.match(studioPlan,/concurrency:\n\s+group: roblox-studio-mcp-plan-/);
-  assert.match(studioPlan,/runs-on: ubuntu-slim/);
+  assert.match(studioPlan,/runs-on: ubuntu-24\.04/);
+  assert.match(studioPlan,/Prepare exact Place artifacts on hosted runner/);
+  assert.match(studioPlan,/ROBLOX_STUDIO_CLOUD_PLACE_HASH_MISMATCH/);
+  assert.match(studioPlan,/--mode=validate-place/);
   assert.match(studioPlan,/ROBLOX_STUDIO_MCP_PLAN_RUNNER=HOSTED_CONTROL/);
   assert.match(studioPlan,/ROBLOX_STUDIO_SHARED_HOST_CONSUMED_BY_PLANNER=NO/);
   assert.doesNotMatch(studioPlan,/runs-on:[^\n]*roblox-studio-authenticated/);

@@ -317,6 +317,38 @@ return function(D, S)
 		state.fame += quest.rewardFame
 		table.insert(msgs, string.format("%s: %s (+%d코인, 명성 +%d)", label, quest.name, quest.rewardCoins, quest.rewardFame))
 		local _, ending = storyOf(quest)
+		-- 실제 후속 색인과 선행·국가·선택 조건을 사용한다. 완료한 갈래는 다시 안내하지 않는다.
+		local following = {}
+		local giverNames = { board = "주점", battle = "전투 본부", market = "상인 길드", harbor = "항만청", diplomacy = "왕궁·외교", scholar = "학자", gwent = "카드 대결", explore = "탐험", tech = "연구소", status = "선장실", war = "함대전" }
+		for _, nextId in D.Quests.Followups[quest.id] or {} do
+			local follow = D.Quests.ById[nextId]
+			if follow and not state.quests.done[nextId] then
+				local checkState = state
+				-- 다른 항구의 현장 의뢰는 현지 도착 시 기존 공개 조건으로 확인한다.
+				if follow.exploreSite and follow.portId and follow.portId ~= state.portId then
+					checkState = table.clone(state)
+					checkState.portId = follow.portId
+				end
+				if visible(checkState, follow) then
+					local parts = { follow.name }
+					local person = follow.speaker or follow.guide
+					if not person and follow.companionId then
+						local companion = D.Specialties.CompanionById[follow.companionId]
+						person = companion and companion.name
+					end
+					if person then table.insert(parts, "담당: " .. person) end
+					local place = follow.portId and D.Ports.Ports[follow.portId]
+					if place then table.insert(parts, "목적지: " .. place.name) end
+					local facility = giverNames[follow.starterGiver]
+					if facility then table.insert(parts, "의뢰처: " .. facility) end
+					table.insert(parts, if state.quests.active[nextId] then "진행 중" elseif isAuto(follow) then "조건 달성 시 자동 기록" else "의뢰 확인")
+					table.insert(following, table.concat(parts, " · "))
+				end
+			end
+		end
+		if #following > 0 then
+			ending ..= "\n연계 의뢰 안내\n" .. table.concat(following, "\n")
+		end
 		table.insert(msgs, "「" .. quest.name .. "」 " .. ending)
 		-- [첫 카드] '첫 발견' 보상·일지는 유지하지만 자동 퀘스트 컷신을 재생하지 않는다.
 		-- [도시 자동 이벤트] 자동 달성 퀘스트는 같은 방문에서 한 편만 연출한다.

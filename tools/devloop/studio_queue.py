@@ -22,6 +22,7 @@
   studio_queue.py --cleanup
   (v4) studio_queue.py --ref X --auto                 # 바뀐 파일로 스크립트 고르기(studio_pick.py · _map.json)
   (v4) studio_queue.py --ref X --script a.json --enqueue   # 우편함에 넣기만(바로 안 돌림)
+  (v6) studio_queue.py --ref <합친커밋> --base <합친커밋>^ --auto   # 합친 뒤 자동 확인(merge_train --studio)
   (v4) studio_queue.py --drain                        # 우편함을 가지(ref)별로 한 판씩 묶어 돌림 → 내 요청끼리 줄을 다투지 않음
 종료 코드: 0 성공 · 1 실패/판정 실패 · 2 사용법
 """
@@ -50,7 +51,7 @@ def args_of(argv):
     i = 0
     while i < len(argv):
         k = argv[i]
-        if k in ("--script", "--ref", "--game", "--out", "--pr", "--tries"):
+        if k in ("--script", "--ref", "--game", "--out", "--pr", "--tries", "--base"):
             v = argv[i + 1]
             if k == "--script":
                 a["script"].append(v)
@@ -220,12 +221,39 @@ def report(rid, out, pr, merged=None, tag=None):
     image_md = ""
     if pr and tag and os.path.exists(os.path.join(out, "review_sheet.png")):
         image_md = attach_sheet(tag, os.path.join(out, "review_sheet.png"), rid)
+    # (v6 장부 자동 갱신) 보고서가 나오면 미확인 장부·하루 요약을 다시 계산해 .studio/ 에 둔다
+    try:
+        subprocess.run([sys.executable, os.path.join(HERE, "verify_ledger.py"), "--days", "2", "--md", os.path.join(ROOT, ".studio", "LEDGER.md")],
+                       capture_output=True, text=True, cwd=ROOT, timeout=600)
+        subprocess.run([sys.executable, os.path.join(HERE, "daily_summary.py"), "--md", os.path.join(ROOT, ".studio", "SUMMARY.md"),
+                        "--html", os.path.join(ROOT, ".studio", "SUMMARY.html")], capture_output=True, text=True, cwd=ROOT, timeout=600)
+    except Exception as e:
+        print("장부 갱신 실패:", e)
+    tables = auto_tables(md, out)
     if pr and os.path.exists(md):
         body = open(md, encoding="utf-8").read()
         head = body.split("## 단계 출력")[0][:6000]
-        msg = f"### 🎬 Studio 확인 (실행 {rid})\n\n{image_md}{head}\n\n사진·전체 보고서: https://github.com/{REPO}/actions/runs/{rid}\n"
+        msg = f"### 🎬 Studio 확인 (실행 {rid})\n\n{image_md}{head}\n\n{tables[:5000]}\n\n사진·전체 보고서: https://github.com/{REPO}/actions/runs/{rid}\n"
         sh(["gh", "api", f"repos/{REPO}/issues/{pr}/comments", "-f", f"body={msg}"], check=False)
     return rep.returncode
+
+
+def auto_tables(md, out):
+    """(v9) 보고서에 배·몹·모델 줄이 있으면 점검표를 자동으로 만들어 붙인다."""
+    if not os.path.exists(md):
+        return ""
+    text = open(md, encoding="utf-8").read()
+    parts = []
+    for marker, tool, name in (("SHIPS ", "ship_mob_table.py", "SHIP_MOB.md"), ("RIGS ", "ship_mob_table.py", "SHIP_MOB.md"),
+                               ("MOBTRACE ", "ship_mob_table.py", "SHIP_MOB.md"), ("MODELS ", "model_table.py", "MODELS.md")):
+        dest = os.path.join(out, name)
+        if marker in text and os.path.exists(os.path.join(HERE, tool)) and not os.path.exists(dest):
+            r = subprocess.run([sys.executable, os.path.join(HERE, tool), md, "--md", dest], capture_output=True, text=True, cwd=ROOT)
+            if os.path.exists(dest):
+                parts.append(open(dest, encoding="utf-8").read())
+            elif r.stderr:
+                print(f"{tool} 실패:", r.stderr[-300:])
+    return "\n".join(parts)
 
 
 # ── 6. 정리 ──────────────────────────────────────────────────────────
@@ -269,7 +297,8 @@ def main(argv):
     if a.get("auto") and a["ref"]:
         sys.path.insert(0, HERE)
         import studio_pick
-        base = "origin/main"
+        # 합쳐진 커밋을 볼 때는 --base <커밋>^ 로 "그 묶음이 바꾼 것"만 고른다(v6, merge_train --studio)
+        base = a.get("base") or "origin/main"
         a["script"] += [p for p in studio_pick.pick(base, resolve(a["ref"]), a["game"]) if p not in a["script"]]
         print("자동 선택:", a["script"])
     if a.get("enqueue"):
@@ -280,10 +309,34 @@ def main(argv):
         print(f"우편함 {len(items)}건")
         return 0
     if a.get("drain"):
-        items = inbox_load()
-        if not items:
-            print("우편함 비어 있음")
+        # (v9) 처리는 한 번에 하나만: 둘이 동시에 돌면 같은 Studio 자리를 두고 서로 취소시킨다(실제로 겪음)
+        import fcntl
+        os.makedirs(os.path.dirname(INBOX), exist_ok=True)
+        lock = open(os.path.join(os.path.dirname(INBOX), "drain.lock"), "w")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            print("다른 처리가 이미 돌고 있음 → 우편함에 남겨 두면 그쪽이 이어서 처리")
             return 0
+        code = 0
+        rounds = 0
+        while rounds < 5:
+            items = inbox_load()
+            if not items:
+                if rounds == 0:
+                    print("우편함 비어 있음")
+                break
+            rounds += 1
+            code |= drain_once(items)
+        return code
+    if not a["script"]:
+        print(__doc__)
+        return 2
+    return run_batch(a)
+
+
+def drain_once(items):
+    if True:
         inbox_save([])
         groups = {}
         for it in items:
@@ -296,9 +349,9 @@ def main(argv):
             print(f"== 묶음 {ref}: {len(g['scripts'])}개")
             code |= main(sub)
         return code
-    if not a["script"]:
-        print(__doc__)
-        return 2
+
+
+def run_batch(a):
     merged = merge_scripts(a["script"])
     h = batch_hash(merged)
     if a.get("plan"):

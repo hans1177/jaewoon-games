@@ -24,6 +24,17 @@ def pick(base, head, game):
     sdir = f"roblox-games/{game}/tools/devloop/studio-scripts"
     m = json.load(open(os.path.join(ROOT, sdir, "_map.json"), encoding="utf-8"))
     out = []
+    # (v9) Studio 스크립트 파일 자체가 바뀌면 그 스크립트를 먼저 다시 돌린다(바뀐 줄 많은 순)
+    changed = [f for f in files if f.startswith(sdir + "/") and f.endswith(".json") and not os.path.basename(f).startswith("_")]
+    if changed:
+        stat = subprocess.run(["git", "diff", "--numstat", f"{base}...{head}", "--", *changed], capture_output=True, text=True, cwd=ROOT).stdout
+        size = {}
+        for line in stat.splitlines():
+            a, d, f = (line.split("\t") + ["", "", ""])[:3]
+            size[f] = (int(a) if a.isdigit() else 0) + (int(d) if d.isdigit() else 0)
+        for f in sorted(changed, key=lambda x: -size.get(x, 0)):
+            if os.path.exists(os.path.join(ROOT, f)) and f not in out:
+                out.append(f)
     for rule in m["rules"]:
         if any(fnmatch.fnmatch(f, g) or fnmatch.fnmatch("/" + f, g) for f in files for g in rule["match"]):
             for sc in rule["scripts"]:

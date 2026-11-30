@@ -767,6 +767,88 @@ jobs:
             for(const key of contextRecoveryKeys)approved.add(key);
             console.log('SECURITY_OWNER_CONTEXT_RECOVERY_EXACT_SCOPE=PASS');
           }
+          // OWNER_APPROVED_REFINED_MODEL_BEGIN: 2026-11-29 owner requested the exact private-registration policy.
+          // One reviewed before/after pair only. Unrelated policy changes still require review.
+          const refinedKey='assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration';
+          if(changes.includes(refinedKey)){
+            const before=base.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules;
+            const after=head.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules;
+            const rule=after?.refinedModelPrivateRegistration;
+            const requiredProof=[
+              'APPROVED_IMMUTABLE_PARENT_AND_DERIVATIVE_RIGHTS',
+              'EXACT_SOURCE_AND_CANDIDATE_SHA256',
+              'PASS_EXISTING_FORMAT_GEOMETRY_AND_SECURITY_CHECKS',
+              'SELECTED_POSITIVE_NUMERIC_COMPARISON',
+              'EXACT_12_VIEW_LOCAL_BEFORE_AFTER_IMAGES_AND_REVIEW_SHEET_HASHES',
+              'ACTUAL_COMPLETE_VISUAL_REVIEW_WITH_NO_REJECTED_OR_UNANSWERED_VIEW',
+              'NO_DUPLICATE_OR_BLOCKED_HASH'
+            ];
+            if(!before||!rule||Object.hasOwn(before,'refinedModelPrivateRegistration')
+              ||!same(changes.slice().sort(),['version',refinedKey].sort())
+              ||!same(changedPaths,[policyPath])
+              ||base.version!==611||head.version!==612
+              ||execFileSync('git',['rev-parse',process.env.BASE_SHA+':'+policyPath],{encoding:'utf8'}).trim()!=='930005dd7ad0399a260172792e3140044059da02'
+              ||execFileSync('git',['hash-object',policyPath],{encoding:'utf8'}).trim()!=='591524e90823cd00ec272902f1833e72abc36629')
+              throw new Error('SECURITY_OWNER_REFINED_MODEL_EXACT_SCOPE_INVALID');
+            const reconstructed=structuredClone(head);
+            reconstructed.version=base.version;
+            delete reconstructed.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration;
+            if(!same(reconstructed,base)
+              ||rule.registrationPurpose!=='PRIVATE_PLATFORM_VALIDATION_ONLY'
+              ||rule.implementationStatus!=='POLICY_AUTHORIZED_IMPLEMENTATION_PENDING'
+              ||rule.automaticPrivateCandidateRegistrationAllowed!==true
+              ||rule.privateValidationTargetOnly!==true
+              ||rule.activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden!==true
+              ||rule.verifiedCompanyLibraryPromotionStillRequiresRuntimeVerifiedConsumer!==true
+              ||rule.platformAssetIdAndUsePermissionEvidenceRequiredToClaimRegistered!==true
+              ||rule.failedOrUnverifiedCandidateMayNotReplaceOriginal!==true
+              ||rule.originalAssetAndExistingAssetIdsPreserved!==true
+              ||rule.localRenderOrAssetIdAloneIsNotRuntimePass!==true
+              ||rule.freeExistingRouteOnly!==true
+              ||rule.duplicateRegistrationForbidden!==true
+              ||rule.newPipelineQueueOrReleaseGateForbidden!==true
+              ||rule.existingLockedF0F9SequenceUnchanged!==true
+              ||!same(rule.requiredBeforePrivateRegistration,requiredProof)
+              ||after.runtimeVerifiedConsumerRequiredBeforeCompanyAssetPromotion!==true
+              ||after.originalAssetImmutable!==true
+              ||after.positivePromotionRequiresVerifiedPass!==true)
+              throw new Error('SECURITY_OWNER_REFINED_MODEL_INVARIANTS_FAIL');
+            approved.add(refinedKey);
+            console.log('SECURITY_OWNER_REFINED_MODEL_EXACT_REVIEW=PASS');
+          }
+          // OWNER_APPROVED_REFINED_MODEL_END
+          // OWNER_APPROVED_REFINED_CANONICAL_BEGIN: explicit owner authorization, 613 only.
+          // The separate registration permission does not approve binding, publication, or F0-F9 changes.
+          const canonicalRegistrationChanges=['registrationPurpose','privateValidationTargetOnly','canonicalTargetRegistrationAllowed',
+            'canonicalTargetMustMatchExistingGame','registrationLedgerMustRemainSeparateFromActiveBindings',
+            'canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse'].map(k=>refinedKey+'.'+k);
+          if(changes.some(k=>canonicalRegistrationChanges.includes(k))){
+            const before=base.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules?.refinedModelPrivateRegistration;
+            const rule=head.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules?.refinedModelPrivateRegistration;
+            if(!before||!rule||base.version!==612||head.version!==613
+              ||!same(changes.slice().sort(),['version',...canonicalRegistrationChanges].sort())
+              ||!same(changedPaths,[policyPath])
+              ||execFileSync('git',['rev-parse',process.env.BASE_SHA+':'+policyPath],{encoding:'utf8'}).trim()!=='591524e90823cd00ec272902f1833e72abc36629'
+              ||execFileSync('git',['hash-object',policyPath],{encoding:'utf8'}).trim()!=='c08af214076233b6412c55387201daef2434d3c2')
+              throw Error('SECURITY_OWNER_REFINED_CANONICAL_EXACT_SCOPE_INVALID');
+            const expected=structuredClone(before);
+            expected.registrationPurpose='UNBOUND_PLATFORM_VALIDATION_ONLY';
+            expected.privateValidationTargetOnly=false;
+            for(const k of ['canonicalTargetRegistrationAllowed','canonicalTargetMustMatchExistingGame',
+              'registrationLedgerMustRemainSeparateFromActiveBindings','canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse'])expected[k]=true;
+            const reconstructed=structuredClone(head);
+            reconstructed.version=base.version;
+            reconstructed.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration=before;
+            if(!same(reconstructed,base)||!same(Object.entries(rule).sort(),Object.entries(expected).sort())
+              ||before.registrationPurpose!=='PRIVATE_PLATFORM_VALIDATION_ONLY'||before.privateValidationTargetOnly!==true
+              ||rule.activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden!==true
+              ||rule.originalAssetAndExistingAssetIdsPreserved!==true
+              ||rule.existingLockedF0F9SequenceUnchanged!==true||rule.freeExistingRouteOnly!==true)
+              throw Error('SECURITY_OWNER_REFINED_CANONICAL_INVARIANTS_FAIL');
+            for(const k of canonicalRegistrationChanges)approved.add(k);
+            console.log('SECURITY_OWNER_REFINED_CANONICAL_EXACT_REVIEW=PASS');
+          }
+          // OWNER_APPROVED_REFINED_CANONICAL_END
           const bad=changes.filter(key=>!approved.has(key)&&!webFlow.test(key)&&!ownerScope.test(key)&&!(focusChanged&&focusKeys.has(key))&&!designKeys.has(key)&&!(publicationChanged&&publicationKeys.has(key))&&!(localWebChatAdded&&(key==='localVibeWebChat'||key==='localVibeWebChat.existingPwaOwnerCommentReceiver'))&&!(localWebDevelopmentAdded&&key==='localVibeWebDevelopment'));
           if(!changes.length||changes.length>70||bad.length)throw new Error('SECURITY_AUTO_POLICY_UNAPPROVED_SCOPE:'+bad.join(','));
           const scope=head.ownerActiveDevelopmentScope20261009;

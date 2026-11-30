@@ -20,6 +20,7 @@
 종료 코드: 이상 화면이 있으면 1 (비슷함 경고는 0, 보고서에만 적음)
 """
 import glob
+import json
 import os
 import re
 import subprocess
@@ -216,6 +217,67 @@ def expectations(script_path):
     return {s["name"]: s["expect"] for s in steps if s.get("type") == "capture" and s.get("expect")}
 
 
+HISTORY = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".studio", "abort_history.jsonl")
+
+
+def script_of_step(script_path, step):
+    """합친 스크립트에서 n번째 단계가 어느 원래 스크립트의 몇 번째 단계인지('BATCH i/n 이름' 표시로 찾는다)."""
+    try:
+        steps = json.load(open(script_path, encoding="utf-8"))
+    except Exception:
+        return None, step
+    name, start = "?", 0
+    for i, st in enumerate(steps[: step + 1]):
+        m = re.search(r"BATCH \d+/\d+ ([\w.-]+)", str(st.get("code", "")))
+        if m:
+            name, start = m.group(1), i
+    if name == "?":
+        return None, step
+    return name, step - start
+
+
+def script_of_step_out(steps, step):
+    """스크립트 파일이 없을 때: 단계 출력의 'n:BATCH i/k 이름' 표시로 찾는다."""
+    name, start = None, 0
+    for st in steps or []:
+        m = re.match(r"(\d+):BATCH \d+/\d+ ([\w.-]+)", st)
+        if m and int(m.group(1)) <= step and int(m.group(1)) >= start:
+            name, start = m.group(2), int(m.group(1))
+    return name, step - start
+
+
+def repeated_abort(reasons, script_path, run_id, steps=None):
+    """(v10) 이번 실패 단계를 기록하고, 같은 스크립트 같은 단계가 전에도 멈췄으면 알린다."""
+    ab = next((r for r in reasons or [] if r.startswith("STUDIO_SCRIPT_ABORT_STEP=")), None)
+    if not ab:
+        return []
+    m = re.search(r"=(\d+)", ab)
+    if not m:
+        return []
+    step = int(m.group(1))
+    name, local = script_of_step(script_path, step) if script_path else (None, step)
+    if not name:
+        name, local = script_of_step_out(steps, step)
+    detail = next((r.split("=", 1)[1] for r in reasons if r.startswith("STUDIO_SCRIPT_FAILURE_DETAIL=")), "")
+    key = f"{name or '?'}#{local}"
+    hist = []
+    if os.path.exists(HISTORY):
+        for line in open(HISTORY, encoding="utf-8"):
+            try:
+                hist.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+    same = [h for h in hist if h.get("key") == key and str(h.get("run")) != str(run_id)]
+    if not any(str(h.get("run")) == str(run_id) for h in hist):
+        os.makedirs(os.path.dirname(HISTORY), exist_ok=True)
+        with open(HISTORY, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"key": key, "run": str(run_id), "detail": detail[:120]}, ensure_ascii=False) + "\n")
+    if not same:
+        return []
+    return [f"`{name}` 의 {local}번째 단계가 {len(same) + 1}번째 같은 곳에서 멈춤({detail[:80]}). 이전 실행: {', '.join(str(h['run']) for h in same[-3:])}",
+            "다시 돌리기보다 그 단계 코드를 고친다(무거운 반복·한글 바이트 자르기·yield 대기 등)."]
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -287,7 +349,28 @@ def main():
         body = st.split(":", 1)[1] if ":" in st else st
         for m in re.finditer(r"CHECK (\w+)=(PASS|FAIL) ?([^|]*)", body):
             checks.append((st.split(":", 1)[0], m.group(1), m.group(2), m.group(3).strip()))
+    # (v10) 알려진 헛경보는 따로 둔다(false_alarms.json)
+    known_fp = []
+    try:
+        fa = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "false_alarms.json"), encoding="utf-8")).get("items", [])
+    except Exception:
+        fa = []
+    for i, c in enumerate(checks):
+        if c[2] == "FAIL":
+            for it in fa:
+                if it.get("check") == c[1] and re.search(it.get("match", "$^"), c[3]):
+                    checks[i] = (c[0], c[1], "KNOWN", c[3])
+                    known_fp.append((c, it.get("why", "")))
+                    break
     failed = [c for c in checks if c[2] == "FAIL"]
+    # (v10) 검사 자체 의심: 같은 검사가 5번 넘게 나왔는데 모두 실패면 대상보다 검사 기준이 틀렸을 가능성이 크다
+    suspect = []
+    by = {}
+    for c in checks:
+        by.setdefault(c[1], []).append(c[2])
+    for name, rs in by.items():
+        if len(rs) >= 5 and all(r == "FAIL" for r in rs):
+            suspect.append((name, len(rs)))
     # 검토판 + 볼 것 목록
     review_sheet(files, os.path.join(out, "review_sheet.png"))
     expects = expectations(arg("--script"))
@@ -307,9 +390,17 @@ def main():
         sig = next((r for r in reasons if r.startswith("STUDIO_QA_FAILURE_SIGNATURE")), "")
         if "MCP_TOOL_TIMEOUT" in sig:
             L += ["- 뜻: Studio 한 단계가 45초 안에 끝나지 않음(무거운 luau 단계 또는 Studio 멈칫). 그 단계를 가볍게 나누거나 다시 돌린다.", ""]
+    rep = repeated_abort(reasons, arg("--script"), sys.argv[1], steps)
+    if rep:
+        L += ["## 🔁 같은 단계 반복 실패 (검사 스크립트 문제일 가능성)", ""] + [f"- {x}" for x in rep] + [""]
+    if suspect:
+        L += ["## 🤔 검사 자체 의심 (모두 실패)", ""]
+        L += [f"- `{n}` {k}건 모두 실패 → 대상이 다 나쁘기보다 검사 기준이 게임 규칙과 다를 수 있다. 사진과 게임 코드로 먼저 확인(예: 배 36척 '옆으로놓임'은 헛경보였음). 확인되면 tools/devloop/false_alarms.json 에 적는다." for n, k in suspect]
+        L += [""]
     if checks:
-        L += [f"## 자동 판정 {len(checks) - len(failed)}/{len(checks)} 통과", "", "| 단계 | 검사 | 결과 | 내용 |", "|---|---|---|---|"]
-        L += [f"| {s_} | {n} | {'✅' if r == 'PASS' else '❌'} | {d[:160]} |" for s_, n, r, d in checks]
+        L += [f"## 자동 판정 {len([c for c in checks if c[2] == 'PASS'])}/{len(checks)} 통과" + (f" · 알려진 헛경보 {len(known_fp)}" if known_fp else ""), "", "| 단계 | 검사 | 결과 | 내용 |", "|---|---|---|---|"]
+        mark = {"PASS": "✅", "FAIL": "❌", "KNOWN": "🟡 헛경보"}
+        L += [f"| {s_} | {n} | {mark.get(r, r)} | {d[:160]} |" for s_, n, r, d in checks]
         L += [""]
     if angle_avg:
         L += ["## 항구끼리 얼마나 다른가 (같은 각도 평균 유사도, 낮을수록 다름)", "", "| 각도 | 평균 유사도 |", "|---|---|"]

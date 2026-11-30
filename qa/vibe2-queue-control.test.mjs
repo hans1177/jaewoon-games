@@ -500,6 +500,26 @@ test('enqueue and reservation retain the exact single-object motion source bindi
   assert.deepEqual(reserved.task.motionRepairWorkUnit,queue.tasks[0].motionRepairWorkUnit);
 });
 
+test('asset detail review survives existing queue normalization and reservation without granting execution authority',()=>{
+  const review={styles:['CARTOON'],platforms:['ROBLOX'],captureContract:{cameraHash:'camera',lightingHash:'light',actionId:'idle',seed:1,durationSeconds:1,normalizedTimes:[0,.5,1]},
+    captures:[{recipeId:'prop',sourceHash:'original',artifactRef:'qa/prop.png',artifactHash:'current-capture'}],
+    findings:[{id:'defect',recipeId:'prop',failureCode:'OVERLAP',region:'base',parameterKeys:['clearance'],normalizedTimeRange:[0,1]}]};
+  const queue=add(createVibeContinuousQueue(),'detail-prop','fantasy-survival','roblox',{
+    assetProductionLane:true,responsibleFiles:['roblox-games/fantasy-survival/World.luau'],
+    evidence:['asset-production-parallel:v1'],assetDetailReview:review
+  });
+  const baseline=structuredClone(review);
+  review.findings[0].parameterKeys.push('unrelated');
+  assert.deepEqual(queue.tasks[0].assetDetailReview,baseline);
+  const restored=createVibeContinuousQueue(JSON.parse(JSON.stringify(queue)));
+  const reserved=reserveNextVibeTask(restored,{lane:'asset-development',policy:{}});
+  assert.equal(reserved.reserved,true);
+  assert.deepEqual(reserved.task.assetDetailReview,baseline);
+  assert.notEqual(reserved.task.status,'verified');
+  const plain=createVibeContinuousQueue({tasks:[{id:'plain'}]}).tasks[0];
+  assert.equal(Object.hasOwn(plain,'assetDetailReview'),false);
+});
+
 test('internal asset focus reserves 63 independent objects without consuming game presentation tasks',()=>{
   const tasks=Array.from({length:100},(_,i)=>({id:'motion-'+i,gameId:'fantasy-survival',target:'roblox',department:'graphics',type:'implementation',goal:'motion',assetProductionLane:true,ownerDirective:true,priority:'critical',status:'queued',sourceRoot:'assets/roblox/world-ghosts/motions',responsibleFiles:['assets/roblox/world-ghosts/motions/ghost-'+i+'.luau'],motionRepairWorkUnit:{scope:'INTERNAL_ASSET_LIBRARY',objectId:'ghost-'+i,clipId:'walk'}}));
   tasks.push({id:'game-presentation',gameId:'other',target:'roblox',goal:'game',assetProductionLane:true,status:'queued',priority:'critical',ownerDirective:true,responsibleFiles:['roblox-games/other/client/Game.client.luau']});
@@ -4055,4 +4075,28 @@ test('owner Mare-only queue cancels every other game task, clears reservations a
   assert.equal(delayed.updated,false,'late worker PASS must not overwrite owner cancellation');
   assert.equal(delayed.outcome,'CANCELLED');
   assert.equal(delayed.queue.tasks.find(t=>t.id==='other-running').status,'cancelled');
+});
+
+test('asset candidate time accumulates once per current reservation and preserves explicit rarity metadata',()=>{
+ const task={id:'quality-ship',gameId:'mare-essentia',target:'roblox',department:'graphics',
+  type:'implementation',assetProductionLane:true,assetRarity:'전설',assetRole:'SHIP',
+  assetRequirements:[{family:'PROP',role:'ship',rarity:'전설'}],status:'running',
+  reservationId:'quality-lease-a',maxRetries:5,evidence:[]};
+ const result={taskId:task.id,reservationId:task.reservationId,outcome:'FAIL',blocker:'asset-detail-review',
+  variant:'primary',metrics:{candidateMs:1500,workerTotalMs:9000,qaMs:3000}};
+ const first=applyVibeFanInResults(createVibeContinuousQueue({tasks:[task]}),[result]);
+ const row=first.queue.tasks[0];
+ assert.equal(row.assetRarity,'전설');
+ assert.equal(row.assetRequirements[0].rarity,'전설');
+ assert.equal(row.assetRequirements[0].role,'ship');
+ assert.ok(row.evidence.includes('asset-quality-workload:v1:1500:1:quality-lease-a'));
+ const stale=applyVibeFanInResults(first.queue,[result]);
+ assert.equal(stale.applied[0].outcome,'STALE_RESULT_SKIPPED');
+ const next=applyVibeFanInResults(createVibeContinuousQueue({tasks:[{...row,status:'running',reservationId:'quality-lease-b'}]}),
+  [{...result,reservationId:'quality-lease-b',metrics:{candidateMs:2000,workerTotalMs:10000}}]);
+ assert.deepEqual(next.queue.tasks[0].evidence.filter(value=>value.startsWith('asset-quality-workload:')),
+  ['asset-quality-workload:v1:3500:2:quality-lease-b']);
+ assert.notEqual(next.queue.tasks[0].status,'verified');
+ const normal=applyVibeFanInResults(createVibeContinuousQueue({tasks:[{...task,assetProductionLane:false}]}),[result]);
+ assert.ok(!normal.queue.tasks[0].evidence.some(value=>value.startsWith('asset-quality-workload:')));
 });

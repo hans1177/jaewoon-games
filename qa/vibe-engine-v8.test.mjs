@@ -1,0 +1,237 @@
+// [바이브 엔진 v8] 렌더링·리깅·메쉬 제작 돕기 (2026-11-29 오너: "렌더링이나 리깅 메쉬 등등 제작에 도움되는 엔진 코드 … 모두 적용")
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+const rd = (p) => fs.readFileSync(p, 'utf8');
+const tool = rd('tools/devloop/glb_tool.py');
+const hasNumpy = spawnSync('python3', ['-c', 'import numpy']).status === 0;
+
+test('메쉬: 입고 검사·고장 찾기·자동 손질·휴대폰판·색 빠짐', () => {
+  for (const k of ['def inspect(', 'def mesh_faults(', '"floatingBits"', '"flippedEdges"', 'def fix(', 'def mobile(', '색 없는 흰 재질', '하얗게 빠짐']) assert.ok(tool.includes(k), k);
+  // 게임 코드 안 건드림, 원점 고침은 감싸는 뿌리 노드(메쉬 점은 그대로)
+  assert.match(tool, /"name": "MareRoot"/);
+});
+
+test('리깅: 뼈 이름 변환·리그 검사·애니 검사·발 미끄럼·관절 꺾임', () => {
+  for (const k of ['def rename_bones(', 'R15_MAP', 'ANIMAL_MAP', '"unbound"', '"over4"', 'windupShort', 'peak < 0.45', '"sliding"', '"reversed"']) assert.ok(tool.includes(k), k);
+  assert.match(tool, /originalName/); // 원래 이름 기록
+});
+
+test('렌더링: 미리보기·움짤·60스터드·전후 비교 / 정리: 무게표·입고 보고', () => {
+  const pv = rd('tools/devloop/glb_preview.py');
+  for (const k of ['def sheet(', 'def gifs(', 'def far(', 'def compare(']) assert.ok(pv.includes(k), k);
+  assert.match(rd('tools/devloop/glb_render.mjs'), /60 \* 0\.28/);
+  assert.match(tool, /def budget\(/);
+  const inbox = rd('tools/devloop/dropbox_inbox.py');
+  assert.match(inbox, /glb_tool\.inspect\(t\.name, kind\)/);
+  assert.match(inbox, /검사기 자체 오류로 오너 업로드를 막지 않는다/);
+});
+
+test('실제 모델로 검사(numpy 있을 때)', { skip: !hasNumpy }, () => {
+  const r = spawnSync('python3', ['tools/devloop/glb_tool.py', 'inspect', 'roblox-games/mare-essentia/assets/animals/cat.glb', '--json']);
+  const rep = JSON.parse(r.stdout.toString());
+  assert.equal(rep.kind, 'Animals');
+  assert.ok(rep.tris > 100);
+  assert.ok(rep.anims.some((a) => a.name === 'walk'));
+});
+
+
+test('정밀 가공: 승인 강철 원본 실제 UV·PBR·형상 보존, 미검증 등록 차단', { skip: !hasNumpy || spawnSync('python3', ['-c', 'import PIL']).status !== 0 }, () => {
+  const game = 'roblox-games/mare-essentia';
+  const original = game + '/assets/people/cc0_metal_armor.glb';
+  const dir = fs.mkdtempSync(game + '/assets/inbox-hold/refine-test-');
+  const out = dir + '/test.glb';
+  const run = (...args) => spawnSync('python3', ['tools/devloop/glb_tool.py', ...args], {encoding:'utf8'});
+  try {
+    const r = run('refine', original, '-o', out, '--game', game, '--materials', '0:steel');
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    const proof = JSON.parse(r.stdout);
+    assert.equal(proof.triangles, 584);
+    assert.equal(proof.uvAddedPrimitives, 1);
+    assert.equal(proof.registrationStatus, 'HOLD_VISUAL_FIT_QA');
+    assert.equal(proof.materials[0].maps, 3);
+    const bytes = fs.readFileSync(out);
+    const gltf = JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
+    assert.equal(gltf.images.length, 3);
+    assert.ok(gltf.meshes[0].primitives[0].attributes.TEXCOORD_0 >= 0);
+    assert.notEqual(run('refine', original, '-o', out, '--materials', '0:steel').status, 0);
+    assert.notEqual(run('refine', original, '-o', original, '--materials', '0:steel').status, 0);
+    assert.notEqual(run('refine', original, '-o', dir+'/bad.glb', '--materials', '0:unknown').status, 0);
+    assert.match(rd('tools/devloop/register_asset.py'), /MODEL_REFINEMENT_VISUAL_FIT_REVIEW_REQUIRED/);
+  } finally { fs.rmSync(dir, {recursive:true,force:true}); }
+});
+
+test('정밀 가공 소재 9종 및 전후 12각도 비교 연결', () => {
+  for (const k of ['steel','brass','wood','leather','fabric','skin','stone','fur','scale']) assert.ok(tool.includes('"'+k+'": ('));
+  assert.match(tool, /def refine\(/);
+  assert.match(rd('tools/devloop/glb_preview.py'), /len\(ra\.get\("views", \[\]\)\) != 12/);
+});
+
+
+test('형태 보정: 기존 정점 이동 제한·경계 보존·면 방향 및 개선 점수', {skip: !hasNumpy}, () => {
+  const r = spawnSync('python3',['-c', 
+    'import sys; sys.path.insert(0,"tools/devloop"); import glb_tool as g; import numpy as n\n'+
+    'p=n.array([[x,y,0.03 if x==2 and y==2 else 0.] for y in range(5) for x in range(5)],float)\n'+
+    'p[:,2]+=0.04*(p[:,0]+p[:,1]); t=n.array([[a,a+1,a+5] if k==0 else [a+1,a+6,a+5] for y in range(4) for x in range(4) for a in [y*5+x] for k in range(2)])\n'+
+    'norm=n.tile([0.,0.,1.],(25,1)); q,m,r=g.smooth_surface(p,norm,t,.2,3)\n'+
+    'assert r["movedVertices"]>0 and r["energyAfter"]<r["energyBefore"],r\n'+
+    'assert r["maxRelativeDisplacement"]<=.00500001,r\n'+
+    'edge=[i for i in range(25) if i//5 in (0,4) or i%5 in (0,4)]; assert n.array_equal(q[edge],p[edge]); assert n.array_equal(m[edge],norm[edge])\n'+
+    'assert n.isfinite(q).all() and n.isfinite(m).all(); print(r)'], {encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('모바일 경량화: 연결된 점만 병합·UV 경계·스킨 보호·원본 덮어쓰기 차단', {skip: !hasNumpy}, () => {
+  const r = spawnSync('python3',['-c',
+    'import sys,tempfile,pathlib,json,struct; sys.path.insert(0,"tools/devloop"); import glb_tool as g; import numpy as n\n'+
+    'j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}; raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4); b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)\n'+
+    'N=101; p=n.array([[x/(N-1),y/(N-1),0.] for y in range(N) for x in range(N)],float); norm=n.tile([0.,0.,1.],(len(p),1)); t=n.array([[a,a+1,a+N] if k==0 else [a+1,a+N+1,a+N] for y in range(N-1) for x in range(N-1) for a in [y*N+x] for k in range(2)])\n'+
+    'uv=p[:,:2]*.1; attrs={"POSITION":b.add_accessor(p,5126,"VEC3",34962,True),"NORMAL":b.add_accessor(norm,5126,"VEC3",34962),"TEXCOORD_0":b.add_accessor(uv,5126,"VEC2",34962)}; b.j["meshes"][0]["primitives"]=[{"attributes":attrs,"indices":b.add_accessor(t.reshape(-1),5123,"SCALAR",34963)}]\n'+
+    'with tempfile.TemporaryDirectory() as d:\n'+
+    ' a=pathlib.Path(d)/"src.glb"; o=pathlib.Path(d)/"out.glb"; a.write_bytes(b.to_bytes()); original=a.read_bytes(); notes=g.mobile(a,o,.65); q=g.Glb.load(o); v,f,_=g.mesh_world_geometry(q,g.Scene(q)); print(notes,len(f)); assert a.read_bytes()==original; assert 0<len(f)<len(t); assert n.allclose(v.min(0),[0,0,0]) and n.allclose(v.max(0),[1,1,0]); assert g.mesh_faults(v,f)["pieces"]==1; assert g.mesh_faults(v,f)["flippedEdges"]==0\n'+
+    ' try: g.mobile(a,a,.5); assert False\n'+
+    ' except ValueError: pass\n'], {encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('무손실 정리: 미사용 접근자·뷰 제거, 공유 메시·스킨·애니·희소·이미지 바이트 유지', {skip: !hasNumpy}, () => {
+  const r = spawnSync('python3',['-c',
+    'import sys,json,struct; sys.path.insert(0,"tools/devloop"); import glb_tool as g; import numpy as n\n'+
+    'j={"asset":{"version":"2.0"},"buffers":[{"byteLength":0}]}; raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4); b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)\n'+
+    'unused=b.add_accessor(n.zeros((100,3)),5126,"VEC3"); pos=b.add_accessor(n.array([[0,0,0],[1,0,0],[0,1,0]]),5126,"VEC3"); idx=b.add_accessor(n.array([0,1,2]),5123,"SCALAR"); ib=b.add_accessor(n.eye(4).reshape(1,16),5126,"MAT4"); times=b.add_accessor(n.array([0.,1.]),5126,"SCALAR"); vals=b.add_accessor(n.ones((2,3)),5126,"VEC3"); si=b.add_view(bytes([0])); sv=b.add_view(struct.pack("<fff",1,2,3)); b.j["accessors"][pos]["sparse"]={"count":1,"indices":{"bufferView":si,"componentType":5121},"values":{"bufferView":sv}}; image=b.add_view(b"test-image-byte-proof")\n'+
+    'b.j.update({"meshes":[{"primitives":[{"attributes":{"POSITION":pos},"indices":idx},{"attributes":{"POSITION":pos},"indices":idx}]}],"skins":[{"inverseBindMatrices":ib,"joints":[0]}],"animations":[{"samplers":[{"input":times,"output":vals}],"channels":[]}],"images":[{"bufferView":image,"mimeType":"image/png"}]}); old=b.to_bytes(); evidence=[b.view_bytes(i) for i in range(1,len(b.j["bufferViews"]))]; assert b.compact(); new=b.to_bytes(); assert len(new)<len(old); assert len(b.j["accessors"])==5; assert b.j["meshes"][0]["primitives"][0]["attributes"]==b.j["meshes"][0]["primitives"][1]["attributes"]; assert [b.view_bytes(i) for i in range(len(b.j["bufferViews"]))]==evidence; assert b.j["skins"][0]["inverseBindMatrices"]==2; assert b.j["animations"][0]["samplers"][0]=={"input":3,"output":4}; assert b.j["accessors"][0]["sparse"]["indices"]["bufferView"]==5; assert b.view_bytes(b.j["images"][0]["bufferView"])==b"test-image-byte-proof"; b.j["extensionsUsed"]=["EXT_meshopt_compression"]; old=b.to_bytes(); assert not b.compact(); assert old==b.to_bytes()'], {encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('시각 수치 반복: 물체만 비교·암전/잘림/실루엣 손실 방지·12각도 선택', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
+  const r=spawnSync('python3',['-c',
+    'import sys; sys.path.insert(0,"tools/devloop"); import glb_preview as g; import numpy as n; from PIL import Image\n'+
+    'a=n.zeros((96,96,4),dtype=n.uint8); a[12:84,12:84,:3]=128; a[12:84,12:84,3]=255; b=a.copy(); yy,xx=n.indices((72,72)); b[12:84,12:84,:3]=(128+12*n.sin(xx*.8)+8*n.sin(yy*.7)).astype(n.uint8)[:,:,None]\n'+
+    'view=lambda x,y:g.quality_view(Image.fromarray(x),Image.fromarray(y)); row=view(a,b); assert row["safe"] and row["gain"]>0,row; assert g.quality_result([row]*12)["eligible"]\n'+
+    'dark=b.copy(); dark[12:84,12:84,:3]=0; assert not view(a,dark)["safe"]; cut=b.copy(); cut[12:84,12:36,3]=0; assert not view(a,cut)["safe"]; assert not g.quality_result([row]*11+[view(a,dark)])["eligible"]; assert not g.quality_result([view(a,a)]*12)["eligible"]\n'+
+    'clip=b.copy(); clip[0,0,3]=255\n'+
+    'try: view(a,clip); assert False\n'+
+    'except ValueError: pass\n'+
+    'try: g.quality_result([row]*11); assert False\n'+
+    'except ValueError: pass\n'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+  assert.match(rd('tools/devloop/glb_render.mjs'), /--quality/);
+  assert.match(rd('tools/devloop/glb_preview.py'), /glb_tool\.refine\(src, candidate/);
+  assert.match(rd('tools/devloop/glb_preview.py'), /KEEP_ORIGINAL/);
+});
+
+
+test('선택 후보 검토 증빙: 전후 12각도 이미지·검토판·미승인 양식과 해시 유지', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
+  const r=spawnSync('python3',['-c',
+    'import sys,tempfile,pathlib,hashlib; sys.path.insert(0,"tools/devloop"); import glb_preview as g; from PIL import Image\n'+
+    'a=Image.new("RGBA",(32,32),(120,80,50,255)); b=Image.new("RGBA",(32,32),(130,90,60,255))\n'+
+    'with tempfile.TemporaryDirectory() as d:\n'+
+    ' p=pathlib.Path(d)/"review"; e=g.write_quality_review(p,[a]*12,[b]*12,"a"*64,"b"*64); assert len(e["views"])==12 and e["nativeVisualQa"]=="UNVERIFIED"; assert all(hashlib.sha256((p/v["file"]).read_bytes()).hexdigest()==v["sha256"] for v in e["views"]); assert hashlib.sha256((p/"review_sheet.png").read_bytes()).hexdigest()==e["sheetSha256"]; text=(p/"REVIEW.md").read_text(); assert text.count("| compare_")==12 and "✅" not in text; assert len(list(p.glob("compare_*.png")))==12\n'+
+    ' try: g.write_quality_review(p,[a]*12,[b]*12,"a"*64,"b"*64); assert False\n'+
+    ' except FileExistsError: pass\n'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+  assert.match(rd('tools/devloop/glb_preview.py'), /from studio_report import review_sheet/);
+  assert.match(rd('tools/devloop/register_asset.py'), /MODEL_REFINEMENT_VISUAL_FIT_REVIEW_REQUIRED/);
+});
+
+
+test('강화 모델 사진 검토: 개별 답과 증빙 해시 요구, 일괄 승인 및 변조 거부', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
+  const r=spawnSync('python3',['-c',
+    'import sys,tempfile,pathlib,hashlib,json; sys.path.insert(0,"tools/devloop"); import glb_preview as g,review_answer as a; from PIL import Image\n'+
+    'with tempfile.TemporaryDirectory() as d:\n'+
+    ' p=pathlib.Path(d)/"model.glb"; p.write_bytes(b"fixture"); h=hashlib.sha256(p.read_bytes()).hexdigest(); s="a"*64; folder=pathlib.Path(str(p)+".review"); im=Image.new("RGBA",(32,32),(120,80,50,255)); e=g.write_quality_review(folder,[im]*12,[im]*12,s,h); e["folder"]=folder.name\n'+
+    ' report={"decision":"NUMERIC_CANDIDATE_ONLY","selected":h,"sourceSha256":s,"reviewEvidence":e}; proof={"sourceSha256":h,"originalFiles":[{"sha256":s}],"visualComparison":{"candidateSha256":h,"sourceSha256":s,"status":"NUMERIC_CANDIDATE_ONLY","reviewEvidence":e}}\n'+
+    ' pathlib.Path(str(p)+".quality.json").write_text(json.dumps(report)); pathlib.Path(str(p)+".license.json").write_text(json.dumps(proof)); args=[str(folder)]; answers=sum([["--answer","compare_"+v["view"]+"=예"] for v in e["views"]],[]); before=(folder/"REVIEW.md").read_bytes()\n'+
+    ' assert a.main(args+["--all-yes"])==1; assert a.main(args+answers[:-2])==1; assert (folder/"REVIEW.md").read_bytes()==before; assert a.main(args+answers)==0; assert (folder/"REVIEW.md").read_text().count("✅ 예")==12\n'+
+    ' approved=(folder/"REVIEW.md").read_bytes(); assert a.main(args+["--check-approved"])==0; assert (folder/"REVIEW.md").read_bytes()==approved; assert a.main(args+["--check-approved","--all-yes"])==1\n'+
+    ' (folder/"REVIEW.md").write_bytes(before); assert a.main(args+["--check-approved"])==1; (folder/"REVIEW.md").write_bytes(approved.replace("✅ 예".encode(),"❌ 아니오".encode(),1)); assert a.main(args+["--check-approved"])==1; (folder/"REVIEW.md").write_bytes(approved)\n'+
+    ' photo=folder/e["views"][0]["file"]; photo.write_bytes(b"tampered"); assert a.main(args+answers)==1; assert a.main(args+["--check-approved"])==1; assert (folder/"REVIEW.md").read_bytes()==approved\n'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('강화 자산 등록 전 기존 등록기: 범위 외 후보와 증빙 없는 후보 거부, 원본 불변', {skip: !hasNumpy}, () => {
+  const r=spawnSync('python3',['-c',
+    'import sys,tempfile,pathlib,subprocess; root=pathlib.Path.cwd(); script=root/"tools/devloop/register_asset.py"\n'+
+    'with tempfile.TemporaryDirectory(dir=root) as d:\n'+
+    ' game=pathlib.Path(d); hold=game/"assets/inbox-hold"; hold.mkdir(parents=True); candidate=hold/"candidate.glb"; candidate.write_bytes(b"unverified"); outside=game/"original.glb"; outside.write_bytes(b"original")\n'+
+    ' run=lambda p: subprocess.run([sys.executable,str(script),str(game),"--refined-private-check",str(p)],capture_output=True,text=True)\n'+
+    ' x=run(outside); assert x.returncode!=0 and "REFINED_PRIVATE_HOLD_PATH_REQUIRED" in x.stderr,x.stderr; x=run(candidate); assert x.returncode!=0 and "PREFLIGHT=REJECTED" in x.stderr,x.stderr; assert candidate.read_bytes()==b"unverified" and outside.read_bytes()==b"original"\n'+
+    ' link=hold/"linked.glb"; link.symlink_to(outside); x=run(link); assert x.returncode!=0 and "REFINED_PRIVATE_HOLD_PATH_REQUIRED" in x.stderr,x.stderr\n'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+  const registrar=rd('tools/devloop/register_asset.py');
+  assert.match(registrar,/quality_result\(attempt\["views"\]\)/);
+  assert.match(registrar,/review\(\[str\(p\) \+ "\.review", "--check-approved"\]\)/);
+  assert.match(registrar,/REGISTRATION=UNVERIFIED; NATIVE_QA=UNVERIFIED/);
+});
+
+
+test('강화 등록기: 실제 GLB와 승인 원본, 개별 답 증빙이 맞을 때만 읽기 전용 통과', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
+  const r=spawnSync('python3',['-c',
+    'import sys,tempfile,pathlib,subprocess,hashlib,json,struct; sys.path.insert(0,"tools/devloop"); import glb_tool as g,glb_preview as v,review_answer as a; import numpy as n; from PIL import Image; root=pathlib.Path.cwd(); script=root/"tools/devloop/register_asset.py"\n'+
+    'j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}; raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4); b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw); pos=b.add_accessor(n.array([[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]]),5126,"VEC3",34962,True); idx=b.add_accessor(n.array([0,1,2]),5123,"SCALAR",34963); b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":pos},"indices":idx}]; original=b.to_bytes(); b.j["asset"]["generator"]="candidate fixture"; candidate=b.to_bytes(); sha=lambda data:hashlib.sha256(data).hexdigest(); s,h=sha(original),sha(candidate)\n'+
+    'with tempfile.TemporaryDirectory(dir=root) as d:\n'+
+    ' game=pathlib.Path(d); hold=game/"assets/inbox-hold"; hold.mkdir(parents=True); naval=game/"assets/naval"; naval.mkdir(); parent=naval/"galleon-v5.glb"; parent.write_bytes(original); p=hold/"candidate.glb"; p.write_bytes(candidate); rel=str(parent.relative_to(root)); pp={"license":"PROJECT_ORIGINAL_ART","author":"fixture","source":"original fixture","sourceSha256":s,"shipBlueprintId":"galleon","variant":"full"}; pathlib.Path(str(parent)+".license.json").write_text(json.dumps(pp)); reg={"assets":{"Naval/galleon-v5":{**pp,"source":rel,"assetType":"Model","assetId":"1","usePermissionGranted":True}}}; (game/"assets-registered.json").write_text(json.dumps(reg)); proof={**pp,"sourceSha256":h,"derived":True,"triangles":1,"originalFiles":[{"repositoryPath":rel,"assetKey":"Naval/galleon-v5","license":pp["license"],"sha256":s,"gitBlobSha1":hashlib.sha1(("blob %d"+chr(0)).encode()%len(original)+original).hexdigest()}]}\n'+
+    ' im=n.zeros((96,96,4),dtype=n.uint8); im[12:84,12:84,:3]=128; im[12:84,12:84,3]=255; after=im.copy(); yy,xx=n.indices((72,72)); after[12:84,12:84,:3]=(128+12*n.sin(xx*.8)+8*n.sin(yy*.7)).astype(n.uint8)[:,:,None]; A,B=Image.fromarray(im),Image.fromarray(after); angles=v.QUALITY_VIEWS.split(","); rows=[{"view":k,**v.quality_view(A,B)} for k in angles]; score=v.quality_result(rows); assert score["eligible"]; folder=pathlib.Path(str(p)+".review"); e=v.write_quality_review(folder,[A]*12,[B]*12,s,h); e["folder"]=folder.name; report={"sourceSha256":s,"selected":h,"decision":"NUMERIC_CANDIDATE_ONLY","reviewEvidence":e,"attempts":[{"candidateSha256":h,"views":rows,**score}]}; proof["visualComparison"]={"sourceSha256":s,"candidateSha256":h,"status":"NUMERIC_CANDIDATE_ONLY","reviewEvidence":e,**score}; pathlib.Path(str(p)+".quality.json").write_text(json.dumps(report)); pathlib.Path(str(p)+".license.json").write_text(json.dumps(proof)); run=lambda:subprocess.run([sys.executable,str(script),str(game),"--refined-private-check",str(p)],capture_output=True,text=True)\n'+
+    ' x=run(); assert x.returncode!=0 and "MODEL_REFINEMENT_VISUAL_FIT_REVIEW_REQUIRED" in x.stderr,x.stderr+x.stdout; assert a.main([str(folder)]+sum([["--answer","compare_"+k+"=예"] for k in angles],[]))==0; x=run(); assert x.returncode==0 and "REGISTRATION=UNVERIFIED" in x.stdout,x.stderr+x.stdout; assert parent.read_bytes()==original and p.read_bytes()==candidate and json.loads((game/"assets-registered.json").read_text())==reg; (naval/"duplicate.glb").write_bytes(candidate); x=run(); assert x.returncode!=0 and "REFINED_PRIVATE_DUPLICATE_SOURCE" in x.stderr,x.stderr+x.stdout; (naval/"duplicate.glb").unlink()\n'+
+    ' from unittest.mock import patch; built=game/"built.glb"; built.write_bytes(candidate); pathlib.Path(str(built)+".license.json").write_text(json.dumps({"variant":"full","shipBlueprintId":"galleon","parentAsset":parent.name,"parentSha256":s,"approvedReferenceSha256":s,"referenceComparisonVerified":True,"derived":True,"sourceSha256":h,"license":"PROJECT_ORIGINAL_ART","triangles":1,"source":"producer fixture"})); staged=hold/"refit.glb"\n'+
+    ' def fixture_render(model,dest,*flags):\n'+
+    '  paths=[pathlib.Path(dest)/("view_"+k+".png") for k in angles]; [((A if pathlib.Path(model)==parent else B).save(q)) for q in paths]; return {"views":[str(q) for q in paths]}\n'+
+    ' with patch.object(v,"render",fixture_render): assert v.compare(parent,built,staged,True,game)==str(staged)\n'+
+    ' trials=[]; strengths=(.45,.65,.85,1.0)\n'+
+    ' for i,strength in enumerate(strengths):\n'+
+    '  model=game/("trial%d.glb"%i); obj=g.Glb(candidate); obj.j["asset"]["generator"]="surface trial %d"%i; model.write_bytes(obj.to_bytes()); meta=json.loads(pathlib.Path(str(built)+".license.json").read_text()); meta.update({"sourceSha256":sha(model.read_bytes()),"surfaceStrength":strength,"cannon":"basic","plating":0}); pathlib.Path(str(model)+".license.json").write_text(json.dumps(meta)); trials.append(model)\n'+
+    ' def trial_render(model,dest,*flags):\n'+
+    '  paths=[pathlib.Path(dest)/("view_"+k+".png") for k in angles]; img=B if pathlib.Path(model)==trials[1] else A; [img.save(q) for q in paths]; return {"views":[str(q) for q in paths]}\n'+
+    ' winner=hold/"refit-best.glb"\n'+
+    ' with patch.object(v,"render",trial_render) as shots: assert v.compare(parent,trials[0],winner,True,game,trials[1:])==str(winner); assert shots.call_count==5\n'+
+    ' result=json.loads(pathlib.Path(str(winner)+".quality.json").read_text()); assert len(result["attempts"])==4 and result["selected"]==sha(trials[1].read_bytes()) and winner.read_bytes()==trials[1].read_bytes(); assert json.loads(pathlib.Path(str(winner)+".license.json").read_text())["surfaceStrength"]==.65; assert parent.read_bytes()==original\n'+
+    ' try: v.compare(parent,trials[0],hold/"partial.glb",True,game,trials[1:3]); assert False\n'+
+    ' except ValueError: pass\n'+
+    ' rejected=hold/"refit-rejected.glb"\n'+
+    ' def unchanged_render(model,dest,*flags):\n'+
+    '  paths=[pathlib.Path(dest)/("view_"+k+".png") for k in angles]; [A.save(q) for q in paths]; return {"views":[str(q) for q in paths]}\n'+
+    ' with patch.object(v,"render",unchanged_render): assert v.compare(parent,built,rejected,True,game) is None\n'+
+    ' diag=pathlib.Path(str(rejected)+".diagnostic"); rr=json.loads(pathlib.Path(str(rejected)+".quality.json").read_text()); de=rr["diagnosticEvidence"]; assert rr["selected"] is None and rr["decision"]=="KEEP_ORIGINAL" and rr["rejectionReasons"]["meanGainBelowMinimum"] is True; assert de["scope"]=="REJECTED_CANDIDATE_DIAGNOSTIC_ONLY" and len(de["views"])==12 and all(sha((diag/q["file"]).read_bytes())==q["sha256"] for q in de["views"]); assert sha((diag/"review_sheet.png").read_bytes())==de["sheetSha256"] and not (diag/"REVIEW.md").exists(); assert (diag/"DIAGNOSTIC.txt").is_file() and not rejected.exists() and not pathlib.Path(str(rejected)+".license.json").exists() and not pathlib.Path(str(rejected)+".review").exists()\n'+
+    " def repair_build(command,env,check,timeout):\n"+
+    "  trial=pathlib.Path(env[\"MARE_V5_BUILD_DIR\"])/\"models\"/\"galleon-refit-basic-p0.glb\"; trial.parent.mkdir(parents=True); obj=g.Glb(candidate); obj.j[\"asset\"][\"generator\"]=\"repair fixture \"+command[command.index(\"--repair-round\")+1]; trial.write_bytes(obj.to_bytes()); meta=json.loads(pathlib.Path(str(trials[0])+\".license.json\").read_text()); meta.update({\"sourceSha256\":sha(trial.read_bytes()),\"surfaceStrength\":float(command[command.index(\"--surface-strength\")+1]),\"repairRound\":int(command[command.index(\"--repair-round\")+1]),\"repairCauses\":sorted(command[i+1] for i,c in enumerate(command) if c==\"--repair-cause\")}); pathlib.Path(str(trial)+\".license.json\").write_text(json.dumps(meta))\n"+
+    " def repair_render(model,dest,*flags):\n"+
+    "  paths=[pathlib.Path(dest)/(\"view_\"+k+\".png\") for k in angles]; img=B if \"repair-build-\" in str(model) else A; [img.save(q) for q in paths]; return {\"views\":[str(q) for q in paths]}\n"+
+    " with patch.dict(v.os.environ,{\"MARE_REFIT_MATERIAL_CANDIDATES\":str(game)}), patch.object(v,\"render\",repair_render) as shots, patch.object(v.subprocess,\"run\",side_effect=repair_build) as builds:\n"+
+    "  fixed=hold/\"auto-fixed.glb\"; assert v.compare(parent,trials[0],fixed,True,game,trials[1:],3)==str(fixed); assert shots.call_count==6 and builds.call_count==1; r=json.loads(pathlib.Path(str(fixed)+\".quality.json\").read_text()); assert r[\"repairStop\"]==\"QUALIFIED\" and len(r[\"attempts\"])==5 and r[\"repairHistory\"][0][\"causes\"]==[\"LOW_MEAN_GAIN\"] and r[\"repairHistory\"][0][\"improved\"] is True; assert r[\"selected\"]==sha(fixed.read_bytes()) and r[\"nativeVisualQa\"]==\"UNVERIFIED\"\n"+
+    " with patch.dict(v.os.environ,{\"MARE_REFIT_MATERIAL_CANDIDATES\":str(game)}), patch.object(v,\"render\",unchanged_render) as shots, patch.object(v.subprocess,\"run\",side_effect=repair_build) as builds:\n"+
+    "  failed=hold/\"auto-stalled.glb\"; assert v.compare(parent,trials[0],failed,True,game,trials[1:],3) is None; assert shots.call_count==6 and builds.call_count==1; r=json.loads(pathlib.Path(str(failed)+\".quality.json\").read_text()); assert r[\"repairStop\"]==\"NO_IMPROVEMENT\" and r[\"repairHistory\"][0][\"improved\"] is False and not failed.exists()\n"+
+    " with patch.object(v,\"render\",trial_render) as shots, patch.object(v.subprocess,\"run\") as builds:\n"+
+    "  passed=hold/\"auto-initial.glb\"; assert v.compare(parent,trials[0],passed,True,game,trials[1:],3)==str(passed); assert builds.call_count==0 and shots.call_count==5; assert json.loads(pathlib.Path(str(passed)+\".quality.json\").read_text())[\"repairStop\"]==\"QUALIFIED\"\n"+
+    ' sf=pathlib.Path(str(staged)+".review"); before=(sf/"REVIEW.md").read_bytes(); assert "✅" not in before.decode(); assert a.main([str(sf),"--check-evidence"])==0; assert a.main([str(sf),"--check-evidence","--all-yes"])==1; assert a.main([str(sf),"--check-approved"])==1; assert (sf/"REVIEW.md").read_bytes()==before; assert a.main([str(sf)]+sum([["--answer","compare_"+k+"=예"] for k in angles],[]))==0; x=subprocess.run([sys.executable,str(script),str(game),"--refined-private-check",str(staged)],capture_output=True,text=True); assert x.returncode==0,x.stderr+x.stdout; assert built.read_bytes()==candidate and parent.read_bytes()==original\n'],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+test('강화 선박 재가공: 기존 후보 비교 안에서 제한 반복, 승인 우회 금지', () => {
+  const preview=rd('tools/devloop/glb_preview.py'); const producer=rd('tools/mare-essentia-ship-v5.py'); const workflow=rd('.github/workflows/devloop-gates.yml');
+  assert.match(preview,/0 <= repair_rounds <= 3/);
+  assert.match(preview,/repair_stop = 'QUALIFIED'/);
+  assert.match(preview,/repair_stop = 'NO_IMPROVEMENT'/);
+  assert.match(preview,/repair_stop='DUPLICATE_CANDIDATE'/);
+  assert.match(preview,/item=verify_candidate\(model\)/);
+  assert.match(producer,/self\.shape_strength=1\.-\.16\*repair_round/);
+  assert.match(workflow,/repair_rounds = 3 if len\(labels\)==4 and os\.environ\['REVIEW_RUN'\]==os\.environ\['GITHUB_RUN_ID'\] else 0/);
+  assert.match(workflow,/registrationEligible'\] = False/);
+});
+
+test('강화 자산 실제 시각 검수: 무료 로컬 사진별 답만 허용', () => {
+  const source=rd('tools/mare-essentia-upload-assets.mjs');
+  const mode=source.split('const refinedReviewArg =')[1].split('// [동물 원본 시각 관찰]')[0];
+  assert.ok(mode.includes("check('--check-evidence')"));
+  assert.ok(mode.includes('for (const row of evidence.views)'));
+  assert.ok(mode.includes('images:[bytes.toString(\'base64\')]'));
+  assert.ok(mode.includes('result.uncertain===false'));
+  assert.ok(mode.includes("hash(bytes)!==row.sha256"));
+  assert.ok(mode.includes("flag:'wx'"));
+  assert.doesNotMatch(mode,/askChain|buildProviders|--all-yes|https:\/\/apis\.roblox\.com/);
+  assert.equal(spawnSync('node',['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'}).status,0);
+});

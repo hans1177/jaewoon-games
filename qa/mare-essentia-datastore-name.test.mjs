@@ -4283,7 +4283,7 @@ test('대항해시대 4차 하천·절벽·수관 CC0 등록 및 지형 시차 �
 test('Mare naval weather and distant merchants preserve cadence and restore the scene',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const env=naval.slice(naval.indexOf('local envConnection'),naval.indexOf('-- [후미 흰 포말]'));
-  for(const token of ['if tickSum < (if MOBILE_VFX then 0.20 else 0.10) then return end','elapsed += tickSum','tickSum = 0','local driftTime, bobTime = elapsed * 0.055, elapsed * 1.2','math.sin(driftTime + merchant.speed) * 50','math.sin(bobTime + merchant.speed) * 0.27','if merchant.model:GetPivot() ~= pivot then merchant.model:PivotTo(pivot) end','0.035 + math.sin(elapsed * (if mode == "storm" then 1.5 else 0.6)) * 0.012','if sea.Color ~= waterColor then sea.Color = waterColor end','local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994','local brightness = -0.12 + 0.145 * daylightMix + (if flash then 0.23 else 0)','if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end','for _, anchor in oceanNodes do anchor:Destroy() end','for _, anchor in weatherNodes do anchor:Destroy() end','lighting.ClockTime, lighting.FogColor = savedLighting.clock, savedLighting.fogColor','bloom:Destroy()','sunRays:Destroy()','colorGrade:Destroy()']) assert.ok(env.includes(token),token);
+  for(const token of ['if tickSum < (if MOBILE_VFX then 0.20 else 0.10) then return end','elapsed += tickSum','tickSum = 0','local driftTime, bobTime = elapsed * 0.055, elapsed * 1.2','math.sin(driftTime + merchant.speed) * 50','math.sin(bobTime + merchant.speed) * 0.27','if merchant.model:GetPivot() ~= pivot then merchant.model:PivotTo(pivot) end','0.035 + math.sin(elapsed * (if mode == "storm" then 1.5 else 0.6)) * 0.012','if sea.Color ~= waterColor then sea.Color = waterColor end','local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994','local brightness = 0.035 - 0.010 * daylightMix + (if flash then 0.18 else 0)','if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end','for _, anchor in oceanNodes do anchor:Destroy() end','for _, anchor in weatherNodes do anchor:Destroy() end','lighting.ClockTime, lighting.FogColor = savedLighting.clock, savedLighting.fogColor','bloom:Destroy()','sunRays:Destroy()','colorGrade:Destroy()']) assert.ok(env.includes(token),token);
   assert.equal(env.split('envConnection:Disconnect()').length-1,2);
 });
 
@@ -4719,7 +4719,16 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.match(field,/biome\.clock = opts\.clockTime/);
  assert.match(field,/if initialWeather and table\.find\(weatherOptions, initialWeather\) then weather = initialWeather end/);
  assert.match(field,/biome\.clock \+ \(now - clockStart\) \* \(24 \/ 720\)/);
- assert.match(naval,/if not opts\.weatherId then\s+if mode == "fog"/);
+ assert.match(naval,/elseif not opts\.weatherId then\s+--[^\n]*\n\s*if mode == "fog"/);
+ const seaAreas=readText(root+'ReplicatedStorage/Shared/SeaAreas.luau');
+ const portTable=seaAreas.split('SeaAreas.PORTS = {')[1].split('\n}')[0];
+ const regionTable=naval.split('local seaRegions = {')[1].split('\n\t\t}')[0];
+ const seaIds=[...portTable.matchAll(/^\s*(\w+) = "/gm)].map(m=>m[1]).sort();
+ const regionRows=[...regionTable.matchAll(/^\s*(\w+) = \{ ([\d, ]+) \},/gm)];
+ assert.equal(seaIds.length,27);
+ assert.deepEqual(regionRows.map(m=>m[1]).sort(),seaIds);
+ for(const row of regionRows)for(const n of row[2].split(','))assert.ok(Number(n)>=1&&Number(n)<=16);
+ assert.match(naval,/if regionalCoasts then[\s\S]*?local portKey = tostring\(opts\.portId\)[\s\S]*?coastIndex = regionalCoasts\[portSeed % #regionalCoasts \+ 1\]\s*elseif not opts\.weatherId then/);
  assert.match(naval,/if not opts\.weatherId then\s+if coast\.id == "ghost"/);
  assert.match(naval,/elseif opts\.clockTime < 8 then "dawn" elseif opts\.clockTime < 17 then "day" else "sunset"/);
  assert.match(naval,/lighting\.ClockTime = if type\(opts\.clockTime\) == "number"/);
@@ -4731,7 +4740,10 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.match(naval,/local tideColor = coast\.water:Lerp\(Color3\.fromRGB\(17, 37, 54\), 0\.12 \+ \(1 - daylight\) \* 0\.24\)/);
  assert.match(naval,/if oceanTerrain\.WaterColor ~= tideColor then oceanTerrain\.WaterColor = tideColor end/);
  assert.match(naval,/daylightMix = daylight/);
- assert.match(naval,/local brightness = -0\.12 \+ 0\.145 \* daylightMix \+ \(if flash then 0\.23 else 0\)/);
+ assert.match(naval,/local brightness = 0\.035 - 0\.010 \* daylightMix \+ \(if flash then 0\.18 else 0\)/);
+ assert.match(naval,/colorGrade\.Brightness = if phase == "night" then 0\.035/);
+ assert.match(naval,/if mode ~= "storm" then colorGrade\.Brightness = 0\.035 - 0\.010 \* daylight end/);
+ assert.match(naval,/lighting\.Ambient, lighting\.ExposureCompensation = savedLighting\.indoorAmbient, savedLighting\.exposure/);
  assert.match(naval,/oceanTerrain\.WaterColor = oldWater\.color/);
  assert.match(naval,/lighting\.ClockTime, lighting\.FogColor = savedLighting\.clock, savedLighting\.fogColor/);
 });
@@ -5311,11 +5323,16 @@ test('중세 백과 분야 도판은 등록 시트만 사용하며 책장 연출
  const grid=source.slice(source.indexOf('function H.tileGrid('),source.indexOf('local function mkHeader('));
  assert.ok(grid.includes('CompanionAffinityFill'));
  assert.ok(grid.includes('math.clamp(it.affinity / 100, 0, 1)'));
- for(const [name,next,id] of [['recruit','crew','recruitDetailId'],['crew','status','crewDetailId']]){
+ assert.ok(!source.includes('function RENDERERS.recruit()'));
+ assert.ok(source.includes('elseif tabId == "recruit" then\n\t\ttabId = "crew"\n\t\tsectionPage = "recruit"'));
+ for(const [name,next,id] of [['crew','status','crewDetailId']]){
    const section=source.slice(source.indexOf('function RENDERERS.'+name+'()'),source.indexOf('function RENDERERS.'+next+'()'));
    assert.ok(section.includes('H.'+id+' = c.id; render()'));
    assert.ok(section.includes('H.'+id+' = nil; render()'));
    assert.ok(section.includes('affinity = c.affinity'));
+   assert.ok(section.includes('page == "recruit" and not c.joined'));
+   assert.ok(section.includes('page == "roster" and c.joined'));
+   assert.ok(section.includes('page = "roster"; H.crewPage = page'));
    assert.ok(section.includes('if not selected then'));
    for(const action of ['Recruit','Talk','Dismiss']) assert.ok(section.includes('call("'+action+'"'));
    assert.ok(section.includes('H.tileGrid(tiles, content, 190, 210, not selected)'));
@@ -5333,20 +5350,20 @@ test('중세 백과 분야 도판은 등록 시트만 사용하며 책장 연출
  assert.ok(yard.includes('call("BuyShip", { shipId = s.id })'));
  assert.ok(yard.includes('s.canCarry and s.netCost <= view.player.coins'));
  assert.ok(yard.includes('math.max(520, left + 120 + 240)'));
- assert.ok(yard.includes('local stacked = chartWidth < 240'));
+ assert.ok(yard.includes('local stacked = chartWidth < 280'));
  assert.ok(yard.includes('local footerHeight = chartHeight + 21'));
  assert.ok(yard.includes('-chartHeight - (if narrow then 79 else 13)'));
  assert.ok(yard.includes('row:SetAttribute("FooterHeight", footerHeight)'));
  for (const width of [120,160,220,280,320,375,480,568,832,1024]) for (const left of [8,116]) {
    const narrow=width<Math.max(520,left+120+240);
    const chartWidth=Math.max(1,width-(narrow?24:left+132));
-   const stacked=chartWidth<240, stride=stacked?43:25, chartHeight=5*stride;
+   const stacked=chartWidth<280, stride=stacked?58:30, chartHeight=44+5*stride;
    const footerHeight=chartHeight+21, buttonSpace=narrow?66:0;
    const minimumRowHeight=100+footerHeight+buttonSpace;
    const chartTop=minimumRowHeight-chartHeight-(narrow?79:13);
    const chartBottom=chartTop+chartHeight;
    assert.ok(chartTop>=100 && chartBottom<=minimumRowHeight-buttonSpace);
-   assert.ok(chartWidth-(stacked?0:156)>0 && (stacked?27:6)+12<=stride);
+   assert.ok(chartWidth-(stacked?0:192)>0 && (stacked?40:8)+14+2.52<=stride);
  }
  assert.ok(yard.includes('YardShipSelection'));
 });
@@ -5567,7 +5584,9 @@ test('기능 카드와 상세 카드를 구분하고 실제 수치와 터치 영
  assert.ok(grid.includes('it.btn2.onClick, it.btn2.enabled ~= false'));
  assert.ok(grid.includes('CompanionAffinityFill'));
  const row=source.slice(source.indexOf('local function mkRow('),source.indexOf('function H.tileGrid('));
- assert.ok(row.includes('math.max(layout.AbsoluteContentSize.Y + 12, iconHeight)'));
+ assert.ok(row.includes('local contentHeight = layout.AbsoluteContentSize.Y'));
+ assert.ok(row.includes('math.max(contentHeight + 12, iconHeight)'));
+ assert.ok(row.includes('lastWidth == width and lastContentHeight == contentHeight and lastFooter == footerHeight'));
  assert.ok(row.includes('buttonRows * 60 + 6'));
  const metrics=source.slice(source.indexOf('function H.statStrip('),source.indexOf('function RENDERERS.harbor('));
  assert.ok(metrics.includes('math.clamp(math.floor((width + 6) / 156), 1, #items)'));
@@ -5617,4 +5636,15 @@ test('의뢰 보상은 실제 수치 우선과 고정 확인 버튼을 유지한
  for(const key of ['discovery','card','permit']) assert.ok(reward.includes('d.receipt.'+key));
  assert.ok(reward.includes('if epic and not reduced then'));
  for(const h of [320,360,384,480,600,800]) assert.ok(Math.min(560,h*0.88)-70>=210);
+});
+
+test('야간 해전 노출 원복과 구매 호위함의 실제 지원 포격 연결',()=>{
+  const root='roblox-games/mare-essentia/src/';
+  const naval=readText(root+'ReplicatedStorage/Shared/NavalBattle.luau');
+  const battle=readText(root+'ServerScriptService/Services/Battle.luau');
+  const boss=readText(root+'ServerScriptService/Services/Boss.luau');
+  for(const token of ['savedLighting.indoorAmbient, savedLighting.exposure','NavalNightIdentification','NavalNightDeckLight','NavalPurchasedEscort','NavalAlliedHits','base *= 1 - allyGuns / math.max(1, opts.sim.me.cannons)','and not RT then']) assert.ok(naval.includes(token),token);
+  assert.ok(battle.includes('math.floor(escortCount * escortDef.cannons * 0.6)'));
+  assert.ok(battle.includes('def.cannons + S.State.fleetCannons(state) + escortCannons'));
+  for(const source of [battle,boss]) assert.ok(source.includes('escortCount = f.escortCount'));
 });

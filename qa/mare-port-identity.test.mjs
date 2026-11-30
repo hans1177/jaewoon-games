@@ -300,8 +300,10 @@ test('181개 항구 산업·시장·농업지구가 항구별 새로운 독립 �
   assert.match(scene, /folder:GetAttribute\("CityFacilityPosition_" \.\. tab\)/);
   assert.match(scene, /local plazaLocation = folder:GetAttribute\("CityPortPlazaLocation"\)/);
   assert.match(scene, /for _, site in facilityLocations do/);
-  assert.match(scene, /math\.abs\(x - site\.X\) < hx \+ 25/);
-  assert.match(scene, /math\.abs\(x - site\.X\) < halfX \+ 25/);
+  assert.match(scene, /math\.max\(25, tonumber\(folder:GetAttribute\("CityFacilityHalfX_" \.\. tab\)\) or 0\)/);
+  assert.match(scene, /math\.max\(25, tonumber\(folder:GetAttribute\("CityFacilityHalfZ_" \.\. tab\)\) or 0\)/);
+  assert.match(scene, /math\.abs\(x - site\.X\) < hx \+ footprint\.X and math\.abs\(z - site\.Z\) < hz \+ footprint\.Y/);
+  assert.match(scene, /math\.abs\(x - site\.X\) < halfX \+ footprint\.X and math\.abs\(z - site\.Z\) < halfZ \+ footprint\.Y/);
   assert.doesNotMatch(scene, /if x > -108 - halfX and math\.abs\(z\) > 17 - halfZ/);
   assert.match(scene, /for _, other in districts do/);
 });
@@ -734,4 +736,14 @@ test('항구 기본 전수 181곳은 기존 마을 실측 검사를 동일 구�
     assert.equal(seen.length, 181);
     assert.equal(frames, 1991);
   } finally { fs.rmSync(temp, {recursive: true, force: true}); }
+});
+
+
+test('시설은 최고 성장 폭과 실물 외곽을 예약하고 가판대는 진열품 전체를 같은 위치로 이동한다', () => {
+  for (const k of ['CityFacilityHalfX_', 'CityFacilityHalfZ_', 'facilityFootprints[site]', 'hx + footprint.X', 'halfX + footprint.X', 'hx + 6', 'hz + 6', 'staged:GetBoundingBox()', 'not reserved(at.X, at.Z, hx, hz)', 'not nearStreet(at.X, hx * 2)', 'staged:PivotTo(staged:GetPivot() + chosen - spot)', 'RoadsideMarketRejectedCandidates', 'slot.nodes']) assert.ok(scene.includes(k),k);
+  const xs=[-18,-70,-122,-174];
+  for(let i=1;i<xs.length;i++) assert.ok(Math.abs(xs[i]-xs[i-1])-4>=48);
+  const separated=(a,b,h1,h2)=>Math.abs(a-b)>=h1+h2;
+  assert.equal(separated(0,31,22,19),false);
+  assert.equal(separated(0,48,22,19),true);
 });

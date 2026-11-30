@@ -93,14 +93,17 @@ return function(D, S)
 			price = def.price, baseCargo = D.Ships.Ships[state.ship.id].cargo, summary = def.summary, class = def.class, className = D.Ships.ClassNames[def.class],
 			rowed = def.rowed, fuelPerDay = def.fuelPerDay,
 			trait = def.trait, -- [현재 선박 고유 성능] 저장 변경 없이 화면에서 실제 적용률 표시
+			cannonId = (D.Ships.CannonById[state.ship.cannon or "basic"] or D.Ships.CannonById.basic).id,
 			cannonName = (D.Ships.CannonById[state.ship.cannon or "basic"] or D.Ships.CannonById.basic).name,
 			cannonBonus = (D.Ships.CannonById[state.ship.cannon or "basic"] or D.Ships.CannonById.basic).mult,
 			plating = state.ship.plating or 0,
+			sailDesign = D.Ships.sanitizeSailDesign(state.ship.sailDesign),
 			hull = state.ship.hull,
 			maxHull = def.hull,
 			crew = state.ship.crew,
 			maxCrew = def.crew,
 			supplies = state.ship.supplies,
+			maxSupplies = S.State.maxSupplies(),
 			cannons = def.cannons,
 			speed = def.speed,
 			cargoUsed = S.State.cargoUsed(state),
@@ -234,11 +237,16 @@ return function(D, S)
 			})
 		end
 
-		-- 이 항구에서 다루는 물건만 보인다: 특산 > 수요 > 내가 가진 것. (너무 적으면 전부)
+		-- 이 항구의 특산·수요·보유품과 실제 진행 중인 납품 목표만 표시한다.
 		do
+			local targetGoods = {}
+			for questId in state.quests.active do
+				local q = D.Quests.ById[questId]
+				if q and q.kind == "deliver" and q.goodId then targetGoods[q.goodId] = true end
+			end
 			local shown = {}
 			for _, g in view.goods do
-				if g.tag ~= "" or g.owned > 0 then
+				if g.tag ~= "" or g.owned > 0 or targetGoods[g.id] then
 					table.insert(shown, g)
 				end
 			end
@@ -362,7 +370,7 @@ return function(D, S)
 			local fd = D.Ships.Ships[f.id]
 			table.insert(view.fleet.ships, {
 				index = i, id = f.id, name = fd.name, hull = f.hull, maxHull = fd.hull, cargo = fd.cargo, cannons = fd.cannons,
-				speed = fd.speed, sell = math.floor(fd.price * 0.5),
+				speed = fd.speed, sell = math.floor(fd.price * 0.5), sailDesign = D.Ships.sanitizeSailDesign(f.sailDesign),
 			})
 		end
 		view.fleet.max = S.State.MAX_FLEET
@@ -521,9 +529,10 @@ return function(D, S)
 			if portId ~= port.id and D.PortEras.isOpen(portId, S.State.year(state)) then
 				local plan = S.Sailing.preview(state, portId)
 				local region = D.Regions.of(D.Ports.Ports[portId])
+				local locked, blockTab = S.Sailing.regionBlock(state, D.Ports.Ports[portId])
 				table.insert(view.routes, {
 					region = region.name,
-					locked = if not D.Regions.isOpen(state.careers.adventure.level, D.Regions.homeTier(D.Ports.Ports, D.Ports.Nations[state.nationId]), D.Regions.tierOf(portId, D.Ports.Ports[portId].lat, D.Ports.Ports[portId].lon)) then string.format("모험 Lv.%d 필요", region.minLevel) else nil,
+					locked = locked, blockTab = blockTab,
 					id = portId,
 					yard = D.Ports.Ports[portId].shipyard == true,
 					quest = questTargets[portId],
@@ -1224,6 +1233,22 @@ return function(D, S)
 			})
 		end
 		view.companions = { max = D.Specialties.slotsFor(def.class), list = {}, stations = {} }
+		-- 실제 동료 보정과 직책 변경 예상값만 전달한다. 저장 또는 실제 배치는 변경하지 않는다.
+		view.companions.fleetPassive = S.Perk.fleetPassive(state)
+		view.companions.recommendations = {}
+		for _, mode in { "battle", "trade", "explore" } do
+			local changes, seats = S.Perk.stationPreview(state, nil, nil, mode)
+			if changes then view.companions.recommendations[mode] = { changes = changes, seats = seats } end
+		end
+		view.companions.recommended = view.companions.recommendations.battle
+		view.companions.stationPreviews = {}
+		for _, id in state.companions do
+			local previews = {}
+			for _, st in D.Specialties.Stations do
+				previews[st.id] = S.Perk.stationPreview(state, id, st.id)
+			end
+			view.companions.stationPreviews[id] = previews
+		end
 		do
 			local vs, vc = S.Perk.vacancy(state)
 			view.companions.vacancy = { speed = vs, cannon = vc }
@@ -1239,7 +1264,32 @@ return function(D, S)
 		for _, c in D.Specialties.Companions do
 			-- 영입 완료한 동료는 현재 국적과 무관하게 목록·항구·탐험 소환에 항상 포함한다.
 			if not c.nation or c.nation == state.nationId or table.find(state.companions, c.id) ~= nil then
-				local researchNames = {}
+				local perk, fit, affinity = S.Perk.companionPerk(state, c.id)
+			local joined = table.find(state.companions, c.id) ~= nil
+			local passiveLines = {}
+			local function fieldsText(ids)
+				local names = {}
+				for _, id in ids or {} do
+					local field = D.Fields.ById[id]
+					table.insert(names, field and field.name or id)
+				end
+				return table.concat(names, "·")
+			end
+			for _, spec in {
+				{ "discoverBonus", "발견 확률", "discoverFields" },
+				{ "coinMult", "카드 등록 보상", "coinFields" },
+				{ "speedMult", "항해 속도" },
+				{ "sellBonus", "판매 비율" },
+				{ "cannonMult", "포격 위력" },
+				{ "healMult", "질병·사기 하락 감소" },
+			} do
+				local value = perk[spec[1]]
+				if value and value ~= 0 then
+					local prefix = if spec[3] then fieldsText(perk[spec[3]]) .. " " else ""
+					table.insert(passiveLines, string.format("%s%s %+.1f%%", prefix, spec[2], value * 100))
+				end
+			end
+			local researchNames = {}
 				for _, id in c.disciplines or {} do
 					local d = D.KnowledgeTree.DisciplineById[id]
 					if d then table.insert(researchNames, d.name) end
@@ -1255,6 +1305,8 @@ return function(D, S)
 				joined = table.find(state.companions, c.id) ~= nil,
 				affinity = state.affinity[c.id] or 0,
 				tier = D.Specialties.affinityTier(state.affinity[c.id] or 0),
+				standingPassive = { active = joined, fit = fit, affinity = affinity, lines = passiveLines },
+				navalDuty = S.Perk.dutyInfo(state, c.id),
 				blocked = S.Perk.recruitBlock(state, c),
 			})
 			end

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {execFileSync} from 'node:child_process';
+import {runInNewContext} from 'node:vm';
 
 const runner=fs.readFileSync('.github/workflows/vibe2-24h-runner.yml','utf8');
 const core=fs.readFileSync('.github/workflows/vibe2-continuous-core.yml','utf8');
@@ -459,4 +460,33 @@ test('Vibe2 native DCC reuses verified free Blender cache and keeps real authori
   assert.match(scope,/node --input-type=module/);
   assert.ok(scope.includes('executeDeclaredNativeDccAuthoringVerification({cwd:root,order})'));
   assert.ok(scope.includes('NATIVE_DCC_AUTHORING_EXECUTION_REQUIRED'));
+});
+
+// 원본 미확보는 통과가 아니다. 잠금된 후보 작업에서 실물 제작 검증을 다시 수행한다.
+test('Roblox pinned gap defers only pre-download DCC verification without claiming success',()=>{
+  const start=core.indexOf('          const deferPinnedSourceVerification=');
+  const end=core.indexOf("          fs.writeFileSync('/tmp/vibe2-dcc-authoring-evidence.json'",start);
+  assert.ok(start>=0&&end>start);
+  const fragment=core.slice(start,end)+'\nresult;';
+  const hash='a'.repeat(64),source='assets/external/simple-rpg/prop.obj';
+  const recipe={automaticLibraryDerivative:true,librarySourceAssetId:'shared-original-'+hash.slice(0,16),sourceModel:source,librarySourceSha256:hash};
+  const entry={sourceType:'SHARED_ORIGINAL_ARCHIVE',downloaded:false,acquisitionState:'PINNED_ARCHIVE_ON_DEMAND_DOWNLOAD_REQUIRED',sourceId:recipe.librarySourceAssetId,localSourcePath:source,sourceHash:hash};
+  const row={action:'ACQUIRE_ADAPT',reason:'CURRENT_GAME_MISSING_ROLE_CC0_SOURCE',automaticSourceSelectionAuthorized:true,externalAcquisition:entry};
+  const order={target:'roblox',compiledWorkContract:{workLock:{requiredBeforeSourceWrite:true}},assetProduction:{nativeAuthoringExecution:{dcc:{executionRecipes:[recipe]}},assetSupplySummary:{nextActions:[row]}}};
+  let calls=0;
+  const mod={assetDevelopmentTask:()=>true,executeDeclaredNativeDccAuthoringVerification:()=>{calls++;return {required:true,executed:true};}};
+  const run=o=>runInNewContext(fragment,{order:o,mod,root:'.'});
+  const deferred=run(order);
+  assert.equal(deferred.status,'PENDING_LOCKED_CANDIDATE_SOURCE_HYDRATION');
+  for(const key of ['executed','candidateUsable','persistedForCandidate','allRecipesPassed'])assert.equal(deferred[key],false);
+  assert.equal(calls,0);
+  for(const mutate of [o=>o.target='unity',o=>o.compiledWorkContract.workLock.requiredBeforeSourceWrite=false,o=>o.assetProduction.assetSupplySummary.nextActions[0].externalAcquisition.downloaded=true,o=>o.assetProduction.assetSupplySummary.nextActions[0].externalAcquisition.sourceHash='b'.repeat(64)]){
+    const copy=structuredClone(order);mutate(copy);assert.equal(run(copy).executed,true);
+  }
+  assert.equal(calls,4);
+  const worker=fs.readFileSync('tools/vibe2-source-worker.mjs','utf8');
+  const download=worker.indexOf('VIBE2_SELECTED_ASSET_DOWNLOAD=');
+  const execute=worker.indexOf('executeDeclaredNativeDccAuthoringVerification({cwd,order,persistCandidateOutputs:true})',download);
+  assert.ok(download>=0&&execute>download);
+  assert.match(worker.slice(execute,execute+700),/NATIVE_DCC_CANDIDATE_PERSISTENCE_REQUIRED/);
 });

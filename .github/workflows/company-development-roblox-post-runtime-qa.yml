@@ -2643,8 +2643,8 @@ jobs:
     concurrency:
       group: roblox-studio-mcp-plan-${{ github.run_id }}
       cancel-in-progress: false
-    runs-on: ubuntu-slim
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
@@ -2789,6 +2789,75 @@ jobs:
           console.log('ROBLOX_STUDIO_MCP_PLAN_RUNNER=HOSTED_CONTROL');
           console.log('ROBLOX_STUDIO_SHARED_HOST_CONSUMED_BY_PLANNER=NO');
           NODE
+
+      # Prepare the same exact candidate on a hosted runner before reserving the desktop.
+      - name: Prepare exact Place artifacts on hosted runner
+        if: steps.plan.outputs.count != '0'
+        working-directory: main
+        env:
+          PLANNED_MATRIX: ${{ steps.plan.outputs.matrix }}
+          CANDIDATE_CONTEXT: ${{ inputs.candidate_context }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          prepared="$RUNNER_TEMP/studio-prepared-places"
+          mkdir -p "$prepared"
+          rows="$RUNNER_TEMP/studio-prepared-rows.tsv"
+          node <<'NODE' > "$rows"
+          const m=JSON.parse(process.env.PLANNED_MATRIX);
+          for(const row of m.include||[]){
+            if(!/^[a-zA-Z0-9_-]+$/.test(row.gameId)||!Number.isSafeInteger(Number(row.artifactRunId))||Number(row.artifactRunId)<=0||!/^sha256:[a-f0-9]{64}$/.test(row.artifactIdentity)||!/^[a-f0-9]{40}$/.test(row.sourceRevision))throw Error('invalid Studio candidate identity');
+            console.log([row.gameId,row.artifactRunId,row.artifactIdentity,row.sourceRevision].join('\t'));
+          }
+          NODE
+          while IFS=$'\t' read -r game run identity revision; do
+            scratch="$RUNNER_TEMP/studio-prepare-$game"
+            mkdir -p "$scratch" "$prepared/$game"
+            if ! gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "development-roblox-package-$game" --dir "$scratch"; then
+              if [ -n "$CANDIDATE_CONTEXT" ]; then
+                echo "ROBLOX_STUDIO_CANDIDATE_ARTIFACT_UNAVAILABLE=$game"
+                exit 1
+              fi
+              rm -rf -- "$scratch"
+              mkdir -p "$scratch"
+              metadata="$(GAME_ID="$game" node -e 'const q=require("../runtime/development-queue.json");const row=(q.items||[]).find(x=>x.gameId===process.env.GAME_ID);if(!row)process.exit(2);const source=row.robloxProjectPath||row.targetSourcePath||("roblox-games/"+row.gameId);const baseline=row.designBaselineSource||"";if(!source||!baseline)process.exit(2);process.stdout.write(JSON.stringify({source,baseline}));')"
+              source_path="$(jq -er .source <<< "$metadata")"
+              baseline_source="$(jq -er .baseline <<< "$metadata")"
+              baseline="$(realpath "../runtime/$baseline_source")"
+              [[ "$baseline" == "$(realpath ../runtime)/"* ]] && test -f "$baseline"
+              git fetch --no-tags origin "$revision"
+              rojo_root="$RUNNER_TEMP/studio-prepared-rojo"
+              if [ ! -x "$rojo_root/rojo" ]; then
+                mkdir -p "$rojo_root"
+                curl -fsSL --retry 3 --retry-delay 2 -o "$rojo_root/rojo.zip" https://github.com/rojo-rbx/rojo/releases/download/v7.7.0/rojo-7.7.0-linux-x86_64.zip
+                echo "22503e5839864f9d7c2171c48b536fc229f2cc4d8774c9cc149f60941d864073  $rojo_root/rojo.zip" | sha256sum -c -
+                unzip -oq "$rojo_root/rojo.zip" -d "$rojo_root"
+                chmod +x "$rojo_root/rojo"
+              fi
+              node tools/company-development-roblox-package.mjs --repo-root=. --game-id="$game" --source-path="$source_path" --source-revision="$revision" --baseline="$baseline" --rojo="$rojo_root/rojo" --output-dir="$scratch" --evidence="$scratch/build.json"
+              rebuilt="$(jq -er .artifactIdentity "$scratch/build.json")"
+              test "$rebuilt" = "$identity" || { echo "ROBLOX_STUDIO_CLOUD_REBUILD_IDENTITY_MISMATCH=$game"; exit 1; }
+              echo "ROBLOX_STUDIO_MCP_ARTIFACT_SOURCE=DETERMINISTIC_EXACT_HASH_MATCH:$game"
+            fi
+            mapfile -d '' places < <(find "$scratch" -type f \( -name '*.rbxl' -o -name '*.rbxlx' \) -print0)
+            test "${#places[@]}" -eq 1 || { echo "ROBLOX_STUDIO_CLOUD_PLACE_COUNT_INVALID=$game"; exit 1; }
+            actual="sha256:$(sha256sum "${places[0]}" | cut -d ' ' -f 1)"
+            test "$actual" = "$identity" || { echo "ROBLOX_STUDIO_CLOUD_PLACE_HASH_MISMATCH=$game"; exit 1; }
+            node tools/company-development-roblox-studio-local-play.mjs --mode=validate-place "--place=${places[0]}"
+            cp -- "${places[0]}" "$prepared/$game/"
+            echo "ROBLOX_STUDIO_CLOUD_PREPARED=$game:$revision:$identity"
+          done < "$rows"
+
+      - name: Upload exact cloud-prepared Studio Places
+        if: steps.plan.outputs.count != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-prepared-exact-places-${{ inputs.candidate_context || inputs.game_id || 'canonical' }}
+          path: ${{ runner.temp }}/studio-prepared-places
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
 
       - name: Report Studio-first deployment prerequisites
         if: steps.plan.outputs.count != '0'
@@ -3364,95 +3433,26 @@ jobs:
           Write-Host 'ROBLOX_PLAYER_AUTOMATION=NO'
           Write-Host 'ROBLOX_UNDOCUMENTED_STUDIO_CLI_AUTOMATION=NO'
 
-      - name: Download exact immutable Roblox build artifact
-        id: artifact_download
-        continue-on-error: true
+      - name: Download exact cloud-prepared Studio Place
         if: steps.mcp_preflight.outputs.setting_blocked != 'true'
         uses: actions/download-artifact@v4
         with:
-          name: development-roblox-package-${{ matrix.gameId }}
+          name: studio-prepared-exact-places-${{ inputs.candidate_context || inputs.game_id || 'canonical' }}
           path: ${{ env.VIBE2_STUDIO_PACKAGE_ROOT }}
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ matrix.artifactRunId }}
-
-      - name: Rebuild byte-identical exact artifact when GitHub artifact API is unavailable
-        if: inputs.candidate_context == '' && steps.mcp_preflight.outputs.setting_blocked != 'true' && steps.artifact_download.outcome != 'success'
-        shell: powershell -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command ". '{0}'"
-        env:
-          GAME_ID: ${{ matrix.gameId }}
-          SOURCE_REVISION: ${{ matrix.sourceRevision }}
-          EXPECTED_ARTIFACT: ${{ matrix.artifactIdentity }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $root = $env:VIBE2_STUDIO_PACKAGE_ROOT
-          if ([string]::IsNullOrWhiteSpace($root)) { throw 'Isolated Studio package directory missing' }
-          Remove-Item -Recurse -Force $root -ErrorAction SilentlyContinue
-          $packageDir = Join-Path $root 'packages'
-          $evidenceDir = Join-Path $root 'results'
-          New-Item -ItemType Directory -Force -Path $packageDir,$evidenceDir | Out-Null
-
-          $metadataJson = & node -e "const fs=require('fs');const q=JSON.parse(fs.readFileSync(process.argv[1],'utf8').replace(/^\\uFEFF/,''));const row=(q.items||[]).find(x=>x.gameId===process.argv[2]);if(!row)process.exit(2);const sourcePath=row.robloxProjectPath||row.targetSourcePath||('roblox-games/'+row.gameId);const baselineSource=row.designBaselineSource||'';process.stdout.write(JSON.stringify({sourcePath,baselineSource}));" 'runtime/development-queue.json' $env:GAME_ID
-          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($metadataJson)) { throw 'Studio MCP exact rebuild metadata lookup failed' }
-          $metadata = $metadataJson | ConvertFrom-Json
-          $sourcePath = [string]$metadata.sourcePath
-          $baselineSource = [string]$metadata.baselineSource
-          if ([string]::IsNullOrWhiteSpace($sourcePath) -or [string]::IsNullOrWhiteSpace($baselineSource)) {
-            throw 'Studio MCP exact rebuild source or baseline metadata missing'
-          }
-
-          git -C main fetch --no-tags origin $env:SOURCE_REVISION
-          if ($LASTEXITCODE -ne 0) { throw 'Studio MCP exact source revision fetch failed' }
-
-          $baseline = Join-Path (Resolve-Path 'runtime').Path $baselineSource
-          if (-not (Test-Path $baseline)) { throw "Studio MCP exact rebuild baseline missing: $baselineSource" }
-
-          $rojoZip = Join-Path $env:RUNNER_TEMP 'rojo-7.7.0-windows-x86_64.zip'
-          $rojoDir = Join-Path $env:RUNNER_TEMP 'rojo-7.7.0-windows-x86_64'
-          Remove-Item -Recurse -Force $rojoDir -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force -Path $rojoDir | Out-Null
-          & curl.exe -fL --retry 3 --retry-delay 2 -o $rojoZip 'https://github.com/rojo-rbx/rojo/releases/download/v7.7.0/rojo-7.7.0-windows-x86_64.zip'
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned Windows Rojo download failed' }
-          $rojoZipHash = (Get-FileHash -Path $rojoZip -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($rojoZipHash -ne '2179c44862a10ecbd725bdfeb4abc64e16dc4aad9b6c8f3e1a7c46a87280b949') {
-            throw "Pinned Windows Rojo SHA256 mismatch: $rojoZipHash"
-          }
-          Expand-Archive -Path $rojoZip -DestinationPath $rojoDir -Force
-          $rojo = Get-ChildItem -Path $rojoDir -Recurse -File -Filter 'rojo.exe' | Select-Object -ExpandProperty FullName -First 1
-          if (-not $rojo) { throw 'Pinned Windows Rojo executable missing after extraction' }
-
-          $buildEvidence = Join-Path $evidenceDir 'build.json'
-          $buildArgs = @(
-            '--repo-root=main',
-            "--game-id=$env:GAME_ID",
-            "--source-path=$sourcePath",
-            "--source-revision=$env:SOURCE_REVISION",
-            "--baseline=$baseline",
-            "--rojo=$rojo",
-            "--output-dir=$packageDir",
-            "--evidence=$buildEvidence"
-          )
-          & node 'main/tools/company-development-roblox-package.mjs' @buildArgs
-          if ($LASTEXITCODE -ne 0) { throw 'Studio MCP exact artifact deterministic rebuild failed' }
-
-          $rebuilt = (& node -e "const e=require(process.argv[1]);process.stdout.write(String(e.artifactIdentity||''));" $buildEvidence).Trim().ToLowerInvariant()
-          $expected = ([string]$env:EXPECTED_ARTIFACT).Trim().ToLowerInvariant()
-          if ($rebuilt -ne $expected) { throw "Studio MCP exact rebuild identity mismatch: $rebuilt != $expected" }
-
-          Write-Host "ROBLOX_STUDIO_MCP_ARTIFACT_REBUILD=PASS:$rebuilt"
-          Write-Host 'ROBLOX_STUDIO_MCP_ARTIFACT_SOURCE=DETERMINISTIC_EXACT_HASH_MATCH'
-          Write-Host 'ROBLOX_STUDIO_MCP_ARTIFACT_API_FALLBACK=NO_GAMEPLAY_OR_RUNTIME_BYPASS'
 
       - name: Bind and open exact local Place artifact
         if: steps.mcp_preflight.outputs.setting_blocked != 'true'
         shell: powershell -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command ". '{0}'"
         env:
           EXPECTED_ARTIFACT: ${{ matrix.artifactIdentity }}
+          STUDIO_PREPARED_GAME_ID: ${{ matrix.gameId }}
         run: |
           $ErrorActionPreference = 'Stop'
           $root = $env:VIBE2_STUDIO_PACKAGE_ROOT
           if ([string]::IsNullOrWhiteSpace($root)) { throw 'Isolated Studio package directory missing' }
-          $places = @(Get-ChildItem -Path $root -Recurse -File | Where-Object { $_.Extension -in @('.rbxl','.rbxlx') })
+          $gameRoot = Join-Path $root $env:STUDIO_PREPARED_GAME_ID
+          if ($env:STUDIO_PREPARED_GAME_ID -notmatch '^[a-zA-Z0-9_-]+$' -or -not (Test-Path -LiteralPath $gameRoot -PathType Container)) { throw 'Exact cloud-prepared Studio game directory missing' }
+          $places = @(Get-ChildItem -LiteralPath $gameRoot -Recurse -File | Where-Object { $_.Extension -in @('.rbxl','.rbxlx') })
           if ($places.Count -ne 1) { throw "Expected exactly one local Place artifact, found $($places.Count)" }
           $hash = (Get-FileHash -Path $places[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           $expected = ([string]$env:EXPECTED_ARTIFACT).ToLowerInvariant()

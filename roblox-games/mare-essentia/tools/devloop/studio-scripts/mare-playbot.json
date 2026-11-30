@@ -28,6 +28,11 @@
   "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local t0=os.clock() local a=r:InvokeServer('State',{}) local v=a and a.view local note='ok='..tostring(a and a.ok)..' port='..tostring(v and v.player.portId)..' coins='..tostring(v and v.player.coins)..' goods='..tostring(v and v.goods and #v.goods) return 'BOT state '..note..string.format(' %.1fs',os.clock()-t0)"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).screens() end) workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','CallStats') for i=1,8 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return tostring(r)..' || '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
   "type": "capture",
   "name": "bot_start",
   "expect": "항구 첫 화면이 깨지지 않고 HUD 가 보인다"
@@ -40,7 +45,17 @@
  {
   "type": "luau",
   "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).screens() end) workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','CallStats') for i=1,8 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return tostring(r)..' || '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
   "code": "workspace:SetAttribute('DevCall','Tab:trade') task.wait(2) return 'BOT tradeTab'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).screens() end) workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','CallStats') for i=1,8 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return tostring(r)..' || '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
   "type": "capture",
@@ -65,12 +80,27 @@
  {
   "type": "luau",
   "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).screens() end) workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','CallStats') for i=1,8 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return tostring(r)..' || '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
   "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local t0=os.clock() local b=r:InvokeServer('WaitDay',{}) local note='ok='..tostring(b and b.ok)..' '..tostring(b and b.message) return 'BOT waitday '..note..string.format(' %.1fs',os.clock()-t0)"
  },
  {
   "type": "luau",
   "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).screens() end) workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','CallStats') for i=1,8 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return tostring(r)..' || '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
   "code": "workspace:SetAttribute('DevCall','Tab:quest') task.wait(2) return 'BOT questTab'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).screens() end) workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','CallStats') for i=1,8 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return tostring(r)..' || '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
   "type": "capture",
@@ -93,6 +123,11 @@
   "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local t0=os.clock() local a=r:InvokeServer('State',{}) local here=a.view.player.portId local P=require(RS.Shared.Ports) local hp=P.Ports[here] local best,bd=nil,1e9 for id,p in pairs(P.Ports) do if id~=here and p.lat and hp.lat then local d=(p.lat-hp.lat)^2+((p.lon or 0)-(hp.lon or 0))^2 if d<bd then best,bd=id,d end end end local note='none' if best then local b=r:InvokeServer('Sail',{portId=best}) note=best..' ok='..tostring(b and b.ok)..' '..tostring(b and b.message) end return 'BOT sail '..note..string.format(' %.1fs',os.clock()-t0)"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).screens() end) workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','CallStats') for i=1,8 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return tostring(r)..' || '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
   "type": "wait",
   "ms": 8000
  },
@@ -105,6 +140,11 @@
   "type": "luau",
   "ctx": "Client",
   "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local t0=os.clock() local a=r:InvokeServer('State',{}) local note='port='..tostring(a and a.view and a.view.player.portId)..' day='..tostring(a and a.view and a.view.player.day) return 'BOT final '..note..string.format(' %.1fs',os.clock()-t0)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).screens() end) workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','CallStats') for i=1,8 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return tostring(r)..' || '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
   "type": "luau",
