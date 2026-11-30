@@ -3786,7 +3786,7 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
   assert.equal(workflow.split('gh workflow run devloop-studio.yml').length-1,1);
   assert.ok(workflow.includes('group: studio-autoqa-dispatch-mare-essentia'));
   assert.ok(workflow.includes('STUDIO_PUSH_DEVELOPMENT_SCOPE=$scope'));
-  assert.ok(workflow.includes('STUDIO_WATCHDOG_SKIP=SOURCE_ALREADY_CHECKED'));
+  assert.ok(workflow.includes('STUDIO_WATCHDOG_ROTATION_CURSOR'));
   assert.ok(workflow.includes('STUDIO_RELEASE_REGRESSION=FULL'));
   assert.ok(workflow.includes('SHIPS) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json'));
   assert.ok(workflow.includes('script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json'));
@@ -3965,8 +3965,8 @@ test('Mare Studio expedition suite covers all 22 cultural regions without silent
   const auto=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
   assert.ok(auto.includes("cron: '*/10 * * * *'"));
   assert.ok(auto.includes('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY'));
-  assert.ok(auto.includes('STUDIO_WATCHDOG_SKIP=SOURCE_ALREADY_CHECKED'));
-  assert.ok(auto.includes('STUDIO_WATCHDOG_RECOVERY=SOURCE_NOT_YET_CHECKED'));
+  assert.ok(auto.includes('STUDIO_WATCHDOG_ROTATION_CURSOR'));
+  assert.ok(auto.includes('STUDIO_WATCHDOG_ROTATION_NEXT'));
   assert.ok(auto.includes('STUDIO_RELEASE_REGRESSION=FULL'));
   const runner=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
   assert.ok(runner.includes('      script:')&&runner.includes('|| inputs.script }}'),'dedicated region suite must remain directly executable');
@@ -4365,7 +4365,7 @@ test('Mare nine weapon families have distinct authored normal and skill R15 game
   assert.ok(steps.some(row=>row.code?.includes('WEAPON_QA_FINAL_CLEAN_EXIT_PASS')));
   const daily=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
   assert.ok(daily.includes("cron: '*/10 * * * *'"));
-  assert.ok(daily.includes('STUDIO_WATCHDOG_SKIP=SOURCE_ALREADY_CHECKED'));
+  assert.ok(daily.includes('STUDIO_WATCHDOG_ROTATION_CURSOR'));
   assert.ok(daily.includes('STUDIO_RELEASE_REGRESSION=FULL'));
   assert.ok(daily.includes('SHIPS) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json'));
   const runner=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
@@ -5168,4 +5168,23 @@ test('Studio isolates field observations and closed controllers before mandatory
   }
   const broken=steps.slice();broken[fall]={type:'wait'};
   assert.equal(decide('AssistantCommand:30: MOTION_BLEND_DID_NOT_SETTLE | FIELD_QA_MOTION_CONTROLLER_CLOSED',broken,motion,steps[motion],true,false,true),false);
+});
+
+// [무중단 순환] 성공·실패와 독립적으로 기존 검사 9개를 재개한다.
+test('Studio watchdog rotates existing independent checks without treating prior failure as completion',()=>{
+  const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
+  const rotation=workflow.slice(workflow.indexOf('case $((checked % 9))'),workflow.indexOf('echo "STUDIO_WATCHDOG_ROTATION_NEXT'));
+  const cases=[...rotation.matchAll(/^\s*(\d+)\) script=(\S+) ;;/gm)].map(m=>[Number(m[1]),m[2]]);
+  assert.equal(cases.length,9);
+  assert.deepEqual(cases.map(row=>row[0]),[0,1,2,3,4,5,6,7,8]);
+  assert.equal(new Set(cases.map(row=>row[1])).size,9);
+  for(const [,file] of cases)assert.ok(JSON.parse(fs.readFileSync(file,'utf8')).length>0,file);
+  assert.ok(cases[0][1].endsWith('/mare-qa-click.json'));
+  assert.ok(workflow.includes('head_sha=$head&per_page=100'));
+  assert.ok(workflow.includes('gh api --paginate'));
+  assert.ok(workflow.includes('select(.status == "completed" and .head_branch == "main"'));
+  assert.ok(!workflow.includes('STUDIO_WATCHDOG_SKIP=SOURCE_ALREADY_CHECKED'));
+  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<workflow.indexOf('STUDIO_WATCHDOG_ROTATION_CURSOR'));
+  assert.ok(workflow.includes('qa-log/STOP'));
+  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT')<workflow.indexOf('gh workflow run devloop-studio.yml'));
 });
