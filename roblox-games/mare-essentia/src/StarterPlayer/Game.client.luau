@@ -11554,11 +11554,11 @@ function RENDERERS.explore()
 		{ "보고 가능 건수", tostring(view.portReportable or 0) .. "건", tone = "key" },
 		{ "만난 학자", tostring(metScholars) .. "명", tone = "key" },
 	})
-	-- [전 항구 보고] 학자 방문 여부와 무관하게 현재 항구 서재의 기존 지식 보고를 실행한다.
+	-- [서재 보고] 건물이 있는 항구에서는 학자 없이 기존 지식 보고를 실행한다.
 	add(function()
 		local count = view.portReportable or 0
-		local reportRow = mkRow(content, "학자 보고 · 발견 지식", string.format("학자 없이 모든 항구에서 가능 · 보고 가능 %d건", count), {
-			{ text = if count > 0 then string.format("보고 (%d)", count) else "보고할 지식 없음", color = COLORS.gold, enabled = count > 0,
+		local reportRow = mkRow(content, "학자 보고 · 발견 지식", if view.portHasStudy then string.format("서재에서 학자 없이 보고 가능 · %d건", count) else "이 항구에는 서재가 없어요", {
+			{ text = if not view.portHasStudy then "서재 없음" elseif count > 0 then string.format("보고 (%d)", count) else "보고할 지식 없음", color = COLORS.gold, enabled = view.portHasStudy == true and count > 0,
 				onClick = function() call("ReportKnowledge", { scholarId = "port_report" }) end },
 		}, 100)
 		reportRow.Name = "PortKnowledgeReportRow"
@@ -11580,7 +11580,7 @@ function RENDERERS.explore()
 	end
 	add(function() return mkHeader(content, "이 항구의 학자") end)
 	if #view.scholars == 0 then
-		add(function() return mkLabel(content, "이 항구에는 방문할 학자가 없어요. 위의 지식 보고는 이용할 수 있어요.", 13, COLORS.muted, false) end)
+		add(function() return mkLabel(content, if view.portHasStudy then "이 항구에는 방문할 학자가 없지만 서재에서 보고할 수 있어요." else "이 항구에는 방문할 학자와 서재가 없어요.", 13, COLORS.muted, false) end)
 		-- 어디로 가면 되는지 알려 준다: 올해 활동 중인 학자와 그 항구
 		local where = {}
 		for _, sc in require(Shared:WaitForChild("Scholars")).Scholars do
@@ -17071,7 +17071,7 @@ end
 function RENDERERS.codex()
 	-- [학자 보고 바로가기] 마지막 기록 탭이 도감이어도 보고 메뉴를 첫 줄에서 열 수 있다.
 	add(function()
-		local button = mkButton(content, string.format("학자 보고 · %d건", view.portReportable or 0), COLORS.gold,
+		local button = mkButton(content, if view.portHasStudy then string.format("학자 보고 · %d건", view.portReportable or 0) else "학자 보고 · 서재 없음", COLORS.gold,
 			UDim2.new(1, -8, 0, 48), function() openTab("scholar") end, true)
 		button.Name = "CodexScholarReport"
 		return button

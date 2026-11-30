@@ -33,7 +33,7 @@ return function(D, S)
 
 	-- 이 학자가 받아 줄 수 있는 학문 id 목록
 	local function scholarDisciplines(scholar)
-		-- [전 항구 일반 보고] 실제 학자 방문과 별개로 기존 모든 학문을 보고받는다.
+		-- [서재 일반 보고] 실제 학자 방문과 별개로 기존 모든 학문을 보고받는다.
 		if not scholar then
 			local disciplines, seen = {}, {}
 			for _, node in K.Nodes do
@@ -69,6 +69,7 @@ return function(D, S)
 
 	-- 지금 이 학자에게 보고할 수 있는 노드 수
 	local function reportableCount(state, scholar)
+		if not D.Ports.Ports[state.portId] or not D.Facilities.has("scholar", state.portId, S.Harbor.level(state)) then return 0 end
 		local discs = scholarDisciplines(scholar)
 		local n = 0
 		for _, node in K.Nodes do
@@ -104,9 +105,9 @@ return function(D, S)
 		if not general and not scholar then
 			return false, "잘못된 요청"
 		end
-		if general then
-			if not D.Ports.Ports[state.portId] then return false, "현재 항구를 확인할 수 없어요" end
-		else
+		if not D.Ports.Ports[state.portId] then return false, "현재 항구를 확인할 수 없어요" end
+		if not D.Facilities.has("scholar", state.portId, S.Harbor.level(state)) then return false, "이 항구에는 서재가 없어요" end
+		if not general then
 			if scholar.portId ~= state.portId then
 				return false, "이 항구에 있지 않아요"
 			end

@@ -54,6 +54,8 @@ Facilities.BANK_LEVELS = {
 }
 
 function Facilities.has(kind: string, portId: string, level: number?): boolean
+	-- 기존 항구 장면에서 모든 등록 항구에 배치하는 기본 서재 시설.
+	if kind == "scholar" then return true end
 	if table.find((Facilities :: any)[kind], portId) ~= nil then
 		return true
 	end

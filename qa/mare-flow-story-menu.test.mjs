@@ -422,6 +422,11 @@ test('지식 보고 메뉴는 탐험 통계 대신 실제 학자 방문 및 보�
   assert.ok(section.includes('call("Visit", { scholarId = sc.id })'));
   assert.ok(section.includes('call("ReportKnowledge", { scholarId = sc.id })'));
   assert.ok(section.includes('call("ReportKnowledge", { scholarId = "port_report" })'));
+  assert.ok(section.includes('enabled = view.portHasStudy == true and count > 0'));
+  const knowledge = fs.readFileSync(`${root}/src/ServerScriptService/Services/Knowledge.luau`, 'utf8');
+  const scene = fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/PortScene.luau`, 'utf8');
+  assert.ok(knowledge.includes('D.Facilities.has("scholar", state.portId, S.Harbor.level(state))'));
+  assert.ok(scene.includes('always = Facilities.has("scholar", info.portId, sceneLevel)'));
   assert.ok(section.indexOf('reportRow.Name = "PortKnowledgeReportRow"') < section.indexOf('-- 연구 논문:'));
   assert.ok(game.includes('scholar = "학자 보고", codex = "지식 도감"'));
   const codex = game.split('function RENDERERS.codex()')[1].split('-- [세계 백과사전]')[0];

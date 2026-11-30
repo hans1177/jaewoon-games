@@ -694,6 +694,7 @@ return function(D, S)
 
 		-- 학자
 		view.scholars = {}
+		view.portHasStudy = D.Facilities.has("scholar", port.id, S.Harbor.level(state))
 		view.portReportable = S.Knowledge.reportableCount(state, nil)
 		for _, sc in D.Scholars.Scholars do
 			if sc.portId == port.id then
