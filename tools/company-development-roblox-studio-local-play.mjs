@@ -2717,7 +2717,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
   fs.mkdirSync(outDir,{recursive:true});
   const report={
     sourceRevision:clean(sourceRevision),
-    log:[],errors:[],stepTimings:[],consoleCapture:{captured:false},
+    log:[],errors:[],stepFailures:[],stepTimings:[],consoleCapture:{captured:false},
     summary:{
       plannedSteps:steps.length,
       completedSteps:0,
@@ -2996,6 +2996,79 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         report.errors.push('step'+n+':'+(failureText.length>300
           ?failureText.slice(0,110)+' [중간 생략] '+failureText.slice(-165):failureText));
         report.summary.completedSteps=n+1;
+        const assertionMarker=/AssistantCommand:\d+:\s*([A-Z][A-Z0-9_]{3,100})/.exec(failureText)?.[1]||'';
+        const nextCapture=steps[n+1];
+        const nextReset=steps[n+2];
+        const menuObservation=st.type==='luau'&&(st.ctx||'Client')==='Client'
+          &&/^(?:-- \[실제 전환\]|-- \[통합 항해 장부\]|-- \[교역 기존 기능\])/.test(st.code||'')
+          &&assertionMarker&&(/^(?:QA_NAV_|FACILITY_|ROUTE_|TRADE_)/.test(assertionMarker))
+          &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker))
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone)\s*\(|\bInstance\.new\s*\(/.test(st.code);
+        const independentMenuReset=nextReset?.type==='luau'&&(nextReset.ctx||'Client')==='Client'
+          &&/^workspace:SetAttribute\('DevCall','(?:Tab_[a-z]+|Yard)'\) return '[^'\r\n]+'$/.test(nextReset.code||'');
+        // [종합 검사] 기존 Mare 실기 시나리오에서 확인한 독립 관측 및 항구 데이터 검사를 계속한다.
+        // 클릭, 상태 변경, 공통 장면·생존·안전 기반 실패와 통신 장애는 기존 중단을 유지한다.
+        const code=st.code||'';
+        const declaredAssertion=Boolean(assertionMarker&&
+          (code.includes('"'+assertionMarker)||code.includes("'"+assertionMarker)));
+        const readOnly=st.type==='luau'&&(st.ctx||'Client')==='Client'&&declaredAssertion
+          &&/^ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:/.test(failureText)
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|BindToRenderStep|UnbindFromRenderStep)\s*\(|\bInstance\.new\s*\(/.test(code);
+        const runtimeObservation=mareScript&&readOnly&&(
+          (/^-- \[함대전 실증\]/.test(code)&&/^NAVAL_BATTLE_/.test(assertionMarker))||
+          (/^-- \[마을 동선 검증\]/.test(code)&&/^(?:NPC_ROUTE_|PORT_COAST_CLIFF_)/.test(assertionMarker))||
+          (/^-- \[탐험 HUD·실제 동작\]/.test(code)&&/^FIELD_/.test(assertionMarker))||
+          (/^-- \[확장 0[3-8]\]/.test(code)&&/^FIELD_EXT_/.test(assertionMarker)));
+        const criticalObservation=/^(?:NPC_ROUTE_SCENE_MISSING|FIELD_MOTION_SCENE_MISSING|FIELD_EXT_(?:SCENE_MISSING|GROUND_MISSING|SAFETY_MISSING|GROUND_NOT_VISIBLE_SOLID|SAFETY_NOT_INVISIBLE_SOLID|CHARACTER_NOT_ALIVE|CAMERA_MISSING|CAMERA_NONFINITE|CAMERA_NOT_PLAYER_CONTROLLED|CAMERA_SUBJECT_MISSING|CAMERA_STILL_LOCKED|RENDER_SCENE_MISSING))$/.test(assertionMarker);
+        const dataObservation=mareScript&&readOnly&&(
+          (/^-- \[항구 (?:위치|교역|문화권|고유 외형)\]/.test(code)&&/^PORT_(?:GEO|TRADE|CULTURE|APPEARANCE)_/.test(assertionMarker))||
+          (/^-- \[확장 02\]/.test(code)&&/^PORT_(?:PALETTE|181)_/.test(assertionMarker)));
+        const collectAndContinue=Boolean(started&&!motionExport&&(
+          (menuObservation&&nextCapture?.type==='capture'&&independentMenuReset)||
+          (runtimeObservation&&!criticalObservation)||dataObservation));
+        const scheduledCaptureIndex=steps[n+1]?.type==='capture'?n+1:
+          steps[n+1]?.type==='wait'&&steps[n+2]?.type==='capture'?n+2:null;
+        const useScheduledCapture=collectAndContinue&&!dataObservation&&scheduledCaptureIndex!==null;
+        const failureRecord={step:n,type:st.type,context:st.ctx||st.context||null,
+          signature:assertionMarker||'UNCLASSIFIED_STEP_FAILURE',detail:failureText.slice(-520),
+          screenshotStep:useScheduledCapture?scheduledCaptureIndex:null,
+          nextScreenshot:useScheduledCapture?(steps[scheduledCaptureIndex].name||'cap'+scheduledCaptureIndex):null,
+          evidence:dataObservation?'DATA_ONLY':useScheduledCapture?'SCHEDULED_CAPTURE':'NOT_CAPTURED',
+          continuation:collectAndContinue?(dataObservation?'INDEPENDENT_DATA':runtimeObservation?'INDEPENDENT_OBSERVATION':'INDEPENDENT_MENU_RESET'):'ABORT_REQUIRED'};
+        report.stepFailures.push(failureRecord);
+        if(collectAndContinue){
+          // [오류 사진] 다음 단계가 카메라/상태를 바꾸면 기존 화면 도구로 현재 오류 장면을 바로 남긴다.
+          let evidenceTransportFailed=false;
+          if(runtimeObservation&&!useScheduledCapture){
+            const timeout=client.timeoutMs;
+            client.timeoutMs=Math.min(timeout,5000);
+            try{
+              const capTool=client.tool('screen_capture');
+              const args={};setStudioId(args,capTool.inputSchema||{},studioId);
+              const response=await client.call('screen_capture',fillRequired(args,capTool.inputSchema||{}));
+              const name='error_step_'+n;
+              const imgs=collectImages(response,[],outDir,name);
+              if(!captureSanity(imgs).pass)throw new Error('STUDIO_ERROR_CAPTURE_INVALID');
+              report.log.push({step:n,capture:name,files:imgs.length,errorEvidence:true});
+              failureRecord.nextScreenshot=name;
+              failureRecord.screenshotStep=n;
+              failureRecord.evidence='DIRECT_CAPTURE';
+            }catch(captureError){
+              const detail=clean(captureError?.message||captureError);
+              failureRecord.evidence='CAPTURE_FAILED';
+              report.errors.push('error-capture:'+n+':'+detail.slice(0,300));
+              evidenceTransportFailed=/Target is not reachable|MCP timeout:|MCP process exited code=/.test(detail);
+            }finally{client.timeoutMs=timeout;}
+          }
+          if(!evidenceTransportFailed){
+            console.log('STUDIO_SCRIPT_COLLECTED_FAILURE='+n+':'+assertionMarker);
+            fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
+            continue;
+          }
+          failureRecord.continuation='ABORT_REQUIRED';
+        }
         report.summary.abortedEarly=true;
         console.log('STUDIO_SCRIPT_ABORT_STEP='+n+':'+st.type);
         console.log('STUDIO_SCRIPT_FAILURE_DETAIL='+n+':'+failureText.slice(-520));
@@ -3438,6 +3511,26 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     if(started&&studioId){try{const t=client.tool('start_stop_play');await client.call('start_stop_play',startStopArgs(t.inputSchema||{},studioId,false));}catch(e){report.errors.push('stop:'+clean(e?.message||e).slice(0,200));}}
     client.close();
   }
+  // [종합 오류표] 실제 사진이 있는 실패만 사진을 연결하며 데이터 검사는 사진 없음으로 구분한다.
+  const failureGroups=new Map();
+  for(const row of report.stepFailures){
+    const key=row.signature==='UNCLASSIFIED_STEP_FAILURE'?row.signature+':'+row.step:row.signature;
+    const group=failureGroups.get(key)||{signature:row.signature,count:0,steps:[],screenshots:[],occurrences:[]};
+    group.count++;group.steps.push(row.step);
+    const captured=Boolean(row.nextScreenshot&&report.log.some(item=>item.step===row.screenshotStep&&item.capture===row.nextScreenshot&&item.files>0));
+    if(captured&&!group.screenshots.includes(row.nextScreenshot))group.screenshots.push(row.nextScreenshot);
+    group.occurrences.push({step:row.step,detail:row.detail,continuation:row.continuation,
+      screenshot:captured?row.nextScreenshot:null,evidence:captured?'CAPTURED':row.evidence==='SCHEDULED_CAPTURE'?'CAPTURE_NOT_COMPLETED':row.evidence});
+    failureGroups.set(key,group);
+  }
+  const unexecutedSteps=steps.slice(report.summary.completedSteps).map((row,i)=>({
+    step:report.summary.completedSteps+i,type:row.type,name:row.name||row.label||null,reason:'EARLIER_FAILURE_OR_STARTUP'}));
+  report.compositeErrors={groups:[...failureGroups.values()],failedSteps:report.stepFailures.length,
+    continuedFailures:report.stepFailures.filter(row=>row.continuation!=='ABORT_REQUIRED').length,
+    remainingSteps:unexecutedSteps.length,unexecutedSteps,
+    consoleErrors:report.consoleCapture.errors||[],otherErrors:report.errors.filter(value=>!/^step\d+:/.test(value))};
+  console.log('STUDIO_SCRIPT_COMPOSITE_ERRORS='+JSON.stringify({failedSteps:report.compositeErrors.failedSteps,
+    distinct:failureGroups.size,continued:report.compositeErrors.continuedFailures,remaining:report.compositeErrors.remainingSteps}));
   fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
   console.log('STUDIO_SCRIPT_RESULT='+(!report.errors.length?'PASS':'FAIL')+':steps='+report.summary.completedSteps+'/'+report.summary.plannedSteps+':clicks='+report.summary.successfulClicks+'/'+report.summary.plannedClicks+':frames='+report.summary.capturedFrames);
   return report;
