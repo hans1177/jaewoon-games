@@ -39,6 +39,11 @@ export const SOURCE_CODEGEN_SHA256 = createHash('sha256').update([
   'vibe2-complex-work-planner.mjs','vibe2-game-source-index.mjs',
   'company-build-up-directive.mjs'
 ].map(file=>file+'\n'+fs.readFileSync(new URL(file,import.meta.url),'utf8')).join('\n')).digest('hex');
+// [자산 자동충원] 자체 제작 계획 변경은 자산 작업의 실패 복구에만 반영한다.
+export const ASSET_SOURCE_CODEGEN_SHA256 = createHash('sha256').update([
+  SOURCE_CODEGEN_SHA256,'vibe2-asset-production-plan.mjs',
+  fs.readFileSync(new URL('vibe2-asset-production-plan.mjs',import.meta.url),'utf8')
+].join('\n')).digest('hex');
 // The executable lives in the exact main contract checkout; cwd can be a stale control branch.
 // 중앙 검증 정책의 상대 경로는 실행 중인 canonical 소스 위치 기준으로 고정한다.
 // 제어 브랜치/임시 테스트 디렉터리의 cwd로 정책이 바뀌면 안 된다.
@@ -474,7 +479,6 @@ export function releaseCompletedWorkerArtifactSlots(queueInput,{runArtifacts=[]}
 export function recoverStaleRunningReservations(queueInput, { nowMs = Date.now(), staleMs = DEFAULT_STALE_RUNNING_MS } = {}) {
   const queue = createVibeContinuousQueue(queueInput);
   let recovered = 0;
-  let nativeCodegenSha256 = null;
   const tasks = queue.tasks.map((task) => {
     // 과거 asset-development 실행 구간에 혼입된 읽기 전용 연구만 구별해 기존 큐로 복귀한다.
     // 실제 게임/에셋 구현과 외부 원칙 미분류 차단은 변경하지 않는다.
@@ -540,9 +544,16 @@ export function recoverStaleRunningReservations(queueInput, { nowMs = Date.now()
         &&(evidence.includes('source-no-model-failure-kind:DETERMINISTIC_ROBLOX')
           ||!evidence.some(value=>clean(value).startsWith('source-no-model-failure-kind:')));
       if(deterministicRoblox){
-        if(nativeCodegenSha256===null){
-          nativeCodegenSha256=SOURCE_CODEGEN_SHA256;
-        }
+        // [자산 자동충원] 이전 소스 생성 실패라도 실제 자산 제작기가 바뀌면 같은 작업을 한 번만 재검토한다.
+        // 승인·보안·유료 요구 및 플랫폼 보류는 새 자산 제작기 버전으로 해제하지 않는다.
+        const assetRecovery=task.assetProductionLane===true
+          &&clean(task.executionLane).toUpperCase()==='ASSET_DEVELOPMENT';
+        if(assetRecovery&&(
+          clean(task.department).toLowerCase()!=='development'||clean(task.type).toLowerCase()!=='implementation'
+          ||task.ownerDevelopmentHold===true||task.ownerDevelopmentStopped===true
+          ||task.requiresOwnerDecision===true||task.protectedChange===true||task.paidResourceRequired===true
+          ||task.securityReviewRequired===true||task.securityQuarantined===true))return task;
+        const nativeCodegenSha256=assetRecovery?ASSET_SOURCE_CODEGEN_SHA256:SOURCE_CODEGEN_SHA256;
         // 공식 Studio MCP의 실제 UI 관측이 바뀐 경우에만 검증 재시도를 허용한다.
         // 실행 번호만 바뀌고 실패 원인이 같으면 중복 실행하지 않는다.
         const studio=task?.selectedTask?.buildUpDirective?.playtestRuntimeFindings?.studioQualityFailure
