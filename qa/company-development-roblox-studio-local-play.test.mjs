@@ -4931,3 +4931,27 @@ test('Devloop Studio routes native motion conversion independently and retains e
   assert.ok(workflow.includes("env.STUDIO_MOTION_ATOM == ''"));
   assert.ok(workflow.includes('STUDIO_SCREENSHOTS_INCOMPLETE'));
 });
+
+// [N: 고정 보관] 실제 실물 변환 이후에만 검증된 모션 파일을 보관한다.
+test('Studio motion uses narrow checkout and exact MYBOX artifact identity',()=>{
+  const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const pre=workflow.slice(workflow.indexOf('$motionOnly ='),workflow.indexOf('$runnerRoot ='));
+  for(const marker of ['STUDIO_CHECKOUT_SCOPE=COMMON_MOTION_MINIMAL',"'/assets/roblox/common-motion-v1/'","'/roblox-games/mare-essentia/src/'",'STUDIO_CHECKOUT_SCOPE=EXISTING_GAME'])assert.ok(pre.includes(marker),marker);
+  assert.ok(workflow.includes('steps.studio_disk.outputs.paths'));
+  for(const dependency of ["'/assets/*.js'","'/assets/*.json'","'/assets/shared/'"])assert.ok(pre.includes(dependency),dependency);
+  assert.ok(workflow.includes('steps.studio_motion_artifact.outcome == \'success\''));
+  const cleanup=workflow.slice(workflow.indexOf('      - name: Clean local Studio screenshots after upload'),workflow.indexOf('      - name: Continue exact-revision world survey'));
+  for(const token of ["@('marecheck.rbxl','rojo.zip','common-motion-export.json')",'STUDIO_LOCAL_BUILD_CLEAN_REPARSE_ROOT','STUDIO_LOCAL_BUILD_CLEAN_SKIP=STUDIO_ACTIVE','STUDIO_LOCAL_BUILD_CLEANED_FILES','STUDIO_E_DRIVE_FREE_MB_AFTER_BUILD_CLEAN','if ($env:STUDIO_MOTION_ATOM) { return }'])assert.ok(cleanup.includes(token),token);
+  assert.ok(cleanup.indexOf('if ($env:STUDIO_MOTION_ATOM) { return }')<cleanup.indexOf("foreach ($name in @('mare-frames'"));
+  const gameScope=pre.slice(pre.indexOf('} else {'));
+  for(const excluded of ["!/assets/external/simple-rpg/","!/assets/roblox/actors/sources/","!/assets/roblox/world-ghosts/","!/assets/roblox/midnight-manor/","!/roblox-games/mare-essentia/assets/inbox-hold/"])assert.ok(gameScope.includes(excluded),excluded);
+  for(const retained of ["'/roblox-games/mare-essentia/'","'/assets/'","'/qa/'","'/company-learning/'"])assert.ok(gameScope.includes(retained),retained);
+  assert.ok(!gameScope.includes('!/roblox-games/mare-essentia/assets/cardart/'));
+  assert.ok(!gameScope.includes('!/assets/roblox/actors/native/'));
+  assert.ok(workflow.includes("throw 'RUNNER_DISK_CLEAN_SKIP=UNEXPECTED_TEMP_PATH'"));
+  assert.ok(workflow.includes("throw 'RUNNER_DISK_CLEAN_SKIP=TEMP_MISSING'"));
+  const archive=workflow.slice(workflow.indexOf('# [N: 고정 저장]'),workflow.indexOf('# Windows PowerShell only consumes fields'));
+  for(const marker of ['STUDIO_MOTION_MYBOX_UNAVAILABLE','STUDIO_MOTION_MYBOX_CACHE_SPACE_LOW','STUDIO_MOTION_MYBOX_COPY_HASH_MISMATCH','STUDIO_MOTION_MYBOX_FINAL_HASH_MISMATCH','STUDIO_MOTION_MYBOX_MANIFEST_MISMATCH','LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED','common-motion-v1','registered=$false','runtimeVerified=$false','productionVerified=$false'])assert.ok(archive.includes(marker),marker);
+  assert.ok(workflow.indexOf('STUDIO_MOTION_EXPORT_HASH_MISMATCH')<workflow.indexOf('# [N: 고정 저장]'));
+  assert.ok(!archive.includes('.credentials')&&!archive.includes('report.json'));
+});
