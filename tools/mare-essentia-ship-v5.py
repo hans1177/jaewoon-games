@@ -61,9 +61,11 @@ class Builder:
   self.repair_targets={}
   for target in repair_targets:
    cause,sep,mesh=target.partition('=')
-   if not sep or cause not in self.repair_causes or cause in ('SILHOUETTE_CHANGED','LOW_MEAN_GAIN') or not mesh.startswith(entry['id']+'_') or not all(c.isalnum() or c=='_' for c in mesh):raise ValueError('REFIT_REPAIR_TARGET_INVALID')
+   if not sep or cause not in self.repair_causes or cause=='LOW_MEAN_GAIN' or not mesh.startswith(entry['id']+'_') or not all(c.isalnum() or c=='_' for c in mesh):raise ValueError('REFIT_REPAIR_TARGET_INVALID')
    self.repair_targets.setdefault(cause,set()).add(mesh)
   self.shape_strength=1.-.16*repair_round if 'SILHOUETTE_CHANGED' in self.repair_causes else 1.
+  self.shape_targets=self.repair_targets.get('SILHOUETTE_CHANGED',set())
+  self.shape_applied=set()
   self.relief_strength=1.-.16*repair_round if {'HARSH_EDGE_INCREASED','VIEW_QUALITY_LOSS'} & self.repair_causes else 1.
   self.e=entry;self.id=entry['id'];t=entry['targetStuds']; self.L=float(t['length']);self.B=float(t['beam']);self.H=float(t['height']);self.deck_y=self.B*.11;self.parts={};self.role='hull';self.mobile=False;self.rng=random.Random(self.id)
   self.form,self.rigtype,self.mast_count=STYLES[self.id]
@@ -284,11 +286,13 @@ class Builder:
   if self.form=='reed':self.reed_hull()
   if self.refit and self.refit[1]>0:
    stage=self.refit[1]; B=self.B
+   # 보강 띠는 일반 외판과 한 메시로 합쳐져 있어 국소 형상 처방에서 제외한다.
+   band_strength=1. if self.shape_targets else self.shape_strength
    # 소형 노선·갈대배는 기존 선형을 살린 결구 보강.
    if self.form in ('reed','outrigger','low') or stage==1:
     for side in (-1,1):
      for lev in (2,3):
-      self.path([[self.hull_cross(q,lev)[0],self.hull_cross(q,lev)[1],side*(self.hull_cross(q,lev)[2]+B*.015)] for q in Q],B*(.019+(.004*stage+(.005 if stage==3 else 0))*self.shape_strength),'rope' if self.form=='reed' else 'darkwood',8)
+      self.path([[self.hull_cross(q,lev)[0],self.hull_cross(q,lev)[1],side*(self.hull_cross(q,lev)[2]+B*.015)] for q in Q],B*(.019+(.004*stage+(.005 if stage==3 else 0))*band_strength),'rope' if self.form=='reed' else 'darkwood',8)
    else:
     # 곡면 외판: 구리색 선저와 철판 중단부를 구분. 포문은 덮지 않는다.
     self.role='armor'
@@ -302,9 +306,12 @@ class Builder:
         x,y,z=self.hull_cross(q,i)
         corners.append([x,y,side*(z+B*.012)])
        mat=('bronze' if (k+lev)%4 else 'olive') if stage==2 else ('iron' if (k+lev)%3 else 'black')
+       target=self.id+'_armor_'+self.material(mat)
+       plate_strength=self.shape_strength if not self.shape_targets or target in self.shape_targets else 1.
+       if target in self.shape_targets:self.shape_applied.add(target)
        # 기존 곡면 외판에 실제 두께와 닫힌 측면을 준다. 포문 위치는 보존.
        inner=[[x,y,z-side*B*.010] for x,y,z in corners]
-       outer=[[x,y,z+side*B*(.008 if stage==2 else .019)*self.shape_strength] for x,y,z in corners]
+       outer=[[x,y,z+side*B*(.008 if stage==2 else .019)*plate_strength] for x,y,z in corners]
        faces=[(0,2,1),(0,3,2),(4,5,6),(4,6,7)]
        for edge in range(4):
         nxt=(edge+1)%4;faces.extend(((edge,nxt,nxt+4),(edge,nxt+4,edge+4)))
@@ -320,7 +327,7 @@ class Builder:
           x,y,z=self.hull_cross(float(u),float(t));grid.append([x,y,side*z])
         m=len(grid)
         inner=[[x,y,z+side*B*.002] for x,y,z in grid]
-        outer=[[x,y,z+side*B*(.018 if stage==2 else .027)*self.shape_strength] for x,y,z in grid]
+        outer=[[x,y,z+side*B*(.018 if stage==2 else .027)*plate_strength] for x,y,z in grid]
         faces=[]
         for u in range(nu):
          for v in range(nv):
@@ -334,7 +341,7 @@ class Builder:
        if stage==3 and (not self.mobile or k%2==0):
         # 고정못은 장갑판 외측 중앙에 배치해 판 내부로 묻히지 않게 한다.
         if refined:
-         x,y,z=self.hull_cross((qa+qb)/2,lev+.5);z=side*(z+B*.027*self.shape_strength)
+         x,y,z=self.hull_cross((qa+qb)/2,lev+.5);z=side*(z+B*.027*plate_strength)
         else:
          x,y,z=np.mean(outer,axis=0)
         self.sphere([x,y,z+side*B*.005],[B*.010,B*.010,B*.007],'gold' if self.faction=='lost' else 'bronze',0)
@@ -383,8 +390,11 @@ class Builder:
        'carronade':(.051,.027,.024,'black'),
        'steam_gun':(.090,.020,.016,'bronze'),
       }[cannon]
-      if self.shape_strength<1.:
-       length=.067+(length-.067)*self.shape_strength;radius=.014+(radius-.014)*self.shape_strength
+      target=self.id+'_cannons_'+self.material(metal)
+      cannon_strength=self.shape_strength if not self.shape_targets or target in self.shape_targets else 1.
+      if target in self.shape_targets:self.shape_applied.add(target)
+      if cannon_strength<1.:
+       length=.067+(length-.067)*cannon_strength;radius=.014+(radius-.014)*cannon_strength
       B=self.B; start=z+side*.015*B; end=z+side*length*B
       self.beam([x,y,start],[x,y,end],B*radius,metal,10,r2=B*tip)
       self.beam([x,y,end-side*B*.009],[x,y,end],B*(tip+.005),metal,10)
@@ -719,6 +729,9 @@ class Builder:
   NX,NY=(14,8) if self.mobile else (22,12);v=[];f=[]; L,B=self.L,self.B
   shrink=.18
   refined=bool(self.refit and self.id=='galleon')
+  target=self.id+'_sails_'+self.material(sailmat)
+  sail_strength=self.shape_strength if not self.shape_targets or target in self.shape_targets else 1.
+  if refined and target in self.shape_targets:self.shape_applied.add(target)
   for j in range(NY+1):
    vj=j/NY; yy=y_bottom+(y_top-y_bottom)*vj
    halfspan=span*.5*(1-shrink*(1-vj))
@@ -732,7 +745,7 @@ class Builder:
      edge=math.exp(-8*min(u,1-u))
      folds=.023*math.sin(10*math.pi*u+1.8*vj)+.011*math.sin(18*math.pi*u-2*vj)
      target=x+B*(.29*tension+folds*math.sin(math.pi*vj)*(.45+.55*edge))*(1 if (int(x*10)%2) else -1)
-     xx=target if self.shape_strength==1. else xx+(target-xx)*self.shape_strength
+     xx=target if sail_strength==1. else xx+(target-xx)*sail_strength
     if torn and vj<.25 and (i%5 in (0,1)):yy2+=(.25-vj)*B*.35
     v.append([xx,yy2,zz])
   for j in range(NY):
@@ -1294,7 +1307,7 @@ if __name__=='__main__':
   parser.add_argument('--surface-strength',type=float,choices=(.45,.65,.85,1.),default=.65,help='Candidate normal detail / metal reflection strength; use separate MARE_V5_BUILD_DIR per trial')
   parser.add_argument('--repair-round',type=int,choices=range(4),default=0)
   parser.add_argument('--repair-cause',action='append',choices=('SILHOUETTE_CHANGED','DARK_AREA_INCREASED','BRIGHT_AREA_INCREASED','HARSH_EDGE_INCREASED','COLOR_DRIFT','VIEW_QUALITY_LOSS','LOW_MEAN_GAIN'),default=[])
-  parser.add_argument('--repair-target',action='append',default=[],help='CAUSE=exact mesh name; surface repair only')
+  parser.add_argument('--repair-target',action='append',default=[],help='CAUSE=exact mesh name; supported surface or geometry repair')
   parser.add_argument('ships',nargs='+',choices=['all']+[e['id'] for e in OLD])
   args=parser.parse_args()
   if 'all' in args.ships and args.ships!=['all']:parser.error('all must be used alone')
@@ -1324,7 +1337,7 @@ if __name__=='__main__':
     parent_roles={r['role'] for r in original_info}
     if parent_roles!=set(parent_meta['meshRoles']) or {r['role'] for r in info}-{'armor'}!=parent_roles:
      raise RuntimeError('REFIT_PARENT_ROLE_DRIFT:'+e['id']+':'+variant)
-    results.append((p,s,info,parent,expected,variant))
+    results.append((p,s,info,parent,expected,variant,b.shape_applied))
    full,light=results
    if sum(len(g.faces) for g in light[1].geometry.values())>=sum(len(g.faces) for g in full[1].geometry.values())*.83:
     raise RuntimeError('REFIT_MOBILE_NOT_LIGHTER:'+e['id'])
@@ -1336,12 +1349,13 @@ if __name__=='__main__':
     full_sails=[(r['sailUvId'],r['name']) for r in full[2] if 'sailUvId' in r]
     mobile_sails=[(r['sailUvId'],r['name']) for r in light[2] if 'sailUvId' in r]
     if full_sails!=mobile_sails or bool(full_sails)!=('sails' in {r['role'] for r in full[2]}):raise RuntimeError('SAIL_UV_MOBILE_BINDING:'+e['id'])
-   for p,s,info,parent,expected,variant in results:
+   for p,s,info,parent,expected,variant,shape_applied in results:
     roles=sorted({r['role'] for r in info})
     proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction, candidate-only outward hull panel and end-cap winding correction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     if args.repair_target:
      proof['repairTargets']=sorted(set(args.repair_target))
-     proof['repairAppliedTargets']=[target for target in proof['repairTargets'] if target.partition('=')[2] in s.geometry]
+     proof['repairAppliedTargets']=[target for target in proof['repairTargets'] if target.partition('=')[2] in s.geometry and (not target.startswith('SILHOUETTE_CHANGED=') or target.partition('=')[2] in shape_applied)]
+     if any(target.startswith('SILHOUETTE_CHANGED=') for target in proof['repairAppliedTargets']):proof['shapeRepairDependencies']='connected armor rivets, cannon fittings and sail seams follow their repaired surface'
     if args.sail_uv_preview:
      proof['sailUvPreview']=True
      proof['sailUvMeshes']=[{'id':r['sailUvId'],'material':r['name'],'vertices':r['vertices'],'triangles':r['triangles']} for r in info if 'sailUvId' in r]
