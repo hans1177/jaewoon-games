@@ -100,7 +100,9 @@ jobs:
         timeout-minutes: 4
         run: |
           set -euo pipefail
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0
+          # 법선의 각도 가중 희소행렬 계산을 사용해 느린 정점별 반복과 경고 폭증을 방지.
+          python3 -m pip install --disable-pip-version-check --quiet --only-binary=scipy numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 pillow==12.3.0
+          python3 -c 'from scipy.sparse import coo_matrix; assert coo_matrix(([1.0], ([0], [0])), shape=(1, 1)).dot([1.0])[0] == 1.0'
           python3 - <<'PY'
           import hashlib, json, os, pathlib, subprocess, zipfile
           from PIL import Image
@@ -351,7 +353,9 @@ jobs:
         env:
           MARE_THREE_DIR: ${{ runner.temp }}/mare-render
         run: |
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0
+          # 법선의 각도 가중 희소행렬 계산을 사용해 느린 정점별 반복과 경고 폭증을 방지.
+          python3 -m pip install --disable-pip-version-check --quiet --only-binary=scipy numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 pillow==12.3.0
+          python3 -c 'from scipy.sparse import coo_matrix; assert coo_matrix(([1.0], ([0], [0])), shape=(1, 1)).dot([1.0])[0] == 1.0'
           npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
           "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
       - name: Capture original and candidate twelve-angle evidence
