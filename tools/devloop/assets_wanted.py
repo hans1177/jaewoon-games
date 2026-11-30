@@ -623,6 +623,18 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
     with open(os.path.join(shared, "Pose.luau"), encoding="utf-8") as handle:
         for asset in re.findall(r'"((?:hair|outfit|acc)_[a-z0-9_]+)"', handle.read()):
             targets.setdefault(asset, "People")
+    # 동적 문화권 키는 정적 문자열 검색에서 빠지므로 기존 복식 정본의 22개 문화권을 수집한다.
+    outfit_spec = os.path.join(docs, "residents", "OUTFIT_SPEC.md")
+    if os.path.isfile(outfit_spec):
+        with open(outfit_spec, encoding="utf-8") as handle:
+            brief = handle.read()
+        cultures = re.findall(r"^\| ([a-z]+)(?:\([^|]*\))? \|", brief, re.M)
+        for culture in sorted(set(cultures)):
+            for slot in ("vest", "coat", "apron", "guard", "belt", "boot", "cuff", "sash", "stole"):
+                targets.setdefault("outfit_" + culture + "_" + slot, "People")
+            for gender in ("male", "female"):
+                for suffix in ("", "_old", "_child"):
+                    targets.setdefault("hair_" + culture + "_" + gender + suffix, "People")
     for _, asset_key in missing:
         kind, _, asset = asset_key.partition("/")
         if kind in ("People", "Outfits", "Monsters", "Animals") and re.fullmatch(r"[a-z0-9_-]+", asset):
