@@ -32,7 +32,7 @@ test('잠금 이유 표시', () => {
 test('지상 전투: 약점·반격·두목 단계·전투 목표', () => {
   assert.match(ac, /function A\.weakness\(e: any, fromFront: boolean, dist: number\)/);
   assert.match(field, /pl\.counterUntil = now \+ 1\.6/);
-  assert.match(field, /"두목 분노! · 2단계/);
+  assert.match(field, /"두목 분노! · 더 빨라졌다/);
   assert.match(field, /"최후의 일격!/);
   assert.match(field, /pl\.fieldChallenge = \{ kind = pick\.kind/);
   assert.match(field, /" · 약점: " \.\. AC\.WEAK\[ac\.kind\]\.label/);
