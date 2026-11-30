@@ -222,7 +222,7 @@ jobs:
           node --check tools/company-nemotron-design-review.mjs || status=1
           node --check tools/company-development-roblox-studio-local-play.mjs || status=1
           node --test qa/mare-essentia-datastore-name.test.mjs || status=1
-          node --test --test-name-pattern='Studio split' qa/company-development-roblox-studio-local-play.test.mjs || status=1
+          node --test --test-name-pattern='Studio split|Studio motion uses narrow checkout|Devloop Studio routes native motion' qa/company-development-roblox-studio-local-play.test.mjs || status=1
           exit "$status"
       - name: Asset registration gate
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
