@@ -2006,11 +2006,9 @@ const approvedCardNames = new Set();
 for (const k of Object.keys(cardApprovalDocument.approved || {})) {
   if (!k.startsWith('CardArt/')) continue;
   approvedCardNames.add(k.slice(8) + '.jpg');
-  // [역사 이벤트 30프레임] 검수된 기존 등록 해시에 오른 3종 PNG 그림판만 허용.
-  if (k.startsWith('CardArt/ui_') || /^CardArt\/history_(?:open|map|record)$/.test(k)
-      || /^CardArt\/ency_(?:bg_book|tab_sheet|map_world|scale_people)$/.test(k)) {
-    approvedCardNames.add(k.slice(8) + '.png');
-  }
+  // 모든 정확한 승인 해시의 원화는 기존 형식/봉인/풀컬러 검사에서 최종 판단한다.
+  approvedCardNames.add(k.slice(8) + '.png');
+  approvedCardNames.add(k.slice(8) + '.jpeg');
 }
 // [기존 원본 등록기] 캐릭터 26종의 GLB UV/PBR 맵과 해시를 등록 전에 직접 제작·검증한다.
 // [가축 자산 직접 제작] 검증된 CC0 당나귀 정적 원본을 건드리지 않고 새 스킨 메시·키프레임 후보만 생성한다.
@@ -2649,6 +2647,19 @@ for (const item of plan) {
       console.log('ORIGINAL_MODEL_SOURCE_CHANGED_REUPLOAD', id);
     }
   }
+  // [승인 원화 교체] 메뉴/초상화/재질도 승인된 정확한 새 원본만 기존 번호 보존·복구 경로로 연결한다.
+  if(item.assetType==='Image'&&['Menu','Portraits','Materials'].includes(item.kind)){
+    const old=registry.assets[id];
+    if(old?.assetId&&old.sourceSha256&&old.sourceSha256!==sourceSha256){
+      if(approvedImages[id]!==sourceSha256){
+        console.log('IMAGE_CHANGE_NOT_APPROVED',id);
+        continue;
+      }
+      previousTypeAssets.set(id,{...old});
+      delete registry.assets[id];
+      console.log('APPROVED_IMAGE_SOURCE_CHANGED_REUPLOAD',id);
+    }
+  }
   // [바이브 자체 검수 관문] 새 이미지는 바이브가 직접 보고 확인해 APPROVED_IMAGES.json에 (이름+해시)로 올린 것만 업로드한다. 오너 승인 대기 없음(contentSafety.autonomousVibeReview).
   if (item.assetType !== 'Model' && !registry.assets[id]?.assetId) {
     const hash = crypto.createHash('sha256').update(originalBytes).digest('hex');
@@ -2823,7 +2834,7 @@ for (const item of plan) {
       if (collision) throw Error('REFINED_REGISTER_ASSET_ID_CONFLICT');
     } else registry.assets[id] = {assetId, source: item.file, license: item.license, assetType: item.assetType, usePermissionGranted: false,
       ...((item.kind === 'Goods' && item.assetType === 'Image') || regionalCardArt
-        || (item.kind === 'CardArt' && approvedImages[id] === sourceSha256) || item.sourceLicense ? {sourceSha256} : {})};
+        || (item.assetType === 'Image' && approvedImages[id] === sourceSha256) || item.sourceLicense ? {sourceSha256} : {})};
     pendingPermissions.push({id, assetId});
 
     console.log('UPLOADED', id, assetId);
