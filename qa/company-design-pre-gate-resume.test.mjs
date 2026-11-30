@@ -769,8 +769,8 @@ test('downloaded exact CC0 role gaps enter existing model-free Blender recipes i
   };
   const chair=makeSource('chair',1),table=makeSource('table',2);
   const task={gameId:'g',goal:'prop'},decisions=[{type:'prop',required:true,directAuthoring:['blender-python-original-mesh-rig-and-glb']}];
-  const plan=rows=>buildNativeAuthoringExecution({target:'roblox',task,decisions,repoRoot:root,
-    assetSupplySummary:{gameId:'g',nextActions:rows}});
+  const plan=(rows,gameId='g',taskOverrides={})=>buildNativeAuthoringExecution({target:'roblox',task:{...task,...taskOverrides},decisions,repoRoot:root,
+    assetSupplySummary:{gameId,nextActions:rows}});
   const result=plan([chair,table,chair]);
   const recipes=result.dcc.executionRecipes;
   assert.equal(recipes.length,2);
@@ -783,6 +783,9 @@ test('downloaded exact CC0 role gaps enter existing model-free Blender recipes i
   }
   assert.equal(plan([{...chair,externalAcquisition:{...chair.externalAcquisition,downloaded:false}}]).dcc.executionRecipes.length,0);
   assert.equal(plan([{...chair,similarCC0VisualProxy:true}]).dcc.executionRecipes.length,0);
+  assert.equal(plan([chair],'different-game').dcc.executionRecipes.length,0);
+  assert.equal(plan([chair],'g',{imageToAsset:true}).dcc.executionRecipes.length,0);
+  assert.equal(plan([chair],'g',{assetAuthoring:{mode:'IMAGE_TO_3D'}}).dcc.executionRecipes.length,0);
   assert.equal(plan([{...chair,externalAcquisition:{...chair.externalAcquisition,license:'CC-BY-NC'}}]).dcc.executionRecipes.length,0);
   fs.appendFileSync(path.join(root,chair.externalAcquisition.localSourcePath),'# stale');
   assert.equal(plan([chair]).dcc.executionRecipes.length,0);
