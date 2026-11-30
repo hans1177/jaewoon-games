@@ -21,6 +21,7 @@
 ## 2. 등록 경로 (하나뿐)
 1. 파일을 `assets/inbox/<종류>/` 에 넣는다. 종류 예: `CardArt`, `Menu`, `Portraits`, `Town`.
 2. 같은 이름 + `.license.json` 을 붙인다: `license`, `author`, `source`(URL 또는 `PROJECT_ORIGINAL_ART`), 원본 가공이면 `derived:true`, `originalFiles`, `modification`.
+   - 자체 제작 3D 예외는 `People/outfit_*.glb`에 한정한다(`RULES.md` 2026-11-30 오너 지시). `PROJECT_ORIGINAL_ART`와 `owner-directed-original-outfit` 출처·실제 검수 증빙을 기록하고, 다른 3D나 미검수 복장은 예외로 등록하지 않는다.
 3. `python3 tools/devloop/register_asset.py roblox-games/mare-essentia --dry-run` 으로 먼저 시험한다. 거부가 0건이어야 한다.
 4. 실제 등록 → `owner-mare-essentia-assets` 워크플로로 Roblox 업로드 → `AssetIds.luau` 에 ID가 들어온다.
 5. 코드는 **`AssetIds["종류/이름"]`으로만** 참조한다. `rbxassetid://숫자`를 코드에 직접 박지 않는다.
