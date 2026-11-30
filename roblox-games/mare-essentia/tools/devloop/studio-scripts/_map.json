@@ -1,107 +1,109 @@
 {
- "_설명": "바뀐 파일(글롭) → 돌릴 촬영 스크립트. tools/devloop/studio_pick.py 가 읽는다. 위에서부터 맞는 것을 모두 모은다.",
- "rules": [
-  {
-   "match": [
-    "**/ResidentLife.luau",
-    "**/DevChecks.luau"
-   ],
-   "scripts": [
-    "mare-resident-life.json",
-    "mare-resident-timelapse.json"
-   ]
-  },
-  {
-   "match": [
-    "**/PortScene.luau",
-    "**/PortCultures.luau",
-    "**/PortBuildings.luau",
-    "**/PortIdentity.luau"
-   ],
-   "scripts": [
-    "mare-resident-life.json",
-    "mare-houses-check.json"
-   ]
-  },
-  {
-   "match": [
-    "**/CompanionChatter.luau",
-    "**/CompanionTalk.luau"
-   ],
-   "scripts": [
-    "mare-companion-chatter.json"
-   ]
-  },
-  {
-   "match": [
-    "**/StoryNovel.luau",
-    "**/StoryChapters.luau",
-    "**/Quests.luau"
-   ],
-   "scripts": [
-    "mare-storybook.json",
-    "mare-talk-check.json"
-   ]
-  },
-  {
-   "match": [
-    "**/Pose.luau"
-   ],
-   "scripts": [
-    "mare-resident-life.json"
-   ]
-  },
-  {
-   "match": [
-    "**/Game.client.luau"
-   ],
-   "scripts": [
-    "mare-nextstep-top.json"
-   ]
-  },
-  {
-   "match": [
-    "**/Sfx.luau"
-   ],
-   "scripts": [
-    "mare-nextstep-top.json"
-   ]
-  },
-  {
-   "match": [
-    "**/Ships.luau",
-    "**/NavalBattle.luau",
-    "**/Bosses.luau",
-    "**/Combat.luau",
-    "**/AssetLoader.server.luau"
-   ],
-   "scripts": [
-    "mare-ship-gallery-1.json",
-    "mare-ship-gallery-2.json"
-   ]
-  },
-  {
-   "match": [
-    "**/FieldScene.luau",
-    "**/FieldMotion.luau",
-    "**/CommonMotion.luau",
-    "**/Pose.luau",
-    "**/ActionCombat.luau"
-   ],
-   "scripts": [
-    "mare-mob-check.json"
-   ]
-  },
-  {
-   "match": [
-    "**/DevChecks.luau"
-   ],
-   "scripts": [
-    "mare-ship-gallery-1.json",
-    "mare-mob-check.json",
-    "mare-model-audit.json"
-   ]
-  }
- ],
- "max": 3
+  "_설명": "바뀐 파일(글롭) → 돌릴 촬영 스크립트. tools/devloop/studio_pick.py 가 읽는다. 위에서부터 맞는 것을 모두 모은다.",
+  "rules": [
+    {
+      "match": [
+        "**/ResidentLife.luau",
+        "**/DevChecks.luau"
+      ],
+      "scripts": [
+        "mare-resident-life.json",
+        "mare-resident-timelapse.json"
+      ]
+    },
+    {
+      "match": [
+        "**/PortScene.luau",
+        "**/PortCultures.luau",
+        "**/PortBuildings.luau",
+        "**/PortIdentity.luau"
+      ],
+      "scripts": [
+        "mare-houses-check.json",
+        "mare-resident-life.json",
+        "mare-startports.json"
+      ]
+    },
+    {
+      "match": [
+        "**/CompanionChatter.luau",
+        "**/CompanionTalk.luau"
+      ],
+      "scripts": [
+        "mare-companion-chatter.json"
+      ]
+    },
+    {
+      "match": [
+        "**/StoryNovel.luau",
+        "**/StoryChapters.luau",
+        "**/Quests.luau"
+      ],
+      "scripts": [
+        "mare-storybook.json",
+        "mare-talk-check.json"
+      ]
+    },
+    {
+      "match": [
+        "**/Pose.luau"
+      ],
+      "scripts": [
+        "mare-resident-life.json"
+      ]
+    },
+    {
+      "match": [
+        "**/Game.client.luau"
+      ],
+      "scripts": [
+        "mare-menus.json",
+        "mare-nextstep-top.json"
+      ]
+    },
+    {
+      "match": [
+        "**/Sfx.luau"
+      ],
+      "scripts": [
+        "mare-nextstep-top.json"
+      ]
+    },
+    {
+      "match": [
+        "**/Ships.luau",
+        "**/NavalBattle.luau",
+        "**/Bosses.luau",
+        "**/Combat.luau",
+        "**/AssetLoader.server.luau"
+      ],
+      "scripts": [
+        "mare-ship-gallery-1.json",
+        "mare-ship-gallery-2.json"
+      ]
+    },
+    {
+      "match": [
+        "**/FieldScene.luau",
+        "**/FieldMotion.luau",
+        "**/CommonMotion.luau",
+        "**/Pose.luau",
+        "**/ActionCombat.luau"
+      ],
+      "scripts": [
+        "mare-mob-check.json"
+      ]
+    },
+    {
+      "match": [
+        "**/DevChecks.luau"
+      ],
+      "scripts": [
+        "mare-ship-gallery-1.json",
+        "mare-mob-check.json",
+        "mare-model-audit.json"
+      ]
+    }
+  ],
+  "max": 3
 }
