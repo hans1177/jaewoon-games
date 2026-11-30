@@ -3754,6 +3754,20 @@ test('Mare first-click QA verifies actual selection screen and never confirms de
   assert.doesNotMatch(script,/title:Destroy\(\)|newBtn:Activate\(\)/);
 });
 
+// [실행 환경 복구] 동일 소스 최초 시간 초과·시작 실패만 기존 회차로 재시도한다.
+test('Studio watchdog retries only the latest exact first infrastructure failure',()=>{
+  const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
+  const begin=workflow.indexOf('retry_run=$(printf');
+  const end=workflow.indexOf('            checked=',begin);
+  assert.ok(begin>=0&&end>begin);
+  const section=workflow.slice(begin,end);
+  for(const token of ['.head_sha == $head','.head_branch == "main"','.event == "workflow_dispatch"','("Devloop Studio Capture · " + $game + " · " + $head)','sort_by(.id) | last','.status == "completed"','.run_attempt == 1','.conclusion == "timed_out" or .conclusion == "startup_failure"','gh run rerun "$retry_run" --failed','STUDIO_WATCHDOG_SKIP=MAIN_CHANGED'])assert.ok(section.includes(token),token);
+  assert.ok(!section.includes('.conclusion == "failure"'));
+  assert.ok(!section.includes('.conclusion == "cancelled"'));
+  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<begin);
+  assert.ok(section.indexOf('current_head=')<section.indexOf('gh run rerun'));
+});
+
 test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures',()=>{
   const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
   assert.ok(workflow.includes('name: Studio Auto QA'));
