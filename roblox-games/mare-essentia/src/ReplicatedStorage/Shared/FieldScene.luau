@@ -3542,7 +3542,20 @@ function FieldScene.start(opts)
 	end
 
 	-- 상태
-	local pl = AC.newPlayer(100)
+	local pl
+	do
+		local hasSpell = opts.heroUsesMana == true or workspace:GetAttribute("DevCards") == true
+		for _, card in opts.cardSkills or {} do
+			if card.skill == "heal" or card.skill == "ward" or card.skill == "armor" or card.skill == "read" then hasSpell = true break end
+		end
+		local resources = JobSkills.fieldResources(opts.heroSpecialty, opts.heroOrigin,
+			opts.heroProfession or opts.heroJob or opts.profession or opts.job, hasSpell)
+		pl = AC.newPlayer(100, resources)
+		pl.resources = resources
+		folder:SetAttribute("FieldResourceRole", resources.role)
+		folder:SetAttribute("FieldStaminaMax", pl.staminaMax)
+		folder:SetAttribute("FieldManaMax", resources.manaMax)
+	end
 	local BASE_DMG = 10
 	-- [지상전투 단독] 동료는 파티 UI에만 남으며 전투/전투 중 회복에는 관여하지 않는다.
 	local lastCombatAt = os.clock()
@@ -3715,8 +3728,8 @@ function FieldScene.start(opts)
 	debuffLabel.Size = UDim2.fromOffset(52, 13)
 	debuffLabel.TextScaled = true
 	debuffLabel.ZIndex = 7
-	local magicUser = opts.heroUsesMana == true
-	local magicValue, magicFill, magicAmount = 100, nil, nil
+	local magicUser = pl.resources.manaMax > 0
+	local magicValue, magicFill, magicAmount = pl.resources.manaMax, nil, nil
 	if magicUser then
 		local magicBack = Instance.new("Frame")
 		magicBack.Name = "FieldHeroMana"
@@ -3731,7 +3744,7 @@ function FieldScene.start(opts)
 		magicFill.BackgroundColor3 = Color3.fromRGB(111, 154, 244)
 		magicFill.BorderSizePixel = 0
 		magicFill.Parent = magicBack
-		magicAmount = label(heroPanel, "마력 100", 10, Color3.fromRGB(194, 222, 255))
+		magicAmount = label(heroPanel, string.format("마력 %d/%d", magicValue, pl.resources.manaMax), 10, Color3.fromRGB(194, 222, 255))
 		magicAmount.Size = UDim2.fromOffset(127, 12)
 		magicAmount.Position = UDim2.fromOffset(58, 68)
 		magicAmount.TextXAlignment = Enum.TextXAlignment.Right
@@ -9023,7 +9036,7 @@ function FieldScene.start(opts)
 			pl.hp = math.min(pl.maxHp, pl.hp + pl.maxHp * 0.12)
 			say("상자에서 약초! 체력 회복")
 		elseif r < 0.8 then
-			pl.stamina = math.min(AC.STAMINA_MAX, pl.stamina + 40)
+			pl.stamina = math.min(pl.staminaMax, pl.stamina + 20)
 			say("기력이 차올라요")
 		else
 			pl.buffUntil = os.clock() + 8
@@ -9130,24 +9143,10 @@ function FieldScene.start(opts)
 			swingBridge.lungeTween = nil
 		end
 		if moveId == "dodge" then
-			-- [실제 직업 → 모션] 직업 우선, 게임에 직업 정보가 없는 구버전은 장비와 마력으로 자세만 추정한다.
+			-- [실제 직업 → 모션] 기력·마력과 동일한 직업 분류를 사용한다.
 			-- 회피 거리는 원래 14스터드, 무적과 스태미나 판정은 기존 ActionCombat이 전담한다.
 			local ch0 = player.Character
-			local profession = opts.heroProfession or opts.heroJob or opts.profession or opts.job
-				or (ch0 and (ch0:GetAttribute("Profession") or ch0:GetAttribute("Job")))
-			if type(profession) ~= "string" or profession == "" then
-				-- [구버전 호환] 별도 직업값이 없다면 기존 실제 카드 특성으로 학자/성직자만 구별한다.
-				local study, care = false, false
-				for _, card in opts.cardSkills or {} do
-					if card.skill == "read" or card.skill == "snipe" then study = true end
-					if card.skill == "heal" or card.skill == "ward" or card.skill == "armor" then care = true end
-				end
-				profession = if study and not care then "학자"
-					elseif magicUser then "성직자" elseif wpn.family == "dagger" then "항해사"
-					elseif wpn.ranged then "포수" else "무인"
-			end
-			-- [정규 직업 코드 호환] 한국어 직업명뿐 아니라 저장 없이 전달된 warrior/gunner 등 영문 분류도 그대로 인식한다.
-			local dodgeStyle = if JobSkills.Categories[profession] then profession else JobSkills.categoryOf(profession)
+			local dodgeStyle = pl.resources.role
 			if ch0 then
 				ch0:SetAttribute("FieldDodgeStyle", dodgeStyle)
 				-- [시각 교대] 같은 직업도 회피마다 6종 묘기를 순환하며 왼쪽·오른쪽 전신 동작을 바꾼다.
@@ -10939,7 +10938,7 @@ function FieldScene.start(opts)
 			auraOn(ch, Color3.fromRGB(255, 190, 80), Color3.fromRGB(255, 240, 180), 1.6)
 			pulseAt("BUFF_PULSE", hp0.CFrame * CFrame.new(0, -2.3, 0), Color3.fromRGB(255, 200, 90), Color3.fromRGB(255, 245, 210), 10, 14)
 		elseif sk == "luck" then
-			pl.stamina = AC.STAMINA_MAX
+			pl.stamina = pl.staminaMax
 			pl.hp = math.min(pl.maxHp, pl.hp + pl.maxHp * 0.1)
 			say(name .. ": 행운! 기력 가득")
 			sfx("sfx_coin", 0.7, 1.2)
@@ -11007,10 +11006,10 @@ function FieldScene.start(opts)
 				return
 			end
 			local sk = card.skill
-			-- [마력 직업] 치유·보호·지식 계열 카드에만 마력 20 소모.
+			-- [직업 자원] 치유·보호·지식 계열 카드에 마력 20 소모.
 			-- 다른 직업/공격 카드는 기존 기력·쿨타임만 유지한다.
 			local spell = sk == "heal" or sk == "ward" or sk == "armor" or sk == "read"
-			if magicUser and spell then
+			if spell then
 				if magicValue < 20 then say("마력이 부족해요") return end
 				magicValue -= 20
 			end
@@ -11119,15 +11118,15 @@ function FieldScene.start(opts)
 				end
 			end
 		end
-		local staminaSize = UDim2.fromScale(math.clamp(pl.stamina / AC.STAMINA_MAX, 0, 1), 1)
+		local staminaSize = UDim2.fromScale(math.clamp(pl.stamina / pl.staminaMax, 0, 1), 1)
 		if staminaFill.Size ~= staminaSize then staminaFill.Size = staminaSize end
-		local staminaText = string.format("기력 %d", math.floor(pl.stamina + 0.5))
+		local staminaText = string.format("기력 %d/%d", math.floor(pl.stamina + 0.5), pl.staminaMax)
 		if staminaNumber.Text ~= staminaText then staminaNumber.Text = staminaText end
 		if magicFill then
-			magicValue = math.min(100, magicValue + math.min(dt, 0.1) * 5)
-			local magicSize = UDim2.fromScale(magicValue / 100, 1)
+			magicValue = math.min(pl.resources.manaMax, magicValue + math.min(dt, 0.1) * pl.resources.manaRegen)
+			local magicSize = UDim2.fromScale(magicValue / pl.resources.manaMax, 1)
 			if magicFill.Size ~= magicSize then magicFill.Size = magicSize end
-			local magicText = string.format("마력 %d", math.floor(magicValue + 0.5))
+			local magicText = string.format("마력 %d/%d", math.floor(magicValue + 0.5), pl.resources.manaMax)
 			if magicAmount.Text ~= magicText then magicAmount.Text = magicText end
 		end
 		local style = Weapons.actionDesign(wpn)
@@ -11692,7 +11691,7 @@ function FieldScene.start(opts)
 						burst(hrp.Position + Vector3.new(0, 2, 0), 30, true)
 						e.ac.stagger = 1.4
 						e.ac.state = "stagger"
-						pl.stamina = math.min(AC.STAMINA_MAX, pl.stamina + 25)
+						pl.stamina = math.min(pl.staminaMax, pl.stamina + 12)
 					elseif dealt > 0 then
 						lastCombatAt = now
 						endStreak("피격")
@@ -12139,7 +12138,7 @@ function FieldScene.start(opts)
 			if skill == "armor" then return if not pl.ward and ctx.warning then 95 elseif not pl.ward and ctx.close >= 2 then 45 else 0 end
 			if skill == "read" then return if ctx.regular >= 2 then 80 elseif ctx.regular > 0 then 45 else 0 end
 			if skill == "rally" then return if os.clock() >= (pl.buffUntil or 0) and ctx.ranged > 0 then (if streakN >= 4 or ctx.weak then 85 else 35) else 0 end
-			if skill == "luck" then return if pl.stamina < AC.STAMINA_MAX * 0.4 or hp < 0.65 then 80 else 0 end
+			if skill == "luck" then return if pl.stamina < pl.staminaMax * 0.4 or hp < 0.65 then 80 else 0 end
 			if skill == "volley" then return if ctx.ranged >= 3 then 90 elseif ctx.ranged > 0 then 30 else 0 end
 			if skill == "snipe" then return if ctx.ranged > 0 then (if ctx.weak or ctx.warning then 90 else 45) else 0 end
 			if skill == "bash" then return if ctx.close > 0 then (if ctx.weak or streakN >= 3 then 85 else 45) else 0 end

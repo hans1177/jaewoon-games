@@ -103,6 +103,39 @@ function JobSkills.categoryOf(job: string?): string
 	return "warrior"
 end
 
+-- 지상 전투 자원: 실제 주전문 분야 우선, 미선택 시 기존 출신 집안.
+-- 학문·연구 권한은 직업과 무관하며 기존 카드 스킬 사용을 제한하지 않는다.
+local FIELD_SPECIALTIES: { [string]: string } = {
+	botanist = "scholar", zoologist = "scholar", collector = "scholar",
+	cartographer = "navigator", merchant = "merchant", astronomer = "scholar",
+	physicist = "scholar", geologist = "scholar", physician = "doctor",
+	shipwright = "gunner", navigator = "navigator", linguist = "scholar",
+	mythologist = "scholar", historian = "scholar", artist = "scholar",
+}
+local FIELD_ORIGINS: { [string]: string } = {
+	farmer = "warrior", noble = "warrior", merchant = "merchant", sailor = "navigator",
+	soldier = "warrior", scholar = "scholar", cook = "merchant", doctor = "doctor",
+}
+local FIELD_RESOURCES: { [string]: { staminaMax: number, staminaRegen: number, manaMax: number, manaRegen: number } } = {
+	warrior = { staminaMax = 70, staminaRegen = 5, manaMax = 0, manaRegen = 0 },
+	gunner = { staminaMax = 65, staminaRegen = 4, manaMax = 0, manaRegen = 0 },
+	navigator = { staminaMax = 65, staminaRegen = 4.5, manaMax = 0, manaRegen = 0 },
+	merchant = { staminaMax = 60, staminaRegen = 3.5, manaMax = 0, manaRegen = 0 },
+	doctor = { staminaMax = 50, staminaRegen = 3, manaMax = 70, manaRegen = 2.5 },
+	scholar = { staminaMax = 50, staminaRegen = 3, manaMax = 65, manaRegen = 2 },
+	clergy = { staminaMax = 50, staminaRegen = 3, manaMax = 80, manaRegen = 3 },
+}
+function JobSkills.fieldResources(specialty: string?, origin: string?, job: string?, hasSpell: boolean?)
+	local role = FIELD_SPECIALTIES[specialty or ""] or FIELD_ORIGINS[origin or ""]
+		or (if job and FIELD_RESOURCES[job] then job else JobSkills.categoryOf(job))
+	local profile = FIELD_RESOURCES[role]
+	return {
+		role = role, staminaMax = profile.staminaMax, staminaRegen = profile.staminaRegen,
+		manaMax = if profile.manaMax > 0 then profile.manaMax elseif hasSpell then 40 else 0,
+		manaRegen = if profile.manaMax > 0 then profile.manaRegen elseif hasSpell then 1.5 else 0,
+	}
+end
+
 -- 동료 한 명이 쓸 스킬 목록 (분류 규칙 + 최대 2개)
 function JobSkills.allySkills(job: string?): { string }
 	local cat = JobSkills.Categories[JobSkills.categoryOf(job)]

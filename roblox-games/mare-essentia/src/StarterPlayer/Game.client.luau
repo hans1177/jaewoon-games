@@ -11212,6 +11212,8 @@ function H.startField(s)
 		heroPortrait = heroPortrait,
 		allyPortraits = allyPortraits,
 		heroUsesMana = usesMana,
+		heroSpecialty = view and view.specialties and view.specialties.current,
+		heroOrigin = view and view.captain and view.captain.origin and view.captain.origin.id,
 		cardSkills = cardSkills,
 		allies = allyNames,
 		-- [선택 집안] 기존 저장된 선장 출신을 공식 Weapons 정의로 변환. 기존 저장 키와 전투 수치는 그대로 사용한다.
