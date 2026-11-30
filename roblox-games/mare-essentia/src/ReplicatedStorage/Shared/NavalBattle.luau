@@ -1530,9 +1530,13 @@ function NavalBattle.play(opts)
 		portrait.ZIndex = 26
 		portrait.Visible = false
 		portrait.Parent = adviceLine
+		local pulse = Instance.new("UIScale")
+		pulse.Name = "DutyPortraitPulse"
+		pulse.Parent = portrait
 	end
 	local function navalSay(key, text, now, dutyField)
-		if now < adviceNext or (adviceShown[key] or 0) >= (if dutyField then 1 else 2) then return false end
+		if (adviceShown[key] or 0) >= (if dutyField then 1 else 2) then return false end
+		if not dutyField and now < adviceNext then return false end
 		local support = nil
 		if dutyField then
 			for _, info in (opts.sim and opts.sim.me.duty and opts.sim.me.duty.entries) or {} do
@@ -1540,8 +1544,13 @@ function NavalBattle.play(opts)
 			end
 			if not support then return false end
 		end
+		local Tw = game:GetService("TweenService")
+		-- 실제 직책 지원은 일반 조언 대기시간에 묻히지 않는다. 기존 효과/판정에는 관여하지 않는다.
+		if adviceShown.fade then adviceShown.fade:Cancel(); adviceShown.fade = nil end
+		if adviceShown.pulse then adviceShown.pulse:Cancel(); adviceShown.pulse = nil end
 		local portrait = adviceLine.DutyPortrait
 		portrait.Visible = false
+		portrait.DutyPortraitPulse.Scale = 1
 		if support and opts.dutyPortrait then
 			local asset, offset, size = opts.dutyPortrait(support.id)
 			if asset then
@@ -1552,19 +1561,43 @@ function NavalBattle.play(opts)
 			end
 		end
 		adviceShown[key] = (adviceShown[key] or 0) + 1
+		adviceShown.serial = (adviceShown.serial or 0) + 1
+		local serial = adviceShown.serial
 		adviceNext = now + 9
+		adviceLine:SetAttribute("NavalDutyField", dutyField or "")
+		adviceLine:SetAttribute("NavalDutyActive", support ~= nil)
+		adviceLine.TextColor3 = Color3.fromRGB(255, 236, 190)
+		local cue = "sfx_bell"
+		if support then
+			local cues = {
+				speed = {Color3.fromRGB(145, 218, 245), "sfx_rope_release"},
+				cannon = {Color3.fromRGB(255, 184, 125), "sfx_cannon_reload"},
+				melee = {Color3.fromRGB(255, 218, 143), "sfx_horn"},
+				pump = {Color3.fromRGB(151, 205, 255), "sfx_metal_clash"},
+			}
+			local style = cues[dutyField]
+			if style then adviceLine.TextColor3 = style[1]; cue = style[2] end
+			if portrait.Visible then
+				portrait.DutyPortraitPulse.Scale = 1.08
+				adviceShown.pulse = Tw:Create(portrait.DutyPortraitPulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 })
+				adviceShown.pulse:Play()
+			end
+			-- 기존 서버의 보정 비율만 표시한다. 새로운 확률/추가 피해/회복 없음.
+			text = string.format("%s · %s %.1f%%", support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
+		end
 		adviceLine.Text = string.format("%s%s: %s", if portrait.Visible then "　　　" else "", if support then support.companionName else opts.advisorName or "동료", text)
 		adviceLine.BackgroundTransparency = 0.35
 		adviceLine.TextTransparency = 0
 		adviceLine.TextStrokeTransparency = 1
-		local Tw = game:GetService("TweenService")
 		task.delay(5.5, function()
-			if adviceLine.Parent then
+			if adviceLine.Parent and adviceShown.serial == serial then
 				portrait.Visible = false
-				Tw:Create(adviceLine, TweenInfo.new(0.6), { BackgroundTransparency = 1, TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+				adviceLine:SetAttribute("NavalDutyActive", false)
+				adviceShown.fade = Tw:Create(adviceLine, TweenInfo.new(0.6), { BackgroundTransparency = 1, TextTransparency = 1, TextStrokeTransparency = 1 })
+				adviceShown.fade:Play()
 			end
 		end)
-		Sfx.play("sfx_bell", 0.25, 1.4, "sfx_click")
+		Sfx.play(cue, 0.25, if support then 1.1 else 1.4, "sfx_click")
 		return true
 	end
 	-- [해전 전술 판넬] 실제 적과의 거리·선측 각·장전 시간으로 다음 행동을 시각화한다.
