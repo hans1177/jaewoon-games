@@ -68,7 +68,7 @@ function Flags.build(parent, nationId, w, h)
 end
 
 -- [돛 문장] 기존 원화와 제한된 문장 기호만 그린다. 외부 입력 이미지나 신규 3D 파츠 없음.
-function Flags.drawSailDesign(parent, raw, defs, ids, preview)
+function Flags.drawSailDesign(parent, raw, defs, ids, preview, material)
 	local design = defs.sanitizeSailDesign(raw)
 	if not design then return end
 	local function color(id)
@@ -84,6 +84,7 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview)
 	panel.ClipsDescendants = true
 	panel.Parent = parent
 	for i, layer in design.layers do
+		if layer.target and layer.target ~= material then continue end
 		local artId = if layer.pattern == "anchor" then ids["Menu/chart_anchor"] elseif layer.pattern == "compass" then ids["Menu/chart_compass"] else nil
 		local item
 		if artId then
@@ -97,6 +98,24 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview)
 			item.Font = Enum.Font.GothamBold
 			item.TextScaled = true
 			item.TextColor3 = color(layer.color)
+		elseif layer.pattern == "cross" or layer.pattern == "diamond" or layer.pattern == "chevron" or layer.pattern == "stripe" then
+			-- 문장 도형을 기존 UI 기하로 구성한다. 외부 이미지·글꼴 의존 없음.
+			item = Instance.new("Frame")
+			local bars = if layer.pattern == "cross" then {{.5,.5,.24,.9,0},{.5,.5,.9,.24,0}}
+				elseif layer.pattern == "diamond" then {{.5,.5,.58,.58,45}}
+				elseif layer.pattern == "chevron" then {{.33,.48,.56,.17,-45},{.67,.48,.56,.17,45}}
+				else {{.5,.5,.9,.26,-45}}
+			for _, rect in bars do
+				local shape = Instance.new("Frame")
+				shape.BorderSizePixel = 0
+				shape.BackgroundColor3 = color(layer.color)
+				shape.AnchorPoint = Vector2.new(.5,.5)
+				shape.Position = UDim2.fromScale(rect[1],rect[2])
+				shape.Size = UDim2.fromScale(rect[3],rect[4])
+				shape.Rotation = rect[5]
+				shape.ZIndex = i + 1
+				shape.Parent = item
+			end
 		end
 		if item then
 			item.Name = "SailLayer_" .. i
@@ -105,6 +124,10 @@ function Flags.drawSailDesign(parent, raw, defs, ids, preview)
 			item.Position = UDim2.fromScale(layer.x / 100, layer.y / 100)
 			item.Size = UDim2.fromScale(layer.size / 100, layer.size / 100)
 			item.Rotation = layer.rotation
+			local aspect = Instance.new("UIAspectRatioConstraint")
+			aspect.AspectRatio = 1
+			aspect.AspectType = Enum.AspectType.FitWithinMaxSize
+			aspect.Parent = item
 			item.ZIndex = i + 1
 			item.Parent = panel
 		end
@@ -140,6 +163,11 @@ function Flags.applySailDesign(model, shipId, raw, defs, ids)
 			piece.Color = Color3.fromRGB(c[1],c[2],c[3])
 		end
 		if not design or #design.layers == 0 or count >= 8 then continue end
+		local hasLayer = false
+		for _, layer in design.layers do
+			if not layer.target or layer.target == material then hasLayer = true; break end
+		end
+		if not hasLayer then continue end
 		local s = piece.Size
 		local thinX = s.X <= s.Z
 		local thin = if thinX then s.X else s.Z
@@ -155,7 +183,7 @@ function Flags.applySailDesign(model, shipId, raw, defs, ids)
 			gui.LightInfluence = 1
 			gui.CanvasSize = Vector2.new(math.clamp(math.floor(256 * wide / math.max(s.Y, .01)), 64, 512), 256)
 			gui.Parent = piece
-			Flags.drawSailDesign(gui, design, defs, ids, false)
+			Flags.drawSailDesign(gui, design, defs, ids, false, material)
 		end
 		count += 1
 	end
