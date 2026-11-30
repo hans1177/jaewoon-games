@@ -2087,22 +2087,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "29c06e78314e4cb9338c4701dfba28be91f99f0258da1ae2caee5c1cfbb37bcd",
-       "bytes": 235575
+       "sha256": "3b34d51849fd2ad0872d278b3b03ed1a9b46fa4782ab2cd40c14a2c03f1ab237",
+       "bytes": 235503
       },
       {
        "name": "rear.png",
-       "sha256": "527d1307baeb71fc991e404a3197c2235ee09495e27df1cf3896d929c537319a",
-       "bytes": 244280
+       "sha256": "58af6a174575610b02be61bee4679b7f22a8869630240233d04d852763f74509",
+       "bytes": 244309
       },
       {
        "name": "side.png",
-       "sha256": "3054078d0f5dada8657f5c8a052c64c22d3e9207281b133b66dafdcd0a6b188f",
-       "bytes": 238485
+       "sha256": "e51d2e3da030789f29bafa46b9bdea96b63e31e34f29dc752976f1dc087c137e",
+       "bytes": 238426
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46225760838",
+     "runId": "46358770585",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2113,33 +2113,52 @@
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "46225760838",
+     "runId": "46249323674",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "fc87393b1cb7b8a17b04a1fdf1475a97787eca20",
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "3e3296ce1a352a0e0f2e58da75746b398f0277f3",
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "model": "gemini-3.6-flash",
-     "provider": "gemini:gemini-3.6-flash",
-     "frameSha256": [
-      "66700c7fcfcb33cb5ce0909eedd918fb124e3df5c10e5361c26abbdbf9c79a78",
-      "e4670b1bd8b3176d59fb444b5d76b35f2c3529a54ed64fb669bd2b223e2649bb",
-      "0f24ab14cbdc013ffc6a29318e8269e618cd462136b0fa9948d102bba62bc490"
-     ],
-     "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
-     "speciesMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "mobileGeometryWithinBudget": false
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429
+     ]
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "72fed180b8a909ee-72fed180b8a909ee",
+     "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
+     "triangles": 660,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "09561d350236bb6152736f74d29b089a3cd7205b1719864fea93a89fda1b77f2",
+       "bytes": 235503
+      },
+      {
+       "name": "rear.png",
+       "sha256": "06bdb35009753772c424bc46faa0f0e0f63f903bb27ae31bf3c4baefe4595612",
+       "bytes": 244309
+      },
+      {
+       "name": "side.png",
+       "sha256": "0b1c395f9c24b8914734d398c5f26bf06517e0772ed7c618169ef703f1e49ea1",
+       "bytes": 238426
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    }
    },
    {
     "name": "flamingo",
@@ -2181,22 +2200,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "51bbdda20436cd9d1a5a34ee49c0dab87d7c38c250fe14881a27b9097ba5db69",
+       "sha256": "e7067ae28c75502d86aefee3d72fe940504634abb7953b17b898830361396f48",
        "bytes": 241401
       },
       {
        "name": "rear.png",
-       "sha256": "62013bca5cddc625615b47e1d895db9d5bef143e50799273c701a3ad9ea44769",
+       "sha256": "cfbf6676644fc4072005a38ff4593d087832361bc27aee8a2d5a808137c865eb",
        "bytes": 240486
       },
       {
        "name": "side.png",
-       "sha256": "4728e26c1b25162ac49b4c7abd072a71e63ce4735fb22fc316903e0ff565ab64",
+       "sha256": "c23da32c2b51fc589fc6600e35e7850286864bdcf57b2f44a064b50661befaa5",
        "bytes": 240364
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46146132264",
+     "runId": "46295739371",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2204,16 +2223,16 @@
     },
     "sourceVisualObservation": {
      "state": "VISUAL_IDENTITY_REPAIR_REQUIRED",
-     "sourceRevision": "fc87393b1cb7b8a17b04a1fdf1475a97787eca20",
+     "sourceRevision": "b2a996aee77c071ce58e84d511c0867508ab2b49",
      "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "51bbdda20436cd9d1a5a34ee49c0dab87d7c38c250fe14881a27b9097ba5db69",
-      "62013bca5cddc625615b47e1d895db9d5bef143e50799273c701a3ad9ea44769",
-      "4728e26c1b25162ac49b4c7abd072a71e63ce4735fb22fc316903e0ff565ab64"
+      "e7067ae28c75502d86aefee3d72fe940504634abb7953b17b898830361396f48",
+      "cfbf6676644fc4072005a38ff4593d087832361bc27aee8a2d5a808137c865eb",
+      "c23da32c2b51fc589fc6600e35e7850286864bdcf57b2f44a064b50661befaa5"
      ],
      "responseSha256": "922f0c45bd19d919ac45cb8617ced44c480f3c54cdacabf64745bd2fee541e75",
      "speciesMatch": false,
@@ -2264,22 +2283,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "9c45d665989147d98a06e428d9a9aed0222d2323325a273fda9a00f93839c13c",
+       "sha256": "6e51756a0d0a6a786afbd5d6c390c719c0255c8fc86b29b671faac25b1589d3d",
        "bytes": 231953
       },
       {
        "name": "rear.png",
-       "sha256": "1cf0a8abe672b55c341a3565c91603f52bb7ba4903eb1d6024e4158c7ad2915f",
+       "sha256": "6a525a8fb1b33e2dff441fe80f7858a3946d0482e45efc5eac8142aba776656f",
        "bytes": 235713
       },
       {
        "name": "side.png",
-       "sha256": "18a33221924f592edd396823fa610108c76cb5678b3322f1ba8849ac41f084ea",
+       "sha256": "d0d28a83725ef30bea07f085bbb7b83a114f142c2edb1f19388cfabbfe661339",
        "bytes": 231825
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46220237794",
+     "runId": "46356956381",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2290,7 +2309,7 @@
      "sourceMemberSha256": "0d95d90b08ad9cc88dbe90556044d76a2c339a9269e878013ebf6fcbc2c51d36",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_STRUCTURE",
      "originalPreserved": true,
-     "runId": "46220237794",
+     "runId": "46356956381",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2298,16 +2317,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "9efbabf530dbb277a90e732e6b2b750c9eb62753",
+     "sourceRevision": "b0e608ebf1544a4e673975f4f068a8258fa0b038",
      "sourceMemberSha256": "0d95d90b08ad9cc88dbe90556044d76a2c339a9269e878013ebf6fcbc2c51d36",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "f408a537e11e2c8cb1a1a0321296d466a98fef9916db7a334006b5ff1fc79ada",
-      "5103f5672743647179657e20986c145717673ea0d061d597b1cd0972bf325739",
-      "a9396eef6790701e737479dc58f50908fbb5615c15aaffdcb4131d46433bbe06"
+      "a12ffabe27a64b05eb9b05d0774ff733c59dac64d75ace5661cb2e9667b77835",
+      "2b4dbfc5823b49617af2b39cf8aee116dafd227011dfcba958e35a4c6a70a38a",
+      "f50593a5fdd9977883cc93ce07c72be0c68dd4992e2fe4df227b3e53d0c98886"
      ],
      "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
      "speciesMatch": true,
@@ -2358,22 +2377,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "9badcf5544375c7de92129b2bff8e45a19e4d08a82fe6eedfb4193e7039c1aaf",
-       "bytes": 245569
+       "sha256": "37b5c4fa8cc4c5665b362fe0d00e33e7dbc350a6628d1f66cd30db7c6a767431",
+       "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "d9547fe0a23be47e4972ff97d560a7bbd2c7d281d61f3a73961aa6dae92e2b58",
-       "bytes": 239321
+       "sha256": "00700c1ba77296bf3f54a483863167ad399014d6191c9964962225207886d6fd",
+       "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "3e882743bca19a3b87e9d866c66a0a6ff1e2a257ffe85e2fb6549989d5dd95a1",
-       "bytes": 239464
+       "sha256": "80eb19c3f5d59aea8e79409b7200abc1c5d3ee628c1abdb607bfd3c1f2b486c6",
+       "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46223684689",
+     "runId": "46357594203",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2384,7 +2403,7 @@
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_STRUCTURE",
      "originalPreserved": true,
-     "runId": "46223684689",
+     "runId": "46357594203",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2392,16 +2411,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "a64c5eaf151cfb4e575f224235518527272f6ca4",
+     "sourceRevision": "086a9d9b390064f7baf8e636f9431281740d763f",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "a4bf8965dd4248e06d6ac3ad9c0cff69c3309f2df05c18704e35cb2ebb37a521",
-      "9615e869c7b5369e79e024709ef65b60774e1c03dddf8266395971b26747cbf5",
-      "5f15897fad7a1fa94c7f1305ac846e82ece597c38071f0ce36ebac53666166a9"
+      "4928f0c4ba041f337b19dda968e63918116c440c2d449f9b4c4b0837e2543dcf",
+      "7046404c572354cd5b47bb8558ef292948dd7739b3f4aa85361e41a46aa021aa",
+      "d9959cfefc3938f48ed69f195451fb9b8ff674170d464bc85008bcec7b779553"
      ],
      "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
      "speciesMatch": true,
@@ -2452,22 +2471,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "fe765f5aef5606592817289c2212d263e2cf1c19dd164844c3bb1e75687f7b85",
-       "bytes": 227525
+       "sha256": "92305c9752ef10c159f81649947290435a084f30f23433a5117cf2430e9a6d5d",
+       "bytes": 227457
       },
       {
        "name": "rear.png",
-       "sha256": "7462d2e7263683868436c1de5cdce3edd7afb4aca6d9ae3318170cf7bb648808",
-       "bytes": 229049
+       "sha256": "686cc9b997eeaa3e5e9a65d73d2e4e504dd2955b7cb26a57e6e3560a5f344304",
+       "bytes": 228995
       },
       {
        "name": "side.png",
-       "sha256": "1048a6c72b6b6d2bf2ba5f31205004ad525acc4fbd88fc7ebfa338afa30b4c95",
-       "bytes": 226634
+       "sha256": "5f0e47689a9f9b922bbe28b8c0e5936c9c5c59e77f615da3f96b246d6c1a80af",
+       "bytes": 226598
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46226448327",
+     "runId": "46349310127",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2478,7 +2497,7 @@
      "sourceMemberSha256": "c080be83036f5ee91d22ea523e683a72ee994d57090534412bb13e1b46753e01",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_STRUCTURE",
      "originalPreserved": true,
-     "runId": "46226448327",
+     "runId": "46349310127",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2486,16 +2505,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "ab702c26d3ab8c25f91d449ba2f4c309f6b16458",
+     "sourceRevision": "af413a5e8d735ff992e9d7f0eab0383e469cb35d",
      "sourceMemberSha256": "c080be83036f5ee91d22ea523e683a72ee994d57090534412bb13e1b46753e01",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "bc82e51cd872d6d2c1d9854861a3021f1625e0a49c85298e6cae36d40ee5b9ee",
-      "698adacf76681d970c9ef6904586d8c5fd20eecf1ab12ceeec584a845d91a90b",
-      "19c97888ba5faa899c15592a38df82d63aa30a9e436a744aaf8720b90bf6b801"
+      "7bb6430858616847d0cfde0fb1af2febf7fe93f19b3fb45e34020dd0eec034ca",
+      "4f262e5365d257d0628d2cbebab1e5a3dde4d18ee98fab81e811b701e6fe4707",
+      "2a664729f414a73573058ad5215e4d6f40bc635edae69c600c09f6b3b8cc3822"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "speciesMatch": true,
@@ -2546,22 +2565,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d6c25c0e9eca9800e1286ea5177004a9e6f4cf096b55e6a76b3b4e6c62979c92",
+       "sha256": "68f021d1cd9aff2b3b8629ce410592f49aa677b6252ea6fb6e0d875dcdb2d7cb",
        "bytes": 229355
       },
       {
        "name": "rear.png",
-       "sha256": "69b84359d880bdd76fdac174e67cca4a7ae103fa77084b1a9c1adae8f0082859",
+       "sha256": "d1180bab4627e59de040b924dd81141acf621d16cc173fb4b521d26271791769",
        "bytes": 229712
       },
       {
        "name": "side.png",
-       "sha256": "845840513987b59a38958362e9f6aad78e7c0196dc8954daac7352256fb9f006",
+       "sha256": "be9620690ee6a0a200d8e87a18f4afe7727ab62a35a12f528d45f55d135b6c6e",
        "bytes": 232458
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46212347221",
+     "runId": "46352985611",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2572,7 +2591,7 @@
      "sourceMemberSha256": "3c7a6995bd6629f0fece30b839c0bb249564b2ae97fab7970a92ff5a656455b1",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_STRUCTURE",
      "originalPreserved": true,
-     "runId": "46212347221",
+     "runId": "46352985611",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2580,16 +2599,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "fbc91410d1542446046e5f85d74b7b4748716ff4",
+     "sourceRevision": "af413a5e8d735ff992e9d7f0eab0383e469cb35d",
      "sourceMemberSha256": "3c7a6995bd6629f0fece30b839c0bb249564b2ae97fab7970a92ff5a656455b1",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "ff10dc896908daf0ab71f6abf76398415d226738ea0f271d8769b81cf3b702ff",
-      "b1791ca95338c3a23706cac442d621f0c8e48b3bafae4d34f643e1c889f309df",
-      "7413cb5f0c8daa4837673dd94f543d0b543bbd7cc349e5d5ff20d0b5d66a433e"
+      "2479cf2ddd7a8e332fedcc62206223f675306472db20cc2e57a409819e285b8c",
+      "f91e039bdd2c4e3486675a386dfac192710b87698e00bce2ea814a08610b6a38",
+      "2ab2fa50d1f8db626420f5be0f1559676a5e37e25c59fee29d77fe03aada4df8"
      ],
      "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
      "speciesMatch": true,
@@ -2640,22 +2659,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "15c429d7e06324d5199fdb5096542ab3f9732989e38c62935d042bb489a1ead9",
+       "sha256": "fb3f8b1d6be8c31cbbaef7e57bdad1defbb4fdac92a220b4b3bca5a210081f9b",
        "bytes": 239797
       },
       {
        "name": "rear.png",
-       "sha256": "1f9b8c2c0d98845336b18098ae66e9bed5bbfb8961c4734e35e0d3463aba34c3",
+       "sha256": "e1b4f3c336eaf600dc5f6028670dbcf2c6b381dbc020fae4e6acf139250a5dc1",
        "bytes": 232557
       },
       {
        "name": "side.png",
-       "sha256": "b0f83b30927d3588e2e6b23398070bd0a342e4ecb56481edc132692992ed095a",
+       "sha256": "0fe9cb2e9137ea453014f62b70f81c463b20b0ae779d4fd6bcf3b18780af1de4",
        "bytes": 241048
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46215272067",
+     "runId": "46345853264",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2666,7 +2685,7 @@
      "sourceMemberSha256": "4a8584e5d3ab846a316cbe4f7ef542e1e737cc3fbbe5027b23324d8abdcdbdf9",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "46215272067",
+     "runId": "46345853264",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2674,16 +2693,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "220dfc0552b778ac97d728dafdbded13d1d203d6",
+     "sourceRevision": "d383a1bc19b8cd3335c59ac8d995dc36f700af71",
      "sourceMemberSha256": "4a8584e5d3ab846a316cbe4f7ef542e1e737cc3fbbe5027b23324d8abdcdbdf9",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "60a00c69827cf898bf29eab9a470c7888519d21913aefd6c9aaa3800b58a6994",
-      "dafbbcd52a0baac3e8241a4f765851c649e271db0ff78d52b59b31cbd527417b",
-      "e2a9e3ae16add0755f2ccfafad879c5238d65132e53cf0cb55e2af69c1843fd6"
+      "9de60b284c167cb8f400569b64ddd09076cc0086317ed45e27c29347e8377985",
+      "58b15b974e580bb6d1cf8f818d6d44eada9454dd01ca94e84777f266d646e07c",
+      "a51674fd3730efb3588e389a5c62487ffc780b07bbff8a08d9d15f9ff0f349db"
      ],
      "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
      "speciesMatch": true,
@@ -2734,22 +2753,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "856f387f0211beddf87a0f71c5cbcd404cc15e91c186d23d0f59d04bbd576e27",
-       "bytes": 229508
+       "sha256": "d2dbd2e5938d541f17cc8db4bf3b0bf55d9328ac3c030ce41d9a88e80ddaa542",
+       "bytes": 229483
       },
       {
        "name": "rear.png",
-       "sha256": "fb8fe91891f191107fb616e5a65d0aa2b8da65a7744d5ff063147e2bbb3e48d4",
-       "bytes": 240294
+       "sha256": "df2eac9d494f4256fe190122c1fe447236ae47e2fb320a26a47687f0aab40188",
+       "bytes": 240226
       },
       {
        "name": "side.png",
-       "sha256": "c970ca2504a06352140163090b0e85120d4e6e67eae914ec6cbf4ee7ecc3526d",
-       "bytes": 231059
+       "sha256": "1f6a8cee82f49a7189589cafe0df5132c42442ace76da6ba02ca0b9f1f312cda",
+       "bytes": 231040
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46147051077",
+     "runId": "46350058498",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2760,30 +2779,30 @@
      "sourceMemberSha256": "ca6b72eae8c3c18849589ab266b8178843fb43a862ed482d9073ebd18a54ee82",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_STRUCTURE",
      "originalPreserved": true,
-     "runId": "46141141941",
+     "runId": "46350058498",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "VISUAL_OBSERVATION_UNCERTAIN",
-     "sourceRevision": "66ec2ef8ce6e16a022e4d3a3974a8f960c00f406",
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "42812bb8a0bdafcd8573dc70c6b5d275dce94bfd",
      "sourceMemberSha256": "ca6b72eae8c3c18849589ab266b8178843fb43a862ed482d9073ebd18a54ee82",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "856f387f0211beddf87a0f71c5cbcd404cc15e91c186d23d0f59d04bbd576e27",
-      "fb8fe91891f191107fb616e5a65d0aa2b8da65a7744d5ff063147e2bbb3e48d4",
-      "c970ca2504a06352140163090b0e85120d4e6e67eae914ec6cbf4ee7ecc3526d"
+      "efcf038e0b2a2206d5b1e2939ee312f86963eb0c1095ec718102c66285da9212",
+      "7269763752865d880c10d2f695bed6d3253c0441a4f05a9e45cc8032a291d9b4",
+      "263224fab64cb6691a50cdee34ae8100e3ecb2b86a8e3281c3bb6aead5436f04"
      ],
-     "responseSha256": "b035165535ae7a7b81048ee3863ba0551e7fe978873154c28fda7769dda396b9",
-     "speciesMatch": false,
+     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
+     "speciesMatch": true,
      "contentSafe": true,
-     "silhouetteClear": false,
-     "uncertain": true,
+     "silhouetteClear": true,
+     "uncertain": false,
      "mobileGeometryWithinBudget": false
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
@@ -2828,22 +2847,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "9287fab40095433db82ab9fda73a6769b605b798d33477fb1038803e46c43aa2",
-       "bytes": 240306
+       "sha256": "4a706e4ccc321ac8658ca41c5562a67fbd5a534cdbeaf4102ad0466c1c617c33",
+       "bytes": 240314
       },
       {
        "name": "rear.png",
-       "sha256": "0b80ee9dd26ab0a8a03ce0c79dab2308e5e941ef86ffca59a6140de86fe6aaf0",
-       "bytes": 247419
+       "sha256": "a609b79835e7c9614bda267c87c04c7b2eb8501b2fbf1aa4a88a01e911c048ff",
+       "bytes": 247452
       },
       {
        "name": "side.png",
-       "sha256": "54de8ec46761b7d96f32351dc0b0060f2123323f67057eb00f973675ed74f511",
-       "bytes": 239698
+       "sha256": "2258fb119a4c7b8ebd8a73d503b8481f2c18f9481c94830764db9fe9b313cdeb",
+       "bytes": 239762
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46218568927",
+     "runId": "46342234126",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2854,7 +2873,7 @@
      "sourceMemberSha256": "f60b191eac5b627bc4fb812434cf39acd9ee8130021c1f81a55c57fbd5372c4c",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "46218568927",
+     "runId": "46342234126",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2862,16 +2881,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "84c7f9f009afbf1d1a35e04e73b60a6f3bbe080f",
+     "sourceRevision": "36cd59f078522218e7f595d0325db81ce3aed40d",
      "sourceMemberSha256": "f60b191eac5b627bc4fb812434cf39acd9ee8130021c1f81a55c57fbd5372c4c",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "2b7194371de6609296a5c1a9c0357f9cc8cabcd084e5d5ef184a77107edcecb9",
-      "af009755b1e419abf40a2128402519ae261cf1e4b195fe63b78ec5962f09e1e8",
-      "1ebef44e6cf54b6ae42694f505756cd7f2236963aa0eca8d6dbbaab7f5ff550b"
+      "f54bc1ee8ee6d09d65e4ef5f2c661f517ea13a3ba6ab46192789ddfb67f5b8c5",
+      "16a860843cc9b86e59f33014188f20672d71842e7064d6a20fd44a0ac057f6e0",
+      "93f04638cfa5d4fc6ec668db0454b8a5d5908a1f3da8bebf52e82077c191b687"
      ],
      "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
      "speciesMatch": true,
@@ -2922,22 +2941,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "839e755af57256caac0831f78429e4d7f525ac8018bae61aa816ee3d381a5980",
+       "sha256": "d108153c8c57b22632aea779b2fa93a5c7059e36e7f38dc375b625bc59c12859",
        "bytes": 249596
       },
       {
        "name": "rear.png",
-       "sha256": "8e5bb6c4e5773945d5565b7c18ed42ee5b5c6d98236133c4b86adc9b9bf3db9b",
+       "sha256": "818c6cca5df87658b497a132ba7189482213ecb72e9bb50bef38cbddc6b09d92",
        "bytes": 263989
       },
       {
        "name": "side.png",
-       "sha256": "36a4f81bed07ceca260f3ea7427247fbf7c1fa461479aa3cd10409b8a73e5c22",
+       "sha256": "f26e9e7ce43916ed39bc2e5e68427febb8a3ee4618157c8c6d04e7a5b42875e1",
        "bytes": 251969
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46224400268",
+     "runId": "46358183958",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2948,7 +2967,7 @@
      "sourceMemberSha256": "c9b62944ea3f58cadff953ccbe2af7399de79bdae9422969af4e456bcdcf4cd6",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "46224400268",
+     "runId": "46358183958",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -2956,16 +2975,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "b157d5c101f060e36f8a4d0cadbbd782b650cb4d",
+     "sourceRevision": "e53e6fdd97472d8b0ecb689eea7e6c211104504a",
      "sourceMemberSha256": "c9b62944ea3f58cadff953ccbe2af7399de79bdae9422969af4e456bcdcf4cd6",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "8728a29ea144a452717c516295b1db5f1a4600342431a457106f9841d55ff322",
-      "3180d7ed8577b485f93c946a40892af522ae6794b5d687f457c4b48a6000cbb1",
-      "4a1c331c48395db25f4470fe9fc5c7166c53f95afde8d4a6178876932f66ecfa"
+      "e0209e9d95411c8b57c8669ed5522a66139f5304bdcf7f4e9be191c810fabf3a",
+      "f9c1ba24bb58f87521e4d716a0585bf35b0881397d9625941890f30e20f870d4",
+      "0126002eea7680331181b6fb0f11db39b559451c6ba8e28b870774cf8ca01d1c"
      ],
      "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
      "speciesMatch": true,
@@ -3016,22 +3035,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "dc1814b2f02041c45602da98043bbe527817eaa6d5dc3bdb34dac8a4d4878fa7",
+       "sha256": "6945a7ca1108fec93ec1d56df0d889d72f8a9f6e09bb4d90ca27a3069e2547a4",
        "bytes": 228799
       },
       {
        "name": "rear.png",
-       "sha256": "b0458ad47126ccee17e2fc3ca6f0fcf9da4e9d9a58ca93bd5e3a9f05cd6782b0",
+       "sha256": "bfc78fe64e8ca480ac688e64d161a11ecfa7723864d0418d8d50e3091c76ecc2",
        "bytes": 229196
       },
       {
        "name": "side.png",
-       "sha256": "9f10a2598977d1579f8b1e3d6d385e5ecd9352c8179366b6823319595dad939a",
+       "sha256": "c3a4d07f1a126c50bbca095b903a95ced413da43cd1328bce15f0d2a830a3dfb",
        "bytes": 232808
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46227101318",
+     "runId": "46338606788",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3042,52 +3061,33 @@
      "sourceMemberSha256": "3e2395c2303334305cc5c6ef551ce954808d3037e12cc0e85ced4f82b2eadbfd",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_STRUCTURE",
      "originalPreserved": true,
-     "runId": "46105971756",
+     "runId": "46338606788",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "f63f14487fc97284fe4e23215455ad98ca9e590a",
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "e53e6fdd97472d8b0ecb689eea7e6c211104504a",
      "sourceMemberSha256": "3e2395c2303334305cc5c6ef551ce954808d3037e12cc0e85ced4f82b2eadbfd",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "3e2395c230333430-3e2395c230333430",
-     "sourceMemberSha256": "3e2395c2303334305cc5c6ef551ce954808d3037e12cc0e85ced4f82b2eadbfd",
-     "triangles": 394,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "4220d0ab2d668d44f52b71de2b4ff67cedb8637a694e9542cefa745f560b659f",
-       "bytes": 228778
-      },
-      {
-       "name": "rear.png",
-       "sha256": "48edc5d21c7f71ac35cea1c6909790b3a97f1bb29ef745ea2b9995a04e39d44b",
-       "bytes": 229248
-      },
-      {
-       "name": "side.png",
-       "sha256": "579ad6960f8edb73c99b29739f4a3a6dfc130ae1c101d14f247b8436a441efc8",
-       "bytes": 232883
-      }
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
+     "frameSha256": [
+      "e00b56ac656416de4328c6527da25c24ec26acbc4e2f4b8b3171dfa2dadfe605",
+      "a49bd6c8319878c9e26ae9a2a8e104c737dd8eb6d110127ee65327953faefb62",
+      "92ea86f0054a313ae08dfc2a5c013c37f09adfe7bfd37bc4aa9faea566c06961"
      ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    }
+     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
+     "speciesMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "mobileGeometryWithinBudget": false
+    },
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "puffin",
@@ -3129,22 +3129,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "deac1d0ff2586f2c6fcfda0253c1a3000531b16bb5362a8152fd680f1514b0fc",
-       "bytes": 234494
+       "sha256": "73c46b0483242ccc9d6dcda16f621a610984216c6b417dea3e23fd79a1bad643",
+       "bytes": 234535
       },
       {
        "name": "rear.png",
-       "sha256": "86ffaf5e28cc3967646f7f7e49b65a09911eac6ec137a7b1bdd4928eaf11496e",
-       "bytes": 236792
+       "sha256": "965fbc333d77e529eacabd54d563f0900f3bee08c54d46228338c21ef1471760",
+       "bytes": 236844
       },
       {
        "name": "side.png",
-       "sha256": "dcecf25ae542326aad0652de23fbb2c16ee69190dc84a40ba38f822924bd63d3",
-       "bytes": 238879
+       "sha256": "3f5df3e3c27cc79dd6e9f1871b49182abb9bcdf9c1dffc72ef669973524a394c",
+       "bytes": 238952
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46227101318",
+     "runId": "46354391206",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3155,52 +3155,127 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_STRUCTURE",
      "originalPreserved": true,
-     "runId": "46213023201",
+     "runId": "46354391206",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "f63f14487fc97284fe4e23215455ad98ca9e590a",
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "086a9d9b390064f7baf8e636f9431281740d763f",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
+     "frameSha256": [
+      "53af5acb859e1552e98e5c982de91406febb2b7102b1d526e7720e2ccb3b0a18",
+      "73d7937a2769b5cf24a469b1302fd5e000671a39cada1cc06f2e18e24a33cdfe",
+      "93d80a7ddd2120be08cfcd4203d984f48268a6d1ea78a8d8df9506b4f1f1f357"
+     ],
+     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
+     "speciesMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+   },
+   {
+    "name": "seal",
+    "targets": [
+     "zoo_seal"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/gobkit-free-seal.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-seal.glb",
+      "format": "GLB",
+      "bytes": 165720,
+      "sha256": "c6075106afad0078f5fa0fc6740b4c806c6d2e7d371337acf185fddae5b6ec75"
+     }
+    ],
+    "sourceSha256": "c6075106afad0078f5fa0fc6740b4c806c6d2e7d371337acf185fddae5b6ec75",
+    "bytes": 165720,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/animalB/Seal.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 398,
+     "jointCount": 16,
+     "animationCount": 4,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "speciesVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_GLB_GEOMETRY_OUTSIDE_MOBILE_BUDGET",
+    "lastSourcePreview": {
      "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "triangles": 494,
+     "sourceMemberSha256": "c6075106afad0078f5fa0fc6740b4c806c6d2e7d371337acf185fddae5b6ec75",
+     "triangles": 398,
      "frames": [
       {
        "name": "front.png",
-       "sha256": "aa52ca541f8a6df619ace13cb93e4db745d095dbe815c5d8204d4bc8ccea087c",
-       "bytes": 234535
+       "sha256": "2399f94e24fab7b2a5e3ceff34f4026fb338a3c6f0943f4a077609564130ec4c",
+       "bytes": 228257
       },
       {
        "name": "rear.png",
-       "sha256": "7fd9f6a822b1c9415c9989a2a7c3f85a3a1ba0825d7300017c140d18090aadf9",
-       "bytes": 236844
+       "sha256": "f69f926a961f790417c38c04797f7bd6528e6e5c6b5cdb69a24969b4a379cbd4",
+       "bytes": 223209
       },
       {
        "name": "side.png",
-       "sha256": "5fb94016ca87cfde3544d6529c07e274c5c31f853544bd46d5c2c3c2258371d9",
-       "bytes": 238952
+       "sha256": "60b57c12a5b9fbf0178d356f2314550e9ee7ceabc18f101892e768dbdf26fa0e",
+       "bytes": 226065
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "46358770585",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
-    }
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "lastQualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "c6075106afad0078f5fa0fc6740b4c806c6d2e7d371337acf185fddae5b6ec75",
+     "failureReason": "ANIMAL_QUALITY_CANDIDATE_STRUCTURE",
+     "originalPreserved": true,
+     "runId": "46358770585",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "905ce01c6d512950f2ab99e1884547e831c0ba36",
+     "sourceMemberSha256": "c6075106afad0078f5fa0fc6740b4c806c6d2e7d371337acf185fddae5b6ec75",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
+     "frameSha256": [
+      "136532b2bff11c062f7f50462297e46bf0b07f938df0c1cdffc03ef2a783e351",
+      "5bfcb9b652e877c212bb675718e2fe8fa7f47003237201d9b300d2e439154763",
+      "b4aedea858695e2ab15b23f5bddb0f1fd50b702979fe0ee3d1424eba93920f59"
+     ],
+     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
+     "speciesMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "mobileGeometryWithinBudget": false
+    },
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "toucan",
@@ -3242,22 +3317,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "5da3718f957b331b920cb0e4e048764e09999eff71aa21bab83ff20d11cc81d0",
-       "bytes": 227042
+       "sha256": "c6e7876fa018079694f50bdf65a0cf257c9de3ac3c35ba1134027d560c498171",
+       "bytes": 227100
       },
       {
        "name": "rear.png",
-       "sha256": "bccb35dd9dbb8652958c77773d936373dd3505c94e419348f2c66ff653ed54c0",
-       "bytes": 225747
+       "sha256": "a1eaa47e35b3ee9c8ec89f5cfad76bcc2bc4342dc358045a9569024f17c753f1",
+       "bytes": 225803
       },
       {
        "name": "side.png",
-       "sha256": "7cfef385cce414a598bd9448bb1fc6d4f23f4a276567fac8c2128e064e173454",
-       "bytes": 232916
+       "sha256": "98e548fabb6ac3c4b718c8e0c00136fd25f87f1c72ed1b54bfe62e8de26b70d6",
+       "bytes": 232972
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46227101318",
+     "runId": "46350806049",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3268,7 +3343,7 @@
      "sourceMemberSha256": "4e1b93cc5a4d8de964a47b37629f198da9356b7c78faa285c4a9ee9d816ba621",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_STRUCTURE",
      "originalPreserved": true,
-     "runId": "46227101318",
+     "runId": "46350806049",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3276,18 +3351,18 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "218b7e46efb7fcf810dfeb71596620f3fb887392",
+     "sourceRevision": "dc0d53ce752ac981fe5783691f7ab7f1a05ca6ce",
      "sourceMemberSha256": "4e1b93cc5a4d8de964a47b37629f198da9356b7c78faa285c4a9ee9d816ba621",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "dde704eb1dd1cc4cc344dbb9e0d29d97918ea75a3e2dbd9acf27669d81178b9b",
-      "3a938f8b6224da4070994d7fa5d7c35ba9b8c2c464fd3597d0e7c340c78ec024",
-      "4e0edd7cd7823efeaa38e43c29bfea39a511b44601af6e98cd3d8cca1259c96b"
+      "bee42c24635708a0e8c74b52cb37e3790dae4a0fea50f464ad6b68eb9a6f2ea9",
+      "e506c16cf40595c8442753aa1cb3a13394fb2986d76eda5a39c554ec1fdfc7df",
+      "de570e0c4a9800f68008099868b0608b484ef26d38d390c1cb5bb9576a620a66"
      ],
-     "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
+     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
      "speciesMatch": true,
      "contentSafe": true,
      "silhouetteClear": true,
@@ -3336,22 +3411,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "9957f158d8304b6fa1ba486d805d83f5feea0211781632e060841411fdf41b8d",
+       "sha256": "d0e75d98fa11ba51f4a62632d1fe99d14dd93ad49fb6a6e91a3814a73e8bf5be",
        "bytes": 245283
       },
       {
        "name": "rear.png",
-       "sha256": "b64eda1c812c3eb57bfb836c2a132a5b9061ad9ca356f41b674590edb0c2c425",
+       "sha256": "77336f3f6928f18dd8084cd811f0f356400f9526f655d8389ba23ae4b1b88755",
        "bytes": 236018
       },
       {
        "name": "side.png",
-       "sha256": "45f8a5e7ab64596881476b53998c9bf875f8df30dcc0bae4a52581993be30ddf",
+       "sha256": "fb06a9fd95e66f70222a6c263d568e2dd214e30549ddee53b26dd50cfed4f47f",
        "bytes": 240071
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46201309399",
+     "runId": "46309982812",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3367,22 +3442,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "3efe8cd4c1cd33f9688ffcebd317da08a0834344478a8989c0b2104edc20dc83",
+       "sha256": "8fe7bce9afa0a4d06f407d0cc6e0324d81e300421955756b9f1ca2a938a82cfd",
        "bytes": 244244
       },
       {
        "name": "rear.png",
-       "sha256": "539575698fc888327e44cbe9c3d735f04dbf64d37d096cbd736c36f735af9171",
+       "sha256": "5b8a020c8dc54097bb31c340cc0fd4a3099ccedbdbfc4ddea545ec7e65f10f74",
        "bytes": 236280
       },
       {
        "name": "side.png",
-       "sha256": "9447031b74b625038fe8eaf364b508357be1918a7f02992a7288b03b9db26cec",
+       "sha256": "35516e466410f02378ada069c293b5ee4030460b4f9d154f21167df3d09eff7e",
        "bytes": 242695
       }
      ],
      "originalPreserved": true,
-     "runId": "46201309399",
+     "runId": "46309982812",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3390,18 +3465,18 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "37daf91060c0732d0c7c412f573f567719d79450",
+     "sourceRevision": "e4dd15e71787c3f06ee132cd78dd7fc17edb29b5",
      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "e71d80088c1db7642e01e166f7b61cfd96186a76bb7f2a915d8d72d334e9d0d1",
-      "aafdea31843bdb277e02fc2ddef0c9a68ca14ca881d5a9bc57e64a056b655a85",
-      "001330ecb93893c489710dc8e1b74dd3e961990b297d3e501cb3dd24f704058f"
+      "9b4eae4d27f3ca6d58a54ed234b5fafb3a16658ccfc4e64d63c144b58be9029e",
+      "0281882e6521719906c8c7e787acef7c88250caa7e43133d1553959254d39ba5",
+      "8c6d5686d317fec453829beeffa64ac5659de48721f139989015d027f10e33de"
      ],
-     "responseSha256": "dba6ebcf4315e0370c04091555aa48ca2510dcf41e5b58237759d6af3af180dc",
+     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
      "speciesMatch": true,
      "contentSafe": true,
      "silhouetteClear": true,
@@ -3410,7 +3485,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "82900268e7c65fd2ac0b01b181ddf7eda864dc13",
+     "sourceRevision": "873dfc85e9fa7e691705e0ddd373e25190078a07",
      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
      "candidateSha256": "a679fffbc4350a6956fc3fcfd8d47a1e2d9035d53cdfb84b8c383465f6881226",
      "registrationApproved": false,
@@ -3421,92 +3496,7 @@
       429
      ]
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "6a911f141482994f-6a911f141482994f",
-     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-     "triangles": 382,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "23d3f4be80d8034cd27c3350ff0e8eb958e79f7e3d0c998b081d7d8fade547ff",
-       "bytes": 245283
-      },
-      {
-       "name": "rear.png",
-       "sha256": "7cd97ef77025920b0b0d576ced04e9fe44d40df848d9b723798e4ee3e8a11978",
-       "bytes": 236018
-      },
-      {
-       "name": "side.png",
-       "sha256": "3604f035ca58a4d4bd0f95d2d1bbefdfc44201a57a63921e5995a1759b9e9c71",
-       "bytes": 240071
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
-     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "sha256": "a679fffbc4350a6956fc3fcfd8d47a1e2d9035d53cdfb84b8c383465f6881226",
-     "bytes": 165864,
-     "method": "CATMULL_CLARK_BUDGETED_ONE_LEVEL",
-     "trianglesBefore": 382,
-     "trianglesAfter": 2292,
-     "jointCount": 16,
-     "animationCount": 1,
-     "artifactDirectory": "6a911f141482994f-6a911f141482994f/quality",
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "1b7a0283d4b398f4519738e0e45385b14dced8aa493e3ede94f1409526563b59",
-       "bytes": 244244
-      },
-      {
-       "name": "rear.png",
-       "sha256": "69acfbd50fb50dbab86c220af4cfa221eea58b0f32ceb297c57cdc4212fd1e74",
-       "bytes": 236280
-      },
-      {
-       "name": "side.png",
-       "sha256": "3c7ba42d9a83a969d3f4bc6750c2071f172f272a592db720662deaaf983b8a9a",
-       "bytes": 242695
-      }
-     ],
-     "comparison": {
-      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-      "sourceRevision": "f63f14487fc97284fe4e23215455ad98ca9e590a",
-      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-      "candidateSha256": "a679fffbc4350a6956fc3fcfd8d47a1e2d9035d53cdfb84b8c383465f6881226",
-      "registrationApproved": false,
-      "visualQualityApproved": false,
-      "nativeRuntimeVerified": false,
-      "failureReason": "FREE_QUOTA_LIMIT",
-      "httpStatuses": [
-       429
-      ]
-     }
-    },
-    "sourceVisualLastAttempt": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "f63f14487fc97284fe4e23215455ad98ca9e590a",
-     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "koala",
@@ -3548,48 +3538,67 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d66b88972490761e609165ea97f3bbd3849c5f3f6ad3dcd51ab24579bc95dbae",
+       "sha256": "6329c4178790edd6088a5c701506d71a83c63d3ca7a855c9036595de867758de",
        "bytes": 240039
       },
       {
        "name": "rear.png",
-       "sha256": "69774e7f49076c048c0f808c80a3a8eb4b4d0e5a6ccbf59ee628150f490f677d",
+       "sha256": "c29bee034c2cf4f671f2ca3aa4e0aa72fff65c87201b8a40f5090a893605e159",
        "bytes": 247562
       },
       {
        "name": "side.png",
-       "sha256": "9cbc3e056b3235b36043df0c67cbd619adf5142c0ba580c6528894f8e7f04f00",
+       "sha256": "8fb15e87643acf6e1f6b6ece02e881b861a2de51dbd56f9b6302683a3bf0ed8f",
        "bytes": 240841
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46188398159",
+     "runId": "46358770585",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "VISUAL_IDENTITY_REPAIR_REQUIRED",
-     "sourceRevision": "4fccb6b4662f1c389a8c74fe04a8c7d8e524201f",
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "3e3296ce1a352a0e0f2e58da75746b398f0277f3",
      "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "model": "gemini-3.6-flash",
-     "provider": "gemini:gemini-3.6-flash",
-     "frameSha256": [
-      "d66b88972490761e609165ea97f3bbd3849c5f3f6ad3dcd51ab24579bc95dbae",
-      "69774e7f49076c048c0f808c80a3a8eb4b4d0e5a6ccbf59ee628150f490f677d",
-      "9cbc3e056b3235b36043df0c67cbd619adf5142c0ba580c6528894f8e7f04f00"
-     ],
-     "responseSha256": "922f0c45bd19d919ac45cb8617ced44c480f3c54cdacabf64745bd2fee541e75",
-     "speciesMatch": false,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "mobileGeometryWithinBudget": false
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429
+     ]
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "41e008751c798c66-41e008751c798c66",
+     "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
+     "triangles": 732,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "bc3543154072e143495d9e767887353459fdae392eb318bd35e8d5037df2d806",
+       "bytes": 240039
+      },
+      {
+       "name": "rear.png",
+       "sha256": "9cdb9a2dc15f75cc2561859e6fbfe577c5ddc5de34806f3de3a1db54a2b4fdb5",
+       "bytes": 247562
+      },
+      {
+       "name": "side.png",
+       "sha256": "a5a8b3a5efec93117e3da5226b18318e81307e2ce68bfde03ddb1ad9ee6c79d4",
+       "bytes": 240841
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    }
    },
    {
     "name": "narwhal",
@@ -3631,22 +3640,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "95e2638d687ac4d2610398c0d64c44052271e8e2dfb87527b15821cac8697641",
-       "bytes": 230292
+       "sha256": "be26a7089208e86dd4fcbb28640c00ac6171ab4b53d5fbe4477c3afdb771fb8b",
+       "bytes": 230229
       },
       {
        "name": "rear.png",
-       "sha256": "6c039f3b56390a56022ed6e383c52782a8ede33a09d27387cdcd99f7a2f72b6a",
-       "bytes": 223681
+       "sha256": "0a51b2d2d5f7925f752146f350ce44527984a282b54e13fd9477004b9ffe77dd",
+       "bytes": 223581
       },
       {
        "name": "side.png",
-       "sha256": "696529815f9c718624b4cb6acf4ffde7c82d83cabbba019e9e9ef6828fe8c04f",
-       "bytes": 225409
+       "sha256": "f4ec014a5e3b6bad1622da309b34cdf7c01ede4720b357c0bcf4565d8dedf927",
+       "bytes": 225367
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46224963586",
+     "runId": "46328438576",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3657,7 +3666,7 @@
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "46224963586",
+     "runId": "46328438576",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3665,16 +3674,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "37daf91060c0732d0c7c412f573f567719d79450",
+     "sourceRevision": "33800f67b378d7130417e55dd38160f549c4c688",
      "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "90262a1938615e15fa6e47b23e5909b43109998d52018adf108d01b69e2a9c00",
-      "0377398aa74c25d8588af959324c95c178d0e0313b8ed753e69dd844f64423a9",
-      "9c969864f0dc5573bc317d2e998a74220abc929fc984826172db6db820643ae2"
+      "2c4f72d6481582297d5c6ca3c12a6e1e47ace9d35a31b7ee6edacd32f96e1a7c",
+      "356bc9e5a182f50c0c29d4770cce8ec783bef6474586235f947473fa4d0d0aff",
+      "4e6e156452e7104dcd4986bdef01b4e6f1a5f5ba1bdce0db807a717e70b2c07a"
      ],
      "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
      "speciesMatch": true,
@@ -3683,7 +3692,55 @@
      "uncertain": false,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "f3497a82d21198bc-f3497a82d21198bc",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "triangles": 572,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "a93cca5e2370f627f6ebd264351ef963fd7030e23d258009171efe51d25791a0",
+       "bytes": 230229
+      },
+      {
+       "name": "rear.png",
+       "sha256": "947c7cd9b895a8a8e98408f6dbeff436ceba9b00b46ad6a718aff5def195a1d5",
+       "bytes": 223581
+      },
+      {
+       "name": "side.png",
+       "sha256": "982749d3cdd8a53d119aa6a263ea695c84f5f0d094fcb293d33a3c00c82513de",
+       "bytes": 225367
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE"
+    },
+    "sourceVisualLastAttempt": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "3e3296ce1a352a0e0f2e58da75746b398f0277f3",
+     "sourceMemberSha256": "f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429
+     ]
+    }
    },
    {
     "name": "platypus",
@@ -3725,22 +3782,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "7d8fc0419837f93d3aca41c81049561883d0914f76615adc09ab92eec811dc74",
-       "bytes": 229184
+       "sha256": "e249079c5dd5202c5948f091c16a08919a100719b23ada112d6da8e4881e722d",
+       "bytes": 229187
       },
       {
        "name": "rear.png",
-       "sha256": "a83d7317e184fe2a8965d578cbb09dad415759b2776e15bcf39868dc178a955d",
-       "bytes": 222741
+       "sha256": "f4eb587780ff40770bbc33344f9913060600826d4fb12830a4686f8913177f3d",
+       "bytes": 222828
       },
       {
        "name": "side.png",
-       "sha256": "ea65f44f2e5c6ce6ab1163931505dbacdb830fc68292d6da677b86f79613362f",
-       "bytes": 228075
+       "sha256": "d0f34d5bdae342c307e500b13e8e06b0ee192b5187c0e0aa4939f2d382957807",
+       "bytes": 228117
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46219601595",
+     "runId": "46355037121",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3751,7 +3808,7 @@
      "sourceMemberSha256": "9d5e67a5147dabe04c5e3f677b10aa8042ed4efe337378bccc3b7dd6338d99b6",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "46219601595",
+     "runId": "46355037121",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3759,18 +3816,18 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "4836b97fb85c89c243a8e0eba6e1e681c3918c1f",
+     "sourceRevision": "33800f67b378d7130417e55dd38160f549c4c688",
      "sourceMemberSha256": "9d5e67a5147dabe04c5e3f677b10aa8042ed4efe337378bccc3b7dd6338d99b6",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "43c5a5e0a4c75d7af134da5e43848056d3fcbef6e8381e75dc644aed1c08b70b",
-      "3efc1163f5b9155f597884cb7ae5ff5fc6042f1b63a177be1b4a818ee2a9a20a",
-      "d09df0c3c448b028a0b5572401e1d2c000406475b46a8cde0d2053980459df2d"
+      "c9a4fb3097520153f266a7b147a054c5278a2723651ac18b39fc85f61ae36c6e",
+      "5ba74d31357dc2655bc803529091b575eb528bc24179f3192fe9e62597d4dd60",
+      "4966a802e440a393b25015a6afdedf0292382bb1dbe503458f1b14f95735f10f"
      ],
-     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
+     "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "speciesMatch": true,
      "contentSafe": true,
      "silhouetteClear": true,
@@ -3819,22 +3876,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "b546286ffa915b9bf33a80ff332fab0c4ce97b2f50c78c09c5ce92bc7410a9f2",
+       "sha256": "6f71d186d06d0c6a052729928017e86c5e67bc81752800e510ded7b45c2404ec",
        "bytes": 231199
       },
       {
        "name": "rear.png",
-       "sha256": "43365f6d0e635a00e6d540936c8e4705c52f26c2915401d44a2f1f3c6640d2b8",
+       "sha256": "0a50a03fe4534759df0ee06998567fb6cae0cd2360066ff46f0bb5d394907f86",
        "bytes": 233889
       },
       {
        "name": "side.png",
-       "sha256": "2f012b5b44d1c646e11619085afb933181283d059a58f3fba4cdd10d5d413d0c",
+       "sha256": "7a1b3bc8704b39c9b8111e589d271ae26ea7f4c28d2844ef6d0db750fb72c66b",
        "bytes": 234301
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46222358542",
+     "runId": "46325109141",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3845,7 +3902,7 @@
      "sourceMemberSha256": "27f54f879846af5ca48419da73a9e92e3b8c107b0cb0f0eabf8c89c99e99569f",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "46222358542",
+     "runId": "46325109141",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3853,110 +3910,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "4c9dcb455cc85818087cdcb87fa78a9e75569fab",
+     "sourceRevision": "b3ada853d32ae37e39a12529d75451e3e6e72cc3",
      "sourceMemberSha256": "27f54f879846af5ca48419da73a9e92e3b8c107b0cb0f0eabf8c89c99e99569f",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "90fa93d84ed248b23fbacba8ae0b242a5a71109c74624a5bff5f54ee87d44f3d",
-      "6856987546973bc7d96ffb14adc543ce9d3e8f33fbf9617f6e7e0471703ec743",
-      "56765bd8b706ebdab70125ce15e137a091b378fb64f324ea595ff3547074610d"
-     ],
-     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
-     "speciesMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "mobileGeometryWithinBudget": false
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
-   },
-   {
-    "name": "seal",
-    "targets": [
-     "zoo_seal"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Animals/gobkit-seal.glb",
-    "directModel": true,
-    "modelMembers": [
-     {
-      "member": "gobkit-seal.glb",
-      "format": "GLB",
-      "bytes": 118060,
-      "sha256": "4ffe3fe0536e1c380ae2995b8012e90417094c96114bf2be61bc27780a1645ef"
-     }
-    ],
-    "sourceSha256": "4ffe3fe0536e1c380ae2995b8012e90417094c96114bf2be61bc27780a1645ef",
-    "bytes": 118060,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://github.com/storystage/backstage-assets/blob/251e3414fe2f9b179e3e56488b26c8d369365e32/originals/gobkit/seal.glb",
-    "licenseEvidenceUrl": "https://gobkit.com/freebies",
-    "geometry": {
-     "triangles": 398,
-     "jointCount": 16,
-     "animationCount": 1,
-     "mobileGeometryWithinBudget": false,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "speciesVerified": false,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_GLB_GEOMETRY_OUTSIDE_MOBILE_BUDGET",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "4ffe3fe0536e1c380ae2995b8012e90417094c96114bf2be61bc27780a1645ef",
-     "triangles": 398,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "697a47e5c933bfa26c02116396a81a8ae38b944c0e9da3b2612f592382d9941d",
-       "bytes": 230667
-      },
-      {
-       "name": "rear.png",
-       "sha256": "122cc2418a5465cf0b984ae4622ea9a241d45006b3c8cb05af39323d30ddd7ed",
-       "bytes": 226397
-      },
-      {
-       "name": "side.png",
-       "sha256": "086633f0435abeda067148d330fc0dd30f9ea7744f8709793b852914f8847b78",
-       "bytes": 225212
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46224963586",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "lastQualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "4ffe3fe0536e1c380ae2995b8012e90417094c96114bf2be61bc27780a1645ef",
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_STRUCTURE",
-     "originalPreserved": true,
-     "runId": "46094643369",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "6d84ad59d64f6d8fb46d9b260461ff23ba9f83db",
-     "sourceMemberSha256": "4ffe3fe0536e1c380ae2995b8012e90417094c96114bf2be61bc27780a1645ef",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "model": "gemini-3.6-flash",
-     "provider": "gemini:gemini-3.6-flash",
-     "frameSha256": [
-      "697a47e5c933bfa26c02116396a81a8ae38b944c0e9da3b2612f592382d9941d",
-      "122cc2418a5465cf0b984ae4622ea9a241d45006b3c8cb05af39323d30ddd7ed",
-      "086633f0435abeda067148d330fc0dd30f9ea7744f8709793b852914f8847b78"
+      "cfa9d1fae6fd1c3173bca12c4062c8a24358c9b72da15fd6d57301e343189060",
+      "9fed13e812c6c416d4dc612742a84402be00c9074a465f9ff458ba75c1b26892",
+      "777016a4d390b7619d57631aad3bc7cec2db5335d0359bddc8a52f0a19ee7754"
      ],
      "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
      "speciesMatch": true,
@@ -4007,22 +3970,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "fc69a4f3ab00894c37df6e4c34025beec5220fcf1095e7644a21e836dd37077c",
+       "sha256": "64fc27de604a5521f0c8339f9b35148aef49766cac73d2dcaca4ed963084b6d5",
        "bytes": 230855
       },
       {
        "name": "rear.png",
-       "sha256": "82f0ceac6abc66878525273207e1494aba84c7b454f55b11c0437cbf0cbc113e",
+       "sha256": "8f07258f9d064165a78b2420d960389867bba1360cc4c2ea6c1c49b2cc2ec4f6",
        "bytes": 234898
       },
       {
        "name": "side.png",
-       "sha256": "dd88547e88b252b366c00c2a85c8e0a4835729983b139018cf27e3f8a20f76a4",
+       "sha256": "841c2ccf10a022977a9ac81f16088412054e6993902544bb995d99b80e852a4f",
        "bytes": 234568
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46207848244",
+     "runId": "46351462856",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4033,7 +3996,7 @@
      "sourceMemberSha256": "e02ec4e264812692c86528cb36e1d6c2fbb3447aefea184b279f834f40f1b67a",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "46207848244",
+     "runId": "46351462856",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4041,16 +4004,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "d677275fdbfd374b3cfeaab80feeefe9db5dbef6",
+     "sourceRevision": "6bac66a1c2c35d37b3a4fb0f4351e97ebbb2395e",
      "sourceMemberSha256": "e02ec4e264812692c86528cb36e1d6c2fbb3447aefea184b279f834f40f1b67a",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "b41b70c94ae213ee280f9b53e0c537b834f737ca42418af68e1f1ecc45c0080c",
-      "eb0b250d07b1e8fd6dc1f2fa364d9d4393ea60634a256da2d0594e1fbdece9b1",
-      "26ae8383b7f0928c7a3ef9ecdf091f56e49ea2d40ffb56e858395ebfbcac9061"
+      "51c86885e050bfc3e267c025ff08b60abd7efee25e30de654e47ea7d10adbb9d",
+      "0a319cca6d6ad7fc802b052ddc54545f8d651a308b932b19879bb5a94ad274cb",
+      "1fada91ef2be5cce7ddf3685662bf17aaaf707fba6dbb44daf1f700a4f5f6a51"
      ],
      "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
      "speciesMatch": true,
@@ -4092,22 +4055,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "08e599f93c5f41be3dcd6525c752390662c567703dd040c362112dcf28ff60fc",
-       "bytes": 249383
+       "sha256": "7d2adc950aadcfd8d60a9d00ca9baba1fa32c79dc7f2646964347d42c9c997f1",
+       "bytes": 249452
       },
       {
        "name": "rear.png",
-       "sha256": "fdcb90cc6f9e70e420edc50bb01fb72b9c6d770a9e783e0ad8158534b6859016",
-       "bytes": 238787
+       "sha256": "b7ccdb5794e28d09131de163bbd3552c9af55f22ffc3f1dbbe7e5a537af30f2f",
+       "bytes": 238916
       },
       {
        "name": "side.png",
-       "sha256": "20aaa2e7e72c7edf0d4ef381aee0666496a3daf1129732c8280852f9fec46f32",
-       "bytes": 239980
+       "sha256": "bf6775e4dfb722cd456557d7a5f1913b28233e2d1a045af7712a6eaf59de50c8",
+       "bytes": 239992
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46189078845",
+     "runId": "46296732110",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4199,22 +4162,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "bb4871d743dd75ade01106d9601e2d512daed13b4528e046bd9b341af7933264",
-       "bytes": 222362
+       "sha256": "e3da6d1dce9638f152f4aa29c989499cc34c09c09b6026b85676f94a012369d0",
+       "bytes": 222432
       },
       {
        "name": "rear.png",
-       "sha256": "ea362a193fadc4f3163947f1e1eaae42dab501cc4c5f22c7d56b15f7e0076891",
-       "bytes": 223709
+       "sha256": "22d622d7786aa49cbf05ae297458e6a36b05022b895cd30c139933888088ce07",
+       "bytes": 223789
       },
       {
        "name": "side.png",
-       "sha256": "48d47948cce3fcfc4f12baaf083e9fe5f46e57d6adc7345e5f0fa1682e12bbb8",
-       "bytes": 230268
+       "sha256": "a8e73277f62f974361c30cfd53593ca3fc74a95f78de2081520df01b3f9027f0",
+       "bytes": 230276
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46189481511",
+     "runId": "46307819173",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4222,16 +4185,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "dddd5af1da2110706b2a9269d92405035bacefa6",
+     "sourceRevision": "872331bb826b695985c32e63b58c1ee31f57a4e4",
      "sourceMemberSha256": "80469f947c5f3f3cac4dccabfaf6f7e47631994907589714594f90acbf3e2d4e",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "1be900df63e1f7fdf6db5a85e2fe37ff3707aa6f784eb9ff26be061e89aa568e",
-      "c60e5ad178e8bb0bb639c9125efd245ee15cb8b026e3a9d75dd4465f141c6c89",
-      "89d88cdeda9e9e78298a263aab56d7fdae225ecd84843cd2ce7bc66177d2df02"
+      "51ac3ab597bf3ebc4b8f2bc27ce398aebb5d482efd35bb09ba9d16b897b2ee5b",
+      "73f69d419231488ab0ebaa9843b6d1310f9a576bfc627f2525138c8c7d765f7e",
+      "e16ec4270801ea064aef4c238182c082f2626a43fd99457721d7c119f4e127fc"
      ],
      "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
      "speciesMatch": true,
@@ -4253,6 +4216,10 @@
    },
    {
     "name": "ffish-seacucumber.glb.license.json",
+    "state": "HELD_SOURCE_UNVERIFIED"
+   },
+   {
+    "name": "gobkit-seal.glb.license.json",
     "state": "HELD_SOURCE_UNVERIFIED"
    },
    {
@@ -4350,6 +4317,831 @@
   "downloadAttempts": 0,
   "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
   "portImplementation": {
+   "cultureCommon": {
+    "cultureCount": 22,
+    "planned": 176,
+    "registeredModelRights": 0,
+    "heldUnverified": 0,
+    "missingOriginal": 176,
+    "nativeRuntimeVerified": false,
+    "visualQualityApproved": false,
+    "cultures": [
+     {
+      "culture": "brick",
+      "assets": [
+       {
+        "assetKey": "Town/brick_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/brick_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/brick_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/brick_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/brick_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/brick_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/brick_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/brick_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "britain",
+      "assets": [
+       {
+        "assetKey": "Town/britain_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/britain_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/britain_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/britain_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/britain_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/britain_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/britain_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/britain_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "china",
+      "assets": [
+       {
+        "assetKey": "Town/china_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/china_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/china_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/china_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/china_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/china_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/china_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/china_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "colonial",
+      "assets": [
+       {
+        "assetKey": "Town/colonial_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/colonial_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/colonial_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/colonial_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/colonial_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/colonial_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/colonial_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/colonial_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "creole",
+      "assets": [
+       {
+        "assetKey": "Town/creole_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/creole_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/creole_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/creole_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/creole_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/creole_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/creole_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/creole_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "desert",
+      "assets": [
+       {
+        "assetKey": "Town/desert_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/desert_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/desert_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/desert_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/desert_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/desert_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/desert_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/desert_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "france",
+      "assets": [
+       {
+        "assetKey": "Town/france_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/france_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/france_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/france_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/france_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/france_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/france_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/france_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "hanse",
+      "assets": [
+       {
+        "assetKey": "Town/hanse_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/hanse_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/hanse_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/hanse_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/hanse_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/hanse_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/hanse_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/hanse_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "iberia",
+      "assets": [
+       {
+        "assetKey": "Town/iberia_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/iberia_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/iberia_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/iberia_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/iberia_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/iberia_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/iberia_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/iberia_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "italy",
+      "assets": [
+       {
+        "assetKey": "Town/italy_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/italy_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/italy_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/italy_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/italy_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/italy_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/italy_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/italy_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "japan",
+      "assets": [
+       {
+        "assetKey": "Town/japan_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/japan_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/japan_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/japan_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/japan_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/japan_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/japan_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/japan_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "korea",
+      "assets": [
+       {
+        "assetKey": "Town/korea_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/korea_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/korea_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/korea_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/korea_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/korea_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/korea_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/korea_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "malabar",
+      "assets": [
+       {
+        "assetKey": "Town/malabar_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/malabar_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/malabar_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/malabar_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/malabar_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/malabar_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/malabar_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/malabar_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "med",
+      "assets": [
+       {
+        "assetKey": "Town/med_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/med_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/med_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/med_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/med_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/med_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/med_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/med_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "nordic",
+      "assets": [
+       {
+        "assetKey": "Town/nordic_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/nordic_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/nordic_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/nordic_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/nordic_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/nordic_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/nordic_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/nordic_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "ottoman",
+      "assets": [
+       {
+        "assetKey": "Town/ottoman_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/ottoman_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/ottoman_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/ottoman_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/ottoman_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/ottoman_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/ottoman_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/ottoman_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "pacific",
+      "assets": [
+       {
+        "assetKey": "Town/pacific_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/pacific_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/pacific_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/pacific_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/pacific_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/pacific_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/pacific_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/pacific_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "seasia",
+      "assets": [
+       {
+        "assetKey": "Town/seasia_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/seasia_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/seasia_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/seasia_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/seasia_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/seasia_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/seasia_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/seasia_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "stone",
+      "assets": [
+       {
+        "assetKey": "Town/stone_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/stone_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/stone_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/stone_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/stone_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/stone_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/stone_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/stone_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "swahili",
+      "assets": [
+       {
+        "assetKey": "Town/swahili_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/swahili_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/swahili_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/swahili_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/swahili_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/swahili_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/swahili_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/swahili_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "tropic",
+      "assets": [
+       {
+        "assetKey": "Town/tropic_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/tropic_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/tropic_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/tropic_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/tropic_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/tropic_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/tropic_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/tropic_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "culture": "wafrica",
+      "assets": [
+       {
+        "assetKey": "Town/wafrica_house_1",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/wafrica_house_2",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/wafrica_house_3",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/wafrica_bld_market_stalls",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/wafrica_plaza_center",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/wafrica_street_lamp",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/wafrica_bld_well",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Town/wafrica_bld_mill",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     }
+    ]
+   },
    "state": "BRIEF_SOURCE_COVERAGE_ONLY",
    "portCount": 181,
    "planned": 13910,
@@ -12869,6 +13661,1196 @@
    ]
   },
   "battleImplementation": {
+   "bossImplementation": {
+    "state": "BRIEF_SOURCE_COVERAGE_ONLY",
+    "plannedBosses": 120,
+    "runtimeModelReferences": [
+     {
+      "assetKey": "Monsters/kraken",
+      "state": "MISSING_ORIGINAL"
+     },
+     {
+      "assetKey": "Monsters/sea_serpent",
+      "state": "MISSING_ORIGINAL"
+     },
+     {
+      "assetKey": "Naval/ship-ghost",
+      "state": "REGISTERED_MODEL_RIGHTS"
+     },
+     {
+      "assetKey": "Monsters/siren",
+      "state": "MISSING_ORIGINAL"
+     }
+    ],
+    "candidateKeysUnconfirmed": 75,
+    "combinationReviewRequired": 41,
+    "nativeRuntimeVerified": false,
+    "visualQualityApproved": false,
+    "bosses": [
+     {
+      "briefId": "G01",
+      "name": "거인 두목",
+      "family": "인간형/R15",
+      "candidate": "기존 People 역할 조합 (giant)",
+      "feature": "2-1절 역할별 기술·복장",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G02",
+      "name": "길목 산적 두목",
+      "family": "인간형/R15",
+      "candidate": "기존 People 역할 조합 (bandit)",
+      "feature": "2-1절 역할별 기술·복장",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G03",
+      "name": "밀수단 선장",
+      "family": "인간형/R15",
+      "candidate": "기존 People 역할 조합 (pirate)",
+      "feature": "2-1절 역할별 기술·복장",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G04",
+      "name": "유적 약탈단 수장",
+      "family": "인간형/R15",
+      "candidate": "기존 People 역할 조합 (looter)",
+      "feature": "2-1절 역할별 기술·복장",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G05",
+      "name": "요새 용병 지휘관",
+      "family": "인간형/R15",
+      "candidate": "기존 People 역할 조합 (warden)",
+      "feature": "2-1절 역할별 기술·복장",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G06",
+      "name": "밀림 밀렵단 수장",
+      "family": "인간형/R15",
+      "candidate": "기존 People 역할 조합 (hunter)",
+      "feature": "2-1절 역할별 기술·복장",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G07",
+      "name": "대상로 약탈단 수장",
+      "family": "인간형/R15",
+      "candidate": "기존 People 역할 조합 (caravan)",
+      "feature": "2-1절 역할별 기술·복장",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G08",
+      "name": "광맥 점거단 수장",
+      "family": "인간형/R15",
+      "candidate": "기존 People 역할 조합 (mine)",
+      "feature": "2-1절 역할별 기술·복장",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G09",
+      "name": "고갯길 용병 두목",
+      "family": "인간형/R15",
+      "candidate": "기존 People 역할 조합 (mountain)",
+      "feature": "2-1절 역할별 기술·복장",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G10",
+      "name": "문헌 탈취단 수장",
+      "family": "인간형/R15",
+      "candidate": "기존 People 역할 조합 (record_thief)",
+      "feature": "2-1절 역할별 기술·복장",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G11",
+      "name": "유물 점거단 수장",
+      "family": "인간형/R15",
+      "candidate": "기존 People 역할 조합 (relic_guard)",
+      "feature": "2-1절 역할별 기술·복장",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G12",
+      "name": "전설 기록 약탈단 수장",
+      "family": "인간형/R15",
+      "candidate": "기존 People 역할 조합 (myth_raider)",
+      "feature": "2-1절 역할별 기술·복장",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G13",
+      "name": "아다마스토르의 그림자",
+      "family": "거상·석조/원형에 맞는 리그",
+      "candidate": "Monsters/boss_g13.glb",
+      "feature": "암벽 거인·돌팔",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g13"
+     },
+     {
+      "briefId": "G14",
+      "name": "알함브라 도굴단장",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "가죽 겉옷·곡검",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G15",
+      "name": "항로 위조 검객",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "항해사 코트·세검",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G16",
+      "name": "화산재 거상",
+      "family": "거상·석조/원형에 맞는 리그",
+      "candidate": "Monsters/boss_g16.glb",
+      "feature": "균열 석상·돌주먹",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g16"
+     },
+     {
+      "briefId": "G17",
+      "name": "가면의 유물상",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "가면·양손 단검",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G18",
+      "name": "미노타우로스의 미궁",
+      "family": "황소형 인간/전용 리그",
+      "candidate": "Monsters/boss_g18.glb",
+      "feature": "황소 머리·양날도끼",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g18"
+     },
+     {
+      "briefId": "G19",
+      "name": "가르구유 석상",
+      "family": "거상·석조/원형에 맞는 리그",
+      "candidate": "Monsters/boss_g19.glb",
+      "feature": "날개 석상·발톱",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g19"
+     },
+     {
+      "briefId": "G20",
+      "name": "이스의 종지기",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "해초 망토·종망치",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G21",
+      "name": "타라스크 모형 괴수",
+      "family": "거상·석조/원형에 맞는 리그",
+      "candidate": "Monsters/boss_g21.glb",
+      "feature": "등딱지·꼬리",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g21"
+     },
+     {
+      "briefId": "G22",
+      "name": "켈피의 물가 그림자",
+      "family": "사족/QUAD",
+      "candidate": "Monsters/boss_g22.glb",
+      "feature": "말형 수괴·갈기",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g22"
+     },
+     {
+      "briefId": "G23",
+      "name": "아서 전설의 흑기사",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "판금 갑주·장검",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G24",
+      "name": "거인의 돌다리 파수꾼",
+      "family": "거상·석조/원형에 맞는 리그",
+      "candidate": "Monsters/boss_g24.glb",
+      "feature": "현무암 체형·돌방망이",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g24"
+     },
+     {
+      "briefId": "G25",
+      "name": "드라우그 무덤지기",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "녹슨 갑옷·도끼",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G26",
+      "name": "산악 트롤",
+      "family": "거상·석조/원형에 맞는 리그",
+      "candidate": "Monsters/boss_g26.glb",
+      "feature": "큰 팔·바위 등판",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g26"
+     },
+     {
+      "briefId": "G27",
+      "name": "서리 늑대",
+      "family": "사족/QUAD",
+      "candidate": "Monsters/boss_g27.glb",
+      "feature": "거대 사족·서리 갈기",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g27"
+     },
+     {
+      "briefId": "G28",
+      "name": "한자 인장 위조단장",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "상인 겉옷·지팡이검",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G29",
+      "name": "호박 밀수 감시자",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "가죽 앞치마·쇠망치",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G30",
+      "name": "유령선 육상 밀수대장",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "방수 코트·갈고리",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G31",
+      "name": "서리 숲 가면 사냥꾼",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "모직 외투·창",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G32",
+      "name": "설원 곰",
+      "family": "사족/QUAD",
+      "candidate": "Monsters/boss_g32.glb",
+      "feature": "사족·겨울털",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g32"
+     },
+     {
+      "briefId": "G33",
+      "name": "북대서양 지도 약탈자",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "항해 코트·짧은 검",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G34",
+      "name": "샤흐마란의 그림자",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_g34.glb",
+      "feature": "뱀 몸통·비늘 장식",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g34"
+     },
+     {
+      "briefId": "G35",
+      "name": "스핑크스의 질문",
+      "family": "사족/QUAD",
+      "candidate": "Monsters/boss_g35.glb",
+      "feature": "사자 몸·인간 머리 석상",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g35"
+     },
+     {
+      "briefId": "G36",
+      "name": "모래 회오리 환영",
+      "family": "거상·석조/원형에 맞는 리그",
+      "candidate": "Monsters/boss_g36.glb",
+      "feature": "모래 망토·곡선 몸체",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g36"
+     },
+     {
+      "briefId": "G37",
+      "name": "사막 해도 위조단장",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "천 겹옷·창",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G38",
+      "name": "거미 이야기의 도둑",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "거미 문양 천옷·단검",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G39",
+      "name": "황금 저울 밀수대장",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "천옷·철퇴",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G40",
+      "name": "청동 유물 탈취단장",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "가죽 보호구·창",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G41",
+      "name": "산호석 창고 약탈왕",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "천옷·곡검·소형 방패",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G42",
+      "name": "맹그로브 악어",
+      "family": "사족/QUAD",
+      "candidate": "Monsters/boss_g42.glb",
+      "feature": "사족·긴 주둥이",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g42"
+     },
+     {
+      "briefId": "G43",
+      "name": "나가 회랑 환영",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_g43.glb",
+      "feature": "뱀 몸·장식 비늘",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g43"
+     },
+     {
+      "briefId": "G44",
+      "name": "향신료 장부 약탈단장",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "면직물 겉옷·방패·검",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G45",
+      "name": "밀림 짐승 왕",
+      "family": "사족/QUAD",
+      "candidate": "Monsters/boss_g45.glb",
+      "feature": "사족·큰 어깨",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g45"
+     },
+     {
+      "briefId": "G46",
+      "name": "도깨비 방망이 시험",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "굽은 체형·나무 방망이",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G47",
+      "name": "구미호의 달그림자",
+      "family": "사족/QUAD",
+      "candidate": "Monsters/boss_g47.glb",
+      "feature": "여우형·아홉 꼬리",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g47"
+     },
+     {
+      "briefId": "G48",
+      "name": "산길 이무기 그림자",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_g48.glb",
+      "feature": "긴 뱀 몸·비늘",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g48"
+     },
+     {
+      "briefId": "G49",
+      "name": "오니의 산길 시험",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "큰 체형·쇠방망이",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G50",
+      "name": "텐구 고개 환영",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "새 부리 가면·부채",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G51",
+      "name": "갑옷 밀매 검객",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "무사 갑옷·장검",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G52",
+      "name": "비휴 도상의 환영",
+      "family": "거상·석조/원형에 맞는 리그",
+      "candidate": "Monsters/boss_g52.glb",
+      "feature": "사자형·날개 장식",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g52"
+     },
+     {
+      "briefId": "G53",
+      "name": "연못 용의 그림자",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_g53.glb",
+      "feature": "긴 용형·수염",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g53"
+     },
+     {
+      "briefId": "G54",
+      "name": "해도 탈취 창술가",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "겹옷·긴 창",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G55",
+      "name": "나가 문양 석상",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_g55.glb",
+      "feature": "긴 석조 몸·회랑 문양",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g55"
+     },
+     {
+      "briefId": "G56",
+      "name": "가믈란 창고 약탈단장",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "천 겹옷·목제 방패·창",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G57",
+      "name": "밀림 비단뱀",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_g57.glb",
+      "feature": "긴 몸·위장 비늘",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g57"
+     },
+     {
+      "briefId": "G58",
+      "name": "해적 깃발 가짜 유령",
+      "family": "인간형/R15",
+      "candidate": "승인 People 복장·무기 조합",
+      "feature": "낡은 코트·커틀러스",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "G59",
+      "name": "깃털 뱀 문양 파수꾼",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_g59.glb",
+      "feature": "깃털·석조 뱀 모형",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g59"
+     },
+     {
+      "briefId": "G60",
+      "name": "해안 거대 가상 도마뱀",
+      "family": "사족/QUAD",
+      "candidate": "Monsters/boss_g60.glb",
+      "feature": "사족·바위색 비늘",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_g60"
+     },
+     {
+      "briefId": "H01",
+      "name": "크라켄",
+      "family": "촉수/전용 사슬",
+      "candidate": "Monsters/kraken.glb",
+      "feature": "거대 촉수·기존 모델",
+      "state": "MISSING_ORIGINAL",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/kraken",
+      "assetKey": "Monsters/kraken"
+     },
+     {
+      "briefId": "H02",
+      "name": "바다뱀",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/sea_serpent.glb",
+      "feature": "긴 비늘 몸·마디 뼈대",
+      "state": "MISSING_ORIGINAL",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/sea_serpent",
+      "assetKey": "Monsters/sea_serpent"
+     },
+     {
+      "briefId": "H03",
+      "name": "세이렌",
+      "family": "인어·조각형/전용 리그",
+      "candidate": "Monsters/siren.glb",
+      "feature": "인간형·물고기 꼬리",
+      "state": "MISSING_ORIGINAL",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/siren",
+      "assetKey": "Monsters/siren"
+     },
+     {
+      "briefId": "H04",
+      "name": "유령선",
+      "family": "선박/Naval",
+      "candidate": "Naval/flying_dutchman-v5.glb (기존 ship-ghost 연결)",
+      "feature": "낡은 돛·푸른 불빛·목제 포문",
+      "state": "REGISTERED_MODEL_RIGHTS",
+      "runtimeVerified": false,
+      "assetKey": "Naval/ship-ghost"
+     },
+     {
+      "briefId": "H05",
+      "name": "대해적 기함",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h05-v5.glb",
+      "feature": "대형 목선·고유 선미·현측포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h05-v5"
+     },
+     {
+      "briefId": "H06",
+      "name": "하프구파 환영",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h06.glb",
+      "feature": "거대 아가미·암초 등판",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h06"
+     },
+     {
+      "briefId": "H07",
+      "name": "링바크르 그림자",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h07.glb",
+      "feature": "섬처럼 보이는 고래형",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h07"
+     },
+     {
+      "briefId": "H08",
+      "name": "서리 해협 약탈선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h08-v5.glb",
+      "feature": "타르 목재·낮은 선체·충각",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h08-v5"
+     },
+     {
+      "briefId": "H09",
+      "name": "발트 인장 밀수함",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h09-v5.glb",
+      "feature": "타르 목재·가짜 깃발·측포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h09-v5"
+     },
+     {
+      "briefId": "H10",
+      "name": "한자 장부 탈취선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h10-v5.glb",
+      "feature": "높은 선미·적재형 선체·포문",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h10-v5"
+     },
+     {
+      "briefId": "H11",
+      "name": "셀키의 물그림자",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h11.glb",
+      "feature": "물범형·회색 털",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h11"
+     },
+     {
+      "briefId": "H12",
+      "name": "바다 말의 그림자",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h12.glb",
+      "feature": "말 머리·물갈기·긴 꼬리",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h12"
+     },
+     {
+      "briefId": "H13",
+      "name": "안개 사략선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h13-v5.glb",
+      "feature": "검은 돛·낮은 갑판·양현포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h13-v5"
+     },
+     {
+      "briefId": "H14",
+      "name": "심해 눈 환영",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h14.glb",
+      "feature": "둥근 몸·발광 눈·지느러미",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h14"
+     },
+     {
+      "briefId": "H15",
+      "name": "유령 깃발 밀수함",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h15-v5.glb",
+      "feature": "바랜 돛·가짜 등불·평갑판",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h15-v5"
+     },
+     {
+      "briefId": "H16",
+      "name": "이스의 종 환영",
+      "family": "환경 환영/승인 장면·효과",
+      "candidate": "기존 승인 장면·효과 우선",
+      "feature": "청동 종 모형·해초·석재",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "H17",
+      "name": "폭풍 해도 위조선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h17-v5.glb",
+      "feature": "참나무·찢긴 삼각기·대포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h17-v5"
+     },
+     {
+      "briefId": "H18",
+      "name": "아다마스토르 해무 환영",
+      "family": "환경 환영/승인 장면·효과",
+      "candidate": "기존 승인 장면·효과 우선",
+      "feature": "구름 얼굴·암벽 형체",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "H19",
+      "name": "은화 장부 약탈함",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h19-v5.glb",
+      "feature": "붉은 선미·금속 포문·두꺼운 목재",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h19-v5"
+     },
+     {
+      "briefId": "H20",
+      "name": "화산섬 검은 파도 괴수",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h20.glb",
+      "feature": "현무암 등·붉은 균열",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h20"
+     },
+     {
+      "briefId": "H21",
+      "name": "암초 문어",
+      "family": "촉수/전용 사슬",
+      "candidate": "Monsters/boss_h21.glb",
+      "feature": "적갈색 피부·짧은 촉수",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h21"
+     },
+     {
+      "briefId": "H22",
+      "name": "항로 봉쇄 사략선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h22-v5.glb",
+      "feature": "좁은 목선·노·선수포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h22-v5"
+     },
+     {
+      "briefId": "H23",
+      "name": "스킬라의 암초 환영",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h23.glb",
+      "feature": "암벽·복수 머리형",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h23"
+     },
+     {
+      "briefId": "H24",
+      "name": "카리브디스 소용돌이",
+      "family": "환경 환영/승인 장면·효과",
+      "candidate": "기존 승인 장면·효과 우선",
+      "feature": "거품 고리·수면 환영",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "H25",
+      "name": "청동 뱃머리 파수함",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h25-v5.glb",
+      "feature": "청동 장식·목제 노·충각 모형",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h25-v5"
+     },
+     {
+      "briefId": "H26",
+      "name": "트리톤 문양 시험",
+      "family": "인어·조각형/전용 리그",
+      "candidate": "Monsters/boss_h26.glb",
+      "feature": "조각형 꼬리·소라 문양",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h26"
+     },
+     {
+      "briefId": "H27",
+      "name": "해협 검문 위장선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h27-v5.glb",
+      "feature": "갈색 목재·낮은 난간·선수포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h27-v5"
+     },
+     {
+      "briefId": "H28",
+      "name": "파로스 등불 환영",
+      "family": "환경 환영/승인 장면·효과",
+      "candidate": "기존 승인 장면·효과 우선",
+      "feature": "석조 부표·등대 모양",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "H29",
+      "name": "모래바람 밀수선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h29-v5.glb",
+      "feature": "천 돛·가죽 밧줄·측포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h29-v5"
+     },
+     {
+      "briefId": "H30",
+      "name": "붉은 산호 갑각 괴수",
+      "family": "갑각/ARTHRO",
+      "candidate": "Monsters/boss_h30.glb",
+      "feature": "산호색 갑각·큰 집게",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h30"
+     },
+     {
+      "briefId": "H31",
+      "name": "검은 돛 해도 탈취선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h31-v5.glb",
+      "feature": "목제 늑골·사선 돛·선미 조각",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h31-v5"
+     },
+     {
+      "briefId": "H32",
+      "name": "황금 저울 밀수선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h32-v5.glb",
+      "feature": "적재선·황동 장식·포문",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h32-v5"
+     },
+     {
+      "briefId": "H33",
+      "name": "청동 장식 약탈선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h33-v5.glb",
+      "feature": "검은 목재·청동 선수·측포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h33-v5"
+     },
+     {
+      "briefId": "H34",
+      "name": "거대 가상 톱가오리",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h34.glb",
+      "feature": "넓은 지느러미·톱형 주둥이",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h34"
+     },
+     {
+      "briefId": "H35",
+      "name": "폭풍날개 괴수",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h35.glb",
+      "feature": "넓은 지느러미·회색 등·포말",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h35"
+     },
+     {
+      "briefId": "H36",
+      "name": "산호 항로 봉쇄선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h36-v5.glb",
+      "feature": "짙은 목재·사선 돛·산호 장식",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h36-v5"
+     },
+     {
+      "briefId": "H37",
+      "name": "맹그로브 가상 게",
+      "family": "갑각/ARTHRO",
+      "candidate": "Monsters/boss_h37.glb",
+      "feature": "뿌리색 갑각·집게",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h37"
+     },
+     {
+      "briefId": "H38",
+      "name": "마카라 문양 환영",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h38.glb",
+      "feature": "합성 수생형·조각 문양",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h38"
+     },
+     {
+      "briefId": "H39",
+      "name": "향신료 장부 탈취선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h39-v5.glb",
+      "feature": "목제 적재함·돛·낮은 포난간",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h39-v5"
+     },
+     {
+      "briefId": "H40",
+      "name": "보석 상자 밀수선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h40-v5.glb",
+      "feature": "짙은 목재·잠금 상자·측포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h40-v5"
+     },
+     {
+      "briefId": "H41",
+      "name": "거대 가상 소라 수괴",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h41.glb",
+      "feature": "나선 패각·발광 촉수",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h41"
+     },
+     {
+      "briefId": "H42",
+      "name": "이무기 바닷길 그림자",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_h42.glb",
+      "feature": "긴 비늘 몸·뿔 없는 머리",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h42"
+     },
+     {
+      "briefId": "H43",
+      "name": "서해 안개 밀수선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h43-v5.glb",
+      "feature": "낮은 선체·목제 갑판·포문",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h43-v5"
+     },
+     {
+      "briefId": "H44",
+      "name": "해룡 문양 파도 시험",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_h44.glb",
+      "feature": "조각형 용체·물비늘",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h44"
+     },
+     {
+      "briefId": "H45",
+      "name": "우미보즈 해무 환영",
+      "family": "환경 환영/승인 장면·효과",
+      "candidate": "기존 승인 장면·효과 우선",
+      "feature": "검은 둥근 머리·안개 몸",
+      "state": "COMBINATION_REVIEW_REQUIRED",
+      "runtimeVerified": false
+     },
+     {
+      "briefId": "H46",
+      "name": "후나유레이 배 그림자",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h46-v5.glb",
+      "feature": "바랜 작은 배·푸른 물빛",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h46-v5"
+     },
+     {
+      "briefId": "H47",
+      "name": "해협 위조 통행선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h47-v5.glb",
+      "feature": "판재 선체·천 깃발·포문",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h47-v5"
+     },
+     {
+      "briefId": "H48",
+      "name": "해상 용 문양 환영",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_h48.glb",
+      "feature": "긴 비늘·수염·조각형 몸",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h48"
+     },
+     {
+      "briefId": "H49",
+      "name": "해도 위조 정크선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h49-v5.glb",
+      "feature": "격벽형 목선·격자 돛·선미 장식",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h49-v5"
+     },
+     {
+      "briefId": "H50",
+      "name": "거대 가상 해마",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h50.glb",
+      "feature": "세로 몸·골판 피부",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h50"
+     },
+     {
+      "briefId": "H51",
+      "name": "항로 위장 밀수선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h51-v5.glb",
+      "feature": "지역 목선·천 돛·측포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h51-v5"
+     },
+     {
+      "briefId": "H52",
+      "name": "가믈란 화물 탈취선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h52-v5.glb",
+      "feature": "목제 갑판·징 장식·현측포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h52-v5"
+     },
+     {
+      "briefId": "H53",
+      "name": "나가 문양 수로 환영",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_h53.glb",
+      "feature": "석조 긴 몸·물비늘",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h53"
+     },
+     {
+      "briefId": "H54",
+      "name": "해적 검은 돛 기습함",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h54-v5.glb",
+      "feature": "검은 천 돛·커틀러스 문양·대포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h54-v5"
+     },
+     {
+      "briefId": "H55",
+      "name": "가짜 난파 신호선",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h55-v5.glb",
+      "feature": "부서진 듯한 선미·위장 등불·숨은 포문",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h55-v5"
+     },
+     {
+      "briefId": "H56",
+      "name": "깃털 뱀 해안 문양 환영",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_h56.glb",
+      "feature": "석조 뱀·깃털 장식",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h56"
+     },
+     {
+      "briefId": "H57",
+      "name": "해도 약탈 쾌속함",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h57-v5.glb",
+      "feature": "날렵한 목선·낮은 선미·측포",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h57-v5"
+     },
+     {
+      "briefId": "H58",
+      "name": "거대 가상 만타",
+      "family": "수생/SWIM 또는 원형 리그",
+      "candidate": "Monsters/boss_h58.glb",
+      "feature": "넓은 날개형 지느러미·회색 피부",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h58"
+     },
+     {
+      "briefId": "H59",
+      "name": "해안 거대 가상 장어",
+      "family": "긴 몸/SERPENT",
+      "candidate": "Monsters/boss_h59.glb",
+      "feature": "긴 몸·바위색 비늘",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Monsters/boss_h59"
+     },
+     {
+      "briefId": "H60",
+      "name": "별빛 항로 위조 기함",
+      "family": "선박/Naval",
+      "candidate": "Naval/boss_h60-v5.glb",
+      "feature": "짙은 목재·별자리 깃발·선미 조각·포문",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
+      "runtimeVerified": false,
+      "candidateAssetKey": "Naval/boss_h60-v5"
+     }
+    ]
+   },
    "state": "BRIEF_SOURCE_COVERAGE_ONLY",
    "seaCount": 27,
    "siteCount": 592,
@@ -16594,7 +18576,7 @@
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "46227642159",
+   "runId": "46359417525",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,

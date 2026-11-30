@@ -142,3 +142,252 @@ Streets radiate from the plaza (not a plain grid), bend 20–45°, main street 1
 Keep a 4x4 clear zone in front of every door; trees at least 3 studs from walls; no object intersects another.
 Repeat the same house model at most twice in a row; vary colour, height, door position, roof.
 ```
+
+
+## 10. 항구별 구조 차별화 및 바이브 자동 개선 (2026-11-30 오너 요청)
+
+### 10-1. 현재 구현과 다음 목표를 분리한다
+
+- 현재 main의 `PortIdentity.Ports`와 항구 지시서 색인을 대조한 결과 181곳 전부 항구별 정체성 항목이 존재한다. 배치형 분포는 격자 52, 운하 17, 계단 50, 골목 62, 방사 0곳이다. 방사형은 허용 값이지만 실제 지정은 없다. 각 항구의 광장·재질·상징물·시설·reflow는 이미 데이터에 존재한다.
+- 기존 `PortScene.densify`는 주택 행·골목을 평행 배치하며 유형별 작은 굴곡과 행 시작점, 시설 좌표를 달리한다. 이 상태를 진짜 운하 도시·언덕 도시·미로 도시 구현 완료라고 표시하지 않는다.
+- 목표: 같은 문화권이라도 항구 ID·해안 형태·지형·특산품·기존 시설·발전도에 따라 **도로망, 광장 구도, 주거 구획, 대표 경관, 생산 구역**이 다르게 보인다. 색상·장식만 바꾸거나 전체 마을을 평행 주택 행으로 복제하는 방식은 불합격이다.
+- 181개 정본 ID는 변경하지 않는다. 항구마다 별도 엔진을 만들지 않고 기존 PortIdentity, PortCultures, PortBuildings, PortScene의 책임 경로로 처리한다. 실제 역사적 지형 및 시대와 충돌하는 설계는 해당 항구 문서와 자료를 확인해 수정한다.
+
+### 10-2. 기존 배치형별 실제 구도 제작 규격
+
+아래 수치는 기존 1~8절의 충돌·광장·시설·발전도 기준을 지키는 시각 설계 목표다. 실제 지형 및 모델 외곽 검사에 따라 조정한다. 기초 시설 접근과 플레이 안전이 우선한다.
+
+| 배치형 | 도로·주거 구획 | 광장·지형 | 필수 구별 특징 |
+|---|---|---|---|
+| 격자 | 부두 주축과 2~5개 교차축, 직사각 필지·중정, 발전에 따라 외곽 확장 | 교역·연병 기능의 사각 외곽 광장 | 동일 폭의 반복 주택 대신 블록마다 상업·주거·공방 밀도 차등 |
+| 운하 | 물길과 평행한 수변길, 연결 다리, 수변 창고와 좁은 깊은 필지 | 기존 광장 중심 유지, 수변 접안 공간 분리 | 수면과 보행로 분리, 승인 교량 또는 연결 통로 확보 후 배치 |
+| 계단 | 등고선에 맞춘 2~4개 구획, 완만한 경사 연결로와 승인 계단 | 언덕 위 상징물·중턱 주거·아래쪽 창고 | 실제 고도에 맞는 건물 바닥과 길, 단순 행 오프셋만으로 계단형 판정 금지 |
+| 골목 | 주요 축에서 20~45도 꺾이는 연결 골목, 좁은 안뜰·불규칙 필지 | 시장과 공방의 작은 마당, 큰 광장 중심 보호 | 막다른 길은 되돌아갈 공간 제공, 필수 시설까지 연속 경로 |
+| 방사(후보) | 광장에서 3~5갈래 축, 단계에 따라 외곽 고리길 | 중심 상징과 광장 접근 시야 확보 | 기존 항구 데이터·고증 검토 후에만 항구별 지정. 무작위 변경 금지 |
+
+- 광장 자체의 기존 중심·보호 반경은 유지하고 외곽 배치만 시장형·분수형·부두형·연병형·사원 앞마당형으로 구분한다. 항만청·교역소·주점·조선소 등 방문 기능과 출입구·상호작용을 보존한다.
+- 평지·강·삼각주·석호·운하·언덕·해협 등은 기존 CoastForm과 실제 지면 높이로 결정한다. 강이나 바다를 임의로 메우거나 기능 건물을 물 위에 놓지 않는다. 침수 지역은 승인된 부두·수변 통로만 사용한다.
+- 발전 1~2단계에는 기존 핵심 보행축과 기본 시설부터, 3단계에는 생활·생산 구역과 교차축, 4~5단계에는 대표 경관·부유층·외곽 연결을 확장한다. 주택 6/10/14/18/24 목표, 시설 개방 조건, 경제 수치·저장·왕궁 예외를 임의 변경하지 않는다.
+
+### 10-3. 항구마다 고유한 구성
+
+| 대표 항구 | 강화 방향(제작 후보) |
+|---|---|
+| 부산 | 해안 시장·돌담 골목·언덕 위 진성 축·기와 주거와 외곽 초가 |
+| 나가사키 | 경사지 주거·데지마 교역 구획·목조 창고와 부두 연결 |
+| 암스테르담 | 수로 양안의 좁은 박공 주택·계량소·창고·연결 다리 |
+| 베네치아 | 석호 수변길·작은 광장·종탑 시야·유리 공방 구획 |
+| 런던 | 강변 창고·다리 접근축·구불구불한 시장 골목·거래소 |
+| 리스본 | 언덕 경사로·강변 접안·벨렝 탑 시야·향신료 창고 |
+| 이스탄불 | 언덕 사원 중심 시야·바자르 골목·중정·수변 교역 |
+| 광저우 | 수변 상관 거리·계획된 상가 블록·차 시장·관창 |
+| 잔지바르 | 산호석 골목·조각문·다우선 선착장·정향 창고 |
+| 캘리컷 | 후추 시장·깊은 처마·공방 마당·몬순 배수 |
+| 베라크루스 | 연병 광장과 격자 구획·해안 방어·은 선적 창고 |
+| 코펜하겐 | 운하 상가·목재 창고·세관·천문탑 시야 |
+
+나머지 항구도 같은 대표 도시를 복사하지 않는다. 해당 항구 문서 1절 테마·3절 시설·4절 구획·5절 주민 동선과 실제 PortIdentity의 landmark/layout/plaza/signature/reflow를 대조한다. 특산물은 Ports의 실제 생산 목록으로 선택한다. 기존 문화권 자산은 구조·시대·기능이 맞는 경우만 재사용하며 정확한 현지 모델이 없으면 부족 상태로 기록한다.
+
+### 10-4. 기존 배치 엔진 수정 책임 및 순서
+
+1. PortIdentity의 기존 배치형·광장·reflow와 항구별 지시서를 입력으로 사용한다. 항구 ID 기반 기존 시드를 유지하고 실제 해안/고도/발전 단계를 조합한다. 별도 181개 런타임 테이블이나 새 배치 파이프라인을 만들지 않는다.
+2. PortScene.densify의 골목 중심 계산과 기존 strip/도로 지형, fillRow의 필지 후보, 실제 모델 BoundingBox 배치·충돌 검사, 주민 문앞/도로 연결, 가로등·외곽 크기 계산을 같은 좌표 규칙으로 함께 수정한다. 도로만 휘거나 집만 이동시키는 불일치 금지. 기존 소품·시설 예약 좌표 및 실제 방문 상호작용 유지.
+3. 도로 연결축과 건물 입구의 높이·방향을 검사한 뒤 건물을 배치한다. 출입구 4×4, 나무와 벽 3, 대형 건물 둘레 6, 광장 보호 반경 26 및 기존 승인 자산 기준 유지. 경사·수로를 넘는 보행은 실제 연결 통로 검증 후 허용한다.
+4. 기존 homeRefresh 필지 식별자 및 성장 흐름을 보존한다. 같은 항구·같은 시드·같은 발전도에서 재방문 배치가 재현되어야 하며, 발전 시 기존 집의 불필요한 철거·전체 씬 재생성·저장 구조 변경 금지.
+5. 기존 제작·등록 경로의 항구 ID별 슬롯을 사용한다. 이미 승인된 현지 건물 우선, 문화권 호환 자산 다음, 무료 CC0 정확한 원본 확보 후 가공. 기본 파츠 조립 건물·임의 GLB·유료 서비스·가짜 등록 금지. 새 자동 배치기·별도 작업열 금지.
+
+### 10-5. 181항구 전수 검증과 자동 개선
+
+- 대표 12곳에서 기존과 같은 카메라/조명/발전도 조건으로 먼저 검증한다. 기존 mare-port-overlap.json, devloop-studio.yml, 기존 항구 전수 촬영 port_batch 경로를 사용한다. 이후 181항구 전체의 기존 11개 촬영 시점 기준으로 확장한다. 181×11=1991장은 목표이며 실제 촬영 기록과 구분한다.
+- 발전도 1~5단계의 시설 접근·도로/주택/광장 연결을 확인한다. 총 905개 항구×단계 조합은 검증 목표이며 모든 조합이 현재 자동검사에 연결됐다고 표시하지 않는다.
+- 기존 PropOverlapHidden 목표 0(3 초과 재배치), NpcRouteBlocked 10% 이하, 주민 겹침 0, 문 앞 비움과 광장 보호, 필수 시설 접근 불가 0을 확인한다. 수면에 놓인 지상 주택·지면 관통·공중 부유·건물 안을 통과하는 보행은 불합격. 주택 수·실제 로드된 자산 수·배치 탈락 이유도 함께 기록한다.
+- 같은 문화권 내 최소 두 항구를 같은 각도에서 비교해 도로 형태·광장/수변 구도·상징물·주거/생산 구획 중 최소 3축이 식별되는지 검수한다. 색만 다르면 실패. 모바일 기존 프레임·메모리·로딩 측정과 재방문/성장 회귀를 보존한다.
+- 부족 자산→원본 승인→등록/권한→실제 배치→동선/화면 검증→정식 배포 상태를 기존 기록에 분리한다. 실패한 항구는 기존 데이터/책임 함수/정확한 자산을 직접 개선 후 같은 조건으로 재검사한다. 지시서 추가만으로 실행·촬영·완료를 주장하지 않는다.
+
+### 10-6. 전체 항구 적용 범위
+
+아래 목록은 현재 정본 배치형을 대조한 **제작·검수 대상**이다. 새로운 런타임 데이터가 아니며 해당 값이 변경되면 PortIdentity의 최신 값을 우선한다. 각 항구는 자기 문서의 기능과 경관을 사용한다.
+
+| 항구 ID | 항구 | 현재 배치형 | 광장 유형 |
+|---|---|---|---|
+| acapulco | 아카풀코 | grid | parade |
+| acre | 아크레 | organic | temple_court |
+| aden | 아덴 | terrace | quay |
+| agadir | 아가디르 | organic | market |
+| ajaccio | 아자치오 | terrace | fountain |
+| alexandria | 알렉산드리아 | terrace | temple_court |
+| algiers | 알제 | organic | temple_court |
+| ambon | 암본 | organic | market |
+| amoy | 샤먼 | canal | quay |
+| amsterdam | 암스테르담 | canal | quay |
+| ancona | 안코나 | terrace | fountain |
+| antwerp | 안트베르펀 | canal | quay |
+| athens | 아테네 | terrace | temple_court |
+| auckland | 오클랜드 | organic | quay |
+| banda | 반다 | organic | market |
+| bandar_abbas | 반다르아바스 | grid | market |
+| bangkok | 방콕 | canal | market |
+| barcelona | 바르셀로나 | terrace | fountain |
+| basra | 바스라 | grid | market |
+| batavia | 바타비아 | canal | market |
+| beirut | 베이루트 | organic | temple_court |
+| belem | 벨렝 | grid | parade |
+| benghazi | 벵가지 | terrace | market |
+| benguela | 벵겔라 | organic | market |
+| bergen | 베르겐 | organic | quay |
+| bissau | 비사우 | organic | market |
+| bone | 본 | terrace | market |
+| bordeaux | 보르도 | organic | fountain |
+| boston | 보스턴 | grid | parade |
+| bridgetown | 브리지타운 | grid | parade |
+| brunei | 브루나이 | canal | market |
+| buenos_aires | 부에노스아이레스 | grid | parade |
+| busan | 부산 | terrace | market |
+| cadiz | 카디스 | grid | fountain |
+| cagliari | 카글리아리 | terrace | fountain |
+| calabar | 칼라바르 | organic | market |
+| calcutta | 캘커타 | grid | market |
+| calicut | 캘리컷 | organic | market |
+| callao | 카야오 | grid | parade |
+| campeche | 캄페체 | grid | parade |
+| candia | 칸디아 | terrace | fountain |
+| canton | 광저우 | grid | quay |
+| cape_town | 케이프타운 | grid | fountain |
+| cartagena | 카르타헤나 | terrace | fountain |
+| cartagena_indias | 카르타헤나 데 인디아스 | grid | parade |
+| casablanca | 카사블랑카 | organic | market |
+| charleston | 찰스턴 | grid | parade |
+| cochin | 코친 | canal | market |
+| colombo | 콜롬보 | terrace | market |
+| copenhagen | 코펜하겐 | canal | quay |
+| corfu | 코르푸 | terrace | fountain |
+| dakar | 다카르 | organic | market |
+| damietta | 다미에타 | canal | temple_court |
+| darwin | 다윈 | organic | quay |
+| diu | 디우 | organic | market |
+| dublin | 더블린 | organic | market |
+| edinburgh | 에든버러 | terrace | market |
+| edo | 에도 | terrace | quay |
+| elmina | 엘미나 | organic | market |
+| famagusta | 파마구스타 | grid | fountain |
+| freetown | 프리타운 | organic | market |
+| funchal | 푼샬 | terrace | fountain |
+| gdansk | 그단스크 | grid | market |
+| genoa | 제노바 | terrace | fountain |
+| gibraltar | 지브롤터 | terrace | fountain |
+| glasgow | 글래스고 | grid | market |
+| goa | 고아 | organic | market |
+| gothenburg | 예테보리 | canal | quay |
+| guam | 괌 | organic | quay |
+| guayaquil | 과야킬 | canal | parade |
+| hakodate | 하코다테 | organic | quay |
+| halifax | 핼리팩스 | grid | parade |
+| hamburg | 함부르크 | canal | market |
+| havana | 아바나 | grid | parade |
+| helsinki | 헬싱키 | grid | quay |
+| hobart | 호바트 | organic | quay |
+| hoi_an | 호이안 | canal | market |
+| honolulu | 호놀룰루 | organic | quay |
+| hull | 헐 | grid | market |
+| incheon | 인천 | organic | market |
+| istanbul | 이스탄불 | terrace | temple_court |
+| jeddah | 제다 | grid | market |
+| kilwa | 킬와 | organic | quay |
+| kingston | 킹스턴 | grid | parade |
+| koenigsberg | 쾨니히스베르크 | grid | market |
+| la_guaira | 라과이라 | terrace | parade |
+| la_rochelle | 라로셸 | terrace | fountain |
+| lagos | 라고스 | organic | market |
+| las_palmas | 라스팔마스 | terrace | fountain |
+| lisbon | 리스본 | terrace | fountain |
+| livorno | 리보르노 | grid | fountain |
+| london | 런던 | organic | market |
+| luanda | 루안다 | organic | market |
+| lubeck | 뤼베크 | grid | market |
+| macau | 마카오 | canal | quay |
+| madras | 마드라스 | grid | market |
+| makassar | 마카사르 | organic | market |
+| malacca | 말라카 | canal | market |
+| malaga | 말라가 | terrace | fountain |
+| manila | 마닐라 | grid | parade |
+| marseille | 마르세유 | organic | fountain |
+| messina | 메시나 | terrace | fountain |
+| mocha | 모카 | organic | quay |
+| mogadishu | 모가디슈 | grid | quay |
+| mombasa | 몸바사 | organic | quay |
+| montevideo | 몬테비데오 | grid | parade |
+| mozambique | 모잠비크 | organic | quay |
+| muscat | 무스카트 | organic | quay |
+| nagasaki | 나가사키 | terrace | quay |
+| naples | 나폴리 | terrace | fountain |
+| nassau | 나소 | grid | parade |
+| new_orleans | 뉴올리언스 | grid | parade |
+| new_york | 뉴욕 | grid | parade |
+| ningbo | 닝보 | grid | quay |
+| oran | 오랑 | organic | market |
+| osaka | 오사카 | terrace | quay |
+| oslo | 오슬로 | organic | quay |
+| ouidah | 위다 | organic | market |
+| palermo | 팔레르모 | terrace | fountain |
+| palma | 팔마 | terrace | fountain |
+| panama | 파나마 | grid | parade |
+| paramaribo | 파라마리보 | grid | parade |
+| perth | 퍼스 | organic | quay |
+| philadelphia | 필라델피아 | terrace | parade |
+| plymouth | 플리머스 | organic | market |
+| ponta_delgada | 퐁타델가다 | terrace | fountain |
+| port_louis | 포트루이 | organic | quay |
+| port_moresby | 포트모르즈비 | organic | quay |
+| port_of_spain | 포트오브스페인 | grid | parade |
+| porto | 포르투 | terrace | fountain |
+| portobelo | 포르토벨로 | grid | parade |
+| praia | 프라이아 | organic | market |
+| quebec | 퀘벡 | terrace | parade |
+| ragusa | 라구사 | terrace | fountain |
+| rangoon | 양곤 | organic | market |
+| recife | 헤시피 | grid | parade |
+| rhodes | 로도스 | terrace | fountain |
+| riga | 리가 | grid | market |
+| rio | 리우데자네이루 | grid | parade |
+| rotterdam | 로테르담 | canal | quay |
+| rouen | 루앙 | organic | fountain |
+| safi | 사피 | organic | market |
+| saint_louis | 생루이 | organic | market |
+| salvador | 살바도르 | grid | parade |
+| san_francisco | 샌프란시스코 | terrace | parade |
+| san_juan | 산후안 | grid | parade |
+| santo_domingo | 산토도밍고 | grid | parade |
+| sao_tome | 상투메 | organic | market |
+| seville | 세비야 | organic | fountain |
+| shanghai | 상하이 | grid | quay |
+| singapore | 싱가포르 | organic | market |
+| sitka | 싯카 | organic | quay |
+| smyrna | 이즈미르 | terrace | temple_court |
+| split | 스플리트 | terrace | fountain |
+| st_helena | 세인트헬레나 | organic | market |
+| st_johns | 세인트존스 | terrace | parade |
+| st_petersburg | 상트페테르부르크 | terrace | parade |
+| stockholm | 스톡홀름 | organic | quay |
+| surat | 수라트 | organic | market |
+| suva | 수바 | organic | quay |
+| sydney | 시드니 | organic | quay |
+| syracuse | 시라쿠사 | terrace | fountain |
+| tahiti | 파페에테 | organic | quay |
+| tainan | 타이난 | grid | quay |
+| tallinn | 탈린 | grid | market |
+| tangier | 탕헤르 | organic | market |
+| ternate | 테르나테 | organic | market |
+| thessaloniki | 테살로니키 | terrace | temple_court |
+| tianjin | 톈진 | grid | quay |
+| toulon | 툴롱 | terrace | fountain |
+| trieste | 트리에스테 | terrace | fountain |
+| tripoli | 트리폴리 | terrace | temple_court |
+| tunis | 튀니스 | terrace | temple_court |
+| valencia | 발렌시아 | terrace | fountain |
+| valletta | 발레타 | grid | fountain |
+| valparaiso | 발파라이소 | grid | parade |
+| vancouver | 밴쿠버 | organic | quay |
+| venice | 베네치아 | canal | fountain |
+| veracruz | 베라크루스 | grid | parade |
+| visby | 비스뷔 | terrace | parade |
+| zanzibar | 잔지바르 | organic | quay |

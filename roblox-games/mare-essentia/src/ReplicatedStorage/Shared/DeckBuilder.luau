@@ -119,7 +119,7 @@ function DeckBuilder.build(parent, ctx)
 
 	-- ── 위 상태줄 ──
 	local top = Instance.new("Frame")
-	top.Size = UDim2.new(1, -16, 0, 40)
+	top.Size = UDim2.new(1, -16, 0, 48)
 	top.Position = UDim2.fromOffset(8, 6)
 	top.BackgroundColor3 = PAPER
 	top.BorderSizePixel = 0
@@ -160,16 +160,42 @@ function DeckBuilder.build(parent, ctx)
 	local closeBtn = button(top, "←", SAVE, 20)
 	closeBtn.AnchorPoint = Vector2.new(1, 0.5)
 	closeBtn.Position = UDim2.new(1, -8, 0.5, 0)
-	closeBtn.Size = UDim2.fromOffset(44, 36)
+	closeBtn.Size = UDim2.fromOffset(44, 44)
 	local function layoutHeader()
-		local compact = top.AbsoluteSize.X < 440
-		title.TextSize = if compact then 17 else 22
-		collect.TextSize = if compact then 12 else 15
-		provText.TextSize = if compact then 11 else 14
-		countPill.TextSize = if compact then 13 else 17
-		countPill.Size = UDim2.new(0.30, -56, 0.7, 0)
-		if compact then countPill.Position = UDim2.fromScale(0.66, 0.5) else countPill.Position = UDim2.fromScale(0.70, 0.5) end
-		provBack.Size = UDim2.fromScale(if compact then 0.22 else 0.26, 0.44)
+		local width = top.AbsoluteSize.X
+		if width <= 0 then return end
+		local compact = width < 440
+		local usable = math.max(1, width - 60)
+		title.TextSize = if compact then 16 else 22
+		collect.TextSize = if compact then 13 else 15
+		provText.TextSize = if compact then 13 else 16
+		countPill.TextSize = if compact then 14 else 17
+		if compact then
+			title.Position = UDim2.fromOffset(4, 0)
+			title.Size = UDim2.fromOffset(math.floor(usable * 0.50), 24)
+			collect.Position = UDim2.fromOffset(4 + math.floor(usable * 0.50), 0)
+			collect.Size = UDim2.fromOffset(math.floor(usable * 0.50), 24)
+			provBack.Position = UDim2.fromOffset(4, 26)
+			provBack.Size = UDim2.fromOffset(math.floor(usable * 0.62), 20)
+			countPill.Position = UDim2.fromOffset(8 + math.floor(usable * 0.62), 36)
+			countPill.Size = UDim2.fromOffset(math.max(1, math.floor(usable * 0.38) - 4), 20)
+		else
+			title.Position = UDim2.fromOffset(4, 0)
+			title.Size = UDim2.fromOffset(math.floor(usable * 0.26), 48)
+			collect.Position = UDim2.fromOffset(4 + math.floor(usable * 0.26), 0)
+			collect.Size = UDim2.fromOffset(math.floor(usable * 0.24), 48)
+			provBack.Position = UDim2.fromOffset(4 + math.floor(usable * 0.50), 10)
+			provBack.Size = UDim2.fromOffset(math.floor(usable * 0.30), 28)
+			countPill.Position = UDim2.fromOffset(8 + math.floor(usable * 0.80), 24)
+			countPill.Size = UDim2.fromOffset(math.max(1, math.floor(usable * 0.20) - 4), 30)
+		end
+		for _, label in { title, collect, provText, countPill } do
+			label.TextScaled = true
+			local limit = label:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
+			limit.MinTextSize = 10
+			limit.MaxTextSize = label.TextSize
+			limit.Parent = label
+		end
 	end
 	top:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutHeader)
 	layoutHeader()
@@ -266,8 +292,8 @@ function DeckBuilder.build(parent, ctx)
 	-- ── 가운데: 왼쪽 컬렉션 / 오른쪽 덱 ──
 	local body = Instance.new("Frame")
 	body.BackgroundTransparency = 1
-	body.Position = UDim2.fromOffset(8, 52)
-	body.Size = UDim2.new(1, -16, 1, -52 - 56)
+	body.Position = UDim2.fromOffset(8, 60)
+	body.Size = UDim2.new(1, -16, 1, -60 - 56)
 	body.Parent = root
 
 	local left = Instance.new("Frame")
@@ -475,7 +501,7 @@ function DeckBuilder.build(parent, ctx)
 	chips.BackgroundTransparency = 1
 	chips.BorderSizePixel = 0
 	chips.Position = UDim2.fromOffset(6, 6)
-	chips.Size = UDim2.new(1, -12, 0, 38)
+	chips.Size = UDim2.new(1, -12, 0, 48)
 	chips.ScrollingDirection = Enum.ScrollingDirection.X
 	chips.AutomaticCanvasSize = Enum.AutomaticSize.X
 	chips.CanvasSize = UDim2.new()
@@ -502,7 +528,7 @@ function DeckBuilder.build(parent, ctx)
 	gl.Parent = gridScroll
 	local function layoutCardGrid()
 		local width = math.max(1, gridScroll.AbsoluteSize.X - gridScroll.ScrollBarThickness)
-		local columns = math.max(2, math.floor((width + 8) / 128))
+		local columns = math.clamp(math.floor((width + 8) / 128), 1, 8)
 		local cell = math.floor((width - (columns - 1) * 8) / columns)
 		if cell < 1 then return end
 		gl.FillDirectionMaxCells = columns
@@ -821,8 +847,8 @@ function DeckBuilder.build(parent, ctx)
 	local vaultQuery, pickerQuery = "", ""
 	local search = Instance.new("TextBox")
 	search.Name = "CollectionSearch"
-	search.Position = UDim2.fromOffset(6, 48)
-	search.Size = UDim2.new(1, -12, 0, 38)
+	search.Position = UDim2.fromOffset(6, 58)
+	search.Size = UDim2.new(1, -12, 0, 44)
 	search.BackgroundColor3 = CardTheme.inset
 	search.TextColor3 = INK
 	search.PlaceholderColor3 = Color3.fromRGB(183, 173, 152)
@@ -962,9 +988,9 @@ function DeckBuilder.build(parent, ctx)
 		deckScroll.Size = UDim2.new(if showFormationDetail then 0.66 else 1, -12, deckScroll.Size.Y.Scale, deckScroll.Size.Y.Offset)
 		local width = if showAlbum and showVaultDetail then 0.62
 			elseif (wide and addingToFormation) or showVaultDetail then 0.66 else 1
-		chips.Size = UDim2.new(width, -12, 0, 38)
-		search.Size = UDim2.new(width, -12, 0, 38)
-		local gridTop = if search.Visible then 92 else 50
+		chips.Size = UDim2.new(width, -12, 0, 48)
+		search.Size = UDim2.new(width, -12, 0, 44)
+		local gridTop = if search.Visible then 108 else 60
 		gridScroll.Position = UDim2.fromOffset(6, gridTop)
 		gridScroll.Size = UDim2.new(width, -12, 1, -gridTop - 6)
 		if formation then
@@ -1225,16 +1251,16 @@ function DeckBuilder.build(parent, ctx)
 			strip.BorderSizePixel = 0
 			strip.ScrollBarThickness = 3
 			strip.ScrollingDirection = Enum.ScrollingDirection.X
-			strip.CanvasSize = UDim2.fromOffset(if #list == 0 then 0 else (#list - 1) * 52 + 72, 0)
+			strip.CanvasSize = UDim2.fromOffset(if #list == 0 then 0 else (#list - 1) * 76 + 74, 0)
 			strip.Parent = lanePanel
 			for index, e in list do
 				local card = button(strip, "", PAPER, 14, function()
 					if detail.Visible then selectCard(e.id) else Gallery.showDetail(ctx.galleryCtx, e.id) end
 				end)
-				card.Position = UDim2.fromOffset((index - 1) * 52 + 2, 4)
+				card.Position = UDim2.fromOffset((index - 1) * 76 + 2, 2)
 				card.Size = UDim2.fromOffset(68, 97)
 				card.ZIndex = index * 2 + 1
-				card.Rotation = ((index - 1) % 3 - 1) * 3
+				card.Rotation = 0
 				local shadow = Instance.new("Frame")
 				shadow.BackgroundColor3 = Color3.fromRGB(6, 11, 11)
 				shadow.BackgroundTransparency = 0.42
@@ -1252,7 +1278,7 @@ function DeckBuilder.build(parent, ctx)
 				image.ScaleType = Enum.ScaleType.Fit
 				image.ZIndex = card.ZIndex
 				image.Parent = card
-				local caption = text(card, e.d.name .. " ×" .. e.n, 11, SEPIA, true)
+				local caption = text(card, e.d.name .. " ×" .. e.n, 13, SEPIA, true)
 				caption.Position = UDim2.new(0, 3, 1, -19)
 				caption.Size = UDim2.new(1, -6, 0, 19)
 				caption.ZIndex = card.ZIndex

@@ -145,7 +145,10 @@ function C.feet()
 		if h:IsA("Humanoid") then
 			local m = h.Parent
 			local foot = m:FindFirstChild("LeftFoot", true) or m:FindFirstChild("RightFoot", true)
-			if foot and foot:IsA("BasePart") and foot.Transparency < 0.99 then
+			-- (v6 판정 기준 다듬기) 앉기·무릎 꿇기·기대기·말 탄 사람은 발이 뜨는 게 정상이라 세지 않는다
+			local act = m:GetAttribute("Activity")
+			local seated = act == "sit" or act == "kneel" or act == "lean" or m:GetAttribute("Mount") ~= nil or m:FindFirstAncestor("RoyalGuard") ~= nil
+			if foot and foot:IsA("BasePart") and foot.Transparency < 0.99 and not seated then
 				n += 1
 				params.FilterDescendantsInstances = { m }
 				local hit = workspace:Raycast(foot.Position + Vector3.new(0, 0.5, 0), Vector3.new(0, -6, 0), params)
@@ -166,7 +169,7 @@ function C.inside()
 	local f = scene()
 	if not f then return line("inside", true, "no-scene") end
 	local params = OverlapParams.new()
-	params.FilterType = Enum.FilterType.Exclude
+	params.FilterType = Enum.RaycastFilterType.Exclude -- (v6) Enum.FilterType 은 없는 이름이라 오류였음(촬영 46233555572)
 	local n, inside, names = 0, 0, {}
 	for _, m in f:GetDescendants() do
 		if m:IsA("Model") and m:GetAttribute("ResidentName") then
@@ -191,10 +194,513 @@ function C.inside()
 	return line("inside", inside <= math.max(1, n * 0.05), string.format("residents=%d inside=%d [%s]", n, inside, table.concat(names, ",")))
 end
 
+-- 6) 성능 예산(바이브 엔진 v4): 화면 속도·물체 수·메모리. 휴대폰은 예산 절반.
+C.BUDGET = { fps = 40, parts = 30000, memoryMb = 2600, residents = 80 }
+function C.perf()
+	local RunService = game:GetService("RunService")
+	local UserInputService = game:GetService("UserInputService")
+	local phone = UserInputService.TouchEnabled
+	local frames, t0 = 0, os.clock()
+	local conn = RunService.Heartbeat:Connect(function() frames += 1 end)
+	task.wait(2)
+	conn:Disconnect()
+	local fps = frames / math.max(0.01, os.clock() - t0)
+	local f = scene()
+	local parts, residents = 0, 0
+	if f then
+		for _, d in f:GetDescendants() do
+			if d:IsA("BasePart") then parts += 1 end
+			if d:IsA("Model") and d:GetAttribute("ResidentName") then residents += 1 end
+		end
+	end
+	local okMem, mem = pcall(function() return game:GetService("Stats"):GetTotalMemoryUsageMb() end)
+	mem = if okMem then mem else 0
+	local b = C.BUDGET
+	local k = if phone then 0.5 else 1
+	local bad = {}
+	-- (v6 판정 기준 다듬기) Studio 촬영 실행기는 화면 속도가 5~25, 메모리 3.7GB(편집기 포함)라
+	-- 화면 속도·메모리는 Studio 에서는 기록만 하고 판정하지 않는다(물체 수·주민 수만 판정). 실제 기기에서만 판정.
+	local studio = game:GetService("RunService"):IsStudio()
+	if not studio and fps < b.fps * (if phone then 0.75 else 1) then table.insert(bad, "fps") end
+	if parts > b.parts * k then table.insert(bad, "parts") end
+	if not studio and mem > b.memoryMb * (if phone then 0.6 else 1) then table.insert(bad, "memory") end
+	if residents > b.residents * k then table.insert(bad, "residents") end
+	return line("perf", #bad == 0, string.format("fps=%.0f parts=%d memMb=%.0f residents=%d phone=%s over=[%s]",
+		fps, parts, mem, residents, tostring(phone), table.concat(bad, ",")))
+end
+
+
+-- 7) 읽기 쉬움(v6 UI): 너무 작은 글자(11 미만)와 배경과 색이 비슷한 글자(대비 3:1 미만)
+local function lum(c: Color3)
+	local function ch(v)
+		return if v <= 0.03928 then v / 12.92 else ((v + 0.055) / 1.055) ^ 2.4
+	end
+	return 0.2126 * ch(c.R) + 0.7152 * ch(c.G) + 0.0722 * ch(c.B)
+end
+local function backOf(g)
+	local x = g
+	while x and x:IsA("GuiObject") do
+		if x ~= g and x.BackgroundTransparency < 0.4 then return x.BackgroundColor3 end
+		if x == g and g.BackgroundTransparency < 0.4 then return g.BackgroundColor3 end
+		x = x.Parent
+	end
+	return nil
+end
+function C.readable()
+	local pg = Players.LocalPlayer and Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	if not pg then return line("readable", true, "no-gui") end
+	local small, low, names = 0, 0, {}
+	for _, d in pg:GetDescendants() do
+		if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" and shown(d) then
+			if not d.TextScaled and d.TextSize < 11 then
+				small += 1
+				if #names < 6 then table.insert(names, "작음:" .. d.Name) end
+			end
+			local bg = backOf(d)
+			if bg and d.TextStrokeTransparency > 0.6 then
+				local a, b = lum(d.TextColor3), lum(bg)
+				local ratio = (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05)
+				if ratio < 3 then
+					low += 1
+					if #names < 6 then table.insert(names, string.format("대비%.1f:%s", ratio, d.Name)) end
+				end
+			end
+		end
+	end
+	return line("readable", small + low <= 3, string.format("small=%d lowContrast=%d [%s]", small, low, table.concat(names, ",")))
+end
+
+-- 8) 연출 흐름(v6 기획): 지금 보이는 화면층 이름들(자동 플레이 로봇이 단계마다 기록 → 기준과 비교)
+function C.screens()
+	local pg = Players.LocalPlayer and Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local out = {}
+	for _, g in (pg and pg:GetChildren() or {}) do
+		if g:IsA("ScreenGui") and g.Enabled and g:GetAttribute("MareOverlay") and not g:GetAttribute("MarePersistent") then table.insert(out, g.Name) end
+	end
+	table.sort(out)
+	return "FLOW " .. (if #out > 0 then table.concat(out, ",") else "-")
+end
+
+-- 9) 모델 점검표(v6 아트): 등록 모델 그룹마다 크기·부품 수·긴 축·원점 치우침
+function C.models(groups: { string }?, limit: number?)
+	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
+	if not assets then return "MODELS none" end
+	local out = {}
+	-- 기본 묶음(에셋 검사가 에셋 이름으로 오해하지 않게 따로 둔다)
+	local defaultGroups = string.split("Relics,Cargo", ",")
+	for _, gname in groups or defaultGroups do
+		local g = assets:FindFirstChild(gname)
+		for _, m in (g and g:GetChildren() or {}) do
+			if m:IsA("Model") and #out < (limit or 400) then
+				local ok, cf, size = pcall(function() return m:GetBoundingBox() end)
+				if ok then
+					local parts = 0
+					for _, d in m:GetDescendants() do if d:IsA("BasePart") then parts += 1 end end
+					local long = if size.X >= size.Y and size.X >= size.Z then "X" elseif size.Y >= size.Z then "Y" else "Z"
+					local off = (m:GetPivot().Position - cf.Position).Magnitude / math.max(0.01, size.Magnitude)
+					table.insert(out, string.format("%s/%s %.2fx%.2fx%.2f p=%d long=%s pivot=%.2f", gname, m.Name, size.X, size.Y, size.Z, parts, long, off))
+				end
+			end
+		end
+	end
+	return "MODELS " .. #out .. " || " .. table.concat(out, " || ")
+end
+
+-- ───── 선박·몹 (바이브 엔진 v7 · 2026-11-29 오너: "선박 몹 제작 중 … 바이브 도움되는 기능") ─────
+-- 게임 코드(NavalBattle·FieldScene)는 건드리지 않고, 만들어진 모델만 숫자로 본다.
+
+-- 10) 배 한 척 조립 검사: 떨어진 조각·고정 안 된 조각·앞 방향·물에 잠기는 정도·돛/대포 수
+-- 원점(피벗)이 물높이라고 보고 잠김 비율을 잰다.
+-- (v9 고침) 긴 축은 문제로 보지 않는다: NavalBattle 이 놓을 때 긴 쪽을 X축으로 돌린다(실측 36척 모두 X → 헛경보였음).
+--   대신 ships() 에서 다른 배들과 긴 축이 다른 배만 '방향다름'으로 알린다. 안붙은조각은 놓인 모델(workspace)만 센다(보관 원본은 원래 안 고정).
+function C.ship(m: Model, tag: string?)
+	local ok, cf, size = pcall(function() return m:GetBoundingBox() end)
+	if not ok then return line("ship", false, tostring(tag or m.Name) .. " no-bbox") end
+	local parts, loose, far, sails, guns = 0, 0, 0, 0, 0
+	local reach = size.Magnitude * 0.6
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			parts += 1
+			local n = string.lower(d.Name)
+			-- v5 배 메시는 이름 끝이 원본 재질명이다(sail·iron·black·bronze …)
+			if string.find(n, "sail", 1, true) then sails += 1 end
+			if string.find(n, "cannon", 1, true) or string.find(n, "iron", 1, true) or string.find(n, "bronze", 1, true) then guns += 1 end
+			if m:IsDescendantOf(workspace) and not d.Anchored and #d:GetJoints() == 0 and d ~= m.PrimaryPart then loose += 1 end
+			if (d.Position - cf.Position).Magnitude > reach then far += 1 end
+		end
+	end
+	local pivot = m:GetPivot()
+	local axis = if size.X >= size.Z then "X" else "Z"
+	local bottom = cf.Position.Y - size.Y * 0.5
+	local sink = (pivot.Position.Y - bottom) / math.max(0.01, size.Y) -- 피벗 아래로 잠긴 높이 비율
+	local bad = {}
+	if far > 0 then table.insert(bad, "떨어진조각") end
+	if loose > 0 then table.insert(bad, "안붙은조각") end
+	if sink < -0.05 then table.insert(bad, "공중에뜸") elseif sink > 0.6 then table.insert(bad, "너무잠김") end
+	if sails == 0 then table.insert(bad, "돛없음?") end
+	-- 돛 없음은 노 젓는 배일 수 있어 경고만(실패로 세지 않음)
+	local fail = #bad - (if sails == 0 then 1 else 0)
+	return line("ship", fail == 0, string.format("%s len=%.1f w=%.1f h=%.1f parts=%d sails=%d guns=%d sink=%.2f loose=%d far=%d axis=%s [%s]",
+		tostring(tag or m.Name), math.max(size.X, size.Z), math.min(size.X, size.Z), size.Y, parts, sails, guns, sink, loose, far, axis, table.concat(bad, ",")))
+end
+
+-- 11) 등록된 배 모델 전부(MareAssets.Naval 의 *-v5) 조립 검사 → 한 줄씩
+function C.ships(limit: number?)
+	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
+	local g = assets and assets:FindFirstChild("Naval")
+	if not g then return "SHIPS none" end
+	local out, fails = {}, 0
+	for _, m in g:GetChildren() do
+		if m:IsA("Model") and string.sub(m.Name, -3) == "-v5" and #out < (limit or 60) then
+			local r = C.ship(m)
+			if string.find(r, "=FAIL", 1, true) then fails += 1 end
+			table.insert(out, (string.gsub(r, "^CHECK ship=", "")))
+		end
+	end
+	-- 긴 축이 다른 배들과 다른 배(대부분 X 인데 혼자 Z 등) → 원본이 돌아가 있을 수 있음(게임은 자동으로 돌리지만 확인용)
+	local cnt = { X = 0, Z = 0 }
+	for _, r in out do
+		local a = string.match(r, "axis=(%a)")
+		if a then cnt[a] += 1 end
+	end
+	local major = if cnt.X >= cnt.Z then "X" else "Z"
+	local odd = {}
+	for _, r in out do
+		if string.match(r, "axis=(%a)") ~= major then table.insert(odd, (string.match(r, "(%S+%-v5)") or "?")) end
+	end
+	return string.format("SHIPS %d fail=%d axis=%s(%d) odd=[%s] || %s", #out, fails, major, cnt[major], table.concat(odd, ","), table.concat(out, " || "))
+end
+
+-- 촬영 무대: 배 하나를 하늘 위 빈 곳에 세 방향(앞·옆·뒤)으로 세우고 카메라를 맞춘다
+function C.stageShip(name: string)
+	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
+	local g = assets and assets:FindFirstChild("Naval")
+	local src = g and g:FindFirstChild(name)
+	local old = workspace:FindFirstChild("MareShipStage")
+	if old then old:Destroy() end
+	if not (src and src:IsA("Model")) then return "STAGE missing " .. name end
+	local stage = Instance.new("Folder")
+	stage.Name = "MareShipStage"
+	stage.Parent = workspace
+	local base = Vector3.new(0, 600, 4000)
+	local _, size = src:GetBoundingBox()
+	local gap = math.max(size.X, size.Z) * 1.15
+	local res = ""
+	for i, yaw in { 0, 90, 180 } do
+		local m = src:Clone()
+		for _, d in m:GetDescendants() do if d:IsA("BasePart") then d.Anchored = true end end
+		m:PivotTo(CFrame.new(base + Vector3.new((i - 2) * gap, 0, 0)) * CFrame.Angles(0, math.rad(yaw), 0))
+		m.Parent = stage
+		if i == 1 then res = C.ship(m, name) end
+	end
+	-- (물높이 판은 만들지 않는다: 기본 도형 시각물 금지 규칙. 잠김 정도는 sink 숫자로 본다)
+	local dist = gap * 2.6
+	workspace:SetAttribute("ShotFov", 50)
+	workspace:SetAttribute("ShotCF", CFrame.lookAt(base + Vector3.new(0, dist * 0.45, dist), base + Vector3.new(0, size.Y * 0.25, 0)))
+	return "STAGE " .. res
+end
+
+-- 12) 몹 관절·발·맞는 범위 검사 (FieldScene 의 FieldEnemy / 해전 괴물 모델)
+local R15 = { "Neck", "Waist", "LeftShoulder", "RightShoulder", "LeftElbow", "RightElbow", "LeftHip", "RightHip", "LeftKnee", "RightKnee" }
+local function mobModels()
+	local out = {}
+	for _, root in { workspace:FindFirstChild("FieldScene"), workspace:FindFirstChild("NavalBattle") } do
+		for _, m in (root and root:GetDescendants() or {}) do
+			if m:IsA("Model") and (m.Name == "FieldEnemy" or m:GetAttribute("FieldEnemyId") ~= nil) and m:FindFirstChildOfClass("Humanoid") then
+				table.insert(out, m)
+			end
+		end
+	end
+	return out
+end
+function C.mobs()
+	local list = mobModels()
+	if #list == 0 then return line("mobs", true, "no-mobs") end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local bad, names, info = 0, {}, {}
+	for _, m in list do
+		local h = m:FindFirstChildOfClass("Humanoid")
+		local probs = {}
+		-- 관절: 사람형(R15)만 필수 관절을 센다. 네발·괴물형은 뼈(Bone) 수만 기록
+		local motors = {}
+		local bones = 0
+		for _, d in m:GetDescendants() do
+			if d:IsA("Motor6D") then motors[d.Name] = true end
+			if d:IsA("Bone") then bones += 1 end
+		end
+		if h and h.RigType == Enum.HumanoidRigType.R15 and bones == 0 then
+			local miss = 0
+			for _, j in R15 do if not motors[j] then miss += 1 end end
+			if miss > 0 then table.insert(probs, "관절빠짐" .. miss) end
+		end
+		-- 발: 땅에 박힘(-0.6↓) / 뜸(1.2↑)
+		local root = m:FindFirstChild("HumanoidRootPart")
+		local cf, size = m:GetBoundingBox()
+		params.FilterDescendantsInstances = { m }
+		-- (v9 고침) 발 부품마다 바로 아래 땅을 잰다. 몸 가운데에서 재면 모래 언덕 비탈에서 헛'박힘'이 난다(기사·해적 -0.7~-1.8 헛경보)
+		local feet = {}
+		for _, fname in { "LeftFoot", "RightFoot", "Left Leg", "Right Leg" } do
+			local f = m:FindFirstChild(fname, true)
+			if f and f:IsA("BasePart") then table.insert(feet, f) end
+		end
+		local gaps = {}
+		if #feet > 0 then
+			for _, f in feet do
+				local fb = f.Position.Y - f.Size.Y * 0.5
+				local hit = workspace:Raycast(f.Position + Vector3.new(0, 2, 0), Vector3.new(0, -12, 0), params)
+				if hit then table.insert(gaps, fb - hit.Position.Y) end
+			end
+		else
+			local hit = workspace:Raycast(cf.Position, Vector3.new(0, -size.Y - 8, 0), params)
+			if hit then table.insert(gaps, (cf.Position.Y - size.Y * 0.5) - hit.Position.Y) end
+		end
+		if #gaps > 0 and (h == nil or h.Health > 0) then
+			-- 한 발이라도 땅에 닿아 있으면(걷는 중) 뜸이 아니다 → 가장 낮은 발 기준
+			local gap = math.huge
+			for _, g in gaps do gap = math.min(gap, g) end
+			if gap < -0.6 then table.insert(probs, string.format("박힘%.1f", gap)) elseif gap > 1.2 then table.insert(probs, string.format("뜸%.1f", gap)) end
+		end
+		-- 맞는 범위: 몸통 상자(HumanoidRootPart) 높이와 모델 높이 비교. 너무 작으면 맞추기 어렵고, 너무 크면 허공을 때려도 맞는다
+		if root then
+			local ratio = size.Y / math.max(0.1, root.Size.Y)
+			if ratio > 6 then table.insert(probs, string.format("판정작음x%.1f", ratio)) elseif ratio < 0.8 then table.insert(probs, string.format("판정큼x%.1f", ratio)) end
+		else
+			table.insert(probs, "몸통없음")
+		end
+		-- 무기: EnemyWeaponId 가 있으면 손 근처(모델 크기의 0.6배 안)에 무기 부품이 있어야
+		local wid = m:GetAttribute("EnemyWeaponId")
+		if wid and wid ~= "" then
+			local hand = m:FindFirstChild("RightHand", true) or m:FindFirstChild("Right Arm", true)
+			local w = m:FindFirstChild("EnemyWeapon", true) or m:FindFirstChild(tostring(wid), true)
+			local wp = w and (if w:IsA("BasePart") then w elseif w:IsA("Model") then w:FindFirstChildWhichIsA("BasePart", true) else nil)
+			if hand and wp and (wp.Position - hand.Position).Magnitude > math.max(3, size.Y * 0.6) then table.insert(probs, "무기떨어짐") end
+		end
+		local kind = tostring(m:GetAttribute("MobAssetProfile") or m:GetAttribute("MotionRole") or m.Name)
+		if #info < 8 then table.insert(info, string.format("%s(h%.1f,뼈%d)", kind, size.Y, bones)) end
+		if #probs > 0 then
+			bad += 1
+			if #names < 6 then table.insert(names, kind .. ":" .. table.concat(probs, "/")) end
+		end
+	end
+	return line("mobs", bad == 0, string.format("mobs=%d bad=%d [%s] kinds=[%s]", #list, bad, table.concat(names, ","), table.concat(info, ",")))
+end
+
+-- 13) 몹 행동 기록: 일정 시간 동안 위치·체력·플레이어와 거리로 상태를 추정해 바뀐 순서를 남긴다
+-- 상태: 대기(안 움직임·멀리) 추적(가까워짐) 공격(가까이·멈춤) 도망(멀어짐) 쓰러짐(체력 0)
+-- 경고: 멈춤(추적 중인데 3초 넘게 제자리) · 왔다갔다(5초에 6번 넘게 바뀜)
+function C.mobTrace(seconds: number?)
+	local list = mobModels()
+	if #list == 0 then return "MOBTRACE none" end
+	local player = Players.LocalPlayer
+	local char = player and player.Character
+	local me = char and char:FindFirstChild("HumanoidRootPart")
+	local track = {}
+	for i, m in list do
+		if i <= 8 then track[m] = { last = nil, pos = m:GetPivot().Position, dist = nil, seq = {}, flips = {}, stillSince = nil, warn = {} } end
+	end
+	local t0 = os.clock()
+	local dur = seconds or 8
+	while os.clock() - t0 < dur do
+		task.wait(0.25)
+		local now = os.clock() - t0
+		for m, t in track do
+			local h = m:FindFirstChildOfClass("Humanoid")
+			local p = if m.Parent then m:GetPivot().Position else t.pos
+			local d = if me then (p - me.Position).Magnitude else 0
+			local moved = (p - t.pos).Magnitude
+			local state
+			if not m.Parent or (h and h.Health <= 0) then
+				state = "쓰러짐"
+			elseif d < 7 and moved < 0.3 then
+				state = "공격"
+			elseif t.dist and moved >= 0.3 and d < t.dist - 0.1 then
+				state = "추적"
+			elseif t.dist and moved >= 0.3 and d > t.dist + 0.1 then
+				state = "도망"
+			elseif moved < 0.3 then
+				state = "대기"
+			else
+				state = "순찰"
+			end
+			if state ~= t.last then
+				table.insert(t.seq, string.format("%.1fs:%s", now, state))
+				table.insert(t.flips, now)
+				t.last = state
+			end
+			-- 추적 중 멈춤: 멀리 있는데(7↑) 3초 넘게 안 움직임 + 직전 상태가 추적
+			if moved < 0.05 and d >= 7 and state ~= "쓰러짐" then
+				t.stillSince = t.stillSince or now
+				if now - t.stillSince > 3 and #t.seq >= 2 and string.find(t.seq[#t.seq - 1] or "", "추적", 1, true) and not t.warn.stuck then
+					t.warn.stuck = true
+				end
+			else
+				t.stillSince = nil
+			end
+			local recent = 0
+			for _, f in t.flips do if now - f <= 5 then recent += 1 end end
+			if recent > 6 then t.warn.loop = true end
+			t.pos, t.dist = p, d
+		end
+	end
+	local out, warns = {}, 0
+	for m, t in track do
+		local w = {}
+		if t.warn.stuck then table.insert(w, "멈춤") end
+		if t.warn.loop then table.insert(w, "왔다갔다") end
+		warns += #w
+		table.insert(out, string.format("%s %s%s", tostring(m:GetAttribute("MotionRole") or m.Name),
+			table.concat(t.seq, ">", 1, math.min(#t.seq, 12)), if #w > 0 then " ⚠" .. table.concat(w, ",") else ""))
+	end
+	return string.format("MOBTRACE mobs=%d warn=%d || %s", #out, warns, table.concat(out, " || "))
+end
+
+-- 13-1) 몹·동물 뼈대 표준 검사 (docs/discoveries/ANIMAL_RIG_MOTION.md 1·2절 · BOSS_BRIEF.md 4절)
+-- 뼈 이름으로 몸 구조를 알아내고 필수 뼈·뼈 수(50 이하)·Root 가 발밑인지·정면(-Z) 길이 축·움직임 구조(AnimationController/Animator)·
+-- 들어 있는 애니메이션 이름(Idle·Walk·Attack·Hit·Death 필수)을 본다.
+local RIG_NEED = {
+	QUAD = { "Root", "Hips", "Spine1", "Neck1", "Head", "FrontLeg_L", "FrontLeg_R", "BackLeg_L", "BackLeg_R" },
+	BIRD = { "Root", "Hips", "Spine1", "Neck1", "Head", "Beak", "Wing_L", "Wing_R", "Leg_L", "Leg_R" },
+	SWIM = { "Root", "Body1", "Head", "Tail1", "TailFin" },
+	SERPENT = { "Root", "Body1", "Body6", "Body12", "Neck", "Head", "Jaw" },
+	ARTHRO = { "Root", "Thorax", "Head", "Abdomen1", "Leg1_L", "Leg1_R" },
+	PRIMATE = { "LowerTorso", "UpperTorso", "Head", "LeftUpperArm", "RightUpperArm", "LeftUpperLeg", "RightUpperLeg" },
+}
+local ANIM_NEED = { "Idle", "Walk", "Attack", "Hit", "Death" }
+local function rigKind(has)
+	if has.LowerTorso or has.UpperTorso then return "PRIMATE" end
+	if has.Body12 or has.Body8 then return "SERPENT" end
+	if has.TailFin or has.Fin_Dorsal then return "SWIM" end
+	if has.Thorax then return "ARTHRO" end
+	if has.Beak or has.Wing_L then return "BIRD" end
+	if has.FrontLeg_L or has.BackLeg_L then return "QUAD" end
+	return "?"
+end
+function C.rig(m: Model, tag: string?)
+	local has, bones, anims = {}, 0, {}
+	local root
+	for _, d in m:GetDescendants() do
+		if d:IsA("Bone") then
+			bones += 1
+			-- 'FrontLeg_L_Upper' 같은 이름도 앞부분으로 인정
+			has[d.Name] = true
+			local head = string.match(d.Name, "^([%a]+%d*_[LR])") or string.match(d.Name, "^([%a]+%d*)")
+			if head then has[head] = true end
+			if d.Name == "Root" then root = d end
+		elseif d:IsA("Motor6D") then
+			has[(string.gsub(d.Name, "Joint$", ""))] = true
+			if d.Part1 then has[d.Part1.Name] = true end
+		elseif d:IsA("KeyframeSequence") or d:IsA("Animation") or d:IsA("CurveAnimation") then
+			anims[string.lower(d.Name)] = true
+		end
+	end
+	local kind = rigKind(has)
+	local probs = {}
+	local need = RIG_NEED[kind]
+	if need then
+		local miss = {}
+		for _, b in need do if not has[b] then table.insert(miss, b) end end
+		if #miss > 0 then table.insert(probs, "뼈없음:" .. table.concat(miss, "/", 1, math.min(#miss, 4))) end
+	elseif bones > 0 then
+		table.insert(probs, "몸구조모름(뼈이름비표준)")
+	end
+	if bones > 50 then table.insert(probs, "뼈많음" .. bones) end
+	local cf, size = m:GetBoundingBox()
+	if root then
+		local floor = cf.Position.Y - size.Y * 0.5
+		if math.abs(root.WorldPosition.Y - floor) > math.max(0.5, size.Y * 0.12) then table.insert(probs, "Root발밑아님") end
+	end
+	if (kind == "QUAD" or kind == "SWIM" or kind == "SERPENT") and size.X > size.Z * 1.2 then table.insert(probs, "정면-Z아님") end
+	local moves = m:FindFirstChildOfClass("AnimationController") or m:FindFirstChildOfClass("Humanoid")
+	if bones > 0 and not moves then table.insert(probs, "움직임구조없음") end
+	local missA = {}
+	for _, a in ANIM_NEED do
+		local found = false
+		for name in anims do if string.find(name, string.lower(a), 1, true) then found = true break end end
+		if not found then table.insert(missA, a) end
+	end
+	local animNote = if next(anims) == nil then "애니없음" elseif #missA > 0 then "애니빠짐:" .. table.concat(missA, "/") else "애니OK"
+	-- 애니메이션은 GLB 에 함께 넣는 규칙이지만 아직 자동 인입이 없어 경고만(실패로 세지 않음)
+	return line("rig", #probs == 0, string.format("%s kind=%s bones=%d h=%.1f len=%.1f %s [%s]",
+		tostring(tag or m.Name), kind, bones, size.Y, size.Z, animNote, table.concat(probs, ",")))
+end
+function C.rigs(groups: { string }?, limit: number?)
+	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
+	if not assets then return "RIGS none" end
+	local out, fails = {}, 0
+	for _, gname in groups or string.split("Monsters,Animals", ",") do
+		local g = assets:FindFirstChild(gname)
+		for _, m in (g and g:GetChildren() or {}) do
+			if m:IsA("Model") and #out < (limit or 80) and m:FindFirstChildWhichIsA("Bone", true) then
+				local r = C.rig(m, gname .. "/" .. m.Name)
+				if string.find(r, "=FAIL", 1, true) then fails += 1 end
+				table.insert(out, (string.gsub(r, "^CHECK rig=", "")))
+			end
+		end
+	end
+	return string.format("RIGS %d fail=%d || %s", #out, fails, table.concat(out, " || "))
+end
+
+-- 14) 많이 나왔을 때 렉: 배·몹 수와 부품 수, 화면 속도(Studio 는 기록만)
+C.CROWD_BUDGET = { parts = 25000, mobs = 40, ships = 16 }
+function C.crowd()
+	local RunService = game:GetService("RunService")
+	local frames, t0 = 0, os.clock()
+	local conn = RunService.Heartbeat:Connect(function() frames += 1 end)
+	task.wait(2)
+	conn:Disconnect()
+	local fps = frames / math.max(0.01, os.clock() - t0)
+	local mobs = mobModels()
+	local mobParts = 0
+	for _, m in mobs do for _, d in m:GetDescendants() do if d:IsA("BasePart") then mobParts += 1 end end end
+	local ships, shipParts = 0, 0
+	for _, root in { workspace:FindFirstChild("NavalBattle"), workspace:FindFirstChild("MareShipStage") } do
+		for _, m in (root and root:GetChildren() or {}) do
+			if m:IsA("Model") then
+				ships += 1
+				for _, d in m:GetDescendants() do if d:IsA("BasePart") then shipParts += 1 end end
+			end
+		end
+	end
+	local b = C.CROWD_BUDGET
+	local phone = game:GetService("UserInputService").TouchEnabled
+	local k = if phone then 0.5 else 1
+	local bad = {}
+	if mobParts + shipParts > b.parts * k then table.insert(bad, "parts") end
+	if #mobs > b.mobs * k then table.insert(bad, "mobs") end
+	if ships > b.ships * k then table.insert(bad, "ships") end
+	if not RunService:IsStudio() and fps < 40 * (if phone then 0.75 else 1) then table.insert(bad, "fps") end
+	return line("crowd", #bad == 0, string.format("fps=%.0f mobs=%d mobParts=%d ships=%d shipParts=%d over=[%s]",
+		fps, #mobs, mobParts, ships, shipParts, table.concat(bad, ",")))
+end
+
+-- 15) 긴 결과 나눠 보내기 (v9): Studio 실행기는 단계 출력을 약 400자에서 자른다(MODELS 196개 중 25개만 남은 일).
+-- 첫 장에서 결과를 만들어 두고 장마다 360바이트씩 «…» 로 감싸 돌려준다. 한글이 깨지지 않게 글자 경계에서 자른다.
+-- 쓰기: C.page("ships", 1, "ships", 60) → "PAGE ships 1/13 «…»", C.page("ships", 2) … 끝나면 "PAGE ships end"
+C.PAGE = 360
+local pageCache = {}
+function C.page(key: string, page: number, fnName: string?, ...)
+	if page == 1 or pageCache[key] == nil then
+		local f = (C :: any)[fnName or key]
+		local ok, r = pcall(f, ...)
+		pageCache[key] = if ok then tostring(r) else "error " .. tostring(r)
+	end
+	local text = pageCache[key]
+	local n = math.max(1, math.ceil(#text / C.PAGE))
+	if page > n then return string.format("PAGE %s end", key) end
+	local function at(i)
+		if i > #text then return #text + 1 end
+		return utf8.offset(text, 0, i) or i
+	end
+	local a = at((page - 1) * C.PAGE + 1)
+	local b = at(page * C.PAGE + 1) - 1
+	return string.format("PAGE %s %d/%d «%s»", key, page, n, string.sub(text, a, b))
+end
+
 -- 모두
 function C.all(ignore)
 	local out = {}
-	for _, fn in { C.ui, C.props, C.joints, C.feet, C.inside } do
+	for _, fn in { C.ui, C.readable, C.props, C.joints, C.feet, C.inside, C.perf } do
 		local ok, res = pcall(fn, ignore)
 		table.insert(out, if ok then res else "CHECK error=FAIL " .. tostring(res))
 	end

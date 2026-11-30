@@ -29,12 +29,20 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'LIFE noscene' end f:SetAttribute('ResidentBubblesAll',true) task.wait(1.5) local out={} local n=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then n+=1 if n<=12 then table.insert(out,string.format('%s/%s/%s/%s/%s',tostring(d:GetAttribute('ResidentName')),tostring(d:GetAttribute('Job')),tostring(d:GetAttribute('ResidentTraits')),tostring(d:GetAttribute('DailyRoutine')),tostring(d:GetAttribute('Activity')))) end end end local b=0 for _,d in ipairs(f:GetDescendants()) do if d.Name=='ResidentBubble' and d.Enabled then b+=1 end end return 'LIFE n='..n..' bubbles='..b..' clock='..string.format('%.1f',game:GetService('Lighting').ClockTime)..' | '..table.concat(out,' ; ')"
+  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'LIFE noscene' end f:SetAttribute('ResidentBubblesAll',true) local out={} local n=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then n+=1 if n<=12 then table.insert(out,string.format('%s/%s/%s/%s/%s',tostring(d:GetAttribute('ResidentName')),tostring(d:GetAttribute('Job')),tostring(d:GetAttribute('ResidentTraits')),tostring(d:GetAttribute('DailyRoutine')),tostring(d:GetAttribute('Activity')))) end end end local b=0 for _,d in ipairs(f:GetDescendants()) do if d.Name=='ResidentBubble' and d.Enabled then b+=1 end end return 'LIFE n='..n..' bubbles='..b..' clock='..string.format('%.1f',game:GetService('Lighting').ClockTime)..' | '..table.concat(out,' ; ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) task.wait(1) return 'OVER'"
+  "code": "workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'OVER'"
+ },
+ {
+  "type": "wait",
+  "ms": 1000
  },
  {
   "type": "capture",
@@ -44,7 +52,11 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[1] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[1] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "capture",
@@ -54,7 +66,11 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "capture",
@@ -64,7 +80,11 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[3] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[3] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "capture",
@@ -74,7 +94,11 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[4] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[4] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "capture",
@@ -84,7 +108,11 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[5] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[5] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "capture",
@@ -103,12 +131,20 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'LIFE noscene' end f:SetAttribute('ResidentBubblesAll',true) task.wait(1.5) local out={} local n=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then n+=1 if n<=12 then table.insert(out,string.format('%s/%s/%s/%s/%s',tostring(d:GetAttribute('ResidentName')),tostring(d:GetAttribute('Job')),tostring(d:GetAttribute('ResidentTraits')),tostring(d:GetAttribute('DailyRoutine')),tostring(d:GetAttribute('Activity')))) end end end local b=0 for _,d in ipairs(f:GetDescendants()) do if d.Name=='ResidentBubble' and d.Enabled then b+=1 end end return 'LIFE n='..n..' bubbles='..b..' clock='..string.format('%.1f',game:GetService('Lighting').ClockTime)..' | '..table.concat(out,' ; ')"
+  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'LIFE noscene' end f:SetAttribute('ResidentBubblesAll',true) local out={} local n=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then n+=1 if n<=12 then table.insert(out,string.format('%s/%s/%s/%s/%s',tostring(d:GetAttribute('ResidentName')),tostring(d:GetAttribute('Job')),tostring(d:GetAttribute('ResidentTraits')),tostring(d:GetAttribute('DailyRoutine')),tostring(d:GetAttribute('Activity')))) end end end local b=0 for _,d in ipairs(f:GetDescendants()) do if d.Name=='ResidentBubble' and d.Enabled then b+=1 end end return 'LIFE n='..n..' bubbles='..b..' clock='..string.format('%.1f',game:GetService('Lighting').ClockTime)..' | '..table.concat(out,' ; ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) task.wait(1) return 'OVER'"
+  "code": "workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'OVER'"
+ },
+ {
+  "type": "wait",
+  "ms": 1000
  },
  {
   "type": "capture",
@@ -118,7 +154,11 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[1] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[1] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "capture",
@@ -128,7 +168,11 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "capture",
@@ -138,7 +182,11 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[3] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[3] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "capture",
@@ -162,12 +210,20 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'LIFE noscene' end f:SetAttribute('ResidentBubblesAll',true) task.wait(1.5) local out={} local n=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then n+=1 if n<=12 then table.insert(out,string.format('%s/%s/%s/%s/%s',tostring(d:GetAttribute('ResidentName')),tostring(d:GetAttribute('Job')),tostring(d:GetAttribute('ResidentTraits')),tostring(d:GetAttribute('DailyRoutine')),tostring(d:GetAttribute('Activity')))) end end end local b=0 for _,d in ipairs(f:GetDescendants()) do if d.Name=='ResidentBubble' and d.Enabled then b+=1 end end return 'LIFE n='..n..' bubbles='..b..' clock='..string.format('%.1f',game:GetService('Lighting').ClockTime)..' | '..table.concat(out,' ; ')"
+  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'LIFE noscene' end f:SetAttribute('ResidentBubblesAll',true) local out={} local n=0 for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then n+=1 if n<=12 then table.insert(out,string.format('%s/%s/%s/%s/%s',tostring(d:GetAttribute('ResidentName')),tostring(d:GetAttribute('Job')),tostring(d:GetAttribute('ResidentTraits')),tostring(d:GetAttribute('DailyRoutine')),tostring(d:GetAttribute('Activity')))) end end end local b=0 for _,d in ipairs(f:GetDescendants()) do if d.Name=='ResidentBubble' and d.Enabled then b+=1 end end return 'LIFE n='..n..' bubbles='..b..' clock='..string.format('%.1f',game:GetService('Lighting').ClockTime)..' | '..table.concat(out,' ; ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) task.wait(1) return 'OVER'"
+  "code": "workspace:SetAttribute('ShotFov',60) workspace:SetAttribute('ShotCF',CFrame.lookAt(Vector3.new(-60,150,60),Vector3.new(-40,0,0),Vector3.new(0,1,0))) return 'OVER'"
+ },
+ {
+  "type": "wait",
+  "ms": 1000
  },
  {
   "type": "capture",
@@ -177,7 +233,11 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[1] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[1] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "capture",
@@ -187,7 +247,11 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "capture",
@@ -197,7 +261,11 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d:GetAttribute('ResidentName') then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[3] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) task.wait(1.2) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..string.sub(tostring(m:GetAttribute('ResidentAgenda')),1,600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[3] if not m then return 'CLOSE none' end local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "capture",

@@ -2310,12 +2310,17 @@ function FieldScene.start(opts)
 		end
 		-- 실제 등록된 계절·수종 원본만 군락에 합류한다. 미등록 식생은 기존 수종을 보존한다.
 		do
+			-- [기후 우선] 건조 산지에 알프스 수목, 열대 습지에 온대 수목을 강제로 넣지 않는다.
 			local candidates = if winterScene then { "veg_birch_snow", "veg_alpine_conifer" }
-				elseif questTerrain == "highland" then { "veg_alpine_conifer", "veg_conifer_grove" }
-				elseif tropical then { "veg_coconut_palm_3", "veg_coconut_palm_4", "veg_palm_grove" }
-				elseif questTerrain == "lake" or questTerrain == "swamp" then { "veg_river_willow_1", "veg_river_willow_2" }
-				elseif region == "korea" or region == "japan" or region == "china" then { "veg_bamboo_tall", "veg_conifer_grove" }
 				elseif arid then { "veg_dry_canopy" }
+				elseif tropical then
+					(if questTerrain == "highland" then { "tree_large", "tree-high" }
+						else { "veg_coconut_palm_3", "veg_coconut_palm_4", "veg_palm_grove" })
+				elseif questTerrain == "lake" or questTerrain == "swamp" then { "veg_river_willow_1", "veg_river_willow_2" }
+				elseif region == "korea" or region == "japan" or region == "china" then
+					(if questTerrain == "highland" then { "tree-pinedefaulta", "veg_conifer_grove" }
+						else { "veg_bamboo_tall", "veg_conifer_grove" })
+				elseif questTerrain == "highland" then { "veg_alpine_conifer", "veg_conifer_grove" }
 				elseif season == "가을" then { "veg_birch_autumn", "veg_autumn_grove" }
 				elseif northern then { "veg_birch_green", "veg_northern_grove", "veg_conifer_grove" }
 				else { "veg_birch_green", "veg_forest_edge" }
@@ -3126,10 +3131,19 @@ function FieldScene.start(opts)
 			if type(siteId) == "string" and string.match(siteId, "^[a-z0-9_]+$") then
 				local asset = "field_" .. siteId
 				if AssetIds["Terrain/" .. asset] then
-					local entry = { "Terrain", asset, if visualMobile then 60 else 85, nil, nil, false }
-					entry.position = ORIGIN + Vector3.new(half * 0.65, 0, horizonZ)
-					entry.band, entry.horizon, entry.briefBackdrop = "far", true, true
-					stageFeature(entry)
+					-- [전용 원경 접지] 전장 크기에 비례한 X는 기존 원경 복셀 지반을 벗어날 수 있다.
+					-- 지반 중심의 제한된 좌표에서 실제 지면을 확인한 뒤 기존 지연 배치로 전달한다.
+					local x = math.min(half * 0.65, if visualMobile then 24 else 32)
+					local hit = workspace:Raycast(ORIGIN + Vector3.new(x, 100, horizonZ - 24),
+						Vector3.new(0, -140, 0), groundRay)
+					if hit then
+						local entry = { "Terrain", asset, if visualMobile then 60 else 85, nil, nil, false }
+						entry.position = hit.Position
+						entry.band, entry.horizon, entry.briefBackdrop = "far", true, true
+						stageFeature(entry)
+					else
+						folder:SetAttribute("FieldBriefBackdropGroundMissing", asset)
+					end
 				end
 			end
 		end
@@ -4639,13 +4653,21 @@ function FieldScene.start(opts)
 		-- [병종 실루엣] 기존 R15 리그·실제 손 장착 메시 재사용. 키/체형/바지색으로 원거리·투척·방패·돌격을 구분.
 		-- [초급 적 실루엣] 1단은 검병·궁수만 나오므로 검병도 기존 복식 원형에 맞춰 체형을 나눈다.
 		-- 기존 병종 편성·HP·공격·속도·드롭은 유지하고 승인된 R15 체형 네 가지만 재사용한다.
-		local bodyType = if isBoss or ac.kind == "shield" then "heavy" elseif throwAsset or ac.kind == "archer" then "slim"
+		local bodyType = if isBoss then
+			(if bossRole == "hunter" or bossRole == "bandit" then "slim"
+				elseif bossRole == "pirate" or bossRole == "warden" then "athletic"
+				elseif bossRole == "caravan" or bossRole == "looter" then "average" else "heavy")
+			elseif ac.kind == "shield" then "heavy" elseif throwAsset or ac.kind == "archer" then "slim"
 			elseif ac.kind == "charger" then "athletic"
 			elseif ac.kind == "grunt" and style[2] == "Barbarian" then "heavy"
 			elseif ac.kind == "grunt" and style[2] == "Knight" then "athletic"
 			elseif ac.kind == "grunt" and style[2] == "Rogue_Hooded" then "slim"
 			else "average"
-		local motionStyle = if ac.kind == "archer" then "nimble" elseif ac.kind == "shield" or isBoss then "heavy"
+		local motionStyle = if isBoss then
+			(if bossRole == "hunter" or bossRole == "bandit" then "nimble"
+				elseif bossRole == "warden" or bossRole == "pirate" then "disciplined"
+				elseif bossRole == "looter" or bossRole == "caravan" then "civilian" else "heavy")
+			elseif ac.kind == "archer" then "nimble" elseif ac.kind == "shield" then "heavy"
 			elseif ac.kind == "charger" then "disciplined" else "civilian"
 		local stature = if isBoss then 7.6 elseif ac.kind == "shield" then 6.2 elseif ac.kind == "charger" then 6
 			elseif throwAsset then 5.35 elseif ac.kind == "archer" then 5.55 else 5.7
@@ -4656,7 +4678,11 @@ function FieldScene.start(opts)
 			elseif isBoss then Color3.fromRGB(53, 41, 41) else Color3.fromRGB(65, 58, 52)
 		-- [승인 R15 몹 외형] 기존 적의 병종·시대·무기를 따라 부위별 실물 복식을 선택한다.
 		-- 몬스터 원본을 통째로 고정하지 않고 R15 관절·원본 전투 판정은 유지한다.
-		local mobProfile = if isBoss then (if bossRole == "pirate" then "pirate" elseif bossRole == "bandit" or bossRole == "hunter" or bossRole == "caravan" then "rogue" else "warlord")
+		local mobProfile = if isBoss then
+			(if bossRole == "pirate" then "pirate"
+				elseif bossRole == "warden" or bossRole == "looter" then "knight"
+				elseif bossRole == "bandit" or bossRole == "hunter" or bossRole == "caravan" then "rogue"
+				elseif bossRole == "mine" or bossRole == "mountain" then "brute" else "warlord")
 			elseif throwAsset == "bomb" then "bombard"
 			elseif weapon.id == "ship_pistol" or weapon.id == "cutlass" then (if styleN % 2 == 0 then "pirate_female" else "pirate")
 			elseif ac.kind == "shield" then "knight"
@@ -4664,11 +4690,11 @@ function FieldScene.start(opts)
 			elseif style[2] == "Rogue_Hooded" then "rogue"
 			elseif ac.kind == "archer" then "ranger"
 			else "pirate"
-		local mobHat = if mobProfile == "pirate" or mobProfile == "pirate_female" then "tricorn" else nil
+		local mobHat = if not isBoss and (mobProfile == "pirate" or mobProfile == "pirate_female") then "tricorn" else nil
 		-- [생성 중단 보호] 공식 R15 로딩이 지연되는 동안 철수해도 콜백 오류가 전파되지 않는다.
 		local mobFloor = workspace:Raycast(Vector3.new(pos.X, ORIGIN.Y + 100, pos.Z), Vector3.new(0, -140, 0), groundRay)
 		if mobFloor then pos = Vector3.new(pos.X, mobFloor.Position.Y, pos.Z) end
-		local created, model = pcall(Pose.createR15, folder, pos, 0, style[3], rng, if styleN == 1 then def[2] else style[2], stature,
+		local created, model = pcall(Pose.createR15, folder, pos, 0, style[3], rng, if not isBoss and styleN == 1 then def[2] else style[2], stature,
 			{ bodyType = bodyType, motionStyle = motionStyle, trousers = trousers, persona = styleN, profession = ac.kind, year = opts.year, hat = mobHat })
 		if not created and not finished then
 			warn("[MareEssentia] 탐험 적 리그 생성 오류", model)
@@ -4683,6 +4709,8 @@ function FieldScene.start(opts)
 			continue
 		end
 		model.Name = "FieldEnemy"
+		-- 역할을 먼저 전달해 기존 실물 복식 장착기가 두목별 상세 원본을 고른다.
+		if isBoss then model:SetAttribute("FieldBossRole", bossRole) end
 		-- [모바일 최적화] 가까운 선발대·정예·두목 우선으로 메시 복식을 적용한다.
 		-- 멀리 있는 일반 적의 원본 R15·무기는 변경하지 않는다.
 		if isBoss or not visualMobile or i <= 28 or i % 6 == 0 then
@@ -4721,7 +4749,6 @@ function FieldScene.start(opts)
 		model:SetAttribute("FieldEnemyId", i) -- 기존 편성 슬롯: 격파·재입장 후에도 다른 적과 혼동하지 않는다.
 		model:SetAttribute("FieldDifficultyGrade", math.clamp(danger0, 1, 5))
 		if isBoss then
-			model:SetAttribute("FieldBossRole", bossRole)
 			model:SetAttribute("FieldBossPhase", 1)
 			-- 위험 지역의 유물·문헌·광물 기록을 지키는 첫 두목만 조사와 연결한다.
 			-- 살아 있는 동식물 관찰에는 격파를 요구하지 않는다.
@@ -7218,11 +7245,170 @@ function FieldScene.start(opts)
 	slash.LightEmission = 1
 	slash.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 210, 255))
 	slash.Parent = fxPart
+	-- [환경 기믹 전용 연출] 기존 발사대와 내장 텍스처를 재사용한다.
+	-- 타격 불꽃과 달리 지면 먼지·분출·포연을 물리 방향과 수명으로 구별한다.
+	do
+		local profiles = {
+			rockDust = { Color3.fromRGB(151, 127, 96), Color3.fromRGB(89, 79, 69), 1.7, 5.2, 1.25, 5, 12, 4, 0, 75 },
+			rockImpact = { Color3.fromRGB(185, 164, 130), Color3.fromRGB(91, 81, 67), 1.5, 6.2, 1.4, 12, 24, -7, 0, 76 },
+			barrelFuse = { Color3.fromRGB(110, 104, 97), Color3.fromRGB(59, 55, 52), 0.35, 1.6, 1.1, 2, 5, 4, 0, 24 },
+			barrelBlast = { Color3.fromRGB(92, 74, 60), Color3.fromRGB(40, 37, 36), 2.8, 10, 2.4, 9, 23, 9, 0, 68 },
+			envLava = { Color3.fromRGB(255, 149, 38), Color3.fromRGB(89, 39, 22), 1.2, 4.5, 1.35, 22, 38, -28, 0.65, 22 },
+			envIce = { Color3.fromRGB(232, 248, 255), Color3.fromRGB(137, 189, 214), 1.0, 4.2, 1.45, 10, 24, -10, 0.12, 65 },
+			envWater = { Color3.fromRGB(220, 247, 255), Color3.fromRGB(107, 177, 198), 1.0, 3.5, 1.1, 18, 31, -45, 0.08, 45 },
+			envMud = { Color3.fromRGB(103, 86, 59), Color3.fromRGB(71, 65, 45), 0.9, 3.2, 1.4, 9, 19, -25, 0, 65 },
+			envVines = { Color3.fromRGB(132, 156, 74), Color3.fromRGB(57, 83, 40), 0.7, 2.7, 1.35, 8, 17, -12, 0, 55 },
+			envSand = { Color3.fromRGB(224, 186, 119), Color3.fromRGB(156, 118, 70), 2.1, 6.8, 2, 16, 29, 2, 0, 80 },
+			envDebris = { Color3.fromRGB(180, 162, 134), Color3.fromRGB(100, 90, 78), 1.4, 5.5, 1.5, 12, 23, -20, 0, 72 },
+		}
+		for name, v in profiles do
+			local cloud = Instance.new("ParticleEmitter")
+			cloud.Name = name .. "Cloud"
+			cloud.Texture = "rbxasset://textures/particles/smoke_main.dds"
+			cloud.Rate = 0
+			cloud.Lifetime = NumberRange.new(v[5] * 0.65, v[5])
+			cloud.Speed = NumberRange.new(v[6], v[7])
+			cloud.Acceleration = Vector3.new(if name == "envSand" then 15 else 0, v[8], 0)
+			cloud.Drag = if name == "envWater" then 0.8 else 3
+			cloud.EmissionDirection = Enum.NormalId.Top
+			cloud.SpreadAngle = Vector2.new(v[10], v[10])
+			cloud.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, v[3] * 0.6),
+				NumberSequenceKeypoint.new(0.24, v[3]), NumberSequenceKeypoint.new(1, v[4]) })
+			cloud.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.18),
+				NumberSequenceKeypoint.new(0.45, 0.36), NumberSequenceKeypoint.new(1, 1) })
+			cloud.Color = ColorSequence.new(v[1], v[2])
+			cloud.LightEmission = v[9]
+			cloud.LightInfluence = 0.7
+			cloud.Rotation = NumberRange.new(0, 360)
+			cloud.RotSpeed = NumberRange.new(-70, 70)
+			cloud.LockedToPart = false
+			cloud.Parent = fxPart
+			-- 분출과 파열에는 별도 작은 고속 입자를 겹쳐 깊이와 방향을 읽게 한다.
+			local debris = Instance.new("ParticleEmitter")
+			debris.Name = name .. "Debris"
+			local hot = name == "barrelBlast" or name == "barrelFuse" or name == "envLava"
+			debris.Texture = if hot then "rbxasset://textures/particles/sparkles_main.dds" else cloud.Texture
+			debris.Rate = 0
+			debris.Lifetime = NumberRange.new(0.28, if name == "barrelBlast" then 1.05 else 0.75)
+			debris.Speed = NumberRange.new(v[6] * 1.4, v[7] * 1.65)
+			debris.EmissionDirection = Enum.NormalId.Top
+			debris.SpreadAngle = Vector2.new(v[10], v[10])
+			debris.Acceleration = Vector3.new(0, -55, 0)
+			debris.Drag = 0.8
+			debris.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, if hot then 0.55 else 0.62), NumberSequenceKeypoint.new(1, 0.08) })
+			debris.Transparency = NumberSequence.new(0.05, 1)
+			debris.Color = if hot then ColorSequence.new(Color3.fromRGB(255, 240, 147), Color3.fromRGB(245, 67, 21)) else ColorSequence.new(v[1], v[2])
+			debris.LightEmission = if hot then 1 else 0.1
+			debris.Rotation = NumberRange.new(0, 360)
+			debris.RotSpeed = NumberRange.new(-140, 140)
+			debris.Parent = fxPart
+		end
+		local flash = Instance.new("ParticleEmitter")
+		flash.Name = "barrelBlastFlash"
+		flash.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		flash.Rate = 0
+		flash.Lifetime = NumberRange.new(0.22, 0.38)
+		flash.Speed = NumberRange.new(5, 12)
+		flash.SpreadAngle = Vector2.new(85, 85)
+		flash.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2), NumberSequenceKeypoint.new(0.35, 6.5), NumberSequenceKeypoint.new(1, 9) })
+		flash.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.06), NumberSequenceKeypoint.new(0.4, 0.2), NumberSequenceKeypoint.new(1, 1) })
+		flash.Color = ColorSequence.new(Color3.fromRGB(255, 249, 205), Color3.fromRGB(255, 89, 22))
+		flash.LightEmission = 1
+		flash.LightInfluence = 0
+		flash.Parent = fxPart
+	end
 	table.insert(conns, { Disconnect = function()
 		fxPart:Destroy()
 	end })
 	local function burst(at: Vector3, n: number, big: boolean?, kind: string?)
+		if not fxPart.Parent then return end
 		fxPart.Position = at
+		if kind then
+			local cloud = fxPart:FindFirstChild(kind .. "Cloud")
+			if cloud and cloud:IsA("ParticleEmitter") then
+				local count = math.max(1, math.floor(n * (if visualMobile then 0.5 else 1)))
+				cloud:Emit(count)
+				local debris = fxPart:FindFirstChild(kind .. "Debris")
+				if debris and debris:IsA("ParticleEmitter") then debris:Emit(math.max(1, math.floor(count * 0.65))) end
+				local flash = fxPart:FindFirstChild(kind .. "Flash")
+				if flash and flash:IsA("ParticleEmitter") then flash:Emit(if visualMobile then 3 else 6) end
+				-- [실물 파편] 기존 승인 돌/목재 모델만 사용한다. 입자나 기본 도형을 실물로 사칭하지 않는다.
+				if big and (kind == "barrelBlast" or kind == "rockImpact" or kind == "envDebris") and folder.Parent then
+					local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+					local group = lib and lib:FindFirstChild(if kind == "barrelBlast" then "Cargo" else "Town")
+					local tpl = group and group:FindFirstChild(if kind == "barrelBlast" then "wood-plank-a" else "rock-small")
+					local debrisFolder = folder:FindFirstChild("FieldGimmickDebris")
+					if not debrisFolder then
+						debrisFolder = Instance.new("Folder")
+						debrisFolder.Name = "FieldGimmickDebris"
+						debrisFolder.Parent = folder
+					end
+					if tpl and tpl:IsA("Model") and (tpl:FindFirstChildWhichIsA("MeshPart", true) or tpl:FindFirstChildWhichIsA("SpecialMesh", true)) then
+						local fragments = {}
+						local budget = if visualMobile then 6 else 12
+						local amount = math.min(if visualMobile then 3 else 6, math.max(0, budget - #debrisFolder:GetChildren()))
+						for i = 1, amount do
+							local piece = tpl:Clone()
+							piece.Name = "GimmickMeshFragment"
+							local _, ext = piece:GetBoundingBox()
+							local longest = math.max(ext.X, ext.Y, ext.Z)
+							if longest <= 0.05 then piece:Destroy(); continue end
+							piece:ScaleTo(piece:GetScale() * (0.6 + i * 0.12) / longest)
+							for _, bp in piece:GetDescendants() do
+								if bp:IsA("BasePart") then
+									bp.Anchored, bp.CanCollide, bp.CanQuery, bp.CanTouch = true, false, false, false
+									bp.CastShadow = not visualMobile
+								end
+							end
+							local angle = i * 2.399963
+							local target = at + Vector3.new(math.cos(angle), 0, math.sin(angle)) * (3 + i * 0.8)
+							local groundHit = workspace:Raycast(target + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+							if not groundHit then piece:Destroy(); continue end
+							local box, size = piece:GetBoundingBox()
+							local offset = box:ToObjectSpace(piece:GetPivot())
+							local landing = groundHit.Position + Vector3.new(0, size.Magnitude * 0.5, 0)
+							piece:PivotTo(CFrame.new(at + Vector3.new(0, 0.8, 0)) * offset)
+							piece.Parent = debrisFolder
+							table.insert(fragments, { model = piece, offset = offset, landing = landing, angle = angle, lift = 3 + i * 0.55 })
+						end
+						if #fragments > 0 then
+							task.spawn(function()
+								local started = os.clock()
+								while not finished and debrisFolder.Parent do
+									local t = math.clamp((os.clock() - started) / 0.72, 0, 1)
+									for _, item in fragments do
+										if item.model.Parent then
+											local pos = (at + Vector3.new(0, 0.8, 0)):Lerp(item.landing, t) + Vector3.new(0, 4 * t * (1 - t) * item.lift, 0)
+											item.model:PivotTo(CFrame.new(pos) * CFrame.Angles(t * 5, item.angle + t * 4, t * 3) * item.offset)
+										end
+									end
+									if t >= 1 then break end
+									RunService.Heartbeat:Wait()
+								end
+								task.wait(0.28)
+								for _, item in fragments do if item.model.Parent then item.model:Destroy() end end
+							end)
+						end
+					end
+				end
+				-- 발사대는 이동하므로 폭발 광원은 독립된 투명 발원점에 고정하고 즉시 회수한다.
+				if big and (kind == "barrelBlast" or kind == "envLava") and folder.Parent then
+					local anchor = part(folder, Vector3.one * 0.1, CFrame.new(at), Color3.new(1, 1, 1))
+					anchor.Name = "FieldGimmickFlashSource"
+					anchor.Transparency, anchor.CastShadow = 1, false
+					anchor.CanCollide, anchor.CanQuery, anchor.CanTouch = false, false, false
+					local light = Instance.new("PointLight")
+					light.Color = Color3.fromRGB(255, 171, 82)
+					light.Range = if visualMobile then 15 else 24
+					light.Brightness = if visualMobile then 3 else 5
+					light.Shadows = false
+					light.Parent = anchor
+					TweenService:Create(light, TweenInfo.new(0.32), { Brightness = 0, Range = 0 }):Play()
+					task.delay(0.36, function() if anchor.Parent then anchor:Destroy() end end)
+				end
+				return
+			end
+		end
 		sparks:Emit(n)
 		if big then
 			slash:Emit(3)
@@ -8766,10 +8952,21 @@ function FieldScene.start(opts)
 						m:ScaleTo(4 / longest)
 					end)
 				end
-				-- [전투 동선 배치] 이미 승인된 실제 통을 삼각형 위험 구역으로 모아 사격/근접 연타 대상이 된다.
-				local p0 = ORIGIN + Vector3.new((i - 2) * half * 0.32, 0, half * 0.12 - (i - 1) * half * 0.26)
+				-- [폭발통] 기존 3개 중 2개는 연쇄 범위에, 나머지는 반대 통로에 배치한다.
+				-- 중앙 시작 길을 비우고 실제 지반과 모델 바닥을 맞춘다.
+				local side = if i == 3 then 1 else -1
+				local p0 = ORIGIN + Vector3.new(side * half * 0.32, 0, half * 0.12 - (i - 1) * 8)
+				local hit = workspace:Raycast(p0 + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+				if not hit or hit.Normal.Y < 0.7 then
+					m:Destroy()
+					continue
+				end
 				m.Parent = folder
-				m:PivotTo(CFrame.new(p0 + Vector3.new(0, 2, 0)))
+				m:PivotTo(CFrame.new(hit.Position))
+				local box, size = m:GetBoundingBox()
+				m:PivotTo(m:GetPivot() + Vector3.new(0, hit.Position.Y - (box.Position.Y - size.Y * 0.5), 0))
+				local center = m:GetBoundingBox()
+				m:SetAttribute("FieldExplosiveBarrel", true)
 				m:SetAttribute("FieldCombatObject", true)
 				m:SetAttribute("FieldObjectMaxHp", 4)
 				m:SetAttribute("FieldObjectHp", 4)
@@ -8778,7 +8975,7 @@ function FieldScene.start(opts)
 				hl.FillTransparency = 0.75
 				hl.OutlineColor = Color3.fromRGB(255, 160, 60)
 				hl.Parent = m
-				table.insert(barrels, { model = m, pos = p0 + Vector3.new(0, 2, 0), hp = 4 })
+				table.insert(barrels, { model = m, pos = center.Position, hp = 4 })
 			end
 		end
 	end
@@ -8858,12 +9055,19 @@ function FieldScene.start(opts)
 		if b.hp > 0 then
 			pulseAt("IMPACT_FLASH", CFrame.new(b.pos), Color3.fromRGB(242, 144, 72),
 				Color3.fromRGB(255, 238, 162), 3.5, if visualMobile then 2 else 5)
+			burst(b.pos + Vector3.new(0, 1.2, 0), if b.hp == 1 then 12 else 5, false, "barrelFuse")
+			local highlight = b.model:FindFirstChildOfClass("Highlight")
+			if highlight then
+				highlight.FillTransparency = if b.hp == 1 then 0.38 else 0.68
+				highlight.OutlineColor = Color3.fromRGB(255, 104, 32)
+			end
 			sfx("sfx_metal_clash", 0.31, 1.25)
 			return "damaged"
 		end
 		table.remove(barrels, idx)
 		b.model:Destroy()
-		burst(b.pos, 60, true)
+		burst(b.pos, 26, true, "barrelBlast")
+		shockRing(b.pos - Vector3.new(0, 1.4, 0), 14, Color3.fromRGB(232, 154, 75), 0.48)
 		sfx("sfx_naval_cannon", 0.9, 1.1)
 		shakeUntil, shakeAmp = os.clock() + 0.4, 1.6
 		local n = 0
@@ -8888,6 +9092,12 @@ function FieldScene.start(opts)
 			end
 		end
 		say(if n > 0 then string.format("폭발! %d명 휘말렸다", n) else "폭발! 아무도 없었다")
+		-- 이미 제거된 통은 기존 table.find 검사에서 차단되어 연쇄 중복 폭발이 없다.
+		for _, other in table.clone(barrels) do
+			if (other.pos - b.pos).Magnitude <= 14 then
+				explodeBarrel(other, hrp, hitActionSeq, other.hp)
+			end
+		end
 		return "exploded"
 	end
 
@@ -9666,6 +9876,7 @@ function FieldScene.start(opts)
 					shockRing(hrp.Position - Vector3.new(0, 2.5, 0), if rank >= 8 then 18 else 9, tint, 0.4)
 					pulseAt("BUFF_PULSE", hrp.CFrame * CFrame.new(0, -2, 0), tint, Color3.fromRGB(255, 246, 211), if rank >= 8 then 12 else 6, if visualMobile then 3 else 6)
 					if rank >= 8 then screenFlash(tint, 0.94) end
+					showCombo(string.format("%s 숙련 %d단! · %s 해금", wpn.name, rank, unlocked), true, tint)
 					sfx(if rank >= 8 then "sfx_fanfare" else "sfx_card_ring", if visualMobile then 0.35 else 0.5, 1.05 + rank * 0.025)
 					-- [해금 시범] 일반 확률 연타가 이미 보여 준 동작은 반복하지 않는다. 새 단계의 자세만 한 번 시연한다.
 					-- 공격/회피/무기교체가 우선이며 피해·경험치·기력·쿨타임을 소비하지 않는다.
@@ -10150,44 +10361,46 @@ function FieldScene.start(opts)
 			return
 		end
 		local alongX = math.random() < 0.5
-		local lane = if alongX then hrp.Position.Z else hrp.Position.X
+		local lane = if alongX then math.clamp(hrp.Position.Z, ORIGIN.Z - half + 7, ORIGIN.Z + half - 7)
+			else math.clamp(hrp.Position.X, ORIGIN.X - half + 7, ORIGIN.X + half - 7)
 		local a = if alongX then Vector3.new(ORIGIN.X - half + 4, ORIGIN.Y, lane) else Vector3.new(lane, ORIGIN.Y, ORIGIN.Z - half + 4)
 		local dir = if alongX then Vector3.new(1, 0, 0) else Vector3.new(0, 0, 1)
 		local len = half * 2 - 8
-		-- [바위 경고] 충돌 폭 9스터드를 따라 두 줄 경계선을 표시한다.
+		-- [바위 경고] 실제 타격 거리 7스터드의 좌우 경계를 표시한다.
 		-- 네모난 네온판은 없애고 실제 바위 이동축과 동일한 방향을 사용한다.
 		local warn = Instance.new("Folder")
 		warn.Name = "FieldBoulderWarning"
 		warn.Parent = folder
 		for side = -1, 1, 2 do
-			local shift = Vector3.new(-dir.Z, 0, dir.X) * (4.5 * side)
-			local begin = part(warn, Vector3.one * 0.1, CFrame.new(a + shift + Vector3.new(0, 0.35, 0)),
-				Color3.fromRGB(255, 70, 50))
-			local finishAt = part(warn, Vector3.one * 0.1, CFrame.new(a + dir * len + shift + Vector3.new(0, 0.35, 0)),
-				Color3.fromRGB(255, 70, 50))
-			begin.Transparency, finishAt.Transparency = 1, 1
-			begin.CanCollide, begin.CanQuery, begin.CanTouch = false, false, false
-			finishAt.CanCollide, finishAt.CanQuery, finishAt.CanTouch = false, false, false
-			local p0 = Instance.new("Attachment")
-			p0.Parent = begin
-			local p1 = Instance.new("Attachment")
-			p1.Parent = finishAt
-			local beam = Instance.new("Beam")
-			beam.Attachment0, beam.Attachment1 = p0, p1
-			beam.Width0, beam.Width1 = 0.18, 0.18
-			beam.Color = ColorSequence.new(Color3.fromRGB(255, 70, 50))
-			beam.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.8),
-				NumberSequenceKeypoint.new(0.13, 0.18),
-				NumberSequenceKeypoint.new(0.87, 0.18),
-				NumberSequenceKeypoint.new(1, 0.8),
-			})
-			beam.LightEmission = 0.8
-			beam.FaceCamera = false
-			beam.Parent = warn
+			local shift = Vector3.new(-dir.Z, 0, dir.X) * (7 * side)
+			local previousAttachment: Attachment? = nil
+			local segments = if visualMobile then 8 else 14
+			for i = 0, segments do
+				local at = a + shift + dir * (len * i / segments)
+				local hit = workspace:Raycast(at + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+				if not hit then previousAttachment = nil; continue end
+				local marker = part(warn, Vector3.one * 0.1, CFrame.new(hit.Position + Vector3.new(0, 0.48, 0)), Color3.fromRGB(255, 70, 50))
+				marker.Transparency, marker.CastShadow = 1, false
+				marker.CanCollide, marker.CanQuery, marker.CanTouch = false, false, false
+				local attach = Instance.new("Attachment")
+				attach.Parent = marker
+				if previousAttachment then
+					local beam = Instance.new("Beam")
+					beam.Attachment0, beam.Attachment1 = previousAttachment, attach
+					beam.Width0, beam.Width1 = 0.38, 0.38
+					beam.Color = ColorSequence.new(Color3.fromRGB(255, 70, 50))
+					beam.Transparency = NumberSequence.new(0.18)
+					beam.LightEmission = 0.8
+					beam.FaceCamera = true
+					beam.Parent = warn
+				end
+				previousAttachment = attach
+			end
 		end
 		say("⚠ 바위가 굴러와요! 경고선에서 비켜요")
-		sfx("sfx_naval_cannon", 0.5, 0.6)
+		sfx("sfx_event_danger", 0.55, 0.72)
+		local startGround = workspace:Raycast(a + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+		if startGround then burst(startGround.Position, 12, false, "rockDust") end
 		task.delay(2, function()
 			warn:Destroy()
 			if finished then
@@ -10207,25 +10420,64 @@ function FieldScene.start(opts)
 					m:ScaleTo(8 / longest)
 				end)
 			end
-			m.Parent = folder
+			-- [낙석 실물] 메시 자체의 중심을 회전축으로 쓰고 경사 지면을 따라간다.
+			-- 물리 판정은 기존 속도·피해·대상별 1회 타격을 유지한다.
+			local box, size = m:GetBoundingBox()
+			local pivotOffset = box:ToObjectSpace(m:GetPivot())
+			local radius = math.max(0.5, (size.Y + (if alongX then size.X else size.Z)) * 0.25)
+			local axis = Vector3.new(dir.Z, 0, -dir.X)
 			local d, spin, hitP, hitE = 0, 0, false, {}
+			local previous: Vector3? = nil
+			local dustAt = 0
+			m.Parent = folder
+			sfx("sfx_naval_cannon", 0.52, 0.63)
+			if startGround then burst(startGround.Position, 16, true, "rockImpact") end
 			while not finished and m.Parent and d < len do
 				local dt2 = RunService.Heartbeat:Wait()
-				d += 42 * dt2
-				spin += 6 * dt2
-				local p = a + dir * d + Vector3.new(0, 4, 0)
-				m:PivotTo(CFrame.new(p) * CFrame.Angles(if alongX then 0 else spin, 0, if alongX then -spin else 0))
-				local _, h3 = char3()
-				if h3 and not hitP and (h3.Position - p).Magnitude < 7 then
-					hitP = true
-					hurtPlayerBy(14)
+				if finished or not m.Parent then break end
+				local travel = math.min(42 * dt2, len - d)
+				d += travel
+				spin += travel / radius
+				local at = a + dir * d
+				local hit = workspace:Raycast(at + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+				if not hit then break end
+				local rotation = CFrame.fromAxisAngle(axis, spin)
+				local extentY = (math.abs(rotation.RightVector.Y) * size.X + math.abs(rotation.UpVector.Y) * size.Y
+					+ math.abs(rotation.LookVector.Y) * size.Z) * 0.5
+				local p = hit.Position + Vector3.new(0, extentY, 0)
+				m:PivotTo(CFrame.new(p) * rotation * pivotOffset)
+				if d >= dustAt then
+					burst(hit.Position - dir * 1.8, 7, false, "rockDust")
+					dustAt = d + (if visualMobile then 14 else 8)
 				end
-				for _, e in table.clone(enemies) do
-					if not hitE[e] and e.root.Parent and (e.root.Position - p).Magnitude < 7 then
-						hitE[e] = true
-						strikeEnemy(e, 3, p, 8, true, true)
+				-- 프레임 지연에도 이동 구간을 검사해 빠른 바위가 대상을 통과하지 않는다.
+				local from = previous or p
+				local segment = p - from
+				local denom = segment:Dot(segment)
+				local _, h3 = char3()
+				if h3 and not hitP then
+					local t = if denom > 0 then math.clamp((h3.Position - from):Dot(segment) / denom, 0, 1) else 0
+					if (h3.Position - (from + segment * t)).Magnitude < 7 then
+						hitP = true
+						burst(hit.Position, 16, true, "rockImpact")
+						shakeUntil, shakeAmp = os.clock() + 0.32, 1.4
+						hurtPlayerBy(14)
 					end
 				end
+				for _, e in table.clone(enemies) do
+					if not hitE[e] and e.root.Parent then
+						local t = if denom > 0 then math.clamp((e.root.Position - from):Dot(segment) / denom, 0, 1) else 0
+						if (e.root.Position - (from + segment * t)).Magnitude < 7 then
+							hitE[e] = true
+							burst(hit.Position, 10, false, "rockImpact")
+							strikeEnemy(e, 3, p, 8, true, true)
+						end
+					end
+				end
+				previous = p
+			end
+			if not finished and previous then
+				burst(previous - Vector3.new(0, radius, 0), 12, false, "rockDust")
 			end
 			m:Destroy()
 		end)
@@ -10245,17 +10497,34 @@ function FieldScene.start(opts)
 		end
 		local at = hrp.Position + Vector3.new(rng:NextNumber(-22, 22), 0, rng:NextNumber(-22, 22))
 		at = Vector3.new(math.clamp(at.X, ORIGIN.X - half + 8, ORIGIN.X + half - 8), ORIGIN.Y, math.clamp(at.Z, ORIGIN.Z - half + 8, ORIGIN.Z + half - 8))
+		local floor = workspace:Raycast(at + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+		if not floor then return end
+		at = floor.Position
+		local fxKind = if theme == "volcanic" then "envLava" elseif theme == "glacier" then "envIce"
+			elseif theme == "coast" then "envWater" elseif theme == "swamp" then "envMud"
+			elseif theme == "jungle" or theme == "forest" then "envVines" elseif theme == "desert" then "envSand" else "envDebris"
 		groundRing(at, 9, 1.6)
+		burst(at + Vector3.new(0, 0.2, 0), 5, false, fxKind)
+		sfx("sfx_event_danger", 0.4, 0.92)
 		say("⚠ " .. effect .. " — 경고 범위에서 벗어나라")
 		folder:SetAttribute("FieldEnvironmentAttack", effect)
 		task.delay(1.6, function()
 			if finished then
 				return
 			end
-			burst(at + Vector3.new(0, 1.5, 0), 50, true)
-			shockRing(at, 10, color, 0.5)
-			pulseAt("SHAPE_BURST", CFrame.new(at + Vector3.new(0, 1, 0)), color, Color3.fromRGB(255, 240, 205), 10, if visualMobile then 3 else 8)
-			sfx("sfx_naval_cannon", 0.7, 1.2)
+			burst(at + Vector3.new(0, 0.5, 0), 24, true, fxKind)
+			shockRing(at, 9, color, 0.58)
+			-- 발동 중심과 둘레에 시차를 두어 단일 불꽃 대신 방향성 있는 분출을 표시한다.
+			for i = 1, (if visualMobile then 3 else 5) do
+				local angle = i * 2.399963
+				local edge = at + Vector3.new(math.cos(angle) * 5.8, 0, math.sin(angle) * 5.8)
+				task.delay(i * 0.055, function()
+					if finished or not folder.Parent then return end
+					local contact = workspace:Raycast(edge + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+					if contact then burst(contact.Position + Vector3.new(0, 0.4, 0), 5, false, fxKind) end
+				end)
+			end
+			sfx(if theme == "coast" or theme == "swamp" then "sfx_waves" elseif theme == "desert" then "sfx_wind" else "sfx_naval_cannon", 0.7, 1.2)
 			shakeUntil, shakeAmp = os.clock() + 0.3, 1.2
 			local _, h3 = char3()
 			if h3 and ((h3.Position - at) * Vector3.new(1, 0, 1)).Magnitude < 9 then

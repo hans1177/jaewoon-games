@@ -51,3 +51,22 @@ def capture(name, expect=None):
     if expect:
         st["expect"] = expect
     return st
+
+
+def clock_step(hour=None, day=None):
+    """게임 시각·날짜 고정(PortClockHour·PortDayIndex). hour=None 이면 고정을 푼다."""
+    h = "nil" if hour is None else repr(float(hour))
+    d = "nil" if day is None else str(int(day))
+    return {"type": "luau", "ctx": "Client",
+            "code": f"workspace:SetAttribute('PortClockHour',{h}) workspace:SetAttribute('PortDayIndex',{d}) task.wait(1.2) return 'CLOCK '..tostring(game:GetService('Lighting').ClockTime)"}
+
+
+def timelapse_steps(name, hours=(6.5, 9.5, 12.5, 15.5, 18.5, 21.5), day=0, expect=None):
+    """같은 자리에서 시각만 바꿔 연속으로 찍는다(주민 하루 흐름 확인용)."""
+    steps = []
+    for h in hours:
+        steps.append(clock_step(h, day))
+        steps.append({"type": "wait", "ms": 2500})
+        steps.append(capture(f"{name}_{int(h * 10):03d}", expect))
+    steps.append(clock_step(None, None))
+    return steps

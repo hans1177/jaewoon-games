@@ -1786,6 +1786,29 @@ do
 	ok = act(st, "Accept", { questId = "q_first_trade" })
 	check("cannot redo quest", ok == false)
 
+	-- 완료 안내는 실제 후속 의뢰와 담당자를 사용하며, 이미 완료한 갈래는 제외한다.
+	do
+		local ns = newState("england")
+		table.insert(ns.companions, "c_halley")
+		local accepted = S.Quest.handlers.Accept(ns, { questId = "intro_tavern_1" })
+		local claimed, msg = S.Quest.handlers.Claim(ns, { questId = "intro_tavern_1" })
+		check("연계 안내: 실제 다음 의뢰 담당자와 의뢰처", accepted and claimed
+			and string.find(msg, "각자의 자리", 1, true) ~= nil
+			and string.find(msg, "담당: 주점 주인", 1, true) ~= nil
+			and string.find(msg, "의뢰처: 주점", 1, true) ~= nil)
+		local sceneFound = false
+		for _, scene in (ns :: any)._scenes or {} do
+			if scene.kind == "end" and string.find(scene.text, "연계 의뢰 안내", 1, true) then sceneFound = true end
+		end
+		check("연계 안내: 기존 완료 장면에도 전달", sceneFound)
+		local bs = newState("england")
+		table.insert(bs.companions, "c_halley")
+		bs.quests.done.intro_tavern_2 = true
+		S.Quest.handlers.Accept(bs, { questId = "intro_tavern_1" })
+		local ok, text = S.Quest.handlers.Claim(bs, { questId = "intro_tavern_1" })
+		check("연계 안내: 이미 완료한 의뢰 제외", ok and not string.find(text, "연계 의뢰 안내", 1, true))
+	end
+
 	-- 동시 진행 제한
 	local many = newState()
 	local accepted = 0
@@ -2563,6 +2586,60 @@ do
 		local gone = true
 		for _, a2 in S.Advice.list(sa) do if a2.id == "g_trade" then gone = false end end
 		check("조언: 끝낸 안내는 다시 안 나옴", gone)
+		-- 길잡이: 조선소가 없는 항구에서도 서버가 허용하는 정비 기능에 바로 접근한다.
+		do
+			local remote = newState("england")
+			local remotePort
+			for id, port in D.Ports.Ports do if not port.shipyard then remotePort = id; break end end
+			check("길잡이: 조선소 없는 항구 존재", remotePort ~= nil)
+			if remotePort then
+				remote.portId = remotePort
+				remote.ship.supplies = 0
+				remote.ship.crew = 0
+				local advice = S.Advice.list(remote)
+				local byId = {}
+				for _, item in advice do byId[item.id] = item end
+				check("길잡이: 보급 부족은 현재 항구 정비로 이동", byId.supplies_low and byId.supplies_low.tab == "yard" and advice[1].id == "supplies_low")
+				check("길잡이: 선원 부족은 현재 항구 고용으로 이동", byId.crew_low and byId.crew_low.tab == "yard")
+			end
+			for _, guide in S.Advice.GUIDE do
+				if guide.id == "g_tech" then check("길잡이: 지식 보고는 학자로 이동", guide.tab == "scholar") end
+			end
+		end
+		-- 길잡이 자동 완료: 실제 영입·직책·덱·연습·실전 기록을 순서대로 사용한다.
+		do
+			local gs = newState("england")
+			for _, guide in S.Advice.GUIDE do
+				if guide.id == "g_crew" then break end
+				gs.advDone[guide.id] = true
+			end
+			local function guideId()
+				for _, advice in S.Advice.list(gs) do
+					if string.sub(advice.id, 1, 2) == "g_" then return advice.id end
+				end
+				return nil
+			end
+			gs.companions = {}
+			local recruitGuide
+			for _, item in S.Advice.list(gs) do if item.id == "g_crew" then recruitGuide = item end end
+			check("길잡이: 동료가 없으면 영입 메뉴로 이동", recruitGuide and recruitGuide.tab == "recruit")
+			table.insert(gs.companions, "c_halley")
+			gs.stations.mate = "c_halley"
+			check("길잡이: 잘못된 직책은 완료하지 않음", guideId() == "g_crew")
+			gs.stations.mate = nil
+			gs.stations.helm = "c_halley"
+			check("길잡이: 추천 직책 배치 뒤 덱 안내", guideId() == "g_deck")
+			local book = S.Cardbook.get(gs)
+			book.deck = D.CardBook.deckIds(book, book.faction)
+			check("길잡이: 덱 저장 뒤 연습전 안내", guideId() == "g_cards")
+			book.practiceDone = true
+			check("길잡이: 연습전 승리 뒤 실전 안내", guideId() == "g_duel")
+			book.duelWins = 1
+			check("길잡이: 실전 승리 뒤 반복 안내 없음", guideId() == nil)
+			book.duelWins = 0
+			gs.quests.done.intro_card_3 = true
+			check("길잡이: 실전 의뢰 완료 기록 유지", guideId() == nil)
+		end
 		local vy = S.View.build(sa, ctx)
 		check("조선소: 수리 비용 정보가 화면에 있음", vy.shipyard.missing > 0 and vy.shipyard.repairTotal == vy.shipyard.missing * vy.shipyard.repairCost)
 		check("조언: 화면에 조언 목록이 실림", vy.counsel ~= nil and #vy.counsel >= 1)
@@ -5538,6 +5615,34 @@ do
 	local cp = loaded.stats.fieldCheckpoint
 	check("탐험 구역·단서 복원", cp ~= nil and cp.stage == 1 and cp.cardId == "bot_oak")
 	check("보스 중간 전투 상태 저장 복원 금지", cp ~= nil and cp.bossHp == nil and cp.bossPhase == nil and cp.bosses == nil)
+end
+
+-- [돛 문장] 무료 외형 설정은 기존 저장과 서버 권한을 보존한다.
+do
+	local st: any = S.State.new("england", 1700)
+	st.portId = "london"
+	st.ship.id = "caravel"
+	st.fleet = {{id="dhow",hull=50},{id="geobukseon",hull=50}}
+	local design = {base="cream",layers={{pattern="anchor",color="navy",x=50,y=45,size=35,rotation=15}}}
+	local coins, hull, cannon, plating = st.coins, st.ship.hull, st.ship.cannon, st.ship.plating
+	check("돛: 기존 저장 문양 없음", S.State.sanitize(S.State.serialize(st)).ship.sailDesign == nil)
+	check("돛: 기함 저장", act(st,"SetSailDesign",{shipId="caravel",design=design}) == true)
+	check("돛: 경제·능력치 보존", st.coins == coins and st.ship.hull == hull and st.ship.cannon == cannon and st.ship.plating == plating)
+	check("돛: 다른 선박 요청 거부", act(st,"SetSailDesign",{shipId="cog",design=design}) == false)
+	check("돛: 외부 이미지 거부", act(st,"SetSailDesign",{shipId="caravel",design={base="cream",layers={{pattern="https://example.com",color="navy",x=50,y=50,size=35,rotation=0}}}}) == false)
+	local invalid = {base="cream",layers={}}
+	for _ = 1,6 do table.insert(invalid.layers, design.layers[1]) end
+	check("돛: 여섯 겹 거부", act(st,"SetSailDesign",{shipId="caravel",design=invalid}) == false)
+	check("돛: NaN 거부", D.Ships.sanitizeSailDesign({base="cream",layers={{pattern="anchor",color="navy",x=0/0,y=50,size=35,rotation=0}}}) == nil)
+	check("돛: 선단 복사", act(st,"SetSailDesign",{shipId="caravel",design=design,all=true}) == true and st.fleet[1].sailDesign ~= st.ship.sailDesign and st.fleet[2].sailDesign == nil)
+	local loaded = S.State.sanitize(S.State.serialize(st))
+	check("돛: 재접속 기함·선단 복원", loaded.ship.sailDesign.layers[1].pattern == "anchor" and loaded.fleet[1].sailDesign.layers[1].rotation == 15)
+	check("돛: 서버 화면 동기화", S.View.build(loaded,ctx).ship.sailDesign.layers[1].color == "navy")
+	check("돛: 기함 교체 시 문장 보존", act(loaded,"SetFlagship",{index=1}) == true and loaded.ship.id == "dhow" and loaded.ship.sailDesign.layers[1].pattern == "anchor" and loaded.fleet[1].sailDesign.layers[1].pattern == "anchor")
+	check("돛: 초기화", act(st,"SetSailDesign",{shipId="caravel",design={base="original",layers={}}}) == true and #st.ship.sailDesign.layers == 0)
+	local blocked
+	for id, p in D.Ports.Ports do if not p.shipyard then blocked = id; break end end
+	if blocked then st.portId = blocked; check("돛: 조선소 밖 저장 거부", act(st,"SetSailDesign",{shipId="caravel",design=design}) == false) end
 end
 
 -- 직업별 필드 자원: 기존 전투 모듈에서 초기화·회복·부족 시 거절을 검사한다.

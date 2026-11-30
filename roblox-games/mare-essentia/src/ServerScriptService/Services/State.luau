@@ -81,6 +81,7 @@ return function(D)
 			companions = {},
 			stations = {}, -- 배의 자리 (자리 id → 동료 id)
 			affinity = {},
+			companionDutyXp = {}, -- 동료별 추천 직책의 실제 해전 승리 경험치
 			harbor = {},
 			harborBoost = {}, -- "항구|부흥" → 끝나는 날
 			harborPaid = {}, -- 플레이어가 직접 투자한 누적액 (불황에도 지켜진다)
@@ -265,6 +266,7 @@ return function(D)
 				supplies = math.floor(num(saved.ship.supplies, 0, 0, MAX_SUPPLIES)),
 				cannon = cannon,
 				plating = plating,
+				sailDesign = if D.Ships.SailShips[def.id] then D.Ships.sanitizeSailDesign(saved.ship.sailDesign) else nil,
 			}
 		end
 
@@ -425,6 +427,14 @@ return function(D)
 				end
 			end
 		end
+		-- 이전 저장은 빈 숙련 장부로 복원하고 등록된 동료 ID와 상한만 허용한다.
+		if type(saved.companionDutyXp) == "table" then
+			for id, xp in saved.companionDutyXp do
+				if type(id) == "string" and D.Specialties.CompanionById[id] then
+					s.companionDutyXp[id] = math.floor(num(xp, 0, 0, 50))
+				end
+			end
+		end
 		if type(saved.companions) == "table" then
 			for _, id in saved.companions do
 				if
@@ -504,7 +514,7 @@ return function(D)
 			for _, f in saved.fleet do
 				if type(f) == "table" and type(f.id) == "string" and D.Ships.Ships[f.id] and #s.fleet < 3 then
 					local fd = D.Ships.Ships[f.id]
-					table.insert(s.fleet, { id = f.id, hull = math.floor(num(f.hull, fd.hull, 1, fd.hull)) })
+					table.insert(s.fleet, { id = f.id, hull = math.floor(num(f.hull, fd.hull, 1, fd.hull)), sailDesign = if D.Ships.SailShips[f.id] then D.Ships.sanitizeSailDesign(f.sailDesign) else nil })
 				end
 			end
 		end
@@ -1021,6 +1031,7 @@ return function(D)
 			companions = state.companions,
 			stations = state.stations,
 			affinity = state.affinity,
+			companionDutyXp = state.companionDutyXp,
 			harbor = state.harbor,
 			harborSeen = state.harborSeen,
 			harborBoost = state.harborBoost,

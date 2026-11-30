@@ -529,7 +529,7 @@ test('Mare facility tabs provide unique nonempty labels for every rendered group
     .flatMap(m=>[...m[1].matchAll(/"([a-z_]+)"/g)].map(v=>v[1]));
   assert.ok(used.length>0,'facility tabs exist');
   for(const id of used)assert.ok(names.get(id),'facility tab has no Text label: '+id);
-  assert.equal(names.get('quest'),'진행 일지');
+  assert.equal(names.get('quest'),'의뢰 일지');
   assert.equal(names.get('map'),'지도');
   assert.equal(names.get('explore'),'지상 탐험');
 });
@@ -567,7 +567,9 @@ test('Mare trade cards use registered 3D Cargo viewports even at compact mobile 
   assert.match(client,/local listPx = 44/);
   assert.match(client,/icon\.Size = UDim2\.fromOffset\(listPx, listPx\)/);
   assert.match(client,/icon\.Name = "TradeIndexArt"/);
-  assert.match(client,/modelIcon\(row, gi\[1\], gi\[2\], gi\[3\], listPx, g\.name, gi\[4\]\)/);
+  assert.match(client,/modelIcon\(row, gi\[1\], gi\[2\], gi\[3\], listPx, g\.name, gi\[4\], nil, nil, true\)/);
+  // 목록의 지연 생성은 실제 등록 Cargo 모델 사용을 대체하지 않는다.
+  assert.match(client,/local lazy = deferPreview and px < 144 and not shipRefit and \(kind == "Cargo" or kind == "Naval"\)/);
   // [현행 탭 교역] 제거된 별도 cardF 화면 대신 목록의 실제 상품 ID와 원화 바인딩을 확인한다.
   assert.match(client,/local listArtId = AssetIds\["Goods\/" \.\. g\.id\]/);
   // 현행 디자인은 별도 음영 이미지 대신 종이 프레임 안에 승인 원화를 직접 표시한다.
@@ -823,8 +825,11 @@ test('Mare harbor animals preserve imported mesh scale and verify final bounds',
   assert.match(scene,/if isAnimal or distantBackdrop then\s*local _, actualSize = m:GetBoundingBox\(\)\s*local actualAxis = if isAnimal then math\.max\(actualSize\.X, actualSize\.Y, actualSize\.Z\)/);
   assert.match(scene,/math\.abs\(actualAxis - desiredSize\) > desiredSize \* 0\.2/);
   assert.match(scene,/local asset = if species == "dog" then "dog-pug" else species/);
-  // 오리도 승인된 원본 등록 전에는 숨기고, 등록 이후 기존 수입 모델 경로만 사용한다.
-  assert.match(scene,/local m = if k and AssetIds\["Animals\/" \.\. asset\]\s*then importedModel\(folder, "Animals", asset, pos, k\[1\], false, coat\) else nil\s*if not m then return end/);
+  // 최신 가축 원본 교체와 개체별 크기 차이를 유지하되 미등록 원본은 표시하지 않는다.
+  assert.match(scene,/if species == "donkey" and AssetIds\["Animals\/donkey-rig"\] then asset = "donkey-rig" end/);
+  assert.match(scene,/if AssetIds\["Animals\/" \.\. species \.\. "_v2"\] then asset = species \.\. "_v2" end/);
+  assert.match(scene,/local bodyScale = if young then 0\.72 \+ hashA \* 0\.1 else 0\.92 \+ hashA \* 0\.2/);
+  assert.match(scene,/local m = if k and AssetIds\["Animals\/" \.\. asset\]\s*then importedModel\(folder, "Animals", asset, pos, k\[1\] \* bodyScale, false, coat\) else nil\s*if not m then return end/);
 });
 
 test('Mare animals and harbor life models retain exact CC0 source hashes without a fake native quality pass',()=>{
@@ -1187,7 +1192,40 @@ for option,reason in [('bad_index','GLB_INDEX_RANGE'),('nan','GLB_NONFINITE_POSI
     try: inspect_held_animal_glb(glb(**{option:True}))
     except ValueError as e: assert str(e)==reason,(option,e)
     else: raise AssertionError(option)
+# 동일 검사 함수로 실제 스킨 버퍼를 검증한다.
+def skinned_glb(case='valid'):
+    pos=struct.pack('<9f',0,0,0,1,0,0,0,1,0)
+    idx=struct.pack('<3000H',*([0,1,2]*1000))
+    ji=bytes([2 if case=='joint_index' else 1,0,0,0]*3)
+    integer=case in ('normalized','unnormalized')
+    we=bytes([128,127,0,0]*3) if integer else struct.pack('<12f',*([float('nan') if case=='nan_weight' else -0.1 if case=='negative_weight' else 0.2 if case=='weight_sum' else 0.5,0.5,0,0]*3))
+    chunks=[pos,idx,ji,we]
+    views=[];binary=b''
+    for chunk in chunks:
+        views.append({'buffer':0,'byteOffset':len(binary),'byteLength':len(chunk)})
+        binary+=chunk
+    attrs={'POSITION':0,'JOINTS_0':2,'WEIGHTS_0':3}
+    if case=='missing_weights': del attrs['WEIGHTS_0']
+    model={'asset':{'version':'2.0'},'buffers':[{'byteLength':len(binary)}],
+      'bufferViews':views,'accessors':[
+        {'bufferView':0,'componentType':5126,'count':3,'type':'VEC3'},
+        {'bufferView':1,'componentType':5123,'count':3000,'type':'SCALAR'},
+        {'bufferView':2,'componentType':5121,'count':3,'type':'VEC4'},
+        {'bufferView':3,'componentType':5121 if integer else 5126,'count':2 if case=='count' else 3,'type':'VEC4','normalized':case=='normalized'}],
+      'meshes':[{'primitives':[{'attributes':attrs,'indices':1}]}],
+      'nodes':[{'name':'Root','children':[1]},{'name':'Body'},{'mesh':0,'skin':0}],
+      'skins':[{'joints':[0,1]}]}
+    meta=json.dumps(model).encode();meta+=b' '*((-len(meta))%4);binary+=b'\x00'*((-len(binary))%4)
+    return b'glTF'+struct.pack('<III',2,28+len(meta)+len(binary),len(meta))+b'JSON'+meta+struct.pack('<I',len(binary))+b'BIN\x00'+binary
+for case in ('valid','normalized'):
+    result=inspect_held_animal_glb(skinned_glb(case))
+    assert result['jointCount']==2 and result['visualQualityApproved'] is False
+for case,reason in [('joint_index','GLB_SKIN_JOINT_INDEX'),('nan_weight','GLB_SKIN_WEIGHT_VALUE'),('negative_weight','GLB_SKIN_WEIGHT_VALUE'),('weight_sum','GLB_SKIN_WEIGHT_SUM'),('missing_weights','GLB_SKIN_ATTRIBUTES'),('count','GLB_SKIN_ACCESSOR_LAYOUT'),('unnormalized','GLB_SKIN_ACCESSOR_LAYOUT')]:
+    try: inspect_held_animal_glb(skinned_glb(case))
+    except ValueError as e: assert str(e)==reason,(case,e)
+    else: raise AssertionError(case)
 print('MARE_HELD_ANIMAL_GEOMETRY_FIXTURES=8')
+print('MARE_HELD_ANIMAL_SKIN_FIXTURES=9')
 data=glb()
 digest=hashlib.sha256(data).hexdigest()
 proof={'source':'https://github.com/owner/repo/blob/'+'a'*40+'/animal/Goat.glb',
@@ -1263,8 +1301,12 @@ with tempfile.TemporaryDirectory() as root:
     shared=Path(root)/'src'/'ReplicatedStorage'/'Shared'
     shared.mkdir(parents=True)
     (shared/'Pose.luau').write_text('"hair_test"',encoding='utf-8')
+    (shared/'NavalBattle.luau').write_text('if opts.isBoss and (id == "kraken" or id == "sea_serpent" or id == "siren") and AssetIds["Monsters/" .. id] then\nelseif opts.bossId == "ghost_ship" then newShip("ship-ghost"',encoding='utf-8')
+    (docs/'BOSS_BRIEF.md').write_text('### 8-3. 대상\n| G13 | 돌거인 | 거상 | Monsters/boss_g13.glb | 암벽 |\n| H01 | 크라켄 | 촉수 | Monsters/kraken.glb | 촉수 |\n| H02 | 바다뱀 | 긴 몸 | Monsters/sea_serpent.glb | 비늘 |\n| H03 | 세이렌 | 수생 | Monsters/siren.glb | 꼬리 |\n| H04 | 유령선 | 선박 | Naval/ghost_ship-v5.glb | 돛 |\n| G01 | 거인 | 인간형 | 기존 People 조합 | 체형 |\n### 8-4. 인계\n',encoding='utf-8')
     (docs/'residents').mkdir()
     (docs/'residents'/'jobs.md').write_text('| Sailor ('+tick+'sailor'+tick+') | x |',encoding='utf-8')
+    (docs/'residents'/'OUTFIT_SPEC.md').write_text('| korea | x |\n| desert(북아프리카) | x |\n',encoding='utf-8')
+    (ports/'CULTURE_SET.md').write_text(''.join('| '+tick+name+tick+' | x |'+chr(10) for name in ('house_1','house_2','house_3','bld_market_stalls','plaza_center','street_lamp','bld_well','bld_mill')),encoding='utf-8')
     (docs/'discoveries').mkdir()
     (docs/'discoveries'/'MISSING.md').write_text('- zoo_otter test',encoding='utf-8')
     seed=[]
@@ -1277,6 +1319,10 @@ with tempfile.TemporaryDirectory() as root:
     battle_status={}
     outstanding=scene_source_targets({'Town/a_house_1':{'assetId':'10','assetType':'Model','usePermissionGranted':True},
                                       'Town/b_house_1':{'assetId':'11','assetType':'Image','usePermissionGranted':True},
+                                      'Town/korea_house_1':{'assetId':'13','assetType':'Model','usePermissionGranted':True},
+                                      'Town/desert_house_1':{'assetId':'14','assetType':'Model','usePermissionGranted':False},
+                                      'Naval/ship-ghost':{'assetId':'15','assetType':'Model','usePermissionGranted':True},
+                                      'Monsters/siren':{'assetId':'16','assetType':'Model','usePermissionGranted':True},
                                       'Naval/sea_test_far':{'assetId':'12','assetType':'Model','usePermissionGranted':True}},status,battle_status)
     assert status['portCount']==2 and status['planned']==4 and status['registeredModelRights']==1
     assert status['heldUnverified']==1 and status['missingOriginal']==2
@@ -1284,8 +1330,23 @@ with tempfile.TemporaryDirectory() as root:
     assert status['ports'][0]['stages']['3']=={'planned':1,'registeredModelRights':0}
     assert status['ports'][1]['nextMissing']==[{'assetKey':'Town/b_house_1','tier':1},{'assetKey':'Town/b_plaza','tier':2}]
     assert outstanding['hair_test']=='People' and outstanding['example']=='Monsters'
+    assert outstanding['outfit_korea_vest']=='People' and outstanding['outfit_desert_stole']=='People'
+    assert outstanding['hair_korea_female_old']=='People' and outstanding['hair_desert_male_child']=='People'
     assert outstanding['sailor_work']=='Motion' and outstanding['otter_rig']=='Rig'
-    assert {k:v for k,v in outstanding.items() if v in ('Town','Naval','Terrain')}=={'a_lamp':'Town','b_house_1':'Town','b_plaza':'Town','field_one':'Terrain','sea_test_near':'Naval','sea_test_mid':'Naval'}
+    common=status['cultureCommon']
+    assert common['cultureCount']==2 and common['planned']==16 and common['registeredModelRights']==1
+    assert common['missingOriginal']==15 and common['heldUnverified']==0
+    assert 'korea_house_1' not in outstanding and outstanding['desert_house_1']=='Town'
+    assert outstanding['korea_bld_mill']=='Town' and outstanding['desert_plaza_center']=='Town'
+    assert common['nativeRuntimeVerified'] is False and common['visualQualityApproved'] is False
+    assert {k:v for k,v in outstanding.items() if v in ('Town','Naval','Terrain') and not k.startswith(('korea_','desert_'))}=={'a_lamp':'Town','b_house_1':'Town','b_plaza':'Town','field_one':'Terrain','sea_test_near':'Naval','sea_test_mid':'Naval'}
+    boss=battle_status['bossImplementation']
+    assert boss['plannedBosses']==6 and len(boss['runtimeModelReferences'])==4
+    assert boss['candidateKeysUnconfirmed']==1 and boss['combinationReviewRequired']==1
+    assert outstanding['kraken']=='Monsters' and outstanding['sea_serpent']=='Monsters'
+    assert 'siren' not in outstanding and 'ship-ghost' not in outstanding and 'boss_g13' not in outstanding
+    assert boss['bosses'][4]['assetKey']=='Naval/ship-ghost'
+    assert boss['nativeRuntimeVerified'] is False and boss['visualQualityApproved'] is False
     assert battle_status['seaCount']==1 and battle_status['siteCount']==1 and battle_status['questBriefCount']==2
     assert battle_status['planned']==4 and battle_status['registeredModelRights']==1 and battle_status['missingOriginal']==3
     assert battle_status['seas'][0]['layers']['far']['state']=='REGISTERED_MODEL_RIGHTS'
@@ -2801,8 +2862,11 @@ test('Mare V5 original 38 material colors and wood cloth metal visuals survive R
   assert.match(ui,/local regionMaterials = \{/);
   assert.match(ui,/local regionPaint = \{/);
   assert.match(ui,/if icon then withIcon\(row, icon\[1\], icon\[2\], icon\[3\], 76\) end/,'all 36 cards show small distinct models');
-  assert.match(ui,/local textHeight = math\.max\(layout\.AbsoluteContentSize\.Y \+ 12, iconHeight\)/,'descriptions and icons grow with content to avoid mobile clipping');
-  assert.match(ui,/local targetHeight = math\.max\(minH, textHeight \+ \(row:GetAttribute\("FooterHeight"\) or 0\)/,'row height preserves content and footer');
+  assert.match(ui,/local contentHeight = layout\.AbsoluteContentSize\.Y/,'measure current description content');
+  assert.match(ui,/local textHeight = math\.max\(contentHeight \+ 12, iconHeight\)/,'descriptions and icons grow with content to avoid mobile clipping');
+  assert.match(ui,/if stackIcon then textHeight = iconHeight \+ contentHeight \+ 12 end/,'narrow rows reserve vertical space for both icon and description');
+  assert.match(ui,/local footerHeight = row:GetAttribute\("FooterHeight"\) or 0/,'measure current footer');
+  assert.match(ui,/local targetHeight = math\.max\(minH, textHeight \+ footerHeight \+ \(if narrow then buttonRows \* 60 \+ 6 else 0\)\)/,'row height preserves content, footer and narrow action buttons');
   assert.match(ui,/if row\.Size\.Y\.Offset ~= targetHeight then row\.Size = UDim2\.new\(1, -6, 0, targetHeight\) end/,'actual row resizes to measured content');
   assert.match(ui,/if kind == "Naval" then Color3\.fromRGB\(135, 140, 145\)/,'neutral ship lighting reveals materials');
 });
@@ -2953,4 +3017,160 @@ test('Mare indexed PNG audit separates exact registered SHA from archived and pe
   assert.ok(block.includes('ART_PALETTE256_OTHER_SOURCE'));
   assert.ok(block.includes('ART_PALETTE256_REGISTERED_KEYS='));
   assert.ok(block.includes('PNG_INDEXED_HEADER_ONLY_NOT_FULL_COLOR_OR_RUNTIME_AUDIT'));
+});
+
+
+test('강화 자산 미연결 등록 대상은 동일 게임 본편 또는 최신 전용 비공개 검증 장소만 허용',()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mare-private-target-'));
+  try{
+    const source=fs.readFileSync('tools/devloop/register_asset.py','utf8');
+    const script=String.raw`import sys,tempfile,pathlib,subprocess,json,shutil,os
+root=pathlib.Path(sys.argv[1]); fixture=pathlib.Path(sys.argv[2]); game=fixture/'roblox-games/mare-essentia'; hold=game/'assets/inbox-hold'; hold.mkdir(parents=True); model=hold/'test.glb'; model.write_bytes(b'fixture')
+tools=fixture/'tools/devloop'; tools.mkdir(parents=True)
+for name in ('register_asset.py','glb_tool.py','glb_preview.py','review_answer.py'):
+    shutil.copy2(root/'tools/devloop'/name,tools/name)
+policy=fixture/'company-learning'; policy.mkdir(); shutil.copy2(root/'company-learning/platform-release-roadmap.json',policy/'platform-release-roadmap.json')
+(game/'experience-target.json').write_text(json.dumps({'gameId':'mare-essentia','universeId':'100','placeId':'200'}))
+def git(*args):
+    return subprocess.check_output(['git',*args],cwd=fixture,text=True,stderr=subprocess.DEVNULL).strip()
+git('init','-b','company-runtime'); git('config','user.name','fixture'); git('config','user.email','fixture@example.invalid'); git('remote','add','origin',str(fixture))
+target={'gameId':'mare-essentia','universeId':'101','placeId':'201','verified':True,'dedicated':True,'shared':False,'internalOnly':True,'publicDiscoveryAllowed':False,'visibilityIntent':'PRIVATE_OR_RESTRICTED_TEST_EXPERIENCE','bootstrapState':'PUBLISHED_PRIVATE'}
+runtime={'published':True,'validationOnly':True,'releaseClaim':False,'canonicalGameTarget':False,'universeId':'101','placeId':'201','versionNumber':'1','sourceRevision':'a'*40,'artifactIdentity':'sha256:'+'b'*64}
+item={'gameId':'mare-essentia','robloxValidationTarget':target,'robloxRuntimeCandidateEvidence':runtime,'robloxSourceCommit':runtime['sourceRevision'],'robloxBuildArtifactIdentity':runtime['artifactIdentity']}
+def record(items,refresh=True):
+    (fixture/'development-queue.json').write_text(json.dumps({'items':items}))
+    git('add','development-queue.json'); git('commit','--allow-empty','-m','fixture'); 
+    if refresh: git('update-ref','refs/remotes/origin/company-runtime',git('rev-parse','HEAD'))
+def run(u='101',p='201',resume=False):
+    r=subprocess.run([sys.executable,str(tools/'register_asset.py'),str(game),'--refined-private-check',str(model),'--target',u,p]+(['--resume'] if resume else []),cwd=fixture,text=True,capture_output=True)
+    assert r.returncode!=0
+    return r.stdout+r.stderr
+record([item])
+assert 'TARGET_LEDGER_VERIFIED=101:201:' in run()
+assert 'CANONICAL_UNBOUND_TARGET_VERIFIED=100:200:' in run('100','200')
+assert 'PREFLIGHT=REJECTED' in run('100','200')  # 대상 승인만으로 후보 등록 승인 아님
+record([{**item,'robloxPublicationTarget':{'gameId':'mare-essentia','universeId':'100','placeId':'200'}}]); assert 'CANONICAL_UNBOUND_TARGET_VERIFIED=100:200:' in run('100','200')
+record([{**item,'robloxPublicationTarget':{'gameId':'other','universeId':'100','placeId':'200'}}]); assert 'CANONICAL_PUBLICATION_TARGET_MISMATCH' in run('100','200')
+record([{**item,'robloxValidationTarget':{**target,'universeId':'100'}}]); assert 'CANONICAL_VALIDATION_TARGET_COLLISION' in run('100','200')
+record([item,{'gameId':'other','robloxPublicationTarget':{'placeId':'200'}}]); assert 'OTHER_GAME_TARGET_FORBIDDEN' in run('100','200')
+record([item]); record([item],False); assert 'RUNTIME_LEDGER_STALE' in run('100','200')
+record([item]); assert 'CANONICAL_TARGET_FORBIDDEN' in run('100','201')
+assert 'CANONICAL_TARGET_FORBIDDEN' in run('101','200')
+record([{'gameId':'mare-essentia'}]); assert 'VERIFIED_VALIDATION_TARGET_REQUIRED' in run()
+record([item,{'gameId':'other','robloxValidationTarget':{'universeId':'101'}}]); assert 'OTHER_GAME_TARGET_FORBIDDEN' in run()
+record([item]); record([item],False); assert 'RUNTIME_LEDGER_STALE' in run()
+record([item])
+import hashlib
+digest=hashlib.sha256(b'fixture').hexdigest()
+(game/'assets-registered.json').write_text(json.dumps({'assets':{}}))
+model=hold/'ship-refit-basic-p0-full.glb'; model.write_bytes(b'fixture')
+proof={'derived':True,'sourceSha256':digest,'shipBlueprintId':'ship','cannon':'basic','plating':0,'variant':'full','originalFiles':[{'assetKey':'Naval/ship-v5','repositoryPath':'missing'}]}
+def evidence():
+    pathlib.Path(str(model)+'.license.json').write_text(json.dumps(proof))
+    pathlib.Path(str(model)+'.quality.json').write_text(json.dumps({'selected':digest}))
+evidence()
+assert 'UNIFIED_MOBILE_CANDIDATE_REQUIRED' in run('100','200')
+model=hold/'ship-refit-basic-p0-mobile.glb'; model.write_bytes(b'fixture')
+proof['variant']='mobile'; proof['originalFiles'][0]['assetKey']='Naval/ship-v5-mobile'; evidence()
+pending=game/'assets-refined-pending.json'
+pending.write_text(json.dumps({'gameId':'mare-essentia','universeId':'100','assets':{'Naval/ship-refit-basic-p0':{'sourceSha256':digest}}}))
+assert 'UNIFIED_ALREADY_RECORDED' in run('100','200')
+pending.write_text(json.dumps({'gameId':'other','universeId':'100','assets':{}}))
+assert 'UNIFIED_PENDING_LEDGER_INVALID' in run('100','200')
+quality=pathlib.Path(str(model)+'.quality.json'); quality.write_text(json.dumps({'selected':digest,'sourceSha256':'a'*64,'reviewEvidence':{'sheetSha256':'b'*64}}))
+review=pathlib.Path(str(model)+'.review'); review.mkdir(); (review/'REVIEW.md').write_text('fixture')
+entry={'sourceSha256':digest,'source':str(model.relative_to(fixture)),'parentSha256':'a'*64,'sheetSha256':'b'*64,'qualityReportSha256':hashlib.sha256(quality.read_bytes()).hexdigest(),'reviewSha256':hashlib.sha256((review/'REVIEW.md').read_bytes()).hexdigest(),'assetType':'Model','license':proof.get('license'),'activeBinding':False,'nativeRuntimeVerified':False,'usePermissionGranted':False,'registrationStatus':'UPLOAD_OPERATION_PENDING','operationPath':'operations/known'}
+def save_entry():
+    pending.write_text(json.dumps({'gameId':'mare-essentia','universeId':'100','assets':{'Naval/ship-refit-basic-p0':entry}}))
+save_entry()
+assert 'UNIFIED_ALREADY_RECORDED' in run('100','200')
+assert "PREFLIGHT=REJECTED: 'Naval/ship-v5-mobile'" in run('100','200',True)
+entry['registrationStatus']='UPLOAD_REQUEST_RESERVED'; save_entry()
+assert 'UNIFIED_RESUME_EVIDENCE_INVALID' in run('100','200',True)
+entry['registrationStatus']='ASSET_ID_ISSUED_PERMISSION_PENDING'; entry['assetId']='300'; save_entry()
+assert "PREFLIGHT=REJECTED: 'Naval/ship-v5-mobile'" in run('100','200',True)
+entry['reviewSha256']='c'*64; save_entry()
+assert 'UNIFIED_RESUME_EVIDENCE_INVALID' in run('100','200',True)
+pending.unlink()
+assert 'UNIFIED_RESUME_RECORD_REQUIRED' in run('100','200',True)
+(game/'assets-registered.json').write_text(json.dumps({'assets':{'Naval/ship-refit-basic-p0':{}}}))
+assert 'UNIFIED_ACTIVE_KEY_ALREADY_EXISTS' in run('100','200')
+assert model.read_bytes()==b'fixture'
+`;
+    assert.match(source,/REFINED_PRIVATE_CANONICAL_TARGET_FORBIDDEN/);
+    assert.match(source,/registrationLedgerMustRemainSeparateFromActiveBindings/);
+    assert.match(source,/canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse/);
+    execFileSync('python3',['-c',script,process.cwd(),dir],{encoding:'utf8',timeout:30000});
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('강화 통합형 업로드는 기존 등록 루프와 원격 미장착 장부만 사용하고 활성 게시를 변경하지 않는다',()=>{
+  const file='tools/mare-essentia-upload-assets.mjs';
+  const source=fs.readFileSync(file,'utf8');
+  execFileSync(process.execPath,['--check',file],{encoding:'utf8'});
+  const gate=source.slice(source.indexOf('if (refinedRegisterArg) {'),source.indexOf('async function persistRefinedLedger()'));
+  assert.ok(gate.includes("GITHUB_WORKFLOW!=='Owner Mare Essentia Register Assets'"));
+  assert.ok(gate.includes("tools/company-shared-context.mjs"));
+  assert.ok(gate.includes("MODEL_REFINEMENT_UNIFIED_PREFLIGHT="));
+  assert.ok(gate.includes("MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS"));
+  assert.ok(gate.includes("report.selected!==digest"));
+  const save=source.slice(source.indexOf('async function persistRefinedLedger()'),source.indexOf('async function prepareLicensedOriginals()'));
+  assert.ok(save.includes("current!==refinedLedgerSha"));
+  assert.ok(save.includes("readRemote()!==expected"));
+  const upload=source.slice(source.indexOf("registrationStatus:'UPLOAD_REQUEST_RESERVED'"));
+  assert.ok(upload.indexOf('await persistRefinedLedger()')<upload.indexOf("method: 'POST'"));
+  assert.ok(upload.indexOf('UPLOAD_OPERATION_PENDING')>=0 && upload.indexOf('let assetId =')>upload.indexOf('UPLOAD_OPERATION_PENDING'));
+  assert.ok(upload.indexOf('ASSET_ID_ISSUED_PERMISSION_PENDING')<upload.indexOf('pendingPermissions.push({id, assetId})'));
+  assert.ok(upload.includes('REFINED_REGISTER_ASSET_ID_CONFLICT'));
+  assert.ok(upload.includes("registrationStatus='REGISTERED_PRIVATE_RUNTIME_QA_PENDING'"));
+  assert.ok(source.includes("refinedPlan ? refinedLedgerPath : JSON_OUT"));
+  const finish=source.slice(source.indexOf("const row=registry.assets['Naval/'+refinedPlan.name]"));
+  assert.ok(finish.indexOf('process.exit(confirmed?0:1)')<finish.indexOf('await fs.writeFile(JSON_OUT'));
+  assert.ok(finish.indexOf('process.exit(confirmed?0:1)')<finish.indexOf('await fs.writeFile(LUAU_OUT'));
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  assert.ok(workflow.includes('gh workflow run owner-mare-essentia-direct-publish.yml --ref main'));
+});
+
+test('강화 등록 중단 복구는 기존 작업 번호나 발급 ID만 사용한다',()=>{
+  const source=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const flow=source.slice(source.indexOf("registrationStatus:'UPLOAD_REQUEST_RESERVED'"),source.indexOf('// 사용 권한: 공식 BatchGrantPermissionsRequest'));
+  assert.ok(flow.includes('if (item.refined && item.resume)'));
+  assert.ok(flow.includes('initial={path:row.operationPath}'));
+  assert.ok(flow.includes("} else {\n      initial = await request"));
+  assert.ok(flow.includes("item.resume && registry.assets[id].registrationStatus==='ASSET_ID_ISSUED_PERMISSION_PENDING'"));
+  assert.ok(source.includes('remoteSha!==refinedLedgerSha'));
+  assert.ok(source.includes("MODEL_REFINEMENT_UNIFIED_RESUME="));
+});
+
+// 기존 정기 등록 경로에서 미장착 승인 후보만 발급하고 재개한다.
+test('refined automatic registration uses the existing scheduled owner route only',()=>{
+  const w=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  const start=w.indexOf('      - name: Register one reviewed refined model through existing owner route');
+  const end=w.indexOf('      - name: Upload licensed models and menu icons to Roblox and write AssetIds',start);
+  assert.ok(start>=0&&end>start);
+  const s=w.slice(start,end);
+  for(const required of ['github.event_name == \'schedule\'','tools/company-shared-context.mjs','refs/remotes/origin/company-runtime','UPLOAD_OPERATION_PENDING','ASSET_ID_ISSUED_PERMISSION_PENDING','git\',\'ls-files\',\'--error-unmatch','MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS','tools/devloop/register_asset.py','tools/mare-essentia-upload-assets.mjs','--refined-register=','--refined-resume','REFINED_AUTO_REGISTERED_RUNTIME_QA_PENDING'])assert.ok(s.includes(required),required);
+  assert.ok(s.indexOf('MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS')<s.indexOf('--refined-register='));
+  assert.doesNotMatch(s,/--all-yes|publishRobloxPlace|activateUniverse|AssetIds\.luau/);
+  const py=s.split("python3 - <<'PY'\n")[1].split('\n          PY')[0].replace(/^          /gm,'');
+  execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:py,encoding:'utf8'});
+});
+
+// 모든 승인 원화 종류는 기존 정기 등록 경로에서만 발급한다.
+test('approved art recovery covers all existing image directories and preserves original IDs',()=>{
+ const w=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+ const s=w.slice(w.indexOf('      - name: Select existing full registration'),w.indexOf('      - name: Restore full-color originals'));
+ for(const kind of ['CardArt','Goods','Menu','Portraits','Materials'])assert.ok(s.includes(kind));
+ assert.ok(s.includes('name in sealed'));
+ assert.ok(s.includes("old.get('sourceSha256')==digest and old.get('usePermissionGranted') is True"));
+ assert.ok(s.includes('hashlib.sha256(raw).hexdigest()!=digest'));
+ assert.ok(s.includes('raw[25] in (2,6)'));
+ const py=s.split("python3 - <<'PYRECOVERY'\n")[1].split('\n          PYRECOVERY')[0].replace(/^          /gm,'');
+ execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:py,encoding:'utf8'});
+ const u=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+ assert.ok(u.includes("['Menu','Portraits','Materials'].includes(item.kind)"));
+ assert.ok(u.includes('APPROVED_IMAGE_SOURCE_CHANGED_REUPLOAD'));
+ assert.ok(u.includes("(item.assetType === 'Image' && approvedImages[id] === sourceSha256)"));
+ assert.ok(u.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
+ execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
 });

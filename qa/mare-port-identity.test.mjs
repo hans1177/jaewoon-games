@@ -23,7 +23,7 @@ test('시작 항구 15곳 모두 정체성 표와 5단계 길 재질을 가진�
 
 test('마을이 정체성 표로 길·땅 재질을 정한다', () => {
   assert.match(scene, /local PortIdentity = require\(script\.Parent:WaitForChild\("PortIdentity"\)\)/);
-  assert.match(scene, /PortIdentity\.streetAt\(scenePortId, sceneLevel\)/);
+  assert.match(scene, /PortIdentity\.streetAt\(scenePortId, level or sceneLevel\)/);
   assert.match(scene, /plate\.Material = if identityGround then identityGround\[1\]/);
 });
 
@@ -44,8 +44,8 @@ test('항구별 길 원본과 골목 정렬은 기존 마을 렌더러에 연결
     assert.ok(scene.includes('villageLayout == "' + layout + '"'), layout + ' 마을 배치');
   }
   assert.match(scene, /local villageLayout = identity and identity\.layout or nil/);
-  assert.match(scene, /local streetName = PortIdentity\.streetAt\(info\.portId, lvl\)/);
-  assert.match(scene, /if pathKind and pathAsset and AssetIds\[pathKind \.\. "\/" \.\. pathAsset\] then/);
+  assert.match(scene, /local streetName = PortIdentity\.streetAt\(info\.portId, visualLevel\)/);
+  assert.match(scene, /local wanted = if pathKind and pathAsset and AssetIds\[pathKind \.\. "\/" \.\. pathAsset\]/);
   assert.match(scene, /CityPortVillageLayout/);
   assert.match(scene, /CityPortVillageStreet/);
   assert.match(scene, /local patchLimit = if streetTouch then 4 else 8/);
@@ -300,8 +300,10 @@ test('181개 항구 산업·시장·농업지구가 항구별 새로운 독립 �
   assert.match(scene, /folder:GetAttribute\("CityFacilityPosition_" \.\. tab\)/);
   assert.match(scene, /local plazaLocation = folder:GetAttribute\("CityPortPlazaLocation"\)/);
   assert.match(scene, /for _, site in facilityLocations do/);
-  assert.match(scene, /math\.abs\(x - site\.X\) < hx \+ 25/);
-  assert.match(scene, /math\.abs\(x - site\.X\) < halfX \+ 25/);
+  assert.match(scene, /math\.max\(25, tonumber\(folder:GetAttribute\("CityFacilityHalfX_" \.\. tab\)\) or 0\)/);
+  assert.match(scene, /math\.max\(25, tonumber\(folder:GetAttribute\("CityFacilityHalfZ_" \.\. tab\)\) or 0\)/);
+  assert.match(scene, /math\.abs\(x - site\.X\) < hx \+ footprint\.X and math\.abs\(z - site\.Z\) < hz \+ footprint\.Y/);
+  assert.match(scene, /math\.abs\(x - site\.X\) < halfX \+ footprint\.X and math\.abs\(z - site\.Z\) < halfZ \+ footprint\.Y/);
   assert.doesNotMatch(scene, /if x > -108 - halfX and math\.abs\(z\) > 17 - halfZ/);
   assert.match(scene, /for _, other in districts do/);
 });
@@ -604,14 +606,14 @@ test('런던 지시서: 양모·석탄·주석 시장과 장날 가판대·광�
   assert.match(scene, /coal = \{ "Cargo", "coal" \}/);
   assert.match(scene, /tin = \{ "Cargo", "tin" \}/);
   assert.ok(scene.includes('marketGoods = if info.portId == "london" then { "wool", "coal", "tin" }'));
-  assert.match(scene, /local londonMarketDay = info.portId == "london" and type\(info\.day\) == "number"/);
-  assert.match(scene, /require\(script\.Parent:WaitForChild\("Harbor"\)\)\.festivalAt\("europe", info\.day\)/);
+  assert.match(scene, /local londonMarketDay = info.portId == "london" and type\(day\) == "number"/);
+  assert.match(scene, /require\(script\.Parent:WaitForChild\("Harbor"\)\)\.festivalAt\("europe", day\)/);
   const sharedHarbor = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/Harbor.luau', 'utf8');
   assert.match(sharedHarbor, /function Harbor\.festivalAt\(region: string, day: number\)/);
   assert.match(sharedHarbor, /europe = \{ \{ day = 45, name = "사육제\(카니발\)" \}/);
   assert.match(scene, /put\("Town", stallAsset, 7, x, cz \+ side \* stallRowZ, false/);
   assert.match(scene, /"CityMarketStalls", stalls \+ londonExtraStalls/);
-  assert.match(scene, /"CityLondonMarketDay", londonMarketDay/);
+  assert.match(scene, /SetAttribute\("CityLondonMarketDay", londonMarketDay\)/);
   assert.ok(scene.includes('for index, mineral in { "coal", "tin" } do'));
   assert.match(scene, /AssetIds\["Cargo\/" \.\. mineral\]/);
   // 공통 원본 밧줄 배치와 런던 전용 대체 원본·진단을 각각 검증한다.
@@ -734,4 +736,14 @@ test('항구 기본 전수 181곳은 기존 마을 실측 검사를 동일 구�
     assert.equal(seen.length, 181);
     assert.equal(frames, 1991);
   } finally { fs.rmSync(temp, {recursive: true, force: true}); }
+});
+
+
+test('시설은 최고 성장 폭과 실물 외곽을 예약하고 가판대는 진열품 전체를 같은 위치로 이동한다', () => {
+  for (const k of ['CityFacilityHalfX_', 'CityFacilityHalfZ_', 'facilityFootprints[site]', 'hx + footprint.X', 'halfX + footprint.X', 'hx + 6', 'hz + 6', 'staged:GetBoundingBox()', 'not reserved(at.X, at.Z, hx, hz)', 'not nearStreet(at.X, hx * 2)', 'staged:PivotTo(staged:GetPivot() + chosen - spot)', 'RoadsideMarketRejectedCandidates', 'slot.nodes']) assert.ok(scene.includes(k),k);
+  const xs=[-18,-70,-122,-174];
+  for(let i=1;i<xs.length;i++) assert.ok(Math.abs(xs[i]-xs[i-1])-4>=48);
+  const separated=(a,b,h1,h2)=>Math.abs(a-b)>=h1+h2;
+  assert.equal(separated(0,31,22,19),false);
+  assert.equal(separated(0,48,22,19),true);
 });

@@ -4576,7 +4576,35 @@ export function createAssetDetailReviewPlan({customization={},styles=['CARTOON',
     seen.add(key);validCaptures.push({...capture});
   }
   const missing=items.flatMap(item=>styleKeys.flatMap(style=>targetPlatforms.filter(platform=>!seen.has([item.id,style,platform].join(':'))).map(platform=>({recipeId:item.id,styleFamily:style,platform}))));
-  const findingIds=new Set();
+  // [전 자산 국소 재가공] 기존 작업지시로 전달할 관측 실패별 처방. 신규 실행기나 승인 권한 없음.
+  const families=STUDIO_ASSET_FAMILIES;
+  const models=['CHARACTER','CREATURE','BUILDING','ENVIRONMENT','WEAPON','PROP'];
+  const motion=['CHARACTER','CREATURE','MOTION'];
+  const visual=[...models,'MATERIAL','SKILL','VFX','UI'];
+  const prescriptions={
+    SILHOUETTE_CHANGED:[models,'RESTORE_IDENTITY_PROPORTIONS_AND_REDUCE_LOCAL_SHAPE_CHANGE'],
+    DARK_AREA_INCREASED:[visual,'REDUCE_EXCESS_DARKNESS_KEEP_STYLE_VALUES'],
+    BRIGHT_AREA_INCREASED:[visual,'REDUCE_EXCESS_BRIGHTNESS_KEEP_STYLE_VALUES'],
+    HARSH_EDGE_INCREASED:[visual,'REFINE_LOCAL_EDGE_NORMAL_AND_SURFACE_CONTRAST'],
+    COLOR_DRIFT:[visual,'RESTORE_LOCKED_PALETTE_AND_MATERIAL_IDENTITY'],
+    EXCESS_REFLECTION:[[...models,'MATERIAL','VFX'],'TUNE_ROUGHNESS_SPECULAR_IN_EXISTING_MATERIAL'],
+    OVERLAP:[['CHARACTER','CREATURE','BUILDING','ENVIRONMENT','WEAPON','PROP','UI'],'REPAIR_LOCAL_VISUAL_CLEARANCE_KEEP_GAMEPLAY_BOUNDS'],
+    GROUND_CONTACT:[['CHARACTER','CREATURE','BUILDING','ENVIRONMENT','PROP','MOTION'],'CORRECT_VISUAL_CONTACT_KEEP_ROOT_AND_NAV_AUTHORITY'],
+    NAVIGATION_CLEARANCE:[['BUILDING','ENVIRONMENT','PROP'],'RESTORE_EXISTING_ROUTE_CLEARANCE_WITHOUT_TOPOLOGY_CHANGE'],
+    FOOT_SLIP:[motion,'REPAIR_PLANTED_CONTACT_WITHIN_LOCKED_EVENTS'],
+    JOINT_DEFORMATION:[motion,'REPAIR_BOUND_JOINT_ARCS_KEEP_RIG_AND_EVENT_TIMING'],
+    ATTACHMENT_PENETRATION:[['CHARACTER','CREATURE','WEAPON','PROP','MOTION'],'CORRECT_VISIBLE_ATTACHMENT_AND_CLOTHING_FIT'],
+    MOTION_TRANSITION:[motion,'REPAIR_POSE_VELOCITY_AND_SECONDARY_SETTLE'],
+    READABILITY:[['CHARACTER','CREATURE','BUILDING','ENVIRONMENT','WEAPON','PROP','SKILL','VFX','UI'],'RESTORE_ROLE_READABILITY_AT_ACTUAL_GAME_CAMERA'],
+    UI_CLIPPING:[['UI'],'REPAIR_VISUAL_LAYOUT_KEEP_TOUCH_TARGET_AND_NAVIGATION'],
+    VFX_DENSITY:[['VFX','SKILL'],'REDUCE_EXCESS_PARTICLE_DENSITY_KEEP_EVENT_AND_TELEGRAPH'],
+    AUDIO_DISTORTION:[['AUDIO'],'REPAIR_CLIPPING_AND_MIX_KEEP_EVENT_TIMING'],
+    AUDIO_SYNC:[['AUDIO','SKILL','VFX'],'REPAIR_PRESENTATION_SYNC_KEEP_GAMEPLAY_EVENT_TIMING'],
+    PERFORMANCE_REGRESSION:[families,'REDUCE_MEASURED_PRESENTATION_COST_KEEP_IDENTITY_AND_BEHAVIOR'],
+    VIEW_QUALITY_LOSS:[visual,'REPAIR_MEASURED_VIEW_REGION_KEEP_IDENTITY'],
+    LOW_MEAN_GAIN:[visual,'REPAIR_WEAKEST_OBSERVED_DETAIL_WITHOUT_LOWERING_GATE']
+  };
+  const findingIds=new Set(),repairKeys=new Set(),duplicateFindings=[];
   for(const finding of findings){
     const item=byId.get(finding?.recipeId),reasons=[];
     if(!finding||!text(finding.id)||findingIds.has(finding.id)){rejectedFindings.push({id:finding?.id||null,reasons:['FINDING_ID_REQUIRED_OR_DUPLICATED']});continue;}
@@ -4590,10 +4618,20 @@ export function createAssetDetailReviewPlan({customization={},styles=['CARTOON',
     const keys=uniq(Array.isArray(finding.parameterKeys)?finding.parameterKeys:[]);
     if(!keys.length||keys.some(key=>!Object.hasOwn(item?.parameters||{},key)))reasons.push('EXISTING_PARAMETER_TARGET_REQUIRED');
     if(keys.some(key=>(item?.lockedParameters||[]).includes(key)))reasons.push('LOCKED_IDENTITY_TARGET');
+    if(Array.isArray(item?.editableParameters)&&keys.some(key=>!item.editableParameters.includes(key)))reasons.push('OUTSIDE_DECLARED_EDIT_SCOPE');
+    const failureCode=finding.failureCode===undefined?null:upper(finding.failureCode);
+    const prescription=failureCode&&Object.hasOwn(prescriptions,failureCode)?prescriptions[failureCode]:null;
+    if(finding.failureCode!==undefined&&(!prescription||!prescription[0].includes(item?.family)))reasons.push('FAILURE_CODE_NOT_SUPPORTED_FOR_FAMILY');
     if(reasons.length){rejectedFindings.push({id:finding.id,reasons});continue;}
+    // 같은 원본·촬영·부위·시간·편집 범위·소견만 중복 억제한다.
+    const fingerprint=stable([finding.recipeId,finding.sourceHash,finding.platform,finding.styleFamily,finding.artifactHash,
+      finding.region,range,[...keys].sort(),finding.severity,finding.observed,finding.requestedChange,failureCode]);
+    if(repairKeys.has(fingerprint)){duplicateFindings.push(finding.id);continue;}
+    repairKeys.add(fingerprint);
     repairs.push({findingId:finding.id,recipeId:item.id,baseAssetId:item.baseAssetId,sourceHash:item.sourceHash,
       severity:finding.severity,region:finding.region,normalizedTimeRange:[...range],
       observed:finding.observed,requestedChange:finding.requestedChange,
+      ...(prescription?{failureCode,repairPrescription:prescription[1],recaptureRequired:true,retainPriorVerifiedBinding:true}:{}),
       evidence:{artifactRef:capture.artifactRef,artifactHash:capture.artifactHash,platform:capture.platform,styleFamily:capture.styleFamily},
       recipe:{id:item.id,family:item.family,subfamily:item.subfamily,baseAssetId:item.baseAssetId,previousParameters:{...item.parameters},parameters:{},editableParameters:keys,lockedParameters:[...item.lockedParameters],identityAnchors:[...item.identityAnchors]},
       applyNewValuesOnlyAfterAuthoring:true,closed:false,runtimeVerified:false});
@@ -4604,7 +4642,7 @@ export function createAssetDetailReviewPlan({customization={},styles=['CARTOON',
     comparisonStyles:freezeList(styleKeys.filter(key=>ASSET_STYLE_PROFILES[key]).map(key=>({styleFamily:key,styleBible:createStyleBible({styleFamily:key}),motionModifiers:ASSET_STYLE_PROFILES[key].motion}))),
     captureContract:{...captureContract},subjects:freezeList(items.map(item=>({recipeId:item.id,baseAssetId:item.baseAssetId,sourceHash:item.sourceHash,parameters:item.parameters,lockedParameters:item.lockedParameters,identityAnchors:item.identityAnchors}))),
     issues:freezeList(issues),missingCaptures:freezeList(missing),acceptedCaptureCount:validCaptures.length,
-    repairs:freezeList(repairs),rejectedFindings:freezeList(rejectedFindings),
+    repairs:freezeList(repairs),rejectedFindings:freezeList(rejectedFindings),duplicateFindings:freezeList(duplicateFindings),
     nextAction:repairs.length?'REPAIR_SPECIFIED_REGIONS_THEN_RECAPTURE_SAME_CONDITIONS':'CAPTURE_AND_REVIEW_SAME_CONDITIONS',
     protectedSemantics:freezeList(['GAMEPLAY_EVENTS','CLIP_DURATION','ROOT_AUTHORITY','MAP_CONNECTIVITY','UI_HIT_TARGETS','SAVE_MEANING']),
     captureMetadataIsNotQualityProof:true,sourceMutationPerformed:false,runtimeVerified:false
