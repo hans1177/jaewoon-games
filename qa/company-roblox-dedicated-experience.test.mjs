@@ -3321,6 +3321,10 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
   assert.ok(code.includes('entry.get("license") != "cc0"'));
   assert.ok(code.includes('collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
   assert.ok(workflow.includes('MARE_RESIDENT_DATASET_PROOF_INVALID'));
+  assert.ok(residentCollector.includes('"Town/" + name in observed'));
+  assert.ok(residentCollector.includes('proof["regionalAdaptationRequired"] = True'));
+  assert.ok(workflow.includes('OBJAVERSE_SCENE_HELD_ONLY'));
+  assert.ok(workflow.includes("proof.get('regionalAdaptationRequired') is not True"));
   execFileSync('python3',['-c', [
     'import ast,re',
     'tree=ast.parse(open("tools/devloop/assets_wanted.py", encoding="utf-8").read())',
@@ -3337,6 +3341,12 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
     'targets=dict((name,(query,terms)) for name,query,terms in ast.literal_eval(next(n.value for n in collector.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="targets")))',
     'aliases=ast.literal_eval(next(n.value for n in collector.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="query_aliases"))',
     'assert len(targets)==42 and set(aliases)<=set(targets)',
+    'landmarks=next(n.value for n in collector.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="landmark_targets")',
+    'assert {v.elts[0].value for v in landmarks.elts}=={"istanbul_landmark_base","istanbul_landmark_full"}',
+    'pattern=ast.literal_eval(next(n.value for n in collector.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="landmark_terms"))',
+    'assert re.search(pattern,"Istanbul imperial mosque",re.I)',
+    'assert not re.search(pattern,"Istanbul tower",re.I)',
+    'assert not re.search(pattern,"generic mosque",re.I)',
     'assert "한복 치마" in aliases["outfit_korea_coat_female"]',
     'assert "Kerala mundu" in aliases["outfit_malabar_coat_male"]',
     'assert re.search(targets["outfit_china_coat_female"][1],"传统襦裙")',
