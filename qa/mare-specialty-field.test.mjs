@@ -90,6 +90,37 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
   assert.match(naval, /navalSay\("settled_" \.\. receipt\.field/);
 });
 
+test('지상·해상 동료 조언은 항구 왼쪽 초상과 오른쪽 말풍선 규격을 쓰고 실제 패시브만 연타에 별도 표시한다', () => {
+  const naval = fs.readFileSync(root + '/ReplicatedStorage/Shared/NavalBattle.luau', 'utf8');
+  for (const source of [field, naval, game]) {
+    assert.match(source, /UDim2\.fromOffset\(58, 76\)|(?:58 else 78)/);
+    assert.match(source, /UDim2\.fromOffset\(78, 102\)|(?:76 else 102)/);
+    assert.match(source, /Color3\.fromRGB\(250, 241, 222\)/);
+    assert.match(source, /Color3\.fromRGB\(150, 110, 60\)/);
+    assert.match(source, /Color3\.fromRGB\(226, 182, 92\)/);
+    assert.match(source, /\.Name = "Tail"/);
+    assert.match(source, /\.Name = "Bubble"/);
+    assert.match(source, /DialogueText/);
+  }
+  assert.match(field, /ui\.face\.Size = heroFace\.Size/);
+  assert.match(field, /opts\.allyPortraits\[speakerId\]/);
+  assert.match(field, /opts\.allyPortraits\[member\.id\]/);
+  assert.match(field, /if effect or|if not effect or effect <= 0 then return false end/);
+  assert.match(field, /FieldPassiveNotice/);
+  assert.match(field, /showCombo\(\(if automatic then "패시브 · "/);
+  assert.match(field, /advice:SetAttribute\("PassiveUntil", now \+ 4\)/);
+  assert.match(field, /if automatic then effectKind or "BUFF_PULSE"/);
+  assert.match(naval, /NavalHeroPortrait/);
+  assert.match(naval, /opts\.dutyPortrait\(if support then support\.id else opts\.advisorId\)/);
+  assert.match(naval, /NavalPassiveNotice/);
+  assert.match(naval, /if support and \(receipt and receipt\.amount > 0 or not receipt and \(support\.rate or 0\) > 0\) then/);
+  assert.match(naval, /adviceShown\.passiveCue\("패시브 · "/);
+  assert.match(naval, /adviceShown\.passiveFx\(dutyField, tint\)/);
+  assert.match(naval, /adviceShown\.passiveCue = popText/);
+  assert.match(game, /advisorId = \(function\(\)/);
+  assert.match(game, /heroPortrait = \(function\(\)/);
+});
+
 test('지상 동료 지원은 충전 완료 후에도 자동 발동과 실패 재시도가 가능하다', () => {
   const loop = field.slice(field.indexOf('local hits, defense = pl.supportHits'), field.indexOf('ultimate:SetAttribute("UltimateReady"'));
   assert.match(loop, /support\.ultimate = math\.min\(100, support\.ultimate \+ gain\)/);
