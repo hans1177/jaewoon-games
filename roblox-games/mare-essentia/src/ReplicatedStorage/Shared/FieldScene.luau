@@ -8780,10 +8780,21 @@ function FieldScene.start(opts)
 						m:ScaleTo(4 / longest)
 					end)
 				end
-				-- [전투 동선 배치] 이미 승인된 실제 통을 삼각형 위험 구역으로 모아 사격/근접 연타 대상이 된다.
-				local p0 = ORIGIN + Vector3.new((i - 2) * half * 0.32, 0, half * 0.12 - (i - 1) * half * 0.26)
+				-- [폭발통] 기존 3개 중 2개는 연쇄 범위에, 나머지는 반대 통로에 배치한다.
+				-- 중앙 시작 길을 비우고 실제 지반과 모델 바닥을 맞춘다.
+				local side = if i == 3 then 1 else -1
+				local p0 = ORIGIN + Vector3.new(side * half * 0.32, 0, half * 0.12 - (i - 1) * 8)
+				local hit = workspace:Raycast(p0 + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+				if not hit or hit.Normal.Y < 0.7 then
+					m:Destroy()
+					continue
+				end
 				m.Parent = folder
-				m:PivotTo(CFrame.new(p0 + Vector3.new(0, 2, 0)))
+				m:PivotTo(CFrame.new(hit.Position))
+				local box, size = m:GetBoundingBox()
+				m:PivotTo(m:GetPivot() + Vector3.new(0, hit.Position.Y - (box.Position.Y - size.Y * 0.5), 0))
+				local center = m:GetBoundingBox()
+				m:SetAttribute("FieldExplosiveBarrel", true)
 				m:SetAttribute("FieldCombatObject", true)
 				m:SetAttribute("FieldObjectMaxHp", 4)
 				m:SetAttribute("FieldObjectHp", 4)
@@ -8792,7 +8803,7 @@ function FieldScene.start(opts)
 				hl.FillTransparency = 0.75
 				hl.OutlineColor = Color3.fromRGB(255, 160, 60)
 				hl.Parent = m
-				table.insert(barrels, { model = m, pos = p0 + Vector3.new(0, 2, 0), hp = 4 })
+				table.insert(barrels, { model = m, pos = center.Position, hp = 4 })
 			end
 		end
 	end
@@ -8902,6 +8913,12 @@ function FieldScene.start(opts)
 			end
 		end
 		say(if n > 0 then string.format("폭발! %d명 휘말렸다", n) else "폭발! 아무도 없었다")
+		-- 이미 제거된 통은 기존 table.find 검사에서 차단되어 연쇄 중복 폭발이 없다.
+		for _, other in table.clone(barrels) do
+			if (other.pos - b.pos).Magnitude <= 14 then
+				explodeBarrel(other, hrp, hitActionSeq, other.hp)
+			end
+		end
 		return "exploded"
 	end
 
@@ -10236,25 +10253,56 @@ function FieldScene.start(opts)
 					m:ScaleTo(8 / longest)
 				end)
 			end
-			m.Parent = folder
+			-- [낙석 실물] 메시 자체의 중심을 회전축으로 쓰고 경사 지면을 따라간다.
+			-- 물리 판정은 기존 속도·피해·대상별 1회 타격을 유지한다.
+			local box, size = m:GetBoundingBox()
+			local pivotOffset = box:ToObjectSpace(m:GetPivot())
+			local radius = math.max(0.5, (size.Y + (if alongX then size.X else size.Z)) * 0.25)
+			local axis = Vector3.new(dir.Z, 0, -dir.X)
 			local d, spin, hitP, hitE = 0, 0, false, {}
+			local previous: Vector3? = nil
+			local dustAt = 0
+			m.Parent = folder
 			while not finished and m.Parent and d < len do
 				local dt2 = RunService.Heartbeat:Wait()
-				d += 42 * dt2
-				spin += 6 * dt2
-				local p = a + dir * d + Vector3.new(0, 4, 0)
-				m:PivotTo(CFrame.new(p) * CFrame.Angles(if alongX then 0 else spin, 0, if alongX then -spin else 0))
-				local _, h3 = char3()
-				if h3 and not hitP and (h3.Position - p).Magnitude < 7 then
-					hitP = true
-					hurtPlayerBy(14)
+				if finished or not m.Parent then break end
+				local travel = math.min(42 * dt2, len - d)
+				d += travel
+				spin += travel / radius
+				local at = a + dir * d
+				local hit = workspace:Raycast(at + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+				if not hit then break end
+				local rotation = CFrame.fromAxisAngle(axis, spin)
+				local extentY = (math.abs(rotation.RightVector.Y) * size.X + math.abs(rotation.UpVector.Y) * size.Y
+					+ math.abs(rotation.LookVector.Y) * size.Z) * 0.5
+				local p = hit.Position + Vector3.new(0, extentY, 0)
+				m:PivotTo(CFrame.new(p) * rotation * pivotOffset)
+				if d >= dustAt then
+					burst(hit.Position, if visualMobile then 2 else 5, false)
+					dustAt = d + 12
 				end
-				for _, e in table.clone(enemies) do
-					if not hitE[e] and e.root.Parent and (e.root.Position - p).Magnitude < 7 then
-						hitE[e] = true
-						strikeEnemy(e, 3, p, 8, true, true)
+				-- 프레임 지연에도 이동 구간을 검사해 빠른 바위가 대상을 통과하지 않는다.
+				local from = previous or p
+				local segment = p - from
+				local denom = segment:Dot(segment)
+				local _, h3 = char3()
+				if h3 and not hitP then
+					local t = if denom > 0 then math.clamp((h3.Position - from):Dot(segment) / denom, 0, 1) else 0
+					if (h3.Position - (from + segment * t)).Magnitude < 7 then
+						hitP = true
+						hurtPlayerBy(14)
 					end
 				end
+				for _, e in table.clone(enemies) do
+					if not hitE[e] and e.root.Parent then
+						local t = if denom > 0 then math.clamp((e.root.Position - from):Dot(segment) / denom, 0, 1) else 0
+						if (e.root.Position - (from + segment * t)).Magnitude < 7 then
+							hitE[e] = true
+							strikeEnemy(e, 3, p, 8, true, true)
+						end
+					end
+				end
+				previous = p
 			end
 			m:Destroy()
 		end)
