@@ -1511,7 +1511,7 @@ function NavalBattle.play(opts)
 	-- 동료 조언 띠: 항해사·포수 등이 상황을 보고 한마디 (한 번에 하나, 같은 말은 두 번까지)
 	local adviceLine = label(gui, "", 14, Color3.fromRGB(255, 236, 190))
 	adviceLine.AnchorPoint = Vector2.new(0.5, 0.5)
-	adviceLine.Position = UDim2.fromScale(0.5, 0.57)
+	adviceLine.Position = UDim2.fromScale(0.5, 0.27)
 	adviceLine.Size = UDim2.fromOffset(math.min(620, battleViewport.X - 28), 82)
 	adviceLine.TextSize = if battleViewport.X < 480 then 16 else 20
 	adviceLine.ZIndex = 25
