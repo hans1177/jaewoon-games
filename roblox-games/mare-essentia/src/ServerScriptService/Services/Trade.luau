@@ -198,7 +198,7 @@ return function(D: any, S: any)
 	local function makeHagglePending(goodId, ctx)
 		local started = if ctx.now then ctx.now() else os.time()
 		local pending: any = { goodId = goodId, game = HAGGLE_GAMES[1], started = started,
-			duration = 43, countdown = 3, notes = {}, judged = {}, held = {}, wrong = 0 }
+			duration = 43, countdown = 3, notes = {}, judged = {}, held = {}, breaks = {}, wrong = 0 }
 		-- 3초 준비 + 40초 연주. 후반 박자가 빨라지고 연타·홀드가 섞인다.
 		local at, previousLane = 3.5, 0
 		while at <= 42.25 do
@@ -253,7 +253,12 @@ return function(D: any, S: any)
 			result = if delta <= 0.12 and held.grade == 1 then 1 elseif delta <= 0.23 then 0.8 else 0
 			pend.judged[index] = result
 		else
-			if pend.held[lane] then return false, "이미 누르고 있어요" end
+			local oldHold = pend.held[lane]
+			if oldHold then
+				local oldNote = pend.notes[oldHold.index]
+				if t <= oldNote.at + oldNote.hold + 0.23 then return false, "이미 누르고 있어요" end
+				pend.held[lane] = nil
+			end
 			local distance = 0.23
 			for i, note in pend.notes do
 				local delta = math.abs(t - note.at)
@@ -272,6 +277,9 @@ return function(D: any, S: any)
 				pend.judged[index] = result
 			else
 				pend.wrong = math.min(#pend.notes, pend.wrong + 1)
+				for i, note in pend.notes do
+					if note.at >= t then pend.breaks[i] = true; break end
+				end
 			end
 		end
 		return true, "", { index = index, grade = if result == 1 then "perfect" elseif result > 0 then "good" else "miss" }
@@ -290,6 +298,7 @@ return function(D: any, S: any)
 			for i = 1, #pend.notes do
 				local grade = pend.judged[i] or 0
 				score += grade
+				if pend.breaks[i] then combo = 0 end
 				combo = if grade > 0 then combo + 1 else 0
 				best = math.max(best, combo)
 			end
