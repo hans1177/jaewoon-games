@@ -1612,7 +1612,7 @@ test('downloaded exact actor GLB enters the existing rig-preserving production l
       externalAcquisition:{sourceType:'ROBLOX_ACTOR_3D',sourceId:'actor-original-'+hash.slice(0,16),
         localSourcePath:relative,sourceHash:hash,repositoryGitBlobSha:'a'.repeat(40),downloaded:true,
         license:'CC0-1.0',sourceUrl:'https://example.org/source',licenseEvidenceUrl:'https://example.org/license'}};
-    const plan=(rows,target='roblox',type='boss')=>buildNativeAuthoringExecution({target,task:{gameId:'g',goal:'actor'},
+    const plan=(rows,target='roblox',type='boss',authoring)=>buildNativeAuthoringExecution({target,task:{gameId:'g',goal:'actor',...(authoring?{assetAuthoring:authoring}:{})},
       decisions:[{type,required:true,directAuthoring:['blender-python-original-mesh-rig-and-glb']}],
       repoRoot:root,assetSupplySummary:{gameId:'g',nextActions:rows}});
     const recipes=plan([row,row]).dcc.executionRecipes;
@@ -1626,6 +1626,9 @@ test('downloaded exact actor GLB enters the existing rig-preserving production l
     assert.equal(recipes[0].companyPromotionAllowed,false);
     assert.equal(plan([row],'unity').dcc.executionRecipes.length,0);
     assert.equal(plan([row],'roblox','pet').dcc.executionRecipes.length,0);
+    assert.equal(plan([row],'roblox','boss',{module:'object'}).dcc.executionRecipes.length,0);
+    assert.equal(plan([row],'roblox','boss',{modulesByType:{boss:'animation'}}).dcc.executionRecipes.length,0);
+    assert.equal(plan([row],'roblox','boss',{module:'auto'}).dcc.executionRecipes.length,1);
     assert.equal(plan([{...row,similarCC0VisualProxy:true}]).dcc.executionRecipes.length,0);
     assert.equal(plan([{...row,externalAcquisition:{...row.externalAcquisition,downloaded:false}}]).dcc.executionRecipes.length,0);
     fs.writeFileSync(file,'not a GLB');
