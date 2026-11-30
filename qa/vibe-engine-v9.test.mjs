@@ -80,7 +80,8 @@ with tempfile.TemporaryDirectory() as root:
              {'type':'luau','code':"assert(state == 'old')"},
              {'type':'click_text','text':'OldLabel'}]
     (folder/'check.json').write_text(json.dumps(steps))
-    (folder/'_map.json').write_text(json.dumps({'max':1,'rules':[]}))
+    (folder/'mapped.json').write_text(json.dumps([{'type':'luau','code':'assert(true)'}]))
+    (folder/'_map.json').write_text(json.dumps({'max':1,'rules':[{'match':['**/Ui.luau'],'scripts':['mapped.json']}]}))
     src.write_text('local root = overlayGui("OldRoot", 1)\nlocal value = 1\nlocal dlg = { button = "OldLabel" }\n')
     git('add','.')
     git('commit','-qm','before')
@@ -92,7 +93,7 @@ with tempfile.TemporaryDirectory() as root:
     (folder/'check.json').write_text('[]')
     changes = p.selector_changes(before,head,'demo')
     assert len(changes) == 2, changes
-    assert rel in p.pick(before,head,'demo')
+    assert p.pick(before,head,'demo') == ['roblox-games/demo/tools/devloop/studio-scripts/mapped.json',rel]
     assert p.read_revision_json(head,rel) == steps
     result, evidence = p.sync_steps(steps,changes)
     assert len(evidence) == 3, evidence
