@@ -3,7 +3,7 @@
 # [배포 이벤트] 실행 이름(run-name)은 커밋별로 변하므로 변경되지 않는 워크플로 경로(path)로 판별한다.
 # [개발 우선] 게임 소스 변경은 영향받은 실제 장면을 Studio에서 플레이·촬영한다.
 # [전체 회귀] 게시 완료·수동 요청은 기존 정밀 QA를 유지하며 정식 배포 검증을 생략하지 않는다.
-# [10분 감시] 같은 소스에서 이미 시도한 검사는 반복 예약하지 않고 미실행 소스만 복구한다.
+# [10분 감시] 미실행 소스 및 최초 실행 환경 실패만 복구하며 코드 실패는 반복하지 않는다.
 # 결과 사진·리포트는 브랜치 <game>-studio-frames 에 올라가고, 클라우드 바이브가 읽고 고친다.
 name: Studio Auto QA
 on:
@@ -114,8 +114,26 @@ jobs:
               echo "STUDIO_WATCHDOG_SKIP=RUNNER_BUSY:$busy"
               exit 0
             fi
-            # [중복 실검사 제거] 현재 소스에서 이미 실행한 검사(실패 포함)는 재반복하지 않는다.
-            # 실패는 정확한 원인 수정 뒤 새 소스로 검증하고, 성공 증거는 그대로 재사용한다.
+            # [실행 환경 복구] 최신 일반 실검사의 시간 초과·시작 실패만 같은 회차에서 한 번 재실행한다.
+            # 게임 코드 실패, 사용자 취소, 성공, 후보 브랜치 및 이전 소스는 재실행하지 않는다.
+            retry_run=$(printf '%s' "$runs" | jq -r --arg head "$head" --arg game "$game" '
+              [.workflow_runs[] |
+                select(.head_sha == $head and .head_branch == "main" and .event == "workflow_dispatch") |
+                select((.display_title // "") == ("Devloop Studio Capture · " + $game + " · " + $head))] |
+              sort_by(.id) | last // {} |
+              select(.status == "completed" and .run_attempt == 1 and
+                (.conclusion == "timed_out" or .conclusion == "startup_failure")) | .id // empty')
+            if [[ "$retry_run" =~ ^[0-9]+$ ]]; then
+              current_head=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
+              if [ "$current_head" != "$head" ]; then
+                echo "STUDIO_WATCHDOG_SKIP=MAIN_CHANGED"
+                exit 0
+              fi
+              gh run rerun "$retry_run" --failed --repo "$GITHUB_REPOSITORY"
+              echo "STUDIO_WATCHDOG_INFRA_RETRY=$retry_run:$head"
+              exit 0
+            fi
+            # [중복 실검사 제거] 게임 코드 실패는 원인 수정 뒤 새 소스로 검증하고, 성공 증거는 재사용한다.
             checked=$(printf '%s' "$runs" | jq --arg head "$head" --arg game "$game" '[.workflow_runs[] |
               select(.head_sha == $head) |
               select((.display_title // "") | contains(" · " + $game + " ·"))] | length')
