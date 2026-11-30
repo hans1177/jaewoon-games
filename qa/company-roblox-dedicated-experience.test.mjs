@@ -1171,6 +1171,9 @@ print('MARE_ANIMAL_STRUCTURE_FIXTURES=5')
   assert.match(source,/HEAD:.*assets-wanted\.json/);
   assert.match(uploader,/registrationApproved:false,visualQualityApproved:false/);
   assert.match(workflow,/MARE_ANIMAL_PREVIEW:.*github\.event_name == 'schedule'.*\[mare-animal-preview\].*inputs\.animal_preview == true.*inputs\.studio_regrant != true/);
+  // 수급기 자체가 변경된 main push도 별도 수동 호출 없이 기존 무료 검수 회차를 실행한다.
+  assert.match(workflow,/MARE_ANIMAL_PREVIEW:.*contains\(github\.event\.head_commit\.modified, 'tools\/devloop\/assets_wanted\.py'\)/);
+  assert.match(workflow,/MARE_ANIMAL_PREVIEW:.*contains\(github\.event\.head_commit\.modified, '\.github\/workflows\/owner-mare-essentia-assets\.yml'\)/);
   assert.equal((workflow.match(/always\(\) && env\.MARE_ANIMAL_PREVIEW == 'true'/g)||[]).length,2);
   assert.match(workflow,/if \[\[ "\$MARE_ANIMAL_PREVIEW" == "true" \]\]; then/);
 });
