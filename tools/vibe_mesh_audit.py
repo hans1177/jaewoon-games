@@ -65,8 +65,12 @@ if args.input.lower().endswith('.obj'):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.wm.obj_import(filepath=str(source), forward_axis='NEGATIVE_Z', up_axis='Y')
     image = bpy.data.images.load(str(texture), check_existing=False)
-    if not image.has_data or min(image.size) <= 0:
-        raise ValueError('HELD_CLOTHING_INVALID_COLOR_IMAGE')
+    # Blender 이미지 로딩은 지연 평가된다. 실제 크기와 픽셀을 먼저 읽어 디코딩한다.
+    try:
+        if min(image.size) <= 0 or not math.isfinite(image.pixels[0]) or not image.has_data:
+            raise ValueError('HELD_CLOTHING_INVALID_COLOR_IMAGE')
+    except (IndexError, RuntimeError) as exc:
+        raise ValueError('HELD_CLOTHING_INVALID_COLOR_IMAGE') from exc
     material = bpy.data.materials.new('HeldClothingColorReview')
     material.use_nodes = True
     nodes = material.node_tree.nodes
