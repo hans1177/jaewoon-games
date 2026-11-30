@@ -93,7 +93,8 @@
     "id": "naval-melee-audio",
     "localAcquisition": [{"sourceId":"kenney-rpg-audio"},{"sourceId":"kenney-impact-sounds"}],
     "kind": "Audio",
-    "purpose": "백병전 전용 효과음(칼 부딪힘·함성·갑판 발소리). 지금은 기존 타격음(sfx_hit)을 높낮이만 바꿔 겹쳐 쓴다",
+    "purpose": "백병전 전용 효과음(칼 부딪힘·칼 휘두름·함성·갑판 발소리). 실제 원본 지시·등록 영수증으로 부족분만 구분하고 Studio 재생은 별도 검증한다",
+    "requiredAudio": ["sfx_metal_clash", "sfx_boarding_slash", "sfx_boarding_shout", "sfx_deck_step"],
     "status": "using-stand-ins",
     "candidates": [
       "Kenney Impact Sounds / RPG Audio(CC0)",
