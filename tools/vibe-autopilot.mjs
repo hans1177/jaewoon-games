@@ -527,7 +527,69 @@ export function openOrders(ledger) {
 // ---- 실행 ---------------------------------------------------------------------------------------
 export function dispatchPlan(pick) {
   const g = GAMES[pick.game];
-  return ['api', '-X', 'POST', 'repos/hans1177/jaewoon-games/actions/workflows/devloop-studio.yml/dispatches', '-f', 'ref=main', '-f', 'inputs[game]=' + pick.game, '-f', 'inputs[script]=' + g.scripts[pick.kind]];
+  const script = pick.script || g.scripts[pick.kind];
+  if (pick.script && (pick.game !== 'mare-essentia' || !/^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(script))) throw new Error('STUDIO_QA_SYNC_REPLAY_PATH_INVALID');
+  return ['api', '-X', 'POST', 'repos/hans1177/jaewoon-games/actions/workflows/devloop-studio.yml/dispatches', '-f', 'ref=main', '-f', 'inputs[game]=' + pick.game, '-f', 'inputs[script]=' + script];
+}
+
+// [격리 후보 실패] 기존 자동 판단 원장에만 남긴다. 정상 게임 보고서와 해결 판정에는 사용하지 않는다.
+export function syncRecovery(ledger, incoming, queued, now, { exec = spawnSync, root = process.cwd(), run = false } = {}) {
+  const records = ledger.syncRecoveries || {};
+  const sha = value=>/^[a-f0-9]{40}$/.test(String(value || ''));
+  const read = args => {
+    const result = exec(args[0], args.slice(1), {cwd:root,encoding:'utf8'});
+    if (result.status !== 0) throw new Error('STUDIO_QA_SYNC_RECOVERY_READ_FAILED');
+    return String(result.stdout || '').trim();
+  };
+  const policyPaths=['roblox-games/mare-essentia','company-learning/platform-release-roadmap.json','company-learning/company-log-map.json',
+    'company-learning/company-architecture-map.json','company-learning/security-immune-system.json'];
+  if (incoming && /^[1-9]\d{4,14}$/.test(incoming.runId || '') && Number.isInteger(incoming.attempt) && incoming.attempt > 0 &&
+      sha(incoming.head) && sha(incoming.base) && sha(incoming.main) && policyPaths.every(p=>sha(incoming.hashes?.[p]))) {
+    const key=incoming.runId+':'+incoming.attempt;
+    if (!records[key]) records[key]={...incoming,at:now,status:['RETRY_INFRA','REPLAY_CANONICAL'].includes(incoming.action)?'PENDING':'UNRESOLVED'};
+  }
+  ledger.syncRecoveries=Object.fromEntries(Object.entries(records).sort((a,b)=>b[1].at-a[1].at).slice(0,32));
+  const pending=Object.values(ledger.syncRecoveries).filter(r=>r.status==='PENDING').sort((a,b)=>a.at-b.at);
+  for (const r of pending) {
+    try {
+      if (now-r.at>24*3600000) {r.status='UNRESOLVED_EXPIRED';continue;}
+      const main=read(['gh','api','repos/hans1177/jaewoon-games/branches/main','--jq','.commit.sha']);
+      const local=read(['git','rev-parse','HEAD']);
+      if (!sha(main) || main!==local) return {handled:false,reason:'MAIN_MOVED'};
+      if (!policyPaths.every(p=>read(['git','rev-parse','HEAD:'+p])===r.hashes?.[p])) {
+        r.status='UNRESOLVED_SOURCE_CHANGED';continue;
+      }
+      if (queued>0 || (ledger.lastDispatchAt && (now-ledger.lastDispatchAt)/60000<MIN_GAP_MIN)) return {handled:true,reason:'WAITING_FOR_STUDIO'};
+      let command;
+      if (r.action==='RETRY_INFRA') {
+        const original=JSON.parse(read(['gh','api','repos/hans1177/jaewoon-games/actions/runs/'+r.runId]));
+        if (original.run_attempt!==1 || r.attempt!==1 || original.head_sha!==r.head ||
+            original.head_repository?.full_name!=='hans1177/jaewoon-games' ||
+            original.path!=='.github/workflows/devloop-studio.yml' || original.status!=='completed' || original.conclusion!=='failure') {
+          r.status='UNRESOLVED_RETRY_NOT_ELIGIBLE';continue;
+        }
+        command=['gh','run','rerun',r.runId,'--failed','-R','hans1177/jaewoon-games'];
+      } else if (r.action==='REPLAY_CANONICAL') {
+        if (!/^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(r.script || '') ||
+            !/^[a-f0-9]{64}$/.test(r.scriptSha256 || '') ||
+            createHash('sha256').update(fs.readFileSync(path.join(root,r.script))).digest('hex')!==r.scriptSha256) {
+          r.status='UNRESOLVED_SCRIPT_CHANGED';continue;
+        }
+        command=['gh',...dispatchPlan({game:'mare-essentia',script:r.script})];
+      } else {r.status='UNRESOLVED';continue;}
+      if (!run) return {handled:true,reason:'PLAN_ONLY'};
+      // 마지막 main 확인 뒤 기존 공식 요청만 사용. API 요청 실패는 자동 반복하지 않는다.
+      if (read(['gh','api','repos/hans1177/jaewoon-games/branches/main','--jq','.commit.sha'])!==main) return {handled:false,reason:'MAIN_MOVED'};
+      const result=exec(command[0],command.slice(1),{cwd:root,encoding:'utf8'});
+      r.status=result.status===0?'REQUESTED':'UNRESOLVED_DISPATCH_FAILED';
+      r.requestedAt=now;
+      if (result.status===0) ledger.lastDispatchAt=now;
+      return {handled:true,reason:r.status+':'+r.action+':'+r.runId};
+    } catch {
+      r.status='UNRESOLVED_EVIDENCE';
+    }
+  }
+  return {handled:false,reason:''};
 }
 
 function readJson(f, dflt) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return dflt; } }
@@ -545,7 +607,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const g of Object.keys(GAMES)) { reports[g] = readJson(path.join(reportsDir, g + '.json'), null); signals[g] = parseReport(reports[g]); }
   ledger = learn({ ledger, reports, signals });
   const decisionAt = Date.now();
-  const d = decide({ signals, ledger, now: decisionAt, queued, heads, gameId: arg('game'), budget: Number(arg('budget') || 1) });
+  const recovery = syncRecovery(ledger, arg('sync-recovery') ? readJson(arg('sync-recovery'), null) : null, queued, decisionAt, {run});
+  if (recovery.reason) console.log('STUDIO_QA_SYNC_RECOVERY='+recovery.reason);
+  const d = recovery.handled ? {picks:[], rows:[], skipped:recovery.reason} : decide({ signals, ledger, now: decisionAt, queued, heads, gameId: arg('game'), budget: Number(arg('budget') || 1) });
   console.log('상위 점검 후보:');
   for (const r of d.rows.slice(0, 6)) console.log(` ${r.blocked ? '·' : '▶'} ${r.game} ${r.kind} 점수 ${r.score} — ${r.why}`);
   if (d.skipped) console.log('건너뜀:', d.skipped);
