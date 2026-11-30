@@ -21,9 +21,20 @@
       "source": "https://github.com/ffunch/vrm-avatar-maker/blob/1435345c66da752e0e7a3b6cbae2c09bb1766c98/assets/parts/donitz_monk_robe_hood/donitz_monk_robe_hood.mhclo"
     }
   ],
-  "textureState": "NOT_ACQUIRED",
+  "textureState": "DERIVATIVE_COLOR_IMAGE_HELD_REVIEW_REQUIRED",
   "nativeRuntimeVerified": false,
   "visualQualityApproved": false,
   "registrationStatus": "NOT_REGISTERED",
-  "notes": "Byte-for-byte Git blob identity verified for OBJ and MakeClothes fit data. Before GLB conversion verify original texture rights, historical fit, R15 fitting and resident triangle budget; no automatic registration or binding."
+  "notes": "Byte-for-byte Git blob identity verified for OBJ and MakeClothes fit data. Before GLB conversion verify original texture rights, historical fit, R15 fitting and resident triangle budget; no automatic registration or binding. Held JPEG is a mirror-derived color image only; original material rights and UV fit still require review. No automatic registration.",
+  "colorImageCandidate": {
+    "file": "donitz_monk_robe.jpg",
+    "source": "https://github.com/ffunch/vrm-avatar-maker/blob/1435345c66da752e0e7a3b6cbae2c09bb1766c98/web/assets/textures/view/donitz_monk_robe_hood.jpg",
+    "sourceGitBlobSha1": "d36cce3594c8ceef9e655672ebcf63e672f6c173",
+    "sourceType": "Downscaled preview JPEG from same mesh mirror",
+    "rightsEvidence": "https://github.com/ffunch/vrm-avatar-maker/blob/1435345c66da752e0e7a3b6cbae2c09bb1766c98/ASSETS.md",
+    "originalMaterialFileAcquired": false,
+    "originalTextureAcquired": false,
+    "uvFitVerified": false,
+    "visualQualityApproved": false
+  }
 }
