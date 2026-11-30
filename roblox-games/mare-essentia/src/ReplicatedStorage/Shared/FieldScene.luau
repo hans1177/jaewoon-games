@@ -514,7 +514,7 @@ local FIELD_TINT = {
 local function placeModel(parent, kind, asset, bottom, desired, solid, tintOverride, scenicBand)
 	-- [자동 배치 보정] 보정표의 제외·폰 숨김·배율(회전·높이는 아래 배치 뒤 적용)
 	local ov = PlacementOverridesMod and PlacementOverridesMod.get(kind, asset)
-	if ov and (ov.disabled or (ov.mobileHide and game:GetService("UserInputService").TouchEnabled)) then return nil end
+	if ov and (ov.disabled or (ov.mobileHide and Pose.visualTier() <= 2)) then return nil end
 	if ov and ov.scale then desired = desired * ov.scale end
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 	local group = lib and lib:FindFirstChild(kind)
@@ -965,6 +965,7 @@ function FieldScene.start(opts)
 	folder:SetAttribute("FieldSeasonLabel", seasonName)
 	folder:SetAttribute("FieldClimateZone", climateZone)
 	folder:SetAttribute("FieldSeasonMonth", month)
+	-- 입력 방식과 렌더 품질은 독립적으로 유지한다.
 	local visualMobile = game:GetService("UserInputService").TouchEnabled
 	folder:SetAttribute("FieldDifficultyGrade", math.clamp(math.floor(tonumber(opts.danger) or 1), 1, 5))
 	folder:SetAttribute("FieldRegion", biome.region or "generic")
@@ -1855,7 +1856,7 @@ function FieldScene.start(opts)
 			terrain:FillBlock(waterCF, waterSize, Enum.Material.Water)
 		end
 		local hillRng = Random.new((opts.seed or 7) * 13 + 5)
-		local hillCount = if visualMobile then 16 else 28
+		local hillCount = if Pose.visualTier() <= 2 then 16 else 28
 		for i = 0, hillCount - 1 do
 			local ang = i / hillCount * math.pi * 2 + hillRng:NextNumber(-0.08, 0.08)
 			local radius = if questTerrain == "highland" or questTerrain == "volcanic" then hillRng:NextNumber(40, 60)
@@ -1929,7 +1930,7 @@ function FieldScene.start(opts)
 		folder:SetAttribute("FieldElevatedTerraceCount", shelfCount)
 		-- [원경 산선] 전장 바깥 북쪽 지평선에만 낮은 복셀 봉우리를 둔다.
 		-- 스폰과 중앙 전투 길·판정에 닿지 않으며 기존 Terrain 정리 흐름으로 전부 해제한다.
-		local backdropCount = if visualMobile then 2 else 4
+		local backdropCount = if Pose.visualTier() <= 2 then 2 else 4
 		for index = 1, backdropCount do
 			local r = if questTerrain == "highland" or questTerrain == "glacier" or questTerrain == "volcanic"
 				then hillRng:NextNumber(47, 61) else hillRng:NextNumber(32, 46)
@@ -5268,7 +5269,7 @@ function FieldScene.start(opts)
 				depthAtmosphere.Density = math.clamp(0.17 + (600 - lighting.FogEnd) / 2200, 0.14, 0.30)
 				depthAtmosphere.Offset = 0.32
 				depthAtmosphere.Haze = if weather == "옅은 안개" then 1.6 elseif weather == "소나기" then 1.2
-					else (if visualMobile then 0.45 else 0.65)
+					else (0.3 + 0.35 * Pose.visualScale())
 			end
 			lighting.Ambient = biome.fog:Lerp(Color3.fromRGB(83, 103, 132), if sun < 0.5 then 0.77 else 0.54)
 			lighting.OutdoorAmbient = biome.fog:Lerp(Color3.fromRGB(112, 127, 151), if sun < 0.5 then 0.69 else 0.45)
@@ -5280,14 +5281,14 @@ function FieldScene.start(opts)
 				elseif sun < 0.20 then Color3.fromRGB(131, 145, 180)
 				elseif phase == "새벽" or phase == "황혼" then Color3.fromRGB(255, 182, 131)
 				else lightSave.ColorShiftTop
-			precip.Rate = if weather == "눈" then (if visualMobile then 15.5 else 31)
-				elseif weather == "비" or weather == "소나기" then (if visualMobile then 45 else 90) else 0
+			precip.Rate = if weather == "눈" then (31 * Pose.visualScale())
+				elseif weather == "비" or weather == "소나기" then (90 * Pose.visualScale()) else 0
 			if weather == "소나기" then precip.Rate *= 1.45 end
 			-- 바람은 지역 특성과 기상에 따라 방향·강도가 달라지되 이동/전투 판정에는 영향이 없다.
 			local gust = math.sin(now * 0.15 + month) * 2.0
 			local windStrength = if weather == "소나기" then 2.2 elseif weather == "눈" then 1.7 else 1
 			drift.Acceleration = Vector3.new((5.5 + gust) * windStrength, if driftType == "낙엽" then -3.0 else 0.8, 1.9 * windStrength)
-			drift.Rate = (if visualMobile then 4 else 8) * (if weather == "소나기" then 0.45 else 1)
+			drift.Rate = (8 * Pose.visualScale()) * (if weather == "소나기" then 0.45 else 1)
 				* (if driftType == "화산재" or driftType == "모래바람" then 1.5
 					elseif driftType == "수면 안개" and phase == "밤" then 1.35 else 1)
 			timeLabel.Text = string.format("%s %s %02d:%02d · %s", seasonName, phase, math.floor(clock), math.floor((clock % 1) * 60), weather)
@@ -5551,7 +5552,7 @@ function FieldScene.start(opts)
 			if finished or not folder.Parent then return end
 			tick += math.min(dt, 0.2)
 			-- [실물 관절 보행] 0.24초마다 순간이동하던 동물 위치를 근거리에서 부드럽게 갱신한다.
-			if tick < (if visualMobile then 0.06 else 0.045) then return end
+			if tick < (if Pose.visualTier() <= 2 then 0.06 else 0.045) then return end
 			local elapsed = tick
 			tick = 0
 			local now = os.clock()
@@ -5561,7 +5562,7 @@ function FieldScene.start(opts)
 				if not a.model.Parent or now - a.bornAt > 100 then
 					if a.model.Parent then a.model:Destroy() end
 					table.remove(animals, i)
-				elseif not root0 or (root0.Position - a.center.Position).Magnitude < 160 then
+				elseif not root0 or (root0.Position - a.center.Position).Magnitude < (80 + 80 * Pose.visualScale()) then
 					local time = now - a.bornAt
 					local cycle = time * 0.33 + a.phase
 					local target = if a.canWalk then 5.5 * math.sin(cycle) else 0
@@ -9177,7 +9178,7 @@ function FieldScene.start(opts)
 			end
 			-- [직업별 회피 영화식 연출] 시작·잔상·착지 3단계. 공격 판정/무적/기력/저장/이동 거리는 변경하지 않는다.
 			-- 승인된 기존 공용 VFX와 사운드만 재사용하며, 모바일은 입자와 잔상 수를 줄인다.
-			local mobile = visualMobile == true
+			local mobile = Pose.visualTier() <= 2
 			local originGround = dodgeOrigin * CFrame.new(0, -2.2, 0)
 			local landingGround = hrp.CFrame * CFrame.new(0, -2.2, 0)
 			if dodgeStyle == "warrior" then
