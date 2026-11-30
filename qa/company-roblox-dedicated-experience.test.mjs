@@ -1303,6 +1303,7 @@ with tempfile.TemporaryDirectory() as root:
     (shared/'Pose.luau').write_text('"hair_test"',encoding='utf-8')
     (docs/'residents').mkdir()
     (docs/'residents'/'jobs.md').write_text('| Sailor ('+tick+'sailor'+tick+') | x |',encoding='utf-8')
+    (docs/'residents'/'OUTFIT_SPEC.md').write_text('| korea | x |\n| desert(북아프리카) | x |\n',encoding='utf-8')
     (docs/'discoveries').mkdir()
     (docs/'discoveries'/'MISSING.md').write_text('- zoo_otter test',encoding='utf-8')
     seed=[]
@@ -1322,6 +1323,8 @@ with tempfile.TemporaryDirectory() as root:
     assert status['ports'][0]['stages']['3']=={'planned':1,'registeredModelRights':0}
     assert status['ports'][1]['nextMissing']==[{'assetKey':'Town/b_house_1','tier':1},{'assetKey':'Town/b_plaza','tier':2}]
     assert outstanding['hair_test']=='People' and outstanding['example']=='Monsters'
+    assert outstanding['outfit_korea_vest']=='People' and outstanding['outfit_desert_stole']=='People'
+    assert outstanding['hair_korea_female_old']=='People' and outstanding['hair_desert_male_child']=='People'
     assert outstanding['sailor_work']=='Motion' and outstanding['otter_rig']=='Rig'
     assert {k:v for k,v in outstanding.items() if v in ('Town','Naval','Terrain')}=={'a_lamp':'Town','b_house_1':'Town','b_plaza':'Town','field_one':'Terrain','sea_test_near':'Naval','sea_test_mid':'Naval'}
     assert battle_status['seaCount']==1 and battle_status['siteCount']==1 and battle_status['questBriefCount']==2
