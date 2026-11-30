@@ -2717,7 +2717,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
   fs.mkdirSync(outDir,{recursive:true});
   const report={
     sourceRevision:clean(sourceRevision),
-    log:[],errors:[],stepTimings:[],consoleCapture:{captured:false},
+    log:[],errors:[],stepFailures:[],stepTimings:[],consoleCapture:{captured:false},
     summary:{
       plannedSteps:steps.length,
       completedSteps:0,
@@ -2996,6 +2996,31 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         report.errors.push('step'+n+':'+(failureText.length>300
           ?failureText.slice(0,110)+' [중간 생략] '+failureText.slice(-165):failureText));
         report.summary.completedSteps=n+1;
+        // [종합 검사] 검증된 읽기 전용 메뉴 단언만 사진 촬영 뒤 독립 메뉴 진입까지 계속한다.
+        // 상태 변경, 클릭, 통신 장애, 시작/전투/저장 및 복구 경계가 없는 단계는 기존 중단을 유지한다.
+        const assertionMarker=/AssistantCommand:\d+:\s*([A-Z][A-Z0-9_]{3,100})/.exec(failureText)?.[1]||'';
+        const nextCapture=steps[n+1];
+        const nextReset=steps[n+2];
+        const menuObservation=st.type==='luau'&&(st.ctx||'Client')==='Client'
+          &&/^(?:-- \[실제 전환\]|-- \[통합 항해 장부\]|-- \[교역 기존 기능\])/.test(st.code||'')
+          &&assertionMarker&&(/^(?:QA_NAV_|FACILITY_|ROUTE_|TRADE_)/.test(assertionMarker))
+          &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker))
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone)\s*\(|\bInstance\.new\s*\(/.test(st.code);
+        const independentMenuReset=nextReset?.type==='luau'&&(nextReset.ctx||'Client')==='Client'
+          &&/^workspace:SetAttribute\('DevCall','(?:Tab_[a-z]+|Yard)'\) return '[^'\r\n]+'$/.test(nextReset.code||'');
+        const collectAndContinue=Boolean(started&&!motionExport&&menuObservation
+          &&nextCapture?.type==='capture'&&independentMenuReset);
+        const failureRecord={step:n,type:st.type,context:st.ctx||st.context||null,
+          signature:assertionMarker||'UNCLASSIFIED_STEP_FAILURE',detail:failureText.slice(-520),
+          nextScreenshot:nextCapture?.type==='capture'?nextCapture.name||'cap'+(n+1):null,
+          continuation:collectAndContinue?'INDEPENDENT_MENU_RESET':'ABORT_REQUIRED'};
+        report.stepFailures.push(failureRecord);
+        if(collectAndContinue){
+          console.log('STUDIO_SCRIPT_COLLECTED_FAILURE='+n+':'+assertionMarker);
+          fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
+          continue;
+        }
         report.summary.abortedEarly=true;
         console.log('STUDIO_SCRIPT_ABORT_STEP='+n+':'+st.type);
         console.log('STUDIO_SCRIPT_FAILURE_DETAIL='+n+':'+failureText.slice(-520));
@@ -3438,6 +3463,22 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     if(started&&studioId){try{const t=client.tool('start_stop_play');await client.call('start_stop_play',startStopArgs(t.inputSchema||{},studioId,false));}catch(e){report.errors.push('stop:'+clean(e?.message||e).slice(0,200));}}
     client.close();
   }
+  // [종합 오류표] 동일 단언은 한 항목으로 모으고 실제 사진 여부와 미실행 단계는 구분한다.
+  const failureGroups=new Map();
+  for(const row of report.stepFailures){
+    const key=row.signature==='UNCLASSIFIED_STEP_FAILURE'?row.signature+':'+row.step:row.signature;
+    const group=failureGroups.get(key)||{signature:row.signature,count:0,steps:[],screenshots:[]};
+    group.count++;group.steps.push(row.step);
+    if(row.nextScreenshot&&report.log.some(item=>item.capture===row.nextScreenshot&&item.files>0)
+      &&!group.screenshots.includes(row.nextScreenshot))group.screenshots.push(row.nextScreenshot);
+    failureGroups.set(key,group);
+  }
+  report.compositeErrors={groups:[...failureGroups.values()],failedSteps:report.stepFailures.length,
+    continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET').length,
+    remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps),
+    consoleErrors:report.consoleCapture.errors||[],otherErrors:report.errors.filter(value=>!/^step\d+:/.test(value))};
+  console.log('STUDIO_SCRIPT_COMPOSITE_ERRORS='+JSON.stringify({failedSteps:report.compositeErrors.failedSteps,
+    distinct:failureGroups.size,continued:report.compositeErrors.continuedFailures,remaining:report.compositeErrors.remainingSteps}));
   fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
   console.log('STUDIO_SCRIPT_RESULT='+(!report.errors.length?'PASS':'FAIL')+':steps='+report.summary.completedSteps+'/'+report.summary.plannedSteps+':clicks='+report.summary.successfulClicks+'/'+report.summary.plannedClicks+':frames='+report.summary.capturedFrames);
   return report;
