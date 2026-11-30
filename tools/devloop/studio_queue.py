@@ -401,6 +401,22 @@ def verified_sync_evidence(run, checks, raw, rid, tag, rel, merged):
             and cap.get("captured") is True and cap.get("errors") == [])
 
 
+def current_sync_base(base, game):
+    # main의 동일 게임 트리와 중앙 정책이 달라졌으면 오래된 검사로 반영하지 않는다.
+    sh(["git", "fetch", "--no-tags", "-q", "origin", "main"])
+    main = sh(["git", "rev-parse", "FETCH_HEAD^{commit}"])
+    sh(["git", "merge-base", "--is-ancestor", base, main])
+    policy = ["company-learning/platform-release-roadmap.json", "company-learning/company-log-map.json",
+              "company-learning/company-architecture-map.json", "company-learning/security-immune-system.json"]
+    hashes = {}
+    for file in [f"roblox-games/{game}", *policy]:
+        old = sh(["git", "rev-parse", f"{base}:{file}"])
+        if old != sh(["git", "rev-parse", f"{main}:{file}"]):
+            raise RuntimeError("CURRENT_SOURCE_OR_POLICY_CHANGED:" + file)
+        hashes[file] = old
+    return main, hashes
+
+
 def persist_sync(base, game, merged, synced, h, tag, rel, rid):
     """실물 검사 성공 후 원본 검사 파일만 PR에 남긴다. main 직접 쓰기/강제 병합 금지."""
     if not synced:
@@ -417,6 +433,11 @@ def persist_sync(base, game, merged, synced, h, tag, rel, rid):
         checks, raw = archived("checks.json"), archived("report.json")
         if not verified_sync_evidence(run, checks, raw, rid, tag, rel, merged):
             raise RuntimeError("EXACT_STUDIO_EVIDENCE_REQUIRED")
+        # 전체 정밀검사의 파일명을 묶음으로 바꾸면서 추가 자산 검사를 잃으면 승격 금지.
+        if any(file.endswith("/mare-qa-click.json") for file in synced):
+            audits = checks.get("audits") or {}
+            if any(audits.get(key) != "PASS" for key in ("models", "registered", "features", "registry")):
+                raise RuntimeError("STUDIO_QA_FULL_AUDIT_REQUIRED")
         head = run["headSha"]
         sh(["git", "fetch", "--no-tags", "-q", "origin", head])
         if sh(["git", "rev-parse", head + "^"]) != base:
@@ -426,18 +447,7 @@ def persist_sync(base, game, merged, synced, h, tag, rel, rid):
         for file, steps in {**synced, rel: merged}.items():
             if json.loads(sh(["git", "show", f"{head}:{file}"])) != steps:
                 raise RuntimeError("EXECUTED_SCRIPT_CONTENT_MISMATCH:" + file)
-        # main의 동일 게임 트리와 중앙 정책이 달라졌으면 오래된 검사로 반영하지 않는다.
-        sh(["git", "fetch", "--no-tags", "-q", "origin", "main"])
-        main = sh(["git", "rev-parse", "FETCH_HEAD^{commit}"])
-        sh(["git", "merge-base", "--is-ancestor", base, main])
-        policy = ["company-learning/platform-release-roadmap.json", "company-learning/company-log-map.json",
-                  "company-learning/company-architecture-map.json", "company-learning/security-immune-system.json"]
-        hashes = {}
-        for file in [f"roblox-games/{game}", *policy]:
-            old = sh(["git", "rev-parse", f"{base}:{file}"])
-            if old != sh(["git", "rev-parse", f"{main}:{file}"]):
-                raise RuntimeError("CURRENT_SOURCE_OR_POLICY_CHANGED:" + file)
-            hashes[file] = old
+        main, hashes = current_sync_base(base, game)
         branch = f"vibe/qa-sync-{base[:12]}-{h}"
         prs = json.loads(sh(["gh", "pr", "list", "-R", REPO, "--head", branch, "--base", "main",
                               "--state", "all", "--json", "number,state,url"]))
@@ -507,6 +517,7 @@ def dispatch_sync(a, base, before, merged, synced, h):
     if (a["game"] != "mare-essentia" or not a.get("auto") or not before
             or not re.fullmatch(r"[a-f0-9]{40}", base or "") or not re.fullmatch(r"[a-f0-9]{40}", before)):
         raise RuntimeError("STUDIO_QA_SYNC_INVALID_SOURCE")
+    current_sync_base(base, a["game"])
     tag = tag_name(base, h)
     commit, rel = batch_commit(base, a["game"], merged, h, synced, sync_base=before)
     remote = sh(["git", "ls-remote", "origin", f"refs/heads/{tag}"])
@@ -520,7 +531,11 @@ def dispatch_sync(a, base, before, merged, synced, h):
     else:
         sh(["git", "push", "-q", "origin", f"{commit}:refs/heads/{tag}"])
     # 성공·실패·실행 중 모두 같은 후보를 새로 만들지 않는다. 실패는 별도 원인 분석 대상으로 남는다.
-    if runs_for(tag):
+    existing = json.loads(sh(["gh", "run", "list", "-R", REPO, "--workflow", WORKFLOW, "--branch", tag,
+                              "--limit", "10", "--json", "databaseId,status,conclusion"]))
+    if not isinstance(existing, list):
+        raise RuntimeError("STUDIO_QA_SYNC_RUN_HISTORY_UNVERIFIED")
+    if existing:
         print("STUDIO_QA_SYNC_ALREADY_REQUESTED=" + tag)
         return 0
     dispatch(tag, a["game"], rel)
