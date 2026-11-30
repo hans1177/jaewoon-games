@@ -184,8 +184,8 @@ return function(D: any, S: any)
 		return true, string.format("%s %d개 구매 (-%d)%s", D.Ports.Goods[goodId].name, amount, total, effect)
 	end
 
-	-- [교역 리듬] 기존 흥정 기회·거래 정산을 그대로 사용한다. 신규 3종 중 첫 단계만 출제.
-	local HAGGLE_GAMES = { "rhythm" }
+	-- [교역 미니게임] 기존 흥정 기회·거래 정산 유지. 리듬과 상품 포획을 서버에서 출제.
+	local HAGGLE_GAMES = { "rhythm", "capture" }
 	local function haggleState(state)
 		local h = state.haggle
 		if not h or h.portId ~= state.portId then
@@ -197,7 +197,21 @@ return function(D: any, S: any)
 
 	local function makeHagglePending(goodId, ctx)
 		local started = if ctx.now then ctx.now() else os.time()
-		local pending: any = { goodId = goodId, game = HAGGLE_GAMES[1], started = started,
+		local game = HAGGLE_GAMES[math.clamp(math.floor(ctx.rng() * #HAGGLE_GAMES) + 1, 1, #HAGGLE_GAMES)]
+		if game == "capture" then
+			local pool = {}
+			for id in D.Ports.Goods do if id ~= goodId then table.insert(pool, id) end end
+			table.sort(pool)
+			local items = {}
+			for i = 1, T.CAPTURE_ROUNDS do
+				local id = if i == 1 then goodId else table.remove(pool, math.clamp(math.floor(ctx.rng() * #pool) + 1, 1, #pool))
+				local good = D.Ports.Goods[id]
+				local speed = if good.resourceKind == "gem" or good.resourceKind == "spice" then 2.6 elseif good.resourceKind == "ore" or good.resourceKind == "timber" then 1.5 else 2.0
+				items[i] = { id = id, name = good.name, phase = ctx.rng() * math.pi * 2, speed = speed + ctx.rng() * 0.45 }
+			end
+			return { goodId = goodId, game = game, started = started, duration = 43, countdown = 3, items = items, capture = T.captureNew() }
+		end
+		local pending: any = { goodId = goodId, game = game, started = started,
 			duration = 43, countdown = 3, notes = {}, judged = {}, held = {}, breaks = {}, wrong = 0 }
 		-- 3초 준비 + 40초 연주. 후반 박자가 빨라지고 연타·홀드가 섞인다.
 		local at, previousLane = 3.5, 0
@@ -285,6 +299,19 @@ return function(D: any, S: any)
 		return true, "", { index = index, grade = if result == 1 then "perfect" elseif result > 0 then "good" else "miss" }
 	end
 
+	function handlers.HaggleCaptureInput(state, p, ctx)
+		local h = state.haggle
+		local pend = h and h.portId == state.portId and h.pending
+		if not pend or pend.game ~= "capture" or pend.goodId ~= p.goodId then return false, "진행 중인 상품 포획 없음" end
+		if type(p.held) ~= "boolean" then return false, "잘못된 입력" end
+		local elapsed = (if ctx.now then ctx.now() else os.time()) - pend.started
+		if elapsed < 0 or elapsed > pend.duration + 1 then return false, "포획 시간 밖" end
+		local capture = pend.capture
+		T.captureAdvance(capture, pend.items, math.max(0, elapsed - pend.countdown))
+		capture.held = p.held
+		return true, "", table.clone(capture)
+	end
+
 	function handlers.HagglePlay(state, p, ctx)
 		local h = state.haggle
 		local pend = h and h.portId == state.portId and h.pending
@@ -306,6 +333,9 @@ return function(D: any, S: any)
 			if accuracy >= 0.97 and best >= 30 then pct = 12
 			elseif accuracy >= 0.90 then pct = 8
 			elseif accuracy >= 0.75 then pct = 4 end
+		elseif pend.game == "capture" and elapsed >= pend.duration and elapsed <= pend.duration + 5 then
+			T.captureAdvance(pend.capture, pend.items, pend.duration - pend.countdown)
+			pct = T.captureDiscount(pend.capture)
 		end
 		pct = math.clamp(pct, 0, 12)
 		local name = D.Ports.Goods[pend.goodId].name
