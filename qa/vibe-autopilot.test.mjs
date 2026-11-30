@@ -384,3 +384,53 @@ test('실제 동일 검사 단계의 독립 성공만 수리 원장을 닫는다
     assert.equal(apply(ledger,make('30002'),2).orders[order.fingerprint].resolvedAt,2);
   } finally {fs.rmSync(root,{recursive:true,force:true});}
 });
+
+
+test('격리 실패 복구는 기존 공식 실행만 요청하고 중복 및 바뀐 정본을 차단한다',async()=>{
+  const {syncRecovery}=await import('../tools/vibe-autopilot.mjs');
+  const {createHash}=await import('node:crypto');
+  const {default:os}=await import('node:os');
+  const {default:path}=await import('node:path');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-recovery-'));
+  try {
+    const script='roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-fixture.json';
+    fs.mkdirSync(path.dirname(path.join(root,script)),{recursive:true});
+    fs.writeFileSync(path.join(root,script),'[]');
+    const hashes=Object.fromEntries(['roblox-games/mare-essentia','company-learning/platform-release-roadmap.json','company-learning/company-log-map.json','company-learning/company-architecture-map.json','company-learning/security-immune-system.json'].map(p=>[p,'a'.repeat(40)]));
+    const sha='b'.repeat(40),head='c'.repeat(40);
+    const incoming={action:'REPLAY_CANONICAL',runId:'12345',attempt:1,head,base:sha,main:sha,hashes,script,scriptSha256:createHash('sha256').update('[]').digest('hex')};
+    const calls=[];
+    let changed=false,attempt=1;
+    const exec=(cmd,args)=>{
+      const line=args.join(' ');
+      if(cmd==='git') return {status:0,stdout:line==='rev-parse HEAD'?sha:changed?'d'.repeat(40):'a'.repeat(40)};
+      if(line.includes('branches/main')) return {status:0,stdout:sha};
+      if(line.includes('/actions/runs/12345')) return {status:0,stdout:JSON.stringify({run_attempt:attempt,head_sha:head,head_repository:{full_name:'hans1177/jaewoon-games'},path:'.github/workflows/devloop-studio.yml',status:'completed',conclusion:'failure'})};
+      calls.push(line);return {status:0,stdout:''};
+    };
+    const opts={root,exec,run:true};
+    const now=Date.now(),ledger=emptyLedger();
+    assert.equal(syncRecovery(ledger,incoming,1,now,opts).reason,'WAITING_FOR_STUDIO');
+    assert.equal(calls.length,0);
+    assert.match(syncRecovery(ledger,null,0,now+1,opts).reason,/REQUESTED:REPLAY_CANONICAL/);
+    assert.equal(calls.length,1);
+    assert.match(calls[0],/devloop-studio.yml\/dispatches/);
+    assert.ok(calls[0].includes('inputs[script]='+script));
+    assert.equal(syncRecovery(ledger,incoming,0,now+360000,opts).handled,false);
+    assert.equal(calls.length,1);
+    changed=true;
+    const stale=emptyLedger();
+    syncRecovery(stale,incoming,0,now,opts);
+    assert.equal(stale.syncRecoveries['12345:1'].status,'UNRESOLVED_SOURCE_CHANGED');
+    assert.equal(calls.length,1);
+    changed=false;
+    const retry=emptyLedger();
+    assert.match(syncRecovery(retry,{...incoming,action:'RETRY_INFRA'},0,now,opts).reason,/REQUESTED:RETRY_INFRA/);
+    assert.match(calls[1],/run rerun 12345 --failed/);
+    attempt=2;
+    const twice=emptyLedger();
+    syncRecovery(twice,{...incoming,action:'RETRY_INFRA'},0,now,opts);
+    assert.equal(twice.syncRecoveries['12345:1'].status,'UNRESOLVED_RETRY_NOT_ELIGIBLE');
+    assert.equal(calls.length,2);
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
