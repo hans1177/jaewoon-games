@@ -52,7 +52,7 @@ def args_of(argv):
     i = 0
     while i < len(argv):
         k = argv[i]
-        if k in ("--script", "--ref", "--game", "--out", "--pr", "--tries", "--base", "--finalize-run"):
+        if k in ("--script", "--ref", "--game", "--out", "--pr", "--tries", "--base", "--finalize-run", "--diagnose-run"):
             v = argv[i + 1]
             if k == "--script":
                 a["script"].append(v)
@@ -66,7 +66,7 @@ def args_of(argv):
 
 
 # ── 1. 묶기 ─────────────────────────────────────────────────────────
-def merge_scripts(paths, read=None):
+def merge_scripts(paths, read=None, origins=None):
     """스크립트 여러 개 → 한 판. 두 번째부터는 처음의 긴 대기(35초 부팅)를 줄이고, 사진 이름 충돌을 피한다."""
     read = read or (lambda p: json.load(open(os.path.join(ROOT, p), encoding="utf-8")))
     merged, names = [], set()
@@ -78,6 +78,8 @@ def merge_scripts(paths, read=None):
             merged.append({"type": "luau", "ctx": "Client", "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','ResetUI') for i=1,12 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return 'RESET '..tostring(workspace:GetAttribute('DevResult'))"})
         merged.append({"type": "luau", "ctx": "Client", "code": f"return 'BATCH {idx + 1}/{len(paths)} {tag}'"})
         for k, st in enumerate(steps):
+            if origins is not None:
+                origins[len(merged)] = (p, k)
             st = dict(st)
             # 첫 스크립트만 부팅 대기를 그대로 둔다(뒤는 이미 켜진 Studio)
             if idx > 0 and k == 0 and st.get("type") == "wait" and int(st.get("ms", 0)) >= 20000:
@@ -307,6 +309,8 @@ def main(argv):
         return cleanup()
     if a.get("finalize_run"):
         return finalize_sync(a["ref"], a["finalize_run"])
+    if a.get("diagnose_run"):
+        return diagnose_sync(a["ref"], a["diagnose_run"], a["out"])
     if a.get("auto") and a["ref"]:
         sys.path.insert(0, HERE)
         import studio_pick
@@ -543,7 +547,7 @@ def dispatch_sync(a, base, before, merged, synced, h):
     return 0
 
 
-def finalize_sync(head, rid):
+def reconstruct_sync(head, rid):
     """완료 이벤트에서 main의 도구만 실행한다. 후보 Git 객체는 읽기만 한다."""
     import studio_pick
     if not re.fullmatch(r"[a-f0-9]{40}", head or "") or not re.fullmatch(r"[1-9][0-9]{4,14}", str(rid)):
@@ -553,7 +557,7 @@ def finalize_sync(head, rid):
     match = re.fullmatch(r"studio batch ([a-f0-9]{8}) on ([a-f0-9]{12})\n\nSTUDIO_QA_SYNC_BASE=([a-f0-9]{40})", message)
     if not match:
         print("STUDIO_QA_SYNC_SKIP=NOT_AUTOMATIC_SYNC_CANDIDATE")
-        return 0
+        return None
     h, prefix, before = match.groups()
     base = sh(["git", "rev-parse", head + "^"])
     if not base.startswith(prefix):
@@ -572,11 +576,105 @@ def finalize_sync(head, rid):
     for file, steps in {**synced, rel: merged}.items():
         if studio_pick.read_revision_json(head, file) != steps:
             raise RuntimeError("STUDIO_QA_SYNC_CANDIDATE_CONTENT_MISMATCH")
+    return base, game, merged, synced, h, tag, rel, a["script"]
+
+
+def finalize_sync(head, rid):
+    plan = reconstruct_sync(head, rid)
+    if plan is None:
+        return 0
+    base, game, merged, synced, h, tag, rel, _ = plan
     out = os.path.join(ROOT, ".studio", tag.replace("/", "_"))
     if report(rid, out, None, merged, tag):
         print("STUDIO_QA_REPAIR_REQUIRED=" + str(rid))
         return 1
     return persist_sync(base, game, merged, synced, h, tag, rel, rid)
+
+
+# [실패 분리] 실행용 묶음이 실패해도 검사 수정본을 승격하거나 게임 오류로 추측하지 않는다.
+def classify_sync_failure(run, checks, raw, head, rid, tag, rel, merged, scripts, originals, synced):
+    attempt = run.get("run_attempt")
+    if (run.get("head_sha") != head or run.get("head_branch") != tag
+            or (run.get("head_repository") or {}).get("full_name") != REPO
+            or run.get("path") != ".github/workflows/devloop-studio.yml"
+            or run.get("event") != "workflow_dispatch" or run.get("status") != "completed"
+            or run.get("conclusion") != "failure" or str(run.get("id")) != str(rid)
+            or not isinstance(attempt, int) or attempt < 1
+            or str(checks.get("runId")) != str(rid) or checks.get("sourceRevision") != head
+            or raw.get("sourceRevision") != head or checks.get("scriptIdentity") != rel
+            or checks.get("result") != "FAIL" or checks.get("portBatch")):
+        raise RuntimeError("STUDIO_QA_SYNC_FAILURE_EVIDENCE_MISMATCH")
+    errors = raw.get("errors")
+    if not isinstance(errors, list) or errors != checks.get("errors") or not errors:
+        raise RuntimeError("STUDIO_QA_SYNC_FAILURE_ERRORS_UNVERIFIED")
+    transport = ("MCP timeout: tools/call", "MCP process exited code=", "Target is not reachable")
+    if checks.get("failureSignature") in ("STUDIO_MCP_TOOL_TIMEOUT", "STUDIO_MCP_PLAYCLIENT_UNREACHABLE") and all(
+            isinstance(error, str) and any(token in error for token in transport) for error in errors):
+        return {"action": "RETRY_INFRA" if attempt == 1 else "INFRA_UNRESOLVED", "attempt": attempt}
+    origins = {}
+    rebuilt = merge_scripts(scripts, read=lambda file: synced.get(file, originals[file]), origins=origins)
+    if rebuilt != merged:
+        raise RuntimeError("STUDIO_QA_SYNC_ORIGIN_MAP_MISMATCH")
+    rows = checks.get("steps")
+    if not isinstance(rows, list) or len(rows) != len(merged):
+        raise RuntimeError("STUDIO_QA_SYNC_FAILURE_STEPS_UNVERIFIED")
+    failures = []
+    for error in errors:
+        if not isinstance(error, str):
+            continue
+        match = re.match(r"^step(\d+):.*AssistantCommand:\d+:\s*([A-Z][A-Z0-9_]{3,80})", error)
+        if not match:
+            continue
+        index, marker = int(match[1]), match[2]
+        if index not in origins:
+            continue
+        file, local = origins[index]
+        row = rows[index]
+        if row.get("step") != index or row.get("status") != "FAIL" or row.get("type") != "luau":
+            continue
+        step = originals[file][local]
+        # 변경된 검사나 합친 세션의 상태가 원인일 수 있다. 같은 원본 전체를 새 세션에서 독립 재현한다.
+        unchanged = file not in synced and step == merged[index] and step.get("type") == "luau"
+        literal = '"' + marker in str(step.get("code", "")) or "'" + marker in str(step.get("code", ""))
+        failures.append({"script": file, "step": local, "batchStep": index, "marker": marker,
+                         "replayable": unchanged and literal})
+    # 기존 스크립트를 독립 실행해 실패를 재현해야 자동 수리 두뇌가 게임 소스를 변경할 수 있다.
+    paths = sorted({row["script"] for row in failures if row["replayable"]})
+    if len(paths) == 1 and len(failures) == len(errors) and all(row["replayable"] for row in failures):
+        return {"action": "REPLAY_CANONICAL", "attempt": attempt, "script": paths[0], "failures": failures}
+    return {"action": "CAUSE_UNVERIFIED", "attempt": attempt, "failures": failures}
+
+
+def diagnose_sync(head, rid, output):
+    import studio_pick
+    plan = reconstruct_sync(head, rid)
+    if plan is None:
+        return 0
+    base, game, merged, synced, h, tag, rel, scripts = plan
+    main, hashes = current_sync_base(base, game)
+    # 보관 브랜치가 갱신되는 중에도 동일한 증거 커밋에서 두 파일을 읽는다.
+    run = json.loads(sh(["gh", "api", f"repos/{REPO}/actions/runs/{rid}"]))
+    archive = sh(["gh", "api", f"repos/{REPO}/git/ref/heads/{game}-studio-frames", "--jq", ".object.sha"])
+    if not re.fullmatch(r"[a-f0-9]{40}", archive):
+        raise RuntimeError("STUDIO_QA_SYNC_ARCHIVE_UNVERIFIED")
+    def read(name):
+        return json.loads(sh(["gh", "api", f"repos/{REPO}/contents/runs/{rid}/{name}?ref={archive}",
+                              "-H", "Accept: application/vnd.github.raw"]))
+    originals = {file: studio_pick.read_revision_json(base, file) for file in scripts}
+    decision = classify_sync_failure(run, read("checks.json"), read("report.json"), head, rid,
+                                     tag, rel, merged, scripts, originals, synced)
+    decision.update({"runId": str(rid), "head": head, "base": base, "main": main, "hashes": hashes})
+    if decision["action"] == "REPLAY_CANONICAL":
+        script = decision["script"]
+        # Git blob bytes are used, not the possibly dirty checkout.
+        binary = subprocess.check_output(["git", "show", f"{base}:{script}"], cwd=ROOT)
+        decision["scriptSha256"] = hashlib.sha256(binary).hexdigest()
+    print("STUDIO_QA_SYNC_FAILURE=" + json.dumps(decision, ensure_ascii=False))
+    if not output:
+        raise RuntimeError("STUDIO_QA_SYNC_DIAGNOSIS_OUTPUT_REQUIRED")
+    with open(output, "w", encoding="utf-8") as stream:
+        json.dump(decision, stream, ensure_ascii=False)
+    return 0
 
 
 def run_batch(a):
