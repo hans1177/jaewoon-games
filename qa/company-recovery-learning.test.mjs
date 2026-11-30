@@ -1175,6 +1175,39 @@ test('Studio checkout disk exhaustion is classified as infrastructure without ga
   assert.match(recovery,/fatal: write error: No space left on device/);
 });
 
+// [공용 모션 복구] 기존 게임 회복과 분리하고 실제 실패 회차를 동일 동작 단위로 수집한다.
+test('Studio common motion failure reaches canonical recovery without game source write authority',async()=>{
+  const {escalateDeploymentFailure}=await import('../tools/company-recovery-escalation.mjs');
+  const sha='a'.repeat(40);
+  const label='Devloop Studio Capture · common-motion · WALK';
+  const run={name:label,display_title:label,path:'.github/workflows/devloop-studio.yml',
+    conclusion:'failure',id:46371582194,run_attempt:1,head_sha:sha,head_branch:'main',event:'push',
+    head_repository:{full_name:'hans1177/jaewoon-games'}};
+  const jobsInput={jobs:[{name:'capture',conclusion:'failure',steps:[
+    {name:'Launch Studio, run script, capture frames',conclusion:'failure'}
+  ]}]};
+  const execute=(event,other={})=>escalateDeploymentFailure({event:{workflow_run:event},jobsInput,catalogInput:{games:[]},...other});
+  const result=execute(run);
+  assert.equal(result.owner,'SYSTEM_AI');
+  assert.equal(result.gameId,null);
+  const rec=result.queue.tasks[0];
+  assert.equal(rec.failureSignature,'STUDIO_MOTION_CONVERSION_FAILED');
+  assert.deepEqual(rec.responsibleFiles,['.github/workflows/devloop-studio.yml']);
+  assert.ok(rec.contextFiles.includes('assets/roblox/common-motion-v1/RobloxCommonMotion.luau'));
+  assert.ok(rec.evidence.includes('studio-motion-atom:WALK'));
+  assert.ok(rec.goal.includes('read-only context'));
+  assert.equal(execute(run,{recoveryInput:result.queue}).ignored,'EXACT_WORKFLOW_ATTEMPT_ALREADY_INGESTED');
+  assert.equal(execute(run,{jobsInput:{jobs:[]}}).ignored,'STUDIO_MOTION_FAILED_JOB_UNVERIFIED');
+  for(const invalid of [{head_branch:'candidate'},{display_title:'forged'},{event:'schedule'},{conclusion:'success'}])
+    assert.equal(execute({...run,...invalid}).ignored,'NOT_VERIFIED_CANONICAL_DEPLOYMENT_FAILURE');
+  const otherLabel='Devloop Studio Capture · common-motion · RUN';
+  const other=execute({...run,id:46371582195,event:'workflow_dispatch',name:otherLabel,display_title:otherLabel},{recoveryInput:result.queue});
+  assert.equal(other.queue.tasks.length,2);
+  const recovery=fs.readFileSync('.github/workflows/vibe2-recovery-fast.yml','utf8');
+  assert.ok(recovery.includes('||motionRun(run)'));
+  assert.ok(recovery.includes('if(!motionRun(run)&&fields.slice(0,3)'));
+});
+
 test('Studio MCP PlayClient unreachable cannot become a game source repair',async()=>{
   const {escalateDeploymentFailure}=await import('../tools/company-recovery-escalation.mjs');
   const run={name:'Devloop Studio Capture',path:'.github/workflows/devloop-studio.yml',
