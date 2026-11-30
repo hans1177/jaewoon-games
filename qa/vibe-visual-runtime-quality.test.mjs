@@ -602,6 +602,35 @@ test('visible render difference does not close unresolved aesthetics or unground
   assert.ok(runtime.reasons.includes('art-direction-visible-quality-unverified'));
   assert.equal(runtime.repairTargets[0].surface,'ART_DIRECTION');
 });
+test('automatic visual repairs require current source-bound captures and cannot modify gameplay',()=>{
+  for(const mutate of [
+    row=>{row.sameCameraStateLighting=false;},
+    row=>{row.selectedCapture.markerOnly=true;},
+    row=>{row.selectedCapture.artifactId=row.baselineCapture.artifactId;},
+    row=>{row.findings[0].repair.property='damage';},
+    row=>{row.findings.push(structuredClone(row.findings[0]));}
+  ]){
+    const scene=aestheticFixture();
+    scene.findings[0].after.severity=3;
+    mutate(scene);
+    const result=auditVibeArtDirectionReview(scene);
+    assert.equal(result.pass,false);
+    assert.equal(result.repairTargets.length,0);
+  }
+  const regression=aestheticFixture();
+  regression.findings[0].before.severity=0;
+  regression.findings[0].after.severity=1;
+  assert.equal(auditVibeArtDirectionReview(regression).repairTargets.length,1);
+  const current='3'.repeat(40);
+  const runtime=auditVibeRuntimeVisualEvidence({stage:'INTERNAL_PLAYTEST',candidateRevision:current,
+    captures:captures(current),artDirectionReview:regression});
+  assert.equal(runtime.pass,false);
+  assert.ok(!runtime.repairTargets.some(row=>row.surface==='ART_DIRECTION'));
+  const production=createVibeGraphicsProduction({gameId:'survival',request:'visual quality',target:'roblox',
+    game:{genre:'survival'},runtimeEvidence:{stage:'INTERNAL_PLAYTEST',candidateRevision:current,
+      captures:captures(current),artDirectionReview:regression}});
+  assert.equal(production.runtimeRepairLoop.preciseArtDirectionRepairTargets.length,0);
+});
 test('independent visual candidate comparison is screenshot-bound and rejects weaker winner',()=>{
   const review=aestheticFixture();
   review.competitionRequired=true;

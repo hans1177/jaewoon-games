@@ -203,6 +203,10 @@ export function auditVibeArtDirectionReview(review={}){
     ||baseline.imageSha256===selected.imageSha256)reasons.push('art-direction-actual-distinct-runtime-images-required');
   if(review.sameCameraStateLighting!==true||review.comparisonObserved!==true||review.comparisonReviewed!==true
     ||!String(review.comparisonMethod||'').trim())reasons.push('art-direction-equivalent-scene-review-required');
+  // 실제 동일 조건의 서로 다른 캡처가 검증되지 않으면 수정 책임 위치를 발행하지 않는다.
+  const captureBound=reasons.length===0&&baseline.artifactId!==selected.artifactId;
+  if(baseline.artifactId===selected.artifactId)reasons.push('art-direction-distinct-runtime-artifacts-required');
+  const protectedProperty=/(?:^|[._-])(?:hp|health|damage|attack|cooldown|spawn|reward|drop|save|storage|datastore|progression|economy|collision|hitbox|quest)(?=$|[._-]|[A-Z])/i;
   const findings=Array.isArray(review.findings)?review.findings:[];
   if(!findings.length)reasons.push('art-direction-specific-findings-required');
   const ids=new Set(),repairTargets=[];
@@ -213,19 +217,20 @@ export function auditVibeArtDirectionReview(review={}){
     const sourcePath=String(fix.sourcePath||'').replaceAll('\\','/').trim();
     const validPath=/^(?:roblox-games|web-games|unity-games|assets)\//.test(sourcePath)
       &&!sourcePath.startsWith('/')&&!sourcePath.split('/').includes('..');
-    const grounded=Boolean(id&&!ids.has(id)&&VIBE_ART_DIRECTION_AXES.includes(axis)
+    const grounded=Boolean(captureBound&&id&&!ids.has(id)&&findings.filter(item=>String(item?.id||'').trim()===id).length===1&&VIBE_ART_DIRECTION_AXES.includes(axis)
       &&String(row?.observation||'').trim()&&validArtDirectionRegion(row?.region)
       &&before.imageSha256===baseline.imageSha256&&after.imageSha256===selected.imageSha256
       &&before.observed===true&&before.reviewed===true&&after.observed===true&&after.reviewed===true
       &&Number.isInteger(before.severity)&&before.severity>=0&&before.severity<=3
       &&Number.isInteger(after.severity)&&after.severity>=0&&after.severity<=3
       &&validPath&&String(fix.targetId||'').trim()&&String(fix.property||'').trim()
+      &&!protectedProperty.test(String(fix.property||'').trim())
       &&String(fix.expectedEffect||'').trim());
     if(id)ids.add(id);
     if(!grounded)reasons.push('art-direction-finding-unverified:'+(id||'UNKNOWN'));
     if(grounded&&after.severity<before.severity)improved++;
     if(grounded&&after.severity>before.severity)regressed++;
-    if(!grounded||after.severity>1){
+    if(grounded&&(after.severity>1||after.severity>before.severity)){
       repairTargets.push(Object.freeze({
         surface:'ART_DIRECTION',id:id||'UNKNOWN',axis,sourcePath:validPath?sourcePath:null,
         targetId:String(fix.targetId||'').trim()||null,property:String(fix.property||'').trim()||null,
@@ -530,7 +535,12 @@ export function auditVibeRuntimeVisualEvidence(evidence={}){
   if(finalStage&&openCriticalDebt.length)reasons.push('unresolved-critical-visual-debt');
   if(evidence.markerOnlyPass===true)reasons.push('marker-only-presentation-pass-forbidden');
   const repairTargets=[];
-  if(artDirectionReview)repairTargets.push(...artDirectionReview.repairTargets);
+  if(artDirectionReview&&!artDirectionRevisionMismatch)repairTargets.push(...artDirectionReview.repairTargets);
+  // 정확한 후보의 실화면 퇴보 원인을 기존 재제작 단계에 전달한다.
+  if(visualRegressionAudit?.candidateRevision===String(evidence.candidateRevision||'').trim()){
+    for(const row of visualRegressionAudit.repairTargets)repairTargets.push(Object.freeze({...row,
+      surface:'VISUAL_REGRESSION',id:row.issue,evidenceRequired:'SAME_SCENE_SOURCE_REVISION_BOUND_PIXEL_REVIEW'}));
+  }
   for(const id of actorBindingFailures)repairTargets.push(Object.freeze({surface:'CHARACTER_NPC_CREATURE',id,scope:'VISUAL_AND_MOTION_ONLY',evidenceRequired:'EXACT_RUNTIME_ACTOR_VISIBLE_AND_MOTION_REVIEW',preserveGameplayAndSave:true}));
   for(const id of missingEnvironment)repairTargets.push(Object.freeze({surface:'ENVIRONMENT',id,scope:'PRESENTATION_ONLY',evidenceRequired:'SAME_ROLE_RUNTIME_RECAPTURE'}));
   for(const id of missingCohesion)repairTargets.push(Object.freeze({surface:'COHESION',id,scope:'ART_STYLE_ONLY',evidenceRequired:'SAME_CAMERA_LIGHTING_COMPARISON'}));
