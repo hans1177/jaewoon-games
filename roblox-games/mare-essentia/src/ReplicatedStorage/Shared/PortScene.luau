@@ -1689,17 +1689,19 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 end
 
 -- 배 모델 (부두 옆에 정박). 배 종류마다 크기·돛대·굴뚝이 다르다.
-local function buildShip(parent, shipId, at, refit)
+local function buildShip(parent, shipId, at, refit, visualQuality, exactVariant)
 	local look = SHIP_LOOK[shipId] or SHIP_LOOK.caravel
 	local s = look.scale
 	local modelLength = BLUEPRINT_SHIP_SIZE[shipId] or 26 * s
 	local bottom = Vector3.new(at.X, at.Y - 2 * s, at.Z)
 	-- [5차 선박 원본] 기존 자산 업로더가 승인·등록한 실제 GLB만 사용한다.
-	-- 터치 기기에는 경량판 우선. 미등록·로딩 지연 시 기존 수입본을 보존한다.
+	-- 실측 품질에 맞춰 경량판을 선택한다. 미등록·로딩 지연 시 기존 수입본을 보존한다.
 	local fullName, mobileName = shipId .. "-v5", shipId .. "-v5-mobile"
-	local hasMobile = Pose.visualTier() <= 2 and AssetIds["Naval/" .. mobileName] ~= nil
+	local hasMobile = (visualQuality or Pose.visualTier()) <= 2 and AssetIds["Naval/" .. mobileName] ~= nil
 	local preferredName = if hasMobile then mobileName elseif AssetIds["Naval/" .. fullName] then fullName else nil
 	local upgraded = if preferredName then importedModel(parent, "Naval", preferredName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false) else nil
+	-- 실시간 전환에서는 기존 선체를 유지하고 목표 원본이 없으면 교체하지 않는다.
+	if exactVariant and not upgraded then return nil end
 	if not upgraded and hasMobile and AssetIds["Naval/" .. fullName] then
 		preferredName = fullName
 		upgraded = importedModel(parent, "Naval", fullName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false)
@@ -12067,12 +12069,7 @@ function PortScene.build(info, onFacility)
 	local shipBase = ship:GetPivot()
 	-- 선체의 잔물결 움직임과 외륜 회전을 독립적으로 합성한다.
 	local wheels = {}
-	for _, name in { "PaddleWheelPort", "PaddleWheelStarboard" } do
-		local wheel = ship:FindFirstChild(name)
-		if wheel and wheel:IsA("Model") then
-			table.insert(wheels, { model = wheel, relative = shipBase:ToObjectSpace(wheel:GetPivot()) })
-		end
-	end
+	local shipVisual = { nextAt = 0, switching = false }
 	local mill = {}
 	for _, p in folder:GetChildren() do
 		if p.Name == "MillBlade" then
@@ -12105,29 +12102,43 @@ function PortScene.build(info, onFacility)
 	local function yawAbout(angle)
 		return CFrame.new(basePos) * CFrame.Angles(0, angle, 0) * CFrame.new(-basePos)
 	end
-	-- 월드 축 기준 선체 범위: 물보라를 선미·뱃머리·양옆에 붙이려고 한 번 잰다.
-	local minX, maxX, minY, minZ, maxZ = math.huge, -math.huge, math.huge, math.huge, -math.huge
-	for _, d in ship:GetDescendants() do
-		if d:IsA("BasePart") and d.Transparency < 1 then
-			local h = d.Size / 2
-			for sx = -1, 1, 2 do
-				for sy = -1, 1, 2 do
-					for sz = -1, 1, 2 do
-						local c = d.CFrame:PointToWorldSpace(Vector3.new(h.X * sx, h.Y * sy, h.Z * sz))
-						minX, maxX = math.min(minX, c.X), math.max(maxX, c.X)
-						minY = math.min(minY, c.Y)
-						minZ, maxZ = math.min(minZ, c.Z), math.max(maxZ, c.Z)
+	-- 선체 교체 시에도 기존 외륜·물보라 좌표를 새 모델 기준으로 다시 연결한다.
+	local minX, maxX, waterY, midZ, halfBeam
+	function shipVisual.measure()
+		shipBase = ship:GetPivot()
+		basePos = shipBase.Position
+		table.clear(wheels)
+		for _, name in { "PaddleWheelPort", "PaddleWheelStarboard" } do
+			local wheel = ship:FindFirstChild(name)
+			if wheel and wheel:IsA("Model") then
+				table.insert(wheels, { model = wheel, relative = shipBase:ToObjectSpace(wheel:GetPivot()) })
+			end
+		end
+		local minY, minZ, maxZ = math.huge, math.huge, -math.huge
+		minX, maxX = math.huge, -math.huge
+		for _, d in ship:GetDescendants() do
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				local h = d.Size / 2
+				for sx = -1, 1, 2 do
+					for sy = -1, 1, 2 do
+						for sz = -1, 1, 2 do
+							local c = d.CFrame:PointToWorldSpace(Vector3.new(h.X * sx, h.Y * sy, h.Z * sz))
+							minX, maxX = math.min(minX, c.X), math.max(maxX, c.X)
+							minY = math.min(minY, c.Y)
+							minZ, maxZ = math.min(minZ, c.Z), math.max(maxZ, c.Z)
+						end
 					end
 				end
 			end
 		end
+		if minX == math.huge then
+			minX, maxX, minY, minZ, maxZ = basePos.X - 12, basePos.X + 12, basePos.Y - 2, basePos.Z - 4, basePos.Z + 4
+		end
+		waterY = minY + 1.2
+		midZ = (minZ + maxZ) / 2
+		halfBeam = (maxZ - minZ) / 2
 	end
-	if minX == math.huge then
-		minX, maxX, minY, minZ, maxZ = basePos.X - 12, basePos.X + 12, basePos.Y - 2, basePos.Z - 4, basePos.Z + 4
-	end
-	local waterY = minY + 1.2
-	local midZ = (minZ + maxZ) / 2
-	local halfBeam = (maxZ - minZ) / 2
+	shipVisual.measure()
 	local foamParts = nil
 	local function ensureFoam()
 		if foamParts then
@@ -12181,7 +12192,8 @@ function PortScene.build(info, onFacility)
 			return
 		end
 		-- [입자 갱신] 정박 중 0 또는 동일한 정수 방출률을 매 프레임 다시 쓰지 않는다.
-		local jetRate, sternRate = math.floor(flow * 26), math.floor(flow * 18)
+		local scale = Pose.visualScale()
+		local jetRate, sternRate = math.floor(flow * 26 * scale), math.floor(flow * 18 * scale)
 		for _, em in f.jets do
 			if em.Rate ~= jetRate then em.Rate = jetRate end
 		end
@@ -12201,6 +12213,53 @@ function PortScene.build(info, onFacility)
 		end
 		wasVoyageActive = false
 		local t = os.clock() - t0
+		-- [실시간 선박 LOD] 정박 중에만 같은 함종의 승인 V5 원본을 교체한다.
+		-- 거리 140/180의 여유 구간과 2초 평가로 카메라 이동에 따른 반복 복제를 억제한다.
+		if not anim and not shipVisual.switching and t >= shipVisual.nextAt
+			and not workspace:GetAttribute("ShotCF") and not workspace:FindFirstChild("FieldScene") then
+			shipVisual.nextAt = t + 2
+			local camera = workspace.CurrentCamera
+			local current = ship:GetAttribute("MareShipV5Model")
+			local full, light = info.shipId .. "-v5", info.shipId .. "-v5-mobile"
+			if camera and (current == full or current == light) and AssetIds["Naval/" .. full] and AssetIds["Naval/" .. light]
+				and not (camera.CameraSubject and camera.CameraSubject:IsDescendantOf(ship)) then
+				local distance = (camera.CFrame.Position - shipBase.Position).Magnitude
+				local tier = Pose.visualTier()
+				local target = if tier <= 2 or distance > 180 then light elseif tier >= 3 and distance < 140 then full else current
+				local library = ReplicatedStorage:FindFirstChild("MareAssets")
+				local naval = library and library:FindFirstChild("Naval")
+				local source = naval and naval:FindFirstChild(target)
+				if target ~= current and source and source:IsA("Model") then
+					shipVisual.switching = true
+					local refit = info.shipRefit
+					local ok, replacement = pcall(buildShip, folder, info.shipId, Vector3.new(50, 1.2, 16), refit, if target == light then 2 else 4, true)
+					shipVisual.switching = false
+					-- 가져오기 중 장면 전환·출항이 시작되었으면 이전 선체를 계속 쓴다.
+					if ok and replacement then
+						if replacement:GetAttribute("MareShipV5Model") == target and replacement:FindFirstChildWhichIsA("BasePart", true)
+							and not anim and folder.Parent and folder:GetAttribute("PortSceneActive") == true
+							and not workspace:GetAttribute("VoyageActive") and not workspace:GetAttribute("ShotCF")
+							and not workspace:FindFirstChild("FieldScene") then
+							if info.shipRefit and info.shipRefit ~= refit then
+								local latest = info.shipRefit
+								ShipDefs.applyRefitAppearance(replacement, info.shipId, latest.cannonId, latest.plating, Color3.fromRGB)
+								require(script.Parent.Flags).applySailDesign(replacement, info.shipId, latest.sailDesign, ShipDefs, AssetIds)
+							end
+							local old = ship
+							ship = replacement
+							foamParts = nil
+							shipVisual.measure()
+							old:Destroy()
+							folder:SetAttribute("PortShipVisualVariant", target)
+						else
+							replacement:Destroy()
+						end
+					end
+					if not folder.Parent or folder:GetAttribute("PortSceneActive") ~= true or workspace:GetAttribute("VoyageActive") then return end
+					t = os.clock() - t0
+				end
+			end
+		end
 		if t >= nextWindStep then
 			nextWindStep = t + (if Pose.visualTier() <= 2 then 0.22 else 0.14)
 			for _, plant in windPlants do
@@ -12284,6 +12343,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshMarketVendors = info.refreshMarketVendors
 	-- 기존 항구 장면은 다시 만들지 않고 기함 복제본만 갱신한다.
 	function controls.refreshShipRefit(refit)
+		if refit then info.shipRefit = refit end
 		if ship.Parent and ship:GetAttribute("MareShipV5Model") and refit then
 			ShipDefs.applyRefitAppearance(ship, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
 			require(script.Parent.Flags).applySailDesign(ship, info.shipId, refit.sailDesign, ShipDefs, AssetIds)
