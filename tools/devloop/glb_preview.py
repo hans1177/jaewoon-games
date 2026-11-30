@@ -55,6 +55,13 @@ def render(glb, out, *args):
         return None
     if res.get("errs"):
         print("⚠️ 페이지 오류:", "; ".join(res["errs"])[:300])
+    if "--parts" in args:
+        names = res.get("partNames")
+        part_views = res.get("partViews")
+        views = res.get("views", [])
+        if not isinstance(names, dict) or not names or not isinstance(part_views, list) or len(part_views)!=len(views) or not all(Path(p).is_file() and Path(p).name=="parts_"+Path(v).name.removeprefix("view_") for p,v in zip(part_views,views)):
+            print("부품 식별 촬영 증빙 누락")
+            return None
     return res
 
 
@@ -183,7 +190,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
     elif alternatives:
         raise ValueError("다중 후보는 등록 증빙 비교 전용")
     with tempfile.TemporaryDirectory() as da, tempfile.TemporaryDirectory() as db:
-        flags = ("--quality",) if registration_evidence else ()
+        flags = ("--quality","--parts") if repair_rounds else ("--quality",) if registration_evidence else ()
         ra = render(str(a), da, "--views", views, "--size", "384", *flags)
         if not ra or ra.get("errs") or len(ra.get("views", [])) != 12:
             return None
@@ -195,6 +202,11 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
             for shot in ra["views"]:
                 with Image.open(shot) as im:
                     A.append(im.convert("RGBA"))
+            A_parts = []
+            for shot in ra.get("partViews", []):
+                with Image.open(shot) as im:
+                    A_parts.append((im.convert("RGBA"),ra["partNames"]))
+            if A_parts and len(A_parts)!=len(A):raise ValueError("원본 부품 촬영 누락")
             attempts, best = [], None
             seen = {}
             pending = list(verified)
@@ -268,7 +280,13 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                 for shot in rb["views"]:
                     with Image.open(shot) as im:
                         B.append(im.convert("RGBA"))
-                rows = [{"view": angle, **quality_view(x, y)} for angle, x, y in zip(views.split(","), A, B)]
+                B_parts = []
+                for shot in rb.get("partViews", []):
+                    with Image.open(shot) as im:
+                        B_parts.append((im.convert("RGBA"),rb["partNames"]))
+                if bool(A_parts)!=bool(B_parts) or (B_parts and len(B_parts)!=len(B)):
+                    raise ValueError("원본·후보 부품 촬영 불일치")
+                rows = [{"view": angle, **quality_view(x,y,(A_parts[i],B_parts[i]) if A_parts else None)} for i,(angle,x,y) in enumerate(zip(views.split(","),A,B))]
                 score = quality_result(rows)
                 attempt = {"candidateSha256": candidate_hash, "views": rows, **score}
                 if "surfaceStrength" in proof:
@@ -390,7 +408,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
 QUALITY_VIEWS = "front,side,back,left,frontLeft,frontRight,backLeft,backRight,top,highFront,highBack,lowFront"
 
 
-def quality_view(before, after):
+def quality_view(before, after, part_maps=None):
     """투명 렌더에서 공통 물체 내부만 비교한다. 화질 수치는 미학/Studio 합격과 구분."""
     import numpy as np
     a, b = (np.asarray(im.convert("RGBA"), dtype=np.float64) / 255 for im in (before, after))
@@ -423,7 +441,17 @@ def quality_view(before, after):
     iou = float(both.sum() / union.sum())
     rgb_delta = float(np.abs(a[:, :, :3] - b[:, :, :3])[both].mean())
     safe = iou >= 0.97 and y["dark"] <= x["dark"] + 0.035 and y["bright"] <= x["bright"] + 0.035 and y["harsh"] <= x["harsh"] + 0.025 and rgb_delta <= 0.25
-    # 실패 픽셀의 실제 화면 위치를 기록한다. 화면 좌표는 메시 부품 ID로 추정하지 않는다.
+    # 실패 픽셀을 동일 카메라의 실제 메시 식별 색상에 대조한다. 가려진 부품은 추정하지 않는다.
+    decoded = []
+    if part_maps is not None:
+        for im,names in part_maps:
+            rgba = np.asarray(im.convert("RGBA"),dtype=np.int32)
+            if rgba.shape!=a.shape:raise ValueError("부품 촬영 크기 불일치")
+            ids = rgba[:,:,0] | (rgba[:,:,1]<<8) | (rgba[:,:,2]<<16)
+            ids[rgba[:,:,3]==0]=0
+            if any(str(int(i)) not in names for i in np.unique(ids) if i):
+                raise ValueError("알 수 없는 부품 식별 색상")
+            decoded.append((ids,names))
     defects = {}
     if not safe:
         masks = {}
@@ -443,6 +471,16 @@ def quality_view(before, after):
                 grid = np.bincount(np.minimum(2,yy*3//h)*3+np.minimum(2,xx*3//w), minlength=9)
                 cells = sorted((int(i) for i in np.flatnonzero(grid)),key=lambda i:(-int(grid[i]),i))[:3]
                 defects[cause] = {'pixels':int(len(xx)),'bounds':[int(xx.min()),int(yy.min()),int(xx.max())+1,int(yy.max())+1],'imageSize':[w,h],'hotspots':[{'row':i//3,'column':i%3,'pixels':int(grid[i])} for i in cells]}
+                if decoded:
+                    parts = []
+                    # 윤곽에서 사라진 픽셀은 원본, 나머지는 후보의 실제 보이는 메시로 기록.
+                    for side, (ids,names), selected in [('candidate',decoded[1],mask & mb),('original',decoded[0],mask & ma & ~mb)]:
+                        unique,counts=np.unique(ids[selected],return_counts=True)
+                        parts.extend({'side':side,'mesh':names[str(int(i))],'pixels':int(n)} for i,n in zip(unique,counts) if i and names[str(int(i))])
+                    attributed=sum(p['pixels'] for p in parts)
+                    defects[cause]['attributedPixels']=attributed
+                    defects[cause]['unattributedPixels']=int(len(xx))-attributed
+                    defects[cause]['parts']=sorted(parts,key=lambda p:(-p['pixels'],p['side'],p['mesh']))[:8]
     return {"before": x, "after": y, "silhouetteIoU": iou, "rgbDelta": rgb_delta, "safe": safe, "gain": y["score"] - x["score"],"defectRegions":defects}
 
 
