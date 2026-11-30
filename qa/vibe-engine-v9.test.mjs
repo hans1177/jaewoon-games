@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 const rd = (p) => fs.readFileSync(p, 'utf8');
 
 test('새 qa 실패는 본판에서도 실패하는지 바로 가른다', () => {
@@ -54,4 +55,63 @@ test('자동 선택: 바뀐 Studio 스크립트 먼저 · DevChecks 바뀌면 �
   const map = JSON.parse(rd('roblox-games/mare-essentia/tools/devloop/studio-scripts/_map.json'));
   assert.ok(map.rules.some((r) => r.match.includes('**/DevChecks.luau') && r.scripts.includes('mare-mob-check.json')));
   assert.match(rd('tools/devloop/studio_utf8_cut.py'), /원래 모양/);
+});
+
+test('게임 변경과 검증 동기화: 정확한 커밋, 실제 클릭 대상만 수정, 검사 조건 보존', () => {
+  execFileSync('python3', ['-c', String.raw`
+import sys, tempfile, subprocess, json
+from pathlib import Path
+sys.path.insert(0, 'tools/devloop')
+import studio_pick as p
+import studio_queue as q
+with tempfile.TemporaryDirectory() as root:
+    p.ROOT = q.ROOT = root
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=root, text=True).strip()
+    git('init', '-q')
+    git('config', 'user.email', 'qa@example.invalid')
+    git('config', 'user.name', 'qa')
+    src = Path(root, 'roblox-games/demo/src/Ui.luau')
+    src.parent.mkdir(parents=True)
+    folder = Path(root, 'roblox-games/demo/tools/devloop/studio-scripts')
+    folder.mkdir(parents=True)
+    rel = 'roblox-games/demo/tools/devloop/studio-scripts/check.json'
+    steps = [{'type':'click_from_luau','code':"return point(awaitButton('OldRoot','OldLabel'),'tag')",'timeoutMs':123,'optional':False},
+             {'type':'luau','code':"assert(state == 'old')"},
+             {'type':'click_text','text':'OldLabel'}]
+    (folder/'check.json').write_text(json.dumps(steps))
+    (folder/'mapped.json').write_text(json.dumps([{'type':'luau','code':'assert(true)'}]))
+    (folder/'_map.json').write_text(json.dumps({'max':1,'rules':[{'match':['**/Ui.luau'],'scripts':['mapped.json']}]}))
+    src.write_text('local root = overlayGui("OldRoot", 1)\nlocal value = 1\nlocal dlg = { button = "OldLabel" }\n')
+    git('add','.')
+    git('commit','-qm','before')
+    before = git('rev-parse','HEAD')
+    src.write_text('local root = overlayGui("NewRoot", 1)\nlocal value = 1\nlocal dlg = { button = "NewLabel" }\n')
+    git('add','.')
+    git('commit','-qm','after')
+    head = git('rev-parse','HEAD')
+    (folder/'check.json').write_text('[]')
+    changes = p.selector_changes(before,head,'demo')
+    assert len(changes) == 2, changes
+    assert p.pick(before,head,'demo') == ['roblox-games/demo/tools/devloop/studio-scripts/mapped.json',rel]
+    assert p.read_revision_json(head,rel) == steps
+    result, evidence = p.sync_steps(steps,changes)
+    assert len(evidence) == 3, evidence
+    assert result[0]['code'] == "return point(awaitButton('NewRoot','NewLabel'),'tag')"
+    assert result[0]['timeoutMs'] == 123 and result[0]['optional'] is False
+    assert result[1] == steps[1]
+    assert result[2]['text'] == 'NewLabel'
+    assert steps[2]['text'] == 'OldLabel'
+    merged = q.merge_scripts([rel],read=lambda _: result)
+    h = q.batch_hash({'steps':merged,'scripts':{rel:result}})
+    candidate, batch = q.batch_commit(head,'demo',merged,h,{rel:result})
+    assert json.loads(git('show',candidate+':'+rel)) == result
+    assert json.loads(git('show',candidate+':'+batch)) == merged
+    assert git('show',candidate+':roblox-games/demo/src/Ui.luau') == git('show',head+':roblox-games/demo/src/Ui.luau')
+    assert (folder/'check.json').read_text() == '[]'
+    src.write_text('local root = overlayGui("NewRoot", 1)\nlocal value = 1\nlocal dlg = { button = "OtherLabel", callback = broken }\n')
+    git('add',str(src))
+    git('commit','-qm','behavior changed')
+    assert not p.selector_changes(head,git('rev-parse','HEAD'),'demo')
+`], {stdio:'pipe'});
 });
