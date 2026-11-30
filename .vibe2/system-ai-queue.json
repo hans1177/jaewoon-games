@@ -116975,7 +116975,7 @@
     },
     {
       "id": "marketing-cozy-island-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -117009,8 +117009,8 @@
       "failureStage": null,
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
-      "handoffCount": 105,
-      "previousReservationId": "system-ai:46428650117:1",
+      "handoffCount": 106,
+      "previousReservationId": "system-ai:46440193409:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -117018,12 +117018,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46440193409:1",
-      "reservedAt": "2026-11-30T14:39:32.738Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "stale-system-ai-reservation-reclaimed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -124565,7 +124565,8 @@
         "repair-strategy-fingerprint:b82bca61d35ba66d5c8450f726b182fe4b8eb974625f617336004932c0576f99",
         "failed-strategy-fingerprint:b82bca61d35ba66d5c8450f726b182fe4b8eb974625f617336004932c0576f99",
         "model-output-sha256:c03607e177476616fee65e6a032a1a93e476ae154d3db8a329dd24bd6645b964",
-        "system-ai-handoff-to-reservation:system-ai:46440193409:1"
+        "system-ai-handoff-to-reservation:system-ai:46440193409:1",
+        "system-ai-handoff-from-reservation:system-ai:46440193409:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 452,
@@ -124580,11 +124581,11 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-11-30T14:39:32.738Z"
+      "updatedAt": "2026-11-30T16:04:03.620Z"
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -124617,8 +124618,8 @@
       "failureStage": null,
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
-      "handoffCount": 57,
-      "previousReservationId": "system-ai:46428650117:1",
+      "handoffCount": 58,
+      "previousReservationId": "system-ai:46440193409:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -124626,12 +124627,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46440193409:1",
-      "reservedAt": "2026-11-30T14:39:32.738Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "stale-system-ai-reservation-reclaimed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -129274,7 +129275,8 @@
         "actions-run:46402534750",
         "system-ai-handoff-to-reservation:system-ai:46428650117:1",
         "actions-run:46428650117",
-        "system-ai-handoff-to-reservation:system-ai:46440193409:1"
+        "system-ai-handoff-to-reservation:system-ai:46440193409:1",
+        "system-ai-handoff-from-reservation:system-ai:46440193409:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1890,
@@ -129289,11 +129291,11 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-11-30T14:39:32.738Z"
+      "updatedAt": "2026-11-30T16:04:03.620Z"
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -129336,12 +129338,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46456033505:1",
+      "reservedAt": "2026-11-30T16:04:10.260Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -130616,14 +130618,15 @@
         "system-ai-handoff-to-reservation:system-ai:46394169084:1",
         "system-ai-handoff-from-reservation:system-ai:46394169084:1",
         "system-ai-handoff-to-reservation:system-ai:46406608300:1",
-        "actions-run:46406608300"
+        "actions-run:46406608300",
+        "system-ai-handoff-to-reservation:system-ai:46456033505:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 402,
+      "impactScore": 1862,
       "impactComponents": {
         "severity": 2,
-        "blockedTaskCount": 2,
-        "recurrenceCount": 2,
+        "blockedTaskCount": 40,
+        "recurrenceCount": 40,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -130631,7 +130634,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-11-30T11:21:24.267Z"
+      "updatedAt": "2026-11-30T16:04:10.260Z"
     },
     {
       "id": "recovery-recovery-37392cc553524768aa02",
@@ -159465,7 +159468,7 @@
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -159507,12 +159510,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46456033505:1",
+      "reservedAt": "2026-11-30T16:04:10.260Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-verification-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -160083,14 +160086,15 @@
         "system-ai-applied-answer-sha256:fc58b7ae75390fac96eb690bddc8fa6494409ed2eb45a2a6ad981cab339ac29c",
         "repair-strategy-fingerprint:caf015ccbc058d9691834b68b9f8eb3b33c813d3bfdaac9744dae2c054a90e1d",
         "failed-strategy-fingerprint:caf015ccbc058d9691834b68b9f8eb3b33c813d3bfdaac9744dae2c054a90e1d",
-        "model-output-sha256:88c0a02482cb92970deddf6e8ad9c2284d23473fbf5eef9324151c11aa1a48d5"
+        "model-output-sha256:88c0a02482cb92970deddf6e8ad9c2284d23473fbf5eef9324151c11aa1a48d5",
+        "system-ai-handoff-to-reservation:system-ai:46456033505:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 1890,
+      "impactScore": 402,
       "impactComponents": {
         "severity": 2,
-        "blockedTaskCount": 41,
-        "recurrenceCount": 41,
+        "blockedTaskCount": 2,
+        "recurrenceCount": 2,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -160098,7 +160102,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-11-30T10:24:49.716Z"
+      "updatedAt": "2026-11-30T16:04:10.260Z"
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
@@ -161735,7 +161739,7 @@
     },
     {
       "id": "recovery-recovery-c6e7736588dc69fb9540",
-      "status": "running",
+      "status": "queued",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -161825,8 +161829,8 @@
       "failureStage": "PUBLIC_RELEASE_RUNTIME_FINDING",
       "failureSignature": "source-candidate-generation-failed",
       "failureClass": "SECURITY_OR_AUTHORITY_BOUNDARY",
-      "handoffCount": 112,
-      "previousReservationId": "system-ai:46394169084:1",
+      "handoffCount": 113,
+      "previousReservationId": "system-ai:46440193409:1",
       "blastRadius": "single-task",
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -161834,12 +161838,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": "system-ai:46440193409:1",
-      "reservedAt": "2026-11-30T14:39:32.738Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "stale-system-ai-reservation-reclaimed",
       "evidence": [
         "asset-production-parallel:v1",
         "single-object-motion-repair:v1",
@@ -169109,7 +169113,8 @@
         "actions-run:46406608300",
         "system-ai-handoff-to-reservation:system-ai:46428650117:1",
         "actions-run:46428650117",
-        "system-ai-handoff-to-reservation:system-ai:46440193409:1"
+        "system-ai-handoff-to-reservation:system-ai:46440193409:1",
+        "system-ai-handoff-from-reservation:system-ai:46440193409:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1938,
@@ -169124,11 +169129,11 @@
         "repairRisk": 1
       },
       "createdAt": "2026-10-09T18:59:51.440Z",
-      "updatedAt": "2026-11-30T14:39:32.738Z"
+      "updatedAt": "2026-11-30T16:04:03.620Z"
     },
     {
       "id": "recovery-recovery-13016eae2090171271f7",
-      "status": "running",
+      "status": "queued",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -169226,8 +169231,8 @@
       "failureStage": "PUBLIC_RELEASE_RUNTIME_FINDING",
       "failureSignature": "work-order-not-runnable",
       "failureClass": "SECURITY_OR_AUTHORITY_BOUNDARY",
-      "handoffCount": 115,
-      "previousReservationId": "system-ai:46394169084:1",
+      "handoffCount": 116,
+      "previousReservationId": "system-ai:46440193409:1",
       "blastRadius": "single-task",
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -169235,12 +169240,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": "system-ai:46440193409:1",
-      "reservedAt": "2026-11-30T14:39:32.738Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "stale-system-ai-reservation-reclaimed",
       "evidence": [
         "asset-production-parallel:v1",
         "single-object-motion-repair:v1",
@@ -176655,7 +176660,8 @@
         "actions-run:46406608300",
         "system-ai-handoff-to-reservation:system-ai:46428650117:1",
         "actions-run:46428650117",
-        "system-ai-handoff-to-reservation:system-ai:46440193409:1"
+        "system-ai-handoff-to-reservation:system-ai:46440193409:1",
+        "system-ai-handoff-from-reservation:system-ai:46440193409:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2086,
@@ -176670,7 +176676,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-10-09T18:59:51.440Z",
-      "updatedAt": "2026-11-30T14:39:32.738Z"
+      "updatedAt": "2026-11-30T16:04:03.620Z"
     },
     {
       "id": "marketing-crystal-defense-pre-release-v1",
@@ -180278,7 +180284,7 @@
     },
     {
       "id": "recovery-recovery-f84bbc96c4af1596274e",
-      "status": "running",
+      "status": "queued",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -180327,8 +180333,8 @@
       "failureStage": "DEPLOYMENT_WEB_RETURN_REJECTED_CANDIDATE_TO_CANONICAL_QUEUE_WITHOUT_GLOBAL_SERIALIZATIO",
       "failureSignature": "FAIL",
       "failureClass": "SECURITY_OR_AUTHORITY_BOUNDARY",
-      "handoffCount": 91,
-      "previousReservationId": "system-ai:46382802282:1",
+      "handoffCount": 92,
+      "previousReservationId": "system-ai:46440193409:1",
       "blastRadius": "single-task",
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -180336,12 +180342,12 @@
       "sourceMutationBaseline": "2026-10-21T17:45:04.849Z",
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": "system-ai:46440193409:1",
-      "reservedAt": "2026-11-30T14:39:32.738Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "stale-system-ai-reservation-reclaimed",
       "evidence": [
         "deployment-failure-run:39067647976:1",
         "deployment-workflow:.github/workflows/vibe2-candidate-release.yml",
@@ -186927,7 +186933,8 @@
         "actions-run:46406608300",
         "system-ai-handoff-to-reservation:system-ai:46428650117:1",
         "actions-run:46428650117",
-        "system-ai-handoff-to-reservation:system-ai:46440193409:1"
+        "system-ai-handoff-to-reservation:system-ai:46440193409:1",
+        "system-ai-handoff-from-reservation:system-ai:46440193409:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1534,
@@ -186942,7 +186949,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-10-17T21:02:09.727Z",
-      "updatedAt": "2026-11-30T14:39:32.738Z"
+      "updatedAt": "2026-11-30T16:04:03.620Z"
     },
     {
       "id": "recovery-recovery-0b623e521c00a2fbed55",
@@ -200146,7 +200153,7 @@
     },
     {
       "id": "recovery-recovery-9a838fb1109024466f82",
-      "status": "running",
+      "status": "queued",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -200196,8 +200203,8 @@
       "failureStage": "DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
       "failureSignature": "WORKFLOW_FAILED_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
       "failureClass": "SECURITY_OR_AUTHORITY_BOUNDARY",
-      "handoffCount": 96,
-      "previousReservationId": "system-ai:46394169084:1",
+      "handoffCount": 97,
+      "previousReservationId": "system-ai:46440193409:1",
       "blastRadius": "single-task",
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -200205,12 +200212,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": "system-ai:46440193409:1",
-      "reservedAt": "2026-11-30T14:39:32.738Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "stale-system-ai-reservation-reclaimed",
       "evidence": [
         "deployment-failure-run:40125353017:1",
         "deployment-workflow:.github/workflows/magic-forest-pages.yml",
@@ -205482,7 +205489,8 @@
         "system-ai-handoff-to-reservation:system-ai:46428650117:1",
         "actions-run:46428650117",
         "system-ai-blocked-task-count:349",
-        "system-ai-handoff-to-reservation:system-ai:46440193409:1"
+        "system-ai-handoff-to-reservation:system-ai:46440193409:1",
+        "system-ai-handoff-from-reservation:system-ai:46440193409:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2374,
@@ -205497,7 +205505,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-10-24T19:39:33.428Z",
-      "updatedAt": "2026-11-30T14:39:32.738Z"
+      "updatedAt": "2026-11-30T16:04:03.620Z"
     },
     {
       "id": "recovery-recovery-5debf7e19cca75143235",
@@ -231177,7 +231185,7 @@
     },
     {
       "id": "recovery-recovery-ad89d6a6bbf42a8096fd",
-      "status": "running",
+      "status": "queued",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -231227,8 +231235,8 @@
       "failureStage": "STUDIO_EXECUTION",
       "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
       "failureClass": "SECURITY_OR_AUTHORITY_BOUNDARY",
-      "handoffCount": 64,
-      "previousReservationId": "system-ai:46394169084:1",
+      "handoffCount": 65,
+      "previousReservationId": "system-ai:46440193409:1",
       "blastRadius": "single-task",
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -231236,12 +231244,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": "system-ai:46440193409:1",
-      "reservedAt": "2026-11-30T14:39:32.738Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "stale-system-ai-reservation-reclaimed",
       "evidence": [
         "deployment-failure-run:44233435770:1",
         "deployment-workflow:.github/workflows/devloop-studio.yml",
@@ -233348,7 +233356,8 @@
         "system-ai-blocked-task-count:355",
         "system-ai-handoff-to-reservation:system-ai:46428650117:1",
         "actions-run:46428650117",
-        "system-ai-handoff-to-reservation:system-ai:46440193409:1"
+        "system-ai-handoff-to-reservation:system-ai:46440193409:1",
+        "system-ai-handoff-from-reservation:system-ai:46440193409:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2374,
@@ -233363,7 +233372,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-11-18T05:29:44.865Z",
-      "updatedAt": "2026-11-30T14:39:32.738Z"
+      "updatedAt": "2026-11-30T16:04:03.620Z"
     },
     {
       "id": "recovery-recovery-450207b3d084c830bc47",
@@ -291139,6 +291148,7 @@
       "department": "recovery",
       "taskType": "bottleneck-repair",
       "gameId": "fantasy-survival",
+      "jointDecisionRequired": false,
       "goal": "Analyze the exact failed WEB deployment stage VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS for fantasy-survival using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.",
       "responsibleFiles": [
         ".github/workflows/magic-forest-pages.yml"
@@ -291147,36 +291157,7 @@
         ".github/workflows/magic-forest-pages.yml",
         "web-games/fantasy-survival"
       ],
-      "failureStage": "DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
-      "failureSignature": "WORKFLOW_FAILED_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
-      "relatedTaskIds": [
-        "deployment:.github/workflows/magic-forest-pages.yml:258dcd7a3e136072f2bad376047594986c9acb54:fantasy-survival"
-      ],
-      "blockedTaskIds": [
-        "deployment:.github/workflows/magic-forest-pages.yml:258dcd7a3e136072f2bad376047594986c9acb54:fantasy-survival"
-      ],
-      "blastRadius": "deployment-workflow:.github/workflows/magic-forest-pages.yml",
-      "recurrenceCount": 1,
-      "repairMode": "FOCUSED_REPAIR",
-      "userAssistanceRequired": false,
-      "sourceMutationRequired": true,
-      "sourceMutationBaseline": "258dcd7a3e136072f2bad376047594986c9acb54",
-      "gameRepairContract": {
-        "version": 1,
-        "mode": "FOCUSED_REPAIR",
-        "prePatchReproductionRequired": true,
-        "causalResponsibleSystemRequired": true,
-        "compareLastKnownGoodFirstBrokenCurrentRequired": false,
-        "originalScenarioReplayRequired": true,
-        "invariantValidationRequired": true,
-        "saveMigrationValidationRequired": false,
-        "multiplayerLifecycleValidationRequired": false,
-        "multiplayerUserAssistanceRequired": false,
-        "multiplayerMinimumAutomatedClients": 0,
-        "impactRegressionRequired": true,
-        "fullRegressionFanInRequired": true,
-        "repeatedSameApproachWithoutNewCausalEvidenceForbidden": false
-      },
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "repair only assigned responsible files",
         "reproduce the exact failure before patch or preserve existing verified reproduction evidence",
@@ -291200,7 +291181,24 @@
         "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
       ],
       "dependencies": [],
+      "relatedTaskIds": [
+        "deployment:.github/workflows/magic-forest-pages.yml:258dcd7a3e136072f2bad376047594986c9acb54:fantasy-survival"
+      ],
+      "blockedTaskIds": [
+        "deployment:.github/workflows/magic-forest-pages.yml:258dcd7a3e136072f2bad376047594986c9acb54:fantasy-survival"
+      ],
       "retries": 0,
+      "recurrenceCount": 1,
+      "failureStage": "DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "failureSignature": "WORKFLOW_FAILED_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+      "knownGoodRevision": null,
+      "repairRisk": 1,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "258dcd7a3e136072f2bad376047594986c9acb54",
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "reservationId": null,
@@ -291235,8 +291233,8 @@
         "primary-ai-collaboration-task:recovery-recovery-12c97f314fa712b7fb8e"
       ],
       "supervisorReviewRequired": true,
-      "workerSelfAcceptance": false,
-      "learningCandidate": true,
+      "impactScore": 0,
+      "impactComponents": null,
       "createdAt": "2026-11-30T15:04:38.486Z",
       "updatedAt": "2026-11-30T15:04:38.486Z"
     }
