@@ -159,9 +159,9 @@ return function(D, S)
 				-- [교역 미니게임] 출제 자료만 공개하고 입력 판정과 할인은 서버에 둔다.
 				pending = (function()
 					local pend = h and h.portId == port.id and h.pending
-					if not pend or (pend.game ~= "rhythm" and pend.game ~= "capture") then return nil end
+					if not pend or (pend.game ~= "rhythm" and pend.game ~= "capture" and pend.game ~= "stairs") then return nil end
 					return { goodId = pend.goodId, game = pend.game, started = pend.started, duration = pend.duration,
-						countdown = pend.countdown, notes = pend.notes, items = pend.items }
+						countdown = pend.countdown, notes = pend.notes, items = pend.items, route = pend.route }
 				end)(),
 			}
 		end

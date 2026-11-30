@@ -184,8 +184,8 @@ return function(D: any, S: any)
 		return true, string.format("%s %d개 구매 (-%d)%s", D.Ports.Goods[goodId].name, amount, total, effect)
 	end
 
-	-- [교역 미니게임] 기존 흥정 기회·거래 정산 유지. 리듬과 상품 포획을 서버에서 출제.
-	local HAGGLE_GAMES = { "rhythm", "capture" }
+	-- [교역 미니게임] 기존 흥정 기회·거래 정산 유지. 리듬·상품 포획·무한계단을 서버에서 출제.
+	local HAGGLE_GAMES = { "rhythm", "capture", "stairs" }
 	local function haggleState(state)
 		local h = state.haggle
 		if not h or h.portId ~= state.portId then
@@ -198,6 +198,15 @@ return function(D: any, S: any)
 	local function makeHagglePending(goodId, ctx)
 		local started = if ctx.now then ctx.now() else os.time()
 		local game = HAGGLE_GAMES[math.clamp(math.floor(ctx.rng() * #HAGGLE_GAMES) + 1, 1, #HAGGLE_GAMES)]
+		if game == "stairs" then
+			local route, dir = {}, 1
+			while #route < 320 do
+				local count = math.clamp(math.floor(ctx.rng() * 5) + 2, 2, 6)
+				for _ = 1, count do table.insert(route, dir) end
+				dir = -dir
+			end
+			return { goodId = goodId, game = game, started = started, duration = 48, countdown = 3, route = route, stairs = T.stairNew() }
+		end
 		if game == "capture" then
 			local pool = {}
 			for id in D.Ports.Goods do if id ~= goodId then table.insert(pool, id) end end
@@ -312,6 +321,18 @@ return function(D: any, S: any)
 		return true, "", table.clone(capture)
 	end
 
+	function handlers.HaggleStairInput(state, p, ctx)
+		local h = state.haggle
+		local pend = h and h.portId == state.portId and h.pending
+		if not pend or pend.game ~= "stairs" or pend.goodId ~= p.goodId then return false, "진행 중인 무한계단 없음" end
+		local seq = p.seq
+		if (p.action ~= "turn" and p.action ~= "step") or type(seq) ~= "number" or seq ~= math.floor(seq) or seq < 1 or seq > 3000 then return false, "잘못된 입력" end
+		local elapsed = (if ctx.now then ctx.now() else os.time()) - pend.started - pend.countdown
+		if elapsed < 0 or elapsed > T.STAIR_DURATION + 1 then return false, "계단 시간 밖" end
+		local accepted = T.stairInput(pend.stairs, pend.route, elapsed, p.action, seq)
+		return accepted or pend.stairs.done, if accepted then "" else "입력 대기", table.clone(pend.stairs)
+	end
+
 	function handlers.HagglePlay(state, p, ctx)
 		local h = state.haggle
 		local pend = h and h.portId == state.portId and h.pending
@@ -336,6 +357,9 @@ return function(D: any, S: any)
 		elseif pend.game == "capture" and elapsed >= pend.duration and elapsed <= pend.duration + 5 then
 			T.captureAdvance(pend.capture, pend.items, pend.duration - pend.countdown)
 			pct = T.captureDiscount(pend.capture)
+		elseif pend.game == "stairs" and elapsed >= pend.countdown and elapsed <= pend.duration + 5 then
+			T.stairAdvance(pend.stairs, elapsed - pend.countdown)
+			if pend.stairs.done then pct = T.stairDiscount(pend.stairs) end
 		end
 		pct = math.clamp(pct, 0, 12)
 		local name = D.Ports.Goods[pend.goodId].name

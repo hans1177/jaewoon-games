@@ -9,7 +9,7 @@ const game = read('StarterPlayer/Game.client.luau');
 const view = read('ServerScriptService/Services/View.luau');
 const core = read('ServerScriptService/Core.server.luau');
 test('교역 리듬·상품 포획 출제 · 40초 · 3초 준비 · 할인 4/8/12',()=>{
-  for(const token of ['local HAGGLE_GAMES = { "rhythm", "capture" }','duration = 43, countdown = 3','0.72 elseif at < 33 then 0.56 else 0.42','accuracy >= 0.97 and best >= 30','accuracy >= 0.90','accuracy >= 0.75','h.tried[pend.goodId] = true','pct = math.clamp(pct, 0, 12)']) assert.ok(trade.includes(token),token);
+  for(const token of ['local HAGGLE_GAMES = { "rhythm", "capture", "stairs" }','duration = 43, countdown = 3','0.72 elseif at < 33 then 0.56 else 0.42','accuracy >= 0.97 and best >= 30','accuracy >= 0.90','accuracy >= 0.75','h.tried[pend.goodId] = true','pct = math.clamp(pct, 0, 12)']) assert.ok(trade.includes(token),token);
   assert.doesNotMatch(trade,/function handlers\.HaggleNext/);
 });
 test('서버 수신 시간·홀드·입력 순서 판정과 단일 정산',()=>{
@@ -34,4 +34,14 @@ test('상품 포획은 서버 고정 시간 물리와 동일한 화면 예측을
   assert.ok(view.includes('items = pend.items'));
   assert.doesNotMatch(view.split('pending = (function()')[1].split('end)(),')[0],/capture = pend\.capture/);
   for(const token of ['CaptureArena','CaptureHold','CaptureZone','CaptureProduct','CaptureProgress','mathTrade.captureAdvance(prediction','HaggleCaptureInput','WindowFocusReleased']) assert.ok(game.includes(token),token);
+});
+
+test('무한계단 서버 입력·중복 차단·등록 모델·기존 정산',()=>{
+  const physics=read('ReplicatedStorage/Shared/TradeMath.luau');
+  for(const token of ['STAIR_DURATION = 45','STAIR_MIN_INPUT = 0.16','seq <= s.seq','s.dir ~= route[s.step + 1]','s.step >= 90','s.step >= 65','s.step >= 40']) assert.ok(physics.includes(token),token);
+  for(const token of ['function handlers.HaggleStairInput','T.stairInput(pend.stairs, pend.route','if pend.stairs.done then pct = T.stairDiscount(pend.stairs) end']) assert.ok(trade.includes(token),token);
+  assert.ok(core.includes('stairs = fieldRunId'));
+  assert.ok(view.includes('route = pend.route'));
+  assert.doesNotMatch(view.split('pending = (function()')[1].split('end)(),')[0],/stairs = pend\.stairs/);
+  for(const token of ['StairArena','StairEnergy','StairTurn','StairStep','kenney_stairs_wood_01','character:Clone()','HaggleStairInput','frameConn:Disconnect()']) assert.ok(game.includes(token),token);
 });

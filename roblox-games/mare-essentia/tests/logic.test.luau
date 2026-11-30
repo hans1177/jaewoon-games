@@ -5470,7 +5470,7 @@ local function testHaggleGames()
 		return won, pct
 	end
 	for _, entry in { { 0.65, 0 }, { 0.78, 4 }, { 0.92, 8 }, { 1, 12 } } do
-		local st, c = start(0.42)
+		local st, c = start(0.30)
 		local won, pct = play(st, c, entry[1])
 		check("교역 리듬 할인 등급 " .. entry[2], pct == entry[2] and won == (pct > 0))
 		check("교역 리듬 결과 재전송 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
@@ -5490,13 +5490,13 @@ local function testHaggleGames()
 		check("교역 리듬 특수 노트 완벽 할인", won and pct == 12)
 	end
 	do
-		local st, c = start(0.42)
+		local st, c = start(0.30)
 		local note = st.haggle.pending.notes[1]
 		check("교역 리듬 준비 중 입력 거부", not trade.HaggleRhythmInput(st, { goodId = goodId, lane = note.lane, phase = "down" }, c))
 		check("교역 리듬 즉시 위조 결과 차단", not trade.HagglePlay(st, { goodId = goodId, score = 9999 }, c) and not st.haggle.deal)
 	end
 	do
-		local st, c = start(0.42)
+		local st, c = start(0.30)
 		now += 60
 		check("교역 리듬 기한 초과 결과 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
 		check("교역 리듬 미시작 결과 차단", not trade.HagglePlay(newState(), { goodId = goodId }, c))
@@ -5504,7 +5504,8 @@ local function testHaggleGames()
 	do
 		local T: any = D.TradeMath
 		local st = newState()
-		local c = { rng = function() return 0.75 end, now = function() return now end, market = S.MarketClass.new() }
+		local first = true
+		local c = { rng = function() if first then first = false; return 0.5 end; return 0.75 end, now = function() return now end, market = S.MarketClass.new() }
 		now = 1000
 		check("상품 포획 시작", trade.HaggleStart(st, { goodId = goodId, game = "rhythm" }, c))
 		local pend: any = st.haggle.pending
@@ -5539,9 +5540,52 @@ local function testHaggleGames()
 		check("상품 포획 누르기만 하면 실패", always.caught == 0 and always.missed == 7)
 		local st2 = newState()
 		now = 1000
+		first = true
 		check("상품 포획 위조 검사 시작", trade.HaggleStart(st2, { goodId = goodId }, c))
 		now += 43.4
 		check("상품 포획 위조 수량 거부", not trade.HagglePlay(st2, { goodId = goodId, caught = 7, pct = 12 }, c) and not st2.haggle.deal)
+	end
+	do
+		local T: any = D.TradeMath
+		local st = newState()
+		local c = { rng = function() return 0.9 end, now = function() return now end, market = S.MarketClass.new() }
+		now = 1000
+		check("무한계단 시작", trade.HaggleStart(st, { goodId = goodId }, c))
+		local pend: any = st.haggle.pending
+		check("무한계단 서버 출제", pend.game == "stairs" and #pend.route >= 320)
+		local v = S.View.build(st, c).haggle.pending
+		check("무한계단 공개 경로와 서버 상태 분리", v and #v.route >= 320 and v.stairs == nil)
+		check("무한계단 준비 입력 거부", not trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = 1 }, c))
+		now += 3.3
+		check("무한계단 첫 입력", trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = 1 }, c))
+		check("무한계단 중복 입력 거부", not trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = 1 }, c))
+		local seq = 1
+		while pend.stairs.step < 90 and not pend.stairs.done do
+			if pend.stairs.dir ~= pend.route[pend.stairs.step + 1] then
+				now += 0.24; seq += 1
+				check("무한계단 방향 전환", trade.HaggleStairInput(st, { goodId = goodId, action = "turn", seq = seq }, c))
+			end
+			now += 0.30; seq += 1
+			check("무한계단 전진", trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = seq }, c))
+		end
+		check("무한계단 90계단 도달", pend.stairs.step == 90 and now < pend.started + pend.duration)
+		now += 5.1
+		check("무한계단 서버 정산", trade.HagglePlay(st, { goodId = goodId, score = 999 }, c) and math.abs(st.haggle.deal.mult - 0.88) < 0.001)
+		check("무한계단 재정산 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
+		for _, entry in { {39,0}, {40,4}, {64,4}, {65,8}, {89,8}, {90,12} } do
+			check("무한계단 할인 경계", T.stairDiscount({ step = entry[1] }) == entry[2])
+		end
+		local idle = T.stairNew()
+		T.stairAdvance(idle, 3.3)
+		check("무한계단 무입력 종료", idle.done and idle.step == 0)
+		local wrong = T.stairNew()
+		T.stairInput(wrong, {-1}, 0.3, "step", 1)
+		check("무한계단 추락 종료", wrong.done and wrong.fallen and wrong.step == 0)
+		local fake = newState()
+		now = 1000
+		check("무한계단 위조 검사 시작", trade.HaggleStart(fake, { goodId = goodId }, c))
+		now += 48.1
+		check("무한계단 점수 위조 차단", not trade.HagglePlay(fake, { goodId = goodId, step = 90, pct = 12 }, c) and not fake.haggle.deal)
 	end
 end
 testHaggleGames()

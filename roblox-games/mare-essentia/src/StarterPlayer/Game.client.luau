@@ -14941,7 +14941,7 @@ do
 	end
 end
 
--- [흥정 미니게임 · 오너 확정 5종] 동전·산지·양팔저울·화물·기억. 서버 판정.
+-- [흥정 미니게임 · 오너 확정 3종] 리듬·상품 포획·무한계단. 서버 판정.
 do
 	local TS = game:GetService("TweenService")
 	local function art(key) local id = AssetIds["CardArt/" .. key]; return if id then "rbxassetid://" .. tostring(id) else nil end
@@ -15058,6 +15058,159 @@ do
 		scroll.CanvasSize = UDim2.fromOffset(0, stageHeight)
 		scroll.ScrollingEnabled = false
 		scroll.ScrollBarThickness = 0
+
+		if pend.game == "stairs" and type(pend.route) == "table" then
+			local mathTrade = require(Shared:WaitForChild("TradeMath"))
+			local snap = mathTrade.stairNew()
+			local stats = mkLabel(stage, "무한계단 · 준비", 17, INK, true)
+			stats.Size = UDim2.new(1, 0, 0, 25)
+			stats.AutomaticSize = Enum.AutomaticSize.None
+			stats.TextXAlignment = Enum.TextXAlignment.Center
+			local arena = Instance.new("ViewportFrame")
+			arena.Name = "StairArena"
+			arena.Position = UDim2.fromOffset(0, 28)
+			arena.Size = UDim2.new(1, 0, 1, -111)
+			arena.BackgroundColor3 = Color3.fromRGB(40, 33, 26)
+			arena.Ambient = Color3.fromRGB(170, 160, 145)
+			arena.LightColor = Color3.fromRGB(255, 238, 210)
+			arena.LightDirection = Vector3.new(-0.8, -1.6, -0.55).Unit
+			arena.Parent = stage
+			corner(arena, 8)
+			local world = Instance.new("WorldModel")
+			world.Parent = arena
+			local cam = Instance.new("Camera")
+			cam.FieldOfView = 43
+			cam.CFrame = CFrame.lookAt(Vector3.new(0, 4.4, 10.6), Vector3.new(0, 2.1, 0))
+			cam.Parent = arena
+			arena.CurrentCamera = cam
+			local energy = Instance.new("Frame")
+			energy.Name = "StairEnergy"
+			energy.Position = UDim2.new(0, 4, 1, -80)
+			energy.Size = UDim2.new(1, -8, 0, 7)
+			energy.BackgroundColor3 = Color3.fromRGB(94, 78, 62)
+			energy.BorderSizePixel = 0
+			energy.Parent = stage
+			local fill = Instance.new("Frame")
+			fill.Size = UDim2.fromScale(0.64, 1)
+			fill.BackgroundColor3 = Color3.fromRGB(218, 171, 77)
+			fill.BorderSizePixel = 0
+			fill.Parent = energy
+			local hint = mkLabel(stage, "40계단 4% · 65계단 8% · 90계단 12%", 13, INK, true)
+			hint.Position = UDim2.new(0, 0, 1, -21)
+			hint.Size = UDim2.new(1, 0, 0, 21)
+			hint.AutomaticSize = Enum.AutomaticSize.None
+			hint.TextXAlignment = Enum.TextXAlignment.Center
+			-- 등록 목재 계단과 현재 캐릭터만 복제한다. 파츠 대체 금지.
+			local library = ReplicatedStorage:FindFirstChild("MareAssets")
+			local town = library and library:FindFirstChild("Town")
+			local template = town and town:FindFirstChild("kenney_stairs_wood_01")
+			local character = player.Character
+			local stairs, avatar, avatarBase, stairBase = {}, nil, nil, nil
+			local avatarHeight, stairHeight = 0, 0
+			local function normalize(model, target, heightOnly)
+				for _, obj in model:GetDescendants() do
+					if obj:IsA("LuaSourceContainer") then obj:Destroy()
+					elseif obj:IsA("BasePart") then obj.Anchored = true; obj.CanCollide = false end
+				end
+				local cf, size = model:GetBoundingBox()
+				local span = if heightOnly then size.Y else math.max(size.X, size.Z)
+				if span <= 0 then return nil, 0 end
+				model:ScaleTo(model:GetScale() * target / span)
+				cf, size = model:GetBoundingBox()
+				local base = CFrame.new(-cf.Position) * model:GetPivot()
+				model.Parent = world
+				return base, size.Y
+			end
+			if template and template:IsA("Model") and template:FindFirstChildWhichIsA("BasePart", true) and character then
+				local old = character.Archivable
+				character.Archivable = true
+				local ok, copy = pcall(function() return character:Clone() end)
+				character.Archivable = old
+				if ok and copy then
+					avatar = copy
+					avatarBase, avatarHeight = normalize(avatar, 1.35, true)
+				end
+				for i = 1, 7 do
+					local model = template:Clone()
+					local base, height = normalize(model, 1.38, false)
+					if not base then model:Destroy(); break end
+					stairBase, stairHeight = base, height
+					stairs[i] = model
+				end
+			end
+			local assetsReady = avatarBase ~= nil and stairBase ~= nil and #stairs == 7
+			local assetNotice = mkLabel(arena, "계단 또는 주인공 모델을 불러오지 못했어.", 15, Color3.fromRGB(255, 236, 196), true)
+			assetNotice.Size = UDim2.fromScale(1, 1)
+			assetNotice.AutomaticSize = Enum.AutomaticSize.None
+			assetNotice.TextWrapped = true
+			assetNotice.TextXAlignment = Enum.TextXAlignment.Center
+			assetNotice.Visible = not assetsReady
+			local function drawRoute()
+				if not assetsReady then return end
+				local x = 0
+				for i, model in stairs do
+					local dir = pend.route[snap.step + i] or snap.dir
+					if i > 1 then x += (pend.route[snap.step + i - 1] or dir) * 0.85 end
+					model:PivotTo(CFrame.new(x, (i - 1) * 0.72, 0) * CFrame.Angles(0, math.rad(90 * dir), 0) * stairBase)
+				end
+				avatar:PivotTo(CFrame.new(0, stairHeight * 0.5 + avatarHeight * 0.5, 0) * CFrame.Angles(0, math.rad(90 * snap.dir), 0) * avatarBase)
+			end
+			drawRoute()
+			local inFlight, seq, lastSend = false, 0, -math.huge
+			local function send(action)
+				if finished or not g.Parent or not assetsReady or snap.done or inFlight or os.clock() - lastSend < 0.17 then return end
+				local t = workspace:GetServerTimeNow() - pend.started - pend.countdown
+				if t < 0 or t >= mathTrade.STAIR_DURATION then return end
+				inFlight, lastSend, seq = true, os.clock(), seq + 1
+				local currentSeq = seq
+				task.spawn(function()
+					local ok, response = pcall(function()
+						return remote:InvokeServer("HaggleStairInput", { goodId = goodId, action = action, seq = currentSeq })
+					end)
+					inFlight = false
+					if finished or not g.Parent then return end
+					if ok and response and response.stairs then
+						local oldStep = snap.step
+						snap = response.stairs
+						drawRoute()
+						if snap.fallen then Sfx.play("sfx_error", 0.4)
+						elseif snap.step > oldStep then Sfx.play("sfx_card_coin", 0.24) end
+					end
+				end)
+			end
+			local turn = mkButton(stage, "방향 전환", COLORS.grey, UDim2.new(0.5, -4, 0, 44), function() send("turn") end, true)
+			turn.Name = "StairTurn"
+			turn.Position = UDim2.new(0, 0, 1, -68)
+			local step = mkButton(stage, "전진", COLORS.green, UDim2.new(0.5, -4, 0, 44), function() send("step") end, true)
+			step.Name = "StairStep"
+			step.Position = UDim2.new(0.5, 4, 1, -68)
+			local keyConn = game:GetService("UserInputService").InputBegan:Connect(function(input, processed)
+				if processed then return end
+				if input.KeyCode == Enum.KeyCode.F then send("turn")
+				elseif input.KeyCode == Enum.KeyCode.J then send("step") end
+			end)
+			local frameConn
+			frameConn = game:GetService("RunService").RenderStepped:Connect(function()
+				if finished or not g.Parent then return end
+				local t = workspace:GetServerTimeNow() - pend.started - pend.countdown
+				local energyLeft = if snap.done then snap.energy else math.max(0, snap.energy - math.max(0, t - snap.last))
+				fill.Size = UDim2.fromScale(math.clamp(energyLeft / 5, 0, 1), 1)
+				local face = if snap.dir == 1 then "오른쪽" else "왼쪽"
+				local nextDir = if pend.route[snap.step + 1] == 1 then "오른쪽" else "왼쪽"
+				stats.Text = if t < 0 then "준비  " .. math.max(1, math.ceil(-t)) else string.format("%d계단 · %d초 · %s", snap.step, math.max(0, math.ceil(mathTrade.STAIR_DURATION - t)), face)
+				hint.Text = if snap.fallen then "추락 · 도달 계단으로 정산" elseif t >= 0 then "다음 " .. nextDir .. " · 40/65/90계단 할인" else "40계단 4% · 65계단 8% · 90계단 12%"
+				if t >= 0 and (snap.done or energyLeft <= 0 or t >= mathTrade.STAIR_DURATION) and not inFlight and os.clock() - lastSend >= 0.18 then
+					frameConn:Disconnect()
+					finish({})
+				end
+			end)
+			g.Destroying:Connect(function()
+				keyConn:Disconnect()
+				if frameConn then frameConn:Disconnect() end
+			end)
+			Sfx.play("sfx_card_deal", 0.35)
+			return
+		end
 
 		if pend.game == "capture" and type(pend.items) == "table" then
 			local mathTrade = require(Shared:WaitForChild("TradeMath"))
