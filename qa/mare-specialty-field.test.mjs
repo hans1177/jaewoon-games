@@ -83,4 +83,9 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
   assert.match(say, /portrait\.DutyPortraitPulse\.Scale = 1\.08/);
   assert.match(say, /\(support\.rate or 0\) \* 100/);
   assert.match(perk, /if pb\.winner ~= "a" or not pb\.duty then return end/);
+  assert.match(perk, /state\.lastBattle\.companionSupport = applied/);
+  assert.match(perk, /if amount > 0 then\s+table\.insert\(applied/);
+  assert.match(game, /if final and final\.pending == false then return final\.companionSupport end/);
+  assert.match(naval, /receipt\.amount > 0/);
+  assert.match(naval, /navalSay\("settled_" \.\. receipt\.field/);
 });

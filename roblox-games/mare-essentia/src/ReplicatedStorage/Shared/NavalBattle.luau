@@ -1540,16 +1540,18 @@ function NavalBattle.play(opts)
 		pulse.Name = "DutyPortraitPulse"
 		pulse.Parent = portrait
 	end
-	local function navalSay(key, text, now, dutyField)
+	local function navalSay(key, text, now, dutyField, receipt)
 		-- 직책은 실제 지원이 다시 발생하면 재표시한다. 연속 포격·매 프레임 조타는 제한한다.
 		if dutyField then
-			if now < (adviceShown[key] or 0) or now < (adviceShown.dutyNext or 0) then return false end
+			if not receipt and (now < (adviceShown[key] or 0) or now < (adviceShown.dutyNext or 0)) then return false end
 		elseif (adviceShown[key] or 0) >= 2 then return false end
 		if not dutyField and now < adviceNext then return false end
-		local support = nil
+		local support = receipt
 		if dutyField then
-			for _, info in (opts.sim and opts.sim.me.duty and opts.sim.me.duty.entries) or {} do
-				if info.field == dutyField then support = info; break end
+			if not receipt then
+				for _, info in (opts.sim and opts.sim.me.duty and opts.sim.me.duty.entries) or {} do
+					if info.field == dutyField then support = info; break end
+				end
 			end
 			if not support then return false end
 		end
@@ -1588,6 +1590,10 @@ function NavalBattle.play(opts)
 				cannon = {Color3.fromRGB(255, 184, 125), "sfx_cannon_reload"},
 				melee = {Color3.fromRGB(255, 218, 143), "sfx_horn"},
 				pump = {Color3.fromRGB(151, 205, 255), "sfx_metal_clash"},
+				repair = {Color3.fromRGB(242, 190, 118), "sfx_workshop_chop"},
+				medic = {Color3.fromRGB(150, 230, 176), "sfx_bell"},
+				morale = {Color3.fromRGB(225, 208, 255), "sfx_bell"},
+				supplies = {Color3.fromRGB(238, 218, 139), "sfx_cargo_drop"},
 			}
 			local style = cues[dutyField]
 			if style then adviceLine.TextColor3 = style[1]; cue = style[2] end
@@ -1597,7 +1603,11 @@ function NavalBattle.play(opts)
 				adviceShown.pulse:Play()
 			end
 			-- 기존 서버의 보정 비율만 표시한다. 새로운 확률/추가 피해/회복 없음.
-			text = string.format("%s · %s · %s %.1f%%", text, support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
+			if receipt then
+				text = string.format("%s · %s +%d", text, support.name, receipt.amount)
+			else
+				text = string.format("%s · %s · %s %.1f%%", text, support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
+			end
 		end
 		adviceLine.Text = string.format("%s%s: %s", if portrait.Visible then "　　　" else "", if support then support.companionName else opts.advisorName or "동료", text)
 		adviceLine.BackgroundTransparency = 0.35
@@ -1885,6 +1895,19 @@ function NavalBattle.play(opts)
 			if not ok then warn("[MareEssentia] 해전 연결 정리 오류", err) end
 		end
 		table.clear(conns)
+		-- 기존 전투 입력과 연결을 정리한 뒤 실제 서버 정산 결과만 표시한다.
+		if opts.onSettle and not opts.cardOnly then
+			local ok, receipts = pcall(opts.onSettle)
+			if ok and type(receipts) == "table" then
+				local lines = { repair = "선체를 고쳤소!", medic = "부상자를 치료했어요!", morale = "용기를 잃지 마세요!", supplies = "비상 보급품을 나눴소!" }
+				for _, receipt in receipts do
+					if gui.Parent and lines[receipt.field] and type(receipt.amount) == "number" and receipt.amount > 0 then
+						navalSay("settled_" .. receipt.field, lines[receipt.field], os.clock(), receipt.field, receipt)
+						task.wait(2.2)
+					end
+				end
+			end
+		end
 		gui:Destroy()
 		folder:Destroy()
 		if opts.onDone then

@@ -1500,6 +1500,7 @@ do
 	st.ship.crew = 1
 	st.ship.supplies = 20
 	st.morale = 40
+	st.lastBattle = {}
 	local loss = startCrew - 1
 	local treatment = math.floor(loss * duty.medic)
 	local expected = math.min(20, loss - treatment, math.floor(loss * duty.supplies))
@@ -1507,6 +1508,11 @@ do
 	check("상인 실제 보급 사용과 선원 회복", st.ship.supplies == 20 - expected and st.ship.crew == 1 + treatment + expected)
 	check("성직자 실제 선원 손실 기준 사기 회복", st.morale == 40 + math.floor(loss * duty.morale))
 	check("미배치 동료 숙련 성장", st.companionDutyXp.t_navigator == 1)
+	local receipts = {}
+	for _, receipt in st.lastBattle.companionSupport do receipts[receipt.field] = receipt end
+	check("해전 정산 실제 발동 증빙", receipts.medic and receipts.medic.amount == treatment and receipts.supplies and receipts.supplies.amount == expected and receipts.morale and receipts.morale.amount == math.floor(loss * duty.morale))
+	S.Perk.settleNavalDuty(st, { winner = "a", duty = duty, startHull = st.ship.hull, startCrew = st.ship.crew }, {})
+	check("손실 없는 경우 연출 없음", #st.lastBattle.companionSupport == 0)
 end
 
 -- 직책 비교는 실제 교환과 일치하고, 미리보기만으로 저장 상태를 변경하지 않는다.

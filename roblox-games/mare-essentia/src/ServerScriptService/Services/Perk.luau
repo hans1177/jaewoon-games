@@ -100,6 +100,9 @@ return function(D, S)
 	local function settleNavalDuty(state, pb, msgs)
 		if pb.winner ~= "a" or not pb.duty then return end
 		state.companionDutyXp = state.companionDutyXp or {}
+		-- 이번 해전 정산의 실제 발동 결과. 저장 키나 클라이언트 보상 권한은 추가하지 않는다.
+		local applied = {}
+		if state.lastBattle then state.lastBattle.companionSupport = applied end
 		local crewLoss = math.max(0, pb.startCrew - state.ship.crew)
 		local trained = {}
 		for _, info in pb.duty.entries do
@@ -119,8 +122,9 @@ return function(D, S)
 				state.ship.crew += amount
 				if amount > 0 and msgs then table.insert(msgs, string.format("%s: 비상 식량을 나누겠소! · 보급품 -%d", info.companionName, amount)) end
 			end
-			if amount > 0 and msgs then
-				table.insert(msgs, string.format("%s · 패시브 %s +%d", Sp.CompanionById[info.id].name, info.name, amount))
+			if amount > 0 then
+				table.insert(applied, { id = info.id, companionName = info.companionName, name = info.name, field = info.field, amount = amount })
+				if msgs then table.insert(msgs, string.format("%s · 패시브 %s +%d", Sp.CompanionById[info.id].name, info.name, amount)) end
 			end
 			local id = info.id
 			local current = dutyInfo(state, id, true)

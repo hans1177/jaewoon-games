@@ -4712,6 +4712,16 @@ local function call(action, payload)
 				call("ResolveBattle", { flee = true })
 				return view ~= nil and view.lastBattle ~= nil and view.lastBattle.fled == true
 			end,
+			onSettle = function()
+				if not lb.pending or resolved then return nil end
+				local result = call("ResolveBattle", { flee = false })
+				if result and result.ok then
+					resolved = true
+					local final = view and view.lastBattle
+					if final and final.pending == false then return final.companionSupport end
+				end
+				return nil
+			end,
 			onDone = function(flairScore)
 				if flairScore and flairScore > 0 and not lb.pending then
 					task.spawn(function()
