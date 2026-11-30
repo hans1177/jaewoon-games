@@ -1512,8 +1512,10 @@ function NavalBattle.play(opts)
 	local adviceLine = label(gui, "", 14, Color3.fromRGB(255, 236, 190))
 	adviceLine.AnchorPoint = Vector2.new(0.5, 0)
 	adviceLine.Position = UDim2.new(0.5, 0, 0, 112)
-	adviceLine.Size = UDim2.fromOffset(math.min(520, battleViewport.X - 32), 42)
-	adviceLine.TextSize = if battleViewport.X < 480 then 16 else 20
+	local dutyPortraitSize = if battleViewport.X < 610 or battleViewport.Y < 450 then Vector2.new(58, 76) else Vector2.new(78, 102)
+	adviceLine.Size = UDim2.fromOffset(math.min(520, battleViewport.X - 32), dutyPortraitSize.Y)
+	adviceLine.TextSize = if battleViewport.X < 480 then 14 else 17
+	adviceLine.TextXAlignment = Enum.TextXAlignment.Left
 	adviceLine.ZIndex = 25
 	adviceLine.Active = false
 	adviceLine.Visible = true -- [상단 중앙] 모바일에서도 동료 길잡이 도움말 표시.
@@ -1530,9 +1532,9 @@ function NavalBattle.play(opts)
 		local portrait = Instance.new("ImageLabel")
 		portrait.Name = "DutyPortrait"
 		portrait.BackgroundTransparency = 1
-		portrait.Size = UDim2.fromOffset(32, 42)
+		portrait.Size = UDim2.fromOffset(dutyPortraitSize.X, dutyPortraitSize.Y)
 		portrait.Position = UDim2.fromOffset(3, 0)
-		portrait.ScaleType = Enum.ScaleType.Fit
+		portrait.ScaleType = Enum.ScaleType.Crop
 		portrait.ZIndex = 26
 		portrait.Visible = false
 		portrait.Parent = adviceLine
@@ -1609,7 +1611,7 @@ function NavalBattle.play(opts)
 				text = string.format("%s · %s · %s %.1f%%", text, support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
 			end
 		end
-		adviceLine.Text = string.format("%s%s: %s", if portrait.Visible then "　　　" else "", if support then support.companionName else opts.advisorName or "동료", text)
+		adviceLine.Text = string.format("%s%s: %s", if portrait.Visible then "　　　 " else "", if support then support.companionName else opts.advisorName or "동료", text)
 		adviceLine.BackgroundTransparency = 0.35
 		adviceLine.TextTransparency = 0
 		adviceLine.TextStrokeTransparency = 1
