@@ -10627,6 +10627,7 @@ function FieldScene.start(opts)
 		end)
 	end
 	local attackUltimate: (() -> boolean)? = nil
+	local lastUltimateAttackAt = -100
 	local lastAttackTap = -100
 	local function useAttack()
 		-- [버튼/넓은 터치면] 동시에 인식된 같은 탭은 한 번만 처리한다.
@@ -10635,6 +10636,7 @@ function FieldScene.start(opts)
 		lastAttackTap = now
 		-- 충전 완료 시 같은 일반 공격 버튼이 기존 필살 동작을 우선 실행한다.
 		if attackUltimate and attackUltimate() then
+			lastUltimateAttackAt = now
 			local attackPulse = attackBtn:FindFirstChild("FieldAttackPulse")
 			local pulseRim = attackPulse and attackPulse:FindFirstChild("FieldAttackPulseRim")
 			if attackPulse and pulseRim then
@@ -10696,7 +10698,7 @@ function FieldScene.start(opts)
 				holdFrom = os.clock()
 				local mine = holdFrom
 				task.delay(0.5, function()
-					if holdFrom == mine and not finished then
+					if holdFrom == mine and not finished and os.clock() - lastUltimateAttackAt > 0.5 then
 						-- [원거리 터치 조작] 활·석궁·총은 꾹 눌러도 근접 돌진으로 무기를 바꾸지 않는다.
 						say(if wpn.ranged then "원거리 조준 중" else "차징 완료! 손을 떼면 돌진 베기")
 					end
@@ -10707,7 +10709,7 @@ function FieldScene.start(opts)
 			if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and holdFrom > 0 then
 				local held = os.clock() - holdFrom
 				holdFrom = 0
-				if held >= 0.5 and not wpn.ranged then
+				if held >= 0.5 and not wpn.ranged and os.clock() - lastUltimateAttackAt > 0.6 then
 					-- 기본 사격은 누른 순간 이미 한 발 발사된다. 손 뗄 때 중복 공격·순간 이동은 만들지 않는다.
 					dashSlash()
 				end
