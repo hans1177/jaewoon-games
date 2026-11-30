@@ -3029,9 +3029,10 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         // [주민 관절 검사] 기존 걷기·달리기 관절 측정에서만 자동 갱신 잠금 해제 후 독립 검사를 계속한다.
         const motionCode=st.code||'';
         const motionPhase=motionCode.includes('return "MOTION_WALK_CONTRALATERAL_PASS ')?'walk':
-          motionCode.includes('return "MOTION_RUN_CONTRALATERAL_PASS ')?'run':'';
+          motionCode.includes('return "MOTION_RUN_CONTRALATERAL_PASS ')?'run':
+          motionCode.includes('return "MOTION_VILLAGER_GESTURES_PASS ')?'work':'';
         const nextMotion=motionPhase==='walk'?'run':motionPhase==='run'?'attack':'';
-        const recoverableMotion=Boolean(mareScript&&st.type==='luau'&&(st.ctx||'Client')==='Client'&&motionPhase
+        const recoverableGait=Boolean(mareScript&&st.type==='luau'&&(st.ctx||'Client')==='Client'&&motionPhase
           &&motionCode.startsWith('local RS=game:GetService("ReplicatedStorage")\nlocal Pose=require(')
           &&motionCode.includes('scene:SetAttribute("R15MotionProbe",true)')
           &&motionCode.includes('scene:SetAttribute("R15MotionProbe",false)')
@@ -3043,6 +3044,19 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
           &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(
             motionCode.replaceAll('scene:SetAttribute("R15MotionProbe",true)','').replaceAll('scene:SetAttribute("R15MotionProbe",false)','')));
+        // [직업 몸짓] 기존 대화 쇼케이스 상태를 복구하고 얼굴 검사를 독립적으로 계속한다.
+        const recoverableWork=Boolean(mareScript&&st.type==='luau'&&(st.ctx||'Client')==='Client'&&motionPhase==='work'
+          &&motionCode.startsWith('local RS=game:GetService("ReplicatedStorage")\nlocal Pose=require(')
+          &&motionCode.includes('Pose.work(model,kind,os.clock()+i)')
+          &&motionCode.includes('scene:SetAttribute("R15MotionState","walk")')
+          &&/^(?:MOTION_(?:GESTURE_STATIC|GESTURES_NOT_DISTINCT|WORK_SWEEP_ERASED_GAIT|WORK_CARRY_ERASED_GAIT|FOOTPLANT_STATIC|WORK_ERASED_ANKLE)|NPC_FACE_(?:DECAL_MISSING|DECAL_INVALID|ON_BACK)|R15_VILLAGER_(?:BODY_PROFILE_MISSING|MOTION_STYLE_MISSING|PERSONALITY_MISSING))$/.test(assertionMarker)
+          &&motionCode.includes('"'+assertionMarker)
+          &&nextCapture?.type==='luau'&&(nextCapture.ctx||'Client')==='Client'&&/^-- \[R15 얼굴 정면 실증\]/.test(nextCapture.code||'')
+          &&steps[n+2]?.type==='capture'&&steps[n+2].name==='harbor_npc_face_front'
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(
+            motionCode.replaceAll('scene:SetAttribute("R15MotionShowcase",true)','').replaceAll('scene:SetAttribute("R15MotionState","walk")','')));
+        const recoverableMotion=recoverableGait||recoverableWork;
         let collectAndContinue=Boolean(started&&!motionExport&&((menuObservation
           &&nextCapture?.type==='capture'&&independentMenuReset)||independentRuntime||recoverableMotion));
         const failureRecord={step:n,type:st.type,context:st.ctx||st.context||null,
@@ -3084,14 +3098,15 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
               'assert(rs:IsStudio() and rs:IsClient(),"MOTION_QA_RECOVERY_CONTEXT_INVALID")',
               'local scene=assert(workspace:FindFirstChild("PortScene"),"MOTION_QA_RECOVERY_SCENE_MISSING")',
               'assert(scene:GetAttribute("R15SparringTest")==true and typeof(scene:GetAttribute("R15SparringStage"))=="Vector3","MOTION_QA_RECOVERY_STAGE_MISSING")',
-              'assert(scene:GetAttribute("R15MotionShowcase")==true and scene:GetAttribute("R15MotionState")=="'+motionPhase+'" and scene:GetAttribute("R15MotionProbe")==true,"MOTION_QA_RECOVERY_STATE_MISMATCH")',
+              motionPhase==='work'?'assert(scene:GetAttribute("R15MotionShowcase")==true and (scene:GetAttribute("R15MotionState")=="talk" or scene:GetAttribute("R15MotionState")=="walk") and scene:GetAttribute("R15MotionProbe")~=true,"MOTION_QA_RECOVERY_STATE_MISMATCH")':'assert(scene:GetAttribute("R15MotionShowcase")==true and scene:GetAttribute("R15MotionState")=="'+motionPhase+'" and scene:GetAttribute("R15MotionProbe")==true,"MOTION_QA_RECOVERY_STATE_MISMATCH")',
               'scene:SetAttribute("R15MotionProbe",false)',
+              ...(motionPhase==='work'?['scene:SetAttribute("R15MotionState","talk")']:[]),
               'task.wait(0.35)',
-              'assert(workspace:FindFirstChild("PortScene")==scene and scene:GetAttribute("R15MotionProbe")==false and scene:GetAttribute("R15MotionState")=="'+motionPhase+'","MOTION_QA_RECOVERY_NOT_CONFIRMED")',
+              'assert(workspace:FindFirstChild("PortScene")==scene and scene:GetAttribute("R15MotionProbe")==false and scene:GetAttribute("R15MotionState")=="'+(motionPhase==='work'?'talk':motionPhase)+'","MOTION_QA_RECOVERY_NOT_CONFIRMED")',
               'return "MOTION_QA_PROBE_RELEASE_CONFIRMED"'
             ].join('\n'));
             if(!output.split(/\r?\n/).some(line=>line.trim()==='MOTION_QA_PROBE_RELEASE_CONFIRMED'))throw Error('MOTION_QA_RECOVERY_ACK_MISSING');
-            failureRecord.recovery={status:'PROBE_RELEASE_CONFIRMED',phase:motionPhase};
+            failureRecord.recovery={status:motionPhase==='work'?'SHOWCASE_RESTORED':'PROBE_RELEASE_CONFIRMED',phase:motionPhase};
             failureRecord.continuation='INDEPENDENT_MOTION_RECOVERED';
           }catch(recoveryError){
             const message=clean(recoveryError?.message||recoveryError);
