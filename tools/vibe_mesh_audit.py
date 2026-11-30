@@ -43,7 +43,7 @@ if args.input.lower().endswith('.obj'):
                 or not 0 < local.stat().st_size <= limit):
             raise ValueError('HELD_CLOTHING_LOCAL_PATH_REQUIRED')
         raw = local.read_bytes()
-        blob = hashlib.sha1(('blob %d\\0' % len(raw)).encode() + raw).hexdigest()
+        blob = hashlib.sha1(('blob %d\0' % len(raw)).encode() + raw).hexdigest()
         if blob != sha:
             raise ValueError('HELD_CLOTHING_HASH_MISMATCH')
         return local, raw
@@ -60,7 +60,7 @@ if args.input.lower().endswith('.obj'):
     _, fit = held_bytes(fit_name, fit_proof.get('sourceGitBlobSha1'), 5_000_000)
     color = proof.get('colorImageCandidate', {})
     texture, pixels = held_bytes(color.get('file'), color.get('sourceGitBlobSha1'), 5_000_000)
-    if texture.suffix.lower() != '.jpg' or not pixels.startswith(b'\\xff\\xd8\\xff') or not pixels.endswith(b'\\xff\\xd9'):
+    if texture.suffix.lower() != '.jpg' or not pixels.startswith(b'\xff\xd8\xff') or not pixels.endswith(b'\xff\xd9'):
         raise ValueError('HELD_CLOTHING_INVALID_COLOR_IMAGE')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.wm.obj_import(filepath=str(source), forward_axis='NEGATIVE_Z', up_axis='Y')

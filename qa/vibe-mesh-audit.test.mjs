@@ -277,11 +277,11 @@ test('실제 Blender: 보관 기모노 원본·착용 데이터·색상 해시 �
   try{
     const frames=path.join(dir,'frames'), audit=path.join(dir,'audit.json');
     const run=(extra=[])=>spawnSync(process.env.VIBE2_BLENDER_BINARY,['--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--python',path.resolve('tools/vibe_mesh_audit.py'),'--','--input',source,'--output',audit,'--source-preview-dir',frames,...extra],{encoding:'utf8',timeout:180000,cwd:dir,env:{PATH:process.env.PATH,HOME:dir,TMPDIR:dir,LANG:'C.UTF-8',LIBGL_ALWAYS_SOFTWARE:'1'},maxBuffer:1<<20});
-    const result=run(); assert.equal(result.status,0,result.stderr+'\\n'+result.stdout.slice(-2000));
+    const result=run(); assert.equal(result.status,0,result.stderr+'\n'+result.stdout.slice(-2000));
     const m=JSON.parse(fs.readFileSync(audit,'utf8')); const e=m.sourcePreview;
     assert.equal(m.triangles,5537); assert.equal(e.sourceSha256,before);
     assert.equal(e.heldClothing.colorSha256,sha(fs.readFileSync(path.join(path.dirname(source),proof.colorImageCandidate.file))));
-    assert.equal(e.heldClothing.fitSha256,sha(fs.readFileSync(source.replace(/\\.obj$/,'.mhclo'))));
+    assert.equal(e.heldClothing.fitSha256,sha(fs.readFileSync(source.replace(/\.obj$/,'.mhclo'))));
     assert.equal(e.heldClothing.r15FitVerified,false); assert.equal(e.registrationApproved,false); assert.equal(e.visualQualityApproved,false);
     assert.deepEqual(e.frames.map(f=>f.name),['front.png','rear.png','side.png']);
     for(const f of e.frames) assert.equal(sha(fs.readFileSync(path.join(frames,f.name))),f.sha256);
