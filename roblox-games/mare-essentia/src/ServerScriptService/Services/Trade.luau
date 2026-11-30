@@ -184,8 +184,8 @@ return function(D: any, S: any)
 		return true, string.format("%s %d개 구매 (-%d)%s", D.Ports.Goods[goodId].name, amount, total, effect)
 	end
 
-	-- [흥정 미니게임 · 오너 확정 5종] 서버 무작위 출제, 판정 및 할인. 표정·타이밍 게임 제외.
-	local HAGGLE_GAMES = { "coin", "quiz", "balance", "cargo", "memory" }
+	-- [교역 리듬] 기존 흥정 기회·거래 정산을 그대로 사용한다. 신규 3종 중 첫 단계만 출제.
+	local HAGGLE_GAMES = { "rhythm" }
 	local function haggleState(state)
 		local h = state.haggle
 		if not h or h.portId ~= state.portId then
@@ -194,100 +194,30 @@ return function(D: any, S: any)
 		end
 		return h
 	end
-	local function quizFor(state, goodId, rng)
-		local yes, no = {}, {}
-		for id, port in D.Ports.Ports do
-			if type(port.produces) == "table" then
-				if table.find(port.produces, goodId) then table.insert(yes, id) else table.insert(no, id) end
-			end
-		end
-		if #yes == 0 or #no < 3 then return nil end
-		table.sort(yes); table.sort(no)
-		local right = yes[math.floor(rng() * #yes) + 1]
-		local options = { right }
-		while #options < 4 do
-			local index = math.floor(rng() * #no) + 1
-			table.insert(options, table.remove(no, index))
-		end
-		for i = #options, 2, -1 do
-			local j = math.floor(rng() * i) + 1
-			options[i], options[j] = options[j], options[i]
-		end
-		local names = {}
-		for i, id in options do names[i] = D.Ports.Ports[id].name end
-		return { question = string.format("%s은(는) 어느 항구의 특산품일까?", D.Ports.Goods[goodId].name), options = names, answer = table.find(options, right) }
-	end
 
-	-- [흥정 판 만들기 · 2026-11-29 오너: "시간 너무 짧고 재미도 없어"] 시간 2배(20~45초), 1판 승부.
-	local function makeHagglePending(goodId, game, ease, round, quiz, ctx)
-		local pending: any = { goodId = goodId, game = game, ease = ease, round = round, started = if ctx.now then ctx.now() else os.time() }
-		if game == "coin" then
-			-- 판이 올라갈수록 동전이 늘어난다(3~6개). 보고 고를 시간 20초.
-			pending.count = math.clamp((if ease >= 0.2 then 3 else 4) + (round - 1), 3, 6)
-			pending.duration = 20
-			pending.real = math.floor(ctx.rng() * pending.count) + 1
-		elseif game == "quiz" then
-			pending.quiz = quiz
-			pending.duration = 20
-		elseif game == "balance" then
-			-- 다섯 추 중 임의 부분집합의 합: 항상 정확한 균형을 만들 수 있다.
-			pending.weights = if round >= 3 then { 1, 2, 3, 5, 8, 13 } else { 1, 2, 3, 5, 8 }
-			pending.target = 0
-			for _, weight in pending.weights do
-				if ctx.rng() < 0.5 then pending.target += weight end
-			end
-			if pending.target == 0 or pending.target == 19 or pending.target == 32 then pending.target = 9 + round end
-			pending.duration = 30
-		elseif game == "cargo" then
-			-- 4×3 직사각형을 다섯 조각으로 분할한다. 섞고 회전해도 원래 배치는 항상 해답이다.
-			local pieces = { { w = 4, h = 3 } }
-			while #pieces < 5 do
-				local candidates = {}
-				for i, piece in pieces do if piece.w > 1 or piece.h > 1 then table.insert(candidates, i) end end
-				local index = candidates[math.floor(ctx.rng() * #candidates) + 1]
-				local piece = table.remove(pieces, index)
-				if piece.w > 1 and (piece.h == 1 or ctx.rng() < 0.5) then
-					local n = math.floor(ctx.rng() * (piece.w - 1)) + 1
-					table.insert(pieces, { w = n, h = piece.h })
-					table.insert(pieces, { w = piece.w - n, h = piece.h })
-				else
-					local n = math.floor(ctx.rng() * (piece.h - 1)) + 1
-					table.insert(pieces, { w = piece.w, h = n })
-					table.insert(pieces, { w = piece.w, h = piece.h - n })
-				end
-			end
-			for i = #pieces, 2, -1 do
-				local j = math.floor(ctx.rng() * i) + 1
-				pieces[i], pieces[j] = pieces[j], pieces[i]
-			end
-			for _, piece in pieces do if ctx.rng() < 0.5 then piece.w, piece.h = piece.h, piece.w end end
-			pending.pieces = pieces
-			pending.duration = 45
-		else
-			local pool = {}
-			for id in D.Ports.Goods do table.insert(pool, id) end
-			table.sort(pool)
-			pending.goods = {}
-			for i = 1, 5 do
-				local index = math.floor(ctx.rng() * #pool) + 1
-				local id = table.remove(pool, index)
-				pending.goods[i] = { id = id, name = D.Ports.Goods[id].name }
-			end
-			pending.sequence = { 1, 2, 3, 4, 5 }
-			for i = 5, 2, -1 do
-				local j = math.floor(ctx.rng() * i) + 1
-				pending.sequence[i], pending.sequence[j] = pending.sequence[j], pending.sequence[i]
-			end
-			pending.reveal = 5
-			pending.duration = 35 -- 5초 공개 + 30초 입력
+	local function makeHagglePending(goodId, ctx)
+		local started = if ctx.now then ctx.now() else os.time()
+		local pending: any = { goodId = goodId, game = HAGGLE_GAMES[1], started = started,
+			duration = 43, countdown = 3, notes = {}, judged = {}, held = {}, wrong = 0 }
+		-- 3초 준비 + 40초 연주. 후반 박자가 빨라지고 연타·홀드가 섞인다.
+		local at, previousLane = 3.5, 0
+		while at <= 42.25 do
+			local lane = math.clamp(math.floor(ctx.rng() * 3) + 1, 1, 3)
+			if lane == previousLane then lane = lane % 3 + 1 end
+			local interval = if at < 16 then 0.72 elseif at < 33 then 0.56 else 0.42
+			local roll = ctx.rng()
+			local hold = at > 8 and at < 41 and roll < 0.15
+			local double = not hold and at > 12 and at < 41.8 and roll >= 0.15 and roll < 0.30
+			table.insert(pending.notes, { lane = lane, at = at, hold = if hold then 0.56 else 0, double = double })
+			if hold then at += 0.56 + interval
+			elseif double then
+				at += 0.31
+				table.insert(pending.notes, { lane = lane, at = at, hold = 0, double = true })
+				at += interval
+			else at += interval end
+			previousLane = lane
 		end
 		return pending
-	end
-	local function pickHaggleGame(quiz, ctx, avoid)
-		local games = table.clone(HAGGLE_GAMES)
-		if not quiz then table.remove(games, table.find(games, "quiz")) end
-		if avoid and #games > 1 then table.remove(games, table.find(games, avoid) or #games + 1) end
-		return games[math.floor(ctx.rng() * #games) + 1]
 	end
 
 	function handlers.HaggleStart(state, p, ctx)
@@ -297,15 +227,54 @@ return function(D: any, S: any)
 		local h = haggleState(state)
 		if h.tried[goodId] then return false, "이미 흥정해 봤어요. 다음 항구에서 다시 해 봐요" end
 		if h.deal and h.deal.goodId == goodId then return false, "이미 흥정한 값이 있어요. 먼저 사세요" end
-		local port = D.Ports.Ports[state.portId]
-		local ease = math.clamp(S.Harbor.intel(state) * 0.12 + (state.rep[port.country] or 0) / 100 * 0.15, 0, 0.4)
-		local quiz = quizFor(state, goodId, ctx.rng)
-		local game = pickHaggleGame(quiz, ctx, nil)
-		local pending: any = makeHagglePending(goodId, game, ease, 1, quiz, ctx)
-		-- 시작 자체가 한 번의 도전이다. 창 닫기·재요청으로 문제를 바꿀 수 없다.
 		h.tried[goodId] = true
-		h.pending = pending
+		h.pending = makeHagglePending(goodId, ctx)
 		return true, "흥정을 시작해요"
+	end
+
+	function handlers.HaggleRhythmInput(state, p, ctx)
+		local h = state.haggle
+		local pend = h and h.portId == state.portId and h.pending
+		if not pend or pend.game ~= "rhythm" or pend.goodId ~= p.goodId then return false, "진행 중인 리듬게임 없음" end
+		local now = if ctx.now then ctx.now() else os.time()
+		local t = now - pend.started - 0.06 -- 고정 소량 전송 지연 여유, 클라이언트 시간은 받지 않는다.
+		local lane = p.lane
+		if type(lane) ~= "number" or lane < 1 or lane > 3 or lane ~= math.floor(lane)
+			or (p.phase ~= "down" and p.phase ~= "up") then return false, "잘못된 입력" end
+		if t < pend.countdown or t > pend.duration then return false, "연주 시간 밖" end
+		local result, index = 0, nil
+		if p.phase == "up" then
+			local held = pend.held[lane]
+			if not held then return true, "", { grade = "release" } end
+			pend.held[lane] = nil
+			index = held.index
+			local note = pend.notes[index]
+			local delta = math.abs(t - note.at - note.hold)
+			result = if delta <= 0.12 and held.grade == 1 then 1 elseif delta <= 0.23 then 0.8 else 0
+			pend.judged[index] = result
+		else
+			if pend.held[lane] then return false, "이미 누르고 있어요" end
+			local distance = 0.23
+			for i, note in pend.notes do
+				local delta = math.abs(t - note.at)
+				if note.lane == lane and pend.judged[i] == nil and delta <= distance then
+					index, distance = i, delta
+				end
+			end
+			if index then
+				local note = pend.notes[index]
+				result = if distance <= 0.12 then 1 else 0.8
+				if note.hold > 0 then
+					pend.judged[index] = 0 -- 끝까지 누르지 않으면 실패
+					pend.held[lane] = { index = index, grade = result }
+					return true, "", { index = index, grade = "hold" }
+				end
+				pend.judged[index] = result
+			else
+				pend.wrong = math.min(#pend.notes, pend.wrong + 1)
+			end
+		end
+		return true, "", { index = index, grade = if result == 1 then "perfect" elseif result > 0 then "good" else "miss" }
 	end
 
 	function handlers.HagglePlay(state, p, ctx)
@@ -314,62 +283,23 @@ return function(D: any, S: any)
 		if not pend or pend.goodId ~= p.goodId then return false, "흥정을 먼저 시작해요" end
 		h.pending = nil
 		h.tried[pend.goodId] = true
-		local pct = 0
 		local elapsed = if pend.started then math.max(0, (if ctx.now then ctx.now() else os.time()) - pend.started) else math.huge
-		local function integer(n, lo, hi)
-			return type(n) == "number" and n >= lo and n <= hi and n == math.floor(n)
-		end
-		local function timedPct()
-			return math.clamp(4 + math.floor(8 * (1 - elapsed / pend.duration) + 0.5), 4, 12)
-		end
-		if pend.game == "coin" then
-			if elapsed <= (pend.duration or 20) + 2 and integer(p.pick, 1, pend.count) and p.pick == pend.real then pct = 8 + math.floor(pend.ease * 10) end
-		elseif pend.game == "quiz" then
-			if elapsed <= (pend.duration or 20) + 2 and pend.quiz and integer(p.pick, 1, 4) and p.pick == pend.quiz.answer then pct = 10 end
-		elseif pend.game == "balance" and elapsed <= pend.duration + 2 then
-			if type(p.weights) == "table" and #p.weights <= #pend.weights then
-				local used, total, valid = {}, 0, true
-				for i = 1, #p.weights do
-					local index = p.weights[i]
-					if not integer(index, 1, #pend.weights) or used[index] then valid = false; break end
-					used[index] = true
-					total += pend.weights[index]
-				end
-				if valid and total == pend.target then pct = timedPct() end
+		local pct = 0
+		if pend.game == "rhythm" and elapsed >= pend.duration and elapsed <= pend.duration + 5 then
+			local score, combo, best = 0, 0, 0
+			for i = 1, #pend.notes do
+				local grade = pend.judged[i] or 0
+				score += grade
+				combo = if grade > 0 then combo + 1 else 0
+				best = math.max(best, combo)
 			end
-		elseif pend.game == "cargo" and elapsed <= pend.duration + 2 then
-			if type(p.placements) == "table" and #p.placements == #pend.pieces then
-				local occupied, valid, count = {}, true, 0
-				for i, piece in pend.pieces do
-					local pos = p.placements[i]
-					if type(pos) ~= "table" or not integer(pos.x, 1, 4) or not integer(pos.y, 1, 3) or type(pos.rot) ~= "boolean" then valid = false; break end
-					local w, ht = if pos.rot then piece.h else piece.w, if pos.rot then piece.w else piece.h
-					if pos.x + w - 1 > 4 or pos.y + ht - 1 > 3 then valid = false; break end
-					for y = pos.y, pos.y + ht - 1 do
-						for x = pos.x, pos.x + w - 1 do
-							local cell = (y - 1) * 4 + x
-							if occupied[cell] then valid = false end
-							occupied[cell] = true; count += 1
-						end
-					end
-				end
-				if valid and count == 12 then pct = timedPct() end
-			end
-		elseif pend.game == "memory" and elapsed >= (pend.reveal or 3) and elapsed <= pend.duration + 2 then
-			if type(p.sequence) == "table" and #p.sequence == 5 then
-				local correct, used, valid = 0, {}, true
-				for i = 1, 5 do
-					local index = p.sequence[i]
-					if not integer(index, 1, 5) or used[index] then valid = false; break end
-					used[index] = true
-					if index == pend.sequence[i] then correct += 1 end
-				end
-				if valid and correct == 5 then pct = math.max(8, timedPct()) elseif valid and correct >= 3 then pct = 4 end
-			end
+			local accuracy = math.max(0, score - pend.wrong) / math.max(1, #pend.notes)
+			if accuracy >= 0.97 and best >= 30 then pct = 12
+			elseif accuracy >= 0.90 then pct = 8
+			elseif accuracy >= 0.75 then pct = 4 end
 		end
 		pct = math.clamp(pct, 0, 12)
 		local name = D.Ports.Goods[pend.goodId].name
-		-- [1판 승부 · 2026-11-29 오너: "1판으로, 3판 말고"] 이기면 4~12% 할인, 지면 정가.
 		if pct > 0 then
 			h.deal = { goodId = pend.goodId, mult = 1 - pct / 100 }
 			local intro = state.quests.active.intro_haggle_1
