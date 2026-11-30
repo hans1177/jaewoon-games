@@ -5,6 +5,7 @@
 // 코드 수정이 필요한 발견은 "작업 지시서(orders)"로 남겨 사람이나 Claude 세션이 이어받는다(여기서 코드를 마구 고치지 않는다).
 import fs from 'fs';
 import path from 'path';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'child_process';
 
 const DAY = 24 * 60;
@@ -153,12 +154,27 @@ export function parseReport(report, root = process.cwd()) {
   // [단계 단언] 잘리기 전 원문으로 실패 단계·마커·책임 함수를 찾는다.
   const evidence = report.autopilotEvidence;
   const script = String(evidence?.scriptPath || '');
-  const validScript = Object.values(GAMES).some(game => Object.values(game.scripts).includes(script));
-  // [검사 출처] 다른 장면의 검사 코드를 현재 오류의 책임 함수로 오인하지 않는다.
-  s.stepFailure = evidence
-    ? (validScript && /^[a-f0-9]{64}$/.test(String(evidence.scriptSha256 || ''))
-      ? studioStepFailure(String((report.errors || [])[0] || ''), root, script) : null)
-    : studioStepFailure(String((report.errors || [])[0] || ''), root);
+  const validScript = Object.values(GAMES).some(game => Object.values(game.scripts).includes(script)) ||
+    /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(script);
+  let exactScript = false;
+  if (evidence && validScript && /^[a-f0-9]{64}$/.test(String(evidence.scriptSha256 || ''))) {
+    try {
+      const raw = fs.readFileSync(path.join(root, script));
+      exactScript = createHash('sha256').update(raw).digest('hex') === evidence.scriptSha256;
+    } catch {}
+  }
+  // 원본 검사 해시가 같을 때만 책임 파일을 찾는다. 첫 실패가 다른 실패를 가리지 않는다.
+  const seenFailures = new Set();
+  s.stepFailures = [];
+  for (const error of (Array.isArray(report.errors) ? report.errors : [])) {
+    const sf = evidence ? (exactScript ? studioStepFailure(error, root, script) : null) : studioStepFailure(error, root);
+    if (!sf || seenFailures.has(sf.marker + ':' + sf.sourceFile)) continue;
+    seenFailures.add(sf.marker + ':' + sf.sourceFile);
+    if (exactScript && /^[1-9]\d{4,14}$/.test(String(evidence.runId || '')))
+      sf.retestScript = {path:script,sha256:evidence.scriptSha256,runId:String(evidence.runId)};
+    s.stepFailures.push(sf);
+  }
+  s.stepFailure = s.stepFailures[0] || null;
   // [실물 Studio] HEALTH_* 로그가 없는 241단계 점검도 콘솔 오류를 작업으로 인식한다.
   const capturedConsole = Array.isArray(report.consoleCapture?.errors)
     ? report.consoleCapture.errors.filter(e => e?.type === 'studio-console-error' && String(e.signature || '').trim())
@@ -198,22 +214,24 @@ const FALLBACK_GROUP = { background: ['background'], combat: ['combat'], ui: ['u
 export function findingsFrom(game, s) {
   const f = [];
   // [단계 단언 중단] 단언 실패로 멈춘 회차는 Studio 연결 불가가 아니라 책임 함수 작업이다.
-  const sf = s.stepFailure;
-  const stepAssert = !!(sf && sf.sourceFile && (sf.kind === 'error' || sf.kind === 'ui'));
-  if (!stepAssert && (s.aborted || (!s.ok && s.captured === 0 && s.studioErrors.length)))
+  const failures = s.stepFailures || (s.stepFailure ? [s.stepFailure] : []);
+  const repairable = failures.filter(sf => sf.sourceFile && (sf.kind === 'error' || sf.kind === 'ui'));
+  if (!repairable.length && (s.aborted || (!s.ok && s.captured === 0 && s.studioErrors.length)))
     f.push({ id: 'studio-unreachable', kind: 'infra', task: 'health', text: 'Studio 점검이 중간에 멈춤: ' + (s.studioErrors[0] || '원인 불명') });
-  if (s.err > 0) f.push({ id: 'console-errors', kind: 'error', task: 'health', text: `콘솔 오류 ${s.err}건. 첫 오류: ${s.errFirst}` });
-  // [단계 단언 → 책임 함수] 코드로 고칠 수 있는 분류(모션·NPC·UI·게임)만 두뇌 작업으로 보낸다.
-  // 자산·Studio 실행 문제는 기존대로 infra/asset 지시서로 남긴다(코드 변경으로 해결하지 않음).
-  if (stepAssert) {
+  if (s.err > 0) f.push({ id: 'console-errors', kind: 'error', task: 'health', text: '콘솔 오류 '+s.err+'건. 첫 오류: '+s.errFirst });
+  for (const sf of repairable) {
     f.push({ id: 'studio-step-' + sf.marker.toLowerCase().replace(/_/g, '-'), kind: sf.kind, task: 'health',
-      sourceFile: sf.sourceFile, sourceLine: sf.sourceLine, category: sf.category,
-      text: `Studio 검사 ${sf.step}단계 실패 ${sf.marker}${sf.value ? ':' + sf.value : ''} (${sf.category}). ` +
-        `검사 단언: ${sf.qaAssert}. 단언 직전 호출한 게임 함수: ${sf.sourceFunction} (${sf.sourceFile}:${sf.sourceLine}). ` +
+      sourceFile: sf.sourceFile, sourceLine: sf.sourceLine, category: sf.category, retestScript:sf.retestScript || null,
+      text: 'Studio 검사 '+sf.step+'단계 실패 '+sf.marker+(sf.value?':'+sf.value:'')+' ('+sf.category+'). '+
+        '검사 단언: '+sf.qaAssert+'. 단언 직전 호출한 게임 함수: '+sf.sourceFunction+' ('+sf.sourceFile+':'+sf.sourceLine+'). '+
         '게임 함수의 실제 동작이 틀린 경우에만 고친다. 검사 측정 시점·위상 문제로 보이면 수정하지 않는다(cannot fix).' });
-  } else
-  // [0건 방지] 외부 AI로 수리할 수 없는 Studio 실행 실패도 기존 점검 복구 지시서로 보존한다.
-  if (!s.ok && !s.aborted && s.studioErrors.length && s.captured > 0)
+  }
+  // 책임 코드 미확인, 자산, 실행 오류는 코드 자동수리 대상이 아니다.
+  for (const sf of failures.filter(sf => !repairable.includes(sf))) {
+    f.push({id:'studio-unbound-'+sf.marker.toLowerCase().replace(/_/g,'-'),kind:sf.kind==='asset_link'?'asset_link':'infra',task:'health',
+      text:'Studio 검사 '+sf.step+'단계 '+sf.marker+' 실패. 책임 코드 또는 자산 연결 확인 필요.'});
+  }
+  if (!failures.length && !s.ok && !s.aborted && s.studioErrors.length && s.captured > 0)
     f.push({ id: 'studio-qa-incomplete', kind: 'infra', task: 'health',
       text: 'Studio 원본 보고서에 정상 판정 없음: ' + s.studioErrors[0] });
   if (s.cardErr > 0) f.push({ id: 'card-console-errors', kind: 'error', task: 'cards', text: `카드 화면 점검 중 콘솔 오류 ${s.cardErr}건` });
