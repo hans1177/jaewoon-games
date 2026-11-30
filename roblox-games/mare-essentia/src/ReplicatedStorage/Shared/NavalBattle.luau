@@ -518,14 +518,51 @@ function NavalBattle.play(opts)
 			elseif string.find(weather, "맑", 1, true) or string.find(weather, "clear", 1, true) then "clear"
 			elseif sceneSeed % 3 == 0 then "rain" else "clear"
 		local coastIndex = regions[sceneSeed % #regions + 1]
-		-- 예보가 전달된 실제 플레이에서는 기상만으로 다른 대륙 해안 모델을 고르지 않는다.
-		if not opts.weatherId then
+		-- [해역 지시서] 해전·항해에서 같은 항구→해역 정본을 참조한다.
+		local briefSea = SeaAreas.seaOf(opts.portId)
+		-- 27해역 전용 원본 확보 전에도 승인 공용 해안은 지역에 맞게 고정한다.
+		-- 기존 coasts의 번호만 사용한다. 적·선박·날씨가 바뀌어도 같은 항구의 해안은 유지한다.
+		local seaRegions = {
+			north_sea = { 7 },
+			baltic = { 7 },
+			channel = { 7, 13 },
+			biscay = { 2 },
+			iberian_atlantic = { 3, 9 },
+			med_west = { 3 },
+			med_east = { 3, 14 },
+			red_sea = { 14 },
+			arabian = { 14, 6 },
+			swahili = { 15, 11 },
+			cape = { 9 },
+			malabar = { 6 },
+			bengal = { 6, 5 },
+			malacca = { 5, 14 },
+			spice_islands = { 10, 11 },
+			south_china = { 5 },
+			east_china = { 4, 5 },
+			japan_sea = { 4 },
+			caribbean = { 1 },
+			gulf_mexico = { 1, 11 },
+			brazil = { 11, 15 },
+			pacific_south_america = { 9, 2 },
+			north_atlantic_america = { 7, 2 },
+			west_africa = { 15, 11 },
+			atlantic_islands = { 10, 9 },
+			south_pacific = { 11, 10 },
+			north_pacific = { 7, 2 },
+		}
+		local regionalCoasts = briefSea and seaRegions[briefSea]
+		if regionalCoasts then
+			local portSeed = 17
+			local portKey = tostring(opts.portId)
+			for i = 1, #portKey do portSeed = (portSeed * 131 + string.byte(portKey, i)) % 2147483647 end
+			coastIndex = regionalCoasts[portSeed % #regionalCoasts + 1]
+		elseif not opts.weatherId then
+			-- 해역을 확인할 수 없는 기존 호출의 연출만 유지한다.
 			if mode == "fog" and sceneSeed % 3 == 0 then coastIndex = 12 end
 			if roughSeas and sceneSeed % 4 == 0 then coastIndex = 2 end
 		end
 		local coast = coasts[coastIndex]
-		-- [해역 지시서] 해전·항해에서 같은 항구→해역 정본을 참조한다.
-		local briefSea = SeaAreas.seaOf(opts.portId)
 		folder:SetAttribute("NavalBriefSea", briefSea or "")
 		-- [해역 고유 정체성] 지중해는 노을, 야간 해역은 달빛, 유령 해역은 해무를 반드시 유지한다.
 		if coast.id == "mediterranean" or coast.id == "gold_coast" then phase = "sunset"
@@ -779,8 +816,8 @@ function NavalBattle.play(opts)
 		task.delay(1.0, function()
 			if not folder.Parent then return end
 			local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-			local terrain = lib and lib:FindFirstChild("Terrain")
-			if not terrain then return end
+			-- Terrain이 비어 있어도 승인 Naval 전용 배경은 독립적으로 로드한다.
+			if not lib then return end
 			local shoreModels = {}
 			for index, spec in coast.props do
 				if not MOBILE_VFX or index <= 3 then table.insert(shoreModels, spec) end

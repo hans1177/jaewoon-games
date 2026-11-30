@@ -4719,7 +4719,16 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.match(field,/biome\.clock = opts\.clockTime/);
  assert.match(field,/if initialWeather and table\.find\(weatherOptions, initialWeather\) then weather = initialWeather end/);
  assert.match(field,/biome\.clock \+ \(now - clockStart\) \* \(24 \/ 720\)/);
- assert.match(naval,/if not opts\.weatherId then\s+if mode == "fog"/);
+ assert.match(naval,/elseif not opts\.weatherId then\s+--[^\n]*\n\s*if mode == "fog"/);
+ const seaAreas=readText(root+'ReplicatedStorage/Shared/SeaAreas.luau');
+ const portTable=seaAreas.split('SeaAreas.PORTS = {')[1].split('\n}')[0];
+ const regionTable=naval.split('local seaRegions = {')[1].split('\n\t\t}')[0];
+ const seaIds=[...portTable.matchAll(/^\s*(\w+) = "/gm)].map(m=>m[1]).sort();
+ const regionRows=[...regionTable.matchAll(/^\s*(\w+) = \{ ([\d, ]+) \},/gm)];
+ assert.equal(seaIds.length,27);
+ assert.deepEqual(regionRows.map(m=>m[1]).sort(),seaIds);
+ for(const row of regionRows)for(const n of row[2].split(','))assert.ok(Number(n)>=1&&Number(n)<=16);
+ assert.match(naval,/if regionalCoasts then[\s\S]*?local portKey = tostring\(opts\.portId\)[\s\S]*?coastIndex = regionalCoasts\[portSeed % #regionalCoasts \+ 1\]\s*elseif not opts\.weatherId then/);
  assert.match(naval,/if not opts\.weatherId then\s+if coast\.id == "ghost"/);
  assert.match(naval,/elseif opts\.clockTime < 8 then "dawn" elseif opts\.clockTime < 17 then "day" else "sunset"/);
  assert.match(naval,/lighting\.ClockTime = if type\(opts\.clockTime\) == "number"/);
