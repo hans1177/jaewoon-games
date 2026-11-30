@@ -1596,3 +1596,20 @@ test('막힌 주 의뢰를 유지하고 실제 제출·보상 가능한 대체 �
   assert.equal(quantity>0&&owned-quantity>=Math.min(owned,reserved),expected);
  }
 });
+
+
+test('실제 해도 촬영은 장식이 포함된 공통 제목과 선택 상태를 검증한다',()=>{
+ const heading=game.split('local function mkHeader(parent, text)')[1].split('-- 메인 화면 구조')[0];
+ assert.ok(heading.includes('mkLabel(parent, "◆ " .. text'));
+ const map=game.split('function RENDERERS.map()')[1].split('H.TAB_ICON =')[0];
+ assert.ok(map.includes('mkHeader(content, "항해 지도")'));
+ const steps=JSON.parse(fs.readFileSync(root+'/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+ const checks=steps.filter(step=>step.code?.includes('ROUTE_CHART_CONTENT_MISSING'));
+ assert.equal(checks.length,2);
+ for(const step of checks){
+  assert.ok(step.code.includes('d.Text=="◆ 항해 지도"'));
+  assert.ok(step.code.includes('d.Visible'));
+  assert.ok(step.code.includes('b:GetAttribute("SelectedSection")== (order==2)'));
+  assert.ok(step.code.includes('assert(found,"ROUTE_CHART_CONTENT_MISSING")'));
+ }
+});
