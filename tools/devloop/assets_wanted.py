@@ -797,9 +797,13 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                     or not proof.get("source") or record.get("license") != "CC0-1.0"
                     or proof.get("sourceSha256") != digest or record.get("sourceSha256") != digest):
                 continue
+            # 동일 GLB 구조 검사 재사용. 동물 전용 권장 폴리곤 범위는 주민에 적용하지 않는다.
+            geometry = inspect_held_animal_glb(data)
+            if not 0 < geometry["triangles"] <= 6000:
+                continue
             resident_reuse[name] = {"sourceAssetKey": key, "sourceSha256": digest,
                                     "sourcePath": "assets/people/" + name + ".glb"}
-        except (OSError, ValueError, TypeError, AttributeError, struct.error):
+        except (OSError, ValueError, TypeError, AttributeError, KeyError, IndexError, struct.error):
             continue
     western_reuse = {"brick", "britain", "france", "iberia", "italy", "med", "nordic", "stone"}
     resident_rows = []

@@ -1248,7 +1248,7 @@ import ast, csv, json, struct, math, hashlib, os, re, tempfile, http.client
 from unittest.mock import patch
 from pathlib import Path
 tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
-names={'inspect_held_animal_glb','restore_pinned_animal_glb','gobkit_animal_sources','read_gobkit_free','scene_source_targets'}
+names={'read_json','inspect_held_animal_glb','restore_pinned_animal_glb','gobkit_animal_sources','read_gobkit_free','scene_source_targets'}
 exec(compile(ast.Module(body=[node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name in names],type_ignores=[]),'assets_wanted.py','exec'))
 def glb(triangles=1000, bad_index=False, nan=False, negative_accessor=False, external=False, invalid_joint=False):
     pos=struct.pack('<9f',0,0,0,1,0,0,0,1,float('nan') if nan else 0)
@@ -1432,7 +1432,7 @@ with tempfile.TemporaryDirectory() as root:
     import hashlib, struct
     people=Path(root)/'assets'/'people'
     people.mkdir(parents=True,exist_ok=True)
-    source=b'glTF'+struct.pack('<II',2,24)+b'fixture-test'
+    source=glb()
     digest=hashlib.sha256(source).hexdigest()
     (people/'hair_low_bun.glb').write_bytes(source)
     (people/'hair_low_bun.glb.license.json').write_text(json.dumps({'license':'CC0-1.0','author':'fixture','source':'fixture','sourceSha256':digest}),encoding='utf-8')
