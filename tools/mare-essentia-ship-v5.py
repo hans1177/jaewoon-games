@@ -65,7 +65,7 @@ class Builder:
    self.repair_targets.setdefault(cause,set()).add(mesh)
   self.shape_strength=1.-.16*repair_round if 'SILHOUETTE_CHANGED' in self.repair_causes else 1.
   self.shape_targets=self.repair_targets.get('SILHOUETTE_CHANGED',set())
-  self.shape_applied=set()
+  self.shape_applied=set();self.shape_repairable=set()
   self.relief_strength=1.-.16*repair_round if {'HARSH_EDGE_INCREASED','VIEW_QUALITY_LOSS'} & self.repair_causes else 1.
   self.e=entry;self.id=entry['id'];t=entry['targetStuds']; self.L=float(t['length']);self.B=float(t['beam']);self.H=float(t['height']);self.deck_y=self.B*.11;self.parts={};self.role='hull';self.mobile=False;self.rng=random.Random(self.id)
   self.form,self.rigtype,self.mast_count=STYLES[self.id]
@@ -307,6 +307,7 @@ class Builder:
         corners.append([x,y,side*(z+B*.012)])
        mat=('bronze' if (k+lev)%4 else 'olive') if stage==2 else ('iron' if (k+lev)%3 else 'black')
        target=self.id+'_armor_'+self.material(mat)
+       self.shape_repairable.add(target)
        plate_strength=self.shape_strength if not self.shape_targets or target in self.shape_targets else 1.
        if target in self.shape_targets:self.shape_applied.add(target)
        # 기존 곡면 외판에 실제 두께와 닫힌 측면을 준다. 포문 위치는 보존.
@@ -391,6 +392,7 @@ class Builder:
        'steam_gun':(.090,.020,.016,'bronze'),
       }[cannon]
       target=self.id+'_cannons_'+self.material(metal)
+      self.shape_repairable.add(target)
       cannon_strength=self.shape_strength if not self.shape_targets or target in self.shape_targets else 1.
       if target in self.shape_targets:self.shape_applied.add(target)
       if cannon_strength<1.:
@@ -731,6 +733,7 @@ class Builder:
   refined=bool(self.refit and self.id=='galleon')
   target=self.id+'_sails_'+self.material(sailmat)
   sail_strength=self.shape_strength if not self.shape_targets or target in self.shape_targets else 1.
+  if refined and not self.sail_uv_preview:self.shape_repairable.add(target)
   if refined and target in self.shape_targets:self.shape_applied.add(target)
   for j in range(NY+1):
    vj=j/NY; yy=y_bottom+(y_top-y_bottom)*vj
@@ -1337,7 +1340,7 @@ if __name__=='__main__':
     parent_roles={r['role'] for r in original_info}
     if parent_roles!=set(parent_meta['meshRoles']) or {r['role'] for r in info}-{'armor'}!=parent_roles:
      raise RuntimeError('REFIT_PARENT_ROLE_DRIFT:'+e['id']+':'+variant)
-    results.append((p,s,info,parent,expected,variant,b.shape_applied))
+    results.append((p,s,info,parent,expected,variant,b.shape_applied,b.shape_repairable))
    full,light=results
    if sum(len(g.faces) for g in light[1].geometry.values())>=sum(len(g.faces) for g in full[1].geometry.values())*.83:
     raise RuntimeError('REFIT_MOBILE_NOT_LIGHTER:'+e['id'])
@@ -1349,9 +1352,10 @@ if __name__=='__main__':
     full_sails=[(r['sailUvId'],r['name']) for r in full[2] if 'sailUvId' in r]
     mobile_sails=[(r['sailUvId'],r['name']) for r in light[2] if 'sailUvId' in r]
     if full_sails!=mobile_sails or bool(full_sails)!=('sails' in {r['role'] for r in full[2]}):raise RuntimeError('SAIL_UV_MOBILE_BINDING:'+e['id'])
-   for p,s,info,parent,expected,variant,shape_applied in results:
+   for p,s,info,parent,expected,variant,shape_applied,shape_repairable in results:
     roles=sorted({r['role'] for r in info})
     proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction, candidate-only outward hull panel and end-cap winding correction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof['shapeRepairableMeshes']=sorted(shape_repairable & set(s.geometry))
     if args.repair_target:
      proof['repairTargets']=sorted(set(args.repair_target))
      proof['repairAppliedTargets']=[target for target in proof['repairTargets'] if target.partition('=')[2] in s.geometry and (not target.startswith('SILHOUETTE_CHANGED=') or target.partition('=')[2] in shape_applied)]
