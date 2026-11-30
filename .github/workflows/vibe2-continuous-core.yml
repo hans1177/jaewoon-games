@@ -1358,11 +1358,10 @@ jobs:
           }
           NODE
 
-          # Reuse the existing ASSET_DEVELOPMENT lane when queued asset priority
-          # blocks GAME_PRIMARY and delayed 24H schedule has not awakened it.
-          # Never steal asset file locks or dispatch while an asset run may be active.
+          # [자산 자동 호출] 게임 작업 충돌 없이도 정식 배정기가 실행 가능 자산을 찾으면 호출한다.
+          # 기존 자산 레인과 실행 중복 검사, 책임 파일 충돌 검증을 유지한다.
           if [ "$VIBE2_EXECUTION_LANE" = 'game-primary' ] \
-            && grep -q '=>queued-asset-reservation-priority@' /tmp/vibe2-reserve.log; then
+            && jq -e '.scheduler.assetRefillReady == true' /tmp/vibe2-batch.json >/dev/null; then
             if gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=queued&per_page=100" > /tmp/vibe2-asset-wake-queued.json 2>/dev/null \
               && gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=in_progress&per_page=100" > /tmp/vibe2-asset-wake-running.json 2>/dev/null; then
               if node - <<'ASSET_WAKE_CHECK'
@@ -1377,7 +1376,7 @@ jobs:
           ASSET_WAKE_CHECK
               then
                 if gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/vibe2-continuous-core.yml/dispatches" \
-                  -f 'ref=main' -f 'inputs[execution_lane]=asset-development' -f 'inputs[lane_max]=8' >/dev/null; then
+                  -f 'ref=main' -f 'inputs[execution_lane]=asset-development' -f 'inputs[lane_max]=63' >/dev/null; then
                   echo 'VIBE2_ASSET_PRIORITY_WAKE=DISPATCHED_EXISTING_ASSET_LANE'
                 else
                   echo 'VIBE2_ASSET_PRIORITY_WAKE=FAILED_GITHUB_DISPATCH' >&2
