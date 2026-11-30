@@ -3849,7 +3849,7 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   const gen=fs.readFileSync('tools/gen-qa-click-scripts.py','utf8');
   const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   assert.ok(gen.includes('("mare-cardbattle", "mare-voyage", "mare-battle")'));
-  assert.equal(steps.length,1000);
+  assert.equal(steps.length,1003);
   assert.equal(steps.filter(step=>step.code?.includes('NPC_ROUTE_AUDIT_PASS checked=')).length,1);
   const slowIntro=steps.filter(step=>step.code?.includes('FIELD_QA_INTRO_MODAL_NOT_FINISHED'));
   assert.equal(slowIntro.length,1);
@@ -5140,4 +5140,32 @@ test('Studio recovers resident work showcase before face inspection',async()=>{
     assert.equal(record.recovery.status,confirmed?'SHOWCASE_RESTORED':'FAILED');
     assert.equal(client.timeoutMs,45000);
   }
+});
+
+// [전투 독립 검사] 필수 낙사 복구 검사는 분리하여 품질 실패가 가리지 않는다.
+test('Studio isolates field observations and closed controllers before mandatory fall recovery',()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const obs=steps.findIndex(s=>s.code?.startsWith('-- [지상전투 독립 관측]'));
+  const motion=obs+1,survey=obs+2,fall=obs+3;
+  assert.ok(obs>=0);
+  assert.ok(steps[motion].code.includes('fm.ctl.Destroy(true)')&&steps[motion].code.includes('enemyMotion.ctl.Destroy(true)'));
+  assert.ok(steps[survey].code.includes('FIELD_SURVEY_PROMPTS_MISSING'));
+  assert.ok(steps[fall].code.includes('FIELD_FALL_RECOVERY_FAILED')&&steps[fall].code.includes('FIELD_FALL_RECOVERY_NOT_TRIGGERED'));
+  for(const [i,marker,allowed] of [
+    [obs,'R15_ENEMY_SILHOUETTES_IDENTICAL',true],[obs,'MOTION_FIELD_MISSING',false],[obs,'FIELD_PARTY_GUI_MISSING',false],
+    [motion,'MOTION_BLEND_DID_NOT_SETTLE',false],[motion,'MOTION_BLEND_DID_NOT_SETTLE | FIELD_QA_MOTION_CONTROLLER_CLOSED',true],
+    [motion,'MOTION_ROLE_RIG_INCOMPLETE:grunt | FIELD_QA_MOTION_CONTROLLER_CLOSED',true],[motion,'MOTION_NEAR_ENEMY_MISSING',false],
+    [motion,'MOTION_ENEMY_POSES_IDENTICAL',true],[survey,'FIELD_SURVEY_PROMPTS_MISSING',true],
+    [fall,'FIELD_FALL_RECOVERY_FAILED',false],[fall,'FIELD_FALL_RECOVERY_NOT_TRIGGERED',false]
+  ]){
+    const row=steps[i],msg='AssistantCommand:30: '+marker;
+    assert.equal(decide(msg,steps,i,row,true,false,true),allowed,marker);
+    assert.equal(decide(msg+' MCP timeout: tools/call',steps,i,row,true,false,true),false,marker);
+    assert.equal(decide(msg,steps,i,{...row,ctx:'Server'},true,false,true),false,marker);
+  }
+  const broken=steps.slice();broken[fall]={type:'wait'};
+  assert.equal(decide('AssistantCommand:30: MOTION_BLEND_DID_NOT_SETTLE | FIELD_QA_MOTION_CONTROLLER_CLOSED',broken,motion,steps[motion],true,false,true),false);
 });
