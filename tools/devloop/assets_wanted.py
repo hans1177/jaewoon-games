@@ -1490,7 +1490,7 @@ def animal_source_practice():
             report["studioSourcePriority"] = {"runId": studio_run,
                 "sourceRevision": studio_report.get("sourceRevision"),
                 "missingLandmarkKeys": ["Town/" + asset for asset in sorted(studio_priority)
-                                        if scene_targets[asset] == "Town"],
+                                        if scene_targets[asset] == "Town" and re.search(r"_landmark_(?:base|full)$", asset)],
                 "missingAssetKeys": [scene_targets[asset] + "/" + asset for asset in sorted(studio_priority)],
                 "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
                 "nativeRuntimeVerified": False}
