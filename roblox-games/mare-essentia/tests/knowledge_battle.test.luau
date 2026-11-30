@@ -1496,7 +1496,8 @@ do
 	check("미배치 동료 해전 지원", duty.medic == 0.05 and duty.speed == 0.01 and math.abs(duty.morale - 0.15) < 0.00001 and math.abs(duty.supplies - 0.15) < 0.00001)
 	st.stations.surgeon = "t_surgeon"
 	check("직책과 동료 지원 중복 금지", S.Battle.playerFighter(st).duty.medic == 0.05)
-	local startCrew = st.ship.crew
+	-- 최소 정수 회복량을 확실히 검사할 수 있는 독립 정산 표본.
+	local startCrew = 40
 	st.ship.crew = 1
 	st.ship.supplies = 20
 	st.morale = 40
