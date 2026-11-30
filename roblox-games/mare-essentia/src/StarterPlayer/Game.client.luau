@@ -9698,7 +9698,8 @@ function RENDERERS.route()
 		bar.Size = UDim2.new(1, -6, 0, 48)
 		bar.BackgroundTransparency = 1
 		local grid = Instance.new("UIGridLayout")
-		grid.CellSize = UDim2.new(1/3, -3, 0, 48)
+		grid.CellSize = UDim2.new(1/3, -6, 0, 48)
+		grid.FillDirectionMaxCells = 3
 		grid.CellPadding = UDim2.fromOffset(4, 4)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
@@ -9717,7 +9718,9 @@ function RENDERERS.route()
 			local cols = math.clamp(math.floor((bar.AbsoluteSize.X + 4) / 88), 1, 3)
 			if lastColumns == cols then return end
 			lastColumns = cols
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 48)
+			-- [실기] 반올림 여유를 남겨 마지막 버튼이 다음 줄로 밀리지 않게 한다.
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.new(1 / cols, -6, 0, 48)
 			local height = math.ceil(3 / cols) * 52 - 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
