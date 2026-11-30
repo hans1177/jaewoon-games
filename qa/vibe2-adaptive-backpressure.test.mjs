@@ -218,6 +218,7 @@ test('missing or corrupt control state falls back to maximum default 256',()=>{
     const missing=runQueueCommand({command:'reserve-batch',queue:files.queue,control:files.control,max:'256',output:files.output});
     assert.equal(missing.adaptiveControl.currentMax,256);
     assert.equal(missing.adaptiveControl.lastReason,'DEFAULT_ADAPTIVE_TARGET_256');
+    assert.equal(JSON.parse(fs.readFileSync(files.output,'utf8')).scheduler.assetRefillReady,false);
     fs.writeFileSync(files.control,'{broken-json','utf8');
     const corrupt=runQueueCommand({command:'reserve-batch',queue:files.queue,control:files.control,max:'256',output:files.output});
     assert.equal(corrupt.adaptiveControl.currentMax,256);
@@ -278,6 +279,12 @@ test('auxiliary reserve-batch is not capped by game-primary adaptive control',()
     }));
     fs.writeFileSync(files.queue,JSON.stringify({maxConcurrentTasks:256,tasks}), 'utf8');
     fs.writeFileSync(files.control,JSON.stringify({version:4,currentMax:20,lastReason:'EXTERNAL_CAPACITY_OBSERVED_19'}),'utf8');
+    const game=runQueueCommand({
+      command:'reserve-batch',queue:files.queue,control:files.control,lane:'game-primary',
+      max:'128',output:files.output
+    });
+    assert.equal(game.tasks.length,0,'no game conflict is required to wake asset production');
+    assert.equal(JSON.parse(fs.readFileSync(files.output,'utf8')).scheduler.assetRefillReady,true);
     const result=runQueueCommand({
       command:'reserve-batch',queue:files.queue,control:files.control,lane:'asset-development',
       max:'64',min:'4','reservation-id':'asset:1','reservation-run':'asset','reserved-at':'2026-09-28T00:00:00Z',output:files.output
@@ -285,6 +292,7 @@ test('auxiliary reserve-batch is not capped by game-primary adaptive control',()
     assert.equal(result.adaptiveMaxConcurrentTasks,20);
     assert.equal(result.reservationMaxConcurrentTasks,64);
     assert.equal(result.tasks.length,24);
+    assert.equal(JSON.parse(fs.readFileSync(files.output,'utf8')).scheduler.assetRefillReady,false,'asset lane does not dispatch itself through game wake');
   }finally{fs.rmSync(files.dir,{recursive:true,force:true});}
 });
 

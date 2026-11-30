@@ -1832,10 +1832,22 @@ export function runQueueCommand(args = {}) {
       const createdAt=new Date().toISOString();
       const requestedMaxConcurrentTasks=reserved.selection?.requestedMaxConcurrentTasks ?? reservationMaxConcurrentTasks;
       const persistentMaxConcurrentTasks=reserved.selection?.persistentMaxConcurrentTasks ?? queue.maxConcurrentTasks;
+      // [자산 자동 호출] 실제 예약 가능한 작업만 기존 자산 레인에 전달한다.
+      // 게임 배정 충돌 유무와 독립적이며 큐를 변경하지 않는 정식 선택기다.
+      const assetPolicy=reservationPolicy?.assetProductionParallelContract?.parallelism;
+      const assetFocus=assetPolicy?.internalAssetFocus;
+      const assetRefillReady=executionLane==='game-primary'&&selectVibeQueueBatch(reserved.queue,{
+        lane:'asset-development',
+        maxConcurrentTasks:Number(assetPolicy?.assetDevelopmentLaneMax)||63,
+        internalAssetOnly:assetFocus?.enabled===true&&assetFocus?.exclusive!==false,
+        assetDemandFirst:assetPolicy?.qualityFirstDevelopment?.qualityBeforeVolume===true,
+        webGameFlowTarget
+      }).hasEligibleWork===true;
       writeJson(clean(args.output), {
         version:4, createdAt, matrix:reserved.matrix,
         scheduler:{
           lane:reserved.selection?.lane || executionLane,
+          assetRefillReady,
           persistentMaxConcurrentTasks,
           configuredMaxConcurrentTasks,
           adaptiveMaxConcurrentTasks,
