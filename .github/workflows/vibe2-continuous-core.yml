@@ -420,15 +420,28 @@ jobs:
           # [배정 소스 준비] 대용량 전체 소스의 네트워크 지연과 체크아웃 지연을 구분한다.
           # 콜백은 요청된 정확한 커밋, 일반 배정은 현재 main만 사용한다.
           contract_ref="${requested_contract_sha:-main}"
+          # [자산 배정 전용] 이미 계획된 큐를 소비하는 현재 계약에만 부분 소스를 준비한다.
+          # 과거 콜백 계약, 전체 게임 재계획, 실제 작업자 및 독립 품질·보안 검사는 기존 전체 소스를 유지한다.
+          source_scope=FULL
+          if [ "$VIBE2_EXECUTION_LANE" = 'asset-development' ] && { [ -z "$requested_contract_sha" ] || [ "$requested_contract_sha" = "$GITHUB_SHA" ]; }; then
+            source_scope=ASSET_QUEUE_ONLY
+          fi
+          echo "VIBE2_RESERVE_CONTRACT_SOURCE_SCOPE=$source_scope"
           fetch_ok=0
           for fetch_attempt in 1 2; do
             echo "VIBE2_RESERVE_CONTRACT_FETCH_START=$fetch_attempt:$contract_ref"
-            if timeout --kill-after=10s 14m git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 fetch --depth=1 --no-tags --progress origin "$contract_ref"; then
+            fetch_rc=0
+            if [ "$source_scope" = 'ASSET_QUEUE_ONLY' ]; then
+              # 명령 단위 설정으로 기존 제어 저장소의 origin 설정을 바꾸지 않는다.
+              timeout --kill-after=10s 14m git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 -c remote.origin.promisor=true -c remote.origin.partialclonefilter=blob:none fetch --filter=blob:none --depth=1 --no-tags --progress origin "$contract_ref" || fetch_rc=$?
+            else
+              timeout --kill-after=10s 14m git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 fetch --depth=1 --no-tags --progress origin "$contract_ref" || fetch_rc=$?
+            fi
+            if [ "$fetch_rc" = 0 ]; then
               fetch_ok=1
               echo "VIBE2_RESERVE_CONTRACT_FETCH_DONE=$fetch_attempt"
               break
             else
-              fetch_rc=$?
               echo "VIBE2_RESERVE_CONTRACT_FETCH_FAILED=$fetch_attempt:$fetch_rc" >&2
               if [ "$fetch_attempt" = 1 ]; then sleep 5; fi
             fi
@@ -446,7 +459,18 @@ jobs:
           git worktree prune
           # 소스 식별: 고정된 main의 Git 트리 정보를 보존하고 LFS 자동 다운로드는 하지 않는다.
           echo "VIBE2_RESERVE_CONTRACT_CHECKOUT_START=$contract_sha"
-          if ! GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach /tmp/vibe2-main "$contract_sha"; then
+          if [ "$source_scope" = 'ASSET_QUEUE_ONLY' ]; then
+            # 공용 도구·정책·자산·계약 QA는 남기고 실제 게임별 소스만 제외한다.
+            # Git 트리/커밋은 그대로 보존한다. 누락된 경로를 성공으로 간주하지 않는다.
+            if ! git worktree add --detach --no-checkout /tmp/vibe2-main "$contract_sha" \
+              || ! GIT_LFS_SKIP_SMUDGE=1 timeout --kill-after=10s 14m git -C /tmp/vibe2-main -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 -c remote.origin.promisor=true -c remote.origin.partialclonefilter=blob:none sparse-checkout set --no-cone '/*' '!/roblox-games/' '!/unity-games/' '!/web-games/' '!/unreal-games/' '!/godot-games/' '!/uefn-games/' \
+              || ! GIT_LFS_SKIP_SMUDGE=1 timeout --kill-after=10s 14m git -C /tmp/vibe2-main -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 -c remote.origin.promisor=true -c remote.origin.partialclonefilter=blob:none reset --hard "$contract_sha"; then
+              echo 'FAILURE_STAGE=RESERVE_CONTRACT_CHECKOUT' >&2
+              exit 1
+            fi
+            echo "VIBE2_RESERVE_CONTRACT_MATERIALIZED_FILES=$(git -C /tmp/vibe2-main ls-files -t | awk '$1 != \"S\" {n++} END {print n+0}')"
+            echo "VIBE2_RESERVE_CONTRACT_TREE_FILES=$(git -C /tmp/vibe2-main ls-files | wc -l)"
+          elif ! GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach /tmp/vibe2-main "$contract_sha"; then
             echo 'FAILURE_STAGE=RESERVE_CONTRACT_CHECKOUT' >&2
             exit 1
           fi
