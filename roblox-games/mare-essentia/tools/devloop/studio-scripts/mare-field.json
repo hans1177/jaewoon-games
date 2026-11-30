@@ -51,7 +51,7 @@
   {
     "type": "luau",
     "ctx": "Client",
-    "code": "local gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"),\"FIELD_SINGLE_GUI_MISSING\")\nlocal c=assert(gui:FindFirstChild(\"FieldAllyStatus1\"),\"FIELD_SINGLE_CARD_MISSING\")\nassert(not gui:FindFirstChild(\"FieldAllyStatus2\"),\"FIELD_SINGLE_EXTRA_CARD\")\nassert(c:GetAttribute(\"CompanionId\")==\"t_gunner\" and c:GetAttribute(\"SupportEnabled\")==true,\"FIELD_SINGLE_CARD_INVALID\")\nassert(not gui:FindFirstChild(\"FieldAllyCall1\",true) and not gui:FindFirstChild(\"FieldAllyCall2\",true),\"FIELD_PASSIVE_EXTRA_BUTTON\")\nlocal u=assert(gui:FindFirstChild(\"FieldUltimate\"),\"FIELD_ULTIMATE_MISSING\")\nassert(u:IsA(\"GuiButton\") and u.Visible,\"FIELD_ULTIMATE_BUTTON_INVALID\")\nreturn \"FIELD_SINGLE_PARTY_PASS cards=1\""
+    "code": "local gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"),\"FIELD_SINGLE_GUI_MISSING\")\nlocal c=assert(gui:FindFirstChild(\"FieldAllyStatus1\"),\"FIELD_SINGLE_CARD_MISSING\")\nassert(not gui:FindFirstChild(\"FieldAllyStatus2\"),\"FIELD_SINGLE_EXTRA_CARD\")\nassert(c:GetAttribute(\"CompanionId\")==\"t_gunner\" and c:GetAttribute(\"SupportEnabled\")==true,\"FIELD_SINGLE_CARD_INVALID\")\nassert(not gui:FindFirstChild(\"FieldAllyCall1\",true) and not gui:FindFirstChild(\"FieldAllyCall2\",true),\"FIELD_PASSIVE_EXTRA_BUTTON\")\nlocal u=assert(gui:FindFirstChild(\"FieldAttack\"),\"FIELD_ATTACK_MISSING\")\nassert(u:IsA(\"GuiButton\") and u.Visible and u:GetAttribute(\"UltimateButtonIntegrated\")==true,\"FIELD_ULTIMATE_BUTTON_INVALID\")\nreturn \"FIELD_SINGLE_PARTY_PASS cards=1\""
   },
   {
     "type": "luau",
