@@ -121,7 +121,12 @@ test('지상 동료 0명·1명·2명 실기 검사 자동 선택 및 인원별 �
 
 test('필살기 단일 버튼과 직업별 자동 지원·합동 필살기', () => {
   assert.doesNotMatch(field, /local call = btn\(status, "호출"/);
-  assert.equal((field.match(/ultimate\.Name = "FieldUltimate"/g)||[]).length,1);
+  assert.doesNotMatch(field, /ultimate\.Name = "FieldUltimate"/);
+  assert.match(field, /attackUltimate = function\(\)/);
+  assert.match(field, /UltimateButtonIntegrated/);
+  assert.match(field, /FieldUltimateChargeTag/);
+  assert.match(field, /attackBtn:SetAttribute\("UltimateReady", ultimateReady\)/);
+  assert.match(field, /if attackUltimate and attackUltimate\(\) then/);
   assert.match(field, /local limit = if \(pl\.masteryRank or 1\) >= 10 then 2 else 1/);
   assert.match(field, /if \(pl\.masteryRank or 1\) >= 9 then/);
   assert.match(field, /FieldSupportDialogue/);
