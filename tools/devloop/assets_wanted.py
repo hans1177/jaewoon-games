@@ -1068,9 +1068,72 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
     directory = os.path.join(root, "assets", "inbox-hold", "People")
     if os.path.islink(directory) or os.path.islink(os.path.dirname(directory)):
         return
-    targets = (("outfit_malabar_coat_female", "saree", r"\b(?:saree|sari|mundum neriyathum)\b"),
-               ("outfit_china_coat_female", "hanfu", r"\bhanfu\b|漢服|汉服"),
-               ("outfit_korea_coat_female", "hanbok", r"\bhanbok\b|한복"))
+    # 일본 기모노 보관 원본은 재수집하지 않는다. 문화권별 남녀 복식 후보를 구분한다.
+    targets = (
+        ("outfit_malabar_coat_female", "saree", r"\b(?:saree|sari|mundum neriyathum)\b"),
+        ("outfit_malabar_coat_male", "dhoti", r"\b(?:dhoti|mundu)\b"),
+        ("outfit_britain_coat_female", "stays dress", r"\b(?:stays|bodice)\b"),
+        ("outfit_britain_coat_male", "waistcoat", r"\b(?:waistcoat)\b"),
+        ("outfit_wafrica_coat_female", "gele", r"\b(?:gele)\b"),
+        ("outfit_wafrica_coat_male", "agbada", r"\b(?:agbada)\b"),
+        ("outfit_colonial_coat_female", "rebozo", r"\b(?:rebozo)\b"),
+        ("outfit_colonial_coat_male", "poncho", r"\b(?:poncho)\b"),
+        ("outfit_china_coat_female", "hanfu ruqun", r"\b(?:ruqun|襦裙)\b"),
+        ("outfit_china_coat_male", "changshan", r"\b(?:changshan|changpao|長衫|长衫)\b"),
+        ("outfit_france_coat_female", "robe a la francaise", r"\b(?:robe [aà] la fran[cç]aise)\b"),
+        ("outfit_france_coat_male", "justaucorps", r"\b(?:justaucorps)\b"),
+        ("outfit_swahili_coat_female", "kanga garment", r"\b(?:kanga garment|kanga dress|khanga)\b"),
+        ("outfit_swahili_coat_male", "kanzu", r"\b(?:kanzu)\b"),
+        ("outfit_pacific_coat_female", "tapa skirt", r"\b(?:tapa skirt)\b"),
+        ("outfit_pacific_coat_male", "tapa loincloth", r"\b(?:tapa loincloth)\b"),
+        ("outfit_korea_coat_female", "hanbok chima", r"\b(?:chima|치마)\b"),
+        ("outfit_korea_coat_male", "hanbok durumagi", r"\b(?:durumagi|두루마기)\b"),
+        ("outfit_iberia_coat_female", "mantilla", r"\b(?:mantilla)\b"),
+        ("outfit_iberia_coat_male", "spanish doublet", r"\b(?:spanish doublet)\b"),
+        ("outfit_desert_coat_female", "haik garment", r"\b(?:haik garment|haik veil)\b"),
+        ("outfit_desert_coat_male", "djellaba", r"\b(?:djellaba|jellaba)\b"),
+        ("outfit_creole_coat_female", "madras tignon", r"\b(?:tignon|madras dress)\b"),
+        ("outfit_creole_coat_male", "creole waistcoat", r"\b(?:creole waistcoat)\b"),
+        ("outfit_seasia_coat_female", "kebaya", r"\b(?:kebaya)\b"),
+        ("outfit_seasia_coat_male", "baju melayu", r"\b(?:baju melayu)\b"),
+        ("outfit_italy_coat_female", "italian renaissance dress", r"\b(?:italian renaissance dress)\b"),
+        ("outfit_italy_coat_male", "italian doublet", r"\b(?:italian doublet)\b"),
+        ("outfit_tropic_coat_female", "mauritian dress", r"\b(?:mauritian dress)\b"),
+        ("outfit_tropic_coat_male", "mauritian shirt", r"\b(?:mauritian shirt)\b"),
+        ("outfit_ottoman_coat_female", "ferace", r"\b(?:ferace|feradje)\b"),
+        ("outfit_ottoman_coat_male", "ottoman kaftan", r"\b(?:ottoman kaftan|ottoman caftan)\b"),
+        ("outfit_brick_coat_female", "dutch bonnet dress", r"\b(?:dutch dress|dutch bonnet)\b"),
+        ("outfit_brick_coat_male", "dutch doublet", r"\b(?:dutch doublet)\b"),
+        ("outfit_hanse_coat_female", "hanseatic dress", r"\b(?:hanseatic dress)\b"),
+        ("outfit_hanse_coat_male", "hanseatic tunic", r"\b(?:hanseatic tunic)\b"),
+        ("outfit_nordic_coat_female", "nordic apron dress", r"\b(?:nordic apron dress|norse apron dress)\b"),
+        ("outfit_nordic_coat_male", "nordic wool tunic", r"\b(?:nordic wool tunic|norse tunic)\b"),
+        ("outfit_stone_coat_female", "sarafan", r"\b(?:sarafan)\b"),
+        ("outfit_stone_coat_male", "russian kaftan", r"\b(?:russian kaftan|russian caftan)\b"),
+        ("outfit_med_coat_female", "mediterranean shawl dress", r"\b(?:mediterranean shawl dress)\b"),
+        ("outfit_med_coat_male", "mediterranean linen vest", r"\b(?:mediterranean linen vest)\b"),
+    )
+    # 기존 5분 수집 주기에서 매번 세 개 검색 슬롯만 순환한다.
+    import time
+    start = (int(time.time() // 300) * 3) % len(targets)
+    targets = (targets + targets)[start:start+3]
+    held_uids = set()
+    held_hashes = set()
+    if os.path.isdir(directory):
+        for filename in sorted(os.listdir(directory)):
+            if not re.fullmatch(r"objaverse-free-outfit_[a-z]+_coat_(?:male|female)\.glb\.license\.json", filename):
+                continue
+            held_proof = os.path.join(directory, filename)
+            held_model = held_proof.removesuffix(".license.json")
+            if any(os.path.islink(p) or not os.path.isfile(p) for p in (held_proof, held_model)):
+                continue
+            try:
+                previous = read_json(held_proof)
+                if previous.get("sourceAcquisition") == "OBJAVERSE_RESIDENT_HELD_ONLY":
+                    held_uids.add(previous.get("datasetUid"))
+                    held_hashes.add(previous.get("sourceSha256"))
+            except (OSError, ValueError, TypeError, AttributeError):
+                continue
     rows = report.setdefault("residentDatasetSources", {})
     class DatasetRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -1114,7 +1177,8 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
             for hit in result.get("results", [])[:10]:
                 uid = hit.get("uid", "")
                 author = (hit.get("user") or {}).get("username", "")
-                if (not re.fullmatch(r"[a-f0-9]{32}", uid) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", author)
+                if (not re.fullmatch(r"[a-f0-9]{32}", uid) or uid in held_uids
+                        or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", author)
                         or not isinstance(hit.get("name"), str) or not re.search(terms, hit["name"], re.I)):
                     continue
                 detail = json.loads(read_public(api+"models/"+uid, 2_000_000))
@@ -1138,7 +1202,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                 report["downloadAttempts"] += 1
                 data = read_public(base+member, 20_000_000)
                 digest = hashlib.sha256(data).hexdigest()
-                if digest in blocked_hashes or digest in seen or any(row.get("sourceSha256") == digest for row in registry.values()):
+                if digest in blocked_hashes or digest in seen or digest in held_hashes or any(row.get("sourceSha256") == digest for row in registry.values()):
                     raise ValueError("RESIDENT_DATASET_DUPLICATE_OR_BLOCKED")
                 geometry = inspect_held_animal_glb(data)
                 doc = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
@@ -1166,6 +1230,8 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                     os.unlink(source)
                     raise
                 seen.add(digest)
+                held_uids.add(uid)
+                held_hashes.add(digest)
                 report["newOriginals"].append(source)
                 rows[name] = "HELD_SOURCE_BYTES_VERIFIED"
                 print("MARE_RESIDENT_DATASET_ORIGINAL_HELD", name, digest)

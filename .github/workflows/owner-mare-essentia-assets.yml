@@ -1177,7 +1177,7 @@ jobs:
                       raise SystemExit('MARE_ANIMAL_RESTORED_PROOF_INVALID')
                   out.write(file+'\n')
               for file in acquired:
-                  dataset = re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/People/objaverse-free-(outfit_(?:malabar|china|korea)_coat_female)\.glb',file)
+                  dataset = re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/People/objaverse-free-(outfit_(?:malabar|britain|wafrica|colonial|china|france|swahili|pacific|korea|iberia|desert|creole|seasia|italy|tropic|ottoman|brick|hanse|nordic|stone|med)_coat_(?:male|female))\.glb',file)
                   if dataset:
                       path=pathlib.Path(file)
                       proof_path=pathlib.Path(file+'.license.json')

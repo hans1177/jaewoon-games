@@ -3308,7 +3308,10 @@ test('approved art recovery covers all existing image directories and preserves 
 test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 원본 식별자를 검사한다', () => {
   const code=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
-  for(const name of ['malabar','china','korea']) assert.ok(code.includes('outfit_'+name+'_coat_female'));
+  for(const name of ["malabar","britain","wafrica","colonial","china","france","swahili","pacific","korea","iberia","desert","creole","seasia","italy","tropic","ottoman","brick","hanse","nordic","stone","med"]) for(const gender of ['male','female']) assert.ok(code.includes('outfit_'+name+'_coat_'+gender));
+  assert.ok(code.includes('uid in held_uids'));
+  assert.ok(code.includes('digest in held_hashes'));
+  assert.ok(code.includes('(targets + targets)[start:start+3]'));
   assert.ok(code.includes('entry.get("license") != "cc0"'));
   assert.ok(code.includes('collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
   assert.ok(workflow.includes('MARE_RESIDENT_DATASET_PROOF_INVALID'));
