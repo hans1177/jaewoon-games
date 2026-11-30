@@ -52,7 +52,7 @@ test('등록 개별 초상은 기존 동료·주인공·담당자 경로에서 �
   assert.match(game, /if own then return own, Vector2.zero, Vector2.zero end/);
   assert.match(game, /local keeperKey = if role == "merchant" then "trade" else role/);
   assert.match(game, /local useAtlas = portraitOffset ~= nil and string.sub\(asset, 1, 5\) ~= "comp_"/);
-  assert.match(game, /\(image.size or Vector2.new\(256, 336\)\) \* scale/);
+  assert.match(game, /H\.portraitFor\(\{ key = "comp:" \.\. ally\.id \}, true\)/);
   assert.match(game, /if portraitSpec then \(portraitSpec.size or PORTRAIT_SIZE\) \* fk/);
   assert.match(game, /if nid and AssetIds\["Portraits\/hero_" \.\. nid\] then\s*table.insert\(out, "hero:" \.\. nid\)/);
   assert.match(game, /if exact then return nil end/);
@@ -69,7 +69,7 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
   assert.match(invoke, /member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
   assert.match(invoke, /member\.pulse\.Scale = 1\.08/);
   assert.match(invoke, /member\.visualUntil = now \+ 2\.8/);
-  assert.match(invoke, /showCombo\(member\.name \.\. dialogue, true, tint\)/);
+  assert.match(invoke, /showCombo\(member\.name \.\. " · " \.\. dialogue, true, tint\)/);
   assert.equal((invoke.match(/castEffect\(/g) || []).length, 1);
   assert.doesNotMatch(invoke, /screenFlash\(/);
   assert.match(field, /if now < member\.visualUntil then/);
