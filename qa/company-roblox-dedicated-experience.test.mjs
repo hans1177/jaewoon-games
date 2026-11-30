@@ -1304,6 +1304,7 @@ with tempfile.TemporaryDirectory() as root:
     (docs/'residents').mkdir()
     (docs/'residents'/'jobs.md').write_text('| Sailor ('+tick+'sailor'+tick+') | x |',encoding='utf-8')
     (docs/'residents'/'OUTFIT_SPEC.md').write_text('| korea | x |\n| desert(북아프리카) | x |\n',encoding='utf-8')
+    (ports/'CULTURE_SET.md').write_text(''.join('| '+tick+name+tick+' | x |'+chr(10) for name in ('house_1','house_2','house_3','bld_market_stalls','plaza_center','street_lamp','bld_well','bld_mill')),encoding='utf-8')
     (docs/'discoveries').mkdir()
     (docs/'discoveries'/'MISSING.md').write_text('- zoo_otter test',encoding='utf-8')
     seed=[]
@@ -1316,6 +1317,8 @@ with tempfile.TemporaryDirectory() as root:
     battle_status={}
     outstanding=scene_source_targets({'Town/a_house_1':{'assetId':'10','assetType':'Model','usePermissionGranted':True},
                                       'Town/b_house_1':{'assetId':'11','assetType':'Image','usePermissionGranted':True},
+                                      'Town/korea_house_1':{'assetId':'13','assetType':'Model','usePermissionGranted':True},
+                                      'Town/desert_house_1':{'assetId':'14','assetType':'Model','usePermissionGranted':False},
                                       'Naval/sea_test_far':{'assetId':'12','assetType':'Model','usePermissionGranted':True}},status,battle_status)
     assert status['portCount']==2 and status['planned']==4 and status['registeredModelRights']==1
     assert status['heldUnverified']==1 and status['missingOriginal']==2
@@ -1326,7 +1329,13 @@ with tempfile.TemporaryDirectory() as root:
     assert outstanding['outfit_korea_vest']=='People' and outstanding['outfit_desert_stole']=='People'
     assert outstanding['hair_korea_female_old']=='People' and outstanding['hair_desert_male_child']=='People'
     assert outstanding['sailor_work']=='Motion' and outstanding['otter_rig']=='Rig'
-    assert {k:v for k,v in outstanding.items() if v in ('Town','Naval','Terrain')}=={'a_lamp':'Town','b_house_1':'Town','b_plaza':'Town','field_one':'Terrain','sea_test_near':'Naval','sea_test_mid':'Naval'}
+    common=status['cultureCommon']
+    assert common['cultureCount']==2 and common['planned']==16 and common['registeredModelRights']==1
+    assert common['missingOriginal']==15 and common['heldUnverified']==0
+    assert 'korea_house_1' not in outstanding and outstanding['desert_house_1']=='Town'
+    assert outstanding['korea_bld_mill']=='Town' and outstanding['desert_plaza_center']=='Town'
+    assert common['nativeRuntimeVerified'] is False and common['visualQualityApproved'] is False
+    assert {k:v for k,v in outstanding.items() if v in ('Town','Naval','Terrain') and not k.startswith(('korea_','desert_'))}=={'a_lamp':'Town','b_house_1':'Town','b_plaza':'Town','field_one':'Terrain','sea_test_near':'Naval','sea_test_mid':'Naval'}
     assert battle_status['seaCount']==1 and battle_status['siteCount']==1 and battle_status['questBriefCount']==2
     assert battle_status['planned']==4 and battle_status['registeredModelRights']==1 and battle_status['missingOriginal']==3
     assert battle_status['seas'][0]['layers']['far']['state']=='REGISTERED_MODEL_RIGHTS'
