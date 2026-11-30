@@ -96,3 +96,19 @@ test('지상 동료 지원은 충전 완료 후에도 자동 발동과 실패 �
   assert.match(game, /if c\.joined and #allyNames < 2 then/);
   assert.match(game, /allies = allyNames/);
 });
+
+test('지상 동료 0명·1명·2명 실기 검사 자동 선택 및 인원별 기대값', () => {
+  const base = 'roblox-games/mare-essentia/tools/devloop/studio-scripts/';
+  const load = name => JSON.parse(fs.readFileSync(base + name + '.json', 'utf8'));
+  const rule = load('_map').rules.find(r => r.match.includes('**/FieldScene.luau'));
+  for (const name of ['mare-mob-check','mare-field','mare-fieldcombat']) assert.ok(rule.scripts.includes(name + '.json'));
+  const solo = JSON.stringify(load('mare-mob-check'));
+  const one = JSON.stringify(load('mare-field'));
+  const two = JSON.stringify(load('mare-fieldcombat'));
+  assert.ok(solo.includes('allies={}') && solo.includes('FIELD_SOLO_PARTY_PASS'));
+  assert.ok(one.includes("allies={{id='t_gunner',name='포수 아나',role='포수'}}") && one.includes('FIELD_SINGLE_PARTY_PASS'));
+  for (const script of [one,two]) for (const marker of ['FIELD_SUPPORT_AUTOMATIC_PASS','FIELD_SUPPORT_REAL_CLICK_PASS']) assert.ok(script.includes(marker));
+  assert.ok(two.includes('FIELD_PARTY_CARD_COUNT'));
+  assert.match(field, /if count >= 2 then break end/);
+  assert.match(field, /for _, member in party do/);
+});
