@@ -1031,6 +1031,12 @@ test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승
  assert.ok(surface.includes('REFIT_EXTERNAL_MATERIAL_MAP_DRIFT'));
  assert.ok(producer.includes('refined=bool(self.refit)'));
  assert.ok(producer.includes('tension=27*a*b*c'));
+ assert.ok(producer.includes("if self.refit and self.form not in ('reed','turtle'):"));
+ assert.ok(producer.includes('lanes=3 if self.mobile else 5'));
+ assert.ok(producer.includes('if self.refit and not self.mobile:'));
+ assert.ok(producer.includes('math.sin(8*math.pi*u+2.4*t)'));
+ assert.ok(producer.includes('math.sin(5*math.pi*t)**2'));
+ assert.ok(producer.includes('lantern cages, reed bindings'));
 });
 
 test('공통 메뉴는 분류별 마지막 탭과 동일 항구의 스크롤 위치를 복원한다', () => {
