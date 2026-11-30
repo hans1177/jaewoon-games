@@ -788,35 +788,22 @@ test('항해 정렬 버튼과 잠긴 항로 하단, 백과 부록은 화면 폭�
 });
 
 
-test('교역 잠금 표시와 화물 흥정 조작부는 작은 화면에서 겹치지 않는다', () => {
-  assert.ok(game.includes('badge.Size = UDim2.new(1, -16, 0, 30)'));
-  assert.ok(game.includes('badge.Position = UDim2.fromOffset(8, 124)'));
-  assert.ok(game.includes('row.Size = UDim2.new(1, -8, 0, 160)'));
-  assert.ok(game.includes('local pieceColumns = math.clamp(math.floor((boxWidth - 30) / 64), 1, 5)'));
-  assert.ok(game.includes('scroll.CanvasSize = UDim2.fromOffset(0, cargoHeight)'));
-  assert.ok(game.includes('tag.TextSize = if priority then 16 else 12'));
-  assert.ok(game.includes('tag.TextStrokeTransparency = 0.25'));
+test('교역 잠금 표시와 상품 포획 조작부는 작은 화면에서 겹치지 않는다', () => {
+  for(const token of ['badge.Size = UDim2.new(1, -16, 0, 30)','badge.Position = UDim2.fromOffset(8, 124)','row.Size = UDim2.new(1, -8, 0, 160)','tag.TextSize = if priority then 16 else 12','tag.TextStrokeTransparency = 0.25']) assert.ok(game.includes(token),token);
+  const section=game.split('if pend.game == "capture"')[1].split('-- [교역 리듬]')[0];
+  for(const token of ['CaptureArena','CaptureHold','UDim2.new(1, 0, 1, -100)','UDim2.new(1, 0, 0, 44)','UDim2.new(0, 0, 1, -70)']) assert.ok(section.includes(token),token);
   assert.ok(76+44<=124 && 124+30<=160);
-  for(const w of [240,280,320,360,400,460]) {
-    const cols=Math.max(1,Math.min(5,Math.floor((w-30)/64))), rows=Math.ceil(5/cols);
-    const y=190+rows*68+4;
-    assert.ok((w-30)/cols-4>=44 && 48+2*46+44<=190);
-    assert.ok(190+(rows-1)*68+64<=y && y+44<=Math.max(336,y+100));
+  for(const h of [240,280,336,392,460]) {
+    const stage=Math.min(460,h-24)-68;
+    assert.ok(stage-100>0 && 28+stage-100<=stage-70 && stage-70+44<=stage-22);
   }
 });
 
 
-test('흥정 기억과 산지 퀴즈는 안내와 조작 영역을 분리한다', () => {
-  assert.ok(game.includes('local memoryColumns = math.clamp(math.floor((boxWidth - 30) / 76), 1, 5)'));
-  assert.ok(game.includes('local quizColumns = if boxWidth < 360 then 1 else 2'));
-  assert.ok(game.includes('local cargoHeight = math.max(stageHeight, controlsY + 100)'));
-  for(const w of [240,280,320,360,400,460]) for(const h of [240,336,392]) {
-    const cols=Math.max(1,Math.min(5,Math.floor((w-30)/76))), rows=Math.ceil(5/cols);
-    const mh=Math.max(h,104+rows*94+54);
-    assert.ok((w-30)/cols-4>=44 && 104+(rows-1)*94+90<=mh-48);
-    const qc=w<360?1:2, qr=Math.ceil(4/qc), qh=Math.max(h,104+qr*60+54);
-    assert.ok(104+(qr-1)*60+54<=qh-48);
-  }
+test('리듬게임은 세 레인 터치와 판정 표시를 유지한다', () => {
+  const section=game.split('-- [교역 리듬] 기존 상품 원화')[1];
+  for(const token of ['RhythmBoard','RhythmPad','for lane = 1, 3 do','InputBegan','InputEnded','상품이 선에 닿으면 눌러!','UDim2.new(1, 0, 1, -94)']) assert.ok(section.includes(token),token);
+  for(const w of [240,280,320,360,400,460]) assert.ok((Math.min(460,w-24)-24)/3-8>=44);
 });
 
 
@@ -837,13 +824,12 @@ test('의뢰 바로가기와 첫 경험 안내는 실제 본문 폭과 글자 �
 });
 
 
-test('저울 흥정 추 선택과 확인 및 안내 영역을 분리한다', () => {
-  assert.ok(game.includes('local weightColumns = math.clamp(math.floor((boxWidth - 30) / 68), 1, 5)'));
-  assert.ok(game.includes('local balanceHeight = math.max(stageHeight, balanceConfirmY + 108)'));
-  assert.ok(game.includes('beam.Position = UDim2.new(0.5, 0, 0, 120)'));
-  for(const w of [240,280,320,360,400,460]) for(const h of [240,336,392]) {
-    const c=Math.max(1,Math.min(5,Math.floor((w-30)/68))), rows=Math.ceil(5/c), y=194+rows*60+8;
-    assert.ok((w-30)/c-5>=44 && 194+(rows-1)*60+54<=y && y+52<=Math.max(h,y+108)-48);
+test('무한계단의 전진·방향 전환·시간 게이지를 분리한다', () => {
+  const section=game.split('if pend.game == "stairs"')[1].split('if pend.game == "capture"')[0];
+  for(const token of ['StairArena','StairEnergy','StairTurn','StairStep','UDim2.new(1, 0, 1, -111)','UDim2.new(0.5, -4, 0, 44)']) assert.ok(section.includes(token),token);
+  for(const h of [240,280,336,392,460]) for(const w of [240,280,320,360,460]) {
+    const stage=Math.min(460,h-24)-68, width=Math.min(460,w-24)-24;
+    assert.ok(stage-111>0 && 28+stage-111<=stage-80 && stage-80+7<=stage-68 && stage-68+44<=stage-21 && width/2-4>=44);
   }
 });
 

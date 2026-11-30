@@ -14944,7 +14944,7 @@ do
 	end
 end
 
--- [흥정 미니게임 · 오너 확정 5종] 동전·산지·양팔저울·화물·기억. 서버 판정.
+-- [흥정 미니게임 · 오너 확정 3종] 리듬·상품 포획·무한계단. 서버 판정.
 do
 	local TS = game:GetService("TweenService")
 	local function art(key) local id = AssetIds["CardArt/" .. key]; return if id then "rbxassetid://" .. tostring(id) else nil end
@@ -15013,7 +15013,7 @@ do
 		stage.Size = UDim2.new(1, -6, 0, stageHeight)
 		stage.BackgroundTransparency = 1
 		stage.Parent = scroll
-		local finished, selecting = false, false
+		local finished = false
 		local function finish(payload)
 			if finished or not g.Parent then return end
 			finished = true
@@ -15055,421 +15055,605 @@ do
 			task.delay(2.4, function() if g.Parent then g:Destroy() end end)
 		end
 
-		local hint = mkLabel(stage, "", 14, INK, false)
-		hint.Position = UDim2.new(0, 0, 1, -48)
-		hint.Size = UDim2.new(1, 0, 0, 44)
-		hint.AutomaticSize = Enum.AutomaticSize.None
-		hint.TextWrapped = true
+		-- [교역 미니게임] 기존 흥정 창과 최종 정산을 공유한다.
+		stageHeight = math.max(1, boxHeight - 68)
+		stage.Size = UDim2.new(1, 0, 0, stageHeight)
+		scroll.CanvasSize = UDim2.fromOffset(0, stageHeight)
+		scroll.ScrollingEnabled = false
+		scroll.ScrollBarThickness = 0
 
-		if pend.duration then
-			local clock = mkLabel(stage, "", 15, INK, true)
-			clock.Size = UDim2.new(1, 0, 0, 22)
-			clock.AutomaticSize = Enum.AutomaticSize.None
-			clock.TextXAlignment = Enum.TextXAlignment.Right
-			task.spawn(function()
-				while g.Parent and not finished do
-					local left = math.max(0, math.ceil(pend.started + pend.duration - workspace:GetServerTimeNow()))
-					clock.Text = tostring(left) .. "초"
-					if left <= 0 then finish({}); return end
-					task.wait(0.2)
+		if pend.game == "stairs" and type(pend.route) == "table" then
+			local mathTrade = require(Shared:WaitForChild("TradeMath"))
+			local snap = mathTrade.stairNew()
+			local stats = mkLabel(stage, "무한계단 · 준비", 17, INK, true)
+			stats.Size = UDim2.new(1, 0, 0, 25)
+			stats.AutomaticSize = Enum.AutomaticSize.None
+			stats.TextXAlignment = Enum.TextXAlignment.Center
+			local arena = Instance.new("ViewportFrame")
+			arena.Name = "StairArena"
+			arena.Position = UDim2.fromOffset(0, 28)
+			arena.Size = UDim2.new(1, 0, 1, -111)
+			arena.BackgroundColor3 = Color3.fromRGB(40, 33, 26)
+			arena.Ambient = Color3.fromRGB(170, 160, 145)
+			arena.LightColor = Color3.fromRGB(255, 238, 210)
+			arena.LightDirection = Vector3.new(-0.8, -1.6, -0.55).Unit
+			arena.Parent = stage
+			corner(arena, 8)
+			local world = Instance.new("WorldModel")
+			world.Parent = arena
+			local cam = Instance.new("Camera")
+			cam.FieldOfView = 43
+			cam.CFrame = CFrame.lookAt(Vector3.new(0, 4.4, 10.6), Vector3.new(0, 2.1, 0))
+			cam.Parent = arena
+			arena.CurrentCamera = cam
+			local energy = Instance.new("Frame")
+			energy.Name = "StairEnergy"
+			energy.Position = UDim2.new(0, 4, 1, -80)
+			energy.Size = UDim2.new(1, -8, 0, 7)
+			energy.BackgroundColor3 = Color3.fromRGB(94, 78, 62)
+			energy.BorderSizePixel = 0
+			energy.Parent = stage
+			local fill = Instance.new("Frame")
+			fill.Size = UDim2.fromScale(0.64, 1)
+			fill.BackgroundColor3 = Color3.fromRGB(218, 171, 77)
+			fill.BorderSizePixel = 0
+			fill.Parent = energy
+			local hint = mkLabel(stage, "40계단 4% · 65계단 8% · 90계단 12%", 13, INK, true)
+			hint.Position = UDim2.new(0, 0, 1, -21)
+			hint.Size = UDim2.new(1, 0, 0, 21)
+			hint.AutomaticSize = Enum.AutomaticSize.None
+			hint.TextXAlignment = Enum.TextXAlignment.Center
+			-- 등록 목재 계단과 현재 캐릭터만 복제한다. 파츠 대체 금지.
+			local library = ReplicatedStorage:FindFirstChild("MareAssets")
+			local town = library and library:FindFirstChild("Town")
+			local template = town and town:FindFirstChild("kenney_stairs_wood_01")
+			local character = player.Character
+			local stairs, avatar, avatarBase, stairBase = {}, nil, nil, nil
+			local cargo, cargoBase, rig, leftHand, rightHand
+			local motion = require(Shared:WaitForChild("FieldMotion"))
+			local routeX = {0}
+			for i, dir in pend.route do routeX[i + 1] = routeX[i] + dir * 0.85 end
+			local avatarHeight, stairHeight = 0, 0
+			local function normalize(model, target, heightOnly)
+				for _, obj in model:GetDescendants() do
+					if obj:IsA("LuaSourceContainer") or obj:IsA("BillboardGui") or obj:IsA("SurfaceGui") or obj:IsA("Sound") or obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") then obj:Destroy()
+					elseif obj:IsA("BasePart") then obj.Anchored = true; obj.CanCollide = false; obj.LocalTransparencyModifier = 0 end
 				end
-			end)
-		end
-		if pend.game == "balance" then
-			hint.Text = "추를 누르면 올리거나 뺄 수 있어. 양쪽 무게를 맞춰!"
-			local weightColumns = math.clamp(math.floor((boxWidth - 30) / 68), 1, 5)
-			local weightRows = math.ceil(#pend.weights / weightColumns)
-			local balanceConfirmY = 194 + weightRows * 60 + 8
-			local balanceHeight = math.max(stageHeight, balanceConfirmY + 108)
-			stage.Size = UDim2.new(1, -6, 0, balanceHeight)
-			scroll.CanvasSize = UDim2.fromOffset(0, balanceHeight)
-			local chosen = {}
-			local info = mkLabel(stage, "", 20, INK, true)
-			info.Position = UDim2.fromOffset(0, 27)
-			info.Size = UDim2.new(1, 0, 0, 32)
-			info.AutomaticSize = Enum.AutomaticSize.None
-			info.TextXAlignment = Enum.TextXAlignment.Center
-			local beam = Instance.new("ImageLabel")
-			beam.Name = "BalanceBeam"
-			beam.AnchorPoint = Vector2.new(0.5, 0.5)
-			beam.Position = UDim2.new(0.5, 0, 0, 120)
-			beam.Size = UDim2.new(0.9, 0, 0, 74)
-			beam.Image = art("ui_haggle_balance") or ""
-			beam.BackgroundTransparency = 1
-			beam.ScaleType = Enum.ScaleType.Fit
-			beam.Parent = stage
-			-- 기존 승인 교역 청동 원화와 상품 원화를 사용. 신규 저울 원화가 없어도 제작 대기하지 않는다.
-			if beam.Image == "" and H.hasIconArt("tradeg") then
-				local scaleArt = modelIcon(beam, "FacilityArt", "tradeg", nil, 74, "저울")
-				scaleArt.Name = "ExistingTradeScaleArt"
-				scaleArt.AnchorPoint = Vector2.new(0.5, 0.5)
-				scaleArt.Position = UDim2.fromScale(0.5, 0.5)
+				local cf, size = model:GetBoundingBox()
+				local span = if heightOnly then size.Y else math.max(size.X, size.Z)
+				if span <= 0 then return nil, 0 end
+				model:ScaleTo(model:GetScale() * target / span)
+				cf, size = model:GetBoundingBox()
+				local base = CFrame.new(-cf.Position) * model:GetPivot()
+				model.Parent = world
+				return base, size.Y
 			end
-			local leftArt = Instance.new("ImageLabel")
-			leftArt.Name = "BalanceProductArt"
-			leftArt.AnchorPoint = Vector2.new(0.5, 0.5)
-			leftArt.Position = UDim2.fromScale(0.13, 0.5)
-			leftArt.Size = UDim2.fromOffset(52, 52)
-			leftArt.BackgroundTransparency = 1
-			leftArt.ScaleType = Enum.ScaleType.Fit
-			local productId = AssetIds["Goods/" .. goodId]
-			leftArt.Image = if productId then "rbxassetid://" .. tostring(productId) else ""
-			leftArt.Parent = beam
-			local rightWeight = mkLabel(beam, "0", 24, INK, true)
-			rightWeight.Name = "BalanceSelectedWeight"
-			rightWeight.AnchorPoint = Vector2.new(0.5, 0.5)
-			rightWeight.Position = UDim2.fromScale(0.87, 0.5)
-			rightWeight.Size = UDim2.fromOffset(54, 48)
-			rightWeight.AutomaticSize = Enum.AutomaticSize.None
-			rightWeight.TextXAlignment = Enum.TextXAlignment.Center
-			rightWeight.BackgroundColor3 = PAPER
-			rightWeight.BackgroundTransparency = 0.1
-			corner(rightWeight, 6)
-			local weights = {}
-			local go
-			local function refresh()
-				local total = 0
-				for i, weight in pend.weights do
-					if chosen[i] then total += weight end
-					if weights[i] then weights[i].Text = tostring(weight) .. (if chosen[i] then " ✓" else "") end
-				end
-				info.Text = string.format("상품 %d  /  추 %d", pend.target, total)
-				rightWeight.Text = tostring(total)
-				rightWeight.TextColor3 = if total == pend.target then Color3.fromRGB(43, 108, 55) else INK
-				local tilt = math.clamp((total - pend.target) * 3, -20, 20)
-				if reduced then beam.Rotation = tilt else TS:Create(beam, TweenInfo.new(0.18), { Rotation = tilt }):Play() end
-				if go then go.Text = if total == pend.target then "균형 확인" else "균형 맞추기" end
-			end
-			for i, weight in pend.weights do
-				local b = mkButton(stage, tostring(weight), COLORS.gold, UDim2.new(1 / weightColumns, -5, 0, 54), function()
-					if finished then return end
-					chosen[i] = not chosen[i]; refresh()
-				end, true)
-				b.Position = UDim2.new(((i - 1) % weightColumns) / weightColumns, 2, 0, 194 + math.floor((i - 1) / weightColumns) * 60)
-				b.TextSize = 20
-				weights[i] = b
-			end
-			go = mkButton(stage, "균형 확인", COLORS.green, UDim2.new(1, -12, 0, 52), function()
-				local picks = {}
-				for i = 1, #pend.weights do if chosen[i] then table.insert(picks, i) end end
-				finish({ weights = picks })
-			end, true)
-			go.Position = UDim2.fromOffset(6, balanceConfirmY)
-			refresh()
-		elseif pend.game == "cargo" then
-			hint.Text = "화물을 끌어 놓거나 선택 후 칸 터치. 회전·빼기로 빈칸 없이 채워!"
-			local pieces = pend.pieces or {}
-			local pieceColumns = math.clamp(math.floor((boxWidth - 30) / 64), 1, 5)
-			local pieceRows = math.ceil(#pieces / pieceColumns)
-			local controlsY = 190 + pieceRows * 68 + 4
-			local cargoHeight = math.max(stageHeight, controlsY + 100)
-			stage.Size = UDim2.new(1, -6, 0, cargoHeight)
-			scroll.CanvasSize = UDim2.fromOffset(0, cargoHeight)
-			local chosen, placed, rotated = 1, {}, {}
-			local cells, buttons, placedArt = {}, {}, {}
-			local UIS = game:GetService("UserInputService")
-			local drag
-			local cargoArt = { {"Naval", "crate", "상자"}, {"Cargo", "barrel", "술통"}, {"Cargo", "bag", "자루"}, {"Naval", "crate", "상자"}, {"Cargo", "bag", "자루"} }
-			local colors = { Color3.fromRGB(166, 112, 60), Color3.fromRGB(94, 124, 82), Color3.fromRGB(100, 126, 156), Color3.fromRGB(160, 97, 81), Color3.fromRGB(151, 119, 157) }
-			local info = mkLabel(stage, "", 15, INK, true)
-			info.Position = UDim2.fromOffset(0, 25)
-			info.Size = UDim2.new(1, 0, 0, 23)
-			info.AutomaticSize = Enum.AutomaticSize.None
-			local function dims(i, rot)
-				local p = pieces[i]
-				return if rot then p.h else p.w, if rot then p.w else p.h
-			end
-			local function refresh()
-				local occupied, count = {}, 0
-				for i, pos in placed do
-					local w, ht = dims(i, pos.rot)
-					count += 1
-					for y = pos.y, pos.y + ht - 1 do for x = pos.x, pos.x + w - 1 do occupied[(y - 1) * 4 + x] = i end end
-				end
-				for i, b in cells do
-					local id = occupied[i]
-					b.Text = if id then tostring(id) else ""
-					b.BackgroundColor3 = if id then colors[id] else PAPER
-				end
-				for i, icon in placedArt do
-					local pos = placed[i]
-					icon.Visible = pos ~= nil
-					if pos then
-						local w, ht = dims(i, pos.rot)
-						icon.Position = UDim2.new((pos.x - 1 + w / 2) / 4, 0, 0, 47 + (pos.y - 1) * 46 + ht * 23)
+			if template and template:IsA("Model") and template:FindFirstChildWhichIsA("BasePart", true) and character then
+				local old = character.Archivable
+				character.Archivable = true
+				local ok, copy = pcall(function() return character:Clone() end)
+				character.Archivable = old
+				if ok and copy then
+					avatar = copy
+					avatarBase, avatarHeight = normalize(avatar, 1.35, true)
+					local rootPart = avatar:FindFirstChild("HumanoidRootPart")
+					if avatarBase and rootPart and rootPart:IsA("BasePart") then
+						rig = motion.new(avatar, false)
+						if avatar:GetAttribute("FieldJointReady") then
+							for _, obj in avatar:GetDescendants() do
+								if obj:IsA("BasePart") then obj.Anchored = obj == rootPart end
+							end
+						end
+						leftHand = avatar:FindFirstChild("LeftHand") or avatar:FindFirstChild("Left Arm")
+						rightHand = avatar:FindFirstChild("RightHand") or avatar:FindFirstChild("Right Arm")
 					end
 				end
-				for i, b in buttons do
-					local w, ht = dims(i, rotated[i] == true)
-					b.Text = string.format("%d번\n%d×%d%s", i, w, ht, if placed[i] then " ✓" else "")
-					b.BackgroundColor3 = if chosen == i then GOLD else colors[i]
+				for i = 1, 7 do
+					local model = template:Clone()
+					local base, height = normalize(model, 1.38, false)
+					if not base then model:Destroy(); break end
+					stairBase, stairHeight = base, height
+					stairs[i] = model
 				end
-				info.Text = string.format("적재 %d/%d · 선택 %d번", count, #pieces, chosen)
 			end
-			local function place(x, y)
-				if finished then return end
-				local rot = rotated[chosen] == true
-				local w, ht = dims(chosen, rot)
-				if x + w - 1 > 4 or y + ht - 1 > 3 then return end
-				for i, pos in placed do
-					if i ~= chosen then
-						local ow, oh = dims(i, pos.rot)
-						if x < pos.x + ow and x + w > pos.x and y < pos.y + oh and y + ht > pos.y then return end
+			local cargoGroup = library and library:FindFirstChild("Cargo")
+			local cargoTemplate = cargoGroup and cargoGroup:FindFirstChild(goodId)
+			if cargoTemplate and cargoTemplate:IsA("Model") and cargoTemplate:FindFirstChildWhichIsA("BasePart", true) then
+				cargo = cargoTemplate:Clone()
+				cargo.Name = "StairCargo"
+				cargoBase = normalize(cargo, 0.48, false)
+				if not cargoBase then cargo:Destroy(); cargo = nil end
+			end
+			local assetsReady = avatarBase ~= nil and stairBase ~= nil and #stairs == 7
+			local fromStep, moveAt, fallAt = 0, -math.huge, nil
+			local fromDir, turnAt = 1, -math.huge
+			local motionReady = rig ~= nil and avatar:GetAttribute("FieldJointReady") == true
+			local assetNotice = mkLabel(arena, "계단 또는 주인공 모델을 불러오지 못했어.", 15, Color3.fromRGB(255, 236, 196), true)
+			assetNotice.Size = UDim2.fromScale(1, 1)
+			assetNotice.AutomaticSize = Enum.AutomaticSize.None
+			assetNotice.TextWrapped = true
+			assetNotice.TextXAlignment = Enum.TextXAlignment.Center
+			assetNotice.Visible = not assetsReady
+			local function drawRoute()
+				if not assetsReady then return end
+				for i, model in stairs do
+					local index = snap.step + i
+					local dir = pend.route[index] or snap.dir
+					model:PivotTo(CFrame.new(routeX[index] or routeX[#routeX], (index - 1) * 0.72, 0) * CFrame.Angles(0, math.rad(-90 * dir), 0) * stairBase)
+				end
+			end
+			local function drawAvatar(dt)
+				if not assetsReady then return end
+				local now = os.clock()
+				local phase = math.clamp((now - moveAt) / 0.16, 0, 1)
+				local turning = math.clamp((now - turnAt) / 0.13, 0, 1)
+				if reduced then phase, turning = 1, 1 end
+				local eased = phase * phase * (3 - 2 * phase)
+				local px = (routeX[fromStep + 1] or 0) * (1 - eased) + (routeX[snap.step + 1] or 0) * eased
+				local py = (fromStep * (1 - eased) + snap.step * eased) * 0.72
+				local yaw = math.rad(-90 * (fromDir * (1 - turning) + snap.dir * turning))
+				local fall = if fallAt then math.clamp((now - fallAt) / 0.55, 0, 1) else 0
+				if reduced and fallAt then fall = 1 end
+				local stride = if reduced then 0 else math.sin(phase * math.pi) * (if snap.step % 2 == 0 then -1 else 1)
+				local body = CFrame.new(px + snap.dir * fall * 0.85, py + stairHeight * 0.5 + avatarHeight * 0.5 + math.abs(stride) * 0.13 - fall * fall * 2, 0)
+					* CFrame.Angles(0, yaw, 0) * CFrame.Angles(0, 0, -snap.dir * fall * 1.1)
+				avatar:PivotTo(body * avatarBase)
+				if motionReady then
+					if fallAt then
+						motion.actor(rig, "KNOCKDOWN", fall, math.min(dt, 0.05))
+					else
+						table.clear(rig.canon)
+						rig.canon.ThighL = CFrame.Angles(-stride * 0.65, 0, 0)
+						rig.canon.ThighR = CFrame.Angles(stride * 0.65, 0, 0)
+						rig.canon.ShinL = CFrame.Angles(math.max(0, stride) * 0.58, 0, 0)
+						rig.canon.ShinR = CFrame.Angles(math.max(0, -stride) * 0.58, 0, 0)
+						rig.canon.Spine = CFrame.Angles(-0.10 - math.abs(stride) * 0.12, 0, 0)
+						if cargoBase then
+							rig.canon.UpperArmL = CFrame.Angles(-0.65, 0, -0.18)
+							rig.canon.UpperArmR = CFrame.Angles(-0.65, 0, 0.18)
+							rig.canon.ForearmL = CFrame.Angles(-0.9, 0, 0)
+							rig.canon.ForearmR = CFrame.Angles(-0.9, 0, 0)
+						end
+						motion.step(rig, math.min(dt, 0.05), nil, 2)
 					end
 				end
-				placed[chosen] = { x = x, y = y, rot = rot }
-				refresh()
-			end
-			for y = 1, 3 do
-				for x = 1, 4 do
-					local b = mkButton(stage, "", COLORS.paper, UDim2.new(0.25, -4, 0, 44), function() place(x, y) end, true)
-					b.Position = UDim2.new((x - 1) / 4, 2, 0, 48 + (y - 1) * 46)
-					cells[(y - 1) * 4 + x] = b
-				end
-			end
-			for i in pieces do
-				local b = mkButton(stage, "", COLORS.paper, UDim2.new(1 / pieceColumns, -4, 0, 64), function() chosen = i; refresh() end, true)
-				b.Position = UDim2.new(((i - 1) % pieceColumns) / pieceColumns, 2, 0, 190 + math.floor((i - 1) / pieceColumns) * 68)
-				b.TextSize = 15
-				b.TextYAlignment = Enum.TextYAlignment.Bottom
-				local asset = cargoArt[i]
-				local icon = modelIcon(b, asset[1], asset[2], nil, 24, asset[3])
-				icon.Position = UDim2.new(0.5, -12, 0, 0)
-				icon.Active = false
-				-- 실제 적재된 화물도 같은 등록 모델을 한 개만 표시한다(칸마다 모델 복제하지 않음).
-				local display = modelIcon(stage, asset[1], asset[2], nil, 32, asset[3])
-				display.Name = "PlacedCargoArt_" .. i
-				display.AnchorPoint = Vector2.new(0.5, 0.5)
-				display.ZIndex = b.ZIndex + 1
-				display.Active = false
-				display.Visible = false
-				placedArt[i] = display
-				b.InputBegan:Connect(function(input)
-					if finished or drag or (input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1) then return end
-					chosen = i; refresh()
-					drag = { input = input, start = Vector2.new(input.Position.X, input.Position.Y), id = i }
-					scroll.ScrollingEnabled = false
-				end)
-				buttons[i] = b
-			end
-			local connMove = UIS.InputChanged:Connect(function(input)
-				if not drag or finished or not g.Parent then return end
-				if input ~= drag.input and not (drag.input.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement) then return end
-				local pos = Vector2.new(input.Position.X, input.Position.Y)
-				if not drag.ghost and (pos - drag.start).Magnitude >= 8 then
-					local ghost = mkLabel(dim, tostring(drag.id) .. "번 화물", 15, INK, true)
-					ghost.Size = UDim2.fromOffset(76, 38)
-					ghost.AnchorPoint = Vector2.new(0.5, 0.5)
-					ghost.AutomaticSize = Enum.AutomaticSize.None
-					ghost.BackgroundColor3 = colors[drag.id]
-					ghost.BackgroundTransparency = 0.15
-					ghost.ZIndex = 60
-					ghost.Active = false
-					ghost.Parent = g
-					drag.ghost = ghost
-				end
-				if drag.ghost then drag.ghost.Position = UDim2.fromOffset(pos.X, pos.Y) end
-			end)
-			local connEnd = UIS.InputEnded:Connect(function(input)
-				if not drag or input ~= drag.input then return end
-				local current = drag
-				drag = nil
-				scroll.ScrollingEnabled = true
-				if not current.ghost then return end
-				current.ghost:Destroy()
-				if finished then return end
-				chosen = current.id
-				local pos = Vector2.new(input.Position.X, input.Position.Y)
-				local sp, ss = scroll.AbsolutePosition, scroll.AbsoluteSize
-				if pos.X < sp.X or pos.X > sp.X + ss.X or pos.Y < sp.Y or pos.Y > sp.Y + ss.Y then return end
-				for index, cell in cells do
-					local cp, cs = cell.AbsolutePosition, cell.AbsoluteSize
-					if pos.X >= cp.X and pos.X <= cp.X + cs.X and pos.Y >= cp.Y and pos.Y <= cp.Y + cs.Y then
-						place((index - 1) % 4 + 1, math.floor((index - 1) / 4) + 1)
-						break
+				if cargoBase and cargo then
+					local at = body:PointToWorldSpace(Vector3.new(0, -0.06, -0.42))
+					if leftHand and rightHand and leftHand:IsA("BasePart") and rightHand:IsA("BasePart") and not fallAt then
+						at = (leftHand.Position + rightHand.Position) * 0.5 + body.LookVector * 0.08
+					elseif fallAt then
+						at += Vector3.new(snap.dir * fall * 0.32, -fall * 0.38, 0)
 					end
+					cargo:PivotTo(CFrame.new(at) * CFrame.Angles(fall * 1.2, yaw, fall * 0.65) * cargoBase)
 				end
-			end)
-			g.Destroying:Connect(function() connMove:Disconnect(); connEnd:Disconnect() end)
-			local rotate = mkButton(stage, "90도 회전", COLORS.gold, UDim2.new(0.33, -4, 0, 44), function()
-				rotated[chosen] = not rotated[chosen]; placed[chosen] = nil; refresh()
-			end, true)
-			rotate.Position = UDim2.new(0, 2, 0, controlsY)
-			local remove = mkButton(stage, "빼기", COLORS.grey, UDim2.new(0.33, -4, 0, 44), function() placed[chosen] = nil; refresh() end, true)
-			remove.Position = UDim2.new(0.33, 2, 0, controlsY)
-			local confirm = mkButton(stage, "적재 완료", COLORS.green, UDim2.new(0.34, -4, 0, 44), function()
-				local result = {}
-				for i = 1, #pieces do
-					if not placed[i] then return end
-					result[i] = placed[i]
-				end
-				finish({ placements = result })
-			end, true)
-			confirm.Position = UDim2.new(0.66, 2, 0, controlsY)
-			refresh()
-		elseif pend.game == "memory" then
-			local revealSec = pend.reveal or 3
-			hint.Text = tostring(revealSec) .. "초 동안 순서를 기억하고, 같은 순서로 상품을 눌러!"
-			local seq = pend.sequence or {}
-			local goods = pend.goods or {}
-			local memoryColumns = math.clamp(math.floor((boxWidth - 30) / 76), 1, 5)
-			local memoryRows = math.ceil(#goods / memoryColumns)
-			local memoryHeight = math.max(stageHeight, 104 + memoryRows * 94 + 54)
-			stage.Size = UDim2.new(1, -6, 0, memoryHeight)
-			scroll.CanvasSize = UDim2.fromOffset(0, memoryHeight)
-			local preview = Instance.new("Frame")
-			preview.Position = UDim2.fromOffset(0, 40)
-			preview.Size = UDim2.new(1, 0, 0, memoryRows * 94)
-			preview.BackgroundTransparency = 1
-			preview.Parent = stage
-			local function goodTile(parent, good, x, y, w, ht)
-				local imageId = AssetIds["Goods/" .. good.id]
-				if not imageId then return end
-				local img = Instance.new("ImageLabel")
-				img.Image = "rbxassetid://" .. tostring(imageId)
-				img.BackgroundTransparency = 1
-				img.ScaleType = Enum.ScaleType.Fit
-				img.Position = UDim2.new(x, 2, 0, y)
-				img.Size = UDim2.new(w, -4, 0, ht)
-				img.Parent = parent
+				local focus = Vector3.new(px, py + 1.9, 0)
+				cam.CFrame = CFrame.lookAt(focus + Vector3.new(0, 2.3, 10.6), focus)
 			end
-			for i, id in seq do
-				local good = goods[id]
-				local x = ((i - 1) % memoryColumns) / memoryColumns
-				local y = math.floor((i - 1) / memoryColumns) * 94
-				goodTile(preview, good, x, y, 1 / memoryColumns, 46)
-				local label = mkLabel(preview, tostring(i) .. ". " .. good.name, 15, INK, true)
-				label.Position = UDim2.new(x, 2, 0, y + 46)
-				label.Size = UDim2.new(1 / memoryColumns, -4, 0, 44)
-				label.AutomaticSize = Enum.AutomaticSize.None
-				label.TextWrapped = true
-				label.TextXAlignment = Enum.TextXAlignment.Center
-			end
-			local cover = mkLabel(stage, "상품이 가려졌어", 20, INK, true)
-			cover.Position = preview.Position
-			cover.Size = UDim2.new(1, 0, 0, 28)
-			cover.AutomaticSize = Enum.AutomaticSize.None
-			cover.TextXAlignment = Enum.TextXAlignment.Center
-			cover.BackgroundColor3 = PAPER
-			cover.BackgroundTransparency = 0
-			cover.Visible = false
-			local picks, used, buttons = {}, {}, {}
-			local progress = mkLabel(stage, "0 / 5", 16, INK, true)
-			progress.Position = UDim2.fromOffset(0, 70)
-			progress.Size = UDim2.new(1, 0, 0, 25)
-			progress.AutomaticSize = Enum.AutomaticSize.None
-			progress.Visible = false
-			for i, good in goods do
-				local b = mkButton(stage, good.name, COLORS.gold, UDim2.new(1 / memoryColumns, -4, 0, 90), function()
-					if finished or not cover.Visible or used[i] then return end
-					used[i] = true; table.insert(picks, i)
-					buttons[i].Text = tostring(#picks) .. ". " .. good.name
-					buttons[i].Interactable = false
-					progress.Text = tostring(#picks) .. " / 5"
-					if #picks == 5 then finish({ sequence = picks }) end
-				end, true)
-				b.Position = UDim2.new(((i - 1) % memoryColumns) / memoryColumns, 2, 0, 104 + math.floor((i - 1) / memoryColumns) * 94)
-				b.TextSize = 15
-				b.TextYAlignment = Enum.TextYAlignment.Bottom
-				b.Visible = false
-				goodTile(b, good, 0, 4, 1, 42)
-				buttons[i] = b
-			end
-			task.delay(revealSec, function()
-				if not g.Parent or finished then return end
-				preview.Visible = false; cover.Visible = true; progress.Visible = true
-				for _, b in buttons do b.Visible = true end
-			end)
-		elseif pend.game == "coin" then
-			-- 3) 진짜 동전 고르기: 맨 위 정품 견본과 같은 동전
-			hint.Text = "맨 위 '정품 견본'과 똑같은 동전을 골라. 테두리·색·문양을 잘 봐."
-			local function coin(parent, look, size)
-				local c = Instance.new("ImageButton")
-				c.Size = UDim2.fromOffset(size, size)
-				c.BackgroundColor3 = if look == "color" then Color3.fromRGB(196, 170, 120) else Color3.fromRGB(214, 176, 72)
-				c.AutoButtonColor = true
-				c.Image = art("ui_haggle_coin_" .. look) or ""
-				c.Parent = parent
-				corner(c, 100)
-				if c.Image == "" then
-					local ring = Instance.new("UIStroke")
-					ring.Color = Color3.fromRGB(120, 90, 30)
-					ring.Thickness = if look == "edge" then 1 else 4
-					ring.Parent = c
-					local stamp = Instance.new("TextLabel")
-					stamp.Size = UDim2.fromScale(1, 1)
-					stamp.BackgroundTransparency = 1
-					stamp.Font = Enum.Font.Antique
-					stamp.TextScaled = true
-					stamp.Text = if look == "stamp" then "♛?" else "♛"
-					stamp.TextColor3 = Color3.fromRGB(110, 80, 20)
-					stamp.TextTransparency = if look == "stamp" then 0.55 else 0
-					stamp.Parent = c
-				end
-				return c
-			end
-			local sample = coin(stage, "real", 64)
-			sample.Position = UDim2.new(0.5, -32, 0, 4)
-			sample.Active = false
-			local cap = mkLabel(stage, "정품 견본", 16, INK, true)
-			cap.Position = UDim2.new(0, 0, 0, 70)
-			cap.Size = UDim2.new(1, 0, 0, 24)
-			cap.AutomaticSize = Enum.AutomaticSize.None
-			cap.TextXAlignment = Enum.TextXAlignment.Center
-			local row = Instance.new("Frame")
-			row.Position = UDim2.new(0, 0, 0, 110)
-			row.Size = UDim2.new(1, 0, 0, 96)
-			row.BackgroundTransparency = 1
-			row.Parent = stage
-			local lay = Instance.new("UIListLayout")
-			lay.FillDirection = Enum.FillDirection.Horizontal
-			lay.HorizontalAlignment = Enum.HorizontalAlignment.Center
-			lay.Padding = UDim.new(0, 14)
-			lay.Parent = row
-			local coinCount = math.max(1, #(pend.looks or {}))
-			local coinSize = math.max(44, math.min(80, math.floor((boxWidth - 30 - 14 * (coinCount - 1)) / coinCount)))
-			for i, look in pend.looks or {} do
-				-- 고정 슬롯 안의 동전만 세로축 회전: 옆 동전과 터치 위치는 움직이지 않는다.
-				local slot = Instance.new("Frame")
-				slot.Name = "CoinSlot"
-				slot.LayoutOrder = i
-				slot.Size = UDim2.fromOffset(coinSize, coinSize)
-				slot.BackgroundTransparency = 1
-				slot.Parent = row
-				local c = coin(slot, look, coinSize)
-				c.AnchorPoint = Vector2.new(0.5, 0.5)
-				c.Position = UDim2.fromScale(0.5, 0.5)
-				c.Activated:Connect(function()
-					if finished or selecting or not g.Parent then return end
-					selecting = true
-					if reduced then finish({ pick = i }); return end
-					-- 첫 선택만 뒤집고, 닫힌 창에는 지연 연출을 실행하지 않는다.
-					TS:Create(c, TweenInfo.new(0.12, Enum.EasingStyle.Sine, Enum.EasingDirection.In), { Size = UDim2.fromOffset(6, coinSize) }):Play()
-					task.delay(0.13, function()
-						if g.Parent and c.Parent then TS:Create(c, TweenInfo.new(0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(coinSize, coinSize) }):Play() end
+			drawRoute()
+			drawAvatar(0.05)
+			local inFlight, seq, lastSend = false, 0, -math.huge
+			local function send(action)
+				if finished or not g.Parent or not assetsReady or snap.done or inFlight or os.clock() - lastSend < 0.17 then return end
+				local t = workspace:GetServerTimeNow() - pend.started - pend.countdown
+				if t < 0 or t >= mathTrade.STAIR_DURATION then return end
+				inFlight, lastSend, seq = true, os.clock(), seq + 1
+				local currentSeq = seq
+				task.spawn(function()
+					local ok, response = pcall(function()
+						return remote:InvokeServer("HaggleStairInput", { goodId = goodId, action = action, seq = currentSeq })
 					end)
-					task.delay(0.35, function() finish({ pick = i }) end)
+					inFlight = false
+					if finished or not g.Parent then return end
+					if ok and response and response.stairs then
+						local oldStep, oldDir = snap.step, snap.dir
+						snap = response.stairs
+						if snap.step > oldStep then fromStep, moveAt = oldStep, os.clock() end
+						if snap.dir ~= oldDir then fromDir, turnAt = oldDir, os.clock() end
+						if snap.fallen and not fallAt then fallAt = os.clock() end
+						if snap.step ~= oldStep then drawRoute() end
+						if snap.fallen then Sfx.play("sfx_error", 0.4)
+						elseif snap.step > oldStep then Sfx.play("sfx_card_coin", 0.24) end
+					end
 				end)
 			end
-		elseif pend.game == "quiz" then
-			-- 산지 퀴즈: 정답이면 10% (백과 카드와 연결)
-			hint.Text = "맞히면 상인이 '물건 좀 아시네' 하며 깎아 줘. 백과에서 산지를 미리 봐 두면 쉬워."
-			local quizColumns = if boxWidth < 360 then 1 else 2
-			local quizRows = math.ceil(#(pend.options or {}) / quizColumns)
-			local quizHeight = math.max(stageHeight, 104 + quizRows * 60 + 54)
-			stage.Size = UDim2.new(1, -6, 0, quizHeight)
-			scroll.CanvasSize = UDim2.fromOffset(0, quizHeight)
-			local q = mkLabel(stage, tostring(pend.question or ""), 19, INK, true)
-			q.Position = UDim2.fromOffset(0, 24)
-			q.Size = UDim2.new(1, 0, 0, 76)
-			q.AutomaticSize = Enum.AutomaticSize.None
-			q.TextWrapped = true
-			for i, name in pend.options or {} do
-				local b = mkButton(stage, string.format("%d. %s", i, name), COLORS.blue, UDim2.new(1 / quizColumns, -6, 0, 54), function() finish({ pick = i }) end, true)
-				b.Position = UDim2.new(((i - 1) % quizColumns) / quizColumns, 3, 0, 104 + math.floor((i - 1) / quizColumns) * 60)
-				b.TextSize = 17
-			end
+			local turn = mkButton(stage, "방향 전환", COLORS.grey, UDim2.new(0.5, -4, 0, 44), function() send("turn") end, true)
+			turn.Name = "StairTurn"
+			turn.Position = UDim2.new(0, 0, 1, -68)
+			local step = mkButton(stage, "전진", COLORS.green, UDim2.new(0.5, -4, 0, 44), function() send("step") end, true)
+			step.Name = "StairStep"
+			step.Position = UDim2.new(0.5, 4, 1, -68)
+			local keyConn = game:GetService("UserInputService").InputBegan:Connect(function(input, processed)
+				if processed then return end
+				if input.KeyCode == Enum.KeyCode.F then send("turn")
+				elseif input.KeyCode == Enum.KeyCode.J then send("step") end
+			end)
+			local frameConn
+			frameConn = game:GetService("RunService").RenderStepped:Connect(function(dt)
+				if finished or not g.Parent then return end
+				drawAvatar(dt)
+				local t = workspace:GetServerTimeNow() - pend.started - pend.countdown
+				local energyLeft = if snap.done then snap.energy else math.max(0, snap.energy - math.max(0, t - snap.last))
+				fill.Size = UDim2.fromScale(math.clamp(energyLeft / 5, 0, 1), 1)
+				local face = if snap.dir == 1 then "오른쪽" else "왼쪽"
+				local nextDir = if pend.route[snap.step + 1] == 1 then "오른쪽" else "왼쪽"
+				stats.Text = if t < 0 then "준비  " .. math.max(1, math.ceil(-t)) else string.format("%d계단 · %d초 · %s", snap.step, math.max(0, math.ceil(mathTrade.STAIR_DURATION - t)), face)
+				hint.Text = if snap.fallen then "추락 · 도달 계단으로 정산" elseif t >= 0 then "다음 " .. nextDir .. " · 40/65/90계단 할인" else "40계단 4% · 65계단 8% · 90계단 12%"
+				if t >= 0 and (snap.done or energyLeft <= 0 or t >= mathTrade.STAIR_DURATION) and not inFlight and os.clock() - lastSend >= 0.18 and (not fallAt or reduced or os.clock() - fallAt >= 0.55) then
+					frameConn:Disconnect()
+					finish({})
+				end
+			end)
+			g.Destroying:Connect(function()
+				keyConn:Disconnect()
+				if frameConn then frameConn:Disconnect() end
+				if rig then motion.destroy(rig) end
+			end)
+			Sfx.play("sfx_card_deal", 0.35)
+			return
 		end
+
+		if pend.game == "capture" and type(pend.items) == "table" then
+			local mathTrade = require(Shared:WaitForChild("TradeMath"))
+			local serverState = mathTrade.captureNew()
+			local prediction = table.clone(serverState)
+			local pressed, sentHeld, inFlight = false, false, false
+			local lastSend, nextPoll = -math.huge, 0
+			local activeInput = nil
+			local stats = mkLabel(stage, "상품 포획 · 준비", 17, INK, true)
+			stats.Size = UDim2.new(1, 0, 0, 25)
+			stats.AutomaticSize = Enum.AutomaticSize.None
+			stats.TextXAlignment = Enum.TextXAlignment.Center
+			local arena = Instance.new("Frame")
+			arena.Name = "CaptureArena"
+			arena.Position = UDim2.fromOffset(0, 28)
+			arena.Size = UDim2.new(1, 0, 1, -100)
+			arena.BackgroundColor3 = Color3.fromRGB(40, 33, 26)
+			arena.BorderSizePixel = 0
+			arena.Parent = stage
+			corner(arena, 8)
+			local lane = Instance.new("Frame")
+			lane.Name = "CaptureTrack"
+			lane.Position = UDim2.new(0, 10, 0, 8)
+			lane.Size = UDim2.new(0.48, -14, 1, -16)
+			lane.BackgroundColor3 = Color3.fromRGB(77, 61, 44)
+			lane.BorderSizePixel = 0
+			lane.ClipsDescendants = true
+			lane.Parent = arena
+			corner(lane, 6)
+			local catchBar = Instance.new("Frame")
+			catchBar.Name = "CaptureZone"
+			catchBar.AnchorPoint = Vector2.new(0.5, 0.5)
+			catchBar.Position = UDim2.fromScale(0.5, 0.5)
+			catchBar.Size = UDim2.fromScale(0.94, 0.35)
+			catchBar.BackgroundColor3 = Color3.fromRGB(83, 183, 148)
+			catchBar.BackgroundTransparency = 0.38
+			catchBar.BorderSizePixel = 0
+			catchBar.Parent = lane
+			corner(catchBar, 6)
+			local border = Instance.new("UIStroke")
+			border.Color = Color3.fromRGB(173, 244, 201)
+			border.Thickness = 2
+			border.Parent = catchBar
+			local product = Instance.new("ImageLabel")
+			product.Name = "CaptureProduct"
+			product.AnchorPoint = Vector2.new(0.5, 0.5)
+			product.Position = UDim2.fromScale(0.5, 0.5)
+			product.Size = UDim2.fromOffset(42, 42)
+			product.BackgroundTransparency = 1
+			product.ScaleType = Enum.ScaleType.Fit
+			product.ZIndex = 4
+			product.Parent = lane
+			local fallback = mkLabel(product, "", 12, Color3.new(1, 1, 1), true)
+			fallback.Size = UDim2.fromScale(1, 1)
+			fallback.AutomaticSize = Enum.AutomaticSize.None
+			fallback.TextWrapped = true
+			fallback.TextXAlignment = Enum.TextXAlignment.Center
+			fallback.ZIndex = 5
+			local itemName = mkLabel(arena, "", 16, Color3.fromRGB(255, 236, 196), true)
+			itemName.Position = UDim2.new(0.49, 2, 0, 6)
+			itemName.Size = UDim2.new(0.51, -10, 0.26, 0)
+			itemName.AutomaticSize = Enum.AutomaticSize.None
+			itemName.TextWrapped = true
+			itemName.TextXAlignment = Enum.TextXAlignment.Center
+			local meter = Instance.new("Frame")
+			meter.Name = "CaptureProgress"
+			meter.Position = UDim2.new(0.51, 0, 0.34, 0)
+			meter.Size = UDim2.new(0.45, 0, 0, 16)
+			meter.BackgroundColor3 = Color3.fromRGB(94, 78, 62)
+			meter.BorderSizePixel = 0
+			meter.Parent = arena
+			corner(meter, 5)
+			local fill = Instance.new("Frame")
+			fill.Size = UDim2.fromScale(0, 1)
+			fill.BackgroundColor3 = Color3.fromRGB(218, 171, 77)
+			fill.BorderSizePixel = 0
+			fill.Parent = meter
+			corner(fill, 5)
+			local cue = mkLabel(arena, "포획 영역에 상품을 유지해", 14, Color3.fromRGB(242, 223, 187), true)
+			cue.Position = UDim2.new(0.49, 2, 0.48, 0)
+			cue.Size = UDim2.new(0.51, -10, 0.48, 0)
+			cue.AutomaticSize = Enum.AutomaticSize.None
+			cue.TextWrapped = true
+			cue.TextXAlignment = Enum.TextXAlignment.Center
+			local button = mkButton(stage, "누르고 있으면 상승", COLORS.green, UDim2.new(1, 0, 0, 44), function() end, true)
+			button.Name = "CaptureHold"
+			button.Position = UDim2.new(0, 0, 1, -70)
+			local tip = mkLabel(stage, "3개 4% · 5개 8% · 7개 모두 12%", 14, INK, true)
+			tip.Position = UDim2.new(0, 0, 1, -22)
+			tip.Size = UDim2.new(1, 0, 0, 22)
+			tip.AutomaticSize = Enum.AutomaticSize.None
+			tip.TextXAlignment = Enum.TextXAlignment.Center
+
+			local function requestInput()
+				inFlight = true
+				lastSend = os.clock()
+				local value = pressed
+				task.spawn(function()
+					local ok, response = pcall(function()
+						return remote:InvokeServer("HaggleCaptureInput", { goodId = goodId, held = value })
+					end)
+					inFlight = false
+					if finished or not g.Parent then return end
+					if ok and response and response.ok and response.capture then
+						local oldCaught, oldMissed = serverState.caught, serverState.missed
+						serverState = response.capture
+						prediction = table.clone(serverState)
+						prediction.held = pressed
+						sentHeld = value
+						if serverState.caught > oldCaught then
+							Sfx.play("sfx_card_coin", 0.55, 1.16)
+						elseif serverState.missed > oldMissed then
+							Sfx.play("sfx_error", 0.35)
+						end
+					end
+				end)
+			end
+			local function press(input)
+				if activeInput or finished then return end
+				activeInput, pressed = input, true
+				prediction.held = true
+			end
+			button.InputBegan:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then press(input) end
+			end)
+			local inputService = game:GetService("UserInputService")
+			local keyConn = inputService.InputBegan:Connect(function(input, processed)
+				if not processed and input.KeyCode == Enum.KeyCode.Space then press(input) end
+			end)
+			local releaseConn = inputService.InputEnded:Connect(function(input)
+				if input ~= activeInput then return end
+				activeInput, pressed = nil, false
+				prediction.held = false
+			end)
+			local focusConn = inputService.WindowFocusReleased:Connect(function()
+				activeInput, pressed = nil, false
+				prediction.held = false
+			end)
+			local displayedRound = 0
+			local frameConn
+			frameConn = game:GetService("RunService").RenderStepped:Connect(function()
+				if finished or not g.Parent then return end
+				local t = workspace:GetServerTimeNow() - pend.started
+				local localNow = os.clock()
+				if t < pend.duration and not inFlight and localNow - lastSend >= 0.12
+					and (pressed ~= sentHeld or localNow >= nextPoll) then
+					nextPoll = localNow + 0.28
+					requestInput()
+				end
+				if t < pend.countdown then
+					stats.Text = "준비  " .. math.max(1, math.ceil(pend.countdown - t))
+				else
+					stats.Text = string.format("%d초  ·  포획 %d/7  ·  놓침 %d", math.max(0, math.ceil(pend.duration - t)), serverState.caught, serverState.missed)
+				end
+				mathTrade.captureAdvance(prediction, pend.items, math.max(0, t - pend.countdown))
+				local round = prediction.round
+				local item = pend.items[round]
+				if displayedRound ~= round then
+					displayedRound = round
+					local imageId = AssetIds["Goods/" .. item.id]
+					product.Image = if imageId then "rbxassetid://" .. tostring(imageId) else ""
+					fallback.Text = if imageId then "" else item.name
+					itemName.Text = string.format("%d/7 · %s", round, item.name)
+				end
+				local within = math.max(0, prediction.tick - (round - 1) * mathTrade.CAPTURE_ROUND_TICKS) * mathTrade.CAPTURE_STEP
+				local y = mathTrade.captureTarget(item, round, within)
+				local inside = math.abs(y - prediction.pos) <= mathTrade.captureHalf(round)
+				catchBar.Position = UDim2.fromScale(0.5, 1 - prediction.pos)
+				catchBar.Size = UDim2.fromScale(0.94, mathTrade.captureHalf(round) * 2)
+				catchBar.BackgroundColor3 = if inside then Color3.fromRGB(92, 193, 144) else Color3.fromRGB(139, 114, 82)
+				product.Position = UDim2.fromScale(0.5, 1 - y)
+				product.ImageTransparency = if prediction.done then 0.65 else 0
+				fill.Size = UDim2.fromScale(prediction.progress, 1)
+				cue.Text = if t < pend.countdown then "준비해!" elseif prediction.done then "포획 성공!\n다음 상품 대기" elseif inside then "포획 중\n" .. math.floor(prediction.progress * 100) .. "%" else "상품을 따라가!"
+				button.Text = if pressed then "상승 중 · 떼면 하강" else "누르고 있으면 상승"
+				if t >= pend.duration + 0.35 and (not inFlight or t >= pend.duration + 1.5) then
+					frameConn:Disconnect()
+					finish({})
+				end
+			end)
+			g.Destroying:Connect(function()
+				keyConn:Disconnect(); releaseConn:Disconnect(); focusConn:Disconnect()
+				if frameConn then frameConn:Disconnect() end
+			end)
+			Sfx.play("sfx_card_deal", 0.35)
+			return
+		end
+
+		-- [교역 리듬] 기존 상품 원화·효과음 재사용. 화면은 서버 시계에 맞춰 표시한다.
+		if pend.game ~= "rhythm" or type(pend.notes) ~= "table" then g:Destroy(); return end
+		local stats = mkLabel(stage, "준비 · 3초", 17, INK, true)
+		stats.Size = UDim2.new(1, 0, 0, 25)
+		stats.AutomaticSize = Enum.AutomaticSize.None
+		stats.TextXAlignment = Enum.TextXAlignment.Center
+		local board = Instance.new("Frame")
+		board.Name = "RhythmBoard"
+		board.Position = UDim2.fromOffset(0, 28)
+		board.Size = UDim2.new(1, 0, 1, -94)
+		board.BackgroundColor3 = Color3.fromRGB(37, 31, 25)
+		board.BackgroundTransparency = 0.08
+		board.BorderSizePixel = 0
+		board.ClipsDescendants = true
+		board.Parent = stage
+		corner(board, 8)
+		local colors = { Color3.fromRGB(221, 155, 80), Color3.fromRGB(112, 185, 171), Color3.fromRGB(165, 151, 211) }
+		local lanes, buttons, status, held, activeInputs = {}, {}, {}, {}, {}
+		local visuals, judgments, seenBeat = {}, {}, {}
+		local combo, best, score, wrong, pendingRequests = 0, 0, 0, 0, 0
+		local noteCount = #pend.notes
+		local result = mkLabel(stage, "상품이 선에 닿으면 눌러!", 14, INK, true)
+		result.Position = UDim2.new(0, 0, 1, -20)
+		result.Size = UDim2.new(1, 0, 0, 20)
+		result.AutomaticSize = Enum.AutomaticSize.None
+		result.TextXAlignment = Enum.TextXAlignment.Center
+		local productId = AssetIds["Goods/" .. goodId]
+		local function submit(lane, phase)
+			pendingRequests += 1
+			task.spawn(function()
+				local ok, reply = pcall(function()
+					return remote:InvokeServer("HaggleRhythmInput", { goodId = goodId, lane = lane, phase = phase })
+				end)
+				pendingRequests -= 1
+				if finished or not g.Parent then return end
+				local hit = ok and reply and reply.ok and reply.rhythm
+				if not hit or hit.grade == "release" then return end
+				local index, grade = hit.index, hit.grade
+				if index then judgments[index] = grade end
+				if grade == "hold" then
+					result.Text = "끝까지 누르기"
+					return
+				end
+				if grade == "perfect" or grade == "good" then
+					combo += 1; best = math.max(best, combo)
+					score += if grade == "perfect" then 1 else 0.8
+					result.Text = if grade == "perfect" then "완벽!  " .. combo .. " 연속" else "성공!  " .. combo .. " 연속"
+					result.TextColor3 = if grade == "perfect" then Color3.fromRGB(128, 90, 18) else Color3.fromRGB(40, 104, 66)
+					Sfx.play(if grade == "perfect" then "sfx_card_coin" else "sfx_click", 0.45, if grade == "perfect" then 1.15 else 1)
+					if not reduced then
+						local btn = buttons[lane]
+						btn.BackgroundColor3 = colors[lane]:Lerp(Color3.new(1, 1, 1), 0.4)
+						TS:Create(btn, TweenInfo.new(0.15), { BackgroundColor3 = colors[lane] }):Play()
+					end
+				else
+					if not index then wrong += 1 end
+					combo = 0; result.Text = "실패 · 다시 박자를 맞춰!"
+					result.TextColor3 = Color3.fromRGB(155, 55, 45)
+					Sfx.play("sfx_error", 0.25)
+				end
+			end)
+		end
+		local function press(lane, input)
+			if finished or activeInputs[input] or held[lane] then return end
+			local t = workspace:GetServerTimeNow() - pend.started
+			if t < pend.countdown or t >= pend.duration then return end
+			local isHold = false
+			for i, note in pend.notes do
+				if note.lane == lane and note.hold > 0 and not judgments[i] and math.abs(t - note.at) <= 0.3 then isHold = true; break end
+			end
+			activeInputs[input] = { lane = lane, hold = isHold }
+			held[lane] = input
+			submit(lane, "down")
+		end
+		for lane = 1, 3 do
+			local rail = Instance.new("Frame")
+			rail.Name = "RhythmLane" .. lane
+			rail.Position = UDim2.new((lane - 1) / 3, 2, 0, 0)
+			rail.Size = UDim2.new(1 / 3, -4, 1, 0)
+			rail.BackgroundColor3 = colors[lane]
+			rail.BackgroundTransparency = 0.85
+			rail.BorderSizePixel = 0
+			rail.Parent = board
+			lanes[lane] = rail
+			local line = Instance.new("Frame")
+			line.Name = "HitLine"
+			line.Position = UDim2.new(0, 0, 0.83, 0)
+			line.Size = UDim2.new(1, 0, 0, 3)
+			line.BackgroundColor3 = colors[lane]
+			line.BorderSizePixel = 0
+			line.ZIndex = 5
+			line.Parent = rail
+			local btn = mkButton(stage, ({ "왼쪽", "가운데", "오른쪽" })[lane], colors[lane], UDim2.new(1 / 3, -4, 0, 44), function() end, true)
+			btn.Name = "RhythmPad" .. lane
+			btn.Position = UDim2.new((lane - 1) / 3, 2, 1, -64)
+			btn.TextSize = 15
+			buttons[lane] = btn
+			btn.InputBegan:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then press(lane, input) end
+			end)
+		end
+		local inputService = game:GetService("UserInputService")
+		local keys = { [Enum.KeyCode.D] = 1, [Enum.KeyCode.F] = 2, [Enum.KeyCode.J] = 3 }
+		local keyConn = inputService.InputBegan:Connect(function(input, processed)
+			if not processed and keys[input.KeyCode] then press(keys[input.KeyCode], input) end
+		end)
+		local releaseConn = inputService.InputEnded:Connect(function(input)
+			local data = activeInputs[input]
+			if not data then return end
+			activeInputs[input] = nil
+			held[data.lane] = nil
+			if data.hold and not finished then submit(data.lane, "up") end
+		end)
+		local frameConn
+		frameConn = game:GetService("RunService").RenderStepped:Connect(function()
+			if finished or not g.Parent then return end
+			local t = workspace:GetServerTimeNow() - pend.started
+			local left = math.max(0, math.ceil(pend.duration - t))
+			if t < pend.countdown then
+				stats.Text = "준비  " .. math.max(1, math.ceil(pend.countdown - t))
+			else
+				stats.Text = string.format("%d초  ·  %d 연속  ·  %d점", left, combo, math.floor(math.max(0, score - wrong) * 100))
+			end
+			local lead = 1.45
+			for i, note in pend.notes do
+				local delta = note.at - t
+				local grade = judgments[i]
+				local live = delta <= lead and delta >= -(note.hold + 0.35) and (not grade or grade == "hold")
+				if live then
+					local item = visuals[i]
+					if not item then
+						item = Instance.new("ImageLabel")
+						item.Name = "RhythmProduct"
+						item.AnchorPoint = Vector2.new(0.5, 0.5)
+						item.Size = UDim2.fromOffset(42, 42)
+						item.BackgroundColor3 = colors[note.lane]
+						item.BackgroundTransparency = 0.18
+						item.Image = if productId then "rbxassetid://" .. tostring(productId) else ""
+						item.ScaleType = Enum.ScaleType.Fit
+						item.BorderSizePixel = 0
+						item.ZIndex = 4
+						item.Parent = lanes[note.lane]
+						corner(item, 6)
+						local caption = mkLabel(item, if note.hold > 0 then "유지" elseif note.double then "연타" elseif not productId then tostring(goodName or "상품") else "", 12, Color3.new(1, 1, 1), true)
+						caption.Size = UDim2.new(1, 0, 0, 15)
+						caption.Position = UDim2.new(0, 0, 1, -15)
+						caption.AutomaticSize = Enum.AutomaticSize.None
+						caption.ZIndex = 6
+						visuals[i] = item
+					end
+					item.Position = UDim2.fromScale(0.5, if grade == "hold" then 0.83 else 0.83 - delta / lead * 0.83)
+				elseif visuals[i] then
+					visuals[i]:Destroy(); visuals[i] = nil
+				end
+				if not seenBeat[i] and t >= note.at and t <= note.at + 0.2 then
+					seenBeat[i] = true
+					Sfx.play(if t >= 33 then "sfx_bell" else "sfx_click", 0.24, if t >= 33 then 1.25 else 0.9)
+				end
+				if not grade and delta < -(note.hold + 0.48) then
+					judgments[i] = "miss"; combo = 0
+				end
+			end
+			if t >= 33 and t < 43 then
+				stats.TextColor3 = Color3.fromRGB(154, 71, 29)
+			end
+			if t >= pend.duration + 0.35 and (pendingRequests == 0 or t >= pend.duration + 1.5) then
+				frameConn:Disconnect()
+				finish({}) -- 점수·할인율은 서버가 기록한 입력만으로 판정
+			end
+		end)
+		g.Destroying:Connect(function()
+			keyConn:Disconnect(); releaseConn:Disconnect()
+			if frameConn then frameConn:Disconnect() end
+		end)
+
 		if not reduced then
 			local sc = Instance.new("UIScale")
 			sc.Scale = 0.85
