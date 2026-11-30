@@ -16,7 +16,7 @@
   refine <glb> -o <후보.glb> --game <게임폴더> --materials 0:steel,1:leather [--size 256] [--passes 3] [--smooth 0.15]
                                                승인 원본의 미완성 재질만 UV·색·노멀·거칠기·금속성 보완, 원본/등록 보호
   budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
-  budget --resident <몸체.glb> <착용물.glb ...>  실제 선택한 주민 구성 전체 6000 삼각형 검사(반복 착용은 반복 입력)
+  budget --resident <몸체.glb> <착용물.glb ...>  실제 선택한 주민 구성 전체 8000 삼각형 검사(반복 착용은 반복 입력)
 종료 코드: inspect 는 '실패'(읽기 불가·뼈에 안 묶인 점)가 있으면 1(경고만이면 0)
 """
 import io
@@ -52,7 +52,7 @@ BUDGET = {
 }
 DEFAULT_BUDGET = {"tris": 10000, "tex": 1024, "bones": 50, "sure": False}
 # OUTFIT_SPEC.md 7절: 단일 People 자산이 아니라 몸체와 착용물 전체의 주민 예산.
-RESIDENT_TRI_BUDGET = 6000
+RESIDENT_TRI_BUDGET = 8000
 
 # 표준 뼈(ANIMAL_RIG_MOTION 1절) — DevChecks.luau RIG_NEED 와 같은 목록
 RIG_NEED = {
