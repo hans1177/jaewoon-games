@@ -382,7 +382,7 @@ dramatic lighting, full colour, vertical 7:10, no text, no logos, not imitating 
 | H01 | 크라켄 | 촉수/전용 사슬 | Monsters/kraken.glb | 거대 촉수·기존 모델 |
 | H02 | 바다뱀 | 긴 몸/SERPENT | Monsters/sea_serpent.glb | 긴 비늘 몸·마디 뼈대 |
 | H03 | 세이렌 | 인어·조각형/전용 리그 | Monsters/siren.glb | 인간형·물고기 꼬리 |
-| H04 | 유령선 | 선박/Naval | Naval/ghost_ship-v5.glb | 낡은 돛·푸른 불빛·목제 포문 |
+| H04 | 유령선 | 선박/Naval | Naval/flying_dutchman-v5.glb (기존 ship-ghost 연결) | 낡은 돛·푸른 불빛·목제 포문 |
 | H05 | 대해적 기함 | 선박/Naval | Naval/boss_h05-v5.glb | 대형 목선·고유 선미·현측포 |
 | H06 | 하프구파 환영 | 수생/SWIM 또는 원형 리그 | Monsters/boss_h06.glb | 거대 아가미·암초 등판 |
 | H07 | 링바크르 그림자 | 수생/SWIM 또는 원형 리그 | Monsters/boss_h07.glb | 섬처럼 보이는 고래형 |
@@ -443,3 +443,7 @@ dramatic lighting, full colour, vertical 7:10, no text, no logos, not imitating 
 ### 8-4. 바이브 제작·등록 인계
 
 기존 7절 제작 경로를 사용한다. 원본 없음 → 확보/승인 → 가공 해시·품질 검사 → 기존 등록기·사용권한 → 실제 책임 코드 연결 → Studio 전투 증거 → 모바일/저장 회귀 → 정식 배포 검증 순서로 개별 상태를 구분한다. 기존 부족 자산 목록에는 실제 확인된 키만 추가하고 동일 작업을 중복 생성하지 않는다. 제작 지시서만으로 120종 실물 제작·등록·작업열 접수·자동화 실행을 주장하지 않는다. 새로운 파이프라인, 임의 GLB, 유료 API, 강제 배포 금지.
+
+### 8-5. 기존 자동 수집 연동
+
+기존 assets_wanted.py의 battleImplementation.bossImplementation에서 120종 제작 후보와 실제 전투 모델 참조를 분리 집계한다. NavalBattle에서 직접 참조하는 Monsters/kraken, Monsters/sea_serpent, Monsters/siren과 유령선 Naval/ship-ghost만 실제 부족 대상에 넣는다. 유령선은 기존 flying_dutchman 선박 경로를 유지하며 별도 ghost_ship-v5 신규 키를 만들지 않는다. 미확정 후보 파일명은 자동 등록이나 제작 완료 증거가 아니며, 승인 원본·정확한 연결 확인 후 기존 경로로 확정한다.

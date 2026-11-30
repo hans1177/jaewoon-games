@@ -650,6 +650,21 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         if kind in ("People", "Outfits", "Monsters", "Animals") and re.fullmatch(r"[a-z0-9_-]+", asset):
             targets.setdefault(asset, kind)
 
+    # [해상 보스] 실제 동적 모델 참조만 수집한다. 지시서 후보 파일명은 아직 게임 ID가 아니다.
+    boss_model_keys = {}
+    naval_source = os.path.join(shared, "NavalBattle.luau")
+    if os.path.isfile(naval_source):
+        with open(naval_source, encoding="utf-8") as handle:
+            naval_code = handle.read()
+        match = re.search(r'opts\.isBoss and \(([^)\n]+)\) and AssetIds\["Monsters/" \.\. id\]', naval_code)
+        if match:
+            for asset in re.findall(r'id == "([a-z0-9_]+)"', match.group(1)):
+                boss_model_keys[asset] = "Monsters"
+                targets.setdefault(asset, "Monsters")
+        if re.search(r'opts\.bossId == "ghost_ship" then newShip\("ship-ghost"', naval_code):
+            boss_model_keys["ship-ghost"] = "Naval"
+            targets.setdefault("ship-ghost", "Naval")
+
     # 공용 R15 동작은 재수집하지 않는다. 직업별 작업 동작과 동물별 리그·클립만 찾는다.
     with open(os.path.join(docs, "residents", "jobs.md"), encoding="utf-8") as handle:
         for job in re.findall(r"^\| [^\n|]+? \(`([a-z0-9_]+)`\)", handle.read(), re.M):
@@ -746,6 +761,38 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             else:
                 state = "MISSING_ORIGINAL"
             return {"assetKey": kind + "/" + asset, "state": state}
+        # [보스 제작 상태] 후보와 확정 런타임 참조를 분리해 실제 부족분만 확보한다.
+        boss_brief = os.path.join(docs, "BOSS_BRIEF.md")
+        boss_rows = []
+        if os.path.isfile(boss_brief):
+            with open(boss_brief, encoding="utf-8") as handle:
+                production = handle.read().partition("### 8-3.")[2].partition("### 8-4.")[0]
+            for line in production.splitlines():
+                match = re.fullmatch(r"\| ([GH]\d{2}) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|", line)
+                if not match:
+                    continue
+                number, name, family, candidate, feature = (value.strip() for value in match.groups())
+                asset_match = re.fullmatch(r"(Monsters|Naval)/([a-z0-9_-]+)\.glb", candidate)
+                row = {"briefId": number, "name": name, "family": family, "candidate": candidate,
+                       "feature": feature, "state": "COMBINATION_REVIEW_REQUIRED",
+                       "runtimeVerified": False}
+                if asset_match:
+                    kind, asset = asset_match.groups()
+                    row["candidateAssetKey"] = kind + "/" + asset
+                    row["state"] = "CANDIDATE_KEY_UNCONFIRMED"
+                    if boss_model_keys.get(asset) == kind:
+                        row.update(model_status(asset, kind))
+                if number == "H04" and "ship-ghost" in boss_model_keys:
+                    row.update(model_status("ship-ghost", "Naval"))
+                boss_rows.append(row)
+        battle_progress["bossImplementation"] = {
+            "state": "BRIEF_SOURCE_COVERAGE_ONLY",
+            "plannedBosses": len(boss_rows),
+            "runtimeModelReferences": [model_status(asset, kind) for asset, kind in sorted(boss_model_keys.items())],
+            "candidateKeysUnconfirmed": sum(row["state"] == "CANDIDATE_KEY_UNCONFIRMED" for row in boss_rows),
+            "combinationReviewRequired": sum(row["state"] == "COMBINATION_REVIEW_REQUIRED" for row in boss_rows),
+            "nativeRuntimeVerified": False, "visualQualityApproved": False, "bosses": boss_rows,
+        }
         sea_rows = [{"seaId": sea, "layers": {
                          layer: model_status(assets[layer], "Naval") if layer in assets
                          else {"state": "BRIEF_LAYER_UNSPECIFIED"}
