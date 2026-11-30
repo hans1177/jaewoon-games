@@ -4207,6 +4207,6659 @@
   "downloadAttempts": 0,
   "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
+   "motionImplementation": {
+    "speciesCount": 125,
+    "plannedAnimalSlots": 1375,
+    "states": {
+     "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING": 19,
+     "MISSING_ORIGINAL": 1257,
+     "SOURCE_INSPECTION_PENDING": 99
+    },
+    "residentWorkTargets": [
+     "Motion/sailor_work",
+     "Motion/docker_work",
+     "Motion/merchant_work",
+     "Motion/craftsman_work",
+     "Motion/tailor_work",
+     "Motion/farmer_work",
+     "Motion/fisher_work",
+     "Motion/guard_work",
+     "Motion/official_work",
+     "Motion/teacher_work",
+     "Motion/construction_worker_work"
+    ],
+    "nativeRuntimeVerified": false,
+    "animals": [
+     {
+      "species": "albatross",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/albatross_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/albatross_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/albatross_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/albatross_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/albatross_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/albatross_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/albatross_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/albatross_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/albatross_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/albatross_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/albatross_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "anaconda",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/anaconda_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/anaconda_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/anaconda_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/anaconda_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/anaconda_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/anaconda_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/anaconda_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/anaconda_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/anaconda_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/anaconda_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/anaconda_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "arctic_fox",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/arctic_fox_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/arctic_fox_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/arctic_fox_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/arctic_fox_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/arctic_fox_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/arctic_fox_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/arctic_fox_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/arctic_fox_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/arctic_fox_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/arctic_fox_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/arctic_fox_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "bald_eagle",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/bald_eagle_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bald_eagle_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bald_eagle_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bald_eagle_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bald_eagle_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bald_eagle_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bald_eagle_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bald_eagle_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bald_eagle_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bald_eagle_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bald_eagle_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "barbary_ape",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/barbary_ape_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barbary_ape_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barbary_ape_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barbary_ape_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barbary_ape_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barbary_ape_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barbary_ape_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barbary_ape_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barbary_ape_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barbary_ape_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barbary_ape_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "barracuda",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/barracuda_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barracuda_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barracuda_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barracuda_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barracuda_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barracuda_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barracuda_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barracuda_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barracuda_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barracuda_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/barracuda_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "beaver",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/beaver_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/beaver_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/beaver_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/beaver_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/beaver_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/beaver_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/beaver_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/beaver_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/beaver_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/beaver_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/beaver_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "bengal_tiger",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/bengal_tiger_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bengal_tiger_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bengal_tiger_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bengal_tiger_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bengal_tiger_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bengal_tiger_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bengal_tiger_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bengal_tiger_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bengal_tiger_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bengal_tiger_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bengal_tiger_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "bird_paradise",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/bird_paradise_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bird_paradise_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bird_paradise_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bird_paradise_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bird_paradise_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bird_paradise_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bird_paradise_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bird_paradise_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bird_paradise_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bird_paradise_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bird_paradise_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "birdwing",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/birdwing_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/birdwing_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/birdwing_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/birdwing_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/birdwing_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/birdwing_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/birdwing_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/birdwing_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/birdwing_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/birdwing_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/birdwing_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "bison",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/bison_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bison_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bison_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bison_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bison_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bison_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bison_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bison_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bison_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bison_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/bison_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "blue_whale",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/blue_whale_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/blue_whale_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/blue_whale_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/blue_whale_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/blue_whale_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/blue_whale_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/blue_whale_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/blue_whale_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/blue_whale_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/blue_whale_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/blue_whale_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "camel",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/camel_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/camel_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/camel_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/camel_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/camel_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/camel_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/camel_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/camel_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/camel_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/camel_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/camel_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "cat",
+      "sources": [
+       {
+        "assetKey": "Animals/cat_v2",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [],
+        "jointCount": 0
+       },
+       {
+        "assetKey": "Animals/cat",
+        "state": "SOURCE_INSPECTION_PENDING",
+        "clips": [],
+        "jointCount": null
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/cat_rig",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cat_idle",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cat_idle_look",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cat_walk",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cat_run",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cat_alert",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cat_flee_start",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cat_threat",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cat_attack",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cat_hit",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cat_death",
+        "state": "SOURCE_INSPECTION_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "chameleon",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/chameleon_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/chameleon_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/chameleon_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/chameleon_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/chameleon_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/chameleon_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/chameleon_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/chameleon_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/chameleon_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/chameleon_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/chameleon_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "chicken",
+      "sources": [
+       {
+        "assetKey": "Animals/chicken",
+        "state": "SOURCE_INSPECTION_PENDING",
+        "clips": [],
+        "jointCount": null
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/chicken_rig",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/chicken_idle",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/chicken_idle_look",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/chicken_walk",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/chicken_run",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/chicken_alert",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/chicken_flee_start",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/chicken_threat",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/chicken_attack",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/chicken_hit",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/chicken_death",
+        "state": "SOURCE_INSPECTION_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "cod",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/cod_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "cod_grand",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/cod_grand_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_grand_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_grand_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_grand_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_grand_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_grand_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_grand_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_grand_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_grand_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_grand_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cod_grand_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "condor",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/condor_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/condor_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/condor_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/condor_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/condor_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/condor_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/condor_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/condor_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/condor_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/condor_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/condor_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "cormorant",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/cormorant_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cormorant_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cormorant_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cormorant_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cormorant_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cormorant_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cormorant_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cormorant_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cormorant_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cormorant_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cormorant_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "cow",
+      "sources": [
+       {
+        "assetKey": "Animals/cow",
+        "state": "SOURCE_INSPECTION_PENDING",
+        "clips": [],
+        "jointCount": null
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/cow_rig",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cow_idle",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cow_idle_look",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cow_walk",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cow_run",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cow_alert",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cow_flee_start",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cow_threat",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cow_attack",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cow_hit",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/cow_death",
+        "state": "SOURCE_INSPECTION_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "crab_hermit",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/crab_hermit_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crab_hermit_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crab_hermit_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crab_hermit_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crab_hermit_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crab_hermit_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crab_hermit_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crab_hermit_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crab_hermit_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crab_hermit_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crab_hermit_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "crane",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/crane_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crane_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crane_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crane_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crane_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crane_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crane_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crane_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crane_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crane_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/crane_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "cuttlefish",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/cuttlefish_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cuttlefish_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cuttlefish_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cuttlefish_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cuttlefish_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cuttlefish_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cuttlefish_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cuttlefish_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cuttlefish_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cuttlefish_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/cuttlefish_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "demon",
+      "sources": [
+       {
+        "assetKey": "Monsters/demon",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "death",
+         "duck",
+         "hitreact",
+         "idle",
+         "jump",
+         "jump_idle",
+         "jump_land",
+         "no",
+         "punch",
+         "run",
+         "walk",
+         "wave",
+         "weapon",
+         "yes"
+        ],
+        "jointCount": 43
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/demon_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/demon_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/demon_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/demon_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/demon_run",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/demon_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/demon_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/demon_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/demon_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/demon_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/demon_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "discovery_bald_eagle",
+      "sources": [
+       {
+        "assetKey": "Animals/discovery_bald_eagle",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [],
+        "jointCount": 55
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/discovery_bald_eagle_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/discovery_bald_eagle_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_bald_eagle_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_bald_eagle_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_bald_eagle_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_bald_eagle_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_bald_eagle_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_bald_eagle_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_bald_eagle_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_bald_eagle_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_bald_eagle_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "discovery_panda",
+      "sources": [
+       {
+        "assetKey": "Animals/discovery_panda",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [],
+        "jointCount": 53
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/discovery_panda_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/discovery_panda_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_panda_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_panda_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_panda_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_panda_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_panda_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_panda_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_panda_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_panda_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_panda_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "discovery_seagull",
+      "sources": [
+       {
+        "assetKey": "Animals/discovery_seagull",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [],
+        "jointCount": 55
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/discovery_seagull_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/discovery_seagull_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_seagull_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_seagull_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_seagull_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_seagull_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_seagull_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_seagull_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_seagull_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_seagull_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_seagull_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "discovery_whale",
+      "sources": [
+       {
+        "assetKey": "Animals/discovery_whale",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [],
+        "jointCount": 33
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/discovery_whale_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/discovery_whale_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_whale_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_whale_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_whale_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_whale_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_whale_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_whale_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_whale_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_whale_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/discovery_whale_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "dog-pug",
+      "sources": [
+       {
+        "assetKey": "Animals/dog-pug",
+        "state": "SOURCE_INSPECTION_PENDING",
+        "clips": [],
+        "jointCount": null
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/dog-pug_rig",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/dog-pug_idle",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/dog-pug_idle_look",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/dog-pug_walk",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/dog-pug_run",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/dog-pug_alert",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/dog-pug_flee_start",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/dog-pug_threat",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/dog-pug_attack",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/dog-pug_hit",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/dog-pug_death",
+        "state": "SOURCE_INSPECTION_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "dolphin",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/dolphin_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dolphin_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dolphin_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dolphin_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dolphin_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dolphin_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dolphin_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dolphin_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dolphin_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dolphin_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dolphin_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "donkey",
+      "sources": [
+       {
+        "assetKey": "Animals/donkey-rig",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "drink",
+         "graze",
+         "idle",
+         "shake",
+         "trot",
+         "walk"
+        ],
+        "jointCount": 12
+       },
+       {
+        "assetKey": "Animals/donkey",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [],
+        "jointCount": 0
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/donkey_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/donkey_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/donkey_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/donkey_walk",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/donkey_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/donkey_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/donkey_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/donkey_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/donkey_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/donkey_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/donkey_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "dugong",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/dugong_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dugong_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dugong_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dugong_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dugong_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dugong_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dugong_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dugong_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dugong_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dugong_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/dugong_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "eider",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/eider_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/eider_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/eider_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/eider_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/eider_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/eider_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/eider_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/eider_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/eider_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/eider_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/eider_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "elephant",
+      "sources": [
+       {
+        "assetKey": "Animals/elephant",
+        "state": "SOURCE_INSPECTION_PENDING",
+        "clips": [],
+        "jointCount": null
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/elephant_rig",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/elephant_idle",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/elephant_idle_look",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/elephant_walk",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/elephant_run",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/elephant_alert",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/elephant_flee_start",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/elephant_threat",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/elephant_attack",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/elephant_hit",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/elephant_death",
+        "state": "SOURCE_INSPECTION_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "elk",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/elk_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/elk_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/elk_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/elk_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/elk_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/elk_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/elk_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/elk_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/elk_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/elk_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/elk_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "emu",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/emu_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/emu_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/emu_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/emu_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/emu_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/emu_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/emu_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/emu_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/emu_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/emu_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/emu_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "flamingo",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/flamingo_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "flamingo_carib",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/flamingo_carib_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_carib_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_carib_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_carib_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_carib_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_carib_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_carib_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_carib_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_carib_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_carib_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_carib_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "flamingo_lake",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/flamingo_lake_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_lake_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_lake_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_lake_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_lake_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_lake_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_lake_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_lake_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_lake_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_lake_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flamingo_lake_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "flying_fish",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/flying_fish_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flying_fish_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flying_fish_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flying_fish_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flying_fish_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flying_fish_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flying_fish_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flying_fish_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flying_fish_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flying_fish_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/flying_fish_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "frigatebird",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/frigatebird_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/frigatebird_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/frigatebird_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/frigatebird_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/frigatebird_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/frigatebird_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/frigatebird_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/frigatebird_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/frigatebird_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/frigatebird_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/frigatebird_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "gannet",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/gannet_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gannet_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gannet_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gannet_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gannet_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gannet_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gannet_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gannet_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gannet_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gannet_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gannet_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "ghost",
+      "sources": [
+       {
+        "assetKey": "Monsters/ghost",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "death",
+         "fast_flying",
+         "flying_idle",
+         "headbutt",
+         "hitreact",
+         "no",
+         "punch",
+         "yes"
+        ],
+        "jointCount": 38
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/ghost_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/ghost_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ghost_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ghost_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ghost_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ghost_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ghost_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ghost_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ghost_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ghost_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ghost_death",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "giant_clam",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/giant_clam_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_clam_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_clam_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_clam_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_clam_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_clam_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_clam_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_clam_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_clam_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_clam_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_clam_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "giant_panda",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/giant_panda_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_panda_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_panda_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_panda_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_panda_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_panda_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_panda_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_panda_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_panda_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_panda_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_panda_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "giant_tortoise",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/giant_tortoise_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_tortoise_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_tortoise_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_tortoise_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_tortoise_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_tortoise_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_tortoise_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_tortoise_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_tortoise_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_tortoise_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/giant_tortoise_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "goat",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/goat_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/goat_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/goat_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/goat_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/goat_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/goat_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/goat_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/goat_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/goat_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/goat_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/goat_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "great_barrier_fish",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/great_barrier_fish_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/great_barrier_fish_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/great_barrier_fish_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/great_barrier_fish_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/great_barrier_fish_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/great_barrier_fish_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/great_barrier_fish_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/great_barrier_fish_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/great_barrier_fish_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/great_barrier_fish_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/great_barrier_fish_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "gull",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/gull_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gull_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gull_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gull_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gull_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gull_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gull_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gull_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gull_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gull_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/gull_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "herring",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/herring_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/herring_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/herring_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/herring_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/herring_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/herring_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/herring_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/herring_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/herring_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/herring_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/herring_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "hippo",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/hippo_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hippo_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hippo_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hippo_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hippo_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hippo_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hippo_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hippo_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hippo_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hippo_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hippo_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "horse",
+      "sources": [
+       {
+        "assetKey": "Animals/horse",
+        "state": "SOURCE_INSPECTION_PENDING",
+        "clips": [],
+        "jointCount": null
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/horse_rig",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/horse_idle",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/horse_idle_look",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/horse_walk",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/horse_run",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/horse_alert",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/horse_flee_start",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/horse_threat",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/horse_attack",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/horse_hit",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/horse_death",
+        "state": "SOURCE_INSPECTION_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "hummingbird",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/hummingbird_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hummingbird_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hummingbird_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hummingbird_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hummingbird_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hummingbird_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hummingbird_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hummingbird_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hummingbird_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hummingbird_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/hummingbird_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "humpback",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/humpback_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/humpback_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/humpback_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/humpback_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/humpback_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/humpback_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/humpback_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/humpback_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/humpback_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/humpback_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/humpback_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "iguana",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/iguana_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/iguana_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/iguana_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/iguana_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/iguana_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/iguana_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/iguana_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/iguana_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/iguana_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/iguana_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/iguana_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "jaguar",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/jaguar_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jaguar_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jaguar_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jaguar_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jaguar_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jaguar_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jaguar_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jaguar_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jaguar_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jaguar_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/jaguar_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "kangaroo",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/kangaroo_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kangaroo_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kangaroo_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kangaroo_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kangaroo_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kangaroo_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kangaroo_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kangaroo_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kangaroo_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kangaroo_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kangaroo_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "kiwi",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/kiwi_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kiwi_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kiwi_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kiwi_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kiwi_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kiwi_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kiwi_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kiwi_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kiwi_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kiwi_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/kiwi_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "koala",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/koala_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koala_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koala_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koala_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koala_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koala_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koala_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koala_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koala_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koala_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koala_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "koi",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/koi_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koi_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koi_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koi_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koi_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koi_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koi_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koi_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koi_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koi_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/koi_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "komodo",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/komodo_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/komodo_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/komodo_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/komodo_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/komodo_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/komodo_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/komodo_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/komodo_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/komodo_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/komodo_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/komodo_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "lagoon_birds",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/lagoon_birds_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lagoon_birds_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lagoon_birds_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lagoon_birds_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lagoon_birds_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lagoon_birds_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lagoon_birds_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lagoon_birds_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lagoon_birds_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lagoon_birds_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lagoon_birds_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "llama",
+      "sources": [
+       {
+        "assetKey": "Animals/llama",
+        "state": "SOURCE_INSPECTION_PENDING",
+        "clips": [],
+        "jointCount": null
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/llama_rig",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/llama_idle",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/llama_idle_look",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/llama_walk",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/llama_run",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/llama_alert",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/llama_flee_start",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/llama_threat",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/llama_attack",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/llama_hit",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/llama_death",
+        "state": "SOURCE_INSPECTION_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "lobster",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/lobster_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "lobster_blue",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/lobster_blue_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_blue_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_blue_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_blue_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_blue_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_blue_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_blue_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_blue_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_blue_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_blue_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_blue_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "lobster_spiny",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/lobster_spiny_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_spiny_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_spiny_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_spiny_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_spiny_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_spiny_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_spiny_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_spiny_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_spiny_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_spiny_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/lobster_spiny_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "macaque",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/macaque_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaque_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaque_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaque_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaque_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaque_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaque_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaque_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaque_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaque_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaque_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "macaw",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/macaw_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaw_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaw_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaw_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaw_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaw_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaw_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaw_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaw_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaw_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/macaw_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "mackerel",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/mackerel_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mackerel_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mackerel_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mackerel_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mackerel_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mackerel_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mackerel_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mackerel_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mackerel_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mackerel_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mackerel_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "mahi",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/mahi_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mahi_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mahi_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mahi_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mahi_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mahi_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mahi_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mahi_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mahi_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mahi_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/mahi_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "manatee",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/manatee_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "manatee_carib",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/manatee_carib_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_carib_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_carib_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_carib_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_carib_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_carib_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_carib_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_carib_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_carib_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_carib_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manatee_carib_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "manowar_jelly",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/manowar_jelly_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manowar_jelly_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manowar_jelly_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manowar_jelly_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manowar_jelly_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manowar_jelly_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manowar_jelly_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manowar_jelly_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manowar_jelly_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manowar_jelly_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manowar_jelly_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "manta",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/manta_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manta_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manta_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manta_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manta_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manta_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manta_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manta_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manta_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manta_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/manta_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "marine_iguana",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/marine_iguana_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/marine_iguana_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/marine_iguana_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/marine_iguana_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/marine_iguana_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/marine_iguana_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/marine_iguana_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/marine_iguana_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/marine_iguana_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/marine_iguana_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/marine_iguana_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "moose",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/moose_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/moose_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/moose_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/moose_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/moose_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/moose_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/moose_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/moose_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/moose_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/moose_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/moose_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "narwhal",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/narwhal_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/narwhal_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/narwhal_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/narwhal_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/narwhal_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/narwhal_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/narwhal_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/narwhal_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/narwhal_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/narwhal_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/narwhal_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "nautilus",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/nautilus_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/nautilus_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/nautilus_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/nautilus_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/nautilus_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/nautilus_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/nautilus_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/nautilus_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/nautilus_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/nautilus_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/nautilus_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "octopus",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/octopus_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/octopus_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/octopus_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/octopus_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/octopus_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/octopus_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/octopus_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/octopus_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/octopus_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/octopus_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/octopus_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "orangutan",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/orangutan_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orangutan_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orangutan_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orangutan_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orangutan_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orangutan_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orangutan_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orangutan_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orangutan_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orangutan_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orangutan_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "orca",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/orca_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orca_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orca_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orca_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orca_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orca_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orca_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orca_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orca_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orca_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/orca_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "oryx",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/oryx_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oryx_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oryx_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oryx_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oryx_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oryx_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oryx_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oryx_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oryx_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oryx_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oryx_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "ostrich",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/ostrich_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ostrich_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ostrich_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ostrich_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ostrich_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ostrich_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ostrich_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ostrich_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ostrich_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ostrich_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/ostrich_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "oyster",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/oyster_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oyster_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oyster_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oyster_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oyster_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oyster_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oyster_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oyster_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oyster_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oyster_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/oyster_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "parrot",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/parrot_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/parrot_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/parrot_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/parrot_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/parrot_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/parrot_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/parrot_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/parrot_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/parrot_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/parrot_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/parrot_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "peacock",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/peacock_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/peacock_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/peacock_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/peacock_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/peacock_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/peacock_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/peacock_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/peacock_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/peacock_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/peacock_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/peacock_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "pearl_oyster",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/pearl_oyster_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pearl_oyster_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pearl_oyster_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pearl_oyster_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pearl_oyster_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pearl_oyster_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pearl_oyster_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pearl_oyster_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pearl_oyster_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pearl_oyster_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pearl_oyster_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "pelican",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/pelican_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pelican_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pelican_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pelican_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pelican_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pelican_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pelican_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pelican_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pelican_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pelican_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pelican_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "penguin",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/penguin_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/penguin_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/penguin_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/penguin_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/penguin_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/penguin_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/penguin_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/penguin_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/penguin_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/penguin_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/penguin_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "pig",
+      "sources": [
+       {
+        "assetKey": "Animals/pig",
+        "state": "SOURCE_INSPECTION_PENDING",
+        "clips": [],
+        "jointCount": null
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/pig_rig",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/pig_idle",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/pig_idle_look",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/pig_walk",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/pig_run",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/pig_alert",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/pig_flee_start",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/pig_threat",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/pig_attack",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/pig_hit",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/pig_death",
+        "state": "SOURCE_INSPECTION_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "pigeon",
+      "sources": [
+       {
+        "assetKey": "Animals/pigeon",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "characterarmature|bite_front",
+         "characterarmature|dance",
+         "characterarmature|death",
+         "characterarmature|hitrecieve",
+         "characterarmature|idle",
+         "characterarmature|jump",
+         "characterarmature|no",
+         "characterarmature|walk",
+         "characterarmature|yes"
+        ],
+        "jointCount": 4
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/pigeon_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/pigeon_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pigeon_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pigeon_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pigeon_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pigeon_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pigeon_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pigeon_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pigeon_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pigeon_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/pigeon_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "piranha",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/piranha_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/piranha_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/piranha_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/piranha_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/piranha_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/piranha_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/piranha_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/piranha_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/piranha_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/piranha_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/piranha_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "platypus",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/platypus_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/platypus_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/platypus_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/platypus_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/platypus_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/platypus_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/platypus_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/platypus_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/platypus_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/platypus_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/platypus_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "polar_bear",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/polar_bear_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/polar_bear_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/polar_bear_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/polar_bear_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/polar_bear_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/polar_bear_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/polar_bear_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/polar_bear_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/polar_bear_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/polar_bear_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/polar_bear_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "puffin",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/puffin_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/puffin_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/puffin_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/puffin_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/puffin_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/puffin_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/puffin_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/puffin_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/puffin_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/puffin_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/puffin_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "reindeer",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/reindeer_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/reindeer_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/reindeer_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/reindeer_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/reindeer_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/reindeer_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/reindeer_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/reindeer_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/reindeer_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/reindeer_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/reindeer_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "salmon",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/salmon_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/salmon_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/salmon_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/salmon_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/salmon_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/salmon_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/salmon_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/salmon_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/salmon_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/salmon_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/salmon_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "sea_cucumber",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/sea_cucumber_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_cucumber_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_cucumber_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_cucumber_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_cucumber_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_cucumber_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_cucumber_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_cucumber_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_cucumber_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_cucumber_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_cucumber_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "sea_eagle",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/sea_eagle_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_eagle_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_eagle_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_eagle_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_eagle_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_eagle_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_eagle_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_eagle_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_eagle_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_eagle_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_eagle_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "sea_lion",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/sea_lion_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_lion_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_lion_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_lion_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_lion_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_lion_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_lion_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_lion_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_lion_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_lion_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_lion_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "sea_otter",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/sea_otter_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_otter_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_otter_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_otter_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_otter_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_otter_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_otter_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_otter_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_otter_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_otter_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_otter_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "sea_snake",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/sea_snake_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_snake_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_snake_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_snake_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_snake_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_snake_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_snake_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_snake_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_snake_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_snake_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_snake_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "sea_turtle",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/sea_turtle_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_turtle_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_turtle_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_turtle_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_turtle_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_turtle_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_turtle_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_turtle_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_turtle_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_turtle_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sea_turtle_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "seahorse",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/seahorse_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seahorse_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seahorse_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seahorse_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seahorse_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seahorse_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seahorse_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seahorse_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seahorse_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seahorse_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seahorse_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "seal",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/seal_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seal_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seal_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seal_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seal_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seal_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seal_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seal_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seal_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seal_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/seal_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "sheep",
+      "sources": [
+       {
+        "assetKey": "Animals/sheep",
+        "state": "SOURCE_INSPECTION_PENDING",
+        "clips": [],
+        "jointCount": null
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/sheep_rig",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/sheep_idle",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/sheep_idle_look",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/sheep_walk",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/sheep_run",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/sheep_alert",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/sheep_flee_start",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/sheep_threat",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/sheep_attack",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/sheep_hit",
+        "state": "SOURCE_INSPECTION_PENDING"
+       },
+       {
+        "assetKey": "Motion/sheep_death",
+        "state": "SOURCE_INSPECTION_PENDING"
+       }
+      ]
+     },
+     {
+      "species": "skate",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/skate_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skate_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skate_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skate_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skate_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skate_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skate_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skate_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skate_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skate_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skate_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "skeleton-mage",
+      "sources": [
+       {
+        "assetKey": "Monsters/skeleton-mage",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "1h_melee_attack_chop",
+         "1h_melee_attack_jump_chop",
+         "1h_melee_attack_slice_diagonal",
+         "1h_melee_attack_slice_horizontal",
+         "1h_melee_attack_stab",
+         "1h_ranged_aiming",
+         "1h_ranged_reload",
+         "1h_ranged_shoot",
+         "1h_ranged_shooting",
+         "2h_melee_attack_chop",
+         "2h_melee_attack_slice",
+         "2h_melee_attack_spin",
+         "2h_melee_attack_spinning",
+         "2h_melee_attack_stab",
+         "2h_melee_idle",
+         "2h_ranged_aiming",
+         "2h_ranged_reload",
+         "2h_ranged_shoot",
+         "2h_ranged_shooting",
+         "block",
+         "block_attack",
+         "block_hit",
+         "blocking",
+         "cheer",
+         "death_a",
+         "death_a_pose",
+         "death_b",
+         "death_b_pose",
+         "death_c_pose",
+         "death_c_skeletons",
+         "death_c_skeletons_resurrect",
+         "dodge_backward",
+         "dodge_forward",
+         "dodge_left",
+         "dodge_right",
+         "dualwield_melee_attack_chop",
+         "dualwield_melee_attack_slice",
+         "dualwield_melee_attack_stab",
+         "hit_a",
+         "hit_b",
+         "idle",
+         "idle_b",
+         "idle_combat",
+         "interact",
+         "jump_full_long",
+         "jump_full_short",
+         "jump_idle",
+         "jump_land",
+         "jump_start",
+         "lie_down",
+         "lie_idle",
+         "lie_pose",
+         "lie_standup",
+         "pickup",
+         "running_a",
+         "running_b",
+         "running_c",
+         "running_strafe_left",
+         "running_strafe_right",
+         "sit_chair_down",
+         "sit_chair_idle",
+         "sit_chair_pose",
+         "sit_chair_standup",
+         "sit_floor_down",
+         "sit_floor_idle",
+         "sit_floor_pose",
+         "sit_floor_standup",
+         "skeleton_inactive_standing_pose",
+         "skeletons_awaken_floor",
+         "skeletons_awaken_floor_long",
+         "skeletons_awaken_standing",
+         "skeletons_inactive_floor_pose",
+         "spawn_air",
+         "spawn_ground",
+         "spawn_ground_skeletons",
+         "spellcast_long",
+         "spellcast_raise",
+         "spellcast_shoot",
+         "spellcast_summon",
+         "spellcasting",
+         "t-pose",
+         "taunt",
+         "taunt_longer",
+         "throw",
+         "unarmed_idle",
+         "unarmed_melee_attack_kick",
+         "unarmed_melee_attack_punch_a",
+         "unarmed_melee_attack_punch_b",
+         "unarmed_pose",
+         "use_item",
+         "walking_a",
+         "walking_b",
+         "walking_backwards",
+         "walking_c",
+         "walking_d_skeletons"
+        ],
+        "jointCount": 41
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/skeleton-mage_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/skeleton-mage_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/skeleton-mage_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-mage_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-mage_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-mage_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-mage_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-mage_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-mage_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-mage_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-mage_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "skeleton-warrior",
+      "sources": [
+       {
+        "assetKey": "Monsters/skeleton-warrior",
+        "state": "GLB_STRUCTURE_INSPECTED",
+        "clips": [
+         "1h_melee_attack_chop",
+         "1h_melee_attack_jump_chop",
+         "1h_melee_attack_slice_diagonal",
+         "1h_melee_attack_slice_horizontal",
+         "1h_melee_attack_stab",
+         "1h_ranged_aiming",
+         "1h_ranged_reload",
+         "1h_ranged_shoot",
+         "1h_ranged_shooting",
+         "2h_melee_attack_chop",
+         "2h_melee_attack_slice",
+         "2h_melee_attack_spin",
+         "2h_melee_attack_spinning",
+         "2h_melee_attack_stab",
+         "2h_melee_idle",
+         "2h_ranged_aiming",
+         "2h_ranged_reload",
+         "2h_ranged_shoot",
+         "2h_ranged_shooting",
+         "block",
+         "block_attack",
+         "block_hit",
+         "blocking",
+         "cheer",
+         "death_a",
+         "death_a_pose",
+         "death_b",
+         "death_b_pose",
+         "death_c_pose",
+         "death_c_skeletons",
+         "death_c_skeletons_resurrect",
+         "dodge_backward",
+         "dodge_forward",
+         "dodge_left",
+         "dodge_right",
+         "dualwield_melee_attack_chop",
+         "dualwield_melee_attack_slice",
+         "dualwield_melee_attack_stab",
+         "hit_a",
+         "hit_b",
+         "idle",
+         "idle_b",
+         "idle_combat",
+         "interact",
+         "jump_full_long",
+         "jump_full_short",
+         "jump_idle",
+         "jump_land",
+         "jump_start",
+         "lie_down",
+         "lie_idle",
+         "lie_pose",
+         "lie_standup",
+         "pickup",
+         "running_a",
+         "running_b",
+         "running_c",
+         "running_strafe_left",
+         "running_strafe_right",
+         "sit_chair_down",
+         "sit_chair_idle",
+         "sit_chair_pose",
+         "sit_chair_standup",
+         "sit_floor_down",
+         "sit_floor_idle",
+         "sit_floor_pose",
+         "sit_floor_standup",
+         "skeleton_inactive_standing_pose",
+         "skeletons_awaken_floor",
+         "skeletons_awaken_floor_long",
+         "skeletons_awaken_standing",
+         "skeletons_inactive_floor_pose",
+         "spawn_air",
+         "spawn_ground",
+         "spawn_ground_skeletons",
+         "spellcast_long",
+         "spellcast_raise",
+         "spellcast_shoot",
+         "spellcast_summon",
+         "spellcasting",
+         "t-pose",
+         "taunt",
+         "taunt_longer",
+         "throw",
+         "unarmed_idle",
+         "unarmed_melee_attack_kick",
+         "unarmed_melee_attack_punch_a",
+         "unarmed_melee_attack_punch_b",
+         "unarmed_pose",
+         "use_item",
+         "walking_a",
+         "walking_b",
+         "walking_backwards",
+         "walking_c",
+         "walking_d_skeletons"
+        ],
+        "jointCount": 41
+       }
+      ],
+      "assets": [
+       {
+        "assetKey": "Rig/skeleton-warrior_rig",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/skeleton-warrior_idle",
+        "state": "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+       },
+       {
+        "assetKey": "Motion/skeleton-warrior_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-warrior_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-warrior_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-warrior_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-warrior_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-warrior_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-warrior_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-warrior_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/skeleton-warrior_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "sloth",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/sloth_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sloth_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sloth_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sloth_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sloth_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sloth_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sloth_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sloth_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sloth_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sloth_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sloth_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "sperm_whale",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/sperm_whale_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sperm_whale_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sperm_whale_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sperm_whale_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sperm_whale_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sperm_whale_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sperm_whale_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sperm_whale_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sperm_whale_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sperm_whale_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/sperm_whale_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "squid_giant",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/squid_giant_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/squid_giant_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/squid_giant_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/squid_giant_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/squid_giant_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/squid_giant_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/squid_giant_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/squid_giant_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/squid_giant_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/squid_giant_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/squid_giant_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "stingray",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/stingray_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stingray_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stingray_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stingray_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stingray_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stingray_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stingray_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stingray_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stingray_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stingray_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stingray_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "stork",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/stork_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stork_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stork_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stork_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stork_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stork_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stork_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stork_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stork_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stork_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/stork_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "swordfish",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/swordfish_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/swordfish_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/swordfish_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/swordfish_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/swordfish_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/swordfish_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/swordfish_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/swordfish_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/swordfish_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/swordfish_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/swordfish_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "tasmanian_devil",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/tasmanian_devil_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tasmanian_devil_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tasmanian_devil_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tasmanian_devil_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tasmanian_devil_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tasmanian_devil_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tasmanian_devil_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tasmanian_devil_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tasmanian_devil_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tasmanian_devil_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tasmanian_devil_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "tern",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/tern_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tern_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tern_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tern_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tern_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tern_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tern_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tern_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tern_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tern_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tern_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "toucan",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/toucan_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/toucan_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/toucan_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/toucan_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/toucan_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/toucan_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/toucan_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/toucan_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/toucan_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/toucan_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/toucan_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "tuna",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/tuna_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tuna_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tuna_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tuna_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tuna_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tuna_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tuna_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tuna_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tuna_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tuna_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/tuna_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "turkey",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/turkey_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turkey_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turkey_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turkey_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turkey_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turkey_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turkey_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turkey_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turkey_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turkey_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turkey_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "turtle_green",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/turtle_green_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turtle_green_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turtle_green_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turtle_green_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turtle_green_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turtle_green_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turtle_green_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turtle_green_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turtle_green_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turtle_green_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/turtle_green_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "walrus",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/walrus_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/walrus_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/walrus_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/walrus_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/walrus_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/walrus_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/walrus_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/walrus_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/walrus_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/walrus_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/walrus_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "whale",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/whale_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     },
+     {
+      "species": "whale_shark",
+      "sources": [],
+      "assets": [
+       {
+        "assetKey": "Rig/whale_shark_rig",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_shark_idle",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_shark_idle_look",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_shark_walk",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_shark_run",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_shark_alert",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_shark_flee_start",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_shark_threat",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_shark_attack",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_shark_hit",
+        "state": "MISSING_ORIGINAL"
+       },
+       {
+        "assetKey": "Motion/whale_shark_death",
+        "state": "MISSING_ORIGINAL"
+       }
+      ]
+     }
+    ]
+   },
    "residentAppearance": {
     "cultureCount": 22,
     "planned": 330,
@@ -19917,10 +26570,14 @@
    ]
   },
   "studioSourcePriority": {
-   "runId": "46401966270",
-   "sourceRevision": "f9f1568641636d82cefb960a695245a36148d4cf",
-   "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
+   "runId": "46408871117",
+   "sourceRevision": "5ed79f9308005b6a50103f603f6502d7794f3240",
+   "missingLandmarkKeys": [
+    "Town/istanbul_landmark_base"
+   ],
+   "missingAssetKeys": [
+    "Town/istanbul_landmark_base"
+   ],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
    "nativeRuntimeVerified": false
   },
