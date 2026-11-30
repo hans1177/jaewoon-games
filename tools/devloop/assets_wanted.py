@@ -1590,7 +1590,8 @@ def render_animal_review_candidates(report, out):
                 # 기록당 한 건만 유지하며 임시 산출물 경로를 현재 파일로 참조하지 않는다.
                 record = {k: evidence[k] for k in ("state", "sourceMemberSha256", "triangles",
                           "trianglesBefore", "trianglesAfter", "sha256", "bytes", "failureReason",
-                          "frames", "renderer", "originalPreserved") if k in evidence}
+                          "frames", "renderer", "originalPreserved",
+                          "structureFindings", "structureMeasurement") if k in evidence}
                 record.update(runId=run_id, historicalOnly=True, registrationApproved=False,
                               visualQualityApproved=False, nativeRuntimeVerified=False)
                 row[history_key] = record
@@ -1827,10 +1828,30 @@ def render_animal_review_candidates(report, out):
                             raise ValueError("ANIMAL_QUALITY_CANDIDATE_HASH")
                         before_geometry = inspect_held_animal_glb(data)
                         after_geometry = inspect_held_animal_glb(derived)
-                        if (after_geometry["mobileGeometryWithinBudget"] is not True
-                                or after_geometry["triangles"] != repair["trianglesAfter"]
-                                or after_geometry["jointCount"] != before_geometry["jointCount"]
-                                or after_geometry["animationCount"] != before_geometry["animationCount"]):
+                        # [실패 원인 분리] 실제 원본·파생 GLB 측정값만 기록한다.
+                        # 등록 검사 기준은 완화하지 않고, 다음 수리 단계가 실패한 책임만 찾게 한다.
+                        structure_findings = []
+                        if after_geometry["mobileGeometryWithinBudget"] is not True:
+                            structure_findings.append("MOBILE_BUDGET")
+                        if after_geometry["triangles"] != repair["trianglesAfter"]:
+                            structure_findings.append("EXPORTED_TRIANGLES")
+                        if after_geometry["jointCount"] != before_geometry["jointCount"]:
+                            structure_findings.append("JOINT_COUNT")
+                        if after_geometry["animationCount"] != before_geometry["animationCount"]:
+                            structure_findings.append("ANIMATION_COUNT")
+                        if structure_findings:
+                            quality_evidence["structureFindings"] = structure_findings
+                            quality_evidence["structureMeasurement"] = {
+                                "trianglesBefore": before_geometry["triangles"],
+                                "trianglesPlanned": repair["trianglesAfter"],
+                                "trianglesExported": after_geometry["triangles"],
+                                "jointsBefore": before_geometry["jointCount"],
+                                "jointsExported": after_geometry["jointCount"],
+                                "animationsBefore": before_geometry["animationCount"],
+                                "animationsExported": after_geometry["animationCount"]}
+                            print("MARE_ANIMAL_QUALITY_STRUCTURE_FAILURE", row["name"],
+                                  json.dumps({"findings": structure_findings,
+                                              **quality_evidence["structureMeasurement"]}, sort_keys=True))
                             raise ValueError("ANIMAL_QUALITY_CANDIDATE_STRUCTURE")
                         before_doc = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
                         after_doc = json.loads(derived[20:20 + struct.unpack_from("<I", derived, 12)[0]])

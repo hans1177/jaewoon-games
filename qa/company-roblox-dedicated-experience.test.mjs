@@ -1103,6 +1103,32 @@ print('MARE_ANIMAL_SURFACE_BUDGET_FIXTURES=4')
   assert.match(execFileSync('python3',['-c',surfaceBudgetFixture],{encoding:'utf8',timeout:15000}),/MARE_ANIMAL_SURFACE_BUDGET_FIXTURES=4/);
   assert.match(mesh,/ANIMAL_QUALITY_WEIGHT_INVALID/);
   assert.match(source,/ANIMAL_QUALITY_CANDIDATE_REGRESSION/);
+  assert.match(source,/MARE_ANIMAL_QUALITY_STRUCTURE_FAILURE/);
+  const structureFixture=String.raw`
+import pathlib,json
+from textwrap import dedent
+s=pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf8')
+start=s.index('                        structure_findings = []')
+end=s.index('                        before_doc =',start)
+code=compile(dedent(s[start:end]),'quality-structure','exec')
+before={'triangles':300,'jointCount':20,'animationCount':3}
+after={'triangles':1200,'jointCount':20,'animationCount':3,'mobileGeometryWithinBudget':True}
+for key,value,expected in [('triangles',1201,'EXPORTED_TRIANGLES'),('jointCount',21,'JOINT_COUNT'),('animationCount',2,'ANIMATION_COUNT'),('mobileGeometryWithinBudget',False,'MOBILE_BUDGET')]:
+    evidence={}
+    ns={'before_geometry':before,'after_geometry':dict(after,**{key:value}),'repair':{'trianglesAfter':1200},'quality_evidence':evidence,'row':{'name':'fixture'},'json':json}
+    try:
+        exec(code,ns)
+        raise AssertionError('invalid structure accepted')
+    except ValueError as exc:
+        assert str(exc)=='ANIMAL_QUALITY_CANDIDATE_STRUCTURE'
+    assert evidence['structureFindings']==[expected]
+    assert evidence['structureMeasurement']['animationsBefore']==3
+ns={'before_geometry':before,'after_geometry':after,'repair':{'trianglesAfter':1200},'quality_evidence':{},'row':{'name':'fixture'},'json':json}
+exec(code,ns)
+assert not ns['quality_evidence']
+print('MARE_ANIMAL_STRUCTURE_FIXTURES=5')
+`;
+  assert.match(execFileSync('python3',['-c',structureFixture],{encoding:'utf8',timeout:15000}),/MARE_ANIMAL_STRUCTURE_FIXTURES=5/);
   assert.match(source,/QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON/);
   assert.match(source,/ANIMAL_QUALITY_CANDIDATE_FRAME_HASH/);
   assert.match(uploader,/SOURCE_QUALITY_MODEL_HASH/);
