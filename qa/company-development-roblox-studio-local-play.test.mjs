@@ -4912,6 +4912,26 @@ test('Studio motion export accepts only exact round-tripped binary data',()=>{
  assert.ok(helper.includes('registered:false,runtimeVerified:false,productionVerified:false'));
 });
 
+ 
+// [공용 모션 실기] 기존 인증 Studio 작업에서만 변환을 실행하며 게임 검증과 섞지 않는다.
+test('Devloop Studio routes native motion conversion independently and retains exact binary evidence',()=>{
+  const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  assert.ok(workflow.includes('      motion_atom:'));
+  assert.ok(workflow.includes("github.event_name == 'push' && 'WALK' || inputs.motion_atom"));
+  assert.ok(workflow.includes("$env:GITHUB_REF -cne 'refs/heads/main'"));
+  assert.ok(workflow.includes("type='motion_export';atomId=$atom"));
+  assert.ok(workflow.includes('node tools/company-shared-context.mjs'));
+  const exportStart=workflow.indexOf('if ($env:STUDIO_MOTION_ATOM) {');
+  const exportEnd=workflow.indexOf('# Windows PowerShell only consumes fields',exportStart);
+  assert.ok(exportStart>0&&exportEnd>exportStart);
+  const gate=workflow.slice(exportStart,exportEnd);
+  for(const evidence of ['STUDIO_MOTION_EXPORT_INCOMPLETE','STUDIO_MOTION_EXPORT_EVIDENCE_INVALID','STUDIO_MOTION_EXPORT_HASH_MISMATCH','Get-FileHash','$row.roundTripVerified -ne $true','$row.registered -ne $false','$row.runtimeVerified -ne $false','$row.productionVerified -ne $false','exit 0'])assert.ok(gate.includes(evidence),evidence);
+  assert.ok(workflow.includes('studio-motion-'));
+  assert.ok(workflow.includes('/mare-frames/*.rbxm'));
+  assert.ok(workflow.includes("env.STUDIO_MOTION_ATOM == ''"));
+  assert.ok(workflow.includes('STUDIO_SCREENSHOTS_INCOMPLETE'));
+});
+
 // [클라우드 분리] 기존 스튜디오 실행기를 모의 공식 MCP에 연결해 독립 구간만 재개하는 실제 분기를 확인한다.
 test('Studio split isolates a feature failure without converting it or its skipped dependencies to PASS',{skip:process.platform==='win32'},async()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-split-'));
