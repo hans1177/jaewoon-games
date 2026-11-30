@@ -22,6 +22,7 @@ on:
       - 'tools/company-development-roblox-studio-local-play.mjs'
       - 'tools/gen-qa-click-scripts.py'
       - 'roblox-games/mare-essentia/tools/devloop/studio-scripts/*.json'
+      - 'roblox-games/mare-essentia/docs/**'
       - 'roblox-games/mare-essentia/src/**'
       # Rojo 자산 폴더·빌드 트리 변경도 공식 Studio로 검증한다.
       - 'roblox-games/mare-essentia/default.project.json'
@@ -139,6 +140,19 @@ jobs:
               --jq '.workflow_runs[] | select(.status == "completed" and .head_branch == "main" and .event == "workflow_dispatch") | .display_title' |
               awk -v title="Devloop Studio Capture · $game · $head" '$0 == title {n++} END {print n+0}')
             if ! [[ "$checked" =~ ^[0-9]+$ ]]; then echo 'STUDIO_WATCHDOG_HISTORY_INVALID'; exit 1; fi
+            # [회차 연속성] main이 바뀌어도 직전 성공한 정기 요청의 다음 번호를 복원한다.
+            # 실제 요청 성공 뒤 기록한 표시만 신뢰한다. 로그가 없으면 기존 정확한 소스 회차 수를 사용한다.
+            prior_dispatches=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/studio-autoqa.yml/runs?event=schedule&status=success&per_page=20" --jq '.workflow_runs[].id' 2>/dev/null || true)
+            while IFS= read -r previous_run; do
+              if ! [[ "$previous_run" =~ ^[0-9]+$ ]] || [ "$previous_run" = "$GITHUB_RUN_ID" ]; then continue; fi
+              marker=$(gh run view "$previous_run" --repo "$GITHUB_REPOSITORY" --log 2>/dev/null |
+                sed -nE 's/^.*[[:space:]]STUDIO_WATCHDOG_DISPATCHED_NEXT=([0-9]+)[[:space:]]*$/\1/p' | tail -1 || true)
+              if [[ "$marker" =~ ^[0-9]{1,2}$ ]] && [ "$marker" -lt 17 ]; then
+                checked="$marker"
+                echo "STUDIO_WATCHDOG_CURSOR_RESTORED=$previous_run:$checked"
+                break
+              fi
+            done <<< "$prior_dispatches"
             echo "STUDIO_WATCHDOG_ROTATION_CURSOR=$head:$checked"
           elif [ "$pending" -ge 1 ]; then
             echo "studio already queued/running for $game on $head, skip duplicate"
@@ -231,7 +245,7 @@ jobs:
             echo "STUDIO_PUSH_DEVELOPMENT_SCOPE=$scope"
           elif [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
             # [독립 검사] 기존 스크립트를 새 세션에서 실행한다. 앞 회차의 상태를 신뢰하지 않는다.
-            case $((checked % 9)) in
+            case $((checked % 17)) in
               0) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json ;;
               1) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json ;;
               2) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json ;;
@@ -241,6 +255,14 @@ jobs:
               6) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-motionlab.json ;;
               7) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json ;;
               8) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-startports.json ;;
+              9) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-playbot.json ;;
+              10) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-storybook.json ;;
+              11) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-talk-check.json ;;
+              12) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-gallery-1.json ;;
+              13) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-gallery-2.json ;;
+              14) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-mob-check.json ;;
+              15) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-timelapse.json ;;
+              16) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-nextstep-top.json ;;
             esac
             echo "STUDIO_WATCHDOG_ROTATION_NEXT=$head:$checked:$script"
             current_head=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
@@ -254,3 +276,6 @@ jobs:
           # [단일 Studio 검사] 각 실행 이벤트당 기존 공식 캡처 워크플로를 한 번만 호출한다.
           gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f "script=$script"
           echo "dispatched $game $script"
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            echo "STUDIO_WATCHDOG_DISPATCHED_NEXT=$(((checked + 1) % 17))"
+          fi
