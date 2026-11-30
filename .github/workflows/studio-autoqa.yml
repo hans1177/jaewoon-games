@@ -90,7 +90,7 @@ jobs:
           # [대기열 복구] 구버전의 대기 중인 마레 정밀검사만 취소한다. 실행 중인 검사는 그대로 둔다.
           # 최신 main 정밀검사 한 개를 유지해 반복 변경으로 인한 PC 검사 적체를 방지한다.
           stale_mare=$(printf '%s' "$runs" | jq -r --arg head "$head" --arg game "$game" '
-            .workflow_runs[] | select(.head_sha != $head) |
+            .workflow_runs[] | select(.head_branch == "main" and .head_sha != $head) |
             select(.status == "queued" or .status == "pending" or .status == "requested" or .status == "waiting") |
             select((.display_title // "") | contains(" · " + $game + " ·")) | .id' | head -20)
           if [ -n "$stale_mare" ]; then
