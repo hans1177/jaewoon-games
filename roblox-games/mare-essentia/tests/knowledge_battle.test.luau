@@ -1635,5 +1635,40 @@ do
 	check("심화 의뢰 저장 복원", restored and restored.quests.active.intro_gear_1 ~= nil and restored.quests.done.intro_guild_2 == true)
 end
 
+-- [입문 의뢰 자동 정산] 실제 서버 서비스 경로의 회귀시험 (Studio 실플레이 아님).
+do
+	local st = S.State.new("england", 1700)
+	local H, Q = Registry.handlers, D.Quests.ById
+	local first, second = Q.intro_tavern_1, Q.intro_tavern_2
+	if not table.find(st.companions, "c_halley") then table.insert(st.companions, "c_halley") end
+	for station in st.stations do st.stations[station] = nil end
+	S.Quest.autoReport(st, {})
+	check("입문 자동 정산: 수락 전 지급 금지", not st.quests.done[first.id])
+	check("입문 자동 정산: 선행 잠금", H.Accept(st, { questId = second.id }) == false)
+	local coins = st.coins
+	check("입문 자동 정산: 첫 수락", H.Accept(st, { questId = first.id }) == true)
+	S.Quest.autoReport(st, {})
+	local receipt = st._questRewards and st._questRewards[first.id]
+	check("입문 자동 정산: 완료와 지급", st.quests.done[first.id] == true and st.quests.active[first.id] == nil
+		and receipt and receipt.coins == first.rewardCoins and receipt.fame == first.rewardFame and st.coins >= coins + first.rewardCoins)
+	coins = st.coins
+	check("입문 자동 정산: 수동 재청구 차단", H.Claim(st, { questId = first.id }) == false and st.coins == coins)
+	check("입문 자동 정산: 재수락 차단", H.Accept(st, { questId = first.id }) == false and st.coins == coins)
+	check("입문 자동 정산: 다음 수락", H.Accept(st, { questId = second.id }) == true)
+	S.Quest.autoReport(st, {})
+	check("입문 자동 정산: 직책 미배치 상태 유지", not st.quests.done[second.id] and st.quests.active[second.id] ~= nil)
+	coins = st.coins
+	check("입문 자동 정산: 실제 직책 요청", H.Station(st, { companionId = "c_halley", station = "helm" }) == true)
+	S.Quest.autoReport(st, {})
+	local nextReceipt = st._questRewards and st._questRewards[second.id]
+	check("입문 자동 정산: 직책 목표와 보상", st.quests.done[second.id] == true and st.quests.active[second.id] == nil
+		and nextReceipt and nextReceipt.coins == second.rewardCoins and st.coins >= coins + second.rewardCoins)
+	coins = st.coins
+	check("입문 자동 정산: 두 번째 중복 지급 차단", H.Claim(st, { questId = second.id }) == false and st.coins == coins)
+	local restored = S.State.sanitize(S.State.serialize(st))
+	check("입문 자동 정산: 완료와 직책 저장 복원", restored and restored.quests.done[first.id] == true
+		and restored.quests.done[second.id] == true and restored.stations.helm == "c_halley")
+end
+
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))
 if fail > 0 then error("지식=전투 테스트 실패") end
