@@ -4931,3 +4931,15 @@ test('Devloop Studio routes native motion conversion independently and retains e
   assert.ok(workflow.includes("env.STUDIO_MOTION_ATOM == ''"));
   assert.ok(workflow.includes('STUDIO_SCREENSHOTS_INCOMPLETE'));
 });
+
+// [N: 고정 보관] 실제 실물 변환 이후에만 검증된 모션 파일을 보관한다.
+test('Studio motion uses narrow checkout and exact MYBOX artifact identity',()=>{
+  const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const pre=workflow.slice(workflow.indexOf('$motionOnly ='),workflow.indexOf('$runnerRoot ='));
+  for(const marker of ['STUDIO_CHECKOUT_SCOPE=COMMON_MOTION_MINIMAL',"'/assets/roblox/common-motion-v1/'","'/roblox-games/mare-essentia/src/'",'STUDIO_CHECKOUT_SCOPE=EXISTING_GAME'])assert.ok(pre.includes(marker),marker);
+  assert.ok(workflow.includes('steps.studio_disk.outputs.paths'));
+  const archive=workflow.slice(workflow.indexOf('# [N: 고정 저장]'),workflow.indexOf('# Windows PowerShell only consumes fields'));
+  for(const marker of ['STUDIO_MOTION_MYBOX_UNAVAILABLE','STUDIO_MOTION_MYBOX_CACHE_SPACE_LOW','STUDIO_MOTION_MYBOX_COPY_HASH_MISMATCH','STUDIO_MOTION_MYBOX_FINAL_HASH_MISMATCH','STUDIO_MOTION_MYBOX_MANIFEST_MISMATCH','LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED','common-motion-v1','registered=$false','runtimeVerified=$false','productionVerified=$false'])assert.ok(archive.includes(marker),marker);
+  assert.ok(workflow.indexOf('STUDIO_MOTION_EXPORT_HASH_MISMATCH')<workflow.indexOf('# [N: 고정 저장]'));
+  assert.ok(!archive.includes('.credentials')&&!archive.includes('report.json'));
+});
