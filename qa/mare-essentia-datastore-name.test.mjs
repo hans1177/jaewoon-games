@@ -23,7 +23,7 @@ const core=readText('roblox-games/mare-essentia/src/ServerScriptService/Core.ser
 // [시작 로딩 회귀] 저장을 건드리지 않는 진단만 노출하고, 실제 서버/클라이언트 어느 단계에서 멈췄는지 증명한다.
 test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증거를 남긴다',()=>{
   const capture=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'));
-  assert.equal(capture.length,1000);
+  assert.equal(capture.length,1003,'기존 검사 보존 및 지상전투 독립 검사 3단계 추가');
   // [지상맵 실입력] 비차단 카드 획득 알림은 대기 대상에서 제외하되, 실제 입력 가림막은 계속 검사한다.
   const entry=capture[236];
   assert.equal(entry.type,'click_from_luau');
@@ -38,18 +38,18 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
   assert.match(entry.code,/btn\.Activated:Connect/);
   assert.match(capture[239].code,/FieldEntryStage/);
   // [장시간 검증] 실제 입장·모션 확인 뒤 Studio 임시 생존 보호를 켜고 최종에 반드시 해제한다.
-  assert.match(capture[246].code,/FIELD_QA_GOD_MODE_STUDIO_ONLY/);
-  assert.match(capture[246].code,/FIELD_QA_ALIVE_BEFORE_HOLD/);
-  assert.match(capture[246].code,/workspace:SetAttribute\("DevGod",true\)/);
-  assert.match(capture[999].code,/FIELD_QA_GOD_MODE_LOST/);
-  assert.match(capture[999].code,/workspace:SetAttribute\("DevGod",nil\)/);
+  assert.match(capture[249].code,/FIELD_QA_GOD_MODE_STUDIO_ONLY/);
+  assert.match(capture[249].code,/FIELD_QA_ALIVE_BEFORE_HOLD/);
+  assert.match(capture[249].code,/workspace:SetAttribute\("DevGod",true\)/);
+  assert.match(capture.at(-1).code,/FIELD_QA_GOD_MODE_LOST/);
+  assert.match(capture.at(-1).code,/workspace:SetAttribute\("DevGod",nil\)/);
   const fieldSource=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau');
   assert.match(fieldSource,/if workspace:GetAttribute\("DevGod"\) then pl\.hp = pl\.maxHp end/,'기존 개발 촬영 보호만 재사용');
 
-  // [270단계 확장] 기존 246개 실제 플레이 검사 인덱스·클릭·판정을 보존하고 신규 24단계를 뒤에 추가한다.
-  assert.equal(capture[245].name,'field_actor_after_motion');
-  const extra=capture.slice(246,270);
-  assert.equal(extra.length,24,'기존 246단계 삭제·중간 삽입 금지');
+  // [270단계 확장] 기존 실제 플레이 검사 및 전투 독립 분리 뒤 신규 24단계를 보존한다.
+  assert.equal(capture[248].name,'field_actor_after_motion');
+  const extra=capture.slice(249,273);
+  assert.equal(extra.length,24,'기존 확장 24단계 유지');
   const captures=extra.filter(row=>row.type==='capture').map(row=>row.name);
   assert.deepEqual(captures,[
     'field_registry_181','field_palette_variants','field_ground_visible_extra',
@@ -68,7 +68,7 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
   assert.ok(verifies.some(row=>row.code.includes('actual181Screenshots=false')),'181개 항구 전체 실화면 촬영으로 과대 표기 금지');
   assert.ok(verifies.some(row=>row.code.includes('notPerformancePass=true')),'관측 FPS를 성능 통과로 과대 표기 금지');
   // [전수 회귀] 전체 181개 항구 각각 위치·교역·문화권·외형 4종 검사.
-  const perPort=capture.slice(270,994);
+  const perPort=capture.slice(273,997);
   assert.equal(perPort.length,724,'181개 항구 각각 네 가지 개별 검증 유지');
   assert.ok(perPort.every(row=>row.type==='luau'&&row.ctx==='Client'),'항구 검사는 기존 Studio 실제 Client에서 실행');
   const portIds=new Set();
@@ -77,7 +77,7 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
     const group=perPort.slice(i,i+4);
     const names=group.map((row,j)=>{
       const match=row.code.match(/PORT_(?:GEO|TRADE|CULTURE|APPEARANCE)_PASS:([a-z0-9_]+)/);
-      assert.ok(match,'항구 개별 검사 기록 누락: '+(270+i+j));
+      assert.ok(match,'항구 개별 검사 기록 누락: '+(273+i+j));
       assert.ok(row.code.includes(expectedKinds[j]),'항구 개별 검증 분야 순서 변경');
       return match[1];
     });
@@ -86,7 +86,7 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
     portIds.add(names[0]);
   }
   assert.equal(portIds.size,181,'등록 181개 항구 검사 유지');
-  const aggregate=capture.slice(994);
+  const aggregate=capture.slice(997);
   assert.equal(aggregate.length,6,'전체 카탈로그/상징물/다양성/실플레이 최종 검증');
   for(const marker of [
     'NATION_START_PORT_PASS','TRADE_GOODS_PASS','LANDMARKS_PASS',
@@ -171,7 +171,7 @@ test('서재 백과 책 판면·모바일 넘기기·시설 내 교역 평균가
   assert.match(source,/function RENDERERS\.codex\(\)/);
   assert.match(source,/function RENDERERS\.tech\(\)/);
   assert.match(source,/function RENDERERS\.encyclopedia\(\)/);
-  assert.equal(capture.length,1000);
+  assert.equal(capture.length,1003,'기존 검사 보존 및 지상전투 독립 검사 3단계 추가');
   assert.match(capture[39].code,/TRADE_TAB_DETAIL_NOT_VISIBLE/);
   assert.match(capture[122].code,/TRADE_TAB_MENU_PASS/);
   assert.match(capture[123].code,/TRADE_TAB_PRICES_AND_ACTIONS_PASS/);
@@ -197,7 +197,7 @@ test('시각 우선 메뉴는 하단 도크 또는 넓은 화면 기능 레일�
   assert.match(source,/tabLayout\.Wraps = false/);
   assert.match(tabs,/mkButton\(H\.tabStrip, TAB_NAME\[id\]/);
   assert.match(tabs,/openTab\(id\)/);
-  assert.equal(capture.length,1000);
+  assert.equal(capture.length,1003,'기존 검사 보존 및 지상전투 독립 검사 3단계 추가');
   assert.equal(capture[88].name,'ui_mobile_bottom_dock');
   for(const claim of ['MOBILE_TABS_NOT_ONE_ROW','MOBILE_TAB_NOT_TOP','MOBILE_TAB_BODY_OVERLAP','MOBILE_LEFT_SPACE_NOT_RECLAIMED','MOBILE_TABS_WRAPPED_TO_SECOND_ROW','MOBILE_LAST_TAB_NOT_REACHABLE','MENU_RAIL_BODY_OVERLAP']) assert.ok(capture[87].code.includes(claim),claim);
 });
@@ -214,7 +214,7 @@ test('새 항해 첫 카드 창 오발동 차단과 가죽·양피지 버튼 계
   assert.doesNotMatch(buttonCode,/Color3\.fromRGB\(183, 215, 236\)/);
   assert.match(buttonCode,/elseif good or travel then Color3\.fromRGB\(251, 237, 208\)/);
   assert.match(source,/local groupWidth = cashWidth \+ \(if showRecent then recentWidth \+ 8 else 0\)/);
-  assert.equal(capture.length,1000);
+  assert.equal(capture.length,1003,'기존 검사 보존 및 지상전투 독립 검사 3단계 추가');
 });
 
 test('항구 장면의 소품 선택은 Luau 복수 반환 조건식 없이 실행된다', () => {
@@ -770,7 +770,7 @@ test('1단 검병·궁수 편성은 유지하면서 승인된 R15 체형 3종 �
 test('스튜디오 탐험 실증은 현재 공격·회피 메달과 집안별 두 무기를 검사한다',()=>{
   const path='roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json';
   const script=JSON.parse(readText(path));
-  assert.equal(script.length,1000,'기존 전체 스튜디오 검사 순서 유지');
+  assert.equal(script.length,1003,'기존 검사 보존 및 지상전투 독립 검사 3단계 추가');
   // [실제 카드 대전 종료] 접힌 메뉴를 화면에서 먼저 클릭한 후 그 안의 건너뛰기를 실제 터치한다.
   assert.equal(script[155].label,'card_practice_menu_open');
   assert.match(script[155].code,/CARD_PRACTICE_MENU_REAL_CLICK/);
@@ -788,7 +788,7 @@ test('스튜디오 탐험 실증은 현재 공격·회피 메달과 집안별 �
 
   const entry=script[239].code;
   const motion=script[241].code;
-  const live=script[244].code;
+  const live=script.slice(244,248).map(row=>row.code).join('\n');
   assert.ok(entry.includes('FIELD_QA_ENTRY_FAIL:'),'실제 UI로 탐험 입장 검증 필수');
   assert.ok(entry.includes('FieldCombatReady'),'실제 전투 준비 검증 필수');
   // [승인 원화 회귀] 새 공격 원화는 완성형 PNG를 검증하고, 구형 아이콘만 메달 테두리를 검증한다.
@@ -3793,7 +3793,7 @@ test('조선소 Studio QA는 정비와 비교 페이지를 각각 실제 클릭�
 test('스튜디오 R15 보행 검증은 자동 대련 루프의 관절 덮어쓰기를 차단한다', () => {
   const scene = readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau');
   const steps = JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'));
-  assert.equal(steps.length,1000);
+  assert.equal(steps.length,1003,'기존 검사 보존 및 지상전투 독립 검사 3단계 추가');
   assert.match(scene, /RunService:IsStudio\(\) and folder:GetAttribute\("R15MotionProbe"\) == true/);
   for (const step of [204, 208]) {
     assert.match(steps[step].code, /scene:SetAttribute\("R15MotionProbe",true\)/);
@@ -4060,7 +4060,7 @@ test('항구 NPC의 커프·장화·장신구는 관절에 맞고 원본 금속 
   assert.ok(pose.includes('decal.Color3 = Color3.new(1, 1, 1)'));
   // [기존 Studio 촬영] 검은 얼굴만 확대하지 말고 손목·배지와 의상까지 한 화면에 기록한다.
   const shot=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
-  assert.equal(shot.length,1000);
+  assert.equal(shot.length,1003,'기존 검사 보존 및 지상전투 독립 검사 3단계 추가');
   const focus=shot.findIndex(row=>row.type==='capture' && row.name==='harbor_npc_face_front');
   assert.ok(focus>0);
   assert.ok(shot[focus-1].code.includes('head.Position-Vector3.new(0,1.10,0)'));
@@ -4134,11 +4134,11 @@ test('항구 원경 절벽과 언덕은 원본 배율로 목표 폭을 맞추고
   for(const name of ['cliff-cornerlarge-stone','cliff-large-stone','cliff-cornerinnerlarge-rock','cliff-diagonal-rock','ground-hills'])
     assert.ok(source.includes('"'+name+'"'),'기존 무료 원경 자산 보존: '+name);
   const shot=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'));
-  assert.equal(shot.length,1000,'기존 전체 1000단계 유지');
+  assert.equal(shot.length,1003,'기존 검사 보존 및 지상전투 독립 검사 3단계 추가');
   assert.equal(shot[180].type,'luau');
   assert.match(shot[180].code,/PortCoastCliffDepthCount/);
   assert.match(shot[180].code,/PORT_COAST_CLIFF_RENDER_MISSING/);
-  assert.ok(shot[999].code.includes('STUDIO_1000_FINAL_STATE_PASS'));
+  assert.ok(shot.at(-1).code.includes('STUDIO_1000_FINAL_STATE_PASS'));
 });
 
 // [환경 원근 리그레션] CC0 8종의 원본·권한·전장 높이 연출이 같은 main 리비전에 함께 존재해야 한다.
@@ -4602,7 +4602,7 @@ test('13 representative port Studio captures fail closed on build and retain bot
   assert.match(workflow,/PORTS\) script=roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-startports\.json/,'항구 실화면 스크립트 전송');
   assert.match(workflow,/\*\) scope=FULL ;;\s*esac/,'기존 복합 변경 시 전체 회귀 폴백 유지');
   const core=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'));
-  assert.equal(core.length,1000,'기존 실제 플레이 검증 1,000단계는 별도로 유지');
+  assert.equal(core.length,1003,'기존 검사 보존 및 지상전투 독립 검사 3단계 추가');
 });
 
 // [항구 지시서 자동 배치] 기존 필지의 승인된 현지 모델만 선택하고 미로딩이면 기존 표현을 유지한다.
