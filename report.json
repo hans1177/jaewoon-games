@@ -1,5 +1,5 @@
 {
- "sourceRevision": "63069b2cc501b717bab2510620f59894d922f04f",
+ "sourceRevision": "04698d50fdb78fa275d469f801f586759cfe5630",
  "log": [
   {
    "step": 1,
@@ -435,7 +435,7 @@
    "step": 97,
    "click": "qa_tab_status_to_tech",
    "at": "74,375",
-   "out": "74,375 CLICK=FACILITY_TAB_status_TO_tech\ntext",
+   "out": "74,375 CLICK=FACILITY_TAB_status_TO_tech HIT= INSET=0,58\ntext",
    "inputAction": {
     "datamodel_type": "Client",
     "actions": [
@@ -548,11 +548,457 @@
    "step": 120,
    "ctx": "Client",
    "out": "QA_TRADE_INLINE_OPEN\ntext"
+  },
+  {
+   "step": 122,
+   "ctx": "Client",
+   "out": "TRADE_TAB_MENU_PASS\ntext"
+  },
+  {
+   "step": 123,
+   "ctx": "Client",
+   "out": "TRADE_TAB_PRICES_AND_ACTIONS_PASS\ntext"
+  },
+  {
+   "step": 124,
+   "capture": "ui_trade_inline",
+   "files": 1
+  },
+  {
+   "step": 125,
+   "ctx": "Client",
+   "out": "QA_YARD_INLINE_OPEN\ntext"
+  },
+  {
+   "step": 127,
+   "ctx": "Client",
+   "out": "YARD_MAINTENANCE_PASS\ntext"
+  },
+  {
+   "step": 128,
+   "click": "yard_compare_tab",
+   "at": "117,263",
+   "out": "117,263 CLICK=YARD_COMPARE_TAB\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 117,
+      "y": 263
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 130,
+   "ctx": "Client",
+   "out": "YARD_COMPARE_PAGE_PASS\ntext"
+  },
+  {
+   "step": 131,
+   "ctx": "Client",
+   "out": "SHIP_INLINE_COMPARISON_PASS\ntext"
+  },
+  {
+   "step": 132,
+   "capture": "ui_yard_inline",
+   "files": 1
+  },
+  {
+   "step": 133,
+   "click": "yard_book_close",
+   "at": "1003,45",
+   "out": "1003,45 CLICK=시설닫기\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 1003,
+      "y": 45
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 135,
+   "ctx": "Client",
+   "out": "FACILITY_TAB_CLOSE_PASS\ntext"
+  },
+  {
+   "step": 136,
+   "capture": "ui_facility_book_closed",
+   "files": 1
+  },
+  {
+   "step": 137,
+   "ctx": "Client",
+   "out": "VOYAGE_QA_EVENT_OPEN\ntext"
+  },
+  {
+   "step": 139,
+   "ctx": "Client",
+   "out": "VOYAGE_QA_EVENT_GATE_PASS\ntext"
+  },
+  {
+   "step": 140,
+   "ctx": "Client",
+   "out": "VOYAGE_QA_RESUMED_AFTER_EVENT:false:이미 이 항구에 있어요\ntext"
+  },
+  {
+   "step": 141,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
+  },
+  {
+   "step": 143,
+   "ctx": "Client",
+   "out": "DEV Deck\ntext"
+  },
+  {
+   "step": 145,
+   "ctx": "Client",
+   "out": "CARD_DECK_RUNTIME_PASS\ntext"
+  },
+  {
+   "step": 146,
+   "capture": "cb0_deck",
+   "files": 1
+  },
+  {
+   "step": 147,
+   "ctx": "Client",
+   "out": "CARD_BOOK_RUNTIME_PASS\ntext"
+  },
+  {
+   "step": 148,
+   "ctx": "Client",
+   "out": "DEV Practice\ntext"
+  },
+  {
+   "step": 150,
+   "ctx": "Client",
+   "out": "CARD_PRACTICE_RUNTIME_PASS\ntext"
+  },
+  {
+   "step": 151,
+   "capture": "cb1",
+   "files": 1
+  },
+  {
+   "step": 152,
+   "ctx": "Client",
+   "out": "CARD_BOARD_RUNTIME_PASS\ntext"
+  },
+  {
+   "step": 154,
+   "capture": "cb2",
+   "files": 1
+  },
+  {
+   "step": 155,
+   "click": "card_practice_menu_open",
+   "at": "979,23",
+   "out": "979,23 CARD_PRACTICE_MENU_REAL_CLICK\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 979,
+      "y": 23
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 157,
+   "click": "card_practice_exit",
+   "at": "944,201",
+   "out": "944,201 CARD_PRACTICE_EXIT_REAL_CLICK\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 944,
+      "y": 201
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 158,
+   "ctx": "Client",
+   "out": "started\ntext"
+  },
+  {
+   "step": 160,
+   "capture": "v1_start",
+   "files": 1
+  },
+  {
+   "step": 162,
+   "capture": "v2_event",
+   "files": 1
+  },
+  {
+   "step": 163,
+   "ctx": "Client",
+   "out": "stream=false parts=44/44 ex=galleon_hull_darkwood:0:83.23200225830078, 18.653249740600586, 29.482744216918945:MeshPart;galleon_hull_hull:0:83.23200225830078, 15.147000312805176, 28.048315048217773:MeshPart;galleon_hull_hull2:0:83.23200225830078, 13.60425090789795, 28.048315048217773:MeshPart;galleon_hull_seam:0:83.51212310791016, 15.978890419006348, 28.645360946655273:MeshPart vp=524.4978637695312, 296.759033203125, 119.2900390625 on=true parent=VoyageScene fog=2567.65478515625 brightness=0.8356656432151794 atmo=0.25469970703125 camdist=128.1909942626953\ntext"
+  },
+  {
+   "step": 165,
+   "capture": "v3_event2",
+   "files": 1
+  },
+  {
+   "step": 167,
+   "capture": "v4_late",
+   "files": 1
+  },
+  {
+   "step": 168,
+   "ctx": "Client",
+   "out": "nil\ntext"
+  },
+  {
+   "step": 169,
+   "ctx": "Client",
+   "out": "play ok=true nil\ntext"
+  },
+  {
+   "step": 171,
+   "capture": "b1_start",
+   "files": 1
+  },
+  {
+   "step": 172,
+   "ctx": "Client",
+   "out": "NAVAL_BATTLE_RUNTIME_PASS\ntext"
+  },
+  {
+   "step": 174,
+   "capture": "b2_mid",
+   "files": 1
+  },
+  {
+   "step": 175,
+   "ctx": "Client",
+   "out": "LOGS(4): [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting  // AssistantCommand:7: QA_NAV_AFTER_TARGET_NOT_SELECTED:FacilityTab_status // ContentId: rbxassetid://112821491289063 failed due to: HTTP 502 // ContentId: rbxassetid://80802521219239 failed due to: HttpError: Unknown\ntext"
+  },
+  {
+   "step": 176,
+   "ctx": "Server",
+   "out": "LOGS(14): [QA] FAIL asset AssetIds.CardArt/af_03 rbxassetid://72489040757878 status=TIMEOUT_16S // [QA] FAIL asset AssetIds.CardArt/af_15 rbxassetid://77023165428158 status=TIMEOUT_16S // [QA] FAIL asset AssetIds.CardArt/af_18 rbxassetid://118991943570083 status=TIMEOUT_16S // [QA] FAIL asset AssetIds.CardArt/af_19 rbxassetid://84277154996754 status=TIMEOUT_16S // [QA] FAIL asset AssetIds.CardArt/af_20 rbxassetid://127901409008767 status=TIMEOUT_16S // [QA] FAIL asset AssetIds.CardArt/af_21 rbxassetid://111354468006719 status=TIMEOUT_16S // [QA] FAIL asset AssetIds.CardArt/af_22 rbxassetid://119070096794028 status=TIMEOUT_16S // [QA] FAIL asset AssetIds.CardArt/af_23 rbxassetid://117987173105638 status=TIMEOUT_16S // [QA] FAIL asset AssetIds.CardArt/af_24 rbxassetid://128540491426332 status=TIMEOUT_16S // [QA] FAIL asset AssetIds.CardArt/af_25 rbxassetid://112673350014015 status=TIMEOUT_16S // [QA] FAIL asset AssetIds.CardArt/af_26 rbxassetid://96220821139992 status=TIMEOUT_16S // [QA] FAIL asset AssetIds.CardArt/af_27 rbxassetid://94697033199501 status=TIMEOUT_16S // ContentId: rbxassetid://112821491289063 failed due to: HTTP 502 // ContentId: rbxassetid://80802521219239 failed due to: HttpError: Unknown\ntext"
+  },
+  {
+   "step": 177,
+   "ctx": "Client",
+   "out": "build ok=true nil\ntext"
+  },
+  {
+   "step": 179,
+   "ctx": "Client",
+   "out": "bound\ntext"
+  },
+  {
+   "step": 180,
+   "ctx": "Client",
+   "out": "NPC_ROUTE_AUDIT_PASS checked=41 relocated=11 fallback=2 cliffs=5\ntext"
+  },
+  {
+   "step": 181,
+   "ctx": "Client",
+   "out": "HARBOR_NPC_STAGE_PAIR_FOUND distance=5\ntext"
+  },
+  {
+   "step": 183,
+   "capture": "harbor_npc_sparring_01",
+   "files": 1
+  },
+  {
+   "step": 185,
+   "capture": "harbor_npc_sparring_02",
+   "files": 1
+  },
+  {
+   "step": 187,
+   "capture": "harbor_npc_sparring_03",
+   "files": 1
+  },
+  {
+   "step": 189,
+   "capture": "harbor_npc_sparring_04",
+   "files": 1
+  },
+  {
+   "step": 191,
+   "capture": "harbor_npc_sparring_05",
+   "files": 1
+  },
+  {
+   "step": 193,
+   "capture": "harbor_npc_sparring_06",
+   "files": 1
+  },
+  {
+   "step": 195,
+   "capture": "harbor_npc_sparring_07",
+   "files": 1
+  },
+  {
+   "step": 197,
+   "capture": "harbor_npc_sparring_08",
+   "files": 1
+  },
+  {
+   "step": 198,
+   "ctx": "Client",
+   "out": "R15_MOTION_IDLE\ntext"
+  },
+  {
+   "step": 200,
+   "capture": "harbor_motion_idle",
+   "files": 1
+  },
+  {
+   "step": 201,
+   "ctx": "Client",
+   "out": "R15_MOTION_WALK\ntext"
+  },
+  {
+   "step": 203,
+   "capture": "harbor_motion_walk",
+   "files": 1
+  },
+  {
+   "step": 204,
+   "ctx": "Client",
+   "out": "MOTION_WALK_CONTRALATERAL_PASS JOINTS=6 PHASES=2 WORLD_FORWARD=2 ACTIVE_WALKERS=3 CARRY_FORWARD=true\ntext"
+  },
+  {
+   "step": 205,
+   "ctx": "Client",
+   "out": "R15_MOTION_RUN\ntext"
+  },
+  {
+   "step": 207,
+   "capture": "harbor_motion_run",
+   "files": 1
+  },
+  {
+   "step": 208,
+   "ctx": "Client",
+   "out": "MOTION_RUN_CONTRALATERAL_PASS JOINTS=6 PHASES=2 WORLD_FORWARD=2\ntext"
+  },
+  {
+   "step": 209,
+   "ctx": "Client",
+   "out": "R15_MOTION_ATTACK\ntext"
+  },
+  {
+   "step": 211,
+   "capture": "harbor_motion_attack",
+   "files": 1
+  },
+  {
+   "step": 212,
+   "ctx": "Client",
+   "out": "R15_MOTION_SHOOT\ntext"
+  },
+  {
+   "step": 214,
+   "capture": "harbor_motion_shoot",
+   "files": 1
+  },
+  {
+   "step": 215,
+   "ctx": "Client",
+   "out": "R15_MOTION_RELOAD\ntext"
+  },
+  {
+   "step": 217,
+   "capture": "harbor_motion_reload",
+   "files": 1
+  },
+  {
+   "step": 218,
+   "ctx": "Client",
+   "out": "R15_MOTION_GUARD\ntext"
+  },
+  {
+   "step": 220,
+   "capture": "harbor_motion_guard",
+   "files": 1
+  },
+  {
+   "step": 221,
+   "ctx": "Client",
+   "out": "R15_MOTION_HURT\ntext"
+  },
+  {
+   "step": 223,
+   "capture": "harbor_motion_hurt",
+   "files": 1
+  },
+  {
+   "step": 224,
+   "ctx": "Client",
+   "out": "R15_MOTION_CHEER\ntext"
+  },
+  {
+   "step": 226,
+   "capture": "harbor_motion_cheer",
+   "files": 1
+  },
+  {
+   "step": 227,
+   "ctx": "Client",
+   "out": "R15_MOTION_TALK\ntext"
+  },
+  {
+   "step": 229,
+   "capture": "harbor_motion_talk",
+   "files": 1
+  },
+  {
+   "step": 230,
+   "ctx": "Client",
+   "out": "MOTION_VILLAGER_GESTURES_PASS KINDS=9 DISTINCT=9 WALKING_WORK=2\ntext"
+  },
+  {
+   "step": 231,
+   "ctx": "Client",
+   "out": "NPC_FACE_FRONT_PASS R15=49 BACKWARDS=0 DECAL=rbxasset://textures/face.png\ntext"
+  },
+  {
+   "step": 232,
+   "capture": "harbor_npc_face_front",
+   "files": 1
+  },
+  {
+   "step": 233,
+   "ctx": "Client",
+   "out": "FIELD_QA_OPEN_EXPLORE_TAB GUI_ENABLED=true UNLOCKED_BEFORE=0\ntext"
   }
  ],
  "errors": [
-  "step99:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] 101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:6: QA_NAV_AFTER_TARGET_NOT_SELECTED | text",
-  "step122:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:7: TRADE_TAB_SEARCH_MISSING | text"
+  "step99:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] stant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:7: QA_NAV_AFTER_TARGET_NOT_SELECTED:FacilityTab_status | text",
+  "step235:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:34: FIELD_ENTRY_AVAILABLE_BUTTON_COUNT expected=12 got=0 locked=1 | text"
  ],
  "stepFailures": [
   {
@@ -560,16 +1006,16 @@
    "type": "luau",
    "context": "Client",
    "signature": "QA_NAV_AFTER_TARGET_NOT_SELECTED",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:6: QA_NAV_AFTER_TARGET_NOT_SELECTED | text",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:7: QA_NAV_AFTER_TARGET_NOT_SELECTED:FacilityTab_status | text",
    "nextScreenshot": "qa_click_status_to_tech",
    "continuation": "INDEPENDENT_MENU_RESET"
   },
   {
-   "step": 122,
+   "step": 235,
    "type": "luau",
    "context": "Client",
-   "signature": "TRADE_TAB_SEARCH_MISSING",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:7: TRADE_TAB_SEARCH_MISSING | text",
+   "signature": "FIELD_ENTRY_AVAILABLE_BUTTON_COUNT",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:34: FIELD_ENTRY_AVAILABLE_BUTTON_COUNT expected=12 got=0 locked=1 | text",
    "nextScreenshot": null,
    "continuation": "ABORT_REQUIRED"
   }
@@ -578,492 +1024,492 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28001
+   "elapsedMs": 28006
   },
   {
    "step": 1,
    "type": "capture",
-   "elapsedMs": 1464
+   "elapsedMs": 1735
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 266
+   "elapsedMs": 333
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 251
+   "elapsedMs": 316
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 266
+   "elapsedMs": 547
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 415
+   "elapsedMs": 407
   },
   {
    "step": 6,
    "type": "click_from_luau",
-   "elapsedMs": 1111
+   "elapsedMs": 1331
   },
   {
    "step": 7,
    "type": "wait",
-   "elapsedMs": 2009
+   "elapsedMs": 2012
   },
   {
    "step": 8,
    "type": "capture",
-   "elapsedMs": 1215
+   "elapsedMs": 1550
   },
   {
    "step": 9,
    "type": "luau",
-   "elapsedMs": 265
+   "elapsedMs": 329
   },
   {
    "step": 10,
    "type": "wait",
-   "elapsedMs": 413
+   "elapsedMs": 409
   },
   {
    "step": 11,
    "type": "click_from_luau",
-   "elapsedMs": 1141
+   "elapsedMs": 1481
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 2013
+   "elapsedMs": 2003
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 966
+   "elapsedMs": 1504
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 429
+   "elapsedMs": 326
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 408
+   "elapsedMs": 412
   },
   {
    "step": 16,
    "type": "click_from_luau",
-   "elapsedMs": 1132
+   "elapsedMs": 1171
   },
   {
    "step": 17,
    "type": "wait",
-   "elapsedMs": 1708
+   "elapsedMs": 1710
   },
   {
    "step": 18,
    "type": "capture",
-   "elapsedMs": 1258
+   "elapsedMs": 2524
   },
   {
    "step": 19,
    "type": "wait",
-   "elapsedMs": 1810
+   "elapsedMs": 1803
   },
   {
    "step": 20,
    "type": "capture",
-   "elapsedMs": 2894
+   "elapsedMs": 3057
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 1802
+   "elapsedMs": 1800
   },
   {
    "step": 22,
    "type": "capture",
-   "elapsedMs": 3876
+   "elapsedMs": 3885
   },
   {
    "step": 23,
    "type": "wait",
-   "elapsedMs": 3710
+   "elapsedMs": 3711
   },
   {
    "step": 24,
    "type": "capture",
-   "elapsedMs": 1875
+   "elapsedMs": 2060
   },
   {
    "step": 25,
    "type": "luau",
-   "elapsedMs": 2861
+   "elapsedMs": 4105
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 412
+   "elapsedMs": 499
   },
   {
    "step": 27,
    "type": "wait",
-   "elapsedMs": 2502
+   "elapsedMs": 2500
   },
   {
    "step": 28,
    "type": "capture",
-   "elapsedMs": 2075
+   "elapsedMs": 2965
   },
   {
    "step": 29,
    "type": "luau",
-   "elapsedMs": 2452
+   "elapsedMs": 1907
   },
   {
    "step": 30,
    "type": "luau",
-   "elapsedMs": 522
+   "elapsedMs": 924
   },
   {
    "step": 31,
    "type": "luau",
-   "elapsedMs": 538
+   "elapsedMs": 502
   },
   {
    "step": 32,
    "type": "wait",
-   "elapsedMs": 2502
+   "elapsedMs": 2500
   },
   {
    "step": 33,
    "type": "luau",
-   "elapsedMs": 134
+   "elapsedMs": 321
   },
   {
    "step": 34,
    "type": "capture",
-   "elapsedMs": 2145
+   "elapsedMs": 1913
   },
   {
    "step": 35,
    "type": "luau",
-   "elapsedMs": 563
+   "elapsedMs": 512
   },
   {
    "step": 36,
    "type": "luau",
-   "elapsedMs": 520
+   "elapsedMs": 486
   },
   {
    "step": 37,
    "type": "wait",
-   "elapsedMs": 2510
+   "elapsedMs": 2504
   },
   {
    "step": 38,
    "type": "luau",
-   "elapsedMs": 229
+   "elapsedMs": 556
   },
   {
    "step": 39,
    "type": "luau",
-   "elapsedMs": 1217
+   "elapsedMs": 527
   },
   {
    "step": 40,
    "type": "capture",
-   "elapsedMs": 2094
+   "elapsedMs": 2244
   },
   {
    "step": 41,
    "type": "luau",
-   "elapsedMs": 1104
+   "elapsedMs": 616
   },
   {
    "step": 42,
    "type": "click_from_luau",
-   "elapsedMs": 1726
+   "elapsedMs": 2902
   },
   {
    "step": 43,
    "type": "wait",
-   "elapsedMs": 858
+   "elapsedMs": 864
   },
   {
    "step": 44,
    "type": "luau",
-   "elapsedMs": 403
+   "elapsedMs": 238
   },
   {
    "step": 45,
    "type": "capture",
-   "elapsedMs": 2408
+   "elapsedMs": 2318
   },
   {
    "step": 46,
    "type": "luau",
-   "elapsedMs": 576
+   "elapsedMs": 586
   },
   {
    "step": 47,
    "type": "wait",
-   "elapsedMs": 2511
+   "elapsedMs": 2513
   },
   {
    "step": 48,
    "type": "luau",
-   "elapsedMs": 136
+   "elapsedMs": 715
   },
   {
    "step": 49,
    "type": "capture",
-   "elapsedMs": 2274
+   "elapsedMs": 2439
   },
   {
    "step": 50,
    "type": "luau",
-   "elapsedMs": 601
+   "elapsedMs": 530
   },
   {
    "step": 51,
    "type": "click_from_luau",
-   "elapsedMs": 2475
+   "elapsedMs": 1932
   },
   {
    "step": 52,
    "type": "wait",
-   "elapsedMs": 852
+   "elapsedMs": 859
   },
   {
    "step": 53,
    "type": "luau",
-   "elapsedMs": 99
+   "elapsedMs": 257
   },
   {
    "step": 54,
    "type": "capture",
-   "elapsedMs": 1589
+   "elapsedMs": 2085
   },
   {
    "step": 55,
    "type": "luau",
-   "elapsedMs": 398
+   "elapsedMs": 484
   },
   {
    "step": 56,
    "type": "wait",
-   "elapsedMs": 2502
+   "elapsedMs": 2512
   },
   {
    "step": 57,
    "type": "luau",
-   "elapsedMs": 244
+   "elapsedMs": 1164
   },
   {
    "step": 58,
    "type": "capture",
-   "elapsedMs": 1522
+   "elapsedMs": 2278
   },
   {
    "step": 59,
    "type": "luau",
-   "elapsedMs": 394
+   "elapsedMs": 1061
   },
   {
    "step": 60,
    "type": "luau",
-   "elapsedMs": 391
+   "elapsedMs": 735
   },
   {
    "step": 61,
    "type": "wait",
-   "elapsedMs": 2504
+   "elapsedMs": 2500
   },
   {
    "step": 62,
    "type": "luau",
-   "elapsedMs": 356
+   "elapsedMs": 521
   },
   {
    "step": 63,
    "type": "capture",
-   "elapsedMs": 1571
+   "elapsedMs": 2100
   },
   {
    "step": 64,
    "type": "luau",
-   "elapsedMs": 396
+   "elapsedMs": 535
   },
   {
    "step": 65,
    "type": "luau",
-   "elapsedMs": 355
+   "elapsedMs": 490
   },
   {
    "step": 66,
    "type": "wait",
-   "elapsedMs": 2510
+   "elapsedMs": 2512
   },
   {
    "step": 67,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 211
   },
   {
    "step": 68,
    "type": "capture",
-   "elapsedMs": 1096
+   "elapsedMs": 1469
   },
   {
    "step": 69,
    "type": "luau",
-   "elapsedMs": 3088
+   "elapsedMs": 3309
   },
   {
    "step": 70,
    "type": "luau",
-   "elapsedMs": 183
+   "elapsedMs": 206
   },
   {
    "step": 71,
    "type": "wait",
-   "elapsedMs": 2502
+   "elapsedMs": 2501
   },
   {
    "step": 72,
    "type": "luau",
-   "elapsedMs": 97
+   "elapsedMs": 209
   },
   {
    "step": 73,
    "type": "capture",
-   "elapsedMs": 739
+   "elapsedMs": 1041
   },
   {
    "step": 74,
    "type": "luau",
-   "elapsedMs": 669
+   "elapsedMs": 457
   },
   {
    "step": 75,
    "type": "luau",
-   "elapsedMs": 186
+   "elapsedMs": 218
   },
   {
    "step": 76,
    "type": "wait",
-   "elapsedMs": 2504
+   "elapsedMs": 2506
   },
   {
    "step": 77,
    "type": "luau",
-   "elapsedMs": 273
+   "elapsedMs": 177
   },
   {
    "step": 78,
    "type": "capture",
-   "elapsedMs": 791
+   "elapsedMs": 943
   },
   {
    "step": 79,
    "type": "luau",
-   "elapsedMs": 189
+   "elapsedMs": 207
   },
   {
    "step": 80,
    "type": "capture",
-   "elapsedMs": 868
+   "elapsedMs": 1007
   },
   {
    "step": 81,
    "type": "luau",
-   "elapsedMs": 198
+   "elapsedMs": 193
   },
   {
    "step": 82,
    "type": "wait",
-   "elapsedMs": 602
+   "elapsedMs": 607
   },
   {
    "step": 83,
    "type": "capture",
-   "elapsedMs": 974
+   "elapsedMs": 951
   },
   {
    "step": 84,
    "type": "luau",
-   "elapsedMs": 191
+   "elapsedMs": 175
   },
   {
    "step": 85,
    "type": "luau",
-   "elapsedMs": 314
+   "elapsedMs": 199
   },
   {
    "step": 86,
    "type": "wait",
-   "elapsedMs": 1108
+   "elapsedMs": 1101
   },
   {
    "step": 87,
    "type": "luau",
-   "elapsedMs": 218
+   "elapsedMs": 204
   },
   {
    "step": 88,
    "type": "capture",
-   "elapsedMs": 1016
+   "elapsedMs": 797
   },
   {
    "step": 89,
    "type": "luau",
-   "elapsedMs": 193
+   "elapsedMs": 179
   },
   {
    "step": 90,
    "type": "wait",
-   "elapsedMs": 404
+   "elapsedMs": 405
   },
   {
    "step": 91,
    "type": "luau",
-   "elapsedMs": 198
+   "elapsedMs": 199
   },
   {
    "step": 92,
    "type": "luau",
-   "elapsedMs": 191
+   "elapsedMs": 179
   },
   {
    "step": 93,
    "type": "wait",
-   "elapsedMs": 2510
+   "elapsedMs": 2503
   },
   {
    "step": 94,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 84
   },
   {
    "step": 95,
    "type": "capture",
-   "elapsedMs": 935
+   "elapsedMs": 1153
   },
   {
    "step": 96,
    "type": "luau",
-   "elapsedMs": 1311
+   "elapsedMs": 1215
   },
   {
    "step": 97,
    "type": "click_from_luau",
-   "elapsedMs": 772
+   "elapsedMs": 983
   },
   {
    "step": 98,
@@ -1073,138 +1519,713 @@
   {
    "step": 99,
    "type": "luau",
-   "elapsedMs": 125
+   "elapsedMs": 296
   },
   {
    "step": 100,
    "type": "capture",
-   "elapsedMs": 822
+   "elapsedMs": 850
   },
   {
    "step": 101,
    "type": "luau",
-   "elapsedMs": 193
+   "elapsedMs": 210
   },
   {
    "step": 102,
    "type": "wait",
-   "elapsedMs": 2508
+   "elapsedMs": 2507
   },
   {
    "step": 103,
    "type": "luau",
-   "elapsedMs": 192
+   "elapsedMs": 111
   },
   {
    "step": 104,
    "type": "capture",
-   "elapsedMs": 1106
+   "elapsedMs": 1016
   },
   {
    "step": 105,
    "type": "luau",
-   "elapsedMs": 195
+   "elapsedMs": 201
   },
   {
    "step": 106,
    "type": "luau",
-   "elapsedMs": 216
+   "elapsedMs": 203
   },
   {
    "step": 107,
    "type": "wait",
-   "elapsedMs": 2514
+   "elapsedMs": 2511
   },
   {
    "step": 108,
    "type": "luau",
-   "elapsedMs": 74
+   "elapsedMs": 213
   },
   {
    "step": 109,
    "type": "capture",
-   "elapsedMs": 822
+   "elapsedMs": 904
   },
   {
    "step": 110,
    "type": "luau",
-   "elapsedMs": 208
+   "elapsedMs": 202
   },
   {
    "step": 111,
    "type": "click_from_luau",
-   "elapsedMs": 999
+   "elapsedMs": 1034
   },
   {
    "step": 112,
    "type": "wait",
-   "elapsedMs": 863
+   "elapsedMs": 865
   },
   {
    "step": 113,
    "type": "luau",
-   "elapsedMs": 69
+   "elapsedMs": 218
   },
   {
    "step": 114,
    "type": "capture",
-   "elapsedMs": 983
+   "elapsedMs": 1090
   },
   {
    "step": 115,
    "type": "luau",
-   "elapsedMs": 204
+   "elapsedMs": 199
   },
   {
    "step": 116,
    "type": "wait",
-   "elapsedMs": 2501
+   "elapsedMs": 2505
   },
   {
    "step": 117,
    "type": "luau",
-   "elapsedMs": 180
+   "elapsedMs": 105
   },
   {
    "step": 118,
    "type": "capture",
-   "elapsedMs": 1037
+   "elapsedMs": 1090
   },
   {
    "step": 119,
    "type": "luau",
-   "elapsedMs": 229
+   "elapsedMs": 216
   },
   {
    "step": 120,
    "type": "luau",
-   "elapsedMs": 218
+   "elapsedMs": 211
   },
   {
    "step": 121,
    "type": "wait",
-   "elapsedMs": 3010
+   "elapsedMs": 3002
   },
   {
    "step": 122,
    "type": "luau",
-   "elapsedMs": 261
+   "elapsedMs": 164
+  },
+  {
+   "step": 123,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 124,
+   "type": "capture",
+   "elapsedMs": 758
+  },
+  {
+   "step": 125,
+   "type": "luau",
+   "elapsedMs": 77
+  },
+  {
+   "step": 126,
+   "type": "wait",
+   "elapsedMs": 3008
+  },
+  {
+   "step": 127,
+   "type": "luau",
+   "elapsedMs": 158
+  },
+  {
+   "step": 128,
+   "type": "click_from_luau",
+   "elapsedMs": 650
+  },
+  {
+   "step": 129,
+   "type": "wait",
+   "elapsedMs": 901
+  },
+  {
+   "step": 130,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 131,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 132,
+   "type": "capture",
+   "elapsedMs": 556
+  },
+  {
+   "step": 133,
+   "type": "click_from_luau",
+   "elapsedMs": 777
+  },
+  {
+   "step": 134,
+   "type": "wait",
+   "elapsedMs": 2014
+  },
+  {
+   "step": 135,
+   "type": "luau",
+   "elapsedMs": 103
+  },
+  {
+   "step": 136,
+   "type": "capture",
+   "elapsedMs": 1070
+  },
+  {
+   "step": 137,
+   "type": "luau",
+   "elapsedMs": 904
+  },
+  {
+   "step": 138,
+   "type": "wait",
+   "elapsedMs": 959
+  },
+  {
+   "step": 139,
+   "type": "luau",
+   "elapsedMs": 100
+  },
+  {
+   "step": 140,
+   "type": "luau",
+   "elapsedMs": 1097
+  },
+  {
+   "step": 141,
+   "type": "luau",
+   "elapsedMs": 3086
+  },
+  {
+   "step": 142,
+   "type": "wait",
+   "elapsedMs": 4013
+  },
+  {
+   "step": 143,
+   "type": "luau",
+   "elapsedMs": 374
+  },
+  {
+   "step": 144,
+   "type": "wait",
+   "elapsedMs": 3013
+  },
+  {
+   "step": 145,
+   "type": "luau",
+   "elapsedMs": 1128
+  },
+  {
+   "step": 146,
+   "type": "capture",
+   "elapsedMs": 1332
+  },
+  {
+   "step": 147,
+   "type": "luau",
+   "elapsedMs": 742
+  },
+  {
+   "step": 148,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 149,
+   "type": "wait",
+   "elapsedMs": 6002
+  },
+  {
+   "step": 150,
+   "type": "luau",
+   "elapsedMs": 147
+  },
+  {
+   "step": 151,
+   "type": "capture",
+   "elapsedMs": 871
+  },
+  {
+   "step": 152,
+   "type": "luau",
+   "elapsedMs": 78
+  },
+  {
+   "step": 153,
+   "type": "wait",
+   "elapsedMs": 8011
+  },
+  {
+   "step": 154,
+   "type": "capture",
+   "elapsedMs": 1041
+  },
+  {
+   "step": 155,
+   "type": "click_from_luau",
+   "elapsedMs": 922
+  },
+  {
+   "step": 156,
+   "type": "wait",
+   "elapsedMs": 652
+  },
+  {
+   "step": 157,
+   "type": "click_from_luau",
+   "elapsedMs": 878
+  },
+  {
+   "step": 158,
+   "type": "luau",
+   "elapsedMs": 579
+  },
+  {
+   "step": 159,
+   "type": "wait",
+   "elapsedMs": 6012
+  },
+  {
+   "step": 160,
+   "type": "capture",
+   "elapsedMs": 677
+  },
+  {
+   "step": 161,
+   "type": "wait",
+   "elapsedMs": 6008
+  },
+  {
+   "step": 162,
+   "type": "capture",
+   "elapsedMs": 744
+  },
+  {
+   "step": 163,
+   "type": "luau",
+   "elapsedMs": 212
+  },
+  {
+   "step": 164,
+   "type": "wait",
+   "elapsedMs": 4013
+  },
+  {
+   "step": 165,
+   "type": "capture",
+   "elapsedMs": 849
+  },
+  {
+   "step": 166,
+   "type": "wait",
+   "elapsedMs": 6003
+  },
+  {
+   "step": 167,
+   "type": "capture",
+   "elapsedMs": 772
+  },
+  {
+   "step": 168,
+   "type": "luau",
+   "elapsedMs": 211
+  },
+  {
+   "step": 169,
+   "type": "luau",
+   "elapsedMs": 507
+  },
+  {
+   "step": 170,
+   "type": "wait",
+   "elapsedMs": 7014
+  },
+  {
+   "step": 171,
+   "type": "capture",
+   "elapsedMs": 662
+  },
+  {
+   "step": 172,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 173,
+   "type": "wait",
+   "elapsedMs": 9000
+  },
+  {
+   "step": 174,
+   "type": "capture",
+   "elapsedMs": 979
+  },
+  {
+   "step": 175,
+   "type": "luau",
+   "elapsedMs": 229
+  },
+  {
+   "step": 176,
+   "type": "luau",
+   "elapsedMs": 231
+  },
+  {
+   "step": 177,
+   "type": "luau",
+   "elapsedMs": 6485
+  },
+  {
+   "step": 178,
+   "type": "wait",
+   "elapsedMs": 8003
+  },
+  {
+   "step": 179,
+   "type": "luau",
+   "elapsedMs": 58
+  },
+  {
+   "step": 180,
+   "type": "luau",
+   "elapsedMs": 183
+  },
+  {
+   "step": 181,
+   "type": "luau",
+   "elapsedMs": 210
+  },
+  {
+   "step": 182,
+   "type": "wait",
+   "elapsedMs": 452
+  },
+  {
+   "step": 183,
+   "type": "capture",
+   "elapsedMs": 891
+  },
+  {
+   "step": 184,
+   "type": "wait",
+   "elapsedMs": 461
+  },
+  {
+   "step": 185,
+   "type": "capture",
+   "elapsedMs": 915
+  },
+  {
+   "step": 186,
+   "type": "wait",
+   "elapsedMs": 463
+  },
+  {
+   "step": 187,
+   "type": "capture",
+   "elapsedMs": 1075
+  },
+  {
+   "step": 188,
+   "type": "wait",
+   "elapsedMs": 464
+  },
+  {
+   "step": 189,
+   "type": "capture",
+   "elapsedMs": 909
+  },
+  {
+   "step": 190,
+   "type": "wait",
+   "elapsedMs": 453
+  },
+  {
+   "step": 191,
+   "type": "capture",
+   "elapsedMs": 978
+  },
+  {
+   "step": 192,
+   "type": "wait",
+   "elapsedMs": 455
+  },
+  {
+   "step": 193,
+   "type": "capture",
+   "elapsedMs": 928
+  },
+  {
+   "step": 194,
+   "type": "wait",
+   "elapsedMs": 457
+  },
+  {
+   "step": 195,
+   "type": "capture",
+   "elapsedMs": 994
+  },
+  {
+   "step": 196,
+   "type": "wait",
+   "elapsedMs": 456
+  },
+  {
+   "step": 197,
+   "type": "capture",
+   "elapsedMs": 815
+  },
+  {
+   "step": 198,
+   "type": "luau",
+   "elapsedMs": 191
+  },
+  {
+   "step": 199,
+   "type": "wait",
+   "elapsedMs": 557
+  },
+  {
+   "step": 200,
+   "type": "capture",
+   "elapsedMs": 972
+  },
+  {
+   "step": 201,
+   "type": "luau",
+   "elapsedMs": 198
+  },
+  {
+   "step": 202,
+   "type": "wait",
+   "elapsedMs": 558
+  },
+  {
+   "step": 203,
+   "type": "capture",
+   "elapsedMs": 882
+  },
+  {
+   "step": 204,
+   "type": "luau",
+   "elapsedMs": 5433
+  },
+  {
+   "step": 205,
+   "type": "luau",
+   "elapsedMs": 199
+  },
+  {
+   "step": 206,
+   "type": "wait",
+   "elapsedMs": 553
+  },
+  {
+   "step": 207,
+   "type": "capture",
+   "elapsedMs": 847
+  },
+  {
+   "step": 208,
+   "type": "luau",
+   "elapsedMs": 3400
+  },
+  {
+   "step": 209,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 210,
+   "type": "wait",
+   "elapsedMs": 562
+  },
+  {
+   "step": 211,
+   "type": "capture",
+   "elapsedMs": 814
+  },
+  {
+   "step": 212,
+   "type": "luau",
+   "elapsedMs": 190
+  },
+  {
+   "step": 213,
+   "type": "wait",
+   "elapsedMs": 564
+  },
+  {
+   "step": 214,
+   "type": "capture",
+   "elapsedMs": 721
+  },
+  {
+   "step": 215,
+   "type": "luau",
+   "elapsedMs": 184
+  },
+  {
+   "step": 216,
+   "type": "wait",
+   "elapsedMs": 558
+  },
+  {
+   "step": 217,
+   "type": "capture",
+   "elapsedMs": 811
+  },
+  {
+   "step": 218,
+   "type": "luau",
+   "elapsedMs": 182
+  },
+  {
+   "step": 219,
+   "type": "wait",
+   "elapsedMs": 552
+  },
+  {
+   "step": 220,
+   "type": "capture",
+   "elapsedMs": 903
+  },
+  {
+   "step": 221,
+   "type": "luau",
+   "elapsedMs": 181
+  },
+  {
+   "step": 222,
+   "type": "wait",
+   "elapsedMs": 565
+  },
+  {
+   "step": 223,
+   "type": "capture",
+   "elapsedMs": 691
+  },
+  {
+   "step": 224,
+   "type": "luau",
+   "elapsedMs": 205
+  },
+  {
+   "step": 225,
+   "type": "wait",
+   "elapsedMs": 554
+  },
+  {
+   "step": 226,
+   "type": "capture",
+   "elapsedMs": 997
+  },
+  {
+   "step": 227,
+   "type": "luau",
+   "elapsedMs": 207
+  },
+  {
+   "step": 228,
+   "type": "wait",
+   "elapsedMs": 565
+  },
+  {
+   "step": 229,
+   "type": "capture",
+   "elapsedMs": 879
+  },
+  {
+   "step": 230,
+   "type": "luau",
+   "elapsedMs": 3770
+  },
+  {
+   "step": 231,
+   "type": "luau",
+   "elapsedMs": 197
+  },
+  {
+   "step": 232,
+   "type": "capture",
+   "elapsedMs": 1019
+  },
+  {
+   "step": 233,
+   "type": "luau",
+   "elapsedMs": 18247
+  },
+  {
+   "step": 234,
+   "type": "wait",
+   "elapsedMs": 1812
+  },
+  {
+   "step": 235,
+   "type": "luau",
+   "elapsedMs": 10422
   }
  ],
  "consoleCapture": {
   "captured": true,
-  "errorCount": 0,
-  "warningCount": 0,
-  "errors": []
+  "contexts": [
+   "Client",
+   "Server"
+  ],
+  "errorCount": 1,
+  "warningCount": 17,
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "AssistantCommand:7: QA_NAV_AFTER_TARGET_NOT_SELECTED:FacilityTab_status"
+   }
+  ]
  },
  "summary": {
   "plannedSteps": 1003,
-  "completedSteps": 123,
+  "completedSteps": 236,
   "plannedClicks": 12,
-  "successfulClicks": 7,
+  "successfulClicks": 11,
   "skippedOptionalClicks": 0,
   "plannedFrames": 70,
-  "capturedFrames": 27,
+  "capturedFrames": 58,
   "abortedEarly": true
  },
  "visualSamples": [
@@ -1214,7 +2235,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 251326,
+      "bytes": 251309,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1237,7 +2258,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 250800,
+      "bytes": 250713,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1252,7 +2273,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 195280,
+      "bytes": 195266,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1267,7 +2288,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 146177,
+      "bytes": 207385,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1291,7 +2312,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 141455,
+      "bytes": 141412,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1315,7 +2336,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 178077,
+      "bytes": 177998,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1328,7 +2349,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.0192182064056396,
+    "brightness": 2.0218582153320312,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -1339,7 +2360,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 140100,
+      "bytes": 148263,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1352,7 +2373,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.023103713989258,
+    "brightness": 2.0257670879364014,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -1363,7 +2384,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 145848,
+      "bytes": 159097,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1376,7 +2397,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.028196334838867,
+    "brightness": 2.032301664352417,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -1387,7 +2408,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 128987,
+      "bytes": 141584,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1402,7 +2423,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 156850,
+      "bytes": 169204,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1417,7 +2438,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 129505,
+      "bytes": 142781,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1432,7 +2453,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 167281,
+      "bytes": 180218,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1447,7 +2468,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 159351,
+      "bytes": 172609,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1462,7 +2483,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 159828,
+      "bytes": 172093,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1477,7 +2498,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 165236,
+      "bytes": 179000,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1492,7 +2513,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 189559,
+      "bytes": 201406,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1507,7 +2528,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 146964,
+      "bytes": 158802,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1522,7 +2543,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 155790,
+      "bytes": 169487,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1537,7 +2558,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 155569,
+      "bytes": 169485,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1552,7 +2573,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 268465,
+      "bytes": 254026,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1567,7 +2588,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 187150,
+      "bytes": 200094,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1582,7 +2603,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 180251,
+      "bytes": 192834,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1597,14 +2618,14 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 144957,
+      "bytes": 158815,
       "width": 0,
       "height": 0,
       "pass": true
      }
     ]
    },
-   "interaction": "FACILITY_TAB_status_TO_tech"
+   "interaction": "FACILITY_TAB_status_TO_tech HIT= INSET=0,58"
   },
   {
    "name": "tab_tech",
@@ -1612,14 +2633,14 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 169102,
+      "bytes": 182939,
       "width": 0,
       "height": 0,
       "pass": true
      }
     ]
    },
-   "interaction": "FACILITY_TAB_status_TO_tech"
+   "interaction": "FACILITY_TAB_status_TO_tech HIT= INSET=0,58"
   },
   {
    "name": "tab_status",
@@ -1627,14 +2648,14 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 145153,
+      "bytes": 158437,
       "width": 0,
       "height": 0,
       "pass": true
      }
     ]
    },
-   "interaction": "FACILITY_TAB_status_TO_tech"
+   "interaction": "FACILITY_TAB_status_TO_tech HIT= INSET=0,58"
   },
   {
    "name": "qa_click_status_to_crew",
@@ -1642,7 +2663,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 139046,
+      "bytes": 151680,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1657,7 +2678,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 138389,
+      "bytes": 152062,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1665,15 +2686,455 @@
     ]
    },
    "interaction": "FACILITY_TAB_status_TO_crew"
+  },
+  {
+   "name": "ui_trade_inline",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 170219,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "FACILITY_TAB_status_TO_crew"
+  },
+  {
+   "name": "ui_yard_inline",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 180182,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "YARD_COMPARE_TAB"
+  },
+  {
+   "name": "ui_facility_book_closed",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 254282,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "시설닫기"
+  },
+  {
+   "name": "cb0_deck",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 351446,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "시설닫기"
+  },
+  {
+   "name": "cb1",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 189109,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "시설닫기"
+  },
+  {
+   "name": "cb2",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 197016,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "시설닫기"
+  },
+  {
+   "name": "v1_start",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 104279,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "v2_event",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 106442,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "v3_event2",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 111072,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "v4_late",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 102181,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "b1_start",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 124845,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "b2_mid",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 83432,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_npc_sparring_01",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 120629,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_npc_sparring_02",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 120732,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_npc_sparring_03",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 120653,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_npc_sparring_04",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 120703,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_npc_sparring_05",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 118738,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_npc_sparring_06",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 120256,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_npc_sparring_07",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 119629,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_npc_sparring_08",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 120288,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_motion_idle",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 118165,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_motion_walk",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 120678,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_motion_run",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 120765,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_motion_attack",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 119141,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_motion_shoot",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 119085,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_motion_reload",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 119849,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_motion_guard",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 120683,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_motion_hurt",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 117689,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_motion_cheer",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 122681,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_motion_talk",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 119702,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "harbor_npc_face_front",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 131365,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   }
   }
  ],
  "abortDiagnostics": {
-  "step": 122,
+  "step": 235,
   "type": "luau",
-  "elapsedMs": 93,
+  "elapsedMs": 9921,
   "context": "Client",
-  "lastScreenshot": "tab_crew",
-  "lastClick": "qa_tab_status_to_crew",
+  "lastScreenshot": "harbor_npc_face_front",
+  "lastClick": "card_practice_exit",
   "probes": {
    "Client": {
     "reachable": true,
@@ -1686,11 +3147,212 @@
   },
   "transportUnavailable": false
  },
+ "assetOwnership": {
+  "reportedFailedIds": [
+   "112821491289063",
+   "80802521219239",
+   "72489040757878",
+   "77023165428158",
+   "118991943570083",
+   "84277154996754",
+   "127901409008767",
+   "111354468006719",
+   "119070096794028",
+   "117987173105638",
+   "128540491426332",
+   "112673350014015",
+   "96220821139992",
+   "94697033199501"
+  ],
+  "contexts": {
+   "Server": {
+    "owners": {
+     "112821491289063": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/event_chart_mediterranean"
+      ]
+     },
+     "127901409008767": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_20"
+      ]
+     },
+     "119070096794028": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_22"
+      ]
+     },
+     "72489040757878": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_03"
+      ]
+     },
+     "84277154996754": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_19"
+      ]
+     },
+     "94697033199501": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_27"
+      ]
+     },
+     "80802521219239": {
+      "instances": [
+       "ReplicatedStorage.MareAssets.Naval.ship-medium.ship-medium_Node.flag-c_Node.flag-c.MeshId"
+      ],
+      "registry": []
+     },
+     "128540491426332": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_24"
+      ]
+     },
+     "111354468006719": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_21"
+      ]
+     },
+     "118991943570083": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_18"
+      ]
+     },
+     "77023165428158": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_15"
+      ]
+     },
+     "96220821139992": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_26"
+      ]
+     },
+     "117987173105638": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_23"
+      ]
+     },
+     "112673350014015": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_25"
+      ]
+     }
+    },
+    "scanned": 25001,
+    "contentRefs": 5862,
+    "complete": false
+   },
+   "Client": {
+    "owners": {
+     "112821491289063": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/event_chart_mediterranean"
+      ]
+     },
+     "127901409008767": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_20"
+      ]
+     },
+     "119070096794028": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_22"
+      ]
+     },
+     "72489040757878": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_03"
+      ]
+     },
+     "84277154996754": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_19"
+      ]
+     },
+     "94697033199501": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_27"
+      ]
+     },
+     "80802521219239": {
+      "instances": [],
+      "registry": []
+     },
+     "128540491426332": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_24"
+      ]
+     },
+     "111354468006719": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_21"
+      ]
+     },
+     "118991943570083": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_18"
+      ]
+     },
+     "77023165428158": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_15"
+      ]
+     },
+     "96220821139992": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_26"
+      ]
+     },
+     "117987173105638": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_23"
+      ]
+     },
+     "112673350014015": {
+      "instances": [],
+      "registry": [
+       "AssetIds.CardArt/af_25"
+      ]
+     }
+    },
+    "scanned": 25001,
+    "contentRefs": 6770,
+    "complete": false
+   }
+  }
+ },
  "assetDemandObservations": [
-  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=142 sceneryExpected=17 sceneryFailed=0 missingLandmark=istanbul_landmark_base"
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=142 sceneryExpected=17 sceneryFailed=0 missingLandmark=istanbul_landmark_base",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=london level=3 unique=165 sceneryExpected=nil sceneryFailed=nil missingLandmark=nil"
  ],
  "visualEvidence": {
-  "framesChecked": 27,
+  "framesChecked": 58,
   "framesWithInvalidSize": 0,
   "voyageSceneObserved": false,
   "departureObserved": false,
@@ -1712,10 +3374,10 @@
     "recoveries": []
    },
    {
-    "signature": "TRADE_TAB_SEARCH_MISSING",
+    "signature": "FIELD_ENTRY_AVAILABLE_BUTTON_COUNT",
     "count": 1,
     "steps": [
-     122
+     235
     ],
     "screenshots": [],
     "screenshotFiles": [],
@@ -1724,8 +3386,14 @@
   ],
   "failedSteps": 2,
   "continuedFailures": 1,
-  "remainingSteps": 880,
-  "consoleErrors": [],
+  "remainingSteps": 767,
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "AssistantCommand:7: QA_NAV_AFTER_TARGET_NOT_SELECTED:FacilityTab_status"
+   }
+  ],
   "otherErrors": []
  }
 }
