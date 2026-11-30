@@ -646,6 +646,8 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                 targets.setdefault(asset, "Town")
             resident_assets[culture] = ["outfit_" + culture + "_" + slot
                                         for slot in ("vest", "coat", "apron", "guard", "belt", "boot", "cuff", "sash", "stole")]
+            resident_assets[culture] += ["outfit_" + culture + "_" + slot + "_" + gender
+                                         for slot in ("vest", "coat") for gender in ("male", "female")]
             resident_assets[culture] += ["hair_" + culture + "_" + gender + suffix
                                          for gender in ("male", "female") for suffix in ("", "_old", "_child")]
             for asset in resident_assets[culture]:
