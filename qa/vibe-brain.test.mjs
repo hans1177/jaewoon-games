@@ -461,7 +461,10 @@ test('Studio 촬영 장면을 실제 책임 함수의 파일·줄로 연결한�
   const cases = {
     tab_trade: /openTradeHall/, ui_yard_inline: /renderYard/, qa_click_codex_to_tech: /RENDERERS\.tech/,
     harbor_motion_walk: /Pose\.makeR15Action/, harbor_npc_face_front: /drawFace/, field_entry: /FieldScene\.start/,
-    v1_start: /VoyageScene\.play/, b2_mid: /NavalBattle\.play/
+    v1_start: /VoyageScene\.play/, b2_mid: /NavalBattle\.play/,
+    london_top: /PortScene\.build/, cape_town_oblique_sea: /PortScene\.build/,
+    london_houses: /local function house/, london_resident: /spawnJobs/,
+    london_animal_side: /local function animal/, london_animal_front: /local function animal/
   };
   for (const [label, re] of Object.entries(cases)) {
     const src = captureSource(process.cwd(), label);
@@ -470,6 +473,8 @@ test('Studio 촬영 장면을 실제 책임 함수의 파일·줄로 연결한�
     assert.match(line, re, label);
   }
   assert.equal(captureSource(process.cwd(), 'c00_start'), null, '알 수 없는 장면은 추측하지 않는다');
+  assert.equal(captureSource(process.cwd(), 'nonexistent_port_top'), null);
+  assert.equal(captureSource(process.cwd(), 'cape_town_oblique_sea').portId, 'cape_town');
 });
 
 test('촬영본 분석 수정은 실제 화면 속성을 바꿀 때만 채택한다', async () => {
