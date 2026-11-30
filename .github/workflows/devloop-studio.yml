@@ -75,7 +75,7 @@ jobs:
           # Git 객체, 러너 인증정보, 게임 저장은 로컬에 유지한다.
           $motionOnly = $env:MOTION_CHECKOUT -eq 'true'
           if ($motionOnly) {
-            $paths = @('/*','!/*/','/.github/','/company-learning/','/tools/','/assets/roblox/common-motion-v1/','/roblox-games/mare-essentia/default.project.json','/roblox-games/mare-essentia/src/')
+            $paths = @('/*','!/*/','/.github/','/company-learning/','/tools/','/assets/*.js','/assets/*.mjs','/assets/*.json','/assets/roblox/common-motion-v1/','/roblox-games/mare-essentia/default.project.json','/roblox-games/mare-essentia/src/')
             $n = [IO.DriveInfo]::new('N:\')
             $personal = Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))
             if (-not $n.IsReady -or -not (Test-Path -LiteralPath $personal -PathType Container) -or $n.AvailableFreeSpace -lt 2GB) { throw 'STUDIO_MOTION_MYBOX_UNAVAILABLE' }
@@ -283,6 +283,9 @@ jobs:
             try {
               & node tools/company-shared-context.mjs
               if ($LASTEXITCODE -ne 0) { throw 'STUDIO_MOTION_EXPORT_CONTEXT_INVALID' }
+              # 실제 실행기의 전체 정적 의존성 로딩을 Studio 시작 전에 확인한다.
+              & node --input-type=module -e "await import('./tools/company-development-roblox-studio-local-play.mjs'); console.log('STUDIO_MOTION_IMPORT_GRAPH=PASS')"
+              if ($LASTEXITCODE -ne 0) { throw 'STUDIO_MOTION_IMPORT_GRAPH_INCOMPLETE' }
             } finally { Pop-Location }
             $generated = Join-Path $env:RUNNER_TEMP 'common-motion-export.json'
             ConvertTo-Json -InputObject @(@{type='motion_export';atomId=$atom}) -Compress | Set-Content -LiteralPath $generated -Encoding ASCII

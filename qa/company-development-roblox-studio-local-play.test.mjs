@@ -4938,6 +4938,13 @@ test('Studio motion uses narrow checkout and exact MYBOX artifact identity',()=>
   const pre=workflow.slice(workflow.indexOf('$motionOnly ='),workflow.indexOf('$runnerRoot ='));
   for(const marker of ['STUDIO_CHECKOUT_SCOPE=COMMON_MOTION_MINIMAL',"'/assets/roblox/common-motion-v1/'","'/roblox-games/mare-essentia/src/'",'STUDIO_CHECKOUT_SCOPE=EXISTING_GAME'])assert.ok(pre.includes(marker),marker);
   assert.ok(workflow.includes('steps.studio_disk.outputs.paths'));
+  const motionScope=pre.slice(0,pre.indexOf('} else {'));
+  for(const source of ["'/assets/*.js'","'/assets/*.mjs'","'/assets/*.json'"])assert.ok(motionScope.includes(source),source);
+  assert.ok(!motionScope.includes("'/assets/'"));
+  assert.ok(workflow.includes("await import('./tools/company-development-roblox-studio-local-play.mjs')"));
+  assert.ok(workflow.includes('STUDIO_MOTION_IMPORT_GRAPH_INCOMPLETE'));
+  assert.ok(workflow.indexOf('STUDIO_MOTION_IMPORT_GRAPH=PASS')<workflow.indexOf('      - name: Build place with pinned Rojo'));
+
   const gameScope=pre.slice(pre.indexOf('} else {'));
   for(const excluded of ["!/assets/external/simple-rpg/","!/assets/roblox/actors/sources/","!/assets/roblox/world-ghosts/","!/assets/roblox/midnight-manor/","!/roblox-games/mare-essentia/assets/inbox-hold/"])assert.ok(gameScope.includes(excluded),excluded);
   for(const retained of ["'/roblox-games/mare-essentia/'","'/assets/'","'/qa/'","'/company-learning/'"])assert.ok(gameScope.includes(retained),retained);
