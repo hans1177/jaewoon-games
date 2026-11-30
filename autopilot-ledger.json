@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1796030446518,
+      "lastAt": 1796039914652,
       "pending": true,
-      "lastSha": "94884a54515c78ab0a7458cb2243481ca5c0fab3",
+      "lastSha": "0c5f005c444d3a03d4b36ff3c1b36770d1fa87ce",
       "runs": 16,
       "ema": 0.998,
       "failStreak": 0,
@@ -180,7 +180,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:46387929668:67b6c67b18152b1fd02a499f1879d0aead87338f"
+    "mare-essentia": "studio:46411934262:04698d50fdb78fa275d469f801f586759cfe5630"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -275,13 +275,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 1건. 첫 오류: [MareEssentia] 모델 초기 로드 19개, 실패 0개, 대기 1091개, 필수 요청 종료 18/18, 경과 3.87초 [Game] call State true false 먼저 나라를 선택하세요 [QA] OK NewGame ottoman [QA] OK FEATURE Quest.Accept q_willow_field -> 퀘스트 수락: 강변의 버드나무",
+      "text": "콘솔 오류 1건. 첫 오류: AssistantCommand:7: QA_NAV_AFTER_TARGET_NOT_SELECTED:FacilityTab_status",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1795917786042,
-      "seen": 3,
-      "resolvedAt": 1795933539673
+      "lastAt": 1796039914651,
+      "seen": 4
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -298,12 +297,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step74:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Inde",
+      "text": "Studio 점검이 중간에 멈춤: step99:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] stant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandE",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1796030446517,
-      "seen": 34
+      "lastAt": 1796039914651,
+      "seen": 35
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -318,7 +317,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:poselab",
     "mare-essentia:health",
     "mare-essentia:holes",
@@ -329,8 +327,9 @@
     "mare-essentia:health",
     "mare-essentia:holes",
     "mare-essentia:facilities",
+    "mare-essentia:health",
     "mare-essentia:health"
   ],
-  "lastDispatchAt": 1796030446518,
-  "lastDecisionAt": 1796030446518
+  "lastDispatchAt": 1796039914652,
+  "lastDecisionAt": 1796039914652
 }
