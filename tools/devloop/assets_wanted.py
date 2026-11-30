@@ -901,8 +901,10 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                     continue
                 path = os.path.join(root, "assets", "inbox-hold", "Town", "gobkit-free-" + asset + ".glb")
                 # 존재만으로 라이선스나 승인 성공을 표시하지 않는다.
-                if (os.path.isfile(path) and os.path.isfile(path + ".license.json")
-                        and not os.path.islink(path) and not os.path.islink(path + ".license.json")):
+                dataset_path = os.path.join(root, "assets", "inbox-hold", "Town", "objaverse-free-" + asset + ".glb")
+                if any(os.path.isfile(p) and os.path.isfile(p + ".license.json")
+                       and not os.path.islink(p) and not os.path.islink(p + ".license.json")
+                       for p in (path, dataset_path)):
                     held += 1
                 else:
                     missing_assets.append({"assetKey": "Town/" + asset, "tier": tier})
@@ -1041,7 +1043,7 @@ def studio_missing_asset_sources(report, registry, scene_targets, game_root):
             # 이미 반입·보관된 원본은 기존 검수/등록 대상이며 새 수급 우선 대상이 아니다.
             if any(os.path.lexists(os.path.join(game_root, "assets", directory, filename))
                    for directory in (kind.lower(), "inbox/" + kind, "inbox-hold/" + kind)
-                   for filename in (asset + ".glb", "gobkit-free-" + asset + ".glb")):
+                   for filename in (asset + ".glb", "gobkit-free-" + asset + ".glb", "objaverse-free-" + asset + ".glb")):
                 continue
             result.add(asset)
     return result
@@ -1139,24 +1141,41 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
     }
     cycle = slot // ((len(targets) + 2) // 3)
     targets = (targets + targets)[start:start+3]
+    # 실제 Studio 수요가 있는 기존 지시서의 이스탄불 경관만 동일 CC0 수집기로 검색한다.
+    # 완성 모스크 원본은 공사 중 경관의 가공 후보일 뿐 등록 승인이 아니다.
+    town_directory = os.path.join(os.path.dirname(directory), "Town")
+    observed = set(report.get("studioSourcePriority", {}).get("missingAssetKeys", []))
+    landmark_terms = r"(?=.*(?:mosque|camii|cami|masjid))(?=.*(?:istanbul|ottoman|sultan\s+ahm[ea]d|suleymaniye|blue\s+mosque))"
+    landmark_targets = [
+        (name, "Istanbul mosque", landmark_terms)
+        for name in ("istanbul_landmark_base", "istanbul_landmark_full")
+        if "Town/" + name in observed and scene_targets.get(name) == "Town"
+        and not os.path.lexists(os.path.join(town_directory, "objaverse-free-" + name + ".glb"))
+        and not os.path.lexists(os.path.join(town_directory, "objaverse-free-" + name + ".glb.license.json"))
+    ]
+    if landmark_targets and not os.path.islink(town_directory):
+        landmark = landmark_targets[slot % len(landmark_targets)]
+        query_aliases[landmark[0]] = ("Sultan Ahmed Mosque", "Istanbul camii", "Ottoman mosque")
+        targets = [landmark] + targets[:2]
     held_uids = set()
     held_hashes = set()
-    if os.path.isdir(directory):
-        for filename in sorted(os.listdir(directory)):
-            if not re.fullmatch(r"objaverse-free-outfit_[a-z]+_coat_(?:male|female)\.glb\.license\.json", filename):
+    for held_directory in (directory, town_directory):
+        if os.path.islink(held_directory) or not os.path.isdir(held_directory):
+            continue
+        for filename in sorted(os.listdir(held_directory)):
+            if not re.fullmatch(r"objaverse-free-(?:outfit_[a-z]+_coat_(?:male|female)|istanbul_landmark_(?:base|full))\.glb\.license\.json", filename):
                 continue
-            held_proof = os.path.join(directory, filename)
+            held_proof = os.path.join(held_directory, filename)
             held_model = held_proof.removesuffix(".license.json")
             if any(os.path.islink(p) or not os.path.isfile(p) for p in (held_proof, held_model)):
                 continue
             try:
                 previous = read_json(held_proof)
-                if previous.get("sourceAcquisition") == "OBJAVERSE_RESIDENT_HELD_ONLY":
+                if previous.get("sourceAcquisition") in ("OBJAVERSE_RESIDENT_HELD_ONLY", "OBJAVERSE_LANDMARK_HELD_ONLY"):
                     held_uids.add(previous.get("datasetUid"))
                     held_hashes.add(previous.get("sourceSha256"))
             except (OSError, ValueError, TypeError, AttributeError):
                 continue
-    rows = report.setdefault("residentDatasetSources", {})
     class DatasetRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, req, fp, code, msg, headers, newurl):
             u = urllib.parse.urlsplit(newurl)
@@ -1188,13 +1207,17 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
     for name, query, terms in targets:
         if report["downloadAttempts"] >= 3:
             break
-        source = os.path.join(directory, "objaverse-free-" + name + ".glb")
+        is_landmark = name in ("istanbul_landmark_base", "istanbul_landmark_full")
+        kind = "Town" if is_landmark else "People"
+        target_directory = town_directory if is_landmark else directory
+        rows = report.setdefault("sceneDatasetSources" if is_landmark else "residentDatasetSources", {})
+        source = os.path.join(target_directory, "objaverse-free-" + name + ".glb")
         proof_path = source + ".license.json"
-        if name not in scene_targets or any(os.path.lexists(p) or p in blocked_paths for p in (source, proof_path)):
+        if scene_targets.get(name) != kind or os.path.islink(target_directory) or any(os.path.lexists(p) or p in blocked_paths for p in (source, proof_path)):
             continue
         rows[name] = "NO_CC0_DATASET_MATCH"
         queries = (query,) + query_aliases.get(name, ())
-        query = queries[cycle % len(queries)]
+        query = queries[(slot if is_landmark else cycle) % len(queries)]
         try:
             search = api + "search?" + urllib.parse.urlencode({"type":"models","q":query,"downloadable":"free","licenses":license_uid})
             result = json.loads(read_public(search, 2_000_000))
@@ -1232,7 +1255,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                 doc = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
                 proof = {"license":"CC0-1.0","commercialUseAllowed":True,"author":author,
                          "sourcePage":"https://sketchfab.com/3d-models/"+uid,
-                         "source":base+member,"sourceAcquisition":"OBJAVERSE_RESIDENT_HELD_ONLY",
+                         "source":base+member,"sourceAcquisition":("OBJAVERSE_LANDMARK_HELD_ONLY" if is_landmark else "OBJAVERSE_RESIDENT_HELD_ONLY"),
                          "sourceType":"Dataset archived GLB, not verified author upload archive",
                          "datasetRevision":revision,"datasetUid":uid,"metadataSource":base+shard,
                          "metadataSha256":metadata_hash,"metadataLicense":"cc0","publisherLicenseUid":license_uid,
@@ -1240,10 +1263,13 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                          "downloadedBlobSha":hashlib.sha1(("blob %d\0"%len(data)).encode()+data).hexdigest(),
                          "bytes":len(data),"triangles":geometry["triangles"],
                          "embeddedImageCount":len(doc.get("images",[])),
-                         "candidateTargetIds":["People/"+name],"historicalFitVerified":False,
+                         "candidateTargetIds":[kind+"/"+name],"historicalFitVerified":False,
                          "originalModelHandcraftedVerified":False,"visualQualityApproved":False,
                          "actualRobloxRuntimeVerified":False,"registration":"PENDING_SOURCE_AND_VISUAL_REVIEW"}
-                os.makedirs(directory, exist_ok=True)
+                if is_landmark:
+                    proof["regionalAdaptationRequired"] = True
+                    proof["sourceMatchMode"] = "HISTORICAL_LANDMARK_REFERENCE_ONLY"
+                os.makedirs(target_directory, exist_ok=True)
                 with open(source,"xb") as f:
                     f.write(data)
                 try:
@@ -1258,13 +1284,13 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                 held_hashes.add(digest)
                 report["newOriginals"].append(source)
                 rows[name] = "HELD_SOURCE_BYTES_VERIFIED"
-                print("MARE_RESIDENT_DATASET_ORIGINAL_HELD", name, digest)
+                print("MARE_LANDMARK_DATASET_ORIGINAL_HELD" if is_landmark else "MARE_RESIDENT_DATASET_ORIGINAL_HELD", name, digest)
                 break
         except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,struct.error,EOFError):
             rows[name] = "SOURCE_RETRY_OR_UNVERIFIED"
-            print("MARE_RESIDENT_DATASET_SOURCE_RETRY", name)
+            print("MARE_LANDMARK_DATASET_SOURCE_RETRY" if is_landmark else "MARE_RESIDENT_DATASET_SOURCE_RETRY", name)
         if rows[name] == "NO_CC0_DATASET_MATCH":
-            print("MARE_RESIDENT_DATASET_NO_MATCH", name, query)
+            print("MARE_LANDMARK_DATASET_NO_MATCH" if is_landmark else "MARE_RESIDENT_DATASET_NO_MATCH", name, query)
 
 
 def animal_source_practice():
