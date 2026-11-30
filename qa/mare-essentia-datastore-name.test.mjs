@@ -2220,7 +2220,8 @@ test('실물 재단복 9종은 실제 GLB 메시와 무료 원본·문화권 R15
   assert.ok(skirt,'실제 주민 치마 비율 존재');
   assert.ok(Number(skirt[1])>=0.94 && Number(skirt[1])<=1.24,'치마 가로 범위');
   assert.ok(Number(skirt[2])>=0.90 && Number(skirt[2])<=1.18,'치마 깊이 범위');
-  assert.match(pose,/local belt = npcOutfit and assetName == "outfit_belt"/);
+  assert.match(pose,/local baseSlot = cultureSlots\[assetName\] or assetName/);
+  assert.match(pose,/local belt = npcOutfit and baseSlot == "outfit_belt"/);
   // [손목·장화] 허리띠 한도는 보존하고 커프/장화만 별도 비율로 맞춘다.
   const belt=pose.match(/if belt then ([0-9.]+) elseif cuff then 0\.36 elseif boot then 0\.94 elseif beard then 0\.58 else spec\[4\]/);
   assert.ok(belt,'주민 허리띠 스케일 존재');
@@ -4036,8 +4037,8 @@ test('항구 남성 주민 수염은 R15 Head 턱에 맞춰 1회 장착하고 �
 // [손목·발목·장신구 실물 회귀] 붕 뜬 흰 레이스·장화와 과대 머리핀/배지를 장착 위치에서 보정한다.
 test('항구 NPC의 커프·장화·장신구는 관절에 맞고 원본 금속 및 PBR 지도를 유지한다',()=>{
   const pose=read('ReplicatedStorage/Shared/Pose.luau');
-  assert.ok(pose.includes('local cuff = npcOutfit and assetName == "outfit_cuff"'));
-  assert.ok(pose.includes('local boot = npcOutfit and assetName == "outfit_boot"'));
+  assert.ok(pose.includes('local cuff = npcOutfit and baseSlot == "outfit_cuff"'));
+  assert.ok(pose.includes('local boot = npcOutfit and baseSlot == "outfit_boot"'));
   assert.ok(pose.includes('elseif cuff then 0.36 elseif boot then 0.94'), '소매와 장화 높이를 관절 대비 축소');
   assert.ok(pose.includes('if cuff then -0.36 elseif boot then -0.15 elseif beard then -0.29 else hairOffsetY'), '손목/정강이/수염 위치를 각각 분리');
   assert.ok(pose.includes('surface.Color = surface.Color:Lerp(linen:Lerp(Color3.new(1, 1, 1), 0.70), 0.47)'), '원본 린넨 색상 보존');

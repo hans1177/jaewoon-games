@@ -1248,7 +1248,7 @@ import ast, csv, json, struct, math, hashlib, os, re, tempfile, http.client
 from unittest.mock import patch
 from pathlib import Path
 tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
-names={'inspect_held_animal_glb','restore_pinned_animal_glb','gobkit_animal_sources','read_gobkit_free','scene_source_targets'}
+names={'read_json','inspect_held_animal_glb','restore_pinned_animal_glb','gobkit_animal_sources','read_gobkit_free','scene_source_targets'}
 exec(compile(ast.Module(body=[node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name in names],type_ignores=[]),'assets_wanted.py','exec'))
 def glb(triangles=1000, bad_index=False, nan=False, negative_accessor=False, external=False, invalid_joint=False):
     pos=struct.pack('<9f',0,0,0,1,0,0,0,1,float('nan') if nan else 0)
@@ -1420,6 +1420,7 @@ with tempfile.TemporaryDirectory() as root:
     assert outstanding['outfit_korea_vest']=='People' and outstanding['outfit_desert_stole']=='People'
     assert outstanding['hair_korea_female_old']=='People' and outstanding['hair_desert_male_child']=='People'
     resident=status['residentAppearance']
+    assert resident['refinementCandidateCount']==0
     assert resident['cultureCount']==2 and resident['planned']==38
     assert all(outstanding['outfit_'+culture+'_'+slot+'_'+gender]=='People'
                for culture in ('korea','desert') for slot in ('vest','coat') for gender in ('male','female'))
@@ -1427,6 +1428,25 @@ with tempfile.TemporaryDirectory() as root:
     assert resident['sourcePresentReviewRequired']==1 and resident['missingOriginal']==35
     assert resident['nativeRuntimeVerified'] is False and resident['visualQualityApproved'] is False
     assert not {'outfit_korea_coat','outfit_korea_boot','hair_korea_male'} & outstanding.keys()
+    # 해시가 맞는 기존 머리만 가공 후보로 보고, 완성 원본으로 계산하지 않는다.
+    import hashlib, struct
+    people=Path(root)/'assets'/'people'
+    people.mkdir(parents=True,exist_ok=True)
+    source=glb()
+    digest=hashlib.sha256(source).hexdigest()
+    (people/'hair_low_bun.glb').write_bytes(source)
+    (people/'hair_low_bun.glb.license.json').write_text(json.dumps({'license':'CC0-1.0','author':'fixture','source':'fixture','sourceSha256':digest}),encoding='utf-8')
+    entry={'assetId':'19','assetType':'Model','usePermissionGranted':True,'license':'CC0-1.0','sourceSha256':digest}
+    reuse_status={}
+    reuse=scene_source_targets({'People/hair_low_bun':entry},reuse_status,{})
+    korea=next(row for row in reuse_status['residentAppearance']['cultures'] if row['culture']=='korea')
+    candidate=next(item for item in korea['assets'] if item['assetKey']=='People/hair_korea_female')
+    assert candidate['state']=='MISSING_ORIGINAL' and candidate['refinementCandidate']['sourceSha256']==digest
+    assert candidate['refinementCandidate']['automaticBindingAllowed'] is False and reuse['hair_korea_female']=='People'
+    (people/'hair_low_bun.glb').write_bytes(source+b'x')
+    bad={}
+    scene_source_targets({'People/hair_low_bun':entry},bad,{})
+    assert bad['residentAppearance']['refinementCandidateCount']==0
     assert outstanding['sailor_work']=='Motion' and outstanding['otter_rig']=='Rig'
     motion=status['motionImplementation']
     assert motion['nativeRuntimeVerified'] is False
@@ -1548,6 +1568,7 @@ test('Mare resident gender garment variants require registered loaded models and
   assert.ok(pose.includes('local variant = alt .. "_" .. gender'));
   assert.ok(pose.includes('if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end'));
   assert.ok(pose.includes('local common = string.gsub(assetName, "_female$", "")'));
+  for(const slot of ['belt','cuff','boot'])assert.ok(pose.includes('local '+slot+' = npcOutfit and baseSlot == "outfit_'+slot+'"'));
   assert.ok(pose.includes('if AssetIds["People/" .. selected[1]] and loaded and loaded:IsA("Model") then'));
 });
 
