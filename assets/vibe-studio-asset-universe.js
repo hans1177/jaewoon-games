@@ -2064,7 +2064,10 @@ export function buildInternalAssetMaintenanceSnapshot({assets=[],uiAtomIds=[],au
         weakestAxis:measured?weakest?.[0]||null:null,
         currentAxisScore,targetAxisScore:100,kind,
         detailSteps:Object.freeze(measured?[...(INTERNAL_ASSET_DETAIL_REPAIR_STEPS[weakest?.[0]]||[])]:['INSPECT_CURRENT_SOURCE_AND_SAME_CONDITION_CAPTURES','RECORD_APPLICABLE_AXIS_MEASUREMENTS_WITHOUT_INVENTING_SCORES']),
-        preserveAxes:Object.freeze(axes.filter(([,value])=>value>=.9).map(([axis])=>axis)),
+        // [집중 개선] 수정할 최약점과 보존할 강점은 서로 겹치지 않는다.
+        // 수치처럼 보이는 미검증 문자열은 실제 강점으로 인정하지 않는다.
+        preserveAxes:Object.freeze(axes.filter(([axis,value])=>value>=.9
+          &&row.measuredAuditAxes.includes(axis)&&axis!==measuredWeakest?.[0]).map(([axis])=>axis)),
         familyExpectations:INTERNAL_ASSET_FAMILY_EXPECTATIONS[row.family]?.expectations||Object.freeze([]),
         comparisonViews:Object.freeze(row.family==='AUDIO'?['EVENT','LOOP_SEAM','MOBILE_MIX']:['GAME_CAMERA','MID_RANGE','CLOSEUP','CONTACT_OR_STATE']),
         completionRequires:Object.freeze(['RESPONSIBLE_SOURCE_DIFF_WHEN_REPAIR_REQUIRED','FRESH_SAME_CONDITION_COMPARISON','NO_STRONG_AXIS_REGRESSION','MOBILE_BUDGET_CHECK'])

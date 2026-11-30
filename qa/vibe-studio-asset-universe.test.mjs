@@ -3828,6 +3828,23 @@ test('internal maintenance excludes inactive donors and binds detail repairs to 
   assert.equal(assets[0].internalAuditScore,1000);
 });
 
+test('focused asset repair never protects its own weak axis or an unmeasured score',()=>{
+  const axes=scoreInternalAssetAudit1000({asset:{family:'PROP'}}).applicableAxes;
+  const evidence=Object.fromEntries(axes.map(axis=>[axis,100]));
+  const asset={id:'focused',family:'PROP',sourceFiles:['assets/focused.glb'],
+    internalAuditEvidence:{...evidence,DETAIL_FINISH:95,MATERIAL_SURFACE:'100'}};
+  const repair=buildInternalAssetMaintenanceSnapshot({assets:[asset]}).nextQualityActions[0];
+  assert.equal(repair.kind,'IMPROVE_ASSET_DETAIL');
+  assert.equal(repair.weakestAxis,'DETAIL_FINISH');
+  assert.equal(repair.currentAxisScore,95);
+  assert.ok(!repair.preserveAxes.includes('DETAIL_FINISH'));
+  assert.ok(!repair.preserveAxes.includes('MATERIAL_SURFACE'));
+  assert.ok(repair.preserveAxes.includes('PERFORMANCE_LOD'));
+  const complete=buildInternalAssetMaintenanceSnapshot({assets:[{...asset,internalAuditEvidence:evidence}]}).nextQualityActions[0];
+  assert.equal(complete.kind,'REAUDIT_ASSET_QUALITY');
+  assert.deepEqual([...complete.preserveAxes].sort(),[...axes].sort());
+});
+
 test('internal role coverage cannot be satisfied by a different family or stale object',()=>{
   const assets=[
     {id:'audio-weather',family:'AUDIO',role:'WEATHER',companyCommonBase:true},
