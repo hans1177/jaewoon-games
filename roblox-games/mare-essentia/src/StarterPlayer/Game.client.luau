@@ -10294,6 +10294,85 @@ local function renderYard(page)
 		end
 	end
 	if not page or page == "refit" then
+		-- [돛 디자인 공방] 기존 개조 장부 안에서 편집·미리보기·저장을 처리한다.
+		if ShipsData.SailShips[sh.id] then
+			local savedKey = sh.id .. "|" .. ShipsData.sailDesignKey(sh.sailDesign)
+			if not H.yardSailDraft or H.yardSailDraft.key ~= savedKey then
+				H.yardSailDraft = {key = savedKey, design = ShipsData.sanitizeSailDesign(sh.sailDesign) or {base = "original", layers = {}}}
+			end
+			local draft = H.yardSailDraft.design
+			local function redraw()
+				if tradeHallRefresh then tradeHallRefresh() else render() end
+			end
+			local function nextOf(order, value)
+				return order[(table.find(order, value) or 0) % #order + 1]
+			end
+			local function cycle(value, low, high, step)
+				return if value + step > high then low else value + step
+			end
+			add(function()
+				local header = mkHeader(content, "돛 디자인 공방")
+				header.Name = "YardSailDesign"
+				return header
+			end)
+			add(function()
+				local row = mkRow(content, "문장 미리보기", "최대 5겹 · 무료 외형 설정\n저장하면 기함의 실제 돛에 적용해요. 곡면이 큰 돛은 원본을 보존해요.", nil, 196)
+				local box = row:FindFirstChild("RowText")
+				if box then
+					local canvas = Instance.new("Frame")
+					canvas.Name = "YardSailPreview"
+					canvas.Size = UDim2.new(1, -8, 0, 144)
+					canvas.BackgroundTransparency = 1
+					canvas.Parent = box
+					require(Shared.Flags).drawSailDesign(canvas, draft, ShipsData, AssetIds, true)
+				end
+				return row
+			end)
+			add(function()
+				return mkRow(content, "돛 바탕 · " .. ShipsData.SailColorNames[draft.base], "등록 원본의 재질 지도는 그대로 유지해요.", {
+					{ text = "바탕색 변경", color = COLORS.blue, onClick = function() draft.base = nextOf(ShipsData.SailColorOrder, draft.base); redraw() end },
+					{ text = "문양 추가", color = COLORS.green, enabled = #draft.layers < 5, onClick = function()
+						if #draft.layers < 5 then table.insert(draft.layers, {pattern="anchor",color="navy",x=50,y=50,size=35,rotation=0}); redraw() end
+					end },
+				}, 86)
+			end)
+			for i, layer in draft.layers do
+				add(function()
+					return mkRow(content, string.format("%d번 문양 · %s", i, ShipsData.SailPatterns[layer.pattern]), ShipsData.SailColorNames[layer.color], {
+						{ text = "문양 변경", color = COLORS.blue, onClick = function() layer.pattern = nextOf(ShipsData.SailPatternOrder, layer.pattern); redraw() end },
+						{ text = "색 변경", color = COLORS.blue, onClick = function()
+							layer.color = nextOf(ShipsData.SailColorOrder, layer.color)
+							if layer.color == "original" then layer.color = nextOf(ShipsData.SailColorOrder, layer.color) end
+							redraw()
+						end },
+						{ text = "삭제", color = COLORS.red, onClick = function() table.remove(draft.layers, i); redraw() end },
+					}, 80)
+				end)
+				add(function()
+					return mkRow(content, string.format("%d번 문양 배치", i), string.format("가로 %d%% · 세로 %d%% · 크기 %d%% · 회전 %d도", layer.x, layer.y, layer.size, layer.rotation), {
+						{ text = "가로 이동", color = COLORS.paper, onClick = function() layer.x = cycle(layer.x,25,75,5); redraw() end },
+						{ text = "세로 이동", color = COLORS.paper, onClick = function() layer.y = cycle(layer.y,25,75,5); redraw() end },
+						{ text = "크기 변경", color = COLORS.paper, onClick = function() layer.size = cycle(layer.size,15,45,5); redraw() end },
+						{ text = "회전", color = COLORS.paper, onClick = function() layer.rotation = cycle(layer.rotation,-180,180,15); redraw() end },
+					}, 100)
+				end)
+			end
+			add(function()
+				return mkRow(content, "돛 문장 저장", "기함만 또는 현재 보유한 지원 선단 전체에 복사할 수 있어요.", {
+					{ text = "기함 적용", color = COLORS.green, enabled = yard.available, onClick = function()
+						H.yardSailDraft = nil; call("SetSailDesign", {shipId=sh.id, design=draft})
+					end },
+					{ text = "선단 적용", color = COLORS.blue, enabled = yard.available, onClick = function()
+						H.yardSailDraft = nil; call("SetSailDesign", {shipId=sh.id, design=draft, all=true})
+					end },
+					{ text = "초기화", color = COLORS.paper, onClick = function()
+						H.yardSailDraft.design = {base="original",layers={}}; redraw()
+					end },
+				}, 96)
+			end)
+		else
+			add(function() return mkLabel(content, "이 선박은 아직 돛 문장 적용 대상이 아니에요.", 14, COLORS.muted, false) end)
+		end
 		local rf = view.refit
 		local selectedRefit = H.yardRefitPreview
 		if not selectedRefit or selectedRefit.id ~= sh.id or selectedRefit.baseCannon ~= sh.cannonId or selectedRefit.basePlating ~= sh.plating then
