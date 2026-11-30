@@ -5634,3 +5634,14 @@ test('의뢰 보상은 실제 수치 우선과 고정 확인 버튼을 유지한
  assert.ok(reward.includes('if epic and not reduced then'));
  for(const h of [320,360,384,480,600,800]) assert.ok(Math.min(560,h*0.88)-70>=210);
 });
+
+test('야간 해전 노출 원복과 구매 호위함의 실제 지원 포격 연결',()=>{
+  const root='roblox-games/mare-essentia/src/';
+  const naval=readText(root+'ReplicatedStorage/Shared/NavalBattle.luau');
+  const battle=readText(root+'ServerScriptService/Services/Battle.luau');
+  const boss=readText(root+'ServerScriptService/Services/Boss.luau');
+  for(const token of ['savedLighting.indoorAmbient, savedLighting.exposure','NavalNightIdentification','NavalNightDeckLight','NavalPurchasedEscort','NavalAlliedHits','base *= 1 - allyGuns / math.max(1, opts.sim.me.cannons)','and not RT then']) assert.ok(naval.includes(token),token);
+  assert.ok(battle.includes('math.floor(escortCount * escortDef.cannons * 0.6)'));
+  assert.ok(battle.includes('def.cannons + S.State.fleetCannons(state) + escortCannons'));
+  for(const source of [battle,boss]) assert.ok(source.includes('escortCount = f.escortCount'));
+});
