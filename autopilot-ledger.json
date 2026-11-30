@@ -154,9 +154,9 @@
       "lastSha": "fd254fe4d9032506fbd18327fdd5bee4cffcc1d0"
     },
     "mare-essentia:facilities": {
-      "lastAt": 1795960635182,
+      "lastAt": 1796024377503,
       "pending": true,
-      "lastSha": "f8afce13214429f5be53ddb7432bc68e70313d99"
+      "lastSha": "b44a635ea2d3b7b5da565fdd5e8d2d5f0c0b247a"
     },
     "mare-essentia:ships": {
       "lastAt": 1795969604603,
@@ -180,7 +180,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:46302927961:5f4acb8a902b5572843c7816e34b54bd8324e44b"
+    "mare-essentia": "studio:46373222856:1b94ea7c359f38640e3175b9014baa72e8da5330"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -298,12 +298,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step50:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Inde",
+      "text": "Studio 점검이 중간에 멈춤: step53:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Inde",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1795983236393,
-      "seen": 32
+      "lastAt": 1796024377503,
+      "seen": 33
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -318,7 +318,6 @@
     }
   },
   "history": [
-    "mare-essentia:ships",
     "mare-essentia:cards",
     "mare-essentia:health",
     "mare-essentia:poselab",
@@ -329,8 +328,9 @@
     "mare-essentia:health",
     "mare-essentia:poselab",
     "mare-essentia:health",
-    "mare-essentia:holes"
+    "mare-essentia:holes",
+    "mare-essentia:facilities"
   ],
-  "lastDispatchAt": 1796022963713,
-  "lastDecisionAt": 1796022963713
+  "lastDispatchAt": 1796024377503,
+  "lastDecisionAt": 1796024377503
 }
