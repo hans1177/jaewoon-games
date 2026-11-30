@@ -3141,3 +3141,36 @@ test('강화 등록 중단 복구는 기존 작업 번호나 발급 ID만 사용
   assert.ok(source.includes('remoteSha!==refinedLedgerSha'));
   assert.ok(source.includes("MODEL_REFINEMENT_UNIFIED_RESUME="));
 });
+
+// 기존 정기 등록 경로에서 미장착 승인 후보만 발급하고 재개한다.
+test('refined automatic registration uses the existing scheduled owner route only',()=>{
+  const w=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  const start=w.indexOf('      - name: Register one reviewed refined model through existing owner route');
+  const end=w.indexOf('      - name: Upload licensed models and menu icons to Roblox and write AssetIds',start);
+  assert.ok(start>=0&&end>start);
+  const s=w.slice(start,end);
+  for(const required of ['github.event_name == \'schedule\'','tools/company-shared-context.mjs','refs/remotes/origin/company-runtime','UPLOAD_OPERATION_PENDING','ASSET_ID_ISSUED_PERMISSION_PENDING','git\',\'ls-files\',\'--error-unmatch','MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS','tools/devloop/register_asset.py','tools/mare-essentia-upload-assets.mjs','--refined-register=','--refined-resume','REFINED_AUTO_REGISTERED_RUNTIME_QA_PENDING'])assert.ok(s.includes(required),required);
+  assert.ok(s.indexOf('MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS')<s.indexOf('--refined-register='));
+  assert.doesNotMatch(s,/--all-yes|publishRobloxPlace|activateUniverse|AssetIds\.luau/);
+  const py=s.split("python3 - <<'PY'\n")[1].split('\n          PY')[0].replace(/^          /gm,'');
+  execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:py,encoding:'utf8'});
+});
+
+// 모든 승인 원화 종류는 기존 정기 등록 경로에서만 발급한다.
+test('approved art recovery covers all existing image directories and preserves original IDs',()=>{
+ const w=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+ const s=w.slice(w.indexOf('      - name: Select existing full registration'),w.indexOf('      - name: Restore full-color originals'));
+ for(const kind of ['CardArt','Goods','Menu','Portraits','Materials'])assert.ok(s.includes(kind));
+ assert.ok(s.includes('name in sealed'));
+ assert.ok(s.includes("old.get('sourceSha256')==digest and old.get('usePermissionGranted') is True"));
+ assert.ok(s.includes('hashlib.sha256(raw).hexdigest()!=digest'));
+ assert.ok(s.includes('raw[25] in (2,6)'));
+ const py=s.split("python3 - <<'PYRECOVERY'\n")[1].split('\n          PYRECOVERY')[0].replace(/^          /gm,'');
+ execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:py,encoding:'utf8'});
+ const u=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+ assert.ok(u.includes("['Menu','Portraits','Materials'].includes(item.kind)"));
+ assert.ok(u.includes('APPROVED_IMAGE_SOURCE_CHANGED_REUPLOAD'));
+ assert.ok(u.includes("(item.assetType === 'Image' && approvedImages[id] === sourceSha256)"));
+ assert.ok(u.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
+ execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
+});

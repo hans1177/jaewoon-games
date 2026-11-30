@@ -3450,7 +3450,11 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   if(imageRequested&&['animation','video'].includes(module))throw new Error('VIDEO_IMAGE_TO_3D_SEPARATE_AUTHORING_STAGE_REQUIRED');
   if(imageRequested&&module==='medical')throw new Error('MEDICAL_RAW_IMAGE_PROCESSING_FORBIDDEN');
   const gameSlug=(clean(task?.gameId)||'game').toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'game';
-  const typeSlug=typeName.replace(/[^a-z0-9._-]+/g,'-')||'asset';
+  const typeBaseSlug=typeName.replace(/[^a-z0-9._-]+/g,'-')||'asset';
+  // 선택한 원본과 역할을 기존 출력 경로의 식별자에 묶어 다른 충원 결과를 덮지 않는다.
+  const typeSlug=librarySource?.automaticGapRole
+    ?typeBaseSlug+'-'+librarySource.automaticGapRole.replace(/_/g,'-')+'-'+librarySource.sourceSha256.slice(0,16)
+    :typeBaseSlug;
   const outputRoot=`assets/generated/${targetName}/${gameSlug}/${typeSlug}`;
   const family=nativeDccFamilyForTypes([typeName]);
   const concept=inferRequestedConcept(task,clean(task.goal||task.request));
@@ -3573,7 +3577,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   return {
     id:`generated-${gameSlug}-${targetName}-${typeSlug}-blender-v1`,
     assetId:`${gameSlug}-${targetName}-${typeSlug}-generated-v1`,
-    family,license:resolvedLicense,module:modelModule,
+    family,role:librarySource?.automaticGapRole||undefined,license:resolvedLicense,module:modelModule,
     imageToMesh:imageRequested,meshModel:imageRequested?meshModel:'auto',spriteAtlas,meshReconstruction,
     internalAssetLibrary:'VIBE_STUDIO_ASSET_UNIVERSE',internalAssetState:'PREPARED_NATIVE_QA_PENDING',
     cinematicStyle:['animation','video'].includes(module)?cinematicStyle:null,
@@ -3616,7 +3620,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
   };
 }
 
-function buildNativeAuthoringExecution({target='',task={},decisions=[],manifest={},registry={},assetSupplySummary=null,repoRoot=process.cwd(),explicitRequestedTypes=[]}={}){
+export function buildNativeAuthoringExecution({target='',task={},decisions=[],manifest={},registry={},assetSupplySummary=null,repoRoot=process.cwd(),explicitRequestedTypes=[]}={}){
   const targetName=clean(target).toLowerCase();
   // [출처 경계] 명시된 미검증 원본을 내부 CC0 라이브러리 원본으로 가장할 수 없다.
   // 게임·자산 종류 추론이 실패하더라도 요청 단계에서 먼저 차단한다.
@@ -3671,7 +3675,9 @@ function buildNativeAuthoringExecution({target='',task={},decisions=[],manifest=
     ?dccCapableTypes.filter(type=>isCrossPlatform3dActorType(type)&&web3dActorRequested(task,type))
     :[];
   // [자동 재질 파생] 동일 게임 요구와 역할이 일치한 내부 원본만 실제 파일·해시를 검사해 기존 DCC로 연결한다.
-  const materialDerivationRequested=Boolean(clean(task.gameId)&&clean(assetSupplySummary?.gameId))
+  const materialDerivationRequested=Boolean(clean(task.gameId))
+    &&clean(task.gameId)===clean(assetSupplySummary?.gameId)
+    &&task.imageToAsset!==true&&clean(task.assetAuthoring?.mode).toUpperCase()!=='IMAGE_TO_3D'
     &&!clean(task.assetAuthoring?.sourceModel)&&!clean(task.assetAuthoring?.sourceImage)
     &&task.assetAuthoring?.automaticLibraryDerivation!==false;
   const librarySourceByFamily=new Map(),verifiedPartById=new Map(),ambiguousLibraryFamilies=new Set();
@@ -3717,9 +3723,65 @@ function buildNativeAuthoringExecution({target='',task={},decisions=[],manifest=
       }catch{} // 원본·권리·해시 불일치는 자동 제작이 아니라 기존 검수/수리 경로로 돌린다.
     }
   }
+  // [자체 엔진 충원] 확보된 원본과 해시·크기가 고정된 요청형 다운로드를 기존 제작 계획에 연결한다.
+  // 다운로드 전 출력 경로를 잠그고, 실제 제작 실행기는 원본 실물 SHA256을 다시 검사한다.
+  const acquiredGapSources=new Map();
+  // 신규 자체 충원 자동화는 로블록스만 실행한다. 기존 타 플랫폼 수동 제작과 내부 자산 재사용은 유지한다.
+  if(targetName==='roblox'&&materialDerivationRequested&&!declaredTaskRecipes.length&&!internalMotion
+    &&task.assetAuthoring?.reconstruction==null&&!inferOfflineMeshReconstruction(task)){
+    for(const row of assetSupplySummary?.nextActions||[]){
+      const e=row?.externalAcquisition,role=clean(row?.requestedRole),family=clean(row?.family).toUpperCase();
+      if(row?.action!=='ACQUIRE_ADAPT'||row.reason!=='CURRENT_GAME_MISSING_ROLE_CC0_SOURCE'
+        ||row.automaticSourceSelectionAuthorized!==true||row.similarCC0VisualProxy===true
+        ||!e||e.visualProxy===true||e.sourceType!=='SHARED_ORIGINAL_ARCHIVE'
+        ||!['PROP','WEAPON','ENVIRONMENT'].includes(family)||!role||! /^[a-z0-9_]{1,64}$/.test(role)
+        ||!row.roleEvidence?.matchedRoles?.includes(role))continue;
+      // 기존 내부 원본이 정확히 선정되어 있으면 우선순위를 바꾸지 않는다.
+      if(librarySourceByFamily.has(family)||ambiguousLibraryFamilies.has(family))continue;
+      const model=clean(e.localSourcePath),hash=clean(e.sourceHash).toLowerCase(),parent=clean(e.sourceId);
+      if(!/^assets\/external\/simple-rpg\/(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_.-]+\.(?:glb|obj)$/i.test(model)
+        ||model.split('/').includes('..')||! /^[a-f0-9]{64}$/.test(hash)||parent!=='shared-original-'+hash.slice(0,16)
+        ||! /^(?:cc0(?:-1\.0)?|cc0 1\.0 universal)$/i.test(clean(e.license)))continue;
+      const validHttps=value=>{try{const u=new URL(clean(value));return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
+      if(!validHttps(e.sourceUrl)||!validHttps(e.licenseEvidenceUrl))continue;
+      const bytes=Number(e.archiveBytes);
+      const pinnedDownload=e.downloaded===false
+        &&e.acquisitionState==='PINNED_ARCHIVE_ON_DEMAND_DOWNLOAD_REQUIRED'
+        &&Number.isSafeInteger(bytes)&&bytes>=512&&bytes<=64*1024*1024;
+      if(e.downloaded!==true&&!pinnedDownload)continue;
+      try{
+        const root=fs.realpathSync(repoRoot),full=path.resolve(root,model);
+        if(!full.startsWith(root+path.sep))continue;
+        let sourceReady=false;
+        try{
+          const real=fs.realpathSync(full),info=fs.statSync(real);
+          if(real!==full||!info.isFile())continue;
+          if(info.size>=512&&info.size<=64*1024*1024
+            &&(!pinnedDownload||info.size===bytes)
+            &&crypto.createHash('sha256').update(fs.readFileSync(real)).digest('hex')===hash)sourceReady=true;
+          else if(pinnedDownload&&info.size<=256){
+            const pointer=/^version https:\/\/git-lfs\.github\.com\/spec\/v1\r?\noid sha256:([0-9a-f]{64})\r?\nsize ([0-9]+)\r?\n?$/.exec(fs.readFileSync(real,'utf8'));
+            sourceReady=Boolean(pointer&&pointer[1]===hash&&Number(pointer[2])===bytes);
+          }
+        }catch(error){
+          if(error?.code!=='ENOENT'||!pinnedDownload)continue;
+          // 기존 부모가 심볼릭 링크이면 미확보 원본으로 가장하지 않는다.
+          let ancestor=path.dirname(full);
+          while(!fs.existsSync(ancestor)&&ancestor!==root)ancestor=path.dirname(ancestor);
+          if(fs.realpathSync(ancestor)!==ancestor)continue;
+          sourceReady=true;
+        }
+        if(!sourceReady)continue;
+        const list=acquiredGapSources.get(family)||[];
+        if(!list.some(source=>source.automaticGapRole===role))list.push(freeze({sourceAssetId:parent,sourceModel:model,
+          sourceLicense:'cc0-1.0',sourceCredit:clean(e.sourceUrl),sourceSha256:hash,automaticGapRole:role}));
+        acquiredGapSources.set(family,list);
+      }catch{} // 기존 취득·검증 경로를 유지하며, 누락을 제작 성공으로 처리하지 않는다.
+    }
+  }
   const libraryDerivationTypes=decisions.filter(row=>
     ['background','environment','item','weapon','prop'].includes(clean(row.type).toLowerCase())
-    &&librarySourceByFamily.has(nativeDccFamilyForTypes([row.type]))
+    &&(librarySourceByFamily.has(nativeDccFamilyForTypes([row.type]))||acquiredGapSources.has(nativeDccFamilyForTypes([row.type])))
   ).map(row=>clean(row.type).toLowerCase());
   const requestedDccScope=explicitRecipeHasUntyped
     ?dccCapableTypes
@@ -3764,9 +3826,11 @@ function buildNativeAuthoringExecution({target='',task={},decisions=[],manifest=
   const concreteCovers=type=>concreteRecipes.some(row=>!row.types.length||row.types.includes(type));
   const normalizedGeneric=uniqueDccTypes
     .filter(type=>!explicitRecipeTypes.includes(type)&&!concreteCovers(type))
-    .map(type=>genericNativeDccRecipeForType({target:targetName,task,type,
-      librarySource:librarySourceByFamily.get(nativeDccFamilyForTypes([type]))||null,
-      verifiedPartById}))
+    .flatMap(type=>{
+      const family=nativeDccFamilyForTypes([type]);
+      const sources=acquiredGapSources.get(family)||[librarySourceByFamily.get(family)||null];
+      return sources.map(librarySource=>genericNativeDccRecipeForType({target:targetName,task,type,librarySource,verifiedPartById}));
+    })
     .filter(Boolean)
     .map(recipe=>normalizeNativeDccAuthoringRecipe(recipe,{},target,uniqueDccTypes))
     .filter(row=>row.safe&&row.typeMatch&&row.targetMatch);

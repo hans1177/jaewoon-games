@@ -9215,7 +9215,10 @@ test('localized asset repair evidence and identity locks survive compact model r
     evidence:{artifactHash:'capture-current',artifactRef:'captures/grip.webm'},
     recipe:{previousParameters:{gripOffset:.05,hornCount:1,skinColor:[.2,.3,.4]},editableParameters:['gripOffset'],lockedParameters:['hornCount'],identityAnchors:['ONE_HORN']},
     closed:false};
-  work.assetProduction={detailReview:{status:'LOCAL_REPAIR_REQUIRED',subjects:[{recipeId:'dokkaebi',sourceHash:'source-current'}],repairs:[repair],protectedSemantics:['GAMEPLAY_EVENTS','CLIP_DURATION']},
+  // 재시도 발췌 한도 및 최종 참고 자료 압축 기준을 넘는 실제 국소 수리 계약.
+  const repairs=Array.from({length:40},(_,i)=>({...structuredClone(repair),findingId:'grip-'+i,region:'rightGrip-'+i}));
+  assert.ok(Buffer.byteLength(JSON.stringify(repairs),'utf8')>16000);
+  work.assetProduction={detailReview:{status:'LOCAL_REPAIR_REQUIRED',subjects:[{recipeId:'dokkaebi',sourceHash:'source-current'}],repairs,protectedSemantics:['GAMEPLAY_EVENTS','CLIP_DURATION']},
     motionContinuityAudit:{verdict:'FAIL',clipId:'swing',sourceHash:'source-current',violations:[{kind:'maxAttachmentOffset',region:'rightGrip',frameRange:[9,12],normalizedTimeRange:[.3,.4]}],runtimeVerified:false}};
   write(path.join(cwd,'.vibe2/work-order.json'),JSON.stringify(work));
   const server=http.createServer((req,res)=>{
@@ -9233,7 +9236,8 @@ test('localized asset repair evidence and identity locks survive compact model r
   const blocks=requests.map(request=>request.prompt.match(/\[ASSET DETAIL REPAIR BEGIN\]\n([^\n]+)\n[\s\S]*?\[ASSET DETAIL REPAIR END\]/));
   for(const [index,block] of blocks.entries()){
     assert.ok(block,'missing repair contract on attempt '+index);
-    assert.deepEqual(JSON.parse(block[1]).repairs,[repair]);
+    assert.deepEqual(JSON.parse(block[1]).repairs,repairs);
+    assert.deepEqual(JSON.parse(block[1]).protectedSemantics,['GAMEPLAY_EVENTS','CLIP_DURATION']);
     assert.deepEqual(JSON.parse(block[1]).motionAudit,work.assetProduction.motionContinuityAudit);
     assert.equal(block[0],blocks[0][0]);
     assert.match(block[0],/Re-measure and recapture/);
@@ -9582,6 +9586,8 @@ test('large JSON prompts compact at 36KB and retry-only observation blocks stay 
   assert.match(workerSource,/const RETRY_OBSERVATION_CHUNK_BYTES=1600;/);
   assert.match(workerSource,/retry\?boundedLargeExcerpt\(block,RETRY_OBSERVATION_CHUNK_BYTES\)\.content:block/);
   assert.match(workerSource,/VIBE2_RETRY_OBSERVATION_COMPACTED/);
+  assert.match(workerSource,/const retryBlock=\[[^\n]+?'ASSET DETAIL REPAIR'[^\n]+?\.includes\(label\)/);
+  assert.doesNotMatch(workerSource,/for\(const label of \['ASSET IMPLEMENTATION CONTRACT','IMAGE ASSET OBSERVATION','ASSET DETAIL REPAIR'/);
 });
 
 test('oversized initial compaction falls back to exact responsible files instead of growing the prompt',()=>{

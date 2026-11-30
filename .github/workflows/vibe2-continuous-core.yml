@@ -1971,8 +1971,27 @@ jobs:
           const root=process.env.CONTRACT_ROOT;
           const order=JSON.parse(fs.readFileSync('/tmp/vibe2-work-order.json','utf8'));
           const mod=await import(pathToFileURL(root+'/tools/vibe2-source-worker.mjs').href);
-          const result=mod.executeDeclaredNativeDccAuthoringVerification({cwd:root,order});
-          if(result.required===true&&result.executed!==true)throw new Error('NATIVE_DCC_AUTHORING_EXECUTION_REQUIRED');
+          // 로블록스 원본 다운로드는 잠금 획득 후 실제 후보 작업에서 이루어진다.
+          // 정확한 원본 예약만 사전 실행을 보류하며, 후보 작업의 실물 제작 검증은 필수다.
+          const deferPinnedSourceVerification=String(order.target||'').toLowerCase()==='roblox'
+            &&mod.assetDevelopmentTask(order)
+            &&order.compiledWorkContract?.workLock?.requiredBeforeSourceWrite===true
+            &&(order.assetProduction?.nativeAuthoringExecution?.dcc?.executionRecipes||[]).some(recipe=>
+              recipe.automaticLibraryDerivative===true
+              &&(order.assetProduction?.assetSupplySummary?.nextActions||[]).some(row=>{
+                const e=row.externalAcquisition;
+                return row.action==='ACQUIRE_ADAPT'&&row.reason==='CURRENT_GAME_MISSING_ROLE_CC0_SOURCE'
+                  &&row.automaticSourceSelectionAuthorized===true&&row.similarCC0VisualProxy!==true
+                  &&e?.sourceType==='SHARED_ORIGINAL_ARCHIVE'&&e.downloaded===false
+                  &&e.acquisitionState==='PINNED_ARCHIVE_ON_DEMAND_DOWNLOAD_REQUIRED'
+                  &&e.sourceId===recipe.librarySourceAssetId&&e.localSourcePath===recipe.sourceModel
+                  &&/^[a-f0-9]{64}$/.test(e.sourceHash||'')&&e.sourceHash===recipe.librarySourceSha256;
+              }));
+          const result=deferPinnedSourceVerification
+            ?{required:true,executed:false,status:'PENDING_LOCKED_CANDIDATE_SOURCE_HYDRATION',
+              candidateUsable:false,persistedForCandidate:false,allRecipesPassed:false}
+            :mod.executeDeclaredNativeDccAuthoringVerification({cwd:root,order});
+          if(!deferPinnedSourceVerification&&result.required===true&&result.executed!==true)throw new Error('NATIVE_DCC_AUTHORING_EXECUTION_REQUIRED');
           fs.writeFileSync('/tmp/vibe2-dcc-authoring-evidence.json',JSON.stringify(result,null,2)+'\n');
           console.log('VIBE2_NATIVE_DCC_AUTHORING_STATUS='+String(result.status||'NOT_REQUIRED'));
           console.log('VIBE2_NATIVE_DCC_AUTHORING_RECIPES='+Number(result.recipeCount||0));
