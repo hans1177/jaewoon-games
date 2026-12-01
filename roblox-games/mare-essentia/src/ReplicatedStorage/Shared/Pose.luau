@@ -1259,7 +1259,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if not UserInputService.TouchEnabled or not model:GetAttribute("NpcAssetProfile") then return true end
 		local now = os.clock()
 		if now < (model:GetAttribute("NpcOutfitNextCheckAt") or 0) then return true end
-		model:SetAttribute("NpcOutfitNextCheckAt", now + 2.4 + (tonumber(model:GetAttribute("MotionPersonality")) or 1) * 0.17)
+		model:SetAttribute("NpcOutfitNextCheckAt", now + 2.4 + (tonumber(model:GetAttribute("MotionPersonality")) or 1) * 0.17
+			+ (math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1) % 8) * 0.07)
 	end
 	local npcProfile = model:GetAttribute("NpcAssetProfile")
 	local profile = model:GetAttribute("MobAssetProfile") or npcProfile
@@ -1371,11 +1372,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local distance = if model.Parent:IsA("WorldModel") then 0
 			elseif camera and torso then (camera.CFrame.Position - torso.Position).Magnitude else 0
 		local previous = model:GetAttribute("NpcOutfitDetailLimit") or 4
-		if distance > (if previous > 2 then 85 else 70)
-			or (mobileDetailFps < 38 and distance > (if previous > 2 then 48 else 38)) then
+		-- [실제 LOD 단계] 단계는 3/4/99다. 도달할 수 없는 2를 비교하면 거리 왕복 완충이 사라진다.
+		if distance > (if previous == 3 then 70 else 85)
+			or (mobileDetailFps < 38 and distance > (if previous == 3 then 38 else 48)) then
 			-- [원거리·저사양] 주요 직업 실루엣을 구별하는 복식 3종까지 유지하되 관절·머리·저장은 보존한다.
 			detailLimit = 3
-		elseif mobileDetailFps >= 52 and distance <= (if previous == 2 then 26 else 36) then
+		elseif mobileDetailFps >= 52 and distance <= (if previous == 99 then 36 else 26) then
 			-- [실측 고성능 근거리] 재단복 전체 표시(장식·소매·허리띠·장화).
 			detailLimit = 99
 		else
