@@ -1962,3 +1962,13 @@ test('공통 메뉴의 설명 요약은 전체 상세 정보와 핵심 판단 �
   assert.ok(height-footer>=top+textHeight+4 && textHeight>=44);
  }
 });
+
+
+test('주점 의뢰와 함대전 목록은 판단 수치와 상세 원문을 분리하고 기존 행동을 보존한다',()=>{
+ const board=game.split('function RENDERERS.board()')[1].split('function RENDERERS.war()')[0];
+ const war=game.split('function RENDERERS.war()')[1].split('function RENDERERS.battle()')[0];
+ for(const token of ["local target = detail(j)","H.showFullText(row, j.name","tostring(j.text or \"\")","j.failFame or 0","if j.blocked then sub","call(\"TavernJob\", { id = j.id })","call(\"TavernPick\", { index = i })","call(\"TavernAbandon\")","enabled = q.active == nil"]) assert.ok(board.includes(token),token);
+ for(const token of ["local summary = string.format(\"%d차수 · Lv.%d\\n보상 %s코인\"","H.commas(c.coins)","if c.blocked then summary","c.blocked == nil and w == nil","H.warListReturn"]) assert.ok(war.includes(token),token);
+ assert.equal([...board.matchAll(/H\.showFullText\(row, j\.name/g)].length,2);
+ assert.equal(mobile.TouchMin,44);
+});
