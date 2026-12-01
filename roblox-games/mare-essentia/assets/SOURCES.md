@@ -2618,3 +2618,7 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | ui_frame_collection_filter.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_collection_filter.png |
 | `cardart/` | ui_frame_ability.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_ability.png |
 | `cardart/` | ency_bg_book.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ency_bg_book.png |
+| `cardart/` | ui_ops_leader_frame.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_ops_leader_frame.png |
+| `cardart/` | ui_ops_status_bar.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_ops_status_bar.png |
+| `cardart/` | ui_ops_status_plate.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_ops_status_plate.png |
+| `cardart/` | lo_18.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_18.png |
