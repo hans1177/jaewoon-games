@@ -96,7 +96,7 @@ return function(D, S)
 		end
 		state.bank.loan += n
 		state.coins += n
-		return true, string.format("%d코인을 빌렸다 (빚 %d, 30일마다 이자 %d%%)", n, state.bank.loan, F.BANK.LOAN_RATE * 100)
+		return true, string.format("%d코인을 빌렸다 (빚 %d, 현재 항구 기준 %d일마다 이자 %.2f%%)", n, state.bank.loan, F.BANK.PERIOD_DAYS, F.bankAt(hereLevel(state)).loanRate * 100)
 	end
 
 	function handlers.Repay(state, p)
@@ -132,11 +132,13 @@ return function(D, S)
 		end
 		local slot = math.floor(state.day / F.GUILD.REFRESH_DAYS)
 		local targets = {}
+		local year = S.State.year(state)
 		for portId, p in D.Ports.Ports do
-			if portId ~= port.id then
+			if portId ~= port.id and D.PortEras.isOpen(portId, year) and not S.Sailing.regionBlock(state, p) then
 				table.insert(targets, portId)
 			end
 		end
+		if #targets == 0 or #port.produces == 0 then return list end
 		table.sort(targets)
 		for i = 1, F.GUILD.OFFERS do
 			local h = hash(port.id .. slot, i)
