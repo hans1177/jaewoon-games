@@ -11,6 +11,7 @@ import {createHash} from 'node:crypto';
 import {runInNewContext} from 'node:vm';
 import {
   synchronizeOwnerDevelopmentHolds,
+  assignQueuedRegressionFiles,
   SOURCE_CODEGEN_SHA256,
   ASSET_SOURCE_CODEGEN_SHA256,
   webSourceRetiredInCatalog,
@@ -4155,4 +4156,41 @@ test('자산 기획 복구는 대기열이 비어도 승인 게임의 결정론�
   assert.equal(eligible.retries,2);
   assert.equal(eligible.reservationId,null);
   assert.equal(recoverStaleRunningReservations(result.queue,{assetSourceGameIds:['mare-essentia']}).recovered,0);
+});
+
+
+// [자동 검사 예약] 실제 저장소의 관련 검사만 기존 파일 잠금에 포함한다.
+test('queued implementation reserves exact local QA before selection and never expands active or owner scope',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-qa-reservation-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'});
+  git('init','-q');
+  const game='roblox-games/qa-demo',source=game+'/src/Scene.luau',other=game+'/src/Other.luau',local=game+'/tests/scene.test.luau';
+  for(const [file,body] of [[source,'return {}'],[other,'return {}'],[local,'local A=require("../src/Scene")\nlocal B=require("../src/Other")'],['qa/demo-central.test.mjs','const p="'+source+'"'],[game+'/tests/save.test.luau','local A=require("../src/Scene")']]){
+    fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),body);
+  }
+  git('add','.');
+  const task=(id,file,extra={})=>({id,gameId:'qa-demo',target:'roblox',department:'development',type:'implementation',sourceRoot:game,responsibleFiles:[file],status:'queued',goal:'Improve scene behavior',...extra});
+  const input={maxConcurrentTasks:4,tasks:[task('first',source),task('second',other),task('owner',source,{ownerDirective:true}),task('running',source,{status:'running'}),task('unknown',source,{goal:'bootstrap required'})]};
+  const result=assignQueuedRegressionFiles(input,{repoRoot:root});
+  assert.equal(result.assigned,2);
+  const first=result.queue.tasks.find(x=>x.id==='first'),second=result.queue.tasks.find(x=>x.id==='second');
+  assert.deepEqual(first.responsibleFiles,[source,local]);assert.deepEqual(second.responsibleFiles,[other,local]);
+  assert.ok(first.evidence.includes('qa-auto-assigned:'+local));
+  for(const id of ['owner','running','unknown'])assert.deepEqual(result.queue.tasks.find(x=>x.id===id).responsibleFiles,[source]);
+  assert.equal(assignQueuedRegressionFiles(result.queue,{repoRoot:root}).changed,false);
+  const queue={maxConcurrentTasks:4,tasks:[task('first',source),task('second',other)]};
+  const reserved=reserveVibeTaskBatch(queue,{repoRoot:root,maxConcurrentTasks:4,policy:{},lane:'game-primary'});
+  assert.equal(reserved.tasks.length,1,'existing responsible-file lock must prevent shared test concurrent edits');
+  assert.ok(reserved.tasks[0].responsibleFiles.includes(local));
+});
+test('no matching game-local regression is recorded as unresolved, never a made-up assignment',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-qa-unresolved-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  execFileSync('git',['init','-q'],{cwd:root});
+  const game='web-games/qa-demo',file=game+'/game.js';fs.mkdirSync(path.join(root,game),{recursive:true});fs.writeFileSync(path.join(root,file),'export const state=1;');
+  execFileSync('git',['add','.'],{cwd:root});
+  const queue={tasks:[{id:'change',gameId:'qa-demo',target:'web',department:'development',type:'implementation',sourceRoot:game,responsibleFiles:[file],status:'queued',goal:'Change behavior'}]};
+  const result=assignQueuedRegressionFiles(queue,{repoRoot:root});
+  assert.equal(result.assigned,0);assert.equal(result.unresolved,1);
+  assert.deepEqual(result.queue.tasks[0].responsibleFiles,[file]);
+  assert.ok(result.queue.tasks[0].evidence.includes('qa-auto-unresolved:'+file));
 });

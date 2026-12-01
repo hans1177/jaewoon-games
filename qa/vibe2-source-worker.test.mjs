@@ -11216,3 +11216,20 @@ test('Vibe5.9 captures validator exception subcodes safely',t=>{
     assert.equal(result.deterministicSelection.runtimeVerified,false);
   }
 });
+
+
+// [전체 플랫폼] 기존 source/test 예약 범위 안에서만 동일 후보에 두 파일을 요구한다.
+test('source and QA atomic pairing recognizes game-local regression tests without expanding scope',async()=>{
+  const {synchronizedQaPairScope}=await import('../tools/vibe2-source-worker.mjs');
+  for(const [target,source,regression] of [
+    ['roblox','src/Shared/Foo.luau','tests/foo.test.luau'],
+    ['web','game.js','tests/game.test.mjs'],
+    ['unity','Assets/Scripts/Game.cs','Assets/Tests/GameTests.cs'],
+    ['system','tools/engine.mjs','qa/engine.test.mjs']
+  ]){
+    const scope=synchronizedQaPairScope({target,responsibleFiles:[source,regression]});
+    assert.equal(scope.required,true);assert.deepEqual(scope.source,[source]);assert.deepEqual(scope.tests,[regression]);assert.equal(scope.scopeExpanded,false);
+    assert.equal(synchronizedQaPairScope({target,responsibleFiles:[source]}).required,false);
+    assert.equal(synchronizedQaPairScope({target,responsibleFiles:[source,regression],bootstrap:true}).required,false);
+  }
+});

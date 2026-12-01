@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {chooseGameQa,runGameQa,testRelevantToRobloxChange} from '../tools/game-development-qa-runner.mjs';
+import {chooseGameQa,runGameQa,testRelevantToRobloxChange,planQaSourceSynchronization,applyQaSourceSynchronization,discoverAffectedQaFiles} from '../tools/game-development-qa-runner.mjs';
+import {execFileSync} from 'node:child_process';
 
 const games=[
  {gameId:'alpha',sources:{WEB:'web-games/alpha',ROBLOX:'roblox-games/alpha'},
@@ -171,4 +172,71 @@ test('PR game scope uses the true head commit, not synthetic merge containing ot
   assert.ok(workflow.includes('GAME_QA_PR_MERGE_BASE_UNKNOWN'),'no silent QA skip on unavailable merge base');
   assert.ok(workflow.indexOf('base="$common_base"')<workflow.indexOf('git diff --name-only "$base" "$head"'));
   assert.ok(!workflow.includes('git diff --name-only "$base" HEAD > /tmp/changed-game-files.txt'));
+});
+
+
+// [공통 QA 동기화 회귀] 실제 git diff, 독립 테스트, 실패 복구.
+function qaSyncFixture(t){
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'qa-source-sync-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'});
+  git('init','-q','-b','candidate');git('config','user.email','qa@example.invalid');git('config','user.name','QA');
+  fs.mkdirSync(path.join(root,'qa'));fs.mkdirSync(path.join(root,'web-games/demo'),{recursive:true});
+  const old='web-games/demo/old.js',next='web-games/demo/new.js',testPath='qa/demo-structure.test.mjs';
+  fs.writeFileSync(path.join(root,old),'export const value = 3;\n');
+  const testText="import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';\n"+
+    "const body=fs.readFileSync('"+old+"','utf8');\n"+
+    "test('independent value check',()=>{assert.ok(body.includes('value = 3'));});\n";
+  fs.writeFileSync(path.join(root,testPath),testText);
+  git('add','.');git('commit','-qm','base');
+  return {root,git,old,next,testPath,testText,base:git('rev-parse','HEAD').trim()};
+}
+function localSyncEnv(t){
+  const previous=process.env.CI,actions=process.env.GITHUB_ACTIONS;
+  delete process.env.CI;delete process.env.GITHUB_ACTIONS;
+  t.after(()=>{if(previous!==undefined)process.env.CI=previous;else delete process.env.CI;
+    if(actions!==undefined)process.env.GITHUB_ACTIONS=actions;else delete process.env.GITHUB_ACTIONS;});
+}
+test('exact identical file move updates only the source read path and reruns actual QA',t=>{
+  const f=qaSyncFixture(t);localSyncEnv(t);f.git('mv',f.old,f.next);
+  const plan=planQaSourceSynchronization({repoRoot:f.root,baseRef:f.base});
+  assert.deepEqual(plan.patches.map(p=>p.testPath),[f.testPath]);
+  assert.equal(plan.patches[0].after,f.testText.replace(f.old,f.next));
+  assert.deepEqual(plan.semanticReviewRequired,[]);
+  assert.equal(applyQaSourceSynchronization({repoRoot:f.root,plan}).verified,true);
+  assert.equal(fs.readFileSync(path.join(f.root,f.testPath),'utf8'),f.testText.replace(f.old,f.next));
+  assert.equal(planQaSourceSynchronization({repoRoot:f.root,baseRef:f.base}).patches.length,0);
+});
+test('changed values and new functionality request semantic review, never copy expectations',t=>{
+  const f=qaSyncFixture(t);
+  fs.writeFileSync(path.join(f.root,f.old),'export const value = 9;\n');
+  fs.writeFileSync(path.join(f.root,'web-games/demo/fresh.js'),'export const fresh = true;\n');
+  const plan=planQaSourceSynchronization({repoRoot:f.root,baseRef:f.base});
+  assert.equal(plan.patches.length,0);
+  assert.ok(plan.semanticReviewRequired.includes(f.old));
+  assert.ok(plan.semanticReviewRequired.includes('web-games/demo/fresh.js'));
+  assert.ok(plan.affected.some(r=>r.testPath===f.testPath&&r.sourceFiles.includes(f.old)));
+  assert.equal(fs.readFileSync(path.join(f.root,f.testPath),'utf8'),f.testText);
+});
+test('failed migration rolls back and CI cannot mutate tests',t=>{
+  const f=qaSyncFixture(t);localSyncEnv(t);
+  fs.writeFileSync(path.join(f.root,f.testPath),f.testText.replace('value = 3','value = 999'));
+  f.git('add','.');f.git('commit','-qm','independent failure');f.git('mv',f.old,f.next);
+  const plan=planQaSourceSynchronization({repoRoot:f.root,baseRef:f.base});
+  process.env.CI='true';
+  assert.throws(()=>applyQaSourceSynchronization({repoRoot:f.root,plan}),/QA_SYNC_CI_READ_ONLY/);
+  delete process.env.CI;
+  const before=fs.readFileSync(path.join(f.root,f.testPath),'utf8');
+  assert.throws(()=>applyQaSourceSynchronization({repoRoot:f.root,plan}),/QA_SYNC_RECHECK_FAILED/);
+  assert.equal(fs.readFileSync(path.join(f.root,f.testPath),'utf8'),before);
+});
+test('engine source discovery and protected QA migration scope',t=>{
+  const f=qaSyncFixture(t);
+  fs.mkdirSync(path.join(f.root,'tools'));fs.writeFileSync(path.join(f.root,'tools/engine.mjs'),'export const engine=1;');
+  fs.writeFileSync(path.join(f.root,'qa/engine.test.mjs'),"import '../tools/engine.mjs';");
+  fs.writeFileSync(path.join(f.root,'qa/demo-save.test.mjs'),f.testText);
+  f.git('add','.');f.git('commit','-qm','more');f.git('mv',f.old,f.next);
+  const plan=planQaSourceSynchronization({repoRoot:f.root,baseRef:f.base});
+  assert.ok(plan.affected.some(row=>row.testPath==='qa/demo-save.test.mjs'));
+  assert.ok(!plan.patches.some(row=>row.testPath==='qa/demo-save.test.mjs'));
+  assert.ok(discoverAffectedQaFiles({repoRoot:f.root,sourceFiles:['tools/engine.mjs']}).some(row=>row.testPath==='qa/engine.test.mjs'));
 });
