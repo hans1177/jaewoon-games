@@ -1346,8 +1346,10 @@ test('Vibe5.9 canonical verified learning state reaches next numeric candidate w
   result:'PASS',playtestRunId:123456,searchStrategy:'BOUNDED_AST_EVOLUTION_CEGIS',
   ast:['max',['param',0],['param',1]],proof:{evidenceId:id,sourceRevision:revision,
    independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true}};
- const learned=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:[evidence]});
- assert.equal(learned.added,1);
+ const incompatible={...evidence,evidenceId:'qa-unusable-third-input',gameId:'other-game',
+  ast:['+', ['param',0], ['param',2]],proof:{...evidence.proof,evidenceId:'qa-unusable-third-input'}};
+ const learned=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:[evidence,incompatible]});
+ assert.equal(learned.added,2);
  const store=path.join(root,'learning-motor-state.json');
  fs.writeFileSync(store,JSON.stringify(learned.state));process.env[envKey]=store;
  const original='function score(x,y){return 0;}\n';
@@ -1372,4 +1374,177 @@ test('Vibe5.9 canonical verified learning state reaches next numeric candidate w
  assert.deepEqual(fallback.vibe59AlgorithmLearning.retrievedKnowledgeIds,[]);
  assert.equal(fallback.algorithmProof.casesPassed,5);
  assert.equal(fs.readFileSync(path.join(root,'logic.js'),'utf8'),original);
+});
+
+
+test('Vibe5.9 whole-function rule rejects deletion of existing game behavior',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-preserve-existing-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const file='main.luau';
+ const rule={when:{kind:'compare',op:'lte',left:{kind:'ref',name:'health'},
+   right:{kind:'number',value:25}},
+  then:[{output:'lowHealth',action:'assign',value:{kind:'boolean',value:true}}],
+  otherwise:[{output:'lowHealth',action:'assign',value:{kind:'boolean',value:false}}]};
+ const scenarios=[24,25,26,100].map(health=>({name:'health-'+health,
+  initialState:{health,lowHealth:false},expectedState:{lowHealth:health<=25}}));
+ const req={ownerApproved:true,path:file,rewriteExistingFunction:true,functionName:'render',rule,scenarios};
+ const run=request=>createVibe59CodeCandidate({target:'roblox',sourceRoot:root,
+  responsibleFiles:[file],order:{vibe59CodeRequest:request}});
+ const source='local saveKey="save-v1"\nlocal function render()\n status.Text = string.format("HP %d", player:GetAttribute("Health") or 100)\n healthFill.Size = UDim2.fromScale(math.clamp((player:GetAttribute("Health") or 100) / 100, 0, 1), 1)\nend\n';
+ fs.writeFileSync(path.join(root,file),source);
+ assert.throws(()=>run(req),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+ assert.equal(fs.readFileSync(path.join(root,file),'utf8'),source);
+ for(const body of ['lowHealth = false\n status.Text = "ok"','health = 100','lowHealth = false -- preserve comment']){
+  fs.writeFileSync(path.join(root,file),'local function render()\n '+body+'\nend\n');
+  assert.throws(()=>run(req),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+ }
+ const safe='local saveKey="save-v1"\nlocal function render()\n lowHealth = false\nend\n';
+ fs.writeFileSync(path.join(root,file),safe);
+ const candidate=run(req);
+ assert.equal(candidate.vibe59TestPlan.pass,true);
+ assert.equal(candidate.sourceFunctionAutoLocated,true);
+ assert.match(candidate.edits[0].replace,/health <= 25/);
+ assert.equal(fs.readFileSync(path.join(root,file),'utf8'),safe);
+ assert.throws(()=>run({...req,rule:{...rule,otherwise:[]}}),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+});
+test('Vibe5.9 whole-function state machine cannot erase original event side effects',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-preserve-handler-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const machine={handlerName:'advance',stateVariable:'phase',states:['idle','active'],
+  events:['start'],transitions:[{from:'idle',to:'active',event:'start'}]};
+ const scenarios=[{name:'start',initialState:{phase:'idle'},events:['start'],
+  expectedState:{phase:'active'},expectedConsumed:[true]},{name:'repeat',initialState:{phase:'active'},
+  events:['start'],expectedState:{phase:'active'},expectedConsumed:[false]}];
+ for(const target of ['web','roblox']){
+  const file=target==='web'?'game.js':'main.luau',make=body=>target==='web'
+   ?'function advance(eventName) { '+body+' }\n'
+   :'local function advance(eventName)\n '+body+'\nend\n';
+  const run=()=>createVibe59CodeCandidate({target,sourceRoot:root,responsibleFiles:[file],
+   order:{vibe59CodeRequest:{ownerApproved:true,path:file,rewriteExistingFunction:true,machine,scenarios}}});
+  for(const body of [target==='web'?'score = score + 1; return false;':'score = score + 1\n return false','return true']){
+   const source=make(body);
+   fs.writeFileSync(path.join(root,file),source);
+   assert.throws(run,/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+   assert.equal(fs.readFileSync(path.join(root,file),'utf8'),source);
+  }
+  fs.writeFileSync(path.join(root,file),make('return false'));
+  assert.equal(run().vibe59TestPlan.pass,true);
+ }
+});
+
+test('Vibe5.9 scoped compound rule preserves existing scalar side effects',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-compound-preservation-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const rule={when:{kind:'compare',op:'lte',left:{kind:'ref',name:'health'},right:{kind:'number',value:25}},
+  then:[{output:'lowHealth',action:'assign',value:{kind:'boolean',value:true}}],
+  otherwise:[{output:'lowHealth',action:'assign',value:{kind:'boolean',value:false}}]};
+ const scenarios=[0,24,25,26,100].map(health=>({name:'health-'+health,
+  initialState:{health,lowHealth:false,hudReady:false,visibleRows:0},
+  expectedState:{lowHealth:health<=25,hudReady:true,visibleRows:4}}));
+ for(const target of ['web','roblox']){
+  const file=target==='web'?'game.js':'main.luau',semi=target==='web'?';':'';
+  const original=(target==='web'?'const saved="save-v1";\nfunction render() {\n':'local saved="save-v1"\nlocal function render()\n')+
+   '  hudReady = true'+semi+'\n  lowHealth = false'+semi+'\n  visibleRows = 4'+semi+'\n'+(target==='web'?'}':'end')+'\n';
+  fs.writeFileSync(path.join(root,file),original);
+  const req={path:file,ownerApproved:true,rewriteExistingFunction:true,preserveExistingBody:true,functionName:'render',rule,scenarios};
+  const run=(request=req)=>createVibe59CodeCandidate({target,sourceRoot:root,
+   responsibleFiles:[file],order:{vibe59CodeRequest:request}});
+  const candidate=run();
+  assert.equal(candidate.vibe59TestPlan.pass,true);
+  assert.equal(candidate.sourceFunctionAutoLocated,true);
+  assert.ok(candidate.vibe59TestPlan.cases.every(row=>row.actualState.hudReady===true&&row.actualState.visibleRows===4));
+  assert.ok(candidate.edits[0].replace.includes('  hudReady = true'+semi+'\n'));
+  assert.ok(candidate.edits[0].replace.includes('\n  visibleRows = 4'+semi));
+  assert.equal(fs.readFileSync(path.join(root,file),'utf8'),original);
+  if(target==='web')assert.equal(candidate.vibe59JsReplay.pass,true);
+  assert.throws(()=>run({...req,preserveExistingBody:false}),/SCENARIO_COUNTEREXAMPLE/);
+  assert.throws(()=>run({...req,scenarios:scenarios.map(row=>({...row,expectedState:{lowHealth:row.expectedState.lowHealth}}))}),
+   /PRESERVATION_SCENARIOS_REQUIRED/);
+  fs.writeFileSync(path.join(root,file),original.replace('visibleRows = 4'+semi,'visibleRows = 4'+semi+'\n  lowHealth = false'+semi));
+  assert.throws(()=>run(),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+ }
+});
+
+test('Vibe5.9 offline audit links exact edited owners to bounded regression candidates without extra edits',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-dependency-audit-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const source='let hp=100;\nfunction hit(){hp-=10;}\nfunction resolveAttack(){hit();}\nfunction onAttack(){resolveAttack();}\nfunction refreshHud(){return hp;}\nfunction unrelated(){return 1;}\n';
+ const other='let hp=100;\nfunction hit(){hp-=10;}\nfunction otherHud(){return hp;}\n';
+ fs.writeFileSync(path.join(root,'game.js'),source);
+ fs.writeFileSync(path.join(root,'other.js'),other);
+ const edit={path:'game.js',find:'hp-=10;',replace:'hp-=9;'},second={...edit,path:'other.js'};
+ const run=(edits,responsibleFiles=['game.js','other.js'])=>evaluateVibe59OfflinePatchEvidence({
+  candidate:{edits,vibe59CodeKind:'STATE_RULE'},sourceRoot:root,responsibleFiles,target:'web'});
+ const candidate=run([edit]),audit=candidate.vibe59OfflineAudit;
+ assert.deepEqual(candidate.edits,[edit]);
+ assert.equal(audit.dependencyEvidence[0].owner,'hit');
+ assert.ok(audit.dependencyEvidence[0].upstreamPaths.some(route=>route.join('>')==='hit>resolveAttack>onAttack'));
+ assert.ok(audit.dependentRegressionTargets[0].functions.includes('refreshHud'));
+ assert.ok(!audit.dependentRegressionTargets[0].functions.includes('unrelated'));
+ assert.equal(audit.writableScopeExpansionAllowed,false);
+ assert.equal(audit.runtimeVerified,false);
+ const combined=run([edit,second]).vibe59OfflineAudit;
+ assert.equal(combined.fingerprint,run([second,edit]).vibe59OfflineAudit.fingerprint);
+ assert.ok(combined.dependentRegressionTargets.find(row=>row.path==='other.js').functions.includes('otherHud'));
+ assert.ok(!combined.dependentRegressionTargets.find(row=>row.path==='game.js').functions.includes('otherHud'));
+ assert.throws(()=>run([second],['game.js']),/UNOWNED_EDIT/);
+ assert.equal(fs.readFileSync(path.join(root,'game.js'),'utf8'),source);
+ assert.equal(fs.readFileSync(path.join(root,'other.js'),'utf8'),other);
+});
+
+test('Vibe5.9 combines two verified numeric techniques into a new bounded candidate and executes unseen inputs',()=>{
+ const proof=id=>({evidenceId:id,independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true});
+ const left={verified:true,evidenceId:'distance-x',proof:proof('distance-x'),
+  ast:['abs',['-',['param',0],['const',7]]]};
+ const right={verified:true,evidenceId:'distance-y',proof:proof('distance-y'),
+  ast:['abs',['-',['param',1],['const',11]]]};
+ const expected=(x,y)=>Math.abs(x-7)+Math.abs(y-11);
+ const rows=points=>points.map(args=>({args,output:expected(...args)}));
+ const spec={parameters:['x','y'],strategy:'evolution',maxDepth:4,maxGenerations:2,maxNodes:25,
+  verifiedConcepts:[left,right],examples:rows([[1,2],[8,15],[12,3],[-5,19],[7,11]]),
+  holdouts:rows([[20,30],[6,12],[-3,-2],[100,-100]])};
+ const candidate=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(candidate.casesPassed,9);
+ assert.deepEqual(candidate.selectedVerifiedCombination.evidenceIds.slice().sort(),['distance-x','distance-y']);
+ assert.ok(candidate.verifiedCombinationsConsidered>0&&candidate.verifiedCombinationsConsidered<=504);
+ for(const [x,y] of [[9,10],[-40,80],[7,0],[0,11],[200,-90]])
+  assert.equal(vm.runInNewContext(candidate.expression,{x,y}),expected(x,y));
+ assert.deepEqual(synthesizeVibe59NumericAlgorithm({spec}),candidate);
+ assert.equal(candidate.runtimeVerified,false);
+ assert.equal(candidate.sourceWrite,false);
+ const simple={parameters:['x','y'],strategy:'evolution',maxGenerations:2,
+  examples:[{args:[1,2],output:3},{args:[3,5],output:8},{args:[-1,2],output:1}],
+  holdouts:[{args:[9,6],output:15},{args:[-6,-4],output:-10}]};
+ const cycle=['abs'];cycle.push(cycle);
+ for(const bad of [{...right,proof:{...right.proof,stale:true}},
+  {...right,evidenceId:left.evidenceId,proof:left.proof},{...right,ast:cycle}]){
+  const result=synthesizeVibe59NumericAlgorithm({spec:{...simple,verifiedConcepts:[left,bad]}});
+  assert.equal(result.verifiedCombinationsConsidered,0);
+  assert.equal(result.selectedVerifiedCombination,null);
+ }
+});
+
+test('Vibe5.9 skips unnecessary evolution at the zero-operation lower bound without bypassing holdouts',()=>{
+ const identity={parameters:['x'],strategy:'evolution',maxGenerations:4,
+  examples:[1,2,3].map(x=>({args:[x],output:x})),
+  holdouts:[-4,10].map(x=>({args:[x],output:x}))};
+ const result=synthesizeVibe59NumericAlgorithm({spec:identity});
+ assert.equal(result.fitness.operationUpperBound,0);
+ assert.equal(result.fitness.generations,0);
+ assert.equal(result.casesPassed,5);
+ assert.equal(result.fitness.performanceEvidence,'STATIC_OPERATOR_COUNT_ONLY');
+ assert.equal(vm.runInNewContext(result.expression,{x:-123.5}),-123.5);
+ const sum={parameters:['x','y'],strategy:'evolution',maxGenerations:4,
+  examples:[1,2,3].map(x=>({args:[x,0],output:x})),
+  holdouts:[{args:[2,3],output:5},{args:[4,5],output:9}]};
+ const corrected=synthesizeVibe59NumericAlgorithm({spec:sum});
+ assert.ok(corrected.counterexamples.length>0);
+ assert.equal(corrected.fitness.operationUpperBound,1);
+ assert.equal(corrected.casesPassed,5);
+ assert.equal(vm.runInNewContext(corrected.expression,{x:-5,y:12}),7);
+ const lab=runVibe59CodeLaboratory({spec:sum});
+ assert.equal(lab.winner.fitness.operationUpperBound,Math.min(...lab.experiments
+  .filter(row=>row.status==='EXAMPLES_AND_HOLDOUTS_PASS').map(row=>row.operationUpperBound)));
+ assert.equal(lab.runtime,'NOT_RUN');
+ assert.equal(result.runtimeVerified,false);
 });

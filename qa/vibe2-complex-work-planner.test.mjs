@@ -2294,3 +2294,39 @@ test('counterexample repair refuses newly reported evidence with a stale source 
   assert.equal(generated,1);
  }
 });
+
+test('counterexample repair invalidates stale winners even without a dedicated replay oracle',()=>{
+ const original='function hit(t){t.hp-=10;return t.hp;}';
+ const candidates=['t.hp=Math.max(0,t.hp-10);','t.hp=Math.max(0,t.hp-20);',
+  'if(!t.dead)t.hp=Math.max(0,t.hp-10);'].map(replace=>({
+  edits:[{path:'game.js',find:'t.hp-=10;',replace}]}));
+ const execute=(candidate,input)=>vm.runInNewContext(
+  original.replace(candidate.edits[0].find,candidate.edits[0].replace)+';hit(t);',{t:input});
+ const options={sourceDigest:sourceDigest(original),allowedPaths:['game.js'],
+  compareValidated:true,maxAttempts:3,approvedBudget:3,
+  generate:({attempt})=>candidates[attempt]??null,
+  evaluate:(candidate,{attempt,counterexamples})=>{
+   assert.equal(execute(candidate,{hp:0,dead:false}),0);
+   if(attempt===1||counterexamples.some(row=>row.scenarioId==='dead')){
+    if(execute(candidate,{hp:50,dead:true})!==50)
+     return {pass:false,reproduced:true,failureSignature:'dead-damage',responsibleSymbols:['hit'],scenarioId:'dead'};
+   }
+   return {pass:true};
+  }};
+ const blocked=runCodegenCounterexampleRepair({...options,maxAttempts:2});
+ assert.equal(blocked.status,'BLOCKED');
+ assert.equal(blocked.reason,'NEW_COUNTEREXAMPLE_REVALIDATION_REQUIRED');
+ assert.equal(blocked.attempts[0].pass,true);
+ assert.equal(blocked.attempts[0].finalCounterexamplesVerified,false);
+ assert.equal(blocked.attempts[0].finalValidationStatus,'STALE_AFTER_NEW_COUNTEREXAMPLE');
+ const exhausted=runCodegenCounterexampleRepair({...options,
+  generate:({attempt})=>attempt<2?candidates[attempt]:null});
+ assert.equal(exhausted.reason,'NEW_COUNTEREXAMPLE_REVALIDATION_REQUIRED');
+ const repaired=runCodegenCounterexampleRepair(options);
+ assert.equal(repaired.status,'CANDIDATE_VALIDATED');
+ assert.deepEqual(repaired.candidate,candidates[2]);
+ assert.equal(repaired.selection.validated,1);
+ assert.equal(repaired.causalReplayVerified,undefined);
+ assert.equal(repaired.runtimeVerified,false);
+ assert.equal(repaired.sourceWrite,false);
+});
