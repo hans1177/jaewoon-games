@@ -389,7 +389,7 @@ function H.rich(text: string): string
 end
 H.richParent = nil -- 시설 창 본문(content)이 만들어지면 지정된다
 
-local UI_MIN_TEXT = 17
+local UI_MIN_TEXT = 13
 local function mkLabel(parent, text, size, color, bold, order)
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
@@ -399,7 +399,7 @@ local function mkLabel(parent, text, size, color, bold, order)
 	l.TextWrapped = true
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextYAlignment = Enum.TextYAlignment.Top
-	l.TextSize = math.max(size or 14, UI_MIN_TEXT) -- 메뉴 전체에서 이보다 작은 글씨는 쓰지 않는다 (통일·가독성)
+	l.TextSize = math.max(math.floor((size or 14) * 0.85 + 0.5), UI_MIN_TEXT) -- 공통 본문: 여백 확보, 최소 13px
 	l.TextColor3 = color or COLORS.text
 	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
 	if order then
@@ -1265,7 +1265,7 @@ local function mkButton(parent, text, color, size, onClick, enabled, selectedOpt
 		else Color3.fromRGB(232, 211, 174)
 	b.TextColor3 = if active then inkTint else Color3.fromRGB(97, 93, 89)
 	b.Font = Enum.Font.GothamBold
-	b.TextSize = if size.Y.Offset >= 48 then math.clamp(math.floor(size.Y.Offset * 0.40), 20, 22) else math.clamp(math.floor((size.Y.Offset > 0 and size.Y.Offset or 40) * 0.37), 16, 20)
+	b.TextSize = if size.Y.Offset >= 48 then math.clamp(math.floor(size.Y.Offset * 0.33), 16, 18) else math.clamp(math.floor((size.Y.Offset > 0 and size.Y.Offset or 40) * 0.33), 13, 16)
 	b.TextWrapped = true
 	-- [모바일 실제 입력] 장식용 종이·황동 테두리가 클릭을 가리지 않도록 버튼이 카드보다 앞에서 입력을 받는다.
 	b.AutoButtonColor = active
@@ -1847,7 +1847,7 @@ H.bookTheme = CommonUI.CreateTheme({
 	Accent = COLORS.gold, Positive = COLORS.green, Danger = COLORS.red,
 })
 local main, mainInner = CommonUI.CreatePanel({
-	name = "Main", size = UDim2.new(1, -16, 1, -16), theme = H.bookTheme,
+	name = "Main", size = UDim2.fromScale(0.96, 0.94), theme = H.bookTheme,
 	-- 승인된 512×512 책 표지: 공용 패널의 기존 9분할 기능을 사용한다.
 	surfaceTexture = if AssetIds["CardArt/ui_frame_book"] then "rbxassetid://" .. tostring(AssetIds["CardArt/ui_frame_book"]) else nil,
 	sliceCenter = if AssetIds["CardArt/ui_frame_book"] then Rect.new(64, 64, 448, 448) else nil,
@@ -1862,7 +1862,7 @@ mainInner.BackgroundColor3 = COLORS.coverRaised
 mainInner.BackgroundTransparency = if AssetIds["CardArt/ui_frame_book"] then 0.45 else 0.08
 do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
 	local sizeLimit = Instance.new("UISizeConstraint")
-	sizeLimit.MaxSize = Vector2.new(4000, 3000)
+	sizeLimit.MaxSize = Vector2.new(1240, 820)
 	sizeLimit.Parent = main
 end
 
@@ -2467,10 +2467,10 @@ function H.layoutBook()
   local rail = tabs and not ledger and (compactLandscape or (width >= 700 and width > height))
   local status = live and not facilityDetail
   local statusInline = status and width >= 660
-  local headerH = if status and not statusInline then 102 else 58
-  local railW = if compactLandscape and rail then 112 elseif rail then math.clamp(math.floor(width * 0.19), 132, 176) else 0
+  local headerH = if status and not statusInline then 88 else 48
+  local railW = if compactLandscape and rail then 92 elseif rail then math.clamp(math.floor(width * 0.16), 108, 148) else 0
   local compactLedger = compactLandscape and ledger
-  local tabH, gap = if rail and compactLandscape then 80 else 52, 6
+  local tabH, gap = if rail and compactLandscape then 60 else 44, 4
   local iconAbove = rail and compactLandscape
   local bodyX = if rail then railW + 12 else 6
   local bodyY = headerH + (if tabs and not rail then tabH + 12 else 6)
@@ -2484,17 +2484,17 @@ function H.layoutBook()
   H.pageMasthead.Size = UDim2.new(1, -8, 0, headerH - 2)
   headerLabel.Position = UDim2.fromOffset(10, 4)
   headerLabel.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 26)
-  headerLabel.TextSize = 23
-  H.pageDetails.Position = UDim2.fromOffset(10, 30)
+  headerLabel.TextSize = 19
+  H.pageDetails.Position = UDim2.fromOffset(10, 25)
   H.pageDetails.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 20)
-  H.pageDetails.TextSize = 18
+  H.pageDetails.TextSize = 14
   H.menuStatusLabel.Visible = status
   H.menuStatusLabel.AnchorPoint = Vector2.zero
-  H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -308 - recentW, 0, 7) else UDim2.fromOffset(8, 48)
-  H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 48)
-  H.menuStatusLabel.TextSize = if statusW >= 244 then 17 else 16
+  H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -308 - recentW, 0, 7) else UDim2.fromOffset(8, 40)
+  H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 40)
+  H.menuStatusLabel.TextSize = if statusW >= 244 then 14 else 13
   H.menuRecentButton.Visible = not not showRecent
-  H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 7) else UDim2.new(1, -8 - recentW, 0, 48)
+  H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 7) else UDim2.new(1, -8 - recentW, 0, 40)
   H.menuRecentButton.Size = UDim2.fromOffset(recentW, 44)
   H.headerTabs = statusInline
   -- [기능 아이콘만] 시설 주인 초상은 실제 대화/상세에서 보이고 공통 머리줄에서는 사용하지 않는다.
@@ -2512,7 +2512,7 @@ function H.layoutBook()
   tabBar.Position = UDim2.fromOffset(6, headerH + 4)
   local visibleW = math.max(1, width - 12)
   tabBar.Size = if rail then UDim2.new(0, railW, 1, -headerH - 10) else UDim2.fromOffset(visibleW, tabH + 3)
-  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if compactLedger then 132 else 128, 176)
+  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if compactLedger then 108 else 100, 148)
   H.tabWidth = tabWidth
   H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
   local total = tabCount * (if rail then tabH else tabWidth) + math.max(0, tabCount - 1) * gap
@@ -2527,15 +2527,15 @@ function H.layoutBook()
       local icon = button:FindFirstChild("TabIcon")
       local caption = button:FindFirstChild("PrintedCaption")
       if icon then
-        icon.Size = UDim2.fromOffset(32, 32)
-        icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -16) else UDim2.new(0.5, -16, 0, 4)
+        icon.Size = UDim2.fromOffset(24, 24)
+        icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -12) else UDim2.new(0.5, -12, 0, 3)
       end
       if icon and caption then
-        caption.Position = if not iconAbove then UDim2.fromOffset(42, 2) else UDim2.fromOffset(5, 38)
-        caption.Size = if not iconAbove then UDim2.new(1, -52, 1, -6) else UDim2.new(1, -10, 0, 36)
+        caption.Position = if not iconAbove then UDim2.fromOffset(34, 2) else UDim2.fromOffset(4, 29)
+        caption.Size = if not iconAbove then UDim2.new(1, -40, 1, -4) else UDim2.new(1, -8, 0, 29)
         caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
-        if limit then limit.MinTextSize = 15; limit.MaxTextSize = 18 end
+        if limit then limit.MinTextSize = 12; limit.MaxTextSize = 15 end
         -- [긴 탭명] 좁은 세로 레일에서도 글자를 겹치거나 잘라내지 않는다.
         caption.TextWrapped = true
         caption.TextTruncate = Enum.TextTruncate.None
@@ -2603,6 +2603,10 @@ card.Position = UDim2.fromOffset(8, 8)
 card.Size = UDim2.fromOffset(290, 114)
 H.hudCard = card
 card.Parent = hud
+-- [선장 정보] 기존 정보 카드만 축소하며 화면층과 터치 컨트롤은 건드리지 않는다.
+H.hudCardScale = Instance.new("UIScale")
+H.hudCardScale.Scale = 0.76
+H.hudCardScale.Parent = card
 
 local function hudText(parent, pos, size, textSize, color, align)
 	local l = Instance.new("TextLabel")
@@ -2706,6 +2710,8 @@ function H.shadowOf(label: TextLabel)
 	label:GetPropertyChangedSignal("Text"):Connect(sync)
 	label:GetPropertyChangedSignal("TextSize"):Connect(sync)
 	label:GetPropertyChangedSignal("Visible"):Connect(sync)
+	label:GetPropertyChangedSignal("Position"):Connect(function() sh.Position = label.Position + UDim2.fromOffset(1, 1) end)
+	label:GetPropertyChangedSignal("Size"):Connect(function() sh.Size = label.Size end)
 	sync()
 	return sh
 end
@@ -4169,9 +4175,9 @@ do
 		local width = math.max(320, hud.AbsoluteSize.X)
 		local compact = width < 610
 		-- [5개 주 메뉴 / 4개 도구] 기능 묶음과 보조 도구를 서로 다른 줄에 정렬한다.
-		local GAP = if width < 420 then 4 else 6
-		local CW = math.min(64, math.floor((width - 16 - GAP * 4) / 5))
-		local CH = if CW < 54 then 70 else 76
+		local GAP = 4
+		local CW = math.clamp(math.floor((width - 16 - GAP * 4) / 5), 44, 48)
+		local CH = 56
 		local dockW = CW * 5 + GAP * 4
 		local dockH = CH * 2 + GAP
 		dockGrid.CellPadding = UDim2.fromOffset(GAP, GAP)
@@ -4199,16 +4205,16 @@ do
 				item.AnchorPoint = Vector2.zero
 				item.Size = UDim2.fromOffset(CW, CH)
 				local art = item:FindFirstChild("MenuArt")
-				local artSize = math.min(46, CW - 6, CH - 26)
+				local artSize = math.min(31, CW - 8, CH - 24)
 				if art and art:IsA("GuiObject") then
 					art.Size = UDim2.fromOffset(artSize, artSize)
 					art.Position = UDim2.new(0.5, 0, 0, 3)
 				end
 				local caption = item:FindFirstChild("MenuName")
 				if caption and caption:IsA("TextLabel") then
-					caption.Position = UDim2.fromOffset(0, CH - 23)
-					caption.Size = UDim2.new(1, 0, 0, 19)
-					caption.TextSize = if CW < 52 then 13 else 15
+					caption.Position = UDim2.fromOffset(0, CH - 20)
+					caption.Size = UDim2.new(1, 0, 0, 16)
+					caption.TextSize = 12
 				end
 			end
 		end
@@ -4221,22 +4227,29 @@ do
 		dock.Size = UDim2.fromOffset(dockW, dockH)
 		-- [작은 폰] 선장 상태 카드와 조언은 두 줄 메뉴 아래에 배치한다.
 		card.Position = UDim2.fromOffset(8, if compact then dockH + 12 else 8)
-		card.Size = UDim2.fromOffset(if compact then math.min(252, width - 16) else 262, 114)
-		local left = if width < 1050 then 8 else 282
-		local right = if width < 1050 then 8 else 304
-		local bubbleWidth = math.clamp(width - left - right, 1, 760)
+		card.Size = UDim2.fromOffset(262, 114)
+		H.hudCardScale.Scale = if hud.AbsoluteSize.Y < 500 then 0.76 else 0.82
+		local left = if width < 920 then 8 else 234
+		local right = if width < 920 then 8 else dockW + 16
+		local bubbleWidth = math.clamp(width - left - right, 1, 520)
 		bubble.AnchorPoint = Vector2.zero
 		-- [다음 할 일 맨 위 가운데 · 2026-11-29 오너] 넓은 화면은 왼쪽 카드와 오른쪽 메뉴 사이 맨 위,
 		-- 좁은 화면은 위쪽 메뉴·카드 바로 아래 가운데. 그 자리만큼 조언 말풍선을 아래로 민다.
-		H.nextChipTop = if width >= 790 then 8 elseif compact then dockH + 134 else math.max(130, dockH + 18)
-		local chipRoom = if width < 790 then 60 else 0
+		local cardRight = 8 + math.ceil(262 * H.hudCardScale.Scale)
+		local dockLeft = width - dockW - 8
+		local chipInline = not compact and dockLeft - cardRight >= 220
+		H.nextChipTop = if chipInline then 8 elseif compact then dockH + 110 else dockH + 10
+		H.nextChipWidth = if chipInline then math.min(320, dockLeft - cardRight - 16) else math.min(320, width - 24)
+		H.nextChipCenter = if chipInline then (cardRight + dockLeft) / 2 else width / 2
+		local chipRoom = if chipInline then 0 else 48
 		bubble.Position = UDim2.fromOffset(left + math.max(0, (width - left - right - bubbleWidth) / 2),
-			(if compact then dockH + 134 elseif width < 1050 then dockH + 18 else 76) + chipRoom)
+			(if compact then dockH + 110 elseif width < 920 then dockH + 10 else 60) + chipRoom)
 		H.goalBanner.Position = UDim2.new(0.5, 0, 0, if compact then dockH + 250 elseif width < 790 then dockH + 20 else 8)
 		H.goalBanner.Size = UDim2.fromOffset(if compact then math.max(170, width - 16)
 			elseif width < 790 then math.min(530, width - 24)
-			else math.clamp(width - 590, 204, 480), 54)
+			else math.clamp(width - 490, 170, 320), 44)
 		bubble.Size = UDim2.fromOffset(bubbleWidth, 0)
+		if H.refreshNextStep then H.refreshNextStep() end
 	end
 	H.layoutDock = layoutBubble
 	hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBubble)
@@ -4303,10 +4316,12 @@ do
 	player:GetAttributeChangedSignal("LargeHudText"):Connect(updateSize)
 	updateSize()
 end
--- [글씨 하한] 화면 어디서 만든 글씨든 15보다 작으면 15로 올린다 (대화·이벤트·시작 화면 포함).
+-- [글씨 하한] 게임 화면의 최소 글자만 보장한다. Roblox 자체 메뉴·터치 UI는 변경하지 않는다.
 do
-	local FLOOR = 16
+	local FLOOR = 12
 	local function lift(obj)
+		local owner = obj:FindFirstAncestorOfClass("ScreenGui")
+		if not owner or (owner.Name ~= "MareEssentiaGui" and owner.Name ~= "MareEssentiaHudTop" and not owner:GetAttribute("MareOverlay")) then return end
 		if (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) and not obj.TextScaled and obj.TextSize < FLOOR then
 			obj.TextSize = FLOOR
 		end
@@ -13987,7 +14002,7 @@ do
 			chip = Instance.new("TextButton")
 			chip.Name = "NextStepChip"
 			chip.AnchorPoint = Vector2.new(0.5, 0)
-			chip.Size = UDim2.fromOffset(420, 46)
+			chip.Size = UDim2.fromOffset(320, 44)
 			chip.AutoButtonColor = true
 			chip.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
 			chip.BackgroundTransparency = 0.08
@@ -14013,7 +14028,7 @@ do
 			end
 			local st = Instance.new("UIStroke")
 			st.Color = Color3.fromRGB(214, 170, 82)
-			st.Thickness = 2
+			st.Thickness = 1
 			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			st.Parent = chip
 			local arrow = Instance.new("TextLabel")
@@ -14042,10 +14057,10 @@ do
 			local label = Instance.new("TextLabel")
 			label.Name = "StepText"
 			label.BackgroundTransparency = 1
-			label.Position = UDim2.fromOffset(64, 3)
-			label.Size = UDim2.new(1, -74, 0, 22)
+			label.Position = UDim2.fromOffset(60, 3)
+			label.Size = UDim2.new(1, -68, 0, 18)
 			label.Font = Enum.Font.GothamBold
-			label.TextSize = 18
+			label.TextSize = 13
 			label.TextColor3 = Color3.fromRGB(255, 244, 222)
 			label.TextXAlignment = Enum.TextXAlignment.Left
 			label.TextTruncate = Enum.TextTruncate.AtEnd
@@ -14054,10 +14069,10 @@ do
 			local why = Instance.new("TextLabel")
 			why.Name = "WhyText"
 			why.BackgroundTransparency = 1
-			why.Position = UDim2.fromOffset(64, 24)
-			why.Size = UDim2.new(1, -74, 0, 18)
+			why.Position = UDim2.fromOffset(60, 23)
+			why.Size = UDim2.new(1, -68, 0, 16)
 			why.Font = Enum.Font.Gotham
-			why.TextSize = 15
+			why.TextSize = 12
 			why.TextColor3 = Color3.fromRGB(214, 196, 160)
 			why.TextXAlignment = Enum.TextXAlignment.Left
 			why.TextTruncate = Enum.TextTruncate.AtEnd
@@ -14088,18 +14103,17 @@ do
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 		-- [다음 할 일 · 2026-11-29 오너: "화면 중앙 맨 위에 나오게"] 화면 맨 위 가운데에 붙인다.
 		-- 넓은 화면: 왼쪽 선장 카드(270)와 오른쪽 메뉴(236) 사이 폭. 좁은 화면: 위쪽 메뉴 아래(layoutDock 이 자리 계산).
-		local wide = vp.X >= 790
-		local w = if wide then math.clamp(vp.X - 590, 260, 480) else math.max(1, math.min(460, vp.X - 24))
-		local chipHeight = if step.block or step.progress or step.why then 58 else 48
+		local w = H.nextChipWidth or math.min(320, vp.X - 24)
+		local chipHeight = 44
 		chip.AnchorPoint = Vector2.new(0.5, 0)
 		chip.Size = UDim2.fromOffset(w, chipHeight)
-		chip.Position = UDim2.fromOffset(vp.X / 2, H.nextChipTop or 8)
+		chip.Position = UDim2.fromOffset(H.nextChipCenter or vp.X / 2, H.nextChipTop or 8)
 		chip.StepText.Text = step.text
 		local detail = step.block or step.progress or step.why
 		chip.WhyText.Text = if step.block then "주의 · " .. step.block elseif detail then tostring(detail) else ""
 		chip.WhyText.TextColor3 = if step.block then Color3.fromRGB(255, 166, 135) else Color3.fromRGB(214, 196, 160)
 		chip.WhyText.Visible = detail ~= nil
-		chip.StepText.Position = UDim2.fromOffset(64, if detail then 5 else 11)
+		chip.StepText.Position = UDim2.fromOffset(60, if detail then 4 else 13)
 		local key = tostring(step.tab) .. "|" .. tostring(step.text) .. "|" .. tostring(step.portId or "")
 		if key ~= H.lastStepKey then
 			H.lastStepKey = key
@@ -20283,7 +20297,7 @@ function H.renderTabs()
 		local ledger = currentTab == "trade" or currentTab == "yard" or currentTab == "route" or currentTab == "tech"
 		local compactLedger = ledger and w >= 600 and w > h and h < 440
 		local compactTabs = not compactLedger and not ledger and w >= 600 and w > h and h < 440
-		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 144, if compactTabs then 80 else 52), function()
+		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 116, if compactTabs then 60 else 44), function()
 			-- [시설 탭 정본] 모든 시설은 같은 탭 전환 함수를 사용하며 별도 전체창은 만들지 않는다.
 			openTab(id)
 		end, true)
@@ -20313,10 +20327,10 @@ function H.renderTabs()
 		if ti then
 			-- [공통 규격] 도크는 40px, 시설별 탭은 26px. 아이콘과 인쇄 글자를 겹치지 않게 나눈다.
 			local atlas = H.hasIconArt(id)
-			local icon = modelIcon(b, if atlas then "FacilityArt" else ti[1], if atlas then id else ti[2], nil, 32, TAB_NAME[id])
+			local icon = modelIcon(b, if atlas then "FacilityArt" else ti[1], if atlas then id else ti[2], nil, 24, TAB_NAME[id])
 			icon.Name = "TabIcon"
 			-- [시설 탭 최초 배치] 화면 크기 갱신 전에 생성된 아이콘도 현재 모바일 규격을 따른다.
-			icon.Position = if not compactTabs then UDim2.new(0, 6, 0.5, -16) else UDim2.new(0.5, -16, 0, 4)
+			icon.Position = if not compactTabs then UDim2.new(0, 6, 0.5, -12) else UDim2.new(0.5, -12, 0, 3)
 			icon.ClipsDescendants = true
 			icon.ZIndex = b.ZIndex + 2
 			icon.Parent = b
@@ -20360,15 +20374,15 @@ function H.renderTabs()
 			if caption and caption:IsA("TextLabel") then
 				caption.Text = H.TAB_CAPTION[id] or TAB_NAME[id]
 				caption.TextColor3 = b.TextColor3
-				caption.Position = if compactTabs then UDim2.fromOffset(5, 38) else UDim2.fromOffset(42, 2)
-				caption.Size = if compactTabs then UDim2.new(1, -10, 0, 36) else UDim2.new(1, -52, 1, -6)
+				caption.Position = if compactTabs then UDim2.fromOffset(4, 29) else UDim2.fromOffset(34, 2)
+				caption.Size = if compactTabs then UDim2.new(1, -8, 0, 29) else UDim2.new(1, -40, 1, -4)
 				caption.TextWrapped = true
 				caption.TextTruncate = Enum.TextTruncate.None
 				caption.TextScaled = true
 				caption.TextXAlignment = if compactTabs then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
 				local textLimit = Instance.new("UITextSizeConstraint")
-				textLimit.MinTextSize = 15
-				textLimit.MaxTextSize = 18
+				textLimit.MinTextSize = 12
+				textLimit.MaxTextSize = 15
 				textLimit.Parent = caption
 			else
 				b.TextXAlignment = Enum.TextXAlignment.Right
