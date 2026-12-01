@@ -2399,3 +2399,35 @@ test('counterexample repair detects mutation during final replay of an earlier w
  assert.equal(result.candidate,undefined);
  assert.equal(candidates[0].edits[0].path,'game.js');
 });
+
+
+// [복합 호출 계획] 새로 연결할 함수까지 분석해 중간 함수 의존성과 순환을 검증한다.
+test('complex work links newly composed call chains and rejects recursive connections atomically',t=>{
+ const {root}=fixture(t),file=path.join(root,'game.js');
+ const source='const defaults={dead:false,hp:100};\nfunction trace(a){a.hp-=1;}\nfunction finish(a){a.hp-=2;}\nfunction refresh(a){finish(a);}\nfunction act(a){\n trace(a);\n}\n';
+ fs.writeFileSync(file,source);
+ const goal='함수 act에서 trace 호출 뒤 refresh를 호출해; 함수 finish에서 a.dead이면 중단해';
+ const plan=(text=goal)=>planComplexGameWork({order:{gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,goal:text},
+  sourceRoot:root,responsibleFiles:['game.js'],target:'web',baseRevisionSha:revision});
+ const result=plan();
+ assert.equal(result.status,'BOUND');
+ assert.deepEqual(result.nodes.map(n=>n.functionName),['finish','act']);
+ assert.deepEqual(result.nodes[1].dependsOn,[result.nodes[0].id]);
+ const candidate=createComplexGameCandidate({plan:result,sourceRoot:root,target:'web'});
+ const docs=new Map([['game.js',source]]);applyExactEdits(root,candidate.edits,{documents:docs});
+ const act=vm.runInNewContext(docs.get('game.js')+';act');
+ const live={hp:100,dead:false},dead={hp:100,dead:true};
+ act(live);act(dead);assert.equal(live.hp,97);assert.equal(dead.hp,99);
+ assert.equal(candidate.runtimeVerified,false);
+ assert.equal(fs.readFileSync(file,'utf8'),source);
+ const recursive=source.replace('function finish(a){a.hp-=2;}','function finish(a){act(a); }');
+ fs.writeFileSync(file,recursive);
+ assert.equal(plan('함수 act에서 trace 호출 뒤 refresh를 호출해').unresolved[0].code,'NEW_CALL_DEPENDENCY_CYCLE');
+ assert.equal(fs.readFileSync(file,'utf8'),recursive);
+ const mutual='function trace(a){a.hp-=1;}\nfunction first(a){\n trace(a);\n}\nfunction second(a){\n trace(a);\n}\n';
+ fs.writeFileSync(file,mutual);
+ const both=plan('함수 first에서 trace 호출 뒤 second를 호출해; 함수 second에서 trace 호출 뒤 first를 호출해');
+ assert.equal(both.status,'BLOCKED');
+ assert.equal(both.unresolved[0].code,'NEW_CALL_DEPENDENCY_CYCLE');
+ assert.equal(fs.readFileSync(file,'utf8'),mutual);
+});
