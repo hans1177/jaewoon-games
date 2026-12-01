@@ -621,8 +621,8 @@ function VoyageScene.play(info)
 				local g = Instance.new("TextLabel")
 				g.BackgroundTransparency = 1
 				g.AnchorPoint = Vector2.new(0.5, 0.5)
-				g.Position = UDim2.fromScale(0.5, 0.3)
-				g.Size = UDim2.new(0.7, 0, 0, 40)
+				g.Position = if camera.ViewportSize.Y < 360 then UDim2.fromOffset(70, 120) else UDim2.new(0.5, 0, 0, 226)
+				g.Size = if camera.ViewportSize.Y < 360 then UDim2.fromOffset(120, 32) else UDim2.new(0.7, 0, 0, 40)
 				g.Font = Enum.Font.GothamBlack
 				g.TextSize = 30
 				g.TextColor3 = Color3.fromRGB(255, 226, 110)
@@ -634,8 +634,8 @@ function VoyageScene.play(info)
 				guideHint.BackgroundColor3 = Color3.fromRGB(12, 24, 40)
 				guideHint.BackgroundTransparency = 0.25
 				guideHint.AnchorPoint = Vector2.new(0.5, 0)
-				guideHint.Position = UDim2.new(0.5, 0, 0.3, 24)
-				guideHint.Size = UDim2.new(0.8, 0, 0, 40)
+				guideHint.Position = if camera.ViewportSize.Y < 360 then UDim2.fromOffset(70, 136) else UDim2.new(0.5, 0, 0, 248)
+				guideHint.Size = if camera.ViewportSize.Y < 360 then UDim2.fromOffset(120, 42) else UDim2.new(0.8, 0, 0, 40)
 				guideHint.Font = Enum.Font.GothamMedium
 				guideHint.TextSize = 12
 				guideHint.TextWrapped = true
@@ -963,7 +963,7 @@ function VoyageScene.play(info)
 		trimFill.BorderSizePixel = 0
 		trimFill.ZIndex = 9
 		trimFill.Parent = trimBack
-		local trimTag = mkLabel(UDim2.fromOffset(32, 16), UDim2.new(1, -6, 1, -104), "돛", Vector2.new(1, 0))
+		local trimTag = mkLabel(UDim2.fromOffset(32, 16), UDim2.new(1, -6, 1, -108), "돛", Vector2.new(1, 0))
 		trimTag.TextSize = 13
 		-- 자동 항해 전환 버튼
 		autoBtn = Instance.new("TextButton")
@@ -1408,11 +1408,11 @@ function VoyageScene.play(info)
 	if manual or helm then
 		banner.Position = UDim2.new(0.5, 0, 0, 116)
 		banner.AnchorPoint = Vector2.new(0.5, 0)
-		banner.Size = if helm and camera.ViewportSize.X >= 520 then UDim2.new(1, -332, 0, 18) else UDim2.new(0.75, 0, 0, 18)
+		banner.Size = if camera.ViewportSize.X >= 520 and (helm or camera.ViewportSize.Y < 360) then UDim2.new(1, -332, 0, 18) else UDim2.new(0.75, 0, 0, 18)
 		banner.TextSize = 15
 		banner2.Position = UDim2.new(0.5, 0, 0, 134)
 		banner2.AnchorPoint = Vector2.new(0.5, 0)
-		banner2.Size = if helm and camera.ViewportSize.X >= 520 then UDim2.new(1, -332, 0, 14) else UDim2.new(0.75, 0, 0, 14)
+		banner2.Size = if camera.ViewportSize.X >= 520 and (helm or camera.ViewportSize.Y < 360) then UDim2.new(1, -332, 0, 14) else UDim2.new(0.75, 0, 0, 14)
 		banner2.TextSize = 12
 	end
 	-- [자동 배치 · 해역 배경] 목적지(없으면 출발지) 해역의 Naval/voyage_<해역>_near|mid|far 모델을 양옆에 띄운다.
