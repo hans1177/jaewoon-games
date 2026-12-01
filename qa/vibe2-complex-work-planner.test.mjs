@@ -2330,3 +2330,72 @@ test('counterexample repair invalidates stale winners even without a dedicated r
  assert.equal(repaired.runtimeVerified,false);
  assert.equal(repaired.sourceWrite,false);
 });
+
+ 
+// [적대적 회귀] 생성기와 독립 평가기가 승인 후보 또는 중첩 반례를 변경하면 합격을 차단한다.
+test('counterexample repair detects mutation of candidate and nested failure evidence across callbacks',()=>{
+ const sha=sourceDigest('function hit(t){t.hp-=10;}');
+ const make=()=>({edits:[{path:'game.js',find:'t.hp-=10;',replace:'t.hp=Math.max(0,t.hp-10);'}]});
+ const failure=()=>({sourceDigest:sha,reproduced:true,failureSignature:'negative-hp',
+  responsibleSymbols:['hit'],initialState:{hp:0},args:[{hp:0}]});
+ for(const stage of ['generate','evaluate-candidate','evaluate-evidence','baseline','replay-candidate','replay-evidence']){
+  const original=failure(),candidate=make();
+  const result=runCodegenCounterexampleRepair({sourceDigest:sha,allowedPaths:['game.js'],
+   failures:[original],maxAttempts:1,approvedBudget:1,
+   generate:({counterexamples})=>{
+    if(stage==='generate')counterexamples[0].initialState.hp=100;
+    return candidate;
+   },
+   evaluate:(row,{counterexamples})=>{
+    if(stage==='evaluate-candidate')row.edits[0].path='../outside.js';
+    if(stage==='evaluate-evidence')counterexamples[0].args[0].hp=100;
+    return {pass:true};
+   },
+   replay:({phase,failure:row,candidate:patch,fingerprint})=>{
+    if(stage==='baseline'&&phase==='BEFORE')row.initialState.hp=100;
+    if(stage==='replay-candidate'&&phase==='AFTER')patch.edits[0].replace='unexpected';
+    if(stage==='replay-evidence'&&phase==='AFTER')row.args[0].hp=100;
+    return {sourceDigest:sha,failureSignature:row.failureSignature,patchFingerprint:fingerprint,reproduced:phase==='BEFORE'};
+   }});
+  assert.equal(result.status,'BLOCKED',stage);
+  assert.equal(result.reason,'ORACLE_INPUT_MUTATED',stage);
+  assert.equal(result.candidate,undefined);
+  assert.equal(result.sourceWrite,false);
+  assert.deepEqual(original,failure());
+  assert.deepEqual(candidate,make());
+ }
+});
+
+test('counterexample repair keeps a previously verified candidate independent of later generator aliases',()=>{
+ const sha=sourceDigest('old'),first={edits:[{path:'game.js',find:'old',replace:'new'}]};
+ const result=runCodegenCounterexampleRepair({sourceDigest:sha,allowedPaths:['game.js'],
+  compareValidated:true,maxAttempts:2,approvedBudget:2,
+  generate:({attempt})=>{
+   if(attempt===0)return first;
+   first.edits[0].path='../outside.js';
+   return null;
+  },evaluate:()=>({pass:true})});
+ assert.equal(result.status,'CANDIDATE_VALIDATED');
+ assert.deepEqual(result.candidate.edits,[{path:'game.js',find:'old',replace:'new'}]);
+ assert.equal(result.sourceWrite,false);
+ assert.equal(result.runtimeVerified,false);
+});
+
+test('counterexample repair detects mutation during final replay of an earlier winner',()=>{
+ const sha=sourceDigest('old');
+ const failure={sourceDigest:sha,reproduced:true,failureSignature:'baseline',responsibleSymbols:['hit']};
+ const candidates=['new','other'].map(replace=>({edits:[{path:'game.js',find:'old',replace}]}));
+ const result=runCodegenCounterexampleRepair({sourceDigest:sha,failures:[failure],allowedPaths:['game.js'],
+  compareValidated:true,maxAttempts:2,approvedBudget:2,
+  generate:({attempt})=>candidates[attempt],
+  evaluate:(_, {attempt})=>attempt===0?{pass:true}:{pass:false,reproduced:true,
+   failureSignature:'new-regression',responsibleSymbols:['hit'],initialState:{hp:0}},
+  replay:({phase,failure:row,candidate,fingerprint})=>{
+   if(phase==='AFTER'&&row.failureSignature==='new-regression')candidate.edits[0].path='../outside.js';
+   return {sourceDigest:sha,failureSignature:row.failureSignature,patchFingerprint:fingerprint,reproduced:phase==='BEFORE'};
+  }});
+ assert.equal(result.status,'BLOCKED');
+ assert.equal(result.reason,'ORACLE_INPUT_MUTATED');
+ assert.equal(result.candidate,undefined);
+ assert.equal(candidates[0].edits[0].path,'game.js');
+});
