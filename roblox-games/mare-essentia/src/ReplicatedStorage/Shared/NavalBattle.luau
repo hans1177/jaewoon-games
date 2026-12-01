@@ -3500,8 +3500,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				Sfx.play("sfx_anchor_lower", 0.4, 1.1, "sfx_rope_pull")
 			end
 			info.Text = if english then (if msg == "멈췄다" then "Passed" else "Card played") else msg or ""
-			if opts.cardOnly and not res and card and (card.id == "lo_51" or card.id == "lo_52" or card.id == "lo_53" or card.id == "lo_60") then
-				local line = BC.CardLines[card.id]
+			local line = if card then BC.CardLines[card.leaderId or card.id] else nil
+			if opts.cardOnly and not res and line then
 				local actionText = info.Text
 				local caption = "「" .. line[if english then 2 else 1] .. "」"
 				local shownOnTurn = cardLineTurn
@@ -4307,6 +4307,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			focusUse.Visible = if leaderProfile then (leaderPreviewId ~= nil and m.turn == "me" and not m.over and not m.leaderUsed.me and not playing and not auto)
 				else not readOnly
 			focusUse.Text = if leaderProfile then t("지도자 능력 사용", "Use Leader Ability") else t("카드 사용", "Play Card")
+			if ruleScroll then ruleScroll.Size = UDim2.fromScale(0.93, if focusUse.Visible then 0.13 else 0.25) end
 			-- [크기] 카드 대전 확대창은 새 세로 7:10 틀을 그대로 사용한다.
 			local screenSize = bg.AbsoluteSize
 			local ratio = if opts.cardOnly then portraitCardRatio else 0.69
@@ -4340,7 +4341,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				focusRule.Text = (BC.cardAbilitySymbol(leaderProfile) or "◆") .. " " .. t("지도자 능력: ", "Leader Ability: ") .. (if english then leaderProfile.textEn or leaderProfile.text else leaderProfile.text)
 					.. t(" · 보급 +", " · Provision +") .. tostring(leaderProfile.provision or 0)
 					.. (if m.leaderUsed[card.leaderSide] then t("\n이번 대결에서 사용함", "\nAlready used in this match") else "")
-					.. (if not opts.cardOnly and BC.CardLines[card.leaderId] then "\n「" .. BC.CardLines[card.leaderId][if english then 2 else 1] .. "」" else "")
+					.. (if BC.CardLines[card.leaderId] then "\n「" .. BC.CardLines[card.leaderId][if english then 2 else 1] .. "」" else "")
 			else
 				focusName.Text = if regionDeck then (if english then regionDeck.en else regionDeck.ko) .. " · " .. cardName(card) else cardName(card)
 				local row = cardPlacement(card)
@@ -4380,6 +4381,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 						.. "\n" .. row .. strength .. (if ability then " · " .. ability else "")
 						.. (if status then "\n" .. t("상태 · ", "Status · ") .. status else "")
 						.. (if forecast then "\n" .. forecast else "")
+						.. (if series then "\n" .. t("이야기 · ", "Story · ") .. series[if english then 2 else 1]
+							elseif lore then "\n" .. t("이야기 · ", "Story · ") .. lore else "")
+						.. (if BC.CardLines[card.id] then "\n\n「" .. BC.CardLines[card.id][if english then 2 else 1] .. "」" else "")
 				else
 					focusRule.Text = category .. row .. strength .. (if timing then " · " .. timing else "") .. "\n" .. kind .. " · " .. description
 						.. (if series then "\n" .. t("이야기 · ", "Story · ") .. series[if english then 2 else 1] elseif lore then "\n" .. t("이야기 · ", "Story · ") .. lore else "")
