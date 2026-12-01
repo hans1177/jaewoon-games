@@ -267,6 +267,19 @@ test('기존 주민 기본 착용표 전체 예산은 반복 슬롯을 포함하
   assert.equal(report.recommendedBudget,30000);
   assert.equal(report.runtimeVerified,false);
   assert.equal(report.scope,'DEFAULT_POSE_PROFILE_BASELINE_NOT_RUNTIME');
+  assert.equal(report.fullResidentBudgetVerified,false);
+  assert.equal(report.baseRigTriangles,null);
+  const inventory=report.candidateSourceInventory;
+  assert.ok(inventory.length>27);
+  assert.equal(new Set(inventory.map(p=>p.asset)).size,inventory.length);
+  const sourceByName=new Map(inventory.map(p=>[p.asset,p]));
+  for(const name of ['head_f','head_m','male_peasant_arms','hair_braided_crown','hair_swahili_male','hair_hanse_male']) {
+    assert.ok(sourceByName.has(name),name);
+  }
+  for(const item of inventory) {
+    if(item.triangles===null) assert.ok(item.reason,item.asset);
+    else { assert.ok(Number.isInteger(item.triangles)&&item.triangles>0); assert.equal(item.reason,null); }
+  }
   const guard=report.profiles.find(p=>p.profile==='citizen_guard_male');
   assert.ok(guard);
   assert.equal(guard.slots,guard.parts.length+guard.unknown.length);
@@ -278,6 +291,8 @@ test('기존 주민 기본 착용표 전체 예산은 반복 슬롯을 포함하
     assert.equal(profile.knownTriangles,profile.parts.reduce((sum,p)=>sum+p.triangles,0));
     assert.equal(profile.knownRecommendedExceeded,profile.knownTriangles>report.recommendedBudget);
     assert.equal(profile.slots,profile.parts.length+profile.unknown.length);
+    for(const part of profile.parts) assert.equal(sourceByName.get(part.asset).triangles,part.triangles);
+    for(const part of profile.unknown) assert.equal(sourceByName.get(part.asset).reason,part.reason);
     if(profile.knownTriangles>report.budget) assert.equal(profile.state,'STATIC_BASELINE_OVER_BUDGET');
     else if(profile.unknown.length) assert.equal(profile.state,'INCOMPLETE_SOURCE_EVIDENCE');
     else assert.equal(profile.state,'STATIC_BASELINE_WITHIN_BUDGET');

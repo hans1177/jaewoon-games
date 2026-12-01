@@ -265,7 +265,7 @@ test('재배치 이후 시설 이용 주민과 주택 골목도 새 좌표를 �
   }
   assert.match(scene, /local laneNear = laneCenters\[laneIndex\]/);
   assert.match(scene, /local laneFar = laneCenters\[laneIndex \+ 1\]/);
-  assert.match(scene, /strip\(folder, style, sx, 0, laneWidth, 2 \* math\.max\(LANE_BASE \+ math\.abs\(laneOffset\) \+ pairsN \* laneL, laneCenters\[pairsN\]\) \+ 30\)/);
+  assert.match(scene, /strip\(folder, style, sx, 0, laneWidth, 2 \* \(laneCenters\[pairsN\] \+ laneWidth \* 0\.5 \+ 6\)\)/);
   assert.match(scene, /local homeCandidates, homePlaced, homeShifted,/);
   assert.match(scene, /CityHousingLayoutState/);
   assert.match(scene, /CityPortPlannedPlots/);
@@ -612,7 +612,7 @@ test('런던 지시서: 양모·석탄·주석 시장과 장날 가판대·광�
   assert.match(sharedHarbor, /function Harbor\.festivalAt\(region: string, day: number\)/);
   assert.match(sharedHarbor, /europe = \{ \{ day = 45, name = "사육제\(카니발\)" \}/);
   assert.match(scene, /put\("Town", stallAsset, 7, x, cz \+ side \* stallRowZ, false/);
-  assert.match(scene, /"CityMarketStalls", stalls \+ londonExtraStalls/);
+  assert.match(scene, /"CityMarketStalls", actualStalls \+ londonExtraStalls/);
   assert.match(scene, /SetAttribute\("CityLondonMarketDay", londonMarketDay\)/);
   assert.ok(scene.includes('for index, mineral in { "coal", "tin" } do'));
   assert.match(scene, /AssetIds\["Cargo\/" \.\. mineral\]/);
@@ -937,7 +937,7 @@ test('시장 중앙 통로와 종교·공방의 출입 방향을 보존한다',(
 });
 
 test('시장·종교·공방 외부 연결은 안전한 기존 보행 골목과 구획 경계에만 생성된다',()=>{
-  for(const pin of ['role = c[1]','lot.role == "workshop"','local edge = math.abs(target.z) - target.hz - 2.1','for p = pairsN, 0, -1 do','if waterLane and p % 2 == 1 then continue end','x - 3 < -185 and laneCenters[1] > start and laneCenters[1] < edge','not reserved(x, midZ, 3, length * 0.5, target.lot)','strip(folder, style, x, midZ, 6, length)','kind = "district_access"','CityDistrictAccessConnected','CityDistrictAccessUnconnected','bx0 = math.min(bx0, d.at.X - d.hx)']) assert.ok(scene.includes(pin),pin);
+  for(const pin of ['role = c[1]','lot.role == "workshop"','local edge = math.abs(target.z) - target.hz - 2.1','for p = pairsN, 0, -1 do','if waterLane and p % 2 == 1 then continue end','segment.X - segment.HX < -185','reserved(segment.X, segment.Z, segment.HX, segment.HZ, target.lot)','strip(folder, style, segment.X, segment.Z, segment.HX * 2, segment.HZ * 2)','kind = "district_access"','CityDistrictAccessConnected','CityDistrictAccessUnconnected','bx0 = math.min(bx0, d.at.X - d.hx)']) assert.ok(scene.includes(pin),pin);
   for(const side of [-1,1])for(const z of [246,345,397])for(const hz of [18,43])for(const start of [80,140,220,320])for(const water of [false,true]){
     const edge=z-hz-2.1;if(edge<=start+6.5)continue;
     const mid=side*(edge+start)/2,len=edge-start;
@@ -946,4 +946,44 @@ test('시장·종교·공방 외부 연결은 안전한 기존 보행 골목과 
     assert.ok(z-(Math.abs(mid)+len/2)>=hz+2-1e-9);
     for(const x of [-280,-180,-140]){const crosses=water&&x-3<-185&&180>start&&180<edge;if(crosses)assert.ok(x<-182);}
   }
+});
+
+test('마을 지면 축소는 발전도 목표보다 큰 실제 주택과 시설 외곽을 자르지 않는다',()=>{
+  for(const pin of ['local requiredLeft = bx0 - 4','local requiredHalfZ = occupiedHalfZ + 4','math.min(requiredLeft, math.max(planLeft, bx0 - 32))','math.max(requiredHalfZ, math.min(planHalfZ, occupiedHalfZ + 32))','fullLeft = math.min(fullLeft, requiredLeft)','fullHalfZ = math.max(fullHalfZ, requiredHalfZ)','if townLeft > requiredLeft or townHalfZ < requiredHalfZ']) assert.ok(scene.includes(pin),pin);
+  for(const planW of [230,290,360,440,510]) for(const planD of [420,520,640,760,884])
+  for(const bx0 of [-600,-475,-350,-200,-100]) for(const occupied of [40,180,300,442,600]){
+    const planLeft=35-planW,planHalfZ=planD/2,townLeft=-475,townHalfZ=442;
+    const requiredLeft=bx0-4,requiredHalfZ=occupied+4;
+    const fullLeft=Math.min(townLeft,requiredLeft),fullHalfZ=Math.max(townHalfZ,requiredHalfZ);
+    const wantLeft=Math.min(requiredLeft,Math.max(planLeft,bx0-32));
+    const wantHalfZ=Math.max(requiredHalfZ,Math.min(planHalfZ,occupied+32));
+    const compactLeft=Math.max(fullLeft,wantLeft),compactHalfZ=Math.min(fullHalfZ,wantHalfZ);
+    const change=townLeft>requiredLeft||townHalfZ<requiredHalfZ||compactLeft>townLeft+20||compactHalfZ<townHalfZ-20;
+    assert.ok((change?compactLeft:townLeft)<=requiredLeft);
+    assert.ok((change?compactHalfZ:townHalfZ)>=requiredHalfZ);
+    assert.ok(compactLeft>=fullLeft&&compactHalfZ<=fullHalfZ);
+  }
+});
+
+test('미연결 구획은 직선 실패 후 전체 외곽이 안전한 우회로만 원자적으로 예약한다',()=>{
+  for(const pin of ['local detourLimit = if wildernessTouch then 1 else 2','for _, detour in { false, true } do','if detour and detoured >= detourLimit then break end','local bend = start + length * fraction','math.abs(shift) * 0.5 + 3','segment.X - segment.HX < X_END','segment.X + segment.HX > 0','math.abs(segment.Z - side * laneCenters[1]) < segment.HZ + (laneWidth + 1) * 0.5','if not safe then continue end','CityDistrictAccessDetoured']) assert.ok(scene.includes(pin),pin);
+  const intersects=(a,b)=>Math.abs(a.x-b.x)<a.hx+b.hx&&Math.abs(a.z-b.z)<a.hz+b.hz;
+  let count=0;
+  for(const side of [-1,1])for(const width of [9,13,24])for(const shift of [-24,-12,12,24])for(const f of [.33,.5,.67])for(const x of [-150,-120]){
+    const start=100,edge=220,bend=start+(edge-start)*f,sx=x+shift;
+    const route=[{x:sx,z:side*(start+bend)/2,hx:3,hz:(bend-start)/2},{x:(sx+x)/2,z:side*bend,hx:Math.abs(shift)/2+3,hz:3},{x,z:side*(bend+edge)/2,hx:3,hz:(edge-bend)/2}];
+    assert.ok(intersects(route[0],route[1])&&intersects(route[1],route[2]));
+    assert.ok(Math.abs(Math.abs(route[0].z)-route[0].hz-start)<1e-9);
+    assert.ok(Math.abs(Math.abs(route[2].z)+route[2].hz-edge)<1e-9);
+    assert.ok(route.every(r=>r.x-r.hx>=-260&&r.x+r.hx<=0));
+    const obstacle={x,z:side*(start+10),hx:4,hz:4};
+    const direct={x,z:side*(start+edge)/2,hx:3,hz:(edge-start)/2};
+    assert.ok(intersects(direct,obstacle)&&!route.some(r=>intersects(r,obstacle)));
+    assert.ok(route.some(r=>intersects(r,{x:sx,z:side*(start+10),hx:4,hz:4})));
+    const canal={x:-300,z:side*160,hx:115,hz:(width+1)/2};
+    assert.ok(!route.some(r=>intersects(r,canal)));
+    assert.ok(intersects({x:-210,z:side*150,hx:3,hz:15},canal));
+    count++;
+  }
+  assert.equal(count,144);
 });

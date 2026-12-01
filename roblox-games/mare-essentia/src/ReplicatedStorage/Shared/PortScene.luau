@@ -6009,30 +6009,69 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				workshops += 1
 			end
 		end
-		local connected, rejected = 0, 0
+		local connected, rejected, detoured = 0, 0, 0
+		local detourLimit = if wildernessTouch then 1 else 2
 		local waterLane = if identity then villageLayout == "canal" else P.canal or info.portId == "venice"
 		for _, target in targets do
 			local side = math.sign(target.z)
 			local edge = math.abs(target.z) - target.hz - 2.1
 			local joined = false
-			for p = pairsN, 0, -1 do
-				if waterLane and p % 2 == 1 then continue end
-				local start = laneCenters[p]
-				if edge <= start + laneWidth * 0.5 + 2 then continue end
-				local length = edge - start
-				local midZ = side * (edge + start) * 0.5
-				for _, dx in { 0, -12, 12, -24, 24 } do
-					local x = target.x + dx
-					if math.abs(dx) + 3 > target.hx or x - 3 < X_END or x + 3 > 0 then continue end
-					-- 수로 구간은 교량 실측 전까지 건너지 않는다.
-					if waterLane and x - 3 < -185 and laneCenters[1] > start and laneCenters[1] < edge then continue end
-					if not reserved(x, midZ, 3, length * 0.5, target.lot) then
-						strip(folder, style, x, midZ, 6, length)
-						table.insert(placedLots, { X = x, Z = midZ, H = 3, HX = 3, HZ = length * 0.5, kind = "district_access" })
-						connected += 1
-						joined = true
-						break
+			-- 모든 직선 후보를 먼저 확인하고, 실패한 구획만 제한된 꺾인 경로를 검사한다.
+			for _, detour in { false, true } do
+				if detour and detoured >= detourLimit then break end
+				for p = pairsN, 0, -1 do
+					if waterLane and p % 2 == 1 then continue end
+					local start = laneCenters[p]
+					if edge <= start + laneWidth * 0.5 + 2 then continue end
+					local length = edge - start
+					for _, dx in { 0, -12, 12, -24, 24 } do
+						local x = target.x + dx
+						if math.abs(dx) + 3 > target.hx or x - 3 < X_END or x + 3 > 0 then continue end
+						for _, shift in (if detour then { -12, 12, -24, 24 } else { 0 }) do
+							local sx = x + shift
+							if sx - 3 < X_END or sx + 3 > 0 then continue end
+							for _, fraction in (if detour then { 0.33, 0.5, 0.67 } else { 0.5 }) do
+								local segments
+								if detour then
+									local bend = start + length * fraction
+									if bend < start + laneWidth * 0.5 + 3 or edge - bend < 6 then continue end
+									-- 모서리가 끊기지 않도록 가로 띠를 양쪽 3스터드씩 겹친다.
+									segments = {
+										{ X = sx, Z = side * (start + bend) * 0.5, HX = 3, HZ = (bend - start) * 0.5 },
+										{ X = (sx + x) * 0.5, Z = side * bend, HX = math.abs(shift) * 0.5 + 3, HZ = 3 },
+										{ X = x, Z = side * (bend + edge) * 0.5, HX = 3, HZ = (edge - bend) * 0.5 },
+									}
+								else
+									segments = { { X = x, Z = side * (start + edge) * 0.5, HX = 3, HZ = length * 0.5 } }
+								end
+								local safe = true
+								for _, segment in segments do
+									-- 중심점이 아니라 길 전체 외곽과 실제 수로 폭을 검사한다.
+									if segment.X - segment.HX < X_END or segment.X + segment.HX > 0
+										or (waterLane and segment.X - segment.HX < -185
+											and math.abs(segment.Z - side * laneCenters[1]) < segment.HZ + (laneWidth + 1) * 0.5)
+										or reserved(segment.X, segment.Z, segment.HX, segment.HZ, target.lot) then
+										safe = false
+										break
+									end
+								end
+								-- 모든 구간이 안전할 때만 생성·예약한다. 실패한 경로 조각은 남기지 않는다.
+								if not safe then continue end
+								for _, segment in segments do
+									strip(folder, style, segment.X, segment.Z, segment.HX * 2, segment.HZ * 2)
+									table.insert(placedLots, { X = segment.X, Z = segment.Z, H = 3,
+										HX = segment.HX, HZ = segment.HZ, kind = "district_access" })
+								end
+								connected += 1
+								if detour then detoured += 1 end
+								joined = true
+								break
+							end
+							if joined then break end
+						end
+						if joined then break end
 					end
+					if joined then break end
 				end
 				if joined then break end
 			end
@@ -6040,6 +6079,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 		folder:SetAttribute("CityDistrictAccessConnected", connected)
 		folder:SetAttribute("CityDistrictAccessUnconnected", rejected)
+		folder:SetAttribute("CityDistrictAccessDetoured", detoured)
 		folder:SetAttribute("CityDistrictAccessWidth", 6)
 	end
 	-- [도시 외곽 자연 완충지] 마지막 주택 골목 바깥의 실제 빈땅만 기존 지형 팔레트로 채운다.
@@ -6088,14 +6128,20 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				bz0 = math.min(bz0, at.Z - footprint.Y)
 				bz1 = math.max(bz1, at.Z + footprint.Y)
 			end
-			-- 지시서 항구는 집 범위까지 더 줄이고, 그 외 항구는 단계 표 크기. 어느 쪽이든 집·시설은 덮는다.
-			-- 모든 항구: 실제 집·시설 범위 + 32, 단계 표 크기를 넘지 않게. (예전: 일반 항구는 단계 표 크기 고정 → 집 14채에 땅 505×736)
-			local wantLeft = math.max(planLeft, bx0 - 32)
-			local wantHalfZ = math.min(planHalfZ, math.max(-bz0, bz1) + 32)
-			local compactLeft = math.max(townLeft, wantLeft)
-			local compactHalfZ = math.min(townHalfZ, wantHalfZ)
+			-- 단계 표는 빈 땅을 줄이는 목표일 뿐이다. 실물 집·시설 외곽과 최소 4스터드 여유는 자르지 않는다.
+			local occupiedHalfZ = math.max(-bz0, bz1)
+			local requiredLeft = bx0 - 4
+			local requiredHalfZ = occupiedHalfZ + 4
+			local wantLeft = math.min(requiredLeft, math.max(planLeft, bx0 - 32))
+			local wantHalfZ = math.max(requiredHalfZ, math.min(planHalfZ, occupiedHalfZ + 32))
+			-- 기존 전체 생성 범위보다 실물 외곽이 큰 경우에도 지면과 이후 증축의 허용 범위를 함께 확장한다.
+			fullLeft = math.min(fullLeft, requiredLeft)
+			fullHalfZ = math.max(fullHalfZ, requiredHalfZ)
+			local compactLeft = math.max(fullLeft, wantLeft)
+			local compactHalfZ = math.min(fullHalfZ, wantHalfZ)
 			folder:SetAttribute("CityPlanLevel", lvl)
-			if compactLeft > townLeft + 20 or compactHalfZ < townHalfZ - 20 then
+			if townLeft > requiredLeft or townHalfZ < requiredHalfZ
+				or compactLeft > townLeft + 20 or compactHalfZ < townHalfZ - 20 then
 				townLeft, townHalfZ = compactLeft, compactHalfZ
 				local trimmed = 0
 				for _, road in folder:GetChildren() do
