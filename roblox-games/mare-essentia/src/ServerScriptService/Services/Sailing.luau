@@ -65,15 +65,16 @@ return function(D, S)
 			local gate = D.KnowledgeTree.RegionGates[region.id]
 			local here = D.Regions.of(D.Ports.Ports[state.portId])
 			if gate and here.minLevel < region.minLevel then
-				local lacking = {}
+				local lacking, missingIds = {}, {}
 				for _, id in gate do
 					if not D.KnowledgeTree.understood(state, id) then
 						local c = D.Cards.ById[id]
 						table.insert(lacking, c and c.name or id)
+						table.insert(missingIds, id)
 					end
 				end
 				if #lacking > 0 then
-					return string.format("%s 해역으로 가려면 항해 지식이 필요해요: %s (학자에게 보고해 이해하세요)", region.name, table.concat(lacking, ", ")), "scholar"
+					return string.format("%s 해역으로 가려면 항해 지식이 필요해요: %s (학자에게 보고해 이해하세요)", region.name, table.concat(lacking, ", ")), "scholar", missingIds
 				end
 			end
 		end
