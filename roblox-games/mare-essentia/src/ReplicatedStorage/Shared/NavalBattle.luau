@@ -3514,8 +3514,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				Sfx.play("sfx_anchor_lower", 0.4, 1.1, "sfx_rope_pull")
 			end
 			info.Text = if english then (if msg == "멈췄다" then "Passed" else "Card played") else msg or ""
-			if opts.cardOnly and not res and card and (card.id == "lo_51" or card.id == "lo_52" or card.id == "lo_53" or card.id == "lo_60") then
-				local line = BC.CardLines[card.id]
+			local line = if card then BC.CardLines[card.leaderId or card.id] else nil
+			if opts.cardOnly and not res and line then
 				local actionText = info.Text
 				local caption = "「" .. line[if english then 2 else 1] .. "」"
 				local shownOnTurn = cardLineTurn
