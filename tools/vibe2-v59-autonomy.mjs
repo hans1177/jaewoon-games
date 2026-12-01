@@ -1213,69 +1213,63 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
   const probeCases=generatedProbes.cases;
   const variants=req.machine&&target==='web'&&!req.codegenVariant
     ?['chain','switch']:[clean(req.codegenVariant)||'chain'];
-  const candidates=variants.map(variant=>{
-    const result=req.robloxServerAction
+  // [후보 비교] 실제 교체될 최종 함수의 동작과 변경 여부를 각 후보에서 검사한다.
+  const measured=variants.map((variant,index)=>{
+    const compiled=req.robloxServerAction
       ?synthesizeVibe59RobloxServerAction({machine:req.machine,binding:req.robloxServerAction,
           source:content,replaceAnchor:find,sourcePath:relative})
       :req.machine?synthesizeVibe59StateMachine({machine:req.machine,target,variant})
       :synthesizeVibe59StateLogic({rule:req.rule,target});
-    const replay=target==='web'?verifyVibe59GeneratedJavaScript({
-      source:result.source,rule:req.rule,machine:req.machine,scenarios:[...ownerScenarios,...probeCases]
-    }):null;
-    return {variant,compiled:result,replay};
-  });
-  // [무모델 후보 경쟁] 같은 반례를 통과한 전략 중 조건 분기와 소스 비용 최소화.
-  const measured=candidates.map((row,index)=>({...row,index,
-    sourceBytes:Buffer.byteLength(row.compiled.source),
-    branchCount:(row.compiled.source.match(/\b(?:if|switch|case|elseif)\b/g)||[]).length}));
-  const selected=measured.filter(row=>row.replay?.pass!==false)
-    .sort((a,b)=>a.branchCount-b.branchCount||a.sourceBytes-b.sourceBytes||a.index-b.index)[0];
-  if(!selected)throw Error('VIBE59_ALL_GENERATED_STRATEGIES_REJECTED:'+
-    candidates.map(row=>row.variant+':'+(row.replay?.reason||row.replay?.counterexamples?.map(x=>x.name).join(','))).join('|'));
-  const {compiled}=selected;
-  let rewritten=compiled.source;
-  if(autoFunctionRewrite){
-    if(req.robloxServerAction)throw Error('VIBE59_FUNCTION_REWRITE_SERVER_AUTHORITY');
-    // [원본 함수 계약] 이벤트 핸들러가 반환하던 값의 형식은 보존한다.
-    // 불리언이 아닌 기존 반환 계약은 재작성하지 않고 거부한다.
-    if(req.machine){
-      const originalBody=executableText(originalFunction.original,
-        target==='roblox'?'luau':'javascript').slice(originalFunction.header.length);
-      const returns=[...originalBody.matchAll(/\breturn\b\s*([^;\n}\r]*)/g)];
-      if(!returns.length||returns.some(row=>!['true','false'].includes(row[1].trim())))
-        throw Error('VIBE59_FUNCTION_REWRITE_RETURN_CONTRACT');
-      // 생성기의 헤더 표기(공백/local)가 달라도 원본 선언을 정확히 보존한다.
-      const generatedHeader=target==='roblox'
-        ?/^(?:local\s+)?function\s+[A-Za-z_]\w*\s*\(\s*eventName\s*\)/
-        :/^function\s+[A-Za-z_]\w*\s*\(\s*eventName\s*\)\s*\{/;
-      const declared=generatedHeader.exec(rewritten)?.[0];
-      if(!declared)throw Error('VIBE59_FUNCTION_REWRITE_GENERATED_HEADER');
-      rewritten=originalFunction.header+rewritten.slice(declared.length);
-    }else{
-      // 일반 규칙은 기존 반환 규약을 암묵적으로 지울 수 없다.
-      if(/\breturn\b/.test(executableText(originalFunction.original,
-        target==='roblox'?'luau':'javascript').slice(originalFunction.header.length)))
-        throw Error('VIBE59_FUNCTION_REWRITE_RETURN_CONTRACT');
-      const body=compiled.source.split('\n').map(line=>'  '+line).join('\n');
-      rewritten=originalFunction.header+'\n'+body+'\n'+(target==='roblox'?'end':'}');
+    let rewritten=compiled.source;
+    if(autoFunctionRewrite){
+      if(req.robloxServerAction)throw Error('VIBE59_FUNCTION_REWRITE_SERVER_AUTHORITY');
+      // [원본 함수 계약] 이벤트 핸들러가 반환하던 값의 형식은 보존한다.
+      // 불리언이 아닌 기존 반환 계약은 재작성하지 않고 거부한다.
+      if(req.machine){
+        const originalBody=executableText(originalFunction.original,
+          target==='roblox'?'luau':'javascript').slice(originalFunction.header.length);
+        const returns=[...originalBody.matchAll(/\breturn\b\s*([^;\n}\r]*)/g)];
+        if(!returns.length||returns.some(row=>!['true','false'].includes(row[1].trim())))
+          throw Error('VIBE59_FUNCTION_REWRITE_RETURN_CONTRACT');
+        // 생성기의 헤더 표기(공백/local)가 달라도 원본 선언을 정확히 보존한다.
+        const generatedHeader=target==='roblox'
+          ?/^(?:local\s+)?function\s+[A-Za-z_]\w*\s*\(\s*eventName\s*\)/
+          :/^function\s+[A-Za-z_]\w*\s*\(\s*eventName\s*\)\s*\{/;
+        const declared=generatedHeader.exec(rewritten)?.[0];
+        if(!declared)throw Error('VIBE59_FUNCTION_REWRITE_GENERATED_HEADER');
+        rewritten=originalFunction.header+rewritten.slice(declared.length);
+      }else{
+        // 일반 규칙은 기존 반환 규약을 암묵적으로 지울 수 없다.
+        if(/\breturn\b/.test(executableText(originalFunction.original,
+          target==='roblox'?'luau':'javascript').slice(originalFunction.header.length)))
+          throw Error('VIBE59_FUNCTION_REWRITE_RETURN_CONTRACT');
+        const body=compiled.source.split('\n').map(line=>'  '+line).join('\n');
+        rewritten=originalFunction.header+'\n'+body+'\n'+(target==='roblox'?'end':'}');
+      }
+      if(!rewritten.startsWith(originalFunction.header)||rewritten.length>24000)
+        throw Error('VIBE59_FUNCTION_REWRITE_SIGNATURE_DRIFT');
     }
-    if(!rewritten.startsWith(originalFunction.header)||rewritten.length>24000)
-      throw Error('VIBE59_FUNCTION_REWRITE_SIGNATURE_DRIFT');
+    const replaySource=autoFunctionRewrite&&!req.machine?rewritten+'\n'+originalFunction.name+'();':rewritten;
+    const replay=target==='web'?verifyVibe59GeneratedJavaScript({
+      source:replaySource,rule:req.rule,machine:req.machine,scenarios:[...ownerScenarios,...probeCases]
+    }):null;
+    const changed=rewritten!==find;
+    const rejection=!changed?'NO_SOURCE_DELTA':target==='web'&&replay?.pass!==true?'REPLAY_REJECTED':null;
+    return {variant,index,compiled,rewritten,replay,changed,rejection,
+      sourceBytes:Buffer.byteLength(rewritten),
+      branchCount:(rewritten.match(/\b(?:if|switch|case|elseif)\b/g)||[]).length};
+  });
+  // 같은 검증을 통과하고 실제 변경이 있는 후보만 기존 정적 비용 기준으로 비교한다.
+  // Roblox는 여기서 실제 실행을 하지 않으므로 기존 후속 컴파일/런타임 검증을 그대로 요구한다.
+  const selected=measured.filter(row=>!row.rejection)
+    .sort((a,b)=>a.branchCount-b.branchCount||a.sourceBytes-b.sourceBytes||a.index-b.index)[0];
+  if(!selected){
+    if(measured.every(row=>!row.changed))throw Error('VIBE59_NOOP');
+    throw Error('VIBE59_ALL_GENERATED_STRATEGIES_REJECTED:'+
+      measured.map(row=>row.variant+':'+row.rejection+':'+
+        (row.replay?.reason||row.replay?.counterexamples?.map(x=>x.name).join(',')||'')).join('|'));
   }
-  if(rewritten===find)throw Error('VIBE59_NOOP');
-  // 생성 중간 산물이 아닌 최종 함수 전체를 제한된 JS 샌드박스에서 재실행한다.
-  // 규칙형 무인자 함수는 호출까지 포함해 상태 결과를 독립 오라클과 비교한다.
-  let codeReplay=selected.replay;
-  if(autoFunctionRewrite&&target==='web'){
-    const replaySource=req.machine?rewritten:rewritten+'\n'+originalFunction.name+'();';
-    codeReplay=verifyVibe59GeneratedJavaScript({
-      source:replaySource,rule:req.rule,machine:req.machine,
-      scenarios:[...ownerScenarios,...probeCases]
-    });
-    if(codeReplay.pass!==true)
-      throw Error('VIBE59_REWRITTEN_FUNCTION_REPLAY_REJECTED:'+
-        (codeReplay.reason||codeReplay.counterexamples?.map(row=>row.name).join(',')));
-  }
+  const rewritten=selected.rewritten,codeReplay=selected.replay;
   return Object.freeze({summary:'Vibe5.9 composed offline code',
     expectedEffect:'Source-grounded, explicitly approved state transition',
     edits:[{path:relative,find,replace:rewritten}],newFiles:[],replaceFiles:[],
@@ -1289,7 +1283,9 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
     ...(req.robloxServerAction?{vibe59RobloxSafety:selected.compiled.safety,
       vibe59RobloxInspection:inspectVibe59RobloxCoding({files:[{path:relative,source:content}],responsiblePaths:[relative]})}:{}),
     vibe59StrategiesChecked:measured.map(row=>({variant:row.variant,pass:row.replay?.pass??null,
-      staticBranchCount:row.branchCount,sourceBytes:row.sourceBytes,selected:row.variant===selected.variant})),
+      sourceChanged:row.changed,rejection:row.rejection,verifiedCaseCount:row.replay?.cases?.length??0,
+      staticBranchCount:row.branchCount,sourceBytes:row.sourceBytes,selected:row.variant===selected.variant,
+      runtimeVerified:false})),
     ruleDigest:sha(JSON.stringify(req.rule||req.machine)),
     sourceWrite:false,modelUsed:false,runtimeVerified:false});
 }
