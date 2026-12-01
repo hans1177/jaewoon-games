@@ -1001,6 +1001,15 @@ local MOB_OUTFIT_PARTS = {
 
 -- [주민·동료 추가 실물 헤어 6종] 기등록 모델을 먼저 유지하고 등록된 원본 번호가 있을 때만 전환한다.
 -- 주민 역할/성별/머리색 결정은 기존 R15에서 가져오고 저장·전투·직업 수치는 변경하지 않는다.
+-- [공유 문화권 헤어] 오너 중복 제작 금지 지시: 동일 실루엣은 기존 원본 키를 직접 공유한다.
+-- 각 항목은 기존 자산 이름과 장착 높이 분류만 가진다. 번호·복제 파일·추가 로더는 만들지 않는다.
+local NPC_SHARED_CULTURE_HAIR = {
+	creole = { male = { "hair_swahili_male", "short" }, female = { "hair_swahili_female", "bun" } },
+	pacific = { male = { "hair_hanse_male", "long" }, female = { "hair_hanse_male", "long" } },
+	stone = { male = { "hair_hanse_male", "long" }, female = { "hair_colonial_female", "long" } },
+	tropic = { male = { "hair_seasia_male", "short" }, female = { "hair_med_female", "bun" } },
+}
+
 local NPC_REGISTERED_HAIR = {
 	-- [개성별 실물 헤어] AssetIds에 있는 등록 모델만. R15의 직업·성별·연대 스타일로 구분한다.
 	-- 모든 후보가 실물 로드되지 않으면 기존 메시/두피를 보존한다. 허가되지 않은 번호를 만들지 않는다.
@@ -1302,6 +1311,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 기존 서유럽 제한은 일반 복장에 유지하고, 승인된 지역 전용 모델만 별도로 허용한다.
 	local cultureSlots = {}
 	local cultureHair = nil
+	local sharedCultureHairStyle = nil
 	local shelfNow = ReplicatedStorage:FindFirstChild("MareAssets")
 	local peopleNow = shelfNow and shelfNow:FindFirstChild("People")
 	if npcOutfit and type(culture) == "string" and culture ~= "" and type(year) == "number" and year >= 1500 and year < 1800 then
@@ -1328,6 +1338,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local variant = alt .. suffix
 					local loaded = peopleNow and peopleNow:FindFirstChild(variant)
 					if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end
+				end
+				-- [기존 원본 재사용] 문화권 자체의 나이별/기본 모델이 준비되지 않았을 때만 공유한다.
+				-- 노년 색상과 어린이 두상 크기는 이미 정한 주민의 값을 그대로 쓴다.
+				local ownHair = peopleNow and peopleNow:FindFirstChild(alt)
+				if not (AssetIds["People/" .. alt] and ownHair and ownHair:IsA("Model")) then
+					local shared = NPC_SHARED_CULTURE_HAIR[culture]
+					local choice = shared and shared[gender]
+					local sharedModel = choice and peopleNow and peopleNow:FindFirstChild(choice[1])
+					if choice and AssetIds["People/" .. choice[1]] and sharedModel and sharedModel:IsA("Model") then
+						alt = choice[1]
+						sharedCultureHairStyle = choice[2]
+					end
 				end
 			end
 			local loaded = alt and peopleNow and peopleNow:FindFirstChild(alt)
@@ -1675,6 +1697,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- 원본 메시·R15 관절·모자 부착점은 바꾸지 않고 과도한 머리 길이는 제한한다.
 			if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
 				local hairStyle = model:GetAttribute("NpcHairStyle")
+				if assetName == cultureHair and sharedCultureHairStyle then hairStyle = sharedCultureHairStyle end
 				local hairHeightAllowance = if hairStyle == "long" then 2.20
 					elseif hairStyle == "bun" then 1.68 else 1.42
 				ratio = math.min(target.Size.X * spec[3] / ext.X,
@@ -1701,6 +1724,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				hairOffsetY = 0.67 - ext.Y * 0.5 / target.Size.Y
 			elseif npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
 				local hairStyle = model:GetAttribute("NpcHairStyle")
+				if assetName == cultureHair and sharedCultureHairStyle then hairStyle = sharedCultureHairStyle end
 				local crownY = if hairStyle == "bun" then 0.79 elseif hairStyle == "long" then 0.67 else 0.65
 				hairOffsetY = crownY - ext.Y * 0.5 / target.Size.Y
 				-- [짧은 머리 얼굴 간섭] 눈높이까지 내려온 넓은 머리만 제한적으로 뒤로 이동한다.
@@ -1741,18 +1765,37 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					and math.abs(part.Color.R - 163 / 255) <= 1 / 255
 					and math.abs(part.Color.G - 162 / 255) <= 1 / 255
 					and math.abs(part.Color.B - 165 / 255) <= 1 / 255
+				-- [주민 헤어·수염 공통 색] 동일 인물의 색상값을 한 번 읽고 머리카락 재질에만 적용한다.
+				-- 새 문화권 GLB는 밝은 머릿결 컬러맵과 별도 hair_fiber_/hair_trim_ 메시로 제작한다.
+				-- 원본에 색이 섞인 미분리 지역 헤어는 장식과 머릿결 보호를 위해 원본을 유지한다.
+				local hairAsset = string.sub(assetName, 1, 5) == "hair_"
+				local hairPartName = part.Name:lower()
+				local explicitHairFiber = hairAsset and hairPartName:find("hair_fiber_", 1, true) ~= nil
+				local protectedHairPart = hairAsset and (
+					hairPartName:find("hair_trim_", 1, true) ~= nil
+					or hairPartName:find("hairpin", 1, true) ~= nil
+					or hairPartName:find("binyeo", 1, true) ~= nil
+					or hairPartName:find("comb_", 1, true) ~= nil
+					or hairPartName:find("ribbon", 1, true) ~= nil
+					or hairPartName:find("hair_tie", 1, true) ~= nil
+					or hairPartName:find("braid_tie", 1, true) ~= nil
+					or hairPartName:find("jade_tip", 1, true) ~= nil
+					or hairPartName:find("jasmine", 1, true) ~= nil
+					or hairPartName:find("flower", 1, true) ~= nil
+					or part.Material == Enum.Material.Metal
+					or (assetName == cultureHair and not explicitHairFiber))
 				-- [색상 지도 없는 경우] TextureID만 가져온 헤어는 SurfaceAppearance 경로를
 				-- 지나지 않는다. 머리카락 메시의 원본 TextureID를 유지한 채 색상 배율만 적용한다.
 				-- PBR SurfaceAppearance가 있는 모델은 아래 기존 PBR 분기에서 처리한다.
 				if npcOutfit and not surface and part:IsA("MeshPart") and part.TextureID ~= ""
 					and part.MaterialVariant == "" and string.sub(assetName, 1, 5) == "hair_" then
 					local hairTint = model:GetAttribute("NpcHairTint")
-					if typeof(hairTint) == "Color3" then
+					if typeof(hairTint) == "Color3" and not protectedHairPart then
 						-- [원본 머리색 보호] 이미 색이 있는 텍스처에는 어두운 배율을 중복 적용하지 않는다.
 						local pale = part.Color.R >= 0.90 and part.Color.G >= 0.90 and part.Color.B >= 0.90
 							and math.max(part.Color.R, part.Color.G, part.Color.B)
 								- math.min(part.Color.R, part.Color.G, part.Color.B) <= 0.08
-						if pale then
+						if explicitHairFiber or pale then
 							-- [흰 머리 문제 · 2026-11-29 오너: "주민 헤어 색은 왜 다 흰색이냐"] 흰 텍스처는 색을 입혀 쓰라고
 							-- 만든 원본이다. 예전엔 15%만 섞어 거의 흰색으로 남았다. 이제 정한 머리색을 그대로 곱한다.
 							part.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12)
@@ -1767,7 +1810,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local sourceTint = surface.Color
 					local paleOutfitSurface = sourceTint.R >= 0.90 and sourceTint.G >= 0.90 and sourceTint.B >= 0.90
 						and math.max(sourceTint.R, sourceTint.G, sourceTint.B) - math.min(sourceTint.R, sourceTint.G, sourceTint.B) <= 0.08
-					if string.sub(assetName, 1, 5) == "hair_" then
+					if hairAsset and not protectedHairPart then
 						local hairTint = model:GetAttribute("NpcHairTint")
 						if typeof(hairTint) == "Color3" then
 							-- [PBR 헤어] 컬러맵 자체의 머리색을 살리고 밝은 무채색 배율에만 약한 개인색을 섞는다.
@@ -1776,7 +1819,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 							local pale = base.R >= 0.90 and base.G >= 0.90 and base.B >= 0.90
 								and math.max(base.R, base.G, base.B)
 									- math.min(base.R, base.G, base.B) <= 0.08
-							if pale then
+							if explicitHairFiber or pale then
 								surface.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12) -- 흰 PBR 헤어도 정한 색을 그대로
 							end
 						end
@@ -1972,6 +2015,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 				-- [직업 실물 도구] Cargo/Relics 원본 금속·목재·직물과 PBR을 보존한다.
 				-- 기존 People 보조 스킨용 무채색 보정은 작업 도구에는 적용하지 않는다.
+				elseif protectedHairPart then
+					-- 명시적 장식 및 미분리 문화권 헤어는 원본 재질을 유지한다.
 				elseif not textured and not jobProp and string.sub(assetName, 1, 4) ~= "cc0_" then
 					local meshName = (assetName .. "_" .. part.Name):lower()
 					local armor = meshName:find("pauldron", 1, true) or meshName:find("plate", 1, true)
@@ -2007,7 +2052,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local faded = (neutral and part.Color.R > 0.87) or (hair and defaultImportGray)
 					-- [기존 채색 보존] 이미 컬러가 들어간 메시를 황토색으로 몰아넣지 않는다.
 					-- 원본 색상 누락만 복구한다. 무텍스처라도 이미 유색인 주민 머리는 다시 어둡게 하지 않는다.
-					if faded or (npcOutfit and not hair and (ribbon or headwear)) then
+					if npcOutfit and explicitHairFiber and hair then
+						local hairTint = model:GetAttribute("NpcHairTint")
+						if typeof(hairTint) == "Color3" then part.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12) end
+					elseif faded or (npcOutfit and not hair and (ribbon or headwear)) then
 						part.Color = part.Color:Lerp(tint,
 							if hair and faded then 0.90
 							elseif ribbon or headwear then 0.38 else 0.78)

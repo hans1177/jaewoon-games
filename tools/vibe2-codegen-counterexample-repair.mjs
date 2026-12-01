@@ -20,7 +20,7 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
   throw Error('VIBE2_REPAIR_CONTRACT');
  const owners=new Set(allowedPaths);
  // [근거 인덱스] 원본 바이트·해시·함수 범위를 기존 소스 인덱스에 고정한다.
- const originals=new Map(),writableSymbols=new Map();
+ const originals=new Map(),writableSymbols=new Map(),writableByPath=new Map(),sourceHashes=new Map();
  if(sourceIndex!==null){
   if(sourceIndex.files.length>32||sourceIndex.symbols.length>131072||
    sourceDigest(JSON.stringify(sourceIndex.files.map(file=>[file.path,file.sourceSha256])))!==sourceSha)
@@ -30,17 +30,30 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
     originals.has(file.path)||sourceDigest(file.source)!==file.sourceSha256)
     throw Error('VIBE2_REPAIR_SOURCE_INDEX_STALE');
    originals.set(file.path,file.source);
+   sourceHashes.set(file.path,file.sourceSha256);
   }
-  for(const id of new Set(allowedSymbolIds)){
-   const matches=sourceIndex.symbols.filter(symbol=>symbol.id===id);
+  // [성능] 승인 심벌만 한 번 색인한다. 중복 ID는 이전과 동일하게 거부한다.
+  const approved=new Set(allowedSymbolIds),matchesById=new Map();
+  for(const symbol of sourceIndex.symbols){
+   const id=symbol.id;
+   if(!approved.has(id))continue;
+   const matches=matchesById.get(id)||[];
+   matches.push(symbol);matchesById.set(id,matches);
+  }
+  for(const id of approved){
+   const matches=matchesById.get(id)||[];
    if(matches.length!==1||matches[0].ambiguous||matches[0].unsupported?.length||
     !originals.has(matches[0].path)||!Number.isSafeInteger(matches[0].start)||
     !Number.isSafeInteger(matches[0].end)||matches[0].start<0||
     matches[0].end>originals.get(matches[0].path).length||
     matches[0].start>=matches[0].end||
-    matches[0].sourceSha256!==sourceIndex.files.find(f=>f.path===matches[0].path)?.sourceSha256)
+    matches[0].sourceSha256!==sourceHashes.get(matches[0].path))
     throw Error('VIBE2_REPAIR_SYMBOL_CONTRACT');
-   writableSymbols.set(id,matches[0]);
+   const {path,start,end}=matches[0];
+   const owned=Object.freeze({path,start,end});
+   writableSymbols.set(id,owned);
+   const group=writableByPath.get(path)||[];
+   group.push(owned);writableByPath.set(path,group);
   }
  }
  const seen=new Set(),counterexamples=[],attempts=[],validatedCandidates=[];
@@ -103,12 +116,11 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
     changed+=find.length-prefix-suffix+replace.length-prefix-suffix;
     if(sourceIndex!==null){
     const original=originals.get(file);
-    if(original===undefined||!original.includes(find)||original.indexOf(find)!==original.lastIndexOf(find))
+    const at=original===undefined?-1:original.indexOf(find);
+    if(at<0||at!==original.lastIndexOf(find))
      return {status:'BLOCKED',reason:'STALE_OR_AMBIGUOUS_REPAIR_ANCHOR',attempts,sourceWrite:false,runtimeVerified:false};
-    const at=original.indexOf(find);
     const start=at+prefix,end=at+find.length-suffix;
-    if(![...writableSymbols.values()].some(symbol=>symbol.path===file&&
-      symbol.start<=start&&end<=symbol.end))
+    if(!(writableByPath.get(file)||[]).some(symbol=>symbol.start<=start&&end<=symbol.end))
      return {status:'BLOCKED',reason:'UNOWNED_REPAIR_SYMBOL_DELTA',attempts,sourceWrite:false,runtimeVerified:false};
     if(changed>semanticDiffBudget)
      return {status:'BLOCKED',reason:'REPAIR_SEMANTIC_DIFF_BUDGET_EXCEEDED',attempts,sourceWrite:false,runtimeVerified:false};
