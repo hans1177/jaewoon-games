@@ -41,3 +41,30 @@ test('주민은 기존 도로의 안전한 모서리를 왕복 경유하고 모�
   assert.deepEqual(sample(0,true),b);
   assert.deepEqual(sample(1,true),a);
 });
+
+test('주민 교차 통행은 가까운 격자만 검사하고 검증된 폭과 제한된 양보를 사용한다',()=>{
+  for(const pin of ['local trafficCells = {}','math.floor(pos.X / 6)','checked >= 24','walkerIndex > other.index','alignment > 0.7','math.abs(alignment) < 0.65','math.min(0.035, raw, (1 - raw) * 0.25)','progress = raw - w.trafficDelay','local function passingClear(a, b)','not crossesCanal(a, b, 1.3)','step.Magnitude, walker.model, 2.6','walker.passingLegs = passing','w.passingLegs or {}','math.sin(progress * math.pi) * 1.3','DailyTrafficYield']) assert.ok(scene.includes(pin),pin);
+  let cases=0;
+  for(const step of [.001,.01,.025,.05])for(const initiallyYielding of [false,true]){
+    let delay=0,previous=0,lastRaw=0;
+    for(let i=0;i<=Math.ceil(1/step);i++){
+      const raw=Math.min(1,i*step),advance=raw-lastRaw,yielding=initiallyYielding&&raw<.8;
+      delay=Math.max(0,Math.min(delay+advance*(yielding?.65:-.5),.035,raw,(1-raw)*.25));
+      const progress=raw-delay;
+      assert.ok(progress>=previous-1e-10&&progress>=0&&progress<=raw);
+      previous=progress;lastRaw=raw;cases++;
+    }
+    assert.equal(previous,1);
+  }
+  for(const alignment of [-1,-.5,0,.5,1])for(const first of [1,2])for(const other of [1,2]){
+    if(first===other)continue;
+    const crossing=Math.abs(alignment)<.65&&first>other;
+    assert.equal(crossing,Math.abs(alignment)<.65&&first===2);
+    if(alignment===-1)assert.ok(!crossing);
+  }
+  for(let i=0;i<=20;i++){
+    const p=i/20,offset=1.3*Math.sin(Math.PI*p);
+    assert.ok(offset>=0&&offset<=1.3&&2*offset<=2.6);
+  }
+  assert.ok(cases>2000);
+});

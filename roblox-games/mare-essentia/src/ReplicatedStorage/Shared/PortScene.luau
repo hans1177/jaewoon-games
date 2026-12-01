@@ -10265,7 +10265,19 @@ function PortScene.build(info, onFacility)
 		local motionEye = motionCamera and motionCamera.CFrame.Position
 		local motionRange = if UserInputService.TouchEnabled then 135 else 180
 		local fullMotion = RunService:IsStudio() or not motionEye
-		for _, w in walkers do
+		-- 근거리 일과 주민만 6스터드 격자로 모은다. 원거리·동물·정지 모션과 별도 공간 질의는 제외한다.
+		local trafficCells = {}
+		for index, resident in walkers do
+			local pos = resident.lastPos
+			if resident.mode == "schedule" and resident.model.Parent and pos
+				and resident.trafficHeading and (fullMotion or (motionEye - pos).Magnitude < motionRange) then
+				local key = math.floor(pos.X / 6) .. ":" .. math.floor(pos.Z / 6)
+				local cell = trafficCells[key]
+				if not cell then cell = {}; trafficCells[key] = cell end
+				table.insert(cell, { pos = pos, heading = resident.trafficHeading, index = index })
+			end
+		end
+		for walkerIndex, w in walkers do
 			-- [주민 이동 접지] 생성 시 확인한 발판의 높이를 기준으로 근거리 이동 주민만 분산 질의한다.
 			-- 시간표·이동거리·회전의 원래 좌표에는 보정 높이를 누적하지 않는다.
 			if w.contactFloorY ~= nil and w.model.Parent then
@@ -10390,6 +10402,55 @@ function PortScene.build(info, onFacility)
 					else
 						where, routine = home, "rest"
 					end
+					-- 양보는 시간표가 아닌 현재 이동 구간의 진행률만 조절한다. 다음 일정으로 지연을 넘기지 않는다.
+					local yielding = false
+					if routeStart and routeEnd and progress and route and route.Magnitude > 0.05 then
+						local sameLeg = w.trafficStart == routeStart and w.trafficEnd == routeEnd
+						local raw = math.clamp(progress, 0, 1)
+						local advance = raw - (w.trafficRaw or raw)
+						local pos = w.lastPos or routeStart
+						local heading = if sameLeg and w.trafficHeading then w.trafficHeading else route.Unit
+						if sameLeg and advance >= 0 and advance < 0.08 then
+							local cx, cz = math.floor(pos.X / 6), math.floor(pos.Z / 6)
+							local checked = 0
+							for dx = -1, 1 do
+								for dz = -1, 1 do
+									for _, other in trafficCells[(cx + dx) .. ":" .. (cz + dz)] or {} do
+										if checked >= 24 then break end
+										checked += 1
+										if other.index == walkerIndex or math.abs(other.pos.Y - pos.Y) > 2 then continue end
+										local gap = other.pos - pos
+										local along = gap:Dot(heading)
+										local alignment = heading:Dot(other.heading)
+										local otherAlong = (-gap):Dot(other.heading)
+										if along > 0 and along < 5 and gap.Magnitude < 5.5 then
+											-- 같은 방향은 앞 주민과 간격 유지, 교차 방향은 한쪽만 양보한다.
+											-- 정면에서 둘이 동시에 멈추지 않도록 반대 방향은 별도 보행 폭으로 처리한다.
+											local following = alignment > 0.7 and along < 3.2 and (gap - heading * along).Magnitude < 1.8
+											local crossing = math.abs(alignment) < 0.65 and otherAlong > 0 and walkerIndex > other.index
+											if following or crossing then yielding = true; break end
+										end
+									end
+									if yielding or checked >= 24 then break end
+								end
+								if yielding or checked >= 24 then break end
+							end
+							local delay = (w.trafficDelay or 0) + advance * (if yielding then 0.65 else -0.5)
+							-- 일정 종료 전에 지연을 모두 해소하고, 누적 지연이 무한히 커지지 않게 한다.
+							w.trafficDelay = math.clamp(delay, 0, math.min(0.035, raw, (1 - raw) * 0.25))
+						else
+							w.trafficDelay = 0
+						end
+						w.trafficStart, w.trafficEnd, w.trafficRaw = routeStart, routeEnd, raw
+						progress = raw - w.trafficDelay
+						where = routeStart:Lerp(routeEnd, progress)
+					else
+						w.trafficStart, w.trafficEnd, w.trafficRaw, w.trafficDelay = nil, nil, nil, 0
+					end
+					if w.trafficYielding ~= yielding then
+						w.trafficYielding = yielding
+						w.model:SetAttribute("DailyTrafficYield", yielding)
+					end
 					-- 승인된 다중 구간은 누적 거리로 보간한다. 꺾인 곳에서 직선으로 건물을 가로지르지 않는다.
 					local detourActive = false
 					if routeStart and routeEnd and progress then
@@ -10412,12 +10473,17 @@ function PortScene.build(info, onFacility)
 							end
 						end
 					end
-					-- [개인별 골목 폭] 같은 거리에서도 바퀴 자국처럼 미세하게 다른 보행 궤적.
-					-- 통로 양 끝점은 고정, 최대 1.3스터드 오프셋만 허용해 건물 침범 방지.
+					-- [보행 폭] 넓은 직선 구간은 양방향이 각자의 우측을 이용한다. 좁은 길·꺾인 길은 기존 중심 경로를 유지한다.
 					if not detourActive and route and route.Magnitude > 0.05 and progress then
-						local lateral = Vector3.new(-route.Z, 0, route.X).Unit
-						where += lateral * math.sin(progress * math.pi) * (w.travelOffset or 0)
+						for _, leg in w.passingLegs or {} do
+							if (routeStart == leg[1] and routeEnd == leg[2]) or (routeStart == leg[2] and routeEnd == leg[1]) then
+								local lateral = Vector3.new(-route.Z, 0, route.X).Unit
+								where += lateral * math.sin(progress * math.pi) * 1.3
+								break
+							end
+						end
 					end
+					w.trafficHeading = if route and progress and route.Magnitude > 0.05 and progress < 1 then route.Unit else nil
 					-- [걷기 전환] 시간 동기화가 튀어도 한 프레임에 순간이동하지 않는다.
 					local previous = w.lastPos or where
 					local alpha = 1 - math.exp(-math.max(2.4, (w.travelPace or 1) * (if lifeNeeds then ResidentLife.walkPace(lifeNeeds, w.life) else 1) * 5) * dt)
@@ -12200,10 +12266,10 @@ function PortScene.build(info, onFacility)
 			Vector3.new(14, 0, 0), Vector3.new(-14, 0, 0),
 			Vector3.new(0, 0, 7), Vector3.new(0, 0, -7),
 		}
-		local function blocked(cf, length, actor)
+		local function blocked(cf, length, actor, extraWidth)
 			local half = math.max(0, length) / 2
 			local box = cf * CFrame.new(0, 3.1, -half)
-			for _, hit in workspace:GetPartBoundsInBox(box, Vector3.new(4.4, 5, length + 4), params) do
+			for _, hit in workspace:GetPartBoundsInBox(box, Vector3.new(4.4 + (extraWidth or 0), 5, length + 4 + (extraWidth or 0)), params) do
 				local owner = hit:FindFirstAncestorOfClass("Model")
 				-- 비충돌 승인 가판대와 특산품도 주민이 시각적으로 관통하지 않도록 기존 생성 직후 검사에 포함한다.
 				local visualMarket = hit:FindFirstAncestor("CityMarketStall") ~= nil
@@ -12234,12 +12300,13 @@ function PortScene.build(info, onFacility)
 				table.insert(canals, { p = node.Position, h = node.Size * 0.5 })
 			end
 		end
-		local function crossesCanal(a, b)
+		local function crossesCanal(a, b, extraWidth)
+			local margin = 2.2 + (extraWidth or 0)
 			for _, canal in canals do
 				local lo, hi = 0, 1
 				for _, axis in { "X", "Z" } do
 					local origin, delta = a[axis], b[axis] - a[axis]
-					local minAt, maxAt = canal.p[axis] - canal.h[axis] - 2.2, canal.p[axis] + canal.h[axis] + 2.2
+					local minAt, maxAt = canal.p[axis] - canal.h[axis] - margin, canal.p[axis] + canal.h[axis] + margin
 					if math.abs(delta) < 0.001 then
 						if origin < minAt or origin > maxAt then lo, hi = 1, 0; break end
 					else
@@ -12281,7 +12348,8 @@ function PortScene.build(info, onFacility)
 			local scheduled = walker.mode == "schedule" and walker.morning and walker.market and walker.evening
 			local circling = walker.mode == "circle" and walker.cx and walker.cz and walker.r
 			local safe
-			walker.dailyDetours = nil
+			walker.dailyDetours, walker.passingLegs = nil, nil
+			walker.trafficHeading, walker.trafficStart, walker.trafficEnd = nil, nil, nil
 			for _, offset in offsets do
 				-- [좌표 정합] 주민 위치와 일과형 경유지를 모두 세계 좌표로 평행 이동한다.
 				local candidate = original + offset
@@ -12308,6 +12376,12 @@ function PortScene.build(info, onFacility)
 						local step = b - a
 						return step.Magnitude < 0.01 or (not crossesCanal(a, b)
 							and not blocked(CFrame.lookAt(a, b), step.Magnitude, walker.model))
+					end
+					local function passingClear(a, b)
+						local step = b - a
+						-- 우측 1.3씩 두 방향을 허용하는 전체 폭을 생성 직후 한 번만 추가 검사한다.
+						return step.Magnitude > 0.05 and not crossesCanal(a, b, 1.3)
+							and not blocked(CFrame.lookAt(a, b), step.Magnitude, walker.model, 2.6)
 					end
 					local function routeBetween(a, b)
 						if clearSegment(a, b) then return true end
@@ -12343,16 +12417,18 @@ function PortScene.build(info, onFacility)
 							table.insert(legs, { home, market })
 							table.insert(legs, { morning, evening })
 						end
-						local plans, clear = {}, true
+						local plans, passing, clear = {}, {}, true
 						for _, leg in legs do
 							local ok, plan = routeBetween(leg[1], leg[2])
 							if not ok then clear = false; break end
-							if plan then table.insert(plans, plan) end
+							if plan then table.insert(plans, plan)
+							elseif passingClear(leg[1], leg[2]) then table.insert(passing, leg) end
 						end
 						if clear then
 							safe = candidate
 							walker.home, walker.morning, walker.market, walker.evening = home, morning, market, evening
 							walker.dailyDetours = plans
+							walker.passingLegs = passing
 							break
 						end
 					end
@@ -12373,6 +12449,7 @@ function PortScene.build(info, onFacility)
 								safe = candidate
 								walker.home, walker.morning, walker.market, walker.evening = a, a, b, b
 								walker.dailyDetours = if plan then { plan } else {}
+								walker.passingLegs = if not plan and passingClear(a, b) then { { a, b } } else {}
 								walker.model:SetAttribute("DailyRouteShort", true)
 								shortened += 1
 								break
@@ -12463,6 +12540,9 @@ function PortScene.build(info, onFacility)
 								if walker.home then walker.home += lift end
 								for _, plan in walker.dailyDetours or {} do
 									for i, point in plan.points do plan.points[i] = point + lift end
+								end
+								for _, leg in walker.passingLegs or {} do
+									leg[1], leg[2] = leg[1] + lift, leg[2] + lift
 								end
 							end
 							if moving or scheduled or circling then
