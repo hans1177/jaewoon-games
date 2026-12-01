@@ -2494,7 +2494,7 @@ function H.layoutBook()
   H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 40)
   H.menuStatusLabel.TextSize = if statusW >= 244 then 14 else 13
   H.menuRecentButton.Visible = not not showRecent
-  H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 7) else UDim2.new(1, -8 - recentW, 0, 40)
+  H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 2) else UDim2.new(1, -8 - recentW, 0, 40)
   H.menuRecentButton.Size = UDim2.fromOffset(recentW, 44)
   H.headerTabs = statusInline
   -- [기능 아이콘만] 시설 주인 초상은 실제 대화/상세에서 보이고 공통 머리줄에서는 사용하지 않는다.
@@ -4173,7 +4173,7 @@ hudStroke(bubble, 2)
 do
 	local function layoutBubble()
 		local width = math.max(320, hud.AbsoluteSize.X)
-		local compact = width < 610
+		local compact = width < 500
 		-- [5개 주 메뉴 / 4개 도구] 기능 묶음과 보조 도구를 서로 다른 줄에 정렬한다.
 		local GAP = 4
 		local CW = math.clamp(math.floor((width - 16 - GAP * 4) / 5), 44, 48)
