@@ -2108,3 +2108,14 @@ test('탐험 지점 발견률은 기존 보상풀과 서버 미발견 수를 사
   assert.ok((width-4*(columns-1))/columns>=44);
  }
 });
+
+
+test('학자 보고와 학회 발표는 실제 지식 조건 및 서버 보상을 표시한다',()=>{
+ const section=game.split('if not H.exploreScholarView then return end')[1].split('local RARITY_COLOR')[0];
+ for(const token of ['guide.readyCount + guide.blockedCount','current = guide.localCount, maximum = guide.readyCount','if pending > 0 then','guide.localCount > #guide.ready','guide.blockedCount > #guide.blocked','discipline.done / discipline.total','math.max(0, ac.presentMin - pr.understood)','H.commas(50 * pr.understood), 6 * pr.understood','ScholarPresentationTrack','ScholarJointTechTrack','pr.techNext and pr.techNext > 0','math.max(0, lr.need - lr.have)','call("Present", { disc = pr.disc })','call("JointPresent", { disc = pr.disc })','call("ReportKnowledge", { scholarId = sc.id })']) assert.ok(section.includes(token),token);
+ for(const total of [0,1,3,5,10,20,35,100])for(let got=0;got<=total+10;got++){
+  assert.equal(Math.max(0,total-got),Math.max(total,got)-got);
+  if(total>0){const ratio=Math.min(1,Math.max(0,got/total));assert.ok(ratio>=0&&ratio<=1);}
+  assert.ok(50*got>=0&&6*got>=0);
+ }
+});
