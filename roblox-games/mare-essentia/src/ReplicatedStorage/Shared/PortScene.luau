@@ -4645,8 +4645,27 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	folder:SetAttribute("TownPlotSpacing", S)
 	local fw = P.S * (countryPlan and countryPlan.lot or 1) / (HOUSE_SCALE * 1.08)
 	local laneWidth = math.max(if isRoyalCity then 13 else 9, P.alley * (if isRoyalCity then 2.1 else 1.8))
+	-- 발전에 따른 수변·교역 골목 확장: 기존 최소 보행 폭을 줄이지 않는다.
+	laneWidth += (if villageLayout == "canal" then 1.5 elseif villageLayout == "grid" then 1 else 0) * (lvl - 1) / 4
 	local laneL = 2 * S + laneWidth + 12
 	local pairsN = math.min(2, math.max(1, math.floor((395 - 151) / laneL)), 1 + math.floor(lvl * 0.6))
+	-- 기존 골목 중심을 한 번만 계산해 도로·주택·주민·포장·외곽에서 공유한다.
+	local laneCenters = {}
+	do
+		local spacingRng = seeded(info.portId .. ":district-lane-spacing")
+		local slack = math.max(0, 395 - (LANE_BASE + laneOffset + pairsN * laneL + 6))
+		local spread = if villageLayout == "organic" then 10 elseif villageLayout == "terrace" then 8
+			elseif villageLayout == "canal" then 5 else 2
+		local accumulated = 0
+		for p = 0, pairsN do
+			local bend = if villageLayout == "organic" then (if p % 2 == 0 then -3 else 3)
+				elseif villageLayout == "terrace" then p * 2 else 0
+			if p > 0 then accumulated += math.min(slack / pairsN, spacingRng:NextNumber(0, spread) * (0.5 + lvl * 0.1)) end
+			laneCenters[p] = LANE_BASE + laneOffset + p * laneL + bend + accumulated
+		end
+		folder:SetAttribute("CityResidentialLaneWidth", laneWidth)
+		folder:SetAttribute("CityResidentialLaneSpan", laneCenters[pairsN] - laneCenters[0])
+	end
 	local localBlocks = info.development and info.development.blocks
 	local economicDensity = if localBlocks then math.clamp(0.8 + math.sqrt(math.max(0, localBlocks)) / 60, 0.76, 1.18) else 1
 	local moodDensity = if info.sim and info.sim.mood == "slump" then 0.88 else 1
@@ -5352,12 +5371,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local actualHalfX = math.max(half, measuredHalfX)
 						local actualHalfZ = math.max(half, measuredHalfZ)
 						-- [도로·주택 축 동기화] 구불구불한 골목도 양쪽 차로 실측 좌표로 판정한다.
-						local nearBend = if villageLayout == "organic" then (if laneIndex % 2 == 0 then -3 else 3)
-							elseif villageLayout == "terrace" then laneIndex * 2 else 0
-						local farBend = if villageLayout == "organic" then (if (laneIndex + 1) % 2 == 0 then -3 else 3)
-							elseif villageLayout == "terrace" then (laneIndex + 1) * 2 else 0
-						local laneNear = LANE_BASE + laneOffset + laneIndex * laneL + nearBend
-						local laneFar = LANE_BASE + laneOffset + (laneIndex + 1) * laneL + farBend
+						local laneNear = laneCenters[laneIndex]
+						local laneFar = laneCenters[laneIndex + 1]
 						local chosenShift
 						-- 원래 자리에서 시작해 같은 필지 안에서만 조금 이동한다. 다른 건물은 건드리지 않는다.
 						-- [집 배치 실패 수정 · 2026-11-29 오너: "중앙 광장만 모여 있다"] 예전엔 ±2.4만 옮겨 보고 길에 닿으면 포기해
@@ -5685,9 +5700,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		-- 구시가지 시설 옆 주거 건설을 중단하고 신도시 외곽의 독립 주거 구역으로 확장한다.
 		for p = 0, pairsN do
 			-- [항구 골목] 기존 해안선·필지·도로 중심을 함께 옮겨 보행 동선을 보존한다.
-			local laneBend = if villageLayout == "organic" then (if p % 2 == 0 then -3 else 3)
-				elseif villageLayout == "terrace" then p * 2 else 0
-			local laneZ = LANE_BASE + laneOffset + p * laneL + laneBend
+			local laneZ = laneCenters[p]
 			-- [항구별 물길] 운하 도시 이외에는 수로 대신 보행 골목.
 			local waterLane = if identity then villageLayout == "canal" else P.canal or info.portId == "venice"
 			if waterLane and p % 2 == 1 then
@@ -5719,9 +5732,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					elseif villageLayout == "organic" then seeded(info.portId .. ":row-shift:" .. side .. ":" .. p):NextInteger(-8, 8)
 					elseif villageLayout == "canal" then (if side > 0 then -3 else 3) else 0
 				fillRow(side * (laneZ + laneWidth / 2 + 6 + S / 2), t, cityRowStart + rowShift, side, p, 1)
-				local nextBend = if villageLayout == "organic" then (if (p + 1) % 2 == 0 then -3 else 3)
-					elseif villageLayout == "terrace" then (p + 1) * 2 else 0
-				local nextLaneZ = LANE_BASE + laneOffset + (p + 1) * laneL + nextBend
+				local nextLaneZ = laneCenters[p + 1]
 				fillRow(side * (nextLaneZ - laneWidth / 2 - 6 - S / 2), t, cityRowStart - rowShift, side, p, 2)
 			end
 		end
@@ -5850,9 +5861,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	-- [도시 외곽 자연 완충지] 마지막 주택 골목 바깥의 실제 빈땅만 기존 지형 팔레트로 채운다.
 	-- 근접 건물/도로/시장/왕궁/랜드마크와 겹치면 건너뛰며 주택 건축 슬롯은 점유하지 않는다.
 	local fringeBudget = if wildernessTouch then 7 else 13
-	local outerBend = if villageLayout == "organic" then (if pairsN % 2 == 0 then -3 else 3)
-		elseif villageLayout == "terrace" then pairsN * 2 else 0
-	local outerEdgeZ = LANE_BASE + laneOffset + pairsN * laneL + outerBend + laneWidth * 0.5 + 15
+	local outerEdgeZ = laneCenters[pairsN] + laneWidth * 0.5 + 15
 	-- [발전별 실제 마을 땅] 표준화한 주거·골목·외곽 경계에 맞춰 TownFloor 실물 판의 폭·깊이를 축소한다.
 	-- 왕궁은 이미 커진 실물 본관·별관을 덮을 최소 폭을 보장하고 농촌 바닥은 건드리지 않는다.
 	local townFloor = folder:FindFirstChild("TownFloor")
@@ -6039,7 +6048,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		folder:SetAttribute("CityHousingSize" .. sizeClass, homeSizeCounts[sizeClass])
 	end
 	for _, sx in streetsOuter do
-		strip(folder, style, sx, 0, laneWidth, 2 * (LANE_BASE + math.abs(laneOffset) + pairsN * laneL) + 30)
+		strip(folder, style, sx, 0, laneWidth, 2 * math.max(LANE_BASE + math.abs(laneOffset) + pairsN * laneL, laneCenters[pairsN]) + 30)
 	end
 	-- 기존 항구 중심 도로는 유지하고 서쪽 외곽도로로 진입로를 연결한다.
 	strip(folder, style, -212, 0, 9, 320)
@@ -6090,10 +6099,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			for i, sx in streetsOuter do
 				local old = pavingSlots[i]
 				local laneRow = math.min(pairsN, i - 1)
-				local laneBend = if villageLayout == "organic" then (if laneRow % 2 == 0 then -3 else 3)
-					elseif villageLayout == "terrace" then laneRow * 2 else 0
 				local side = if i % 2 == 0 then 1 else -1
-				local roadAt = Vector3.new(sx, 0.25, side * (LANE_BASE + laneOffset + laneRow * laneL + laneBend))
+				local roadAt = Vector3.new(sx, 0.25, side * laneCenters[laneRow])
 				if old and not old.Parent then pavingSlots[i], old = nil, nil end
 				local desired = if count < patchLimit then wanted else nil
 				if old and old:GetAttribute("ImportedAsset") == desired then
@@ -6155,7 +6162,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				if old and not old.Parent then lampSlots[i], old = nil, nil end
 				local side = if i % 2 == 0 then 1 else -1
 				local lampAt = Vector3.new(streetsOuter[i] + laneWidth * 0.36, 0,
-					side * (LANE_BASE + laneOffset + laneL * 0.5))
+					side * ((laneCenters[0] + laneCenters[1]) * 0.5))
 				local desired = visualLevel >= 2 and (lampSpacing == 0 or (i - 1) % lampSpacing == 0)
 					and lampAsset and AssetIds["Town/" .. lampAsset]
 				if old and desired and old:GetAttribute("ImportedAsset") == "Town/" .. lampAsset then

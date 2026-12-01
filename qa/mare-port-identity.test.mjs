@@ -263,9 +263,9 @@ test('재배치 이후 시설 이용 주민과 주택 골목도 새 좌표를 �
       facility + ' 방문 건물에 전문직 주민 연결');
     assert.ok(scene.includes('at = ' + role + ', prop ='), role + ' 실제 주민 좌표 사용');
   }
-  assert.match(scene, /local laneNear = LANE_BASE \+ laneOffset \+ laneIndex \* laneL \+ nearBend/);
-  assert.match(scene, /local laneFar = LANE_BASE \+ laneOffset \+ \(laneIndex \+ 1\) \* laneL \+ farBend/);
-  assert.match(scene, /strip\(folder, style, sx, 0, laneWidth, 2 \* \(LANE_BASE \+ math\.abs\(laneOffset\) \+ pairsN \* laneL\) \+ 30\)/);
+  assert.match(scene, /local laneNear = laneCenters\[laneIndex\]/);
+  assert.match(scene, /local laneFar = laneCenters\[laneIndex \+ 1\]/);
+  assert.match(scene, /strip\(folder, style, sx, 0, laneWidth, 2 \* math\.max\(LANE_BASE \+ math\.abs\(laneOffset\) \+ pairsN \* laneL, laneCenters\[pairsN\]\) \+ 30\)/);
   assert.match(scene, /local homeCandidates, homePlaced, homeShifted,/);
   assert.match(scene, /CityHousingLayoutState/);
   assert.match(scene, /CityPortPlannedPlots/);
@@ -792,4 +792,12 @@ test('시장·농업 구획은 항구 유형과 실제 생산품에 따라 기�
     const x=k*dx+(row%2!==0?stagger:0),z=row*dz;
     assert.ok(Math.abs(x)+2.5<82 && Math.abs(z)+2.5<29);
   }
+});
+
+
+test('발전도별 골목 중심은 기존 도로·주택·주민·외곽·포장 경로와 일치한다',()=>{
+  for(const pin of ['local laneZ = laneCenters[p]','local nextLaneZ = laneCenters[p + 1]','local laneNear = laneCenters[laneIndex]','local laneFar = laneCenters[laneIndex + 1]','local outerEdgeZ = laneCenters[pairsN]','side * laneCenters[laneRow]','laneZ = laneNear, laneW = laneWidth','((laneCenters[0] + laneCenters[1]) * 0.5)']) assert.ok(scene.includes(pin),pin);
+  assert.ok(scene.includes('seeded(info.portId .. ":district-lane-spacing")'));
+  function checkLaneRanges(){let count=0;for(const layout of ['grid','canal','terrace','organic'])for(let lvl=1;lvl<=5;lvl++)for(const S of [13,19,30,50])for(const offset of [-44,0,44])for(const baseWidth of [9,13,24])for(const roll of [0,.5,1]){const width=baseWidth+(layout==='canal'?1.5:layout==='grid'?1:0)*(lvl-1)/4,step=2*S+width+12,pairs=Math.min(2,Math.max(1,Math.floor(244/step)),1+Math.floor(lvl*.6)),slack=Math.max(0,395-(96+offset+pairs*step+6)),spread=layout==='organic'?10:layout==='terrace'?8:layout==='canal'?5:2;let extra=0;const centers=[];for(let p=0;p<=pairs;p++){const bend=layout==='organic'?(p%2===0?-3:3):layout==='terrace'?p*2:0;if(p>0)extra+=Math.min(slack/pairs,roll*spread*(.5+lvl*.1));centers.push(96+offset+p*step+bend+extra)}for(let p=1;p<centers.length;p++)if(centers[p]-centers[p-1]<step-6-1e-6)throw Error("lane clearance");if(!(centers[0]>width/2&&centers[pairs]<=Math.max(395,96+offset+pairs*step+6)+1e-6))throw Error("bounds");count++}return count}
+  assert.equal(checkLaneRanges(),2160);
 });

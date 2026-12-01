@@ -2461,7 +2461,8 @@ test('시장·농경·종교 구획은 시설과 인력에 따라 달라지고 �
   'local stalls = math.min(if districtTouch then 4 else 6',
   'if stalls >= 2 and warehouseBuilt > 0 then',
   'folder:SetAttribute("CityMarketStalls", stalls)',
-  'local stallRowZ = 11',
+  'local stallRowZ = if info.portId == "london" then 11 elseif villageLayout == "canal" then 14',
+  'local stallPitch = if info.portId == "london" then 10',
   'local festivalRowZ = 22',
   'local cargoEdgeZ = cz - 33',
   'local displayEdgeZ = cz + 33',
@@ -2703,7 +2704,9 @@ test('항구별 구시가지와 신시가지는 문화권 지붕·외벽·시장
  assert.match(row,/local merchantGrowth = built and/);
  assert.match(row,/\(built\.market or 0\) >= 3/);
  assert.match(row,/\(built\.warehouse or 0\) >= 4/);
- assert.match(row,/sizeClass == 3 and roll % 3 == 0 then sizeClass = 4/);
+ assert.match(row,/sizeClass >= 3 and roll % 3 == 0 then/);
+ assert.match(row,/sizeClass = math\.min\(if visualLevel >= 4 then 5 else 4, sizeClass \+ 1\)/);
+ assert.match(row,/sizeClass = math\.min\(sizeClass, if visualLevel == 1 then 2 else 3\)/);
  assert.match(row,/CityQuarter", quarter/);
  assert.match(row,/CityResidenceType"/);
  assert.match(row,/CityMerchantGrowth", merchantGrowth == true/);
@@ -4625,7 +4628,7 @@ test('지역별 공방·우물·종교·시장·제분 시설은 해당 항구 �
   'ground = importedModel(siteParent, "Town", "floor_base", at, 21, false, c[6])',
   'local originalWell = PortScene.cultureSlot(info.portId .. "_bld_well")',
   'if not detail and itemName == originalWell then',
-  'local originalReligious = info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple")',
+  'local originalReligious = PortScene.cultureSlot(info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple"))',
   'local placedOriginal = AssetIds["Town/" .. originalReligious]',
   'if not placedOriginal then put("Town", "church"',
   'local localMarket = PortScene.cultureSlot(info.portId .. "_bld_market_stalls")',
