@@ -114,13 +114,13 @@ test("전면 재구성 메뉴: 가로 기능 레일, 세로 탭, 장식 전시�
   const layout = game.split("function H.layoutBook()")[1].split("mainInner:GetPropertyChangedSignal")[0];
   assert.match(layout, /local compactLandscape = width >= 600 and width > height and height < 440/);
   assert.match(layout, /local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height\)\)/);
-  assert.match(layout, /local bodyY = headerH \+ \(if tabs and not rail then tabH \+ 12 else 6\)/);
+  assert.match(layout, /local bodyY = tabsTop \+ \(if tabs and not rail then tabH \+ 12 else 6\)/);
   assert.match(layout, /local bottomInset = 6/);
   assert.match(layout, /H\.menuRecentButton\.Visible = not not showRecent/);
   assert.match(layout, /icon\.Size = UDim2\.fromOffset\(H\.mobileUI\.MenuIcon, H\.mobileUI\.MenuIcon\)/);
   assert.match(layout, /Enum\.ScrollingDirection\.Y else Enum\.ScrollingDirection\.X/);
   assert.match(layout, /local tabH, gap = if rail and compactLandscape then H\.mobileUI\.TabCompactHeight else H\.mobileUI\.TouchMin, H\.mobileUI\.Gap/);
-  assert.match(layout, /tabBar\.Position = UDim2\.fromOffset\(6, headerH \+ 4\)/);
+  assert.match(layout, /tabBar\.Position = UDim2\.fromOffset\(6, tabsTop \+ 4\)/);
   assert.match(layout, /content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.doesNotMatch(game, /function H\.renderFacilityGallery|H\.facilityGallery|H\.menuFocusBanner|H\.menuActionDock/);
   const render = game.split("function render()")[1].split("-- [단일 시작 화면]")[0];
@@ -1377,7 +1377,7 @@ test('지식 카드와 백과는 한 도감 탭에서 양방향 이동하고 이
 
 test('동료는 단일 관리 탭에서 명단·직책·영입을 전환하고 서버 행동을 보존한다',()=>{
  const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
- assert.ok(groups.includes('tabs = { "status", "yard", "crew", "tech" }'));
+ assert.ok(groups.includes('tabs = { "status", "yard", "crew", "scholar", "tech" }'));
  assert.ok(!game.includes('function RENDERERS.recruit()'));
  const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
  assert.ok(open.includes('elseif tabId == "recruit" then\n\t\ttabId = "crew"\n\t\tsectionPage = "recruit"'));
@@ -1638,4 +1638,20 @@ test('성장 메뉴 학자 보고와 공용 다음 할 일 띠는 실제 진입�
   const header=height===240?48:88, next=44+4, tab=44+12;
   assert.ok(height-header-next-tab-6>=74);
  }
+});
+
+
+test('학자 보고 안내는 실제 서버 상태와 기존 연구·항로·결과 화면을 사용한다',()=>{
+ const knowledge=fs.readFileSync(root+'/src/ServerScriptService/Services/Knowledge.luau','utf8');
+ assert.ok(knowledge.includes('local status, missing = K.status(state, node)'));
+ assert.ok(knowledge.includes('not localSeen[node.id]'));
+ assert.ok(knowledge.includes('year >= sc.fromYear and year <= sc.toYear'));
+ assert.ok(knowledge.includes('out.reportGuide = guide'));
+ assert.ok(game.includes('count.Name = "ScholarReportCount"'));
+ assert.ok(game.includes('badge.Visible = reportCount > 0'));
+ assert.ok(game.includes('card.studyReady and not card.found'));
+ assert.ok(game.includes('H.showCardDetail(nextStudy)'));
+ assert.ok(game.includes('H.showFullText(content, result.message)'));
+ assert.ok(game.includes('H.goAdvice(if direct then "route" else "map", { portId = target.portId })'));
+ assert.ok(view.includes('reportable = if year >= sc.fromYear and year <= sc.toYear'));
 });
