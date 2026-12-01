@@ -14226,7 +14226,7 @@ do
 							if best then
 								step.text, step.tab, step.page, step.goodId, step.tradeQty = best.name .. " 여유 화물 판매 검토", "trade", nil, best.id, 1
 							else
-								step.text, step.tab, step.page, step.quest = "다른 의뢰로 보급비 마련하기", "quest", nil, nil
+								step.text, step.tab, step.page = "주점 일감으로 보급비 마련 검토", "board", nil
 								step.block ..= " · 판매할 여유 화물 없음"
 							end
 						end
