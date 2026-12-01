@@ -40,6 +40,7 @@ return function(D)
 			weaponPractice = {}, -- [무기 숙련] 기존 저장소에 무기 ID별 누적 경험치만 기록
 			storySeen = {},
 			talked = {},
+			chatted = {}, -- 동료별 마지막 질문 응답일
 			cargo = {},
 			basis = {},
 			discovered = {},
@@ -432,6 +433,16 @@ return function(D)
 			for id, v in saved.affinity do
 				if type(id) == "string" and D.Specialties.CompanionById[id] then
 					s.affinity[id] = math.floor(num(v, 0, 0, D.Specialties.MAX_AFFINITY))
+				end
+			end
+		end
+		-- 동료별 하루 대화·질문 보상 기록: 구형 저장은 빈 표, 오늘의 유효한 기록만 복원한다.
+		for _, key in { "talked", "chatted" } do
+			if type(saved[key]) == "table" then
+				for id, day in saved[key] do
+					if type(id) == "string" and D.Specialties.CompanionById[id] and day == s.day then
+						(s :: any)[key][id] = day
+					end
 				end
 			end
 		end
@@ -1066,6 +1077,8 @@ return function(D)
 			companions = state.companions,
 			stations = state.stations,
 			affinity = state.affinity,
+			talked = state.talked,
+			chatted = state.chatted,
 			companionDutyXp = state.companionDutyXp,
 			harbor = state.harbor,
 			harborSeen = state.harborSeen,
