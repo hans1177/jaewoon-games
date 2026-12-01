@@ -1627,6 +1627,7 @@ export function composeVerifiedCodingRecipes(recipes=[],{engine='',genre='',sour
   const rows=capabilityRows(recipes);
   const issues=[];
   const found=new Map();
+  if(!/^[a-f0-9]{40}$/i.test(capabilityClean(sourceRevision)))issues.push('EXACT_COMPOSITION_SOURCE_REVISION_REQUIRED');
   for(const r of rows){
     const id=capabilityClean(r?.id);
     if(!id||found.has(id)){issues.push('DUPLICATE_OR_MISSING_RECIPE_ID');continue;}
@@ -1636,6 +1637,7 @@ export function composeVerifiedCodingRecipes(recipes=[],{engine='',genre='',sour
       !capabilityClean(r.rollbackFingerprint)||
       !capabilityRows(r.permittedEditScope).length||
       !capabilityRows(r.preconditions).length||
+      capabilityRows(r.preconditions).some(value=>typeof value!=='string'||!capabilityClean(value))||
       !['CONNECT_EXISTING_ACTION','REPLACE_EXACT_SCOPE'].includes(r.declarativeTransformation?.kind)||
       r.rawPatch||r.arbitraryCode){
       issues.push('UNVERIFIED_OR_INCOMPATIBLE_RECIPE:'+id);continue;
@@ -1646,6 +1648,9 @@ export function composeVerifiedCodingRecipes(recipes=[],{engine='',genre='',sour
   // Use explicit DFS frames so deep verified dependency chains cannot overflow the JS call stack.
   // Each recipe and dependency is visited at most once; preserve post-order and scope conflict detection.
   const ordered=[],visited=new Set(),visiting=new Set(),scopes=new Set();
+  // [복합 조합] 상위 책임 범위와 하위 책임 범위의 중첩도 충돌이다.
+  // 접두사 집합으로 깊은 조합에서도 전체 범위의 쌍별 비교를 하지 않는다.
+  const ancestorScopes=new Set();
   for(const rootId of found.keys()){
     if(visited.has(rootId))continue;
     const stack=[{id:rootId,dependencies:capabilityRows(found.get(rootId).dependencies),next:0}];
@@ -1665,15 +1670,29 @@ export function composeVerifiedCodingRecipes(recipes=[],{engine='',genre='',sour
       stack.pop();
       visiting.delete(frame.id);
       visited.add(frame.id);
-      for(const scope of capabilityRows(found.get(frame.id).permittedEditScope)){
-        if(scopes.has(scope))issues.push('EDIT_SCOPE_CONFLICT:'+scope);
+      for(const rawScope of capabilityRows(found.get(frame.id).permittedEditScope)){
+        const scope=typeof rawScope==='string'?rawScope.trim().replace(/\\/g,'/').replace(/\/+/g,'/'):'';
+        const parts=scope.split('/');
+        if(!scope||parts.some(part=>!part||part==='.'||part==='..')||/[?*\x00-\x1f]/.test(scope)||/^[A-Za-z]:/.test(scope)){
+          issues.push('INVALID_EDIT_SCOPE:'+frame.id);continue;
+        }
+        if(scopes.has(scope)||ancestorScopes.has(scope))issues.push('EDIT_SCOPE_CONFLICT:'+scope);
+        let prefix='';
+        for(let i=0;i<parts.length-1;i++){
+          prefix=prefix?prefix+'/'+parts[i]:parts[i];
+          if(scopes.has(prefix))issues.push('EDIT_SCOPE_CONFLICT:'+prefix);
+          ancestorScopes.add(prefix);
+        }
         scopes.add(scope);
       }
       ordered.push(frame.id);
     }
   }
   return capabilityResult('C02',issues.length===0,issues,{
-    order:Object.freeze(issues.length?[]:ordered),manualExecutionRequired:true
+    order:Object.freeze(issues.length?[]:ordered),manualExecutionRequired:true,
+    // 개별 기술의 검증은 통합 시스템의 동작 검증을 대신하지 않는다.
+    compositionPlanOnly:true,combinedRuntimeVerified:false,automaticCodePromotion:false,
+    requiredCombinedVerification:Object.freeze(['FRESH_INDEPENDENT_QA','INTEGRATED_RUNTIME','INTERFACE_REGRESSION','SAVE_AND_BALANCE_PRESERVATION'])
   });
 }
 
@@ -1826,7 +1845,7 @@ export function assessVibeCodingCapabilities({recipes=[],attempts=[],failures=[]
     &&capabilityRows(r.preconditions).length&&capabilityClean(r.rollbackFingerprint));
   const c01=capabilityResult('C01',valid.length>0,valid.length?[]:['NO_SOURCE_BOUND_VERIFIED_RECIPE'],
     {eligibleRecipeIds:Object.freeze(valid.map(r=>r.id)),automaticPromotion:false});
-  const c02=composeVerifiedCodingRecipes(valid,{engine,genre,sourceRevision});
+  const c02=composeVerifiedCodingRecipes(recipes,{engine,genre,sourceRevision});
   const ledger=buildVerifiedVibeCapabilityLedger(attempts);
   const c03=capabilityResult('C03',ledger.length>0,ledger.length?[]:['NO_ATTESTED_BENCHMARKS'],{ledger});
   const verifiedFailures=capabilityRows(failures).filter(f=>capabilityClean(f.reproductionId)&&
