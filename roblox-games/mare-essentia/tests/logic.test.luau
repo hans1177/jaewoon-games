@@ -5713,6 +5713,28 @@ testDiscoveryForms()
 		local back = S.State.sanitize(S.State.serialize(s2))
 		check("교역재미: 저장/불러오기", back.stats.tradeFun ~= nil and back.stats.tradeFun.rare[lot.goodId] ~= nil)
 		check("교역재미: 화면 요약", S.View.build(s2, ctx).tradeFun ~= nil)
+		-- 판매와 납품·압수는 동일한 실제 화물 차감 함수에서 희귀 수량을 소비한다.
+		local cargo: any = newState("england")
+		cargo.portId = "london"
+		cargo.cargo.silver = 10
+		TF.get(cargo).rare.silver = { qty = 6, targets = { "london" }, untilDay = cargo.day + 10 }
+		S.State.removeCargo(cargo, "silver", 2)
+		check("희귀 화물 부분 차감", cargo.cargo.silver == 8 and TF.get(cargo).rare.silver.qty == 4)
+		local sale = TF.sellBonus(cargo, D.Ports, D.Regions, "london", "silver", 1, 100)
+		S.State.removeCargo(cargo, "silver", 1)
+		TF.commitSell(cargo, sale, 100, "silver", 1)
+		check("희귀 화물 판매 이중 차감 방지", TF.get(cargo).rare.silver.qty == 3)
+		S.State.removeCargo(cargo, "silver", 7)
+		check("희귀 화물 전량 소진 기록 삭제", cargo.cargo.silver == nil and TF.get(cargo).rare.silver == nil)
+		cargo.cargo.silver = 2
+		TF.get(cargo).rare.silver = { qty = 8, targets = { "london" }, untilDay = cargo.day + 10 }
+		local stale = TF.sellBonus(cargo, D.Ports, D.Regions, "london", "silver", 2, 100)
+		check("희귀 보너스 실물 수량 상한", stale.rareUnits == 2)
+		TF.get(cargo).rare.silver.untilDay = cargo.day - 1
+		cargo.cargo.silver += 3
+		TF.commitRareBuy(cargo, { goodId = "silver", qty = 3, targets = { "london" }, key = "test_expired" })
+		check("기한 지난 희귀 화물 재활성화 방지", TF.get(cargo).rare.silver.qty == 3)
+
 	end
 end
 testTradeFun()

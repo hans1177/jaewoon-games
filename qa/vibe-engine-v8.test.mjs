@@ -237,18 +237,23 @@ test('강화 자산 실제 시각 검수: 무료 로컬 사진별 답만 허용'
 });
 
 
-test('주민 실제 선택 구성 합산: 몸체와 반복 착용물 합계 6000 초과 및 누락 차단', {skip: !hasNumpy}, () => {
+test('주민 실제 선택 구성 합산: 몸체와 반복 착용물 합계 40000 초과 및 누락 차단', {skip: !hasNumpy}, () => {
   const model = 'roblox-games/mare-essentia/assets/people/cc0_metal_armor.glb';
   const run = (...args) => spawnSync('python3', ['tools/devloop/glb_tool.py', ...args], {encoding:'utf8', timeout:120000});
   const count = JSON.parse(run('inspect',model,'--json').stdout).tris;
   assert.ok(count > 0 && count <= 3000);
-  const safe = Math.floor(6000/count);
+  const safe = Math.floor(40000/count);
   const good = run('budget','--resident', ...Array(safe).fill(model));
   assert.equal(good.status,0,good.stderr);
-  assert.ok(good.stdout.includes(String(safe*count)+'/6000'));
+  assert.ok(good.stdout.includes(String(safe*count)+'/40000'));
+  assert.match(good.stdout,/권장 제작량 30000 초과/);
+  const recommended = Math.floor(30000/count);
+  const preferred = run('budget','--resident', ...Array(recommended).fill(model));
+  assert.equal(preferred.status,0,preferred.stderr);
+  assert.doesNotMatch(preferred.stdout,/권장 제작량 30000 초과/);
   const over = run('budget','--resident', ...Array(safe+1).fill(model));
   assert.equal(over.status,1,over.stdout);
-  assert.ok(over.stderr.includes(String((safe+1)*count)+'/6000'));
+  assert.ok(over.stderr.includes(String((safe+1)*count)+'/40000'));
   assert.equal(run('budget','--resident',model).status,1);
   assert.equal(run('budget','--resident',model,'missing.glb').status,1);
   assert.equal(run('budget',model).status,0);
@@ -258,7 +263,8 @@ test('기존 주민 기본 착용표 전체 예산은 반복 슬롯을 포함하
   const result = spawnSync('python3', ['tools/devloop/glb_tool.py','budget','--resident-profiles','roblox-games/mare-essentia'], {encoding:'utf8',timeout:120000,maxBuffer:4*1024*1024});
   assert.equal(result.status,0,result.stderr || result.error?.message);
   const report=JSON.parse(result.stdout);
-  assert.equal(report.budget,6000);
+  assert.equal(report.budget,40000);
+  assert.equal(report.recommendedBudget,30000);
   assert.equal(report.runtimeVerified,false);
   assert.equal(report.scope,'DEFAULT_POSE_PROFILE_BASELINE_NOT_RUNTIME');
   const guard=report.profiles.find(p=>p.profile==='citizen_guard_male');
@@ -270,6 +276,7 @@ test('기존 주민 기본 착용표 전체 예산은 반복 슬롯을 포함하
   assert.ok(slots.includes('acc_feather_hat'));
   for(const profile of report.profiles) {
     assert.equal(profile.knownTriangles,profile.parts.reduce((sum,p)=>sum+p.triangles,0));
+    assert.equal(profile.knownRecommendedExceeded,profile.knownTriangles>report.recommendedBudget);
     assert.equal(profile.slots,profile.parts.length+profile.unknown.length);
     if(profile.knownTriangles>report.budget) assert.equal(profile.state,'STATIC_BASELINE_OVER_BUDGET');
     else if(profile.unknown.length) assert.equal(profile.state,'INCOMPLETE_SOURCE_EVIDENCE');

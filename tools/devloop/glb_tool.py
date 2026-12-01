@@ -16,7 +16,7 @@
   refine <glb> -o <후보.glb> --game <게임폴더> --materials 0:steel,1:leather [--size 256] [--passes 3] [--smooth 0.15]
                                                승인 원본의 미완성 재질만 UV·색·노멀·거칠기·금속성 보완, 원본/등록 보호
   budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
-  budget --resident <몸체.glb> <착용물.glb ...>  실제 선택한 주민 구성 전체 6000 삼각형 검사(반복 착용은 반복 입력)
+  budget --resident <몸체.glb> <착용물.glb ...>  실제 선택한 주민 구성 전체 40000 삼각형 검사(반복 착용은 반복 입력)
   budget --resident-profiles <게임폴더>        기본 주민 착용표 정적 합산(동적 착용·R15 기본 리그 제외)
 종료 코드: inspect 는 '실패'(읽기 불가·뼈에 안 묶인 점)가 있으면 1(경고만이면 0)
 """
@@ -53,7 +53,8 @@ BUDGET = {
 }
 DEFAULT_BUDGET = {"tris": 10000, "tex": 1024, "bones": 50, "sure": False}
 # OUTFIT_SPEC.md 7절: 단일 People 자산이 아니라 몸체와 착용물 전체의 주민 예산.
-RESIDENT_TRI_BUDGET = 6000
+RESIDENT_TRI_RECOMMENDED = 30000
+RESIDENT_TRI_BUDGET = 40000
 
 # 표준 뼈(ANIMAL_RIG_MOTION 1절) — DevChecks.luau RIG_NEED 와 같은 목록
 RIG_NEED = {
@@ -1037,7 +1038,10 @@ def budget(paths, resident=False):
         report = f"주민 지정 구성 삼각형 {total}/{RESIDENT_TRI_BUDGET}: {detail}"
         if total > RESIDENT_TRI_BUDGET:
             raise ValueError(report + " — 전체 예산 초과")
-        L.extend(["", report, "명시한 파일의 정적 합계만 확인(실제 착용·모바일 성능 검증 아님)"])
+        L.extend(["", report])
+        if total > RESIDENT_TRI_RECOMMENDED:
+            L.append(f"주민 권장 제작량 {RESIDENT_TRI_RECOMMENDED} 초과 — 모바일 실측 필요")
+        L.append("명시한 파일의 정적 합계만 확인(실제 착용·모바일 성능 검증 아님)")
     # 정면(긴 축) 방향 일관성: 같은 종류 대부분과 다른 모델 → 돌아가 있을 수 있음(fix --yaw 90)
     L.append("")
     for k, r in sorted(rows.items()):
@@ -1104,8 +1108,10 @@ def resident_profile_budget(game):
         state = "STATIC_BASELINE_OVER_BUDGET" if total > RESIDENT_TRI_BUDGET else (
             "INCOMPLETE_SOURCE_EVIDENCE" if unknown else "STATIC_BASELINE_WITHIN_BUDGET")
         report.append({"profile": profile, "knownTriangles": total, "slots": len(names),
-                       "parts": parts, "unknown": unknown, "state": state})
+                       "parts": parts, "unknown": unknown, "state": state,
+                       "knownRecommendedExceeded": total > RESIDENT_TRI_RECOMMENDED})
     return {"scope": "DEFAULT_POSE_PROFILE_BASELINE_NOT_RUNTIME", "budget": RESIDENT_TRI_BUDGET,
+            "recommendedBudget": RESIDENT_TRI_RECOMMENDED,
             "runtimeVerified": False, "profiles": report,
             "excludes": ["R15 base rig", "dynamic hair/culture/profession", "LOD", "job gear"]}
 
