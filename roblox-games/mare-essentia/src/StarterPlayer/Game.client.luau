@@ -8581,6 +8581,15 @@ function RENDERERS.status()
 			local status = if g.equipped then "장착 중" elseif g.owned then (if equippedCount >= view.gear.slots then "장착칸 가득 참" else "장착 가능") elseif view.player.fame < g.minFame then "명성 잠김" elseif view.player.coins < g.price then "자금 부족" else "구매 가능"
 			local decision = if g.equipped then "해제 가능" elseif g.owned then (if equippedCount >= view.gear.slots then "빈 장착칸 없음" else "빈 장착칸 " .. tostring(view.gear.slots - equippedCount)) else string.format("가격 %s코인 · 명성 %d/%d", H.commas(g.price), view.player.fame, g.minFame)
 			if not g.owned and view.player.coins < g.price then decision ..= "\n부족 " .. H.commas(g.price - view.player.coins) .. "코인" end
+			-- 목록에서도 실제 장비 효과를 비교할 수 있게 정본 능력치를 간결히 표시한다.
+			if not expanded and gearDefs[g.id] then
+				local effects = {}
+				for _, spec in {{ "speedMult", "속도" }, { "cannonMult", "포격" }, { "sellBonus", "판매" }, { "healMult", "회복" }} do
+					local value = gearDefs[g.id].perk[spec[1]]
+					if value and value ~= 0 then table.insert(effects, string.format("%s %+.1f%%", spec[2], value * 100)) end
+				end
+				if #effects > 0 then decision ..= "\n" .. table.concat(effects, " · ") end
+			end
 			local grow = mkRow(content, g.name .. " · " .. status, if expanded then decision .. "\n" .. g.summary else decision,
 				if expanded then { { text = "접기", color = COLORS.grey, onClick = function() H.gearSelectedId = nil; render() end }, btn } else { { text = "상세", color = COLORS.paper, onClick = function() H.gearSelectedId = g.id; render() end } }, 88)
 			if expanded and gearDefs[g.id] then
@@ -9024,6 +9033,24 @@ local function openTradeHall()
 			corner(track, 3)
 			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(ship.cargoUsed / math.max(1, ship.cargoCapacity), 0, 1), 1), if free0 <= 0 then COLORS.red else UI_BRASS_DARK)
 			corner(fill, 3)
+			local lastWidth
+			local function fitCargoSummary()
+				local width = inventory.AbsoluteSize.X
+				if width <= 0 or width == lastWidth then return end
+				lastWidth = width
+				local textWidth = math.max(1, width - 16)
+				local textService = game:GetService("TextService")
+				local titleHeight = math.max(22, textService:GetTextSize(caption.Text, caption.TextSize, caption.Font, Vector2.new(textWidth, 10000)).Y + 4)
+				local freeHeight = math.max(22, textService:GetTextSize(free.Text, free.TextSize, free.Font, Vector2.new(textWidth, 10000)).Y + 4)
+				caption.Size = UDim2.new(1, -16, 0, titleHeight)
+				free.TextWrapped = true
+				free.Position = UDim2.fromOffset(8, 8 + titleHeight)
+				free.Size = UDim2.new(1, -16, 0, freeHeight)
+				track.Position = UDim2.fromOffset(8, 12 + titleHeight + freeHeight)
+				inventory.Size = UDim2.new(1, -8, 0, 30 + titleHeight + freeHeight)
+			end
+			inventory:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCargoSummary)
+			task.defer(fitCargoSummary)
 		end
 		local sortedGoods = table.clone(goods)
 		table.sort(sortedGoods, function(a, b)
@@ -11495,7 +11522,9 @@ function RENDERERS.explore()
 			end
 		end
 	end
-	if #view.sites > 0 and availableSites == 0 then
+	if #view.sites > 0 and remain == 0 then
+		add(function() return mkLabel(content, "이 항구의 모든 탐험 지점 조사 완료", 16, INK_SOFT, true) end)
+	elseif #view.sites > 0 and availableSites == 0 then
 		local reason = if nextLevel then string.format("현재 항구의 탐험지는 모험 Lv.%d 이상이 필요해요.", nextLevel)
 			elseif nextYear then string.format("현재 항구의 연구기관은 %d년 이후에 열려요. 앞선 시대에는 강변·수도원·약방에서 조사할 수 있어요.", nextYear)
 			else "이 항구의 남은 지식에는 선행 연구·동료·퀘스트 조건이 있어요."
@@ -11611,8 +11640,9 @@ function RENDERERS.explore()
 		end)
 		add(function()
 			local site = selected
-			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" else string.format("난이도 %d/5단 · 발견 %d · %d일", math.clamp(site.minLevel or 1, 1, 5), site.left, site.days)
-			local row = mkRow(content, site.name, reason .. (if site.fieldQuest then "\n현장 의뢰: " .. site.fieldQuest else ""), {
+			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" elseif site.fieldCheckpoint then "이어하기 가능" else "탐험 가능"
+			local metrics = string.format("난이도 %d/5단 · 남은 발견 %d · %d일", math.clamp(site.minLevel or 1, 1, 5), site.left, site.days)
+			local row = mkRow(content, site.name, reason .. "\n" .. metrics .. (if site.fieldQuest then "\n현장 의뢰: " .. site.fieldQuest else ""), {
 				{ text = if site.left == 0 then "조사 완료" elseif not site.unlocked then "조건 잠김" elseif site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장", color = COLORS.gold, enabled = site.unlocked and site.left > 0, onClick = function() H.startField(site) end },
 			}, 136)
 			if H.hasIconArt("explore") then withIcon(row, "FacilityArt", "explore", nil, 66) end
@@ -19146,7 +19176,8 @@ function RENDERERS.tech()
 		local met = 0
 		for _, req in t.requirements or {} do if req.met then met += 1 end end
 		local requirementsText = if t.requirements then string.format("\n선행 조건 %d/%d", met, #t.requirements) else ""
-		local row = mkRow(list, t.name, status .. " · " .. H.commas(t.cost or 0) .. " 코인" .. requirementsText, nil, 86)
+		local decision = if t.owned then "" elseif t.blocked then "\n" .. t.blocked elseif not ready then "\n부족 " .. H.commas(math.max(0, (t.cost or 0) - coins)) .. "코인" else ""
+		local row = mkRow(list, t.name, status .. " · " .. H.commas(t.cost or 0) .. " 코인" .. requirementsText .. decision, nil, 78)
 		row.Name = "ResearchTechnology_" .. tostring(t.id)
 		row.LayoutOrder = i + 1
 		local rowText = row:FindFirstChild("RowText")
