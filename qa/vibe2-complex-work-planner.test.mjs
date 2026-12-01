@@ -2074,3 +2074,51 @@ test('deterministic complex synthesis avoids repeated reads while rechecking the
  mocked.mock.restore();
  assert.equal(fs.readFileSync(file,'utf8'),source);
 });
+
+
+// [자가수정 회귀] 첫 오류를 고친 후보가 새 오류를 만들면 이후 후보도 새 반례를 재실행한다.
+test('counterexample repair replays newly discovered regressions before accepting regeneration',()=>{
+ const original='function hit(t){if(!t.dead){t.hp-=10;}return t.hp;}';
+ const sha=sourceDigest(original);
+ const failure={sourceDigest:sha,reproduced:true,failureSignature:'known-boundary',
+  responsibleSymbols:['hit'],scenarioId:'zero-hp'};
+ const replacement=['t.hp-=20;','t.hp-=20; if(t.hp<0)t.hp=0;','t.hp-=10; if(t.hp<0)t.hp=0;'];
+ const seen=[];
+ const result=runCodegenCounterexampleRepair({sourceDigest:sha,failures:[failure],allowedPaths:['game.js'],
+  maxAttempts:3,approvedBudget:3,
+  generate:({attempt,counterexamples})=>{
+   if(attempt>0)assert(counterexamples.some(x=>x.failureSignature==='normal-hit-regression'));
+   return {edits:[{path:'game.js',find:'t.hp-=10;',replace:replacement[attempt]}]};
+  },
+  evaluate:(candidate,{attempt})=>attempt===0?{pass:false,reproduced:true,
+   failureSignature:'normal-hit-regression',responsibleSymbols:['hit'],scenarioId:'normal-hit'}:{pass:true},
+  replay:({phase,failure:row,candidate,fingerprint})=>{
+   const code=candidate?original.replace(candidate.edits[0].find,candidate.edits[0].replace):original;
+   const t={dead:false,hp:row.scenarioId==='zero-hp'?0:50};
+   const hp=vm.runInNewContext(code+'\nhit(t);',{t});
+   const reproduced=row.scenarioId==='zero-hp'?hp<0:hp!==40;
+   seen.push([phase,row.failureSignature,hp]);
+   return {sourceDigest:sha,failureSignature:row.failureSignature,patchFingerprint:fingerprint,reproduced};
+  }});
+ assert.equal(result.status,'CANDIDATE_VALIDATED');
+ assert.equal(result.candidate.edits[0].replace,replacement[2]);
+ assert.equal(result.attempts.length,3);
+ assert.equal(result.attempts[1].pass,false);
+ assert.equal(result.attempts[2].pass,true);
+ assert(seen.some(row=>row[0]==='AFTER'&&row[1]==='normal-hit-regression'&&row[2]===40));
+ assert.equal(result.runtimeVerified,false);
+ assert.equal(result.sourceWrite,false);
+});
+
+test('counterexample repair refuses newly reported evidence with a stale source or candidate fingerprint',()=>{
+ const sha=sourceDigest('original'),candidate={edits:[{path:'game.js',find:'old',replace:'new'}]};
+ for(const invalid of [{sourceDigest:'b'.repeat(64)},{patchFingerprint:'wrong'}]){
+  let generated=0;
+  const result=runCodegenCounterexampleRepair({sourceDigest:sha,allowedPaths:['game.js'],
+   generate:()=>{generated++;return candidate},
+   evaluate:()=>({pass:false,reproduced:true,failureSignature:'regression',responsibleSymbols:['hit'],...invalid})});
+  assert.equal(result.status,'BLOCKED');
+  assert.equal(result.reason,'UNREPRODUCED_OR_UNSCOPED_FAILURE');
+  assert.equal(generated,1);
+ }
+});
