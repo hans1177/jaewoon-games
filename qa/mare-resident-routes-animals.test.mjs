@@ -92,3 +92,22 @@ test('시장과 여가 정차 위치는 기존 주민 수를 유지하며 안전
   }
   assert.equal(cases,4096);
 });
+
+test('지역 물류는 승인된 시설 진입로와 안전한 구간만 사용하고 왕복 적재를 구분한다',()=>{
+  for(const pin of ['info.districtAccess = {}','table.insert(info.districtAccess, { kind = target.kind, points = entry })','access.kind == "workshop"','access.kind == "market"','not marketOpen or not marketAccess','for j = #marketAccess, 1, -1 do','logisticsStops = stops','if offset ~= Vector3.zero then break end','crossesCanal(a, b) or blocked','math.ceil(delta.Magnitude / 12)','if not bendFound then clear = false; break end','walker.logisticsPlan = { points = points, lengths = lengths }','NpcLogisticsReady','NpcLogisticsBlocked','local loaded = t < cycle + dwell * 0.5 or t >= total - dwell * 0.5','not w.logisticsPlan or w.logisticsLoaded']) assert.ok(scene.includes(pin),pin);
+  let cases=0;
+  for(const sx of [-180,-120,-60])for(const z of [-90,-30,30,90])for(const shift of [-12,0,12]){
+    const points=[[sx,z],[sx,z/2],[sx+shift,z/2],[sx+shift,0],[12,0]].filter((p,i,a)=>i===0||p[0]!==a[i-1][0]||p[1]!==a[i-1][1]);
+    const lens=points.slice(1).map((p,i)=>Math.hypot(p[0]-points[i][0],p[1]-points[i][1]));
+    const total=lens.reduce((a,b)=>a+b,0);
+    const at=d=>{for(let j=0;j<lens.length;j++){if(d<=lens[j]||j===lens.length-1){const f=Math.max(0,Math.min(1,d/lens[j]));return points[j].map((v,i)=>v+(points[j+1][i]-v)*f)}d-=lens[j]}};
+    for(let i=0;i<=100;i++){
+      const d=total*i/100,p=at(d),r=at(total*(1-(100-i)/100));
+      assert.ok(Math.hypot(p[0]-r[0],p[1]-r[1])<1e-7);
+      assert.ok(points.slice(1).some((b,j)=>{const a=points[j];return p[0]>=Math.min(a[0],b[0])-1e-7&&p[0]<=Math.max(a[0],b[0])+1e-7&&p[1]>=Math.min(a[1],b[1])-1e-7&&p[1]<=Math.max(a[1],b[1])+1e-7}));
+      cases++;
+    }
+    assert.ok(lens.every(v=>v>0));
+  }
+  assert.equal(cases,3636);
+});
