@@ -8,6 +8,7 @@ on:
       - 'tools/vibe2-v59-autonomy.mjs'
       - 'tools/vibe2-source-worker.mjs'
       - 'qa/vibe59-roblox-coding.test.mjs'
+      - 'qa/vibe59-creative-engine.test.mjs'
       - 'qa/vibe59-luau-compiler.mjs'
       - 'qa/vibe59-luau-runtime.mjs'
       - 'qa/vibe59-crafting-runtime.mjs'
@@ -20,6 +21,7 @@ on:
       - 'tools/vibe2-v59-autonomy.mjs'
       - 'tools/vibe2-source-worker.mjs'
       - 'qa/vibe59-roblox-coding.test.mjs'
+      - 'qa/vibe59-creative-engine.test.mjs'
       - 'qa/vibe59-luau-compiler.mjs'
       - 'qa/vibe59-luau-runtime.mjs'
       - 'qa/vibe59-crafting-runtime.mjs'
@@ -71,7 +73,7 @@ jobs:
           chmod +x "$runtime"
           echo "VIBE59_LUAU_RUNTIME=$runtime" >> "$GITHUB_ENV"
       - name: Validate existing Roblox static flow regression tests
-        run: node --test qa/vibe59-roblox-coding.test.mjs
+        run: node --test qa/vibe59-roblox-coding.test.mjs qa/vibe59-creative-engine.test.mjs
       - name: Verify crafting candidate and authorization rules with Node tests
         run: node --test qa/vibe59-crafting-transaction.test.mjs
       - name: Compile 117 generated Luau scripts and type-check 109 strict recipes
