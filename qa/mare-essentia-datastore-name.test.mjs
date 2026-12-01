@@ -5357,8 +5357,11 @@ test('중세 백과 분야 도판은 등록 시트만 사용하며 책장 연출
  assert.ok(source.includes('elseif tabId == "recruit" then\n\t\ttabId = "crew"\n\t\tsectionPage = "recruit"'));
  for(const [name,next,id] of [['crew','status','crewDetailId']]){
    const section=source.slice(source.indexOf('function RENDERERS.'+name+'()'),source.indexOf('function RENDERERS.'+next+'()'));
-   assert.ok(section.includes('H.'+id+' = c.id; render()'));
-   assert.ok(section.includes('H.'+id+' = nil; render()'));
+   assert.ok(section.includes('H.'+id+' = c.id; content.CanvasPosition = Vector2.zero; render()'));
+   assert.ok(section.includes('H.'+id+' = nil'));
+   assert.ok(section.includes('H.crewListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }'));
+   assert.ok(section.includes('H.menuRestoreScroll = H.crewListReturn; H.crewListReturn = nil'));
+   assert.match(section,/H\.crewDetailId = nil\s+H\.menuRestoreScroll = H\.crewListReturn; H\.crewListReturn = nil\s+content\.CanvasPosition = Vector2\.zero; render\(\)/);
    assert.ok(section.includes('affinity = c.affinity'));
    assert.ok(section.includes('page == "recruit" and not c.joined'));
    assert.ok(section.includes('page == "roster" and c.joined'));
