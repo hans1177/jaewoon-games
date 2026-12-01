@@ -1494,10 +1494,11 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	textBox.Parent = row
 	local layout = Instance.new("UIListLayout")
 	layout.Parent = textBox
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Padding = UDim.new(0, 3)
-	mkLabel(textBox, title, 22, INK, true)
+	mkLabel(textBox, title, 22, INK, true, -2)
 	if subtitle and subtitle ~= "" then
-		local detail = mkLabel(textBox, subtitle, 18, INK_SOFT, false)
+		local detail = mkLabel(textBox, subtitle, 18, INK_SOFT, false, -1)
 		-- 중첩된 항해/연구 상세에도 같은 상태 강조를 적용한다.
 		detail.RichText = true
 		detail.Text = H.rich(subtitle)
@@ -2535,6 +2536,12 @@ function H.layoutBook()
       button.Size = UDim2.fromOffset(tabWidth, tabH)
       local icon = button:FindFirstChild("TabIcon")
       local caption = button:FindFirstChild("PrintedCaption")
+      local rule = button:FindFirstChild("ActiveTabRule")
+      if rule then
+        -- 가로 탭은 아래, 세로 레일은 왼쪽에 현재 선택을 표시한다.
+        rule.Position = if rail then UDim2.fromOffset(2, 5) else UDim2.new(0, 8, 1, -4)
+        rule.Size = if rail then UDim2.new(0, 3, 1, -10) else UDim2.new(1, -16, 0, 3)
+      end
       if icon then
         icon.Size = UDim2.fromOffset(H.mobileUI.MenuIcon, H.mobileUI.MenuIcon)
         icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)
@@ -9809,7 +9816,9 @@ function RENDERERS.route()
 	list.Name = "RouteDestinationList"
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
-	list.ScrollBarThickness = 4
+	list.ScrollBarThickness = 6
+	list.ScrollingDirection = Enum.ScrollingDirection.Y
+	list.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	list.CanvasSize = UDim2.fromOffset(0, 0)
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.Parent = root
@@ -9821,7 +9830,9 @@ function RENDERERS.route()
 	detail.Name = "RouteDecision"
 	detail.BackgroundTransparency = 1
 	detail.BorderSizePixel = 0
-	detail.ScrollBarThickness = 4
+	detail.ScrollBarThickness = 6
+	detail.ScrollingDirection = Enum.ScrollingDirection.Y
+	detail.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	detail.CanvasSize = UDim2.fromOffset(0, 0)
 	detail.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	detail.Parent = root
@@ -10109,9 +10120,18 @@ function RENDERERS.route()
 		empty.LayoutOrder = 0
 	end
 	layoutWorkspace()
-	task.defer(function()
-		if list.Parent and list.Visible then list.CanvasPosition = Vector2.new(0, H.routeListScroll or 0) end
-	end)
+	local savedListScroll = H.routeListScroll or 0
+	local initialLimit = math.max(0, list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y)
+	list.CanvasPosition = Vector2.new(0, math.clamp(savedListScroll, 0, initialLimit))
+	local initialPosition = list.CanvasPosition
+	if list.Visible and savedListScroll > 0 then
+		task.defer(function()
+			game:GetService("RunService").Heartbeat:Wait()
+			if not list.Parent or not list.Visible or list.CanvasPosition ~= initialPosition then return end
+			local limit = math.max(0, list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y)
+			list.CanvasPosition = Vector2.new(0, math.clamp(savedListScroll, 0, limit))
+		end)
+	end
 end
 
 local openYardHall
@@ -10898,13 +10918,15 @@ function openYardHall()
 	scroll.BorderSizePixel = 0
 	scroll.ScrollBarThickness = 6
 	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	scroll.CanvasSize = UDim2.new()
 	scroll.Parent = root
 	local sl = Instance.new("UIListLayout")
 	sl.Padding = UDim.new(0, 8)
 	sl.SortOrder = Enum.SortOrder.LayoutOrder
 	sl.Parent = scroll
-	local lastScroll = 0
+	local buildSerial = 0
 	local zoomOpen = false
 	local page = H.yardMenuPage or "maintenance"
 
@@ -10915,7 +10937,9 @@ function openYardHall()
 		end
 		-- 직접 갱신도 현재 크기를 기록하여 같은 크기의 지연 재구성을 차단한다.
 		lastSize = root.AbsoluteSize
-		lastScroll = scroll.CanvasPosition.Y
+		local lastScroll = scroll.CanvasPosition.Y
+		buildSerial += 1
+		local serial = buildSerial
 		H.recycleItemPreviews(root)
 		for _, c in root:GetChildren() do
 			if c ~= scroll then
@@ -11127,7 +11151,18 @@ function openYardHall()
 		if not ok then
 			warn("[Game] 조선소 화면 오류", err)
 		end
-		scroll.CanvasPosition = Vector2.new(0, lastScroll)
+		-- 실제 콘텐츠 범위 내에서 복원하고 새 갱신·사용자 스크롤을 덮지 않는다.
+		local initialLimit = math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)
+		scroll.CanvasPosition = Vector2.new(0, math.clamp(lastScroll, 0, initialLimit))
+		local initialPosition = scroll.CanvasPosition
+		if lastScroll > 0 then
+			task.defer(function()
+				game:GetService("RunService").Heartbeat:Wait()
+				if not root.Parent or buildSerial ~= serial or scroll.CanvasPosition ~= initialPosition then return end
+				local limit = math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)
+				scroll.CanvasPosition = Vector2.new(0, math.clamp(lastScroll, 0, limit))
+			end)
+		end
 		if zoomOpen then
 			local shade = mkBox(root, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Color3.fromRGB(35, 26, 19))
 			shade.ZIndex = 50
