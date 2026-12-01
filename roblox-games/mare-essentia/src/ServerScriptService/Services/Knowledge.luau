@@ -19,7 +19,7 @@ return function(D, S)
 
 	local function cardName(id)
 		local c = D.Cards.ById[id]
-		return c and c.name or id
+		return tostring(c and c.name or id)
 	end
 
 	local function findScholar(id)
