@@ -3580,6 +3580,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end)
 		local leaderPortrait, foePortrait
+		local leaderFrameId = AssetIds["Menu/ui_frame_leader"]
 		if opts.cardOnly then
 			local foeBtn, foeIcon = mkSide(t("상대 지도자", "Opponent Leader"), 0.83, Color3.fromRGB(89, 67, 46), "Menu/cc0_helmet", function()
 				if not finished and showLeaderCard then showLeaderCard("foe") end
@@ -3602,6 +3603,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if portraitId then
 					icon.Image = "rbxassetid://" .. tostring(portraitId)
 					icon.ScaleType = Enum.ScaleType.Fit
+				end
+				if leaderFrameId then
+					local border = Instance.new("ImageLabel")
+					border.Name = "LeaderCardFrame"
+					border.BackgroundTransparency = 1
+					border.Size = UDim2.fromScale(1, 1)
+					border.ScaleType = Enum.ScaleType.Fit
+					border.Image = "rbxassetid://" .. tostring(leaderFrameId)
+					border.ZIndex = icon.ZIndex + 1
+					border.Parent = control
 				end
 				if side == "me" then leaderPortrait = icon else foePortrait = icon end
 			end
@@ -4375,18 +4386,40 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			focusImage.Size = UDim2.fromScale(0.92, 0.92)
 			local regionId = if leaderProfile then m.faction[card.leaderSide] elseif type(card.id) == "string" then BC.cardRegionPrefix(card.id) else nil
 			local regionDeck = if regionId then CARD_DECK[regionId] else nil
-			local focusFrameArtId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
+			local regionFrameId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
+			local focusFrameArtId = (leaderProfile and leaderFrameId) or regionFrameId
 			focusBorder.Image = if focusFrameArtId then "rbxassetid://" .. tostring(focusFrameArtId) else ""
 			focusBorder.Visible = focusFrameArtId ~= nil
 			focusEdge.Color = if regionDeck then regionDeck.color else brass
 			if leaderProfile then
 				focusName.Text = t("지도자 · ", "Leader · ") .. leaderProfile.name
 				local leaderLine = detailLines[card.leaderId] or BC.CardLines[card.leaderId]
-				focusRule.RichText = false
-				focusRule.Text = (BC.cardAbilitySymbol(leaderProfile) or "◆") .. " " .. t("지도자 능력: ", "Leader Ability: ") .. (if english then leaderProfile.textEn or leaderProfile.text else leaderProfile.text)
-					.. t(" · 보급 +", " · Provision +") .. tostring(leaderProfile.provision or 0)
-					.. (if m.leaderUsed[card.leaderSide] then t("\n이번 대결에서 사용함", "\nAlready used in this match") else "")
-					.. (if leaderLine then "\n\n「" .. leaderLine[if english then 2 else 1] .. "」" else "")
+				local faction = BC.Factions[leaderProfile.faction]
+				local region = if faction then (if english then faction.nameEn or faction.name else faction.name) else ""
+				local symbol = BC.cardAbilitySymbol(leaderProfile) or "◆"
+				local effect = if english then leaderProfile.textEn or leaderProfile.text else leaderProfile.text
+				local used = m.leaderUsed[card.leaderSide]
+				local status = if used then t("이번 대결에서 사용함", "Used in this match")
+					elseif card.leaderSide ~= "me" then t("상대 지도자 · 미사용", "Opponent leader · unused")
+					elseif focusUse.Visible then t("사용 가능", "Available")
+					else t("현재 사용할 수 없음", "Currently unavailable")
+				local condition = t("자기 차례에 대결당 한 번 사용할 수 있어.", "Use once per match on your turn.")
+				local provision = t("덱을 구성할 때 보급 한도 +", "Deck-building provision limit +")
+					.. tostring(leaderProfile.provision or 0)
+				focusRule.RichText = opts.cardOnly == true
+				if opts.cardOnly then
+					focusRule.Text = escapeDetail(region)
+						.. '\n\n<font color="#d6bdeb"><b>' .. escapeDetail(symbol .. " " .. t("지도자 능력", "Leader ability"))
+						.. "</b></font>\n" .. escapeDetail(effect)
+						.. '\n\n<font color="#a7d3ce"><b>' .. t("발동 조건", "Activation")
+						.. "</b></font>\n" .. escapeDetail(condition) .. "\n" .. escapeDetail(status)
+						.. '\n\n<font color="#e6c987"><b>' .. t("보급", "Provision")
+						.. "</b></font>\n" .. escapeDetail(provision)
+						.. (if leaderLine then "\n\n「" .. escapeDetail(leaderLine[if english then 2 else 1]) .. "」" else "")
+				else
+					focusRule.Text = symbol .. " " .. effect .. "\n" .. provision .. "\n" .. status
+						.. (if leaderLine then "\n「" .. leaderLine[if english then 2 else 1] .. "」" else "")
+				end
 			else
 				focusName.Text = if regionDeck then (if english then regionDeck.en else regionDeck.ko) .. " · " .. cardName(card) else cardName(card)
 				local row = cardPlacement(card)

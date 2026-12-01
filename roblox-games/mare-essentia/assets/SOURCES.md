@@ -2494,3 +2494,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 
 - `Menu/ui_icon_card_battle_1` · `PROJECT_ORIGINAL_ART` · SHA-256 `bc202aa08a57367960cd7f0a7e2cc93837f10bad7b313f6e6b696b0a8af6c102`.
 - `Menu/ui_icon_card_battle_2` · `PROJECT_ORIGINAL_ART` · SHA-256 `72ee737ab81a98784a5e6d9b88b22842b52122fbbc7d1cda5b862c2168237b42`.
+
+- `Menu/ui_frame_leader` · 자체 제작 투명 지도자 카드틀 · `PROJECT_ORIGINAL_ART` · SHA-256 `fd907d7878956afc3ddeb2c8aed934dbb8f6a97d7966ef9c655710824922ee12`.
