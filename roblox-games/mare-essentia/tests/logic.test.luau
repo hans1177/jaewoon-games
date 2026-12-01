@@ -3552,6 +3552,29 @@ do
 	st2.coins = 99999
 	act(st2, "Repay", { amount = 999999 })
 	check("repay clears", st2.bank.loan == 0 and st2.coins == 99999 - debt)
+	-- 은행 정산 시계 복구, 유효 금액, 투자 전 이자 정산.
+	do
+		local b = at("london")
+		local F = D.Facilities
+		b.bank.deposit, b.bank.loan = 1000, 1000
+		b.bank.lastDay = b.day + 100
+		S.Facility.accrue(b)
+		check("은행 미래 정산 날짜 복구", b.bank.lastDay == b.day and b.bank.deposit == 1000 and b.bank.loan == 1000)
+		local balance = b.coins
+		check("은행 무한 금액 거절", not act(b, "Deposit", { amount = math.huge }) and b.coins == balance and b.bank.deposit == 1000)
+		b.harbor.london = 0
+		local oldRate = F.bankAt(S.Harbor.level(b)).depositRate
+		local oldLoan = F.bankAt(S.Harbor.level(b)).loanRate
+		b.day += F.BANK.PERIOD_DAYS
+		check("은행 투자 전 기존 금리 적용", act(b, "Invest", { amount = 1000 })
+			and b.bank.deposit == math.floor(1000 * (1 + oldRate))
+			and b.bank.loan == math.ceil(1000 * (1 + oldLoan))
+			and b.bank.lastDay == b.day)
+		local dep, loan = b.bank.deposit, b.bank.loan
+		S.Facility.accrue(b)
+		check("은행 동일 기간 중복 이자 방지", b.bank.deposit == dep and b.bank.loan == loan)
+	end
+
 	-- 길드 계약
 	local g = at("london")
 	local offers = S.Facility.offers(g)
