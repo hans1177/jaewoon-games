@@ -13855,6 +13855,25 @@ do
 			if (ship.cargoUsed or 0) == 0 then return { text = "교역소에서 이 항구 특산품 사기", why = "싸게 사서 다른 항구에 비싸게 파는 게 돈 버는 첫걸음", tab = "trade" } end
 			return { text = "항만청에서 다른 항구로 출항하기", why = "산 물건은 다른 항구에서 비싸게 팔려", tab = "route" }
 		end
+		-- [통합 길잡이] 완료 보상과 실제 정비 조건을 먼저 확인한다.
+		for _, q in active do
+			if (q.progress or 0) >= (q.amount or math.huge) then
+				return { text = "의뢰 보상 받기 · " .. q.name, tab = "quest", quest = q, progress = "완료 조건 충족" }
+			end
+		end
+		local yard = view.shipyard or {}
+		local hullRatio = (ship.hull or 0) / math.max(1, ship.maxHull or 1)
+		local crewRatio = (ship.crew or 0) / math.max(1, ship.maxCrew or 1)
+		local coins = p.coins or 0
+		if hullRatio < 0.5 and (yard.missing or 0) > 0 and (yard.repairCost or math.huge) <= coins then
+			return { text = "선체 수리 먼저 하기", tab = "yard", page = "maintenance", progress = string.format("선체 %d/%d", ship.hull, ship.maxHull), why = "전투·출항 전 정비 권장" }
+		end
+		if crewRatio < 0.5 and (yard.hireCost or math.huge) <= coins then
+			return { text = "승조원 보충하기", tab = "yard", page = "maintenance", progress = string.format("승조원 %d/%d", ship.crew, ship.maxCrew) }
+		end
+		if (ship.supplies or 0) <= 8 and (ship.supplies or 0) < (ship.maxSupplies or 0) and (yard.supplyCost or math.huge) <= coins then
+			return { text = "보급품 확보하기", tab = "yard", page = "maintenance", progress = tostring(ship.supplies) .. "개 남음" }
+		end
 		local pick = nil
 		for _, q in active do
 			if q.starterGiver and (not pick or core[q.id]) then pick = q end
@@ -13924,6 +13943,95 @@ do
 				knowledgeStep = { text = "선행 지식 조건 해결하기", tab = "scholar", block = guide.blocked[1] and guide.blocked[1].reason or "학문 해금 조건 확인" }
 			elseif blockedSite then
 				knowledgeStep = { text = blockedSite.name .. " 탐험 조건 확인", tab = "explore", siteId = blockedSite.id, block = blockedSite.locked }
+			end
+		end
+		-- [공통 추천] 주 의뢰가 없을 때만 자유 목표를 선택한다. 기존 서버 견적·해금·직책 미리보기를 재사용한다.
+		local freeStep
+		if not pick then
+			local bestGood, bestProfit, bestQty, currentProfit = nil, 0, 0, 0
+			for _, good in view.goods or {} do
+				local qty = math.min(good.owned or 0, good.absorb or math.huge, view.orderCap or 20, 20)
+				if qty > 0 then
+					local profit = H.tradeProfit(good, qty)
+					if profit then
+						currentProfit += math.max(0, profit)
+						if profit > bestProfit then bestGood, bestProfit, bestQty = good, profit, qty end
+					end
+				end
+			end
+			local bestRoute, nearRoute
+			for _, route in view.routes or {} do
+				if not route.locked and (route.supplies or math.huge) <= (ship.supplies or 0)
+					and (route.coal or 0) <= (ship.coal or 0) and hullRatio >= 0.5 and crewRatio >= 0.5 then
+					if not nearRoute or route.days < nearRoute.days or (route.days == nearRoute.days and route.distanceKm < nearRoute.distanceKm) then nearRoute = route end
+					if (route.cargoProfit or 0) > 0 and (not bestRoute or route.cargoProfit > bestRoute.cargoProfit) then bestRoute = route end
+				end
+			end
+			if bestGood then
+				freeStep = { text = bestGood.name .. " 판매 검토", tab = "trade", goodId = bestGood.id, progress = string.format("%d개 · 현재 세후 예상 이익 +%d코인", bestQty, bestProfit) }
+			elseif bestRoute and bestRoute.cargoProfit > currentProfit then
+				freeStep = { text = bestRoute.name .. " 판매 항로 비교", tab = "route", portId = bestRoute.id, why = string.format("화물 예상 이익 +%d · 항해 비용·시세 변동 별도", bestRoute.cargoProfit) }
+			elseif hullRatio >= 0.5 and crewRatio >= 0.5 then
+				local mode = if knowledgeStep and knowledgeStep.tab == "explore" then "explore" elseif (ship.cargoUsed or 0) > 0 then "trade" else "battle"
+				local comp = view.companions
+				local recommendation = comp and comp.recommendations and comp.recommendations[mode]
+				local different = false
+				if recommendation then
+					for _, seat in comp.stations or {} do
+						if recommendation.seats and recommendation.seats[seat.id] ~= seat.seatId then different = true; break end
+					end
+				end
+				if different and #(recommendation.changes or {}) > 0 then
+					freeStep = { text = "동료 추천 직책 비교", tab = "crew", page = "station", why = "기존 배치와 실제 능력 변화 확인" }
+				else
+					local lo = view.loadout
+					local equippedSet = {}
+					for _, id in (lo and lo.equipped) or {} do equippedSet[id] = true end
+					if lo and #lo.equipped < lo.slots then
+						for _, skill in lo.skills or {} do
+							if not skill.locked and not equippedSet[skill.id] then
+								freeStep = { text = "전투 자동스킬 편성", tab = "battle", page = "skills", why = skill.name .. " 사용 가능" }
+								break
+							end
+						end
+					end
+					if not freeStep and view.cardbook and #(view.cardbook.deck or {}) == 0 and #(view.cardbook.ids or {}) > 0 then
+						freeStep = { text = "카드 덱 구성하기", tab = "gwent", deck = true, why = "보유 카드로 추천 덱 확인" }
+					end
+					if not freeStep then
+						local bestTech
+						for _, tech in view.tech or {} do
+							if not tech.owned and not tech.blocked and (tech.cost or math.huge) <= coins
+								and (not bestTech or tech.cost < bestTech.cost) then bestTech = tech end
+						end
+						if bestTech then freeStep = { text = bestTech.name .. " 연구 검토", tab = "tech", techId = bestTech.id, why = tostring(bestTech.cost) .. "코인 · " .. tostring(bestTech.summary or "") } end
+					end
+					if not freeStep and yard.available then
+						local bestShip
+						for _, candidate in yard.ships or {} do
+							if not candidate.owned and not candidate.locked and candidate.canCarry and (candidate.netCost or math.huge) > 0
+								and candidate.netCost <= coins and (candidate.hull or 0) >= (ship.maxHull or 0)
+								and (candidate.cannons or 0) >= (ship.cannons or 0) and (candidate.speed or 0) >= (ship.speed or 0)
+								and (candidate.capacityAfter or 0) > (ship.cargoCapacity or 0)
+								and (not bestShip or candidate.netCost < bestShip.netCost) then bestShip = candidate end
+						end
+						if bestShip then freeStep = { text = bestShip.name .. " 선박 비교", tab = "yard", page = "compare", why = string.format("교체 %d코인 · 화물칸 %d", bestShip.netCost, bestShip.capacityAfter) } end
+					end
+					if not freeStep then
+						for _, gear in (view.gear and view.gear.list) or {} do
+							if gear.owned and not gear.equipped then
+								freeStep = { text = "보유 장비 비교", tab = "status", page = "gear", why = gear.name .. " · 장착 효과 확인" }
+								break
+							end
+						end
+					end
+					if not freeStep and view.war and view.war.next then
+						freeStep = { text = "진행 중 함대전 준비", tab = "war", warId = view.war.id, why = "선체·승조원·자동스킬 확인 · 승률 보장 없음" }
+					end
+					if not freeStep and nearRoute then
+						freeStep = { text = nearRoute.name .. " 가까운 항로 확인", tab = "route", portId = nearRoute.id, why = string.format("%d일 · 보급 %d · 현재 출항 조건 충족", nearRoute.days, nearRoute.supplies) }
+					end
+				end
 			end
 		end
 		local step
@@ -13999,9 +14107,13 @@ do
 				end
 			end
 		else
-			step = knowledgeStep
+			step = if knowledgeStep and not knowledgeStep.block then knowledgeStep else freeStep or knowledgeStep
 		end
 		if step then
+			if (step.tab == "battle" or step.tab == "war") and (hullRatio < 0.5 or crewRatio < 0.5) then
+				step.block = "선체·승조원 부족 · 정비 조건 확인"
+				step.text, step.tab, step.page = "전투 전에 정비 확인", "yard", "maintenance"
+			end
 			if step.tab == "route" and step.portId then
 				local route
 				for _, candidate in view.routes or {} do if candidate.id == step.portId then route = candidate; break end end
@@ -22961,8 +23073,14 @@ function H.goAdvice(tab, step)
 			end
 		end
 	end
+	if step and tab == "gwent" and step.deck and H.openDeck then
+		openTab("gwent")
+		H.openDeck(true)
+		return
+	end
 	if step then
-		if tab == "route" and step.portId then H.routeDetailId = step.portId
+		if tab == "tech" and step.techId then H.techSelectedId = step.techId; H.techFilter = "all"
+		elseif tab == "route" and step.portId then H.routeDetailId = step.portId
 		elseif tab == "map" and step.portId then H.selectedMapPort = step.portId
 		elseif tab == "trade" and step.goodId then H.guideTradeGood = step.goodId; H.hallFilter = "all"
 		elseif tab == "explore" and step.siteId then H.exploreSiteId = step.siteId; H.exploreFilter = "all"
@@ -23025,7 +23143,7 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	-- [시설 방문 표시] 출입 건물명은 실행 중 화면에만 사용한다. 저장 구조 변경 없음.
 	H.visitFacility = origin
 	-- 입문 목표는 기존 메뉴의 실제 조작 구역을 연다.
-	if tabId == "yard" and sectionPage == "refit" then H.yardMenuPage = "refit"
+	if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance" or sectionPage == "compare") then H.yardMenuPage = sectionPage
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
 	elseif tabId == "battle" and sectionPage == "skills" then H.battleMenuPage = "skills"
 	elseif tabId == "harbor" and table.find({ "overview", "trade", "finance", "build", "depart", "tavern" }, sectionPage) then
