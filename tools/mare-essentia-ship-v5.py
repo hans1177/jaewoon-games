@@ -260,7 +260,10 @@ class Builder:
    if self.form in ('reed','outrigger','low') or stage==1:
     for side in (-1,1):
      for lev in (2,3):
-      self.path([[self.hull_cross(q,lev)[0],self.hull_cross(q,lev)[1],side*(self.hull_cross(q,lev)[2]+B*.015)] for q in Q],B*(.019+(.004*stage+(.005 if stage==3 else 0))*self.shape_strength),'rope' if self.form=='reed' else 'darkwood',8)
+      # 고바야의 얕은 선체는 기존 외곽과 목재 결구를 유지하며 보강재 돌출을 낮춘다.
+      offset=.005 if self.id=='kobaya' else .015
+      gain=(.002*stage+(.002 if stage==3 else 0)) if self.id=='kobaya' else (.004*stage+(.005 if stage==3 else 0))
+      self.path([[self.hull_cross(q,lev)[0],self.hull_cross(q,lev)[1],side*(self.hull_cross(q,lev)[2]+B*offset)] for q in Q],B*(.019+gain*self.shape_strength),'rope' if self.form=='reed' else 'darkwood',8)
    else:
     # 곡면 외판: 구리색 선저와 철판 중단부를 구분. 포문은 덮지 않는다.
     self.role='armor'
@@ -617,18 +620,19 @@ class Builder:
     shaft,blade_l,blade_t,blade_w=(.017,.045,.025,.14)
     if self.refit:
      if self.form in ('reed','outrigger'):shaft,blade_l,blade_t,blade_w=.016,.050,.021,.135
-     elif self.id in ('geobukseon','panokseon','sekibune'):shaft,blade_l,blade_t,blade_w=.017,.045,.025,.14
+     elif self.id in ('geobukseon','panokseon','sekibune','kobaya'):shaft,blade_l,blade_t,blade_w=.017,.045,.025,.14
      elif self.form in ('war','flat','turtle'):shaft,blade_l,blade_t,blade_w=.018,.0475,.0245,.145
      else:shaft,blade_l,blade_t,blade_w=.0165,.0425,.0225,.13
     self.beam([x,y,z],[x-self.L*.018,y-self.B*.29,z+s*self.B*.49],self.B*shaft,'wood')
     endz=z+s*self.B*.49
-    if self.refit and self.id in ('geobukseon','panokseon','sekibune'):
+    if self.refit and self.id in ('geobukseon','panokseon','sekibune','kobaya'):
      # 승인 노의 길이·폭·두께 범위 안에서 날 끝을 좁히고 가장자리를 낮춘다.
      center=np.array([x-self.L*.018,y-self.B*.29,endz+self.B*.025*s])
      half=np.array([self.L*blade_l,self.B*blade_t,self.B*blade_w])*.5
      v=[]
      profile=((-1.,.60,.70),(-.32,1.,1.),(.48,.91,.80),(1.,.55,.40)) if self.id=='geobukseon' else ((-1.,.72,.76),(-.40,1.,1.),(.48,.96,.83),(1.,.73,.60))
      if self.id=='sekibune':profile=((-1.,.68,.76),(-.40,1.,1.),(.48,.90,.80),(1.,.62,.58))
+     if self.id=='kobaya':profile=((-1.,.74,.72),(-.40,1.,1.),(.48,.92,.84),(1.,.65,.54))
      for z0,w0,h0 in profile:
       for u,h in ((-1,-1),(1,-1),(1,1),(-1,1)):
        v.append(center+half*np.array([u*w0,h*h0,s*z0]))
@@ -712,7 +716,7 @@ class Builder:
   NX,NY=(14,8) if self.mobile else (22,12);v=[];f=[]; L,B=self.L,self.B
   shrink=.18
   refined=bool(self.refit and self.id=='galleon')
-  east_oar=bool(self.refit and self.id in ('panokseon','sekibune'))
+  east_oar=bool(self.refit and self.id in ('panokseon','sekibune','kobaya'))
   for j in range(NY+1):
    vj=j/NY; yy=y_bottom+(y_top-y_bottom)*vj
    halfspan=span*.5*(1-shrink*(1-vj))
@@ -967,8 +971,22 @@ class Builder:
    # 일본 고바야 전용 낮은 방패판과 선수 중앙 감시기.
    for side in (-1,1):
     for q in np.linspace(-.37,.35,9):
-     self.box(q*L,D+B*.09,side*B*.35,L*.026,B*.22,B*.038,'wood')
-   self.beam([L*.32,D+B*.02,0],[L*.32,D+B*.45,0],B*.031,'darkwood')
+     if self.refit:
+      # 낮은 방패판 18개의 기존 크기와 배치를 보존하고 목재 수직 모서리를 면취한다.
+      center=np.array([q*L,D+B*.09,side*B*.35])
+      half=np.array([L*.013,B*.11,B*.019])
+      ring=((- .86,-1.),(.86,-1.),(1.,-.86),(1.,.86),(.86,1.),(-.86,1.),(-1.,.86),(-1.,-.86))
+      v=[center+half*np.array([u,y,w]) for y in (-1.,1.) for u,w in ring]
+      f=[]
+      for i in range(1,7):f.extend(((0,i,i+1),(8,i+9,i+8)))
+      for i in range(8):
+       j=(i+1)%8;f.extend(((i,i+8,j+8),(i,j+8,j)))
+      self.add(v,f,'wood')
+     else:self.box(q*L,D+B*.09,side*B*.35,L*.026,B*.22,B*.038,'wood')
+   if self.refit:
+    # 기존 선수 감시기둥은 높이/최대 반경을 유지하고 끝만 가늘게 정리한다.
+    self.beam([L*.32,D+B*.02,0],[L*.32,D+B*.45,0],B*.031,'darkwood',8,r2=B*.025)
+   else:self.beam([L*.32,D+B*.02,0],[L*.32,D+B*.45,0],B*.031,'darkwood')
   elif self.id=='sekibune':
    # 세키부네는 선수 높은 방패판, 고바야보다 두껍고 높은 상갑판 울타리.
    for side in (-1,1):
@@ -1217,6 +1235,7 @@ class Builder:
      elif mat in ('seam','rig','rope','darkwood'):rgb+=(np.asarray(PALETTE['wood'][:3],dtype=float)-rgb)*(.10+.10*(1.-self.surface_strength))
      elif mat=='black' and role in ('armor','cannons'):rgb+=(np.asarray(PALETTE['iron'][:3],dtype=float)-rgb)*.28
      if self.id=='sekibune' and mat in ('ivory','sail','sail2','sailbright','window'):rgb*=.97
+     if self.id=='kobaya' and mat in ('ivory','sail','sail2','sailbright','window','pale','decklight'):rgb*=.94
      if self.repair_round:
       if 'DARK_AREA_INCREASED' in self.repair_causes:rgb+=np.maximum(0.,112.-rgb)*(.09*self.repair_round)
       if 'BRIGHT_AREA_INCREASED' in self.repair_causes:rgb-=np.maximum(0.,rgb-175.)*(.12*self.repair_round)
