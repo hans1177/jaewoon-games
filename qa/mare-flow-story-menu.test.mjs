@@ -2150,3 +2150,21 @@ test('함대전은 실제 완료 차수와 단계 목표 및 자동 지급 보�
   assert.ok(done/total<1);
  }
 });
+
+test('해전 결과창은 서버 확정 정산 전후 수치만 표시한다',()=>{
+ const battle=fs.readFileSync(`${root}/src/ServerScriptService/Services/Battle.luau`,'utf8');
+ const naval=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/NavalBattle.luau`,'utf8');
+ const resolve=battle.split('local function resolve(state, ctx, flee)')[1].split('function handlers.Hunt')[0];
+ const finish=naval.split('local function finish(replay)')[1].split('-- [해전 원형 버튼]')[0];
+ for(const token of ['hullBefore = state.ship.hull','crewBefore = state.ship.crew','coinsDelta = state.coins - report.coinsBefore','fameDelta = state.fame - report.fameBefore','outcome = "fled"','outcome = pb.winner']) assert.ok(resolve.includes(token),token);
+ for(const token of ['local receipts, report = opts.onSettle()','type(settlement) == "table" and not opts.cardOnly','NavalSettlementMetrics','AutomaticCanvasSize = Enum.AutomaticSize.Y','math.clamp(metric.after / math.max(1, metric.before), 0, 1)','NavalSettlementContinue','confirm.Activated:Connect','0, 48)','opts.onDone(math.floor(flair), replay == true)']) assert.ok(finish.includes(token),token);
+ assert.ok(game.includes('return final.companionSupport, final.settlement'));
+ assert.ok(game.includes('resolved and final and final.pending == false'));
+ assert.ok(finish.indexOf('opts.onSettle()')<finish.indexOf('NavalSettlementContinue'));
+ assert.ok(finish.indexOf('NavalSettlementContinue')<finish.indexOf('opts.onDone(math.floor(flair)'));
+ for(let before=0;before<=100;before+=5) for(let after=0;after<=120;after+=5){
+  const ratio=Math.min(1,Math.max(0,after/Math.max(1,before)));
+  assert.ok(Number.isFinite(ratio)&&ratio>=0&&ratio<=1);
+  assert.equal((after-before)+before,after);
+ }
+});

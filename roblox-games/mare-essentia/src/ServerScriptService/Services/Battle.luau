@@ -300,6 +300,8 @@ return function(D, S)
 		if not pb then
 			return false, "진행 중인 해전이 없어요"
 		end
+		-- [정산 표시] 지급 권한은 그대로 두고 정산 전후 실제 상태만 기록한다.
+		local report = { hullBefore = state.ship.hull, crewBefore = state.ship.crew, coinsBefore = state.coins, fameBefore = state.fame }
 		state.pendingBattle = nil
 		local msgs = {}
 		if flee then
@@ -311,6 +313,7 @@ return function(D, S)
 				state.war = nil
 				state.ship.hull = math.max(1, math.floor(state.ship.hull * 0.9))
 				table.insert(msgs, "도망 성공! 추격을 따돌렸다 (선체 약간 손상)")
+				state.lastBattle.settlement = { hullBefore = report.hullBefore, hullAfter = state.ship.hull, crewBefore = report.crewBefore, crewAfter = state.ship.crew, coinsDelta = state.coins - report.coinsBefore, fameDelta = state.fame - report.fameBefore, outcome = "fled" }
 				return true, table.concat(msgs, "\n")
 			end
 			table.insert(msgs, "도망 실패! 해적에게 따라잡혔다")
@@ -359,6 +362,7 @@ return function(D, S)
 				end
 			end
 		end
+		state.lastBattle.settlement = { hullBefore = report.hullBefore, hullAfter = state.ship.hull, crewBefore = report.crewBefore, crewAfter = state.ship.crew, coinsDelta = state.coins - report.coinsBefore, fameDelta = state.fame - report.fameBefore, outcome = pb.winner, reason = pb.reason }
 		return true, table.concat(msgs, "\n")
 	end
 

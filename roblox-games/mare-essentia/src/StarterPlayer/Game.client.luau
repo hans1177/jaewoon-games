@@ -4818,12 +4818,14 @@ local function call(action, payload)
 				return view ~= nil and view.lastBattle ~= nil and view.lastBattle.fled == true
 			end,
 			onSettle = function()
-				if not lb.pending or resolved then return nil end
-				local result = call("ResolveBattle", { flee = false })
-				if result and result.ok then
-					resolved = true
-					local final = view and view.lastBattle
-					if final and final.pending == false then return final.companionSupport end
+				if not lb.pending then return nil end
+				if not resolved then
+					local result = call("ResolveBattle", { flee = false })
+					if result and result.ok then resolved = true end
+				end
+				local final = view and view.lastBattle
+				if resolved and final and final.pending == false then
+					return final.companionSupport, final.settlement
 				end
 				return nil
 			end,
