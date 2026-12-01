@@ -11,7 +11,8 @@
   - 256색 금지(팔레트·감색) — asset_color_check.color_problem
   - 대륙 카드(eu_/ea_/me_/nw_/af_/sa_ 숫자)는 세로 7:10, 1049×1499 이상, RGB/RGBA 원본 바이트 유지. 기존 승인·시각검수와 다른 원본은 검수 대기.
   - 저장소에 같은 바이트가 이미 있으면 중복으로 건너뜀
-통과하면 assets/inbox/<종류>/ + .license.json(PROJECT_ORIGINAL_ART, 오너 드롭박스) → 기존 register_asset.py 로 정식 폴더 이동.
+통과하면 assets/inbox/<종류>/ + .license.json → 기존 register_asset.py 로 정식 폴더 이동.
+  People 주민 복장·헤어·장신구는 원본과 같은 이름의 출처 JSON을 짝으로 읽고 기존 등록기 검수를 그대로 적용한다.
 처리 기록은 roblox-games/mare-essentia/assets/dropbox-imported.json (드롭박스 content_hash 기준, 같은 파일 재처리 안 함).
 비밀값은 환경변수(DROPBOX_APP_KEY / DROPBOX_APP_SECRET / DROPBOX_REFRESH_TOKEN)로만 받고 출력하지 않는다.
 사용: dropbox_inbox.py [--dry-run] [--local <폴더>]   (--local: 드롭박스 대신 로컬 폴더로 시험)
@@ -29,6 +30,8 @@ NAME = re.compile(r"^[a-z0-9][a-z0-9_\-]{1,60}\.(png|jpg|jpeg|glb)$")
 CONTINENT = re.compile(r"^(eu|ea|me|nw|af|sa)_(0[1-9]|[1-4][0-9])\.png$")
 MAX_MODEL = 20 * 1024 * 1024
 MAX_IMAGE = 25 * 1024 * 1024
+MAX_LICENSE = 256 * 1024
+RESIDENT_MODEL = re.compile(r"^(?:outfit_|hair_|acc_)[a-z0-9_]+\.glb$")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asset_color_check import color_problem  # noqa: E402
@@ -249,14 +252,25 @@ def main():
     accepted, rejected = [], []
     tmpdir = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "dropbox_inbox")
     os.makedirs(tmpdir, exist_ok=True)
-    for e in src.list():
+    entries = src.list()
+    by_path = {e["path_display"]: e for e in entries}
+    for e in entries:
         path = e["path_display"]
         rel = path[len(ROOT_FOLDER) + 1:]
         if "/" not in rel or rel.startswith("_"):
             continue
         kind, fn = rel.split("/", 1)
+        # 주민 외형의 출처 파일은 독립 자산이 아니다. 두 표준 이름 중 하나만 허용한다.
+        if kind == "People" and fn.endswith(".license.json"):
+            stem = fn[:-len(".license.json")]
+            if RESIDENT_MODEL.fullmatch(stem if stem.endswith(".glb") else stem + ".glb"):
+                continue
+        resident = kind == "People" and RESIDENT_MODEL.fullmatch(fn) is not None
+        license_paths = [p for p in (path + ".license.json", path[:-4] + ".license.json") if p in by_path] if resident else []
+        license_fingerprint = [[p, by_path[p].get("content_hash")] for p in license_paths]
         prev = state["files"].get(path)
-        if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") != "recheck":
+        same_evidence = not resident or (prev and prev.get("residentLicenseEvidence") == license_fingerprint)
+        if prev and same_evidence and prev.get("content_hash") == e.get("content_hash") and prev.get("status") != "recheck":
             if prev.get("status") != "pending_review":
                 continue
             card = "CardArt/" + os.path.splitext(fn)[0]
@@ -265,6 +279,13 @@ def main():
                 continue
         rec = {"content_hash": e.get("content_hash"), "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "kind": kind}
         why, result = None, None
+        license_meta = None
+        if resident:
+            rec["residentLicenseEvidence"] = license_fingerprint
+        if resident and len(license_paths) != 1:
+            rec.update(status="resident_pending", reason="주민 출처 파일 누락 또는 중복")
+            state["files"][path] = rec
+            continue
         if kind not in IMAGE_KINDS | MODEL_KINDS:
             why = f"모르는 종류 폴더 '{kind}'"
         elif "/" in fn or not NAME.match(fn):
@@ -287,6 +308,36 @@ def main():
         if result and not why:
             out_name, data = result
             digest = hashlib.sha256(data).hexdigest()
+            if resident:
+                try:
+                    sidecar = src.download(license_paths[0], MAX_LICENSE)
+                    if len(sidecar) > MAX_LICENSE:
+                        raise ValueError("license size")
+                    license_meta = json.loads(sidecar)
+                    if not isinstance(license_meta, dict) or license_meta.get("sourceSha256") != digest:
+                        raise ValueError("source hash")
+                    if license_meta.get("license") == "PROJECT_ORIGINAL_ART":
+                        if license_meta.get("source") != "owner-directed-original-resident-appearance":
+                            raise ValueError("project provenance")
+                    elif license_meta.get("license") != "CC0-1.0":
+                        raise ValueError("resident license")
+                    # 기존 등록기 및 Roblox 업로드 검수에 증빙을 그대로 전달한다. 여기서 승인값을 만들지 않는다.
+                    if license_meta.get("source") == "owner-directed-original-resident-appearance" and (
+                        license_meta.get("reviewedSha256") != digest
+                        or license_meta.get("visualQualityApproved") is not True
+                        or license_meta.get("historicalFitVerified") is not True
+                        or license_meta.get("r15FitQa") != "PASS"
+                        or license_meta.get("registrationStatus") != "APPROVED_SOURCE_VISUAL_FIT"
+                    ):
+                        raise ValueError("visual/fit review pending")
+                except (RuntimeError, OSError, ValueError, TypeError, UnicodeError) as exc:
+                    rec.update(status="resident_pending", sha256=digest, reason="주민 출처·검수 증빙 확인 필요: " + type(exc).__name__)
+                    state["files"][path] = rec
+                    continue
+                if any(os.path.exists(os.path.join(GAME, "assets", folder, out_name)) for folder in ("people", "People", "inbox/People")):
+                    rec.update(status="resident_pending", sha256=digest, reason="기존 주민 원본 보존; 정식 교체 절차 필요")
+                    state["files"][path] = rec
+                    continue
             # 독립 원본 16종의 시각 검수와 합성 증빙 없이 기존 시트를 자동 승인하지 않는다.
             if kind == "CardArt" and fn == "ency_tab_sheet.png":
                 card = "CardArt/ency_tab_sheet"
@@ -338,21 +389,22 @@ def main():
                 rec.update(status="accepted", file=out_name, sha256=digest)
                 if MODEL_NOTES.get(fn):
                     rec["reason"] = MODEL_NOTES[fn] + " (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
-                accepted.append((kind, out_name, data, digest, path))
+                accepted.append((kind, out_name, data, digest, path, license_meta, license_paths))
         if why:
-            rec.update(status="rejected", reason=why)
-            rejected.append((path, why))
+            rec.update(status="resident_pending" if resident else "rejected", reason=why)
+            if not resident:
+                rejected.append((path, why))
         state["files"][path] = rec
     log(f"DROPBOX_INBOX accepted={len(accepted)} rejected={len(rejected)}")
     for p, why in rejected:
         log("  거부:", p, "—", why)
     if dry:
         return
-    for kind, name, data, digest, path in accepted:
+    for kind, name, data, digest, path, license_meta, license_paths in accepted:
         d = os.path.join(GAME, "assets", "inbox", kind)
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, name), "wb").write(data)
-        json.dump({
+        json.dump(license_meta if license_meta is not None else {
             "license": "PROJECT_ORIGINAL_ART", "author": "hans1177 (owner)",
             "source": "dropbox:" + path, "sha256": digest,
             "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
@@ -360,7 +412,7 @@ def main():
         r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "devloop", "register_asset.py"), GAME, "--kind=" + kind, "--prefix=" + name], capture_output=True, text=True)
         log(r.stdout.strip()[-400:])
         if r.returncode != 0 or os.path.exists(os.path.join(d, name)):
-            state["files"][path].update(status="rejected", reason="등록기 거부: " + (r.stdout + r.stderr).strip()[-200:])
+            state["files"][path].update(status="resident_pending" if license_meta is not None else "rejected", reason="등록기 거부: " + (r.stdout + r.stderr).strip()[-200:])
             for f in (name, name + ".license.json"):
                 if os.path.exists(os.path.join(d, f)):
                     os.remove(os.path.join(d, f))
@@ -368,6 +420,8 @@ def main():
         if kind == "CardArt":
             approved_doc.setdefault("approved", {})["CardArt/" + os.path.splitext(name)[0]] = digest
         src.move(path, path.replace(ROOT_FOLDER + "/", ROOT_FOLDER + "/_done/", 1))
+        for license_path in license_paths:
+            src.move(license_path, license_path.replace(ROOT_FOLDER + "/", ROOT_FOLDER + "/_done/", 1))
     for path, why in rejected:
         src.move(path, path.replace(ROOT_FOLDER + "/", ROOT_FOLDER + "/_rejected/", 1))
     json.dump(approved_doc, open(APPROVED, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
@@ -377,7 +431,7 @@ def main():
     lines = ["# 드롭박스 자동 인입 최근 결과", "", f"갱신: {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC", ""]
     rows = sorted(state["files"].items(), key=lambda kv: kv[1].get("at", ""), reverse=True)[:80]
     lines += ["| 시각 | 파일 | 결과 | 이유 |", "|---|---|---|---|"]
-    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "already_approved": "동일 원본 보존", "recheck": "재검사"}
+    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "resident_pending": "주민 증빙 대기", "already_approved": "동일 원본 보존", "recheck": "재검사"}
     for p, r in rows:
         lines.append(f"| {r.get('at','')} | `{p}` | {labels.get(r.get('status'), '미확인')} | {r.get('reason','')} |")
     open(report, "w", encoding="utf-8").write("\n".join(lines) + "\n")
