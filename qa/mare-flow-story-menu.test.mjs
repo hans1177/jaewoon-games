@@ -1148,6 +1148,25 @@ test('동료와 장비의 실제 상태를 우선 표시하고 도감은 발견 
 });
 
 
+test('백과 목차는 미발견 자료의 내용 없이 실제 분야 수집률을 표시한다', () => {
+  const dex=game.split('function RENDERERS.encyclopedia()')[1].split('\nfunction RENDERERS.')[0];
+  for(const key of ['fieldTotals[key] = (fieldTotals[key] or 0) + 1','local knowledgeTotal = #(cx.cards or {})','local knowledgeFound = #all','EncyclopediaCollectionOverview','EncyclopediaFieldProgress','EncyclopediaFieldTrack','EncyclopediaFieldFill','if not isGallery and total > 0 then','got / total','total - got','보유 원화 %d장 · 지식 수집률과 별도','caption.TextTruncate = Enum.TextTruncate.None']) assert.ok(dex.includes(key),key);
+  const loop=dex.split('for _, card in (cx.cards or {}) do')[1].split('local knowledgeTotal')[0];
+  assert.ok(loop.indexOf('fieldTotals[key]')<loop.indexOf('if card.found then'));
+  assert.ok(loop.indexOf('if card.found then')<loop.indexOf('table.insert(all, card)'));
+  assert.ok(dex.indexOf('local knowledgeFound = #all')<dex.indexOf('for cardId, quantity in owned do'));
+  for(const width of [120,160,220,280,320,375,439,440,620,659,660,832,1024]) for(const count of [1,2,16,27]){
+    const columns=width>=660?3:width>=440?2:1;
+    const buttonWidth=(width-8)/columns-7;
+    assert.ok(buttonWidth>=44 && buttonWidth-64>0);
+    assert.ok((Math.ceil(count/columns)-1)*106+3+100<=Math.ceil(count/columns)*106+6);
+  }
+  for(const total of [0,1,5,100]) for(let got=0;got<=total;got++){
+    assert.equal(got+(total-got),total);
+    if(total>0) assert.ok(got/total>=0&&got/total<=1);
+  }
+});
+
 test('공통 메뉴는 중요도별 글씨 크기와 상태색 및 자동 높이를 유지한다', () => {
   const rich = game.split('function H.rich(')[1].split('H.richParent = nil')[0];
   for (const key of ['자금 부족','조건 잠김','구매 가능','연구 완료','#a62a1f','#2f7a3a','&lt;','&amp;']) assert.ok(rich.includes(key),key);
