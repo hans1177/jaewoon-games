@@ -1462,3 +1462,30 @@ test('Vibe5.9 scoped compound rule preserves existing scalar side effects',t=>{
   assert.throws(()=>run(),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
  }
 });
+
+test('Vibe5.9 offline audit links exact edited owners to bounded regression candidates without extra edits',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-dependency-audit-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const source='let hp=100;\nfunction hit(){hp-=10;}\nfunction resolveAttack(){hit();}\nfunction onAttack(){resolveAttack();}\nfunction refreshHud(){return hp;}\nfunction unrelated(){return 1;}\n';
+ const other='let hp=100;\nfunction hit(){hp-=10;}\nfunction otherHud(){return hp;}\n';
+ fs.writeFileSync(path.join(root,'game.js'),source);
+ fs.writeFileSync(path.join(root,'other.js'),other);
+ const edit={path:'game.js',find:'hp-=10;',replace:'hp-=9;'},second={...edit,path:'other.js'};
+ const run=(edits,responsibleFiles=['game.js','other.js'])=>evaluateVibe59OfflinePatchEvidence({
+  candidate:{edits,vibe59CodeKind:'STATE_RULE'},sourceRoot:root,responsibleFiles,target:'web'});
+ const candidate=run([edit]),audit=candidate.vibe59OfflineAudit;
+ assert.deepEqual(candidate.edits,[edit]);
+ assert.equal(audit.dependencyEvidence[0].owner,'hit');
+ assert.ok(audit.dependencyEvidence[0].upstreamPaths.some(route=>route.join('>')==='hit>resolveAttack>onAttack'));
+ assert.ok(audit.dependentRegressionTargets[0].functions.includes('refreshHud'));
+ assert.ok(!audit.dependentRegressionTargets[0].functions.includes('unrelated'));
+ assert.equal(audit.writableScopeExpansionAllowed,false);
+ assert.equal(audit.runtimeVerified,false);
+ const combined=run([edit,second]).vibe59OfflineAudit;
+ assert.equal(combined.fingerprint,run([second,edit]).vibe59OfflineAudit.fingerprint);
+ assert.ok(combined.dependentRegressionTargets.find(row=>row.path==='other.js').functions.includes('otherHud'));
+ assert.ok(!combined.dependentRegressionTargets.find(row=>row.path==='game.js').functions.includes('otherHud'));
+ assert.throws(()=>run([second],['game.js']),/UNOWNED_EDIT/);
+ assert.equal(fs.readFileSync(path.join(root,'game.js'),'utf8'),source);
+ assert.equal(fs.readFileSync(path.join(root,'other.js'),'utf8'),other);
+});
