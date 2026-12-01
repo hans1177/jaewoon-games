@@ -1,9 +1,15 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-01 06:41 UTC
+갱신: 2026-12-01 07:13 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-01T07:13Z | `/Vibe2Transfer/inbox/CardArt/menu_market_01.jpg` | 후보 반입 |  |
+| 2026-12-01T07:13Z | `/Vibe2Transfer/inbox/CardArt/menu_map_01.jpg` | 후보 반입 |  |
+| 2026-12-01T07:12Z | `/Vibe2Transfer/inbox/CardArt/menu_board_01.jpg` | 후보 반입 |  |
+| 2026-12-01T07:12Z | `/Vibe2Transfer/inbox/CardArt/menu_gwent_01.jpg` | 후보 반입 |  |
+| 2026-12-01T07:12Z | `/Vibe2Transfer/inbox/CardArt/lo_22.png` | 후보 반입 |  |
+| 2026-12-01T07:12Z | `/Vibe2Transfer/inbox/CardArt/lo_58.png` | 후보 반입 |  |
 | 2026-12-01T06:41Z | `/Vibe2Transfer/inbox/CardArt/lo_18.png` | 후보 반입 |  |
 | 2026-12-01T06:41Z | `/Vibe2Transfer/inbox/CardArt/ui_ops_leader_frame.png` | 후보 반입 |  |
 | 2026-12-01T06:41Z | `/Vibe2Transfer/inbox/CardArt/ui_ops_status_bar.png` | 후보 반입 |  |
@@ -78,9 +84,3 @@
 | 2026-12-01T05:37Z | `/Vibe2Transfer/inbox/CardArt/nw_13.png` | 검수 대기 | 기존 원본 검수·승인 절차 대기 |
 | 2026-12-01T05:37Z | `/Vibe2Transfer/inbox/CardArt/leader_nobunaga.png` | 후보 반입 |  |
 | 2026-12-01T05:37Z | `/Vibe2Transfer/inbox/CardArt/nw_15.png` | 검수 대기 | 기존 원본 검수·승인 절차 대기 |
-| 2026-12-01T05:37Z | `/Vibe2Transfer/inbox/CardArt/leader_charlemagne.png` | 후보 반입 |  |
-| 2026-12-01T05:37Z | `/Vibe2Transfer/inbox/CardArt/nw_14.png` | 검수 대기 | 기존 원본 검수·승인 절차 대기 |
-| 2026-12-01T05:37Z | `/Vibe2Transfer/inbox/CardArt/fx_button_ring.png` | 후보 반입 |  |
-| 2026-12-01T05:37Z | `/Vibe2Transfer/inbox/CardArt/fx_button_spark.png` | 후보 반입 |  |
-| 2026-12-01T05:37Z | `/Vibe2Transfer/inbox/CardArt/ui_strip_trade.png` | 후보 반입 |  |
-| 2026-12-01T05:37Z | `/Vibe2Transfer/inbox/CardArt/ui_strip_route.png` | 후보 반입 |  |
