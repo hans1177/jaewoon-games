@@ -186,7 +186,7 @@ function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec,oper
   function render(node,target='web'){
     const [op,a,b,c]=node;
     if(op==='param')return params[a];
-    if(op==='const')return String(a);
+    if(op==='const')return Object.is(a,-0)?'(-0)':a<0?'('+a+')':String(a);
     const x=render(a,target),math=target==='roblox'?'math.':'Math.';
     if(op==='neg')return '(-'+x+')';
     if(op==='trunc'&&target==='roblox')return '(math.modf('+x+'))';
@@ -391,7 +391,7 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
       candidates.push(row);searched++;
     }
     for(const [j,p] of params.entries())add(p,rows.map(row=>row.args[j]),1,1,0,{kind:'reference',name:p});
-    for(const c of fixed)add(String(c),rows.map(()=>c),1,0,0,{kind:'constant',value:c});
+    for(const c of fixed)add(Object.is(c,-0)?'(-0)':c<0?'('+c+')':String(c),rows.map(()=>c),1,0,0,{kind:'constant',value:c});
     for(const [j,param] of params.entries())for(const lower of fixed)for(const upper of fixed){
       if(lower>=upper)continue;
       add('Math.min(Math.max('+param+','+lower+'),'+upper+')',
@@ -459,7 +459,62 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
     active.add(mismatch);seenCounterexamples.push(mismatch-examples.length);
   }
   if(!selected)throw Error('VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
-  return Object.freeze({expression:selected.expr,
+  // [적대적 수치 검사] 관측된 입력 범위 안에서만 경계·제로·복합 입력을 생성한다.
+  // 명시된 정답이 없는 입력은 수치 안전성 진단이며 정확도 학습이나 런타임 증명이 아니다.
+  if(spec.requireFiniteBoundary!==undefined&&typeof spec.requireFiniteBoundary!=='boolean')
+    throw Error('VIBE59_ALGORITHM_BOUNDARY_CONTRACT');
+  const ranges=params.map((_,j)=>{
+    const values=rows.map(row=>row.args[j]);
+    return [Math.min(...values),Math.max(...values)];
+  });
+  const center=ranges.map(([lo,hi])=>lo+(hi-lo)/2),probes=[],probeKeys=new Set(keys);
+  function addProbe(args){
+    if(probes.length>=64||args.some((v,j)=>!Number.isFinite(v)||v<ranges[j][0]||v>ranges[j][1]))return;
+    const key=JSON.stringify(args.map(v=>Object.is(v,-0)?'-0':v));
+    if(probeKeys.has(key))return;
+    probeKeys.add(key);probes.push(args);
+  }
+  addProbe(center);
+  for(let mask=0;mask<2**params.length;mask++)
+    addProbe(ranges.map(([lo,hi],j)=>mask&(1<<j)?hi:lo));
+  addProbe(params.map(()=>0));addProbe(params.map(()=>-0));
+  for(let j=0;j<params.length;j++){
+    const [lo,hi]=ranges[j];
+    const values=[lo,hi,0,-0,-1e-10,1e-10,-1e-9,1e-9,-1,1,-0.5,0.5];
+    for(const value of values){
+      const args=[...center];args[j]=value;addProbe(args);
+    }
+  }
+  // [출력 검증] AST 계산 결과뿐 아니라 실제 생성한 자바스크립트 표현식을 재실행한다.
+  // 독립 VM의 명시적 정답 재현에 실패하면 후보를 반환하지 않는다.
+  let emitted;
+  try{
+    emitted=vm.runInNewContext(
+      'probeArgs.map(args => (('+params.join(',')+') => ('+selected.expr+'))(...args))',
+      {probeArgs:[...rows.map(row=>[...row.args]),...probes.map(args=>[...args])]},
+      {timeout:1000,contextCodeGeneration:{strings:false,wasm:false}});
+  }catch{
+    throw Error('VIBE59_ALGORITHM_EMITTED_SOURCE_INVALID');
+  }
+  if(!Array.isArray(emitted)||emitted.length!==rows.length+probes.length
+    ||rows.some((row,i)=>!close(emitted[i],row.output)))
+    throw Error('VIBE59_ALGORITHM_EMITTED_SOURCE_MISMATCH');
+  const issues=[];
+  for(let i=0;i<probes.length;i++){
+    const value=emitted[rows.length+i];
+    if(!valid(value))issues.push(Object.freeze({args:Object.freeze([...probes[i]]),
+      output:String(value),reason:!Number.isFinite(value)?'NON_FINITE_OUTPUT':'OUTPUT_LIMIT_EXCEEDED'}));
+  }
+  if(spec.requireFiniteBoundary===true&&issues.length)
+    throw Error('VIBE59_ALGORITHM_BOUNDARY_FAILURE');
+  const boundaryDiagnostics=Object.freeze({
+    scope:'OBSERVED_INPUT_ENVELOPE',casesChecked:probes.length,
+    ranges:Object.freeze(ranges.map(range=>Object.freeze(range))),
+    issues:Object.freeze(issues),finiteWithinTestedBounds:issues.length===0,
+    finiteOutputRequired:spec.requireFiniteBoundary===true,
+    expectedOutputsVerified:false,runtimeVerified:false,emittedKnownCasesPassed:rows.length
+  });
+  return Object.freeze({expression:selected.expr,boundaryDiagnostics,
     inventionOperators:Object.freeze(['MUTATION','CROSSOVER','SEMANTIC_DEDUPLICATION','COUNTEREXAMPLE_REFINEMENT']),
     parameters:Object.freeze([...params]),
     source:'return '+selected.expr+';',complexity:selected.cost,
@@ -652,7 +707,7 @@ export function renderVibe59NumericLuaAST(node,params){
   function render(part){
     const [op,a,b,c]=part;
     if(op==='param')return params[a];
-    if(op==='const')return String(a);
+    if(op==='const')return Object.is(a,-0)?'(-0)':a<0?'('+a+')':String(a);
     const x=render(a);
     if(op==='neg')return '(-'+x+')';
     if(op==='trunc')return '(math.modf('+x+'))';
@@ -737,10 +792,10 @@ export function runVibe59CodeLaboratory({spec={},verifiedHistory=[]}={}){
         performanceEvidence:result.fitness.performanceEvidence,verifiedHistoryWins:successes,
         verifiedHistoryFailures:failures,result});
     }catch(error){
-      if(!/^VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE$/.test(clean(error.message)))throw error;
+      if(!/^VIBE59_ALGORITHM_(?:NO_VERIFIED_CANDIDATE|BOUNDARY_FAILURE|EMITTED_SOURCE_INVALID|EMITTED_SOURCE_MISMATCH)$/.test(clean(error.message)))throw error;
       experiments.push({strategy:profile.id,searchDepth:profile.depth,
         status:'NO_VERIFIED_CANDIDATE',sourceChanged:false,
-        failureSignature:'VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE',
+        failureSignature:clean(error.message),
         verifiedHistoryWins:successes,verifiedHistoryFailures:failures});
     }
   }
