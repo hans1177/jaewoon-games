@@ -1719,3 +1719,21 @@ test('발견 의뢰와 완전 수리, 카드 입문은 실제 책임 메뉴와 �
  assert.ok(guide.includes('pick.kind == "starter_practice" or pick.id == "intro_card_3"'));
  assert.ok(nav.includes('H.openDeck(true, if step.deck then "deck" else "battle")'));
 });
+
+test('탐험 목록은 실제 입장 가능 지점에만 상세 및 직접 입장을 제공하고 스튜디오 검사는 실제 클릭을 유지한다',()=>{
+ const explore=game.split('function RENDERERS.explore()')[1].split('function RENDERERS.',1)[0];
+ assert.ok(explore.includes('if state == "ready" then'));
+ assert.ok(explore.includes('table.insert(actions, { text = if site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장"'));
+ assert.ok(explore.includes('row:SetAttribute("ExploreSiteReady", state == "ready")'));
+ assert.ok(explore.includes('row:SetAttribute("ExploreSiteId", site.id)'));
+ const steps=JSON.parse(fs.readFileSync(root+'/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+ const check=steps.find(step=>step.code?.includes('FIELD_ENTRY_AVAILABLE_BUTTON_COUNT'));
+ for(const token of ['FIELD_ENTRY_SERVER_STATE_MISMATCH','FIELD_ENTRY_TOUCH_TARGET_SMALL','active==buttons','FIELD_SITE_TILE_OVERLAPS_ENTRY'])assert.ok(check.code.includes(token),token);
+ const entry=steps.find(step=>step.label==='field_entry');
+ assert.equal(entry.type,'click_from_luau');
+ assert.ok(entry.code.includes('FIELD_ENTRY_TOPMOST_BLOCKER'));
+ const tab=steps.find(step=>step.label==='qa_tab_status_to_tech');
+ assert.equal(tab.type,'click_from_luau');
+ assert.ok(tab.code.includes('strip.CanvasPosition='));
+ assert.ok(tab.code.includes('QA_NAV_TARGET_HITBOX_HIDDEN'));
+});
