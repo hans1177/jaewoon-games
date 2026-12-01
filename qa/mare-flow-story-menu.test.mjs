@@ -191,18 +191,18 @@ test('조선소 선택·정비 우선과 장부 공간 확보', () => {
 
 test('공통 메뉴 방향별 탭과 본문 및 상태판 경계', () => {
   const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
-  assert.match(layout, /local statusInline = status and width >= 660/);
-  assert.match(layout, /if compactLedger then H\.mobileUI\.TabLedgerMin else H\.mobileUI\.TabMin, H\.mobileUI\.TabMax/);
+  assert.match(layout, /local statusInline = status and \(width >= 660 or \(width >= 520 and width > height and height < 440\)\)/);
+  assert.match(layout, /if denseTabs then 48 elseif compactLedger then H\.mobileUI\.TabLedgerMin else H\.mobileUI\.TabMin, H\.mobileUI\.TabMax/);
   assert.match(layout, /limit\.MinTextSize = H\.mobileUI\.TextMin; limit\.MaxTextSize = H\.mobileUI\.TextMax/);
   for (const [w,h] of [[280,480],[320,568],[375,667],[568,320],[600,320],[640,360],[832,384],[1024,768]]) for (const ledger of [false,true]) for (const recent of [false,true]) {
-    const inline=w>=660, header=inline?48:88, compact=w>=600&&w>h&&h<440;
-    const rail=!ledger&&(compact||(w>=700&&w>h)), th=rail&&compact?mobile.TabCompactHeight:mobile.TouchMin;
+    const inline=w>=660||(w>=520&&w>h&&h<440), header=inline?48:96, compact=w>=600&&w>h&&h<440;
+    const rail=!ledger&&(compact||(w>=700&&w>h)), dense=!rail&&w<560, th=(rail&&compact)||dense?mobile.TabCompactHeight:mobile.TouchMin;
     const rw=rail?(compact?mobile.RailCompact:Math.min(mobile.RailMax,Math.max(mobile.RailMin,Math.floor(w*mobile.RailRatio)))):0;
     const bx=rail?rw+12:6, by=header+(rail?6:th+12);
-    const tw=rail?rw-5:Math.min(mobile.TabMax,Math.max(compact&&ledger?mobile.TabLedgerMin:mobile.TabMin,Math.floor((w-12-5*mobile.Gap)/6)));
-    const rec=recent&&w>=380?100:0, sw=inline?244:w-16-rec-(rec?8:0);
+    const tw=rail?rw-5:Math.min(mobile.TabMax,Math.max(dense?48:compact&&ledger?mobile.TabLedgerMin:mobile.TabMin,Math.floor((w-12-4*mobile.Gap)/5)));
+    const rec=recent&&w>=380&&(!inline||w>=760)?100:0, sw=inline?244:w-16-rec-(rec?8:0);
     assert.ok(tw>=44&&th>=44&&w-bx-6>=44&&h-by-6>=100&&sw>=100);
-    if (!rail) assert.ok(header+4+th+3<=by); else assert.ok(6+rw<=bx);
+    if (!rail) assert.ok(header+4+th+6<=by); else assert.ok(6+rw<=bx);
     if(inline) {assert.ok(10+Math.max(75,w-326-rec)<=w-308-rec);assert.ok(w-308-rec+sw<=w-54-rec);}
     else if(rec) assert.ok(8+sw<=w-8-rec);
   }
@@ -640,18 +640,18 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
 
 test('통합 의뢰 일지 기본 여섯 기능과 입문 조건부 탭은 폭에 맞게 줄바꿈한다', () => {
   const quest = game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
-  assert.ok(quest.includes('math.floor((width + 4) / 112)'));
+  assert.ok(quest.includes('math.floor((width + 4) / 82)'));
   assert.ok(quest.includes('rows * 60 + (rows - 1) * 4'));
   assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward", "board", "quest" }'));
   assert.ok(quest.includes('if intro then table.insert(specs,'));
-  assert.ok(quest.includes('math.clamp(math.floor((width + 4) / 112), 1, #specs)'));
+  assert.ok(quest.includes('math.clamp(math.floor((width + 4) / 82), 1, #specs)'));
   assert.ok(quest.includes('local ex = q.story2\n\t\t\tif expanded then'));
   assert.ok(quest.includes('string.format("진행 %d/%d", done, q.amount)'));
   for (const w of [160,240,280,320,375,480,568,832,1024]) {
     for (const count of [6,7]) {
-      const cols = Math.max(1, Math.min(count, Math.floor((w+4)/112)));
+      const cols = Math.max(1, Math.min(count, Math.floor((w+4)/82)));
       const rows = Math.ceil(count/cols);
-      assert.ok((w - 4*(cols-1))/cols >= 108);
+      assert.ok((w - 4*(cols-1))/cols >= 78);
       assert.ok(rows*cols >= count && rows*60+(rows-1)*4 >= 60);
     }
   }
@@ -826,7 +826,7 @@ test('리듬게임은 세 레인 터치와 판정 표시를 유지한다', () =>
 
 test('의뢰 바로가기와 첫 경험 안내는 실제 본문 폭과 글자 높이를 확보한다', () => {
   const home = game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
-  assert.ok(home.includes('local compact = content.AbsoluteSize.X < 606'));
+  assert.ok(home.includes('local compact = content.AbsoluteSize.X < 420'));
   assert.ok(home.includes('if compact then cardCount * (cardHeight + 6) - 6 else cardHeight'));
   assert.ok(home.includes('d.Size = UDim2.new(1, -16, 0, cardHeight - 48)'));
   const coach = game.split('function H.firstTimeCoach(tab)')[1].split('-- 해전에서 졌을 때')[0];
@@ -920,10 +920,10 @@ test('일지 탭 전환은 목록 처음으로 돌아가고 동일 안내는 하
     assert.ok(game.includes('H.questSection = "'+section+'"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end'));
   }
   assert.ok(game.includes('local duplicateAdvice = step and counsel and step.tab == counsel.tab and step.text == counsel.text'));
-  assert.ok(game.includes('local cardCount = if duplicateAdvice then 2 else 3'));
+  assert.ok(game.includes('local cardCount = (if alternative or (counsel and not duplicateAdvice) then 1 else 0) + (if rewards > 0 then 1 else 0)'));
   assert.ok(game.includes('if order == 3 and tab == "quest" then'));
-  for(const w of [160,220,280,320,375,606,640,832,1024,1440]) for(const n of [2,3]) {
-    if(w<606) assert.equal(n*150-6,n*144+(n-1)*6);
+  for(const w of [160,220,280,320,375,420,640,832,1024,1440]) for(const n of [1,2]) {
+    if(w<420) assert.equal(n*102-6,n*96+(n-1)*6);
     else assert.ok(w/n-6*(n-1)/n>=44);
   }
 });
@@ -931,10 +931,10 @@ test('일지 탭 전환은 목록 처음으로 돌아가고 동일 안내는 하
 
 test('메뉴 안내 카드는 읽기 영역과 활성 조작을 구분한다', () => {
   const home = game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
-  for (const value of ['local cardHeight = 144','mkLabel(b, title, 17,','mkLabel(b, body, 16,','b.AutoButtonColor = tab ~= nil','b.Selectable = tab ~= nil','b.Active = tab ~= nil','if rewards > 0 then "보상 받기" else "보상 현황"']) assert.ok(home.includes(value), value);
-  for(const width of [160,220,280,320,375,568,606,640,832,1024]) for(const count of [2,3]) {
-    const cellWidth = width<606 ? width-6 : (width-6-(count-1)*6)/count;
-    assert.ok(cellWidth-16-34>=44 && 144-48>=16*4);
+  for (const value of ['local cardHeight = 96','mkLabel(b, title, 17,','mkLabel(b, H.shortText(body, 42), 16,','b.AutoButtonColor = tab ~= nil','b.Selectable = tab ~= nil','b.Active = tab ~= nil','if rewards > 0 then cell(3, "보상 받기"']) assert.ok(home.includes(value), value);
+  for(const width of [160,220,280,320,375,420,568,640,832,1024]) for(const count of [1,2]) {
+    const cellWidth = width<420 ? width-6 : (width-6-(count-1)*6)/count;
+    assert.ok(cellWidth-16-34>=44 && 96-48>=16*2);
   }
 });
 
@@ -1904,4 +1904,18 @@ test('축소된 카드·선장실 모달과 좁은 메뉴 머리줄은 뒤쪽 �
  assert.ok(deck.includes('win.Active = true')&&deck.includes('win.ZIndex = 2'));
  assert.ok(cabin.includes('root.Active = true')&&cabin.includes('root.ZIndex = 2'));
  assert.ok(cabin.includes('root.VerticalScrollBarInset = Enum.ScrollBarInset.Always'));
+});
+
+ test('좁은 메뉴 책갈피와 일지 탭은 한눈에 접근하고 빈 안내를 생략한다',()=>{
+ const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+ const home=game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
+ assert.ok(layout.includes('local denseTabs = tabs and not rail and tabCount >= 4 and width < 560'));
+ assert.ok(layout.includes('groupOf(recent) ~= grp'));
+ assert.ok(home.includes('if not alternative and (not counsel or duplicateAdvice) and rewards == 0 then return end'));
+ assert.ok(!home.includes('cell(1, "지금 할 일"')&&!home.includes('받을 보상 없음'));
+ for(const w of [268,280,320,375,440,559]) for(const n of [4,5]){
+   const available=w-12, tw=Math.min(mobile.TabMax,Math.max(48,Math.floor((available-(n-1)*mobile.Gap)/n)));
+   assert.ok(tw>=44&&n*tw+(n-1)*mobile.Gap<=available);
+   assert.ok(mobile.TabCompactHeight-mobile.MenuIcon-9>=mobile.TextMin);
+ }
 });
