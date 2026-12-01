@@ -815,7 +815,7 @@ export function generateVibe59Tests({rule={},target='web',scenarios=[]}={}){
 export function planVibe59Repairs({failures=[],attempts=[],maxAttempts=3}={}){
   if(!Array.isArray(failures)||!Array.isArray(attempts))throw Error('VIBE59_REPAIR_INPUT');
   const limit=Math.max(1,Math.min(5,Math.floor(Number(maxAttempts)||3)));
-  const observations=failures.slice(-16).map(x=>clean(typeof x==='string'?x:x?.message||x?.failure)).filter(Boolean);
+  const observations=failures.slice(-16).map(x=>clean(typeof x==='string'?x:x?.message||x?.failure||x?.error||x?.reason)).filter(Boolean);
   const classes=[...new Set(observations.map(classifyVibeRepairFailure))];
   const prior=new Set(attempts.map(x=>clean(x?.fingerprint)).filter(Boolean));
   const mapping={
@@ -824,8 +824,12 @@ export function planVibe59Repairs({failures=[],attempts=[],maxAttempts=3}={}){
     LUAU_REGISTER_LIMIT:['reduce-active-locals-in-responsible-luau-source','recompile-exact-luau-source-without-balance-or-save-change'],
     SYNTAX:['fix-target-parser-error','regenerate-minimal-expression'],
     RUNTIME:['reproduce-observed-stack','trace-state-event-cause'],
-    TEST:['isolate-failed-expectation','compare-before-after-state'],
-    SCOPE:['restore-authorized-file-scope','regenerate-scoped-patch']
+    // [실패 분류 계약] 공용 분류기의 실제 반환값과 복구 전략을 일치시킨다.
+    TEST_OR_REGRESSION:['isolate-failed-expectation','compare-before-after-state'],
+    RESPONSIBILITY:['restore-authorized-file-scope','regenerate-scoped-patch'],
+    PROTECTED_STATE:['restore-protected-state-before-regeneration','verify-save-progression-and-balance-invariants'],
+    PERFORMANCE:['profile-observed-bottleneck','verify-behavior-preserving-optimization'],
+    UNKNOWN:['collect-more-causal-evidence']
   };
   const strategies=classes.flatMap(c=>(mapping[c]||['collect-more-causal-evidence'])
     .map(strategy=>({failureClass:c,strategy,fingerprint:sha(c+'|'+strategy)}))
