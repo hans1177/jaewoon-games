@@ -247309,7 +247309,9 @@
         "system-ai-critic-weak-point:The file itself contains luau code that needs to be executable and structurally sound without syntax errors or runtime panics.",
         "repair-strategy-fingerprint:3c4bdbf5e85fa7b7e4d1d9c47ce77a6bdd40c20fd91519ef9e38e46adec5271d",
         "failed-strategy-fingerprint:3c4bdbf5e85fa7b7e4d1d9c47ce77a6bdd40c20fd91519ef9e38e46adec5271d",
-        "model-output-sha256:57893fa95695213794203fef458841342ba1ef168c98b3c3ef2e18b90e76248b"
+        "model-output-sha256:57893fa95695213794203fef458841342ba1ef168c98b3c3ef2e18b90e76248b",
+        "system-ai-handoff-to-reservation:system-ai:46598010196:1",
+        "actions-run:46598010196"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -247327,7 +247329,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:17:42.330Z",
-      "updatedAt": "2026-12-01T07:30:05.983Z"
+      "updatedAt": "2026-12-01T07:43:39.630Z"
     },
     {
       "id": "recovery-51642fb27b4ee133c75b",
@@ -254745,7 +254747,9 @@
         "system-ai-handoff-to-reservation:system-ai:46592804104:1",
         "actions-run:46592804104",
         "system-ai-handoff-to-reservation:system-ai:46595424468:1",
-        "actions-run:46595424468"
+        "actions-run:46595424468",
+        "system-ai-handoff-to-reservation:system-ai:46598010196:1",
+        "actions-run:46598010196"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -254763,7 +254767,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T10:41:46.057Z",
-      "updatedAt": "2026-12-01T07:30:05.920Z"
+      "updatedAt": "2026-12-01T07:43:39.573Z"
     },
     {
       "id": "recovery-88a76c5b49488f41e4c8",
@@ -264426,7 +264430,17 @@
         "system-ai-handoff-to-reservation:system-ai:46592804104:1",
         "actions-run:46592804104",
         "system-ai-handoff-to-reservation:system-ai:46595424468:1",
-        "actions-run:46595424468"
+        "actions-run:46595424468",
+        "system-ai-handoff-to-reservation:system-ai:46598010196:1",
+        "actions-run:46598010196",
+        "external-ai-raw-output-sha256:6ce5e2b53df396867c6ac423d1285ba56a27285acc9461a8eed3042226fa131c",
+        "system-ai-critic-decision-sha256:4c4cdaba25a170b60987480ee73f7aec02eae68898bb7f1b6919e053a44a7799",
+        "system-ai-applied-answer-sha256:733d20e6a2df809f1eab3b4b24ed6fe47b623d03ed7744c50b7e3fc2fd575c60",
+        "system-ai-critic-weak-point:The proposed edit merely adds '|| true' to mask queue failures rather than fixing the root cause of the stale-system-ai-reservation-reclaimed failure signature in vibe2-candidate-release.yml.",
+        "system-ai-critic-weak-point:The failure signature indicates a reservation race/stale state in the deployment return queue, which requires proper synchronization or handling of reclaim states, not silent error suppression.",
+        "repair-strategy-fingerprint:eaab6b239c9d4d52bc48cac6255f84cbef9f5e22e522045fc0091cfd68c8b019",
+        "failed-strategy-fingerprint:eaab6b239c9d4d52bc48cac6255f84cbef9f5e22e522045fc0091cfd68c8b019",
+        "model-output-sha256:6ce5e2b53df396867c6ac423d1285ba56a27285acc9461a8eed3042226fa131c"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -264444,7 +264458,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-22T00:59:59.005Z",
-      "updatedAt": "2026-12-01T07:30:06.117Z"
+      "updatedAt": "2026-12-01T07:43:39.835Z"
     },
     {
       "id": "recovery-34fb833f2e9882081cb9",
@@ -279366,7 +279380,9 @@
         "system-ai-handoff-to-reservation:system-ai:46592804104:1",
         "actions-run:46592804104",
         "system-ai-handoff-to-reservation:system-ai:46595424468:1",
-        "actions-run:46595424468"
+        "actions-run:46595424468",
+        "system-ai-handoff-to-reservation:system-ai:46598010196:1",
+        "actions-run:46598010196"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -279384,7 +279400,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-30T03:07:30.585Z",
-      "updatedAt": "2026-12-01T07:30:06.247Z"
+      "updatedAt": "2026-12-01T07:43:39.978Z"
     },
     {
       "id": "recovery-00b462d32b871dc8e70a",
@@ -292640,7 +292656,9 @@
         "system-ai-handoff-to-reservation:system-ai:46592804104:1",
         "actions-run:46592804104",
         "system-ai-handoff-to-reservation:system-ai:46595424468:1",
-        "actions-run:46595424468"
+        "actions-run:46595424468",
+        "system-ai-handoff-to-reservation:system-ai:46598010196:1",
+        "actions-run:46598010196"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -292658,7 +292676,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-11-18T05:48:40.335Z",
-      "updatedAt": "2026-12-01T07:30:06.332Z"
+      "updatedAt": "2026-12-01T07:43:40.039Z"
     },
     {
       "id": "recovery-000fe4cf648e182f3ac1",
