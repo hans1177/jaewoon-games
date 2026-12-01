@@ -1484,6 +1484,15 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	end
 
 	local btnCount = buttons and #buttons or 0
+	if btnCount > 0 then
+		local available = false
+		for _, spec in buttons do if spec.enabled ~= false then available = true; break end end
+		row:SetAttribute("ActionAvailable", available)
+		if not available then
+			local accent = row:FindFirstChild("AccentBar")
+			if accent then accent.BackgroundColor3 = Color3.fromRGB(166, 42, 31) end
+		end
+	end
 	local btnWidth = if btnCount > 0 then btnCount * 112 + 8 else 0 -- [넓은 메뉴] 버튼마다 손가락 영역 확보
 	local buttonRefs = {}
 
@@ -1496,9 +1505,14 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	local layout = Instance.new("UIListLayout")
 	layout.Parent = textBox
 	layout.Padding = UDim.new(0, 3)
-	mkLabel(textBox, title, 22, INK, true)
+	local heading = mkLabel(textBox, title, 22, INK, true)
+	heading.Name = "RowHeading"
+	heading.RichText = true
+	heading:SetAttribute("MenuOriginalText", title)
+	heading.Text = H.rich(title)
 	if subtitle and subtitle ~= "" then
 		local detail = mkLabel(textBox, subtitle, 18, INK_SOFT, false)
+		detail.Name = "RowDecisionInfo"
 		-- 중첩된 항해/연구 상세에도 같은 상태 강조를 적용한다.
 		detail.RichText = true
 		detail:SetAttribute("MenuOriginalText", subtitle)
@@ -1680,6 +1694,9 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			sb.TextWrapped = true
 			sb.TextXAlignment = if compactCards then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 			sb.TextTruncate = Enum.TextTruncate.None
+			sb.RichText = true
+			sb:SetAttribute("MenuOriginalText", it.sub)
+			sb.Text = H.rich(it.sub)
 			cardLayout.subtitle = sb
 		end
 		if it.affinity ~= nil then
@@ -1696,6 +1713,21 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			fill.Name = "CompanionAffinityFill"
 			fill.Size = UDim2.fromScale(math.clamp(it.affinity / 100, 0, 1), 1)
 			fill.BackgroundColor3 = Color3.fromRGB(77, 135, 91)
+			fill.BorderSizePixel = 0
+			fill.Parent = track
+			corner(fill, 4)
+		elseif it.progress and it.progress.maximum > 0 then
+			local track = Instance.new("Frame")
+			track.Name = "CardProgressTrack"
+			track.BackgroundColor3 = Color3.fromRGB(177, 151, 111)
+			track.BorderSizePixel = 0
+			track.Parent = tile
+			cardLayout.track = track
+			corner(track, 4)
+			local fill = Instance.new("Frame")
+			fill.Name = "CardProgressFill"
+			fill.Size = UDim2.fromScale(math.clamp(it.progress.current / it.progress.maximum, 0, 1), 1)
+			fill.BackgroundColor3 = if it.progress.current >= it.progress.maximum then Color3.fromRGB(77, 135, 91) else UI_BRASS_DARK
 			fill.BorderSizePixel = 0
 			fill.Parent = track
 			corner(fill, 4)
@@ -1774,7 +1806,8 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			if card.subtitle then table.insert(labels, card.subtitle) end
 			for _, label in labels do
 				if label then
-					local bounds = textService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(textW, 10000))
+					local plain = label:GetAttribute("MenuOriginalText") or label.Text
+					local bounds = textService:GetTextSize(plain, label.TextSize, if label.RichText then Enum.Font.GothamBold else label.Font, Vector2.new(textW, 10000))
 					local h = math.max(label.TextSize + 4, math.ceil(bounds.Y) + 4)
 					label.Position = UDim2.fromOffset(x, y)
 					label.Size = UDim2.fromOffset(textW, h)
@@ -11814,7 +11847,7 @@ function RENDERERS.explore()
 		add(function() return mkHeader(content, "연구 논문 · " .. ch.next) end)
 		add(function()
 			return H.tileGrid({
-				{ icon = "cc0_book", title = "관찰 노트", sub = if ch.topDisc then string.format("%s %d/%d", ch.topDisc, ch.topN, ch.need) else string.format("0 / %d", ch.need), enabled = false },
+				{ icon = "cc0_book", title = "관찰 노트", sub = if ch.topDisc then string.format("%s %d/%d", ch.topDisc, ch.topN, ch.need) else string.format("0 / %d", ch.need), progress = { current = if ch.topDisc then ch.topN else 0, maximum = ch.need }, enabled = false },
 				{ icon = "codex", title = "논문 초안", sub = string.format("보유 %d · %d코인", ch.drafts, ch.cost), btn = "쓰기", color = COLORS.blue, enabled = ch.canWrite, onClick = function() call("WriteDraft") end },
 				{ icon = "tech", title = "학회 발표", sub = string.format("발표 %d회", ch.presented), enabled = false },
 				{ icon = "cc0_chest", title = "출판", sub = string.format("출판 %d편", ch.papers), btn = "출판", color = COLORS.gold, enabled = ch.canPublish, onClick = function() call("PublishPaper") end },
@@ -19594,26 +19627,19 @@ function RENDERERS.quest()
 			if textBox then
 				local meter = Instance.new("Frame")
 				meter.Name = "QuestProgressMeter"
-				meter.Size = UDim2.new(1, 0, 0, 68)
+				meter.Size = UDim2.new(1, 0, 0, 0)
+				meter.AutomaticSize = Enum.AutomaticSize.Y
 				meter.BackgroundTransparency = 1
 				meter.Parent = textBox
-				local iconLeft = 0
-				if H.hasIconArt("reward") then
-					local icon = modelIcon(meter, "FacilityArt", "reward", nil, 24, "보상")
-					icon.Position = UDim2.fromOffset(0, 24)
-					iconLeft = 28
-				end
-				local label = mkLabel(meter, string.format("진행 %d/%d", done, q.amount), 16, INK, true)
-				label.Position = UDim2.fromOffset(0, 0)
-				label.Size = UDim2.new(1, -4, 0, 24)
-				label.AutomaticSize = Enum.AutomaticSize.None
-				label.TextTruncate = Enum.TextTruncate.AtEnd
-				local reward = mkLabel(meter, "보상 " .. H.commas(q.rewardCoins) .. "코인", 16, INK, true)
-				reward.Position = UDim2.fromOffset(iconLeft, 24)
-				reward.Size = UDim2.new(1, -iconLeft - 4, 0, 24)
-				reward.AutomaticSize = Enum.AutomaticSize.None
+				local flow = Instance.new("UIListLayout")
+				flow.SortOrder = Enum.SortOrder.LayoutOrder
+				flow.Padding = UDim.new(0, 4)
+				flow.Parent = meter
+				local label = mkLabel(meter, string.format("진행 %d/%d", done, q.amount), 16, INK, true, 1)
+				local reward = mkLabel(meter, "보상 " .. H.commas(q.rewardCoins) .. "코인", 16, INK, true, 3)
+				reward.TextColor3 = Color3.fromRGB(47, 122, 58)
 				local track = Instance.new("Frame")
-				track.Position = UDim2.fromOffset(0, 52)
+				track.LayoutOrder = 2
 				track.Size = UDim2.new(1, -4, 0, 12)
 				track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
 				track.BorderSizePixel = 0
@@ -20131,7 +20157,8 @@ function RENDERERS.battle()
 		end
 		add(function()
 		local canHunt = not view.war and view.ship.hull >= view.ship.maxHull * 0.3
-		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = "기존 일반 해전 · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt") end end } }
+		local sortieStatus = if view.war then "함대전 진행 중" elseif not canHunt then "선체 30% 미만 · 수리 필요" else "출격 가능"
+		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = sortieStatus .. "\n기존 일반 해전 · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt") end end } }
 		for _, target in {
 			{ "pirate", "해적 습격선", "접근 기동 · 백병 특화", "battle" },
 			{ "smuggler", "무장 밀수선", "빠른 기동 · 사슬탄", "route" },
@@ -20140,7 +20167,7 @@ function RENDERERS.battle()
 			{ "fort", "해안 요새 포격", "고정 포대 · 포격으로만 파괴", "war" },
 			{ "escort", "상선 호위", "상선 내구가 소진되기 전 해적 격퇴", "trade" },
 		} do
-			table.insert(tiles, { icon = target[4], title = target[2], sub = target[3] .. " · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt", { kind = target[1] }) end end })
+			table.insert(tiles, { icon = target[4], title = target[2], sub = sortieStatus .. "\n" .. target[3] .. " · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt", { kind = target[1] }) end end })
 		end
 		for _, b in view.bosses do
 			table.insert(tiles, { icon = "battle", title = b.name, sub = if b.blocked then b.blocked else string.format("격파 %d회", b.defeated), btn = "도전", color = COLORS.red, enabled = b.blocked == nil, onClick = function() call("ChallengeBoss", { bossId = b.id }) end })
@@ -20160,8 +20187,12 @@ function RENDERERS.battle()
 		return
 	end
 	add(function() return mkHeader(content, "자동스킬 편성") end)
+	H.statStrip({
+		{ "선택한 자동스킬", string.format("%d/%d", #equipped, lo.slots), tone = "key" },
+		{ "빈 슬롯", tostring(math.max(0, lo.slots - #equipped)), tone = "key" },
+	})
 	add(function()
-		return mkLabel(content, string.format("자동스킬 슬롯 %d개 · 위에 있을수록 먼저 발동해요 (현재 %d개 선택)", lo.slots, #equipped), 13, COLORS.muted, false)
+		return mkLabel(content, "위에 있을수록 먼저 발동해요.", 15, INK_SOFT, false)
 	end)
 
 	local function indexOf(id)
