@@ -122,3 +122,35 @@ test('long Roblox owner goal does not abort source exploration creativity previe
   assert.equal(plan.creativity.sourceWrite,false);
   assert.equal(plan.creativity.selectedApprovedSpec,null);
 });
+
+test('English word boundaries prevent unrelated AI and combat classification',()=>{
+  const plan=buildVibe59CreativityPlan({goal:'Repair and maintain inventory items after sailing'});
+  assert.deepEqual(plan.requestedSystems,['inventory']);
+  assert.ok(plan.ideas.length>0&&plan.ideas.every(x=>x.system==='inventory'));
+  assert.deepEqual(buildVibe59CreativityPlan({goal:'AI enemies attacks buildings discoveries saving'}).requestedSystems,
+    ['ai','combat','building','bestiary','saving']);
+  assert.deepEqual(buildVibe59CreativityPlan({goal:'shipbuilding itemized killer unsavedly'}).requestedSystems,[]);
+});
+test('goal-scoped search excludes failed patterns even when the idea budget is larger',()=>{
+  const r=buildVibe59CreativityPlan({goal:'inventory',maxIdeas:16,feedback:[
+    {operation:'inventory-grant',result:'FAIL',evidence:'verified failing scenario'}
+  ]});
+  assert.ok(r.ideas.length>0&&r.ideas.every(x=>x.system==='inventory'&&x.operation!=='inventory-grant'));
+  assert.ok(r.rounds.every(x=>!x.top.includes('inventory-grant')));
+  assert.deepEqual(r.failedPatternsExcluded,['inventory-grant']);
+  assert.equal(r.steps.find(x=>x.id==='open-exploration').detail.searched,r.ideas.length);
+  const empty=buildVibe59CreativityPlan({goal:'inventory',ownerApproved:true,approvedOperations:[{spec,scenarios}],
+    feedback:['inventory-grant','inventory-consume','inventory-transfer','inventory-equip'].map(operation=>({operation,result:'FAIL',evidence:'failed scenario'}))});
+  assert.deepEqual(empty.ideas,[]);
+  assert.equal(empty.chosenOperation,null);
+  assert.equal(empty.sourceWrite,false);
+});
+test('verified approved candidate stays visible within the smallest idea budget',()=>{
+  const r=buildVibe59CreativityPlan({goal:'inventory',maxIdeas:1,ownerApproved:true,
+    approvedOperations:[{spec,scenarios}],existingMechanics:['inventory-grant'],
+    verifiedPatterns:['inventory-consume','inventory-transfer','inventory-equip'].map(operation=>({operation,verified:true,independentQa:'PASS',sourceRevision:'revision-123'}))});
+  assert.equal(r.chosenOperation,'inventory-grant');
+  assert.equal(r.ideas[0].operation,r.chosenOperation);
+  assert.equal(r.ideas[0].codeReady,true);
+  assert.equal(r.runtimeVerified,false);
+});
