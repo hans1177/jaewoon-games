@@ -10565,13 +10565,14 @@ function PortScene.build(info, onFacility)
 							end
 						end
 					end
-					local camera = workspace.CurrentCamera
-					if not camera or (camera.CFrame.Position - where).Magnitude < 180 then
+					-- 원거리에서도 실제 이동 위상은 유지하고 기존 근거리 예산 안에서만 관절을 계산한다.
+					if moving then w.travelled = (w.travelled or 0) + delta.Magnitude end
+					if fullMotion or (motionEye - where).Magnitude < motionRange then
 						if moving then
-							w.travelled = (w.travelled or 0) + delta.Magnitude
 							if w.life and w.propShown then setActivityProp(w, nil) end -- 걸을 땐 활동 소품을 내려놓는다
 							if w.speech and w.speech.Enabled then w.speech.Enabled = false end
-							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2))
+							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2),
+								math.clamp(delta.Magnitude / math.max(dt, 0.001) / 5.2, 0.12, 1))
 						else
 							local roster = if w.life then ResidentLife.kindsFor(routine, w, w.lifeRow)
 								elseif routine == "work" then w.workKinds
@@ -10938,7 +10939,8 @@ function PortScene.build(info, onFacility)
 					local ahead = Vector3.new(w.cx + math.cos(a + 0.1) * w.r, floorY, w.cz + math.sin(a + 0.1) * w.r)
 					w.model:PivotTo(CFrame.lookAt(pos + Vector3.new(0, hop, 0), ahead + Vector3.new(0, hop, 0)))
 					if fullMotion or (motionEye - pos).Magnitude < motionRange then
-						Pose.makeR15Action(w.model, "walk", 0, (now + w.phase) * w.speed * (2 * math.pi / 5.2))
+						Pose.makeR15Action(w.model, "walk", 0, (now + w.phase) * w.speed * (2 * math.pi / 5.2),
+							math.clamp(w.speed / 5.2, 0.12, 1))
 						-- [아이 생활동작] 걷기 관절은 유지하고 손짓·주변 시선만 드물게 얹는다.
 						local play = (now + w.phase * 1.9) % 21
 						if play < 1.8 then
@@ -11078,7 +11080,8 @@ function PortScene.build(info, onFacility)
 				-- 원거리에서도 위치·보행 누적 거리는 유지하고 관절만 생략한다.
 				if fullMotion or (motionEye - pos).Magnitude < motionRange then
 					if moving then
-						Pose.makeR15Action(w.model, "walk", 0, w.trav * (2 * math.pi / 5.2))
+						Pose.makeR15Action(w.model, "walk", 0, w.trav * (2 * math.pi / 5.2),
+							math.clamp(walked / math.max(dt, 0.001) / 5.2, 0.12, 1))
 					else
 						Pose.makeR15Action(w.model, "idle", 0, now * w.speed + w.phase)
 					end

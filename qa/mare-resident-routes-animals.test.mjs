@@ -147,3 +147,22 @@ test('기존 수레는 전체 왕복 회전 폭과 지면 검사를 통과한 �
   }
   assert.equal(cases,320);
 });
+
+test('주민은 주인공과 같은 실제 15개 관절 채널 및 손목 반응을 사용하고 보행 접지를 보존한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['LeftWrist = "leftWrist"','RightWrist = "rightWrist"','joint.Part0 ~= nil and joint.Part1 ~= nil','not channels[key] or joint:IsA("AnimationConstraint")','NpcJointChannels','channelCount == 15','local wristLag = math.sin(w - 0.45)','local handBeat = math.sin(t * 2.1 - 0.45)','math.exp(-28 * poseDt)','math.exp(-25 * poseDt)','math.exp(-22 * poseDt)','blend.gaitEffort','local pelvisShift','if moving and (motor == m.leftLeg or motor == m.rightLeg']) assert.ok(pose.includes(pin),pin);
+  for(const pin of ['if moving then w.travelled = (w.travelled or 0) + delta.Magnitude end','if fullMotion or (motionEye - where).Magnitude < motionRange then','delta.Magnitude / math.max(dt, 0.001) / 5.2','walked / math.max(dt, 0.001) / 5.2'])assert.ok(scene.includes(pin),pin);
+  let cases=0;
+  for(const dt of [1/20,1/30,1/60,1/120])for(const start of [.12,.5,1])for(const goal of [.12,.5,1]){
+    let effort=start;
+    for(let i=0;i<120;i++){
+      effort+=(goal-effort)*(1-Math.exp(-12*dt));
+      assert.ok(effort>=Math.min(start,goal)-1e-9&&effort<=Math.max(start,goal)+1e-9);
+      const stride=.42+.58*effort;
+      const left=Math.sin(i*.11-.45)*.085*stride,right=-left;
+      assert.ok(Math.abs(left)<=.085&&Math.abs(left+right)<1e-9);
+      cases++;
+    }
+  }
+  assert.equal(cases,4320);
+});
