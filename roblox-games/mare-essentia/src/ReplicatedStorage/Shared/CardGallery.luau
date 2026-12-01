@@ -153,10 +153,10 @@ local function showDetail(ctx, id, readOnly)
 	art.ZIndex = 52
 	art.Parent = frame
 	local nameplate = newLabel(frame, d.name, 17, Color3.fromRGB(49, 35, 24), true)
-	nameplate.Position = UDim2.fromScale(0.04, 0.67)
-	nameplate.Size = UDim2.fromScale(0.92, 0.27)
+	nameplate.Position = UDim2.fromScale(0.04, CardTheme.artHeight)
+	nameplate.Size = UDim2.fromScale(0.92, 0.96 - CardTheme.artHeight)
 	nameplate.BackgroundColor3 = CardTheme.parchment
-	nameplate.BackgroundTransparency = 0
+	nameplate.BackgroundTransparency = 0.12
 	nameplate.TextScaled = true
 	nameplate.ZIndex = 54
 	nameplate.Visible = false
@@ -194,13 +194,12 @@ local function showDetail(ctx, id, readOnly)
 		album.Visible = landscape
 		stroke.Enabled = not landscape
 		nameplate.Visible = landscape
-		art.Position = if landscape then UDim2.fromScale(0.5, 0.34) else UDim2.fromScale(0.5, 0.5)
-		art.Size = if landscape then UDim2.fromScale(0.92, 0.52) else UDim2.fromScale(1, 1)
+		art.Size = UDim2.fromScale(0.93, 0.93)
 		local size = if landscape then viewport else card.AbsoluteSize
 		if landscape then
 			local available = math.max(1, size.Y - 104)
-			local width = math.min(size.X * 0.52, available * 0.7)
-			frame.Size = UDim2.fromOffset(width, width / 0.7)
+			local width = math.min(size.X * 0.52, available * CardTheme.cardRatio)
+			frame.Size = UDim2.fromOffset(width, width / CardTheme.cardRatio)
 			frame.Position = UDim2.new(0.315, -width / 2, 0, 48)
 			right.Position = UDim2.new(0.65, 0, 0, 47)
 			right.Size = UDim2.new(0.32, 0, 1, -105)
@@ -208,8 +207,11 @@ local function showDetail(ctx, id, readOnly)
 		end
 		local stacked = size.X < 520 and size.Y > size.X
 		local footer = if owned > 0 and not readOnly then 58 else 12
-		frame.Position = UDim2.fromOffset(12, 44)
-		frame.Size = if stacked then UDim2.new(1, -24, 0.45, -44) else UDim2.new(0.47, -18, 1, -44 - footer)
+		local areaWidth = math.max(1, if stacked then size.X - 24 else size.X * 0.47 - 18)
+		local areaHeight = math.max(1, if stacked then size.Y * 0.45 - 44 else size.Y - 44 - footer)
+		local cardWidth = math.min(areaWidth, areaHeight * CardTheme.cardRatio)
+		frame.Position = UDim2.fromOffset(12 + (areaWidth - cardWidth) / 2, 44)
+		frame.Size = UDim2.fromOffset(cardWidth, cardWidth / CardTheme.cardRatio)
 		right.Position = if stacked then UDim2.new(0, 12, 0.45, 8) else UDim2.new(0.47, 0, 0, 44)
 		right.Size = if stacked then UDim2.new(1, -24, 0.55, -footer - 8) else UDim2.new(0.53, -12, 1, -44 - footer)
 	end
@@ -257,7 +259,6 @@ local function showDetail(ctx, id, readOnly)
 	if story then effect = (effect and effect .. "\n" or "") .. "이야기 · " .. story[1]
 	elseif d.lore then effect = (effect and effect .. "\n" or "") .. "이야기 · " .. d.lore end
 	local line = ctx.BC.CardLines[id]
-	if line then effect = (effect and effect .. "\n" or "") .. "「" .. line[1] .. "」" end
 	if effect and effect ~= "" then
 		local symbol = ctx.BC.cardAbilitySymbol(d)
 		local effectHeading = newLabel(right, (if symbol then symbol .. " " else "") .. "카드 효과", 15, Color3.fromRGB(241, 221, 187), true)
@@ -286,17 +287,26 @@ local function showDetail(ctx, id, readOnly)
 		rule.ZIndex = 52
 		rule.LayoutOrder = 4
 	end
+	if line then
+		local quote = newLabel(right, "「" .. line[1] .. "」", 14, CardTheme.gold)
+		quote.Font = Enum.Font.Antique
+		quote.Size = UDim2.new(1, -6, 0, 0)
+		quote.AutomaticSize = Enum.AutomaticSize.Y
+		quote.TextXAlignment = Enum.TextXAlignment.Left
+		quote.ZIndex = 52
+		quote.LayoutOrder = 5
+	end
 	src.TextXAlignment = Enum.TextXAlignment.Left
 	src.TextYAlignment = Enum.TextYAlignment.Top
 	src.ZIndex = 52
-	src.LayoutOrder = 5
+	src.LayoutOrder = 6
 	local up = ctx.CB.upgradeInfo(book, id)
 	if up and owned > 0 and not readOnly then
 		local u = newLabel(right, string.format("강화 → %s: 같은 카드 %d장+1 보유, %d코인", ctx.CB.TIER_NAME[tier + 1], up.copies, up.coins), 13, Color3.fromRGB(240, 210, 130))
 		u.Size = UDim2.new(1, 0, 0, 36)
 		u.TextXAlignment = Enum.TextXAlignment.Left
 		u.ZIndex = 52
-		u.LayoutOrder = 6
+		u.LayoutOrder = 7
 	end
 	if owned > 0 and not readOnly then
 		local row = Instance.new("Frame")
