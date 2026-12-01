@@ -271,7 +271,45 @@ export function traceFailureResponsibility({failure='',responsibilityGraph={}}={
     return{function:node.name,score,exactFailureSymbolMention:functionMention,systems:node.systems,stateWrites:node.stateWrites,stateReads:node.stateReads,callers:node.calledBy,callees:node.calls,storageKeys:node.storageKeys,events:node.events};
   }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score||a.function.localeCompare(b.function)).slice(0,6);
   const primary=ranked[0]||null;
-  return{failure:clean(failure),failureSystems:systems,primaryTarget:primary?.function||null,candidates:ranked,causalChain:primary?['FAILURE_EVIDENCE',...(primary.events?.length?['INPUT_OR_EVENT_ENTRY']:[]),`RESPONSIBLE_FUNCTION:${primary.function}`,...(primary.stateWrites||[]).slice(0,4).map(x=>`STATE_WRITE:${x}`),...(primary.callees||[]).slice(0,4).map(x=>`DOWNSTREAM:${x}`)]:['FAILURE_EVIDENCE','RESPONSIBILITY_NOT_RESOLVED'],rule:'PATCH_PRIMARY_RESPONSIBILITY_THEN_REPLAY_ORIGINAL_FAILURE'};
+  // [데이터 흐름] 기존 책임 그래프에서 읽기 전용으로 다단계 호출 경로를 추적한다.
+  // 정적 후보 관계이지 실제 실행 순서 또는 쓰기 권한 증거가 아니다.
+  const byName=new Map(nodes.map(node=>[node.name,node]));
+  const maxDepth=4,maxPaths=24,maxStateLinks=32;
+  const tracePaths=direction=>{
+    if(!primary||!byName.has(primary.function))return {paths:[],truncated:false};
+    const seen=new Set([primary.function]),queue=[[primary.function]],paths=[];
+    let truncated=false;
+    for(let i=0;i<queue.length;i++){
+      const route=queue[i],node=byName.get(route.at(-1));
+      const next=uniq(node?.[direction]||[]).filter(name=>byName.has(name)&&!seen.has(name));
+      if(route.length-1>=maxDepth){if(next.length)truncated=true;continue;}
+      for(const name of next){
+        if(seen.has(name))continue;
+        if(paths.length>=maxPaths){truncated=true;break;}
+        seen.add(name);
+        const path=[...route,name];paths.push(path);queue.push(path);
+      }
+    }
+    return {paths,truncated};
+  };
+  const downstream=tracePaths('calls'),upstream=tracePaths('calledBy');
+  const related=new Set(primary?[primary.function,...downstream.paths.map(path=>path.at(-1)),
+    ...upstream.paths.map(path=>path.at(-1))]:[]);
+  const states=uniq([...related].flatMap(name=>[
+    ...(byName.get(name)?.stateWrites||[]),...(byName.get(name)?.stateReads||[])]));
+  const stateLinks=[];
+  for(const state of states){
+    if(stateLinks.length>=maxStateLinks)break;
+    const writers=nodes.filter(node=>(node.stateWrites||[]).includes(state)).map(node=>node.name);
+    const readers=nodes.filter(node=>(node.stateReads||[]).includes(state)).map(node=>node.name);
+    if(writers.length&&readers.length)stateLinks.push({state,writers:writers.slice(0,maxPaths),
+      readers:readers.slice(0,maxPaths),truncated:writers.length>maxPaths||readers.length>maxPaths});
+  }
+  const dependencyTrace={authority:'POTENTIAL_LEXICAL_DEPENDENCIES_ONLY',
+    runtimeVerified:false,writableScopeExpansionAllowed:false,
+    downstreamPaths:downstream.paths,upstreamPaths:upstream.paths,stateLinks,
+    truncated:downstream.truncated||upstream.truncated||states.length>maxStateLinks||stateLinks.some(row=>row.truncated)};
+  return{failure:clean(failure),failureSystems:systems,primaryTarget:primary?.function||null,candidates:ranked,dependencyTrace,causalChain:primary?['FAILURE_EVIDENCE',...(primary.events?.length?['INPUT_OR_EVENT_ENTRY']:[]),`RESPONSIBLE_FUNCTION:${primary.function}`,...(primary.stateWrites||[]).slice(0,4).map(x=>`STATE_WRITE:${x}`),...(primary.callees||[]).slice(0,4).map(x=>`DOWNSTREAM:${x}`)]:['FAILURE_EVIDENCE','RESPONSIBILITY_NOT_RESOLVED'],rule:'PATCH_PRIMARY_RESPONSIBILITY_THEN_REPLAY_ORIGINAL_FAILURE'};
 }
 
 export function buildCausalDebugPlan({failures=[],responsibilityGraph={}}={}){
