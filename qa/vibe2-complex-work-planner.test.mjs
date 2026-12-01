@@ -248,6 +248,52 @@ test('counterexample repair reproduces a dead-target bug and compares two real f
 });
 
 // [거짓 검증 차단] 최초 오류의 재현 실패, 다른 후보 지문, 비동기 오라클을 거부한다.
+// [최종 후보 재검증] 뒤 후보가 발견한 반례로 이전 성공 후보의 유효성을 다시 검사한다.
+test('counterexample repair invalidates earlier winners against later discovered failures',()=>{
+ const original='function hit(t){t.hp -= 10;return t.hp;}';
+ const sha=sourceDigest(original);
+ const candidates=['t.hp = Math.max(0,t.hp-10);','t.hp = Math.max(0,t.hp-20);',
+  'if (!t.dead) t.hp = Math.max(0,t.hp-10);'].map(replace=>({
+   edits:[{path:'game.js',find:'t.hp -= 10;',replace}]}));
+ const initial={sourceDigest:sha,reproduced:true,failureSignature:'negative-hp',
+  responsibleSymbols:['hit'],scenarioId:'zero'};
+ const execute=(candidate,scenario)=>{
+  const code=candidate?original.replace(candidate.edits[0].find,candidate.edits[0].replace):original;
+  const t=scenario==='zero'?{hp:0,dead:false}:{hp:50,dead:true};
+  return vm.runInNewContext(code+'\nhit(t);',{t});
+ };
+ const options={sourceDigest:sha,failures:[initial],allowedPaths:['game.js'],compareValidated:true,
+  generate:({attempt})=>candidates[attempt],maxAttempts:3,approvedBudget:3,
+  evaluate:(candidate,{attempt})=>{
+   assert.equal(execute(candidate,'zero'),0);
+   if(attempt===1){
+    assert.notEqual(execute(candidate,'dead'),50);
+    return {pass:false,reproduced:true,failureSignature:'dead-damage',responsibleSymbols:['hit'],scenarioId:'dead'};
+   }
+   return {pass:true};
+  },
+  replay:({failure,candidate,fingerprint})=>({
+   sourceDigest:sha,failureSignature:failure.failureSignature,patchFingerprint:fingerprint,
+   reproduced:failure.scenarioId==='zero'?execute(candidate,'zero')<0:execute(candidate,'dead')!==50
+  })};
+ const result=runCodegenCounterexampleRepair(options);
+ assert.equal(result.status,'CANDIDATE_VALIDATED');
+ assert.deepEqual(result.candidate,candidates[2]);
+ assert.equal(result.selection.validated,1);
+ assert.equal(result.attempts[0].pass,true,'historical initial observation remains intact');
+ assert.equal(result.attempts[0].finalCounterexamplesVerified,false);
+ assert.equal(result.attempts[0].finalFailureSignature,'dead-damage');
+ assert.equal(result.attempts[0].causalReplayVerified,false);
+ assert.equal(result.attempts[2].finalCounterexamplesVerified,true);
+ assert.equal(result.causalReplayVerified,true);
+ assert.equal(result.runtimeVerified,false);
+ assert.equal(result.sourceWrite,false);
+ const exhausted=runCodegenCounterexampleRepair({...options,maxAttempts:2,approvedBudget:2});
+ assert.equal(exhausted.status,'BLOCKED');
+ assert.equal(exhausted.reason,'COUNTEREXAMPLE_REPLAY_NOT_RESOLVED');
+ assert.equal(exhausted.attempts[0].finalCounterexamplesVerified,false);
+});
+
 test('counterexample replay fails closed on invalid provenance and unresolved bugs',()=>{
  const sha=sourceDigest('legacy'),failure={sourceDigest:sha,reproduced:true,
   failureSignature:'dead-hit',responsibleSymbols:['attack']};

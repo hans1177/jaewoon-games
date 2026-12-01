@@ -42,7 +42,7 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
    writableSymbols.set(id,matches[0]);
   }
  }
- const seen=new Set(),counterexamples=[],attempts=[];
+ const seen=new Set(),counterexamples=[],attempts=[],validatedCandidates=[];
  let skippedDuplicate=false,replayUnresolved=false,best=null,validated=0;
  for(const failure of failures){
   if(!failure||failure.sourceDigest!==sourceSha||failure.reproduced!==true||
@@ -151,9 +151,12 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
    // [후보 비교] 서로 독립적으로 통과한 후보 중 수정 파일 수, 변경 면적이 작은 안을 선택한다.
    const size=changed; // 원래 앵커 길이가 아니라 실제 변경 범위로 비교한다.
    const fileCount=new Set(edits.map(row=>row[0])).size;
+   const accepted={candidate,fingerprint,size,fileCount,actualGamePlaytest:result.actualGamePlaytest===true,
+    checkedCounterexamples:counterexamples.length,attemptRecord:attempts.at(-1)};
+   validatedCandidates.push(accepted);
    if(best===null||fileCount<best.fileCount||fileCount===best.fileCount&&
       (size<best.size||size===best.size&&fingerprint<best.fingerprint))
-    best={candidate,fingerprint,size,fileCount,actualGamePlaytest:result.actualGamePlaytest===true};
+    best=accepted;
    if(!compareValidated)break;
    continue;
   }
@@ -171,6 +174,39 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
     (result.patchFingerprint!==undefined&&result.patchFingerprint!==fingerprint))
    return {status:'BLOCKED',reason:'UNREPRODUCED_OR_UNSCOPED_FAILURE',attempts,sourceWrite:false,runtimeVerified:false};
   counterexamples.push({...result,sourceDigest:sourceSha,patchFingerprint:fingerprint});
+ }
+ // [최종 인과 검증] 뒤 후보에서 새로 발견된 반례가 앞서 통과한 후보에도 적용되는지 확인한다.
+ // 같은 원본/후보 지문으로 모든 추가 반례를 해소한 후보만 최종 선택한다.
+ if(replay!==null&&compareValidated&&validatedCandidates.length){
+  best=null;validated=0;
+  for(const row of validatedCandidates){
+   let finalPass=true,checked=0;
+   const replayed=new Set(counterexamples.slice(0,row.checkedCounterexamples).map(failure=>
+    JSON.stringify([failure.failureSignature,failure.responsibleSymbols.slice().sort(),
+      failure.counterexampleId??null,failure.scenarioId??null,failure.args??null,failure.initialState??null,
+      failure.replayOriginFingerprint??failure.patchFingerprint??''])));
+   for(const failure of counterexamples.slice(row.checkedCounterexamples)){
+    const key=JSON.stringify([failure.failureSignature,failure.responsibleSymbols.slice().sort(),
+      failure.counterexampleId??null,failure.scenarioId??null,failure.args??null,failure.initialState??null,
+      failure.replayOriginFingerprint??failure.patchFingerprint??'']);
+    if(replayed.has(key))continue;
+    replayed.add(key);checked++;
+    const after=replay({phase:'AFTER',sourceDigest:sourceSha,failure,candidate:row.candidate,fingerprint:row.fingerprint});
+    if(after&&typeof after.then==='function')throw Error('VIBE2_REPAIR_SYNCHRONOUS_REPLAY_REQUIRED');
+    if(after?.sourceDigest!==sourceSha||after?.failureSignature!==failure.failureSignature||
+      after?.patchFingerprint!==row.fingerprint||after?.reproduced!==false){
+     finalPass=false;replayUnresolved=true;
+     row.attemptRecord.finalFailureSignature=failure.failureSignature;
+     break;
+    }
+   }
+   row.attemptRecord.finalCounterexamplesVerified=finalPass;
+   row.attemptRecord.additionalReplayedCases=checked;
+   if(!finalPass){row.attemptRecord.causalReplayVerified=false;continue;}
+   validated++;
+   if(best===null||row.fileCount<best.fileCount||row.fileCount===best.fileCount&&
+     (row.size<best.size||row.size===best.size&&row.fingerprint<best.fingerprint))best=row;
+  }
  }
  if(best!==null)return {status:'CANDIDATE_VALIDATED',candidate:best.candidate,attempts,counterexamples,
   actualGamePlaytest:best.actualGamePlaytest,sourceWrite:false,runtimeVerified:false,
