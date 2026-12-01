@@ -3138,3 +3138,46 @@ test('verified cross-game algorithm seeds retain distinct feature benchmarks and
  assert.ok(result.blocked.some(x=>x.knowledgeId==='max-origin'));
  assert.ok(result.concepts.some(x=>x.evidenceId==='duplicate-max'));
 });
+
+
+// [실패 재사용] 같은 기능의 반복 검증 실패만 다음 탐색의 순서에 영향을 준다.
+test('algorithm strategy reuses repeated benchmark failures without granting alternative verification',()=>{
+ const ast='BOUNDED_AST_EVOLUTION_CEGIS',enumerative='BOUNDED_ENUMERATIVE_CEGIS';
+ const record=(id,revision,benchmarkKey,result='FAIL',strategy=ast,extra={})=>({
+  evidenceId:id,gameId:'game',platform:'WEB',domain:'AI',sourceRevision:revision,
+  playtestSourceRevision:revision,playtestRunId:123456,actualGamePlaytest:true,
+  gameSourceChanged:true,saveAndBalancePreserved:true,heldOutCases:3,regressionCount:0,
+  result,benchmarkKey,searchStrategy:strategy,ast:['abs',['param',0]],
+  reproduced:result==='FAIL',counterexampleId:'case-'+id,failureSignature:'WRONG_RESULT',
+  proof:{evidenceId:id,sourceRevision:revision,independentQa:'PASS',regression:'PASS',
+   runtime:'PASS',actualPlatformRuntime:true},...extra});
+ const rev=x=>x.repeat(40);
+ const learned=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:[
+  record('bad-a',rev('a'),'combat'),record('duplicate-a',rev('a'),'combat'),
+  record('bad-b',rev('b'),'combat'),record('unrelated',rev('c'),'movement'),
+  record('pass-d',rev('d'),'movement','PASS'),record('pass-e',rev('e'),'movement','PASS'),
+  record('pass-f',rev('f'),'movement','PASS'),
+  record('infra',rev('9'),'combat','FAIL',ast,{failureClass:'RUNNER_OR_INFRASTRUCTURE_FAILURE'})
+ ]});
+ assert.equal(learned.negative,4);
+ assert.equal(learned.rejected,1);
+ const choose=(benchmarkKey,stateInput=learned.state)=>preferVerifiedAlgorithmStrategy({
+  stateInput,platform:'WEB',domain:'AI',benchmarkKey});
+ const result=choose('combat');
+ assert.equal(result.strategy,null);
+ assert.equal(result.eligible,false);
+ assert.equal(result.advisoryStrategy,enumerative);
+ assert.equal(result.selectionReason,'REPEATED_BENCHMARK_FAILURE');
+ assert.deepEqual(result.repeatedFailures,[{strategy:ast,signature:'WRONG_RESULT',evidenceIds:['bad-a','bad-b']}]);
+ assert.equal(result.sourceWriteAuthorized,false);
+ assert.equal(choose('movement').strategy,ast);
+ assert.equal(choose('unknown').advisoryStrategy,null);
+ assert.equal(choose('').advisoryStrategy,null);
+ const contaminated=JSON.parse(JSON.stringify(learned.state));
+ contaminated.algorithmEvolutionMemory.failures.find(row=>row.id==='bad-b').failureClass='RUNNER_OR_INFRASTRUCTURE_FAILURE';
+ assert.equal(choose('combat',contaminated).advisoryStrategy,null);
+ const opposite=applyVerifiedAlgorithmEvolution(learned.state,{algorithmEvolutionEvidence:[
+  record('enum-bad-c',rev('c'),'combat','FAIL',enumerative),
+  record('enum-bad-d',rev('d'),'combat','FAIL',enumerative)]});
+ assert.equal(choose('combat',opposite.state).advisoryStrategy,null);
+});
