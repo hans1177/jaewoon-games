@@ -1070,35 +1070,53 @@ def resident_profile_budget(game):
     defaults = dict(re.findall(r'^\t(\w+) = \{ "([a-z0-9_]+)",', tables["NPC_REGISTERED_ACCESSORY"], re.M))
     if not profiles or not defaults:
         raise ValueError("주민 기본 구성 추출 실패")
-    cache = {}
-    report = []
+    # 후보 원본은 기본 착용 합계와 분리한다. 서로 교체되는 헤어를 모두 착용한 것으로 세지 않는다.
+    candidate_names = set()
+    for table in ("NPC_REGISTERED_HAIR", "NPC_SHARED_CULTURE_HAIR"):
+        match = re.search(r"^local " + table + r" = \{\n(.*?)^\}", pose, re.M | re.S)
+        if not match:
+            raise ValueError("주민 헤어 후보표 없음: " + table)
+        candidate_names.update(re.findall(r'"(hair_[a-z0-9_]+)"', match.group(1)))
+    candidate_names.update(key.split("/", 1)[1] for key in registered
+                           if key.startswith("People/hair_"))
+    # 등록된 사람 머리/몸체 조각은 별도 원본 재고이며 R15 기본 몸체의 증거가 아니다.
+    candidate_names.update(key.split("/", 1)[1] for key in registered
+                           if re.fullmatch(r"People/(?:head_[fm]|(?:male|female)_(?:peasant|ranger)_[a-z0-9_]+)", key))
+    profile_names = {}
     for profile, block in profiles:
         names = re.findall(r'^\t\t\{ "([a-z0-9_]+)", "\w+",', block, re.M)
         if not names:
             raise ValueError("빈 주민 착용표: " + profile)
         if profile in defaults:
             names.append(defaults[profile])
+        profile_names[profile] = names
+        candidate_names.update(names)
+
+    cache = {}
+    for name in sorted(candidate_names):
+        key = "People/" + name
+        source = game / "assets/people" / (name + ".glb")
+        record = registered.get(key, {})
+        try:
+            if not record.get("assetId") or record.get("usePermissionGranted") is not True:
+                raise ValueError("등록 또는 권한 미확인")
+            if not source.is_file():
+                raise ValueError("로컬 원본 없음")
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            if digest != record.get("sourceSha256"):
+                raise ValueError("등록 원본 해시 미확인")
+            g = Glb.load(str(source))
+            V, F, _ = mesh_world_geometry(g, Scene(g))
+            if not len(F) or not len(V) or not np.isfinite(V).all():
+                raise ValueError("빈 메시 또는 비정상 기하")
+            cache[name] = (len(F), None)
+        except (ValueError, OSError, KeyError, TypeError, IndexError, struct.error) as exc:
+            cache[name] = (None, str(exc)[:120])
+
+    report = []
+    for profile, names in profile_names.items():
         parts, unknown = [], []
         for name in names:
-            if name not in cache:
-                key = "People/" + name
-                source = game / "assets/people" / (name + ".glb")
-                record = registered.get(key, {})
-                try:
-                    if not record.get("assetId") or record.get("usePermissionGranted") is not True:
-                        raise ValueError("등록 또는 권한 미확인")
-                    if not source.is_file():
-                        raise ValueError("로컬 원본 없음")
-                    digest = hashlib.sha256(source.read_bytes()).hexdigest()
-                    if digest != record.get("sourceSha256"):
-                        raise ValueError("등록 원본 해시 미확인")
-                    g = Glb.load(str(source))
-                    V, F, _ = mesh_world_geometry(g, Scene(g))
-                    if not len(F) or not len(V) or not np.isfinite(V).all():
-                        raise ValueError("빈 메시 또는 비정상 기하")
-                    cache[name] = (len(F), None)
-                except (ValueError, OSError, KeyError, TypeError, IndexError, struct.error) as exc:
-                    cache[name] = (None, str(exc)[:120])
             count, error = cache[name]
             if count is None:
                 unknown.append({"asset": name, "reason": error})
@@ -1113,6 +1131,12 @@ def resident_profile_budget(game):
     return {"scope": "DEFAULT_POSE_PROFILE_BASELINE_NOT_RUNTIME", "budget": RESIDENT_TRI_BUDGET,
             "recommendedBudget": RESIDENT_TRI_RECOMMENDED,
             "runtimeVerified": False, "profiles": report,
+            "fullResidentBudgetVerified": False,
+            "baseRigTriangles": None,
+            "candidateSourceInventory": [
+                {"asset": name, "triangles": count, "reason": error}
+                for name, (count, error) in cache.items()
+            ],
             "excludes": ["R15 base rig", "dynamic hair/culture/profession", "LOD", "job gear"]}
 
 
