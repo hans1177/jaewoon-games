@@ -1781,3 +1781,19 @@ test('납품 구매 수량과 항해 보급비 부족은 실제 구매 한도 �
  for(const [need,coins,unit,expected] of [[20,0,4,0],[20,3,4,0],[20,4,4,1],[20,40,4,10],[20,100,4,20],[0,100,4,0]])assert.equal(Math.min(need,Math.floor(coins/Math.max(1,unit))),expected);
  for(const [buyable,expected] of [[0,1],[1,1],[3,3],[20,20]])assert.equal(Math.max(1,buyable),expected);
 });
+
+test('해전 길잡이와 함대전 이어하기는 현재 작전과 선체를 확인하고 카드 중복 진입을 막는다',()=>{
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ const nav=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
+ const war=game.split('function RENDERERS.war()')[1].split('function RENDERERS.battle()')[0];
+ const battle=game.split('function RENDERERS.battle()')[1].split('function RENDERERS.')[0];
+ const deck=game.split('function H.openDeck(onlyOpen: boolean?, initialTab: string?)')[1].split('deckBtn.Activated:Connect')[0];
+ const settle=game.split('local nextWar = view and view.war')[1].split('H.call = call')[0];
+ for(const token of ['step.tab == "battle" and not step.page then step.page = "sortie"','step.tab == "battle" and view.war and step.page == "sortie"'])assert.ok(guide.includes(token),token);
+ assert.ok(nav.includes('sectionPage == "skills" or sectionPage == "sortie" or sectionPage == "log"'));
+ for(const token of ['view.ship.hull < view.ship.maxHull * 0.25','if not view.war or not view.war.next then return end','openTab("yard", nil, nil, "maintenance")'])assert.ok(war.includes(token),token);
+ for(const token of ['local canHunt = not view.war and view.ship.hull >= view.ship.maxHull * 0.3','enabled = canHunt','if not view.war then call("Hunt"','openTab("war")'])assert.ok(battle.includes(token),token);
+ for(const token of ['(action == "WarStart" or action == "WarNext") and finalWinner == "a"','w.id == warId and w.wave == wave and w.next and not inField and not busy','currentTab == returnTab and main.Visible and sh.hull >= sh.maxHull * 0.25','not (view.lastBattle and view.lastBattle.pending)'])assert.ok(settle.includes(token),token);
+ for(const token of ['if open ~= layer or inField or startingDuel then return end','startingDuel = true','startingDuel = false','if open ~= layer or inField then return end'])assert.ok(deck.includes(token),token);
+ for(const [hull,max,expected] of [[24,100,false],[25,100,true],[30,100,true],[49,200,false],[50,200,true]])assert.equal(hull>=max*0.25,expected);
+});

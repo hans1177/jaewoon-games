@@ -3958,13 +3958,19 @@ do
 				end,
 			})
 		end
+		local startingDuel = false
 		local function startPractice()
+			if open ~= layer or inField or startingDuel then return end
 			local bk = bookOf()
 			playCardOnly("연습전", "CardPractice", {}, { kind = "boarding", seed = 51, my = {}, foe = {}, book = { ids = bk.practiceIds, tier = {}, bonus = {}, practice = true } })
 		end
 		local function startDuel(questId: string?)
 			-- [이야기 카드 대결] questId 를 주면 서버가 정한 지도자 덱(duelFoe)과 겨룬다.
+			if open ~= layer or inField or startingDuel then return end
+			startingDuel = true
 			local r = call("CardDuelStart", if questId then { questId = questId } else nil)
+			startingDuel = false
+			if open ~= layer or inField then return end
 			local seed = view and view.cardbook and view.cardbook.duelSeed
 			local foe = view and view.cardbook and view.cardbook.duelFoe
 			if r and r.ok and seed then
@@ -4793,11 +4799,19 @@ local function call(action, payload)
 				applyView()
 				main.Visible = true
 				render()
-				task.delay(1.6, function()
-					if view and view.war and view.war.next and not inField then
-						call("WarNext")
-					end
-				end)
+				-- 다음 차수는 동일 작전의 승리 후에만 자동 시작한다. 손상된 선체로 작전을 잃지 않게 한다.
+				local nextWar = view and view.war
+				if (action == "WarStart" or action == "WarNext") and finalWinner == "a" and nextWar and nextWar.next then
+					local warId, wave, returnTab = nextWar.id, nextWar.wave, currentTab
+					task.delay(1.6, function()
+						local w, sh = view and view.war, view and view.ship
+						if w and sh and w.id == warId and w.wave == wave and w.next and not inField and not busy
+							and currentTab == returnTab and main.Visible and sh.hull >= sh.maxHull * 0.25
+							and not (view.lastBattle and view.lastBattle.pending) then
+							call("WarNext")
+						end
+					end)
+				end
 			end,
 		})
 	end
@@ -14153,6 +14167,11 @@ do
 			step = if knowledgeStep and not knowledgeStep.block then knowledgeStep else freeStep or knowledgeStep
 		end
 		if step then
+			-- 해전 목표가 전투 기록이나 스킬 편성에 머물지 않게 실제 출격 화면을 지정한다.
+			if step.tab == "battle" and not step.page then step.page = "sortie" end
+			if step.tab == "battle" and view.war and step.page == "sortie" then
+				step.text, step.tab, step.page, step.warId = "진행 중인 함대전 확인", "war", nil, view.war.id
+			end
 			if (step.tab == "battle" or step.tab == "war") and (hullRatio < 0.5 or crewRatio < 0.5) then
 				step.block = "선체·승조원 부족 · 정비 조건 확인"
 				step.text, step.tab, step.page = "전투 전에 정비 확인", "yard", "maintenance"
@@ -19543,7 +19562,11 @@ function RENDERERS.quest()
 		elseif q.kind == "war_clear" then
 			if w then
 				if w.id == targetId then
-					caption, enabled, action = "해전 이어하기", w.next == true, function() call("WarNext") end
+					if w.next and view.ship.hull < view.ship.maxHull * 0.25 then
+						caption, enabled, action = "선체 수리", true, function() openTab("yard", nil, nil, "maintenance") end
+					else
+						caption, enabled, action = "해전 이어하기", w.next == true, function() call("WarNext") end
+					end
 					detail ..= string.format(" · %d/%d파도", w.wave, w.total)
 				else
 					caption, enabled = "다른 작전 진행 중", false
@@ -19813,8 +19836,12 @@ function RENDERERS.war()
 	local w = view.war
 	if w then
 		add(function()
-			return mkRow(content, string.format("진행 중: %s (%d/%d파도)", w.name, w.wave, w.total), if w.next then "다음 적이 기다려요" else "전투를 마무리하세요", {
-				{ text = "계속", color = COLORS.red, enabled = w.next == true, onClick = function() call("WarNext") end },
+			local needsRepair = w.next and view.ship.hull < view.ship.maxHull * 0.25
+			return mkRow(content, string.format("진행 중: %s (%d/%d파도)", w.name, w.wave, w.total), if needsRepair then "선체 25% 미만 · 작전 유지 후 수리" elseif w.next then "다음 적이 기다려요" else "전투를 마무리하세요", {
+				{ text = if needsRepair then "선체 수리" else "계속", color = COLORS.red, enabled = w.next == true, onClick = function()
+					if not view.war or not view.war.next then return end
+					if view.ship.hull < view.ship.maxHull * 0.25 then openTab("yard", nil, nil, "maintenance") else call("WarNext") end
+				end },
 			}, 64)
 		end)
 	end
@@ -19926,8 +19953,16 @@ function RENDERERS.battle()
 	end)
 	if page == "sortie" then
 		add(function() return mkHeader(content, "출격 대상") end)
+		if view.war then
+			add(function()
+				return mkRow(content, "함대전 진행 중", "일반 출격은 진행 중인 작전을 종료해요. 기존 작전을 이어가세요.", {
+					{ text = "작전 확인", color = COLORS.gold, onClick = function() openTab("war") end },
+				}, 82)
+			end)
+		end
 		add(function()
-		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = "기존 일반 해전 · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt") end } }
+		local canHunt = not view.war and view.ship.hull >= view.ship.maxHull * 0.3
+		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = "기존 일반 해전 · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt") end end } }
 		for _, target in {
 			{ "pirate", "해적 습격선", "접근 기동 · 백병 특화", "battle" },
 			{ "smuggler", "무장 밀수선", "빠른 기동 · 사슬탄", "route" },
@@ -19936,7 +19971,7 @@ function RENDERERS.battle()
 			{ "fort", "해안 요새 포격", "고정 포대 · 포격으로만 파괴", "war" },
 			{ "escort", "상선 호위", "상선 내구가 소진되기 전 해적 격퇴", "trade" },
 		} do
-			table.insert(tiles, { icon = target[4], title = target[2], sub = target[3] .. " · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt", { kind = target[1] }) end })
+			table.insert(tiles, { icon = target[4], title = target[2], sub = target[3] .. " · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt", { kind = target[1] }) end end })
 		end
 		for _, b in view.bosses do
 			table.insert(tiles, { icon = "battle", title = b.name, sub = if b.blocked then b.blocked else string.format("격파 %d회", b.defeated), btn = "도전", color = COLORS.red, enabled = b.blocked == nil, onClick = function() call("ChallengeBoss", { bossId = b.id }) end })
@@ -23225,7 +23260,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	-- 입문 목표는 기존 메뉴의 실제 조작 구역을 연다.
 	if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance" or sectionPage == "compare") then H.yardMenuPage = sectionPage
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
-	elseif tabId == "battle" and sectionPage == "skills" then H.battleMenuPage = "skills"
+	elseif tabId == "battle" and (sectionPage == "skills" or sectionPage == "sortie" or sectionPage == "log") then H.battleMenuPage = sectionPage
 	elseif tabId == "harbor" and table.find({ "overview", "trade", "finance", "build", "depart", "tavern" }, sectionPage) then
 		H.harborPage = sectionPage
 		if view and view.player then H.harborPagePort = view.player.portId end
