@@ -2134,6 +2134,39 @@ test('deterministic complex synthesis generates a scoped guard alternative after
  assert.equal(fs.readFileSync(file,'utf8'),original);
 });
 
+test('adaptive complex replanning preserves earlier scoped alternatives across two known failed candidates',t=>{
+ const {repo,root}=fixture(t),file=path.join(root,'game.js');
+ const original='const defaults={dead:false,hp:10};\nfunction hit(a){a.hp -= 1;}\nfunction strike(a){a.hp -= 2;}\n';
+ fs.writeFileSync(file,original);
+ const order={gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,
+  goal:'함수 hit에서 a.dead이면 중단해; 함수 hit에서 a.hp <= 0이면 중단해; 함수 strike에서 a.dead이면 중단해; 함수 strike에서 a.hp <= 0이면 중단해'};
+ const opts={sourceRoot:root,responsibleFiles:['game.js'],target:'web',repositoryRoot:repo,order};
+ const first=compileSourceBoundComplexRequest(opts);
+ assert.equal(first.status,'CANDIDATE',JSON.stringify(first.unresolved));
+ const [a,b]=first.candidate.complexPlan.atoms;
+ assert.equal(first.candidate.complexPlan.atoms.length,2);
+ const single=createComplexGameCandidate({plan:first.plan,sourceRoot:root,target:'web',splitGuardId:a.id});
+ const failure=(candidate,symbols,signature)=>({sourceDigest:first.plan.index.digest,reproduced:true,
+  responsibleSymbols:symbols,failureSignature:signature,patchFingerprint:sourceDigest(JSON.stringify(candidate.edits))});
+ const next=compileSourceBoundComplexRequest({...opts,order:{...order,vibe59ComplexCounterexamples:[
+  failure(first.candidate,[b.ownerSymbol],'FIRST_FAILURE'),
+  failure(single,[a.ownerSymbol],'SECOND_FAILURE')
+ ]}});
+ assert.equal(next.status,'CANDIDATE',JSON.stringify(next.unresolved));
+ assert.deepEqual(next.candidate.complexRepair.attemptedGuardAlternatives,[a.id,b.id]);
+ assert.ok(next.candidate.complexPlan.atoms.every(atom=>atom.guardStrategy==='split-or'));
+ assert.equal(next.candidate.complexPlan.requirementCount,4);
+ const docs=new Map([['game.js',original]]);
+ applyExactEdits(root,next.candidate.edits,{documents:docs});
+ const game=vm.runInNewContext(docs.get('game.js')+';({hit,strike})');
+ const dead={dead:true,hp:10};game.hit(dead);game.strike(dead);assert.equal(dead.hp,10);
+ const alive={dead:false,hp:10};game.hit(alive);game.strike(alive);assert.equal(alive.hp,7);
+ assert.equal(next.candidate.runtimeVerified,false);
+ assert.equal(next.candidate.complexRepair.causalReplayVerified,false);
+ assert.throws(()=>createComplexGameCandidate({plan:first.plan,sourceRoot:root,splitGuardIds:[a.id,'unapproved']}),/GUARD_ALTERNATIVE_SCOPE/);
+ assert.equal(fs.readFileSync(file,'utf8'),original);
+});
+
 test('deterministic complex synthesis avoids repeated reads while rechecking the final source revision',t=>{
  const {repo,root}=fixture(t),file=path.join(root,'game.js');
  const source='const defaults={dead:false};\nfunction hit(a){a.hp -= 1;}\n';
