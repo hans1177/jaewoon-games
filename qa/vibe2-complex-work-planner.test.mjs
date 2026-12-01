@@ -106,6 +106,30 @@ test('stale source, conflicting writes, cycle and ungrounded fields block unchan
  assert.equal(planComplexGameWork({...options,order:{...order,goal:'함수 hit에서 a.unknown이면 중단해'}}).status,'BLOCKED');
  assert.equal(fs.readFileSync(file,'utf8'),source);
 });
+test('complex work decomposition preserves explicit order and rejects unresolved dependency selectors',t=>{
+ const {root}=fixture(t),source='const state={dead:false};\nfunction first(a){\n a.hp-=1;\n}\nfunction second(a){\n a.hp-=1;\n}\nfunction third(a){\n a.hp-=1;\n}';
+ const file=path.join(root,'game.js');fs.writeFileSync(file,source);
+ const order={gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,
+  goal:'함수 third에서 a.dead이면 중단해; 함수 second에서 a.dead이면 중단해; 함수 first에서 a.dead이면 중단해'};
+ const options={order,sourceRoot:root,responsibleFiles:['game.js'],target:'web',baseRevisionSha:revision};
+ const plan=dependencies=>planComplexGameWork({...options,order:{...order,vibe59ComplexDependencies:dependencies}});
+ const ordered=plan({third:['second'],second:['first','first']});
+ assert.equal(ordered.status,'BOUND');
+ assert.deepEqual(ordered.nodes.map(node=>node.functionName),['first','second','third']);
+ assert.deepEqual(ordered.nodes[1].dependsOn,[ordered.nodes[0].id]);
+ assert.deepEqual(ordered.nodes[2].dependsOn,[ordered.nodes[1].id]);
+ for(const [dependencies,code] of [
+  [{ghost:['first']},'MISSING_DEPENDENCY_SELECTOR'],
+  [{third:['ghost']},'MISSING_DEPENDENCY'],
+  [{third:'second'},'INVALID_DEPENDENCY'],
+  [['first'],'INVALID_DEPENDENCY'],
+  [{third:[' second ']},'INVALID_DEPENDENCY'],
+  [{third:['second'],second:['first'],first:['third']},'DEPENDENCY_CYCLE']
+ ]){
+  const rejected=plan(dependencies);assert.equal(rejected.status,'BLOCKED');assert.equal(rejected.unresolved[0].code,code);
+ }
+ assert.equal(fs.readFileSync(file,'utf8'),source);
+});
 test('Roblox source candidates retain server ownership and distinct multi-file source evidence',t=>{
  const {repo,root}=fixture(t,'roblox');fs.mkdirSync(path.join(root,'server'));
  const files=['server/Hit.server.luau','server/Award.server.luau'];
