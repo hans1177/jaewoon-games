@@ -38,7 +38,7 @@ return function(D, S)
 		end
 		local slots = D.Specialties.slotsFor(def.class)
 		if #state.companions > slots then
-			return false, string.format("새 배의 동료 정원은 %d명이에요 (현재 %d명). 먼저 동료를 정리해 주세요", slots, #state.companions)
+			return false, string.format("새 배의 동료 정원은 %d명이에요 (현재 %d명). 먼저 동료를 정리해 주세요", slots, tonumber(#state.companions) or 0)
 		end
 		local old = S.State.shipDef(state)
 		local net = def.price - math.floor(old.price * TRADE_IN_RATE)
@@ -318,7 +318,7 @@ return function(D, S)
 		local newDef = D.Ships.Ships[f.id]
 		local slots = D.Specialties.slotsFor(newDef.class)
 		if #state.companions > slots then
-			return false, string.format("새 기함의 동료 정원은 %d명이에요 (현재 %d명). 먼저 동료를 정리해 주세요", slots, #state.companions)
+			return false, string.format("새 기함의 동료 정원은 %d명이에요 (현재 %d명). 먼저 동료를 정리해 주세요", slots, tonumber(#state.companions) or 0)
 		end
 		local oldDef = S.State.shipDef(state)
 		local oldId, oldHull, oldDesign = state.ship.id, state.ship.hull, state.ship.sailDesign
