@@ -2292,6 +2292,7 @@ function NavalBattle.play(opts)
 	stickBase.BackgroundColor3 = Color3.fromRGB(20, 34, 54)
 	stickBase.BackgroundTransparency = 0.35
 	stickBase.BorderSizePixel = 0
+	stickBase.Active = true
 	stickBase.Parent = gui
 	do
 		local c = Instance.new("UICorner")
@@ -2319,7 +2320,7 @@ function NavalBattle.play(opts)
 	local function stickUpdate(pos)
 		local center = stickBase.AbsolutePosition + stickBase.AbsoluteSize / 2
 		local d = Vector2.new(pos.X, pos.Y) - center
-		local r = stickBase.AbsoluteSize.X / 2
+		local r = math.max(1, stickBase.AbsoluteSize.X / 2)
 		if d.Magnitude > r then
 			d = d.Unit * r
 		end
@@ -2335,7 +2336,8 @@ function NavalBattle.play(opts)
 		knob.Position = UDim2.fromScale(0.5, 0.5)
 	end
 	stickBase.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+		-- 조타 중 다른 손가락이 닿아도 최초 입력의 소유권을 유지한다.
+		if not stickTouch and (i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1) then
 			stickTouch = i
 			stickUpdate(i.Position)
 		end
@@ -2346,10 +2348,11 @@ function NavalBattle.play(opts)
 		end
 	end))
 	table.insert(conns, game:GetService("UserInputService").InputEnded:Connect(function(i)
-		if stickTouch and (i == stickTouch or i.UserInputType == Enum.UserInputType.MouseButton1) then
+		if stickTouch and (i == stickTouch or (stickTouch.UserInputType == Enum.UserInputType.MouseButton1 and i.UserInputType == Enum.UserInputType.MouseButton1)) then
 			stickRelease()
 		end
 	end))
+	table.insert(conns, game:GetService("UserInputService").WindowFocusReleased:Connect(stickRelease))
 	speedBtn.Activated:Connect(function()
 		throttle = if throttle >= 1 then 0.45 elseif throttle > 0.4 then 0 else 1
 		-- [해상 가속 광륜·섬광] 지상 무기교체와 동일하게 1회 회전하며 기존 객체만 재사용한다.
@@ -2400,6 +2403,7 @@ function NavalBattle.play(opts)
 				useSkill(sk)
 			end
 		end
+		if stickTouch then return end
 		if i.KeyCode == Enum.KeyCode.A or i.KeyCode == Enum.KeyCode.Left then
 			steerDir = -1 -- [좌현 조향] 스틱과 키보드 좌측을 일치시킨다
 		elseif i.KeyCode == Enum.KeyCode.D or i.KeyCode == Enum.KeyCode.Right then
@@ -2407,7 +2411,7 @@ function NavalBattle.play(opts)
 		end
 	end))
 	table.insert(conns, UIS.InputEnded:Connect(function(i)
-		if i.KeyCode == Enum.KeyCode.A or i.KeyCode == Enum.KeyCode.Left or i.KeyCode == Enum.KeyCode.D or i.KeyCode == Enum.KeyCode.Right then
+		if not stickTouch and (i.KeyCode == Enum.KeyCode.A or i.KeyCode == Enum.KeyCode.Left or i.KeyCode == Enum.KeyCode.D or i.KeyCode == Enum.KeyCode.Right) then
 			steerDir = 0
 		end
 	end))
