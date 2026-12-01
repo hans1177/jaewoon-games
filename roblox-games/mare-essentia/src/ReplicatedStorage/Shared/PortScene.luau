@@ -5771,19 +5771,32 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					edge.CastShadow = false
 				end
 			end
-			if p < pairsN then
-				local t = (p + 0.5) / math.max(1, pairsN)
-				-- [계단식·골목형] 동일한 주택 수를 유지한 채 행 시작점만 교차 배치한다.
-				-- 구시가지·외곽의 필지 시작점은 항구와 골목마다 고정한다. 도로 중심은 변경하지 않는다.
+		end
+	end
+	-- 광장과 가까운 구획부터 양쪽 주거 행을 채운다. 한쪽 외곽이 반대편 구시가지보다 먼저 상한을 소모하지 않는다.
+	-- 운하형은 같은 구획 안에서 수로보다 육상 보행 골목을 바라보는 행을 먼저 배치한다.
+	-- 기존 필지 키·좌표·행 상한 및 실시간 증축 순서를 동일한 fillRow에서 유지한다.
+	local residentialFirstSide = if seeded(info.portId .. ":residential-priority"):NextInteger(0, 1) == 0 then -1 else 1
+	for p = 0, pairsN - 1 do
+		local t = (p + 0.5) / math.max(1, pairsN)
+		local laneZ = laneCenters[p]
+		local nextLaneZ = laneCenters[p + 1]
+		local waterLane = if identity then villageLayout == "canal" else P.canal or info.portId == "venice"
+		local firstRow = if waterLane and p % 2 == 1 then 2 else 1
+		for _, rowIndex in { firstRow, 3 - firstRow } do
+			for _, side in { residentialFirstSide, -residentialFirstSide } do
 				local rowShift = if villageLayout == "terrace" then -math.min(12, 3 + 3 * p)
 					elseif villageLayout == "organic" then seeded(info.portId .. ":row-shift:" .. side .. ":" .. p):NextInteger(-8, 8)
 					elseif villageLayout == "canal" then (if side > 0 then -3 else 3) else 0
-				fillRow(side * (laneZ + laneWidth / 2 + 6 + S / 2), t, cityRowStart + rowShift, side, p, 1)
-				local nextLaneZ = laneCenters[p + 1]
-				fillRow(side * (nextLaneZ - laneWidth / 2 - 6 - S / 2), t, cityRowStart - rowShift, side, p, 2)
+				if rowIndex == 1 then
+					fillRow(side * (laneZ + laneWidth / 2 + 6 + S / 2), t, cityRowStart + rowShift, side, p, 1)
+				else
+					fillRow(side * (nextLaneZ - laneWidth / 2 - 6 - S / 2), t, cityRowStart - rowShift, side, p, 2)
+				end
 			end
 		end
 	end
+	folder:SetAttribute("CityHousingPriority", if villageLayout == "canal" then "INNER_BOTH_BANKS_WALKABLE_FIRST" else "INNER_BOTH_SIDES_FIRST")
 	-- 기존 골목과 초기 필지 후보를 재사용하여 건설량 증가 시 빈 필지만 채운다.
 	info.refreshHousing = function(nextSim)
 		if not nextSim or not nextSim.buildings or not info.sim or not info.sim.buildings then return end

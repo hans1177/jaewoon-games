@@ -880,3 +880,18 @@ test('운하 교량과 보트는 실제 수로·교차축 안에서 승인 원�
     for(let i=0;i<points.length-1;i++){const a=points[i]+width/2+2,b=points[i+1]-width/2-2;if(b-a<9)continue;const mid=(a+b)/2;assert.ok(mid-3>=a&&mid+3<=b);}
   }
 });
+
+test('주거 우선순위는 양쪽 구시가지부터 채우고 운하의 보행 골목을 우선한다',()=>{
+  for(const pin of ['seeded(info.portId .. ":residential-priority")','for p = 0, pairsN - 1 do','local firstRow = if waterLane and p % 2 == 1 then 2 else 1','for _, rowIndex in { firstRow, 3 - firstRow } do','for _, side in { residentialFirstSide, -residentialFirstSide } do','INNER_BOTH_BANKS_WALKABLE_FIRST','for _, row in homeRefresh.order do fillRow(table.unpack(row.args)) end']) assert.ok(scene.includes(pin),pin);
+  for(const water of [false,true])for(const pairs of [1,2])for(const firstSide of [-1,1])for(const cap of [6,10,14,18,24]){
+    const rows=[];const quota=Math.max(2,Math.ceil(cap/4));
+    for(let p=0;p<pairs;p++){const first=water&&p%2===1?2:1;for(const row of [first,3-first])for(const side of [firstSide,-firstSide])rows.push({p,row,side});}
+    assert.equal(new Set(rows.map(r=>[r.p,r.row,r.side].join(':'))).size,4*pairs);
+    assert.ok(rows.slice(0,4).every(r=>r.p===0));
+    assert.equal(rows[0].side,-rows[1].side);
+    if(water&&pairs===2) assert.equal(rows[4].row,2);
+    let left=cap;const count=new Map();for(const row of rows){const used=Math.min(quota,left);left-=used;count.set(row.side,(count.get(row.side)||0)+used);}
+    assert.ok(Math.abs((count.get(1)||0)-(count.get(-1)||0))<=quota);
+    assert.equal(left,0);
+  }
+});
