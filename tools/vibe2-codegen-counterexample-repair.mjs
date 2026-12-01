@@ -1,6 +1,7 @@
 // 파일명: tools/vibe2-codegen-counterexample-repair.mjs
 // 임포트
 import {sourceDigest} from './vibe2-game-source-index.mjs';
+import {isDeepStrictEqual} from 'node:util';
 
 // 메인: 기존 생성기·독립 평가기를 호출하는 한정된 반례 탐색. 큐·배포 권한은 없다.
 export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:sourceSha,
@@ -44,7 +45,8 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
  }
  const seen=new Set(),counterexamples=[],attempts=[],validatedCandidates=[];
  let skippedDuplicate=false,replayUnresolved=false,best=null,validated=0,staleValidation=false;
- for(const failure of failures){
+ // [증거 보호] 호출자 객체와 검증에 사용하는 원본 반례의 참조를 분리한다.
+ for(const failure of structuredClone(failures)){
   if(!failure||failure.sourceDigest!==sourceSha||failure.reproduced!==true||
    typeof failure.failureSignature!=='string'||!failure.failureSignature.trim()||
    !Array.isArray(failure.responsibleSymbols)||failure.responsibleSymbols.length<1||failure.responsibleSymbols.length>2||
@@ -55,7 +57,9 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
   counterexamples.push(failure);
   // [오류 재현] 별도 실행 오라클이 기존 소스·동일 실패 서명을 재현하지 못하면 자동 수정 금지.
   if(replay!==null){
-   const before=replay({phase:'BEFORE',sourceDigest:sourceSha,failure,candidate:null,fingerprint:null});
+   const replayFailure=structuredClone(failure);
+   const before=replay({phase:'BEFORE',sourceDigest:sourceSha,failure:replayFailure,candidate:null,fingerprint:null});
+   if(!isDeepStrictEqual(replayFailure,failure))return {status:'BLOCKED',reason:'ORACLE_INPUT_MUTATED',attempts,sourceWrite:false,runtimeVerified:false};
    if(before&&typeof before.then==='function')throw Error('VIBE2_REPAIR_SYNCHRONOUS_REPLAY_REQUIRED');
    if(before?.sourceDigest!==sourceSha||before?.failureSignature!==failure.failureSignature||
      before?.reproduced!==true)
@@ -64,7 +68,11 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
   }
  }
  for(let attempt=0;attempt<budget;attempt++){
-  const candidate=generate({attempt,counterexamples:[...counterexamples]});
+  const generationEvidence=structuredClone(counterexamples);
+  const generated=generate({attempt,counterexamples:generationEvidence});
+  if(!isDeepStrictEqual(generationEvidence,counterexamples))return {status:'BLOCKED',reason:'ORACLE_INPUT_MUTATED',attempts,sourceWrite:false,runtimeVerified:false};
+  // 생성기가 다음 시도에서 동일 객체를 재사용해도 검증된 후보는 변하지 않는다.
+  const candidate=structuredClone(generated);
   // [비교 종료] 더 이상 후보가 없다는 명시적 응답은 이미 검증된 안을 폐기하지 않는다.
   // 잘못된 편집 형식이나 범위 위반은 기존대로 차단한다.
   if(candidate===null&&compareValidated&&(best!==null||staleValidation))break;
@@ -114,7 +122,10 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
   // [헬퍼] 중복은 평가하지 않지만 남은 승인 예산에서 다른 후보의 합성은 허용한다.
   if(seen.has(fingerprint)||seen.has(legacyFingerprint)){skippedDuplicate=true;continue;}
   seen.add(fingerprint);seen.add(legacyFingerprint);
-  const result=evaluate(candidate,{attempt,counterexamples:[...counterexamples]});
+  const evaluationCandidate=structuredClone(candidate),evaluationEvidence=structuredClone(counterexamples);
+  const result=evaluate(evaluationCandidate,{attempt,counterexamples:evaluationEvidence});
+  if(!isDeepStrictEqual(evaluationCandidate,candidate)||!isDeepStrictEqual(evaluationEvidence,counterexamples))
+   return {status:'BLOCKED',reason:'ORACLE_INPUT_MUTATED',attempts,sourceWrite:false,runtimeVerified:false};
   if(result&&typeof result.then==='function')throw Error('VIBE2_REPAIR_SYNCHRONOUS_ORACLE_REQUIRED');
   // [수정 후 재실행] 테스트 통과만으로 과거 오류가 해결됐다고 추정하지 않는다.
   // 동일 원본 해시와 정확한 후보 지문에 연결된 재실행 증거를 모두 요구한다.
@@ -129,7 +140,10 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
       failure.replayOriginFingerprint??failure.patchFingerprint??'']);
     if(replayed.has(replayKey))continue;
     replayed.add(replayKey);
-    const after=replay({phase:'AFTER',sourceDigest:sourceSha,failure,candidate,fingerprint});
+    const replayFailure=structuredClone(failure),replayCandidate=structuredClone(candidate);
+    const after=replay({phase:'AFTER',sourceDigest:sourceSha,failure:replayFailure,candidate:replayCandidate,fingerprint});
+    if(!isDeepStrictEqual(replayFailure,failure)||!isDeepStrictEqual(replayCandidate,candidate))
+     return {status:'BLOCKED',reason:'ORACLE_INPUT_MUTATED',attempts,sourceWrite:false,runtimeVerified:false};
     if(after&&typeof after.then==='function')throw Error('VIBE2_REPAIR_SYNCHRONOUS_REPLAY_REQUIRED');
     if(after?.sourceDigest!==sourceSha||after?.failureSignature!==failure.failureSignature||
       after?.patchFingerprint!==fingerprint||after?.reproduced!==false){
@@ -173,7 +187,7 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
     (result.sourceDigest!==undefined&&result.sourceDigest!==sourceSha)||
     (result.patchFingerprint!==undefined&&result.patchFingerprint!==fingerprint))
    return {status:'BLOCKED',reason:'UNREPRODUCED_OR_UNSCOPED_FAILURE',attempts,sourceWrite:false,runtimeVerified:false};
-  counterexamples.push({...result,sourceDigest:sourceSha,patchFingerprint:fingerprint});
+  counterexamples.push({...structuredClone(result),sourceDigest:sourceSha,patchFingerprint:fingerprint});
   // [자가수정] 새 반례 발견 전의 합격은 새 반례를 포함한 평가 증거가 아니다.
   // 독립 재실행기가 없으면 기존 합격 후보를 재선택하지 않고,
   // 누적 반례를 받은 다음 생성·평가 단계에서 통과한 후보만 비교한다.
@@ -204,7 +218,10 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
       failure.replayOriginFingerprint??failure.patchFingerprint??'']);
     if(replayed.has(key))continue;
     replayed.add(key);checked++;
-    const after=replay({phase:'AFTER',sourceDigest:sourceSha,failure,candidate:row.candidate,fingerprint:row.fingerprint});
+    const replayFailure=structuredClone(failure),replayCandidate=structuredClone(row.candidate);
+    const after=replay({phase:'AFTER',sourceDigest:sourceSha,failure:replayFailure,candidate:replayCandidate,fingerprint:row.fingerprint});
+    if(!isDeepStrictEqual(replayFailure,failure)||!isDeepStrictEqual(replayCandidate,row.candidate))
+     return {status:'BLOCKED',reason:'ORACLE_INPUT_MUTATED',attempts,sourceWrite:false,runtimeVerified:false};
     if(after&&typeof after.then==='function')throw Error('VIBE2_REPAIR_SYNCHRONOUS_REPLAY_REQUIRED');
     if(after?.sourceDigest!==sourceSha||after?.failureSignature!==failure.failureSignature||
       after?.patchFingerprint!==row.fingerprint||after?.reproduced!==false){
