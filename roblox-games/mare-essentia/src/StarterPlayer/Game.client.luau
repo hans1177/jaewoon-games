@@ -20507,6 +20507,13 @@ function RENDERERS.diplomacy()
 	-- 4) 관계·전쟁, 외교 행동(선물·증서·전쟁 개입), 항해자
 	-- 국가·항구·관계는 바로 위 실제 수치판에서 한 번만 표시한다.
 	add(function() return mkHeader(content, "현재 항구에서 가능한 외교 행동") end)
+	local coins = view.player.coins
+	local passLeft = math.max(0, dp.here and dp.here.passLeft or 0)
+	H.statStrip({
+		{ "통행 증서", string.format("%d/60일", passLeft), current = passLeft, maximum = 60, tone = if passLeft > 0 then "good" else "key" },
+		{ "선물 부족액", H.commas(math.max(0, dp.giftCost - coins)), tone = if coins >= dp.giftCost then "good" else "bad" },
+		{ "증서 부족액", H.commas(math.max(0, dp.passCost - coins)), tone = if coins >= dp.passCost then "good" else "bad" },
+	})
 	add(function()
 		return mkRow(content, "외교", string.format("선물로 호감을 쌓거나, 통행 증서(%d일)로 적국 항구의 입항세를 면해요.%s", 60, if dp.here and dp.here.passLeft > 0 then string.format(" 증서 %d일 남음", dp.here.passLeft) else ""), {
 			{ text = string.format("선물 %d", dp.giftCost), color = COLORS.green, onClick = function() call("DiploGift", {}) end, enabled = dp.here ~= nil and dp.here.canGift == true },
@@ -20539,7 +20546,39 @@ function RENDERERS.diplomacy()
 	add(function() return mkHeader(content, "국가별 관계") end)
 	for _, r in dp.rel do
 		add(function()
-			return mkRow(content, r.name, string.format("%s · 관계 점수 %d", STATUS[r.status] or "", r.rep), nil, 60)
+			local score = math.clamp(r.rep, -100, 100)
+			local row = mkRow(content, r.name, string.format("%s · 관계 점수 %+d (-100~100)", STATUS[r.status] or "", r.rep), nil, 86)
+			local box = row:FindFirstChild("RowText")
+			if box then
+				local layout = box:FindFirstChildOfClass("UIListLayout")
+				if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+				box.RowHeading.LayoutOrder = 0
+				box.RowDecisionInfo.LayoutOrder = 1
+				local track = Instance.new("Frame")
+				track.Name = "DiplomacyRelationTrack"
+				track.LayoutOrder = 2
+				track.Size = UDim2.new(1, -4, 0, 12)
+				track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
+				track.BorderSizePixel = 0
+				track.Parent = box
+				corner(track, 4)
+				local fill = Instance.new("Frame")
+				fill.Name = "DiplomacyRelationFill"
+				fill.Position = UDim2.fromScale(0.5 + math.min(0, score) / 200, 0)
+				fill.Size = UDim2.fromScale(math.abs(score) / 200, 1)
+				fill.BackgroundColor3 = if score < 0 then H.TONE.bad else H.TONE.good
+				fill.BorderSizePixel = 0
+				fill.Parent = track
+				local center = Instance.new("Frame")
+				center.Name = "DiplomacyNeutralMark"
+				center.Position = UDim2.new(0.5, -1, 0, 0)
+				center.Size = UDim2.new(0, 2, 1, 0)
+				center.BackgroundColor3 = INK
+				center.BorderSizePixel = 0
+				center.ZIndex = fill.ZIndex + 1
+				center.Parent = track
+			end
+			return row
 		end)
 	end
 	return
@@ -20556,13 +20595,36 @@ function RENDERERS.diplomacy()
 		end)
 	end
 	if #dp.sea > 0 then
-		add(function()
-			local lines = {}
-			for _, v in dp.sea do
-				table.insert(lines, string.format("%s(%s) %s → %s %d%%", v.name, v.role, v.from, v.to, v.pct))
-			end
-			return mkLabel(content, "🌊 항해 중: " .. table.concat(lines, " · "), 11, COLORS.muted, false)
-		end)
+		add(function() return mkHeader(content, "항해 중인 항해자") end)
+		for _, v in dp.sea do
+			add(function()
+				local pct = math.clamp(v.pct, 0, 100)
+				local row = mkRow(content, v.name .. " · " .. v.role,
+					string.format("%s → %s\n항로 진행 %d%%", v.from, v.to, pct), nil, 90)
+				local box = row:FindFirstChild("RowText")
+				if box then
+					local layout = box:FindFirstChildOfClass("UIListLayout")
+					if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+					box.RowHeading.LayoutOrder = 0
+					box.RowDecisionInfo.LayoutOrder = 1
+					local track = Instance.new("Frame")
+					track.Name = "DiplomacyVoyageTrack"
+					track.LayoutOrder = 2
+					track.Size = UDim2.new(1, -4, 0, 12)
+					track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
+					track.BorderSizePixel = 0
+					track.Parent = box
+					corner(track, 4)
+					local fill = Instance.new("Frame")
+					fill.Size = UDim2.fromScale(pct / 100, 1)
+					fill.BackgroundColor3 = H.TONE.good
+					fill.BorderSizePixel = 0
+					fill.Parent = track
+					corner(fill, 4)
+				end
+				return row
+			end)
+		end
 	end
 end
 
