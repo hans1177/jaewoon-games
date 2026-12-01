@@ -1192,9 +1192,49 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
   const codeKind=req.robloxServerAction?'ROBLOX_SERVER_ACTION':req.machine?'STATE_MACHINE':'STATE_RULE';
   if(req.robloxServerAction&&(target!=='roblox'||!req.machine||!Array.isArray(req.scenarios)||!req.scenarios.length))
     throw Error('VIBE59_ROBLOX_AUTHORITY_AND_SCENARIOS_REQUIRED');
+  // [복합 함수] 기존 단순 대입 한 줄만 교체하고 다른 원본 상태 효과를 검증한다.
+  let preservedRuleBody=null;
+  let semanticScenarios=req.scenarios||[];
+  if(autoFunctionRewrite&&req.rule&&req.preserveExistingBody===true){
+    const raw=originalFunction.original.slice(originalFunction.header.length,target==='roblox'?-3:-1);
+    const output=req.rule.then?.[0]?.output;
+    const literal='(?:true|false|-?\\d+(?:\\.\\d+)?)';
+    if(!/^[A-Za-z_]\w*$/.test(output||'')||![req.rule.then,req.rule.otherwise].every(items=>
+      Array.isArray(items)&&items.length===1&&items[0].output===output&&['assign','clamp'].includes(items[0].action)))
+      throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
+    if(!new RegExp('^'+output+'\\s*=\\s*'+literal+'\\s*;?$').test(raw.trim())){
+      const code=executableText(raw,target==='roblox'?'luau':'javascript');
+      const anchors=[...raw.matchAll(new RegExp('^([ \\t]+)'+output+'[ \\t]*=[ \\t]*'+literal+
+        '[ \\t]*'+(target==='web'?';':'')+'[ \\t]*(?=\\r?$)','gm'))];
+      if(anchors.length!==1||code.slice(anchors[0].index,anchors[0].index+anchors[0][0].length)!==anchors[0][0])
+        throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
+      const anchor=anchors[0],start=anchor.index,end=start+anchor[0].length;
+      const rest=raw.slice(0,start)+raw.slice(end);
+      const statements=rest.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+      // 임의 호출 및 제어 흐름은 제한적 생성기의 검증 범위가 아니다.
+      const pattern=new RegExp('^([A-Za-z_]\\w*)\\s*=\\s*('+literal+')\\s*'+(target==='web'?';':'')+'$');
+      const pairs=statements.map(line=>pattern.exec(line));
+      if(!pairs.length||pairs.some(pair=>!pair)||new RegExp('\\b'+output+'\\b').test(rest))
+        throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
+      const names=pairs.map(pair=>pair[1]);
+      const compiled=synthesizeVibe59StateLogic({rule:req.rule,target});
+      if(names.some(name=>!validName(name))||new Set(names).size!==names.length||
+        names.some(name=>new RegExp('\\b'+name+'\\b').test(compiled.source)))
+        throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
+      const effects=Object.fromEntries(pairs.map(pair=>[pair[1],
+        pair[2]==='true'?true:pair[2]==='false'?false:Number(pair[2])]));
+      if(!Array.isArray(semanticScenarios)||semanticScenarios.length<2||
+        !semanticScenarios.every(row=>row?.initialState&&row?.expectedState&&Object.keys(effects).every(name=>
+          Object.hasOwn(row.initialState,name)&&Object.hasOwn(row.expectedState,name)&&row.expectedState[name]===effects[name])))
+        throw Error('VIBE59_FUNCTION_REWRITE_PRESERVATION_SCENARIOS_REQUIRED');
+      // 독립 대입은 새 규칙의 읽기/쓰기와 겹치지 않으므로 순서와 무관하다.
+      semanticScenarios=semanticScenarios.map(row=>({...row,initialState:{...row.initialState,...effects}}));
+      preservedRuleBody={raw,start,end,indent:anchor[1]};
+    }
+  }
   // Owner supplied expectations are interpreted independently of emitted code.
   const tests=verifyVibe59GameScenarios({rule:req.rule,machine:req.machine,
-    scenarios:req.scenarios||[]});
+    scenarios:semanticScenarios});
   if(!tests.pass)throw Error('VIBE59_SCENARIO_COUNTEREXAMPLE:'+
     tests.counterexamples.map(x=>x.name).join(','));
   if(!req.machine&&req.codegenVariant)
@@ -1254,11 +1294,17 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
         // 복합 함수는 기존 책임 코드의 별도 정확한 편집 범위가 필요하다.
         const assignment=/^([A-Za-z_][\w]*)\s*=\s*(?:true|false|-?\d+(?:\.\d+)?)\s*;?$/.exec(originalRawBody);
         const branches=[req.rule.then,req.rule.otherwise];
-        if(!assignment||!branches.every(items=>Array.isArray(items)&&items.length===1
-          &&items[0].output===assignment[1]&&['assign','clamp'].includes(items[0].action)))
-          throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
-        const body=compiled.source.split('\n').map(line=>'  '+line).join('\n');
-        rewritten=originalFunction.header+'\n'+body+'\n'+(target==='roblox'?'end':'}');
+        if(preservedRuleBody){
+          const {raw,start,end,indent}=preservedRuleBody;
+          const body=compiled.source.split('\n').map(line=>indent+line).join('\n');
+          rewritten=originalFunction.header+raw.slice(0,start)+body+raw.slice(end)+(target==='roblox'?'end':'}');
+        }else{
+          if(!assignment||!branches.every(items=>Array.isArray(items)&&items.length===1
+            &&items[0].output===assignment[1]&&['assign','clamp'].includes(items[0].action)))
+            throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
+          const body=compiled.source.split('\n').map(line=>'  '+line).join('\n');
+          rewritten=originalFunction.header+'\n'+body+'\n'+(target==='roblox'?'end':'}');
+        }
       }
       if(!rewritten.startsWith(originalFunction.header)||rewritten.length>24000)
         throw Error('VIBE59_FUNCTION_REWRITE_SIGNATURE_DRIFT');
