@@ -4228,6 +4228,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			focusRule.TextSize = 14
 			focusRule.TextColor3 = Color3.fromRGB(238, 228, 205)
 			focusRule.Font = Enum.Font.Gotham
+			focusRule.RichText = true
 			focusRule.TextXAlignment = Enum.TextXAlignment.Left
 			focusRule.TextYAlignment = Enum.TextYAlignment.Top
 		else
@@ -4260,6 +4261,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local selectedPlay
 		local focusMotion
 		local leaderPreviewId
+		local detailLines = {
+			lo_48 = { "우리 셋은 언제 다시 만나지?", "When shall we three meet again?" },
+			lo_49 = { "소란이 가라앉고, 싸움의 승패가 갈릴 때.", "When the hurly-burly’s done, when the battle’s lost and won." },
+			lo_50 = { "해가 지기 전이겠군.", "That will be ere the set of sun." },
+			eu_59 = { "왔노라, 보았노라, 이겼노라.", "Veni, vidi, vici." },
+			caesar = { "왔노라, 보았노라, 이겼노라.", "Veni, vidi, vici." },
+		}
+		local function escapeDetail(text)
+			return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+		end
 		local function selectionForecast(card)
 			local index = table.find(m.hand.me, card)
 			if not opts.cardOnly or not index then return nil end
@@ -4370,10 +4381,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			focusEdge.Color = if regionDeck then regionDeck.color else brass
 			if leaderProfile then
 				focusName.Text = t("지도자 · ", "Leader · ") .. leaderProfile.name
+				local leaderLine = detailLines[card.leaderId] or BC.CardLines[card.leaderId]
+				focusRule.RichText = false
 				focusRule.Text = (BC.cardAbilitySymbol(leaderProfile) or "◆") .. " " .. t("지도자 능력: ", "Leader Ability: ") .. (if english then leaderProfile.textEn or leaderProfile.text else leaderProfile.text)
 					.. t(" · 보급 +", " · Provision +") .. tostring(leaderProfile.provision or 0)
 					.. (if m.leaderUsed[card.leaderSide] then t("\n이번 대결에서 사용함", "\nAlready used in this match") else "")
-					.. (if not opts.cardOnly and BC.CardLines[card.leaderId] then "\n「" .. BC.CardLines[card.leaderId][if english then 2 else 1] .. "」" else "")
+					.. (if leaderLine then "\n\n「" .. leaderLine[if english then 2 else 1] .. "」" else "")
 			else
 				focusName.Text = if regionDeck then (if english then regionDeck.en else regionDeck.ko) .. " · " .. cardName(card) else cardName(card)
 				local row = cardPlacement(card)
@@ -4418,6 +4431,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local placementCell = if card.special then 4 elseif card.row == "cannon" then 3
 						elseif BC.lane(card) == "melee" then 1 else 2
 					local effectCell = if card.ability == "witchCurse" then 7 else (ability and abilityCells[ability])
+					local witchName = ({
+						witchCurse = t("마녀의 저주", "Witch’s Curse"),
+						witchBind = t("마녀의 봉인", "Witch’s Seal"),
+						witchGuard = t("마녀의 엄호", "Witch’s Cover"),
+					})[card.ability or ""]
 					local comboCell = if combo and card.id ~= "lo_51" then 29
 						elseif combo or series or card.fuse or card.cause then 18 else nil
 					local slots = { placementCell, effectCell, comboCell }
@@ -4433,13 +4451,29 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 							mark.Visible = true
 						end
 					end
-					focusRule.Text = row .. strength
-						.. "\n\n" .. (if ability then ability .. " " else "") .. kind
-						.. (if trigger then " · " .. trigger else "") .. "\n" .. rule
-						.. (if combo then "\n\n" .. t("연계", "Combo") .. "\n" .. combo
-							elseif series then "\n\n" .. t("이야기 · ", "Story · ") .. series[if english then 2 else 1] else "")
-						.. (if status then "\n" .. t("상태 · ", "Status · ") .. status else "")
-						.. (if forecast then "\n" .. forecast else "")
+					local placement = if card.special then row else row .. t(" 배치", " Deployment")
+					local placementText = if card.special then ""
+						elseif card.ability == "spy" or card.ability == "defect" or card.ability == "feigned"
+						then t("상대 진영에 배치.", "Deploys on the enemy side.")
+						else t("내 진영의 지정 열에 배치.", "Deploys to the indicated allied row.")
+					if witchName then
+						combo = t("서로 다른 마녀 3장이 모이면 발동. 다음 내 턴에 예언의 환영을 소환한다. 라운드당 한 번.",
+							"Triggers with three different witches. Summons an apparition next turn, once per round.")
+					end
+					local line = detailLines[card.id] or BC.CardLines[card.id]
+					local abilityName = witchName or kind
+					focusRule.RichText = true
+					focusRule.Text = '<font color="#a7d3ce"><b>' .. escapeDetail(placement .. strength) .. '</b></font>'
+						.. (if placementText ~= "" then "\n" .. placementText else "")
+						.. '\n\n<font color="#d6bdeb"><b>' .. escapeDetail(abilityName) .. '</b></font>'
+						.. (if trigger then "\n" .. escapeDetail(trigger) else "") .. "\n" .. escapeDetail(rule)
+						.. (if combo then '\n\n<font color="#e6c987"><b>'
+							.. (if witchName then t("세 마녀의 회합", "The Witches’ Meeting") else t("연계", "Combo"))
+							.. '</b></font>\n' .. escapeDetail(combo)
+							elseif series then "\n\n" .. t("이야기 · ", "Story · ") .. escapeDetail(series[if english then 2 else 1]) else "")
+						.. (if status then "\n" .. t("상태 · ", "Status · ") .. escapeDetail(status) else "")
+						.. (if forecast then "\n" .. escapeDetail(forecast) else "")
+						.. (if line then "\n\n「" .. escapeDetail(line[if english then 2 else 1]) .. "」" else "")
 				else
 					focusRule.Text = category .. row .. strength .. (if timing then " · " .. timing else "") .. "\n" .. kind .. " · " .. description
 						.. (if series then "\n" .. t("이야기 · ", "Story · ") .. series[if english then 2 else 1] elseif lore then "\n" .. t("이야기 · ", "Story · ") .. lore else "")
