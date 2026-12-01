@@ -247320,7 +247320,17 @@
         "system-ai-handoff-from-reservation:system-ai:46605311416:1",
         "system-ai-handoff-to-reservation:system-ai:46615058266:1",
         "actions-run:46615058266",
-        "system-ai-handoff-to-reservation:system-ai:46621950376:1"
+        "system-ai-handoff-to-reservation:system-ai:46621950376:1",
+        "actions-run:46621950376",
+        "external-ai-raw-output-sha256:bfc3d9e9e4b406d91a3ae5ba85c96dd86e29018aff316d15b4061891f3a567dc",
+        "selected-strategy:strategyB",
+        "system-ai-critic-decision-sha256:94ec17202e0e3d93282863ec5937adc8252aedfaa06dddc1a2e58f2c775bb504",
+        "system-ai-applied-answer-sha256:619cb4a140fcf5f84add1426b906df7eca619d246964fb6f452f7a0ebc4b806b",
+        "system-ai-critic-weak-point:The proposed edit merely formats existing code (adding spaces and newlines) without fixing the root cause of the work-order-not-runnable failure signature or syntactic errors such as potential missing arguments in bone pose calls (e.g., pos",
+        "system-ai-critic-weak-point:The function pose expects 6 arguments (x,y,z,rx,ry,rz), but multiple calls in `assets/roblox/world-ghosts/motions/mongdal/init.luau` only pass 4 or 5 arguments (e.g. `pose(\"FrontLeftLeg\",0,0,0,wave*.48)`), causing incorrect index or runtime",
+        "repair-strategy-fingerprint:d53f02a4a5e5fd2b3856464862861b9752541e2d084926bf1a84b9f37e54b29c",
+        "failed-strategy-fingerprint:d53f02a4a5e5fd2b3856464862861b9752541e2d084926bf1a84b9f37e54b29c",
+        "model-output-sha256:bfc3d9e9e4b406d91a3ae5ba85c96dd86e29018aff316d15b4061891f3a567dc"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -247338,7 +247348,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:17:42.330Z",
-      "updatedAt": "2026-12-01T10:14:47.524Z"
+      "updatedAt": "2026-12-01T10:37:32.018Z"
     },
     {
       "id": "recovery-51642fb27b4ee133c75b",
@@ -254767,7 +254777,8 @@
         "system-ai-handoff-from-reservation:system-ai:46605311416:1",
         "system-ai-handoff-to-reservation:system-ai:46615058266:1",
         "actions-run:46615058266",
-        "system-ai-handoff-to-reservation:system-ai:46621950376:1"
+        "system-ai-handoff-to-reservation:system-ai:46621950376:1",
+        "actions-run:46621950376"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -254785,7 +254796,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T10:41:46.057Z",
-      "updatedAt": "2026-12-01T10:14:47.490Z"
+      "updatedAt": "2026-12-01T10:37:31.985Z"
     },
     {
       "id": "recovery-88a76c5b49488f41e4c8",
@@ -262553,7 +262564,8 @@
         "system-ai-handoff-from-reservation:system-ai:46605311416:1",
         "system-ai-handoff-to-reservation:system-ai:46615058266:1",
         "actions-run:46615058266",
-        "system-ai-handoff-to-reservation:system-ai:46621950376:1"
+        "system-ai-handoff-to-reservation:system-ai:46621950376:1",
+        "actions-run:46621950376"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -262571,7 +262583,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T17:53:20.895Z",
-      "updatedAt": "2026-12-01T10:14:47.668Z"
+      "updatedAt": "2026-12-01T10:37:32.121Z"
     },
     {
       "id": "recovery-a258d5d15eee47e09daf",
@@ -279424,7 +279436,8 @@
         "system-ai-handoff-to-reservation:system-ai:46615058266:1",
         "actions-run:46615058266",
         "system-ai-blocked-task-count:353",
-        "system-ai-handoff-to-reservation:system-ai:46621950376:1"
+        "system-ai-handoff-to-reservation:system-ai:46621950376:1",
+        "actions-run:46621950376"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -279442,7 +279455,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-30T03:07:30.585Z",
-      "updatedAt": "2026-12-01T10:14:47.817Z"
+      "updatedAt": "2026-12-01T10:37:32.283Z"
     },
     {
       "id": "recovery-00b462d32b871dc8e70a",
@@ -292709,7 +292722,8 @@
         "system-ai-handoff-from-reservation:system-ai:46605311416:1",
         "system-ai-handoff-to-reservation:system-ai:46615058266:1",
         "actions-run:46615058266",
-        "system-ai-handoff-to-reservation:system-ai:46621950376:1"
+        "system-ai-handoff-to-reservation:system-ai:46621950376:1",
+        "actions-run:46621950376"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -292727,7 +292741,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-11-18T05:48:40.335Z",
-      "updatedAt": "2026-12-01T10:14:47.868Z"
+      "updatedAt": "2026-12-01T10:37:32.319Z"
     },
     {
       "id": "recovery-000fe4cf648e182f3ac1",
