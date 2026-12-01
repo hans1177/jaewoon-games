@@ -5533,9 +5533,22 @@ do -- 전투 보상 지역 카드: 6개 해역 모두 후보 카드가 있고 �
 	book.owned = {} -- 시작 덱이 그 대륙 카드를 다 가졌어도 후보 계산은 성립해야 한다
 	local bad = {}
 	for region, cont in CBk.REGION_CONT do
-		local id = CBk.regionalPick(region, book, math.random)
-		if not id or id:sub(1, 3) ~= cont .. "_" then
-			table.insert(bad, region .. ":" .. tostring(id))
+		-- 설화 카드는 저장 ID를 유지하면서 중립 대륙으로 이동했다. 실제 분류 정본으로 모든 후보를 검사한다.
+		book.owned = {}
+		local expected = 0
+		for id, card in D.BoardingCards.Units do
+			if D.BoardingCards.cardRegionPrefix(id) == cont and not card.hero then expected += 1 end
+		end
+		for i = 1, expected do
+			local id = CBk.regionalPick(region, book, function() return 0 end)
+			if not id or D.BoardingCards.cardRegionPrefix(id) ~= cont or book.owned[id] then
+				table.insert(bad, region .. ":" .. tostring(id))
+				break
+			end
+			book.owned[id] = 1
+		end
+		if expected == 0 or CBk.regionalPick(region, book, function() return 0 end) ~= nil then
+			table.insert(bad, region .. ":후보 개수 불일치")
 		end
 	end
 	check("해역별 전투 보상 지역 카드 (6개 해역)", #bad == 0, table.concat(bad, ", "))
