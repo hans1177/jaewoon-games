@@ -42,8 +42,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: game-development-sync-${{ github.ref }}
-  cancel-in-progress: true
+  # [메인 검사 보존] 서로 다른 main push는 읽기 전용 검사이며 취소하지 않는다.
+  group: game-development-sync-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 jobs:
   discover-and-verify:
     runs-on: ubuntu-latest
