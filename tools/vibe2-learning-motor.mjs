@@ -795,7 +795,15 @@ export function applyVerifiedCodingStrategyOutcomes(stateInput={},queueInput={})
     if(seen.has(id))continue;
     const firstAttempt=lastEvidenceMarker(evidence,'coding-candidate-first-attempt:')==='YES';
     const attempts=Math.max(1,Number(lastEvidenceMarker(evidence,'coding-generation-attempts:'))||1);
-    const failureFingerprint=clean(lastEvidenceMarker(evidence,'coding-failure-fingerprint:'));
+    // [복구 경험 귀속] 정식 오류 식별자가 있으면 기존 지문 형식으로 동일 원인을 연결한다.
+    // 오래된 로그와 현재 원인이 충돌하면 전체 성공만 집계하고 특정 오류의 해결 경험으로는 승격하지 않는다.
+    const recordedFingerprint=clean(lastEvidenceMarker(evidence,'coding-failure-fingerprint:'));
+    const currentCodes=explicitFailureCodes([task.failureSignature],{allowBare:true});
+    const currentFingerprint=currentCodes.length&&target!=='unknown'
+      ?[target,...currentCodes].join('|'):'';
+    const failureFingerprint=currentFingerprint
+      ?(!recordedFingerprint||recordedFingerprint===currentFingerprint?currentFingerprint:'')
+      :recordedFingerprint;
     const contextMode=clean(lastEvidenceMarker(evidence,'coding-context-mode:'))||'UNKNOWN';
     const contextBytes=Math.max(0,Number(lastEvidenceMarker(evidence,'coding-context-bytes:'))||0);
     const row=memory.strategies[strategy]||{verifiedApplications:0,firstCandidatePasses:0,totalGenerationAttempts:0,verifiedFailures:0,games:{},targets:{},contextModes:{},failureFingerprints:{},state:'CANDIDATE',lastEvidence:null,lastFailureEvidence:null,lastUpdatedAt:null};
