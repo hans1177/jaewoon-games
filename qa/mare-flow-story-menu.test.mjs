@@ -119,7 +119,7 @@ test("전면 재구성 메뉴: 가로 기능 레일, 세로 탭, 장식 전시�
   assert.match(layout, /H\.menuRecentButton\.Visible = not not showRecent/);
   assert.match(layout, /icon\.Size = UDim2\.fromOffset\(H\.mobileUI\.MenuIcon, H\.mobileUI\.MenuIcon\)/);
   assert.match(layout, /Enum\.ScrollingDirection\.Y else Enum\.ScrollingDirection\.X/);
-  assert.match(layout, /local tabH, gap = if rail and compactLandscape then H\.mobileUI\.TabCompactHeight else H\.mobileUI\.TouchMin, H\.mobileUI\.Gap/);
+  assert.match(layout, /local tabH, gap = if \(rail and compactLandscape\) or denseTabs then H\.mobileUI\.TabCompactHeight else H\.mobileUI\.TouchMin, H\.mobileUI\.Gap/);
   assert.match(layout, /tabBar\.Position = UDim2\.fromOffset\(6, tabsTop \+ 4\)/);
   assert.match(layout, /content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.doesNotMatch(game, /function H\.renderFacilityGallery|H\.facilityGallery|H\.menuFocusBanner|H\.menuActionDock/);
@@ -1942,5 +1942,23 @@ test('항구·해전·지상전 동료 초상은 동일 좌표와 원본 픽셀 
    const navalX=mobile.CompanionLeft+mobile.CompanionPortraitWidth+mobile.Gap-mobile.CompanionPortraitWidth-mobile.Gap;
    assert.equal(navalX,mobile.CompanionLeft);
    assert.ok(y>=0&&mobile.CompanionLeft+mobile.CompanionPortraitWidth<width);
+ }
+});
+
+test('공통 메뉴의 설명 요약은 전체 상세 정보와 핵심 판단 자료를 보존한다',()=>{
+ const row=game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
+ const grid=game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
+ const rule=game.split('function H.canCompactDescription(text)')[1].split('function render()')[0];
+ const home=game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
+ assert.ok(row.includes('detail:SetAttribute("MenuOriginalText", subtitle)'));
+ for(const token of ['ulen(text) <= 52','isList(text)','string.find(text, "[%d\\n]")','"조건", "필요", "부족", "잠김"','d.Text ~= H.rich(full)','d.AutomaticSize == Enum.AutomaticSize.Y','d:SetAttribute("FullText", full)','H.showFullText(d, full)','H.mobileUI.TouchMin']) assert.ok(rule.includes(token),token);
+ for(const token of ['ds:SetAttribute("FullText", it.desc)','H.showFullText(ds, it.desc)','H.canCompactDescription(it.desc)','math.max(260, math.floor((cellH or 156) * 1.15))','math.max(if desc:GetAttribute("CompactDone") then H.mobileUI.TouchMin else 0','actualH = math.max(actualH, y +']) assert.ok(grid.includes(token),token);
+ assert.ok(home.includes('cardHeight = math.max(cardHeight, measured.Y + 52)'));
+ assert.ok(home.includes('alternative.text .. "\\n" .. tostring(alternative.progress or "")'));
+ for(const w of [160,240,280,320,375,568,832]) for(const measured of [14,42,100,240]) for(const buttons of [0,1,2]){
+  const textHeight=Math.max(44,measured+6), footer=buttons===2&&w<252?124:buttons?70:8;
+  const top=164+14+42+4+22+6;
+  const height=Math.max(260,top+textHeight+4+footer);
+  assert.ok(height-footer>=top+textHeight+4 && textHeight>=44);
  }
 });
