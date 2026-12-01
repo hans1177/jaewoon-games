@@ -11586,12 +11586,19 @@ function RENDERERS.explore()
 			if filter ~= "all" and filter ~= state then continue end
 			add(function()
 				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김 · " .. (site.locked or "연구 조건 필요") else (if site.fieldCheckpoint then "이어하기 가능" else "탐험 가능") .. string.format(" · 남은 발견 %d · %d일", site.left, site.days)
-				local row = mkRow(content, site.name, caption, {
+				local actions = {
 					{ text = "상세", color = COLORS.paper, onClick = function()
 						H.exploreListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
 						H.exploreSiteId = site.id; content.CanvasPosition = Vector2.zero; render()
 					end },
-				}, 86)
+				}
+				-- [탐험 길잡이] 상세는 보존하고 실제 해금된 지점에만 기존 입장 동작을 제공한다.
+				if state == "ready" then
+					table.insert(actions, { text = if site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장", color = COLORS.gold, onClick = function() H.startField(site) end })
+				end
+				local row = mkRow(content, site.name, caption, actions, 86)
+				row:SetAttribute("ExploreSiteId", site.id)
+				row:SetAttribute("ExploreSiteReady", state == "ready")
 				local key = if state == "locked" then "lock" elseif state == "done" then "cc0_yes" else "explore"
 				if H.hasIconArt(key) then withIcon(row, "FacilityArt", key, nil, 44) end
 				return row
