@@ -3379,3 +3379,35 @@ test('오너 자체 주민 외형 예외는 복장 헤어 착용 장신구에만
   execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:code,encoding:'utf8'});
   execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
 });
+
+test('주민 드롭박스 입고는 원본과 출처를 보존하고 승인 변경을 재검사한다', () => {
+  const script = [
+    'import importlib.util, pathlib, tempfile, json, hashlib, sys, types',
+    'sys.modules["asset_color_check"] = types.SimpleNamespace(color_problem=lambda p: None)',
+    'spec=importlib.util.spec_from_file_location("dropbox_inbox", "tools/devloop/dropbox_inbox.py")',
+    'm=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)',
+    'with tempfile.TemporaryDirectory() as td:',
+    '    root=pathlib.Path(td); src=root/"dropbox"; people=src/"People"; people.mkdir(parents=True)',
+    '    game=root/"mare-essentia"; assets=game/"assets"; assets.mkdir(parents=True); (game/"docs/assets").mkdir(parents=True)',
+    '    m.GAME=str(game); m.STATE=str(assets/"state.json"); m.APPROVED=str(assets/"approved.json"); pathlib.Path(m.APPROVED).write_text("{}")',
+    '    m.repo_hashes=lambda: {}; m.check_model=lambda fn,raw,kind: ((fn,raw),None)',
+    '    name="acc_test_hat.glb"; model=people/name; raw=b"glTF test fixture"; model.write_bytes(raw)',
+    '    side=people/"acc_test_hat.license.json"; digest=hashlib.sha256(raw).hexdigest()',
+    '    calls=[]',
+    '    def register(args, **kw):',
+    '        p=assets/"inbox/People"/name; meta=pathlib.Path(str(p)+".license.json")',
+    '        calls.append(json.loads(meta.read_text()))',
+    '        p.unlink(); meta.unlink(); return types.SimpleNamespace(returncode=0,stdout="",stderr="")',
+    '    m.subprocess.run=register; sys.argv=["dropbox_inbox.py","--local",str(src)]',
+    '    def state(): return json.loads(pathlib.Path(m.STATE).read_text())["files"][m.ROOT_FOLDER+"/People/"+name]',
+    '    m.main(); assert state()["status"]=="resident_pending" and not calls and model.exists()',
+    '    meta={"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","sourceSha256":digest,"visualQualityApproved":False}',
+    '    side.write_text(json.dumps(meta)); m.main(); assert state()["status"]=="resident_pending" and not calls and side.exists()',
+    '    meta.update(visualQualityApproved=True,historicalFitVerified=True,r15FitQa="PASS",registrationStatus="APPROVED_SOURCE_VISUAL_FIT",reviewedSha256=digest)',
+    '    side.write_text(json.dumps(meta)); m.main(); assert state()["status"]=="accepted" and calls==[meta]',
+    '    m.main(); assert len(calls)==1',
+    '    duplicate=people/(name+".license.json"); duplicate.write_text(json.dumps(meta)); m.main(); assert state()["status"]=="resident_pending" and len(calls)==1',
+    '    duplicate.unlink(); meta["sourceSha256"]="wrong"; side.write_text(json.dumps(meta)); m.main(); assert state()["status"]=="resident_pending" and len(calls)==1 and model.exists()',
+  ].join('\n');
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
+});
