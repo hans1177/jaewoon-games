@@ -132,3 +132,18 @@ test('물류 주민은 기존 시장 수레와 동일 품목 진열대를 안전
   }
   assert.equal(cases,192);
 });
+
+test('기존 수레는 전체 왕복 회전 폭과 지면 검사를 통과한 한 대만 이동한다',()=>{
+  for(const pin of ['not cart:GetAttribute("LogisticsCartAssigned")','local clearance = radius + reach','crossesCanal(first, second, clearance)','Vector3.new(clearance * 2, 8, len + clearance * 2)','hit:IsDescendantOf(cart)','math.ceil(len / 4)','ground.Normal.Y < 0.9','math.abs(ground.Position.Y - floorY) > 0.35','plan.cartPark = cart:GetPivot()','cart:SetAttribute("LogisticsCartAssigned", true)','NpcLogisticsCarts','plan.cart:PivotTo(plan.cartPark)','activeCart:PivotTo(cartFrame * plan.cartOffset)','Pose.work(w.model, "push_cart", now + w.phase, true)','local showCargo = loaded and not activeCart']) assert.ok(scene.includes(pin),pin);
+  let cases=0;
+  for(const x of [1,2,3,4])for(const z of [1,2,3,4])for(const angle of [0,Math.PI/4,Math.PI/2,Math.PI,Math.PI*1.5])for(const yaw of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
+    const radius=Math.hypot(x,z)/2,reach=1.3+Math.max(x,z)/2,clearance=radius+reach;
+    const cx=Math.cos(angle)*reach,cz=Math.sin(angle)*reach;
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      const dx=sx*x/2,dz=sz*z/2,px=cx+dx*Math.cos(yaw)-dz*Math.sin(yaw),pz=cz+dx*Math.sin(yaw)+dz*Math.cos(yaw);
+      assert.ok(Math.hypot(px,pz)<=clearance+1e-9);
+    }
+    cases++;
+  }
+  assert.equal(cases,320);
+});
