@@ -1346,8 +1346,10 @@ test('Vibe5.9 canonical verified learning state reaches next numeric candidate w
   result:'PASS',playtestRunId:123456,searchStrategy:'BOUNDED_AST_EVOLUTION_CEGIS',
   ast:['max',['param',0],['param',1]],proof:{evidenceId:id,sourceRevision:revision,
    independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true}};
- const learned=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:[evidence]});
- assert.equal(learned.added,1);
+ const incompatible={...evidence,evidenceId:'qa-unusable-third-input',gameId:'other-game',
+  ast:['+', ['param',0], ['param',2]],proof:{...evidence.proof,evidenceId:'qa-unusable-third-input'}};
+ const learned=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:[evidence,incompatible]});
+ assert.equal(learned.added,2);
  const store=path.join(root,'learning-motor-state.json');
  fs.writeFileSync(store,JSON.stringify(learned.state));process.env[envKey]=store;
  const original='function score(x,y){return 0;}\n';
