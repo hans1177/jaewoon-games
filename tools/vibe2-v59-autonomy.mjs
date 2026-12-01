@@ -5,7 +5,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
 import {applyExactEdits} from './autonomous-safe-edit.mjs';
-import {inspectSourceFunctions,executableText} from './company-vibe2-expert-development.mjs';
+import {inspectSourceFunctions,executableText,buildResponsibilityGraph,traceFailureResponsibility} from './company-vibe2-expert-development.mjs';
 export {inspectVibe59ExistingGameAssets,applyVibe59ApprovedGameAssetChanges,createVibe59ExistingGameVisualCandidate} from './vibe59-existing-game-assets.mjs';
 import {createVibe59ExistingGameVisualCandidate} from './vibe59-existing-game-assets.mjs';
 import {createVibe2ComplexCandidate,compileSourceBoundComplexRequest} from './vibe2-complex-work-planner.mjs';
@@ -1435,6 +1435,7 @@ export function evaluateVibe59OfflinePatchEvidence({candidate={},order={},source
  }
  const root=fs.realpathSync(sourceRoot),allowed=new Set(responsibleFiles),files=new Map();
  const owners=new Set(),callEdges=new Set(),hotPaths=[],touches=[],originals=[];
+ const ownerByFile=new Map();
  for(const edit of candidate.edits){
   if(!allowed.has(edit.path)||typeof edit.find!=='string'||!edit.find
     ||typeof edit.replace!=='string'||edit.find===edit.replace)
@@ -1464,6 +1465,8 @@ export function evaluateVibe59OfflinePatchEvidence({candidate={},order={},source
      .sort((a,b)=>(a.end-a.start)-(b.end-b.start));
    if(bound.length){
     owners.add(edit.path+':'+bound[0].name);
+    if(!ownerByFile.has(edit.path))ownerByFile.set(edit.path,new Set());
+    ownerByFile.get(edit.path).add(bound[0].name);
     for(const found of file.functions){
      if(found!==bound[0]&&new RegExp('\\b'+found.name+'\\s*\\(').test(file.source.slice(start,end)))
        callEdges.add(bound[0].name+'->'+found.name);
@@ -1495,7 +1498,37 @@ export function evaluateVibe59OfflinePatchEvidence({candidate={},order={},source
     &&p?.rawCodeStored===false&&p?.independentQa==='PASS'&&p?.engine===target
     &&clean(p?.sourceRevision)===revision&&revision&&gameId&&p?.gameId===gameId)
   .map(p=>clean(p.id)).filter(Boolean).slice(0,8);
+ // [연계 회귀] 원본 책임 함수로부터 같은 파일의 호출·공유 상태 의존성을 추적한다.
+ // 검사 후보이며 새 편집 권한이나 독립 실행 검증을 부여하지 않는다.
+ const dependencyEvidence=[],regressionByPath=new Map();
+ let dependencyTruncated=touches.some(row=>!row.sourceBound);
+ for(const [relative,ownerNames] of [...ownerByFile].sort(([a],[b])=>a.localeCompare(b))){
+  const file=files.get(relative);
+  const graph=buildResponsibilityGraph({source:file.source,language:target==='roblox'?'luau':'javascript'});
+  if(graph.nodeCount<file.functions.length)dependencyTruncated=true;
+  const names=new Set(graph.nodes.map(node=>node.name));
+  for(const name of [...ownerNames].sort()){
+   if(dependencyEvidence.length>=24||!names.has(name)){dependencyTruncated=true;continue;}
+   const trace=traceFailureResponsibility({responsibilityGraph:graph,responsibleFunction:name}).dependencyTrace;
+   dependencyTruncated=dependencyTruncated||trace.truncated;
+   dependencyEvidence.push({path:relative,owner:name,sourceSha256:file.hash,...trace});
+   if(!regressionByPath.has(relative))regressionByPath.set(relative,new Set());
+   const selected=regressionByPath.get(relative);
+   for(const candidateName of [name,...trace.downstreamPaths.map(route=>route.at(-1)),
+    ...trace.upstreamPaths.map(route=>route.at(-1)),
+    ...trace.stateLinks.flatMap(row=>[...row.writers,...row.readers])]){
+    if(selected.size>=64&&!selected.has(candidateName)){dependencyTruncated=true;continue;}
+    selected.add(candidateName);
+   }
+  }
+ }
+ if(dependencyEvidence.length<owners.size||!owners.size)dependencyTruncated=true;
+ const dependentRegressionTargets=[...regressionByPath].map(([path,names])=>({
+  path,functions:[...names].sort(),sourceSha256:files.get(path).hash}));
  const staticEstimate={functionCount:owners.size,sourceFunctionOwners:[...owners],
+  dependencyEvidence,dependentRegressionTargets,dependencyTruncated,
+  dependencyAuthority:'STATIC_REGRESSION_CANDIDATES_ONLY',
+  writableScopeExpansionAllowed:false,
   existingCallEdges:[...callEdges],functionsAnalyzed:[...files.values()].reduce((n,f)=>n+f.functions.length,0),
   changedBytes:touches.reduce((n,e)=>n+e.newBytes,0),
   staticHotPathIntroductions:hotPaths,editCount:candidate.edits.length,
