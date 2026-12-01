@@ -733,13 +733,27 @@ test('보유 화물의 실제 수량과 덱 상태줄은 별도 저장 없이 �
   const deck=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/DeckBuilder.luau`, 'utf8');
   assert.ok(game.includes('TradeOwnedCargoSummary') && game.includes('if id == "owned" then H.tradeSort = "owned" end'));
   assert.ok(game.includes('ship.cargoUsed / math.max(1, ship.cargoCapacity)'));
-  assert.ok(deck.includes('local usable = math.max(1, width - 60)'));
+  // 현재 작전실은 제목과 실제 상태 3칸을 표시한다. 닫기 버튼 44px 및 간격 검사는 유지한다.
+  assert.ok(deck.includes('local usable = math.max(1, width - 66)'));
+  assert.ok(deck.includes('local titleWidth = if compact then usable else math.floor(usable * 0.29)'));
+  assert.ok(deck.includes('local plateWidth = math.max(1, math.floor((usable - (if compact then 0 else titleWidth) - 8) / 3))'));
+  assert.ok(deck.includes('statsLeft + (index - 1) * (plateWidth + 4)'));
+  assert.ok(deck.includes('closeBtn.Position = UDim2.new(1, -7, 0, 4)'));
   assert.ok(deck.includes('closeBtn.Size = UDim2.fromOffset(44, 44)'));
   assert.ok(deck.includes('CB.deckCost(ids)') && deck.includes('CB.provisionLimit(book.faction, book.leader)'));
   for (const w of [160,220,280,320,375,439,440,568,832]) {
-    const u=w-60;
-    const end=w<440?8+Math.floor(u*.62)+Math.max(1,Math.floor(u*.38)-4):8+Math.floor(u*.80)+Math.max(1,Math.floor(u*.20)-4);
-    assert.ok(end<=w-52);
+    const compact=w<440, usable=Math.max(1,w-66);
+    const title=compact?usable:Math.floor(usable*.29);
+    const start=compact?8:8+title;
+    const plate=Math.max(1,Math.floor((usable-(compact?0:title)-8)/3));
+    const closeLeft=w-7-44;
+    assert.ok(8+title<=closeLeft-1);
+    for(let i=0;i<3;i++) {
+      const left=start+i*(plate+4);
+      assert.ok(left+plate<=closeLeft-1);
+      if(i>0)assert.ok(left-(start+(i-1)*(plate+4)+plate)>=4);
+      if(!compact)assert.ok(left>=8+title);
+    }
   }
 });
 
