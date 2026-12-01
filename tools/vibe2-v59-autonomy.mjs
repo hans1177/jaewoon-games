@@ -1242,10 +1242,14 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
       platform:target,domain,gameId:clean(order.selectedTask?.gameId||order.gameId),includeEvidence:true,
       parameterCount:Array.isArray(req.algorithmSpec.parameters)?req.algorithmSpec.parameters.length:0,
       benchmarkKey:clean(req.algorithmSpec.benchmarkKey)});
-    const meta=preferVerifiedAlgorithmStrategy({stateInput:memory,platform:target,domain});
+    const meta=preferVerifiedAlgorithmStrategy({stateInput:memory,platform:target,domain,
+      benchmarkKey:clean(req.algorithmSpec.benchmarkKey)});
     const explicitConcepts=req.algorithmSpec.verifiedConcepts??order.vibe59VerifiedAlgorithmConcepts;
     const selectedStrategy=req.algorithmSpec.strategy??(meta.strategy==='BOUNDED_AST_EVOLUTION_CEGIS'?'evolution':
-      meta.strategy==='BOUNDED_ENUMERATIVE_CEGIS'?'enumerative':explicitConcepts==null&&inherited.length?'evolution':undefined);
+      meta.strategy==='BOUNDED_ENUMERATIVE_CEGIS'?'enumerative':
+      target==='web'&&meta.advisoryStrategy==='BOUNDED_AST_EVOLUTION_CEGIS'?'evolution':
+      target==='web'&&meta.advisoryStrategy==='BOUNDED_ENUMERATIVE_CEGIS'?'enumerative':
+      explicitConcepts==null&&inherited.length?'evolution':undefined);
     const generated=synthesizeVibe59NumericAlgorithmSource({spec:{...req.algorithmSpec,platform:target,
       verifiedConcepts:explicitConcepts??inherited,
       strategy:selectedStrategy,
@@ -1276,6 +1280,8 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
         requestedStrategy:selectedStrategy||null,
         retrievedKnowledgeIds:explicitConcepts==null?inherited.map(row=>row.evidenceId):[],
         blockedKnowledge,preferredStrategyEvidenceIds:meta.evidenceIds||[],
+        strategySelectionReason:meta.selectionReason,advisoryStrategy:meta.advisoryStrategy,
+        repeatedStrategyFailures:meta.repeatedFailures,
         freshQaRequired:true,runtimeVerified:false},
       sourceFunctionRewrite:true,sourceFunctionAutoLocated:!clean(find),
       sourceBeforeSha256:sha(content),
