@@ -13,7 +13,7 @@ test('수염을 포함한 hair_ 자산은 동일한 색상값과 배율을 공�
   assert.match(pose, /local hairAsset = string\.sub\(assetName, 1, 5\) == "hair_"/);
   assert.equal((pose.match(/hairTint:Lerp\(Color3\.new\(1, 1, 1\), 0\.12\)/g) || []).length, 3);
   assert.equal((pose.match(/local hairTint = model:GetAttribute\("NpcHairTint"\)/g) || []).length, 3);
-  assert.match(pose, /part\.MaterialVariant == "" and hairAsset and not protectedHairPart then/);
+  assert.match(pose, /part\.MaterialVariant == "" and string\.sub\(assetName, 1, 5\) == "hair_" then\s+local hairTint = model:GetAttribute\("NpcHairTint"\)\s+if typeof\(hairTint\) == "Color3" and not protectedHairPart then/);
   assert.match(pose, /if hairAsset and not protectedHairPart then/);
   assert.equal((pose.match(/if explicitHairFiber or pale then/g) || []).length, 2);
   assert.match(pose, /if npcOutfit and explicitHairFiber and hair then/);
