@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {chooseGameQa,runGameQa,testRelevantToRobloxChange,planQaSourceSynchronization,applyQaSourceSynchronization,discoverAffectedQaFiles,assignCommonQaTasks} from '../tools/game-development-qa-runner.mjs';
 import {execFileSync} from 'node:child_process';
+import {normalizeSystemAiQueue,normalizeQaAssignmentReceipts} from '../tools/company-system-ai-queue.mjs';
 
 const games=[
  {gameId:'alpha',sources:{WEB:'web-games/alpha',ROBLOX:'roblox-games/alpha'},
@@ -256,4 +257,24 @@ test('approved revision assigns existing common and missing QA to existing syste
   assert.equal(assignCommonQaTasks({repoRoot:f.root,baseRef:f.base,headRef:head,excludedGameIds:['demo']}).added.length,1);
   fs.writeFileSync(path.join(f.root,f.old),'export const value = 5;\n');
   assert.ok(assignCommonQaTasks({repoRoot:f.root,baseRef:f.base,headRef:head}).unresolved.some(x=>x.reason==='SOURCE_REVISION_CHANGED'));
+});
+
+test('approved run receipt is preserved by the system queue and replay is idempotent even with zero new tests',t=>{
+  const f=qaSyncFixture(t);
+  fs.writeFileSync(path.join(f.root,f.old),'export const value = 6;\n');
+  f.git('add','.');f.git('commit','-qm','approved change');const head=f.git('rev-parse','HEAD').trim();
+  const assignmentRun={runId:'123456',createdAt:new Date().toISOString()};
+  const args={repoRoot:f.root,baseRef:f.base,headRef:head,assignmentRun};
+  const first=assignCommonQaTasks(args);
+  assert.equal(first.receiptAdded,true);
+  const stored=normalizeSystemAiQueue(first.queue);
+  assert.equal(stored.qaAssignmentReceipts.length,1);
+  assert.equal(stored.qaAssignmentReceipts[0].head,head);
+  const replay=assignCommonQaTasks({...args,systemQueue:stored});
+  assert.equal(replay.added.length,0);assert.equal(replay.receiptAdded,false);
+  const empty=assignCommonQaTasks({...args,baseRef:head,assignmentRun:{...assignmentRun,runId:'123457'},systemQueue:stored});
+  assert.equal(empty.added.length,0);assert.equal(empty.receiptAdded,true);
+  assert.equal(empty.queue.qaAssignmentReceipts.length,2);
+  assert.equal(normalizeQaAssignmentReceipts([{runId:'123',head,createdAt:new Date(Date.now()-8*86400000).toISOString()}]).length,0);
+  assert.throws(()=>assignCommonQaTasks({...args,assignmentRun:{runId:'invalid',createdAt:assignmentRun.createdAt}}),/RUN_INVALID/);
 });
