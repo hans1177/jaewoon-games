@@ -1655,3 +1655,18 @@ test('학자 보고 안내는 실제 서버 상태와 기존 연구·항로·결
  assert.ok(game.includes('H.goAdvice(if direct then "route" else "map", { portId = target.portId })'));
  assert.ok(view.includes('reportable = if year >= sc.fromYear and year <= sc.toYear'));
 });
+
+
+test('지식 순환 길잡이는 정확한 의뢰 카드와 서버 승인 탐험·연구·보고를 기존 항로 조건에 연결한다',()=>{
+ const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ for(const token of ['local targetCard = pick and pick.cardId','candidate.unlocked and (candidate.left or 0) > 0','table.find(candidate.observableCards or {}, targetCard)','guide.localTargets[targetCard]','candidate.targets[targetCard]','card.studyPortId and not card.studyLocked','card.studyReady','siteId = site.id','cardId = study.id','희귀 이상','step = knowledgeStep','if step then','route.locked','route.supplies','route.coal']) assert.ok(guide.includes(token),token);
+ assert.ok(guide.indexOf('step = knowledgeStep')<guide.indexOf('if step.tab == "route" and step.portId then'));
+ assert.ok(nav.includes('card.id == step.cardId and card.studyReady and not card.found'));
+ assert.ok(nav.includes('H.showCardDetail(card)'));
+ assert.ok(view.includes('studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil'));
+ assert.ok(view.includes('exploreSite = q.exploreSite, cardId = q.cardId'));
+ const knowledge=fs.readFileSync(root+'/src/ServerScriptService/Services/Knowledge.luau','utf8');
+ assert.ok(knowledge.includes('if sc.portId == state.portId then guide.localTargets[node.id] = true end'));
+ assert.ok(knowledge.includes('targets = targets'));
+});
