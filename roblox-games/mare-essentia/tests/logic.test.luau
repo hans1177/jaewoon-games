@@ -5693,6 +5693,20 @@ do
 	check("서버 입장만으로 영구 진행 변경 없음", st.stats.fieldCheckpoint == nil)
 	local wrong = handlers.FieldPracticeBegin(st, { siteId = "amsterdam_gardens" })
 	check("타 항구 편성 요청 거절", wrong == false)
+	local supplySite
+	for _, site in D.Sites.Sites do
+		if site.id == "london_fields" then supplySite = site; break end
+	end
+	local need = D.Voyage.suppliesPerDay(S.State.totalCrew(st)) * supplySite.days
+	st.ship.supplies = need - 1
+	local oldCoins, oldFame, oldDay = st.coins, st.fame, st.day
+	check("탐험 보급 부족 사전 표시", S.Discovery.siteBlockReason(st, supplySite) ~= nil)
+	check("탐험 보급 부족 입장 거절", not handlers.FieldPracticeBegin(st, { siteId = supplySite.id }))
+	check("탐험 보급 부족 귀환 거절", not act(st, "Explore", { siteId = supplySite.id }))
+	check("탐험 보급 부족 상태 보존", st.ship.supplies == need - 1 and st.coins == oldCoins and st.fame == oldFame and st.day == oldDay)
+	st.ship.supplies = need
+	check("탐험 필요량 정확히 보유 시 허용", S.Discovery.siteBlockReason(st, supplySite) == nil and handlers.FieldPracticeBegin(st, { siteId = supplySite.id }))
+
 	-- 저장된 정상 구역은 유지하고 중간 전투 정보는 복원하지 않는다.
 	st.stats.fieldCheckpoint = { version = 1, siteId = "london_fields", stage = 1, cardId = "bot_oak",
 		bossHp = 1, bossPhase = 4, bosses = { [1] = { hp = 1 } } }
