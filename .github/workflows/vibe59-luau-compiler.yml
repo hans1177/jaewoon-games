@@ -7,6 +7,9 @@ on:
       - 'tools/vibe59-*.mjs'
       - 'tools/vibe2-v59-autonomy.mjs'
       - 'tools/vibe2-codegen-counterexample-repair.mjs'
+      - 'tools/vibe2-complex-intent.mjs'
+      - 'tools/vibe2-complex-work-planner.mjs'
+      - 'qa/vibe2-complex-intent.test.mjs'
       - 'qa/vibe2-complex-work-planner.test.mjs'
       - 'tools/vibe2-source-worker.mjs'
       - 'qa/vibe59-roblox-coding.test.mjs'
@@ -22,6 +25,9 @@ on:
       - 'tools/vibe59-*.mjs'
       - 'tools/vibe2-v59-autonomy.mjs'
       - 'tools/vibe2-codegen-counterexample-repair.mjs'
+      - 'tools/vibe2-complex-intent.mjs'
+      - 'tools/vibe2-complex-work-planner.mjs'
+      - 'qa/vibe2-complex-intent.test.mjs'
       - 'qa/vibe2-complex-work-planner.test.mjs'
       - 'tools/vibe2-source-worker.mjs'
       - 'qa/vibe59-roblox-coding.test.mjs'
@@ -80,6 +86,10 @@ jobs:
           test -n "$runtime"
           chmod +x "$runtime"
           echo "VIBE59_LUAU_RUNTIME=$runtime" >> "$GITHUB_ENV"
+      - name: Verify bounded complex call generation and execution
+        run: |
+          node --test --test-name-pattern='bounded complex after-call' qa/vibe2-complex-intent.test.mjs
+          VIBE2_LUAU_BINARY="$VIBE59_LUAU_RUNTIME" node --test --test-name-pattern='single existing-call|bounded complex after-call' qa/vibe2-complex-work-planner.test.mjs
       - name: Validate existing Roblox static flow regression tests
         run: node --test qa/vibe59-roblox-coding.test.mjs
       - name: Verify crafting candidate and authorization rules with Node tests

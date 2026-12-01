@@ -1977,3 +1977,42 @@ test('single existing-call rejects duplicate effects and repeated anchor calls o
   assert.equal(fs.readFileSync(filename,'utf8'),existing);
  }
 });
+
+test('bounded complex after-call source generation executes eight existing effects in order on Web and Luau',t=>{
+ const effects=['prepare','validate','animate','render','audioCue','showHud','logOutcome','settle'];
+ for(const target of ['web','roblox']){
+  const {root}=fixture(t,target),file=target==='web'?'game.js':'server/Game.server.luau';
+  const filename=path.join(root,file);fs.mkdirSync(path.dirname(filename),{recursive:true});
+  const web=target==='web';
+  const source=web?'const output=[];\nfunction mutate(){output.push("mutate");}\n'+
+   effects.map(name=>'function '+name+'(){output.push("'+name+'");}').join('\n')+'\nfunction collect(){mutate();}\n':
+   'local output={}\nlocal function mutate()\n table.insert(output,"mutate")\nend\n'+
+   effects.map(name=>'local function '+name+'()\n table.insert(output,"'+name+'")\nend').join('\n')+
+   '\nlocal function collect()\n mutate()\nend\n';
+  fs.writeFileSync(filename,source);
+  const opts={sourceRoot:root,responsibleFiles:[file],target,baseRevisionSha:revision};
+  const goal=names=>'In function collect, after mutate call '+names.join(' then ');
+  const plan=names=>planComplexGameWork({...opts,order:{ownerApproved:true,goal:goal(names)}});
+  const bound=plan(effects);
+  assert.equal(bound.status,'BOUND',JSON.stringify(bound.unresolved));
+  const candidate=createComplexGameCandidate({plan:bound,sourceRoot:root,target});
+  assert.equal(candidate.edits.length,1);
+  assert.equal(candidate.vibe59TestPlan.pass,true);
+  assert.equal(candidate.runtimeVerified,false);
+  const docs=new Map([[file,source]]);applyExactEdits(root,candidate.edits,{documents:docs});
+  const expected=['mutate',...effects];
+  if(web){
+   const result=vm.runInNewContext(docs.get(file)+'\ncollect();output;');
+   assert.deepEqual(Array.from(result),expected);
+  }else if(process.env.VIBE2_LUAU_BINARY){
+   const probe=path.join(root,'ordered-effects.luau');
+   fs.writeFileSync(probe,docs.get(file)+'\ncollect()\nassert(table.concat(output,",") == "'+expected.join(',')+'")\nprint("EIGHT_EFFECTS_LUAU=PASS")');
+   const result=spawnSync(process.env.VIBE2_LUAU_BINARY,[probe],{encoding:'utf8',timeout:10000});
+   assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/EIGHT_EFFECTS_LUAU=PASS/);
+  }
+  for(const invalid of [[...effects,'extra'],[...effects.slice(0,7),'missing'],[...effects.slice(0,7),'prepare']]){
+   assert.equal(plan(invalid).status,'BLOCKED',invalid.join(','));
+  }
+  assert.equal(fs.readFileSync(filename,'utf8'),source);
+ }
+});
