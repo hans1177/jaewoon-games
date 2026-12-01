@@ -194,6 +194,7 @@ local function showDetail(ctx, id, readOnly)
 		album.Visible = landscape
 		stroke.Enabled = not landscape
 		nameplate.Visible = landscape
+		art.Position = UDim2.fromScale(0.5, 0.5)
 		art.Size = UDim2.fromScale(0.93, 0.93)
 		local size = if landscape then viewport else card.AbsoluteSize
 		if landscape then

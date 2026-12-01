@@ -116,6 +116,7 @@ end
 
 gui:SetAttribute("StartupStage", "await-Shared")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+H.mobileUI = require(Shared:WaitForChild("MobileUI"))
 gui:SetAttribute("StartupStage", "require-CommonUI")
 local CommonUI = require(Shared:WaitForChild("Common"):WaitForChild("RobloxCommonUI"))
 gui:SetAttribute("StartupStage", "require-Ports")
@@ -217,7 +218,7 @@ local TABS = {
 	{ id = "harbor", name = "항구 정보" },
 	{ id = "crew", name = "동료 관리" },
 	{ id = "recruit", name = "동료 영입" },
-	{ id = "scholar", name = "지식 보고" },
+	{ id = "scholar", name = "학자 보고" },
 	{ id = "yard", name = "조선소" },
 	{ id = "codex", name = "지식 도감" },
     { id = "encyclopedia", name = "백과사전" },
@@ -238,8 +239,8 @@ local GROUPS = {
 	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "diplomacy" } },
 	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
 	{ name = "모험", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "quest", "explore", "battle", "war", "gwent" } },
-	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "tech" } },
-	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "scholar", "codex" } },
+	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "scholar", "tech" } },
+	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "codex" } },
 }
 -- 건물(시설) 단위 이름·담당자·초상은 예전 시설표를 그대로 쓴다.
 H.FACILITY_GROUPS = {
@@ -389,7 +390,7 @@ function H.rich(text: string): string
 end
 H.richParent = nil -- 시설 창 본문(content)이 만들어지면 지정된다
 
-local UI_MIN_TEXT = 17
+local UI_MIN_TEXT = H.mobileUI.ActionTextMin
 local function mkLabel(parent, text, size, color, bold, order)
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
@@ -399,7 +400,7 @@ local function mkLabel(parent, text, size, color, bold, order)
 	l.TextWrapped = true
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextYAlignment = Enum.TextYAlignment.Top
-	l.TextSize = math.max(size or 14, UI_MIN_TEXT) -- 메뉴 전체에서 이보다 작은 글씨는 쓰지 않는다 (통일·가독성)
+	l.TextSize = math.max(math.floor((size or 14) * 0.85 + 0.5), UI_MIN_TEXT) -- 공통 본문: 여백 확보, 최소 13px
 	l.TextColor3 = color or COLORS.text
 	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
 	if order then
@@ -1265,7 +1266,7 @@ local function mkButton(parent, text, color, size, onClick, enabled, selectedOpt
 		else Color3.fromRGB(232, 211, 174)
 	b.TextColor3 = if active then inkTint else Color3.fromRGB(97, 93, 89)
 	b.Font = Enum.Font.GothamBold
-	b.TextSize = if size.Y.Offset >= 48 then math.clamp(math.floor(size.Y.Offset * 0.40), 20, 22) else math.clamp(math.floor((size.Y.Offset > 0 and size.Y.Offset or 40) * 0.37), 16, 20)
+	b.TextSize = if size.Y.Offset >= 48 then math.clamp(math.floor(size.Y.Offset * H.mobileUI.ActionTextRatio), H.mobileUI.ActionTextMid, H.mobileUI.ActionTextMax) else math.clamp(math.floor((size.Y.Offset > 0 and size.Y.Offset or 40) * H.mobileUI.ActionTextRatio), H.mobileUI.ActionTextMin, H.mobileUI.ActionTextMid)
 	b.TextWrapped = true
 	-- [모바일 실제 입력] 장식용 종이·황동 테두리가 클릭을 가리지 않도록 버튼이 카드보다 앞에서 입력을 받는다.
 	b.AutoButtonColor = active
@@ -1847,7 +1848,7 @@ H.bookTheme = CommonUI.CreateTheme({
 	Accent = COLORS.gold, Positive = COLORS.green, Danger = COLORS.red,
 })
 local main, mainInner = CommonUI.CreatePanel({
-	name = "Main", size = UDim2.new(1, -16, 1, -16), theme = H.bookTheme,
+	name = "Main", size = UDim2.fromScale(0.96, 0.94), theme = H.bookTheme,
 	-- 승인된 512×512 책 표지: 공용 패널의 기존 9분할 기능을 사용한다.
 	surfaceTexture = if AssetIds["CardArt/ui_frame_book"] then "rbxassetid://" .. tostring(AssetIds["CardArt/ui_frame_book"]) else nil,
 	sliceCenter = if AssetIds["CardArt/ui_frame_book"] then Rect.new(64, 64, 448, 448) else nil,
@@ -1862,7 +1863,7 @@ mainInner.BackgroundColor3 = COLORS.coverRaised
 mainInner.BackgroundTransparency = if AssetIds["CardArt/ui_frame_book"] then 0.45 else 0.08
 do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
 	local sizeLimit = Instance.new("UISizeConstraint")
-	sizeLimit.MaxSize = Vector2.new(4000, 3000)
+	sizeLimit.MaxSize = Vector2.new(1240, 820)
 	sizeLimit.Parent = main
 end
 
@@ -2467,13 +2468,16 @@ function H.layoutBook()
   local rail = tabs and not ledger and (compactLandscape or (width >= 700 and width > height))
   local status = live and not facilityDetail
   local statusInline = status and width >= 660
-  local headerH = if status and not statusInline then 102 else 58
-  local railW = if compactLandscape and rail then 112 elseif rail then math.clamp(math.floor(width * 0.19), 132, 176) else 0
+  local headerH = if status and not statusInline then 88 else 48
+  local nextChip = H.nextStepChip
+  local nextH = if live and nextChip and nextChip.Parent == mainInner and nextChip.Visible then H.mobileUI.TouchMin + 4 else 0
+  local tabsTop = headerH + nextH
+  local railW = if compactLandscape and rail then H.mobileUI.RailCompact elseif rail then math.clamp(math.floor(width * H.mobileUI.RailRatio), H.mobileUI.RailMin, H.mobileUI.RailMax) else 0
   local compactLedger = compactLandscape and ledger
-  local tabH, gap = if rail and compactLandscape then 80 else 52, 6
+  local tabH, gap = if rail and compactLandscape then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin, H.mobileUI.Gap
   local iconAbove = rail and compactLandscape
   local bodyX = if rail then railW + 12 else 6
-  local bodyY = headerH + (if tabs and not rail then tabH + 12 else 6)
+  local bodyY = tabsTop + (if tabs and not rail then tabH + 12 else 6)
   local bottomInset = 6
   local recent = H.recentTab
   local showRecent = status and recent and recent ~= currentTab and TAB_NAME[recent] ~= nil and width >= 380
@@ -2484,18 +2488,18 @@ function H.layoutBook()
   H.pageMasthead.Size = UDim2.new(1, -8, 0, headerH - 2)
   headerLabel.Position = UDim2.fromOffset(10, 4)
   headerLabel.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 26)
-  headerLabel.TextSize = 23
-  H.pageDetails.Position = UDim2.fromOffset(10, 30)
+  headerLabel.TextSize = 19
+  H.pageDetails.Position = UDim2.fromOffset(10, 25)
   H.pageDetails.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 20)
-  H.pageDetails.TextSize = 18
+  H.pageDetails.TextSize = 14
   H.menuStatusLabel.Visible = status
   H.menuStatusLabel.AnchorPoint = Vector2.zero
-  H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -308 - recentW, 0, 7) else UDim2.fromOffset(8, 48)
-  H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 48)
-  H.menuStatusLabel.TextSize = if statusW >= 244 then 17 else 16
+  H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -308 - recentW, 0, 7) else UDim2.fromOffset(8, 40)
+  H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 40)
+  H.menuStatusLabel.TextSize = if statusW >= 244 then 14 else 13
   H.menuRecentButton.Visible = not not showRecent
-  H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 7) else UDim2.new(1, -8 - recentW, 0, 48)
-  H.menuRecentButton.Size = UDim2.fromOffset(recentW, 44)
+  H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 2) else UDim2.new(1, -8 - recentW, 0, 40)
+  H.menuRecentButton.Size = UDim2.fromOffset(recentW, H.mobileUI.TouchMin)
   H.headerTabs = statusInline
   -- [기능 아이콘만] 시설 주인 초상은 실제 대화/상세에서 보이고 공통 머리줄에서는 사용하지 않는다.
   portraitImage.Visible = false
@@ -2509,15 +2513,20 @@ function H.layoutBook()
   end
   tabBar.AnchorPoint = Vector2.zero
   -- 기능 선택은 머리줄 바로 아래 또는 왼쪽 레일에 배치한다.
-  tabBar.Position = UDim2.fromOffset(6, headerH + 4)
+  if nextH > 0 then
+    nextChip.AnchorPoint = Vector2.new(0.5, 0)
+    nextChip.Position = UDim2.new(0.5, 0, 0, headerH)
+    nextChip.Size = UDim2.new(1, -12, 0, H.mobileUI.TouchMin)
+  end
+  tabBar.Position = UDim2.fromOffset(6, tabsTop + 4)
   local visibleW = math.max(1, width - 12)
-  tabBar.Size = if rail then UDim2.new(0, railW, 1, -headerH - 10) else UDim2.fromOffset(visibleW, tabH + 3)
-  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if compactLedger then 132 else 128, 176)
+  tabBar.Size = if rail then UDim2.new(0, railW, 1, -tabsTop - 10) else UDim2.fromOffset(visibleW, tabH + 3)
+  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if compactLedger then H.mobileUI.TabLedgerMin else H.mobileUI.TabMin, H.mobileUI.TabMax)
   H.tabWidth = tabWidth
   H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
   local total = tabCount * (if rail then tabH else tabWidth) + math.max(0, tabCount - 1) * gap
   H.tabStrip.CanvasSize = if rail then UDim2.fromOffset(0, total) else UDim2.fromOffset(total, 0)
-  local viewport = if rail then math.max(1, height - headerH - 10) else visibleW
+  local viewport = if rail then math.max(1, height - tabsTop - 10) else visibleW
   H.tabStrip.ScrollingEnabled = total > viewport
   H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 5 else 0
   H.tabStrip.ScrollBarImageTransparency = if H.tabStrip.ScrollingEnabled then 0 else 1
@@ -2527,15 +2536,15 @@ function H.layoutBook()
       local icon = button:FindFirstChild("TabIcon")
       local caption = button:FindFirstChild("PrintedCaption")
       if icon then
-        icon.Size = UDim2.fromOffset(32, 32)
-        icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -16) else UDim2.new(0.5, -16, 0, 4)
+        icon.Size = UDim2.fromOffset(H.mobileUI.MenuIcon, H.mobileUI.MenuIcon)
+        icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)
       end
       if icon and caption then
-        caption.Position = if not iconAbove then UDim2.fromOffset(42, 2) else UDim2.fromOffset(5, 38)
-        caption.Size = if not iconAbove then UDim2.new(1, -52, 1, -6) else UDim2.new(1, -10, 0, 36)
+        caption.Position = if not iconAbove then UDim2.fromOffset(H.mobileUI.MenuIcon + 10, 2) else UDim2.fromOffset(4, H.mobileUI.MenuIcon + 5)
+        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 16, 1, -4) else UDim2.new(1, -8, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 7)
         caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
-        if limit then limit.MinTextSize = 15; limit.MaxTextSize = 18 end
+        if limit then limit.MinTextSize = H.mobileUI.TextMin; limit.MaxTextSize = H.mobileUI.TextMax end
         -- [긴 탭명] 좁은 세로 레일에서도 글자를 겹치거나 잘라내지 않는다.
         caption.TextWrapped = true
         caption.TextTruncate = Enum.TextTruncate.None
@@ -2603,6 +2612,10 @@ card.Position = UDim2.fromOffset(8, 8)
 card.Size = UDim2.fromOffset(290, 114)
 H.hudCard = card
 card.Parent = hud
+-- [선장 정보] 기존 정보 카드만 축소하며 화면층과 터치 컨트롤은 건드리지 않는다.
+H.hudCardScale = Instance.new("UIScale")
+H.hudCardScale.Scale = 0.76
+H.hudCardScale.Parent = card
 
 local function hudText(parent, pos, size, textSize, color, align)
 	local l = Instance.new("TextLabel")
@@ -2706,6 +2719,8 @@ function H.shadowOf(label: TextLabel)
 	label:GetPropertyChangedSignal("Text"):Connect(sync)
 	label:GetPropertyChangedSignal("TextSize"):Connect(sync)
 	label:GetPropertyChangedSignal("Visible"):Connect(sync)
+	label:GetPropertyChangedSignal("Position"):Connect(function() sh.Position = label.Position + UDim2.fromOffset(1, 1) end)
+	label:GetPropertyChangedSignal("Size"):Connect(function() sh.Size = label.Size end)
 	sync()
 	return sh
 end
@@ -3093,7 +3108,7 @@ H.DOCK = {
 	{ "trade", "교역", if H.reserveIconAtlas[3] then "tradeg" else "trade" },
 	{ "board", "모험", if H.reserveIconAtlas[3] then "adventure" else "battle" },
 	{ "status", "성장", if H.reserveIconAtlas[3] then "growth" else "yard" },
-	{ "scholar", "기록", if H.reserveIconAtlas[3] then "records" else "codex" },
+	{ "codex", "기록", if H.reserveIconAtlas[3] then "records" else "codex" },
 }
 H.dockButtons = {}
 H.dockNotices = {}
@@ -3120,6 +3135,21 @@ for i, d in H.DOCK do
 	notice.Visible = false
 	notice.Parent = b
 	H.dockNotices[d[1]] = notice
+	if d[1] == "status" then
+		local count = Instance.new("TextLabel")
+		count.Name = "ScholarReportCount"
+		count.AnchorPoint = Vector2.new(1, 0)
+		count.Position = UDim2.new(1, -1, 0, 0)
+		count.Size = UDim2.fromOffset(25, 18)
+		count.BackgroundColor3 = COLORS.leather
+		count.TextColor3 = Color3.fromRGB(255, 230, 153)
+		count.TextSize = 12
+		count.Font = Enum.Font.GothamBold
+		count.ZIndex = 9
+		count.Visible = false
+		count.Parent = b
+		corner(count, 7)
+	end
 	b.Activated:Connect(function()
 		-- HUD 대분류 재방문은 직전에 사용한 실제 하위 탭을 연다.
 		local g = groupOf(d[1])
@@ -4080,6 +4110,13 @@ function H.updateHud(p, ship)
 			break
 		end
 	end
+	local reportGuide = view and view.knowledge and view.knowledge.reportGuide
+	local reportCount = reportGuide and reportGuide.localCount or 0
+	local badge = H.dockButtons.status and H.dockButtons.status:FindFirstChild("ScholarReportCount")
+	if badge then
+		badge.Text = if reportCount > 99 then "99+" else tostring(reportCount)
+		badge.Visible = reportCount > 0
+	end
 	local alerts = {
 		trade = if lowPrice then "저가" else nil,
 		status = if (ship.hull or 0) / math.max(1, ship.maxHull or 1) < 0.40 then "긴급"
@@ -4167,11 +4204,11 @@ hudStroke(bubble, 2)
 do
 	local function layoutBubble()
 		local width = math.max(320, hud.AbsoluteSize.X)
-		local compact = width < 610
+		local compact = width < 500
 		-- [5개 주 메뉴 / 4개 도구] 기능 묶음과 보조 도구를 서로 다른 줄에 정렬한다.
-		local GAP = if width < 420 then 4 else 6
-		local CW = math.min(64, math.floor((width - 16 - GAP * 4) / 5))
-		local CH = if CW < 54 then 70 else 76
+		local GAP = H.mobileUI.Gap
+		local CW = math.clamp(math.floor((width - 16 - GAP * 4) / 5), H.mobileUI.TouchMin, H.mobileUI.DockMax)
+		local CH = H.mobileUI.DockHeight
 		local dockW = CW * 5 + GAP * 4
 		local dockH = CH * 2 + GAP
 		dockGrid.CellPadding = UDim2.fromOffset(GAP, GAP)
@@ -4199,16 +4236,16 @@ do
 				item.AnchorPoint = Vector2.zero
 				item.Size = UDim2.fromOffset(CW, CH)
 				local art = item:FindFirstChild("MenuArt")
-				local artSize = math.min(46, CW - 6, CH - 26)
+				local artSize = math.min(H.mobileUI.MainIcon, CW - 8, CH - 24)
 				if art and art:IsA("GuiObject") then
 					art.Size = UDim2.fromOffset(artSize, artSize)
 					art.Position = UDim2.new(0.5, 0, 0, 3)
 				end
 				local caption = item:FindFirstChild("MenuName")
 				if caption and caption:IsA("TextLabel") then
-					caption.Position = UDim2.fromOffset(0, CH - 23)
-					caption.Size = UDim2.new(1, 0, 0, 19)
-					caption.TextSize = if CW < 52 then 13 else 15
+					caption.Position = UDim2.fromOffset(0, CH - 20)
+					caption.Size = UDim2.new(1, 0, 0, 16)
+					caption.TextSize = H.mobileUI.TextMin
 				end
 			end
 		end
@@ -4221,22 +4258,29 @@ do
 		dock.Size = UDim2.fromOffset(dockW, dockH)
 		-- [작은 폰] 선장 상태 카드와 조언은 두 줄 메뉴 아래에 배치한다.
 		card.Position = UDim2.fromOffset(8, if compact then dockH + 12 else 8)
-		card.Size = UDim2.fromOffset(if compact then math.min(252, width - 16) else 262, 114)
-		local left = if width < 1050 then 8 else 282
-		local right = if width < 1050 then 8 else 304
-		local bubbleWidth = math.clamp(width - left - right, 1, 760)
+		card.Size = UDim2.fromOffset(262, 114)
+		H.hudCardScale.Scale = if hud.AbsoluteSize.Y < 500 then 0.76 else 0.82
+		local left = if width < 920 then 8 else 234
+		local right = if width < 920 then 8 else dockW + 16
+		local bubbleWidth = math.clamp(width - left - right, 1, 520)
 		bubble.AnchorPoint = Vector2.zero
 		-- [다음 할 일 맨 위 가운데 · 2026-11-29 오너] 넓은 화면은 왼쪽 카드와 오른쪽 메뉴 사이 맨 위,
 		-- 좁은 화면은 위쪽 메뉴·카드 바로 아래 가운데. 그 자리만큼 조언 말풍선을 아래로 민다.
-		H.nextChipTop = if width >= 790 then 8 elseif compact then dockH + 134 else math.max(130, dockH + 18)
-		local chipRoom = if width < 790 then 60 else 0
+		local cardRight = 8 + math.ceil(262 * H.hudCardScale.Scale)
+		local dockLeft = width - dockW - 8
+		local chipInline = not compact and dockLeft - cardRight >= 220
+		H.nextChipTop = if chipInline then 8 elseif compact then dockH + 110 else dockH + 10
+		H.nextChipWidth = if chipInline then math.min(320, dockLeft - cardRight - 16) else math.min(320, width - 24)
+		H.nextChipCenter = if chipInline then (cardRight + dockLeft) / 2 else width / 2
+		local chipRoom = if chipInline then 0 else 48
 		bubble.Position = UDim2.fromOffset(left + math.max(0, (width - left - right - bubbleWidth) / 2),
-			(if compact then dockH + 134 elseif width < 1050 then dockH + 18 else 76) + chipRoom)
+			(if compact then dockH + 110 elseif width < 920 then dockH + 10 else 60) + chipRoom)
 		H.goalBanner.Position = UDim2.new(0.5, 0, 0, if compact then dockH + 250 elseif width < 790 then dockH + 20 else 8)
 		H.goalBanner.Size = UDim2.fromOffset(if compact then math.max(170, width - 16)
 			elseif width < 790 then math.min(530, width - 24)
-			else math.clamp(width - 590, 204, 480), 54)
+			else math.clamp(width - 490, 170, 320), 44)
 		bubble.Size = UDim2.fromOffset(bubbleWidth, 0)
+		if H.refreshNextStep then H.refreshNextStep() end
 	end
 	H.layoutDock = layoutBubble
 	hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBubble)
@@ -4303,10 +4347,12 @@ do
 	player:GetAttributeChangedSignal("LargeHudText"):Connect(updateSize)
 	updateSize()
 end
--- [글씨 하한] 화면 어디서 만든 글씨든 15보다 작으면 15로 올린다 (대화·이벤트·시작 화면 포함).
+-- [글씨 하한] 게임 화면의 최소 글자만 보장한다. Roblox 자체 메뉴·터치 UI는 변경하지 않는다.
 do
-	local FLOOR = 16
+	local FLOOR = 12
 	local function lift(obj)
+		local owner = obj:FindFirstAncestorOfClass("ScreenGui")
+		if not owner or (owner.Name ~= "MareEssentiaGui" and owner.Name ~= "MareEssentiaHudTop" and not owner:GetAttribute("MareOverlay")) then return end
 		if (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) and not obj.TextScaled and obj.TextSize < FLOOR then
 			obj.TextSize = FLOOR
 		end
@@ -4595,6 +4641,9 @@ local function call(action, payload)
 	end
 	if result.message and result.message ~= "" then
 		message, messageOk = result.message, result.ok
+	end
+	if action == "ReportKnowledge" and result.ok and result.message then
+		task.defer(function() if main.Visible and currentTab == "scholar" and H.showFullText then H.showFullText(content, result.message) end end)
 	end
 	-- 서버 상태 로드가 끝날 때 제목 화면만 한 번 만들고, 실제 게임 창은 이어하기에서 구성한다.
 	-- render가 새 시설 본문을 생성했다면 이미 최신 응답으로 그렸으므로 다시 만들지 않는다.
@@ -11559,11 +11608,57 @@ function RENDERERS.explore()
 		if sc.status == "met" then metScholars += 1 end
 		reportable += math.max(0, sc.reportable or 0)
 	end
+	local guide = view.knowledge and view.knowledge.reportGuide
+	if guide then reportable = guide.localCount end
 	H.statStrip({
 		{ "방문 가능 학자", tostring(readyScholars) .. "명", tone = "good" },
 		{ "보고 가능 건수", tostring(reportable) .. "건", tone = "key" },
 		{ "만난 학자", tostring(metScholars) .. "명", tone = "key" },
 	})
+	-- [보고 안내] 실제 보고 가능 카드와 선행 조건, 다른 항구의 담당 학자.
+	if guide then
+		add(function() return mkHeader(content, string.format("보고 가능 %d · 조건 미충족 %d", guide.readyCount, guide.blockedCount)) end)
+		for _, item in guide.ready do
+			add(function() return mkRow(content, item.name, item.scholar .. (if item.effect then " · 효과: " .. item.effect else ""), {}, 76) end)
+		end
+		for _, item in guide.blocked do
+			add(function() return mkRow(content, item.name, item.reason, {}, 76) end)
+		end
+		if #guide.destinations > 0 then
+			add(function() return mkHeader(content, "보고 가능한 다른 항구") end)
+			for _, target in guide.destinations do
+				add(function()
+					local direct = false
+					for _, route in view.routes or {} do if route.id == target.portId then direct = true; break end end
+					return mkRow(content, target.port .. " · " .. target.scholar, string.format("보고 가능 %d건 · %s", target.count, if direct then "항로 확인" else "해도에서 경로 확인"), {
+						{ text = "항구 보기", color = COLORS.blue, onClick = function() H.goAdvice(if direct then "route" else "map", { portId = target.portId }) end }
+					}, 92)
+				end)
+			end
+		end
+	end
+	-- [보고 이후] 서버가 해금한 후속 문헌 연구와 기술만 표시. 자동 구매·연구 금지.
+	local nextStudy
+	for _, card in (view.codex and view.codex.cards) or {} do
+		if card.studyReady and not card.found then nextStudy = card; break end
+	end
+	local nextTech
+	for _, tech in view.tech or {} do
+		if not tech.owned and not tech.blocked then nextTech = tech; break end
+	end
+	if nextStudy or nextTech then
+		add(function() return mkHeader(content, "다음 연구") end)
+		if nextStudy then
+			add(function() return mkRow(content, "문헌 해독·비교 연구", nextStudy.source or "선행 지식 보고 완료", {
+				{ text = "연구 보기", color = COLORS.green, onClick = function() H.showCardDetail(nextStudy) end }
+			}, 90) end)
+		end
+		if nextTech then
+			add(function() return mkRow(content, nextTech.name, string.format("%d코인 · %s", nextTech.cost, if nextTech.cost <= view.player.coins then "연구 가능" else "자금 부족"), {
+				{ text = "기술 보기", color = COLORS.blue, onClick = function() H.techSelectedId = nextTech.id; H.techFilter = "all"; openTab("tech") end }
+			}, 90) end)
+		end
+	end
 	-- 연구 논문: 관찰 노트 -> 초안 -> 학회 발표 -> 출판 (플레이어도 학자처럼 단계별로 올라간다)
 	if view.chron then
 		local ch = view.chron
@@ -13760,6 +13855,25 @@ do
 			if (ship.cargoUsed or 0) == 0 then return { text = "교역소에서 이 항구 특산품 사기", why = "싸게 사서 다른 항구에 비싸게 파는 게 돈 버는 첫걸음", tab = "trade" } end
 			return { text = "항만청에서 다른 항구로 출항하기", why = "산 물건은 다른 항구에서 비싸게 팔려", tab = "route" }
 		end
+		-- [통합 길잡이] 완료 보상과 실제 정비 조건을 먼저 확인한다.
+		for _, q in active do
+			if (q.progress or 0) >= (q.amount or math.huge) then
+				return { text = "의뢰 보상 받기 · " .. q.name, tab = "quest", quest = q, progress = "완료 조건 충족" }
+			end
+		end
+		local yard = view.shipyard or {}
+		local hullRatio = (ship.hull or 0) / math.max(1, ship.maxHull or 1)
+		local crewRatio = (ship.crew or 0) / math.max(1, ship.maxCrew or 1)
+		local coins = p.coins or 0
+		if hullRatio < 0.5 and (yard.missing or 0) > 0 and (yard.repairCost or math.huge) <= coins then
+			return { text = "선체 수리 먼저 하기", tab = "yard", page = "maintenance", progress = string.format("선체 %d/%d", ship.hull, ship.maxHull), why = "전투·출항 전 정비 권장" }
+		end
+		if crewRatio < 0.5 and (yard.hireCost or math.huge) <= coins then
+			return { text = "승조원 보충하기", tab = "yard", page = "maintenance", progress = string.format("승조원 %d/%d", ship.crew, ship.maxCrew) }
+		end
+		if (ship.supplies or 0) <= 8 and (ship.supplies or 0) < (ship.maxSupplies or 0) and (yard.supplyCost or math.huge) <= coins then
+			return { text = "보급품 확보하기", tab = "yard", page = "maintenance", progress = tostring(ship.supplies) .. "개 남음" }
+		end
 		local pick = nil
 		for _, q in active do
 			if q.starterGiver and (not pick or core[q.id]) then pick = q end
@@ -13776,14 +13890,163 @@ do
 			end
 		end
 		pick = pick or active[1]
+		-- [지식 순환 길잡이] 서버 판정과 실제 의뢰 대상만 사용한다.
+		local knowledgeStep
+		local guide = view.knowledge and view.knowledge.reportGuide
+		local targetCard = pick and pick.cardId
+		local isReportQuest = pick and (pick.kind == "understand" or pick.kind == "understand_card")
+		local isDiscoveryQuest = pick and (pick.kind == "discover" or pick.kind == "discover_card") and not pick.exploreSite
+		if not pick or isReportQuest or isDiscoveryQuest then
+			local study, remoteStudy, site, blockedSite, rareCount
+			for _, card in (view.codex and view.codex.cards) or {} do
+				if not card.found and (not targetCard or card.id == targetCard) then
+					if card.studyReady then study = card; break
+					elseif card.studyPortId and not card.studyLocked and card.studyPortId ~= here and not remoteStudy then remoteStudy = card end
+				end
+			end
+			for _, candidate in view.sites or {} do
+				local matches = not targetCard or table.find(candidate.observableCards or {}, targetCard)
+				if matches and candidate.unlocked and (candidate.left or 0) > 0 and #(candidate.observableCards or {}) > 0 then
+					if not site or (candidate.fieldCheckpoint and not site.fieldCheckpoint) or (not site.fieldCheckpoint and #candidate.observableCards > #site.observableCards) then site = candidate end
+				elseif not targetCard and not blockedSite and (candidate.left or 0) > 0 and not candidate.unlocked then blockedSite = candidate end
+			end
+			local destination
+			if guide then
+				for _, candidate in guide.destinations or {} do
+					if not targetCard or (candidate.targets and candidate.targets[targetCard]) then
+						destination = destination or candidate
+						local reachable = false
+						for _, route in view.routes or {} do if route.id == candidate.portId and not route.locked then reachable = true; break end end
+						if reachable then destination = candidate; break end
+					end
+				end
+			end
+			if not isDiscoveryQuest and guide and guide.localCount > 0 and (not targetCard or (guide.localTargets and guide.localTargets[targetCard])) then
+				knowledgeStep = { text = "학자에게 발견 보고하기", progress = tostring(guide.localCount) .. "건 보고 가능", tab = "scholar" }
+			elseif study then
+				knowledgeStep = { text = "해금된 문헌 연구 시작", why = study.source, tab = "scholar", cardId = study.id }
+			elseif not isDiscoveryQuest and destination then
+				knowledgeStep = { text = destination.port .. " 학자에게 보고하러 가기", why = destination.scholar, tab = "route", portId = destination.portId, progress = tostring(destination.count) .. "건 보고 가능" }
+			elseif site then
+				local observable = {}
+				for _, id in site.observableCards do observable[id] = true end
+				rareCount = 0
+				for _, card in (view.codex and view.codex.cards) or {} do
+					if observable[card.id] and (card.rarity == "Rare" or card.rarity == "Epic" or card.rarity == "Legendary") then rareCount += 1 end
+				end
+				knowledgeStep = { text = site.name .. (if site.fieldCheckpoint then " 탐험 이어하기" else " 탐험하기"), why = "새 지식 발견 후 학자에게 보고", tab = "explore", siteId = site.id, progress = tostring(#site.observableCards) .. "개 조사 가능" .. (if rareCount > 0 then " · 희귀 이상 " .. rareCount .. "개" else "") }
+			elseif remoteStudy and PortData.Ports[remoteStudy.studyPortId] then
+				knowledgeStep = { text = PortData.Ports[remoteStudy.studyPortId].name .. " 문헌 연구", why = remoteStudy.source, tab = "route", portId = remoteStudy.studyPortId }
+			elseif isReportQuest and targetCard then
+				knowledgeStep = { text = "대상 지식의 보고 조건 확인", tab = "scholar", why = pick.summary }
+			elseif not targetCard and guide and guide.blockedCount > 0 then
+				knowledgeStep = { text = "선행 지식 조건 해결하기", tab = "scholar", block = guide.blocked[1] and guide.blocked[1].reason or "학문 해금 조건 확인" }
+			elseif blockedSite then
+				knowledgeStep = { text = blockedSite.name .. " 탐험 조건 확인", tab = "explore", siteId = blockedSite.id, block = blockedSite.locked }
+			end
+		end
+		-- [공통 추천] 주 의뢰가 없을 때만 자유 목표를 선택한다. 기존 서버 견적·해금·직책 미리보기를 재사용한다.
+		local freeStep
+		if not pick then
+			local bestGood, bestProfit, bestQty, currentProfit = nil, 0, 0, 0
+			for _, good in view.goods or {} do
+				local qty = math.min(good.owned or 0, good.absorb or math.huge, view.orderCap or 20, 20)
+				if qty > 0 then
+					local profit = H.tradeProfit(good, qty)
+					if profit then
+						currentProfit += math.max(0, profit)
+						if profit > bestProfit then bestGood, bestProfit, bestQty = good, profit, qty end
+					end
+				end
+			end
+			local bestRoute, nearRoute
+			for _, route in view.routes or {} do
+				if not route.locked and (route.supplies or math.huge) <= (ship.supplies or 0)
+					and (route.coal or 0) <= (ship.coal or 0) and hullRatio >= 0.5 and crewRatio >= 0.5 then
+					if not nearRoute or route.days < nearRoute.days or (route.days == nearRoute.days and route.distanceKm < nearRoute.distanceKm) then nearRoute = route end
+					if (route.cargoProfit or 0) > 0 and (not bestRoute or route.cargoProfit > bestRoute.cargoProfit) then bestRoute = route end
+				end
+			end
+			if bestGood then
+				freeStep = { text = bestGood.name .. " 판매 검토", tab = "trade", goodId = bestGood.id, progress = string.format("%d개 · 현재 세후 예상 이익 +%d코인", bestQty, bestProfit) }
+			elseif bestRoute and bestRoute.cargoProfit > currentProfit then
+				freeStep = { text = bestRoute.name .. " 판매 항로 비교", tab = "route", portId = bestRoute.id, why = string.format("화물 예상 이익 +%d · 항해 비용·시세 변동 별도", bestRoute.cargoProfit) }
+			elseif hullRatio >= 0.5 and crewRatio >= 0.5 then
+				local mode = if knowledgeStep and knowledgeStep.tab == "explore" then "explore" elseif (ship.cargoUsed or 0) > 0 then "trade" else "battle"
+				local comp = view.companions
+				local recommendation = comp and comp.recommendations and comp.recommendations[mode]
+				local different = false
+				if recommendation then
+					for _, seat in comp.stations or {} do
+						if recommendation.seats and recommendation.seats[seat.id] ~= seat.seatId then different = true; break end
+					end
+				end
+				if different and #(recommendation.changes or {}) > 0 then
+					freeStep = { text = "동료 추천 직책 비교", tab = "crew", page = "station", why = "기존 배치와 실제 능력 변화 확인" }
+				else
+					local lo = view.loadout
+					local equippedSet = {}
+					for _, id in (lo and lo.equipped) or {} do equippedSet[id] = true end
+					if lo and #lo.equipped < lo.slots then
+						for _, skill in lo.skills or {} do
+							if not skill.locked and not equippedSet[skill.id] then
+								freeStep = { text = "전투 자동스킬 편성", tab = "battle", page = "skills", why = skill.name .. " 사용 가능" }
+								break
+							end
+						end
+					end
+					if not freeStep and view.cardbook and #(view.cardbook.deck or {}) == 0 and #(view.cardbook.ids or {}) > 0 then
+						freeStep = { text = "카드 덱 구성하기", tab = "gwent", deck = true, why = "보유 카드로 추천 덱 확인" }
+					end
+					if not freeStep then
+						local bestTech
+						for _, tech in view.tech or {} do
+							if not tech.owned and not tech.blocked and (tech.cost or math.huge) <= coins
+								and (not bestTech or tech.cost < bestTech.cost) then bestTech = tech end
+						end
+						if bestTech then freeStep = { text = bestTech.name .. " 연구 검토", tab = "tech", techId = bestTech.id, why = tostring(bestTech.cost) .. "코인 · " .. tostring(bestTech.summary or "") } end
+					end
+					if not freeStep and yard.available then
+						local bestShip
+						for _, candidate in yard.ships or {} do
+							if not candidate.owned and not candidate.locked and candidate.canCarry and (candidate.netCost or math.huge) > 0
+								and candidate.netCost <= coins and (candidate.hull or 0) >= (ship.maxHull or 0)
+								and (candidate.cannons or 0) >= (ship.cannons or 0) and (candidate.speed or 0) >= (ship.speed or 0)
+								and (candidate.capacityAfter or 0) > (ship.cargoCapacity or 0)
+								and (not bestShip or candidate.netCost < bestShip.netCost) then bestShip = candidate end
+						end
+						if bestShip then freeStep = { text = bestShip.name .. " 선박 비교", tab = "yard", page = "compare", why = string.format("교체 %d코인 · 화물칸 %d", bestShip.netCost, bestShip.capacityAfter) } end
+					end
+					if not freeStep then
+						for _, gear in (view.gear and view.gear.list) or {} do
+							if gear.owned and not gear.equipped then
+								freeStep = { text = "보유 장비 비교", tab = "status", page = "gear", why = gear.name .. " · 장착 효과 확인" }
+								break
+							end
+						end
+					end
+					if not freeStep and view.war and view.war.next then
+						freeStep = { text = "진행 중 함대전 준비", tab = "war", warId = view.war.id, why = "선체·승조원·자동스킬 확인 · 승률 보장 없음" }
+					end
+					if not freeStep and nearRoute then
+						freeStep = { text = nearRoute.name .. " 가까운 항로 확인", tab = "route", portId = nearRoute.id, why = string.format("%d일 · 보급 %d · 현재 출항 조건 충족", nearRoute.days, nearRoute.supplies) }
+					end
+				end
+			end
+		end
+		local step
 		if pick then
 			local why = pick.problem or pick.summary
 			local done = (pick.progress or 0) >= (pick.amount or math.huge)
 			local progress = string.format("진행 %d/%d", math.min(pick.progress or 0, pick.amount or 0), pick.amount or 0)
 			-- 납품 진행도는 이미 넘긴 수량이며 전체 화물 또는 현재 보유량과 다르다.
 			if done then return { text = "의뢰 보상 받기 · " .. tostring(pick.name or ""), why = why, tab = "quest", quest = pick, progress = progress } end
-			local step = { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = why, tab = pick.starterTab or KIND_TAB[pick.kind] or "quest", quest = pick, progress = progress, page = pick.starterPage }
-			if pick.kind == "deliver" then
+			step = { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = why, tab = pick.starterTab or KIND_TAB[pick.kind] or "quest", quest = pick, progress = progress, page = pick.starterPage }
+			if knowledgeStep then
+				step = knowledgeStep
+				step.quest = pick
+				step.progress = progress .. (if step.progress then " · " .. step.progress else "")
+			elseif pick.kind == "deliver" then
 				local good, port = pick.goodName or "물건", pick.portName or "목적지"
 				local needed = math.max(0, (pick.amount or 0) - (pick.progress or 0))
 				local product
@@ -13843,6 +14106,14 @@ do
 					if war.id == pick.warId then step.warId = war.id; step.block = war.blocked; break end
 				end
 			end
+		else
+			step = if knowledgeStep and not knowledgeStep.block then knowledgeStep else freeStep or knowledgeStep
+		end
+		if step then
+			if (step.tab == "battle" or step.tab == "war") and (hullRatio < 0.5 or crewRatio < 0.5) then
+				step.block = "선체·승조원 부족 · 정비 조건 확인"
+				step.text, step.tab, step.page = "전투 전에 정비 확인", "yard", "maintenance"
+			end
 			if step.tab == "route" and step.portId then
 				local route
 				for _, candidate in view.routes or {} do if candidate.id == step.portId then route = candidate; break end end
@@ -13895,6 +14166,7 @@ do
 				end
 			end
 			-- 주 의뢰는 유지하고 실제 완료·제출 조건을 충족한 대체 의뢰만 추천한다.
+			if pick then
 			if step.block then
 				for _, q in active do
 					if q.id ~= pick.id and (q.progress or 0) >= (q.amount or math.huge) then
@@ -13922,6 +14194,7 @@ do
 						end
 					end
 				end
+			end
 			end
 			return step
 		end
@@ -13987,7 +14260,7 @@ do
 			chip = Instance.new("TextButton")
 			chip.Name = "NextStepChip"
 			chip.AnchorPoint = Vector2.new(0.5, 0)
-			chip.Size = UDim2.fromOffset(420, 46)
+			chip.Size = UDim2.fromOffset(320, 44)
 			chip.AutoButtonColor = true
 			chip.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
 			chip.BackgroundTransparency = 0.08
@@ -14013,7 +14286,7 @@ do
 			end
 			local st = Instance.new("UIStroke")
 			st.Color = Color3.fromRGB(214, 170, 82)
-			st.Thickness = 2
+			st.Thickness = 1
 			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			st.Parent = chip
 			local arrow = Instance.new("TextLabel")
@@ -14042,10 +14315,10 @@ do
 			local label = Instance.new("TextLabel")
 			label.Name = "StepText"
 			label.BackgroundTransparency = 1
-			label.Position = UDim2.fromOffset(64, 3)
-			label.Size = UDim2.new(1, -74, 0, 22)
+			label.Position = UDim2.fromOffset(60, 3)
+			label.Size = UDim2.new(1, -68, 0, 18)
 			label.Font = Enum.Font.GothamBold
-			label.TextSize = 18
+			label.TextSize = 13
 			label.TextColor3 = Color3.fromRGB(255, 244, 222)
 			label.TextXAlignment = Enum.TextXAlignment.Left
 			label.TextTruncate = Enum.TextTruncate.AtEnd
@@ -14054,10 +14327,10 @@ do
 			local why = Instance.new("TextLabel")
 			why.Name = "WhyText"
 			why.BackgroundTransparency = 1
-			why.Position = UDim2.fromOffset(64, 24)
-			why.Size = UDim2.new(1, -74, 0, 18)
+			why.Position = UDim2.fromOffset(60, 23)
+			why.Size = UDim2.new(1, -68, 0, 16)
 			why.Font = Enum.Font.Gotham
-			why.TextSize = 15
+			why.TextSize = 12
 			why.TextColor3 = Color3.fromRGB(214, 196, 160)
 			why.TextXAlignment = Enum.TextXAlignment.Left
 			why.TextTruncate = Enum.TextTruncate.AtEnd
@@ -14073,11 +14346,16 @@ do
 			end)
 			H.nextStepChip = chip
 		end
-		local show = gui.Enabled and view ~= nil and hud.Visible and not main.Visible and not newGameMode and not inField and not sailingNow
-			and not H.sceneBusy and not H.questScenesPlaying
+		local inMenu = main.Visible and not newGameMode and not H.titleMenuOpen
+		local show = gui.Enabled and view ~= nil and (inMenu or hud.Visible) and not newGameMode and not inField and not sailingNow
+			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen
 		local step = if show then H.nextStep() else nil
 		H.currentStep = step
+		local parent = if inMenu then mainInner else gui
+		local layoutChanged = chip.Parent ~= parent or chip.Visible ~= (step ~= nil)
+		chip.Parent = parent
 		chip.Visible = step ~= nil
+		if layoutChanged then H.layoutBook() end
 		-- 촬영 점검용: 왜 숨었는지 남긴다(화면 영향 없음)
 		chip:SetAttribute("HiddenReason", if step then "" elseif not show then string.format("gui=%s view=%s hud=%s main=%s new=%s field=%s sail=%s scene=%s",
 			tostring(gui.Enabled), tostring(view ~= nil), tostring(hud.Visible), tostring(main.Visible), tostring(newGameMode), tostring(inField), tostring(sailingNow), tostring(H.sceneBusy or H.questScenesPlaying)) else "no-step")
@@ -14088,19 +14366,20 @@ do
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 		-- [다음 할 일 · 2026-11-29 오너: "화면 중앙 맨 위에 나오게"] 화면 맨 위 가운데에 붙인다.
 		-- 넓은 화면: 왼쪽 선장 카드(270)와 오른쪽 메뉴(236) 사이 폭. 좁은 화면: 위쪽 메뉴 아래(layoutDock 이 자리 계산).
-		local wide = vp.X >= 790
-		local w = if wide then math.clamp(vp.X - 590, 260, 480) else math.max(1, math.min(460, vp.X - 24))
-		local chipHeight = if step.block or step.progress or step.why then 58 else 48
+		local w = H.nextChipWidth or math.min(320, vp.X - 24)
+		local chipHeight = 44
 		chip.AnchorPoint = Vector2.new(0.5, 0)
-		chip.Size = UDim2.fromOffset(w, chipHeight)
-		chip.Position = UDim2.fromOffset(vp.X / 2, H.nextChipTop or 8)
+		if not inMenu then
+			chip.Size = UDim2.fromOffset(w, chipHeight)
+			chip.Position = UDim2.fromOffset(H.nextChipCenter or vp.X / 2, H.nextChipTop or 8)
+		end
 		chip.StepText.Text = step.text
 		local detail = step.block or step.progress or step.why
 		chip.WhyText.Text = if step.block then "주의 · " .. step.block elseif detail then tostring(detail) else ""
 		chip.WhyText.TextColor3 = if step.block then Color3.fromRGB(255, 166, 135) else Color3.fromRGB(214, 196, 160)
 		chip.WhyText.Visible = detail ~= nil
-		chip.StepText.Position = UDim2.fromOffset(64, if detail then 5 else 11)
-		local key = tostring(step.tab) .. "|" .. tostring(step.text) .. "|" .. tostring(step.portId or "")
+		chip.StepText.Position = UDim2.fromOffset(60, if detail then 4 else 13)
+		local key = tostring(step.tab) .. "|" .. tostring(step.text) .. "|" .. tostring(step.portId or "") .. "|" .. tostring(step.siteId or step.cardId or "")
 		if key ~= H.lastStepKey then
 			H.lastStepKey = key
 			H.markFacility(step.tab)
@@ -20203,7 +20482,7 @@ H.TAB_ICON = {
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
 	board = "의뢰 받기", quest = "의뢰 일지", explore = "지상 탐험", battle = "해적 사냥", war = "함대전", gwent = "카드 대결",
-	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "지식 보고", codex = "지식 도감", encyclopedia = "백과사전" }
+	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "학자 보고", codex = "지식 도감", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.
@@ -20283,7 +20562,7 @@ function H.renderTabs()
 		local ledger = currentTab == "trade" or currentTab == "yard" or currentTab == "route" or currentTab == "tech"
 		local compactLedger = ledger and w >= 600 and w > h and h < 440
 		local compactTabs = not compactLedger and not ledger and w >= 600 and w > h and h < 440
-		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 144, if compactTabs then 80 else 52), function()
+		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 116, if compactTabs then 60 else 44), function()
 			-- [시설 탭 정본] 모든 시설은 같은 탭 전환 함수를 사용하며 별도 전체창은 만들지 않는다.
 			openTab(id)
 		end, true)
@@ -20313,10 +20592,10 @@ function H.renderTabs()
 		if ti then
 			-- [공통 규격] 도크는 40px, 시설별 탭은 26px. 아이콘과 인쇄 글자를 겹치지 않게 나눈다.
 			local atlas = H.hasIconArt(id)
-			local icon = modelIcon(b, if atlas then "FacilityArt" else ti[1], if atlas then id else ti[2], nil, 32, TAB_NAME[id])
+			local icon = modelIcon(b, if atlas then "FacilityArt" else ti[1], if atlas then id else ti[2], nil, H.mobileUI.MenuIcon, TAB_NAME[id])
 			icon.Name = "TabIcon"
 			-- [시설 탭 최초 배치] 화면 크기 갱신 전에 생성된 아이콘도 현재 모바일 규격을 따른다.
-			icon.Position = if not compactTabs then UDim2.new(0, 6, 0.5, -16) else UDim2.new(0.5, -16, 0, 4)
+			icon.Position = if not compactTabs then UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)
 			icon.ClipsDescendants = true
 			icon.ZIndex = b.ZIndex + 2
 			icon.Parent = b
@@ -20360,15 +20639,15 @@ function H.renderTabs()
 			if caption and caption:IsA("TextLabel") then
 				caption.Text = H.TAB_CAPTION[id] or TAB_NAME[id]
 				caption.TextColor3 = b.TextColor3
-				caption.Position = if compactTabs then UDim2.fromOffset(5, 38) else UDim2.fromOffset(42, 2)
-				caption.Size = if compactTabs then UDim2.new(1, -10, 0, 36) else UDim2.new(1, -52, 1, -6)
+				caption.Position = if compactTabs then UDim2.fromOffset(4, H.mobileUI.MenuIcon + 5) else UDim2.fromOffset(H.mobileUI.MenuIcon + 10, 2)
+				caption.Size = if compactTabs then UDim2.new(1, -8, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 7) else UDim2.new(1, -H.mobileUI.MenuIcon - 16, 1, -4)
 				caption.TextWrapped = true
 				caption.TextTruncate = Enum.TextTruncate.None
 				caption.TextScaled = true
 				caption.TextXAlignment = if compactTabs then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
 				local textLimit = Instance.new("UITextSizeConstraint")
-				textLimit.MinTextSize = 15
-				textLimit.MaxTextSize = 18
+				textLimit.MinTextSize = H.mobileUI.TextMin
+				textLimit.MaxTextSize = H.mobileUI.TextMax
 				textLimit.Parent = caption
 			else
 				b.TextXAlignment = Enum.TextXAlignment.Right
@@ -22081,6 +22360,7 @@ function render()
 	end
 
 	H.setTitleMode(not view or newGameMode)
+	if H.refreshNextStep then H.refreshNextStep() end
 	if not view or newGameMode then
 		H.contentRenderedTab = nil
 		H.contentRenderedPortId = nil
@@ -22784,8 +23064,23 @@ end
 function H.goAdvice(tab, step)
 	H.hideBubble()
 	menuToggle.Visible = false
+	if tab == "scholar" and step and step.cardId then
+		for _, card in (view and view.codex and view.codex.cards) or {} do
+			if card.id == step.cardId and card.studyReady and not card.found then
+				openTab("scholar")
+				H.showCardDetail(card)
+				return
+			end
+		end
+	end
+	if step and tab == "gwent" and step.deck and H.openDeck then
+		openTab("gwent")
+		H.openDeck(true)
+		return
+	end
 	if step then
-		if tab == "route" and step.portId then H.routeDetailId = step.portId
+		if tab == "tech" and step.techId then H.techSelectedId = step.techId; H.techFilter = "all"
+		elseif tab == "route" and step.portId then H.routeDetailId = step.portId
 		elseif tab == "map" and step.portId then H.selectedMapPort = step.portId
 		elseif tab == "trade" and step.goodId then H.guideTradeGood = step.goodId; H.hallFilter = "all"
 		elseif tab == "explore" and step.siteId then H.exploreSiteId = step.siteId; H.exploreFilter = "all"
@@ -22803,6 +23098,8 @@ function H.goAdvice(tab, step)
 end
 
 openTab = function(tabId, mapPage, facility, sectionPage)
+	-- 서재 건물의 기존 연구 식별자는 유지하고 진입 메뉴만 학자 보고로 연결한다.
+	if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end
 	-- 기존 백과 바로가기 ID는 보존하고 같은 도감 탭의 책 본문으로 연결한다.
 	if tabId == "encyclopedia" then
 		tabId = "codex"
@@ -22846,7 +23143,7 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	-- [시설 방문 표시] 출입 건물명은 실행 중 화면에만 사용한다. 저장 구조 변경 없음.
 	H.visitFacility = origin
 	-- 입문 목표는 기존 메뉴의 실제 조작 구역을 연다.
-	if tabId == "yard" and sectionPage == "refit" then H.yardMenuPage = "refit"
+	if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance" or sectionPage == "compare") then H.yardMenuPage = sectionPage
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
 	elseif tabId == "battle" and sectionPage == "skills" then H.battleMenuPage = "skills"
 	elseif tabId == "harbor" and table.find({ "overview", "trade", "finance", "build", "depart", "tavern" }, sectionPage) then

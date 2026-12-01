@@ -5,15 +5,18 @@ import crypto from 'node:crypto';
 
 // [윈도우 러너 이식성] 체크아웃 줄바꿈(CRLF)과 무관하게 동일한 원문 내용을 검사한다.
 const readText=(file)=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+// 공통 표시 정본의 숫자만 읽는다. 최소 터치/경계 검사는 독립적인 불변 조건이다.
+const mobile = Object.fromEntries([...fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MobileUI.luau','utf8').replace(/\r\n/g,'\n').matchAll(/^\s*(\w+) = (\d+(?:\.\d+)?),$/gm)].map(([,key,value])=>[key,Number(value)]));
+
 
 // [시설 탭 최초 배치 회귀] 모바일 첫 렌더와 화면 크기 갱신이 같은 배치 규칙을 사용한다.
 test('시설 탭 아이콘과 글자는 첫 생성부터 모바일 규격으로 배치된다',()=>{
   const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
-  assert.match(game,/icon\.Position = if not compactTabs then UDim2\.new\(0, 6, 0\.5, -16\) else UDim2\.new\(0\.5, -16, 0, 4\)/);
-  assert.match(game,/icon\.Position = if not iconAbove then UDim2\.new\(0, 6, 0\.5, -16\) else UDim2\.new\(0\.5, -16, 0, 4\)/);
+  assert.match(game,/icon\.Position = if not compactTabs then UDim2\.new\(0, 6, 0\.5, -H\.mobileUI\.MenuIcon \/ 2\) else UDim2\.new\(0\.5, -H\.mobileUI\.MenuIcon \/ 2, 0, 3\)/);
+  assert.match(game,/icon\.Position = if not iconAbove then UDim2\.new\(0, 6, 0\.5, -H\.mobileUI\.MenuIcon \/ 2\) else UDim2\.new\(0\.5, -H\.mobileUI\.MenuIcon \/ 2, 0, 3\)/);
   assert.match(game,/caption\.TextXAlignment = if compactTabs then Enum\.TextXAlignment\.Center else Enum\.TextXAlignment\.Left/);
-  assert.match(game,/textLimit\.MaxTextSize = 18/);
-  assert.match(game,/limit\.MinTextSize = 15; limit\.MaxTextSize = 18/);
+  assert.match(game,/textLimit\.MaxTextSize = H\.mobileUI\.TextMax/);
+  assert.match(game,/limit\.MinTextSize = H\.mobileUI\.TextMin; limit\.MaxTextSize = H\.mobileUI\.TextMax/);
 });
 
 // DataStore 이름이 개명·유니버스 변경 중에 조용히 바뀌어 플레이어 저장이 초기화되는 사고를 막는다.
@@ -187,7 +190,7 @@ test('시각 우선 메뉴는 하단 도크 또는 넓은 화면 기능 레일�
   const capture=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'));
   assert.match(source,/tabBar\.Name = "FacilityTabBar"/);
   assert.match(source,/H\.tabStrip\.Name = "FacilityTabStrip"/);
-  assert.match(layout,/tabBar\.Position = UDim2\.fromOffset\(6, headerH \+ 4\)/);
+  assert.match(layout,/tabBar\.Position = UDim2\.fromOffset\(6, tabsTop \+ 4\)/);
   assert.match(layout,/local bottomInset = 6/);
   assert.match(layout,/content\.Position = UDim2\.fromOffset\(bodyX, bodyY\)/);
   assert.match(layout,/content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
@@ -430,15 +433,19 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   // 버튼끼리, 파티창·미니맵·조이스틱·카메라와 겹치지 않아야 한다. 실제 명중/스킬 판정은 보존한다.
   assert.ok(field.includes('addIcon(wbtn, "Menu/field_weapon")'));
   assert.ok(field.includes('map.Name = "FieldMiniMap"'));
-  assert.ok(field.includes('map.Position = UDim2.fromOffset(226, 74)'));
+  assert.ok(field.includes('map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74) else UDim2.fromOffset(226, 74)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -68, 1, -315)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -62, 1, -202)'));
   assert.ok(field.includes('status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, if visualMobile then 44 else 52)'));
-  assert.ok(field.includes('heroPanel.Position.Y.Offset + heroPanel.Size.Y.Offset + 6'));
+  assert.ok(field.includes('heroPanel.Position.Y.Offset + math.ceil(heroPanel.Size.Y.Offset * (if visualMobile then 0.78 else 0.84)) + 5'));
   assert.ok(field.includes('lastTouchEnded = os.clock()'));
   assert.ok(field.includes('touchActive = true'));
   assert.ok(field.includes('if touchActive or os.clock() - lastTouchEnded < 0.45 then return end'));
   assert.doesNotMatch(field,/b\.Activated:Connect\(go\)/,'같은 터치가 교체를 두 번 실행하면 안 됨');
+  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82'));
+  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70'));
+  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60'));
+  assert.ok(field.includes('math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal)'));
   const rect=(cx,cy,d,extra=0)=>({left:cx-d/2-extra,top:cy-d/2-extra,
     right:cx+d/2+extra,bottom:cy+d/2+extra});
   const box=(x,y,w,h)=>({left:x,top:y,right:x+w,bottom:y+h});
@@ -449,25 +456,26 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   ]){
     const portrait=width<520 || width<=height,short=height<330;
     const attack=rect(width-(portrait?76:short&&width<650?76:95),
-      height-(portrait?85:short?70:88),portrait||short?104:116,10);
+      height-(portrait?85:short?70:88),portrait?mobile.AttackCompact:mobile.AttackNormal,10);
     const dodge=rect(width-(portrait?62:235),
-      height-(portrait?202:short?67:106),portrait?86:short?88:96);
+      height-(portrait?202:short?67:106),portrait?mobile.DodgeCompact:mobile.DodgeNormal);
     const weapon=rect(width-(portrait?68:175),
-      height-(portrait?315:short?181:225),portrait?76:short?72:80);
-    const mapSize=width<520?92:short?82:106;
-    const map=box(226,74,mapSize,mapSize);
+      height-(portrait?315:short?181:225),portrait?mobile.AuxCompact:mobile.AuxNormal);
+    const mapSize=height<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal;
+    const map=box(portrait?width-mapSize-10:226,74,mapSize,mapSize);
     const landscape=width>height;
-    const padSize=landscape?Math.min(150,Math.max(44,height-272)):150;
-    const pad=box(landscape&&height<316?226:28,height-(padSize<150?12:28)-padSize,padSize,padSize);
-    const allies=[box(12,162,202,44),box(12,210,202,44)];
+    const padSize=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
+    const pad=box(landscape&&height<316?226:28,height-18-padSize,padSize,padSize);
+    const allyY=74+Math.ceil(82*.78)+5;
+    const allies=[box(12,allyY,202*.78,44*.78),box(12,allyY+39,202*.78,44*.78)];
     assert.equal(overlaps(pad,allies[1]),false,width+'×'+height+' 동료/이동패드 HUD 겹침');
     const rest=[
       ['이동패드',pad],
-      ['미니맵',map],['주인공',box(12,74,202,82)],
-      ['카메라',box(width-120,12,108,44)],
+      ['미니맵',map],['주인공',box(12,74,202*.78,82*.78)],
+      ['카메라',box(width-100,12,88,44)],
       ['동료1',allies[0]],['동료2',allies[1]],
     ];
-    const ultimate=portrait?box(12,height-226,88,42):box(width-100,62,88,42);
+    const ultimate=portrait?box(12,height-226,76,44):box(width-88,62,76,44);
     const buttons=[['공격',attack],['회피',dodge],['교체',weapon],['필살기',ultimate]];
     for(const [name,a] of buttons){
       for(const [other,b] of [...rest,...buttons.filter(([n])=>n!==name)]){
@@ -3770,9 +3778,9 @@ test('무료 AI 디자인 리뷰가 교역품 실촬영을 우선 전송한다',
 // [시설 아이콘 회귀] 최초 생성과 반응형 갱신은 같은 모바일·데스크톱 좌표를 사용한다.
 test('항구 시설 아이콘은 최초 생성과 반응형 배치에서 같은 탭 내부 여백을 유지한다',()=>{
   const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
-  const expected='UDim2.new(0, 6, 0.5, -16) else UDim2.new(0.5, -16, 0, 4)';
+  const expected='UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)';
   assert.equal(source.split(expected).length-1,2);
-  assert.match(source,/icon\.Size = UDim2\.fromOffset\(32, 32\)/);
+  assert.match(source,/icon\.Size = UDim2\.fromOffset\(H\.mobileUI\.MenuIcon, H\.mobileUI\.MenuIcon\)/);
 });
 
 // [조선소 실증 회귀] 정비와 선박 비교는 별도 페이지이며 실제 탭 클릭 후 비교를 검증한다.
@@ -5201,15 +5209,16 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   assert.match(source,/mastheadSize\.MinTextSize = 15/);
   assert.match(layout,/local compactLandscape = width >= 600 and width > height and height < 440/);
   assert.match(layout,/local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height/);
-  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if compactLedger then 132 else 128, 176\)/);
+  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if compactLedger then H\.mobileUI\.TabLedgerMin else H\.mobileUI\.TabMin, H\.mobileUI\.TabMax\)/);
   for (const [width,height,count] of [[320,600,6],[390,700,3],[740,390,6],[832,384,6],[1024,768,6]]) {
     const compactLandscape=width>=600&&width>height&&height<440;
-    const rail=compactLandscape||(width>=700&&width>height), gap=6;
-    const railW=rail?(compactLandscape?112:Math.max(132,Math.min(176,Math.floor(width*.19)))):0;
-    const tab=rail?railW-5:Math.max(128,Math.min(176,Math.floor((width-12-(count-1)*gap)/count)));
+    const rail=compactLandscape||(width>=700&&width>height), gap=mobile.Gap;
+    const railW=rail?(compactLandscape?mobile.RailCompact:Math.max(mobile.RailMin,Math.min(mobile.RailMax,Math.floor(width*mobile.RailRatio)))):0;
+    const tab=rail?railW-5:Math.max(mobile.TabMin,Math.min(mobile.TabMax,Math.floor((width-12-(count-1)*gap)/count)));
     assert.ok(tab>=44);
-    const total=count*(rail?(compactLandscape?66:52):tab)+(count-1)*gap;
-    const viewport=rail?height-(width>=660?58:98)-10:width-12;
+    assert.ok((rail&&compactLandscape?mobile.TabCompactHeight:mobile.TouchMin)>=44);
+    const total=count*(rail?(compactLandscape?60:44):tab)+(count-1)*gap;
+    const viewport=rail?height-(width>=660?48:88)-10:width-12;
     assert.ok(Math.max(0,total-viewport)+viewport>=total);
     assert.ok(width-(rail?railW+18:12)>=200);
   }
@@ -5684,4 +5693,51 @@ test('등록 문화권 복장 지연 도착은 이미 완성된 주민도 재착
   assert.ok(port.includes('Pose.applyRegisteredMobOutfit(subject)'));
   assert.ok(port.includes('outfitConn:Disconnect()'));
   assert.ok(pose.includes('AssetIds["People/" .. alt] and loaded and loaded:IsA("Model")'));
+});
+
+// [항해 모바일 회귀] 직접 조종/바람 고리/자동 전환의 책임 소스와 12종 화면 경계를 검사한다.
+test('항해 조작과 안내는 작은 화면에서도 잘리지 않고 기존 입력 및 자동 전환을 유지한다',()=>{
+  const v=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau');
+  for(const key of ['track.Size = UDim2.new(1, -128, 0, MobileUI.TouchMin)','limit.MaxSize = Vector2.new(320, MobileUI.TouchMin)','b.Size = UDim2.fromOffset(48, MobileUI.TouchMin)','local MAP = if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal','autoBtn.Size = UDim2.fromOffset(100, MobileUI.TouchMin)','autoSw.Size = UDim2.fromOffset(130, MobileUI.TouchMin)','autoRing = not autoRing','autoOn = not autoOn','stickX, stickY = v.X, -v.Y','dragTarget = math.clamp','if modeBadge then modeBadge.Text = "⚓ 자동 항해 중" end']) assert.ok(v.includes(key),key);
+  const box=(x,y,w,h)=>({x,y,w,h});
+  const overlap=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+  for(const [w,h] of [[320,540],[320,640],[360,780],[384,832],[428,926],[600,280],[640,320],[680,380],[720,320],[720,384],[832,384],[960,440]]){
+    const tw=Math.min(320,w-128), small=h<mobile.ShortHeight, narrow=w<520, map=small?mobile.MapSmall:mobile.MapNormal;
+    const track=box((w-tw)/2,h-100,tw,mobile.TouchMin), left=box(10,h-100,48,mobile.TouchMin), right=box(w-58,h-100,48,mobile.TouchMin);
+    const toggle=box(w-140,small?76:160,130,mobile.TouchMin), mode=box((w-160)/2,74,160,22);
+    const stick=box(18,h-48-map,map,map), mini=box(w-10-map,narrow?208:100,map,map), helmToggle=box(w-134,h-92,100,mobile.TouchMin), trim=box(w-22,h-92,10,44);
+    const info=box(10,narrow?208:100,148,48);
+    for(const rect of [track,left,right,toggle,mode,stick,mini,helmToggle,trim,info]) assert.ok(rect.x>=0&&rect.y>=0&&rect.x+rect.w<=w&&rect.y+rect.h<=h,`${w}x${h} bounds ${JSON.stringify(rect)}`);
+    for(const group of [[track,left,right,toggle,mode],[stick,mini,helmToggle,trim,info,mode]]) for(let i=0;i<group.length;i++) for(let j=i+1;j<group.length;j++) assert.ok(!overlap(group[i],group[j]),`${w}x${h} overlap ${JSON.stringify([group[i],group[j]])}`);
+    for(const rect of [track,left,right,toggle,stick,helmToggle]) assert.ok(rect.w>=44&&rect.h>=44);
+  }
+});
+
+// [공통 모바일 조작 규격] 해전·지상·항해에서 터치와 정보 표시의 동일 기준을 유지한다.
+test('해전 지상 항해의 모바일 스틱 및 미니맵 규격을 통일한다',()=>{
+  const base='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/';
+  const naval=readText(base+'NavalBattle.luau'), land=readText(base+'FieldScene.luau'), sail=readText(base+'VoyageScene.luau');
+  assert.ok(naval.includes('if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal'));
+  assert.ok(land.includes('math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal) else MobileUI.MapNormal'));
+  assert.ok(land.includes('if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal'));
+  assert.ok(sail.includes('local MAP = if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal'));
+  for(const h of [280,320,360,384,540,780]) {const size=h<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal;assert.ok(size>=44&&size<=96);}
+});
+
+ // [공통 규격 불변식] 정본을 바꿔도 위험한 값은 자동 통과하지 않는다.
+test('공통 모바일 규격은 최소 조작 면적과 글자 영역을 독립 검증한다',()=>{
+  for(const k of ['ShortHeight','MapSmall','MapNormal','StickMin','FieldStickReserve','MainIcon','MenuIcon','TextMin','TextMax','TouchMin','DockMax','DockHeight','Gap','RailCompact','RailMin','RailMax','RailRatio','TabMin','TabLedgerMin','TabMax','TabCompactHeight','AttackCompact','AttackNormal','DodgeCompact','DodgeNormal','AuxCompact','AuxNormal','ActionTextMin','ActionTextMid','ActionTextMax','ActionTextRatio']) assert.ok(Number.isFinite(mobile[k]),k);
+  assert.ok(mobile.TouchMin>=44 && mobile.StickMin>=44);
+  assert.ok(mobile.MapSmall>=76 && mobile.MapNormal<=96 && mobile.MapSmall<=mobile.MapNormal);
+  assert.ok(mobile.TextMin>=12 && mobile.TextMax<=15 && mobile.TextMin<=mobile.TextMax);
+  assert.ok(mobile.MainIcon<=31 && mobile.MenuIcon<=24 && mobile.MainIcon>0 && mobile.MenuIcon>0);
+  assert.ok(mobile.TabCompactHeight-mobile.MenuIcon-7>=2*mobile.TextMin);
+  assert.ok(mobile.TabMin-mobile.MenuIcon-16>=44 && mobile.TabLedgerMin>=mobile.TabMin);
+  assert.ok(mobile.DockMax>=mobile.TouchMin && mobile.DockHeight>=mobile.TouchMin);
+  for(const k of ['Attack','Dodge','Aux']) assert.ok(mobile[k+'Compact']>=44 && mobile[k+'Normal']>=mobile[k+'Compact']);
+  const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
+  assert.ok(game.includes('H.mobileUI = require(Shared:WaitForChild("MobileUI"))'));
+  assert.ok(game.includes('math.min(H.mobileUI.MainIcon, CW - 8, CH - 24)'));
+  assert.ok(game.includes('H.mobileUI.TouchMin, H.mobileUI.DockMax'));
+  assert.ok(game.includes('nil, H.mobileUI.MenuIcon, TAB_NAME[id])'));
 });
