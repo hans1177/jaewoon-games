@@ -1893,7 +1893,7 @@ test('Mare naval steering, smooth hulls, aiming and battle presentation stay con
   assert.ok(battle.includes('local turnSign = if rightTurn:Dot(cam.CFrame.RightVector) < -0.05 then -1 else 1'));
   assert.match(battle,/l\.TextStrokeTransparency = 1 -- \[해전 글씨\]/,'main text is clean; tiny contextual combat badges can retain contrast outlines');
   assert.ok(battle.includes('f.Visible = star or battleViewport.X >= 720'));
-  assert.ok(battle.includes('skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < 480 then 181 else 119)'));
+  assert.ok(battle.includes('skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop - 46 else MobileUI.CompanionTop - 48)'));
   assert.ok(battle.includes('local coasts = {'));
   for(const id of ['cliff-rock','tropical-palm-tall','ruins-pillar-decorated','north-pine-fall','egypt-obelisk']){
     assert.ok(assetIds.includes('"Terrain/'+id+'"'),'battle coast must use a registered mesh: '+id);
@@ -1933,8 +1933,10 @@ test('Mare naval steering, sixteen regional coasts, dynamic weather, mobile HUD,
   assert.match(src,/local turnSign = if rightTurn:Dot\(cam\.CFrame\.RightVector\) < -0\.05 then -1 else 1/);
   assert.match(src,/me\.theta \+= steerDir \* turnSign \*/);
   assert.match(src,/adviceLine\.Visible = true/);
-  assert.match(src,/adviceLine\.Position = UDim2\.new\(0\.5, 0, 0, 112\)/);
-  assert.match(src,/adviceLine\.TextSize = if battleViewport\.X < 480 then 16 else 20/);
+  assert.match(src,/adviceLine\.Position = UDim2\.fromOffset\(MobileUI\.CompanionLeft \+ MobileUI\.CompanionPortraitWidth \+ MobileUI\.Gap, top\)/);
+  assert.match(src,/local top = if width < MobileUI\.CompanionNarrowWidth then MobileUI\.CompanionNarrowTop else MobileUI\.CompanionTop/);
+  assert.match(src,/gui:GetPropertyChangedSignal\("AbsoluteSize"\):Connect\(layoutAdvice\)/);
+  assert.match(src,/adviceLine\.TextSize = if battleViewport\.X < 480 then 12 else 13/);
   assert.match(src,/if battleViewport\.X < 720 then 173 else 122/);
   assert.match(src,/tactic\.AnchorPoint = Vector2\.new\(0\.5, 0\)/);
   assert.match(src,/tactic\.Position = UDim2\.new\(0\.5, 0, 0, 4\)/);
@@ -2220,24 +2222,26 @@ test('Mare standalone card duel board respects four rendered rows, zoom and appr
   assert.match(source,/AssetIds\["CardArt\/battle_board"\] then "CardArt\/battle_board" else "CardArt\/event_chart_world"/);
   assert.match(source,/local showDawn = opts\.cardOnly and AssetIds\[dawnBoardKey\] ~= nil/);
   assert.match(source,/boardArt.Name = "NavalCardBattleBoard"/);
-  assert.match(source,/boardArt.ScaleType = Enum.ScaleType.Crop/);
-  assert.match(source,/boardArt.ImageTransparency = if showDawn then 0 elseif opts\.cardOnly then \(if regionArtKey and AssetIds\[regionArtKey\] then 0\.25 else 0\.9\)/);
+  assert.match(source,/local showDeckBoard = opts\.cardOnly and AssetIds\["CardArt\/ui_battle_decks"\] ~= nil/);
+  assert.match(source,/boardArt.ScaleType = if showDeckBoard then Enum.ScaleType.Stretch else Enum.ScaleType.Crop/);
+  assert.match(source,/boardArt.ImageTransparency = if showDeckBoard or showDawn then 0 elseif opts\.cardOnly then \(if regionArtKey and AssetIds\[regionArtKey\] then 0\.25 else 0\.9\)/);
   assert.match(source,/elseif boardArtKey == "CardArt\/battle_board" then 0\.07 else 0\.58/);
   assert.match(source,/boardWash.Name = "BattleBoardContrast"/);
   assert.match(source,/boardShade.Parent = boardWash/);
   assert.match(source,/handTray.Name = "NavalCardHandTray"/);
     // 카드 전용 화면·일반 해전의 좌표를 둘 다 유지하는지 검사한다.
-  assert.match(source,/handFrame.Position = if compactCards then UDim2.fromScale\(0\.018, 0\.716\) else UDim2.fromScale\(if opts\.cardOnly then 0\.025 else 0\.02, if opts\.cardOnly then 0\.665 else 0\.72\)/);
-  assert.match(source,/boardFrame.Position = if compactCards then UDim2.fromScale\(0\.15, 0\.135\) else UDim2.fromScale\(if opts\.cardOnly then 0\.02 else 0\.2, if opts\.cardOnly then 0\.13 else 0\.14\)/);
-  assert.match(source,/boardFrame.Size = if compactCards then UDim2.fromScale\(0\.838, 0\.57\) else UDim2.fromScale\(if opts\.cardOnly then 0\.76 else 0\.78, if opts\.cardOnly then 0\.52 else 0\.56\)/);
+  assert.match(source,/handFrame.Position = if compactCards then UDim2.fromScale\(0\.018, 0\.769\) else UDim2.fromScale\(if opts\.cardOnly then 0\.025 else 0\.02, if opts\.cardOnly then 0\.769 else 0\.72\)/);
+  assert.match(source,/boardFrame.Position = if opts\.cardOnly then UDim2.fromScale\(0\.14, 0\.085\) else UDim2.fromScale\(0\.2, 0\.14\)/);
+  assert.match(source,/boardFrame.Size = if opts\.cardOnly then UDim2.fromScale\(0\.64, 0\.665\) else UDim2.fromScale\(0\.78, 0\.56\)/);
+  assert.ok(0.085 + 0.665 < 0.769 && 0.14 + 0.64 <= 1,'approved board leaves the hand area separate');
   assert.match(source,/local order = \{ \{ "foe", "ranged" \}, \{ "foe", "melee" \}, \{ "me", "melee" \}, \{ "me", "ranged" \} \}/);
   assert.match(source,/laneAccent.Name = "SideLaneAccent"/);
   assert.match(source,/laneStroke.Thickness = 1/);
   assert.match(source,/BC.rowMatchup\(m, side, row\)/);
   assert.match(source,/BC.play\(m, "me", i\)/);
   assert.match(source,/focusFrame.Size = UDim2.fromScale\(0\.9, 0\.82\)/);
-  assert.match(source,/focusRatio.AspectRatio = if opts\.cardOnly then portraitCardRatio else 0\.69/);
-  assert.match(source,/focusBounds.MaxSize = Vector2.new\(430, 620\)/);
+  assert.match(source,/focusRatio.AspectRatio = if opts\.cardOnly then 1\.52 else 0\.69/);
+  assert.match(source,/focusBounds.MaxSize = Vector2.new\(if opts\.cardOnly then 870 else 430, 620\)/);
   assert.equal(source.split('RunService.RenderStepped:Connect(').length-1,1,'reuse existing render loop');
   // 검증 등록된 개별 카드만 우선, 미등록 카드는 승인된 기존 그림을 유지한다.
   assert.match(source,/local individualArt = "CardArt\/" \.\. card\.id/);
@@ -2285,7 +2289,7 @@ test('Mare card art retains full source frame during battle animation and codex 
     'math.clamp(0.5 + (if opts.cardOnly then 0.012 * wind else pan - 0.045 * lunge + 0.02 * recoil), 0.486, 0.514)',
   ]) assert.ok(battle.includes(token), 'card image cropping regression: '+token);
   assert.doesNotMatch(battle, /(?:painting|focusImage|image)\.ScaleType = if opts\.cardOnly.*Enum\.ScaleType\.Crop/);
-  assert.match(battle,/boardArt.ScaleType = Enum.ScaleType.Crop/,'board background is intentionally unaffected');
+  assert.match(battle,/boardArt.ScaleType = if showDeckBoard then Enum.ScaleType.Stretch else Enum.ScaleType.Crop/,'approved deck background can stretch; individual card art retains Fit');
   assert.match(deck,/art.ScaleType = Enum.ScaleType.Fit\n\s*local asset = ctx.AssetIds\["CardArt\/" \.. option\[3\]\]/);
   assert.match(gallery,/art.ScaleType = Enum.ScaleType.Fit/);
   assert.match(game,/local function paintCardArt\(parent, card, fieldDef\)/);
@@ -3024,7 +3028,12 @@ test('Mare naval battle uses three approved original circular HUD images without
     assert.ok(upload.includes("'"+name+".png'"),name+':original-license');
     assert.ok(naval.includes('Menu/'+name),name+':image-binding');
   }
-  assert.match(naval,/local speedBtn\s+do\s+local compact = MOBILE_VFX and \(battleViewport\.X < 520 or battleViewport\.X <= battleViewport\.Y\)\s+local size = if compact then 76 elseif MOBILE_VFX and battleViewport\.Y < 330 then 72\s+elseif MOBILE_VFX then 80 else 82\s+speedBtn = mkBtn\("가속", UDim2\.new\(1, -24, 1, -24\),\s*UDim2\.fromOffset\(size, size\), Vector2\.new\(1, 1\), "Menu\/naval_speed"\)\s+end/);
+  assert.match(naval,/local speedBtn\s+do\s+local compact = MOBILE_VFX and \(battleViewport\.X < 520 or battleViewport\.X <= battleViewport\.Y\)\s+local size = if compact then MobileUI\.AuxCompact elseif MOBILE_VFX then MobileUI\.AuxNormal else 60\s+speedBtn = mkBtn\("가속", UDim2\.new\(1, -24, 1, -24\),\s*UDim2\.fromOffset\(size, size\), Vector2\.new\(1, 1\), "Menu\/naval_speed"\)\s+end/);
+  const mobileSpec=fs.readFileSync(pathBase+'src/ReplicatedStorage/Shared/MobileUI.luau','utf8');
+  for(const key of ['AuxCompact','AuxNormal']) {
+    const size=Number(mobileSpec.match(new RegExp('\\b'+key+'\\s*=\\s*(\\d+)'))?.[1]);
+    assert.ok(size>=44 && size<=60,key+': touch target remains bounded');
+  }
   assert.match(naval,/if sk\.id == "fire" then "Menu\/naval_fire" else "Menu\/naval_skill"/);
   assert.match(naval,/speedBtn\.Activated:Connect\(function\(\)/);
   assert.match(naval,/throttle = if throttle >= 1 then 0\.45 elseif throttle > 0\.4 then 0 else 1/);
