@@ -6831,7 +6831,7 @@ end
 
 function H.statStrip(items)
 	if #items == 0 then return end
-	local metricArt = { ["선체"] = "hull", ["화물"] = "cargo", ["화물칸"] = "cargo", ["명성"] = "fame", ["코인"] = "coin", ["보유 코인"] = "coin", ["승조원"] = "crew", ["승선 동료"] = "crew", ["동료"] = "crew", ["조건 잠금"] = "lock", ["잠긴 지점"] = "lock", ["오늘 보상"] = "gift", ["함대전"] = "war" }
+	local metricArt = { ["선체"] = "hull", ["화물"] = "cargo", ["화물칸"] = "cargo", ["명성"] = "fame", ["코인"] = "coin", ["보유 코인"] = "coin", ["승조원"] = "crew", ["승선 동료"] = "crew", ["동료"] = "crew", ["조건 잠금"] = "lock", ["잠긴 지점"] = "lock", ["오늘 보상"] = "gift", ["전투 경험치"] = "gift", ["함대전"] = "war" }
 	-- [전체 메뉴 공통 지표] 실제 폭에 따라 열 수를 줄이고 제목 두 줄, 수치, 진행 막대를 분리한다.
 	add(function()
 		local strip = Instance.new("Frame")
@@ -20285,12 +20285,13 @@ end
 
 function RENDERERS.war()
 	H.walletBar("tavern")
+	local w = view.war
+	local completed = if w then math.clamp(w.completed or (w.wave - 1), 0, w.total) else 0
 	H.statStrip({
 		{ "선체", string.format("%d/%d", view.ship.hull, view.ship.maxHull), tone = if view.ship.hull < view.ship.maxHull * 0.5 then "bad" else "good" },
-		{ "함대전 차수", if view.war then string.format("%d/%d", view.war.wave, view.war.total) else "미진행", tone = "key" },
+		{ "함대전", if w then string.format("%d/%d 완료", completed, w.total) else "미진행", current = if w then completed else nil, maximum = if w then w.total else nil, tone = "key" },
 		{ "작전 후보", tostring(#(view.wars or {})) .. "개", tone = "key" },
 	})
-	local w = view.war
 	if w then
 		add(function()
 			local needsRepair = w.next and view.ship.hull < view.ship.maxHull * 0.25
@@ -20300,6 +20301,18 @@ function RENDERERS.war()
 					if view.ship.hull < view.ship.maxHull * 0.25 then openTab("yard", nil, nil, "maintenance") else call("WarNext") end
 				end },
 			}, 64)
+		end)
+		add(function()
+			local target = w.currentTarget or ("제" .. tostring(w.wave) .. "차수 적 함대")
+			return mkRow(content, (if w.next then "다음 목표 · " else "현재 목표 · ") .. target, if w.captureRequired then "나포 또는 항복으로 승리 · 침몰 시 작전 실패" else "적 함대 격파", nil, 78)
+		end)
+		add(function()
+			return mkButton(content, "진행 작전 상세", COLORS.leather, UDim2.new(1, -6, 0, 48), function()
+				if H.warDetailId ~= w.id then
+					H.warListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
+					H.warDetailId = w.id; content.CanvasPosition = Vector2.zero; render()
+				end
+			end, H.warDetailId ~= w.id)
 		end)
 	end
 	local selected
@@ -20317,11 +20330,33 @@ function RENDERERS.war()
 			end, true)
 		end)
 		add(function() return mkHeader(content, c.name) end)
+		local active = w ~= nil and w.id == c.id
+		local recent = not active and (c.cooldownRemaining or 0) > 0
+		local done = if active then completed elseif recent then c.waves else 0
 		H.statStrip({
-			{ "전투 차수", tostring(c.waves), tone = "key" },
-			{ "보상 코인", H.commas(c.coins), tone = "good" },
+			{ "완료 차수", string.format("%d/%d", done, c.waves), current = done, maximum = c.waves, tone = if recent then "good" else "key" },
 			{ "최소 레벨", tostring(c.minLevel), tone = "key" },
 		})
+		add(function() return mkRow(content, "작전 목표", c.summary or "", nil, 78) end)
+		add(function() return mkHeader(content, "단계별 목표") end)
+		for i, stage in c.stages or {} do
+			add(function()
+				local status = if i <= done then "완료" elseif active and i == w.wave then (if w.next then "다음" else "진행 중") else "대기"
+				local objective = if stage.captureRequired then "나포 또는 항복 · 침몰 금지" else "적 함대 격파"
+				return mkRow(content, string.format("%d차 · %s · %s", i, status, stage.name), objective, nil, 78)
+			end)
+		end
+		add(function() return mkHeader(content, "작전 완료 보상") end)
+		H.statStrip({
+			{ "코인", H.commas(c.coins), tone = "good" },
+			{ "명성", H.commas(c.fame), tone = "good" },
+			{ "전투 경험치", H.commas(c.xp or 0), tone = "good" },
+		})
+		add(function()
+			local rewardStatus = if recent then "최근 보상 자동 지급 완료" elseif active then "진행 중 · 최종 승리 후 자동 지급" else "모든 단계 승리 후 자동 지급"
+			local rewardHint = if recent then string.format("재도전까지 %d일", c.cooldownRemaining) else "작전 실패 시 완료 보상 없음"
+			return mkRow(content, rewardStatus, rewardHint, nil, 78)
+		end)
 		add(function()
 			local reason = if w then "진행 중인 함대전을 먼저 끝내야 해요." elseif c.blocked then c.blocked else "출격 가능"
 			return mkRow(content, reason, "전 차수 승리 시 완료 · 차수 사이 선체 회복 없음", nil, 78)
@@ -20340,6 +20375,11 @@ function RENDERERS.war()
 				local tiles = {}
 				for _, c in view.wars or {} do
 					local summary = string.format("%d차수 · Lv.%d\n보상 %s코인", c.waves, c.minLevel, H.commas(c.coins))
+					if w and w.id == c.id then
+						summary ..= string.format("\n진행 %d/%d 완료", completed, c.waves)
+					elseif (c.cooldownRemaining or 0) > 0 then
+						summary ..= "\n최근 완료 · 보상 지급됨"
+					end
 					if c.blocked then summary ..= "\n" .. c.blocked end
 					table.insert(tiles, { icon = "cc0_shield", title = c.name, sub = summary, btn = "상세", color = COLORS.leather, onClick = function()
 						H.warListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }

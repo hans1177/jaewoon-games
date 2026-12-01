@@ -514,11 +514,21 @@ return function(D, S)
 			if w.questOnly and not state.quests.active[w.questOnly] then
 				continue -- 이야기 전용 함대전은 해당 이야기 진행 중에만 보인다
 			end
-			table.insert(list, { id = w.id, name = w.name, summary = w.summary, waves = #w.waves, coins = w.coins, fame = w.fame, minLevel = w.minLevel, region = w.region, blocked = warBlock(state, w) })
+			-- [작전 시각화] 목표와 보상은 실제 전투 정본에서만 읽는다.
+			local stages = {}
+			for _, stage in w.waves do
+				table.insert(stages, { name = stage.name, captureRequired = stage.captureRequired == true })
+			end
+			local last = warCooldown[state] and warCooldown[state][w.id]
+			local cooldownRemaining = if last then math.max(0, w.cooldown - (state.day - last)) else 0
+			table.insert(list, { id = w.id, name = w.name, summary = w.summary, waves = #w.waves, coins = w.coins, fame = w.fame, xp = w.xp, stages = stages, cooldownRemaining = cooldownRemaining, minLevel = w.minLevel, region = w.region, blocked = warBlock(state, w) })
 		end
 		local war = state.war
 		local def = war and WAR_BY_ID[war.id]
-		return list, if def then { id = def.id, name = def.name, wave = war.wave, total = #def.waves, next = war.next == true } else nil
+		if not def then return list, nil end
+		-- wave는 진행 또는 다음 차수다. 실제 승리 완료 수는 항상 wave - 1.
+		local stage = def.waves[war.wave]
+		return list, { id = def.id, name = def.name, wave = war.wave, total = #def.waves, completed = math.clamp(war.wave - 1, 0, #def.waves), next = war.next == true, currentTarget = stage and stage.name, captureRequired = stage and stage.captureRequired == true or false }
 	end
 
 	-- 실시간 해전 결과: 클라이언트가 직접 싸운 결과를 보내오면 서버는 그 시간에 낼 수 있는 피해인지만 확인한다.

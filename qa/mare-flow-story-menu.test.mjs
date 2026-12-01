@@ -2133,3 +2133,20 @@ test('해전 준비는 서버 전투 능력과 실제 장착 우선순위를 보
   assert.equal(!invalid,count>=1&&count<=slots&&!locked);
  }
 });
+
+test('함대전은 실제 완료 차수와 단계 목표 및 자동 지급 보상을 표시한다',()=>{
+ const battle=fs.readFileSync(`${root}/src/ServerScriptService/Services/Battle.luau`,'utf8');
+ const server=battle.split('local function warView(state)')[1].split('-- 실시간 해전 결과')[0];
+ const war=game.split('function RENDERERS.war()')[1].split('function RENDERERS.battle()')[0];
+ for(const token of ['name = stage.name','captureRequired = stage.captureRequired == true','xp = w.xp','stages = stages','completed = math.clamp(war.wave - 1, 0, #def.waves)','cooldownRemaining = cooldownRemaining','currentTarget = stage and stage.name']) assert.ok(server.includes(token),token);
+ for(const token of ['current = done, maximum = c.waves','if i <= done then "완료"','if w.next then "다음" else "진행 중"','나포 또는 항복 · 침몰 금지','H.commas(c.coins)','H.commas(c.fame)','H.commas(c.xp or 0)','최근 보상 자동 지급 완료','최종 승리 후 자동 지급','call("WarStart", { id = c.id })','call("WarNext")','c.blocked == nil and w == nil']) assert.ok(war.includes(token),token);
+ assert.ok(!server.includes('state.coins +='));
+ assert.ok(!war.includes('call("WarClaim"'));
+ for(let total=1;total<=12;total++) for(let wave=1;wave<=total;wave++) for(const next of [false,true]){
+  const done=Math.max(0,Math.min(total,wave-1));
+  const labels=Array.from({length:total},(_,j)=>j+1<=done?'완료':j+1===wave?(next?'다음':'진행 중'):'대기');
+  assert.equal(labels.filter(x=>x==='완료').length,wave-1);
+  assert.equal(labels[wave-1],next?'다음':'진행 중');
+  assert.ok(done/total<1);
+ }
+});
