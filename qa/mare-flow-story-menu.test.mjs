@@ -1362,7 +1362,8 @@ test('교역 목록은 상품 순서·검색·높이를 유지하고 화면 근�
 
 test('지식 카드와 백과는 한 도감 탭에서 양방향 이동하고 이전 바로가기를 보존한다',()=>{
  const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
- assert.ok(groups.includes('tabs = { "scholar", "codex" }'));
+ assert.ok(groups.includes('tabs = { "status", "yard", "crew", "scholar", "tech" }'));
+ assert.ok(groups.includes('tabs = { "codex" }'));
  const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
  assert.ok(open.includes('if tabId == "encyclopedia" then\n\t\ttabId = "codex"\n\t\tsectionPage = "book"'));
  assert.ok(open.indexOf('sectionPage = "book"')<open.indexOf('if main.Visible'));
@@ -1613,5 +1614,28 @@ test('실제 해도 촬영은 장식이 포함된 공통 제목과 선택 상태
   assert.ok(step.code.includes('d.Visible'));
   assert.ok(step.code.includes('b:GetAttribute("SelectedSection")== (order==2)'));
   assert.ok(step.code.includes('assert(found,"ROUTE_CHART_CONTENT_MISSING")'));
+ }
+});
+
+
+test('성장 메뉴 학자 보고와 공용 다음 할 일 띠는 실제 진입과 화면 배치에 연결된다',()=>{
+ const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
+ assert.match(groups,/tabs = \{ "status", "yard", "crew", "scholar", "tech" \}/);
+ assert.ok(game.includes('{ "codex", "기록", if H.reserveIconAtlas[3] then "records" else "codex" }'));
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ assert.ok(open.includes('if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end'));
+ const chip=game.split('function H.refreshNextStep()')[1].split('function H.menuHomeStrip()')[0];
+ assert.ok(chip.includes('(inMenu or hud.Visible)'));
+ assert.ok(chip.includes('local parent = if inMenu then mainInner else gui'));
+ assert.ok(chip.includes('if layoutChanged then H.layoutBook() end'));
+ assert.ok(chip.includes('H.goAdvice(step.tab, step)'));
+ const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+ assert.ok(layout.includes('local tabsTop = headerH + nextH'));
+ assert.ok(layout.includes('local bodyY = tabsTop +'));
+ assert.ok(layout.includes('nextChip.Size = UDim2.new(1, -12, 0, H.mobileUI.TouchMin)'));
+ assert.ok(layout.includes('tabBar.Position = UDim2.fromOffset(6, tabsTop + 4)'));
+ for(const height of [240, 320, 384, 568, 768]){
+  const header=height===240?48:88, next=44+4, tab=44+12;
+  assert.ok(height-header-next-tab-6>=74);
  }
 });
