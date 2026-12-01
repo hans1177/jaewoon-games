@@ -52,9 +52,22 @@ function normalizeTask(row={}){
     createdAt:clean(row.createdAt)||now(),updatedAt:clean(row.updatedAt)||now()
   };
 }
+// [공용 검사 회수 기록] 작업 큐 정규화 과정에서도 검증된 처리 기록을 보존한다.
+// 기존 보고서 보관 기간과 동일한 7일, 최대 4096건으로 제한한다.
+export function normalizeQaAssignmentReceipts(input=[],at=Date.now()){
+  const rows=new Map();
+  for(const row of Array.isArray(input)?input:[]){
+    const runId=clean(row?.runId),head=clean(row?.head),created=Date.parse(row?.createdAt);
+    if(!/^\d+$/.test(runId)||!/^[a-f0-9]{40}$/.test(head)||!Number.isFinite(created)||created<at-7*86400000||created>at+60000)continue;
+    rows.set(runId+':'+head,{runId,head,createdAt:new Date(created).toISOString()});
+  }
+  return [...rows.values()].sort((a,b)=>a.createdAt.localeCompare(b.createdAt)||a.runId.localeCompare(b.runId)).slice(-4096);
+}
 export function normalizeSystemAiQueue(input={}){
+  const qaAssignmentReceipts=normalizeQaAssignmentReceipts(input.qaAssignmentReceipts);
   return{version:1,kind:'company-system-ai-queue',policy:'PRIMARY_AI_SUPERVISED_FREE_EXTERNAL_AI_SYSTEM_WORK',
-    worker:'tools/company-system-ai-worker.mjs',tasks:(input.tasks||[]).map(normalizeTask)};
+    worker:'tools/company-system-ai-worker.mjs',tasks:(input.tasks||[]).map(normalizeTask),
+    ...(qaAssignmentReceipts.length?{qaAssignmentReceipts}:{})};
 }
 function rank(p){return({critical:4,high:3,normal:2,low:1})[clean(p).toLowerCase()]||2;}
 function failureSignatureOf(task={}){
