@@ -443,9 +443,12 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -62, 1, -202)'));
   assert.ok(field.includes('status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, if visualMobile then 44 else 52)'));
   assert.ok(field.includes('heroPanel.Position.Y.Offset + math.ceil(heroPanel.Size.Y.Offset * (if visualMobile then 0.78 else 0.84)) + 5'));
-  assert.ok(field.includes('lastTouchEnded = os.clock()'));
-  assert.ok(field.includes('touchActive = true'));
-  assert.ok(field.includes('if touchActive or os.clock() - lastTouchEnded < 0.45 then return end'));
+  const press=field.split('local function bindPress')[1].split('bindPress(attackBtn')[0];
+  assert.ok(press.includes('b.InputBegan:Connect(function(input)'));
+  assert.match(press,/if input\.UserInputType == Enum\.UserInputType\.Touch then\s+go\(\)/);
+  assert.ok(press.includes('b.Activated:Connect(function(input)'));
+  assert.ok(press.includes('if input.UserInputType == Enum.UserInputType.Touch then return end'));
+  assert.ok(!press.includes('lastTouchEnded'));
   assert.doesNotMatch(field,/b\.Activated:Connect\(go\)/,'같은 터치가 교체를 두 번 실행하면 안 됨');
   assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82'));
   assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70'));
@@ -643,7 +646,7 @@ test('원거리 공격은 무기 사거리로 조준·발사하며 석궁 R15 �
   assert.match(field,/arrowTrail\(a0, b0, nil, nil, wpn\.motion, moveId ~= "rush"\)/);
   assert.match(field,/if not wpn\.ranged and nd > reach - 2 then/);
   // 원거리 공격은 눌렀을 때 이미 발사됐으므로 길게 누른 뒤 떼어도 근접 돌진을 발동하지 않는다.
-  assert.match(field,/if held >= 0\.5 and not wpn\.ranged then/);
+  assert.match(field,/if held >= 0\.5 and not finished and not wpn\.ranged and input\.UserInputState ~= Enum\.UserInputState\.Cancel then/);
   assert.match(field,/say\(if wpn\.ranged then "원거리 조준 중"/);
 });
 
