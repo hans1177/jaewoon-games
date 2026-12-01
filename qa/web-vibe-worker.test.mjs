@@ -1373,3 +1373,59 @@ test('Vibe5.9 canonical verified learning state reaches next numeric candidate w
  assert.equal(fallback.algorithmProof.casesPassed,5);
  assert.equal(fs.readFileSync(path.join(root,'logic.js'),'utf8'),original);
 });
+
+
+test('Vibe5.9 whole-function rule rejects deletion of existing game behavior',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-preserve-existing-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const file='main.luau';
+ const rule={when:{kind:'compare',op:'lte',left:{kind:'ref',name:'health'},
+   right:{kind:'number',value:25}},
+  then:[{output:'lowHealth',action:'assign',value:{kind:'boolean',value:true}}],
+  otherwise:[{output:'lowHealth',action:'assign',value:{kind:'boolean',value:false}}]};
+ const scenarios=[24,25,26,100].map(health=>({name:'health-'+health,
+  initialState:{health,lowHealth:false},expectedState:{lowHealth:health<=25}}));
+ const req={ownerApproved:true,path:file,rewriteExistingFunction:true,functionName:'render',rule,scenarios};
+ const run=request=>createVibe59CodeCandidate({target:'roblox',sourceRoot:root,
+  responsibleFiles:[file],order:{vibe59CodeRequest:request}});
+ const source='local saveKey="save-v1"\nlocal function render()\n status.Text = string.format("HP %d", player:GetAttribute("Health") or 100)\n healthFill.Size = UDim2.fromScale(math.clamp((player:GetAttribute("Health") or 100) / 100, 0, 1), 1)\nend\n';
+ fs.writeFileSync(path.join(root,file),source);
+ assert.throws(()=>run(req),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+ assert.equal(fs.readFileSync(path.join(root,file),'utf8'),source);
+ for(const body of ['lowHealth = false\n status.Text = "ok"','health = 100','lowHealth = false -- preserve comment']){
+  fs.writeFileSync(path.join(root,file),'local function render()\n '+body+'\nend\n');
+  assert.throws(()=>run(req),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+ }
+ const safe='local saveKey="save-v1"\nlocal function render()\n lowHealth = false\nend\n';
+ fs.writeFileSync(path.join(root,file),safe);
+ const candidate=run(req);
+ assert.equal(candidate.vibe59TestPlan.pass,true);
+ assert.equal(candidate.sourceFunctionAutoLocated,true);
+ assert.match(candidate.edits[0].replace,/health <= 25/);
+ assert.equal(fs.readFileSync(path.join(root,file),'utf8'),safe);
+ assert.throws(()=>run({...req,rule:{...rule,otherwise:[]}}),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+});
+test('Vibe5.9 whole-function state machine cannot erase original event side effects',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-preserve-handler-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const machine={handlerName:'advance',stateVariable:'phase',states:['idle','active'],
+  events:['start'],transitions:[{from:'idle',to:'active',event:'start'}]};
+ const scenarios=[{name:'start',initialState:{phase:'idle'},events:['start'],
+  expectedState:{phase:'active'},expectedConsumed:[true]},{name:'repeat',initialState:{phase:'active'},
+  events:['start'],expectedState:{phase:'active'},expectedConsumed:[false]}];
+ for(const target of ['web','roblox']){
+  const file=target==='web'?'game.js':'main.luau',make=body=>target==='web'
+   ?'function advance(eventName) { '+body+' }\n'
+   :'local function advance(eventName)\n '+body+'\nend\n';
+  const run=()=>createVibe59CodeCandidate({target,sourceRoot:root,responsibleFiles:[file],
+   order:{vibe59CodeRequest:{ownerApproved:true,path:file,rewriteExistingFunction:true,machine,scenarios}}});
+  for(const body of [target==='web'?'score = score + 1; return false;':'score = score + 1\n return false','return true']){
+   const source=make(body);
+   fs.writeFileSync(path.join(root,file),source);
+   assert.throws(run,/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+   assert.equal(fs.readFileSync(path.join(root,file),'utf8'),source);
+  }
+  fs.writeFileSync(path.join(root,file),make('return false'));
+  assert.equal(run().vibe59TestPlan.pass,true);
+ }
+});
