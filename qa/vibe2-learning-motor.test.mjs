@@ -2723,6 +2723,32 @@ test('C02 deeply nested source-bound recipes use stack-safe dependency traversal
   assert.equal(composeVerifiedCodingRecipes(cyclic,{engine:'web',genre:'survival',sourceRevision}).verified,false);
 });
 
+test('C02 composite plans reject nested scope conflicts and invalid recipes without claiming integrated runtime',()=>{
+  const sourceRevision='e'.repeat(40);
+  const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+  const recipe=(id,scope,dependencies=[])=>({id,sourceRevision,evidenceId:'proof-'+id,proof,verified:true,
+    engine:'web',genre:'rpg',rollbackFingerprint:'rollback-'+id,permittedEditScope:[scope],
+    preconditions:['existing-contract'],declarativeTransformation:{kind:'CONNECT_EXISTING_ACTION'},dependencies});
+  const options={engine:'web',genre:'rpg',sourceRevision};
+  const combat=recipe('combat','systems/combat'),save=recipe('save','systems/save',['combat']);
+  const plan=composeVerifiedCodingRecipes([save,combat],options);
+  assert.equal(plan.verified,true);
+  assert.deepEqual(plan.order,['combat','save']);
+  assert.equal(plan.compositionPlanOnly,true);
+  assert.equal(plan.combinedRuntimeVerified,false);
+  assert.equal(plan.automaticCodePromotion,false);
+  assert.ok(plan.requiredCombinedVerification.includes('INTEGRATED_RUNTIME'));
+  for(const scope of ['systems/combat/hit','systems//combat','systems/combat/../save','systems/*','/systems/combat','']){
+    const other=recipe('other',scope);
+    assert.equal(composeVerifiedCodingRecipes([combat,other],options).verified,false);
+    assert.equal(composeVerifiedCodingRecipes([other,combat],options).verified,false);
+  }
+  assert.equal(composeVerifiedCodingRecipes([combat,save],{...options,sourceRevision:''}).verified,false);
+  const invalid={...recipe('invalid','systems/ui'),verified:false};
+  assert.equal(assessVibeCodingCapabilities({...options,recipes:[combat,save,invalid]}).requirements.C02.verified,false);
+  assert.equal(composeVerifiedCodingRecipes([combat,{...save,preconditions:[' ']}],options).verified,false);
+});
+
 test('C03 invalid evidence cannot squat on a later valid proof identifier',()=>{
   const sourceRevision='a'.repeat(40);
   const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
