@@ -36,7 +36,7 @@
 - `<문화권>` = `brick britain china colonial creole desert france hanse iberia italy japan korea malabar med nordic ottoman pacific seasia stone swahili tropic wafrica` 중 하나(코드 `PortCultures.OUTFIT` 키).
 - 없는 파일은 기존 일반 조각을 그대로 쓴다 → **한 문화권에서 vest·hair 두 개만 먼저 만들어도 바로 효과**가 보인다.
 - 상의와 겉옷은 남녀 재단이 다른 원본을 `outfit_<문화권>_vest_male.glb`, `outfit_<문화권>_vest_female.glb`, `outfit_<문화권>_coat_male.glb`, `outfit_<문화권>_coat_female.glb`로 제작한다. 기존 공용 이름은 유지하며 실제 등록·로드된 전용 모델을 우선한다. 전용 모델이 없는 동안 공용 지역 복장과 기존 외형을 보존한다.
-- 수염(`hair_beard`)은 교체 대상이 아니다.
+- 수염은 머리 교체·정수리 정렬 대상이 아니다. 공용 원본 `hair_mustache`, `hair_goatee`, `hair_beard_long`, `hair_beard_curly`, `hair_beard_split`, `hair_beard_coiled`는 등록 ID와 실제 로드 모델이 확인된 경우에만 기존 주민 수염 슬롯에서 선택한다. 문화권 선호 후보와 개인별 변형값을 사용하고 어린이·성직자 제외, 기존 머리색 및 공용 수염 대체 흐름을 유지한다. 문화권은 고정된 인종 외형을 의미하지 않는다. 실제 R15 착용 검수 및 6,000 삼각면 제한 충족 전에는 미완료로 기록한다.
 
 ## 2. 메시 규격 (모든 조각 공통)
 
