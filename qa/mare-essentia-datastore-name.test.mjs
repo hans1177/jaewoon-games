@@ -441,8 +441,8 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.ok(field.includes('map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74) else UDim2.fromOffset(226, 74)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -68, 1, -315)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -62, 1, -202)'));
-  assert.ok(field.includes('status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, if visualMobile then 44 else 52)'));
-  assert.ok(field.includes('heroPanel.Position.Y.Offset + math.ceil(heroPanel.Size.Y.Offset * (if visualMobile then 0.78 else 0.84)) + 5'));
+  assert.ok(field.includes('status.Size = UDim2.fromOffset(MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)'));
+  assert.ok(field.includes('status.Position = UDim2.fromOffset(MobileUI.CompanionLeft, top + row * MobileUI.CompanionRow)'));
   const press=field.split('local function bindPress')[1].split('bindPress(attackBtn')[0];
   assert.ok(press.includes('b.InputBegan:Connect(function(input)'));
   assert.match(press,/if input\.UserInputType == Enum\.UserInputType\.Touch then\s+go\(\)/);
@@ -473,9 +473,9 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
     const map=box(portrait?width-mapSize-10:226,74,mapSize,mapSize);
     const landscape=width>height;
     const padSize=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
-    const pad=box(landscape&&height<316?226:28,height-18-padSize,padSize,padSize);
-    const allyY=74+Math.ceil(82*.78)+5;
-    const allies=[box(12,allyY,202*.78,44*.78),box(12,allyY+39,202*.78,44*.78)];
+    const allyY=width<mobile.CompanionNarrowWidth?mobile.CompanionNarrowTop:mobile.CompanionTop;
+    const pad=box(landscape&&height-18-padSize<allyY+mobile.CompanionRow+mobile.CompanionPortraitHeight?226:28,height-18-padSize,padSize,padSize);
+    const allies=[box(mobile.CompanionLeft,allyY,mobile.CompanionCardWidth,mobile.CompanionPortraitHeight),box(mobile.CompanionLeft,allyY+mobile.CompanionRow,mobile.CompanionCardWidth,mobile.CompanionPortraitHeight)];
     assert.equal(overlaps(pad,allies[1]),false,width+'×'+height+' 동료/이동패드 HUD 겹침');
     const rest=[
       ['이동패드',pad],

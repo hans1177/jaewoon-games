@@ -1919,3 +1919,28 @@ test('축소된 카드·선장실 모달과 좁은 메뉴 머리줄은 뒤쪽 �
    assert.ok(mobile.TabCompactHeight-mobile.MenuIcon-9>=mobile.TextMin);
  }
 });
+
+test('항구·해전·지상전 동료 초상은 동일 좌표와 원본 픽셀 규격을 사용한다',()=>{
+ const naval=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/NavalBattle.luau','utf8');
+ const field=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
+ const port=game.split('root.Name = "CompanionChatter"')[1].split('local function speak(comp, entry)')[0];
+ for(const token of ['H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight','H.mobileUI.CompanionNarrowTop else H.mobileUI.CompanionTop','root.Position = UDim2.fromOffset(H.mobileUI.CompanionLeft, top)']) assert.ok(port.includes(token),token);
+ for(const source of [field,naval]){
+   assert.ok(source.includes('MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight'));
+   assert.ok(source.includes('MobileUI.CompanionNarrowTop else MobileUI.CompanionTop'));
+ }
+ assert.ok(field.includes('ui.face.Position = UDim2.fromOffset(0, 0)'));
+ assert.ok(field.includes('status.Position = UDim2.fromOffset(MobileUI.CompanionLeft, top + row * MobileUI.CompanionRow)'));
+ assert.ok(naval.includes('portrait.Position = UDim2.fromOffset(-MobileUI.CompanionPortraitWidth - MobileUI.Gap, 0)'));
+ assert.ok(naval.includes('adviceLine.Position = UDim2.fromOffset(MobileUI.CompanionLeft + MobileUI.CompanionPortraitWidth + MobileUI.Gap, top)'));
+ assert.ok(game.includes('chipTop = chatter.Position.Y.Offset + chatter.Size.Y.Offset + H.mobileUI.Gap'));
+ assert.equal(mobile.CompanionPortraitWidth,34);
+ assert.equal(mobile.CompanionPortraitHeight,44);
+ assert.ok(mobile.CompanionRow>=mobile.CompanionPortraitHeight);
+ for(const width of [320,360,390,499,500,568,640,832,1280]){
+   const y=width<mobile.CompanionNarrowWidth?mobile.CompanionNarrowTop:mobile.CompanionTop;
+   const navalX=mobile.CompanionLeft+mobile.CompanionPortraitWidth+mobile.Gap-mobile.CompanionPortraitWidth-mobile.Gap;
+   assert.equal(navalX,mobile.CompanionLeft);
+   assert.ok(y>=0&&mobile.CompanionLeft+mobile.CompanionPortraitWidth<width);
+ }
+});

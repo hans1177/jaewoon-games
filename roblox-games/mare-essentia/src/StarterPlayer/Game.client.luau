@@ -14490,7 +14490,12 @@ do
 		chip.AnchorPoint = Vector2.new(0.5, 0)
 		if not inMenu then
 			chip.Size = UDim2.fromOffset(w, chipHeight)
-			chip.Position = UDim2.fromOffset(H.nextChipCenter or vp.X / 2, H.nextChipTop or 8)
+			local chipTop = H.nextChipTop or 8
+			local chatter = hud:FindFirstChild("CompanionChatter")
+			if chatter and chatter.Visible and chipTop + chipHeight > chatter.Position.Y.Offset and chipTop < chatter.Position.Y.Offset + chatter.Size.Y.Offset then
+				chipTop = chatter.Position.Y.Offset + chatter.Size.Y.Offset + H.mobileUI.Gap
+			end
+			chip.Position = UDim2.fromOffset(H.nextChipCenter or vp.X / 2, chipTop)
 		end
 		chip.StepText.Text = step.text
 		local detail = step.block or step.progress or step.why
@@ -24515,7 +24520,7 @@ end)()
 	root.Parent = hud
 	local face = Instance.new("ImageLabel")
 	face.Name = "Portrait"
-	face.Size = UDim2.fromOffset(78, 102)
+	face.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight)
 	face.Position = UDim2.fromOffset(0, 0)
 	face.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
 	face.BorderSizePixel = 0
@@ -24601,12 +24606,11 @@ end)()
 	local function layout()
 		local vp = hud.AbsoluteSize
 		local anchor = H.hudCard
-		local at = anchor.AbsolutePosition - hud.AbsolutePosition
-		local top = at.Y + anchor.AbsoluteSize.Y + 6
+		local top = if vp.X < H.mobileUI.CompanionNarrowWidth then H.mobileUI.CompanionNarrowTop else H.mobileUI.CompanionTop
 		local compact = vp.X < 610 or vp.Y < 450
-		local faceW, faceH = if compact then 58 else 78, if compact then 76 else 102
+		local faceW, faceH = H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight
 		local gap = 10
-		local totalW = math.max(1, math.min(if vp.X < 790 then anchor.AbsoluteSize.X else 360, vp.X - at.X - 8))
+		local totalW = math.max(1, math.min(if vp.X < 790 then anchor.AbsoluteSize.X else 360, vp.X - H.mobileUI.CompanionLeft - 8))
 		local w = math.max(1, totalW - faceW - gap)
 		face.Size = UDim2.fromOffset(faceW, faceH)
 		bubble.Position = UDim2.fromOffset(faceW + gap, 0)
@@ -24618,10 +24622,10 @@ end)()
 			return TextService:GetTextSize(say.Text, say.TextSize, say.Font, Vector2.new(math.max(1, w - 24), 1000))
 		end)
 		local textH = (if okB then bounds.Y else 60) + 4
-		local available = vp.Y - top - 8
+		local reserve = if H.nextChipTop and H.nextChipTop + H.mobileUI.TouchMin > top then H.mobileUI.TouchMin + 4 else 0
+		local available = vp.Y - top - 8 - reserve
 		local h = math.min(math.max(faceH, textH + 58), math.max(1, available))
-		face.Size = UDim2.fromOffset(math.min(faceW, math.floor(h * 78 / 102)), math.min(faceH, h))
-		root.Position = UDim2.fromOffset(at.X, top)
+		root.Position = UDim2.fromOffset(H.mobileUI.CompanionLeft, top)
 		root.Size = UDim2.fromOffset(totalW, h)
 		bubble.Size = UDim2.fromOffset(w, h)
 		textScroll.Size = UDim2.new(1, 0, 1, -38)
@@ -24629,8 +24633,12 @@ end)()
 		textScroll.CanvasSize = UDim2.fromOffset(0, textH)
 		textScroll.ScrollingEnabled = textH > math.max(0, h - 54)
 		-- 최소 읽기 공간조차 없을 때만 노출을 보류한다.
+		if root.Visible and H.refreshNextStep then H.refreshNextStep() end
 		return available >= 76
 	end
+	root:GetPropertyChangedSignal("Visible"):Connect(function()
+		if H.refreshNextStep then H.refreshNextStep() end
+	end)
 	local function hide()
 		cur.token += 1
 		root.Visible = false
