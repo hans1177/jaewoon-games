@@ -308,9 +308,13 @@ export function runVibeCandidateTournament({candidates=[],requiredCandidateCount
       ...(Array.isArray(candidate?.newFiles)?candidate.newFiles:[]).map(row=>['NEW',clean(row?.path),String(row?.content??'')]),
       ...(Array.isArray(candidate?.replaceFiles)?candidate.replaceFiles:[]).map(row=>['REPLACE',clean(row?.path),String(row?.content??'')])
     ];
-    // [실제 코드 독립성] 작업 시작 원본(sourceHash)이나 다른 실행 링크(patchRef)보다
-    // 변경되는 코드 본문을 우선한다. 후보 생성 순서는 실제 편집 의미이므로 유지한다.
-    const patch=changes.length?'content:'+stableHash(JSON.stringify(changes))
+    // [실제 코드 독립성] 서로 다른 파일의 편집 순서는 결과에 영향을 주지 않는다.
+    // 같은 파일 내부의 순서는 의존 편집의 의미를 보존하기 위해 그대로 유지한다.
+    // 전체 변경 내용을 비교해 짧은 해시 충돌도 중복 후보로 오인하지 않는다.
+    const canonicalChanges=changes.map((row,index)=>({row,index}))
+      .sort((a,b)=>a.row[1].localeCompare(b.row[1])||a.index-b.index)
+      .map(item=>item.row);
+    const patch=changes.length?'content:'+JSON.stringify(canonicalChanges)
       :clean(candidate?.patchFingerprint||candidate?.diffHash||candidate?.patchRef||candidate?.sourceHash);
     if(patch&&patchIdentities.has(patch))duplicatePatch=true;
     if(patch)patchIdentities.add(patch);

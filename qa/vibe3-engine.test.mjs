@@ -240,3 +240,25 @@ const unrelatedImpact=createVibeImpactPlan({graph:assetImpactGraph,changedPaths:
 assert.equal(unrelatedImpact.truncatedSources,false);
 assert.equal(unrelatedImpact.unresolvedReferences.length,1);
 console.log('PASS Vibe3 asset blast radius and bounded dependency coverage');
+
+ // [회귀] 파일 간 편집 순서만 바뀐 동일 후보는 독립 후보로 인정하지 않는다.
+const editFirst={path:'game/combat.js',find:'hit()',replace:'hitSafely()'};
+const editSecond={path:'game/ui.js',find:'render()',replace:'renderHud()'};
+const reorderedCandidates=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+ {id:'order-a',edits:[editFirst,editSecond],evidence:passEvidence},
+ {id:'order-b',edits:[editSecond,editFirst],evidence:passEvidence},
+ {id:'order-c',edits:[{...editFirst,replace:'hitChecked()'},editSecond],evidence:passEvidence}
+]});
+assert.equal(reorderedCandidates.ready,false);
+assert.equal(reorderedCandidates.independentCandidateCount,2);
+assert.ok(reorderedCandidates.blockedReasons.includes('duplicate-candidate-patch'));
+const chainFirst={path:'game/combat.js',find:'hit()',replace:'check()'};
+const chainSecond={path:'game/combat.js',find:'check()',replace:'apply()'};
+const orderedChains=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+ {id:'chain-a',edits:[chainFirst,chainSecond],evidence:passEvidence},
+ {id:'chain-b',edits:[chainSecond,chainFirst],evidence:passEvidence},
+ {id:'chain-c',edits:[{...chainFirst,replace:'other()'}],evidence:passEvidence}
+]});
+assert.equal(orderedChains.independentCandidateCount,3);
+assert.ok(!orderedChains.blockedReasons.includes('duplicate-candidate-patch'));
+console.log('PASS Vibe3 candidate identity ignores cross-file ordering while preserving same-file edit semantics');
