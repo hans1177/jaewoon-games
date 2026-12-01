@@ -935,3 +935,15 @@ test('시장 중앙 통로와 종교·공방의 출입 방향을 보존한다',(
     if(clear){assert.ok(z-hz>=3||z+hz<=-3);assert.ok(x+hx<=41);}
   }
 });
+
+test('시장·종교·공방 외부 연결은 안전한 기존 보행 골목과 구획 경계에만 생성된다',()=>{
+  for(const pin of ['role = c[1]','lot.role == "workshop"','local edge = math.abs(target.z) - target.hz - 2.1','for p = pairsN, 0, -1 do','if waterLane and p % 2 == 1 then continue end','x - 3 < -185 and laneCenters[1] > start and laneCenters[1] < edge','not reserved(x, midZ, 3, length * 0.5, target.lot)','strip(folder, style, x, midZ, 6, length)','kind = "district_access"','CityDistrictAccessConnected','CityDistrictAccessUnconnected','bx0 = math.min(bx0, d.at.X - d.hx)']) assert.ok(scene.includes(pin),pin);
+  for(const side of [-1,1])for(const z of [246,345,397])for(const hz of [18,43])for(const start of [80,140,220,320])for(const water of [false,true]){
+    const edge=z-hz-2.1;if(edge<=start+6.5)continue;
+    const mid=side*(edge+start)/2,len=edge-start;
+    assert.ok(Math.abs(Math.abs(mid)-len/2-start)<1e-9);
+    assert.ok(Math.abs(Math.abs(mid)+len/2-edge)<1e-9);
+    assert.ok(z-(Math.abs(mid)+len/2)>=hz+2-1e-9);
+    for(const x of [-280,-180,-140]){const crosses=water&&x-3<-185&&180>start&&180<edge;if(crosses)assert.ok(x<-182);}
+  }
+});

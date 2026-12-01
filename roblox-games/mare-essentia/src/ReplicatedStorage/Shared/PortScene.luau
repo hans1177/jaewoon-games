@@ -5153,7 +5153,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							if safe then
 								local nodes = siteParent:GetChildren()
 								for _, node in nodes do node.Parent = folder end
-								local lot = { X = x, Z = z, H = 18, HX = hx, HZ = hz, kind = "econ" }
+								local lot = { X = x, Z = z, H = 18, HX = hx, HZ = hz, kind = "econ", role = c[1] }
 								if old then
 									for _, node in old.nodes do node:Destroy() end
 									local lotIndex = table.find(placedLots, old.lot)
@@ -5440,7 +5440,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								local hz = math.max(2, math.abs(frontageZ - approachZ) * 0.5 + 2)
 								local blockedAccess = false
 								for _, lot in placedLots do
-									if lot == entry.vacantLot or lot.kind == "wild" or lot.kind == "fringe" then continue end
+									if lot == entry.vacantLot or lot.kind == "wild" or lot.kind == "fringe" or lot.kind == "district_access" then continue end
 									if math.abs(center.X - lot.X) < 2 + (lot.HX or lot.H)
 										and math.abs(center.Z - lot.Z) < hz + (lot.HZ or lot.H) then
 										blockedAccess = true
@@ -5993,6 +5993,55 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	end
 	-- 첫 외곽 교차축 진입로의 폭은 보존한다.
 	strip(folder, style, -212, 0, 9, 2 * math.max(160, laneCenters[0] + laneWidth * 0.5))
+	-- 기존 골목에서 시장·종교·공방의 도심 쪽 경계까지 안전한 연결 구간만 기존 길 띠로 표시한다.
+	-- 농촌은 별도 지면/동선을 보존한다. 건물을 옮기거나 막힌 후보를 강제로 연결하지 않는다.
+	do
+		local targets = {}
+		for _, d in districts do
+			if d.kind ~= "farm" then
+				table.insert(targets, { x = d.at.X, z = d.at.Z, hx = d.hx, hz = d.hz, kind = d.kind })
+			end
+		end
+		local workshops = 0
+		for _, lot in placedLots do
+			if lot.kind == "econ" and lot.role == "workshop" and workshops < (if wildernessTouch then 1 else 2) then
+				table.insert(targets, { x = lot.X, z = lot.Z, hx = lot.HX, hz = lot.HZ, kind = "workshop", lot = lot })
+				workshops += 1
+			end
+		end
+		local connected, rejected = 0, 0
+		local waterLane = if identity then villageLayout == "canal" else P.canal or info.portId == "venice"
+		for _, target in targets do
+			local side = math.sign(target.z)
+			local edge = math.abs(target.z) - target.hz - 2.1
+			local joined = false
+			for p = pairsN, 0, -1 do
+				if waterLane and p % 2 == 1 then continue end
+				local start = laneCenters[p]
+				if edge <= start + laneWidth * 0.5 + 2 then continue end
+				local length = edge - start
+				local midZ = side * (edge + start) * 0.5
+				for _, dx in { 0, -12, 12, -24, 24 } do
+					local x = target.x + dx
+					if math.abs(dx) + 3 > target.hx or x - 3 < X_END or x + 3 > 0 then continue end
+					-- 수로 구간은 교량 실측 전까지 건너지 않는다.
+					if waterLane and x - 3 < -185 and laneCenters[1] > start and laneCenters[1] < edge then continue end
+					if not reserved(x, midZ, 3, length * 0.5, target.lot) then
+						strip(folder, style, x, midZ, 6, length)
+						table.insert(placedLots, { X = x, Z = midZ, H = 3, HX = 3, HZ = length * 0.5, kind = "district_access" })
+						connected += 1
+						joined = true
+						break
+					end
+				end
+				if joined then break end
+			end
+			if not joined then rejected += 1 end
+		end
+		folder:SetAttribute("CityDistrictAccessConnected", connected)
+		folder:SetAttribute("CityDistrictAccessUnconnected", rejected)
+		folder:SetAttribute("CityDistrictAccessWidth", 6)
+	end
 	-- [도시 외곽 자연 완충지] 마지막 주택 골목 바깥의 실제 빈땅만 기존 지형 팔레트로 채운다.
 	-- 근접 건물/도로/시장/왕궁/랜드마크와 겹치면 건너뛰며 주택 건축 슬롯은 점유하지 않는다.
 	local fringeBudget = if wildernessTouch then 7 else 13
@@ -6015,6 +6064,14 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local planLeft, planHalfZ = townRight - plan.landW, plan.landD / 2
 		if not isRoyalCity and #placedLots > 0 then
 			local bx0, bz0, bz1 = 0, -40, 40
+			-- 뒤에서 생성하는 시장·종교 구획도 지면 축소의 실제 점유 범위에 포함한다.
+			for _, d in districts do
+				if d.kind ~= "farm" then
+					bx0 = math.min(bx0, d.at.X - d.hx)
+					bz0 = math.min(bz0, d.at.Z - d.hz)
+					bz1 = math.max(bz1, d.at.Z + d.hz)
+				end
+			end
 			for _, lot in placedLots do
 				-- [빈 땅 줄이기 2 · 2026-11-29 Studio 12각도: 바둑판 길만 깔린 초록 빈 땅이 대부분]
 				-- 외곽 장식(야생·자연 완충) 필지는 땅 크기 계산에서 뺀다. 집·경제·특산 필지만 마을 범위다.
