@@ -1,9 +1,10 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-01 14:02 UTC
+갱신: 2026-12-01 14:31 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-01T14:31Z | `/Vibe2Transfer/inbox/People/hair_britain_male.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
 | 2026-12-01T14:01Z | `/Vibe2Transfer/inbox/CardArt/ui_formation_round.png` | 후보 반입 |  |
 | 2026-12-01T14:01Z | `/Vibe2Transfer/inbox/CardArt/ui_formation_panel.png` | 후보 반입 |  |
 | 2026-12-01T14:01Z | `/Vibe2Transfer/inbox/CardArt/ui_formation_scroll_track.png` | 후보 반입 |  |
@@ -83,4 +84,3 @@
 | 2026-12-01T14:01Z | `/Vibe2Transfer/inbox/People/outfit_brick_vest_male.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
 | 2026-12-01T14:01Z | `/Vibe2Transfer/inbox/People/outfit_brick_vest_female.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
 | 2026-12-01T14:01Z | `/Vibe2Transfer/inbox/People/outfit_brick_vest_male.glb` | 후보 반입 |  |
-| 2026-12-01T14:01Z | `/Vibe2Transfer/inbox/People/outfit_brick_vest_female.glb` | 후보 반입 |  |
