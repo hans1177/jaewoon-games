@@ -18435,7 +18435,7 @@ function RENDERERS.encyclopedia()
 	H.encyclopediaBookmarkId = cx.bookmarkId
 	local articles = require(Shared:WaitForChild("KnowledgeCards")).Articles
 	local all, groups, known, byId = {}, { { id = "all", name = "전체" } }, {}, {}
-	local fieldCounts, explained, pictured = {}, 0, 0
+	local fieldCounts, fieldTotals, explained, pictured = {}, {}, 0, 0
 	local collectedOriginals = 0
 	-- [해전 원화 화첩] 기존 소장 목록과 등록된 동일 ID의 승인 원화만 가져온다.
 	-- 백과 발견 수, 전투 카드 수, 강화, 보상, 저장 구조에는 영향을 주지 않는다.
@@ -18445,19 +18445,24 @@ function RENDERERS.encyclopedia()
 	local motionCards = { ea_03 = true, ea_04 = true, ea_05 = true, ea_08 = true, ea_09 = true,
 		ea_10 = true, ea_12 = true, ea_13 = true, ea_14 = true, ea_15 = true, ea_16 = true, ea_17 = true }
 	for _, card in (cx.cards or {}) do
+		-- 미발견 항목은 분야별 수량만 집계하고 독서·검색 자료에는 넣지 않는다.
+		local key = card.field or ""
+		fieldTotals[key] = (fieldTotals[key] or 0) + 1
+		if card.field and not known[card.field] then
+			known[card.field] = true
+			local group = findField(card.field)
+			table.insert(groups, { id = card.field, name = if group then group.name else tostring(card.field) })
+		end
 		if card.found then
 			table.insert(all, card)
 			byId[card.id] = card
-			fieldCounts[card.field or ""] = (fieldCounts[card.field or ""] or 0) + 1
+			fieldCounts[key] = (fieldCounts[key] or 0) + 1
 			if articles[card.id] then explained += 1 end
 			if type(card.image) == "string" and card.image ~= "" then pictured += 1 end
-			if card.field and not known[card.field] then
-				known[card.field] = true
-				local group = findField(card.field)
-				table.insert(groups, { id = card.field, name = if group then group.name else tostring(card.field) })
-			end
 		end
 	end
+	local knowledgeTotal = #(cx.cards or {})
+	local knowledgeFound = #all
 	for cardId, quantity in owned do
 		if type(cardId) == "string" and type(quantity) == "number" and quantity > 0
 			and string.match(cardId, "^%a%a_%d%d$") and not byId[cardId] then
@@ -18534,11 +18539,40 @@ function RENDERERS.encyclopedia()
 		end
 	end
 	if H.dexClean ~= false then
-		add(function() return mkHeader(content, string.format("세계 백과 · %d / %d", cx.found or (#all - collectedOriginals), cx.total or #all)) end)
+		add(function() return mkHeader(content, string.format("세계 백과 · %d / %d", knowledgeFound, knowledgeTotal)) end)
 	else
 	add(function() return mkHeader(content, string.format("대항해 지식 대백과 · 지식 %d / %d · 해전 원화 %d",
-		cx.found or (#all - collectedOriginals), cx.total or #all, collectedOriginals)) end)
+		knowledgeFound, knowledgeTotal, collectedOriginals)) end)
 	add(function() return mkLabel(content, string.format("장문 해설 %d장 · 등록 도판 %d장 · 미발견 지식은 비공개", explained, pictured), 15, INK_SOFT, false) end)
+	end
+	-- 현재 분야의 수집 현황은 검색 결과와 분리한다. 해전 원화는 지식 분모에 합치지 않는다.
+	if fieldId ~= "ArtGallery" then
+		local total = if fieldId == "all" then knowledgeTotal else fieldTotals[fieldId] or 0
+		local got = if fieldId == "all" then knowledgeFound else fieldCounts[fieldId] or 0
+		add(function()
+			local row = mkRow(content, groupName .. " 수집 현황",
+				if total > 0 then string.format("발견 %d/%d · %d%%\n미발견 %d", got, total, math.floor(got / total * 100), total - got) else "수집 정보 없음", nil, 80)
+			row.Name = "EncyclopediaCollectionOverview"
+			local box = row:FindFirstChild("RowText")
+			if box and total > 0 then
+				local track = Instance.new("Frame")
+				track.Name = "EncyclopediaCollectionTrack"
+				track.Size = UDim2.new(1, -4, 0, 12)
+				track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
+				track.BorderSizePixel = 0
+				track.Parent = box
+				corner(track, 5)
+				local fill = Instance.new("Frame")
+				fill.Size = UDim2.fromScale(got / total, 1)
+				fill.BackgroundColor3 = H.TONE.good
+				fill.BorderSizePixel = 0
+				fill.Parent = track
+				corner(fill, 5)
+			end
+			return row
+		end)
+	else
+		add(function() return mkLabel(content, string.format("보유 원화 %d장 · 지식 수집률과 별도", collectedOriginals), 16, INK, true) end)
 	end
 	if #queryWords > 0 or fieldId ~= "all" then
 		add(function() return mkLabel(content, string.format("%s · 검색 결과 %d/%d장", groupName, #found, if fieldId == "all" then #all else (fieldCounts[fieldId] or 0)), 16, INK, true) end)
@@ -18594,13 +18628,13 @@ function RENDERERS.encyclopedia()
 
 	-- [분야/장 목차] 발견 기록을 재활용하며 12장 단위로만 표시해 모바일 부하를 줄인다.
 	if H.encyclopediaIndexOpen then
-		add(function() return mkLabel(content, "분야별 목차 · 발견한 지식", 18, INK, true) end)
+		add(function() return mkLabel(content, "분야별 목차 · 발견과 미발견 현황", 18, INK, true) end)
 		add(function()
-			local columns = if content.AbsoluteSize.X >= 620 then 3 else 2
+			local columns = if content.AbsoluteSize.X >= 660 then 3 elseif content.AbsoluteSize.X >= 440 then 2 else 1
 			local frame = Instance.new("Frame")
 			frame.Name = "EncyclopediaFieldIndex"
 			frame.BackgroundTransparency = 1
-			frame.Size = UDim2.new(1, -8, 0, math.ceil(#groups / columns) * 49 + 6)
+			frame.Size = UDim2.new(1, -8, 0, math.ceil(#groups / columns) * 106 + 6)
 			-- [중세 문양 책갈피] 한 장의 승인 삽화 시트를 모든 분야에 재사용한다.
 			local sheet = AssetIds["CardArt/ency_tab_sheet"]
 			local cells = { Zoology = 0, Botany = 1, Mineral = 2, Site = 3, Architecture = 3,
@@ -18611,19 +18645,25 @@ function RENDERERS.encyclopedia()
 			for i, g in groups do
 				local col = (i - 1) % columns
 				local row = math.floor((i - 1) / columns)
-				local total = if g.id == "all" then #all else fieldCounts[g.id] or 0
+				local got = if g.id == "all" then knowledgeFound else fieldCounts[g.id] or 0
+				local total = if g.id == "all" then knowledgeTotal else fieldTotals[g.id] or 0
+				local isGallery = g.id == "ArtGallery"
+				local status = if isGallery then string.format("보유 %d장", collectedOriginals)
+					elseif total > 0 then string.format("발견 %d/%d · %d%%\n미발견 %d", got, total, math.floor(got / total * 100), total - got)
+					else "수집 정보 없음"
 				local selectedField = g.id
-				local button = mkButton(frame, g.name .. " · " .. tostring(total),
+				local button = mkButton(frame, g.name .. "\n" .. status,
 					if g.id == fieldId then COLORS.gold else COLORS.blue,
-					UDim2.new(1 / columns, -7, 0, 43), function()
+					UDim2.new(1 / columns, -7, 0, 100), function()
 						H.encyclopediaCategoryId = selectedField
 						H.encyclopediaIndexOpen = false
 						H.encyclopediaPage = 1
 						H.encyclopediaIndexPage = 1
 						render()
 					end, true)
-				button.Position = UDim2.new(col / columns, 3, 0, row * 49 + 3)
+				button.Position = UDim2.new(col / columns, 3, 0, row * 106 + 3)
 				button.TextSize = 15
+				button.Name = "EncyclopediaFieldProgress"
 				local cell = cells[g.id] or 15
 				if sheet then
 					local holder = Instance.new("Frame")
@@ -18631,7 +18671,7 @@ function RENDERERS.encyclopedia()
 					holder.BackgroundTransparency = 1
 					holder.ClipsDescendants = true
 					holder.Size = UDim2.fromOffset(36, 36)
-					holder.Position = UDim2.fromOffset(4, 3)
+					holder.Position = UDim2.fromOffset(10, 16)
 					holder.ZIndex = button.ZIndex + 2
 					holder.Parent = button
 					local art = Instance.new("ImageLabel")
@@ -18642,26 +18682,50 @@ function RENDERERS.encyclopedia()
 					art.ScaleType = Enum.ScaleType.Stretch
 					art.ZIndex = holder.ZIndex
 					art.Parent = holder
-					local caption = button:FindFirstChild("PrintedCaption")
-					if not caption then
-						caption = Instance.new("TextLabel")
-						caption.Name = "PrintedCaption"
-						caption.BackgroundTransparency = 1
-						caption.Text = button.Text
-						caption.TextColor3 = button.TextColor3
-						caption.Font = button.Font
-						caption.TextSize = 15
-						caption.ZIndex = button.ZIndex + 2
-						caption.Parent = button
-					end
-					button.TextTransparency = 1
-					if caption:IsA("TextLabel") then
-						caption.Position = UDim2.fromOffset(44, 1)
-						caption.Size = UDim2.new(1, -49, 1, -2)
-						caption.TextWrapped = true
-						caption.TextSize = 14
-						caption.TextXAlignment = Enum.TextXAlignment.Left
-					end
+				end
+				local caption = button:FindFirstChild("PrintedCaption")
+				if not caption then
+					caption = Instance.new("TextLabel")
+					caption.Name = "PrintedCaption"
+					caption.BackgroundTransparency = 1
+					caption.Text = button.Text
+					caption.TextColor3 = button.TextColor3
+					caption.Font = button.Font
+					caption.ZIndex = button.ZIndex + 2
+					caption.Active = false
+					caption.Parent = button
+				end
+				button.TextTransparency = 1
+				if caption:IsA("TextLabel") then
+					local left = if sheet then 52 else 12
+					caption.Position = UDim2.fromOffset(left, 5)
+					caption.Size = UDim2.new(1, -left - 12, 0, 72)
+					caption.TextWrapped = true
+					caption.TextTruncate = Enum.TextTruncate.None
+					caption.TextSize = 15
+					caption.TextXAlignment = Enum.TextXAlignment.Left
+					caption.TextYAlignment = Enum.TextYAlignment.Center
+				end
+				if not isGallery and total > 0 then
+					local track = Instance.new("Frame")
+					track.Name = "EncyclopediaFieldTrack"
+					track.Size = UDim2.new(1, -24, 0, 10)
+					track.Position = UDim2.fromOffset(12, 82)
+					track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
+					track.BorderSizePixel = 0
+					track.ZIndex = button.ZIndex + 3
+					track.Active = false
+					track.Parent = button
+					corner(track, 5)
+					local fill = Instance.new("Frame")
+					fill.Name = "EncyclopediaFieldFill"
+					fill.Size = UDim2.fromScale(got / total, 1)
+					fill.BackgroundColor3 = H.TONE.good
+					fill.BorderSizePixel = 0
+					fill.ZIndex = track.ZIndex + 1
+					fill.Active = false
+					fill.Parent = track
+					corner(fill, 5)
 				end
 			end
 			return frame
@@ -18711,7 +18775,7 @@ function RENDERERS.encyclopedia()
 	if #found == 0 then
 		add(function()
 			local hint = if #all == 0 then "탐험과 학자 보고로 발견하면 이곳에 기록돼."
-				else "검색어 또는 분야에 해당하는 책이 없어. 전체 목차를 열어 줘."
+				elseif fieldId ~= "all" and fieldId ~= "ArtGallery" and (fieldCounts[fieldId] or 0) == 0 then "아직 이 분야를 발견하지 않았어. 지식 카드 목록에서 탐구 경로를 확인해." else "검색어 또는 분야에 해당하는 책이 없어. 전체 목차를 열어 줘."
 			return mkRow(content, "읽을 지식이 없어", hint, {}, 80)
 		end)
 		return
