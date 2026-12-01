@@ -9,11 +9,11 @@ const readText=(file)=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 // [시설 탭 최초 배치 회귀] 모바일 첫 렌더와 화면 크기 갱신이 같은 배치 규칙을 사용한다.
 test('시설 탭 아이콘과 글자는 첫 생성부터 모바일 규격으로 배치된다',()=>{
   const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
-  assert.match(game,/icon\.Position = if not compactTabs then UDim2\.new\(0, 6, 0\.5, -16\) else UDim2\.new\(0\.5, -16, 0, 4\)/);
-  assert.match(game,/icon\.Position = if not iconAbove then UDim2\.new\(0, 6, 0\.5, -16\) else UDim2\.new\(0\.5, -16, 0, 4\)/);
+  assert.match(game,/icon\.Position = if not compactTabs then UDim2\.new\(0, 6, 0\.5, -12\) else UDim2\.new\(0\.5, -12, 0, 3\)/);
+  assert.match(game,/icon\.Position = if not iconAbove then UDim2\.new\(0, 6, 0\.5, -12\) else UDim2\.new\(0\.5, -12, 0, 3\)/);
   assert.match(game,/caption\.TextXAlignment = if compactTabs then Enum\.TextXAlignment\.Center else Enum\.TextXAlignment\.Left/);
-  assert.match(game,/textLimit\.MaxTextSize = 18/);
-  assert.match(game,/limit\.MinTextSize = 15; limit\.MaxTextSize = 18/);
+  assert.match(game,/textLimit\.MaxTextSize = 15/);
+  assert.match(game,/limit\.MinTextSize = 12; limit\.MaxTextSize = 15/);
 });
 
 // DataStore 이름이 개명·유니버스 변경 중에 조용히 바뀌어 플레이어 저장이 초기화되는 사고를 막는다.
@@ -434,11 +434,15 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -68, 1, -315)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -62, 1, -202)'));
   assert.ok(field.includes('status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, if visualMobile then 44 else 52)'));
-  assert.ok(field.includes('heroPanel.Position.Y.Offset + heroPanel.Size.Y.Offset + 6'));
+  assert.ok(field.includes('heroPanel.Position.Y.Offset + math.ceil(heroPanel.Size.Y.Offset * (if visualMobile then 0.78 else 0.84)) + 5'));
   assert.ok(field.includes('lastTouchEnded = os.clock()'));
   assert.ok(field.includes('touchActive = true'));
   assert.ok(field.includes('if touchActive or os.clock() - lastTouchEnded < 0.45 then return end'));
   assert.doesNotMatch(field,/b\.Activated:Connect\(go\)/,'같은 터치가 교체를 두 번 실행하면 안 됨');
+  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then 68 elseif visualMobile then 74 else 82'));
+  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then 56 elseif visualMobile then 62 else 70'));
+  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then 48 elseif visualMobile then 52 else 60'));
+  assert.ok(field.includes('math.clamp(viewport.Y - 244, 56, 96)'));
   const rect=(cx,cy,d,extra=0)=>({left:cx-d/2-extra,top:cy-d/2-extra,
     right:cx+d/2+extra,bottom:cy+d/2+extra});
   const box=(x,y,w,h)=>({left:x,top:y,right:x+w,bottom:y+h});
@@ -449,25 +453,26 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   ]){
     const portrait=width<520 || width<=height,short=height<330;
     const attack=rect(width-(portrait?76:short&&width<650?76:95),
-      height-(portrait?85:short?70:88),portrait||short?104:116,10);
+      height-(portrait?85:short?70:88),portrait?68:74,10);
     const dodge=rect(width-(portrait?62:235),
-      height-(portrait?202:short?67:106),portrait?86:short?88:96);
+      height-(portrait?202:short?67:106),portrait?56:62);
     const weapon=rect(width-(portrait?68:175),
-      height-(portrait?315:short?181:225),portrait?76:short?72:80);
+      height-(portrait?315:short?181:225),portrait?48:52);
     const mapSize=width<520?92:short?82:106;
     const map=box(226,74,mapSize,mapSize);
     const landscape=width>height;
-    const padSize=landscape?Math.min(150,Math.max(44,height-272)):150;
-    const pad=box(landscape&&height<316?226:28,height-(padSize<150?12:28)-padSize,padSize,padSize);
-    const allies=[box(12,162,202,44),box(12,210,202,44)];
+    const padSize=landscape?Math.min(96,Math.max(56,height-244)):100;
+    const pad=box(landscape&&height<316?226:28,height-18-padSize,padSize,padSize);
+    const allyY=74+Math.ceil(82*.78)+5;
+    const allies=[box(12,allyY,202*.78,44*.78),box(12,allyY+39,202*.78,44*.78)];
     assert.equal(overlaps(pad,allies[1]),false,width+'×'+height+' 동료/이동패드 HUD 겹침');
     const rest=[
       ['이동패드',pad],
-      ['미니맵',map],['주인공',box(12,74,202,82)],
-      ['카메라',box(width-120,12,108,44)],
+      ['미니맵',map],['주인공',box(12,74,202*.78,82*.78)],
+      ['카메라',box(width-100,12,88,44)],
       ['동료1',allies[0]],['동료2',allies[1]],
     ];
-    const ultimate=portrait?box(12,height-226,88,42):box(width-100,62,88,42);
+    const ultimate=portrait?box(12,height-226,76,44):box(width-88,62,76,44);
     const buttons=[['공격',attack],['회피',dodge],['교체',weapon],['필살기',ultimate]];
     for(const [name,a] of buttons){
       for(const [other,b] of [...rest,...buttons.filter(([n])=>n!==name)]){
@@ -3770,9 +3775,9 @@ test('무료 AI 디자인 리뷰가 교역품 실촬영을 우선 전송한다',
 // [시설 아이콘 회귀] 최초 생성과 반응형 갱신은 같은 모바일·데스크톱 좌표를 사용한다.
 test('항구 시설 아이콘은 최초 생성과 반응형 배치에서 같은 탭 내부 여백을 유지한다',()=>{
   const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
-  const expected='UDim2.new(0, 6, 0.5, -16) else UDim2.new(0.5, -16, 0, 4)';
+  const expected='UDim2.new(0, 6, 0.5, -12) else UDim2.new(0.5, -12, 0, 3)';
   assert.equal(source.split(expected).length-1,2);
-  assert.match(source,/icon\.Size = UDim2\.fromOffset\(32, 32\)/);
+  assert.match(source,/icon\.Size = UDim2\.fromOffset\(24, 24\)/);
 });
 
 // [조선소 실증 회귀] 정비와 선박 비교는 별도 페이지이며 실제 탭 클릭 후 비교를 검증한다.
@@ -5201,15 +5206,16 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   assert.match(source,/mastheadSize\.MinTextSize = 15/);
   assert.match(layout,/local compactLandscape = width >= 600 and width > height and height < 440/);
   assert.match(layout,/local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height/);
-  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if compactLedger then 132 else 128, 176\)/);
+  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if compactLedger then 108 else 100, 148\)/);
   for (const [width,height,count] of [[320,600,6],[390,700,3],[740,390,6],[832,384,6],[1024,768,6]]) {
     const compactLandscape=width>=600&&width>height&&height<440;
-    const rail=compactLandscape||(width>=700&&width>height), gap=6;
-    const railW=rail?(compactLandscape?112:Math.max(132,Math.min(176,Math.floor(width*.19)))):0;
-    const tab=rail?railW-5:Math.max(128,Math.min(176,Math.floor((width-12-(count-1)*gap)/count)));
+    const rail=compactLandscape||(width>=700&&width>height), gap=4;
+    const railW=rail?(compactLandscape?92:Math.max(108,Math.min(148,Math.floor(width*.16)))):0;
+    const tab=rail?railW-5:Math.max(100,Math.min(148,Math.floor((width-12-(count-1)*gap)/count)));
     assert.ok(tab>=44);
-    const total=count*(rail?(compactLandscape?66:52):tab)+(count-1)*gap;
-    const viewport=rail?height-(width>=660?58:98)-10:width-12;
+    assert.ok((rail&&compactLandscape?60:44)>=44);
+    const total=count*(rail?(compactLandscape?60:44):tab)+(count-1)*gap;
+    const viewport=rail?height-(width>=660?48:88)-10:width-12;
     assert.ok(Math.max(0,total-viewport)+viewport>=total);
     assert.ok(width-(rail?railW+18:12)>=200);
   }
