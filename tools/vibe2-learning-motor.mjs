@@ -1690,7 +1690,7 @@ export function chooseRegressionSafeVibeWinner(candidates=[],{sourceRevision='',
   }
   const eligible=rows.filter(c=>capabilityProof(c,sourceRevision)&&c.saveAndBalancePreserved===true&&
     c.sameTaskBudget===true&&c.benchmarkKey===benchmarkKey&&c.deviceClass===deviceClass&&
-    c.modelFingerprint===modelFingerprint&&capabilityClean(c.id)&&
+    c.modelFingerprint===modelFingerprint&&typeof c.id==='string'&&c.id===capabilityClean(c.id)&&c.id.length>0&&
     Number.isInteger(c.regressionCount)&&c.regressionCount>=0&&
     Number.isFinite(c.runtimeMs)&&c.runtimeMs>0&&
     Number.isFinite(c.peakMemoryMb)&&c.peakMemoryMb>0&&
@@ -1708,19 +1708,23 @@ export function chooseRegressionSafeVibeWinner(candidates=[],{sourceRevision='',
   const betterThan=(a,b)=>a.regressionCount-b.regressionCount||
     a.runtimeMs-b.runtimeMs||a.peakMemoryMb-b.peakMemoryMb||
     a.modelCalls-b.modelCalls||a.id.localeCompare(b.id);
-  let best=null;
+  let best=null,safeImprovementCount=0;
   if(baseline)for(const c of eligible){
     if(c.id===baselineId||c.regressionCount>baseline.regressionCount||
       c.runtimeMs>baseline.runtimeMs||c.peakMemoryMb>baseline.peakMemoryMb||
       c.modelCalls>baseline.modelCalls)continue;
     if(!(c.regressionCount<baseline.regressionCount||c.runtimeMs<baseline.runtimeMs||
       c.peakMemoryMb<baseline.peakMemoryMb||c.modelCalls<baseline.modelCalls))continue;
+    safeImprovementCount++;
     if(!best||betterThan(c,best)<0)best=c;
   }
+  const comparisonEvidenceComplete=issues.length===0;
   if(!best)issues.push('NO_REGRESSION_SAFE_MEASURED_IMPROVEMENT');
   const winner=issues.length?null:best;
   return capabilityResult('C06',issues.length===0,issues,{
     winnerId:winner?.id||null,baselineId:baseline?.id||null,eligibleCandidates:eligible.length,
+    comparisonEvidenceComplete,safeImprovementCount:comparisonEvidenceComplete?safeImprovementCount:null,
+    selectionDecision:winner?'PREFER_VERIFIED_CANDIDATE':comparisonEvidenceComplete?'RETAIN_BASELINE':'COLLECT_MATCHED_EVIDENCE',
     modelFingerprint:capabilityClean(modelFingerprint)||null,
     runtimeSpeedup:winner&&baseline?baseline.runtimeMs/winner.runtimeMs:null,
     memorySavedMb:winner&&baseline?baseline.peakMemoryMb-winner.peakMemoryMb:null,
@@ -1836,15 +1840,9 @@ export function assessVibeCodingCapabilities({recipes=[],attempts=[],failures=[]
   const c04=capabilityResult('C04',verifiedFailures.length>0,verifiedFailures.length?[]:['RED_GREEN_CAUSAL_FAILURE_REQUIRED'],
     {preventions:Object.freeze(verifiedFailures.map(f=>({failureSignature:f.failureSignature,preventiveTest:f.preventiveTest})))});
   const c05=verifyVibeCausalGameplayContract(causalContract,causalTrace);
-  const verifiedCandidates=capabilityRows(candidates).filter(c=>capabilityProof(c,sourceRevision)&&
-    c.saveAndBalancePreserved===true&&c.sameTaskBudget===true&&
-    Number.isFinite(c.regressionCount)&&c.regressionCount>=0&&Number.isFinite(c.runtimeMs)&&c.runtimeMs>=0);
-  verifiedCandidates.sort((a,b)=>a.regressionCount-b.regressionCount||a.runtimeMs-b.runtimeMs||capabilityClean(a.id).localeCompare(capabilityClean(b.id)));
-  const c06=optimizationBenchmark?
-    chooseRegressionSafeVibeWinner(candidates,{...optimizationBenchmark,sourceRevision}):
-    capabilityResult('C06',verifiedCandidates.length>=2,verifiedCandidates.length>=2?[]:['PAIRED_VERIFIED_CANDIDATES_REQUIRED'],{
-      winnerId:verifiedCandidates.length>=2?verifiedCandidates[0].id:null,comparisonOnly:true
-    });
+  // [최적 후보 선택] 고정 비교 조건이 없는 과거 방식으로는 승자를 확정하지 않는다.
+  // 모든 호출을 동일 기존 비교 함수에 연결해 저장·밸런스·회귀·비용 보호를 유지한다.
+  const c06=chooseRegressionSafeVibeWinner(candidates,{...(optimizationBenchmark||{}),sourceRevision});
   // [교차 응용] 다른 게임의 독립 실행 증거만 인정한다. 원본 코드 복사나 과거 PASS 전이는 허용하지 않는다.
   const goodTransfers=[],transferIds=new Set(),targetEvidenceIds=new Set();
   for(const t of capabilityRows(transfers)){
