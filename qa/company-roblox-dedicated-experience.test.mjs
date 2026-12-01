@@ -3324,7 +3324,9 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
   assert.ok(code.includes('entry.get("license") != "cc0"'));
   assert.ok(code.includes('collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
   assert.ok(workflow.includes('MARE_RESIDENT_DATASET_PROOF_INVALID'));
-  assert.ok(residentCollector.includes('targets = [landmark] + targets[:2]'));
+  // 기존 수급 대상은 튜플이므로 랜드마크 한 건과 주민 두 건을 같은 자료형으로 결합한다.
+  assert.ok(residentCollector.includes('targets = (landmark,) + targets[:2]'));
+  execFileSync('python3',['-c','targets=(("a",),("b",),("c",)); landmark=("town",); selected=(landmark,)+targets[:2]; assert selected==(landmark,targets[0],targets[1])'],{encoding:'utf8'});
   assert.ok(residentCollector.includes('"Town/" + name in observed'));
   assert.ok(residentCollector.includes('proof["regionalAdaptationRequired"] = True'));
   assert.ok(workflow.includes('HISTORICAL_LANDMARK_REFERENCE_ONLY'));
