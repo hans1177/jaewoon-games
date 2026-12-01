@@ -687,18 +687,22 @@ export function compileSourceBoundComplexRequest({order={},sourceRoot,responsibl
    failures:order.selectedTask?.vibe59ComplexCounterexamples??order.vibe59ComplexCounterexamples??[],
    generate:({attempt,counterexamples})=>{
     if(attempt===0)return synthesized??=createComplexGameCandidate({plan,sourceRoot,target});
-    // 최근 재현 실패의 책임 함수부터 선택하고, 이미 시도한 대안은 유지한다.
-    // 두 번째 오류 때문에 첫 번째 수정안을 되돌리는 대신 같은 원본 계획의 누적 대안을 검증한다.
-    let alternative=null;
+    // [부분 실패 재계획] 최근 반례부터 모든 승인된 책임 함수의 대안을 모은다.
+    // 하나의 원자 후보로 다시 생성하여 실패 함수 수만큼 재시도 예산을 소비하지 않는다.
+    // 기존 성공 단계·요구·의존관계는 변경하지 않으며 대상 밖 함수에는 적용하지 않는다.
+    const nextAlternatives=new Set(triedAlternatives);
     if(target==='web')for(const failure of [...counterexamples].reverse()){
      const affected=new Set(failure.responsibleSymbols||[]);
-     alternative=plan.nodes.find(node=>node.operation==='guard-return'&&
-      node.condition?.kind==='or'&&affected.has(node.owner.id)&&!triedAlternatives.has(node.id));
-     if(alternative)break;
+     for(const node of plan.nodes){
+      if(node.operation==='guard-return'&&node.condition?.kind==='or'&&affected.has(node.owner.id))
+       nextAlternatives.add(node.id);
+     }
     }
-    if(!alternative)return synthesized;
-    triedAlternatives.add(alternative.id);
-    return createComplexGameCandidate({plan,sourceRoot,target,splitGuardIds:[...triedAlternatives]});
+    if(nextAlternatives.size===triedAlternatives.size)return synthesized;
+    const candidate=createComplexGameCandidate({plan,sourceRoot,target,splitGuardIds:[...nextAlternatives]});
+    // 재생성 성공 이후에만 시도한 대안을 기록한다. 기존 전체 계획은 그대로 검증한다.
+    for(const id of nextAlternatives)triedAlternatives.add(id);
+    return candidate;
    },
    evaluate:candidate=>({pass:candidate.vibe59TestPlan.pass,actualGamePlaytest:false}),
    // [후보 비교] 기존 원자적 검증을 모두 통과한 안들 중 수정 영향이 작은 결과를 선택한다.
@@ -711,7 +715,9 @@ export function compileSourceBoundComplexRequest({order={},sourceRoot,responsibl
   }
   const candidate={...repair.candidate,complexRepair:{attempts:repair.attempts,
    selection:repair.selection,causalReplayVerified:repair.causalReplayVerified===true,
-   attemptedGuardAlternatives:[...triedAlternatives],actualGamePlaytest:false}};
+   attemptedGuardAlternatives:[...triedAlternatives],
+   selectedGuardAlternatives:repair.candidate.complexPlan.atoms.filter(atom=>atom.guardStrategy==='split-or').map(atom=>atom.id),
+   actualGamePlaytest:false}};
   return {status:'CANDIDATE',plan,candidate};
  }catch(error){return {status:'BLOCKED',unresolved:[{code:String(error.message)}],sourceWrite:false,modelUsed:false,runtimeVerified:false}}
 }
