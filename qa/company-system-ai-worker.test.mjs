@@ -1041,3 +1041,16 @@ test('System AI never records unevidenced model-claimed hypothesis falsification
     assert.equal(fs.readFileSync('tools/demo.mjs','utf8'),'export const value=2;\n');
   }finally{process.chdir(prev);fs.rmSync(cwd,{recursive:true,force:true});}
 });
+
+
+test('automatic QA additions preserve existing tests byte-for-byte and reject skipped cases',async()=>{
+  const {reviewSystemAiQaContract}=await import('../tools/company-system-ai-qa-contract-review.mjs');
+  const file='qa/demo-auto-regression.test.mjs',before="test('old',()=>assert.equal(1,1));\n";
+  const task={responsibleFiles:[file],evidence:['qa-auto-source-sync:v1']};
+  const policy={policySource:'main',authority:'MACHINE_EXECUTION_CONTRACT',version:1},securityPolicy={sourceOfTruth:'main',kind:'company-security-immune-system'};
+  const review=after=>reviewSystemAiQaContract({task,beforeByPath:{[file]:before},afterByPath:{[file]:after},policy,securityPolicy});
+  assert.equal(review(before+"test('new',()=>assert.equal(actual(),4));\n").allowed,true);
+  assert.equal(review(before.replace('1,1','1,2')+"test('new',()=>assert.equal(actual(),4));").allowed,false);
+  assert.equal(review(before+"test.skip('new',()=>assert.equal(actual(),4));").allowed,false);
+  assert.equal(review(before+"test('new',()=>assert.ok(true));").allowed,false);
+});
