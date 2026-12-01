@@ -1224,6 +1224,8 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
     let rewritten=compiled.source;
     if(autoFunctionRewrite){
       if(req.robloxServerAction)throw Error('VIBE59_FUNCTION_REWRITE_SERVER_AUTHORITY');
+      const originalRawBody=originalFunction.original.slice(originalFunction.header.length,
+        target==='roblox'?-3:-1).trim();
       // [원본 함수 계약] 이벤트 핸들러가 반환하던 값의 형식은 보존한다.
       // 불리언이 아닌 기존 반환 계약은 재작성하지 않고 거부한다.
       if(req.machine){
@@ -1232,6 +1234,10 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
         const returns=[...originalBody.matchAll(/\breturn\b\s*([^;\n}\r]*)/g)];
         if(!returns.length||returns.some(row=>!['true','false'].includes(row[1].trim())))
           throw Error('VIBE59_FUNCTION_REWRITE_RETURN_CONTRACT');
+        // 기존 이벤트 분기·호출·상태 변경을 통째로 지우지 않는다.
+        // 아무 이벤트도 처리하지 않는 명시적 기본 구현만 전체 재작성 가능하다.
+        if(!/^return\s+false\s*;?$/.test(originalRawBody))
+          throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
         // 생성기의 헤더 표기(공백/local)가 달라도 원본 선언을 정확히 보존한다.
         const generatedHeader=target==='roblox'
           ?/^(?:local\s+)?function\s+[A-Za-z_]\w*\s*\(\s*eventName\s*\)/
@@ -1244,6 +1250,13 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
         if(/\breturn\b/.test(executableText(originalFunction.original,
           target==='roblox'?'luau':'javascript').slice(originalFunction.header.length)))
           throw Error('VIBE59_FUNCTION_REWRITE_RETURN_CONTRACT');
+        // 기존 단순 상태 대입과 양쪽 분기의 대입 대상이 정확히 같을 때만 교체한다.
+        // 복합 함수는 기존 책임 코드의 별도 정확한 편집 범위가 필요하다.
+        const assignment=/^([A-Za-z_][\w]*)\s*=\s*(?:true|false|-?\d+(?:\.\d+)?)\s*;?$/.exec(originalRawBody);
+        const branches=[req.rule.then,req.rule.otherwise];
+        if(!assignment||!branches.every(items=>Array.isArray(items)&&items.length===1
+          &&items[0].output===assignment[1]&&['assign','clamp'].includes(items[0].action)))
+          throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
         const body=compiled.source.split('\n').map(line=>'  '+line).join('\n');
         rewritten=originalFunction.header+'\n'+body+'\n'+(target==='roblox'?'end':'}');
       }
