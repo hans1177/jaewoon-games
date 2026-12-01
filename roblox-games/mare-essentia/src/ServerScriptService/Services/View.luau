@@ -577,9 +577,10 @@ return function(D, S)
 			view.shipyard.fullMissing = math.max(0, fullMissing)
 			view.shipyard.maxHull = maxHull
 			view.shipyard.field = not port.shipyard
-			view.shipyard.repairTotal = math.floor(math.max(0, missing) * view.shipyard.repairCost
-				* (if port.shipyard then 1 else 2)
-				* (1 + (if def0.trait then def0.trait.repair or 0 else 0)) + 0.5)
+			-- [길잡이 정비 견적] 서버 Repair와 동일한 실제 수리 1점 비용을 전달한다.
+			view.shipyard.repairUnitCost = view.shipyard.repairCost * (if port.shipyard then 1 else 2)
+				* (1 + (if def0.trait then def0.trait.repair or 0 else 0))
+			view.shipyard.repairTotal = math.floor(math.max(0, missing) * view.shipyard.repairUnitCost + 0.5)
 		end
 		local culture = D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
 		for _, shipId in D.Ships.Order do
