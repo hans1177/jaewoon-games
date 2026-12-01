@@ -47,12 +47,14 @@ jobs:
           node --check tools/vibe2-v59-autonomy.mjs
           node --check tools/vibe59-crafting-transaction.mjs
           node --check qa/vibe59-crafting-runtime.mjs
+      - name: Verify offline creative intent and candidate selection
+        run: node --test qa/vibe59-creative-engine.test.mjs
       - name: Install official pinned Luau compiler
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/vibe59-luau"
-          curl -fsSL --retry 3 --retry-delay 2 \
+          curl -fsSL --retry 3 --retry-delay 2 --retry-all-errors --connect-timeout 15 --max-time 90 \
             'https://github.com/luau-lang/luau/releases/download/0.744/luau-ubuntu.zip' \
             -o "$RUNNER_TEMP/vibe59-luau/compiler.zip"
           cd "$RUNNER_TEMP/vibe59-luau"
@@ -73,7 +75,7 @@ jobs:
           chmod +x "$runtime"
           echo "VIBE59_LUAU_RUNTIME=$runtime" >> "$GITHUB_ENV"
       - name: Validate existing Roblox static flow regression tests
-        run: node --test qa/vibe59-roblox-coding.test.mjs qa/vibe59-creative-engine.test.mjs
+        run: node --test qa/vibe59-roblox-coding.test.mjs
       - name: Verify crafting candidate and authorization rules with Node tests
         run: node --test qa/vibe59-crafting-transaction.test.mjs
       - name: Compile 117 generated Luau scripts and type-check 109 strict recipes

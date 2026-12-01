@@ -80,22 +80,22 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
    return {status:'BLOCKED',reason:'OUT_OF_SCOPE_REPAIR_EDIT',attempts,sourceWrite:false,runtimeVerified:false};
   // [생성 후 검증] 문자열 앵커 전체가 아닌 실제 달라진 바이트 범위가 승인 함수 안에 있어야 한다.
   // 읽기 전용 의존 함수, 오래된 앵커, 중복 앵커, 과도한 수정은 평가 전에 차단한다.
-  if(sourceIndex!==null){
-   let changed=0;
-   for(const [file,find,replace] of edits){
-    const original=originals.get(file);
-    if(original===undefined||!original.includes(find)||original.indexOf(find)!==original.lastIndexOf(find))
-     return {status:'BLOCKED',reason:'STALE_OR_AMBIGUOUS_REPAIR_ANCHOR',attempts,sourceWrite:false,runtimeVerified:false};
-    const at=original.indexOf(find);
+  let changed=0;
+  for(const [file,find,replace] of edits){
     let prefix=0,suffix=0;
     while(prefix<find.length&&prefix<replace.length&&find[prefix]===replace[prefix])prefix++;
     while(suffix<find.length-prefix&&suffix<replace.length-prefix&&
      find[find.length-1-suffix]===replace[replace.length-1-suffix])suffix++;
+    changed+=find.length-prefix-suffix+replace.length-prefix-suffix;
+    if(sourceIndex!==null){
+    const original=originals.get(file);
+    if(original===undefined||!original.includes(find)||original.indexOf(find)!==original.lastIndexOf(find))
+     return {status:'BLOCKED',reason:'STALE_OR_AMBIGUOUS_REPAIR_ANCHOR',attempts,sourceWrite:false,runtimeVerified:false};
+    const at=original.indexOf(find);
     const start=at+prefix,end=at+find.length-suffix;
     if(![...writableSymbols.values()].some(symbol=>symbol.path===file&&
       symbol.start<=start&&end<=symbol.end))
      return {status:'BLOCKED',reason:'UNOWNED_REPAIR_SYMBOL_DELTA',attempts,sourceWrite:false,runtimeVerified:false};
-    changed+=find.length-prefix-suffix+replace.length-prefix-suffix;
     if(changed>semanticDiffBudget)
      return {status:'BLOCKED',reason:'REPAIR_SEMANTIC_DIFF_BUDGET_EXCEEDED',attempts,sourceWrite:false,runtimeVerified:false};
    }
@@ -129,7 +129,7 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
   if(passed){
    validated++;
    // [후보 비교] 서로 독립적으로 통과한 후보 중 수정 파일 수, 변경 면적이 작은 안을 선택한다.
-   const size=edits.reduce((sum,row)=>sum+row[1].length+row[2].length,0);
+   const size=changed; // 원래 앵커 길이가 아니라 실제 변경 범위로 비교한다.
    const fileCount=new Set(edits.map(row=>row[0])).size;
    if(best===null||fileCount<best.fileCount||fileCount===best.fileCount&&
       (size<best.size||size===best.size&&fingerprint<best.fingerprint))

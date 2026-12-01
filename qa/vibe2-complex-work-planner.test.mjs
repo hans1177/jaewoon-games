@@ -1915,3 +1915,20 @@ test('one-shot pointer event parameter named v retains offset coordinates',t=>{
  assert.equal(app.view().open,true);
  assert.equal(app.outside(),0);
 });
+
+test('counterexample candidate selection measures actual edits rather than anchor context length',()=>{
+ const context='function hit(target){ /* retained existing context */ return target.hp + 1; }';
+ const candidates=[
+  {edits:[{path:'game.js',find:'target.hp + 1',replace:'Math.max(0,target.hp + 2)'}]},
+  {edits:[{path:'game.js',find:context,replace:context.replace('+ 1','+ 2')}]}
+ ];
+ const result=runCodegenCounterexampleRepair({sourceDigest:sourceDigest(context),
+  allowedPaths:['game.js'],compareValidated:true,maxAttempts:2,approvedBudget:2,
+  generate:({attempt})=>candidates[attempt],evaluate:()=>({pass:true})});
+ assert.equal(result.status,'CANDIDATE_VALIDATED');
+ assert.equal(result.selection.validated,2);
+ assert.equal(result.selection.footprint,2);
+ assert.deepEqual(result.candidate,candidates[1]);
+ assert.equal(result.runtimeVerified,false);
+ assert.equal(result.sourceWrite,false);
+});
