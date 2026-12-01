@@ -13871,14 +13871,74 @@ do
 			end
 		end
 		pick = pick or active[1]
+		-- [지식 순환 길잡이] 서버 판정과 실제 의뢰 대상만 사용한다.
+		local knowledgeStep
+		local guide = view.knowledge and view.knowledge.reportGuide
+		local targetCard = pick and pick.cardId
+		local isReportQuest = pick and (pick.kind == "understand" or pick.kind == "understand_card")
+		local isDiscoveryQuest = pick and (pick.kind == "discover" or pick.kind == "discover_card") and not pick.exploreSite
+		if not pick or isReportQuest or isDiscoveryQuest then
+			local study, remoteStudy, site, blockedSite, rareCount
+			for _, card in (view.codex and view.codex.cards) or {} do
+				if not card.found and (not targetCard or card.id == targetCard) then
+					if card.studyReady then study = card; break
+					elseif card.studyPortId and not card.studyLocked and card.studyPortId ~= here and not remoteStudy then remoteStudy = card end
+				end
+			end
+			for _, candidate in view.sites or {} do
+				local matches = not targetCard or table.find(candidate.observableCards or {}, targetCard)
+				if matches and candidate.unlocked and (candidate.left or 0) > 0 and #(candidate.observableCards or {}) > 0 then
+					if not site or (candidate.fieldCheckpoint and not site.fieldCheckpoint) or (not site.fieldCheckpoint and #candidate.observableCards > #site.observableCards) then site = candidate end
+				elseif not targetCard and not blockedSite and (candidate.left or 0) > 0 and not candidate.unlocked then blockedSite = candidate end
+			end
+			local destination
+			if guide then
+				for _, candidate in guide.destinations or {} do
+					if not targetCard or (candidate.targets and candidate.targets[targetCard]) then
+						destination = destination or candidate
+						local reachable = false
+						for _, route in view.routes or {} do if route.id == candidate.portId and not route.locked then reachable = true; break end end
+						if reachable then destination = candidate; break end
+					end
+				end
+			end
+			if not isDiscoveryQuest and guide and guide.localCount > 0 and (not targetCard or (guide.localTargets and guide.localTargets[targetCard])) then
+				knowledgeStep = { text = "학자에게 발견 보고하기", progress = tostring(guide.localCount) .. "건 보고 가능", tab = "scholar" }
+			elseif study then
+				knowledgeStep = { text = "해금된 문헌 연구 시작", why = study.source, tab = "scholar", cardId = study.id }
+			elseif not isDiscoveryQuest and destination then
+				knowledgeStep = { text = destination.port .. " 학자에게 보고하러 가기", why = destination.scholar, tab = "route", portId = destination.portId, progress = tostring(destination.count) .. "건 보고 가능" }
+			elseif site then
+				local observable = {}
+				for _, id in site.observableCards do observable[id] = true end
+				rareCount = 0
+				for _, card in (view.codex and view.codex.cards) or {} do
+					if observable[card.id] and (card.rarity == "Rare" or card.rarity == "Epic" or card.rarity == "Legendary") then rareCount += 1 end
+				end
+				knowledgeStep = { text = site.name .. (if site.fieldCheckpoint then " 탐험 이어하기" else " 탐험하기"), why = "새 지식 발견 후 학자에게 보고", tab = "explore", siteId = site.id, progress = tostring(#site.observableCards) .. "개 조사 가능" .. (if rareCount > 0 then " · 희귀 이상 " .. rareCount .. "개" else "") }
+			elseif remoteStudy and PortData.Ports[remoteStudy.studyPortId] then
+				knowledgeStep = { text = PortData.Ports[remoteStudy.studyPortId].name .. " 문헌 연구", why = remoteStudy.source, tab = "route", portId = remoteStudy.studyPortId }
+			elseif isReportQuest and targetCard then
+				knowledgeStep = { text = "대상 지식의 보고 조건 확인", tab = "scholar", why = pick.summary }
+			elseif not targetCard and guide and guide.blockedCount > 0 then
+				knowledgeStep = { text = "선행 지식 조건 해결하기", tab = "scholar", block = guide.blocked[1] and guide.blocked[1].reason or "학문 해금 조건 확인" }
+			elseif blockedSite then
+				knowledgeStep = { text = blockedSite.name .. " 탐험 조건 확인", tab = "explore", siteId = blockedSite.id, block = blockedSite.locked }
+			end
+		end
+		local step
 		if pick then
 			local why = pick.problem or pick.summary
 			local done = (pick.progress or 0) >= (pick.amount or math.huge)
 			local progress = string.format("진행 %d/%d", math.min(pick.progress or 0, pick.amount or 0), pick.amount or 0)
 			-- 납품 진행도는 이미 넘긴 수량이며 전체 화물 또는 현재 보유량과 다르다.
 			if done then return { text = "의뢰 보상 받기 · " .. tostring(pick.name or ""), why = why, tab = "quest", quest = pick, progress = progress } end
-			local step = { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = why, tab = pick.starterTab or KIND_TAB[pick.kind] or "quest", quest = pick, progress = progress, page = pick.starterPage }
-			if pick.kind == "deliver" then
+			step = { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = why, tab = pick.starterTab or KIND_TAB[pick.kind] or "quest", quest = pick, progress = progress, page = pick.starterPage }
+			if knowledgeStep then
+				step = knowledgeStep
+				step.quest = pick
+				step.progress = progress .. (if step.progress then " · " .. step.progress else "")
+			elseif pick.kind == "deliver" then
 				local good, port = pick.goodName or "물건", pick.portName or "목적지"
 				local needed = math.max(0, (pick.amount or 0) - (pick.progress or 0))
 				local product
@@ -13938,6 +13998,10 @@ do
 					if war.id == pick.warId then step.warId = war.id; step.block = war.blocked; break end
 				end
 			end
+		else
+			step = knowledgeStep
+		end
+		if step then
 			if step.tab == "route" and step.portId then
 				local route
 				for _, candidate in view.routes or {} do if candidate.id == step.portId then route = candidate; break end end
@@ -13990,6 +14054,7 @@ do
 				end
 			end
 			-- 주 의뢰는 유지하고 실제 완료·제출 조건을 충족한 대체 의뢰만 추천한다.
+			if pick then
 			if step.block then
 				for _, q in active do
 					if q.id ~= pick.id and (q.progress or 0) >= (q.amount or math.huge) then
@@ -14018,14 +14083,9 @@ do
 					end
 				end
 			end
+			end
 			return step
 		end
-		local guide = view.knowledge and view.knowledge.reportGuide
-		if guide and guide.localCount > 0 then return { text = "학자에게 발견 보고하기", progress = tostring(guide.localCount) .. "건 보고 가능", tab = "scholar" } end
-		for _, card in (view.codex and view.codex.cards) or {} do
-			if card.studyReady and not card.found then return { text = "해금된 문헌 연구 확인", why = card.source, tab = "scholar" } end
-		end
-		if guide and #guide.destinations > 0 then return { text = "보고 가능한 학자 위치 확인", why = guide.destinations[1].port .. " · " .. guide.destinations[1].scholar, tab = "scholar" } end
 		local counsel = view.counsel and view.counsel[1]
 		if counsel and counsel.tab then return { text = tostring(counsel.text), tab = counsel.tab } end
 		return { text = "주점 게시판에서 새 의뢰 받기", why = "의뢰가 다음 이야기와 돈벌이를 이어 줘", tab = "board" }
@@ -14207,7 +14267,7 @@ do
 		chip.WhyText.TextColor3 = if step.block then Color3.fromRGB(255, 166, 135) else Color3.fromRGB(214, 196, 160)
 		chip.WhyText.Visible = detail ~= nil
 		chip.StepText.Position = UDim2.fromOffset(60, if detail then 4 else 13)
-		local key = tostring(step.tab) .. "|" .. tostring(step.text) .. "|" .. tostring(step.portId or "")
+		local key = tostring(step.tab) .. "|" .. tostring(step.text) .. "|" .. tostring(step.portId or "") .. "|" .. tostring(step.siteId or step.cardId or "")
 		if key ~= H.lastStepKey then
 			H.lastStepKey = key
 			H.markFacility(step.tab)
@@ -22892,6 +22952,15 @@ end
 function H.goAdvice(tab, step)
 	H.hideBubble()
 	menuToggle.Visible = false
+	if tab == "scholar" and step and step.cardId then
+		for _, card in (view and view.codex and view.codex.cards) or {} do
+			if card.id == step.cardId and card.studyReady and not card.found then
+				openTab("scholar")
+				H.showCardDetail(card)
+				return
+			end
+		end
+	end
 	if step then
 		if tab == "route" and step.portId then H.routeDetailId = step.portId
 		elseif tab == "map" and step.portId then H.selectedMapPort = step.portId
