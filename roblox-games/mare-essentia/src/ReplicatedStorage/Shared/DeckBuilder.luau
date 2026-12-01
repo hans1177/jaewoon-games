@@ -276,8 +276,21 @@ function DeckBuilder.build(parent, ctx)
 		art.Size = UDim2.fromScale(1, 1)
 		art.Image = "rbxassetid://" .. tostring(asset)
 		art.ScaleType = Enum.ScaleType.Stretch
-		art.ZIndex = math.max(1, target.ZIndex - 1)
+		art.ZIndex = target.ZIndex
 		art.Parent = target
+		local caption = text(target, target.Text, target.TextSize, if key == "ui_button_paper" then SEPIA else INK, true)
+		caption.Name = "ButtonCaption"
+		caption.Size = UDim2.new(1, -12, 1, -4)
+		caption.Position = UDim2.fromOffset(6, 2)
+		caption.ZIndex = art.ZIndex + 1
+		caption.TextScaled = true
+		local captionLimit = Instance.new("UITextSizeConstraint")
+		captionLimit.MaxTextSize = target.TextSize
+		captionLimit.Parent = caption
+		target.TextTransparency = 1
+		target:GetPropertyChangedSignal("Text"):Connect(function()
+			caption.Text = target.Text
+		end)
 		target.BackgroundTransparency = 1
 		local outline = target:FindFirstChildOfClass("UIStroke")
 		if outline then outline:Destroy() end
@@ -409,7 +422,7 @@ function DeckBuilder.build(parent, ctx)
 		control.Size = UDim2.fromScale(0.36, 0.70)
 		control.Rotation = if index == 1 then -4 else 4
 		local aspect = Instance.new("UIAspectRatioConstraint")
-		aspect.AspectRatio = 7 / 10 -- [카드 모드] 세로 카드
+		aspect.AspectRatio = CardTheme.cardRatio -- [카드 모드] 세로 카드
 		aspect.AspectType = Enum.AspectType.FitWithinMaxSize
 		aspect.Parent = control
 		local art = Instance.new("ImageLabel")
@@ -479,7 +492,7 @@ function DeckBuilder.build(parent, ctx)
 			aspect.AspectRatio = action[7]
 			aspect.AspectType = Enum.AspectType.FitWithinMaxSize
 			aspect.Parent = control
-			local label = text(control, action[1], if isDeparture then 23 else 16, INK, true)
+			local label = control.ButtonCaption
 			label.Name = "ActionLabel"
 			label.Font = Enum.Font.Antique
 			label.ZIndex = art.ZIndex + 1
@@ -528,11 +541,13 @@ function DeckBuilder.build(parent, ctx)
 	gl.Parent = gridScroll
 	local function layoutCardGrid()
 		local width = math.max(1, gridScroll.AbsoluteSize.X - gridScroll.ScrollBarThickness)
-		local columns = math.clamp(math.floor((width + 8) / 128), 1, 8)
-		local cell = math.floor((width - (columns - 1) * 8) / columns)
+		local height = gridScroll.AbsoluteSize.Y
+		local maxCell = math.max(68, math.floor((height - 8) * CardTheme.cardRatio))
+		local columns = math.clamp(math.floor((width + 8) / 104), 1, 8)
+		local cell = math.min(maxCell, math.floor((width - (columns - 1) * 8) / columns))
 		if cell < 1 then return end
 		gl.FillDirectionMaxCells = columns
-		gl.CellSize = UDim2.fromOffset(cell, math.floor(cell * 10 / 7))
+		gl.CellSize = UDim2.fromOffset(cell, math.floor(cell / CardTheme.cardRatio))
 	end
 	gridScroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutCardGrid)
 	layoutCardGrid()
@@ -1021,8 +1036,8 @@ function DeckBuilder.build(parent, ctx)
 		st.Parent = tile
 		tileStrokes[id] = { stroke = st, color = st.Color, width = st.Thickness }
 		local img = Instance.new("ImageLabel")
-		img.Position = UDim2.fromOffset(4, 4)
-		img.Size = UDim2.new(1, -8, 0.70, -4)
+		img.Position = UDim2.fromScale(0.035, 0.035)
+		img.Size = UDim2.fromScale(0.93, 0.93)
 		img.BackgroundColor3 = Color3.fromRGB(88, 67, 46)
 		img.ScaleType = Enum.ScaleType.Fit
 		local key = ctx.artKey(d)
@@ -1045,8 +1060,10 @@ function DeckBuilder.build(parent, ctx)
 			borderArt.Parent = tile
 		end
 		local nm = text(tile, if owned > 0 then d.name else "???", 14, Color3.fromRGB(255, 237, 188), true)
-		nm.Position = UDim2.new(0, 3, 0.73, 0)
-		nm.Size = UDim2.new(1, -6, 0.23, 0)
+		nm.Position = UDim2.new(0, 5, CardTheme.artHeight, 0)
+		nm.Size = UDim2.new(1, -10, 1 - CardTheme.artHeight, -4)
+		nm.BackgroundColor3 = PAPER
+		nm.BackgroundTransparency = 0.12
 		nm.TextColor3 = SEPIA
 		nm.ZIndex = 4
 		nm.TextScaled = true
@@ -1375,7 +1392,7 @@ function DeckBuilder.build(parent, ctx)
 			candidate.ZIndex = 42
 			highlights[i] = candidate:FindFirstChildOfClass("UIStroke")
 			local ratio = Instance.new("UIAspectRatioConstraint")
-			ratio.AspectRatio = 7 / 10
+			ratio.AspectRatio = CardTheme.cardRatio
 			ratio.AspectType = Enum.AspectType.FitWithinMaxSize
 			ratio.Parent = candidate
 			local art = Instance.new("ImageLabel")
