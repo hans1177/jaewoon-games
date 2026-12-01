@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync,execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {buildGameDevelopmentMap} from './game-development-sync.mjs';
 
@@ -115,6 +116,56 @@ export function applyQaSourceSynchronization({repoRoot=ROOT,plan,allowedTestFile
     }
     throw error;
   }
+}
+// [공용 및 신규 검사] 기존 시스템 AI 큐에 정확한 승인 소스 변경을 배정한다.
+const commonQaSource=/^(?:(?:web|roblox|unity|unreal|godot|uefn)-games\/[a-z0-9_-]+\/.+|tools\/.+|assets\/.+)\.(?:[cm]?js|tsx?|jsx|lua|luau|cs|gd|py|cpp|cc|cxx|h|hpp|html?|css|verse)$/i;
+const commonQaPath=/^qa\/[a-zA-Z0-9_-]+\.test\.mjs$/;
+const protectedQa=/(?:security|immune|save|migration|release|policy|auth|credential|permission|economy|combat|invariant|payment|secret)/i;
+export function assignCommonQaTasks({repoRoot=ROOT,systemQueue={tasks:[]},baseRef,headRef,excludedGameIds=[]}={}){
+  const base=qaRevision(repoRoot,baseRef),head=qaRevision(repoRoot,headRef);
+  const tracked=qaGit(repoRoot,['ls-files','-z','--cached']).split('\0').filter(Boolean);
+  const trackedSet=new Set(tracked),excluded=new Set(excludedGameIds);
+  const diff=qaGit(repoRoot,['diff','--name-only','-z',base,head,'--']).split('\0').filter(Boolean);
+  const sources=diff.filter(f=>commonQaSource.test(f)&&!isQaSourceFile(f)&&!protectedQa.test(f)&&trackedSet.has(f)&&qaLocalFile(repoRoot,f));
+  const central=tracked.filter(f=>commonQaPath.test(f)&&!protectedQa.test(f)&&qaLocalFile(repoRoot,f));
+  const affected=discoverAffectedQaFiles({repoRoot,sourceFiles:sources,testFiles:central,strictReferences:true});
+  const grouped=new Map(),unresolved=[];
+  for(const source of sources){
+    const gameId=source.match(/^(?:web|roblox|unity|unreal|godot|uefn)-games\/([^/]+)\//)?.[1]||null;
+    if(gameId&&excluded.has(gameId)){unresolved.push({source,reason:'OWNER_EXCLUSIVE_SCOPE'});continue;}
+    const currentBlob=qaGit(repoRoot,['hash-object','--',qaLocalFile(repoRoot,source)]).trim();
+    let blob;
+    try{blob=qaGit(repoRoot,['rev-parse',head+':'+source]).trim();}
+    catch{unresolved.push({source,reason:'SOURCE_NOT_PRESENT_AT_REVISION'});continue;}
+    if(currentBlob!==blob){unresolved.push({source,reason:'SOURCE_REVISION_CHANGED'});continue;}
+    // Cross-root assignments require an exact reference, not a basename guess.
+    const matches=affected.filter(row=>row.sourceFiles.includes(source)&&
+      [source,path.posix.relative('qa',source)].some(ref=>fs.readFileSync(path.join(repoRoot,row.testPath),'utf8').includes(ref)))
+      .sort((a,b)=>Number(Boolean(gameId&&path.posix.basename(b.testPath).startsWith(gameId+'-')))-Number(Boolean(gameId&&path.posix.basename(a.testPath).startsWith(gameId+'-')))||a.testPath.localeCompare(b.testPath));
+    const testPath=matches[0]?.testPath||'qa/'+(gameId||'vibe-engine')+'-auto-regression.test.mjs';
+    if(!commonQaPath.test(testPath)||protectedQa.test(testPath))continue;
+    if(!grouped.has(testPath))grouped.set(testPath,{testPath,gameId,rows:[]});
+    const group=grouped.get(testPath);
+    // Never combine unrelated games into a single write assignment.
+    if(group.gameId!==gameId){unresolved.push({source,reason:'SHARED_TEST_OTHER_OWNER'});continue;}
+    group.rows.push({source,blob});
+  }
+  const tasks=[...(systemQueue.tasks||[])],added=[];
+  for(const {testPath,gameId,rows} of grouped.values()){
+    rows.sort((a,b)=>a.source.localeCompare(b.source));
+    const id='sys-qa-source-sync-'+createHash('sha256').update(JSON.stringify({testPath,rows})).digest('hex').slice(0,24);
+    if(tasks.some(t=>t.id===id))continue;
+    tasks.push({id,status:'queued',priority:'normal',department:'qa',taskType:'source-regression-expansion',gameId,
+      goal:'Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.',
+      responsibleFiles:[testPath],contextFiles:rows.map(row=>row.source),
+      verificationCommands:['node --test --test-reporter=tap '+testPath],
+      acceptanceCriteria:['EXISTING_TESTS_UNCHANGED','NEW_INDEPENDENT_EXECUTABLE_REGRESSION','NO_SKIP_TODO_ONLY','CURRENT_SOURCE_REVISION_REQUIRED','PRIMARY_AI_SUPERVISION_REQUIRED'],
+      evidence:['qa-auto-source-sync:v1','qa-auto-source-base:'+base,'qa-auto-source-head:'+head,...rows.map(row=>'qa-auto-source-blob:'+row.blob+':'+row.source)],
+      sourceMutationRequired:true,supervisorReviewRequired:true,retryPolicy:'UNLIMITED_CAUSAL_REPAIR',repairRisk:2,
+      blastRadius:gameId?'game-qa:'+gameId:'shared-qa:'+testPath});
+    added.push(id);
+  }
+  return {queue:{...systemQueue,tasks},added,unresolved,base,head};
 }
 function qaSyncReport(plan){
   return {base:plan.base,head:plan.head||null,changes:plan.changes,affected:plan.affected,
@@ -259,6 +310,16 @@ function args(){
 }
 function main(){
   const options=args(),repoRoot=options.root||ROOT;
+  if(options['assign-common-qa']===true){
+    const queuePath=String(options['system-queue']||'');
+    if(!queuePath||!options['sync-base']||!options['sync-head'])throw Error('QA_COMMON_ASSIGNMENT_INPUT_REQUIRED');
+    const policy=JSON.parse(fs.readFileSync(path.join(repoRoot,'company-learning/platform-release-roadmap.json'),'utf8'));
+    const result=assignCommonQaTasks({repoRoot,systemQueue:JSON.parse(fs.readFileSync(queuePath,'utf8')),baseRef:options['sync-base'],headRef:options['sync-head'],excludedGameIds:policy?.ownerCanonicalRules?.ownerExclusiveDevelopment?.gameIds||[]});
+    if(result.added.length)fs.writeFileSync(queuePath,JSON.stringify(result.queue,null,2)+'\n');
+    console.log('QA_COMMON_ASSIGNMENT_ADDED='+result.added.length);
+    console.log('QA_COMMON_ASSIGNMENT_UNRESOLVED='+JSON.stringify(result.unresolved));
+    return;
+  }
   const sync=options['sync-base']?planQaSourceSynchronization({repoRoot,baseRef:options['sync-base'],headRef:options['sync-head']||''}):null;
   if(options['sync-only']===true){
     if(!sync)throw Error('QA_SYNC_BASE_REQUIRED');

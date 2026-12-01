@@ -21,6 +21,7 @@ on:
       - Magic Forest Static Play
       # [Studio 실패 복구] 기존 QA의 실제 실패도 동일한 canonical recovery queue로 전달한다.
       - Devloop Studio Capture
+      - All Games Development Sync
     types: [completed]
   schedule:
     - cron: '*/5 * * * *'
@@ -196,6 +197,24 @@ jobs:
           }
           NODE
               deployment_args=("--deployment-event=$GITHUB_EVENT_PATH" "--deployment-jobs=/tmp/vibe2-recovery-fast/deployment-jobs.json")
+            fi
+            # [공용 검사 배정] 성공한 main push의 검증 보고서에서 실제 변경 범위만 회수한다.
+            if [ "${GITHUB_EVENT_NAME}" = workflow_run ] && node -e 'const r=require(process.env.GITHUB_EVENT_PATH).workflow_run||{};process.exit(r.name==="All Games Development Sync"&&r.event==="push"&&r.head_branch==="main"&&r.conclusion==="success"&&r.head_repository?.full_name===process.env.GITHUB_REPOSITORY?0:1)'; then
+              qa_run="$(node -p 'require(process.env.GITHUB_EVENT_PATH).workflow_run.id')"
+              qa_head="$(node -p 'require(process.env.GITHUB_EVENT_PATH).workflow_run.head_sha')"
+              [[ "$qa_run" =~ ^[0-9]+$ && "$qa_head" =~ ^[a-f0-9]{40}$ ]]
+              qa_dir="$(mktemp -d /tmp/vibe2-qa-assignment.XXXXXX)"
+              if gh run download "$qa_run" --repo "$GITHUB_REPOSITORY" --name all-games-development-connections --dir "$qa_dir"; then
+                qa_report="$qa_dir/game-scoped-qa-report.json"
+                if [ -f "$qa_report" ]; then
+                  qa_base="$(node -e 'const q=require(process.argv[1]).qaSourceSynchronization||{};if(q.head===process.argv[2]&&/^[a-f0-9]{40}$/.test(q.base||""))process.stdout.write(q.base)' "$qa_report" "$qa_head")"
+                  if [[ "$qa_base" =~ ^[a-f0-9]{40}$ ]]; then
+                    git fetch --no-tags --depth=1 origin "$qa_base" "$qa_head"
+                    node tools/game-development-qa-runner.mjs --assign-common-qa --sync-base="$qa_base" --sync-head="$qa_head" --system-queue="$control/.vibe2/system-ai-queue.json"
+                  else echo 'QA_COMMON_ASSIGNMENT=UNVERIFIED_DIFF'; fi
+                else echo 'QA_COMMON_ASSIGNMENT=REPORT_MISSING'; fi
+              else echo 'QA_COMMON_ASSIGNMENT=ARTIFACT_UNAVAILABLE'; fi
+              rm -rf "$qa_dir"
             fi
             node tools/company-recovery-escalation.mjs --queue="$control/.vibe2/queue.json" --system-ai="$control/.vibe2/system-ai-queue.json" --recovery="$control/.vibe2/recovery-queue.json" --catalog=game-catalog.json "${deployment_args[@]}" | tee /tmp/vibe2-recovery-fast/escalation.log
 

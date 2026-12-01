@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {chooseGameQa,runGameQa,testRelevantToRobloxChange,planQaSourceSynchronization,applyQaSourceSynchronization,discoverAffectedQaFiles} from '../tools/game-development-qa-runner.mjs';
+import {chooseGameQa,runGameQa,testRelevantToRobloxChange,planQaSourceSynchronization,applyQaSourceSynchronization,discoverAffectedQaFiles,assignCommonQaTasks} from '../tools/game-development-qa-runner.mjs';
 import {execFileSync} from 'node:child_process';
 
 const games=[
@@ -239,4 +239,21 @@ test('engine source discovery and protected QA migration scope',t=>{
   assert.ok(plan.affected.some(row=>row.testPath==='qa/demo-save.test.mjs'));
   assert.ok(!plan.patches.some(row=>row.testPath==='qa/demo-save.test.mjs'));
   assert.ok(discoverAffectedQaFiles({repoRoot:f.root,sourceFiles:['tools/engine.mjs']}).some(row=>row.testPath==='qa/engine.test.mjs'));
+});
+
+
+test('approved revision assigns existing common and missing QA to existing system queue',t=>{
+  const f=qaSyncFixture(t);
+  fs.writeFileSync(path.join(f.root,f.old),'export const value = 4;\n');
+  fs.mkdirSync(path.join(f.root,'web-games/newgame'),{recursive:true});
+  fs.writeFileSync(path.join(f.root,'web-games/newgame/main.js'),'export const feature = true;\n');
+  f.git('add','.');f.git('commit','-qm','approved change');const head=f.git('rev-parse','HEAD').trim();
+  const result=assignCommonQaTasks({repoRoot:f.root,baseRef:f.base,headRef:head});
+  assert.equal(result.added.length,2);
+  assert.deepEqual(result.queue.tasks.map(x=>x.responsibleFiles[0]).sort(),['qa/demo-structure.test.mjs','qa/newgame-auto-regression.test.mjs']);
+  assert.ok(result.queue.tasks.every(x=>x.sourceMutationRequired&&x.supervisorReviewRequired&&x.evidence.some(e=>e.startsWith('qa-auto-source-blob:'))));
+  assert.equal(assignCommonQaTasks({repoRoot:f.root,systemQueue:result.queue,baseRef:f.base,headRef:head}).added.length,0);
+  assert.equal(assignCommonQaTasks({repoRoot:f.root,baseRef:f.base,headRef:head,excludedGameIds:['demo']}).added.length,1);
+  fs.writeFileSync(path.join(f.root,f.old),'export const value = 5;\n');
+  assert.ok(assignCommonQaTasks({repoRoot:f.root,baseRef:f.base,headRef:head}).unresolved.some(x=>x.reason==='SOURCE_REVISION_CHANGED'));
 });
