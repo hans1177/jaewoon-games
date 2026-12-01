@@ -2431,3 +2431,41 @@ test('complex work links newly composed call chains and rejects recursive connec
  assert.equal(both.unresolved[0].code,'NEW_CALL_DEPENDENCY_CYCLE');
  assert.equal(fs.readFileSync(file,'utf8'),mutual);
 });
+
+
+// [부분 실패 재계획] 세 책임 함수의 재현 실패를 하나의 후보에 반영하고 정상 단계는 유지한다.
+test('complex replanning batches three failed owners within the existing attempt budget',t=>{
+ const {repo,root}=fixture(t),file=path.join(root,'game.js');
+ const names=['hit','strike','blast','untouched'];
+ const original='const defaults={dead:false,hp:10};\n'+names.map((name,i)=>
+  'function '+name+'(a){a.hp -= '+(i+1)+';}').join('\n')+'\n';
+ fs.writeFileSync(file,original);
+ const goal=names.flatMap(name=>['함수 '+name+'에서 a.dead이면 중단해',
+  '함수 '+name+'에서 a.hp <= 0이면 중단해']).join('; ');
+ const order={gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,goal};
+ const opts={sourceRoot:root,responsibleFiles:['game.js'],target:'web',repositoryRoot:repo,order};
+ const first=compileSourceBoundComplexRequest(opts);
+ assert.equal(first.status,'CANDIDATE',JSON.stringify(first.unresolved));
+ const atoms=first.candidate.complexPlan.atoms;
+ const fingerprint=sourceDigest(JSON.stringify(first.candidate.edits));
+ const failures=atoms.slice(0,3).map((atom,i)=>({sourceDigest:first.plan.index.digest,reproduced:true,
+  responsibleSymbols:[atom.ownerSymbol],failureSignature:'PARTIAL_FAILURE_'+i,patchFingerprint:fingerprint}));
+ const next=compileSourceBoundComplexRequest({...opts,order:{...order,vibe59ComplexCounterexamples:failures}});
+ assert.equal(next.status,'CANDIDATE',JSON.stringify(next.unresolved));
+ const result=next.candidate;
+ assert.equal(result.complexPlan.requirementCount,8);
+ assert.equal(result.complexPlan.atomCount,4);
+ assert.deepEqual(result.complexRepair.selectedGuardAlternatives,atoms.slice(0,3).map(a=>a.id));
+ assert.equal(result.complexRepair.attempts.length,1);
+ assert.equal(result.complexPlan.atoms[3].guardStrategy,'combined');
+ assert.deepEqual(result.complexPlan.atoms[3].sourcePatch,atoms[3].sourcePatch);
+ const docs=new Map([['game.js',original]]);
+ applyExactEdits(root,result.edits,{documents:docs});
+ const game=vm.runInNewContext(docs.get('game.js')+';({hit,strike,blast,untouched})');
+ const alive={dead:false,hp:100},dead={dead:true,hp:100};
+ for(const name of names){game[name](alive);game[name](dead)}
+ assert.equal(alive.hp,90);assert.equal(dead.hp,100);
+ assert.equal(result.complexRepair.causalReplayVerified,false);
+ assert.equal(result.runtimeVerified,false);assert.equal(result.sourceWrite,false);
+ assert.equal(fs.readFileSync(file,'utf8'),original);
+});
