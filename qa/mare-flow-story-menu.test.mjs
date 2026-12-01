@@ -662,7 +662,9 @@ test('통합 의뢰 일지 기본 여섯 기능과 입문 조건부 탭은 폭�
   assert.ok(quest.includes('if intro then table.insert(specs,'));
   assert.ok(quest.includes('math.clamp(math.floor((width + 4) / 82), 1, #specs)'));
   assert.ok(quest.includes('local ex = q.story2\n\t\t\tif expanded then'));
-  assert.ok(quest.includes('string.format("진행 %d/%d", done, q.amount)'));
+  assert.ok(quest.includes("local total = math.max(0, q.amount)"));
+  assert.ok(quest.includes("local done = math.clamp(q.progress, 0, total)"));
+  assert.ok(quest.includes("if total > 0 then string.format(\"진행 %d/%d · %d%%\", done, total, math.floor(done / total * 100)) else \"진행 수치 없음\""));
   for (const w of [160,240,280,320,375,480,568,832,1024]) {
     for (const count of [6,7]) {
       const cols = Math.max(1, Math.min(count, Math.floor((w+4)/82)));
