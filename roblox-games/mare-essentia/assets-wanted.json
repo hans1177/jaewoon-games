@@ -12036,9 +12036,9 @@
     "planned": 418,
     "registeredModelRights": 0,
     "registrationOrRightsRepair": 0,
-    "sourcePresentReviewRequired": 0,
-    "missingOriginal": 418,
-    "refinementCandidateCount": 107,
+    "sourcePresentReviewRequired": 44,
+    "missingOriginal": 374,
+    "refinementCandidateCount": 91,
     "priorityMissingKeys": [
      "People/hair_korea_male",
      "People/hair_korea_female",
@@ -12239,43 +12239,11 @@
        },
        {
         "assetKey": "People/outfit_brick_vest_male",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_brick_vest_female",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_brick_coat_male",
@@ -12528,43 +12496,11 @@
        },
        {
         "assetKey": "People/outfit_britain_vest_male",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_britain_vest_female",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_britain_coat_male",
@@ -12673,11 +12609,11 @@
        },
        {
         "assetKey": "People/outfit_china_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_china_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_china_coat_male",
@@ -12770,11 +12706,11 @@
        },
        {
         "assetKey": "People/outfit_colonial_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_colonial_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_colonial_coat_male",
@@ -12851,11 +12787,11 @@
        },
        {
         "assetKey": "People/outfit_creole_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_creole_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_creole_coat_male",
@@ -12932,11 +12868,11 @@
        },
        {
         "assetKey": "People/outfit_desert_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_desert_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_desert_coat_male",
@@ -13157,43 +13093,11 @@
        },
        {
         "assetKey": "People/outfit_france_vest_male",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_france_vest_female",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_france_coat_male",
@@ -13302,11 +13206,11 @@
        },
        {
         "assetKey": "People/outfit_hanse_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_hanse_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_hanse_coat_male",
@@ -13527,43 +13431,11 @@
        },
        {
         "assetKey": "People/outfit_iberia_vest_male",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_iberia_vest_female",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_iberia_coat_male",
@@ -13816,43 +13688,11 @@
        },
        {
         "assetKey": "People/outfit_italy_vest_male",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_italy_vest_female",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_italy_coat_male",
@@ -13961,11 +13801,11 @@
        },
        {
         "assetKey": "People/outfit_japan_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_japan_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_japan_coat_male",
@@ -14058,11 +13898,11 @@
        },
        {
         "assetKey": "People/outfit_korea_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_korea_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_korea_coat_male",
@@ -14155,11 +13995,11 @@
        },
        {
         "assetKey": "People/outfit_malabar_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_malabar_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_malabar_coat_male",
@@ -14380,43 +14220,11 @@
        },
        {
         "assetKey": "People/outfit_med_vest_male",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_med_vest_female",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_med_coat_male",
@@ -14669,43 +14477,11 @@
        },
        {
         "assetKey": "People/outfit_nordic_vest_male",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_nordic_vest_female",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_nordic_coat_male",
@@ -14814,11 +14590,11 @@
        },
        {
         "assetKey": "People/outfit_ottoman_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_ottoman_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_ottoman_coat_male",
@@ -14895,11 +14671,11 @@
        },
        {
         "assetKey": "People/outfit_pacific_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_pacific_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_pacific_coat_male",
@@ -14976,11 +14752,11 @@
        },
        {
         "assetKey": "People/outfit_seasia_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_seasia_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_seasia_coat_male",
@@ -15201,43 +14977,11 @@
        },
        {
         "assetKey": "People/outfit_stone_vest_male",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_stone_vest_female",
-        "state": "MISSING_ORIGINAL",
-        "refinementCandidate": {
-         "sourceAssetKey": "People/outfit_vest",
-         "sourceSha256": "37f3b8d328a3ee957078f03d26a727241fc024ddb8e0e284fa9ad93c9625e706",
-         "sourcePath": "assets/people/outfit_vest.glb",
-         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
-         "requiredChecks": [
-          "HISTORICAL_SHAPE",
-          "BODY_PART_FIT",
-          "JOINT_CLEARANCE",
-          "FULL_COLOR_MATERIAL",
-          "MOBILE_BUDGET",
-          "NATIVE_VISUAL"
-         ],
-         "sourcePreserved": true,
-         "automaticBindingAllowed": false
-        }
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_stone_coat_male",
@@ -15346,11 +15090,11 @@
        },
        {
         "assetKey": "People/outfit_swahili_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_swahili_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_swahili_coat_male",
@@ -15427,11 +15171,11 @@
        },
        {
         "assetKey": "People/outfit_tropic_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_tropic_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_tropic_coat_male",
@@ -15508,11 +15252,11 @@
        },
        {
         "assetKey": "People/outfit_wafrica_vest_male",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_wafrica_vest_female",
-        "state": "MISSING_ORIGINAL"
+        "state": "SOURCE_PRESENT_REVIEW_REQUIRED"
        },
        {
         "assetKey": "People/outfit_wafrica_coat_male",
