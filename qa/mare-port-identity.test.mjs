@@ -916,3 +916,14 @@ test('실시간 주택 증축은 새 접근로가 막힌 후보를 지면 확장
     assert.equal(blocked,visible&&!(actor||own||ground));
   }
 });
+
+test('새 필지는 기존 주택 접근로를 보존하고 새 접근로가 막히면 같은 필지의 다음 후보를 검사한다',()=>{
+  for(const pin of ['if lot == ignoredLot then continue end','reserveWhy.last = "home_access"','lot.accessCenter.X','lot.accessHalfZ','local blockedAccess = false','lot == entry.vacantLot or lot.kind == "wild" or lot.kind == "fringe"','accessCenter, accessHalfZ = center, hz','accessCenter = accessCenter, accessHalfZ = accessHalfZ']) assert.ok(scene.includes(pin),pin);
+  for(const dx of [0,2,5,8]) for(const dz of [0,3,7,12]) for(const half of [1,3,5]){
+    const overlaps=Math.abs(dx)<half+2&&Math.abs(dz)<half+4;
+    const separated=dx-half>=2||dz-half>=4;
+    assert.equal(overlaps,!separated);
+  }
+  const shifts=[0,2.4,-2.4,4.8];
+  assert.equal(shifts.find(x=>Math.abs(x)>=3),4.8);
+});

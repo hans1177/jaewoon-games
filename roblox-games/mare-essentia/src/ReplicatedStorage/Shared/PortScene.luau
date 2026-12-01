@@ -4863,8 +4863,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			if math.abs(x - a.X) < 29 + halfX and math.abs(z - a.Z) < 29 + halfZ then reserveWhy.last = "landmark" return true end
 		end
 		for _, lot in placedLots do
-			if lot ~= ignoredLot and math.abs(x - lot.X) < halfX + (lot.HX or lot.H) + 2
+			if lot == ignoredLot then continue end
+			if math.abs(x - lot.X) < halfX + (lot.HX or lot.H) + 2
 				and math.abs(z - lot.Z) < halfZ + (lot.HZ or lot.H) + 2 then reserveWhy.last = "lot:" .. tostring(lot.kind or lot.Kind or "?") return true end
+			-- 건물 본체뿐 아니라 이미 배치된 주택의 폭 4 접근 공간도 다음 필지에서 보존한다.
+			if lot.accessCenter and math.abs(x - lot.accessCenter.X) < halfX + 2
+				and math.abs(z - lot.accessCenter.Z) < halfZ + lot.accessHalfZ then
+				reserveWhy.last = "home_access"
+				return true
+			end
 		end
 		return false
 	end
@@ -5395,6 +5402,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local laneNear = laneCenters[laneIndex]
 						local laneFar = laneCenters[laneIndex + 1]
 						local chosenShift
+						local accessCenter, accessHalfZ
 						-- 원래 자리에서 시작해 같은 필지 안에서만 조금 이동한다. 다른 건물은 건드리지 않는다.
 						-- [집 배치 실패 수정 · 2026-11-29 오너: "중앙 광장만 모여 있다"] 예전엔 ±2.4만 옮겨 보고 길에 닿으면 포기해
 						-- L3~L4 항구에 집이 3~6채만 지어졌다(목표 14~18). 이제 두 길 사이 남는 폭 안에서 필요한 만큼 밀어 넣는다.
@@ -5423,19 +5431,29 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								homeRejectReserved += 1
 								reserveWhy[reserveWhy.last] = (reserveWhy[reserveWhy.last] or 0) + 1
 							else
-								chosenShift = shift
-								break
+								-- 후보마다 접근 공간도 확인하고 막히면 같은 필지의 다음 이동 후보를 검사한다.
+								local approach = if rowIndex == 2 then -1 else 1
+								local approachZ = side * ((if rowIndex == 2 then laneFar else laneNear) + approach * (laneWidth * 0.5 + 1))
+								local frontageZ = at.Z - side * approach * math.max(0, measuredHalfZ - 2.5)
+								local center = Vector3.new(at.X, 0, (frontageZ + approachZ) * 0.5)
+								local hz = math.max(2, math.abs(frontageZ - approachZ) * 0.5 + 2)
+								local blockedAccess = false
+								for _, lot in placedLots do
+									if lot == entry.vacantLot or lot.kind == "wild" or lot.kind == "fringe" then continue end
+									if math.abs(center.X - lot.X) < 2 + (lot.HX or lot.H)
+										and math.abs(center.Z - lot.Z) < hz + (lot.HZ or lot.H) then
+										blockedAccess = true
+										break
+									end
+								end
+								if blockedAccess then
+									homeRejectRoad += 1
+								else
+									accessCenter, accessHalfZ = center, hz
+									chosenShift = shift
+									break
+								end
 							end
-						end
-						-- 새 주택과 증축이 같은 접근 예약 좌표를 사용한다. 현재 필지에서 제거될 자연물만 제외한다.
-						local accessCenter, accessHalfZ
-						if chosenShift then
-							local at = pos + chosenShift
-							local approach = if rowIndex == 2 then -1 else 1
-							local approachZ = side * ((if rowIndex == 2 then laneFar else laneNear) + approach * (laneWidth * 0.5 + 1))
-							local frontageZ = at.Z - side * approach * math.max(0, measuredHalfZ - 2.5)
-							accessCenter = Vector3.new(at.X, 0, (frontageZ + approachZ) * 0.5)
-							accessHalfZ = math.max(2, math.abs(frontageZ - approachZ) * 0.5 + 2)
 						end
 						if chosenShift and live then
 							local at = pos + chosenShift
@@ -5669,7 +5687,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								end
 							end
 							entry.lot = { X = pos.X, Z = pos.Z, kind = "house",
-								H = math.max(actualHalfX, actualHalfZ), HX = actualHalfX, HZ = actualHalfZ }
+								H = math.max(actualHalfX, actualHalfZ), HX = actualHalfX, HZ = actualHalfZ,
+								accessCenter = accessCenter, accessHalfZ = accessHalfZ }
 							table.insert(placedLots, entry.lot)
 							if not live and smokers < 28 and rng:NextNumber() < 0.22 then
 								smokers += 1
