@@ -11952,7 +11952,7 @@ function RENDERERS.explore()
 				if SCHOLAR_SKETCH and AssetIds["Portraits/scholar_" .. sc.id] then
 					tile.portrait = { atlas = "scholar_" .. sc.id }
 				end
-				tile.btn, tile.color, tile.enabled = "방문", COLORS.gold, sc.status == "ready"
+				tile.btn, tile.color, tile.enabled = if sc.status == "ready" then "방문" elseif sc.status == "met" then "방문 완료" else "방문 불가", if sc.status == "ready" then COLORS.gold else COLORS.grey, sc.status == "ready"
 				tile.onClick = function() call("Visit", { scholarId = sc.id }) end
 				local rep = sc.reportable or 0
 				tile.sub = if rep > 0 then string.format("지금 보고 가능 %d건\n%s", rep, sub) else sub .. "\n보고할 지식 없음"
@@ -12038,16 +12038,26 @@ function RENDERERS.explore()
 				local ac = view.knowledge and view.knowledge.academy
 				if ac and #ac.disciplines > 0 then
 					add(function() return mkHeader(content, string.format("학술 행사 · 이 항구의 연구 성과 %d%%", ac.research)) end)
-					local readyPresent, readyJoint, readyLaunch = 0, 0, 0
+					local readyPresent, readyJoint, readyLaunch, readyExpo = 0, 0, 0, 0
 					for _, pr in ac.present do
 						if pr.understood >= ac.presentMin and pr.wait == 0 then readyPresent += 1 end
 						if pr.jointScholar and pr.understood >= 1 and pr.jointWait == 0 then readyJoint += 1 end
 					end
 					for _, lr in ac.launch do if lr.open and lr.wait == 0 and lr.have >= lr.need then readyLaunch += 1 end end
+					local pv = ac.expoPreview
+					local goodsKinds = 0
+					for _, lr in ac.launch do if lr.have > 0 then goodsKinds += 1 end end
+					local can = ac.expoOpen and ac.expoWait == 0
+					for _, form in { "specimen", "taxidermy", "live" } do
+						local preview = pv and pv[form]
+						if can and preview and (preview.pieces > 0 or goodsKinds > 0) and preview.fee <= view.player.coins then readyExpo += 1 end
+					end
 					H.statStrip({
+						{ "항구 연구 성과", tostring(ac.research) .. "%", current = ac.research, maximum = 100, tone = "key" },
 						{ "발표 가능", tostring(readyPresent) .. "건", tone = if readyPresent > 0 then "good" else "key" },
 						{ "공동 발표 가능", tostring(readyJoint) .. "건", tone = if readyJoint > 0 then "good" else "key" },
 						{ "출시 가능", tostring(readyLaunch) .. "건", tone = if readyLaunch > 0 then "good" else "key" },
+						{ "출품 가능 방식", tostring(readyExpo) .. "/3", current = readyExpo, maximum = 3, tone = if readyExpo > 0 then "good" else "key" },
 					})
 					add(function()
 						return mkLabel(content, string.format("이 항구의 학문: %s. 항구에 투자할수록 학자들의 연구가 늘어 관련 교역품이 싸져요 (교역소 %d단계). 지금까지 발표 %d회 · 박람회 %d회.", table.concat(ac.disciplines, ", "), ac.harborLevel, ac.presented, ac.expos), 12, COLORS.muted, false)
@@ -12177,12 +12187,8 @@ function RENDERERS.explore()
 						end)
 					end
 					add(function() return mkHeader(content, "박람회 · 출품 방식 비교") end)
-					local pv = ac.expoPreview
-					local can = ac.expoOpen and ac.expoWait == 0
-					local goodsKinds = 0
-					for _, lr in ac.launch do if lr.have > 0 then goodsKinds += 1 end end
 					add(function()
-						local sub = if not ac.expoOpen then "교역소 2단계 이상에서 열려요" elseif ac.expoWait > 0 then string.format("%d일 뒤 열려요", ac.expoWait) else "출품 가능"
+						local sub = if not ac.expoOpen then "교역소 2단계 이상에서 열려요" elseif ac.expoWait > 0 then string.format("%d일 뒤 열려요", ac.expoWait) else string.format("출품 가능 방식 %d/3", readyExpo)
 						return mkRow(content, sub, string.format("전시 자리 %d개 · 개량 교역품 %d종 · 수상 %d회\n카드 점수는 교역품과 박물관 가산 전의 서버 미리보기예요.", ac.expoSlots, goodsKinds, ac.medals), nil, 88)
 					end)
 					for _, form in { { "표본", "specimen", COLORS.green }, { "박제", "taxidermy", COLORS.gold }, { "생체", "live", COLORS.blue } } do
@@ -12190,12 +12196,26 @@ function RENDERERS.explore()
 							local preview = pv and pv[form[2]]
 							local missing = if preview then math.max(0, preview.fee - view.player.coins) else 0
 							local empty = preview ~= nil and preview.pieces == 0 and goodsKinds == 0
-							local ready = can and not empty and missing == 0
-							local status = if not can then "행사 대기" elseif empty then "전시품 없음" elseif missing > 0 then "자금 부족" else "출품 가능"
+							local ready = can and preview ~= nil and not empty and missing == 0
+							local status = if not ac.expoOpen then "교역소 2단계 필요" elseif ac.expoWait > 0 then tostring(ac.expoWait) .. "일 대기" elseif not preview then "정보 없음" elseif empty then "전시품 없음" elseif missing > 0 then "자금 부족" else "출품 가능"
 							local sub = if preview then string.format("카드 %d/%d점 · 카드 점수 %d\n준비 비용 %s코인%s", preview.pieces, ac.expoSlots, preview.score, H.commas(preview.fee), if missing > 0 then " · 부족 " .. H.commas(missing) .. "코인" else "") else "미리보기 정보 없음"
-							return mkRow(content, form[1] .. " · " .. status, sub, {
+							local row = mkRow(content, form[1] .. " · " .. status, sub, {
 								{ text = if ready then form[1] .. " 출품" else status, color = if ready then form[3] else COLORS.grey, onClick = function() call("Expo", { form = form[2] }) end, enabled = ready },
 							}, 88)
+							local box = row:FindFirstChild("RowText")
+							if box and preview and ac.expoSlots > 0 then
+								local layout = box:FindFirstChildOfClass("UIListLayout")
+								if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+								box.RowHeading.LayoutOrder = 0
+								box.RowDecisionInfo.LayoutOrder = 1
+								local track = mkBox(box, UDim2.new(), UDim2.new(1, -4, 0, 12), Color3.fromRGB(196, 176, 136))
+								track.Name = "ScholarExpoOccupancyTrack"
+								track.LayoutOrder = 2
+								corner(track, 4)
+								local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(preview.pieces / ac.expoSlots, 0, 1), 1), if preview.pieces >= ac.expoSlots then H.TONE.good else UI_BRASS_DARK)
+								corner(fill, 4)
+							end
+							return row
 						end)
 					end
 				end

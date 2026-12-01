@@ -2225,9 +2225,19 @@ test('항로 교역 견적은 세전 손익과 유지비를 분리하고 정보 
 test('학술 행사는 실행 가능한 보고와 발표를 우선하고 출시 및 출품 비용을 실제 조건으로 비교한다',()=>{
  const section=game.split('if not H.exploreScholarView then return end')[1].split('local RARITY_COLOR')[0];
  assert.ok(section.indexOf('이 항구의 학자')<section.indexOf('보고 준비 완료'));
- for(const key of ['지금 보고 가능 %d건','local orderedPresent = table.clone(ac.present)','return originalOrder[a] < originalOrder[b]','pr.understood >= ac.presentMin and pr.wait == 0','pr.understood >= 1 and pr.jointWait == 0','ScholarLaunchCargoTrack','math.clamp(lr.have / lr.need, 0, 1)','lr.open and lr.wait == 0 and lr.have >= lr.need','preview.pieces == 0 and goodsKinds == 0','math.max(0, preview.fee - view.player.coins)','local ready = can and not empty and missing == 0','call("Expo", { form = form[2] })','교역품과 박물관 가산 전']) assert.ok(section.includes(key),key);
+ for(const key of ['지금 보고 가능 %d건','local orderedPresent = table.clone(ac.present)','return originalOrder[a] < originalOrder[b]','pr.understood >= ac.presentMin and pr.wait == 0','pr.understood >= 1 and pr.jointWait == 0','ScholarLaunchCargoTrack','math.clamp(lr.have / lr.need, 0, 1)','lr.open and lr.wait == 0 and lr.have >= lr.need','preview.pieces == 0 and goodsKinds == 0','math.max(0, preview.fee - view.player.coins)','local ready = can and preview ~= nil and not empty and missing == 0','call("Expo", { form = form[2] })','교역품과 박물관 가산 전']) assert.ok(section.includes(key),key);
  for(const open of [false,true])for(const wait of [0,1,30])for(const pieces of [0,1,8])for(const goods of [0,1,3])for(const fee of [0,50,150])for(const coins of [0,49,50,150]){
   const ready=open&&wait===0&&!(pieces===0&&goods===0)&&Math.max(0,fee-coins)===0;
   assert.equal(ready,open&&wait===0&&(pieces>0||goods>0)&&coins>=fee);
+ }
+});
+
+
+test('학술 행사 현황과 전시 자리 막대는 서버 미리보기와 실제 출품 조건을 사용한다',()=>{
+ const section=game.split('function RENDERERS.explore()')[1].split('local RARITY_COLOR')[0];
+ for(const token of ['current = ac.research, maximum = 100','readyExpo += 1','current = readyExpo, maximum = 3','preview.fee <= view.player.coins','local ready = can and preview ~= nil and not empty and missing == 0','ScholarExpoOccupancyTrack','math.clamp(preview.pieces / ac.expoSlots, 0, 1)','방문 완료','call("Expo", { form = form[2] })']) assert.ok(section.includes(token),token);
+ for(const open of [false,true])for(const wait of [0,1,30])for(const exists of [false,true])for(const pieces of [0,1,5])for(const goods of [0,1,4])for(const fee of [0,30,80])for(const coins of [0,30,100]){
+  const can=open&&wait===0,missing=exists?Math.max(0,fee-coins):0,empty=exists&&pieces===0&&goods===0;
+  assert.equal(can&&exists&&!empty&&missing===0,open&&wait===0&&exists&&(pieces>0||goods>0)&&coins>=fee);
  }
 });
