@@ -6822,7 +6822,80 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local function one(kind, asset, size, x, y, z, solid)
 			return importedModel(folder, kind, asset, Vector3.new(x, y, z), size, solid == true)
 		end
-		local canalZ = 38 + laneL
+		-- 실제 생성·축소된 수로만 사용한다. 이전 고정 Z와 구도심 X는 사용하지 않는다.
+		-- 원본 교량과 보트는 시각 장식이며 기존 지면 및 보행 충돌 권한은 그대로 둔다.
+		do
+			local bridgeCount, boatCount = 0, 0
+			local bridgeLimit = if wildernessTouch then 4 else 6
+			local boatLimit = if wildernessTouch then 4 else 6
+			for _, canal in folder:GetChildren() do
+				if not canal:IsA("BasePart") or not canal:GetAttribute("CityResidentialCanal")
+					or canal.Transparency >= 0.9 then continue end
+				local waterLeft = canal.Position.X - canal.Size.X * 0.5
+				local waterRight = canal.Position.X + canal.Size.X * 0.5
+				local waterZ = canal.Position.Z
+				local crossings = { waterLeft, waterRight }
+				for _, sx in streetsOuter do
+					if sx - laneWidth * 0.5 < waterLeft or sx + laneWidth * 0.5 > waterRight then continue end
+					table.insert(crossings, sx)
+					if bridgeCount >= bridgeLimit or not AssetIds["Terrain/bridge-wood"] then continue end
+					if townFloor and townFloor:IsA("BasePart") and math.abs(waterZ) + canal.Size.Z * 0.5 + 2 > townFloor.Size.Z * 0.5 then continue end
+					local at = Vector3.new(sx, 0.2, waterZ)
+					local bridge = one("Terrain", "bridge-wood", canal.Size.Z + 4, at.X, at.Y, at.Z)
+					if bridge then
+						local cf, sz = bridge:GetBoundingBox()
+						local wx = math.abs(cf.RightVector.X) * sz.X + math.abs(cf.UpVector.X) * sz.Y + math.abs(cf.LookVector.X) * sz.Z
+						local wz = math.abs(cf.RightVector.Z) * sz.X + math.abs(cf.UpVector.Z) * sz.Y + math.abs(cf.LookVector.Z) * sz.Z
+						if wx > wz then rotateAround(bridge, at, math.pi / 2) end
+						cf, sz = bridge:GetBoundingBox()
+						wx = math.abs(cf.RightVector.X) * sz.X + math.abs(cf.UpVector.X) * sz.Y + math.abs(cf.LookVector.X) * sz.Z
+						wz = math.abs(cf.RightVector.Z) * sz.X + math.abs(cf.UpVector.Z) * sz.Y + math.abs(cf.LookVector.Z) * sz.Z
+						if wz * 0.5 - math.abs(cf.Position.Z - waterZ) >= canal.Size.Z * 0.5 + 1
+							and wx * 0.5 + math.abs(cf.Position.X - sx) <= laneWidth * 0.5 then
+							bridge.Name = "CityCanalBridge"
+							bridge:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+							bridgeCount += 1
+						else bridge:Destroy() end
+					end
+				end
+				table.sort(crossings)
+				for index = 1, #crossings - 1 do
+					if boatCount >= boatLimit or not AssetIds["Naval/boat-row-small"] then break end
+					local left, right = crossings[index] + laneWidth * 0.5 + 2, crossings[index + 1] - laneWidth * 0.5 - 2
+					if right - left < 9 then continue end
+					local at = Vector3.new((left + right) * 0.5, 0.2, waterZ)
+					local boat = one("Naval", "boat-row-small", 6, at.X, at.Y, at.Z)
+					if boat then
+						local cf, sz = boat:GetBoundingBox()
+						local wx = math.abs(cf.RightVector.X) * sz.X + math.abs(cf.UpVector.X) * sz.Y + math.abs(cf.LookVector.X) * sz.Z
+						local wz = math.abs(cf.RightVector.Z) * sz.X + math.abs(cf.UpVector.Z) * sz.Y + math.abs(cf.LookVector.Z) * sz.Z
+						if wz > wx then rotateAround(boat, at, math.pi / 2) end
+						cf, sz = boat:GetBoundingBox()
+						wx = math.abs(cf.RightVector.X) * sz.X + math.abs(cf.UpVector.X) * sz.Y + math.abs(cf.LookVector.X) * sz.Z
+						wz = math.abs(cf.RightVector.Z) * sz.X + math.abs(cf.UpVector.Z) * sz.Y + math.abs(cf.LookVector.Z) * sz.Z
+						if cf.Position.X - wx * 0.5 >= left and cf.Position.X + wx * 0.5 <= right
+							and math.abs(cf.Position.Z - waterZ) + wz * 0.5 <= canal.Size.Z * 0.5 - 0.5 then
+							boat.Name = "CityCanalBoat"
+							boat:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+							boatCount += 1
+						else boat:Destroy() end
+					end
+				end
+				-- 벽돌 운하 항구의 기존 하역 상자는 수로 밖 안전한 둑에만 둔다.
+				if key == "brick" and AssetIds["Naval/crate"] then
+					local bankZ = waterZ + math.sign(waterZ) * (canal.Size.Z * 0.5 + 2.5)
+					for index = 1, math.min(#crossings - 1, 2) do
+						local x = (crossings[index] + crossings[index + 1]) * 0.5
+						if not onStreet(x, 2) and not reserved(x, bankZ, 2)
+							and townFloor and townFloor:IsA("BasePart") and math.abs(bankZ) + 2 <= townFloor.Size.Z * 0.5 then
+							one("Naval", "crate", 2, x, 0, bankZ)
+						end
+					end
+				end
+			end
+			folder:SetAttribute("CityCanalBridgeCount", bridgeCount)
+			folder:SetAttribute("CityCanalBoatCount", boatCount)
+		end
 		if key == "iberia" then
 			one("Town", "village-well", 6, -100, 0, 8)
 			one("Town", "village-well", 6, -152, 0, -8)
@@ -6836,14 +6909,6 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			rowOf("Terrain", "column", 8, -100, -176, 14, -7.5)
 			if lvl >= 2 then
 				one("Terrain", "statue-column", 12, -122, 0, 0)
-			end
-			if info.portId == "venice" then
-				for _, sd in { 1, -1 } do
-					for _, bx in { -70, -110, -150 } do
-						local b = one("Naval", "boat-row-small", 7, bx, 0.3, sd * canalZ)
-						rotateAround(b, Vector3.new(bx, 0, sd * canalZ), math.pi / 2)
-					end
-				end
 			end
 		elseif key == "france" then
 			rowOf("Terrain", "tree-oak", 9, -100, -182, 14, 10)
@@ -6872,20 +6937,6 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			end
 			one("Town", "stall-green", 6.5, -110, 0, -10)
 			one("Town", "bench_A", 3.8, -140, 0, 7)
-		elseif key == "brick" then
-			if pairsN >= 1 then
-				for _, sd in { 1, -1 } do
-					for _, sx in streetsX do
-						local br = one("Terrain", "bridge-wood", 7, sx, 0.2, sd * canalZ)
-						rotateAround(br, Vector3.new(sx, 0, sd * canalZ), math.pi / 2)
-					end
-					for _, bx in { -64, -90, -116, -142 } do
-						local b = one("Naval", "boat-row-small", 6, bx + 8, 0.3, sd * canalZ)
-						rotateAround(b, Vector3.new(bx + 8, 0, sd * canalZ), math.pi / 2)
-					end
-					rowOf("Naval", "crate", 2, -60, -176, 20, sd * (canalZ + 3.4))
-				end
-			end
 		elseif key == "hanse" then
 			-- 한자 항구: 부두의 하역 기중기와 곡물·모직 더미
 			for _, z in { 30, -30, 58, -58 } do

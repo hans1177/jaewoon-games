@@ -871,3 +871,12 @@ test('항구 운하·교차축은 기존 골목 좌표와 지면 축소·증축�
     for(let i=1;i<=5;i++){let row=Math.min(2,i-1);if(row%2===1)row--;assert.equal(row%2,0);}
   }
 });
+
+test('운하 교량과 보트는 실제 수로·교차축 안에서 승인 원본만 사용한다',()=>{
+  for(const pin of ['local waterLeft = canal.Position.X - canal.Size.X * 0.5','local waterRight = canal.Position.X + canal.Size.X * 0.5','canal.Transparency >= 0.9','for _, sx in streetsOuter do','local bridgeLimit = if wildernessTouch then 4 else 6','local boatLimit = if wildernessTouch then 4 else 6','AssetIds["Terrain/bridge-wood"]','AssetIds["Naval/boat-row-small"]','bridge.Name = "CityCanalBridge"','boat.Name = "CityCanalBoat"','wz * 0.5 - math.abs(cf.Position.Z - waterZ) >= canal.Size.Z * 0.5 + 1','cf.Position.X - wx * 0.5 >= left','math.abs(cf.Position.Z - waterZ) + wz * 0.5 <= canal.Size.Z * 0.5 - 0.5']) assert.ok(scene.includes(pin),pin);
+  assert.ok(!scene.includes('local canalZ = 38 + laneL'));
+  for(const left of [-490,-400,-300,-260]) for(const width of [9,13,24]) for(const right of [-185,-210,-235]){
+    const points=[left,right,...[-450,-350,-235].filter(x=>x-width/2>=left&&x+width/2<=right)].sort((a,b)=>a-b);
+    for(let i=0;i<points.length-1;i++){const a=points[i]+width/2+2,b=points[i+1]-width/2-2;if(b-a<9)continue;const mid=(a+b)/2;assert.ok(mid-3>=a&&mid+3<=b);}
+  }
+});
