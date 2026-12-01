@@ -2722,3 +2722,15 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `people/` | hair_beard_split.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_beard_split.glb |
 | `people/` | acc_korea_gat.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_korea_gat.glb |
 | `people/` | acc_korea_sakkat.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_korea_sakkat.glb |
+| `people/` | acc_japan_kasa.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_japan_kasa.glb |
+| `people/` | acc_china_guanmao.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_china_guanmao.glb |
+| `people/` | acc_ottoman_turban.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_ottoman_turban.glb |
+| `people/` | acc_desert_headscarf.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_desert_headscarf.glb |
+| `people/` | acc_europe_bonnet.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_europe_bonnet.glb |
+| `people/` | acc_europe_tricorn.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_europe_tricorn.glb |
+| `people/` | acc_swahili_kofia.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_swahili_kofia.glb |
+| `people/` | acc_wafrica_gele.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_wafrica_gele.glb |
+| `people/` | acc_malabar_turban.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_malabar_turban.glb |
+| `people/` | acc_seasia_headcloth.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_seasia_headcloth.glb |
+| `people/` | acc_nordic_furhat.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_nordic_furhat.glb |
+| `people/` | acc_stone_kokoshnik.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_stone_kokoshnik.glb |
