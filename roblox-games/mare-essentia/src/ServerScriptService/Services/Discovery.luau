@@ -95,7 +95,13 @@ return function(D, S)
 			if not state.discovered[cardId] then
 				pending += 1
 				local why = cardBlockReason(state, D.Cards.ById[cardId])
-				if not why then return nil end
+				if not why then
+					local need = D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * site.days
+					if state.ship.supplies < need then
+						return string.format("보급품이 부족해요 (필요 %d, 보유 %d)", need, state.ship.supplies)
+					end
+					return nil
+				end
 				firstBlock = firstBlock or why
 			end
 		end
@@ -297,10 +303,8 @@ return function(D, S)
 			end
 		end
 
+		-- siteBlockReason에서 같은 보급 조건을 이미 검증했다. 기존 소비량은 유지한다.
 		local need = D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * site.days
-		if state.ship.supplies < need then
-			return false, string.format("보급품이 부족해요 (필요 %d)", need)
-		end
 		state.ship.supplies -= need
 		S.State.advanceDays(state, site.days)
 		state.stats.explored += 1
