@@ -2421,6 +2421,10 @@ H.tabStrip.BackgroundTransparency = 1
 H.tabStrip.BorderSizePixel = 0
 H.tabStrip.Size = UDim2.fromScale(1, 1)
 H.tabStrip.ScrollBarThickness = 2
+-- 스크롤 막대가 버튼의 실제 터치 영역을 덮지 않도록 별도 공간을 사용한다.
+H.tabStrip.Active = true
+H.tabStrip.HorizontalScrollBarInset = Enum.ScrollBarInset.Always
+H.tabStrip.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 H.tabStrip.ScrollBarImageColor3 = UI_BRASS
 H.tabStrip.ScrollingDirection = Enum.ScrollingDirection.X
 H.tabStrip.CanvasSize = UDim2.new()
@@ -2520,7 +2524,7 @@ function H.layoutBook()
   end
   tabBar.Position = UDim2.fromOffset(6, tabsTop + 4)
   local visibleW = math.max(1, width - 12)
-  tabBar.Size = if rail then UDim2.new(0, railW, 1, -tabsTop - 10) else UDim2.fromOffset(visibleW, tabH + 3)
+  tabBar.Size = if rail then UDim2.new(0, railW, 1, -tabsTop - 10) else UDim2.fromOffset(visibleW, tabH + 6)
   local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if compactLedger then H.mobileUI.TabLedgerMin else H.mobileUI.TabMin, H.mobileUI.TabMax)
   H.tabWidth = tabWidth
   H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
@@ -20803,7 +20807,8 @@ end
 H.closeX = Instance.new("TextButton")
 H.closeX.Name = "CloseX"
 H.closeX.AnchorPoint = Vector2.new(1, 0)
-H.closeX.Position = UDim2.new(1, -8, 0, 8)
+-- 48px 머리줄 안에 44px 닫기 영역을 넣어 다음 목표 버튼과 겹치지 않게 한다.
+H.closeX.Position = UDim2.new(1, -8, 0, 2)
 H.closeX.Size = UDim2.fromOffset(44, 44)
 H.closeX.BackgroundColor3 = COLORS.leather
 H.closeX.Text = "×"
