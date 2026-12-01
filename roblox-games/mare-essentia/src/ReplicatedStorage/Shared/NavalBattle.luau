@@ -2750,25 +2750,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		wood.Parent = bg
 		-- [전투판 배경] 오너 원화는 기존 CardArt 업로더의 SHA 승인 및 Roblox 등록 후만 표시한다.
 		-- 아직 미등록이면 기존 등록 세계 해도를 은은한 바탕으로 사용하며, 카드 규칙은 그대로 둔다.
-		local regionBattleArt = {
-			europe = "CardArt/battle_europe", east_asia = "CardArt/battle_east_asia",
-			middle_east = "CardArt/battle_middle_east", new_world = "CardArt/battle_new_world",
-			africa = "CardArt/battle_africa", southeast_asia = "CardArt/battle_southeast_asia",
-		}
-		local regionArtKey = opts.cardOnly and m.faction and regionBattleArt[m.faction.me]
-		local dawnBoardKey = "CardArt/ui_battle_dawn"
-		local showDawn = opts.cardOnly and AssetIds[dawnBoardKey] ~= nil
-		local boardArtKey = if regionArtKey and AssetIds[regionArtKey] then regionArtKey
-			elseif showDawn then dawnBoardKey
+		local boardArtKey = if opts.cardOnly then "CardArt/ui_battle_decks"
 			elseif AssetIds["CardArt/battle_board"] then "CardArt/battle_board" else "CardArt/event_chart_world"
 		local boardArt = Instance.new("ImageLabel")
 		boardArt.Name = "NavalCardBattleBoard"
 		boardArt.Size = UDim2.fromScale(1, 1)
 		boardArt.BackgroundTransparency = 1
 		boardArt.BorderSizePixel = 0
-		boardArt.ScaleType = Enum.ScaleType.Crop
+		boardArt.ScaleType = if opts.cardOnly then Enum.ScaleType.Stretch else Enum.ScaleType.Crop
 		boardArt.Image = if AssetIds[boardArtKey] then "rbxassetid://" .. tostring(AssetIds[boardArtKey]) else ""
-		boardArt.ImageTransparency = if opts.cardOnly then (if boardArtKey == dawnBoardKey then 0.03 else 0.14)
+		boardArt.ImageTransparency = if opts.cardOnly then 0
 			elseif cfg then 0.64 elseif boardArtKey == "CardArt/battle_board" then 0.07 else 0.58
 		boardArt.ZIndex = 1
 		boardArt.Parent = bg
@@ -2798,6 +2789,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		chartMark.Image = "rbxassetid://" .. AssetIds["Menu/chart_compass"]
 		chartMark.ImageTransparency = if string.find(boardArtKey, "CardArt/battle_", 1, true) == 1 then 1 else 0.92
 		chartMark.ImageColor3 = Color3.fromRGB(214, 170, 96)
+		chartMark.Visible = not opts.cardOnly
 		chartMark.Parent = bg
 		local battleLine = Instance.new("Frame")
 		battleLine.AnchorPoint = Vector2.new(0, 0.5)
@@ -2806,6 +2798,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		battleLine.BackgroundColor3 = Color3.fromRGB(214, 170, 96)
 		battleLine.BorderSizePixel = 0
 		battleLine.ZIndex = 3
+		battleLine.Visible = not opts.cardOnly
 		battleLine.Parent = bg
 		local lineFade = Instance.new("UIGradient")
 		lineFade.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 0.9) })
@@ -2884,14 +2877,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local roundResultTick = 0
 
 		local boardFrame = Instance.new("Frame")
-		boardFrame.Position = if compactCards then UDim2.fromScale(0.13, 0.121) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.2, if opts.cardOnly then 0.13 else 0.14)
-		boardFrame.Size = if compactCards then UDim2.fromScale(0.858, 0.596) else UDim2.fromScale(if opts.cardOnly then 0.76 else 0.78, if opts.cardOnly then 0.52 else 0.56)
+		boardFrame.Position = if opts.cardOnly then UDim2.fromScale(0.14, 0.085) else UDim2.fromScale(0.2, 0.14)
+		boardFrame.Size = if opts.cardOnly then UDim2.fromScale(if compactCards then 0.84 else 0.64, 0.665) else UDim2.fromScale(0.78, 0.56)
 		boardFrame.BackgroundTransparency = 1
 		boardFrame.Parent = g
 		-- 왼쪽 정보판: 양쪽 합계 원, 목숨 보석, 멈춤 표시, 날씨
 		local panel = Instance.new("Frame")
-		panel.Position = if compactCards then UDim2.fromScale(0.012, 0.121) else UDim2.fromScale(if opts.cardOnly then 0.79 else 0.02, 0.14)
-		panel.Size = if compactCards then UDim2.fromScale(0.108, 0.596) else UDim2.fromScale(0.17, 0.56)
+		panel.Position = if opts.cardOnly then UDim2.fromScale(0.012, 0.085) else UDim2.fromScale(0.02, 0.14)
+		panel.Size = if opts.cardOnly then UDim2.fromScale(0.12, 0.665) else UDim2.fromScale(0.17, 0.56)
 		panel.BackgroundColor3 = if opts.cardOnly then CardTheme.leather else Color3.fromRGB(30, 23, 19)
 		panel.BorderSizePixel = 0
 		panel.Parent = g
@@ -3094,8 +3087,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- [손패 받침대] 카드 아이콘·터치 확대 기능은 기존 ScrollingFrame에서 처리한다.
 		local handTray = Instance.new("Frame")
 		handTray.Name = "NavalCardHandTray"
-		handTray.Position = if compactCards then UDim2.fromScale(0.012, 0.725) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.015, if opts.cardOnly then 0.66 else 0.715)
-		handTray.Size = if compactCards then UDim2.fromScale(0.776, 0.267) else UDim2.fromScale(if opts.cardOnly then 0.76 else 0.75, if opts.cardOnly then 0.335 else 0.275)
+		handTray.Position = if compactCards then UDim2.fromScale(0.012, 0.765) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.015, if opts.cardOnly then 0.765 else 0.715)
+		handTray.Size = if compactCards then UDim2.fromScale(0.776, 0.225) else UDim2.fromScale(if opts.cardOnly then 0.76 else 0.75, if opts.cardOnly then 0.225 else 0.275)
 		handTray.BackgroundColor3 = if opts.cardOnly then CardTheme.leather else Color3.fromRGB(18, 39, 58)
 		handTray.BackgroundTransparency = if opts.cardOnly then 0.6 else 0.27
 		handTray.BorderSizePixel = 0
@@ -3111,8 +3104,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		trayGradient.Rotation = 90
 		trayGradient.Parent = handTray
 		local handFrame = Instance.new("ScrollingFrame")
-		handFrame.Position = if compactCards then UDim2.fromScale(0.018, 0.729) else UDim2.fromScale(if opts.cardOnly then 0.025 else 0.02, if opts.cardOnly then 0.665 else 0.72)
-		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.259) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.325 else 0.26)
+		handFrame.Position = if compactCards then UDim2.fromScale(0.018, 0.769) else UDim2.fromScale(if opts.cardOnly then 0.025 else 0.02, if opts.cardOnly then 0.769 else 0.72)
+		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.219) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.219 else 0.26)
 		handFrame.BackgroundTransparency = 1
 		handFrame.BorderSizePixel = 0
 		handFrame.ScrollingDirection = Enum.ScrollingDirection.X
@@ -4592,9 +4585,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local rf = Instance.new("Frame")
 				if opts.cardOnly then
 					-- 전열 사이에는 양쪽 진영을 구분하는 중앙 통로를 둔다.
-					local laneHeight, gap, centerGap = 0.232, 0.014, 0.044
-					rf.Position = UDim2.fromScale(0, (k - 1) * (laneHeight + gap) + (if k > 2 then centerGap - gap else 0))
-					rf.Size = UDim2.fromScale(1, laneHeight)
+					local laneTop = ({ 0, 0.208, 0.565, 0.776 })[k]
+					rf.Position = UDim2.fromScale(0, laneTop)
+					rf.Size = UDim2.fromScale(1, 0.205)
 				else
 					rf.Position = UDim2.fromScale(0, (k - 1) / 4)
 					rf.Size = UDim2.fromScale(1, 1 / 4 - 0.016)
@@ -4602,7 +4595,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				-- [6열 고급 전장] 적은 진홍, 아군은 남청으로 표시한다. 전투 위치와 계산은 불변.
 				rf.BackgroundColor3 = if opts.cardOnly then (if side == "me" then CardTheme.allied else CardTheme.rival)
 					elseif side == "me" then Color3.fromRGB(18, 57, 74) else Color3.fromRGB(65, 35, 54)
-				rf.BackgroundTransparency = if opts.cardOnly then 0.66 elseif cfg then 0.53 else 0.32
+				rf.BackgroundTransparency = if opts.cardOnly then 0.83 elseif cfg then 0.53 else 0.32
 				rf.BorderSizePixel = 0
 				rf.Parent = boardFrame
 				local laneGradient = Instance.new("UIGradient")
@@ -4639,10 +4632,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if not compactCards then emblem(rf, rowIcons[row], UDim2.new(0, 4, 0.5, 0), UDim2.new(0, 21, 0.8, 0)) end
 				local mult, adv, dis = BC.rowMatchup(m, side, row)
 				local tag = label(rf, string.format("%s\n%d%s", rowName(row), BC.rowTotal(m, side, row), if adv and dis then " ▲▼" elseif adv then t(" ▲상성", " ▲Adv") elseif dis then t(" ▼불리", " ▼Dis") else "") .. (if BC.activeTactic(m.rows[side][row]) then "\n" .. BC.activeTactic(m.rows[side][row]) else ""), 13, Color3.fromRGB(246, 208, 130))
-				tag.Position = if compactCards then UDim2.new(1, -40, 0, 0) else UDim2.fromOffset(29, 0)
+				tag.Position = if compactCards then UDim2.fromOffset(6, 0) else UDim2.fromOffset(29, 0)
 				tag.Size = UDim2.new(0, if compactCards then 36 else 68, 1, 0)
 				if compactCards then
-					-- 줄 이름은 오른쪽 끝에 흐리게 (궨트처럼 점수는 왼쪽, 카드는 가운데)
+					-- 줄 이름은 왼쪽, 점수는 오른쪽, 카드는 가운데에 둔다.
 					tag.Text = rowName(row)
 					tag.TextSize = 11
 					tag.TextWrapped = true
@@ -4668,8 +4661,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					-- 줄 점수 원형 배지 (퀜트식)
 					local badge = Instance.new("TextLabel")
 					badge.Name = "RowScoreBadge"
-					badge.AnchorPoint = if compactCards then Vector2.new(0, 0.5) else Vector2.new(1, 0.5)
-					badge.Position = if compactCards then UDim2.new(0, 6, 0.5, 0) else UDim2.new(1, -6, 0.5, 0)
+					badge.AnchorPoint = Vector2.new(1, 0.5)
+					badge.Position = UDim2.new(1, -6, 0.5, 0)
 					badge.Size = if compactCards then UDim2.fromOffset(34, 34) else UDim2.fromOffset(44, 44)
 					badge.BackgroundColor3 = if adv and not dis then Color3.fromRGB(60, 120, 70) elseif dis and not adv then Color3.fromRGB(130, 60, 50) else Color3.fromRGB(32, 24, 18)
 					badge.BorderSizePixel = 0
