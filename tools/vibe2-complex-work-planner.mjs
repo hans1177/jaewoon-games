@@ -516,17 +516,49 @@ export function planComplexGameWork({order={},intent,sourceIndex,sourceRoot,resp
  if(!explicit||typeof explicit!=='object'||Array.isArray(explicit))return blocked('INVALID_DEPENDENCY');
  const edgesByOwner=new Map();
  for(const edge of index.edges){
+  if(!edge.to)continue;
   if(!edgesByOwner.has(edge.from))edgesByOwner.set(edge.from,new Set());
   edgesByOwner.get(edge.from).add(edge.to);
  }
+ // [복합 호출 연결] 계획 중 새로 연결될 함수도 전체 호출 그래프에 먼저 반영한다.
+ // 기존에 존재하던 무관한 재귀는 건드리지 않고, 새 연결이 닫는 순환만 거부한다.
+ const newCalls=[];
+ for(const node of nodes){
+  if(node.operation!=='existing-call')continue;
+  const from=node.owner.id;
+  for(const callee of node.boundCalleeSymbols||[]){
+   newCalls.push({from,to:callee.id});
+   if(!edgesByOwner.has(from))edgesByOwner.set(from,new Set());
+   edgesByOwner.get(from).add(callee.id);
+  }
+ }
+ const reachable=new Map();
+ const descendants=id=>{
+  if(!reachable.has(id)){
+   const visited=new Set(),pending=[id];
+   while(pending.length){
+    const next=pending.pop();
+    if(visited.has(next))continue;
+    visited.add(next);
+    for(const child of edgesByOwner.get(next)||[])if(!visited.has(child))pending.push(child);
+   }
+   reachable.set(id,visited);
+  }
+  return reachable.get(id);
+ };
+ for(const edge of newCalls)if(descendants(edge.to).has(edge.from))
+  return blocked('NEW_CALL_DEPENDENCY_CYCLE');
  const resolveDependency=key=>nodes.filter(n=>n.id===key||
   n.functionName+(n.callback?'::'+n.callback:'')===key||
   (n.requirementIds||[]).includes(key));
  for(const node of nodes){
   for(const other of nodes){
    if(node===other)continue;
+   if(node.owner.id===other.owner.id)continue;
    if(edgesByOwner.get(node.owner.id)?.has(other.owner.id)||
-      edgesByOwner.get(node.owner.parent)?.has(other.owner.id))node.dependsOn.push(other.id);
+      edgesByOwner.get(node.owner.parent)?.has(other.owner.id)||
+      (node.operation==='existing-call'&&(node.boundCalleeSymbols||[])
+       .some(callee=>descendants(callee.id).has(other.owner.id))))node.dependsOn.push(other.id);
   }
  }
  for(const [selector,dependencies] of Object.entries(explicit)){
