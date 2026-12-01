@@ -320,22 +320,21 @@ return function(D, S)
 		if #state.companions > slots then
 			return false, "새 기함의 동료 정원은 " .. tostring(slots) .. "명이에요 (현재 " .. tostring(#state.companions) .. "명). 먼저 동료를 정리해 주세요"
 		end
-		local oldDef = S.State.shipDef(state)
 		local oldId, oldHull, oldDesign = state.ship.id, state.ship.hull, state.ship.sailDesign
 		state.fleet[idx] = { id = oldId, hull = oldHull, sailDesign = oldDesign }
 		state.ship.id = f.id
 		state.ship.sailDesign = f.sailDesign
 		local rdef = S.State.shipDef(state)
 		state.ship.hull = math.min(f.hull, rdef.hull)
-		state.ship.crew = math.min(state.ship.crew, newDef.crew)
 		if S.State.cargoUsed(state) > S.State.cargoCapacity(state) then
 			state.fleet[idx] = f
 			state.ship.id = oldId
 			state.ship.sailDesign = oldDesign
 			state.ship.hull = oldHull
-			state.ship.crew = math.min(state.ship.crew, oldDef.crew)
 			return false, "화물을 먼저 비워 주세요"
 		end
+		-- 교체가 확정된 뒤에만 새 기함의 선원 상한을 적용한다.
+		state.ship.crew = math.min(state.ship.crew, newDef.crew)
 		return true, string.format("%s이(가) 새 기함이 되었다", newDef.name)
 	end
 

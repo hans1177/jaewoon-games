@@ -1414,14 +1414,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- [등록·사용 권한 관문] 기존 AssetIds에 등록된 추가 액세서리만 장착 시도한다.
 	-- 등록 전에는 기등록 복식만 사용한다. 기존 프로필 표는 수정하지 않는다.
 	local profession = npcOutfit and model:GetAttribute("AppearanceProfession")
-	local professionAccessory = detailAllowed and profession and NPC_PROFESSION_ACCESSORY[profession]
+	-- [기존 문화권 보존] 프로필 기본 장신구도 근세 유럽 범위에서만 선택한다.
+	-- 한자 동맹 문화권은 기존 복장 정책과 분리하여 유럽 장신구의 허용 범위에만 포함한다.
+	local accessoryAllowed = npcOutfit and type(year) == "number" and year >= 1500 and year < 1800
+		and (EUROPEAN_DETAIL_CULTURES[culture] == true or culture == "hanse")
+	local professionAccessory = accessoryAllowed and profession and NPC_PROFESSION_ACCESSORY[profession]
 	local professionModel = professionAccessory and peopleNow and peopleNow:FindFirstChild(professionAccessory[1])
 	local accessory = professionAccessory and AssetIds["People/" .. professionAccessory[1]]
 		and professionModel and professionModel:IsA("Model")
-		and professionAccessory or (npcOutfit and NPC_REGISTERED_ACCESSORY[profile])
+		and professionAccessory or (accessoryAllowed and NPC_REGISTERED_ACCESSORY[profile])
 	-- [기등록 액세서리 개성] 머리핀과 리본은 성별/직업을 보존하며 기존 실물 중 한 가지를 선택한다.
 	-- 신규 자산 번호 없이 개인 해시의 머리 변형만 사용해 같은 마을 주민의 반복을 줄인다.
-	if detailAllowed and not professionAccessory and (profile == "citizen_female"
+	if accessoryAllowed and not professionAccessory and (profile == "citizen_female"
 		or profile == "citizen_official_female" or profile == "citizen_worker_female")
 		and (tonumber(model:GetAttribute("NpcHairVariant")) or 1) % 2 == 0 then
 		local alternate = if profile == "citizen_official_female" then NPC_REGISTERED_ACCESSORY.citizen_female
@@ -1431,7 +1435,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	end
 	-- [직업·신분·문화권 기반 무료 복식] 개인별 헤어 해시로 등록 완료된 실물 후보를 1개만 선택한다.
 	-- 모바일 원거리에서는 추가 후보를 포기하고 기존 복식을 보존한다. 번호 미발급 시 기존 장신구 유지.
-	local cc0Choices = detailAllowed and profession and NPC_CC0_WARDROBE[profession]
+	local cc0Choices = accessoryAllowed and profession and NPC_CC0_WARDROBE[profession]
 	if cc0Choices and #cc0Choices > 0 and detailLimit > 3 then
 		local variant = math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1)
 		for offset = 0, #cc0Choices - 1 do
@@ -1439,7 +1443,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			local loaded = peopleNow and peopleNow:FindFirstChild(selected[1])
 			if AssetIds["People/" .. selected[1]] and loaded and loaded:IsA("Model") then
 				accessory = selected
-				model:SetAttribute("NpcExternalAccessorySelected", selected[1])
 				break
 			end
 		end
@@ -1532,6 +1535,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
 		local jobProp = propGroup ~= nil
 		local slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
+		-- [기존 고밀도 모자] 원본 증빙 7696 삼각형: 6000 주민 제작 예산을 단독 초과한다.
+		-- 기존 모자가 있는 모바일 원거리 주민만 실물 깃털모자를 숨긴다. 근거리에서 같은 슬롯을 복원한다.
+		if npcOutfit and assetName == "acc_feather_hat" and UserInputService.TouchEnabled
+			and detailLimit == 3 and model:FindFirstChild("Hat") then
+			local inactive = model:FindFirstChild(slotName)
+			if inactive then
+				for _, part in inactive:GetDescendants() do
+					if part:IsA("BasePart") then part.LocalTransparencyModifier = 1 end
+				end
+			end
+			lodHidden += 1
+			continue
+		end
 		-- [모바일 원거리] 소형 직업 도구는 렌더링에서만 제외한다.
 		-- 기존 소품은 보관해 가까워질 때 재복제 없이 복구한다.
 		if jobProp and UserInputService.TouchEnabled and detailLimit == 3 then
@@ -1733,9 +1749,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local frontOverlap = ext.Z * 0.5 / target.Size.Z - hairOffsetZ - 0.42
 					hairOffsetZ += math.clamp(frontOverlap, 0, 0.18)
 				end
-			elseif (npcOutfit or bossSpecs ~= nil) and assetName == "acc_sailor_headband" and boneName == "Head" then
-				-- 머리띠의 실제 아래 경계를 이마 위로 올려 눈과 얼굴 중앙을 가리지 않는다.
-				hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
+			elseif (npcOutfit or bossSpecs ~= nil) and boneName == "Head" then
+				-- 실제 확대 후 경계 하단을 이마 위로 제한한다. 고정 중심 높이만으로는 큰 모자가 얼굴을 가린다.
+				if assetName == "acc_sailor_headband" or assetName == "acc_feather_hat"
+					or assetName == "cc0_crown" or assetName == "cc0_crown_ornate" then
+					hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
+				elseif (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow")
+					and hairOffsetZ - ext.Z * 0.5 / target.Size.Z < -0.35 then
+					-- 앞쪽으로 돌출되는 머리 장식만 얼굴 위로 올리고 뒤쪽 리본은 원래 위치를 유지한다.
+					hairOffsetY = math.max(hairOffsetY, 0.20 + ext.Y * 0.5 / target.Size.Y)
+				end
+			elseif npcOutfit and assetName == "acc_guild_badge" and boneName == "UpperTorso" then
+				-- 몸통 앞면과 배지 뒷면 사이의 최소 간격. 원래 더 바깥에 있으면 이동하지 않는다.
+				hairOffsetZ = math.min(hairOffsetZ, -0.5 - (ext.Z * 0.5 + 0.02) / target.Size.Z)
 			end
 			-- [수염·소매·장화 부착 위치] 수염은 얼굴 앞면(-Z)과 턱 아래(-Y)에 맞춘다.
 			-- 실제 R15 Head 관절을 따라가는 용접은 유지하고 피부/얼굴 데칼을 가리지 않게 크기를 제한한다.
@@ -1743,6 +1769,58 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then -0.29 else hairOffsetY),
 				target.Size.Z * (if beard then -0.42 else hairOffsetZ))
 				* CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
+			-- [기존 장신구 층 간격] 이미 착용된 가시 헤어·허리 복장의 실제 경계를 관절 좌표에서 비교한다.
+			-- 모자 전체를 머리 위로 띄우거나 원본 머리를 숨기지 않고 작은 장식만 제한적으로 바깥으로 이동한다.
+			if npcOutfit and ((boneName == "Head" and (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow"))
+				or (boneName == "LowerTorso" and string.sub(assetName, 1, 4) == "cc0_")) then
+				local skinCf, skinSize = skin:GetBoundingBox()
+				local localSkin = target.CFrame:ToObjectSpace(skinCf)
+				local skinHalf = skinSize * 0.5
+				local skinExtent = Vector3.new(
+					math.abs(localSkin.XVector.X) * skinHalf.X + math.abs(localSkin.YVector.X) * skinHalf.Y + math.abs(localSkin.ZVector.X) * skinHalf.Z,
+					math.abs(localSkin.XVector.Y) * skinHalf.X + math.abs(localSkin.YVector.Y) * skinHalf.Y + math.abs(localSkin.ZVector.Y) * skinHalf.Z,
+					math.abs(localSkin.XVector.Z) * skinHalf.X + math.abs(localSkin.YVector.Z) * skinHalf.Y + math.abs(localSkin.ZVector.Z) * skinHalf.Z)
+				local center = localSkin.Position
+				-- 머리핀/리본은 옆면, 허리 소품은 원래 위치의 우세 방향을 유지한다.
+				local axisX = boneName == "Head" or math.abs(center.X) / target.Size.X >= math.abs(center.Z) / target.Size.Z
+				local direction = if (if axisX then center.X else center.Z) < 0 then -1 else 1
+				local displacement = 0
+				for _, layer in model:GetChildren() do
+					local eligible = layer:IsA("Model") and (if boneName == "Head"
+						then string.match(layer.Name, "^R15Asset_hair_.+_Head$") ~= nil and not layer.Name:find("hair_beard", 1, true)
+						else string.match(layer.Name, "^R15Asset_outfit_.+_LowerTorso$") ~= nil)
+					if not eligible then continue end
+					local visible = false
+					for _, mesh in layer:GetDescendants() do
+						if mesh:IsA("BasePart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
+							visible = true
+							break
+						end
+					end
+					if not visible then continue end
+					local layerCf, layerSize = layer:GetBoundingBox()
+					local localLayer = target.CFrame:ToObjectSpace(layerCf)
+					local half = layerSize * 0.5
+					local extent = Vector3.new(
+						math.abs(localLayer.XVector.X) * half.X + math.abs(localLayer.YVector.X) * half.Y + math.abs(localLayer.ZVector.X) * half.Z,
+						math.abs(localLayer.XVector.Y) * half.X + math.abs(localLayer.YVector.Y) * half.Y + math.abs(localLayer.ZVector.Y) * half.Z,
+						math.abs(localLayer.XVector.Z) * half.X + math.abs(localLayer.YVector.Z) * half.Y + math.abs(localLayer.ZVector.Z) * half.Z)
+					local delta = center - localLayer.Position
+					if math.abs(delta.X) < skinExtent.X + extent.X and math.abs(delta.Y) < skinExtent.Y + extent.Y
+						and math.abs(delta.Z) < skinExtent.Z + extent.Z then
+						local penetration = if axisX then skinExtent.X + extent.X - delta.X * direction
+							else skinExtent.Z + extent.Z - delta.Z * direction
+						-- 장착 부위에서 분리되지 않도록 이동 상한을 둔다. 경계 교차는 실제 메시 관통 확정이 아니다.
+						displacement = math.max(displacement, penetration + 0.02)
+					end
+				end
+				local axisSize = if axisX then target.Size.X else target.Size.Z
+				displacement = math.min(displacement, axisSize * (if boneName == "Head" then 0.08 else 0.18))
+				if displacement > 0 then
+					local shift = if axisX then Vector3.new(direction * displacement, 0, 0) else Vector3.new(0, 0, direction * displacement)
+					skin:PivotTo(skin:GetPivot() + target.CFrame:VectorToWorldSpace(shift))
+				end
+			end
 			for _, part in parts do
 				part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = false, false, false, false
 				part.Massless = true
@@ -2095,8 +2173,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 						and string.find(previous.Name, "hair_beard", 1, true) == nil and previous.Name ~= slotName then previous:Destroy() end
 				end
 				model:SetAttribute("NpcVisibleHairMesh", assetName)
-			elseif npcOutfit and (string.sub(assetName, 1, 4) == "acc_" or string.sub(assetName, 1, 4) == "cc0_") then
-				model:SetAttribute("NpcVisibleAccessoryMesh", assetName)
 			end
 		else
 			-- [진단] 예전에는 어떤 런타임 오류든 fit_failed 한 단어로 숨겼다.
@@ -2218,7 +2294,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				if worn:IsA("Model") and worn.Name ~= selectedSlot
 					and (string.sub(worn.Name, 1, 13) == "R15Asset_cc0_"
 						or string.sub(worn.Name, 1, 13) == "R15Asset_acc_") then
-					worn:Destroy()
+					-- 원거리에서 선택 해제된 기존 무료 장신구는 아래 LOD 구간에서 숨기고 재사용한다.
+					if not (UserInputService.TouchEnabled and detailLimit == 3
+						and string.sub(worn.Name, 1, 13) == "R15Asset_cc0_") then
+						worn:Destroy()
+					end
 				end
 			end
 		end
@@ -2245,15 +2325,61 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				end
 			end
 		end
+		local crownVisible = false
+		for _, name in { "R15Asset_cc0_crown_Head", "R15Asset_cc0_crown_ornate_Head" } do
+			local crown = model:FindFirstChild(name)
+			if crown then
+				for _, mesh in crown:GetDescendants() do
+					if mesh:IsA("BasePart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
+						crownVisible = true
+						break
+					end
+				end
+			end
+			if crownVisible then break end
+		end
 		for _, piece in model:GetChildren() do
 			if piece:IsA("BasePart") and piece.Name == "Hat" then
-				if featherVisible then
+				if crownVisible then
+					piece.Transparency = 1
+				elseif featherVisible then
 					piece.Transparency = if piece:GetAttribute("NpcHatCrown") == true then 0 else 1
 				else
 					piece.Transparency = 0
 				end
 			end
 		end
+	end
+	-- [기존 장신구 실측] 교체/거리 숨김이 끝난 뒤 살아 있는 가시 슬롯만 다시 집계한다.
+	-- 선택 시점이나 신규 복제 결과만 기록하면 기존 슬롯 복귀와 실패 시 이전 이름이 남는다.
+	if npcOutfit then
+		accessoryVisible = 0
+		local visibleAccessory = nil
+		local selectedSlot = accessory and ("R15Asset_" .. accessory[1] .. "_" .. accessory[2])
+		local preferredVisible = false
+		for _, worn in model:GetChildren() do
+			if worn:IsA("Model") then
+				local wornAsset = string.match(worn.Name, "^R15Asset_(.+)_[^_]+$")
+				local isAccessory = wornAsset and (string.sub(wornAsset, 1, 4) == "acc_"
+					or string.sub(wornAsset, 1, 4) == "cc0_")
+				if isAccessory or wornAsset == "hair_beard" then
+					for _, part in worn:GetDescendants() do
+						if part:IsA("BasePart") and part.Transparency < 0.95 and part.LocalTransparencyModifier < 0.95 then
+							accessoryVisible += 1
+							if isAccessory and (worn.Name == selectedSlot or not preferredVisible
+								and (not visibleAccessory or wornAsset < visibleAccessory)) then
+								visibleAccessory = wornAsset
+								preferredVisible = worn.Name == selectedSlot
+							end
+							break
+						end
+					end
+				end
+			end
+		end
+		model:SetAttribute("NpcVisibleAccessoryMesh", visibleAccessory)
+		model:SetAttribute("NpcExternalAccessorySelected", if visibleAccessory
+			and string.sub(visibleAccessory, 1, 4) == "cc0_" then visibleAccessory else nil)
 	end
 	-- [검증용 진단] 저장·경제와 무관한 표시 상태. 근거리(detailLimit 99) 생략은 0이어야 한다.
 	model:SetAttribute("OutfitVisibleCount", visibleCount)

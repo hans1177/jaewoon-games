@@ -215,10 +215,18 @@ return function(D)
 	end
 
 	function State.removeCargo(state, goodId, amount)
-		local left = (state.cargo[goodId] or 0) - amount
+		local owned = state.cargo[goodId] or 0
+		local left = owned - amount
 		state.cargo[goodId] = if left > 0 then left else nil
 		if left <= 0 then
 			state.basis[goodId] = nil
+		end
+		-- 희귀 화물도 실제 화물 차감 경로에서 한 번만 소비한다(판매·납품·압수 공통).
+		local tradeFun = state.stats.tradeFun
+		local rare = tradeFun and tradeFun.rare and tradeFun.rare[goodId]
+		if rare then
+			rare.qty = math.max(0, math.min(rare.qty, owned) - math.max(0, amount))
+			if rare.qty <= 0 or state.day > rare.untilDay then tradeFun.rare[goodId] = nil end
 		end
 	end
 

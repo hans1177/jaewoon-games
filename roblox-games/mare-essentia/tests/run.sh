@@ -211,6 +211,53 @@ print("MARE_PORT_LIGHT_LIFECYCLE=PASS")
 print("MARE_MODEL_GEOMETRY_AND_R15_REPAIR=PASS")
 PY
 
+echo "== 기존 장신구 실제 가시 상태 검사 =="
+python3 - "$ROOT/src/ReplicatedStorage/Shared/Pose.luau" "$TMP/accessory_visibility.luau" <<'PY'
+import pathlib, sys
+pose = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+start = pose.index("-- [기존 장신구 실측]")
+end = pose.index("-- [검증용 진단]", start)
+block = pose[start:end]
+prelude = '''
+local function slot(name, transparency, localTransparency)
+    local part = {Transparency = transparency, LocalTransparencyModifier = localTransparency}
+    function part:IsA(kind) return kind == "BasePart" end
+    local worn = {Name = name}
+    function worn:IsA(kind) return kind == "Model" end
+    function worn:GetDescendants() return {part} end
+    return worn
+end
+local function inspect(children, accessory)
+    local attrs = {NpcVisibleAccessoryMesh = "stale", NpcExternalAccessorySelected = "stale"}
+    local model = {}
+    function model:GetChildren() return children end
+    function model:SetAttribute(key, value) attrs[key] = value end
+    local npcOutfit, accessoryVisible = true, 99
+'''
+postlude = '''
+    return accessoryVisible, attrs.NpcVisibleAccessoryMesh, attrs.NpcExternalAccessorySelected
+end
+local hat = slot("R15Asset_acc_feather_hat_Head", 0, 0)
+local old = slot("R15Asset_cc0_ring_1_RightHand", 0, 1)
+local beard = slot("R15Asset_hair_beard_Head", 0, 0)
+local hidden = slot("R15Asset_acc_ribbon_bow_Head", 1, 0)
+local n, visible, external = inspect({old, hat, beard, hidden}, {"acc_feather_hat", "Head"})
+assert(n == 2 and visible == "acc_feather_hat" and external == nil)
+n, visible, external = inspect({old, hidden}, {"cc0_ring_1", "RightHand"})
+assert(n == 0 and visible == nil and external == nil)
+local ring = slot("R15Asset_cc0_ring_1_RightHand", 0, 0)
+n, visible, external = inspect({hat, ring}, {"cc0_ring_1", "RightHand"})
+assert(n == 2 and visible == "cc0_ring_1" and external == "cc0_ring_1")
+n, visible, external = inspect({hat, old}, {"cc0_ring_1", "RightHand"})
+assert(n == 1 and visible == "acc_feather_hat" and external == nil)
+n, visible, external = inspect({beard}, nil)
+assert(n == 1 and visible == nil and external == nil)
+print("MARE_EXISTING_ACCESSORY_VISIBILITY=PASS")
+'''
+pathlib.Path(sys.argv[2]).write_text(prelude + block + postlude, encoding="utf-8")
+PY
+(cd "$TMP" && "$LUAU" accessory_visibility.luau)
+
 echo "== 무기 연타·아이콘 스킬·저장 회귀 검사 =="
 (cd "$ROOT/../.." && node --test qa/mare-essentia-datastore-name.test.mjs)
 

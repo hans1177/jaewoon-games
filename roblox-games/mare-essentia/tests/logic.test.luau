@@ -1496,6 +1496,21 @@ do
 	wreck.ship.hull = 5
 	ok = act(wreck, "Sail", { portId = "amsterdam" })
 	check("damaged ship cannot sail", ok == false)
+	-- 거절된 출항이 미처리 사건과 기존 항해 보상을 지우지 않는지 확인한다.
+	wreck.voyageChoice = { kind = "merchant", amount = 50 }
+	wreck.voyageBonusDays = 3
+	wreck.seaBoss = { id = "kraken" }
+	local oldChoice, oldBoss = wreck.voyageChoice, wreck.seaBoss
+	local oldDay, oldSupply = wreck.day, wreck.ship.supplies
+	check("rejected damaged departure preserves pending voyage", not act(wreck, "Sail", { portId = "amsterdam" })
+		and wreck.voyageChoice == oldChoice and wreck.voyageBonusDays == 3 and wreck.seaBoss == oldBoss
+		and wreck.day == oldDay and wreck.ship.supplies == oldSupply)
+	local locked = newState()
+	locked.voyageBonusDays = 4
+	locked.voyageChoice = { kind = "merchant", amount = 20 }
+	check("rejected locked destination preserves pending voyage", not act(locked, "Sail", { portId = "nagasaki" })
+		and locked.voyageBonusDays == 4 and locked.voyageChoice ~= nil)
+
 end
 
 -- 6. 증기선: 연구 → 구매 → 석탄 소모 ---------------------------------------
@@ -1645,6 +1660,22 @@ do
 	act(fl, "ResolveBattle", { flee = true })
 	check("flee failure settles battle", fl.pendingBattle == nil and fl.lastBattle.fled == false)
 	check("resolve without battle fails", not (act(fl, "ResolveBattle", {})))
+	local insured: any = newState()
+	insured.insured, insured.coins = true, 1000
+	insured.cargo.wool = 10
+	local opened = act(insured, "Hunt", {})
+	if opened and insured.pendingBattle then
+		insured.pendingBattle.winner = "b"
+		insured.pendingBattle.reason = "sunk"
+		local settled, msg = act(insured, "ResolveBattle", {})
+		check("insured defeat preserves cargo and reports accurately", settled and insured.coins == 1000
+			and insured.cargo.wool == 10 and insured.insured == false
+			and string.find(msg or "", "보험 덕에 손실은 없었다", 1, true) ~= nil
+			and string.find(msg or "", "화물 절반", 1, true) == nil)
+	else
+		check("insured defeat fixture", false)
+	end
+
 
 	-- 승패에 따라 보상/손실이 다르다
 	local win = newState()
@@ -2091,6 +2122,20 @@ do
 	poor.portId = "london"
 	local okP, msgP = act(poor, "BuyFleetShip", { shipId = "fluyt" })
 	check("fleet: needs fame/coins", not okP and msgP ~= nil)
+	-- 유지비로 선단이 줄어 화물 초과 상태가 된 경우에도 실패한 기함 교체는 원상태를 보존한다.
+	local swap: any = newState()
+	swap.ship.id, swap.ship.crew, swap.ship.hull = "caravel", 20, 80
+	swap.fleet = { { id = "fluyt", hull = 90 } }
+	swap.cargo.wool = S.State.cargoCapacity(swap) + 100
+	local oldFleet, oldCoins, oldCargo = swap.fleet[1], swap.coins, swap.cargo.wool
+	check("fleet: rejected flagship switch preserves crew", not act(swap, "SetFlagship", { index = 1 })
+		and swap.ship.crew == 20 and swap.ship.id == "caravel" and swap.ship.hull == 80
+		and swap.fleet[1] == oldFleet and swap.coins == oldCoins and swap.cargo.wool == oldCargo)
+	check("fleet: rejected sale preserves ship and cargo", not act(swap, "SellFleetShip", { index = 1 })
+		and swap.fleet[1] == oldFleet and swap.coins == oldCoins and swap.cargo.wool == oldCargo)
+	swap.cargo.wool = 1
+	check("fleet: successful flagship switch still applies crew limit", act(swap, "SetFlagship", { index = 1 })
+		and swap.ship.id == "fluyt" and swap.ship.crew == D.Ships.Ships.fluyt.crew and swap.cargo.wool == 1)
 
 end
 
@@ -2442,6 +2487,28 @@ do
 	ok, msg = act(st, "ChallengeBoss", { bossId = "sea_serpent" })
 	check("boss cooldown blocks", not ok, msg)
 	check("view lists bosses", #S.View.build(st, ctx).bosses == #D.Bosses.Bosses)
+	-- 보스전은 도망 불가이며, 합산 선체를 기함에 직접 대입하지 않는다.
+	local pending = st.pendingBattle
+	local oldHull, oldCoins = st.ship.hull, st.coins
+	check("boss flee rejected without clearing battle", not act(st, "ResolveBattle", { flee = true })
+		and st.pendingBattle == pending and st.ship.hull == oldHull and st.coins == oldCoins)
+	local fleetBoss: any = newState("england")
+	fleetBoss.careers.battle.level = 10
+	fleetBoss.ship.id = "galleon"
+	fleetBoss.ship.hull = D.Ships.Ships.galleon.hull
+	fleetBoss.fleet = { { id = "fluyt", hull = 100 } }
+	local opened = act(fleetBoss, "ChallengeBoss", { bossId = "sea_serpent" })
+	check("fleet boss starts", opened and fleetBoss.pendingBattle ~= nil)
+	if opened and fleetBoss.pendingBattle then
+		local pb = fleetBoss.pendingBattle
+		local before = fleetBoss.ship.hull
+		pb.hull = before + S.State.fleetHull(fleetBoss) - 20
+		pb.winner, pb.reason = "draw", "stalemate"
+		check("boss distributes fleet damage", act(fleetBoss, "ResolveBattle", {})
+			and fleetBoss.ship.hull == before - 12 and fleetBoss.fleet[1].hull == 92)
+		check("boss cannot settle twice", not act(fleetBoss, "ResolveBattle", {}))
+	end
+
 
 	-- 저장 왕복과 변조 방어
 	local saved = S.State.serialize(st)
@@ -5716,6 +5783,28 @@ testDiscoveryForms()
 		local back = S.State.sanitize(S.State.serialize(s2))
 		check("교역재미: 저장/불러오기", back.stats.tradeFun ~= nil and back.stats.tradeFun.rare[lot.goodId] ~= nil)
 		check("교역재미: 화면 요약", S.View.build(s2, ctx).tradeFun ~= nil)
+		-- 판매와 납품·압수는 동일한 실제 화물 차감 함수에서 희귀 수량을 소비한다.
+		local cargo: any = newState("england")
+		cargo.portId = "london"
+		cargo.cargo.silver = 10
+		TF.get(cargo).rare.silver = { qty = 6, targets = { "london" }, untilDay = cargo.day + 10 }
+		S.State.removeCargo(cargo, "silver", 2)
+		check("희귀 화물 부분 차감", cargo.cargo.silver == 8 and TF.get(cargo).rare.silver.qty == 4)
+		local sale = TF.sellBonus(cargo, D.Ports, D.Regions, "london", "silver", 1, 100)
+		S.State.removeCargo(cargo, "silver", 1)
+		TF.commitSell(cargo, sale, 100, "silver", 1)
+		check("희귀 화물 판매 이중 차감 방지", TF.get(cargo).rare.silver.qty == 3)
+		S.State.removeCargo(cargo, "silver", 7)
+		check("희귀 화물 전량 소진 기록 삭제", cargo.cargo.silver == nil and TF.get(cargo).rare.silver == nil)
+		cargo.cargo.silver = 2
+		TF.get(cargo).rare.silver = { qty = 8, targets = { "london" }, untilDay = cargo.day + 10 }
+		local stale = TF.sellBonus(cargo, D.Ports, D.Regions, "london", "silver", 2, 100)
+		check("희귀 보너스 실물 수량 상한", stale.rareUnits == 2)
+		TF.get(cargo).rare.silver.untilDay = cargo.day - 1
+		cargo.cargo.silver += 3
+		TF.commitRareBuy(cargo, { goodId = "silver", qty = 3, targets = { "london" }, key = "test_expired" })
+		check("기한 지난 희귀 화물 재활성화 방지", TF.get(cargo).rare.silver.qty == 3)
+
 	end
 end
 testTradeFun()
