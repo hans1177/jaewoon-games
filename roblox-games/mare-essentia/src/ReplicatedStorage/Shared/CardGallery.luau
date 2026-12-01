@@ -409,7 +409,7 @@ function Gallery.build(parent, ctx, order)
 	grid.LayoutOrder = 3
 	grid.Parent = box
 	local gl = Instance.new("UIGridLayout")
-	gl.CellSize = UDim2.fromOffset(104, 149) -- [카드 목록] 세로 7:10
+	gl.CellSize = UDim2.fromOffset(104, math.round(104 / CardTheme.cardRatio))
 	gl.CellPadding = UDim2.fromOffset(8, 8)
 	gl.SortOrder = Enum.SortOrder.LayoutOrder
 	gl.Parent = grid
@@ -440,8 +440,8 @@ function Gallery.build(parent, ctx, order)
 					st.Thickness = if owned > 0 and tier == 3 then 3 else 2
 					st.Parent = tile
 					local img = Instance.new("ImageLabel")
-					img.Position = UDim2.fromOffset(4, 4)
-					img.Size = UDim2.new(1, -8, 0.68, -4)
+					img.Position = UDim2.fromScale(0.035, 0.035)
+					img.Size = UDim2.fromScale(0.93, 0.93)
 					img.BackgroundColor3 = Color3.fromRGB(88, 67, 46)
 					img.ScaleType = Enum.ScaleType.Fit
 					local key = ctx.artKey(d)
@@ -449,9 +449,22 @@ function Gallery.build(parent, ctx, order)
 					img.ImageColor3 = if owned > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(55, 55, 65) -- 못 얻은 카드는 어둡게
 					img.Parent = tile
 					corner(img, 6)
+					local region = ctx.BC.cardRegionPrefix(id)
+					local frameKey = region and REGION_FRAME[region]
+					local frameId = frameKey and ctx.AssetIds[frameKey]
+					if frameId then
+						local border = Instance.new("ImageLabel")
+						border.Name = "RegionCardFrame"
+						border.Size = UDim2.fromScale(1, 1)
+						border.BackgroundTransparency = 1
+						border.Image = "rbxassetid://" .. tostring(frameId)
+						border.Parent = tile
+					end
 					local nm = newLabel(tile, if owned > 0 then d.name else "???", 13, Color3.fromRGB(255, 237, 188), true)
-					nm.Position = UDim2.new(0, 3, 0.7, 0)
-					nm.Size = UDim2.new(1, -6, 0.3, 0)
+					nm.Position = UDim2.new(0, 5, CardTheme.artHeight, 0)
+					nm.Size = UDim2.new(1, -10, 1 - CardTheme.artHeight, -4)
+					nm.BackgroundColor3 = CardTheme.leather
+					nm.BackgroundTransparency = 0.12
 					nm.TextScaled = true
 					local lim = Instance.new("UITextSizeConstraint")
 					lim.MaxTextSize = 14
