@@ -2471,20 +2471,22 @@ function H.layoutBook()
   local ledger = facilityDetail or currentTab == "route" or currentTab == "tech"
   local rail = tabs and not ledger and (compactLandscape or (width >= 700 and width > height))
   local status = live and not facilityDetail
-  local statusInline = status and width >= 660
+  local statusInline = status and (width >= 660 or (width >= 520 and width > height and height < 440))
   local headerH = if status and not statusInline then 96 else 48
   local nextChip = H.nextStepChip
   local nextH = if live and nextChip and nextChip.Parent == mainInner and nextChip.Visible then H.mobileUI.TouchMin + 4 else 0
   local tabsTop = headerH + nextH
   local railW = if compactLandscape and rail then H.mobileUI.RailCompact elseif rail then math.clamp(math.floor(width * H.mobileUI.RailRatio), H.mobileUI.RailMin, H.mobileUI.RailMax) else 0
   local compactLedger = compactLandscape and ledger
-  local tabH, gap = if rail and compactLandscape then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin, H.mobileUI.Gap
-  local iconAbove = rail and compactLandscape
+  -- 좁은 화면의 4~5개 기능은 작은 아이콘 책갈피로 한눈에 선택한다.
+  local denseTabs = tabs and not rail and tabCount >= 4 and width < 560
+  local tabH, gap = if (rail and compactLandscape) or denseTabs then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin, H.mobileUI.Gap
+  local iconAbove = (rail and compactLandscape) or denseTabs
   local bodyX = if rail then railW + 12 else 6
   local bodyY = tabsTop + (if tabs and not rail then tabH + 12 else 6)
   local bottomInset = 6
   local recent = H.recentTab
-  local showRecent = status and recent and recent ~= currentTab and TAB_NAME[recent] ~= nil and width >= 380
+  local showRecent = status and recent and recent ~= currentTab and TAB_NAME[recent] ~= nil and width >= 380 and (not statusInline or width >= 760) and groupOf(recent) ~= grp
   local recentW = if showRecent then 100 else 0
   local statusW = if statusInline then 244 else math.max(1, width - 16 - recentW - (if showRecent then 8 else 0))
 
@@ -2525,7 +2527,7 @@ function H.layoutBook()
   tabBar.Position = UDim2.fromOffset(6, tabsTop + 4)
   local visibleW = math.max(1, width - 12)
   tabBar.Size = if rail then UDim2.new(0, railW, 1, -tabsTop - 10) else UDim2.fromOffset(visibleW, tabH + 6)
-  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if compactLedger then H.mobileUI.TabLedgerMin else H.mobileUI.TabMin, H.mobileUI.TabMax)
+  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if denseTabs then 48 elseif compactLedger then H.mobileUI.TabLedgerMin else H.mobileUI.TabMin, H.mobileUI.TabMax)
   H.tabWidth = tabWidth
   H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
   local total = tabCount * (if rail then tabH else tabWidth) + math.max(0, tabCount - 1) * gap
@@ -2544,8 +2546,8 @@ function H.layoutBook()
         icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)
       end
       if icon and caption then
-        caption.Position = if not iconAbove then UDim2.fromOffset(H.mobileUI.MenuIcon + 10, 2) else UDim2.fromOffset(4, H.mobileUI.MenuIcon + 5)
-        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 16, 1, -4) else UDim2.new(1, -8, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 7)
+        caption.Position = if not iconAbove then UDim2.fromOffset(H.mobileUI.MenuIcon + 10, 2) else UDim2.fromOffset(2, H.mobileUI.MenuIcon + 4)
+        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 16, 1, -4) else UDim2.new(1, -4, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 9)
         caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
         if limit then limit.MinTextSize = H.mobileUI.TextMin; limit.MaxTextSize = H.mobileUI.TextMax end
@@ -14506,12 +14508,14 @@ do
 		for _, q in (view.quests and view.quests.active) or {} do
 			if (q.progress or 0) >= (q.amount or math.huge) then rewards += 1 end
 		end
+		-- 상단 목표 띠와 일지에 이미 있는 현재 목표·빈 보상 안내는 반복하지 않는다.
+		if not alternative and (not counsel or duplicateAdvice) and rewards == 0 then return end
 		add(function()
 			local row = Instance.new("Frame")
 			row.Name = "MenuHomeStrip"
-			local cardCount = if duplicateAdvice then 2 else 3
-			local compact = content.AbsoluteSize.X < 606
-			local cardHeight = 144
+			local cardCount = (if alternative or (counsel and not duplicateAdvice) then 1 else 0) + (if rewards > 0 then 1 else 0)
+			local compact = content.AbsoluteSize.X < 420
+			local cardHeight = 96
 			row.Size = UDim2.new(1, -6, 0, if compact then cardCount * (cardHeight + 6) - 6 else cardHeight)
 			row.BackgroundTransparency = 1
 			local grid = Instance.new("UIGridLayout")
@@ -14566,7 +14570,7 @@ do
 				t.Size = UDim2.new(1, -16 - inset, 0, 32)
 				t.TextWrapped = true
 				t.AutomaticSize = Enum.AutomaticSize.None
-				local d = mkLabel(b, body, 16, if frameArt then INK else Color3.fromRGB(250, 244, 230), false)
+				local d = mkLabel(b, H.shortText(body, 42), 16, if frameArt then INK else Color3.fromRGB(250, 244, 230), false)
 				d.ZIndex = b.ZIndex + 1
 				d.Position = UDim2.fromOffset(8, 40)
 				d.Size = UDim2.new(1, -16, 0, cardHeight - 48)
@@ -14591,14 +14595,12 @@ do
 					end)
 				end
 			end
-			local objective = if step then step.text .. (if step.progress then "\n" .. step.progress else "") .. (if step.block then "\n주의 · " .. step.block else "") else "자유롭게 교역해 봐"
-			cell(1, "지금 할 일", objective, if step and step.block then COLORS.red else Color3.fromRGB(58, 98, 64), step and step.tab or nil)
 			if alternative then
 				cell(2, "대체 의뢰", alternative.text .. "\n" .. alternative.progress, Color3.fromRGB(58, 98, 64), alternative.tab)
-			elseif not duplicateAdvice then
-				cell(2, "추천", counsel and tostring(counsel.text) or "시세가 싼 특산품을 찾아봐", Color3.fromRGB(64, 78, 112), counsel and counsel.tab or "trade")
+			elseif counsel and not duplicateAdvice then
+				cell(2, "추천", tostring(counsel.text), Color3.fromRGB(64, 78, 112), counsel.tab)
 			end
-			cell(3, if rewards > 0 then "보상 받기" else "보상 현황", if rewards > 0 then string.format("받을 보상 %d개", rewards) else "받을 보상 없음", if rewards > 0 then Color3.fromRGB(140, 98, 34) else Color3.fromRGB(90, 84, 76), if rewards > 0 then "quest" else nil)
+			if rewards > 0 then cell(3, "보상 받기", string.format("받을 보상 %d개", rewards), Color3.fromRGB(140, 98, 34), "quest") end
 			return row
 		end)
 	end
@@ -19312,7 +19314,7 @@ function RENDERERS.quest()
 		local function fitJournalTabs()
 			local width = tabs.AbsoluteSize.X
 			if not tabs.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 112), 1, #specs)
+			local cols = math.clamp(math.floor((width + 4) / 82), 1, #specs)
 			if lastColumns == cols then return end
 			lastColumns = cols
 			local rows = math.ceil(#specs / cols)
@@ -20604,8 +20606,8 @@ H.TAB_ICON = {
 	diplomacy = { "Castle", "flag-banner-short" }, -- 승인된 외교 서신 원화가 없을 때만 기존 모델 사용
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
-	board = "의뢰 받기", quest = "의뢰 일지", explore = "지상 탐험", battle = "해적 사냥", war = "함대전", gwent = "카드 대결",
-	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "학자 보고", codex = "지식 도감", encyclopedia = "백과사전" }
+	board = "의뢰 받기", quest = "일지", explore = "탐험", battle = "해전", war = "함대전", gwent = "카드전",
+	status = "선장", yard = "조선소", crew = "동료", recruit = "동료 영입", tech = "연구", scholar = "보고", codex = "지식 도감", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.
@@ -22452,11 +22454,11 @@ do
 		local changed = 0
 		for _, d in root:GetDescendants() do
 			if d:IsA("TextLabel") and d.Visible and not d.RichText and not d:GetAttribute("CompactDone")
-				and d.TextSize <= 19 and ulen(d.Text) > 64 and not isList(d.Text) and not skipped(d) then
+				and d.TextSize <= 19 and ulen(d.Text) > 52 and not isList(d.Text) and not skipped(d) then
 				local full = d.Text
 				d:SetAttribute("CompactDone", true)
 				d:SetAttribute("FullText", full)
-				d.Text = H.shortText(full, 40) .. "  ⓘ"
+				d.Text = H.shortText(full, 32) .. "  ⓘ"
 				local hit = Instance.new("TextButton")
 				hit.Name = "FullTextHit"
 				hit.BackgroundTransparency = 1
