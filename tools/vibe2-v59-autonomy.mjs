@@ -794,14 +794,33 @@ export function runVibe59CodeLaboratory({spec={},verifiedHistory=[]}={}){
     verifiedEvidence.add(evidenceId);
     return true;
   });
+  // [실패 원인별 재탐색] 동일 승인 예시와 기존 실험 예산 안에서만 탐색 순서를 변경한다.
+  // 명시된 전략 또는 로블록스의 진화 탐색 계약을 덮어쓰지 않는다.
+  const strategyPinned=spec.strategy!=null||spec.astEvolution!=null||
+    clean(spec.platform).toUpperCase()==='ROBLOX';
+  const failureClasses={
+    VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE:'SEARCH_DEPTH_OR_OPERATOR_COVERAGE',
+    VIBE59_ALGORITHM_BOUNDARY_FAILURE:'BOUNDARY_COUNTEREXAMPLE_UNRESOLVED',
+    VIBE59_ALGORITHM_EMITTED_SOURCE_INVALID:'EMITTED_SOURCE_EXECUTION_FAILURE',
+    VIBE59_ALGORITHM_EMITTED_SOURCE_MISMATCH:'EMITTED_SOURCE_ORACLE_MISMATCH'
+  };
   const experiments=[];
+  let mode=spec.strategy==='evolution'||spec.astEvolution===true||
+    clean(spec.platform).toUpperCase()==='ROBLOX'?'evolution':'enumerative';
+  let nextAction='INITIAL_PROFILE';
   for(const profile of profiles){
+    const action=nextAction,searchMode=mode==='evolution'?'EVOLUTION_FIRST':'ENUMERATIVE_FIRST';
+    const profileSpec={...spec,maxDepth:profile.depth};
+    if(!strategyPinned)profileSpec.strategy=mode;
+    else if(spec.strategy==null&&spec.astEvolution==null&&clean(spec.platform).toUpperCase()==='ROBLOX')
+      profileSpec.strategy='evolution';
+    nextAction='COMPARE_EXISTING_PROFILE';
     const measured=eligibleHistory.filter(row=>row.strategy===profile.id);
     const successes=measured.filter(row=>row.outcome==='PASS').length;
     const failures=measured.filter(row=>row.outcome==='FAIL').length;
     try{
-      const result=synthesizeVibe59NumericAlgorithm({spec:{...spec,maxDepth:profile.depth}});
-      experiments.push({strategy:profile.id,searchDepth:profile.depth,
+      const result=synthesizeVibe59NumericAlgorithm({spec:profileSpec});
+      experiments.push({strategy:profile.id,searchDepth:profile.depth,searchMode,searchAction:action,
         status:'EXAMPLES_AND_HOLDOUTS_PASS',sourceChanged:false,
         candidatesConsidered:result.candidatesConsidered,
         counterexampleCount:result.counterexamples.length,
@@ -809,10 +828,23 @@ export function runVibe59CodeLaboratory({spec={},verifiedHistory=[]}={}){
         performanceEvidence:result.fitness.performanceEvidence,verifiedHistoryWins:successes,
         verifiedHistoryFailures:failures,result});
     }catch(error){
-      if(!/^VIBE59_ALGORITHM_(?:NO_VERIFIED_CANDIDATE|BOUNDARY_FAILURE|EMITTED_SOURCE_INVALID|EMITTED_SOURCE_MISMATCH)$/.test(clean(error.message)))throw error;
-      experiments.push({strategy:profile.id,searchDepth:profile.depth,
+      const signature=clean(error.message);
+      if(!Object.hasOwn(failureClasses,signature))throw error;
+      const failureClass=failureClasses[signature];
+      const hasNext=experiments.length+1<profiles.length;
+      if(hasNext){
+        if(!strategyPinned){
+          // 출력 오류는 다른 렌더링 계열을 먼저 사용한다. 탐색·경계 오류는
+          // 조건식과 구조 조합을 다루는 진화 계열을 먼저 사용한다.
+          const previous=mode;
+          mode=failureClass.startsWith('EMITTED_SOURCE_')
+            ?(mode==='evolution'?'enumerative':'evolution'):'evolution';
+          nextAction=mode!==previous?'SWITCH_SEARCH_FAMILY':'EXPAND_APPROVED_DEPTH';
+        }else nextAction='EXPAND_APPROVED_DEPTH';
+      }else nextAction='BUDGET_EXHAUSTED';
+      experiments.push({strategy:profile.id,searchDepth:profile.depth,searchMode,searchAction:action,
         status:'NO_VERIFIED_CANDIDATE',sourceChanged:false,
-        failureSignature:clean(error.message),
+        failureSignature:signature,failureClass,nextSearchAction:nextAction,
         verifiedHistoryWins:successes,verifiedHistoryFailures:failures});
     }
   }
@@ -823,14 +855,26 @@ export function runVibe59CodeLaboratory({spec={},verifiedHistory=[]}={}){
       (a.verifiedHistoryWins-a.verifiedHistoryFailures))||
     (a.candidatesConsidered-b.candidatesConsidered)||
     a.strategy.localeCompare(b.strategy));
-  if(!successful.length)throw Error('VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
+  const trail=experiments.map(({result,...row})=>Object.freeze(row));
+  const observedFailureClasses=[...new Set(trail.filter(row=>row.failureClass).map(row=>row.failureClass))];
+  const diagnosis=observedFailureClasses.length===0?'NONE_OBSERVED':
+    observedFailureClasses.length===1?observedFailureClasses[0]:'MULTIPLE_OBSERVED_FAILURE_CLASSES';
+  const searchDiagnostics=Object.freeze({failureClasses:Object.freeze(observedFailureClasses),
+    experimentsUsed:experiments.length,experimentBudget:profiles.length,strategyPinned,
+    familySwitches:trail.filter(row=>row.searchAction==='SWITCH_SEARCH_FAMILY').length,
+    evidence:'OFFLINE_EXPERIMENT_ONLY',persistentLearningAuthorized:false,runtimeVerified:false});
+  if(!successful.length){
+    const failure=Error('VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
+    failure.searchDiagnostics=searchDiagnostics;
+    failure.experiments=Object.freeze(trail);
+    failure.bottleneckDiagnosis=diagnosis;
+    throw failure;
+  }
   const chosen=successful[0];
-  const trail=experiments.map(({result,...row})=>row);
   return Object.freeze({
     winner:chosen.result,selectedStrategy:chosen.strategy,
     experiments:Object.freeze(trail),
-    bottleneckDiagnosis:experiments.some(x=>x.status==='NO_VERIFIED_CANDIDATE')
-      ?'SEARCH_DEPTH_OR_OPERATOR_COVERAGE':'NONE_OBSERVED',
+    bottleneckDiagnosis:diagnosis,searchDiagnostics,
     nextStrategy:chosen.strategy,
     strategyEvidenceCount:eligibleHistory.length,
     strategyLearning:'VERIFIED_HISTORY_RANKING_ONLY',

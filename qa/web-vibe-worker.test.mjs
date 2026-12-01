@@ -1639,3 +1639,60 @@ test('Vibe5.9 does not spend boundary repair rounds on already finite candidates
  assert.equal(result.fitness.generations,0);
  assert.equal(result.casesPassed,5);
 });
+
+
+// [탐색 전략 자가개선] 실패를 실제 관측 종류로 분리하고 기존 실험 예산을 지킨다.
+test('Vibe5.9 laboratory classifies search exhaustion and retries within the approved depth budget',()=>{
+ const points=[[1,2],[8,15],[12,3],[-5,19],[7,11],[20,30],[6,12],[-3,-2],[100,-100]];
+ const rows=points.map(args=>({args,output:Math.abs(args[0]-7)+Math.abs(args[1]-11)}));
+ const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+ const spec={parameters:['x','y'],strategy:'evolution',maxDepth:3,maxGenerations:2,maxNodes:25,
+  verifiedConcepts:[{verified:true,evidenceId:'x',proof,ast:['abs',['-',['param',0],['const',7]]]},
+   {verified:true,evidenceId:'y',proof,ast:['abs',['-',['param',1],['const',11]]]}],
+  examples:rows.slice(0,5),holdouts:rows.slice(5)};
+ const lab=runVibe59CodeLaboratory({spec});
+ assert.equal(lab.experiments[0].failureClass,'SEARCH_DEPTH_OR_OPERATOR_COVERAGE');
+ assert.equal(lab.experiments[0].nextSearchAction,'EXPAND_APPROVED_DEPTH');
+ assert.equal(lab.experiments[1].searchAction,'EXPAND_APPROVED_DEPTH');
+ assert.equal(lab.experiments[1].status,'EXAMPLES_AND_HOLDOUTS_PASS');
+ assert.equal(lab.winner.casesPassed,9);
+ assert.equal(lab.searchDiagnostics.experimentsUsed,2);
+ assert.equal(lab.searchDiagnostics.strategyPinned,true);
+ assert.equal(lab.searchDiagnostics.familySwitches,0);
+ assert.equal(lab.searchDiagnostics.persistentLearningAuthorized,false);
+ assert.equal(lab.runtime,'NOT_RUN');
+});
+test('Vibe5.9 laboratory preserves boundary failure evidence and switches only unpinned search families',()=>{
+ const rows=[[2,1],[6,3],[12,4],[14,2],[-12,-3]].map(args=>({args,output:args[0]/args[1]}));
+ const base={parameters:['x','y'],maxDepth:1,maxGenerations:2,requireFiniteBoundary:true,
+  examples:rows.slice(0,3),holdouts:rows.slice(3)};
+ let error;
+ try{runVibe59CodeLaboratory({spec:base});}catch(e){error=e;}
+ assert.equal(error?.message,'VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
+ assert.equal(error?.bottleneckDiagnosis,'BOUNDARY_COUNTEREXAMPLE_UNRESOLVED');
+ assert.equal(error.experiments[0].failureSignature,'VIBE59_ALGORITHM_BOUNDARY_FAILURE');
+ assert.equal(error.experiments[0].nextSearchAction,'BUDGET_EXHAUSTED');
+ assert.equal(error.searchDiagnostics.experimentsUsed,1);
+ assert.equal(error.searchDiagnostics.runtimeVerified,false);
+ const spec={...base,maxDepth:3,maxExperiments:2};
+ let outcome;
+ try{outcome=runVibe59CodeLaboratory({spec});}catch(e){outcome=e;}
+ const trail=outcome.experiments;
+ assert.equal(trail.length,2);
+ if(trail[0].status==='NO_VERIFIED_CANDIDATE'){
+  assert.equal(trail[0].nextSearchAction,'SWITCH_SEARCH_FAMILY');
+  assert.equal(trail[1].searchMode,'EVOLUTION_FIRST');
+  assert.equal(trail[1].searchAction,'SWITCH_SEARCH_FAMILY');
+ }
+ assert.equal(outcome.searchDiagnostics.persistentLearningAuthorized,false);
+});
+test('Vibe5.9 laboratory retains emitted-source failure instead of claiming search-depth failure',()=>{
+ const spec={parameters:['return'],maxDepth:2,maxExperiments:1,
+  examples:[1,2,3].map(x=>({args:[x],output:x})),
+  holdouts:[4,5].map(x=>({args:[x],output:x}))};
+ let error;try{runVibe59CodeLaboratory({spec});}catch(e){error=e;}
+ assert.equal(error?.message,'VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
+ assert.equal(error?.bottleneckDiagnosis,'EMITTED_SOURCE_EXECUTION_FAILURE');
+ assert.equal(error.experiments[0].failureSignature,'VIBE59_ALGORITHM_EMITTED_SOURCE_INVALID');
+ assert.equal(error.searchDiagnostics.persistentLearningAuthorized,false);
+});
