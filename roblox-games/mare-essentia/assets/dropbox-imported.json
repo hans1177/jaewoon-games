@@ -2489,11 +2489,12 @@
       "sha256": "e7539ff7f2e77935e60cbf4d4da1368339bbe2981e4f513ed7670d9b84aa6956"
     },
     "/Vibe2Transfer/inbox/CardArt/ency_bg_book.png": {
-      "content_hash": "a6c41b01fe643275613c0e63f441416dfbe33bc582ed3b3a168e0379219168d0",
-      "at": "2026-12-01T05:37Z",
+      "content_hash": "e2a3d9951ff7de88b4b6af098e0b780849b4a200595f79335afbc72e3137e364",
+      "at": "2026-12-01T06:09Z",
       "kind": "CardArt",
-      "status": "rejected",
-      "reason": "백과사전 크기 1586×992 (지시서 1600×1000)"
+      "status": "accepted",
+      "file": "ency_bg_book.png",
+      "sha256": "762df87e05a08dfd12fc26cca0b001658cb3b35e164a1c4a36aed98ccfda3ec0"
     },
     "/Vibe2Transfer/inbox/CardArt/ency_tab_sheet.png": {
       "content_hash": "515cdc854a1ddea85cfe4cab8ca6ede6d50171256c4db38c4fbfaa9dfbf3a691",
@@ -3348,6 +3349,15 @@
       "status": "accepted",
       "file": "ui_frame_ability.png",
       "sha256": "511ab5eb7eee4f98d353713a2a852231af4553cbed504aa5554f9facc314b1e0"
+    },
+    "/Vibe2Transfer/inbox/CardArt/nw_25.png": {
+      "content_hash": "c91356cd6cbaa5db1bb627083d097126b08cbc62061bb6c76e17dccb14a1fb83",
+      "at": "2026-12-01T06:09Z",
+      "kind": "CardArt",
+      "status": "pending_review",
+      "file": "nw_25.png",
+      "sha256": "326e44fd1179371890e01a1882439335007196382abdb24f1cb509266cab1a18",
+      "reason": "기존 원본 검수·승인 절차 대기"
     }
   }
 }
