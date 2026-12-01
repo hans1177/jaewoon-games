@@ -10611,8 +10611,6 @@ function FieldScene.start(opts)
 	-- 기존에는 Touch InputBegan/Activated가 둘 다 실행돼 교체를 두 번 눌러 원래 무기로 되돌아갔다.
 	local function bindPress(b: GuiButton, fn: () -> ())
 		local lastAction = -100
-		local touchActive = false
-		local lastTouchEnded = -100
 		local function go()
 			local now = os.clock()
 			if now - lastAction < 0.08 then return end
@@ -10621,26 +10619,21 @@ function FieldScene.start(opts)
 		end
 		b.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.Touch then
-				touchActive = true
 				go()
 			end
 		end)
-		b.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch then
-				touchActive = false
-				lastTouchEnded = os.clock()
-			end
-		end)
-		b.Activated:Connect(function()
-			if touchActive or os.clock() - lastTouchEnded < 0.45 then return end
+		b.Activated:Connect(function(input)
+			-- 입력 종류로 구분해 다른 손가락이나 마우스 입력까지 막지 않는다.
+			if input.UserInputType == Enum.UserInputType.Touch then return end
 			go()
 		end)
 	end
 	bindPress(attackBtn, useAttack)
-	local holdFrom = 0
+	local holdFrom, holdInput = 0, nil
 	local function bindHold(b: GuiButton)
 		b.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			if not holdInput and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+				holdInput = input
 				holdFrom = os.clock()
 				local mine = holdFrom
 				task.delay(0.5, function()
@@ -10651,17 +10644,20 @@ function FieldScene.start(opts)
 				end)
 			end
 		end)
-		b.InputEnded:Connect(function(input)
-			if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and holdFrom > 0 then
-				local held = os.clock() - holdFrom
-				holdFrom = 0
-				if held >= 0.5 and not wpn.ranged then
-					-- 기본 사격은 누른 순간 이미 한 발 발사된다. 손 뗄 때 중복 공격·순간 이동은 만들지 않는다.
-					dashSlash()
-				end
-			end
-		end)
 	end
+	-- 확장 공격 영역을 벗어나 손을 떼도 원래 누른 입력만 정리한다.
+	table.insert(conns, game:GetService("UserInputService").InputEnded:Connect(function(input)
+		if holdInput and (input == holdInput or (holdInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1)) then
+			local held = os.clock() - holdFrom
+			holdFrom, holdInput = 0, nil
+			if held >= 0.5 and not finished and not wpn.ranged and input.UserInputState ~= Enum.UserInputState.Cancel then
+				dashSlash()
+			end
+		end
+	end))
+	table.insert(conns, game:GetService("UserInputService").WindowFocusReleased:Connect(function()
+		holdFrom, holdInput = 0, nil
+	end))
 	bindHold(attackBtn)
 	-- 공격 버튼 주변(약 2배 크기)을 눌러도 공격이 나간다: 손가락이 버튼 바깥으로 살짝 빗나가도 된다
 	do
@@ -12478,16 +12474,21 @@ function FieldScene.start(opts)
 				end
 			end))
 			table.insert(conns, UIS.InputChanged:Connect(function(input)
-				if active and (input == active or input.UserInputType == Enum.UserInputType.MouseMovement) then
+				if active and (input == active or (active.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement)) then
 					setFrom(input.Position)
 				end
 			end))
 			table.insert(conns, UIS.InputEnded:Connect(function(input)
-				if input == active then
+				if active and (input == active or (active.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1)) then
 					active, vec = nil, Vector2.zero
 					knob.Position = UDim2.fromScale(0.5, 0.5)
 					pad.Position = homePos
 				end
+			end))
+			table.insert(conns, UIS.WindowFocusReleased:Connect(function()
+				active, vec = nil, Vector2.zero
+				knob.Position = UDim2.fromScale(0.5, 0.5)
+				pad.Position = homePos
 			end))
 			table.insert(conns, RunService.Heartbeat:Connect(function()
 				if finished then
@@ -12501,7 +12502,8 @@ function FieldScene.start(opts)
 						dir = Vector3.new(dir.X, 0, dir.Z)
 						-- 끝까지 안 밀어도 전속(곡선): 반응이 둔하지 않게
 						h3:Move(if dir.Magnitude > 0 then dir.Unit * math.min(1, vec.Magnitude * 1.4) else Vector3.zero, false)
-					elseif active == nil then
+					else
+						-- 패드 중심에 손가락을 둔 상태에서도 이전 이동 명령을 멈춘다.
 						h3:Move(Vector3.zero, false)
 					end
 				end
