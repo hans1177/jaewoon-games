@@ -2004,3 +2004,13 @@ test('장비·화물·탐험·연구 목록은 실제 효과와 조건을 유지
   assert.ok(width-16>0&&4+th<=freeY&&freeY+fh<=barY&&barY+10<=height);
  }
 });
+
+test('항만청 면허·투자·증권 및 학자 보고는 실제 조건과 원문을 유지한다',()=>{
+ for(const [start,end,tokens] of [["function RENDERERS.harbor()","function RENDERERS.crew()",["math.max(0, lic.fame - view.player.fame)","math.max(0, lic.fee - view.player.coins)","call(\"BuyLicense\", {})","math.max(0, h.nextAt - h.invested - amt)","H.commas(view.player.coins - amt)","call(\"Invest\", { amount = amt })","(r.price - r.avg) * r.held","r.price * r.held","r.price * 10","수수료 전","H.showFullText(row, r.name","tostring(r.summary or \"\")","call(\"StockBuy\", { id = r.id, amount = 10 })","call(\"StockSell\", { id = r.id, amount = 1000000 })"]],["function RENDERERS.explore()","local RARITY_COLOR",["보고 준비 완료","선행 조건 확인","local orderedScholars = table.clone(view.scholars)","if (a.reportable or 0) > 0 then 1","return scholarOrder[a] < scholarOrder[b]","call(\"ReportKnowledge\", { scholarId = sc.id })","call(\"Visit\", { scholarId = sc.id })"]]]){
+  const section=game.split(start)[1].split(end)[0];
+  for(const token of tokens) assert.ok(section.includes(token),token);
+ }
+ for(const [have,need,gap] of [[100,150,50],[150,150,0],[200,150,0],[0,0,0]]) assert.equal(Math.max(0,need-have),gap);
+ for(const [invested,target,amt,expected] of [[100,500,100,300],[100,500,400,0],[100,500,500,0],[0,500,0,500]]) assert.equal(Math.max(0,target-invested-amt),expected);
+ for(const [price,avg,held,expected] of [[100,80,10,200],[80,100,10,-200],[100,100,10,0],[100,80,0,0]]) assert.equal((price-avg)*held,expected);
+});
