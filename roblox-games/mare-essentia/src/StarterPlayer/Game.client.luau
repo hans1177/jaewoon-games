@@ -11841,13 +11841,25 @@ function RENDERERS.explore()
 	local guide = view.knowledge and view.knowledge.reportGuide
 	if guide then reportable = guide.localCount end
 	H.statStrip({
-		{ "방문 가능 학자", tostring(readyScholars) .. "명", tone = "good" },
+		{ "방문 가능 학자", tostring(readyScholars) .. "/" .. tostring(#view.scholars) .. "명", current = readyScholars, maximum = #view.scholars, tone = "good" },
 		{ "보고 가능 건수", tostring(reportable) .. "건", tone = "key" },
 		{ "만난 학자", tostring(metScholars) .. "/" .. tostring(#view.scholars) .. "명", current = metScholars, maximum = #view.scholars, tone = "key" },
 	})
 	-- [보고 안내] 실제 보고 가능 카드와 선행 조건, 다른 항구의 담당 학자.
 	if guide then
 		add(function() return mkHeader(content, string.format("보고 가능 %d · 조건 미충족 %d", guide.readyCount, guide.blockedCount)) end)
+		local pending = guide.readyCount + guide.blockedCount
+		H.statStrip({
+			{ "현지 보고 가능", string.format("%d/%d건", guide.localCount, guide.readyCount), current = guide.localCount, maximum = guide.readyCount, tone = "good" },
+			{ "선행 조건 충족", if pending > 0 then string.format("%d/%d · %d%%", guide.readyCount, pending, math.floor(guide.readyCount / pending * 100)) else "대기 지식 없음", current = guide.readyCount, maximum = pending, tone = "key" },
+			{ "다른 항구 담당", tostring(#guide.destinations) .. "곳·학자 목록", tone = "key" },
+		})
+		if guide.localCount > #guide.ready then
+			add(function() return mkLabel(content, string.format("현지 보고 목록 %d/%d건 표시 · 학자 보고 시 기존 서버 판정에 따라 이어지는 지식도 보고돼요.", #guide.ready, guide.localCount), 15, INK_SOFT, false) end)
+		end
+		if guide.blockedCount > #guide.blocked then
+			add(function() return mkLabel(content, string.format("선행 조건 목록 %d/%d건 표시", #guide.blocked, guide.blockedCount), 15, INK_SOFT, false) end)
+		end
 		if #guide.ready > 0 then add(function() return mkHeader(content, "보고 준비 완료") end) end
 		for _, item in guide.ready do
 			add(function() return mkRow(content, item.name, item.scholar .. (if item.effect then " · 효과: " .. item.effect else ""), {}, 76) end)
@@ -11886,7 +11898,7 @@ function RENDERERS.explore()
 			}, 90) end)
 		end
 		if nextTech then
-			add(function() return mkRow(content, nextTech.name, string.format("%d코인 · %s", nextTech.cost, if nextTech.cost <= view.player.coins then "연구 가능" else "자금 부족"), {
+			add(function() return mkRow(content, nextTech.name, string.format("%d코인 · %s", nextTech.cost, if nextTech.cost <= view.player.coins then "연구 가능" else "자금 부족 " .. H.commas(math.max(0, nextTech.cost - view.player.coins)) .. "코인"), {
 				{ text = "기술 보기", color = COLORS.blue, onClick = function() H.techSelectedId = nextTech.id; H.techFilter = "all"; openTab("tech") end }
 			}, 90) end)
 		end
@@ -11898,7 +11910,7 @@ function RENDERERS.explore()
 		add(function()
 			return H.tileGrid({
 				{ icon = "cc0_book", title = "관찰 노트", sub = if ch.topDisc then string.format("%s %d/%d", ch.topDisc, ch.topN, ch.need) else string.format("0 / %d", ch.need), progress = { current = if ch.topDisc then ch.topN else 0, maximum = ch.need }, enabled = false },
-				{ icon = "codex", title = "논문 초안", sub = string.format("보유 %d · %d코인", ch.drafts, ch.cost), btn = "쓰기", color = COLORS.blue, enabled = ch.canWrite, onClick = function() call("WriteDraft") end },
+				{ icon = "codex", title = "논문 초안", sub = string.format("보유 %d · %d코인\n%s", ch.drafts, ch.cost, if ch.canWrite then "작성 가능" elseif view.player.coins < ch.cost then "부족 " .. H.commas(ch.cost - view.player.coins) .. "코인" else "작성 조건 확인"), btn = "쓰기", color = COLORS.blue, enabled = ch.canWrite, onClick = function() call("WriteDraft") end },
 				{ icon = "tech", title = "학회 발표", sub = string.format("발표 %d회", ch.presented), enabled = false },
 				{ icon = "cc0_chest", title = "출판", sub = string.format("출판 %d편", ch.papers), btn = "출판", color = COLORS.gold, enabled = ch.canPublish, onClick = function() call("PublishPaper") end },
 			}, content, 176, 156)
@@ -11958,23 +11970,82 @@ function RENDERERS.explore()
 					end)
 					for _, pr in ac.present do
 						add(function()
-							local sub = string.format("이해한 지식 %d개 (%d개 이상 필요)%s", pr.understood, ac.presentMin, if pr.wait > 0 then string.format(" · %d일 뒤 가능", pr.wait) else "")
-							return mkRow(content, "학회 발표 — " .. pr.name, sub, {
+							local missing = math.max(0, ac.presentMin - pr.understood)
+							local sub = string.format("이해한 지식 %d개 (%d개 이상 필요) · %s%s", pr.understood, ac.presentMin, if missing > 0 then tostring(missing) .. "개 부족" else "지식 충족", if pr.wait > 0 then string.format(" · %d일 뒤 가능", pr.wait) else "")
+							local discipline
+							for _, d in view.knowledge.disciplines or {} do
+								if d.id == pr.disc then discipline = d; break end
+							end
+							if discipline and discipline.total > 0 then
+								sub ..= string.format("\n학문 이해 %d/%d · %d%%", discipline.done, discipline.total, math.floor(discipline.done / discipline.total * 100))
+							end
+							if missing == 0 and pr.wait == 0 then
+								-- 기존 Knowledge.Present의 정확한 보상 공식. 보고 연쇄 보상은 추정하지 않는다.
+								sub ..= string.format("\n발표 예상 보상 %s코인 · 명성 +%d", H.commas(50 * pr.understood), 6 * pr.understood)
+							end
+							local row = mkRow(content, "학회 발표 — " .. pr.name, sub, {
 								{ text = "발표", color = COLORS.gold, onClick = function() call("Present", { disc = pr.disc }) end, enabled = pr.understood >= ac.presentMin and pr.wait == 0 },
-							}, 56)
+							}, 88)
+							local box = row:FindFirstChild("RowText")
+							if box and ac.presentMin > 0 then
+								local layout = box:FindFirstChildOfClass("UIListLayout")
+								if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+								box.RowHeading.LayoutOrder = 0
+								box.RowDecisionInfo.LayoutOrder = 1
+								local track = Instance.new("Frame")
+								track.Name = "ScholarPresentationTrack"
+								track.LayoutOrder = 2
+								track.Size = UDim2.new(1, -4, 0, 12)
+								track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
+								track.BorderSizePixel = 0
+								track.Parent = box
+								corner(track, 4)
+								local fill = Instance.new("Frame")
+								fill.Size = UDim2.fromScale(math.clamp(pr.understood / ac.presentMin, 0, 1), 1)
+								fill.BackgroundColor3 = H.TONE.good
+								fill.BorderSizePixel = 0
+								fill.Parent = track
+								corner(fill, 4)
+							end
+							return row
 						end)
 						if pr.jointScholar then
 							add(function()
 								local sub = string.format("%s 학자와 함께 · 기술 %d단계 (%d점%s) · 이해한 지식·교역품·퀘스트 기여 · 전문 분야·동료 연구 지원 +%d점%s", pr.jointScholar, pr.techLevel, pr.techPoints, if pr.techNext then "/" .. pr.techNext else " 최고", pr.researchHelp or 0, if pr.jointWait > 0 then string.format(" · %d일 뒤 가능", pr.jointWait) else "")
-								return mkRow(content, "공동 발표 — " .. pr.name, sub, {
+								if pr.techNext and pr.techNext > 0 then
+									sub ..= string.format("\n다음 기술까지 %d점 부족 · %d%%", math.max(0, pr.techNext - pr.techPoints), math.floor(math.clamp(pr.techPoints / pr.techNext, 0, 1) * 100))
+								end
+								local row = mkRow(content, "공동 발표 — " .. pr.name, sub, {
 									{ text = "함께 발표", color = COLORS.gold, onClick = function() call("JointPresent", { disc = pr.disc }) end, enabled = pr.understood >= 1 and pr.jointWait == 0 },
 								}, 64)
+								local box = row:FindFirstChild("RowText")
+								if box and pr.techNext and pr.techNext > 0 then
+									local layout = box:FindFirstChildOfClass("UIListLayout")
+									if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+									box.RowHeading.LayoutOrder = 0
+									box.RowDecisionInfo.LayoutOrder = 1
+									local track = Instance.new("Frame")
+									track.Name = "ScholarJointTechTrack"
+									track.LayoutOrder = 2
+									track.Size = UDim2.new(1, -4, 0, 12)
+									track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
+									track.BorderSizePixel = 0
+									track.Parent = box
+									corner(track, 4)
+									local fill = Instance.new("Frame")
+									fill.Size = UDim2.fromScale(math.clamp(pr.techPoints / pr.techNext, 0, 1), 1)
+									fill.BackgroundColor3 = H.TONE.good
+									fill.BorderSizePixel = 0
+									fill.Parent = track
+									corner(fill, 4)
+								end
+								return row
 							end)
 						end
 					end
 					for _, lr in ac.launch do
 						add(function()
-							local sub = string.format("개량 +%d%% · 싣고 있는 %d개 (%d개 필요)%s", lr.up, lr.have, lr.need, if not lr.open then " · 교역소 3단계 이상" elseif lr.wait > 0 then string.format(" · %d일 뒤 가능", lr.wait) else "")
+							local sub = string.format("개량 +%d%% · 싣고 있는 %d개 (%d개 필요) · 부족 %d개%s", lr.up, lr.have, lr.need, math.max(0, lr.need - lr.have), if not lr.open then " · 교역소 3단계 이상" elseif lr.wait > 0 then string.format(" · %d일 뒤 가능", lr.wait) else "")
 							return mkRow(content, "신제품 출시 — " .. lr.name .. " ✦", sub, {
 								{ text = "출시", color = COLORS.gold, onClick = function() call("Launch", { goodId = lr.goodId }) end, enabled = lr.open and lr.wait == 0 and lr.have >= lr.need },
 							}, 56)
