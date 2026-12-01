@@ -512,8 +512,8 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.match(field,/if basicAttack == true then[\s\S]*?pl\.autoNormalHits = \(pl\.autoNormalHits or 0\) \+ 1/);
   assert.match(field,/local autoHeavyReady = basicAttack == true/);
   assert.match(field,/local basicHit = basicAttack == true/);
-  assert.match(field,/hitActionSeq, nil, moveId == "rush", basicBeat\)/);
-  assert.match(field,/basicAttack: boolean\?, impactBeat: number\?\)/);
+  assert.match(field,/hitActionSeq, nil, moveId == "rush", basicBeat, a0\)/);
+  assert.match(field,/basicAttack: boolean\?, impactBeat: number\?, strikeOrigin: Vector3\?\)/);
   assert.doesNotMatch(field,/pl\.basicAttackSeq/);
   assert.match(field,/FieldAutoSkillPending/);
   assert.match(field,/if useMove\("heavy"\) then[\s\S]*?comboCinema\(streakN, record, true\)/);
@@ -676,7 +676,7 @@ test('원거리 화살 석궁은 실제 긴 축을 바로 세우고 3D 탄도·�
     '- (if shooterMoving then 0.10 else 0)',
     '- (if targetMoving then 0.085 else 0)',
     '(e.dodgeUntil or 0) > os.clock()',
-    'if shotLanded then strikeEnemy(', 'else false',
+    'if shotLanded then', 'landed, contactPos = strikeEnemy(', 'elseif not landed then',
     'if landed then hits += 1 end', 'shots += 1',
     'if not shotLanded then', 'if rangedShot and shots == 0 then'
   ]) assert.ok(scene.includes(snippet),'활·석궁/확률 판정 회귀: '+snippet);
@@ -1181,7 +1181,7 @@ test('탐험 무기별 실물 메시 축·피격 부위 절삭 관통 둔격 이
   assert.match(field,/and not shieldBlocked and not weaponParry and actionSeq ~= nil and actionSeq > 0/);
   assert.match(field,/and impactBeat ~= nil and swingBridge\.impactSeq ~= actionSeq/);
   assert.match(field,/swingBridge\.impactSeq = actionSeq/);
-  assert.match(field,/nil, nil, hitActionSeq, nil, moveId == "rush", basicBeat\)/);
+  assert.match(field,/nil, nil, hitActionSeq, nil, moveId == "rush", basicBeat, a0\)/);
   assert.match(field,/local beat = math\.clamp\(math\.floor\(impactBeat\), 1, 10\)/);
   assert.match(field,/if not rangedImpact and not detailedContact then/);
   assert.match(field,/if rangedImpact and not shieldBlocked and not detailedContact then/);
