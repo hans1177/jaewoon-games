@@ -683,6 +683,33 @@ return function(D)
 			s.stats.explored = math.floor(num(saved.stats.explored, 0, 0, 1e9))
 			-- [이야기 퀘스트 시스템] 함대전 완수·지도자 대결·선택 분기 기록 복원
 			D.Quests.Kit.sanitizeStats(saved.stats, s.stats, num)
+			-- 수동 항해의 기존 기록은 자동 항해 점수와 안내 완료 상태에 사용한다.
+			local restored: any = s.stats
+			local oldScores = saved.stats.manualScores
+			if type(oldScores) == "table" then
+				local scores = {}
+				for i = math.max(1, #oldScores - 4), #oldScores do
+					local value = oldScores[i]
+					if type(value) == "number" and value == value and value >= 0 and value <= 1 then
+						table.insert(scores, value)
+					end
+				end
+				restored.manualScores = scores
+			end
+			if type(saved.stats.routeStars) == "table" then
+				local stars = {}
+				for route, value in saved.stats.routeStars do
+					if type(route) == "string" and type(value) == "number" and value == math.floor(value) and value >= 1 and value <= 3 then
+						local fromId, toId = string.match(route, "^([^>]+)>([^>]+)$")
+						if fromId and toId and fromId ~= toId and D.Ports.Ports[fromId] and D.Ports.Ports[toId] then
+							stars[route] = value
+						end
+					end
+				end
+				restored.routeStars = stars
+			end
+			if saved.stats.sailTutorialDone == true then restored.sailTutorialDone = true end
+
 			-- [교역 재미] 상회 등급·최초 수입·희귀 화물 기록 복원
 			if D.TradeFun then
 				local tf: any = D.TradeFun.sanitize(saved.stats.tradeFun)
