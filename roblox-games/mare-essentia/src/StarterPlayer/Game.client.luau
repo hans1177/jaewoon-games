@@ -6856,6 +6856,8 @@ function H.statStrip(items)
 			valueLimit.Parent = vl
 			-- [실수치 그래프] 실제 분자/분모가 있는 지표만 막대로 표시한다.
 			local used, capacity = string.match(tostring(it[2]), "^(%d+)%s*/%s*(%d+)$")
+			-- 표시값에 코인·곳·단계가 붙어도 실제 분자와 분모를 명시한 지표는 시각화한다.
+			if it.current ~= nil and it.maximum ~= nil then used, capacity = it.current, it.maximum end
 			local maximum = tonumber(capacity) or 0
 			if used and maximum > 0 then
 				hasProgress = true
@@ -7271,7 +7273,7 @@ function RENDERERS.harbor()
 		H.statStrip({
 			{ "보유 코인", H.commas(view.player.coins), tone = "key" },
 			{ "예금 잔액", H.commas(b.deposit), tone = "good" },
-			{ "대출 잔액", H.commas(b.loan), tone = if b.loan > 0 then "bad" else "key" },
+			{ "대출 잔액", H.commas(b.loan) .. "/" .. H.commas(b.limit), current = b.loan, maximum = b.limit, tone = if b.loan > 0 then "bad" else "key" },
 			{ "추가 대출 가능", H.commas(math.max(0, b.limit - b.loan)), tone = "key" },
 			{ "예금 이자", string.format("%.2f%%", b.depositRate * 100), tone = "good" },
 			{ "대출 이자", string.format("%.2f%%", b.loanRate * 100), tone = "key" },
@@ -7512,7 +7514,7 @@ function RENDERERS.harbor()
 	add(function() return mkHeader(content, "교역소 투자") end)
 	H.statStrip({
 		{ "현재 발전", tostring(h.level) .. "단계", tone = "key" },
-		{ "누적 투자", H.commas(h.invested) .. "코인", tone = "key" },
+		{ "누적 투자", H.commas(h.invested) .. (if h.nextAt then "/" .. H.commas(h.nextAt) else "") .. "코인", current = h.invested, maximum = h.nextAt, tone = "key" },
 		{ "다음 단계", if h.nextAt then H.commas(math.max(0, h.nextAt - h.invested)) .. "코인 필요" else "최고 단계", tone = "good" },
 	})
 	for _, amt in h.options do
@@ -9114,8 +9116,8 @@ local function openTradeHall()
 			row.TextWrapped = true
 			row.LayoutOrder = i
 			-- [물품 목록] 거래 정보·보유 손익·특산 도장이 서로 침범하지 않도록 아래 여백을 넓힌다.
-            row.Size = UDim2.new(1, -8, 0, 124)
-			if g.lock or (g.tag and g.tag ~= "") then row.Size = UDim2.new(1, -8, 0, 160) end
+            row.Size = UDim2.new(1, -8, 0, 148)
+			if g.lock or (g.tag and g.tag ~= "") then row.Size = UDim2.new(1, -8, 0, 184) end
             row:SetAttribute("SelectedGood", g.id == hallGood)
 			row.BackgroundColor3 = if g.id == hallGood then Color3.fromRGB(236, 210, 156) else COLORS.paper
 			row.BorderSizePixel = 0
@@ -9187,8 +9189,8 @@ local function openTradeHall()
 			if (tonumber(g.avgPrice) or tonumber(g.basePrice) or 0) > 0 then
 				local track = Instance.new("Frame")
 				track.Name = "TradeIndexPriceMeter"
-				track.Position = UDim2.fromOffset(60, 66)
-				track.Size = UDim2.new(1, -70, 0, 6)
+				track.Position = UDim2.fromOffset(8, 88)
+				track.Size = UDim2.new(1, -16, 0, 8)
 				track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
 				track.BorderSizePixel = 0
 				track.Parent = row
@@ -9207,6 +9209,14 @@ local function openTradeHall()
 				center.Size = UDim2.new(0, 2, 1, 0)
 				center.Parent = track
 			end
+			local average = tonumber(g.avgPrice) or tonumber(g.basePrice) or 0
+			local comparisonText = if average <= 0 then "평균 자료 없음" elseif math.abs(pct) <= 0.5 then "세계 평균 수준" elseif pct < 0 then string.format("평균보다 %.1f%% 저렴", -pct) else string.format("평균보다 %.1f%% 비쌈", pct)
+			local comparison = mkLabel(row, comparisonText, 15, if pct > 0.5 then Color3.fromRGB(177, 47, 57) elseif pct < -0.5 then Color3.fromRGB(35, 107, 177) else INK_SOFT, true)
+			comparison.Name = "TradeIndexAverageCaption"
+			comparison.Position = UDim2.fromOffset(8, 65)
+			comparison.Size = UDim2.new(1, -16, 0, 21)
+			comparison.AutomaticSize = Enum.AutomaticSize.None
+			comparison.TextWrapped = true
 			local profit = H.tradeProfit(g, 1)
 			local profitText = if profit == nil then "세후손익 미확인"
 				elseif profit >= 0 then "세후 이익 +" .. H.commas(profit) else "세후 손실 -" .. H.commas(-profit)
@@ -9229,7 +9239,7 @@ local function openTradeHall()
 			pr.AutomaticSize = Enum.AutomaticSize.None
 			local ownedLine = mkLabel(row,
 				string.format("보유 %d개 · %s\n%s", g.owned, if g.lock then "구매 잠김" else "구매 가능 " .. tostring(budgetQty) .. "개", profitText), 16, if profit and profit < 0 then COLORS.red elseif profit and profit > 0 then Color3.fromRGB(38, 111, 60) else INK_SOFT, true)
-			ownedLine.Position = UDim2.fromOffset(8, 76)
+			ownedLine.Position = UDim2.fromOffset(8, 100)
             ownedLine.Size = UDim2.new(1, -16, 0, 44)
             ownedLine.TextWrapped = true
             ownedLine.TextSize = 15
@@ -9244,7 +9254,7 @@ local function openTradeHall()
 				badge.TextColor3 = if g.lock then Color3.fromRGB(255, 235, 217) else INK
 				badge.BackgroundColor3 = if g.lock then Color3.fromRGB(126, 54, 42) elseif g.tag == "특산" then Color3.fromRGB(216, 197, 143) else Color3.fromRGB(236, 201, 139)
 				badge.Size = UDim2.new(1, -16, 0, 30)
-				badge.Position = UDim2.fromOffset(8, 124)
+				badge.Position = UDim2.fromOffset(8, 148)
 				badge.TextTruncate = Enum.TextTruncate.AtEnd
 				corner(badge, 6)
 				badge.Parent = row
@@ -11537,8 +11547,8 @@ function RENDERERS.explore()
 	end
 	if not hasSelectedSite then
 		H.statStrip({
-			{ "탐험 가능", tostring(availableSites) .. "곳", tone = "good" },
-			{ "잠긴 지점", tostring(pendingSites) .. "곳", tone = "key" },
+			{ "탐험 가능", tostring(availableSites) .. "/" .. tostring(#view.sites) .. "곳", current = availableSites, maximum = #view.sites, tone = "good" },
+			{ "잠긴 지점", tostring(pendingSites) .. "/" .. tostring(#view.sites) .. "곳", current = pendingSites, maximum = #view.sites, tone = "key" },
 			{ "남은 기회", tostring(remain), tone = "key" },
 		})
 	end
@@ -11750,7 +11760,7 @@ function RENDERERS.explore()
 	H.statStrip({
 		{ "방문 가능 학자", tostring(readyScholars) .. "명", tone = "good" },
 		{ "보고 가능 건수", tostring(reportable) .. "건", tone = "key" },
-		{ "만난 학자", tostring(metScholars) .. "명", tone = "key" },
+		{ "만난 학자", tostring(metScholars) .. "/" .. tostring(#view.scholars) .. "명", current = metScholars, maximum = #view.scholars, tone = "key" },
 	})
 	-- [보고 안내] 실제 보고 가능 카드와 선행 조건, 다른 항구의 담당 학자.
 	if guide then
