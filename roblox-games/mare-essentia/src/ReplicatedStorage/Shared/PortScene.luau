@@ -5944,14 +5944,20 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				bz0 = math.min(bz0, at.Z - footprint.Y)
 				bz1 = math.max(bz1, at.Z + footprint.Y)
 			end
-			-- 지시서 항구는 집 범위까지 더 줄이고, 그 외 항구는 단계 표 크기. 어느 쪽이든 집·시설은 덮는다.
-			-- 모든 항구: 실제 집·시설 범위 + 32, 단계 표 크기를 넘지 않게. (예전: 일반 항구는 단계 표 크기 고정 → 집 14채에 땅 505×736)
-			local wantLeft = math.max(planLeft, bx0 - 32)
-			local wantHalfZ = math.min(planHalfZ, math.max(-bz0, bz1) + 32)
-			local compactLeft = math.max(townLeft, wantLeft)
-			local compactHalfZ = math.min(townHalfZ, wantHalfZ)
+			-- 단계 표는 빈 땅을 줄이는 목표일 뿐이다. 실물 집·시설 외곽과 최소 4스터드 여유는 자르지 않는다.
+			local occupiedHalfZ = math.max(-bz0, bz1)
+			local requiredLeft = bx0 - 4
+			local requiredHalfZ = occupiedHalfZ + 4
+			local wantLeft = math.min(requiredLeft, math.max(planLeft, bx0 - 32))
+			local wantHalfZ = math.max(requiredHalfZ, math.min(planHalfZ, occupiedHalfZ + 32))
+			-- 기존 전체 생성 범위보다 실물 외곽이 큰 경우에도 지면과 이후 증축의 허용 범위를 함께 확장한다.
+			fullLeft = math.min(fullLeft, requiredLeft)
+			fullHalfZ = math.max(fullHalfZ, requiredHalfZ)
+			local compactLeft = math.max(fullLeft, wantLeft)
+			local compactHalfZ = math.min(fullHalfZ, wantHalfZ)
 			folder:SetAttribute("CityPlanLevel", lvl)
-			if compactLeft > townLeft + 20 or compactHalfZ < townHalfZ - 20 then
+			if townLeft > requiredLeft or townHalfZ < requiredHalfZ
+				or compactLeft > townLeft + 20 or compactHalfZ < townHalfZ - 20 then
 				townLeft, townHalfZ = compactLeft, compactHalfZ
 				local trimmed = 0
 				for _, road in folder:GetChildren() do
