@@ -2007,7 +2007,7 @@ export function applyVerifiedAlgorithmEvolution(stateInput={},queueInput={}){
         'CENTRAL_POLICY_OR_SHARED_CONTEXT_MISMATCH','SECURITY_OR_AUTHORITY_BOUNDARY'].includes(upper(row.failureClass))
       &&clean(row.counterexampleId)&&clean(row.failureSignature)){
       memory.failures.push({...shared,counterexampleId:clean(row.counterexampleId),
-        failureSignature:clean(row.failureSignature)});negative++;
+        failureSignature:clean(row.failureSignature),failureClass:upper(row.failureClass)});negative++;
     }else{rejected++;continue;}
     seen.add(id);
   }
@@ -2079,9 +2079,9 @@ export function retrieveVerifiedAlgorithmConcepts({stateInput={},platform='',dom
   }));
   return includeEvidence?{concepts,blocked:blocked.sort((a,b)=>a.knowledgeId.localeCompare(b.knowledgeId))}:concepts;
 }
-export function preferVerifiedAlgorithmStrategy({stateInput={},platform='',domain=''}={}){
+export function preferVerifiedAlgorithmStrategy({stateInput={},platform='',domain='',benchmarkKey=''}={}){
   const memory=normalizeAlgorithmEvolutionMemory(stateInput?.algorithmEvolutionMemory);
-  const platformKey=upper(platform),domainKey=upper(domain);
+  const platformKey=upper(platform),domainKey=upper(domain),benchmark=clean(benchmarkKey);
   const strategies=['BOUNDED_AST_EVOLUTION_CEGIS','BOUNDED_ENUMERATIVE_CEGIS'];
   // [전략 자가학습] 정식 저장소의 기록도 검색 시 다시 검증한다.
   // 같은 게임/리비전/전략의 반복 검사는 한 번만 계산하며 반례가 있으면 성공보다 우선한다.
@@ -2091,16 +2091,22 @@ export function preferVerifiedAlgorithmStrategy({stateInput={},platform='',domai
       const id=clean(row?.id),revision=clean(row?.sourceRevision);
       if(!['WEB','ROBLOX'].includes(platformKey)||!domainKey
         ||!row||!id||!clean(row.gameId)||row.platform!==platformKey||row.domain!==domainKey
+        ||(benchmark&&clean(row.benchmarkKey)!==benchmark)
         ||!strategies.includes(row.searchStrategy)||!capabilityProof(row,revision)
         ||row.proof?.sourceRevision!==revision||row.proof?.evidenceId!==id
         ||row.retrievalEligible===false||row.quarantineReason||row.infrastructureFailure===true
+        ||!ALGORITHM_LICENSES.has(row.license||'OWN_WORK')
+        ||(!passed&&['INFRASTRUCTURE_CONTRACT_FAILURE','RUNNER_OR_INFRASTRUCTURE_FAILURE',
+          'RESERVATION_OR_LOCK_CONTENTION','EXTERNAL_SERVICE_OR_CREDENTIAL_FAILURE',
+          'CENTRAL_POLICY_OR_SHARED_CONTEXT_MISMATCH','SECURITY_OR_AUTHORITY_BOUNDARY'].includes(upper(row.failureClass)))
         ||!Number.isInteger(row.regressionCount)||row.regressionCount<0
         ||(passed?(row.verified!==true||row.regressionCount!==0||!permittedAlgorithmAST(row.ast)):
           (!clean(row.counterexampleId)||!clean(row.failureSignature))))continue;
       const key=JSON.stringify([row.gameId,revision,row.searchStrategy]);
       const previous=byId.get(id);
       if(previous&&(previous.key!==key||previous.passed!==passed)){conflicts.add(id);continue;}
-      if(!previous)byId.set(id,{key,passed,id,strategy:row.searchStrategy});
+      if(!previous)byId.set(id,{key,passed,id,strategy:row.searchStrategy,
+        failureSignature:passed?'':clean(row.failureSignature)});
     }
   }
   for(const row of byId.values()){
@@ -2122,8 +2128,28 @@ export function preferVerifiedAlgorithmStrategy({stateInput={},platform='',domai
   // 충분한 독립 변경 경험과 성공 우위가 없으면 기존 후보 탐색을 계속한다.
   const eligible=scores.filter(row=>row.samples>=3&&row.success>row.failures)
     .sort((a,b)=>b.score-a.score||b.samples-a.samples||a.strategy.localeCompare(b.strategy));
+  // [실패 경험 재사용] 같은 벤치마크의 독립 리비전에서 같은 실패가 반복될 때만
+  // 다른 탐색 계열을 먼저 시도하도록 권고한다. 성공 검증이나 기존 계열의 금지는 아니다.
+  const repeated=[];
+  if(benchmark)for(const strategy of strategies){
+    const grouped=new Map();
+    for(const row of rows.filter(r=>r.strategy===strategy&&!r.passed)){
+      const group=grouped.get(row.failureSignature)||[];
+      group.push(row.id);grouped.set(row.failureSignature,group);
+    }
+    for(const [signature,ids] of grouped)if(ids.length>=2)
+      repeated.push({strategy,signature,evidenceIds:ids.sort()});
+  }
+  repeated.sort((a,b)=>b.evidenceIds.length-a.evidenceIds.length||
+    a.strategy.localeCompare(b.strategy)||a.signature.localeCompare(b.signature));
+  const adverse=new Set(repeated.map(row=>row.strategy));
+  const alternate=adverse.size===1?strategies.find(strategy=>!adverse.has(strategy)):null;
+  // 기존의 검증된 성공 우위를 우선한다. 실패만으로 다른 계열이 검증됐다고 표시하지 않는다.
+  const advisoryStrategy=eligible.length?null:alternate||null;
   return {strategy:eligible[0]?.strategy||null,eligible:eligible.length>0,
     evidenceIds:eligible[0]?.evidenceIds||[],
+    benchmarkKey:benchmark,advisoryStrategy,repeatedFailures:repeated,
+    selectionReason:eligible.length?'VERIFIED_SUCCESS_RANKING':advisoryStrategy?'REPEATED_BENCHMARK_FAILURE':'INSUFFICIENT_EVIDENCE',
     evidenceOnly:true,sourceWriteAuthorized:false,scores};
 }
 
