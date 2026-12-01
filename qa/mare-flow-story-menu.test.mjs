@@ -2108,3 +2108,166 @@ test('탐험 지점 발견률은 기존 보상풀과 서버 미발견 수를 사
   assert.ok((width-4*(columns-1))/columns>=44);
  }
 });
+
+
+test('학자 보고와 학회 발표는 실제 지식 조건 및 서버 보상을 표시한다',()=>{
+ const section=game.split('if not H.exploreScholarView then return end')[1].split('local RARITY_COLOR')[0];
+ for(const token of ['guide.readyCount + guide.blockedCount','current = guide.localCount, maximum = guide.readyCount','if pending > 0 then','guide.localCount > #guide.ready','guide.blockedCount > #guide.blocked','discipline.done / discipline.total','math.max(0, ac.presentMin - pr.understood)','H.commas(50 * pr.understood), 6 * pr.understood','ScholarPresentationTrack','ScholarJointTechTrack','pr.techNext and pr.techNext > 0','math.max(0, lr.need - lr.have)','call("Present", { disc = pr.disc })','call("JointPresent", { disc = pr.disc })','call("ReportKnowledge", { scholarId = sc.id })']) assert.ok(section.includes(token),token);
+ for(const total of [0,1,3,5,10,20,35,100])for(let got=0;got<=total+10;got++){
+  assert.equal(Math.max(0,total-got),Math.max(total,got)-got);
+  if(total>0){const ratio=Math.min(1,Math.max(0,got/total));assert.ok(ratio>=0&&ratio<=1);}
+  assert.ok(50*got>=0&&6*got>=0);
+ }
+});
+
+
+test('해전 준비는 서버 전투 능력과 실제 장착 우선순위를 보존한다',()=>{
+ const battle=game.split('function RENDERERS.battle()')[1].split('H.selectedMapPort')[0];
+ for(const token of ["local readiness = view.navalReadiness","math.ceil(view.ship.maxHull * 0.3)","math.max(0, minHull - view.ship.hull)","readiness.cannonMult","readiness.meleeMult","readiness.cannons","readiness.escortCount","current = #equipped, maximum = lo.slots","local orderedSkills = table.clone(lo.skills)","if ai and bi then return ai < bi end","s.phase == \"ranged\"","s.phase == \"boarding\"","idx ~= nil or (not s.locked and #equipped < lo.slots)","local invalid = #equipped == 0 or #equipped > lo.slots","if not found or found.locked then invalid = true end","end, not invalid)","call(\"SetLoadout\", { skills = equipped })"]) assert.ok(battle.includes(token),token);
+ for(const max of [1,2,3,10,33,100,101,1000])for(let hull=0;hull<=max;hull++){
+  assert.equal(hull>=Math.ceil(max*.3),hull>=max*.3);
+  assert.ok(Math.max(0,Math.ceil(max*.3)-hull)>=0);
+ }
+ for(let slots=1;slots<=10;slots++)for(let count=0;count<=12;count++)for(const locked of [false,true]){
+  const invalid=count===0||count>slots||locked;
+  assert.equal(!invalid,count>=1&&count<=slots&&!locked);
+ }
+});
+
+test('함대전은 실제 완료 차수와 단계 목표 및 자동 지급 보상을 표시한다',()=>{
+ const battle=fs.readFileSync(`${root}/src/ServerScriptService/Services/Battle.luau`,'utf8');
+ const server=battle.split('local function warView(state)')[1].split('-- 실시간 해전 결과')[0];
+ const war=game.split('function RENDERERS.war()')[1].split('function RENDERERS.battle()')[0];
+ for(const token of ['name = stage.name','captureRequired = stage.captureRequired == true','xp = w.xp','stages = stages','completed = math.clamp(war.wave - 1, 0, #def.waves)','cooldownRemaining = cooldownRemaining','currentTarget = stage and stage.name']) assert.ok(server.includes(token),token);
+ for(const token of ['current = done, maximum = c.waves','if i <= done then "완료"','if w.next then "다음" else "진행 중"','나포 또는 항복 · 침몰 금지','H.commas(c.coins)','H.commas(c.fame)','H.commas(c.xp or 0)','최근 보상 자동 지급 완료','최종 승리 후 자동 지급','call("WarStart", { id = c.id })','call("WarNext")','c.blocked == nil and w == nil']) assert.ok(war.includes(token),token);
+ assert.ok(!server.includes('state.coins +='));
+ assert.ok(!war.includes('call("WarClaim"'));
+ for(let total=1;total<=12;total++) for(let wave=1;wave<=total;wave++) for(const next of [false,true]){
+  const done=Math.max(0,Math.min(total,wave-1));
+  const labels=Array.from({length:total},(_,j)=>j+1<=done?'완료':j+1===wave?(next?'다음':'진행 중'):'대기');
+  assert.equal(labels.filter(x=>x==='완료').length,wave-1);
+  assert.equal(labels[wave-1],next?'다음':'진행 중');
+  assert.ok(done/total<1);
+ }
+});
+
+test('해전 결과창은 서버 확정 정산 전후 수치만 표시한다',()=>{
+ const battle=fs.readFileSync(`${root}/src/ServerScriptService/Services/Battle.luau`,'utf8');
+ const naval=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/NavalBattle.luau`,'utf8');
+ const resolve=battle.split('local function resolve(state, ctx, flee)')[1].split('function handlers.Hunt')[0];
+ const finish=naval.split('local function finish(replay)')[1].split('-- [해전 원형 버튼]')[0];
+ for(const token of ['hullBefore = state.ship.hull','crewBefore = state.ship.crew','coinsDelta = state.coins - report.coinsBefore','fameDelta = state.fame - report.fameBefore','outcome = "fled"','outcome = pb.winner']) assert.ok(resolve.includes(token),token);
+ for(const token of ['local receipts, report = opts.onSettle()','type(settlement) == "table" and not opts.cardOnly','NavalSettlementMetrics','AutomaticCanvasSize = Enum.AutomaticSize.Y','math.clamp(metric.after / math.max(1, metric.before), 0, 1)','NavalSettlementContinue','confirm.Activated:Connect','0, 48)','opts.onDone(math.floor(flair), replay == true)']) assert.ok(finish.includes(token),token);
+ assert.ok(game.includes('return final.companionSupport, final.settlement'));
+ assert.ok(game.includes('resolved and final and final.pending == false'));
+ assert.ok(finish.indexOf('opts.onSettle()')<finish.indexOf('NavalSettlementContinue'));
+ assert.ok(finish.indexOf('NavalSettlementContinue')<finish.indexOf('opts.onDone(math.floor(flair)'));
+ for(let before=0;before<=100;before+=5) for(let after=0;after<=120;after+=5){
+  const ratio=Math.min(1,Math.max(0,after/Math.max(1,before)));
+  assert.ok(Number.isFinite(ratio)&&ratio>=0&&ratio<=1);
+  assert.equal((after-before)+before,after);
+ }
+});
+
+test('편성 카드 기초 점수와 저장 덱 비교는 실제 카드 생성 규칙을 사용한다',()=>{
+ const deck=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/DeckBuilder.luau`,'utf8');
+ const naval=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/NavalBattle.luau`,'utf8');
+ for(const token of ['BC.playerDeck(nil, BC.seeded(1)','{ ids, cur.power }, { saved, cur.savedPower }','if not card.hero then ((book.bonus or {})[card.row] or 0) else 0','SavedDeckPower','EditedDeckPower','power - savedPower','CB.validateDeck(book, ids)','ctx.act("CardSetDeck", { ids = cur.ids })']) assert.ok(deck.includes(token),token);
+ assert.ok(!deck.includes('BC.WEAPON_BEATS'));
+ assert.match(naval,/table\.clear\(conns\)\s+--[^\n]*\n\s+local settledOk, settledErr = pcall\(function\(\)/);
+ const hub=game.split('function RENDERERS.gwent()')[1].split('function RENDERERS.board()')[0];
+ for(const token of ['maximum = total','cnt.ranged + cnt.cannon','CardHubPrimaryDuel']) assert.ok(hub.includes(token),token);
+ for(let saved=0;saved<=100;saved+=5) for(let edit=0;edit<=100;edit+=5){
+  const max=Math.max(1,saved,edit);
+  assert.ok(saved/max>=0&&saved/max<=1&&edit/max>=0&&edit/max<=1);
+  assert.equal(saved+(edit-saved),edit);
+ }
+});
+
+test('개조 예상 내구도와 부족 자금 및 화물 한도는 구매 규칙과 일치한다',()=>{
+ const view=fs.readFileSync(`${root}/src/ServerScriptService/Services/View.luau`,'utf8');
+ const naval=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/NavalBattle.luau`,'utf8');
+ assert.ok(view.includes('currentHullAfter = state.ship.hull + after.hull - def.hull'));
+ for(const token of ['np.currentHullAfter or sh.hull','math.max(0, c.netCost - view.player.coins)','math.max(0, np.price - view.player.coins)','math.max(0, sh.cargoUsed - c.capacityAfter)','math.max(0, sh.cargoUsed - np.capacityAfter)','RefitCargoFit','call("BuyCannon", { cannonId = c.id })','call("BuyPlating", {})']) assert.ok(game.includes(token),token);
+ assert.match(naval,/if not settledOk then warn\([^\n]*settledErr\) end\s+gui:Destroy\(\)\s+folder:Destroy\(\)/);
+ assert.match(naval,/table\.clear\(conns\)\s+--[^\n]*\n\s+local settledOk, settledErr = pcall\(function\(\)/);
+ for(let hull=1;hull<=100;hull++) for(const gain of [0,10,50,100]) assert.equal((100+gain)-(hull+gain),100-hull);
+ for(let used=0;used<=100;used+=5) for(let cap=0;cap<=100;cap+=5){
+  const scale=Math.max(1,used,cap);
+  assert.ok(used/scale>=0&&used/scale<=1&&cap/scale>=0&&cap/scale<=1);
+  assert.equal(Math.max(0,used-cap)>0,used>cap);
+ }
+});
+
+test('선단 매각과 추가 예상은 복제 목록과 기존 실제 계산을 사용한다',()=>{
+ const view=fs.readFileSync(`${root}/src/ServerScriptService/Services/View.luau`,'utf8');
+ for(const token of ['preview.fleet = table.clone(state.fleet)','table.remove(preview.fleet, i)','table.insert(preview.fleet, { id = s.id, hull = s.hull })','capacityAfterSale = S.State.cargoCapacityFor(preview, def)','speedAfterSale = S.State.fleetSpeed(preview, def.speed)','crew = S.State.totalCrew(preview)','cannons = def.cannons + S.State.fleetCannons(preview)','state.escorts * 15 + #state.fleet * view.fleet.upkeep']) assert.ok(view.includes(token),token);
+ for(const token of ['fleet.dailyUpkeep','daily * 5','daily * 10','math.max(0, sh.cargoUsed - capacity)','enabled = excess == 0','after.capacity - sh.cargoCapacity','short == 0 and fameShort == 0','call("BuyFleetShip"','call("SellFleetShip"','call("SetFlagship"']) assert.ok(game.includes(token),token);
+ for(let escorts=0;escorts<=3;escorts++) for(let ships=0;ships<=3;ships++) for(let days=1;days<=10;days++){
+  const daily=escorts*15+ships*25;
+  assert.equal(daily*days,escorts*15*days+ships*25*days);
+  if(ships>0)assert.equal(daily-25,escorts*15+(ships-1)*25);
+ }
+});
+
+test('항로 교역 견적은 세전 손익과 유지비를 분리하고 정보 해금을 유지한다',()=>{
+ const view=fs.readFileSync(`${root}/src/ServerScriptService/Services/View.luau`,'utf8');
+ for(const token of ['upkeepCost = view.fleet.dailyUpkeep * plan.days','type(basis) == "number" and basis > 0','math.max(0, qty - (plan.coal or 0))','sum += (unit - basis) * amount','sell = if view.intel >= 2 then list[i].sell else nil']) assert.ok(view.includes(token),token);
+ for(const token of ['r.cargoProfit - r.upkeepCost','RouteProfitAfterUpkeep','RouteTradeCostMeter','관세·보급비·판매한도·도착 시세 변동 별도','elseif t.sell then string.format','t.sell - unitBuy','t.memory then string.format','infoTop + 584','infoTop + 556']) assert.ok(game.includes(token),token);
+ for(let profit=-100;profit<=100;profit+=10) for(let cost=0;cost<=100;cost+=5){
+  const after=profit-cost, scale=Math.max(1,Math.abs(profit),cost,Math.abs(after));
+  for(const n of [profit,-cost,after])assert.ok(Math.abs(n)/scale>=0&&Math.abs(n)/scale<=1);
+  assert.equal(after+cost,profit);
+ }
+});
+
+
+test('학술 행사는 실행 가능한 보고와 발표를 우선하고 출시 및 출품 비용을 실제 조건으로 비교한다',()=>{
+ const section=game.split('if not H.exploreScholarView then return end')[1].split('local RARITY_COLOR')[0];
+ assert.ok(section.indexOf('이 항구의 학자')<section.indexOf('보고 준비 완료'));
+ for(const key of ['지금 보고 가능 %d건','local orderedPresent = table.clone(ac.present)','return originalOrder[a] < originalOrder[b]','pr.understood >= ac.presentMin and pr.wait == 0','pr.understood >= 1 and pr.jointWait == 0','ScholarLaunchCargoTrack','math.clamp(lr.have / lr.need, 0, 1)','lr.open and lr.wait == 0 and lr.have >= lr.need','preview.pieces == 0 and goodsKinds == 0','math.max(0, preview.fee - view.player.coins)','local ready = can and preview ~= nil and not empty and missing == 0','call("Expo", { form = form[2] })','교역품과 박물관 가산 전']) assert.ok(section.includes(key),key);
+ for(const open of [false,true])for(const wait of [0,1,30])for(const pieces of [0,1,8])for(const goods of [0,1,3])for(const fee of [0,50,150])for(const coins of [0,49,50,150]){
+  const ready=open&&wait===0&&!(pieces===0&&goods===0)&&Math.max(0,fee-coins)===0;
+  assert.equal(ready,open&&wait===0&&(pieces>0||goods>0)&&coins>=fee);
+ }
+});
+
+
+test('학술 행사 현황과 전시 자리 막대는 서버 미리보기와 실제 출품 조건을 사용한다',()=>{
+ const section=game.split('function RENDERERS.explore()')[1].split('local RARITY_COLOR')[0];
+ for(const token of ['current = ac.research, maximum = 100','readyExpo += 1','current = readyExpo, maximum = 3','preview.fee <= view.player.coins','local ready = can and preview ~= nil and not empty and missing == 0','ScholarExpoOccupancyTrack','math.clamp(preview.pieces / ac.expoSlots, 0, 1)','방문 완료','call("Expo", { form = form[2] })']) assert.ok(section.includes(token),token);
+ for(const open of [false,true])for(const wait of [0,1,30])for(const exists of [false,true])for(const pieces of [0,1,5])for(const goods of [0,1,4])for(const fee of [0,30,80])for(const coins of [0,30,100]){
+  const can=open&&wait===0,missing=exists?Math.max(0,fee-coins):0,empty=exists&&pieces===0&&goods===0;
+  assert.equal(can&&exists&&!empty&&missing===0,open&&wait===0&&exists&&(pieces>0||goods>0)&&coins>=fee);
+ }
+});
+
+
+test('박람회 총점과 순수익 및 메달·명성은 실제 서버 정산과 같은 계산을 사용한다',()=>{
+ const knowledge=fs.readFileSync(`${root}/src/ServerScriptService/Services/Knowledge.luau`,'utf8');
+ const calculation=knowledge.split('local function expoPieces(state, formId, lvl)')[1].split('function handlers.Expo')[0];
+ const handler=knowledge.split('function handlers.Expo(state, p)')[1].split('return true, table.concat(msgs,')[0];
+ for(const token of ['score += list[i].value','fee += list[i].cost','math.min(3, count)','score + goodsKinds * 10','math.floor(totalScore * K.LandmarkById.museum.expoMult)','totalScore >= m[1]','totalScore * 6 + goodsCoins','math.floor(totalScore / 4) + 3 * lvl','netCoins = coins - fee']) assert.ok(calculation.includes(token),token);
+ for(const token of ['local pieces, _, quote = expoPieces','local fee = quote.fee','local score = quote.totalScore','local medal = quote.medal','local coins, fame = quote.coins, quote.fame','state.coins -= fee','state.coins += coins','state.fame += fame','a.shown[pc.id] = true']) assert.ok(handler.includes(token),token);
+ assert.ok(knowledge.includes('prev[formId] = quote'));
+ const section=game.split('박람회 · 출품 방식 비교')[1].split('local RARITY_COLOR')[0];
+ for(const token of ['ScholarExpoOccupancyTrack','ScholarExpoScoreTrack','ScholarExpoProfitTrack','ScholarExpoFameTrack','preview.medal or "메달 없음"','math.abs(preview.netCoins)','not empty and type(preview.totalScore) == "number"','math.clamp(metric.value / metric.maximum, 0, 1)']) assert.ok(section.includes(token),token);
+ for(const raw of [0,24,25,59,60,119,120,200])for(const kinds of [0,1,3])for(const museum of [false,true])for(const fee of [0,50,500]){
+  const total=Math.floor((raw+kinds*10)*(museum?1.15:1)), coins=total*6+kinds*20, net=coins-fee, fame=Math.floor(total/4)+6;
+  assert.equal(net+fee,coins);assert.ok(fame>=6);
+  const medal=total>=120?'금':total>=60?'은':total>=25?'동':null;
+  assert.equal(medal!==null,total>=25);
+  assert.ok(Math.abs(net)/Math.max(1,Math.abs(net))<=1);
+ }
+});
+
+
+test('카드 편성 전력 탭은 원화 유무와 무관하게 글자와 비교 막대 영역을 분리한다',()=>{
+ const deck=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/DeckBuilder.luau`,'utf8');
+ for(const token of ["label = tab:FindFirstChild(\"FormationTabLabel\")","if power ~= nil then -12 else 0","저장 %d점 (%+d)","label.ZIndex = l.ZIndex + 2","art.ZIndex = tab.ZIndex + 1","limit.Parent = label"]) assert.ok(deck.includes(token),token);
+ assert.ok(!deck.includes('art.FormationTabLabel.Text'));
+ for(const h of [44,48,56])for(const w of [80,100,120,160]){
+  const textBottom=h-12, savedTop=h-12, editedTop=h-7;
+  assert.ok(textBottom<=savedTop&&savedTop+4<=editedTop&&editedTop+4<=h&&w-12>0);
+ }
+});

@@ -358,16 +358,27 @@ return function(D, S)
 		view.fleet.ships = {}
 		for i, f in state.fleet do
 			local fd = D.Ships.Ships[f.id]
+			-- [선단 매각 예상] 복제 목록만 바꾸고 기존 선단 계산을 그대로 사용한다.
+			local preview = table.clone(state)
+			preview.fleet = table.clone(state.fleet)
+			table.remove(preview.fleet, i)
 			table.insert(view.fleet.ships, {
 				index = i, id = f.id, name = fd.name, hull = f.hull, maxHull = fd.hull, cargo = fd.cargo, cannons = fd.cannons,
 				speed = fd.speed, sell = math.floor(fd.price * 0.5), sailDesign = D.Ships.sanitizeSailDesign(f.sailDesign),
+				capacityAfterSale = S.State.cargoCapacityFor(preview, def),
+				speedAfterSale = S.State.fleetSpeed(preview, def.speed),
+				crewAfterSale = S.State.totalCrew(preview),
+				cannonsAfterSale = def.cannons + S.State.fleetCannons(preview),
 			})
 		end
 		view.fleet.max = S.State.MAX_FLEET
 		view.fleet.fameNeed = 20 + #state.fleet * 30
 		view.fleet.upkeep = 25
 		view.fleet.cargo = S.State.fleetCargo(state)
-		view.fleet.speed = S.State.fleetSpeed(state, S.State.shipDef(state).speed)
+		view.fleet.speed = S.State.fleetSpeed(state, def.speed)
+		view.fleet.dailyUpkeep = state.escorts * 15 + #state.fleet * view.fleet.upkeep
+		view.fleet.totalCrew = S.State.totalCrew(state)
+		view.fleet.totalCannons = def.cannons + S.State.fleetCannons(state)
 		do
 			local nat = D.Ports.Nations[port.country]
 			view.rep = { name = if nat then nat.name else port.country, value = state.rep[port.country] or 0, bonus = S.Trade.repBonus(state), tariff = S.Trade.tariffRate(state) }
@@ -531,15 +542,20 @@ return function(D, S)
 					supplies = plan.supplies,
 					coal = plan.coal,
 					distanceKm = math.floor(plan.distanceKm),
-					-- [교역 쉽게 보기 · 2026-11-28] 지금 실은 화물을 그 항구에 팔면 예상 이익(산 값 대비). 판정·저장 무관 표시용.
+					-- [교역 항로 견적] 현재 시세 고정 가정의 예상 손익. 실제 판매·항해 판정과 저장은 변경하지 않는다.
+					upkeepCost = view.fleet.dailyUpkeep * plan.days,
 					cargoProfit = (function()
 						local sum, any = 0, false
 						for goodId, qty in state.cargo do
-							if type(qty) == "number" and qty > 0 and D.Ports.Goods[goodId] then
+							-- 매입 기록이 없는 화물과 항해에 쓸 석탄은 이익 견적에서 제외한다.
+							local basis = state.basis[goodId]
+							local amount = if goodId == "coal" then math.max(0, qty - (plan.coal or 0)) else qty
+							if type(amount) == "number" and amount > 0 and D.Ports.Goods[goodId] and type(basis) == "number" and basis > 0 then
 								any = true
 								local unit = D.TradeMath.sellPrice(portId, goodId, ctx.market:get(portId, goodId), rate * S.Knowledge.goodsMult(state, goodId),
-									ctx.market:eventMult(portId, goodId) * S.History.mult(state, portId, goodId))
-								sum += (unit - (state.basis[goodId] or unit)) * qty
+									ctx.market:eventMult(portId, goodId) * S.History.mult(state, portId, goodId)
+									* (if S.Econ and S.Econ.marketFactor then S.Econ.marketFactor(state, portId, goodId) else 1))
+								sum += (unit - basis) * amount
 							end
 						end
 						return if any then math.floor(sum) else nil
@@ -595,6 +611,18 @@ return function(D, S)
 				locked = "연구 필요: " .. D.Tech.Tech[s.techReq].name
 			end
 			locked = locked or D.Ships.saleBlock(s, culture, state.nationId, state.portId, state.careers.adventure.level)
+			local fleetAfter
+			if #state.fleet < S.State.MAX_FLEET and not locked and s.price > 0 then
+				local preview = table.clone(state)
+				preview.fleet = table.clone(state.fleet)
+				table.insert(preview.fleet, { id = s.id, hull = s.hull })
+				fleetAfter = {
+					capacity = S.State.cargoCapacityFor(preview, def),
+					speed = S.State.fleetSpeed(preview, def.speed),
+					crew = S.State.totalCrew(preview),
+					cannons = def.cannons + S.State.fleetCannons(preview),
+				}
+			end
 			table.insert(view.shipyard.ships, {
 				id = s.id,
 				rowed = s.rowed, nation = s.nation, regions = s.regions,
@@ -609,6 +637,7 @@ return function(D, S)
 				crew = s.crew,
 				fuelPerDay = s.fuelPerDay, rowed = s.rowed,
 				-- [교체 예고] 기존 절반값 보상과 선단·기술을 포함한 실제 화물칸 예상치.
+				fleetAfter = fleetAfter,
 				tradeIn = math.floor(def.price * 0.5),
 				netCost = s.price - math.floor(def.price * 0.5),
 				capacityAfter = S.State.cargoCapacityFor(state, s),
@@ -1181,6 +1210,16 @@ return function(D, S)
 			})
 		end
 
+		-- [해전 준비] 기존 전투 계산의 표시용 결과만 전달한다. 저장/전투 판정 변경 없음.
+		do
+			local fighter = S.Battle.playerFighter(state)
+			view.navalReadiness = {
+				hull = fighter.hull, maxHull = fighter.maxHull, cannons = fighter.cannons,
+				crew = fighter.crew, maxCrew = fighter.maxCrew, speed = fighter.speed,
+				cannonMult = fighter.cannonMult, meleeMult = fighter.meleeMult,
+				escortCount = fighter.escortCount,
+			}
+		end
 		-- 자동스킬
 		view.loadout = { slots = D.Careers.loadoutSlots(state.careers.battle.level), equipped = table.clone(state.loadout), skills = {} }
 		for _, id in D.Skills.Order do
@@ -1463,6 +1502,8 @@ return function(D, S)
 				view.refit.nextPlating = {
 					name = nextPl.name, price = nextPl.price, hull = nextPl.hull, weight = nextPl.weight, speed = nextPl.speed,
 					hullAfter = after.hull, speedAfter = after.speed,
+					-- BuyPlating의 기존 내구도 증가량만 표시한다. 수리로 오인하지 않는다.
+					currentHullAfter = state.ship.hull + after.hull - def.hull,
 					capacityAfter = S.State.cargoCapacityFor(state, after),
 					canCarry = S.State.cargoUsed(state) <= S.State.cargoCapacityFor(state, after),
 					locked = S.Shipyard.plateBlock(state, state.ship.plating + 1),

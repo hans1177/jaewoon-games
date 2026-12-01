@@ -96,7 +96,7 @@ end
 function DeckBuilder.build(parent, ctx)
 	local CB, BC = ctx.CB, ctx.BC
 	local state = { filter = "owned", page = 1 }
-	local cur = { ids = {}, okDeck = false, slots = {}, saveMode = false, leaderStep = nil }
+	local cur = { ids = {}, okDeck = false, slots = {}, saveMode = false, leaderStep = nil, power = { melee = 0, ranged = 0 }, savedPower = { melee = 0, ranged = 0 } }
 	local recPop -- 추천 덱 선택 창 (아래에서 만든다)
 	local root = Instance.new("Frame")
 	root.Name = "DeckBuilder"
@@ -783,11 +783,18 @@ function DeckBuilder.build(parent, ctx)
 		end)
 		l.LayoutOrder = index
 		l.BackgroundTransparency = 0
-		l.TextScaled = true
+		l.TextTransparency = 1
+		l.Size = UDim2.new(0, 42, 1, 0)
+		-- 원화 등록 여부와 관계없이 동일한 글자 영역을 사용한다.
+		local label = text(l, group[2], 14, INK, true)
+		label.Name = "FormationTabLabel"
+		label.Position = UDim2.fromOffset(4, 0)
+		label.Size = UDim2.new(1, -8, 1, 0)
+		label.TextScaled = true
+		label.ZIndex = l.ZIndex + 2
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MaxTextSize = 13
-		limit.Parent = l
-		l.Size = UDim2.new(0, 42, 1, 0)
+		limit.Parent = label
 		balLabels[row] = l
 	end
 
@@ -1067,8 +1074,11 @@ function DeckBuilder.build(parent, ctx)
 		if vault and owned == 0 then d = nil end
 		local art = d and ctx.AssetIds[ctx.artKey(d)]
 		preview.Image = if art then "rbxassetid://" .. tostring(art) else ""
+		local preview = if d then BC.playerDeck(nil, BC.seeded(1), book.faction, { ids = { id }, tier = book.tier, leader = book.leader }) else {}
+		local card = preview[1]
+		local knowledge = if card and not card.hero and not card.special then ((book.bonus or {})[card.row] or 0) else 0
 		detailTitle.Text = if not d then "카드를 골라요" elseif d.special then d.name else
-			string.format("%s · 전력 %d", d.name, (d.power or 0) + (book.tier[id] or 1) - 1)
+			string.format("%s · 기초 %d점", d.name, (card and card.power or 0) + knowledge)
 		if vault and d then
 			local lane = if BC.Specials[id] then "전술" elseif BC.lane(d) == "melee" then "전열" else "후열"
 			effect.Text = string.format("보유 %d장 · %s\n%s", owned, lane, d.text or d.lore or "")
@@ -1238,7 +1248,10 @@ function DeckBuilder.build(parent, ctx)
 			CardSymbols.apply(abilityMark, ability)
 		end
 		if owned > 0 then
-			local badge = text(tile, tostring(if BC.Specials[id] then "★" else d.power + tier - 1), 17, Color3.fromRGB(255, 232, 170), true)
+			local preview = BC.playerDeck(nil, BC.seeded(1), book.faction, { ids = { id }, tier = book.tier, leader = book.leader })
+			local card = preview[1]
+			local knowledge = if card and not card.hero and not card.special then ((book.bonus or {})[card.row] or 0) else 0
+			local badge = text(tile, tostring(if BC.Specials[id] then "★" else (card and card.power or 0) + knowledge), 17, Color3.fromRGB(255, 232, 170), true)
 			badge.Name = "CardPowerBadge"
 			badge.Position = UDim2.fromOffset(5, 5)
 			badge.Size = UDim2.fromOffset(27, 27)
@@ -1419,18 +1432,41 @@ function DeckBuilder.build(parent, ctx)
 					art.Name = "FormationTabArt"
 					art.BackgroundTransparency = 1
 					art.Size = UDim2.fromScale(1, 1)
+					art.ZIndex = tab.ZIndex + 1
 					art.Parent = tab
-					local label = text(art, "", 14, INK, true)
-					label.Name = "FormationTabLabel"
-					label.Size = UDim2.fromScale(1, 1)
 				end
 				art.Image = "rbxassetid://" .. tostring(tabId)
 				art.Visible = true
-				art.FormationTabLabel.Text = tab.Text
-				tab.TextTransparency = 1
 			elseif art then
 				art.Visible = false
-				tab.TextTransparency = 0
+			end
+			local power, savedPower = cur.power[group[1]], cur.savedPower[group[1]]
+			local label = tab:FindFirstChild("FormationTabLabel")
+			label.Size = UDim2.new(1, -8, 1, if power ~= nil then -12 else 0)
+			label.Text = if power ~= nil then tab.Text .. string.format("\n저장 %d점 (%+d)", savedPower, power - savedPower) else tab.Text
+			if power ~= nil then
+				local maximum = math.max(1, cur.power.melee, cur.power.ranged, cur.savedPower.melee, cur.savedPower.ranged)
+				for i, value in { savedPower, power } do
+					local trackName = if i == 1 then "SavedDeckPower" else "EditedDeckPower"
+					local track = tab:FindFirstChild(trackName)
+					if not track then
+						track = Instance.new("Frame")
+						track.Name = trackName
+						track.Position = UDim2.new(0, 6, 1, -12 + (i - 1) * 5)
+						track.Size = UDim2.new(1, -12, 0, 4)
+						track.BackgroundColor3 = Color3.fromRGB(65, 59, 52)
+						track.BorderSizePixel = 0
+						track.ZIndex = tab.ZIndex + 2
+						track.Parent = tab
+						local fill = Instance.new("Frame")
+						fill.Name = "Fill"
+						fill.BorderSizePixel = 0
+						fill.ZIndex = track.ZIndex + 1
+						fill.Parent = track
+					end
+					track.Fill.Size = UDim2.fromScale(math.clamp(value / maximum, 0, 1), 1)
+					track.Fill.BackgroundColor3 = if i == 1 then BINDING else (if power < savedPower then REMOVE else ADD)
+				end
 			end
 			if active then name = group[2] end
 		end
@@ -1707,6 +1743,19 @@ function DeckBuilder.build(parent, ctx)
 			for i, id in ids do if saved[i] ~= id then dirty = true; break end end
 		end
 		cur.dirty = dirty
+		-- [편성 비교] 실제 카드 생성기의 강화·진영 효과를 사용한다.
+		-- 학문 보너스까지 반영한 편성 카드의 기초 점수이며 전투 중 점수는 아니다.
+		cur.power, cur.savedPower = { melee = 0, ranged = 0 }, { melee = 0, ranged = 0 }
+		for _, spec in { { ids, cur.power }, { saved, cur.savedPower } } do
+			local preview = BC.playerDeck(nil, BC.seeded(1), book.faction, { ids = spec[1], tier = book.tier, leader = book.leader })
+			for _, card in preview do
+				if card.power and not card.special then
+					local lane = BC.lane(card)
+					local knowledge = if not card.hero then ((book.bonus or {})[card.row] or 0) else 0
+					spec[2][lane] += card.power + knowledge
+				end
+			end
+		end
 		local have, total = 0, 0
 		for _, id in ctx.catalog do
 			total += 1
@@ -1720,13 +1769,13 @@ function DeckBuilder.build(parent, ctx)
 		countPill.Text = string.format("덱 %d/%d", #ids, CB.MAX_DECK)
 		local countOk = #ids >= CB.MIN_DECK and #ids <= CB.MAX_DECK
 		countPill.TextColor3 = if countOk then INK else Color3.fromRGB(255, 184, 137)
-		balLabels.melee.Text = "전열 " .. summary.melee
-		balLabels.ranged.Text = "후열 " .. summary.ranged
+		balLabels.melee.Text = string.format("전열 %d장 · %d점", summary.melee, cur.power.melee)
+		balLabels.ranged.Text = string.format("후열 %d장 · %d점", summary.ranged, cur.power.ranged)
 		balLabels.special.Text = "전술 " .. summary.special .. "/" .. CB.MAX_SPECIALS
 		comboButton.Visible = summary.comboTotal > 0
 		comboButton.Text = string.format("대표 조합 %d/%d · 카드 보기", summary.combo, summary.comboTotal)
 		comboButton.TextColor3 = if summary.combo == summary.comboTotal then Color3.fromRGB(158, 231, 175) else GOLD
-		statusLine.Text = if okDeck then string.format("%s · 영웅 %d/%d", if dirty then "저장 전" else "전투 가능", summary.heroes, CB.MAX_HEROES)
+		statusLine.Text = if okDeck then string.format("%s · 영웅 %d/%d · 기초 %d점 (%+d)", if dirty then "저장 전" else "전투 가능", summary.heroes, CB.MAX_HEROES, cur.power.melee + cur.power.ranged, cur.power.melee + cur.power.ranged - cur.savedPower.melee - cur.savedPower.ranged)
 			else "덱을 고쳐 주세요: " .. tostring(why)
 		statusLine.TextColor3 = if okDeck then Color3.fromRGB(150, 225, 150) else Color3.fromRGB(245, 160, 130)
 
@@ -1757,7 +1806,7 @@ function DeckBuilder.build(parent, ctx)
 			leaderFullImage.Image = leaderImageId
 			local coverId = artId or ctx.AssetIds["CardArt/battle_card_back"]
 			deckCover.Image = if coverId then "rbxassetid://" .. tostring(coverId) else ""
-			local label = string.format("%s · %d장", cd and cd.name or "지도자", #saved)
+			local label = string.format("%s · %d장 · 기초 %d점", cd and cd.name or "지도자", #saved, cur.savedPower.melee + cur.savedPower.ranged)
 			coverCard.Active = #fac.leaders > 1
 			coverCard.Selectable = coverCard.Active
 			coverName.Text = (if cd then cd.name else "지도자") .. (if coverCard.Active then "\n지도자 변경 ↻" else "")
