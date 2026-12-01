@@ -11958,6 +11958,53 @@ function FieldScene.start(opts)
 			elseif wish ~= 0 and flat.Magnitude > 0.1 then
 				desired = flat.Unit * wish * math.min(e.ac.def.speed * 0.8, flat.Magnitude / math.max(dtc, 0.016))
 			end
+			-- [지형 전술] 기존 추적/포위 속도 안에서 전방 통로를 먼저 읽고 막히면 좌우로 돌아간다.
+			-- 공격 준비·돌진·회피·추격 퀘스트의 고유 이동은 건드리지 않는다.
+			do
+				if not frozen and not charging and not evading and e.ac.state == "chase"
+					and not e.model:GetAttribute("FieldPursuitTarget") and desired.Magnitude > 0.07 then
+					if now >= (e.navAt or 0) then
+						e.navAt = now + (if visualMobile then 0.30 else 0.20)
+						if not e.navObstacle then
+							e.navObstacle = RaycastParams.new()
+							e.navObstacle.FilterType = Enum.RaycastFilterType.Exclude
+							e.navObstacle.RespectCanCollide = true
+							e.navObstacle.IgnoreWater = true
+							e.navSurface = RaycastParams.new()
+							e.navSurface.FilterType = Enum.RaycastFilterType.Include
+							e.navSurface.FilterDescendantsInstances = groundRay.FilterDescendantsInstances
+							e.navSurface.IgnoreWater = false
+						end
+						e.navObstacle.FilterDescendantsInstances = { e.model, char }
+						local forward = desired.Unit
+						local tangent = Vector3.new(-forward.Z, 0, forward.X) * (e.navSide or e.tacticSide or 1)
+						local distance = math.clamp(desired.Magnitude * 0.40 + 2, 3.5, 6)
+						local floorY = pv.Position.Y - (e.groundOffset or 0)
+						e.navDirection = Vector3.zero
+						for choice = 1, 3 do
+							local direction = if choice == 1 then forward
+								else (forward * 0.6 + tangent * (if choice == 2 then 0.8 else -0.8)).Unit
+							local point = pv.Position + direction * distance
+							if math.abs(point.X - ORIGIN.X) >= half - 8 or math.abs(point.Z - ORIGIN.Z) >= half - 8 then continue end
+							local floor = workspace:Raycast(point + Vector3.new(0, 12, 0), Vector3.new(0, -28, 0), e.navSurface)
+							if not floor or floor.Material == Enum.Material.Water or floor.Normal.Y < 0.55
+								or math.abs(floor.Position.Y - floorY) > 3.5 then continue end
+							if workspace:Raycast(e.root.Position, direction * distance, e.navObstacle) then continue end
+							e.navDirection = direction
+							if choice == 3 then e.navSide = -(e.navSide or e.tacticSide or 1) end
+							break
+						end
+					end
+					if e.navDirection then
+						desired = e.navDirection * desired.Magnitude
+						-- 기존 관성으로 막힌 방향에 미끄러지지 않게 한다.
+						if desired.Magnitude < 0.07 or ((e.moveVel or Vector3.zero).Magnitude > 0.07
+							and e.moveVel.Unit:Dot(desired.Unit) < 0.8) then e.moveVel = Vector3.zero end
+					end
+				else
+					e.navAt, e.navDirection = 0, nil
+				end
+			end
 			local response = if evading then 22 elseif charging then 17 elseif desired.Magnitude > 0 then 9 else 13
 			-- [스키 이동 방지] 공격 준비·타격·후딜에 잔여 속도를 끊고 발을 접지한다.
 			if not charging and not evading and (frozen or e.ac.state == "windup" or e.ac.state == "active" or e.ac.state == "recover") then
@@ -11974,7 +12021,7 @@ function FieldScene.start(opts)
 					e.chargeTarget = nil
 				end
 			elseif not evading and wish > 0 and delta.Magnitude > flat.Magnitude then
-				delta = flat
+				delta = if e.navDirection then delta.Unit * flat.Magnitude else flat
 			end
 			if delta.Magnitude > 0.001 or (facing and e.ac.state ~= "idle") then
 				local rot = pv.Rotation
