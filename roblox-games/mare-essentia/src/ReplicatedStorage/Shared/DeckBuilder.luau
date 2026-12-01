@@ -3,6 +3,7 @@
 -- 규칙·저장은 CardBook/서버가 그대로 맡고, 여기서는 보여 주고 누르는 일만 한다 (ctx 로 동작을 받는다).
 --   카드 누르기 = 큰 카드 보기 · + = 덱에 1장 넣기 · 덱 줄의 − = 1장 빼기
 local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
 local CardSymbols = require(script.Parent:WaitForChild("CardSymbols"))
@@ -119,81 +120,99 @@ function DeckBuilder.build(parent, ctx)
 
 	-- ── 위 상태줄 ──
 	local top = Instance.new("Frame")
-	top.Size = UDim2.new(1, -16, 0, 48)
+	top.Size = UDim2.new(1, -16, 0, 52)
 	top.Position = UDim2.fromOffset(8, 6)
-	top.BackgroundColor3 = PAPER
+	top.BackgroundTransparency = 1
 	top.BorderSizePixel = 0
+	top.ZIndex = 2
 	top.Parent = root
-	corner(top, 10)
-	local title = text(top, "내 카드", 22, SEPIA, true)
-	title.Position = UDim2.fromOffset(12, 0)
-	title.Size = UDim2.new(0.2, 0, 1, 0)
-	title.TextXAlignment = Enum.TextXAlignment.Left
+
+	local barId = ctx.AssetIds["CardArt/ui_ops_status_bar"]
+	local plateId = ctx.AssetIds["CardArt/ui_ops_status_plate"]
+	local function statusArt(parent, assetId, slice, layer)
+		local art = Instance.new("ImageLabel")
+		art.Size = UDim2.fromScale(1, 1)
+		art.BackgroundTransparency = 1
+		art.Image = "rbxassetid://" .. tostring(assetId)
+		art.ScaleType = Enum.ScaleType.Slice
+		art.SliceCenter = slice
+		art.SliceScale = 0.14
+		art.ZIndex = layer
+		art.Parent = parent
+	end
+
+	if barId then
+		statusArt(top, barId, Rect.new(84, 16, 2068, 123), 2)
+	else
+		top.BackgroundColor3 = SAVE
+		top.BackgroundTransparency = 0.15
+		corner(top, 8)
+	end
+
+	local title = text(top, "해상 작전실", 21, INK, true)
 	title.Font = Enum.Font.Antique
-	local collect = text(top, "", 15, SEPIA, true)
-	collect.Position = UDim2.fromScale(0.2, 0)
-	collect.Size = UDim2.fromScale(0.2, 1)
-	-- 보급 막대: 덱 비용이 한도에 얼마나 찼는지 한눈에
+	title.ZIndex = 4
+	local plates = {}
+	for index = 1, 3 do
+		local plate = Instance.new("Frame")
+		plate.BackgroundColor3 = PANEL2
+		plate.BackgroundTransparency = if plateId then 1 else 0
+		plate.BorderSizePixel = 0
+		plate.ZIndex = 3
+		plate.Parent = top
+		if plateId then
+			statusArt(plate, plateId, Rect.new(180, 26, 1908, 322), 3)
+		else
+			corner(plate, 6)
+		end
+		plates[index] = plate
+	end
+	local collect = text(plates[1], "", 15, INK, true)
 	local provBack = Instance.new("Frame")
-	provBack.Position = UDim2.fromScale(0.42, 0.28)
-	provBack.Size = UDim2.fromScale(0.26, 0.44)
-	provBack.BackgroundColor3 = Color3.fromRGB(22, 18, 15)
-	provBack.BorderSizePixel = 0
-	provBack.Parent = top
-	corner(provBack, 6)
+	provBack.Position = UDim2.fromScale(0.06, 0.17)
+	provBack.Size = UDim2.fromScale(0.88, 0.66)
+	provBack.BackgroundTransparency = 1
+	provBack.ClipsDescendants = true
+	provBack.ZIndex = 4
+	provBack.Parent = plates[2]
 	local provFill = Instance.new("Frame")
 	provFill.Size = UDim2.fromScale(0, 1)
-	provFill.BackgroundColor3 = Color3.fromRGB(120, 190, 120)
+	provFill.BackgroundColor3 = Color3.fromRGB(110, 180, 110)
+	provFill.BackgroundTransparency = 0.28
 	provFill.BorderSizePixel = 0
+	provFill.ZIndex = 4
 	provFill.Parent = provBack
-	corner(provFill, 6)
-	local provText = text(provBack, "", 14, Color3.new(1, 1, 1), true)
-	provText.Size = UDim2.fromScale(1, 1)
-	provText.ZIndex = 2
-	local countPill = text(top, "", 17, Color3.fromRGB(20, 40, 20), true)
-	countPill.AnchorPoint = Vector2.new(0, 0.5)
-	countPill.Position = UDim2.fromScale(0.70, 0.5)
-	countPill.Size = UDim2.fromScale(0.16, 0.7)
-	countPill.BackgroundTransparency = 0
-	countPill.BackgroundColor3 = Color3.fromRGB(150, 225, 150)
-	corner(countPill, 8)
+	local provText = text(plates[2], "", 15, INK, true)
+	local countPill = text(plates[3], "", 15, INK, true)
+	for _, label in { collect, provText, countPill } do
+		label.Size = UDim2.fromScale(1, 1)
+		label.ZIndex = 5
+	end
 	local closeBtn = button(top, "←", SAVE, 20)
-	closeBtn.AnchorPoint = Vector2.new(1, 0.5)
-	closeBtn.Position = UDim2.new(1, -8, 0.5, 0)
+	closeBtn.ZIndex = 5
+	closeBtn.AnchorPoint = Vector2.new(1, 0)
+	closeBtn.Position = UDim2.new(1, -7, 0, 4)
 	closeBtn.Size = UDim2.fromOffset(44, 44)
 	local function layoutHeader()
 		local width = top.AbsoluteSize.X
 		if width <= 0 then return end
 		local compact = width < 440
-		local usable = math.max(1, width - 60)
-		title.TextSize = if compact then 16 else 22
-		collect.TextSize = if compact then 13 else 15
-		provText.TextSize = if compact then 13 else 16
-		countPill.TextSize = if compact then 14 else 17
-		if compact then
-			title.Position = UDim2.fromOffset(4, 0)
-			title.Size = UDim2.fromOffset(math.floor(usable * 0.50), 24)
-			collect.Position = UDim2.fromOffset(4 + math.floor(usable * 0.50), 0)
-			collect.Size = UDim2.fromOffset(math.floor(usable * 0.50), 24)
-			provBack.Position = UDim2.fromOffset(4, 26)
-			provBack.Size = UDim2.fromOffset(math.floor(usable * 0.62), 20)
-			countPill.Position = UDim2.fromOffset(8 + math.floor(usable * 0.62), 36)
-			countPill.Size = UDim2.fromOffset(math.max(1, math.floor(usable * 0.38) - 4), 20)
-		else
-			title.Position = UDim2.fromOffset(4, 0)
-			title.Size = UDim2.fromOffset(math.floor(usable * 0.26), 48)
-			collect.Position = UDim2.fromOffset(4 + math.floor(usable * 0.26), 0)
-			collect.Size = UDim2.fromOffset(math.floor(usable * 0.24), 48)
-			provBack.Position = UDim2.fromOffset(4 + math.floor(usable * 0.50), 10)
-			provBack.Size = UDim2.fromOffset(math.floor(usable * 0.30), 28)
-			countPill.Position = UDim2.fromOffset(8 + math.floor(usable * 0.80), 24)
-			countPill.Size = UDim2.fromOffset(math.max(1, math.floor(usable * 0.20) - 4), 30)
+		local usable = math.max(1, width - 66)
+		local titleWidth = if compact then usable else math.floor(usable * 0.29)
+		local statsLeft = if compact then 8 else 8 + titleWidth
+		local plateWidth = math.max(1, math.floor((usable - (if compact then 0 else titleWidth) - 8) / 3))
+		top.Size = UDim2.new(1, -16, 0, if compact then 64 else 52)
+		title.Position = UDim2.fromOffset(8, 4)
+		title.Size = UDim2.fromOffset(titleWidth, if compact then 26 else 44)
+		for index, plate in plates do
+			plate.Position = UDim2.fromOffset(statsLeft + (index - 1) * (plateWidth + 4), if compact then 34 else 8)
+			plate.Size = UDim2.fromOffset(plateWidth, if compact then 24 else 36)
 		end
 		for _, label in { title, collect, provText, countPill } do
 			label.TextScaled = true
 			local limit = label:FindFirstChildOfClass("UITextSizeConstraint") or Instance.new("UITextSizeConstraint")
-			limit.MinTextSize = 10
-			limit.MaxTextSize = label.TextSize
+			limit.MinTextSize = 9
+			limit.MaxTextSize = if compact then math.min(label.TextSize, 14) else label.TextSize
 			limit.Parent = label
 		end
 	end
@@ -285,7 +304,6 @@ function DeckBuilder.build(parent, ctx)
 		if rounded then rounded:Destroy() end
 		return art
 	end
-	buttonArt(closeBtn, "ui_button_ink")
 	buttonArt(practiceGo, "ui_button_ink")
 	buttonArt(practiceCancel, "ui_button_ink")
 
@@ -295,6 +313,20 @@ function DeckBuilder.build(parent, ctx)
 	body.Position = UDim2.fromOffset(8, 60)
 	body.Size = UDim2.new(1, -16, 1, -60 - 56)
 	body.Parent = root
+	local screen = root:FindFirstAncestorOfClass("ScreenGui")
+	local function layoutBodyBounds()
+		local inset = GuiService:GetGuiInset()
+		local safeTop = if screen and screen.IgnoreGuiInset then math.max(0, inset.Y - root.AbsolutePosition.Y) else 0
+		top.Position = UDim2.fromOffset(8, 6 + safeTop)
+		local contentTop = 12 + safeTop + top.AbsoluteSize.Y
+		body.Position = UDim2.fromOffset(8, contentTop)
+		body.Size = UDim2.new(1, -16, 1, -contentTop - 56)
+	end
+	top:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBodyBounds)
+	root:GetPropertyChangedSignal("AbsolutePosition"):Connect(layoutBodyBounds)
+	local insetConnection = GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(layoutBodyBounds)
+	root.Destroying:Connect(function() insetConnection:Disconnect() end)
+	layoutBodyBounds()
 
 	local left = Instance.new("Frame")
 	left.BackgroundColor3 = PANEL
@@ -322,19 +354,62 @@ function DeckBuilder.build(parent, ctx)
 	hub.Size = UDim2.fromScale(1, 1)
 	hub.Parent = body
 
+	local coverCard = Instance.new("TextButton")
+	coverCard.Text = ""
+	coverCard.AutoButtonColor = false
+	coverCard.Active = false
+	coverCard.Activated:Connect(function()
+		if coverCard.Active and cur.leaderStep then cur.leaderStep(1) end
+	end)
+	coverCard.Name = "OperationsLeaderCard"
+	coverCard.AnchorPoint = Vector2.new(0.5, 0)
+	coverCard.Position = UDim2.fromScale(0.5, 0.02)
+	coverCard.Size = UDim2.fromScale(0.38, 0.58)
+	coverCard.BackgroundColor3 = PANEL
+	coverCard.BorderSizePixel = 0
+	coverCard.Parent = hub
+	corner(coverCard, 8)
+	local coverRatio = Instance.new("UIAspectRatioConstraint")
+	coverRatio.AspectRatio = 0.7
+	coverRatio.AspectType = Enum.AspectType.FitWithinMaxSize
+	coverRatio.Parent = coverCard
 	local deckCover = Instance.new("ImageLabel")
 	deckCover.Name = "ActiveDeckCover"
-	deckCover.AnchorPoint = Vector2.new(0.5, 0)
-	deckCover.Position = UDim2.fromScale(0.5, 0.02)
-	deckCover.Size = UDim2.fromScale(0.40, 0.54)
+	deckCover.Position = UDim2.fromScale(0.05, 0.04)
+	deckCover.Size = UDim2.fromScale(0.90, 0.78)
 	deckCover.BackgroundTransparency = 1
 	deckCover.ScaleType = Enum.ScaleType.Fit
-	deckCover.Parent = hub
+	deckCover.Parent = coverCard
+	local leaderFrameId = ctx.AssetIds["CardArt/ui_ops_leader_frame"]
+	if leaderFrameId then
+		local frameArt = Instance.new("ImageLabel")
+		frameArt.Size = UDim2.fromScale(1, 1)
+		frameArt.BackgroundTransparency = 1
+		frameArt.Image = "rbxassetid://" .. tostring(leaderFrameId)
+		frameArt.ZIndex = 2
+		frameArt.Parent = coverCard
+		deckCover.Position = UDim2.fromScale(0.06, 0.04)
+		deckCover.Size = UDim2.fromScale(0.88, 0.75)
+		coverCard.BackgroundTransparency = 1
+		coverCard:FindFirstChildOfClass("UIStroke"):Destroy()
+	end
+	local coverName = text(coverCard, "", 17, GOLD, true)
+	coverName.Position = UDim2.fromScale(0.06, 0.82)
+	coverName.Size = UDim2.fromScale(0.88, 0.16)
+	coverName.Font = Enum.Font.Antique
+	coverName.TextScaled = true
+	coverName.ZIndex = 3
+	local coverNameLimit = Instance.new("UITextSizeConstraint")
+	coverNameLimit.MaxTextSize = 18
+	coverNameLimit.Parent = coverName
 
-	local deckSummary = text(hub, "", 17, SEPIA, true)
+	local deckSummary = text(hub, "", 15, INK, true)
+	deckSummary.BackgroundColor3 = SAVE
+	deckSummary.BackgroundTransparency = 0
+	corner(deckSummary, 6)
 	-- [작전실 정리] 가운데 칸(지도자·덱 요약·출항)은 양옆 버튼(0.025~0.275, 0.725~0.975)과 겹치지 않게 0.30~0.70 안에 둔다.
-	deckSummary.Position = UDim2.fromScale(0.30, 0.58)
-	deckSummary.Size = UDim2.fromScale(0.40, 0.13)
+	deckSummary.Position = UDim2.fromScale(0.34, 0.63)
+	deckSummary.Size = UDim2.fromScale(0.32, 0.09)
 	local chartId = ctx.AssetIds["CardArt/ui_ops_chart"]
 	local albumId = ctx.AssetIds["CardArt/ui_card_vault_album"]
 	local tableId = ctx.AssetIds["CardArt/ui_fleet_table"]
@@ -347,9 +422,6 @@ function DeckBuilder.build(parent, ctx)
 	chart.Parent = root
 	if chartId or tableId or albumId then
 		top.ZIndex, body.ZIndex = 2, 2
-		deckSummary.BackgroundColor3 = PAPER
-		deckSummary.BackgroundTransparency = 0
-		deckSummary.Font = Enum.Font.Antique
 	end
 	local battle = Instance.new("Frame")
 	battle.Name = "Departure"
@@ -441,7 +513,7 @@ function DeckBuilder.build(parent, ctx)
 		battle.Visible = selectedTab == "battle"
 		if battle.Visible then updateDeparture() end
 		bottom.Visible = selectedTab == "deck"
-		title.Text = if hub.Visible then "해상 작전실" elseif left.Visible then "카드 보관소"
+		title.Text = if hub.Visible then "해상 작전실" elseif left.Visible then "내 카드"
 			elseif right.Visible then "함대 편성" else "출항 준비"
 		if addingToFormation then title.Text = ({ melee = "전열", ranged = "후열", special = "전술" })[pickerLane] .. " 카드 추가" end
 		if layoutPicker then layoutPicker() end
@@ -460,7 +532,7 @@ function DeckBuilder.build(parent, ctx)
 	end)
 	for _, action in {
 		{ "함대 편성", "deck", 0.025, 0.45, 0.25, "ui_ops_formation", 420 / 311 },
-		{ "카드 보관소", "collection", 0.725, 0.45, 0.25, "ui_ops_vault", 420 / 311 },
+		{ "내 카드", "collection", 0.725, 0.45, 0.25, "ui_ops_vault", 420 / 311 },
 		{ "출항", "battle", 0.32, 0.96, 0.36, "ui_ops_depart", 550 / 202 },
 	} do
 		local control = button(hub, action[1], SAVE, if action[2] == "battle" then 21 else 16, function()
@@ -1433,9 +1505,9 @@ function DeckBuilder.build(parent, ctx)
 		provFill.Size = UDim2.fromScale(math.clamp(cost / math.max(1, limit), 0, 1), 1)
 		provFill.BackgroundColor3 = if cost > limit then Color3.fromRGB(200, 90, 70) else Color3.fromRGB(110, 180, 110)
 		provText.Text = string.format("보급 %d/%d", cost, limit)
-		countPill.Text = string.format("%d / %d", #ids, CB.MAX_DECK)
+		countPill.Text = string.format("덱 %d/%d", #ids, CB.MAX_DECK)
 		local countOk = #ids >= CB.MIN_DECK and #ids <= CB.MAX_DECK
-		countPill.BackgroundColor3 = if countOk then Color3.fromRGB(150, 225, 150) else Color3.fromRGB(240, 170, 130)
+		countPill.TextColor3 = if countOk then INK else Color3.fromRGB(255, 184, 137)
 		balLabels.melee.Text = "전열 " .. summary.melee
 		balLabels.ranged.Text = "후열 " .. summary.ranged
 		balLabels.special.Text = "전술 " .. summary.special .. "/" .. CB.MAX_SPECIALS
@@ -1475,7 +1547,10 @@ function DeckBuilder.build(parent, ctx)
 			local coverId = artId or ctx.AssetIds["CardArt/battle_card_back"]
 			deckCover.Image = if coverId then "rbxassetid://" .. tostring(coverId) else ""
 			local label = string.format("%s · %d장", cd and cd.name or "지도자", #saved)
-			deckSummary.Text = label .. (if dirty then " · 저장 전" elseif okDeck then " · 출항 가능" else " · 편성 필요")
+			coverCard.Active = #fac.leaders > 1
+			coverCard.Selectable = coverCard.Active
+			coverName.Text = (if cd then cd.name else "지도자") .. (if coverCard.Active then "\n지도자 변경 ↻" else "")
+			deckSummary.Text = if dirty then "저장 전" elseif okDeck then "출항 가능" else "편성 필요"
 			deckLabel = label
 			local idx = table.find(fac.leaders, curLeader) or 1
 			cur.leaderStep = function(delta)
