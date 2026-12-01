@@ -362,7 +362,12 @@ test('전 세계 거점 탈환은 지형과 위험도로 선택하며 구출과 
 
 test('탐험 자동저장과 종료 저장은 동일 세션에서 겹치지 않는다',()=>{
   assert.match(core,/if final then\s+session\.closing = true\s+while session\.saving and sessions\[player\] == session do/);
-  assert.match(core,/elseif session\.saving or session\.closing then\s+return/);
+  assert.match(core,/elseif session\.saving or session\.closing or session\.state\.pendingBattle then\s+return/);
+  // 자동저장은 진행 중 해전을 정산하지 않고 종료 저장에서만 기존 서버 판정을 사용한다.
+  const save = core.slice(core.indexOf('local function saveSession('), core.indexOf('local function reply('));
+  assert.match(save,/if final and session\.state\.pendingBattle then\s+local settled, reason = S\.Battle\.resolve\(session\.state, ctx, false\)/);
+  assert.match(save,/local written, writeError = pcall\(function\(\) store:SetAsync\(keyFor\(player\), data\) end\)\s+if not written and final then\s+task\.wait\(1\)\s+written, writeError = pcall\(function\(\) store:SetAsync\(keyFor\(player\), data\) end\)\s+end\s+if not written then error\(writeError\) end/);
+  assert.match(save,/if ok and rankStore and fame ~= nil then/);
   assert.match(core,/session\.saving = true\s+session\.dirty = false/);
   assert.match(core,/if not ok then\s+session\.dirty = true/);
   assert.match(core,/session\.saving = false -- 실패 또는 성공/);
@@ -436,11 +441,14 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.ok(field.includes('map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74) else UDim2.fromOffset(226, 74)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -68, 1, -315)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -62, 1, -202)'));
-  assert.ok(field.includes('status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, if visualMobile then 44 else 52)'));
-  assert.ok(field.includes('heroPanel.Position.Y.Offset + math.ceil(heroPanel.Size.Y.Offset * (if visualMobile then 0.78 else 0.84)) + 5'));
-  assert.ok(field.includes('lastTouchEnded = os.clock()'));
-  assert.ok(field.includes('touchActive = true'));
-  assert.ok(field.includes('if touchActive or os.clock() - lastTouchEnded < 0.45 then return end'));
+  assert.ok(field.includes('status.Size = UDim2.fromOffset(MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)'));
+  assert.ok(field.includes('status.Position = UDim2.fromOffset(MobileUI.CompanionLeft, top + row * MobileUI.CompanionRow)'));
+  const press=field.split('local function bindPress')[1].split('bindPress(attackBtn')[0];
+  assert.ok(press.includes('b.InputBegan:Connect(function(input)'));
+  assert.match(press,/if input\.UserInputType == Enum\.UserInputType\.Touch then\s+go\(\)/);
+  assert.ok(press.includes('b.Activated:Connect(function(input)'));
+  assert.ok(press.includes('if input.UserInputType == Enum.UserInputType.Touch then return end'));
+  assert.ok(!press.includes('lastTouchEnded'));
   assert.doesNotMatch(field,/b\.Activated:Connect\(go\)/,'같은 터치가 교체를 두 번 실행하면 안 됨');
   assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82'));
   assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70'));
@@ -465,9 +473,9 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
     const map=box(portrait?width-mapSize-10:226,74,mapSize,mapSize);
     const landscape=width>height;
     const padSize=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
-    const pad=box(landscape&&height<316?226:28,height-18-padSize,padSize,padSize);
-    const allyY=74+Math.ceil(82*.78)+5;
-    const allies=[box(12,allyY,202*.78,44*.78),box(12,allyY+39,202*.78,44*.78)];
+    const allyY=width<mobile.CompanionNarrowWidth?mobile.CompanionNarrowTop:mobile.CompanionTop;
+    const pad=box(landscape&&height-18-padSize<allyY+mobile.CompanionRow+mobile.CompanionPortraitHeight?226:28,height-18-padSize,padSize,padSize);
+    const allies=[box(mobile.CompanionLeft,allyY,mobile.CompanionCardWidth,mobile.CompanionPortraitHeight),box(mobile.CompanionLeft,allyY+mobile.CompanionRow,mobile.CompanionCardWidth,mobile.CompanionPortraitHeight)];
     assert.equal(overlaps(pad,allies[1]),false,width+'×'+height+' 동료/이동패드 HUD 겹침');
     const rest=[
       ['이동패드',pad],
@@ -638,7 +646,7 @@ test('원거리 공격은 무기 사거리로 조준·발사하며 석궁 R15 �
   assert.match(field,/arrowTrail\(a0, b0, nil, nil, wpn\.motion, moveId ~= "rush"\)/);
   assert.match(field,/if not wpn\.ranged and nd > reach - 2 then/);
   // 원거리 공격은 눌렀을 때 이미 발사됐으므로 길게 누른 뒤 떼어도 근접 돌진을 발동하지 않는다.
-  assert.match(field,/if held >= 0\.5 and not wpn\.ranged then/);
+  assert.match(field,/if held >= 0\.5 and not finished and not wpn\.ranged and input\.UserInputState ~= Enum\.UserInputState\.Cancel then/);
   assert.match(field,/say\(if wpn\.ranged then "원거리 조준 중"/);
 });
 
@@ -5209,7 +5217,7 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   assert.match(source,/mastheadSize\.MinTextSize = 15/);
   assert.match(layout,/local compactLandscape = width >= 600 and width > height and height < 440/);
   assert.match(layout,/local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height/);
-  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if compactLedger then H\.mobileUI\.TabLedgerMin else H\.mobileUI\.TabMin, H\.mobileUI\.TabMax\)/);
+  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if denseTabs then 48 elseif compactLedger then H\.mobileUI\.TabLedgerMin else H\.mobileUI\.TabMin, H\.mobileUI\.TabMax\)/);
   for (const [width,height,count] of [[320,600,6],[390,700,3],[740,390,6],[832,384,6],[1024,768,6]]) {
     const compactLandscape=width>=600&&width>height&&height<440;
     const rail=compactLandscape||(width>=700&&width>height), gap=mobile.Gap;
@@ -5349,8 +5357,11 @@ test('중세 백과 분야 도판은 등록 시트만 사용하며 책장 연출
  assert.ok(source.includes('elseif tabId == "recruit" then\n\t\ttabId = "crew"\n\t\tsectionPage = "recruit"'));
  for(const [name,next,id] of [['crew','status','crewDetailId']]){
    const section=source.slice(source.indexOf('function RENDERERS.'+name+'()'),source.indexOf('function RENDERERS.'+next+'()'));
-   assert.ok(section.includes('H.'+id+' = c.id; render()'));
-   assert.ok(section.includes('H.'+id+' = nil; render()'));
+   assert.ok(section.includes('H.'+id+' = c.id; content.CanvasPosition = Vector2.zero; render()'));
+   assert.ok(section.includes('H.'+id+' = nil'));
+   assert.ok(section.includes('H.crewListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }'));
+   assert.ok(section.includes('H.menuRestoreScroll = H.crewListReturn; H.crewListReturn = nil'));
+   assert.match(section,/H\.crewDetailId = nil\s+H\.menuRestoreScroll = H\.crewListReturn; H\.crewListReturn = nil\s+content\.CanvasPosition = Vector2\.zero; render\(\)/);
    assert.ok(section.includes('affinity = c.affinity'));
    assert.ok(section.includes('page == "recruit" and not c.joined'));
    assert.ok(section.includes('page == "roster" and c.joined'));

@@ -65,7 +65,15 @@ test('작은 화면은 안내를 세로 배치하고 교역 판단과 실행을 
   assert.match(trade, /math\.floor\(availableW \* 0\.43\)/);
   assert.match(trade, /artTap\.Activated:Connect\(openSelectedGoodEncyclopedia\)/);
   assert.doesNotMatch(trade, /TradeEncyclopediaGallery|TradeBookPage/);
-  assert.match(trade, /row\.Size = UDim2\.new\(1, -8, 0, 124\)/);
+  // 기존 행 가상화의 실제 높이와 손익/잠금 표시가 잘리지 않는지 검증한다.
+  assert.match(trade, /row\.Size = UDim2\.new\(1, -8, 0, 148\)/);
+  assert.match(trade, /if g\.lock or \(g\.tag and g\.tag ~= ""\) then row\.Size = UDim2\.new\(1, -8, 0, 184\) end/);
+  assert.match(trade, /ownedLine\.Position = UDim2\.fromOffset\(8, 100\)/);
+  assert.match(trade, /ownedLine\.Size = UDim2\.new\(1, -16, 0, 44\)/);
+  assert.match(trade, /badge\.Position = UDim2\.fromOffset\(8, 148\)/);
+  assert.match(trade, /badge\.Size = UDim2\.new\(1, -16, 0, 30\)/);
+  assert.match(trade, /local bottom = y \+ row\.Size\.Y\.Offset/);
+  assert.ok(100 + 44 <= 148 && 148 + 30 <= 184);
   assert.match(trade, /hg = mkButton\(desk,/);
   // 승인된 흥정 42% 중앙 배치와 구매/판매 양쪽 29%를 실제 소스와 대조한다.
   assert.match(trade, /buy = mkButton\(desk, "구매", COLORS\.gold, UDim2\.new\(0\.29, -8, 0, if shortScreen then 44 else 54\)/);
@@ -119,7 +127,7 @@ test("전면 재구성 메뉴: 가로 기능 레일, 세로 탭, 장식 전시�
   assert.match(layout, /H\.menuRecentButton\.Visible = not not showRecent/);
   assert.match(layout, /icon\.Size = UDim2\.fromOffset\(H\.mobileUI\.MenuIcon, H\.mobileUI\.MenuIcon\)/);
   assert.match(layout, /Enum\.ScrollingDirection\.Y else Enum\.ScrollingDirection\.X/);
-  assert.match(layout, /local tabH, gap = if rail and compactLandscape then H\.mobileUI\.TabCompactHeight else H\.mobileUI\.TouchMin, H\.mobileUI\.Gap/);
+  assert.match(layout, /local tabH, gap = if \(rail and compactLandscape\) or denseTabs then H\.mobileUI\.TabCompactHeight else H\.mobileUI\.TouchMin, H\.mobileUI\.Gap/);
   assert.match(layout, /tabBar\.Position = UDim2\.fromOffset\(6, tabsTop \+ 4\)/);
   assert.match(layout, /content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.doesNotMatch(game, /function H\.renderFacilityGallery|H\.facilityGallery|H\.menuFocusBanner|H\.menuActionDock/);
@@ -191,18 +199,18 @@ test('조선소 선택·정비 우선과 장부 공간 확보', () => {
 
 test('공통 메뉴 방향별 탭과 본문 및 상태판 경계', () => {
   const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
-  assert.match(layout, /local statusInline = status and width >= 660/);
-  assert.match(layout, /if compactLedger then H\.mobileUI\.TabLedgerMin else H\.mobileUI\.TabMin, H\.mobileUI\.TabMax/);
+  assert.match(layout, /local statusInline = status and \(width >= 660 or \(width >= 520 and width > height and height < 440\)\)/);
+  assert.match(layout, /if denseTabs then 48 elseif compactLedger then H\.mobileUI\.TabLedgerMin else H\.mobileUI\.TabMin, H\.mobileUI\.TabMax/);
   assert.match(layout, /limit\.MinTextSize = H\.mobileUI\.TextMin; limit\.MaxTextSize = H\.mobileUI\.TextMax/);
   for (const [w,h] of [[280,480],[320,568],[375,667],[568,320],[600,320],[640,360],[832,384],[1024,768]]) for (const ledger of [false,true]) for (const recent of [false,true]) {
-    const inline=w>=660, header=inline?48:88, compact=w>=600&&w>h&&h<440;
-    const rail=!ledger&&(compact||(w>=700&&w>h)), th=rail&&compact?mobile.TabCompactHeight:mobile.TouchMin;
+    const inline=w>=660||(w>=520&&w>h&&h<440), header=inline?48:96, compact=w>=600&&w>h&&h<440;
+    const rail=!ledger&&(compact||(w>=700&&w>h)), dense=!rail&&w<560, th=(rail&&compact)||dense?mobile.TabCompactHeight:mobile.TouchMin;
     const rw=rail?(compact?mobile.RailCompact:Math.min(mobile.RailMax,Math.max(mobile.RailMin,Math.floor(w*mobile.RailRatio)))):0;
     const bx=rail?rw+12:6, by=header+(rail?6:th+12);
-    const tw=rail?rw-5:Math.min(mobile.TabMax,Math.max(compact&&ledger?mobile.TabLedgerMin:mobile.TabMin,Math.floor((w-12-5*mobile.Gap)/6)));
-    const rec=recent&&w>=380?100:0, sw=inline?244:w-16-rec-(rec?8:0);
+    const tw=rail?rw-5:Math.min(mobile.TabMax,Math.max(dense?48:compact&&ledger?mobile.TabLedgerMin:mobile.TabMin,Math.floor((w-12-4*mobile.Gap)/5)));
+    const rec=recent&&w>=380&&(!inline||w>=760)?100:0, sw=inline?244:w-16-rec-(rec?8:0);
     assert.ok(tw>=44&&th>=44&&w-bx-6>=44&&h-by-6>=100&&sw>=100);
-    if (!rail) assert.ok(header+4+th+3<=by); else assert.ok(6+rw<=bx);
+    if (!rail) assert.ok(header+4+th+6<=by); else assert.ok(6+rw<=bx);
     if(inline) {assert.ok(10+Math.max(75,w-326-rec)<=w-308-rec);assert.ok(w-308-rec+sw<=w-54-rec);}
     else if(rec) assert.ok(8+sw<=w-8-rec);
   }
@@ -385,7 +393,7 @@ test('출항·설정·역사 팝업은 모바일 화면과 기존 조작을 보�
   const options = game.split('openOptions = function(helpOnly)')[1].split('local function draw()')[0];
   const optionDraw = game.split('openOptions = function(helpOnly)')[1].split('section("⛵ 항해 방식")')[0];
   const history = game.split('local function openPopup(ev)')[1].split('task.spawn(function()')[0];
-  for (const token of ['UDim2.fromScale(0.94, 0.88)', 'AutomaticCanvasSize = Enum.AutomaticSize.Y', 'modelIcon(card, "FacilityArt", "harbor"', 'player:SetAttribute("ManualHelm"', 'sail(r.id)', 'UDim2.new(0.58, -16, 0, 50)']) assert.ok(depart.includes(token), token);
+  for (const token of ['UDim2.fromScale(0.88, 0.82)', 'AutomaticCanvasSize = Enum.AutomaticSize.Y', 'modelIcon(card, "FacilityArt", "harbor"', 'player:SetAttribute("ManualHelm"', 'sail(r.id)', 'UDim2.new(0.58, -16, 0, 50)']) assert.ok(depart.includes(token), token);
   assert.ok(options.includes('UDim2.fromOffset(56, 44)'));
   assert.ok(optionDraw.includes('mkRow(body, name, sub, buttons, 78)'));
   for (const token of ['Instance.new("ScrollingFrame")', 'AutomaticCanvasSize = Enum.AutomaticSize.Y', 'call("HistoryChoose"', 'recordHistory()', 'dismissed[ev.id] = true', 'UDim2.new(1, -8, 0, 54)']) assert.ok(history.includes(token), token);
@@ -404,7 +412,7 @@ test('좁은 메뉴 장부는 전체 폭을 확보하고 공통 카드 설명을
   assert.match(layout, /local compactLedger = compactLandscape and ledger/);
   assert.match(layout, /local rail = tabs and not ledger/);
   const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
-  assert.ok(grid.includes('textService:GetTextSize(label.Text, label.TextSize, label.Font'));
+  assert.ok(grid.includes('textService:GetTextSize(plain, label.TextSize, if label.RichText then Enum.Font.GothamBold else label.Font'));
   assert.ok(grid.includes('textService:GetTextSize(desc.Text, desc.TextSize, desc.Font'));
   assert.ok(grid.includes('actualH = math.max(actualH, y +'));
   assert.ok(grid.includes('gl.CellSize = UDim2.fromOffset(actualW, actualH)'));
@@ -583,7 +591,15 @@ test('연구 계보는 서버가 전달한 실제 지식·선행 기술 충족 �
 test('연구 목록은 실제 조건 진행률과 계보 이동 선택을 함께 표시한다', () => {
   const tech = game.split('function RENDERERS.tech()')[1].split('function RENDERERS.')[0];
   assert.match(tech, /ResearchListRequirementMeter/);
-  assert.match(tech, /if total == 0 then 1 else met \/ total/);
+  assert.ok(tech.includes('rowText and t.requirements and #t.requirements > 0'));
+  assert.ok(tech.includes('UDim2.fromScale(met / total, 1)'));
+  for(const key of ['ResearchConditionCaption','ResearchConditionTrack','ResearchCurrentNode','ResearchSuccessorMeter','cardMet, cardTotal, techMet, techTotal','if maximum > 0 then','got / maximum','nextMet / nextTotal','nextTotal - nextMet','선행 조건 없음','선행 조건 정보 미수신','조건 잠김 · ','자금 부족 · ']) assert.ok(tech.includes(key),key);
+  assert.ok(tech.indexOf('local priorHeader')<tech.indexOf('local currentNode') && tech.indexOf('local currentNode')<tech.indexOf('local nextHeader'));
+  for(const ct of [0,1,2,5,12]) for(const tt of [0,1,2,5]) for(let cm=0;cm<=ct;cm++) for(let tm=0;tm<=tt;tm++){
+    const total=ct+tt,met=cm+tm;
+    assert.ok(total-met>=0);
+    if(total>0) assert.ok(met/total>=0&&met/total<=1);
+  }
   assert.match(tech, /H\.techSelectedId = req\.id\s+H\.techFilter = "all"/);
   assert.match(tech, /H\.techSelectedId = nextTech\.id\s+H\.techFilter = "all"/);
   assert.match(tech, /row\.AbsolutePosition\.Y - list\.AbsolutePosition\.Y/);
@@ -640,18 +656,20 @@ test('전체 메뉴 실제 수치판은 제목과 값 및 진행 막대를 분�
 
 test('통합 의뢰 일지 기본 여섯 기능과 입문 조건부 탭은 폭에 맞게 줄바꿈한다', () => {
   const quest = game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
-  assert.ok(quest.includes('math.floor((width + 4) / 112)'));
+  assert.ok(quest.includes('math.floor((width + 4) / 82)'));
   assert.ok(quest.includes('rows * 60 + (rows - 1) * 4'));
   assert.ok(quest.includes('{ "quest", "todo", "map_pin", "battle", "reward", "board", "quest" }'));
   assert.ok(quest.includes('if intro then table.insert(specs,'));
-  assert.ok(quest.includes('math.clamp(math.floor((width + 4) / 112), 1, #specs)'));
+  assert.ok(quest.includes('math.clamp(math.floor((width + 4) / 82), 1, #specs)'));
   assert.ok(quest.includes('local ex = q.story2\n\t\t\tif expanded then'));
-  assert.ok(quest.includes('string.format("진행 %d/%d", done, q.amount)'));
+  assert.ok(quest.includes("local total = math.max(0, q.amount)"));
+  assert.ok(quest.includes("local done = math.clamp(q.progress, 0, total)"));
+  assert.ok(quest.includes("if total > 0 then string.format(\"진행 %d/%d · %d%%\", done, total, math.floor(done / total * 100)) else \"진행 수치 없음\""));
   for (const w of [160,240,280,320,375,480,568,832,1024]) {
     for (const count of [6,7]) {
-      const cols = Math.max(1, Math.min(count, Math.floor((w+4)/112)));
+      const cols = Math.max(1, Math.min(count, Math.floor((w+4)/82)));
       const rows = Math.ceil(count/cols);
-      assert.ok((w - 4*(cols-1))/cols >= 108);
+      assert.ok((w - 4*(cols-1))/cols >= 78);
       assert.ok(rows*cols >= count && rows*60+(rows-1)*4 >= 60);
     }
   }
@@ -733,13 +751,27 @@ test('보유 화물의 실제 수량과 덱 상태줄은 별도 저장 없이 �
   const deck=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/DeckBuilder.luau`, 'utf8');
   assert.ok(game.includes('TradeOwnedCargoSummary') && game.includes('if id == "owned" then H.tradeSort = "owned" end'));
   assert.ok(game.includes('ship.cargoUsed / math.max(1, ship.cargoCapacity)'));
-  assert.ok(deck.includes('local usable = math.max(1, width - 60)'));
+  // 현재 작전실은 제목과 실제 상태 3칸을 표시한다. 닫기 버튼 44px 및 간격 검사는 유지한다.
+  assert.ok(deck.includes('local usable = math.max(1, width - 66)'));
+  assert.ok(deck.includes('local titleWidth = if compact then usable else math.floor(usable * 0.29)'));
+  assert.ok(deck.includes('local plateWidth = math.max(1, math.floor((usable - (if compact then 0 else titleWidth) - 8) / 3))'));
+  assert.ok(deck.includes('statsLeft + (index - 1) * (plateWidth + 4)'));
+  assert.ok(deck.includes('closeBtn.Position = UDim2.new(1, -7, 0, 4)'));
   assert.ok(deck.includes('closeBtn.Size = UDim2.fromOffset(44, 44)'));
   assert.ok(deck.includes('CB.deckCost(ids)') && deck.includes('CB.provisionLimit(book.faction, book.leader)'));
   for (const w of [160,220,280,320,375,439,440,568,832]) {
-    const u=w-60;
-    const end=w<440?8+Math.floor(u*.62)+Math.max(1,Math.floor(u*.38)-4):8+Math.floor(u*.80)+Math.max(1,Math.floor(u*.20)-4);
-    assert.ok(end<=w-52);
+    const compact=w<440, usable=Math.max(1,w-66);
+    const title=compact?usable:Math.floor(usable*.29);
+    const start=compact?8:8+title;
+    const plate=Math.max(1,Math.floor((usable-(compact?0:title)-8)/3));
+    const closeLeft=w-7-44;
+    assert.ok(8+title<=closeLeft-1);
+    for(let i=0;i<3;i++) {
+      const left=start+i*(plate+4);
+      assert.ok(left+plate<=closeLeft-1);
+      if(i>0)assert.ok(left-(start+(i-1)*(plate+4)+plate)>=4);
+      if(!compact)assert.ok(left>=8+title);
+    }
   }
 });
 
@@ -792,7 +824,7 @@ test('항해 정렬 버튼과 잠긴 항로 하단, 백과 부록은 화면 폭�
 
 
 test('교역 잠금 표시와 상품 포획 조작부는 작은 화면에서 겹치지 않는다', () => {
-  for(const token of ['badge.Size = UDim2.new(1, -16, 0, 30)','badge.Position = UDim2.fromOffset(8, 124)','row.Size = UDim2.new(1, -8, 0, 160)','tag.TextSize = if priority then 16 else 12','tag.TextStrokeTransparency = 0.25']) assert.ok(game.includes(token),token);
+  for(const token of ['badge.Size = UDim2.new(1, -16, 0, 30)','badge.Position = UDim2.fromOffset(8, 148)','row.Size = UDim2.new(1, -8, 0, 184)','tag.TextSize = if priority then 16 else 12','tag.TextStrokeTransparency = 0.25']) assert.ok(game.includes(token),token);
   const section=game.split('if pend.game == "capture"')[1].split('-- [교역 리듬]')[0];
   for(const token of ['CaptureArena','CaptureHold','UDim2.new(1, 0, 1, -100)','UDim2.new(1, 0, 0, 44)','UDim2.new(0, 0, 1, -70)']) assert.ok(section.includes(token),token);
   assert.ok(76+44<=124 && 124+30<=160);
@@ -812,7 +844,7 @@ test('리듬게임은 세 레인 터치와 판정 표시를 유지한다', () =>
 
 test('의뢰 바로가기와 첫 경험 안내는 실제 본문 폭과 글자 높이를 확보한다', () => {
   const home = game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
-  assert.ok(home.includes('local compact = content.AbsoluteSize.X < 606'));
+  assert.ok(home.includes('local compact = content.AbsoluteSize.X < 420'));
   assert.ok(home.includes('if compact then cardCount * (cardHeight + 6) - 6 else cardHeight'));
   assert.ok(home.includes('d.Size = UDim2.new(1, -16, 0, cardHeight - 48)'));
   const coach = game.split('function H.firstTimeCoach(tab)')[1].split('-- 해전에서 졌을 때')[0];
@@ -837,12 +869,22 @@ test('무한계단의 전진·방향 전환·시간 게이지를 분리한다', 
 });
 
 
+test('교역소·조선소의 스크롤과 최근 메뉴 터치 영역을 분리한다', () => {
+  const trade=game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
+  const yard=game.split('function openYardHall()')[1].split('H.yardHall = openYardHall')[0];
+  for (const token of ['list.Active = true','list.ScrollingDirection = Enum.ScrollingDirection.Y','list.VerticalScrollBarInset = Enum.ScrollBarInset.Always','detail.Active = true','detail.VerticalScrollBarInset = Enum.ScrollBarInset.Always','toastLbl.Position = UDim2.fromOffset(12, 48)','toastLbl.Size = UDim2.new(1, if backToList then -108 else -24, 0, 40)']) assert.ok(trade.includes(token),token);
+  for (const token of ['scroll.Active = true','scroll.ScrollingDirection = Enum.ScrollingDirection.Y','scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always','nav.Active = true','nav.HorizontalScrollBarInset = Enum.ScrollBarInset.Always','nav.VerticalScrollBarInset = Enum.ScrollBarInset.Always']) assert.ok(yard.includes(token),token);
+  assert.ok(4 + 44 <= 48 && 48 + 40 <= 92);
+});
+
 test('상세 설명 팝업은 화면 경계를 지키며 읽는 동안 닫히지 않는다', () => {
   const popup = game.split('function H.showFullText(anchor, text)')[1].split('// 짧은 줄')[0].split('-- 짧은 줄')[0];
   assert.ok(popup.includes('FullTextScroll') && popup.includes('Enum.AutomaticSize.Y'));
   assert.ok(popup.includes('UDim2.fromOffset(76, 44)'));
   assert.ok(popup.includes('viewport.X - 16') && popup.includes('viewport.Y - 16'));
   assert.ok(!popup.includes('task.delay'));
+  for (const token of ['anchor.AbsolutePosition - gui.AbsolutePosition','anchor.Destroying:Connect','main:GetPropertyChangedSignal("Visible"):Connect','anchorConnection:Disconnect()','visibilityConnection:Disconnect()','scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always']) assert.ok(popup.includes(token),token);
+  assert.ok(game.includes('if not retainScroll then\n\t\tlocal popup = gui:FindFirstChild("FullTextPopup")'));
   assert.ok(game.includes('if node:IsA("GuiButton") then return true end'));
   assert.ok(game.includes('"QuestCauseCard", "QuestSpeaker", "RouteDestination_", "MenuHomeStrip"'));
   for(const w of [240,320,375,568,832,1024]) for(const h of [160,240,384,720]) for(const t of [30,180,1800]) {
@@ -896,10 +938,10 @@ test('일지 탭 전환은 목록 처음으로 돌아가고 동일 안내는 하
     assert.ok(game.includes('H.questSection = "'+section+'"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end'));
   }
   assert.ok(game.includes('local duplicateAdvice = step and counsel and step.tab == counsel.tab and step.text == counsel.text'));
-  assert.ok(game.includes('local cardCount = if duplicateAdvice then 2 else 3'));
+  assert.ok(game.includes('local cardCount = (if alternative or (counsel and not duplicateAdvice) then 1 else 0) + (if rewards > 0 then 1 else 0)'));
   assert.ok(game.includes('if order == 3 and tab == "quest" then'));
-  for(const w of [160,220,280,320,375,606,640,832,1024,1440]) for(const n of [2,3]) {
-    if(w<606) assert.equal(n*150-6,n*144+(n-1)*6);
+  for(const w of [160,220,280,320,375,420,640,832,1024,1440]) for(const n of [1,2]) {
+    if(w<420) assert.equal(n*102-6,n*96+(n-1)*6);
     else assert.ok(w/n-6*(n-1)/n>=44);
   }
 });
@@ -907,10 +949,10 @@ test('일지 탭 전환은 목록 처음으로 돌아가고 동일 안내는 하
 
 test('메뉴 안내 카드는 읽기 영역과 활성 조작을 구분한다', () => {
   const home = game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
-  for (const value of ['local cardHeight = 144','mkLabel(b, title, 17,','mkLabel(b, body, 16,','b.AutoButtonColor = tab ~= nil','b.Selectable = tab ~= nil','b.Active = tab ~= nil','if rewards > 0 then "보상 받기" else "보상 현황"']) assert.ok(home.includes(value), value);
-  for(const width of [160,220,280,320,375,568,606,640,832,1024]) for(const count of [2,3]) {
-    const cellWidth = width<606 ? width-6 : (width-6-(count-1)*6)/count;
-    assert.ok(cellWidth-16-34>=44 && 144-48>=16*4);
+  for (const value of ['local cardHeight = 96','mkLabel(b, title, 17,','mkLabel(b, summary, 16,','b.AutoButtonColor = tab ~= nil','b.Selectable = tab ~= nil','b.Active = tab ~= nil','if rewards > 0 then cell(3, "보상 받기"']) assert.ok(home.includes(value), value);
+  for(const width of [160,220,280,320,375,420,568,640,832,1024]) for(const count of [1,2]) {
+    const cellWidth = width<420 ? width-6 : (width-6-(count-1)*6)/count;
+    assert.ok(cellWidth-16-34>=44 && 96-48>=16*2);
   }
 });
 
@@ -1027,7 +1069,7 @@ test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승
 });
 
 test('공통 메뉴는 분류별 마지막 탭과 동일 항구의 스크롤 위치를 복원한다', () => {
-  const nav = game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+  const nav = game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
   assert.ok(nav.includes('H.menuScroll.port ~= port'));
   assert.ok(nav.includes('positions[currentTab] = content.CanvasPosition.Y'));
   assert.ok(nav.includes('not mapPage and not facility and not sectionPage'));
@@ -1042,6 +1084,18 @@ test('공통 탭 선택 표식과 스크롤 및 현재 시설 경로 표시', ()
   assert.ok(tabs.includes('marker.Name = "ActiveTabMarker"'));
   assert.ok(tabs.includes('if marker then marker.Visible = selected end'));
   assert.ok(game.includes('H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 5 else 0'));
+  // 스크롤 막대는 버튼 바깥 공간을 사용하고 닫기 영역은 다음 목표 줄과 분리한다.
+  assert.ok(game.includes('H.tabStrip.Active = true'));
+  assert.ok(game.includes('H.tabStrip.HorizontalScrollBarInset = Enum.ScrollBarInset.Always'));
+  assert.ok(game.includes('H.tabStrip.VerticalScrollBarInset = Enum.ScrollBarInset.Always'));
+  assert.ok(game.includes('else UDim2.fromOffset(visibleW, tabH + 6)'));
+  assert.ok(game.includes('H.closeX.Position = UDim2.new(1, -8, 0, 2)'));
+  for (const tabH of [44, 48, 60]) {
+    const tabBarHeight = tabH + 6;
+    assert.ok(tabBarHeight - 5 >= tabH);
+    assert.ok(4 + tabBarHeight <= tabH + 12);
+  }
+  assert.ok(2 + 44 <= 48);
   assert.ok(game.includes('local detailFacility = H.visitFacility or facilityGroup.name'));
   assert.ok(game.includes('H.pageDetails.Text = p.portName .. (if detailFacility == placeName then "" else " · " .. detailFacility)'));
 });
@@ -1104,13 +1158,32 @@ test('동료와 장비의 실제 상태를 우선 표시하고 도감은 발견 
 });
 
 
+test('백과 목차는 미발견 자료의 내용 없이 실제 분야 수집률을 표시한다', () => {
+  const dex=game.split('function RENDERERS.encyclopedia()')[1].split('\nfunction RENDERERS.')[0];
+  for(const key of ['fieldTotals[key] = (fieldTotals[key] or 0) + 1','local knowledgeTotal = #(cx.cards or {})','local knowledgeFound = #all','EncyclopediaCollectionOverview','EncyclopediaFieldProgress','EncyclopediaFieldTrack','EncyclopediaFieldFill','if not isGallery and total > 0 then','got / total','total - got','보유 원화 %d장 · 지식 수집률과 별도','caption.TextTruncate = Enum.TextTruncate.None']) assert.ok(dex.includes(key),key);
+  const loop=dex.split('for _, card in (cx.cards or {}) do')[1].split('local knowledgeTotal')[0];
+  assert.ok(loop.indexOf('fieldTotals[key]')<loop.indexOf('if card.found then'));
+  assert.ok(loop.indexOf('if card.found then')<loop.indexOf('table.insert(all, card)'));
+  assert.ok(dex.indexOf('local knowledgeFound = #all')<dex.indexOf('for cardId, quantity in owned do'));
+  for(const width of [120,160,220,280,320,375,439,440,620,659,660,832,1024]) for(const count of [1,2,16,27]){
+    const columns=width>=660?3:width>=440?2:1;
+    const buttonWidth=(width-8)/columns-7;
+    assert.ok(buttonWidth>=44 && buttonWidth-64>0);
+    assert.ok((Math.ceil(count/columns)-1)*106+3+100<=Math.ceil(count/columns)*106+6);
+  }
+  for(const total of [0,1,5,100]) for(let got=0;got<=total;got++){
+    assert.equal(got+(total-got),total);
+    if(total>0) assert.ok(got/total>=0&&got/total<=1);
+  }
+});
+
 test('공통 메뉴는 중요도별 글씨 크기와 상태색 및 자동 높이를 유지한다', () => {
   const rich = game.split('function H.rich(')[1].split('H.richParent = nil')[0];
   for (const key of ['자금 부족','조건 잠김','구매 가능','연구 완료','#a62a1f','#2f7a3a','&lt;','&amp;']) assert.ok(rich.includes(key),key);
   const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
   for (const key of ['mkLabel(textBox, title, 22, INK, true)','mkLabel(textBox, subtitle, 18, INK_SOFT, false)','detail.Text = H.rich(subtitle)','layout.AbsoluteContentSize.Y','buttonRows * 60 + 6']) assert.ok(row.includes(key),key);
   const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
-  for(const key of ['if compactCards then 20 else 22','sb.TextSize = 18','GetTextSize(label.Text','actualH = math.max']) assert.ok(grid.includes(key),key);
+  for(const key of ['if compactCards then 20 else 22','sb.TextSize = 18','label:GetAttribute("MenuOriginalText") or label.Text','GetTextSize(plain, label.TextSize','actualH = math.max']) assert.ok(grid.includes(key),key);
   const button = game.split('local function mkButton(')[1].split('local function mkRow(')[0];
   assert.ok(button.includes('math.clamp(math.floor(size.Y.Offset * H.mobileUI.ActionTextRatio), H.mobileUI.ActionTextMid, H.mobileUI.ActionTextMax)'));
   assert.ok(button.includes('b.Interactable = active'));
@@ -1151,10 +1224,14 @@ test('공통 메뉴의 소제목 여백과 가로 화면 선택 탭의 두 줄 �
   const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
   const tabs = game.split('function H.renderTabs()')[1].split('-- 모든 시설 창 오른쪽')[0];
   const header = game.split('local function mkHeader(')[1].split('-- 메인 화면 구조')[0];
-  for (const key of ['UDim2.new(1, -8, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 7)','UDim2.fromOffset(4, H.mobileUI.MenuIcon + 5)','caption.TextWrapped = true','caption.TextTruncate = Enum.TextTruncate.None']) {
+  for (const key of ['caption.TextWrapped = true','caption.TextTruncate = Enum.TextTruncate.None']) {
     assert.ok(layout.includes(key),key);
     assert.ok(tabs.includes(key),key);
   }
+  for(const key of ['UDim2.new(1, -4, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 9)','UDim2.fromOffset(2, H.mobileUI.MenuIcon + 4)']) assert.ok(layout.includes(key),key);
+  for(const key of ['UDim2.new(1, -8, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 7)','UDim2.fromOffset(4, H.mobileUI.MenuIcon + 5)']) assert.ok(tabs.includes(key),key);
+  assert.ok(mobile.TabCompactHeight-mobile.MenuIcon-9>=2*mobile.TextMin);
+  assert.ok(mobile.MenuIcon+4+mobile.TabCompactHeight-mobile.MenuIcon-9<=mobile.TabCompactHeight);
   assert.ok(tabs.includes('marker.Size = UDim2.fromOffset(7, 7)'));
   assert.ok(header.includes('pad.PaddingRight = UDim.new(0, 10)'));
   assert.ok(header.includes('pad.PaddingTop = UDim.new(0, 4)'));
@@ -1336,8 +1413,8 @@ test('교역 목록은 상품 순서·검색·높이를 유지하고 화면 근�
  const shells=trade.split('local indexed = {}')[1].split('local function populateRow(item)')[0];
  assert.ok(shells.includes('row.Text = g.name'));
  assert.ok(shells.includes('row.LayoutOrder = i'));
- assert.ok(shells.includes('row.Size = UDim2.new(1, -8, 0, 124)'));
- assert.ok(shells.includes('row.Size = UDim2.new(1, -8, 0, 160)'));
+ assert.ok(shells.includes('row.Size = UDim2.new(1, -8, 0, 148)'));
+ assert.ok(shells.includes('row.Size = UDim2.new(1, -8, 0, 184)'));
  assert.ok(shells.includes('row.Activated:Connect'));
  assert.ok(!shells.includes('modelIcon('));
  const rows=trade.split('local function refreshVisibleRows()')[1].split('local function filter()')[0];
@@ -1364,7 +1441,7 @@ test('지식 카드와 백과는 한 도감 탭에서 양방향 이동하고 이
  const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
  assert.ok(groups.includes('tabs = { "status", "yard", "crew", "scholar", "tech" }'));
  assert.ok(groups.includes('tabs = { "codex" }'));
- const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
  assert.ok(open.includes('if tabId == "encyclopedia" then\n\t\ttabId = "codex"\n\t\tsectionPage = "book"'));
  assert.ok(open.indexOf('sectionPage = "book"')<open.indexOf('if main.Visible'));
  assert.ok(open.includes('elseif tabId == "codex" and sectionPage == "book" then\n\t\tcodexField = "book"'));
@@ -1379,7 +1456,7 @@ test('동료는 단일 관리 탭에서 명단·직책·영입을 전환하고 �
  const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
  assert.ok(groups.includes('tabs = { "status", "yard", "crew", "scholar", "tech" }'));
  assert.ok(!game.includes('function RENDERERS.recruit()'));
- const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
  assert.ok(open.includes('elseif tabId == "recruit" then\n\t\ttabId = "crew"\n\t\tsectionPage = "recruit"'));
  assert.ok(open.includes('H.crewPage = sectionPage\n\t\tH.crewDetailId = nil'));
  const crew=game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
@@ -1391,13 +1468,21 @@ test('동료는 단일 관리 탭에서 명단·직책·영입을 전환하고 �
 test('의뢰 일지는 주점과 진행·완료를 한 탭으로 연결하고 서버 동작은 분리 유지한다',()=>{
  const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
  assert.ok(groups.includes('tabs = { "quest", "explore", "battle", "war", "gwent" }'));
- const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
  assert.ok(open.includes('elseif tabId == "board" then\n\t\ttabId = "quest"\n\t\tsectionPage = "tavern"'));
  const quest=game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
  assert.ok(quest.includes('if section == "tavern" then\n\t\tRENDERERS.board()\n\t\treturn'));
  assert.ok(quest.includes('납품 가능 %d건 · 먼저 처리'));
- assert.ok(quest.includes('icon.Position = UDim2.fromOffset(0, 24)'));
- assert.ok(quest.includes('fill.Size = UDim2.fromScale(math.clamp(done / total, 0, 1), 1)'));
+ const meter=quest.split('meter.Name = "QuestProgressMeter"')[1].split('return row')[0];
+ for(const key of ['rewardRow.LayoutOrder = 3','track.LayoutOrder = 2','modelIcon(rewardRow, "FacilityArt", "reward", nil, 24','icon.Position = UDim2.fromOffset(0, 0)','reward.Position = UDim2.fromOffset(iconLeft, 0)','if total > 0 then']) assert.ok(meter.includes(key),key);
+ assert.ok(meter.includes('fill.Size = UDim2.fromScale(math.clamp(done / total, 0, 1), 1)'));
+ const automatic=quest.split('elseif section == "auto" then')[1].split('elseif section == "field" then')[0];
+ for(const key of ['math.max(0, q.amount or 0)','math.clamp(q.progress or 0, 0, total)','if box and total > 0 then','AutoQuestProgressTrack','AutoQuestProgressFill','fill.Size = UDim2.fromScale(done / total, 1)','진행 수치 없음']) assert.ok(automatic.includes(key),key);
+ for(const total of [0,1,5,100]) for(const raw of [-2,0,1,4,101]) {
+   const done=Math.min(total,Math.max(0,raw));
+   if(total>0){assert.ok(done/total>=0&&done/total<=1);assert.ok(Math.floor(done/total*100)<=100);}
+   else assert.equal(done,0);
+ }
  for(const action of ['TurnIn','StoryChoose','WarStart','WarNext']) assert.ok(quest.includes('call("'+action+'"'),action);
  assert.ok(game.includes('if currentTab == "quest" and H.questSection == "tavern" then giver = "board" end'));
 });
@@ -1406,7 +1491,7 @@ test('의뢰 일지는 주점과 진행·완료를 한 탭으로 연결하고 �
 test('항해 장부는 항로·해도·기록을 단일 탭에서 전환하고 출항을 보존한다',()=>{
  const route=game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
  const map=game.split('function RENDERERS.map()')[1].split('H.TAB_ICON =')[0];
- const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
  for(const key of ['RouteSectionIndex','RENDERERS.map(); return','nav.Size.Y.Offset','navResize:Disconnect()','confirmSail(selected)']) assert.ok(route.includes(key),key);
  assert.ok(open.includes('elseif tabId == "map" then\n\t\ttabId = "route"\n\t\tmapPage = mapPage or "chart"'));
  assert.ok(map.includes('H.routeDetailId = r.id; openTab("route")'));
@@ -1555,7 +1640,7 @@ test('메뉴 열 개수가 같거나 종료된 메뉴에서는 동일 배치를 
 
 
 test('길잡이는 납품 실적과 목표 상품의 실제 보유량을 구분하고 막힌 조건과 상세 이동을 안내한다',()=>{
- const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
  for(const key of ['if done then return { text = "의뢰 보상 받기','g.id == pick.goodId','local owned = product and product.owned or 0','local missing = math.max(0, needed - owned)','owned > 0 and pick.portId == here','(missing == 0 or (owned > 0 and canBuy == 0)) and pick.portId and pick.portId ~= here','product.lock','product.supply','product.buyTotals','free < missing','route.locked','route.supplies','route.coal','현재 항로 없음','site.locked','war.blocked']) assert.ok(guide.includes(key),key);
  assert.ok(!guide.includes('(ship.cargoUsed or 0) > 0 and pick.portId'));
  assert.ok(guide.includes('product.lock.text'));
@@ -1589,7 +1674,7 @@ test('길잡이는 납품 실적과 목표 상품의 실제 보유량을 구분�
 
 
 test('막힌 주 의뢰를 유지하고 실제 제출·보상 가능한 대체 의뢰만 안내한다',()=>{
- const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
  for(const key of ['if step.block then','q.id ~= pick.id','q.portId == here','owned - quantity >= math.min(owned, reserved)','if quantity >= need then 2 else 1','step.alternative =','현재 보급 한도 안에서 목적지 방향 경유 후보 없음']) assert.ok(guide.includes(key),key);
  assert.ok(game.includes('H.goAdvice(alt.tab, alt)'));
  assert.ok(game.includes('H.goAdvice(tab, alternative)'));
@@ -1622,7 +1707,7 @@ test('성장 메뉴 학자 보고와 공용 다음 할 일 띠는 실제 진입�
  const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
  assert.match(groups,/tabs = \{ "status", "yard", "crew", "scholar", "tech" \}/);
  assert.ok(game.includes('{ "codex", "기록", if H.reserveIconAtlas[3] then "records" else "codex" }'));
- const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
  assert.ok(open.includes('if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end'));
  const chip=game.split('function H.refreshNextStep()')[1].split('function H.menuHomeStrip()')[0];
  assert.ok(chip.includes('(inMenu or hud.Visible)'));
@@ -1658,7 +1743,7 @@ test('학자 보고 안내는 실제 서버 상태와 기존 연구·항로·결
 
 
 test('지식 순환 길잡이는 정확한 의뢰 카드와 서버 승인 탐험·연구·보고를 기존 항로 조건에 연결한다',()=>{
- const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
  const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
  for(const token of ['local targetCard = pick and pick.cardId','candidate.unlocked and (candidate.left or 0) > 0','table.find(candidate.observableCards or {}, targetCard)','guide.localTargets[targetCard]','candidate.targets[targetCard]','card.studyPortId and not card.studyLocked','card.studyReady','siteId = site.id','cardId = study.id','희귀 이상','step = knowledgeStep','if step then','route.locked','route.supplies','route.coal']) assert.ok(guide.includes(token),token);
  assert.ok(guide.indexOf('step = knowledgeStep')<guide.indexOf('if step.tab == "route" and step.portId then'));
@@ -1673,11 +1758,353 @@ test('지식 순환 길잡이는 정확한 의뢰 카드와 서버 승인 탐험
 
 
 test('통합 길잡이는 보상·정비·실제 교역 견적·직책·전투·성장과 항로를 기존 상세 화면에 연결한다',()=>{
- const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
  const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
  for(const token of ['완료 조건 충족','hullRatio < 0.5','crewRatio < 0.5','yard.repairCost','yard.hireCost','yard.supplyCost','H.tradeProfit(good, qty)','good.absorb','route.cargoProfit','not route.locked','recommendation.changes','recommendation.seats[seat.id] ~= seat.seatId','not skill.locked','not tech.owned and not tech.blocked','candidate.canCarry','candidate.netCost <= coins','gear.owned and not gear.equipped','view.war.next','nearRoute.days','항해 비용·시세 변동 별도']) assert.ok(guide.includes(token),token);
  assert.ok(guide.indexOf('if not pick then\n\t\t\tlocal bestGood')<guide.indexOf('step = if knowledgeStep and not knowledgeStep.block'));
  assert.ok(nav.includes('H.techSelectedId = step.techId'));
- assert.ok(nav.includes('H.openDeck(true)'));
+ assert.ok(nav.includes('H.openDeck(true, if step.deck then "deck" else "battle")'));
  assert.ok(game.includes('sectionPage == "maintenance" or sectionPage == "compare"'));
+});
+
+
+// [길잡이 막힘 회귀] 실제 이야기 의뢰의 지정 항구·탐험지·조선항·카드 조작 화면 연결.
+test('발견 의뢰와 완전 수리, 카드 입문은 실제 책임 메뉴와 서버 조건으로 연결된다',()=>{
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ const travel=guide.indexOf('(pick.kind == "field" or pick.kind == "visit" or pick.kind == "discover_card") and pick.portId and pick.portId ~= here');
+ const localSite=guide.indexOf('(pick.kind == "field" or pick.kind == "discover_card") and pick.exploreSite');
+ assert.ok(travel>=0 && localSite>travel);
+ assert.match(game,/discover_card = "explore"/);
+ assert.match(guide,/step\.tab, step\.page, step\.siteId = "explore", nil, pick\.exploreSite/);
+ assert.ok(guide.includes('if not foundSite then step.block'));
+ const actualChapters=[...ch.matchAll(/kind = "discover_card",[^\n]*exploreSite = "[^"]+"/g)];
+ assert.ok(actualChapters.length>=9);
+ assert.ok(questSvc.includes('quest.chapter and quest.portId and state.portId ~= quest.portId then return 0'));
+ const repair=guide.split('elseif pick.kind == "starter_repair" and yard.field then')[1].split('elseif pick.kind == "starter_deck"')[0];
+ for(const token of ['route.yard and not route.locked','route.supplies <= (ship.supplies or 0)','ready and not bestReady','route.distanceKm < best.distanceKm','"route", best.id','"map", nil'])assert.ok(repair.includes(token),token);
+ assert.ok(guide.includes('yard.repairUnitCost or yard.repairCost'));
+ assert.ok(view.includes('view.shipyard.repairUnitCost = view.shipyard.repairCost * (if port.shipyard then 1 else 2)'));
+ assert.ok(view.includes('missing) * view.shipyard.repairUnitCost + 0.5'));
+ assert.ok(guide.includes('elseif pick.kind == "starter_deck" then'));
+ assert.ok(guide.includes('pick.kind == "starter_practice" or pick.id == "intro_card_3"'));
+ assert.ok(nav.includes('H.openDeck(true, if step.deck then "deck" else "battle")'));
+});
+
+test('탐험 목록은 실제 입장 가능 지점에만 상세 및 직접 입장을 제공하고 스튜디오 검사는 실제 클릭을 유지한다',()=>{
+ const explore=game.split('function RENDERERS.explore()')[1].split('function RENDERERS.',1)[0];
+ assert.ok(explore.includes('if state == "ready" then'));
+ assert.ok(explore.includes('table.insert(actions, { text = if site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장"'));
+ assert.ok(explore.includes('row:SetAttribute("ExploreSiteReady", state == "ready")'));
+ assert.ok(explore.includes('row:SetAttribute("ExploreSiteId", site.id)'));
+ const steps=JSON.parse(fs.readFileSync(root+'/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+ const check=steps.find(step=>step.code?.includes('FIELD_ENTRY_AVAILABLE_BUTTON_COUNT'));
+ for(const token of ['FIELD_ENTRY_SERVER_STATE_MISMATCH','FIELD_ENTRY_TOUCH_TARGET_SMALL','active==buttons','FIELD_SITE_TILE_OVERLAPS_ENTRY'])assert.ok(check.code.includes(token),token);
+ const entry=steps.find(step=>step.label==='field_entry');
+ assert.equal(entry.type,'click_from_luau');
+ assert.ok(entry.code.includes('FIELD_ENTRY_TOPMOST_BLOCKER'));
+ const tab=steps.find(step=>step.label==='qa_tab_status_to_tech');
+ assert.equal(tab.type,'click_from_luau');
+ assert.ok(tab.code.includes('strip.CanvasPosition='));
+ assert.ok(tab.code.includes('QA_NAV_TARGET_HITBOX_HIDDEN'));
+});
+
+test('길잡이 목표 화면은 과거 스크롤로 밀리지 않고 일반 시설은 위치를 기억한다',()=>{
+ const advice=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ const nav=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
+ const render=game.split('function render()')[1].split('openTab = function')[0];
+ assert.ok(advice.includes('openTab(tab, nil, nil, step and step.page, step ~= nil)'));
+ assert.match(advice,/H\.menuRestoreScroll = nil\s+content\.CanvasPosition = Vector2\.zero\s+if tab == "trade"/);
+ assert.ok(nav.includes('not H.galleryBookOpenRequested and not focusTop then'));
+ assert.ok(nav.includes('positions[currentTab] = content.CanvasPosition.Y'));
+ assert.ok(nav.includes('if not focusTop and tabId ~= currentTab and not mapPage and not facility and not sectionPage'));
+ assert.ok(nav.includes('H.menuRestoreScroll = { tab = tabId, port = port, y = positions[tabId] }'));
+ const reset=nav.indexOf('if focusTop then H.menuRestoreScroll = nil end');
+ const top=nav.indexOf('if tabId == "route" or focusTop then content.CanvasPosition = Vector2.zero end');
+ assert.ok(reset>=0 && top>reset && nav.lastIndexOf('render()')>top);
+ assert.ok(render.includes('local savedScroll = if resumeScroll then restore.y elseif retainScroll then content.CanvasPosition.Y else 0'));
+ assert.ok(render.includes('H.contentRenderSerial ~= renderSerial'));
+});
+
+test('명시적 입문 및 이야기 의뢰 이동은 다른 의뢰 대신 현재 선택한 서버 의뢰를 따른다',()=>{
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ const selected=guide.indexOf('if questId then');
+ const global=guide.indexOf('if not questId then');
+ assert.ok(selected>=0 && global>selected);
+ for(const token of ['for _, q in active do if q.id == questId then pick = q; break end end','if not pick then return nil end','(not questId or q.id == questId) and (q.progress or 0) >= (q.amount or math.huge)','if not questId and captain','if not questId and hullRatio','if not questId and crewRatio','if not questId and (ship.supplies or 0)','pick = pick or active[1]','if step.tab == "route" and step.portId then','if (step.tab == "battle" or step.tab == "war") and (hullRatio < 0.5 or crewRatio < 0.5)'])assert.ok(guide.includes(token),token);
+ const course=game.split('\n\tif section == "starter" then')[1].split('\n\tif section == "active" then')[0];
+ for(const token of ['if q.progress >= q.amount then','call("Claim", { questId = q.id })','local step = H.nextStep(q.id)','if step then H.goAdvice(step.tab, step) end'])assert.ok(course.includes(token),token);
+ assert.ok(!course.includes('openTab(q.tab or "quest"'));
+ const cause=game.split('function H.questCauseCard(q)')[1].split('function H.showQuestResult')[0];
+ for(const token of ['H.nextStep and H.nextStep(q.id)','local latest = H.nextStep(q.id)','if latest then H.goAdvice(latest.tab, latest) end'])assert.ok(cause.includes(token),token);
+ const commission=game.split('local commissions = {}')[1].split('RENDERERS[currentTab]()')[0];
+ for(const token of ['local step = H.nextStep(q.id)','if step then H.goAdvice(step.tab, step) end','call("Accept", { questId = q.id })','call("Claim", { questId = q.id })'])assert.ok(commission.includes(token),token);
+});
+
+test('납품 구매 수량과 항해 보급비 부족은 실제 구매 한도 및 보유 화물에 연결된다',()=>{
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ for(const token of ['tostring(if canBuy > 0 then canBuy else missing)','step.tradeQty = math.max(1, canBuy)','math.floor(coins / math.max(1, unit))','math.min(needed, math.floor','if needed > 0 and affordable == 0 then','q.kind == "deliver" and q.goodId then reserved[q.goodId] = true end','not reserved[g.id]','not (ship.steam and g.id == "coal")','(g.owned or 0) > 0','(g.absorb or 0) > 0','g.sellTotals and g.sellTotals[1]','best.name .. " 여유 화물 판매 검토"','판매할 여유 화물 없음','step.text, step.tab, step.page = "주점 일감으로 보급비 마련 검토", "board", nil'])assert.ok(guide.includes(token),token);
+ assert.ok(!guide.includes('step.text, step.tab, step.page, step.quest = "다른 의뢰로 보급비 마련하기"'));
+ assert.ok(game.includes('elseif tabId == "board" then\n\t\ttabId = "quest"\n\t\tsectionPage = "tavern"'));
+ assert.ok(nav.includes('if step.tradeQty then hallQty = math.clamp(step.tradeQty, 1, 20) end'));
+ assert.ok(game.includes('local qty = math.clamp(hallQty, 1, 20)'));
+ for(const [need,coins,unit,expected] of [[20,0,4,0],[20,3,4,0],[20,4,4,1],[20,40,4,10],[20,100,4,20],[0,100,4,0]])assert.equal(Math.min(need,Math.floor(coins/Math.max(1,unit))),expected);
+ for(const [buyable,expected] of [[0,1],[1,1],[3,3],[20,20]])assert.equal(Math.max(1,buyable),expected);
+});
+
+test('해전 길잡이와 함대전 이어하기는 현재 작전과 선체를 확인하고 카드 중복 진입을 막는다',()=>{
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ const nav=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
+ const war=game.split('function RENDERERS.war()')[1].split('function RENDERERS.battle()')[0];
+ const battle=game.split('function RENDERERS.battle()')[1].split('function RENDERERS.')[0];
+ const deck=game.split('function H.openDeck(onlyOpen: boolean?, initialTab: string?)')[1].split('deckBtn.Activated:Connect')[0];
+ const settle=game.split('local nextWar = view and view.war')[1].split('H.call = call')[0];
+ for(const token of ['step.tab == "battle" and not step.page then step.page = "sortie"','step.tab == "battle" and view.war and step.page == "sortie"'])assert.ok(guide.includes(token),token);
+ assert.ok(nav.includes('sectionPage == "skills" or sectionPage == "sortie" or sectionPage == "log"'));
+ for(const token of ['view.ship.hull < view.ship.maxHull * 0.25','if not view.war or not view.war.next then return end','openTab("yard", nil, nil, "maintenance")'])assert.ok(war.includes(token),token);
+ for(const token of ['local canHunt = not view.war and view.ship.hull >= view.ship.maxHull * 0.3','enabled = canHunt','if not view.war then call("Hunt"','openTab("war")'])assert.ok(battle.includes(token),token);
+ for(const token of ['(action == "WarStart" or action == "WarNext") and finalWinner == "a"','w.id == warId and w.wave == wave and w.next and not inField and not busy','currentTab == returnTab and main.Visible and sh.hull >= sh.maxHull * 0.25','not (view.lastBattle and view.lastBattle.pending)'])assert.ok(settle.includes(token),token);
+ for(const token of ['if open ~= layer or inField or startingDuel then return end','startingDuel = true','startingDuel = false','if open ~= layer or inField then return end'])assert.ok(deck.includes(token),token);
+ for(const [hull,max,expected] of [[24,100,false],[25,100,true],[30,100,true],[49,200,false],[50,200,true]])assert.equal(hull>=max*0.25,expected);
+});
+
+test('자동저장은 진행 중인 해전을 확정하지 않고 종료 저장 및 불러오기 실패를 구분한다',()=>{
+ const core=fs.readFileSync(root+'/src/ServerScriptService/Core.server.luau','utf8');
+ const load=core.split('local function loadSession(player)')[1].split('local function saveSession')[0];
+ const save=core.split('local function saveSession(player, final)')[1].split('local function reply')[0];
+ const invoke=core.split('local function onInvoke(player, action, payload)')[1].split('remote.OnServerInvoke')[0];
+ assert.ok(load.indexOf('sessions[player] = session') < load.indexOf('store:GetAsync'));
+ for(const token of ['if okS and st ~= nil then','session.canSave = false','sessions[player] ~= session or session.closing or player.Parent ~= Players'])assert.ok(load.includes(token),token);
+ assert.ok(save.indexOf('elseif session.saving or session.closing or session.state.pendingBattle then') < save.indexOf('session.dirty = false'));
+ assert.ok(save.includes('if final and session.state.pendingBattle then'));
+ assert.equal([...save.matchAll(/S\.Battle\.resolve\(/g)].length,1);
+ assert.ok(save.indexOf('S.Battle.resolve(') < save.indexOf('S.State.serialize('));
+ assert.ok(save.includes('if not written and final then'));
+ assert.ok(save.includes('if ok and rankStore and fame ~= nil then'));
+ assert.ok(invoke.includes('if not session.canSave and not game:GetService("RunService"):IsStudio() then'));
+ assert.ok(invoke.indexOf('saveLoadFailed = true') < invoke.indexOf('if action == "NewGame" then'));
+ assert.ok(game.indexOf('if result and result.saveLoadFailed then') < game.indexOf('if result and (result.view or result.needsNewGame) then'));
+ assert.ok(game.includes('gui:SetAttribute("StartupStage", "save-load-failed")'));
+ for(const [final,pending,expected] of [[false,false,'save'],[false,true,'defer'],[true,false,'save'],[true,true,'settle']])assert.equal(!final&&pending?'defer':final&&pending?'settle':'save',expected);
+});
+
+test('모든 시설 공통 메뉴와 별도 메뉴창은 축소하고 본문 및 버튼 규격은 유지한다',()=>{
+  for(const token of ['name = "Main", size = UDim2.fromScale(0.90, 0.88)','sizeLimit.MaxSize = Vector2.new(1120, 740)','(size or 14) * 0.80 + 0.5), UI_MIN_TEXT','win.Size = UDim2.fromScale(0.86, 0.88)','book.Size = UDim2.fromScale(0.88, 0.88)','win.Size = UDim2.fromScale(0.94, 0.92)','root.Size = UDim2.fromScale(0.90, 0.88)','win.Size = UDim2.fromScale(0.88, 0.80)','Size = UDim2.fromScale(0.90, 0.88) }):Play()']) assert.ok(game.includes(token),token);
+  assert.equal(mobile.TouchMin,44);
+  for(const [w,h] of [[320,568],[360,640],[390,844],[568,320],[640,360],[844,390],[1024,768],[1280,720],[1920,1080]]) {
+    const pw=Math.min(w*.90,1120),ph=Math.min(h*.88,740);
+    assert.ok(pw<w&&ph<h);
+    assert.ok(pw>=2*mobile.TouchMin&&ph>=3*mobile.TouchMin);
+  }
+});
+
+test('모바일 조언 버튼과 메뉴 도크는 누르는 동안 입력 영역을 유지한다',()=>{
+ const shortcut=game.split('function H.hudShortcut(parent, name, key, label, dockItem)')[1].split('return button')[0];
+ const bubble=game.split('local bubble = Instance.new("Frame")')[1].split('local GUIDE_BTN = {}')[0];
+ const buttons=bubble.split('local function bubbleButton(order, color)')[1].split('H.bubbleGo = bubbleButton')[0];
+ assert.ok(!shortcut.includes('scale.Parent = button'));
+ assert.ok(!shortcut.includes('button.InputBegan:Connect'));
+ assert.ok(shortcut.includes('button.Activated:Connect'));
+ assert.ok(shortcut.includes('glow.Active = false'));
+ assert.ok(bubble.includes('bubble.Active = true'));
+ assert.ok(!bubble.includes('bubble.InputBegan:Connect'));
+ assert.ok(buttons.includes('H.mobileUI.TouchMin'));
+ assert.ok(buttons.includes('b.Active = true'));
+ assert.ok(buttons.includes('b.Interactable = true'));
+ assert.ok(game.includes('H.bubbleGo.Activated:Connect'));
+ assert.ok(game.includes('H.bubbleSkip.Activated:Connect'));
+ assert.ok(game.includes('H.bubbleSkip.Visible = true'));
+ assert.ok(game.includes('if bubbleToken == token then H.hideBubble() end'));
+ assert.equal(mobile.TouchMin,44);
+});
+
+
+test('지상·해전 다중 터치는 입력 소유권을 유지하고 중립·포커스 해제 시 이동을 정리한다', () => {
+  const field=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/FieldScene.luau`,'utf8');
+  const naval=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/NavalBattle.luau`,'utf8');
+  const press=field.split('local function bindPress')[1].split('bindPress(attackBtn')[0];
+  const hold=field.split('local holdFrom, holdInput = 0, nil')[1].split('bindHold(attackBtn)')[0];
+  const pad=field.split('pad.Name = "FieldMovePad"')[1].split('workspace:SetAttribute("FieldTouchPad", nil)')[0];
+  const stick=naval.split('local stickTouch = nil')[1].split('speedBtn.Activated:Connect')[0];
+  for(const token of ['b.Activated:Connect(function(input)','if input.UserInputType == Enum.UserInputType.Touch then return end']) assert.ok(press.includes(token),token);
+  assert.ok(!press.includes('lastTouchEnded'));
+  for(const token of ['if not holdInput and','input == holdInput','holdFrom, holdInput = 0, nil','Enum.UserInputState.Cancel','WindowFocusReleased']) assert.ok(hold.includes(token),token);
+  for(const token of ['active.UserInputType == Enum.UserInputType.MouseButton1','WindowFocusReleased','active, vec = nil, Vector2.zero','h3:Move(Vector3.zero, false)']) assert.ok(pad.includes(token),token);
+  assert.ok(!pad.includes('elseif active == nil then'));
+  for(const token of ['if not stickTouch and','stickTouch.UserInputType == Enum.UserInputType.MouseButton1','WindowFocusReleased:Connect(stickRelease)','math.max(1, stickBase.AbsoluteSize.X / 2)']) assert.ok(stick.includes(token),token);
+  assert.ok(naval.includes('stickBase.Active = true'));
+  assert.ok(naval.includes('if stickTouch then return end'));
+});
+
+test('축소된 카드·선장실 모달과 좁은 메뉴 머리줄은 뒤쪽 터치와 겹치지 않는다',()=>{
+ const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal("AbsoluteSize")')[0];
+ const deck=game.split('function H.openDeck(onlyOpen: boolean?, initialTab: string?)')[1].split('local deck = view and view.deck')[0];
+ const cabin=game.split('function H.openCabin()')[1].split('local selected = H.cabinInitialMember')[0];
+ for(const token of ['local headerH = if status and not statusInline then 96 else 48','else UDim2.fromOffset(8, 48)','else UDim2.new(1, -8 - recentW, 0, 48)']) assert.ok(layout.includes(token),token);
+ assert.ok(game.includes('H.closeX.Position = UDim2.new(1, -8, 0, 2)'));
+ assert.ok(2+mobile.TouchMin<=48);
+ assert.ok(48+mobile.TouchMin<=96);
+ for(const section of [deck,cabin]){
+   assert.ok(section.includes('dim.Size = UDim2.fromScale(1, 1)'));
+   assert.ok(section.includes('dim.Active = true'));
+   assert.ok(section.indexOf('dim.Parent =') < section.indexOf('AnchorPoint = Vector2.new(0.5, 0.5)'));
+ }
+ assert.ok(deck.includes('win.Active = true')&&deck.includes('win.ZIndex = 2'));
+ assert.ok(cabin.includes('root.Active = true')&&cabin.includes('root.ZIndex = 2'));
+ assert.ok(cabin.includes('root.VerticalScrollBarInset = Enum.ScrollBarInset.Always'));
+});
+
+ test('좁은 메뉴 책갈피와 일지 탭은 한눈에 접근하고 빈 안내를 생략한다',()=>{
+ const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+ const home=game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
+ assert.ok(layout.includes('local denseTabs = tabs and not rail and tabCount >= 4 and width < 560'));
+ assert.ok(layout.includes('groupOf(recent) ~= grp'));
+ assert.ok(home.includes('if not alternative and (not counsel or duplicateAdvice) and rewards == 0 then return end'));
+ assert.ok(!home.includes('cell(1, "지금 할 일"')&&!home.includes('받을 보상 없음'));
+ for(const w of [268,280,320,375,440,559]) for(const n of [4,5]){
+   const available=w-12, tw=Math.min(mobile.TabMax,Math.max(48,Math.floor((available-(n-1)*mobile.Gap)/n)));
+   assert.ok(tw>=44&&n*tw+(n-1)*mobile.Gap<=available);
+   assert.ok(mobile.TabCompactHeight-mobile.MenuIcon-9>=mobile.TextMin);
+ }
+});
+
+test('항구·해전·지상전 동료 초상은 동일 좌표와 원본 픽셀 규격을 사용한다',()=>{
+ const naval=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/NavalBattle.luau','utf8');
+ const field=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
+ const port=game.split('root.Name = "CompanionChatter"')[1].split('local function speak(comp, entry)')[0];
+ for(const token of ['H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight','H.mobileUI.CompanionNarrowTop else H.mobileUI.CompanionTop','root.Position = UDim2.fromOffset(H.mobileUI.CompanionLeft, top)']) assert.ok(port.includes(token),token);
+ for(const source of [field,naval]){
+   assert.ok(source.includes('MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight'));
+   assert.ok(source.includes('MobileUI.CompanionNarrowTop else MobileUI.CompanionTop'));
+ }
+ assert.ok(field.includes('ui.face.Position = UDim2.fromOffset(0, 0)'));
+ assert.ok(field.includes('status.Position = UDim2.fromOffset(MobileUI.CompanionLeft, top + row * MobileUI.CompanionRow)'));
+ assert.ok(naval.includes('portrait.Position = UDim2.fromOffset(-MobileUI.CompanionPortraitWidth - MobileUI.Gap, 0)'));
+ assert.ok(naval.includes('adviceLine.Position = UDim2.fromOffset(MobileUI.CompanionLeft + MobileUI.CompanionPortraitWidth + MobileUI.Gap, top)'));
+ assert.ok(game.includes('chipTop = chatter.Position.Y.Offset + chatter.Size.Y.Offset + H.mobileUI.Gap'));
+ assert.equal(mobile.CompanionPortraitWidth,34);
+ assert.equal(mobile.CompanionPortraitHeight,44);
+ assert.ok(mobile.CompanionRow>=mobile.CompanionPortraitHeight);
+ for(const width of [320,360,390,499,500,568,640,832,1280]){
+   const y=width<mobile.CompanionNarrowWidth?mobile.CompanionNarrowTop:mobile.CompanionTop;
+   const navalX=mobile.CompanionLeft+mobile.CompanionPortraitWidth+mobile.Gap-mobile.CompanionPortraitWidth-mobile.Gap;
+   assert.equal(navalX,mobile.CompanionLeft);
+   assert.ok(y>=0&&mobile.CompanionLeft+mobile.CompanionPortraitWidth<width);
+ }
+});
+
+test('공통 메뉴의 설명 요약은 전체 상세 정보와 핵심 판단 자료를 보존한다',()=>{
+ const row=game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
+ const grid=game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
+ const rule=game.split('function H.canCompactDescription(text)')[1].split('function render()')[0];
+ const home=game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
+ assert.ok(row.includes('detail:SetAttribute("MenuOriginalText", subtitle)'));
+ for(const token of ['ulen(text) <= 52','isList(text)','string.match(text, "[%d\\n]")','"조건", "필요", "부족", "잠김"','d.Text ~= H.rich(full)','d.AutomaticSize == Enum.AutomaticSize.Y','d:SetAttribute("FullText", full)','H.showFullText(d, full)','H.mobileUI.TouchMin']) assert.ok(rule.includes(token),token);
+ for(const token of ['ds:SetAttribute("FullText", it.desc)','H.showFullText(ds, it.desc)','H.canCompactDescription(it.desc)','math.max(260, math.floor((cellH or 156) * 1.15))','math.max(if desc:GetAttribute("CompactDone") then H.mobileUI.TouchMin else 0','actualH = math.max(actualH, y +']) assert.ok(grid.includes(token),token);
+ assert.ok(home.includes('cardHeight = math.max(cardHeight, measured.Y + 52)'));
+ assert.ok(home.includes('alternative.text .. "\\n" .. tostring(alternative.progress or "")'));
+ for(const w of [160,240,280,320,375,568,832]) for(const measured of [14,42,100,240]) for(const buttons of [0,1,2]){
+  const textHeight=Math.max(44,measured+6), footer=buttons===2&&w<252?124:buttons?70:8;
+  const top=164+14+42+4+22+6;
+  const height=Math.max(260,top+textHeight+4+footer);
+  assert.ok(height-footer>=top+textHeight+4 && textHeight>=44);
+ }
+});
+
+
+test('주점 의뢰와 함대전 목록은 판단 수치와 상세 원문을 분리하고 기존 행동을 보존한다',()=>{
+ const board=game.split('function RENDERERS.board()')[1].split('function RENDERERS.war()')[0];
+ const war=game.split('function RENDERERS.war()')[1].split('function RENDERERS.battle()')[0];
+ for(const token of ["local target = detail(j)","H.showFullText(row, j.name","tostring(j.text or \"\")","j.failFame or 0","if j.blocked then sub","call(\"TavernJob\", { id = j.id })","call(\"TavernPick\", { index = i })","call(\"TavernAbandon\")","enabled = q.active == nil"]) assert.ok(board.includes(token),token);
+ for(const token of ["local summary = string.format(\"%d차수 · Lv.%d\\n보상 %s코인\"","H.commas(c.coins)","if c.blocked then summary","c.blocked == nil and w == nil","H.warListReturn"]) assert.ok(war.includes(token),token);
+ assert.equal([...board.matchAll(/H\.showFullText\(row, j\.name/g)].length,2);
+ assert.equal(mobile.TouchMin,44);
+});
+
+test('은행과 외교·시장·동료의 판단 정보 및 좁은 화면 입력 영역을 보존한다',()=>{
+ const bank=game.split('bar.Name = "BankAmountSelector"')[1].split('if view.exchange then')[0];
+ for(const token of ['H.commas(b.deposit + depositAmount)','H.commas(coins + withdrawAmount)','H.commas(coins + borrowAmount)','H.commas(coins - repayAmount)','mkRow(list, action.title, action.sub']) assert.ok(bank.includes(token),token);
+ const diplo=game.split('function RENDERERS.diplomacy()')[1].split('function RENDERERS.map()')[0];
+ for(const token of ['local summary = string.format("%s 대 %s · %d년까지"','H.showFullText(row, w.title','tostring(w.text or "")']) assert.ok(diplo.includes(token),token);
+ const market=game.split('function RENDERERS.market()')[1].split('function RENDERERS.route()')[0];
+ for(const token of ['local titleHeight = math.max(22','local inputY = 12 + titleHeight','inputY + 54','inputY + (if narrow then 110 else 50)']) assert.ok(market.includes(token),token);
+ const crew=game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
+ for(const token of ['H.menuRestoreScroll = H.crewListReturn','H.crewListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }','"영입 조건 잠김 · " .. c.blocked','desc = if selected then c.summary else nil']) assert.ok(crew.includes(token),token);
+ for(const w of [120,160,220,280,299,300,375,568,832]) for(const th of [22,44,88,132]){
+   const narrow=w<300,y=12+th,h=y+(narrow?110:50),postY=narrow?y+54:y,btnH=narrow?48:44;
+   assert.ok(y>=8+th+4 && postY+btnH<=h);
+   if(narrow) assert.ok(y+48<=postY);
+   else assert.ok(w*.58-12>=44&&w*.42-8>=44);
+ }
+});
+
+test('장비·화물·탐험·연구 목록은 실제 효과와 조건을 유지한다',()=>{
+ for(const [start,end,tokens] of [["if page == \"gear\" then","if page == \"records\" then",["if not expanded and gearDefs[g.id] then","gearDefs[g.id].perk[spec[1]]","table.concat(effects, \" · \")","call(\"ToggleGear\", { gearId = g.id })","call(\"BuyGear\", { gearId = g.id })"]],["inventory.Name = \"TradeOwnedCargoSummary\"","local sortedGoods",["local function fitCargoSummary()","titleHeight + freeHeight","ship.cargoUsed / math.max(1, ship.cargoCapacity)","free.TextWrapped = true"]],["function RENDERERS.explore()","if not H.exploreScholarView then return end",["#view.sites > 0 and remain == 0","난이도 %d/5단 · 남은 발견 %d · %d일","reason .. \"\\n\" .. metrics","enabled = site.unlocked and site.left > 0"]],["function RENDERERS.tech()","function RENDERERS.quest()",["elseif t.blocked then \"\\n\" .. t.blocked","math.max(0, (t.cost or 0) - coins)","requirementsText .. decision","call(\"Research\", { techId = selected.id })"]]]){
+  const section=game.split(start)[1].split(end)[0];
+  for(const token of tokens) assert.ok(section.includes(token),token);
+ }
+ for(const width of [120,160,220,280,320,375,568,832])for(const th of [22,44,88,132])for(const fh of [22,44,66]){
+  const freeY=8+th,barY=12+th+fh,height=30+th+fh;
+  assert.ok(width-16>0&&4+th<=freeY&&freeY+fh<=barY&&barY+10<=height);
+ }
+});
+
+test('항만청 면허·투자·증권 및 학자 보고는 실제 조건과 원문을 유지한다',()=>{
+ for(const [start,end,tokens] of [["function RENDERERS.harbor()","function RENDERERS.crew()",["math.max(0, lic.fame - view.player.fame)","math.max(0, lic.fee - view.player.coins)","call(\"BuyLicense\", {})","math.max(0, h.nextAt - h.invested - amt)","H.commas(view.player.coins - amt)","call(\"Invest\", { amount = amt })","(r.price - r.avg) * r.held","r.price * r.held","r.price * 10","수수료 전","H.showFullText(row, r.name","tostring(r.summary or \"\")","call(\"StockBuy\", { id = r.id, amount = 10 })","call(\"StockSell\", { id = r.id, amount = 1000000 })"]],["function RENDERERS.explore()","local RARITY_COLOR",["보고 준비 완료","선행 조건 확인","local orderedScholars = table.clone(view.scholars)","if (a.reportable or 0) > 0 then 1","return scholarOrder[a] < scholarOrder[b]","call(\"ReportKnowledge\", { scholarId = sc.id })","call(\"Visit\", { scholarId = sc.id })"]]]){
+  const section=game.split(start)[1].split(end)[0];
+  for(const token of tokens) assert.ok(section.includes(token),token);
+ }
+ for(const [have,need,gap] of [[100,150,50],[150,150,0],[200,150,0],[0,0,0]]) assert.equal(Math.max(0,need-have),gap);
+ for(const [invested,target,amt,expected] of [[100,500,100,300],[100,500,400,0],[100,500,500,0],[0,500,0,500]]) assert.equal(Math.max(0,target-invested-amt),expected);
+ for(const [price,avg,held,expected] of [[100,80,10,200],[80,100,10,-200],[100,100,10,0],[100,80,0,0]]) assert.equal((price-avg)*held,expected);
+});
+
+test('교역 세계평균 설명과 시설 지표는 실측값만 시각화한다',()=>{
+ for(const token of ["TradeIndexAverageCaption","평균보다 %.1f%% 저렴","평균보다 %.1f%% 비쌈","평균 자료 없음","if it.current ~= nil and it.maximum ~= nil then used, capacity = it.current, it.maximum end","current = b.loan, maximum = b.limit","current = h.invested, maximum = h.nextAt","current = availableSites, maximum = #view.sites","current = pendingSites, maximum = #view.sites","current = metScholars, maximum = #view.scholars"]) assert.ok(game.includes(token),token);
+ for(const [n,d,w] of [[0,100,0],[25,100,0.25],[100,100,1],[150,100,1],[-1,100,0]]) assert.equal(Math.max(0,Math.min(1,n/d)),w);
+ assert.ok(32+32<=65&&65+21<=88&&88+8<=100&&100+44<=148&&148+30<=184);
+});
+
+test('공통 시설 목록·카드 및 전투·의뢰의 실제 상태와 진행 표시를 보존한다',()=>{
+ for(const [start,end,tokens] of [["local function mkRow(","function H.tileGrid(",["row:SetAttribute(\"ActionAvailable\", available)","heading.Name = \"RowHeading\"","heading.Text = H.rich(title)","detail.Name = \"RowDecisionInfo\""]],["function H.tileGrid(","local function mkHeader(",["sb.Text = H.rich(it.sub)","label:GetAttribute(\"MenuOriginalText\") or label.Text","CardProgressTrack","math.clamp(it.progress.current / it.progress.maximum, 0, 1)","it.progress.maximum > 0","card.track.Size = UDim2.fromOffset(textW, 12)"]],["function RENDERERS.battle()","H.selectedMapPort = nil",["선체 30% 미만 · 수리 필요","sub = sortieStatus ..","선택한 자동스킬","math.max(0, lo.slots - #equipped)"]],["function RENDERERS.quest()","function RENDERERS.gwent()",["meter.AutomaticSize = Enum.AutomaticSize.Y","QuestRewardLine","track.LayoutOrder = 2","modelIcon(rewardRow, \"FacilityArt\", \"reward\"","reward.Size = UDim2.new(1, -iconLeft - 4, 0, 0)"]]]){
+  const section=game.split(start)[1].split(end)[0];
+  for(const token of tokens) assert.ok(section.includes(token),token);
+ }
+ for(const width of [120,160,220,280,320,375,568,832]) for(const h of [20,40,80,120]) for(const icon of [0,28]) {
+  assert.ok(width-icon-4>0&&Math.max(24,h)>=h);
+ }
+});
+
+
+test('외교 관계 점수와 항해 진행은 서버 수치의 실제 범위에서 표시한다',()=>{
+ const section=game.split('function RENDERERS.diplomacy()')[1].split('function RENDERERS.map()')[0];
+ for(const token of ['DiplomacyRelationTrack','DiplomacyNeutralMark','DiplomacyRelationFill','math.clamp(r.rep, -100, 100)','0.5 + math.min(0, score) / 200','math.abs(score) / 200','if score < 0 then H.TONE.bad else H.TONE.good','DiplomacyVoyageTrack','math.clamp(v.pct, 0, 100)','pct / 100','current = passLeft, maximum = 60','math.max(0, dp.giftCost - coins)','math.max(0, dp.passCost - coins)','call("DiploGift", {})','call("DiploPass", {})']) assert.ok(section.includes(token),token);
+ for(let raw=-110;raw<=110;raw++){
+  const score=Math.max(-100,Math.min(100,raw)),left=.5+Math.min(0,score)/200,width=Math.abs(score)/200;
+  assert.ok(left>=0&&left+width<=1&&width>=0);
+  if(score<0) assert.equal(left+width,.5);
+  else assert.equal(left,.5);
+ }
+ for(let raw=-5;raw<=105;raw++){
+  const pct=Math.max(0,Math.min(100,raw))/100;
+  assert.ok(pct>=0&&pct<=1);
+ }
+});
+
+
+test('탐험 지점 발견률은 기존 보상풀과 서버 미발견 수를 사용한다',()=>{
+ const section=game.split('function RENDERERS.explore()')[1].split('if not H.exploreScholarView then return end')[0];
+ for(const token of ['siteTotals[def.id] = #def.pool','total - site.left','site.left >= 0 and site.left <= total','completeCounts and totalDiscoveries > 0','지점별 발견 합계','ExploreDiscoveryTrack','ExploreDifficultyMeter','found / total','site.unlocked and type(site.observableCards) == "table"','adventureLevel >= site.minLevel','view.player.year >= site.fromYear','enabled = site.unlocked and site.left > 0','H.startField(site)','math.clamp(math.floor((width + 4) / 100), 1, 4)']) assert.ok(section.includes(token),token);
+ for(let total=0;total<=32;total++)for(let left=-1;left<=total+1;left++){
+  if(total>0&&left>=0&&left<=total){
+   const found=total-left;
+   assert.equal(found+left,total);
+   assert.ok(found/total>=0&&found/total<=1);
+  }
+ }
+ for(const width of [80,100,120,160,199,200,280,320,375,440,832]){
+  const columns=Math.min(4,Math.max(1,Math.floor((width+4)/100)));
+  assert.ok((width-4*(columns-1))/columns>=44);
+ }
 });

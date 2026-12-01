@@ -10611,8 +10611,6 @@ function FieldScene.start(opts)
 	-- 기존에는 Touch InputBegan/Activated가 둘 다 실행돼 교체를 두 번 눌러 원래 무기로 되돌아갔다.
 	local function bindPress(b: GuiButton, fn: () -> ())
 		local lastAction = -100
-		local touchActive = false
-		local lastTouchEnded = -100
 		local function go()
 			local now = os.clock()
 			if now - lastAction < 0.08 then return end
@@ -10621,26 +10619,21 @@ function FieldScene.start(opts)
 		end
 		b.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.Touch then
-				touchActive = true
 				go()
 			end
 		end)
-		b.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch then
-				touchActive = false
-				lastTouchEnded = os.clock()
-			end
-		end)
-		b.Activated:Connect(function()
-			if touchActive or os.clock() - lastTouchEnded < 0.45 then return end
+		b.Activated:Connect(function(input)
+			-- 입력 종류로 구분해 다른 손가락이나 마우스 입력까지 막지 않는다.
+			if input.UserInputType == Enum.UserInputType.Touch then return end
 			go()
 		end)
 	end
 	bindPress(attackBtn, useAttack)
-	local holdFrom = 0
+	local holdFrom, holdInput = 0, nil
 	local function bindHold(b: GuiButton)
 		b.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			if not holdInput and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+				holdInput = input
 				holdFrom = os.clock()
 				local mine = holdFrom
 				task.delay(0.5, function()
@@ -10651,17 +10644,20 @@ function FieldScene.start(opts)
 				end)
 			end
 		end)
-		b.InputEnded:Connect(function(input)
-			if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and holdFrom > 0 then
-				local held = os.clock() - holdFrom
-				holdFrom = 0
-				if held >= 0.5 and not wpn.ranged then
-					-- 기본 사격은 누른 순간 이미 한 발 발사된다. 손 뗄 때 중복 공격·순간 이동은 만들지 않는다.
-					dashSlash()
-				end
-			end
-		end)
 	end
+	-- 확장 공격 영역을 벗어나 손을 떼도 원래 누른 입력만 정리한다.
+	table.insert(conns, game:GetService("UserInputService").InputEnded:Connect(function(input)
+		if holdInput and (input == holdInput or (holdInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1)) then
+			local held = os.clock() - holdFrom
+			holdFrom, holdInput = 0, nil
+			if held >= 0.5 and not finished and not wpn.ranged and input.UserInputState ~= Enum.UserInputState.Cancel then
+				dashSlash()
+			end
+		end
+	end))
+	table.insert(conns, game:GetService("UserInputService").WindowFocusReleased:Connect(function()
+		holdFrom, holdInput = 0, nil
+	end))
 	bindHold(attackBtn)
 	-- 공격 버튼 주변(약 2배 크기)을 눌러도 공격이 나간다: 손가락이 버튼 바깥으로 살짝 빗나가도 된다
 	do
@@ -12262,18 +12258,22 @@ function FieldScene.start(opts)
 				status:SetAttribute("CompanionId", member.id)
 				status:SetAttribute("CombatEnabled", false)
 				status:SetAttribute("SupportEnabled", true)
-				status.Position = UDim2.fromOffset(heroPanel.Position.X.Offset,
-					heroPanel.Position.Y.Offset + math.ceil(heroPanel.Size.Y.Offset * (if visualMobile then 0.78 else 0.84)) + 5 + (count - 1) * (if visualMobile then 39 else 49))
-				status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, if visualMobile then 44 else 52)
+				-- 항구·해전과 같은 화면 좌표 및 실제 픽셀 크기.
+				do
+					local row = count - 1
+					local function layout()
+						local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else workspace.CurrentCamera.ViewportSize.X
+						local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
+						status.Position = UDim2.fromOffset(MobileUI.CompanionLeft, top + row * MobileUI.CompanionRow)
+					end
+					layout()
+					table.insert(conns, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
+				end
+				status.Size = UDim2.fromOffset(MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)
 				status.BackgroundColor3 = Color3.fromRGB(24, 33, 49)
 				status.BackgroundTransparency = 0.12
 				status.BorderSizePixel = 0
 				status.Parent = gui
-				do
-					local scale = Instance.new("UIScale")
-					scale.Scale = if visualMobile then 0.78 else 0.84
-					scale.Parent = status
-				end
 				ui.rounded = Instance.new("UICorner")
 				ui.rounded.CornerRadius = UDim.new(0, 9)
 				ui.rounded.Parent = status
@@ -12283,8 +12283,8 @@ function FieldScene.start(opts)
 				ui.outline.Parent = status
 				ui.face = Instance.new("ImageLabel")
 				ui.face.Name = "FieldAllyPortrait"
-				ui.face.Size = UDim2.fromOffset(if visualMobile then 29 else 39, if visualMobile then 35 else 43)
-				ui.face.Position = UDim2.fromOffset(6, 5)
+				ui.face.Size = UDim2.fromOffset(MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight)
+				ui.face.Position = UDim2.fromOffset(0, 0)
 				ui.face.BackgroundColor3 = Color3.fromRGB(56, 70, 82)
 				ui.face.BorderSizePixel = 0
 				ui.face.ScaleType = Enum.ScaleType.Crop
@@ -12303,15 +12303,15 @@ function FieldScene.start(opts)
 				ui.pulse.Parent = ui.face
 				ui.nameText = label(status, member.name, if visualMobile then 12 else 13)
 				ui.nameText.Name = "FieldAllyName"
-				ui.nameText.Position = UDim2.fromOffset(if visualMobile then 43 else 51, 4)
-				ui.nameText.Size = UDim2.fromOffset(if visualMobile then 151 else 143, 18)
+				ui.nameText.Position = UDim2.fromOffset(MobileUI.CompanionPortraitWidth + MobileUI.Gap, 4)
+				ui.nameText.Size = UDim2.new(1, -MobileUI.CompanionPortraitWidth - MobileUI.Gap * 2, 0, 18)
 				ui.nameText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.nameText.TextTruncate = Enum.TextTruncate.AtEnd
 				ui.role = if type(member.role) == "string" and member.role ~= "" then member.role else "동료"
 				ui.statusText = label(status, ui.role .. " · 자동 지원", if visualMobile then 10 else 11, Color3.fromRGB(168, 210, 190))
 				ui.statusText.Name = "FieldAllyPartyRole"
-				ui.statusText.Position = UDim2.fromOffset(if visualMobile then 43 else 51, if visualMobile then 23 else 27)
-				ui.statusText.Size = UDim2.fromOffset(if visualMobile then 151 else 143, 18)
+				ui.statusText.Position = UDim2.fromOffset(MobileUI.CompanionPortraitWidth + MobileUI.Gap, 23)
+				ui.statusText.Size = UDim2.new(1, -MobileUI.CompanionPortraitWidth - MobileUI.Gap * 2, 0, 18)
 				ui.statusText.TextSize = if visualMobile then 11 else 12
 				ui.statusText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.statusText.TextTruncate = Enum.TextTruncate.AtEnd
@@ -12395,8 +12395,15 @@ function FieldScene.start(opts)
 			local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 			-- 짧은 가로 화면에서도 동료 카드 두 장 아래에 이동패드를 확보한다.
 			local padSize = if viewport.X > viewport.Y then math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal) else MobileUI.MapNormal
-			pad.Position = UDim2.new(0, if viewport.X > viewport.Y and viewport.Y < 316 then 226 else 28,
-				1, -18)
+			local function layoutPad()
+				local size = gui.AbsoluteSize
+				local width = if size.X > 0 then size.X else viewport.X
+				local height = if size.Y > 0 then size.Y else viewport.Y
+				local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
+				pad.Position = UDim2.new(0, if width > height and height - 18 - padSize < top + MobileUI.CompanionRow + MobileUI.CompanionPortraitHeight then 226 else 28, 1, -18)
+			end
+			layoutPad()
+			table.insert(conns, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutPad))
 			pad.Size = UDim2.fromOffset(padSize, padSize)
 			pad.BackgroundColor3 = Color3.fromRGB(20, 28, 40)
 			pad.BackgroundTransparency = 0.55
@@ -12478,16 +12485,21 @@ function FieldScene.start(opts)
 				end
 			end))
 			table.insert(conns, UIS.InputChanged:Connect(function(input)
-				if active and (input == active or input.UserInputType == Enum.UserInputType.MouseMovement) then
+				if active and (input == active or (active.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement)) then
 					setFrom(input.Position)
 				end
 			end))
 			table.insert(conns, UIS.InputEnded:Connect(function(input)
-				if input == active then
+				if active and (input == active or (active.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1)) then
 					active, vec = nil, Vector2.zero
 					knob.Position = UDim2.fromScale(0.5, 0.5)
 					pad.Position = homePos
 				end
+			end))
+			table.insert(conns, UIS.WindowFocusReleased:Connect(function()
+				active, vec = nil, Vector2.zero
+				knob.Position = UDim2.fromScale(0.5, 0.5)
+				pad.Position = homePos
 			end))
 			table.insert(conns, RunService.Heartbeat:Connect(function()
 				if finished then
@@ -12501,7 +12513,8 @@ function FieldScene.start(opts)
 						dir = Vector3.new(dir.X, 0, dir.Z)
 						-- 끝까지 안 밀어도 전속(곡선): 반응이 둔하지 않게
 						h3:Move(if dir.Magnitude > 0 then dir.Unit * math.min(1, vec.Magnitude * 1.4) else Vector3.zero, false)
-					elseif active == nil then
+					else
+						-- 패드 중심에 손가락을 둔 상태에서도 이전 이동 명령을 멈춘다.
 						h3:Move(Vector3.zero, false)
 					end
 				end

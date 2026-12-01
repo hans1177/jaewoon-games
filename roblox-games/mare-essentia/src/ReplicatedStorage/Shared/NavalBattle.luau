@@ -1511,9 +1511,19 @@ function NavalBattle.play(opts)
 	local sailLabel = label(gui, "", 14, Color3.fromRGB(150, 220, 255))
 	-- 동료 조언 띠: 항해사·포수 등이 상황을 보고 한마디 (한 번에 하나, 같은 말은 두 번까지)
 	local adviceLine = label(gui, "", 14, Color3.fromRGB(255, 236, 190))
-	adviceLine.AnchorPoint = Vector2.new(0.5, 0)
-	adviceLine.Position = UDim2.new(0.5, 0, 0, 92)
-	adviceLine.Size = UDim2.fromOffset(math.min(350, battleViewport.X - 32), 30)
+	adviceLine.AnchorPoint = Vector2.zero
+	adviceLine.ClipsDescendants = false
+	adviceLine.TextXAlignment = Enum.TextXAlignment.Left
+	do
+		local function layoutAdvice()
+			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
+			local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
+			adviceLine.Position = UDim2.fromOffset(MobileUI.CompanionLeft + MobileUI.CompanionPortraitWidth + MobileUI.Gap, top)
+			adviceLine.Size = UDim2.fromOffset(math.min(160, math.max(1, width - MobileUI.CompanionLeft - MobileUI.CompanionPortraitWidth - MobileUI.Gap - 8)), MobileUI.CompanionPortraitHeight)
+		end
+		layoutAdvice()
+		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutAdvice)
+	end
 	adviceLine.TextSize = if battleViewport.X < 480 then 12 else 13
 	adviceLine.ZIndex = 25
 	adviceLine.Active = false
@@ -1531,9 +1541,9 @@ function NavalBattle.play(opts)
 		local portrait = Instance.new("ImageLabel")
 		portrait.Name = "DutyPortrait"
 		portrait.BackgroundTransparency = 1
-		portrait.Size = UDim2.fromOffset(22, 30)
-		portrait.Position = UDim2.fromOffset(3, 0)
-		portrait.ScaleType = Enum.ScaleType.Fit
+		portrait.Size = UDim2.fromOffset(MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight)
+		portrait.Position = UDim2.fromOffset(-MobileUI.CompanionPortraitWidth - MobileUI.Gap, 0)
+		portrait.ScaleType = Enum.ScaleType.Crop
 		portrait.ZIndex = 26
 		portrait.Visible = false
 		portrait.Parent = adviceLine
@@ -1610,7 +1620,7 @@ function NavalBattle.play(opts)
 				text = string.format("%s · %s · %s %.1f%%", text, support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
 			end
 		end
-		adviceLine.Text = string.format("%s%s: %s", if portrait.Visible then "　　　" else "", if support then support.companionName else opts.advisorName or "동료", text)
+		adviceLine.Text = string.format("%s: %s", if support then support.companionName else opts.advisorName or "동료", text)
 		adviceLine.BackgroundTransparency = 0.35
 		adviceLine.TextTransparency = 0
 		adviceLine.TextStrokeTransparency = 1
@@ -2068,7 +2078,7 @@ function NavalBattle.play(opts)
 	end
 	speedBtn.TextSize = 12
 	speedBtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
-	local skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < 480 then 181 else 119),
+	local skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop - 46 else MobileUI.CompanionTop - 48),
 		UDim2.fromOffset(if battleViewport.X < 480 then 56 else 76, 44), Vector2.new(0, 0)) -- [좌상단] 전술판·우측 카드 지원·왼쪽 조타와 분리
 	skip.TextSize = if battleViewport.X < 480 then 11 else 14
 	skip.TextWrapped = battleViewport.X < 480
@@ -2287,12 +2297,23 @@ function NavalBattle.play(opts)
 	-- 가상 스틱: 좌우 = 방향 전환, 위/아래 = 속도 (모바일 중심)
 	local stickBase = Instance.new("Frame")
 	stickBase.AnchorPoint = Vector2.new(0, 1)
-	stickBase.Position = UDim2.new(0, 18, 1, -18)
 	stickBase.Size = UDim2.fromOffset(if MOBILE_VFX then (if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 122, if MOBILE_VFX then (if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 122)
 	stickBase.BackgroundColor3 = Color3.fromRGB(20, 34, 54)
 	stickBase.BackgroundTransparency = 0.35
 	stickBase.BorderSizePixel = 0
+	stickBase.Active = true
 	stickBase.Parent = gui
+	do
+		local function layoutStick()
+			local size = gui.AbsoluteSize
+			local width = if size.X > 0 then size.X else battleViewport.X
+			local height = if size.Y > 0 then size.Y else battleViewport.Y
+			local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
+			stickBase.Position = UDim2.new(0, if width > height and width >= MobileUI.CompanionNarrowWidth and height - 18 - stickBase.Size.Y.Offset < top + MobileUI.CompanionPortraitHeight then 220 else 18, 1, -18)
+		end
+		layoutStick()
+		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutStick)
+	end
 	do
 		local c = Instance.new("UICorner")
 		c.CornerRadius = UDim.new(1, 0)
@@ -2319,7 +2340,7 @@ function NavalBattle.play(opts)
 	local function stickUpdate(pos)
 		local center = stickBase.AbsolutePosition + stickBase.AbsoluteSize / 2
 		local d = Vector2.new(pos.X, pos.Y) - center
-		local r = stickBase.AbsoluteSize.X / 2
+		local r = math.max(1, stickBase.AbsoluteSize.X / 2)
 		if d.Magnitude > r then
 			d = d.Unit * r
 		end
@@ -2335,7 +2356,8 @@ function NavalBattle.play(opts)
 		knob.Position = UDim2.fromScale(0.5, 0.5)
 	end
 	stickBase.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+		-- 조타 중 다른 손가락이 닿아도 최초 입력의 소유권을 유지한다.
+		if not stickTouch and (i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1) then
 			stickTouch = i
 			stickUpdate(i.Position)
 		end
@@ -2346,10 +2368,11 @@ function NavalBattle.play(opts)
 		end
 	end))
 	table.insert(conns, game:GetService("UserInputService").InputEnded:Connect(function(i)
-		if stickTouch and (i == stickTouch or i.UserInputType == Enum.UserInputType.MouseButton1) then
+		if stickTouch and (i == stickTouch or (stickTouch.UserInputType == Enum.UserInputType.MouseButton1 and i.UserInputType == Enum.UserInputType.MouseButton1)) then
 			stickRelease()
 		end
 	end))
+	table.insert(conns, game:GetService("UserInputService").WindowFocusReleased:Connect(stickRelease))
 	speedBtn.Activated:Connect(function()
 		throttle = if throttle >= 1 then 0.45 elseif throttle > 0.4 then 0 else 1
 		-- [해상 가속 광륜·섬광] 지상 무기교체와 동일하게 1회 회전하며 기존 객체만 재사용한다.
@@ -2400,6 +2423,7 @@ function NavalBattle.play(opts)
 				useSkill(sk)
 			end
 		end
+		if stickTouch then return end
 		if i.KeyCode == Enum.KeyCode.A or i.KeyCode == Enum.KeyCode.Left then
 			steerDir = -1 -- [좌현 조향] 스틱과 키보드 좌측을 일치시킨다
 		elseif i.KeyCode == Enum.KeyCode.D or i.KeyCode == Enum.KeyCode.Right then
@@ -2407,7 +2431,7 @@ function NavalBattle.play(opts)
 		end
 	end))
 	table.insert(conns, UIS.InputEnded:Connect(function(i)
-		if i.KeyCode == Enum.KeyCode.A or i.KeyCode == Enum.KeyCode.Left or i.KeyCode == Enum.KeyCode.D or i.KeyCode == Enum.KeyCode.Right then
+		if not stickTouch and (i.KeyCode == Enum.KeyCode.A or i.KeyCode == Enum.KeyCode.Left or i.KeyCode == Enum.KeyCode.D or i.KeyCode == Enum.KeyCode.Right) then
 			steerDir = 0
 		end
 	end))
