@@ -1275,8 +1275,16 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
         if(!returns.length||returns.some(row=>!['true','false'].includes(row[1].trim())))
           throw Error('VIBE59_FUNCTION_REWRITE_RETURN_CONTRACT');
         // 기존 이벤트 분기·호출·상태 변경을 통째로 지우지 않는다.
-        // 아무 이벤트도 처리하지 않는 명시적 기본 구현만 전체 재작성 가능하다.
-        if(!/^return\s+false\s*;?$/.test(originalRawBody))
+        // 기존 생성기의 동일 상태머신임을 원본 전체 문자열로 증명할 때만
+        // 다른 생성 전략으로 교체할 수 있다. 임의의 기존 호출은 허용하지 않는다.
+        const isEmptyHandler=/^return\s+false\s*;?$/.test(originalRawBody);
+        const previousVariants=target==='web'?['chain','switch']:['chain'];
+        const knownEquivalent=previousVariants.some(previousVariant=>{
+          const previous=synthesizeVibe59StateMachine({machine:req.machine,target,variant:previousVariant}).source;
+          const headerEnd=previous.indexOf('\n');
+          return headerEnd>=0&&originalFunction.original===originalFunction.header+previous.slice(headerEnd);
+        });
+        if(!isEmptyHandler&&!knownEquivalent)
           throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
         // 생성기의 헤더 표기(공백/local)가 달라도 원본 선언을 정확히 보존한다.
         const generatedHeader=target==='roblox'
