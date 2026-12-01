@@ -124751,7 +124751,7 @@
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -124785,7 +124785,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 64,
-      "previousReservationId": "system-ai:46715008765:1",
+      "previousReservationId": "system-ai:46725484184:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -124793,12 +124793,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46725484184:1",
-      "reservedAt": "2026-12-01T19:27:57.998Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -129511,7 +129511,13 @@
         "actions-run:46711835763",
         "system-ai-handoff-to-reservation:system-ai:46715008765:1",
         "system-ai-handoff-from-reservation:system-ai:46715008765:1",
-        "system-ai-handoff-to-reservation:system-ai:46725484184:1"
+        "system-ai-handoff-to-reservation:system-ai:46725484184:1",
+        "actions-run:46725484184",
+        "external-ai-raw-output-sha256:cc5d7926af615541f21f065eb6214eb3b4c7fbc526ecb0c4af3468c78a40cc71",
+        "system-ai-applied-answer-sha256:92dc26a3a7b1f0bb788563d1385e8ae3667891c8c4b6731d5e2c006dd1846bc2",
+        "repair-strategy-fingerprint:3c66dd5b636c3eb84c413260d40f36fab17b810b3198f0b6e7adc5c31fc48d33",
+        "failed-strategy-fingerprint:3c66dd5b636c3eb84c413260d40f36fab17b810b3198f0b6e7adc5c31fc48d33",
+        "model-output-sha256:cc5d7926af615541f21f065eb6214eb3b4c7fbc526ecb0c4af3468c78a40cc71"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 502,
@@ -129526,7 +129532,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-01T19:27:57.998Z"
+      "updatedAt": "2026-12-01T19:35:11.194Z"
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
@@ -158838,7 +158844,7 @@
     },
     {
       "id": "marketing-seed-roblox-roleplay-life-avat-brookhaven-rp-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -158872,7 +158878,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 18,
-      "previousReservationId": "system-ai:46722647363:1",
+      "previousReservationId": "system-ai:46725484184:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -158880,12 +158886,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46725484184:1",
-      "reservedAt": "2026-12-01T19:27:57.998Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -159791,7 +159797,13 @@
         "model-output-sha256:cb352ae5eb04125096529076f727fb0c2b669649aff0f55643871173f9a17394",
         "system-ai-handoff-to-reservation:system-ai:46722647363:1",
         "actions-run:46722647363",
-        "system-ai-handoff-to-reservation:system-ai:46725484184:1"
+        "system-ai-handoff-to-reservation:system-ai:46725484184:1",
+        "actions-run:46725484184",
+        "external-ai-raw-output-sha256:49f0a0c07f26566df3de970d3b2f5e4036a427d65aadaca9457284cd196d6d32",
+        "system-ai-applied-answer-sha256:b802e963650ebd7902b1075d709ba60c8ee91dc1d5f3220715ba9b15934bcdba",
+        "repair-strategy-fingerprint:36ebe5e4da88366c1166fa1adc7999e1384ff4a9543abcfb5d0109d7747830c7",
+        "failed-strategy-fingerprint:36ebe5e4da88366c1166fa1adc7999e1384ff4a9543abcfb5d0109d7747830c7",
+        "model-output-sha256:49f0a0c07f26566df3de970d3b2f5e4036a427d65aadaca9457284cd196d6d32"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1890,
@@ -159806,11 +159818,11 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-12-01T19:27:57.998Z"
+      "updatedAt": "2026-12-01T19:35:11.194Z"
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -159844,7 +159856,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 11,
-      "previousReservationId": "system-ai:46722647363:1",
+      "previousReservationId": "system-ai:46725484184:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -159852,12 +159864,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46725484184:1",
-      "reservedAt": "2026-12-01T19:27:57.998Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-implementation-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -160458,7 +160470,8 @@
         "repair-strategy-fingerprint:66cb3dc9734d0545129cc35a7434829264d005c200105b07330e62c71e71c1d5",
         "failed-strategy-fingerprint:66cb3dc9734d0545129cc35a7434829264d005c200105b07330e62c71e71c1d5",
         "model-output-sha256:bbc95329c23a66d11514fcfe9d40826d898bc72c0ab423d4fd0129ed59c811b9",
-        "system-ai-handoff-to-reservation:system-ai:46725484184:1"
+        "system-ai-handoff-to-reservation:system-ai:46725484184:1",
+        "actions-run:46725484184"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 302,
@@ -160473,7 +160486,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-12-01T19:27:57.998Z"
+      "updatedAt": "2026-12-01T19:35:11.194Z"
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
@@ -296133,6 +296146,7 @@
       "department": "recovery",
       "taskType": "bottleneck-repair",
       "gameId": "mare-essentia",
+      "jointDecisionRequired": false,
       "goal": "Studio runtime source is unresolved. Inspect the exact official Studio run and archived evidence first. The assigned workflow file is for diagnostic and capture-reliability repair only; do not treat unknown game source as an infrastructure defect, invent source files, or change gameplay to hide the failure. Preserve unresolved evidence for canonical Vibe game-source intake. Analyze the exact failed ROBLOX deployment stage LAUNCH_STUDIO_RUN_SCRIPT_CAPTURE_FRAMES for mare-essentia using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.",
       "responsibleFiles": [
         ".github/workflows/devloop-studio.yml"
@@ -296141,36 +296155,7 @@
         ".github/workflows/devloop-studio.yml",
         "roblox-games/mare-essentia"
       ],
-      "failureStage": "STUDIO_EXECUTION",
-      "failureSignature": "STUDIO_ARCHIVE_REPORT_FAILED",
-      "relatedTaskIds": [
-        "deployment:.github/workflows/devloop-studio.yml:ff87c8ba7a77b4c308c8b1fa2ba06d97e4b682d4:mare-essentia"
-      ],
-      "blockedTaskIds": [
-        "deployment:.github/workflows/devloop-studio.yml:ff87c8ba7a77b4c308c8b1fa2ba06d97e4b682d4:mare-essentia"
-      ],
-      "blastRadius": "deployment-workflow:.github/workflows/devloop-studio.yml",
-      "recurrenceCount": 1,
-      "repairMode": "FOCUSED_REPAIR",
-      "userAssistanceRequired": false,
-      "sourceMutationRequired": true,
-      "sourceMutationBaseline": "ff87c8ba7a77b4c308c8b1fa2ba06d97e4b682d4",
-      "gameRepairContract": {
-        "version": 1,
-        "mode": "FOCUSED_REPAIR",
-        "prePatchReproductionRequired": true,
-        "causalResponsibleSystemRequired": true,
-        "compareLastKnownGoodFirstBrokenCurrentRequired": false,
-        "originalScenarioReplayRequired": true,
-        "invariantValidationRequired": true,
-        "saveMigrationValidationRequired": false,
-        "multiplayerLifecycleValidationRequired": false,
-        "multiplayerUserAssistanceRequired": false,
-        "multiplayerMinimumAutomatedClients": 0,
-        "impactRegressionRequired": true,
-        "fullRegressionFanInRequired": true,
-        "repeatedSameApproachWithoutNewCausalEvidenceForbidden": false
-      },
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "repair only assigned responsible files",
         "reproduce the exact failure before patch or preserve existing verified reproduction evidence",
@@ -296194,7 +296179,24 @@
         "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
       ],
       "dependencies": [],
+      "relatedTaskIds": [
+        "deployment:.github/workflows/devloop-studio.yml:ff87c8ba7a77b4c308c8b1fa2ba06d97e4b682d4:mare-essentia"
+      ],
+      "blockedTaskIds": [
+        "deployment:.github/workflows/devloop-studio.yml:ff87c8ba7a77b4c308c8b1fa2ba06d97e4b682d4:mare-essentia"
+      ],
       "retries": 0,
+      "recurrenceCount": 1,
+      "failureStage": "STUDIO_EXECUTION",
+      "failureSignature": "STUDIO_ARCHIVE_REPORT_FAILED",
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "deployment-workflow:.github/workflows/devloop-studio.yml",
+      "knownGoodRevision": null,
+      "repairRisk": 1,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "ff87c8ba7a77b4c308c8b1fa2ba06d97e4b682d4",
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "reservationId": null,
@@ -296234,8 +296236,8 @@
         "primary-ai-collaboration-task:recovery-recovery-567c8d4ee22972428da1"
       ],
       "supervisorReviewRequired": true,
-      "workerSelfAcceptance": false,
-      "learningCandidate": true,
+      "impactScore": 0,
+      "impactComponents": null,
       "createdAt": "2026-12-01T19:30:58.338Z",
       "updatedAt": "2026-12-01T19:30:58.338Z"
     },
@@ -296246,6 +296248,7 @@
       "department": "recovery",
       "taskType": "bottleneck-repair",
       "gameId": "mare-essentia",
+      "jointDecisionRequired": false,
       "goal": "Studio runtime source is unresolved. Inspect the exact official Studio run and archived evidence first. The assigned workflow file is for diagnostic and capture-reliability repair only; do not treat unknown game source as an infrastructure defect, invent source files, or change gameplay to hide the failure. Preserve unresolved evidence for canonical Vibe game-source intake. Analyze the exact failed ROBLOX deployment stage LAUNCH_STUDIO_RUN_SCRIPT_CAPTURE_FRAMES for mare-essentia using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.",
       "responsibleFiles": [
         ".github/workflows/devloop-studio.yml"
@@ -296254,36 +296257,7 @@
         ".github/workflows/devloop-studio.yml",
         "roblox-games/mare-essentia"
       ],
-      "failureStage": "STUDIO_EXECUTION",
-      "failureSignature": "STUDIO_ARCHIVE_REPORT_FAILED",
-      "relatedTaskIds": [
-        "deployment:.github/workflows/devloop-studio.yml:92ae2cec295a551c278dddf23e2ee6c2c96d3546:mare-essentia"
-      ],
-      "blockedTaskIds": [
-        "deployment:.github/workflows/devloop-studio.yml:92ae2cec295a551c278dddf23e2ee6c2c96d3546:mare-essentia"
-      ],
-      "blastRadius": "deployment-workflow:.github/workflows/devloop-studio.yml",
-      "recurrenceCount": 1,
-      "repairMode": "FOCUSED_REPAIR",
-      "userAssistanceRequired": false,
-      "sourceMutationRequired": true,
-      "sourceMutationBaseline": "92ae2cec295a551c278dddf23e2ee6c2c96d3546",
-      "gameRepairContract": {
-        "version": 1,
-        "mode": "FOCUSED_REPAIR",
-        "prePatchReproductionRequired": true,
-        "causalResponsibleSystemRequired": true,
-        "compareLastKnownGoodFirstBrokenCurrentRequired": false,
-        "originalScenarioReplayRequired": true,
-        "invariantValidationRequired": true,
-        "saveMigrationValidationRequired": false,
-        "multiplayerLifecycleValidationRequired": false,
-        "multiplayerUserAssistanceRequired": false,
-        "multiplayerMinimumAutomatedClients": 0,
-        "impactRegressionRequired": true,
-        "fullRegressionFanInRequired": true,
-        "repeatedSameApproachWithoutNewCausalEvidenceForbidden": false
-      },
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "repair only assigned responsible files",
         "reproduce the exact failure before patch or preserve existing verified reproduction evidence",
@@ -296307,7 +296281,24 @@
         "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
       ],
       "dependencies": [],
+      "relatedTaskIds": [
+        "deployment:.github/workflows/devloop-studio.yml:92ae2cec295a551c278dddf23e2ee6c2c96d3546:mare-essentia"
+      ],
+      "blockedTaskIds": [
+        "deployment:.github/workflows/devloop-studio.yml:92ae2cec295a551c278dddf23e2ee6c2c96d3546:mare-essentia"
+      ],
       "retries": 0,
+      "recurrenceCount": 1,
+      "failureStage": "STUDIO_EXECUTION",
+      "failureSignature": "STUDIO_ARCHIVE_REPORT_FAILED",
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "deployment-workflow:.github/workflows/devloop-studio.yml",
+      "knownGoodRevision": null,
+      "repairRisk": 1,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "92ae2cec295a551c278dddf23e2ee6c2c96d3546",
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "reservationId": null,
@@ -296347,8 +296338,8 @@
         "primary-ai-collaboration-task:recovery-recovery-33b29fcdb7edbe4fe991"
       ],
       "supervisorReviewRequired": true,
-      "workerSelfAcceptance": false,
-      "learningCandidate": true,
+      "impactScore": 0,
+      "impactComponents": null,
       "createdAt": "2026-12-01T19:30:58.338Z",
       "updatedAt": "2026-12-01T19:30:58.338Z"
     }
