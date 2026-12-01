@@ -1678,6 +1678,30 @@ test('통합 길잡이는 보상·정비·실제 교역 견적·직책·전투·
  for(const token of ['완료 조건 충족','hullRatio < 0.5','crewRatio < 0.5','yard.repairCost','yard.hireCost','yard.supplyCost','H.tradeProfit(good, qty)','good.absorb','route.cargoProfit','not route.locked','recommendation.changes','recommendation.seats[seat.id] ~= seat.seatId','not skill.locked','not tech.owned and not tech.blocked','candidate.canCarry','candidate.netCost <= coins','gear.owned and not gear.equipped','view.war.next','nearRoute.days','항해 비용·시세 변동 별도']) assert.ok(guide.includes(token),token);
  assert.ok(guide.indexOf('if not pick then\n\t\t\tlocal bestGood')<guide.indexOf('step = if knowledgeStep and not knowledgeStep.block'));
  assert.ok(nav.includes('H.techSelectedId = step.techId'));
- assert.ok(nav.includes('H.openDeck(true)'));
+ assert.ok(nav.includes('H.openDeck(true, if step.deck then "deck" else "battle")'));
  assert.ok(game.includes('sectionPage == "maintenance" or sectionPage == "compare"'));
+});
+
+
+// [길잡이 막힘 회귀] 실제 이야기 의뢰의 지정 항구·탐험지·조선항·카드 조작 화면 연결.
+test('발견 의뢰와 완전 수리, 카드 입문은 실제 책임 메뉴와 서버 조건으로 연결된다',()=>{
+ const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ const travel=guide.indexOf('(pick.kind == "field" or pick.kind == "visit" or pick.kind == "discover_card") and pick.portId and pick.portId ~= here');
+ const localSite=guide.indexOf('(pick.kind == "field" or pick.kind == "discover_card") and pick.exploreSite');
+ assert.ok(travel>=0 && localSite>travel);
+ assert.match(game,/discover_card = "explore"/);
+ assert.match(guide,/step\.tab, step\.page, step\.siteId = "explore", nil, pick\.exploreSite/);
+ assert.ok(guide.includes('if not foundSite then step.block'));
+ const actualChapters=[...ch.matchAll(/kind = "discover_card",[^\n]*exploreSite = "[^"]+"/g)];
+ assert.ok(actualChapters.length>=9);
+ assert.ok(questSvc.includes('quest.chapter and quest.portId and state.portId ~= quest.portId then return 0'));
+ const repair=guide.split('elseif pick.kind == "starter_repair" and yard.field then')[1].split('elseif pick.kind == "starter_deck"')[0];
+ for(const token of ['route.yard and not route.locked','route.supplies <= (ship.supplies or 0)','ready and not bestReady','route.distanceKm < best.distanceKm','"route", best.id','"map", nil'])assert.ok(repair.includes(token),token);
+ assert.ok(guide.includes('yard.repairUnitCost or yard.repairCost'));
+ assert.ok(view.includes('view.shipyard.repairUnitCost = view.shipyard.repairCost * (if port.shipyard then 1 else 2)'));
+ assert.ok(view.includes('missing) * view.shipyard.repairUnitCost + 0.5'));
+ assert.ok(guide.includes('elseif pick.kind == "starter_deck" then'));
+ assert.ok(guide.includes('pick.kind == "starter_practice" or pick.id == "intro_card_3"'));
+ assert.ok(nav.includes('H.openDeck(true, if step.deck then "deck" else "battle")'));
 });
