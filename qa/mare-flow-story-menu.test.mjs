@@ -914,15 +914,15 @@ test('메뉴 안내 카드는 읽기 영역과 활성 조작을 구분한다', (
 
 test('공통 머리줄 자금과 화물은 두 줄로 표시하고 선택 탭 제목은 반복하지 않는다', () => {
   const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
-  assert.ok(layout.includes('H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 48)'));
+  assert.ok(layout.includes('H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 40)'));
   assert.ok(game.includes('자금 %s코인\\n화물 %d/%d'));
   assert.ok(game.includes('H.menuStatusLabel.TextYAlignment = Enum.TextYAlignment.Top'));
   assert.ok(game.includes('H.pageDetails.Text = p.portName'));
   for(const w of [160,220,280,320,375,380,568,640,660,832,1024]) for(const recent of [false,true]) {
-    const inline=w>=660, rec=recent&&w>=380?100:0, header=inline?58:102;
-    const sw=inline?244:w-16-rec-(rec?8:0), x=inline?w-308-rec:8, y=inline?7:48;
-    assert.ok(sw>=144&&y+48<=header&&x+sw<=w-8-rec);
-    assert.ok(48-6>=2*17);
+    const inline=w>=660, rec=recent&&w>=380?100:0, header=inline?48:88;
+    const sw=inline?244:w-16-rec-(rec?8:0), x=inline?w-308-rec:8, y=inline?7:40;
+    assert.ok(sw>=144&&y+40<=header&&x+sw<=w-8-rec);
+    assert.ok(40-6>=2*14);
   }
 });
 
@@ -1148,7 +1148,7 @@ test('공통 메뉴의 소제목 여백과 가로 화면 선택 탭의 두 줄 �
   const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
   const tabs = game.split('function H.renderTabs()')[1].split('-- 모든 시설 창 오른쪽')[0];
   const header = game.split('local function mkHeader(')[1].split('-- 메인 화면 구조')[0];
-  for (const key of ['UDim2.new(1, -10, 0, 36)','UDim2.fromOffset(5, 38)','caption.TextWrapped = true','caption.TextTruncate = Enum.TextTruncate.None']) {
+  for (const key of ['UDim2.new(1, -8, 0, 29)','UDim2.fromOffset(4, 29)','caption.TextWrapped = true','caption.TextTruncate = Enum.TextTruncate.None']) {
     assert.ok(layout.includes(key),key);
     assert.ok(tabs.includes(key),key);
   }
@@ -1159,11 +1159,11 @@ test('공통 메뉴의 소제목 여백과 가로 화면 선택 탭의 두 줄 �
   assert.ok(game.includes('pathSize.MinTextSize = 15') && game.includes('pathSize.MaxTextSize = 18'));
   for (const w of [600,640,660,700,832,1024]) for (const h of [200,240,320,384,439])
   for (const count of [2,3,4,5,6,10]) for (let i=0;i<count;i++) {
-    const th=80, viewport=Math.max(1,h-(w>=660?58:102)-10), total=count*th+(count-1)*6;
-    const offset=Math.min(Math.max(0,i*(th+6)+th-viewport),Math.max(0,total-viewport));
-    assert.ok(4+32<=38 && 38+36<=th-4 && 107-10>=44);
+    const th=60, viewport=Math.max(1,h-(w>=660?48:88)-10), total=count*th+(count-1)*4;
+    const offset=Math.min(Math.max(0,i*(th+4)+th-viewport),Math.max(0,total-viewport));
+    assert.ok(3+24<=29 && 29+29<=th && 87-8>=44);
     assert.ok(offset>=0 && offset<=Math.max(0,total-viewport));
-    if(viewport>=th) assert.ok(i*(th+6)>=offset && i*(th+6)+th<=offset+viewport);
+    if(viewport>=th) assert.ok(i*(th+4)>=offset && i*(th+4)+th<=offset+viewport);
   }
 });
 
