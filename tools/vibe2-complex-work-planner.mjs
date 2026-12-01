@@ -508,32 +508,41 @@ export function planComplexGameWork({order={},intent,sourceIndex,sourceRoot,resp
    }
   }
  }
+ // [작업 분해] 기존 원본 호출 관계와 명시된 작업 순서를 모두 연결한다.
+ // 승인된 변경 예산을 먼저 제한하고 알 수 없는 작업이나 모호한 의존성을 생략하지 않는다.
+ if(nodes.length>48)return blocked('ATOMIC_CHANGE_BUDGET');
+ if(new Set(nodes.map(node=>node.id)).size!==nodes.length)return blocked('DUPLICATE_DEPENDENCY_NODE');
  const explicit=order.selectedTask?.vibe59ComplexDependencies??order.vibe59ComplexDependencies??{};
+ if(!explicit||typeof explicit!=='object'||Array.isArray(explicit))return blocked('INVALID_DEPENDENCY');
+ const edgesByOwner=new Map();
+ for(const edge of index.edges){
+  if(!edgesByOwner.has(edge.from))edgesByOwner.set(edge.from,new Set());
+  edgesByOwner.get(edge.from).add(edge.to);
+ }
+ const resolveDependency=key=>nodes.filter(n=>n.id===key||
+  n.functionName+(n.callback?'::'+n.callback:'')===key||
+  (n.requirementIds||[]).includes(key));
  for(const node of nodes){
   for(const other of nodes){
    if(node===other)continue;
-   if(index.edges.some(e=>(e.from===node.owner.id||e.from===node.owner.parent)&&e.to===other.owner.id))node.dependsOn.push(other.id);
+   if(edgesByOwner.get(node.owner.id)?.has(other.owner.id)||
+      edgesByOwner.get(node.owner.parent)?.has(other.owner.id))node.dependsOn.push(other.id);
   }
-  const selector=node.functionName+(node.callback?'::'+node.callback:'');
-  if(explicit[selector]!==undefined){
-   if(!Array.isArray(explicit[selector]))return blocked('INVALID_DEPENDENCY');
-   for(const key of explicit[selector]){
-    const matches=nodes.filter(n=>n.id===key||n.functionName+(n.callback?'::'+n.callback:'')===key);
-    if(matches.length!==1)return blocked('MISSING_DEPENDENCY');
-    node.dependsOn.push(matches[0].id);
-   }
-  }
-  node.dependsOn=[...new Set(node.dependsOn)];
  }
- const sorted=[],active=new Set(),done=new Set();
- const visit=node=>{
-  if(active.has(node.id))throw Error('DEPENDENCY_CYCLE');if(done.has(node.id))return;
-  active.add(node.id);for(const id of node.dependsOn)visit(nodes.find(n=>n.id===id));
-  active.delete(node.id);done.add(node.id);sorted.push(node);
- };
- try{nodes.forEach(visit)}catch{return blocked('DEPENDENCY_CYCLE')}
- // [전체 인계] 승인된 문장 예산과 같은 48개 실제 변경을 상한으로 유지한다.
- if(sorted.length>48)return blocked('ATOMIC_CHANGE_BUDGET');
+ for(const [selector,dependencies] of Object.entries(explicit)){
+  const matches=resolveDependency(selector);
+  if(matches.length!==1)return blocked('MISSING_DEPENDENCY_SELECTOR');
+  if(!Array.isArray(dependencies)||dependencies.some(key=>typeof key!=='string'||!key.trim()||key!==key.trim()))
+   return blocked('INVALID_DEPENDENCY');
+  for(const key of dependencies){
+   const required=resolveDependency(key);
+   if(required.length!==1)return blocked('MISSING_DEPENDENCY');
+   matches[0].dependsOn.push(required[0].id);
+  }
+ }
+ for(const node of nodes)node.dependsOn=[...new Set(node.dependsOn)];
+ let sorted;
+ try{sorted=topo(nodes)}catch{return blocked('DEPENDENCY_CYCLE')}
  const waves=[];
  for(let i=0;i<sorted.length;i+=12)waves.push({index:waves.length,requirements:sorted.slice(i,i+12).map(n=>n.id),
   dependsOnPreviousWave:i>0,requiredPriorVerifiedRevision:i>0?'EXACT_NEXT_SOURCE_REVISION':null});
