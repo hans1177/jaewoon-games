@@ -65,7 +65,15 @@ test('작은 화면은 안내를 세로 배치하고 교역 판단과 실행을 
   assert.match(trade, /math\.floor\(availableW \* 0\.43\)/);
   assert.match(trade, /artTap\.Activated:Connect\(openSelectedGoodEncyclopedia\)/);
   assert.doesNotMatch(trade, /TradeEncyclopediaGallery|TradeBookPage/);
-  assert.match(trade, /row\.Size = UDim2\.new\(1, -8, 0, 124\)/);
+  // 기존 행 가상화의 실제 높이와 손익/잠금 표시가 잘리지 않는지 검증한다.
+  assert.match(trade, /row\.Size = UDim2\.new\(1, -8, 0, 148\)/);
+  assert.match(trade, /if g\.lock or \(g\.tag and g\.tag ~= ""\) then row\.Size = UDim2\.new\(1, -8, 0, 184\) end/);
+  assert.match(trade, /ownedLine\.Position = UDim2\.fromOffset\(8, 100\)/);
+  assert.match(trade, /ownedLine\.Size = UDim2\.new\(1, -16, 0, 44\)/);
+  assert.match(trade, /badge\.Position = UDim2\.fromOffset\(8, 148\)/);
+  assert.match(trade, /badge\.Size = UDim2\.new\(1, -16, 0, 30\)/);
+  assert.match(trade, /local bottom = y \+ row\.Size\.Y\.Offset/);
+  assert.ok(100 + 44 <= 148 && 148 + 30 <= 184);
   assert.match(trade, /hg = mkButton\(desk,/);
   // 승인된 흥정 42% 중앙 배치와 구매/판매 양쪽 29%를 실제 소스와 대조한다.
   assert.match(trade, /buy = mkButton\(desk, "구매", COLORS\.gold, UDim2\.new\(0\.29, -8, 0, if shortScreen then 44 else 54\)/);
