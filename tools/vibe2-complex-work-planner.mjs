@@ -455,7 +455,7 @@ export function planComplexGameWork({order={},intent,sourceIndex,sourceRoot,resp
    const callees=candidates.map(rows=>rows[0]);
    if(candidates.some(rows=>rows.length!==1)||call.length!==1||
      new Set(orderedNames).size!==orderedNames.length||orderedNames.includes(r.functionName)||
-     (r.callees&&orderedNames.includes(r.after))||
+     orderedNames.includes(r.after)||
      callees.some(callee=>{
        const calleeScope=sourceScopeAt(file.code,callee.start,target);
        return !calleeScope.every((x,i)=>scope[i]===x)||
@@ -476,8 +476,8 @@ export function planComplexGameWork({order={},intent,sourceIndex,sourceRoot,resp
        (target==='roblox'&&callee.start>=owner.start))throw Error('UNPROVEN_CALL');
      return {callee:orderedNames[i],forwardedArguments};
     });
-    // 저장 함수가 이미 이벤트 경로에서 호출되면 재호출해 중복 저장하지 않는다.
-    if(r.callees&&index.edges.some(e=>e.from===owner.id&&orderedNames.includes(e.toName)))
+    // 단일 호출도 다중 호출과 동일하게 검증한다. 이미 호출되는 함수는 중복 지급·저장을 막기 위해 거부한다.
+    if(index.edges.some(e=>e.from===owner.id&&orderedNames.includes(e.toName)))
      throw Error('DUPLICATE_CHAIN_CALL');
     r.forwardedArguments=orderedCalls[0].forwardedArguments;
     r.orderedCalls=orderedCalls;

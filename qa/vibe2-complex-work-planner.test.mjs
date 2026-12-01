@@ -1950,3 +1950,30 @@ test('counterexample search preserves a verified candidate when the generator ex
  assert.equal(runCodegenCounterexampleRepair({...options,
   generate:({attempt})=>attempt===0?candidate:{edits:[{path:'other.js',find:'old()',replace:'new()'}]}}).reason,'OUT_OF_SCOPE_REPAIR_EDIT');
 });
+
+test('single existing-call rejects duplicate effects and repeated anchor calls on Web and Roblox',t=>{
+ for(const target of ['web','roblox']){
+  const {root}=fixture(t,target),file=target==='web'?'game.js':'server/Game.server.luau';
+  fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});
+  const source=target==='web'
+   ?'const state={coins:0};\nfunction grant(){state.coins+=1;}\nfunction save(){state.saved=state.coins;}\nfunction collect(){grant();}\n'
+   :'local state={coins=0}\nlocal function grant()\n state.coins += 1\nend\nlocal function save()\n state.saved = state.coins\nend\nlocal function collect()\n grant()\nend\n';
+  const filename=path.join(root,file);
+  const opts={sourceRoot:root,responsibleFiles:[file],target,baseRevisionSha:revision};
+  const plan=goal=>planComplexGameWork({...opts,order:{ownerApproved:true,goal}});
+  fs.writeFileSync(filename,source);
+  const valid=plan('함수 collect에서 grant 호출 뒤 save를 호출해');
+  assert.equal(valid.status,'BOUND',JSON.stringify(valid.unresolved));
+  assert.equal(createComplexGameCandidate({plan:valid,sourceRoot:root,target}).edits.length,1);
+  const repeated=plan('함수 collect에서 grant 호출 뒤 grant를 호출해');
+  assert.equal(repeated.status,'BLOCKED');
+  assert.equal(repeated.unresolved[0].code,'CALL_OWNERSHIP_UNPROVEN');
+  const existing=target==='web'?source.replace('collect(){grant();}','collect(){grant();save();}'):
+    source.replace(' grant()\nend',' grant()\n save()\nend');
+  fs.writeFileSync(filename,existing);
+  const duplicate=plan('함수 collect에서 grant 호출 뒤 save를 호출해');
+  assert.equal(duplicate.status,'BLOCKED');
+  assert.equal(duplicate.unresolved[0].code,'CALL_PARAMETER_BINDING_UNPROVEN');
+  assert.equal(fs.readFileSync(filename,'utf8'),existing);
+ }
+});
