@@ -8804,8 +8804,8 @@ local function openTradeHall()
 		-- [중복 설명 제거] 조언은 저널에서, 거래 알림은 결과가 있을 때만 보여 준다.
 		local toastLbl = mkLabel(top, message, 15, INK_SOFT, true)
 		toastLbl.Visible = message ~= ""
-		toastLbl.Position = UDim2.fromOffset(12, 44)
-		toastLbl.Size = UDim2.new(1, if backToList then -108 else -24, 0, 44)
+		toastLbl.Position = UDim2.fromOffset(12, 48)
+		toastLbl.Size = UDim2.new(1, if backToList then -108 else -24, 0, 40)
 		toastLbl.AutomaticSize = Enum.AutomaticSize.None
 		toastLbl.TextWrapped = true
 		toastLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -8827,6 +8827,9 @@ local function openTradeHall()
 		-- 가운데: 물품 목록
 		local list = Instance.new("ScrollingFrame")
 		list.Name = "TradeIndex"
+		list.Active = true
+		list.ScrollingDirection = Enum.ScrollingDirection.Y
+		list.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 		list.Position = UDim2.fromOffset(inset, menuY + (if filtersInList then 0 else 100))
 		list.Size = UDim2.new(0, listWidth, 1, -menuY - (if filtersInList then 4 else 104))
 		list.Visible = not narrow or not detailOpen
@@ -9225,6 +9228,8 @@ local function openTradeHall()
 		-- 오른쪽: 선택한 물품의 거래 상자
 		local detail = Instance.new("ScrollingFrame")
 		detail.Name = "TradeSpecimen"
+		detail.Active = true
+		detail.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 		detail.Position = if narrow then UDim2.fromOffset(8, menuY) else UDim2.fromOffset(width - detailWidth - 8, menuY)
 		detail.Size = if sideDesk then UDim2.new(0, detailPaneW, 1, -menuY - 8) elseif narrow then UDim2.new(1, -16, 1, -menuY - 8) else UDim2.new(0, detailWidth, 1, -menuY - 8)
 		if sel and not compactTrade then detail.Size = detail.Size - UDim2.fromOffset(0, if shortScreen then 144 else 174) end
@@ -10912,6 +10917,9 @@ function openYardHall()
 	root.Parent = mainInner
 	H.layoutBook()
 	local scroll = Instance.new("ScrollingFrame")
+	scroll.Active = true
+	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	scroll.Position = UDim2.fromOffset(258, 62)
 	scroll.Size = UDim2.new(1, -266, 1, -70)
 	scroll.BackgroundTransparency = 1
@@ -11018,6 +11026,9 @@ function openYardHall()
 
 		local nav = Instance.new("ScrollingFrame")
 		nav.Name = "YardSectionNavigation"
+		nav.Active = true
+		nav.HorizontalScrollBarInset = Enum.ScrollBarInset.Always
+		nav.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 		nav.BackgroundColor3 = COLORS.leather
 		nav.BorderSizePixel = 0
 		nav.Position = if landscape then UDim2.fromOffset(inset, heroTop) else UDim2.fromOffset(inset, 60)
@@ -22320,6 +22331,7 @@ do
 		return false
 	end
 	function H.showFullText(anchor, text)
+		if not anchor.Parent or not main.Visible then return end
 		local old = gui:FindFirstChild("FullTextPopup")
 		if old then old:Destroy() end
 		local viewport = gui.AbsoluteSize
@@ -22327,9 +22339,10 @@ do
 		local raw = tostring(text)
 		local measured = game:GetService("TextService"):GetTextSize(raw, 18, Enum.Font.Gotham, Vector2.new(math.max(1, w - 28), 100000))
 		local h = math.min(math.max(112, measured.Y + 72), math.max(1, viewport.Y - 16))
-		local x = math.clamp(anchor.AbsolutePosition.X, 8, math.max(8, viewport.X - w - 8))
-		local below = anchor.AbsolutePosition.Y + anchor.AbsoluteSize.Y + 4
-		local y = if below + h <= viewport.Y - 8 then below else math.clamp(anchor.AbsolutePosition.Y - h - 4, 8, math.max(8, viewport.Y - h - 8))
+		local anchorPos = anchor.AbsolutePosition - gui.AbsolutePosition
+		local x = math.clamp(anchorPos.X, 8, math.max(8, viewport.X - w - 8))
+		local below = anchorPos.Y + anchor.AbsoluteSize.Y + 4
+		local y = if below + h <= viewport.Y - 8 then below else math.clamp(anchorPos.Y - h - 4, 8, math.max(8, viewport.Y - h - 8))
 		local pop = Instance.new("Frame")
 		pop.Name = "FullTextPopup"
 		pop.Active = true
@@ -22353,6 +22366,8 @@ do
 		close.ZIndex = 62
 		local scroll = Instance.new("ScrollingFrame")
 		scroll.Name = "FullTextScroll"
+		scroll.Active = true
+		scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 		scroll.Position = UDim2.fromOffset(10, 52)
 		scroll.Size = UDim2.new(1, -20, 1, -60)
 		scroll.BackgroundTransparency = 1
@@ -22367,6 +22382,17 @@ do
 		body.Size = UDim2.new(1, -8, 0, 0)
 		body.ZIndex = 62
 		pop.Parent = gui
+		-- 원래 화면을 닫거나 설명 대상이 제거되면 남은 터치 차단 창도 제거한다.
+		local anchorConnection = anchor.Destroying:Connect(function()
+			if pop.Parent then pop:Destroy() end
+		end)
+		local visibilityConnection = main:GetPropertyChangedSignal("Visible"):Connect(function()
+			if not main.Visible and pop.Parent then pop:Destroy() end
+		end)
+		pop.Destroying:Connect(function()
+			anchorConnection:Disconnect()
+			visibilityConnection:Disconnect()
+		end)
 	end
 	-- 짧은 줄 여러 개(시세표·목록)는 설명이 아니라 자료라서 그대로 둔다.
 	local function isList(text)
@@ -22456,6 +22482,10 @@ function render()
 		and H.contentRenderedTab == currentTab
 		and H.contentRenderedPortId == (view.player and view.player.portId)
 		and currentTab ~= "trade" and currentTab ~= "yard"
+	if not retainScroll then
+		local popup = gui:FindFirstChild("FullTextPopup")
+		if popup then popup:Destroy() end
+	end
 	local restore = H.menuRestoreScroll
 	H.menuRestoreScroll = nil
 	local resumeScroll = restore and view and not newGameMode and restore.tab == currentTab
