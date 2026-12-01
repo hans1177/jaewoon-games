@@ -1001,6 +1001,41 @@ local MOB_OUTFIT_PARTS = {
 
 -- [주민·동료 추가 실물 헤어 6종] 기등록 모델을 먼저 유지하고 등록된 원본 번호가 있을 때만 전환한다.
 -- 주민 역할/성별/머리색 결정은 기존 R15에서 가져오고 저장·전투·직업 수치는 변경하지 않는다.
+-- [주민 수염] 공용 원본을 문화권별 후보로 공유한다. 개인별 변형값과 기존 머리색 유지.
+-- 폭·높이·깊이 상한, 윗경계 Y, 전면 Z. 기존 공용 수염의 부착 방식은 보존한다.
+local NPC_BEARD_FIT = {
+	hair_beard = { 0.76, 0.58, 0.74, -0.29, -0.42 },
+	hair_mustache = { 0.64, 0.18, 0.19, -0.09, -0.49 },
+	hair_goatee = { 0.34, 0.42, 0.24, -0.35, -0.46 },
+	hair_beard_long = { 0.76, 0.94, 0.35, -0.17, -0.41 },
+	hair_beard_curly = { 0.86, 0.72, 0.55, -0.12, -0.36 },
+	hair_beard_split = { 0.50, 0.88, 0.22, -0.27, -0.46 },
+	hair_beard_coiled = { 0.82, 0.48, 0.36, -0.17, -0.43 },
+}
+local NPC_CULTURE_BEARD = {
+	desert = { "hair_beard_curly", "hair_beard_coiled", "hair_mustache" },
+	ottoman = { "hair_mustache", "hair_beard_curly", "hair_goatee" },
+	china = { "hair_beard_split", "hair_goatee", "hair_mustache" },
+	korea = { "hair_beard_long", "hair_beard_split", "hair_goatee" },
+	japan = { "hair_goatee", "hair_mustache" },
+	malabar = { "hair_mustache", "hair_beard_curly", "hair_goatee" },
+	seasia = { "hair_mustache", "hair_goatee" },
+	wafrica = { "hair_beard_coiled", "hair_beard_curly", "hair_goatee" },
+	swahili = { "hair_beard_coiled", "hair_beard_curly", "hair_mustache" },
+	creole = { "hair_beard_coiled", "hair_goatee", "hair_mustache" },
+	pacific = { "hair_goatee", "hair_beard_coiled" },
+	tropic = { "hair_mustache", "hair_goatee", "hair_beard_coiled" },
+	med = { "hair_beard_curly", "hair_goatee", "hair_mustache" },
+	iberia = { "hair_goatee", "hair_mustache", "hair_beard_long" },
+	italy = { "hair_goatee", "hair_mustache", "hair_beard_curly" },
+	france = { "hair_mustache", "hair_goatee" },
+	britain = { "hair_goatee", "hair_mustache", "hair_beard_long" },
+	hanse = { "hair_beard_long", "hair_mustache", "hair_goatee" },
+	nordic = { "hair_beard_long", "hair_beard_curly", "hair_mustache" },
+	stone = { "hair_beard_long", "hair_beard_curly", "hair_mustache" },
+	brick = { "hair_goatee", "hair_mustache", "hair_beard_long" },
+	colonial = { "hair_mustache", "hair_goatee", "hair_beard_coiled" },
+}
 local NPC_REGISTERED_HAIR = {
 	-- [개성별 실물 헤어] AssetIds에 있는 등록 모델만. R15의 직업·성별·연대 스타일로 구분한다.
 	-- 모든 후보가 실물 로드되지 않으면 기존 메시/두피를 보존한다. 허가되지 않은 번호를 만들지 않는다.
@@ -1320,7 +1355,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local loaded = peopleNow and peopleNow:FindFirstChild(variant)
 					if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end
 				end
-			elseif string.sub(name, 1, 5) == "hair_" and name ~= "hair_beard" and (gender == "male" or gender == "female") then
+			elseif string.sub(name, 1, 5) == "hair_" and name ~= "hair_beard" and not NPC_BEARD_FIT[name] and (gender == "male" or gender == "female") then
 				alt = "hair_" .. culture .. "_" .. gender
 				local age = model:GetAttribute("Age")
 				local suffix = if age == "elder" then "_old" elseif age == "child" then "_child" else nil
@@ -1436,13 +1471,30 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- [얼굴 다양화] 같은 남성 주민 얼굴 반복을 줄이려 성격 값 3인 남성(두건 없는 직업)에 등록 수염을 더한다.
 	-- 수염은 헤어 교체·높이 보정·헤어 슬롯 정리·예비 머리 숨김 대상이 아니다. 직업·저장·전투 불변.
 	local beardPersona = math.floor(math.clamp(tonumber(model:GetAttribute("MotionPersonality")) or 1, 1, 3))
-	if detailAllowed and beardPersona == 3 and string.sub(profile, -5) == "_male"
-		and string.find(profile, "clergy", 1, true) == nil and AssetIds["People/hair_beard"] then
-		if specs == MOB_OUTFIT_PARTS[profile] then specs = table.clone(specs) end
-		table.insert(specs, { "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 })
-	end
 	local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
 	local people = shelf and shelf:FindFirstChild("People")
+	if npcOutfit and type(year) == "number" and year >= 1500 and year < 1800
+		and beardPersona == 3 and string.sub(profile, -5) == "_male"
+		and model:GetAttribute("Age") ~= "child" and string.find(profile, "clergy", 1, true) == nil then
+		local options = NPC_CULTURE_BEARD[culture]
+		local variation = math.clamp(math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1), 1, 8)
+		local selected = nil
+		if options then
+			for offset = 0, #options - 1 do
+				local choice = options[((variation - 1 + offset) % #options) + 1]
+				local loaded = people and people:FindFirstChild(choice)
+				if AssetIds["People/" .. choice] and loaded and loaded:IsA("Model") then
+					selected = choice
+					break
+				end
+			end
+		end
+		if not selected and detailAllowed and AssetIds["People/hair_beard"] then selected = "hair_beard" end
+		if selected then
+			specs = table.clone(specs)
+			table.insert(specs, { selected, "Head", 1.14, 1.25, 1.15, 0.18 })
+		end
+	end
 
 	-- [주민 기본복 유지] 원본 peasant/ranger 몸체 GLB는 팔 소매와 등·옆면까지 포함한다.
 	-- 조끼/외투/경비복은 장식적 부분 외피라서 기본 몸체를 지우면 R15 기본 팔이 드러난다.
@@ -1505,6 +1557,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local missing = {}
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
+		local beardFit = NPC_BEARD_FIT[assetName]
 		local baseSlot = cultureSlots[assetName] or assetName
 		local propGroup, propName = string.match(assetName, "^(Relics)/(.+)$")
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
@@ -1546,7 +1599,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 		-- [신규 메시 자동 선택] 실제로 등록된 머리만 기존 스타일·성별·직업에 맞춰 교체한다.
 		-- 신규 등록이 없으면 기등록 긴머리/올림머리/짧은머리를 정확히 보존한다.
-		if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and assetName ~= cultureHair then
+		if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit and assetName ~= cultureHair then
 			local hairstyle = model:GetAttribute("NpcHairStyle")
 			local femaleLong = profile == "citizen_female" or profile == "citizen_official_female"
 				or profile == "citizen_sailor_female" or profile == "citizen_artisan_female"
@@ -1610,7 +1663,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			visibleCount += 1
 			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
 			if string.sub(assetName, 1, 7) == "outfit_" then garmentVisible += 1 end
-			if assetName == "hair_beard" or string.sub(assetName, 1, 4) == "acc_"
+			if beardFit or string.sub(assetName, 1, 4) == "acc_"
 				or string.sub(assetName, 1, 4) == "cc0_" then accessoryVisible += 1 end
 			continue
 		end
@@ -1662,18 +1715,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			local belt = npcOutfit and baseSlot == "outfit_belt"
 			local cuff = npcOutfit and baseSlot == "outfit_cuff"
 			local boot = npcOutfit and baseSlot == "outfit_boot"
-			local beard = npcOutfit and assetName == "hair_beard"
+			local beard = npcOutfit and beardFit ~= nil
 			-- [수염 전용 크기] 얼굴용 실물 수염을 머리카락 크기(가로 114%, 높이 125%)로 늘리지 않는다.
 			-- 다른 헤어·소매·장화·모자는 원래 비율을 유지한다.
 			local ratio = math.min(
-				target.Size.X * (if belt then 1.04 elseif cuff then 1.02 elseif boot then 1.05 elseif beard then 0.76 else spec[3]) / ext.X,
-				target.Size.Y * (if belt then 0.38 elseif cuff then 0.36 elseif boot then 0.94 elseif beard then 0.58 else spec[4]) / ext.Y,
-				target.Size.Z * (if belt then 1.04 elseif cuff then 1.08 elseif boot then 1.07 elseif beard then 0.74 else spec[5]) / ext.Z
+				target.Size.X * (if belt then 1.04 elseif cuff then 1.02 elseif boot then 1.05 elseif beard then beardFit[1] else spec[3]) / ext.X,
+				target.Size.Y * (if belt then 0.38 elseif cuff then 0.36 elseif boot then 0.94 elseif beard then beardFit[2] else spec[4]) / ext.Y,
+				target.Size.Z * (if belt then 1.04 elseif cuff then 1.08 elseif boot then 1.07 elseif beard then beardFit[3] else spec[5]) / ext.Z
 			)
 			-- [헤어 장착 비율] 긴 머리를 머리 높이 한 칸에 압축하면 숱과 폭이 사라진다.
 			-- 실물 헤어는 R15 두상 폭·깊이를 우선 맞추고 머리형에 필요한 아래쪽 길이를 허용한다.
 			-- 원본 메시·R15 관절·모자 부착점은 바꾸지 않고 과도한 머리 길이는 제한한다.
-			if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
+			if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
 				local hairStyle = model:GetAttribute("NpcHairStyle")
 				local hairHeightAllowance = if hairStyle == "long" then 2.20
 					elseif hairStyle == "bun" then 1.68 else 1.42
@@ -1696,10 +1749,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- 기존 헤어 크기·리그·장착 대상은 유지하고 뒤쪽 긴 머리의 공중부양만 방지한다.
 			local hairOffsetY = spec[6]
 			local hairOffsetZ = spec[8] or 0
-			if bossSpecs and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
+			if bossSpecs and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
 				-- 기존 원본 머리의 윗선을 두상에 맞춰 얼굴 가림을 줄인다.
 				hairOffsetY = 0.67 - ext.Y * 0.5 / target.Size.Y
-			elseif npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
+			elseif npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
 				local hairStyle = model:GetAttribute("NpcHairStyle")
 				local crownY = if hairStyle == "bun" then 0.79 elseif hairStyle == "long" then 0.67 else 0.65
 				hairOffsetY = crownY - ext.Y * 0.5 / target.Size.Y
@@ -1716,8 +1769,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- [수염·소매·장화 부착 위치] 수염은 얼굴 앞면(-Z)과 턱 아래(-Y)에 맞춘다.
 			-- 실제 R15 Head 관절을 따라가는 용접은 유지하고 피부/얼굴 데칼을 가리지 않게 크기를 제한한다.
 			skin:PivotTo((target.CFrame * CFrame.new(target.Size.X * (spec[7] or 0),
-				target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then -0.29 else hairOffsetY),
-				target.Size.Z * (if beard then -0.42 else hairOffsetZ))
+				target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
+				target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
 				* CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
 			for _, part in parts do
 				part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = false, false, false, false
@@ -2060,17 +2113,25 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				end
 			end
 			if string.sub(assetName, 1, 7) == "outfit_" then garmentVisible += 1 end
-			if assetName == "hair_beard" or string.sub(assetName, 1, 4) == "acc_"
+			if beardFit or string.sub(assetName, 1, 4) == "acc_"
 				or string.sub(assetName, 1, 4) == "cc0_" then accessoryVisible += 1 end
 			-- [실물 확인] 실제 장착된 메시 종류를 읽을 수 있게 남긴다. 저장·경제 데이터와 무관하다.
-			if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
+			if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
 				-- [교체 헤어 정리] 새 머리 장착을 확인한 뒤에만 기존 실물 헤어 슬롯을 제거한다.
 				-- 로드 실패 시 기존 머리를 보존한다.
 				for _, previous in model:GetChildren() do
 					if previous:IsA("Model") and string.sub(previous.Name, 1, 14) == "R15Asset_hair_"
-						and string.find(previous.Name, "hair_beard", 1, true) == nil and previous.Name ~= slotName then previous:Destroy() end
+						and string.find(previous.Name, "hair_beard", 1, true) == nil
+						and not NPC_BEARD_FIT[string.match(previous.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""] and previous.Name ~= slotName then previous:Destroy() end
 				end
 				model:SetAttribute("NpcVisibleHairMesh", assetName)
+			elseif npcOutfit and beardFit then
+				-- 새 수염의 실제 장착 성공 후에만 기존 수염 슬롯을 정리한다.
+				for _, previous in model:GetChildren() do
+					if previous:IsA("Model") and previous.Name ~= slotName
+						and NPC_BEARD_FIT[string.match(previous.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""] then previous:Destroy() end
+				end
+				model:SetAttribute("NpcVisibleBeardMesh", assetName)
 			elseif npcOutfit and (string.sub(assetName, 1, 4) == "acc_" or string.sub(assetName, 1, 4) == "cc0_") then
 				model:SetAttribute("NpcVisibleAccessoryMesh", assetName)
 			end
@@ -2093,7 +2154,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local wornHair = nil
 		for _, worn in model:GetChildren() do
 			if worn:IsA("Model") and string.sub(worn.Name, 1, 14) == "R15Asset_hair_"
-				and not string.find(worn.Name, "hair_beard", 1, true) then
+				and not string.find(worn.Name, "hair_beard", 1, true)
+				and not NPC_BEARD_FIT[string.match(worn.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""] then
 				for _, mesh in worn:GetDescendants() do
 					if mesh:IsA("BasePart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
 						wornHair = worn
