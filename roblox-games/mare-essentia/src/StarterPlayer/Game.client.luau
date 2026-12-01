@@ -2472,7 +2472,7 @@ function H.layoutBook()
   local rail = tabs and not ledger and (compactLandscape or (width >= 700 and width > height))
   local status = live and not facilityDetail
   local statusInline = status and width >= 660
-  local headerH = if status and not statusInline then 88 else 48
+  local headerH = if status and not statusInline then 96 else 48
   local nextChip = H.nextStepChip
   local nextH = if live and nextChip and nextChip.Parent == mainInner and nextChip.Visible then H.mobileUI.TouchMin + 4 else 0
   local tabsTop = headerH + nextH
@@ -2498,11 +2498,11 @@ function H.layoutBook()
   H.pageDetails.TextSize = 14
   H.menuStatusLabel.Visible = status
   H.menuStatusLabel.AnchorPoint = Vector2.zero
-  H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -308 - recentW, 0, 7) else UDim2.fromOffset(8, 40)
+  H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -308 - recentW, 0, 7) else UDim2.fromOffset(8, 48)
   H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 40)
   H.menuStatusLabel.TextSize = if statusW >= 244 then 14 else 13
   H.menuRecentButton.Visible = not not showRecent
-  H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 2) else UDim2.new(1, -8 - recentW, 0, 40)
+  H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 2) else UDim2.new(1, -8 - recentW, 0, 48)
   H.menuRecentButton.Size = UDim2.fromOffset(recentW, H.mobileUI.TouchMin)
   H.headerTabs = statusInline
   -- [기능 아이콘만] 시설 주인 초상은 실제 대화/상세에서 보이고 공통 머리줄에서는 사용하지 않는다.
@@ -3887,7 +3887,17 @@ do
 		layer.Destroying:Connect(function()
 			main.Visible, hudTopGui.Enabled = mainWasVisible, hudWasEnabled
 		end)
+		-- 축소된 창 바깥의 터치는 뒤쪽 메뉴로 전달하지 않는다.
+		local dim = Instance.new("Frame")
+		dim.Size = UDim2.fromScale(1, 1)
+		dim.BackgroundColor3 = Color3.new(0, 0, 0)
+		dim.BackgroundTransparency = 0.5
+		dim.BorderSizePixel = 0
+		dim.Active = true
+		dim.Parent = layer
 		local win = Instance.new("Frame")
+		win.Active = true
+		win.ZIndex = 2
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
 		win.Size = UDim2.fromScale(0.94, 0.92)
@@ -22722,7 +22732,18 @@ function H.openCabin()
 	local UIS = game:GetService("UserInputService")
 	local g = overlayGui("CabinGui", 40)
 	H.cabinGui = g
+	-- 선장실 바깥에서 뒤쪽 시설 메뉴나 이동 입력을 실행하지 않는다.
+	local dim = Instance.new("Frame")
+	dim.Size = UDim2.fromScale(1, 1)
+	dim.BackgroundColor3 = Color3.new(0, 0, 0)
+	dim.BackgroundTransparency = 0.5
+	dim.BorderSizePixel = 0
+	dim.Active = true
+	dim.Parent = g
 	local root = Instance.new("ScrollingFrame")
+	root.Active = true
+	root.ZIndex = 2
+	root.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	root.AnchorPoint = Vector2.new(0.5, 0.5)
 	root.Position = UDim2.fromScale(0.5, 0.5)
 	root.Size = UDim2.fromScale(0.90, 0.88)

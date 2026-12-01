@@ -1887,3 +1887,21 @@ test('지상·해전 다중 터치는 입력 소유권을 유지하고 중립·�
   assert.ok(naval.includes('stickBase.Active = true'));
   assert.ok(naval.includes('if stickTouch then return end'));
 });
+
+test('축소된 카드·선장실 모달과 좁은 메뉴 머리줄은 뒤쪽 터치와 겹치지 않는다',()=>{
+ const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal("AbsoluteSize")')[0];
+ const deck=game.split('function H.openDeck(onlyOpen: boolean?, initialTab: string?)')[1].split('local deck = view and view.deck')[0];
+ const cabin=game.split('function H.openCabin()')[1].split('local selected = H.cabinInitialMember')[0];
+ for(const token of ['local headerH = if status and not statusInline then 96 else 48','else UDim2.fromOffset(8, 48)','else UDim2.new(1, -8 - recentW, 0, 48)']) assert.ok(layout.includes(token),token);
+ assert.ok(game.includes('H.closeX.Position = UDim2.new(1, -8, 0, 2)'));
+ assert.ok(2+mobile.TouchMin<=48);
+ assert.ok(48+mobile.TouchMin<=96);
+ for(const section of [deck,cabin]){
+   assert.ok(section.includes('dim.Size = UDim2.fromScale(1, 1)'));
+   assert.ok(section.includes('dim.Active = true'));
+   assert.ok(section.indexOf('dim.Parent =') < section.indexOf('AnchorPoint = Vector2.new(0.5, 0.5)'));
+ }
+ assert.ok(deck.includes('win.Active = true')&&deck.includes('win.ZIndex = 2'));
+ assert.ok(cabin.includes('root.Active = true')&&cabin.includes('root.ZIndex = 2'));
+ assert.ok(cabin.includes('root.VerticalScrollBarInset = Enum.ScrollBarInset.Always'));
+});
