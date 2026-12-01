@@ -508,32 +508,41 @@ export function planComplexGameWork({order={},intent,sourceIndex,sourceRoot,resp
    }
   }
  }
+ // [작업 분해] 기존 원본 호출 관계와 명시된 작업 순서를 모두 연결한다.
+ // 승인된 변경 예산을 먼저 제한하고 알 수 없는 작업이나 모호한 의존성을 생략하지 않는다.
+ if(nodes.length>48)return blocked('ATOMIC_CHANGE_BUDGET');
+ if(new Set(nodes.map(node=>node.id)).size!==nodes.length)return blocked('DUPLICATE_DEPENDENCY_NODE');
  const explicit=order.selectedTask?.vibe59ComplexDependencies??order.vibe59ComplexDependencies??{};
+ if(!explicit||typeof explicit!=='object'||Array.isArray(explicit))return blocked('INVALID_DEPENDENCY');
+ const edgesByOwner=new Map();
+ for(const edge of index.edges){
+  if(!edgesByOwner.has(edge.from))edgesByOwner.set(edge.from,new Set());
+  edgesByOwner.get(edge.from).add(edge.to);
+ }
+ const resolveDependency=key=>nodes.filter(n=>n.id===key||
+  n.functionName+(n.callback?'::'+n.callback:'')===key||
+  (n.requirementIds||[]).includes(key));
  for(const node of nodes){
   for(const other of nodes){
    if(node===other)continue;
-   if(index.edges.some(e=>(e.from===node.owner.id||e.from===node.owner.parent)&&e.to===other.owner.id))node.dependsOn.push(other.id);
+   if(edgesByOwner.get(node.owner.id)?.has(other.owner.id)||
+      edgesByOwner.get(node.owner.parent)?.has(other.owner.id))node.dependsOn.push(other.id);
   }
-  const selector=node.functionName+(node.callback?'::'+node.callback:'');
-  if(explicit[selector]!==undefined){
-   if(!Array.isArray(explicit[selector]))return blocked('INVALID_DEPENDENCY');
-   for(const key of explicit[selector]){
-    const matches=nodes.filter(n=>n.id===key||n.functionName+(n.callback?'::'+n.callback:'')===key);
-    if(matches.length!==1)return blocked('MISSING_DEPENDENCY');
-    node.dependsOn.push(matches[0].id);
-   }
-  }
-  node.dependsOn=[...new Set(node.dependsOn)];
  }
- const sorted=[],active=new Set(),done=new Set();
- const visit=node=>{
-  if(active.has(node.id))throw Error('DEPENDENCY_CYCLE');if(done.has(node.id))return;
-  active.add(node.id);for(const id of node.dependsOn)visit(nodes.find(n=>n.id===id));
-  active.delete(node.id);done.add(node.id);sorted.push(node);
- };
- try{nodes.forEach(visit)}catch{return blocked('DEPENDENCY_CYCLE')}
- // [전체 인계] 승인된 문장 예산과 같은 48개 실제 변경을 상한으로 유지한다.
- if(sorted.length>48)return blocked('ATOMIC_CHANGE_BUDGET');
+ for(const [selector,dependencies] of Object.entries(explicit)){
+  const matches=resolveDependency(selector);
+  if(matches.length!==1)return blocked('MISSING_DEPENDENCY_SELECTOR');
+  if(!Array.isArray(dependencies)||dependencies.some(key=>typeof key!=='string'||!key.trim()||key!==key.trim()))
+   return blocked('INVALID_DEPENDENCY');
+  for(const key of dependencies){
+   const required=resolveDependency(key);
+   if(required.length!==1)return blocked('MISSING_DEPENDENCY');
+   matches[0].dependsOn.push(required[0].id);
+  }
+ }
+ for(const node of nodes)node.dependsOn=[...new Set(node.dependsOn)];
+ let sorted;
+ try{sorted=topo(nodes)}catch{return blocked('DEPENDENCY_CYCLE')}
  const waves=[];
  for(let i=0;i<sorted.length;i+=12)waves.push({index:waves.length,requirements:sorted.slice(i,i+12).map(n=>n.id),
   dependsOnPreviousWave:i>0,requiredPriorVerifiedRevision:i>0?'EXACT_NEXT_SOURCE_REVISION':null});
@@ -542,13 +551,18 @@ export function planComplexGameWork({order={},intent,sourceIndex,sourceRoot,resp
   unresolved:[],sourceWrite:false,modelUsed:false,runtimeVerified:false};
 }
 
-export function createComplexGameCandidate({plan,sourceRoot,target='web',splitGuardId=null}={}){
+export function createComplexGameCandidate({plan,sourceRoot,target='web',splitGuardId=null,splitGuardIds=[]}={}){
  if(plan?.status!=='BOUND')return null;
  // [원자 생성] 앞의 12개만 내보내 나머지 요구가 사라지는 부분 결과를 금지한다.
  if(plan.nodes.length>48)throw Error('VIBE2_COMPLEX_ATOMIC_CHANGE_BUDGET');
  const selected=plan.nodes,atoms=[],ranges=new Map(),originals=new Map(),byOwner=new Map();
- if(splitGuardId!==null&&(target!=='web'||selected.filter(node=>node.id===splitGuardId&&
-  node.operation==='guard-return'&&node.condition?.kind==='or').length!==1))
+ // [재계획] 여러 검증된 책임 함수의 대안도 하나의 기존 원자적 후보로 합성한다.
+ if(!Array.isArray(splitGuardIds))throw Error('VIBE2_COMPLEX_GUARD_ALTERNATIVE_SCOPE');
+ const alternatives=[...splitGuardIds,...(splitGuardId===null?[]:[splitGuardId])];
+ const splitIds=new Set(alternatives);
+ if(splitIds.size!==alternatives.length||(splitIds.size>0&&(target!=='web'||
+  alternatives.some(id=>selected.filter(node=>node.id===id&&node.operation==='guard-return'&&
+   node.condition?.kind==='or').length!==1))))
   throw Error('VIBE2_COMPLEX_GUARD_ALTERNATIVE_SCOPE');
  for(const file of plan.index.files){
   const actual=fs.readFileSync(safeSourceFile(sourceRoot,file.path),'utf8');
@@ -557,7 +571,7 @@ export function createComplexGameCandidate({plan,sourceRoot,target='web',splitGu
  }
  for(const node of selected){
   const atom=synthesizeGameChangeAtom({requirement:node,owner:node.owner,file:node.file,target,
-   guardStrategy:node.id===splitGuardId?'split-or':'combined'});
+   guardStrategy:splitIds.has(node.id)?'split-or':'combined'});
   atoms.push(atom);
   const group=byOwner.get(atom.ownerSymbol)||[];
   group.push(atom);byOwner.set(atom.ownerSymbol,group);
@@ -641,12 +655,18 @@ export function compileSourceBoundComplexRequest({order={},sourceRoot,responsibl
    failures:order.selectedTask?.vibe59ComplexCounterexamples??order.vibe59ComplexCounterexamples??[],
    generate:({attempt,counterexamples})=>{
     if(attempt===0)return synthesized??=createComplexGameCandidate({plan,sourceRoot,target});
-    const affected=new Set(counterexamples.flatMap(row=>row.responsibleSymbols||[]));
-    const alternative=target==='web'?plan.nodes.find(node=>node.operation==='guard-return'&&
-      node.condition?.kind==='or'&&affected.has(node.owner.id)&&!triedAlternatives.has(node.id)):null;
+    // 최근 재현 실패의 책임 함수부터 선택하고, 이미 시도한 대안은 유지한다.
+    // 두 번째 오류 때문에 첫 번째 수정안을 되돌리는 대신 같은 원본 계획의 누적 대안을 검증한다.
+    let alternative=null;
+    if(target==='web')for(const failure of [...counterexamples].reverse()){
+     const affected=new Set(failure.responsibleSymbols||[]);
+     alternative=plan.nodes.find(node=>node.operation==='guard-return'&&
+      node.condition?.kind==='or'&&affected.has(node.owner.id)&&!triedAlternatives.has(node.id));
+     if(alternative)break;
+    }
     if(!alternative)return synthesized;
     triedAlternatives.add(alternative.id);
-    return createComplexGameCandidate({plan,sourceRoot,target,splitGuardId:alternative.id});
+    return createComplexGameCandidate({plan,sourceRoot,target,splitGuardIds:[...triedAlternatives]});
    },
    evaluate:candidate=>({pass:candidate.vibe59TestPlan.pass,actualGamePlaytest:false}),
    // [후보 비교] 기존 원자적 검증을 모두 통과한 안들 중 수정 영향이 작은 결과를 선택한다.

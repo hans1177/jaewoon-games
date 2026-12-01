@@ -1341,8 +1341,31 @@ export function applyVibe59ApprovedGameSourceChange({order={},sourceRoot='',resp
 // [10능력 통합 증거] 새 실행기가 아닌 기존 Vibe5.9 후보의 함수·원인·성능·실패 증거.
 // 정적 분석은 실제 게임 QA와 무관하며 학습 승격 또는 원본 쓰기를 승인하지 않는다.
 export function evaluateVibe59OfflinePatchEvidence({candidate={},order={},sourceRoot='',responsibleFiles=[],target='',verifiedCodePatterns=[]}={}){
- if(!candidate||!Array.isArray(candidate.edits)||!candidate.edits.length||candidate.edits.length>24)
+ // [종합 검증] 기존 복합 계획의 48개 원자 변경 예산을 유지한다.
+ // 일반 후보의 24개 제한과 별도 시각 자산 경로는 변경하지 않는다.
+ const complexOwner=candidate?.vibe59CodeKind==='COMPLEX_OWNER_INTENT';
+ const complexLinked=['SOURCE_BOUND_MULTI_FILE_CHAIN','SOURCE_BOUND_COMPLEX_CHAIN'].includes(candidate?.vibe59CodeKind);
+ const complex=complexOwner||complexLinked;
+ if(!candidate||!Array.isArray(candidate.edits)||!candidate.edits.length||candidate.edits.length>(complex?48:24))
    throw Error('VIBE59_CANDIDATE_AUDIT_SCOPE');
+ const expectedHashes=new Map();
+ if(complexOwner){
+  const atoms=candidate.complexPlan?.atoms;
+  if(!Array.isArray(atoms)||!atoms.length||atoms.length>48)
+   throw Error('VIBE59_CANDIDATE_AUDIT_SCOPE');
+  for(const atom of atoms){
+   const previous=expectedHashes.get(atom.file);
+   if(typeof atom.file!=='string'||!/^[a-f0-9]{64}$/.test(atom.beforeSha256)||
+      (previous&&previous!==atom.beforeSha256))
+    throw Error('VIBE59_CANDIDATE_AUDIT_STALE_SOURCE');
+   expectedHashes.set(atom.file,atom.beforeSha256);
+  }
+ }else if(complexLinked){
+  for(const [file,digest] of Object.entries(candidate.sourceSha256ByPath||{})){
+   if(!/^[a-f0-9]{64}$/.test(digest))throw Error('VIBE59_CANDIDATE_AUDIT_STALE_SOURCE');
+   expectedHashes.set(file,digest);
+  }
+ }
  const root=fs.realpathSync(sourceRoot),allowed=new Set(responsibleFiles),files=new Map();
  const owners=new Set(),callEdges=new Set(),hotPaths=[],touches=[],originals=[];
  for(const edit of candidate.edits){
@@ -1356,9 +1379,13 @@ export function evaluateVibe59OfflinePatchEvidence({candidate={},order={},source
      throw Error('VIBE59_CANDIDATE_AUDIT_SOURCE_ESCAPE');
    const source=fs.readFileSync(full,'utf8');
    if(Buffer.byteLength(source)>2*1024*1024)throw Error('VIBE59_CANDIDATE_AUDIT_SOURCE_LIMIT');
+   const digest=sha(source);
+   // 생성/복구 단계에서 확인한 원본이 검증 직전에 변경됐으면 후보를 재사용하지 않는다.
+   if(complex&&expectedHashes.get(edit.path)!==digest)
+    throw Error('VIBE59_CANDIDATE_AUDIT_STALE_SOURCE');
    const functions=inspectSourceFunctions(source,{language:target==='roblox'?'luau':'javascript',maxFunctions:4096});
-   files.set(edit.path,{source,functions,hash:sha(source)});
-   originals.push({path:edit.path,sha256:sha(source)});
+   files.set(edit.path,{source,functions,hash:digest});
+   originals.push({path:edit.path,sha256:digest});
   }
   const file=files.get(edit.path),start=file.source.indexOf(edit.find);
   const unique=start>=0&&file.source.indexOf(edit.find,start+edit.find.length)<0;
@@ -1394,7 +1421,7 @@ export function evaluateVibe59OfflinePatchEvidence({candidate={},order={},source
  if(Array.isArray(rejects)&&rejects.length<=128
    &&(rejects.includes(digest)||rejects.includes(legacyDigest)))
    throw Error('VIBE59_REPEATED_FAILED_CANDIDATE');
- const revision=clean(order.baseCommit||order.sourceRevision);
+ const revision=clean(order.baseRevisionSha||order.baseCommit||order.sourceRevision);
  const gameId=clean(order.selectedTask?.gameId||order.gameId);
  const ids=(Array.isArray(verifiedCodePatterns)?verifiedCodePatterns:[])
   .filter(p=>p?.verified===true&&p?.retrievalEligible!==false&&!p?.quarantineReason
@@ -1431,9 +1458,9 @@ export function createVibe59CodeCandidates({order={},sourceRoot='',responsibleFi
     if(explicit==null){
       const linked=createVibe2ComplexCandidate({order,sourceRoot,responsibleFiles,target,
         baseCommit:order.baseCommit||order.sourceRevision||''});
-      if(linked)return linked;
+      if(linked)return audited(linked);
       const complex=compileSourceBoundComplexRequest({order,sourceRoot,responsibleFiles,target,repositoryRoot});
-      if(complex.status==='CANDIDATE')return complex.candidate;
+      if(complex.status==='CANDIDATE')return audited(complex.candidate);
       if(complex.status==='BLOCKED'){
         const error=new Error('VIBE2_COMPLEX_CAPABILITY_GAP:'+complex.unresolved.map(row=>row.code).join('|'));
         error.vibe2GenerationFailureClass='COMPLEX_CAPABILITY_GAP';error.vibe2GenerationAttempts=0;
