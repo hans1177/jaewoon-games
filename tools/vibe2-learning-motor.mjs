@@ -1997,7 +1997,8 @@ export function applyVerifiedAlgorithmEvolution(stateInput={},queueInput={}){
         playtestRunId:row.playtestRunId||null};
       memory.concepts=memory.concepts.filter(old=>old.id!==id&&!(old.gameId===concept.gameId
         &&old.platform===concept.platform&&old.domain===concept.domain
-        &&old.sourceRevision===concept.sourceRevision&&old.searchStrategy===concept.searchStrategy));
+        &&old.sourceRevision===concept.sourceRevision&&old.searchStrategy===concept.searchStrategy
+        &&clean(old.benchmarkKey)===concept.benchmarkKey));
       memory.concepts.push(concept);added++;
     }else if(upper(row.result)==='FAIL'&&row.reproduced===true
       &&row.infrastructureFailure!==true
@@ -2017,11 +2018,14 @@ export function applyVerifiedAlgorithmEvolution(stateInput={},queueInput={}){
   if(added||negative)state.updatedAt=new Date().toISOString();
   return {state,added,negative,rejected};
 }
-export function retrieveVerifiedAlgorithmConcepts({stateInput={},platform='',domain='',gameId='',max=8,includeEvidence=false}={}){
+export function retrieveVerifiedAlgorithmConcepts({stateInput={},platform='',domain='',gameId='',max=8,includeEvidence=false,parameterCount=null,benchmarkKey=''}={}){
   const memory=normalizeAlgorithmEvolutionMemory(stateInput?.algorithmEvolutionMemory);
   const platformKey=upper(platform),domainKey=upper(domain),gameKey=clean(gameId);
   const blocked=[];
-  if(!['WEB','ROBLOX'].includes(platformKey)||!domainKey)return includeEvidence?{concepts:[],blocked}:[];
+  const scoped=parameterCount!==null,benchmark=clean(benchmarkKey);
+  if(!['WEB','ROBLOX'].includes(platformKey)||!domainKey
+    ||(scoped&&(!Number.isInteger(parameterCount)||parameterCount<1||parameterCount>3)))
+    return includeEvidence?{concepts:[],blocked}:[];
   // [실패 예방] 검증된 반례와 성공 기록의 게임·플랫폼·도메인·리비전·전략·벤치마크가
   // 모두 일치할 때만 해당 개념의 재사용을 막는다. 새 후보 합성과 독립 QA는 계속한다.
   const valid=row=>row&&clean(row.id)&&clean(row.gameId)&&['WEB','ROBLOX'].includes(row.platform)
@@ -2043,18 +2047,31 @@ export function retrieveVerifiedAlgorithmConcepts({stateInput={},platform='',dom
   }
   const eligible=memory.concepts.filter(row=>{
     if(!valid(row)||row.verified!==true||row.regressionCount!==0||!permittedAlgorithmAST(row.ast))return false;
+    // [교차 응용] 현재 함수가 제공하지 않는 인자에 의존하는 식은 가져오지 않는다.
+    // 검증된 순수 수치식만 후보 씨앗으로 전달하며 새 게임의 예제/숨은 입력 검사는 필수다.
+    if(scoped){
+      const pending=[row.ast];
+      while(pending.length){
+        const node=pending.pop();
+        if(node[0]==='param'&&node[1]>=parameterCount)return false;
+        if(node[0]!=='param'&&node[0]!=='const')pending.push(...node.slice(1));
+      }
+    }
     const counterexamples=clean(row.benchmarkKey)?failures.get(key(row)):null;
     if(counterexamples?.size){
       blocked.push({knowledgeId:row.id,failureEvidenceIds:[...counterexamples].sort()});
       return false;
     }
     return true;
-  }).sort((a,b)=>Number(Boolean(gameKey)&&b.gameId===gameKey)-Number(Boolean(gameKey)&&a.gameId===gameKey)
+  }).sort((a,b)=>(scoped?Number(b.platform===platformKey)-Number(a.platform===platformKey):0)
+    ||Number(Boolean(benchmark)&&b.benchmarkKey===benchmark)-Number(Boolean(benchmark)&&a.benchmarkKey===benchmark)
+    ||Number(Boolean(gameKey)&&b.gameId===gameKey)-Number(Boolean(gameKey)&&a.gameId===gameKey)
     ||Number(b.platform===platformKey)-Number(a.platform===platformKey)||a.id.localeCompare(b.id));
-  const seen=new Set();
+  const seen=new Set(),seenAst=new Set();
   const concepts=eligible.filter(row=>{
-    if(seen.has(row.id))return false;
-    seen.add(row.id);return true;
+    const astKey=JSON.stringify(row.ast);
+    if(seen.has(row.id)||(scoped&&seenAst.has(astKey)))return false;
+    seen.add(row.id);seenAst.add(astKey);return true;
   }).slice(0,Math.max(0,Math.min(8,max))).map(row=>({
     verified:true,ast:row.ast,proof:row.proof,originPlatform:row.platform,
     evidenceId:row.id,sourceRevision:row.sourceRevision,
