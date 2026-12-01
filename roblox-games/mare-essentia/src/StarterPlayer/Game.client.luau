@@ -9374,7 +9374,7 @@ local function openTradeHall()
 		detail.ScrollBarThickness = 4
 		local specimenPx = if shortScreen then 56 else 96
 		local infoTop = specimenPx + 14
-		local detailHeight = infoTop + 536
+		local detailHeight = infoTop + 584
 		local deskH = if shortScreen then 132 else 158
 		local inlineInset = if sel and inlineDesk then deskH + 8 else 0
 		detail.CanvasSize = UDim2.fromOffset(0, detailHeight + inlineInset)
@@ -9619,20 +9619,22 @@ local function openTradeHall()
 				local lines = {}
 				if top then
 					for _, t in top do
-						table.insert(lines, if t.memory then string.format("%s  %d (%d일 전 거래 기억)", t.name, t.sell, t.ago) elseif t.sell then string.format("%s  %d", t.name, t.sell) else t.name)
+						-- 기존 정보 해금 범위 안에서만 현재 매입가와 세전 단가 차이를 표시한다.
+						table.insert(lines, if t.memory then string.format("%s %d · %d일 전 기록", t.name, t.sell, t.ago) elseif t.sell then string.format("%s %d · 매입가 대비 %+d", t.name, t.sell, t.sell - unitBuy) else t.name)
 					end
 				end
 				local cmpText = if (view.intel or 0) <= 0 and #lines == 0 then "다른 항구 시세: 장사 감각이 있는 동료를 태우거나, 이 물건을 다른 항구에서 직접 거래해 보세요 (거래한 값은 수첩에 적혀요)"
 					elseif (view.intel or 0) <= 0 then "내 시세 수첩 (직접 거래한 항구, 값은 그때 기준)\n" .. table.concat(lines, "\n")
 					elseif #lines == 0 then "다른 항구 시세 정보 없음"
-					else (if view.intel >= 2 then "비싸게 팔리는 항구 (팔기 시세)\n" else "비싸게 팔릴 듯한 항구\n") .. table.concat(lines, "\n")
+					else (if view.intel >= 2 then "다른 항구 세전 판매 단가 · 운송비 별도\n" else "비싸게 팔릴 듯한 항구\n") .. table.concat(lines, "\n")
 				local cl = mkLabel(right, cmpText, 15, INK, false)
 				cl.Position = UDim2.fromOffset(14, infoTop + 412)
-				cl.Size = UDim2.new(1, -28, 0, 90)
+				cl.Size = UDim2.new(1, -28, 0, 138)
+				cl.TextWrapped = true
 				cl.AutomaticSize = Enum.AutomaticSize.None
 			end
 			local hint = mkLabel(right, string.format("장사 정보 %s · 거래 도중 시세 변동 · 판매 때 관세 차감", intelName(view.intel or 0)), 13, INK_SOFT, false)
-			hint.Position = UDim2.fromOffset(14, infoTop + 508)
+			hint.Position = UDim2.fromOffset(14, infoTop + 556)
 			hint.Size = UDim2.new(1, -28, 0, 24)
 			hint.AutomaticSize = Enum.AutomaticSize.None
 		end
@@ -10108,8 +10110,7 @@ function RENDERERS.route()
 		return a.name < b.name
 	end)
 	for i, r in sorted do
-		local profit = if r.cargoProfit == nil then "" elseif r.cargoProfit > 0 then " · 이익 +" .. H.commas(r.cargoProfit)
-			elseif r.cargoProfit < 0 then " · 손해 -" .. H.commas(-r.cargoProfit) else " · 손익 0"
+		local profit = if r.cargoProfit == nil then "" else " · 세전 견적 " .. string.format("%+d", r.cargoProfit)
 		local short = ship.supplies < r.supplies or (ship.coal or 0) < (r.coal or 0)
 		local line = if r.locked then "잠김 · " .. r.locked else string.format("%d일 · %d km%s%s%s", r.days, r.distanceKm, profit,
 			if r.quest then " · 의뢰" elseif r.yard then " · 조선소" else "", if short then " · 보급 부족" else "")
@@ -10199,9 +10200,27 @@ function RENDERERS.route()
 				end
 			end
 			if r.cargoProfit ~= nil then
-				local profit = mkLabel(textBox or meters, "예상 화물 손익 " .. H.commas(r.cargoProfit), 15,
+				local profit = mkLabel(textBox or meters, "현재 시세 기준 세전 화물 손익 " .. string.format("%+d", r.cargoProfit) .. "코인", 15,
 					if r.cargoProfit < 0 then COLORS.red else Color3.fromRGB(47, 122, 58), true)
 				profit.Name = "RouteCargoProfit"
+				if r.upkeepCost ~= nil then
+					local after = r.cargoProfit - r.upkeepCost
+					mkLabel(textBox or meters, "항해 유지비 -" .. H.commas(r.upkeepCost) .. "코인", 15, INK, false)
+					local net = mkLabel(textBox or meters, string.format("유지비 차감 후 %+d코인", after), 16, if after < 0 then COLORS.red else Color3.fromRGB(47, 122, 58), true)
+					net.Name = "RouteProfitAfterUpkeep"
+					local scale = math.max(1, math.abs(r.cargoProfit), r.upkeepCost, math.abs(after))
+					for _, metric in { {"세전 손익", r.cargoProfit}, {"유지비", -r.upkeepCost}, {"차감 후", after} } do
+						mkLabel(textBox or meters, string.format("%s %+.0f", metric[1], metric[2]), 14, INK, false)
+						local track = mkBox(textBox or meters, UDim2.new(), UDim2.new(1, -8, 0, 8), Color3.fromRGB(199, 181, 151))
+						track.Name = "RouteTradeCostMeter"
+						corner(track, 3)
+						local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(math.abs(metric[2]) / scale, 0, 1), 1), if metric[2] < 0 then COLORS.red else Color3.fromRGB(47, 122, 58))
+						corner(fill, 3)
+					end
+				end
+				mkLabel(textBox or meters, "매입 기록 있는 화물만 · 항해용 석탄 제외 · 관세·보급비·판매한도·도착 시세 변동 별도", 13, INK_SOFT, false)
+			else
+				mkLabel(textBox or meters, "화물 손익 견적 없음 · 매입 기록 확인 필요", 14, INK_SOFT, false)
 			end
 			if PortData.Ports[view.player.portId] and PortData.Ports[r.id] then
 		local path = SeaRoutes.path(view.player.portId, selected.id, PortData.Ports)

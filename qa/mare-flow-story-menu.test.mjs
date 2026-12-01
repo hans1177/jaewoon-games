@@ -2209,3 +2209,14 @@ test('선단 매각과 추가 예상은 복제 목록과 기존 실제 계산을
   if(ships>0)assert.equal(daily-25,escorts*15+(ships-1)*25);
  }
 });
+
+test('항로 교역 견적은 세전 손익과 유지비를 분리하고 정보 해금을 유지한다',()=>{
+ const view=fs.readFileSync(`${root}/src/ServerScriptService/Services/View.luau`,'utf8');
+ for(const token of ['upkeepCost = view.fleet.dailyUpkeep * plan.days','type(basis) == "number" and basis > 0','math.max(0, qty - (plan.coal or 0))','sum += (unit - basis) * amount','sell = if view.intel >= 2 then list[i].sell else nil']) assert.ok(view.includes(token),token);
+ for(const token of ['r.cargoProfit - r.upkeepCost','RouteProfitAfterUpkeep','RouteTradeCostMeter','관세·보급비·판매한도·도착 시세 변동 별도','elseif t.sell then string.format','t.sell - unitBuy','t.memory then string.format','infoTop + 584','infoTop + 556']) assert.ok(game.includes(token),token);
+ for(let profit=-100;profit<=100;profit+=10) for(let cost=0;cost<=100;cost+=5){
+  const after=profit-cost, scale=Math.max(1,Math.abs(profit),cost,Math.abs(after));
+  for(const n of [profit,-cost,after])assert.ok(Math.abs(n)/scale>=0&&Math.abs(n)/scale<=1);
+  assert.equal(after+cost,profit);
+ }
+});

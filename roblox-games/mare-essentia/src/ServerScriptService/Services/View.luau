@@ -542,15 +542,20 @@ return function(D, S)
 					supplies = plan.supplies,
 					coal = plan.coal,
 					distanceKm = math.floor(plan.distanceKm),
-					-- [교역 쉽게 보기 · 2026-11-28] 지금 실은 화물을 그 항구에 팔면 예상 이익(산 값 대비). 판정·저장 무관 표시용.
+					-- [교역 항로 견적] 현재 시세 고정 가정의 예상 손익. 실제 판매·항해 판정과 저장은 변경하지 않는다.
+					upkeepCost = view.fleet.dailyUpkeep * plan.days,
 					cargoProfit = (function()
 						local sum, any = 0, false
 						for goodId, qty in state.cargo do
-							if type(qty) == "number" and qty > 0 and D.Ports.Goods[goodId] then
+							-- 매입 기록이 없는 화물과 항해에 쓸 석탄은 이익 견적에서 제외한다.
+							local basis = state.basis[goodId]
+							local amount = if goodId == "coal" then math.max(0, qty - (plan.coal or 0)) else qty
+							if type(amount) == "number" and amount > 0 and D.Ports.Goods[goodId] and type(basis) == "number" and basis > 0 then
 								any = true
 								local unit = D.TradeMath.sellPrice(portId, goodId, ctx.market:get(portId, goodId), rate * S.Knowledge.goodsMult(state, goodId),
-									ctx.market:eventMult(portId, goodId) * S.History.mult(state, portId, goodId))
-								sum += (unit - (state.basis[goodId] or unit)) * qty
+									ctx.market:eventMult(portId, goodId) * S.History.mult(state, portId, goodId)
+									* (if S.Econ and S.Econ.marketFactor then S.Econ.marketFactor(state, portId, goodId) else 1))
+								sum += (unit - basis) * amount
 							end
 						end
 						return if any then math.floor(sum) else nil
