@@ -7340,18 +7340,32 @@ function RENDERERS.harbor()
 	if view.exchange then
 		local ex = view.exchange
 		section(ex.name)
+		H.statStrip({
+			{ "거래 수수료", string.format("%.1f%%", ex.fee), tone = "key" },
+			{ "다음 배당", tostring(ex.nextDividend) .. "일", tone = "key" },
+			{ "누적 배당", H.commas(ex.divTotal) .. "코인", tone = "good" },
+		})
 		add(function()
-			return mkLabel(content, string.format("주식은 날짜에 따라 실제 역사처럼 오르내려요. 수수료 %.1f%% (상업·경제학 지식을 이해할수록 줄어요) · 다음 배당까지 %d일 · 지금까지 배당 %d코인", ex.fee, ex.nextDividend, ex.divTotal), 12, COLORS.muted, false)
+			return mkLabel(content, "시세는 날짜에 따라 변동하며 상업·경제학 지식으로 수수료를 줄일 수 있어요.", 15, INK_SOFT, false)
 		end)
 		for _, r in ex.rows do
 			if r.listed then
 				add(function()
 					local arrow = if r.change > 0 then "▲" elseif r.change < 0 then "▼" else "－"
-					local sub = string.format("%s %d%% (30일)  ·  배당 연 %d%%  ·  보유 %d주%s\n%s", arrow, math.abs(r.change), r.dividend, r.held, if r.held > 0 then string.format(" (평균 %d)", r.avg) else "", r.summary)
-					return mkRow(content, string.format("%s  %d코인", r.name, r.price), sub, {
+					local sub = string.format("%s %d%% (30일) · 배당 연 %d%%\n보유 %d주%s", arrow, math.abs(r.change), r.dividend, r.held, if r.held > 0 then string.format(" (평균 %d)", r.avg) else "")
+					if r.held > 0 then
+						sub ..= string.format("\n평가액 %s코인 · 평가손익 %+.0f코인 (수수료 전)", H.commas(r.price * r.held), (r.price - r.avg) * r.held)
+					end
+					sub ..= "\n10주 시가 " .. H.commas(r.price * 10) .. "코인 (수수료 전)"
+					local row
+					row = mkRow(content, string.format("%s  %d코인", r.name, r.price), sub, {
+						{ text = "상세", color = COLORS.leather, onClick = function()
+							if row then H.showFullText(row, r.name .. "\n\n" .. sub .. "\n\n" .. tostring(r.summary or "")) end
+						end },
 						{ text = "10주 사기", color = COLORS.green, onClick = function() call("StockBuy", { id = r.id, amount = 10 }) end },
 						{ text = "전부 팔기", color = COLORS.red, onClick = function() call("StockSell", { id = r.id, amount = 1000000 }) end, enabled = r.held > 0 },
-					}, 76)
+					}, 78)
+					return row
 				end)
 			end
 		end
@@ -7395,12 +7409,18 @@ function RENDERERS.harbor()
 		local hm = view.harbormaster
 		section("항만청")
 		add(function()
-			local lic = if hm.nextLicense then string.format("다음 면허 '%s': 명성 %d · 수수료 %d", hm.nextLicense.name, hm.nextLicense.fame, hm.nextLicense.fee) else "최고 면허를 받았어요"
-			return mkLabel(content, string.format("현재 면허: %s\n%s\n등급 N+1 배를 사려면 면허 N단계가 필요해요.", hm.license or "없음", lic), 13, COLORS.text, false)
+			return mkRow(content, "현재 면허 · " .. (hm.license or "없음"), (if hm.nextLicense then "" else "최고 면허를 받았어요.\n") .. "등급 N+1 배를 사려면 면허 N단계가 필요해요.", nil, 78)
 		end)
 		if hm.nextLicense then
 			add(function()
-				return mkRow(content, hm.nextLicense.name, string.format("명성 %d · 수수료 %d코인", hm.nextLicense.fame, hm.nextLicense.fee), {
+				local lic = hm.nextLicense
+				local fameGap = math.max(0, lic.fame - view.player.fame)
+				local coinGap = math.max(0, lic.fee - view.player.coins)
+				local sub = string.format("명성 %d/%d · 수수료 %s코인", view.player.fame, lic.fame, H.commas(lic.fee))
+				if fameGap > 0 then sub ..= "\n명성 " .. fameGap .. " 부족" end
+				if coinGap > 0 then sub ..= "\n자금 " .. H.commas(coinGap) .. "코인 부족" end
+				if fameGap == 0 and coinGap == 0 then sub ..= "\n발급 조건 충족" end
+				return mkRow(content, lic.name, sub, {
 					{ text = "발급", color = COLORS.gold, onClick = function() call("BuyLicense", {}) end },
 				}, 52)
 			end)
@@ -7490,9 +7510,24 @@ function RENDERERS.harbor()
 	end
 	if page == "build" then
 	add(function() return mkHeader(content, "교역소 투자") end)
+	H.statStrip({
+		{ "현재 발전", tostring(h.level) .. "단계", tone = "key" },
+		{ "누적 투자", H.commas(h.invested) .. "코인", tone = "key" },
+		{ "다음 단계", if h.nextAt then H.commas(math.max(0, h.nextAt - h.invested)) .. "코인 필요" else "최고 단계", tone = "good" },
+	})
 	for _, amt in h.options do
 		add(function()
-			return mkRow(content, string.format("%d 코인 투자", amt), string.format("명성 +%d", math.floor(amt / 100)), {
+			local sub = string.format("명성 +%d", math.floor(amt / 100))
+			if view.player.coins < amt then
+				sub ..= "\n자금 " .. H.commas(amt - view.player.coins) .. "코인 부족"
+			else
+				sub ..= "\n투자 후 보유 " .. H.commas(view.player.coins - amt) .. "코인"
+				if h.nextAt then
+					local remaining = math.max(0, h.nextAt - h.invested - amt)
+					sub ..= if remaining == 0 then " · 다음 단계 금액 충족" else "\n다음 단계까지 " .. H.commas(remaining) .. "코인"
+				end
+			end
+			return mkRow(content, string.format("%d 코인 투자", amt), sub, {
 				{ text = "투자", color = COLORS.gold, onClick = function() call("Invest", { amount = amt }) end },
 			}, 52)
 		end)
@@ -11720,11 +11755,13 @@ function RENDERERS.explore()
 	-- [보고 안내] 실제 보고 가능 카드와 선행 조건, 다른 항구의 담당 학자.
 	if guide then
 		add(function() return mkHeader(content, string.format("보고 가능 %d · 조건 미충족 %d", guide.readyCount, guide.blockedCount)) end)
+		if #guide.ready > 0 then add(function() return mkHeader(content, "보고 준비 완료") end) end
 		for _, item in guide.ready do
 			add(function() return mkRow(content, item.name, item.scholar .. (if item.effect then " · 효과: " .. item.effect else ""), {}, 76) end)
 		end
+		if #guide.blocked > 0 then add(function() return mkHeader(content, "선행 조건 확인") end) end
 		for _, item in guide.blocked do
-			add(function() return mkRow(content, item.name, item.reason, {}, 76) end)
+			add(function() return mkRow(content, item.name, item.reason, {}, 78) end)
 		end
 		if #guide.destinations > 0 then
 			add(function() return mkHeader(content, "보고 가능한 다른 항구") end)
@@ -11793,7 +11830,16 @@ function RENDERERS.explore()
 	if #view.scholars > 0 then
 		add(function()
 			local tiles = {}
-			for _, sc in view.scholars do
+			local orderedScholars = table.clone(view.scholars)
+			local scholarOrder = {}
+			for i, sc in orderedScholars do scholarOrder[sc] = i end
+			table.sort(orderedScholars, function(a, b)
+				local rankA = if (a.reportable or 0) > 0 then 1 elseif a.status == "ready" then 2 elseif a.status == "met" then 3 else 4
+				local rankB = if (b.reportable or 0) > 0 then 1 elseif b.status == "ready" then 2 elseif b.status == "met" then 3 else 4
+				if rankA ~= rankB then return rankA < rankB end
+				return scholarOrder[a] < scholarOrder[b]
+			end)
+			for _, sc in orderedScholars do
 				local sub = if sc.status == "ready" then "만날 수 있어요" elseif sc.status == "met" then "지식을 전수받았어요" else sc.status
 				local tile: any = { title = sc.name, sub = sub, icon = "codex" }
 				-- 실존 학자의 퍼블릭 도메인 초상(자동 수집·등록된 것만)
