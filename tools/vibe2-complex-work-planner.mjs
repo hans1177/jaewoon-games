@@ -624,6 +624,9 @@ export function compileSourceBoundComplexRequest({order={},sourceRoot,responsibl
   resolveGameSourceScope({repositoryRoot,sourceRoot,gameId,target,catalog});
   const plan=planComplexGameWork({order,sourceRoot,responsibleFiles,target,baseRevisionSha});
   if(plan.status!=='BOUND')return plan;
+  // [합성 최적화] 이 경로의 생성기는 동일 plan만 사용하므로 같은 코드를 반복 합성하지 않는다.
+  // 호출 내에서만 보존하며 반례 검증·중복 제거·승인 예산은 기존 복구기에 맡긴다.
+  let synthesized=null;
   const repair=runCodegenCounterexampleRepair({sourceDigest:plan.index.digest,
    // [책임 소스] 실제 인덱스에 바인딩된 파일 외에는 반례 수정이 확장될 수 없다.
    allowedPaths:plan.index.files.map(file=>file.path),
@@ -631,11 +634,16 @@ export function compileSourceBoundComplexRequest({order={},sourceRoot,responsibl
    sourceIndex:plan.index,allowedSymbolIds:[...new Set(plan.nodes.map(node=>node.owner.id))],
    semanticDiffBudget:Math.min(131072,Math.max(2048,plan.nodes.length*2048)),
    failures:order.selectedTask?.vibe59ComplexCounterexamples??order.vibe59ComplexCounterexamples??[],
-   generate:()=>createComplexGameCandidate({plan,sourceRoot,target}),
+   generate:()=>synthesized??=createComplexGameCandidate({plan,sourceRoot,target}),
    evaluate:candidate=>({pass:candidate.vibe59TestPlan.pass,actualGamePlaytest:false}),
    // [후보 비교] 기존 원자적 검증을 모두 통과한 안들 중 수정 영향이 작은 결과를 선택한다.
    compareValidated:true,maxAttempts:3,approvedBudget:3});
   if(repair.status!=='CANDIDATE_VALIDATED')return {status:'BLOCKED',unresolved:[{code:repair.reason}],repair};
+  // 후보 재사용 중 외부 수정이 발생했어도 이전 소스에 대한 결과를 반환하지 않는다.
+  for(const file of plan.index.files){
+   if(sourceDigest(fs.readFileSync(safeSourceFile(sourceRoot,file.path),'utf8'))!==file.sourceSha256)
+    throw Error('VIBE2_COMPLEX_STALE_SOURCE');
+  }
   const candidate={...repair.candidate,complexRepair:{attempts:repair.attempts,
    selection:repair.selection,causalReplayVerified:repair.causalReplayVerified===true,
    actualGamePlaytest:false}};
