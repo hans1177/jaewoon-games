@@ -963,7 +963,7 @@ function VoyageScene.play(info)
 		trimFill.BorderSizePixel = 0
 		trimFill.ZIndex = 9
 		trimFill.Parent = trimBack
-		local trimTag = mkLabel(UDim2.fromOffset(32, 16), UDim2.new(1, -6, 1, -108), "돛", Vector2.new(1, 0))
+		local trimTag = mkLabel(UDim2.fromOffset(32, 16), UDim2.new(1, -6, 1, -104), "돛", Vector2.new(1, 0))
 		trimTag.TextSize = 13
 		-- 자동 항해 전환 버튼
 		autoBtn = Instance.new("TextButton")
@@ -1382,7 +1382,7 @@ function VoyageScene.play(info)
 	}
 	local banner = title:Clone()
 	banner.Position = UDim2.new(0.5, 0, 0, 116)
-	banner.Size = UDim2.new(1, 0, 0, 44)
+	banner.Size = UDim2.new(0.8, 0, 0, 22)
 	banner.TextSize = 22
 	banner.TextColor3 = Color3.fromRGB(255, 220, 120)
 	banner.Text = eventBanner[ev.kind] or ""
@@ -1397,7 +1397,8 @@ function VoyageScene.play(info)
 		end
 	end
 	local banner2 = banner:Clone()
-	banner2.Position = UDim2.new(0.5, 0, 0, 142)
+	banner2.Position = UDim2.new(0.5, 0, 0, 140)
+	banner2.Size = UDim2.new(0.8, 0, 0, 18)
 	banner2.TextSize = 16
 	banner2.TextColor3 = Color3.fromRGB(190, 225, 255)
 	banner2.Text = ""
@@ -1407,11 +1408,11 @@ function VoyageScene.play(info)
 	if manual or helm then
 		banner.Position = UDim2.new(0.5, 0, 0, 116)
 		banner.AnchorPoint = Vector2.new(0.5, 0)
-		banner.Size = UDim2.new(0.45, 0, 0, 20)
+		banner.Size = if helm and camera.ViewportSize.X >= 520 then UDim2.new(1, -332, 0, 18) else UDim2.new(0.75, 0, 0, 18)
 		banner.TextSize = 15
-		banner2.Position = UDim2.new(0.5, 0, 0, 136)
+		banner2.Position = UDim2.new(0.5, 0, 0, 134)
 		banner2.AnchorPoint = Vector2.new(0.5, 0)
-		banner2.Size = UDim2.new(0.45, 0, 0, 18)
+		banner2.Size = if helm and camera.ViewportSize.X >= 520 then UDim2.new(1, -332, 0, 14) else UDim2.new(0.75, 0, 0, 14)
 		banner2.TextSize = 12
 	end
 	-- [자동 배치 · 해역 배경] 목적지(없으면 출발지) 해역의 Naval/voyage_<해역>_near|mid|far 모델을 양옆에 띄운다.
@@ -1717,7 +1718,7 @@ function VoyageScene.play(info)
 		ns.Name = "VoyageNextStep"
 		ns.AnchorPoint = Vector2.new(0.5, 0)
 		ns.Position = UDim2.new(0.5, 0, 0, 98)
-		ns.Size = UDim2.new(0.6, 0, 0, 18)
+		ns.Size = if helm and camera.ViewportSize.X >= 520 then UDim2.new(1, -332, 0, 18) else UDim2.new(0.75, 0, 0, 18)
 		ns.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
 		ns.BackgroundTransparency = 0.2
 		ns.Font = Enum.Font.GothamBold
@@ -1823,8 +1824,8 @@ function VoyageScene.play(info)
 			local mid = (pts[1] + helmDest) / 2
 			local half = math.max(helmStartDist * 0.75, 260)
 			local function toMap(w)
-				local mx = math.clamp(0.5 + (w.X - mid.X) / (2 * half), 0.04, 0.96)
-				local my = math.clamp(0.5 + (w.Z - mid.Z) / (2 * half), 0.04, 0.96)
+				local mx = math.clamp(0.5 + (w.X - mid.X) / (2 * half), 0.10, 0.90)
+				local my = math.clamp(0.5 + (w.Z - mid.Z) / (2 * half), 0.10, 0.90)
 				return UDim2.fromScale(mx, my)
 			end
 			mapFrame:FindFirstChild("Start").Position = toMap(pts[1])
