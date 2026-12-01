@@ -2274,7 +2274,7 @@ test('실물 재단복 9종은 실제 GLB 메시와 무료 원본·문화권 R15
     assert.ok(kinds.size>=4,'모바일 기본 상세 복식 4종 미만: '+profile);
   }
   assert.match(pose,/local detailLimit = 99/);
-  assert.match(pose,/mobileDetailFps >= 52 and distance <=/);
+  assert.match(pose,/mobileDetailFps >= \(if previous == 99 then 48 else 52\)\s+and distance <= \(if previous == 99 then 36 else 26\)/);
   assert.match(pose,/detailLimit = 4/);
   assert.match(pose,/detailLimit = 3/);
   assert.match(pose,/mobileEssentials = \{ outfit_vest = true, outfit_apron = true, outfit_cuff = true \}/);

@@ -46,3 +46,28 @@ test('기존 머리 장식과 배지의 경계 기반 장착 계산', () => {
     assert.ok(z * depth + thickness * 0.5 <= -depth * 0.5 - 0.02 + 1e-9);
   }
 });
+
+
+test('모바일 주민 실제 3/4/99 단계에 맞는 거리·프레임 전환 경계와 초상화 보호', () => {
+  assert.match(pose, /if model\.Parent:IsA\("WorldModel"\) then\s+detailLimit = 99/);
+  assert.ok(pose.includes('distance > (if previous == 3 then 70 else 85)'));
+  assert.ok(pose.includes('mobileDetailFps < 38 and distance > (if previous == 3 then 38 else 48)'));
+  assert.ok(pose.includes('mobileDetailFps >= (if previous == 99 then 48 else 52)'));
+  assert.ok(pose.includes('distance <= (if previous == 99 then 36 else 26)'));
+  assert.ok(!pose.includes('if previous > 2 then 85 else 70'));
+  assert.ok(!pose.includes('if previous == 2 then 26 else 36'));
+  // 소스 조건의 경계 사례: 실제 Luau 장착/프레임 측정과 별개인 정적 회귀.
+  const tier = (prev,d,f,portrait=false) => portrait ? 99 : d>(prev===3?70:85) || (f<38 && d>(prev===3?38:48)) ? 3 : f>=(prev===99?48:52) && d<=(prev===99?36:26) ? 99 : 4;
+  assert.equal(tier(4,80,60),4);
+  assert.equal(tier(4,86,60),3);
+  assert.equal(tier(3,80,60),3);
+  assert.equal(tier(3,69,60),4);
+  assert.equal(tier(4,45,35),4);
+  assert.equal(tier(3,45,35),3);
+  assert.equal(tier(4,30,60),4);
+  assert.equal(tier(4,25,52),99);
+  assert.equal(tier(99,35,49),99);
+  assert.equal(tier(99,37,60),4);
+  assert.equal(tier(99,25,47),4);
+  assert.equal(tier(3,100,20,true),99);
+});
