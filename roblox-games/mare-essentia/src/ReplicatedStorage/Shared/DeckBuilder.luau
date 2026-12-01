@@ -426,9 +426,13 @@ function DeckBuilder.build(parent, ctx)
 		modeCards[key] = { button = control, stroke = stroke, art = art, x = if index == 1 then 0.30 else 0.70 }
 	end
 
+	local vaultTabs = {}
 	local function layoutBody()
 		hub.Visible = selectedTab == "hub"
 		local vault = selectedTab == "collection" and not addingToFormation
+		provBack.Visible = not vault
+		countPill.Visible = not vault
+		for _, tab in vaultTabs do tab.Visible = vault end
 		local surface = if vault then albumId elseif selectedTab == "deck" or selectedTab == "battle" then tableId
 			elseif hub.Visible or addingToFormation then chartId else nil
 		chart.ScaleType = if vault then Enum.ScaleType.Stretch else Enum.ScaleType.Crop
@@ -441,12 +445,31 @@ function DeckBuilder.build(parent, ctx)
 		battle.Visible = selectedTab == "battle"
 		if battle.Visible then updateDeparture() end
 		bottom.Visible = selectedTab == "deck"
-		title.Text = if hub.Visible then "해상 작전실" elseif left.Visible then "카드 보관소"
+		title.Text = if hub.Visible then "해상 작전실" elseif left.Visible then "내 카드"
 			elseif right.Visible then "함대 편성" else "출항 준비"
 		if addingToFormation then title.Text = ({ melee = "전열", ranged = "후열", special = "전술" })[pickerLane] .. " 카드 추가" end
 		if layoutPicker then layoutPicker() end
 		closeBtn.Text = "←"
 		if recPop then recPop.Visible = false end
+	end
+	for index, spec in { { "보관함", "collection" }, { "내 덱", "deck" } } do
+		local tab = button(top, spec[1], if index == 1 then CardTheme.allied else CardTheme.panel, 13, function()
+			selectedTab = spec[2]
+			addingToFormation = false
+			layoutBody()
+		end)
+		tab.Position = UDim2.new((index - 1) * 0.19 + 0.43, -24, 0, 2)
+		tab.Size = UDim2.new(0.18, -3, 0, 44)
+		tab.TextColor3 = INK
+		tab.TextScaled = true
+		tab.ZIndex = 3
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.MinTextSize = 10
+		limit.MaxTextSize = 14
+		limit.Parent = tab
+		local art = buttonArt(tab, "ui_frame_collection_tab")
+		if art and index == 2 then art.ImageColor3 = Color3.fromRGB(156, 166, 168) end
+		vaultTabs[index] = tab
 	end
 	closeBtn.Activated:Connect(function()
 		if selectedTab == "hub" then
@@ -862,6 +885,8 @@ function DeckBuilder.build(parent, ctx)
 	search.ClearTextOnFocus = false
 	search.Parent = left
 	corner(search, 6)
+	search.ZIndex = 3
+	buttonArt(search, "ui_frame_collection_filter")
 	search:GetPropertyChangedSignal("Text"):Connect(function()
 		if selectedTab ~= "collection" or not rebuildGrid then return end
 		if addingToFormation then pickerQuery = search.Text else vaultQuery = search.Text end
@@ -1048,12 +1073,25 @@ function DeckBuilder.build(parent, ctx)
 			borderArt.ZIndex = 3
 			borderArt.Parent = tile
 		end
+		local tierKeys = { "ui_frame_tier_bronze", "ui_frame_tier_silver", "ui_frame_tier_gold" }
+		local tierFrame = owned > 0 and ctx.AssetIds["CardArt/" .. tierKeys[tier]]
+		if tierFrame then
+			local trim = Instance.new("ImageLabel")
+			trim.Name = "CardTierFrame"
+			trim.Size = UDim2.fromScale(1, 1)
+			trim.BackgroundTransparency = 1
+			trim.Image = "rbxassetid://" .. tostring(tierFrame)
+			trim.ScaleType = Enum.ScaleType.Stretch
+			trim.ZIndex = 2
+			trim.Parent = tile
+		end
 		local nm = text(tile, if owned > 0 then d.name else "???", 14, Color3.fromRGB(255, 237, 188), true)
 		nm.Position = UDim2.new(0, 7, 0.72, 0)
 		nm.Size = UDim2.new(1, -14, 0.15, 0)
 		nm.BackgroundColor3 = CardTheme.inset
 		nm.BackgroundTransparency = 0.12
-		nm.ZIndex = 4
+		nm.ZIndex = 5
+		buttonArt(nm, "ui_frame_card_name")
 		nm.TextScaled = true
 		local lim = Instance.new("UITextSizeConstraint")
 		lim.MaxTextSize = 15
@@ -1069,6 +1107,7 @@ function DeckBuilder.build(parent, ctx)
 			abilityMark.BackgroundTransparency = 0.15
 			abilityMark.ZIndex = 5
 			corner(abilityMark, 5)
+			buttonArt(abilityMark, "ui_frame_ability")
 			CardSymbols.apply(abilityMark, ability)
 		end
 		if owned > 0 then
@@ -1202,7 +1241,9 @@ function DeckBuilder.build(parent, ctx)
 	local function paintChips()
 		for fid, b in chipBtns do
 			b.BackgroundColor3 = if fid == state.filter then PAPER else PANEL2
-			b.TextColor3 = if fid == state.filter then Color3.fromRGB(40, 28, 18) else INK
+			local art = b:FindFirstChild("ButtonArtwork")
+			b.TextColor3 = if not art and fid == state.filter then Color3.fromRGB(40, 28, 18) else INK
+			if art then art.ImageColor3 = if fid == state.filter then Color3.new(1, 1, 1) else Color3.fromRGB(160, 166, 169) end
 		end
 	end
 	for i, f in FILTERS do
@@ -1216,6 +1257,8 @@ function DeckBuilder.build(parent, ctx)
 		end)
 		b.Size = UDim2.new(0, 16 * utf8.len(f.text) + 28, 1, -4)
 		b.LayoutOrder = i
+		b.ZIndex = 3
+		buttonArt(b, "ui_frame_collection_filter")
 		chipBtns[f.id] = b
 	end
 
