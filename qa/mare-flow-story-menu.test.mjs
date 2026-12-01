@@ -997,12 +997,13 @@ test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승
  assert.match(producer,/if cannon=='basic':\s*self\.beam\(\[x,y,z\+side\*\.015\*self\.B\],\[x,y,z\+side\*\.067\*self\.B\],self\.B\*\.014,'iron',8\)/);
  assert.ok(producer.includes("self.role='armor'"));
  assert.ok(producer.includes("self.form in ('reed','outrigger','low')"));
- assert.ok(producer.includes("steps=12 if self.mobile else 18"));
+ assert.ok(producer.includes('steps=18'));
+ assert.doesNotMatch(producer,/self\.mobile|models_mobile|mobileModelPath/);
  assert.ok(producer.includes("self.id+'-refit-'+self.refit[0]+'-p'+str(self.refit[1])"));
  const candidate=producer.split("if len(sys.argv)>1 and sys.argv[1]=='--refit-preview':")[1].split('  sys.exit(0)')[0];
- assert.ok(candidate.includes('for light in (False,True)'));
- assert.ok(candidate.includes('REFIT_MOBILE_NOT_LIGHTER'));
- assert.ok(candidate.includes('REFIT_MOBILE_ROLE_DRIFT'));
+ assert.ok(candidate.includes("variant='full'"));
+ assert.equal((candidate.match(/b=Builder\(e,refit,/g)||[]).length,1);
+ assert.doesNotMatch(candidate,/for light in|REFIT_MOBILE_NOT_LIGHTER|models_mobile/);
  assert.ok(candidate.includes("'visualQualityApproved':False"));
  assert.ok(candidate.includes("'robloxPublishedVerified':False"));
  // 승인 원본은 읽어서 해시를 대조할 수 있지만 등록 경로에 쓰지 못한다.
@@ -1011,9 +1012,9 @@ test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승
  assert.ok(candidate.includes("hashlib.sha256(parent.read_bytes()).hexdigest()!=expected"));
  assert.ok(candidate.includes("parent_meta.get('sourceSha256')!=expected"));
  assert.ok(candidate.includes("hashlib.sha256(original_path.read_bytes()).hexdigest()!=expected"));
- for(const guard of ['REFIT_PARENT_SOURCE_DRIFT','REFIT_PARENT_REPRODUCTION_DRIFT','REFIT_PARENT_ROLE_DRIFT','REFIT_MOBILE_SILHOUETTE_DRIFT']) assert.ok(candidate.includes(guard),guard);
- assert.ok(candidate.includes("*.83:"));
- assert.ok(candidate.includes(">.025:"));
+ for(const guard of ['REFIT_PARENT_SOURCE_DRIFT','REFIT_PARENT_REPRODUCTION_DRIFT','REFIT_PARENT_ROLE_DRIFT']) assert.ok(candidate.includes(guard),guard);
+ assert.ok(producer.includes('MARE_V5_LEGACY_SOURCE_DRIFT'));
+ assert.ok(candidate.includes("g.is_winding_consistent"));
  assert.ok(candidate.includes("'parentSha256':expected"));
  assert.ok(candidate.includes("'referenceComparisonVerified':True"));
  assert.ok(candidate.includes("'derived':True"));

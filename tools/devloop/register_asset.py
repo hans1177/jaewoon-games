@@ -122,8 +122,8 @@ def check_refined_private(game, candidate, target=None, resume=False):
     if not isinstance(originals, list) or len(originals) != 1:
         raise ValueError("REFINED_PRIVATE_EXACT_PARENT_REQUIRED")
     original = originals[0]
-    # [선박 통합형] 본편 강화 등록은 모바일 최적화 실물 하나만 허용한다.
-    # 기존 일반형과 모바일 원본, 비교용 일반형 후보는 그대로 보존한다.
+    # [선박 공용형] 본편 강화 등록은 검수된 고품질 공용 실물 하나만 허용한다.
+    # 기존 일반형과 모바일 원본 및 등록 번호는 보존한다.
     unified_key = None
     pending_resume = None
     if target is not None and canonical_target and (
@@ -131,10 +131,10 @@ def check_refined_private(game, candidate, target=None, resume=False):
         ship, cannon, plating = proof.get("shipBlueprintId"), proof.get("cannon"), proof.get("plating")
         if (not isinstance(ship, str) or not re.fullmatch(r"[a-z0-9_]+", ship)
                 or type(plating) is not int or (cannon, plating) not in (("basic", 0), ("culverin", 3))
-                or proof.get("variant") != "mobile"
-                or p.stem != f"{ship}-refit-{cannon}-p{plating}-mobile"
-                or original["assetKey"] != f"Naval/{ship}-v5-mobile"):
-            raise ValueError("REFINED_UNIFIED_MOBILE_CANDIDATE_REQUIRED")
+                or proof.get("variant") != "full"
+                or p.stem != f"{ship}-refit-{cannon}-p{plating}-full"
+                or original["assetKey"] != f"Naval/{ship}-v5"):
+            raise ValueError("REFINED_UNIFIED_COMMON_CANDIDATE_REQUIRED")
         unified_key = f"Naval/{ship}-refit-{cannon}-p{plating}"
         if unified_key in registry:
             raise ValueError("REFINED_UNIFIED_ACTIVE_KEY_ALREADY_EXISTS")

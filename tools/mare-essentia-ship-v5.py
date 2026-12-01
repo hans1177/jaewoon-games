@@ -57,7 +57,7 @@ class Builder:
   self.repair_round=repair_round
   self.shape_strength=1.-.16*repair_round if 'SILHOUETTE_CHANGED' in self.repair_causes else 1.
   self.relief_strength=1.-.16*repair_round if {'HARSH_EDGE_INCREASED','VIEW_QUALITY_LOSS'} & self.repair_causes else 1.
-  self.e=entry;self.id=entry['id'];t=entry['targetStuds']; self.L=float(t['length']);self.B=float(t['beam']);self.H=float(t['height']);self.deck_y=self.B*.11;self.parts={};self.role='hull';self.mobile=False;self.rng=random.Random(self.id)
+  self.e=entry;self.id=entry['id'];t=entry['targetStuds']; self.L=float(t['length']);self.B=float(t['beam']);self.H=float(t['height']);self.deck_y=self.B*.11;self.parts={};self.role='hull';self.rng=random.Random(self.id)
   self.form,self.rigtype,self.mast_count=STYLES[self.id]
   self.faction=entry['faction']; self.special=self.id in ('astheria_flagship','atlantis_carrier','mu_voyager','mist_seeker','lemuria_scout','flying_dutchman')
   self.mat_override={}
@@ -83,7 +83,6 @@ class Builder:
  def beam(self,a,b,r,mat,sections=8,r2=None):
   aa=np.asarray(a,dtype=float);bb=np.asarray(b,dtype=float);d=bb-aa;length=np.linalg.norm(d)
   if length<1e-5:return
-  sections=min(sections,5) if self.mobile else sections
   w=d/length;u=np.cross(w,[0,0,1] if abs(w[2])<0.9 else [0,1,0]);u/=np.linalg.norm(u);v=np.cross(w,u);
   verts=[];rr=(r if r2 is None else r2)
   for pos,radius in ((aa,r),(bb,rr)):
@@ -98,7 +97,7 @@ class Builder:
  def path(self,pts,r,mat,sections=6):
   for a,b in zip(pts[:-1],pts[1:]):self.beam(a,b,r,mat,sections)
  def sphere(self,p,scale,mat,subdiv=1):
-  m=trimesh.creation.icosphere(subdivisions=0 if self.mobile else subdiv,radius=1);m.apply_scale(scale);m.apply_translation(p);self.shape(m,mat)
+  m=trimesh.creation.icosphere(subdivisions=subdiv,radius=1);m.apply_scale(scale);m.apply_translation(p);self.shape(m,mat)
  def panel(self,corners,mat):
   a,b,c,d=corners
   if self.refit:
@@ -159,13 +158,13 @@ class Builder:
    return (q*self.L*.48,ys[i]*(1-t)+ys[i+1]*t+stem_up,self.B*.5*self.width(q)*w)
   return (q*self.L*.48,ys[int(level)]+stem_up,self.B*.5*self.width(q)*widths[int(level)])
  def hull(self):
-  N=36 if self.mobile else 56;Q=np.linspace(-1,1,N+1)
+  N=56;Q=np.linspace(-1,1,N+1)
   refined=bool(self.refit and self.id in ('galleon','geobukseon','nile_papyrus'))
   for row in range(5):
    v=[];f=[]
    if refined:
-    # 원래 판재 경계를 보존하고 횡단면만 세분. 모바일은 낮은 세분 밀도.
-    slices=2 if self.mobile else 4
+    # 원래 판재 경계를 보존하고 공용 횡단면을 세분한다.
+    slices=4
     stride=2*(slices+1)
     for q in Q:
      for side in (-1,1):
@@ -204,7 +203,7 @@ class Builder:
    for lev in seam_levels:
     for alpha in seam_offsets:
      line=[]
-     for q in np.linspace(-.89,.90,22 if self.refit and self.mobile else 36):
+     for q in np.linspace(-.89,.90,36):
       a=np.array(self.hull_cross(float(q),lev));b=np.array(self.hull_cross(float(q),lev+1))
       c=np.array(self.hull_cross(float(q),lev+alpha)) if refined else a*(1-alpha)+b*alpha
       # 선체 곡률을 따른 가는 압착 판재 이음선. 물체 밖으로 살짝 밀어 낸다.
@@ -267,7 +266,7 @@ class Builder:
    else:
     # 곡면 외판: 구리색 선저와 철판 중단부를 구분. 포문은 덮지 않는다.
     self.role='armor'
-    steps=12 if self.mobile else 18
+    steps=18
     for side in (-1,1):
      for lev in range(0 if stage==2 else 1,3):
       for k in range(steps):
@@ -288,7 +287,7 @@ class Builder:
        if refined:
         # 얇은 장갑판이 선체의 실제 곡률을 따라가도록 외판 내부를 세분한다.
         # 좁은 이음 간격과 닫힌 두께를 유지하며 포문 위치는 변경하지 않는다.
-        nu,nv=(2,2) if self.mobile else (4,3)
+        nu,nv=4,3
         gap=(qb-qa)*.012
         grid=[]
         for u in np.linspace(qa+gap,qb-gap,nu+1):
@@ -307,7 +306,7 @@ class Builder:
          faces.extend(((a,b,b+m),(a,b+m,a+m)))
         if side<0:faces=[(a,c,b) for a,b,c in faces]
        self.add(inner+outer,faces,mat)
-       if stage==3 and (not self.mobile or k%2==0):
+       if stage==3:
         # 고정못은 장갑판 외측 중앙에 배치해 판 내부로 묻히지 않게 한다.
         if refined:
          x,y,z=self.hull_cross((qa+qb)/2,lev+.5);z=side*(z+B*.027*self.shape_strength)
@@ -435,7 +434,7 @@ class Builder:
    if self.refit:
     # 용두의 승인 목·뿔 외곽은 그대로 두고 머리 내부 곡면만 조각한다.
     self.beam([L*.39,dy+B*.24,0],[L*.52,dy+B*.29,0],B*.095,'red',12)
-    head=trimesh.creation.icosphere(subdivisions=1 if self.mobile else 2,radius=1.)
+    head=trimesh.creation.icosphere(subdivisions=2,radius=1.)
     v=head.vertices.copy();x=v[:,0].copy();h=v[:,1].copy()
     s=self.shape_strength
     v[:,0]=L*.52+B*.11*x
@@ -445,7 +444,7 @@ class Builder:
     # 기존 용두 표면에 밀착한 얕은 입선 및 눈. 추가 주둥이 덩어리로 외곽을 늘리지 않는다.
     for side in (-1,1):
      mouth=[]
-     for u in np.linspace(.12,.78,4 if self.mobile else 7):
+     for u in np.linspace(.12,.78,7):
       h=-.26+.06*u
       z=math.sqrt(max(0.,1.-u*u-h*h))*.10*(1.-.12*s*u)
       mouth.append([L*.52+B*.11*u,dy+B*(.31+.075*h*(1.-.08*s*u)),side*B*z])
@@ -531,9 +530,9 @@ class Builder:
     for side in (-1,1):
      zz=side*B*.22
      for rr in (B*.12,B*.10,B*.075):
-      # 촐라의 기존 갑판 밧줄 위치·반경은 유지하고 돌출과 모바일 세그먼트를 줄인다.
+      # 촐라의 기존 갑판 밧줄 위치·반경을 유지하고 돌출을 낮춘다.
       chola=bool(self.refit and self.id=='chola_warship')
-      pts=[[xx+rr*math.cos(t),d+B*(.058 if chola else .063)+B*.005*math.sin(t*3),zz+rr*math.sin(t)] for t in np.linspace(0,math.tau,13 if chola and self.mobile else 25)]
+      pts=[[xx+rr*math.cos(t),d+B*(.058 if chola else .063)+B*.005*math.sin(t*3),zz+rr*math.sin(t)] for t in np.linspace(0,math.tau,25)]
       self.path(pts,B*(.008 if chola else .010),'rope',6)
   # 도르래식 닻 권양기 캡스턴
   # 기존 권양기는 원양선과 연안선의 작업 공간에 맞춰 비율만 변경.
@@ -571,7 +570,7 @@ class Builder:
     for a in range(4):
      th=a*math.tau/4;xx=x+B*.11*math.cos(th);zz=z+B*.11*math.sin(th)
      self.path([[xx,d+B*.36,zz],[xx,d+B*.50,zz],[x,d+B*.64,z]],B*.017,'gold',7)
-    self.sphere([x,d+B*.49,z],[B*.078,B*.105,B*.078],'turquoise',1 if self.mobile else 2)
+    self.sphere([x,d+B*.49,z],[B*.078,B*.105,B*.078],'turquoise',2)
   # 선수상: 끝에 오목 곡선 + 머리 장식
   if self.form not in ('reed','low','turtle','outrigger'):
    if self.refit:
@@ -592,8 +591,8 @@ class Builder:
     if self.id=='mist_seeker':
      # 둥근 탐사 렌즈와 청동 보호테: 판정이나 광원 추가 없이 외형만.
      xx=L*.50;yy=d+B*.24
-     self.path([[xx,yy+B*.10*math.sin(t),B*.10*math.cos(t)] for t in np.linspace(0,math.tau,13 if self.mobile else 21)],B*.014,'bronze',7)
-     self.sphere([xx,yy,0],[B*.034,B*.075,B*.075],'ghost',1 if self.mobile else 2)
+     self.path([[xx,yy+B*.10*math.sin(t),B*.10*math.cos(t)] for t in np.linspace(0,math.tau,21)],B*.014,'bronze',7)
+     self.sphere([xx,yy,0],[B*.034,B*.075,B*.075],'ghost',2)
     elif self.id=='lemuria_scout':
      # 바람을 읽는 쌍날개형 선수 장식. 방향타/돛 판정에는 영향 없음.
      for side in (-1,1):
@@ -639,8 +638,8 @@ class Builder:
      profile=((-1.,.60,.70),(-.32,1.,1.),(.48,.91,.80),(1.,.55,.40)) if self.id=='geobukseon' else ((-1.,.72,.76),(-.40,1.,1.),(.48,.96,.83),(1.,.73,.60))
      if self.id=='sekibune':profile=((-1.,.68,.76),(-.40,1.,1.),(.48,.90,.80),(1.,.62,.58))
      if self.id=='kobaya':profile=((-1.,.74,.72),(-.40,1.,1.),(.48,.92,.84),(1.,.65,.54))
-     if self.id=='coracora':profile=((-1.,.72,.82),(-.30,1.,1.),(1.,.68,.58)) if self.mobile else ((-1.,.72,.82),(-.30,1.,1.),(.48,.92,.85),(1.,.68,.58))
-     if self.id=='chola_warship':profile=((-1.,.76,.80),(-.35,1.,1.),(1.,.74,.62)) if self.mobile else ((-1.,.76,.80),(-.35,1.,1.),(.45,.94,.83),(1.,.74,.62))
+     if self.id=='coracora':profile=((-1.,.72,.82),(-.30,1.,1.),(.48,.92,.85),(1.,.68,.58))
+     if self.id=='chola_warship':profile=((-1.,.76,.80),(-.35,1.,1.),(.45,.94,.83),(1.,.74,.62))
      for z0,w0,h0 in profile:
       for u,h in ((-1,-1),(1,-1),(1,1),(-1,1)):
        v.append(center+half*np.array([u*w0,h*h0,s*z0]))
@@ -657,9 +656,9 @@ class Builder:
    for s in (-1,1):
     z=s*self.B*.92
     if self.refit and self.id=='coracora':
-     # 부력체의 기존 길이·최대 반경을 보존하는 닫힌 유선형 목재 메시. 모바일은 단면을 줄인다.
-     sections=5 if self.mobile else 12
-     profile=((- .42,.68),(-.02,1.),(.38,.68)) if self.mobile else ((-.42,.68),(-.32,1.),(.28,1.),(.38,.68))
+     # 부력체의 기존 길이·최대 반경을 보존하는 공용 유선형 목재 메시.
+     sections=12
+     profile=((-.42,.68),(-.32,1.),(.28,1.),(.38,.68))
      v=[[q*self.L,-self.B*.18+self.B*.078*r*math.cos(2*math.pi*k/sections),z+self.B*.078*r*math.sin(2*math.pi*k/sections)] for q,r in profile for k in range(sections)]
      f=[];last=(len(profile)-1)*sections
      for k in range(1,sections-1):f.extend(((0,k+1,k),(last,last+k,last+k+1)))
@@ -673,8 +672,8 @@ class Builder:
      a=np.array([q*self.L,self.deck_y-.02*self.B,s*self.B*.37]);b=np.array([q*self.L,-self.B*.18,z])
      if self.refit and self.id=='coracora':
       self.beam(a,b,self.B*.04,'pale',8,r2=self.B*.034)
-      # 실제 연결목의 축을 따라 감은 결속띠. 모바일은 바깥쪽 한 곳만 표현.
-      for t in ((.91,) if self.mobile else (.11,.91)):
+      # 실제 연결목의 축을 따라 감은 두 곳의 공용 결속띠.
+      for t in (.11,.91):
        self.beam(a+(b-a)*(t-.022),a+(b-a)*(t+.022),self.B*.043,'rope',6)
      else:self.beam(a,b,self.B*.04,'pale')
  def flags(self):
@@ -721,8 +720,8 @@ class Builder:
      anchors.append(anchor)
      self.beam([x-B*.017,D+top*.72,0],anchor,B*.007,'rope',6)
     crown=np.array([x-B*.017,D+top*.72,0.]);left,right=anchors
-    # 모바일은 기존 줄사다리의 가로삭만 간격을 넓힌다. 양쪽 지지삭과 높이는 유지.
-    for step in (range(2,11,2) if self.refit and self.mobile else range(2,11)):
+    # 공용 줄사다리의 가로삭과 양쪽 지지삭을 유지한다.
+    for step in range(2,11):
      t=step/12
      a=left*(1-t)+crown*t;b=right*(1-t)+crown*t
      self.beam(a,b,B*.0048,'rig',5)
@@ -740,7 +739,7 @@ class Builder:
     self.sphere([px,yy,side*B*.070],[B*v for v in pulley],'darkwood',1)
  def square_sail(self,x,y_top,y_bottom,span,sailmat='sail',torn=False,accent=False):
   # 3D 볼록한 천: 격자 생성 대신 세로 패널과 자연스런 곡면 봉합
-  NX,NY=(14,8) if self.mobile else (22,12);v=[];f=[]; L,B=self.L,self.B
+  NX,NY=22,12;v=[];f=[]; L,B=self.L,self.B
   shrink=.18
   refined=bool(self.refit and self.id=='galleon')
   soft_seams=bool(self.refit and self.id in ('panokseon','sekibune','kobaya','chola_warship'))
@@ -772,12 +771,12 @@ class Builder:
   self.beam([x,y_top,-span*.54],[x,y_top,span*.54],B*.026,'wood',10)
   self.beam([x,y_bottom,-span*.38],[x,y_bottom,span*.38],B*.012,'rope',6)
   # 실측 천 표면의 격자 정점에 봉합선을 직접 부착. 공중에 뜨던 직선 줄 제거.
-  for i in ([3,6,9,12] if self.mobile else [3,6,9,12,15,18]):
+  for i in [3,6,9,12,15,18]:
    self.path([np.array(v[j*(NX+1)+i])+[B*(.0015 if soft_seams else .004),0,0] for j in range(1,NY)],B*(.0025 if soft_seams else .004),'sail2' if soft_seams else 'sailshade',4)
   # 폭풍 대비 리프 밧줄: 불필요한 원형 장식 대신 천의 곡면을 따라서 매듭 배치.
-  for j in ((3,6) if self.mobile else (4,7)):
+  for j in (4,7):
    self.path([np.array(v[j*(NX+1)+i])+[B*(.0025 if soft_seams else .007),0,0] for i in range(1,NX)],B*(.0035 if soft_seams else .006),'sail2' if soft_seams else 'sailshade',4)
-   for i in ((3,6,9,12) if self.mobile else (4,8,12,16,20)):
+   for i in (4,8,12,16,20):
     p=np.array(v[j*(NX+1)+i]);p[0]+=B*(.004 if soft_seams else .009)
     self.beam(p,p+[B*(.008 if soft_seams else .02),-B*(.044 if soft_seams else .07),0],B*(.003 if soft_seams else .0045),'rope',5)
   for s in (-1,1):
@@ -793,7 +792,7 @@ class Builder:
   else:
    points=[[x-L*.22*flip,D+mheight*.70,0],[x+L*.14*flip,D+mheight*.97,0],[x+L*.17*flip,D+mheight*.20,0]]
   # barycentric finer triangular curved fabric
-  N=12 if self.mobile else 19;v=[];idx={};f=[]
+  N=19;v=[];idx={};f=[]
   for i in range(N+1):
    for j in range(N+1-i):
     a=i/N;b=j/N;c=1-a-b
@@ -818,7 +817,7 @@ class Builder:
   for pt in points:
    self.beam([x,D+B*.05,0],pt,B*.006,'rope',5)
   chola=bool(self.refit and self.id=='chola_warship')
-  for k in ((2,4,6) if chola and self.mobile else range(1,7)):
+  for k in range(1,7):
    if self.refit:
     # 삼각돛 봉합선은 천을 가로지르는 공중 직선이 아니라 실제 곡면 격자를 따른다.
     row=round(N*k/8);j=N-row
@@ -828,7 +827,7 @@ class Builder:
     self.beam(a,b,B*.005,'sailshade',4)
  def gaff_sail(self,x,ht,span,mat='sail'):
   B,D=self.B,self.deck_y;P=[[x-span*.48,D+ht*.22,0],[x-span*.38,D+ht*.82,0],[x+span*.42,D+ht*.72,0],[x+span*.50,D+ht*.2,0]]
-  NX,NY=(10,8) if self.mobile else (14,12);v=[];f=[]
+  NX,NY=14,12;v=[];f=[]
   for j in range(NY+1):
    t=j/NY; a=np.array(P[0])*(1-t)+np.array(P[1])*t;b=np.array(P[3])*(1-t)+np.array(P[2])*t
    for i in range(NX+1):
@@ -841,17 +840,17 @@ class Builder:
   self.beam(P[0],P[3],B*.024,'wood',9)
   for p in (P[2],P[3]):self.beam([x,self.deck_y,0],p,B*.009,'rope',6)
   # 개프 종범은 실제 휘어진 천을 따라 세로 재봉선과 하단 결속을 표시.
-  for i in ((2,5,8) if self.mobile else (3,6,9,12)):
+  for i in (3,6,9,12):
    self.path([np.array(v[j*(NX+1)+i])+[0,0,B*.004] for j in range(1,NY)],B*.004,'sailshade',4)
-  for j in ((2,4,6) if self.mobile else (3,6,9)):
+  for j in (3,6,9):
    self.path([np.array(v[j*(NX+1)+i])+[0,0,B*.006] for i in range(1,NX)],B*.003,'sailshade',4)
-  for i in ((2,5,8) if self.mobile else (2,5,8,11)):
+  for i in (2,5,8,11):
    p=np.array(v[i]);self.beam(p,p+[0,-B*.065,0],B*.005,'rope',5)
  def junk_sail(self,x,top,bottom,width,mat='sail'):
   # 세장형 곡면 누적 돛살이 있는 정크선·동남아 전용 범장
   B=self.B;refined=bool(self.refit and self.id in ('treasure_ship','javanese_jong'))
-  # 하나의 곡면 원본을 일반/모바일 격자로 표본화한다. 원본의 최대 팽창 .22B는 유지한다.
-  NX,NY=((12,10) if self.mobile else (24,20)) if refined else (18,10)
+  # 하나의 공용 곡면 원본을 표본화한다. 원본의 최대 팽창 .22B는 유지한다.
+  NX,NY=(24,20) if refined else (18,10)
   v=[];f=[]
   for iy in range(NY+1):
    t=iy/NY
@@ -936,11 +935,11 @@ class Builder:
       # 기존 선미 기둥 사이의 아치형 테두리. 외형 크기와 층수 유지.
       for i in range(6):
        xc=-L*.46+(i+.5)*L*.042
-       self.arch(xc,yy+B*.095,side*B*.41,L*.017,B*.077,0,'bronze',6 if self.mobile else 12)
+       self.arch(xc,yy+B*.095,side*B*.41,L*.017,B*.077,0,'bronze',12)
    self.beam([L*.47,D+B*.27,0],[L*.54,D+B*.43,0],B*.042,'gold',11)
    if self.refit:
     # 기존 금장 선수상 머리를 타원형 조각으로 가공하고 장식 받침을 분명하게 한다.
-    carving=trimesh.creation.icosphere(subdivisions=2 if self.mobile else 3,radius=1.)
+    carving=trimesh.creation.icosphere(subdivisions=3,radius=1.)
     v=carving.vertices.copy();height=v[:,1].copy();depth=v[:,0].copy()
     v[:,0]=L*.55+B*(.063*depth+.010*height)
     v[:,1]=D+B*(.45+.10*height)
@@ -1167,7 +1166,7 @@ class Builder:
     if digest!=row['sourceSha256'] or digest!=license_data['sourceSha256'] or row['license']!='CC0-1.0' or license_data['license']!='CC0-1.0' or row.get('usePermissionGranted') is not True:
      raise RuntimeError('REFIT_WOOD_TEXTURE_SOURCE_DRIFT:'+stem)
     with Image.open(path) as source_image:
-     wood_maps[suffix]=source_image.convert('RGB').resize((256,256) if self.mobile else (512,512),Image.Resampling.LANCZOS)
+     wood_maps[suffix]=source_image.convert('RGB').resize((512,512),Image.Resampling.LANCZOS)
     wood_sources[stem]={'sha256':digest,'license':'CC0-1.0','author':license_data['author'],'source':license_data['sourcePage']}
    rough=wood_maps['r'].convert('L')
    wood_maps['mr']=Image.merge('RGB',(Image.new('L',rough.size,255),rough,Image.new('L',rough.size,0)))
@@ -1192,7 +1191,7 @@ class Builder:
        raise RuntimeError('REFIT_EXTERNAL_MATERIAL_MAP_DRIFT:'+name+':'+kind)
       with Image.open(path) as im:
        if list(im.size)!=proof['maps'][kind]['resolution']:raise RuntimeError('REFIT_EXTERNAL_MATERIAL_DIMENSION:'+name)
-       image=im.convert('RGB');image.thumbnail((256,256) if self.mobile else (512,512),Image.Resampling.LANCZOS);maps[kind]=image
+       image=im.convert('RGB');image.thumbnail((512,512),Image.Resampling.LANCZOS);maps[kind]=image
      rough=maps['Roughness'].convert('L')
      metal=maps['Metalness'].convert('L') if 'Metalness' in maps else Image.new('L',rough.size,0)
      external_maps[name]={'bc':maps['Color'],'n':maps['NormalGL'],'mr':Image.merge('RGB',(Image.new('L',rough.size,255),rough,metal))}
@@ -1301,7 +1300,7 @@ class Builder:
    info.append(entry)
   # 후보는 기존 임시 출력에만 둔다. 승인 V5 파일과 등록 폴더를 덮지 않는다.
   stem=self.id if not self.refit else self.id+'-refit-'+self.refit[0]+'-p'+str(self.refit[1])
-  p=ROOT/('models_mobile' if self.mobile else 'models')/(stem+'.glb');p.parent.mkdir(parents=True,exist_ok=True)
+  p=ROOT/'models'/(stem+'.glb');p.parent.mkdir(parents=True,exist_ok=True)
   # 승인 원본의 바이트 출력은 그대로. 검수 후보에만 실제 정점 법선을 내장한다.
   blob=scene.export(file_type='glb',include_normals=True) if self.refit else scene.export(file_type='glb')
   if self.refit:
@@ -1349,40 +1348,29 @@ if __name__=='__main__':
   approved=Path(__file__).resolve().parents[1]/'roblox-games/mare-essentia/assets/naval'
   for e in OLD:
    if args.ships!=['all'] and e['id'] not in args.ships:continue
-   results=[]
-   for light in (False,True):
-    variant='mobile' if light else 'full'
-    parent=approved/(e['id']+('-v5-mobile.glb' if light else '-v5.glb'))
-    expected=EXPECTED_SHIP_HASHES[e['id']][variant]
-    parent_meta=json.loads(parent.with_suffix('.glb.license.json').read_text(encoding='utf-8'))
-    if (hashlib.sha256(parent.read_bytes()).hexdigest()!=expected or parent_meta.get('sourceSha256')!=expected
-        or parent_meta.get('license')!='PROJECT_ORIGINAL_ART' or parent_meta.get('shipBlueprintId')!=e['id']
-        or parent_meta.get('variant')!=variant):
-     raise RuntimeError('REFIT_PARENT_SOURCE_DRIFT:'+e['id']+':'+variant)
-    # 후보 가공 전 기존 제작기가 승인 원본을 실제로 재현하는지도 검증.
-    original=Builder(e);original.mobile=light;original_path,original_info=original.build()
-    if hashlib.sha256(original_path.read_bytes()).hexdigest()!=expected:
-     raise RuntimeError('REFIT_PARENT_REPRODUCTION_DRIFT:'+e['id']+':'+variant)
-    b=Builder(e,refit,args.surface_strength,args.repair_round,args.repair_cause);b.mobile=light;p,info=b.build()
-    s=trimesh.load(p,force='scene')
-    if not len(s.geometry) or not np.isfinite(s.bounds).all() or not all(g.is_winding_consistent for g in s.geometry.values()):
-     raise RuntimeError('BAD_REFIT_CANDIDATE:'+str(p))
-    parent_roles={r['role'] for r in original_info}
-    if parent_roles!=set(parent_meta['meshRoles']) or {r['role'] for r in info}-{'armor'}!=parent_roles:
-     raise RuntimeError('REFIT_PARENT_ROLE_DRIFT:'+e['id']+':'+variant)
-    results.append((p,s,info,parent,expected,variant))
-   full,light=results
-   if sum(len(g.faces) for g in light[1].geometry.values())>=sum(len(g.faces) for g in full[1].geometry.values())*.83:
-    raise RuntimeError('REFIT_MOBILE_NOT_LIGHTER:'+e['id'])
-   if np.max(np.abs(light[1].extents-full[1].extents)/np.maximum(1,full[1].extents))>.025:
-    raise RuntimeError('REFIT_MOBILE_SILHOUETTE_DRIFT:'+e['id'])
-   if {r['role'] for r in full[2]}!={r['role'] for r in light[2]}:
-    raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
-   for p,s,info,parent,expected,variant in results:
-    roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
-    p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
+   # 기기별 제작 없이 공용 고품질 후보 하나만 만든다. 승인 원본은 읽기 전용이다.
+   variant='full'
+   parent=approved/(e['id']+'-v5.glb')
+   expected=EXPECTED_SHIP_HASHES[e['id']][variant]
+   parent_meta=json.loads(parent.with_suffix('.glb.license.json').read_text(encoding='utf-8'))
+   if (hashlib.sha256(parent.read_bytes()).hexdigest()!=expected or parent_meta.get('sourceSha256')!=expected
+       or parent_meta.get('license')!='PROJECT_ORIGINAL_ART' or parent_meta.get('shipBlueprintId')!=e['id']
+       or parent_meta.get('variant')!=variant):
+    raise RuntimeError('REFIT_PARENT_SOURCE_DRIFT:'+e['id']+':'+variant)
+   original=Builder(e);original_path,original_info=original.build()
+   if hashlib.sha256(original_path.read_bytes()).hexdigest()!=expected:
+    raise RuntimeError('REFIT_PARENT_REPRODUCTION_DRIFT:'+e['id']+':'+variant)
+   b=Builder(e,refit,args.surface_strength,args.repair_round,args.repair_cause);p,info=b.build()
+   s=trimesh.load(p,force='scene')
+   if not len(s.geometry) or not np.isfinite(s.bounds).all() or not all(g.is_winding_consistent for g in s.geometry.values()):
+    raise RuntimeError('BAD_REFIT_CANDIDATE:'+str(p))
+   parent_roles={r['role'] for r in original_info}
+   if parent_roles!=set(parent_meta['meshRoles']) or {r['role'] for r in info}-{'armor'}!=parent_roles:
+    raise RuntimeError('REFIT_PARENT_ROLE_DRIFT:'+e['id']+':'+variant)
+   roles=sorted({r['role'] for r in info})
+   proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+   p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+   print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
  if len(sys.argv)>1 and sys.argv[1]!='all':entries=[e for e in OLD if e['id'] in sys.argv[1:]]
  catalog=[]
@@ -1393,18 +1381,20 @@ if __name__=='__main__':
    raise RuntimeError('BAD_MODEL:'+str(p))
   roles=sorted({r['role'] for r in info})
   if ('sails' not in roles) != (e['id'] in ('geobukseon','nile_papyrus')): raise RuntimeError('SHIP_SAIL_ROLE_MISMATCH:'+e['id'])
-  mobile=Builder(e);mobile.mobile=True;mobilepath,mobileinfo=mobile.build()
-  mobile_scene=trimesh.load(mobilepath,force='scene')
-  mobiletriangles=sum(len(g.faces) for g in mobile_scene.geometry.values())
-  if mobiletriangles>=sum(len(g.faces) for g in s.geometry.values())*.83: raise RuntimeError('SHIP_MOBILE_NOT_LIGHTER:'+e['id'])
-  if np.max(np.abs(mobile_scene.extents-dims)/np.maximum(1,dims))>.025: raise RuntimeError('SHIP_MOBILE_SILHOUETTE_DRIFT:'+e['id'])
-  if sorted({g['role'] for g in mobileinfo})!=roles: raise RuntimeError('SHIP_MOBILE_ROLE_DRIFT:'+e['id'])
-  entry={'mobileModelPath':'models_mobile/'+e['id']+'.glb','mobileSha256':hashlib.sha256(mobilepath.read_bytes()).hexdigest(),'mobileTriangles':mobiletriangles,'meshRoles':roles,'id':e['id'],'name':e['name'],'faction':e['faction'],'stage':e['stage'],'targetStuds':e['targetStuds'],'modelPath':'models/'+e['id']+'.glb','sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'bytes':p.stat().st_size,'meshCount':len(s.geometry),'triangles':sum(len(g.faces) for g in s.geometry.values()),'extents':dims.round(3).tolist(),'origin':'PROJECT_ORIGINAL_ART','author':'Original parametric model created for user; no external meshes used','source':'Generated geometry from original code','RobloxUploaded':False,'StudioRuntimeVerified':False,'meshes':info}
+  # 기존 등록 모바일 원본은 재제작하지 않고 승인 파일·해시·권리 증빙만 검증한다.
+  legacy=Path(__file__).resolve().parents[1]/'roblox-games/mare-essentia/assets/naval'/(e['id']+'-v5-mobile.glb')
+  legacy_meta=json.loads(legacy.with_suffix('.glb.license.json').read_text(encoding='utf-8'))
+  legacy_expected=EXPECTED_SHIP_HASHES[e['id']]['mobile']
+  if (hashlib.sha256(legacy.read_bytes()).hexdigest()!=legacy_expected or legacy_meta.get('sourceSha256')!=legacy_expected
+      or legacy_meta.get('shipBlueprintId')!=e['id'] or legacy_meta.get('variant')!='mobile'
+      or legacy_meta.get('license')!='PROJECT_ORIGINAL_ART'):
+   raise RuntimeError('MARE_V5_LEGACY_SOURCE_DRIFT:'+e['id'])
+  entry={'meshRoles':roles,'id':e['id'],'name':e['name'],'faction':e['faction'],'stage':e['stage'],'targetStuds':e['targetStuds'],'modelPath':'models/'+e['id']+'.glb','sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'bytes':p.stat().st_size,'meshCount':len(s.geometry),'triangles':sum(len(g.faces) for g in s.geometry.values()),'extents':dims.round(3).tolist(),'origin':'PROJECT_ORIGINAL_ART','author':'Original parametric model created for user; no external meshes used','source':'Generated geometry from original code','RobloxUploaded':False,'StudioRuntimeVerified':False,'meshes':info}
   catalog.append(entry);print(e['id'],p.stat().st_size,entry['triangles'],len(s.geometry),'elapsed',round(time.time()-tick,1),flush=True)
  (ROOT/'catalog.json').write_text(json.dumps({'modelCount':len(catalog),'entries':catalog},ensure_ascii=False,indent=2))
 
  # [자산 등록] 기존 업로더가 읽는 naval 원본 폴더에만 설치한다.
- # 원본 5차 제작본과 비트 단위로 다른 메시/모바일 경량 모델은 업로드하지 않는다.
+ # 승인된 일반 원본만 재현하며 기존 모바일 원본은 삭제하거나 덮어쓰지 않는다.
  output = Path('roblox-games/mare-essentia/assets/naval')
  output.mkdir(parents=True,exist_ok=True)
  if len(entries) == len(OLD) and len(catalog) != 36:
@@ -1412,10 +1402,9 @@ if __name__=='__main__':
  published = 0
  for entry in catalog:
   ship_id=entry['id']
-  full=ROOT/entry['modelPath'];mobile=ROOT/entry['mobileModelPath']
+  full=ROOT/entry['modelPath']
   for variant, file_path, target_name, info, tris in (
    ('full',full,ship_id+'-v5.glb',entry['sha256'],entry['triangles']),
-   ('mobile',mobile,ship_id+'-v5-mobile.glb',entry['mobileSha256'],entry['mobileTriangles'])
   ):
    blob=file_path.read_bytes()
    sha=hashlib.sha256(blob).hexdigest()

@@ -431,7 +431,7 @@ if (refinedRegisterArg) {
   if (target.gameId!=='mare-essentia' || String(target.universeId)!==UNIVERSE_ID ||
       !/^[1-9][0-9]*$/.test(String(target.placeId))) throw Error('REFINED_REGISTER_TARGET_INVALID');
   const file=path.resolve(refinedRegisterPath);
-  const match=/^([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb$/.exec(path.basename(file));
+  const match=/^([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-full\.glb$/.exec(path.basename(file));
   if (!match || !file.startsWith(path.resolve(ROOT,'assets/inbox-hold/refit-review')+path.sep) ||
       await fs.realpath(file)!==file) throw Error('REFINED_REGISTER_CANDIDATE_PATH_INVALID');
   const resume=process.argv.includes('--refined-resume');

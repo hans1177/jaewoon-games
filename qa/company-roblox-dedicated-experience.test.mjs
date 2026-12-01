@@ -1917,7 +1917,8 @@ test('Mare naval steering, smooth hulls, aiming and battle presentation stay con
   assert.ok(hull.includes("if self.form in ('flat','turtle','war')"));
   assert.ok(hull.includes("elif self.form in ('deep','tall','battleship')"));
   assert.ok(hull.includes("elif self.form in ('slim','low','outrigger')"));
-  assert.ok(hull.includes('N=36 if self.mobile else 56'),'mobile ships keep actual curved longitudinal hull sections');
+  assert.ok(hull.includes('N=56'),'공용 선박은 고품질 곡면 단면을 유지한다');
+  assert.doesNotMatch(hull,/self\.mobile|models_mobile/);
   // 선측 기준 60° 이내, 사거리 1배 유지. 실제 피해량은 원래 서버 계산 담당.
   const aligned=(heading,target)=>Math.abs(Math.sin(target-heading))>0.5;
   assert.equal(aligned(0,Math.PI/2),true);
@@ -3199,15 +3200,15 @@ record([item])
 import hashlib
 digest=hashlib.sha256(b'fixture').hexdigest()
 (game/'assets-registered.json').write_text(json.dumps({'assets':{}}))
-model=hold/'ship-refit-basic-p0-full.glb'; model.write_bytes(b'fixture')
-proof={'derived':True,'sourceSha256':digest,'shipBlueprintId':'ship','cannon':'basic','plating':0,'variant':'full','originalFiles':[{'assetKey':'Naval/ship-v5','repositoryPath':'missing'}]}
+model=hold/'ship-refit-basic-p0-mobile.glb'; model.write_bytes(b'fixture')
+proof={'derived':True,'sourceSha256':digest,'shipBlueprintId':'ship','cannon':'basic','plating':0,'variant':'mobile','originalFiles':[{'assetKey':'Naval/ship-v5-mobile','repositoryPath':'missing'}]}
 def evidence():
     pathlib.Path(str(model)+'.license.json').write_text(json.dumps(proof))
     pathlib.Path(str(model)+'.quality.json').write_text(json.dumps({'selected':digest}))
 evidence()
-assert 'UNIFIED_MOBILE_CANDIDATE_REQUIRED' in run('100','200')
-model=hold/'ship-refit-basic-p0-mobile.glb'; model.write_bytes(b'fixture')
-proof['variant']='mobile'; proof['originalFiles'][0]['assetKey']='Naval/ship-v5-mobile'; evidence()
+assert 'UNIFIED_COMMON_CANDIDATE_REQUIRED' in run('100','200')
+model=hold/'ship-refit-basic-p0-full.glb'; model.write_bytes(b'fixture')
+proof['variant']='full'; proof['originalFiles'][0]['assetKey']='Naval/ship-v5'; evidence()
 pending=game/'assets-refined-pending.json'
 pending.write_text(json.dumps({'gameId':'mare-essentia','universeId':'100','assets':{'Naval/ship-refit-basic-p0':{'sourceSha256':digest}}}))
 assert 'UNIFIED_ALREADY_RECORDED' in run('100','200')
@@ -3220,11 +3221,11 @@ def save_entry():
     pending.write_text(json.dumps({'gameId':'mare-essentia','universeId':'100','assets':{'Naval/ship-refit-basic-p0':entry}}))
 save_entry()
 assert 'UNIFIED_ALREADY_RECORDED' in run('100','200')
-assert "PREFLIGHT=REJECTED: 'Naval/ship-v5-mobile'" in run('100','200',True)
+assert "PREFLIGHT=REJECTED: 'Naval/ship-v5'" in run('100','200',True)
 entry['registrationStatus']='UPLOAD_REQUEST_RESERVED'; save_entry()
 assert 'UNIFIED_RESUME_EVIDENCE_INVALID' in run('100','200',True)
 entry['registrationStatus']='ASSET_ID_ISSUED_PERMISSION_PENDING'; entry['assetId']='300'; save_entry()
-assert "PREFLIGHT=REJECTED: 'Naval/ship-v5-mobile'" in run('100','200',True)
+assert "PREFLIGHT=REJECTED: 'Naval/ship-v5'" in run('100','200',True)
 entry['reviewSha256']='c'*64; save_entry()
 assert 'UNIFIED_RESUME_EVIDENCE_INVALID' in run('100','200',True)
 pending.unlink()

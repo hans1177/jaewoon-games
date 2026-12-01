@@ -44,7 +44,7 @@ on:
         required: false
         default: false
       register_v5:
-        description: '선박 36척 V5 고품질·모바일 72개 신규 자산 등록'
+        description: '선박 36척 공용 V5 원본 재현 및 기존 등록 자산 보존'
         type: boolean
         required: false
         default: false
@@ -726,7 +726,7 @@ jobs:
         run: |
           node --test --test-name-pattern='Mare (trade|generated original|licensed galleon|ship original)' qa/company-roblox-dedicated-experience.test.mjs
 
-      # [5차 선박] 기존 3D 자산 등록 작업 안에서만 36척×2종 원본을 재현한다.
+      # [5차 선박] 기존 3D 자산 등록 작업에서 공용 원본 36척만 재현하고 기존 모바일 원본은 해시 검증한다.
       # 원본 해시와 다르면 모델/자산번호를 갱신하지 않으며, 평시·정기 실행에는 추가 비용이 없다.
       - name: Rebuild and verify original 36-ship V5 models
         id: ship_v5
@@ -800,8 +800,8 @@ jobs:
               raise SystemExit('REFINED_AUTO_LEDGER_INVALID')
           hold=root/'assets/inbox-hold/refit-review'
           candidates=[]
-          for p in sorted(hold.glob('*-mobile.glb')):
-              match=re.fullmatch(r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
+          for p in sorted(hold.glob('*-full.glb')):
+              match=re.fullmatch(r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-full\.glb',p.name)
               if not match or p.is_symlink() or not p.is_file():
                   continue
               key='Naval/'+match[1]

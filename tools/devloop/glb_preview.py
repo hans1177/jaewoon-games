@@ -222,13 +222,14 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                     if not causes:raise ValueError('재가공 근거 없음')
                     if not Path(os.environ.get('MARE_REFIT_MATERIAL_CANDIDATES','/nonexistent')).is_dir():
                         raise ValueError('재가공에 동일 검증 재질 원본 필요')
+                    if base_proof['variant']!='full':raise ValueError('공용 후보만 재가공 가능')
                     round_no=len(repair_history)+1
                     trial=Path(db)/('repair-build-%d'%round_no)
                     cmd=[sys.executable,str(repo/'tools/mare-essentia-ship-v5.py'),'--refit-preview','--cannon',base_proof['cannon'],'--plating',str(base_proof['plating']),'--surface-strength',str(base_proof['surfaceStrength']),'--repair-round',str(round_no)]
                     for cause in sorted(causes):cmd.extend(['--repair-cause',cause])
                     cmd.append(base_proof['shipBlueprintId'])
                     subprocess.run(cmd,env={**os.environ,'MARE_V5_BUILD_DIR':str(trial)},check=True,timeout=180)
-                    model=trial/('models_mobile' if base_proof['variant']=='mobile' else 'models')/(base_proof['shipBlueprintId']+'-refit-'+base_proof['cannon']+'-p'+str(base_proof['plating'])+'.glb')
+                    model=trial/'models'/(base_proof['shipBlueprintId']+'-refit-'+base_proof['cannon']+'-p'+str(base_proof['plating'])+'.glb')
                     item=verify_candidate(model)
                     new_proof=item[3]
                     if any(new_proof[k]!=base_proof[k] for k in ('shipBlueprintId','variant','cannon','plating','surfaceStrength')) or new_proof.get('repairRound')!=round_no or new_proof.get('repairCauses')!=sorted(causes):raise ValueError('재가공 증빙 불일치')
