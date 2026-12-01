@@ -92,7 +92,7 @@ test('natural owner request compiles two real source edits atomically through th
 });
 test('canonical complex candidates share the offline rejection and original revision audit',t=>{
  const {repo,root}=fixture(t),file=path.join(root,'game.js');
- const source='const state={dead:false,hp:10};\nfunction hit(a){\n a.hp -= 1;\n}\nfunction refresh(a){a.hp;}\n';
+ const source='const state={dead:false,hp:10};\nfunction hit(a){\n a.hp -= 1;\n}\nfunction refresh(a){a.hp;}\nfunction draw(a){a.dead;}\n';
  fs.writeFileSync(file,source);
  const order={gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,goal:'함수 hit에서 a.dead이면 중단해'};
  const options={order,sourceRoot:root,responsibleFiles:['game.js'],target:'web',repositoryRoot:repo};
@@ -106,12 +106,12 @@ test('canonical complex candidates share the offline rejection and original revi
  assert.throws(()=>evaluateVibe59OfflinePatchEvidence({...options,candidate}),/STALE_SOURCE/);
  fs.writeFileSync(file,source);
  const linked=createVibe59CodeCandidates({...options,order:{baseCommit:revision,selectedTask:{
-  gameId:'rpg',ownerDirective:true,goal:'When function hit runs, call refresh'}}});
+  gameId:'rpg',ownerDirective:true,goal:'When function hit runs, call refresh, draw'}}});
  assert.equal(linked.vibe59CodeKind,'SOURCE_BOUND_COMPLEX_CHAIN');
  assert.equal(linked.vibe59OfflineAudit.runtimeVerified,false);
  assert.throws(()=>createVibe59CodeCandidates({...options,order:{baseCommit:revision,
   vibe59RejectedCandidateFingerprints:[linked.vibe59OfflineAudit.fingerprint],selectedTask:{
-  gameId:'rpg',ownerDirective:true,goal:'When function hit runs, call refresh'}}}),/REPEATED_FAILED_CANDIDATE/);
+  gameId:'rpg',ownerDirective:true,goal:'When function hit runs, call refresh, draw'}}}),/REPEATED_FAILED_CANDIDATE/);
  assert.equal(fs.readFileSync(file,'utf8'),source);
 });
 test('stale source, conflicting writes, cycle and ungrounded fields block unchanged originals',t=>{
