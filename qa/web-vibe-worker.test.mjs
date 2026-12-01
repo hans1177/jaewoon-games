@@ -1491,3 +1491,35 @@ test('Vibe5.9 offline audit links exact edited owners to bounded regression cand
  assert.equal(fs.readFileSync(path.join(root,'game.js'),'utf8'),source);
  assert.equal(fs.readFileSync(path.join(root,'other.js'),'utf8'),other);
 });
+
+test('Vibe5.9 combines two verified numeric techniques into a new bounded candidate and executes unseen inputs',()=>{
+ const proof=id=>({evidenceId:id,independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true});
+ const left={verified:true,evidenceId:'distance-x',proof:proof('distance-x'),
+  ast:['abs',['-',['param',0],['const',7]]]};
+ const right={verified:true,evidenceId:'distance-y',proof:proof('distance-y'),
+  ast:['abs',['-',['param',1],['const',11]]]};
+ const expected=(x,y)=>Math.abs(x-7)+Math.abs(y-11);
+ const rows=points=>points.map(args=>({args,output:expected(...args)}));
+ const spec={parameters:['x','y'],strategy:'evolution',maxDepth:4,maxGenerations:2,maxNodes:25,
+  verifiedConcepts:[left,right],examples:rows([[1,2],[8,15],[12,3],[-5,19],[7,11]]),
+  holdouts:rows([[20,30],[6,12],[-3,-2],[100,-100]])};
+ const candidate=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(candidate.casesPassed,9);
+ assert.deepEqual(candidate.selectedVerifiedCombination.evidenceIds.slice().sort(),['distance-x','distance-y']);
+ assert.ok(candidate.verifiedCombinationsConsidered>0&&candidate.verifiedCombinationsConsidered<=504);
+ for(const [x,y] of [[9,10],[-40,80],[7,0],[0,11],[200,-90]])
+  assert.equal(vm.runInNewContext(candidate.expression,{x,y}),expected(x,y));
+ assert.deepEqual(synthesizeVibe59NumericAlgorithm({spec}),candidate);
+ assert.equal(candidate.runtimeVerified,false);
+ assert.equal(candidate.sourceWrite,false);
+ const simple={parameters:['x','y'],strategy:'evolution',maxGenerations:2,
+  examples:[{args:[1,2],output:3},{args:[3,5],output:8},{args:[-1,2],output:1}],
+  holdouts:[{args:[9,6],output:15},{args:[-6,-4],output:-10}]};
+ const cycle=['abs'];cycle.push(cycle);
+ for(const bad of [{...right,proof:{...right.proof,stale:true}},
+  {...right,evidenceId:left.evidenceId,proof:left.proof},{...right,ast:cycle}]){
+  const result=synthesizeVibe59NumericAlgorithm({spec:{...simple,verifiedConcepts:[left,bad]}});
+  assert.equal(result.verifiedCombinationsConsidered,0);
+  assert.equal(result.selectedVerifiedCombination,null);
+ }
+});
