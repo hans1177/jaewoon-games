@@ -1548,3 +1548,49 @@ test('Vibe5.9 skips unnecessary evolution at the zero-operation lower bound with
  assert.equal(lab.runtime,'NOT_RUN');
  assert.equal(result.runtimeVerified,false);
 });
+
+
+// [수치 경계 적대적 검사] 정답을 임의 생성하지 않고 관측 범위에서 숨은 비유한 결과를 찾는다.
+test('Vibe5.9 automatically probes zero denominators and bounded numeric extremes',()=>{
+ const spec={parameters:['x','y'],strategy:'evolution',maxGenerations:2,
+  examples:[[2,1],[6,3],[12,4]].map(args=>({args,output:args[0]/args[1]})),
+  holdouts:[[14,2],[-12,-3]].map(args=>({args,output:args[0]/args[1]}))};
+ const result=synthesizeVibe59NumericAlgorithm({spec});
+ const d=result.boundaryDiagnostics;
+ assert.equal(result.casesPassed,5);
+ assert.equal(d.emittedKnownCasesPassed,5);
+ assert.equal(d.scope,'OBSERVED_INPUT_ENVELOPE');
+ assert.ok(d.casesChecked>0&&d.casesChecked<=64);
+ assert.equal(d.expectedOutputsVerified,false);
+ assert.equal(d.runtimeVerified,false);
+ assert.equal(d.finiteWithinTestedBounds,false);
+ assert.ok(d.issues.some(row=>row.args[1]===0&&row.reason==='NON_FINITE_OUTPUT'));
+ assert.ok(d.issues.every(row=>row.args.every((n,i)=>n>=d.ranges[i][0]&&n<=d.ranges[i][1])));
+ assert.deepEqual(synthesizeVibe59NumericAlgorithm({spec}).boundaryDiagnostics,d);
+ assert.throws(()=>synthesizeVibe59NumericAlgorithm({spec:{...spec,requireFiniteBoundary:true}}),
+  /VIBE59_ALGORITHM_BOUNDARY_FAILURE/);
+ assert.equal(result.runtimeVerified,false);
+});
+test('Vibe5.9 boundary diagnostics preserve signed zero and never fabricate additional oracle cases',()=>{
+ const spec={parameters:['x'],strategy:'evolution',maxGenerations:2,requireFiniteBoundary:true,
+  examples:[-1000000,1,2].map(x=>({args:[x],output:x})),
+  holdouts:[-4,1000000].map(x=>({args:[x],output:x}))};
+ const result=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(result.fitness.generations,0);
+ assert.equal(result.casesPassed,5);
+ assert.equal(result.boundaryDiagnostics.finiteWithinTestedBounds,true);
+ assert.equal(result.boundaryDiagnostics.emittedKnownCasesPassed,5);
+ assert.equal(result.boundaryDiagnostics.expectedOutputsVerified,false);
+ assert.deepEqual(result.boundaryDiagnostics.ranges,[[-1000000,1000000]]);
+ assert.throws(()=>synthesizeVibe59NumericAlgorithm({spec:{...spec,requireFiniteBoundary:'yes'}}),
+  /VIBE59_ALGORITHM_BOUNDARY_CONTRACT/);
+});
+test('Vibe5.9 rendered negative constants cannot become decrement tokens',()=>{
+ const spec={parameters:['x'],strategy:'evolution',maxGenerations:2,
+  examples:[-2,3,8].map(x=>({args:[x],output:x+1})),
+  holdouts:[-5,10].map(x=>({args:[x],output:x+1}))};
+ const r=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(r.boundaryDiagnostics.emittedKnownCasesPassed,5);
+ assert.equal(vm.runInNewContext(r.expression,{x:12}),13);
+ assert.equal(renderVibe59NumericLuaAST(['-',['param',0],['const',-1]],['x']), '(x-(-1))');
+});
