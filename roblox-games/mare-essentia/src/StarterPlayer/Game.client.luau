@@ -11918,6 +11918,51 @@ function RENDERERS.explore()
 		{ "보고 가능 건수", tostring(reportable) .. "건", tone = "key" },
 		{ "만난 학자", tostring(metScholars) .. "/" .. tostring(#view.scholars) .. "명", current = metScholars, maximum = #view.scholars, tone = "key" },
 	})
+	add(function() return mkHeader(content, "이 항구의 학자") end)
+	if #view.scholars == 0 then
+		add(function() return mkLabel(content, "지금 이 항구에는 학자가 없어요. 지식 카드 보고는 학자가 있는 항구의 서재에서만 받아 줘요.", 13, COLORS.muted, false) end)
+		-- 어디로 가면 되는지 알려 준다: 올해 활동 중인 학자와 그 항구
+		local where = {}
+		for _, sc in require(Shared:WaitForChild("Scholars")).Scholars do
+			local port = PortData.Ports[sc.portId]
+			if port and view.player.year >= sc.fromYear and view.player.year <= sc.toYear and not (view.knowledge and view.knowledge.met and view.knowledge.met[sc.id]) then
+				table.insert(where, string.format("%s — %s", port.name, sc.name))
+			end
+		end
+		if #where > 0 then
+			add(function() return mkLabel(content, "조언: 지금(" .. view.player.year .. "년) 만날 수 있는 학자\n" .. table.concat(where, "\n", 1, math.min(#where, 8)), 12, COLORS.gold, true) end)
+		end
+	end
+	if #view.scholars > 0 then
+		add(function()
+			local tiles = {}
+			local orderedScholars = table.clone(view.scholars)
+			local scholarOrder = {}
+			for i, sc in orderedScholars do scholarOrder[sc] = i end
+			table.sort(orderedScholars, function(a, b)
+				local rankA = if (a.reportable or 0) > 0 then 1 elseif a.status == "ready" then 2 elseif a.status == "met" then 3 else 4
+				local rankB = if (b.reportable or 0) > 0 then 1 elseif b.status == "ready" then 2 elseif b.status == "met" then 3 else 4
+				if rankA ~= rankB then return rankA < rankB end
+				return scholarOrder[a] < scholarOrder[b]
+			end)
+			for _, sc in orderedScholars do
+				local sub = if sc.status == "ready" then "만날 수 있어요" elseif sc.status == "met" then "지식을 전수받았어요" else sc.status
+				local tile: any = { title = sc.name, sub = sub, icon = "codex" }
+				-- 실존 학자의 퍼블릭 도메인 초상(자동 수집·등록된 것만)
+				if SCHOLAR_SKETCH and AssetIds["Portraits/scholar_" .. sc.id] then
+					tile.portrait = { atlas = "scholar_" .. sc.id }
+				end
+				tile.btn, tile.color, tile.enabled = "방문", COLORS.gold, sc.status == "ready"
+				tile.onClick = function() call("Visit", { scholarId = sc.id }) end
+				local rep = sc.reportable or 0
+				tile.sub = if rep > 0 then string.format("지금 보고 가능 %d건\n%s", rep, sub) else sub .. "\n보고할 지식 없음"
+				tile.btn2 = { text = if rep > 0 then string.format("보고 (%d)", rep) else "보고", color = COLORS.green, enabled = rep > 0,
+					onClick = function() call("ReportKnowledge", { scholarId = sc.id }) end }
+				table.insert(tiles, tile)
+			end
+			return H.tileGrid(tiles, content, 190, 150)
+		end)
+	end
 	-- [보고 안내] 실제 보고 가능 카드와 선행 조건, 다른 항구의 담당 학자.
 	if guide then
 		add(function() return mkHeader(content, string.format("보고 가능 %d · 조건 미충족 %d", guide.readyCount, guide.blockedCount)) end)
@@ -11990,58 +12035,34 @@ function RENDERERS.explore()
 		end)
 		add(function() return mkLabel(content, "역사의 현장은 학문과 이어져요. 같은 학문의 노트 3개와 그 학문 지식으로 초안을 쓰고, 아래 학회에서 발표한 뒤 출판해요.", 14, COLORS.muted, false) end)
 	end
-	add(function() return mkHeader(content, "이 항구의 학자") end)
-	if #view.scholars == 0 then
-		add(function() return mkLabel(content, "지금 이 항구에는 학자가 없어요. 지식 카드 보고는 학자가 있는 항구의 서재에서만 받아 줘요.", 13, COLORS.muted, false) end)
-		-- 어디로 가면 되는지 알려 준다: 올해 활동 중인 학자와 그 항구
-		local where = {}
-		for _, sc in require(Shared:WaitForChild("Scholars")).Scholars do
-			local port = PortData.Ports[sc.portId]
-			if port and view.player.year >= sc.fromYear and view.player.year <= sc.toYear and not (view.knowledge and view.knowledge.met and view.knowledge.met[sc.id]) then
-				table.insert(where, string.format("%s — %s", port.name, sc.name))
-			end
-		end
-		if #where > 0 then
-			add(function() return mkLabel(content, "조언: 지금(" .. view.player.year .. "년) 만날 수 있는 학자\n" .. table.concat(where, "\n", 1, math.min(#where, 8)), 12, COLORS.gold, true) end)
-		end
-	end
-	if #view.scholars > 0 then
-		add(function()
-			local tiles = {}
-			local orderedScholars = table.clone(view.scholars)
-			local scholarOrder = {}
-			for i, sc in orderedScholars do scholarOrder[sc] = i end
-			table.sort(orderedScholars, function(a, b)
-				local rankA = if (a.reportable or 0) > 0 then 1 elseif a.status == "ready" then 2 elseif a.status == "met" then 3 else 4
-				local rankB = if (b.reportable or 0) > 0 then 1 elseif b.status == "ready" then 2 elseif b.status == "met" then 3 else 4
-				if rankA ~= rankB then return rankA < rankB end
-				return scholarOrder[a] < scholarOrder[b]
-			end)
-			for _, sc in orderedScholars do
-				local sub = if sc.status == "ready" then "만날 수 있어요" elseif sc.status == "met" then "지식을 전수받았어요" else sc.status
-				local tile: any = { title = sc.name, sub = sub, icon = "codex" }
-				-- 실존 학자의 퍼블릭 도메인 초상(자동 수집·등록된 것만)
-				if SCHOLAR_SKETCH and AssetIds["Portraits/scholar_" .. sc.id] then
-					tile.portrait = { atlas = "scholar_" .. sc.id }
-				end
-				tile.btn, tile.color, tile.enabled = "방문", COLORS.gold, sc.status == "ready"
-				tile.onClick = function() call("Visit", { scholarId = sc.id }) end
-				local rep = sc.reportable or 0
-				tile.sub = sub .. " · 보고 " .. tostring(rep) .. "건"
-				tile.btn2 = { text = if rep > 0 then string.format("보고 (%d)", rep) else "보고", color = COLORS.green, enabled = rep > 0,
-					onClick = function() call("ReportKnowledge", { scholarId = sc.id }) end }
-				table.insert(tiles, tile)
-			end
-			return H.tileGrid(tiles, content, 190, 150)
-		end)
-	end
 				local ac = view.knowledge and view.knowledge.academy
 				if ac and #ac.disciplines > 0 then
 					add(function() return mkHeader(content, string.format("학술 행사 · 이 항구의 연구 성과 %d%%", ac.research)) end)
+					local readyPresent, readyJoint, readyLaunch = 0, 0, 0
+					for _, pr in ac.present do
+						if pr.understood >= ac.presentMin and pr.wait == 0 then readyPresent += 1 end
+						if pr.jointScholar and pr.understood >= 1 and pr.jointWait == 0 then readyJoint += 1 end
+					end
+					for _, lr in ac.launch do if lr.open and lr.wait == 0 and lr.have >= lr.need then readyLaunch += 1 end end
+					H.statStrip({
+						{ "발표 가능", tostring(readyPresent) .. "건", tone = if readyPresent > 0 then "good" else "key" },
+						{ "공동 발표 가능", tostring(readyJoint) .. "건", tone = if readyJoint > 0 then "good" else "key" },
+						{ "출시 가능", tostring(readyLaunch) .. "건", tone = if readyLaunch > 0 then "good" else "key" },
+					})
 					add(function()
 						return mkLabel(content, string.format("이 항구의 학문: %s. 항구에 투자할수록 학자들의 연구가 늘어 관련 교역품이 싸져요 (교역소 %d단계). 지금까지 발표 %d회 · 박람회 %d회.", table.concat(ac.disciplines, ", "), ac.harborLevel, ac.presented, ac.expos), 12, COLORS.muted, false)
 					end)
-					for _, pr in ac.present do
+					add(function() return mkHeader(content, "학회 발표 · 공동 연구") end)
+					local orderedPresent = table.clone(ac.present)
+					local originalOrder = {}
+					for i, pr in orderedPresent do originalOrder[pr] = i end
+					table.sort(orderedPresent, function(a, b)
+						local readyA = a.understood >= ac.presentMin and a.wait == 0 or a.jointScholar ~= nil and a.understood >= 1 and a.jointWait == 0
+						local readyB = b.understood >= ac.presentMin and b.wait == 0 or b.jointScholar ~= nil and b.understood >= 1 and b.jointWait == 0
+						if readyA ~= readyB then return readyA end
+						return originalOrder[a] < originalOrder[b]
+					end)
+					for _, pr in orderedPresent do
 						add(function()
 							local missing = math.max(0, ac.presentMin - pr.understood)
 							local sub = string.format("이해한 지식 %d개 (%d개 이상 필요) · %s%s", pr.understood, ac.presentMin, if missing > 0 then tostring(missing) .. "개 부족" else "지식 충족", if pr.wait > 0 then string.format(" · %d일 뒤 가능", pr.wait) else "")
@@ -12056,8 +12077,10 @@ function RENDERERS.explore()
 								-- 기존 Knowledge.Present의 정확한 보상 공식. 보고 연쇄 보상은 추정하지 않는다.
 								sub ..= string.format("\n발표 예상 보상 %s코인 · 명성 +%d", H.commas(50 * pr.understood), 6 * pr.understood)
 							end
-							local row = mkRow(content, "학회 발표 — " .. pr.name, sub, {
-								{ text = "발표", color = COLORS.gold, onClick = function() call("Present", { disc = pr.disc }) end, enabled = pr.understood >= ac.presentMin and pr.wait == 0 },
+							local ready = pr.understood >= ac.presentMin and pr.wait == 0
+							local status = if missing > 0 then "지식 부족" elseif pr.wait > 0 then "대기 중" else "발표 가능"
+							local row = mkRow(content, pr.name .. " · " .. status, sub, {
+								{ text = if ready then "발표" else status, color = if ready then COLORS.gold else COLORS.grey, onClick = function() call("Present", { disc = pr.disc }) end, enabled = ready },
 							}, 88)
 							local box = row:FindFirstChild("RowText")
 							if box and ac.presentMin > 0 then
@@ -12075,7 +12098,7 @@ function RENDERERS.explore()
 								corner(track, 4)
 								local fill = Instance.new("Frame")
 								fill.Size = UDim2.fromScale(math.clamp(pr.understood / ac.presentMin, 0, 1), 1)
-								fill.BackgroundColor3 = H.TONE.good
+								fill.BackgroundColor3 = if missing == 0 then H.TONE.good else UI_BRASS_DARK
 								fill.BorderSizePixel = 0
 								fill.Parent = track
 								corner(fill, 4)
@@ -12088,8 +12111,10 @@ function RENDERERS.explore()
 								if pr.techNext and pr.techNext > 0 then
 									sub ..= string.format("\n다음 기술까지 %d점 부족 · %d%%", math.max(0, pr.techNext - pr.techPoints), math.floor(math.clamp(pr.techPoints / pr.techNext, 0, 1) * 100))
 								end
-								local row = mkRow(content, "공동 발표 — " .. pr.name, sub, {
-									{ text = "함께 발표", color = COLORS.gold, onClick = function() call("JointPresent", { disc = pr.disc }) end, enabled = pr.understood >= 1 and pr.jointWait == 0 },
+								local ready = pr.understood >= 1 and pr.jointWait == 0
+								local status = if pr.understood < 1 then "지식 1개 필요" elseif pr.jointWait > 0 then "대기 중" else "공동 발표 가능"
+								local row = mkRow(content, "공동 발표 — " .. pr.name .. " · " .. status, sub, {
+									{ text = if ready then "함께 발표" else status, color = if ready then COLORS.gold else COLORS.grey, onClick = function() call("JointPresent", { disc = pr.disc }) end, enabled = ready },
 								}, 64)
 								local box = row:FindFirstChild("RowText")
 								if box and pr.techNext and pr.techNext > 0 then
@@ -12116,14 +12141,33 @@ function RENDERERS.explore()
 							end)
 						end
 					end
+					if #ac.launch > 0 then add(function() return mkHeader(content, "신제품 출시 · 화물 준비") end) end
 					for _, lr in ac.launch do
 						add(function()
-							local sub = string.format("개량 +%d%% · 싣고 있는 %d개 (%d개 필요) · 부족 %d개%s", lr.up, lr.have, lr.need, math.max(0, lr.need - lr.have), if not lr.open then " · 교역소 3단계 이상" elseif lr.wait > 0 then string.format(" · %d일 뒤 가능", lr.wait) else "")
-							return mkRow(content, "신제품 출시 — " .. lr.name .. " ✦", sub, {
-								{ text = "출시", color = COLORS.gold, onClick = function() call("Launch", { goodId = lr.goodId }) end, enabled = lr.open and lr.wait == 0 and lr.have >= lr.need },
-							}, 56)
+							local missing = math.max(0, lr.need - lr.have)
+							local ready = lr.open and lr.wait == 0 and lr.have >= lr.need
+							local status = if not lr.open then "교역소 3단계 필요" elseif lr.wait > 0 then string.format("%d일 뒤 가능", lr.wait) elseif missing > 0 then "화물 부족" else "출시 가능"
+							local sub = string.format("개량 +%d%% · 화물 %d/%d개\n부족 %d개 · %s", lr.up, lr.have, lr.need, missing, status)
+							local row = mkRow(content, lr.name .. " · " .. status, sub, {
+								{ text = if ready then "출시" else status, color = if ready then COLORS.gold else COLORS.grey, onClick = function() call("Launch", { goodId = lr.goodId }) end, enabled = ready },
+							}, 78)
+							local box = row:FindFirstChild("RowText")
+							if box and lr.need > 0 then
+								local layout = box:FindFirstChildOfClass("UIListLayout")
+								if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+								box.RowHeading.LayoutOrder = 0
+								box.RowDecisionInfo.LayoutOrder = 1
+								local track = mkBox(box, UDim2.new(), UDim2.new(1, -4, 0, 12), Color3.fromRGB(196, 176, 136))
+								track.Name = "ScholarLaunchCargoTrack"
+								track.LayoutOrder = 2
+								corner(track, 4)
+								local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(lr.have / lr.need, 0, 1), 1), if missing == 0 then H.TONE.good else UI_BRASS_DARK)
+								corner(fill, 4)
+							end
+							return row
 						end)
 					end
+					if #ac.buildings > 0 then add(function() return mkHeader(content, "특수 건축물") end) end
 					for _, b in ac.buildings do
 						add(function()
 							local sub = if b.built then b.summary .. " (건축 완료)" else string.format("%s · 건축비 %d코인%s", b.summary, b.cost, if b.can then "" else " · " .. tostring(b.why))
@@ -12132,19 +12176,28 @@ function RENDERERS.explore()
 							}, 64)
 						end)
 					end
-					add(function()
+					add(function() return mkHeader(content, "박람회 · 출품 방식 비교") end)
 					local pv = ac.expoPreview
-					local sub = if not ac.expoOpen then "교역소 2단계 이상에서 열려요" elseif ac.expoWait > 0 then string.format("%d일 뒤 열려요", ac.expoWait) else string.format("발견한 동물·식물·광물·화석·유물 중 가치 높은 %d점 + 개량 교역품(✦). 수상 %d회", ac.expoSlots, ac.medals)
-					if pv and ac.expoOpen and ac.expoWait == 0 then
-						sub ..= string.format("\n예상 점수 표본 %d · 박제 %d(-%d코인) · 생체 %d(-%d코인)", pv.specimen.score, pv.taxidermy.score, pv.taxidermy.fee, pv.live.score, pv.live.fee)
-					end
 					local can = ac.expoOpen and ac.expoWait == 0
-					return mkRow(content, "박람회 출품", sub, {
-						{ text = "표본", color = COLORS.green, onClick = function() call("Expo", { form = "specimen" }) end, enabled = can },
-						{ text = "박제", color = COLORS.gold, onClick = function() call("Expo", { form = "taxidermy" }) end, enabled = can },
-						{ text = "생체", color = COLORS.blue, onClick = function() call("Expo", { form = "live" }) end, enabled = can },
-					}, 72)
+					local goodsKinds = 0
+					for _, lr in ac.launch do if lr.have > 0 then goodsKinds += 1 end end
+					add(function()
+						local sub = if not ac.expoOpen then "교역소 2단계 이상에서 열려요" elseif ac.expoWait > 0 then string.format("%d일 뒤 열려요", ac.expoWait) else "출품 가능"
+						return mkRow(content, sub, string.format("전시 자리 %d개 · 개량 교역품 %d종 · 수상 %d회\n카드 점수는 교역품과 박물관 가산 전의 서버 미리보기예요.", ac.expoSlots, goodsKinds, ac.medals), nil, 88)
 					end)
+					for _, form in { { "표본", "specimen", COLORS.green }, { "박제", "taxidermy", COLORS.gold }, { "생체", "live", COLORS.blue } } do
+						add(function()
+							local preview = pv and pv[form[2]]
+							local missing = if preview then math.max(0, preview.fee - view.player.coins) else 0
+							local empty = preview ~= nil and preview.pieces == 0 and goodsKinds == 0
+							local ready = can and not empty and missing == 0
+							local status = if not can then "행사 대기" elseif empty then "전시품 없음" elseif missing > 0 then "자금 부족" else "출품 가능"
+							local sub = if preview then string.format("카드 %d/%d점 · 카드 점수 %d\n준비 비용 %s코인%s", preview.pieces, ac.expoSlots, preview.score, H.commas(preview.fee), if missing > 0 then " · 부족 " .. H.commas(missing) .. "코인" else "") else "미리보기 정보 없음"
+							return mkRow(content, form[1] .. " · " .. status, sub, {
+								{ text = if ready then form[1] .. " 출품" else status, color = if ready then form[3] else COLORS.grey, onClick = function() call("Expo", { form = form[2] }) end, enabled = ready },
+							}, 88)
+						end)
+					end
 				end
 			end
 
