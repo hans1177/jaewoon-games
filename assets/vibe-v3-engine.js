@@ -85,12 +85,15 @@ export function createVibeImpactPlan({graph,changedPaths=[],maxDepth=3,maxTests=
     if(!symbolOwners.has(symbol))symbolOwners.set(symbol,[]);
     symbolOwners.get(symbol).push(node.path);
   }
-  const incoming=new Map(),unresolved=[];
+  const incoming=new Map(),unresolvedByFile=new Map();
   for(const node of graph.nodes){
-    for(const [type,references] of [['import',node.imports],['call-or-symbol',node.calls]]){
+    for(const [type,references] of [['import',node.imports],['call-or-symbol',node.calls],['asset',node.assets]]){
       for(const ref of references||[]){
         const target=normalizeImpactReference(node.path,ref,known,symbolOwners,type);
-        if(!target){if(changed.includes(node.path))unresolved.push({from:node.path,reference:ref,type});continue;}
+        if(!target){
+          if(!unresolvedByFile.has(node.path))unresolvedByFile.set(node.path,[]);
+          unresolvedByFile.get(node.path).push({from:node.path,reference:ref,type});continue;
+        }
         if(!incoming.has(target))incoming.set(target,new Set());
         incoming.get(target).add(node.path);
       }
@@ -108,6 +111,10 @@ export function createVibeImpactPlan({graph,changedPaths=[],maxDepth=3,maxTests=
       queue.push(caller);
     }
   }
+  // [영향 범위] 직접 수정 파일뿐 아니라 도달한 호출자의 불명확한 연결도 보존한다.
+  // 깊이 제한으로 제외된 호출자가 있으면 영향 분석을 완전하다고 오인하지 않게 표시한다.
+  const unresolved=[...seen.keys()].flatMap(file=>unresolvedByFile.get(file)||[]);
+  const truncatedSources=[...seen].some(([file,depth])=>depth>=limit&&[...(incoming.get(file)||[])].some(caller=>!seen.has(caller)));
   const relatedTests=new Map();
   for(const [file,depth] of seen){
     const node=known.get(file);
@@ -124,7 +131,7 @@ export function createVibeImpactPlan({graph,changedPaths=[],maxDepth=3,maxTests=
   return Object.freeze({version:1,changedPaths:Object.freeze(changed),
     unknownPaths:Object.freeze(changed.filter(file=>!known.has(file))),
     impactedSources:Object.freeze(impactedSources),affectedTests:Object.freeze(affectedTests),
-    unresolvedReferences:Object.freeze(unresolved),truncatedTests:relatedTests.size>max,
+    unresolvedReferences:Object.freeze(unresolved),truncatedSources,truncatedTests:relatedTests.size>max,
     maxDepth:limit,graphDigest:graph.digest,authority:'advisory-source-impact-only',runtimeVerified:false});
 }
 
@@ -268,6 +275,8 @@ export function createVibeTaskPlaybook({taskType='general',retrieval=null,source
     impact:Object.freeze({impactedSources:Object.freeze([...(sourceRanking?.impact?.impactedSources||[])]),
       affectedTests:Object.freeze([...(sourceRanking?.impact?.affectedTests||[])]),
       unresolvedReferences:Object.freeze([...(sourceRanking?.impact?.unresolvedReferences||[])]),
+      truncatedSources:sourceRanking?.impact?.truncatedSources===true,
+      truncatedTests:sourceRanking?.impact?.truncatedTests===true,
       authority:'advisory-source-impact-only'}),
     authority:'verified-task-playbook'
   });

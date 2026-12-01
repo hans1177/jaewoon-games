@@ -217,3 +217,26 @@ assert.ok(currentWorkflow.includes("targetPlatformDevelopment?.admissionGate!=='
 
 console.log('PASS Vibe3 Pump tournament, repair loop, trajectory and asset variants');
 console.log('PASS verified owner Unity Web 3D, platform holds and Vibe3 policy projection');
+
+ // [회귀] 에셋 변경의 UI/호출자 영향과 깊이 제한의 미확인 구간을 기록한다.
+const assetImpactGraph=createVibeSourceGraph({files:[
+ {path:'assets/card.png'},
+ {path:'src/card.js',assets:['../assets/card.png'],imports:['./missing.js'],tests:['qa/card.test.mjs']},
+ {path:'src/battle.js',imports:['./card.js'],calls:['unknownHandler'],tests:['qa/battle.test.mjs']},
+ {path:'src/game.js',imports:['./battle.js'],tests:['qa/game.test.mjs']},
+ {path:'src/unrelated.js',imports:['./unrelated-missing.js']}
+]});
+const assetImpact=createVibeImpactPlan({graph:assetImpactGraph,changedPaths:['assets/card.png']});
+assert.deepEqual(assetImpact.impactedSources.map(x=>x.path),['assets/card.png','src/card.js','src/battle.js','src/game.js']);
+assert.deepEqual(assetImpact.affectedTests.map(x=>x.path),['qa/card.test.mjs','qa/battle.test.mjs','qa/game.test.mjs']);
+assert.deepEqual(assetImpact.unresolvedReferences.map(x=>x.reference),['./missing.js','unknownHandler']);
+assert.equal(assetImpact.truncatedSources,false);
+assert.equal(assetImpact.runtimeVerified,false);
+const limitedImpact=createVibeImpactPlan({graph:assetImpactGraph,changedPaths:['assets/card.png'],maxDepth:1,maxTests:0});
+assert.equal(limitedImpact.truncatedSources,true);
+assert.equal(limitedImpact.truncatedTests,true);
+assert.deepEqual(limitedImpact.unresolvedReferences.map(x=>x.reference),['./missing.js']);
+const unrelatedImpact=createVibeImpactPlan({graph:assetImpactGraph,changedPaths:['src/unrelated.js'],maxDepth:0});
+assert.equal(unrelatedImpact.truncatedSources,false);
+assert.equal(unrelatedImpact.unresolvedReferences.length,1);
+console.log('PASS Vibe3 asset blast radius and bounded dependency coverage');
