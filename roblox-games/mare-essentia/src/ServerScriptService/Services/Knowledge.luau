@@ -640,6 +640,57 @@ return function(D, S)
 	-- 화면용 요약
 	local function viewOf(state)
 		local out = { disciplines = {}, speedBonus = K.speedBonus(state), cannonBonus = K.cannonBonus(state), upgrades = {} }
+		-- [보고 안내] 기존 서버 판정만 사용. 미발견 카드 및 저장 상태는 변경하지 않는다.
+		local guide = { localCount = 0, readyCount = 0, blockedCount = 0, ready = {}, blocked = {}, destinations = {} }
+		local readyByDisc, localSeen = {}, {}
+		for _, node in K.Nodes do
+			if state.discovered[node.id] and not K.understood(state, node.id) then
+				local status, missing = K.status(state, node)
+				if status == "ready" then
+					guide.readyCount += 1
+					readyByDisc[node.disc] = readyByDisc[node.disc] or {}
+					table.insert(readyByDisc[node.disc], node)
+				elseif status == "blocked" or status == "closed" then
+					guide.blockedCount += 1
+					if #guide.blocked < 8 then
+						local names = {}
+						for _, id in missing do table.insert(names, cardName(id)) end
+						local disc = K.DisciplineById[node.disc]
+						table.insert(guide.blocked, { name = cardName(node.id), reason = if status == "closed" then (disc and disc.name or "학문") .. " 해금 필요" else "선행 지식 이해: " .. table.concat(names, ", ") })
+					end
+				end
+			end
+		end
+		local year = S.State.year(state)
+		if guide.readyCount > 0 then
+			for _, sc in D.Scholars.Scholars do
+				if year >= sc.fromYear and year <= sc.toYear and (state.scholarsMet[sc.id] or state.fame >= sc.minFame) then
+					local count = 0
+					for _, disc in scholarDisciplines(sc) do
+						for _, node in readyByDisc[disc] or {} do
+							count += 1
+							if sc.portId == state.portId and not localSeen[node.id] then
+								localSeen[node.id] = true
+								guide.localCount += 1
+								if #guide.ready < 8 then
+									table.insert(guide.ready, { name = cardName(node.id), scholar = sc.name, effect = node.fx and node.fx.label or nil })
+								end
+							end
+						end
+					end
+					if count > 0 and sc.portId ~= state.portId and D.Ports.Ports[sc.portId] then
+						table.insert(guide.destinations, { portId = sc.portId, port = D.Ports.Ports[sc.portId].name, scholar = sc.name, count = count })
+					end
+				end
+			end
+		end
+		table.sort(guide.destinations, function(a, b)
+			if a.count ~= b.count then return a.count > b.count end
+			if a.port ~= b.port then return a.port < b.port end
+			return a.scholar < b.scholar
+		end)
+		while #guide.destinations > 12 do table.remove(guide.destinations) end
+		out.reportGuide = guide
 		for _, d in K.Disciplines do
 			local nodes, done, total, hidden = {}, 0, 0, 0
 			for _, node in K.Nodes do
