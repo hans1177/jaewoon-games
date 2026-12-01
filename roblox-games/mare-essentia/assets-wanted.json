@@ -5376,7 +5376,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "motionImplementation": {
     "speciesCount": 125,
@@ -29805,14 +29805,6 @@
     }
    ]
   },
-  "residentDatasetSources": {
-   "outfit_colonial_coat_female": "SOURCE_RETRY_OR_UNVERIFIED",
-   "outfit_colonial_coat_male": "SOURCE_RETRY_OR_UNVERIFIED",
-   "outfit_china_coat_female": "SOURCE_RETRY_OR_UNVERIFIED"
-  },
-  "publisherExactNameCandidates": 0,
-  "scenePublisherExactNameCandidates": 0,
-  "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
    "runId": "46665107514",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
@@ -29833,7 +29825,6 @@
    "visualObservationCount": 0,
    "visionRoute": "UNAVAILABLE"
   },
-  "sourcePreviewState": "BLENDER_UNAVAILABLE",
-  "sourceVisualObservationState": "NO_RENDERED_CANDIDATES"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
