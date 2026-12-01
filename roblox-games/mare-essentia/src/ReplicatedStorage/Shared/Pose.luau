@@ -1414,14 +1414,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- [등록·사용 권한 관문] 기존 AssetIds에 등록된 추가 액세서리만 장착 시도한다.
 	-- 등록 전에는 기등록 복식만 사용한다. 기존 프로필 표는 수정하지 않는다.
 	local profession = npcOutfit and model:GetAttribute("AppearanceProfession")
-	local professionAccessory = detailAllowed and profession and NPC_PROFESSION_ACCESSORY[profession]
+	-- [기존 문화권 보존] 프로필 기본 장신구도 근세 유럽 범위에서만 선택한다.
+	-- 한자 동맹 문화권은 기존 복장 정책과 분리하여 유럽 장신구의 허용 범위에만 포함한다.
+	local accessoryAllowed = npcOutfit and type(year) == "number" and year >= 1500 and year < 1800
+		and (EUROPEAN_DETAIL_CULTURES[culture] == true or culture == "hanse")
+	local professionAccessory = accessoryAllowed and profession and NPC_PROFESSION_ACCESSORY[profession]
 	local professionModel = professionAccessory and peopleNow and peopleNow:FindFirstChild(professionAccessory[1])
 	local accessory = professionAccessory and AssetIds["People/" .. professionAccessory[1]]
 		and professionModel and professionModel:IsA("Model")
-		and professionAccessory or (npcOutfit and NPC_REGISTERED_ACCESSORY[profile])
+		and professionAccessory or (accessoryAllowed and NPC_REGISTERED_ACCESSORY[profile])
 	-- [기등록 액세서리 개성] 머리핀과 리본은 성별/직업을 보존하며 기존 실물 중 한 가지를 선택한다.
 	-- 신규 자산 번호 없이 개인 해시의 머리 변형만 사용해 같은 마을 주민의 반복을 줄인다.
-	if detailAllowed and not professionAccessory and (profile == "citizen_female"
+	if accessoryAllowed and not professionAccessory and (profile == "citizen_female"
 		or profile == "citizen_official_female" or profile == "citizen_worker_female")
 		and (tonumber(model:GetAttribute("NpcHairVariant")) or 1) % 2 == 0 then
 		local alternate = if profile == "citizen_official_female" then NPC_REGISTERED_ACCESSORY.citizen_female
@@ -1431,7 +1435,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	end
 	-- [직업·신분·문화권 기반 무료 복식] 개인별 헤어 해시로 등록 완료된 실물 후보를 1개만 선택한다.
 	-- 모바일 원거리에서는 추가 후보를 포기하고 기존 복식을 보존한다. 번호 미발급 시 기존 장신구 유지.
-	local cc0Choices = detailAllowed and profession and NPC_CC0_WARDROBE[profession]
+	local cc0Choices = accessoryAllowed and profession and NPC_CC0_WARDROBE[profession]
 	if cc0Choices and #cc0Choices > 0 and detailLimit > 3 then
 		local variant = math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1)
 		for offset = 0, #cc0Choices - 1 do
@@ -1532,6 +1536,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
 		local jobProp = propGroup ~= nil
 		local slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
+		-- [기존 고밀도 모자] 원본 증빙 7696 삼각형: 6000 주민 제작 예산을 단독 초과한다.
+		-- 기존 모자가 있는 모바일 원거리 주민만 실물 깃털모자를 숨긴다. 근거리에서 같은 슬롯을 복원한다.
+		if npcOutfit and assetName == "acc_feather_hat" and UserInputService.TouchEnabled
+			and detailLimit == 3 and model:FindFirstChild("Hat") then
+			local inactive = model:FindFirstChild(slotName)
+			if inactive then
+				for _, part in inactive:GetDescendants() do
+					if part:IsA("BasePart") then part.LocalTransparencyModifier = 1 end
+				end
+			end
+			lodHidden += 1
+			continue
+		end
 		-- [모바일 원거리] 소형 직업 도구는 렌더링에서만 제외한다.
 		-- 기존 소품은 보관해 가까워질 때 재복제 없이 복구한다.
 		if jobProp and UserInputService.TouchEnabled and detailLimit == 3 then
@@ -1733,9 +1750,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local frontOverlap = ext.Z * 0.5 / target.Size.Z - hairOffsetZ - 0.42
 					hairOffsetZ += math.clamp(frontOverlap, 0, 0.18)
 				end
-			elseif (npcOutfit or bossSpecs ~= nil) and assetName == "acc_sailor_headband" and boneName == "Head" then
-				-- 머리띠의 실제 아래 경계를 이마 위로 올려 눈과 얼굴 중앙을 가리지 않는다.
-				hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
+			elseif (npcOutfit or bossSpecs ~= nil) and boneName == "Head" then
+				-- 실제 확대 후 경계 하단을 이마 위로 제한한다. 고정 중심 높이만으로는 큰 모자가 얼굴을 가린다.
+				if assetName == "acc_sailor_headband" or assetName == "acc_feather_hat"
+					or assetName == "cc0_crown" or assetName == "cc0_crown_ornate" then
+					hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
+				elseif (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow")
+					and hairOffsetZ - ext.Z * 0.5 / target.Size.Z < -0.35 then
+					-- 앞쪽으로 돌출되는 머리 장식만 얼굴 위로 올리고 뒤쪽 리본은 원래 위치를 유지한다.
+					hairOffsetY = math.max(hairOffsetY, 0.20 + ext.Y * 0.5 / target.Size.Y)
+				end
+			elseif npcOutfit and assetName == "acc_guild_badge" and boneName == "UpperTorso" then
+				-- 몸통 앞면과 배지 뒷면 사이의 최소 간격. 원래 더 바깥에 있으면 이동하지 않는다.
+				hairOffsetZ = math.min(hairOffsetZ, -0.5 - (ext.Z * 0.5 + 0.02) / target.Size.Z)
 			end
 			-- [수염·소매·장화 부착 위치] 수염은 얼굴 앞면(-Z)과 턱 아래(-Y)에 맞춘다.
 			-- 실제 R15 Head 관절을 따라가는 용접은 유지하고 피부/얼굴 데칼을 가리지 않게 크기를 제한한다.
