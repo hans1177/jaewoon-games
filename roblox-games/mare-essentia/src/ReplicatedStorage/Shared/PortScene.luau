@@ -6220,7 +6220,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				-- [종교 시설] 문화권 대표 건물은 유지하고 부속탑·가로등은 발전도와 실제 종사 인력에 맞춰 개방.
 				local clergyAvailable = not districtJobs or (tonumber(districtJobs.clergy) or 0) > 0
 				-- [지역 종교 원본] 예배당/신사 1단계, 사원/성당 3단계의 정확한 현지 모델만 사용.
-				local originalReligious = info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple")
+				local originalReligious = PortScene.cultureSlot(info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple"))
 				local placedOriginal = AssetIds["Town/" .. originalReligious]
 					and put("Town", originalReligious, if lvl <= 2 then 22 else 30, cx, cz, true, face)
 				if key == "japan" or key == "china" or key == "korea" then
@@ -6259,7 +6259,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local londonExtraStalls = 0
 				-- [시장 보행축] 중앙 통로는 비우고 기본 가판대와 장날 추가 가판대 사이도 띄운다.
 				-- 시장의 예약 필지(반폭 41/43) 안에서만 기존 전시물을 옮긴다.
-				local stallRowZ = 11
+				-- [항구별 시장] 격자형은 정렬하고 수변형은 넓은 하역 통로, 골목형은 엇갈린 간격을 둔다.
+				-- 런던 장날과 기존 시장 슬롯의 갱신 규칙은 유지한다.
+				local stallRowZ = if info.portId == "london" then 11 elseif villageLayout == "canal" then 14
+					elseif villageLayout == "organic" then 10 else 12
+				local stallPitch = if info.portId == "london" then 10 elseif villageLayout == "grid" then 10
+					elseif villageLayout == "canal" then 9 else 9.5
 				local festivalRowZ = 22
 				local cargoEdgeZ = cz - 33
 				local displayEdgeZ = cz + 33
@@ -6286,12 +6291,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						end
 						continue
 					end
-					local x = cx + (k - (initialStalls + 1) / 2) * 10
+					local x = cx + (k - (initialStalls + 1) / 2) * stallPitch
 					if initialStalls == 0 then
-						x = cx + (if k % 2 == 0 then -1 else 1) * math.floor(k / 2) * 10
+						x = cx + (if k % 2 == 0 then -1 else 1) * math.floor(k / 2) * stallPitch
 					elseif k > initialStalls then
 						local n = k - initialStalls
-						x = cx + (if n % 2 == 0 then -1 else 1) * ((initialStalls - 1) * 5 + math.ceil(n / 2) * 10)
+						x = cx + (if n % 2 == 0 then -1 else 1) * ((initialStalls - 1) * stallPitch * 0.5 + math.ceil(n / 2) * stallPitch)
 					end
 					local side = if k % 2 == 0 then -1 else 1
 					local localMarket = PortScene.cultureSlot(info.portId .. "_bld_market_stalls")
@@ -6386,7 +6391,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					elseif table.find(made, "tea") or table.find(made, "pepper") or table.find(made, "spice") then "special_crop"
 					else "other"
 				local farmAsset = if ruralProduct == "grain" then (if lvl >= 3 then "crops-wheatstageb" else "crops-wheatstagea")
-					elseif ruralProduct == "maize" then "crops-cornstagec" else nil
+					elseif ruralProduct == "maize" then "crops-cornstagec"
+					elseif ruralProduct == "rice" and AssetIds["Terrain/veg_rice_mature"] then "veg_rice_mature" else nil
 				folder:SetAttribute("CityPortRuralProduct", ruralProduct)
 				folder:SetAttribute("CityPortRuralCropAsset", farmAsset or "MISSING_EXACT_3D_CROP")
 				-- [농업 지구] 실제 경작 농장 수량·도시 발전도에 비례한 경작 줄만 표현한다.
@@ -6394,10 +6400,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local farmsBuilt = if districtBuildings then math.max(0, math.floor(tonumber(districtBuildings.farm) or 0)) else lvl * 7
 				local cropRows = if farmsBuilt <= 0 or not farmAsset then 0 else math.min(2, lvl, math.max(1, math.floor(math.sqrt(farmsBuilt) / 2)))
 				local cropColumns = if districtTouch then math.min(3, lvl + 1) else math.min(5, lvl + 1)
+				-- [농촌 구획] 운하형은 좁고 깊은 경작열, 계단형은 엇갈린 경작열, 격자는 정렬된 밭.
+				-- 기존 수량 상한 및 농장 경계 안에서만 좌표를 바꾼다. 작물 종류는 실제 생산품과 일치한다.
+				local cropPitchX = if villageLayout == "canal" then 6 else 7
+				local cropPitchZ = if villageLayout == "canal" then 10 elseif villageLayout == "terrace" then 9 else 8
 				for row = -cropRows, cropRows do
 					if cropRows > 0 then
+						local rowOffset = if villageLayout == "terrace" and row % 2 ~= 0 then 3 else 0
 						for k = -cropColumns, cropColumns, 2 do
-							put("Terrain", farmAsset, 5, cx + k * 7, cz + row * 8, false)
+							put("Terrain", farmAsset, 5, cx + k * cropPitchX + rowOffset, cz + row * cropPitchZ, false)
 						end
 					end
 				end

@@ -768,3 +768,28 @@ test('181항구의 구획·발전도별 주거와 교차축은 기존 배치와 
   assert.ok(scene.includes('homeRefresh.rows[rowKey]'));
   assert.ok(scene.includes('entry.originalPos, entry.shift'));
 });
+
+
+test('시장·농업 구획은 항구 유형과 실제 생산품에 따라 기존 슬롯 안에서 차별화한다', () => {
+  assert.ok(scene.includes('local originalReligious = PortScene.cultureSlot(info.portId .. (if lvl <= 2'));
+  assert.ok(scene.includes('elseif villageLayout == "canal" then 14'));
+  assert.ok(scene.includes('local stallPitch = if info.portId == "london" then 10'));
+  assert.ok(scene.includes('math.ceil(n / 2) * stallPitch'));
+  assert.ok(scene.includes('ruralProduct == "rice" and AssetIds["Terrain/veg_rice_mature"]'));
+  assert.ok(scene.includes('cx + k * cropPitchX + rowOffset, cz + row * cropPitchZ'));
+  const assets = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
+  assert.ok(assets.includes('["Terrain/veg_rice_mature"]'));
+  for (const pitch of [9,9.5,10]) for(let initial=0;initial<=6;initial++) {
+    const xs=[];
+    for(let k=1;k<=6;k++) {
+      const n=k-initial;
+      const x=initial===0?(k%2===0?-1:1)*Math.floor(k/2)*pitch:k<=initial?(k-(initial+1)/2)*pitch:(n%2===1?-1:1)*((initial-1)*pitch/2+Math.ceil(n/2)*pitch);
+      assert.ok(Math.abs(x)+3.5<=41);
+      assert.ok(xs.every(v=>Math.abs(v-x)>=pitch-0.001));xs.push(x);
+    }
+  }
+  for(const [dx,dz,stagger] of [[6,10,0],[7,9,3],[7,8,0]]) for(let row=-2;row<=2;row++) for(let k=-5;k<=5;k+=2){
+    const x=k*dx+(row%2!==0?stagger:0),z=row*dz;
+    assert.ok(Math.abs(x)+2.5<82 && Math.abs(z)+2.5<29);
+  }
+});
