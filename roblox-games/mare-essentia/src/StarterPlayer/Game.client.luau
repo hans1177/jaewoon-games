@@ -409,6 +409,7 @@ local function mkLabel(parent, text, size, color, bold, order)
 	l.Parent = parent
 	if H.richParent and (parent == H.richParent or (parent.Name == "RowText" and parent.Parent and parent.Parent.Parent == H.richParent)) and not bold then
 		l.RichText = true
+		l:SetAttribute("MenuOriginalText", text)
 		l.Text = H.rich(text)
 	end
 	return l
@@ -1500,6 +1501,7 @@ local function mkRow(parent, title, subtitle, buttons, height)
 		local detail = mkLabel(textBox, subtitle, 18, INK_SOFT, false)
 		-- 중첩된 항해/연구 상세에도 같은 상태 강조를 적용한다.
 		detail.RichText = true
+		detail:SetAttribute("MenuOriginalText", subtitle)
 		detail.Text = H.rich(subtitle)
 	end
 
@@ -1703,7 +1705,21 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			corner(fill, 4)
 		end
 		if it.desc then
+			-- 원화·능력·행동은 유지하고 설명만 기존 상세창에서 전체 열람한다.
 			local ds = mkLabel(tile, it.desc, 17, INK, false)
+			if H.canCompactDescription and H.canCompactDescription(it.desc) then
+				ds:SetAttribute("CompactDone", true)
+				ds:SetAttribute("FullText", it.desc)
+				ds.Text = H.shortText(it.desc, 32) .. "  자세히"
+				local hit = Instance.new("TextButton")
+				hit.Name = "FullTextHit"
+				hit.BackgroundTransparency = 1
+				hit.Text = ""
+				hit.Size = UDim2.fromScale(1, 1)
+				hit.ZIndex = ds.ZIndex + 1
+				hit.Parent = ds
+				hit.Activated:Connect(function() H.showFullText(ds, it.desc) end)
+			end
 			ds.AutomaticSize = Enum.AutomaticSize.None
 			ds.Position = UDim2.fromOffset(8, textY + (if it.affinity ~= nil then 85 else 69))
 			ds.Size = UDim2.new(1, -16, 0, 58)
@@ -1778,7 +1794,7 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 				local desc = card.description
 				local descW = math.max(1, actualW - 16)
 				local bounds = textService:GetTextSize(desc.Text, desc.TextSize, desc.Font, Vector2.new(descW, 10000))
-				local h = math.ceil(bounds.Y) + 6
+				local h = math.max(if desc:GetAttribute("CompactDone") then H.mobileUI.TouchMin else 0, math.ceil(bounds.Y) + 6)
 				y = math.max(y + 6, if compactCards then card.iconPx + 20 else card.textY)
 				desc.Position = UDim2.fromOffset(8, y)
 				desc.Size = UDim2.fromOffset(descW, h)
@@ -22356,7 +22372,7 @@ do
 		st.Thickness = 1.5
 		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		st.Parent = pop
-		local title = mkLabel(pop, "상세 설명", 18, Color3.fromRGB(250, 236, 206), true)
+		local title = mkLabel(pop, "상세 정보", 18, Color3.fromRGB(250, 236, 206), true)
 		title.Position = UDim2.fromOffset(10, 10)
 		title.Size = UDim2.new(1, -100, 0, 32)
 		title.AutomaticSize = Enum.AutomaticSize.None
@@ -22380,6 +22396,7 @@ do
 		scroll.Parent = pop
 		local body = mkLabel(scroll, raw, 18, Color3.fromRGB(250, 236, 206), false)
 		body.Size = UDim2.new(1, -8, 0, 0)
+		body.TextSize = 16
 		body.ZIndex = 62
 		pop.Parent = gui
 		-- 원래 화면을 닫거나 설명 대상이 제거되면 남은 터치 차단 창도 제거한다.
@@ -22450,16 +22467,28 @@ do
 		end
 		return n
 	end
+	function H.canCompactDescription(text)
+		-- 가격·능력치·진행률·잠금 조건 등 판단 자료는 목록에서도 가리지 않는다.
+		if type(text) ~= "string" or ulen(text) <= 52 or isList(text) or string.find(text, "[%d\n]") then return false end
+		for _, word in {"조건", "필요", "부족", "잠김", "불가", "해금", "보상", "위험", "비용", "수량", "효과", "가격", "손익"} do
+			if string.find(text, word, 1, true) then return false end
+		end
+		return true
+	end
 	function H.compactLongText(root)
 		if not root or currentTab == "codex" or currentTab == "encyclopedia" then return 0 end
 		local changed = 0
 		for _, d in root:GetDescendants() do
-			if d:IsA("TextLabel") and d.Visible and not d.RichText and not d:GetAttribute("CompactDone")
-				and d.TextSize <= 19 and ulen(d.Text) > 52 and not isList(d.Text) and not skipped(d) then
-				local full = d.Text
+			if d:IsA("TextLabel") and d.Visible and not d:GetAttribute("CompactDone")
+				and d.TextSize <= 19 and d.AutomaticSize == Enum.AutomaticSize.Y and not skipped(d) then
+				local full = if d.RichText then d:GetAttribute("MenuOriginalText") else d.Text
+				-- 수정된 숫자·상태 라벨의 이전 원문으로 덮어쓰지 않는다.
+				if not H.canCompactDescription(full) or (d.RichText and d.Text ~= H.rich(full)) then continue end
 				d:SetAttribute("CompactDone", true)
 				d:SetAttribute("FullText", full)
-				d.Text = H.shortText(full, 32) .. "  ⓘ"
+				d.RichText = false
+				d.Text = H.shortText(full, 32) .. "  자세히"
+				d.Size = UDim2.new(d.Size.X.Scale, d.Size.X.Offset, 0, H.mobileUI.TouchMin)
 				local hit = Instance.new("TextButton")
 				hit.Name = "FullTextHit"
 				hit.BackgroundTransparency = 1
