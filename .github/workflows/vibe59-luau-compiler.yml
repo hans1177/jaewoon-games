@@ -9,6 +9,7 @@ on:
       - 'tools/vibe2-codegen-counterexample-repair.mjs'
       - 'tools/vibe2-complex-intent.mjs'
       - 'tools/vibe2-complex-work-planner.mjs'
+      - 'tools/vibe2-offline-game-operators.mjs'
       - 'qa/vibe2-complex-intent.test.mjs'
       - 'qa/vibe2-complex-work-planner.test.mjs'
       - 'tools/vibe2-source-worker.mjs'
@@ -27,6 +28,7 @@ on:
       - 'tools/vibe2-codegen-counterexample-repair.mjs'
       - 'tools/vibe2-complex-intent.mjs'
       - 'tools/vibe2-complex-work-planner.mjs'
+      - 'tools/vibe2-offline-game-operators.mjs'
       - 'qa/vibe2-complex-intent.test.mjs'
       - 'qa/vibe2-complex-work-planner.test.mjs'
       - 'tools/vibe2-source-worker.mjs'
@@ -89,7 +91,7 @@ jobs:
       - name: Verify bounded complex call generation and execution
         run: |
           node --test --test-name-pattern='bounded complex after-call' qa/vibe2-complex-intent.test.mjs
-          VIBE2_LUAU_BINARY="$VIBE59_LUAU_RUNTIME" node --test --test-name-pattern='single existing-call|bounded complex after-call' qa/vibe2-complex-work-planner.test.mjs
+          VIBE2_LUAU_BINARY="$VIBE59_LUAU_RUNTIME" node --test --test-name-pattern='single existing-call|bounded complex after-call|complex condition boundary coverage' qa/vibe2-complex-work-planner.test.mjs
       - name: Validate existing Roblox static flow regression tests
         run: node --test qa/vibe59-roblox-coding.test.mjs
       - name: Verify crafting candidate and authorization rules with Node tests

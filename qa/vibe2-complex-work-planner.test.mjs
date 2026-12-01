@@ -7,7 +7,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {gunzipSync} from 'node:zlib';
 import {spawnSync} from 'node:child_process';
-import {compileComplexOwnerIntent} from '../tools/vibe2-complex-intent.mjs';
+import {compileComplexOwnerIntent,parseIntentExpression} from '../tools/vibe2-complex-intent.mjs';
+import {verifyIntentCondition,renderIntentExpression} from '../tools/vibe2-offline-game-operators.mjs';
 import {createVibe59OneShotVolumeCandidate} from '../tools/vibe59-one-shot-volume.mjs';
 import {planComplexGameWork,createComplexGameCandidate,createVibe2ComplexCandidate} from '../tools/vibe2-complex-work-planner.mjs';
 import {buildGameSourceIndex,sourceDigest} from '../tools/vibe2-game-source-index.mjs';
@@ -2014,5 +2015,34 @@ test('bounded complex after-call source generation executes eight existing effec
    assert.equal(plan(invalid).status,'BLOCKED',invalid.join(','));
   }
   assert.equal(fs.readFileSync(filename,'utf8'),source);
+ }
+});
+
+test('complex condition boundary coverage keeps six numeric references and mixed boolean values within the existing budget',t=>{
+ const limits=[11,21,31,41,51,61],fields=['hp','energy','coins','rank','wave','score'];
+ const expr=parseIntentExpression(fields.map((field,i)=>'a.'+field+' >= '+limits[i]).join(' && '));
+ const proof=verifyIntentCondition(expr);
+ assert.equal(proof.pass,true);assert.ok(proof.cases.length<=64);
+ for(let i=0;i<fields.length;i++){
+  const values=proof.cases.map(row=>row.input.a[fields[i]]);
+  assert.ok(values.every(value=>typeof value==='number'));
+  for(const boundary of [limits[i]-1,limits[i],limits[i]+1])assert.ok(values.includes(boundary),fields[i]+': '+boundary);
+ }
+ assert.ok(proof.cases.some(row=>row.expected===true));
+ assert.ok(proof.cases.some(row=>row.expected===false));
+ const mixed=parseIntentExpression('a.ready && a.hp >= 11 && 21 <= a.energy');
+ const m=verifyIntentCondition(mixed);
+ assert.ok(m.cases.every(row=>typeof row.input.a.ready==='boolean'&&typeof row.input.a.hp==='number'&&typeof row.input.a.energy==='number'));
+ assert.ok(m.cases.some(row=>row.expected));assert.ok(m.cases.some(row=>!row.expected));
+ assert.equal(m.actualGamePlaytest,false);assert.equal(m.independentGameQa,false);
+ if(process.env.VIBE2_LUAU_BINARY){
+  const {root}=fixture(t,'roblox'),probe=path.join(root,'condition-probe.luau');
+  const lua=[...[[expr,proof],[mixed,m]].flatMap(([ast,checked])=>checked.cases.map(row=>{
+   const state=Object.entries(row.input.a).map(([key,value])=>key+'='+String(value)).join(',');
+   return 'do local a={'+state+'}; assert(('+renderIntentExpression(ast,'roblox')+') == '+String(row.expected)+') end';
+  })),'print("COMPLEX_BOUNDARY_LUAU=PASS")'].join('\n');
+  fs.writeFileSync(probe,lua);
+  const result=spawnSync(process.env.VIBE2_LUAU_BINARY,[probe],{encoding:'utf8',timeout:10000});
+  assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/COMPLEX_BOUNDARY_LUAU=PASS/);
  }
 });
