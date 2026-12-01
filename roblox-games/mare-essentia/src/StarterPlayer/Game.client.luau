@@ -11571,18 +11571,37 @@ function RENDERERS.explore()
 	H.walletBar(if H.exploreScholarView then "tavern" else "battle")
 	if not H.exploreScholarView then -- 탐험 통계는 지상 탐험 메뉴에만 표시한다
 	local availableSites, pendingSites, remain = 0, 0, 0
+	-- [발견률] 기존 서버 미발견 수와 동일한 공유 탐험 보상풀의 개수만 사용한다.
+	local siteDefs = require(Shared:WaitForChild("Sites")).Sites
+	local siteTotals = {}
+	for _, def in siteDefs do siteTotals[def.id] = #def.pool end
+	local totalDiscoveries, foundDiscoveries, completeCounts = 0, 0, true
+	local adventureLevel
+	for _, career in (view.careers or {}) do
+		if career.id == "adventure" then adventureLevel = career.level; break end
+	end
 	local hasSelectedSite = false
 	for _, site in (view.sites or {}) do
 		if site.id == H.exploreSiteId then hasSelectedSite = true end
 		if site.unlocked and site.left > 0 then availableSites += 1
 		elseif not site.unlocked and site.left > 0 then pendingSites += 1 end
 		remain += math.max(0, site.left or 0)
+		local total = siteTotals[site.id]
+		if total and site.left >= 0 and site.left <= total then
+			totalDiscoveries += total
+			foundDiscoveries += total - site.left
+		else
+			completeCounts = false
+		end
 	end
 	if not hasSelectedSite then
 		H.statStrip({
 			{ "탐험 가능", tostring(availableSites) .. "/" .. tostring(#view.sites) .. "곳", current = availableSites, maximum = #view.sites, tone = "good" },
 			{ "잠긴 지점", tostring(pendingSites) .. "/" .. tostring(#view.sites) .. "곳", current = pendingSites, maximum = #view.sites, tone = "key" },
-			{ "남은 기회", tostring(remain), tone = "key" },
+			{ "남은 발견", tostring(remain), tone = "key" },
+			{ "조사 완료", string.format("%d/%d곳", #view.sites - availableSites - pendingSites, #view.sites), current = #view.sites - availableSites - pendingSites, maximum = #view.sites, tone = "good" },
+			{ "지점별 발견 합계", if completeCounts and totalDiscoveries > 0 then string.format("%d/%d · %d%%", foundDiscoveries, totalDiscoveries, math.floor(foundDiscoveries / totalDiscoveries * 100)) else "집계 없음",
+				current = if completeCounts and totalDiscoveries > 0 then foundDiscoveries else nil, maximum = if completeCounts and totalDiscoveries > 0 then totalDiscoveries else nil, tone = "good" },
 		})
 	end
 	add(function() return mkHeader(content, "탐험 지점") end)
@@ -11611,13 +11630,9 @@ function RENDERERS.explore()
 	-- [탐험 길찾기] 현지에서 모두 잠긴 경우, 기존 항해 경로 중 지금 레벨로 조사 가능한 다른 항구를 안내한다.
 	-- 항구 이동은 반드시 원래 항해 화면에서 수행하며 레벨·발견·보상·저장 규칙을 바꾸지 않는다.
 	if availableSites == 0 then
-		local adventureLevel = 1
-		for _, career in (view.careers or {}) do
-			if career.id == "adventure" then adventureLevel = career.level break end
-		end
 		local eligiblePorts = {}
-		for _, site in require(Shared:WaitForChild("Sites")).Sites do
-			if site.minLevel <= adventureLevel and (not site.fromYear or (view.player and view.player.year or 1700) >= site.fromYear) then eligiblePorts[site.portId] = true end
+		for _, site in siteDefs do
+			if site.minLevel <= (adventureLevel or 1) and (not site.fromYear or (view.player and view.player.year or 1700) >= site.fromYear) then eligiblePorts[site.portId] = true end
 		end
 		local nearest = nil
 		for _, route in (view.routes or {}) do
@@ -11695,7 +11710,7 @@ function RENDERERS.explore()
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
-			local cols = math.min(4, math.max(2, math.floor((width + 4) / 100)))
+			local cols = math.clamp(math.floor((width + 4) / 100), 1, 4)
 			if lastColumns == cols then return end
 			lastColumns = cols
 			local rows = math.ceil(4 / cols)
@@ -11720,14 +11735,26 @@ function RENDERERS.explore()
 			local site = selected
 			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" elseif site.fieldCheckpoint then "이어하기 가능" else "탐험 가능"
 			local metrics = string.format("난이도 %d/5단 · 남은 발견 %d · %d일", math.clamp(site.minLevel or 1, 1, 5), site.left, site.days)
-			local row = mkRow(content, site.name, reason .. "\n" .. metrics .. (if site.fieldQuest then "\n현장 의뢰: " .. site.fieldQuest else ""), {
+			local total = siteTotals[site.id]
+			local countKnown = total ~= nil and total > 0 and site.left >= 0 and site.left <= total
+			local found = if countKnown then total - site.left else 0
+			local discoveryText = if countKnown then string.format("\n발견 %d/%d · %d%%", found, total, math.floor(found / total * 100)) else "\n발견 전체 수 미확인"
+			local observable = if site.unlocked and type(site.observableCards) == "table" then string.format("\n현재 발견 가능 %d/%d", #site.observableCards, site.left) else ""
+			local levelText = if adventureLevel then string.format("\n모험 레벨 %d / 필요 %d · %s", adventureLevel, site.minLevel, if adventureLevel >= site.minLevel then "충족" else "부족 " .. tostring(site.minLevel - adventureLevel)) else ""
+			local yearText = if site.fromYear then string.format("\n개방 %d년 · 현재 %d년 · %s", site.fromYear, math.floor(view.player.year), if view.player.year >= site.fromYear then "충족" else "미충족") else ""
+			local row = mkRow(content, site.name, reason .. "\n" .. metrics .. discoveryText .. observable .. levelText .. yearText .. (if site.fieldQuest then "\n현장 의뢰: " .. site.fieldQuest else ""), {
 				{ text = if site.left == 0 then "조사 완료" elseif not site.unlocked then "조건 잠김" elseif site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장", color = COLORS.gold, enabled = site.unlocked and site.left > 0, onClick = function() H.startField(site) end },
 			}, 136)
 			if H.hasIconArt("explore") then withIcon(row, "FacilityArt", "explore", nil, 66) end
 			local box = row:FindFirstChild("RowText")
 			if box then
 				local track = Instance.new("Frame")
+				local layout = box:FindFirstChildOfClass("UIListLayout")
+				if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+				box.RowHeading.LayoutOrder = 0
+				box.RowDecisionInfo.LayoutOrder = 1
 				track.Name = "ExploreDifficultyMeter"
+				track.LayoutOrder = 2
 				track.Size = UDim2.new(1, -4, 0, 10)
 				track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
 				track.BorderSizePixel = 0
@@ -11739,6 +11766,24 @@ function RENDERERS.explore()
 				fill.BorderSizePixel = 0
 				fill.Parent = track
 				corner(fill, 4)
+				if countKnown then
+					local label = mkLabel(box, "발견 진행률", 15, INK_SOFT, true, 3)
+					label.Name = "ExploreDiscoveryLabel"
+					local progress = Instance.new("Frame")
+					progress.Name = "ExploreDiscoveryTrack"
+					progress.LayoutOrder = 4
+					progress.Size = UDim2.new(1, -4, 0, 12)
+					progress.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
+					progress.BorderSizePixel = 0
+					progress.Parent = box
+					corner(progress, 4)
+					local completed = Instance.new("Frame")
+					completed.Size = UDim2.fromScale(found / total, 1)
+					completed.BackgroundColor3 = H.TONE.good
+					completed.BorderSizePixel = 0
+					completed.Parent = progress
+					corner(completed, 4)
+				end
 			end
 
 			return row
@@ -11759,6 +11804,11 @@ function RENDERERS.explore()
 			if filter ~= "all" and filter ~= state then continue end
 			add(function()
 				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김 · " .. (site.locked or "연구 조건 필요") else (if site.fieldCheckpoint then "이어하기 가능" else "탐험 가능") .. string.format(" · 남은 발견 %d · %d일", site.left, site.days)
+				local total = siteTotals[site.id]
+				if total and total > 0 and site.left >= 0 and site.left <= total then
+					local found = total - site.left
+					caption ..= string.format("\n발견 %d/%d · %d%%", found, total, math.floor(found / total * 100))
+				end
 				local actions = {
 					{ text = "상세", color = COLORS.paper, onClick = function()
 						H.exploreListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
