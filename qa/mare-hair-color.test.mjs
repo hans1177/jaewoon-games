@@ -28,6 +28,31 @@ test('장식과 미분리 문화권 모델은 자동 색상 및 무텍스처 보
   assert.match(spec, /색상별 중복 모델은 만들지 않는다/);
 });
 
+test('문화권별 기본 헤어 8슬롯은 기존 원본을 공유하고 자체 등록 헤어가 우선이다', () => {
+  const block = pose.slice(pose.indexOf('local NPC_SHARED_CULTURE_HAIR = {'), pose.indexOf('local NPC_REGISTERED_HAIR = {'));
+  const expected = {
+    creole: ['hair_swahili_male', 'short', 'hair_swahili_female', 'bun'],
+    pacific: ['hair_hanse_male', 'long', 'hair_hanse_male', 'long'],
+    stone: ['hair_hanse_male', 'long', 'hair_colonial_female', 'long'],
+    tropic: ['hair_seasia_male', 'short', 'hair_med_female', 'bun'],
+  };
+  const rows = [...block.matchAll(/(\w+) = \{ male = \{ "([^"]+)", "([^"]+)" \}, female = \{ "([^"]+)", "([^"]+)" \} \}/g)];
+  assert.deepEqual(Object.fromEntries(rows.map(row => [row[1], row.slice(2)])), expected);
+  assert.equal(new Set(rows.flatMap(row => [row[2], row[4]])).size, 6);
+  const select = pose.slice(pose.indexOf('local cultureSlots = {}'), pose.indexOf('local mobileEssentials = nil', pose.indexOf('local cultureSlots = {}')));
+  assert.match(select, /year >= 1500 and year < 1800/);
+  assert.match(select, /name ~= "hair_beard"/);
+  assert.ok(select.indexOf('local variant = alt .. suffix') < select.indexOf('local ownHair ='));
+  assert.match(select, /if not \(AssetIds\["People\/" .. alt\] and ownHair and ownHair:IsA\("Model"\)\) then/);
+  assert.match(select, /if choice and AssetIds\["People\/" .. choice\[1\]\] and sharedModel and sharedModel:IsA\("Model"\) then\s+alt = choice\[1\]\s+sharedCultureHairStyle = choice\[2\]/);
+  assert.match(select, /if alt and AssetIds\["People\/" .. alt\] and loaded and loaded:IsA\("Model"\) then/);
+  assert.match(select, /if slot then cultureSlots\[alt\] = name else cultureHair = alt end/);
+  assert.equal((pose.match(/if assetName == cultureHair and sharedCultureHairStyle then hairStyle = sharedCultureHairStyle end/g) || []).length, 2);
+  assert.match(pose, /height = \(height or 5\.8\) \* 0\.62/);
+  assert.match(spec, /총 418개 논리 착용 슬롯/);
+  assert.match(spec, /동일한 원본 파일·등록 키를 공유/);
+});
+
 test('수염 6종은 등록 및 실제 로드 확인 후 별도 얼굴 슬롯으로 선택한다', () => {
   const fit = pose.slice(pose.indexOf('local NPC_BEARD_FIT = {'), pose.indexOf('local NPC_CULTURE_BEARD = {'));
   for (const name of ['hair_mustache','hair_goatee','hair_beard_long','hair_beard_curly','hair_beard_split','hair_beard_coiled']) assert.ok(fit.includes(name+' = {'));

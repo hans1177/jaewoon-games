@@ -1001,6 +1001,15 @@ local MOB_OUTFIT_PARTS = {
 
 -- [주민·동료 추가 실물 헤어 6종] 기등록 모델을 먼저 유지하고 등록된 원본 번호가 있을 때만 전환한다.
 -- 주민 역할/성별/머리색 결정은 기존 R15에서 가져오고 저장·전투·직업 수치는 변경하지 않는다.
+-- [공유 문화권 헤어] 오너 중복 제작 금지 지시: 동일 실루엣은 기존 원본 키를 직접 공유한다.
+-- 각 항목은 기존 자산 이름과 장착 높이 분류만 가진다. 번호·복제 파일·추가 로더는 만들지 않는다.
+local NPC_SHARED_CULTURE_HAIR = {
+	creole = { male = { "hair_swahili_male", "short" }, female = { "hair_swahili_female", "bun" } },
+	pacific = { male = { "hair_hanse_male", "long" }, female = { "hair_hanse_male", "long" } },
+	stone = { male = { "hair_hanse_male", "long" }, female = { "hair_colonial_female", "long" } },
+	tropic = { male = { "hair_seasia_male", "short" }, female = { "hair_med_female", "bun" } },
+}
+
 -- [주민 수염] 공용 원본을 문화권별 후보로 공유한다. 개인별 변형값과 기존 머리색 유지.
 -- 폭·높이·깊이 상한, 윗경계 Y, 전면 Z. 기존 공용 수염의 부착 방식은 보존한다.
 local NPC_BEARD_FIT = {
@@ -1337,6 +1346,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 기존 서유럽 제한은 일반 복장에 유지하고, 승인된 지역 전용 모델만 별도로 허용한다.
 	local cultureSlots = {}
 	local cultureHair = nil
+	local sharedCultureHairStyle = nil
 	local shelfNow = ReplicatedStorage:FindFirstChild("MareAssets")
 	local peopleNow = shelfNow and shelfNow:FindFirstChild("People")
 	if npcOutfit and type(culture) == "string" and culture ~= "" and type(year) == "number" and year >= 1500 and year < 1800 then
@@ -1363,6 +1373,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local variant = alt .. suffix
 					local loaded = peopleNow and peopleNow:FindFirstChild(variant)
 					if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end
+				end
+				-- [기존 원본 재사용] 문화권 자체의 나이별/기본 모델이 준비되지 않았을 때만 공유한다.
+				-- 노년 색상과 어린이 두상 크기는 이미 정한 주민의 값을 그대로 쓴다.
+				local ownHair = peopleNow and peopleNow:FindFirstChild(alt)
+				if not (AssetIds["People/" .. alt] and ownHair and ownHair:IsA("Model")) then
+					local shared = NPC_SHARED_CULTURE_HAIR[culture]
+					local choice = shared and shared[gender]
+					local sharedModel = choice and peopleNow and peopleNow:FindFirstChild(choice[1])
+					if choice and AssetIds["People/" .. choice[1]] and sharedModel and sharedModel:IsA("Model") then
+						alt = choice[1]
+						sharedCultureHairStyle = choice[2]
+					end
 				end
 			end
 			local loaded = alt and peopleNow and peopleNow:FindFirstChild(alt)
@@ -1728,6 +1750,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- 원본 메시·R15 관절·모자 부착점은 바꾸지 않고 과도한 머리 길이는 제한한다.
 			if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
 				local hairStyle = model:GetAttribute("NpcHairStyle")
+				if assetName == cultureHair and sharedCultureHairStyle then hairStyle = sharedCultureHairStyle end
 				local hairHeightAllowance = if hairStyle == "long" then 2.20
 					elseif hairStyle == "bun" then 1.68 else 1.42
 				ratio = math.min(target.Size.X * spec[3] / ext.X,
@@ -1754,6 +1777,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				hairOffsetY = 0.67 - ext.Y * 0.5 / target.Size.Y
 			elseif npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
 				local hairStyle = model:GetAttribute("NpcHairStyle")
+				if assetName == cultureHair and sharedCultureHairStyle then hairStyle = sharedCultureHairStyle end
 				local crownY = if hairStyle == "bun" then 0.79 elseif hairStyle == "long" then 0.67 else 0.65
 				hairOffsetY = crownY - ext.Y * 0.5 / target.Size.Y
 				-- [짧은 머리 얼굴 간섭] 눈높이까지 내려온 넓은 머리만 제한적으로 뒤로 이동한다.
