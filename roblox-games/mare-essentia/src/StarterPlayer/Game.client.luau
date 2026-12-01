@@ -19636,8 +19636,22 @@ function RENDERERS.quest()
 				flow.Padding = UDim.new(0, 4)
 				flow.Parent = meter
 				local label = mkLabel(meter, string.format("진행 %d/%d", done, q.amount), 16, INK, true, 1)
-				local reward = mkLabel(meter, "보상 " .. H.commas(q.rewardCoins) .. "코인", 16, INK, true, 3)
-				reward.TextColor3 = Color3.fromRGB(47, 122, 58)
+				local rewardRow = Instance.new("Frame")
+				rewardRow.Name = "QuestRewardLine"
+				rewardRow.LayoutOrder = 3
+				rewardRow.BackgroundTransparency = 1
+				rewardRow.Size = UDim2.new(1, -4, 0, 24)
+				rewardRow.AutomaticSize = Enum.AutomaticSize.Y
+				rewardRow.Parent = meter
+				local iconLeft = 0
+				if H.hasIconArt("reward") then
+					local icon = modelIcon(rewardRow, "FacilityArt", "reward", nil, 24, "보상")
+					icon.Position = UDim2.fromOffset(0, 0)
+					iconLeft = 28
+				end
+				local reward = mkLabel(rewardRow, "보상 " .. H.commas(q.rewardCoins) .. "코인", 16, Color3.fromRGB(47, 122, 58), true)
+				reward.Position = UDim2.fromOffset(iconLeft, 0)
+				reward.Size = UDim2.new(1, -iconLeft - 4, 0, 0)
 				local track = Instance.new("Frame")
 				track.LayoutOrder = 2
 				track.Size = UDim2.new(1, -4, 0, 12)
@@ -22653,7 +22667,7 @@ do
 		if not root or currentTab == "codex" or currentTab == "encyclopedia" then return 0 end
 		local changed = 0
 		for _, d in root:GetDescendants() do
-			if d:IsA("TextLabel") and d.Visible and not d:GetAttribute("CompactDone")
+			if d:IsA("TextLabel") and d.Visible and d.Name ~= "RowHeading" and not d:GetAttribute("CompactDone")
 				and d.TextSize <= 19 and d.AutomaticSize == Enum.AutomaticSize.Y and not skipped(d) then
 				local full = if d.RichText then d:GetAttribute("MenuOriginalText") else d.Text
 				-- 수정된 숫자·상태 라벨의 이전 원문으로 덮어쓰지 않는다.
