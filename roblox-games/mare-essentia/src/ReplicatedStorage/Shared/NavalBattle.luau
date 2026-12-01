@@ -2659,11 +2659,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local cardTimers = {}
 		g.ResetOnSpawn = false
 		g.DisplayOrder = 40
+		if opts.cardOnly then g.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets end
 		g.Parent = player:WaitForChild("PlayerGui")
 		-- [카드배틀 모바일] 전투 계산은 그대로 두고 표시 구역만 화면 폭에 맞춘다.
-		local portraitCardRatio = 7 / 10 -- [카드배틀 카드] 세로 7:10 표준
-		local boardCardWidth = math.round(battleViewport.X * 0.065)
-		local handCardWidth = math.round(battleViewport.X * 0.08)
+		local portraitCardRatio = CardTheme.cardRatio
+		local boardCardWidth = math.clamp(math.round(battleViewport.Y * 0.10), 38, 96)
+		local handCardWidth = math.clamp(math.round(battleViewport.Y * 0.18), 62, 150)
 		local boardPowerTextSize = math.max(11, math.round(battleViewport.Y * 0.033))
 		local handPowerTextSize = math.max(12, math.round(battleViewport.Y * 0.040))
 		local compactCards = opts.cardOnly and (battleViewport.X < 720 or battleViewport.X < battleViewport.Y or battleViewport.Y < 480)
@@ -2758,8 +2759,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local regionArtKey = opts.cardOnly and m.faction and regionBattleArt[m.faction.me]
 		local dawnBoardKey = "CardArt/ui_battle_dawn"
 		local showDawn = opts.cardOnly and AssetIds[dawnBoardKey] ~= nil
-		local boardArtKey = if showDawn then dawnBoardKey
-			elseif regionArtKey and AssetIds[regionArtKey] then regionArtKey
+			and not (regionArtKey and AssetIds[regionArtKey])
+		local boardArtKey = if regionArtKey and AssetIds[regionArtKey] then regionArtKey
+			elseif showDawn then dawnBoardKey
 			elseif AssetIds["CardArt/battle_board"] then "CardArt/battle_board" else "CardArt/event_chart_world"
 		local boardArt = Instance.new("ImageLabel")
 		boardArt.Name = "NavalCardBattleBoard"
@@ -3159,12 +3161,15 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				buttonArt.ScaleType = Enum.ScaleType.Stretch
 				buttonArt.Image = "rbxassetid://" .. tostring(buttonArtId)
 				buttonArt.ImageTransparency = 0.28
+				buttonArt.ZIndex = b.ZIndex
 				buttonArt.Parent = b
 			end
 			frameEdge(b, brass, 5)
 			local icon = emblem(b, assetKey, UDim2.fromScale(0.05, 0.5), UDim2.fromScale(0.25, 0.78))
 			local title = label(b, text, 14, Color3.fromRGB(250, 236, 200))
 			title.Name = "Caption"
+			title.ZIndex = b.ZIndex + 1
+			if icon then icon.ZIndex = b.ZIndex + 1 end
 			title.Position = UDim2.fromScale(0.34, 0)
 			title.Size = UDim2.fromScale(0.62, 1)
 			title.TextScaled = true
@@ -3652,7 +3657,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local regionDeck = if regionId then CARD_DECK[regionId] else nil
 			frameEdge(f, if c.hero then Color3.fromRGB(246, 209, 120) elseif regionDeck then regionDeck.color else brass, 4)
 			local plate = Instance.new("Frame")
-			plate.Size = UDim2.fromScale(1, 0.8)
+			plate.Position = if opts.cardOnly then UDim2.fromScale(0.035, 0.035) else UDim2.new()
+			plate.Size = if opts.cardOnly then UDim2.fromScale(0.93, 0.93) else UDim2.fromScale(1, 0.8)
 			plate.BackgroundColor3 = Color3.fromRGB(90, 68, 46)
 			plate.ClipsDescendants = true
 			plate.BorderSizePixel = 0
@@ -3661,7 +3667,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			painting.Name = "EncyclopediaPlate"
 			painting.AnchorPoint = Vector2.new(0.5, 0.5)
 			painting.Position = UDim2.fromScale(0.5, 0.5)
-			painting.Size = UDim2.fromScale(0.92, 0.92)
+			painting.Size = if opts.cardOnly then UDim2.fromScale(1, 1) else UDim2.fromScale(0.92, 0.92)
 			painting.BackgroundTransparency = 1
 			painting.ScaleType = Enum.ScaleType.Fit
 			painting.ImageColor3 = if type(c.id) == "string" and AssetIds["CardArt/" .. c.id] then Color3.new(1, 1, 1) else Color3.fromRGB(236, 211, 165)
@@ -4754,8 +4760,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local art = Instance.new("Frame")
 				art.Name = "Artwork"
 				art.Archivable = false
-				art.Position = UDim2.fromOffset(3, 3)
-				art.Size = UDim2.new(1, -6, 0.69, -3)
+				art.Position = if opts.cardOnly then UDim2.fromScale(0.035, 0.035) else UDim2.fromOffset(3, 3)
+				art.Size = if opts.cardOnly then UDim2.fromScale(0.93, 0.93) else UDim2.new(1, -6, 0.69, -3)
 				art.BackgroundColor3 = Color3.fromRGB(88, 67, 46)
 				art.BorderSizePixel = 0
 				art.ClipsDescendants = true
@@ -4787,16 +4793,17 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				-- 정보부는 낡은 양피지 띠, 그림부는 움직이는 판화로 분리한다.
 				local parchmentBand = Instance.new("Frame")
 				parchmentBand.Name = "ParchmentCaption"
-				parchmentBand.Position = UDim2.fromScale(0.025, 0.69)
-				parchmentBand.Size = UDim2.fromScale(0.95, 0.29)
+				parchmentBand.Position = UDim2.fromScale(0.025, if opts.cardOnly then CardTheme.artHeight else 0.69)
+				parchmentBand.Size = UDim2.fromScale(0.95, if opts.cardOnly then 0.98 - CardTheme.artHeight else 0.29)
 				parchmentBand.BackgroundColor3 = if c.hero then Color3.fromRGB(243, 215, 153) else paper
 				parchmentBand.BorderSizePixel = 0
+				parchmentBand.BackgroundTransparency = if opts.cardOnly then 0.18 else 0
 				parchmentBand.Parent = b
 				frameEdge(parchmentBand, brass, 3)
 				local image = Instance.new("ImageLabel")
 				image.AnchorPoint = Vector2.new(0.5, 0.5)
 				image.Position = UDim2.fromScale(0.5, 0.5)
-				image.Size = UDim2.fromScale(0.92, 0.92)
+				image.Size = if opts.cardOnly then UDim2.fromScale(1, 1) else UDim2.fromScale(0.92, 0.92)
 				image.BackgroundTransparency = 1
 				image.ScaleType = Enum.ScaleType.Fit
 				local artKey = cardArtworkKey(c)
@@ -4816,8 +4823,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				if CARD_ART_MOTION then table.insert(cardMotions, animateCardArt(art, image, c)) end
 				local caption = label(b, cardName(c), 13, ink, true)
-				caption.Position = UDim2.fromScale(0.25, 0.7)
-				caption.Size = UDim2.fromScale(0.71, 0.27)
+				caption.Position = UDim2.fromScale(0.25, if opts.cardOnly then CardTheme.artHeight else 0.7)
+				caption.Size = UDim2.fromScale(0.71, if opts.cardOnly then 0.98 - CardTheme.artHeight else 0.27)
 				caption.TextScaled = true
 				caption.TextStrokeTransparency = 1
 				caption.Font = Enum.Font.Antique
