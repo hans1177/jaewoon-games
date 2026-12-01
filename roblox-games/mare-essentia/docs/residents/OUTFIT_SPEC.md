@@ -35,6 +35,7 @@
 
 - `<문화권>` = `brick britain china colonial creole desert france hanse iberia italy japan korea malabar med nordic ottoman pacific seasia stone swahili tropic wafrica` 중 하나(코드 `PortCultures.OUTFIT` 키).
 - 없는 파일은 기존 일반 조각을 그대로 쓴다 → **한 문화권에서 vest·hair 두 개만 먼저 만들어도 바로 효과**가 보인다.
+- 상의와 겉옷은 남녀 재단이 다른 원본을 `outfit_<문화권>_vest_male.glb`, `outfit_<문화권>_vest_female.glb`, `outfit_<문화권>_coat_male.glb`, `outfit_<문화권>_coat_female.glb`로 제작한다. 기존 공용 이름은 유지하며 실제 등록·로드된 전용 모델을 우선한다. 전용 모델이 없는 동안 공용 지역 복장과 기존 외형을 보존한다.
 - 수염(`hair_beard`)은 교체 대상이 아니다.
 
 ## 2. 메시 규격 (모든 조각 공통)
@@ -46,7 +47,14 @@
 | 텍스처 | **색 텍스처 필수(회색 기본색 금지)**, 512px(얼굴 가까운 머리 1024px), 풀컬러(256색 금지) |
 | 재질 | 면·리넨 거칠기 0.85, 모직 0.9, 실크 0.4, 가죽 0.6 (`README.md` 재질표) |
 | 겹침 | 안쪽 몸을 뚫고 나오지 않게 몸에서 0.02~0.06 띄움. 머리는 이마선 위, **얼굴(눈썹~턱) 가리지 않음** |
-| 출처 | 승인 CC0 원본 가공(`RULES.md`), `.license.json`에 원본·"derived" 기록 |
+| 출처 | 승인 CC0 원본 가공 또는 오너 승인 자체 제작 주민 외형(`RULES.md`); `.license.json`에 실제 출처 기록. 자체 제작 예외는 `outfit_`, `hair_`, `acc_`만 해당 |
+
+### 헤어·수염 공통 자동 색상 제작 규격 (2026-12-01)
+
+- 머리카락과 수염은 각각 별도 모델이되 동일 주민의 기존 `NpcHairTint` 색상값을 공유한다. 색상별 중복 모델은 만들지 않는다. 문화권·나이별 기존 팔레트와 난수 소비 순서를 유지한다.
+- 색상 변경용 머리카락/수염 메시 이름은 `hair_fiber_<역할>`, 비녀·빗·리본·꽃·금속 등 고정색 메시 이름은 `hair_trim_<역할>`로 구분한다. 같은 메시/색상 배율로 머리와 장식을 묶지 않는다. 머리카락 컬러맵은 1024px RGB 밝은 중립 머릿결 명암 텍스처(단색 금지), 장식은 실제 원색 텍스처로 유지한다. 노멀·거칠기 및 UV를 보존한다.
+- 검은 컬러맵에 색을 곱하는 것은 백발·금발을 만들 수 없다. 기존 미분리 원본은 직접 재질 분리·밝은 머릿결 컬러맵 제작 후 새 해시의 출처 증빙과 기존 검수 절차를 거쳐 교체한다. 검수 전 원본 및 기존 등록을 보존한다.
+- Studio에서 색상별 머리·수염 일치, 백발·금발 밝기, 장식 원색, 머릿결, R15 적합성 및 이름 보존을 확인한 뒤 완료 처리한다.
 
 ## 3. 문화권별 제작 목록 (남·여 · 색은 코드 팔레트)
 
@@ -89,7 +97,7 @@ Roblox R15 layered accessory, early-modern {CULTURE} (1500-1800) {GARMENT} for a
 fits the R15 {UpperTorso|Head|LowerTorso|LowerLeg} with a 0.03-stud gap, pivot at part centre, front = -Z,
 semi-realistic hand-painted PBR (albedo+normal+roughness 512px, hair 1024px), full colour, no grey default,
 palette {HEX LIST}, fabric {linen/wool/silk/cotton}, no logos, no text, does not cover the face,
-derived from an approved CC0 base mesh (record source in .license.json as derived).
+derived from an approved CC0 base mesh, or for outfit_, hair_ and acc_ only, independently authored under the owner-approved original resident appearance exception (record actual provenance in .license.json).
 Deliver as GLB named {file name from section 1}.
 ```
 
@@ -103,10 +111,10 @@ Deliver as GLB named {file name from section 1}.
 
 ## 7. 바이브 주민 자산 강화 제작 지시 (2026-11-30)
 
-- 범위: 3절의 실제 코드 문화권 22종 × 복장 9슬롯(198종) 및 남녀 헤어 기본·노인·아이(132종), 총 330개 고유 제작 대상. 기존 자산 수집기의 정확한 키와 일치시킨다. 이 숫자는 제작 대상이지 등록 수가 아니다.
+- 범위: 3절의 실제 코드 문화권 22종 × 복장 9슬롯(198종) 및 남녀 헤어 기본·노인·아이(132종), 남녀 상의·겉옷 변형(88종)을 포함한 총 418개 고유 제작 대상. 기존 자산 수집기의 정확한 키와 일치시킨다. 이 숫자는 제작 대상이지 등록 수가 아니다.
 - 제작 순서: 조선·일본·중국·오스만·지중해·북아프리카·말라바르 기본 상의와 남녀 헤어부터, 이후 전 문화권·직업·나이 변형으로 확장한다. 기존 11개 직업의 복장·도구·작업 모션은 jobs.md를 정본으로 한다.
 - 외형 평가: 색만 바꾼 복제는 불합격. 문화권 실루엣, 직업별 복장·도구, 나이별 헤어·자세 중 해당되는 최소 3축을 확인한다. 신분·시대에 맞는 의상 길이, 여밈, 머리 형태, 장신구를 선택한다. 혼인이나 종교에 따른 복식은 실제 설정과 고증이 있을 때만 사용한다.
-- 재질: 천 결·봉제·자수·가죽 마모·머릿결을 원본에 맞게 강화한다. 원본 UV·메시·관절을 보존하고 기본 회색과 과광택을 제거한다. 승인된 실제 무료 원본이 없는 자산은 부족 상태로 기록한다. 임의 형상·파츠 조립·유료 서비스 금지.
+- 재질: 천 결·봉제·자수·가죽 마모·머릿결을 원본에 맞게 강화한다. 원본 UV·메시·관절을 보존하고 기본 회색과 과광택을 제거한다. 승인된 실제 무료 원본이 없는 복장·헤어·장신구는 오너 승인 예외에 따라 직접 제작할 수 있다. 검수 전 보관하며 그 외 자산은 부족 상태를 유지한다. 임의 대용 형상·기본 파츠 조립·유료 서비스 금지.
 - 착용: 기존 R15 착용 함수와 등록기만 사용. 문화권 전용 모델은 일반 서유럽 복장 및 일반 헤어 선택에 덮이지 않도록 하고, 실제 로드 전에는 기존 외형을 보존한다. 기존 영입 동료·경제·저장·전투 규칙과 항구 동료 미소환 정책은 유지한다.
 - 계층·날씨·생활감: 기존 발전도와 주민 직업·나이·기후 데이터를 활용해 빈민부터 귀족, 비·눈·더위, 작업·인사·휴식 모습을 차등화한다. 전용 의상·장신구·물리 모션을 추가 연결해야 하는 부분은 후속 구현 대상으로 기록하고 이미 적용됐다고 표시하지 않는다.
 - 검수: 기존 Studio 주민 촬영과 보고서에서 전신 정면·측면·후면, 머리 및 옷 근접, 작업 중 관절·도구·겹침, 모바일 원거리 직업 식별과 프레임을 비교한다. 주민당 6천 폴리곤 기준과 기존 거리별 표시 예산을 지킨다. 실제 화면 불합격 시 기존 제작·검수 흐름에서 같은 자산을 개선한다.

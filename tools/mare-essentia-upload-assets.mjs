@@ -124,7 +124,7 @@ if (animalReviewArg) {
     ? (await buildProviders({env:{GEMINI_API_KEY:freeKey},allowGemini:true})).filter(p=>p.acceptsImages===true)
     : [];
   const configured=localConfigured || freeProviders.length>0;
-  let billingBlocked=false;
+  let billingBlocked=false,quotaBlocked=false;
   const sourceRevision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
   let observed=0;
   for(const row of candidates){
@@ -138,9 +138,15 @@ if (animalReviewArg) {
     const review={state:'LOCAL_VISION_UNAVAILABLE',sourceRevision,sourceMemberSha256:preview.sourceMemberSha256,
       registrationApproved:false,visualQualityApproved:false};
     row.sourceVisualObservation=review;
-    if(!configured||billingBlocked){
+    if(!configured||billingBlocked||quotaBlocked){
       if(previous?.state==='SOURCE_VISUAL_OBSERVED_ONLY'&&previous.sourceMemberSha256===preview.sourceMemberSha256)
         row.sourceVisualObservation=previous;
+      if(quotaBlocked||billingBlocked){
+        review.state='SOURCE_VISUAL_RETRY_REQUIRED';
+        review.failureReason=quotaBlocked?'FREE_QUOTA_LIMIT':'BILLING_BLOCKED';
+        row.sourceVisualLastAttempt=review;
+        if(comparison)comparison.failureReason=review.failureReason;
+      }
       continue;
     }
     try{
@@ -227,6 +233,7 @@ if (animalReviewArg) {
         error instanceof SyntaxError||error?.message==='SOURCE_VISUAL_RESPONSE_INVALID'?'INVALID_VISUAL_RESPONSE':
         error?.name==='AbortError'||error?.trace?.some(t=>/abort|timeout/i.test(String(t.message)))?'PROVIDER_TIMEOUT':
         'SOURCE_VISUAL_EVIDENCE_OR_PROVIDER_FAILURE';
+      quotaBlocked=!localConfigured&&statuses.includes(429);
       review.httpStatuses=statuses;
       if(comparison){
         comparison.failureReason=review.failureReason;
@@ -241,7 +248,7 @@ if (animalReviewArg) {
       }
     }
   }
-  if(audit)audit.sourceVisualObservationState=billingBlocked?'FREE_VISION_BILLING_BLOCKED':!candidates.length?'NO_RENDERED_CANDIDATES':!configured?'LOCAL_VISION_NOT_CONFIGURED':observed===candidates.length?'SOURCE_OBSERVATION_RECORDED':observed?'PARTIAL_SOURCE_OBSERVATION_RETRY_REQUIRED':'VISION_RETRY_REQUIRED';
+  if(audit)audit.sourceVisualObservationState=billingBlocked?'FREE_VISION_BILLING_BLOCKED':quotaBlocked?'FREE_VISION_QUOTA_RETRY_REQUIRED':!candidates.length?'NO_RENDERED_CANDIDATES':!configured?'LOCAL_VISION_NOT_CONFIGURED':observed===candidates.length?'SOURCE_OBSERVATION_RECORDED':observed?'PARTIAL_SOURCE_OBSERVATION_RETRY_REQUIRED':'VISION_RETRY_REQUIRED';
   if(audit?.lastPreviewRun){
     audit.lastPreviewRun.sourceVisualObservationState=audit.sourceVisualObservationState;
     audit.lastPreviewRun.visualObservationCount=observed;
@@ -2254,10 +2261,44 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       if (kind === 'Materials' && (!sourceLicense || sourceLicense.license !== 'CC0-1.0'
         || !sourceLicense.author || !sourceLicense.sourceSha256 || !sourceLicense.source))
         throw new Error('CC0_MATERIAL_SOURCE_METADATA_REQUIRED:' + f);
-      if (characterFinish && (!sourceLicense || sourceLicense.license !== 'CC0-1.0'
+      // [오너 자체 외형] 기존 People 의상·헤어·착용 장신구만 별도 출처로 인정한다.
+      const projectResidentAppearance = characterFinish && sourceLicense?.license === 'PROJECT_ORIGINAL_ART'
+        && sourceLicense.source === 'owner-directed-original-resident-appearance';
+      if (characterFinish && (!sourceLicense || (sourceLicense.license !== 'CC0-1.0' && !projectResidentAppearance)
         || ![3,4,5].includes(sourceLicense.pbrVersion) || !sourceLicense.pbrColorMap || !sourceLicense.pbrNormalMap
         || !sourceLicense.pbrRoughnessMetallicMap || !sourceLicense.sourceGitBlobSha1 || !sourceLicense.sourceSha256))
         throw new Error('R15_CHARACTER_PBR_PROOF_REQUIRED:' + f);
+      if (projectResidentAppearance) {
+        const bytes = await fs.readFile(path.join(ROOT,'assets',dir,sourceFileName));
+        const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+        const blob = crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+        if (compressedGlb || sourceLicense.projectOriginal !== true || sourceLicense.ownerDirective !== '2026-11-30'
+          || !sourceLicense.tool || !sourceLicense.date || sourceLicense.sourceSha256 !== digest
+          || sourceLicense.reviewedSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
+          || sourceLicense.bytes !== bytes.length || blockedHashes.has(digest)
+          || sourceLicense.visualQualityApproved !== true || sourceLicense.historicalFitVerified !== true
+          || sourceLicense.r15FitQa !== 'PASS' || sourceLicense.registrationStatus !== 'APPROVED_SOURCE_VISUAL_FIT'
+          || bytes.length < 28 || bytes.length > 20_000_000 || bytes.toString('ascii',0,4) !== 'glTF'
+          || bytes.readUInt32LE(4) !== 2 || bytes.readUInt32LE(8) !== bytes.length
+          || bytes.readUInt32LE(16) !== 0x4e4f534a || 20 + bytes.readUInt32LE(12) >= bytes.length)
+          throw new Error('R15_PROJECT_APPEARANCE_PROOF_INVALID:' + f);
+        const gltf = JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString('utf8'));
+        let triangles = 0;
+        for (const mesh of gltf.meshes || []) for (const primitive of mesh.primitives || []) {
+          const count = gltf.accessors?.[primitive.indices]?.count;
+          const material = gltf.materials?.[primitive.material];
+          if ((primitive.mode ?? 4) !== 4 || !Number.isSafeInteger(count) || count <= 0 || count % 3
+            || primitive.attributes?.TEXCOORD_0 === undefined
+            || material?.pbrMetallicRoughness?.baseColorTexture?.index === undefined
+            || material?.normalTexture?.index === undefined
+            || material?.pbrMetallicRoughness?.metallicRoughnessTexture?.index === undefined)
+            throw new Error('R15_PROJECT_APPEARANCE_GEOMETRY_PBR_INVALID:' + f);
+          triangles += count / 3;
+        }
+        if (triangles <= 0 || triangles > 6000 || triangles !== sourceLicense.triangles
+          || !gltf.images?.length || gltf.images.some(image => image.uri !== undefined || image.bufferView === undefined))
+          throw new Error('R15_PROJECT_APPEARANCE_BUDGET_OR_TEXTURE_INVALID:' + f);
+      }
       if (originalOutfit && (!sourceLicense || sourceLicense.uvVersion !== 1 || !sourceLicense.originalGeometrySha256))
         throw new Error('R15_OUTFIT_UV_AND_SOURCE_PROOF_REQUIRED:' + f);
       if (sourceLicense && (!['PROJECT_ORIGINAL_ART', 'CC0-1.0', 'CC-BY-4.0'].includes(sourceLicense.license)
@@ -2432,7 +2473,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // 실패 원본을 재업로드하지 않고 승인된 기존 PNG/JPG로 Image 자산을 발급한다.
       assetType: image ? 'Image' : 'Model',
       license: (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_')))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
-        : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
+        : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png', 'ui_icon_card_battle_1.png', 'ui_icon_card_battle_2.png', 'ui_frame_leader.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && f.startsWith('vfx_') ? 'CC0-1.0'
         : kind === 'Portraits' && f.startsWith('scholar_') ? 'PUBLIC-DOMAIN'
         : kind === 'Portraits' && f === 'heroes.jpg' ? 'PUBLIC_DOMAIN_AND_ORIGINAL'
@@ -2774,6 +2815,8 @@ for (const item of plan) {
           : item.kind === 'Portraits' ? 'Original NPC dialogue portrait for Mare Essentia at owner request; see assets/SOURCES.md'
           : item.kind === 'Menu' && ['naval_skill', 'naval_fire', 'naval_speed'].includes(item.name) ? 'Original transparent nautical combat control art for Mare Essentia; generated in ChatGPT, source and SHA-256 in assets/SOURCES.md'
           : item.kind === 'Menu' && ['field_attack', 'field_dodge', 'field_weapon'].includes(item.name) ? 'Original transparent ground combat circular control art for Mare Essentia; approved SHA-256 and source in assets/SOURCES.md' 
+          : item.kind === 'Menu' && item.name === 'ui_frame_leader' ? 'Original transparent bronze leader card frame for Mare Essentia'
+          : item.kind === 'Menu' && ['ui_icon_card_battle_1', 'ui_icon_card_battle_2'].includes(item.name) ? 'Original Mare Essentia card battle icon sheet; transparent layout derived from project artwork'
           : item.kind === 'Menu' && item.license === 'PROJECT_ORIGINAL_ART' ? 'Original aged parchment and embossed leather texture rendered for Mare Essentia book UI; approved hash in assets/APPROVED_IMAGES.json'
           : item.kind === 'Goods' && CHATGPT_ORIGINAL_GOODS.includes(item.name + '.png') ? 'Original ChatGPT 2.5D transparent commodity illustration for Mare Essentia; approved source hash in assets/APPROVED_IMAGES.json and provenance in assets/SOURCES.md'
           : item.license === 'PROJECT_ORIGINAL_ART' ? 'Original vector commodity art made for Mare Essentia at owner request; see assets/SOURCES.md'

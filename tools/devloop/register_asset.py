@@ -302,6 +302,28 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
                 elif not str(m.get("source", "")).startswith("http") and m.get("license") != "PROJECT_ORIGINAL_ART": why = "출처 URL 없음"
                 elif not m.get("author"): why = "제작자(author) 없음"
         h = sha(p)
+        # [오너 자체 외형] 복장·헤어·착용 장신구만 자체 원본 예외로 승격한다.
+        if not why and m.get("source") == "owner-directed-original-resident-appearance":
+            if (os.path.basename(os.path.normpath(root)) != "mare-essentia" or kind != "People"
+                    or not re.fullmatch(r"(?:outfit_|hair_|acc_)[a-z0-9_]+\.glb", fn)
+                    or m.get("license") != "PROJECT_ORIGINAL_ART"
+                    or m.get("projectOriginal") is not True or m.get("ownerDirective") != "2026-11-30"
+                    or not m.get("tool") or not m.get("date")
+                    or m.get("sourceSha256") != h or m.get("reviewedSha256") != h
+                    or m.get("bytes") != os.path.getsize(p)
+                    or m.get("visualQualityApproved") is not True
+                    or m.get("historicalFitVerified") is not True or m.get("r15FitQa") != "PASS"
+                    or m.get("registrationStatus") != "APPROVED_SOURCE_VISUAL_FIT"
+                    or m.get("pbrVersion") not in (3, 4, 5)
+                    or not all(m.get(k) for k in ("pbrColorMap", "pbrNormalMap", "pbrRoughnessMetallicMap"))):
+                why = "RESIDENT_ORIGINAL_APPEARANCE_REVIEW_REQUIRED"
+            else:
+                with open(p, "rb") as source_file:
+                    data = source_file.read()
+                if (len(data) < 28 or len(data) > 20_000_000
+                        or struct.unpack_from("<4sII", data) != (b"glTF", 2, len(data))
+                        or hashlib.sha1(("blob %d\0" % len(data)).encode() + data).hexdigest() != m.get("sourceGitBlobSha1")):
+                    why = "RESIDENT_ORIGINAL_APPEARANCE_BINARY_INVALID"
         # [정밀 가공] 보관 후보가 실수로 inbox에 들어가도 미검증 등록을 막는다.
         if not why and (m.get("refinementVersion") or m.get("registrationStatus") == "HOLD_VISUAL_FIT_QA"):
             why = "MODEL_REFINEMENT_VISUAL_FIT_REVIEW_REQUIRED"

@@ -235,3 +235,21 @@ test('강화 자산 실제 시각 검수: 무료 로컬 사진별 답만 허용'
   assert.doesNotMatch(mode,/askChain|buildProviders|--all-yes|https:\/\/apis\.roblox\.com/);
   assert.equal(spawnSync('node',['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'}).status,0);
 });
+
+
+test('주민 실제 선택 구성 합산: 몸체와 반복 착용물 합계 6000 초과 및 누락 차단', {skip: !hasNumpy}, () => {
+  const model = 'roblox-games/mare-essentia/assets/people/cc0_metal_armor.glb';
+  const run = (...args) => spawnSync('python3', ['tools/devloop/glb_tool.py', ...args], {encoding:'utf8', timeout:120000});
+  const count = JSON.parse(run('inspect',model,'--json').stdout).tris;
+  assert.ok(count > 0 && count <= 3000);
+  const safe = Math.floor(6000/count);
+  const good = run('budget','--resident', ...Array(safe).fill(model));
+  assert.equal(good.status,0,good.stderr);
+  assert.ok(good.stdout.includes(String(safe*count)+'/6000'));
+  const over = run('budget','--resident', ...Array(safe+1).fill(model));
+  assert.equal(over.status,1,over.stdout);
+  assert.ok(over.stderr.includes(String((safe+1)*count)+'/6000'));
+  assert.equal(run('budget','--resident',model).status,1);
+  assert.equal(run('budget','--resident',model,'missing.glb').status,1);
+  assert.equal(run('budget',model).status,0);
+});

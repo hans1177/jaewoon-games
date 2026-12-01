@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local AC = require(script.Parent:WaitForChild("ActionCombat"))
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
 local KnowledgeCards = require(script.Parent:WaitForChild("KnowledgeCards"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local JobSkills = require(script.Parent:WaitForChild("JobSkills"))
@@ -3144,6 +3145,8 @@ function FieldScene.start(opts)
 					else
 						folder:SetAttribute("FieldBriefBackdropGroundMissing", asset)
 					end
+				elseif RunService:IsStudio() then
+					print("[QA] ASSET_SOURCE_DEMAND Terrain/" .. asset)
 				end
 			end
 		end
@@ -3604,10 +3607,10 @@ function FieldScene.start(opts)
 		and (workspace.CurrentCamera.ViewportSize.X < 520
 			or workspace.CurrentCamera.ViewportSize.X <= workspace.CurrentCamera.ViewportSize.Y)
 	-- [모바일/PC] 카메라 거리 3단계. 각 모드 안에서는 핀치·마우스 휠로 자유롭게 확대한다.
-	local cameraBtn = btn(gui, "시야: 기본", Color3.fromRGB(56, 78, 96), UDim2.fromOffset(108, 44),
+	local cameraBtn = btn(gui, "시야: 기본", Color3.fromRGB(56, 78, 96), UDim2.fromOffset(88, 44),
 		UDim2.new(1, -12, 0, 12), Vector2.new(1, 0))
 	cameraBtn.Name = "FieldCameraMode"
-	cameraBtn.TextSize = 14
+	cameraBtn.TextSize = 12
 	-- [시야 버튼] 전투 아이콘용 장식을 걷어 텍스트 대비를 확보한다.
 	cameraBtn.TextYAlignment = Enum.TextYAlignment.Center
 	cameraBtn.TextStrokeTransparency = 1
@@ -3666,6 +3669,12 @@ function FieldScene.start(opts)
 	heroPanel.BackgroundTransparency = 0.12
 	heroPanel.BorderSizePixel = 0
 	heroPanel.Parent = gui
+	-- [모바일 정보창 축소] 전투 수치와 입력은 유지하고 카드 표시만 줄인다.
+	do
+		local scale = Instance.new("UIScale")
+		scale.Scale = if visualMobile then 0.78 else 0.84
+		scale.Parent = heroPanel
+	end
 	do -- [Luau 지역변수 한도] 주인공 HUD 테두리 초기화 지역화
 		local heroCorner = Instance.new("UICorner")
 		heroCorner.CornerRadius = UDim.new(0, 10)
@@ -5639,13 +5648,11 @@ function FieldScene.start(opts)
 
 	-- 미니맵: 주변 약 130스터드를 보여 준다(북쪽이 위). 흰 점=나, 금색=발견물(멀면 가장자리에 표시), 빨강=적, 큰 주황=두목
 	do
-		local MM, RADIUS = if compactTouch then 92
-			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 82
-			elseif visualMobile then 106 else 120, 130
+		local MM, RADIUS = if visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 120, 130
 		local map = Instance.new("Frame")
 		map.AnchorPoint = Vector2.new(0, 0)
 		map.Name = "FieldMiniMap"
-		map.Position = UDim2.fromOffset(226, 74)
+		map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74) else UDim2.fromOffset(226, 74)
 		map.Size = UDim2.fromOffset(MM, MM)
 		map.BackgroundColor3 = Color3.fromRGB(16, 24, 30)
 		map.BackgroundTransparency = 0.35
@@ -5868,10 +5875,8 @@ function FieldScene.start(opts)
 	-- [모바일 3버튼] 승인 원형 원화를 유지하면서 공격·회피·무기교체 반원 간격을 확보한다.
 	-- 파티 HUD와 분리하고 짧은 가로화면은 버튼 크기를 줄여 화면 아래에 안전하게 넣는다.
 	local attackBtn = btn(gui, "", Color3.fromRGB(177, 57, 43),
-		UDim2.fromOffset(if compactTouch then 104 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 104
-			elseif visualMobile then 116 else 112,
-			if compactTouch then 104 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 104
-			elseif visualMobile then 116 else 112),
+		UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82,
+			if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82),
 		UDim2.new(1, if compactTouch then -76
 			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 and workspace.CurrentCamera.ViewportSize.X < 650 then -76
 			elseif visualMobile then -95 else -88,
@@ -7831,10 +7836,10 @@ function FieldScene.start(opts)
 	local comboPopScale = Instance.new("UIScale")
 	comboPopScale.Scale = 1
 	comboPopScale.Parent = comboLabel
-	local comboInfo = label(gui, "", if visualMobile then 17 else 18, Color3.fromRGB(202, 235, 255))
+	local comboInfo = label(gui, "", if visualMobile then 12 else 15, Color3.fromRGB(202, 235, 255))
 	comboInfo.Name = "FieldStreakRecord"
 	comboInfo.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboInfo.Position = UDim2.fromScale(0.5, 0.44)
+	comboInfo.Position = UDim2.fromScale(0.5, 0.18)
 	comboInfo.Size = UDim2.new(0.92, 0, 0, 30)
 	comboInfo.TextStrokeColor3 = Color3.fromRGB(15, 22, 30)
 	comboInfo.TextStrokeTransparency = 0.06
@@ -7844,7 +7849,7 @@ function FieldScene.start(opts)
 	local comboGauge = Instance.new("Frame")
 	comboGauge.Name = "FieldStreakTimer"
 	comboGauge.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboGauge.Position = UDim2.fromScale(0.5, 0.492)
+	comboGauge.Position = UDim2.fromScale(0.5, 0.22)
 	comboGauge.Size = UDim2.new(0.46, 0, 0, 9)
 	comboGauge.BackgroundColor3 = Color3.fromRGB(23, 32, 45)
 	comboGauge.BackgroundTransparency = 0.2
@@ -7870,9 +7875,9 @@ function FieldScene.start(opts)
 		if comboTween then comboTween:Cancel() end
 		if comboPopTween then comboPopTween:Cancel() end
 		-- [타격 연출] 숫자/획수가 클 때 스크린을 가리지 않도록 긴 문장만 축소한다.
-		local targetSize = if #text > 48 then (if visualMobile then 34 else 42)
-			elseif milestone then (if visualMobile then 63 else 76)
-			else (if visualMobile then 51 else 60)
+		local targetSize = if #text > 48 then (if visualMobile then 22 else 30)
+			elseif milestone then (if visualMobile then 40 else 52)
+			else (if visualMobile then 32 else 44)
 		comboLabel.Text = text
 		comboLabel.TextSize = targetSize
 		comboLabel.TextColor3 = accent or (if milestone then Color3.fromRGB(255, 226, 112) else Color3.fromRGB(232, 249, 255))
@@ -9096,7 +9101,7 @@ function FieldScene.start(opts)
 		if finished then
 			return
 		end
-		if ultimateCast and ((pl.masteryRank or 1) < 8 or (moveId ~= "heavy" and moveId ~= "sweep")) then return end
+		if ultimateCast and (moveId ~= "heavy" and (moveId ~= "sweep" or (pl.masteryRank or 1) < 4)) then return end
 		if (moveId == "heavy" or moveId == "sweep") and not equipped[moveId] and not ultimateCast
 			and not (moveId == "sweep" and (pl.masteryRank or 1) >= 4) then
 			say("장착한 스킬이 아니에요")
@@ -9634,7 +9639,7 @@ function FieldScene.start(opts)
 		end
 		-- 필살기와 실제 연속 명중 보너스도 기존 단일 피해 판정에서만 처리한다.
 		if ultimateCast then
-			mult *= (if (pl.masteryRank or 1) >= 10 then 1.5 else 1.35)
+			mult *= (if (pl.masteryRank or 1) >= 10 then 1.5 elseif (pl.masteryRank or 1) >= 8 then 1.35 elseif (pl.masteryRank or 1) >= 4 then 1.2 else 1.1)
 			screenFlash(Color3.fromRGB(255, 224, 145), if visualMobile then 0.91 else 0.82)
 			shockRing(hrp.Position - Vector3.new(0, 2.5, 0), 12, Color3.fromRGB(255, 218, 140), 0.65)
 			sfx("sfx_card_ring", 0.7, 0.85)
@@ -10678,10 +10683,8 @@ function FieldScene.start(opts)
 	-- 동일 반원에서 공격·회피의 확장 터치 영역과 실제 원형이 떨어지도록 간격을 계산했다.
 	do
 		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105),
-			UDim2.fromOffset(if compactTouch then 76 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 72
-				elseif visualMobile then 80 else 82,
-				if compactTouch then 76 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 72
-				elseif visualMobile then 80 else 82),
+			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
+				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
 			if compactTouch then UDim2.new(1, -68, 1, -315)
 				elseif visualMobile then UDim2.new(1,
 					-175,
@@ -10832,10 +10835,8 @@ function FieldScene.start(opts)
 	-- [회피 버튼] 화면 아래 공격 왼쪽에 두고 중앙 파티창·보조 버튼과 입력 면적을 분리한다.
 	do
 		local b = btn(gui, "", Color3.fromRGB(32, 141, 144),
-			UDim2.fromOffset(if compactTouch then 86 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 88
-				elseif visualMobile then 96 else 94,
-				if compactTouch then 86 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 88
-				elseif visualMobile then 96 else 94),
+			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70,
+				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70),
 			if compactTouch then UDim2.new(1, -62, 1, -202)
 				elseif visualMobile then UDim2.new(1, -235, 1,
 					if workspace.CurrentCamera.ViewportSize.Y < 330 then -67 else -106)
@@ -10871,13 +10872,15 @@ function FieldScene.start(opts)
 		local now = os.clock()
 		local pos = hp0.Position + Vector3.new(0, 2, 0)
 		if sk == "heal" then
+			local before = pl.hp
 			pl.hp = math.min(pl.maxHp, pl.hp + pl.maxHp * 0.25)
-			say(name .. ": 체력 회복")
+			say(name .. ": 체력 회복" .. (if supportRole then string.format(" +%d", math.floor(pl.hp - before + 0.5)) else ""))
 			sfx("sfx_card_magic", 0.7, 1)
 			burst(pos, 20, false)
 			auraOn(ch, Color3.fromRGB(110, 230, 140), Color3.fromRGB(230, 255, 230), 1.1)
 			pulseAt("HEAL_PULSE", hp0.CFrame * CFrame.new(0, -2.3, 0), Color3.fromRGB(120, 235, 150), Color3.fromRGB(235, 255, 240), 9, 14)
 			refresh()
+			return pl.hp - before
 		elseif sk == "ward" or sk == "armor" then
 			pl.ward = true
 			say(name .. ": 보호막 (다음 공격 1회 무효)")
@@ -10885,6 +10888,7 @@ function FieldScene.start(opts)
 			burst(pos, 26, true)
 			auraOn(ch, Color3.fromRGB(100, 170, 255), Color3.fromRGB(235, 245, 255), 1.4)
 			pulseAt("BLOCK_IMPACT", hp0.CFrame * CFrame.new(0, 0.5, 0), Color3.fromRGB(120, 190, 255), Color3.fromRGB(255, 255, 255), 8, 12)
+			return 1
 		elseif sk == "volley" or sk == "snipe" then
 			-- [카드 원거리 스킬] 실제 사용자의 무기 장착 ID로 투사체·발포음을 선택한다.
 			-- 명중 수/배율/사거리/쿨타임은 기존 카드 규칙을 그대로 유지한다.
@@ -10931,6 +10935,7 @@ function FieldScene.start(opts)
 			else
 				sfx("sfx_card_fire", 0.4, 1.52)
 			end
+			return hitLanded
 		elseif sk == "rally" then
 			pl.buffUntil = now + 8
 			say(name .. ": 8초간 공격력 +30%")
@@ -10938,7 +10943,9 @@ function FieldScene.start(opts)
 			burst(pos, 26, true)
 			auraOn(ch, Color3.fromRGB(255, 190, 80), Color3.fromRGB(255, 240, 180), 1.6)
 			pulseAt("BUFF_PULSE", hp0.CFrame * CFrame.new(0, -2.3, 0), Color3.fromRGB(255, 200, 90), Color3.fromRGB(255, 245, 210), 10, 14)
+			return 1
 		elseif sk == "luck" then
+			local beforeHp, beforeStamina = pl.hp, pl.stamina
 			pl.stamina = AC.STAMINA_MAX
 			pl.hp = math.min(pl.maxHp, pl.hp + pl.maxHp * 0.1)
 			say(name .. ": 행운! 기력 가득")
@@ -10946,18 +10953,23 @@ function FieldScene.start(opts)
 			burst(pos, 24, true)
 			pulseAt("UPGRADE_BURST", hp0.CFrame * CFrame.new(0, -2.3, 0), Color3.fromRGB(255, 225, 120), Color3.fromRGB(255, 255, 220), 10, 14)
 			refresh()
+			return (pl.hp - beforeHp) + (pl.stamina - beforeStamina)
 		elseif sk == "bash" then
 			local near, nd = nil, 12 * STUD
 			for _, e in enemies do
 				local d = (e.root.Position - hp0.Position).Magnitude
 				if not e.ac.dead and e.root.Parent and d < nd then near, nd = e, d end
 			end
+			local landed = false
 			if near then
-				if not strikeEnemy(near, 1.8, hp0.Position, 5, true, false, not supportRole and ch == player.Character) and not supportRole and ch == player.Character then endStreak("헛손질") end
+				landed = strikeEnemy(near, 1.8, hp0.Position, 5, true, false, not supportRole and ch == player.Character)
+				if not landed and not supportRole and ch == player.Character then endStreak("헛손질") end
+				if landed and supportRole and near.root.Parent then pulseAt("CRITICAL_BURST", near.root.CFrame, Color3.fromRGB(245, 154, 133), Color3.fromRGB(255, 235, 205), 7, if visualMobile then 4 else 8) end
 			elseif not supportRole and ch == player.Character then endStreak("헛손질") end
 			say(name .. (if near then ": 강타!" else ": 맞힐 적이 없다"))
 			sfx("sfx_card_blade", 0.7, 0.9)
 			burst(pos, 22, true)
+			return if landed then 1 else 0
 		else
 			local n = 0
 			for _, e in enemies do
@@ -10969,6 +10981,8 @@ function FieldScene.start(opts)
 			say(name .. (if n > 0 then ": 적의 움직임을 읽었다!" else ": 주변에 적이 없다"))
 			sfx("sfx_card_spell", 0.7, 1)
 			burst(pos, 22, false)
+			if n > 0 and supportRole then pulseAt("SHAPE_BURST", hp0.CFrame, Color3.fromRGB(179, 172, 244), Color3.fromRGB(240, 225, 255), 10, if visualMobile then 4 else 8) end
+			return n
 		end
 	end
 	-- 카드 스킬: 덱의 학문·우군 카드가 둘째 줄 버튼이 된다(최대 3장, 재사용 14초). 효과는 카드의 skill 종류가 정한다.
@@ -12108,7 +12122,7 @@ function FieldScene.start(opts)
 	end))
 
 	-- [직업 지원 파티] 상시 동료 모델/추적 AI는 만들지 않는다. 기존 영입 명단과 직업별 스킬만 사용한다.
-	-- 호출/자동지원/필살 게이지는 이번 탐험 한정이며 저장 키를 추가하지 않는다.
+	-- 동료 지원은 자동 패시브 전용. 필살기는 1단부터 기존 단일 버튼으로 충전·사용한다. 저장 키 추가 없음.
 	;(function()
 		local party = if type(opts.allies) == "table" then opts.allies else {}
 		local seen = {}
@@ -12124,9 +12138,9 @@ function FieldScene.start(opts)
 					if d <= 30 * STUD then ctx.ranged += 1 end
 					if d <= 12 * STUD then ctx.close += 1 end
 					if d <= 14 * STUD and not e.boss then ctx.regular += 1 end
+					if d <= 28 * STUD then ctx.warning = ctx.warning or e.ac.state == "windup" or e.bossCast ~= nil end
 					if e.boss and d <= 28 * STUD then
 						ctx.boss = true
-						ctx.warning = ctx.warning or e.ac.state == "windup" or e.bossCast ~= nil
 						ctx.weak = ctx.weak or os.clock() < (e.bossWeakUntil or 0) or e.ac.state == "recover"
 					end
 				end
@@ -12149,47 +12163,91 @@ function FieldScene.start(opts)
 			local best, value = nil, 0
 			for _, id in member.skills do
 				local n = score(id, ctx)
+				-- 직업마다 주력 기술을 우선하되 응급 상황의 기존 점수는 유지한다.
+				local primary = ({warrior = "bash", gunner = "volley", clergy = "armor", doctor = "heal", navigator = "rally", merchant = "luck", scholar = "read"})[member.role]
+				if n > 0 and id == primary then n += 8 end
 				if (member.ready[id] or 0) <= os.clock() and n > value and (not automatic or n >= 45) then best, value = id, n end
 			end
 			return best, value
 		end
 		local function invoke(member, id, ctx, automatic)
 			local now = os.clock()
-			local cost = if automatic then 35 else 60
-			if finished or pl.hp <= 0 or support.gauge < cost or now < support.nextAt or (member.ready[id] or 0) > now then return false end
+			local cost = if automatic then 35 else 0 -- 필살 연계는 필살기 충전으로 결제, 패시브 게이지와 분리
+			if finished or pl.hp <= 0 or (automatic and (support.gauge < cost or now < support.nextAt)) or (member.ready[id] or 0) > now then return false end
+			local effect = castEffect(id, member.name, ctx.ch, ctx.root, member.role)
+			if not effect or effect <= 0 then return false end
 			support.gauge -= cost
-			support.nextAt, support.failed = now + (if automatic then 12 else 4), 0
+			support.nextAt, support.failed = math.max(support.nextAt, now + (if automatic then 12 else 4)), 0
 			member.ready[id] = now + JobSkills.Skills[id].cooldown
 			member.status:SetAttribute("FieldSupportSkill", id)
-			member.status:SetAttribute("FieldSupportMode", if automatic then "automatic" else "called")
-			showCombo(member.name .. " · " .. JobSkills.Skills[id].name, true, Color3.fromRGB(125, 228, 215))
-			member.outline.Color = Color3.fromRGB(255, 222, 124)
-			screenFlash(Color3.fromRGB(125, 228, 215), if visualMobile then 0.96 else 0.91)
-			castEffect(id, member.name, ctx.ch, ctx.root, member.role)
+			member.status:SetAttribute("FieldSupportMode", if automatic then "automatic" else "ultimate")
+			member.status:SetAttribute("FieldSupportEffect", effect)
+			member.status:SetAttribute("FieldSupportCost", cost)
+			-- 실제 패시브/필살 연계 성공 시에만 대사·초상·직업 색상을 표시한다.
+			local tints = {
+				heal = Color3.fromRGB(125, 228, 150), armor = Color3.fromRGB(151, 205, 255),
+				read = Color3.fromRGB(179, 172, 244), rally = Color3.fromRGB(255, 218, 143),
+				luck = Color3.fromRGB(255, 225, 120), volley = Color3.fromRGB(255, 184, 125),
+				snipe = Color3.fromRGB(255, 184, 125), bash = Color3.fromRGB(245, 154, 133),
+			}
+			local tint = tints[id] or Color3.fromRGB(125, 228, 215)
+			member.visualUntil = now + 2.8
+			member.visualTint = tint
+			member.status:SetAttribute("FieldSupportVisualActive", true)
+			local lines = { heal = "상처는 내가 맡지!", armor = "내가 막아 주겠어!", read = "지금이 빈틈이야!", rally = "선장, 밀어붙여!", luck = "기운을 되찾아!", volley = "일제 사격 개시!", snipe = "한 발이면 충분해!", bash = "내가 길을 열지!" }
+			local chain = ({warrior = "돌격의 맹세", gunner = "폭풍 포화", clergy = "성역의 가호", doctor = "생명의 손길", navigator = "승리의 항로", merchant = "황금의 축복", scholar = "전장의 해석"})[member.role]
+			local dialogue = if automatic then (lines[id] or "지원하겠어!") else (chain .. "! " .. (lines[id] or "지원하겠어!"))
+			member.status:SetAttribute("FieldSupportDialogue", dialogue)
+			member.nameText.Text = member.name .. " · " .. (if automatic then JobSkills.Skills[id].name else chain)
+			member.statusText.Text = dialogue
+			member.statusText.TextColor3 = tint
+			member.outline.Color = tint
+			if member.pulseTween then member.pulseTween:Cancel() end
+			member.pulse.Scale = 1.08
+			member.pulseTween = game:GetService("TweenService"):Create(member.pulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Scale = 1})
+			member.pulseTween:Play()
+			showCombo(member.name .. " · " .. (if automatic then JobSkills.Skills[id].name else chain), true, tint)
+			if not automatic then pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10) end
 			return true
 		end
-		local ultimate = btn(gui, "필살기 8단", Color3.fromRGB(99, 69, 119),
-			UDim2.fromOffset(88, 42), if compactTouch then UDim2.new(0, 12, 1, -226) else UDim2.new(1, -12, 0, 62),
+		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
+			UDim2.fromOffset(76, 44), if compactTouch then UDim2.new(0, 12, 1, -226) else UDim2.new(1, -12, 0, 62),
 			if compactTouch then Vector2.zero else Vector2.new(1, 0))
 		ultimate.Name = "FieldUltimate"
 		ultimate.TextSize = 13
 		ultimate.TextYAlignment = Enum.TextYAlignment.Center
 		ultimate:SetAttribute("SkillFullName", "무기 필살기")
 		bindPress(ultimate, function()
-			if finished or pl.hp <= 0 or (pl.masteryRank or 1) < 8 or support.ultimate < 100 or os.clock() < support.nextUltimate then return end
+			if finished or pl.hp <= 0 or support.ultimate < 100 or os.clock() < support.nextUltimate then return end
 			local ctx = context()
 			if not ctx or ctx.ranged == 0 then return end
-			local move = if not wpn.ranged and ctx.close >= 2 then "sweep" else "heavy"
+			local move = if (pl.masteryRank or 1) >= 4 and not wpn.ranged and ctx.close >= 2 then "sweep" else "heavy"
 			local success = useMove(move, true)
 			if not success then return end
 			support.ultimate, support.nextUltimate = 0, os.clock() + 18
 			showCombo(wpn.name .. " · 필살기!", true, Color3.fromRGB(255, 219, 135))
+			ultimate:SetAttribute("UltimateActivated", (ultimate:GetAttribute("UltimateActivated") or 0) + 1)
+			if (pl.masteryRank or 1) >= 8 then pulseAt("CRITICAL_BURST", ctx.root.CFrame, Color3.fromRGB(255, 219, 135), Color3.fromRGB(255, 248, 220), 10, if visualMobile then 5 else 9) end
+			local linked = 0
 			if (pl.masteryRank or 1) >= 9 then
-				for _, member in support.members do
-					local id = choose(member, ctx, false)
-					if id and invoke(member, id, ctx, false) then break end
+				local used = {}
+				local limit = if (pl.masteryRank or 1) >= 10 then 2 else 1
+				for _ = 1, limit do
+					local best, skill, value = nil, nil, 0
+					local current = context()
+					if not current then break end
+					for _, member in support.members do
+						if not used[member] then
+							local id, n = choose(member, current, false)
+							if id and n > value then best, skill, value = member, id, n end
+						end
+					end
+					if not best then break end
+					used[best] = true
+					if invoke(best, skill, current, false) then linked += 1 end
 				end
 			end
+			ultimate:SetAttribute("UltimateLinkedCount", linked)
 		end)
 		for _, member in party do
 			if count >= 2 then break end
@@ -12205,12 +12263,17 @@ function FieldScene.start(opts)
 				status:SetAttribute("CombatEnabled", false)
 				status:SetAttribute("SupportEnabled", true)
 				status.Position = UDim2.fromOffset(heroPanel.Position.X.Offset,
-					heroPanel.Position.Y.Offset + heroPanel.Size.Y.Offset + 6 + (count - 1) * (if visualMobile then 48 else 56))
+					heroPanel.Position.Y.Offset + math.ceil(heroPanel.Size.Y.Offset * (if visualMobile then 0.78 else 0.84)) + 5 + (count - 1) * (if visualMobile then 39 else 49))
 				status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, if visualMobile then 44 else 52)
 				status.BackgroundColor3 = Color3.fromRGB(24, 33, 49)
 				status.BackgroundTransparency = 0.12
 				status.BorderSizePixel = 0
 				status.Parent = gui
+				do
+					local scale = Instance.new("UIScale")
+					scale.Scale = if visualMobile then 0.78 else 0.84
+					scale.Parent = status
+				end
 				ui.rounded = Instance.new("UICorner")
 				ui.rounded.CornerRadius = UDim.new(0, 9)
 				ui.rounded.Parent = status
@@ -12235,6 +12298,9 @@ function FieldScene.start(opts)
 				ui.faceRounded = Instance.new("UICorner")
 				ui.faceRounded.CornerRadius = UDim.new(0, 7)
 				ui.faceRounded.Parent = ui.face
+				ui.pulse = Instance.new("UIScale")
+				ui.pulse.Name = "FieldSupportPortraitPulse"
+				ui.pulse.Parent = ui.face
 				ui.nameText = label(status, member.name, if visualMobile then 12 else 13)
 				ui.nameText.Name = "FieldAllyName"
 				ui.nameText.Position = UDim2.fromOffset(if visualMobile then 43 else 51, 4)
@@ -12242,30 +12308,16 @@ function FieldScene.start(opts)
 				ui.nameText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.nameText.TextTruncate = Enum.TextTruncate.AtEnd
 				ui.role = if type(member.role) == "string" and member.role ~= "" then member.role else "동료"
-				ui.statusText = label(status, ui.role .. " · 파티원", if visualMobile then 10 else 11, Color3.fromRGB(168, 210, 190))
+				ui.statusText = label(status, ui.role .. " · 자동 지원", if visualMobile then 10 else 11, Color3.fromRGB(168, 210, 190))
 				ui.statusText.Name = "FieldAllyPartyRole"
 				ui.statusText.Position = UDim2.fromOffset(if visualMobile then 43 else 51, if visualMobile then 23 else 27)
 				ui.statusText.Size = UDim2.fromOffset(if visualMobile then 151 else 143, 18)
+				ui.statusText.TextSize = if visualMobile then 11 else 12
 				ui.statusText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.statusText.TextTruncate = Enum.TextTruncate.AtEnd
-				ui.nameText.Size = UDim2.fromOffset(if visualMobile then 83 else 77, 18)
-				ui.statusText.Size = ui.nameText.Size
 				local role = if JobSkills.Categories[ui.role] then ui.role else JobSkills.categoryOf(ui.role)
-				local entry = { name = member.name, role = role, skills = JobSkills.Categories[role].skills, ready = {}, status = status, outline = ui.outline }
-				local call = btn(status, "호출", Color3.fromRGB(44, 98, 108), UDim2.fromOffset(66, 38), UDim2.new(1, -3, 0.5, 0), Vector2.new(1, 0.5))
-				call.Name = "FieldAllyCall" .. count
-				call.TextSize = 12
-				call.TextYAlignment = Enum.TextYAlignment.Center
-				call.ZIndex = status.ZIndex + 3
-				call:SetAttribute("SkillFullName", "동료 호출")
-				entry.button = call
+				local entry = { name = member.name, role = role, roleLabel = ui.role, nameText = ui.nameText, skills = JobSkills.Categories[role].skills, ready = {}, status = status, outline = ui.outline, statusText = ui.statusText, pulse = ui.pulse, visualUntil = 0 }
 				table.insert(support.members, entry)
-				bindPress(call, function()
-					local ctx = context()
-					if not ctx then return end
-					local id = choose(entry, ctx, false)
-					if id then invoke(entry, id, ctx, false) end
-				end)
 			end
 		end
 		table.insert(conns, RunService.Heartbeat:Connect(function()
@@ -12276,15 +12328,16 @@ function FieldScene.start(opts)
 			local gain = math.max(0, hits - support.hits) * 7 + math.max(0, defense - support.defense) * 18
 			local damage = math.max(0, support.hp - pl.hp)
 			support.hits, support.defense, support.hp = hits, defense, pl.hp
-			support.gauge = math.min(100, support.gauge + gain)
-			if (pl.masteryRank or 1) >= 8 then support.ultimate = math.min(100, support.ultimate + gain) end
+			if #support.members > 0 then support.gauge = math.min(100, support.gauge + gain) end
+			support.ultimate = math.min(100, support.ultimate + gain)
 			local ctx = context()
 			if not ctx then return end
 			local event = gain > 0 or damage > 0 or (ctx.warning and not support.threat)
 			support.threat = ctx.warning
-			-- 수동 호출 준비가 되면 자동 지원은 게이지를 선점하지 않는다. 위기에서만 예외.
-			if event and now >= support.nextAt and support.gauge >= 35
-				and (support.gauge < 60 or pl.hp / math.max(1, pl.maxHp) <= 0.35) then
+			-- [패시브 전용] 수동 호출 예약 없이 전투 상황에 맞는 지원을 자동 선택한다.
+			-- 기존 0.75초 재시도·실패 누적·기술별 재사용·게이지 비용은 유지한다.
+			local combatActive = ctx.ranged > 0
+			if #support.members > 0 and (event or combatActive or pl.hp < pl.maxHp) and now >= support.nextAt and support.gauge >= 35 then
 				local best, skill, value = nil, nil, 0
 				for _, member in support.members do
 					local id, n = choose(member, ctx, true)
@@ -12293,7 +12346,7 @@ function FieldScene.start(opts)
 				if best then
 					local chance = math.min(0.9, 0.12 + value * 0.003 + support.failed * 0.12)
 					if support.failed >= 5 or comboRng:NextNumber() < chance then
-						invoke(best, skill, ctx, true)
+						if not invoke(best, skill, ctx, true) then support.nextAt = now + 0.75 end
 					else
 						support.failed += 1
 						support.nextAt = now + 0.75
@@ -12301,18 +12354,28 @@ function FieldScene.start(opts)
 				end
 			end
 			for _, member in support.members do
-				local id = choose(member, ctx, false)
-				local ready = id ~= nil and support.gauge >= 60 and now >= support.nextAt
-				member.button.Text = if ready then "호출!" else string.format("호출 %d%%", math.floor(support.gauge))
-				member.button:SetAttribute("SupportReady", ready)
-				member.button:SetAttribute("SupportGauge", support.gauge)
-				member.outline.Color = if ready then Color3.fromRGB(255, 222, 124) else Color3.fromRGB(105, 200, 223)
-				member.button:SetAttribute("SupportNextSkill", id or "")
-				member.button:SetAttribute("SkillFullName", if id then JobSkills.Skills[id].name else "동료 호출")
+				local id = choose(member, ctx, true)
+				local ready = id ~= nil and support.gauge >= 35 and now >= support.nextAt
+				member.status:SetAttribute("FieldSupportGauge", support.gauge)
+				member.status:SetAttribute("FieldSupportAutoRetry", support.failed)
+				member.status:SetAttribute("SupportReady", ready)
+				if now < member.visualUntil then
+					member.outline.Color = member.visualTint
+				else
+					member.outline.Color = if ready then Color3.fromRGB(255, 222, 124) else Color3.fromRGB(105, 200, 223)
+					if member.status:GetAttribute("FieldSupportVisualActive") == true then
+						member.status:SetAttribute("FieldSupportVisualActive", false)
+						member.nameText.Text = member.name
+						member.statusText.Text = member.roleLabel .. " · 자동 지원"
+						member.statusText.TextColor3 = Color3.fromRGB(168, 210, 190)
+					end
+				end
+				member.status:SetAttribute("SupportNextSkill", id or "")
 			end
-			ultimate.Text = if (pl.masteryRank or 1) < 8 then "필살기 8단" elseif support.ultimate >= 100 and now >= support.nextUltimate then "필살기!" else string.format("필살기 %d%%", math.floor(support.ultimate))
+			ultimate.Text = if support.ultimate >= 100 and now >= support.nextUltimate then "필살기!" else string.format("필살기 %d%%", math.floor(support.ultimate))
+			ultimate:SetAttribute("UltimateRank", pl.masteryRank or 1)
 			ultimate:SetAttribute("UltimateGauge", support.ultimate)
-			ultimate:SetAttribute("UltimateReady", (pl.masteryRank or 1) >= 8 and support.ultimate >= 100 and now >= support.nextUltimate)
+			ultimate:SetAttribute("UltimateReady", support.ultimate >= 100 and now >= support.nextUltimate)
 		end))
 	end)()
 
@@ -12331,9 +12394,9 @@ function FieldScene.start(opts)
 			pad.AnchorPoint = Vector2.new(0, 1)
 			local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 			-- 짧은 가로 화면에서도 동료 카드 두 장 아래에 이동패드를 확보한다.
-			local padSize = if viewport.X > viewport.Y then math.clamp(viewport.Y - 272, 44, 150) else 150
+			local padSize = if viewport.X > viewport.Y then math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal) else MobileUI.MapNormal
 			pad.Position = UDim2.new(0, if viewport.X > viewport.Y and viewport.Y < 316 then 226 else 28,
-				1, if padSize < 150 then -12 else -28)
+				1, -18)
 			pad.Size = UDim2.fromOffset(padSize, padSize)
 			pad.BackgroundColor3 = Color3.fromRGB(20, 28, 40)
 			pad.BackgroundTransparency = 0.55
@@ -12359,7 +12422,7 @@ function FieldScene.start(opts)
 			local lastLow, lastRoll = 0, 0
 			local function setFrom(pos: Vector3)
 				local c = pad.AbsolutePosition + pad.AbsoluteSize / 2
-				local d = (Vector2.new(pos.X, pos.Y) - c) / 42
+				local d = (Vector2.new(pos.X, pos.Y) - c) / math.max(20, pad.AbsoluteSize.X * 0.28)
 				vec = if d.Magnitude > 1 then d.Unit else d
 				-- 튕기기(플릭): 스틱을 0.12초 안에 끝까지 빠르게 밀면 그 방향으로 구른다(적이 가까울 때만)
 				local nowF = os.clock()
@@ -12573,7 +12636,7 @@ function FieldScene.start(opts)
 	end))
 
 	refresh()
-	say("공격 F · 회피 R · 방어 G · 숙련 연타 · 동료 호출 · 8단 필살기")
+	say("공격 F · 회피 R · 방어 G · 동료 자동 지원 · 필살기")
 	-- [필드 입장] 큰 탐험 맵의 생성 중 서버/항구 시점이 캐릭터를 되돌렸다면 기존 출발 좌표로 한 번 복구한다.
 	local readyCharacter = player.Character
 	local readyRoot = readyCharacter and readyCharacter:FindFirstChild("HumanoidRootPart")

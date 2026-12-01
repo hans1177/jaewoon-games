@@ -712,7 +712,10 @@ test('Mare trade 69-item 3D practice stays source-bound and feeds existing Vibe 
   assert.match(fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8'),/lastPreviewRun\.visualObservationCount=observed/);
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.match(workflow,/schedule:\s*\n\s*- cron: '2,7,12,17,22,27,32,37,42,47,52,57 \* \* \* \*'/);
-  assert.equal((fs.readFileSync('tools/devloop/assets_wanted.py','utf8').match(/time\.time\(\) \/\/ 300/g)||[]).length,2);
+  const animalPractice=script.split('def animal_source_practice():')[1].split('\ndef ')[0];
+  const animalPreview=script.split('def render_animal_review_candidates(')[1].split('\ndef ')[0];
+  assert.match(animalPractice,/time\.time\(\) \/\/ 300/);
+  assert.match(animalPreview,/time\.time\(\) \/\/ 300/);
   assert.match(workflow,/id: animal_practice\s*\n\s*if: \$\{\{ env\.MARE_MODELS_ONLY == 'true' \}\}/);
   assert.match(workflow,/run: node tools\/mare-essentia-upload-assets\.mjs --animal-source-preflight/);
   const sourceSearch=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8').split("if (process.argv.includes('--animal-source-preflight'))")[1].split('const key = process.env.ROBLOX_OPEN_CLOUD_API_KEY')[0];
@@ -1075,10 +1078,84 @@ print('MARE_ALTERNATE_RETRY_FIXTURES=4')
   assert.match(uploader,/PARTIAL_SOURCE_OBSERVATION_RETRY_REQUIRED/);
   assert.match(uploader,/FREE_QUOTA_LIMIT/);
   assert.match(source,/SOURCE_GEOMETRY_REPAIR_REQUIRED/);
-  assert.match(source,/\(retry, 1\), \(quality, 1\), \(preferred, 1\), \(fresh, 3\)/);
+  assert.match(source,/\(quality, 1\), \(retry, 1\), \(preferred, 1\), \(fresh, 3\)/);
+  assert.match(uploader,/FREE_VISION_QUOTA_RETRY_REQUIRED/);
+  assert.match(uploader,/quotaBlocked=!localConfigured&&statuses\.includes\(429\)/);
+  const priorityFixture=String.raw`
+import pathlib
+from textwrap import dedent
+s=pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf8')
+start=s.index('    quality.sort(key=lambda row:')
+end=s.index('    selected = []',start)
+code=compile(dedent(s[start:end]),'quality-priority','exec')
+base={'name':'unfinished','modelMembers':[{'sha256':'same'}]}
+ready={'name':'ready','modelMembers':[{'sha256':'same'}],
+       'lastQualityCandidate':{'state':'QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON','sourceMemberSha256':'same','sha256':'derived'},
+       'lastQualityComparison':{'state':'QUALITY_COMPARISON_RETRY_REQUIRED','sourceMemberSha256':'same','candidateSha256':'derived'}}
+stale=dict(ready,name='stale',lastQualityComparison=dict(ready['lastQualityComparison'],candidateSha256='other'))
+quality=[base,stale,ready]
+exec(code,{'quality':quality})
+assert [row['name'] for row in quality]==['ready','unfinished','stale']
+print('MARE_QUALITY_RETRY_PRIORITY=PASS')
+`;
+  assert.match(execFileSync('python3',['-c',priorityFixture],{encoding:'utf8',timeout:15000}),/MARE_QUALITY_RETRY_PRIORITY=PASS/);
   assert.match(mesh,/CATMULL_CLARK_BUDGETED_ONE_LEVEL/);
+  assert.match(mesh,/CATMULL_CLARK_BUDGETED_TWO_LEVELS/);
+  const surfaceBudgetFixture=String.raw`
+import pathlib
+from types import SimpleNamespace as N
+s=pathlib.Path('tools/vibe_mesh_audit.py').read_text(encoding='utf8')
+start=s.index("        predicted = result['triangles']")
+end=s.index("        for obj, level, _ in selected:",start)
+from textwrap import dedent
+code=compile(dedent(s[start:end]),'surface-budget','exec')
+def mesh(name,faces):
+    return N(name=name,data=N(polygons=[N(vertices=(0,1,2)) for _ in range(faces)]))
+for faces,expected in [(60,1440),(200,1200),(400,2400)]:
+    ns={'result':{'triangles':faces},'meshes':[mesh('original',faces)]}
+    exec(code,ns)
+    assert ns['predicted']==expected
+    assert ns['selected'][0][1]==(2 if faces==60 else 1)
+try:
+    exec(code,{'result':{'triangles':10},'meshes':[mesh('tiny',10)]})
+    raise AssertionError('unreachable source accepted')
+except ValueError as exc:
+    assert str(exc)=='ANIMAL_QUALITY_BUDGET_UNREACHABLE'
+print('MARE_ANIMAL_SURFACE_BUDGET_FIXTURES=4')
+`;
+  assert.match(execFileSync('python3',['-c',surfaceBudgetFixture],{encoding:'utf8',timeout:15000}),/MARE_ANIMAL_SURFACE_BUDGET_FIXTURES=4/);
   assert.match(mesh,/ANIMAL_QUALITY_WEIGHT_INVALID/);
+  assert.match(mesh,/bpy\.data\.scenes\.remove\(scene\)/);
+  assert.match(mesh,/use_selection=True, use_active_scene=True/);
+  assert.match(mesh,/len\(exported_doc\.get\('scenes', \[\]\)\) != 1 or exported_doc\.get\('cameras'\)/);
+  assert.ok(mesh.indexOf('bpy.data.scenes.remove(scene)') < mesh.indexOf('bpy.ops.export_scene.gltf(filepath=str(candidate)'));
   assert.match(source,/ANIMAL_QUALITY_CANDIDATE_REGRESSION/);
+  assert.match(source,/MARE_ANIMAL_QUALITY_STRUCTURE_FAILURE/);
+  const structureFixture=String.raw`
+import pathlib,json
+from textwrap import dedent
+s=pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf8')
+start=s.index('                        structure_findings = []')
+end=s.index('                        before_doc =',start)
+code=compile(dedent(s[start:end]),'quality-structure','exec')
+before={'triangles':300,'jointCount':20,'animationCount':3}
+after={'triangles':1200,'jointCount':20,'animationCount':3,'mobileGeometryWithinBudget':True}
+for key,value,expected in [('triangles',1201,'EXPORTED_TRIANGLES'),('jointCount',21,'JOINT_COUNT'),('animationCount',2,'ANIMATION_COUNT'),('mobileGeometryWithinBudget',False,'MOBILE_BUDGET')]:
+    evidence={}
+    ns={'before_geometry':before,'after_geometry':dict(after,**{key:value}),'repair':{'trianglesAfter':1200},'quality_evidence':evidence,'row':{'name':'fixture'},'json':json}
+    try:
+        exec(code,ns)
+        raise AssertionError('invalid structure accepted')
+    except ValueError as exc:
+        assert str(exc)=='ANIMAL_QUALITY_CANDIDATE_STRUCTURE'
+    assert evidence['structureFindings']==[expected]
+    assert evidence['structureMeasurement']['animationsBefore']==3
+ns={'before_geometry':before,'after_geometry':after,'repair':{'trianglesAfter':1200},'quality_evidence':{},'row':{'name':'fixture'},'json':json}
+exec(code,ns)
+assert not ns['quality_evidence']
+print('MARE_ANIMAL_STRUCTURE_FIXTURES=5')
+`;
+  assert.match(execFileSync('python3',['-c',structureFixture],{encoding:'utf8',timeout:15000}),/MARE_ANIMAL_STRUCTURE_FIXTURES=5/);
   assert.match(source,/QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON/);
   assert.match(source,/ANIMAL_QUALITY_CANDIDATE_FRAME_HASH/);
   assert.match(uploader,/SOURCE_QUALITY_MODEL_HASH/);
@@ -1114,9 +1191,12 @@ def row():
     return {'name':'goat','sourceSha256':'b'*64,'modelMembers':[{'sha256':member}], 'geometry':{}}
 def run(old):
     report={'candidates':[row()]}
-    prior={'animalSourcePractice':{'candidates':[old],'lastPreviewRun':{'runId':'123'}}}
+    history={'runId':'123','studioSourcePriority':{'missingAssetKeys':['Town/istanbul_landmark_base']},'sceneDatasetSources':{'istanbul_landmark_base':'NO_CC0_DATASET_MATCH'}}
+    prior={'animalSourcePractice':{'candidates':[old],'lastPreviewRun':history}}
     with patch.object(subprocess,'check_output',return_value=json.dumps(prior).encode()):
         render_animal_review_candidates(report,'')
+    assert report['lastPreviewRun']==history
+    assert 'studioSourcePriority' not in report and 'sceneDatasetSources' not in report
     return report['candidates'][0]
 old=row()
 old['sourcePreview']={'state':'RENDERED_AWAITING_VISUAL_REVIEW','sourceMemberSha256':member,'registrationApproved':False,'visualQualityApproved':False,'artifactDirectory':'old','frames':[{'name':'front.png','sha256':'c'*64}]}
@@ -1174,7 +1254,7 @@ import ast, csv, json, struct, math, hashlib, os, re, tempfile, http.client
 from unittest.mock import patch
 from pathlib import Path
 tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
-names={'inspect_held_animal_glb','restore_pinned_animal_glb','gobkit_animal_sources','read_gobkit_free','scene_source_targets'}
+names={'read_json','inspect_held_animal_glb','restore_pinned_animal_glb','gobkit_animal_sources','read_gobkit_free','scene_source_targets'}
 exec(compile(ast.Module(body=[node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name in names],type_ignores=[]),'assets_wanted.py','exec'))
 def glb(triangles=1000, bad_index=False, nan=False, negative_accessor=False, external=False, invalid_joint=False):
     pos=struct.pack('<9f',0,0,0,1,0,0,0,1,float('nan') if nan else 0)
@@ -1269,6 +1349,14 @@ def catalog(model, listed=True):
     return {'schemaVersion':2,'glbs':[url] if listed else [],'packs':[{'models':[model]}]}
 assert gobkit_animal_sources(catalog(entry),['pigeon','penguin'])=={'pigeon':{'name':'Pigeon','url':url,'license':license_text}}
 assert gobkit_animal_sources(catalog(entry,False),['pigeon'])=={}
+assert gobkit_animal_sources(catalog(entry),['pigeon'],excluded_urls={url})=={}
+alternative='https://gobkit.com/freebies/animal014/Pigeon.glb'
+assert gobkit_animal_sources({'schemaVersion':2,'glbs':[url,alternative],'packs':[{'models':[entry,{**entry,'url':alternative}]}]},['pigeon'],excluded_urls={url})['pigeon']['url']==alternative
+# 실제 기존 수급 함수의 선택 구간으로 중복 URL 뒤의 다음 후보가 한도를 채우는지 검증한다.
+block=next(node for node in ast.walk(tree) if isinstance(node,ast.For) and isinstance(node.iter,ast.BinOp) and ast.unparse(node.iter)=='primary + extra')
+ns={'primary':[(False,'pigeon'),(True,'same'),(True,'next')],'extra':[(True,'third')],'catalog':{'pigeon':{'url':url}},'scene_catalog':{'same':{'url':url},'next':{'url':alternative},'third':{'url':'third-url'}},'picks':[],'selected_urls':set(),'remaining':3}
+exec(compile(ast.Module(body=[block],type_ignores=[]),'source-selection','exec'),ns)
+assert ns['picks']==[(False,'pigeon'),(True,'next'),(True,'third')]
 assert gobkit_animal_sources(catalog({**entry,'license':'CC BY'}),['pigeon'])=={}
 assert gobkit_animal_sources(catalog({**entry,'name':'Rockhopper Penguin'}),['penguin'])=={}
 assert gobkit_animal_sources(catalog({**entry,'url':'https://example.com/Pigeon.glb'}),['pigeon'])=={}
@@ -1315,12 +1403,17 @@ with tempfile.TemporaryDirectory() as root:
     hold.mkdir(parents=True)
     (hold/'gobkit-free-a_lamp.glb').touch()
     (hold/'gobkit-free-a_lamp.glb.license.json').touch()
+    held_people=Path(root)/'assets'/'inbox-hold'/'People'
+    held_people.mkdir(parents=True)
+    (held_people/'gobkit-free-hair_korea_male.glb').touch()
     status={}
     battle_status={}
     outstanding=scene_source_targets({'Town/a_house_1':{'assetId':'10','assetType':'Model','usePermissionGranted':True},
                                       'Town/b_house_1':{'assetId':'11','assetType':'Image','usePermissionGranted':True},
                                       'Town/korea_house_1':{'assetId':'13','assetType':'Model','usePermissionGranted':True},
                                       'Town/desert_house_1':{'assetId':'14','assetType':'Model','usePermissionGranted':False},
+                                      'People/outfit_korea_coat':{'assetId':'17','assetType':'Model','usePermissionGranted':True},
+                                      'People/outfit_korea_boot':{'assetId':'18','assetType':'Model','usePermissionGranted':False},
                                       'Naval/ship-ghost':{'assetId':'15','assetType':'Model','usePermissionGranted':True},
                                       'Monsters/siren':{'assetId':'16','assetType':'Model','usePermissionGranted':True},
                                       'Naval/sea_test_far':{'assetId':'12','assetType':'Model','usePermissionGranted':True}},status,battle_status)
@@ -1332,7 +1425,41 @@ with tempfile.TemporaryDirectory() as root:
     assert outstanding['hair_test']=='People' and outstanding['example']=='Monsters'
     assert outstanding['outfit_korea_vest']=='People' and outstanding['outfit_desert_stole']=='People'
     assert outstanding['hair_korea_female_old']=='People' and outstanding['hair_desert_male_child']=='People'
+    resident=status['residentAppearance']
+    assert resident['refinementCandidateCount']==0
+    assert resident['cultureCount']==2 and resident['planned']==38
+    assert all(outstanding['outfit_'+culture+'_'+slot+'_'+gender]=='People'
+               for culture in ('korea','desert') for slot in ('vest','coat') for gender in ('male','female'))
+    assert resident['registeredModelRights']==1 and resident['registrationOrRightsRepair']==1
+    assert resident['sourcePresentReviewRequired']==1 and resident['missingOriginal']==35
+    assert resident['nativeRuntimeVerified'] is False and resident['visualQualityApproved'] is False
+    assert not {'outfit_korea_coat','outfit_korea_boot','hair_korea_male'} & outstanding.keys()
+    # 해시가 맞는 기존 머리만 가공 후보로 보고, 완성 원본으로 계산하지 않는다.
+    import hashlib, struct
+    people=Path(root)/'assets'/'people'
+    people.mkdir(parents=True,exist_ok=True)
+    source=glb()
+    digest=hashlib.sha256(source).hexdigest()
+    (people/'hair_low_bun.glb').write_bytes(source)
+    (people/'hair_low_bun.glb.license.json').write_text(json.dumps({'license':'CC0-1.0','author':'fixture','source':'fixture','sourceSha256':digest}),encoding='utf-8')
+    entry={'assetId':'19','assetType':'Model','usePermissionGranted':True,'license':'CC0-1.0','sourceSha256':digest}
+    reuse_status={}
+    reuse=scene_source_targets({'People/hair_low_bun':entry},reuse_status,{})
+    korea=next(row for row in reuse_status['residentAppearance']['cultures'] if row['culture']=='korea')
+    candidate=next(item for item in korea['assets'] if item['assetKey']=='People/hair_korea_female')
+    assert candidate['state']=='MISSING_ORIGINAL' and candidate['refinementCandidate']['sourceSha256']==digest
+    assert candidate['refinementCandidate']['automaticBindingAllowed'] is False and reuse['hair_korea_female']=='People'
+    (people/'hair_low_bun.glb').write_bytes(source+b'x')
+    bad={}
+    scene_source_targets({'People/hair_low_bun':entry},bad,{})
+    assert bad['residentAppearance']['refinementCandidateCount']==0
     assert outstanding['sailor_work']=='Motion' and outstanding['otter_rig']=='Rig'
+    motion=status['motionImplementation']
+    assert motion['nativeRuntimeVerified'] is False
+    assert motion['residentWorkTargets']==['Motion/sailor_work']
+    assert next(row for row in motion['animals'] if row['species']=='otter')['assets'][0]['state']=='MISSING_ORIGINAL'
+    assert next(row for row in motion['animals'] if row['species']=='siren')['assets'][0]['state']=='SOURCE_INSPECTION_PENDING'
+    assert 'siren_rig' not in outstanding
     common=status['cultureCommon']
     assert common['cultureCount']==2 and common['planned']==16 and common['registeredModelRights']==1
     assert common['missingOriginal']==15 and common['heldUnverified']==0
@@ -1440,6 +1567,15 @@ test('Mare donkey rig candidate keeps original geometry and has real skinned joi
   assert.equal(license.license,'CC0-1.0');
   assert.equal(license.sourceGitBlobSha1,'408de349a14a3d270441fc61033f09646cdca866');
   assert.equal(license.runtimeVerified,false,'new asset cannot auto-replace existing donkey without Roblox visual QA');
+});
+
+test('Mare resident gender garment variants require registered loaded models and preserve common assets',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  assert.ok(pose.includes('local variant = alt .. "_" .. gender'));
+  assert.ok(pose.includes('if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end'));
+  assert.ok(pose.includes('local common = string.gsub(assetName, "_female$", "")'));
+  for(const slot of ['belt','cuff','boot'])assert.ok(pose.includes('local '+slot+' = npcOutfit and baseSlot == "outfit_'+slot+'"'));
+  assert.ok(pose.includes('if AssetIds["People/" .. selected[1]] and loaded and loaded:IsA("Model") then'));
 });
 
 // [주민 정면] 얼굴 표면은 머리의 원본 데칼 면을 따라야 한다. 몸통 축으로 반대쪽에 덧그리지 않는다.
@@ -3173,4 +3309,73 @@ test('approved art recovery covers all existing image directories and preserves 
  assert.ok(u.includes("(item.assetType === 'Image' && approvedImages[id] === sourceSha256)"));
  assert.ok(u.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
  execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
+});
+
+test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 원본 식별자를 검사한다', () => {
+  const code=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  for(const name of ["malabar","britain","wafrica","colonial","china","france","swahili","pacific","korea","iberia","desert","creole","seasia","italy","tropic","ottoman","brick","hanse","nordic","stone","med"]) for(const gender of ['male','female']) assert.ok(code.includes('outfit_'+name+'_coat_'+gender));
+  assert.ok(code.includes('uid in held_uids'));
+  assert.ok(code.includes('digest in held_hashes'));
+  const residentCollector=code.split('def collect_resident_objaverse(')[1].split('\ndef ')[0];
+  assert.match(residentCollector,/time\.time\(\) \/\/ 300/);
+  assert.ok(residentCollector.includes('(targets + targets)[start:start+3]'));
+  assert.ok(residentCollector.includes('if report["downloadAttempts"] >= 3:'));
+  assert.ok(code.includes('entry.get("license") != "cc0"'));
+  assert.ok(code.includes('collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
+  assert.ok(workflow.includes('MARE_RESIDENT_DATASET_PROOF_INVALID'));
+  assert.ok(residentCollector.includes('targets = [landmark] + targets[:2]'));
+  assert.ok(residentCollector.includes('"Town/" + name in observed'));
+  assert.ok(residentCollector.includes('proof["regionalAdaptationRequired"] = True'));
+  assert.ok(workflow.includes('HISTORICAL_LANDMARK_REFERENCE_ONLY'));
+  assert.ok(workflow.includes("[dataset_kind+'/'+name]"));
+  execFileSync('python3',['-c', [
+    'import ast,re',
+    'tree=ast.parse(open("tools/devloop/assets_wanted.py", encoding="utf-8").read())',
+    'fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="resident_dataset_identity")',
+    'ns={"re":re}; exec(compile(ast.Module(body=[fn],type_ignores=[]),"<identity>","exec"),ns)',
+    'check=ns["resident_dataset_identity"]; uid="a"*32',
+    'row={"uid":uid,"name":"Traditional Hanfu","user":{"username":"artist"},"isAgeRestricted":False}',
+    'assert check(row,uid,"artist","hanfu")',
+    'assert not check(row,"b"*32,"artist","hanfu")',
+    'assert not check(row,uid,"other","hanfu")',
+    'assert not check(row,uid,"artist","hanbok")',
+    'assert not check({**row,"isAgeRestricted":True},uid,"artist","hanfu")',
+    'collector=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="collect_resident_objaverse")',
+    'targets=dict((name,(query,terms)) for name,query,terms in ast.literal_eval(next(n.value for n in collector.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="targets")))',
+    'aliases=ast.literal_eval(next(n.value for n in collector.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="query_aliases"))',
+    'assert len(targets)==42 and set(aliases)<=set(targets)',
+    'terms=ast.literal_eval(next(n.value for n in collector.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="landmark_terms"))',
+    'assert re.search(terms,"Istanbul Sultan Ahmed Mosque",re.I)',
+    'assert re.search(terms,"Ottoman camii",re.I)',
+    'assert not re.search(terms,"Generic mosque",re.I)',
+    'assert not re.search(terms,"Istanbul modern apartment",re.I)',
+    'assert "한복 치마" in aliases["outfit_korea_coat_female"]',
+    'assert "Kerala mundu" in aliases["outfit_malabar_coat_male"]',
+    'assert re.search(targets["outfit_china_coat_female"][1],"传统襦裙")',
+    'assert not re.search(targets["outfit_wafrica_coat_female"][1],"Gele headwear",re.I)',
+    'assert not re.search(targets["outfit_iberia_coat_female"][1],"Mantilla veil",re.I)',
+    'assert not re.search(targets["outfit_creole_coat_female"][1],"Tignon headwrap",re.I)',
+  ].join('\n')],{stdio:'pipe'});
+});
+
+test('오너 자체 주민 외형 예외는 복장 헤어 착용 장신구에만 적용되고 원본 검수는 유지된다', () => {
+  const rules=fs.readFileSync('roblox-games/mare-essentia/docs/RULES.md','utf8');
+  const spec=fs.readFileSync('roblox-games/mare-essentia/docs/residents/OUTFIT_SPEC.md','utf8');
+  const agent=fs.readFileSync('AGENTS.md','utf8');
+  for(const doc of [rules,spec,agent]) for(const prefix of ['outfit_','hair_','acc_']) assert.ok(doc.includes(prefix));
+  const code=fs.readFileSync('tools/devloop/register_asset.py','utf8');
+  const upload=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  assert.ok(code.includes('or kind != "People"'));
+  assert.ok(code.includes('m.get("reviewedSha256") != h'));
+  assert.ok(code.includes('m.get("r15FitQa") != "PASS"'));
+  assert.ok(upload.includes("const projectResidentAppearance = characterFinish && sourceLicense?.license === 'PROJECT_ORIGINAL_ART'"));
+  assert.ok(upload.includes("sourceLicense.source === 'owner-directed-original-resident-appearance'"));
+  assert.ok(upload.includes("sourceLicense.license !== 'CC0-1.0' && !projectResidentAppearance"));
+  assert.ok(upload.includes('sourceLicense.reviewedSha256 !== digest'));
+  assert.ok(upload.includes('R15_PROJECT_APPEARANCE_GEOMETRY_PBR_INVALID'));
+  assert.ok(upload.includes('triangles > 6000'));
+  assert.ok(upload.includes('R15_EXTERNAL_CC0_PROOF_REQUIRED'));
+  execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:code,encoding:'utf8'});
+  execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
 });

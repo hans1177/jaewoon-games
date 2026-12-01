@@ -1034,7 +1034,31 @@ function executeLuauArgs(schema,studioId,code,datamodelType='Client'){
   }
   return fillRequired(args,schema);
 }
-function mouseClickItem(schema,x,y){
+function mouseClickItem(schema,x,y,scrollDelta=0){
+  if(scrollDelta!==0){
+    // [공식 입력] 실제 스키마가 스크롤 동작과 방향을 선언할 때만 사용한다.
+    const props=schemaProps(schema),item={};
+    const isScroll=v=>/^(scroll|mousewheel|mousescroll|mousewheelscroll|scrollwheel)$/i.test(String(v).replace(/[_ -]/g,''));
+    const actionKey=Object.keys(props).find(k=>/^(action|type|event|operation)$/i.test(k)&&Array.isArray(props[k]?.enum)&&props[k].enum.some(isScroll));
+    if(!actionKey)throw new Error('STUDIO_MCP_MOUSE_SCROLL_ACTION_UNSUPPORTED');
+    item[actionKey]=props[actionKey].enum.find(isScroll);
+    let hasDirection=false,hasX=false,hasY=false;
+    for(const [name,def] of Object.entries(props)){
+      if(/^(x|screen.?x|position.?x)$/i.test(name)){item[name]=Math.round(x);hasX=true;continue;}
+      if(/^(y|screen.?y|position.?y)$/i.test(name)){item[name]=Math.round(y);hasY=true;continue;}
+      if(/position|coordinates|screen.?point/i.test(name)&&def.type==='object'){item[name]={x:Math.round(x),y:Math.round(y)};hasX=true;hasY=true;continue;}
+      if(/^(scroll.?direction|direction)$/i.test(name)&&Array.isArray(def.enum)){
+        const dir=def.enum.find(v=>String(v).toLowerCase()===(scrollDelta>0?'up':'down'));
+        if(dir!==undefined){item[name]=dir;hasDirection=true;}continue;
+      }
+      if(/^(scroll.?delta|wheel.?delta|delta.?y|scroll.?y|delta)$/i.test(name)&&['number','integer'].includes(def.type)){
+        item[name]=scrollDelta;hasDirection=true;continue;
+      }
+    }
+    if(!hasDirection||!hasX||!hasY)throw new Error('STUDIO_MCP_MOUSE_SCROLL_SCHEMA_UNSUPPORTED');
+    return fillRequired(item,schema);
+  }
+
   const props=schemaProps(schema),item={};
   for(const [name,def] of Object.entries(props)){
     if(/^(x|screen.?x|position.?x)$/i.test(name)){item[name]=Math.round(Number(x)||0);continue;}
@@ -1045,7 +1069,7 @@ function mouseClickItem(schema,x,y){
   }
   return fillRequired(item,schema);
 }
-function mouseClickArgs(schema,studioId,x,y){
+function mouseClickArgs(schema,studioId,x,y,scrollDelta=0){
   const args={};setStudioId(args,schema,studioId);
   const props=schemaProps(schema);
   // [MCP 입력] Play 중 게임 화면의 사용자 클릭은 공식 Client DataModel로 명시한다.
@@ -1055,8 +1079,8 @@ function mouseClickArgs(schema,studioId,x,y){
     args[contextKey]=Array.isArray(def.enum)?datamodelEnumValue(def,'Client'):'Client';
   }
   const actionsKey=Object.keys(props).find(k=>/actions|events|inputs/i.test(k)&&props[k]?.type==='array');
-  if(actionsKey)args[actionsKey]=[mouseClickItem(props[actionsKey]?.items||{},x,y)];
-  else{const built=mouseClickItem(schema,x,y);for(const [k,v] of Object.entries(built))if(!/studio.*id/i.test(k))args[k]=v;}
+  if(actionsKey)args[actionsKey]=[mouseClickItem(props[actionsKey]?.items||{},x,y,scrollDelta)];
+  else{const built=mouseClickItem(schema,x,y,scrollDelta);for(const [k,v] of Object.entries(built))if(!/studio.*id/i.test(k))args[k]=v;}
   return fillRequired(args,schema);
 }
 function pngDimensions(buffer){
@@ -2717,7 +2741,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
   fs.mkdirSync(outDir,{recursive:true});
   const report={
     sourceRevision:clean(sourceRevision),
-    log:[],errors:[],stepTimings:[],consoleCapture:{captured:false},
+    log:[],errors:[],stepFailures:[],stepTimings:[],consoleCapture:{captured:false},
     summary:{
       plannedSteps:steps.length,
       completedSteps:0,
@@ -2738,13 +2762,17 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
   const mareScript=steps.some(st=>st.type==='click_from_luau'&&st.code.includes('"프랑스"'));
   if(mareScript)report.visualSamples=[];
   const voyageDiagnostics=new Set();
+  const assetDemandObservations=new Set();
   const inspectVoyageConsole=response=>{
-    if(!mareScript)return;
     const entries=collectStudioConsoleEntries(response,[]);
     const messages=entries.length?entries.map(row=>row.message):flattenText(response,[]);
     for(const line of messages.flatMap(value=>value.split(/\r?\n/))){
       const match=line.match(/\[Game\] (?:3D 항해 오류, 2D로 대체|voyage scene error):?[^\r\n]*/i);
-      if(match)voyageDiagnostics.add(match[0].slice(0,300));
+      if(mareScript&&match)voyageDiagnostics.add(match[0].slice(0,300));
+      // [실측 수요] 일반 출력은 오류로 분류하지 않고 기존 보고서에 정확한 키만 보존한다.
+      const demand=line.match(/\[QA\] ASSET_SOURCE_DEMAND (?:Town|Naval|Terrain|Monsters)\/[a-z0-9_-]+(?=\s|$)/);
+      const landmark=line.match(/\[QA\] PORT_ASSET_IMPORT_OBSERVED port=[a-z0-9_]+ level=[2-5] unique=\d+ sceneryExpected=(?:\d+|nil) sceneryFailed=(?:\d+|nil) missingLandmark=[a-z0-9_]+(?=\s|$)/);
+      if(assetDemandObservations.size<512&&(demand||landmark))assetDemandObservations.add((demand||landmark)[0]);
     }
   };
   let studioId='',started=false;
@@ -2824,6 +2852,45 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           report.motionExports.push({atomId:atom.atomId,file,sourceRevision:report.sourceRevision,sourceHash,sha256:result.sha256,
             bytes:result.bytes.length,keyframes:result.keyframes,duration:result.duration,rig:'R15',
             status:'STUDIO_SERIALIZED_UPLOAD_PENDING',roundTripVerified:true,registered:false,runtimeVerified:false,productionVerified:false});
+        }else if(st.type==='save_rejoin'){
+          // [실제 저장·재접속] 기존 F9의 공식 Studio 종료/시작 경로를 사용한다.
+          if(st.ctx!=='Client'||!st.code.includes('GUIDE_SAVE_SNAPSHOT='))throw new Error('STUDIO_SAVE_REJOIN_CONTRACT_INVALID');
+          const oldTimeout=client.timeoutMs;
+          client.timeoutMs=90000;
+          const snapshot=async()=>{
+            const output=await luau('Client',st.code);
+            const marker=output.split(/\r?\n/).find(line=>line.startsWith('GUIDE_SAVE_SNAPSHOT='));
+            if(!marker)throw new Error('STUDIO_SAVE_REJOIN_SNAPSHOT_MISSING:'+output.slice(-300));
+            const row=JSON.parse(marker.slice('GUIDE_SAVE_SNAPSHOT='.length));
+            if(!Number.isSafeInteger(row.userId)||typeof row.captain!=='string'||!row.captain||typeof row.nation!=='string'||typeof row.port!=='string'
+              ||!Number.isFinite(row.coins)||!Number.isFinite(row.fame)||!Number.isSafeInteger(row.done)||row.done<1
+              ||!Array.isArray(row.ship)||!Array.isArray(row.goods)||!Array.isArray(row.careers)||!Array.isArray(row.tech)
+              ||!Array.isArray(row.course)||row.course.filter(q=>q[1]==='done').length!==row.done)
+              throw new Error('STUDIO_SAVE_REJOIN_SNAPSHOT_INVALID');
+            return row;
+          };
+          report.saveRejoin={pass:false,restartOk:false,before:null,after:null,changedFields:[]};
+          try{
+            report.saveRejoin.before=await snapshot();
+            const restartTool=client.tool('start_stop_play');
+            await client.call('start_stop_play',startStopArgs(restartTool.inputSchema||{},studioId,false));
+            started=false;
+            await wait(900);
+            await client.call('start_stop_play',startStopArgs(restartTool.inputSchema||{},studioId,true));
+            started=true;
+            await wait(2800);
+            report.saveRejoin.after=await snapshot();
+            report.saveRejoin.restartOk=true;
+            const {before,after}=report.saveRejoin;
+            report.saveRejoin.changedFields=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(key=>stableSha256(before[key]??null)!==stableSha256(after[key]??null));
+            if(report.saveRejoin.changedFields.length)throw new Error('STUDIO_SAVE_REJOIN_STATE_MISMATCH:'+report.saveRejoin.changedFields.join(','));
+            report.saveRejoin.pass=true;
+            report.log.push({step:n,out:'GUIDE_SAVE_REJOIN_PASS',saveRejoin:report.saveRejoin});
+            console.log('STUDIO_SAVE_REJOIN_PASS=TRUE');
+          }catch(error){
+            report.saveRejoin.error=String(error?.message||error);
+            throw error;
+          }finally{client.timeoutMs=oldTimeout;}
         }else if(st.type==='wait'){
           await wait(st.ms||1000);
         }else if(st.type==='luau'){
@@ -2903,6 +2970,27 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           const code=st.type==='click_text'
             ?'local p=game:GetService("Players").LocalPlayer.PlayerGui local out="NONE" local bestY=nil for _,d in ipairs(p:GetDescendants()) do if d:IsA("TextButton") and d.Text==\''+String(st.text).replace(/'/g,"")+'\' and d.Visible and d.AbsoluteSize.X>0 and (bestY==nil or d.AbsolutePosition.Y<bestY) then bestY=d.AbsolutePosition.Y out=string.format("%d,%d",math.floor(d.AbsolutePosition.X+d.AbsoluteSize.X/2),math.floor(d.AbsolutePosition.Y+d.AbsoluteSize.Y/2)) end end return out'
             :st.code;
+          // [실제 스크롤] 위치는 읽기만 하고 공식 마우스 입력 결과로 캔버스 이동을 확인한다.
+          if(st.scrollCode){
+            let previous=null,ready=false;
+            for(let attempt=0;attempt<=24;attempt++){
+              const observation=await luau('Client',st.scrollCode);
+              if(observation.includes('GUIDE_SCROLL_TARGET_READY')||observation.includes('GUIDE_SCROLL_NOT_APPLICABLE')){ready=true;break;}
+              const probe=observation.match(/(?:^|\n)GUIDE_SCROLL=(\d+),(\d+),(-?1),(\d+)/);
+              if(!probe)throw new Error('STUDIO_SCROLL_TARGET_PROBE_INVALID');
+              const [,x,y,delta,position]=probe.map(Number);
+              if(previous&&previous.position===position&&previous.x===x&&previous.y===y)throw new Error('STUDIO_SCROLL_NO_CANVAS_MOVEMENT');
+              if(attempt===24)break;
+              const mt=client.tool('user_mouse_input');
+              const args=mouseClickArgs(mt.inputSchema||{},studioId,x,y,delta);
+              const response=await client.call('user_mouse_input',args);
+              if(response?.isError===true)throw new Error('STUDIO_SCROLL_INPUT_REJECTED');
+              previous={x,y,position};
+              report.log.push({step:n,scroll:{x,y,delta,before:position}});
+              await wait(650);
+            }
+            if(!ready)throw new Error('STUDIO_SCROLL_TARGET_NOT_REACHED');
+          }
           const out=await luau(st.type==='click_text'?'Client':(st.ctx||'Client'),code);
           const m=out.match(/(?:^|\n)\s*(-?\d+),(-?\d+)(?=\s|$)/);
           const label=st.type==='click_text'?st.text:(st.label||'luau');
@@ -2992,10 +3080,147 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       }catch(e){
         // [스튜디오 실패 증거] 스택 경로가 앞부분을 채워 실제 Lua 오류가 잘리는 문제를 바로잡는다.
         // 오류일 때 한 번만 상세 원인을 기록하며 통과 판정이나 재시도 흐름은 바꾸지 않는다.
-        const failureText=clean(e?.message||e);
+        let failureText=clean(e?.message||e);
         report.errors.push('step'+n+':'+(failureText.length>300
           ?failureText.slice(0,110)+' [중간 생략] '+failureText.slice(-165):failureText));
         report.summary.completedSteps=n+1;
+        // [종합 검사] 검증된 읽기 전용 메뉴 단언만 사진 촬영 뒤 독립 메뉴 진입까지 계속한다.
+        // 상태 변경, 클릭, 통신 장애, 시작/전투/저장 및 복구 경계가 없는 단계는 기존 중단을 유지한다.
+        const assertionMarker=/AssistantCommand:\d+:\s*([A-Z][A-Z0-9_]{3,100})/.exec(failureText)?.[1]||'';
+        const nextCapture=steps[n+1];
+        const nextReset=steps[n+2];
+        const menuObservation=st.type==='luau'&&(st.ctx||'Client')==='Client'
+          &&/^(?:-- \[실제 전환\]|-- \[통합 항해 장부\]|-- \[교역 기존 기능\])/.test(st.code||'')
+          &&assertionMarker&&(/^(?:QA_NAV_|FACILITY_|ROUTE_|TRADE_)/.test(assertionMarker))
+          &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker))
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone)\s*\(|\bInstance\.new\s*\(/.test(st.code);
+        const independentMenuReset=nextReset?.type==='luau'&&(nextReset.ctx||'Client')==='Client'
+          &&/^workspace:SetAttribute\('DevCall','(?:Tab_[a-z]+|Yard)'\) return '[^'\r\n]+'$/.test(nextReset.code||'');
+        // [독립 런타임 관측] 실제로 검토한 읽기 전용 검사만 실패를 수집한다.
+        const observationRules=[
+          [/^-- \[함대전 실증\]/,/^NAVAL_BATTLE_(?:ACTIVE_GUI_COUNT|SCENE_MISSING|SCENE_EMPTY)$/],
+          [/^-- \[마을 동선 검증\]/,/^(?:NPC_ROUTE_(?:AUDIT_FAILED|INSPECTION_EMPTY|METRICS_MISSING)|PORT_COAST_CLIFF_RENDER_MISSING)$/],
+          [/^-- \[탐험 HUD·실제 동작\]/,/^FIELD_(?:WEAPON_(?:QUICKSWAP_MISSING|CHOICES_NOT_TWO)|DODGE_(?:HUD_MISSING|ICON_MISSING|ICON_UNAPPROVED|TOUCH_ICON_BAD)|ATTACK_(?:HUD_MISSING|ICON_MISSING|WEAPON_ICON_UNAPPROVED|TOUCH_PRIORITY_BAD)|MOTION_ACTOR_SAMPLE_TOO_SMALL|ACTOR_BLINK)$/],
+          [/^-- \[확장 02\]/,/^(?:PORT_PALETTE_(?:STYLE_MISSING|COLOR_MISSING)|PORT_181_(?:PALETTE_VARIETY_LOW|FORM_VARIETY_LOW))$/],
+          [/^-- \[확장 03\]/,/^FIELD_EXT_WORLD_TOO_EMPTY$/],
+          [/^-- \[확장 05\]/,/^FIELD_EXT_TOUCH_BUTTON_(?:MISSING|DISABLED|TOO_SMALL|CLIPPED)$/],
+          [/^-- \[확장 06\]/,/^FIELD_EXT_HITBOX_(?:BUTTON_MISSING|NOT_AT_BUTTON)$/],
+          [/^-- \[확장 07\]/,/^FIELD_EXT_(?:CARD_GAIN_BLOCKING|CARD_GAIN_ACTIVE_BUTTON|NOTICE_DISABLED_COMBAT)$/],
+          [/^-- \[확장 08\]/,/^FIELD_EXT_RENDER_OBSERVATION_MISSING$/],
+          [/^-- \[지상전투 독립 관측\]/,/^(?:MOTION_(?:ENEMY_ROLE_MISSING|ROLE_ACTOR_MISSING|BOSS_ACTOR_MISSING|UNEXPECTED_ENEMY_ROLE|ENEMY_ROLE_VARIETY_FAIL|MONSTER_JOINTS_STATIC)|R15_ENEMY_(?:BODY_MISSING|MOTION_STYLE_MISSING|PERSONALITY_MISSING|SILHOUETTES_IDENTICAL)|FIELD_(?:MOB_STYLE_MISSING|MOB_STYLES_NOT_VARIANT|COMPANION_COMBAT_MODEL_PRESENT|PARTY_(?:ID_MISSING|ID_DUPLICATED|COMBAT_ENABLED|PORTRAIT_MISSING|NAME_MISSING|ROLE_MISSING|UI_INVALID|COMBAT_STATS_PRESENT|OVER_CAPACITY)|HARBOR_COMPANION_TELEPORTED))$/],
+          [/^-- \[지상전투 지형 조사 독립 검사\]/,/^FIELD_SURVEY_(?:ATTACHMENT_MISSING|KEY_CONFLICT|REACH_BLOCKED|PROMPTS_MISSING)$/]
+        ];
+        const independentRuntime=Boolean(mareScript&&st.type==='luau'&&(st.ctx||'Client')==='Client'
+          &&assertionMarker&&observationRules.some(([header,marker])=>header.test(st.code||'')&&marker.test(assertionMarker))
+          &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker))
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\b(?:Pose|FM)\.\w+\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(st.code));
+        // [주민 관절 검사] 기존 걷기·달리기 관절 측정에서만 자동 갱신 잠금 해제 후 독립 검사를 계속한다.
+        const motionCode=st.code||'';
+        const motionPhase=motionCode.includes('return "MOTION_WALK_CONTRALATERAL_PASS ')?'walk':
+          motionCode.includes('return "MOTION_RUN_CONTRALATERAL_PASS ')?'run':
+          motionCode.includes('return "MOTION_VILLAGER_GESTURES_PASS ')?'work':'';
+        const nextMotion=motionPhase==='walk'?'run':motionPhase==='run'?'attack':'';
+        const recoverableGait=Boolean(mareScript&&st.type==='luau'&&(st.ctx||'Client')==='Client'&&motionPhase
+          &&motionCode.startsWith('local RS=game:GetService("ReplicatedStorage")\nlocal Pose=require(')
+          &&motionCode.includes('scene:SetAttribute("R15MotionProbe",true)')
+          &&motionCode.includes('scene:SetAttribute("R15MotionProbe",false)')
+          &&motionCode.includes('Pose.makeR15Action(model,"'+motionPhase+'",0,')
+          &&/^MOTION_(?:SAME_SIDE_ARM_LEG_REVERSED|LEFT_RIGHT_NOT_ALTERNATING|ARMS_NOT_SWINGING_THROUGH_GAIT|LEGS_NOT_SWINGING_THROUGH_GAIT|WORLD_ARM_LEG_NOT_CROSSED|FORWARD_ARM_GOES_BACK|RETURN_ARM_GOES_BACK|CARRY_ARMS_BEHIND|REAL_VILLAGER_NOT_WALKING|VILLAGER_FACING_BACKWARDS)$/.test(assertionMarker)
+          &&motionCode.includes('"'+assertionMarker)
+          &&nextCapture?.type==='luau'&&(nextCapture.ctx||'Client')==='Client'
+          &&nextCapture.code==='local scene=assert(workspace:FindFirstChild("PortScene")) scene:SetAttribute("R15MotionShowcase",true) scene:SetAttribute("R15MotionState","'+nextMotion+'") return "R15_MOTION_'+nextMotion.toUpperCase()+'"'
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(
+            motionCode.replaceAll('scene:SetAttribute("R15MotionProbe",true)','').replaceAll('scene:SetAttribute("R15MotionProbe",false)','')));
+        // [직업 몸짓] 기존 대화 쇼케이스 상태를 복구하고 얼굴 검사를 독립적으로 계속한다.
+        const recoverableWork=Boolean(mareScript&&st.type==='luau'&&(st.ctx||'Client')==='Client'&&motionPhase==='work'
+          &&motionCode.startsWith('local RS=game:GetService("ReplicatedStorage")\nlocal Pose=require(')
+          &&motionCode.includes('Pose.work(model,kind,os.clock()+i)')
+          &&motionCode.includes('scene:SetAttribute("R15MotionState","walk")')
+          &&/^(?:MOTION_(?:GESTURE_STATIC|GESTURES_NOT_DISTINCT|WORK_SWEEP_ERASED_GAIT|WORK_CARRY_ERASED_GAIT|FOOTPLANT_STATIC|WORK_ERASED_ANKLE)|NPC_FACE_(?:DECAL_MISSING|DECAL_INVALID|ON_BACK)|R15_VILLAGER_(?:BODY_PROFILE_MISSING|MOTION_STYLE_MISSING|PERSONALITY_MISSING))$/.test(assertionMarker)
+          &&motionCode.includes('"'+assertionMarker)
+          &&nextCapture?.type==='luau'&&(nextCapture.ctx||'Client')==='Client'&&/^-- \[R15 얼굴 정면 실증\]/.test(nextCapture.code||'')
+          &&steps[n+2]?.type==='capture'&&steps[n+2].name==='harbor_npc_face_front'
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(
+            motionCode.replaceAll('scene:SetAttribute("R15MotionShowcase",true)','').replaceAll('scene:SetAttribute("R15MotionState","walk")','')));
+        const recoverableMotion=recoverableGait||recoverableWork;
+        // [전투 관절] 임시 제어기가 닫힌 것이 증명되면 지형 조사와 필수 낙사 검사를 계속한다.
+        const fieldControllerReleased=Boolean(mareScript&&st.type==='luau'&&(st.ctx||'Client')==='Client'
+          &&/^-- \[지상전투 관절 독립 검사\]/.test(motionCode)
+          &&motionCode.includes('fm.ctl.Destroy(true)')&&motionCode.includes('enemyMotion.ctl.Destroy(true)')
+          &&motionCode.includes('"'+assertionMarker)
+          &&((/^MOTION_(?:ROLE_RIG_INCOMPLETE|ROLE_ARMS_MISSING|BLEND_ON_STOP_MISSING|BLEND_DID_NOT_SETTLE)$/.test(assertionMarker)&&failureText.includes('FIELD_QA_MOTION_CONTROLLER_CLOSED'))||assertionMarker==='MOTION_ENEMY_POSES_IDENTICAL')
+          &&nextCapture?.type==='luau'&&/^-- \[지상전투 지형 조사 독립 검사\]/.test(nextCapture.code||'')
+          &&/^-- \[지상전투 필수 낙사 복구\]/.test(steps[n+2]?.code||'')
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText));
+        let collectAndContinue=Boolean(started&&!motionExport&&((menuObservation
+          &&nextCapture?.type==='capture'&&independentMenuReset)||independentRuntime||recoverableMotion||fieldControllerReleased));
+        const failureRecord={step:n,type:st.type,context:st.ctx||st.context||null,
+          signature:assertionMarker||'UNCLASSIFIED_STEP_FAILURE',detail:failureText.slice(-520),
+          nextScreenshot:nextCapture?.type==='capture'?nextCapture.name||'cap'+(n+1):null,
+          continuation:collectAndContinue?(recoverableMotion?'MOTION_PROBE_RECOVERY_PENDING':fieldControllerReleased?'INDEPENDENT_FIELD_CONTROLLER_RELEASED':independentRuntime?'INDEPENDENT_RUNTIME_OBSERVATION':'INDEPENDENT_MENU_RESET'):'ABORT_REQUIRED'};
+        report.stepFailures.push(failureRecord);
+        // [오류 순간 화면] 다음 조작 전에 실제 화면을 촬영한다. 계획된 촬영 수는 변경하지 않는다.
+        if(collectAndContinue&&(independentRuntime||recoverableMotion||fieldControllerReleased)){
+          const name='failure_step_'+n;
+          const captureTimeout=client.timeoutMs;
+          client.timeoutMs=Math.min(captureTimeout,5000);
+          try{
+            const tool=client.tool('screen_capture');
+            const args=fillRequired((()=>{const x={};setStudioId(x,tool.inputSchema||{},studioId);return x;})(),tool.inputSchema||{});
+            const response=await client.call('screen_capture',args);
+            const images=collectImages(response,[],outDir,name);
+            if(!images.length)throw new Error('STUDIO_SCREEN_CAPTURE_EMPTY:'+name);
+            failureRecord.failureScreenshot=name;
+            if(fieldControllerReleased)failureRecord.screenshotPhase='AFTER_CONTROLLER_CLEANUP';
+            failureRecord.screenshotFiles=images.map(image=>path.basename(image.path));
+            report.log.push({step:n,capture:name,files:images.length,failureEvidence:true});
+          }catch(captureError){
+            const message=clean(captureError?.message||captureError);
+            failureRecord.screenshotError=message.slice(-300);
+            if(/Target is not reachable|MCP timeout:|MCP process exited code=/.test(message)){
+              collectAndContinue=false;
+              failureRecord.continuation='ABORT_REQUIRED';
+              failureText+=' | '+message;
+            }
+          }finally{client.timeoutMs=captureTimeout;}
+        }
+        if(collectAndContinue&&recoverableMotion){
+          // 기존 PortScene의 Studio 대련 갱신 플래그만 복구한다. 장면/실행 상태가 다르면 중단한다.
+          const recoveryTimeout=client.timeoutMs;
+          client.timeoutMs=Math.min(recoveryTimeout,5000);
+          try{
+            const output=await luau('Client',[
+              'local rs=game:GetService("RunService")',
+              'assert(rs:IsStudio() and rs:IsClient(),"MOTION_QA_RECOVERY_CONTEXT_INVALID")',
+              'local scene=assert(workspace:FindFirstChild("PortScene"),"MOTION_QA_RECOVERY_SCENE_MISSING")',
+              'assert(scene:GetAttribute("R15SparringTest")==true and typeof(scene:GetAttribute("R15SparringStage"))=="Vector3","MOTION_QA_RECOVERY_STAGE_MISSING")',
+              motionPhase==='work'?'assert(scene:GetAttribute("R15MotionShowcase")==true and (scene:GetAttribute("R15MotionState")=="talk" or scene:GetAttribute("R15MotionState")=="walk") and scene:GetAttribute("R15MotionProbe")~=true,"MOTION_QA_RECOVERY_STATE_MISMATCH")':'assert(scene:GetAttribute("R15MotionShowcase")==true and scene:GetAttribute("R15MotionState")=="'+motionPhase+'" and scene:GetAttribute("R15MotionProbe")==true,"MOTION_QA_RECOVERY_STATE_MISMATCH")',
+              'scene:SetAttribute("R15MotionProbe",false)',
+              ...(motionPhase==='work'?['scene:SetAttribute("R15MotionState","talk")']:[]),
+              'task.wait(0.35)',
+              'assert(workspace:FindFirstChild("PortScene")==scene and scene:GetAttribute("R15MotionProbe")==false and scene:GetAttribute("R15MotionState")=="'+(motionPhase==='work'?'talk':motionPhase)+'","MOTION_QA_RECOVERY_NOT_CONFIRMED")',
+              'return "MOTION_QA_PROBE_RELEASE_CONFIRMED"'
+            ].join('\n'));
+            if(!output.split(/\r?\n/).some(line=>line.trim()==='MOTION_QA_PROBE_RELEASE_CONFIRMED'))throw Error('MOTION_QA_RECOVERY_ACK_MISSING');
+            failureRecord.recovery={status:motionPhase==='work'?'SHOWCASE_RESTORED':'PROBE_RELEASE_CONFIRMED',phase:motionPhase};
+            failureRecord.continuation='INDEPENDENT_MOTION_RECOVERED';
+          }catch(recoveryError){
+            const message=clean(recoveryError?.message||recoveryError);
+            failureRecord.recovery={status:'FAILED',phase:motionPhase,detail:message.slice(-300)};
+            failureRecord.continuation='ABORT_REQUIRED';
+            collectAndContinue=false;
+            failureText+=' | '+message;
+          }finally{client.timeoutMs=recoveryTimeout;}
+        }
+        if(collectAndContinue){
+          console.log('STUDIO_SCRIPT_COLLECTED_FAILURE='+n+':'+assertionMarker);
+          fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
+          continue;
+        }
         report.summary.abortedEarly=true;
         console.log('STUDIO_SCRIPT_ABORT_STEP='+n+':'+st.type);
         console.log('STUDIO_SCRIPT_FAILURE_DETAIL='+n+':'+failureText.slice(-520));
@@ -3006,13 +3231,23 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           step:n,type:st.type,elapsedMs:failedElapsedMs,context:st.ctx||st.context||null,
           lastScreenshot:lastFrame?.capture||null,lastClick:lastClick?.click||null,probes:{}
         };
-        for(const context of ['Client','Server']){
+        // 실패 증거를 먼저 남기고, 끊어진 통신 또는 편집 전용 모션에서 Play 진단을 반복하지 않는다.
+        const transportUnavailable=/MCP timeout: tools\/call|MCP process exited code=/.test(failureText);
+        report.abortDiagnostics.transportUnavailable=transportUnavailable;
+        fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
+        if(started&&!transportUnavailable){
+          const diagnosticTimeout=client.timeoutMs;
+          client.timeoutMs=Math.min(diagnosticTimeout,5000);
           try{
-            const output=await luau(context,"local r=game:GetService('RunService') return r:IsClient() and 'STUDIO_CONTEXT_CLIENT' or 'STUDIO_CONTEXT_SERVER'");
-            report.abortDiagnostics.probes[context]={reachable:output.includes('STUDIO_CONTEXT_'+context.toUpperCase()),output:output.slice(0,300)};
-          }catch(probeError){
-            report.abortDiagnostics.probes[context]={reachable:false,error:clean(probeError?.message||probeError).slice(0,300)};
-          }
+            for(const context of ['Client','Server']){
+              try{
+                const output=await luau(context,"local r=game:GetService('RunService') return r:IsClient() and 'STUDIO_CONTEXT_CLIENT' or 'STUDIO_CONTEXT_SERVER'");
+                report.abortDiagnostics.probes[context]={reachable:output.includes('STUDIO_CONTEXT_'+context.toUpperCase()),output:output.slice(0,300)};
+              }catch(probeError){
+                report.abortDiagnostics.probes[context]={reachable:false,error:clean(probeError?.message||probeError).slice(0,300)};
+              }
+            }
+          }finally{client.timeoutMs=diagnosticTimeout;}
         }
         break;
       }finally{
@@ -3369,9 +3604,14 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     if(!report.errors.length&&report.summary.capturedFrames<report.summary.plannedFrames){
       report.errors.push('STUDIO_FRAME_COVERAGE_INCOMPLETE');
     }
-  }catch(e){report.errors.push(clean(e?.message||e).slice(0,400));}
+  }catch(e){
+    report.errors.push(clean(e?.message||e).slice(0,400));
+    fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
+  }
   finally{
-    if(started&&studioId){
+    // 실패 후 정리 RPC는 짧게 제한하되 기존 실패 판정과 Studio 종료는 유지한다.
+    if(report.errors.length)client.timeoutMs=Math.min(client.timeoutMs,5000);
+    if(started&&studioId&&!report.abortDiagnostics?.transportUnavailable){
       try{
         const tool=client.tool('get_console_output');
         const args={};setStudioId(args,tool.inputSchema||{},studioId);
@@ -3387,7 +3627,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         // 기존 검사와 동일한 Studio LogService를 Play 세션이 살아 있을 때 읽는다.
         const code="local rows={} local history=game:GetService('LogService'):GetLogHistory() "
           +"for i=math.max(1,#history-119),#history do local row=history[i] "
-          +"if row.messageType==Enum.MessageType.MessageError or row.messageType==Enum.MessageType.MessageWarning then "
+          +"if row.messageType==Enum.MessageType.MessageError or row.messageType==Enum.MessageType.MessageWarning or string.find(row.message,'[QA] ASSET_SOURCE_DEMAND ',1,true) or string.find(row.message,'[QA] PORT_ASSET_IMPORT_OBSERVED ',1,true) then "
           +"rows[#rows+1]={messageType=row.messageType.Value,message=string.sub(row.message,1,500)} end end "
           +"return 'STUDIO_LOG_HISTORY='..game:GetService('HttpService'):JSONEncode(rows)";
         const contexts=[],rows=[];
@@ -3409,6 +3649,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
         };
       }
     }
+    report.assetDemandObservations=[...assetDemandObservations].sort();
     if(mareScript){
       const samples=report.visualSamples;
       report.visualEvidence={
@@ -3423,6 +3664,27 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     if(started&&studioId){try{const t=client.tool('start_stop_play');await client.call('start_stop_play',startStopArgs(t.inputSchema||{},studioId,false));}catch(e){report.errors.push('stop:'+clean(e?.message||e).slice(0,200));}}
     client.close();
   }
+  // [종합 오류표] 동일 단언은 한 항목으로 모으고 실제 사진 여부와 미실행 단계는 구분한다.
+  const failureGroups=new Map();
+  for(const row of report.stepFailures){
+    const key=row.signature==='UNCLASSIFIED_STEP_FAILURE'?row.signature+':'+row.step:row.signature;
+    const group=failureGroups.get(key)||{signature:row.signature,count:0,steps:[],screenshots:[],screenshotFiles:[],recoveries:[]};
+    group.count++;group.steps.push(row.step);
+    if(row.nextScreenshot&&report.log.some(item=>item.step===row.step+1&&item.capture===row.nextScreenshot&&item.files>0)
+      &&!group.screenshots.includes(row.nextScreenshot))group.screenshots.push(row.nextScreenshot);
+    if(row.failureScreenshot&&row.screenshotFiles?.length&&report.log.some(item=>item.step===row.step&&item.capture===row.failureScreenshot&&item.failureEvidence&&item.files>0)){
+      if(!group.screenshots.includes(row.failureScreenshot))group.screenshots.push(row.failureScreenshot);
+      for(const file of row.screenshotFiles)if(!group.screenshotFiles.includes(file))group.screenshotFiles.push(file);
+    }
+    if(row.recovery)group.recoveries.push({step:row.step,...row.recovery});
+    failureGroups.set(key,group);
+  }
+  report.compositeErrors={groups:[...failureGroups.values()],failedSteps:report.stepFailures.length,
+    continuedFailures:report.stepFailures.filter(row=>row.continuation==='INDEPENDENT_MENU_RESET'||row.continuation==='INDEPENDENT_RUNTIME_OBSERVATION'||row.continuation==='INDEPENDENT_MOTION_RECOVERED'||row.continuation==='INDEPENDENT_FIELD_CONTROLLER_RELEASED').length,
+    remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps),
+    consoleErrors:report.consoleCapture.errors||[],otherErrors:report.errors.filter(value=>!/^step\d+:/.test(value))};
+  console.log('STUDIO_SCRIPT_COMPOSITE_ERRORS='+JSON.stringify({failedSteps:report.compositeErrors.failedSteps,
+    distinct:failureGroups.size,continued:report.compositeErrors.continuedFailures,remaining:report.compositeErrors.remainingSteps}));
   fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
   console.log('STUDIO_SCRIPT_RESULT='+(!report.errors.length?'PASS':'FAIL')+':steps='+report.summary.completedSteps+'/'+report.summary.plannedSteps+':clicks='+report.summary.successfulClicks+'/'+report.summary.plannedClicks+':frames='+report.summary.capturedFrames);
   return report;

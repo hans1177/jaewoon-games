@@ -135,6 +135,41 @@ test('Studio 완료와 System AI 완료로 10분 예약 누락을 복구하고 5
   assert.equal(decide({ signals: none, ledger: L, now: now + 8 * 60000, heads }).skipped.includes('방금'), false);
 });
 
+test('Studio 저장 스크립트는 UTF-8 파일로 실행하고 실패 원본 및 검사표를 보존한다', async () => {
+  const {default:os}=await import('node:os');
+  const {default:path}=await import('node:path');
+  const {execFileSync}=await import('node:child_process');
+  const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  assert.match(workflow, /WriteAllText\(\$archiveFile, \$archive, \[System\.Text\.UTF8Encoding\]::new\(\$false\)\)/);
+  assert.match(workflow, /& node \$archiveFile \$dst \$out/);
+  assert.doesNotMatch(workflow, /\$archive \| & node -/);
+  const start=workflow.indexOf("          $archive = @'");
+  const end=workflow.indexOf("          '@",start);
+  assert.ok(start>=0 && end>start);
+  const program=workflow.slice(start,end).split('\n').slice(1).map(line=>line.replace(/^ {10}/,'')).join('\n');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'studio-archive-'));
+  try {
+    const dst=path.join(root,'archive'),out=path.join(root,'out'),file=path.join(root,'archive.cjs'),script=path.join(root,'script.json');
+    fs.mkdirSync(dst);fs.mkdirSync(out);
+    fs.writeFileSync(file,program,'utf8');
+    fs.writeFileSync(script,JSON.stringify([{type:'luau',code:"assert(false,'QA_NAV_FAILED')"}]));
+    const revision='a'.repeat(40),errors=['step0:AssistantCommand:1: QA_NAV_FAILED'];
+    const raw={sourceRevision:revision,errors,log:[],summary:{plannedSteps:1,completedSteps:1,plannedFrames:1,capturedFrames:0,abortedEarly:true}};
+    fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(raw));
+    execFileSync(process.execPath,[file,dst,out,'12345','roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',script,'hans1177/jaewoon-games','STUDIO_EXECUTION','QA_NAV_FAILED'],
+      {env:{...process.env,CAP_GAME:'mare-essentia',STUDIO_PORT_BATCH:'0',GITHUB_SHA:revision,GITHUB_WORKSPACE:root},stdio:'pipe'});
+    const saved=JSON.parse(fs.readFileSync(path.join(dst,'runs','12345','checks.json'),'utf8'));
+    assert.equal(saved.result,'FAIL');
+    assert.equal(saved.runId,'12345');
+    assert.equal(saved.sourceRevision,revision);
+    assert.deepEqual(saved.errors,errors);
+    assert.equal(saved.steps[0].status,'FAIL');
+    assert.ok(saved.directiveCoverage.requirements.some(row=>row.requirement==='시설 메뉴 실제 전환'));
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dst,'runs','12345','report.json'),'utf8')),raw);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dst,'checks.json'),'utf8')),saved);
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
+
 test('autopilot 점검 결과는 별도 브랜치에 보관되고 판단기가 그걸 먼저 읽는다', () => {
   const d = fs.readFileSync('.github/workflows/devloop-studio.yml', 'utf8');
   assert.match(d, /CAP_SCRIPT -match 'autopilot'/);
@@ -288,4 +323,149 @@ test('출처가 있는 검사 결과는 동일 작업만 완료 처리한다',()
   apply(make('20003',GAMES[game].scripts.cards));
   assert.equal(ledger.tasks[game+':cards'].pending,false);
   assert.equal(ledger.tasks[game+':cards'].lastResult,'CLEAN');
+});
+
+
+test('지시서의 실제 실패와 미실행을 구별하고 원본이 다른 보고서는 수리하지 않는다', async()=>{
+  const {createHash}=await import('node:crypto');
+  const game='mare-essentia',script=GAMES[game].scripts.ui,revision='a'.repeat(40);
+  const hash=createHash('sha256').update(fs.readFileSync(script)).digest('hex');
+  const document='roblox-games/mare-essentia/docs/residents/README.md';
+  const error='step230:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:x:101: y:54: AssistantCommand:57: MOTION_FOOTPLANT_STATIC:0.0591';
+  const row={document,marker:'MOTION_WALK_CONTRALATERAL_PASS',requirement:'모션 검사',status:'CHECK_FAILED',steps:[{step:230,status:'FAIL'}]};
+  const report={errors:[error,error],log:[],summary:{capturedFrames:57,abortedEarly:true},sourceRevision:revision,
+    autopilotEvidence:{runId:'12345',scriptPath:script,scriptSha256:hash,directiveCoverage:{exactScript:true,sourceRevision:revision,requirements:[row,row,{...row,marker:'NPC_FACE_FRONT_PASS',status:'CHECK_NOT_RUN',steps:[]}]}}};
+  const signals=parseReport(report);
+  assert.equal(signals.stepFailures.length,1);
+  assert.equal(signals.directiveChecks.length,2);
+  const findings=findingsFrom(game,signals);
+  const repair=findings.find(o=>o.kind==='error');
+  assert.equal(repair.directiveRequirements[0].document,document);
+  assert.equal(repair.retestScript.sha256,hash);
+  assert.ok(findings.some(o=>o.kind==='infra'&&o.directiveMarker==='NPC_FACE_FRONT_PASS'));
+  const stale=parseReport({...report,autopilotEvidence:{...report.autopilotEvidence,scriptSha256:'b'.repeat(64)}});
+  assert.equal(stale.stepFailures.length,0);
+  assert.equal(stale.directiveChecks.length,0);
+  assert.ok(findingsFrom(game,stale).every(o=>o.kind!=='error'));
+});
+
+
+test('UI 단언을 두 가지 실제 생성 근거로 연결하고 모호한 파일은 수리하지 않는다', async()=>{
+  const {studioStepFailure}=await import('../tools/vibe-autopilot.mjs');
+  const {default:os}=await import('node:os');
+  const {default:path}=await import('node:path');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-ui-'));
+  try {
+    const game='mare-essentia', script='roblox-games/'+game+'/tools/devloop/studio-scripts/mare-fixture.json';
+    const src='roblox-games/'+game+'/src/Client.luau';
+    fs.mkdirSync(path.dirname(path.join(root,script)),{recursive:true});
+    fs.mkdirSync(path.dirname(path.join(root,src)),{recursive:true});
+    fs.writeFileSync(path.join(root,script),JSON.stringify([{type:'luau',code:"local b=gui:FindFirstChild('FacilityTab_tech',true)\nassert(b:GetAttribute('SelectedTab'),'QA_NAV_AFTER_TARGET_NOT_SELECTED')"}]));
+    const source='button.Name = "FacilityTab_" .. id\nbutton:SetAttribute("SelectedTab", selected)\n';
+    fs.writeFileSync(path.join(root,src),source);
+    const error='step0:E:AssistantCommand:2: QA_NAV_AFTER_TARGET_NOT_SELECTED';
+    const bound=studioStepFailure(error,root,script,true);
+    assert.equal(bound.sourceFile,src);
+    assert.equal(bound.sourceLine,1);
+    assert.equal(bound.kind,'ui');
+    assert.deepEqual(bound.sourceAnchors,['attr:SelectedTab','name:FacilityTab_']);
+    assert.equal(studioStepFailure(error,root,script,false).sourceFile,'');
+    fs.writeFileSync(path.join(root,'roblox-games/'+game+'/src/Duplicate.luau'),source);
+    assert.equal(studioStepFailure(error,root,script,true).sourceFile,'');
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('실제 동일 검사 단계의 독립 성공만 수리 원장을 닫는다',async()=>{
+  const {createHash}=await import('node:crypto');
+  const {default:os}=await import('node:os');
+  const {default:path}=await import('node:path');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-retest-'));
+  try {
+    const game='mare-essentia', script='roblox-games/'+game+'/tools/devloop/studio-scripts/mare-fixture.json';
+    const src='roblox-games/'+game+'/src/Client.luau';
+    fs.mkdirSync(path.dirname(path.join(root,script)),{recursive:true});
+    fs.mkdirSync(path.dirname(path.join(root,src)),{recursive:true});
+    fs.writeFileSync(path.join(root,src),'button.Name = "FacilityTab_" .. id\nbutton:SetAttribute("SelectedTab", selected)\n');
+    fs.writeFileSync(path.join(root,script),JSON.stringify([{type:'luau',code:"local b=gui:FindFirstChild('FacilityTab_tech',true)\nassert(b:GetAttribute('SelectedTab'),'QA_NAV_AFTER_TARGET_NOT_SELECTED')\nreturn 'NAV_PASS'"},{type:'capture',name:'tab'}]));
+    const hash=createHash('sha256').update(fs.readFileSync(path.join(root,script))).digest('hex');
+    const make=(runId,result='PASS')=>({sourceRevision:'a'.repeat(40),errors:[],log:[{step:0,out:'NAV_PASS'}],
+      summary:{plannedSteps:2,completedSteps:2,plannedFrames:1,capturedFrames:1,abortedEarly:false},
+      consoleCapture:{captured:true,errors:[]},
+      autopilotEvidence:{runId,scriptPath:script,scriptSha256:hash,result,sourceTreeMatch:true,
+        steps:[{step:0,type:'luau',status:'PASS'},{step:1,type:'capture',status:'PASS'}]}});
+    const failure=make('30001','FAIL');
+    failure.errors=['step0:E:AssistantCommand:2: QA_NAV_AFTER_TARGET_NOT_SELECTED'];
+    failure.log=[]; failure.summary.abortedEarly=true;failure.autopilotEvidence.steps[0].status='FAIL';
+    const apply=(ledger,r,now)=>learn({ledger,reports:{[game]:r},signals:{[game]:parseReport(r,root)},now});
+    const ledger=apply(emptyLedger(),failure,1);
+    const order=Object.values(ledger.orders).find(o=>o.kind==='ui');
+    assert.ok(order);
+    assert.equal(order.qaStep,0);
+    assert.equal(order.sourceFile,src);
+    for(const mutate of [
+      r=>r.autopilotEvidence.sourceTreeMatch=false,
+      r=>r.autopilotEvidence.scriptSha256='b'.repeat(64),
+      r=>r.autopilotEvidence.scriptPath='other.json',
+      r=>r.autopilotEvidence.steps[0].status='SKIPPED',
+      r=>r.autopilotEvidence.steps.pop(),
+      r=>r.log=[],
+      r=>r.consoleCapture.errors.push({type:'studio-console-error',signature:'error'}),
+      r=>r.summary.completedSteps=1,
+      r=>r.autopilotEvidence.result='FAIL'
+    ]) {
+      const r=make('30002');mutate(r);
+      assert.equal(apply(ledger,r,2).orders[order.fingerprint].resolvedAt,undefined);
+    }
+    assert.equal(apply(ledger,make('30002'),2).orders[order.fingerprint].resolvedAt,2);
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
+
+
+test('격리 실패 복구는 기존 공식 실행만 요청하고 중복 및 바뀐 정본을 차단한다',async()=>{
+  const {syncRecovery}=await import('../tools/vibe-autopilot.mjs');
+  const {createHash}=await import('node:crypto');
+  const {default:os}=await import('node:os');
+  const {default:path}=await import('node:path');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-recovery-'));
+  try {
+    const script='roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-fixture.json';
+    fs.mkdirSync(path.dirname(path.join(root,script)),{recursive:true});
+    fs.writeFileSync(path.join(root,script),'[]');
+    const hashes=Object.fromEntries(['roblox-games/mare-essentia','company-learning/platform-release-roadmap.json','company-learning/company-log-map.json','company-learning/company-architecture-map.json','company-learning/security-immune-system.json'].map(p=>[p,'a'.repeat(40)]));
+    const sha='b'.repeat(40),head='c'.repeat(40);
+    const incoming={action:'REPLAY_CANONICAL',runId:'12345',attempt:1,head,base:sha,main:sha,hashes,script,scriptSha256:createHash('sha256').update('[]').digest('hex')};
+    const calls=[];
+    let changed=false,attempt=1;
+    const exec=(cmd,args)=>{
+      const line=args.join(' ');
+      if(cmd==='git') return {status:0,stdout:line==='rev-parse HEAD'?sha:changed?'d'.repeat(40):'a'.repeat(40)};
+      if(line.includes('branches/main')) return {status:0,stdout:sha};
+      if(line.includes('/actions/runs/12345')) return {status:0,stdout:JSON.stringify({run_attempt:attempt,head_sha:head,head_repository:{full_name:'hans1177/jaewoon-games'},path:'.github/workflows/devloop-studio.yml',status:'completed',conclusion:'failure'})};
+      calls.push(line);return {status:0,stdout:''};
+    };
+    const opts={root,exec,run:true};
+    const now=Date.now(),ledger=emptyLedger();
+    assert.equal(syncRecovery(ledger,incoming,1,now,opts).reason,'WAITING_FOR_STUDIO');
+    assert.equal(calls.length,0);
+    assert.match(syncRecovery(ledger,null,0,now+1,opts).reason,/REQUESTED:REPLAY_CANONICAL/);
+    assert.equal(calls.length,1);
+    assert.match(calls[0],/devloop-studio.yml\/dispatches/);
+    assert.ok(calls[0].includes('inputs[script]='+script));
+    assert.equal(syncRecovery(ledger,incoming,0,now+360000,opts).handled,false);
+    assert.equal(calls.length,1);
+    changed=true;
+    const stale=emptyLedger();
+    syncRecovery(stale,incoming,0,now,opts);
+    assert.equal(stale.syncRecoveries['12345:1'].status,'UNRESOLVED_SOURCE_CHANGED');
+    assert.equal(calls.length,1);
+    changed=false;
+    const retry=emptyLedger();
+    assert.match(syncRecovery(retry,{...incoming,action:'RETRY_INFRA'},0,now,opts).reason,/REQUESTED:RETRY_INFRA/);
+    assert.match(calls[1],/run rerun 12345 --failed/);
+    attempt=2;
+    const twice=emptyLedger();
+    syncRecovery(twice,{...incoming,action:'RETRY_INFRA'},0,now,opts);
+    assert.equal(twice.syncRecoveries['12345:1'].status,'UNRESOLVED_RETRY_NOT_ELIGIBLE');
+    assert.equal(calls.length,2);
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
 });

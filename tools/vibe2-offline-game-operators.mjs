@@ -46,16 +46,45 @@ function valueOf(node,state){
 // 검증: IR 해석과 별도로 생성한 JS 식을 격리 실행해 국소 의미만 비교한다.
 export function verifyIntentCondition(condition){
  const refs=expressionReferences(condition);if(refs.length>6)throw Error('VIBE2_OPERATOR_REFERENCE_BUDGET');
- const constants=[];
- const walk=n=>{if(n?.kind==='number')constants.push(n.value);for(const v of [n?.value,n?.left,n?.right,...(n?.items||[])])if(v&&typeof v==='object')walk(v)};walk(condition);
- const values=[false,true,-1,0,1,...constants.flatMap(n=>[n-1,n,n+1])];
- const cases=[];
- // Single-variable boundaries plus paired boolean combinations, bounded at 64.
- const inputs=Array.from({length:Math.min(64,Math.max(4,2**refs.length,values.length*refs.length))},(_,i)=>{
+ // [조건 검증] 각 참조의 실제 비교값을 따로 수집한다. 여섯 개 조건에서도
+ // 참·거짓 조합이 숫자 경계(미만·같음·초과)를 밀어내지 못하도록 먼저 배정한다.
+ const domains=new Map(refs.map(ref=>[ref,{numeric:false,boolean:false,thresholds:new Set()}]));
+ const walk=(n,booleanContext=true)=>{
+  if(n.kind==='ref'){if(booleanContext)domains.get(n.name).boolean=true;return}
+  if(n.kind==='compare'){
+   for(const [ref,other] of [[n.left,n.right],[n.right,n.left]]){
+    if(ref.kind!=='ref'){walk(ref,false);continue}
+    const domain=domains.get(ref.name);
+    if(other.kind==='number'||['>','>=','<','<='].includes(n.op)){
+     domain.numeric=true;if(other.kind==='number')domain.thresholds.add(other.value);
+    }else if(other.kind==='boolean')domain.boolean=true;
+    else{domain.numeric=true;domain.boolean=true}
+   }
+   return;
+  }
+  for(const child of [n.value,...(n.items||[])])if(child&&typeof child==='object')walk(child);
+ };
+ walk(condition);
+ const values=refs.map(ref=>{
+  const d=domains.get(ref);
+  return [...new Set([...(d.boolean||!d.numeric?[false,true]:[]),
+   ...(d.numeric?[-1,0,1,...[...d.thresholds].flatMap(n=>[n-1,n,n+1])]:[])])];
+ });
+ const rows=[],seen=new Set(),cases=[];
+ const add=row=>{const key=JSON.stringify(row);if(rows.length<64&&!seen.has(key)){seen.add(key);rows.push(row)}};
+ const width=Math.max(1,...values.map(v=>v.length));
+ if(width>64)throw Error('VIBE2_OPERATOR_BOUNDARY_BUDGET');
+ // 같은 순번의 경계값을 묶어 모든 참조의 경계를 최소 비용으로 검사한다.
+ for(let i=0;i<width;i++)add(values.map(v=>v[i%v.length]));
+ // 전체 최소·최대와 나머지 경계 조합을 기존 64개 예산 안에서 검사한다.
+ const bounds=values.map(v=>v.every(x=>typeof x==='number')?[Math.min(...v),Math.max(...v)]:[v[0],v.at(-1)]);
+ add(bounds.map(v=>v[0]));add(bounds.map(v=>v[1]));
+ for(let i=0;i<2**refs.length;i++)add(bounds.map((v,j)=>v[(i>>j)&1]));
+ const inputs=rows.map(row=>{
   const state=Object.create(null);
   refs.forEach((ref,j)=>{const keys=ref.split('.');let at=state;
    keys.slice(0,-1).forEach(k=>{at[k]??=Object.create(null);at=at[k]});
-   at[keys.at(-1)]=i<2**refs.length?Boolean(i&(1<<j)):values[(i+j)%values.length];
+   at[keys.at(-1)]=row[j];
   });return state;
  });
  const code=new vm.Script('Boolean('+renderIntentExpression(condition)+')');
@@ -68,7 +97,7 @@ export function verifyIntentCondition(condition){
  return {pass:true,cases,authority:'LOCAL_INTENT_EXPRESSION_ORACLE',independentGameQa:false,actualGamePlaytest:false};
 }
 
-export function synthesizeGameChangeAtom({requirement,owner,file,target}){
+export function synthesizeGameChangeAtom({requirement,owner,file,target,guardStrategy='combined'}){
  const r=requirement,source=file.source,body=file.code.slice(owner.bodyStart,owner.bodyEnd);
  if(owner.ambiguous||owner.unsupported.length)throw Error('VIBE2_OPERATOR_UNSUPPORTED_OWNER');
  // Roblox 클라이언트 코드는 서버 원본의 RemoteEvent 송신까지 증명된 UI-only 연결일 때만 허용한다.
@@ -84,10 +113,28 @@ export function synthesizeGameChangeAtom({requirement,owner,file,target}){
   // [메인] 명시된 반환값만 합성해 호출자의 boolean/수치 계약을 보존한다.
   if(r.returnValue&&!['boolean','number'].includes(r.returnValue.kind))throw Error('VIBE2_OPERATOR_RETURN_LITERAL');
   const value=r.returnValue?' '+renderIntentExpression(r.returnValue,target):'';
-  const statement=target==='web'?'if ('+condition+') return'+value+';':'if '+condition+' then return'+value+' end';
-  if(body.includes(statement))throw Error('VIBE2_OPERATOR_NO_SOURCE_DELTA');
-  edit={path:file.path,find:prefix,replace:prefix+'\n'+indent+statement};
+  const emitGuard=test=>target==='web'?'if ('+test+') return'+value+';':'if '+test+' then return'+value+' end';
+  const combined=emitGuard(condition);
+  if(!['combined','split-or'].includes(guardStrategy))throw Error('VIBE2_OPERATOR_GUARD_STRATEGY');
+  // [대안 합성] OR의 평가 순서와 단락 평가를 유지하는 연속 조기 반환만 허용한다.
+  // AND 분리, 반환값 변경, 조건 순서 변경, 임의 함수 호출은 허용하지 않는다.
+  if(guardStrategy==='split-or'&&(target!=='web'||r.condition.kind!=='or'||r.condition.items.length!==2))
+   throw Error('VIBE2_OPERATOR_GUARD_STRATEGY');
+  const statements=guardStrategy==='split-or'?r.condition.items.map(item=>emitGuard(renderIntentExpression(item,target))):[combined];
+  if(body.includes(combined)||statements.some(statement=>body.includes(statement)))throw Error('VIBE2_OPERATOR_NO_SOURCE_DELTA');
+  edit={path:file.path,find:prefix,replace:prefix+'\n'+indent+statements.join('\n'+indent)};
   proof=verifyIntentCondition(r.condition);
+  if(target==='web'){
+   // 생성된 구문 자체를 독립 조건 오라클의 같은 입력으로 실행한다. 게임 전체 실행 검증은 별도다.
+   const script=new vm.Script('(function(){'+statements.join('\n')+'\nreturn "__VIBE2_GUARD_CONTINUE__";})()');
+   for(const row of proof.cases){
+    const expected=row.expected?r.returnValue?.value:'__VIBE2_GUARD_CONTINUE__';
+    const actual=script.runInNewContext(JSON.parse(JSON.stringify(row.input)),{timeout:50,
+     contextCodeGeneration:{strings:false,wasm:false}});
+    if(!Object.is(actual,expected))throw Error('VIBE2_OPERATOR_GUARD_REPLAY_MISMATCH');
+   }
+   proof={...proof,generatedGuardReplay:true};
+  }
   proof={...proof,cases:proof.cases.map(row=>({...row,returnsEarly:row.expected,
    ...(row.expected?{expectedReturn:r.returnValue?.value}:{})}))};
   effects=['CONTROL_FLOW_EARLY_RETURN'];
@@ -204,6 +251,7 @@ export function synthesizeGameChangeAtom({requirement,owner,file,target}){
  return {id:r.id,operation:r.operation,file:file.path,beforeSha256:file.sourceSha256,
   ownerSymbol:owner.id,sourceSpan:{start:source.indexOf(edit.find),end:source.indexOf(edit.find)+edit.find.length},
   requirementIds:r.requirementIds||[r.id],ownerTexts:r.ownerTexts||[r.ownerText],derivation:r.derivation||'EXPLICIT_SOURCE_SYMBOL',
+  ...(r.operation==='guard-return'?{guardStrategy}:{}),
   inputSymbols:r.boundSymbols,outputSymbols:r.output?[r.output,...(r.rewardField?[r.rewardField]:[])]:[],dependencies:r.dependsOn,
   effects,invariants:r.invariants,scenarioProofs:proof,sourcePatch:edit,
   authoritativeOwnerScope:r.ownerScope,typedAst:{condition:r.condition,returnValue:r.returnValue,output:r.output,value:r.value,amount:r.amount,rewardField:r.rewardField},runtimeVerified:false};

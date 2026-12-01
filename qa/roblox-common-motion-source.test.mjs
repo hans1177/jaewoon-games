@@ -38,8 +38,14 @@ CFrame.Angles = function(x,y,z)
 end
 local Instance={new=function(class)
   local o={ClassName=class,children={},attributes={}}
-  function o:AddPose(p) table.insert(self.children,p) end
-  function o:AddKeyframe(k) table.insert(self.children,k) end
+  function o:IsA(name) return self.ClassName==name end
+  if class=="Keyframe" then
+    function o:AddPose(p) assert(p.ClassName=="Pose"); table.insert(self.children,p) end
+  elseif class=="Pose" then
+    function o:AddSubPose(p) assert(p.ClassName=="Pose"); table.insert(self.children,p) end
+  elseif class=="KeyframeSequence" then
+    function o:AddKeyframe(k) assert(k.ClassName=="Keyframe"); table.insert(self.children,k) end
+  end
   function o:SetAttribute(k,v) self.attributes[k]=v end
   return o
 end}

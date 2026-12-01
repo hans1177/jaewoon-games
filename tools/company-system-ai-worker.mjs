@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import {requestGeminiFreePair} from './vibe2-gemini-free-rotation.mjs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { buildNeuralDiagnosis } from './vibe2-neural-diagnosis.mjs';
 import { reviewSystemAiQaContract } from './company-system-ai-qa-contract-review.mjs';
@@ -17,7 +18,7 @@ const NUM_PREDICT=Math.max(4096,Math.min(16384,Number(process.env.SYSTEM_AI_NUM_
 const MAX_TOTAL_CONTEXT=420000;
 const MAX_FILE_CONTEXT=140000;
 const MAX_EDITS=12;
-const GAME_SOURCE_PREFIXES=['web-games/','roblox-games/','unity-games/','unreal-games/','godot-games/'];
+const GAME_SOURCE_PREFIXES=['web-games/','roblox-games/','unity-games/','unreal-games/','godot-games/','uefn-games/'];
 const FORBIDDEN_PREFIXES=[];
 const FORBIDDEN_FILES=new Set(['company-learning/platform-release-roadmap.json','company-learning/company-log-map.json','company-learning/company-architecture-map.json','company-learning/security-immune-system.json']);
 const ALLOWED_PREFIXES=['tools/','qa/','assets/','.github/workflows/','company-learning/'];
@@ -32,7 +33,27 @@ function unique(xs=[]){return [...new Set((xs||[]).map(clean).filter(Boolean))];
 function validateBasePath(file){const p=posix(file);if(!p||p.startsWith('/')||p.includes('..'))throw new Error(`SYSTEM_AI_PATH_INVALID:${p}`);if(FORBIDDEN_PREFIXES.some(prefix=>p.startsWith(prefix)))throw new Error(`SYSTEM_AI_PATH_FORBIDDEN:${p}`);return p;}
 function safeReadPath(file){const p=validateBasePath(file);if(!READABLE_PREFIXES.some(prefix=>p.startsWith(prefix))&&!READ_ONLY_CONTEXT_FILES.has(p))throw new Error(`SYSTEM_AI_READ_PATH_OUTSIDE_ALLOWED_SCOPE:${p}`);return p;}
 function safeWritePath(file){const p=validateBasePath(file);if(GAME_SOURCE_PREFIXES.some(prefix=>p.startsWith(prefix)))throw new Error(`SYSTEM_AI_GAME_SOURCE_WRITE_FORBIDDEN:${p}`);if(!ALLOWED_PREFIXES.some(prefix=>p.startsWith(prefix))||READ_ONLY_CONTEXT_FILES.has(p))throw new Error(`SYSTEM_AI_WRITE_PATH_OUTSIDE_ALLOWED_SCOPE:${p}`);if(FORBIDDEN_FILES.has(p))throw new Error(`SYSTEM_AI_POLICY_WRITE_FORBIDDEN:${p}`);return p;}
-export function validateSystemAiTaskPreflight(task={}){if(clean(task.status)!=='running')throw new Error('SYSTEM_AI_TASK_NOT_RESERVED');const responsibleFiles=unique(task.responsibleFiles).map(safeWritePath);if(!responsibleFiles.length)throw new Error('SYSTEM_AI_RESPONSIBLE_FILES_REQUIRED');const contextFiles=unique(task.contextFiles).map(safeReadPath);return{taskId:clean(task.id),responsibleFiles,contextFiles,infrastructureClass:'PREFLIGHT_PASS'};}
+export function validateAutoQaSourceRevision(task={},repoRoot=process.cwd()){
+  if(!unique(task.evidence).includes('qa-auto-source-sync:v1'))return;
+  const files=unique(task.responsibleFiles);
+  if(files.length!==1||!/^qa\/[A-Za-z0-9_-]+\.test\.mjs$/.test(files[0]))throw Error('QA_AUTO_ASSIGNMENT_SCOPE_INVALID');
+  const bindings=unique(task.evidence).filter(e=>e.startsWith('qa-auto-source-blob:'));
+  if(!bindings.length)throw Error('QA_AUTO_SOURCE_BINDING_REQUIRED');
+  const bound=new Set();
+  for(const binding of bindings){
+    const m=/^qa-auto-source-blob:([a-f0-9]{40}):([A-Za-z0-9_./-]+)$/.exec(binding);
+    if(!m)throw Error('QA_AUTO_SOURCE_BINDING_INVALID');
+    const source=safeReadPath(m[2]);
+    if(source.startsWith('qa/')||source.startsWith('company-learning/'))throw Error('QA_AUTO_SOURCE_BINDING_INVALID');
+    const file=path.resolve(repoRoot,source);
+    if(!fs.existsSync(file)||!fs.lstatSync(file).isFile()||fs.lstatSync(file).isSymbolicLink()||!fs.realpathSync(file).startsWith(fs.realpathSync(repoRoot)+path.sep))throw Error('QA_AUTO_SOURCE_MISSING:'+source);
+    const actual=execFileSync('git',['hash-object','--',file],{cwd:repoRoot,encoding:'utf8'}).trim();
+    if(actual!==m[1])throw Error('QA_AUTO_SOURCE_REVISION_CHANGED:'+source);
+    bound.add(source);
+  }
+  if(unique(task.contextFiles).some(file=>!bound.has(file)))throw Error('QA_AUTO_SOURCE_CONTEXT_UNBOUND');
+}
+export function validateSystemAiTaskPreflight(task={}){validateAutoQaSourceRevision(task);if(clean(task.status)!=='running')throw new Error('SYSTEM_AI_TASK_NOT_RESERVED');const responsibleFiles=unique(task.responsibleFiles).map(safeWritePath);if(!responsibleFiles.length)throw new Error('SYSTEM_AI_RESPONSIBLE_FILES_REQUIRED');const contextFiles=unique(task.contextFiles).map(safeReadPath);return{taskId:clean(task.id),responsibleFiles,contextFiles,infrastructureClass:'PREFLIGHT_PASS'};}
 function excerpt(file,patterns=[]){const text=fs.existsSync(file)?fs.readFileSync(file,'utf8'):'';if(text.length<=MAX_FILE_CONTEXT&&!patterns.length)return text;const lines=text.split('\n'),hits=[];for(let i=0;i<lines.length;i++)if(patterns.some(p=>lines[i].includes(p)))hits.push(i);if(!hits.length)return text.slice(0,MAX_FILE_CONTEXT);const ranges=[];for(const hit of hits.slice(0,12)){const a=Math.max(0,hit-55),b=Math.min(lines.length-1,hit+55),last=ranges.at(-1);if(last&&a<=last[1]+1)last[1]=Math.max(last[1],b);else ranges.push([a,b]);}return ranges.map(([a,b])=>`[LINES ${a+1}-${b+1}]\n${lines.slice(a,b+1).join('\n')}`).join('\n\n').slice(0,MAX_FILE_CONTEXT);}
 function parseModelJson(raw=''){const text=clean(raw).replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();const a=text.indexOf('{'),b=text.lastIndexOf('}');if(a<0||b<a)throw new Error('SYSTEM_AI_MODEL_JSON_MISSING');return JSON.parse(text.slice(a,b+1));}
 async function requestModel(prompt,{maxPredict=NUM_PREDICT,invocation=null,preferredRole='CODE_REPAIR'}={}){
@@ -242,7 +263,7 @@ let critic={verdict:deepReasoningUsed?'TEST_INJECTED_PASS':'NOT_USED',preferredS
 const falsifiedHypothesisIds=unique(answer.falsifiedHypothesisIds)
   .filter(id=>hypothesisPlan.hypotheses.some(x=>x.id===id&&x.rejected));const knownGoodComparison=clean(answer.knownGoodComparison)||(hypothesisPlan.knownGoodRevision?'KNOWN_GOOD_REFERENCE_AVAILABLE_NOT_EXPLICITLY_COMPARED':'NO_KNOWN_GOOD_REFERENCE');const strategyFingerprint=repairStrategyFingerprint(task,edits,newFiles),priorFailedStrategies=failedStrategyFingerprints(task);if(priorFailedStrategies.includes(strategyFingerprint))throw new Error('SYSTEM_AI_REPEATED_FAILED_STRATEGY:'+strategyFingerprint);const rawSha256=crypto.createHash('sha256').update(raw).digest('hex'),appliedAnswerSha256=crypto.createHash('sha256').update(JSON.stringify(answer)).digest('hex'),criticDecisionSha256=deepReasoningUsed?crypto.createHash('sha256').update(JSON.stringify({verdict:critic.verdict,preferredStrategyId:critic.preferredStrategyId,weakPoints:critic.weakPoints,requiredCorrections:critic.requiredCorrections})).digest('hex'):null,allowed=new Set(files);
 // [자가복구 원자성] 전체 수정 내용을 메모리에서 검증하고, QA 승인 전에는 소스를 쓰지 않는다.
-const qaEvolutionRequested=clean(task.failureClass).toUpperCase()==='STALE_QA_CONTRACT'||clean(task.taskType).toLowerCase()==='qa-contract-repair'||unique(task.evidence).includes('qa-contract-drift:VERIFIED');
+const qaEvolutionRequested=unique(task.evidence).includes('qa-auto-source-sync:v1')||clean(task.failureClass).toUpperCase()==='STALE_QA_CONTRACT'||clean(task.taskType).toLowerCase()==='qa-contract-repair'||unique(task.evidence).includes('qa-contract-drift:VERIFIED');
 if(edits.length+newFiles.length>MAX_EDITS)throw new Error('SYSTEM_AI_EDIT_LIMIT');
 const staged=new Map(),originals=new Map();
 const qaBeforeByPath={};

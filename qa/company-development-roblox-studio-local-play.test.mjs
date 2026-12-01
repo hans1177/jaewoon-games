@@ -3754,6 +3754,20 @@ test('Mare first-click QA verifies actual selection screen and never confirms de
   assert.doesNotMatch(script,/title:Destroy\(\)|newBtn:Activate\(\)/);
 });
 
+// [실행 환경 복구] 동일 소스 최초 시간 초과·시작 실패만 기존 회차로 재시도한다.
+test('Studio watchdog retries only the latest exact first infrastructure failure',()=>{
+  const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
+  const begin=workflow.indexOf('retry_run=$(printf');
+  const end=workflow.indexOf('            checked=',begin);
+  assert.ok(begin>=0&&end>begin);
+  const section=workflow.slice(begin,end);
+  for(const token of ['.head_sha == $head','.head_branch == "main"','.event == "workflow_dispatch"','("Devloop Studio Capture · " + $game + " · " + $head)','sort_by(.id) | last','.status == "completed"','.run_attempt == 1','.conclusion == "timed_out" or .conclusion == "startup_failure"','gh run rerun "$retry_run" --failed','STUDIO_WATCHDOG_SKIP=MAIN_CHANGED'])assert.ok(section.includes(token),token);
+  assert.ok(!section.includes('.conclusion == "failure"'));
+  assert.ok(!section.includes('.conclusion == "cancelled"'));
+  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<begin);
+  assert.ok(section.indexOf('current_head=')<section.indexOf('gh run rerun'));
+});
+
 test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures',()=>{
   const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
   assert.ok(workflow.includes('name: Studio Auto QA'));
@@ -3772,7 +3786,7 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
   assert.equal(workflow.split('gh workflow run devloop-studio.yml').length-1,1);
   assert.ok(workflow.includes('group: studio-autoqa-dispatch-mare-essentia'));
   assert.ok(workflow.includes('STUDIO_PUSH_DEVELOPMENT_SCOPE=$scope'));
-  assert.ok(workflow.includes('STUDIO_WATCHDOG_SKIP=SOURCE_ALREADY_CHECKED'));
+  assert.ok(workflow.includes('STUDIO_WATCHDOG_ROTATION_CURSOR'));
   assert.ok(workflow.includes('STUDIO_RELEASE_REGRESSION=FULL'));
   assert.ok(workflow.includes('SHIPS) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json'));
   assert.ok(workflow.includes('script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json'));
@@ -3835,7 +3849,7 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   const gen=fs.readFileSync('tools/gen-qa-click-scripts.py','utf8');
   const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   assert.ok(gen.includes('("mare-cardbattle", "mare-voyage", "mare-battle")'));
-  assert.equal(steps.length,1000);
+  assert.equal(steps.length,1003);
   assert.equal(steps.filter(step=>step.code?.includes('NPC_ROUTE_AUDIT_PASS checked=')).length,1);
   const slowIntro=steps.filter(step=>step.code?.includes('FIELD_QA_INTRO_MODAL_NOT_FINISHED'));
   assert.equal(slowIntro.length,1);
@@ -3951,8 +3965,8 @@ test('Mare Studio expedition suite covers all 22 cultural regions without silent
   const auto=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
   assert.ok(auto.includes("cron: '*/10 * * * *'"));
   assert.ok(auto.includes('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY'));
-  assert.ok(auto.includes('STUDIO_WATCHDOG_SKIP=SOURCE_ALREADY_CHECKED'));
-  assert.ok(auto.includes('STUDIO_WATCHDOG_RECOVERY=SOURCE_NOT_YET_CHECKED'));
+  assert.ok(auto.includes('STUDIO_WATCHDOG_ROTATION_CURSOR'));
+  assert.ok(auto.includes('STUDIO_WATCHDOG_ROTATION_NEXT'));
   assert.ok(auto.includes('STUDIO_RELEASE_REGRESSION=FULL'));
   const runner=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
   assert.ok(runner.includes('      script:')&&runner.includes('|| inputs.script }}'),'dedicated region suite must remain directly executable');
@@ -4220,17 +4234,22 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
     scene.includes('equipped.heavy, equipped.sweep = true, false')&&
     scene.includes('status:SetAttribute("CombatEnabled", false)')&&!scene.includes('aw.family == "axe", true, false, nil, aw'),
     'automatic skill must use original cooldown and stamina; party cannot contribute to owner streak');
-  // [모바일 반원형 3메달] 기존 공격·회피 두 행동 + 주·보조 무기교체. 별도 스킬/방어 버튼 없음.
+  // 모바일 조작 크기는 실제 HUD와 같은 공용 규격에서 읽는다.
+  const mobileUI=fs.readFileSync(base+'MobileUI.luau','utf8');
+  const attackSize=Number(mobileUI.match(/\bAttackCompact\s*=\s*(\d+)/)?.[1]);
+  const dodgeSize=Number(mobileUI.match(/\bDodgeCompact\s*=\s*(\d+)/)?.[1]);
+  const attackY=Number(scene.match(/1,\s*if compactTouch then (-\d+) elseif visualMobile/)?.[1]);
+  const dodgeY=Number(scene.match(/if compactTouch then UDim2\.new\(1, -\d+, 1, (-\d+)\)\s+elseif visualMobile/)?.[1]);
   assert.ok(scene.includes('workspace.CurrentCamera.ViewportSize.X < 520')&&
     scene.includes('workspace.CurrentCamera.ViewportSize.X <= workspace.CurrentCamera.ViewportSize.Y')&&
-    scene.includes('UDim2.fromOffset(if compactTouch then 104 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 104')&&
-    scene.includes('UDim2.fromOffset(if compactTouch then 86 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 88')&&
-    scene.includes('1, if compactTouch then -85')&&
-    scene.includes('if compactTouch then UDim2.new(1, -62, 1, -202)')&&
+    scene.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal')&&
+    scene.includes('UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal')&&
     scene.includes('else UDim2.new(1, attackBtn.Position.X.Offset - 146, 1, attackBtn.Position.Y.Offset - 66)')&&
     scene.includes('combatBtns.dodge = { btn = b, label = "회피" }'),
-    'large dodge and attack must be separated for thumb reach on portrait mobile');
-  assert.ok(202-85 > (104+86)/2,'portrait attack and dodge must not overlap');
+    'combat HUD must preserve portrait/landscape routing and use shared button sizes');
+  assert.ok(attackSize>=44&&dodgeSize>=44,'portrait attack and dodge must each retain a 44px touch target');
+  assert.ok(attackY>dodgeY&&attackY-dodgeY>(attackSize+dodgeSize)/2,
+    'portrait dodge must sit above attack with a positive gap between touch targets');
   assert.ok(scene.includes('button.Name == "FieldAttack" or button.Name == "FieldDodge"')&&
     scene.includes('attackCaption.Name = "FieldAttackCaption"')&&
     scene.includes('dodgeCaption.Name = "FieldDodgeCaption"')&&
@@ -4247,7 +4266,8 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
     'mobile combat controls must use owner-approved attack/dodge/swap original artwork without changing combat authority');
   assert.ok(scene.includes('comboLabel.Font = Enum.Font.Bangers')&&
     scene.includes('comboLabel.TextStrokeColor3 = Color3.fromRGB(22, 22, 37)')&&
-    scene.includes('if visualMobile then 63 else 76')&&
+    scene.includes('elseif milestone then (if visualMobile then 40 else 52)')&&
+    scene.includes('else (if visualMobile then 32 else 44)')&&
     scene.includes('comboLabel.TextSize = targetSize')&&
     scene.includes('comboLabel.Rotation = 0')&&scene.includes('comboPopScale.Scale = if milestone then 1.20 else 1.13')&&
     scene.includes('comboInfo.Font = Enum.Font.GothamBlack')&&
@@ -4351,7 +4371,7 @@ test('Mare nine weapon families have distinct authored normal and skill R15 game
   assert.ok(steps.some(row=>row.code?.includes('WEAPON_QA_FINAL_CLEAN_EXIT_PASS')));
   const daily=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
   assert.ok(daily.includes("cron: '*/10 * * * *'"));
-  assert.ok(daily.includes('STUDIO_WATCHDOG_SKIP=SOURCE_ALREADY_CHECKED'));
+  assert.ok(daily.includes('STUDIO_WATCHDOG_ROTATION_CURSOR'));
   assert.ok(daily.includes('STUDIO_RELEASE_REGRESSION=FULL'));
   assert.ok(daily.includes('SHIPS) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json'));
   const runner=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
@@ -4754,6 +4774,19 @@ test('Mare 36 designed ships have source-verified registered models and seven-co
   const steps=JSON.parse(fs.readFileSync(base+'tools/devloop/studio-scripts/mare-ships.json','utf8'));
   const expected=['europe','east_asia','new_world','middle_east','southeast_asia','africa','lost'];
   assert.equal(steps.filter(x=>x.type==='capture').length,7);
+  const preflight=steps.find(x=>x.code?.includes('SHIP_REGISTERED_KEY_AUDIT expected=108'));
+  assert.ok(preflight?.code.includes('for _,bp in Ships.Blueprints do'));
+  assert.ok(preflight.code.includes('table.concat(missing,",")'));
+  const variantAudits=steps.filter(x=>x.code?.includes('SHIP_V5_RENDER_FALLBACK:'));
+  assert.equal(variantAudits.length,7);
+  for(const audit of variantAudits){
+    assert.ok(audit.code.includes('for _,name in {asset,full,mobile} do'));
+    assert.ok(audit.code.includes('bp.id.."-v5-mobile"'));
+    assert.ok(audit.code.includes('ship:GetAttribute("MareShipV5Model")==expected'));
+    assert.ok(audit.code.includes('UserInputService").TouchEnabled'));
+    assert.ok(audit.code.includes('SHIP_MODEL_IMPORT_MISSING:'));
+    assert.equal(audit.code.split('local deadline=os.clock()+140').length-1,1);
+  }
   for(const f of expected){
     assert.ok(steps.some(x=>x.type==='capture'&&x.name==='ships_'+f),'missing continent capture: '+f);
     assert.ok(steps.some(x=>x.code?.includes('SHIP_CONTINENT_RUNTIME_PASS:'+f)),'missing runtime loading: '+f);
@@ -4930,4 +4963,251 @@ test('Devloop Studio routes native motion conversion independently and retains e
   assert.ok(workflow.includes('/mare-frames/*.rbxm'));
   assert.ok(workflow.includes("env.STUDIO_MOTION_ATOM == ''"));
   assert.ok(workflow.includes('STUDIO_SCREENSHOTS_INCOMPLETE'));
+});
+
+// [N: 고정 보관] 실제 실물 변환 이후에만 검증된 모션 파일을 보관한다.
+test('Studio motion uses narrow checkout and exact MYBOX artifact identity',()=>{
+  const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const pre=workflow.slice(workflow.indexOf('$motionOnly ='),workflow.indexOf('$runnerRoot ='));
+  for(const marker of ['STUDIO_CHECKOUT_SCOPE=COMMON_MOTION_MINIMAL',"'/assets/roblox/common-motion-v1/'","'/roblox-games/mare-essentia/src/'",'STUDIO_CHECKOUT_SCOPE=EXISTING_GAME'])assert.ok(pre.includes(marker),marker);
+  assert.ok(workflow.includes('steps.studio_disk.outputs.paths'));
+  const motionScope=pre.slice(0,pre.indexOf('} else {'));
+  for(const source of ["'/assets/*.js'","'/assets/*.mjs'","'/assets/*.json'","'/assets/shared/'"])assert.ok(motionScope.includes(source),source);
+  assert.ok(!motionScope.includes("'/assets/'"));
+  assert.ok(workflow.includes("await import('./tools/company-development-roblox-studio-local-play.mjs')"));
+  assert.ok(workflow.includes('STUDIO_MOTION_IMPORT_GRAPH_INCOMPLETE'));
+  assert.ok(workflow.indexOf('STUDIO_MOTION_IMPORT_GRAPH=PASS')<workflow.indexOf('      - name: Build place with pinned Rojo'));
+  assert.ok(workflow.includes('steps.studio_motion_artifact.outcome == \'success\''));
+  const cleanup=workflow.slice(workflow.indexOf('      - name: Clean local Studio screenshots after upload'),workflow.indexOf('      - name: Continue exact-revision world survey'));
+  for(const token of ["@('marecheck.rbxl','rojo.zip','common-motion-export.json')",'STUDIO_LOCAL_BUILD_CLEAN_REPARSE_ROOT','STUDIO_LOCAL_BUILD_CLEAN_SKIP=STUDIO_ACTIVE','STUDIO_LOCAL_BUILD_CLEANED_FILES','STUDIO_E_DRIVE_FREE_MB_AFTER_BUILD_CLEAN','if ($env:STUDIO_MOTION_ATOM) { return }'])assert.ok(cleanup.includes(token),token);
+  assert.ok(cleanup.indexOf('if ($env:STUDIO_MOTION_ATOM) { return }')<cleanup.indexOf("foreach ($name in @('mare-frames'"));
+  const gameScope=pre.slice(pre.indexOf('} else {'));
+  for(const excluded of ["!/assets/external/simple-rpg/","!/assets/roblox/actors/sources/","!/assets/roblox/world-ghosts/","!/assets/roblox/midnight-manor/","!/roblox-games/mare-essentia/assets/inbox-hold/"])assert.ok(gameScope.includes(excluded),excluded);
+  for(const retained of ["'/roblox-games/mare-essentia/'","'/assets/'","'/qa/'","'/company-learning/'"])assert.ok(gameScope.includes(retained),retained);
+  // [로컬 촬영 전용] 원화는 Roblox 등록 ID에서 로드한다. 소스·등록표·문서·모델은 유지한다.
+  for(const ext of ['png','jpg','jpeg','webp','svg','b64'])assert.ok(gameScope.includes("'!/roblox-games/mare-essentia/assets/cardart/**/*."+ext+"'"),ext);
+  assert.ok(!gameScope.includes("'!/roblox-games/mare-essentia/assets/cardart/'"));
+  const project=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/default.project.json','utf8'));
+  const paths=[];
+  const visit=node=>{if(!node||typeof node!=='object')return;if(typeof node.$path==='string')paths.push(node.$path);for(const child of Object.values(node))visit(child);};
+  visit(project);
+  assert.ok(paths.length>0&&paths.every(p=>p.startsWith('src/')),'Studio build must not require excluded image originals');
+  assert.ok(fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau','utf8').includes('CardArt/'),'registered card images must remain available');
+  assert.ok(!gameScope.includes('!/assets/roblox/actors/native/'));
+  assert.ok(workflow.includes("throw 'RUNNER_DISK_CLEAN_SKIP=UNEXPECTED_TEMP_PATH'"));
+  assert.ok(workflow.includes("throw 'RUNNER_DISK_CLEAN_SKIP=TEMP_MISSING'"));
+  const archive=workflow.slice(workflow.indexOf('# [N: 고정 저장]'),workflow.indexOf('# Windows PowerShell only consumes fields'));
+  for(const marker of ['STUDIO_MOTION_MYBOX_UNAVAILABLE','STUDIO_MOTION_MYBOX_CACHE_SPACE_LOW','STUDIO_MOTION_MYBOX_COPY_HASH_MISMATCH','STUDIO_MOTION_MYBOX_FINAL_HASH_MISMATCH','STUDIO_MOTION_MYBOX_MANIFEST_MISMATCH','LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED','common-motion-v1','registered=$false','runtimeVerified=$false','productionVerified=$false'])assert.ok(archive.includes(marker),marker);
+  assert.ok(workflow.indexOf('STUDIO_MOTION_EXPORT_HASH_MISMATCH')<workflow.indexOf('# [N: 고정 저장]'));
+  assert.ok(!archive.includes('.credentials')&&!archive.includes('report.json'));
+});
+
+ // [실패 복구] 실기 오류는 진단 RPC 전에 보존하고, 편집 전용 및 끊긴 세션에는 불필요한 Play 호출을 하지 않는다.
+test('Studio failure persists before bounded diagnostic calls',async()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const start=script.indexOf('const transportUnavailable=');
+  const end=script.indexOf('        break;',start);
+  assert.ok(start>=0&&end>start);
+  const run=new Function('failureText','started','report','fs','path','outDir','client','luau','clean','return (async()=>{'+script.slice(start,end)+'})()');
+  for(const scenario of [{started:false,error:'Pose.AddPose invalid',calls:0},{started:true,error:'MCP timeout: tools/call',calls:0},{started:true,error:'MCP process exited code=1',calls:0},{started:true,error:'game script failed',calls:2}]){
+    const report={errors:[scenario.error],abortDiagnostics:{probes:{}}};
+    const client={timeoutMs:45000};
+    const events=[];
+    const fakeFs={writeFileSync(file,value){events.push('saved');assert.equal(JSON.parse(value).errors[0],scenario.error);}};
+    await run(scenario.error,scenario.started,report,fakeFs,path,'test',client,async context=>{
+      assert.equal(events[0],'saved');
+      assert.equal(client.timeoutMs,5000);
+      events.push(context);
+      throw Error('diagnostic unavailable');
+    },String);
+    assert.equal(events.length,1+scenario.calls);
+    assert.equal(client.timeoutMs,45000);
+    assert.equal(report.abortDiagnostics.transportUnavailable,scenario.error.startsWith('MCP'));
+  }
+  assert.ok(script.includes('if(report.errors.length)client.timeoutMs=Math.min(client.timeoutMs,5000);'));
+  assert.ok(script.includes('if(started&&studioId&&!report.abortDiagnostics?.transportUnavailable)'));
+});
+
+// [종합 오류표] 실제 독립 메뉴 실패만 다음 장면으로 연결하고 나머지 실패는 중단한다.
+test('Studio collects independent menu assertion failures without suppressing failures or dependent actions',()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  assert.ok(begin>=0&&end>begin);
+  const decision=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const index=steps.findIndex((row,i)=>row.code?.includes('ROUTE_CHART_CONTENT_MISSING')&&steps[i+1]?.name==='qa_click_route_to_map');
+  assert.ok(index>=0);
+  const message='ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:AssistantCommand:30: ROUTE_CHART_CONTENT_MISSING | text';
+  const current=steps[index];
+  assert.equal(decision(message,steps,index,current,true,false),true);
+  assert.equal(decision(message,steps,index,current,false,false),false);
+  assert.equal(decision(message,steps,index,current,true,true),false);
+  for(const error of ['MCP timeout: tools/call','Target is not reachable','AssistantCommand:30: UNKNOWN_ERROR'])
+    assert.equal(decision(error,steps,index,current,true,false),false);
+  for(const row of [{...current,type:'click_from_luau'},{...current,ctx:'Server'},{...current,code:current.code+' workspace:SetAttribute("x",1)'}])
+    assert.equal(decision(message,steps,index,row,true,false),false);
+  const dependent=steps.slice();dependent[index+2]={type:'click_from_luau'};
+  assert.equal(decision(message,dependent,index,current,true,false),false);
+  assert.ok(script.indexOf('report.errors.push(\'step\'+n')<script.indexOf('if(collectAndContinue)'));
+  assert.ok(script.includes('remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps)'));
+  assert.ok(script.includes('report.log.some(item=>item.step===row.step+1&&item.capture===row.nextScreenshot&&item.files>0)'));
+  assert.ok(script.includes("(!report.errors.length?'PASS':'FAIL')"));
+});
+
+ 
+// [독립 런타임 관측] 읽기 전용 실패만 계속하고 치명적 경계를 보존한다.
+test('Studio collects reviewed runtime observations and retains critical abort boundaries',()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decision=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+
+  const markers=['NAVAL_BATTLE_ACTIVE_GUI_COUNT','NPC_ROUTE_AUDIT_FAILED','FIELD_ACTOR_BLINK','PORT_181_FORM_VARIETY_LOW','FIELD_EXT_WORLD_TOO_EMPTY','FIELD_EXT_TOUCH_BUTTON_CLIPPED','FIELD_EXT_HITBOX_NOT_AT_BUTTON','FIELD_EXT_CARD_GAIN_BLOCKING','FIELD_EXT_RENDER_OBSERVATION_MISSING'];
+  for(const marker of markers){
+    const index=steps.findIndex(row=>row.code?.includes('"'+marker)||row.code?.includes("'"+marker));
+    assert.ok(index>=0,marker);
+    const row=steps[index],message='AssistantCommand:30: '+marker+': detail';
+    assert.equal(decision(message,steps,index,row,true,false,true),true,marker);
+    assert.equal(decision(message,steps,index,row,false,false,true),false);
+    assert.equal(decision(message,steps,index,row,true,true,true),false);
+    assert.equal(decision(message,steps,index,row,true,false,false),false);
+    assert.equal(decision(message+' MCP timeout: tools/call',steps,index,row,true,false,true),false);
+    assert.equal(decision(message,steps,index,{...row,ctx:'Server'},true,false,true),false);
+    assert.equal(decision(message,steps,index,{...row,code:row.code+' workspace:SetAttribute("x",1)'},true,false,true),false);
+  }
+  for(const marker of ['NPC_ROUTE_SCENE_MISSING','FIELD_MOTION_SCENE_MISSING','MOTION_JOINT_MISSING','FIELD_QA_ENTRY_FAIL','FIELD_FALL_RECOVERY_FAILED']){
+    const index=steps.findIndex(row=>row.code?.includes(marker));
+    assert.ok(index>=0,marker);
+    assert.equal(decision('AssistantCommand:30: '+marker,steps,index,steps[index],true,false,true),false,marker);
+  }
+  assert.ok(script.includes("failureRecord.screenshotFiles=images.map(image=>path.basename(image.path))"));
+  assert.ok(script.includes("failureRecord.continuation='ABORT_REQUIRED'"));
+});
+
+// [주민 관절 복구] 기존 자동 갱신 잠금 해제가 검증돼야 다음 모션을 검사한다.
+test('Studio recovers only verified resident motion probe boundaries',async()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decision=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return {collectAndContinue,recoverableMotion,motionPhase};');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  for(const phase of ['walk','run']){
+    const i=steps.findIndex(row=>row.code?.includes('return "MOTION_'+phase.toUpperCase()+'_CONTRALATERAL_PASS '));
+    assert.ok(i>=0);
+    const row=steps[i],msg='AssistantCommand:30: MOTION_WORLD_ARM_LEG_NOT_CROSSED: detail';
+    assert.equal(decision(msg,steps,i,row,true,false,true).recoverableMotion,true);
+    assert.equal(decision(msg,steps,i,row,true,false,true).collectAndContinue,true);
+    assert.equal(decision(msg,steps,i,row,true,false,true).motionPhase,phase);
+    for(const marker of ['MOTION_SCENE_MISSING','MOTION_STAGE_MISSING','MOTION_JOINT_MISSING','MOTION_WORLD_POSE_FAILED','MOTION_R15_ACTOR_MISSING']){
+      assert.equal(decision('AssistantCommand:30: '+marker,steps,i,row,true,false,true).collectAndContinue,false);
+    }
+    assert.equal(decision(msg+' MCP timeout: tools/call',steps,i,row,true,false,true).collectAndContinue,false);
+    assert.equal(decision(msg,steps,i,row,false,false,true).collectAndContinue,false);
+    assert.equal(decision(msg,steps,i,row,true,true,true).collectAndContinue,false);
+    assert.equal(decision(msg,steps,i,row,true,false,false).collectAndContinue,false);
+    assert.equal(decision(msg,steps,i,{...row,ctx:'Server'},true,false,true).collectAndContinue,false);
+    assert.equal(decision(msg,steps,i,{...row,code:row.code+' scene:Destroy()'},true,false,true).collectAndContinue,false);
+    const broken=steps.slice();broken[i+1]={type:'click_from_luau'};
+    assert.equal(decision(msg,broken,i,row,true,false,true).collectAndContinue,false);
+  }
+  const start=script.indexOf('if(collectAndContinue&&recoverableMotion){');
+  const stop=script.indexOf('if(collectAndContinue){',start);
+  const recover=new Function('client','luau','clean','failureRecord','collectAndContinue','recoverableMotion','motionPhase','failureText',
+    'return (async()=>{'+script.slice(start,stop)+'return {collectAndContinue,failureText};})()');
+  for(const scenario of ['confirmed','missing-ack','transport','wrong-phase']){
+    const client={timeoutMs:45000},record={};
+    const outcome=await recover(client,async(ctx,code)=>{
+      assert.equal(ctx,'Client');
+      assert.equal(client.timeoutMs,5000);
+      assert.ok(code.includes('scene:SetAttribute("R15MotionProbe",false)'));
+      assert.ok(code.includes('rs:IsStudio() and rs:IsClient()'));
+      assert.ok(code.includes('scene:GetAttribute("R15MotionState")=="walk"'));
+      if(scenario==='transport')throw Error('MCP timeout: tools/call');
+      if(scenario==='wrong-phase')throw Error('MOTION_QA_RECOVERY_STATE_MISMATCH');
+      return scenario==='confirmed'?'MOTION_QA_PROBE_RELEASE_CONFIRMED':'missing';
+    },String,record,true,true,'walk','original');
+    assert.equal(client.timeoutMs,45000);
+    assert.equal(outcome.collectAndContinue,scenario==='confirmed');
+    assert.equal(record.continuation,scenario==='confirmed'?'INDEPENDENT_MOTION_RECOVERED':'ABORT_REQUIRED');
+    assert.equal(record.recovery.status,scenario==='confirmed'?'PROBE_RELEASE_CONFIRMED':'FAILED');
+  }
+});
+
+// [직업 몸짓 복구] 원래 대화 쇼케이스가 확인되면 얼굴 검사 계속.
+test('Studio recovers resident work showcase before face inspection',async()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const i=steps.findIndex(s=>s.code?.includes('return "MOTION_VILLAGER_GESTURES_PASS '));
+  assert.ok(i>=0);
+  for(const [marker,allowed] of [['MOTION_GESTURE_STATIC',true],['MOTION_WORK_ERASED_ANKLE',true],['NPC_FACE_ON_BACK',true],['MOTION_WORK_ACTOR_MISSING',false],['MOTION_WORK_WALK_BASE_MISSING',false]]){
+    const row=steps[i],msg='AssistantCommand:30: '+marker;
+    assert.equal(decide(msg,steps,i,row,true,false,true),allowed,marker);
+    assert.equal(decide(msg+' MCP timeout: tools/call',steps,i,row,true,false,true),false,marker);
+    assert.equal(decide(msg,steps,i,{...row,ctx:'Server'},true,false,true),false,marker);
+  }
+  const start=script.indexOf('if(collectAndContinue&&recoverableMotion){'),stop=script.indexOf('if(collectAndContinue){',start);
+  const recover=new Function('client','luau','clean','failureRecord','collectAndContinue','recoverableMotion','motionPhase','failureText','return (async()=>{'+script.slice(start,stop)+'return collectAndContinue;})()');
+  for(const confirmed of [true,false]){
+    const record={},client={timeoutMs:45000};
+    assert.equal(await recover(client,async(ctx,code)=>{
+      assert.equal(ctx,'Client');
+      assert.ok(code.includes('scene:SetAttribute("R15MotionState","talk")'));
+      assert.ok(code.includes('scene:GetAttribute("R15MotionProbe")~=true'));
+      return confirmed?'MOTION_QA_PROBE_RELEASE_CONFIRMED':'missing';
+    },String,record,true,true,'work','original'),confirmed);
+    assert.equal(record.recovery.status,confirmed?'SHOWCASE_RESTORED':'FAILED');
+    assert.equal(client.timeoutMs,45000);
+  }
+});
+
+// [전투 독립 검사] 필수 낙사 복구 검사는 분리하여 품질 실패가 가리지 않는다.
+test('Studio isolates field observations and closed controllers before mandatory fall recovery',()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const obs=steps.findIndex(s=>s.code?.startsWith('-- [지상전투 독립 관측]'));
+  const motion=obs+1,survey=obs+2,fall=obs+3;
+  assert.ok(obs>=0);
+  assert.ok(steps[motion].code.includes('fm.ctl.Destroy(true)')&&steps[motion].code.includes('enemyMotion.ctl.Destroy(true)'));
+  assert.ok(steps[survey].code.includes('FIELD_SURVEY_PROMPTS_MISSING'));
+  assert.ok(steps[fall].code.includes('FIELD_FALL_RECOVERY_FAILED')&&steps[fall].code.includes('FIELD_FALL_RECOVERY_NOT_TRIGGERED'));
+  for(const [i,marker,allowed] of [
+    [obs,'R15_ENEMY_SILHOUETTES_IDENTICAL',true],[obs,'MOTION_FIELD_MISSING',false],[obs,'FIELD_PARTY_GUI_MISSING',false],
+    [motion,'MOTION_BLEND_DID_NOT_SETTLE',false],[motion,'MOTION_BLEND_DID_NOT_SETTLE | FIELD_QA_MOTION_CONTROLLER_CLOSED',true],
+    [motion,'MOTION_ROLE_RIG_INCOMPLETE:grunt | FIELD_QA_MOTION_CONTROLLER_CLOSED',true],[motion,'MOTION_NEAR_ENEMY_MISSING',false],
+    [motion,'MOTION_ENEMY_POSES_IDENTICAL',true],[survey,'FIELD_SURVEY_PROMPTS_MISSING',true],
+    [fall,'FIELD_FALL_RECOVERY_FAILED',false],[fall,'FIELD_FALL_RECOVERY_NOT_TRIGGERED',false]
+  ]){
+    const row=steps[i],msg='AssistantCommand:30: '+marker;
+    assert.equal(decide(msg,steps,i,row,true,false,true),allowed,marker);
+    assert.equal(decide(msg+' MCP timeout: tools/call',steps,i,row,true,false,true),false,marker);
+    assert.equal(decide(msg,steps,i,{...row,ctx:'Server'},true,false,true),false,marker);
+  }
+  const broken=steps.slice();broken[fall]={type:'wait'};
+  assert.equal(decide('AssistantCommand:30: MOTION_BLEND_DID_NOT_SETTLE | FIELD_QA_MOTION_CONTROLLER_CLOSED',broken,motion,steps[motion],true,false,true),false);
+});
+
+// [무중단 순환] 성공·실패와 독립적으로 기존 검사 17개를 재개한다.
+test('Studio watchdog rotates existing independent checks without treating prior failure as completion',()=>{
+  const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
+  const rotation=workflow.slice(workflow.indexOf('case $((checked % 17))'),workflow.indexOf('echo "STUDIO_WATCHDOG_ROTATION_NEXT'));
+  const cases=[...rotation.matchAll(/^\s*(\d+)\) script=(\S+) ;;/gm)].map(m=>[Number(m[1]),m[2]]);
+  assert.equal(cases.length,17);
+  assert.deepEqual(cases.map(row=>row[0]),Array.from({length:17},(_,i)=>i));
+  assert.equal(new Set(cases.map(row=>row[1])).size,17);
+  for(const [,file] of cases)assert.ok(JSON.parse(fs.readFileSync(file,'utf8')).length>0,file);
+  assert.ok(cases[0][1].endsWith('/mare-qa-click.json'));
+  assert.ok(workflow.includes('head_sha=$head&per_page=100'));
+  assert.ok(workflow.includes('gh api --paginate'));
+  assert.ok(workflow.includes('select(.status == "completed" and .head_branch == "main"'));
+  assert.ok(!workflow.includes('STUDIO_WATCHDOG_SKIP=SOURCE_ALREADY_CHECKED'));
+  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_SKIP=RUNNER_BUSY')<workflow.indexOf('STUDIO_WATCHDOG_ROTATION_CURSOR'));
+  assert.ok(workflow.includes('qa-log/STOP'));
+  assert.ok(workflow.includes('STUDIO_WATCHDOG_CURSOR_RESTORED'));
+  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_DISPATCHED_NEXT=$(((')>workflow.indexOf('gh workflow run devloop-studio.yml'));
+  assert.ok(workflow.includes('mare-essentia/docs/**'));
+  assert.ok(workflow.includes('GUIDE) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-nextstep-top.json'));
+  assert.ok(workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT')<workflow.indexOf('gh workflow run devloop-studio.yml'));
 });

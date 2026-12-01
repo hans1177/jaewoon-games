@@ -16,7 +16,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local ch0=game.Players.LocalPlayer.Character if ch0 and ch0:FindFirstChild('HumanoidRootPart') then ch0.HumanoidRootPart.Anchored=true end local ch=game.Players.LocalPlayer.Character local RS=game:GetService('ReplicatedStorage') local FS=require(RS.Shared.FieldScene) local pg=game.Players.LocalPlayer.PlayerGui local before={} for _,g in pg:GetChildren() do if g:IsA('ScreenGui') then before[g]=true g.Enabled=false end end workspace:SetAttribute('VoyageActive',true) task.spawn(function() local ok,err=xpcall(function() return FS.start({name='카리브 해적 소굴',nodes=2,danger=3,seed=5,onFinish=function(r) workspace:SetAttribute('FieldDone',tostring(r)) end}) end,function(e) return debug.traceback(tostring(e)) end) workspace:SetAttribute('FieldErr',tostring(ok)..' '..tostring(err)) end) task.wait(1) for _,g in pg:GetChildren() do if g:IsA('ScreenGui') and not before[g] then g.Enabled=true end end return 'started'"
+  "code": "local ch0=game.Players.LocalPlayer.Character if ch0 and ch0:FindFirstChild('HumanoidRootPart') then ch0.HumanoidRootPart.Anchored=true end local ch=game.Players.LocalPlayer.Character local RS=game:GetService('ReplicatedStorage') local FS=require(RS.Shared.FieldScene) local pg=game.Players.LocalPlayer.PlayerGui local before={} for _,g in pg:GetChildren() do if g:IsA('ScreenGui') then before[g]=true g.Enabled=false end end workspace:SetAttribute('VoyageActive',true) task.spawn(function() local ok,err=xpcall(function() return FS.start({name='카리브 해적 소굴',nodes=2,danger=3,seed=5,allies={{id='t_gunner',name='포수 아나',role='포수'},{id='t_master_gunner',name='포술장 이사벨',role='포술장'}},onFinish=function(r) workspace:SetAttribute('FieldDone',tostring(r)) end}) end,function(e) return debug.traceback(tostring(e)) end) workspace:SetAttribute('FieldErr',tostring(ok)..' '..tostring(err)) end) task.wait(1) for _,g in pg:GetChildren() do if g:IsA('ScreenGui') and not before[g] then g.Enabled=true end end return 'started'"
  },
  {
   "type": "wait",
@@ -175,11 +175,37 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "-- [파티 전용 지상전투] 동료 출전 모델은 0명, 파티 초상은 최대 2명만 허용한다.\nlocal field=assert(workspace:FindFirstChild(\"FieldScene\"),\"FIELD_SCENE_MISSING\")\nlocal gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"),\"FIELD_GUI_MISSING\")\nlocal models=0\nfor _,m in field:GetDescendants() do\n if m:IsA(\"Model\") and m.Name==\"FieldAlly\" then models+=1 end\nend\nassert(models==0,\"FIELD_COMPANION_COMBAT_MODEL_PRESENT:\"..models)\nlocal cards=0\nfor _,c in gui:GetChildren() do\n if c.Name==\"FieldAllyStatus1\" or c.Name==\"FieldAllyStatus2\" then\n  cards+=1\n  assert(type(c:GetAttribute(\"CompanionId\"))==\"string\" and c:GetAttribute(\"CombatEnabled\")==false,\"FIELD_PARTY_CARD_INVALID:\"..c.Name)\n end\nend\nassert(cards<=2,\"FIELD_PARTY_CARD_LIMIT:\"..cards)\nreturn \"FIELD_PARTY_ONLY_PASS models=\"..models..\" cards=\"..cards"
+  "code": "-- [파티 전용 지상전투] 동료 출전 모델은 0명, 파티 초상은 최대 2명만 허용한다.\nlocal field=assert(workspace:FindFirstChild(\"FieldScene\"),\"FIELD_SCENE_MISSING\")\nlocal gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"),\"FIELD_GUI_MISSING\")\nlocal models=0\nfor _,m in field:GetDescendants() do\n if m:IsA(\"Model\") and m.Name==\"FieldAlly\" then models+=1 end\nend\nassert(models==0,\"FIELD_COMPANION_COMBAT_MODEL_PRESENT:\"..models)\nlocal cards=0\nfor _,c in gui:GetChildren() do\n if c.Name==\"FieldAllyStatus1\" or c.Name==\"FieldAllyStatus2\" then\n  cards+=1\n  assert(type(c:GetAttribute(\"CompanionId\"))==\"string\" and c:GetAttribute(\"CombatEnabled\")==false,\"FIELD_PARTY_CARD_INVALID:\"..c.Name)\n end\nend\nassert(cards==2,\"FIELD_PARTY_CARD_COUNT:\"..cards)\nfor i=1,2 do local c=assert(gui:FindFirstChild(\"FieldAllyStatus\"..i),\"FIELD_SUPPORT_CARD_MISSING\") assert(c:GetAttribute(\"SupportEnabled\")==true,\"FIELD_SUPPORT_CARD_INVALID\") end\nassert(not gui:FindFirstChild(\"FieldAllyCall1\",true) and not gui:FindFirstChild(\"FieldAllyCall2\",true),\"FIELD_PASSIVE_EXTRA_BUTTON\")\nlocal u=assert(gui:FindFirstChild(\"FieldUltimate\"),\"FIELD_ULTIMATE_MISSING\")\nassert(u:IsA(\"GuiButton\") and u.Visible,\"FIELD_ULTIMATE_BUTTON_INVALID\")\nreturn \"FIELD_PARTY_ONLY_PASS models=\"..models..\" cards=\"..cards"
  },
  {
   "type": "capture",
   "name": "c7_allies"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"))\nlocal field=assert(workspace:FindFirstChild(\"FieldScene\"))\nlocal h=game.Players.LocalPlayer.Character:WaitForChild(\"HumanoidRootPart\")\nlocal cards={assert(gui:FindFirstChild(\"FieldAllyStatus1\")),assert(gui:FindFirstChild(\"FieldAllyStatus2\"))}\nlocal function automatic() for _,c in cards do if c:GetAttribute(\"FieldSupportMode\")==\"automatic\" then return c end end end\nlocal function target()\n local best=nil local ratio=-1\n for _,m in field:GetChildren() do if m:IsA(\"Model\") and m.Name==\"FieldEnemy\" and m:FindFirstChild(\"HumanoidRootPart\") then local r=m:GetAttribute(\"FieldEnemyHpRatio\") or 1 if r>ratio and r>0 then best=m ratio=r end end end\n return best\nend\nlocal deadline=os.clock()+45\nwhile not automatic() and os.clock()<deadline do\n local m=assert(target(),\"FIELD_SUPPORT_NO_ENEMY\")\n m:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*6))\n workspace:SetAttribute(\"DevFieldSkill\",\"attack\")\n task.wait(0.9)\nend\nlocal c=assert(automatic(),\"FIELD_SUPPORT_AUTOMATIC_NOT_FIRED\")\nassert(c:GetAttribute(\"FieldSupportSkill\")==\"snipe\" or c:GetAttribute(\"FieldSupportSkill\")==\"volley\",\"FIELD_SUPPORT_WRONG_SKILL\")\nassert((c:GetAttribute(\"FieldSupportEffect\") or 0)>0,\"FIELD_PASSIVE_NO_EFFECT\")\nassert(c:GetAttribute(\"FieldSupportCost\")==35,\"FIELD_PASSIVE_WRONG_COST\")\nassert(c:GetAttribute(\"FieldSupportVisualActive\")==true,\"FIELD_PASSIVE_NO_VISUAL\")\nlocal line=c:GetAttribute(\"FieldSupportDialogue\")\nassert(type(line)==\"string\" and #line>0 and c.FieldAllyPartyRole.Text==line,\"FIELD_PASSIVE_DIALOGUE_MISSING\")\nreturn \"FIELD_SUPPORT_AUTOMATIC_PASS \"..c.Name..\" \"..line",
+  "timeoutMs": 55000
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "field_ultimate",
+  "code": "local gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"))\nlocal field=assert(workspace:FindFirstChild(\"FieldScene\"))\nlocal h=game.Players.LocalPlayer.Character:WaitForChild(\"HumanoidRootPart\")\nlocal u=assert(gui:FindFirstChild(\"FieldUltimate\"),\"FIELD_ULTIMATE_MISSING\")\nlocal function target()\n local best=nil local ratio=-1\n for _,m in field:GetChildren() do if m:IsA(\"Model\") and m.Name==\"FieldEnemy\" and m:FindFirstChild(\"HumanoidRootPart\") then local r=m:GetAttribute(\"FieldEnemyHpRatio\") or 1 if r>ratio and r>0 then best=m ratio=r end end end\n return best\nend\nlocal deadline=os.clock()+75\nwhile not u:GetAttribute(\"UltimateReady\") and os.clock()<deadline do\n local m=assert(target(),\"FIELD_ULTIMATE_NO_ENEMY\")\n m:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*6))\n workspace:SetAttribute(\"DevFieldSkill\",\"attack\")\n task.wait(0.9)\nend\nassert(u:GetAttribute(\"UltimateReady\")==true,\"FIELD_ULTIMATE_NEVER_READY\")\nlocal m=assert(target(),\"FIELD_ULTIMATE_NO_TARGET\")\nm:PivotTo(CFrame.new(h.Position+h.CFrame.LookVector*6))\nworkspace:SetAttribute(\"QAUltimateBefore\",u:GetAttribute(\"UltimateActivated\") or 0)\nreturn string.format(\"%d,%d CLICK=field_ultimate\",math.floor(u.AbsolutePosition.X+u.AbsoluteSize.X/2),math.floor(u.AbsolutePosition.Y+u.AbsoluteSize.Y/2))",
+  "timeoutMs": 85000
+ },
+ {
+  "type": "wait",
+  "ms": 350
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local u=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldUltimate\",true))\nassert((u:GetAttribute(\"UltimateActivated\") or 0)>workspace:GetAttribute(\"QAUltimateBefore\"),\"FIELD_ULTIMATE_CLICK_NO_CAST\")\nassert((u:GetAttribute(\"UltimateGauge\") or 100)<100,\"FIELD_ULTIMATE_GAUGE_NOT_SPENT\")\nassert((u:GetAttribute(\"UltimateLinkedCount\") or 0)<=2,\"FIELD_ULTIMATE_LINK_LIMIT\")\nreturn \"FIELD_ULTIMATE_CLICK_PASS rank=\"..tostring(u:GetAttribute(\"UltimateRank\"))"
+ },
+ {
+  "type": "capture",
+  "name": "c7b_support_called"
  },
  {
   "type": "luau",

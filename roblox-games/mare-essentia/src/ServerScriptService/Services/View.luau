@@ -156,22 +156,12 @@ return function(D, S)
 				source = if merchant then "상인 전문" elseif intel >= 1 then "승선 동료 장사 감각" else "관련 능력 없음",
 				tried = if h and h.portId == port.id then h.tried or {} else {},
 				deal = h and h.portId == port.id and h.deal and { goodId = h.deal.goodId, pct = math.floor((1 - h.deal.mult) * 100 + 0.5) } or nil,
-				-- [흥정 미니게임] 진행 중인 문제(정답은 보내지 않음: 동전 진짜 번호·퀴즈 답·저울 판정은 서버만)
+				-- [교역 미니게임] 출제 자료만 공개하고 입력 판정과 할인은 서버에 둔다.
 				pending = (function()
 					local pend = h and h.portId == port.id and h.pending
-					if not pend then return nil end
+					if not pend or (pend.game ~= "rhythm" and pend.game ~= "capture" and pend.game ~= "stairs") then return nil end
 					return { goodId = pend.goodId, game = pend.game, started = pend.started, duration = pend.duration,
-						reveal = pend.reveal,
-						weights = pend.weights, target = pend.target, pieces = pend.pieces, goods = pend.goods, sequence = pend.sequence,
-						count = pend.count, looks = (function()
-							-- 동전 생김새(보고 고르는 게 놀이): 진짜 1개 + 가짜는 저마다 다른 흠(테두리 깨짐·색 다름·문양 흐림) — 맨 위 '정품 견본'과 비교
-							if not pend.count then return nil end
-							local l = {}
-							local tells = { "edge", "color", "stamp" }
-							for i = 1, pend.count do l[i] = if i == pend.real then "real" else tells[(i + #pend.goodId) % 3 + 1] end
-							return l
-						end)(),
-						question = pend.quiz and pend.quiz.question, options = pend.quiz and pend.quiz.options }
+						countdown = pend.countdown, notes = pend.notes, items = pend.items, route = pend.route }
 				end)(),
 			}
 		end
@@ -716,7 +706,7 @@ return function(D, S)
 				elseif state.fame < sc.minFame then
 					status = string.format("명성 %d 필요", sc.minFame)
 				end
-				table.insert(view.scholars, { id = sc.id, name = sc.name, status = status, reportable = if status == "ready" or status == "met" then S.Knowledge.reportableCount(state, sc) else 0 })
+				table.insert(view.scholars, { id = sc.id, name = sc.name, status = status, reportable = if year >= sc.fromYear and year <= sc.toYear and (status == "ready" or status == "met") then S.Knowledge.reportableCount(state, sc) else 0 })
 			end
 		end
 
@@ -816,7 +806,7 @@ return function(D, S)
 					-- [다음 할 일 안내 · 2026-11-28] 목적지·상품·인과(문제→원인→결과)·장 표시용. 판정·저장은 그대로.
 					portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil,
 					goodId = q.goodId, goodName = q.goodId and D.Ports.Goods[q.goodId] and D.Ports.Goods[q.goodId].name or nil,
-					exploreSite = q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId,
+					exploreSite = q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId, cardId = q.cardId,
 					problem = q.problem or (function()
 						-- 따로 적은 문제가 없으면 사연의 첫 문장을 '왜?'로 쓴다
 						local hook = S.Quest.storyOf(q)
@@ -1064,6 +1054,7 @@ return function(D, S)
 				path = S.Discovery.pathOf(c),
 				fromYear = c.fromYear,
 				studyLocked = if not found and (c.research or c.fromYear) then S.Discovery.cardBlockReason(state, c) else nil,
+				studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil,
 				-- 서버 판정: 선행 보고를 끝낸 카드만 해당 항구에서 문헌 연구 버튼을 연다.
 				studyReady = not found and c.visitPort == state.portId and c.research ~= nil and c.research.reported ~= nil
 					and S.Discovery.cardBlockReason(state, c) == nil or false,

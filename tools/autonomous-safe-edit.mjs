@@ -49,11 +49,14 @@ export function normalizeExactEdits(raw=[],assertPath=v=>posix(v)){
 export function applyExactEdits(root,edits=[],{dryRun=false,documents=null}={}){
   const changed=new Set();
   const simulated=new Map();
+  const originals=new Map();
   const markers=[];
   for(const edit of edits){
     const target=path.join(root,edit.path);
     if(documents instanceof Map?!documents.has(edit.path):!fs.existsSync(target)||!fs.statSync(target).isFile())throw new Error(`edit 대상 없음: ${edit.path}`);
-    const before=simulated.has(edit.path)?simulated.get(edit.path):documents instanceof Map?documents.get(edit.path):fs.readFileSync(target,'utf8');
+    if(!(documents instanceof Map)&&!originals.has(edit.path))
+      originals.set(edit.path,fs.readFileSync(target));
+    const before=simulated.has(edit.path)?simulated.get(edit.path):documents instanceof Map?documents.get(edit.path):originals.get(edit.path).toString('utf8');
     let first=before.indexOf(edit.find);
     let end=first<0?-1:first+edit.find.length;
     if(first>=0&&before.indexOf(edit.find,end)>=0)throw new Error(`edit find 다중일치: ${edit.path}`);
@@ -103,11 +106,47 @@ export function applyExactEdits(root,edits=[],{dryRun=false,documents=null}={}){
   // 모든 앵커의 순차 적용을 먼저 검증한다. 뒤쪽 불일치로 앞쪽 파일만 바뀌는 것을 막는다.
   // 자산 검사도 같은 변환 함수를 사용해 줄바꿈·들여쓰기·달러 문자열 처리 차이를 없앤다.
   if(!dryRun){
-    for(const [relative,after] of simulated){
-      if(documents instanceof Map)documents.set(relative,after);
-      else fs.writeFileSync(path.join(root,relative),after,'utf8');
+    if(documents instanceof Map){
+      for(const [relative,after] of simulated)documents.set(relative,after);
+    }else{
+      // [저장 복구] 기존 후보 작업 디렉터리에서 원본 바이트를 보존한다.
+      // 모든 파일의 최신 상태를 확인하고 저장 실패 시 시도한 파일을 역순 복원한다.
+      // 프로세스 강제 종료나 외부 동시 편집까지 원자적으로 보장하지는 않는다.
+      const attempted=[];
+      try{
+        for(const [relative,before] of originals)
+          if(!fs.readFileSync(path.join(root,relative)).equals(before))
+            throw new Error('VIBE2_EDIT_STALE_ORIGINAL:'+relative);
+        for(const [relative,after] of simulated){
+          const target=path.join(root,relative),before=originals.get(relative);
+          if(!fs.readFileSync(target).equals(before))
+            throw new Error('VIBE2_EDIT_STALE_ORIGINAL:'+relative);
+          const expected=Buffer.from(after,'utf8');
+          // 부분 저장 후 예외가 발생해도 복구 대상에 포함한다.
+          attempted.push(relative);
+          fs.writeFileSync(target,after,'utf8');
+          if(!fs.readFileSync(target).equals(expected))
+            throw new Error('VIBE2_EDIT_WRITE_VERIFICATION_FAILED:'+relative);
+        }
+      }catch(error){
+        const failures=[];
+        for(const relative of attempted.reverse()){
+          const target=path.join(root,relative),before=originals.get(relative);
+          try{
+            if(!fs.readFileSync(target).equals(before))fs.writeFileSync(target,before);
+            if(!fs.readFileSync(target).equals(before))
+              throw new Error('restored bytes mismatch');
+          }catch(rollbackError){
+            failures.push(relative+':'+String(rollbackError?.message||rollbackError));
+          }
+        }
+        if(failures.length)
+          throw new AggregateError([error,...failures.map(message=>new Error(message))],
+            'VIBE2_EDIT_ROLLBACK_FAILED:'+failures.join('|'),{cause:error});
+        throw error;
+      }
+      for(const marker of markers)console.log(marker);
     }
-    if(!(documents instanceof Map))for(const marker of markers)console.log(marker);
   }
   return [...changed];
 }

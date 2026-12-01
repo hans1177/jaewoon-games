@@ -16,6 +16,7 @@
   refine <glb> -o <후보.glb> --game <게임폴더> --materials 0:steel,1:leather [--size 256] [--passes 3] [--smooth 0.15]
                                                승인 원본의 미완성 재질만 UV·색·노멀·거칠기·금속성 보완, 원본/등록 보호
   budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
+  budget --resident <몸체.glb> <착용물.glb ...>  실제 선택한 주민 구성 전체 6000 삼각형 검사(반복 착용은 반복 입력)
 종료 코드: inspect 는 '실패'(읽기 불가·뼈에 안 묶인 점)가 있으면 1(경고만이면 0)
 """
 import io
@@ -50,6 +51,8 @@ BUDGET = {
     "Terrain": {"tris": 20000, "tex": 2048, "bones": 0, "sure": False},
 }
 DEFAULT_BUDGET = {"tris": 10000, "tex": 1024, "bones": 50, "sure": False}
+# OUTFIT_SPEC.md 7절: 단일 People 자산이 아니라 몸체와 착용물 전체의 주민 예산.
+RESIDENT_TRI_BUDGET = 6000
 
 # 표준 뼈(ANIMAL_RIG_MOTION 1절) — DevChecks.luau RIG_NEED 와 같은 목록
 RIG_NEED = {
@@ -984,9 +987,12 @@ def rename_bones(src, out, to="r15"):
     return done, left
 
 
-def budget(paths):
+def budget(paths, resident=False):
     rows = {}
     files = []
+    resident_parts = []
+    if resident and (len(paths) < 2 or any(not p.lower().endswith(".glb") or not os.path.isfile(p) for p in paths)):
+        raise ValueError("주민 구성 검사에는 몸체 GLB와 실제 착용 GLB를 명시해야 함(폴더·누락 금지)")
     for p in paths:
         if os.path.isdir(p):
             for r, _, fs in os.walk(p):
@@ -1000,8 +1006,14 @@ def budget(paths):
             V, F, _ = mesh_world_geometry(g, sc)
             tex = sum(t.get("w", 0) * t.get("h", 0) * 4 * 4 // 3 for t in textures(g))
         except Exception as e:
+            if resident:
+                raise ValueError(f"주민 구성 읽기 실패: {f}: {e}") from e
             print(f"⚠️ {f}: {e}")
             continue
+        if resident:
+            if not len(F) or not len(V) or not np.isfinite(V).all():
+                raise ValueError(f"주민 구성 메시 없음 또는 비정상: {f}")
+            resident_parts.append((os.path.basename(f), len(F)))
         k = guess_kind(f) or "기타"
         r = rows.setdefault(k, {"n": 0, "tris": 0, "tex": 0, "over": [], "axis": {}})
         if len(V):
@@ -1018,6 +1030,13 @@ def budget(paths):
     for k, r in sorted(rows.items()):
         b = BUDGET.get(k, DEFAULT_BUDGET)
         L.append(f"| {k} | {r['n']} | {r['tris']} | {r['tris'] // max(1, r['n'])} | {r['tex'] / 1048576:.1f} | {len(r['over'])} {', '.join(r['over'][:4])} | {b['tris']}{'' if b['sure'] else ' (임시)'} |")
+    if resident:
+        total = sum(count for _, count in resident_parts)
+        detail = ", ".join(f"{name}({count})" for name, count in resident_parts)
+        report = f"주민 지정 구성 삼각형 {total}/{RESIDENT_TRI_BUDGET}: {detail}"
+        if total > RESIDENT_TRI_BUDGET:
+            raise ValueError(report + " — 전체 예산 초과")
+        L.extend(["", report, "명시한 파일의 정적 합계만 확인(실제 착용·모바일 성능 검증 아님)"])
     # 정면(긴 축) 방향 일관성: 같은 종류 대부분과 다른 모델 → 돌아가 있을 수 있음(fix --yaw 90)
     L.append("")
     for k, r in sorted(rows.items()):
@@ -1401,8 +1420,13 @@ def main(argv):
             print("정밀 가공 보류:", e, file=sys.stderr)
             return 1
     if cmd == "budget":
-        print(budget(argv[1:]))
-        return 0
+        resident = len(argv) > 1 and argv[1] == "--resident"
+        try:
+            print(budget(argv[2:] if resident else argv[1:], resident=resident))
+            return 0
+        except (ValueError, OSError) as e:
+            print("예산 검사 보류:", e, file=sys.stderr)
+            return 1
     print(__doc__)
     return 2
 

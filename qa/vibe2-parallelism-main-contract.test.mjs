@@ -31,7 +31,7 @@ test('Recovery Fast coalesces redundant control wakes without serializing game-p
   assert.doesNotMatch(recoveryFast,/sparse-checkout set --cone \.vibe2/);
   assert.match(recoveryFast,/VIBE2_RECOVERY_FAST_SPARSE=CONTROL_QUEUES_ONLY/);
   assert.match(recoveryFast,/git -C "\$control" checkout HEAD/);
-  assert.match(recoveryFast,/\n  recover:\n    runs-on: ubuntu-slim\n    timeout-minutes: 6/);
+  assert.match(recoveryFast,/\n  recover:\n    runs-on: ubuntu-slim\n(?:    #[^\n]+\n)?    timeout-minutes: 12/);
   assert.doesNotMatch(recoveryFast,/game-primary.*concurrency|F0.*concurrency|F9.*concurrency/i);
   assert.equal(roadmap.fixedAutonomousDevelopmentOperatingContract.repeatDevelopmentConcurrency.fixedSlots,128);
 });
@@ -61,6 +61,26 @@ test('Recovery Fast skips no-op control writes but persists newly created or cha
     recovery.tasks[0].status='requeued';
     fs.writeFileSync(files[2],JSON.stringify(recovery));
     assert.notEqual(digest(),original,'real recovery state must still persist');
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('Recovery Fast stages only changed queues and keeps legacy migration and changed game queue packing',()=>{
+  const guard=recoveryFast.indexOf('if [ "$game_queue_was_packed" = "1" ] && [ "$game_state_before" = "$game_state_after" ]; then');
+  const pack=recoveryFast.indexOf('storage-pack --queue=.vibe2/queue.json');
+  const stageGame=recoveryFast.indexOf('git add .vibe2/queue.json',pack);
+  const stageSystem=recoveryFast.indexOf('git add .vibe2/system-ai-queue.json .vibe2/recovery-queue.json',pack);
+  assert.ok(guard>=0&&pack>guard&&stageGame>pack&&stageSystem>stageGame);
+  assert.match(recoveryFast,/game_queue_was_packed=.*queueStorage/);
+  assert.match(recoveryFast,/game_state_before=.*semantic_queue_digest_js/);
+  assert.match(recoveryFast,/game_state_after=.*semantic_queue_digest_js/);
+  const block=recoveryFast.slice(guard,stageSystem).split('\n').map(line=>line.trim()).join('\n');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe2-recovery-pack-'));
+  try{
+    for(const [packed,before,after,expected] of [['1','same','same',false],['1','before','after',true],['0','same','same',true]]){
+      const output=execFileSync('bash',['-c',`set -e\nnode(){ echo PACK; }\ngit(){ echo STAGE_GAME; }\n${block}`],{cwd:root,encoding:'utf8',env:{...process.env,game_queue_was_packed:packed,game_state_before:before,game_state_after:after,GITHUB_WORKSPACE:root}});
+      assert.equal(output.includes('PACK\n'),expected);
+      assert.equal(output.includes('STAGE_GAME'),expected);
+    }
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
@@ -388,13 +408,15 @@ test('existing Vibe2 GAME_PRIMARY executor uses all 128 fixed repeat-development
   assert.ok(runner.includes("VIBE2_ASSET_DEVELOPMENT_MAX: '63'"));
 });
 
-test('game-primary reserve awakens the existing asset lane only for queued asset priority conflicts',()=>{
+test('game-primary reserve awakens the existing asset lane for canonically eligible work without a game conflict',()=>{
   const workflow=fs.readFileSync('.github/workflows/vibe2-continuous-core.yml','utf8');
   const start=workflow.indexOf('      - name: Reserve conflict-free DAG batch');
   const end=workflow.indexOf('      - name: Record asset no-model cache bypass',start);
   assert.ok(start>=0&&end>start);
   const reserve=workflow.slice(start,end);
-  assert.ok(reserve.includes("grep -q '=>queued-asset-reservation-priority@'"));
+  assert.ok(reserve.includes("jq -e '.scheduler.assetRefillReady == true'"));
+  assert.ok(!reserve.includes("grep -q '=>queued-asset-reservation-priority@'"));
+  assert.ok(reserve.includes("-f 'inputs[lane_max]=63'"));
   assert.ok(reserve.includes('VIBE2_ASSET_PRIORITY_WAKE=DISPATCHED_EXISTING_ASSET_LANE'));
   assert.ok(reserve.includes('actions/runs?status=queued&per_page=100'));
   assert.ok(reserve.includes('actions/runs?status=in_progress&per_page=100'));

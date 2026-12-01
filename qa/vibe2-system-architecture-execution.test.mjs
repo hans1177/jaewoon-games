@@ -108,3 +108,21 @@ test('continuous reserve refreshes system architecture readiness from direct tar
   const stewardCalls=workflow.match(/tools\/vibe2-system-steward\.mjs[\s\S]{0,260}?--neural-readiness=\/tmp\/vibe2-neural-expansion-readiness\.json/g)||[];
   assert.ok(stewardCalls.length>=2);
 });
+
+test('asset reserve materializes only shared contract source without narrowing other lanes or QA',()=>{
+  const workflow=fs.readFileSync(new URL('../.github/workflows/vibe2-continuous-core.yml',import.meta.url),'utf8');
+  const start=workflow.indexOf('      - name: Prepare latest main machine contract');
+  const end=workflow.indexOf('      - name: Compile central shared context once for worker cohort',start);
+  assert.ok(start>=0&&end>start);
+  const reserve=workflow.slice(start,end);
+  assert.ok(reserve.includes("source_scope=FULL"));
+  assert.ok(reserve.includes("if [ \"$VIBE2_EXECUTION_LANE\" = 'asset-development' ] && { [ -z \"$requested_contract_sha\" ] || [ \"$requested_contract_sha\" = \"$GITHUB_SHA\" ]; }; then"));
+  assert.match(reserve,/fetch --filter=blob:none --depth=1 --no-tags/);
+  assert.match(reserve,/sparse-checkout set --no-cone '\/\*' '!\/roblox-games\/' '!\/unity-games\/' '!\/web-games\/'/);
+  assert.ok(reserve.includes('elif ! GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach /tmp/vibe2-main "$contract_sha"'));
+  assert.ok(reserve.includes('test "$(git -C /tmp/vibe2-main rev-parse HEAD)" = "$contract_sha"'));
+  assert.ok(reserve.includes("echo 'FAILURE_STAGE=RESERVE_CONTRACT_CHECKOUT'"));
+  assert.ok(workflow.slice(end).includes('node --test qa/company-four-docs-fingerprint.test.mjs'));
+  assert.ok(workflow.slice(end).includes('tools/vibe2-neural-expansion-readiness.mjs'));
+  assert.equal(workflow.slice(end).includes('sparse-checkout set --no-cone'),false);
+});

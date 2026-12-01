@@ -5437,98 +5437,155 @@ local function testTradeFun()
 
 -- [흥정 미니게임] 실제 서버 핸들러로 5종 무작위 출제와 정답·실패·재시도·시간 제한 검증.
 local function testHaggleGames()
-	local D: any = D
 	local S: any = S
 	local newState: any = newState
 	local check: any = check
 	local trade = S.Trade.handlers
 	local now = 1000
 	local goodId = "wool"
-	local function start(index)
+	local function start(roll)
 		local st = newState()
-		local c = { rng = function() return (index - 0.5) / 5 end, now = function() return now end, market = S.MarketClass.new() }
+		local c = { rng = function() return roll end, now = function() return now end, market = S.MarketClass.new() }
 		now = 1000
-		local ok, msg = trade.HaggleStart(st, { goodId = goodId, game = "face" }, c)
-		check("흥정 시작 " .. tostring(index), ok == true, msg)
+		local ok, msg = trade.HaggleStart(st, { goodId = goodId, game = "coin" }, c)
+		check("교역 리듬 시작", ok == true, msg)
+		check("교역 리듬 서버 출제", st.haggle.pending.game == "rhythm")
 		return st, c
 	end
-	local function pack(pieces)
-		local occupied, result = {}, {}
-		local function solve(i)
-			if i > #pieces then return true end
-			local p = pieces[i]
-			for _, rot in { false, true } do
-				local w, h = if rot then p.h else p.w, if rot then p.w else p.h
-				for y = 1, 4 - h do
-					for x = 1, 5 - w do
-						local cells, free = {}, true
-						for yy = y, y + h - 1 do
-							for xx = x, x + w - 1 do
-								local k = (yy - 1) * 4 + xx
-								if occupied[k] then free = false end
-								table.insert(cells, k)
-							end
-						end
-						if free then
-							for _, k in cells do occupied[k] = true end
-							result[i] = { x = x, y = y, rot = rot }
-							if solve(i + 1) then return true end
-							for _, k in cells do occupied[k] = nil end
-						end
-					end
-				end
+	local function play(st, c, fraction)
+		local pend: any = st.haggle.pending
+		for i, note in pend.notes do
+			if i > math.ceil(#pend.notes * fraction) then break end
+			now = pend.started + note.at + 0.06
+			local ok = trade.HaggleRhythmInput(st, { goodId = goodId, lane = note.lane, phase = "down" }, c)
+			check("서버 리듬 입력", ok)
+			if note.hold > 0 then
+				now += note.hold
+				check("서버 리듬 홀드 해제", trade.HaggleRhythmInput(st, { goodId = goodId, lane = note.lane, phase = "up" }, c))
 			end
-			return false
 		end
-		return if solve(1) then result else nil
-	end
-	for index, expected in { "coin", "quiz", "balance", "cargo", "memory" } do
-		local st, c = start(index)
-		local pend: any = st.haggle and st.haggle.pending
-		check("흥정 무작위 출제: " .. expected, pend and pend.game == expected)
-		if not pend or pend.game ~= expected then continue end
-		local v = S.View.build(st, c).haggle.pending
-		check("흥정 공개 데이터 정답 필드 제외: " .. expected, v and v.real == nil and v.answer == nil and v.quiz == nil)
-		check("흥정 창 다시 열어도 기회 보존", trade.HaggleStart(st, { goodId = goodId }, c) == false)
-		local payload: any = { goodId = goodId }
-		if expected == "coin" then payload.pick = pend.real
-		elseif expected == "quiz" then payload.pick = pend.quiz.answer
-		elseif expected == "balance" then
-			for mask = 1, 31 do
-				local sum, picks = 0, {}
-				for n, w in pend.weights do
-					if bit32.band(mask, bit32.lshift(1, n - 1)) ~= 0 then sum += w; table.insert(picks, n) end
-				end
-				if sum == pend.target then payload.weights = picks; break end
-			end
-		elseif expected == "cargo" then payload.placements = pack(pend.pieces)
-		else payload.sequence = table.clone(pend.sequence); now += 5 end
-		local won, msg = trade.HagglePlay(st, payload, c)
+		now = pend.started + pend.duration + 0.4
+		local won = trade.HagglePlay(st, { goodId = goodId, pct = 12, score = 99999 }, c)
 		local pct = st.haggle.deal and math.floor((1 - st.haggle.deal.mult) * 100 + 0.5) or 0
-		check("흥정 정답 할인: " .. expected, won and pct >= 4 and pct <= 12, msg)
-		check("흥정 재전송 차단: " .. expected, trade.HagglePlay(st, payload, c) == false)
+		return won, pct
+	end
+	for _, entry in { { 0.65, 0 }, { 0.78, 4 }, { 0.92, 8 }, { 1, 12 } } do
+		local st, c = start(0.30)
+		local won, pct = play(st, c, entry[1])
+		check("교역 리듬 할인 등급 " .. entry[2], pct == entry[2] and won == (pct > 0))
+		check("교역 리듬 결과 재전송 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
+	end
+	for _, roll in { 0.1, 0.2 } do
+		local st, c = start(roll)
+		local pend: any = st.haggle.pending
+		local special = false
+		for _, note in pend.notes do
+			if (roll < 0.15 and note.hold > 0) or (roll >= 0.15 and note.double) then special = true end
+		end
+		check("교역 리듬 특수 노트", special)
+		local v = S.View.build(st, c).haggle.pending
+		check("교역 리듬 공개 노트와 판정 분리", v and v.notes and v.judged == nil and v.held == nil and v.wrong == nil)
+		check("교역 리듬 재시작 차단", not trade.HaggleStart(st, { goodId = goodId }, c))
+		local won, pct = play(st, c, 1)
+		check("교역 리듬 특수 노트 완벽 할인", won and pct == 12)
 	end
 	do
-		local st, c = start(3)
-		local before = st.coins
-		local lost = trade.HagglePlay(st, { goodId = goodId, weights = { 1, 1 } }, c)
-		check("흥정 중복 추 실패 및 정가 유지", not lost and st.coins == before and not st.haggle.deal)
+		local st, c = start(0.30)
+		local note = st.haggle.pending.notes[1]
+		check("교역 리듬 준비 중 입력 거부", not trade.HaggleRhythmInput(st, { goodId = goodId, lane = note.lane, phase = "down" }, c))
+		check("교역 리듬 즉시 위조 결과 차단", not trade.HagglePlay(st, { goodId = goodId, score = 9999 }, c) and not st.haggle.deal)
 	end
 	do
-		local st, c = start(4)
+		local st, c = start(0.30)
 		now += 60
-		check("흥정 시간 초과 실패", trade.HagglePlay(st, { goodId = goodId, placements = pack(st.haggle.pending.pieces) }, c) == false and not st.haggle.deal)
+		check("교역 리듬 기한 초과 결과 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
+		check("교역 리듬 미시작 결과 차단", not trade.HagglePlay(newState(), { goodId = goodId }, c))
 	end
 	do
-		local st, c = start(1)
-		check("흥정 1판 시간 20초 이상", (st.haggle.pending.duration or 0) >= 20)
-		trade.HagglePlay(st, { goodId = goodId, pick = st.haggle.pending.real }, c)
-		check("흥정 1판으로 끝(다음 판 없음)", st.haggle.pending == nil and st.haggle.deal ~= nil)
+		local T: any = D.TradeMath
+		local st = newState()
+		local first = true
+		local c = { rng = function() if first then first = false; return 0.5 end; return 0.75 end, now = function() return now end, market = S.MarketClass.new() }
+		now = 1000
+		check("상품 포획 시작", trade.HaggleStart(st, { goodId = goodId, game = "rhythm" }, c))
+		local pend: any = st.haggle.pending
+		check("상품 포획 서버 출제", pend.game == "capture" and #pend.items == 7)
+		local v = S.View.build(st, c).haggle.pending
+		check("상품 포획 공개 자료와 서버 상태 분리", v and #v.items == 7 and v.capture == nil)
+		check("상품 포획 입력 자료 검증", not trade.HaggleCaptureInput(st, { goodId = goodId, held = 1 }, c))
+		for _, entry in { { 2, 0 }, { 3, 4 }, { 5, 8 }, { 7, 12 } } do
+			check("상품 포획 할인 경계 " .. entry[1], T.captureDiscount({ caught = entry[1], missed = 7 - entry[1] }) == entry[2])
+		end
+		check("상품 포획 최고 할인 놓침 제한", T.captureDiscount({ caught = 7, missed = 1 }) == 8)
+		for i = 0, 798, 3 do
+			now = pend.started + pend.countdown + i * T.CAPTURE_STEP
+			local cap = pend.capture
+			local localTime = (i % T.CAPTURE_ROUND_TICKS) * T.CAPTURE_STEP
+			local y = T.captureTarget(pend.items[cap.round], cap.round, localTime + 0.12)
+			local held = cap.pos + cap.velocity * 0.11 < y
+			local ok, _, snap = trade.HaggleCaptureInput(st, { goodId = goodId, held = held }, c)
+			check("상품 포획 경량 입력 응답", ok and snap and snap.tick <= 798)
+		end
+		now = pend.started + pend.duration + 0.4
+		local won = trade.HagglePlay(st, { goodId = goodId, caught = 999, pct = 12 }, c)
+		local pct = st.haggle.deal and math.floor((1 - st.haggle.deal.mult) * 100 + 0.5) or 0
+		check("상품 포획 실제 조작으로 할인 달성", won and pct >= 4 and pct <= 12)
+		check("상품 포획 결과 재전송 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
+		local idle = T.captureNew()
+		T.captureAdvance(idle, pend.items, 40)
+		check("상품 포획 무입력 실패", idle.caught == 0 and idle.missed == 7)
+		local always = T.captureNew()
+		always.held = true
+		T.captureAdvance(always, pend.items, 40)
+		check("상품 포획 누르기만 하면 실패", always.caught == 0 and always.missed == 7)
+		local st2 = newState()
+		now = 1000
+		first = true
+		check("상품 포획 위조 검사 시작", trade.HaggleStart(st2, { goodId = goodId }, c))
+		now += 43.4
+		check("상품 포획 위조 수량 거부", not trade.HagglePlay(st2, { goodId = goodId, caught = 7, pct = 12 }, c) and not st2.haggle.deal)
 	end
 	do
-		local st, c = start(5)
-		check("기억 공개 중 제출 차단", trade.HagglePlay(st, { goodId = goodId, sequence = st.haggle.pending.sequence }, c) == false)
-		check("흥정 시작 없이 결과 못 냄", trade.HagglePlay(newState(), { goodId = goodId, pick = 1 }, c) == false)
+		local T: any = D.TradeMath
+		local st = newState()
+		local c = { rng = function() return 0.9 end, now = function() return now end, market = S.MarketClass.new() }
+		now = 1000
+		check("무한계단 시작", trade.HaggleStart(st, { goodId = goodId }, c))
+		local pend: any = st.haggle.pending
+		check("무한계단 서버 출제", pend.game == "stairs" and #pend.route >= 320)
+		local v = S.View.build(st, c).haggle.pending
+		check("무한계단 공개 경로와 서버 상태 분리", v and #v.route >= 320 and v.stairs == nil)
+		check("무한계단 준비 입력 거부", not trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = 1 }, c))
+		now += 3.3
+		check("무한계단 첫 입력", trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = 1 }, c))
+		check("무한계단 중복 입력 거부", not trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = 1 }, c))
+		local seq = 1
+		while pend.stairs.step < 90 and not pend.stairs.done do
+			if pend.stairs.dir ~= pend.route[pend.stairs.step + 1] then
+				now += 0.24; seq += 1
+				check("무한계단 방향 전환", trade.HaggleStairInput(st, { goodId = goodId, action = "turn", seq = seq }, c))
+			end
+			now += 0.30; seq += 1
+			check("무한계단 전진", trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = seq }, c))
+		end
+		check("무한계단 90계단 도달", pend.stairs.step == 90 and now < pend.started + pend.duration)
+		now += 5.1
+		check("무한계단 서버 정산", trade.HagglePlay(st, { goodId = goodId, score = 999 }, c) and math.abs(st.haggle.deal.mult - 0.88) < 0.001)
+		check("무한계단 재정산 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
+		for _, entry in { {39,0}, {40,4}, {64,4}, {65,8}, {89,8}, {90,12} } do
+			check("무한계단 할인 경계", T.stairDiscount({ step = entry[1] }) == entry[2])
+		end
+		local idle = T.stairNew()
+		T.stairAdvance(idle, 3.3)
+		check("무한계단 무입력 종료", idle.done and idle.step == 0)
+		local wrong = T.stairNew()
+		T.stairInput(wrong, {-1}, 0.3, "step", 1)
+		check("무한계단 추락 종료", wrong.done and wrong.fallen and wrong.step == 0)
+		local fake = newState()
+		now = 1000
+		check("무한계단 위조 검사 시작", trade.HaggleStart(fake, { goodId = goodId }, c))
+		now += 48.1
+		check("무한계단 점수 위조 차단", not trade.HagglePlay(fake, { goodId = goodId, step = 90, pct = 12 }, c) and not fake.haggle.deal)
 	end
 end
 testHaggleGames()
