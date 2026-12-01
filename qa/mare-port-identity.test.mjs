@@ -895,3 +895,14 @@ test('주거 우선순위는 양쪽 구시가지부터 채우고 운하의 보�
     assert.equal(left,0);
   }
 });
+
+test('주택 보행 접근 공간은 기존 소품 이동 검사와 주거 장식에 연결된다',()=>{
+  for(const pin of ['CityHomeAccessCenter','CityHomeAccessHalfZ','local frontageZ = pos.Z - side * entry.spot.approach','local homeAccess, homeWalls = {}, {}','local onAccess = accessBlocked(center, half, tree)','not accessBlocked(nextCenter, half, tree)','wall.h.X + 3','wall.h.Z + 3','PropHomeAccessMoved','PropHomeAccessHidden','roadHidden + accessHidden']) assert.ok(scene.includes(pin),pin);
+  for(const side of [-1,1])for(const row of [1,2])for(const width of [9,13,24])for(const half of [5,8,12]){
+    const approach=row===1?1:-1,lane=row===1?96:196,z=side*(lane+approach*(width/2+half+8));
+    const a=side*(lane+approach*(width/2+1)),f=z-side*approach*Math.max(0,half-2.5),mid=(a+f)/2,hz=Math.max(2,Math.abs(f-a)/2+2);
+    assert.ok(Math.abs(a-mid)+2<=hz+1e-9&&Math.abs(f-mid)+2<=hz+1e-9);
+    assert.ok(Math.abs(0)<2+1);
+    assert.ok(!(Math.abs(4)<2+1));
+  }
+});

@@ -5518,6 +5518,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							body:SetAttribute("BuildingClearance", math.max(actualHalfX, actualHalfZ))
 							body:SetAttribute("BuildingFootprintX", actualHalfX * 2)
 							body:SetAttribute("BuildingFootprintZ", actualHalfZ * 2)
+							-- 실제 건물 외곽과 주민 귀가 골목 사이 4스터드 폭의 접근 공간을 기록한다.
+							-- 출입구 메시 위치 자체는 원본마다 다르므로 이 값은 보행 접근 예약이다.
+							local approachZ = side * (entry.spot.laneZ + entry.spot.approach * (laneWidth * 0.5 + 1))
+							local frontageZ = pos.Z - side * entry.spot.approach * math.max(0, measuredHalfZ - 2.5)
+							body:SetAttribute("CityHomeAccessCenter", Vector3.new(pos.X, 0, (frontageZ + approachZ) * 0.5))
+							body:SetAttribute("CityHomeAccessHalfZ", math.max(2, math.abs(frontageZ - approachZ) * 0.5 + 2))
 							body:SetAttribute("CityQuarter", quarter)
 							body:SetAttribute("CityFacadeYaw", math.deg(facadeYaw))
 							body:SetAttribute("CityResidenceType", if sizeClass <= 2 then "cottage"
@@ -5606,6 +5612,17 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								local detail = importedModel(folder, "Town", itemName, placeAt, 4.5, false, nil, delay)
 								if not detail and itemName == originalWell then
 									detail = importedModel(folder, "Town", "village-well", placeAt, 4.5, false, nil, delay)
+								end
+								if detail then
+									local dc, ds = detail:GetBoundingBox()
+									local hx = (math.abs(dc.RightVector.X) * ds.X + math.abs(dc.UpVector.X) * ds.Y + math.abs(dc.LookVector.X) * ds.Z) * 0.5
+									local hz = (math.abs(dc.RightVector.Z) * ds.X + math.abs(dc.UpVector.Z) * ds.Y + math.abs(dc.LookVector.Z) * ds.Z) * 0.5
+									local access = body:GetAttribute("CityHomeAccessCenter")
+									if math.abs(dc.Position.X - access.X) < hx + 2
+										and math.abs(dc.Position.Z - access.Z) < hz + body:GetAttribute("CityHomeAccessHalfZ") then
+										detail:Destroy()
+										detail = nil
+									end
 								end
 								if detail then
 									residentialDecorationPlaced = true
@@ -11544,7 +11561,34 @@ function PortScene.build(info, onFacility)
 			end
 			return false
 		end
+		-- 주택 접근 예약과 실제 건물 외곽을 한 번 수집해 기존 소품 이동 후보 검사에서 재사용한다.
+		local homeAccess, homeWalls = {}, {}
+		for _, node in folder:GetChildren() do
+			if not node:IsA("Model") or node:GetAttribute("BuildType") ~= "house" then continue end
+			local access, hz = node:GetAttribute("CityHomeAccessCenter"), node:GetAttribute("CityHomeAccessHalfZ")
+			if typeof(access) == "Vector3" and type(hz) == "number" then
+				table.insert(homeAccess, { p = access, hx = 2, hz = hz })
+				local cf, size = node:GetBoundingBox()
+				local p, h = bounds(cf, size)
+				table.insert(homeWalls, { p = p, h = h })
+			end
+		end
+		local function accessBlocked(center, half, tree)
+			for _, zone in homeAccess do
+				if math.abs(center.X - zone.p.X) < half.X + zone.hx
+					and math.abs(center.Z - zone.p.Z) < half.Z + zone.hz then return true end
+			end
+			if tree then
+				for _, wall in homeWalls do
+					-- 원본 줄기 위치를 추정하지 않고 외곽 전체로 보수적인 벽 여유 3을 검사한다.
+					if math.abs(center.X - wall.p.X) < half.X + wall.h.X + 3
+						and math.abs(center.Z - wall.p.Z) < half.Z + wall.h.Z + 3 then return true end
+				end
+			end
+			return false
+		end
 		local moved, hidden, checked = 0, 0, 0
+		local accessMoved, accessHidden = 0, 0
 		local propBoxes, propSpread, propStackHidden = {}, 0, 0
 		local roadMoved, roadHidden = 0, 0
 		local function clash(center, half)
@@ -11574,7 +11618,10 @@ function PortScene.build(info, onFacility)
 						checked += 1
 						local blocked, stacked = embedded(child, cf, size), clash(center, half)
 						local onRoad = roadBlocked(center, half)
-						if blocked or stacked or onRoad then
+						local tree = kind == "Terrain" and (string.find(string.lower(key), "tree", 1, true) ~= nil
+							or string.find(string.lower(key), "palm", 1, true) ~= nil)
+						local onAccess = accessBlocked(center, half, tree)
+						if blocked or stacked or onRoad or onAccess then
 							local fixed = false
 							-- 하나의 후보 검사에서 건물·다른 소품·길을 동시에 확인한다.
 							for _, radius in { 4, 8, 12 } do
@@ -11602,7 +11649,8 @@ function PortScene.build(info, onFacility)
 									end
 									local px, pz = math.max(0, math.abs(nextCenter.X + 6) - half.X), math.max(0, math.abs(nextCenter.Z) - half.Z)
 									if safe and px * px + pz * pz >= CENTRAL_PLAZA_RADIUS * CENTRAL_PLAZA_RADIUS
-										and not roadBlocked(nextCenter, half) and not clash(nextCenter, half) and not embedded(child, cf + d, size) then
+										and not roadBlocked(nextCenter, half) and not accessBlocked(nextCenter, half, tree)
+										and not clash(nextCenter, half) and not embedded(child, cf + d, size) then
 										child:PivotTo(child:GetPivot() + d)
 										child:SetAttribute("PropOverlapNudge", tostring(d))
 										-- 이동 직후 실제 중심/회전 외곽을 다시 읽어 후속 소품 검사에 사용한다.
@@ -11611,6 +11659,7 @@ function PortScene.build(info, onFacility)
 										if blocked then moved += 1 end
 										if stacked then propSpread += 1 end
 										if onRoad then roadMoved += 1 end
+										if onAccess then accessMoved += 1 end
 										fixed = true
 										break
 									end
@@ -11621,6 +11670,7 @@ function PortScene.build(info, onFacility)
 								if blocked then child:SetAttribute("PropOverlapHidden", true); hidden += 1 end
 								if stacked then child:SetAttribute("PropStackHidden", true); propStackHidden += 1 end
 								if onRoad then child:SetAttribute("PropRoadHidden", true); roadHidden += 1 end
+								if onAccess then child:SetAttribute("PropHomeAccessHidden", true); accessHidden += 1 end
 								child.Parent = nil -- 기존 비필수 장식만 제외하고 시설·경제·저장에는 영향 없음
 							end
 						end
@@ -11632,7 +11682,9 @@ function PortScene.build(info, onFacility)
 		end
 		folder:SetAttribute("PropRoadMoved", roadMoved)
 		folder:SetAttribute("PropRoadHidden", roadHidden)
-		folder:SetAttribute("PropOverlapQuality", if hidden + propStackHidden + roadHidden <= 3 then "PASS" else "FAIL")
+		folder:SetAttribute("PropHomeAccessMoved", accessMoved)
+		folder:SetAttribute("PropHomeAccessHidden", accessHidden)
+		folder:SetAttribute("PropOverlapQuality", if hidden + propStackHidden + roadHidden + accessHidden <= 3 then "PASS" else "FAIL")
 		folder:SetAttribute("PropSpread", propSpread)
 		folder:SetAttribute("PropStackHidden", propStackHidden)
 		-- [같은 소품 개수 제한 · 2026-11-29 오너: "소품도 같은 종류 오브젝트 개수 제한"]
