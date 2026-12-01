@@ -218,7 +218,7 @@ local TABS = {
 	{ id = "harbor", name = "항구 정보" },
 	{ id = "crew", name = "동료 관리" },
 	{ id = "recruit", name = "동료 영입" },
-	{ id = "scholar", name = "지식 보고" },
+	{ id = "scholar", name = "학자 보고" },
 	{ id = "yard", name = "조선소" },
 	{ id = "codex", name = "지식 도감" },
     { id = "encyclopedia", name = "백과사전" },
@@ -239,8 +239,8 @@ local GROUPS = {
 	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "diplomacy" } },
 	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
 	{ name = "모험", accent = Color3.fromRGB(139, 75, 62), keeper = "주점 주인·전투 교관", tabs = { "quest", "explore", "battle", "war", "gwent" } },
-	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "tech" } },
-	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "scholar", "codex" } },
+	{ name = "성장", accent = Color3.fromRGB(68, 111, 85), keeper = "선장·조선 장인", tabs = { "status", "yard", "crew", "scholar", "tech" } },
+	{ name = "기록", accent = Color3.fromRGB(106, 85, 128), keeper = "학자", tabs = { "codex" } },
 }
 -- 건물(시설) 단위 이름·담당자·초상은 예전 시설표를 그대로 쓴다.
 H.FACILITY_GROUPS = {
@@ -2469,12 +2469,15 @@ function H.layoutBook()
   local status = live and not facilityDetail
   local statusInline = status and width >= 660
   local headerH = if status and not statusInline then 88 else 48
+  local nextChip = H.nextStepChip
+  local nextH = if live and nextChip and nextChip.Parent == mainInner and nextChip.Visible then H.mobileUI.TouchMin + 4 else 0
+  local tabsTop = headerH + nextH
   local railW = if compactLandscape and rail then H.mobileUI.RailCompact elseif rail then math.clamp(math.floor(width * H.mobileUI.RailRatio), H.mobileUI.RailMin, H.mobileUI.RailMax) else 0
   local compactLedger = compactLandscape and ledger
   local tabH, gap = if rail and compactLandscape then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin, H.mobileUI.Gap
   local iconAbove = rail and compactLandscape
   local bodyX = if rail then railW + 12 else 6
-  local bodyY = headerH + (if tabs and not rail then tabH + 12 else 6)
+  local bodyY = tabsTop + (if tabs and not rail then tabH + 12 else 6)
   local bottomInset = 6
   local recent = H.recentTab
   local showRecent = status and recent and recent ~= currentTab and TAB_NAME[recent] ~= nil and width >= 380
@@ -2510,15 +2513,20 @@ function H.layoutBook()
   end
   tabBar.AnchorPoint = Vector2.zero
   -- 기능 선택은 머리줄 바로 아래 또는 왼쪽 레일에 배치한다.
-  tabBar.Position = UDim2.fromOffset(6, headerH + 4)
+  if nextH > 0 then
+    nextChip.AnchorPoint = Vector2.new(0.5, 0)
+    nextChip.Position = UDim2.new(0.5, 0, 0, headerH)
+    nextChip.Size = UDim2.new(1, -12, 0, H.mobileUI.TouchMin)
+  end
+  tabBar.Position = UDim2.fromOffset(6, tabsTop + 4)
   local visibleW = math.max(1, width - 12)
-  tabBar.Size = if rail then UDim2.new(0, railW, 1, -headerH - 10) else UDim2.fromOffset(visibleW, tabH + 3)
+  tabBar.Size = if rail then UDim2.new(0, railW, 1, -tabsTop - 10) else UDim2.fromOffset(visibleW, tabH + 3)
   local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if compactLedger then H.mobileUI.TabLedgerMin else H.mobileUI.TabMin, H.mobileUI.TabMax)
   H.tabWidth = tabWidth
   H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
   local total = tabCount * (if rail then tabH else tabWidth) + math.max(0, tabCount - 1) * gap
   H.tabStrip.CanvasSize = if rail then UDim2.fromOffset(0, total) else UDim2.fromOffset(total, 0)
-  local viewport = if rail then math.max(1, height - headerH - 10) else visibleW
+  local viewport = if rail then math.max(1, height - tabsTop - 10) else visibleW
   H.tabStrip.ScrollingEnabled = total > viewport
   H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 5 else 0
   H.tabStrip.ScrollBarImageTransparency = if H.tabStrip.ScrollingEnabled then 0 else 1
@@ -3100,7 +3108,7 @@ H.DOCK = {
 	{ "trade", "교역", if H.reserveIconAtlas[3] then "tradeg" else "trade" },
 	{ "board", "모험", if H.reserveIconAtlas[3] then "adventure" else "battle" },
 	{ "status", "성장", if H.reserveIconAtlas[3] then "growth" else "yard" },
-	{ "scholar", "기록", if H.reserveIconAtlas[3] then "records" else "codex" },
+	{ "codex", "기록", if H.reserveIconAtlas[3] then "records" else "codex" },
 }
 H.dockButtons = {}
 H.dockNotices = {}
@@ -14089,11 +14097,16 @@ do
 			end)
 			H.nextStepChip = chip
 		end
-		local show = gui.Enabled and view ~= nil and hud.Visible and not main.Visible and not newGameMode and not inField and not sailingNow
-			and not H.sceneBusy and not H.questScenesPlaying
+		local inMenu = main.Visible and not newGameMode and not H.titleMenuOpen
+		local show = gui.Enabled and view ~= nil and (inMenu or hud.Visible) and not newGameMode and not inField and not sailingNow
+			and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen
 		local step = if show then H.nextStep() else nil
 		H.currentStep = step
+		local parent = if inMenu then mainInner else gui
+		local layoutChanged = chip.Parent ~= parent or chip.Visible ~= (step ~= nil)
+		chip.Parent = parent
 		chip.Visible = step ~= nil
+		if layoutChanged then H.layoutBook() end
 		-- 촬영 점검용: 왜 숨었는지 남긴다(화면 영향 없음)
 		chip:SetAttribute("HiddenReason", if step then "" elseif not show then string.format("gui=%s view=%s hud=%s main=%s new=%s field=%s sail=%s scene=%s",
 			tostring(gui.Enabled), tostring(view ~= nil), tostring(hud.Visible), tostring(main.Visible), tostring(newGameMode), tostring(inField), tostring(sailingNow), tostring(H.sceneBusy or H.questScenesPlaying)) else "no-step")
@@ -14107,8 +14120,10 @@ do
 		local w = H.nextChipWidth or math.min(320, vp.X - 24)
 		local chipHeight = 44
 		chip.AnchorPoint = Vector2.new(0.5, 0)
-		chip.Size = UDim2.fromOffset(w, chipHeight)
-		chip.Position = UDim2.fromOffset(H.nextChipCenter or vp.X / 2, H.nextChipTop or 8)
+		if not inMenu then
+			chip.Size = UDim2.fromOffset(w, chipHeight)
+			chip.Position = UDim2.fromOffset(H.nextChipCenter or vp.X / 2, H.nextChipTop or 8)
+		end
 		chip.StepText.Text = step.text
 		local detail = step.block or step.progress or step.why
 		chip.WhyText.Text = if step.block then "주의 · " .. step.block elseif detail then tostring(detail) else ""
@@ -20218,7 +20233,7 @@ H.TAB_ICON = {
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
 	board = "의뢰 받기", quest = "의뢰 일지", explore = "지상 탐험", battle = "해적 사냥", war = "함대전", gwent = "카드 대결",
-	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "지식 보고", codex = "지식 도감", encyclopedia = "백과사전" }
+	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "학자 보고", codex = "지식 도감", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.
@@ -22096,6 +22111,7 @@ function render()
 	end
 
 	H.setTitleMode(not view or newGameMode)
+	if H.refreshNextStep then H.refreshNextStep() end
 	if not view or newGameMode then
 		H.contentRenderedTab = nil
 		H.contentRenderedPortId = nil
@@ -22818,6 +22834,8 @@ function H.goAdvice(tab, step)
 end
 
 openTab = function(tabId, mapPage, facility, sectionPage)
+	-- 서재 건물의 기존 연구 식별자는 유지하고 진입 메뉴만 학자 보고로 연결한다.
+	if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end
 	-- 기존 백과 바로가기 ID는 보존하고 같은 도감 탭의 책 본문으로 연결한다.
 	if tabId == "encyclopedia" then
 		tabId = "codex"
