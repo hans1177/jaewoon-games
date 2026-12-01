@@ -2487,3 +2487,10 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 - `Menu/naval_speed`: 기존 승인 SHA-256 `aecdf9d4f72b6ef98becbf9b04f326b97c861178a88c442397a354d577017e98`, 복구 Git blob `d6035498af7bc71773a81f951a19279e3054ad6e`.
 
 - `CardArt/eu_38`: 기존 승인 SHA-256 `2defeba5784cd9f9bc709248ab4676e060ea20cd3dbd27c34a6f9867906f9da3`, 복구 Git blob `3f946738d14f4d0c1a3a69a2913ed851f3a6f64a` (동일 이전 정상 커밋). 신규 원본 및 라이선스 검수 보류.
+
+## 카드 대전 능력 아이콘
+
+오너가 선택한 디테일판 원본을 잘라 투명 배경 4×4 시트로 배열한 프로젝트 자체 원화다. 원본은 드롭박스 `/Vibe2Transfer/card-icons-detailed.png`에 보관한다.
+
+- `Menu/ui_icon_card_battle_1` · `PROJECT_ORIGINAL_ART` · SHA-256 `bc202aa08a57367960cd7f0a7e2cc93837f10bad7b313f6e6b696b0a8af6c102`.
+- `Menu/ui_icon_card_battle_2` · `PROJECT_ORIGINAL_ART` · SHA-256 `72ee737ab81a98784a5e6d9b88b22842b52122fbbc7d1cda5b862c2168237b42`.
