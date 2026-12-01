@@ -276,7 +276,8 @@ class Builder:
        mat=('bronze' if (k+lev)%4 else 'olive') if stage==2 else ('iron' if (k+lev)%3 else 'black')
        # 기존 곡면 외판에 실제 두께와 닫힌 측면을 준다. 포문 위치는 보존.
        inner=[[x,y,z-side*B*.010] for x,y,z in corners]
-       outer=[[x,y,z+side*B*(.008 if stage==2 else .019)*self.shape_strength] for x,y,z in corners]
+       relief=(.006 if stage==2 else .009) if self.id=='panokseon' else (.008 if stage==2 else .019)
+       outer=[[x,y,z+side*B*relief*self.shape_strength] for x,y,z in corners]
        faces=[(0,2,1),(0,3,2),(4,5,6),(4,6,7)]
        for edge in range(4):
         nxt=(edge+1)%4;faces.extend(((edge,nxt,nxt+4),(edge,nxt+4,edge+4)))
@@ -355,6 +356,7 @@ class Builder:
        'carronade':(.051,.027,.024,'black'),
        'steam_gun':(.090,.020,.016,'bronze'),
       }[cannon]
+      if self.id=='panokseon' and cannon=='culverin':length=.095
       if self.shape_strength<1.:
        length=.067+(length-.067)*self.shape_strength;radius=.014+(radius-.014)*self.shape_strength
       B=self.B; start=z+side*.015*B; end=z+side*length*B
@@ -615,17 +617,18 @@ class Builder:
     shaft,blade_l,blade_t,blade_w=(.017,.045,.025,.14)
     if self.refit:
      if self.form in ('reed','outrigger'):shaft,blade_l,blade_t,blade_w=.016,.050,.021,.135
-     elif self.id=='geobukseon':shaft,blade_l,blade_t,blade_w=.017,.045,.025,.14
+     elif self.id in ('geobukseon','panokseon'):shaft,blade_l,blade_t,blade_w=.017,.045,.025,.14
      elif self.form in ('war','flat','turtle'):shaft,blade_l,blade_t,blade_w=.018,.0475,.0245,.145
      else:shaft,blade_l,blade_t,blade_w=.0165,.0425,.0225,.13
     self.beam([x,y,z],[x-self.L*.018,y-self.B*.29,z+s*self.B*.49],self.B*shaft,'wood')
     endz=z+s*self.B*.49
-    if self.refit and self.id=='geobukseon':
+    if self.refit and self.id in ('geobukseon','panokseon'):
      # 승인 노의 길이·폭·두께 범위 안에서 날 끝을 좁히고 가장자리를 낮춘다.
      center=np.array([x-self.L*.018,y-self.B*.29,endz+self.B*.025*s])
      half=np.array([self.L*blade_l,self.B*blade_t,self.B*blade_w])*.5
      v=[]
-     for z0,w0,h0 in ((-1.,.60,.70),(-.32,1.,1.),(.48,.91,.80),(1.,.55,.40)):
+     profile=((-1.,.60,.70),(-.32,1.,1.),(.48,.91,.80),(1.,.55,.40)) if self.id=='geobukseon' else ((-1.,.72,.76),(-.40,1.,1.),(.48,.96,.83),(1.,.73,.60))
+     for z0,w0,h0 in profile:
       for u,h in ((-1,-1),(1,-1),(1,1),(-1,1)):
        v.append(center+half*np.array([u*w0,h*h0,s*z0]))
      f=[(0,3,2),(0,2,1),(12,13,14),(12,14,15)]
@@ -708,6 +711,7 @@ class Builder:
   NX,NY=(14,8) if self.mobile else (22,12);v=[];f=[]; L,B=self.L,self.B
   shrink=.18
   refined=bool(self.refit and self.id=='galleon')
+  panok=bool(self.refit and self.id=='panokseon')
   for j in range(NY+1):
    vj=j/NY; yy=y_bottom+(y_top-y_bottom)*vj
    halfspan=span*.5*(1-shrink*(1-vj))
@@ -722,6 +726,10 @@ class Builder:
      folds=.023*math.sin(10*math.pi*u+1.8*vj)+.011*math.sin(18*math.pi*u-2*vj)
      target=x+B*(.29*tension+folds*math.sin(math.pi*vj)*(.45+.55*edge))*(1 if (int(x*10)%2) else -1)
      xx=target if self.shape_strength==1. else xx+(target-xx)*self.shape_strength
+    if panok:
+     # 같은 범포의 외곽과 팽창 범위를 보존하면서 고주파 주름만 완화한다.
+     direction=1 if (int(x*10)%2) else -1
+     xx-=B*.025*math.sin(u*math.pi*4+vj*6)*math.sin(math.pi*u)*math.sin(math.pi*vj)*direction*self.shape_strength
     if torn and vj<.25 and (i%5 in (0,1)):yy2+=(.25-vj)*B*.35
     v.append([xx,yy2,zz])
   for j in range(NY):
@@ -733,13 +741,13 @@ class Builder:
   self.beam([x,y_bottom,-span*.38],[x,y_bottom,span*.38],B*.012,'rope',6)
   # 실측 천 표면의 격자 정점에 봉합선을 직접 부착. 공중에 뜨던 직선 줄 제거.
   for i in ([3,6,9,12] if self.mobile else [3,6,9,12,15,18]):
-   self.path([np.array(v[j*(NX+1)+i])+[B*.004,0,0] for j in range(1,NY)],B*.004,'sailshade',4)
+   self.path([np.array(v[j*(NX+1)+i])+[B*(.0015 if panok else .004),0,0] for j in range(1,NY)],B*(.0025 if panok else .004),'sail2' if panok else 'sailshade',4)
   # 폭풍 대비 리프 밧줄: 불필요한 원형 장식 대신 천의 곡면을 따라서 매듭 배치.
   for j in ((3,6) if self.mobile else (4,7)):
-   self.path([np.array(v[j*(NX+1)+i])+[B*.007,0,0] for i in range(1,NX)],B*.006,'sailshade',4)
+   self.path([np.array(v[j*(NX+1)+i])+[B*(.0025 if panok else .007),0,0] for i in range(1,NX)],B*(.0035 if panok else .006),'sail2' if panok else 'sailshade',4)
    for i in ((3,6,9,12) if self.mobile else (4,8,12,16,20)):
-    p=np.array(v[j*(NX+1)+i]);p[0]+=B*.009
-    self.beam(p,p+[B*.02,-B*.07,0],B*.0045,'rope',5)
+    p=np.array(v[j*(NX+1)+i]);p[0]+=B*(.004 if panok else .009)
+    self.beam(p,p+[B*(.008 if panok else .02),-B*(.044 if panok else .07),0],B*(.003 if panok else .0045),'rope',5)
   for s in (-1,1):
    self.beam([x,y_top,s*span*.54],[x,self.deck_y,s*min(self.B*.43,span*.52)],B*.006,'rope',5)
   if accent:
@@ -982,10 +990,10 @@ class Builder:
    for q in np.linspace(-.30,.24,7):
     self.box(q*L,D+B*.48,0,L*.016,B*.20,B*.60,'wood')
     if self.refit:
-     # 판옥선: 높은 전투 갑판의 가로보 끝과 붉은 난간 지지목을 강조.
+     # 판옥선: 기존 가로보 끝의 결구를 낮고 둥근 모서리로 정리. 높은 전투 갑판을 보존.
      for side in (-1,1):
-      self.box(q*L,D+B*.49,side*B*.32,L*.022,B*.14,B*.055,'red')
-      self.beam([q*L,D+B*.39,side*B*.30],[q*L+L*.025,D+B*.50,side*B*.32],B*.013,'darkwood',7)
+      self.box(q*L,D+B*.49,side*B*.306,L*.016,B*.11,B*.034,'red')
+      self.beam([q*L,D+B*.405,side*B*.29],[q*L+L*.014,D+B*.49,side*B*.306],B*.008,'wood',7,r2=B*.006)
   elif self.id in ('treasure_ship','javanese_jong'):
    # 다층 격벽·중국 보선과 자바 종을 구분하는 선미루·화물용 가로빔.
    for i in range(9):
