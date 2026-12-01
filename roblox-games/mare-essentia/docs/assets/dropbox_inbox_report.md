@@ -1,9 +1,17 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-01 15:10 UTC
+갱신: 2026-12-01 15:35 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-01T15:34Z | `/Vibe2Transfer/inbox/People/hair_beard_long.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
+| 2026-12-01T15:34Z | `/Vibe2Transfer/inbox/People/hair_beard_long.glb` | 후보 반입 |  |
+| 2026-12-01T15:34Z | `/Vibe2Transfer/inbox/People/hair_beard_split.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
+| 2026-12-01T15:34Z | `/Vibe2Transfer/inbox/People/hair_beard_split.glb` | 후보 반입 |  |
+| 2026-12-01T15:34Z | `/Vibe2Transfer/inbox/People/acc_korea_gat.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
+| 2026-12-01T15:34Z | `/Vibe2Transfer/inbox/People/acc_korea_gat.glb` | 후보 반입 |  |
+| 2026-12-01T15:34Z | `/Vibe2Transfer/inbox/People/acc_korea_sakkat.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
+| 2026-12-01T15:34Z | `/Vibe2Transfer/inbox/People/acc_korea_sakkat.glb` | 후보 반입 |  |
 | 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_nordic_male.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
 | 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_nordic_female.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
 | 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_nordic_male.glb` | 후보 반입 |  |
@@ -21,10 +29,6 @@
 | 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_mustache.glb` | 후보 반입 |  |
 | 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_goatee.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
 | 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_goatee.glb` | 후보 반입 |  |
-| 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_beard_long.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
-| 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_beard_long.glb` | 후보 반입 |  |
-| 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_beard_split.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
-| 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_beard_split.glb` | 후보 반입 |  |
 | 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_beard_coiled.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
 | 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_beard_coiled.glb` | 후보 반입 |  |
 | 2026-12-01T15:10Z | `/Vibe2Transfer/inbox/People/hair_beard_curly.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
@@ -80,7 +84,3 @@
 | 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_korea_male.glb` | 후보 반입 |  |
 | 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_seasia_male.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
 | 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_seasia_female.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_med_female.glb` | 후보 반입 |  |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_swahili_male.glb` | 후보 반입 |  |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_malabar_male.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_hanse_male.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |

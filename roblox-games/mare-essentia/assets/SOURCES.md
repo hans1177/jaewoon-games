@@ -2718,3 +2718,7 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `people/` | hair_beard_long.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_beard_long.glb |
 | `people/` | hair_beard_split.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_beard_split.glb |
 | `people/` | hair_beard_coiled.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_beard_coiled.glb |
+| `people/` | hair_beard_long.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_beard_long.glb |
+| `people/` | hair_beard_split.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_beard_split.glb |
+| `people/` | acc_korea_gat.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_korea_gat.glb |
+| `people/` | acc_korea_sakkat.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_korea_sakkat.glb |
