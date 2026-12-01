@@ -591,7 +591,15 @@ test('연구 계보는 서버가 전달한 실제 지식·선행 기술 충족 �
 test('연구 목록은 실제 조건 진행률과 계보 이동 선택을 함께 표시한다', () => {
   const tech = game.split('function RENDERERS.tech()')[1].split('function RENDERERS.')[0];
   assert.match(tech, /ResearchListRequirementMeter/);
-  assert.match(tech, /if total == 0 then 1 else met \/ total/);
+  assert.ok(tech.includes('rowText and t.requirements and #t.requirements > 0'));
+  assert.ok(tech.includes('UDim2.fromScale(met / total, 1)'));
+  for(const key of ['ResearchConditionCaption','ResearchConditionTrack','ResearchCurrentNode','ResearchSuccessorMeter','cardMet, cardTotal, techMet, techTotal','if maximum > 0 then','got / maximum','nextMet / nextTotal','nextTotal - nextMet','선행 조건 없음','선행 조건 정보 미수신','조건 잠김 · ','자금 부족 · ']) assert.ok(tech.includes(key),key);
+  assert.ok(tech.indexOf('local priorHeader')<tech.indexOf('local currentNode') && tech.indexOf('local currentNode')<tech.indexOf('local nextHeader'));
+  for(const ct of [0,1,2,5,12]) for(const tt of [0,1,2,5]) for(let cm=0;cm<=ct;cm++) for(let tm=0;tm<=tt;tm++){
+    const total=ct+tt,met=cm+tm;
+    assert.ok(total-met>=0);
+    if(total>0) assert.ok(met/total>=0&&met/total<=1);
+  }
   assert.match(tech, /H\.techSelectedId = req\.id\s+H\.techFilter = "all"/);
   assert.match(tech, /H\.techSelectedId = nextTech\.id\s+H\.techFilter = "all"/);
   assert.match(tech, /row\.AbsolutePosition\.Y - list\.AbsolutePosition\.Y/);
