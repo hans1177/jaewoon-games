@@ -2873,3 +2873,37 @@ test('verified algorithm strategy ranking rejects duplicate, stale and failure-o
   concepts:[...memory.concepts].reverse(),failures:[...memory.failures].reverse()}};
  assert.deepEqual(choose(reversed),ranked);
 });
+
+
+test('verified algorithm concept retrieval excludes only matching reproduced counterexamples',()=>{
+ const revision='a'.repeat(40),strategy='BOUNDED_AST_EVOLUTION_CEGIS';
+ const record=(id,gameId,benchmarkKey,result='PASS',extra={})=>({
+  evidenceId:id,gameId,platform:'WEB',domain:'AI',sourceRevision:revision,
+  playtestSourceRevision:revision,playtestRunId:123456,actualGamePlaytest:true,
+  gameSourceChanged:true,saveAndBalancePreserved:true,heldOutCases:3,regressionCount:0,
+  result,benchmarkKey,searchStrategy:strategy,ast:['abs',['param',0]],
+  reproduced:result==='FAIL',counterexampleId:'counter-'+id,failureSignature:'WRONG_RESULT',
+  proof:{evidenceId:id,sourceRevision:revision,independentQa:'PASS',regression:'PASS',
+   runtime:'PASS',actualPlatformRuntime:true},...extra});
+ const learned=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:[
+  record('blocked','demo','combat'),record('other-game','other','combat'),
+  record('different-benchmark','third','movement'),record('local-safe','demo','safe','PASS',{
+   sourceRevision:'b'.repeat(40),playtestSourceRevision:'b'.repeat(40),
+   proof:{evidenceId:'local-safe',sourceRevision:'b'.repeat(40),independentQa:'PASS',
+    regression:'PASS',runtime:'PASS',actualPlatformRuntime:true}}),
+  record('real-counter','demo','combat','FAIL'),record('wrong-benchmark','third','combat','FAIL'),
+  record('infra','other','combat','FAIL',{infrastructureFailure:true}),
+  record('unverified','other','combat','FAIL',{proof:{evidenceId:'unverified',sourceRevision:revision,
+   independentQa:'PASS',regression:'PASS',runtime:'PENDING',actualPlatformRuntime:true}})
+ ]});
+ assert.equal(learned.added,4);
+ assert.equal(learned.negative,2);
+ const result=retrieveVerifiedAlgorithmConcepts({stateInput:learned.state,platform:'WEB',domain:'AI',gameId:'demo',includeEvidence:true});
+ assert.deepEqual(result.concepts.map(row=>row.evidenceId),['local-safe','different-benchmark','other-game']);
+ assert.deepEqual(result.blocked,[{knowledgeId:'blocked',failureEvidenceIds:['real-counter']}]);
+ assert(result.concepts.every(row=>row.requiresFreshHoldoutAndRuntimeQa&&!row.sourceWriteAuthorized));
+ const stale=JSON.parse(JSON.stringify(learned.state));
+ stale.algorithmEvolutionMemory.failures.find(row=>row.id==='real-counter').proof.stale=true;
+ assert(retrieveVerifiedAlgorithmConcepts({stateInput:stale,platform:'WEB',domain:'AI'}).some(row=>row.evidenceId==='blocked'));
+ assert.equal(retrieveVerifiedAlgorithmConcepts({stateInput:learned.state,platform:'WEB',domain:'OTHER'}).length,0);
+});
