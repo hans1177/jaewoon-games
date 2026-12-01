@@ -7,7 +7,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {gunzipSync} from 'node:zlib';
 import {spawnSync} from 'node:child_process';
-import {compileComplexOwnerIntent} from '../tools/vibe2-complex-intent.mjs';
+import {compileComplexOwnerIntent,parseIntentExpression} from '../tools/vibe2-complex-intent.mjs';
+import {verifyIntentCondition,renderIntentExpression} from '../tools/vibe2-offline-game-operators.mjs';
 import {createVibe59OneShotVolumeCandidate} from '../tools/vibe59-one-shot-volume.mjs';
 import {planComplexGameWork,createComplexGameCandidate,createVibe2ComplexCandidate} from '../tools/vibe2-complex-work-planner.mjs';
 import {buildGameSourceIndex,sourceDigest} from '../tools/vibe2-game-source-index.mjs';
@@ -1949,4 +1950,99 @@ test('counterexample search preserves a verified candidate when the generator ex
   generate:({attempt})=>attempt===0?candidate:{edits:[]}}).reason,'NO_SOURCE_DELTA');
  assert.equal(runCodegenCounterexampleRepair({...options,
   generate:({attempt})=>attempt===0?candidate:{edits:[{path:'other.js',find:'old()',replace:'new()'}]}}).reason,'OUT_OF_SCOPE_REPAIR_EDIT');
+});
+
+test('single existing-call rejects duplicate effects and repeated anchor calls on Web and Roblox',t=>{
+ for(const target of ['web','roblox']){
+  const {root}=fixture(t,target),file=target==='web'?'game.js':'server/Game.server.luau';
+  fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});
+  const source=target==='web'
+   ?'const state={coins:0};\nfunction grant(){state.coins+=1;}\nfunction save(){state.saved=state.coins;}\nfunction collect(){grant();}\n'
+   :'local state={coins=0}\nlocal function grant()\n state.coins += 1\nend\nlocal function save()\n state.saved = state.coins\nend\nlocal function collect()\n grant()\nend\n';
+  const filename=path.join(root,file);
+  const opts={sourceRoot:root,responsibleFiles:[file],target,baseRevisionSha:revision};
+  const plan=goal=>planComplexGameWork({...opts,order:{ownerApproved:true,goal}});
+  fs.writeFileSync(filename,source);
+  const valid=plan('함수 collect에서 grant 호출 뒤 save를 호출해');
+  assert.equal(valid.status,'BOUND',JSON.stringify(valid.unresolved));
+  assert.equal(createComplexGameCandidate({plan:valid,sourceRoot:root,target}).edits.length,1);
+  const repeated=plan('함수 collect에서 grant 호출 뒤 grant를 호출해');
+  assert.equal(repeated.status,'BLOCKED');
+  assert.equal(repeated.unresolved[0].code,'CALL_OWNERSHIP_UNPROVEN');
+  const existing=target==='web'?source.replace('collect(){grant();}','collect(){grant();save();}'):
+    source.replace(' grant()\nend',' grant()\n save()\nend');
+  fs.writeFileSync(filename,existing);
+  const duplicate=plan('함수 collect에서 grant 호출 뒤 save를 호출해');
+  assert.equal(duplicate.status,'BLOCKED');
+  assert.equal(duplicate.unresolved[0].code,'CALL_PARAMETER_BINDING_UNPROVEN');
+  assert.equal(fs.readFileSync(filename,'utf8'),existing);
+ }
+});
+
+test('bounded complex after-call source generation executes eight existing effects in order on Web and Luau',t=>{
+ const effects=['prepare','validate','animate','render','audioCue','showHud','logOutcome','settle'];
+ for(const target of ['web','roblox']){
+  const {root}=fixture(t,target),file=target==='web'?'game.js':'server/Game.server.luau';
+  const filename=path.join(root,file);fs.mkdirSync(path.dirname(filename),{recursive:true});
+  const web=target==='web';
+  const source=web?'const output=[];\nfunction mutate(){output.push("mutate");}\n'+
+   effects.map(name=>'function '+name+'(){output.push("'+name+'");}').join('\n')+'\nfunction collect(){mutate();}\n':
+   'local output={}\nlocal function mutate()\n table.insert(output,"mutate")\nend\n'+
+   effects.map(name=>'local function '+name+'()\n table.insert(output,"'+name+'")\nend').join('\n')+
+   '\nlocal function collect()\n mutate()\nend\n';
+  fs.writeFileSync(filename,source);
+  const opts={sourceRoot:root,responsibleFiles:[file],target,baseRevisionSha:revision};
+  const goal=names=>'In function collect, after mutate call '+names.join(' then ');
+  const plan=names=>planComplexGameWork({...opts,order:{ownerApproved:true,goal:goal(names)}});
+  const bound=plan(effects);
+  assert.equal(bound.status,'BOUND',JSON.stringify(bound.unresolved));
+  const candidate=createComplexGameCandidate({plan:bound,sourceRoot:root,target});
+  assert.equal(candidate.edits.length,1);
+  assert.equal(candidate.vibe59TestPlan.pass,true);
+  assert.equal(candidate.runtimeVerified,false);
+  const docs=new Map([[file,source]]);applyExactEdits(root,candidate.edits,{documents:docs});
+  const expected=['mutate',...effects];
+  if(web){
+   const result=vm.runInNewContext(docs.get(file)+'\ncollect();output;');
+   assert.deepEqual(Array.from(result),expected);
+  }else if(process.env.VIBE2_LUAU_BINARY){
+   const probe=path.join(root,'ordered-effects.luau');
+   fs.writeFileSync(probe,docs.get(file)+'\ncollect()\nassert(table.concat(output,",") == "'+expected.join(',')+'")\nprint("EIGHT_EFFECTS_LUAU=PASS")');
+   const result=spawnSync(process.env.VIBE2_LUAU_BINARY,[probe],{encoding:'utf8',timeout:10000});
+   assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/EIGHT_EFFECTS_LUAU=PASS/);
+  }
+  for(const invalid of [[...effects,'extra'],[...effects.slice(0,7),'missing'],[...effects.slice(0,7),'prepare']]){
+   assert.equal(plan(invalid).status,'BLOCKED',invalid.join(','));
+  }
+  assert.equal(fs.readFileSync(filename,'utf8'),source);
+ }
+});
+
+test('complex condition boundary coverage keeps six numeric references and mixed boolean values within the existing budget',t=>{
+ const limits=[11,21,31,41,51,61],fields=['hp','energy','coins','rank','wave','score'];
+ const expr=parseIntentExpression(fields.map((field,i)=>'a.'+field+' >= '+limits[i]).join(' && '));
+ const proof=verifyIntentCondition(expr);
+ assert.equal(proof.pass,true);assert.ok(proof.cases.length<=64);
+ for(let i=0;i<fields.length;i++){
+  const values=proof.cases.map(row=>row.input.a[fields[i]]);
+  assert.ok(values.every(value=>typeof value==='number'));
+  for(const boundary of [limits[i]-1,limits[i],limits[i]+1])assert.ok(values.includes(boundary),fields[i]+': '+boundary);
+ }
+ assert.ok(proof.cases.some(row=>row.expected===true));
+ assert.ok(proof.cases.some(row=>row.expected===false));
+ const mixed=parseIntentExpression('a.ready && a.hp >= 11 && 21 <= a.energy');
+ const m=verifyIntentCondition(mixed);
+ assert.ok(m.cases.every(row=>typeof row.input.a.ready==='boolean'&&typeof row.input.a.hp==='number'&&typeof row.input.a.energy==='number'));
+ assert.ok(m.cases.some(row=>row.expected));assert.ok(m.cases.some(row=>!row.expected));
+ assert.equal(m.actualGamePlaytest,false);assert.equal(m.independentGameQa,false);
+ if(process.env.VIBE2_LUAU_BINARY){
+  const {root}=fixture(t,'roblox'),probe=path.join(root,'condition-probe.luau');
+  const lua=[...[[expr,proof],[mixed,m]].flatMap(([ast,checked])=>checked.cases.map(row=>{
+   const state=Object.entries(row.input.a).map(([key,value])=>key+'='+String(value)).join(',');
+   return 'do local a={'+state+'}; assert(('+renderIntentExpression(ast,'roblox')+') == '+String(row.expected)+') end';
+  })),'print("COMPLEX_BOUNDARY_LUAU=PASS")'].join('\n');
+  fs.writeFileSync(probe,lua);
+  const result=spawnSync(process.env.VIBE2_LUAU_BINARY,[probe],{encoding:'utf8',timeout:10000});
+  assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/COMPLEX_BOUNDARY_LUAU=PASS/);
+ }
 });

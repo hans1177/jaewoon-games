@@ -46,16 +46,45 @@ function valueOf(node,state){
 // 검증: IR 해석과 별도로 생성한 JS 식을 격리 실행해 국소 의미만 비교한다.
 export function verifyIntentCondition(condition){
  const refs=expressionReferences(condition);if(refs.length>6)throw Error('VIBE2_OPERATOR_REFERENCE_BUDGET');
- const constants=[];
- const walk=n=>{if(n?.kind==='number')constants.push(n.value);for(const v of [n?.value,n?.left,n?.right,...(n?.items||[])])if(v&&typeof v==='object')walk(v)};walk(condition);
- const values=[false,true,-1,0,1,...constants.flatMap(n=>[n-1,n,n+1])];
- const cases=[];
- // Single-variable boundaries plus paired boolean combinations, bounded at 64.
- const inputs=Array.from({length:Math.min(64,Math.max(4,2**refs.length,values.length*refs.length))},(_,i)=>{
+ // [조건 검증] 각 참조의 실제 비교값을 따로 수집한다. 여섯 개 조건에서도
+ // 참·거짓 조합이 숫자 경계(미만·같음·초과)를 밀어내지 못하도록 먼저 배정한다.
+ const domains=new Map(refs.map(ref=>[ref,{numeric:false,boolean:false,thresholds:new Set()}]));
+ const walk=(n,booleanContext=true)=>{
+  if(n.kind==='ref'){if(booleanContext)domains.get(n.name).boolean=true;return}
+  if(n.kind==='compare'){
+   for(const [ref,other] of [[n.left,n.right],[n.right,n.left]]){
+    if(ref.kind!=='ref'){walk(ref,false);continue}
+    const domain=domains.get(ref.name);
+    if(other.kind==='number'||['>','>=','<','<='].includes(n.op)){
+     domain.numeric=true;if(other.kind==='number')domain.thresholds.add(other.value);
+    }else if(other.kind==='boolean')domain.boolean=true;
+    else{domain.numeric=true;domain.boolean=true}
+   }
+   return;
+  }
+  for(const child of [n.value,...(n.items||[])])if(child&&typeof child==='object')walk(child);
+ };
+ walk(condition);
+ const values=refs.map(ref=>{
+  const d=domains.get(ref);
+  return [...new Set([...(d.boolean||!d.numeric?[false,true]:[]),
+   ...(d.numeric?[-1,0,1,...[...d.thresholds].flatMap(n=>[n-1,n,n+1])]:[])])];
+ });
+ const rows=[],seen=new Set(),cases=[];
+ const add=row=>{const key=JSON.stringify(row);if(rows.length<64&&!seen.has(key)){seen.add(key);rows.push(row)}};
+ const width=Math.max(1,...values.map(v=>v.length));
+ if(width>64)throw Error('VIBE2_OPERATOR_BOUNDARY_BUDGET');
+ // 같은 순번의 경계값을 묶어 모든 참조의 경계를 최소 비용으로 검사한다.
+ for(let i=0;i<width;i++)add(values.map(v=>v[i%v.length]));
+ // 전체 최소·최대와 나머지 경계 조합을 기존 64개 예산 안에서 검사한다.
+ const bounds=values.map(v=>v.every(x=>typeof x==='number')?[Math.min(...v),Math.max(...v)]:[v[0],v.at(-1)]);
+ add(bounds.map(v=>v[0]));add(bounds.map(v=>v[1]));
+ for(let i=0;i<2**refs.length;i++)add(bounds.map((v,j)=>v[(i>>j)&1]));
+ const inputs=rows.map(row=>{
   const state=Object.create(null);
   refs.forEach((ref,j)=>{const keys=ref.split('.');let at=state;
    keys.slice(0,-1).forEach(k=>{at[k]??=Object.create(null);at=at[k]});
-   at[keys.at(-1)]=i<2**refs.length?Boolean(i&(1<<j)):values[(i+j)%values.length];
+   at[keys.at(-1)]=row[j];
   });return state;
  });
  const code=new vm.Script('Boolean('+renderIntentExpression(condition)+')');
