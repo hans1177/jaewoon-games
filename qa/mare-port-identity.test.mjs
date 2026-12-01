@@ -850,3 +850,20 @@ test('골목 양면의 입면과 주민 귀가 위치는 동일한 방향이며 
   }
   assert.equal(count,144);
 });
+
+test('마을 지면 축소는 발전도 목표보다 큰 실제 주택과 시설 외곽을 자르지 않는다',()=>{
+  for(const pin of ['local requiredLeft = bx0 - 4','local requiredHalfZ = occupiedHalfZ + 4','math.min(requiredLeft, math.max(planLeft, bx0 - 32))','math.max(requiredHalfZ, math.min(planHalfZ, occupiedHalfZ + 32))','fullLeft = math.min(fullLeft, requiredLeft)','fullHalfZ = math.max(fullHalfZ, requiredHalfZ)','if townLeft > requiredLeft or townHalfZ < requiredHalfZ']) assert.ok(scene.includes(pin),pin);
+  for(const planW of [230,290,360,440,510]) for(const planD of [420,520,640,760,884])
+  for(const bx0 of [-600,-475,-350,-200,-100]) for(const occupied of [40,180,300,442,600]){
+    const planLeft=35-planW,planHalfZ=planD/2,townLeft=-475,townHalfZ=442;
+    const requiredLeft=bx0-4,requiredHalfZ=occupied+4;
+    const fullLeft=Math.min(townLeft,requiredLeft),fullHalfZ=Math.max(townHalfZ,requiredHalfZ);
+    const wantLeft=Math.min(requiredLeft,Math.max(planLeft,bx0-32));
+    const wantHalfZ=Math.max(requiredHalfZ,Math.min(planHalfZ,occupied+32));
+    const compactLeft=Math.max(fullLeft,wantLeft),compactHalfZ=Math.min(fullHalfZ,wantHalfZ);
+    const change=townLeft>requiredLeft||townHalfZ<requiredHalfZ||compactLeft>townLeft+20||compactHalfZ<townHalfZ-20;
+    assert.ok((change?compactLeft:townLeft)<=requiredLeft);
+    assert.ok((change?compactHalfZ:townHalfZ)>=requiredHalfZ);
+    assert.ok(compactLeft>=fullLeft&&compactHalfZ<=fullHalfZ);
+  }
+});
