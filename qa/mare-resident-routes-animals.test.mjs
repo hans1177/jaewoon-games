@@ -111,3 +111,24 @@ test('지역 물류는 승인된 시설 진입로와 안전한 구간만 사용�
   }
   assert.equal(cases,3636);
 });
+
+test('물류 주민은 기존 시장 수레와 동일 품목 진열대를 안전하게 이용하고 하역 순서를 구분한다',()=>{
+  for(const pin of ['info.marketLogisticsDisplays = marketDisplays','info.marketLogisticsCart = cart','info.marketLogisticsCart = nil','display:GetAttribute("LocalProduct") == walker.goodId','local stops = table.clone(walker.logisticsStops)','cargoClear(entrance, point)','if walker.logisticsMarketStart then table.insert(stops, 1, stationPoint)','walker.logisticsPlan.station = station','NpcLogisticsStations','local dwell = if w.logisticsPlan then 4.4','LogisticsPhase','logisticsAction or w.idleKind','w.logisticsPhase, w.logisticsLoaded = "rest", false']) assert.ok(scene.includes(pin),pin);
+  let cases=0;
+  for(const cycle of [2,5,10,25,60,120])for(const marketStart of [false,true])for(let mask=0;mask<16;mask++){
+    const dist=[8,5,12,7],available=dist.map((v,i)=>({v,i})).filter(p=>!(mask&(1<<p.i))).sort((a,b)=>a.v-b.v);
+    const selected=available[0];
+    const stops=[0,10,20];
+    if(selected){if(marketStart)stops.unshift(-selected.v);else stops.push(20+selected.v)}
+    assert.ok(stops.length===(selected?4:3));
+    if(selected)assert.ok(!(mask&(1<<selected.i)));
+    const dwell=4.4,total=2*(cycle+dwell);
+    const phase=t=>t<cycle?'carry':t<cycle+dwell*.5?'unload':t<cycle+dwell?'stack':t<2*cycle+dwell?'return':t<total-dwell*.5?'pack':'lift';
+    for(const [t,name,loaded] of [[cycle*.5,'carry',true],[cycle+dwell*.25,'unload',true],[cycle+dwell*.75,'stack',false],[cycle+dwell+cycle*.5,'return',false],[total-dwell*.75,'pack',false],[total-dwell*.25,'lift',true]]){
+      assert.equal(phase(t),name);
+      assert.equal(t<cycle+dwell*.5||t>=total-dwell*.5,loaded);
+    }
+    cases++;
+  }
+  assert.equal(cases,192);
+});

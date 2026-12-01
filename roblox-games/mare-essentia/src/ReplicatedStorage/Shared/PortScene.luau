@@ -2470,7 +2470,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			fig:PivotTo(CFrame.lookAt(p, p + (b - a).Unit * Vector3.new(1, 0, 1)))
 		end
 		addTask(fig, { kind = kind, mode = "path", len = len, speed = speed, over = over, goodId = spec and spec.goodId,
-			logisticsStops = spec and spec.logisticsStops })
+			logisticsStops = spec and spec.logisticsStops, logisticsMarketStart = spec and spec.logisticsMarketStart })
 		return fig
 	end
 	local function pick(list) return list[rng:NextInteger(1, #list)] end
@@ -2698,6 +2698,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			if carried >= n then break end
 			if not AssetIds["Cargo/" .. good] or not marketOpen or not marketAccess then continue end
 			local stops = {}
+			local marketStart = not (carried == 0 and workshop)
 			-- 첫 주민은 공방 진입로→시장, 두 번째는 시장→접안로. 상품의 생산 공정 자체는 추정하지 않는다.
 			if carried == 0 and workshop then
 				for _, point in workshop do table.insert(stops, point) end
@@ -2708,7 +2709,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			end
 			local first, last = stops[1], stops[#stops]
 			if (last - first).Magnitude > 4 then
-				path(first, last, "carry", 1.6, { role = "Barbarian", hat = "cap", profession = "merchant", goodId = good, logisticsStops = stops })
+				path(first, last, "carry", 1.6, { role = "Barbarian", hat = "cap", profession = "merchant", goodId = good, logisticsStops = stops, logisticsMarketStart = marketStart })
 				carried += 1
 			end
 		end
@@ -6525,6 +6526,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				end
 			elseif d.kind == "market" then
 				local marketSlots, marketDisplays = {}, {}
+				info.marketLogisticsDisplays = marketDisplays
 				local marketCargo, initialStalls, appliedSignature
 				info.refreshDistrictMarket = function(nextSim, day)
 				-- [시장] 실제 상업 시설이 없는 항구에 가짜 10개 가판대를 배치하지 않는다.
@@ -6639,7 +6641,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					local cart = if RunService:IsStudio() and AssetIds["Town/" .. cartSource]
 						then put("Town", cartSource, 4, cx - 14, cargoEdgeZ, false) else nil
 					cart = cart or put("Town", "cart", 4, cx - 14, cargoEdgeZ, false)
-					if cart then table.insert(marketCargo, cart) end
+					if cart then
+						table.insert(marketCargo, cart)
+						info.marketLogisticsCart = cart
+					end
 					local crate = if RunService:IsStudio() and AssetIds["Town/" .. crateSource]
 						then put("Town", crateSource, 2.4, cx + 13, cargoEdgeZ, false) else nil
 					crate = crate or put("Cargo", "box-open", 2.4, cx + 13, cargoEdgeZ, false)
@@ -6648,6 +6653,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				elseif marketCargo then
 					for _, node in marketCargo do node:Destroy() end
 					marketCargo = nil
+					info.marketLogisticsCart = nil
 				end
 				-- [장날] 실제 안전 배치에 성공한 가판대만 시각 진단 수량으로 센다. 경제의 시설 수는 그대로 둔다.
 				local actualStalls = 0
@@ -10948,6 +10954,16 @@ function PortScene.build(info, onFacility)
 				local offDuty = (w.goodId and (hour < 6 or hour >= 20))
 					or (w.districtJob and (hour < (w.shiftStart or 6) or hour >= (w.shiftEnd or 20)))
 				if offDuty then
+					if w.logisticsPlan and w.logisticsPhase ~= "rest" then
+						w.logisticsPhase, w.logisticsLoaded = "rest", false
+						w.model:SetAttribute("LogisticsPhase", "rest")
+						w.model:SetAttribute("LogisticsLoaded", false)
+						if w.workProp and w.workProp.Parent then
+							for _, mesh in w.workProp:GetDescendants() do
+								if mesh:IsA("BasePart") then mesh.Transparency = 1 end
+							end
+						end
+					end
 					if w.districtJob and w.lastRoutine ~= "rest" then
 						w.lastRoutine = "rest"
 						w.model:SetAttribute("DailyRoutine", "rest")
@@ -10964,10 +10980,11 @@ function PortScene.build(info, onFacility)
 				end
 				-- 끝에 닿으면 잠시 멈춰 서서(대화·둘러보기) 천천히 몸을 돌린 뒤 되돌아간다
 				local cycle = w.len / w.speed
-				local dwell = w.dwell or 2.2
+				local dwell = if w.logisticsPlan then 4.4 else w.dwell or 2.2
 				local total = (cycle + dwell) * 2
 				local t = (now + w.phase) % total
 				local d, yaw, moving = 0, 0, true
+				local logisticsAction
 				local function ease(x) x = math.clamp(x, 0, 1) return x * x * (3 - 2 * x) end
 				-- 출발·멈춤 때 속도가 갑자기 튀지 않게 천천히 가속·감속한다(속도는 가운데에서 가장 빠름)
 				local function sm(x) x = math.clamp(x, 0, 1) return x * x * x * (x * (x * 6 - 15) + 10) end
@@ -10995,6 +11012,25 @@ function PortScene.build(info, onFacility)
 						remaining -= len
 					end
 					local loaded = t < cycle + dwell * 0.5 or t >= total - dwell * 0.5
+					local phase = if t < cycle then "carry" elseif t < cycle + dwell * 0.5 then "unload"
+						elseif t < cycle + dwell then "stack" elseif t < 2 * cycle + dwell then "return"
+						elseif t < total - dwell * 0.5 then "pack" else "lift"
+					logisticsAction = if phase == "unload" or phase == "stack" or phase == "pack" or phase == "lift" then phase else nil
+					if w.logisticsPhase ~= phase then
+						w.logisticsPhase = phase
+						w.model:SetAttribute("LogisticsPhase", phase)
+					end
+					local station = plan.station
+					if station and station.Parent and logisticsAction then
+						local atMarket = (w.logisticsMarketStart and d < 0.01) or (not w.logisticsMarketStart and math.abs(d - w.len) < 0.01)
+						if atMarket then
+							local center = station:GetPivot().Position
+							local facing = Vector3.new(center.X - pos.X, 0, center.Z - pos.Z)
+							if facing.Magnitude > 0.05 then
+								rot, yaw = CFrame.lookAt(Vector3.zero, facing.Unit), 0
+							end
+						end
+					end
 					if w.logisticsLoaded ~= loaded then
 						w.logisticsLoaded = loaded
 						w.model:SetAttribute("LogisticsLoaded", loaded)
@@ -11024,7 +11060,7 @@ function PortScene.build(info, onFacility)
 						Pose.makeR15Action(w.model, "idle", 0, now * w.speed + w.phase)
 					end
 					if not moving then
-						Pose.work(w.model, w.idleKind or IDLE_POOL[(math.floor((now + w.phase * 7) / 7) % #IDLE_POOL) + 1], now + w.phase)
+						Pose.work(w.model, logisticsAction or w.idleKind or IDLE_POOL[(math.floor((now + w.phase * 7) / 7) % #IDLE_POOL) + 1], now + w.phase)
 					elseif w.kind and (not w.logisticsPlan or w.logisticsLoaded) then
 						Pose.work(w.model, w.kind, now + w.phase, true)
 					elseif w.elder then
@@ -12374,7 +12410,7 @@ function PortScene.build(info, onFacility)
 		end
 		local relocated, stopped, inspected, shortened, rerouted = 0, 0, 0, 0, 0
 		local dispersed, crowdedStops = 0, 0
-		local logisticsReady, logisticsBlocked = 0, 0
+		local logisticsReady, logisticsBlocked, logisticsStations = 0, 0, 0
 		local blockedAt = nil -- 막힌 주민 자리(길 막힘 지도)
 		-- [주민끼리 겹침 방지] 제자리 주민은 서로 2.4스터드 안에 서지 않는다(한 몸에 두 사람 겹침 방지).
 		local claimed, destinationClaims = {}, {}
@@ -12452,8 +12488,42 @@ function PortScene.build(info, onFacility)
 						end
 						return true
 					end
+					-- 시장 수레·같은 품목 진열대는 이미 생성된 원본만 사용한다.
+					-- 실제 입구에서 안전하게 접근할 수 있을 때만 하역 위치를 확장한다.
+					local stops = table.clone(walker.logisticsStops)
+					local marketIndex = if walker.logisticsMarketStart then 1 else #stops
+					local entrance = Vector3.new(stops[marketIndex].X, y, stops[marketIndex].Z)
+					local station, stationPoint
+					local stations = {}
+					local cart = info.marketLogisticsCart
+					if cart and cart.Parent then table.insert(stations, cart) end
+					for _, display in info.marketLogisticsDisplays or {} do
+						if display.Parent and display:GetAttribute("LocalProduct") == walker.goodId then
+							table.insert(stations, display)
+						end
+					end
+					for _, model in stations do
+						local cf, size = model:GetBoundingBox()
+						local center = Vector3.new(cf.Position.X, y, cf.Position.Z)
+						if (center - entrance).Magnitude > 85 then continue end
+						local radius = math.max(size.X, size.Z) * 0.5 + 3.5
+						local bestDistance
+						for _, direction in { Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
+							local point = center + direction * radius
+							local distance = (point - entrance).Magnitude
+							if distance > 85 or (bestDistance and distance >= bestDistance) then continue end
+							if cargoClear(entrance, point) and not blocked(CFrame.new(point), 0, walker.model) then
+								stationPoint, bestDistance = point, distance
+							end
+						end
+						if stationPoint then station = model; break end
+					end
+					if stationPoint then
+						if walker.logisticsMarketStart then table.insert(stops, 1, stationPoint)
+						else table.insert(stops, stationPoint) end
+					end
 					local clear = true
-					for _, stop in walker.logisticsStops do
+					for _, stop in stops do
 						local target = Vector3.new(stop.X, y, stop.Z)
 						local previous = points[#points]
 						if previous and (target - previous).Magnitude < 0.01 then continue end
@@ -12480,6 +12550,9 @@ function PortScene.build(info, onFacility)
 							lengths[j], total = len, total + len
 						end
 						walker.logisticsPlan = { points = points, lengths = lengths }
+						walker.logisticsPlan.station = station
+						if station then logisticsStations += 1 end
+						walker.model:SetAttribute("LogisticsStation", if station then (station:GetAttribute("ImportedAsset") or station.Name) else "")
 						walker.len = total
 						safe = CFrame.lookAt(points[1], points[2])
 						logisticsReady += 1
@@ -12612,6 +12685,15 @@ function PortScene.build(info, onFacility)
 				end
 			end
 			if not safe then
+				if walker.logisticsStops and not walker.logisticsPlan then
+					walker.model:SetAttribute("LogisticsPhase", "blocked")
+					walker.model:SetAttribute("LogisticsLoaded", false)
+					if walker.workProp and walker.workProp.Parent then
+						for _, mesh in walker.workProp:GetDescendants() do
+							if mesh:IsA("BasePart") then mesh.Transparency = 1 end
+						end
+					end
+				end
 				-- 이동 경로가 막혔으면 빈 정지 위치를 찾고, 그것도 없으면 시각 NPC만 숨긴다.
 				for _, offset in offsets do
 					local candidate = original + offset
@@ -12735,6 +12817,7 @@ function PortScene.build(info, onFacility)
 			folder:SetAttribute("NpcDestinationCrowded", crowdedStops)
 			folder:SetAttribute("NpcLogisticsReady", logisticsReady)
 			folder:SetAttribute("NpcLogisticsBlocked", logisticsBlocked)
+			folder:SetAttribute("NpcLogisticsStations", logisticsStations)
 			-- [길 막힘 지도 · 바이브 엔진 v6] 막힌 주민 원래 자리(x,z; 최대 40) → tools/devloop/block_map.py 가 위에서 본 사진에 점으로
 			folder:SetAttribute("NpcRouteBlockedAt", table.concat(blockedAt or {}, ";"))
 		end

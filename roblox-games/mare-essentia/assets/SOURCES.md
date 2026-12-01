@@ -2734,3 +2734,4 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `people/` | acc_seasia_headcloth.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_seasia_headcloth.glb |
 | `people/` | acc_nordic_furhat.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_nordic_furhat.glb |
 | `people/` | acc_stone_kokoshnik.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_stone_kokoshnik.glb |
+| `town/` | wafrica_bld_market_stalls.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_bld_market_stalls.glb |
