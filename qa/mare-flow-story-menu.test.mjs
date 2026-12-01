@@ -747,13 +747,22 @@ test('보유 화물의 실제 수량과 덱 상태줄은 별도 저장 없이 �
   const deck=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/DeckBuilder.luau`, 'utf8');
   assert.ok(game.includes('TradeOwnedCargoSummary') && game.includes('if id == "owned" then H.tradeSort = "owned" end'));
   assert.ok(game.includes('ship.cargoUsed / math.max(1, ship.cargoCapacity)'));
-  assert.ok(deck.includes('local usable = math.max(1, width - 60)'));
+  assert.ok(deck.includes('local usable = math.max(1, width - 66)'));
+  assert.ok(deck.includes('local titleWidth = if compact then usable else math.floor(usable * 0.29)'));
+  assert.ok(deck.includes('local plateWidth = math.max(1, math.floor((usable - (if compact then 0 else titleWidth) - 8) / 3))'));
+  assert.ok(deck.includes('statsLeft + (index - 1) * (plateWidth + 4)'));
+  assert.ok(deck.includes('closeBtn.Position = UDim2.new(1, -7, 0, 4)'));
   assert.ok(deck.includes('closeBtn.Size = UDim2.fromOffset(44, 44)'));
   assert.ok(deck.includes('CB.deckCost(ids)') && deck.includes('CB.provisionLimit(book.faction, book.leader)'));
   for (const w of [160,220,280,320,375,439,440,568,832]) {
-    const u=w-60;
-    const end=w<440?8+Math.floor(u*.62)+Math.max(1,Math.floor(u*.38)-4):8+Math.floor(u*.80)+Math.max(1,Math.floor(u*.20)-4);
-    assert.ok(end<=w-52);
+    const u=Math.max(1,w-66), compact=w<440;
+    const title=compact?u:Math.floor(u*.29);
+    const start=compact?8:8+title;
+    const plate=Math.max(1,Math.floor((u-(compact?0:title)-8)/3));
+    const end=start+3*plate+8;
+    assert.ok(8+title<=w-51);
+    assert.ok(end<=w-51);
+    assert.ok(plate>0);
   }
 });
 
