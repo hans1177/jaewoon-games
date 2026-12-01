@@ -211,10 +211,18 @@ function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec}){
   }
   // Verified knowledge is a *candidate seed*, never an authority. Re-evaluate every sample.
   const knowledge=Array.isArray(spec.verifiedConcepts)?spec.verifiedConcepts.slice(0,16):[];
-  const verifiedSeeds=knowledge.filter(row=>row?.verified===true
-    &&row?.proof?.independentQa==='PASS'&&row?.proof?.regression==='PASS'
-    &&row?.proof?.runtime==='PASS'&&row?.proof?.actualPlatformRuntime===true
-    &&Array.isArray(row.ast)).map(row=>row.ast);
+  const seedRecords=new Map();
+  for(const row of knowledge){
+    if(row?.verified!==true||row?.proof?.independentQa!=='PASS'||row?.proof?.regression!=='PASS'
+      ||row?.proof?.runtime!=='PASS'||row?.proof?.actualPlatformRuntime!==true
+      ||row.proof.stale===true||row.proof.flaky===true||row.retrievalEligible===false||row.quarantineReason
+      ||!safe(row.ast))continue;
+    const key=JSON.stringify(row.ast);
+    if(!seedRecords.has(key))seedRecords.set(key,{ast:row.ast,evidenceId:clean(row.evidenceId||row.proof.evidenceId)});
+  }
+  const verifiedSeeds=[...seedRecords.values()].map(row=>row.ast);
+  const composedSeeds=new Map();
+  let verifiedCombinationsConsidered=0;
   const seen=new Set(),population=[],all=[],semantic=new Set();
   let candidatesConsidered=0,found=null,generation=0;
   const activeRows=[...active];
@@ -238,6 +246,20 @@ function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec}){
     }
   }
   for(const term of [...terms,...verifiedSeeds])add(term,0);
+  // [기술 조합] 검증된 서로 다른 수치식을 먼저 직접 합성한다.
+  // 최대 8개 씨앗·504개 조합. 기존 안전 AST, 학습 입력 및 반례 검증을 그대로 사용한다.
+  const concepts=[...seedRecords.values()].filter(row=>row.evidenceId&&size(row.ast)>1).slice(0,8);
+  for(const left of concepts)for(const right of concepts){
+    if(left===right||left.evidenceId===right.evidenceId)continue;
+    for(const op of operators){
+      const ast=[op,left.ast,right.ast];
+      if(!safe(ast))continue;
+      const key=JSON.stringify(ast);
+      if(seen.has(key))continue;
+      composedSeeds.set(key,{operator:op,evidenceIds:[left.evidenceId,right.evidenceId]});
+      add(ast,0);verifiedCombinationsConsidered++;
+    }
+  }
   for(let i=0;i<params.length;i++)for(const lower of constants)for(const upper of constants){
     if(lower<upper)add(['clamp',['param',i],['const',lower],['const',upper]],0);
   }
@@ -286,6 +308,8 @@ function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec}){
   if(!found)return null;
   return {...found,candidatesConsidered,generations:generation,
     novelty:found.novelty,regressionRisk:found.risk,
+    verifiedCombinationsConsidered,
+    selectedVerifiedCombination:composedSeeds.get(JSON.stringify(found.ast))||null,
     ast:Object.freeze(found.ast)};
 }
 
@@ -417,6 +441,10 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
     casesPassed:passes,trainingCases:examples.length,heldOutCases:holdouts.length,
     counterexamples:Object.freeze(seenCounterexamples),
     candidatesConsidered:searched,
+    verifiedCombinationsConsidered:selected.verifiedCombinationsConsidered??0,
+    selectedVerifiedCombination:selected.selectedVerifiedCombination
+      ?Object.freeze({...selected.selectedVerifiedCombination,
+        evidenceIds:Object.freeze([...selected.selectedVerifiedCombination.evidenceIds])}):null,
     search:Array.isArray(selected.ast)?'BOUNDED_AST_EVOLUTION_CEGIS':'BOUNDED_ENUMERATIVE_CEGIS',
     ast:selected.ast||null,
     fitness:Object.freeze({accuracy:passes/rows.length,
