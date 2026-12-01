@@ -1696,3 +1696,39 @@ test('Vibe5.9 laboratory retains emitted-source failure instead of claiming sear
  assert.equal(error.experiments[0].failureSignature,'VIBE59_ALGORITHM_EMITTED_SOURCE_INVALID');
  assert.equal(error.searchDiagnostics.persistentLearningAuthorized,false);
 });
+
+
+// [반례 기반 기술 조합] 기존 검증 수치식을 조건에 따라 결합하여 미지 입력을 재검증한다.
+test('Vibe5.9 combines complementary verified concepts after an activated counterexample',()=>{
+ const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+ const left={verified:true,evidenceId:'positive-mode',proof,ast:['abs',['-',['param',0],['const',7]]]};
+ const right={verified:true,evidenceId:'other-mode',proof,ast:['abs',['+',['param',0],['const',11]]]};
+ const expected=(x,mode)=>mode>0?Math.abs(x-7):Math.abs(x+11);
+ const rows=points=>points.map(args=>({args,output:expected(...args)}));
+ const spec={parameters:['x','mode'],strategy:'evolution',maxDepth:4,maxGenerations:2,maxNodes:25,
+  verifiedConcepts:[left,right],examples:rows([[3,1],[9,2],[-2,5],[30,4]]),
+  holdouts:rows([[3,-1],[9,-2],[-2,0],[30,-4],[7,1]])};
+ const result=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(result.casesPassed,9);
+ assert.ok(result.counterexamples.length>=1);
+ assert.ok(result.verifiedConditionalCombinationsConsidered>0&&result.verifiedConditionalCombinationsConsidered<=128);
+ assert.equal(result.selectedVerifiedCombination.operator,'select');
+ assert.deepEqual(result.selectedVerifiedCombination.evidenceIds.slice().sort(),['other-mode','positive-mode']);
+ for(const [x,mode] of [[-80,3],[80,-3],[7,0],[-11,1],[4,0],[12,-2]])
+  assert.equal(vm.runInNewContext(result.expression,{x,mode}),expected(x,mode));
+ assert.deepEqual(synthesizeVibe59NumericAlgorithm({spec}),result);
+ assert.equal(result.runtimeVerified,false);
+ assert.equal(result.sourceWrite,false);
+ const allPositive={...spec,holdouts:rows([[20,1],[-30,2]])};
+ const firstPass=synthesizeVibe59NumericAlgorithm({spec:allPositive});
+ assert.equal(firstPass.counterexamples.length,0);
+ assert.equal(firstPass.verifiedConditionalCombinationsConsidered,0);
+ const stale={...right,proof:{...proof,stale:true}};
+ let candidate;
+ try{candidate=synthesizeVibe59NumericAlgorithm({spec:{...spec,verifiedConcepts:[left,stale]}});}
+ catch(error){assert.match(error.message,/NO_VERIFIED_CANDIDATE/);}
+ if(candidate){
+  assert.equal(candidate.verifiedConditionalCombinationsConsidered,0);
+  assert.ok(!candidate.selectedVerifiedCombination?.evidenceIds.includes('other-mode'));
+ }
+});
