@@ -52,3 +52,23 @@ test('문화권별 기본 헤어 8슬롯은 기존 원본을 공유하고 자체
   assert.match(spec, /총 418개 논리 착용 슬롯/);
   assert.match(spec, /동일한 원본 파일·등록 키를 공유/);
 });
+
+test('기존 장신구는 가시 헤어·허리 복장 경계와 제한된 이동량만 사용한다', () => {
+  const layer = pose.slice(pose.indexOf('-- [기존 장신구 층 간격]'), pose.indexOf('for _, part in parts do', pose.indexOf('-- [기존 장신구 층 간격]')));
+  assert.ok(layer.includes('target.CFrame:ToObjectSpace(skinCf)') && layer.includes('target.CFrame:ToObjectSpace(layerCf)'));
+  assert.ok(layer.includes('not layer.Name:find("hair_beard", 1, true)'));
+  assert.ok(layer.includes('mesh.LocalTransparencyModifier < 0.95'));
+  assert.match(layer, /math\.abs\(delta\.X\) < skinExtent\.X \+ extent\.X and math\.abs\(delta\.Y\) < skinExtent\.Y \+ extent\.Y\s+and math\.abs\(delta\.Z\) < skinExtent\.Z \+ extent\.Z/);
+  assert.ok(layer.includes('penetration + 0.02') && layer.includes('axisSize * (if boneName == "Head" then 0.08 else 0.18)'));
+  assert.ok(!layer.includes(':Destroy()') && !layer.includes('Instance.new'));
+  for (const width of [0.6, 1, 1.5]) for (const limit of [0.08, 0.18]) {
+    for (const penetration of [0.005, 0.08, 0.5]) {
+      const shift = Math.min(penetration + 0.02, width * limit);
+      assert.ok(shift > 0 && shift <= width * limit);
+    }
+  }
+});
+test('왕관은 실제 가시 모델일 때만 기본 모자를 숨기고 사라지면 복구한다', () => {
+  assert.match(pose, /for _, name in \{ "R15Asset_cc0_crown_Head", "R15Asset_cc0_crown_ornate_Head" \} do/);
+  assert.match(pose, /if crownVisible then\s+piece\.Transparency = 1\s+elseif featherVisible then\s+piece\.Transparency = if piece:GetAttribute\("NpcHatCrown"\) == true then 0 else 1\s+else\s+piece\.Transparency = 0/);
+});
