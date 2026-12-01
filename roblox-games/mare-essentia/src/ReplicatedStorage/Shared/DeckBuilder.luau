@@ -121,16 +121,27 @@ function DeckBuilder.build(parent, ctx)
 	local top = Instance.new("Frame")
 	top.Size = UDim2.new(1, -16, 0, 48)
 	top.Position = UDim2.fromOffset(8, 6)
-	top.BackgroundColor3 = PAPER
+	top.BackgroundTransparency = 1
 	top.BorderSizePixel = 0
 	top.Parent = root
-	corner(top, 10)
-	local title = text(top, "내 카드", 22, SEPIA, true)
+		local title = text(top, "내 카드", 22, INK, true)
 	title.Position = UDim2.fromOffset(12, 0)
 	title.Size = UDim2.new(0.2, 0, 1, 0)
-	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.BackgroundColor3 = SAVE
+	title.BackgroundTransparency = 0
+	corner(title, 6)
 	title.Font = Enum.Font.Antique
-	local collect = text(top, "", 15, SEPIA, true)
+	local collect = text(top, "", 15, INK, true)
+	collect.BackgroundColor3 = SAVE
+	collect.BackgroundTransparency = 0
+	corner(collect, 6)
+	for _, plate in { title, collect } do
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Color = BINDING
+		edge.Transparency = 0.2
+		edge.Parent = plate
+	end
 	collect.Position = UDim2.fromScale(0.2, 0)
 	collect.Size = UDim2.fromScale(0.2, 1)
 	-- 보급 막대: 덱 비용이 한도에 얼마나 찼는지 한눈에
@@ -165,7 +176,7 @@ function DeckBuilder.build(parent, ctx)
 		local width = top.AbsoluteSize.X
 		if width <= 0 then return end
 		local compact = width < 440
-		local usable = math.max(1, width - 60)
+		local usable = math.max(1, width - 74)
 		title.TextSize = if compact then 16 else 22
 		collect.TextSize = if compact then 13 else 15
 		provText.TextSize = if compact then 13 else 16
@@ -173,7 +184,7 @@ function DeckBuilder.build(parent, ctx)
 		if compact then
 			title.Position = UDim2.fromOffset(4, 0)
 			title.Size = UDim2.fromOffset(math.floor(usable * 0.50), 24)
-			collect.Position = UDim2.fromOffset(4 + math.floor(usable * 0.50), 0)
+			collect.Position = UDim2.fromOffset(12 + math.floor(usable * 0.50), 0)
 			collect.Size = UDim2.fromOffset(math.floor(usable * 0.50), 24)
 			provBack.Position = UDim2.fromOffset(4, 26)
 			provBack.Size = UDim2.fromOffset(math.floor(usable * 0.62), 20)
@@ -182,12 +193,12 @@ function DeckBuilder.build(parent, ctx)
 		else
 			title.Position = UDim2.fromOffset(4, 0)
 			title.Size = UDim2.fromOffset(math.floor(usable * 0.26), 48)
-			collect.Position = UDim2.fromOffset(4 + math.floor(usable * 0.26), 0)
+			collect.Position = UDim2.fromOffset(12 + math.floor(usable * 0.26), 0)
 			collect.Size = UDim2.fromOffset(math.floor(usable * 0.24), 48)
-			provBack.Position = UDim2.fromOffset(4 + math.floor(usable * 0.50), 10)
+			provBack.Position = UDim2.fromOffset(20 + math.floor(usable * 0.50), 10)
 			provBack.Size = UDim2.fromOffset(math.floor(usable * 0.30), 28)
-			countPill.Position = UDim2.fromOffset(8 + math.floor(usable * 0.80), 24)
-			countPill.Size = UDim2.fromOffset(math.max(1, math.floor(usable * 0.20) - 4), 30)
+			countPill.Position = UDim2.fromOffset(28 + math.floor(usable * 0.80), 24)
+			countPill.Size = UDim2.fromOffset(math.max(1, math.floor(usable * 0.20) - 12), 30)
 		end
 		for _, label in { title, collect, provText, countPill } do
 			label.TextScaled = true
@@ -285,7 +296,6 @@ function DeckBuilder.build(parent, ctx)
 		if rounded then rounded:Destroy() end
 		return art
 	end
-	buttonArt(closeBtn, "ui_button_ink")
 	buttonArt(practiceGo, "ui_button_ink")
 	buttonArt(practiceCancel, "ui_button_ink")
 
@@ -322,19 +332,42 @@ function DeckBuilder.build(parent, ctx)
 	hub.Size = UDim2.fromScale(1, 1)
 	hub.Parent = body
 
+	local coverCard = Instance.new("Frame")
+	coverCard.Name = "OperationsLeaderCard"
+	coverCard.AnchorPoint = Vector2.new(0.5, 0)
+	coverCard.Position = UDim2.fromScale(0.5, 0.02)
+	coverCard.Size = UDim2.fromScale(0.38, 0.58)
+	coverCard.BackgroundColor3 = PANEL
+	coverCard.BorderSizePixel = 0
+	coverCard.Parent = hub
+	corner(coverCard, 8)
+	local coverRatio = Instance.new("UIAspectRatioConstraint")
+	coverRatio.AspectRatio = 0.7
+	coverRatio.AspectType = Enum.AspectType.FitWithinMaxSize
+	coverRatio.Parent = coverCard
 	local deckCover = Instance.new("ImageLabel")
 	deckCover.Name = "ActiveDeckCover"
-	deckCover.AnchorPoint = Vector2.new(0.5, 0)
-	deckCover.Position = UDim2.fromScale(0.5, 0.02)
-	deckCover.Size = UDim2.fromScale(0.40, 0.54)
+	deckCover.Position = UDim2.fromScale(0.05, 0.04)
+	deckCover.Size = UDim2.fromScale(0.90, 0.78)
 	deckCover.BackgroundTransparency = 1
 	deckCover.ScaleType = Enum.ScaleType.Fit
-	deckCover.Parent = hub
+	deckCover.Parent = coverCard
+	local coverName = text(coverCard, "", 17, GOLD, true)
+	coverName.Position = UDim2.fromScale(0.06, 0.82)
+	coverName.Size = UDim2.fromScale(0.88, 0.16)
+	coverName.Font = Enum.Font.Antique
+	coverName.TextScaled = true
+	local coverNameLimit = Instance.new("UITextSizeConstraint")
+	coverNameLimit.MaxTextSize = 18
+	coverNameLimit.Parent = coverName
 
-	local deckSummary = text(hub, "", 17, SEPIA, true)
+	local deckSummary = text(hub, "", 15, INK, true)
+	deckSummary.BackgroundColor3 = SAVE
+	deckSummary.BackgroundTransparency = 0
+	corner(deckSummary, 6)
 	-- [작전실 정리] 가운데 칸(지도자·덱 요약·출항)은 양옆 버튼(0.025~0.275, 0.725~0.975)과 겹치지 않게 0.30~0.70 안에 둔다.
-	deckSummary.Position = UDim2.fromScale(0.30, 0.58)
-	deckSummary.Size = UDim2.fromScale(0.40, 0.13)
+	deckSummary.Position = UDim2.fromScale(0.34, 0.63)
+	deckSummary.Size = UDim2.fromScale(0.32, 0.09)
 	local chartId = ctx.AssetIds["CardArt/ui_ops_chart"]
 	local albumId = ctx.AssetIds["CardArt/ui_card_vault_album"]
 	local tableId = ctx.AssetIds["CardArt/ui_fleet_table"]
@@ -347,9 +380,6 @@ function DeckBuilder.build(parent, ctx)
 	chart.Parent = root
 	if chartId or tableId or albumId then
 		top.ZIndex, body.ZIndex = 2, 2
-		deckSummary.BackgroundColor3 = PAPER
-		deckSummary.BackgroundTransparency = 0
-		deckSummary.Font = Enum.Font.Antique
 	end
 	local battle = Instance.new("Frame")
 	battle.Name = "Departure"
@@ -441,7 +471,7 @@ function DeckBuilder.build(parent, ctx)
 		battle.Visible = selectedTab == "battle"
 		if battle.Visible then updateDeparture() end
 		bottom.Visible = selectedTab == "deck"
-		title.Text = if hub.Visible then "해상 작전실" elseif left.Visible then "카드 보관소"
+		title.Text = if hub.Visible then "해상 작전실" elseif left.Visible then "내 카드"
 			elseif right.Visible then "함대 편성" else "출항 준비"
 		if addingToFormation then title.Text = ({ melee = "전열", ranged = "후열", special = "전술" })[pickerLane] .. " 카드 추가" end
 		if layoutPicker then layoutPicker() end
@@ -460,7 +490,7 @@ function DeckBuilder.build(parent, ctx)
 	end)
 	for _, action in {
 		{ "함대 편성", "deck", 0.025, 0.45, 0.25, "ui_ops_formation", 420 / 311 },
-		{ "카드 보관소", "collection", 0.725, 0.45, 0.25, "ui_ops_vault", 420 / 311 },
+		{ "내 카드", "collection", 0.725, 0.45, 0.25, "ui_ops_vault", 420 / 311 },
 		{ "출항", "battle", 0.32, 0.96, 0.36, "ui_ops_depart", 550 / 202 },
 	} do
 		local control = button(hub, action[1], SAVE, if action[2] == "battle" then 21 else 16, function()
@@ -1433,7 +1463,7 @@ function DeckBuilder.build(parent, ctx)
 		provFill.Size = UDim2.fromScale(math.clamp(cost / math.max(1, limit), 0, 1), 1)
 		provFill.BackgroundColor3 = if cost > limit then Color3.fromRGB(200, 90, 70) else Color3.fromRGB(110, 180, 110)
 		provText.Text = string.format("보급 %d/%d", cost, limit)
-		countPill.Text = string.format("%d / %d", #ids, CB.MAX_DECK)
+		countPill.Text = string.format("덱 %d/%d", #ids, CB.MAX_DECK)
 		local countOk = #ids >= CB.MIN_DECK and #ids <= CB.MAX_DECK
 		countPill.BackgroundColor3 = if countOk then Color3.fromRGB(150, 225, 150) else Color3.fromRGB(240, 170, 130)
 		balLabels.melee.Text = "전열 " .. summary.melee
@@ -1475,7 +1505,8 @@ function DeckBuilder.build(parent, ctx)
 			local coverId = artId or ctx.AssetIds["CardArt/battle_card_back"]
 			deckCover.Image = if coverId then "rbxassetid://" .. tostring(coverId) else ""
 			local label = string.format("%s · %d장", cd and cd.name or "지도자", #saved)
-			deckSummary.Text = label .. (if dirty then " · 저장 전" elseif okDeck then " · 출항 가능" else " · 편성 필요")
+			coverName.Text = if cd then cd.name else "지도자"
+			deckSummary.Text = if dirty then "저장 전" elseif okDeck then "출항 가능" else "편성 필요"
 			deckLabel = label
 			local idx = table.find(fac.leaders, curLeader) or 1
 			cur.leaderStep = function(delta)
