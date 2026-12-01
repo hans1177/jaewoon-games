@@ -787,7 +787,8 @@ class Builder:
  def junk_sail(self,x,top,bottom,width,mat='sail'):
   # 세장형 곡면 누적 돛살이 있는 정크선·동남아 전용 범장
   B=self.B;refined=bool(self.refit and self.id=='treasure_ship')
-  NX,NY=((12,10) if self.mobile else (24,20)) if refined else (18,10)
+  # 개선 돛은 기기별 별도 설계 없이 동일한 곡면 원본을 사용한다.
+  NX,NY=(24,20) if refined else (18,10)
   v=[];f=[]
   for iy in range(NY+1):
    t=iy/NY
