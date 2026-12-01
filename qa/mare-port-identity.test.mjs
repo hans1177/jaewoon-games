@@ -808,10 +808,29 @@ test('빈 주거 필지는 발전도별 예산과 낮은 녹지를 사용하고 
   assert.ok(scene.includes('({ 12, 10, 8, 6, 5 })[lvl]'));
   const fallow=scene.slice(scene.indexOf('fallow = {'),scene.indexOf('woodland = {'));
   assert.ok(!fallow.includes('crops-wheatstage'));
-  assert.ok(scene.includes('else spec = { "Terrain", "Grass_Small", 2.5 } end'));
+  assert.ok(scene.includes('spec = { "Terrain", lowPlant, 2.5 }'));
   assert.ok(scene.includes('for _, object in entry.vacantNodes do object:Destroy() end'));
   assert.ok(scene.includes('folder:SetAttribute("CityOpenLandPlots", wildernessPlaced)'));
 });
 test('시민 시설은 실제 등록된 용도별 건축과 실측 외곽을 사용한다',()=>{
   for(const pin of ['local portBuilding = if buildingRole then PortScene.cultureSlot','if portBuilding and not AssetIds["Town/" .. portBuilding] then portBuilding = nil end','c[1] == "school" and visualLevel >= 3','c[1] == "hall" and visualLevel >= 4','if not ground and not (old and (requestedWorkshop or requestedBuilding)) then','if not portWorkshop and not portBuilding then','if not portBuilding and (c[1] == "warehouse" or c[1] == "market") then','HX = hx, HZ = hz, kind = "econ"','and not onStreet(x, hx) and (not live or']) assert.ok(scene.includes(pin),pin);
+});
+
+
+test('빈 필지의 자연 녹지·정원은 승인 자산과 기존 성장 경로만 사용한다',()=>{
+  const terrain=scene.match(/local openLandAssets = \{([\s\S]*?)\n\t\}/)[1];
+  const assets = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
+  const sources = fs.readFileSync(root + 'assets/SOURCES.md', 'utf8');
+  for(const name of ["veg_dry_scrub","veg_coastal_grass","veg_wetland_grass","veg_alpine_grass","veg_woodland_understory","veg_meadow_tufts","veg_meadow_flowers","veg_short_grass","veg_garden_hedge"]) {
+    assert.ok(scene.includes('"'+name+'"'),name);
+    assert.ok(assets.includes('["Terrain/'+name+'"]'),name);
+    assert.ok(sources.split('\n').some(line=>line.includes(name+'.glb')&&line.includes('CC0')),name);
+  }
+  const palette=[...terrain.matchAll(/\{\s*"(Terrain|Naval)"\s*,\s*"([^"]+)"/g)].map(m=>m[1]+'/'+m[2]);
+  assert.ok(new Set(palette).size>=18);
+  assert.ok(scene.includes('quarter == "new" and visualLevel >= 4'));
+  assert.ok(scene.includes('landUse = "garden"'));
+  assert.ok(scene.includes('model:SetAttribute("CityOpenLandUse", landUse)'));
+  assert.ok(scene.includes('else "green_buffer")'));
+  assert.ok(scene.includes('for _, object in entry.vacantNodes do object:Destroy() end'));
 });

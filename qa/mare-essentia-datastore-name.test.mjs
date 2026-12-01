@@ -2870,7 +2870,7 @@ test('항구별 주택은 지역 비율과 실제 외곽 측정 후 겹침 없�
  assert.equal(fits(-125,-1,10),true);
  assert.equal(fits(160,1,10),false);
  assert.equal(fits(109,1,10),false);
- assert.match(home,/laneNear = LANE_BASE \+ laneOffset \+ laneIndex \* laneL/);
+ assert.match(home,/laneNear = laneCenters\[laneIndex\]/);
  assert.match(home,/elseif onStreet\(at\.X, measuredHalfX\) then/);
  assert.match(home,/elseif reserved\(at\.X, at\.Z, actualHalfX, actualHalfZ, if live then entry\.vacantLot else nil\) then/);
  assert.match(home,/if chosenShift then[\s\S]*?for _, object in entry\.nodes do object\.Parent = folder end/);

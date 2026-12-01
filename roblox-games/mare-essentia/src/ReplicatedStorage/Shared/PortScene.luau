@@ -4711,11 +4711,13 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			{ "Terrain", "forest-flower-purple", 4 }, { "Terrain", "forest-bush-detailed", 5 } },
 		-- 휴경지는 실제 경작 중인 밀밭으로 위장하지 않고 낮은 풀과 흙길만 사용한다.
 		fallow = { { "Terrain", "Grass_Small", 4 },
-			{ "Terrain", "coast-grass-patch", 5 },
+			{ "Terrain", "coast-grass-patch", 5 }, { "Terrain", "veg_meadow_tufts", 4 }, { "Terrain", "veg_short_grass", 3 },
 			{ "Terrain", AssetIds["Terrain/ground-pathcross"] and "ground-pathcross" or "ground-pathstraight", 7 } },
 		-- [미개발 주거 녹지] 원래의 4개 생태 표본을 나무·관목·풀로 다양화한다. 건축 필지는 그대로.
 		woodland = { { "Terrain", "tree-oak", 10 }, { "Terrain", "forest-bush-detailed", 5 },
-			{ "Terrain", "Bush_Small", 3.6 }, { "Terrain", "Grass_Small", 2.5 } },
+			{ "Terrain", "Bush_Small", 3.6 }, { "Terrain", "Grass_Small", 2.5 }, { "Terrain", "veg_woodland_understory", 4 } },
+		-- 주거와 공공 공간에서 낮은 초목만 선택한다. 미개발 필지의 건축 권한은 그대로다.
+		garden = { { "Terrain", "veg_garden_hedge", 3 }, { "Terrain", "veg_meadow_flowers", 2.5 }, { "Terrain", "veg_short_grass", 2.5 } },
 	}
 	local agricultural = table.find(made or {}, "grain") ~= nil or table.find(made or {}, "wheat") ~= nil
 		or table.find(made or {}, "rice") ~= nil or table.find(made or {}, "maize") ~= nil
@@ -5642,10 +5644,20 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local palette = openLandAssets[biome]
 						local selectIndex = plotRng:NextInteger(1, #palette)
 						local spec = palette[selectIndex]
-						-- 주거 가까운 공터에는 큰 나무·바위·지형 모형 대신 낮은 기존 녹지만 남긴다.
-						if quarter == "old" then
-							if biome == "arid" then spec = palette[1]
-							else spec = { "Terrain", "Grass_Small", 2.5 } end
+						-- 주거 공터는 지역에 맞는 낮은 식생, 발전한 온대 신시가지는 작은 정원으로 표현한다.
+						-- 실제 휴경지와 외곽 숲은 보존한다. 새 건축이 들어오면 기존 vacantNodes 경로에서 정리한다.
+						local landUse = if biome == "fallow" then "fallow" elseif quarter == "edge" then "natural" else "open_green"
+						if quarter == "old" or quarter == "new" then
+							local lowPlant = if biome == "arid" then "veg_dry_scrub" elseif biome == "wetland" then "veg_wetland_grass"
+								elseif biome == "coastal" then "veg_coastal_grass" elseif biome == "hillside" then "veg_alpine_grass"
+								elseif biome == "bamboo" then "veg_short_grass" else "veg_meadow_tufts"
+							spec = { "Terrain", lowPlant, 2.5 }
+							if quarter == "new" and visualLevel >= 4 and (biome == "woodland" or biome == "orchard")
+								and plotRng:NextInteger(1, 3) == 1 then
+								local gardens = openLandAssets.garden
+								spec = gardens[plotRng:NextInteger(1, #gardens)]
+								landUse = "garden"
+							end
 						end
 						if AssetIds[spec[1] .. "/" .. spec[2]] then
 							local at = Vector3.new(x, 0, z0)
@@ -5661,6 +5673,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								model:SetAttribute("BuildTier", 0)
 								model:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 								model:SetAttribute("CityOpenLandBiome", biome)
+								model:SetAttribute("CityOpenLandUse", landUse)
 								model:SetAttribute("CityOpenLandTerrain", coastForm)
 								model:SetAttribute("CityOpenLandCulture", key)
 								model:SetAttribute("ShowcaseOnly", true)
@@ -5684,6 +5697,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 											detail:SetAttribute("ShowcaseOnly", true)
 											detail:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 											detail:SetAttribute("CityOpenLandBiome", biome)
+											detail:SetAttribute("CityOpenLandUse", landUse)
 											table.insert(entry.vacantNodes, detail)
 											wildernessDetails += 1
 										end
@@ -6006,6 +6020,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								if model then
 									rotateAround(model, at, fringeRng:NextNumber(-math.pi, math.pi))
 									model.Name = "UndevelopedFringe_" .. spec[2]
+									model:SetAttribute("CityOpenLandUse", if biome == "fallow" then "fallow" else "green_buffer")
 									model:SetAttribute("BuildPlotId", fringeId)
 									model:SetAttribute("BuildType", "landscape")
 									model:SetAttribute("BuildPhase", 0)
@@ -6478,7 +6493,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					{ "Town", "village-well", 7, 32, 33 },
 					{ if key == "japan" or key == "china" or key == "korea" then "Town" else "Terrain",
 						if key == "japan" or key == "china" or key == "korea" then "eastasia-column-base" else "column", 7, -33, -34 },
-					{ "Castle", "flag-banner-short", 9, 33, -34 },
+					-- 온대 종교 구획의 바깥 모서리에 낮은 정원 식생을 사용한다. 기존 장식 수량은 그대로.
+					{ if baseLandBiome == "woodland" then "Terrain" else "Castle",
+						if baseLandBiome == "woodland" then "veg_garden_hedge" else "flag-banner-short",
+						if baseLandBiome == "woodland" then 4 else 9, 33, -34 },
 				} else {
 					{ "Town", "cart", 5, -60, 40 },
 					{ "Cargo", "food-crate-large-apples", 3.5, 60, 40 },
