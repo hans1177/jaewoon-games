@@ -2073,3 +2073,19 @@ test('공통 시설 목록·카드 및 전투·의뢰의 실제 상태와 진행
   assert.ok(width-icon-4>0&&Math.max(24,h)>=h);
  }
 });
+
+
+test('외교 관계 점수와 항해 진행은 서버 수치의 실제 범위에서 표시한다',()=>{
+ const section=game.split('function RENDERERS.diplomacy()')[1].split('function RENDERERS.map()')[0];
+ for(const token of ['DiplomacyRelationTrack','DiplomacyNeutralMark','DiplomacyRelationFill','math.clamp(r.rep, -100, 100)','0.5 + math.min(0, score) / 200','math.abs(score) / 200','if score < 0 then H.TONE.bad else H.TONE.good','DiplomacyVoyageTrack','math.clamp(v.pct, 0, 100)','pct / 100','current = passLeft, maximum = 60','math.max(0, dp.giftCost - coins)','math.max(0, dp.passCost - coins)','call("DiploGift", {})','call("DiploPass", {})']) assert.ok(section.includes(token),token);
+ for(let raw=-110;raw<=110;raw++){
+  const score=Math.max(-100,Math.min(100,raw)),left=.5+Math.min(0,score)/200,width=Math.abs(score)/200;
+  assert.ok(left>=0&&left+width<=1&&width>=0);
+  if(score<0) assert.equal(left+width,.5);
+  else assert.equal(left,.5);
+ }
+ for(let raw=-5;raw<=105;raw++){
+  const pct=Math.max(0,Math.min(100,raw))/100;
+  assert.ok(pct>=0&&pct<=1);
+ }
+});
