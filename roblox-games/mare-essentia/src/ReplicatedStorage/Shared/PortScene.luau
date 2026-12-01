@@ -6011,6 +6011,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 		local connected, rejected, detoured = 0, 0, 0
 		local detourLimit = if wildernessTouch then 1 else 2
+		info.districtDetours = {}
 		local waterLane = if identity then villageLayout == "canal" else P.canal or info.portId == "venice"
 		for _, target in targets do
 			local side = math.sign(target.z)
@@ -6063,7 +6064,13 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 										HX = segment.HX, HZ = segment.HZ, kind = "district_access" })
 								end
 								connected += 1
-								if detour then detoured += 1 end
+								if detour then
+									detoured += 1
+									-- 기존 안전한 도로의 두 모서리만 주민 검사에 전달한다.
+									table.insert(info.districtDetours, {
+										Vector3.new(sx, 0, segments[2].Z), Vector3.new(x, 0, segments[2].Z),
+									})
+								end
 								joined = true
 								break
 							end
@@ -10316,7 +10323,7 @@ function PortScene.build(info, onFacility)
 					local home = w.home or w.morning
 					local wakeAt, marketAt = w.wakeAt or 6, w.marketAt or 10
 					local marketEnd, homeAt = w.marketEnd or 17, w.homeAt or 22
-					local where, routine, route, progress
+					local where, routine, route, progress, routeStart, routeEnd
 					local commuteSpan = 0.8
 					local lifeNeeds = nil
 					if w.life and w.lifeTimes then
@@ -10342,6 +10349,7 @@ function PortScene.build(info, onFacility)
 						routine = row.routine
 						if row.from and stops[row.from] then
 							progress = p
+							routeStart, routeEnd = stops[row.from], target
 							where, route = stops[row.from]:Lerp(target, p), target - stops[row.from]
 						else
 							where = target
@@ -10357,11 +10365,13 @@ function PortScene.build(info, onFacility)
 						where, routine = home, "rest"
 					elseif hour < wakeAt + commuteSpan then
 						progress = (hour - wakeAt) / commuteSpan
+						routeStart, routeEnd = home, w.morning
 						where, routine, route = home:Lerp(w.morning, progress), "commute", w.morning - home
 					elseif hour < marketAt then
 						where, routine = w.morning, "work"
 					elseif hour < marketAt + commuteSpan then
 						progress = (hour - marketAt) / commuteSpan
+						routeStart, routeEnd = w.morning, w.market
 						where, routine, route = w.morning:Lerp(w.market, progress), "commute", w.market - w.morning
 					elseif hour < marketEnd then
 						where = w.market
@@ -10369,25 +10379,49 @@ function PortScene.build(info, onFacility)
 							then "break" else "trade"
 					elseif hour < marketEnd + commuteSpan then
 						progress = (hour - marketEnd) / commuteSpan
+						routeStart, routeEnd = w.market, w.evening
 						where, routine, route = w.market:Lerp(w.evening, progress), "commute", w.evening - w.market
 					elseif hour < homeAt then
 						where, routine = w.evening, "leisure"
 					elseif hour < homeAt + commuteSpan then
 						progress = (hour - homeAt) / commuteSpan
+						routeStart, routeEnd = w.evening, home
 						where, routine, route = w.evening:Lerp(home, progress), "commute", home - w.evening
 					else
 						where, routine = home, "rest"
 					end
+					-- 승인된 다중 구간은 누적 거리로 보간한다. 꺾인 곳에서 직선으로 건물을 가로지르지 않는다.
+					local detourActive = false
+					if routeStart and routeEnd and progress then
+						for _, plan in w.dailyDetours or {} do
+							local a, b = plan.points[1], plan.points[#plan.points]
+							local reverse = routeStart == b and routeEnd == a
+							if reverse or (routeStart == a and routeEnd == b) then
+								local remaining = math.clamp(if reverse then 1 - progress else progress, 0, 1) * plan.total
+								for i, len in plan.lengths do
+									if remaining <= len or i == #plan.lengths then
+										local first, second = plan.points[i], plan.points[i + 1]
+										where = first:Lerp(second, math.clamp(remaining / len, 0, 1))
+										route = (second - first) * (if reverse then -1 else 1)
+										detourActive = true
+										break
+									end
+									remaining -= len
+								end
+								break
+							end
+						end
+					end
 					-- [개인별 골목 폭] 같은 거리에서도 바퀴 자국처럼 미세하게 다른 보행 궤적.
 					-- 통로 양 끝점은 고정, 최대 1.3스터드 오프셋만 허용해 건물 침범 방지.
-					if route and route.Magnitude > 0.05 and progress then
+					if not detourActive and route and route.Magnitude > 0.05 and progress then
 						local lateral = Vector3.new(-route.Z, 0, route.X).Unit
 						where += lateral * math.sin(progress * math.pi) * (w.travelOffset or 0)
 					end
 					-- [걷기 전환] 시간 동기화가 튀어도 한 프레임에 순간이동하지 않는다.
 					local previous = w.lastPos or where
 					local alpha = 1 - math.exp(-math.max(2.4, (w.travelPace or 1) * (if lifeNeeds then ResidentLife.walkPace(lifeNeeds, w.life) else 1) * 5) * dt)
-					where = previous:Lerp(where, alpha)
+					if not detourActive then where = previous:Lerp(where, alpha) end
 					local delta = where - previous
 					local moving = delta.Magnitude > 0.025
 					-- [마을 주민 정면] 멈춘 사람은 마지막 이동 방향을 유지한다.
@@ -12193,7 +12227,32 @@ function PortScene.build(info, onFacility)
 			end
 			return false
 		end
-		local relocated, stopped, inspected, shortened = 0, 0, 0, 0
+		-- 수로는 CanQuery=false이므로 기존 공간 질의와 별도로 실물 외곽을 수집한다.
+		local canals = {}
+		for _, node in folder:GetChildren() do
+			if node:IsA("BasePart") and node:GetAttribute("CityResidentialCanal") and node.Transparency < 0.9 then
+				table.insert(canals, { p = node.Position, h = node.Size * 0.5 })
+			end
+		end
+		local function crossesCanal(a, b)
+			for _, canal in canals do
+				local lo, hi = 0, 1
+				for _, axis in { "X", "Z" } do
+					local origin, delta = a[axis], b[axis] - a[axis]
+					local minAt, maxAt = canal.p[axis] - canal.h[axis] - 2.2, canal.p[axis] + canal.h[axis] + 2.2
+					if math.abs(delta) < 0.001 then
+						if origin < minAt or origin > maxAt then lo, hi = 1, 0; break end
+					else
+						local t0, t1 = (minAt - origin) / delta, (maxAt - origin) / delta
+						lo, hi = math.max(lo, math.min(t0, t1)), math.min(hi, math.max(t0, t1))
+						if lo > hi then break end
+					end
+				end
+				if lo <= hi then return true end
+			end
+			return false
+		end
+		local relocated, stopped, inspected, shortened, rerouted = 0, 0, 0, 0, 0
 		local blockedAt = nil -- 막힌 주민 자리(길 막힘 지도)
 		-- [주민끼리 겹침 방지] 제자리 주민은 서로 2.4스터드 안에 서지 않는다(한 몸에 두 사람 겹침 방지).
 		local claimed = {}
@@ -12222,6 +12281,7 @@ function PortScene.build(info, onFacility)
 			local scheduled = walker.mode == "schedule" and walker.morning and walker.market and walker.evening
 			local circling = walker.mode == "circle" and walker.cx and walker.cz and walker.r
 			local safe
+			walker.dailyDetours = nil
 			for _, offset in offsets do
 				-- [좌표 정합] 주민 위치와 일과형 경유지를 모두 세계 좌표로 평행 이동한다.
 				local candidate = original + offset
@@ -12246,17 +12306,55 @@ function PortScene.build(info, onFacility)
 					local morning, market, evening = walker.morning + offset, walker.market + offset, walker.evening + offset
 					local function clearSegment(a, b)
 						local step = b - a
-						return step.Magnitude < 0.01 or not blocked(CFrame.lookAt(a, b), step.Magnitude, walker.model)
+						return step.Magnitude < 0.01 or (not crossesCanal(a, b)
+							and not blocked(CFrame.lookAt(a, b), step.Magnitude, walker.model))
+					end
+					local function routeBetween(a, b)
+						if clearSegment(a, b) then return true end
+						local best, bestLength
+						-- 기존 배치 검사에서 승인된 최대 두 도로의 모서리만 사용한다. 프레임별 탐색은 하지 않는다.
+						for _, bends in info.districtDetours or {} do
+							local first = Vector3.new(bends[1].X, a.Y, bends[1].Z)
+							local second = Vector3.new(bends[2].X, b.Y, bends[2].Z)
+							for _, via in { { first }, { second }, { first, second }, { second, first } } do
+								local points = { a, table.unpack(via) }
+								table.insert(points, b)
+								local lengths, total, clear = {}, 0, true
+								for i = 1, #points - 1 do
+									local len = (points[i + 1] - points[i]).Magnitude
+									if len < 0.01 or not clearSegment(points[i], points[i + 1]) then clear = false; break end
+									lengths[i], total = len, total + len
+								end
+								if clear and (not bestLength or total < bestLength) then
+									bestLength = total
+									best = { points = points, lengths = lengths, total = total }
+								end
+							end
+						end
+						return best ~= nil, best
 					end
 					if not blocked(CFrame.new(home), 0, walker.model)
 						and not blocked(CFrame.new(morning), 0, walker.model)
 						and not blocked(CFrame.new(market), 0, walker.model)
-						and not blocked(CFrame.new(evening), 0, walker.model)
-						and clearSegment(home, morning) and clearSegment(morning, market)
-						and clearSegment(market, evening) and clearSegment(evening, home) then
-						safe = candidate
-						walker.home, walker.morning, walker.market, walker.evening = home, morning, market, evening
-						break
+						and not blocked(CFrame.new(evening), 0, walker.model) then
+						local legs = { { home, morning }, { morning, market }, { market, evening }, { evening, home } }
+						-- 개인 시간표는 집→시장 등 비순차 이동도 있으므로 두 추가 조합을 검사한다.
+						if walker.life then
+							table.insert(legs, { home, market })
+							table.insert(legs, { morning, evening })
+						end
+						local plans, clear = {}, true
+						for _, leg in legs do
+							local ok, plan = routeBetween(leg[1], leg[2])
+							if not ok then clear = false; break end
+							if plan then table.insert(plans, plan) end
+						end
+						if clear then
+							safe = candidate
+							walker.home, walker.morning, walker.market, walker.evening = home, morning, market, evening
+							walker.dailyDetours = plans
+							break
+						end
 					end
 					-- [짧은 하루 동선 · 2026-11-29 오너: "직업별 동선 다양하게"] 4곳을 다 돌 길이 막혔으면
 					-- 바로 서 버리지 말고 두 곳만 오가는 짧은 일과(일터↔시장, 집↔일터)로 줄여 계속 걷게 한다.
@@ -12269,12 +12367,16 @@ function PortScene.build(info, onFacility)
 					for _, pair in shortPlans do
 						local a, b = pair[1], pair[2]
 						if (b - a).Magnitude > 4 and not blocked(CFrame.new(a), 0, walker.model)
-							and not blocked(CFrame.new(b), 0, walker.model) and clearSegment(a, b) then
-							safe = candidate
-							walker.home, walker.morning, walker.market, walker.evening = a, a, b, b
-							walker.model:SetAttribute("DailyRouteShort", true)
-							shortened += 1
-							break
+							and not blocked(CFrame.new(b), 0, walker.model) then
+							local ok, plan = routeBetween(a, b)
+							if ok then
+								safe = candidate
+								walker.home, walker.morning, walker.market, walker.evening = a, a, b, b
+								walker.dailyDetours = if plan then { plan } else {}
+								walker.model:SetAttribute("DailyRouteShort", true)
+								shortened += 1
+								break
+							end
 						end
 					end
 					if safe then break end
@@ -12304,6 +12406,8 @@ function PortScene.build(info, onFacility)
 				if not (moving or scheduled or circling) or walker.mode == "stay" then table.insert(claimed, safe.Position) end
 				if (safe.Position - original.Position).Magnitude > 0.1 then relocated += 1 end
 				walker.base = safe
+				if walker.dailyDetours and #walker.dailyDetours > 0 then rerouted += 1 end
+				walker.model:SetAttribute("DailyRouteDetoured", walker.dailyDetours ~= nil and #walker.dailyDetours > 0)
 				-- [주민 첫 화면] 항구 재입장 시 게임 시각에 맞는 일터·시장·집에서 출발한다.
 				-- 기존 경로 검사에 통과한 위치만 재사용하며 추가 인스턴스는 생성하지 않는다.
 				local startAt = safe.Position
@@ -12357,6 +12461,9 @@ function PortScene.build(info, onFacility)
 								walker.market += lift
 								walker.evening += lift
 								if walker.home then walker.home += lift end
+								for _, plan in walker.dailyDetours or {} do
+									for i, point in plan.points do plan.points[i] = point + lift end
+								end
 							end
 							if moving or scheduled or circling then
 								walker.contactFloorY = ground.Position.Y
@@ -12377,11 +12484,13 @@ function PortScene.build(info, onFacility)
 		if candidates then
 			folder:SetAttribute("NpcPartialRouteChecked", inspected)
 			folder:SetAttribute("NpcPartialRouteBlocked", stopped)
+			folder:SetAttribute("NpcPartialRouteDetoured", rerouted)
 		else
 			folder:SetAttribute("NpcRouteChecked", inspected)
 			folder:SetAttribute("NpcRouteRelocated", relocated)
 			folder:SetAttribute("NpcRouteBlocked", stopped)
 			folder:SetAttribute("NpcRouteShortened", shortened)
+			folder:SetAttribute("NpcRouteDetoured", rerouted)
 			-- [길 막힘 지도 · 바이브 엔진 v6] 막힌 주민 원래 자리(x,z; 최대 40) → tools/devloop/block_map.py 가 위에서 본 사진에 점으로
 			folder:SetAttribute("NpcRouteBlockedAt", table.concat(blockedAt or {}, ";"))
 		end
