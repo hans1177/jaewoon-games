@@ -643,6 +643,12 @@ return function(D, S)
 		-- [보고 안내] 기존 서버 판정만 사용. 미발견 카드 및 저장 상태는 변경하지 않는다.
 		local guide = { localCount = 0, readyCount = 0, blockedCount = 0, ready = {}, blocked = {}, destinations = {} }
 		local readyByDisc, localSeen = {}, {}
+		local targetIds = {}
+		for questId in (state.quests and state.quests.active) or {} do
+			local quest = D.Quests.ById[questId]
+			if quest and quest.cardId then targetIds[quest.cardId] = true end
+		end
+		guide.localTargets = {}
 		for _, node in K.Nodes do
 			if state.discovered[node.id] and not K.understood(state, node.id) then
 				local status, missing = K.status(state, node)
@@ -665,10 +671,14 @@ return function(D, S)
 		if guide.readyCount > 0 then
 			for _, sc in D.Scholars.Scholars do
 				if year >= sc.fromYear and year <= sc.toYear and (state.scholarsMet[sc.id] or state.fame >= sc.minFame) then
-					local count = 0
+					local count, targets = 0, {}
 					for _, disc in scholarDisciplines(sc) do
 						for _, node in readyByDisc[disc] or {} do
 							count += 1
+							if targetIds[node.id] then
+								targets[node.id] = true
+								if sc.portId == state.portId then guide.localTargets[node.id] = true end
+							end
 							if sc.portId == state.portId and not localSeen[node.id] then
 								localSeen[node.id] = true
 								guide.localCount += 1
@@ -679,12 +689,14 @@ return function(D, S)
 						end
 					end
 					if count > 0 and sc.portId ~= state.portId and D.Ports.Ports[sc.portId] then
-						table.insert(guide.destinations, { portId = sc.portId, port = D.Ports.Ports[sc.portId].name, scholar = sc.name, count = count })
+						table.insert(guide.destinations, { portId = sc.portId, port = D.Ports.Ports[sc.portId].name, scholar = sc.name, count = count, targets = targets })
 					end
 				end
 			end
 		end
 		table.sort(guide.destinations, function(a, b)
+			local aTarget, bTarget = next(a.targets) ~= nil, next(b.targets) ~= nil
+			if aTarget ~= bTarget then return aTarget end
 			if a.count ~= b.count then return a.count > b.count end
 			if a.port ~= b.port then return a.port < b.port end
 			return a.scholar < b.scholar
