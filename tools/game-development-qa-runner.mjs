@@ -328,7 +328,12 @@ function main(){
     const assignmentRun=options['assignment-run']||options['assignment-created']
       ? {runId:options['assignment-run'],createdAt:options['assignment-created']}:null;
     const result=assignCommonQaTasks({repoRoot,systemQueue:JSON.parse(fs.readFileSync(queuePath,'utf8')),baseRef:options['sync-base'],headRef:options['sync-head'],excludedGameIds:policy?.ownerCanonicalRules?.ownerExclusiveDevelopment?.gameIds||[],assignmentRun});
-    if(result.added.length||result.receiptAdded)fs.writeFileSync(queuePath,JSON.stringify(result.queue,null,2)+'\n');
+    if(result.added.length||result.receiptAdded){
+      // 시간 초과 또는 중간 종료가 기존 큐를 훼손하지 않게 동일 디렉터리에서 교체한다.
+      const pending=queuePath+'.qa-assignment-'+process.pid+'.tmp';
+      try{fs.writeFileSync(pending,JSON.stringify(result.queue,null,2)+'\n',{flag:'wx'});fs.renameSync(pending,queuePath);}
+      finally{fs.rmSync(pending,{force:true});}
+    }
     console.log('QA_COMMON_ASSIGNMENT_ADDED='+result.added.length);
     console.log('QA_COMMON_ASSIGNMENT_UNRESOLVED='+JSON.stringify(result.unresolved));
     return;
