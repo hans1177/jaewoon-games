@@ -1797,3 +1797,23 @@ test('해전 길잡이와 함대전 이어하기는 현재 작전과 선체를 �
  for(const token of ['if open ~= layer or inField or startingDuel then return end','startingDuel = true','startingDuel = false','if open ~= layer or inField then return end'])assert.ok(deck.includes(token),token);
  for(const [hull,max,expected] of [[24,100,false],[25,100,true],[30,100,true],[49,200,false],[50,200,true]])assert.equal(hull>=max*0.25,expected);
 });
+
+test('자동저장은 진행 중인 해전을 확정하지 않고 종료 저장 및 불러오기 실패를 구분한다',()=>{
+ const core=fs.readFileSync(root+'/src/ServerScriptService/Core.server.luau','utf8');
+ const load=core.split('local function loadSession(player)')[1].split('local function saveSession')[0];
+ const save=core.split('local function saveSession(player, final)')[1].split('local function reply')[0];
+ const invoke=core.split('local function onInvoke(player, action, payload)')[1].split('remote.OnServerInvoke')[0];
+ assert.ok(load.indexOf('sessions[player] = session') < load.indexOf('store:GetAsync'));
+ for(const token of ['if okS and st ~= nil then','session.canSave = false','sessions[player] ~= session or session.closing or player.Parent ~= Players'])assert.ok(load.includes(token),token);
+ assert.ok(save.indexOf('elseif session.saving or session.closing or session.state.pendingBattle then') < save.indexOf('session.dirty = false'));
+ assert.ok(save.includes('if final and session.state.pendingBattle then'));
+ assert.equal([...save.matchAll(/S\.Battle\.resolve\(/g)].length,1);
+ assert.ok(save.indexOf('S.Battle.resolve(') < save.indexOf('S.State.serialize('));
+ assert.ok(save.includes('if not written and final then'));
+ assert.ok(save.includes('if ok and rankStore and fame ~= nil then'));
+ assert.ok(invoke.includes('if not session.canSave and not game:GetService("RunService"):IsStudio() then'));
+ assert.ok(invoke.indexOf('saveLoadFailed = true') < invoke.indexOf('if action == "NewGame" then'));
+ assert.ok(game.indexOf('if result and result.saveLoadFailed then') < game.indexOf('if result and (result.view or result.needsNewGame) then'));
+ assert.ok(game.includes('gui:SetAttribute("StartupStage", "save-load-failed")'));
+ for(const [final,pending,expected] of [[false,false,'save'],[false,true,'defer'],[true,false,'save'],[true,true,'settle']])assert.equal(!final&&pending?'defer':final&&pending?'settle':'save',expected);
+});

@@ -22648,6 +22648,12 @@ task.spawn(function()
     for attempt = 1, 8 do
 		gui:SetAttribute("StartupStage", "server-state-" .. tostring(attempt))
 		local result = call("State")
+		if result and result.saveLoadFailed then
+			gui:SetAttribute("StartupStage", "save-load-failed")
+			message, messageOk = result.message or "저장 데이터를 불러오지 못했어요", false
+			if H.startupLabel then H.startupLabel.Text = "저장 데이터를 불러오지 못했어.\n기존 저장을 보호했어. 재접속해 줘." end
+			return
+		end
 		if result and (result.view or result.needsNewGame) then
 			H.roomInfo = result.room
 			message = ""
