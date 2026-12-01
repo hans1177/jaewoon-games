@@ -27,7 +27,7 @@ function qaLocalFile(root,relative){
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.lstatSync(file).isFile()||fs.lstatSync(file).isSymbolicLink())return null;
   return fs.realpathSync(file).startsWith(root+path.sep)?file:null;
 }
-export function discoverAffectedQaFiles({repoRoot=ROOT,sourceFiles=[],testFiles=null}={}){
+export function discoverAffectedQaFiles({repoRoot=ROOT,sourceFiles=[],testFiles=null,strictReferences=false}={}){
   const sources=[...new Set(sourceFiles.map(clean).filter(f=>sourceExt.test(f)&&!isQaSourceFile(f)))];
   if(!sources.length)return [];
   const all=testFiles||qaGit(repoRoot,['ls-files','-z','--cached','--others','--exclude-standard']).split('\0');
@@ -39,8 +39,10 @@ export function discoverAffectedQaFiles({repoRoot=ROOT,sourceFiles=[],testFiles=
     const matches=sources.filter(source=>{
       const rel=path.posix.relative(path.posix.dirname(testPath),source),name=path.posix.basename(source);
       const game=source.match(/^(?:web|roblox|unity|godot|unreal|uefn)-games\/([^/]+)\//)?.[1];
-      return body.includes(source)||body.includes(rel)||body.includes(name)
-        ||Boolean(game&&(testPath.includes('/'+game+'/')||path.posix.basename(testPath).startsWith(game+'-')));
+      const moduleName=name.replace(/\.(?:lua[u]?|cs|gd|[cm]?js)$/i,'');
+      const explicitModule=moduleName.length>=4&&['\"'+moduleName+'\"',"'"+moduleName+"'",'/'+moduleName+'\"',"/"+moduleName+"'"].some(fragment=>body.includes(fragment));
+      return body.includes(source)||body.includes(rel)||body.includes(name)||explicitModule
+        ||(!strictReferences&&Boolean(game&&(testPath.includes('/'+game+'/')||path.posix.basename(testPath).startsWith(game+'-'))));
     });
     if(matches.length)rows.push({testPath,sourceFiles:matches});
   }
