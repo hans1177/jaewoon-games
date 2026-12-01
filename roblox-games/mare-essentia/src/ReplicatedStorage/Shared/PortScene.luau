@@ -5052,11 +5052,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							if anchor then sign(siteParent, anchor, c[2], C(151, 110, 51), 10) end
 							-- [내부 설비] 업종에 맞는 실제 실내가구·장비·원료를 기존 개방형 실내에 놓는다.
 							if not portWorkshop and not portBuilding then
-								local fixture = importedModel(siteParent, c[4], c[5], at + Vector3.new(-4, 0, -face * 2), 4.5, false)
+								-- 중앙 출입축에 설비를 놓지 않고 좌우 작업대로 분리한다.
+								local fixture = importedModel(siteParent, c[4], c[5], at + Vector3.new(-5, 0, -face * 2), 4.5, false)
 								if fixture then fixture.Name = "FacilityEquipment_" .. c[1] end
 								importedModel(siteParent, "Interior", if c[1] == "warehouse" or c[1] == "hall" or c[1] == "school"
 									then "bookcaseopenlow" elseif c[1] == "tavern" then "tablecloth" else "tablecross",
-									at + Vector3.new(3, 0, -face * 2), 4, false)
+									at + Vector3.new(5, 0, -face * 2), 4, false)
 								if c[1] == "tavern" or c[1] == "school" or c[1] == "hall" then
 									importedModel(siteParent, "Interior", "stoolbar", at + Vector3.new(5, 0, face * 3), 2.5, false)
 								elseif c[1] == "workshop" or c[1] == "warehouse" then
@@ -5097,7 +5098,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							if c[7] then
 								local mesh = GOOD_MESH[c[7]]
-								local item = importedModel(siteParent, mesh[1], mesh[2], at + Vector3.new(0, 0, face * 2), goodSize(c[7], 3.2), false, mesh[3])
+								local item = importedModel(siteParent, mesh[1], mesh[2], at + Vector3.new(-5, 0, face * 4), goodSize(c[7], 3.2), false, mesh[3])
 								if item then item.Name = "SpecialtyProduct_" .. c[7] end
 							end
 							-- [산업·행정 장식] 실제 보유 공방·관청에서만 높은 등급의 간판·기념 장식이 자란다.
@@ -6367,7 +6368,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				if key == "japan" or key == "china" or key == "korea" then
 					if not placedOriginal then put("Town", "temple-tower", 26, cx, cz, true, face) end
 					if lvl >= 3 and clergyAvailable then
-						put("Town", "temple-stone", 14, cx + 14, cz + (if cz > 0 then -8 else 8), true, face)
+						put("Town", "temple-stone", 14, cx + 18, cz + (if cz > 0 then 8 else -8), true, face)
 					end
 				elseif key == "ottoman" or key == "swahili" or key == "malabar" or key == "desert" or key == "tropic" or key == "seasia" or key == "pacific" or key == "wafrica" then
 					if not placedOriginal then put("Town", "temple-stone", 28, cx, cz, true, face) end
@@ -6375,7 +6376,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				else
 					if not placedOriginal then put("Town", "church", 30, cx, cz, true, face) end
 					if lvl >= 3 and clergyAvailable then
-						put("Town", "bell-tower", 22, cx - 16, cz + (if cz > 0 then -6 else 6), true)
+						put("Town", "bell-tower", 22, cx - 18, cz + (if cz > 0 then 6 else -6), true)
 					end
 				end
 				-- [지역 예식 조명] 초롱·모스크 등·석등이 없는 동안 범용 서양 등불을 대신 세우지 않는다.
@@ -6407,6 +6408,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local stallPitch = if info.portId == "london" then 10 elseif villageLayout == "grid" then 10
 					elseif villageLayout == "canal" then 9 else 9.5
 				local festivalRowZ = 22
+				-- 중앙 보행축은 폭 6을 확보한다. 원본의 회전된 외곽을 확인해 통로를 침범하는 가판대는 제외한다.
+				local marketAisleHalf = 3
 				local cargoEdgeZ = cz - 33
 				local displayEdgeZ = cz + 33
 				-- 플레이어가 시장 안에 있으면 기존 진열물을 유지한다.
@@ -6452,14 +6455,34 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							originalStall = put("Town", stallAsset, 7, x, cz + side * stallRowZ, false,
 								if side > 0 then face else face + math.pi)
 						end
-						if originalStall then originalStall.Name = "CityMarketStall" end
+						if originalStall then
+							local cf, sz = originalStall:GetBoundingBox()
+							local hz = (math.abs(cf.RightVector.Z) * sz.X + math.abs(cf.UpVector.Z) * sz.Y + math.abs(cf.LookVector.Z) * sz.Z) * 0.5
+							local hx = (math.abs(cf.RightVector.X) * sz.X + math.abs(cf.UpVector.X) * sz.Y + math.abs(cf.LookVector.X) * sz.Z) * 0.5
+							if math.abs(cf.Position.Z - cz) - hz < marketAisleHalf
+								or math.abs(cf.Position.Z - cz) + hz > d.hz
+								or math.abs(cf.Position.X - cx) + hx > d.hx then
+								originalStall:Destroy()
+								originalStall = nil
+							else originalStall.Name = "CityMarketStall" end
+						end
 						slot.base, slot.asset = originalStall, stallAsset
 					end
 					if londonMarketDay and slot.base then
 						if not slot.extra then
 							local extra = put("Town", slot.asset, 7, x, cz + side * festivalRowZ, false,
 								if side > 0 then face else face + math.pi)
-							if extra then extra.Name = "CityMarketStall" end
+							if extra then
+								local cf, sz = extra:GetBoundingBox()
+								local hz = (math.abs(cf.RightVector.Z) * sz.X + math.abs(cf.UpVector.Z) * sz.Y + math.abs(cf.LookVector.Z) * sz.Z) * 0.5
+								local hx = (math.abs(cf.RightVector.X) * sz.X + math.abs(cf.UpVector.X) * sz.Y + math.abs(cf.LookVector.X) * sz.Z) * 0.5
+								if math.abs(cf.Position.Z - cz) - hz < marketAisleHalf
+									or math.abs(cf.Position.Z - cz) + hz > d.hz
+									or math.abs(cf.Position.X - cx) + hx > d.hx then
+									extra:Destroy()
+									extra = nil
+								else extra.Name = "CityMarketStall" end
+							end
 							slot.extra = extra
 						end
 						if slot.extra then londonExtraStalls += 1 end
@@ -6488,14 +6511,14 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					for _, node in marketCargo do node:Destroy() end
 					marketCargo = nil
 				end
-				-- [장날] 런던만 같은 승인 가판대를 두 줄로 진열, 다른 항구는 기존 연출을 보존한다.
-				if stalls > 0 then
-					if info.portId == "london" and londonMarketDay then
-						folder:SetAttribute("CityMarketStalls", stalls + londonExtraStalls)
-					else
-						folder:SetAttribute("CityMarketStalls", stalls)
-					end
-				else folder:SetAttribute("CityMarketStalls", 0) end
+				-- [장날] 실제 안전 배치에 성공한 가판대만 시각 진단 수량으로 센다. 경제의 시설 수는 그대로 둔다.
+				local actualStalls = 0
+				for _, slot in marketSlots do
+					if slot.base and slot.base.Parent then actualStalls += 1 end
+				end
+				folder:SetAttribute("CityMarketStalls", actualStalls + londonExtraStalls)
+				folder:SetAttribute("CityMarketAisleWidth", marketAisleHalf * 2)
+				folder:SetAttribute("CityMarketRejectedStalls", math.max(0, stalls - actualStalls))
 				if info.portId == "london" then folder:SetAttribute("CityLondonMarketDay", londonMarketDay) end
 				-- [런던 특산품] 양모·석탄·주석 모두 승인된 Cargo 실물로 시장에 놓는다.
 				local marketGoods = if info.portId == "london" then { "wool", "coal", "tin" }

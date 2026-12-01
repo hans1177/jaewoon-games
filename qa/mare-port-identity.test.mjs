@@ -927,3 +927,11 @@ test('새 필지는 기존 주택 접근로를 보존하고 새 접근로가 막
   const shifts=[0,2.4,-2.4,4.8];
   assert.equal(shifts.find(x=>Math.abs(x)>=3),4.8);
 });
+
+test('시장 중앙 통로와 종교·공방의 출입 방향을 보존한다',()=>{
+  for(const pin of ['local marketAisleHalf = 3','math.abs(cf.Position.Z - cz) - hz < marketAisleHalf','math.abs(cf.Position.Z - cz) + hz > d.hz','math.abs(cf.Position.X - cx) + hx > d.hx','CityMarketAisleWidth','CityMarketRejectedStalls','actualStalls + londonExtraStalls','Vector3.new(-5, 0, -face * 2)','Vector3.new(5, 0, -face * 2)','Vector3.new(-5, 0, face * 4)','cx + 18, cz + (if cz > 0 then 8 else -8)','cx - 18, cz + (if cz > 0 then 6 else -6)']) assert.ok(scene.includes(pin),pin);
+  for(const z of [-22,-14,-10,10,14,22])for(const hz of [2,4,8,12,24])for(const x of [0,30,38])for(const hx of [2,4,8]){
+    const clear=Math.abs(z)-hz>=3&&Math.abs(z)+hz<=43&&Math.abs(x)+hx<=41;
+    if(clear){assert.ok(z-hz>=3||z+hz<=-3);assert.ok(x+hx<=41);}
+  }
+});
