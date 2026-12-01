@@ -2287,7 +2287,7 @@ function NavalBattle.play(opts)
 	local stickBase = Instance.new("Frame")
 	stickBase.AnchorPoint = Vector2.new(0, 1)
 	stickBase.Position = UDim2.new(0, 18, 1, -18)
-	stickBase.Size = UDim2.fromOffset(if MOBILE_VFX then 104 else 122, if MOBILE_VFX then 104 else 122)
+	stickBase.Size = UDim2.fromOffset(if MOBILE_VFX then (if battleViewport.Y < 360 then 76 else 96) else 122, if MOBILE_VFX then (if battleViewport.Y < 360 then 76 else 96) else 122)
 	stickBase.BackgroundColor3 = Color3.fromRGB(20, 34, 54)
 	stickBase.BackgroundTransparency = 0.35
 	stickBase.BorderSizePixel = 0
