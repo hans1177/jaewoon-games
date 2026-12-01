@@ -114,13 +114,13 @@ test("전면 재구성 메뉴: 가로 기능 레일, 세로 탭, 장식 전시�
   const layout = game.split("function H.layoutBook()")[1].split("mainInner:GetPropertyChangedSignal")[0];
   assert.match(layout, /local compactLandscape = width >= 600 and width > height and height < 440/);
   assert.match(layout, /local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height\)\)/);
-  assert.match(layout, /local bodyY = headerH \+ \(if tabs and not rail then tabH \+ 12 else 6\)/);
+  assert.match(layout, /local bodyY = tabsTop \+ \(if tabs and not rail then tabH \+ 12 else 6\)/);
   assert.match(layout, /local bottomInset = 6/);
   assert.match(layout, /H\.menuRecentButton\.Visible = not not showRecent/);
   assert.match(layout, /icon\.Size = UDim2\.fromOffset\(H\.mobileUI\.MenuIcon, H\.mobileUI\.MenuIcon\)/);
   assert.match(layout, /Enum\.ScrollingDirection\.Y else Enum\.ScrollingDirection\.X/);
   assert.match(layout, /local tabH, gap = if rail and compactLandscape then H\.mobileUI\.TabCompactHeight else H\.mobileUI\.TouchMin, H\.mobileUI\.Gap/);
-  assert.match(layout, /tabBar\.Position = UDim2\.fromOffset\(6, headerH \+ 4\)/);
+  assert.match(layout, /tabBar\.Position = UDim2\.fromOffset\(6, tabsTop \+ 4\)/);
   assert.match(layout, /content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.doesNotMatch(game, /function H\.renderFacilityGallery|H\.facilityGallery|H\.menuFocusBanner|H\.menuActionDock/);
   const render = game.split("function render()")[1].split("-- [단일 시작 화면]")[0];
@@ -1362,7 +1362,8 @@ test('교역 목록은 상품 순서·검색·높이를 유지하고 화면 근�
 
 test('지식 카드와 백과는 한 도감 탭에서 양방향 이동하고 이전 바로가기를 보존한다',()=>{
  const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
- assert.ok(groups.includes('tabs = { "scholar", "codex" }'));
+ assert.ok(groups.includes('tabs = { "status", "yard", "crew", "scholar", "tech" }'));
+ assert.ok(groups.includes('tabs = { "codex" }'));
  const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
  assert.ok(open.includes('if tabId == "encyclopedia" then\n\t\ttabId = "codex"\n\t\tsectionPage = "book"'));
  assert.ok(open.indexOf('sectionPage = "book"')<open.indexOf('if main.Visible'));
@@ -1376,7 +1377,7 @@ test('지식 카드와 백과는 한 도감 탭에서 양방향 이동하고 이
 
 test('동료는 단일 관리 탭에서 명단·직책·영입을 전환하고 서버 행동을 보존한다',()=>{
  const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
- assert.ok(groups.includes('tabs = { "status", "yard", "crew", "tech" }'));
+ assert.ok(groups.includes('tabs = { "status", "yard", "crew", "scholar", "tech" }'));
  assert.ok(!game.includes('function RENDERERS.recruit()'));
  const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
  assert.ok(open.includes('elseif tabId == "recruit" then\n\t\ttabId = "crew"\n\t\tsectionPage = "recruit"'));
@@ -1614,4 +1615,69 @@ test('실제 해도 촬영은 장식이 포함된 공통 제목과 선택 상태
   assert.ok(step.code.includes('b:GetAttribute("SelectedSection")== (order==2)'));
   assert.ok(step.code.includes('assert(found,"ROUTE_CHART_CONTENT_MISSING")'));
  }
+});
+
+
+test('성장 메뉴 학자 보고와 공용 다음 할 일 띠는 실제 진입과 화면 배치에 연결된다',()=>{
+ const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
+ assert.match(groups,/tabs = \{ "status", "yard", "crew", "scholar", "tech" \}/);
+ assert.ok(game.includes('{ "codex", "기록", if H.reserveIconAtlas[3] then "records" else "codex" }'));
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ assert.ok(open.includes('if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end'));
+ const chip=game.split('function H.refreshNextStep()')[1].split('function H.menuHomeStrip()')[0];
+ assert.ok(chip.includes('(inMenu or hud.Visible)'));
+ assert.ok(chip.includes('local parent = if inMenu then mainInner else gui'));
+ assert.ok(chip.includes('if layoutChanged then H.layoutBook() end'));
+ assert.ok(chip.includes('H.goAdvice(step.tab, step)'));
+ const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+ assert.ok(layout.includes('local tabsTop = headerH + nextH'));
+ assert.ok(layout.includes('local bodyY = tabsTop +'));
+ assert.ok(layout.includes('nextChip.Size = UDim2.new(1, -12, 0, H.mobileUI.TouchMin)'));
+ assert.ok(layout.includes('tabBar.Position = UDim2.fromOffset(6, tabsTop + 4)'));
+ for(const height of [240, 320, 384, 568, 768]){
+  const header=height===240?48:88, next=44+4, tab=44+12;
+  assert.ok(height-header-next-tab-6>=74);
+ }
+});
+
+
+test('학자 보고 안내는 실제 서버 상태와 기존 연구·항로·결과 화면을 사용한다',()=>{
+ const knowledge=fs.readFileSync(root+'/src/ServerScriptService/Services/Knowledge.luau','utf8');
+ assert.ok(knowledge.includes('local status, missing = K.status(state, node)'));
+ assert.ok(knowledge.includes('not localSeen[node.id]'));
+ assert.ok(knowledge.includes('year >= sc.fromYear and year <= sc.toYear'));
+ assert.ok(knowledge.includes('out.reportGuide = guide'));
+ assert.ok(game.includes('count.Name = "ScholarReportCount"'));
+ assert.ok(game.includes('badge.Visible = reportCount > 0'));
+ assert.ok(game.includes('card.studyReady and not card.found'));
+ assert.ok(game.includes('H.showCardDetail(nextStudy)'));
+ assert.ok(game.includes('H.showFullText(content, result.message)'));
+ assert.ok(game.includes('H.goAdvice(if direct then "route" else "map", { portId = target.portId })'));
+ assert.ok(view.includes('reportable = if year >= sc.fromYear and year <= sc.toYear'));
+});
+
+
+test('지식 순환 길잡이는 정확한 의뢰 카드와 서버 승인 탐험·연구·보고를 기존 항로 조건에 연결한다',()=>{
+ const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ for(const token of ['local targetCard = pick and pick.cardId','candidate.unlocked and (candidate.left or 0) > 0','table.find(candidate.observableCards or {}, targetCard)','guide.localTargets[targetCard]','candidate.targets[targetCard]','card.studyPortId and not card.studyLocked','card.studyReady','siteId = site.id','cardId = study.id','희귀 이상','step = knowledgeStep','if step then','route.locked','route.supplies','route.coal']) assert.ok(guide.includes(token),token);
+ assert.ok(guide.indexOf('step = knowledgeStep')<guide.indexOf('if step.tab == "route" and step.portId then'));
+ assert.ok(nav.includes('card.id == step.cardId and card.studyReady and not card.found'));
+ assert.ok(nav.includes('H.showCardDetail(card)'));
+ assert.ok(view.includes('studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil'));
+ assert.ok(view.includes('exploreSite = q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId, cardId = q.cardId'));
+ const knowledge=fs.readFileSync(root+'/src/ServerScriptService/Services/Knowledge.luau','utf8');
+ assert.ok(knowledge.includes('if sc.portId == state.portId then guide.localTargets[node.id] = true end'));
+ assert.ok(knowledge.includes('targets = targets'));
+});
+
+
+test('통합 길잡이는 보상·정비·실제 교역 견적·직책·전투·성장과 항로를 기존 상세 화면에 연결한다',()=>{
+ const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ for(const token of ['완료 조건 충족','hullRatio < 0.5','crewRatio < 0.5','yard.repairCost','yard.hireCost','yard.supplyCost','H.tradeProfit(good, qty)','good.absorb','route.cargoProfit','not route.locked','recommendation.changes','recommendation.seats[seat.id] ~= seat.seatId','not skill.locked','not tech.owned and not tech.blocked','candidate.canCarry','candidate.netCost <= coins','gear.owned and not gear.equipped','view.war.next','nearRoute.days','항해 비용·시세 변동 별도']) assert.ok(guide.includes(token),token);
+ assert.ok(guide.indexOf('if not pick then\n\t\t\tlocal bestGood')<guide.indexOf('step = if knowledgeStep and not knowledgeStep.block'));
+ assert.ok(nav.includes('H.techSelectedId = step.techId'));
+ assert.ok(nav.includes('H.openDeck(true)'));
+ assert.ok(game.includes('sectionPage == "maintenance" or sectionPage == "compare"'));
 });
