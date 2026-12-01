@@ -1523,3 +1523,28 @@ test('Vibe5.9 combines two verified numeric techniques into a new bounded candid
   assert.equal(result.selectedVerifiedCombination,null);
  }
 });
+
+test('Vibe5.9 skips unnecessary evolution at the zero-operation lower bound without bypassing holdouts',()=>{
+ const identity={parameters:['x'],strategy:'evolution',maxGenerations:4,
+  examples:[1,2,3].map(x=>({args:[x],output:x})),
+  holdouts:[-4,10].map(x=>({args:[x],output:x}))};
+ const result=synthesizeVibe59NumericAlgorithm({spec:identity});
+ assert.equal(result.fitness.operationUpperBound,0);
+ assert.equal(result.fitness.generations,0);
+ assert.equal(result.casesPassed,5);
+ assert.equal(result.fitness.performanceEvidence,'STATIC_OPERATOR_COUNT_ONLY');
+ assert.equal(vm.runInNewContext(result.expression,{x:-123.5}),-123.5);
+ const sum={parameters:['x','y'],strategy:'evolution',maxGenerations:4,
+  examples:[1,2,3].map(x=>({args:[x,0],output:x})),
+  holdouts:[{args:[2,3],output:5},{args:[4,5],output:9}]};
+ const corrected=synthesizeVibe59NumericAlgorithm({spec:sum});
+ assert.ok(corrected.counterexamples.length>0);
+ assert.equal(corrected.fitness.operationUpperBound,1);
+ assert.equal(corrected.casesPassed,5);
+ assert.equal(vm.runInNewContext(corrected.expression,{x:-5,y:12}),7);
+ const lab=runVibe59CodeLaboratory({spec:sum});
+ assert.equal(lab.winner.fitness.operationUpperBound,Math.min(...lab.experiments
+  .filter(row=>row.status==='EXAMPLES_AND_HOLDOUTS_PASS').map(row=>row.operationUpperBound)));
+ assert.equal(lab.runtime,'NOT_RUN');
+ assert.equal(result.runtimeVerified,false);
+});
