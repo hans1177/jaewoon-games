@@ -1982,9 +1982,9 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
   const battle=fs.readFileSync(root+'ReplicatedStorage/Shared/NavalBattle.luau','utf8');
   const game=fs.readFileSync(root+'StarterPlayer/Game.client.luau','utf8');
   for(const token of [
-    'local skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < 480 then 181 else 119)',
-    'if battleViewport.X < 480 then 56 else 96',
-    'sailLabel.Position = UDim2.new(0.5, 0, 0, 69)',
+    'local skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop - 46 else MobileUI.CompanionTop - 48)',
+    'UDim2.fromOffset(if battleViewport.X < 480 then 56 else 76, 44)',
+    'sailLabel.Position = UDim2.new(0.5, 0, 0, 63)',
     'wind.Position = UDim2.new(0.5, 0, 0, 38)',
     'f.Visible = star or battleViewport.X >= 720',
     'navalHitCue.Visible = false',
@@ -2009,12 +2009,12 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
     'panel.Position = UDim2.new(1, -16, 0, if battleViewport.X < 480 then 120 elseif battleViewport.X < 720 then 173 else 122)',
     'local availableHeight = if battleViewport.X < 480 then math.max(34, battleViewport.Y - 482)',
     'sk.x = -72',
-    'sk.y = if i == 1 then -300 else -184',
-    'if compact then 104 elseif MOBILE_VFX',
-    'if compact then 86 elseif MOBILE_VFX',
-    'local size = if compact then 76 elseif MOBILE_VFX',
-    'stickBase.Position = UDim2.new(0, 28, 1, -28)',
-    'stickBase.Size = UDim2.fromOffset(170, 170)',
+    'sk.y = if i == 1 then -218 else -140',
+    'if compact then MobileUI.AttackCompact elseif MOBILE_VFX then MobileUI.AttackNormal',
+    'if compact then MobileUI.DodgeCompact elseif MOBILE_VFX then MobileUI.DodgeNormal',
+    'local size = if compact then MobileUI.AuxCompact elseif MOBILE_VFX then MobileUI.AuxNormal',
+    'stickBase.Position = UDim2.new(0, if width > height and width >= MobileUI.CompanionNarrowWidth and height - 18 - stickBase.Size.Y.Offset < top + MobileUI.CompanionPortraitHeight then 220 else 18, 1, -18)',
+    'stickBase.Size = UDim2.fromOffset(if MOBILE_VFX then (if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 122',
     'distLabel.Visible = not opts.cardOnly and battleViewport.X >= 720',
     'skip.Size = if compactCards then UDim2.fromOffset(96, 40) else UDim2.fromOffset(112, 44)',
     'local panel = Instance.new("ScrollingFrame")',
@@ -2024,33 +2024,39 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
     'reloadBack.Visible = not opts.cardOnly',
     'local compactReload = battleViewport.X < 720 or battleViewport.Y < 420',
     'reloadBack.Parent = if compactReload then skillBtn.fire else gui',
-    'reloadBack.Position = if compactReload then UDim2.new(0.5, 0, 0, 12)',
-    'reloadBack.Size = if compactReload then UDim2.new(1, -42, 0, 19)',
+    'reloadBack.Position = if compactReload then UDim2.new(0.5, 0, 0, 2)',
+    'reloadBack.Size = if compactReload then UDim2.new(1, -12, 0, 15)',
     'local reloadCaption = if not inRange then "사거리 밖"',
     'if reloadText.Text ~= reloadCaption then reloadText.Text = reloadCaption end',
   ]) assert.ok(battle.includes(token),'missing mobile-safe naval HUD binding: '+token);
   const intersects=(a,b)=>a.x<b.x+b.w && b.x<a.x+a.w && a.y<b.y+b.h && b.y<a.y+a.h;
   assert.doesNotMatch(battle,/navalHitCue\.Position = UDim2\.fromOffset|navalHitCueStroke|NavalBattleAnnouncement/,'left announcement panels must not return');
-  // [휴대전화 세로] 조작 안전 영역 및 중앙 알림의 화면 경계를 검증한다.
+  // [휴대전화 세로] 이미 병합된 공통 규격을 읽어 독립적인 터치 크기와 겹침을 검사한다.
+  const spec=fs.readFileSync(root+'ReplicatedStorage/Shared/MobileUI.luau','utf8');
+  const metric=key=>{const match=spec.match(new RegExp('\\b'+key+'\\s*=\\s*(\\d+)')); assert.ok(match,key); return Number(match[1]);};
+  for(const key of ['MapSmall','MapNormal','AuxCompact','AttackCompact','DodgeCompact']) assert.ok(metric(key)>=44,key);
+  assert.ok(metric('AuxCompact')<=metric('DodgeCompact') && metric('DodgeCompact')<=metric('AttackCompact'));
   for(const w of [320,360,390,430]) for(const h of [520,560,640,844,932]) for(const entries of [1,4,12]){
-    const stick={x:28,y:h-198,w:170,h:170};
-    const speed={x:w-100,y:h-100,w:76,h:76};
-    const fire={x:w-124,y:h-352,w:104,h:104};
-    const special={x:w-115,y:h-227,w:86,h:86};
-    const skip={x:12,y:181,w:56,h:36};
+    const st=metric(h<metric('ShortHeight')?'MapSmall':'MapNormal'), aux=metric('AuxCompact'), atk=metric('AttackCompact'), dodge=metric('DodgeCompact');
+    const stick={x:18,y:h-18-st,w:st,h:st};
+    const speed={x:w-24-aux,y:h-24-aux,w:aux,h:aux};
+    const fire={x:w-72-atk/2,y:h-218-atk/2,w:atk,h:atk};
+    const special={x:w-72-dodge/2,y:h-140-dodge/2,w:dodge,h:dodge};
+    const skip={x:12,y:metric('CompanionNarrowTop')-46,w:56,h:44};
     const guideWidth=Math.min(320,Math.floor(w*0.54)-36);
     const tactic={x:(w-guideWidth)/2,y:4,w:guideWidth,h:30};
     const hullLeft={x:16,y:12,w:w*0.23,h:44},hullRight={x:w-16-w*0.23,y:12,w:w*0.23,h:44};
     const weather={x:(w-120)/2,y:38,w:120,h:28};
     const fleetLeft={x:16,y:66,w:96,h:46},fleetRight={x:w-112,y:66,w:96,h:46};
-    const wind={x:(w-Math.max(80,w-240))/2,y:69,w:Math.max(80,w-240),h:20};
-    const reload={x:fire.x+21,y:fire.y+12,w:62,h:19};
+    const wind={x:(w-Math.max(80,w-240))/2,y:63,w:Math.max(80,w-240),h:20};
+    const reload={x:fire.x+6,y:fire.y+2,w:fire.w-12,h:15};
     const panel={x:w-182,y:120,w:166,h:Math.min(24+entries*30,Math.max(34,h-482))};
     const cueWidth=w*0.82*1.20, cueHeight=Math.min(112,Math.floor(h*0.18))*1.20;
     for(const y of [0.20,0.245,0.27]){
       const cue={x:(w-cueWidth)/2,y:h*y-cueHeight/2,w:cueWidth,h:cueHeight};
       assert.ok(cue.x>=0&&cue.y>=0&&cue.x+cue.w<=w&&cue.y+cue.h<=h,'central transient cue stays inside screen');
     }
+    for(const box of [stick,speed,fire,special,skip,panel,tactic,reload]) assert.ok(box.x>=0&&box.y>=0&&box.x+box.w<=w&&box.y+box.h<=h,'control bounds '+w+'x'+h);
     assert.ok(reload.x>=fire.x&&reload.x+reload.w<=fire.x+fire.w&&reload.y>=fire.y&&reload.y+reload.h<=fire.y+fire.h,'reload gauge must stay inside fire button');
     assert.ok(fire.y-(panel.y+panel.h)>=10,'scrolling panel must leave at least 10px before fire button');
     for(const [left,right] of [[stick,speed],[stick,fire],[stick,special],[speed,fire],[speed,special],[fire,special],[skip,tactic],[wind,fleetLeft],[wind,fleetRight],[reload,stick],[reload,special],[reload,panel],[panel,fire],[panel,special],[panel,speed],[panel,stick],[panel,tactic],[panel,skip],[tactic,hullLeft],[tactic,hullRight],[tactic,weather],[weather,hullLeft],[weather,hullRight]]){
