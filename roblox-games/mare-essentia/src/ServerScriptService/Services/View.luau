@@ -706,7 +706,7 @@ return function(D, S)
 				elseif state.fame < sc.minFame then
 					status = string.format("명성 %d 필요", sc.minFame)
 				end
-				table.insert(view.scholars, { id = sc.id, name = sc.name, status = status, reportable = if status == "ready" or status == "met" then S.Knowledge.reportableCount(state, sc) else 0 })
+				table.insert(view.scholars, { id = sc.id, name = sc.name, status = status, reportable = if year >= sc.fromYear and year <= sc.toYear and (status == "ready" or status == "met") then S.Knowledge.reportableCount(state, sc) else 0 })
 			end
 		end
 
