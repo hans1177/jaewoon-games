@@ -1,31 +1,31 @@
 {
  "PROP": {
   "hue_shift:soft": {
-   "n": 145,
-   "gainSum": -24.8,
+   "n": 144,
+   "gainSum": -24,
    "keep": 56,
    "improved": 30,
    "broken": 0,
    "fail": {
     "REGRESSED": 33,
-    "TOO_SIMILAR": 51,
+    "TOO_SIMILAR": 50,
     "DARKENED": 5
    },
-   "qualityTrials": 100,
-   "qualityGainSum": -43
+   "qualityTrials": 99,
+   "qualityGainSum": -42.2
   },
   "outline:soft": {
-   "n": 2112,
-   "gainSum": 15357.8,
+   "n": 2114,
+   "gainSum": 15367.7,
    "keep": 902,
    "improved": 793,
    "broken": 0,
    "fail": {
     "REGRESSED": 19,
     "DETAIL_LOST": 119,
-    "DARKENED": 1072
+    "DARKENED": 1074
    },
-   "qualityTrials": 1472,
+   "qualityTrials": 1474,
    "qualityGainSum": 3344.4
   },
   "wear:strong": {
@@ -105,18 +105,18 @@
    "qualityGainSum": 158.7
   },
   "wear:soft": {
-   "n": 145,
-   "gainSum": 54.1,
+   "n": 146,
+   "gainSum": 56.2,
    "keep": 34,
    "improved": 18,
    "broken": 0,
    "fail": {
-    "TOO_SIMILAR": 99,
+    "TOO_SIMILAR": 100,
     "REGRESSED": 9,
     "DARKENED": 2,
     "DETAIL_LOST": 1
    },
-   "qualityTrials": 97,
+   "qualityTrials": 98,
    "qualityGainSum": -12.8
   },
   "bevel:strong": {
@@ -177,9 +177,9 @@
    "qualityGainSum": -315.2
   },
   "noise_displace:strong": {
-   "n": 876,
-   "gainSum": 1976.7,
-   "keep": 733,
+   "n": 875,
+   "gainSum": 1982.4,
+   "keep": 732,
    "improved": 535,
    "broken": 0,
    "fail": {
@@ -188,8 +188,8 @@
     "DARKENED": 7,
     "TOO_SIMILAR": 2
    },
-   "qualityTrials": 835,
-   "qualityGainSum": 1808.2
+   "qualityTrials": 834,
+   "qualityGainSum": 1813.9
   },
   "moss:strong": {
    "n": 423,
