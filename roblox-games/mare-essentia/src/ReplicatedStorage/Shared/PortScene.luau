@@ -1252,7 +1252,7 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 	-- [항구 전용 주택] 해당 항구의 승인된 실물 원본이 등록된 경우에만 사용.
 	-- 등록 전에는 기존 문화권 주택 제작을 그대로 보존하며 저장·경제 값은 변경하지 않는다.
 	local residenceLevel = visualLevel or houseTier
-	local originalHouseTier = if residenceLevel >= 5 and (floors or 1) >= 3 then 3
+	local originalHouseTier = if residenceLevel >= 4 and (floors or 1) >= 3 then 3
 		elseif residenceLevel >= 3 and (floors or 1) >= 2 then 2 else 1
 	local originalHouse = if scenePortId then PortScene.cultureSlot(scenePortId .. "_house_" .. tostring(originalHouseTier)) else nil
 	-- [런던 주거 실물] 기존 1~3단계 정본을 우선하고, 아직 단계 전용본이 없을 때만
@@ -4709,8 +4709,18 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local X_END = -math.min(490, 190 + math.floor(110 * math.sqrt(areaGrowth)) + math.floor(districtOffset * 3))
 	local placedLots = {}
 	local streetsOuter = {}
-	for x = -235, X_END, -(S * 2.7 + laneWidth + 12) do
-		table.insert(streetsOuter, x)
+	-- [구획별 교차축] 같은 문화권 안에서도 항구별 블록 길이를 다르게 한다.
+	-- 기존 streetsOuter를 도로·충돌·포장·가로등이 함께 사용하므로 별도 좌표계를 만들지 않는다.
+	do
+		local streetRng = seeded(info.portId .. ":district-street-blocks")
+		local x = -235
+		local baseStep = S * 2.7 + laneWidth + 12
+		while x >= X_END do
+			table.insert(streetsOuter, x)
+			local spread = if villageLayout == "grid" then 0.035 elseif villageLayout == "canal" then 0.07
+				elseif villageLayout == "terrace" then 0.13 else 0.18
+			x -= baseStep * (1 + streetRng:NextNumber(-spread, spread))
+		end
 	end
 	-- [181항구 구역 변경] 기존 ±86 고정 중심을 버리고 종교·시장·농장 구획을 분리한다.
 	-- 원본 건설 수치와 왕궁·길·랜드마크에 대한 충돌 검사는 유지한다.
@@ -4736,7 +4746,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local side = if index == 2 then -firstSide else firstSide
 		local proposedZ = if kind == "farm" then farmZ else districtZ
 		local proposedX = if kind == "farm" then farmX else districtX
+		-- [구획 고유 배치] 종교·시장·농촌은 각각 독립 시드를 사용한다. 기존 위치는 안전한 대안으로 유지.
+		local offsetX = districtSeed:NextInteger(-12, 12)
+		local offsetZ = districtSeed:NextInteger(-8, 8)
+		local layoutShift = if kind == "farm" then 0 elseif kind == "market" and villageLayout == "canal" then 14
+			elseif kind == "religious" and villageLayout == "terrace" then -14 else 0
+		local stageShift = if kind == "market" then 2 * (lvl - 1) elseif kind == "religious" then -2 * (lvl - 1) else 0
 		local candidates = {
+			Vector3.new(proposedX + offsetX + layoutShift + stageShift, 0,
+				side * math.clamp(proposedZ + offsetZ, 345, 440 - hz)),
 			slots[index],
 			Vector3.new(proposedX + (if kind == "farm" then -24 else 20), 0, side * proposedZ),
 			Vector3.new(proposedX + (if kind == "farm" then -35 else -20), 0, side * proposedZ),
@@ -5225,11 +5243,20 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local sizeClass = if roll <= mix[1] then 1 elseif roll <= mix[1] + mix[2] then 2
 					elseif roll <= mix[1] + mix[2] + mix[3] then 3
 					elseif roll <= mix[1] + mix[2] + mix[3] + mix[4] then 4 else 5
+				-- [발전·주거 구획] 서민 구시가지에는 작은 집을 남기고 상업이 성장한 신시가지에서만 큰 집을 섞는다.
+				-- 동일 필지 시드, 기존 실제 외곽/도로 검사와 경제의 건축 수량을 그대로 유지한다.
+				if visualLevel <= 2 then
+					sizeClass = math.min(sizeClass, if visualLevel == 1 then 2 else 3)
+				elseif quarter == "old" then
+					sizeClass = math.min(sizeClass, 3)
+				end
 				-- [시장·창고 성장] 실제 상업시설이 늘어난 신시가지에서만 일부 상가를 한 등급 크게 만든다.
 				local built = if live then homeRefresh.stock else info.sim and info.sim.buildings
 				local merchantGrowth = built and ((built.market or 0) >= 3 or (built.warehouse or 0) >= 4)
 				if merchantGrowth and visualLevel >= 3 and quarter == "new"
-					and sizeClass == 3 and roll % 3 == 0 then sizeClass = 4 end
+					and sizeClass >= 3 and roll % 3 == 0 then
+					sizeClass = math.min(if visualLevel >= 4 then 5 else 4, sizeClass + 1)
+				end
 				local sizeJitter = sizeRng:NextNumber(0.97, 1.03)
 				-- 폭/깊이도 지역 프로필을 재사용해 운하 상가·목조 민가·중정 주택의 실루엣을 구분한다.
 				local widthBase = fw * (sz / S) * (P.wMul or 1)
@@ -5687,8 +5714,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			if p < pairsN then
 				local t = (p + 0.5) / math.max(1, pairsN)
 				-- [계단식·골목형] 동일한 주택 수를 유지한 채 행 시작점만 교차 배치한다.
-				local rowShift = if villageLayout == "terrace" and p % 2 == 1 then -4
-					elseif villageLayout == "organic" and p % 2 == 1 then 3 else 0
+				-- 구시가지·외곽의 필지 시작점은 항구와 골목마다 고정한다. 도로 중심은 변경하지 않는다.
+				local rowShift = if villageLayout == "terrace" then -math.min(12, 3 + 3 * p)
+					elseif villageLayout == "organic" then seeded(info.portId .. ":row-shift:" .. side .. ":" .. p):NextInteger(-8, 8)
+					elseif villageLayout == "canal" then (if side > 0 then -3 else 3) else 0
 				fillRow(side * (laneZ + laneWidth / 2 + 6 + S / 2), t, cityRowStart + rowShift, side, p, 1)
 				local nextBend = if villageLayout == "organic" then (if (p + 1) % 2 == 0 then -3 else 3)
 					elseif villageLayout == "terrace" then (p + 1) * 2 else 0

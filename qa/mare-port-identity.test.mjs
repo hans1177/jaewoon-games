@@ -746,3 +746,25 @@ test('시설은 최고 성장 폭과 실물 외곽을 예약하고 가판대는 
   assert.equal(separated(0,31,22,19),false);
   assert.equal(separated(0,48,22,19),true);
 });
+
+
+test('181항구의 구획·발전도별 주거와 교차축은 기존 배치와 안전 검사에 연결된다', () => {
+  const block = scene.slice(scene.indexOf('local streetsOuter = {}'), scene.indexOf('local reserveWhy ='));
+  assert.ok(block.includes('seeded(info.portId .. ":district-street-blocks")'));
+  for (const layout of ['grid','canal','terrace']) assert.ok(block.includes('villageLayout == "' + layout + '"'));
+  assert.ok(block.includes('table.insert(streetsOuter, x)'));
+  assert.ok(block.includes('baseStep * (1 + streetRng:NextNumber(-spread, spread))'));
+  assert.ok(block.includes('math.clamp(proposedZ + offsetZ, 345, 440 - hz)'));
+  assert.ok(block.includes('slots[index],'));
+  assert.ok(block.includes('for _, site in facilityLocations do'));
+  assert.ok(block.includes('for _, other in districts do'));
+  assert.ok(scene.includes('sizeClass = math.min(sizeClass, if visualLevel == 1 then 2 else 3)'));
+  assert.ok(scene.includes('sizeClass = math.min(sizeClass, 3)'));
+  assert.ok(scene.includes('math.min(if visualLevel >= 4 then 5 else 4, sizeClass + 1)'));
+  assert.ok(scene.includes('residenceLevel >= 4 and (floors or 1) >= 3'));
+  assert.ok(scene.includes('seeded(info.portId .. ":row-shift:" .. side .. ":" .. p)'));
+  assert.ok(scene.includes('local clearRoad = signedZ - measuredHalfZ > nearLimit and signedZ + measuredHalfZ < farLimit'));
+  // 기존 주거 식별과 실시간 증축 경로는 변경하지 않는다.
+  assert.ok(scene.includes('homeRefresh.rows[rowKey]'));
+  assert.ok(scene.includes('entry.originalPos, entry.shift'));
+});
