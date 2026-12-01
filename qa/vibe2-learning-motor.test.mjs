@@ -3103,3 +3103,38 @@ test('verified coding strategy recovery attribution reuses current exact failure
  ]}).added,0);
  assert.equal(applyVerifiedCodingStrategyOutcomes({}, {tasks:[{...tasks[0],target:'roblox'}]}).added,0);
 });
+
+test('verified cross-game algorithm seeds retain distinct feature benchmarks and match destination inputs',()=>{
+ const revision='b'.repeat(40),strategy='BOUNDED_AST_EVOLUTION_CEGIS';
+ const row=(id,gameId,benchmarkKey,ast,platform='WEB',result='PASS')=>({
+  evidenceId:id,gameId,benchmarkKey,ast,platform,domain:'AI',sourceRevision:revision,
+  playtestSourceRevision:revision,actualGamePlaytest:true,gameSourceChanged:true,
+  saveAndBalancePreserved:true,heldOutCases:3,regressionCount:0,result,
+  searchStrategy:strategy,playtestRunId:123456,reproduced:result==='FAIL',
+  counterexampleId:'counter-'+id,failureSignature:'WRONG_ALGORITHM_RESULT',
+  proof:{evidenceId:id,sourceRevision:revision,independentQa:'PASS',regression:'PASS',
+   runtime:'PASS',actualPlatformRuntime:true}});
+ const max=['max',['param',0],['param',1]],abs=['abs',['param',0]];
+ const evidence=[row('max-origin','origin','combat',max),row('abs-origin','origin','movement',abs),
+  row('too-many','other','combat',['+',['param',0],['param',2]]),
+  row('duplicate-max','third','combat',max),
+  row('native','destination','combat',['min',['param',0],['param',1]],'ROBLOX')];
+ const learned=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:evidence});
+ assert.equal(learned.state.algorithmEvolutionMemory.concepts.filter(x=>x.gameId==='origin').length,2);
+ const retrieve=(stateInput=learned.state,options={})=>retrieveVerifiedAlgorithmConcepts({
+  stateInput,platform:'WEB',domain:'AI',gameId:'destination',benchmarkKey:'combat',parameterCount:2,...options});
+ const concepts=retrieve();
+ assert.deepEqual(concepts[0].ast,max);
+ assert.equal(concepts[0].originPlatform,'WEB');
+ assert.equal(concepts.filter(x=>JSON.stringify(x.ast)===JSON.stringify(max)).length,1);
+ assert.ok(concepts.some(x=>x.evidenceId==='abs-origin'));
+ assert.ok(!concepts.some(x=>x.evidenceId==='too-many'));
+ assert.deepEqual(retrieve(learned.state,{parameterCount:1}).map(x=>x.evidenceId),['abs-origin']);
+ assert.equal(retrieve(learned.state,{parameterCount:0}).length,0);
+ assert.ok(concepts.every(x=>x.requiresFreshHoldoutAndRuntimeQa&&!x.sourceWriteAuthorized));
+ const negative=applyVerifiedAlgorithmEvolution(learned.state,{algorithmEvolutionEvidence:[
+  row('bad-max','origin','combat',max,'WEB','FAIL')]});
+ const result=retrieve(negative.state,{includeEvidence:true});
+ assert.ok(result.blocked.some(x=>x.knowledgeId==='max-origin'));
+ assert.ok(result.concepts.some(x=>x.evidenceId==='duplicate-max'));
+});
