@@ -67,3 +67,19 @@ test('주민 말풍선 대화: 이야기 동작일 때만, 3.5초 말하고 쉬�
   assert.match(ps, /local turn = slot % 3 == math\.floor\(w\.phase or 0\) % 3/);
   assert.match(ps, /if w\.speech and w\.speech\.Enabled then w\.speech\.Enabled = false end/);
 });
+
+test('모바일 착용 실제 3/4/99 단계의 거리 완충 및 기존 무료 장신구 지연 로드', () => {
+  assert.match(pose, /if distance > \(if previous == 3 then 70 else 85\)\s+or \(mobileDetailFps < 38 and distance > \(if previous == 3 then 38 else 48\)\) then/);
+  assert.match(pose, /elseif mobileDetailFps >= 52 and distance <= \(if previous == 99 then 36 else 26\) then/);
+  const detail = (previous, fps, distance) => distance > (previous === 3 ? 70 : 85)
+    || (fps < 38 && distance > (previous === 3 ? 38 : 48)) ? 3
+    : fps >= 52 && distance <= (previous === 99 ? 36 : 26) ? 99 : 4;
+  assert.deepEqual([detail(4,60,80), detail(3,60,80), detail(3,60,69)], [4,3,4]);
+  assert.deepEqual([detail(4,30,45), detail(3,30,45), detail(3,30,37)], [4,3,4]);
+  assert.deepEqual([detail(4,60,30), detail(99,60,30), detail(99,60,37)], [4,99,4]);
+  assert.match(pose, /\(math\.floor\(tonumber\(model:GetAttribute\("NpcHairVariant"\)\) or 1\) % 8\) \* 0\.07/);
+  const load = ps.slice(ps.indexOf('local outfitConn = people.ChildAdded:Connect'), ps.indexOf('local gearConns = {}'));
+  assert.match(load, /AssetIds\["People\/" \.\. asset\.Name\]/);
+  assert.match(load, /string\.sub\(asset\.Name, 1, 4\) == "cc0_"/);
+  assert.match(load, /refreshOutfits\(wearable\)/);
+});
