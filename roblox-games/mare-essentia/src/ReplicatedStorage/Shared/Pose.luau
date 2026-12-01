@@ -1760,21 +1760,45 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					or hairPartName:find("flower", 1, true) ~= nil
 					or part.Material == Enum.Material.Metal
 					or (assetName == cultureHair and not explicitHairFiber))
-				local hairTint = if npcOutfit and hairAsset and not protectedHairPart then model:GetAttribute("NpcHairTint") else nil
-				local hairDye = if typeof(hairTint) == "Color3" then hairTint:Lerp(Color3.new(1, 1, 1), 0.12) else nil
-				if hairDye and not surface and part:IsA("MeshPart") and part.TextureID ~= "" and part.MaterialVariant == "" then
-					local pale = part.Color.R >= 0.90 and part.Color.G >= 0.90 and part.Color.B >= 0.90
-						and math.max(part.Color.R, part.Color.G, part.Color.B)
-							- math.min(part.Color.R, part.Color.G, part.Color.B) <= 0.08
-					if explicitHairFiber or pale then part.Color = hairDye end
+				-- [색상 지도 없는 경우] TextureID만 가져온 헤어는 SurfaceAppearance 경로를
+				-- 지나지 않는다. 머리카락 메시의 원본 TextureID를 유지한 채 색상 배율만 적용한다.
+				-- PBR SurfaceAppearance가 있는 모델은 아래 기존 PBR 분기에서 처리한다.
+				if npcOutfit and not surface and part:IsA("MeshPart") and part.TextureID ~= ""
+					and part.MaterialVariant == "" and hairAsset and not protectedHairPart then
+					local hairTint = model:GetAttribute("NpcHairTint")
+					if typeof(hairTint) == "Color3" then
+						-- [원본 머리색 보호] 이미 색이 있는 텍스처에는 어두운 배율을 중복 적용하지 않는다.
+						local pale = part.Color.R >= 0.90 and part.Color.G >= 0.90 and part.Color.B >= 0.90
+							and math.max(part.Color.R, part.Color.G, part.Color.B)
+								- math.min(part.Color.R, part.Color.G, part.Color.B) <= 0.08
+						if explicitHairFiber or pale then
+							-- [흰 머리 문제 · 2026-11-29 오너: "주민 헤어 색은 왜 다 흰색이냐"] 흰 텍스처는 색을 입혀 쓰라고
+							-- 만든 원본이다. 예전엔 15%만 섞어 거의 흰색으로 남았다. 이제 정한 머리색을 그대로 곱한다.
+							part.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12)
+						end
+					end
 				end
-				-- PBR의 컬러맵·노멀·거칠기와 장식 재질을 그대로 유지하고 색상 배율만 변경한다.
+				-- [실물 헤어·직업 복식 구분] PBR 원본 ColorMap/Normal/Roughness는 그대로 두고,
+				-- 수입된 SurfaceAppearance의 보조 색상만 약하게 조절해 헤어색과 직군별 천을 구분한다.
+				-- 장식 금속·진주·장화의 원본 광택 및 원형은 절대 변경하지 않는다.
 				if npcOutfit and surface and surfaceHasColorMap(surface) then
+					-- [복장 PBR] 컬러맵에는 원본 색이 이미 포함되어 있다. 흰 중립 배율에만 약한 개인색을 섞고 기존 유색/어두운 배율은 보존한다.
 					local sourceTint = surface.Color
 					local paleOutfitSurface = sourceTint.R >= 0.90 and sourceTint.G >= 0.90 and sourceTint.B >= 0.90
 						and math.max(sourceTint.R, sourceTint.G, sourceTint.B) - math.min(sourceTint.R, sourceTint.G, sourceTint.B) <= 0.08
-					if hairAsset then
-						if hairDye and (explicitHairFiber or paleOutfitSurface) then surface.Color = hairDye end
+					if hairAsset and not protectedHairPart then
+						local hairTint = model:GetAttribute("NpcHairTint")
+						if typeof(hairTint) == "Color3" then
+							-- [PBR 헤어] 컬러맵 자체의 머리색을 살리고 밝은 무채색 배율에만 약한 개인색을 섞는다.
+							-- 검거나 이미 염색된 부위는 원본 배율 그대로 유지한다.
+							local base = surface.Color
+							local pale = base.R >= 0.90 and base.G >= 0.90 and base.B >= 0.90
+								and math.max(base.R, base.G, base.B)
+									- math.min(base.R, base.G, base.B) <= 0.08
+							if explicitHairFiber or pale then
+								surface.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12) -- 흰 PBR 헤어도 정한 색을 그대로
+							end
+						end
 					elseif detailAllowed and assetName == "outfit_cuff" and typeof(npcClothTint) == "Color3"
 						and paleOutfitSurface then
 						-- [원본 6부위 재질] 커프 GLB는 금속 단추와 직물 레이스가 같은 이름으로 수입된다.
@@ -1967,7 +1991,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 				-- [직업 실물 도구] Cargo/Relics 원본 금속·목재·직물과 PBR을 보존한다.
 				-- 기존 People 보조 스킨용 무채색 보정은 작업 도구에는 적용하지 않는다.
-				elseif not textured and not jobProp and not protectedHairPart and string.sub(assetName, 1, 4) ~= "cc0_" then
+				elseif protectedHairPart then
+					-- 명시적 장식 및 미분리 문화권 헤어는 원본 재질을 유지한다.
+				elseif not textured and not jobProp and string.sub(assetName, 1, 4) ~= "cc0_" then
 					local meshName = (assetName .. "_" .. part.Name):lower()
 					local armor = meshName:find("pauldron", 1, true) or meshName:find("plate", 1, true)
 					local hair = meshName:find("hair_", 1, true)
@@ -2002,8 +2028,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local faded = (neutral and part.Color.R > 0.87) or (hair and defaultImportGray)
 					-- [기존 채색 보존] 이미 컬러가 들어간 메시를 황토색으로 몰아넣지 않는다.
 					-- 원본 색상 누락만 복구한다. 무텍스처라도 이미 유색인 주민 머리는 다시 어둡게 하지 않는다.
-					if hair and explicitHairFiber and hairDye then
-						part.Color = hairDye
+					if npcOutfit and explicitHairFiber and hair then
+						local hairTint = model:GetAttribute("NpcHairTint")
+						if typeof(hairTint) == "Color3" then part.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12) end
 					elseif faded or (npcOutfit and not hair and (ribbon or headwear)) then
 						part.Color = part.Color:Lerp(tint,
 							if hair and faded then 0.90
