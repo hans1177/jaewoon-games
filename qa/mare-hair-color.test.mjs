@@ -27,3 +27,17 @@ test('장식과 미분리 문화권 모델은 자동 색상 및 무텍스처 보
   assert.match(spec, /hair_trim_<역할>/);
   assert.match(spec, /색상별 중복 모델은 만들지 않는다/);
 });
+
+test('수염 6종은 등록 및 실제 로드 확인 후 별도 얼굴 슬롯으로 선택한다', () => {
+  const fit = pose.slice(pose.indexOf('local NPC_BEARD_FIT = {'), pose.indexOf('local NPC_CULTURE_BEARD = {'));
+  for (const name of ['hair_mustache','hair_goatee','hair_beard_long','hair_beard_curly','hair_beard_split','hair_beard_coiled']) assert.ok(fit.includes(name+' = {'));
+  const selection = pose.slice(pose.indexOf('local beardPersona ='), pose.indexOf('-- [주민 기본복 유지]'));
+  assert.match(selection, /model:GetAttribute\("Age"\) ~= "child"/);
+  assert.match(selection, /AssetIds\["People\/" \.\. choice\] and loaded and loaded:IsA\("Model"\)/);
+  assert.match(selection, /if not selected and detailAllowed and AssetIds\["People\/hair_beard"\]/);
+  assert.match(pose, /local beardFit = NPC_BEARD_FIT\[assetName\]/);
+  assert.match(pose, /not beardFit and assetName ~= cultureHair/);
+  assert.match(pose, /elseif npcOutfit and beardFit then/);
+  assert.match(pose, /NpcVisibleBeardMesh/);
+  assert.match(pose, /not NPC_BEARD_FIT\[string.match\(worn.Name/);
+});
