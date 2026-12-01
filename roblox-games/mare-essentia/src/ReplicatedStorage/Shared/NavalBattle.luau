@@ -2304,7 +2304,7 @@ function NavalBattle.play(opts)
 	local knob = Instance.new("Frame")
 	knob.AnchorPoint = Vector2.new(0.5, 0.5)
 	knob.Position = UDim2.fromScale(0.5, 0.5)
-	knob.Size = UDim2.fromOffset(72, 72)
+	knob.Size = UDim2.fromScale(0.42, 0.42)
 	knob.BackgroundColor3 = Color3.fromRGB(240, 205, 120)
 	knob.BorderSizePixel = 0
 	knob.Parent = stickBase
@@ -2322,7 +2322,7 @@ function NavalBattle.play(opts)
 		if d.Magnitude > r then
 			d = d.Unit * r
 		end
-		knob.Position = UDim2.new(0.5, d.X, 0.5, d.Y)
+		knob.Position = UDim2.new(0.5, d.X * 0.58, 0.5, d.Y * 0.58)
 		local nx, ny = d.X / r, -d.Y / r
 		steerDir = if math.abs(nx) < 0.12 then 0 else nx -- [조타 입력] 화면 오른쪽을 +로 고정하고 실제 화면 방향은 선회 루프에서 보정
 		stickThrottle = math.clamp(0.6 + ny * 0.5, 0.1, 1)
