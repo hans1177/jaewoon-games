@@ -1371,11 +1371,15 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local distance = if model.Parent:IsA("WorldModel") then 0
 			elseif camera and torso then (camera.CFrame.Position - torso.Position).Magnitude else 0
 		local previous = model:GetAttribute("NpcOutfitDetailLimit") or 4
-		if distance > (if previous > 2 then 85 else 70)
-			or (mobileDetailFps < 38 and distance > (if previous > 2 then 48 else 38)) then
+		-- 실제 단계(3/4/99)로 진입·복귀 경계를 분리해 복장 갱신 떨림을 줄인다.
+		if model.Parent:IsA("WorldModel") then
+			detailLimit = 99 -- 초상화/상세보기는 월드 주민 밀집도와 별개로 전체 복식 유지.
+		elseif distance > (if previous == 3 then 70 else 85)
+			or (mobileDetailFps < 38 and distance > (if previous == 3 then 38 else 48)) then
 			-- [원거리·저사양] 주요 직업 실루엣을 구별하는 복식 3종까지 유지하되 관절·머리·저장은 보존한다.
 			detailLimit = 3
-		elseif mobileDetailFps >= 52 and distance <= (if previous == 2 then 26 else 36) then
+		elseif mobileDetailFps >= (if previous == 99 then 48 else 52)
+			and distance <= (if previous == 99 then 36 else 26) then
 			-- [실측 고성능 근거리] 재단복 전체 표시(장식·소매·허리띠·장화).
 			detailLimit = 99
 		else
@@ -1535,7 +1539,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
 		local jobProp = propGroup ~= nil
 		local slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
-		-- [기존 고밀도 모자] 원본 증빙 7696 삼각형: 6000 주민 제작 예산을 단독 초과한다.
+		-- [기존 고밀도 모자] 원본 증빙 7696 삼각형: 원거리 표시 부담이 큰 개별 장신구다.
 		-- 기존 모자가 있는 모바일 원거리 주민만 실물 깃털모자를 숨긴다. 근거리에서 같은 슬롯을 복원한다.
 		if npcOutfit and assetName == "acc_feather_hat" and UserInputService.TouchEnabled
 			and detailLimit == 3 and model:FindFirstChild("Hat") then
