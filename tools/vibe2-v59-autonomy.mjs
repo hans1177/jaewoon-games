@@ -112,7 +112,7 @@ export function composeVibe59Systems({systems:chosen=[],bindings=[]}={}){
 
 // [메인] 동일 Vibe5.9 수치 합성기의 AST 진화 탐색. 소스 실행 없이 제한된 AST만 평가한다.
 // 기존 열거 탐색과 반례 루프를 공유한다. 외부 코드/논문 원문은 실행하거나 복제하지 않는다.
-function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec}){
+function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec,operationBound}){
   const valid=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e9;
   const close=(a,b)=>valid(a)&&(b===0?Object.is(a,b):Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(b)));
   const operators=['+','-','*','/','%','min','max','gt','lt'];
@@ -241,11 +241,19 @@ function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec}){
       depth:depth(ast),error,risk,novelty,generation:gen};
     all.push(row);
     if(row.variables&&activeRows.every(i=>close(values[i],rows[i].output))){
-      if(!found||row.cost<found.cost||(row.cost===found.cost&&row.risk<found.risk))
+      row.operationUpperBound=operationBound(ast);
+      if(!found||row.operationUpperBound<found.operationUpperBound||
+        (row.operationUpperBound===found.operationUpperBound&&
+          (row.cost<found.cost||(row.cost===found.cost&&row.risk<found.risk))))
         found=row;
     }
   }
   for(const term of [...terms,...verifiedSeeds])add(term,0);
+  // [탐색 비용] 변수 반환은 허용된 수치식의 최소 연산 비용이다.
+  // 숨은 입력 검증은 외부 반례 루프에서 그대로 실행한다.
+  if(found?.operationUpperBound===0)return {...found,candidatesConsidered,generations:0,
+    novelty:found.novelty,regressionRisk:found.risk,verifiedCombinationsConsidered:0,
+    selectedVerifiedCombination:null,ast:Object.freeze(found.ast)};
   // [기술 조합] 검증된 서로 다른 수치식을 먼저 직접 합성한다.
   // 최대 8개 씨앗·504개 조합. 기존 안전 AST, 학습 입력 및 반례 검증을 그대로 사용한다.
   const concepts=[...seedRecords.values()].filter(row=>row.evidenceId&&size(row.ast)>1).slice(0,8);
@@ -348,6 +356,23 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
   const active=new Set(examples.map((_,i)=>i));
   const seenCounterexamples=[],maxDepth=Math.max(1,Math.min(4,Number.isInteger(spec.maxDepth)?spec.maxDepth:3));
   let searched=0,passes=0,selected=null;
+  // [정적 계산 비용] 생성된 두 AST 표현에 동일한 연산 상한을 적용한다.
+  // 잎은 0, 일반 연산은 1, clamp는 최대 2, 조건식은 조건과 긴 분기만 계산한다.
+  // 실제 프레임 시간/CPU 측정이나 전체 입력의 동치 증명이 아니다.
+  function operationBound(node){
+    if(Array.isArray(node)){
+      const [op,a,b,c]=node;
+      if(op==='param'||op==='const')return 0;
+      if(op==='select')return 1+operationBound(a)+Math.max(operationBound(b),operationBound(c));
+      if(op==='clamp')return 2+operationBound(a)+operationBound(b)+operationBound(c);
+      return 1+node.slice(1).reduce((sum,child)=>sum+operationBound(child),0);
+    }
+    if(node.kind==='reference'||node.kind==='constant')return 0;
+    if(node.kind==='mutation')return 1+operationBound(node.operand);
+    if(node.kind==='crossover')return 1+operationBound(node.left)+operationBound(node.right);
+    if(node.kind==='clamp')return 2+operationBound(node.value)+operationBound(node.minimum)+operationBound(node.maximum);
+    throw Error('VIBE59_ALGORITHM_COST_AST_REQUIRED');
+  }
   function attempt(){
     const candidates=[],semantic=new Map();
     const normalized=value=>valid(value)?(Object.is(value,-0)?'-0':Number(value.toPrecision(10)).toString()):'invalid';
@@ -382,7 +407,7 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
     ];
     function best(){
       const eligible=[...semantic.values()].filter(x=>x.variables&&[...active].every(i=>close(x.values[i],rows[i].output)))
-        .sort((a,b)=>a.cost-b.cost||a.expr.localeCompare(b.expr));
+        .sort((a,b)=>operationBound(a.ast)-operationBound(b.ast)||a.cost-b.cost||a.expr.localeCompare(b.expr));
       return eligible[0]||null;
     }
     let winner=best();
@@ -422,8 +447,8 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
   // 반례를 찾을 때마다 탐색 제약에 넣는다. 검증 예시는 탐색 초기 학습에 사용하지 않는다.
   for(let round=0;round<=holdouts.length;round++){
     const evolved=spec.strategy==='evolution'||spec.astEvolution===true
-      ?evolveVibe59NumericAST({params,constants:fixed,rows,active,maxDepth,spec}):null;
-    const candidate=evolved||attempt()||evolveVibe59NumericAST({params,constants:fixed,rows,active,maxDepth,spec});
+      ?evolveVibe59NumericAST({params,constants:fixed,rows,active,maxDepth,spec,operationBound}):null;
+    const candidate=evolved||attempt()||evolveVibe59NumericAST({params,constants:fixed,rows,active,maxDepth,spec,operationBound});
     if(evolved)searched+=evolved.candidatesConsidered;
     else if(Array.isArray(candidate?.ast)&&Number.isSafeInteger(candidate.candidatesConsidered))
       searched+=candidate.candidatesConsidered;
@@ -448,7 +473,8 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
     search:Array.isArray(selected.ast)?'BOUNDED_AST_EVOLUTION_CEGIS':'BOUNDED_ENUMERATIVE_CEGIS',
     ast:selected.ast||null,
     fitness:Object.freeze({accuracy:passes/rows.length,
-      complexity:selected.cost,novelty:selected.novelty??0,
+      complexity:selected.cost,operationUpperBound:operationBound(selected.ast),
+      performanceEvidence:'STATIC_OPERATOR_COUNT_ONLY',novelty:selected.novelty??0,
       regressionRisk:selected.regressionRisk??0,generations:selected.generations??0}),
     modelUsed:false,sourceWrite:false,runtimeVerified:false,
     exactGameQaRequired:true,authority:'owner-example-constrained-candidate-only'});
@@ -707,7 +733,8 @@ export function runVibe59CodeLaboratory({spec={},verifiedHistory=[]}={}){
         status:'EXAMPLES_AND_HOLDOUTS_PASS',sourceChanged:false,
         candidatesConsidered:result.candidatesConsidered,
         counterexampleCount:result.counterexamples.length,
-        complexity:result.complexity,verifiedHistoryWins:successes,
+        complexity:result.complexity,operationUpperBound:result.fitness.operationUpperBound,
+        performanceEvidence:result.fitness.performanceEvidence,verifiedHistoryWins:successes,
         verifiedHistoryFailures:failures,result});
     }catch(error){
       if(!/^VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE$/.test(clean(error.message)))throw error;
@@ -718,6 +745,7 @@ export function runVibe59CodeLaboratory({spec={},verifiedHistory=[]}={}){
     }
   }
   const successful=experiments.filter(x=>x.result).sort((a,b)=>
+    (a.operationUpperBound-b.operationUpperBound)||
     (a.complexity-b.complexity)||
     ((b.verifiedHistoryWins-b.verifiedHistoryFailures)-
       (a.verifiedHistoryWins-a.verifiedHistoryFailures))||
