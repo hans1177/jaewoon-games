@@ -801,3 +801,17 @@ test('발전도별 골목 중심은 기존 도로·주택·주민·외곽·포�
   function checkLaneRanges(){let count=0;for(const layout of ['grid','canal','terrace','organic'])for(let lvl=1;lvl<=5;lvl++)for(const S of [13,19,30,50])for(const offset of [-44,0,44])for(const baseWidth of [9,13,24])for(const roll of [0,.5,1]){const width=baseWidth+(layout==='canal'?1.5:layout==='grid'?1:0)*(lvl-1)/4,step=2*S+width+12,pairs=Math.min(2,Math.max(1,Math.floor(244/step)),1+Math.floor(lvl*.6)),slack=Math.max(0,395-(96+offset+pairs*step+6)),spread=layout==='organic'?10:layout==='terrace'?8:layout==='canal'?5:2;let extra=0;const centers=[];for(let p=0;p<=pairs;p++){const bend=layout==='organic'?(p%2===0?-3:3):layout==='terrace'?p*2:0;if(p>0)extra+=Math.min(slack/pairs,roll*spread*(.5+lvl*.1));centers.push(96+offset+p*step+bend+extra)}for(let p=1;p<centers.length;p++)if(centers[p]-centers[p-1]<step-6-1e-6)throw Error("lane clearance");if(!(centers[0]>width/2&&centers[pairs]<=Math.max(395,96+offset+pairs*step+6)+1e-6))throw Error("bounds");count++}return count}
   assert.equal(checkLaneRanges(),2160);
 });
+
+
+test('빈 주거 필지는 발전도별 예산과 낮은 녹지를 사용하고 기존 건축시 제거한다',()=>{
+  assert.ok(scene.includes('({ 8, 7, 6, 4, 3 })[lvl]'));
+  assert.ok(scene.includes('({ 12, 10, 8, 6, 5 })[lvl]'));
+  const fallow=scene.slice(scene.indexOf('fallow = {'),scene.indexOf('woodland = {'));
+  assert.ok(!fallow.includes('crops-wheatstage'));
+  assert.ok(scene.includes('else spec = { "Terrain", "Grass_Small", 2.5 } end'));
+  assert.ok(scene.includes('for _, object in entry.vacantNodes do object:Destroy() end'));
+  assert.ok(scene.includes('folder:SetAttribute("CityOpenLandPlots", wildernessPlaced)'));
+});
+test('시민 시설은 실제 등록된 용도별 건축과 실측 외곽을 사용한다',()=>{
+  for(const pin of ['local portBuilding = if buildingRole then PortScene.cultureSlot','if portBuilding and not AssetIds["Town/" .. portBuilding] then portBuilding = nil end','c[1] == "school" and visualLevel >= 3','c[1] == "hall" and visualLevel >= 4','if not ground and not (old and (requestedWorkshop or requestedBuilding)) then','if not portWorkshop and not portBuilding then','if not portBuilding and (c[1] == "warehouse" or c[1] == "market") then','HX = hx, HZ = hz, kind = "econ"','and not onStreet(x, hx) and (not live or']) assert.ok(scene.includes(pin),pin);
+});

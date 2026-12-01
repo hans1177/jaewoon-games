@@ -4686,7 +4686,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	-- [6단계 외곽 확장] 최고 발전 도시는 미개발 표본을 절반으로 줄여 외곽이 시가지로 이어지게 한다.
 	if cityTier >= 6 then wildernessQuota = math.min(wildernessQuota, if wildernessTouch then 5 else 6) end
 	local wildernessPlaced, wildernessDetails, wildernessFringe, wildernessRejected = 0, 0, 0, 0
-	if identity then wildernessQuota = math.min(wildernessQuota, if wildernessTouch then 8 else 12) end
+	-- 발전이 진행된 도시에는 장식 대신 건축 가능한 빈 필지를 더 많이 남긴다.
+	if identity then wildernessQuota = math.min(wildernessQuota,
+		if wildernessTouch then ({ 8, 7, 6, 4, 3 })[lvl] else ({ 12, 10, 8, 6, 5 })[lvl]) end
 	local wildernessRng = seeded(info.portId .. ":open-land")
 	-- [입체 지형 팔레트] 자산 번호가 존재하는 무료 기존 모델만 사용한다. 허허벌판을 건물로 위장하지 않는다.
 	local openLandAssets = {
@@ -4707,8 +4709,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			{ "Terrain", "forest-flower-yellow", 4 }, { "Terrain", "forest-bush-detailed", 5 } },
 		orchard = { { "Terrain", "tree-oak", 9 }, { "Terrain", "forest-flower-yellow", 4 },
 			{ "Terrain", "forest-flower-purple", 4 }, { "Terrain", "forest-bush-detailed", 5 } },
-		fallow = { { "Terrain", "crops-wheatstagea", 5 }, { "Terrain", "Grass_Small", 4 },
-			{ "Terrain", "coast-grass-patch", 5 }, { "Terrain", "crops-wheatstageb", 5 },
+		-- 휴경지는 실제 경작 중인 밀밭으로 위장하지 않고 낮은 풀과 흙길만 사용한다.
+		fallow = { { "Terrain", "Grass_Small", 4 },
+			{ "Terrain", "coast-grass-patch", 5 },
 			{ "Terrain", AssetIds["Terrain/ground-pathcross"] and "ground-pathcross" or "ground-pathstraight", 7 } },
 		-- [미개발 주거 녹지] 원래의 4개 생태 표본을 나무·관목·풀로 다양화한다. 건축 필지는 그대로.
 		woodland = { { "Terrain", "tree-oak", 10 }, { "Terrain", "forest-bush-detailed", 5 },
@@ -4956,7 +4959,13 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					local portWorkshop = if c[1] == "workshop" and (visualLevel >= 2 or info.portId == "london")
 						then info.portId .. (if n % 2 == 0 then "_bld_carpenter" else "_bld_smithy") else nil
 					if portWorkshop and not AssetIds["Town/" .. portWorkshop] then portWorkshop = nil end
-					local appearanceStamp = table.concat({ tostring(portWorkshop), tostring(visualLevel >= 3), tostring(grade >= 2), tostring(settled) }, ":")
+					-- 정확한 용도의 기존 승인 건축 원본만 선택한다. 미등록 지역은 기존 시설을 보존한다.
+					local buildingRole = if c[7] then nil elseif c[1] == "warehouse" then (if visualLevel >= 3 then "warehouse" elseif table.find(made, "grain") or table.find(made, "wheat") then "granary" else nil)
+						elseif c[1] == "school" and visualLevel >= 3 then "school"
+						elseif c[1] == "hall" and visualLevel >= 4 then "town_hall" else nil
+					local portBuilding = if buildingRole then PortScene.cultureSlot(info.portId .. "_bld_" .. buildingRole) else nil
+					if portBuilding and not AssetIds["Town/" .. portBuilding] then portBuilding = nil end
+					local appearanceStamp = table.concat({ tostring(portWorkshop), tostring(portBuilding), tostring(visualLevel >= 3), tostring(grade >= 2), tostring(settled) }, ":")
 					if old and (not live or old.appearanceStamp == appearanceStamp or old.attemptedStamp == appearanceStamp) then
 						if old.decoration and old.decoration.Parent then old.decoration:SetAttribute("BuildTier", grade) end
 						continue
@@ -4991,15 +5000,18 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						-- [항구 지시서 공방] 해당 항구의 정확한 2단계 대장간·목공소만 기존 필지에서 선택한다.
 						-- 런던 기존 연출 유지. 등록 또는 실제 복제 실패 시 기존 개방형 공방을 유지한다.
 						local requestedWorkshop = portWorkshop
-						local ground = if portWorkshop then importedModel(siteParent, "Town", portWorkshop, at, 21, true, c[6]) else nil
-						if not ground and not (old and requestedWorkshop) then
-							portWorkshop = nil
+						local requestedBuilding = portBuilding
+						local ground = if portWorkshop then importedModel(siteParent, "Town", portWorkshop, at, 21, true, c[6])
+							elseif portBuilding then importedModel(siteParent, "Town", portBuilding, at, 21, true) else nil
+						if not ground and not (old and (requestedWorkshop or requestedBuilding)) then
+							portWorkshop, portBuilding = nil, nil
 							ground = importedModel(siteParent, "Town", "floor_base", at, 21, false, c[6])
 						end
 						if ground then
 							ground.Name = "EconomySite_" .. c[1]
 							ground:SetAttribute("IndustryGood", c[7] or "")
 							if portWorkshop then ground:SetAttribute("PortOriginalIndustry", portWorkshop) end
+							if portBuilding then ground:SetAttribute("PortOriginalCivic", portBuilding) end
 							ground:SetAttribute("PortId", info.portId)
 							ground:SetAttribute("DevelopmentTier", visualLevel)
 							-- [경제↔건축] 현재 시설 숫자만 읽어 준공 및 증축 가능 등급을 표시한다. 건설비·저장값 변경 없음.
@@ -5014,7 +5026,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local decoration, decorationDelay
 							-- 한쪽이 실제로 열린 3면 작업장: 승인된 벽·지붕을 사용해 안에 들어갈 수 있다.
 							local back, roof = nil, nil
-							if not portWorkshop then
+							if not portWorkshop and not portBuilding then
 								back = importedModel(siteParent, "Town", wallName, at + Vector3.new(0, 0, -face * 8), 19, true, c[6])
 								for _, dx in { -9, 9 } do
 									local sideAt = at + Vector3.new(dx, 0, 0)
@@ -5030,7 +5042,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								or ground:FindFirstChildWhichIsA("BasePart", true)
 							if anchor then sign(siteParent, anchor, c[2], C(151, 110, 51), 10) end
 							-- [내부 설비] 업종에 맞는 실제 실내가구·장비·원료를 기존 개방형 실내에 놓는다.
-							if not portWorkshop then
+							if not portWorkshop and not portBuilding then
 								local fixture = importedModel(siteParent, c[4], c[5], at + Vector3.new(-4, 0, -face * 2), 4.5, false)
 								if fixture then fixture.Name = "FacilityEquipment_" .. c[1] end
 								importedModel(siteParent, "Interior", if c[1] == "warehouse" or c[1] == "hall" or c[1] == "school"
@@ -5044,7 +5056,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							-- [실물 창고·식료품점] 이미 건설된 시장/창고의 개방형 공간에 지역 생산품만 진열한다.
 							-- 판매 가격·교역재고·건물 수는 변경하지 않는 시각 전시다. 주류·담배·약물 제외.
-							if c[1] == "warehouse" or c[1] == "market" then
+							if not portBuilding and (c[1] == "warehouse" or c[1] == "market") then
 								local displayed = 0
 								local maxProducts = if game:GetService("UserInputService").TouchEnabled then 1 else 2
 								for _, good in made do
@@ -5103,9 +5115,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local bounds, ext = siteParent:GetBoundingBox()
 							local hx = math.max(18, math.abs(bounds.Position.X - x) + ext.X * 0.5 + 2)
 							local hz = math.max(18, math.abs(bounds.Position.Z - z) + ext.Z * 0.5 + 2)
-							local safe = not live or ((if old then not reserved(x, z, hx, hz, old.lot) else not reserved(x, z, hx, hz))
-								and not onStreet(x, hx) and (math.abs(root.Position.X - x) >= hx + 8 or math.abs(root.Position.Z - z) >= hz + 8))
-							if old and ((not portWorkshop and visualLevel >= 3 and not roof)
+							local safe = (if old then not reserved(x, z, hx, hz, old.lot) else not reserved(x, z, hx, hz))
+								and not onStreet(x, hx) and (not live or (math.abs(root.Position.X - x) >= hx + 8 or math.abs(root.Position.Z - z) >= hz + 8))
+							if old and ((not portWorkshop and not portBuilding and visualLevel >= 3 and not roof)
 								or (old.decoration and grade >= 2 and not decoration)) then safe = false end
 							if safe and live then
 								local params = OverlapParams.new()
@@ -5131,8 +5143,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							if safe then
 								local nodes = siteParent:GetChildren()
 								for _, node in nodes do node.Parent = folder end
-								local lot = { X = x, Z = z, H = 18, kind = "econ" }
-								if live then lot.HX, lot.HZ = hx, hz end
+								local lot = { X = x, Z = z, H = 18, HX = hx, HZ = hz, kind = "econ" }
 								if old then
 									for _, node in old.nodes do node:Destroy() end
 									local lotIndex = table.find(placedLots, old.lot)
@@ -5631,6 +5642,11 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local palette = openLandAssets[biome]
 						local selectIndex = plotRng:NextInteger(1, #palette)
 						local spec = palette[selectIndex]
+						-- 주거 가까운 공터에는 큰 나무·바위·지형 모형 대신 낮은 기존 녹지만 남긴다.
+						if quarter == "old" then
+							if biome == "arid" then spec = palette[1]
+							else spec = { "Terrain", "Grass_Small", 2.5 } end
+						end
 						if AssetIds[spec[1] .. "/" .. spec[2]] then
 							local at = Vector3.new(x, 0, z0)
 							local model = importedModel(folder, spec[1], spec[2], at,
@@ -5854,6 +5870,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			folder:SetAttribute("CityNightWindowCount", nightWindows)
 			folder:SetAttribute("CityCulturalHousingAccents", villageAccents)
 			folder:SetAttribute("CityCulturalHousingRoofs", villageCrowns)
+			folder:SetAttribute("CityOpenLandPlots", wildernessPlaced)
+			folder:SetAttribute("CityOpenLandDetails", wildernessDetails)
 			folder:SetAttribute("CityHousingIncrementalAdded", (folder:GetAttribute("CityHousingIncrementalAdded") or 0) + homePlaced - before)
 			folder:SetAttribute("PortWeatherInput", nil)
 		end
