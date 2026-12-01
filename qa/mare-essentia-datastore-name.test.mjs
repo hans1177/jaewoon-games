@@ -2469,7 +2469,8 @@ test('시장·농경·종교 구획은 시설과 인력에 따라 달라지고 �
   'local stalls = math.min(if districtTouch then 4 else 6',
   'if stalls >= 2 and warehouseBuilt > 0 then',
   'folder:SetAttribute("CityMarketStalls", stalls)',
-  'local stallRowZ = 11',
+  'local stallRowZ = if info.portId == "london" then 11 elseif villageLayout == "canal" then 14',
+  'local stallPitch = if info.portId == "london" then 10',
   'local festivalRowZ = 22',
   'local cargoEdgeZ = cz - 33',
   'local displayEdgeZ = cz + 33',
@@ -2711,7 +2712,9 @@ test('항구별 구시가지와 신시가지는 문화권 지붕·외벽·시장
  assert.match(row,/local merchantGrowth = built and/);
  assert.match(row,/\(built\.market or 0\) >= 3/);
  assert.match(row,/\(built\.warehouse or 0\) >= 4/);
- assert.match(row,/sizeClass == 3 and roll % 3 == 0 then sizeClass = 4/);
+ assert.match(row,/sizeClass >= 3 and roll % 3 == 0 then/);
+ assert.match(row,/sizeClass = math\.min\(if visualLevel >= 4 then 5 else 4, sizeClass \+ 1\)/);
+ assert.match(row,/sizeClass = math\.min\(sizeClass, if visualLevel == 1 then 2 else 3\)/);
  assert.match(row,/CityQuarter", quarter/);
  assert.match(row,/CityResidenceType"/);
  assert.match(row,/CityMerchantGrowth", merchantGrowth == true/);
@@ -2817,7 +2820,7 @@ test('도시 골목·눈 지붕·밤 창문은 기존 기후·해안 분류와 �
  assert.match(s,/window\.CanCollide, window\.CanTouch, window\.CanQuery, window\.CastShadow = false, false, false, false/);
  assert.match(s,/glow\.Parent = window/);
  assert.match(s,/CityNightWindowCount", nightWindows/);
- assert.match(s,/bounds\.Position\.Z \+ streetFront \* \(dimensions\.Z \* 0\.5 \+ 0\.15\)/,'빛나는 창은 외벽 바깥');
+ assert.match(s,/facadeBounds\.Position\.Z \+ streetFront \* \(facadeDimensions\.Z \* 0\.5 \+ 0\.15\)/,'빛나는 창은 외벽 바깥');
  assert.match(s,/window\.Transparency = 0\.92/,'낮에는 창문 빛 약화');
  assert.match(s,/entry\.light\.Enabled = night > 0\.15/,'밤에만 창문 조명 켬');
  assert.match(s,/window\.Transparency = math\.clamp\(0\.92 - night \* 0\.78, 0\.14, 0\.92\)/);
@@ -2865,7 +2868,7 @@ test('항구별 주택은 지역 비율과 실제 외곽 측정 후 겹침 없�
  assert.match(home,/local signedZ = at\.Z \* side/);
  assert.match(home,/local nearLimit = laneNear \+ laneWidth \* 0\.5 \+ 1\.5[\s\S]*clearRoad = signedZ - measuredHalfZ > nearLimit and signedZ \+ measuredHalfZ < farLimit/);
  assert.match(home,/local farLimit = laneFar - laneWidth \* 0\.5 - 1\.5/);
- assert.match(port,/local nextLaneZ = LANE_BASE \+ laneOffset \+ \(p \+ 1\) \* laneL \+ nextBend/);
+ assert.match(port,/local nextLaneZ = laneCenters\[p \+ 1\]/);
  assert.match(port,/fillRow\(side \* \(nextLaneZ - laneWidth \/ 2 - 6 - S \/ 2\)/);
  const project=(axis,dims)=>axis.reduce((sum,v,i)=>sum+Math.abs(v)*dims[i],0)/2;
  assert.equal(project([1,0,0],[8,6,20]),4);
@@ -2875,7 +2878,7 @@ test('항구별 주택은 지역 비율과 실제 외곽 측정 후 겹침 없�
  assert.equal(fits(-125,-1,10),true);
  assert.equal(fits(160,1,10),false);
  assert.equal(fits(109,1,10),false);
- assert.match(home,/laneNear = LANE_BASE \+ laneOffset \+ laneIndex \* laneL/);
+ assert.match(home,/laneNear = laneCenters\[laneIndex\]/);
  assert.match(home,/elseif onStreet\(at\.X, measuredHalfX\) then/);
  assert.match(home,/elseif reserved\(at\.X, at\.Z, actualHalfX, actualHalfZ, if live then entry\.vacantLot else nil\) then/);
  assert.match(home,/if chosenShift then[\s\S]*?for _, object in entry\.nodes do object\.Parent = folder end/);
@@ -4633,7 +4636,7 @@ test('지역별 공방·우물·종교·시장·제분 시설은 해당 항구 �
   'ground = importedModel(siteParent, "Town", "floor_base", at, 21, false, c[6])',
   'local originalWell = PortScene.cultureSlot(info.portId .. "_bld_well")',
   'if not detail and itemName == originalWell then',
-  'local originalReligious = info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple")',
+  'local originalReligious = PortScene.cultureSlot(info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple"))',
   'local placedOriginal = AssetIds["Town/" .. originalReligious]',
   'if not placedOriginal then put("Town", "church"',
   'local localMarket = PortScene.cultureSlot(info.portId .. "_bld_market_stalls")',

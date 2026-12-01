@@ -1252,7 +1252,7 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 	-- [항구 전용 주택] 해당 항구의 승인된 실물 원본이 등록된 경우에만 사용.
 	-- 등록 전에는 기존 문화권 주택 제작을 그대로 보존하며 저장·경제 값은 변경하지 않는다.
 	local residenceLevel = visualLevel or houseTier
-	local originalHouseTier = if residenceLevel >= 5 and (floors or 1) >= 3 then 3
+	local originalHouseTier = if residenceLevel >= 4 and (floors or 1) >= 3 then 3
 		elseif residenceLevel >= 3 and (floors or 1) >= 2 then 2 else 1
 	local originalHouse = if scenePortId then PortScene.cultureSlot(scenePortId .. "_house_" .. tostring(originalHouseTier)) else nil
 	-- [런던 주거 실물] 기존 1~3단계 정본을 우선하고, 아직 단계 전용본이 없을 때만
@@ -2586,7 +2586,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						if #spots > 0 then
 							local spot = spots[(i - 1) % #spots + 1]
 							-- 집 앞 골목(길 가장자리)에 선다. 집 몸체 안으로 들어가지 않는다.
-							local doorZ = spot.side * (spot.laneZ + spot.laneW * 0.5 + 1)
+							local doorZ = spot.side * (spot.laneZ + spot.approach * (spot.laneW * 0.5 + 1))
 							home = Vector3.new(spot.pos.X + rng:NextNumber(-3, 3), 0, doorZ)
 						end
 					end
@@ -4645,8 +4645,27 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	folder:SetAttribute("TownPlotSpacing", S)
 	local fw = P.S * (countryPlan and countryPlan.lot or 1) / (HOUSE_SCALE * 1.08)
 	local laneWidth = math.max(if isRoyalCity then 13 else 9, P.alley * (if isRoyalCity then 2.1 else 1.8))
+	-- 발전에 따른 수변·교역 골목 확장: 기존 최소 보행 폭을 줄이지 않는다.
+	laneWidth += (if villageLayout == "canal" then 1.5 elseif villageLayout == "grid" then 1 else 0) * (lvl - 1) / 4
 	local laneL = 2 * S + laneWidth + 12
 	local pairsN = math.min(2, math.max(1, math.floor((395 - 151) / laneL)), 1 + math.floor(lvl * 0.6))
+	-- 기존 골목 중심을 한 번만 계산해 도로·주택·주민·포장·외곽에서 공유한다.
+	local laneCenters = {}
+	do
+		local spacingRng = seeded(info.portId .. ":district-lane-spacing")
+		local slack = math.max(0, 395 - (LANE_BASE + laneOffset + pairsN * laneL + 6))
+		local spread = if villageLayout == "organic" then 10 elseif villageLayout == "terrace" then 8
+			elseif villageLayout == "canal" then 5 else 2
+		local accumulated = 0
+		for p = 0, pairsN do
+			local bend = if villageLayout == "organic" then (if p % 2 == 0 then -3 else 3)
+				elseif villageLayout == "terrace" then p * 2 else 0
+			if p > 0 then accumulated += math.min(slack / pairsN, spacingRng:NextNumber(0, spread) * (0.5 + lvl * 0.1)) end
+			laneCenters[p] = LANE_BASE + laneOffset + p * laneL + bend + accumulated
+		end
+		folder:SetAttribute("CityResidentialLaneWidth", laneWidth)
+		folder:SetAttribute("CityResidentialLaneSpan", laneCenters[pairsN] - laneCenters[0])
+	end
 	local localBlocks = info.development and info.development.blocks
 	local economicDensity = if localBlocks then math.clamp(0.8 + math.sqrt(math.max(0, localBlocks)) / 60, 0.76, 1.18) else 1
 	local moodDensity = if info.sim and info.sim.mood == "slump" then 0.88 else 1
@@ -4667,7 +4686,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	-- [6단계 외곽 확장] 최고 발전 도시는 미개발 표본을 절반으로 줄여 외곽이 시가지로 이어지게 한다.
 	if cityTier >= 6 then wildernessQuota = math.min(wildernessQuota, if wildernessTouch then 5 else 6) end
 	local wildernessPlaced, wildernessDetails, wildernessFringe, wildernessRejected = 0, 0, 0, 0
-	if identity then wildernessQuota = math.min(wildernessQuota, if wildernessTouch then 8 else 12) end
+	-- 발전이 진행된 도시에는 장식 대신 건축 가능한 빈 필지를 더 많이 남긴다.
+	if identity then wildernessQuota = math.min(wildernessQuota,
+		if wildernessTouch then ({ 8, 7, 6, 4, 3 })[lvl] else ({ 12, 10, 8, 6, 5 })[lvl]) end
 	local wildernessRng = seeded(info.portId .. ":open-land")
 	-- [입체 지형 팔레트] 자산 번호가 존재하는 무료 기존 모델만 사용한다. 허허벌판을 건물로 위장하지 않는다.
 	local openLandAssets = {
@@ -4688,12 +4709,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			{ "Terrain", "forest-flower-yellow", 4 }, { "Terrain", "forest-bush-detailed", 5 } },
 		orchard = { { "Terrain", "tree-oak", 9 }, { "Terrain", "forest-flower-yellow", 4 },
 			{ "Terrain", "forest-flower-purple", 4 }, { "Terrain", "forest-bush-detailed", 5 } },
-		fallow = { { "Terrain", "crops-wheatstagea", 5 }, { "Terrain", "Grass_Small", 4 },
-			{ "Terrain", "coast-grass-patch", 5 }, { "Terrain", "crops-wheatstageb", 5 },
+		-- 휴경지는 실제 경작 중인 밀밭으로 위장하지 않고 낮은 풀과 흙길만 사용한다.
+		fallow = { { "Terrain", "Grass_Small", 4 },
+			{ "Terrain", "coast-grass-patch", 5 }, { "Terrain", "veg_meadow_tufts", 4 }, { "Terrain", "veg_short_grass", 3 },
 			{ "Terrain", AssetIds["Terrain/ground-pathcross"] and "ground-pathcross" or "ground-pathstraight", 7 } },
 		-- [미개발 주거 녹지] 원래의 4개 생태 표본을 나무·관목·풀로 다양화한다. 건축 필지는 그대로.
-		woodland = { { "Terrain", "tree-oak", 10 }, { "Terrain", "forest-bush-detailed", 5 },
+		woodland = { { "Terrain", "tree-oak", 10 }, { "Terrain", "veg_woodland_understory", 4 },
 			{ "Terrain", "Bush_Small", 3.6 }, { "Terrain", "Grass_Small", 2.5 } },
+		-- 주거와 공공 공간에서 낮은 초목만 선택한다. 미개발 필지의 건축 권한은 그대로다.
+		garden = { { "Terrain", "veg_garden_hedge", 3 }, { "Terrain", "veg_meadow_flowers", 2.5 }, { "Terrain", "veg_short_grass", 2.5 } },
 	}
 	local agricultural = table.find(made or {}, "grain") ~= nil or table.find(made or {}, "wheat") ~= nil
 		or table.find(made or {}, "rice") ~= nil or table.find(made or {}, "maize") ~= nil
@@ -4709,8 +4733,18 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local X_END = -math.min(490, 190 + math.floor(110 * math.sqrt(areaGrowth)) + math.floor(districtOffset * 3))
 	local placedLots = {}
 	local streetsOuter = {}
-	for x = -235, X_END, -(S * 2.7 + laneWidth + 12) do
-		table.insert(streetsOuter, x)
+	-- [구획별 교차축] 같은 문화권 안에서도 항구별 블록 길이를 다르게 한다.
+	-- 기존 streetsOuter를 도로·충돌·포장·가로등이 함께 사용하므로 별도 좌표계를 만들지 않는다.
+	do
+		local streetRng = seeded(info.portId .. ":district-street-blocks")
+		local x = -235
+		local baseStep = S * 2.7 + laneWidth + 12
+		while x >= X_END do
+			table.insert(streetsOuter, x)
+			local spread = if villageLayout == "grid" then 0.035 elseif villageLayout == "canal" then 0.07
+				elseif villageLayout == "terrace" then 0.13 else 0.18
+			x -= baseStep * (1 + streetRng:NextNumber(-spread, spread))
+		end
 	end
 	-- [181항구 구역 변경] 기존 ±86 고정 중심을 버리고 종교·시장·농장 구획을 분리한다.
 	-- 원본 건설 수치와 왕궁·길·랜드마크에 대한 충돌 검사는 유지한다.
@@ -4736,7 +4770,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local side = if index == 2 then -firstSide else firstSide
 		local proposedZ = if kind == "farm" then farmZ else districtZ
 		local proposedX = if kind == "farm" then farmX else districtX
+		-- [구획 고유 배치] 종교·시장·농촌은 각각 독립 시드를 사용한다. 기존 위치는 안전한 대안으로 유지.
+		local offsetX = districtSeed:NextInteger(-12, 12)
+		local offsetZ = districtSeed:NextInteger(-8, 8)
+		local layoutShift = if kind == "farm" then 0 elseif kind == "market" and villageLayout == "canal" then 14
+			elseif kind == "religious" and villageLayout == "terrace" then -14 else 0
+		local stageShift = if kind == "market" then 2 * (lvl - 1) elseif kind == "religious" then -2 * (lvl - 1) else 0
 		local candidates = {
+			Vector3.new(proposedX + offsetX + layoutShift + stageShift, 0,
+				side * math.clamp(proposedZ + offsetZ, 345, 440 - hz)),
 			slots[index],
 			Vector3.new(proposedX + (if kind == "farm" then -24 else 20), 0, side * proposedZ),
 			Vector3.new(proposedX + (if kind == "farm" then -35 else -20), 0, side * proposedZ),
@@ -4919,7 +4961,13 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					local portWorkshop = if c[1] == "workshop" and (visualLevel >= 2 or info.portId == "london")
 						then info.portId .. (if n % 2 == 0 then "_bld_carpenter" else "_bld_smithy") else nil
 					if portWorkshop and not AssetIds["Town/" .. portWorkshop] then portWorkshop = nil end
-					local appearanceStamp = table.concat({ tostring(portWorkshop), tostring(visualLevel >= 3), tostring(grade >= 2), tostring(settled) }, ":")
+					-- 정확한 용도의 기존 승인 건축 원본만 선택한다. 미등록 지역은 기존 시설을 보존한다.
+					local buildingRole = if c[7] then nil elseif c[1] == "warehouse" then (if visualLevel >= 3 then "warehouse" elseif table.find(made, "grain") or table.find(made, "wheat") then "granary" else nil)
+						elseif c[1] == "school" and visualLevel >= 3 then "school"
+						elseif c[1] == "hall" and visualLevel >= 4 then "town_hall" else nil
+					local portBuilding = if buildingRole then PortScene.cultureSlot(info.portId .. "_bld_" .. buildingRole) else nil
+					if portBuilding and not AssetIds["Town/" .. portBuilding] then portBuilding = nil end
+					local appearanceStamp = table.concat({ tostring(portWorkshop), tostring(portBuilding), tostring(visualLevel >= 3), tostring(grade >= 2), tostring(settled) }, ":")
 					if old and (not live or old.appearanceStamp == appearanceStamp or old.attemptedStamp == appearanceStamp) then
 						if old.decoration and old.decoration.Parent then old.decoration:SetAttribute("BuildTier", grade) end
 						continue
@@ -4954,15 +5002,18 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						-- [항구 지시서 공방] 해당 항구의 정확한 2단계 대장간·목공소만 기존 필지에서 선택한다.
 						-- 런던 기존 연출 유지. 등록 또는 실제 복제 실패 시 기존 개방형 공방을 유지한다.
 						local requestedWorkshop = portWorkshop
-						local ground = if portWorkshop then importedModel(siteParent, "Town", portWorkshop, at, 21, true, c[6]) else nil
-						if not ground and not (old and requestedWorkshop) then
-							portWorkshop = nil
+						local requestedBuilding = portBuilding
+						local ground = if portWorkshop then importedModel(siteParent, "Town", portWorkshop, at, 21, true, c[6])
+							elseif portBuilding then importedModel(siteParent, "Town", portBuilding, at, 21, true) else nil
+						if not ground and not (old and (requestedWorkshop or requestedBuilding)) then
+							portWorkshop, portBuilding = nil, nil
 							ground = importedModel(siteParent, "Town", "floor_base", at, 21, false, c[6])
 						end
 						if ground then
 							ground.Name = "EconomySite_" .. c[1]
 							ground:SetAttribute("IndustryGood", c[7] or "")
 							if portWorkshop then ground:SetAttribute("PortOriginalIndustry", portWorkshop) end
+							if portBuilding then ground:SetAttribute("PortOriginalCivic", portBuilding) end
 							ground:SetAttribute("PortId", info.portId)
 							ground:SetAttribute("DevelopmentTier", visualLevel)
 							-- [경제↔건축] 현재 시설 숫자만 읽어 준공 및 증축 가능 등급을 표시한다. 건설비·저장값 변경 없음.
@@ -4977,7 +5028,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local decoration, decorationDelay
 							-- 한쪽이 실제로 열린 3면 작업장: 승인된 벽·지붕을 사용해 안에 들어갈 수 있다.
 							local back, roof = nil, nil
-							if not portWorkshop then
+							if not portWorkshop and not portBuilding then
 								back = importedModel(siteParent, "Town", wallName, at + Vector3.new(0, 0, -face * 8), 19, true, c[6])
 								for _, dx in { -9, 9 } do
 									local sideAt = at + Vector3.new(dx, 0, 0)
@@ -4993,7 +5044,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								or ground:FindFirstChildWhichIsA("BasePart", true)
 							if anchor then sign(siteParent, anchor, c[2], C(151, 110, 51), 10) end
 							-- [내부 설비] 업종에 맞는 실제 실내가구·장비·원료를 기존 개방형 실내에 놓는다.
-							if not portWorkshop then
+							if not portWorkshop and not portBuilding then
 								local fixture = importedModel(siteParent, c[4], c[5], at + Vector3.new(-4, 0, -face * 2), 4.5, false)
 								if fixture then fixture.Name = "FacilityEquipment_" .. c[1] end
 								importedModel(siteParent, "Interior", if c[1] == "warehouse" or c[1] == "hall" or c[1] == "school"
@@ -5007,7 +5058,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							-- [실물 창고·식료품점] 이미 건설된 시장/창고의 개방형 공간에 지역 생산품만 진열한다.
 							-- 판매 가격·교역재고·건물 수는 변경하지 않는 시각 전시다. 주류·담배·약물 제외.
-							if c[1] == "warehouse" or c[1] == "market" then
+							if not portBuilding and (c[1] == "warehouse" or c[1] == "market") then
 								local displayed = 0
 								local maxProducts = if game:GetService("UserInputService").TouchEnabled then 1 else 2
 								for _, good in made do
@@ -5066,9 +5117,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local bounds, ext = siteParent:GetBoundingBox()
 							local hx = math.max(18, math.abs(bounds.Position.X - x) + ext.X * 0.5 + 2)
 							local hz = math.max(18, math.abs(bounds.Position.Z - z) + ext.Z * 0.5 + 2)
-							local safe = not live or ((if old then not reserved(x, z, hx, hz, old.lot) else not reserved(x, z, hx, hz))
-								and not onStreet(x, hx) and (math.abs(root.Position.X - x) >= hx + 8 or math.abs(root.Position.Z - z) >= hz + 8))
-							if old and ((not portWorkshop and visualLevel >= 3 and not roof)
+							local safe = (if old then not reserved(x, z, hx, hz, old.lot) else not reserved(x, z, hx, hz))
+								and not onStreet(x, hx) and (not live or (math.abs(root.Position.X - x) >= hx + 8 or math.abs(root.Position.Z - z) >= hz + 8))
+							if old and ((not portWorkshop and not portBuilding and visualLevel >= 3 and not roof)
 								or (old.decoration and grade >= 2 and not decoration)) then safe = false end
 							if safe and live then
 								local params = OverlapParams.new()
@@ -5094,8 +5145,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							if safe then
 								local nodes = siteParent:GetChildren()
 								for _, node in nodes do node.Parent = folder end
-								local lot = { X = x, Z = z, H = 18, kind = "econ" }
-								if live then lot.HX, lot.HZ = hx, hz end
+								local lot = { X = x, Z = z, H = 18, HX = hx, HZ = hz, kind = "econ" }
 								if old then
 									for _, node in old.nodes do node:Destroy() end
 									local lotIndex = table.find(placedLots, old.lot)
@@ -5225,11 +5275,20 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local sizeClass = if roll <= mix[1] then 1 elseif roll <= mix[1] + mix[2] then 2
 					elseif roll <= mix[1] + mix[2] + mix[3] then 3
 					elseif roll <= mix[1] + mix[2] + mix[3] + mix[4] then 4 else 5
+				-- [발전·주거 구획] 서민 구시가지에는 작은 집을 남기고 상업이 성장한 신시가지에서만 큰 집을 섞는다.
+				-- 동일 필지 시드, 기존 실제 외곽/도로 검사와 경제의 건축 수량을 그대로 유지한다.
+				if visualLevel <= 2 then
+					sizeClass = math.min(sizeClass, if visualLevel == 1 then 2 else 3)
+				elseif quarter == "old" then
+					sizeClass = math.min(sizeClass, 3)
+				end
 				-- [시장·창고 성장] 실제 상업시설이 늘어난 신시가지에서만 일부 상가를 한 등급 크게 만든다.
 				local built = if live then homeRefresh.stock else info.sim and info.sim.buildings
 				local merchantGrowth = built and ((built.market or 0) >= 3 or (built.warehouse or 0) >= 4)
 				if merchantGrowth and visualLevel >= 3 and quarter == "new"
-					and sizeClass == 3 and roll % 3 == 0 then sizeClass = 4 end
+					and sizeClass >= 3 and roll % 3 == 0 then
+					sizeClass = math.min(if visualLevel >= 4 then 5 else 4, sizeClass + 1)
+				end
 				local sizeJitter = sizeRng:NextNumber(0.97, 1.03)
 				-- 폭/깊이도 지역 프로필을 재사용해 운하 상가·목조 민가·중정 주택의 실루엣을 구분한다.
 				local widthBase = fw * (sz / S) * (P.wMul or 1)
@@ -5280,6 +5339,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					local staged = Instance.new("Model")
 					staged.Name = "PortScene"
 					local body, visualGrade, originalAsset = house(staged, pos, ww, dd, fl, style, rng, nil, visualLevel)
+					-- [골목별 입면] 양쪽 행은 서로 다른 골목을 바라보고 구시가지에는 작은 각도 변주를 준다.
+					-- 필지 시드만 사용하며 성장 단계가 바뀌어도 기존 집의 방향을 유지한다.
+					local facadeSpread = if villageLayout == "organic" then 8 elseif villageLayout == "terrace" then 4 else 0
+					if laneIndex > 0 then facadeSpread *= 0.5 end
+					local facadeYaw = (if rowIndex == 2 then math.pi else 0)
+						+ math.rad(seeded(plotId .. ":facade-yaw"):NextNumber(-1, 1) * facadeSpread)
 					if not body then homeRejectBody += 1 end
 					if body then
 						-- [구시가지 회백색 풍화·신시가지 회칠] PBR 및 원본 텍스처는 유지.
@@ -5310,6 +5375,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								end
 							end
 						end
+						local facadeBounds, facadeDimensions = staged:GetBoundingBox()
+						rotateAround(staged, pos, facadeYaw)
 						local bounds, dimensions = staged:GetBoundingBox()
 						-- 회전된 BoundingBox의 각 축을 월드 도로축에 투영한다. 90도 회전/비대칭 처마까지 포함한다.
 						local worldHalfX = (math.abs(bounds.RightVector.X) * dimensions.X
@@ -5325,12 +5392,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local actualHalfX = math.max(half, measuredHalfX)
 						local actualHalfZ = math.max(half, measuredHalfZ)
 						-- [도로·주택 축 동기화] 구불구불한 골목도 양쪽 차로 실측 좌표로 판정한다.
-						local nearBend = if villageLayout == "organic" then (if laneIndex % 2 == 0 then -3 else 3)
-							elseif villageLayout == "terrace" then laneIndex * 2 else 0
-						local farBend = if villageLayout == "organic" then (if (laneIndex + 1) % 2 == 0 then -3 else 3)
-							elseif villageLayout == "terrace" then (laneIndex + 1) * 2 else 0
-						local laneNear = LANE_BASE + laneOffset + laneIndex * laneL + nearBend
-						local laneFar = LANE_BASE + laneOffset + (laneIndex + 1) * laneL + farBend
+						local laneNear = laneCenters[laneIndex]
+						local laneFar = laneCenters[laneIndex + 1]
 						local chosenShift
 						-- 원래 자리에서 시작해 같은 필지 안에서만 조금 이동한다. 다른 건물은 건드리지 않는다.
 						-- [집 배치 실패 수정 · 2026-11-29 오너: "중앙 광장만 모여 있다"] 예전엔 ±2.4만 옮겨 보고 길에 닿으면 포기해
@@ -5426,6 +5489,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							entry.structureCount = #entry.nodes
 							entry.body, entry.originalAsset = body, originalAsset or ""
 							entry.originalPos, entry.shift = pos - chosenShift, chosenShift
+							entry.facadeYaw = facadeYaw
 							entry.width, entry.depth, entry.floors = ww, dd, fl
 							entry.bounds, entry.dimensions = bounds + chosenShift, dimensions
 							entry.measuredHalfX, entry.measuredHalfZ = measuredHalfX, measuredHalfZ
@@ -5434,7 +5498,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							homePlaced += 1
 							entry.used = true
 							entry.sizeClass, entry.quarter = sizeClass, quarter
-							entry.spot = { pos = pos, side = side, laneZ = laneNear, laneW = laneWidth }
+							entry.spot = { pos = pos, side = side, laneZ = if rowIndex == 2 then laneFar else laneNear,
+								laneW = laneWidth, approach = if rowIndex == 2 then -1 else 1 }
 							table.insert(houseSpots, entry.spot)
 							rowPlaced += 1
 							if chosenShift.Magnitude > 0 then homeShifted += 1 end
@@ -5454,6 +5519,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							body:SetAttribute("BuildingFootprintX", actualHalfX * 2)
 							body:SetAttribute("BuildingFootprintZ", actualHalfZ * 2)
 							body:SetAttribute("CityQuarter", quarter)
+							body:SetAttribute("CityFacadeYaw", math.deg(facadeYaw))
 							body:SetAttribute("CityResidenceType", if sizeClass <= 2 then "cottage"
 								elseif sizeClass >= 4 then "merchant_manor" else "town_house")
 							body:SetAttribute("CityArchitectureCulture", key)
@@ -5462,16 +5528,17 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							-- 기존 PortCultures의 문화권 실물 건축 부재를 읽으며, 왕궁·시장·전투·건설 판정은 변경하지 않는다.
 							local homeArch = style.house or {}
 							local facadeFront = if pos.Z > 0 then -1 else 1
-							local anchor = bounds.Position + chosenShift
+							local anchor = facadeBounds.Position + chosenShift
 							local accentName = homeArch.growthAccent
 							if not live and visualLevel >= 2 and villageAccents < villageAccentCap and accentName
 								and AssetIds["Town/" .. accentName] and homePlaced % (if touchHousing then 13 else 9) == 2 then
-								local at = Vector3.new(anchor.X, pos.Y + math.max(1.2, dimensions.Y * 0.24),
-									anchor.Z + facadeFront * dimensions.Z * 0.34)
+								local at = Vector3.new(anchor.X, pos.Y + math.max(1.2, facadeDimensions.Y * 0.24),
+									anchor.Z + facadeFront * facadeDimensions.Z * 0.34)
 								local accent = importedModel(folder, "Town", accentName, at,
-									math.min(5.8, dimensions.X * 0.31), false,
+									math.min(5.8, facadeDimensions.X * 0.31), false,
 									if key == "japan" or key == "china" or key == "korea" then style.walls[1] else nil)
 								if accent then
+									rotateAround(accent, pos, facadeYaw)
 									accent.Name = "CityCulturalHouseFront"
 									accent:SetAttribute("CityArchitectureCulture", key)
 									accent:SetAttribute("CityQuarter", quarter)
@@ -5488,11 +5555,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							if not live and visualLevel >= 4 and quarter == "new" and merchantGrowth and sizeClass >= 3
 								and villageCrowns < villageCrownCap and crownName
 								and AssetIds["Town/" .. crownName] and homePlaced % (if touchHousing then 17 else 11) == 3 then
-								local at = Vector3.new(anchor.X, pos.Y + dimensions.Y * 0.77,
-									anchor.Z + facadeFront * dimensions.Z * 0.16)
+								local at = Vector3.new(anchor.X, pos.Y + facadeDimensions.Y * 0.77,
+									anchor.Z + facadeFront * facadeDimensions.Z * 0.16)
 								local crown = importedModel(folder, "Town", crownName, at,
-									math.min(6.5, dimensions.X * 0.35), false, style.roofs[1])
+									math.min(6.5, facadeDimensions.X * 0.35), false, style.roofs[1])
 								if crown then
+									rotateAround(crown, pos, facadeYaw)
 									crown.Name = "CityMerchantRoofGrowth"
 									crown:SetAttribute("CityArchitectureCulture", key)
 									crown:SetAttribute("CityDevelopmentTier", visualLevel)
@@ -5507,10 +5575,11 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							if not live and visualLevel >= 2 and nightWindows < nightWindowLimit and homePlaced % 13 == 1 then
 								local streetFront = if pos.Z > 0 then -1 else 1
 								-- 창을 건물 중앙이 아닌 전면 실제 외곽 바로 앞에 놓아 외벽 속에 묻히지 않게 한다.
-								local lampAt = Vector3.new(bounds.Position.X, pos.Y + math.clamp(dimensions.Y * 0.37, 2.5, 4.8),
-									bounds.Position.Z + streetFront * (dimensions.Z * 0.5 + 0.15)) + chosenShift
+								local lampAt = Vector3.new(facadeBounds.Position.X, pos.Y + math.clamp(facadeDimensions.Y * 0.37, 2.5, 4.8),
+									facadeBounds.Position.Z + streetFront * (facadeDimensions.Z * 0.5 + 0.15)) + chosenShift
 								local window = part(folder, Vector3.new(1.15, 1.35, 0.12), CFrame.new(lampAt),
 									C(243, 200, 135), Enum.Material.Neon)
+								rotateAround(window, pos, facadeYaw)
 								window.Name = "CityNightWindow"
 								window.CanCollide, window.CanTouch, window.CanQuery, window.CastShadow = false, false, false, false
 								window.Transparency = 0.92 -- 기존 밤낮 갱신에서 해질 때만 밝아지는 창
@@ -5532,6 +5601,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 									elseif decor.residential >= 3 then "village-well" else "bench_A"
 								local front = if pos.Z > 0 then -1 else 1
 								local placeAt = pos + Vector3.new(ww * 0.28, 0, front * (ww * 0.45 + 4))
+								placeAt = (CFrame.new(pos) * CFrame.Angles(0, facadeYaw, 0) * CFrame.new(-pos)):PointToWorldSpace(placeAt)
 								local delay = if newGrade then 0.28 + decorAnimated * 0.36 else nil
 								local detail = importedModel(folder, "Town", itemName, placeAt, 4.5, false, nil, delay)
 								if not detail and itemName == originalWell then
@@ -5557,7 +5627,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							table.insert(placedLots, entry.lot)
 							if not live and smokers < 28 and rng:NextNumber() < 0.22 then
 								smokers += 1
-								local smoke = smokeOn(folder, pos + Vector3.new(ww * 0.2, fl * 6 + 4, 0))
+								local smoke = smokeOn(folder, pos + CFrame.Angles(0, facadeYaw, 0):VectorToWorldSpace(Vector3.new(ww * 0.2, fl * 6 + 4, 0)))
 								table.insert(entry.nodes, smoke); entry.smoker = true
 							end
 						else
@@ -5589,6 +5659,21 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local palette = openLandAssets[biome]
 						local selectIndex = plotRng:NextInteger(1, #palette)
 						local spec = palette[selectIndex]
+						-- 주거 공터는 지역에 맞는 낮은 식생, 발전한 온대 신시가지는 작은 정원으로 표현한다.
+						-- 실제 휴경지와 외곽 숲은 보존한다. 새 건축이 들어오면 기존 vacantNodes 경로에서 정리한다.
+						local landUse = if biome == "fallow" then "fallow" elseif quarter == "edge" then "natural" else "open_green"
+						if quarter == "old" or quarter == "new" then
+							local lowPlant = if biome == "arid" then "veg_dry_scrub" elseif biome == "wetland" then "veg_wetland_grass"
+								elseif biome == "coastal" then "veg_coastal_grass" elseif biome == "hillside" then "veg_alpine_grass"
+								elseif biome == "bamboo" then "veg_short_grass" else "veg_meadow_tufts"
+							spec = { "Terrain", lowPlant, 2.5 }
+							if quarter == "new" and visualLevel >= 4 and (biome == "woodland" or biome == "orchard")
+								and plotRng:NextInteger(1, 3) == 1 then
+								local gardens = openLandAssets.garden
+								spec = gardens[plotRng:NextInteger(1, #gardens)]
+								landUse = "garden"
+							end
+						end
 						if AssetIds[spec[1] .. "/" .. spec[2]] then
 							local at = Vector3.new(x, 0, z0)
 							local model = importedModel(folder, spec[1], spec[2], at,
@@ -5603,6 +5688,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								model:SetAttribute("BuildTier", 0)
 								model:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 								model:SetAttribute("CityOpenLandBiome", biome)
+								model:SetAttribute("CityOpenLandUse", landUse)
 								model:SetAttribute("CityOpenLandTerrain", coastForm)
 								model:SetAttribute("CityOpenLandCulture", key)
 								model:SetAttribute("ShowcaseOnly", true)
@@ -5626,6 +5712,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 											detail:SetAttribute("ShowcaseOnly", true)
 											detail:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 											detail:SetAttribute("CityOpenLandBiome", biome)
+											detail:SetAttribute("CityOpenLandUse", landUse)
 											table.insert(entry.vacantNodes, detail)
 											wildernessDetails += 1
 										end
@@ -5658,9 +5745,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		-- 구시가지 시설 옆 주거 건설을 중단하고 신도시 외곽의 독립 주거 구역으로 확장한다.
 		for p = 0, pairsN do
 			-- [항구 골목] 기존 해안선·필지·도로 중심을 함께 옮겨 보행 동선을 보존한다.
-			local laneBend = if villageLayout == "organic" then (if p % 2 == 0 then -3 else 3)
-				elseif villageLayout == "terrace" then p * 2 else 0
-			local laneZ = LANE_BASE + laneOffset + p * laneL + laneBend
+			local laneZ = laneCenters[p]
 			-- [항구별 물길] 운하 도시 이외에는 수로 대신 보행 골목.
 			local waterLane = if identity then villageLayout == "canal" else P.canal or info.portId == "venice"
 			if waterLane and p % 2 == 1 then
@@ -5687,12 +5772,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			if p < pairsN then
 				local t = (p + 0.5) / math.max(1, pairsN)
 				-- [계단식·골목형] 동일한 주택 수를 유지한 채 행 시작점만 교차 배치한다.
-				local rowShift = if villageLayout == "terrace" and p % 2 == 1 then -4
-					elseif villageLayout == "organic" and p % 2 == 1 then 3 else 0
+				-- 구시가지·외곽의 필지 시작점은 항구와 골목마다 고정한다. 도로 중심은 변경하지 않는다.
+				local rowShift = if villageLayout == "terrace" then -math.min(12, 3 + 3 * p)
+					elseif villageLayout == "organic" then seeded(info.portId .. ":row-shift:" .. side .. ":" .. p):NextInteger(-8, 8)
+					elseif villageLayout == "canal" then (if side > 0 then -3 else 3) else 0
 				fillRow(side * (laneZ + laneWidth / 2 + 6 + S / 2), t, cityRowStart + rowShift, side, p, 1)
-				local nextBend = if villageLayout == "organic" then (if (p + 1) % 2 == 0 then -3 else 3)
-					elseif villageLayout == "terrace" then (p + 1) * 2 else 0
-				local nextLaneZ = LANE_BASE + laneOffset + (p + 1) * laneL + nextBend
+				local nextLaneZ = laneCenters[p + 1]
 				fillRow(side * (nextLaneZ - laneWidth / 2 - 6 - S / 2), t, cityRowStart - rowShift, side, p, 2)
 			end
 		end
@@ -5766,6 +5851,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local body, grade, asset = house(staged, entry.originalPos, entry.width, entry.depth,
 							entry.floors, style, seeded(entry.body:GetAttribute("BuildPlotId") .. ":grade"), nil, visualLevel, entry.originalAsset)
 						if body then
+							rotateAround(staged, entry.originalPos, entry.facadeYaw)
 							staged:PivotTo(CFrame.new(entry.shift) * staged:GetPivot())
 							local bounds, dimensions = staged:GetBoundingBox()
 							local hx = math.abs(bounds.Position.X - lot.X) + (math.abs(bounds.RightVector.X) * dimensions.X
@@ -5814,6 +5900,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			folder:SetAttribute("CityNightWindowCount", nightWindows)
 			folder:SetAttribute("CityCulturalHousingAccents", villageAccents)
 			folder:SetAttribute("CityCulturalHousingRoofs", villageCrowns)
+			folder:SetAttribute("CityOpenLandPlots", wildernessPlaced)
+			folder:SetAttribute("CityOpenLandDetails", wildernessDetails)
 			folder:SetAttribute("CityHousingIncrementalAdded", (folder:GetAttribute("CityHousingIncrementalAdded") or 0) + homePlaced - before)
 			folder:SetAttribute("PortWeatherInput", nil)
 		end
@@ -5821,9 +5909,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	-- [도시 외곽 자연 완충지] 마지막 주택 골목 바깥의 실제 빈땅만 기존 지형 팔레트로 채운다.
 	-- 근접 건물/도로/시장/왕궁/랜드마크와 겹치면 건너뛰며 주택 건축 슬롯은 점유하지 않는다.
 	local fringeBudget = if wildernessTouch then 7 else 13
-	local outerBend = if villageLayout == "organic" then (if pairsN % 2 == 0 then -3 else 3)
-		elseif villageLayout == "terrace" then pairsN * 2 else 0
-	local outerEdgeZ = LANE_BASE + laneOffset + pairsN * laneL + outerBend + laneWidth * 0.5 + 15
+	local outerEdgeZ = laneCenters[pairsN] + laneWidth * 0.5 + 15
 	-- [발전별 실제 마을 땅] 표준화한 주거·골목·외곽 경계에 맞춰 TownFloor 실물 판의 폭·깊이를 축소한다.
 	-- 왕궁은 이미 커진 실물 본관·별관을 덮을 최소 폭을 보장하고 농촌 바닥은 건드리지 않는다.
 	local townFloor = folder:FindFirstChild("TownFloor")
@@ -5950,6 +6036,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								if model then
 									rotateAround(model, at, fringeRng:NextNumber(-math.pi, math.pi))
 									model.Name = "UndevelopedFringe_" .. spec[2]
+									model:SetAttribute("CityOpenLandUse", if biome == "fallow" then "fallow" else "green_buffer")
 									model:SetAttribute("BuildPlotId", fringeId)
 									model:SetAttribute("BuildType", "landscape")
 									model:SetAttribute("BuildPhase", 0)
@@ -6010,7 +6097,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		folder:SetAttribute("CityHousingSize" .. sizeClass, homeSizeCounts[sizeClass])
 	end
 	for _, sx in streetsOuter do
-		strip(folder, style, sx, 0, laneWidth, 2 * (LANE_BASE + math.abs(laneOffset) + pairsN * laneL) + 30)
+		strip(folder, style, sx, 0, laneWidth, 2 * math.max(LANE_BASE + math.abs(laneOffset) + pairsN * laneL, laneCenters[pairsN]) + 30)
 	end
 	-- 기존 항구 중심 도로는 유지하고 서쪽 외곽도로로 진입로를 연결한다.
 	strip(folder, style, -212, 0, 9, 320)
@@ -6061,10 +6148,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			for i, sx in streetsOuter do
 				local old = pavingSlots[i]
 				local laneRow = math.min(pairsN, i - 1)
-				local laneBend = if villageLayout == "organic" then (if laneRow % 2 == 0 then -3 else 3)
-					elseif villageLayout == "terrace" then laneRow * 2 else 0
 				local side = if i % 2 == 0 then 1 else -1
-				local roadAt = Vector3.new(sx, 0.25, side * (LANE_BASE + laneOffset + laneRow * laneL + laneBend))
+				local roadAt = Vector3.new(sx, 0.25, side * laneCenters[laneRow])
 				if old and not old.Parent then pavingSlots[i], old = nil, nil end
 				local desired = if count < patchLimit then wanted else nil
 				if old and old:GetAttribute("ImportedAsset") == desired then
@@ -6126,7 +6211,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				if old and not old.Parent then lampSlots[i], old = nil, nil end
 				local side = if i % 2 == 0 then 1 else -1
 				local lampAt = Vector3.new(streetsOuter[i] + laneWidth * 0.36, 0,
-					side * (LANE_BASE + laneOffset + laneL * 0.5))
+					side * ((laneCenters[0] + laneCenters[1]) * 0.5))
 				local desired = visualLevel >= 2 and (lampSpacing == 0 or (i - 1) % lampSpacing == 0)
 					and lampAsset and AssetIds["Town/" .. lampAsset]
 				if old and desired and old:GetAttribute("ImportedAsset") == "Town/" .. lampAsset then
@@ -6191,7 +6276,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				-- [종교 시설] 문화권 대표 건물은 유지하고 부속탑·가로등은 발전도와 실제 종사 인력에 맞춰 개방.
 				local clergyAvailable = not districtJobs or (tonumber(districtJobs.clergy) or 0) > 0
 				-- [지역 종교 원본] 예배당/신사 1단계, 사원/성당 3단계의 정확한 현지 모델만 사용.
-				local originalReligious = info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple")
+				local originalReligious = PortScene.cultureSlot(info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple"))
 				local placedOriginal = AssetIds["Town/" .. originalReligious]
 					and put("Town", originalReligious, if lvl <= 2 then 22 else 30, cx, cz, true, face)
 				if key == "japan" or key == "china" or key == "korea" then
@@ -6230,7 +6315,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local londonExtraStalls = 0
 				-- [시장 보행축] 중앙 통로는 비우고 기본 가판대와 장날 추가 가판대 사이도 띄운다.
 				-- 시장의 예약 필지(반폭 41/43) 안에서만 기존 전시물을 옮긴다.
-				local stallRowZ = 11
+				-- [항구별 시장] 격자형은 정렬하고 수변형은 넓은 하역 통로, 골목형은 엇갈린 간격을 둔다.
+				-- 런던 장날과 기존 시장 슬롯의 갱신 규칙은 유지한다.
+				local stallRowZ = if info.portId == "london" then 11 elseif villageLayout == "canal" then 14
+					elseif villageLayout == "organic" then 10 else 12
+				local stallPitch = if info.portId == "london" then 10 elseif villageLayout == "grid" then 10
+					elseif villageLayout == "canal" then 9 else 9.5
 				local festivalRowZ = 22
 				local cargoEdgeZ = cz - 33
 				local displayEdgeZ = cz + 33
@@ -6257,12 +6347,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						end
 						continue
 					end
-					local x = cx + (k - (initialStalls + 1) / 2) * 10
+					local x = cx + (k - (initialStalls + 1) / 2) * stallPitch
 					if initialStalls == 0 then
-						x = cx + (if k % 2 == 0 then -1 else 1) * math.floor(k / 2) * 10
+						x = cx + (if k % 2 == 0 then -1 else 1) * math.floor(k / 2) * stallPitch
 					elseif k > initialStalls then
 						local n = k - initialStalls
-						x = cx + (if n % 2 == 0 then -1 else 1) * ((initialStalls - 1) * 5 + math.ceil(n / 2) * 10)
+						x = cx + (if n % 2 == 0 then -1 else 1) * ((initialStalls - 1) * stallPitch * 0.5 + math.ceil(n / 2) * stallPitch)
 					end
 					local side = if k % 2 == 0 then -1 else 1
 					local localMarket = PortScene.cultureSlot(info.portId .. "_bld_market_stalls")
@@ -6357,7 +6447,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					elseif table.find(made, "tea") or table.find(made, "pepper") or table.find(made, "spice") then "special_crop"
 					else "other"
 				local farmAsset = if ruralProduct == "grain" then (if lvl >= 3 then "crops-wheatstageb" else "crops-wheatstagea")
-					elseif ruralProduct == "maize" then "crops-cornstagec" else nil
+					elseif ruralProduct == "maize" then "crops-cornstagec"
+					elseif ruralProduct == "rice" and AssetIds["Terrain/veg_rice_mature"] then "veg_rice_mature" else nil
 				folder:SetAttribute("CityPortRuralProduct", ruralProduct)
 				folder:SetAttribute("CityPortRuralCropAsset", farmAsset or "MISSING_EXACT_3D_CROP")
 				-- [농업 지구] 실제 경작 농장 수량·도시 발전도에 비례한 경작 줄만 표현한다.
@@ -6365,10 +6456,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local farmsBuilt = if districtBuildings then math.max(0, math.floor(tonumber(districtBuildings.farm) or 0)) else lvl * 7
 				local cropRows = if farmsBuilt <= 0 or not farmAsset then 0 else math.min(2, lvl, math.max(1, math.floor(math.sqrt(farmsBuilt) / 2)))
 				local cropColumns = if districtTouch then math.min(3, lvl + 1) else math.min(5, lvl + 1)
+				-- [농촌 구획] 운하형은 좁고 깊은 경작열, 계단형은 엇갈린 경작열, 격자는 정렬된 밭.
+				-- 기존 수량 상한 및 농장 경계 안에서만 좌표를 바꾼다. 작물 종류는 실제 생산품과 일치한다.
+				local cropPitchX = if villageLayout == "canal" then 6 else 7
+				local cropPitchZ = if villageLayout == "canal" then 10 elseif villageLayout == "terrace" then 9 else 8
 				for row = -cropRows, cropRows do
 					if cropRows > 0 then
+						local rowOffset = if villageLayout == "terrace" and row % 2 ~= 0 then 3 else 0
 						for k = -cropColumns, cropColumns, 2 do
-							put("Terrain", farmAsset, 5, cx + k * 7, cz + row * 8, false)
+							put("Terrain", farmAsset, 5, cx + k * cropPitchX + rowOffset, cz + row * cropPitchZ, false)
 						end
 					end
 				end
@@ -6413,7 +6509,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					{ "Town", "village-well", 7, 32, 33 },
 					{ if key == "japan" or key == "china" or key == "korea" then "Town" else "Terrain",
 						if key == "japan" or key == "china" or key == "korea" then "eastasia-column-base" else "column", 7, -33, -34 },
-					{ "Castle", "flag-banner-short", 9, 33, -34 },
+					-- 온대 종교 구획의 바깥 모서리에 낮은 정원 식생을 사용한다. 기존 장식 수량은 그대로.
+					{ if baseLandBiome == "woodland" then "Terrain" else "Castle",
+						if baseLandBiome == "woodland" then "veg_garden_hedge" else "flag-banner-short",
+						if baseLandBiome == "woodland" then 4 else 9, 33, -34 },
 				} else {
 					{ "Town", "cart", 5, -60, 40 },
 					{ "Cargo", "food-crate-large-apples", 3.5, 60, 40 },

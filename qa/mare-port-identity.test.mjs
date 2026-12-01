@@ -263,9 +263,9 @@ test('재배치 이후 시설 이용 주민과 주택 골목도 새 좌표를 �
       facility + ' 방문 건물에 전문직 주민 연결');
     assert.ok(scene.includes('at = ' + role + ', prop ='), role + ' 실제 주민 좌표 사용');
   }
-  assert.match(scene, /local laneNear = LANE_BASE \+ laneOffset \+ laneIndex \* laneL \+ nearBend/);
-  assert.match(scene, /local laneFar = LANE_BASE \+ laneOffset \+ \(laneIndex \+ 1\) \* laneL \+ farBend/);
-  assert.match(scene, /strip\(folder, style, sx, 0, laneWidth, 2 \* \(LANE_BASE \+ math\.abs\(laneOffset\) \+ pairsN \* laneL\) \+ 30\)/);
+  assert.match(scene, /local laneNear = laneCenters\[laneIndex\]/);
+  assert.match(scene, /local laneFar = laneCenters\[laneIndex \+ 1\]/);
+  assert.match(scene, /strip\(folder, style, sx, 0, laneWidth, 2 \* math\.max\(LANE_BASE \+ math\.abs\(laneOffset\) \+ pairsN \* laneL, laneCenters\[pairsN\]\) \+ 30\)/);
   assert.match(scene, /local homeCandidates, homePlaced, homeShifted,/);
   assert.match(scene, /CityHousingLayoutState/);
   assert.match(scene, /CityPortPlannedPlots/);
@@ -745,4 +745,108 @@ test('시설은 최고 성장 폭과 실물 외곽을 예약하고 가판대는 
   const separated=(a,b,h1,h2)=>Math.abs(a-b)>=h1+h2;
   assert.equal(separated(0,31,22,19),false);
   assert.equal(separated(0,48,22,19),true);
+});
+
+
+test('181항구의 구획·발전도별 주거와 교차축은 기존 배치와 안전 검사에 연결된다', () => {
+  const block = scene.slice(scene.indexOf('local streetsOuter = {}'), scene.indexOf('local reserveWhy ='));
+  assert.ok(block.includes('seeded(info.portId .. ":district-street-blocks")'));
+  for (const layout of ['grid','canal','terrace']) assert.ok(block.includes('villageLayout == "' + layout + '"'));
+  assert.ok(block.includes('table.insert(streetsOuter, x)'));
+  assert.ok(block.includes('baseStep * (1 + streetRng:NextNumber(-spread, spread))'));
+  assert.ok(block.includes('math.clamp(proposedZ + offsetZ, 345, 440 - hz)'));
+  assert.ok(block.includes('slots[index],'));
+  assert.ok(block.includes('for _, site in facilityLocations do'));
+  assert.ok(block.includes('for _, other in districts do'));
+  assert.ok(scene.includes('sizeClass = math.min(sizeClass, if visualLevel == 1 then 2 else 3)'));
+  assert.ok(scene.includes('sizeClass = math.min(sizeClass, 3)'));
+  assert.ok(scene.includes('math.min(if visualLevel >= 4 then 5 else 4, sizeClass + 1)'));
+  assert.ok(scene.includes('residenceLevel >= 4 and (floors or 1) >= 3'));
+  assert.ok(scene.includes('seeded(info.portId .. ":row-shift:" .. side .. ":" .. p)'));
+  assert.ok(scene.includes('local clearRoad = signedZ - measuredHalfZ > nearLimit and signedZ + measuredHalfZ < farLimit'));
+  // 기존 주거 식별과 실시간 증축 경로는 변경하지 않는다.
+  assert.ok(scene.includes('homeRefresh.rows[rowKey]'));
+  assert.ok(scene.includes('entry.originalPos, entry.shift'));
+});
+
+
+test('시장·농업 구획은 항구 유형과 실제 생산품에 따라 기존 슬롯 안에서 차별화한다', () => {
+  assert.ok(scene.includes('local originalReligious = PortScene.cultureSlot(info.portId .. (if lvl <= 2'));
+  assert.ok(scene.includes('elseif villageLayout == "canal" then 14'));
+  assert.ok(scene.includes('local stallPitch = if info.portId == "london" then 10'));
+  assert.ok(scene.includes('math.ceil(n / 2) * stallPitch'));
+  assert.ok(scene.includes('ruralProduct == "rice" and AssetIds["Terrain/veg_rice_mature"]'));
+  assert.ok(scene.includes('cx + k * cropPitchX + rowOffset, cz + row * cropPitchZ'));
+  const assets = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
+  assert.ok(assets.includes('["Terrain/veg_rice_mature"]'));
+  for (const pitch of [9,9.5,10]) for(let initial=0;initial<=6;initial++) {
+    const xs=[];
+    for(let k=1;k<=6;k++) {
+      const n=k-initial;
+      const x=initial===0?(k%2===0?-1:1)*Math.floor(k/2)*pitch:k<=initial?(k-(initial+1)/2)*pitch:(n%2===1?-1:1)*((initial-1)*pitch/2+Math.ceil(n/2)*pitch);
+      assert.ok(Math.abs(x)+3.5<=41);
+      assert.ok(xs.every(v=>Math.abs(v-x)>=pitch-0.001));xs.push(x);
+    }
+  }
+  for(const [dx,dz,stagger] of [[6,10,0],[7,9,3],[7,8,0]]) for(let row=-2;row<=2;row++) for(let k=-5;k<=5;k+=2){
+    const x=k*dx+(row%2!==0?stagger:0),z=row*dz;
+    assert.ok(Math.abs(x)+2.5<82 && Math.abs(z)+2.5<29);
+  }
+});
+
+
+test('발전도별 골목 중심은 기존 도로·주택·주민·외곽·포장 경로와 일치한다',()=>{
+  for(const pin of ['local laneZ = laneCenters[p]','local nextLaneZ = laneCenters[p + 1]','local laneNear = laneCenters[laneIndex]','local laneFar = laneCenters[laneIndex + 1]','local outerEdgeZ = laneCenters[pairsN]','side * laneCenters[laneRow]','laneZ = if rowIndex == 2 then laneFar else laneNear','((laneCenters[0] + laneCenters[1]) * 0.5)']) assert.ok(scene.includes(pin),pin);
+  assert.ok(scene.includes('seeded(info.portId .. ":district-lane-spacing")'));
+  function checkLaneRanges(){let count=0;for(const layout of ['grid','canal','terrace','organic'])for(let lvl=1;lvl<=5;lvl++)for(const S of [13,19,30,50])for(const offset of [-44,0,44])for(const baseWidth of [9,13,24])for(const roll of [0,.5,1]){const width=baseWidth+(layout==='canal'?1.5:layout==='grid'?1:0)*(lvl-1)/4,step=2*S+width+12,pairs=Math.min(2,Math.max(1,Math.floor(244/step)),1+Math.floor(lvl*.6)),slack=Math.max(0,395-(96+offset+pairs*step+6)),spread=layout==='organic'?10:layout==='terrace'?8:layout==='canal'?5:2;let extra=0;const centers=[];for(let p=0;p<=pairs;p++){const bend=layout==='organic'?(p%2===0?-3:3):layout==='terrace'?p*2:0;if(p>0)extra+=Math.min(slack/pairs,roll*spread*(.5+lvl*.1));centers.push(96+offset+p*step+bend+extra)}for(let p=1;p<centers.length;p++)if(centers[p]-centers[p-1]<step-6-1e-6)throw Error("lane clearance");if(!(centers[0]>width/2&&centers[pairs]<=Math.max(395,96+offset+pairs*step+6)+1e-6))throw Error("bounds");count++}return count}
+  assert.equal(checkLaneRanges(),2160);
+});
+
+
+test('빈 주거 필지는 발전도별 예산과 낮은 녹지를 사용하고 기존 건축시 제거한다',()=>{
+  assert.ok(scene.includes('({ 8, 7, 6, 4, 3 })[lvl]'));
+  assert.ok(scene.includes('({ 12, 10, 8, 6, 5 })[lvl]'));
+  const fallow=scene.slice(scene.indexOf('fallow = {'),scene.indexOf('woodland = {'));
+  assert.ok(!fallow.includes('crops-wheatstage'));
+  assert.ok(scene.includes('spec = { "Terrain", lowPlant, 2.5 }'));
+  assert.ok(scene.includes('for _, object in entry.vacantNodes do object:Destroy() end'));
+  assert.ok(scene.includes('folder:SetAttribute("CityOpenLandPlots", wildernessPlaced)'));
+});
+test('시민 시설은 실제 등록된 용도별 건축과 실측 외곽을 사용한다',()=>{
+  for(const pin of ['local portBuilding = if buildingRole then PortScene.cultureSlot','if portBuilding and not AssetIds["Town/" .. portBuilding] then portBuilding = nil end','c[1] == "school" and visualLevel >= 3','c[1] == "hall" and visualLevel >= 4','if not ground and not (old and (requestedWorkshop or requestedBuilding)) then','if not portWorkshop and not portBuilding then','if not portBuilding and (c[1] == "warehouse" or c[1] == "market") then','HX = hx, HZ = hz, kind = "econ"','and not onStreet(x, hx) and (not live or']) assert.ok(scene.includes(pin),pin);
+});
+
+
+test('빈 필지의 자연 녹지·정원은 승인 자산과 기존 성장 경로만 사용한다',()=>{
+  const terrain=scene.match(/local openLandAssets = \{([\s\S]*?)\n\t\}/)[1];
+  const assets = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
+  const sources = fs.readFileSync(root + 'assets/SOURCES.md', 'utf8');
+  for(const name of ["veg_dry_scrub","veg_coastal_grass","veg_wetland_grass","veg_alpine_grass","veg_woodland_understory","veg_meadow_tufts","veg_meadow_flowers","veg_short_grass","veg_garden_hedge"]) {
+    assert.ok(scene.includes('"'+name+'"'),name);
+    assert.ok(assets.includes('["Terrain/'+name+'"]'),name);
+    assert.ok(sources.split('\n').some(line=>line.includes(name+'.glb')&&line.includes('CC0')),name);
+  }
+  const palette=[...terrain.matchAll(/\{\s*"(Terrain|Naval)"\s*,\s*"([^"]+)"/g)].map(m=>m[1]+'/'+m[2]);
+  assert.ok(new Set(palette).size>=18);
+  assert.ok(scene.includes('quarter == "new" and visualLevel >= 4'));
+  assert.ok(scene.includes('landUse = "garden"'));
+  assert.ok(scene.includes('model:SetAttribute("CityOpenLandUse", landUse)'));
+  assert.ok(scene.includes('else "green_buffer")'));
+  assert.ok(scene.includes('for _, object in entry.vacantNodes do object:Destroy() end'));
+});
+
+
+test('골목 양면의 입면과 주민 귀가 위치는 동일한 방향이며 증축시 회전을 유지한다',()=>{
+  for(const pin of ['seeded(plotId .. ":facade-yaw")','rotateAround(staged, pos, facadeYaw)','entry.facadeYaw = facadeYaw','rotateAround(staged, entry.originalPos, entry.facadeYaw)','rotateAround(accent, pos, facadeYaw)','rotateAround(crown, pos, facadeYaw)','rotateAround(window, pos, facadeYaw)','spot.approach * (spot.laneW * 0.5 + 1)','approach = if rowIndex == 2 then -1 else 1']) assert.ok(scene.includes(pin),pin);
+  assert.match(scene,/rotateAround\(staged, pos, facadeYaw\)\s+local bounds, dimensions = staged:GetBoundingBox\(\)/);
+  let count=0;
+  for(const side of [-1,1]) for(const row of [1,2]) for(const spread of [0,2,4,8]) for(const roll of [-1,0,1]) for(const width of [9,13,24]){
+    const near=96,far=196,houseZ=side*(row===1?125:167),doorZ=side*((row===1?near:far)+(row===1?1:-1)*(width/2+1));
+    const yaw=(row===2?Math.PI:0)+roll*spread*Math.PI/180;
+    const frontZ=-side*Math.cos(yaw);
+    assert.ok(frontZ*(doorZ-houseZ)>0);
+    assert.ok(Math.abs(doorZ-side*(row===1?near:far))>width/2);
+    count++;
+  }
+  assert.equal(count,144);
 });
