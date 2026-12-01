@@ -8185,7 +8185,9 @@ function FieldScene.start(opts)
 		end)
 	end
 
-	local function strikeEnemy(e, mult: number, hrpPos: Vector3, knock: number, stagger: boolean?, quiet: boolean?, ownerAttack: boolean?, actionSeq: number?, attackerWeapon, basicAttack: boolean?, impactBeat: number?)
+	local function strikeEnemy(e, mult: number, hrpPos: Vector3, knock: number, stagger: boolean?, quiet: boolean?, ownerAttack: boolean?, actionSeq: number?, attackerWeapon, basicAttack: boolean?, impactBeat: number?, strikeOrigin: Vector3?)
+		-- [실제 타격 대상] 종료된 적은 반격권·약점·연타·피해 효과에 다시 들어가지 않는다.
+		if e.ac.dead or not e.model.Parent or not e.root.Parent then return nil end
 		-- [연속 두목전] 대기 중인 두목은 광역기·동료 공격을 포함한 기존 공통 타격 경로에서 보호한다.
 		local rushOrder = e.model:GetAttribute("FieldBossRushOrder")
 		if rushOrder and (not folder:GetAttribute("FieldInterceptStartedAt") or rushOrder ~= folder:GetAttribute("FieldBossRushNext")
@@ -8514,6 +8516,25 @@ function FieldScene.start(opts)
 		end
 		-- [무기 타격감] 동일 피해·보상은 유지하고 원본 사운드·이펙트만 무기별로 차별화한다.
 		local impactPos = e.root.Position + Vector3.new(0, 2, 0)
+		-- [접촉 표면] 기존 명중 판정이 성공한 직접 공격에서만 적 실물의 표면을 질의한다.
+		-- 다른 적이나 배경은 이 시각 질의에 포함하지 않고 사거리·피해·확률은 그대로 둔다.
+		if not quiet and ownerAttack ~= false and dealt > 0 then
+			local torso = e.model:FindFirstChild("UpperTorso") or e.model:FindFirstChild("Torso")
+			local target = if torso and torso:IsA("BasePart") then torso.Position else impactPos
+			local origin = strikeOrigin or (hrpPos + Vector3.new(0, 1.2, 0))
+			local rayDir = target - origin
+			if rayDir.Magnitude > 0.01 then
+				local params = RaycastParams.new()
+				params.FilterType = Enum.RaycastFilterType.Include
+				params.FilterDescendantsInstances = { e.model }
+				local contact = workspace:Raycast(origin, rayDir, params)
+				if contact and contact.Instance:IsA("BasePart") and contact.Instance.Transparency < 0.95 then
+					impactPos = contact.Position
+				else
+					impactPos = target -- 질의 불가 리그는 기존 몸통 기준 연출을 보존한다.
+				end
+			end
+		end
 		local family = impactWeapon.family
 		local rangedImpact = impactWeapon.ranged and (family == "bow" or family == "firearm")
 		-- [실제 적중 1회당 1번] 방패/패링/동료/스킬과 섞이지 않고 플레이어 연타가 닿은 표면만 정밀하게 밝힌다.
@@ -8831,7 +8852,7 @@ function FieldScene.start(opts)
 				refresh()
 			end
 		end
-		return true -- 정예 회피로 빗나간 경우에만 nil을 돌려준다.
+		return true, impactPos -- 기존 성공 여부와 동일한 적중 효과 위치를 투사체에도 전달한다.
 	end
 
 	-- [실물 무기 지연 로드] Relics는 항구 모델보다 늦게 로드되므로, 도착한 승인 모델만 재장착한다.
@@ -9691,6 +9712,7 @@ function FieldScene.start(opts)
 				if rangedShot and shots >= 1 then
 					break
 				end
+				if e.ac.dead or not e.model.Parent or not e.root.Parent then continue end
 				local to = (e.root.Position - hrp.Position) * Vector3.new(1, 0, 1)
 				local dist = to.Magnitude
 				local ang = 0
@@ -9716,21 +9738,30 @@ function FieldScene.start(opts)
 						if moveId == "heavy" then accuracy += 0.08 end
 						shotLanded = comboRng:NextNumber() <= math.clamp(accuracy, 0.35, 0.98)
 					end
-					local landed = if shotLanded then strikeEnemy(e, mult, hrp.Position, if combo >= 3 and moveId == "rush" then 6 elseif mv.stagger then 5 else 2.5, mv.stagger or (moveId == "rush" and combo >= 3) or wpn.family == "blunt", nil, nil, hitActionSeq, nil, moveId == "rush", basicBeat) else false
-					if shotLanded and e.ac.dead then defeatedAt = e.root.Position end
+					-- [발사 위치] 기존 손 위치를 명중 효과와 투사체의 공통 기준으로 사용한다.
+					local a0: Vector3? = nil
+					if rangedShot then
+						local hand = player.Character and player.Character:FindFirstChild(if wpn.family == "bow" then "LeftHand" else "RightHand")
+						a0 = if hand and hand:IsA("BasePart") then hand.Position + hrp.CFrame.LookVector * (if wpn.motion == "CROSSBOW" then 1.25 else 0.40)
+							else hrp.Position + Vector3.new(0, 1.1, 0)
+					end
+					local landed, contactPos
+					if shotLanded then
+						landed, contactPos = strikeEnemy(e, mult, hrp.Position, if combo >= 3 and moveId == "rush" then 6 elseif mv.stagger then 5 else 2.5, mv.stagger or (moveId == "rush" and combo >= 3) or wpn.family == "blunt", nil, nil, hitActionSeq, nil, moveId == "rush", basicBeat, a0)
+					end
+					if landed and e.ac.dead then defeatedAt = e.root.Position end
 					if landed then hits += 1 end
 					shots += 1
-					if rangedShot then
-						-- [발사 위치] 활은 왼손의 활대에서, 석궁은 오른손의 볼트 레일에서 시작한다.
-						local hand = player.Character and player.Character:FindFirstChild(if wpn.family == "bow" then "LeftHand" else "RightHand")
-						local a0 = if hand and hand:IsA("BasePart") then hand.Position + hrp.CFrame.LookVector * (if wpn.motion == "CROSSBOW" then 1.25 else 0.40)
-							else hrp.Position + Vector3.new(0, 1.1, 0)
-						local b0 = e.root.Position + Vector3.new(0, 1.2, 0)
+					if rangedShot and a0 then
+						local b0 = contactPos or (e.root.Position + Vector3.new(0, 1.2, 0))
 						if not shotLanded then
 							-- [실제 빗나감] 기하학적 목표 옆을 지나가게 하여 확정 명중과 화면 연출 불일치를 없앤다.
 							local side = if comboRng:NextNumber() < 0.5 then -1 else 1
 							b0 += hrp.CFrame.RightVector * side * (3 + dist * 0.055)
 								+ Vector3.new(0, if comboRng:NextNumber() < 0.5 then 1.2 else -0.9, 0)
+						elseif not landed then
+							-- 적의 실제 회피/보호 상태도 빗나감으로 표시한다. 추가 난수나 피해는 없다.
+							b0 += hrp.CFrame.RightVector * (e.tacticSide or 1) * (3 + dist * 0.055)
 						end
 						arrowTrail(a0, b0, nil, nil, wpn.motion, moveId ~= "rush")
 					end
