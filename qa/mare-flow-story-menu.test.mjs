@@ -1665,8 +1665,19 @@ test('지식 순환 길잡이는 정확한 의뢰 카드와 서버 승인 탐험
  assert.ok(nav.includes('card.id == step.cardId and card.studyReady and not card.found'));
  assert.ok(nav.includes('H.showCardDetail(card)'));
  assert.ok(view.includes('studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil'));
- assert.ok(view.includes('exploreSite = q.exploreSite, cardId = q.cardId'));
+ assert.ok(view.includes('exploreSite = q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId, cardId = q.cardId'));
  const knowledge=fs.readFileSync(root+'/src/ServerScriptService/Services/Knowledge.luau','utf8');
  assert.ok(knowledge.includes('if sc.portId == state.portId then guide.localTargets[node.id] = true end'));
  assert.ok(knowledge.includes('targets = targets'));
+});
+
+
+test('통합 길잡이는 보상·정비·실제 교역 견적·직책·전투·성장과 항로를 기존 상세 화면에 연결한다',()=>{
+ const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ for(const token of ['완료 조건 충족','hullRatio < 0.5','crewRatio < 0.5','yard.repairCost','yard.hireCost','yard.supplyCost','H.tradeProfit(good, qty)','good.absorb','route.cargoProfit','not route.locked','recommendation.changes','recommendation.seats[seat.id] ~= seat.seatId','not skill.locked','not tech.owned and not tech.blocked','candidate.canCarry','candidate.netCost <= coins','gear.owned and not gear.equipped','view.war.next','nearRoute.days','항해 비용·시세 변동 별도']) assert.ok(guide.includes(token),token);
+ assert.ok(guide.indexOf('if not pick then\n\t\t\tlocal bestGood')<guide.indexOf('step = if knowledgeStep and not knowledgeStep.block'));
+ assert.ok(nav.includes('H.techSelectedId = step.techId'));
+ assert.ok(nav.includes('H.openDeck(true)'));
+ assert.ok(game.includes('sectionPage == "maintenance" or sectionPage == "compare"'));
 });
