@@ -10495,15 +10495,29 @@ local function renderYard(page)
 		-- 선단 편성: 기함 외에 실제 배를 최대 3척 거느린다
 		local fleetHeader = add(function() return mkHeader(content, string.format("선단 편성 (기함 + %d/%d척)", #view.fleet.ships, view.fleet.max)) end)
 		fleetHeader.Name = "YardSectionFleet"
+		local fleet = view.fleet
+		local daily = fleet.dailyUpkeep or (fleet.escorts * 15 + #fleet.ships * fleet.upkeep)
+		H.statStrip({
+			{ "전체 적재량", string.format("%d/%d", sh.cargoUsed, sh.cargoCapacity), current = sh.cargoUsed, maximum = sh.cargoCapacity, tone = "key" },
+			{ "빈 화물칸", tostring(math.max(0, sh.cargoCapacity - sh.cargoUsed)), tone = "key" },
+			{ "선단 기준 속도", string.format("%.1f", fleet.speed), tone = "key" },
+			{ "항해 중 유지비", H.commas(daily) .. "코인/일", tone = "key" },
+			{ "전체 승조원", tostring(fleet.totalCrew or sh.crew), tone = "key" },
+			{ "전투 포문", tostring(fleet.totalCannons or sh.cannons), tone = "key" },
+		})
 		add(function()
-			return mkLabel(content, string.format("화물 +%d · 속도 %d(가장 느린 배 기준) · 유지 %d코인/척/일 · 다음 배 명성 %d", view.fleet.cargo, view.fleet.speed, view.fleet.upkeep, view.fleet.fameNeed), 12, COLORS.muted, false)
+			return mkRow(content, "선단 유지비 부담", string.format("호위함 포함 · 5일 항해 %s코인 / 10일 %s코인\n%s\n다음 배 필요 명성 %d · 속도는 기상·호위함 효과 적용 전", H.commas(daily * 5), H.commas(daily * 10), if daily > 0 then "현재 자금으로 유지비만 " .. tostring(math.floor(view.player.coins / daily)) .. "일 부담 가능" else "현재 추가 유지비 없음", fleet.fameNeed), nil, 88)
 		end)
 		for _, f in view.fleet.ships do
 			add(function()
-				local frow = mkRow(content, string.format("%d번함 · %s", f.index, f.name), string.format("선체 %d/%d · 포 %d · 화물 %d · 속도 %d", f.hull, f.maxHull, f.cannons, f.cargo, f.speed), {
+				local capacity = f.capacityAfterSale or sh.cargoCapacity
+				local excess = math.max(0, sh.cargoUsed - capacity)
+				local sub = string.format("선체 %d/%d · 포 %d · 화물 %d · 속도 %.1f\n매각 후 전체 화물 %d → %d · 기준 속도 %.1f → %.1f\n일 유지비 %d → %d코인 · 잔액 %s코인", f.hull, f.maxHull, f.cannons, f.cargo, f.speed, sh.cargoCapacity, capacity, fleet.speed, f.speedAfterSale or fleet.speed, daily, daily - fleet.upkeep, H.commas(view.player.coins + f.sell))
+				if excess > 0 then sub ..= "\n매각 전 화물 " .. tostring(excess) .. "칸 비우기 필요" end
+				local frow = mkRow(content, string.format("%d번함 · %s", f.index, f.name), sub, {
 					{ text = "기함으로", color = COLORS.blue, onClick = function() call("SetFlagship", { index = f.index }) end },
-					{ text = string.format("매각 %d", f.sell), color = COLORS.red, onClick = function() call("SellFleetShip", { index = f.index }) end },
-				}, 96)
+					{ text = string.format("매각 %d", f.sell), color = COLORS.red, enabled = excess == 0, onClick = function() call("SellFleetShip", { index = f.index }) end },
+				}, 128)
 				local fsi = SHIP_ICON[f.id or ""] or SHIP_ICON.frigate
 				withIcon(frow, fsi[1], fsi[2], fsi[3], 80)
 				return frow
@@ -10513,9 +10527,19 @@ local function renderYard(page)
 			for _, s in yard.ships do
 				if not s.locked and s.price > 0 then
 					add(function()
-						return mkRow(content, string.format("선단에 추가: %s", s.name), string.format("포 %d · 화물 %d · 속도 %d · 선체 %d", s.cannons, s.cargo, s.speed, s.hull), {
-							{ text = tostring(s.price), color = COLORS.green, enabled = yard.available, onClick = function() call("BuyFleetShip", { shipId = s.id }) end },
-						}, 56)
+						local after = s.fleetAfter
+						local sub = string.format("포 %d · 화물 %d · 속도 %.1f · 선체 %d", s.cannons, s.cargo, s.speed, s.hull)
+						if after then
+							sub ..= string.format("\n전체 화물 %d → %d (%+d) · 기준 속도 %.1f → %.1f\n승조원 %d → %d · 전투 포문 %d → %d\n일 유지비 %d → %d코인", sh.cargoCapacity, after.capacity, after.capacity - sh.cargoCapacity, fleet.speed, after.speed, fleet.totalCrew or sh.crew, after.crew, fleet.totalCannons or sh.cannons, after.cannons, daily, daily + fleet.upkeep)
+						end
+						local short = math.max(0, s.price - view.player.coins)
+						local fameShort = math.max(0, fleet.fameNeed - view.player.fame)
+						sub ..= if short > 0 then "\n부족 자금 " .. H.commas(short) .. "코인" else "\n구매 후 잔액 " .. H.commas(view.player.coins - s.price) .. "코인"
+						if fameShort > 0 then sub ..= "\n부족 명성 " .. tostring(fameShort) end
+						if not yard.available then sub ..= "\n조선소 있는 항구 필요" end
+						return mkRow(content, string.format("선단에 추가: %s", s.name), sub, {
+							{ text = tostring(s.price), color = COLORS.green, enabled = yard.available and short == 0 and fameShort == 0, onClick = function() call("BuyFleetShip", { shipId = s.id }) end },
+						}, 128)
 					end)
 				end
 			end

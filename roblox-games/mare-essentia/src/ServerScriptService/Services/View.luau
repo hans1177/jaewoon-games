@@ -358,16 +358,27 @@ return function(D, S)
 		view.fleet.ships = {}
 		for i, f in state.fleet do
 			local fd = D.Ships.Ships[f.id]
+			-- [선단 매각 예상] 복제 목록만 바꾸고 기존 선단 계산을 그대로 사용한다.
+			local preview = table.clone(state)
+			preview.fleet = table.clone(state.fleet)
+			table.remove(preview.fleet, i)
 			table.insert(view.fleet.ships, {
 				index = i, id = f.id, name = fd.name, hull = f.hull, maxHull = fd.hull, cargo = fd.cargo, cannons = fd.cannons,
 				speed = fd.speed, sell = math.floor(fd.price * 0.5), sailDesign = D.Ships.sanitizeSailDesign(f.sailDesign),
+				capacityAfterSale = S.State.cargoCapacityFor(preview, def),
+				speedAfterSale = S.State.fleetSpeed(preview, def.speed),
+				crewAfterSale = S.State.totalCrew(preview),
+				cannonsAfterSale = def.cannons + S.State.fleetCannons(preview),
 			})
 		end
 		view.fleet.max = S.State.MAX_FLEET
 		view.fleet.fameNeed = 20 + #state.fleet * 30
 		view.fleet.upkeep = 25
 		view.fleet.cargo = S.State.fleetCargo(state)
-		view.fleet.speed = S.State.fleetSpeed(state, S.State.shipDef(state).speed)
+		view.fleet.speed = S.State.fleetSpeed(state, def.speed)
+		view.fleet.dailyUpkeep = state.escorts * 15 + #state.fleet * view.fleet.upkeep
+		view.fleet.totalCrew = S.State.totalCrew(state)
+		view.fleet.totalCannons = def.cannons + S.State.fleetCannons(state)
 		do
 			local nat = D.Ports.Nations[port.country]
 			view.rep = { name = if nat then nat.name else port.country, value = state.rep[port.country] or 0, bonus = S.Trade.repBonus(state), tariff = S.Trade.tariffRate(state) }
@@ -595,6 +606,18 @@ return function(D, S)
 				locked = "연구 필요: " .. D.Tech.Tech[s.techReq].name
 			end
 			locked = locked or D.Ships.saleBlock(s, culture, state.nationId, state.portId, state.careers.adventure.level)
+			local fleetAfter
+			if #state.fleet < S.State.MAX_FLEET and not locked and s.price > 0 then
+				local preview = table.clone(state)
+				preview.fleet = table.clone(state.fleet)
+				table.insert(preview.fleet, { id = s.id, hull = s.hull })
+				fleetAfter = {
+					capacity = S.State.cargoCapacityFor(preview, def),
+					speed = S.State.fleetSpeed(preview, def.speed),
+					crew = S.State.totalCrew(preview),
+					cannons = def.cannons + S.State.fleetCannons(preview),
+				}
+			end
 			table.insert(view.shipyard.ships, {
 				id = s.id,
 				rowed = s.rowed, nation = s.nation, regions = s.regions,
@@ -609,6 +632,7 @@ return function(D, S)
 				crew = s.crew,
 				fuelPerDay = s.fuelPerDay, rowed = s.rowed,
 				-- [교체 예고] 기존 절반값 보상과 선단·기술을 포함한 실제 화물칸 예상치.
+				fleetAfter = fleetAfter,
 				tradeIn = math.floor(def.price * 0.5),
 				netCost = s.price - math.floor(def.price * 0.5),
 				capacityAfter = S.State.cargoCapacityFor(state, s),

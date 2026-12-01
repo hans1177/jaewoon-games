@@ -2198,3 +2198,14 @@ test('개조 예상 내구도와 부족 자금 및 화물 한도는 구매 규�
   assert.equal(Math.max(0,used-cap)>0,used>cap);
  }
 });
+
+test('선단 매각과 추가 예상은 복제 목록과 기존 실제 계산을 사용한다',()=>{
+ const view=fs.readFileSync(`${root}/src/ServerScriptService/Services/View.luau`,'utf8');
+ for(const token of ['preview.fleet = table.clone(state.fleet)','table.remove(preview.fleet, i)','table.insert(preview.fleet, { id = s.id, hull = s.hull })','capacityAfterSale = S.State.cargoCapacityFor(preview, def)','speedAfterSale = S.State.fleetSpeed(preview, def.speed)','crew = S.State.totalCrew(preview)','cannons = def.cannons + S.State.fleetCannons(preview)','state.escorts * 15 + #state.fleet * view.fleet.upkeep']) assert.ok(view.includes(token),token);
+ for(const token of ['fleet.dailyUpkeep','daily * 5','daily * 10','math.max(0, sh.cargoUsed - capacity)','enabled = excess == 0','after.capacity - sh.cargoCapacity','short == 0 and fameShort == 0','call("BuyFleetShip"','call("SellFleetShip"','call("SetFlagship"']) assert.ok(game.includes(token),token);
+ for(let escorts=0;escorts<=3;escorts++) for(let ships=0;ships<=3;ships++) for(let days=1;days<=10;days++){
+  const daily=escorts*15+ships*25;
+  assert.equal(daily*days,escorts*15*days+ships*25*days);
+  if(ships>0)assert.equal(daily-25,escorts*15+(ships-1)*25);
+ }
+});
