@@ -13827,7 +13827,7 @@ do
 		yard = "yard", battle = "battle", war = "battle", gwent = "board", crew = "board", explore = "explore",
 	}
 	local KIND_TAB = {
-		visit = "route", field = "explore", discover = "explore", war_clear = "war", win = "battle",
+		visit = "route", field = "explore", discover = "explore", discover_card = "explore", war_clear = "war", win = "battle",
 		duel_leader = "gwent", understand = "scholar", understand_card = "scholar", chronicle = "quest", choice = "quest",
 	}
 
@@ -13865,7 +13865,7 @@ do
 		local hullRatio = (ship.hull or 0) / math.max(1, ship.maxHull or 1)
 		local crewRatio = (ship.crew or 0) / math.max(1, ship.maxCrew or 1)
 		local coins = p.coins or 0
-		if hullRatio < 0.5 and (yard.missing or 0) > 0 and (yard.repairCost or math.huge) <= coins then
+		if hullRatio < 0.5 and (yard.missing or 0) > 0 and (yard.repairUnitCost or yard.repairCost or math.huge) <= coins then
 			return { text = "선체 수리 먼저 하기", tab = "yard", page = "maintenance", progress = string.format("선체 %d/%d", ship.hull, ship.maxHull), why = "전투·출항 전 정비 권장" }
 		end
 		if crewRatio < 0.5 and (yard.hireCost or math.huge) <= coins then
@@ -14090,17 +14090,44 @@ do
 						end
 					end
 				end
-			elseif (pick.kind == "field" or pick.kind == "visit") and pick.portId and pick.portId ~= here then
+			-- [이야기 길잡이] 지정 장소에서만 진행되는 발견 의뢰도 실제 목적지와 현장 상세로 연결한다.
+			elseif (pick.kind == "field" or pick.kind == "visit" or pick.kind == "discover_card") and pick.portId and pick.portId ~= here then
 				step.text, step.tab, step.portId, step.page = (pick.portName or "목적지") .. "으로 출항하기", "route", pick.portId, nil
-			elseif pick.kind == "field" and pick.exploreSite then
+			elseif (pick.kind == "field" or pick.kind == "discover_card") and pick.exploreSite then
+				step.tab, step.page, step.siteId = "explore", nil, pick.exploreSite
+				local foundSite = false
 				for _, site in view.sites or {} do
 					if site.id == pick.exploreSite then
-						step.siteId = site.id
+						foundSite = true
+						step.text = site.name .. (if site.fieldCheckpoint then " 탐험 이어하기" else " 탐험하기")
 						if not site.unlocked then step.block = site.locked or "탐험 조건 확인"
 						elseif site.left == 0 then step.block = "남은 조사 기회 없음 · 의뢰 조건 확인" end
 						break
 					end
 				end
+				if not foundSite then step.block = "현재 항구에 지정 탐험지가 없음 · 의뢰 조건 확인" end
+			elseif pick.kind == "starter_repair" and yard.field then
+				-- 응급 수리는 60%까지만 가능하다. 완료할 수 있는 조선항으로 안내하되 기존 항해 조건은 재검사한다.
+				local best, bestReady
+				for _, route in view.routes or {} do
+					if route.yard and not route.locked then
+						local ready = route.supplies <= (ship.supplies or 0) and (route.coal or 0) <= (ship.coal or 0)
+						if not best or (ready and not bestReady) or (ready == bestReady and route.distanceKm < best.distanceKm) then
+							best, bestReady = route, ready
+						end
+					end
+				end
+				if best then
+					step.text, step.tab, step.portId, step.page = best.name .. " 조선소에서 완전 수리하기", "route", best.id, nil
+					step.why = "현재 항구는 응급 수리만 가능 · 선체 최대 내구도 필요"
+				else
+					step.text, step.tab, step.page = "해도에서 조선항 찾기", "map", nil
+					step.block = "현재 개방된 조선항 항로 없음 · 항해 조건 확인"
+				end
+			elseif pick.kind == "starter_deck" then
+				step.deck = true
+			elseif pick.kind == "starter_practice" or pick.id == "intro_card_3" then
+				step.cardBattle = true
 			elseif pick.kind == "war_clear" and pick.warId then
 				for _, war in view.wars or {} do
 					if war.id == pick.warId then step.warId = war.id; step.block = war.blocked; break end
@@ -23073,9 +23100,9 @@ function H.goAdvice(tab, step)
 			end
 		end
 	end
-	if step and tab == "gwent" and step.deck and H.openDeck then
+	if step and tab == "gwent" and (step.deck or step.cardBattle) and H.openDeck then
 		openTab("gwent")
-		H.openDeck(true)
+		H.openDeck(true, if step.deck then "deck" else "battle")
 		return
 	end
 	if step then
