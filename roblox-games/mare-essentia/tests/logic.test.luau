@@ -2106,6 +2106,21 @@ do
 	poor.portId = "london"
 	local okP, msgP = act(poor, "BuyFleetShip", { shipId = "fluyt" })
 	check("fleet: needs fame/coins", not okP and msgP ~= nil)
+	-- 유지비로 선단이 줄어 화물 초과 상태가 된 경우에도 실패한 기함 교체는 원상태를 보존한다.
+	local swap: any = newState()
+	swap.ship.id, swap.ship.crew, swap.ship.hull = "caravel", 20, 80
+	swap.fleet = { { id = "fluyt", hull = 90 } }
+	swap.cargo.wool = S.State.cargoCapacity(swap) + 100
+	local oldFleet, oldCoins, oldCargo = swap.fleet[1], swap.coins, swap.cargo.wool
+	check("fleet: rejected flagship switch preserves crew", not act(swap, "SetFlagship", { index = 1 })
+		and swap.ship.crew == 20 and swap.ship.id == "caravel" and swap.ship.hull == 80
+		and swap.fleet[1] == oldFleet and swap.coins == oldCoins and swap.cargo.wool == oldCargo)
+	check("fleet: rejected sale preserves ship and cargo", not act(swap, "SellFleetShip", { index = 1 })
+		and swap.fleet[1] == oldFleet and swap.coins == oldCoins and swap.cargo.wool == oldCargo)
+	swap.cargo.wool = 1
+	check("fleet: successful flagship switch still applies crew limit", act(swap, "SetFlagship", { index = 1 })
+		and swap.ship.id == "fluyt" and swap.ship.crew == D.Ships.Ships.fluyt.crew and swap.cargo.wool == 1)
+
 end
 
 -- 13e. 보물지도 --------------------------------------------------------
