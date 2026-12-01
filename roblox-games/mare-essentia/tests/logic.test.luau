@@ -1496,6 +1496,21 @@ do
 	wreck.ship.hull = 5
 	ok = act(wreck, "Sail", { portId = "amsterdam" })
 	check("damaged ship cannot sail", ok == false)
+	-- 거절된 출항이 미처리 사건과 기존 항해 보상을 지우지 않는지 확인한다.
+	wreck.voyageChoice = { kind = "merchant", amount = 50 }
+	wreck.voyageBonusDays = 3
+	wreck.seaBoss = { id = "kraken" }
+	local oldChoice, oldBoss = wreck.voyageChoice, wreck.seaBoss
+	local oldDay, oldSupply = wreck.day, wreck.ship.supplies
+	check("rejected damaged departure preserves pending voyage", not act(wreck, "Sail", { portId = "amsterdam" })
+		and wreck.voyageChoice == oldChoice and wreck.voyageBonusDays == 3 and wreck.seaBoss == oldBoss
+		and wreck.day == oldDay and wreck.ship.supplies == oldSupply)
+	local locked = newState()
+	locked.voyageBonusDays = 4
+	locked.voyageChoice = { kind = "merchant", amount = 20 }
+	check("rejected locked destination preserves pending voyage", not act(locked, "Sail", { portId = "nagasaki" })
+		and locked.voyageBonusDays == 4 and locked.voyageChoice ~= nil)
+
 end
 
 -- 6. 증기선: 연구 → 구매 → 석탄 소모 ---------------------------------------
