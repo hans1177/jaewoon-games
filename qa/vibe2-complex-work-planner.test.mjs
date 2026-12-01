@@ -2047,33 +2047,6 @@ test('complex condition boundary coverage keeps six numeric references and mixed
  }
 });
 
-test('deterministic complex synthesis avoids repeated reads while rechecking the final source revision',t=>{
- const {repo,root}=fixture(t),file=path.join(root,'game.js');
- const source='const defaults={dead:false};\nfunction hit(a){a.hp -= 1;}\n';
- fs.writeFileSync(file,source);
- const opts={sourceRoot:root,responsibleFiles:['game.js'],target:'web',repositoryRoot:repo,
-  order:{gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,goal:'함수 hit에서 a.dead이면 중단해'}};
- const originalRead=fs.readFileSync;
- let reads=0,simulateStale=false;
- const mocked=t.mock.method(fs,'readFileSync',function(filename,...args){
-  const value=originalRead.call(fs,filename,...args);
-  if(String(filename)!==file)return value;
-  reads++;
-  return simulateStale&&reads===3?source+'// external source change':value;
- });
- const result=compileSourceBoundComplexRequest(opts);
- assert.equal(result.status,'CANDIDATE',JSON.stringify(result.unresolved));
- assert.equal(reads,3,'one source index read, one synthesis read, one final revision read');
- assert.equal(result.candidate.complexRepair.attempts.length,1);
- assert.equal(result.candidate.complexRepair.selection.validated,1);
- assert.equal(result.candidate.runtimeVerified,false);
- reads=0;simulateStale=true;
- const stale=compileSourceBoundComplexRequest(opts);
- assert.equal(stale.status,'BLOCKED');
- assert.equal(stale.unresolved[0].code,'VIBE2_COMPLEX_STALE_SOURCE');
- mocked.mock.restore();
- assert.equal(fs.readFileSync(file,'utf8'),source);
-});
 
 
 // [자가 문제 해결] 기존 OR 조기 반환이 실패 후보로 등록되면 같은 요구의 분리 조건 대안을 합성한다.
@@ -2113,4 +2086,32 @@ test('deterministic complex synthesis generates a scoped guard alternative after
  assert.equal(candidate.runtimeVerified,false);
  assert.equal(candidate.sourceWrite,false);
  assert.equal(fs.readFileSync(file,'utf8'),original);
+});
+
+test('deterministic complex synthesis avoids repeated reads while rechecking the final source revision',t=>{
+ const {repo,root}=fixture(t),file=path.join(root,'game.js');
+ const source='const defaults={dead:false};\nfunction hit(a){a.hp -= 1;}\n';
+ fs.writeFileSync(file,source);
+ const opts={sourceRoot:root,responsibleFiles:['game.js'],target:'web',repositoryRoot:repo,
+  order:{gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,goal:'함수 hit에서 a.dead이면 중단해'}};
+ const originalRead=fs.readFileSync;
+ let reads=0,simulateStale=false;
+ const mocked=t.mock.method(fs,'readFileSync',function(filename,...args){
+  const value=originalRead.call(fs,filename,...args);
+  if(String(filename)!==file)return value;
+  reads++;
+  return simulateStale&&reads===3?source+'// external source change':value;
+ });
+ const result=compileSourceBoundComplexRequest(opts);
+ assert.equal(result.status,'CANDIDATE',JSON.stringify(result.unresolved));
+ assert.equal(reads,3,'one source index read, one synthesis read, one final revision read');
+ assert.equal(result.candidate.complexRepair.attempts.length,1);
+ assert.equal(result.candidate.complexRepair.selection.validated,1);
+ assert.equal(result.candidate.runtimeVerified,false);
+ reads=0;simulateStale=true;
+ const stale=compileSourceBoundComplexRequest(opts);
+ assert.equal(stale.status,'BLOCKED');
+ assert.equal(stale.unresolved[0].code,'VIBE2_COMPLEX_STALE_SOURCE');
+ mocked.mock.restore();
+ assert.equal(fs.readFileSync(file,'utf8'),source);
 });
