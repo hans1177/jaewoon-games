@@ -1845,10 +1845,26 @@ export function assessVibeCodingCapabilities({recipes=[],attempts=[],failures=[]
     capabilityResult('C06',verifiedCandidates.length>=2,verifiedCandidates.length>=2?[]:['PAIRED_VERIFIED_CANDIDATES_REQUIRED'],{
       winnerId:verifiedCandidates.length>=2?verifiedCandidates[0].id:null,comparisonOnly:true
     });
-  const goodTransfers=capabilityRows(transfers).filter(t=>t.sourceGenre&&t.targetGenre&&t.sourceGenre!==t.targetGenre
-    &&capabilityProof(t.sourceProof)&&capabilityProof(t.targetProof)
-    &&t.preconditionsMatch===true&&t.protectedStatePreserved===true);
-  const c07=capabilityResult('C07',goodTransfers.length>0,goodTransfers.length?[]:['BOTH_GENRES_REQUIRE_QA'],{
+  // [교차 응용] 다른 게임의 독립 실행 증거만 인정한다. 원본 코드 복사나 과거 PASS 전이는 허용하지 않는다.
+  const goodTransfers=[],transferIds=new Set(),targetEvidenceIds=new Set();
+  for(const t of capabilityRows(transfers)){
+    const id=capabilityClean(t?.id),source=t?.sourceProof,target=t?.targetProof;
+    const sourceGame=capabilityClean(source?.gameId),targetGame=capabilityClean(target?.gameId);
+    const sourceGenre=capabilityEngine(t?.sourceGenre),targetGenre=capabilityEngine(t?.targetGenre);
+    const sourceEngine=capabilityEngine(source?.engine),targetEngine=capabilityEngine(target?.engine);
+    const sourceEvidence=capabilityClean(source?.evidenceId||source?.proof?.evidenceId||source?.verification?.evidenceId);
+    const targetEvidence=capabilityClean(target?.evidenceId||target?.proof?.evidenceId||target?.verification?.evidenceId);
+    if(!id||transferIds.has(id)||!sourceGame||!targetGame||sourceGame===targetGame||
+      !sourceGenre||!targetGenre||sourceGenre===targetGenre||
+      capabilityEngine(source?.genre)!==sourceGenre||capabilityEngine(target?.genre)!==targetGenre||
+      !['web','roblox','unity'].includes(sourceEngine)||!['web','roblox','unity'].includes(targetEngine)||
+      (sourceEngine!==targetEngine&&t.nativeAdaptationVerified!==true)||
+      !capabilityProof(source)||!capabilityProof(target,sourceRevision)||
+      !sourceEvidence||!targetEvidence||sourceEvidence===targetEvidence||targetEvidenceIds.has(targetEvidence)||
+      t.preconditionsMatch!==true||t.protectedStatePreserved!==true)continue;
+    transferIds.add(id);targetEvidenceIds.add(targetEvidence);goodTransfers.push(t);
+  }
+  const c07=capabilityResult('C07',goodTransfers.length>0,goodTransfers.length?[]:['BOTH_GENRES_REQUIRE_QA','DISTINCT_GAME_AND_FRESH_TARGET_EVIDENCE_REQUIRED'],{
     eligibleTransfers:Object.freeze(goodTransfers.map(t=>t.id))
   });
   const eligibleHoldouts=capabilityRows(holdouts).filter(h=>h.blind===true&&h.fixedTasks===true&&
@@ -2130,7 +2146,8 @@ export function candidateTournamentPolicy({task={},masteryInput={}}={}){
 }
 
 function phase4GeneralizationBenchmarkCases(experienceInput={},companyQueueInput={}){
-  const catalogGames=uniq((companyQueueInput?.items||[]).map(row=>clean(row?.gameId)).filter(Boolean)).sort();
+  const catalogRows=(companyQueueInput?.items||companyQueueInput?.projects||[])
+    .filter(row=>clean(get(row,'gameId','id')));
   const cases=[];
   const normalizedExperience=createVibeExperienceMemory(experienceInput);
   for(const record of normalizedExperience.records||[]){
@@ -2142,7 +2159,19 @@ function phase4GeneralizationBenchmarkCases(experienceInput={},companyQueueInput
       ...(record?.capabilityApplications||[]).map(row=>clean(row?.gameId)),
       ...(record?.capabilityBenchmarks||[]).map(row=>clean(row?.gameId))
     ].filter(Boolean));
-    const holdoutGameId=catalogGames.find(gameId=>!seenGames.has(gameId))||null;
+    // 명시된 플랫폼이 다른 게임은 제외한다. 같은 플랫폼의 새 장르를 우선하고,
+    // 레거시 플랫폼 미기재 항목은 기존 분석 전용 screen으로만 유지한다.
+    const targetEngine=lower(record.engine)||'web';
+    const sourceGenre=lower(projectGenre(catalogRows.find(row=>clean(get(row,'gameId','id'))===clean(record.gameId))||record));
+    const candidates=catalogRows.map(row=>{
+      const gameId=clean(get(row,'gameId','id'));
+      const platform=lower(get(row,'selectedPlatform','targetPlatform','INITIAL_TARGET_PLATFORM'));
+      const compatible=platform===targetEngine||(targetEngine==='web'&&webBaselinePassed(row));
+      const genre=lower(projectGenre(row));
+      return {gameId,compatible,unknown:!platform,differentGenre:Boolean(sourceGenre&&genre&&genre!==sourceGenre)};
+    }).filter(row=>!seenGames.has(row.gameId)&&(row.compatible||row.unknown))
+      .sort((a,b)=>Number(b.compatible)-Number(a.compatible)||Number(b.differentGenre)-Number(a.differentGenre)||a.gameId.localeCompare(b.gameId));
+    const holdoutGameId=candidates[0]?.gameId||null;
     const pairId=`phase4-pair-${hash([clean(record.id),holdoutGameId||'unassigned'].join('|'))}`;
     const unseenProblemFingerprint=holdoutGameId?`phase4-unseen-${hash([clean(record.id),holdoutGameId,'screen-v1'].join('|'))}`:null;
     cases.push({
@@ -2155,7 +2184,7 @@ function phase4GeneralizationBenchmarkCases(experienceInput={},companyQueueInput
       productionPreemptible:true,
       capabilityId:clean(record.id),
       sourceGameId:clean(record.gameId)||null,
-      targetEngine:lower(record.engine)||'web',
+      targetEngine,
       holdoutGameId,
       pairId,
       unseenProblemFingerprint,
