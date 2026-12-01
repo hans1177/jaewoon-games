@@ -2557,6 +2557,37 @@ test('autonomous benchmark response requires independent runtime proof and stays
   assert.equal(stale.eligible,false);
 });
 
+
+test('measured weakness routes into existing same-platform coding curriculum without duplicate tasks',()=>{
+ const revision='a'.repeat(40);
+ const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+ const attempt=(n,result,extra={})=>({evidenceId:'weak-'+n,sourceRevision:revision,proof,
+  domain:'SAVE',genre:'rpg',platform:'ROBLOX',benchmarkVersion:'fixed-v1',
+  independentQaRecorded:true,regressionRecorded:true,result,modelCalls:0,
+  regressionDetected:result==='FAIL',...extra});
+ const evidence={attempts:[attempt(1,'PASS'),attempt(2,'FAIL'),attempt(3,'FAIL')]};
+ const result=refreshLearningMotor({queueInput:{tasks:[],capabilityEvidence:evidence}});
+ const idle=result.idlePractice;
+ assert.equal(idle.targetedCodingPracticeDrills,1);
+ const focused=idle.drills.find(row=>row.improvementOnly&&row.robloxCodePractice);
+ assert.ok(focused);
+ assert.equal(focused.platformProfile,'roblox');
+ assert.equal(focused.measurement.focus,'REGRESSION');
+ assert.equal(focused.measurement.samples,3);
+ assert.equal(idle.drills.filter(row=>row.id===focused.id).length,1);
+ const task=injectIdlePracticeTask({tasks:[]},idle).task;
+ assert.equal(task.target,'roblox');
+ assert.equal(task.robloxPracticeDrill,focused.robloxPracticeDrill);
+ assert.match(task.goal,/measuredPracticeFocus=REGRESSION/);
+ assert.ok(task.evidence.includes('production-pass:NO'));
+ assert.equal(task.paidResourceRequired,false);
+ assert.deepEqual(task.responsibleFiles,[]);
+ const weak=buildIdlePracticeQueue(createMasteryState(),{capabilityEvidence:{attempts:evidence.attempts.slice(0,2)}});
+ assert.equal(weak.targetedCodingPracticeDrills,0);
+ const healthy=buildIdlePracticeQueue(createMasteryState(),{capabilityEvidence:{attempts:[attempt(4,'PASS'),attempt(5,'PASS'),attempt(6,'PASS')]}});
+ assert.equal(healthy.targetedCodingPracticeDrills,0);
+});
+
 test('two consecutive unimproved failures pause identical practice generations without blocking other drills',()=>{
   const idle={drills:[{id:'adaptive-combat',kind:'REPRO_DRILL',domains:['COMBAT']},
     {id:'gap-save',kind:'MINI_GAME_SYSTEM_DRILL',domains:['SAVE']}]};
