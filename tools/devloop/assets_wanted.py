@@ -1156,7 +1156,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
     if landmark_targets and not os.path.islink(town_directory):
         landmark = landmark_targets[slot % len(landmark_targets)]
         query_aliases[landmark[0]] = ("Sultan Ahmed Mosque", "Istanbul camii", "Ottoman mosque")
-        targets = [landmark] + targets[:2]
+        targets = (landmark,) + targets[:2]
     held_uids = set()
     held_hashes = set()
     for held_directory in (directory, town_directory):
