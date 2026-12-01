@@ -8,6 +8,7 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import {assertWebVibeWorkerEnvironment,chooseWebVibeTask,safeWebVibeReplacement,resolveWebVibeSources,proposeWebVibeChange,webLearningCandidate,compileVerifiedWebLearning,synthesizeWebProgressionWithoutModel,synthesizeWebAlgorithmWithoutModel} from '../tools/web-vibe-worker.mjs';
 import {emptyWebVibeQueue} from '../tools/web-vibe-organization.mjs';
+import {applyVerifiedAlgorithmEvolution} from '../tools/vibe2-learning-motor.mjs';
 import {synthesizeVibe59NumericAlgorithm,synthesizeVibe59NumericAlgorithmSource,runVibe59CodeLaboratory,extractVibe59AlgorithmConceptCandidates,renderVibe59NumericLuaAST,createVibe59CodeCandidate,createVibe59CodeCandidates,evaluateVibe59OfflinePatchEvidence} from '../tools/vibe2-v59-autonomy.mjs';
 test('independent WEB worker requires its own credentials and own localhost model endpoint',()=>{
   assert.throws(()=>assertWebVibeWorkerEnvironment({token:''}),/DEDICATED_TOKEN_REQUIRED/);
@@ -1331,4 +1332,44 @@ test('WEB complex intent never falls through to a model on missing scope, mixed 
    geminiImpl:async()=>{calls++;return {text:'{}'}}}),/WEB_VIBE_COMPLEX_SOURCE_BLOCKED/);
  }
  assert.equal(calls,0);assert.equal(fs.readFileSync(path.join(repo,source.relative),'utf8'),source.original);
+});
+
+test('Vibe5.9 canonical verified learning state reaches next numeric candidate without runtime promotion',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-learning-'));
+ const envKey='VIBE2_VERIFIED_LEARNING_STATE_PATH',prior=process.env[envKey];
+ t.after(()=>{if(prior===undefined)delete process.env[envKey];else process.env[envKey]=prior;
+   fs.rmSync(root,{recursive:true,force:true});});
+ const revision='b'.repeat(40),id='qa-next-verified-algorithm';
+ const evidence={evidenceId:id,gameId:'sample',platform:'WEB',domain:'AI',
+  sourceRevision:revision,playtestSourceRevision:revision,actualGamePlaytest:true,
+  gameSourceChanged:true,saveAndBalancePreserved:true,heldOutCases:3,regressionCount:0,
+  result:'PASS',playtestRunId:123456,searchStrategy:'BOUNDED_AST_EVOLUTION_CEGIS',
+  ast:['max',['param',0],['param',1]],proof:{evidenceId:id,sourceRevision:revision,
+   independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true}};
+ const learned=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:[evidence]});
+ assert.equal(learned.added,1);
+ const store=path.join(root,'learning-motor-state.json');
+ fs.writeFileSync(store,JSON.stringify(learned.state));process.env[envKey]=store;
+ const original='function score(x,y){return 0;}\n';
+ fs.writeFileSync(path.join(root,'logic.js'),original);
+ const spec={domain:'AI',functionName:'score',parameters:['x','y'],codeLab:false,
+  examples:[{args:[1,2],output:2},{args:[4,3],output:4},{args:[0,5],output:5}],
+  holdouts:[{args:[8,1],output:8},{args:[-2,-1],output:-1}]};
+ const run=(algorithmSpec=spec)=>createVibe59CodeCandidate({order:{vibe59CodeRequest:{
+  ownerApproved:true,path:'logic.js',algorithmSpec}},sourceRoot:root,responsibleFiles:['logic.js'],target:'web'});
+ const candidate=run();
+ assert.deepEqual(candidate.vibe59AlgorithmLearning.retrievedKnowledgeIds,[id]);
+ assert.equal(candidate.vibe59AlgorithmLearning.source,'CANONICAL_STATE_READ_ONLY');
+ assert.equal(candidate.vibe59AlgorithmLearning.requestedStrategy,'evolution');
+ assert.equal(candidate.algorithmProof.casesPassed,5);
+ assert.equal(candidate.runtimeVerified,false);
+ assert.equal(candidate.sourceWrite,false);
+ assert.equal(run({...spec,domain:'UNRELATED'}).vibe59AlgorithmLearning.retrievedKnowledgeIds.length,0);
+ assert.equal(run({...spec,verifiedConcepts:[]}).vibe59AlgorithmLearning.retrievedKnowledgeIds.length,0);
+ fs.writeFileSync(store,'invalid-json');
+ const fallback=run();
+ assert.equal(fallback.vibe59AlgorithmLearning.source,'CANONICAL_STATE_UNAVAILABLE');
+ assert.deepEqual(fallback.vibe59AlgorithmLearning.retrievedKnowledgeIds,[]);
+ assert.equal(fallback.algorithmProof.casesPassed,5);
+ assert.equal(fs.readFileSync(path.join(root,'logic.js'),'utf8'),original);
 });
