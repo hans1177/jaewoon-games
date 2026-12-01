@@ -1429,3 +1429,36 @@ test('Vibe5.9 whole-function state machine cannot erase original event side effe
   assert.equal(run().vibe59TestPlan.pass,true);
  }
 });
+
+test('Vibe5.9 scoped compound rule preserves existing scalar side effects',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-compound-preservation-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const rule={when:{kind:'compare',op:'lte',left:{kind:'ref',name:'health'},right:{kind:'number',value:25}},
+  then:[{output:'lowHealth',action:'assign',value:{kind:'boolean',value:true}}],
+  otherwise:[{output:'lowHealth',action:'assign',value:{kind:'boolean',value:false}}]};
+ const scenarios=[0,24,25,26,100].map(health=>({name:'health-'+health,
+  initialState:{health,lowHealth:false,hudReady:false,visibleRows:0},
+  expectedState:{lowHealth:health<=25,hudReady:true,visibleRows:4}}));
+ for(const target of ['web','roblox']){
+  const file=target==='web'?'game.js':'main.luau',semi=target==='web'?';':'';
+  const original=(target==='web'?'const saved="save-v1";\nfunction render() {\n':'local saved="save-v1"\nlocal function render()\n')+
+   '  hudReady = true'+semi+'\n  lowHealth = false'+semi+'\n  visibleRows = 4'+semi+'\n'+(target==='web'?'}':'end')+'\n';
+  fs.writeFileSync(path.join(root,file),original);
+  const req={path:file,ownerApproved:true,rewriteExistingFunction:true,preserveExistingBody:true,functionName:'render',rule,scenarios};
+  const run=(request=req)=>createVibe59CodeCandidate({target,sourceRoot:root,
+   responsibleFiles:[file],order:{vibe59CodeRequest:request}});
+  const candidate=run();
+  assert.equal(candidate.vibe59TestPlan.pass,true);
+  assert.equal(candidate.sourceFunctionAutoLocated,true);
+  assert.ok(candidate.vibe59TestPlan.cases.every(row=>row.actualState.hudReady===true&&row.actualState.visibleRows===4));
+  assert.ok(candidate.edits[0].replace.includes('  hudReady = true'+semi+'\n'));
+  assert.ok(candidate.edits[0].replace.includes('\n  visibleRows = 4'+semi));
+  assert.equal(fs.readFileSync(path.join(root,file),'utf8'),original);
+  if(target==='web')assert.equal(candidate.vibe59JsReplay.pass,true);
+  assert.throws(()=>run({...req,preserveExistingBody:false}),/SCENARIO_COUNTEREXAMPLE/);
+  assert.throws(()=>run({...req,scenarios:scenarios.map(row=>({...row,expectedState:{lowHealth:row.expectedState.lowHealth}}))}),
+   /PRESERVATION_SCENARIOS_REQUIRED/);
+  fs.writeFileSync(path.join(root,file),original.replace('visibleRows = 4'+semi,'visibleRows = 4'+semi+'\n  lowHealth = false'+semi));
+  assert.throws(()=>run(),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+ }
+});
