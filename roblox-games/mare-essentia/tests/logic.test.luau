@@ -2091,6 +2091,23 @@ do
 	poor.portId = "london"
 	local okP, msgP = act(poor, "BuyFleetShip", { shipId = "fluyt" })
 	check("fleet: needs fame/coins", not okP and msgP ~= nil)
+	-- 동료 정원을 줄이는 기함 교체가 저장 시 동료 유실로 이어지지 않도록 한다.
+	local roster: any = newState("england")
+	roster.portId = "london"
+	roster.ship.id, roster.ship.hull, roster.ship.crew = "frigate", 150, 20
+	roster.coins = 100000
+	roster.companions = { "c_harrison", "c_newton", "c_halley" }
+	roster.fleet = { { id = "fluyt", hull = 90 } }
+	local oldShip, oldFleet, oldCoins = roster.ship, roster.fleet[1], roster.coins
+	local buyOk, buyMsg = act(roster, "BuyShip", { shipId = "fluyt" })
+	check("동료: 정원 초과 선박 구매 차단", not buyOk and string.find(buyMsg or "", "동료 정원", 1, true) ~= nil
+		and roster.ship == oldShip and roster.coins == oldCoins and #roster.companions == 3)
+	local swapOk, swapMsg = act(roster, "SetFlagship", { index = 1 })
+	check("동료: 정원 초과 기함 변경 차단", not swapOk and string.find(swapMsg or "", "동료 정원", 1, true) ~= nil
+		and roster.ship.id == "frigate" and roster.fleet[1] == oldFleet and #roster.companions == 3)
+	check("동료: 정원 조건 충족 후 변경 허용", act(roster, "Dismiss", { companionId = "c_halley" })
+		and act(roster, "SetFlagship", { index = 1 }) and roster.ship.id == "fluyt" and #roster.companions == 2)
+
 end
 
 -- 13e. 보물지도 --------------------------------------------------------
