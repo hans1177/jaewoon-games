@@ -1645,6 +1645,22 @@ do
 	act(fl, "ResolveBattle", { flee = true })
 	check("flee failure settles battle", fl.pendingBattle == nil and fl.lastBattle.fled == false)
 	check("resolve without battle fails", not (act(fl, "ResolveBattle", {})))
+	local insured: any = newState()
+	insured.insured, insured.coins = true, 1000
+	insured.cargo.wool = 10
+	local opened = act(insured, "Hunt", {})
+	if opened and insured.pendingBattle then
+		insured.pendingBattle.winner = "b"
+		insured.pendingBattle.reason = "sunk"
+		local settled, msg = act(insured, "ResolveBattle", {})
+		check("insured defeat preserves cargo and reports accurately", settled and insured.coins == 1000
+			and insured.cargo.wool == 10 and insured.insured == false
+			and string.find(msg or "", "보험 덕에 손실은 없었다", 1, true) ~= nil
+			and string.find(msg or "", "화물 절반", 1, true) == nil)
+	else
+		check("insured defeat fixture", false)
+	end
+
 
 	-- 승패에 따라 보상/손실이 다르다
 	local win = newState()
@@ -2441,6 +2457,28 @@ do
 	ok, msg = act(st, "ChallengeBoss", { bossId = "sea_serpent" })
 	check("boss cooldown blocks", not ok, msg)
 	check("view lists bosses", #S.View.build(st, ctx).bosses == #D.Bosses.Bosses)
+	-- 보스전은 도망 불가이며, 합산 선체를 기함에 직접 대입하지 않는다.
+	local pending = st.pendingBattle
+	local oldHull, oldCoins = st.ship.hull, st.coins
+	check("boss flee rejected without clearing battle", not act(st, "ResolveBattle", { flee = true })
+		and st.pendingBattle == pending and st.ship.hull == oldHull and st.coins == oldCoins)
+	local fleetBoss: any = newState("england")
+	fleetBoss.careers.battle.level = 10
+	fleetBoss.ship.id = "galleon"
+	fleetBoss.ship.hull = D.Ships.Ships.galleon.hull
+	fleetBoss.fleet = { { id = "fluyt", hull = 100 } }
+	local opened = act(fleetBoss, "ChallengeBoss", { bossId = "sea_serpent" })
+	check("fleet boss starts", opened and fleetBoss.pendingBattle ~= nil)
+	if opened and fleetBoss.pendingBattle then
+		local pb = fleetBoss.pendingBattle
+		local before = fleetBoss.ship.hull
+		pb.hull = before + S.State.fleetHull(fleetBoss) - 20
+		pb.winner, pb.reason = "draw", "stalemate"
+		check("boss distributes fleet damage", act(fleetBoss, "ResolveBattle", {})
+			and fleetBoss.ship.hull == before - 12 and fleetBoss.fleet[1].hull == 92)
+		check("boss cannot settle twice", not act(fleetBoss, "ResolveBattle", {}))
+	end
+
 
 	-- 저장 왕복과 변조 방어
 	local saved = S.State.serialize(st)
