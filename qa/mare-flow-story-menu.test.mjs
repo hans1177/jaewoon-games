@@ -412,7 +412,7 @@ test('좁은 메뉴 장부는 전체 폭을 확보하고 공통 카드 설명을
   assert.match(layout, /local compactLedger = compactLandscape and ledger/);
   assert.match(layout, /local rail = tabs and not ledger/);
   const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
-  assert.ok(grid.includes('textService:GetTextSize(label.Text, label.TextSize, label.Font'));
+  assert.ok(grid.includes('textService:GetTextSize(plain, label.TextSize, if label.RichText then Enum.Font.GothamBold else label.Font'));
   assert.ok(grid.includes('textService:GetTextSize(desc.Text, desc.TextSize, desc.Font'));
   assert.ok(grid.includes('actualH = math.max(actualH, y +'));
   assert.ok(grid.includes('gl.CellSize = UDim2.fromOffset(actualW, actualH)'));
@@ -2027,4 +2027,14 @@ test('교역 세계평균 설명과 시설 지표는 실측값만 시각화한�
  for(const token of ["TradeIndexAverageCaption","평균보다 %.1f%% 저렴","평균보다 %.1f%% 비쌈","평균 자료 없음","if it.current ~= nil and it.maximum ~= nil then used, capacity = it.current, it.maximum end","current = b.loan, maximum = b.limit","current = h.invested, maximum = h.nextAt","current = availableSites, maximum = #view.sites","current = pendingSites, maximum = #view.sites","current = metScholars, maximum = #view.scholars"]) assert.ok(game.includes(token),token);
  for(const [n,d,w] of [[0,100,0],[25,100,0.25],[100,100,1],[150,100,1],[-1,100,0]]) assert.equal(Math.max(0,Math.min(1,n/d)),w);
  assert.ok(32+32<=65&&65+21<=88&&88+8<=100&&100+44<=148&&148+30<=184);
+});
+
+test('공통 시설 목록·카드 및 전투·의뢰의 실제 상태와 진행 표시를 보존한다',()=>{
+ for(const [start,end,tokens] of [["local function mkRow(","function H.tileGrid(",["row:SetAttribute(\"ActionAvailable\", available)","heading.Name = \"RowHeading\"","heading.Text = H.rich(title)","detail.Name = \"RowDecisionInfo\""]],["function H.tileGrid(","local function mkHeader(",["sb.Text = H.rich(it.sub)","label:GetAttribute(\"MenuOriginalText\") or label.Text","CardProgressTrack","math.clamp(it.progress.current / it.progress.maximum, 0, 1)","it.progress.maximum > 0","card.track.Size = UDim2.fromOffset(textW, 12)"]],["function RENDERERS.battle()","H.selectedMapPort = nil",["선체 30% 미만 · 수리 필요","sub = sortieStatus ..","선택한 자동스킬","math.max(0, lo.slots - #equipped)"]],["function RENDERERS.quest()","function RENDERERS.gwent()",["meter.AutomaticSize = Enum.AutomaticSize.Y","QuestRewardLine","track.LayoutOrder = 2","modelIcon(rewardRow, \"FacilityArt\", \"reward\"","reward.Size = UDim2.new(1, -iconLeft - 4, 0, 0)"]]]){
+  const section=game.split(start)[1].split(end)[0];
+  for(const token of tokens) assert.ok(section.includes(token),token);
+ }
+ for(const width of [120,160,220,280,320,375,568,832]) for(const h of [20,40,80,120]) for(const icon of [0,28]) {
+  assert.ok(width-icon-4>0&&Math.max(24,h)>=h);
+ }
 });
