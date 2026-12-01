@@ -931,7 +931,7 @@ test('일지 탭 전환은 목록 처음으로 돌아가고 동일 안내는 하
 
 test('메뉴 안내 카드는 읽기 영역과 활성 조작을 구분한다', () => {
   const home = game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
-  for (const value of ['local cardHeight = 96','mkLabel(b, title, 17,','mkLabel(b, H.shortText(body, 42), 16,','b.AutoButtonColor = tab ~= nil','b.Selectable = tab ~= nil','b.Active = tab ~= nil','if rewards > 0 then cell(3, "보상 받기"']) assert.ok(home.includes(value), value);
+  for (const value of ['local cardHeight = 96','mkLabel(b, title, 17,','mkLabel(b, summary, 16,','b.AutoButtonColor = tab ~= nil','b.Selectable = tab ~= nil','b.Active = tab ~= nil','if rewards > 0 then cell(3, "보상 받기"']) assert.ok(home.includes(value), value);
   for(const width of [160,220,280,320,375,420,568,640,832,1024]) for(const count of [1,2]) {
     const cellWidth = width<420 ? width-6 : (width-6-(count-1)*6)/count;
     assert.ok(cellWidth-16-34>=44 && 96-48>=16*2);
