@@ -1517,8 +1517,11 @@ test('phase 4 generalization candidate enters existing idle practice as paired c
     {gameId:'source-game'},
     {gameId:'game-a'},
     {gameId:'game-b'},
-    {gameId:'holdout-game'}
+    {gameId:'aaa-incompatible',selectedPlatform:'ROBLOX'},
+    {gameId:'a-same-genre',selectedPlatform:'WEB',genre:'rpg'},
+    {gameId:'holdout-game',selectedPlatform:'WEB',genre:'survival'}
   ]};
+  companyQueue.items[0]={gameId:'source-game',selectedPlatform:'WEB',genre:'rpg'};
   const benchmark=buildBenchmarkLadder({},experience,companyQueue);
   assert.equal(benchmark.phase4GeneralizationCases,1);
   const phase4Case=benchmark.cases.find(row=>row.track==='CAPABILITY_GENERALIZATION');
@@ -1561,7 +1564,7 @@ test('phase 4 practice waits when no unseen catalog game exists',()=>{
       {applicationId:'nh-2',taskId:'2',workKey:'g2:w',gameId:'g2',selected:true,finalReviewPass:true,freshTaskQaPass:true,independent:true}
     ]
   }]};
-  const benchmark=buildBenchmarkLadder({},experience,{items:[{gameId:'g1'},{gameId:'g2'}]});
+  const benchmark=buildBenchmarkLadder({},experience,{items:[{gameId:'g1'},{gameId:'g2'},{gameId:'incompatible',selectedPlatform:'ROBLOX'}]});
   const phase4Case=benchmark.cases.find(row=>row.track==='CAPABILITY_GENERALIZATION');
   assert.equal(phase4Case.state,'WAITING_FOR_UNSEEN_GAME');
   const practice=buildIdlePracticeQueue({},benchmark);
@@ -2479,7 +2482,8 @@ test('C01-C08 verified coding contracts support real evidence and reject synthet
     candidates:[{...shown('candidate-1'),id:'winner',regressionCount:0,runtimeMs:4,sameTaskBudget:true,saveAndBalancePreserved:true},
       {...shown('candidate-2'),id:'loser',regressionCount:1,runtimeMs:5,sameTaskBudget:true,saveAndBalancePreserved:true}],
     transfers:[{id:'genre-transfer',sourceGenre:'survival',targetGenre:'rpg',
-      sourceProof:shown('source-qa'),targetProof:shown('target-qa'),preconditionsMatch:true,protectedStatePreserved:true}],
+      sourceProof:{...shown('source-qa'),gameId:'source-game',genre:'survival',engine:'web'},
+      targetProof:{...shown('target-qa'),gameId:'target-game',genre:'rpg',engine:'web'},preconditionsMatch:true,protectedStatePreserved:true}],
     holdouts:[{...shown('holdout-1'),blind:true,fixedTasks:true,modelCalls:0,
       unseenFingerprint:true,result:'PASS'}]};
   const report=assessVibeCodingCapabilities(input);
@@ -2504,6 +2508,25 @@ test('C01-C08 verified coding contracts support real evidence and reject synthet
     .requirements.C05.verified,false);
 });
 
+
+test('cross-game transfer requires independent game-bound fresh evidence and native adaptation when needed',()=>{
+  const sha='a'.repeat(40),proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+  const source={sourceRevision:'b'.repeat(40),evidenceId:'source-proof',gameId:'source-game',genre:'rpg',engine:'web',proof};
+  const target={sourceRevision:sha,evidenceId:'target-proof',gameId:'target-game',genre:'survival',engine:'web',proof};
+  const transfer={id:'transfer',sourceGenre:'rpg',targetGenre:'survival',sourceProof:source,targetProof:target,preconditionsMatch:true,protectedStatePreserved:true};
+  const assess=transfers=>assessVibeCodingCapabilities({sourceRevision:sha,transfers}).requirements.C07;
+  assert.equal(assess([transfer]).verified,true);
+  assert.deepEqual(assess([transfer,{...transfer,id:'duplicate'}]).eligibleTransfers,['transfer']);
+  for(const bad of [
+    {...target,gameId:source.gameId},{...target,evidenceId:source.evidenceId},
+    {...target,sourceRevision:source.sourceRevision},{...target,genre:'rpg'},
+    {...target,gameId:''},{...target,engine:'roblox'},
+    {...target,proof:{...proof,runtime:'FAIL'}},{...target,proof:{...proof,stale:true}}
+  ])assert.equal(assess([{...transfer,targetProof:bad}]).verified,false);
+  assert.equal(assess([{...transfer,protectedStatePreserved:false}]).verified,false);
+  assert.equal(assess([{...transfer,targetProof:{...target,engine:'roblox'},nativeAdaptationVerified:true}]).verified,true);
+  assert.equal(assess([transfer]).countsAsReleasePass,false);
+});
 
 test('autonomous learning selects only measured failure hotspots in existing preemptible practice lane',()=>{
   const state=createMasteryState({
