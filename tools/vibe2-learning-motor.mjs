@@ -1943,19 +1943,50 @@ export function applyVerifiedAlgorithmEvolution(stateInput={},queueInput={}){
   if(added||negative)state.updatedAt=new Date().toISOString();
   return {state,added,negative,rejected};
 }
-export function retrieveVerifiedAlgorithmConcepts({stateInput={},platform='',domain='',max=8}={}){
+export function retrieveVerifiedAlgorithmConcepts({stateInput={},platform='',domain='',gameId='',max=8,includeEvidence=false}={}){
   const memory=normalizeAlgorithmEvolutionMemory(stateInput?.algorithmEvolutionMemory);
-  const platformKey=upper(platform),domainKey=upper(domain);
-  if(!['WEB','ROBLOX'].includes(platformKey)||!domainKey)return [];
-  return memory.concepts.filter(row=>row.verified===true&&row.domain===domainKey
-    &&permittedAlgorithmAST(row.ast)&&capabilityProof(row,row.sourceRevision))
-    .sort((a,b)=>Number(b.platform===platformKey)-Number(a.platform===platformKey)
-      ||a.regressionCount-b.regressionCount||a.id.localeCompare(b.id))
-    .slice(0,Math.max(0,Math.min(8,max))).map(row=>({
-      verified:true,ast:row.ast,proof:row.proof,originPlatform:row.platform,
-      evidenceId:row.id,sourceRevision:row.sourceRevision,
-      requiresFreshHoldoutAndRuntimeQa:true,sourceWriteAuthorized:false
-    }));
+  const platformKey=upper(platform),domainKey=upper(domain),gameKey=clean(gameId);
+  const blocked=[];
+  if(!['WEB','ROBLOX'].includes(platformKey)||!domainKey)return includeEvidence?{concepts:[],blocked}:[];
+  // [실패 예방] 검증된 반례와 성공 기록의 게임·플랫폼·도메인·리비전·전략·벤치마크가
+  // 모두 일치할 때만 해당 개념의 재사용을 막는다. 새 후보 합성과 독립 QA는 계속한다.
+  const valid=row=>row&&clean(row.id)&&clean(row.gameId)&&['WEB','ROBLOX'].includes(row.platform)
+    &&row.domain===domainKey&&capabilityProof(row,row.sourceRevision)
+    &&row.proof?.sourceRevision===row.sourceRevision&&row.proof?.evidenceId===row.id
+    &&row.retrievalEligible!==false&&!row.quarantineReason&&row.infrastructureFailure!==true
+    &&ALGORITHM_LICENSES.has(row.license||'OWN_WORK');
+  const key=row=>JSON.stringify([row.gameId,row.platform,row.domain,row.sourceRevision,row.searchStrategy,row.benchmarkKey]);
+  const failures=new Map();
+  for(const row of memory.failures){
+    if(!valid(row)||!clean(row.benchmarkKey)||!clean(row.searchStrategy)
+      ||!clean(row.counterexampleId)||!clean(row.failureSignature)
+      ||!Number.isInteger(row.regressionCount)||row.regressionCount<0
+      ||['INFRASTRUCTURE_CONTRACT_FAILURE','RUNNER_OR_INFRASTRUCTURE_FAILURE',
+        'RESERVATION_OR_LOCK_CONTENTION','EXTERNAL_SERVICE_OR_CREDENTIAL_FAILURE',
+        'CENTRAL_POLICY_OR_SHARED_CONTEXT_MISMATCH','SECURITY_OR_AUTHORITY_BOUNDARY'].includes(upper(row.failureClass)))continue;
+    const k=key(row),ids=failures.get(k)||new Set();
+    ids.add(row.id);failures.set(k,ids);
+  }
+  const eligible=memory.concepts.filter(row=>{
+    if(!valid(row)||row.verified!==true||row.regressionCount!==0||!permittedAlgorithmAST(row.ast))return false;
+    const counterexamples=clean(row.benchmarkKey)?failures.get(key(row)):null;
+    if(counterexamples?.size){
+      blocked.push({knowledgeId:row.id,failureEvidenceIds:[...counterexamples].sort()});
+      return false;
+    }
+    return true;
+  }).sort((a,b)=>Number(Boolean(gameKey)&&b.gameId===gameKey)-Number(Boolean(gameKey)&&a.gameId===gameKey)
+    ||Number(b.platform===platformKey)-Number(a.platform===platformKey)||a.id.localeCompare(b.id));
+  const seen=new Set();
+  const concepts=eligible.filter(row=>{
+    if(seen.has(row.id))return false;
+    seen.add(row.id);return true;
+  }).slice(0,Math.max(0,Math.min(8,max))).map(row=>({
+    verified:true,ast:row.ast,proof:row.proof,originPlatform:row.platform,
+    evidenceId:row.id,sourceRevision:row.sourceRevision,
+    requiresFreshHoldoutAndRuntimeQa:true,sourceWriteAuthorized:false
+  }));
+  return includeEvidence?{concepts,blocked:blocked.sort((a,b)=>a.knowledgeId.localeCompare(b.knowledgeId))}:concepts;
 }
 export function preferVerifiedAlgorithmStrategy({stateInput={},platform='',domain=''}={}){
   const memory=normalizeAlgorithmEvolutionMemory(stateInput?.algorithmEvolutionMemory);
