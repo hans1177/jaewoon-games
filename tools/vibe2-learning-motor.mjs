@@ -950,6 +950,19 @@ export function regressionHotspotRiskForTask({task={},stateInput={}}={}){
   // 작업의 실제 책임 파일과 겹치는 회귀 위험을 먼저 보여주되, 다른 위험도 삭제하지 않는다.
   // 담당 파일 입력이 배열이 아니어도 위험 분석이 중단되지 않도록 정규화한다.
   const responsible=new Set((Array.isArray(task.responsibleFiles)?task.responsibleFiles:[]).map(value=>lower(value).replace(/\\/g,'/')).filter(Boolean));
+  // [사전 예방] 명시된 책임 심볼·시스템과 동일 게임/플랫폼의 검증된 회귀만 예측에 사용한다.
+  const evidence=Array.isArray(task.evidence)?task.evidence.map(clean):[];
+  const symbols=new Set(decodeEvidenceArray(evidence,'coding-primary-targets:').map(value=>lower(value)).filter(Boolean));
+  const systems=new Set(decodeEvidenceArray(evidence,'coding-primary-systems:').map(value=>upper(value)).filter(Boolean));
+  const directMatches=entries.filter(row=>{
+    if(!gameId||gameId==='unknown'||!target||lower(row.target)!==target||!clean(row.lastFailureEvidence)||
+      row.risk.level==='LOW'||!row.verifiedRegressionFailures)return false;
+    const name=lower(row.name).replace(/\\/g,'/');
+    return responsible.has(name)||(row.kind==='SYMBOL'&&symbols.has(lower(row.name)))||
+      (row.kind==='SYSTEM'&&systems.has(upper(row.name)));
+  });
+  const predictedRiskLevel=directMatches.some(row=>row.risk.level==='HIGH')?'HIGH':
+    directMatches.length?'MEDIUM':'UNKNOWN';
   entries.sort((a,b)=>{
     const aMatch=responsible.has(lower(a.name).replace(/\\/g,'/'))?1:0;
     const bMatch=responsible.has(lower(b.name).replace(/\\/g,'/'))?1:0;
@@ -960,7 +973,9 @@ export function regressionHotspotRiskForTask({task={},stateInput={}}={}){
   // 실제 위험이 없는 항목이 상위 8개를 차지해 복구 지침을 흐리지 않도록 한다.
   const top=entries.filter(row=>row.risk.level!=='LOW').slice(0,8);
   const riskLevel=entries.some(row=>row.risk.level==='HIGH')?'HIGH':entries.some(row=>row.risk.level==='MEDIUM')?'MEDIUM':'LOW';
-  return{riskLevel,entries:top,requiresFocusedDependentQa:riskLevel!=='LOW',preferVerifiedStrategy:riskLevel!=='LOW',increaseCandidateDiversity:riskLevel==='HIGH',writableScopeExpansionAllowed:false,authorityExpanded:false};
+  return{riskLevel,entries:top,predictedRiskLevel,
+    predictedRiskEvidence:directMatches.map(row=>({kind:row.kind,name:row.name,level:row.risk.level,evidenceId:row.lastFailureEvidence})).slice(0,8),
+    predictionIsAdvisory:true,requiresFocusedDependentQa:riskLevel!=='LOW',preferVerifiedStrategy:riskLevel!=='LOW',increaseCandidateDiversity:riskLevel==='HIGH',writableScopeExpansionAllowed:false,authorityExpanded:false};
 }
 export function codingRiskGuidance({calibration={},hotspot={}}={}){
   const rows=[];
@@ -1627,6 +1642,7 @@ export function composeVerifiedCodingRecipes(recipes=[],{engine='',genre='',sour
   const rows=capabilityRows(recipes);
   const issues=[];
   const found=new Map();
+  if(!/^[a-f0-9]{40}$/i.test(capabilityClean(sourceRevision)))issues.push('EXACT_COMPOSITION_SOURCE_REVISION_REQUIRED');
   for(const r of rows){
     const id=capabilityClean(r?.id);
     if(!id||found.has(id)){issues.push('DUPLICATE_OR_MISSING_RECIPE_ID');continue;}
@@ -1636,6 +1652,7 @@ export function composeVerifiedCodingRecipes(recipes=[],{engine='',genre='',sour
       !capabilityClean(r.rollbackFingerprint)||
       !capabilityRows(r.permittedEditScope).length||
       !capabilityRows(r.preconditions).length||
+      capabilityRows(r.preconditions).some(value=>typeof value!=='string'||!capabilityClean(value))||
       !['CONNECT_EXISTING_ACTION','REPLACE_EXACT_SCOPE'].includes(r.declarativeTransformation?.kind)||
       r.rawPatch||r.arbitraryCode){
       issues.push('UNVERIFIED_OR_INCOMPATIBLE_RECIPE:'+id);continue;
@@ -1646,6 +1663,9 @@ export function composeVerifiedCodingRecipes(recipes=[],{engine='',genre='',sour
   // Use explicit DFS frames so deep verified dependency chains cannot overflow the JS call stack.
   // Each recipe and dependency is visited at most once; preserve post-order and scope conflict detection.
   const ordered=[],visited=new Set(),visiting=new Set(),scopes=new Set();
+  // [복합 조합] 상위 책임 범위와 하위 책임 범위의 중첩도 충돌이다.
+  // 접두사 집합으로 깊은 조합에서도 전체 범위의 쌍별 비교를 하지 않는다.
+  const ancestorScopes=new Set();
   for(const rootId of found.keys()){
     if(visited.has(rootId))continue;
     const stack=[{id:rootId,dependencies:capabilityRows(found.get(rootId).dependencies),next:0}];
@@ -1665,15 +1685,29 @@ export function composeVerifiedCodingRecipes(recipes=[],{engine='',genre='',sour
       stack.pop();
       visiting.delete(frame.id);
       visited.add(frame.id);
-      for(const scope of capabilityRows(found.get(frame.id).permittedEditScope)){
-        if(scopes.has(scope))issues.push('EDIT_SCOPE_CONFLICT:'+scope);
+      for(const rawScope of capabilityRows(found.get(frame.id).permittedEditScope)){
+        const scope=typeof rawScope==='string'?rawScope.trim().replace(/\\/g,'/').replace(/\/+/g,'/'):'';
+        const parts=scope.split('/');
+        if(!scope||parts.some(part=>!part||part==='.'||part==='..')||/[?*\x00-\x1f]/.test(scope)||/^[A-Za-z]:/.test(scope)){
+          issues.push('INVALID_EDIT_SCOPE:'+frame.id);continue;
+        }
+        if(scopes.has(scope)||ancestorScopes.has(scope))issues.push('EDIT_SCOPE_CONFLICT:'+scope);
+        let prefix='';
+        for(let i=0;i<parts.length-1;i++){
+          prefix=prefix?prefix+'/'+parts[i]:parts[i];
+          if(scopes.has(prefix))issues.push('EDIT_SCOPE_CONFLICT:'+prefix);
+          ancestorScopes.add(prefix);
+        }
         scopes.add(scope);
       }
       ordered.push(frame.id);
     }
   }
   return capabilityResult('C02',issues.length===0,issues,{
-    order:Object.freeze(issues.length?[]:ordered),manualExecutionRequired:true
+    order:Object.freeze(issues.length?[]:ordered),manualExecutionRequired:true,
+    // 개별 기술의 검증은 통합 시스템의 동작 검증을 대신하지 않는다.
+    compositionPlanOnly:true,combinedRuntimeVerified:false,automaticCodePromotion:false,
+    requiredCombinedVerification:Object.freeze(['FRESH_INDEPENDENT_QA','INTEGRATED_RUNTIME','INTERFACE_REGRESSION','SAVE_AND_BALANCE_PRESERVATION'])
   });
 }
 
@@ -1690,7 +1724,7 @@ export function chooseRegressionSafeVibeWinner(candidates=[],{sourceRevision='',
   }
   const eligible=rows.filter(c=>capabilityProof(c,sourceRevision)&&c.saveAndBalancePreserved===true&&
     c.sameTaskBudget===true&&c.benchmarkKey===benchmarkKey&&c.deviceClass===deviceClass&&
-    c.modelFingerprint===modelFingerprint&&capabilityClean(c.id)&&
+    c.modelFingerprint===modelFingerprint&&typeof c.id==='string'&&c.id===capabilityClean(c.id)&&c.id.length>0&&
     Number.isInteger(c.regressionCount)&&c.regressionCount>=0&&
     Number.isFinite(c.runtimeMs)&&c.runtimeMs>0&&
     Number.isFinite(c.peakMemoryMb)&&c.peakMemoryMb>0&&
@@ -1708,19 +1742,23 @@ export function chooseRegressionSafeVibeWinner(candidates=[],{sourceRevision='',
   const betterThan=(a,b)=>a.regressionCount-b.regressionCount||
     a.runtimeMs-b.runtimeMs||a.peakMemoryMb-b.peakMemoryMb||
     a.modelCalls-b.modelCalls||a.id.localeCompare(b.id);
-  let best=null;
+  let best=null,safeImprovementCount=0;
   if(baseline)for(const c of eligible){
     if(c.id===baselineId||c.regressionCount>baseline.regressionCount||
       c.runtimeMs>baseline.runtimeMs||c.peakMemoryMb>baseline.peakMemoryMb||
       c.modelCalls>baseline.modelCalls)continue;
     if(!(c.regressionCount<baseline.regressionCount||c.runtimeMs<baseline.runtimeMs||
       c.peakMemoryMb<baseline.peakMemoryMb||c.modelCalls<baseline.modelCalls))continue;
+    safeImprovementCount++;
     if(!best||betterThan(c,best)<0)best=c;
   }
+  const comparisonEvidenceComplete=issues.length===0;
   if(!best)issues.push('NO_REGRESSION_SAFE_MEASURED_IMPROVEMENT');
   const winner=issues.length?null:best;
   return capabilityResult('C06',issues.length===0,issues,{
     winnerId:winner?.id||null,baselineId:baseline?.id||null,eligibleCandidates:eligible.length,
+    comparisonEvidenceComplete,safeImprovementCount:comparisonEvidenceComplete?safeImprovementCount:null,
+    selectionDecision:winner?'PREFER_VERIFIED_CANDIDATE':comparisonEvidenceComplete?'RETAIN_BASELINE':'COLLECT_MATCHED_EVIDENCE',
     modelFingerprint:capabilityClean(modelFingerprint)||null,
     runtimeSpeedup:winner&&baseline?baseline.runtimeMs/winner.runtimeMs:null,
     memorySavedMb:winner&&baseline?baseline.peakMemoryMb-winner.peakMemoryMb:null,
@@ -1826,7 +1864,7 @@ export function assessVibeCodingCapabilities({recipes=[],attempts=[],failures=[]
     &&capabilityRows(r.preconditions).length&&capabilityClean(r.rollbackFingerprint));
   const c01=capabilityResult('C01',valid.length>0,valid.length?[]:['NO_SOURCE_BOUND_VERIFIED_RECIPE'],
     {eligibleRecipeIds:Object.freeze(valid.map(r=>r.id)),automaticPromotion:false});
-  const c02=composeVerifiedCodingRecipes(valid,{engine,genre,sourceRevision});
+  const c02=composeVerifiedCodingRecipes(recipes,{engine,genre,sourceRevision});
   const ledger=buildVerifiedVibeCapabilityLedger(attempts);
   const c03=capabilityResult('C03',ledger.length>0,ledger.length?[]:['NO_ATTESTED_BENCHMARKS'],{ledger});
   // [인과 디버깅] 같은 게임·실패·검사에서 재현 실패와 수정 성공을 연결한다.
@@ -1854,15 +1892,9 @@ export function assessVibeCodingCapabilities({recipes=[],attempts=[],failures=[]
   const c04=capabilityResult('C04',verifiedFailures.length>0,verifiedFailures.length?[]:['RED_GREEN_CAUSAL_FAILURE_REQUIRED','MATCHED_REPRODUCTION_AND_INDEPENDENT_REPAIR_EVIDENCE_REQUIRED'],
     {preventions:Object.freeze(verifiedFailures.map(f=>({failureSignature:f.failureSignature,preventiveTest:f.preventiveTest}))),automaticRepairAuthorized:false});
   const c05=verifyVibeCausalGameplayContract(causalContract,causalTrace);
-  const verifiedCandidates=capabilityRows(candidates).filter(c=>capabilityProof(c,sourceRevision)&&
-    c.saveAndBalancePreserved===true&&c.sameTaskBudget===true&&
-    Number.isFinite(c.regressionCount)&&c.regressionCount>=0&&Number.isFinite(c.runtimeMs)&&c.runtimeMs>=0);
-  verifiedCandidates.sort((a,b)=>a.regressionCount-b.regressionCount||a.runtimeMs-b.runtimeMs||capabilityClean(a.id).localeCompare(capabilityClean(b.id)));
-  const c06=optimizationBenchmark?
-    chooseRegressionSafeVibeWinner(candidates,{...optimizationBenchmark,sourceRevision}):
-    capabilityResult('C06',verifiedCandidates.length>=2,verifiedCandidates.length>=2?[]:['PAIRED_VERIFIED_CANDIDATES_REQUIRED'],{
-      winnerId:verifiedCandidates.length>=2?verifiedCandidates[0].id:null,comparisonOnly:true
-    });
+  // [최적 후보 선택] 고정 비교 조건이 없는 과거 방식으로는 승자를 확정하지 않는다.
+  // 모든 호출을 동일 기존 비교 함수에 연결해 저장·밸런스·회귀·비용 보호를 유지한다.
+  const c06=chooseRegressionSafeVibeWinner(candidates,{...(optimizationBenchmark||{}),sourceRevision});
   // [교차 응용] 다른 게임의 독립 실행 증거만 인정한다. 원본 코드 복사나 과거 PASS 전이는 허용하지 않는다.
   const goodTransfers=[],transferIds=new Set(),targetEvidenceIds=new Set();
   for(const t of capabilityRows(transfers)){
@@ -2156,10 +2188,14 @@ export function candidateTournamentPolicy({task={},masteryInput={}}={}){
   const repeated=Object.values(state.failureSignatures||{}).some(row=>Number(row.count)>=2&&(row.domains||[]).some(d=>inferDomains(goal,task.target).includes(d)));
   const highRisk=lower(task.priority)==='critical'||lower(task.estimatedRisk)==='high'||/FULL_WEB_GAME_REBUILD|release|migration|multiplayer|datastore/i.test(goal);
   const strategies=Object.values(state.codingStrategyMemory?.strategies||{}),promotionGap=strategies.some(row=>row.state==='VERIFIED')&&!strategies.some(row=>row.state==='PREFERRED')&&lower(task.type||'implementation')==='implementation';
-  const count=repeated||highRisk||promotionGap?3:1;
+  const prediction=regressionHotspotRiskForTask({task,stateInput:state});
+  const predictedHigh=prediction.predictedRiskLevel==='HIGH';
+  const count=repeated||highRisk||predictedHigh||promotionGap?3:1;
   // C01-C08 측정 결과는 기존 후보 비교 정책의 검증 정보이며 QA/권한 우회에 쓰지 않는다.
   const capabilities=task.capabilityEvidence?assessVibeCodingCapabilities(task.capabilityEvidence):null;
-  return {candidateCount:count,maxCandidates:5,reason:repeated?'repeated-verified-failure':highRisk?'high-risk':promotionGap?'strategy-promotion-evidence-gap':'normal',winnerRule:'VERIFIED_QA_PLUS_LOWEST_REGRESSION_RISK',gateBypass:false,
+  return {candidateCount:count,maxCandidates:5,reason:repeated?'repeated-verified-failure':highRisk?'high-risk':predictedHigh?'predicted-responsibility-regression':promotionGap?'strategy-promotion-evidence-gap':'normal',winnerRule:'VERIFIED_QA_PLUS_LOWEST_REGRESSION_RISK',gateBypass:false,
+    preventiveRisk:{level:prediction.predictedRiskLevel,evidence:prediction.predictedRiskEvidence,
+      focusedQaRecommended:prediction.predictedRiskLevel!=='UNKNOWN',predictionOnly:true,sourceWriteAuthorized:false},
     ...(capabilities?{capabilities}:{} )};
 }
 

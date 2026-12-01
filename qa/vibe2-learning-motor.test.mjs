@@ -806,6 +806,37 @@ test('verified regression recovery memory tracks failure and subsequent pass wit
   assert.equal(duplicate.hotspotEventsAdded,0);
   assert.equal(regressionHotspotRiskForTask({task:{gameId:'recovery-game',target:'roblox'},stateInput:recovered.state}).riskLevel,'LOW');
 });
+test('pre-coding risk prediction escalates only evidence-bound same-game platform responsibilities',()=>{
+  const state=createMasteryState({regressionHotspots:{entries:{
+    'demo|SYMBOL|restore':{gameId:'demo',target:'web',kind:'SYMBOL',name:'restore',
+      verifiedRegressionFailures:3,lastVerifiedOutcome:'REGRESSION_FAIL',lastFailureEvidence:'verified-save-failure'},
+    'demo|SYSTEM|COMBAT':{gameId:'demo',target:'web',kind:'SYSTEM',name:'COMBAT',
+      verifiedRegressionFailures:1,lastVerifiedOutcome:'REGRESSION_FAIL',lastFailureEvidence:'verified-combat-failure'}
+  }}});
+  const task={gameId:'demo',target:'web',type:'implementation',goal:'ordinary repair',
+    evidence:['coding-primary-targets:'+encodeURIComponent(JSON.stringify(['restore']))]};
+  const predict=task=>candidateTournamentPolicy({task,masteryInput:state});
+  const policy=predict(task);
+  assert.equal(policy.candidateCount,3);
+  assert.equal(policy.reason,'predicted-responsibility-regression');
+  assert.equal(policy.preventiveRisk.level,'HIGH');
+  assert.equal(policy.preventiveRisk.evidence[0].evidenceId,'verified-save-failure');
+  assert.equal(policy.preventiveRisk.sourceWriteAuthorized,false);
+  assert.equal(policy.gateBypass,false);
+  for(const variant of [{...task,gameId:'other'},{...task,target:'roblox'},{...task,target:''},
+    {...task,evidence:[]},{...task,evidence:['coding-primary-targets:["restoreOther"]']}])
+    assert.equal(predict(variant).candidateCount,1);
+  const medium=predict({...task,evidence:['coding-primary-systems:["COMBAT"]']});
+  assert.equal(medium.preventiveRisk.level,'MEDIUM');
+  assert.equal(medium.candidateCount,1);
+  assert.equal(medium.preventiveRisk.focusedQaRecommended,true);
+  const recovered=createMasteryState({regressionHotspots:{entries:{
+    'demo|SYMBOL|restore':{gameId:'demo',target:'web',kind:'SYMBOL',name:'restore',
+      verifiedRegressionFailures:3,verifiedPasses:1,lastVerifiedOutcome:'PASS',lastFailureEvidence:'old',lastPassEvidence:'new'}
+  }}});
+  assert.equal(candidateTournamentPolicy({task,masteryInput:recovered}).candidateCount,1);
+});
+
 test('verified architecture drift outcomes become reusable risk only after cross-game regression evidence',()=>{
   const fail=(id,gameId)=>({id,gameId,target:'web',evidence:[
     'architecture-drift-status:ANALYZED','architecture-drift-risk:HIGH','architecture-drift-score:6','architecture-drift-signals:GOD_FUNCTION_GROWTH,STATE_WRITER_FANOUT_GROWTH',
@@ -2482,8 +2513,9 @@ test('C01-C08 verified coding contracts support real evidence and reject synthet
       beforeRepair:{sourceRevision:'b'.repeat(40),evidenceId:'foot-red',gameId:'demo',failureSignature:'FOOT_SLIDING',testId:'foot-contact-regression',reproductionId:'red-1',result:'FAIL',independentQaRecorded:true},
       afterRepair:{...shown('foot-green'),gameId:'demo',failureSignature:'FOOT_SLIDING',testId:'foot-contact-regression',reproductionId:'red-1',result:'PASS',protectedStatePreserved:true}}],
     causalContract:{sourceRevision:sha,gameId:'demo'},causalTrace:trace,
-    candidates:[{...shown('candidate-1'),id:'winner',regressionCount:0,runtimeMs:4,sameTaskBudget:true,saveAndBalancePreserved:true},
-      {...shown('candidate-2'),id:'loser',regressionCount:1,runtimeMs:5,sameTaskBudget:true,saveAndBalancePreserved:true}],
+    optimizationBenchmark:{benchmarkKey:'fixed-scenario',deviceClass:'phone',modelFingerprint:'model@fixed-build',baselineId:'loser'},
+    candidates:[{...shown('candidate-1'),id:'winner',regressionCount:0,runtimeMs:4,peakMemoryMb:40,modelCalls:1,sameTaskBudget:true,saveAndBalancePreserved:true,benchmarkKey:'fixed-scenario',deviceClass:'phone',modelFingerprint:'model@fixed-build'},
+      {...shown('candidate-2'),id:'loser',regressionCount:1,runtimeMs:5,peakMemoryMb:42,modelCalls:2,sameTaskBudget:true,saveAndBalancePreserved:true,benchmarkKey:'fixed-scenario',deviceClass:'phone',modelFingerprint:'model@fixed-build'}],
     transfers:[{id:'genre-transfer',sourceGenre:'survival',targetGenre:'rpg',
       sourceProof:{...shown('source-qa'),gameId:'source-game',genre:'survival',engine:'web'},
       targetProof:{...shown('target-qa'),gameId:'target-game',genre:'rpg',engine:'web'},preconditionsMatch:true,protectedStatePreserved:true}],
@@ -2748,6 +2780,32 @@ test('C02 deeply nested source-bound recipes use stack-safe dependency traversal
   assert.equal(composeVerifiedCodingRecipes(cyclic,{engine:'web',genre:'survival',sourceRevision}).verified,false);
 });
 
+test('C02 composite plans reject nested scope conflicts and invalid recipes without claiming integrated runtime',()=>{
+  const sourceRevision='e'.repeat(40);
+  const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+  const recipe=(id,scope,dependencies=[])=>({id,sourceRevision,evidenceId:'proof-'+id,proof,verified:true,
+    engine:'web',genre:'rpg',rollbackFingerprint:'rollback-'+id,permittedEditScope:[scope],
+    preconditions:['existing-contract'],declarativeTransformation:{kind:'CONNECT_EXISTING_ACTION'},dependencies});
+  const options={engine:'web',genre:'rpg',sourceRevision};
+  const combat=recipe('combat','systems/combat'),save=recipe('save','systems/save',['combat']);
+  const plan=composeVerifiedCodingRecipes([save,combat],options);
+  assert.equal(plan.verified,true);
+  assert.deepEqual(plan.order,['combat','save']);
+  assert.equal(plan.compositionPlanOnly,true);
+  assert.equal(plan.combinedRuntimeVerified,false);
+  assert.equal(plan.automaticCodePromotion,false);
+  assert.ok(plan.requiredCombinedVerification.includes('INTEGRATED_RUNTIME'));
+  for(const scope of ['systems/combat/hit','systems//combat','systems/combat/../save','systems/*','/systems/combat','']){
+    const other=recipe('other',scope);
+    assert.equal(composeVerifiedCodingRecipes([combat,other],options).verified,false);
+    assert.equal(composeVerifiedCodingRecipes([other,combat],options).verified,false);
+  }
+  assert.equal(composeVerifiedCodingRecipes([combat,save],{...options,sourceRevision:''}).verified,false);
+  const invalid={...recipe('invalid','systems/ui'),verified:false};
+  assert.equal(assessVibeCodingCapabilities({...options,recipes:[combat,save,invalid]}).requirements.C02.verified,false);
+  assert.equal(composeVerifiedCodingRecipes([combat,{...save,preconditions:[' ']}],options).verified,false);
+});
+
 test('C03 invalid evidence cannot squat on a later valid proof identifier',()=>{
   const sourceRevision='a'.repeat(40);
   const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
@@ -2762,6 +2820,36 @@ test('C03 invalid evidence cannot squat on a later valid proof identifier',()=>{
   assert.equal(results[0].attempts,1);
   assert.equal(results[0].pass,1);
   assert.equal(results[0].verifiedPassRate,1);
+});
+
+test('C06 all selection paths require matched evidence and retain a safe baseline without improvement',()=>{
+  const sourceRevision='c'.repeat(40);
+  const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+  const base={id:'baseline',sourceRevision,evidenceId:'base',proof,benchmarkKey:'fixed',deviceClass:'phone',
+    modelFingerprint:'same@build',saveAndBalancePreserved:true,sameTaskBudget:true,
+    regressionCount:0,runtimeMs:20,peakMemoryMb:100,modelCalls:2};
+  const better={...base,id:'better',evidenceId:'better',runtimeMs:15};
+  const worse={...base,id:'worse',evidenceId:'worse',runtimeMs:10,peakMemoryMb:101};
+  const spec={sourceRevision,benchmarkKey:'fixed',deviceClass:'phone',modelFingerprint:'same@build',baselineId:'baseline'};
+  const selected=chooseRegressionSafeVibeWinner([base,worse,better],spec);
+  assert.equal(selected.winnerId,'better');
+  assert.equal(selected.safeImprovementCount,1);
+  assert.equal(selected.selectionDecision,'PREFER_VERIFIED_CANDIDATE');
+  const retained=chooseRegressionSafeVibeWinner([base,worse],spec);
+  assert.equal(retained.verified,false);
+  assert.equal(retained.winnerId,null);
+  assert.equal(retained.selectionDecision,'RETAIN_BASELINE');
+  assert.equal(retained.safeImprovementCount,0);
+  for(const candidates of [[base,{...better,id:7}],[base,{...better,id:' baseline '}],[base,{...better,evidenceId:'base'}]]){
+    const invalid=chooseRegressionSafeVibeWinner(candidates,spec);
+    assert.equal(invalid.verified,false);
+    assert.equal(invalid.selectionDecision,'COLLECT_MATCHED_EVIDENCE');
+    assert.equal(invalid.safeImprovementCount,null);
+  }
+  const missing=assessVibeCodingCapabilities({sourceRevision,candidates:[base,better]}).requirements.C06;
+  assert.equal(missing.verified,false);
+  assert.equal(missing.winnerId,null);
+  assert.equal(missing.selectionDecision,'COLLECT_MATCHED_EVIDENCE');
 });
 
 test('C06 linear winner tournament is deterministic for large candidate sets',()=>{

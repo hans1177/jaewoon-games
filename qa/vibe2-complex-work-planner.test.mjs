@@ -12,7 +12,7 @@ import {verifyIntentCondition,renderIntentExpression} from '../tools/vibe2-offli
 import {createVibe59OneShotVolumeCandidate} from '../tools/vibe59-one-shot-volume.mjs';
 import {planComplexGameWork,createComplexGameCandidate,createVibe2ComplexCandidate,compileSourceBoundComplexRequest} from '../tools/vibe2-complex-work-planner.mjs';
 import {buildGameSourceIndex,sourceDigest} from '../tools/vibe2-game-source-index.mjs';
-import {createVibe59CodeCandidate,createVibe59CodeCandidates} from '../tools/vibe2-v59-autonomy.mjs';
+import {createVibe59CodeCandidate,createVibe59CodeCandidates,evaluateVibe59OfflinePatchEvidence} from '../tools/vibe2-v59-autonomy.mjs';
 import {applyExactEdits} from '../tools/autonomous-safe-edit.mjs';
 import {runCodegenCounterexampleRepair} from '../tools/vibe2-codegen-counterexample-repair.mjs';
 import {applyVibe2CandidateToSource} from '../tools/vibe2-source-worker.mjs';
@@ -90,6 +90,30 @@ test('natural owner request compiles two real source edits atomically through th
  assert.equal(fs.readFileSync(path.join(root,'game.js'),'utf8'),source);
  assert.equal(candidate.runtimeVerified,false);
 });
+test('canonical complex candidates share the offline rejection and original revision audit',t=>{
+ const {repo,root}=fixture(t),file=path.join(root,'game.js');
+ const source='const state={dead:false,hp:10};\nfunction hit(a){\n a.hp -= 1;\n}\nfunction refresh(a){a.hp;}\nfunction draw(a){a.dead;}\n';
+ fs.writeFileSync(file,source);
+ const order={gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,goal:'함수 hit에서 a.dead이면 중단해'};
+ const options={order,sourceRoot:root,responsibleFiles:['game.js'],target:'web',repositoryRoot:repo};
+ const candidate=createVibe59CodeCandidates(options);
+ const audit=candidate.vibe59OfflineAudit;
+ assert.ok(audit);assert.equal(audit.editCount,1);
+ assert.equal(audit.runtimeVerified,false);
+ assert.throws(()=>createVibe59CodeCandidates({...options,order:{...order,
+  vibe59RejectedCandidateFingerprints:[audit.fingerprint]}}),/REPEATED_FAILED_CANDIDATE/);
+ fs.appendFileSync(file,'// unrelated change');
+ assert.throws(()=>evaluateVibe59OfflinePatchEvidence({...options,candidate}),/STALE_SOURCE/);
+ fs.writeFileSync(file,source);
+ const linked=createVibe59CodeCandidates({...options,order:{baseCommit:revision,selectedTask:{
+  gameId:'rpg',ownerDirective:true,goal:'When function hit runs, call refresh, draw'}}});
+ assert.equal(linked.vibe59CodeKind,'SOURCE_BOUND_COMPLEX_CHAIN');
+ assert.equal(linked.vibe59OfflineAudit.runtimeVerified,false);
+ assert.throws(()=>createVibe59CodeCandidates({...options,order:{baseCommit:revision,
+  vibe59RejectedCandidateFingerprints:[linked.vibe59OfflineAudit.fingerprint],selectedTask:{
+  gameId:'rpg',ownerDirective:true,goal:'When function hit runs, call refresh, draw'}}}),/REPEATED_FAILED_CANDIDATE/);
+ assert.equal(fs.readFileSync(file,'utf8'),source);
+});
 test('stale source, conflicting writes, cycle and ungrounded fields block unchanged originals',t=>{
  const {root}=fixture(t),source='const state={dead:false};\nfunction hit(a){\n a.hp-=1;\n}';
  const file=path.join(root,'game.js');fs.writeFileSync(file,source);
@@ -104,6 +128,30 @@ test('stale source, conflicting writes, cycle and ungrounded fields block unchan
  const cycle=planComplexGameWork({...options,order:{...order,vibe59ComplexDependencies:{hit:['hit']}}});
  assert.equal(cycle.unresolved[0].code,'DEPENDENCY_CYCLE');
  assert.equal(planComplexGameWork({...options,order:{...order,goal:'함수 hit에서 a.unknown이면 중단해'}}).status,'BLOCKED');
+ assert.equal(fs.readFileSync(file,'utf8'),source);
+});
+test('complex work decomposition preserves explicit order and rejects unresolved dependency selectors',t=>{
+ const {root}=fixture(t),source='const state={dead:false};\nfunction first(a){\n a.hp-=1;\n}\nfunction second(a){\n a.hp-=1;\n}\nfunction third(a){\n a.hp-=1;\n}';
+ const file=path.join(root,'game.js');fs.writeFileSync(file,source);
+ const order={gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,
+  goal:'함수 third에서 a.dead이면 중단해; 함수 second에서 a.dead이면 중단해; 함수 first에서 a.dead이면 중단해'};
+ const options={order,sourceRoot:root,responsibleFiles:['game.js'],target:'web',baseRevisionSha:revision};
+ const plan=dependencies=>planComplexGameWork({...options,order:{...order,vibe59ComplexDependencies:dependencies}});
+ const ordered=plan({third:['second'],second:['first','first']});
+ assert.equal(ordered.status,'BOUND');
+ assert.deepEqual(ordered.nodes.map(node=>node.functionName),['first','second','third']);
+ assert.deepEqual(ordered.nodes[1].dependsOn,[ordered.nodes[0].id]);
+ assert.deepEqual(ordered.nodes[2].dependsOn,[ordered.nodes[1].id]);
+ for(const [dependencies,code] of [
+  [{ghost:['first']},'MISSING_DEPENDENCY_SELECTOR'],
+  [{third:['ghost']},'MISSING_DEPENDENCY'],
+  [{third:'second'},'INVALID_DEPENDENCY'],
+  [['first'],'INVALID_DEPENDENCY'],
+  [{third:[' second ']},'INVALID_DEPENDENCY'],
+  [{third:['second'],second:['first'],first:['third']},'DEPENDENCY_CYCLE']
+ ]){
+  const rejected=plan(dependencies);assert.equal(rejected.status,'BLOCKED');assert.equal(rejected.unresolved[0].code,code);
+ }
  assert.equal(fs.readFileSync(file,'utf8'),source);
 });
 test('Roblox source candidates retain server ownership and distinct multi-file source evidence',t=>{
@@ -1261,6 +1309,10 @@ test('canonical complex source generation completes all forty-eight steps and re
  const candidate=createVibe59CodeCandidates({...options,order});
  assert.equal(candidate.complexPlan.atomCount,48);assert.equal(candidate.complexPlan.requirementCount,48);
  assert.equal(candidate.complexPlan.deferredWaves.length,0);assert.equal(candidate.edits.length,48);
+ assert.equal(candidate.vibe59OfflineAudit.editCount,48);
+ assert.equal(candidate.vibe59OfflineAudit.status,'STATIC_ONLY_QA_RUNTIME_REQUIRED');
+ assert.equal(candidate.vibe59OfflineAudit.runtimeVerified,false);
+ assert.equal(candidate.vibe59OfflineAudit.sourceEvidence[0].sha256,sourceDigest(source));
  const docs=new Map([['game.js',source]]);applyExactEdits(root,candidate.edits,{documents:docs});
  const functions=vm.runInNewContext(docs.get('game.js')+';['+Array.from({length:48},(_,i)=>'f'+i).join(',')+']');
  const alive={dead:false,hp:100},dead={dead:true,hp:100};
@@ -2131,6 +2183,39 @@ test('deterministic complex synthesis generates a scoped guard alternative after
  assert.equal(candidate.complexRepair.causalReplayVerified,false);
  assert.equal(candidate.runtimeVerified,false);
  assert.equal(candidate.sourceWrite,false);
+ assert.equal(fs.readFileSync(file,'utf8'),original);
+});
+
+test('adaptive complex replanning preserves earlier scoped alternatives across two known failed candidates',t=>{
+ const {repo,root}=fixture(t),file=path.join(root,'game.js');
+ const original='const defaults={dead:false,hp:10};\nfunction hit(a){a.hp -= 1;}\nfunction strike(a){a.hp -= 2;}\n';
+ fs.writeFileSync(file,original);
+ const order={gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,
+  goal:'함수 hit에서 a.dead이면 중단해; 함수 hit에서 a.hp <= 0이면 중단해; 함수 strike에서 a.dead이면 중단해; 함수 strike에서 a.hp <= 0이면 중단해'};
+ const opts={sourceRoot:root,responsibleFiles:['game.js'],target:'web',repositoryRoot:repo,order};
+ const first=compileSourceBoundComplexRequest(opts);
+ assert.equal(first.status,'CANDIDATE',JSON.stringify(first.unresolved));
+ const [a,b]=first.candidate.complexPlan.atoms;
+ assert.equal(first.candidate.complexPlan.atoms.length,2);
+ const single=createComplexGameCandidate({plan:first.plan,sourceRoot:root,target:'web',splitGuardId:a.id});
+ const failure=(candidate,symbols,signature)=>({sourceDigest:first.plan.index.digest,reproduced:true,
+  responsibleSymbols:symbols,failureSignature:signature,patchFingerprint:sourceDigest(JSON.stringify(candidate.edits))});
+ const next=compileSourceBoundComplexRequest({...opts,order:{...order,vibe59ComplexCounterexamples:[
+  failure(first.candidate,[b.ownerSymbol],'FIRST_FAILURE'),
+  failure(single,[a.ownerSymbol],'SECOND_FAILURE')
+ ]}});
+ assert.equal(next.status,'CANDIDATE',JSON.stringify(next.unresolved));
+ assert.deepEqual(next.candidate.complexRepair.attemptedGuardAlternatives,[a.id,b.id]);
+ assert.ok(next.candidate.complexPlan.atoms.every(atom=>atom.guardStrategy==='split-or'));
+ assert.equal(next.candidate.complexPlan.requirementCount,4);
+ const docs=new Map([['game.js',original]]);
+ applyExactEdits(root,next.candidate.edits,{documents:docs});
+ const game=vm.runInNewContext(docs.get('game.js')+';({hit,strike})');
+ const dead={dead:true,hp:10};game.hit(dead);game.strike(dead);assert.equal(dead.hp,10);
+ const alive={dead:false,hp:10};game.hit(alive);game.strike(alive);assert.equal(alive.hp,7);
+ assert.equal(next.candidate.runtimeVerified,false);
+ assert.equal(next.candidate.complexRepair.causalReplayVerified,false);
+ assert.throws(()=>createComplexGameCandidate({plan:first.plan,sourceRoot:root,splitGuardIds:[a.id,'unapproved']}),/GUARD_ALTERNATIVE_SCOPE/);
  assert.equal(fs.readFileSync(file,'utf8'),original);
 });
 
