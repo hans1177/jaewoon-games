@@ -1869,3 +1869,21 @@ test('모바일 조언 버튼과 메뉴 도크는 누르는 동안 입력 영역
  assert.ok(game.includes('if bubbleToken == token then H.hideBubble() end'));
  assert.equal(mobile.TouchMin,44);
 });
+
+
+test('지상·해전 다중 터치는 입력 소유권을 유지하고 중립·포커스 해제 시 이동을 정리한다', () => {
+  const field=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/FieldScene.luau`,'utf8');
+  const naval=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/NavalBattle.luau`,'utf8');
+  const press=field.split('local function bindPress')[1].split('bindPress(attackBtn')[0];
+  const hold=field.split('local holdFrom, holdInput = 0, nil')[1].split('bindHold(attackBtn)')[0];
+  const pad=field.split('pad.Name = "FieldMovePad"')[1].split('workspace:SetAttribute("FieldTouchPad", nil)')[0];
+  const stick=naval.split('local stickTouch = nil')[1].split('speedBtn.Activated:Connect')[0];
+  for(const token of ['b.Activated:Connect(function(input)','if input.UserInputType == Enum.UserInputType.Touch then return end']) assert.ok(press.includes(token),token);
+  assert.ok(!press.includes('lastTouchEnded'));
+  for(const token of ['if not holdInput and','input == holdInput','holdFrom, holdInput = 0, nil','Enum.UserInputState.Cancel','WindowFocusReleased']) assert.ok(hold.includes(token),token);
+  for(const token of ['active.UserInputType == Enum.UserInputType.MouseButton1','WindowFocusReleased','active, vec = nil, Vector2.zero','h3:Move(Vector3.zero, false)']) assert.ok(pad.includes(token),token);
+  assert.ok(!pad.includes('elseif active == nil then'));
+  for(const token of ['if not stickTouch and','stickTouch.UserInputType == Enum.UserInputType.MouseButton1','WindowFocusReleased:Connect(stickRelease)','math.max(1, stickBase.AbsoluteSize.X / 2)']) assert.ok(stick.includes(token),token);
+  assert.ok(naval.includes('stickBase.Active = true'));
+  assert.ok(naval.includes('if stickTouch then return end'));
+});
