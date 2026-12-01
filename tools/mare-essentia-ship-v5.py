@@ -260,9 +260,9 @@ class Builder:
    if self.form in ('reed','outrigger','low') or stage==1:
     for side in (-1,1):
      for lev in (2,3):
-      # 고바야의 얕은 선체는 기존 외곽과 목재 결구를 유지하며 보강재 돌출을 낮춘다.
-      offset=.005 if self.id=='kobaya' else .015
-      gain=(.002*stage+(.002 if stage==3 else 0)) if self.id=='kobaya' else (.004*stage+(.005 if stage==3 else 0))
+      # 얕은 노선의 기존 외곽과 목재 결구를 유지하며 보강재 돌출을 낮춘다.
+      offset=.005 if self.id in ('kobaya','coracora') else .015
+      gain=(.002*stage+(.002 if stage==3 else 0)) if self.id in ('kobaya','coracora') else (.004*stage+(.005 if stage==3 else 0))
       self.path([[self.hull_cross(q,lev)[0],self.hull_cross(q,lev)[1],side*(self.hull_cross(q,lev)[2]+B*offset)] for q in Q],B*(.019+gain*self.shape_strength),'rope' if self.form=='reed' else 'darkwood',8)
    else:
     # 곡면 외판: 구리색 선저와 철판 중단부를 구분. 포문은 덮지 않는다.
@@ -619,13 +619,14 @@ class Builder:
     # 노의 원래 회전축·개수·끝점은 유지하고 날 폭·두께·손잡이 비율만 변경.
     shaft,blade_l,blade_t,blade_w=(.017,.045,.025,.14)
     if self.refit:
-     if self.form in ('reed','outrigger'):shaft,blade_l,blade_t,blade_w=.016,.050,.021,.135
+     if self.id=='coracora':shaft,blade_l,blade_t,blade_w=.017,.045,.025,.14
+     elif self.form in ('reed','outrigger'):shaft,blade_l,blade_t,blade_w=.016,.050,.021,.135
      elif self.id in ('geobukseon','panokseon','sekibune','kobaya'):shaft,blade_l,blade_t,blade_w=.017,.045,.025,.14
      elif self.form in ('war','flat','turtle'):shaft,blade_l,blade_t,blade_w=.018,.0475,.0245,.145
      else:shaft,blade_l,blade_t,blade_w=.0165,.0425,.0225,.13
     self.beam([x,y,z],[x-self.L*.018,y-self.B*.29,z+s*self.B*.49],self.B*shaft,'wood')
     endz=z+s*self.B*.49
-    if self.refit and self.id in ('geobukseon','panokseon','sekibune','kobaya'):
+    if self.refit and self.id in ('geobukseon','panokseon','sekibune','kobaya','coracora'):
      # 승인 노의 길이·폭·두께 범위 안에서 날 끝을 좁히고 가장자리를 낮춘다.
      center=np.array([x-self.L*.018,y-self.B*.29,endz+self.B*.025*s])
      half=np.array([self.L*blade_l,self.B*blade_t,self.B*blade_w])*.5
@@ -633,11 +634,13 @@ class Builder:
      profile=((-1.,.60,.70),(-.32,1.,1.),(.48,.91,.80),(1.,.55,.40)) if self.id=='geobukseon' else ((-1.,.72,.76),(-.40,1.,1.),(.48,.96,.83),(1.,.73,.60))
      if self.id=='sekibune':profile=((-1.,.68,.76),(-.40,1.,1.),(.48,.90,.80),(1.,.62,.58))
      if self.id=='kobaya':profile=((-1.,.74,.72),(-.40,1.,1.),(.48,.92,.84),(1.,.65,.54))
+     if self.id=='coracora':profile=((-1.,.72,.82),(-.30,1.,1.),(1.,.68,.58)) if self.mobile else ((-1.,.72,.82),(-.30,1.,1.),(.48,.92,.85),(1.,.68,.58))
      for z0,w0,h0 in profile:
       for u,h in ((-1,-1),(1,-1),(1,1),(-1,1)):
        v.append(center+half*np.array([u*w0,h*h0,s*z0]))
-     f=[(0,3,2),(0,2,1),(12,13,14),(12,14,15)]
-     for j in range(3):
+     last=4*(len(profile)-1)
+     f=[(0,3,2),(0,2,1),(last,last+1,last+2),(last,last+2,last+3)]
+     for j in range(len(profile)-1):
       for i in range(4):
        a=4*j+i;b=4*j+(i+1)%4
        f.extend(((a,b,b+4),(a,b+4,a+4)))
@@ -647,9 +650,27 @@ class Builder:
   if self.form=='outrigger':
    for s in (-1,1):
     z=s*self.B*.92
-    self.beam([-self.L*.42,-self.B*.18,z],[self.L*.38,-self.B*.18,z],self.B*.078,'wood',12)
+    if self.refit and self.id=='coracora':
+     # 부력체의 기존 길이·최대 반경을 보존하는 닫힌 유선형 목재 메시. 모바일은 단면을 줄인다.
+     sections=5 if self.mobile else 12
+     profile=((- .42,.68),(-.02,1.),(.38,.68)) if self.mobile else ((-.42,.68),(-.32,1.),(.28,1.),(.38,.68))
+     v=[[q*self.L,-self.B*.18+self.B*.078*r*math.cos(2*math.pi*k/sections),z+self.B*.078*r*math.sin(2*math.pi*k/sections)] for q,r in profile for k in range(sections)]
+     f=[];last=(len(profile)-1)*sections
+     for k in range(1,sections-1):f.extend(((0,k+1,k),(last,last+k,last+k+1)))
+     for j in range(len(profile)-1):
+      for k in range(sections):
+       a=j*sections+k;b=j*sections+(k+1)%sections
+       f.extend(((a,b,b+sections),(a,b+sections,a+sections)))
+     self.add(v,f,'wood')
+    else:self.beam([-self.L*.42,-self.B*.18,z],[self.L*.38,-self.B*.18,z],self.B*.078,'wood',12)
     for q in (-.24,.05,.30):
-     self.beam([q*self.L,self.deck_y-.02*self.B,s*self.B*.37],[q*self.L,-self.B*.18,z],self.B*.04,'pale')
+     a=np.array([q*self.L,self.deck_y-.02*self.B,s*self.B*.37]);b=np.array([q*self.L,-self.B*.18,z])
+     if self.refit and self.id=='coracora':
+      self.beam(a,b,self.B*.04,'pale',8,r2=self.B*.034)
+      # 실제 연결목의 축을 따라 감은 결속띠. 모바일은 바깥쪽 한 곳만 표현.
+      for t in ((.91,) if self.mobile else (.11,.91)):
+       self.beam(a+(b-a)*(t-.022),a+(b-a)*(t+.022),self.B*.043,'rope',6)
+     else:self.beam(a,b,self.B*.04,'pale')
  def flags(self):
   # 역사지리별 식별 가능한 실크 표식
   L,B,D=self.L,self.B,self.deck_y
@@ -1070,7 +1091,11 @@ class Builder:
    for side in (-1,1):
     for i in range(5):
      x=-L*.30+i*L*.14
-     self.sphere([x,D+B*.07,side*B*.47],[B*.035,B*.07,B*.035],'red' if self.faction!='lost' else 'turquoise',1)
+     if self.refit and self.id=='coracora':
+      # 붉은 선측 장식의 승인 외곽을 유지하고 낮은 목재 결속부를 분리한다.
+      self.sphere([x,D+B*.076,side*B*.47],[B*.035,B*.064,B*.035],'red',1)
+      self.beam([x,D+B*.018,side*B*.47],[x,D+B*.040,side*B*.47],B*.025,'darkwood',6,r2=B*.030)
+     else:self.sphere([x,D+B*.07,side*B*.47],[B*.035,B*.07,B*.035],'red' if self.faction!='lost' else 'turquoise',1)
   elif self.id in ('baghlah','dhow','oman_boom','zanzibar_dhow'):
    # 완만히 올라오는 전통 인도양식 긴 선미
    self.path([[-L*.35-i*L*.019,D+B*(.12+.02*i*i),0] for i in range(8)],B*.046,'wood',9)
@@ -1168,11 +1193,13 @@ class Builder:
     if 'n' not in maps:continue
     normal=maps['n']; strength=self.surface_strength*{'wood':.75,'iron':.62,'cloth':.48}[kind]*self.relief_strength
     if self.id=='geobukseon' and kind in ('wood','iron'):strength*=.65
+    if self.id=='coracora' and kind=='wood':strength*=.78
     if self.repair_causes=={'LOW_MEAN_GAIN'}:strength=min(.95,strength*(1.+.10*self.repair_round))
     maps['n']=Image.blend(Image.new('RGB',normal.size,(128,128,255)),normal,strength)
     color=maps['bc']; mean=tuple(int(v) for v in np.asarray(color,dtype=float).mean(axis=(0,1)))
     contrast=(.64+.24*self.surface_strength)*self.relief_strength
     if self.id=='geobukseon' and kind in ('wood','iron'):contrast*=.85
+    if self.id=='coracora' and kind=='wood':contrast*=.90
     if self.repair_causes=={'LOW_MEAN_GAIN'}:contrast=min(.98,contrast+.05*self.repair_round)
     maps['bc']=Image.blend(Image.new('RGB',color.size,mean),color,contrast)
     if self.repair_round:
