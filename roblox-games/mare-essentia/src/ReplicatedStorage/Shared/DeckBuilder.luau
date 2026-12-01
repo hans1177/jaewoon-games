@@ -1035,8 +1035,9 @@ function DeckBuilder.build(parent, ctx)
 		corner(img, 6)
 		-- [6대륙 카드 테두리] 보유 카드 원화 위에 투명 프레임만 얹는다.
 		local regionPrefix = ctx.BC.cardRegionPrefix(id)
-		local frameKey = if regionPrefix == "lo" then "CardArt/ui_frame_legend" else regionPrefix and REGION_FRAME[regionPrefix]
-		local frameId = frameKey and ctx.AssetIds[frameKey]
+		local collectionFrameKey = regionPrefix and CardTheme.collectionFrames[regionPrefix]
+		local frameId = (collectionFrameKey and ctx.AssetIds[collectionFrameKey])
+			or (regionPrefix and REGION_FRAME[regionPrefix] and ctx.AssetIds[REGION_FRAME[regionPrefix]])
 		if frameId then
 			local borderArt = Instance.new("ImageLabel")
 			borderArt.Name = "RegionCardFrame"
@@ -1085,6 +1086,7 @@ function DeckBuilder.build(parent, ctx)
 				rim.Position, rim.Size = badge.Position, badge.Size
 				rim.BackgroundTransparency = 1
 				rim.Image = "rbxassetid://" .. tostring(badgeFrame)
+				rim.ScaleType = Enum.ScaleType.Fit
 				rim.ZIndex = 5
 				rim.Parent = tile
 			else
