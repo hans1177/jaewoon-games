@@ -23123,15 +23123,17 @@ function H.goAdvice(tab, step)
 			H.questSection = "active"; H.questDetailId = step.quest.id; H.questListReturn = nil
 		end
 		if main.Visible and ((currentTab == tab and not H.mapPage) or (tab == "map" and currentTab == "route" and H.mapPage == "chart")) and not step.page then
+			-- 길잡이는 이전 목록 복귀 위치가 아닌 지정한 상세의 시작을 보여 준다.
+			H.menuRestoreScroll = nil
 			content.CanvasPosition = Vector2.zero
 			if tab == "trade" and tradeHallRefresh then tradeHallRefresh() else render() end
 			return
 		end
 	end
-	openTab(tab, nil, nil, step and step.page)
+	openTab(tab, nil, nil, step and step.page, step ~= nil)
 end
 
-openTab = function(tabId, mapPage, facility, sectionPage)
+openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	-- 서재 건물의 기존 연구 식별자는 유지하고 진입 메뉴만 학자 보고로 연결한다.
 	if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end
 	-- 기존 백과 바로가기 ID는 보존하고 같은 도감 탭의 책 본문으로 연결한다.
@@ -23155,7 +23157,7 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	local origin = if facility == "은행" or facility == "상인 길드" then facility else nil
 	if main.Visible and view and not newGameMode and not H.titleMenuOpen
 		and currentTab == tabId and H.mapPage == mapPage
-		and H.visitFacility == origin and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested then
+		and H.visitFacility == origin and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested and not focusTop then
 		return
 	end
 	-- [탭 위치 기억] 실행 중 같은 항구의 일반 탭만 저장한다. 명시적 지도/상세/은행 이동은 기존 위치가 우선이다.
@@ -23167,7 +23169,7 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 			positions[currentTab] = content.CanvasPosition.Y
 		end
 		H.menuRestoreScroll = nil
-		if tabId ~= currentTab and not mapPage and not facility and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested
+		if not focusTop and tabId ~= currentTab and not mapPage and not facility and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested
 			and positions[tabId] and tabId ~= "trade" and tabId ~= "yard" then
 			H.menuRestoreScroll = { tab = tabId, port = port, y = positions[tabId] }
 		end
@@ -23236,7 +23238,9 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	currentTab = tabId
 	message = "" -- 창을 새로 열 때 지난 안내 문구는 지운다
 	H.mapPage = mapPage
-	if tabId == "route" then content.CanvasPosition = Vector2.zero end
+	-- 명시적 길잡이 이동은 목표 화면 첫 줄부터 열고, 일반 시설 전환은 기존 위치 기억을 유지한다.
+	if focusTop then H.menuRestoreScroll = nil end
+	if tabId == "route" or focusTop then content.CanvasPosition = Vector2.zero end
 	-- 지도·서책·선장실은 등록된 CC0 효과음이 있을 때만 추가 연출한다.
 	if mapPage == "journal" then
 		Sfx.play("sfx_book_turn", 0.24)

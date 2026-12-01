@@ -1041,7 +1041,7 @@ test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승
 });
 
 test('공통 메뉴는 분류별 마지막 탭과 동일 항구의 스크롤 위치를 복원한다', () => {
-  const nav = game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+  const nav = game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
   assert.ok(nav.includes('H.menuScroll.port ~= port'));
   assert.ok(nav.includes('positions[currentTab] = content.CanvasPosition.Y'));
   assert.ok(nav.includes('not mapPage and not facility and not sectionPage'));
@@ -1378,7 +1378,7 @@ test('지식 카드와 백과는 한 도감 탭에서 양방향 이동하고 이
  const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
  assert.ok(groups.includes('tabs = { "status", "yard", "crew", "scholar", "tech" }'));
  assert.ok(groups.includes('tabs = { "codex" }'));
- const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
  assert.ok(open.includes('if tabId == "encyclopedia" then\n\t\ttabId = "codex"\n\t\tsectionPage = "book"'));
  assert.ok(open.indexOf('sectionPage = "book"')<open.indexOf('if main.Visible'));
  assert.ok(open.includes('elseif tabId == "codex" and sectionPage == "book" then\n\t\tcodexField = "book"'));
@@ -1393,7 +1393,7 @@ test('동료는 단일 관리 탭에서 명단·직책·영입을 전환하고 �
  const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
  assert.ok(groups.includes('tabs = { "status", "yard", "crew", "scholar", "tech" }'));
  assert.ok(!game.includes('function RENDERERS.recruit()'));
- const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
  assert.ok(open.includes('elseif tabId == "recruit" then\n\t\ttabId = "crew"\n\t\tsectionPage = "recruit"'));
  assert.ok(open.includes('H.crewPage = sectionPage\n\t\tH.crewDetailId = nil'));
  const crew=game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
@@ -1405,7 +1405,7 @@ test('동료는 단일 관리 탭에서 명단·직책·영입을 전환하고 �
 test('의뢰 일지는 주점과 진행·완료를 한 탭으로 연결하고 서버 동작은 분리 유지한다',()=>{
  const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
  assert.ok(groups.includes('tabs = { "quest", "explore", "battle", "war", "gwent" }'));
- const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
  assert.ok(open.includes('elseif tabId == "board" then\n\t\ttabId = "quest"\n\t\tsectionPage = "tavern"'));
  const quest=game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
  assert.ok(quest.includes('if section == "tavern" then\n\t\tRENDERERS.board()\n\t\treturn'));
@@ -1420,7 +1420,7 @@ test('의뢰 일지는 주점과 진행·완료를 한 탭으로 연결하고 �
 test('항해 장부는 항로·해도·기록을 단일 탭에서 전환하고 출항을 보존한다',()=>{
  const route=game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
  const map=game.split('function RENDERERS.map()')[1].split('H.TAB_ICON =')[0];
- const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
  for(const key of ['RouteSectionIndex','RENDERERS.map(); return','nav.Size.Y.Offset','navResize:Disconnect()','confirmSail(selected)']) assert.ok(route.includes(key),key);
  assert.ok(open.includes('elseif tabId == "map" then\n\t\ttabId = "route"\n\t\tmapPage = mapPage or "chart"'));
  assert.ok(map.includes('H.routeDetailId = r.id; openTab("route")'));
@@ -1636,7 +1636,7 @@ test('성장 메뉴 학자 보고와 공용 다음 할 일 띠는 실제 진입�
  const groups=game.match(/local GROUPS = \{([\s\S]*?)\n\}/)[1];
  assert.match(groups,/tabs = \{ "status", "yard", "crew", "scholar", "tech" \}/);
  assert.ok(game.includes('{ "codex", "기록", if H.reserveIconAtlas[3] then "records" else "codex" }'));
- const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage)')[1].split('menuToggle.Activated:Connect')[0];
+ const open=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
  assert.ok(open.includes('if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end'));
  const chip=game.split('function H.refreshNextStep()')[1].split('function H.menuHomeStrip()')[0];
  assert.ok(chip.includes('(inMenu or hud.Visible)'));
@@ -1736,4 +1736,21 @@ test('탐험 목록은 실제 입장 가능 지점에만 상세 및 직접 입�
  assert.equal(tab.type,'click_from_luau');
  assert.ok(tab.code.includes('strip.CanvasPosition='));
  assert.ok(tab.code.includes('QA_NAV_TARGET_HITBOX_HIDDEN'));
+});
+
+test('길잡이 목표 화면은 과거 스크롤로 밀리지 않고 일반 시설은 위치를 기억한다',()=>{
+ const advice=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ const nav=game.split('openTab = function(tabId, mapPage, facility, sectionPage, focusTop)')[1].split('menuToggle.Activated:Connect')[0];
+ const render=game.split('function render()')[1].split('openTab = function')[0];
+ assert.ok(advice.includes('openTab(tab, nil, nil, step and step.page, step ~= nil)'));
+ assert.match(advice,/H\.menuRestoreScroll = nil\s+content\.CanvasPosition = Vector2\.zero\s+if tab == "trade"/);
+ assert.ok(nav.includes('not H.galleryBookOpenRequested and not focusTop then'));
+ assert.ok(nav.includes('positions[currentTab] = content.CanvasPosition.Y'));
+ assert.ok(nav.includes('if not focusTop and tabId ~= currentTab and not mapPage and not facility and not sectionPage'));
+ assert.ok(nav.includes('H.menuRestoreScroll = { tab = tabId, port = port, y = positions[tabId] }'));
+ const reset=nav.indexOf('if focusTop then H.menuRestoreScroll = nil end');
+ const top=nav.indexOf('if tabId == "route" or focusTop then content.CanvasPosition = Vector2.zero end');
+ assert.ok(reset>=0 && top>reset && nav.lastIndexOf('render()')>top);
+ assert.ok(render.includes('local savedScroll = if resumeScroll then restore.y elseif retainScroll then content.CanvasPosition.Y else 0'));
+ assert.ok(render.includes('H.contentRenderSerial ~= renderSerial'));
 });
