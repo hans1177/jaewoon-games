@@ -1919,6 +1919,7 @@ if (!creatorId) {
 // kind(MareAssets 하위 폴더) / 모델 이름 / 원본 파일. OBJ는 Open Cloud가 받지 않아 제외한다.
 const plan = [];
 const planFailures = [];
+const pendingResidentReviews = [];
 // [모델 원화 제작 분리·자동 인입] 생성 모델의 단일 완성 PNG만 바이브의 실제 시각 검수 뒤 기존 승인 통로로 승격한다.
 // SVG·파츠·시트·미리보기로 등록하지 않으며 검수 증빙/원본 해시가 다르면 업로드 전에 중단한다.
 const cardApprovalDocument = modelsOnly ? {} : JSON.parse(await fs.readFile(ROOT + '/assets/APPROVED_IMAGES.json', 'utf8'));
@@ -2264,6 +2265,17 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // [오너 자체 외형] 기존 People 의상·헤어·착용 장신구만 별도 출처로 인정한다.
       const projectResidentAppearance = characterFinish && sourceLicense?.license === 'PROJECT_ORIGINAL_ART'
         && sourceLicense.source === 'owner-directed-original-resident-appearance';
+      // [주민 외형 검수 대기] 드롭박스 구형 자동 인입 증빙은 실제 승인 기록이 아니다.
+      // 미승인 개별 원본만 등록 계획에서 제외하고 기존 ID 및 정상 자산의 등록은 보존한다.
+      const pendingResident = characterFinish && sourceLicense?.license === 'PROJECT_ORIGINAL_ART'
+        && (projectResidentAppearance || String(sourceLicense.source || '').startsWith('dropbox:/Vibe2Transfer/inbox/People/'))
+        && (sourceLicense.visualQualityApproved !== true || sourceLicense.historicalFitVerified !== true
+          || sourceLicense.r15FitQa !== 'PASS' || sourceLicense.registrationStatus !== 'APPROVED_SOURCE_VISUAL_FIT');
+      if (pendingResident) {
+        pendingResidentReviews.push(kind + '/' + name);
+        console.log('R15_RESIDENT_SOURCE_REVIEW_PENDING', kind + '/' + name);
+        continue;
+      }
       if (characterFinish && (!sourceLicense || (sourceLicense.license !== 'CC0-1.0' && !projectResidentAppearance)
         || ![3,4,5].includes(sourceLicense.pbrVersion) || !sourceLicense.pbrColorMap || !sourceLicense.pbrNormalMap
         || !sourceLicense.pbrRoughnessMetallicMap || !sourceLicense.sourceGitBlobSha1 || !sourceLicense.sourceSha256))
@@ -2966,6 +2978,7 @@ const lines = Object.entries(registry.assets).filter(([k, v]) =>
 ).sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
 console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length);
+console.log('R15_RESIDENT_REVIEW_PENDING_COUNT=' + pendingResidentReviews.length);
 if (!Object.keys(registry.assets).length || failures.length) {
   console.error('REGISTRATION_INCOMPLETE', failures.length, failures.slice(0, 12).join(' | '));
   process.exitCode = 1;
