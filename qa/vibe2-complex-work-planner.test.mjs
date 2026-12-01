@@ -2047,6 +2047,47 @@ test('complex condition boundary coverage keeps six numeric references and mixed
  }
 });
 
+
+
+// [자가 문제 해결] 기존 OR 조기 반환이 실패 후보로 등록되면 같은 요구의 분리 조건 대안을 합성한다.
+test('deterministic complex synthesis generates a scoped guard alternative after known patch failure',t=>{
+ const {repo,root}=fixture(t),file=path.join(root,'game.js');
+ const original='const defaults={dead:false,hp:10};\nfunction hit(a){a.hp -= 1;}\n';
+ fs.writeFileSync(file,original);
+ const order={gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,
+  goal:'함수 hit에서 a.dead이면 중단해; 함수 hit에서 a.hp <= 0이면 중단해'};
+ const opts={sourceRoot:root,responsibleFiles:['game.js'],target:'web',repositoryRoot:repo,order};
+ const first=compileSourceBoundComplexRequest(opts);
+ assert.equal(first.status,'CANDIDATE',JSON.stringify(first.unresolved));
+ const primary=first.candidate,atom=primary.complexPlan.atoms[0];
+ assert.equal(atom.guardStrategy,'combined');
+ assert.equal(atom.typedAst.condition.kind,'or');
+ assert.equal(atom.scenarioProofs.generatedGuardReplay,true);
+ const failure={sourceDigest:first.plan.index.digest,reproduced:true,
+  responsibleSymbols:[atom.ownerSymbol],failureSignature:'KNOWN_GUARD_CANDIDATE_FAILURE',
+  patchFingerprint:sourceDigest(JSON.stringify(primary.edits))};
+ const next=compileSourceBoundComplexRequest({...opts,order:{...order,vibe59ComplexCounterexamples:[failure]}});
+ assert.equal(next.status,'CANDIDATE',JSON.stringify(next.unresolved));
+ const candidate=next.candidate,alternate=candidate.complexPlan.atoms[0];
+ assert.equal(alternate.guardStrategy,'split-or');
+ assert.equal(alternate.scenarioProofs.generatedGuardReplay,true);
+ assert.deepEqual(alternate.requirementIds,atom.requirementIds);
+ assert.notDeepEqual(candidate.edits,primary.edits);
+ assert.deepEqual(candidate.complexRepair.attemptedGuardAlternatives,[atom.id]);
+ for(const patch of [primary,candidate]){
+  const code=original.replace(patch.edits[0].find,patch.edits[0].replace);
+  for(const [dead,hp,expected] of [[false,10,9],[true,10,10],[false,0,0],[true,0,0],[false,-1,-1]]){
+   const a={dead,hp};
+   vm.runInNewContext(code+'\nhit(a);',{a});
+   assert.equal(a.hp,expected);
+  }
+ }
+ assert.equal(candidate.complexRepair.causalReplayVerified,false);
+ assert.equal(candidate.runtimeVerified,false);
+ assert.equal(candidate.sourceWrite,false);
+ assert.equal(fs.readFileSync(file,'utf8'),original);
+});
+
 test('deterministic complex synthesis avoids repeated reads while rechecking the final source revision',t=>{
  const {repo,root}=fixture(t),file=path.join(root,'game.js');
  const source='const defaults={dead:false};\nfunction hit(a){a.hp -= 1;}\n';

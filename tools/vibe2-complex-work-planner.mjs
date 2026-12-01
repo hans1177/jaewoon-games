@@ -542,18 +542,22 @@ export function planComplexGameWork({order={},intent,sourceIndex,sourceRoot,resp
   unresolved:[],sourceWrite:false,modelUsed:false,runtimeVerified:false};
 }
 
-export function createComplexGameCandidate({plan,sourceRoot,target='web'}={}){
+export function createComplexGameCandidate({plan,sourceRoot,target='web',splitGuardId=null}={}){
  if(plan?.status!=='BOUND')return null;
  // [원자 생성] 앞의 12개만 내보내 나머지 요구가 사라지는 부분 결과를 금지한다.
  if(plan.nodes.length>48)throw Error('VIBE2_COMPLEX_ATOMIC_CHANGE_BUDGET');
  const selected=plan.nodes,atoms=[],ranges=new Map(),originals=new Map(),byOwner=new Map();
+ if(splitGuardId!==null&&(target!=='web'||selected.filter(node=>node.id===splitGuardId&&
+  node.operation==='guard-return'&&node.condition?.kind==='or').length!==1))
+  throw Error('VIBE2_COMPLEX_GUARD_ALTERNATIVE_SCOPE');
  for(const file of plan.index.files){
   const actual=fs.readFileSync(safeSourceFile(sourceRoot,file.path),'utf8');
   if(sourceDigest(actual)!==file.sourceSha256)throw Error('VIBE2_COMPLEX_STALE_SOURCE');
   originals.set(file.path,actual);
  }
  for(const node of selected){
-  const atom=synthesizeGameChangeAtom({requirement:node,owner:node.owner,file:node.file,target});
+  const atom=synthesizeGameChangeAtom({requirement:node,owner:node.owner,file:node.file,target,
+   guardStrategy:node.id===splitGuardId?'split-or':'combined'});
   atoms.push(atom);
   const group=byOwner.get(atom.ownerSymbol)||[];
   group.push(atom);byOwner.set(atom.ownerSymbol,group);
@@ -624,9 +628,10 @@ export function compileSourceBoundComplexRequest({order={},sourceRoot,responsibl
   resolveGameSourceScope({repositoryRoot,sourceRoot,gameId,target,catalog});
   const plan=planComplexGameWork({order,sourceRoot,responsibleFiles,target,baseRevisionSha});
   if(plan.status!=='BOUND')return plan;
-  // [합성 최적화] 이 경로의 생성기는 동일 plan만 사용하므로 같은 코드를 반복 합성하지 않는다.
-  // 호출 내에서만 보존하며 반례 검증·중복 제거·승인 예산은 기존 복구기에 맡긴다.
+  // [자가 문제 해결] 검증된 실패의 책임 함수에 한해 OR 조기 반환의 다른 구현을 생성한다.
+  // 단일 결정적 수정은 재합성하지 않는다. 원본 계획/요구/책임 함수/반환값은 유지한다.
   let synthesized=null;
+  const triedAlternatives=new Set();
   const repair=runCodegenCounterexampleRepair({sourceDigest:plan.index.digest,
    // [책임 소스] 실제 인덱스에 바인딩된 파일 외에는 반례 수정이 확장될 수 없다.
    allowedPaths:plan.index.files.map(file=>file.path),
@@ -634,7 +639,15 @@ export function compileSourceBoundComplexRequest({order={},sourceRoot,responsibl
    sourceIndex:plan.index,allowedSymbolIds:[...new Set(plan.nodes.map(node=>node.owner.id))],
    semanticDiffBudget:Math.min(131072,Math.max(2048,plan.nodes.length*2048)),
    failures:order.selectedTask?.vibe59ComplexCounterexamples??order.vibe59ComplexCounterexamples??[],
-   generate:()=>synthesized??=createComplexGameCandidate({plan,sourceRoot,target}),
+   generate:({attempt,counterexamples})=>{
+    if(attempt===0)return synthesized??=createComplexGameCandidate({plan,sourceRoot,target});
+    const affected=new Set(counterexamples.flatMap(row=>row.responsibleSymbols||[]));
+    const alternative=target==='web'?plan.nodes.find(node=>node.operation==='guard-return'&&
+      node.condition?.kind==='or'&&affected.has(node.owner.id)&&!triedAlternatives.has(node.id)):null;
+    if(!alternative)return synthesized;
+    triedAlternatives.add(alternative.id);
+    return createComplexGameCandidate({plan,sourceRoot,target,splitGuardId:alternative.id});
+   },
    evaluate:candidate=>({pass:candidate.vibe59TestPlan.pass,actualGamePlaytest:false}),
    // [후보 비교] 기존 원자적 검증을 모두 통과한 안들 중 수정 영향이 작은 결과를 선택한다.
    compareValidated:true,maxAttempts:3,approvedBudget:3});
@@ -646,7 +659,7 @@ export function compileSourceBoundComplexRequest({order={},sourceRoot,responsibl
   }
   const candidate={...repair.candidate,complexRepair:{attempts:repair.attempts,
    selection:repair.selection,causalReplayVerified:repair.causalReplayVerified===true,
-   actualGamePlaytest:false}};
+   attemptedGuardAlternatives:[...triedAlternatives],actualGamePlaytest:false}};
   return {status:'CANDIDATE',plan,candidate};
  }catch(error){return {status:'BLOCKED',unresolved:[{code:String(error.message)}],sourceWrite:false,modelUsed:false,runtimeVerified:false}}
 }

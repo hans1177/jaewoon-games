@@ -97,7 +97,7 @@ export function verifyIntentCondition(condition){
  return {pass:true,cases,authority:'LOCAL_INTENT_EXPRESSION_ORACLE',independentGameQa:false,actualGamePlaytest:false};
 }
 
-export function synthesizeGameChangeAtom({requirement,owner,file,target}){
+export function synthesizeGameChangeAtom({requirement,owner,file,target,guardStrategy='combined'}){
  const r=requirement,source=file.source,body=file.code.slice(owner.bodyStart,owner.bodyEnd);
  if(owner.ambiguous||owner.unsupported.length)throw Error('VIBE2_OPERATOR_UNSUPPORTED_OWNER');
  // Roblox 클라이언트 코드는 서버 원본의 RemoteEvent 송신까지 증명된 UI-only 연결일 때만 허용한다.
@@ -113,10 +113,28 @@ export function synthesizeGameChangeAtom({requirement,owner,file,target}){
   // [메인] 명시된 반환값만 합성해 호출자의 boolean/수치 계약을 보존한다.
   if(r.returnValue&&!['boolean','number'].includes(r.returnValue.kind))throw Error('VIBE2_OPERATOR_RETURN_LITERAL');
   const value=r.returnValue?' '+renderIntentExpression(r.returnValue,target):'';
-  const statement=target==='web'?'if ('+condition+') return'+value+';':'if '+condition+' then return'+value+' end';
-  if(body.includes(statement))throw Error('VIBE2_OPERATOR_NO_SOURCE_DELTA');
-  edit={path:file.path,find:prefix,replace:prefix+'\n'+indent+statement};
+  const emitGuard=test=>target==='web'?'if ('+test+') return'+value+';':'if '+test+' then return'+value+' end';
+  const combined=emitGuard(condition);
+  if(!['combined','split-or'].includes(guardStrategy))throw Error('VIBE2_OPERATOR_GUARD_STRATEGY');
+  // [대안 합성] OR의 평가 순서와 단락 평가를 유지하는 연속 조기 반환만 허용한다.
+  // AND 분리, 반환값 변경, 조건 순서 변경, 임의 함수 호출은 허용하지 않는다.
+  if(guardStrategy==='split-or'&&(target!=='web'||r.condition.kind!=='or'||r.condition.items.length!==2))
+   throw Error('VIBE2_OPERATOR_GUARD_STRATEGY');
+  const statements=guardStrategy==='split-or'?r.condition.items.map(item=>emitGuard(renderIntentExpression(item,target))):[combined];
+  if(body.includes(combined)||statements.some(statement=>body.includes(statement)))throw Error('VIBE2_OPERATOR_NO_SOURCE_DELTA');
+  edit={path:file.path,find:prefix,replace:prefix+'\n'+indent+statements.join('\n'+indent)};
   proof=verifyIntentCondition(r.condition);
+  if(target==='web'){
+   // 생성된 구문 자체를 독립 조건 오라클의 같은 입력으로 실행한다. 게임 전체 실행 검증은 별도다.
+   const script=new vm.Script('(function(){'+statements.join('\n')+'\nreturn "__VIBE2_GUARD_CONTINUE__";})()');
+   for(const row of proof.cases){
+    const expected=row.expected?r.returnValue?.value:'__VIBE2_GUARD_CONTINUE__';
+    const actual=script.runInNewContext(JSON.parse(JSON.stringify(row.input)),{timeout:50,
+     contextCodeGeneration:{strings:false,wasm:false}});
+    if(!Object.is(actual,expected))throw Error('VIBE2_OPERATOR_GUARD_REPLAY_MISMATCH');
+   }
+   proof={...proof,generatedGuardReplay:true};
+  }
   proof={...proof,cases:proof.cases.map(row=>({...row,returnsEarly:row.expected,
    ...(row.expected?{expectedReturn:r.returnValue?.value}:{})}))};
   effects=['CONTROL_FLOW_EARLY_RETURN'];
@@ -233,6 +251,7 @@ export function synthesizeGameChangeAtom({requirement,owner,file,target}){
  return {id:r.id,operation:r.operation,file:file.path,beforeSha256:file.sourceSha256,
   ownerSymbol:owner.id,sourceSpan:{start:source.indexOf(edit.find),end:source.indexOf(edit.find)+edit.find.length},
   requirementIds:r.requirementIds||[r.id],ownerTexts:r.ownerTexts||[r.ownerText],derivation:r.derivation||'EXPLICIT_SOURCE_SYMBOL',
+  ...(r.operation==='guard-return'?{guardStrategy}:{}),
   inputSymbols:r.boundSymbols,outputSymbols:r.output?[r.output,...(r.rewardField?[r.rewardField]:[])]:[],dependencies:r.dependsOn,
   effects,invariants:r.invariants,scenarioProofs:proof,sourcePatch:edit,
   authoritativeOwnerScope:r.ownerScope,typedAst:{condition:r.condition,returnValue:r.returnValue,output:r.output,value:r.value,amount:r.amount,rewardField:r.rewardField},runtimeVerified:false};
