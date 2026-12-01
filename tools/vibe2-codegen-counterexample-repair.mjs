@@ -62,6 +62,9 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
  }
  for(let attempt=0;attempt<budget;attempt++){
   const candidate=generate({attempt,counterexamples:[...counterexamples]});
+  // [비교 종료] 더 이상 후보가 없다는 명시적 응답은 이미 검증된 안을 폐기하지 않는다.
+  // 잘못된 편집 형식이나 범위 위반은 기존대로 차단한다.
+  if(candidate===null&&compareValidated&&best!==null)break;
   if(!Array.isArray(candidate?.edits)||!candidate.edits.length)return {status:'BLOCKED',reason:'NO_SOURCE_DELTA',attempts,sourceWrite:false,runtimeVerified:false};
   // [보호] 반례 수정기는 기존 책임 파일만 편집한다. 숨겨진 새 파일·전체 파일 교체는 허용하지 않는다.
   if((candidate.newFiles!==undefined&&(!Array.isArray(candidate.newFiles)||candidate.newFiles.length))||

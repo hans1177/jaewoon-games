@@ -1932,3 +1932,21 @@ test('counterexample candidate selection measures actual edits rather than ancho
  assert.equal(result.runtimeVerified,false);
  assert.equal(result.sourceWrite,false);
 });
+
+test('counterexample search preserves a verified candidate when the generator explicitly runs out of alternatives',()=>{
+ const candidate={edits:[{path:'game.js',find:'old()',replace:'new()'}]};
+ const options={sourceDigest:sourceDigest('old()'),allowedPaths:['game.js'],
+  compareValidated:true,maxAttempts:3,approvedBudget:3,
+  generate:({attempt})=>attempt===0?candidate:null,evaluate:()=>({pass:true})};
+ const result=runCodegenCounterexampleRepair(options);
+ assert.equal(result.status,'CANDIDATE_VALIDATED');
+ assert.deepEqual(result.candidate,candidate);
+ assert.equal(result.selection.evaluated,1);
+ assert.equal(result.selection.validated,1);
+ assert.equal(result.runtimeVerified,false);
+ assert.equal(runCodegenCounterexampleRepair({...options,generate:()=>null}).reason,'NO_SOURCE_DELTA');
+ assert.equal(runCodegenCounterexampleRepair({...options,
+  generate:({attempt})=>attempt===0?candidate:{edits:[]}}).reason,'NO_SOURCE_DELTA');
+ assert.equal(runCodegenCounterexampleRepair({...options,
+  generate:({attempt})=>attempt===0?candidate:{edits:[{path:'other.js',find:'old()',replace:'new()'}]}}).reason,'OUT_OF_SCOPE_REPAIR_EDIT');
+});
