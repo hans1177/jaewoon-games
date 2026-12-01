@@ -19264,11 +19264,11 @@ function RENDERERS.tech()
 	end)
 	root.Destroying:Connect(function() resize:Disconnect() end)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutWorkspace)
-	local progress = mkRow(list, string.format("연구 %d / %d", completed, #view.tech),
+	local progress = mkRow(list, if #view.tech > 0 then string.format("연구 %d / %d · %d%%", completed, #view.tech, math.floor(completed / #view.tech * 100)) else "연구 정보 없음",
 		string.format("연구 가능 %d · 조건 잠금 %d · 자금 부족 %d", affordable, blocked, shortFunds), nil, 104)
 	progress.LayoutOrder = 0
 	local progressText = progress:FindFirstChild("RowText")
-	if progressText then
+	if progressText and #view.tech > 0 then
 		local track = Instance.new("Frame")
 		track.Name = "ResearchProgress"
 		track.Size = UDim2.new(1, -4, 0, 12)
@@ -19281,7 +19281,7 @@ function RENDERERS.tech()
 		local previous = H.lastResearchProgress
 		H.lastResearchProgress = completed
 		local advanced = previous ~= nil and previous < completed and not game:GetService("GuiService").ReducedMotionEnabled
-		fill.Size = UDim2.fromScale(if advanced then previous / math.max(1, #view.tech) else ratio, 1)
+		fill.Size = UDim2.fromScale(if advanced then math.clamp(previous / #view.tech, 0, 1) else ratio, 1)
 		if advanced then
 			game:GetService("TweenService"):Create(fill, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromScale(ratio, 1) }):Play()
 		end
@@ -19328,18 +19328,18 @@ function RENDERERS.tech()
 			elseif not ready then "자금 부족" else "연구 가능"
 		local met = 0
 		for _, req in t.requirements or {} do if req.met then met += 1 end end
-		local requirementsText = if t.requirements then string.format("\n선행 조건 %d/%d", met, #t.requirements) else ""
+		local requirementsText = if not t.requirements then "" elseif #t.requirements == 0 then "\n선행 조건 없음" else string.format("\n선행 조건 %d/%d · %d%%", met, #t.requirements, math.floor(met / #t.requirements * 100))
 		local decision = if t.owned then "" elseif t.blocked then "\n" .. t.blocked elseif not ready then "\n부족 " .. H.commas(math.max(0, (t.cost or 0) - coins)) .. "코인" else ""
 		local row = mkRow(list, t.name, status .. " · " .. H.commas(t.cost or 0) .. " 코인" .. requirementsText .. decision, nil, 78)
 		row.Name = "ResearchTechnology_" .. tostring(t.id)
 		row.LayoutOrder = i + 1
 		local rowText = row:FindFirstChild("RowText")
-		if rowText and t.requirements then
+		if rowText and t.requirements and #t.requirements > 0 then
 			local total = #t.requirements
 			local track = mkBox(rowText, UDim2.new(), UDim2.new(1, -6, 0, 10), Color3.fromRGB(199, 181, 151))
 			track.Name = "ResearchListRequirementMeter"
 			corner(track, 4)
-			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(if total == 0 then 1 else met / total, 1), if met == total then Color3.fromRGB(47, 122, 58) else UI_BRASS_DARK)
+			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(met / total, 1), if met == total then Color3.fromRGB(47, 122, 58) else UI_BRASS_DARK)
 			corner(fill, 4)
 		end
 		local key = if t.owned then "cc0_yes" elseif state == "blocked" then "lock" elseif state == "funds" then "coin" else "tech"
@@ -19408,18 +19408,41 @@ function RENDERERS.tech()
 			corner(fill, 4)
 		end
 		local met, total = 0, #(t.requirements or {})
-		for _, req in t.requirements or {} do if req.met then met += 1 end end
-		local chain = mkRow(detail, "기술 계보 · 해금 조건", if t.requirements then string.format("선행 조건 %d/%d 충족", met, total) else "선행 조건 정보 미수신", nil, 90)
+		local cardMet, cardTotal, techMet, techTotal = 0, 0, 0, 0
+		for _, req in t.requirements or {} do
+			if req.met then met += 1 end
+			if req.kind == "card" then
+				cardTotal += 1
+				if req.met then cardMet += 1 end
+			elseif req.kind == "tech" then
+				techTotal += 1
+				if req.met then techMet += 1 end
+			end
+		end
+		local conditions = if not t.requirements then "선행 조건 정보 미수신" elseif total == 0 then "선행 조건 없음"
+			else string.format("선행 조건 %d/%d 충족 · %d%%\n미충족 %d개", met, total, math.floor(met / total * 100), total - met)
+		local chain = mkRow(detail, "기술 계보 · 해금 조건", conditions, nil, 90)
 		chain.Name = "ResearchPrerequisiteProgress"
 		chain.LayoutOrder = 2
 		local chainBox = chain:FindFirstChild("RowText")
-		if chainBox and t.requirements then
-			local track = mkBox(chainBox, UDim2.new(), UDim2.new(1, -6, 0, 12), Color3.fromRGB(199, 181, 151))
-			corner(track, 4)
-			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(if total == 0 then 1 else met / total, 1), Color3.fromRGB(47, 122, 58))
-			corner(fill, 4)
+		if chainBox and t.requirements and total > 0 then
+			for _, spec in { { "전체 조건", met, total }, { "지식 카드", cardMet, cardTotal }, { "선행 기술", techMet, techTotal } } do
+				local got, maximum = spec[2], spec[3]
+				if maximum > 0 then
+					local caption = mkLabel(chainBox, string.format("%s %d/%d · %s", spec[1], got, maximum, if got == maximum then "충족" else "미충족"), 16, INK, true)
+					caption.Name = "ResearchConditionCaption"
+					local track = mkBox(chainBox, UDim2.new(), UDim2.new(1, -6, 0, 12), Color3.fromRGB(199, 181, 151))
+					track.Name = "ResearchConditionTrack"
+					corner(track, 4)
+					local fill = mkBox(track, UDim2.new(), UDim2.fromScale(got / maximum, 1), if got == maximum then H.TONE.good else UI_BRASS_DARK)
+					corner(fill, 4)
+				end
+			end
 		end
 		local order = 3
+		local priorHeader = mkHeader(detail, "1. 필요한 지식 · 선행 기술")
+		priorHeader.LayoutOrder = order
+		order += 1
 		for _, req in t.requirements or {} do
 			local actions = nil
 			if req.kind == "tech" and technologies[req.id] then
@@ -19441,11 +19464,21 @@ function RENDERERS.tech()
 			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if req.met then Color3.fromRGB(47, 122, 58) else COLORS.red end
 			order += 1
 		end
-		local nextHeader = mkHeader(detail, "현재 기술 → 후속 기술")
+		local currentNode = mkRow(detail, "2. 현재 기술 · " .. t.name, reason .. "\n" .. payment, nil, 90)
+		currentNode.Name = "ResearchCurrentNode"
+		currentNode.LayoutOrder = order
+		order += 1
+		local nextHeader = mkHeader(detail, "3. 현재 기술 → 후속 기술")
 		nextHeader.LayoutOrder = order
 		order += 1
 		for _, nextTech in successors[t.id] or {} do
-			local row = mkRow(detail, nextTech.name, if nextTech.owned then "연구 완료" else nextTech.summary, {
+			local nextMet, nextTotal = 0, #(nextTech.requirements or {})
+			for _, req in nextTech.requirements or {} do if req.met then nextMet += 1 end end
+			local nextStatus = if nextTech.owned then "연구 완료" elseif nextTech.blocked then "조건 잠김 · " .. nextTech.blocked
+				elseif (nextTech.cost or 0) > coins then "자금 부족 · " .. H.commas((nextTech.cost or 0) - coins) .. "코인" else "연구 가능"
+			local nextConditions = if not nextTech.requirements then "선행 조건 정보 미수신" elseif nextTotal == 0 then "선행 조건 없음"
+				else string.format("선행 조건 %d/%d · 미충족 %d", nextMet, nextTotal, nextTotal - nextMet)
+			local row = mkRow(detail, nextTech.name, nextStatus .. "\n" .. nextConditions .. "\n" .. (nextTech.summary or ""), {
 				{ text = "조건 보기", color = COLORS.blue, onClick = function()
 					H.techListScroll = list.CanvasPosition.Y
 					H.techSelectedId = nextTech.id
@@ -19456,6 +19489,14 @@ function RENDERERS.tech()
 			}, 86)
 			row.Name = "ResearchSuccessor_" .. nextTech.id
 			row.LayoutOrder = order
+			local nextBox = row:FindFirstChild("RowText")
+			if nextBox and nextTotal > 0 then
+				local track = mkBox(nextBox, UDim2.new(), UDim2.new(1, -6, 0, 12), Color3.fromRGB(199, 181, 151))
+				track.Name = "ResearchSuccessorMeter"
+				corner(track, 4)
+				local fill = mkBox(track, UDim2.new(), UDim2.fromScale(nextMet / nextTotal, 1), if nextMet == nextTotal then H.TONE.good else UI_BRASS_DARK)
+				corner(fill, 4)
+			end
 			order += 1
 		end
 		if not successors[t.id] then
