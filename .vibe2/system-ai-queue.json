@@ -129570,7 +129570,7 @@
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -129605,7 +129605,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 40,
-      "previousReservationId": "system-ai:46730468840:1",
+      "previousReservationId": "system-ai:46759466706:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -129613,12 +129613,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46759466706:1",
-      "reservedAt": "2026-12-01T22:30:00.979Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -130942,7 +130942,15 @@
         "system-ai-handoff-from-reservation:system-ai:46717168700:1",
         "system-ai-handoff-to-reservation:system-ai:46730468840:1",
         "actions-run:46730468840",
-        "system-ai-handoff-to-reservation:system-ai:46759466706:1"
+        "system-ai-handoff-to-reservation:system-ai:46759466706:1",
+        "actions-run:46759466706",
+        "external-ai-raw-output-sha256:72f0fa1510ba07d7a35a9e215c58456b99f8968f967d2f0a4e42ebfe5d1a01eb",
+        "selected-strategy:strategy-primary-marketing-package",
+        "system-ai-critic-decision-sha256:01ce32ca6a9ff704b0dbdbf00271a2abd305ccaba04312d1fb07ff05220338c9",
+        "system-ai-applied-answer-sha256:5155b4a52e3a23cdf89241fa757e4dc2339c49042d472ac872932a11dcc2b02f",
+        "repair-strategy-fingerprint:ca7537ac10cea709461fde44abb549b247b468f579f8feda4706eaec712405f5",
+        "failed-strategy-fingerprint:ca7537ac10cea709461fde44abb549b247b468f579f8feda4706eaec712405f5",
+        "model-output-sha256:72f0fa1510ba07d7a35a9e215c58456b99f8968f967d2f0a4e42ebfe5d1a01eb"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1946,
@@ -130957,7 +130965,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-01T22:30:00.979Z"
+      "updatedAt": "2026-12-01T22:40:37.294Z"
     },
     {
       "id": "recovery-recovery-37392cc553524768aa02",
