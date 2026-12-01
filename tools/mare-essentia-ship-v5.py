@@ -279,7 +279,7 @@ class Builder:
        mat=('bronze' if (k+lev)%4 else 'olive') if stage==2 else ('iron' if (k+lev)%3 else 'black')
        # 기존 곡면 외판에 실제 두께와 닫힌 측면을 준다. 포문 위치는 보존.
        inner=[[x,y,z-side*B*.010] for x,y,z in corners]
-       relief=(.006 if stage==2 else .009) if self.id in ('panokseon','sekibune','javanese_jong') else (.008 if stage==2 else .019)
+       relief=(.006 if stage==2 else .009) if self.id in ('panokseon','sekibune','javanese_jong','chola_warship') else (.008 if stage==2 else .019)
        outer=[[x,y,z+side*B*relief*self.shape_strength] for x,y,z in corners]
        faces=[(0,2,1),(0,3,2),(4,5,6),(4,6,7)]
        for edge in range(4):
@@ -359,7 +359,7 @@ class Builder:
        'carronade':(.051,.027,.024,'black'),
        'steam_gun':(.090,.020,.016,'bronze'),
       }[cannon]
-      if self.id in ('panokseon','sekibune') and cannon=='culverin':length=.095
+      if self.id in ('panokseon','sekibune','chola_warship') and cannon=='culverin':length=.095
       if self.shape_strength<1.:
        length=.067+(length-.067)*self.shape_strength;radius=.014+(radius-.014)*self.shape_strength
       B=self.B; start=z+side*.015*B; end=z+side*length*B
@@ -485,7 +485,10 @@ class Builder:
      if self.refit and self.e['stage']<=2:trim='wood'
      self.box(xx,yy,side*B*.348,L*.028*win_w,B*.095*win_h,B*.014,'darkwood')
      self.box(xx,yy,side*B*.367,L*.019*win_w,B*.065*win_h,B*.016,'window' if self.faction!='lost' else 'turquoise')
-     self.beam([xx,yy-B*.05*win_h,side*B*.381],[xx,yy+B*.05*win_h,side*B*.381],B*.012,trim,6)
+     # 촐라의 낮은 목조 선미 창살을 창면 가까이 붙여 경계의 돌출을 완화한다.
+     trim_z=.374 if self.refit and self.id=='chola_warship' else .381
+     trim_r=.008 if self.refit and self.id=='chola_warship' else .012
+     self.beam([xx,yy-B*.05*win_h,side*B*trim_z],[xx,yy+B*.05*win_h,side*B*trim_z],B*trim_r,trim,6)
   for side in (-1,1):
    self.path([[(-.48+i*.012)*L,dy+height+B*.045,side*B*.39] for i in range(18)],B*.018,'gold',7)
   if self.form in ('tall','battleship'):
@@ -528,8 +531,10 @@ class Builder:
     for side in (-1,1):
      zz=side*B*.22
      for rr in (B*.12,B*.10,B*.075):
-      pts=[[xx+rr*math.cos(t),d+B*.063+B*.005*math.sin(t*3),zz+rr*math.sin(t)] for t in np.linspace(0,math.tau,25)]
-      self.path(pts,B*.010,'rope',6)
+      # 촐라의 기존 갑판 밧줄 위치·반경은 유지하고 돌출과 모바일 세그먼트를 줄인다.
+      chola=bool(self.refit and self.id=='chola_warship')
+      pts=[[xx+rr*math.cos(t),d+B*(.058 if chola else .063)+B*.005*math.sin(t*3),zz+rr*math.sin(t)] for t in np.linspace(0,math.tau,13 if chola and self.mobile else 25)]
+      self.path(pts,B*(.008 if chola else .010),'rope',6)
   # 도르래식 닻 권양기 캡스턴
   # 기존 권양기는 원양선과 연안선의 작업 공간에 맞춰 비율만 변경.
   hoist=1. if not self.refit else (1.12 if self.form in ('cargo','deep','tall','battleship') else .72 if self.form in ('reed','low','outrigger','slim') else .92)
@@ -619,14 +624,14 @@ class Builder:
     # 노의 원래 회전축·개수·끝점은 유지하고 날 폭·두께·손잡이 비율만 변경.
     shaft,blade_l,blade_t,blade_w=(.017,.045,.025,.14)
     if self.refit:
-     if self.id=='coracora':shaft,blade_l,blade_t,blade_w=.017,.045,.025,.14
+     if self.id in ('coracora','chola_warship'):shaft,blade_l,blade_t,blade_w=.017,.045,.025,.14
      elif self.form in ('reed','outrigger'):shaft,blade_l,blade_t,blade_w=.016,.050,.021,.135
      elif self.id in ('geobukseon','panokseon','sekibune','kobaya'):shaft,blade_l,blade_t,blade_w=.017,.045,.025,.14
      elif self.form in ('war','flat','turtle'):shaft,blade_l,blade_t,blade_w=.018,.0475,.0245,.145
      else:shaft,blade_l,blade_t,blade_w=.0165,.0425,.0225,.13
     self.beam([x,y,z],[x-self.L*.018,y-self.B*.29,z+s*self.B*.49],self.B*shaft,'wood')
     endz=z+s*self.B*.49
-    if self.refit and self.id in ('geobukseon','panokseon','sekibune','kobaya','coracora'):
+    if self.refit and self.id in ('geobukseon','panokseon','sekibune','kobaya','coracora','chola_warship'):
      # 승인 노의 길이·폭·두께 범위 안에서 날 끝을 좁히고 가장자리를 낮춘다.
      center=np.array([x-self.L*.018,y-self.B*.29,endz+self.B*.025*s])
      half=np.array([self.L*blade_l,self.B*blade_t,self.B*blade_w])*.5
@@ -635,6 +640,7 @@ class Builder:
      if self.id=='sekibune':profile=((-1.,.68,.76),(-.40,1.,1.),(.48,.90,.80),(1.,.62,.58))
      if self.id=='kobaya':profile=((-1.,.74,.72),(-.40,1.,1.),(.48,.92,.84),(1.,.65,.54))
      if self.id=='coracora':profile=((-1.,.72,.82),(-.30,1.,1.),(1.,.68,.58)) if self.mobile else ((-1.,.72,.82),(-.30,1.,1.),(.48,.92,.85),(1.,.68,.58))
+     if self.id=='chola_warship':profile=((-1.,.76,.80),(-.35,1.,1.),(1.,.74,.62)) if self.mobile else ((-1.,.76,.80),(-.35,1.,1.),(.45,.94,.83),(1.,.74,.62))
      for z0,w0,h0 in profile:
       for u,h in ((-1,-1),(1,-1),(1,1),(-1,1)):
        v.append(center+half*np.array([u*w0,h*h0,s*z0]))
@@ -737,7 +743,7 @@ class Builder:
   NX,NY=(14,8) if self.mobile else (22,12);v=[];f=[]; L,B=self.L,self.B
   shrink=.18
   refined=bool(self.refit and self.id=='galleon')
-  east_oar=bool(self.refit and self.id in ('panokseon','sekibune','kobaya'))
+  soft_seams=bool(self.refit and self.id in ('panokseon','sekibune','kobaya','chola_warship'))
   for j in range(NY+1):
    vj=j/NY; yy=y_bottom+(y_top-y_bottom)*vj
    halfspan=span*.5*(1-shrink*(1-vj))
@@ -752,7 +758,7 @@ class Builder:
      folds=.023*math.sin(10*math.pi*u+1.8*vj)+.011*math.sin(18*math.pi*u-2*vj)
      target=x+B*(.29*tension+folds*math.sin(math.pi*vj)*(.45+.55*edge))*(1 if (int(x*10)%2) else -1)
      xx=target if self.shape_strength==1. else xx+(target-xx)*self.shape_strength
-    if east_oar:
+    if soft_seams:
      # 같은 범포의 외곽과 팽창 범위를 보존하면서 고주파 주름만 완화한다.
      direction=1 if (int(x*10)%2) else -1
      xx-=B*.025*math.sin(u*math.pi*4+vj*6)*math.sin(math.pi*u)*math.sin(math.pi*vj)*direction*self.shape_strength
@@ -767,13 +773,13 @@ class Builder:
   self.beam([x,y_bottom,-span*.38],[x,y_bottom,span*.38],B*.012,'rope',6)
   # 실측 천 표면의 격자 정점에 봉합선을 직접 부착. 공중에 뜨던 직선 줄 제거.
   for i in ([3,6,9,12] if self.mobile else [3,6,9,12,15,18]):
-   self.path([np.array(v[j*(NX+1)+i])+[B*(.0015 if east_oar else .004),0,0] for j in range(1,NY)],B*(.0025 if east_oar else .004),'sail2' if east_oar else 'sailshade',4)
+   self.path([np.array(v[j*(NX+1)+i])+[B*(.0015 if soft_seams else .004),0,0] for j in range(1,NY)],B*(.0025 if soft_seams else .004),'sail2' if soft_seams else 'sailshade',4)
   # 폭풍 대비 리프 밧줄: 불필요한 원형 장식 대신 천의 곡면을 따라서 매듭 배치.
   for j in ((3,6) if self.mobile else (4,7)):
-   self.path([np.array(v[j*(NX+1)+i])+[B*(.0025 if east_oar else .007),0,0] for i in range(1,NX)],B*(.0035 if east_oar else .006),'sail2' if east_oar else 'sailshade',4)
+   self.path([np.array(v[j*(NX+1)+i])+[B*(.0025 if soft_seams else .007),0,0] for i in range(1,NX)],B*(.0035 if soft_seams else .006),'sail2' if soft_seams else 'sailshade',4)
    for i in ((3,6,9,12) if self.mobile else (4,8,12,16,20)):
-    p=np.array(v[j*(NX+1)+i]);p[0]+=B*(.004 if east_oar else .009)
-    self.beam(p,p+[B*(.008 if east_oar else .02),-B*(.044 if east_oar else .07),0],B*(.003 if east_oar else .0045),'rope',5)
+    p=np.array(v[j*(NX+1)+i]);p[0]+=B*(.004 if soft_seams else .009)
+    self.beam(p,p+[B*(.008 if soft_seams else .02),-B*(.044 if soft_seams else .07),0],B*(.003 if soft_seams else .0045),'rope',5)
   for s in (-1,1):
    self.beam([x,y_top,s*span*.54],[x,self.deck_y,s*min(self.B*.43,span*.52)],B*.006,'rope',5)
   if accent:
@@ -793,6 +799,9 @@ class Builder:
     a=i/N;b=j/N;c=1-a-b
     p=np.array(points[0])*c+np.array(points[1])*a+np.array(points[2])*b
     p[2]=B*(.30*math.sin(math.pi*a)*math.sin(math.pi*b)+.02*math.sin(i*.9+j*.5))
+    if self.refit and self.id=='chola_warship':
+     # 기존 삼각범의 세 꼭짓점과 외곽을 보존하고 중앙의 잔주름 진폭만 낮춘다.
+     p[2]-=B*.005*(27*a*b*c)*math.sin(i*.9+j*.5)*self.shape_strength
     if self.refit and self.id=='galleon':
      tension=27*a*b*c
      p[2]=B*tension*(.25+.018*math.sin(8*math.pi*a+3*b)+.009*math.sin(14*math.pi*b))
@@ -808,11 +817,12 @@ class Builder:
   # 보조삭구
   for pt in points:
    self.beam([x,D+B*.05,0],pt,B*.006,'rope',5)
-  for k in range(1,7):
+  chola=bool(self.refit and self.id=='chola_warship')
+  for k in ((2,4,6) if chola and self.mobile else range(1,7)):
    if self.refit:
     # 삼각돛 봉합선은 천을 가로지르는 공중 직선이 아니라 실제 곡면 격자를 따른다.
     row=round(N*k/8);j=N-row
-    self.path([np.array(v[idx[(i,j)]])+[0,0,B*.004] for i in range(row+1)],B*.004,'sailshade',4)
+    self.path([np.array(v[idx[(i,j)]])+[0,0,B*(.0015 if chola else .004)] for i in range(row+1)],B*(.0025 if chola else .004),'sail2' if chola else 'sailshade',4)
    else:
     t=k/8;a=np.array(points[0])*(1-t)+np.array(points[2])*t;b=np.array(points[1])*(1-t)+np.array(points[2])*t
     self.beam(a,b,B*.005,'sailshade',4)
@@ -1274,7 +1284,7 @@ class Builder:
      if mat in ('sail','sail2','sailbright','ivory','cream','white','lightgold'):rgb*=.90+.05*self.surface_strength
      elif mat in ('seam','rig','rope','darkwood'):rgb+=(np.asarray(PALETTE['wood'][:3],dtype=float)-rgb)*(.10+.10*(1.-self.surface_strength))
      elif mat=='black' and role in ('armor','cannons'):rgb+=(np.asarray(PALETTE['iron'][:3],dtype=float)-rgb)*.28
-     if self.id=='sekibune' and mat in ('ivory','sail','sail2','sailbright','window'):rgb*=.97
+     if self.id in ('sekibune','chola_warship') and mat in ('ivory','sail','sail2','sailbright','window'):rgb*=.97
      if self.id=='kobaya' and mat in ('ivory','sail','sail2','sailbright','window','pale','decklight'):rgb*=.94
      if self.id=='javanese_jong' and mat in ('rope','seam','darkwood'):
       rgb+=(np.asarray(PALETTE['wood'][:3],dtype=float)-rgb)*.08
