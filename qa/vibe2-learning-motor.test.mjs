@@ -3074,3 +3074,32 @@ test('verified algorithm concept retrieval excludes only matching reproduced cou
  assert(retrieveVerifiedAlgorithmConcepts({stateInput:stale,platform:'WEB',domain:'AI'}).some(row=>row.evidenceId==='blocked'));
  assert.equal(retrieveVerifiedAlgorithmConcepts({stateInput:learned.state,platform:'WEB',domain:'OTHER'}).length,0);
 });
+
+test('verified coding strategy recovery attribution reuses current exact failure without trusting conflicting history',()=>{
+ const fp='web|FAILED_SAVE',other='web|OTHER_FAILURE';
+ const mk=(id,strategy,gameId,signature,marker,extra=[])=>({
+  id,gameId,target:'web',failureSignature:signature,evidence:[
+   'role-result:regression:PASS','role-result:review:PASS','candidate-identity:PASS',
+   'coding-strategy:'+strategy,'coding-candidate-first-attempt:YES','coding-generation-attempts:1',
+   ...(marker?['coding-failure-fingerprint:'+marker]:[]),...extra]
+ });
+ const tasks=Array.from({length:5},(_,i)=>mk('repair'+i,'CAUSAL_TRACE_FIRST',i%2?'g2':'g1','FAILED_SAVE',null));
+ const rival=Array.from({length:5},(_,i)=>mk('other'+i,'RESPONSIBILITY_FIRST',i%2?'g2':'g3','OTHER_FAILURE',other));
+ const learned=applyVerifiedCodingStrategyOutcomes({}, {tasks:[...tasks,...rival]});
+ assert.equal(learned.state.codingStrategyMemory.strategies.CAUSAL_TRACE_FIRST.failureFingerprints[fp].verifiedApplications,5);
+ const preferred=preferredCodingStrategyForTask({task:{gameId:'g3',target:'web',failureSignature:'FAILED_SAVE'},stateInput:learned.state});
+ assert.equal(preferred.strategy,'CAUSAL_TRACE_FIRST');
+ assert.equal(preferred.selectionReason,'SAME_FAILURE_VERIFIED');
+ assert.equal(preferred.advisoryOnly,true);
+ assert.equal(preferred.authorityExpanded,false);
+ const conflict=applyVerifiedCodingStrategyOutcomes({}, {tasks:[mk('conflict','CAUSAL_TRACE_FIRST','g1','FAILED_SAVE',other)]});
+ assert.equal(conflict.added,1);
+ assert.deepEqual(conflict.state.codingStrategyMemory.strategies.CAUSAL_TRACE_FIRST.failureFingerprints,{});
+ const legacy=applyVerifiedCodingStrategyOutcomes({}, {tasks:[mk('legacy','CAUSAL_TRACE_FIRST','g1',undefined,fp)]});
+ assert.equal(legacy.state.codingStrategyMemory.strategies.CAUSAL_TRACE_FIRST.failureFingerprints[fp].verifiedApplications,1);
+ assert.equal(applyVerifiedCodingStrategyOutcomes(learned.state,{tasks:[...tasks,...rival]}).added,0);
+ assert.equal(applyVerifiedCodingStrategyOutcomes({}, {tasks:[
+  mk('fail','CAUSAL_TRACE_FIRST','g1','FAILED_SAVE',fp,['failure-cause:fan-in-regression-failed'])
+ ]}).added,0);
+ assert.equal(applyVerifiedCodingStrategyOutcomes({}, {tasks:[{...tasks[0],target:'roblox'}]}).added,0);
+});
