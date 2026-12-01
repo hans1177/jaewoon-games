@@ -1067,7 +1067,9 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
     }
     const domain=clean(req.algorithmSpec.domain).toUpperCase();
     const {concepts:inherited,blocked:blockedKnowledge}=retrieveVerifiedAlgorithmConcepts({stateInput:memory,
-      platform:target,domain,gameId:clean(order.selectedTask?.gameId||order.gameId),includeEvidence:true});
+      platform:target,domain,gameId:clean(order.selectedTask?.gameId||order.gameId),includeEvidence:true,
+      parameterCount:Array.isArray(req.algorithmSpec.parameters)?req.algorithmSpec.parameters.length:0,
+      benchmarkKey:clean(req.algorithmSpec.benchmarkKey)});
     const meta=preferVerifiedAlgorithmStrategy({stateInput:memory,platform:target,domain});
     const explicitConcepts=req.algorithmSpec.verifiedConcepts??order.vibe59VerifiedAlgorithmConcepts;
     const selectedStrategy=req.algorithmSpec.strategy??(meta.strategy==='BOUNDED_AST_EVOLUTION_CEGIS'?'evolution':
