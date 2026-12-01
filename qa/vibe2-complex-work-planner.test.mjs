@@ -12,7 +12,7 @@ import {verifyIntentCondition,renderIntentExpression} from '../tools/vibe2-offli
 import {createVibe59OneShotVolumeCandidate} from '../tools/vibe59-one-shot-volume.mjs';
 import {planComplexGameWork,createComplexGameCandidate,createVibe2ComplexCandidate,compileSourceBoundComplexRequest} from '../tools/vibe2-complex-work-planner.mjs';
 import {buildGameSourceIndex,sourceDigest} from '../tools/vibe2-game-source-index.mjs';
-import {createVibe59CodeCandidate,createVibe59CodeCandidates} from '../tools/vibe2-v59-autonomy.mjs';
+import {createVibe59CodeCandidate,createVibe59CodeCandidates,evaluateVibe59OfflinePatchEvidence} from '../tools/vibe2-v59-autonomy.mjs';
 import {applyExactEdits} from '../tools/autonomous-safe-edit.mjs';
 import {runCodegenCounterexampleRepair} from '../tools/vibe2-codegen-counterexample-repair.mjs';
 import {applyVibe2CandidateToSource} from '../tools/vibe2-source-worker.mjs';
@@ -89,6 +89,30 @@ test('natural owner request compiles two real source edits atomically through th
  const alive={dead:false,hp:10};game.hit(alive);assert.equal(alive.hp,9);game.reward(alive);assert.equal(alive.hp,9);
  assert.equal(fs.readFileSync(path.join(root,'game.js'),'utf8'),source);
  assert.equal(candidate.runtimeVerified,false);
+});
+test('canonical complex candidates share the offline rejection and original revision audit',t=>{
+ const {repo,root}=fixture(t),file=path.join(root,'game.js');
+ const source='const state={dead:false,hp:10};\nfunction hit(a){\n a.hp -= 1;\n}\nfunction refresh(a){a.hp;}\n';
+ fs.writeFileSync(file,source);
+ const order={gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,goal:'함수 hit에서 a.dead이면 중단해'};
+ const options={order,sourceRoot:root,responsibleFiles:['game.js'],target:'web',repositoryRoot:repo};
+ const candidate=createVibe59CodeCandidates(options);
+ const audit=candidate.vibe59OfflineAudit;
+ assert.ok(audit);assert.equal(audit.editCount,1);
+ assert.equal(audit.runtimeVerified,false);
+ assert.throws(()=>createVibe59CodeCandidates({...options,order:{...order,
+  vibe59RejectedCandidateFingerprints:[audit.fingerprint]}}),/REPEATED_FAILED_CANDIDATE/);
+ fs.appendFileSync(file,'// unrelated change');
+ assert.throws(()=>evaluateVibe59OfflinePatchEvidence({...options,candidate}),/STALE_SOURCE/);
+ fs.writeFileSync(file,source);
+ const linked=createVibe59CodeCandidates({...options,order:{baseCommit:revision,selectedTask:{
+  gameId:'rpg',ownerDirective:true,goal:'When function hit runs, call refresh'}}});
+ assert.equal(linked.vibe59CodeKind,'SOURCE_BOUND_COMPLEX_CHAIN');
+ assert.equal(linked.vibe59OfflineAudit.runtimeVerified,false);
+ assert.throws(()=>createVibe59CodeCandidates({...options,order:{baseCommit:revision,
+  vibe59RejectedCandidateFingerprints:[linked.vibe59OfflineAudit.fingerprint],selectedTask:{
+  gameId:'rpg',ownerDirective:true,goal:'When function hit runs, call refresh'}}}),/REPEATED_FAILED_CANDIDATE/);
+ assert.equal(fs.readFileSync(file,'utf8'),source);
 });
 test('stale source, conflicting writes, cycle and ungrounded fields block unchanged originals',t=>{
  const {root}=fixture(t),source='const state={dead:false};\nfunction hit(a){\n a.hp-=1;\n}';
@@ -1261,6 +1285,10 @@ test('canonical complex source generation completes all forty-eight steps and re
  const candidate=createVibe59CodeCandidates({...options,order});
  assert.equal(candidate.complexPlan.atomCount,48);assert.equal(candidate.complexPlan.requirementCount,48);
  assert.equal(candidate.complexPlan.deferredWaves.length,0);assert.equal(candidate.edits.length,48);
+ assert.equal(candidate.vibe59OfflineAudit.editCount,48);
+ assert.equal(candidate.vibe59OfflineAudit.status,'STATIC_ONLY_QA_RUNTIME_REQUIRED');
+ assert.equal(candidate.vibe59OfflineAudit.runtimeVerified,false);
+ assert.equal(candidate.vibe59OfflineAudit.sourceEvidence[0].sha256,sourceDigest(source));
  const docs=new Map([['game.js',source]]);applyExactEdits(root,candidate.edits,{documents:docs});
  const functions=vm.runInNewContext(docs.get('game.js')+';['+Array.from({length:48},(_,i)=>'f'+i).join(',')+']');
  const alive={dead:false,hp:100},dead={dead:true,hp:100};
