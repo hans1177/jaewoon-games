@@ -1151,7 +1151,7 @@ test('공통 메뉴의 소제목 여백과 가로 화면 선택 탭의 두 줄 �
   const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
   const tabs = game.split('function H.renderTabs()')[1].split('-- 모든 시설 창 오른쪽')[0];
   const header = game.split('local function mkHeader(')[1].split('-- 메인 화면 구조')[0];
-  for (const key of ['UDim2.new(1, -8, 0, 29)','UDim2.fromOffset(4, 29)','caption.TextWrapped = true','caption.TextTruncate = Enum.TextTruncate.None']) {
+  for (const key of ['UDim2.new(1, -8, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 7)','UDim2.fromOffset(4, H.mobileUI.MenuIcon + 5)','caption.TextWrapped = true','caption.TextTruncate = Enum.TextTruncate.None']) {
     assert.ok(layout.includes(key),key);
     assert.ok(tabs.includes(key),key);
   }
@@ -1162,11 +1162,12 @@ test('공통 메뉴의 소제목 여백과 가로 화면 선택 탭의 두 줄 �
   assert.ok(game.includes('pathSize.MinTextSize = 15') && game.includes('pathSize.MaxTextSize = 18'));
   for (const w of [600,640,660,700,832,1024]) for (const h of [200,240,320,384,439])
   for (const count of [2,3,4,5,6,10]) for (let i=0;i<count;i++) {
-    const th=60, viewport=Math.max(1,h-(w>=660?48:88)-10), total=count*th+(count-1)*4;
-    const offset=Math.min(Math.max(0,i*(th+4)+th-viewport),Math.max(0,total-viewport));
-    assert.ok(3+24<=29 && 29+29<=th && 87-8>=44);
+    const th=mobile.TabCompactHeight, gap=mobile.Gap, viewport=Math.max(1,h-(w>=660?48:88)-10), total=count*th+(count-1)*gap;
+    const offset=Math.min(Math.max(0,i*(th+gap)+th-viewport),Math.max(0,total-viewport));
+    const captionY=mobile.MenuIcon+5, captionH=th-mobile.MenuIcon-7;
+    assert.ok(3+mobile.MenuIcon<=captionY && captionY+captionH<=th && captionH>=2*mobile.TextMin && mobile.RailCompact-5-8>=44);
     assert.ok(offset>=0 && offset<=Math.max(0,total-viewport));
-    if(viewport>=th) assert.ok(i*(th+4)>=offset && i*(th+4)+th<=offset+viewport);
+    if(viewport>=th) assert.ok(i*(th+gap)>=offset && i*(th+gap)+th<=offset+viewport);
   }
 });
 
