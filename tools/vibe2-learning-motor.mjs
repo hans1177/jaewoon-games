@@ -1787,7 +1787,7 @@ export function verifyVibeCausalGameplayContract(contract={},trace={}){
 }
 
 export function buildVerifiedVibeCapabilityLedger(attempts=[]){
-  const domains=new Map(),seen=new Set();
+  const domains=new Map(),seen=new Set(),comparisons=new Map();
   for(const a of capabilityRows(attempts)){
     const evidenceId=capabilityClean(a?.evidenceId);
     if(!evidenceId||seen.has(evidenceId))continue;
@@ -1797,6 +1797,7 @@ export function buildVerifiedVibeCapabilityLedger(attempts=[]){
     if(!/^[a-f0-9]{40}$/i.test(capabilityClean(a.sourceRevision))||
       a.independentQaRecorded!==true||a.regressionRecorded!==true||
       !capabilityClean(a.benchmarkVersion))continue;
+    if(a.infrastructureFailure===true||a.proof?.stale===true||a.proof?.flaky===true)continue;
     if(result==='PASS'&&!capabilityProof(a))continue;
     // Invalid earlier rows must not reserve an evidence ID and suppress a later attested attempt.
     seen.add(evidenceId);
@@ -1807,15 +1808,60 @@ export function buildVerifiedVibeCapabilityLedger(attempts=[]){
     if(result==='PASS'&&a.modelCalls===0)row.modelFreePass++;
     if(a.regressionDetected===true)row.regressions++;
     domains.set(key,row);
+    // [성장 측정] 같은 과제·동일 검증 계약의 전후 증거만 비교한다. 단순 누적 성공률은 성장 증거가 아니다.
+    const proof=a.proof||{},role=upper(a.comparisonRole),pairId=clean(a.comparisonId);
+    const taskClass=clean(a.taskClass),taskFingerprint=clean(a.taskFingerprint),gameId=clean(a.gameId);
+    const contract=clean(a.comparisonContractDigest);
+    if(!pairId||!taskClass||!taskFingerprint||!gameId||!['BEFORE','AFTER'].includes(role)
+      ||!(/^[a-f0-9]{64}$/i.test(contract))||proof.evidenceId!==evidenceId
+      ||proof.sourceRevision!==a.sourceRevision||proof.outcome!==result
+      ||proof.comparisonId!==pairId||proof.comparisonRole!==role
+      ||proof.comparisonContractDigest!==contract||proof.actualPlatformRuntime!==true
+      ||!['PASS','FAIL'].includes(proof.independentQa)||!['PASS','FAIL'].includes(proof.regression)
+      ||!['PASS','FAIL'].includes(proof.runtime)
+      ||a.saveAndBalancePreserved!==true
+      ||!Number.isSafeInteger(a.generationAttempts)||a.generationAttempts<1
+      ||typeof a.firstCandidatePass!=='boolean'||(a.firstCandidatePass&&(result!=='PASS'||a.generationAttempts!==1))
+      ||typeof a.repeatedFailure!=='boolean')continue;
+    const pairKey=JSON.stringify([key,pairId,gameId,taskClass,taskFingerprint,contract]);
+    const pair=comparisons.get(pairKey)||{key,pairId,before:null,after:null,ambiguous:false};
+    const slot=role.toLowerCase();
+    if(pair[slot])pair.ambiguous=true;
+    else pair[slot]={evidenceId,sourceRevision:a.sourceRevision,pass:result==='PASS',
+      firstCandidatePass:a.firstCandidatePass,repeatedFailure:a.repeatedFailure,
+      generationAttempts:a.generationAttempts,regressionDetected:a.regressionDetected===true||proof.regression==='FAIL'};
+    comparisons.set(pairKey,pair);
   }
-  return Object.freeze([...domains.values()].map(row=>Object.freeze({
+  const growthByDomain=new Map();
+  for(const pair of comparisons.values()){
+    if(pair.ambiguous||!pair.before||!pair.after||pair.before.sourceRevision===pair.after.sourceRevision)continue;
+    const list=growthByDomain.get(pair.key)||[];
+    list.push(pair);growthByDomain.set(pair.key,list);
+  }
+  return Object.freeze([...domains.entries()].map(([key,row])=>{
+    const pairs=growthByDomain.get(key)||[];
+    const metrics=slot=>pairs.length?{
+      passRate:pairs.filter(p=>p[slot].pass).length/pairs.length,
+      firstCandidatePassRate:pairs.filter(p=>p[slot].firstCandidatePass).length/pairs.length,
+      repeatedFailureRate:pairs.filter(p=>p[slot].repeatedFailure).length/pairs.length,
+      regressionRate:pairs.filter(p=>p[slot].regressionDetected).length/pairs.length,
+      averageGenerationAttempts:pairs.reduce((n,p)=>n+p[slot].generationAttempts,0)/pairs.length
+    }:null;
+    const before=metrics('before'),after=metrics('after');
+    const delta=before?Object.fromEntries(Object.keys(before).map(name=>[name,after[name]-before[name]])):null;
+    const growth=Object.freeze({matchedPairs:pairs.length,before,after,delta,
+      status:pairs.length>=3?'MATCHED_OBSERVATIONS':pairs.length?'INSUFFICIENT_MATCHED_SAMPLES':'NO_MATCHED_EVIDENCE',
+      evidencePairs:Object.freeze(pairs.map(p=>({comparisonId:p.pairId,before:p.before.evidenceId,after:p.after.evidenceId}))
+        .sort((a,b)=>a.comparisonId.localeCompare(b.comparisonId)||a.before.localeCompare(b.before)).slice(0,128)),
+      learningImprovementProven:false,authorityExpanded:false});
+    return Object.freeze({
     ...row,attempts:row.pass+row.fail,
     verifiedPassRate:row.pass/(row.pass+row.fail),
     holdoutPassRate:row.holdoutTotal?row.holdoutPass/row.holdoutTotal:null,
     regressionRate:row.regressions/(row.pass+row.fail),
     modelFreeRate:row.modelFreePass/(row.pass+row.fail),
-    confidence:'EVIDENCE_ONLY'
-  })));
+    confidence:'EVIDENCE_ONLY',growth
+  });}));
 }
 
 export function assessVibeCodingCapabilities({recipes=[],attempts=[],failures=[],causalContract={},causalTrace={},candidates=[],transfers=[],holdouts=[],engine='',genre='',sourceRevision='',optimizationBenchmark=null}={}){
@@ -2160,7 +2206,7 @@ function phase4GeneralizationBenchmarkCases(experienceInput={},companyQueueInput
   return cases;
 }
 
-export function buildBenchmarkLadder(masteryInput={},experienceInput={},companyQueueInput={}){
+export function buildBenchmarkLadder(masteryInput={},experienceInput={},companyQueueInput={},capabilityEvidence=null){
   const state=createMasteryState(masteryInput);
   const mapping={CODING:['CORE_LOOP','STATE_MACHINE'],BUGFIX:['DEBUGGING'],WEB_GAMEPLAY:['WEB_RUNTIME','MOBILE_INPUT'],ROBLOX_NATIVE:['ROBLOX_DATASTORE','ROBLOX_REMOTE_SECURITY','ROBLOX_REPLICATION','ROBLOX_MULTIPLAYER','ROBLOX_TOUCH_INPUT','ROBLOX_CHARACTER_STATE','ROBLOX_UI_STATE'],UNITY_NATIVE:['UNITY_RUNTIME','UNITY_PHYSICS','UNITY_NETCODE'],FORTNITE_UEFN_NATIVE:['UEFN_RUNTIME','UEFN_VERSE','UEFN_REPLICATION'],AI:['AI'],SAVE:['SAVE'],PERFORMANCE:['PERFORMANCE'],ASSET_PRODUCTION:['ASSET_PRODUCTION'],ASSET_ADAPTATION:['ASSET_ADAPTATION'],LIVING_MOTION:['LIVING_MOTION'],ANIMATION_FEEL:['ANIMATION_FEEL'],VFX:['VFX'],AUDIO_FEEL:['AUDIO_FEEL'],CAMERA_LANGUAGE:['CAMERA_LANGUAGE'],STORYTELLING:['STORYTELLING','NARRATIVE_STRUCTURE','MAIN_STORY_GENERATION'],QUEST_DESIGN:['QUEST_DESIGN','QUEST_GRAPH'],CHARACTER_ARC:['CHARACTER_ARC'],DIALOGUE:['DIALOGUE','CHARACTER_VOICE'],CONCEPT_DIRECTION:['CONCEPT_DIRECTION'],WORLD_GENERATION:['WORLD_GENERATION','LEVEL_DESIGN','ROUTE_DESIGN'],STREAMING_OPTIMIZATION:['STREAMING_OPTIMIZATION'],FORESHADOWING_PAYOFF:['FORESHADOWING_PAYOFF','TWIST_EVIDENCE_CHAIN'],CHARACTER_BEHAVIOR:['CHARACTER_BEHAVIOR','COMPANION_BEHAVIOR','NPC_BEHAVIOR','MONSTER_BEHAVIOR_PERSONALITY'],RELATIONSHIP_MEMORY:['CHARACTER_RELATIONSHIP_MEMORY','WORLD_NARRATIVE_BINDING']};
   const cases=[];
@@ -2171,7 +2217,9 @@ export function buildBenchmarkLadder(masteryInput={},experienceInput={},companyQ
     cases.push({id:`mastery-${lower(track)}-l${level}-g${difficultyGeneration}`,track,level,difficultyGeneration,state:'READY_FOR_VERIFIED_PRACTICE',countsAsTrainingSample:false,requiredVerification:['SYNTAX','RUNTIME_WHEN_APPLICABLE','INDEPENDENT_QA','REGRESSION'],promotionRule:'ONLY_VERIFIED_RESULT_MAY_ENTER_CANONICAL_DISTILLATION'});
   }
   const phase4GeneralizationCases=phase4GeneralizationBenchmarkCases(experienceInput,companyQueueInput);
-  return {version:1,kind:'vibe2-benchmark-ladder',cases:[...cases,...phase4GeneralizationCases],phase4GeneralizationCases:phase4GeneralizationCases.length,authority:'practice-and-measurement-only'};
+  return {version:1,kind:'vibe2-benchmark-ladder',cases:[...cases,...phase4GeneralizationCases],phase4GeneralizationCases:phase4GeneralizationCases.length,
+    ...(Array.isArray(capabilityEvidence?.attempts)?{capabilityLedger:buildVerifiedVibeCapabilityLedger(capabilityEvidence.attempts)}:{}),
+    authority:'practice-and-measurement-only'};
 }
 
 export function enrichQueueForCandidateTournaments(queueInput={},masteryInput={}){
@@ -3451,7 +3499,7 @@ export function refreshLearningMotor({stateInput={},experienceInput={},codePatte
     learningState.updatedAt=clean(stateInput?.updatedAt)||null;
     learningState.codingConstitution.lastBuiltAt=clean(stateInput?.codingConstitution?.lastBuiltAt)||null;
   }
-  const benchmark=buildBenchmarkLadder(learningState,cloudExperience.memory,companyQueueInput);
+  const benchmark=buildBenchmarkLadder(learningState,cloudExperience.memory,companyQueueInput,queueInput?.capabilityEvidence);
   const idlePractice=buildIdlePracticeQueue(learningState,benchmark,externalRuntimeSamples,roadmapInput);
   const tournament=enrichQueueForCandidateTournaments(queueInput,learningState);
   const practice=injectIdlePracticeTask(tournament.queue,idlePractice);
