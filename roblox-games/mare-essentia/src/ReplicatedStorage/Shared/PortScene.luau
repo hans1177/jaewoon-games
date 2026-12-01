@@ -5427,12 +5427,43 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								break
 							end
 						end
+						-- 새 주택과 증축이 같은 접근 예약 좌표를 사용한다. 현재 필지에서 제거될 자연물만 제외한다.
+						local accessCenter, accessHalfZ
+						if chosenShift then
+							local at = pos + chosenShift
+							local approach = if rowIndex == 2 then -1 else 1
+							local approachZ = side * ((if rowIndex == 2 then laneFar else laneNear) + approach * (laneWidth * 0.5 + 1))
+							local frontageZ = at.Z - side * approach * math.max(0, measuredHalfZ - 2.5)
+							accessCenter = Vector3.new(at.X, 0, (frontageZ + approachZ) * 0.5)
+							accessHalfZ = math.max(2, math.abs(frontageZ - approachZ) * 0.5 + 2)
+						end
 						if chosenShift and live then
 							local at = pos + chosenShift
 							local floor = folder:FindFirstChild("TownFloor")
 							local root = homeRefresh.root
+							-- 접근 공간의 충돌 가능·비충돌 시각 소품을 함께 검사한다. 주민과 제거 예정 자연물은 제외한다.
+							local accessParams = OverlapParams.new()
+							accessParams.FilterType = Enum.RaycastFilterType.Include
+							accessParams.FilterDescendantsInstances = { folder }
+							for _, hit in workspace:GetPartBoundsInBox(accessCenter + Vector3.new(0, 2.5, 0),
+								Vector3.new(4, 4.5, accessHalfZ * 2), accessParams) do
+								local owner = hit:FindFirstAncestorOfClass("Model")
+								local actor = owner and (owner:FindFirstChildOfClass("Humanoid") or owner:FindFirstChildOfClass("AnimationController"))
+								local ownVacant = false
+								for _, node in entry.vacantNodes or {} do
+									if hit == node or hit:IsDescendantOf(node) then ownVacant = true; break end
+								end
+								if hit.Anchored and hit.Transparency < 0.9 and not actor and not ownVacant
+									and hit.Name ~= "Ground" and hit.Name ~= "TownFloor"
+									and not hit:GetAttribute("RoadStrip") and not hit:GetAttribute("CityResidentialCanal")
+									and hit.Name ~= "CityTerrainStreetEdge" then
+									chosenShift = nil
+									homeRejectRoad += 1
+									break
+								end
+							end
 							-- 지면 밖의 안전 후보는 충돌 검사 후 기존 외곽을 필요한 만큼만 복원한다.
-							if floor and floor:IsA("BasePart") and info.expandHousingGround
+							if chosenShift and floor and floor:IsA("BasePart") and info.expandHousingGround
 								and (math.abs(at.X - floor.Position.X) + actualHalfX > floor.Size.X * 0.5
 									or math.abs(at.Z - floor.Position.Z) + actualHalfZ > floor.Size.Z * 0.5)
 								and root and (math.abs(root.Position.X - at.X) >= actualHalfX + 8
@@ -5450,7 +5481,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								end
 								if clear then info.expandHousingGround(at, actualHalfX, actualHalfZ) end
 							end
-							if not floor or not floor:IsA("BasePart")
+							if not chosenShift or not floor or not floor:IsA("BasePart")
 								or math.abs(at.X - floor.Position.X) + actualHalfX > floor.Size.X * 0.5
 								or math.abs(at.Z - floor.Position.Z) + actualHalfZ > floor.Size.Z * 0.5
 								or (root and math.abs(root.Position.X - at.X) < actualHalfX + 8
@@ -5520,10 +5551,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							body:SetAttribute("BuildingFootprintZ", actualHalfZ * 2)
 							-- 실제 건물 외곽과 주민 귀가 골목 사이 4스터드 폭의 접근 공간을 기록한다.
 							-- 출입구 메시 위치 자체는 원본마다 다르므로 이 값은 보행 접근 예약이다.
-							local approachZ = side * (entry.spot.laneZ + entry.spot.approach * (laneWidth * 0.5 + 1))
-							local frontageZ = pos.Z - side * entry.spot.approach * math.max(0, measuredHalfZ - 2.5)
-							body:SetAttribute("CityHomeAccessCenter", Vector3.new(pos.X, 0, (frontageZ + approachZ) * 0.5))
-							body:SetAttribute("CityHomeAccessHalfZ", math.max(2, math.abs(frontageZ - approachZ) * 0.5 + 2))
+							body:SetAttribute("CityHomeAccessCenter", accessCenter)
+							body:SetAttribute("CityHomeAccessHalfZ", accessHalfZ)
 							body:SetAttribute("CityQuarter", quarter)
 							body:SetAttribute("CityFacadeYaw", math.deg(facadeYaw))
 							body:SetAttribute("CityResidenceType", if sizeClass <= 2 then "cottage"
