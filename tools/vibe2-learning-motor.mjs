@@ -2042,13 +2042,14 @@ export function planVibeAutonomousImprovement({stateInput={},capabilityEvidence=
   const state=createMasteryState(stateInput);
   const cap=Math.min(4,Math.max(1,Number.isInteger(maxProposals)?maxProposals:4));
   const suggestions=new Map();
-  const add=(id,priority,kind,domains,reason,fingerprint)=>{
+  const add=(id,priority,kind,domains,reason,fingerprint,measurement=null)=>{
     const safeId=clean(id).replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,100);
     const validDomains=uniq(domains).filter(domain=>state.domains[domain]);
     if(!safeId||!validDomains.length||suggestions.has(safeId))return;
     suggestions.set(safeId,Object.freeze({
       id:safeId,priority,kind,domains:Object.freeze(validDomains),reason,
       sourceFailure:clean(fingerprint)||null,practiceOnly:true,
+      ...(measurement?{measurement:Object.freeze(measurement)}:{}),
       independentQaRequired:true,automaticSourceWrite:false,automaticPromotion:false,
       productionPreemptible:true,countsAsProductionPass:false
     }));
@@ -2071,13 +2072,24 @@ export function planVibeAutonomousImprovement({stateInput={},capabilityEvidence=
   if(Array.isArray(attempts)&&attempts.length){
     const ledger=buildVerifiedVibeCapabilityLedger(attempts);
     for(const row of ledger){
-      if(row.attempts<3||row.verifiedPassRate>=0.7&&row.regressionRate===0)continue;
+      // [취약 능력 훈련] 전후 짝이 충분하면 최신 비교 결과를 우선하고, 없으면 기존 관측 지표를 사용한다.
+      const matched=row.growth?.matchedPairs>=3&&row.growth?.after;
+      const samples=matched?row.growth.matchedPairs:row.attempts;
+      const passRate=matched?matched.passRate:row.verifiedPassRate;
+      const regressionRate=matched?matched.regressionRate:row.regressionRate;
+      const repeatRate=matched?matched.repeatedFailureRate:0;
+      const firstPass=matched?matched.firstCandidatePassRate:null;
+      if(samples<3||passRate>=0.7&&regressionRate===0&&repeatRate===0&&(firstPass===null||firstPass>=0.7))continue;
       const domain=upper(row.domain);
       if(!state.domains[domain])continue;
+      const focus=regressionRate>0?'REGRESSION':repeatRate>0?'REPEATED_FAILURE':
+        passRate<0.7?'TASK_SUCCESS':'FIRST_CANDIDATE_SUCCESS';
       add('capability-benchmark-'+hash([domain,row.genre,row.platform,row.benchmarkVersion].join('|')),
-        Math.min(90,35+Math.round((1-row.verifiedPassRate)*40)+Math.round(row.regressionRate*15)),
+        Math.min(90,35+Math.round((1-passRate)*40)+Math.round(regressionRate*15)+Math.round(repeatRate*10)),
         'HYPOTHESIS_FALSIFICATION_DRILL',[domain],
-        'MEASURED_UNDERPERFORMING_CAPABILITY',row.benchmarkVersion);
+        'MEASURED_UNDERPERFORMING_CAPABILITY',row.benchmarkVersion,
+        {platform:lower(row.platform),benchmarkVersion:row.benchmarkVersion,samples,focus,
+          basis:matched?'MATCHED_AFTER_OBSERVATIONS':'VERIFIED_CAPABILITY_LEDGER'});
     }
   }
   const failures=state.algorithmEvolutionMemory?.failures||[];
@@ -2342,7 +2354,8 @@ export function buildIdlePracticeQueue(masteryInput={},benchmarkInput={},externa
   const adaptiveDrills=improvement.proposals.map(row=>({
     id:row.id,kind:row.kind,priority:'high',productionPreemptible:true,
     countsAsProductionPass:false,domains:[...row.domains],sourceFailure:row.sourceFailure,
-    optimizationReason:row.reason,improvementOnly:true,automaticPromotion:false
+    optimizationReason:row.reason,improvementOnly:true,automaticPromotion:false,
+    ...(row.measurement?{measurement:row.measurement}: {})
   }));
   const phase4Drills=(benchmarkInput?.cases||[])
     .filter(row=>row?.track==='CAPABILITY_GENERALIZATION'&&row?.state==='READY_FOR_UNSEEN_SCREEN'&&row?.screenOnly===true)
@@ -2392,6 +2405,23 @@ export function buildIdlePracticeQueue(masteryInput={},benchmarkInput={},externa
   const robloxDrills=robloxCurriculum.drills.map(row=>({id:'roblox-'+row.id,kind:'ROBLOX_CODE_REPAIR',robloxCodePractice:true,robloxPracticeDrill:row.id,level:row.level,sourceFailure:row.failure,domains:row.domains,priority:'high',productionPreemptible:true,countsAsProductionPass:false}));
   const platformDrills=(robloxCurriculum.platformDrills||[]).map(row=>({id:row.id,kind:'PLATFORM_CODE_REPAIR',codingPracticeDrill:row.id,platformProfile:row.platform,level:row.level,sourceFailure:row.failure,domains:row.domains,priority:'high',productionPreemptible:true,countsAsProductionPass:false}));
   const curriculumById=new Map([...robloxCurriculum.drills.map(row=>({...row,platform:'roblox'})),...(robloxCurriculum.platformDrills||[])].map(row=>[row.id,row]));
+  // [실행 훈련] 측정된 플랫폼과 능력에 맞는 기존 고장 코드 실습을 앞당긴다.
+  // 원래 과제 ID와 검증기를 유지해 중복 배정 및 실패 후 무한 반복을 막는다.
+  const targetedIds=new Set(),targetedDrills=[];
+  const curriculum=[...robloxDrills.map(row=>({...row,platformProfile:'roblox'})),...platformDrills];
+  for(const drill of adaptiveDrills){
+    const platform=drill.measurement?.platform;
+    if(!platform)continue;
+    const matching=curriculum.filter(card=>lower(card.platformProfile)===platform&&
+      card.domains.some(domain=>drill.domains.includes(domain)))
+      .sort((a,b)=>b.domains.filter(domain=>drill.domains.includes(domain)).length-
+        a.domains.filter(domain=>drill.domains.includes(domain)).length||a.id.localeCompare(b.id));
+    const card=matching[0];
+    if(!card||targetedIds.has(card.id))continue;
+    targetedIds.add(card.id);
+    targetedDrills.push({...card,improvementOnly:true,automaticPromotion:false,
+      optimizationReason:drill.optimizationReason,measurement:drill.measurement});
+  }
   const externalDrills=[];
   const seenExternal=new Set();
   for(const sample of externalRuntimeSamples||[]){
@@ -2425,12 +2455,13 @@ export function buildIdlePracticeQueue(masteryInput={},benchmarkInput={},externa
   }
   const drills=[
     ...externalDrills,
+    ...targetedDrills,
     ...repeatedFailureDrills,
     ...relearningDrills,
     ...adaptiveDrills,
     ...phase4Drills,
-    ...robloxDrills,
-    ...platformDrills,
+    ...robloxDrills.filter(row=>!targetedIds.has(row.id)),
+    ...platformDrills.filter(row=>!targetedIds.has(row.id)),
     ...libraryDrills,
     ...hypothesisDrills,
     ...gaps.map(([domain,row])=>({id:`gap-${lower(domain)}-l${row.level}`,kind:idleDrillKindForDomain(domain),priority:'low',productionPreemptible:true,countsAsProductionPass:false,domains:[domain]}))
@@ -2443,7 +2474,8 @@ export function buildIdlePracticeQueue(masteryInput={},benchmarkInput={},externa
     hypothesisGenerationLimit:null,falsificationGenerationLimit:null,
     previousResultComparisonRequired:true,
     externalGameplayPracticeDrills:externalDrills.length,
-    phase4GeneralizationDrills:phase4Drills.length,adaptiveImprovementDrills:adaptiveDrills.length,drills
+    phase4GeneralizationDrills:phase4Drills.length,adaptiveImprovementDrills:adaptiveDrills.length,
+    targetedCodingPracticeDrills:targetedDrills.length,drills
   };
 }
 
@@ -2553,6 +2585,7 @@ export function injectIdlePracticeTask(queueInput={},idlePracticeInput={}){
     codingPractice?'codingPracticeDrill='+clean(drill.codingPracticeDrill):'',
     clean(drill.sourceFailure)?`sourceFailure=${clean(drill.sourceFailure)}`:'',
     drill.improvementOnly===true?`verifiedLearningGap=${clean(drill.optimizationReason)}; no production promotion`:'',
+    drill.measurement?`measuredPracticeFocus=${clean(drill.measurement.focus)}; platform=${clean(drill.measurement.platform)}; samples=${drill.measurement.samples}`:'',
     drill.externalGameplayPractice?'APK 입력 관찰을 참고한 독립 엔진 실습이다. 동일 게임 행동·물리·모션·메뉴의 재현 성공은 별도 관찰 비교 전까지 미확인이다.':'',
     phase4?`phase4CapabilityId=${clean(drill.phase4CapabilityId)}`:'',
     phase4?`phase4BenchmarkCaseId=${clean(drill.phase4BenchmarkCaseId)}`:'',
@@ -3452,7 +3485,7 @@ export function refreshLearningMotor({stateInput={},experienceInput={},codePatte
     learningState.codingConstitution.lastBuiltAt=clean(stateInput?.codingConstitution?.lastBuiltAt)||null;
   }
   const benchmark=buildBenchmarkLadder(learningState,cloudExperience.memory,companyQueueInput);
-  const idlePractice=buildIdlePracticeQueue(learningState,benchmark,externalRuntimeSamples,roadmapInput);
+  const idlePractice=buildIdlePracticeQueue(learningState,{...benchmark,capabilityEvidence:queueInput?.capabilityEvidence},externalRuntimeSamples,roadmapInput);
   const tournament=enrichQueueForCandidateTournaments(queueInput,learningState);
   const practice=injectIdlePracticeTask(tournament.queue,idlePractice);
   return {
