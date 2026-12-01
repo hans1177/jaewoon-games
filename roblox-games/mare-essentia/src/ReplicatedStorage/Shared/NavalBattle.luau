@@ -2878,7 +2878,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 
 		local boardFrame = Instance.new("Frame")
 		boardFrame.Position = if opts.cardOnly then UDim2.fromScale(0.14, 0.085) else UDim2.fromScale(0.2, 0.14)
-		boardFrame.Size = if opts.cardOnly then UDim2.fromScale(if compactCards then 0.84 else 0.64, 0.665) else UDim2.fromScale(0.78, 0.56)
+		boardFrame.Size = if opts.cardOnly then UDim2.fromScale(if compactCards then 0.74 else 0.64, 0.665) else UDim2.fromScale(0.78, 0.56)
 		boardFrame.BackgroundTransparency = 1
 		boardFrame.Parent = g
 		-- 왼쪽 정보판: 양쪽 합계 원, 목숨 보석, 멈춤 표시, 날씨
@@ -2889,6 +2889,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		panel.BorderSizePixel = 0
 		panel.Parent = g
 		frameEdge(panel, brass, 6)
+		local battleBack = opts.cardOnly and AssetIds["CardArt/ui_card_back_decks"]
 		local function sidePlate(y, color)
 			local plate = Instance.new("Frame")
 			plate.Position = if compactCards then UDim2.fromScale(0.04, if y < 0.5 then 0.012 else 0.508) else UDim2.fromScale(0.05, y)
@@ -2951,7 +2952,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			pile.Position = UDim2.fromScale(0.97, 0.52)
 			pile.Size = UDim2.fromScale(0.24, 0.4)
 			pile.BackgroundTransparency = 1
-			pile.Parent = plate
+			pile.Parent = if opts.cardOnly then g else plate
+			local pileSheets = {}
 			for k = 2, 0, -1 do
 				local sheet = Instance.new("Frame")
 				sheet.Position = UDim2.fromScale(0.0 + k * 0.08, 0.0 + k * 0.05)
@@ -2959,15 +2961,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				sheet.BackgroundColor3 = Color3.fromRGB(34 + k * 8, 56 + k * 8, 84 + k * 8)
 				sheet.BorderSizePixel = 0
 				sheet.Parent = pile
-				frameEdge(sheet, brass, 3)
-				-- [카드 뒷면] 오늘의 항해 나침반 원화는 실제 등록번호가 있을 때만 덮는다.
-				if opts.cardOnly and AssetIds["CardArt/battle_card_back"] then
+				pileSheets[k + 1] = sheet
+				if battleBack then sheet.BackgroundTransparency = 1 else frameEdge(sheet, brass, 3) end
+				-- [카드 뒷면] 등록된 갑판 덱 원화를 각 카드 층에서 재사용한다.
+				if battleBack then
 					local backArt = Instance.new("ImageLabel")
 					backArt.Name = "CardBackArtwork"
 					backArt.Size = UDim2.fromScale(1, 1)
 					backArt.BackgroundTransparency = 1
 					backArt.ScaleType = Enum.ScaleType.Crop
-					backArt.Image = "rbxassetid://" .. tostring(AssetIds["CardArt/battle_card_back"])
+					backArt.Image = "rbxassetid://" .. tostring(battleBack)
 					backArt.Parent = sheet
 					local backCorner = Instance.new("UICorner")
 					backCorner.CornerRadius = UDim.new(0, 3)
@@ -2978,6 +2981,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			deckCount.Size = UDim2.fromScale(0.72, 0.82)
 			deckCount.TextScaled = true
 			deckCount.ZIndex = 5
+			if opts.cardOnly then
+				pile.AnchorPoint = Vector2.new(1, 0.5)
+				pile.Position = UDim2.fromScale(0.973, if y < 0.5 then 0.225 else 0.60)
+				pile.Size = UDim2.new(0.082, 0, 0.16, 0)
+			end
 			-- [궨트식 정보 칸] 좁은 화면은 왼쪽 세로 칸: 이름 → 지도자·총점 → 목숨 → 덱·손패 순서로 쌓는다.
 			local score, passMark
 			if compactCards then
@@ -2996,9 +3004,6 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				frameEdge(score, Color3.fromRGB(255, 226, 150), 99)
 				gems.Position = UDim2.fromScale(0.04, 0.56)
 				gems.Size = UDim2.fromScale(0.92, 0.14)
-				pile.AnchorPoint = Vector2.new(0, 0)
-				pile.Position = UDim2.fromScale(0.05, 0.72)
-				pile.Size = UDim2.fromScale(0.34, 0.26)
 				total.AnchorPoint = Vector2.new(0, 0)
 				total.Position = UDim2.fromScale(0.44, 0.76)
 				total.Size = UDim2.fromScale(0.52, 0.2)
@@ -3016,7 +3021,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				passMark.Visible = false
 				frameEdge(passMark, Color3.fromRGB(255, 210, 150), 4)
 			end
-			return { who = who, total = total, gems = gems, plate = plate, leader = leader, deck = deckCount, score = score, passed = passMark }
+			return { who = who, total = total, gems = gems, plate = plate, leader = leader, deck = deckCount, deckSheets = pileSheets, score = score, passed = passMark }
 		end
 		local foePlate = sidePlate(0.02, if opts.cardOnly then CardTheme.rival else Color3.fromRGB(88, 58, 50))
 		local mePlate = sidePlate(0.58, if opts.cardOnly then CardTheme.allied else Color3.fromRGB(58, 74, 62))
@@ -4512,8 +4517,16 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end
 				end
 			end
-			foePlate.deck.Text = tostring(#(m.deck and m.deck.foe or {}))
-			mePlate.deck.Text = tostring(#(m.deck and m.deck.me or {}))
+			for _, side in { "foe", "me" } do
+				local plate = if side == "foe" then foePlate else mePlate
+				local remaining = #(m.deck and m.deck[side] or {})
+				plate.deck.Text = tostring(remaining)
+				if opts.cardOnly then
+					for index, sheet in plate.deckSheets do
+						sheet.Visible = index <= remaining
+					end
+				end
+			end
 			local myScore, foeScore = BC.total(m, "me"), BC.total(m, "foe")
 			foePlate.total.Text = if opts.cardOnly then t("손패 ", "Hand ") .. tostring(#m.hand.foe) else tostring(foeScore)
 			mePlate.total.Text = if opts.cardOnly then t("손패 ", "Hand ") .. tostring(#m.hand.me) else tostring(myScore)
