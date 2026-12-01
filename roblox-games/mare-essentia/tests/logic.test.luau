@@ -4579,6 +4579,34 @@ do
 	stW.discovered.zoo_dolphin = true
 	local okW, msgW = act(stW, "Expo", { form = "live" })
 	check("지식: 바다 동물은 생체 대신 박제로 전시", okW == true and string.find(msgW, "박제", 1, true) ~= nil and string.find(msgW, "생체)", 1, true) == nil, msgW)
+	-- 실제 박람회 지급과 서버 미리보기의 일치: 방식·박물관·개량 교역품 조합.
+	do
+		for _, form in { "specimen", "taxidermy", "live" } do
+			for _, museum in { false, true } do
+				for _, goods in { false, true } do
+					local st = newState("england")
+					st.portId, st.harbor.london = "london", 99999
+					st.coins = 100000
+					st.discovered = { zoo_reindeer = true, zoo_puffin = true, bot_tulip = true, min_amber = true }
+					st.reported = { phy_lever = true }
+					st.cargo = if goods then { timber = 5 } else {}
+					if museum then st.landmarks.london = { museum = true } end
+					local label = form .. "/" .. tostring(museum) .. "/" .. tostring(goods)
+					local beforeCoins, beforeFame, beforeMedals = st.coins, st.fame, st.academy.medals or 0
+					local preview = S.Knowledge.viewOf(st).academy.expoPreview[form]
+					local baseScore = preview.score + (if goods then 10 else 0)
+					local total = if museum then math.floor(baseScore * K.LandmarkById.museum.expoMult) else baseScore
+					local goodsCoins = if goods then 3 * math.floor(D.Ports.Goods.timber.basePrice * (1 + (S.Knowledge.goodsMult(st, "timber") - 1) * 5)) else 0
+					local expectedMedal = if total >= 120 then "금메달" elseif total >= 60 then "은메달" elseif total >= 25 then "동메달" else nil
+					check("박람회: 미리보기 공식 " .. label, preview.goodsKinds == (if goods then 1 else 0) and preview.totalScore == total and preview.coins == total * 6 + goodsCoins and preview.netCoins == preview.coins - preview.fee and preview.fame == math.floor(total / 4) + 3 * D.Harbor.level(st.harbor.london) and preview.medal == expectedMedal)
+					check("박람회: 조회는 지급하지 않음 " .. label, st.coins == beforeCoins and st.fame == beforeFame and (st.academy.medals or 0) == beforeMedals and st.academy.expos == 0 and next(st.academy.shown) == nil)
+					local ok, msg = act(st, "Expo", { form = form })
+					check("박람회: 실제 지급 일치 " .. label, ok and st.coins - beforeCoins == preview.netCoins and st.fame - beforeFame == preview.fame and (st.academy.medals or 0) - beforeMedals == (if expectedMedal then 1 else 0) and st.academy.expos == 1 and string.find(msg, "심사 점수 " .. total .. "점", 1, true) ~= nil and st.cargo.timber == (if goods then 5 else nil))
+					check("박람회: 재지급 차단 " .. label, select(1, act(st, "Expo", { form = form })) == false and st.coins - beforeCoins == preview.netCoins and st.fame - beforeFame == preview.fame and st.academy.expos == 1)
+				end
+			end
+		end
+	end
 	-- 퀘스트: 이해/발표/박람회가 자동 집계
 	local qs = newState("england")
 	qs.reported = { phy_lever = true, phy_pendulum = true, phy_gravity = true, ast_polaris = true }
