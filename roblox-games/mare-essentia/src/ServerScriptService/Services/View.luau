@@ -1181,6 +1181,16 @@ return function(D, S)
 			})
 		end
 
+		-- [해전 준비] 기존 전투 계산의 표시용 결과만 전달한다. 저장/전투 판정 변경 없음.
+		do
+			local fighter = S.Battle.playerFighter(state)
+			view.navalReadiness = {
+				hull = fighter.hull, maxHull = fighter.maxHull, cannons = fighter.cannons,
+				crew = fighter.crew, maxCrew = fighter.maxCrew, speed = fighter.speed,
+				cannonMult = fighter.cannonMult, meleeMult = fighter.meleeMult,
+				escortCount = fighter.escortCount,
+			}
+		end
 		-- 자동스킬
 		view.loadout = { slots = D.Careers.loadoutSlots(state.careers.battle.level), equipped = table.clone(state.loadout), skills = {} }
 		for _, id in D.Skills.Order do
