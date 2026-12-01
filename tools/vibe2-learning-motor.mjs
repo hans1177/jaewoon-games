@@ -1829,12 +1829,30 @@ export function assessVibeCodingCapabilities({recipes=[],attempts=[],failures=[]
   const c02=composeVerifiedCodingRecipes(valid,{engine,genre,sourceRevision});
   const ledger=buildVerifiedVibeCapabilityLedger(attempts);
   const c03=capabilityResult('C03',ledger.length>0,ledger.length?[]:['NO_ATTESTED_BENCHMARKS'],{ledger});
-  const verifiedFailures=capabilityRows(failures).filter(f=>capabilityClean(f.reproductionId)&&
-    capabilityClean(f.failureSignature)&&capabilityClean(f.preventiveTest)&&
-    f.reproduced===true&&f.regressionTestRed===true&&
-    f.regressionTestGreen===true&&capabilityProof(f,sourceRevision));
-  const c04=capabilityResult('C04',verifiedFailures.length>0,verifiedFailures.length?[]:['RED_GREEN_CAUSAL_FAILURE_REQUIRED'],
-    {preventions:Object.freeze(verifiedFailures.map(f=>({failureSignature:f.failureSignature,preventiveTest:f.preventiveTest})))});
+  // [인과 디버깅] 같은 게임·실패·검사에서 재현 실패와 수정 성공을 연결한다.
+  // 검증 완료 표시만으로 오류 원인이 해결됐다고 학습하지 않는다.
+  const verifiedFailures=[],seenRepairEvidence=new Set(),seenReproductions=new Set();
+  for(const f of capabilityRows(failures)){
+    const red=f?.beforeRepair,green=f?.afterRepair;
+    const game=capabilityClean(f?.gameId),signature=capabilityClean(f?.failureSignature);
+    const test=capabilityClean(f?.preventiveTest),reproduction=capabilityClean(f?.reproductionId);
+    const beforeId=capabilityClean(red?.evidenceId),afterId=capabilityClean(green?.evidenceId);
+    const beforeSha=capabilityClean(red?.sourceRevision),afterSha=capabilityClean(green?.sourceRevision);
+    const reproductionKey=[game,signature,reproduction].join('|');
+    if(!game||!signature||!test||!reproduction||seenReproductions.has(reproductionKey)||
+      !capabilityClean(f?.responsibleScope)||f.reproduced!==true||f.regressionTestRed!==true||
+      f.regressionTestGreen!==true||!capabilityProof(f,sourceRevision)||
+      !/^[a-f0-9]{40}$/i.test(beforeSha)||beforeSha===afterSha||afterSha!==capabilityClean(f.sourceRevision||f.proof?.sourceRevision||f.verification?.sourceRevision)||
+      !beforeId||!afterId||beforeId===afterId||seenRepairEvidence.has(beforeId)||seenRepairEvidence.has(afterId)||
+      red?.result!=='FAIL'||green?.result!=='PASS'||red?.independentQaRecorded!==true||
+      !capabilityProof(green,afterSha)||green?.protectedStatePreserved!==true||
+      [red,green].some(row=>row?.gameId!==game||row?.failureSignature!==signature||
+        row?.testId!==test||row?.reproductionId!==reproduction||row?.stale===true||row?.flaky===true))continue;
+    seenRepairEvidence.add(beforeId);seenRepairEvidence.add(afterId);seenReproductions.add(reproductionKey);
+    verifiedFailures.push(f);
+  }
+  const c04=capabilityResult('C04',verifiedFailures.length>0,verifiedFailures.length?[]:['RED_GREEN_CAUSAL_FAILURE_REQUIRED','MATCHED_REPRODUCTION_AND_INDEPENDENT_REPAIR_EVIDENCE_REQUIRED'],
+    {preventions:Object.freeze(verifiedFailures.map(f=>({failureSignature:f.failureSignature,preventiveTest:f.preventiveTest}))),automaticRepairAuthorized:false});
   const c05=verifyVibeCausalGameplayContract(causalContract,causalTrace);
   const verifiedCandidates=capabilityRows(candidates).filter(c=>capabilityProof(c,sourceRevision)&&
     c.saveAndBalancePreserved===true&&c.sameTaskBudget===true&&
@@ -2314,6 +2332,7 @@ function practiceInstructionForDrill(drill={}){
   if(kind==='WORLD_NARRATIVE_BINDING_DRILL')return'지역·랜드마크·환경·아이템·NPC·세력·보스·퀘스트 표현을 현재 월드/스토리 상태와 묶는다. 죽은 NPC 재등장, 파괴된 장소의 원상복귀, 아직 모르는 사실 대사 같은 모순을 검증한다.';
   if(kind==='UNITY_NATIVE_DRILL')return'Unity 네이티브 런타임, 물리, 입력, 씬 수명주기, 필요 시 Netcode 경계를 분석한다. Unity runtime QA 없는 결과는 검증된 네이티브 성공으로 취급하지 않는다.';
   if(kind==='FORTNITE_UEFN_NATIVE_DRILL')return'Fortnite UEFN의 Verse, device lifecycle, authoritative multiplayer state와 replication 경계를 분석한다. Verse/UEFN 실제 runtime QA 없는 결과는 검증된 네이티브 성공으로 취급하지 않는다.';
+  if(kind==='REPRO_DRILL'||kind==='COUNTEREXAMPLE_REPRODUCTION_DRILL')return'원본 소스 수정 없이 오류 발생 조건과 원인 가설을 분리한다. 동일 입력의 수정 전 실패를 재현하고 책임 함수와 최소 수정안을 특정한다. 같은 검사로 수정 후 성공을 검증하는 방법과 저장·밸런스·다른 시스템 회귀 방지 조건을 작성한다. 실제 독립 실행 증거 없이는 원인 해결 또는 자동 수정 성공으로 기록하지 않는다.';
   if(kind==='HYPOTHESIS_FALSIFICATION_DRILL')return'현재 가장 약한 검증 도메인에 대해 개선 가설 하나와 반증 조건 하나를 명시하고, 가설을 지지하는 증거보다 먼저 실패시킬 수 있는 테스트를 설계한다. 반증되면 실패 원인을 다음 학습 신호로 보존한다.';
   if(kind==='PREVIOUS_RESULT_COMPARISON_DRILL')return'동일 도메인의 이전 검증 결과와 현재 접근을 비교해 개선/퇴보/불확실을 분리하고, 차이를 설명할 수 있는 최소 인과 가설과 다음 검증을 만든다.';
   if(kind==='RELEARNING_REPLAY_DRILL')return'반복된 검증 실패를 그대로 암기하지 말고 원인 fingerprint를 재현한 뒤 다른 해결 전략으로 다시 풀고 이전 실패와 결과를 비교한다.';
