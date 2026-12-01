@@ -2469,3 +2469,35 @@ test('complex replanning batches three failed owners within the existing attempt
  assert.equal(result.runtimeVerified,false);assert.equal(result.sourceWrite,false);
  assert.equal(fs.readFileSync(file,'utf8'),original);
 });
+
+
+// [검증 성능] 승인 심벌 색인을 한 번만 만들고 생성기가 원본 인덱스를 변경해도 승인 범위는 확장되지 않는다.
+test('repair indexes owned functions once and preserves original authority during candidate generation',()=>{
+ const source='function hit(){return 1;}\nfunction untouched(){return 2;}';
+ const sha=sourceDigest(source),digest=sourceDigest(JSON.stringify([['game.js',sha]]));
+ let reads=0;
+ const symbols=Array.from({length:4096},(_,i)=>({
+  get id(){reads++;return 'symbol-'+i;},
+  path:'game.js',start:0,end:source.indexOf('\n'),sourceSha256:sha,unsupported:[]}));
+ const index={digest,files:[{path:'game.js',source,sourceSha256:sha}],symbols};
+ const allowed=Array.from({length:48},(_,i)=>'symbol-'+i);
+ const opts={sourceDigest:digest,sourceIndex:index,allowedPaths:['game.js'],
+  allowedSymbolIds:allowed,semanticDiffBudget:100,generate:()=>({edits:[{
+   path:'game.js',find:'return 1;',replace:'return 3;'}]}),evaluate:()=>({pass:true})};
+ const good=runCodegenCounterexampleRepair(opts);
+ assert.equal(good.status,'CANDIDATE_VALIDATED');
+ assert.equal(reads,4096);
+ const duplicate={...index,symbols:[...symbols,{...symbols[0],id:'symbol-0'}]};
+ assert.throws(()=>runCodegenCounterexampleRepair({...opts,sourceIndex:duplicate}),/REPAIR_SYMBOL_CONTRACT/);
+ const missing={...index,symbols:symbols.slice(1)};
+ assert.throws(()=>runCodegenCounterexampleRepair({...opts,sourceIndex:missing}),/REPAIR_SYMBOL_CONTRACT/);
+ let evaluated=0;
+ const tampered=runCodegenCounterexampleRepair({...opts,
+  generate:()=>{
+   for(const symbol of symbols)symbol.end=source.length;
+   return {edits:[{path:'game.js',find:'return 2;',replace:'return 9;'}]};
+  },evaluate:()=>{evaluated++;return {pass:true};}});
+ assert.equal(tampered.reason,'UNOWNED_REPAIR_SYMBOL_DELTA');
+ assert.equal(evaluated,0);
+ assert.equal(tampered.sourceWrite,false);
+});
