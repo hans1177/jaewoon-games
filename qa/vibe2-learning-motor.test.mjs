@@ -2479,8 +2479,9 @@ test('C01-C08 verified coding contracts support real evidence and reject synthet
     failures:[{...shown('failure-1'),failureSignature:'FOOT_SLIDING',reproductionId:'red-1',
       preventiveTest:'foot-contact-regression',reproduced:true,regressionTestRed:true,regressionTestGreen:true}],
     causalContract:{sourceRevision:sha,gameId:'demo'},causalTrace:trace,
-    candidates:[{...shown('candidate-1'),id:'winner',regressionCount:0,runtimeMs:4,sameTaskBudget:true,saveAndBalancePreserved:true},
-      {...shown('candidate-2'),id:'loser',regressionCount:1,runtimeMs:5,sameTaskBudget:true,saveAndBalancePreserved:true}],
+    optimizationBenchmark:{benchmarkKey:'fixed-scenario',deviceClass:'phone',modelFingerprint:'model@fixed-build',baselineId:'loser'},
+    candidates:[{...shown('candidate-1'),id:'winner',regressionCount:0,runtimeMs:4,peakMemoryMb:40,modelCalls:1,sameTaskBudget:true,saveAndBalancePreserved:true,benchmarkKey:'fixed-scenario',deviceClass:'phone',modelFingerprint:'model@fixed-build'},
+      {...shown('candidate-2'),id:'loser',regressionCount:1,runtimeMs:5,peakMemoryMb:42,modelCalls:2,sameTaskBudget:true,saveAndBalancePreserved:true,benchmarkKey:'fixed-scenario',deviceClass:'phone',modelFingerprint:'model@fixed-build'}],
     transfers:[{id:'genre-transfer',sourceGenre:'survival',targetGenre:'rpg',
       sourceProof:{...shown('source-qa'),gameId:'source-game',genre:'survival',engine:'web'},
       targetProof:{...shown('target-qa'),gameId:'target-game',genre:'rpg',engine:'web'},preconditionsMatch:true,protectedStatePreserved:true}],
@@ -2737,6 +2738,36 @@ test('C03 invalid evidence cannot squat on a later valid proof identifier',()=>{
   assert.equal(results[0].attempts,1);
   assert.equal(results[0].pass,1);
   assert.equal(results[0].verifiedPassRate,1);
+});
+
+test('C06 all selection paths require matched evidence and retain a safe baseline without improvement',()=>{
+  const sourceRevision='c'.repeat(40);
+  const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+  const base={id:'baseline',sourceRevision,evidenceId:'base',proof,benchmarkKey:'fixed',deviceClass:'phone',
+    modelFingerprint:'same@build',saveAndBalancePreserved:true,sameTaskBudget:true,
+    regressionCount:0,runtimeMs:20,peakMemoryMb:100,modelCalls:2};
+  const better={...base,id:'better',evidenceId:'better',runtimeMs:15};
+  const worse={...base,id:'worse',evidenceId:'worse',runtimeMs:10,peakMemoryMb:101};
+  const spec={sourceRevision,benchmarkKey:'fixed',deviceClass:'phone',modelFingerprint:'same@build',baselineId:'baseline'};
+  const selected=chooseRegressionSafeVibeWinner([base,worse,better],spec);
+  assert.equal(selected.winnerId,'better');
+  assert.equal(selected.safeImprovementCount,1);
+  assert.equal(selected.selectionDecision,'PREFER_VERIFIED_CANDIDATE');
+  const retained=chooseRegressionSafeVibeWinner([base,worse],spec);
+  assert.equal(retained.verified,false);
+  assert.equal(retained.winnerId,null);
+  assert.equal(retained.selectionDecision,'RETAIN_BASELINE');
+  assert.equal(retained.safeImprovementCount,0);
+  for(const candidates of [[base,{...better,id:7}],[base,{...better,id:' baseline '}],[base,{...better,evidenceId:'base'}]]){
+    const invalid=chooseRegressionSafeVibeWinner(candidates,spec);
+    assert.equal(invalid.verified,false);
+    assert.equal(invalid.selectionDecision,'COLLECT_MATCHED_EVIDENCE');
+    assert.equal(invalid.safeImprovementCount,null);
+  }
+  const missing=assessVibeCodingCapabilities({sourceRevision,candidates:[base,better]}).requirements.C06;
+  assert.equal(missing.verified,false);
+  assert.equal(missing.winnerId,null);
+  assert.equal(missing.selectionDecision,'COLLECT_MATCHED_EVIDENCE');
 });
 
 test('C06 linear winner tournament is deterministic for large candidate sets',()=>{
