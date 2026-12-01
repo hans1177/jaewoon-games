@@ -2886,7 +2886,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 
 		local boardFrame = Instance.new("Frame")
 		boardFrame.Position = if opts.cardOnly then UDim2.fromScale(0.14, 0.085) else UDim2.fromScale(0.2, 0.14)
-		boardFrame.Size = if opts.cardOnly then UDim2.fromScale(if compactCards and battleViewport.Y >= 400 then 0.74 else 0.64, 0.665) else UDim2.fromScale(0.78, 0.56)
+		boardFrame.Size = if opts.cardOnly then UDim2.fromScale(0.64, 0.665) else UDim2.fromScale(0.78, 0.56)
 		boardFrame.BackgroundTransparency = 1
 		boardFrame.Parent = g
 		-- 왼쪽 정보판: 양쪽 합계 원, 목숨 보석, 멈춤 표시, 날씨
@@ -2991,8 +2991,19 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			deckCount.ZIndex = 5
 			if opts.cardOnly then
 				pile.AnchorPoint = Vector2.new(1, 0.5)
-				pile.Position = UDim2.fromScale(0.973, if y < 0.5 then 0.225 else 0.60)
-				pile.Size = UDim2.new(0.082, 0, 0.16, 0)
+				local pileHeight = 0.16
+				local centerY = if y < 0.5 then 0.225 else 0.60
+				if compactCards then
+					local h = math.max(1, battleViewport.Y)
+					local touchHeight = math.max(44, math.floor(h * 0.128))
+					local actionTop = math.floor(h * 0.99) - 2 * touchHeight - 4
+					local menuBottom = h * 0.012 + 44
+					pileHeight = math.min(0.16, math.max(0, (actionTop - menuBottom - 12) / (2 * h)))
+					centerY = if y < 0.5 then math.max(0.225, (menuBottom + 4) / h + pileHeight / 2)
+						else math.min(0.60, (actionTop - 4) / h - pileHeight / 2)
+				end
+				pile.Position = UDim2.fromScale(0.973, centerY)
+				pile.Size = UDim2.new(0.082, 0, pileHeight, 0)
 			end
 			-- [궨트식 정보 칸] 좁은 화면은 왼쪽 세로 칸: 이름 → 지도자·총점 → 목숨 → 덱·손패 순서로 쌓는다.
 			local score, passMark
@@ -4104,7 +4115,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				menu.Visible = not menu.Visible
 			end)
 			menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0.012, 0)
-			menuBtn.Size = UDim2.fromOffset(if compactCards then 96 else 112, if compactCards then 40 else 44)
+			menuBtn.Size = UDim2.fromOffset(if compactCards then 96 else 112, 44)
 			menuBtn.ZIndex = 39
 			for _, child in menuBtn:GetDescendants() do
 				if child:IsA("GuiObject") then child.ZIndex = 40 end
