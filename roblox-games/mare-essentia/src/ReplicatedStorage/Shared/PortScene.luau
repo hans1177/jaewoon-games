@@ -10270,7 +10270,7 @@ function PortScene.build(info, onFacility)
 		for index, resident in walkers do
 			local pos = resident.lastPos
 			if resident.mode == "schedule" and resident.model.Parent and pos
-				and resident.trafficHeading and (fullMotion or (motionEye - pos).Magnitude < motionRange) then
+				and (fullMotion or (motionEye - pos).Magnitude < motionRange) then
 				local key = math.floor(pos.X / 6) .. ":" .. math.floor(pos.Z / 6)
 				local cell = trafficCells[key]
 				if not cell then cell = {}; trafficCells[key] = cell end
@@ -10421,12 +10421,12 @@ function PortScene.build(info, onFacility)
 										if other.index == walkerIndex or math.abs(other.pos.Y - pos.Y) > 2 then continue end
 										local gap = other.pos - pos
 										local along = gap:Dot(heading)
-										local alignment = heading:Dot(other.heading)
-										local otherAlong = (-gap):Dot(other.heading)
+										local alignment = if other.heading then heading:Dot(other.heading) else 0
+										local otherAlong = if other.heading then (-gap):Dot(other.heading) else 0
 										if along > 0 and along < 5 and gap.Magnitude < 5.5 then
 											-- 같은 방향은 앞 주민과 간격 유지, 교차 방향은 한쪽만 양보한다.
 											-- 정면에서 둘이 동시에 멈추지 않도록 반대 방향은 별도 보행 폭으로 처리한다.
-											local following = alignment > 0.7 and along < 3.2 and (gap - heading * along).Magnitude < 1.8
+											local following = (not other.heading or alignment > 0.7) and along < 3.2 and (gap - heading * along).Magnitude < 1.8
 											local crossing = math.abs(alignment) < 0.65 and otherAlong > 0 and walkerIndex > other.index
 											if following or crossing then yielding = true; break end
 										end
@@ -12320,14 +12320,19 @@ function PortScene.build(info, onFacility)
 			return false
 		end
 		local relocated, stopped, inspected, shortened, rerouted = 0, 0, 0, 0, 0
+		local dispersed, crowdedStops = 0, 0
 		local blockedAt = nil -- 막힌 주민 자리(길 막힘 지도)
 		-- [주민끼리 겹침 방지] 제자리 주민은 서로 2.4스터드 안에 서지 않는다(한 몸에 두 사람 겹침 방지).
-		local claimed = {}
-		if candidates then
-			for _, existing in walkers do
-				if not table.find(candidates, existing) and existing.model.Parent
-					and existing.mode == "stay" then
-					table.insert(claimed, existing.base.Position)
+		local claimed, destinationClaims = {}, {}
+		-- 최초 검사와 부분 증원 모두에서 먼저 확정한 시장·여가 자리를 유지한다.
+		for _, existing in walkers do
+			if existing.model.Parent and (not candidates or not table.find(candidates, existing)) then
+				if existing.mode == "stay" then
+					if candidates then table.insert(claimed, existing.base.Position) end
+					table.insert(destinationClaims, existing.base.Position)
+				elseif candidates and existing.mode == "schedule" then
+					if existing.market then table.insert(destinationClaims, existing.market) end
+					if existing.evening then table.insert(destinationClaims, existing.evening) end
 				end
 			end
 		end
@@ -12335,6 +12340,13 @@ function PortScene.build(info, onFacility)
 			for _, other in claimed do
 				local d = other - pos
 				if d.X * d.X + d.Z * d.Z < 2.4 * 2.4 then return true end
+			end
+			return false
+		end
+		local function destinationCrowded(pos)
+			for _, other in destinationClaims do
+				local d = other - pos
+				if math.abs(d.Y) < 2 and d.X * d.X + d.Z * d.Z < 3.2 * 3.2 then return true end
 			end
 			return false
 		end
@@ -12407,31 +12419,60 @@ function PortScene.build(info, onFacility)
 						end
 						return best ~= nil, best
 					end
-					if not blocked(CFrame.new(home), 0, walker.model)
-						and not blocked(CFrame.new(morning), 0, walker.model)
-						and not blocked(CFrame.new(market), 0, walker.model)
-						and not blocked(CFrame.new(evening), 0, walker.model) then
-						local legs = { { home, morning }, { morning, market }, { market, evening }, { evening, home } }
-						-- 개인 시간표는 집→시장 등 비순차 이동도 있으므로 두 추가 조합을 검사한다.
-						if walker.life then
-							table.insert(legs, { home, market })
-							table.insert(legs, { morning, evening })
+					-- 목적지 주변 4~6스터드의 실제 발판과 장애물을 검사한다. 집과 직장의 정본 위치는 바꾸지 않는다.
+					local originalMarket, originalEvening = market, evening
+					local function dispersedStop(at)
+						if not destinationCrowded(at) then return at end
+						for _, delta in { Vector3.new(4, 0, 0), Vector3.new(-4, 0, 0),
+							Vector3.new(0, 0, 4), Vector3.new(0, 0, -4),
+							Vector3.new(6, 0, 0), Vector3.new(-6, 0, 0),
+							Vector3.new(0, 0, 6), Vector3.new(0, 0, -6) } do
+							local point = at + delta
+							if destinationCrowded(point) or crossesCanal(point, point)
+								or blocked(CFrame.new(point), 0, walker.model) then continue end
+							local ground = workspace:Raycast(point + Vector3.new(0, 3, 0), Vector3.new(0, -6, 0), animalGround)
+							if ground and ground.Normal.Y > 0.7 and math.abs(ground.Position.Y - point.Y) <= 1.5 then
+								return point
+							end
 						end
-						local plans, passing, clear = {}, {}, true
-						for _, leg in legs do
-							local ok, plan = routeBetween(leg[1], leg[2])
-							if not ok then clear = false; break end
-							if plan then table.insert(plans, plan)
-							elseif passingClear(leg[1], leg[2]) then table.insert(passing, leg) end
+						return at
+					end
+					market, evening = dispersedStop(market), dispersedStop(evening)
+					-- 분산 후보의 전체 일과를 먼저 검사한다. 연결에 실패하면 원래 목적지로 복귀한다.
+					for attempt = 1, 2 do
+						if attempt == 2 then
+							if market == originalMarket and evening == originalEvening then break end
+							market, evening = originalMarket, originalEvening
 						end
-						if clear then
-							safe = candidate
-							walker.home, walker.morning, walker.market, walker.evening = home, morning, market, evening
-							walker.dailyDetours = plans
-							walker.passingLegs = passing
-							break
+						if not blocked(CFrame.new(home), 0, walker.model)
+							and not blocked(CFrame.new(morning), 0, walker.model)
+							and not blocked(CFrame.new(market), 0, walker.model)
+							and not blocked(CFrame.new(evening), 0, walker.model) then
+							local legs = { { home, morning }, { morning, market }, { market, evening }, { evening, home } }
+							-- 개인 시간표는 집→시장 등 비순차 이동도 있으므로 두 추가 조합을 검사한다.
+							if walker.life then
+								table.insert(legs, { home, market })
+								table.insert(legs, { morning, evening })
+							end
+							local plans, passing, clear = {}, {}, true
+							for _, leg in legs do
+								local ok, plan = routeBetween(leg[1], leg[2])
+								if not ok then clear = false; break end
+								if plan then table.insert(plans, plan)
+								elseif passingClear(leg[1], leg[2]) then table.insert(passing, leg) end
+							end
+							if clear then
+								safe = candidate
+								walker.home, walker.morning, walker.market, walker.evening = home, morning, market, evening
+								walker.dailyDetours = plans
+								walker.passingLegs = passing
+								if market ~= originalMarket or evening ~= originalEvening then dispersed += 1 end
+								break
+							end
 						end
 					end
+					if safe then break end
+					market, evening = originalMarket, originalEvening
 					-- [짧은 하루 동선 · 2026-11-29 오너: "직업별 동선 다양하게"] 4곳을 다 돌 길이 막혔으면
 					-- 바로 서 버리지 말고 두 곳만 오가는 짧은 일과(일터↔시장, 집↔일터)로 줄여 계속 걷게 한다.
 					-- [막힘 줄이기 · 2026-11-29 181곳 실측 막힘 9~23%] 두 곳 짝을 더 시도하고, 그래도 막히면
@@ -12553,6 +12594,13 @@ function PortScene.build(info, onFacility)
 						end
 					end
 				end
+				if walker.mode == "schedule" then
+					if destinationCrowded(walker.market) or destinationCrowded(walker.evening) then crowdedStops += 1 end
+					table.insert(destinationClaims, walker.market)
+					table.insert(destinationClaims, walker.evening)
+				elseif walker.mode == "stay" then
+					table.insert(destinationClaims, startAt)
+				end
 				walker.lastPos = startAt
 			else
 				blockedAt = blockedAt or {}
@@ -12565,12 +12613,16 @@ function PortScene.build(info, onFacility)
 			folder:SetAttribute("NpcPartialRouteChecked", inspected)
 			folder:SetAttribute("NpcPartialRouteBlocked", stopped)
 			folder:SetAttribute("NpcPartialRouteDetoured", rerouted)
+			folder:SetAttribute("NpcPartialDestinationDispersed", dispersed)
+			folder:SetAttribute("NpcPartialDestinationCrowded", crowdedStops)
 		else
 			folder:SetAttribute("NpcRouteChecked", inspected)
 			folder:SetAttribute("NpcRouteRelocated", relocated)
 			folder:SetAttribute("NpcRouteBlocked", stopped)
 			folder:SetAttribute("NpcRouteShortened", shortened)
 			folder:SetAttribute("NpcRouteDetoured", rerouted)
+			folder:SetAttribute("NpcDestinationDispersed", dispersed)
+			folder:SetAttribute("NpcDestinationCrowded", crowdedStops)
 			-- [길 막힘 지도 · 바이브 엔진 v6] 막힌 주민 원래 자리(x,z; 최대 40) → tools/devloop/block_map.py 가 위에서 본 사진에 점으로
 			folder:SetAttribute("NpcRouteBlockedAt", table.concat(blockedAt or {}, ";"))
 		end

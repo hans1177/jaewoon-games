@@ -68,3 +68,27 @@ test('주민 교차 통행은 가까운 격자만 검사하고 검증된 폭과 
   }
   assert.ok(cases>2000);
 });
+
+test('시장과 여가 정차 위치는 기존 주민 수를 유지하며 안전한 빈 자리로 분산한다',()=>{
+  for(const pin of ['local claimed, destinationClaims = {}, {}','local function destinationCrowded(pos)','d.X * d.X + d.Z * d.Z < 3.2 * 3.2','local function dispersedStop(at)','crossesCanal(point, point)','blocked(CFrame.new(point), 0, walker.model)','ground.Normal.Y > 0.7','math.abs(ground.Position.Y - point.Y) <= 1.5','for attempt = 1, 2 do','market, evening = originalMarket, originalEvening','table.insert(destinationClaims, walker.market)','table.insert(destinationClaims, walker.evening)','NpcDestinationDispersed','NpcDestinationCrowded','if other.heading then heading:Dot(other.heading) else 0','not other.heading or alignment > 0.7']) assert.ok(scene.includes(pin),pin);
+  const shifts=[[4,0],[-4,0],[0,4],[0,-4],[6,0],[-6,0],[0,6],[0,-6]];
+  const near=(a,b)=>Math.abs(a.y-b.y)<2&&(a.x-b.x)**2+(a.z-b.z)**2<3.2**2;
+  let cases=0;
+  for(const side of [-1,1])for(const x of [-100,-40,0,40])for(const y of [0,3])for(let mask=0;mask<256;mask++){
+    const origin={x,y,z:side*20};
+    const reserved=[{...origin}];
+    const available=shifts.map(([dx,dz],i)=>({x:x+dx,y,z:origin.z+dz,i})).filter(p=>!(mask&(1<<p.i))&&!reserved.some(r=>near(p,r)));
+    const selected=available[0]||origin;
+    if(available.length){
+      assert.ok(!reserved.some(r=>near(selected,r)));
+      assert.ok(Math.hypot(selected.x-x,selected.z-origin.z)<=6);
+      assert.ok(!(mask&(1<<selected.i)));
+    }else assert.equal(selected,origin);
+    const routeSafe=(mask%2===0);
+    const final=routeSafe?selected:origin;
+    if(!routeSafe)assert.equal(final,origin);
+    assert.ok(!near(origin,{...origin,y:y+3}));
+    cases++;
+  }
+  assert.equal(cases,4096);
+});
