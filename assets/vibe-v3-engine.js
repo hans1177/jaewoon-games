@@ -171,7 +171,7 @@ function isVerifiedMemoryPositive(record={}){
 }
 function fullTrajectoryPass(record={}){const e=record.finalEvidence||{};return upper(record.outcome)==='VERIFIED_WINNER'&&e.runtimePass===true&&e.qaPassed===true&&e.regressionPassed===true&&e.exactRevision===true&&e.protectedStatePreserved!==false;}
 function memoryCorpus(entry={}){return [
-  entry.taskType,entry.project,entry.request,entry.instruction,entry.input,entry.output,
+  entry.request,entry.instruction,entry.input,entry.output,entry.failure,entry.failureClass,
   ...(entry.distilledApplicationPrinciples||[]),
   ...(entry.distilledAvoidancePrinciples||[]),
   ...(entry.distilledLearningUseAllowed||[]),
@@ -210,16 +210,22 @@ export function buildVibeVerifiedMemoryIndex({trainingSamples=[],trajectories=[]
   const positiveById=new Map();for(const item of positives)positiveById.set(item.id,item);
   const warnings=[];
   failures.forEach((record,index)=>warnings.push(normalizeFailureEntry(record,index)));
-  trajectories.forEach((record,index)=>{for(const [candidateIndex,candidate] of (record.candidates||[]).entries())if(candidate.eligible!==true||candidate.failure)warnings.push(normalizeFailureEntry({...candidate,request:record.request,taskType:record.metadata?.taskType,project:record.metadata?.project},index*100+candidateIndex));});
+  trajectories.forEach((record,index)=>{for(const [candidateIndex,candidate] of (record.candidates||[]).entries())if(candidate.eligible!==true||candidate.failure)warnings.push(normalizeFailureEntry({...candidate,request:record.request,taskType:record.metadata?.taskType,project:record.metadata?.project,sourcePaths:unique([...(candidate.sourcePaths||[]),...(record.metadata?.sourcePaths||[])])},index*100+candidateIndex));});
   const warningById=new Map();for(const item of warnings)warningById.set(item.id,item);
   return Object.freeze({version:1,generation:'V3-PUMP',positive:Object.freeze([...positiveById.values()].sort((a,b)=>a.id.localeCompare(b.id))),failureWarnings:Object.freeze([...warningById.values()].sort((a,b)=>a.id.localeCompare(b.id))),policy:Object.freeze({verifiedPositiveOnly:true,failuresNeverPromotedAsPositive:true,benchmarkCountsAsTrainingSample:false}),authority:'verified-rag-memory-index'});
 }
 
 function rankMemory(query,entry,{taskType='',project='',sourcePaths=[]}={}){
-  let score=overlapScore(query,memoryCorpus(entry))*0.7;
+  // [학습 검색] 프로젝트·작업 분류는 보너스일 뿐, 관련성 증거를 대신하지 않는다.
+  // 다른 플랫폼의 검증된 교훈도 목표 내용이나 실제 책임 경로가 맞으면 참고할 수 있다.
+  const relevance=overlapScore(query,memoryCorpus(entry));
+  const wanted=new Set(unique(sourcePaths));
+  const sameSource=entry.sourcePaths?.some(path=>wanted.has(path))===true;
+  if(tokens(query).size>0&&relevance===0&&!sameSource)return 0;
+  let score=relevance*0.7;
   if(taskType&&entry.taskType===lower(taskType))score+=0.15;
   if(project&&entry.project===clean(project))score+=0.1;
-  const wanted=new Set(unique(sourcePaths));if(entry.sourcePaths?.some(path=>wanted.has(path)))score+=0.05;
+  if(sameSource)score+=0.05;
   return Number(Math.min(1,score).toFixed(6));
 }
 
