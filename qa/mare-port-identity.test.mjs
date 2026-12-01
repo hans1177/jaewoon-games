@@ -796,7 +796,7 @@ test('시장·농업 구획은 항구 유형과 실제 생산품에 따라 기�
 
 
 test('발전도별 골목 중심은 기존 도로·주택·주민·외곽·포장 경로와 일치한다',()=>{
-  for(const pin of ['local laneZ = laneCenters[p]','local nextLaneZ = laneCenters[p + 1]','local laneNear = laneCenters[laneIndex]','local laneFar = laneCenters[laneIndex + 1]','local outerEdgeZ = laneCenters[pairsN]','side * laneCenters[laneRow]','laneZ = laneNear, laneW = laneWidth','((laneCenters[0] + laneCenters[1]) * 0.5)']) assert.ok(scene.includes(pin),pin);
+  for(const pin of ['local laneZ = laneCenters[p]','local nextLaneZ = laneCenters[p + 1]','local laneNear = laneCenters[laneIndex]','local laneFar = laneCenters[laneIndex + 1]','local outerEdgeZ = laneCenters[pairsN]','side * laneCenters[laneRow]','laneZ = if rowIndex == 2 then laneFar else laneNear','((laneCenters[0] + laneCenters[1]) * 0.5)']) assert.ok(scene.includes(pin),pin);
   assert.ok(scene.includes('seeded(info.portId .. ":district-lane-spacing")'));
   function checkLaneRanges(){let count=0;for(const layout of ['grid','canal','terrace','organic'])for(let lvl=1;lvl<=5;lvl++)for(const S of [13,19,30,50])for(const offset of [-44,0,44])for(const baseWidth of [9,13,24])for(const roll of [0,.5,1]){const width=baseWidth+(layout==='canal'?1.5:layout==='grid'?1:0)*(lvl-1)/4,step=2*S+width+12,pairs=Math.min(2,Math.max(1,Math.floor(244/step)),1+Math.floor(lvl*.6)),slack=Math.max(0,395-(96+offset+pairs*step+6)),spread=layout==='organic'?10:layout==='terrace'?8:layout==='canal'?5:2;let extra=0;const centers=[];for(let p=0;p<=pairs;p++){const bend=layout==='organic'?(p%2===0?-3:3):layout==='terrace'?p*2:0;if(p>0)extra+=Math.min(slack/pairs,roll*spread*(.5+lvl*.1));centers.push(96+offset+p*step+bend+extra)}for(let p=1;p<centers.length;p++)if(centers[p]-centers[p-1]<step-6-1e-6)throw Error("lane clearance");if(!(centers[0]>width/2&&centers[pairs]<=Math.max(395,96+offset+pairs*step+6)+1e-6))throw Error("bounds");count++}return count}
   assert.equal(checkLaneRanges(),2160);
@@ -833,4 +833,20 @@ test('빈 필지의 자연 녹지·정원은 승인 자산과 기존 성장 경�
   assert.ok(scene.includes('model:SetAttribute("CityOpenLandUse", landUse)'));
   assert.ok(scene.includes('else "green_buffer")'));
   assert.ok(scene.includes('for _, object in entry.vacantNodes do object:Destroy() end'));
+});
+
+
+test('골목 양면의 입면과 주민 귀가 위치는 동일한 방향이며 증축시 회전을 유지한다',()=>{
+  for(const pin of ['seeded(plotId .. ":facade-yaw")','rotateAround(staged, pos, facadeYaw)','entry.facadeYaw = facadeYaw','rotateAround(staged, entry.originalPos, entry.facadeYaw)','rotateAround(accent, pos, facadeYaw)','rotateAround(crown, pos, facadeYaw)','rotateAround(window, pos, facadeYaw)','spot.approach * (spot.laneW * 0.5 + 1)','approach = if rowIndex == 2 then -1 else 1']) assert.ok(scene.includes(pin),pin);
+  assert.match(scene,/rotateAround\(staged, pos, facadeYaw\)\s+local bounds, dimensions = staged:GetBoundingBox\(\)/);
+  let count=0;
+  for(const side of [-1,1]) for(const row of [1,2]) for(const spread of [0,2,4,8]) for(const roll of [-1,0,1]) for(const width of [9,13,24]){
+    const near=96,far=196,houseZ=side*(row===1?125:167),doorZ=side*((row===1?near:far)+(row===1?1:-1)*(width/2+1));
+    const yaw=(row===2?Math.PI:0)+roll*spread*Math.PI/180;
+    const frontZ=-side*Math.cos(yaw);
+    assert.ok(frontZ*(doorZ-houseZ)>0);
+    assert.ok(Math.abs(doorZ-side*(row===1?near:far))>width/2);
+    count++;
+  }
+  assert.equal(count,144);
 });
