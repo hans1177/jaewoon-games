@@ -1049,14 +1049,32 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
     throw Error('VIBE59_ANCHOR_NOT_UNIQUE');
   if(req.algorithmSpec){
     if(!['web','roblox'].includes(target))throw Error('VIBE59_ALGORITHM_TARGET_INVALID');
-    const memory=order.vibe59AlgorithmMemory||order.selectedTask?.vibe59AlgorithmMemory||{};
+    // [자가학습] 기존 작업자에 전달된 정식 학습 상태만 읽고, 소스에는 기록하지 않는다.
+    const learningPath=clean(process.env.VIBE2_VERIFIED_LEARNING_STATE_PATH);
+    let memory=order.vibe59AlgorithmMemory||order.selectedTask?.vibe59AlgorithmMemory||{};
+    let learningSource='EXPLICIT_ORDER_OR_EMPTY';
+    if(learningPath){
+      memory={};learningSource='CANONICAL_STATE_UNAVAILABLE';
+      try{
+        const stat=fs.lstatSync(learningPath);
+        if(stat.isFile()&&!stat.isSymbolicLink()&&stat.size<=32*1024*1024){
+          const state=JSON.parse(fs.readFileSync(learningPath,'utf8'));
+          if(state&&typeof state==='object'&&!Array.isArray(state)&&state.algorithmEvolutionMemory){
+            memory=state;learningSource='CANONICAL_STATE_READ_ONLY';
+          }
+        }
+      }catch{/* 누락·손상 상태는 학습 없이 기존 검증 경로를 계속한다. */}
+    }
     const domain=clean(req.algorithmSpec.domain).toUpperCase();
     const inherited=retrieveVerifiedAlgorithmConcepts({stateInput:memory,
       platform:target,domain});
     const meta=preferVerifiedAlgorithmStrategy({stateInput:memory,platform:target,domain});
-    const generated=synthesizeVibe59NumericAlgorithmSource({spec:{...req.algorithmSpec,
-      verifiedConcepts:req.algorithmSpec.verifiedConcepts??order.vibe59VerifiedAlgorithmConcepts??inherited,
-      strategy:req.algorithmSpec.strategy??(meta.strategy==='BOUNDED_AST_EVOLUTION_CEGIS'?'evolution':undefined),
+    const explicitConcepts=req.algorithmSpec.verifiedConcepts??order.vibe59VerifiedAlgorithmConcepts;
+    const selectedStrategy=req.algorithmSpec.strategy??(meta.strategy==='BOUNDED_AST_EVOLUTION_CEGIS'?'evolution':
+      meta.strategy==='BOUNDED_ENUMERATIVE_CEGIS'?'enumerative':explicitConcepts==null&&inherited.length?'evolution':undefined);
+    const generated=synthesizeVibe59NumericAlgorithmSource({spec:{...req.algorithmSpec,platform:target,
+      verifiedConcepts:explicitConcepts??inherited,
+      strategy:selectedStrategy,
       verifiedCounterexamples:req.algorithmSpec.verifiedCounterexamples??order.vibe59VerifiedAlgorithmFailures,
       codeLab:req.algorithmSpec.codeLab!==false,
       verifiedStrategyHistory:(Array.isArray(verifiedCodePatterns)?verifiedCodePatterns:[])
@@ -1080,6 +1098,10 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
         trainingCases:generated.search.trainingCases,heldOutCases:generated.search.heldOutCases},
       algorithmProof:generated.search,algorithmConceptCandidates:generated.conceptCandidates,
       codeLaboratory:generated.laboratory,sourceFunction:clean(req.algorithmSpec.functionName),
+      vibe59AlgorithmLearning:{source:learningSource,domain,preferredStrategy:meta.strategy,
+        requestedStrategy:selectedStrategy||null,
+        retrievedKnowledgeIds:explicitConcepts==null?inherited.map(row=>row.evidenceId):[],
+        freshQaRequired:true,runtimeVerified:false},
       sourceFunctionRewrite:true,sourceFunctionAutoLocated:!clean(find),
       sourceBeforeSha256:sha(content),
       ruleDigest:sha(JSON.stringify(req.algorithmSpec)),
