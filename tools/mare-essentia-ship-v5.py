@@ -154,6 +154,8 @@ class Builder:
    m0=2*a*d/(a+d) if a*d>0 else 0.
    m1=2*b*d/(b+d) if b*d>0 else 0.
    w=(2*t**3-3*t**2+1)*widths[i]+(t**3-2*t*t+t)*m0+(-2*t**3+3*t*t)*widths[i+1]+(t**3-t*t)*m1
+   # 거북선은 승인 외판의 평저 횡단면을 정확히 유지하며 면 법선만 개선한다.
+   if self.id=='geobukseon':w=widths[i]*(1-t)+widths[i+1]*t
    return (q*self.L*.48,ys[i]*(1-t)+ys[i+1]*t+stem_up,self.B*.5*self.width(q)*w)
   return (q*self.L*.48,ys[int(level)]+stem_up,self.B*.5*self.width(q)*widths[int(level)])
  def hull(self):
@@ -404,19 +406,20 @@ class Builder:
      rr=zz/(.49*B);yy=dy+B*.082+B*.27*(1-rr*rr)**.70
      material='olive' if (int((xx+L)*20/L)+int((zz+B)*10/B))%4 else 'bronze'
      if self.refit:
-      # 기존 등판 타일을 지붕 곡면에 맞춰 경사지게 가공한다. 역사적 철갑 확정 표현은 아님.
+      # 기존 등판의 곡면과 타일 영역을 보존. 날카로운 수직 모서리 대신 낮은 경사 이음.
+      # 역사적 철갑 여부를 새롭게 단정하지 않는다.
       outline=[(-.48,-.5),(.48,-.5),(.5,0),(.38,.5),(-.38,.5),(-.5,0)]
-      ring=[]
-      for u,w in outline:
-       px=xx+u*L*.038;pz=zz+w*B*.064
-       py=dy+B*.071+B*.27*(1-(pz/(.49*B))**2)**.70
-       ring.append([px,py,pz])
-      tile=ring+[[px,py+B*.013,pz] for px,py,pz in ring]
+      tile=[]
+      for inset,lift in ((1.,.067), (1.,.073), (.86,.080)):
+       for u,w in outline:
+        px=xx+inset*u*L*.038;pz=zz+inset*w*B*.064
+        py=dy+B*lift+B*.27*(1-(pz/(.49*B))**2)**.70
+        tile.append([px,py,pz])
       faces=[]
-      for i in range(1,5):
-       faces.extend(((0,i,i+1),(6,i+7,i+6)))
-      for i in range(6):
-       j=(i+1)%6;faces.extend(((i,j+6,j),(i,i+6,j+6)))
+      for i in range(1,5):faces.extend(((0,i,i+1),(12,i+13,i+12)))
+      for base in (0,6):
+       for i in range(6):
+        j=(i+1)%6;faces.extend(((base+i,base+i+6,base+j+6),(base+i,base+j+6,base+j)))
       self.add(tile,faces,material)
      else:self.box(xx,yy,zz,L*.038,B*.012,B*.064,material)
    self.path([[xx,dy+B*.37,0] for xx in np.linspace(-.37*L,.33*L,26)],B*.023,'gold',7)
@@ -425,25 +428,25 @@ class Builder:
      yy=dy+B*.09+B*.27*(1-(zz/(.49*B))**2)**.70
      self.beam([xx,yy,zz],[xx,yy+B*.045,zz],B*.012,'iron',6)
    if self.refit:
-    # 기존 용두의 목·머리·뿔·눈을 같은 크기 안에서 가공: 주둥이, 턱, 눈썹과 갈기 분리.
-    self.beam([L*.39,dy+B*.24,0],[L*.51,dy+B*.29,0],B*.095,'red',12,r2=B*.073)
-    head=trimesh.creation.icosphere(subdivisions=2 if self.mobile else 3,radius=1.)
-    v=head.vertices.copy();x=v[:,0].copy()
+    # 용두의 승인 목·뿔 외곽은 그대로 두고 머리 내부 곡면만 조각한다.
+    self.beam([L*.39,dy+B*.24,0],[L*.52,dy+B*.29,0],B*.095,'red',12)
+    head=trimesh.creation.icosphere(subdivisions=1 if self.mobile else 2,radius=1.)
+    v=head.vertices.copy();x=v[:,0].copy();h=v[:,1].copy()
+    s=self.shape_strength
     v[:,0]=L*.52+B*.11*x
-    v[:,1]=dy+B*(.31+v[:,1]*.074-.012*np.maximum(x,0))
-    v[:,2]*=B*(.10-.025*np.maximum(x,0))
+    v[:,1]=dy+B*(.31+.075*h*(1.-.08*s*np.maximum(x,0)))
+    v[:,2]*=B*.10*(1.-.12*s*np.maximum(x,0))
     self.add(v,head.faces,'gold')
-    # 주둥이와 하악은 기존 머리 끝 범위 내에서 구별. 검은 입선은 조각 홈처럼 보이게 한다.
-    self.sphere([L*.52+B*.076,dy+B*.306,0],[B*.052,B*.036,B*.060],'bronze',2)
-    self.sphere([L*.52+B*.066,dy+B*.251,0],[B*.046,B*.020,B*.045],'red',1 if self.mobile else 2)
+    # 기존 용두 표면에 밀착한 얕은 입선 및 눈. 추가 주둥이 덩어리로 외곽을 늘리지 않는다.
     for side in (-1,1):
-     self.path([[L*.52+B*.015,dy+B*.276,side*B*.070],[L*.52+B*.065,dy+B*.276,side*B*.056],[L*.52+B*.11,dy+B*.286,side*B*.028]],B*.008,'black',6)
-     self.sphere([L*.52+B*.021,dy+B*.344,side*B*.087],[B*.025,B*.021,B*.013],'black',1 if self.mobile else 2)
-     self.path([[L*.52-B*.021,dy+B*.365,side*B*.081],[L*.52+B*.020,dy+B*.376,side*B*.087],[L*.52+B*.053,dy+B*.356,side*B*.070]],B*.012,'bronze',6)
-     self.beam([L*.49,dy+B*.35,side*B*.07],[L*.48,dy+B*.416,side*B*.08],B*.025,'gold',8,r2=B*.015)
-     self.beam([L*.48,dy+B*.416,side*B*.08],[L*.47,dy+B*.47,side*B*.08],B*.015,'gold',7,r2=B*.004)
-     for j in range(3):
-      self.beam([L*.49-j*L*.009,dy+B*(.31-j*.013),side*B*.066],[L*.48-j*L*.011,dy+B*(.354-j*.012),side*B*.084],B*.014,'red',6,r2=B*.006)
+     mouth=[]
+     for u in np.linspace(.12,.78,4 if self.mobile else 7):
+      h=-.26+.06*u
+      z=math.sqrt(max(0.,1.-u*u-h*h))*.10*(1.-.12*s*u)
+      mouth.append([L*.52+B*.11*u,dy+B*(.31+.075*h*(1.-.08*s*u)),side*B*z])
+     self.path(mouth,B*.0035,'darkwood',5)
+     self.beam([L*.49,dy+B*.35,side*B*.07],[L*.47,dy+B*.47,side*B*.08],B*.025,'gold')
+     self.sphere([L*.55,dy+B*.32,side*B*.06],[B*.02,B*.02,B*.025],'black',1)
    else:
     self.beam([L*.39,dy+B*.24,0],[L*.52,dy+B*.29,0],B*.095,'red',12)
     self.sphere([L*.52,dy+B*.31,0],[B*.11,B*.075,B*.10],'gold',2)
@@ -612,11 +615,27 @@ class Builder:
     shaft,blade_l,blade_t,blade_w=(.017,.045,.025,.14)
     if self.refit:
      if self.form in ('reed','outrigger'):shaft,blade_l,blade_t,blade_w=.016,.050,.021,.135
+     elif self.id=='geobukseon':shaft,blade_l,blade_t,blade_w=.017,.045,.025,.14
      elif self.form in ('war','flat','turtle'):shaft,blade_l,blade_t,blade_w=.018,.0475,.0245,.145
      else:shaft,blade_l,blade_t,blade_w=.0165,.0425,.0225,.13
     self.beam([x,y,z],[x-self.L*.018,y-self.B*.29,z+s*self.B*.49],self.B*shaft,'wood')
     endz=z+s*self.B*.49
-    self.box(x-self.L*.018,y-self.B*.29,endz+self.B*.025*s,self.L*blade_l,self.B*blade_t,self.B*blade_w,'darkwood')
+    if self.refit and self.id=='geobukseon':
+     # 승인 노의 길이·폭·두께 범위 안에서 날 끝을 좁히고 가장자리를 낮춘다.
+     center=np.array([x-self.L*.018,y-self.B*.29,endz+self.B*.025*s])
+     half=np.array([self.L*blade_l,self.B*blade_t,self.B*blade_w])*.5
+     v=[]
+     for z0,w0,h0 in ((-1.,.60,.70),(-.32,1.,1.),(.48,.91,.80),(1.,.55,.40)):
+      for u,h in ((-1,-1),(1,-1),(1,1),(-1,1)):
+       v.append(center+half*np.array([u*w0,h*h0,s*z0]))
+     f=[(0,3,2),(0,2,1),(12,13,14),(12,14,15)]
+     for j in range(3):
+      for i in range(4):
+       a=4*j+i;b=4*j+(i+1)%4
+       f.extend(((a,b,b+4),(a,b+4,a+4)))
+     if s<0:f=[(a,c,b) for a,b,c in f]
+     self.add(v,f,'darkwood')
+    else:self.box(x-self.L*.018,y-self.B*.29,endz+self.B*.025*s,self.L*blade_l,self.B*blade_t,self.B*blade_w,'darkwood')
   if self.form=='outrigger':
    for s in (-1,1):
     z=s*self.B*.92
@@ -1094,10 +1113,12 @@ class Builder:
    for kind,maps in (('wood',wood_maps),('iron',external_maps.get('Metal054B',{})),('cloth',external_maps.get('Fabric001',{}))):
     if 'n' not in maps:continue
     normal=maps['n']; strength=self.surface_strength*{'wood':.75,'iron':.62,'cloth':.48}[kind]*self.relief_strength
+    if self.id=='geobukseon' and kind in ('wood','iron'):strength*=.65
     if self.repair_causes=={'LOW_MEAN_GAIN'}:strength=min(.95,strength*(1.+.10*self.repair_round))
     maps['n']=Image.blend(Image.new('RGB',normal.size,(128,128,255)),normal,strength)
     color=maps['bc']; mean=tuple(int(v) for v in np.asarray(color,dtype=float).mean(axis=(0,1)))
     contrast=(.64+.24*self.surface_strength)*self.relief_strength
+    if self.id=='geobukseon' and kind in ('wood','iron'):contrast*=.85
     if self.repair_causes=={'LOW_MEAN_GAIN'}:contrast=min(.98,contrast+.05*self.repair_round)
     maps['bc']=Image.blend(Image.new('RGB',color.size,mean),color,contrast)
     if self.repair_round:
