@@ -353,8 +353,8 @@ local function showDetail(ctx, id, readOnly)
 	local close = Instance.new("TextButton")
 	close.Text = "X" -- ✕ 는 글꼴에 없어 네모(2026-11-29 촬영)
 	close.AnchorPoint = Vector2.new(1, 0)
-	close.Position = UDim2.new(1, -8, 0, 8)
-	close.Size = UDim2.fromOffset(44, 36)
+	close.Position = UDim2.new(1, -8, 0, 0)
+	close.Size = UDim2.fromOffset(44, 44)
 	close.BackgroundTransparency = 1
 	close.TextColor3 = Color3.fromRGB(250, 236, 200)
 	close.TextSize = 20
@@ -380,35 +380,61 @@ function Gallery.build(parent, ctx, order)
 	-- 모은 정도
 	local total, have = 0, 0
 	for _, id in order do
-		total += 1
-		if (book.owned[id] or 0) > 0 then have += 1 end
+		if ctx.CB.def(id) then
+			total += 1
+			if (book.owned[id] or 0) > 0 then have += 1 end
+		end
 	end
-	local prog = newLabel(box, string.format("카드 수집 %d / %d", have, total), 16, Color3.fromRGB(246, 208, 130), true)
+	local ratio = if total > 0 then have / total else 0
+	local prog = newLabel(box, if total > 0 then string.format("카드 수집 %d / %d · %d%%", have, total, math.floor(ratio * 100)) else "수집 대상 카드 없음", 16, Color3.fromRGB(246, 208, 130), true)
 	prog.Size = UDim2.new(1, 0, 0, 22)
+	prog.AutomaticSize = Enum.AutomaticSize.Y
 	prog.TextXAlignment = Enum.TextXAlignment.Left
 	prog.LayoutOrder = 1
+	if total > 0 then
+		local track = Instance.new("Frame")
+		track.Name = "CollectionProgress"
+		track.Size = UDim2.new(1, 0, 0, 8)
+		track.BackgroundColor3 = CardTheme.inset
+		track.BorderSizePixel = 0
+		track.LayoutOrder = 2
+		track.Parent = box
+		corner(track, 4)
+		local fill = Instance.new("Frame")
+		fill.Size = UDim2.fromScale(math.clamp(ratio, 0, 1), 1)
+		fill.BackgroundColor3 = CardTheme.gold
+		fill.BorderSizePixel = 0
+		fill.Parent = track
+		corner(fill, 4)
+	end
 
 	-- 필터 칩
 	local chips = Instance.new("ScrollingFrame")
 	chips.BackgroundTransparency = 1
 	chips.BorderSizePixel = 0
-	chips.Size = UDim2.new(1, 0, 0, 38)
+	chips.Size = UDim2.new(1, 0, 0, 48)
 	chips.ScrollingDirection = Enum.ScrollingDirection.X
 	chips.AutomaticCanvasSize = Enum.AutomaticSize.X
 	chips.CanvasSize = UDim2.new()
 	chips.ScrollBarThickness = 0
-	chips.LayoutOrder = 2
+	chips.LayoutOrder = 3
 	chips.Parent = box
 	local cl = Instance.new("UIListLayout")
 	cl.FillDirection = Enum.FillDirection.Horizontal
 	cl.Padding = UDim.new(0, 5)
 	cl.Parent = chips
 
+	local filtered = newLabel(box, "", 14, Color3.fromRGB(235, 220, 185))
+	filtered.Size = UDim2.new(1, 0, 0, 22)
+	filtered.AutomaticSize = Enum.AutomaticSize.Y
+	filtered.TextXAlignment = Enum.TextXAlignment.Left
+	filtered.LayoutOrder = 4
+
 	local grid = Instance.new("Frame")
 	grid.BackgroundTransparency = 1
 	grid.Size = UDim2.new(1, 0, 0, 0)
 	grid.AutomaticSize = Enum.AutomaticSize.Y
-	grid.LayoutOrder = 3
+	grid.LayoutOrder = 5
 	grid.Parent = box
 	local gl = Instance.new("UIGridLayout")
 	gl.CellSize = UDim2.fromOffset(104, math.round(104 / CardTheme.cardRatio))
@@ -420,12 +446,13 @@ function Gallery.build(parent, ctx, order)
 		for _, ch in grid:GetChildren() do
 			if not ch:IsA("UIGridLayout") then ch:Destroy() end
 		end
-		local shown, n = 0, 0
+		local shown, n, collected = 0, 0, 0
 		for _, id in order do
 			local d = ctx.CB.def(id)
 			local owned = book.owned[id] or 0
 			if d and inFilter(ctx, id, d, state.filter, owned) then
 				n += 1
+				if owned > 0 then collected += 1 end
 				if n <= state.page * PAGE then
 					shown += 1
 					local tier = book.tier[id] or 1
@@ -511,6 +538,17 @@ function Gallery.build(parent, ctx, order)
 					tile.Activated:Connect(function() Sfx.play("sfx_ui_select", 0.5, 1, "sfx_click") showDetail(ctx, id) end)
 				end
 			end
+		end
+		local filterName = state.filter
+		for _, filter in FILTERS do
+			if filter.id == state.filter then filterName = filter.text; break end
+		end
+		if n == 0 then
+			filtered.Text = filterName .. " · 해당 카드 없음"
+		elseif state.filter == "owned" then
+			filtered.Text = string.format("%s · %d종 · 표시 %d / %d", filterName, collected, shown, n)
+		else
+			filtered.Text = string.format("%s · 수집 %d / %d (%d%%) · 표시 %d / %d", filterName, collected, n, math.floor(collected / n * 100), shown, n)
 		end
 		if n > state.page * PAGE then
 			local more = Instance.new("TextButton")
