@@ -422501,11 +422501,137 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_498ace04f222db4abbf8912a",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-16480",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "f1859fd80e1b9c76e030828c45349024bd0043f5",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 16480,
+        "baseBranch": "main",
+        "headBranch": "fix/vibe59-creative-intent-20261201",
+        "baseSha": "f1859fd80e1b9c76e030828c45349024bd0043f5",
+        "headSha": "0b128c8a5a1547feb03779beb0ce5f9a3c85d76a",
+        "mergeCommitSha": "6237f13e84efc1da74e4c290f29a2634c74d035a",
+        "mergedAt": "2026-12-01T07:57:09Z",
+        "authorLogin": "hans1177",
+        "titleHash": "082fafa67c68aea92d6d1d23428758dc4cfe2f208298232628a83ced6ad8d84e",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "fix/vibe59-creative-intent-20261201",
+        "candidateSha": "0b128c8a5a1547feb03779beb0ce5f9a3c85d76a"
+      },
+      "changeStats": {
+        "changedFileCount": 6,
+        "codingRelevantFileCount": 6,
+        "addedLineCount": 152,
+        "deletedLineCount": 84,
+        "changedFiles": [
+          ".github/workflows/vibe59-luau-compiler.yml",
+          "qa/vibe2-complex-work-planner.test.mjs",
+          "qa/vibe59-creative-engine.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "tools/vibe2-codegen-counterexample-repair.mjs",
+          "tools/vibe59-creative-engine.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/vibe59-luau-compiler.yml",
+          "qa/vibe2-complex-work-planner.test.mjs",
+          "qa/vibe59-creative-engine.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "tools/vibe2-codegen-counterexample-repair.mjs",
+          "tools/vibe59-creative-engine.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:16480",
+        "merge-commit:6237f13e84efc1da74e4c290f29a2634c74d035a",
+        "base-main:f1859fd80e1b9c76e030828c45349024bd0043f5"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3283
+    "total": 3284
   }
 }
