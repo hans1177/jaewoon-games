@@ -22,3 +22,27 @@ test('규격 문서: 코드 실측 좌표·판정 기준·파일 이름', () => 
   for (const c of ['brick','britain','china','colonial','creole','desert','france','hanse','iberia','italy','japan','korea','malabar','med','nordic','ottoman','pacific','seasia','stone','swahili','tropic','wafrica']) assert.ok(out.includes(`| ${c}`) || out.includes(`| ${c}(`), c);
   assert.ok(readFirst.includes('VILLAGE_LAYOUT_SPEC.md') && readFirst.includes('OUTFIT_SPEC.md'));
 });
+
+test('기존 장신구 문화권 제한과 모바일 고밀도 모자 생략', () => {
+  assert.match(pose, /local accessoryAllowed = npcOutfit and type\(year\) == "number" and year >= 1500 and year < 1800/);
+  assert.match(pose, /and professionAccessory or \(accessoryAllowed and NPC_REGISTERED_ACCESSORY\[profile\]\)/);
+  assert.match(pose, /local cc0Choices = accessoryAllowed and profession/);
+  assert.match(pose, /npcOutfit and assetName == "acc_feather_hat" and UserInputService.TouchEnabled\s+and detailLimit == 3 and model:FindFirstChild\("Hat"\)/);
+  const lod = pose.slice(pose.indexOf('-- [기존 고밀도 모자]'), pose.indexOf('-- [모바일 원거리] 소형 직업 도구'));
+  assert.ok(lod.includes('part.LocalTransparencyModifier = 1') && lod.includes('lodHidden += 1') && !lod.includes(':Destroy()'));
+});
+test('기존 머리 장식과 배지의 경계 기반 장착 계산', () => {
+  assert.match(pose, /hairOffsetY = math.max\(hairOffsetY, 0.30 \+ ext.Y \* 0.5 \/ target.Size.Y\)/);
+  assert.match(pose, /hairOffsetY = math.max\(hairOffsetY, 0.20 \+ ext.Y \* 0.5 \/ target.Size.Y\)/);
+  assert.match(pose, /hairOffsetZ = math.min\(hairOffsetZ, -0.5 - \(ext.Z \* 0.5 \+ 0.02\) \/ target.Size.Z\)/);
+  for (const headY of [0.6, 1, 1.4]) for (const height of [0.1, 0.5, 1.2]) {
+    for (const [offset, clearance] of [[0.14, 0.30], [0.37, 0.30], [0.32, 0.20]]) {
+      const y = Math.max(offset, clearance + height * 0.5 / headY);
+      assert.ok(y - height * 0.5 / headY >= clearance - 1e-9);
+    }
+  }
+  for (const depth of [0.6, 1, 1.4]) for (const thickness of [0.1, 0.3, 0.5]) {
+    const z = Math.min(-0.66, -0.5 - (thickness * 0.5 + 0.02) / depth);
+    assert.ok(z * depth + thickness * 0.5 <= -depth * 0.5 - 0.02 + 1e-9);
+  }
+});
