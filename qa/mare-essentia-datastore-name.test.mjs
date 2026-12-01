@@ -430,7 +430,7 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   // 버튼끼리, 파티창·미니맵·조이스틱·카메라와 겹치지 않아야 한다. 실제 명중/스킬 판정은 보존한다.
   assert.ok(field.includes('addIcon(wbtn, "Menu/field_weapon")'));
   assert.ok(field.includes('map.Name = "FieldMiniMap"'));
-  assert.ok(field.includes('map.Position = UDim2.fromOffset(226, 74)'));
+  assert.ok(field.includes('map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74) else UDim2.fromOffset(226, 74)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -68, 1, -315)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -62, 1, -202)'));
   assert.ok(field.includes('status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, if visualMobile then 44 else 52)'));
@@ -458,10 +458,10 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
       height-(portrait?202:short?67:106),portrait?56:62);
     const weapon=rect(width-(portrait?68:175),
       height-(portrait?315:short?181:225),portrait?48:52);
-    const mapSize=width<520?92:short?82:106;
-    const map=box(226,74,mapSize,mapSize);
+    const mapSize=height<360?76:96;
+    const map=box(portrait?width-mapSize-10:226,74,mapSize,mapSize);
     const landscape=width>height;
-    const padSize=landscape?Math.min(96,Math.max(56,height-244)):100;
+    const padSize=landscape?Math.min(96,Math.max(56,height-244)):96;
     const pad=box(landscape&&height<316?226:28,height-18-padSize,padSize,padSize);
     const allyY=74+Math.ceil(82*.78)+5;
     const allies=[box(12,allyY,202*.78,44*.78),box(12,allyY+39,202*.78,44*.78)];
@@ -5708,4 +5708,15 @@ test('항해 조작과 안내는 작은 화면에서도 잘리지 않고 기존 
     for(const group of [[track,left,right,toggle,mode],[stick,mini,helmToggle,trim,info,mode]]) for(let i=0;i<group.length;i++) for(let j=i+1;j<group.length;j++) assert.ok(!overlap(group[i],group[j]),`${w}x${h} overlap ${JSON.stringify([group[i],group[j]])}`);
     for(const rect of [track,left,right,toggle,stick,helmToggle]) assert.ok(rect.w>=44&&rect.h>=44);
   }
+});
+
+// [공통 모바일 조작 규격] 해전·지상·항해에서 터치와 정보 표시의 동일 기준을 유지한다.
+test('해전 지상 항해의 모바일 스틱 및 미니맵 규격을 통일한다',()=>{
+  const base='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/';
+  const naval=readText(base+'NavalBattle.luau'), land=readText(base+'FieldScene.luau'), sail=readText(base+'VoyageScene.luau');
+  assert.ok(naval.includes('if battleViewport.Y < 360 then 76 else 96'));
+  assert.ok(land.includes('math.clamp(viewport.Y - 244, 56, 96) else 96'));
+  assert.ok(land.includes('if workspace.CurrentCamera.ViewportSize.Y < 360 then 76 else 96'));
+  assert.ok(sail.includes('local MAP = if camera.ViewportSize.Y < 360 then 76 else 96'));
+  for(const h of [280,320,360,384,540,780]) {const size=h<360?76:96;assert.ok(size>=44&&size<=96);}
 });
