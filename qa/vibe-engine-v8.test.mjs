@@ -253,3 +253,26 @@ test('주민 실제 선택 구성 합산: 몸체와 반복 착용물 합계 6000
   assert.equal(run('budget','--resident',model,'missing.glb').status,1);
   assert.equal(run('budget',model).status,0);
 });
+
+test('기존 주민 기본 착용표 전체 예산은 반복 슬롯을 포함하고 실제 착용 승인과 분리한다', {skip: !hasNumpy}, () => {
+  const result = spawnSync('python3', ['tools/devloop/glb_tool.py','budget','--resident-profiles','roblox-games/mare-essentia'], {encoding:'utf8',timeout:120000,maxBuffer:4*1024*1024});
+  assert.equal(result.status,0,result.stderr || result.error?.message);
+  const report=JSON.parse(result.stdout);
+  assert.equal(report.budget,6000);
+  assert.equal(report.runtimeVerified,false);
+  assert.equal(report.scope,'DEFAULT_POSE_PROFILE_BASELINE_NOT_RUNTIME');
+  const guard=report.profiles.find(p=>p.profile==='citizen_guard_male');
+  assert.ok(guard);
+  assert.equal(guard.slots,guard.parts.length+guard.unknown.length);
+  const slots=[...guard.parts,...guard.unknown].map(p=>p.asset);
+  assert.equal(slots.filter(x=>x==='outfit_boot').length,2);
+  assert.equal(slots.filter(x=>x==='outfit_cuff').length,2);
+  assert.ok(slots.includes('acc_feather_hat'));
+  for(const profile of report.profiles) {
+    assert.equal(profile.knownTriangles,profile.parts.reduce((sum,p)=>sum+p.triangles,0));
+    assert.equal(profile.slots,profile.parts.length+profile.unknown.length);
+    if(profile.knownTriangles>report.budget) assert.equal(profile.state,'STATIC_BASELINE_OVER_BUDGET');
+    else if(profile.unknown.length) assert.equal(profile.state,'INCOMPLETE_SOURCE_EVIDENCE');
+    else assert.equal(profile.state,'STATIC_BASELINE_WITHIN_BUDGET');
+  }
+});
