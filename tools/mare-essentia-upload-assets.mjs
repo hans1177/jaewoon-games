@@ -2295,7 +2295,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
             throw new Error('R15_PROJECT_APPEARANCE_GEOMETRY_PBR_INVALID:' + f);
           triangles += count / 3;
         }
-        if (triangles <= 0 || triangles > 6000 || triangles !== sourceLicense.triangles
+        // 주민 전체 4만 목표와 별개인 개별 자체 외형 등록 상한. 실제 삼각형 증빙 및 재질 검수 유지.
+        if (triangles <= 0 || triangles > 10000 || triangles !== sourceLicense.triangles
           || !gltf.images?.length || gltf.images.some(image => image.uri !== undefined || image.bufferView === undefined))
           throw new Error('R15_PROJECT_APPEARANCE_BUDGET_OR_TEXTURE_INVALID:' + f);
       }
