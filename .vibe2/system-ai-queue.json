@@ -129540,7 +129540,7 @@
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -129575,7 +129575,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 40,
-      "previousReservationId": "system-ai:46717168700:1",
+      "previousReservationId": "system-ai:46730468840:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -129583,12 +129583,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46730468840:1",
-      "reservedAt": "2026-12-01T19:55:57.792Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-implementation-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -130910,7 +130910,8 @@
         "actions-run:46708564375",
         "system-ai-handoff-to-reservation:system-ai:46717168700:1",
         "system-ai-handoff-from-reservation:system-ai:46717168700:1",
-        "system-ai-handoff-to-reservation:system-ai:46730468840:1"
+        "system-ai-handoff-to-reservation:system-ai:46730468840:1",
+        "actions-run:46730468840"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 402,
@@ -130925,7 +130926,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-01T19:55:57.792Z"
+      "updatedAt": "2026-12-01T20:02:31.408Z"
     },
     {
       "id": "recovery-recovery-37392cc553524768aa02",
@@ -158849,7 +158850,7 @@
     },
     {
       "id": "marketing-seed-roblox-roleplay-life-avat-brookhaven-rp-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -158883,7 +158884,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 18,
-      "previousReservationId": "system-ai:46725484184:1",
+      "previousReservationId": "system-ai:46730468840:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -158891,12 +158892,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46730468840:1",
-      "reservedAt": "2026-12-01T19:55:57.792Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-implementation-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -159809,7 +159810,8 @@
         "repair-strategy-fingerprint:36ebe5e4da88366c1166fa1adc7999e1384ff4a9543abcfb5d0109d7747830c7",
         "failed-strategy-fingerprint:36ebe5e4da88366c1166fa1adc7999e1384ff4a9543abcfb5d0109d7747830c7",
         "model-output-sha256:49f0a0c07f26566df3de970d3b2f5e4036a427d65aadaca9457284cd196d6d32",
-        "system-ai-handoff-to-reservation:system-ai:46730468840:1"
+        "system-ai-handoff-to-reservation:system-ai:46730468840:1",
+        "actions-run:46730468840"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 302,
@@ -159824,7 +159826,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-12-01T19:55:57.792Z"
+      "updatedAt": "2026-12-01T20:02:31.408Z"
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
@@ -160498,7 +160500,7 @@
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -160532,7 +160534,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 5,
-      "previousReservationId": "system-ai:46615058266:1",
+      "previousReservationId": "system-ai:46730468840:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -160540,12 +160542,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46730468840:1",
-      "reservedAt": "2026-12-01T19:55:57.792Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-implementation-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -160802,7 +160804,8 @@
         "actions-run:46458960527",
         "system-ai-handoff-to-reservation:system-ai:46615058266:1",
         "actions-run:46615058266",
-        "system-ai-handoff-to-reservation:system-ai:46730468840:1"
+        "system-ai-handoff-to-reservation:system-ai:46730468840:1",
+        "actions-run:46730468840"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1862,
@@ -160817,7 +160820,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-12-01T19:55:57.792Z"
+      "updatedAt": "2026-12-01T20:02:31.408Z"
     },
     {
       "id": "marketing-seed-roblox-survival-horror-es-doors-pre-release-v1",
