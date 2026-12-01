@@ -855,7 +855,7 @@
   "scope": "STATIC_LITERAL_REFERENCES_ONLY",
   "nativeRuntimeVerified": false,
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1138,
+   "dynamicPrefixCandidateCount": 1200,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -888,8 +888,8 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 318,
-     "literalOrPlacementReferenceCount": 75,
+     "dynamicPrefixCandidateCount": 380,
+     "literalOrPlacementReferenceCount": 83,
      "unresolvedReferenceCount": 0
     },
     "Cargo": {
@@ -958,7 +958,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 578,
+   "literalOrPlacementReferenceCount": 586,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 28,
    "unresolvedReferenceKeys": [
@@ -995,8 +995,8 @@
  },
  "registry": {
   "used": 374,
-  "registered": 1744,
-  "unused": 1370
+  "registered": 1814,
+  "unused": 1440
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -1130,12 +1130,12 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:23802",
+    "staticReference": "src/StarterPlayer/Game.client.luau:24084",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:23620",
+    "staticReference": "src/StarterPlayer/Game.client.luau:23902",
     "explicitDemand": false
    },
    "music_story_ruins": {
@@ -1150,7 +1150,7 @@
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:23505",
+    "staticReference": "src/StarterPlayer/Game.client.luau:23787",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -1200,7 +1200,7 @@
    },
    "sfx_buy": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:4500",
+    "staticReference": "src/StarterPlayer/Game.client.luau:4530",
     "explicitDemand": false
    },
    "sfx_cannon": {
@@ -1325,7 +1325,7 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:20780",
+    "staticReference": "src/StarterPlayer/Game.client.luau:21044",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
@@ -1420,7 +1420,7 @@
    },
    "sfx_quest_accept": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:4522",
+    "staticReference": "src/StarterPlayer/Game.client.luau:4552",
     "explicitDemand": false
    },
    "sfx_quest_book_close": {
@@ -1455,7 +1455,7 @@
    },
    "sfx_sell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:4507",
+    "staticReference": "src/StarterPlayer/Game.client.luau:4537",
     "explicitDemand": false
    },
    "sfx_ship_cabin_door": {
@@ -1485,7 +1485,7 @@
    },
    "sfx_story_library": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:6104",
+    "staticReference": "src/StarterPlayer/Game.client.luau:6137",
     "explicitDemand": false
    },
    "sfx_story_observatory": {
@@ -1505,12 +1505,12 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:23786",
+    "staticReference": "src/StarterPlayer/Game.client.luau:24068",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:4574",
+    "staticReference": "src/StarterPlayer/Game.client.luau:4604",
     "explicitDemand": false
    },
    "sfx_ui_confirm": {
