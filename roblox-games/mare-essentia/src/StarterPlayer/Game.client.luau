@@ -3135,6 +3135,21 @@ for i, d in H.DOCK do
 	notice.Visible = false
 	notice.Parent = b
 	H.dockNotices[d[1]] = notice
+	if d[1] == "status" then
+		local count = Instance.new("TextLabel")
+		count.Name = "ScholarReportCount"
+		count.AnchorPoint = Vector2.new(1, 0)
+		count.Position = UDim2.new(1, -1, 0, 0)
+		count.Size = UDim2.fromOffset(25, 18)
+		count.BackgroundColor3 = COLORS.leather
+		count.TextColor3 = Color3.fromRGB(255, 230, 153)
+		count.TextSize = 12
+		count.Font = Enum.Font.GothamBold
+		count.ZIndex = 9
+		count.Visible = false
+		count.Parent = b
+		corner(count, 7)
+	end
 	b.Activated:Connect(function()
 		-- HUD 대분류 재방문은 직전에 사용한 실제 하위 탭을 연다.
 		local g = groupOf(d[1])
@@ -4095,6 +4110,13 @@ function H.updateHud(p, ship)
 			break
 		end
 	end
+	local reportGuide = view and view.knowledge and view.knowledge.reportGuide
+	local reportCount = reportGuide and reportGuide.localCount or 0
+	local badge = H.dockButtons.status and H.dockButtons.status:FindFirstChild("ScholarReportCount")
+	if badge then
+		badge.Text = if reportCount > 99 then "99+" else tostring(reportCount)
+		badge.Visible = reportCount > 0
+	end
 	local alerts = {
 		trade = if lowPrice then "저가" else nil,
 		status = if (ship.hull or 0) / math.max(1, ship.maxHull or 1) < 0.40 then "긴급"
@@ -4619,6 +4641,9 @@ local function call(action, payload)
 	end
 	if result.message and result.message ~= "" then
 		message, messageOk = result.message, result.ok
+	end
+	if action == "ReportKnowledge" and result.ok and result.message then
+		task.defer(function() if main.Visible and currentTab == "scholar" and H.showFullText then H.showFullText(content, result.message) end end)
 	end
 	-- 서버 상태 로드가 끝날 때 제목 화면만 한 번 만들고, 실제 게임 창은 이어하기에서 구성한다.
 	-- render가 새 시설 본문을 생성했다면 이미 최신 응답으로 그렸으므로 다시 만들지 않는다.
@@ -11583,11 +11608,57 @@ function RENDERERS.explore()
 		if sc.status == "met" then metScholars += 1 end
 		reportable += math.max(0, sc.reportable or 0)
 	end
+	local guide = view.knowledge and view.knowledge.reportGuide
+	if guide then reportable = guide.localCount end
 	H.statStrip({
 		{ "방문 가능 학자", tostring(readyScholars) .. "명", tone = "good" },
 		{ "보고 가능 건수", tostring(reportable) .. "건", tone = "key" },
 		{ "만난 학자", tostring(metScholars) .. "명", tone = "key" },
 	})
+	-- [보고 안내] 실제 보고 가능 카드와 선행 조건, 다른 항구의 담당 학자.
+	if guide then
+		add(function() return mkHeader(content, string.format("보고 가능 %d · 조건 미충족 %d", guide.readyCount, guide.blockedCount)) end)
+		for _, item in guide.ready do
+			add(function() return mkRow(content, item.name, item.scholar .. (if item.effect then " · 효과: " .. item.effect else ""), {}, 76) end)
+		end
+		for _, item in guide.blocked do
+			add(function() return mkRow(content, item.name, item.reason, {}, 76) end)
+		end
+		if #guide.destinations > 0 then
+			add(function() return mkHeader(content, "보고 가능한 다른 항구") end)
+			for _, target in guide.destinations do
+				add(function()
+					local direct = false
+					for _, route in view.routes or {} do if route.id == target.portId then direct = true; break end end
+					return mkRow(content, target.port .. " · " .. target.scholar, string.format("보고 가능 %d건 · %s", target.count, if direct then "항로 확인" else "해도에서 경로 확인"), {
+						{ text = "항구 보기", color = COLORS.blue, onClick = function() H.goAdvice(if direct then "route" else "map", { portId = target.portId }) end }
+					}, 92)
+				end)
+			end
+		end
+	end
+	-- [보고 이후] 서버가 해금한 후속 문헌 연구와 기술만 표시. 자동 구매·연구 금지.
+	local nextStudy
+	for _, card in (view.codex and view.codex.cards) or {} do
+		if card.studyReady and not card.found then nextStudy = card; break end
+	end
+	local nextTech
+	for _, tech in view.tech or {} do
+		if not tech.owned and not tech.blocked then nextTech = tech; break end
+	end
+	if nextStudy or nextTech then
+		add(function() return mkHeader(content, "다음 연구") end)
+		if nextStudy then
+			add(function() return mkRow(content, "문헌 해독·비교 연구", nextStudy.source or "선행 지식 보고 완료", {
+				{ text = "연구 보기", color = COLORS.green, onClick = function() H.showCardDetail(nextStudy) end }
+			}, 90) end)
+		end
+		if nextTech then
+			add(function() return mkRow(content, nextTech.name, string.format("%d코인 · %s", nextTech.cost, if nextTech.cost <= view.player.coins then "연구 가능" else "자금 부족"), {
+				{ text = "기술 보기", color = COLORS.blue, onClick = function() H.techSelectedId = nextTech.id; H.techFilter = "all"; openTab("tech") end }
+			}, 90) end)
+		end
+	end
 	-- 연구 논문: 관찰 노트 -> 초안 -> 학회 발표 -> 출판 (플레이어도 학자처럼 단계별로 올라간다)
 	if view.chron then
 		local ch = view.chron
@@ -13949,6 +14020,12 @@ do
 			end
 			return step
 		end
+		local guide = view.knowledge and view.knowledge.reportGuide
+		if guide and guide.localCount > 0 then return { text = "학자에게 발견 보고하기", progress = tostring(guide.localCount) .. "건 보고 가능", tab = "scholar" } end
+		for _, card in (view.codex and view.codex.cards) or {} do
+			if card.studyReady and not card.found then return { text = "해금된 문헌 연구 확인", why = card.source, tab = "scholar" } end
+		end
+		if guide and #guide.destinations > 0 then return { text = "보고 가능한 학자 위치 확인", why = guide.destinations[1].port .. " · " .. guide.destinations[1].scholar, tab = "scholar" } end
 		local counsel = view.counsel and view.counsel[1]
 		if counsel and counsel.tab then return { text = tostring(counsel.text), tab = counsel.tab } end
 		return { text = "주점 게시판에서 새 의뢰 받기", why = "의뢰가 다음 이야기와 돈벌이를 이어 줘", tab = "board" }
