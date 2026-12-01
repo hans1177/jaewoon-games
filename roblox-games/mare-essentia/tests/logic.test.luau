@@ -4237,6 +4237,34 @@ do
 	check("지식: 같은 걸 다시 보고하면 새 발견 없음", select(1, act(st, "ReportKnowledge", { scholarId = "newton" })) == false)
 	check("지식: 다른 항구의 학자에게는 보고 불가", (function() st.portId = "amsterdam" local r = select(1, act(st, "ReportKnowledge", { scholarId = "newton" })) st.portId = "london" return r == false end)())
 	check("지식: 잘못된 학자 id 는 거부", select(1, act(st, "ReportKnowledge", { scholarId = "nobody" })) == false)
+	do
+		-- 핼리 예측 의뢰의 물리 선행 지식은 아직 목표 카드가 없어도 보고할 수 있어야 한다.
+		local chain: any = newState("england")
+		chain.portId, chain.fame = "london", 500
+		chain.quests.active.q_kn_halley = { delivered = 0, baseWins = 0 }
+		chain.discovered.phy_pendulum = true
+		chain.discovered.phy_lever = true
+		chain.discovered.phy_gravity = true
+		local guide = S.Knowledge.viewOf(chain).reportGuide
+		check("지식 길잡이: 간접 선행 보고가 목표 의뢰에 연결", guide.localTargets.ast_halley_prediction == true)
+		chain.portId = "amsterdam"
+		local remote = S.Knowledge.viewOf(chain).reportGuide
+		local london = false
+		for _, dst in remote.destinations do
+			if dst.portId == "london" and dst.targets.ast_halley_prediction then london = true end
+		end
+		check("지식 길잡이: 다른 항구의 선행 보고도 목표 연결", london)
+		chain.portId = "london"
+		check("지식 길잡이: 실제 선행 보고 가능", act(chain, "ReportKnowledge", { scholarId = "newton" }) and chain.reported.phy_gravity)
+		local later = S.Knowledge.viewOf(chain).reportGuide
+		check("지식 길잡이: 보고 완료한 선행은 다시 추천하지 않음", not later.localTargets.ast_halley_prediction)
+		chain.discovered.ast_halley_prediction = true
+		chain.reported.ast_comet = true
+		local direct = S.Knowledge.viewOf(chain).reportGuide
+		check("지식 길잡이: 선행 완료 후 목표 카드 보고 안내", direct.localTargets.ast_halley_prediction == true)
+		chain.quests.done.q_kn_halley = true
+		check("지식 길잡이: 완료 의뢰는 목표 추천 제외", not S.Knowledge.viewOf(chain).reportGuide.localTargets.ast_halley_prediction)
+	end
 	-- 효과: 지레(phy_lever)를 이해하면 목재·대리석 값이 오른다
 	check("지식: 이해한 지식이 교역품 값을 올림", K.goodsMult(st, "timber") > 1.0 and K.goodsMult(st, "wool") == 1.0)
 	-- 천문: 항해 속도 효과는 상한이 있다
