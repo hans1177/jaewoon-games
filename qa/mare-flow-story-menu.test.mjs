@@ -851,12 +851,22 @@ test('무한계단의 전진·방향 전환·시간 게이지를 분리한다', 
 });
 
 
+test('교역소·조선소의 스크롤과 최근 메뉴 터치 영역을 분리한다', () => {
+  const trade=game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
+  const yard=game.split('function openYardHall()')[1].split('H.yardHall = openYardHall')[0];
+  for (const token of ['list.Active = true','list.ScrollingDirection = Enum.ScrollingDirection.Y','list.VerticalScrollBarInset = Enum.ScrollBarInset.Always','detail.Active = true','detail.VerticalScrollBarInset = Enum.ScrollBarInset.Always','toastLbl.Position = UDim2.fromOffset(12, 48)','toastLbl.Size = UDim2.new(1, if backToList then -108 else -24, 0, 40)']) assert.ok(trade.includes(token),token);
+  for (const token of ['scroll.Active = true','scroll.ScrollingDirection = Enum.ScrollingDirection.Y','scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always','nav.Active = true','nav.HorizontalScrollBarInset = Enum.ScrollBarInset.Always','nav.VerticalScrollBarInset = Enum.ScrollBarInset.Always']) assert.ok(yard.includes(token),token);
+  assert.ok(4 + 44 <= 48 && 48 + 40 <= 92);
+});
+
 test('상세 설명 팝업은 화면 경계를 지키며 읽는 동안 닫히지 않는다', () => {
   const popup = game.split('function H.showFullText(anchor, text)')[1].split('// 짧은 줄')[0].split('-- 짧은 줄')[0];
   assert.ok(popup.includes('FullTextScroll') && popup.includes('Enum.AutomaticSize.Y'));
   assert.ok(popup.includes('UDim2.fromOffset(76, 44)'));
   assert.ok(popup.includes('viewport.X - 16') && popup.includes('viewport.Y - 16'));
   assert.ok(!popup.includes('task.delay'));
+  for (const token of ['anchor.AbsolutePosition - gui.AbsolutePosition','anchor.Destroying:Connect','main:GetPropertyChangedSignal("Visible"):Connect','anchorConnection:Disconnect()','visibilityConnection:Disconnect()','scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always']) assert.ok(popup.includes(token),token);
+  assert.ok(game.includes('if not retainScroll then\n\t\tlocal popup = gui:FindFirstChild("FullTextPopup")'));
   assert.ok(game.includes('if node:IsA("GuiButton") then return true end'));
   assert.ok(game.includes('"QuestCauseCard", "QuestSpeaker", "RouteDestination_", "MenuHomeStrip"'));
   for(const w of [240,320,375,568,832,1024]) for(const h of [160,240,384,720]) for(const t of [30,180,1800]) {
