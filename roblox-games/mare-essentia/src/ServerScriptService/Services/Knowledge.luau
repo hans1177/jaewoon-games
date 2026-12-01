@@ -521,6 +521,8 @@ return function(D, S)
 		return card.field == "Zoology"
 	end
 
+	local MEDALS = { { 120, "금메달" }, { 60, "은메달" }, { 25, "동메달" } }
+
 	-- 이 항구 박람회에 내놓을 수 있는 전시품(가치 높은 순). 전시관 자리는 3 + 교역소 단계.
 	local function expoPieces(state, formId, lvl)
 		local form = FORMS[formId]
@@ -553,15 +555,43 @@ return function(D, S)
 			end
 			return a.id < b.id
 		end)
-		local slots = 3 + lvl + (if K.hasLandmark(state, state.portId, "museum") then K.LandmarkById.museum.expoSlots else 0)
+		local museum = K.hasLandmark(state, state.portId, "museum")
+		local slots = 3 + lvl + (if museum then K.LandmarkById.museum.expoSlots else 0)
 		local out = {}
+		local score, fee = 0, 0
 		for i = 1, math.min(slots, #list) do
 			out[i] = list[i]
+			score += list[i].value
+			fee += list[i].cost
 		end
-		return out, #list
+		-- [박람회 정산] 미리보기와 실제 지급이 같은 서버 계산을 사용한다.
+		local goodsKinds, goodsCoins = 0, 0
+		for goodId, count in state.cargo do
+			local gm = goodsMult(state, goodId)
+			if count > 0 and gm > 1.001 and D.Ports.Goods[goodId] then
+				goodsKinds += 1
+				goodsCoins += math.min(3, count) * math.floor(D.Ports.Goods[goodId].basePrice * (1 + (gm - 1) * 5))
+			end
+		end
+		local totalScore = score + goodsKinds * 10
+		if museum then
+			totalScore = math.floor(totalScore * K.LandmarkById.museum.expoMult)
+		end
+		local medal = nil
+		for _, m in MEDALS do
+			if totalScore >= m[1] then
+				medal = m[2]
+				break
+			end
+		end
+		local coins = totalScore * 6 + goodsCoins
+		local fame = math.floor(totalScore / 4) + 3 * lvl
+		return out, #list, {
+			name = form.name, pieces = #out, score = score, fee = fee, goodsKinds = goodsKinds,
+			totalScore = totalScore, coins = coins, netCoins = coins - fee, fame = fame, medal = medal,
+		}
 	end
 
-	local MEDALS = { { 120, "금메달" }, { 60, "은메달" }, { 25, "동메달" } }
 
 	-- 박람회: 표본·박제·생체 동물, 식물·광물·화석·유물, 그리고 개량 교역품을 내놓고 심사를 받는다. (교역소 2단계 이상)
 	function handlers.Expo(state, p)
@@ -576,53 +606,34 @@ return function(D, S)
 		if last and state.day - last < EXPO_COOLDOWN then
 			return false, string.format("다음 박람회는 %d일 뒤에 열려요", EXPO_COOLDOWN - (state.day - last))
 		end
-		local pieces = expoPieces(state, formId, lvl)
-		local goodsKinds, goodsCoins = 0, 0
-		for goodId, count in state.cargo do
-			local gm = goodsMult(state, goodId)
-			if count > 0 and gm > 1.001 and D.Ports.Goods[goodId] then
-				goodsKinds += 1
-				goodsCoins += math.min(3, count) * math.floor(D.Ports.Goods[goodId].basePrice * (1 + (gm - 1) * 5))
-			end
-		end
+		local pieces, _, quote = expoPieces(state, formId, lvl)
+		local goodsKinds = quote.goodsKinds
 		if #pieces == 0 and goodsKinds == 0 then
 			return false, "내놓을 전시품이 없어요. 동물·식물·광물 카드를 발견하거나, 개량 교역품(✦)을 싣고 오세요"
 		end
-		local fee = 0
-		for _, pc in pieces do
-			fee += pc.cost
-		end
+		local fee = quote.fee
 		if fee > state.coins then
 			return false, string.format("전시 준비 비용 %d코인이 모자라요 (박제·생체 동물은 손질과 우리가 필요해요)", fee)
 		end
 		state.coins -= fee
 		a.shown = a.shown or {}
-		local score = goodsKinds * 10
+		local score = quote.totalScore
 		local lines = {}
 		for _, pc in pieces do
-			score += pc.value
 			a.shown[pc.id] = true
 			table.insert(lines, string.format("· %s (%s%s)", pc.name, pc.kind, if pc.first then ", 첫 전시 +50%" else ""))
 		end
 		if K.hasLandmark(state, state.portId, "museum") then
-			score = math.floor(score * K.LandmarkById.museum.expoMult)
 			table.insert(lines, "· 박물관의 상설 전시 덕분에 점수 +15%")
 		end
-		local medal = nil
-		for _, m in MEDALS do
-			if score >= m[1] then
-				medal = m[2]
-				break
-			end
-		end
+		local medal = quote.medal
 		a.last[key] = state.day
 		a.expos += 1
 		S.Pace.add(state, 8)
 		if medal then
 			a.medals = (a.medals or 0) + 1
 		end
-		local coins = score * 6 + goodsCoins
-		local fame = math.floor(score / 4) + 3 * lvl
+		local coins, fame = quote.coins, quote.fame
 		state.coins += coins
 		state.fame += fame
 		local msgs = { string.format("%s 박람회 개막! 전시 방식: %s", D.Ports.Ports[state.portId].name, FORMS[formId].name) }
@@ -866,15 +877,11 @@ return function(D, S)
 			}
 			local prev = {}
 			for _, formId in { "specimen", "taxidermy", "live" } do
-				local pieces = expoPieces(state, formId, lvl)
-				local score, fee = 0, 0
-				for _, pc in pieces do
-					score += pc.value
-					fee += pc.cost
-				end
-				prev[formId] = { name = FORMS[formId].name, pieces = #pieces, score = score, fee = fee }
+				local _, _, quote = expoPieces(state, formId, lvl)
+				prev[formId] = quote
 			end
 			out.academy.expoPreview = prev
+			out.academy.expoGoodsKinds = prev.specimen.goodsKinds
 			out.academy.expoSlots = 3 + lvl + (if K.hasLandmark(state, state.portId, "museum") then K.LandmarkById.museum.expoSlots else 0)
 		end
 		for _, node in K.Nodes do

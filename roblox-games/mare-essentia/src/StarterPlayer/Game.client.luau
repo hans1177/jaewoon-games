@@ -12047,10 +12047,17 @@ function RENDERERS.explore()
 					local pv = ac.expoPreview
 					local goodsKinds = 0
 					for _, lr in ac.launch do if lr.have > 0 then goodsKinds += 1 end end
+					goodsKinds = ac.expoGoodsKinds or goodsKinds
+					local maximumScore, maximumProfit, maximumFame = 1, 1, 1
 					local can = ac.expoOpen and ac.expoWait == 0
 					for _, form in { "specimen", "taxidermy", "live" } do
 						local preview = pv and pv[form]
 						if can and preview and (preview.pieces > 0 or goodsKinds > 0) and preview.fee <= view.player.coins then readyExpo += 1 end
+						if preview and (preview.pieces > 0 or goodsKinds > 0) and type(preview.totalScore) == "number" then
+							maximumScore = math.max(maximumScore, preview.totalScore)
+							maximumProfit = math.max(maximumProfit, math.abs(preview.netCoins))
+							maximumFame = math.max(maximumFame, preview.fame)
+						end
 					end
 					H.statStrip({
 						{ "항구 연구 성과", tostring(ac.research) .. "%", current = ac.research, maximum = 100, tone = "key" },
@@ -12189,7 +12196,7 @@ function RENDERERS.explore()
 					add(function() return mkHeader(content, "박람회 · 출품 방식 비교") end)
 					add(function()
 						local sub = if not ac.expoOpen then "교역소 2단계 이상에서 열려요" elseif ac.expoWait > 0 then string.format("%d일 뒤 열려요", ac.expoWait) else string.format("출품 가능 방식 %d/3", readyExpo)
-						return mkRow(content, sub, string.format("전시 자리 %d개 · 개량 교역품 %d종 · 수상 %d회\n카드 점수는 교역품과 박물관 가산 전의 서버 미리보기예요.", ac.expoSlots, goodsKinds, ac.medals), nil, 88)
+						return mkRow(content, sub, string.format("전시 자리 %d개 · 개량 교역품 %d종 · 수상 %d회\n카드 점수는 교역품과 박물관 가산 전의 서버 미리보기예요.\n총점·순수익·명성은 세 방식의 동일 척도로 비교하며 실제 출품 시점에 확정돼요.", ac.expoSlots, goodsKinds, ac.medals), nil, 88)
 					end)
 					for _, form in { { "표본", "specimen", COLORS.green }, { "박제", "taxidermy", COLORS.gold }, { "생체", "live", COLORS.blue } } do
 						add(function()
@@ -12214,6 +12221,26 @@ function RENDERERS.explore()
 								corner(track, 4)
 								local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(preview.pieces / ac.expoSlots, 0, 1), 1), if preview.pieces >= ac.expoSlots then H.TONE.good else UI_BRASS_DARK)
 								corner(fill, 4)
+							end
+							if box and preview and not empty and type(preview.totalScore) == "number" then
+								local layout = box:FindFirstChildOfClass("UIListLayout")
+								if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+								box.RowHeading.LayoutOrder = 0
+								box.RowDecisionInfo.LayoutOrder = 1
+								local metrics = {
+									{ name = "ScholarExpoScoreTrack", label = string.format("예상 총점 %d · %s", preview.totalScore, preview.medal or "메달 없음"), value = preview.totalScore, maximum = maximumScore, color = UI_BRASS_DARK },
+									{ name = "ScholarExpoProfitTrack", label = string.format("예상 순수익 %s%s코인", if preview.netCoins < 0 then "-" else "+", H.commas(math.abs(preview.netCoins))), value = math.abs(preview.netCoins), maximum = maximumProfit, color = if preview.netCoins < 0 then H.TONE.bad else H.TONE.good },
+									{ name = "ScholarExpoFameTrack", label = string.format("예상 명성 +%d", preview.fame), value = preview.fame, maximum = maximumFame, color = H.TONE.key },
+								}
+								for index, metric in metrics do
+									mkLabel(box, metric.label, 18, metric.color, true, 3 + (index - 1) * 2)
+									local track = mkBox(box, UDim2.new(), UDim2.new(1, -4, 0, 10), Color3.fromRGB(196, 176, 136))
+									track.Name = metric.name
+									track.LayoutOrder = 4 + (index - 1) * 2
+									corner(track, 4)
+									local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(metric.value / metric.maximum, 0, 1), 1), metric.color)
+									corner(fill, 4)
+								end
 							end
 							return row
 						end)

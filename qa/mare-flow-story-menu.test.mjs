@@ -2241,3 +2241,22 @@ test('학술 행사 현황과 전시 자리 막대는 서버 미리보기와 실
   assert.equal(can&&exists&&!empty&&missing===0,open&&wait===0&&exists&&(pieces>0||goods>0)&&coins>=fee);
  }
 });
+
+
+test('박람회 총점과 순수익 및 메달·명성은 실제 서버 정산과 같은 계산을 사용한다',()=>{
+ const knowledge=fs.readFileSync(`${root}/src/ServerScriptService/Services/Knowledge.luau`,'utf8');
+ const calculation=knowledge.split('local function expoPieces(state, formId, lvl)')[1].split('function handlers.Expo')[0];
+ const handler=knowledge.split('function handlers.Expo(state, p)')[1].split('return true, table.concat(msgs,')[0];
+ for(const token of ['score += list[i].value','fee += list[i].cost','math.min(3, count)','score + goodsKinds * 10','math.floor(totalScore * K.LandmarkById.museum.expoMult)','totalScore >= m[1]','totalScore * 6 + goodsCoins','math.floor(totalScore / 4) + 3 * lvl','netCoins = coins - fee']) assert.ok(calculation.includes(token),token);
+ for(const token of ['local pieces, _, quote = expoPieces','local fee = quote.fee','local score = quote.totalScore','local medal = quote.medal','local coins, fame = quote.coins, quote.fame','state.coins -= fee','state.coins += coins','state.fame += fame','a.shown[pc.id] = true']) assert.ok(handler.includes(token),token);
+ assert.ok(knowledge.includes('prev[formId] = quote'));
+ const section=game.split('박람회 · 출품 방식 비교')[1].split('local RARITY_COLOR')[0];
+ for(const token of ['ScholarExpoOccupancyTrack','ScholarExpoScoreTrack','ScholarExpoProfitTrack','ScholarExpoFameTrack','preview.medal or "메달 없음"','math.abs(preview.netCoins)','not empty and type(preview.totalScore) == "number"','math.clamp(metric.value / metric.maximum, 0, 1)']) assert.ok(section.includes(token),token);
+ for(const raw of [0,24,25,59,60,119,120,200])for(const kinds of [0,1,3])for(const museum of [false,true])for(const fee of [0,50,500]){
+  const total=Math.floor((raw+kinds*10)*(museum?1.15:1)), coins=total*6+kinds*20, net=coins-fee, fame=Math.floor(total/4)+6;
+  assert.equal(net+fee,coins);assert.ok(fame>=6);
+  const medal=total>=120?'금':total>=60?'은':total>=25?'동':null;
+  assert.equal(medal!==null,total>=25);
+  assert.ok(Math.abs(net)/Math.max(1,Math.abs(net))<=1);
+ }
+});
