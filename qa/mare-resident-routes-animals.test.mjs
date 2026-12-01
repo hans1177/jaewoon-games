@@ -16,7 +16,7 @@ test('고양이 임시 제외, <종>_v2 원본 자동 교체, 지시서', () => 
 });
 
 test('주민은 기존 도로의 안전한 모서리를 왕복 경유하고 모든 일과 연결을 검증한다',()=>{
-  for(const pin of ['info.districtDetours = {}','table.insert(info.districtDetours','local function crossesCanal(a, b)','not crossesCanal(a, b)','local function routeBetween(a, b)','if not ok then clear = false; break end','table.insert(legs, { home, market })','table.insert(legs, { morning, evening })','walker.dailyDetours = plans','walker.dailyDetours = if plan then { plan } else {}','routeStart, routeEnd = stops[row.from], target','local reverse = routeStart == b and routeEnd == a','remaining -= len','if not detourActive then where = previous:Lerp(where, alpha) end','NpcRouteDetoured']) assert.ok(scene.includes(pin),pin);
+  for(const pin of ['info.districtDetours = {}','table.insert(info.districtDetours','local function crossesCanal(a, b, extraWidth)','not crossesCanal(a, b)','local function routeBetween(a, b)','if not ok then clear = false; break end','table.insert(legs, { home, market })','table.insert(legs, { morning, evening })','walker.dailyDetours = plans','walker.dailyDetours = if plan then { plan } else {}','routeStart, routeEnd = stops[row.from], target','local reverse = routeStart == b and routeEnd == a','remaining -= len','if not detourActive then where = previous:Lerp(where, alpha) end','NpcRouteDetoured']) assert.ok(scene.includes(pin),pin);
   const a={x:0,z:0},b={x:0,z:20};
   const points=[a,{x:10,z:0},{x:10,z:20},b];
   const lengths=[10,20,10];
