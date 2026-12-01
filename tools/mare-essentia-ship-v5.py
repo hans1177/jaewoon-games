@@ -786,7 +786,9 @@ class Builder:
    p=np.array(v[i]);self.beam(p,p+[0,-B*.065,0],B*.005,'rope',5)
  def junk_sail(self,x,top,bottom,width,mat='sail'):
   # 세장형 곡면 누적 돛살이 있는 정크선·동남아 전용 범장
-  B=self.B;NX=18;NY=10;v=[];f=[]
+  B=self.B;refined=bool(self.refit and self.id=='treasure_ship')
+  NX,NY=((12,10) if self.mobile else (24,20)) if refined else (18,10)
+  v=[];f=[]
   for iy in range(NY+1):
    t=iy/NY
    for ix in range(NX+1):
@@ -794,16 +796,22 @@ class Builder:
     xx=x+width*(u-.48)+B*.055*math.sin(math.pi*t)
     yy=bottom+(top-bottom)*t+B*.028*math.sin(math.pi*u)
     zz=B*.22*math.sin(math.pi*u)*math.sin(math.pi*t)
+    if refined:
+     # 다섯 돛살 사이 천만 바람에 부풀리고 돛 가장자리와 결속선은 유지한다.
+     tension=math.sin(math.pi*u)*math.sin(math.pi*t)
+     bay=math.sin(5*math.pi*t)**2
+     zz+=B*.035*tension*bay*self.shape_strength
     v.append([xx,yy,zz])
   for j in range(NY):
    for i in range(NX):
     a=j*(NX+1)+i;b=a+NX+1;f.extend([(a,b,a+1),(a+1,b,b+1)])
   self.add(v,f,mat,'sails')
   # 동아시아·동남아의 가로 댓살은 돛의 부푼 곡면에 정밀하게 결속한다.
-  for j in (0,2,4,6,8,10):
-   self.path([np.array(v[j*(NX+1)+i])+[0,B*.005,B*.012] for i in range(NX+1)],B*.024,'wood',7)
-  for i in (3,7,11,15):
-   self.path([np.array(v[j*(NX+1)+i])+[0,0,B*.014] for j in range(NY+1)],B*.004,'sailshade',5)
+  for j in (range(0,NY+1,NY//5) if refined else (0,2,4,6,8,10)):
+   self.path([np.array(v[j*(NX+1)+i])+[0,B*.005,B*(.010 if refined else .012)] for i in range(NX+1)],B*.024,'wood',7)
+  for i in ((NX//6,2*NX//6,4*NX//6,5*NX//6) if refined else (3,7,11,15)):
+   # 후보 봉합선 중심을 천 표면에 밀착시켜 공중에 뜨는 줄을 없앤다.
+   self.path([np.array(v[j*(NX+1)+i])+[0,0,B*(.0025 if refined else .014)] for j in range(NY+1)],B*.004,'sailshade',5)
   for side in (-1,1):
    self.beam([x,self.deck_y,0],[x+width*side*.42,top,0],B*.007,'rope',5)
  def sails(self):
