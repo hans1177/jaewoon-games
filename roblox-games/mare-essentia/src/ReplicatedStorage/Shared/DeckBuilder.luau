@@ -96,7 +96,7 @@ end
 function DeckBuilder.build(parent, ctx)
 	local CB, BC = ctx.CB, ctx.BC
 	local state = { filter = "owned", page = 1 }
-	local cur = { ids = {}, okDeck = false, slots = {}, saveMode = false, leaderStep = nil }
+	local cur = { ids = {}, okDeck = false, slots = {}, saveMode = false, leaderStep = nil, power = { melee = 0, ranged = 0 }, savedPower = { melee = 0, ranged = 0 } }
 	local recPop -- 추천 덱 선택 창 (아래에서 만든다)
 	local root = Instance.new("Frame")
 	root.Name = "DeckBuilder"
@@ -783,11 +783,18 @@ function DeckBuilder.build(parent, ctx)
 		end)
 		l.LayoutOrder = index
 		l.BackgroundTransparency = 0
-		l.TextScaled = true
+		l.TextTransparency = 1
+		l.Size = UDim2.new(0, 42, 1, 0)
+		-- 원화 등록 여부와 관계없이 동일한 글자 영역을 사용한다.
+		local label = text(l, group[2], 14, INK, true)
+		label.Name = "FormationTabLabel"
+		label.Position = UDim2.fromOffset(4, 0)
+		label.Size = UDim2.new(1, -8, 1, 0)
+		label.TextScaled = true
+		label.ZIndex = l.ZIndex + 2
 		local limit = Instance.new("UITextSizeConstraint")
 		limit.MaxTextSize = 13
-		limit.Parent = l
-		l.Size = UDim2.new(0, 42, 1, 0)
+		limit.Parent = label
 		balLabels[row] = l
 	end
 
@@ -1425,28 +1432,20 @@ function DeckBuilder.build(parent, ctx)
 					art.Name = "FormationTabArt"
 					art.BackgroundTransparency = 1
 					art.Size = UDim2.fromScale(1, 1)
+					art.ZIndex = tab.ZIndex + 1
 					art.Parent = tab
-					local label = text(art, "", 14, INK, true)
-					label.Name = "FormationTabLabel"
-					label.Size = UDim2.fromScale(1, 1)
 				end
 				art.Image = "rbxassetid://" .. tostring(tabId)
 				art.Visible = true
-				art.FormationTabLabel.Text = tab.Text
-				tab.TextTransparency = 1
 			elseif art then
 				art.Visible = false
-				tab.TextTransparency = 0
 			end
 			local power, savedPower = cur.power[group[1]], cur.savedPower[group[1]]
+			local label = tab:FindFirstChild("FormationTabLabel")
+			label.Size = UDim2.new(1, -8, 1, if power ~= nil then -12 else 0)
+			label.Text = if power ~= nil then tab.Text .. string.format("\n저장 %d점 (%+d)", savedPower, power - savedPower) else tab.Text
 			if power ~= nil then
 				local maximum = math.max(1, cur.power.melee, cur.power.ranged, cur.savedPower.melee, cur.savedPower.ranged)
-				local label = art and art.Visible and art:FindFirstChild("FormationTabLabel")
-				if label then
-					label.Size = UDim2.new(1, 0, 1, -12)
-					label.TextScaled = true
-					label.Text = tab.Text .. string.format(" (%+d)", power - savedPower)
-				end
 				for i, value in { savedPower, power } do
 					local trackName = if i == 1 then "SavedDeckPower" else "EditedDeckPower"
 					local track = tab:FindFirstChild(trackName)

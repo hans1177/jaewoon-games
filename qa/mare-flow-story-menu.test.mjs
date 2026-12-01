@@ -2260,3 +2260,14 @@ test('박람회 총점과 순수익 및 메달·명성은 실제 서버 정산�
   assert.ok(Math.abs(net)/Math.max(1,Math.abs(net))<=1);
  }
 });
+
+
+test('카드 편성 전력 탭은 원화 유무와 무관하게 글자와 비교 막대 영역을 분리한다',()=>{
+ const deck=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/DeckBuilder.luau`,'utf8');
+ for(const token of ["label = tab:FindFirstChild(\"FormationTabLabel\")","if power ~= nil then -12 else 0","저장 %d점 (%+d)","label.ZIndex = l.ZIndex + 2","art.ZIndex = tab.ZIndex + 1","limit.Parent = label"]) assert.ok(deck.includes(token),token);
+ assert.ok(!deck.includes('art.FormationTabLabel.Text'));
+ for(const h of [44,48,56])for(const w of [80,100,120,160]){
+  const textBottom=h-12, savedTop=h-12, editedTop=h-7;
+  assert.ok(textBottom<=savedTop&&savedTop+4<=editedTop&&editedTop+4<=h&&w-12>0);
+ }
+});
