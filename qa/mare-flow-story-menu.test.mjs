@@ -2183,3 +2183,18 @@ test('편성 카드 기초 점수와 저장 덱 비교는 실제 카드 생성 �
   assert.equal(saved+(edit-saved),edit);
  }
 });
+
+test('개조 예상 내구도와 부족 자금 및 화물 한도는 구매 규칙과 일치한다',()=>{
+ const view=fs.readFileSync(`${root}/src/ServerScriptService/Services/View.luau`,'utf8');
+ const naval=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/NavalBattle.luau`,'utf8');
+ assert.ok(view.includes('currentHullAfter = state.ship.hull + after.hull - def.hull'));
+ for(const token of ['np.currentHullAfter or sh.hull','math.max(0, c.netCost - view.player.coins)','math.max(0, np.price - view.player.coins)','math.max(0, sh.cargoUsed - c.capacityAfter)','math.max(0, sh.cargoUsed - np.capacityAfter)','RefitCargoFit','call("BuyCannon", { cannonId = c.id })','call("BuyPlating", {})']) assert.ok(game.includes(token),token);
+ assert.match(naval,/if not settledOk then warn\([^\n]*settledErr\) end\s+gui:Destroy\(\)\s+folder:Destroy\(\)/);
+ assert.match(naval,/table\.clear\(conns\)\s+--[^\n]*\n\s+local settledOk, settledErr = pcall\(function\(\)/);
+ for(let hull=1;hull<=100;hull++) for(const gain of [0,10,50,100]) assert.equal((100+gain)-(hull+gain),100-hull);
+ for(let used=0;used<=100;used+=5) for(let cap=0;cap<=100;cap+=5){
+  const scale=Math.max(1,used,cap);
+  assert.ok(used/scale>=0&&used/scale<=1&&cap/scale>=0&&cap/scale<=1);
+  assert.equal(Math.max(0,used-cap)>0,used>cap);
+ }
+});

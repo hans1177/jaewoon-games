@@ -10625,7 +10625,7 @@ local function renderYard(page)
 				local stats = {}
 				if selectedRefit.plating ~= sh.plating and rf.nextPlating then
 					local np = rf.nextPlating
-					stats = { { "선체", sh.maxHull, np.hullAfter }, { "속도", sh.speed, np.speedAfter }, { "화물", sh.cargoCapacity, np.capacityAfter } }
+					stats = { { "최대 선체", sh.maxHull, np.hullAfter }, { "현재 내구도", sh.hull, np.currentHullAfter or sh.hull }, { "속도", sh.speed, np.speedAfter }, { "화물", sh.cargoCapacity, np.capacityAfter } }
 				else
 					for _, c in rf.cannons do
 						if c.id == selectedRefit.cannonId then
@@ -10655,13 +10655,24 @@ local function renderYard(page)
 		add(function()
 			return mkLabel(content, "현재 장착: " .. rf.cannonName .. string.format(" (포격 +%d%%) · 보강 %d단계\n교체 전후 화물·내구·대포 성능과 실제 결제 금액을 확인해. 새 배를 사면 개조가 초기화돼.", math.floor(rf.cannonMult * 100 + 0.5), rf.plating), 14, COLORS.muted, false)
 		end)
+		H.statStrip({
+			{ "현재 포격 보너스", string.format("+%.0f%%", rf.cannonMult * 100), tone = "key" },
+			{ "현재 내구도", string.format("%d/%d", sh.hull, sh.maxHull), current = sh.hull, maximum = sh.maxHull, tone = "key" },
+			{ "화물 사용", string.format("%d/%d", sh.cargoUsed, sh.cargoCapacity), current = sh.cargoUsed, maximum = sh.cargoCapacity, tone = "key" },
+		})
 		for _, c in rf.cannons do
 			add(function()
 				local delta = math.floor((c.mult - rf.cannonMult) * 100 + 0.5)
 				local cargoDelta = c.capacityAfter - sh.cargoCapacity
 				local sub = string.format("실결제 %s / 소지금 %s\n포격 보너스 +%d%% (현재 대비 %+d%%)\n화물 %d → %d (%+d칸)\n%s",
 					H.commas(c.netCost), H.commas(view.player.coins), math.floor(c.mult * 100 + 0.5), delta, sh.cargoCapacity, c.capacityAfter, cargoDelta, c.summary)
-				if not c.canCarry then sub ..= "\n화물 초과: 장착 전 짐을 내려야 해" end
+				if not c.owned then
+					local short = math.max(0, c.netCost - view.player.coins)
+					local excess = math.max(0, sh.cargoUsed - c.capacityAfter)
+					sub ..= if short > 0 then "\n부족 자금 " .. H.commas(short) .. "코인" else "\n결제 후 잔액 " .. H.commas(view.player.coins - c.netCost) .. "코인"
+					sub ..= if excess > 0 then "\n화물 " .. tostring(excess) .. "칸 비우기 필요" else "\n장착 후 빈 화물칸 " .. tostring(c.capacityAfter - sh.cargoUsed)
+					if not yard.available then sub ..= "\n조선소 있는 항구 필요" end
+				end
 				if c.locked then sub ..= "\n" .. c.locked end
 				local crow = mkRow(content, c.name .. (if c.owned then " · 현재 장착" else ""), sub, {
 					{ text = if c.owned then "장착 중" else "장착\n" .. H.commas(c.netCost), color = COLORS.steam,
@@ -10672,6 +10683,18 @@ local function renderYard(page)
 						if tradeHallRefresh then tradeHallRefresh() else render() end
 					end },
 				}, 144)
+				local box = crow:FindFirstChild("RowText")
+				if box then
+					local scale = math.max(1, sh.cargoUsed, c.capacityAfter)
+					local track = mkBox(box, UDim2.new(), UDim2.new(1, -8, 0, 10), Color3.fromRGB(199, 181, 151))
+					track.Name = "RefitCargoFit"
+					corner(track, 3)
+					local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(sh.cargoUsed / scale, 0, 1), 1), if c.canCarry then Color3.fromRGB(47, 122, 58) else COLORS.red)
+					corner(fill, 3)
+					local marker = mkBox(track, UDim2.new(math.clamp(c.capacityAfter / scale, 0, 1), -3, 0, 0), UDim2.fromOffset(3, 10), COLORS.gold)
+					marker.ZIndex = fill.ZIndex + 1
+					mkLabel(box, string.format("화물 %d / 장착 후 한도 %d · 금색선", sh.cargoUsed, c.capacityAfter), 14, INK_SOFT, false)
+				end
 				withIcon(crow, "Naval", if c.id == "basic" then "cannon" else "cannon-mobile", if c.id == "steam_gun" then Color3.fromRGB(150, 110, 70) else nil, 88)
 				return crow
 			end)
@@ -10682,7 +10705,12 @@ local function renderYard(page)
 				local sub = string.format("실결제 %s / 소지금 %s · 현재 보강 %d단계\n최대 선체 %d → %d (%+d) · 속도 %.1f → %.1f\n화물칸 %d → %d (%+d칸)",
 					H.commas(np.price), H.commas(view.player.coins), rf.plating, sh.maxHull, np.hullAfter, np.hullAfter - sh.maxHull, sh.speed, np.speedAfter,
 					sh.cargoCapacity, np.capacityAfter, np.capacityAfter - sh.cargoCapacity)
-				if not np.canCarry then sub ..= "\n화물이 무거워 보강 불가" end
+				local short = math.max(0, np.price - view.player.coins)
+				local excess = math.max(0, sh.cargoUsed - np.capacityAfter)
+				sub ..= string.format("\n현재 내구도 %d/%d → %d/%d · 기존 손상 유지", sh.hull, sh.maxHull, np.currentHullAfter or sh.hull, np.hullAfter)
+				sub ..= if short > 0 then "\n부족 자금 " .. H.commas(short) .. "코인" else "\n결제 후 잔액 " .. H.commas(view.player.coins - np.price) .. "코인"
+				sub ..= if excess > 0 then "\n화물 " .. tostring(excess) .. "칸 비우기 필요" else "\n보강 후 빈 화물칸 " .. tostring(np.capacityAfter - sh.cargoUsed)
+				if not yard.available then sub ..= "\n조선소 있는 항구 필요" end
 				if np.locked then sub ..= "\n" .. np.locked end
 				local row = mkRow(content, "다음 선체 보강 · " .. np.name, sub, {
 					{ text = "보강\n" .. H.commas(np.price), color = COLORS.green,

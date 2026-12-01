@@ -1923,7 +1923,6 @@ function NavalBattle.play(opts)
 				end
 			end
 		end)
-		if not settledOk then warn("[MareEssentia] 해전 동료 정산 연출 오류", settledErr) end
 		-- [실제 해전 정산표] 서버가 종료 처리한 결과만 표시한다. 카드전·미확인 결과는 제외한다.
 		if gui.Parent and type(settlement) == "table" and not opts.cardOnly then
 			local resultOk, resultErr = pcall(function()
@@ -2022,6 +2021,7 @@ function NavalBattle.play(opts)
 			end)
 			if not resultOk then warn("[MareEssentia] 해전 정산표 표시 오류", resultErr) end
 		end
+		if not settledOk then warn("[MareEssentia] 해전 동료 정산 연출 오류", settledErr) end
 		gui:Destroy()
 		folder:Destroy()
 		if opts.onDone then

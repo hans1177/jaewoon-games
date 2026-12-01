@@ -1473,6 +1473,8 @@ return function(D, S)
 				view.refit.nextPlating = {
 					name = nextPl.name, price = nextPl.price, hull = nextPl.hull, weight = nextPl.weight, speed = nextPl.speed,
 					hullAfter = after.hull, speedAfter = after.speed,
+					-- BuyPlating의 기존 내구도 증가량만 표시한다. 수리로 오인하지 않는다.
+					currentHullAfter = state.ship.hull + after.hull - def.hull,
 					capacityAfter = S.State.cargoCapacityFor(state, after),
 					canCarry = S.State.cargoUsed(state) <= S.State.cargoCapacityFor(state, after),
 					locked = S.Shipyard.plateBlock(state, state.ship.plating + 1),
