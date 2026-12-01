@@ -279,7 +279,7 @@ class Builder:
        mat=('bronze' if (k+lev)%4 else 'olive') if stage==2 else ('iron' if (k+lev)%3 else 'black')
        # 기존 곡면 외판에 실제 두께와 닫힌 측면을 준다. 포문 위치는 보존.
        inner=[[x,y,z-side*B*.010] for x,y,z in corners]
-       relief=(.006 if stage==2 else .009) if self.id in ('panokseon','sekibune') else (.008 if stage==2 else .019)
+       relief=(.006 if stage==2 else .009) if self.id in ('panokseon','sekibune','javanese_jong') else (.008 if stage==2 else .019)
        outer=[[x,y,z+side*B*relief*self.shape_strength] for x,y,z in corners]
        faces=[(0,2,1),(0,3,2),(4,5,6),(4,6,7)]
        for edge in range(4):
@@ -818,7 +818,7 @@ class Builder:
    p=np.array(v[i]);self.beam(p,p+[0,-B*.065,0],B*.005,'rope',5)
  def junk_sail(self,x,top,bottom,width,mat='sail'):
   # 세장형 곡면 누적 돛살이 있는 정크선·동남아 전용 범장
-  B=self.B;refined=bool(self.refit and self.id=='treasure_ship')
+  B=self.B;refined=bool(self.refit and self.id in ('treasure_ship','javanese_jong'))
   # 하나의 곡면 원본을 일반/모바일 격자로 표본화한다. 원본의 최대 팽창 .22B는 유지한다.
   NX,NY=((12,10) if self.mobile else (24,20)) if refined else (18,10)
   v=[];f=[]
@@ -834,7 +834,8 @@ class Builder:
      # 돛살 결속선과 가장자리는 0, 중앙 최대 팽창도 기존 한도를 넘지 않는다.
      tension=math.sin(math.pi*u)*math.sin(math.pi*t)
      bay=math.sin(5*math.pi*t)**2
-     zz+=B*.012*tension*(1.-tension)*bay*self.shape_strength
+     amplitude=.009 if self.id=='javanese_jong' else .012
+     zz+=B*amplitude*tension*(1.-tension)*bay*self.shape_strength
     v.append([xx,yy,zz])
   for j in range(NY):
    for i in range(NX):
@@ -1031,7 +1032,17 @@ class Builder:
    # 다층 격벽·중국 보선과 자바 종을 구분하는 선미루·화물용 가로빔.
    for i in range(9):
     x=-L*.33+i*L*.07
-    self.box(x,D+B*.07,0,L*.017,B*.12,B*.60,'darkwood')
+    if self.refit and self.id=='javanese_jong':
+     # 기존 격벽 9개의 최대 크기는 유지하고 모서리를 낮게 면취한다.
+     center=np.array([x,D+B*.07,0]);half=np.array([L*.0085,B*.06,B*.30])
+     ring=((- .82,-1.),(.82,-1.),(1.,-.82),(1.,.82),(.82,1.),(-.82,1.),(-1.,.82),(-1.,-.82))
+     v=[center+half*np.array([u,h,w]) for w in (-1.,1.) for u,h in ring]
+     f=[]
+     for k in range(1,7):f.extend(((0,k+1,k),(8,k+8,k+9)))
+     for k in range(8):
+      j=(k+1)%8;f.extend(((k,j,j+8),(k,j+8,k+8)))
+     self.add(v,f,'darkwood')
+    else:self.box(x,D+B*.07,0,L*.017,B*.12,B*.60,'darkwood')
    for side in (-1,1):
     for k in range(7):
      x=-L*.40+k*L*.053
@@ -1049,10 +1060,12 @@ class Builder:
     for x in (-L*.35,-L*.27,-L*.19):
      self.beam([x,D+B*.29,-B*.37],[x,D+B*.29,B*.37],B*.025,'pine',8)
      if self.refit:
-      # 자바 종: 보선의 금장 대신 두꺼운 목재 적재 프레임과 로프 결구.
+      # 자바 종: 기존 적재 가로보에 맞닿는 목재 결구와 낮은 로프 감기. 기존 외곽 안에서 가공.
       for side in (-1,1):
-       self.beam([x,D+B*.07,side*B*.34],[x,D+B*.29,side*B*.37],B*.025,'darkwood',8)
-       self.path([[x-L*.012,D+B*.27,side*B*.36],[x,D+B*.31,side*B*.38],[x+L*.012,D+B*.27,side*B*.36]],B*.012,'rope',6)
+       self.beam([x,D+B*.07,side*B*.34],[x,D+B*.29,side*B*.365],B*.019,'darkwood',8,r2=B*.016)
+       for turn in (-1,1):
+        px=x+turn*B*.009
+        self.path([[px,D+B*.269,side*B*.350],[px,D+B*.285,side*B*.374],[px,D+B*.304,side*B*.350]],B*.006,'rope',6)
   elif self.id in ('coracora','prau'):
    for side in (-1,1):
     for i in range(5):
@@ -1236,6 +1249,8 @@ class Builder:
      elif mat=='black' and role in ('armor','cannons'):rgb+=(np.asarray(PALETTE['iron'][:3],dtype=float)-rgb)*.28
      if self.id=='sekibune' and mat in ('ivory','sail','sail2','sailbright','window'):rgb*=.97
      if self.id=='kobaya' and mat in ('ivory','sail','sail2','sailbright','window','pale','decklight'):rgb*=.94
+     if self.id=='javanese_jong' and mat in ('rope','seam','darkwood'):
+      rgb+=(np.asarray(PALETTE['wood'][:3],dtype=float)-rgb)*.08
      if self.repair_round:
       if 'DARK_AREA_INCREASED' in self.repair_causes:rgb+=np.maximum(0.,112.-rgb)*(.09*self.repair_round)
       if 'BRIGHT_AREA_INCREASED' in self.repair_causes:rgb-=np.maximum(0.,rgb-175.)*(.12*self.repair_round)
