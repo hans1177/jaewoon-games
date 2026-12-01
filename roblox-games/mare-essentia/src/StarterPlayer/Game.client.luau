@@ -7315,12 +7315,24 @@ function RENDERERS.harbor()
 		local repayAmount = math.max(0, math.min(amt, b.loan, coins))
 		add(function() return mkHeader(content, "예상 거래 금액 · 현재 잔액 기준") end)
 		add(function()
-			return H.tileGrid({
-				{ icon = "coin", title = "예금", sub = if depositAmount > 0 then "거래 후 보유 " .. H.commas(coins - depositAmount) else "보유 코인 없음", btn = "예금 " .. H.commas(depositAmount), enabled = depositAmount > 0, color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
-				{ icon = "coin", title = "인출", sub = if withdrawAmount > 0 then "거래 후 예금 " .. H.commas(b.deposit - withdrawAmount) else "예금 잔액 없음", btn = "인출 " .. H.commas(withdrawAmount), enabled = withdrawAmount > 0, color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
-				{ icon = "coin", title = "대출", sub = if borrowAmount > 0 then "거래 후 대출 " .. H.commas(b.loan + borrowAmount) else "대출 한도 도달", btn = "대출 " .. H.commas(borrowAmount), enabled = borrowAmount > 0, color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
-				{ icon = "coin", title = "상환", sub = if repayAmount > 0 then "거래 후 대출 " .. H.commas(b.loan - repayAmount) elseif b.loan <= 0 then "상환할 대출 없음" else "보유 코인 부족", btn = "상환 " .. H.commas(repayAmount), enabled = repayAmount > 0, color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
-			}, content)
+			local actions = {
+				{ icon = "coin", title = "예금", sub = if depositAmount > 0 then "거래 후 보유 " .. H.commas(coins - depositAmount) .. "\n예금 " .. H.commas(b.deposit + depositAmount) else "보유 코인 없음", btn = "예금 " .. H.commas(depositAmount), enabled = depositAmount > 0, color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
+				{ icon = "coin", title = "인출", sub = if withdrawAmount > 0 then "거래 후 예금 " .. H.commas(b.deposit - withdrawAmount) .. "\n보유 " .. H.commas(coins + withdrawAmount) else "예금 잔액 없음", btn = "인출 " .. H.commas(withdrawAmount), enabled = withdrawAmount > 0, color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
+				{ icon = "coin", title = "대출", sub = if borrowAmount > 0 then "거래 후 대출 " .. H.commas(b.loan + borrowAmount) .. "\n보유 " .. H.commas(coins + borrowAmount) else "대출 한도 도달", btn = "대출 " .. H.commas(borrowAmount), enabled = borrowAmount > 0, color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
+				{ icon = "coin", title = "상환", sub = if repayAmount > 0 then "거래 후 대출 " .. H.commas(b.loan - repayAmount) .. "\n보유 " .. H.commas(coins - repayAmount) elseif b.loan <= 0 then "상환할 대출 없음" else "보유 코인 부족", btn = "상환 " .. H.commas(repayAmount), enabled = repayAmount > 0, color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
+			}
+			local list = Instance.new("Frame")
+			list.BackgroundTransparency = 1
+			list.Size = UDim2.new(1, 0, 0, 0)
+			list.AutomaticSize = Enum.AutomaticSize.Y
+			local layout = Instance.new("UIListLayout")
+			layout.Padding = UDim.new(0, 6)
+			layout.Parent = list
+			for i, action in actions do
+				local row = mkRow(list, action.title, action.sub, { { text = action.btn, color = action.color, enabled = action.enabled, onClick = action.onClick } }, 78)
+				row.LayoutOrder = i
+			end
+			return list
 		end)
 		add(function() return mkLabel(content, "이자는 30일 기준 · 실제 처리액은 서버의 최신 잔액과 이자에 따라 달라질 수 있어요.", 15, INK_SOFT, false) end)
 	end
@@ -7584,6 +7596,7 @@ function RENDERERS.crew()
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 90), function()
 				H.crewPage = item[2]
 				H.crewDetailId = nil
+				H.crewListReturn = nil
 				content.CanvasPosition = Vector2.zero
 				render()
 			end, true, page == item[2])
@@ -7717,7 +7730,9 @@ function RENDERERS.crew()
 	if selected then
 		add(function()
 			return mkButton(content, "동료 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
-				H.crewDetailId = nil; render()
+				H.crewDetailId = nil
+				H.menuRestoreScroll = H.crewListReturn; H.crewListReturn = nil
+				content.CanvasPosition = Vector2.zero; render()
 			end, true)
 		end)
 		add(function()
@@ -7855,8 +7870,8 @@ function RENDERERS.crew()
 			local tier = ({ "낯선 사이", "믿는 사이", "오랜 벗" })[c.tier]
 			local tile: any = {
 				title = c.name .. (if c.joined then " (합류)" elseif c.role then " · " .. c.role else ""),
-				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치") else (if c.blocked then "영입 조건 잠김" else "영입 가능") .. " · " .. H.commas(c.fee) .. "코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
-				desc = if selected then (if c.blocked and not c.joined then c.blocked .. "\n" else "") .. c.summary else nil,
+				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치") else (if c.blocked then "영입 조건 잠김 · " .. c.blocked else "영입 가능") .. " · " .. H.commas(c.fee) .. "코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
+				desc = if selected then c.summary else nil,
 				icon = "status", affinity = c.affinity, selected = selected ~= nil,
 			}
 			local scholarId = string.match(c.id, "^c_(.+)$")
@@ -7870,7 +7885,10 @@ function RENDERERS.crew()
 			end
 			if not selected then
 				tile.btn, tile.color = "상세", COLORS.leather
-				tile.onClick = function() H.crewDetailId = c.id; render() end
+				tile.onClick = function()
+					H.crewListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
+					H.crewDetailId = c.id; content.CanvasPosition = Vector2.zero; render()
+				end
 			elseif c.joined then
 				tile.btn, tile.color = "대화", COLORS.blue
 				tile.onClick = function() call("Talk", { companionId = c.id }) end
@@ -9718,10 +9736,15 @@ function RENDERERS.market()
 					local w = frame.AbsoluteSize.X
 					if w <= 0 then return end
 					local narrow = w < 300
+					local titleHeight = math.max(22, game:GetService("TextService"):GetTextSize(lbl.Text, lbl.TextSize, lbl.Font, Vector2.new(math.max(1, w - 16), 10000)).Y + 4)
+					lbl.Size = UDim2.new(1, -16, 0, titleHeight)
+					lbl.TextWrapped = true
+					local inputY = 12 + titleHeight
+					input.Position = UDim2.fromOffset(8, inputY)
 					input.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(0.58, -12, 0, 44)
 					post.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(0.42, -8, 0, 44)
-					post.Position = if narrow then UDim2.fromOffset(8, 88) else UDim2.new(0.58, 0, 0, 34)
-					local height = if narrow then 144 else 84
+					post.Position = if narrow then UDim2.fromOffset(8, inputY + 54) else UDim2.new(0.58, 0, 0, inputY)
+					local height = inputY + (if narrow then 110 else 50)
 					if frame.Size.Y.Offset ~= height then frame.Size = UDim2.new(1, -6, 0, height) end
 				end
 				frame.Parent = content
@@ -20242,7 +20265,14 @@ function RENDERERS.diplomacy()
 	end
 	for _, w in dp.wars do
 		add(function()
-			return mkRow(content, (if w.mine then "⚔ [우리 편 연루] " else "⚔ ") .. w.title, string.format("%s 대 %s · %d년까지\n%s", w.a, w.b, w.until_, w.text), {}, 84)
+			local summary = string.format("%s 대 %s · %d년까지", w.a, w.b, w.until_)
+			local row
+			row = mkRow(content, (if w.mine then "⚔ [우리 편 연루] " else "⚔ ") .. w.title, summary, {
+				{ text = "상세", color = COLORS.leather, onClick = function()
+					if row then H.showFullText(row, w.title .. "\n" .. summary .. "\n\n" .. tostring(w.text or "")) end
+				end },
+			}, 78)
+			return row
 		end)
 	end
 	add(function() return mkHeader(content, "국가별 관계") end)
@@ -22495,7 +22525,7 @@ do
 	end
 	function H.canCompactDescription(text)
 		-- 가격·능력치·진행률·잠금 조건 등 판단 자료는 목록에서도 가리지 않는다.
-		if type(text) ~= "string" or ulen(text) <= 52 or isList(text) or string.find(text, "[%d\n]") then return false end
+		if type(text) ~= "string" or ulen(text) <= 52 or isList(text) or string.match(text, "[%d\n]") then return false end
 		for _, word in {"조건", "필요", "부족", "잠김", "불가", "해금", "보상", "위험", "비용", "수량", "효과", "가격", "손익"} do
 			if string.find(text, word, 1, true) then return false end
 		end
