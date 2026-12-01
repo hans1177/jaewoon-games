@@ -2089,3 +2089,20 @@ test('외교 관계 점수와 항해 진행은 서버 수치의 실제 범위에
   assert.ok(pct>=0&&pct<=1);
  }
 });
+
+
+test('탐험 지점 발견률은 기존 보상풀과 서버 미발견 수를 사용한다',()=>{
+ const section=game.split('function RENDERERS.explore()')[1].split('if not H.exploreScholarView then return end')[0];
+ for(const token of ['siteTotals[def.id] = #def.pool','total - site.left','site.left >= 0 and site.left <= total','completeCounts and totalDiscoveries > 0','지점별 발견 합계','ExploreDiscoveryTrack','ExploreDifficultyMeter','found / total','site.unlocked and type(site.observableCards) == "table"','adventureLevel >= site.minLevel','view.player.year >= site.fromYear','enabled = site.unlocked and site.left > 0','H.startField(site)','math.clamp(math.floor((width + 4) / 100), 1, 4)']) assert.ok(section.includes(token),token);
+ for(let total=0;total<=32;total++)for(let left=-1;left<=total+1;left++){
+  if(total>0&&left>=0&&left<=total){
+   const found=total-left;
+   assert.equal(found+left,total);
+   assert.ok(found/total>=0&&found/total<=1);
+  }
+ }
+ for(const width of [80,100,120,160,199,200,280,320,375,440,832]){
+  const columns=Math.min(4,Math.max(1,Math.floor((width+4)/100)));
+  assert.ok((width-4*(columns-1))/columns>=44);
+ }
+});
