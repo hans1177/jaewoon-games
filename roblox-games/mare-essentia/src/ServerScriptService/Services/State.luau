@@ -383,22 +383,30 @@ return function(D)
 				q_tobacco_oslo = "q_logwood_oslo",
 				q_tobacco_amsterdam2 = "q_logwood_amsterdam2",
 			}
-			if type(saved.quests.active) == "table" then
-				for id, q in saved.quests.active do
-					local currentId = oldQuests[id] or id
-					if D.Quests.ById[currentId] and type(q) == "table" then
-						s.quests.active[currentId] = {
-							delivered = math.floor(num(q.delivered, 0, 0, 1e6)),
-							baseWins = math.floor(num(q.baseWins, 0, 0, 1e9)),
-						}
-					end
-				end
-			end
+			-- 완료 기록이 우선한다. 옛 ID와 현재 ID가 섞여도 완료 의뢰가 진행 슬롯을 차지하지 않는다.
 			if type(saved.quests.done) == "table" then
 				for id, v in saved.quests.done do
 					local currentId = oldQuests[id] or id
 					if v == true and D.Quests.ById[currentId] then
 						s.quests.done[currentId] = true
+					end
+				end
+			end
+			if type(saved.quests.active) == "table" then
+				for id, q in saved.quests.active do
+					local currentId = oldQuests[id] or id
+					local def = D.Quests.ById[currentId]
+					if def and type(q) == "table" and not s.quests.done[currentId] then
+						local delivered = math.floor(num(q.delivered, 0, 0, 1e6))
+						local baseWins = math.floor(num(q.baseWins, 0, 0, 1e9))
+						if def.kind == "deliver" then delivered = math.min(delivered, def.amount) end
+						local existing = s.quests.active[currentId]
+						if existing then
+							-- 같은 의뢰의 옛·새 납품 기록은 합산하지 않고 더 진행한 기록을 보존한다.
+							delivered = math.max(delivered, existing.delivered)
+							baseWins = math.max(baseWins, existing.baseWins)
+						end
+						s.quests.active[currentId] = { delivered = delivered, baseWins = baseWins }
 					end
 				end
 			end

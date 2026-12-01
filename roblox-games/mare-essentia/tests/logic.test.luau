@@ -1950,6 +1950,34 @@ do
 	check("cargo kept", back.cargo.iron == 7 and back.basis.iron == 30)
 	check("codex kept", back.discovered.bot_oak == true and back.tech.steam_pump == true)
 	check("quest kept", back.quests.active.q_first_trade.delivered == 2 and back.quests.done.q_spices == true)
+	do
+		local mixed: any = newState("england")
+		mixed.quests.done.pr_england_4 = true
+		mixed.quests.done.ch1_1 = true
+		mixed.quests.done.q_tobacco_oslo = true
+		mixed.quests.active.ch1_1 = { delivered = 6, baseWins = 0 }
+		mixed.quests.active.q_logwood_oslo = { delivered = 6, baseWins = 0 }
+		mixed.quests.active.q_tobacco_amsterdam = { delivered = 5, baseWins = 0 }
+		mixed.quests.active.q_logwood_amsterdam = { delivered = 2, baseWins = 0 }
+		mixed.quests.active.ch1_3 = { delivered = 0, baseWins = 7 }
+		mixed.quests.done.ch1_2 = true
+		mixed.stats.battlesWon = 8
+		mixed.stats.storyChoices = { ch1_captain = "law" }
+		local restored: any = S.State.sanitize(S.State.serialize(mixed))
+		check("quest save: completed active records do not occupy slots", restored.quests.done.ch1_1
+			and restored.quests.active.ch1_1 == nil and restored.quests.done.q_logwood_oslo
+			and restored.quests.active.q_logwood_oslo == nil)
+		check("quest save: old and new delivery progress merged without addition", restored.quests.active.q_logwood_amsterdam.delivered == 5
+			and restored.quests.active.q_tobacco_amsterdam == nil)
+		check("quest save: combat baseline and story choice survive", S.Quest.progress(restored, D.Quests.ById.ch1_3) == 1
+			and restored.stats.storyChoices.ch1_captain == "law")
+		local again: any = S.State.sanitize(S.State.serialize(restored))
+		check("quest save: repeated reload preserves migrated progress", again.quests.active.q_logwood_amsterdam.delivered == 5
+			and again.quests.active.ch1_1 == nil)
+		mixed.quests.active.q_logwood_amsterdam.delivered = 999
+		local capped: any = S.State.sanitize(S.State.serialize(mixed))
+		check("quest save: delivery cannot exceed goal", capped.quests.active.q_logwood_amsterdam.delivered == D.Quests.ById.q_logwood_amsterdam.amount)
+	end
 	check("scholars kept", back.scholarsMet.newton == true)
 	check("nation kept", back.nationId == "sweden" and back.portId == "gothenburg" or back.portId == st.portId)
 
