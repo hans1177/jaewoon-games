@@ -66,7 +66,7 @@ jobs:
       - name: Verify existing causal repair and candidate selection regressions
         run: node --test --test-name-pattern='counterexample|repair fingerprints|repair checks|repair counts|deterministic complex synthesis' qa/vibe2-complex-work-planner.test.mjs
       - name: Verify existing failure classification and repair strategies
-        run: node --test --test-name-pattern='Vibe5.9 repair planning' qa/vibe2-exploration-worker.test.mjs
+        run: node --test --test-name-pattern='Vibe5.9 repair planning|Vibe5.9 candidate tournament|Vibe5.9 machine autoselect' qa/vibe2-exploration-worker.test.mjs
       - name: Install official pinned Luau compiler
         shell: bash
         run: |
