@@ -43,7 +43,7 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
   }
  }
  const seen=new Set(),counterexamples=[],attempts=[],validatedCandidates=[];
- let skippedDuplicate=false,replayUnresolved=false,best=null,validated=0;
+ let skippedDuplicate=false,replayUnresolved=false,best=null,validated=0,staleValidation=false;
  for(const failure of failures){
   if(!failure||failure.sourceDigest!==sourceSha||failure.reproduced!==true||
    typeof failure.failureSignature!=='string'||!failure.failureSignature.trim()||
@@ -67,7 +67,7 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
   const candidate=generate({attempt,counterexamples:[...counterexamples]});
   // [비교 종료] 더 이상 후보가 없다는 명시적 응답은 이미 검증된 안을 폐기하지 않는다.
   // 잘못된 편집 형식이나 범위 위반은 기존대로 차단한다.
-  if(candidate===null&&compareValidated&&best!==null)break;
+  if(candidate===null&&compareValidated&&(best!==null||staleValidation))break;
   if(!Array.isArray(candidate?.edits)||!candidate.edits.length)return {status:'BLOCKED',reason:'NO_SOURCE_DELTA',attempts,sourceWrite:false,runtimeVerified:false};
   // [보호] 반례 수정기는 기존 책임 파일만 편집한다. 숨겨진 새 파일·전체 파일 교체는 허용하지 않는다.
   if((candidate.newFiles!==undefined&&(!Array.isArray(candidate.newFiles)||candidate.newFiles.length))||
@@ -174,6 +174,19 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
     (result.patchFingerprint!==undefined&&result.patchFingerprint!==fingerprint))
    return {status:'BLOCKED',reason:'UNREPRODUCED_OR_UNSCOPED_FAILURE',attempts,sourceWrite:false,runtimeVerified:false};
   counterexamples.push({...result,sourceDigest:sourceSha,patchFingerprint:fingerprint});
+  // [자가수정] 새 반례 발견 전의 합격은 새 반례를 포함한 평가 증거가 아니다.
+  // 독립 재실행기가 없으면 기존 합격 후보를 재선택하지 않고,
+  // 누적 반례를 받은 다음 생성·평가 단계에서 통과한 후보만 비교한다.
+  if(replay===null&&compareValidated&&validatedCandidates.length){
+   for(const accepted of validatedCandidates){
+    accepted.attemptRecord.finalCounterexamplesVerified=false;
+    accepted.attemptRecord.finalFailureSignature=result.failureSignature;
+    accepted.attemptRecord.finalValidationStatus='STALE_AFTER_NEW_COUNTEREXAMPLE';
+   }
+   staleValidation=true;
+   validatedCandidates.length=0;
+   best=null;validated=0;
+  }
  }
  // [최종 인과 검증] 뒤 후보에서 새로 발견된 반례가 앞서 통과한 후보에도 적용되는지 확인한다.
  // 같은 원본/후보 지문으로 모든 추가 반례를 해소한 후보만 최종 선택한다.
@@ -214,6 +227,7 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
   ...(compareValidated?{selection:{evaluated:attempts.length,validated,modifiedFiles:best.fileCount,
    footprint:best.size,fingerprint:best.fingerprint}}:{})};
  return {status:'BLOCKED',reason:replayUnresolved?'COUNTEREXAMPLE_REPLAY_NOT_RESOLVED':
+  staleValidation?'NEW_COUNTEREXAMPLE_REVALIDATION_REQUIRED':
   skippedDuplicate?'REPEATED_PATCH_FINGERPRINT':'REPAIR_BUDGET_EXHAUSTED',
   attempts,counterexamples,sourceWrite:false,runtimeVerified:false};
 }
