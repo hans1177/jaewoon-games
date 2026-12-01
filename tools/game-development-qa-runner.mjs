@@ -5,6 +5,7 @@ import {spawnSync,execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {buildGameDevelopmentMap} from './game-development-sync.mjs';
+import {normalizeQaAssignmentReceipts} from './company-system-ai-queue.mjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const clean=s=>String(s??'').trim().replaceAll('\\','/').replace(/^\.\//,'');
@@ -121,8 +122,16 @@ export function applyQaSourceSynchronization({repoRoot=ROOT,plan,allowedTestFile
 const commonQaSource=/^(?:(?:web|roblox|unity|unreal|godot|uefn)-games\/[a-z0-9_-]+\/.+|tools\/.+|assets\/.+)\.(?:[cm]?js|tsx?|jsx|lua|luau|cs|gd|py|cpp|cc|cxx|h|hpp|html?|css|verse)$/i;
 const commonQaPath=/^qa\/[a-zA-Z0-9_-]+\.test\.mjs$/;
 const protectedQa=/(?:security|immune|save|migration|release|policy|auth|credential|permission|economy|combat|invariant|payment|secret)/i;
-export function assignCommonQaTasks({repoRoot=ROOT,systemQueue={tasks:[]},baseRef,headRef,excludedGameIds=[]}={}){
+export function assignCommonQaTasks({repoRoot=ROOT,systemQueue={tasks:[]},baseRef,headRef,excludedGameIds=[],assignmentRun=null}={}){
   const base=qaRevision(repoRoot,baseRef),head=qaRevision(repoRoot,headRef);
+  const previousReceipts=normalizeQaAssignmentReceipts(systemQueue.qaAssignmentReceipts);
+  let receipt=null;
+  if(assignmentRun){
+    receipt=normalizeQaAssignmentReceipts([{runId:assignmentRun.runId,head,createdAt:assignmentRun.createdAt}])[0];
+    if(!receipt)throw Error('QA_COMMON_ASSIGNMENT_RUN_INVALID');
+    if(previousReceipts.some(row=>row.runId===receipt.runId&&row.head===head))
+      return {queue:systemQueue,added:[],unresolved:[],base,head,receiptAdded:false};
+  }
   const tracked=qaGit(repoRoot,['ls-files','-z','--cached']).split('\0').filter(Boolean);
   const trackedSet=new Set(tracked),excluded=new Set(excludedGameIds);
   const diff=qaGit(repoRoot,['diff','--name-only','-z',base,head,'--']).split('\0').filter(Boolean);
@@ -165,7 +174,9 @@ export function assignCommonQaTasks({repoRoot=ROOT,systemQueue={tasks:[]},baseRe
       blastRadius:gameId?'game-qa:'+gameId:'shared-qa:'+testPath});
     added.push(id);
   }
-  return {queue:{...systemQueue,tasks},added,unresolved,base,head};
+  // 회수 기록과 실제 배정을 같은 큐 변경으로 저장한다. 검사 통과 증거가 아니다.
+  const qaAssignmentReceipts=receipt?normalizeQaAssignmentReceipts([...previousReceipts,receipt]):null;
+  return {queue:{...systemQueue,tasks,...(receipt?{qaAssignmentReceipts}:{})},added,unresolved,base,head,receiptAdded:Boolean(receipt)};
 }
 function qaSyncReport(plan){
   return {base:plan.base,head:plan.head||null,changes:plan.changes,affected:plan.affected,
@@ -314,8 +325,10 @@ function main(){
     const queuePath=String(options['system-queue']||'');
     if(!queuePath||!options['sync-base']||!options['sync-head'])throw Error('QA_COMMON_ASSIGNMENT_INPUT_REQUIRED');
     const policy=JSON.parse(fs.readFileSync(path.join(repoRoot,'company-learning/platform-release-roadmap.json'),'utf8'));
-    const result=assignCommonQaTasks({repoRoot,systemQueue:JSON.parse(fs.readFileSync(queuePath,'utf8')),baseRef:options['sync-base'],headRef:options['sync-head'],excludedGameIds:policy?.ownerCanonicalRules?.ownerExclusiveDevelopment?.gameIds||[]});
-    if(result.added.length)fs.writeFileSync(queuePath,JSON.stringify(result.queue,null,2)+'\n');
+    const assignmentRun=options['assignment-run']||options['assignment-created']
+      ? {runId:options['assignment-run'],createdAt:options['assignment-created']}:null;
+    const result=assignCommonQaTasks({repoRoot,systemQueue:JSON.parse(fs.readFileSync(queuePath,'utf8')),baseRef:options['sync-base'],headRef:options['sync-head'],excludedGameIds:policy?.ownerCanonicalRules?.ownerExclusiveDevelopment?.gameIds||[],assignmentRun});
+    if(result.added.length||result.receiptAdded)fs.writeFileSync(queuePath,JSON.stringify(result.queue,null,2)+'\n');
     console.log('QA_COMMON_ASSIGNMENT_ADDED='+result.added.length);
     console.log('QA_COMMON_ASSIGNMENT_UNRESOLVED='+JSON.stringify(result.unresolved));
     return;
