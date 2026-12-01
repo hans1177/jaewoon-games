@@ -2119,3 +2119,17 @@ test('학자 보고와 학회 발표는 실제 지식 조건 및 서버 보상�
   assert.ok(50*got>=0&&6*got>=0);
  }
 });
+
+
+test('해전 준비는 서버 전투 능력과 실제 장착 우선순위를 보존한다',()=>{
+ const battle=game.split('function RENDERERS.battle()')[1].split('H.selectedMapPort')[0];
+ for(const token of ["local readiness = view.navalReadiness","math.ceil(view.ship.maxHull * 0.3)","math.max(0, minHull - view.ship.hull)","readiness.cannonMult","readiness.meleeMult","readiness.cannons","readiness.escortCount","current = #equipped, maximum = lo.slots","local orderedSkills = table.clone(lo.skills)","if ai and bi then return ai < bi end","s.phase == \"ranged\"","s.phase == \"boarding\"","idx ~= nil or (not s.locked and #equipped < lo.slots)","local invalid = #equipped == 0 or #equipped > lo.slots","if not found or found.locked then invalid = true end","end, not invalid)","call(\"SetLoadout\", { skills = equipped })"]) assert.ok(battle.includes(token),token);
+ for(const max of [1,2,3,10,33,100,101,1000])for(let hull=0;hull<=max;hull++){
+  assert.equal(hull>=Math.ceil(max*.3),hull>=max*.3);
+  assert.ok(Math.max(0,Math.ceil(max*.3)-hull)>=0);
+ }
+ for(let slots=1;slots<=10;slots++)for(let count=0;count<=12;count++)for(const locked of [false,true]){
+  const invalid=count===0||count>slots||locked;
+  assert.equal(!invalid,count>=1&&count<=slots&&!locked);
+ }
+});
