@@ -1066,8 +1066,8 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
       }catch{/* 누락·손상 상태는 학습 없이 기존 검증 경로를 계속한다. */}
     }
     const domain=clean(req.algorithmSpec.domain).toUpperCase();
-    const inherited=retrieveVerifiedAlgorithmConcepts({stateInput:memory,
-      platform:target,domain});
+    const {concepts:inherited,blocked:blockedKnowledge}=retrieveVerifiedAlgorithmConcepts({stateInput:memory,
+      platform:target,domain,gameId:clean(order.selectedTask?.gameId||order.gameId),includeEvidence:true});
     const meta=preferVerifiedAlgorithmStrategy({stateInput:memory,platform:target,domain});
     const explicitConcepts=req.algorithmSpec.verifiedConcepts??order.vibe59VerifiedAlgorithmConcepts;
     const selectedStrategy=req.algorithmSpec.strategy??(meta.strategy==='BOUNDED_AST_EVOLUTION_CEGIS'?'evolution':
@@ -1101,6 +1101,7 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
       vibe59AlgorithmLearning:{source:learningSource,domain,preferredStrategy:meta.strategy,
         requestedStrategy:selectedStrategy||null,
         retrievedKnowledgeIds:explicitConcepts==null?inherited.map(row=>row.evidenceId):[],
+        blockedKnowledge,preferredStrategyEvidenceIds:meta.evidenceIds||[],
         freshQaRequired:true,runtimeVerified:false},
       sourceFunctionRewrite:true,sourceFunctionAutoLocated:!clean(find),
       sourceBeforeSha256:sha(content),
