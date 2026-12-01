@@ -16,7 +16,7 @@
 비밀값은 환경변수(DROPBOX_APP_KEY / DROPBOX_APP_SECRET / DROPBOX_REFRESH_TOKEN)로만 받고 출력하지 않는다.
 사용: dropbox_inbox.py [--dry-run] [--local <폴더>]   (--local: 드롭박스 대신 로컬 폴더로 시험)
 """
-import base64, datetime, hashlib, io, json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import base64, datetime, hashlib, io, json, os, re, struct, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GAME = os.path.join(REPO, "roblox-games", "mare-essentia")
@@ -249,18 +249,31 @@ def main():
     accepted, rejected = [], []
     tmpdir = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "dropbox_inbox")
     os.makedirs(tmpdir, exist_ok=True)
-    for e in src.list():
+    entries = src.list()
+    entry_by_path = {e["path_display"].lower(): e for e in entries}
+    for e in entries:
         path = e["path_display"]
         rel = path[len(ROOT_FOLDER) + 1:]
         if "/" not in rel or rel.startswith("_"):
             continue
         kind, fn = rel.split("/", 1)
+        # 주민 자체 원본은 GLB와 라이선스를 한 쌍으로 처리한다.
+        if kind == "People" and re.fullmatch(r"(?:outfit_|hair_|acc_)[a-z0-9_]+(?:\.glb)?\.license\.json", fn):
+            continue
+        resident = kind == "People" and re.fullmatch(r"(?:outfit_|hair_|acc_)[a-z0-9_]+\.glb", fn)
+        proof_entry = None
+        if resident:
+            proof_entry = entry_by_path.get((path + ".license.json").lower()) or entry_by_path.get((path[:-4] + ".license.json").lower())
+        proof_hash = proof_entry.get("content_hash") if proof_entry else None
         prev = state["files"].get(path)
         if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") != "recheck":
-            if prev.get("status") != "pending_review":
+            if resident:
+                if prev.get("residentProofChecked") is True and prev.get("proofContentHash") == proof_hash:
+                    continue
+            elif prev.get("status") != "pending_review":
                 continue
             card = "CardArt/" + os.path.splitext(fn)[0]
-            if (approved_doc.get("approved", {}).get(card) != prev.get("sha256")
+            if not resident and (approved_doc.get("approved", {}).get(card) != prev.get("sha256")
                     or (fn != "ency_tab_sheet.png" and approved_doc.get("modelOriginals", {}).get(card, {}).get("sourceSha256") != prev.get("sha256"))):
                 continue
         rec = {"content_hash": e.get("content_hash"), "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "kind": kind}
@@ -287,6 +300,81 @@ def main():
         if result and not why:
             out_name, data = result
             digest = hashlib.sha256(data).hexdigest()
+            # [주민 재질 증빙] 실제 내장 텍스처와 원본 해시를 검사한다. 시각·고증·착용 승인은 생성하지 않는다.
+            if resident:
+                rec.update(residentProofChecked=True, proofContentHash=proof_hash, file=out_name, sha256=digest)
+                proof = None
+                try:
+                    if not proof_entry:
+                        raise ValueError("원본 라이선스 대기")
+                    proof = json.loads(src.download(proof_entry["path_display"], 65536))
+                    if (not isinstance(proof, dict) or proof.get("license") != "PROJECT_ORIGINAL_ART"
+                            or proof.get("source") != "owner-directed-original-resident-appearance"
+                            or proof.get("projectOriginal") is not True or proof.get("ownerDirective") != "2026-11-30"
+                            or not all(proof.get(k) for k in ("author", "tool", "date"))
+                            or proof.get("sourceSha256") != digest or proof.get("sourceGitBlobSha1") != blob_sha(data)
+                            or proof.get("bytes") != len(data)):
+                        raise ValueError("원본 라이선스 또는 해시 불일치")
+                    if len(data) < 28 or struct.unpack_from("<4sII", data) != (b"glTF", 2, len(data)):
+                        raise ValueError("GLB 머리 오류")
+                    size, tag = struct.unpack_from("<II", data, 12)
+                    end = 20 + size
+                    if tag != 0x4e4f534a or end + 8 > len(data):
+                        raise ValueError("GLB JSON 오류")
+                    gltf = json.loads(data[20:end])
+                    bin_size, bin_tag = struct.unpack_from("<II", data, end)
+                    if bin_tag != 0x004e4942 or end + 8 + bin_size != len(data):
+                        raise ValueError("GLB 내장 바이너리 오류")
+                    maps = {key: set() for key in ("pbrColorMap", "pbrNormalMap", "pbrRoughnessMetallicMap")}
+                    triangles = 0
+                    for mesh in gltf.get("meshes", []):
+                        for primitive in mesh["primitives"]:
+                            count = gltf["accessors"][primitive["indices"]]["count"]
+                            if primitive.get("mode", 4) != 4 or count <= 0 or count % 3 or "TEXCOORD_0" not in primitive["attributes"]:
+                                raise ValueError("삼각면 또는 UV 오류")
+                            triangles += count // 3
+                            material = gltf["materials"][primitive["material"]]
+                            pbr = material["pbrMetallicRoughness"]
+                            for key, tex in (("pbrColorMap", pbr["baseColorTexture"]), ("pbrNormalMap", material["normalTexture"]), ("pbrRoughnessMetallicMap", pbr["metallicRoughnessTexture"])):
+                                img = gltf["images"][gltf["textures"][tex["index"]]["source"]]
+                                view = gltf["bufferViews"][img["bufferView"]]
+                                start = view.get("byteOffset", 0)
+                                length = view["byteLength"]
+                                if "uri" in img or view.get("buffer", 0) != 0 or start < 0 or length <= 0 or start + length > bin_size:
+                                    raise ValueError("내장 재질 범위 오류")
+                                from PIL import Image
+                                with Image.open(io.BytesIO(data[end + 8 + start:end + 8 + start + length])) as im:
+                                    im.verify()
+                                maps[key].add(hashlib.sha256(data[end + 8 + start:end + 8 + start + length]).hexdigest())
+                    if triangles <= 0 or triangles != proof.get("triangles") or not all(maps.values()):
+                        raise ValueError("원본 삼각면 또는 재질 증빙 불일치")
+                    proof.update(pbrVersion=proof.get("pbrVersion", 5), **{key: sorted(value) for key, value in maps.items()})
+                    reviewed = (proof.get("visualQualityApproved") is True and proof.get("historicalFitVerified") is True
+                                and proof.get("r15FitQa") == "PASS" and proof.get("reviewedSha256") == digest
+                                and proof.get("registrationStatus") == "APPROVED_SOURCE_VISUAL_FIT"
+                                and triangles <= 6000)
+                    if reviewed and blob_sha(data) not in known:
+                        rec.update(status="accepted")
+                        accepted.append((kind, out_name, data, digest, path, proof))
+                    elif reviewed:
+                        rec.update(status="already_approved", reason="동일 원본 보존")
+                    else:
+                        rec.update(status="pending_review", reason="삼각면 예산 초과" if triangles > 6000 else "시각·고증·R15 검수 대기")
+                        if not dry:
+                            hold = os.path.join(GAME, "assets", "inbox-hold", "People")
+                            os.makedirs(hold, exist_ok=True)
+                            target = os.path.join(hold, out_name)
+                            if not os.path.isfile(target) or hashlib.sha256(open(target, "rb").read()).hexdigest() == digest:
+                                with open(target, "wb") as f:
+                                    f.write(data)
+                                with open(target + ".license.json", "w", encoding="utf-8") as f:
+                                    json.dump(proof, f, ensure_ascii=False, indent=2)
+                            else:
+                                rec["reason"] = "기존 검수 원본과 이름 충돌; 원본 보존"
+                except (ValueError, KeyError, TypeError, IndexError, OSError, RuntimeError, struct.error) as err:
+                    rec.update(status="pending_review", reason="주민 재질·증빙 검수 대기: " + str(err)[:140])
+                state["files"][path] = rec
+                continue
             # 독립 원본 16종의 시각 검수와 합성 증빙 없이 기존 시트를 자동 승인하지 않는다.
             if kind == "CardArt" and fn == "ency_tab_sheet.png":
                 card = "CardArt/ency_tab_sheet"
@@ -338,7 +426,7 @@ def main():
                 rec.update(status="accepted", file=out_name, sha256=digest)
                 if MODEL_NOTES.get(fn):
                     rec["reason"] = MODEL_NOTES[fn] + " (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
-                accepted.append((kind, out_name, data, digest, path))
+                accepted.append((kind, out_name, data, digest, path, None))
         if why:
             rec.update(status="rejected", reason=why)
             rejected.append((path, why))
@@ -348,11 +436,11 @@ def main():
         log("  거부:", p, "—", why)
     if dry:
         return
-    for kind, name, data, digest, path in accepted:
+    for kind, name, data, digest, path, proof in accepted:
         d = os.path.join(GAME, "assets", "inbox", kind)
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, name), "wb").write(data)
-        json.dump({
+        json.dump(proof if proof is not None else {
             "license": "PROJECT_ORIGINAL_ART", "author": "hans1177 (owner)",
             "source": "dropbox:" + path, "sha256": digest,
             "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
