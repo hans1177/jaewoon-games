@@ -1187,10 +1187,14 @@ test('공통 메뉴의 소제목 여백과 가로 화면 선택 탭의 두 줄 �
   const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
   const tabs = game.split('function H.renderTabs()')[1].split('-- 모든 시설 창 오른쪽')[0];
   const header = game.split('local function mkHeader(')[1].split('-- 메인 화면 구조')[0];
-  for (const key of ['UDim2.new(1, -8, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 7)','UDim2.fromOffset(4, H.mobileUI.MenuIcon + 5)','caption.TextWrapped = true','caption.TextTruncate = Enum.TextTruncate.None']) {
+  for (const key of ['caption.TextWrapped = true','caption.TextTruncate = Enum.TextTruncate.None']) {
     assert.ok(layout.includes(key),key);
     assert.ok(tabs.includes(key),key);
   }
+  for(const key of ['UDim2.new(1, -4, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 9)','UDim2.fromOffset(2, H.mobileUI.MenuIcon + 4)']) assert.ok(layout.includes(key),key);
+  for(const key of ['UDim2.new(1, -8, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 7)','UDim2.fromOffset(4, H.mobileUI.MenuIcon + 5)']) assert.ok(tabs.includes(key),key);
+  assert.ok(mobile.TabCompactHeight-mobile.MenuIcon-9>=2*mobile.TextMin);
+  assert.ok(mobile.MenuIcon+4+mobile.TabCompactHeight-mobile.MenuIcon-9<=mobile.TabCompactHeight);
   assert.ok(tabs.includes('marker.Size = UDim2.fromOffset(7, 7)'));
   assert.ok(header.includes('pad.PaddingRight = UDim.new(0, 10)'));
   assert.ok(header.includes('pad.PaddingTop = UDim.new(0, 4)'));
@@ -1951,7 +1955,7 @@ test('공통 메뉴의 설명 요약은 전체 상세 정보와 핵심 판단 �
  const rule=game.split('function H.canCompactDescription(text)')[1].split('function render()')[0];
  const home=game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
  assert.ok(row.includes('detail:SetAttribute("MenuOriginalText", subtitle)'));
- for(const token of ['ulen(text) <= 52','isList(text)','string.find(text, "[%d\\n]")','"조건", "필요", "부족", "잠김"','d.Text ~= H.rich(full)','d.AutomaticSize == Enum.AutomaticSize.Y','d:SetAttribute("FullText", full)','H.showFullText(d, full)','H.mobileUI.TouchMin']) assert.ok(rule.includes(token),token);
+ for(const token of ['ulen(text) <= 52','isList(text)','string.match(text, "[%d\\n]")','"조건", "필요", "부족", "잠김"','d.Text ~= H.rich(full)','d.AutomaticSize == Enum.AutomaticSize.Y','d:SetAttribute("FullText", full)','H.showFullText(d, full)','H.mobileUI.TouchMin']) assert.ok(rule.includes(token),token);
  for(const token of ['ds:SetAttribute("FullText", it.desc)','H.showFullText(ds, it.desc)','H.canCompactDescription(it.desc)','math.max(260, math.floor((cellH or 156) * 1.15))','math.max(if desc:GetAttribute("CompactDone") then H.mobileUI.TouchMin else 0','actualH = math.max(actualH, y +']) assert.ok(grid.includes(token),token);
  assert.ok(home.includes('cardHeight = math.max(cardHeight, measured.Y + 52)'));
  assert.ok(home.includes('alternative.text .. "\\n" .. tostring(alternative.progress or "")'));
@@ -1971,4 +1975,21 @@ test('주점 의뢰와 함대전 목록은 판단 수치와 상세 원문을 분
  for(const token of ["local summary = string.format(\"%d차수 · Lv.%d\\n보상 %s코인\"","H.commas(c.coins)","if c.blocked then summary","c.blocked == nil and w == nil","H.warListReturn"]) assert.ok(war.includes(token),token);
  assert.equal([...board.matchAll(/H\.showFullText\(row, j\.name/g)].length,2);
  assert.equal(mobile.TouchMin,44);
+});
+
+test('은행과 외교·시장·동료의 판단 정보 및 좁은 화면 입력 영역을 보존한다',()=>{
+ const bank=game.split('bar.Name = "BankAmountSelector"')[1].split('if view.exchange then')[0];
+ for(const token of ['H.commas(b.deposit + depositAmount)','H.commas(coins + withdrawAmount)','H.commas(coins + borrowAmount)','H.commas(coins - repayAmount)','mkRow(list, action.title, action.sub']) assert.ok(bank.includes(token),token);
+ const diplo=game.split('function RENDERERS.diplomacy()')[1].split('function RENDERERS.map()')[0];
+ for(const token of ['local summary = string.format("%s 대 %s · %d년까지"','H.showFullText(row, w.title','tostring(w.text or "")']) assert.ok(diplo.includes(token),token);
+ const market=game.split('function RENDERERS.market()')[1].split('function RENDERERS.route()')[0];
+ for(const token of ['local titleHeight = math.max(22','local inputY = 12 + titleHeight','inputY + 54','inputY + (if narrow then 110 else 50)']) assert.ok(market.includes(token),token);
+ const crew=game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
+ for(const token of ['H.menuRestoreScroll = H.crewListReturn','H.crewListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }','"영입 조건 잠김 · " .. c.blocked','desc = if selected then c.summary else nil']) assert.ok(crew.includes(token),token);
+ for(const w of [120,160,220,280,299,300,375,568,832]) for(const th of [22,44,88,132]){
+   const narrow=w<300,y=12+th,h=y+(narrow?110:50),postY=narrow?y+54:y,btnH=narrow?48:44;
+   assert.ok(y>=8+th+4 && postY+btnH<=h);
+   if(narrow) assert.ok(y+48<=postY);
+   else assert.ok(w*.58-12>=44&&w*.42-8>=44);
+ }
 });
