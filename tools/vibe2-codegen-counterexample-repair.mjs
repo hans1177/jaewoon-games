@@ -45,8 +45,11 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
  const seen=new Set(),counterexamples=[],attempts=[];
  let skippedDuplicate=false,replayUnresolved=false,best=null,validated=0;
  for(const failure of failures){
-  if(failure.sourceDigest!==sourceSha||failure.reproduced!==true||!failure.failureSignature||
-   !Array.isArray(failure.responsibleSymbols)||failure.responsibleSymbols.length<1||failure.responsibleSymbols.length>2)
+  if(!failure||failure.sourceDigest!==sourceSha||failure.reproduced!==true||
+   typeof failure.failureSignature!=='string'||!failure.failureSignature.trim()||
+   !Array.isArray(failure.responsibleSymbols)||failure.responsibleSymbols.length<1||failure.responsibleSymbols.length>2||
+   failure.responsibleSymbols.some(id=>typeof id!=='string'||!id.trim()||
+    (sourceIndex!==null&&!writableSymbols.has(id))))
    return {status:'BLOCKED',reason:'UNVERIFIED_COUNTEREXAMPLE',attempts,sourceWrite:false,runtimeVerified:false};
   if(failure.patchFingerprint)seen.add(failure.patchFingerprint);
   counterexamples.push(failure);
@@ -115,20 +118,34 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
   if(result&&typeof result.then==='function')throw Error('VIBE2_REPAIR_SYNCHRONOUS_ORACLE_REQUIRED');
   // [수정 후 재실행] 테스트 통과만으로 과거 오류가 해결됐다고 추정하지 않는다.
   // 동일 원본 해시와 정확한 후보 지문에 연결된 재실행 증거를 모두 요구한다.
-  let unresolved=null;
+  let unresolved=null,unresolvedObservation=false;
   if(result?.pass===true&&replay!==null){
-   for(const failure of failures){
+   // [자가수정] 처음 주어진 오류뿐 아니라 앞 후보가 새로 만든 검증된 반례도 다시 실행한다.
+   // 동일한 반례 기록은 한 번만 실행하되 다른 입력/실패 증거를 같은 서명으로 덮지 않는다.
+   const replayed=new Set();
+   for(const failure of counterexamples){
+    const replayKey=JSON.stringify([failure.failureSignature,failure.responsibleSymbols.slice().sort(),
+      failure.counterexampleId??null,failure.scenarioId??null,failure.args??null,failure.initialState??null,
+      failure.replayOriginFingerprint??failure.patchFingerprint??'']);
+    if(replayed.has(replayKey))continue;
+    replayed.add(replayKey);
     const after=replay({phase:'AFTER',sourceDigest:sourceSha,failure,candidate,fingerprint});
     if(after&&typeof after.then==='function')throw Error('VIBE2_REPAIR_SYNCHRONOUS_REPLAY_REQUIRED');
     if(after?.sourceDigest!==sourceSha||after?.failureSignature!==failure.failureSignature||
       after?.patchFingerprint!==fingerprint||after?.reproduced!==false){
-     unresolved=failure;break;
+     unresolved=failure;
+     unresolvedObservation=after?.sourceDigest===sourceSha&&after?.failureSignature===failure.failureSignature&&
+      after?.patchFingerprint===fingerprint&&after?.reproduced===true;
+     break;
     }
    }
   }
   const passed=result?.pass===true&&unresolved===null;
   attempts.push({attempt:attempt+1,fingerprint,pass:passed,
-   ...(replay!==null?{causalReplayVerified:passed}: {})});
+   ...(replay!==null?{causalReplayVerified:passed}: {}),
+   ...(!passed?{failureSignature:unresolved?.failureSignature||result?.failureSignature||null,
+    failureEvidence:unresolved!==null?(unresolvedObservation?'REPRODUCED':'REPLAY_UNVERIFIED'):
+      (result?.reproduced===true?'REPORTED_REPRODUCED':'UNVERIFIED')}: {})});
   if(passed){
    validated++;
    // [후보 비교] 서로 독립적으로 통과한 후보 중 수정 파일 수, 변경 면적이 작은 안을 선택한다.
@@ -142,11 +159,16 @@ export function runCodegenCounterexampleRepair({generate,evaluate,sourceDigest:s
   }
   if(unresolved!==null){
    replayUnresolved=true;
-   counterexamples.push({...unresolved,sourceDigest:sourceSha,patchFingerprint:fingerprint});
+   if(unresolvedObservation)counterexamples.push({...unresolved,sourceDigest:sourceSha,patchFingerprint:fingerprint,
+    replayOriginFingerprint:unresolved.replayOriginFingerprint??unresolved.patchFingerprint??''});
    continue;
   }
-  if(result?.reproduced!==true||!result.failureSignature||!Array.isArray(result.responsibleSymbols)||
-    result.responsibleSymbols.length<1||result.responsibleSymbols.length>2)
+  if(result?.reproduced!==true||typeof result.failureSignature!=='string'||!result.failureSignature.trim()||
+    !Array.isArray(result.responsibleSymbols)||result.responsibleSymbols.length<1||result.responsibleSymbols.length>2||
+    result.responsibleSymbols.some(id=>typeof id!=='string'||!id.trim()||
+     (sourceIndex!==null&&!writableSymbols.has(id)))||
+    (result.sourceDigest!==undefined&&result.sourceDigest!==sourceSha)||
+    (result.patchFingerprint!==undefined&&result.patchFingerprint!==fingerprint))
    return {status:'BLOCKED',reason:'UNREPRODUCED_OR_UNSCOPED_FAILURE',attempts,sourceWrite:false,runtimeVerified:false};
   counterexamples.push({...result,sourceDigest:sourceSha,patchFingerprint:fingerprint});
  }
