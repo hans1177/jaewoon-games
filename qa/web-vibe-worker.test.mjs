@@ -1567,8 +1567,15 @@ test('Vibe5.9 automatically probes zero denominators and bounded numeric extreme
  assert.ok(d.issues.some(row=>row.args[1]===0&&row.reason==='NON_FINITE_OUTPUT'));
  assert.ok(d.issues.every(row=>row.args.every((n,i)=>n>=d.ranges[i][0]&&n<=d.ranges[i][1])));
  assert.deepEqual(synthesizeVibe59NumericAlgorithm({spec}).boundaryDiagnostics,d);
- assert.throws(()=>synthesizeVibe59NumericAlgorithm({spec:{...spec,requireFiniteBoundary:true}}),
-  /VIBE59_ALGORITHM_BOUNDARY_FAILURE/);
+ // 기존에는 즉시 탈락했지만, 이제는 제한된 재탐색으로 안전 후보를 찾을 수 있다.
+ let strict;
+ try{strict=synthesizeVibe59NumericAlgorithm({spec:{...spec,requireFiniteBoundary:true}});}
+ catch(error){assert.match(error.message,/VIBE59_ALGORITHM_BOUNDARY_FAILURE/);}
+ if(strict){
+  assert.equal(strict.boundaryDiagnostics.finiteWithinTestedBounds,true);
+  assert.ok(strict.boundaryDiagnostics.repairRounds>0);
+  assert.equal(strict.casesPassed,5);
+ }
  assert.equal(result.runtimeVerified,false);
 });
 test('Vibe5.9 boundary diagnostics preserve signed zero and never fabricate additional oracle cases',()=>{
@@ -1593,4 +1600,42 @@ test('Vibe5.9 rendered negative constants cannot become decrement tokens',()=>{
  assert.equal(r.boundaryDiagnostics.emittedKnownCasesPassed,5);
  assert.equal(vm.runInNewContext(r.expression,{x:12}),13);
  assert.equal(renderVibe59NumericLuaAST(['-',['param',0],['const',-1]],['x']), '(x-(-1))');
+});
+
+
+// [자가수정] 유한성 요구를 정답으로 위조하지 않고 기존 탐색기에 반례 제약만 전달한다.
+test('Vibe5.9 repairs nonfinite boundary candidates using a bounded second search',()=>{
+ const points=[[2,1],[6,3],[12,4],[14,2],[-12,-3]];
+ const rows=points.map(args=>({args,output:args[0]/args[1]}));
+ const safe={verified:true,evidenceId:'bounded-division',proof:{independentQa:'PASS',regression:'PASS',
+  runtime:'PASS',actualPlatformRuntime:true},
+  ast:['select',['gt',['abs',['param',1]],['const',0.5]],
+   ['/',['param',0],['param',1]],['param',0]]};
+ const spec={parameters:['x','y'],strategy:'evolution',maxDepth:4,maxGenerations:2,
+  examples:rows.slice(0,3),holdouts:rows.slice(3),verifiedConcepts:[safe]};
+ const initial=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(initial.boundaryDiagnostics.finiteWithinTestedBounds,false);
+ assert.equal(initial.boundaryDiagnostics.repairRounds,0);
+ const fixed=synthesizeVibe59NumericAlgorithm({spec:{...spec,requireFiniteBoundary:true}});
+ assert.equal(fixed.boundaryDiagnostics.finiteWithinTestedBounds,true);
+ assert.ok(fixed.boundaryDiagnostics.repairRounds>=1&&fixed.boundaryDiagnostics.repairRounds<=2);
+ assert.ok(fixed.boundaryDiagnostics.finiteCounterexampleCount>0);
+ assert.equal(fixed.casesPassed,5);
+ assert.equal(fixed.fitness.accuracy,1);
+ assert.equal(fixed.boundaryDiagnostics.expectedOutputsVerified,false);
+ assert.equal(fixed.runtimeVerified,false);
+ assert.equal(fixed.sourceWrite,false);
+ for(const [x,y] of points)assert.equal(vm.runInNewContext(fixed.expression,{x,y}),x/y);
+ for(const y of [0,-0,1e-10,-1e-10])assert.ok(Number.isFinite(vm.runInNewContext(fixed.expression,{x:1,y})));
+ assert.deepEqual(synthesizeVibe59NumericAlgorithm({spec:{...spec,requireFiniteBoundary:true}}),fixed);
+});
+test('Vibe5.9 does not spend boundary repair rounds on already finite candidates',()=>{
+ const spec={parameters:['x'],strategy:'evolution',requireFiniteBoundary:true,
+  examples:[-2,1,3].map(x=>({args:[x],output:x})),
+  holdouts:[-10,10].map(x=>({args:[x],output:x}))};
+ const result=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(result.boundaryDiagnostics.repairRounds,0);
+ assert.equal(result.boundaryDiagnostics.finiteCounterexampleCount,0);
+ assert.equal(result.fitness.generations,0);
+ assert.equal(result.casesPassed,5);
 });

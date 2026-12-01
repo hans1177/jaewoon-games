@@ -112,7 +112,7 @@ export function composeVibe59Systems({systems:chosen=[],bindings=[]}={}){
 
 // [메인] 동일 Vibe5.9 수치 합성기의 AST 진화 탐색. 소스 실행 없이 제한된 AST만 평가한다.
 // 기존 열거 탐색과 반례 루프를 공유한다. 외부 코드/논문 원문은 실행하거나 복제하지 않는다.
-function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec,operationBound}){
+function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec,operationBound,finiteRows=[]}){
   const valid=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e9;
   const close=(a,b)=>valid(a)&&(b===0?Object.is(a,b):Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(b)));
   const operators=['+','-','*','/','%','min','max','gt','lt'];
@@ -234,13 +234,13 @@ function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec,oper
     const error=activeRows.reduce((sum,i)=>sum+
       (valid(values[i])?Math.min(1000,Math.abs(values[i]-rows[i].output)/Math.max(1,Math.abs(rows[i].output))):1000),0);
     const risk=(key.match(/"\/"|"%"|"select"/g)||[]).length;
-    const signature=activeRows.map(i=>signatureValue(values[i])).join('|');
+    const signature=[...activeRows,...finiteRows].map(i=>signatureValue(values[i])).join('|');
     const novelty=semantic.has(signature)?0:1;
     semantic.add(signature);candidatesConsidered++;
     const row={ast,values,expr:render(ast),cost:size(ast),variables:key.includes('"param"')?1:0,
       depth:depth(ast),error,risk,novelty,generation:gen};
     all.push(row);
-    if(row.variables&&activeRows.every(i=>close(values[i],rows[i].output))){
+    if(row.variables&&activeRows.every(i=>close(values[i],rows[i].output))&&finiteRows.every(i=>valid(values[i]))){
       row.operationUpperBound=operationBound(ast);
       if(!found||row.operationUpperBound<found.operationUpperBound||
         (row.operationUpperBound===found.operationUpperBound&&
@@ -280,7 +280,7 @@ function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec,oper
     const best=[...all].sort((a,b)=>a.error-b.error||a.risk-b.risk||a.cost-b.cost||a.expr.localeCompare(b.expr));
     const chosen=new Map();
     for(const row of best){
-      const signature=activeRows.map(i=>signatureValue(row.values[i])).join(',');
+      const signature=[...activeRows,...finiteRows].map(i=>signatureValue(row.values[i])).join(',');
       if(chosen.has(signature)&&chosen.size>=16)continue;
       chosen.set(signature,row);
       if(chosen.size>=56)break;
@@ -352,7 +352,8 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
   const fixed=[...new Set(constants)];
   const valid=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e9;
   const close=(a,b)=>valid(a)&&(b===0?Object.is(a,b):Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(b)));
-  const original=new Set(rows.map((row,i)=>i));
+  const knownCount=rows.length,original=new Set(rows.map((row,i)=>i)),finiteRows=new Set();
+  let boundaryRepairRounds=0;
   const active=new Set(examples.map((_,i)=>i));
   const seenCounterexamples=[],maxDepth=Math.max(1,Math.min(4,Number.isInteger(spec.maxDepth)?spec.maxDepth:3));
   let searched=0,passes=0,selected=null;
@@ -376,7 +377,7 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
   function attempt(){
     const candidates=[],semantic=new Map();
     const normalized=value=>valid(value)?(Object.is(value,-0)?'-0':Number(value.toPrecision(10)).toString()):'invalid';
-    const signature=values=>[...active].map(i=>normalized(values[i])).join('|');
+    const signature=values=>[...active,...finiteRows].map(i=>normalized(values[i])).join('|');
     const error=values=>[...active].reduce((sum,i)=>sum+Math.min(100000,
       valid(values[i])?(values[i]===0&&rows[i].output===0&&!Object.is(values[i],rows[i].output)?1:
         Math.abs(values[i]-rows[i].output)/Math.max(1,Math.abs(rows[i].output))):100000),0);
@@ -406,7 +407,8 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
       ['max',(a,b)=>Math.max(a,b)]
     ];
     function best(){
-      const eligible=[...semantic.values()].filter(x=>x.variables&&[...active].every(i=>close(x.values[i],rows[i].output)))
+      const eligible=[...semantic.values()].filter(x=>x.variables&&[...active].every(i=>close(x.values[i],rows[i].output))
+        &&[...finiteRows].every(i=>valid(x.values[i])))
         .sort((a,b)=>operationBound(a.ast)-operationBound(b.ast)||a.cost-b.cost||a.expr.localeCompare(b.expr));
       return eligible[0]||null;
     }
@@ -444,21 +446,6 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
     }
     return null;
   }
-  // 반례를 찾을 때마다 탐색 제약에 넣는다. 검증 예시는 탐색 초기 학습에 사용하지 않는다.
-  for(let round=0;round<=holdouts.length;round++){
-    const evolved=spec.strategy==='evolution'||spec.astEvolution===true
-      ?evolveVibe59NumericAST({params,constants:fixed,rows,active,maxDepth,spec,operationBound}):null;
-    const candidate=evolved||attempt()||evolveVibe59NumericAST({params,constants:fixed,rows,active,maxDepth,spec,operationBound});
-    if(evolved)searched+=evolved.candidatesConsidered;
-    else if(Array.isArray(candidate?.ast)&&Number.isSafeInteger(candidate.candidatesConsidered))
-      searched+=candidate.candidatesConsidered;
-    if(!candidate)break;
-    const mismatch=[...original].find(i=>!close(candidate.values[i],rows[i].output));
-    if(mismatch===undefined){selected=candidate;passes=rows.length;break;}
-    if(active.has(mismatch))break;
-    active.add(mismatch);seenCounterexamples.push(mismatch-examples.length);
-  }
-  if(!selected)throw Error('VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
   // [적대적 수치 검사] 관측된 입력 범위 안에서만 경계·제로·복합 입력을 생성한다.
   // 명시된 정답이 없는 입력은 수치 안전성 진단이며 정확도 학습이나 런타임 증명이 아니다.
   if(spec.requireFiniteBoundary!==undefined&&typeof spec.requireFiniteBoundary!=='boolean')
@@ -485,34 +472,64 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
       const args=[...center];args[j]=value;addProbe(args);
     }
   }
-  // [출력 검증] AST 계산 결과뿐 아니라 실제 생성한 자바스크립트 표현식을 재실행한다.
-  // 독립 VM의 명시적 정답 재현에 실패하면 후보를 반환하지 않는다.
-  let emitted;
-  try{
-    emitted=vm.runInNewContext(
-      'probeArgs.map(args => (('+params.join(',')+') => ('+selected.expr+'))(...args))',
-      {probeArgs:[...rows.map(row=>[...row.args]),...probes.map(args=>[...args])]},
-      {timeout:1000,contextCodeGeneration:{strings:false,wasm:false}});
-  }catch{
-    throw Error('VIBE59_ALGORITHM_EMITTED_SOURCE_INVALID');
+  // [자가수정] 정답 반례와 유한성 반례를 분리한다. 후자는 목표값이 없으며
+  // 명시적 유한성 요구가 있을 때만 후보 선택 제약에 추가한다. 최대 두 번 재탐색한다.
+  let issues=[];
+  for(let round=0;round<=holdouts.length+2;round++){
+    const options={params,constants:fixed,rows,active,maxDepth,spec,operationBound,finiteRows:[...finiteRows]};
+    const evolved=spec.strategy==='evolution'||spec.astEvolution===true
+      ?evolveVibe59NumericAST(options):null;
+    const candidate=evolved||attempt()||evolveVibe59NumericAST(options);
+    if(evolved)searched+=evolved.candidatesConsidered;
+    else if(Array.isArray(candidate?.ast)&&Number.isSafeInteger(candidate.candidatesConsidered))
+      searched+=candidate.candidatesConsidered;
+    if(!candidate)break;
+    const mismatch=[...original].find(i=>!close(candidate.values[i],rows[i].output));
+    if(mismatch!==undefined){
+      if(active.has(mismatch))break;
+      active.add(mismatch);seenCounterexamples.push(mismatch-examples.length);
+      continue;
+    }
+    // 실제 생성식으로 원래 정답 및 자동 경계 입력을 매번 재검증한다.
+    let emitted;
+    try{
+      emitted=vm.runInNewContext(
+        'probeArgs.map(args => (('+params.join(',')+') => ('+candidate.expr+'))(...args))',
+        {probeArgs:[...rows.slice(0,knownCount).map(row=>[...row.args]),...probes.map(args=>[...args])]},
+        {timeout:1000,contextCodeGeneration:{strings:false,wasm:false}});
+    }catch{
+      throw Error('VIBE59_ALGORITHM_EMITTED_SOURCE_INVALID');
+    }
+    if(!Array.isArray(emitted)||emitted.length!==knownCount+probes.length
+      ||rows.slice(0,knownCount).some((row,i)=>!close(emitted[i],row.output)))
+      throw Error('VIBE59_ALGORITHM_EMITTED_SOURCE_MISMATCH');
+    issues=[];
+    const failing=[];
+    for(let i=0;i<probes.length;i++){
+      const value=emitted[knownCount+i];
+      if(!valid(value)){
+        failing.push(knownCount+i);
+        issues.push(Object.freeze({args:Object.freeze([...probes[i]]),
+          output:String(value),reason:!Number.isFinite(value)?'NON_FINITE_OUTPUT':'OUTPUT_LIMIT_EXCEEDED'}));
+      }
+    }
+    if(spec.requireFiniteBoundary===true&&issues.length){
+      if(boundaryRepairRounds>=2||failing.every(i=>finiteRows.has(i)))break;
+      if(rows.length===knownCount)rows.push(...probes.map(args=>({args:[...args]})));
+      for(const i of failing)finiteRows.add(i);
+      boundaryRepairRounds++;
+      continue;
+    }
+    selected=candidate;passes=knownCount;break;
   }
-  if(!Array.isArray(emitted)||emitted.length!==rows.length+probes.length
-    ||rows.some((row,i)=>!close(emitted[i],row.output)))
-    throw Error('VIBE59_ALGORITHM_EMITTED_SOURCE_MISMATCH');
-  const issues=[];
-  for(let i=0;i<probes.length;i++){
-    const value=emitted[rows.length+i];
-    if(!valid(value))issues.push(Object.freeze({args:Object.freeze([...probes[i]]),
-      output:String(value),reason:!Number.isFinite(value)?'NON_FINITE_OUTPUT':'OUTPUT_LIMIT_EXCEEDED'}));
-  }
-  if(spec.requireFiniteBoundary===true&&issues.length)
-    throw Error('VIBE59_ALGORITHM_BOUNDARY_FAILURE');
+  if(!selected)throw Error(boundaryRepairRounds>0?'VIBE59_ALGORITHM_BOUNDARY_FAILURE':'VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
   const boundaryDiagnostics=Object.freeze({
     scope:'OBSERVED_INPUT_ENVELOPE',casesChecked:probes.length,
     ranges:Object.freeze(ranges.map(range=>Object.freeze(range))),
     issues:Object.freeze(issues),finiteWithinTestedBounds:issues.length===0,
     finiteOutputRequired:spec.requireFiniteBoundary===true,
-    expectedOutputsVerified:false,runtimeVerified:false,emittedKnownCasesPassed:rows.length
+    expectedOutputsVerified:false,runtimeVerified:false,emittedKnownCasesPassed:knownCount,
+    repairRounds:boundaryRepairRounds,finiteCounterexampleCount:finiteRows.size
   });
   return Object.freeze({expression:selected.expr,boundaryDiagnostics,
     inventionOperators:Object.freeze(['MUTATION','CROSSOVER','SEMANTIC_DEDUPLICATION','COUNTEREXAMPLE_REFINEMENT']),
@@ -527,7 +544,7 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
         evidenceIds:Object.freeze([...selected.selectedVerifiedCombination.evidenceIds])}):null,
     search:Array.isArray(selected.ast)?'BOUNDED_AST_EVOLUTION_CEGIS':'BOUNDED_ENUMERATIVE_CEGIS',
     ast:selected.ast||null,
-    fitness:Object.freeze({accuracy:passes/rows.length,
+    fitness:Object.freeze({accuracy:passes/knownCount,
       complexity:selected.cost,operationUpperBound:operationBound(selected.ast),
       performanceEvidence:'STATIC_OPERATOR_COUNT_ONLY',novelty:selected.novelty??0,
       regressionRisk:selected.regressionRisk??0,generations:selected.generations??0}),
