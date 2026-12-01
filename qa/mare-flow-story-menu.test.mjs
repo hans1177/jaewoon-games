@@ -1569,7 +1569,7 @@ test('메뉴 열 개수가 같거나 종료된 메뉴에서는 동일 배치를 
 
 
 test('길잡이는 납품 실적과 목표 상품의 실제 보유량을 구분하고 막힌 조건과 상세 이동을 안내한다',()=>{
- const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
  for(const key of ['if done then return { text = "의뢰 보상 받기','g.id == pick.goodId','local owned = product and product.owned or 0','local missing = math.max(0, needed - owned)','owned > 0 and pick.portId == here','(missing == 0 or (owned > 0 and canBuy == 0)) and pick.portId and pick.portId ~= here','product.lock','product.supply','product.buyTotals','free < missing','route.locked','route.supplies','route.coal','현재 항로 없음','site.locked','war.blocked']) assert.ok(guide.includes(key),key);
  assert.ok(!guide.includes('(ship.cargoUsed or 0) > 0 and pick.portId'));
  assert.ok(guide.includes('product.lock.text'));
@@ -1603,7 +1603,7 @@ test('길잡이는 납품 실적과 목표 상품의 실제 보유량을 구분�
 
 
 test('막힌 주 의뢰를 유지하고 실제 제출·보상 가능한 대체 의뢰만 안내한다',()=>{
- const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
  for(const key of ['if step.block then','q.id ~= pick.id','q.portId == here','owned - quantity >= math.min(owned, reserved)','if quantity >= need then 2 else 1','step.alternative =','현재 보급 한도 안에서 목적지 방향 경유 후보 없음']) assert.ok(guide.includes(key),key);
  assert.ok(game.includes('H.goAdvice(alt.tab, alt)'));
  assert.ok(game.includes('H.goAdvice(tab, alternative)'));
@@ -1672,7 +1672,7 @@ test('학자 보고 안내는 실제 서버 상태와 기존 연구·항로·결
 
 
 test('지식 순환 길잡이는 정확한 의뢰 카드와 서버 승인 탐험·연구·보고를 기존 항로 조건에 연결한다',()=>{
- const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
  const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
  for(const token of ['local targetCard = pick and pick.cardId','candidate.unlocked and (candidate.left or 0) > 0','table.find(candidate.observableCards or {}, targetCard)','guide.localTargets[targetCard]','candidate.targets[targetCard]','card.studyPortId and not card.studyLocked','card.studyReady','siteId = site.id','cardId = study.id','희귀 이상','step = knowledgeStep','if step then','route.locked','route.supplies','route.coal']) assert.ok(guide.includes(token),token);
  assert.ok(guide.indexOf('step = knowledgeStep')<guide.indexOf('if step.tab == "route" and step.portId then'));
@@ -1687,7 +1687,7 @@ test('지식 순환 길잡이는 정확한 의뢰 카드와 서버 승인 탐험
 
 
 test('통합 길잡이는 보상·정비·실제 교역 견적·직책·전투·성장과 항로를 기존 상세 화면에 연결한다',()=>{
- const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
  const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
  for(const token of ['완료 조건 충족','hullRatio < 0.5','crewRatio < 0.5','yard.repairCost','yard.hireCost','yard.supplyCost','H.tradeProfit(good, qty)','good.absorb','route.cargoProfit','not route.locked','recommendation.changes','recommendation.seats[seat.id] ~= seat.seatId','not skill.locked','not tech.owned and not tech.blocked','candidate.canCarry','candidate.netCost <= coins','gear.owned and not gear.equipped','view.war.next','nearRoute.days','항해 비용·시세 변동 별도']) assert.ok(guide.includes(token),token);
  assert.ok(guide.indexOf('if not pick then\n\t\t\tlocal bestGood')<guide.indexOf('step = if knowledgeStep and not knowledgeStep.block'));
@@ -1699,7 +1699,7 @@ test('통합 길잡이는 보상·정비·실제 교역 견적·직책·전투·
 
 // [길잡이 막힘 회귀] 실제 이야기 의뢰의 지정 항구·탐험지·조선항·카드 조작 화면 연결.
 test('발견 의뢰와 완전 수리, 카드 입문은 실제 책임 메뉴와 서버 조건으로 연결된다',()=>{
- const guide=game.split('function H.nextStep()')[1].split('function H.markFacility')[0];
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
  const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
  const travel=guide.indexOf('(pick.kind == "field" or pick.kind == "visit" or pick.kind == "discover_card") and pick.portId and pick.portId ~= here');
  const localSite=guide.indexOf('(pick.kind == "field" or pick.kind == "discover_card") and pick.exploreSite');
@@ -1753,4 +1753,19 @@ test('길잡이 목표 화면은 과거 스크롤로 밀리지 않고 일반 시
  assert.ok(reset>=0 && top>reset && nav.lastIndexOf('render()')>top);
  assert.ok(render.includes('local savedScroll = if resumeScroll then restore.y elseif retainScroll then content.CanvasPosition.Y else 0'));
  assert.ok(render.includes('H.contentRenderSerial ~= renderSerial'));
+});
+
+test('명시적 입문 및 이야기 의뢰 이동은 다른 의뢰 대신 현재 선택한 서버 의뢰를 따른다',()=>{
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ const selected=guide.indexOf('if questId then');
+ const global=guide.indexOf('if not questId then');
+ assert.ok(selected>=0 && global>selected);
+ for(const token of ['for _, q in active do if q.id == questId then pick = q; break end end','if not pick then return nil end','(not questId or q.id == questId) and (q.progress or 0) >= (q.amount or math.huge)','if not questId and captain','if not questId and hullRatio','if not questId and crewRatio','if not questId and (ship.supplies or 0)','pick = pick or active[1]','if step.tab == "route" and step.portId then','if (step.tab == "battle" or step.tab == "war") and (hullRatio < 0.5 or crewRatio < 0.5)'])assert.ok(guide.includes(token),token);
+ const course=game.split('\n\tif section == "starter" then')[1].split('\n\tif section == "active" then')[0];
+ for(const token of ['if q.progress >= q.amount then','call("Claim", { questId = q.id })','local step = H.nextStep(q.id)','if step then H.goAdvice(step.tab, step) end'])assert.ok(course.includes(token),token);
+ assert.ok(!course.includes('openTab(q.tab or "quest"'));
+ const cause=game.split('function H.questCauseCard(q)')[1].split('function H.showQuestResult')[0];
+ for(const token of ['H.nextStep and H.nextStep(q.id)','local latest = H.nextStep(q.id)','if latest then H.goAdvice(latest.tab, latest) end'])assert.ok(cause.includes(token),token);
+ const commission=game.split('local commissions = {}')[1].split('RENDERERS[currentTab]()')[0];
+ for(const token of ['local step = H.nextStep(q.id)','if step then H.goAdvice(step.tab, step) end','call("Accept", { questId = q.id })','call("Claim", { questId = q.id })'])assert.ok(commission.includes(token),token);
 });

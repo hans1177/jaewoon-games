@@ -13839,7 +13839,7 @@ do
 	}
 
 	-- 지금 해야 할 단 하나: { text, why, tab, portId }
-	function H.nextStep()
+	function H.nextStep(questId)
 		if not view or not view.player then return nil end
 		local p, ship = view.player, view.ship or {}
 		local here = p.portId
@@ -13848,6 +13848,12 @@ do
 		-- 필수 동선 먼저, 선택 심화는 이후 안내한다. 해전 뒤 정비가 다른 의뢰에 묻히지 않게 한다.
 		local core = { intro_tavern_1 = true, intro_tavern_2 = true, intro_guild_1 = true, intro_admiral_1 = true, intro_guild_2 = true, intro_admiral_2 = true, intro_yard_1 = true, intro_yard_2 = true, intro_scholar_1 = true, intro_scholar_2 = true, intro_palace_1 = true, intro_palace_2 = true }
 		local active = (view.quests and view.quests.active) or {}
+		-- 명시적 의뢰 이동은 현재 서버 응답에 있는 해당 의뢰만 대상으로 삼는다.
+		local pick
+		if questId then
+			for _, q in active do if q.id == questId then pick = q; break end end
+			if not pick then return nil end
+		end
 		local hasStarter = false
 		for _, q in active do if q.starterGiver then hasStarter = true; break end end
 		local starterOffer
@@ -13855,7 +13861,7 @@ do
 			if q.starterGiver and (not starterOffer or core[q.id]) then starterOffer = q end
 			if starterOffer and core[starterOffer.id] then break end
 		end
-		if captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer and not hasStarter)) then
+		if not questId and captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer and not hasStarter)) then
 			if captain.step == "name" then return { text = "상인 길드 서기에게 이름 올리기", why = "선장 등록을 해야 교역을 할 수 있어", tab = "trade" } end
 			if captain.step == "companion" then return { text = "주점에서 첫 동료 맞이하기", why = "혼자서는 배를 몰 수 없어", tab = "board" } end
 			if captain.step ~= "done" then return { text = "떠돌이 화가에게 초상 받기", why = "선장 증명서에 쓸 초상이 필요해", tab = "status" } end
@@ -13864,7 +13870,7 @@ do
 		end
 		-- [통합 길잡이] 완료 보상과 실제 정비 조건을 먼저 확인한다.
 		for _, q in active do
-			if (q.progress or 0) >= (q.amount or math.huge) then
+			if (not questId or q.id == questId) and (q.progress or 0) >= (q.amount or math.huge) then
 				return { text = "의뢰 보상 받기 · " .. q.name, tab = "quest", quest = q, progress = "완료 조건 충족" }
 			end
 		end
@@ -13872,31 +13878,32 @@ do
 		local hullRatio = (ship.hull or 0) / math.max(1, ship.maxHull or 1)
 		local crewRatio = (ship.crew or 0) / math.max(1, ship.maxCrew or 1)
 		local coins = p.coins or 0
-		if hullRatio < 0.5 and (yard.missing or 0) > 0 and (yard.repairUnitCost or yard.repairCost or math.huge) <= coins then
+		if not questId and hullRatio < 0.5 and (yard.missing or 0) > 0 and (yard.repairUnitCost or yard.repairCost or math.huge) <= coins then
 			return { text = "선체 수리 먼저 하기", tab = "yard", page = "maintenance", progress = string.format("선체 %d/%d", ship.hull, ship.maxHull), why = "전투·출항 전 정비 권장" }
 		end
-		if crewRatio < 0.5 and (yard.hireCost or math.huge) <= coins then
+		if not questId and crewRatio < 0.5 and (yard.hireCost or math.huge) <= coins then
 			return { text = "승조원 보충하기", tab = "yard", page = "maintenance", progress = string.format("승조원 %d/%d", ship.crew, ship.maxCrew) }
 		end
-		if (ship.supplies or 0) <= 8 and (ship.supplies or 0) < (ship.maxSupplies or 0) and (yard.supplyCost or math.huge) <= coins then
+		if not questId and (ship.supplies or 0) <= 8 and (ship.supplies or 0) < (ship.maxSupplies or 0) and (yard.supplyCost or math.huge) <= coins then
 			return { text = "보급품 확보하기", tab = "yard", page = "maintenance", progress = tostring(ship.supplies) .. "개 남음" }
 		end
-		local pick = nil
-		for _, q in active do
-			if q.starterGiver and (not pick or core[q.id]) then pick = q end
-			if pick and core[pick.id] then break end
-		end
-		if (not pick or (not core[pick.id] and starterOffer and core[starterOffer.id])) and starterOffer and not H.tutorialHidden and #active < 5 then
-			local target = starterOffer.starterGiver
-			if target == "diplomacy" and table.find(view.facilities or {}, "palace") then target = "harbor" end
-			return { text = (starterOffer.speaker or "담당자") .. "에게 입문 의뢰 받기", why = starterOffer.summary, tab = target }
-		end
-		if not pick then
+		if not questId then
 			for _, q in active do
-				if q.strand == "main" then pick = q; break end
+				if q.starterGiver and (not pick or core[q.id]) then pick = q end
+				if pick and core[pick.id] then break end
 			end
+			if (not pick or (not core[pick.id] and starterOffer and core[starterOffer.id])) and starterOffer and not H.tutorialHidden and #active < 5 then
+				local target = starterOffer.starterGiver
+				if target == "diplomacy" and table.find(view.facilities or {}, "palace") then target = "harbor" end
+				return { text = (starterOffer.speaker or "담당자") .. "에게 입문 의뢰 받기", why = starterOffer.summary, tab = target }
+			end
+			if not pick then
+				for _, q in active do
+					if q.strand == "main" then pick = q; break end
+				end
+			end
+			pick = pick or active[1]
 		end
-		pick = pick or active[1]
 		-- [지식 순환 길잡이] 서버 판정과 실제 의뢰 대상만 사용한다.
 		local knowledgeStep
 		local guide = view.knowledge and view.knowledge.reportGuide
@@ -14547,7 +14554,7 @@ do
 	-- 일지의 인과 카드: 장 제목 + 4칸 + 지난/다음 이야기 + 바로 가기
 	function H.questCauseCard(q)
 		if not (q.problem or q.chapter or q.prevEnding) then return end
-		local step = H.nextStep and H.nextStep()
+		local step = H.nextStep and H.nextStep(q.id)
 		local doText = if step and step.quest and step.quest.id == q.id then step.text else q.summary
 		add(function()
 			local frameArt = AssetIds["CardArt/ui_frame_card"]
@@ -14663,14 +14670,15 @@ do
 				nx.Size = UDim2.new(1, 0, 0, 0)
 			end
 			local matching = step and step.quest and step.quest.id == q.id
-			local actionTab = if matching then step.tab else q.starterTab
+			local actionTab = if matching then step.tab else nil
 			if matching and step.block then
 				local warning = mkLabel(card, "막힌 조건 · " .. step.block, 17, H.TONE.bad, true, 20)
 				warning.Size = UDim2.new(1, 0, 0, 0)
 			end
 			if actionTab then
 				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
-					if matching then H.goAdvice(actionTab, step) else openTab(actionTab, nil, nil, q.starterPage) end
+					local latest = H.nextStep(q.id)
+					if latest then H.goAdvice(latest.tab, latest) end
 				end, true)
 				go.LayoutOrder = 21
 			end
@@ -16310,7 +16318,7 @@ do
 			table.insert(lines, { captain = true, speaker = captain.name or player.DisplayName, role = "선장",
 				talk = { name = captain.name, key = tostring(captain.portrait or "") }, text = "\"" .. pool[seed % #pool + 1] .. "\"" })
 		end
-		local step = H.nextStep and H.nextStep()
+		local step = H.nextStep and H.nextStep(q.id)
 		local todo = if step and step.quest and step.quest.id == q.id then step.text else q.summary
 		table.insert(lines, { speaker = talk.name, role = talk.role, talk = talk,
 			text = (if q.problem then "왜? " .. tostring(q.problem) .. "\n" else "") .. "▶ 할 일: " .. tostring(todo) .. (if q.result then "\n✦ 하면: " .. tostring(q.result) else "") })
@@ -19285,9 +19293,14 @@ function RENDERERS.quest()
 			local stateName = ({ done = "완료", active = "진행 중", available = "수락 가능", locked = "잠김" })[q.status] or ""
 			local buttons = {}
 			if q.status == "active" then
-				table.insert(buttons, { text = "목표로 이동", color = COLORS.green, onClick = function()
-					openTab(q.tab or "quest", nil, nil, q.page)
-				end })
+				if q.progress >= q.amount then
+					table.insert(buttons, { text = "보상 받기", color = COLORS.green, onClick = function() call("Claim", { questId = q.id }) end })
+				else
+					table.insert(buttons, { text = "목표로 이동", color = COLORS.green, onClick = function()
+						local step = H.nextStep(q.id)
+						if step then H.goAdvice(step.tab, step) end
+					end })
+				end
 			elseif q.status == "available" then
 				table.insert(buttons, { text = "담당자 찾아가기", color = COLORS.gold, onClick = function()
 					local target = q.giver
@@ -22479,7 +22492,9 @@ function render()
 			add(function()
 				local row = mkRow(content, title, sub, {{ text = if ready then "보상 받기" elseif accepted then "목표로 이동" else "의뢰 받기", color = COLORS.green, onClick = function()
 					if ready then call("Claim", { questId = q.id })
-					elseif accepted then openTab(q.starterTab or "quest", nil, nil, q.starterPage)
+					elseif accepted then
+						local step = H.nextStep(q.id)
+						if step then H.goAdvice(step.tab, step) end
 					else call("Accept", { questId = q.id }) end
 				end }}, 140)
 				row.Name = "StarterCommission"
