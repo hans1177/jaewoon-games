@@ -601,6 +601,7 @@ function DeckBuilder.build(parent, ctx)
 	gridScroll.BorderSizePixel = 0
 	gridScroll.Position = UDim2.fromOffset(6, 50)
 	gridScroll.Size = UDim2.new(1, -12, 1, -56)
+	gridScroll.ScrollingDirection = Enum.ScrollingDirection.Y
 	gridScroll.ScrollBarThickness = 5
 	gridScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	gridScroll.CanvasSize = UDim2.new()
@@ -613,8 +614,10 @@ function DeckBuilder.build(parent, ctx)
 	gl.Parent = gridScroll
 	local function layoutCardGrid()
 		local width = math.max(1, gridScroll.AbsoluteSize.X - gridScroll.ScrollBarThickness)
-		local columns = math.clamp(math.floor((width + 8) / 128), 1, 8)
-		local cell = math.floor((width - (columns - 1) * 8) / columns)
+		local columns = math.clamp(math.floor((width + 8) / 102), 1, 7)
+		local fitWidth = math.floor((width - (columns - 1) * 8) / columns)
+		local fitTwoRows = math.floor((gridScroll.AbsoluteSize.Y - 8) * 0.35)
+		local cell = math.min(fitWidth, math.max(76, fitTwoRows))
 		if cell < 1 then return end
 		gl.FillDirectionMaxCells = columns
 		gl.CellSize = UDim2.fromOffset(cell, math.floor(cell * 10 / 7))
@@ -946,6 +949,20 @@ function DeckBuilder.build(parent, ctx)
 	search.ClearTextOnFocus = false
 	search.Parent = left
 	corner(search, 6)
+	-- [보관함] 기존 반응형 상단 상태판은 그대로 두고 검색줄에 덱 이동 버튼을 배치한다.
+	local vaultDeckButton = button(left, "내 덱", CardTheme.panel, 13, function()
+		selectedTab = "deck"
+		addingToFormation = false
+		formationInspect = false
+		Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn")
+		layoutBody()
+	end)
+	vaultDeckButton.Name = "CollectionDeckShortcut"
+	vaultDeckButton.Visible = false
+	vaultDeckButton.ZIndex = 3
+	buttonArt(vaultDeckButton, "ui_frame_collection_tab")
+	search.ZIndex = 3
+	buttonArt(search, "ui_frame_collection_filter")
 	search:GetPropertyChangedSignal("Text"):Connect(function()
 		if selectedTab ~= "collection" or not rebuildGrid then return end
 		if addingToFormation then pickerQuery = search.Text else vaultQuery = search.Text end
@@ -1124,7 +1141,10 @@ function DeckBuilder.build(parent, ctx)
 		local width = if showAlbum and showVaultDetail then 0.62
 			elseif (wide and addingToFormation) or showVaultDetail then 0.66 else 1
 		chips.Size = UDim2.new(width, -12, 0, 48)
-		search.Size = UDim2.new(width, -12, 0, 44)
+		vaultDeckButton.Visible = vault and search.Visible
+		vaultDeckButton.Position = UDim2.new(width, -82, 0, 58)
+		vaultDeckButton.Size = UDim2.fromOffset(76, 44)
+		search.Size = UDim2.new(width, if vaultDeckButton.Visible then -92 else -12, 0, 44)
 		local gridTop = if search.Visible then 108 else 60
 		gridScroll.Position = UDim2.fromOffset(6, gridTop)
 		gridScroll.Size = UDim2.new(width, -12, 1, -gridTop - 6)
@@ -1146,7 +1166,7 @@ function DeckBuilder.build(parent, ctx)
 		tile.Text = ""
 		tile.AutoButtonColor = false
 		tile.LayoutOrder = order
-		tile.BackgroundColor3 = PAPER
+		tile.BackgroundColor3 = CardTheme.inset
 		tile.BorderSizePixel = 0
 		tile.Parent = gridScroll
 		corner(tile, 8)
@@ -1157,7 +1177,7 @@ function DeckBuilder.build(parent, ctx)
 		tileStrokes[id] = { stroke = st, color = st.Color, width = st.Thickness }
 		local img = Instance.new("ImageLabel")
 		img.Position = UDim2.fromOffset(4, 4)
-		img.Size = UDim2.new(1, -8, 0.70, -4)
+		img.Size = UDim2.new(1, -8, 0.79, -4)
 		img.BackgroundColor3 = Color3.fromRGB(88, 67, 46)
 		img.ScaleType = Enum.ScaleType.Fit
 		local key = ctx.artKey(d)
@@ -1167,8 +1187,9 @@ function DeckBuilder.build(parent, ctx)
 		corner(img, 6)
 		-- [6대륙 카드 테두리] 보유 카드 원화 위에 투명 프레임만 얹는다.
 		local regionPrefix = ctx.BC.cardRegionPrefix(id)
-		local frameKey = regionPrefix and REGION_FRAME[regionPrefix]
-		local frameId = frameKey and ctx.AssetIds[frameKey]
+		local collectionFrameKey = regionPrefix and CardTheme.collectionFrames[regionPrefix]
+		local frameId = (collectionFrameKey and ctx.AssetIds[collectionFrameKey])
+			or (regionPrefix and REGION_FRAME[regionPrefix] and ctx.AssetIds[REGION_FRAME[regionPrefix]])
 		if frameId then
 			local borderArt = Instance.new("ImageLabel")
 			borderArt.Name = "RegionCardFrame"
@@ -1179,57 +1200,97 @@ function DeckBuilder.build(parent, ctx)
 			borderArt.ZIndex = 3
 			borderArt.Parent = tile
 		end
+		local tierKeys = { "ui_frame_tier_bronze", "ui_frame_tier_silver", "ui_frame_tier_gold" }
+		local tierFrame = owned > 0 and ctx.AssetIds["CardArt/" .. tierKeys[tier]]
+		if tierFrame then
+			local trim = Instance.new("ImageLabel")
+			trim.Name = "CardTierFrame"
+			trim.Size = UDim2.fromScale(1, 1)
+			trim.BackgroundTransparency = 1
+			trim.Image = "rbxassetid://" .. tostring(tierFrame)
+			trim.ScaleType = Enum.ScaleType.Stretch
+			trim.ZIndex = 2
+			trim.Parent = tile
+		end
 		local nm = text(tile, if owned > 0 then d.name else "???", 14, Color3.fromRGB(255, 237, 188), true)
-		nm.Position = UDim2.new(0, 3, 0.73, 0)
-		nm.Size = UDim2.new(1, -6, 0.23, 0)
-		nm.TextColor3 = SEPIA
-		nm.ZIndex = 4
+		nm.Position = UDim2.new(0, 7, 0.72, 0)
+		nm.Size = UDim2.new(1, -14, 0.15, 0)
+		nm.BackgroundColor3 = CardTheme.inset
+		nm.BackgroundTransparency = 0.12
+		nm.ZIndex = 5
+		buttonArt(nm, "ui_frame_card_name")
 		nm.TextScaled = true
 		local lim = Instance.new("UITextSizeConstraint")
 		lim.MaxTextSize = 15
 		lim.MinTextSize = 10
 		lim.Parent = nm
 		local ability = BC.cardAbilitySymbol(d)
-		if ability then
+		if owned > 0 and ability then
 			local abilityMark = text(tile, ability, 13, Color3.fromRGB(255, 239, 204), true)
-			abilityMark.AnchorPoint = Vector2.new(0, 1)
-			abilityMark.Position = UDim2.new(0, 5, 0.72, -27)
-			abilityMark.Size = UDim2.fromOffset(34, 20)
+			abilityMark.AnchorPoint = Vector2.new(0.5, 1)
+			abilityMark.Position = UDim2.new(0.5, 0, 1, -6)
+			abilityMark.Size = UDim2.new(0.28, 0, 0.105, 0)
 			abilityMark.BackgroundColor3 = Color3.fromRGB(32, 24, 18)
 			abilityMark.BackgroundTransparency = 0.15
 			abilityMark.ZIndex = 5
 			corner(abilityMark, 5)
+			buttonArt(abilityMark, "ui_frame_ability")
 			CardSymbols.apply(abilityMark, ability)
 		end
 		if owned > 0 then
 			local badge = text(tile, tostring(if BC.Specials[id] then "★" else d.power + tier - 1), 17, Color3.fromRGB(255, 232, 170), true)
-			badge.Position = UDim2.fromOffset(6, 6)
-			badge.Size = UDim2.fromOffset(28, 28)
-			badge.BackgroundTransparency = 0
-			badge.BackgroundColor3 = Color3.fromRGB(32, 24, 18)
-			corner(badge, 14)
+			badge.Name = "CardPowerBadge"
+			badge.Position = UDim2.fromOffset(5, 5)
+			badge.Size = UDim2.fromOffset(27, 27)
+			badge.TextScaled = true
+			badge.ZIndex = 6
+			badge.BackgroundColor3 = CardTheme.inset
+			local badgeFrame = ctx.AssetIds["CardArt/ui_frame_row_score"]
+			if badgeFrame then
+				local rim = Instance.new("ImageLabel")
+				rim.Name = "PowerBadgeArtwork"
+				rim.Position, rim.Size = badge.Position, badge.Size
+				rim.BackgroundTransparency = 1
+				rim.Image = "rbxassetid://" .. tostring(badgeFrame)
+				rim.ScaleType = Enum.ScaleType.Fit
+				rim.ZIndex = 5
+				rim.Parent = tile
+			else
+				badge.BackgroundTransparency = 0
+				corner(badge, 14)
+				local rim = Instance.new("UIStroke")
+				rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				rim.Color = CardTheme.brass
+				rim.Parent = badge
+			end
 			if d.row and ROW_SHORT[d.row] then
 				local rowTag = text(tile, ROW_SHORT[d.row], 13, Color3.new(1, 1, 1), true)
 				rowTag.AnchorPoint = Vector2.new(0, 1)
-				rowTag.Position = UDim2.new(0, 6, 0.72, -4)
-				rowTag.Size = UDim2.fromOffset(22, 22)
+				rowTag.Position = UDim2.new(0, 6, 1, -6)
+				rowTag.Size = UDim2.fromOffset(18, 18)
+				rowTag.ZIndex = 5
 				rowTag.BackgroundTransparency = 0
 				rowTag.BackgroundColor3 = ROW_COLOR[d.row]
 				corner(rowTag, 11)
 			end
 			local own = text(tile, "×" .. owned, 13, Color3.fromRGB(250, 240, 215), true)
-			own.AnchorPoint = Vector2.new(1, 0)
-			own.Position = UDim2.new(1, -6, 0, 6)
-			own.Size = UDim2.fromOffset(32, 22)
+			own.AnchorPoint = Vector2.new(1, 1)
+			own.Position = UDim2.new(1, -6, 1, -6)
+			own.Size = UDim2.fromOffset(24, 18)
+			own.ZIndex = 5
 			own.BackgroundTransparency = 0.15
 			own.BackgroundColor3 = Color3.fromRGB(32, 24, 18)
 			corner(own, 6)
-			if (want[id] or 0) > 0 then -- 덱에 들어간 수만큼 초록 점
-				local pips = text(tile, string.rep("•", math.min(5, want[id])), 12, Color3.fromRGB(150, 230, 150), true)
-				pips.AnchorPoint = Vector2.new(1, 1)
-				pips.Position = UDim2.new(1, -6, 0.72, -3)
-				pips.Size = UDim2.fromOffset(60, 18)
-				pips.TextXAlignment = Enum.TextXAlignment.Right
+			local deckCopies = want[id] or 0
+			if deckCopies > 0 then
+				local deckCount = text(tile, "덱 " .. deckCopies, 11, CardTheme.cream, true)
+				deckCount.AnchorPoint = Vector2.new(1, 0)
+				deckCount.Position = UDim2.new(1, -5, 0, 5)
+				deckCount.Size = UDim2.fromOffset(35, 19)
+				deckCount.BackgroundTransparency = 0.1
+				deckCount.BackgroundColor3 = CardTheme.allied
+				deckCount.ZIndex = 5
+				corner(deckCount, 5)
 			end
 			if tier == 3 then
 				local shine = Instance.new("UIGradient")
@@ -1307,7 +1368,9 @@ function DeckBuilder.build(parent, ctx)
 	local function paintChips()
 		for fid, b in chipBtns do
 			b.BackgroundColor3 = if fid == state.filter then PAPER else PANEL2
-			b.TextColor3 = if fid == state.filter then Color3.fromRGB(40, 28, 18) else INK
+			local art = b:FindFirstChild("ButtonArtwork")
+			b.TextColor3 = if not art and fid == state.filter then Color3.fromRGB(40, 28, 18) else INK
+			if art then art.ImageColor3 = if fid == state.filter then Color3.new(1, 1, 1) else Color3.fromRGB(160, 166, 169) end
 		end
 	end
 	for i, f in FILTERS do
@@ -1321,6 +1384,8 @@ function DeckBuilder.build(parent, ctx)
 		end)
 		b.Size = UDim2.new(0, 16 * utf8.len(f.text) + 28, 1, -4)
 		b.LayoutOrder = i
+		b.ZIndex = 3
+		buttonArt(b, "ui_frame_collection_filter")
 		chipBtns[f.id] = b
 	end
 

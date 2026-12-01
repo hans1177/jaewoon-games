@@ -164,8 +164,9 @@ local function showDetail(ctx, id, readOnly)
 	nameLimit.MaxTextSize = 19
 	nameLimit.Parent = nameplate
 	local regionPrefix = ctx.BC.cardRegionPrefix(id)
-	local frameKey = regionPrefix and REGION_FRAME[regionPrefix]
-	local frameId = frameKey and ctx.AssetIds[frameKey]
+	local collectionFrameKey = regionPrefix and CardTheme.collectionFrames[regionPrefix]
+	local frameId = (collectionFrameKey and ctx.AssetIds[collectionFrameKey])
+		or (regionPrefix and REGION_FRAME[regionPrefix] and ctx.AssetIds[REGION_FRAME[regionPrefix]])
 	if frameId then
 		local borderArt = Instance.new("ImageLabel")
 		borderArt.Name = "CardDetailRegionFrame"
