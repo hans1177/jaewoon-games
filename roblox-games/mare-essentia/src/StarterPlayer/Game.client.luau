@@ -20085,9 +20085,10 @@ function RENDERERS.gwent()
 	end)
 	H.statStrip({
 		{ "덱 진영", fac and fac.name or "기본", tone = "key" },
-		{ "보관함", string.format("%d장", total), tone = "key" },
-		{ "근접 · 사격", string.format("%d · %d", cnt.melee, cnt.ranged), tone = "key" },
-		{ "포 · 특수", string.format("%d · %d", cnt.cannon, cnt.special), tone = "key" },
+		{ "편성 덱", string.format("%d장", total), tone = "key" },
+		{ "전열", string.format("%d장", cnt.melee), current = cnt.melee, maximum = total, tone = "key" },
+		{ "후열", string.format("%d장", cnt.ranged + cnt.cannon), current = cnt.ranged + cnt.cannon, maximum = total, tone = "key" },
+		{ "전술", string.format("%d장", cnt.special), current = cnt.special, maximum = total, tone = "key" },
 	})
 	add(function()
 		return H.tileGrid({

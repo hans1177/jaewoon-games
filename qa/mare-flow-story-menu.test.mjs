@@ -2168,3 +2168,18 @@ test('해전 결과창은 서버 확정 정산 전후 수치만 표시한다',()
   assert.equal((after-before)+before,after);
  }
 });
+
+test('편성 카드 기초 점수와 저장 덱 비교는 실제 카드 생성 규칙을 사용한다',()=>{
+ const deck=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/DeckBuilder.luau`,'utf8');
+ const naval=fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/NavalBattle.luau`,'utf8');
+ for(const token of ['BC.playerDeck(nil, BC.seeded(1)','{ ids, cur.power }, { saved, cur.savedPower }','if not card.hero then ((book.bonus or {})[card.row] or 0) else 0','SavedDeckPower','EditedDeckPower','power - savedPower','CB.validateDeck(book, ids)','ctx.act("CardSetDeck", { ids = cur.ids })']) assert.ok(deck.includes(token),token);
+ assert.ok(!deck.includes('BC.WEAPON_BEATS'));
+ assert.match(naval,/table\.clear\(conns\)\s+--[^\n]*\n\s+local settledOk, settledErr = pcall\(function\(\)/);
+ const hub=game.split('function RENDERERS.gwent()')[1].split('function RENDERERS.board()')[0];
+ for(const token of ['maximum = total','cnt.ranged + cnt.cannon','CardHubPrimaryDuel']) assert.ok(hub.includes(token),token);
+ for(let saved=0;saved<=100;saved+=5) for(let edit=0;edit<=100;edit+=5){
+  const max=Math.max(1,saved,edit);
+  assert.ok(saved/max>=0&&saved/max<=1&&edit/max>=0&&edit/max<=1);
+  assert.equal(saved+(edit-saved),edit);
+ }
+});

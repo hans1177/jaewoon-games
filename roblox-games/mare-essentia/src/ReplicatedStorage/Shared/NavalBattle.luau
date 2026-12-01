@@ -1905,9 +1905,9 @@ function NavalBattle.play(opts)
 			end)
 			if not ok then warn("[MareEssentia] 해전 연결 정리 오류", err) end
 		end
+		local settlement
 		table.clear(conns)
 		-- 정산 연출 실패와 무관하게 아래의 장면 정리는 반드시 수행한다.
-		local settlement
 		local settledOk, settledErr = pcall(function()
 			if opts.onSettle and not opts.cardOnly then
 				local receipts, report = opts.onSettle()
