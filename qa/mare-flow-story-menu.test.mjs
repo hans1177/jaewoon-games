@@ -806,7 +806,7 @@ test('항해 정렬 버튼과 잠긴 항로 하단, 백과 부록은 화면 폭�
 
 
 test('교역 잠금 표시와 상품 포획 조작부는 작은 화면에서 겹치지 않는다', () => {
-  for(const token of ['badge.Size = UDim2.new(1, -16, 0, 30)','badge.Position = UDim2.fromOffset(8, 124)','row.Size = UDim2.new(1, -8, 0, 160)','tag.TextSize = if priority then 16 else 12','tag.TextStrokeTransparency = 0.25']) assert.ok(game.includes(token),token);
+  for(const token of ['badge.Size = UDim2.new(1, -16, 0, 30)','badge.Position = UDim2.fromOffset(8, 148)','row.Size = UDim2.new(1, -8, 0, 184)','tag.TextSize = if priority then 16 else 12','tag.TextStrokeTransparency = 0.25']) assert.ok(game.includes(token),token);
   const section=game.split('if pend.game == "capture"')[1].split('-- [교역 리듬]')[0];
   for(const token of ['CaptureArena','CaptureHold','UDim2.new(1, 0, 1, -100)','UDim2.new(1, 0, 0, 44)','UDim2.new(0, 0, 1, -70)']) assert.ok(section.includes(token),token);
   assert.ok(76+44<=124 && 124+30<=160);
@@ -1376,8 +1376,8 @@ test('교역 목록은 상품 순서·검색·높이를 유지하고 화면 근�
  const shells=trade.split('local indexed = {}')[1].split('local function populateRow(item)')[0];
  assert.ok(shells.includes('row.Text = g.name'));
  assert.ok(shells.includes('row.LayoutOrder = i'));
- assert.ok(shells.includes('row.Size = UDim2.new(1, -8, 0, 124)'));
- assert.ok(shells.includes('row.Size = UDim2.new(1, -8, 0, 160)'));
+ assert.ok(shells.includes('row.Size = UDim2.new(1, -8, 0, 148)'));
+ assert.ok(shells.includes('row.Size = UDim2.new(1, -8, 0, 184)'));
  assert.ok(shells.includes('row.Activated:Connect'));
  assert.ok(!shells.includes('modelIcon('));
  const rows=trade.split('local function refreshVisibleRows()')[1].split('local function filter()')[0];
@@ -2013,4 +2013,10 @@ test('항만청 면허·투자·증권 및 학자 보고는 실제 조건과 원
  for(const [have,need,gap] of [[100,150,50],[150,150,0],[200,150,0],[0,0,0]]) assert.equal(Math.max(0,need-have),gap);
  for(const [invested,target,amt,expected] of [[100,500,100,300],[100,500,400,0],[100,500,500,0],[0,500,0,500]]) assert.equal(Math.max(0,target-invested-amt),expected);
  for(const [price,avg,held,expected] of [[100,80,10,200],[80,100,10,-200],[100,100,10,0],[100,80,0,0]]) assert.equal((price-avg)*held,expected);
+});
+
+test('교역 세계평균 설명과 시설 지표는 실측값만 시각화한다',()=>{
+ for(const token of ["TradeIndexAverageCaption","평균보다 %.1f%% 저렴","평균보다 %.1f%% 비쌈","평균 자료 없음","if it.current ~= nil and it.maximum ~= nil then used, capacity = it.current, it.maximum end","current = b.loan, maximum = b.limit","current = h.invested, maximum = h.nextAt","current = availableSites, maximum = #view.sites","current = pendingSites, maximum = #view.sites","current = metScholars, maximum = #view.scholars"]) assert.ok(game.includes(token),token);
+ for(const [n,d,w] of [[0,100,0],[25,100,0.25],[100,100,1],[150,100,1],[-1,100,0]]) assert.equal(Math.max(0,Math.min(1,n/d)),w);
+ assert.ok(32+32<=65&&65+21<=88&&88+8<=100&&100+44<=148&&148+30<=184);
 });
