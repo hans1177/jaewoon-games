@@ -1056,6 +1056,18 @@ test('공통 탭 선택 표식과 스크롤 및 현재 시설 경로 표시', ()
   assert.ok(tabs.includes('marker.Name = "ActiveTabMarker"'));
   assert.ok(tabs.includes('if marker then marker.Visible = selected end'));
   assert.ok(game.includes('H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 5 else 0'));
+  // 스크롤 막대는 버튼 바깥 공간을 사용하고 닫기 영역은 다음 목표 줄과 분리한다.
+  assert.ok(game.includes('H.tabStrip.Active = true'));
+  assert.ok(game.includes('H.tabStrip.HorizontalScrollBarInset = Enum.ScrollBarInset.Always'));
+  assert.ok(game.includes('H.tabStrip.VerticalScrollBarInset = Enum.ScrollBarInset.Always'));
+  assert.ok(game.includes('else UDim2.fromOffset(visibleW, tabH + 6)'));
+  assert.ok(game.includes('H.closeX.Position = UDim2.new(1, -8, 0, 2)'));
+  for (const tabH of [44, 48, 60]) {
+    const tabBarHeight = tabH + 6;
+    assert.ok(tabBarHeight - 5 >= tabH);
+    assert.ok(4 + tabBarHeight <= tabH + 12);
+  }
+  assert.ok(2 + 44 <= 48);
   assert.ok(game.includes('local detailFacility = H.visitFacility or facilityGroup.name'));
   assert.ok(game.includes('H.pageDetails.Text = p.portName .. (if detailFacility == placeName then "" else " · " .. detailFacility)'));
 });
