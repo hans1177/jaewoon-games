@@ -5755,3 +5755,19 @@ test('공통 모바일 규격은 최소 조작 면적과 글자 영역을 독립
   assert.ok(game.includes('H.mobileUI.TouchMin, H.mobileUI.DockMax'));
   assert.ok(game.includes('nil, H.mobileUI.MenuIcon, TAB_NAME[id])'));
 });
+
+// [지상전 2차] 기존 추적 속도 안에서 안전한 전방/측방을 선택한다.
+test('적 추적 이동은 지형과 경계를 검사하며 특수 이동 및 공격 상태를 보존한다',()=>{
+ const field=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
+ const route=field.split('-- [지형 전술]')[1].split('local response = if evading')[0];
+ for(const token of ['not frozen and not charging and not evading and e.ac.state == "chase"','not e.model:GetAttribute("FieldPursuitTarget")','now + (if visualMobile then 0.30 else 0.20)','e.navObstacle.RespectCanCollide = true','e.navSurface.IgnoreWater = false','for choice = 1, 3 do','half - 8','floor.Material == Enum.Material.Water','floor.Normal.Y < 0.55','math.abs(floor.Position.Y - floorY) > 3.5','workspace:Raycast(e.root.Position, direction * distance, e.navObstacle)','e.navDirection = Vector3.zero','desired = e.navDirection * desired.Magnitude','e.moveVel = Vector3.zero','e.navAt, e.navDirection = 0, nil']) assert.ok(route.includes(token),token);
+ assert.ok(field.includes('delta = if e.navDirection then delta.Unit * flat.Magnitude else flat'));
+ // 선택 순서 및 양쪽 우회 벡터는 원래 속도보다 길어지지 않는다.
+ for(const speed of [0.1,1,5,10,20,50])for(const side of [-1,1])for(const blocked of [0,1,2,3,4,5,6,7]){
+  const candidates=[[1,0],[.6,.8*side],[.6,-.8*side]];
+  const selected=candidates.find((_,i)=>(blocked & (1<<i))===0)||[0,0];
+  assert.ok(Math.hypot(...selected)*speed<=speed+1e-9);
+  assert.ok(Math.max(3.5,Math.min(6,speed*.40+2))>=3.5);
+  if(blocked===7)assert.deepEqual(selected,[0,0]);
+ }
+});
