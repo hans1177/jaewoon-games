@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 -- [모바일 입자 예산] 효과 밀도만 조절한다. 명중·사거리·재사용 대기시간은 변경하지 않는다.
 local MOBILE_VFX = game:GetService("UserInputService").TouchEnabled
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
 local CardArt = require(script.Parent:WaitForChild("CardArt")).Art
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
@@ -2061,7 +2062,7 @@ function NavalBattle.play(opts)
 	local speedBtn
 	do
 		local compact = MOBILE_VFX and (battleViewport.X < 520 or battleViewport.X <= battleViewport.Y)
-		local size = if compact then 48 elseif MOBILE_VFX then 52 else 60
+		local size = if compact then MobileUI.AuxCompact elseif MOBILE_VFX then MobileUI.AuxNormal else 60
 		speedBtn = mkBtn("가속", UDim2.new(1, -24, 1, -24),
 			UDim2.fromOffset(size, size), Vector2.new(1, 1), "Menu/naval_speed")
 	end
@@ -2212,8 +2213,8 @@ function NavalBattle.play(opts)
 		-- [지상 조작과 동규격] 포 사격=공격, 함선 특화=회피. 기존 위치/키 입력/사거리·쿨타임은 그대로.
 		local compact = MOBILE_VFX and (battleViewport.X < 520 or battleViewport.X <= battleViewport.Y)
 		local actionSize = if sk.id == "fire" then
-			(if compact then 68 elseif MOBILE_VFX then 74 else 82)
-			else (if compact then 56 elseif MOBILE_VFX then 62 else 70)
+			(if compact then MobileUI.AttackCompact elseif MOBILE_VFX then MobileUI.AttackNormal else 82)
+			else (if compact then MobileUI.DodgeCompact elseif MOBILE_VFX then MobileUI.DodgeNormal else 70)
 		local b = mkBtn(sk.text, UDim2.new(1, sk.x, 1, sk.y), UDim2.fromOffset(actionSize, actionSize), Vector2.new(0.5, 0.5),
 			if sk.id == "fire" then "Menu/naval_fire" else "Menu/naval_skill")
 		b.TextSize = 14
@@ -2287,7 +2288,7 @@ function NavalBattle.play(opts)
 	local stickBase = Instance.new("Frame")
 	stickBase.AnchorPoint = Vector2.new(0, 1)
 	stickBase.Position = UDim2.new(0, 18, 1, -18)
-	stickBase.Size = UDim2.fromOffset(if MOBILE_VFX then (if battleViewport.Y < 360 then 76 else 96) else 122, if MOBILE_VFX then (if battleViewport.Y < 360 then 76 else 96) else 122)
+	stickBase.Size = UDim2.fromOffset(if MOBILE_VFX then (if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 122, if MOBILE_VFX then (if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 122)
 	stickBase.BackgroundColor3 = Color3.fromRGB(20, 34, 54)
 	stickBase.BackgroundTransparency = 0.35
 	stickBase.BorderSizePixel = 0

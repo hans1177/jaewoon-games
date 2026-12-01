@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
 local VoyageScene = {}
+local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
 local Voyage = require(script.Parent:WaitForChild("Voyage"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local HelmPhys = require(script.Parent:WaitForChild("Helm"))
@@ -273,10 +274,10 @@ function VoyageScene.play(info)
 		track.AnchorPoint = Vector2.new(0.5, 1)
 		track.Name = "VoyageRingTrack"
 		track.Position = UDim2.new(0.5, 0, 1, -56)
-		track.Size = UDim2.new(1, -128, 0, 44)
+		track.Size = UDim2.new(1, -128, 0, MobileUI.TouchMin)
 		do
 			local limit = Instance.new("UISizeConstraint")
-			limit.MaxSize = Vector2.new(320, 44)
+			limit.MaxSize = Vector2.new(320, MobileUI.TouchMin)
 			limit.Parent = track
 		end
 		track.BackgroundColor3 = Color3.fromRGB(20, 40, 64)
@@ -343,7 +344,7 @@ function VoyageScene.play(info)
 			b.AnchorPoint = Vector2.new(0.5, 1)
 			b.Name = if side == "l" then "VoyageRingLeft" else "VoyageRingRight"
 			b.Position = UDim2.new(if side == "l" then 0 else 1, if side == "l" then 34 else -34, 1, -56)
-			b.Size = UDim2.fromOffset(48, 44)
+			b.Size = UDim2.fromOffset(48, MobileUI.TouchMin)
 			b.BackgroundColor3 = Color3.fromRGB(40, 80, 130)
 			b.BackgroundTransparency = 0.2
 			b.Text = if side == "l" then "◀" else "▶"
@@ -653,7 +654,7 @@ function VoyageScene.play(info)
 		autoSw.AnchorPoint = Vector2.new(1, 0)
 		autoSw.Name = "VoyageRingAuto"
 		autoSw.Position = UDim2.new(1, -10, 0, if camera.ViewportSize.Y < 360 then 76 else 160)
-		autoSw.Size = UDim2.fromOffset(130, 44)
+		autoSw.Size = UDim2.fromOffset(130, MobileUI.TouchMin)
 		autoSw.TextWrapped = true
 		autoSw.Font = Enum.Font.GothamBold
 		autoSw.TextSize = 12
@@ -740,7 +741,7 @@ function VoyageScene.play(info)
 	local helmShoals, helmCurrents = {}, {}
 	local d0n = Vector3.new(1, 0, 0)
 	local helmMsg, windLabel, speedLabel, distLabel, trimFill, mapFrame, mapShip, mapDest, windArrow, autoBtn
-	local MAP = if camera.ViewportSize.Y < 360 then 76 else 96
+	local MAP = if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal
 	local function wrapAngle(a)
 		return (a + math.pi) % (math.pi * 2) - math.pi
 	end
@@ -817,7 +818,7 @@ function VoyageScene.play(info)
 		base.Name = "HelmStick"
 		base.AnchorPoint = Vector2.new(0, 1)
 		base.Position = UDim2.new(0, 18, 1, -48)
-		base.Size = UDim2.fromOffset(if camera.ViewportSize.Y < 360 then 76 else 96, if camera.ViewportSize.Y < 360 then 76 else 96)
+		base.Size = UDim2.fromOffset(if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal, if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal)
 		base.BackgroundColor3 = Color3.fromRGB(18, 38, 62)
 		base.BackgroundTransparency = 0.4
 		base.BorderSizePixel = 0
@@ -970,7 +971,7 @@ function VoyageScene.play(info)
 		autoBtn.AnchorPoint = Vector2.new(1, 1)
 		autoBtn.Name = "VoyageHelmAuto"
 		autoBtn.Position = UDim2.new(1, -34, 1, -48)
-		autoBtn.Size = UDim2.fromOffset(100, 44)
+		autoBtn.Size = UDim2.fromOffset(100, MobileUI.TouchMin)
 		autoBtn.BackgroundColor3 = Color3.fromRGB(40, 80, 130)
 		autoBtn.BackgroundTransparency = 0.15
 		autoBtn.Font = Enum.Font.GothamBold
