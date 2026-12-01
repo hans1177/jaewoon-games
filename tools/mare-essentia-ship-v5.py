@@ -207,14 +207,23 @@ class Builder:
       a=np.array(self.hull_cross(float(q),lev));b=np.array(self.hull_cross(float(q),lev+1))
       c=np.array(self.hull_cross(float(q),lev+alpha)) if refined else a*(1-alpha)+b*alpha
       # 선체 곡률을 따른 가는 압착 판재 이음선. 물체 밖으로 살짝 밀어 낸다.
-      c[2]=(abs(c[2])+self.B*(.004 if self.refit else .007))*side
+      # 파타마르의 좁은 외판에는 판재선을 낮게 밀착시켜 날카로운 경계를 줄인다.
+      offset=.0018 if self.refit and self.id=='pattamar' else .004 if self.refit else .007
+      c[2]=(abs(c[2])+self.B*offset)*side
       line.append(c.tolist())
-     self.path(line,self.B*(.0030 if self.refit else .0038),'rope' if self.refit and self.form=='reed' else 'seam',5)
+     seam_radius=.0024 if self.refit and self.id=='pattamar' else .0030 if self.refit else .0038
+     self.path(line,self.B*seam_radius,'rope' if self.refit and self.form=='reed' else 'seam',5)
    # 갈대 결구는 금속 못 대신 기존 섬유 재질, 원양선은 조밀한 못 간격.
    fasteners=17 if not self.refit else (11 if self.form in ('reed','low','outrigger') else 21 if self.form in ('deep','tall','battleship') else 17)
    for q in np.linspace(-.79,.76,fasteners):
     x,y,z=self.hull_cross(float(q),4)
-    self.sphere([x,y-self.B*.012,side*(z+self.B*.018)],
+    if self.refit and self.id=='pattamar':
+     # 기존 못 34개의 위치 간격을 유지하되 실제 외판에 가까운 낮은 목재 결구로 가공.
+     _,fy,fz=self.hull_cross(float(q),3)
+     t=(y-self.B*.012-fy)/(y-fy)
+     self.sphere([x,y-self.B*.012,side*(fz+(z-fz)*t+self.B*.002)],
+                 [self.B*.009,self.B*.009,self.B*.004],'darkwood',1)
+    else:self.sphere([x,y-self.B*.012,side*(z+self.B*.018)],
                 [self.B*.010,self.B*.010,self.B*.006],
                 'rope' if self.refit and self.form=='reed' else 'bronze' if self.faction in ('europe','new_world','lost') else 'iron',1)
   # 뱃전 구조와 목재 층(평면으로 보이는 반복 줄 삭제)
@@ -278,7 +287,7 @@ class Builder:
        mat=('bronze' if (k+lev)%4 else 'olive') if stage==2 else ('iron' if (k+lev)%3 else 'black')
        # 기존 곡면 외판에 실제 두께와 닫힌 측면을 준다. 포문 위치는 보존.
        inner=[[x,y,z-side*B*.010] for x,y,z in corners]
-       relief=(.006 if stage==2 else .009) if self.id in ('panokseon','sekibune','javanese_jong','chola_warship') else (.008 if stage==2 else .019)
+       relief=(.006 if stage==2 else .009) if self.id in ('panokseon','sekibune','javanese_jong','chola_warship','pattamar') else (.008 if stage==2 else .019)
        outer=[[x,y,z+side*B*relief*self.shape_strength] for x,y,z in corners]
        faces=[(0,2,1),(0,3,2),(4,5,6),(4,6,7)]
        for edge in range(4):
@@ -516,7 +525,9 @@ class Builder:
    self.box(q*L,d+B*.043,0,L*.077*hl,B*.022,B*.37*hw,'wood')
    for k in range(5):
     xx=q*L+(-L*.032+k*L*.016)*hl if self.refit else q*L-L*.032+k*L*.016
-    self.box(xx,d+B*.06,0,L*.006*hl,B*.012,B*.34*hw,'seam')
+    # 파타마르의 두 화물 해치: 기존 가로 격자 5개씩을 목재 상면에 밀착한다.
+    if self.refit and self.id=='pattamar':self.box(xx,d+B*.052,0,L*.006*hl,B*.006,B*.34*hw,'darkwood')
+    else:self.box(xx,d+B*.06,0,L*.006*hl,B*.012,B*.34*hw,'seam')
   # [갑판 직접 제작] 볼라드와 선박용 로프 감개, 래쉬드 화물 받침.
   # 갑판 위에서 보이는 실제 입체 장비이며 전투/화물 수치는 건드리지 않는다.
   if self.form not in ('reed','low','outrigger'):
@@ -531,9 +542,9 @@ class Builder:
      zz=side*B*.22
      for rr in (B*.12,B*.10,B*.075):
       # 촐라의 기존 갑판 밧줄 위치·반경을 유지하고 돌출을 낮춘다.
-      chola=bool(self.refit and self.id=='chola_warship')
-      pts=[[xx+rr*math.cos(t),d+B*(.058 if chola else .063)+B*.005*math.sin(t*3),zz+rr*math.sin(t)] for t in np.linspace(0,math.tau,25)]
-      self.path(pts,B*(.008 if chola else .010),'rope',6)
+      soft_rope=bool(self.refit and self.id in ('chola_warship','pattamar'))
+      pts=[[xx+rr*math.cos(t),d+B*(.058 if soft_rope else .063)+B*.005*math.sin(t*3),zz+rr*math.sin(t)] for t in np.linspace(0,math.tau,25)]
+      self.path(pts,B*(.008 if soft_rope else .010),'rope',6)
   # 도르래식 닻 권양기 캡스턴
   # 기존 권양기는 원양선과 연안선의 작업 공간에 맞춰 비율만 변경.
   hoist=1. if not self.refit else (1.12 if self.form in ('cargo','deep','tall','battleship') else .72 if self.form in ('reed','low','outrigger','slim') else .92)
@@ -586,7 +597,10 @@ class Builder:
     }[self.faction]
     if self.e['stage']==1:trim='wood'
     self.path([[L*(.41+i*.015),d+B*(.12+rise*i/7),0] for i in range(8)],B*.032,trim,8)
-    self.sphere([L*.515,d+B*(.12+rise),0],[B*v for v in head],trim,2)
+    if self.id=='pattamar':
+     # 소형 연안 상선의 선수상 대신 같은 위치에 낮은 목조 마감재를 둔다.
+     self.beam([L*.515-B*.060,d+B*(.12+rise),0],[L*.515+B*.060,d+B*(.12+rise),0],B*.040,'wood',10,r2=B*.024)
+    else:self.sphere([L*.515,d+B*(.12+rise),0],[B*v for v in head],trim,2)
     # 기존 선수상과 동일 역할·위치에서 선박별 고유 형태를 가공한다.
     if self.id=='mist_seeker':
      # 둥근 탐사 렌즈와 청동 보호테: 판정이나 광원 추가 없이 외형만.
@@ -702,7 +716,13 @@ class Builder:
   self.beam(base,end,B*root,'darkwood',12,r2=B*tip)
   for h in (.26,.55,.82):
    pos=[x-B*.025*h,D+top*h,0]
-   self.beam([pos[0]-B*.014,pos[1],0],[pos[0]+B*.014,pos[1],0],B*band,bandmat,10)
+   if self.refit and self.id=='pattamar':
+    # 두 돛대의 기존 3단 결속을 실제 돛대 축에 맞춘 원통형 밧줄띠로 변경.
+    pos=np.asarray(base)*(1.-h)+np.asarray(end)*h
+    axis=np.asarray(end)-np.asarray(base);axis/=np.linalg.norm(axis)
+    radius=B*(root+(tip-root)*h+.004)
+    self.beam(pos-axis*B*.014,pos+axis*B*.014,radius,bandmat,10)
+   else:self.beam([pos[0]-B*.014,pos[1],0],[pos[0]+B*.014,pos[1],0],B*band,bandmat,10)
   if heavy:
    # 까마귀 둥지와 선측 슈라우드: 2~4돛대 원양 범선의 입체 장비.
    y=D+top*.63
@@ -798,9 +818,10 @@ class Builder:
     a=i/N;b=j/N;c=1-a-b
     p=np.array(points[0])*c+np.array(points[1])*a+np.array(points[2])*b
     p[2]=B*(.30*math.sin(math.pi*a)*math.sin(math.pi*b)+.02*math.sin(i*.9+j*.5))
-    if self.refit and self.id=='chola_warship':
+    if self.refit and self.id in ('chola_warship','pattamar'):
      # 기존 삼각범의 세 꼭짓점과 외곽을 보존하고 중앙의 잔주름 진폭만 낮춘다.
-     p[2]-=B*.005*(27*a*b*c)*math.sin(i*.9+j*.5)*self.shape_strength
+     amplitude=.009 if self.id=='pattamar' else .005
+     p[2]-=B*amplitude*(27*a*b*c)*math.sin(i*.9+j*.5)*self.shape_strength
     if self.refit and self.id=='galleon':
      tension=27*a*b*c
      p[2]=B*tension*(.25+.018*math.sin(8*math.pi*a+3*b)+.009*math.sin(14*math.pi*b))
@@ -816,12 +837,12 @@ class Builder:
   # 보조삭구
   for pt in points:
    self.beam([x,D+B*.05,0],pt,B*.006,'rope',5)
-  chola=bool(self.refit and self.id=='chola_warship')
+  soft_seams=bool(self.refit and self.id in ('chola_warship','pattamar'))
   for k in range(1,7):
    if self.refit:
     # 삼각돛 봉합선은 천을 가로지르는 공중 직선이 아니라 실제 곡면 격자를 따른다.
     row=round(N*k/8);j=N-row
-    self.path([np.array(v[idx[(i,j)]])+[0,0,B*(.0015 if chola else .004)] for i in range(row+1)],B*(.0025 if chola else .004),'sail2' if chola else 'sailshade',4)
+    self.path([np.array(v[idx[(i,j)]])+[0,0,B*(.0015 if soft_seams else .004)] for i in range(row+1)],B*(.0025 if soft_seams else .004),'sail2' if soft_seams else 'sailshade',4)
    else:
     t=k/8;a=np.array(points[0])*(1-t)+np.array(points[2])*t;b=np.array(points[1])*(1-t)+np.array(points[2])*t
     self.beam(a,b,B*.005,'sailshade',4)
@@ -1283,7 +1304,7 @@ class Builder:
      if mat in ('sail','sail2','sailbright','ivory','cream','white','lightgold'):rgb*=.90+.05*self.surface_strength
      elif mat in ('seam','rig','rope','darkwood'):rgb+=(np.asarray(PALETTE['wood'][:3],dtype=float)-rgb)*(.10+.10*(1.-self.surface_strength))
      elif mat=='black' and role in ('armor','cannons'):rgb+=(np.asarray(PALETTE['iron'][:3],dtype=float)-rgb)*.28
-     if self.id in ('sekibune','chola_warship') and mat in ('ivory','sail','sail2','sailbright','window'):rgb*=.97
+     if self.id in ('sekibune','chola_warship','pattamar') and mat in ('ivory','sail','sail2','sailbright','window'):rgb*=.97
      if self.id=='kobaya' and mat in ('ivory','sail','sail2','sailbright','window','pale','decklight'):rgb*=.94
      if self.id=='javanese_jong' and mat in ('rope','seam','darkwood'):
       rgb+=(np.asarray(PALETTE['wood'][:3],dtype=float)-rgb)*.08
