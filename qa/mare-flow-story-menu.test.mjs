@@ -385,7 +385,7 @@ test('출항·설정·역사 팝업은 모바일 화면과 기존 조작을 보�
   const options = game.split('openOptions = function(helpOnly)')[1].split('local function draw()')[0];
   const optionDraw = game.split('openOptions = function(helpOnly)')[1].split('section("⛵ 항해 방식")')[0];
   const history = game.split('local function openPopup(ev)')[1].split('task.spawn(function()')[0];
-  for (const token of ['UDim2.fromScale(0.94, 0.88)', 'AutomaticCanvasSize = Enum.AutomaticSize.Y', 'modelIcon(card, "FacilityArt", "harbor"', 'player:SetAttribute("ManualHelm"', 'sail(r.id)', 'UDim2.new(0.58, -16, 0, 50)']) assert.ok(depart.includes(token), token);
+  for (const token of ['UDim2.fromScale(0.88, 0.82)', 'AutomaticCanvasSize = Enum.AutomaticSize.Y', 'modelIcon(card, "FacilityArt", "harbor"', 'player:SetAttribute("ManualHelm"', 'sail(r.id)', 'UDim2.new(0.58, -16, 0, 50)']) assert.ok(depart.includes(token), token);
   assert.ok(options.includes('UDim2.fromOffset(56, 44)'));
   assert.ok(optionDraw.includes('mkRow(body, name, sub, buttons, 78)'));
   for (const token of ['Instance.new("ScrollingFrame")', 'AutomaticCanvasSize = Enum.AutomaticSize.Y', 'call("HistoryChoose"', 'recordHistory()', 'dismissed[ev.id] = true', 'UDim2.new(1, -8, 0, 54)']) assert.ok(history.includes(token), token);
@@ -1816,4 +1816,14 @@ test('자동저장은 진행 중인 해전을 확정하지 않고 종료 저장 
  assert.ok(game.indexOf('if result and result.saveLoadFailed then') < game.indexOf('if result and (result.view or result.needsNewGame) then'));
  assert.ok(game.includes('gui:SetAttribute("StartupStage", "save-load-failed")'));
  for(const [final,pending,expected] of [[false,false,'save'],[false,true,'defer'],[true,false,'save'],[true,true,'settle']])assert.equal(!final&&pending?'defer':final&&pending?'settle':'save',expected);
+});
+
+test('모든 시설 공통 메뉴와 별도 메뉴창은 축소하고 본문 및 버튼 규격은 유지한다',()=>{
+  for(const token of ['name = "Main", size = UDim2.fromScale(0.90, 0.88)','sizeLimit.MaxSize = Vector2.new(1120, 740)','(size or 14) * 0.80 + 0.5), UI_MIN_TEXT','win.Size = UDim2.fromScale(0.86, 0.88)','book.Size = UDim2.fromScale(0.88, 0.88)','win.Size = UDim2.fromScale(0.94, 0.92)','root.Size = UDim2.fromScale(0.90, 0.88)','win.Size = UDim2.fromScale(0.88, 0.80)','Size = UDim2.fromScale(0.90, 0.88) }):Play()']) assert.ok(game.includes(token),token);
+  assert.equal(mobile.TouchMin,44);
+  for(const [w,h] of [[320,568],[360,640],[390,844],[568,320],[640,360],[844,390],[1024,768],[1280,720],[1920,1080]]) {
+    const pw=Math.min(w*.90,1120),ph=Math.min(h*.88,740);
+    assert.ok(pw<w&&ph<h);
+    assert.ok(pw>=2*mobile.TouchMin&&ph>=3*mobile.TouchMin);
+  }
 });

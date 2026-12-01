@@ -400,7 +400,7 @@ local function mkLabel(parent, text, size, color, bold, order)
 	l.TextWrapped = true
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextYAlignment = Enum.TextYAlignment.Top
-	l.TextSize = math.max(math.floor((size or 14) * 0.85 + 0.5), UI_MIN_TEXT) -- 공통 본문: 여백 확보, 최소 13px
+	l.TextSize = math.max(math.floor((size or 14) * 0.80 + 0.5), UI_MIN_TEXT) -- 공통 본문: 여백 확보, 최소 13px
 	l.TextColor3 = color or COLORS.text
 	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
 	if order then
@@ -1848,7 +1848,7 @@ H.bookTheme = CommonUI.CreateTheme({
 	Accent = COLORS.gold, Positive = COLORS.green, Danger = COLORS.red,
 })
 local main, mainInner = CommonUI.CreatePanel({
-	name = "Main", size = UDim2.fromScale(0.96, 0.94), theme = H.bookTheme,
+	name = "Main", size = UDim2.fromScale(0.90, 0.88), theme = H.bookTheme,
 	-- 승인된 512×512 책 표지: 공용 패널의 기존 9분할 기능을 사용한다.
 	surfaceTexture = if AssetIds["CardArt/ui_frame_book"] then "rbxassetid://" .. tostring(AssetIds["CardArt/ui_frame_book"]) else nil,
 	sliceCenter = if AssetIds["CardArt/ui_frame_book"] then Rect.new(64, 64, 448, 448) else nil,
@@ -1863,7 +1863,7 @@ mainInner.BackgroundColor3 = COLORS.coverRaised
 mainInner.BackgroundTransparency = if AssetIds["CardArt/ui_frame_book"] then 0.45 else 0.08
 do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
 	local sizeLimit = Instance.new("UISizeConstraint")
-	sizeLimit.MaxSize = Vector2.new(1240, 820)
+	sizeLimit.MaxSize = Vector2.new(1120, 740)
 	sizeLimit.Parent = main
 end
 
@@ -1922,7 +1922,7 @@ headerLabel.TextXAlignment = Enum.TextXAlignment.Left
 headerLabel.TextYAlignment = Enum.TextYAlignment.Top
 headerLabel.TextScaled = true
 headerLabel.TextTruncate = Enum.TextTruncate.AtEnd
-headerLabel.TextSize = 23
+headerLabel.TextSize = 21
 headerLabel.Font = Enum.Font.GothamBold
 headerLabel.TextColor3 = COLORS.ink
 do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
@@ -2488,7 +2488,7 @@ function H.layoutBook()
   H.pageMasthead.Size = UDim2.new(1, -8, 0, headerH - 2)
   headerLabel.Position = UDim2.fromOffset(10, 4)
   headerLabel.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 26)
-  headerLabel.TextSize = 19
+  headerLabel.TextSize = 17
   H.pageDetails.Position = UDim2.fromOffset(10, 25)
   H.pageDetails.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 20)
   H.pageDetails.TextSize = 14
@@ -3234,7 +3234,7 @@ do
 		local win = Instance.new("Frame")
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
-		win.Size = UDim2.fromScale(0.9, 0.94)
+		win.Size = UDim2.fromScale(0.86, 0.88)
 		win.BackgroundColor3 = COLORS.paper
 		win.BorderSizePixel = 0
 		corner(win, 12)
@@ -3578,7 +3578,7 @@ do
 		book.Name = "Book"
 		book.AnchorPoint = Vector2.new(0.5, 0.5)
 		book.Position = UDim2.fromScale(0.5, 0.5)
-		book.Size = UDim2.fromScale(0.94, 0.94)
+		book.Size = UDim2.fromScale(0.88, 0.88)
 		book.BackgroundColor3 = Color3.fromRGB(244, 232, 204)
 		book.BorderSizePixel = 0
 		book.Parent = g
@@ -3646,7 +3646,7 @@ do
 		text.TextXAlignment = Enum.TextXAlignment.Left
 		text.TextYAlignment = Enum.TextYAlignment.Top
 		text.Font = Enum.Font.Gotham
-		text.TextSize = if narrow then 18 else 20
+		text.TextSize = if narrow then 16 else 18
 		text.LineHeight = 1.35
 		text.TextColor3 = Color3.fromRGB(46, 34, 22)
 		text.Size = UDim2.new(1, 0, 0, 0)
@@ -3895,7 +3895,9 @@ do
 			main.Visible, hudTopGui.Enabled = mainWasVisible, hudWasEnabled
 		end)
 		local win = Instance.new("Frame")
-		win.Size = UDim2.fromScale(1, 1)
+		win.AnchorPoint = Vector2.new(0.5, 0.5)
+		win.Position = UDim2.fromScale(0.5, 0.5)
+		win.Size = UDim2.fromScale(0.94, 0.92)
 		win.BackgroundColor3 = NAVY
 		win.BorderSizePixel = 0
 		win.Parent = layer
@@ -5331,7 +5333,7 @@ local function confirmSail(r)
 	local layer = overlayGui("DepartConfirm", 25)
 	local dim = mkBox(layer, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Color3.new(0, 0, 0), 0.45)
 	dim.ZIndex = 50
-	local card = mkBox(dim, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.94, 0.88), COLORS.cover)
+	local card = mkBox(dim, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.88, 0.82), COLORS.cover)
 	card.AnchorPoint = Vector2.new(0.5, 0.5)
 	card.ZIndex = 51
 	corner(card, 10)
@@ -11903,7 +11905,7 @@ function H.showCardDetail(card)
 	local box = Instance.new("Frame")
 	box.AnchorPoint = Vector2.new(0.5, 0.5)
 	box.Position = UDim2.fromScale(0.5, 0.5)
-	box.Size = UDim2.fromScale(0.18, 0.94)
+	box.Size = UDim2.fromScale(0.18, 0.88)
 	box.BackgroundColor3 = brown
 	box.BorderSizePixel = 0
 	box.ClipsDescendants = true
@@ -11949,7 +11951,7 @@ function H.showCardDetail(card)
 		return h
 	end
 	mkLabel(body, fieldDef.name .. "  ·  " .. rarity, 14, brown, true, 0)
-	encHeading(card.name, 1).TextSize = 28
+	encHeading(card.name, 1).TextSize = 25
 	-- [원화 자리] 세로 7:10 빈 틀. 등록된 원화가 없으면 분야 색 틀만 보이고, 원화가 생기면 그 자리에 들어간다.
 	local artRow = Instance.new("Frame")
 	artRow.LayoutOrder = 2
@@ -12345,7 +12347,7 @@ function H.showCardDetail(card)
 	foldGradient.Transparency = NumberSequence.new(0.16, 1)
 	foldGradient.Parent = fold
 	tweens:Create(overlay, TweenInfo.new(0.22), { BackgroundTransparency = 0.44 }):Play()
-	tweens:Create(box, TweenInfo.new(0.32, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = UDim2.fromScale(0.97, 0.95) }):Play()
+	tweens:Create(box, TweenInfo.new(0.32, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = UDim2.fromScale(0.90, 0.88) }):Play()
 	local reveal = tweens:Create(fold, TweenInfo.new(0.36, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		Position = UDim2.fromScale(1, 0), BackgroundTransparency = 1,
 	})
@@ -14757,7 +14759,7 @@ do
 		shell.Name = "QuestRewardPanel"
 		shell.AnchorPoint = Vector2.new(0.5, 0.5)
 		shell.Position = UDim2.fromScale(0.5, 0.5)
-		shell.Size = UDim2.new(1, -28, 0.88, 0)
+		shell.Size = UDim2.fromScale(0.90, 0.82)
 		shell.BackgroundColor3 = Color3.fromRGB(246, 234, 206)
 		shell.BorderSizePixel = 0
 		shell.Parent = root
@@ -15204,7 +15206,7 @@ do
 		local box = Instance.new("Frame")
 		box.AnchorPoint = Vector2.new(0.5, 0.5)
 		box.Position = UDim2.fromScale(0.5, 0.5)
-		box.Size = UDim2.new(1, -24, 1, -24)
+		box.Size = UDim2.fromScale(0.90, 0.88)
 		box.BackgroundColor3 = Color3.fromRGB(44, 30, 28)
 		box.BorderSizePixel = 0
 		box.Parent = g
@@ -15364,7 +15366,7 @@ do
 		st.Thickness = 3
 		st.Parent = box
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
-		local boxWidth, boxHeight = math.min(460, math.max(1, vp.X - 24)), math.min(460, math.max(1, vp.Y - 24))
+		local boxWidth, boxHeight = math.min(420, math.max(1, math.floor(vp.X * 0.90))), math.min(420, math.max(1, math.floor(vp.Y * 0.88)))
 		box.Size = UDim2.fromOffset(boxWidth, boxHeight)
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		local title = mkLabel(box, "흥정 · " .. tostring(goodName or ""), 18, INK, true)
@@ -20679,7 +20681,7 @@ function H.renderTabs()
 		b.LayoutOrder = i
 		b:SetAttribute("SelectedTab", selected)
 		b.TextColor3 = if selected then INK else Color3.fromRGB(255, 241, 210)
-		b.TextSize = 18
+		b.TextSize = 16
 		local grain = b:FindFirstChild("BookMaterial")
 		if tabSkins and grain and grain:IsA("ImageLabel") then
 			-- 원래 인쇄 글자와 아이콘 층은 유지하고 기존 재질만 9분할 원화로 바꾼다.
@@ -21218,7 +21220,7 @@ openOptions = function(helpOnly)
 	local win = Instance.new("Frame")
 	win.AnchorPoint = Vector2.new(0.5, 0.5)
 	win.Position = UDim2.fromScale(0.5, 0.5)
-	win.Size = UDim2.fromScale(0.94, 0.86)
+	win.Size = UDim2.fromScale(0.88, 0.80)
 	win.BackgroundColor3 = COLORS.cover
 	win.BorderSizePixel = 0
 	win.Parent = layer
@@ -22699,7 +22701,9 @@ function H.openCabin()
 	local g = overlayGui("CabinGui", 40)
 	H.cabinGui = g
 	local root = Instance.new("ScrollingFrame")
-	root.Size = UDim2.fromScale(1, 1)
+	root.AnchorPoint = Vector2.new(0.5, 0.5)
+	root.Position = UDim2.fromScale(0.5, 0.5)
+	root.Size = UDim2.fromScale(0.90, 0.88)
 	root.BackgroundColor3 = COLORS.cover
 	root.BorderSizePixel = 0
 	root.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -23383,7 +23387,7 @@ do
 		local win = Instance.new("ScrollingFrame")
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
-		win.Size = UDim2.fromScale(0.94, 0.88)
+		win.Size = UDim2.fromScale(0.88, 0.82)
 		win.CanvasSize = UDim2.new()
 		win.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		win.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -23620,11 +23624,11 @@ end
 		local narration = spec.speaker == "이야기"
 		-- [시작 프롤로그] 이야기·길드·동료·화가 장면 모두 화면 중앙을 기준으로 배치한다.
 		local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-		local introBodySize = if viewport.X < 520 then 22 else 24
-		local introTitleSize = if viewport.X < 520 then 22 else 26
+		local introBodySize = if viewport.X < 520 then 20 else 22
+		local introTitleSize = if viewport.X < 520 then 20 else 24
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
-		win.Size = UDim2.new(0.94, 0, 0.88, 0)
+		win.Size = UDim2.fromScale(0.88, 0.82)
 		win.CanvasSize = UDim2.fromOffset(0, 0)
 		win.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		win.ScrollingDirection = Enum.ScrollingDirection.Y

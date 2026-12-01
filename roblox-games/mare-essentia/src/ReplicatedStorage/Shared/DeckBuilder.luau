@@ -55,7 +55,7 @@ local function text(parent, str, size, color, bold)
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.Text = str
-	l.TextSize = size
+	l.TextSize = if size >= 14 then math.max(13, math.floor(size * 0.90 + 0.5)) else size
 	l.TextColor3 = color or INK
 	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
 	l.TextWrapped = true
@@ -69,7 +69,7 @@ local function button(parent, str, color, size, fn)
 	b.BackgroundColor3 = color
 	b.TextColor3 = INK
 	b.Font = Enum.Font.GothamBold
-	b.TextSize = size or 16
+	b.TextSize = math.max(12, math.floor((size or 16) * 0.90 + 0.5))
 	b.TextWrapped = true
 	b.BorderSizePixel = 0
 	b.AutoButtonColor = true
