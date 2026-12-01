@@ -19761,9 +19761,9 @@ function RENDERERS.board()
 		return string.format("\n보상 %d코인 · 명성 +%d%s", j.coins or 0, j.fame or 0, if j.shady then string.format("  (실패·포기 시 명성 -%d)", j.failFame or 0) else "")
 	end
 	local function detail(j)
-		local sub = j.text
-		if j.kind == "hunt" then sub ..= "\n상대: " .. tostring(j.enemy) end
-		if j.kind == "deliver" and j.good then sub ..= string.format("\n%s %d개 납품", j.good, j.amount or 0) end
+		local sub = ""
+		if j.kind == "hunt" then sub = "상대: " .. tostring(j.enemy) end
+		if j.kind == "deliver" and j.good then sub = string.format("%s %d개 납품", j.good, j.amount or 0) end
 		return sub
 	end
 	if q.note then
@@ -19778,14 +19778,22 @@ function RENDERERS.board()
 			local tagText = if j.shady then "수상한 손님" elseif j.src == "grand" then "큰 사건" elseif j.src == "legend" then "전설" else "의뢰"
 			local sub = string.format("기한 %d일 남음", j.left or 0)
 			if j.blocked then sub ..= "\n" .. j.blocked end
-			sub ..= money(j) .. "\n" .. detail(j)
-			local buttons = {}
+			sub ..= money(j)
+			local target = detail(j)
+			if target ~= "" then sub ..= "\n" .. target end
+			local row
+			local buttons = {
+				{ text = "상세", color = COLORS.leather, onClick = function()
+					if row then H.showFullText(row, j.name .. "\n\n" .. tostring(j.text or "") .. "\n\n" .. sub .. (if j.shady then "\n포기 시 명성 감소" else "\n포기 불이익 없음")) end
+				end },
+			}
 			if j.kind ~= "event" then
 				table.insert(buttons, { text = if j.kind == "hunt" then "출격" else "납품", color = COLORS.red, enabled = j.blocked == nil, onClick = function() call("TavernJob", { id = j.id }) end })
 			end
 			table.insert(buttons, { text = "포기", color = COLORS.grey, onClick = function() call("TavernAbandon") end })
 			local note = if j.shady then (if j.kind == "event" then "\n포기 시 명성 감소" else "") else "\n포기 불이익 없음"
-			return mkRow(content, string.format("[%s·%s] %s", tagText, j.tag or KIND[j.kind] or "", j.name), sub .. note, buttons, 140)
+			row = mkRow(content, string.format("[%s·%s] %s", tagText, j.tag or KIND[j.kind] or "", j.name), sub .. note, buttons, 78)
+			return row
 		end)
 		if j.kind == "event" then
 			for i, c in j.choices or {} do
@@ -19811,11 +19819,18 @@ function RENDERERS.board()
 		for i, j in q.offer do
 			add(function()
 				local sub = string.gsub(money(j), "^\n", "")
-				if sub ~= "" then sub ..= "\n" end
-				sub ..= detail(j) .. (if j.shady then (if j.kind == "event" then "\n실패·포기 시 명성 감소" else "") else "\n실패·포기 시 명성 유지")
-				return mkRow(content, string.format("[%s] %s", j.tag or KIND[j.kind] or "", j.name), sub, {
+				local target = detail(j)
+				if target ~= "" then sub ..= (if sub ~= "" then "\n" else "") .. target end
+				local risk = if j.shady then (if j.kind == "event" then "실패·포기 시 명성 감소" else "") else "실패·포기 시 명성 유지"
+				if risk ~= "" then sub ..= (if sub ~= "" then "\n" else "") .. risk end
+				local row
+				row = mkRow(content, string.format("[%s] %s", j.tag or KIND[j.kind] or "", j.name), sub, {
+					{ text = "상세", color = COLORS.leather, onClick = function()
+						if row then H.showFullText(row, j.name .. "\n\n" .. tostring(j.text or "") .. (if sub ~= "" then "\n\n" .. sub else "")) end
+					end },
 					{ text = "맡는다", color = if j.shady then COLORS.red else COLORS.green, enabled = q.active == nil, onClick = function() call("TavernPick", { index = i }) end },
-				}, 150)
+				}, 78)
+				return row
 			end)
 		end
 		add(function()
@@ -19924,7 +19939,9 @@ function RENDERERS.war()
 			add(function()
 				local tiles = {}
 				for _, c in view.wars or {} do
-					table.insert(tiles, { icon = "cc0_shield", title = c.name, sub = if c.blocked then c.blocked else string.format("%d차수 · Lv.%d", c.waves, c.minLevel), btn = "상세", color = COLORS.leather, onClick = function()
+					local summary = string.format("%d차수 · Lv.%d\n보상 %s코인", c.waves, c.minLevel, H.commas(c.coins))
+					if c.blocked then summary ..= "\n" .. c.blocked end
+					table.insert(tiles, { icon = "cc0_shield", title = c.name, sub = summary, btn = "상세", color = COLORS.leather, onClick = function()
 						H.warListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
 						H.warDetailId = c.id; content.CanvasPosition = Vector2.zero; render()
 					end })
