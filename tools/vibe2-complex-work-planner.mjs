@@ -542,13 +542,18 @@ export function planComplexGameWork({order={},intent,sourceIndex,sourceRoot,resp
   unresolved:[],sourceWrite:false,modelUsed:false,runtimeVerified:false};
 }
 
-export function createComplexGameCandidate({plan,sourceRoot,target='web',splitGuardId=null}={}){
+export function createComplexGameCandidate({plan,sourceRoot,target='web',splitGuardId=null,splitGuardIds=[]}={}){
  if(plan?.status!=='BOUND')return null;
  // [원자 생성] 앞의 12개만 내보내 나머지 요구가 사라지는 부분 결과를 금지한다.
  if(plan.nodes.length>48)throw Error('VIBE2_COMPLEX_ATOMIC_CHANGE_BUDGET');
  const selected=plan.nodes,atoms=[],ranges=new Map(),originals=new Map(),byOwner=new Map();
- if(splitGuardId!==null&&(target!=='web'||selected.filter(node=>node.id===splitGuardId&&
-  node.operation==='guard-return'&&node.condition?.kind==='or').length!==1))
+ // [재계획] 여러 검증된 책임 함수의 대안도 하나의 기존 원자적 후보로 합성한다.
+ if(!Array.isArray(splitGuardIds))throw Error('VIBE2_COMPLEX_GUARD_ALTERNATIVE_SCOPE');
+ const alternatives=[...splitGuardIds,...(splitGuardId===null?[]:[splitGuardId])];
+ const splitIds=new Set(alternatives);
+ if(splitIds.size!==alternatives.length||(splitIds.size>0&&(target!=='web'||
+  alternatives.some(id=>selected.filter(node=>node.id===id&&node.operation==='guard-return'&&
+   node.condition?.kind==='or').length!==1))))
   throw Error('VIBE2_COMPLEX_GUARD_ALTERNATIVE_SCOPE');
  for(const file of plan.index.files){
   const actual=fs.readFileSync(safeSourceFile(sourceRoot,file.path),'utf8');
@@ -557,7 +562,7 @@ export function createComplexGameCandidate({plan,sourceRoot,target='web',splitGu
  }
  for(const node of selected){
   const atom=synthesizeGameChangeAtom({requirement:node,owner:node.owner,file:node.file,target,
-   guardStrategy:node.id===splitGuardId?'split-or':'combined'});
+   guardStrategy:splitIds.has(node.id)?'split-or':'combined'});
   atoms.push(atom);
   const group=byOwner.get(atom.ownerSymbol)||[];
   group.push(atom);byOwner.set(atom.ownerSymbol,group);
@@ -641,12 +646,18 @@ export function compileSourceBoundComplexRequest({order={},sourceRoot,responsibl
    failures:order.selectedTask?.vibe59ComplexCounterexamples??order.vibe59ComplexCounterexamples??[],
    generate:({attempt,counterexamples})=>{
     if(attempt===0)return synthesized??=createComplexGameCandidate({plan,sourceRoot,target});
-    const affected=new Set(counterexamples.flatMap(row=>row.responsibleSymbols||[]));
-    const alternative=target==='web'?plan.nodes.find(node=>node.operation==='guard-return'&&
-      node.condition?.kind==='or'&&affected.has(node.owner.id)&&!triedAlternatives.has(node.id)):null;
+    // 최근 재현 실패의 책임 함수부터 선택하고, 이미 시도한 대안은 유지한다.
+    // 두 번째 오류 때문에 첫 번째 수정안을 되돌리는 대신 같은 원본 계획의 누적 대안을 검증한다.
+    let alternative=null;
+    if(target==='web')for(const failure of [...counterexamples].reverse()){
+     const affected=new Set(failure.responsibleSymbols||[]);
+     alternative=plan.nodes.find(node=>node.operation==='guard-return'&&
+      node.condition?.kind==='or'&&affected.has(node.owner.id)&&!triedAlternatives.has(node.id));
+     if(alternative)break;
+    }
     if(!alternative)return synthesized;
     triedAlternatives.add(alternative.id);
-    return createComplexGameCandidate({plan,sourceRoot,target,splitGuardId:alternative.id});
+    return createComplexGameCandidate({plan,sourceRoot,target,splitGuardIds:[...triedAlternatives]});
    },
    evaluate:candidate=>({pass:candidate.vibe59TestPlan.pass,actualGamePlaytest:false}),
    // [후보 비교] 기존 원자적 검증을 모두 통과한 안들 중 수정 영향이 작은 결과를 선택한다.
