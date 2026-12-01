@@ -1597,12 +1597,8 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 	if compactCards then
 		cellW, cellH = if quick then 216 else 236, if quick then 166 else 152
 	else
-		cellW, cellH = math.floor((cellW or 176) * 1.3), math.max(316, math.floor((cellH or 156) * 1.55))
-		for _, it in items do
-			if it.desc then cellH = math.max(cellH, 380)
-			elseif it.portrait then cellH = math.max(cellH, 342) end
-			if it.affinity ~= nil then cellH = math.max(cellH, 400) end
-		end
+		-- 원화/상태/설명/버튼의 실제 높이는 아래 fitGrid에서 계산한다. 빈 380~400px 공간을 강제하지 않는다.
+		cellW, cellH = math.floor((cellW or 176) * 1.3), math.max(260, math.floor((cellH or 156) * 1.15))
 	end
 	local grid = Instance.new("Frame")
 	grid.BackgroundTransparency = 1
@@ -1707,7 +1703,7 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 		if it.desc then
 			-- 원화·능력·행동은 유지하고 설명만 기존 상세창에서 전체 열람한다.
 			local ds = mkLabel(tile, it.desc, 17, INK, false)
-			if H.canCompactDescription and H.canCompactDescription(it.desc) then
+			if currentTab ~= "codex" and currentTab ~= "encyclopedia" and H.canCompactDescription and H.canCompactDescription(it.desc) then
 				ds:SetAttribute("CompactDone", true)
 				ds:SetAttribute("FullText", it.desc)
 				ds.Text = H.shortText(it.desc, 32) .. "  자세히"
@@ -14537,6 +14533,14 @@ do
 			local cardCount = (if alternative or (counsel and not duplicateAdvice) then 1 else 0) + (if rewards > 0 then 1 else 0)
 			local compact = content.AbsoluteSize.X < 420
 			local cardHeight = 96
+			-- 추천 카드의 원문을 잃지 않도록 실제 폭에서 필요한 만큼만 높인다.
+			local adviceBody = if alternative then alternative.text .. "\n" .. tostring(alternative.progress or "") elseif counsel and not duplicateAdvice then tostring(counsel.text) else ""
+			if adviceBody ~= "" then
+				local width = math.max(1, content.AbsoluteSize.X - 6)
+				local cellWidth = if compact then width else (width - 6 * (cardCount - 1)) / cardCount
+				local measured = game:GetService("TextService"):GetTextSize(adviceBody, 13, Enum.Font.Gotham, Vector2.new(math.max(1, cellWidth - 16), 10000))
+				cardHeight = math.max(cardHeight, measured.Y + 52)
+			end
 			row.Size = UDim2.new(1, -6, 0, if compact then cardCount * (cardHeight + 6) - 6 else cardHeight)
 			row.BackgroundTransparency = 1
 			local grid = Instance.new("UIGridLayout")
@@ -14591,7 +14595,7 @@ do
 				t.Size = UDim2.new(1, -16 - inset, 0, 32)
 				t.TextWrapped = true
 				t.AutomaticSize = Enum.AutomaticSize.None
-				local summary = if order == 2 and alternative then H.shortText(alternative.text, 32) .. "\n" .. tostring(alternative.progress or "") else H.shortText(body, 42)
+				local summary = if order == 2 and alternative then alternative.text .. "\n" .. tostring(alternative.progress or "") else body
 				local d = mkLabel(b, summary, 16, if frameArt then INK else Color3.fromRGB(250, 244, 230), false)
 				d.ZIndex = b.ZIndex + 1
 				d.Position = UDim2.fromOffset(8, 40)
