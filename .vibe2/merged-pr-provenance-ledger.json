@@ -431694,11 +431694,165 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_ee718014cec5651b6fdce536",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-16611",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "50ea95bbbe3cc28f73e705416b0f0996e0205cc3",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 16611,
+        "baseBranch": "main",
+        "headBranch": "fix/mare-resident-distance-evidence",
+        "baseSha": "50ea95bbbe3cc28f73e705416b0f0996e0205cc3",
+        "headSha": "2076d88ae6c6bd626ce0db4bcded5f92f36d7aa8",
+        "mergeCommitSha": "38c091d914cd8bf8db169b404a9b2e45d4bfd308",
+        "mergedAt": "2026-12-01T17:35:03Z",
+        "authorLogin": "hans1177",
+        "titleHash": "4b7269a3fe349d71a1a7c693e9fbb13c55382f938f8ec57ddb7212071387dab8",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "fix/mare-resident-distance-evidence",
+        "candidateSha": "2076d88ae6c6bd626ce0db4bcded5f92f36d7aa8"
+      },
+      "changeStats": {
+        "changedFileCount": 21,
+        "codingRelevantFileCount": 19,
+        "addedLineCount": 841,
+        "deletedLineCount": 99,
+        "changedFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "qa/mare-flow-story-menu.test.mjs",
+          "qa/mare-port-identity.test.mjs",
+          "qa/mare-resident-life.test.mjs",
+          "qa/mare-village-resident-spec.test.mjs",
+          "qa/vibe-engine-v8.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/residents/OUTFIT_SPEC.md",
+          "roblox-games/mare-essentia/docs/residents/README.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Facility.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Harbor.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Shipyard.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau",
+          "roblox-games/mare-essentia/tests/save_compat.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json",
+          "roblox-games/mare-essentia/tools/gen_resident_briefs.py",
+          "tools/devloop/glb_tool.py"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "qa/mare-flow-story-menu.test.mjs",
+          "qa/mare-port-identity.test.mjs",
+          "qa/mare-resident-life.test.mjs",
+          "qa/mare-village-resident-spec.test.mjs",
+          "qa/vibe-engine-v8.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Facility.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Harbor.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Shipyard.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau",
+          "roblox-games/mare-essentia/tests/save_compat.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json",
+          "roblox-games/mare-essentia/tools/gen_resident_briefs.py",
+          "tools/devloop/glb_tool.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:16611",
+        "merge-commit:38c091d914cd8bf8db169b404a9b2e45d4bfd308",
+        "base-main:50ea95bbbe3cc28f73e705416b0f0996e0205cc3"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3341
+    "total": 3342
   }
 }
