@@ -124743,7 +124743,7 @@
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -124785,12 +124785,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46715008765:1",
+      "reservedAt": "2026-12-01T18:35:56.944Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -129500,7 +129500,8 @@
         "system-ai-handoff-to-reservation:system-ai:46707951547:1",
         "actions-run:46707951547",
         "system-ai-handoff-to-reservation:system-ai:46711835763:1",
-        "actions-run:46711835763"
+        "actions-run:46711835763",
+        "system-ai-handoff-to-reservation:system-ai:46715008765:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1946,
@@ -129515,7 +129516,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-01T18:27:28.362Z"
+      "updatedAt": "2026-12-01T18:35:56.944Z"
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
