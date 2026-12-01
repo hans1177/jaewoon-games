@@ -806,6 +806,37 @@ test('verified regression recovery memory tracks failure and subsequent pass wit
   assert.equal(duplicate.hotspotEventsAdded,0);
   assert.equal(regressionHotspotRiskForTask({task:{gameId:'recovery-game',target:'roblox'},stateInput:recovered.state}).riskLevel,'LOW');
 });
+test('pre-coding risk prediction escalates only evidence-bound same-game platform responsibilities',()=>{
+  const state=createMasteryState({regressionHotspots:{entries:{
+    'demo|SYMBOL|restore':{gameId:'demo',target:'web',kind:'SYMBOL',name:'restore',
+      verifiedRegressionFailures:3,lastVerifiedOutcome:'REGRESSION_FAIL',lastFailureEvidence:'verified-save-failure'},
+    'demo|SYSTEM|COMBAT':{gameId:'demo',target:'web',kind:'SYSTEM',name:'COMBAT',
+      verifiedRegressionFailures:1,lastVerifiedOutcome:'REGRESSION_FAIL',lastFailureEvidence:'verified-combat-failure'}
+  }}});
+  const task={gameId:'demo',target:'web',type:'implementation',goal:'ordinary repair',
+    evidence:['coding-primary-targets:'+encodeURIComponent(JSON.stringify(['restore']))]};
+  const predict=task=>candidateTournamentPolicy({task,masteryInput:state});
+  const policy=predict(task);
+  assert.equal(policy.candidateCount,3);
+  assert.equal(policy.reason,'predicted-responsibility-regression');
+  assert.equal(policy.preventiveRisk.level,'HIGH');
+  assert.equal(policy.preventiveRisk.evidence[0].evidenceId,'verified-save-failure');
+  assert.equal(policy.preventiveRisk.sourceWriteAuthorized,false);
+  assert.equal(policy.gateBypass,false);
+  for(const variant of [{...task,gameId:'other'},{...task,target:'roblox'},{...task,target:''},
+    {...task,evidence:[]},{...task,evidence:['coding-primary-targets:["restoreOther"]']}])
+    assert.equal(predict(variant).candidateCount,1);
+  const medium=predict({...task,evidence:['coding-primary-systems:["COMBAT"]']});
+  assert.equal(medium.preventiveRisk.level,'MEDIUM');
+  assert.equal(medium.candidateCount,1);
+  assert.equal(medium.preventiveRisk.focusedQaRecommended,true);
+  const recovered=createMasteryState({regressionHotspots:{entries:{
+    'demo|SYMBOL|restore':{gameId:'demo',target:'web',kind:'SYMBOL',name:'restore',
+      verifiedRegressionFailures:3,verifiedPasses:1,lastVerifiedOutcome:'PASS',lastFailureEvidence:'old',lastPassEvidence:'new'}
+  }}});
+  assert.equal(candidateTournamentPolicy({task,masteryInput:recovered}).candidateCount,1);
+});
+
 test('verified architecture drift outcomes become reusable risk only after cross-game regression evidence',()=>{
   const fail=(id,gameId)=>({id,gameId,target:'web',evidence:[
     'architecture-drift-status:ANALYZED','architecture-drift-risk:HIGH','architecture-drift-score:6','architecture-drift-signals:GOD_FUNCTION_GROWTH,STATE_WRITER_FANOUT_GROWTH',
