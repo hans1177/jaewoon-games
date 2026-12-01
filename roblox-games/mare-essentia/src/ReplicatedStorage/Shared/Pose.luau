@@ -1439,7 +1439,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			local loaded = peopleNow and peopleNow:FindFirstChild(selected[1])
 			if AssetIds["People/" .. selected[1]] and loaded and loaded:IsA("Model") then
 				accessory = selected
-				model:SetAttribute("NpcExternalAccessorySelected", selected[1])
 				break
 			end
 		end
@@ -2095,8 +2094,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 						and string.find(previous.Name, "hair_beard", 1, true) == nil and previous.Name ~= slotName then previous:Destroy() end
 				end
 				model:SetAttribute("NpcVisibleHairMesh", assetName)
-			elseif npcOutfit and (string.sub(assetName, 1, 4) == "acc_" or string.sub(assetName, 1, 4) == "cc0_") then
-				model:SetAttribute("NpcVisibleAccessoryMesh", assetName)
 			end
 		else
 			-- [진단] 예전에는 어떤 런타임 오류든 fit_failed 한 단어로 숨겼다.
@@ -2218,7 +2215,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				if worn:IsA("Model") and worn.Name ~= selectedSlot
 					and (string.sub(worn.Name, 1, 13) == "R15Asset_cc0_"
 						or string.sub(worn.Name, 1, 13) == "R15Asset_acc_") then
-					worn:Destroy()
+					-- 원거리에서 선택 해제된 기존 무료 장신구는 아래 LOD 구간에서 숨기고 재사용한다.
+					if not (UserInputService.TouchEnabled and detailLimit == 3
+						and string.sub(worn.Name, 1, 13) == "R15Asset_cc0_") then
+						worn:Destroy()
+					end
 				end
 			end
 		end
@@ -2254,6 +2255,37 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				end
 			end
 		end
+	end
+	-- [기존 장신구 실측] 교체/거리 숨김이 끝난 뒤 살아 있는 가시 슬롯만 다시 집계한다.
+	-- 선택 시점이나 신규 복제 결과만 기록하면 기존 슬롯 복귀와 실패 시 이전 이름이 남는다.
+	if npcOutfit then
+		accessoryVisible = 0
+		local visibleAccessory = nil
+		local selectedSlot = accessory and ("R15Asset_" .. accessory[1] .. "_" .. accessory[2])
+		local preferredVisible = false
+		for _, worn in model:GetChildren() do
+			if worn:IsA("Model") then
+				local wornAsset = string.match(worn.Name, "^R15Asset_(.+)_[^_]+$")
+				local isAccessory = wornAsset and (string.sub(wornAsset, 1, 4) == "acc_"
+					or string.sub(wornAsset, 1, 4) == "cc0_")
+				if isAccessory or wornAsset == "hair_beard" then
+					for _, part in worn:GetDescendants() do
+						if part:IsA("BasePart") and part.Transparency < 0.95 and part.LocalTransparencyModifier < 0.95 then
+							accessoryVisible += 1
+							if isAccessory and (worn.Name == selectedSlot or not preferredVisible
+								and (not visibleAccessory or wornAsset < visibleAccessory)) then
+								visibleAccessory = wornAsset
+								preferredVisible = worn.Name == selectedSlot
+							end
+							break
+						end
+					end
+				end
+			end
+		end
+		model:SetAttribute("NpcVisibleAccessoryMesh", visibleAccessory)
+		model:SetAttribute("NpcExternalAccessorySelected", if visibleAccessory
+			and string.sub(visibleAccessory, 1, 4) == "cc0_" then visibleAccessory else nil)
 	end
 	-- [검증용 진단] 저장·경제와 무관한 표시 상태. 근거리(detailLimit 99) 생략은 0이어야 한다.
 	model:SetAttribute("OutfitVisibleCount", visibleCount)
