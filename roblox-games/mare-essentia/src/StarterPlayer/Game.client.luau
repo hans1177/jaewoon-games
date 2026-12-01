@@ -14623,8 +14623,23 @@ do
 			elseif pick.kind == "starter_practice" or pick.id == "intro_card_3" then
 				step.cardBattle = true
 			elseif pick.kind == "war_clear" and pick.warId then
-				for _, war in view.wars or {} do
-					if war.id == pick.warId then step.warId = war.id; step.block = war.blocked; break end
+				-- 이야기 작전은 지정 항구에 먼저 도착해야 한다. 진행 중인 작전은 기존 이어하기를 사용한다.
+				if view.war and view.war.id == pick.warId then
+					step.text, step.tab, step.page, step.warId = "진행 중인 이야기 함대전 확인", "war", nil, pick.warId
+				elseif pick.portId and pick.portId ~= here then
+					step.text, step.tab, step.portId, step.page = (pick.portName or "작전 항구") .. "으로 출항하기", "route", pick.portId, nil
+				else
+					step.tab, step.page, step.warId = "war", nil, pick.warId
+					local foundWar = false
+					for _, war in view.wars or {} do
+						if war.id == pick.warId then
+							foundWar = true
+							step.text = war.name .. " 작전 확인"
+							step.block = war.blocked
+							break
+						end
+					end
+					if not foundWar then step.block = "지정 작전이 아직 열리지 않았어요 · 이야기 조건 확인" end
 				end
 			end
 		else
