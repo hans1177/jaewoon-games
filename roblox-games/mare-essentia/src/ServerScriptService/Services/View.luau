@@ -806,7 +806,7 @@ return function(D, S)
 					-- [다음 할 일 안내 · 2026-11-28] 목적지·상품·인과(문제→원인→결과)·장 표시용. 판정·저장은 그대로.
 					portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil,
 					goodId = q.goodId, goodName = q.goodId and D.Ports.Goods[q.goodId] and D.Ports.Goods[q.goodId].name or nil,
-					exploreSite = q.exploreSite, cardId = q.cardId, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId,
+					exploreSite = q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId, cardId = q.cardId,
 					problem = q.problem or (function()
 						-- 따로 적은 문제가 없으면 사연의 첫 문장을 '왜?'로 쓴다
 						local hook = S.Quest.storyOf(q)
