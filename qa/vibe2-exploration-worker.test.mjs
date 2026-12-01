@@ -1926,3 +1926,23 @@ test('DOM causal replay keeps the actual button ID and callback as prepatch evid
   assert.equal(replay.diagnosticType,'DOM_EVENT_TARGET_MISMATCH');
   assert.deepEqual(replay.diagnosticDomTarget,{pageFile:'index.html',expectedId:'play',callback:'startGame',lookupKind:'getElementById'});
 });
+
+test('Vibe5.9 repair planning matches canonical failure classes and keeps bounded strategy evidence',()=>{
+ for(const [failure,kind,expected] of [
+  ['regression assertion failed','TEST_OR_REGRESSION','isolate-failed-expectation'],
+  ['wrong file selected','RESPONSIBILITY','restore-authorized-file-scope'],
+  ['protected save state changed','PROTECTED_STATE','restore-protected-state-before-regeneration'],
+  ['fps performance degraded','PERFORMANCE','profile-observed-bottleneck'],
+  ['unclassified failure','UNKNOWN','collect-more-causal-evidence']
+ ]){
+  const result=planVibe59Repairs({failures:[{error:failure}],maxAttempts:2});
+  assert.equal(result.failuresObserved,1);
+  assert.equal(result.strategies[0].failureClass,kind);
+  assert.equal(result.strategies[0].strategy,expected);
+  assert.equal(result.automaticRetryPerformed,false);
+  const next=planVibe59Repairs({failures:[{reason:failure}],attempts:[{fingerprint:result.strategies[0].fingerprint}],maxAttempts:2});
+  assert.ok(next.strategies.every(x=>x.fingerprint!==result.strategies[0].fingerprint));
+  assert.ok(next.strategies.length<=1);
+ }
+ assert.equal(planVibe59Repairs({failures:['regression assertion failed'],attempts:[{},{}],maxAttempts:2}).strategies.length,0);
+});

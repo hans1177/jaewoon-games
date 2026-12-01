@@ -6,6 +6,7 @@ on:
     paths:
       - 'tools/vibe59-*.mjs'
       - 'tools/vibe2-v59-autonomy.mjs'
+      - 'qa/vibe2-exploration-worker.test.mjs'
       - 'tools/vibe2-codegen-counterexample-repair.mjs'
       - 'tools/vibe2-complex-intent.mjs'
       - 'tools/vibe2-complex-work-planner.mjs'
@@ -25,6 +26,7 @@ on:
     paths:
       - 'tools/vibe59-*.mjs'
       - 'tools/vibe2-v59-autonomy.mjs'
+      - 'qa/vibe2-exploration-worker.test.mjs'
       - 'tools/vibe2-codegen-counterexample-repair.mjs'
       - 'tools/vibe2-complex-intent.mjs'
       - 'tools/vibe2-complex-work-planner.mjs'
@@ -63,6 +65,8 @@ jobs:
         run: node --test qa/vibe59-creative-engine.test.mjs
       - name: Verify existing causal repair and candidate selection regressions
         run: node --test --test-name-pattern='counterexample|repair fingerprints|repair checks|repair counts|deterministic complex synthesis' qa/vibe2-complex-work-planner.test.mjs
+      - name: Verify existing failure classification and repair strategies
+        run: node --test --test-name-pattern='Vibe5.9 repair planning' qa/vibe2-exploration-worker.test.mjs
       - name: Install official pinned Luau compiler
         shell: bash
         run: |
