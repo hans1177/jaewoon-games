@@ -392,23 +392,23 @@
    "qualityGainSum": 3.4
   },
   "outline:soft": {
-   "n": 2221,
-   "gainSum": 8865,
+   "n": 2220,
+   "gainSum": 8858.6,
    "keep": 797,
    "improved": 686,
    "broken": 0,
    "fail": {
     "DETAIL_LOST": 143,
-    "DARKENED": 1275,
+    "DARKENED": 1274,
     "REGRESSED": 6
    },
-   "qualityTrials": 1710,
+   "qualityTrials": 1709,
    "qualityGainSum": 1037.9
   },
   "noise_displace:soft": {
-   "n": 1090,
-   "gainSum": 775.2,
-   "keep": 861,
+   "n": 1089,
+   "gainSum": 775.7,
+   "keep": 860,
    "improved": 250,
    "broken": 0,
    "fail": {
@@ -417,8 +417,8 @@
     "TOO_SIMILAR": 101,
     "DETAIL_LOST": 6
    },
-   "qualityTrials": 1067,
-   "qualityGainSum": 525.7
+   "qualityTrials": 1066,
+   "qualityGainSum": 526.2
   },
   "hue_shift:strong": {
    "n": 146,
@@ -448,18 +448,18 @@
    "qualityGainSum": -2.2
   },
   "bevel:soft": {
-   "n": 157,
-   "gainSum": 51.4,
-   "keep": 92,
-   "improved": 34,
+   "n": 158,
+   "gainSum": 62.4,
+   "keep": 93,
+   "improved": 35,
    "broken": 0,
    "fail": {
     "REGRESSED": 31,
     "TOO_SIMILAR": 29,
     "DARKENED": 5
    },
-   "qualityTrials": 104,
-   "qualityGainSum": -5.4
+   "qualityTrials": 105,
+   "qualityGainSum": 5.6
   },
   "saturate_contrast:soft": {
    "n": 118,
@@ -522,9 +522,9 @@
    "qualityGainSum": -39
   },
   "kitbash:strong": {
-   "n": 93,
-   "gainSum": -168.9,
-   "keep": 51,
+   "n": 94,
+   "gainSum": -168.3,
+   "keep": 52,
    "improved": 26,
    "broken": 0,
    "fail": {
@@ -534,23 +534,23 @@
     "FLOATING_PART": 4,
     "TOO_SIMILAR": 3
    },
-   "qualityTrials": 78,
-   "qualityGainSum": -152.3
+   "qualityTrials": 79,
+   "qualityGainSum": -151.7
   },
   "moss:strong": {
    "n": 112,
-   "gainSum": -50.5,
+   "gainSum": -52.6,
    "keep": 52,
    "improved": 21,
    "broken": 0,
    "fail": {
-    "TOO_SIMILAR": 40,
-    "REGRESSED": 10,
+    "TOO_SIMILAR": 39,
+    "REGRESSED": 11,
     "DARKENED": 8,
     "DETAIL_LOST": 2
    },
    "qualityTrials": 96,
-   "qualityGainSum": -30.9
+   "qualityGainSum": -33
   },
   "wear:soft": {
    "n": 146,
