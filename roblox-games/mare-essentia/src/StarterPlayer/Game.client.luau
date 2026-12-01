@@ -14570,7 +14570,8 @@ do
 				t.Size = UDim2.new(1, -16 - inset, 0, 32)
 				t.TextWrapped = true
 				t.AutomaticSize = Enum.AutomaticSize.None
-				local d = mkLabel(b, H.shortText(body, 42), 16, if frameArt then INK else Color3.fromRGB(250, 244, 230), false)
+				local summary = if order == 2 and alternative then H.shortText(alternative.text, 32) .. "\n" .. tostring(alternative.progress or "") else H.shortText(body, 42)
+				local d = mkLabel(b, summary, 16, if frameArt then INK else Color3.fromRGB(250, 244, 230), false)
 				d.ZIndex = b.ZIndex + 1
 				d.Position = UDim2.fromOffset(8, 40)
 				d.Size = UDim2.new(1, -16, 0, cardHeight - 48)
@@ -14596,7 +14597,7 @@ do
 				end
 			end
 			if alternative then
-				cell(2, "대체 의뢰", alternative.text .. "\n" .. alternative.progress, Color3.fromRGB(58, 98, 64), alternative.tab)
+				cell(2, "대체 의뢰", alternative.text .. "\n" .. tostring(alternative.progress or ""), Color3.fromRGB(58, 98, 64), alternative.tab)
 			elseif counsel and not duplicateAdvice then
 				cell(2, "추천", tostring(counsel.text), Color3.fromRGB(64, 78, 112), counsel.tab)
 			end
@@ -20606,8 +20607,8 @@ H.TAB_ICON = {
 	diplomacy = { "Castle", "flag-banner-short" }, -- 승인된 외교 서신 원화가 없을 때만 기존 모델 사용
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
-	board = "의뢰 받기", quest = "일지", explore = "탐험", battle = "해전", war = "함대전", gwent = "카드전",
-	status = "선장", yard = "조선소", crew = "동료", recruit = "동료 영입", tech = "연구", scholar = "보고", codex = "지식 도감", encyclopedia = "백과사전" }
+	board = "의뢰 받기", quest = "일지", explore = "탐험", battle = "해적", war = "함대전", gwent = "카드전",
+	status = "선장", yard = "조선소", crew = "동료", recruit = "동료 영입", tech = "연구", scholar = "학자", codex = "지식 도감", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.
