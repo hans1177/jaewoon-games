@@ -1849,3 +1849,23 @@ test('모든 시설 공통 메뉴와 별도 메뉴창은 축소하고 본문 및
     assert.ok(pw>=2*mobile.TouchMin&&ph>=3*mobile.TouchMin);
   }
 });
+
+test('모바일 조언 버튼과 메뉴 도크는 누르는 동안 입력 영역을 유지한다',()=>{
+ const shortcut=game.split('function H.hudShortcut(parent, name, key, label, dockItem)')[1].split('return button')[0];
+ const bubble=game.split('local bubble = Instance.new("Frame")')[1].split('local GUIDE_BTN = {}')[0];
+ const buttons=bubble.split('local function bubbleButton(order, color)')[1].split('H.bubbleGo = bubbleButton')[0];
+ assert.ok(!shortcut.includes('scale.Parent = button'));
+ assert.ok(!shortcut.includes('button.InputBegan:Connect'));
+ assert.ok(shortcut.includes('button.Activated:Connect'));
+ assert.ok(shortcut.includes('glow.Active = false'));
+ assert.ok(bubble.includes('bubble.Active = true'));
+ assert.ok(!bubble.includes('bubble.InputBegan:Connect'));
+ assert.ok(buttons.includes('H.mobileUI.TouchMin'));
+ assert.ok(buttons.includes('b.Active = true'));
+ assert.ok(buttons.includes('b.Interactable = true'));
+ assert.ok(game.includes('H.bubbleGo.Activated:Connect'));
+ assert.ok(game.includes('H.bubbleSkip.Activated:Connect'));
+ assert.ok(game.includes('H.bubbleSkip.Visible = true'));
+ assert.ok(game.includes('if bubbleToken == token then H.hideBubble() end'));
+ assert.equal(mobile.TouchMin,44);
+});
