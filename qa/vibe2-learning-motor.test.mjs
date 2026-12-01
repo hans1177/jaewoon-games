@@ -2477,7 +2477,10 @@ test('C01-C08 verified coding contracts support real evidence and reject synthet
     events:['INPUT','STATE_TRANSITION','PHYSICS_OR_ANIMATION','COLLISION_OR_HIT','FEEDBACK_OR_REWARD'].map(kind=>({kind}))};
   const input={recipes,attempts,engine:'web',genre:'rpg',sourceRevision:sha,
     failures:[{...shown('failure-1'),failureSignature:'FOOT_SLIDING',reproductionId:'red-1',
-      preventiveTest:'foot-contact-regression',reproduced:true,regressionTestRed:true,regressionTestGreen:true}],
+      preventiveTest:'foot-contact-regression',reproduced:true,regressionTestRed:true,regressionTestGreen:true,
+      gameId:'demo',responsibleScope:'motion/contact',
+      beforeRepair:{sourceRevision:'b'.repeat(40),evidenceId:'foot-red',gameId:'demo',failureSignature:'FOOT_SLIDING',testId:'foot-contact-regression',reproductionId:'red-1',result:'FAIL',independentQaRecorded:true},
+      afterRepair:{...shown('foot-green'),gameId:'demo',failureSignature:'FOOT_SLIDING',testId:'foot-contact-regression',reproductionId:'red-1',result:'PASS',protectedStatePreserved:true}}],
     causalContract:{sourceRevision:sha,gameId:'demo'},causalTrace:trace,
     candidates:[{...shown('candidate-1'),id:'winner',regressionCount:0,runtimeMs:4,sameTaskBudget:true,saveAndBalancePreserved:true},
       {...shown('candidate-2'),id:'loser',regressionCount:1,runtimeMs:5,sameTaskBudget:true,saveAndBalancePreserved:true}],
@@ -2526,6 +2529,28 @@ test('cross-game transfer requires independent game-bound fresh evidence and nat
   assert.equal(assess([{...transfer,protectedStatePreserved:false}]).verified,false);
   assert.equal(assess([{...transfer,targetProof:{...target,engine:'roblox'},nativeAdaptationVerified:true}]).verified,true);
   assert.equal(assess([transfer]).countsAsReleasePass,false);
+});
+
+test('C04 causal repair rejects unmatched, duplicated and unverified before-after evidence',()=>{
+  const sourceRevision='a'.repeat(40);
+  const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+  const context={gameId:'demo',failureSignature:'SAVE_RESTORE',testId:'save-replay',reproductionId:'repro-1'};
+  const beforeRepair={...context,sourceRevision:'b'.repeat(40),evidenceId:'red-1',result:'FAIL',independentQaRecorded:true};
+  const afterRepair={...context,sourceRevision,evidenceId:'green-1',result:'PASS',proof,protectedStatePreserved:true};
+  const failure={...context,sourceRevision,evidenceId:'repair-1',proof,responsibleScope:'save/restore',
+    preventiveTest:context.testId,reproduced:true,regressionTestRed:true,regressionTestGreen:true,beforeRepair,afterRepair};
+  const assess=failures=>assessVibeCodingCapabilities({sourceRevision,failures}).requirements.C04;
+  assert.equal(assess([failure]).verified,true);
+  assert.equal(assess([failure,failure]).preventions.length,1);
+  assert.equal(assess([failure]).automaticRepairAuthorized,false);
+  for(const red of [{...beforeRepair,gameId:'other'},{...beforeRepair,result:'PASS'},
+    {...beforeRepair,sourceRevision},{...beforeRepair,evidenceId:afterRepair.evidenceId},
+    {...beforeRepair,independentQaRecorded:false}])
+    assert.equal(assess([{...failure,beforeRepair:red}]).verified,false);
+  for(const green of [{...afterRepair,testId:'different'},{...afterRepair,protectedStatePreserved:false},
+    {...afterRepair,proof:{...proof,runtime:'FAIL'}},{...afterRepair,sourceRevision:'c'.repeat(40)}])
+    assert.equal(assess([{...failure,afterRepair:green}]).verified,false);
+  assert.equal(assess([{...failure,beforeRepair:undefined}]).verified,false);
 });
 
 test('autonomous learning selects only measured failure hotspots in existing preemptible practice lane',()=>{
