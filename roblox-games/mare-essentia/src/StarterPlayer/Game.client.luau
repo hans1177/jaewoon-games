@@ -14085,7 +14085,9 @@ do
 					step.text, step.tab, step.portId, step.page = port .. "으로 출항해 납품하기", "route", pick.portId, nil
 					if missing > 0 then step.progress ..= " · 먼저 " .. tostring(math.min(owned, needed)) .. "개 납품" end
 				else
-					step.text, step.tab, step.goodId, step.page = good .. " " .. tostring(missing) .. "개 확보하기", "trade", pick.goodId, nil
+					step.text, step.tab, step.goodId, step.page = good .. " " .. tostring(if canBuy > 0 then canBuy else missing) .. "개 확보하기", "trade", pick.goodId, nil
+					-- 이전 거래의 수량을 물려받지 않고 현재 견적 내 수량으로 거래판을 연다.
+					step.tradeQty = math.max(1, canBuy)
 					if free == 0 then
 						step.block = "화물칸 부족 · 다른 화물 정리"
 					elseif not product then
@@ -14203,6 +14205,31 @@ do
 						step.block = string.format("출항 준비 부족 · 보급 %d · 석탄 %d", supply, coal)
 						if supply > 0 then step.text, step.tab, step.page = "보급품 채우기", "yard", "maintenance"
 						else step.text, step.tab, step.goodId = "석탄 확보하기", "trade", "coal" end
+					end
+					-- 보급 구매는 서버와 같은 단가 및 잔액 한도에서만 추천한다.
+					if step.tab == "yard" and step.page == "maintenance" and supply > 0 then
+						local needed = math.min(supply, math.max(0, (ship.maxSupplies or 0) - (ship.supplies or 0)))
+						local unit = yard.supplyCost or math.huge
+						local affordable = math.min(needed, math.floor(coins / math.max(1, unit)))
+						if affordable < needed then
+							step.block ..= string.format(" · 보급 %d개 중 지금 %d개 구매 가능", needed, affordable)
+						end
+						if needed > 0 and affordable == 0 then
+							-- 다른 진행 중인 납품 물품과 증기선 연료는 자금 마련 후보에서 제외한다.
+							local reserved = {}
+							for _, q in active do if q.kind == "deliver" and q.goodId then reserved[q.goodId] = true end end
+							local best, bestValue = nil, 0
+							for _, g in view.goods or {} do
+								local value = g.sellTotals and g.sellTotals[1] or 0
+								if not reserved[g.id] and not (ship.steam and g.id == "coal") and (g.owned or 0) > 0 and (g.absorb or 0) > 0 and value > bestValue then best, bestValue = g, value end
+							end
+							if best then
+								step.text, step.tab, step.page, step.goodId, step.tradeQty = best.name .. " 여유 화물 판매 검토", "trade", nil, best.id, 1
+							else
+								step.text, step.tab, step.page, step.quest = "다른 의뢰로 보급비 마련하기", "quest", nil, nil
+								step.block ..= " · 판매할 여유 화물 없음"
+							end
+						end
 					end
 				end
 			end
@@ -23131,7 +23158,9 @@ function H.goAdvice(tab, step)
 		if tab == "tech" and step.techId then H.techSelectedId = step.techId; H.techFilter = "all"
 		elseif tab == "route" and step.portId then H.routeDetailId = step.portId
 		elseif tab == "map" and step.portId then H.selectedMapPort = step.portId
-		elseif tab == "trade" and step.goodId then H.guideTradeGood = step.goodId; H.hallFilter = "all"
+		elseif tab == "trade" and step.goodId then
+			H.guideTradeGood = step.goodId; H.hallFilter = "all"
+			if step.tradeQty then hallQty = math.clamp(step.tradeQty, 1, 20) end
 		elseif tab == "explore" and step.siteId then H.exploreSiteId = step.siteId; H.exploreFilter = "all"
 		elseif tab == "war" and step.warId then H.warDetailId = step.warId
 		elseif tab == "quest" and step.quest then

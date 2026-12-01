@@ -1769,3 +1769,13 @@ test('명시적 입문 및 이야기 의뢰 이동은 다른 의뢰 대신 현�
  const commission=game.split('local commissions = {}')[1].split('RENDERERS[currentTab]()')[0];
  for(const token of ['local step = H.nextStep(q.id)','if step then H.goAdvice(step.tab, step) end','call("Accept", { questId = q.id })','call("Claim", { questId = q.id })'])assert.ok(commission.includes(token),token);
 });
+
+test('납품 구매 수량과 항해 보급비 부족은 실제 구매 한도 및 보유 화물에 연결된다',()=>{
+ const guide=game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ const nav=game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ for(const token of ['tostring(if canBuy > 0 then canBuy else missing)','step.tradeQty = math.max(1, canBuy)','math.floor(coins / math.max(1, unit))','math.min(needed, math.floor','if needed > 0 and affordable == 0 then','q.kind == "deliver" and q.goodId then reserved[q.goodId] = true end','not reserved[g.id]','not (ship.steam and g.id == "coal")','(g.owned or 0) > 0','(g.absorb or 0) > 0','g.sellTotals and g.sellTotals[1]','best.name .. " 여유 화물 판매 검토"','판매할 여유 화물 없음'])assert.ok(guide.includes(token),token);
+ assert.ok(nav.includes('if step.tradeQty then hallQty = math.clamp(step.tradeQty, 1, 20) end'));
+ assert.ok(game.includes('local qty = math.clamp(hallQty, 1, 20)'));
+ for(const [need,coins,unit,expected] of [[20,0,4,0],[20,3,4,0],[20,4,4,1],[20,40,4,10],[20,100,4,20],[0,100,4,0]])assert.equal(Math.min(need,Math.floor(coins/Math.max(1,unit))),expected);
+ for(const [buyable,expected] of [[0,1],[1,1],[3,3],[20,20]])assert.equal(Math.max(1,buyable),expected);
+});
