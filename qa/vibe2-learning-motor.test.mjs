@@ -2907,3 +2907,50 @@ test('verified algorithm concept retrieval excludes only matching reproduced cou
  assert(retrieveVerifiedAlgorithmConcepts({stateInput:stale,platform:'WEB',domain:'AI'}).some(row=>row.evidenceId==='blocked'));
  assert.equal(retrieveVerifiedAlgorithmConcepts({stateInput:learned.state,platform:'WEB',domain:'OTHER'}).length,0);
 });
+
+
+// [학습 성장] 같은 과제·검증 계약의 실제 전후 관측만 지표에 넣고 향상을 자동 승격하지 않는다.
+test('C03 growth compares matched runtime observations and excludes unmatched or infrastructure evidence',()=>{
+ const contract='c'.repeat(64),beforeRevision='a'.repeat(40),afterRevision='b'.repeat(40);
+ const row=(id,role,result,extra={})=>{
+  const sourceRevision=role==='BEFORE'?beforeRevision:afterRevision;
+  const comparisonId='pair-'+id,evidenceId=comparisonId+'-'+role;
+  const proof={evidenceId,sourceRevision,outcome:result,comparisonId,comparisonRole:role,
+   comparisonContractDigest:contract,independentQa:'PASS',regression:'PASS',
+   runtime:'PASS',actualPlatformRuntime:true};
+  return {sourceRevision,evidenceId,proof,comparisonId,comparisonRole:role,
+   comparisonContractDigest:contract,taskClass:'REPAIR',taskFingerprint:'task-'+id,gameId:'demo',
+   domain:'COMBAT',genre:'rpg',platform:'WEB',benchmarkVersion:'v1',result,
+   independentQaRecorded:true,regressionRecorded:true,saveAndBalancePreserved:true,
+   generationAttempts:role==='BEFORE'?3:1,firstCandidatePass:role==='AFTER'&&result==='PASS',
+   repeatedFailure:role==='BEFORE'&&result==='FAIL',...extra};
+ };
+ const observations=[row(1,'BEFORE','FAIL'),row(1,'AFTER','PASS'),row(2,'BEFORE','PASS'),
+  row(2,'AFTER','PASS'),row(3,'BEFORE','FAIL'),row(3,'AFTER','PASS'),
+  row(4,'BEFORE','PASS'),row(4,'AFTER','FAIL',{infrastructureFailure:true}),
+  row(5,'BEFORE','PASS'),row(5,'AFTER','PASS',{taskFingerprint:'other-task'}),
+  row(6,'BEFORE','FAIL'),row(6,'AFTER','PASS',{saveAndBalancePreserved:false}),
+  row(7,'BEFORE','PASS'),row(7,'AFTER','PASS',{comparisonContractDigest:'d'.repeat(64)})];
+ const ledger=buildVerifiedVibeCapabilityLedger([...observations,observations[0]]);
+ assert.equal(ledger.length,1);
+ const growth=ledger[0].growth;
+ assert.equal(growth.matchedPairs,3);
+ assert.equal(growth.before.passRate,1/3);
+ assert.equal(growth.after.passRate,1);
+ assert.equal(growth.before.averageGenerationAttempts,3);
+ assert.equal(growth.after.averageGenerationAttempts,1);
+ assert.equal(growth.delta.averageGenerationAttempts,-2);
+ assert.equal(growth.before.repeatedFailureRate,2/3);
+ assert.equal(growth.after.repeatedFailureRate,0);
+ assert.equal(growth.after.firstCandidatePassRate,1);
+ assert.equal(growth.learningImprovementProven,false);
+ assert.equal(growth.authorityExpanded,false);
+ assert.equal(buildVerifiedVibeCapabilityLedger([observations[0]])[0].growth.before,null);
+ const single=buildVerifiedVibeCapabilityLedger(observations.slice(0,2))[0].growth;
+ assert.equal(single.status,'INSUFFICIENT_MATCHED_SAMPLES');
+ const duplicate={...observations[0],evidenceId:'duplicate-before',
+  proof:{...observations[0].proof,evidenceId:'duplicate-before'}};
+ assert.equal(buildVerifiedVibeCapabilityLedger([...observations,duplicate])[0].growth.matchedPairs,2);
+ const refreshed=refreshLearningMotor({queueInput:{tasks:[],capabilityEvidence:{attempts:observations}}});
+ assert.equal(refreshed.benchmark.capabilityLedger[0].growth.matchedPairs,3);
+});
