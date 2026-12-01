@@ -3606,10 +3606,10 @@ function FieldScene.start(opts)
 		and (workspace.CurrentCamera.ViewportSize.X < 520
 			or workspace.CurrentCamera.ViewportSize.X <= workspace.CurrentCamera.ViewportSize.Y)
 	-- [모바일/PC] 카메라 거리 3단계. 각 모드 안에서는 핀치·마우스 휠로 자유롭게 확대한다.
-	local cameraBtn = btn(gui, "시야: 기본", Color3.fromRGB(56, 78, 96), UDim2.fromOffset(108, 44),
+	local cameraBtn = btn(gui, "시야: 기본", Color3.fromRGB(56, 78, 96), UDim2.fromOffset(88, 44),
 		UDim2.new(1, -12, 0, 12), Vector2.new(1, 0))
 	cameraBtn.Name = "FieldCameraMode"
-	cameraBtn.TextSize = 14
+	cameraBtn.TextSize = 12
 	-- [시야 버튼] 전투 아이콘용 장식을 걷어 텍스트 대비를 확보한다.
 	cameraBtn.TextYAlignment = Enum.TextYAlignment.Center
 	cameraBtn.TextStrokeTransparency = 1
@@ -3668,6 +3668,12 @@ function FieldScene.start(opts)
 	heroPanel.BackgroundTransparency = 0.12
 	heroPanel.BorderSizePixel = 0
 	heroPanel.Parent = gui
+	-- [모바일 정보창 축소] 전투 수치와 입력은 유지하고 카드 표시만 줄인다.
+	do
+		local scale = Instance.new("UIScale")
+		scale.Scale = if visualMobile then 0.78 else 0.84
+		scale.Parent = heroPanel
+	end
 	do -- [Luau 지역변수 한도] 주인공 HUD 테두리 초기화 지역화
 		local heroCorner = Instance.new("UICorner")
 		heroCorner.CornerRadius = UDim.new(0, 10)
@@ -5870,10 +5876,8 @@ function FieldScene.start(opts)
 	-- [모바일 3버튼] 승인 원형 원화를 유지하면서 공격·회피·무기교체 반원 간격을 확보한다.
 	-- 파티 HUD와 분리하고 짧은 가로화면은 버튼 크기를 줄여 화면 아래에 안전하게 넣는다.
 	local attackBtn = btn(gui, "", Color3.fromRGB(177, 57, 43),
-		UDim2.fromOffset(if compactTouch then 104 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 104
-			elseif visualMobile then 116 else 112,
-			if compactTouch then 104 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 104
-			elseif visualMobile then 116 else 112),
+		UDim2.fromOffset(if compactTouch then 68 elseif visualMobile then 74 else 82,
+			if compactTouch then 68 elseif visualMobile then 74 else 82),
 		UDim2.new(1, if compactTouch then -76
 			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 and workspace.CurrentCamera.ViewportSize.X < 650 then -76
 			elseif visualMobile then -95 else -88,
@@ -7833,10 +7837,10 @@ function FieldScene.start(opts)
 	local comboPopScale = Instance.new("UIScale")
 	comboPopScale.Scale = 1
 	comboPopScale.Parent = comboLabel
-	local comboInfo = label(gui, "", if visualMobile then 17 else 18, Color3.fromRGB(202, 235, 255))
+	local comboInfo = label(gui, "", if visualMobile then 12 else 15, Color3.fromRGB(202, 235, 255))
 	comboInfo.Name = "FieldStreakRecord"
 	comboInfo.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboInfo.Position = UDim2.fromScale(0.5, 0.44)
+	comboInfo.Position = UDim2.fromScale(0.5, 0.18)
 	comboInfo.Size = UDim2.new(0.92, 0, 0, 30)
 	comboInfo.TextStrokeColor3 = Color3.fromRGB(15, 22, 30)
 	comboInfo.TextStrokeTransparency = 0.06
@@ -7846,7 +7850,7 @@ function FieldScene.start(opts)
 	local comboGauge = Instance.new("Frame")
 	comboGauge.Name = "FieldStreakTimer"
 	comboGauge.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboGauge.Position = UDim2.fromScale(0.5, 0.492)
+	comboGauge.Position = UDim2.fromScale(0.5, 0.22)
 	comboGauge.Size = UDim2.new(0.46, 0, 0, 9)
 	comboGauge.BackgroundColor3 = Color3.fromRGB(23, 32, 45)
 	comboGauge.BackgroundTransparency = 0.2
@@ -7872,9 +7876,9 @@ function FieldScene.start(opts)
 		if comboTween then comboTween:Cancel() end
 		if comboPopTween then comboPopTween:Cancel() end
 		-- [타격 연출] 숫자/획수가 클 때 스크린을 가리지 않도록 긴 문장만 축소한다.
-		local targetSize = if #text > 48 then (if visualMobile then 34 else 42)
-			elseif milestone then (if visualMobile then 63 else 76)
-			else (if visualMobile then 51 else 60)
+		local targetSize = if #text > 48 then (if visualMobile then 22 else 30)
+			elseif milestone then (if visualMobile then 40 else 52)
+			else (if visualMobile then 32 else 44)
 		comboLabel.Text = text
 		comboLabel.TextSize = targetSize
 		comboLabel.TextColor3 = accent or (if milestone then Color3.fromRGB(255, 226, 112) else Color3.fromRGB(232, 249, 255))
@@ -10680,10 +10684,8 @@ function FieldScene.start(opts)
 	-- 동일 반원에서 공격·회피의 확장 터치 영역과 실제 원형이 떨어지도록 간격을 계산했다.
 	do
 		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105),
-			UDim2.fromOffset(if compactTouch then 76 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 72
-				elseif visualMobile then 80 else 82,
-				if compactTouch then 76 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 72
-				elseif visualMobile then 80 else 82),
+			UDim2.fromOffset(if compactTouch then 48 elseif visualMobile then 52 else 60,
+				if compactTouch then 48 elseif visualMobile then 52 else 60),
 			if compactTouch then UDim2.new(1, -68, 1, -315)
 				elseif visualMobile then UDim2.new(1,
 					-175,
@@ -10834,10 +10836,8 @@ function FieldScene.start(opts)
 	-- [회피 버튼] 화면 아래 공격 왼쪽에 두고 중앙 파티창·보조 버튼과 입력 면적을 분리한다.
 	do
 		local b = btn(gui, "", Color3.fromRGB(32, 141, 144),
-			UDim2.fromOffset(if compactTouch then 86 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 88
-				elseif visualMobile then 96 else 94,
-				if compactTouch then 86 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 88
-				elseif visualMobile then 96 else 94),
+			UDim2.fromOffset(if compactTouch then 56 elseif visualMobile then 62 else 70,
+				if compactTouch then 56 elseif visualMobile then 62 else 70),
 			if compactTouch then UDim2.new(1, -62, 1, -202)
 				elseif visualMobile then UDim2.new(1, -235, 1,
 					if workspace.CurrentCamera.ViewportSize.Y < 330 then -67 else -106)
@@ -12212,7 +12212,7 @@ function FieldScene.start(opts)
 			return true
 		end
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
-			UDim2.fromOffset(88, 42), if compactTouch then UDim2.new(0, 12, 1, -226) else UDim2.new(1, -12, 0, 62),
+			UDim2.fromOffset(76, 44), if compactTouch then UDim2.new(0, 12, 1, -226) else UDim2.new(1, -12, 0, 62),
 			if compactTouch then Vector2.zero else Vector2.new(1, 0))
 		ultimate.Name = "FieldUltimate"
 		ultimate.TextSize = 13
@@ -12264,12 +12264,17 @@ function FieldScene.start(opts)
 				status:SetAttribute("CombatEnabled", false)
 				status:SetAttribute("SupportEnabled", true)
 				status.Position = UDim2.fromOffset(heroPanel.Position.X.Offset,
-					heroPanel.Position.Y.Offset + heroPanel.Size.Y.Offset + 6 + (count - 1) * (if visualMobile then 48 else 56))
+					heroPanel.Position.Y.Offset + math.ceil(heroPanel.Size.Y.Offset * (if visualMobile then 0.78 else 0.84)) + 5 + (count - 1) * (if visualMobile then 39 else 49))
 				status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, if visualMobile then 44 else 52)
 				status.BackgroundColor3 = Color3.fromRGB(24, 33, 49)
 				status.BackgroundTransparency = 0.12
 				status.BorderSizePixel = 0
 				status.Parent = gui
+				do
+					local scale = Instance.new("UIScale")
+					scale.Scale = if visualMobile then 0.78 else 0.84
+					scale.Parent = status
+				end
 				ui.rounded = Instance.new("UICorner")
 				ui.rounded.CornerRadius = UDim.new(0, 9)
 				ui.rounded.Parent = status
@@ -12390,9 +12395,9 @@ function FieldScene.start(opts)
 			pad.AnchorPoint = Vector2.new(0, 1)
 			local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 			-- 짧은 가로 화면에서도 동료 카드 두 장 아래에 이동패드를 확보한다.
-			local padSize = if viewport.X > viewport.Y then math.clamp(viewport.Y - 272, 44, 150) else 150
+			local padSize = if viewport.X > viewport.Y then math.clamp(viewport.Y - 224, 56, 96) else 100
 			pad.Position = UDim2.new(0, if viewport.X > viewport.Y and viewport.Y < 316 then 226 else 28,
-				1, if padSize < 150 then -12 else -28)
+				1, -18)
 			pad.Size = UDim2.fromOffset(padSize, padSize)
 			pad.BackgroundColor3 = Color3.fromRGB(20, 28, 40)
 			pad.BackgroundTransparency = 0.55
@@ -12418,7 +12423,7 @@ function FieldScene.start(opts)
 			local lastLow, lastRoll = 0, 0
 			local function setFrom(pos: Vector3)
 				local c = pad.AbsolutePosition + pad.AbsoluteSize / 2
-				local d = (Vector2.new(pos.X, pos.Y) - c) / 42
+				local d = (Vector2.new(pos.X, pos.Y) - c) / math.max(20, pad.AbsoluteSize.X * 0.28)
 				vec = if d.Magnitude > 1 then d.Unit else d
 				-- 튕기기(플릭): 스틱을 0.12초 안에 끝까지 빠르게 밀면 그 방향으로 구른다(적이 가까울 때만)
 				local nowF = os.clock()
