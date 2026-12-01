@@ -1333,7 +1333,7 @@ function NavalBattle.play(opts)
 		local back = Instance.new("Frame")
 		back.AnchorPoint = Vector2.new(if side == "L" then 0 else 1, 0)
 		back.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then 16 else -16, 0, 34)
-		back.Size = UDim2.new(if battleViewport.X < 480 then 0.23 elseif battleViewport.X < 720 then 0.27 else 0.33, 0, 0, 22)
+		back.Size = UDim2.new(if battleViewport.X < 480 then 0.23 elseif battleViewport.X < 720 then 0.25 else 0.26, 0, 0, 15)
 		back.BackgroundColor3 = Color3.fromRGB(26, 34, 40)
 		back.BorderSizePixel = 0
 		back.Parent = gui
@@ -1413,7 +1413,7 @@ function NavalBattle.play(opts)
 		local row = Instance.new("Frame")
 		row.AnchorPoint = Vector2.new(anchorX, 0)
 		row.Position = UDim2.new(posX, if anchorX == 1 then -16 else 16, 0, posY)
-		row.Size = UDim2.fromOffset(0, 46)
+		row.Size = UDim2.fromOffset(0, 34)
 		row.AutomaticSize = Enum.AutomaticSize.X
 		row.BackgroundTransparency = 1
 		row.Parent = gui
@@ -1426,7 +1426,7 @@ function NavalBattle.play(opts)
 	end
 	local function card(row, name, color, star)
 		local f = Instance.new("Frame")
-		f.Size = UDim2.fromOffset(if star then 96 else 82, 46)
+		f.Size = UDim2.fromOffset(if star then 76 else 62, 34)
 		f.BackgroundColor3 = Color3.fromRGB(26, 34, 40)
 		f.BackgroundTransparency = 0.15
 		f.BorderSizePixel = 0
@@ -1443,8 +1443,8 @@ function NavalBattle.play(opts)
 		nm.Position = UDim2.fromOffset(4, 3)
 		nm.Size = UDim2.new(1, -8, 0, 16)
 		local back = Instance.new("Frame")
-		back.Position = UDim2.new(0, 6, 0, 28)
-		back.Size = UDim2.new(1, -12, 0, 8)
+		back.Position = UDim2.new(0, 6, 0, 22)
+		back.Size = UDim2.new(1, -12, 0, 6)
 		back.BackgroundColor3 = Color3.fromRGB(40, 48, 62)
 		back.BorderSizePixel = 0
 		back.Parent = f
@@ -1463,12 +1463,12 @@ function NavalBattle.play(opts)
 	end
 	local myCards, foeCards = {}, {}
 	do
-		local mine = cardRow(0, 0, 66)
+		local mine = cardRow(0, 0, 54)
 		table.insert(myCards, { c = card(mine, opts.shipName or "기함", Color3.fromRGB(91, 181, 120), true), share = 1 })
 		for _, f in opts.fleet or {} do
 			table.insert(myCards, { c = card(mine, f, Color3.fromRGB(91, 181, 120), false), share = 0.5 })
 		end
-		local theirs = cardRow(1, 1, 66)
+		local theirs = cardRow(1, 1, 54)
 		table.insert(foeCards, { c = card(theirs, opts.enemyName or "해적선", Color3.fromRGB(214, 82, 76), true), share = 1 })
 		for i = 1, if opts.isBoss then 0 else 2 do
 			table.insert(foeCards, { c = card(theirs, "호위선", Color3.fromRGB(214, 120, 76), false), share = 0.4 })
@@ -1479,7 +1479,7 @@ function NavalBattle.play(opts)
 		local wind = Instance.new("Frame")
 		wind.AnchorPoint = Vector2.new(0.5, 0)
 		wind.Position = UDim2.new(0.5, 0, 0, 38)
-		wind.Size = UDim2.fromOffset(if battleViewport.X < 480 then 120 elseif battleViewport.X < 720 then 160 else 190, 28)
+		wind.Size = UDim2.fromOffset(if battleViewport.X < 480 then 110 elseif battleViewport.X < 720 then 132 else 144, 23)
 		wind.BackgroundColor3 = Color3.fromRGB(26, 34, 40)
 		wind.BackgroundTransparency = 0.15
 		wind.BorderSizePixel = 0
@@ -1511,9 +1511,9 @@ function NavalBattle.play(opts)
 	-- 동료 조언 띠: 항해사·포수 등이 상황을 보고 한마디 (한 번에 하나, 같은 말은 두 번까지)
 	local adviceLine = label(gui, "", 14, Color3.fromRGB(255, 236, 190))
 	adviceLine.AnchorPoint = Vector2.new(0.5, 0)
-	adviceLine.Position = UDim2.new(0.5, 0, 0, 112)
-	adviceLine.Size = UDim2.fromOffset(math.min(520, battleViewport.X - 32), 42)
-	adviceLine.TextSize = if battleViewport.X < 480 then 16 else 20
+	adviceLine.Position = UDim2.new(0.5, 0, 0, 92)
+	adviceLine.Size = UDim2.fromOffset(math.min(350, battleViewport.X - 32), 30)
+	adviceLine.TextSize = if battleViewport.X < 480 then 12 else 13
 	adviceLine.ZIndex = 25
 	adviceLine.Active = false
 	adviceLine.Visible = true -- [상단 중앙] 모바일에서도 동료 길잡이 도움말 표시.
@@ -1530,7 +1530,7 @@ function NavalBattle.play(opts)
 		local portrait = Instance.new("ImageLabel")
 		portrait.Name = "DutyPortrait"
 		portrait.BackgroundTransparency = 1
-		portrait.Size = UDim2.fromOffset(32, 42)
+		portrait.Size = UDim2.fromOffset(22, 30)
 		portrait.Position = UDim2.fromOffset(3, 0)
 		portrait.ScaleType = Enum.ScaleType.Fit
 		portrait.ZIndex = 26
@@ -1703,7 +1703,7 @@ function NavalBattle.play(opts)
 		trajDots[i] = d
 	end
 	sailLabel.AnchorPoint = Vector2.new(0.5, 0)
-	sailLabel.Position = UDim2.new(0.5, 0, 0, 69)
+	sailLabel.Position = UDim2.new(0.5, 0, 0, 63)
 	sailLabel.Size = UDim2.fromOffset(if battleViewport.X < 480 then math.max(80, battleViewport.X - 240) elseif battleViewport.X < 720 then 160 else 190, 20)
 	sailLabel.TextSize = if battleViewport.X < 480 then 11 else 14
 	sailLabel.TextTruncate = Enum.TextTruncate.AtEnd
@@ -1971,14 +1971,14 @@ function NavalBattle.play(opts)
 			local caption = Instance.new("TextLabel")
 			caption.Name = "NavalButtonCaption"
 			caption.AnchorPoint = Vector2.new(0.5, 1)
-			caption.Position = UDim2.new(0.5, 0, 1, -10)
-			caption.Size = UDim2.new(1, -24, 0, 21)
+			caption.Position = UDim2.new(0.5, 0, 1, -4)
+			caption.Size = UDim2.new(1, -8, 0, 15)
 			caption.BackgroundColor3 = Color3.fromRGB(32, 26, 22)
 			caption.BackgroundTransparency = 0.12
 			caption.BorderSizePixel = 0
 			caption.Text = text
 			caption.Font = Enum.Font.GothamBold
-			caption.TextSize = if size.X.Offset >= 90 then 16 else 14
+			caption.TextSize = if size.X.Offset >= 68 then 12 else 11
 			caption.TextColor3 = Color3.fromRGB(255, 242, 211)
 			caption.TextStrokeColor3 = Color3.fromRGB(14, 26, 44)
 			caption.TextStrokeTransparency = 1
@@ -2061,15 +2061,14 @@ function NavalBattle.play(opts)
 	local speedBtn
 	do
 		local compact = MOBILE_VFX and (battleViewport.X < 520 or battleViewport.X <= battleViewport.Y)
-		local size = if compact then 76 elseif MOBILE_VFX and battleViewport.Y < 330 then 72
-			elseif MOBILE_VFX then 80 else 82
+		local size = if compact then 48 elseif MOBILE_VFX then 52 else 60
 		speedBtn = mkBtn("가속", UDim2.new(1, -24, 1, -24),
 			UDim2.fromOffset(size, size), Vector2.new(1, 1), "Menu/naval_speed")
 	end
-	speedBtn.TextSize = 20
+	speedBtn.TextSize = 12
 	speedBtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
 	local skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < 480 then 181 else 119),
-		UDim2.fromOffset(if battleViewport.X < 480 then 56 else 96, if battleViewport.X < 480 then 36 else 30), Vector2.new(0, 0)) -- [좌상단] 전술판·우측 카드 지원·왼쪽 조타와 분리
+		UDim2.fromOffset(if battleViewport.X < 480 then 56 else 76, 44), Vector2.new(0, 0)) -- [좌상단] 전술판·우측 카드 지원·왼쪽 조타와 분리
 	skip.TextSize = if battleViewport.X < 480 then 11 else 14
 	skip.TextWrapped = battleViewport.X < 480
 	skip:FindFirstChildOfClass("UIStroke").ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -2151,12 +2150,12 @@ function NavalBattle.play(opts)
 		if battleViewport.X < 480 then
 			-- [세로 폰 우측 열] 기술 2개를 가속 위로 쌓아 왼쪽 조타와 겹치지 않게 한다.
 			sk.x = -72
-			sk.y = if i == 1 then -300 else -184
+			sk.y = if i == 1 then -218 else -140
 		else
 			local n = #SKILLS
 			local ang = math.rad(if n == 1 then 135 else 120 + (i - 1) * (55 / (n - 1)))
-			sk.x = -72 + math.floor(math.cos(ang) * 132)
-			sk.y = -72 - math.floor(math.sin(ang) * 132)
+			sk.x = -48 + math.floor(math.cos(ang) * 92)
+			sk.y = -48 - math.floor(math.sin(ang) * 92)
 		end
 	end
 	local skillPop = function(_text, _color) end -- popText 가 만들어진 뒤 연결된다
@@ -2213,10 +2212,8 @@ function NavalBattle.play(opts)
 		-- [지상 조작과 동규격] 포 사격=공격, 함선 특화=회피. 기존 위치/키 입력/사거리·쿨타임은 그대로.
 		local compact = MOBILE_VFX and (battleViewport.X < 520 or battleViewport.X <= battleViewport.Y)
 		local actionSize = if sk.id == "fire" then
-			(if compact then 104 elseif MOBILE_VFX and battleViewport.Y < 330 then 104
-				elseif MOBILE_VFX then 116 else 112)
-			else (if compact then 86 elseif MOBILE_VFX and battleViewport.Y < 330 then 88
-				elseif MOBILE_VFX then 96 else 94)
+			(if compact then 68 elseif MOBILE_VFX then 74 else 82)
+			else (if compact then 56 elseif MOBILE_VFX then 62 else 70)
 		local b = mkBtn(sk.text, UDim2.new(1, sk.x, 1, sk.y), UDim2.fromOffset(actionSize, actionSize), Vector2.new(0.5, 0.5),
 			if sk.id == "fire" then "Menu/naval_fire" else "Menu/naval_skill")
 		b.TextSize = 14
@@ -2235,8 +2232,8 @@ function NavalBattle.play(opts)
 	local reloadBack = Instance.new("Frame")
 	reloadBack.Name = "NavalReloadGauge"
 	reloadBack.AnchorPoint = Vector2.new(0.5, if compactReload then 0 else 1)
-	reloadBack.Position = if compactReload then UDim2.new(0.5, 0, 0, 12) else UDim2.new(0.5, 0, 1, -62)
-	reloadBack.Size = if compactReload then UDim2.new(1, -42, 0, 19) else UDim2.fromOffset(300, 24)
+	reloadBack.Position = if compactReload then UDim2.new(0.5, 0, 0, 2) else UDim2.new(0.5, 0, 1, -62)
+	reloadBack.Size = if compactReload then UDim2.new(1, -12, 0, 15) else UDim2.fromOffset(210, 18)
 	reloadBack.ZIndex = if compactReload then skillBtn.fire.ZIndex + 5 else 2
 	reloadBack.BackgroundColor3 = Color3.fromRGB(26, 34, 40)
 	reloadBack.BackgroundTransparency = 0.15
@@ -2289,8 +2286,8 @@ function NavalBattle.play(opts)
 	-- 가상 스틱: 좌우 = 방향 전환, 위/아래 = 속도 (모바일 중심)
 	local stickBase = Instance.new("Frame")
 	stickBase.AnchorPoint = Vector2.new(0, 1)
-	stickBase.Position = UDim2.new(0, 28, 1, -28)
-	stickBase.Size = UDim2.fromOffset(170, 170)
+	stickBase.Position = UDim2.new(0, 18, 1, -18)
+	stickBase.Size = UDim2.fromOffset(if MOBILE_VFX then 104 else 122, if MOBILE_VFX then 104 else 122)
 	stickBase.BackgroundColor3 = Color3.fromRGB(20, 34, 54)
 	stickBase.BackgroundTransparency = 0.35
 	stickBase.BorderSizePixel = 0
@@ -2307,7 +2304,7 @@ function NavalBattle.play(opts)
 	local knob = Instance.new("Frame")
 	knob.AnchorPoint = Vector2.new(0.5, 0.5)
 	knob.Position = UDim2.fromScale(0.5, 0.5)
-	knob.Size = UDim2.fromOffset(72, 72)
+	knob.Size = UDim2.fromScale(0.42, 0.42)
 	knob.BackgroundColor3 = Color3.fromRGB(240, 205, 120)
 	knob.BorderSizePixel = 0
 	knob.Parent = stickBase
@@ -2325,7 +2322,7 @@ function NavalBattle.play(opts)
 		if d.Magnitude > r then
 			d = d.Unit * r
 		end
-		knob.Position = UDim2.new(0.5, d.X, 0.5, d.Y)
+		knob.Position = UDim2.new(0.5, d.X * 0.58, 0.5, d.Y * 0.58)
 		local nx, ny = d.X / r, -d.Y / r
 		steerDir = if math.abs(nx) < 0.12 then 0 else nx -- [조타 입력] 화면 오른쪽을 +로 고정하고 실제 화면 방향은 선회 루프에서 보정
 		stickThrottle = math.clamp(0.6 + ny * 0.5, 0.1, 1)
