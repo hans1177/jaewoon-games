@@ -2823,3 +2823,53 @@ test('verified recovery cause outranks its own stale evidence fingerprints',()=>
   assert.equal(context.failureLocalMemory[0]?.id,'verified-current');
   assert.ok(context.failureLocalMemory[0]?.reasons.includes('same-game-same-failure'));
 });
+
+
+// [전략 자가학습 회귀] 동일한 변경 증거의 중복과 실제 반례를 구분한다.
+test('verified algorithm strategy ranking rejects duplicate, stale and failure-only histories',()=>{
+ const evolution='BOUNDED_AST_EVOLUTION_CEGIS',enumerative='BOUNDED_ENUMERATIVE_CEGIS';
+ const row=(id,revision,strategy,result='PASS',extra={})=>({
+  evidenceId:id,gameId:'demo',platform:'WEB',domain:'AI',sourceRevision:revision,
+  playtestSourceRevision:revision,playtestRunId:123456,actualGamePlaytest:true,
+  gameSourceChanged:true,saveAndBalancePreserved:true,heldOutCases:3,
+  regressionCount:0,result,searchStrategy:strategy,ast:['abs',['param',0]],
+  reproduced:result==='FAIL',counterexampleId:'counter-'+id,failureSignature:'WRONG_ALGORITHM_RESULT',
+  proof:{evidenceId:id,sourceRevision:revision,independentQa:'PASS',regression:'PASS',
+   runtime:'PASS',actualPlatformRuntime:true},...extra});
+ const a='a'.repeat(40),b='b'.repeat(40),c='c'.repeat(40),d='d'.repeat(40),e='e'.repeat(40);
+ const choose=stateInput=>preferVerifiedAlgorithmStrategy({stateInput,platform:'WEB',domain:'AI'});
+ const baseline=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:[
+  row('ast-a',a,evolution),row('enum-a',a,enumerative),row('ast-b',b,evolution),
+  row('ast-c',c,evolution),row('enum-b',b,enumerative,'FAIL'),
+  row('enum-c',c,enumerative,'FAIL'),row('infra',d,evolution,'FAIL',{infrastructureFailure:true}),
+  row('runner',e,evolution,'FAIL',{failureClass:'RUNNER_OR_INFRASTRUCTURE_FAILURE'})
+ ]});
+ assert.equal(baseline.added,4,'both strategies at the same revision must survive');
+ assert.equal(baseline.negative,2);
+ assert.equal(baseline.rejected,2);
+ const ranked=choose(baseline.state);
+ assert.equal(ranked.strategy,evolution);
+ assert.deepEqual(ranked.evidenceIds,['ast-a','ast-b','ast-c']);
+ assert.equal(ranked.scores.find(x=>x.strategy===enumerative).failures,2);
+ const memory=baseline.state.algorithmEvolutionMemory;
+ const duplicate={...memory.concepts.find(x=>x.id==='ast-a'),id:'ast-duplicate'};
+ duplicate.proof={...duplicate.proof,evidenceId:duplicate.id};
+ const stale={...memory.concepts.find(x=>x.id==='ast-b')};
+ stale.proof={...stale.proof,stale:true};
+ const polluted={...baseline.state,algorithmEvolutionMemory:{...memory,
+  concepts:[...memory.concepts.filter(x=>x.id!=='ast-b'),duplicate,stale,null]}};
+ assert.equal(choose(polluted).eligible,false,'a repeated revision and stale record cannot reach three samples');
+ const worse=applyVerifiedAlgorithmEvolution(baseline.state,{algorithmEvolutionEvidence:[
+  row('ast-a-counter',a,evolution,'FAIL'),row('ast-d-counter',d,evolution,'FAIL'),
+  row('ast-e-counter',e,evolution,'FAIL')
+ ]});
+ const after=choose(worse.state);
+ assert.equal(after.eligible,false);
+ assert.equal(after.strategy,null);
+ assert.equal(after.scores.find(x=>x.strategy===evolution).success,2);
+ assert.equal(after.scores.find(x=>x.strategy===evolution).failures,3);
+ assert.equal(after.sourceWriteAuthorized,false);
+ const reversed={...baseline.state,algorithmEvolutionMemory:{...memory,
+  concepts:[...memory.concepts].reverse(),failures:[...memory.failures].reverse()}};
+ assert.deepEqual(choose(reversed),ranked);
+});
