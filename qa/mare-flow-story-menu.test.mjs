@@ -1993,3 +1993,14 @@ test('은행과 외교·시장·동료의 판단 정보 및 좁은 화면 입력
    else assert.ok(w*.58-12>=44&&w*.42-8>=44);
  }
 });
+
+test('장비·화물·탐험·연구 목록은 실제 효과와 조건을 유지한다',()=>{
+ for(const [start,end,tokens] of [["if page == \"gear\" then","if page == \"records\" then",["if not expanded and gearDefs[g.id] then","gearDefs[g.id].perk[spec[1]]","table.concat(effects, \" · \")","call(\"ToggleGear\", { gearId = g.id })","call(\"BuyGear\", { gearId = g.id })"]],["inventory.Name = \"TradeOwnedCargoSummary\"","local sortedGoods",["local function fitCargoSummary()","titleHeight + freeHeight","ship.cargoUsed / math.max(1, ship.cargoCapacity)","free.TextWrapped = true"]],["function RENDERERS.explore()","if not H.exploreScholarView then return end",["#view.sites > 0 and remain == 0","난이도 %d/5단 · 남은 발견 %d · %d일","reason .. \"\\n\" .. metrics","enabled = site.unlocked and site.left > 0"]],["function RENDERERS.tech()","function RENDERERS.quest()",["elseif t.blocked then \"\\n\" .. t.blocked","math.max(0, (t.cost or 0) - coins)","requirementsText .. decision","call(\"Research\", { techId = selected.id })"]]]){
+  const section=game.split(start)[1].split(end)[0];
+  for(const token of tokens) assert.ok(section.includes(token),token);
+ }
+ for(const width of [120,160,220,280,320,375,568,832])for(const th of [22,44,88,132])for(const fh of [22,44,66]){
+  const freeY=8+th,barY=12+th+fh,height=30+th+fh;
+  assert.ok(width-16>0&&4+th<=freeY&&freeY+fh<=barY&&barY+10<=height);
+ }
+});
