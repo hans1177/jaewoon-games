@@ -1916,14 +1916,20 @@ export function applyVerifiedAlgorithmEvolution(stateInput={},queueInput={}){
     const shared={id,gameId:clean(row.gameId),platform,domain:upper(row.domain),
       searchStrategy:strategy,sourceRevision:revision,license:row.license||'OWN_WORK',
       proof:{...row.proof,evidenceId:id,sourceRevision:revision},
-      benchmarkKey:clean(row.benchmarkKey),regressionCount:row.regressionCount};
+      benchmarkKey:clean(row.benchmarkKey),regressionCount:row.regressionCount,
+      playtestRunId:row.playtestRunId};
     if(upper(row.result)==='PASS'&&row.regressionCount===0&&permittedAlgorithmAST(row.ast)){
       const concept={...shared,ast:row.ast,verified:true,
         playtestRunId:row.playtestRunId||null};
       memory.concepts=memory.concepts.filter(old=>old.id!==id&&!(old.gameId===concept.gameId
-        &&old.domain===concept.domain&&old.sourceRevision===concept.sourceRevision));
+        &&old.platform===concept.platform&&old.domain===concept.domain
+        &&old.sourceRevision===concept.sourceRevision&&old.searchStrategy===concept.searchStrategy));
       memory.concepts.push(concept);added++;
     }else if(upper(row.result)==='FAIL'&&row.reproduced===true
+      &&row.infrastructureFailure!==true
+      &&!['INFRASTRUCTURE_CONTRACT_FAILURE','RUNNER_OR_INFRASTRUCTURE_FAILURE',
+        'RESERVATION_OR_LOCK_CONTENTION','EXTERNAL_SERVICE_OR_CREDENTIAL_FAILURE',
+        'CENTRAL_POLICY_OR_SHARED_CONTEXT_MISMATCH','SECURITY_OR_AUTHORITY_BOUNDARY'].includes(upper(row.failureClass))
       &&clean(row.counterexampleId)&&clean(row.failureSignature)){
       memory.failures.push({...shared,counterexampleId:clean(row.counterexampleId),
         failureSignature:clean(row.failureSignature)});negative++;
@@ -1953,18 +1959,49 @@ export function retrieveVerifiedAlgorithmConcepts({stateInput={},platform='',dom
 }
 export function preferVerifiedAlgorithmStrategy({stateInput={},platform='',domain=''}={}){
   const memory=normalizeAlgorithmEvolutionMemory(stateInput?.algorithmEvolutionMemory);
-  const rows=[...memory.concepts.map(r=>({...r,passed:true})),
-    ...memory.failures.map(r=>({...r,passed:false}))].filter(r=>
-      r.platform===upper(platform)&&r.domain===upper(domain));
-  const scores=['BOUNDED_AST_EVOLUTION_CEGIS','BOUNDED_ENUMERATIVE_CEGIS'].map(strategy=>{
-    const samples=rows.filter(r=>r.searchStrategy===strategy);
+  const platformKey=upper(platform),domainKey=upper(domain);
+  const strategies=['BOUNDED_AST_EVOLUTION_CEGIS','BOUNDED_ENUMERATIVE_CEGIS'];
+  // [전략 자가학습] 정식 저장소의 기록도 검색 시 다시 검증한다.
+  // 같은 게임/리비전/전략의 반복 검사는 한 번만 계산하며 반례가 있으면 성공보다 우선한다.
+  const byRevision=new Map(),byId=new Map(),conflicts=new Set();
+  for(const [records,passed] of [[memory.concepts,true],[memory.failures,false]]){
+    for(const row of records){
+      const id=clean(row?.id),revision=clean(row?.sourceRevision);
+      if(!['WEB','ROBLOX'].includes(platformKey)||!domainKey
+        ||!row||!id||!clean(row.gameId)||row.platform!==platformKey||row.domain!==domainKey
+        ||!strategies.includes(row.searchStrategy)||!capabilityProof(row,revision)
+        ||row.proof?.sourceRevision!==revision||row.proof?.evidenceId!==id
+        ||row.retrievalEligible===false||row.quarantineReason||row.infrastructureFailure===true
+        ||!Number.isInteger(row.regressionCount)||row.regressionCount<0
+        ||(passed?(row.verified!==true||row.regressionCount!==0||!permittedAlgorithmAST(row.ast)):
+          (!clean(row.counterexampleId)||!clean(row.failureSignature))))continue;
+      const key=JSON.stringify([row.gameId,revision,row.searchStrategy]);
+      const previous=byId.get(id);
+      if(previous&&(previous.key!==key||previous.passed!==passed)){conflicts.add(id);continue;}
+      if(!previous)byId.set(id,{key,passed,id,strategy:row.searchStrategy});
+    }
+  }
+  for(const row of byId.values()){
+    if(conflicts.has(row.id))continue;
+    const previous=byRevision.get(row.key);
+    if(!previous||(!row.passed&&previous.passed)
+      ||(row.passed===previous.passed&&row.id.localeCompare(previous.id)<0))
+      byRevision.set(row.key,row);
+  }
+  const rows=[...byRevision.values()];
+  const scores=strategies.map(strategy=>{
+    const samples=rows.filter(r=>r.strategy===strategy);
     const success=samples.filter(r=>r.passed).length;
-    return {strategy,samples:samples.length,success,
-      score:(success+1)/(samples.length+2)};
+    const failures=samples.length-success;
+    return {strategy,samples:samples.length,success,failures,
+      score:(success+1)/(samples.length+2),
+      evidenceIds:samples.map(r=>r.id).sort()};
   });
-  const eligible=scores.filter(row=>row.samples>=3).sort((a,b)=>b.score-a.score
-    ||a.strategy.localeCompare(b.strategy));
+  // 충분한 독립 변경 경험과 성공 우위가 없으면 기존 후보 탐색을 계속한다.
+  const eligible=scores.filter(row=>row.samples>=3&&row.success>row.failures)
+    .sort((a,b)=>b.score-a.score||b.samples-a.samples||a.strategy.localeCompare(b.strategy));
   return {strategy:eligible[0]?.strategy||null,eligible:eligible.length>0,
+    evidenceIds:eligible[0]?.evidenceIds||[],
     evidenceOnly:true,sourceWriteAuthorized:false,scores};
 }
 
