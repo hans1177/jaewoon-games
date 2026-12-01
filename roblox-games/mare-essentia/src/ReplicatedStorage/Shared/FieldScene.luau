@@ -12395,7 +12395,7 @@ function FieldScene.start(opts)
 			pad.AnchorPoint = Vector2.new(0, 1)
 			local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 			-- 짧은 가로 화면에서도 동료 카드 두 장 아래에 이동패드를 확보한다.
-			local padSize = if viewport.X > viewport.Y then math.clamp(viewport.Y - 224, 56, 96) else 100
+			local padSize = if viewport.X > viewport.Y then math.clamp(viewport.Y - 244, 56, 96) else 100
 			pad.Position = UDim2.new(0, if viewport.X > viewport.Y and viewport.Y < 316 then 226 else 28,
 				1, -18)
 			pad.Size = UDim2.fromOffset(padSize, padSize)
