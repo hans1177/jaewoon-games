@@ -10,7 +10,7 @@ import {spawnSync} from 'node:child_process';
 import {compileComplexOwnerIntent,parseIntentExpression} from '../tools/vibe2-complex-intent.mjs';
 import {verifyIntentCondition,renderIntentExpression} from '../tools/vibe2-offline-game-operators.mjs';
 import {createVibe59OneShotVolumeCandidate} from '../tools/vibe59-one-shot-volume.mjs';
-import {planComplexGameWork,createComplexGameCandidate,createVibe2ComplexCandidate} from '../tools/vibe2-complex-work-planner.mjs';
+import {planComplexGameWork,createComplexGameCandidate,createVibe2ComplexCandidate,compileSourceBoundComplexRequest} from '../tools/vibe2-complex-work-planner.mjs';
 import {buildGameSourceIndex,sourceDigest} from '../tools/vibe2-game-source-index.mjs';
 import {createVibe59CodeCandidate,createVibe59CodeCandidates} from '../tools/vibe2-v59-autonomy.mjs';
 import {applyExactEdits} from '../tools/autonomous-safe-edit.mjs';
@@ -2045,4 +2045,32 @@ test('complex condition boundary coverage keeps six numeric references and mixed
   const result=spawnSync(process.env.VIBE2_LUAU_BINARY,[probe],{encoding:'utf8',timeout:10000});
   assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/COMPLEX_BOUNDARY_LUAU=PASS/);
  }
+});
+
+test('deterministic complex synthesis avoids repeated reads while rechecking the final source revision',t=>{
+ const {repo,root}=fixture(t),file=path.join(root,'game.js');
+ const source='const defaults={dead:false};\nfunction hit(a){a.hp -= 1;}\n';
+ fs.writeFileSync(file,source);
+ const opts={sourceRoot:root,responsibleFiles:['game.js'],target:'web',repositoryRoot:repo,
+  order:{gameId:'rpg',ownerApproved:true,baseRevisionSha:revision,goal:'함수 hit에서 a.dead이면 중단해'}};
+ const originalRead=fs.readFileSync;
+ let reads=0,simulateStale=false;
+ const mocked=t.mock.method(fs,'readFileSync',function(filename,...args){
+  const value=originalRead.call(fs,filename,...args);
+  if(String(filename)!==file)return value;
+  reads++;
+  return simulateStale&&reads===3?source+'// external source change':value;
+ });
+ const result=compileSourceBoundComplexRequest(opts);
+ assert.equal(result.status,'CANDIDATE',JSON.stringify(result.unresolved));
+ assert.equal(reads,3,'one source index read, one synthesis read, one final revision read');
+ assert.equal(result.candidate.complexRepair.attempts.length,1);
+ assert.equal(result.candidate.complexRepair.selection.validated,1);
+ assert.equal(result.candidate.runtimeVerified,false);
+ reads=0;simulateStale=true;
+ const stale=compileSourceBoundComplexRequest(opts);
+ assert.equal(stale.status,'BLOCKED');
+ assert.equal(stale.unresolved[0].code,'VIBE2_COMPLEX_STALE_SOURCE');
+ mocked.mock.restore();
+ assert.equal(fs.readFileSync(file,'utf8'),source);
 });

@@ -62,7 +62,7 @@ jobs:
       - name: Verify offline creative intent and candidate selection
         run: node --test qa/vibe59-creative-engine.test.mjs
       - name: Verify existing causal repair and candidate selection regressions
-        run: node --test --test-name-pattern='counterexample|repair fingerprints|repair checks|repair counts' qa/vibe2-complex-work-planner.test.mjs
+        run: node --test --test-name-pattern='counterexample|repair fingerprints|repair checks|repair counts|deterministic complex synthesis' qa/vibe2-complex-work-planner.test.mjs
       - name: Install official pinned Luau compiler
         shell: bash
         run: |
