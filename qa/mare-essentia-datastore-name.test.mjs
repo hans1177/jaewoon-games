@@ -2812,7 +2812,7 @@ test('도시 골목·눈 지붕·밤 창문은 기존 기후·해안 분류와 �
  assert.match(s,/window\.CanCollide, window\.CanTouch, window\.CanQuery, window\.CastShadow = false, false, false, false/);
  assert.match(s,/glow\.Parent = window/);
  assert.match(s,/CityNightWindowCount", nightWindows/);
- assert.match(s,/bounds\.Position\.Z \+ streetFront \* \(dimensions\.Z \* 0\.5 \+ 0\.15\)/,'빛나는 창은 외벽 바깥');
+ assert.match(s,/facadeBounds\.Position\.Z \+ streetFront \* \(facadeDimensions\.Z \* 0\.5 \+ 0\.15\)/,'빛나는 창은 외벽 바깥');
  assert.match(s,/window\.Transparency = 0\.92/,'낮에는 창문 빛 약화');
  assert.match(s,/entry\.light\.Enabled = night > 0\.15/,'밤에만 창문 조명 켬');
  assert.match(s,/window\.Transparency = math\.clamp\(0\.92 - night \* 0\.78, 0\.14, 0\.92\)/);
