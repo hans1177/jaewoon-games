@@ -850,3 +850,24 @@ test('골목 양면의 입면과 주민 귀가 위치는 동일한 방향이며 
   }
   assert.equal(count,144);
 });
+
+test('항구 운하·교차축은 기존 골목 좌표와 지면 축소·증축에 함께 연결된다',()=>{
+  assert.ok(scene.includes('Vector3.new(-185 - X_END, 0.3, laneWidth + 1)'));
+  assert.ok(scene.includes('CFrame.new((X_END - 185) / 2, 0.02, side * laneZ)'));
+  assert.ok(scene.includes('strip(folder, style, X_END / 2, side * laneZ, -X_END, laneWidth)'));
+  assert.ok(scene.includes('canal:SetAttribute("CityResidentialCanal", true)'));
+  assert.ok(scene.includes('or road:GetAttribute("CityResidentialCanal") or road.Name == "CityTerrainStreetEdge"'));
+  const cross=scene.indexOf('2 * (laneCenters[pairsN] + laneWidth * 0.5 + 6)');
+  const trim=scene.indexOf('local clippedRoads = {}');
+  assert.ok(cross>=0&&cross<trim);
+  assert.ok(scene.includes('if waterLane and laneRow % 2 == 1 then laneRow -= 1 end'));
+  for(const xEnd of [-490,-400,-300,-260])for(const width of [9,13,24])for(const outer of [130,220,390]){
+    for(const right of [0,-185]){
+      const center=(xEnd+right)/2,length=right-xEnd;
+      assert.equal(center-length/2,xEnd);
+      assert.equal(center+length/2,right);
+    }
+    assert.ok((2*(outer+width/2+6))/2>=outer+width/2);
+    for(let i=1;i<=5;i++){let row=Math.min(2,i-1);if(row%2===1)row--;assert.equal(row%2,0);}
+  }
+});

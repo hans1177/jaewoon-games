@@ -5749,19 +5749,21 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			-- [항구별 물길] 운하 도시 이외에는 수로 대신 보행 골목.
 			local waterLane = if identity then villageLayout == "canal" else P.canal or info.portId == "venice"
 			if waterLane and p % 2 == 1 then
-				local canal = part(folder, Vector3.new(360, 0.3, laneWidth + 1), CFrame.new(-365, 0.05, side * laneZ), Color3.fromRGB(70, 120, 150), Enum.Material.Glass)
+				-- 기존 도심 쪽 운하 끝(-185)은 보존하고 서쪽 끝은 실제 외곽 필지에 맞춘다.
+				local canal = part(folder, Vector3.new(-185 - X_END, 0.3, laneWidth + 1), CFrame.new((X_END - 185) / 2, 0.02, side * laneZ), Color3.fromRGB(70, 120, 150), Enum.Material.Glass)
 				canal.Transparency = 0.25
-				canal.CanCollide = false
-				canal.CanQuery = false
+				canal.CanCollide, canal.CanQuery, canal.CanTouch = false, false, false
+				canal.CastShadow = false
+				canal:SetAttribute("CityResidentialCanal", true)
 			else
-				strip(folder, style, (X_END - 235) / 2, side * laneZ, 235 - X_END, laneWidth)
+				strip(folder, style, X_END / 2, side * laneZ, -X_END, laneWidth)
 				-- [해안선과 거리] 강·삼각주에는 목재 보행 가장자리, 언덕은 석조 가장자리를 얹는다.
 				-- 기존 골목 중심·폭·보행판정은 그대로 유지하는 가벼운 비충돌 시각 경계다.
 				if coastForm == "hill" or coastForm == "strait" or coastForm == "river"
 					or coastForm == "delta" or coastForm == "lagoon" then
 					local riverEdge = coastForm == "river" or coastForm == "delta" or coastForm == "lagoon"
-					local edge = part(folder, Vector3.new(235 - X_END, 0.14, 1.05),
-						CFrame.new((X_END - 235) / 2, 0.27, side * (laneZ + laneWidth * 0.36)),
+					local edge = part(folder, Vector3.new(-X_END, 0.14, 1.05),
+						CFrame.new(X_END / 2, 0.27, side * (laneZ + laneWidth * 0.36)),
 						if riverEdge then C(146, 112, 78) else C(148, 143, 135),
 						if riverEdge then Enum.Material.WoodPlanks else Enum.Material.Cobblestone)
 					edge.Name = "CityTerrainStreetEdge"
@@ -5906,6 +5908,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			folder:SetAttribute("PortWeatherInput", nil)
 		end
 	end
+	-- 교차축과 진입로도 지면 축소 이전에 생성해야 기존 도로 잘라내기·증축 복원에 포함된다.
+	for _, sx in streetsOuter do
+		strip(folder, style, sx, 0, laneWidth, 2 * (laneCenters[pairsN] + laneWidth * 0.5 + 6))
+	end
+	-- 첫 외곽 교차축 진입로의 폭은 보존한다.
+	strip(folder, style, -212, 0, 9, 2 * math.max(160, laneCenters[0] + laneWidth * 0.5))
 	-- [도시 외곽 자연 완충지] 마지막 주택 골목 바깥의 실제 빈땅만 기존 지형 팔레트로 채운다.
 	-- 근접 건물/도로/시장/왕궁/랜드마크와 겹치면 건너뛰며 주택 건축 슬롯은 점유하지 않는다.
 	local fringeBudget = if wildernessTouch then 7 else 13
@@ -5955,7 +5963,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				townLeft, townHalfZ = compactLeft, compactHalfZ
 				local trimmed = 0
 				for _, road in folder:GetChildren() do
-					if road:IsA("BasePart") and road:GetAttribute("RoadStrip") then
+					if road:IsA("BasePart") and (road:GetAttribute("RoadStrip")
+						or road:GetAttribute("CityResidentialCanal") or road.Name == "CityTerrainStreetEdge") then
 						local p, sz = road.Position, road.Size
 						local x0, x1 = math.max(p.X - sz.X / 2, townLeft), math.min(p.X + sz.X / 2, townRight + 60)
 						local z0, z1 = math.max(p.Z - sz.Z / 2, -townHalfZ), math.min(p.Z + sz.Z / 2, townHalfZ)
@@ -6096,11 +6105,6 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	for sizeClass = 1, 5 do
 		folder:SetAttribute("CityHousingSize" .. sizeClass, homeSizeCounts[sizeClass])
 	end
-	for _, sx in streetsOuter do
-		strip(folder, style, sx, 0, laneWidth, 2 * math.max(LANE_BASE + math.abs(laneOffset) + pairsN * laneL, laneCenters[pairsN]) + 30)
-	end
-	-- 기존 항구 중심 도로는 유지하고 서쪽 외곽도로로 진입로를 연결한다.
-	strip(folder, style, -212, 0, 9, 320)
 	-- [마을 길 실물화] 기존 보행 도로의 위에 승인된 CC0 포장·목재 판로 메시를 소량 배치한다.
 	-- 구도심 흙길 → 지역별 포석/물가 목재길로 발전한다. 도로 충돌·건축 필지·경제 원본은 그대로 둔다.
 	local streetTouch = UserInputService.TouchEnabled
@@ -6148,6 +6152,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			for i, sx in streetsOuter do
 				local old = pavingSlots[i]
 				local laneRow = math.min(pairsN, i - 1)
+				local waterLane = if identity then villageLayout == "canal" else P.canal or info.portId == "venice"
+				-- 운하 표면의 육상 포장은 인접 보행 골목 교차점으로 옮긴다.
+				if waterLane and laneRow % 2 == 1 then laneRow -= 1 end
 				local side = if i % 2 == 0 then 1 else -1
 				local roadAt = Vector3.new(sx, 0.25, side * laneCenters[laneRow])
 				if old and not old.Parent then pavingSlots[i], old = nil, nil end
