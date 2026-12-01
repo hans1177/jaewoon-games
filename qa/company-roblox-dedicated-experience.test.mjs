@@ -1247,6 +1247,40 @@ print('MARE_SCENE_REFERENCE_FIXTURE=PASS')
   assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_SCENE_REFERENCE_FIXTURE=PASS/);
 });
 
+
+test('Mare existing accessory audit counts active mesh instances without granting resident fit approval',()=>{
+  const fixture=String.raw`
+import tempfile,json,subprocess,sys,hashlib,struct
+from pathlib import Path
+scanner=Path('roblox-games/mare-essentia/tools/devloop/asset_check.py').resolve()
+with tempfile.TemporaryDirectory() as temp:
+    root=Path(temp); (root/'src').mkdir()
+    people=root/'assets/people'; people.mkdir(parents=True)
+    records={}
+    for name, count, repeat, claimed, corrupt in [('acc_hat',12000,2,8000,False),('cc0_ring',300,1,100,False),('acc_bad',300,1,101,False),('acc_broken',300,1,100,True)]:
+        doc={'asset':{'version':'2.0'},'scenes':[{'nodes':list(range(repeat))}],'nodes':[{'mesh':0} for _ in range(repeat)],'meshes':[{'primitives':[{'attributes':{'POSITION':0},'indices':1}]}],'accessors':[{'count':3},{'count':count}]}
+        chunk=json.dumps(doc).encode(); chunk+=b' '*((-len(chunk))%4)
+        raw=struct.pack('<4sIIII',b'glTF',2,20+len(chunk),len(chunk),0x4e4f534a)+chunk
+        if corrupt: raw=b'bad'
+        digest=hashlib.sha256(raw).hexdigest()
+        (people/(name+'.glb')).write_bytes(raw)
+        (people/(name+'.glb.license.json')).write_text(json.dumps({'triangles':claimed,'sourceSha256':digest}))
+        records['People/'+name]={'assetType':'Model','sourceSha256':digest,'usePermissionGranted':True}
+    (root/'assets-registered.json').write_text(json.dumps({'assets':records}))
+    (root/'default.project.json').write_text(json.dumps({'tree':{'ReplicatedStorage':{'MareAssets':{'People':{}}}}}))
+    out=subprocess.check_output([sys.executable,str(scanner),str(root)],text=True)
+    report=json.loads(next(x.split('=',1)[1] for x in out.splitlines() if x.startswith('MARE_EXISTING_ACCESSORY_BUDGET=')))
+    rows={r['key']:r for r in report['assets']}
+    assert rows['People/acc_hat']['triangles']==8000 and rows['People/acc_hat']['state']=='SINGLE_ASSET_OVER_RESIDENT_BUDGET'
+    assert rows['People/cc0_ring']['state']=='STATIC_COUNT_VERIFIED'
+    assert rows['People/acc_bad']['state']=='EVIDENCE_MISMATCH'
+    assert rows['People/acc_broken']['state']=='UNVERIFIED'
+    assert report['residentTotalVerified'] is False and report['nativeFitVerified'] is False
+print('MARE_EXISTING_ACCESSORY_BUDGET_FIXTURE=PASS')
+`;
+  assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_EXISTING_ACCESSORY_BUDGET_FIXTURE=PASS/);
+});
+
 // [동물 원본 기하 QA] 실제 바이너리 접근 범위·인덱스·모바일 예산을 확인한다.
 test('Mare held animal mesh geometry rejects malformed bytes and cannot grant visual approval',()=>{
   const script=String.raw`
