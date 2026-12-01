@@ -253,9 +253,10 @@ function tokenOverlap(left='',right=''){
   let hits=0;for(const token of a)if(b.has(token))hits++;return hits;
 }
 
-export function traceFailureResponsibility({failure='',responsibilityGraph={}}={}){
+export function traceFailureResponsibility({failure='',responsibilityGraph={},responsibleFunction=''}={}){
   const systems=failureSystems(failure),nodes=Array.isArray(responsibilityGraph.nodes)?responsibilityGraph.nodes:[];
-  const ranked=nodes.map(node=>{
+  // 정확한 소스 책임 함수가 주어진 경우 오류 문자열의 추정 순위로 대체하지 않는다.
+  const ranked=nodes.filter(node=>!responsibleFunction||node.name===responsibleFunction).map(node=>{
     let score=0;for(const system of systems)if((node.systems||[]).includes(system))score+=5;
     // Prefer the exact existing function named in an observed failure signature.
     // Quoted names and partial identifiers may not claim unrelated source code.
@@ -264,6 +265,7 @@ export function traceFailureResponsibility({failure='',responsibilityGraph={}}={
     const functionMention=exactSymbol.length>=4
       &&new RegExp('(^|[^A-Za-z0-9_$])'+escaped+'(?=$|[^A-Za-z0-9_$])','i').test(String(failure));
     if(functionMention)score+=24;
+    if(responsibleFunction&&node.name===responsibleFunction)score+=1;
     score+=Math.min(4,tokenOverlap(failure,[node.name,...(node.stateWrites||[]),...(node.storageKeys||[])].join(' ')));
     if(systems.includes('SAVE')&&(node.storageKeys||[]).length)score+=3;
     if(systems.includes('INPUT')&&(node.events||[]).length)score+=2;
