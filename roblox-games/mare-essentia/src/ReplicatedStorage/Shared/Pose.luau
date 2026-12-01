@@ -1764,9 +1764,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				-- 지나지 않는다. 머리카락 메시의 원본 TextureID를 유지한 채 색상 배율만 적용한다.
 				-- PBR SurfaceAppearance가 있는 모델은 아래 기존 PBR 분기에서 처리한다.
 				if npcOutfit and not surface and part:IsA("MeshPart") and part.TextureID ~= ""
-					and part.MaterialVariant == "" and hairAsset and not protectedHairPart then
+					and part.MaterialVariant == "" and string.sub(assetName, 1, 5) == "hair_" then
 					local hairTint = model:GetAttribute("NpcHairTint")
-					if typeof(hairTint) == "Color3" then
+					if typeof(hairTint) == "Color3" and not protectedHairPart then
 						-- [원본 머리색 보호] 이미 색이 있는 텍스처에는 어두운 배율을 중복 적용하지 않는다.
 						local pale = part.Color.R >= 0.90 and part.Color.G >= 0.90 and part.Color.B >= 0.90
 							and math.max(part.Color.R, part.Color.G, part.Color.B)
