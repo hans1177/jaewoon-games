@@ -1154,7 +1154,7 @@ test('공통 메뉴는 중요도별 글씨 크기와 상태색 및 자동 높이
   const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
   for (const key of ['mkLabel(textBox, title, 22, INK, true)','mkLabel(textBox, subtitle, 18, INK_SOFT, false)','detail.Text = H.rich(subtitle)','layout.AbsoluteContentSize.Y','buttonRows * 60 + 6']) assert.ok(row.includes(key),key);
   const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
-  for(const key of ['if compactCards then 20 else 22','sb.TextSize = 18','GetTextSize(label.Text','actualH = math.max']) assert.ok(grid.includes(key),key);
+  for(const key of ['if compactCards then 20 else 22','sb.TextSize = 18','label:GetAttribute("MenuOriginalText") or label.Text','GetTextSize(plain, label.TextSize','actualH = math.max']) assert.ok(grid.includes(key),key);
   const button = game.split('local function mkButton(')[1].split('local function mkRow(')[0];
   assert.ok(button.includes('math.clamp(math.floor(size.Y.Offset * H.mobileUI.ActionTextRatio), H.mobileUI.ActionTextMid, H.mobileUI.ActionTextMax)'));
   assert.ok(button.includes('b.Interactable = active'));
@@ -1444,8 +1444,16 @@ test('의뢰 일지는 주점과 진행·완료를 한 탭으로 연결하고 �
  const quest=game.split('function RENDERERS.quest()')[1].split('function RENDERERS.gwent()')[0];
  assert.ok(quest.includes('if section == "tavern" then\n\t\tRENDERERS.board()\n\t\treturn'));
  assert.ok(quest.includes('납품 가능 %d건 · 먼저 처리'));
- assert.ok(quest.includes('icon.Position = UDim2.fromOffset(0, 24)'));
- assert.ok(quest.includes('fill.Size = UDim2.fromScale(math.clamp(done / total, 0, 1), 1)'));
+ const meter=quest.split('meter.Name = "QuestProgressMeter"')[1].split('return row')[0];
+ for(const key of ['rewardRow.LayoutOrder = 3','track.LayoutOrder = 2','modelIcon(rewardRow, "FacilityArt", "reward", nil, 24','icon.Position = UDim2.fromOffset(0, 0)','reward.Position = UDim2.fromOffset(iconLeft, 0)','if total > 0 then']) assert.ok(meter.includes(key),key);
+ assert.ok(meter.includes('fill.Size = UDim2.fromScale(math.clamp(done / total, 0, 1), 1)'));
+ const automatic=quest.split('elseif section == "auto" then')[1].split('elseif section == "field" then')[0];
+ for(const key of ['math.max(0, q.amount or 0)','math.clamp(q.progress or 0, 0, total)','if box and total > 0 then','AutoQuestProgressTrack','AutoQuestProgressFill','fill.Size = UDim2.fromScale(done / total, 1)','진행 수치 없음']) assert.ok(automatic.includes(key),key);
+ for(const total of [0,1,5,100]) for(const raw of [-2,0,1,4,101]) {
+   const done=Math.min(total,Math.max(0,raw));
+   if(total>0){assert.ok(done/total>=0&&done/total<=1);assert.ok(Math.floor(done/total*100)<=100);}
+   else assert.equal(done,0);
+ }
  for(const action of ['TurnIn','StoryChoose','WarStart','WarNext']) assert.ok(quest.includes('call("'+action+'"'),action);
  assert.ok(game.includes('if currentTab == "quest" and H.questSection == "tavern" then giver = "board" end'));
 });
