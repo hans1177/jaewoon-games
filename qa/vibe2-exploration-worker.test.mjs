@@ -1946,3 +1946,38 @@ test('Vibe5.9 repair planning matches canonical failure classes and keeps bounde
  }
  assert.equal(planVibe59Repairs({failures:['regression assertion failed'],attempts:[{},{}],maxAttempts:2}).strategies.length,0);
 });
+
+
+test('Vibe5.9 candidate tournament skips unchanged code and compares final function replay',t=>{
+ const cwd=tempRoot(),root=path.join(cwd,'web-games/v59-tournament');
+ t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}));
+ const machine={handlerName:'handleStep',stateVariable:'phase',states:['idle','chase'],
+  events:['spot'],transitions:[{from:'idle',event:'spot',to:'chase',actions:[]}]};
+ const chain=synthesizeVibe59StateMachine({machine,target:'web',variant:'chain'}).source;
+ const file=path.join(root,'enemy.js'),original='let phase="idle";\n'+chain+'\n';
+ write(file,original);
+ const req={ownerApproved:true,path:'enemy.js',find:chain,machine,scenarios:[
+  {name:'spot',initialState:{phase:'idle'},events:['spot'],expectedState:{phase:'chase'},expectedConsumed:[true]},
+  {name:'already chasing',initialState:{phase:'chase'},events:['spot'],expectedState:{phase:'chase'},expectedConsumed:[false]}
+ ]};
+ const args={sourceRoot:root,responsibleFiles:['enemy.js'],target:'web'};
+ const run=request=>createVibe59CodeCandidate({order:{vibe59CodeRequest:request},...args});
+ const candidate=run(req);
+ assert.equal(candidate.vibe59Strategy,'switch');
+ assert.equal(candidate.vibe59StrategiesChecked.length,2);
+ assert.equal(candidate.vibe59StrategiesChecked.find(x=>x.variant==='chain').rejection,'NO_SOURCE_DELTA');
+ assert.equal(candidate.vibe59StrategiesChecked.find(x=>x.variant==='chain').selected,false);
+ const chosen=candidate.vibe59StrategiesChecked.find(x=>x.selected);
+ assert.equal(chosen.pass,true);
+ assert.equal(chosen.sourceChanged,true);
+ assert.equal(chosen.verifiedCaseCount,candidate.vibe59JsReplay.cases.length);
+ assert.equal(chosen.sourceBytes,Buffer.byteLength(candidate.edits[0].replace));
+ assert.equal(candidate.runtimeVerified,false);
+ assert.equal(candidate.sourceWrite,false);
+ assert.equal(fs.readFileSync(file,'utf8'),original);
+ assert.throws(()=>run({...req,codegenVariant:'chain'}),/VIBE59_NOOP/);
+ const rewritten=run({...req,find:undefined,rewriteExistingFunction:true,functionName:'handleStep'});
+ assert.equal(rewritten.vibe59Strategy,'switch');
+ assert.equal(rewritten.vibe59JsReplay.pass,true);
+ assert.equal(rewritten.vibe59StrategiesChecked.find(x=>x.selected).sourceBytes,Buffer.byteLength(rewritten.edits[0].replace));
+});
