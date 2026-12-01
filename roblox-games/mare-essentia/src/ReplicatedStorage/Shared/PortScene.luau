@@ -2586,7 +2586,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						if #spots > 0 then
 							local spot = spots[(i - 1) % #spots + 1]
 							-- 집 앞 골목(길 가장자리)에 선다. 집 몸체 안으로 들어가지 않는다.
-							local doorZ = spot.side * (spot.laneZ + spot.laneW * 0.5 + 1)
+							local doorZ = spot.side * (spot.laneZ + spot.approach * (spot.laneW * 0.5 + 1))
 							home = Vector3.new(spot.pos.X + rng:NextNumber(-3, 3), 0, doorZ)
 						end
 					end
@@ -4714,8 +4714,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			{ "Terrain", "coast-grass-patch", 5 }, { "Terrain", "veg_meadow_tufts", 4 }, { "Terrain", "veg_short_grass", 3 },
 			{ "Terrain", AssetIds["Terrain/ground-pathcross"] and "ground-pathcross" or "ground-pathstraight", 7 } },
 		-- [미개발 주거 녹지] 원래의 4개 생태 표본을 나무·관목·풀로 다양화한다. 건축 필지는 그대로.
-		woodland = { { "Terrain", "tree-oak", 10 }, { "Terrain", "forest-bush-detailed", 5 },
-			{ "Terrain", "Bush_Small", 3.6 }, { "Terrain", "Grass_Small", 2.5 }, { "Terrain", "veg_woodland_understory", 4 } },
+		woodland = { { "Terrain", "tree-oak", 10 }, { "Terrain", "veg_woodland_understory", 4 },
+			{ "Terrain", "Bush_Small", 3.6 }, { "Terrain", "Grass_Small", 2.5 } },
 		-- 주거와 공공 공간에서 낮은 초목만 선택한다. 미개발 필지의 건축 권한은 그대로다.
 		garden = { { "Terrain", "veg_garden_hedge", 3 }, { "Terrain", "veg_meadow_flowers", 2.5 }, { "Terrain", "veg_short_grass", 2.5 } },
 	}
@@ -5339,6 +5339,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					local staged = Instance.new("Model")
 					staged.Name = "PortScene"
 					local body, visualGrade, originalAsset = house(staged, pos, ww, dd, fl, style, rng, nil, visualLevel)
+					-- [골목별 입면] 양쪽 행은 서로 다른 골목을 바라보고 구시가지에는 작은 각도 변주를 준다.
+					-- 필지 시드만 사용하며 성장 단계가 바뀌어도 기존 집의 방향을 유지한다.
+					local facadeSpread = if villageLayout == "organic" then 8 elseif villageLayout == "terrace" then 4 else 0
+					if laneIndex > 0 then facadeSpread *= 0.5 end
+					local facadeYaw = (if rowIndex == 2 then math.pi else 0)
+						+ math.rad(seeded(plotId .. ":facade-yaw"):NextNumber(-1, 1) * facadeSpread)
 					if not body then homeRejectBody += 1 end
 					if body then
 						-- [구시가지 회백색 풍화·신시가지 회칠] PBR 및 원본 텍스처는 유지.
@@ -5369,6 +5375,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								end
 							end
 						end
+						local facadeBounds, facadeDimensions = staged:GetBoundingBox()
+						rotateAround(staged, pos, facadeYaw)
 						local bounds, dimensions = staged:GetBoundingBox()
 						-- 회전된 BoundingBox의 각 축을 월드 도로축에 투영한다. 90도 회전/비대칭 처마까지 포함한다.
 						local worldHalfX = (math.abs(bounds.RightVector.X) * dimensions.X
@@ -5481,6 +5489,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							entry.structureCount = #entry.nodes
 							entry.body, entry.originalAsset = body, originalAsset or ""
 							entry.originalPos, entry.shift = pos - chosenShift, chosenShift
+							entry.facadeYaw = facadeYaw
 							entry.width, entry.depth, entry.floors = ww, dd, fl
 							entry.bounds, entry.dimensions = bounds + chosenShift, dimensions
 							entry.measuredHalfX, entry.measuredHalfZ = measuredHalfX, measuredHalfZ
@@ -5489,7 +5498,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							homePlaced += 1
 							entry.used = true
 							entry.sizeClass, entry.quarter = sizeClass, quarter
-							entry.spot = { pos = pos, side = side, laneZ = laneNear, laneW = laneWidth }
+							entry.spot = { pos = pos, side = side, laneZ = if rowIndex == 2 then laneFar else laneNear,
+								laneW = laneWidth, approach = if rowIndex == 2 then -1 else 1 }
 							table.insert(houseSpots, entry.spot)
 							rowPlaced += 1
 							if chosenShift.Magnitude > 0 then homeShifted += 1 end
@@ -5509,6 +5519,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							body:SetAttribute("BuildingFootprintX", actualHalfX * 2)
 							body:SetAttribute("BuildingFootprintZ", actualHalfZ * 2)
 							body:SetAttribute("CityQuarter", quarter)
+							body:SetAttribute("CityFacadeYaw", math.deg(facadeYaw))
 							body:SetAttribute("CityResidenceType", if sizeClass <= 2 then "cottage"
 								elseif sizeClass >= 4 then "merchant_manor" else "town_house")
 							body:SetAttribute("CityArchitectureCulture", key)
@@ -5517,16 +5528,17 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							-- 기존 PortCultures의 문화권 실물 건축 부재를 읽으며, 왕궁·시장·전투·건설 판정은 변경하지 않는다.
 							local homeArch = style.house or {}
 							local facadeFront = if pos.Z > 0 then -1 else 1
-							local anchor = bounds.Position + chosenShift
+							local anchor = facadeBounds.Position + chosenShift
 							local accentName = homeArch.growthAccent
 							if not live and visualLevel >= 2 and villageAccents < villageAccentCap and accentName
 								and AssetIds["Town/" .. accentName] and homePlaced % (if touchHousing then 13 else 9) == 2 then
-								local at = Vector3.new(anchor.X, pos.Y + math.max(1.2, dimensions.Y * 0.24),
-									anchor.Z + facadeFront * dimensions.Z * 0.34)
+								local at = Vector3.new(anchor.X, pos.Y + math.max(1.2, facadeDimensions.Y * 0.24),
+									anchor.Z + facadeFront * facadeDimensions.Z * 0.34)
 								local accent = importedModel(folder, "Town", accentName, at,
-									math.min(5.8, dimensions.X * 0.31), false,
+									math.min(5.8, facadeDimensions.X * 0.31), false,
 									if key == "japan" or key == "china" or key == "korea" then style.walls[1] else nil)
 								if accent then
+									rotateAround(accent, pos, facadeYaw)
 									accent.Name = "CityCulturalHouseFront"
 									accent:SetAttribute("CityArchitectureCulture", key)
 									accent:SetAttribute("CityQuarter", quarter)
@@ -5543,11 +5555,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							if not live and visualLevel >= 4 and quarter == "new" and merchantGrowth and sizeClass >= 3
 								and villageCrowns < villageCrownCap and crownName
 								and AssetIds["Town/" .. crownName] and homePlaced % (if touchHousing then 17 else 11) == 3 then
-								local at = Vector3.new(anchor.X, pos.Y + dimensions.Y * 0.77,
-									anchor.Z + facadeFront * dimensions.Z * 0.16)
+								local at = Vector3.new(anchor.X, pos.Y + facadeDimensions.Y * 0.77,
+									anchor.Z + facadeFront * facadeDimensions.Z * 0.16)
 								local crown = importedModel(folder, "Town", crownName, at,
-									math.min(6.5, dimensions.X * 0.35), false, style.roofs[1])
+									math.min(6.5, facadeDimensions.X * 0.35), false, style.roofs[1])
 								if crown then
+									rotateAround(crown, pos, facadeYaw)
 									crown.Name = "CityMerchantRoofGrowth"
 									crown:SetAttribute("CityArchitectureCulture", key)
 									crown:SetAttribute("CityDevelopmentTier", visualLevel)
@@ -5562,10 +5575,11 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							if not live and visualLevel >= 2 and nightWindows < nightWindowLimit and homePlaced % 13 == 1 then
 								local streetFront = if pos.Z > 0 then -1 else 1
 								-- 창을 건물 중앙이 아닌 전면 실제 외곽 바로 앞에 놓아 외벽 속에 묻히지 않게 한다.
-								local lampAt = Vector3.new(bounds.Position.X, pos.Y + math.clamp(dimensions.Y * 0.37, 2.5, 4.8),
-									bounds.Position.Z + streetFront * (dimensions.Z * 0.5 + 0.15)) + chosenShift
+								local lampAt = Vector3.new(facadeBounds.Position.X, pos.Y + math.clamp(facadeDimensions.Y * 0.37, 2.5, 4.8),
+									facadeBounds.Position.Z + streetFront * (facadeDimensions.Z * 0.5 + 0.15)) + chosenShift
 								local window = part(folder, Vector3.new(1.15, 1.35, 0.12), CFrame.new(lampAt),
 									C(243, 200, 135), Enum.Material.Neon)
+								rotateAround(window, pos, facadeYaw)
 								window.Name = "CityNightWindow"
 								window.CanCollide, window.CanTouch, window.CanQuery, window.CastShadow = false, false, false, false
 								window.Transparency = 0.92 -- 기존 밤낮 갱신에서 해질 때만 밝아지는 창
@@ -5587,6 +5601,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 									elseif decor.residential >= 3 then "village-well" else "bench_A"
 								local front = if pos.Z > 0 then -1 else 1
 								local placeAt = pos + Vector3.new(ww * 0.28, 0, front * (ww * 0.45 + 4))
+								placeAt = (CFrame.new(pos) * CFrame.Angles(0, facadeYaw, 0) * CFrame.new(-pos)):PointToWorldSpace(placeAt)
 								local delay = if newGrade then 0.28 + decorAnimated * 0.36 else nil
 								local detail = importedModel(folder, "Town", itemName, placeAt, 4.5, false, nil, delay)
 								if not detail and itemName == originalWell then
@@ -5612,7 +5627,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							table.insert(placedLots, entry.lot)
 							if not live and smokers < 28 and rng:NextNumber() < 0.22 then
 								smokers += 1
-								local smoke = smokeOn(folder, pos + Vector3.new(ww * 0.2, fl * 6 + 4, 0))
+								local smoke = smokeOn(folder, pos + CFrame.Angles(0, facadeYaw, 0):VectorToWorldSpace(Vector3.new(ww * 0.2, fl * 6 + 4, 0)))
 								table.insert(entry.nodes, smoke); entry.smoker = true
 							end
 						else
@@ -5836,6 +5851,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local body, grade, asset = house(staged, entry.originalPos, entry.width, entry.depth,
 							entry.floors, style, seeded(entry.body:GetAttribute("BuildPlotId") .. ":grade"), nil, visualLevel, entry.originalAsset)
 						if body then
+							rotateAround(staged, entry.originalPos, entry.facadeYaw)
 							staged:PivotTo(CFrame.new(entry.shift) * staged:GetPivot())
 							local bounds, dimensions = staged:GetBoundingBox()
 							local hx = math.abs(bounds.Position.X - lot.X) + (math.abs(bounds.RightVector.X) * dimensions.X
