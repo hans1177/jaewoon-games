@@ -3436,6 +3436,27 @@ do
 		st.fame = 500
 		return st
 	end
+	-- 주점: 수락하지 않은 특수 의뢰, 기한 초과, 중복 보상, 오래된 제안
+	do
+		local t = at("london")
+		t.startYear = 1700
+		local jobId = "shady_black_ledger"
+		t.cargo.silver = 5
+		local coins, fame = t.coins, t.fame
+		local h = S.Tavern.handlers
+		check("special job requires acceptance", not h.TavernJob(t, { id = jobId }, nil) and t.coins == coins and t.cargo.silver == 5)
+		t.tavernQ.active = { id = jobId, due = t.day - 1, src = "shady" }
+		check("expired tavern delivery rejected", not h.TavernJob(t, { id = jobId }, nil) and t.tavernQ.active == nil and t.fame == fame - 25 and t.coins == coins and t.cargo.silver == 5)
+		check("expired penalty not repeated", not h.TavernJob(t, { id = jobId }, nil) and t.fame == fame - 25)
+		t.tavernQ.active = { id = jobId, due = t.day, src = "shady" }
+		check("deadline day delivery still valid", h.TavernJob(t, { id = jobId }, nil) and t.coins == coins + 2600 and (t.cargo.silver or 0) == 0 and t.tavernQ.active == nil)
+		local paid = t.coins
+		check("tavern reward cannot repeat", not h.TavernJob(t, { id = jobId }, nil) and t.coins == paid)
+		t.tavernQ.offer = { port = "london", ids = { jobId }, kind = "shady", day = t.day }
+		check("completed tavern offer rejected", not h.TavernPick(t, { index = 1 }, nil) and t.tavernQ.active == nil)
+		t.tavernQ.offer = { port = "london", ids = { "london_rebuild" }, kind = "job", day = t.day }
+		check("out of era tavern offer rejected", not h.TavernPick(t, { index = 1 }, nil) and t.tavernQ.active == nil)
+	end
 	-- 은행
 	local st = at("london")
 	check("bank at london", act(st, "Deposit", { amount = 1000 }) and st.bank.deposit == 1000 and st.coins == 4000)
