@@ -4234,17 +4234,22 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
     scene.includes('equipped.heavy, equipped.sweep = true, false')&&
     scene.includes('status:SetAttribute("CombatEnabled", false)')&&!scene.includes('aw.family == "axe", true, false, nil, aw'),
     'automatic skill must use original cooldown and stamina; party cannot contribute to owner streak');
-  // [모바일 반원형 3메달] 기존 공격·회피 두 행동 + 주·보조 무기교체. 별도 스킬/방어 버튼 없음.
+  // 모바일 조작 크기는 실제 HUD와 같은 공용 규격에서 읽는다.
+  const mobileUI=fs.readFileSync(base+'MobileUI.luau','utf8');
+  const attackSize=Number(mobileUI.match(/\bAttackCompact\s*=\s*(\d+)/)?.[1]);
+  const dodgeSize=Number(mobileUI.match(/\bDodgeCompact\s*=\s*(\d+)/)?.[1]);
+  const attackY=Number(scene.match(/1,\s*if compactTouch then (-\d+) elseif visualMobile/)?.[1]);
+  const dodgeY=Number(scene.match(/if compactTouch then UDim2\.new\(1, -\d+, 1, (-\d+)\)\s+elseif visualMobile/)?.[1]);
   assert.ok(scene.includes('workspace.CurrentCamera.ViewportSize.X < 520')&&
     scene.includes('workspace.CurrentCamera.ViewportSize.X <= workspace.CurrentCamera.ViewportSize.Y')&&
-    scene.includes('UDim2.fromOffset(if compactTouch then 104 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 104')&&
-    scene.includes('UDim2.fromOffset(if compactTouch then 86 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 88')&&
-    scene.includes('1, if compactTouch then -85')&&
-    scene.includes('if compactTouch then UDim2.new(1, -62, 1, -202)')&&
+    scene.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal')&&
+    scene.includes('UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal')&&
     scene.includes('else UDim2.new(1, attackBtn.Position.X.Offset - 146, 1, attackBtn.Position.Y.Offset - 66)')&&
     scene.includes('combatBtns.dodge = { btn = b, label = "회피" }'),
-    'large dodge and attack must be separated for thumb reach on portrait mobile');
-  assert.ok(202-85 > (104+86)/2,'portrait attack and dodge must not overlap');
+    'combat HUD must preserve portrait/landscape routing and use shared button sizes');
+  assert.ok(attackSize>=44&&dodgeSize>=44,'portrait attack and dodge must each retain a 44px touch target');
+  assert.ok(attackY>dodgeY&&attackY-dodgeY>(attackSize+dodgeSize)/2,
+    'portrait dodge must sit above attack with a positive gap between touch targets');
   assert.ok(scene.includes('button.Name == "FieldAttack" or button.Name == "FieldDodge"')&&
     scene.includes('attackCaption.Name = "FieldAttackCaption"')&&
     scene.includes('dodgeCaption.Name = "FieldDodgeCaption"')&&
@@ -4261,7 +4266,8 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
     'mobile combat controls must use owner-approved attack/dodge/swap original artwork without changing combat authority');
   assert.ok(scene.includes('comboLabel.Font = Enum.Font.Bangers')&&
     scene.includes('comboLabel.TextStrokeColor3 = Color3.fromRGB(22, 22, 37)')&&
-    scene.includes('if visualMobile then 63 else 76')&&
+    scene.includes('elseif milestone then (if visualMobile then 40 else 52)')&&
+    scene.includes('else (if visualMobile then 32 else 44)')&&
     scene.includes('comboLabel.TextSize = targetSize')&&
     scene.includes('comboLabel.Rotation = 0')&&scene.includes('comboPopScale.Scale = if milestone then 1.20 else 1.13')&&
     scene.includes('comboInfo.Font = Enum.Font.GothamBlack')&&
