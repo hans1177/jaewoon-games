@@ -4023,7 +4023,7 @@ do
 	end
 	deckBtn.Activated:Connect(function()
 		Sfx.play("sfx_click")
-		H.openDeck()
+		H.openDeck(nil, "collection")
 	end)
 end
 
