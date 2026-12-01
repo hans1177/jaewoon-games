@@ -129505,7 +129505,7 @@
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -129548,12 +129548,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46708564375:1",
+      "reservedAt": "2026-12-01T18:07:44.414Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -130870,14 +130870,15 @@
         "system-ai-handoff-to-reservation:system-ai:46661206885:1",
         "system-ai-handoff-from-reservation:system-ai:46661206885:1",
         "system-ai-handoff-to-reservation:system-ai:46668306851:1",
-        "actions-run:46668306851"
+        "actions-run:46668306851",
+        "system-ai-handoff-to-reservation:system-ai:46708564375:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 402,
+      "impactScore": 1918,
       "impactComponents": {
         "severity": 2,
-        "blockedTaskCount": 2,
-        "recurrenceCount": 2,
+        "blockedTaskCount": 42,
+        "recurrenceCount": 42,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -130885,7 +130886,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-01T14:53:52.587Z"
+      "updatedAt": "2026-12-01T18:07:44.414Z"
     },
     {
       "id": "recovery-recovery-37392cc553524768aa02",
@@ -158809,7 +158810,7 @@
     },
     {
       "id": "marketing-seed-roblox-roleplay-life-avat-brookhaven-rp-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -158851,12 +158852,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46708564375:1",
+      "reservedAt": "2026-12-01T18:07:44.414Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-verification-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -159739,7 +159740,8 @@
         "system-ai-applied-answer-sha256:945ecdf897ab16abff3f1ae540e83d60b9ec9001780275ad5e307c56a469ec86",
         "repair-strategy-fingerprint:bd4c13291c0a5d24ce3510c3a5dc931fa7d35c28de878464b6e7dd8c7279ba91",
         "failed-strategy-fingerprint:bd4c13291c0a5d24ce3510c3a5dc931fa7d35c28de878464b6e7dd8c7279ba91",
-        "model-output-sha256:b6770db502b6b6671623fc84036f77a9e3ba4d63b840d653cc45374b6f6a2a42"
+        "model-output-sha256:b6770db502b6b6671623fc84036f77a9e3ba4d63b840d653cc45374b6f6a2a42",
+        "system-ai-handoff-to-reservation:system-ai:46708564375:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 302,
@@ -159754,7 +159756,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-12-01T17:50:56.558Z"
+      "updatedAt": "2026-12-01T18:07:44.414Z"
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
