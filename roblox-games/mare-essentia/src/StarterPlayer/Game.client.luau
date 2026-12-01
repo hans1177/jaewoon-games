@@ -19616,7 +19616,8 @@ function RENDERERS.quest()
 				table.insert(buttons, { text = "작전", color = COLORS.red, onClick = function() openTab("war") end })
 			end
 			end
-			local done, total = math.min(q.progress, q.amount), math.max(1, q.amount)
+			local total = math.max(0, q.amount)
+			local done = math.clamp(q.progress, 0, total)
 			local said = if ex and ex.speaker then string.format("\n%s: \"%s\"", ex.speaker, ex.line) else ""
 			local compact = (if done >= q.amount then "보상 수령 가능" elseif q.kind == "deliver" then string.format("납품 준비 · %d개 부족", math.max(0, q.amount - done)) else "진행 중") .. (if q.chapter then " · " .. tostring(q.chapter) else "")
 			local row = mkRow(content, q.name, if expanded then compact .. "\n" .. strandText(q) .. (if q.problem or q.chapter or q.prevEnding then "" else said) else compact, buttons, 92)
@@ -19635,7 +19636,7 @@ function RENDERERS.quest()
 				flow.SortOrder = Enum.SortOrder.LayoutOrder
 				flow.Padding = UDim.new(0, 4)
 				flow.Parent = meter
-				local label = mkLabel(meter, string.format("진행 %d/%d", done, q.amount), 16, INK, true, 1)
+				local label = mkLabel(meter, if total > 0 then string.format("진행 %d/%d · %d%%", done, total, math.floor(done / total * 100)) else "진행 수치 없음", 16, INK, true, 1)
 				local rewardRow = Instance.new("Frame")
 				rewardRow.Name = "QuestRewardLine"
 				rewardRow.LayoutOrder = 3
@@ -19652,6 +19653,7 @@ function RENDERERS.quest()
 				local reward = mkLabel(rewardRow, "보상 " .. H.commas(q.rewardCoins) .. "코인", 16, Color3.fromRGB(47, 122, 58), true)
 				reward.Position = UDim2.fromOffset(iconLeft, 0)
 				reward.Size = UDim2.new(1, -iconLeft - 4, 0, 0)
+				if total > 0 then
 				local track = Instance.new("Frame")
 				track.LayoutOrder = 2
 				track.Size = UDim2.new(1, -4, 0, 12)
@@ -19665,6 +19667,7 @@ function RENDERERS.quest()
 				fill.BorderSizePixel = 0
 				fill.Parent = track
 				corner(fill, 4)
+				end
 			end
 			return row
 		end)
@@ -19676,7 +19679,28 @@ function RENDERERS.quest()
 	else
  		for _, q in autos do
 			add(function()
-				return mkRow(content, q.name, string.format("%s\n진행 %d/%d · 보상 %d코인", strandText(q), math.min(q.progress or 0, q.amount or 0), q.amount or 0, q.rewardCoins), nil, if q.story then 116 else 64)
+				local total = math.max(0, q.amount or 0)
+				local done = math.clamp(q.progress or 0, 0, total)
+				local progressText = if total > 0 then string.format("진행 %d/%d · %d%%", done, total, math.floor(done / total * 100)) else "진행 수치 없음"
+				local row = mkRow(content, q.name, string.format("%s\n%s · 보상 %d코인", strandText(q), progressText, q.rewardCoins), nil, if q.story then 116 else 64)
+				local box = row:FindFirstChild("RowText")
+				if box and total > 0 then
+					local track = Instance.new("Frame")
+					track.Name = "AutoQuestProgressTrack"
+					track.Size = UDim2.new(1, -4, 0, 12)
+					track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
+					track.BorderSizePixel = 0
+					track.Parent = box
+					corner(track, 4)
+					local fill = Instance.new("Frame")
+					fill.Name = "AutoQuestProgressFill"
+					fill.Size = UDim2.fromScale(done / total, 1)
+					fill.BackgroundColor3 = if done >= total then Color3.fromRGB(77, 125, 81) else UI_BRASS_DARK
+					fill.BorderSizePixel = 0
+					fill.Parent = track
+					corner(fill, 4)
+				end
+				return row
 			end)
 		end
 	end
