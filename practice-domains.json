@@ -1,7 +1,7 @@
 {
  "version": 1,
- "sessions": 5370,
- "lastSessionAt": "2026-12-01T23:32:13.051Z",
+ "sessions": 5371,
+ "lastSessionAt": "2026-12-01T23:38:41.817Z",
  "registryAssets": 160,
  "cataloguedAssets": 4893,
  "eligible3dAssets": 46,
@@ -9,8 +9,8 @@
   "MESH": {
    "catalogued": 2183,
    "eligible3d": 46,
-   "trials": 3,
-   "staticMeasured": 3,
+   "trials": 2,
+   "staticMeasured": 2,
    "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
@@ -59,8 +59,8 @@
   "MATERIAL": {
    "catalogued": 2464,
    "eligible3d": 46,
-   "trials": 3,
-   "staticMeasured": 3,
+   "trials": 2,
+   "staticMeasured": 2,
    "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
@@ -79,8 +79,8 @@
   "OBJECT": {
    "catalogued": 2244,
    "eligible3d": 36,
-   "trials": 3,
-   "staticMeasured": 3,
+   "trials": 2,
+   "staticMeasured": 2,
    "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
@@ -169,33 +169,33 @@
  },
  "cumulative": {
   "MESH": {
-   "trials": 19809,
-   "staticMeasured": 19591,
+   "trials": 19811,
+   "staticMeasured": 19593,
    "unverifiedOrFailed": 218
   },
   "RIG": {
-   "trials": 5362,
-   "staticMeasured": 5347,
+   "trials": 5363,
+   "staticMeasured": 5348,
    "unverifiedOrFailed": 15
   },
   "JOINT": {
-   "trials": 5362,
-   "staticMeasured": 5347,
+   "trials": 5363,
+   "staticMeasured": 5348,
    "unverifiedOrFailed": 15
   },
   "MOTION": {
-   "trials": 5362,
-   "staticMeasured": 5359,
+   "trials": 5363,
+   "staticMeasured": 5360,
    "unverifiedOrFailed": 3
   },
   "ACTION": {
-   "trials": 5362,
-   "staticMeasured": 5359,
+   "trials": 5363,
+   "staticMeasured": 5360,
    "unverifiedOrFailed": 3
   },
   "MATERIAL": {
-   "trials": 19839,
-   "staticMeasured": 19614,
+   "trials": 19841,
+   "staticMeasured": 19616,
    "unverifiedOrFailed": 223
   },
   "ENVIRONMENT": {
@@ -204,23 +204,23 @@
    "unverifiedOrFailed": 190
   },
   "OBJECT": {
-   "trials": 19833,
-   "staticMeasured": 19614,
+   "trials": 19835,
+   "staticMeasured": 19616,
    "unverifiedOrFailed": 219
   },
   "UI": {
-   "trials": 586433,
-   "staticMeasured": 586421,
+   "trials": 586541,
+   "staticMeasured": 586529,
    "unverifiedOrFailed": 12
   },
   "BUTTON": {
-   "trials": 586433,
-   "staticMeasured": 586421,
+   "trials": 586541,
+   "staticMeasured": 586529,
    "unverifiedOrFailed": 12
   },
   "ICON": {
-   "trials": 17273,
-   "staticMeasured": 14780,
+   "trials": 17274,
+   "staticMeasured": 14781,
    "unverifiedOrFailed": 2493
   },
   "VFX": {
@@ -239,8 +239,8 @@
    "unverifiedOrFailed": 0
   },
   "LIGHTING": {
-   "trials": 5370,
-   "staticMeasured": 5370,
+   "trials": 5371,
+   "staticMeasured": 5371,
    "unverifiedOrFailed": 0
   },
   "CAMERA": {
@@ -321,10 +321,10 @@
   "history": {
    "external-actor-barbarian": {
     "sourceSha256": "e01657fd65025192001a8f0770789a784a2679a18fa7ee14e41910e74702ec19",
-    "attempts": 1171,
-    "passed": 1169,
+    "attempts": 1172,
+    "passed": 1170,
     "failed": 2,
-    "measured": 1171,
+    "measured": 1172,
     "bones": 41,
     "meshParts": 13,
     "clipNamesObserved": 76,
@@ -334,7 +334,7 @@
     "lastLowestMesh": "Barbarian_LegLeft",
     "lastBoundGroundOffsetRatio": 0,
     "lastFailures": [],
-    "lastSession": "2026-12-01T23:32:13.051Z"
+    "lastSession": "2026-12-01T23:38:41.817Z"
    },
    "external-actor-rogue": {
     "sourceSha256": "9b41cc7c6300299d46477fea5175d222bdec0aed5f215d16c1de4d8711761683",
@@ -506,13 +506,13 @@
   "history": {
    "tycoon-arrowBlue_left": {
     "sourceSha256": "c31a3563b46295da4deafd0eb08882092492bc9b702df1c47555482de9e9a35e",
-    "attempts": 1703,
-    "measured": 1703,
-    "passed": 1703,
+    "attempts": 1704,
+    "measured": 1704,
+    "passed": 1704,
     "rejected": 0,
     "pixels64": 299,
     "contrast64": 0.165,
-    "lastSession": "2026-12-01T23:32:13.051Z"
+    "lastSession": "2026-12-01T23:38:41.817Z"
    },
    "tycoon-arrowBlue_right": {
     "sourceSha256": "8a720d8318c368505fa89b901f3f84a839b5fb27b134fed064ee5415d4739f19",
