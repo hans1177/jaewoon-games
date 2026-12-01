@@ -3992,14 +3992,14 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusFrame.Position = UDim2.fromScale(0.5, 0.5)
 		focusFrame.Size = UDim2.fromScale(0.9, 0.82)
 		local focusBounds = Instance.new("UISizeConstraint")
-		focusBounds.MaxSize = Vector2.new(430, 620)
+		focusBounds.MaxSize = Vector2.new(if opts.cardOnly then 870 else 430, 620)
 		focusBounds.MinSize = Vector2.new(145, 210)
 		focusBounds.Parent = focusFrame
 		local focusRatio = Instance.new("UIAspectRatioConstraint")
-		focusRatio.AspectRatio = if opts.cardOnly then portraitCardRatio else 0.69
+		focusRatio.AspectRatio = if opts.cardOnly then 1.52 else 0.69
 		focusRatio.DominantAxis = Enum.DominantAxis.Height
 		focusRatio.Parent = focusFrame
-		focusFrame.BackgroundColor3 = if opts.cardOnly then CardTheme.leather else Color3.fromRGB(50, 35, 25)
+		focusFrame.BackgroundColor3 = if opts.cardOnly then Color3.fromRGB(14, 28, 36) else Color3.fromRGB(50, 35, 25)
 		focusFrame.BackgroundTransparency = 0.02
 		focusFrame.BorderSizePixel = 0
 		focusFrame.ClipsDescendants = true
@@ -4132,6 +4132,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusPaper.ImageTransparency = if cardParchment then 0.12 else 0.43
 		focusPaper.ScaleType = Enum.ScaleType.Crop
 		focusPaper.ZIndex = 50
+		focusPaper.Visible = not opts.cardOnly
 		focusPaper.Parent = focusFrame
 		local focusBorder = Instance.new("ImageLabel")
 		focusBorder.Name = "EnlargedCardRegionFrame"
@@ -4150,6 +4151,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusArtwork.ClipsDescendants = true
 		focusArtwork.ZIndex = 51
 		focusArtwork.Parent = focusFrame
+		if opts.cardOnly then
+			focusBorder.Parent = focusArtwork
+			frameEdge(focusArtwork, brass, 6)
+		end
 		local focusTap = Instance.new("TextButton")
 		focusTap.Name = "UseEnlargedCard"
 		focusTap.Size = UDim2.fromScale(1, 1)
@@ -4168,6 +4173,20 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		focusImage.ImageColor3 = Color3.fromRGB(239, 214, 174)
 		focusImage.ZIndex = 52
 		focusImage.Parent = focusArtwork
+		local focusMarks = {}
+		if opts.cardOnly then
+			for index = 1, 3 do
+				local mark = Instance.new("ImageLabel")
+				mark.BackgroundTransparency = 1
+				mark.Position = UDim2.new(0, 5 + (index - 1) * 26, 1, -28)
+				mark.Size = UDim2.fromOffset(24, 24)
+				mark.ImageRectSize = Vector2.new(192, 192)
+				mark.ZIndex = 56
+				mark.Visible = false
+				mark.Parent = focusArtwork
+				focusMarks[index] = mark
+			end
+		end
 		local focusName = label(focusFrame, "", 17, Color3.fromRGB(247, 211, 151), true)
 		focusName.Position = UDim2.fromScale(0.045, 0.017)
 		focusName.Size = UDim2.fromScale(0.8, 0.075)
@@ -4191,7 +4210,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			ruleScroll.Name = "CardEffectDescription"
 			ruleScroll.Position = UDim2.fromScale(0.035, 0.72)
 			ruleScroll.Size = UDim2.fromScale(0.93, 0.13)
-			ruleScroll.BackgroundColor3 = Color3.fromRGB(233, 213, 170)
+			ruleScroll.BackgroundColor3 = Color3.fromRGB(20, 36, 45)
 			ruleScroll.BorderSizePixel = 0
 			ruleScroll.ZIndex = 52
 			ruleScroll.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -4207,6 +4226,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			focusRule.BackgroundTransparency = 1
 			focusRule.TextScaled = false
 			focusRule.TextSize = 14
+			focusRule.TextColor3 = Color3.fromRGB(238, 228, 205)
 			focusRule.Font = Enum.Font.Gotham
 			focusRule.TextXAlignment = Enum.TextXAlignment.Left
 			focusRule.TextYAlignment = Enum.TextYAlignment.Top
@@ -4296,6 +4316,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				return
 			end
 			-- [지도자 카드] 원화와 능력을 카드 형태로 보여 주고, 사용은 기존 BC.useLeader 흐름을 따른다.
+			for _, mark in focusMarks do mark.Visible = false end
 			local leaderProfile = card.leaderId and BC.Leaders[card.leaderId]
 			leaderPreviewId = if leaderProfile and card.leaderSide == "me" then card.leaderId else nil
 			focusUse.Visible = if leaderProfile then (leaderPreviewId ~= nil and m.turn == "me" and not m.over and not m.leaderUsed.me and not playing and not auto)
@@ -4303,10 +4324,25 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			focusUse.Text = if leaderProfile then t("지도자 능력 사용", "Use Leader Ability") else t("카드 사용", "Play Card")
 			-- [크기] 카드 대전 확대창은 새 세로 7:10 틀을 그대로 사용한다.
 			local screenSize = bg.AbsoluteSize
-			local ratio = if opts.cardOnly then portraitCardRatio else 0.69
+			local ratio = if opts.cardOnly then 1.52 else 0.69
 			local height = math.floor(math.max(210, math.min(screenSize.Y * 0.86, screenSize.X * 0.9 / ratio, 620)))
 			if opts.cardOnly then
-				height = math.floor(math.max(1, math.min(screenSize.Y * 0.88, screenSize.X * 0.94 / ratio, 620)))
+				height = math.floor(math.max(1, math.min(screenSize.Y * 0.88, screenSize.X * 0.94 / ratio, 620, 870 / ratio)))
+				local width = math.floor(height * ratio)
+				local panelHeight = math.max(1, height - 58)
+				local panelWidth = math.max(1, math.floor(math.min((width - 24) / 2, panelHeight * portraitCardRatio)))
+				local left = math.floor((width - panelWidth * 2 - 8) / 2)
+				local right = left + panelWidth + 8
+				focusArtwork.Position = UDim2.fromOffset(left, 8)
+				focusArtwork.Size = UDim2.fromOffset(panelWidth, panelHeight)
+				focusName.Position = UDim2.fromOffset(right + 6, 7)
+				focusName.Size = UDim2.fromOffset(math.max(1, panelWidth - 39), 28)
+				focusClose.Position = UDim2.fromOffset(right + panelWidth - 30, 8)
+				focusClose.Size = UDim2.fromOffset(30, 28)
+				ruleScroll.Position = UDim2.fromOffset(right, 39)
+				ruleScroll.Size = UDim2.fromOffset(panelWidth, math.max(1, panelHeight - 31))
+				focusUse.Position = UDim2.fromOffset(right, height - 45)
+				focusUse.Size = UDim2.fromOffset(panelWidth, 38)
 			end
 			focusFrame.Size = UDim2.fromOffset(math.floor(height * ratio), height)
 			focusScale.Scale = 0.78
@@ -4318,6 +4354,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			focusTween = TweenService:Create(focusScale, TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 })
 			focusTween:Play()
 			local artKey = if leaderProfile then (NEW_LEADER_ART[card.leaderId] and AssetIds[NEW_LEADER_ART[card.leaderId]] and NEW_LEADER_ART[card.leaderId]) or (AssetIds["CardArt/leader_" .. card.leaderId] and "CardArt/leader_" .. card.leaderId) or LEADER_FACE[card.leaderId] else cardArtworkKey(card)
+			if opts.cardOnly and not leaderProfile then
+				artKey = if CardArt[card.id] then "CardArt/" .. card.id else nil
+			end
 			focusImage.Image = if artKey and AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
 			focusImage.ImageColor3 = if leaderProfile or (type(card.id) == "string" and AssetIds["CardArt/" .. card.id]) then Color3.new(1, 1, 1) else Color3.fromRGB(239, 214, 174)
 			-- [등록 원화] 전투판·손패·확대창에서 정사각형과 7:10 원화를 전부 보이고 자르지 않는다.
@@ -4360,18 +4399,45 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local trigger = if rule ~= description then t("낼 때", "On play") elseif not hasTiming then timing else nil
 					-- [해도 탁자] 첫 줄에 발동과 효과, 다음 줄에 연계 조건과 전투 상태를 표시한다.
 					local combo
-					if card.id == "lo_51" then
+					if card.id == "lo_51" or card.ability == "witchCurse" or card.ability == "witchBind" or card.ability == "witchGuard" then
 						local effect, condition = rule:match("^(.-)%.%s+(.+)$")
 						if effect then
 							rule, combo = effect, condition
-							if english then
+							if english and card.id == "lo_51" then
 								rule = "Enemy melee non-hero −2"
 							end
 						end
 					end
-					focusRule.Text = (if trigger then trigger .. " · " else "") .. rule
-						.. (if combo then "\n" .. t("연계 · ", "Combo · ") .. combo else "")
-						.. "\n" .. row .. strength .. (if ability then " · " .. ability else "")
+					local abilityCells = {
+						["⚔️"] = 6, ["🛡️"] = 10, ["✨"] = 11, ["🔒"] = 19,
+						["⚓"] = 20, ["🚫"] = 21, ["🐷"] = 24, ["↩️"] = 26,
+						["⏳"] = 22, ["⬆️"] = 27, ["⬇️"] = 28, ["🔗"] = 17,
+						["🃏"] = 14, ["🤲"] = 15, ["↔️"] = 16, ["🌫️"] = 23,
+						["⛈️"] = 23, ["🌦️"] = 23, ["➕"] = 8, ["💥"] = 13,
+					}
+					local placementCell = if card.special then 4 elseif card.row == "cannon" then 3
+						elseif BC.lane(card) == "melee" then 1 else 2
+					local effectCell = if card.ability == "witchCurse" then 7 else (ability and abilityCells[ability])
+					local comboCell = if combo and card.id ~= "lo_51" then 29
+						elseif combo or series or card.fuse or card.cause then 18 else nil
+					local slots = { placementCell, effectCell, comboCell }
+					for index, mark in focusMarks do
+						local slot = slots[index]
+						local sheet = if slot and slot > 16 then 2 else 1
+						local key = "ui_icon_card_battle_" .. tostring(sheet)
+						local icon = AssetIds["Icons/" .. key] or AssetIds["Menu/" .. key]
+						if slot and icon then
+							local cell = (slot - 1) % 16
+							mark.Image = "rbxassetid://" .. tostring(icon)
+							mark.ImageRectOffset = Vector2.new(cell % 4 * 192, math.floor(cell / 4) * 192)
+							mark.Visible = true
+						end
+					end
+					focusRule.Text = row .. strength
+						.. "\n\n" .. (if ability then ability .. " " else "") .. kind
+						.. (if trigger then " · " .. trigger else "") .. "\n" .. rule
+						.. (if combo then "\n\n" .. t("연계", "Combo") .. "\n" .. combo
+							elseif series then "\n\n" .. t("이야기 · ", "Story · ") .. series[if english then 2 else 1] else "")
 						.. (if status then "\n" .. t("상태 · ", "Status · ") .. status else "")
 						.. (if forecast then "\n" .. forecast else "")
 				else
