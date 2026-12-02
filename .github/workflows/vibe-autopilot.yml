@@ -264,8 +264,34 @@ jobs:
           set -euo pipefail
           if [[ -n "${AUTOPILOT_MANUAL_KIND:-}" ]]; then
             # 기존 정본의 정책 4종과 현재 main 일치가 확인될 때만 수동 요청한다.
+            # 메인이 다른 독립 작업으로 전진했으면 현재 정본을 다시 받아 검증한다.
+            # 기존 실행기 자체가 바뀌었으면 이 회차에서 섞어 실행하지 않고 미처리 요청을 보존한다.
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
+            [[ "$latest" =~ ^[a-f0-9]{40}$ ]]
+            previous=$(git rev-parse HEAD)
+            if [[ "$previous" != "$latest" ]]; then
+              git fetch --no-tags --depth=1 origin "$latest"
+              if ! git diff --quiet "$previous" "$latest" -- .github/workflows/vibe-autopilot.yml tools/vibe-autopilot.mjs; then
+                echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
+                echo 'STUDIO_MANUAL_REQUEST=DEFERRED_MAIN_MOVED_EXECUTOR'
+                exit 0
+              fi
+              # 보고서 근거가 달라졌으면 이번 판단에서 제외한다. 원본 보고서와 기존 원장은 보존한다.
+              if ! git diff --quiet "$previous" "$latest" -- roblox-games/mare-essentia company-learning; then
+                rm -f build/reports/mare-essentia.json
+              fi
+              git checkout --detach "$latest"
+              head=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=$latest&path=roblox-games/mare-essentia&per_page=1" --jq '.[0].sha')
+              [[ "$head" =~ ^[a-f0-9]{40}$ ]]
+              jq -n --arg head "$head" '{"mare-essentia":$head}' > build/heads.json
+              echo "STUDIO_MANUAL_REQUEST=MAIN_REFRESHED sha=$latest"
+            fi
             node tools/company-shared-context.mjs
-            [[ "$(git rev-parse HEAD)" == "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" ]] || { echo 'STUDIO_MANUAL_REQUEST=MAIN_MOVED'; exit 1; }
+            if [[ "$(git rev-parse HEAD)" != "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" ]]; then
+              echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
+              echo 'STUDIO_MANUAL_REQUEST=DEFERRED_MAIN_MOVED'
+              exit 0
+            fi
           fi
           node tools/vibe-autopilot.mjs --run --game mare-essentia --queued "$QUEUED" --ledger build/autopilot-ledger.json --reports build/reports --heads build/heads.json --sync-recovery build/sync-recovery.json
       - name: Save ledger and work orders to vibe-gym-data (never main)
