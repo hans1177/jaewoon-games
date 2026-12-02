@@ -184,14 +184,41 @@ for kind, folder in (("People", "people"), ("Town", "town")):
             original = proof.get("dropboxOriginalProof")
             row["originalProofState"] = "MISSING"
             if original is not None:
-                row["originalProofState"] = ("HASH_VERIFIED" if isinstance(original, dict)
-                    and original.get("license") == "PROJECT_ORIGINAL_ART"
-                    and original.get("source") == "owner-directed-original-resident-appearance"
-                    and original.get("projectOriginal") is True
+                identity_ok = (isinstance(original, dict)
                     and original.get("sourceSha256") == digest
                     and original.get("sourceGitBlobSha1") == blob
                     and original.get("bytes") == len(raw)
-                    and row["sourceHashMatch"] else "MISMATCH")
+                    and row["sourceHashMatch"])
+                if kind == "People":
+                    source_ok = (identity_ok and original.get("license") == "PROJECT_ORIGINAL_ART"
+                        and original.get("source") == "owner-directed-original-resident-appearance"
+                        and original.get("projectOriginal") is True)
+                else:
+                    # 건축 파생 원본은 현재 등록된 CC0 부모의 실제 파일과 대조한다.
+                    source_ok = (identity_ok and original.get("license") == "CC0-1.0"
+                        and original.get("derived") is True and original.get("commercialUseAllowed") is True
+                        and original.get("sha256") == digest and bool(original.get("originalFiles"))
+                        and isinstance(original.get("originalFiles"), list))
+                    for parent in original.get("originalFiles", []) if source_ok else []:
+                        if not isinstance(parent, dict):
+                            source_ok = False
+                            break
+                        relative = parent.get("repositoryPath", "")
+                        match = re.fullmatch(r"roblox-games/mare-essentia/assets/town/([a-zA-Z0-9_-]+)\.glb", relative) if isinstance(relative, str) else None
+                        if not match:
+                            source_ok = False
+                            break
+                        parent_record = reg.get("Town/" + match.group(1), {})
+                        parent_path = os.path.join(root, "assets", "town", match.group(1) + ".glb")
+                        if os.path.islink(parent_path) or parent.get("license") != "CC0-1.0" or parent_record.get("license") != "CC0-1.0" or parent_record.get("usePermissionGranted") is not True or not parent_record.get("assetId") or str(parent_record["assetId"]) != str(parent.get("registeredAssetId")):
+                            source_ok = False
+                            break
+                        with open(parent_path, "rb") as handle:
+                            parent_bytes = handle.read(20 * 1024 * 1024 + 1)
+                        if len(parent_bytes) > 20 * 1024 * 1024 or parent.get("sha256") != hashlib.sha256(parent_bytes).hexdigest() or parent.get("gitBlobSha1") != hashlib.sha1(b"blob " + str(len(parent_bytes)).encode() + b"\0" + parent_bytes).hexdigest():
+                            source_ok = False
+                            break
+                row["originalProofState"] = "HASH_VERIFIED" if source_ok else "MISMATCH"
             if not row["sourceHashMatch"]:
                 row["state"] = "SOURCE_HASH_MISMATCH"
             else:
