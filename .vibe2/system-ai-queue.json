@@ -299744,6 +299744,78 @@
       "impactComponents": null,
       "createdAt": "2026-12-02T04:43:26.927Z",
       "updatedAt": "2026-12-02T04:43:26.927Z"
+    },
+    {
+      "id": "sys-qa-source-sync-b03ccaf57217dbbdb0ba73d6",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-auto-fill.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/devloop/auto_placement_status.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-auto-fill.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:fada4610a95d207869307a4db2e39cbde1346336",
+        "qa-auto-source-head:21d2b3859844a3d46a3f382a697c6d8f8666d43f",
+        "qa-auto-source-blob:be2a3745e8796632dec0b69f3d80ecbeadb567d5:tools/devloop/auto_placement_status.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/mare-auto-fill.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-99f581b061f933ecb12c8093",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/devloop/dropbox_inbox.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:fada4610a95d207869307a4db2e39cbde1346336",
+        "qa-auto-source-head:21d2b3859844a3d46a3f382a697c6d8f8666d43f",
+        "qa-auto-source-blob:d01a0d5c0c93336742352c653d6b037a49311078:tools/devloop/dropbox_inbox.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-roblox-dedicated-experience.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -299811,6 +299883,11 @@
       "runId": "46814514597",
       "head": "46e99ddddf6054a0a1266f1d60cbd2bf8e79ff24",
       "createdAt": "2026-12-02T05:05:15.000Z"
+    },
+    {
+      "runId": "46815696787",
+      "head": "21d2b3859844a3d46a3f382a697c6d8f8666d43f",
+      "createdAt": "2026-12-02T05:14:54.000Z"
     }
   ]
 }
