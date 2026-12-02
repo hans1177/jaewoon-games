@@ -3081,7 +3081,7 @@ test('Mare V5 original 38 material colors and wood cloth metal visuals survive R
 });
 
 // [해상전투 버튼 원화] 승인된 투명 단독 PNG만 기존 Q/E/가속 조작에 연결한다.
-test('Mare naval battle uses three approved original circular HUD images without changing controls',()=>{
+test('Mare naval battle uses approved HUD images by skill and no colored ship outlines without changing controls',()=>{
   const pathBase='roblox-games/mare-essentia/';
   const naval=fs.readFileSync(pathBase+'src/ReplicatedStorage/Shared/NavalBattle.luau','utf8');
   const approved=JSON.parse(fs.readFileSync(pathBase+'assets/APPROVED_IMAGES.json','utf8')).approved;
@@ -3103,13 +3103,34 @@ test('Mare naval battle uses three approved original circular HUD images without
     const size=Number(mobileSpec.match(new RegExp('\\b'+key+'\\s*=\\s*(\\d+)'))?.[1]);
     assert.ok(size>=44 && size<=60,key+': touch target remains bounded');
   }
-  assert.match(naval,/if sk\.id == "fire" then "Menu\/naval_fire" else "Menu\/naval_skill"/);
+  assert.match(naval,/local iconKey = if sk\.id == "fire" then "Menu\/naval_fire"\s+elseif sk\.id == "dash" then "Menu\/chart_anchor"\s+elseif sk\.id == "guard" then "Menu\/cc0_shield"\s+elseif sk\.id == "evade" then "Menu\/chart_compass"\s+else "Menu\/naval_skill"/);
+  const registered=JSON.parse(fs.readFileSync(pathBase+'assets-registered.json','utf8')).assets;
+  for(const key of ['Menu/chart_anchor','Menu/cc0_shield','Menu/chart_compass']){
+    assert.match(approved[key],/^[a-f0-9]{64}$/);
+    assert.match(String(registered[key].assetId),/^\d+$/);
+  }
+  assert.doesNotMatch(naval,/NavalNightIdentification|nightOutline/);
+  assert.match(naval,/sh\.model:SetAttribute\("NavalShipRole", if enemy then "enemy" elseif sh == me then "flagship" else "ally"\)/);
+  assert.match(naval,/lamp\.Enabled = folder:GetAttribute\("NavalTimePhase"\) == "night"/);
+  assert.match(naval,/sh\.nightLamp\.Enabled = folder:GetAttribute\("NavalTimePhase"\) == "night" and not sink/);
   assert.match(naval,/speedBtn\.Activated:Connect\(function\(\)/);
   assert.match(naval,/throttle = if throttle >= 1 then 0\.45 elseif throttle > 0\.4 then 0 else 1/);
   assert.match(naval,/local interactable = ready and phase == "duel" and not opts\.cardOnly and not opts\.card/);
   assert.match(naval,/if b\.Interactable ~= interactable then b\.Interactable = interactable end/);
   assert.match(naval,/if now < skillReady\[sk\.id\] or opts\.cardOnly/);
   assert.match(naval,/local art = b:FindFirstChild\("NavalButtonArtwork"\)/);
+  const skill=naval.slice(naval.indexOf('function FX.skill('),naval.indexOf('function FX.shipFire('));
+  assert.match(skill,/if id ~= "dash" and id ~= "evade" then return end/);
+  assert.doesNotMatch(skill,/FX\.shockRing|PointLight|tex = "fire"/);
+  assert.match(skill,/sh\.skillWakeUntil = os\.clock\(\) \+ dur/);
+  assert.match(skill,/sh\.skillWakeBoost = if id == "dash" then 1\.35 else 1\.2/);
+  assert.match(naval,/if now < \(sh\.skillWakeUntil or 0\) then\s+waveBoost = math\.min\(1\.8, waveBoost \* \(sh\.skillWakeBoost or 1\)\)/);
+  assert.match(naval,/FX\.burst\(from \+ dir \* 0\.8, dir,/);
+  assert.match(naval,/FX\.muzzle\(from, flightDelta\.Unit, style, nc\)/);
+  const guard=naval.slice(naval.indexOf('if toPlayer and os.clock() < skillUntil.guard then'),naval.indexOf('if toPlayer then\n\t\t\tnavalSay("duty_pump"'));
+  assert.match(guard,/me\.nextGuardCue = os\.clock\(\) \+ 0\.65/);
+  assert.match(guard,/FX\.shockRing\(impact, Color3\.fromRGB\(230, 239, 240\), 7, 0\.28\)/);
+  assert.match(guard,/end\s+return\s+end/);
 });
 
 

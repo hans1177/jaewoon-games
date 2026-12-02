@@ -4702,8 +4702,11 @@ test('Mare naval skill and mast timers and live projectile connections release s
   const skill=naval.slice(naval.indexOf('function FX.skill(sh, id, dur)'),naval.indexOf('function FX.shipFire'));
   const mast=naval.slice(naval.indexOf('local function dismast(sh)'),naval.indexOf('local function shoot(fromPos'));
   const shot=naval.slice(naval.indexOf('local function shoot(fromPos'),naval.indexOf('local function forward(theta)'));
-  for(const token of ['FX.effectTimers[at] = task.delay(dur, function()','FX.effectTimers[at] = task.delay(2, function()','if finished or not at.Parent or not lt.Parent then return end']) assert.ok(skill.includes(token),token);
-  assert.equal(skill.split('FX.effectTimers[at] = nil').length-1,2);
+  // 기술 전용 부착물·타이머 제거: 기존 풀의 순간 효과와 종료 시간만 사용한다.
+  assert.ok(skill.includes('sh.skillWakeUntil = os.clock() + dur'));
+  assert.ok(skill.includes('FX.burst('));
+  assert.doesNotMatch(skill,/Instance\.new|task\.delay|FX\.effectTimers|PointLight/);
+  assert.match(naval,/if now < \(sh\.skillWakeUntil or 0\) then\s+waveBoost = math\.min\(1\.8,/);
   for(const token of ['FX.effectTimers[pole] = task.delay(2.5, function()','FX.effectTimers[pole] = nil','if pole.Parent then pole:Destroy() end','if sail.Parent then sail:Destroy() end']) assert.ok(mast.includes(token),token);
   for(const block of [mast,shot]){
     assert.ok(block.includes('conns[conn] = conn'));
@@ -4928,7 +4931,9 @@ test('Mare naval burst timers release external terrain effects on scene destruct
   assert.ok(burst.indexOf('anchor.Parent = nil') < burst.indexOf('table.insert(FX.burstPool, node)'));
   assert.match(burst,/if not node then\s+node = \{ anchor = Instance\.new\("Attachment"\), emitters = \{\} \}/);
   assert.match(naval,/longest = math\.max\(longest, e\.life \+ 0\.2\)/);
-  assert.match(naval,/if finished or not at\.Parent or not lt\.Parent then return end/);
+  const skill=naval.slice(naval.indexOf('function FX.skill('),naval.indexOf('function FX.shipFire('));
+  assert.doesNotMatch(skill,/Instance\.new|task\.delay|FX\.effectTimers/);
+  assert.match(skill,/FX\.burst\(/);
   assert.match(naval,/if not finished and folder\.Parent then Sfx\.play\(name, vol \* q, speed, fb\) end/);
 });
 
@@ -5761,7 +5766,9 @@ test('야간 해전 노출 원복과 구매 호위함의 실제 지원 포격 �
   const naval=readText(root+'ReplicatedStorage/Shared/NavalBattle.luau');
   const battle=readText(root+'ServerScriptService/Services/Battle.luau');
   const boss=readText(root+'ServerScriptService/Services/Boss.luau');
-  for(const token of ['savedLighting.indoorAmbient, savedLighting.exposure','NavalNightIdentification','NavalNightDeckLight','NavalPurchasedEscort','NavalAlliedHits','base *= 1 - allyGuns / math.max(1, opts.sim.me.cannons)','and not RT then']) assert.ok(naval.includes(token),token);
+  for(const token of ['savedLighting.indoorAmbient, savedLighting.exposure','NavalShipRole','NavalNightDeckLight','NavalPurchasedEscort','NavalAlliedHits','base *= 1 - allyGuns / math.max(1, opts.sim.me.cannons)','and not RT then']) assert.ok(naval.includes(token),token);
+  assert.doesNotMatch(naval,/NavalNightIdentification|nightOutline/);
+  assert.match(naval,/sh\.nightLamp\.Enabled = folder:GetAttribute\("NavalTimePhase"\) == "night" and not sink/);
   assert.ok(battle.includes('math.floor(escortCount * escortDef.cannons * 0.6)'));
   assert.ok(battle.includes('def.cannons + S.State.fleetCannons(state) + escortCannons'));
   for(const source of [battle,boss]) assert.ok(source.includes('escortCount = f.escortCount'));

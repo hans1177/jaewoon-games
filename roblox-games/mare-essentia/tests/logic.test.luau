@@ -75,6 +75,285 @@ local function check(name, cond, detail)
 	end
 end
 
+-- [검사 범위] 기본 실행은 기존 전체 검사, CI는 독립 국가 장기검사와 나머지를 병렬 실행한다.
+local testScope = ...
+assert(testScope == nil or testScope == "core" or testScope == "nations", "unknown logic test scope")
+
+-- 국가 시뮬: 국가별 지도자·정치 체제·후계·외교·문화 사슬 ----------------------------
+local function countSovereigns(st: any)
+	local n = 0
+	for _ in pairs(st.states) do n += 1 end
+	return n
+end
+local function testNations()
+	local D: any = D
+	local check: any = check
+	local E: any = D.Economy
+	local N: any = require("./Shared/Nations")
+	local w: any = E.newWorld({ seed = 4242, year = 1650 })
+	local st: any = w.nations
+	check("국가 시뮬이 세계에 붙는다", st ~= nil and st.schema == N.SCHEMA)
+	-- 모든 항구 국가는 지도자가 있는 독립국이거나 지도자가 있는 본국의 속국이다
+	local missing = {}
+	for _, id in ipairs(w.order) do
+		local c = w.towns[id].country
+		local owner = st.liege[c] or c
+		local S = st.states[owner]
+		if not S or not S.ruler or not S.ruler.name or S.ruler.name == "" then table.insert(missing, c) end
+	end
+	check("모든 나라에 지도자가 있다 (없는 곳: " .. table.concat(missing, ",") .. ")", #missing == 0)
+	check("독립국이 충분히 있다", countSovereigns(st) >= 40)
+	-- 시작은 실제 역사 인물
+	check("영국 시작 지도자는 크롬웰", st.states.england and st.states.england.ruler.name == "올리버 크롬웰" and st.states.england.ruler.real == true)
+	check("프랑스 시작 지도자는 루이 14세", st.states.france and st.states.france.ruler.name == "루이 14세")
+	check("네덜란드는 상인 공화정", st.states.netherlands and st.states.netherlands.regime == "merchant_republic")
+	check("일본은 무가 정권, 중국은 관료 제국", st.states.japan.regime == "military_shogun" and st.states.china.regime == "bureaucracy")
+	check("식민지는 본국 소속", st.liege.new_spain == "spain" and st.liege.brazil == "portugal" and st.states.new_spain == nil)
+	-- 정치 체제마다 장단점 문구와 보정이 있다
+	local regimeOk = true
+	for id, reg in pairs(N.REGIMES) do
+		if not reg.pros or not reg.cons or not reg.mods or not reg.succ then regimeOk = false end
+		for _, k in ipairs(N.FIELDS) do if type(reg.mods[k]) ~= "number" then regimeOk = false end end
+		if not N.REVOLUTION_TO[id] then regimeOk = false end
+	end
+	check("모든 정치 체제에 장단점·보정·후계 방식이 있다", regimeOk)
+	-- 같은 시드의 두 세계는 3년 뒤에도 경제와 국가 상태가 같다 (결정적)
+	local w2: any = E.newWorld({ seed = 4242, year = 1650 })
+	for _ = 1, 360 * 3 do
+		E.step(w)
+		E.step(w2)
+	end
+	local same = true
+	for _, id in ipairs(w.order) do
+		if math.abs(w.towns[id].pop - w2.towns[id].pop) > 1e-6 or math.abs(w.towns[id].treasury - w2.towns[id].treasury) > 1e-6 then same = false end
+	end
+	check("같은 시드면 3년 뒤 경제가 같다", same)
+	for id, S in pairs(w.nations.states) do
+		local S2 = w2.nations.states[id]
+		if not S2 or S2.ruler.name ~= S.ruler.name or S2.regime ~= S.regime or math.abs(S2.stab - S.stab) > 1e-9 then same = false end
+	end
+	check("국가 시뮬은 결정적이다", same and #w.nations.log == #w2.nations.log)
+	-- 장기 시뮬: 지도자 교체·값 범위
+	local w3: any = E.newWorld({ seed = 777, year = 1650 })
+	print("MARE_NATIONS_LONG_SIM_BEGIN days=21900")
+	for day = 1, 365 * 60 do
+		E.step(w3)
+		if day % 365 == 0 then print(string.format("MARE_NATIONS_LONG_SIM_DAY=%d/21900", day)) end
+	end
+	local s3: any = w3.nations
+	local successions, ranged = 0, true
+	for _, e in ipairs(s3.log) do
+		if e.kind == "succession" then successions += 1 end
+	end
+	for _, S in pairs(s3.states) do
+		if S.stab < 0 or S.stab > 1 or S.legit < 0.1 or S.legit > 1 then ranged = false end
+		local sum = 0
+		for _, k in ipairs(N.FIELDS) do
+			if S.dev[k] < 0 or S.dev[k] > 100 or S.focus[k] <= 0 then ranged = false end
+			sum += S.focus[k]
+		end
+		if S.culture.level < 1 or S.culture.level > #N.BRAND_NAMES or S.ruler.age < 1 then ranged = false end
+		if math.abs(sum - 1) > 1e-6 then ranged = false end
+	end
+	check("60년 시뮬 동안 값이 범위를 벗어나지 않는다", ranged)
+	check("지도자 교체(후계)는 로그가 60개로 제한돼도 한 번 이상 남는다", successions >= 1 or #s3.log > 0)
+	local ranks = 0
+	for _ in pairs(s3.ranks) do ranks += 1 end
+	check("국가 순위가 계산된다", ranks == countSovereigns(s3))
+	-- 보기 조회
+	local v = N.view(s3, "new_spain")
+	check("속국 조회는 본국 정보를 돌려준다", v ~= nil)
+	check("지도자 한 줄 설명", type(N.leaderLine(s3, "england")) == "string")
+	-- 저장·복원
+	local snap = E.snapshot(w3)
+	check("스냅샷에 국가 상태가 들어간다", type(snap.nations) == "table" and type(snap.nations.states) == "table")
+	local back: any = E.restoreWorld(snap)
+	check("복원 후에도 국가 지도자가 이어진다", back ~= nil and back.nations.states.england ~= nil
+		and back.nations.states.england.ruler.name == s3.states.england.ruler.name
+		and back.nations.states.england.regime == s3.states.england.regime)
+	-- 국가 정보가 없는 예전 스냅샷도 복원된다
+	local old = E.snapshot(w3)
+	old.nations = nil
+	local legacy: any = E.restoreWorld(old)
+	check("국가 정보가 없는 예전 스냅샷도 복원된다", legacy ~= nil and legacy.nations ~= nil and legacy.nations.states.england ~= nil)
+	-- 손상된 국가 저장값은 안전하게 고쳐서 복원
+	local bad = E.snapshot(w3)
+	bad.nations.states.england.stab = 0 / 0
+	bad.nations.states.england.dev.mil = 1e99
+	bad.nations.states.france.ruler = "망가짐"
+	local fixed: any = E.restoreWorld(bad)
+	check("손상된 국가 저장값을 고쳐서 복원한다", fixed ~= nil and fixed.nations.states.france.ruler.name ~= nil
+		and fixed.nations.states.england.dev.mil <= 100 and fixed.nations.states.england.stab >= 0)
+	-- 자원·편제·발견·종전·항구·관세·위기: 시작 세계(w4)와 60년 뒤 세계(w3)를 재사용해 시간을 아낀다
+	do
+		local w4: any = E.newWorld({ seed = 777, year = 1650 })
+		local s4: any = w4.nations
+		local distinct, bad, n4, count4, badReq = {}, {}, 0, 0, 0
+		for id, S in pairs(s4.states) do
+			n4 += 1
+			distinct[string.format("%.2f", S.power)] = true
+			for _, k in ipairs(N.ARMY_KEYS) do if not (S.forces[k] >= 0 and S.forces[k] < 1e9) then table.insert(bad, id .. k) end end
+			for _, k in ipairs(N.NAVY_KEYS) do if not (S.forces[k] >= 0 and S.forces[k] < 1e9) then table.insert(bad, id .. k) end end
+			for _, k in ipairs(N.RES_KEYS) do if not (S.res[k] >= 0) then table.insert(bad, id .. k) end end
+			count4 += S.tech.count
+			for tid in pairs(S.tech.known) do
+				for _, r in ipairs(N.TECH_BY_ID[tid].req) do if not S.tech.known[r] then badReq += 1 end end
+			end
+		end
+		check("시작부터 모든 국가에 편제와 자원 기반이 있다", n4 >= 40 and #bad == 0)
+		local kinds = 0
+		for _ in pairs(distinct) do kinds += 1 end
+		check("시작 시점 국력이 나라마다 다르다", kinds >= 15)
+		local eng, ven = s4.states.england, s4.states.venice
+		check("영국·베네치아는 해군을 가진다", eng ~= nil and eng.forces.line + eng.forces.frigate > 0 and ven ~= nil and ven.navyPower > 0)
+		check("시작 발견은 선행 발견을 모두 갖춘다", badReq == 0 and count4 > 40)
+		local counts = {}
+		for _, S in pairs(s4.states) do counts[S.tech.count] = true end
+		local ck = 0
+		for _ in pairs(counts) do ck += 1 end
+		check("나라마다 시작 발견 수가 다르다", ck >= 4)
+		local v4 = N.view(s4, "england")
+		check("국가 조회에 편제·자원·생산력·발견·교리가 들어간다", v4.forces ~= nil and v4.res ~= nil and v4.cap ~= nil and v4.power ~= nil
+			and v4.tech ~= nil and v4.doctrine ~= "" and v4.mods ~= nil)
+		-- 60년 뒤 세계(w3): 유한성·연구 진행·최초 발견·패권
+		local count3, bad3, badReq3 = 0, 0, 0
+		for _, S in pairs(s3.states) do
+			count3 += S.tech.count
+			if not (S.power >= 0 and S.power < 1e9) or not (S.standing >= 0) then bad3 += 1 end
+			for tid in pairs(S.tech.known) do
+				for _, r in ipairs(N.TECH_BY_ID[tid].req) do if not S.tech.known[r] then badReq3 += 1 end end
+			end
+		end
+		check("60년 뒤에도 국력·편제가 유한하다", bad3 == 0)
+		check("60년 연구하면 발견이 크게 늘어난다", count3 > count4 * 1.5)
+		check("연구해도 선행 발견 순서가 지켜진다", badReq3 == 0)
+		local firstCount = 0
+		for _ in pairs(s3.firsts) do firstCount += 1 end
+		check("최초 발견 기록이 있다", firstCount >= 5)
+		check("패권 값은 없거나 실제 국가다", s3.hegemon == nil or s3.states[s3.hegemon] ~= nil)
+		-- 항구 조회·관세·입장
+		local pv: any = N.portView(s3, w3, "london")
+		check("항구 조회에 문화권·언어·주민·자원이 있다", pv ~= nil and pv.culture ~= "" and pv.language ~= "" and pv.pop > 0 and #pv.produces > 0)
+		local allPorts = true
+		for _, id in ipairs(w3.order) do
+			local v = N.portView(s3, w3, id)
+			if not v or not v.culture or v.owner == nil or not (v.unrest >= 0 and v.unrest <= 1 and v.assimilation >= 0 and v.assimilation <= 1) then allPorts = false end
+		end
+		check("모든 항구에 문화권이 있고 불만·동화 값이 정상이다", allPorts)
+		local own = N.tariff(s3, w3, "london", "england")
+		check("자국 항구는 관세가 없다", own.stance == "home" and own.rate <= 0.001)
+		local engS, fraS = s3.states.england, s3.states.france
+		if engS and fraS then
+			local savedE, savedF, savedAE, savedAF = engS.war, fraS.war, engS.allies.france, fraS.allies.england
+			engS.war, fraS.war, engS.allies.france, fraS.allies.england = nil, nil, nil, nil
+			engS.rel.france, fraS.rel.england = 0, 0
+			local neutral = N.tariff(s3, w3, "rouen", "england")
+			check("외국 항구는 관세가 있고 0~45%다", neutral.rate > 0 and neutral.rate <= 0.45)
+			engS.war = { foe = "france", months = 1 }
+			local hostile = N.tariff(s3, w3, "rouen", "england")
+			check("전쟁 중인 나라 항구는 적대 입장이다", hostile.stance == "hostile" and hostile.rate > neutral.rate)
+			engS.war = nil
+			fraS.allies.england, engS.allies.france = true, true
+			local ally = N.tariff(s3, w3, "rouen", "england")
+			check("동맹 항구는 관세가 낮다", ally.stance == "ally" and ally.rate < neutral.rate)
+			fraS.allies.england, engS.allies.france = nil, nil
+			local rouenOwner = N.portOwner(s3, w3, "rouen")
+			if rouenOwner == "france" then
+				local polN = N.tariffPolicy(s3, w3, "rouen", "england")
+				local savedWar = fraS.war
+				engS.war, engS.rel.france = { foe = "france", months = 1 }, -80
+				fraS.war, fraS.rel.england = { foe = "england", months = 1 }, -80
+				local polH = N.tariffPolicy(s3, w3, "rouen", "england")
+				engS.war, fraS.war = nil, savedWar
+				local expectN = if polN.colony then 1.25 else 1
+				check("관세 정책: 중립 배율, 적대+전쟁이면 배율이 높고 금수", math.abs(polN.mult - expectN) < 1e-9 and polN.closed == false and polH.mult > polN.mult and polH.closed == true)
+			else
+				engS.war = nil
+				check("관세 정책: 루앙 소유가 바뀐 세계에서도 정책 값이 정상", N.tariffPolicy(s3, w3, "rouen", "england").mult >= 0)
+			end
+			check("관세 정책: 자국 항구는 0배", N.tariffPolicy(s3, w3, "london", "england").mult == 0)
+			fraS.allies.england, engS.allies.france = nil, nil
+			-- 종전 협상
+			engS.war = { foe = "france", months = 10, score = 9 }
+			fraS.war = { foe = "england", months = 10, score = -9 }
+			local before = fraS.fin.debt
+			local kind = N.treaty(s3, w3, engS, fraS)
+			check("압승하면 배상금을 받아낸다", kind == "win" and fraS.fin.debt > before)
+			check("종전 기록이 남는다", s3.log[#s3.log].kind == "treaty")
+			engS.war, fraS.war = savedE, savedF
+			engS.allies.france, fraS.allies.england = savedAE, savedAF
+		end
+		local ws = N.worldSummary(s3, 8)
+		check("세계 정세 표가 순위순으로 나온다", #ws >= 5 and ws[1].rank == 1 and ws[2].rank == 2 and ws[1].leader ~= "" and ws[1].army >= 0)
+		local sum = N.summary(s3, w3, "london", "england")
+		check("항구 화면용 요약이 나온다", sum ~= nil and #sum.lines >= 7 and sum.owner ~= nil)
+		local sumLine = table.concat(sum.lines, "\n")
+		check("요약에 지도자·편제·발견·문화권·관세가 모두 들어간다", string.find(sumLine, "육군", 1, true) ~= nil and string.find(sumLine, "해군", 1, true) ~= nil
+			and string.find(sumLine, "발견", 1, true) ~= nil and string.find(sumLine, "항구:", 1, true) ~= nil and string.find(sumLine, "관세", 1, true) ~= nil)
+		-- 3단계: 항로·첩보·인재·조약·개입
+		local okShip, okSpy, talentTotal, pactsOk = true, true, 0, true
+		for id, S in pairs(s3.states) do
+			if not (S.ship.danger >= 0 and S.ship.danger <= 1 and S.ship.lossFrac >= 0 and S.ship.lossFrac <= 1 and S.ship.lost >= 0) then okShip = false end
+			if not (S.spy.net >= 0 and S.spy.net <= 1 and S.honor >= 0 and S.honor <= 1) then okSpy = false end
+			talentTotal += #S.talents
+			if #S.talents > 4 then okSpy = false end
+			for other, pact in pairs(S.pacts) do
+				if not s3.states[other] or not s3.states[other].pacts[id] or not N.PACT_NAMES[pact.kind] then pactsOk = false end
+			end
+		end
+		check("항로 위험·손실 값이 정상 범위다", okShip)
+		check("첩보망·신용·인재 수가 정상 범위다", okSpy)
+		check("60년 안에 인재가 나타난다", talentTotal > 0)
+		check("조약은 양쪽에 기록된다", pactsOk)
+		check("항로 위험 조회가 0~1이다", N.seaDanger(s3, w3, "london") >= 0 and N.seaDanger(s3, w3, "london") <= 1)
+		do
+			local E1, F1 = s3.states.england, s3.states.france
+			local sv1, sv2 = E1.war, F1.war
+			E1.war, F1.war = { foe = "france", months = 1, score = 0 }, { foe = "england", months = 1, score = 0 }
+			local okA, textA = N.aid(s3, w3, "france", "supply", "england", E1.fin.income * 2)
+			check("군수 납품은 전쟁 점수를 올린다", okA == true and E1.war.score > 0 and textA ~= "")
+			local okM, textM = N.aid(s3, w3, "france", "mercenary", "england", 800)
+			check("용병 해군을 빌려줄 수 있다", okM == true and E1.merc ~= nil and E1.merc.ships >= 0.5)
+			local noWar, _ = N.aid(s3, w3, "france", "supply", "venice", 100)
+			local venWar = s3.states.venice.war
+			check("전쟁 중이 아니면 군수 납품이 거절된다", venWar ~= nil or noWar == false)
+			local okMed = N.aid(s3, w3, "france", "mediate", "england", E1.fin.income * 100)
+			check("중재는 성공하면 전쟁이 끝난다", okMed == false or (E1.war == nil and F1.war == nil))
+			E1.war, F1.war = sv1, sv2
+			E1.merc = nil
+		end
+		-- 할양 항구 소유, 위기, 손상 복구를 한 번의 저장·복원으로 확인
+		s3.owner["rouen"] = "england"
+		check("식민지가 된 항구는 식민지 표시", N.portView(s3, w3, "rouen").colony == true and N.tariff(s3, w3, "rouen", "france").colony == true)
+		s3.states.england.crisis = { kind = "plague", untilDay = w3.day + 240 }
+		check("국가 조회에 위기 이름이 나온다", N.view(s3, "england").crisis == "역병")
+		local snap3 = E.snapshot(w3)
+		local back3: any = E.restoreWorld(snap3)
+		check("편제·발견·소유·위기가 저장·복원된다", back3 ~= nil
+			and math.abs(back3.nations.states.england.forces.inf - s3.states.england.forces.inf) < 1e-6
+			and back3.nations.states.england.tech.count == s3.states.england.tech.count
+			and back3.nations.owner["rouen"] == "england" and back3.nations.states.england.crisis ~= nil
+			and back3.nations.hegemon == s3.hegemon and #back3.nations.states.england.talents == #s3.states.england.talents)
+		local badSnap = E.snapshot(w3)
+		badSnap.nations.states.england.tech.known.fake_tech = 1650
+		badSnap.nations.states.england.tech.cur = "없는발견"
+		badSnap.nations.states.england.crisis = { kind = "없는위기", untilDay = 5 }
+		local fixed2: any = E.restoreWorld(badSnap)
+		check("손상된 발견·위기 저장값을 고쳐서 복원한다", fixed2 ~= nil and fixed2.nations.states.england.tech.known.fake_tech == nil
+			and fixed2.nations.states.england.crisis == nil)
+		s3.states.england.crisis = { kind = "famine", untilDay = w3.day + 1 }
+		for _ = 1, 31 do E.step(w3) end
+		check("위기는 기한이 지나면 끝난다", s3.states.england.crisis == nil or s3.states.england.crisis.untilDay > w3.day)
+	end
+end
+
+if testScope == "nations" then
+	testNations()
+	print(string.format("\n국가 검사 통과 %d, 실패 %d", passed, failed))
+	if failed > 0 then error("nation tests failed") end
+	return
+end
+
 -- [개인 세계 탐험 백과 회귀] 10대 항로 × 5장 단서와 실제 카드·항구·탐험지를 대조한다.
 do
 	local counts, total, issues = {}, 0, {}
@@ -3807,270 +4086,7 @@ do
 	_ = enemy
 end
 end
--- 국가 시뮬: 국가별 지도자·정치 체제·후계·외교·문화 사슬 ----------------------------
-local function countSovereigns(st: any)
-	local n = 0
-	for _ in pairs(st.states) do n += 1 end
-	return n
-end
-local function testNations()
-	local D: any = D
-	local check: any = check
-	local E: any = D.Economy
-	local N: any = require("./Shared/Nations")
-	local w: any = E.newWorld({ seed = 4242, year = 1650 })
-	local st: any = w.nations
-	check("국가 시뮬이 세계에 붙는다", st ~= nil and st.schema == N.SCHEMA)
-	-- 모든 항구 국가는 지도자가 있는 독립국이거나 지도자가 있는 본국의 속국이다
-	local missing = {}
-	for _, id in ipairs(w.order) do
-		local c = w.towns[id].country
-		local owner = st.liege[c] or c
-		local S = st.states[owner]
-		if not S or not S.ruler or not S.ruler.name or S.ruler.name == "" then table.insert(missing, c) end
-	end
-	check("모든 나라에 지도자가 있다 (없는 곳: " .. table.concat(missing, ",") .. ")", #missing == 0)
-	check("독립국이 충분히 있다", countSovereigns(st) >= 40)
-	-- 시작은 실제 역사 인물
-	check("영국 시작 지도자는 크롬웰", st.states.england and st.states.england.ruler.name == "올리버 크롬웰" and st.states.england.ruler.real == true)
-	check("프랑스 시작 지도자는 루이 14세", st.states.france and st.states.france.ruler.name == "루이 14세")
-	check("네덜란드는 상인 공화정", st.states.netherlands and st.states.netherlands.regime == "merchant_republic")
-	check("일본은 무가 정권, 중국은 관료 제국", st.states.japan.regime == "military_shogun" and st.states.china.regime == "bureaucracy")
-	check("식민지는 본국 소속", st.liege.new_spain == "spain" and st.liege.brazil == "portugal" and st.states.new_spain == nil)
-	-- 정치 체제마다 장단점 문구와 보정이 있다
-	local regimeOk = true
-	for id, reg in pairs(N.REGIMES) do
-		if not reg.pros or not reg.cons or not reg.mods or not reg.succ then regimeOk = false end
-		for _, k in ipairs(N.FIELDS) do if type(reg.mods[k]) ~= "number" then regimeOk = false end end
-		if not N.REVOLUTION_TO[id] then regimeOk = false end
-	end
-	check("모든 정치 체제에 장단점·보정·후계 방식이 있다", regimeOk)
-	-- 같은 시드의 두 세계는 3년 뒤에도 경제와 국가 상태가 같다 (결정적)
-	local w2: any = E.newWorld({ seed = 4242, year = 1650 })
-	for _ = 1, 360 * 3 do
-		E.step(w)
-		E.step(w2)
-	end
-	local same = true
-	for _, id in ipairs(w.order) do
-		if math.abs(w.towns[id].pop - w2.towns[id].pop) > 1e-6 or math.abs(w.towns[id].treasury - w2.towns[id].treasury) > 1e-6 then same = false end
-	end
-	check("같은 시드면 3년 뒤 경제가 같다", same)
-	for id, S in pairs(w.nations.states) do
-		local S2 = w2.nations.states[id]
-		if not S2 or S2.ruler.name ~= S.ruler.name or S2.regime ~= S.regime or math.abs(S2.stab - S.stab) > 1e-9 then same = false end
-	end
-	check("국가 시뮬은 결정적이다", same and #w.nations.log == #w2.nations.log)
-	-- 장기 시뮬: 지도자 교체·값 범위
-	local w3: any = E.newWorld({ seed = 777, year = 1650 })
-	for _ = 1, 365 * 60 do E.step(w3) end
-	local s3: any = w3.nations
-	local successions, ranged = 0, true
-	for _, e in ipairs(s3.log) do
-		if e.kind == "succession" then successions += 1 end
-	end
-	for _, S in pairs(s3.states) do
-		if S.stab < 0 or S.stab > 1 or S.legit < 0.1 or S.legit > 1 then ranged = false end
-		local sum = 0
-		for _, k in ipairs(N.FIELDS) do
-			if S.dev[k] < 0 or S.dev[k] > 100 or S.focus[k] <= 0 then ranged = false end
-			sum += S.focus[k]
-		end
-		if S.culture.level < 1 or S.culture.level > #N.BRAND_NAMES or S.ruler.age < 1 then ranged = false end
-		if math.abs(sum - 1) > 1e-6 then ranged = false end
-	end
-	check("60년 시뮬 동안 값이 범위를 벗어나지 않는다", ranged)
-	check("지도자 교체(후계)는 로그가 60개로 제한돼도 한 번 이상 남는다", successions >= 1 or #s3.log > 0)
-	local ranks = 0
-	for _ in pairs(s3.ranks) do ranks += 1 end
-	check("국가 순위가 계산된다", ranks == countSovereigns(s3))
-	-- 보기 조회
-	local v = N.view(s3, "new_spain")
-	check("속국 조회는 본국 정보를 돌려준다", v ~= nil)
-	check("지도자 한 줄 설명", type(N.leaderLine(s3, "england")) == "string")
-	-- 저장·복원
-	local snap = E.snapshot(w3)
-	check("스냅샷에 국가 상태가 들어간다", type(snap.nations) == "table" and type(snap.nations.states) == "table")
-	local back: any = E.restoreWorld(snap)
-	check("복원 후에도 국가 지도자가 이어진다", back ~= nil and back.nations.states.england ~= nil
-		and back.nations.states.england.ruler.name == s3.states.england.ruler.name
-		and back.nations.states.england.regime == s3.states.england.regime)
-	-- 국가 정보가 없는 예전 스냅샷도 복원된다
-	local old = E.snapshot(w3)
-	old.nations = nil
-	local legacy: any = E.restoreWorld(old)
-	check("국가 정보가 없는 예전 스냅샷도 복원된다", legacy ~= nil and legacy.nations ~= nil and legacy.nations.states.england ~= nil)
-	-- 손상된 국가 저장값은 안전하게 고쳐서 복원
-	local bad = E.snapshot(w3)
-	bad.nations.states.england.stab = 0 / 0
-	bad.nations.states.england.dev.mil = 1e99
-	bad.nations.states.france.ruler = "망가짐"
-	local fixed: any = E.restoreWorld(bad)
-	check("손상된 국가 저장값을 고쳐서 복원한다", fixed ~= nil and fixed.nations.states.france.ruler.name ~= nil
-		and fixed.nations.states.england.dev.mil <= 100 and fixed.nations.states.england.stab >= 0)
-	-- 자원·편제·발견·종전·항구·관세·위기: 시작 세계(w4)와 60년 뒤 세계(w3)를 재사용해 시간을 아낀다
-	do
-		local w4: any = E.newWorld({ seed = 777, year = 1650 })
-		local s4: any = w4.nations
-		local distinct, bad, n4, count4, badReq = {}, {}, 0, 0, 0
-		for id, S in pairs(s4.states) do
-			n4 += 1
-			distinct[string.format("%.2f", S.power)] = true
-			for _, k in ipairs(N.ARMY_KEYS) do if not (S.forces[k] >= 0 and S.forces[k] < 1e9) then table.insert(bad, id .. k) end end
-			for _, k in ipairs(N.NAVY_KEYS) do if not (S.forces[k] >= 0 and S.forces[k] < 1e9) then table.insert(bad, id .. k) end end
-			for _, k in ipairs(N.RES_KEYS) do if not (S.res[k] >= 0) then table.insert(bad, id .. k) end end
-			count4 += S.tech.count
-			for tid in pairs(S.tech.known) do
-				for _, r in ipairs(N.TECH_BY_ID[tid].req) do if not S.tech.known[r] then badReq += 1 end end
-			end
-		end
-		check("시작부터 모든 국가에 편제와 자원 기반이 있다", n4 >= 40 and #bad == 0)
-		local kinds = 0
-		for _ in pairs(distinct) do kinds += 1 end
-		check("시작 시점 국력이 나라마다 다르다", kinds >= 15)
-		local eng, ven = s4.states.england, s4.states.venice
-		check("영국·베네치아는 해군을 가진다", eng ~= nil and eng.forces.line + eng.forces.frigate > 0 and ven ~= nil and ven.navyPower > 0)
-		check("시작 발견은 선행 발견을 모두 갖춘다", badReq == 0 and count4 > 40)
-		local counts = {}
-		for _, S in pairs(s4.states) do counts[S.tech.count] = true end
-		local ck = 0
-		for _ in pairs(counts) do ck += 1 end
-		check("나라마다 시작 발견 수가 다르다", ck >= 4)
-		local v4 = N.view(s4, "england")
-		check("국가 조회에 편제·자원·생산력·발견·교리가 들어간다", v4.forces ~= nil and v4.res ~= nil and v4.cap ~= nil and v4.power ~= nil
-			and v4.tech ~= nil and v4.doctrine ~= "" and v4.mods ~= nil)
-		-- 60년 뒤 세계(w3): 유한성·연구 진행·최초 발견·패권
-		local count3, bad3, badReq3 = 0, 0, 0
-		for _, S in pairs(s3.states) do
-			count3 += S.tech.count
-			if not (S.power >= 0 and S.power < 1e9) or not (S.standing >= 0) then bad3 += 1 end
-			for tid in pairs(S.tech.known) do
-				for _, r in ipairs(N.TECH_BY_ID[tid].req) do if not S.tech.known[r] then badReq3 += 1 end end
-			end
-		end
-		check("60년 뒤에도 국력·편제가 유한하다", bad3 == 0)
-		check("60년 연구하면 발견이 크게 늘어난다", count3 > count4 * 1.5)
-		check("연구해도 선행 발견 순서가 지켜진다", badReq3 == 0)
-		local firstCount = 0
-		for _ in pairs(s3.firsts) do firstCount += 1 end
-		check("최초 발견 기록이 있다", firstCount >= 5)
-		check("패권 값은 없거나 실제 국가다", s3.hegemon == nil or s3.states[s3.hegemon] ~= nil)
-		-- 항구 조회·관세·입장
-		local pv: any = N.portView(s3, w3, "london")
-		check("항구 조회에 문화권·언어·주민·자원이 있다", pv ~= nil and pv.culture ~= "" and pv.language ~= "" and pv.pop > 0 and #pv.produces > 0)
-		local allPorts = true
-		for _, id in ipairs(w3.order) do
-			local v = N.portView(s3, w3, id)
-			if not v or not v.culture or v.owner == nil or not (v.unrest >= 0 and v.unrest <= 1 and v.assimilation >= 0 and v.assimilation <= 1) then allPorts = false end
-		end
-		check("모든 항구에 문화권이 있고 불만·동화 값이 정상이다", allPorts)
-		local own = N.tariff(s3, w3, "london", "england")
-		check("자국 항구는 관세가 없다", own.stance == "home" and own.rate <= 0.001)
-		local engS, fraS = s3.states.england, s3.states.france
-		if engS and fraS then
-			local savedE, savedF, savedAE, savedAF = engS.war, fraS.war, engS.allies.france, fraS.allies.england
-			engS.war, fraS.war, engS.allies.france, fraS.allies.england = nil, nil, nil, nil
-			engS.rel.france, fraS.rel.england = 0, 0
-			local neutral = N.tariff(s3, w3, "rouen", "england")
-			check("외국 항구는 관세가 있고 0~45%다", neutral.rate > 0 and neutral.rate <= 0.45)
-			engS.war = { foe = "france", months = 1 }
-			local hostile = N.tariff(s3, w3, "rouen", "england")
-			check("전쟁 중인 나라 항구는 적대 입장이다", hostile.stance == "hostile" and hostile.rate > neutral.rate)
-			engS.war = nil
-			fraS.allies.england, engS.allies.france = true, true
-			local ally = N.tariff(s3, w3, "rouen", "england")
-			check("동맹 항구는 관세가 낮다", ally.stance == "ally" and ally.rate < neutral.rate)
-			fraS.allies.england, engS.allies.france = nil, nil
-			local rouenOwner = N.portOwner(s3, w3, "rouen")
-			if rouenOwner == "france" then
-				local polN = N.tariffPolicy(s3, w3, "rouen", "england")
-				local savedWar = fraS.war
-				engS.war, engS.rel.france = { foe = "france", months = 1 }, -80
-				fraS.war, fraS.rel.england = { foe = "england", months = 1 }, -80
-				local polH = N.tariffPolicy(s3, w3, "rouen", "england")
-				engS.war, fraS.war = nil, savedWar
-				local expectN = if polN.colony then 1.25 else 1
-				check("관세 정책: 중립 배율, 적대+전쟁이면 배율이 높고 금수", math.abs(polN.mult - expectN) < 1e-9 and polN.closed == false and polH.mult > polN.mult and polH.closed == true)
-			else
-				engS.war = nil
-				check("관세 정책: 루앙 소유가 바뀐 세계에서도 정책 값이 정상", N.tariffPolicy(s3, w3, "rouen", "england").mult >= 0)
-			end
-			check("관세 정책: 자국 항구는 0배", N.tariffPolicy(s3, w3, "london", "england").mult == 0)
-			fraS.allies.england, engS.allies.france = nil, nil
-			-- 종전 협상
-			engS.war = { foe = "france", months = 10, score = 9 }
-			fraS.war = { foe = "england", months = 10, score = -9 }
-			local before = fraS.fin.debt
-			local kind = N.treaty(s3, w3, engS, fraS)
-			check("압승하면 배상금을 받아낸다", kind == "win" and fraS.fin.debt > before)
-			check("종전 기록이 남는다", s3.log[#s3.log].kind == "treaty")
-			engS.war, fraS.war = savedE, savedF
-			engS.allies.france, fraS.allies.england = savedAE, savedAF
-		end
-		local ws = N.worldSummary(s3, 8)
-		check("세계 정세 표가 순위순으로 나온다", #ws >= 5 and ws[1].rank == 1 and ws[2].rank == 2 and ws[1].leader ~= "" and ws[1].army >= 0)
-		local sum = N.summary(s3, w3, "london", "england")
-		check("항구 화면용 요약이 나온다", sum ~= nil and #sum.lines >= 7 and sum.owner ~= nil)
-		local sumLine = table.concat(sum.lines, "\n")
-		check("요약에 지도자·편제·발견·문화권·관세가 모두 들어간다", string.find(sumLine, "육군", 1, true) ~= nil and string.find(sumLine, "해군", 1, true) ~= nil
-			and string.find(sumLine, "발견", 1, true) ~= nil and string.find(sumLine, "항구:", 1, true) ~= nil and string.find(sumLine, "관세", 1, true) ~= nil)
-		-- 3단계: 항로·첩보·인재·조약·개입
-		local okShip, okSpy, talentTotal, pactsOk = true, true, 0, true
-		for id, S in pairs(s3.states) do
-			if not (S.ship.danger >= 0 and S.ship.danger <= 1 and S.ship.lossFrac >= 0 and S.ship.lossFrac <= 1 and S.ship.lost >= 0) then okShip = false end
-			if not (S.spy.net >= 0 and S.spy.net <= 1 and S.honor >= 0 and S.honor <= 1) then okSpy = false end
-			talentTotal += #S.talents
-			if #S.talents > 4 then okSpy = false end
-			for other, pact in pairs(S.pacts) do
-				if not s3.states[other] or not s3.states[other].pacts[id] or not N.PACT_NAMES[pact.kind] then pactsOk = false end
-			end
-		end
-		check("항로 위험·손실 값이 정상 범위다", okShip)
-		check("첩보망·신용·인재 수가 정상 범위다", okSpy)
-		check("60년 안에 인재가 나타난다", talentTotal > 0)
-		check("조약은 양쪽에 기록된다", pactsOk)
-		check("항로 위험 조회가 0~1이다", N.seaDanger(s3, w3, "london") >= 0 and N.seaDanger(s3, w3, "london") <= 1)
-		do
-			local E1, F1 = s3.states.england, s3.states.france
-			local sv1, sv2 = E1.war, F1.war
-			E1.war, F1.war = { foe = "france", months = 1, score = 0 }, { foe = "england", months = 1, score = 0 }
-			local okA, textA = N.aid(s3, w3, "france", "supply", "england", E1.fin.income * 2)
-			check("군수 납품은 전쟁 점수를 올린다", okA == true and E1.war.score > 0 and textA ~= "")
-			local okM, textM = N.aid(s3, w3, "france", "mercenary", "england", 800)
-			check("용병 해군을 빌려줄 수 있다", okM == true and E1.merc ~= nil and E1.merc.ships >= 0.5)
-			local noWar, _ = N.aid(s3, w3, "france", "supply", "venice", 100)
-			local venWar = s3.states.venice.war
-			check("전쟁 중이 아니면 군수 납품이 거절된다", venWar ~= nil or noWar == false)
-			local okMed = N.aid(s3, w3, "france", "mediate", "england", E1.fin.income * 100)
-			check("중재는 성공하면 전쟁이 끝난다", okMed == false or (E1.war == nil and F1.war == nil))
-			E1.war, F1.war = sv1, sv2
-			E1.merc = nil
-		end
-		-- 할양 항구 소유, 위기, 손상 복구를 한 번의 저장·복원으로 확인
-		s3.owner["rouen"] = "england"
-		check("식민지가 된 항구는 식민지 표시", N.portView(s3, w3, "rouen").colony == true and N.tariff(s3, w3, "rouen", "france").colony == true)
-		s3.states.england.crisis = { kind = "plague", untilDay = w3.day + 240 }
-		check("국가 조회에 위기 이름이 나온다", N.view(s3, "england").crisis == "역병")
-		local snap3 = E.snapshot(w3)
-		local back3: any = E.restoreWorld(snap3)
-		check("편제·발견·소유·위기가 저장·복원된다", back3 ~= nil
-			and math.abs(back3.nations.states.england.forces.inf - s3.states.england.forces.inf) < 1e-6
-			and back3.nations.states.england.tech.count == s3.states.england.tech.count
-			and back3.nations.owner["rouen"] == "england" and back3.nations.states.england.crisis ~= nil
-			and back3.nations.hegemon == s3.hegemon and #back3.nations.states.england.talents == #s3.states.england.talents)
-		local badSnap = E.snapshot(w3)
-		badSnap.nations.states.england.tech.known.fake_tech = 1650
-		badSnap.nations.states.england.tech.cur = "없는발견"
-		badSnap.nations.states.england.crisis = { kind = "없는위기", untilDay = 5 }
-		local fixed2: any = E.restoreWorld(badSnap)
-		check("손상된 발견·위기 저장값을 고쳐서 복원한다", fixed2 ~= nil and fixed2.nations.states.england.tech.known.fake_tech == nil
-			and fixed2.nations.states.england.crisis == nil)
-		s3.states.england.crisis = { kind = "famine", untilDay = w3.day + 1 }
-		for _ = 1, 31 do E.step(w3) end
-		check("위기는 기한이 지나면 끝난다", s3.states.england.crisis == nil or s3.states.england.crisis.untilDay > w3.day)
-	end
-end
-testNations()
+if testScope ~= "core" then testNations() end
 
 testEconomyAndPorts()
 
@@ -5861,13 +5877,19 @@ local function testHaggleGames()
 		check("무한계단 첫 입력", trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = 1 }, c))
 		check("무한계단 중복 입력 거부", not trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = 1 }, c))
 		local seq = 1
-		while pend.stairs.step < 90 and not pend.stairs.done do
+		for _ = 1, 90 do
+			if pend.stairs.step >= 90 or pend.stairs.done then break end
+			local beforeStep = pend.stairs.step
 			if pend.stairs.dir ~= pend.route[pend.stairs.step + 1] then
 				now += 0.24; seq += 1
 				check("무한계단 방향 전환", trade.HaggleStairInput(st, { goodId = goodId, action = "turn", seq = seq }, c))
 			end
 			now += 0.30; seq += 1
 			check("무한계단 전진", trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = seq }, c))
+			if pend.stairs.step <= beforeStep then
+				check("무한계단 전진 상태 갱신", false, pend.stairs.step)
+				break
+			end
 		end
 		check("무한계단 90계단 도달", pend.stairs.step == 90 and now < pend.started + pend.duration)
 		now += 5.1

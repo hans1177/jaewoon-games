@@ -289,15 +289,15 @@ echo "== 타입 검사 =="
 "$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau" "$TMP/resident_sim.test.luau" "$TMP/save_compat.test.luau" "$TMP/save_fixtures.luau" "$TMP/story_links.test.luau" "$TMP/economy_sim.luau" "$TMP/tts_budget.test.luau" "$TMP/naval_sim.luau"
 echo "OK"
 
-# 독립 Luau CLI 프로세스는 준비된 사본을 읽기만 한다. 2개 그룹으로 병렬 실행하고
+# 독립 Luau CLI 프로세스는 준비된 사본을 읽기만 한다. 국가 장기검사 포함 3개 그룹으로 병렬 실행하고
 # 각 검사 로그를 즉시 출력하고 원래 종료 코드를 유지한다. 개별 검사 무한 대기는 600초 후 실패 처리한다.
-echo "== 독립 로직 테스트 2그룹 병렬 검사 =="
+echo "== 독립 로직 테스트 3그룹 병렬 검사 =="
 logic_started=$SECONDS
 (
   trap - EXIT
   set -e
   echo "== 로직 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" logic.test.luau)
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s stdbuf -oL -eL "$LUAU" logic.test.luau -a core)
   echo "== 액션 전투 테스트 =="
   (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" action_combat.test.luau)
   echo "== 무기 테스트 =="
@@ -328,13 +328,22 @@ logic_a=$!
   (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" economy.test.luau)
 ) 2>&1 | tee "$TMP/logic-group-b.log" | sed -u 's/^/[B] /' &
 logic_b=$!
+(
+  trap - EXIT
+  set -e
+  echo "== 독립 국가 장기 로직 검사 =="
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s stdbuf -oL -eL "$LUAU" logic.test.luau -a nations)
+) 2>&1 | tee "$TMP/logic-group-c.log" | sed -u 's/^/[C] /' &
+logic_c=$!
 
 logic_a_status=0
 logic_b_status=0
+logic_c_status=0
 wait "$logic_a" || logic_a_status=$?
 wait "$logic_b" || logic_b_status=$?
-echo "MARE_LOGIC_PARALLEL_SECONDS=$((SECONDS - logic_started)) A_EXIT=$logic_a_status B_EXIT=$logic_b_status"
-if (( logic_a_status != 0 || logic_b_status != 0 )); then
+wait "$logic_c" || logic_c_status=$?
+echo "MARE_LOGIC_PARALLEL_SECONDS=$((SECONDS - logic_started)) A_EXIT=$logic_a_status B_EXIT=$logic_b_status C_EXIT=$logic_c_status"
+if (( logic_a_status != 0 || logic_b_status != 0 || logic_c_status != 0 )); then
   exit 1
 fi
 

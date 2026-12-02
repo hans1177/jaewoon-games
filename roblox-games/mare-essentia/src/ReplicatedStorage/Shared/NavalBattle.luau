@@ -1215,7 +1215,7 @@ function NavalBattle.play(opts)
 		end
 	end
 
-	-- [야간 식별] 실제 선체에만 부착. 전투가 아닌 카드 장면과 해상 괴물에는 등불을 붙이지 않는다.
+	-- [야간 조명] 선체 외곽색은 제거하고 기함과 적 기함의 기존 갑판 등불만 유지한다.
 	if not opts.cardOnly then
 		folder:SetAttribute("NavalAlliedShipCount", #allies)
 		for _, group in { { me }, { foe }, allies, escorts } do
@@ -1223,15 +1223,6 @@ function NavalBattle.play(opts)
 				local enemy = sh == foe or table.find(escorts, sh) ~= nil
 				sh.model:SetAttribute("NavalShipRole", if enemy then "enemy" elseif sh == me then "flagship" else "ally")
 				if not sh.isSeaCreature then
-					local outline = Instance.new("Highlight")
-					outline.Name = "NavalNightIdentification"
-					outline.FillTransparency = 1
-					outline.OutlineColor = if enemy then Color3.fromRGB(244, 120, 105) else Color3.fromRGB(118, 220, 222)
-					outline.OutlineTransparency = 0.52
-					outline.DepthMode = Enum.HighlightDepthMode.Occluded
-					outline.Enabled = folder:GetAttribute("NavalTimePhase") == "night"
-					outline.Parent = sh.model
-					sh.nightOutline = outline
 					if sh == me or sh == foe then
 						local rootPart = sh.model.PrimaryPart or sh.model:FindFirstChildWhichIsA("BasePart", true)
 						if rootPart then
@@ -1245,7 +1236,7 @@ function NavalBattle.play(opts)
 							lamp.Range = if MOBILE_VFX then 22 else 35
 							lamp.Brightness = 1.5
 							lamp.Shadows = false
-							lamp.Enabled = outline.Enabled
+							lamp.Enabled = folder:GetAttribute("NavalTimePhase") == "night"
 							lamp.Parent = anchor
 							sh.nightLamp = lamp
 						end
@@ -2347,7 +2338,7 @@ function NavalBattle.play(opts)
 		skillFx(sk.id, sk.dur)
 		if sk.id == "rapid" or sk.id == "fire" then
 			Sfx.play("sfx_skill_rapid", 0.65, 1, "sfx_horn")
-			Sfx.play("sfx_naval_cannon", if sk.id == "fire" then 0.38 else 0.5, 0.82, "sfx_cannon")
+			-- 실제 포성은 기존 포탄 발사 함수에서 재생한다. 발동 버튼은 준비음만 낸다.
 		elseif sk.id == "guard" then
 			Sfx.play("sfx_metal_clash", 0.75, if opts.shipId == "ironclad_frigate" then 0.62 else 0.82, "sfx_hit")
 			Sfx.play(if opts.shipId == "panokseon" then "sfx_naval_wood" else "sfx_skill_evade", 0.44, 0.73, "sfx_horn")
@@ -2367,8 +2358,13 @@ function NavalBattle.play(opts)
 		local actionSize = if sk.id == "fire" then
 			(if compact then MobileUI.AttackCompact elseif MOBILE_VFX then MobileUI.AttackNormal else 82)
 			else (if compact then MobileUI.DodgeCompact elseif MOBILE_VFX then MobileUI.DodgeNormal else 70)
-		local b = mkBtn(sk.text, UDim2.new(1, sk.x, 1, sk.y), UDim2.fromOffset(actionSize, actionSize), Vector2.new(0.5, 0.5),
-			if sk.id == "fire" then "Menu/naval_fire" else "Menu/naval_skill")
+		-- [해상 아이콘] 승인된 기존 그림으로 함선별 기술을 구별한다. 원화가 없으면 기존 글자 버튼을 유지한다.
+		local iconKey = if sk.id == "fire" then "Menu/naval_fire"
+			elseif sk.id == "dash" then "Menu/chart_anchor"
+			elseif sk.id == "guard" then "Menu/cc0_shield"
+			elseif sk.id == "evade" then "Menu/chart_compass"
+			else "Menu/naval_skill"
+		local b = mkBtn(sk.text, UDim2.new(1, sk.x, 1, sk.y), UDim2.fromOffset(actionSize, actionSize), Vector2.new(0.5, 0.5), iconKey)
 		b.TextSize = 14
 		b.TextWrapped = true
 		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
@@ -5743,9 +5739,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local spread = if swivel then 14 elseif longGun then 8 elseif mortar then 34
 			elseif style.faction == "east_asia" then 30 else 19
 		local flash = if swivel then 1.15 elseif longGun then 1.55 elseif mortar then 2.2 else 1.85
-		FX.burst(from + dir * 1.6, dir, {
+		FX.burst(from + dir * 0.8, dir, {
 			{ tex = "fire", c0 = theme.flash, c1 = Color3.fromRGB(232, 95, 37),
-				s0 = flash * 0.55, s1 = flash * 0.9, life = if swivel then 0.14 else 0.22,
+				s0 = flash * 0.68, s1 = flash * 1.05, life = if swivel then 0.14 else 0.22,
 				v0 = 7, v1 = 15, spread = spread, glow = 0.9, axis = "forward",
 				n = if MOBILE_VFX then 2 else 4, a0 = 0.25, a1 = 0.72 },
 			{ tex = "spark", c0 = theme.flash, c1 = if style.faction == "lost" then theme.spark else Color3.fromRGB(255, 156, 82),
@@ -5846,106 +5842,32 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		FX.shockRing(pos, theme.foam, (7 + stage * 1.4) * strength, 0.6 + strength * 0.12)
 	end
 	-- 스킬 연출: 배에 붙은 입자를 지속시간 동안 켜 두고, 시작 순간 충격파를 낸다
+	-- [해상 기술 연출] 포격은 실제 포구, 방어는 실제 피해 차단, 기동은 수면 포말에서만 표현한다.
 	function FX.skill(sh, id, dur)
-		local anchorPart = sh.model.PrimaryPart or sh.model:FindFirstChildWhichIsA("BasePart", true)
-		if not anchorPart then
-			return
-		end
-		local at = Instance.new("Attachment")
-		at.Parent = anchorPart
-		local list, light, ringColor
-		local def = ShipDefs.Ships[sh.shipId or ""]
-		local role = if def then def.trait or {} else {}
-		local heavyGun = def and def.cannons >= 12
-		local cargoHull = (role.cargoGuard or 0) >= 0.08
-		local fogShip = sh.shipId == "mist_seeker" or sh.shipId == "flying_dutchman"
-		if id == "fire" or id == "rapid" then
-			ringColor = if id == "rapid" and heavyGun then Color3.fromRGB(255, 214, 117) else ORANGE
-			list = {
-				{ tex = "fire", c0 = YELLOW, c1 = RED, s0 = 3.5, s1 = 0.5, life = 0.8, v0 = 6, v1 = 14, spread = 60, glow = 1, rate = 38, a0 = 0 },
-				{ tex = "spark", c0 = YELLOW, s0 = 0.8, s1 = 0.2, life = 0.9, v0 = 14, v1 = 30, glow = 1, rate = 30, acc = Vector3.new(0, -20, 0), a0 = 0 },
-			}
-			light = { color = ORANGE, bright = 3, range = 30 }
-		elseif id == "guard" then
-			-- [선창 격벽/철갑/방패 갑판] 실제 선체 역할에 맞춰 불티와 방어 파문 색을 구분한다.
-			ringColor = if cargoHull then Color3.fromRGB(236, 190, 117)
-				elseif sh.shipId == "panokseon" then Color3.fromRGB(180, 236, 189)
-				else Color3.fromRGB(112, 211, 255)
-			list = {
-				{ tex = "spark", c0 = Color3.fromRGB(191, 233, 255), c1 = ringColor,
-					s0 = 1.2, s1 = 0.15, life = 0.8, v0 = 5, v1 = 16, spread = 120,
-					glow = 0.85, rate = if MOBILE_VFX then 9 else 20, a0 = 0.06 },
-			}
-			light = { color = ringColor, bright = 2.6, range = 25 }
-		else
-			-- [접현 돌진·회피] 노선의 포말 / 해무 함선의 안개 / 항해선의 역풍 파문.
-			ringColor = if id == "dash" then Color3.fromRGB(255, 184, 104)
-				elseif fogShip then Color3.fromRGB(192, 190, 248)
-				elseif (role.wind or 0) >= 0.08 then Color3.fromRGB(147, 242, 204)
-				else Color3.fromRGB(150, 220, 255)
-			list = {
-				{ tex = "smoke", c0 = FOAM, c1 = SEA, s0 = 2.5, s1 = 6, life = 0.9, v0 = 22, v1 = 40, spread = 18, rate = if MOBILE_VFX then 18 else 44, a0 = 0.35, drag = 3 },
-				{ tex = "spark", c0 = ringColor, s0 = 0.9, s1 = 0.2, life = 0.7, v0 = 24, v1 = 50, spread = 25, glow = 1, rate = if MOBILE_VFX then 12 else 36, a0 = 0 },
-			}
-			light = { color = ringColor, bright = 2, range = 26 }
-		end
-		local ems = {}
-		for _, e in list do
-			table.insert(ems, emitterOn(at, e))
-		end
-		local lt = Instance.new("PointLight")
-		lt.Color, lt.Brightness, lt.Range = light.color, light.bright, light.range
-		lt.Parent = anchorPart
-		FX.shockRing(ORIGIN + sh.pos, ringColor, 26, 0.8)
-		FX.shockRing(ORIGIN + sh.pos, ringColor, 16, 0.55)
-		-- [함종별 실제 선체 연출] 승인된 물/안개 입자를 재사용. 새 장식 Part·모형은 생성하지 않는다.
-		local fwd = Vector3.new(math.cos(sh.theta), 0, math.sin(sh.theta))
-		local right = Vector3.new(-fwd.Z, 0, fwd.X)
-		if id == "dash" then
-			-- 노선은 양옆 노가 물을 젓는 듯한 좌우 포말, 거북선은 선수 수면 돌파.
-			local foamCount = if MOBILE_VFX then 3 else 7
-			for side = -1, 1, 2 do
-				local offset = ORIGIN + sh.pos - fwd * sh.length * 0.16 + right * side * sh.length * 0.18
-				FX.burst(offset, nil, {
-					{ tex = "smoke", c0 = FOAM, c1 = if sh.shipId == "geobukseon" then Color3.fromRGB(239, 220, 183) else SEA,
-						s0 = 1.2, s1 = 4.5, life = 0.8, v0 = 6, v1 = 15, spread = 65,
-						n = foamCount, a0 = 0.23, drag = 1.6 },
-				})
-			end
-		elseif id == "rapid" and heavyGun and not MOBILE_VFX then
-			-- 대구경 전열함의 양현 포문 충격. 실제 공격력/포탄 수치엔 변화가 없다.
-			FX.shockRing(ORIGIN + sh.pos + right * sh.length * 0.17, ringColor, 11, 0.4)
-			FX.shockRing(ORIGIN + sh.pos - right * sh.length * 0.17, ringColor, 11, 0.4)
-		elseif id == "evade" and fogShip then
-			FX.burst(ORIGIN + sh.pos - fwd * sh.length * 0.2, nil, {
-				{ tex = "smoke", c0 = Color3.fromRGB(188, 207, 220), c1 = Color3.fromRGB(133, 158, 186),
-					s0 = 3.2, s1 = 8.5, life = 1.3, v0 = 3, v1 = 9, spread = 100,
-					n = if MOBILE_VFX then 4 else 11, a0 = 0.43, drag = 1.8 },
+		if id ~= "dash" and id ~= "evade" then return end
+		-- [기동 지속] 기존 항적 갱신기가 종료 시간까지 물보라를 강화한다.
+		sh.skillWakeUntil = os.clock() + dur
+		sh.skillWakeBoost = if id == "dash" then 1.35 else 1.2
+		local heading = Vector3.new(math.cos(sh.theta), 0, math.sin(sh.theta))
+		local right = Vector3.new(-heading.Z, 0, heading.X)
+		local profile = sh.fx or DEFAULT_FX
+		local theme = profile.theme or FX_THEMES.europe
+		local bow = ORIGIN + sh.pos + heading * sh.length * (if id == "dash" then 0.43 else -0.20) + Vector3.new(0, 0.35, 0)
+		for side = -1, 1, 2 do
+			FX.burst(bow + right * side * sh.length * 0.13, right * side - heading * 0.5 + Vector3.new(0, 0.6, 0), {
+				{ tex = "spark", c0 = FOAM, c1 = theme.foam, s0 = 0.85, s1 = 0.04,
+					life = 0.65, v0 = 8, v1 = if id == "dash" then 21 else 15,
+					spreadX = 35, spreadY = 32, axis = "forward", n = if MOBILE_VFX then 5 else 10,
+					a0 = 0.16, drag = 2, acc = Vector3.new(0, -19, 0), glow = 0.12 },
 			})
 		end
-		-- [스킬 지역 문양] 원래 스킬 색은 보존하고 높은 단계에서 지역 색의 보조 파문을 표시한다.
-		local profile = sh.fx or DEFAULT_FX
-		if (profile.stage or 2) >= 3 then
-			FX.shockRing(ORIGIN + sh.pos, profile.theme.flash, 11 + profile.stage * 2, 0.7)
+		if id == "evade" and (sh.shipId == "mist_seeker" or sh.shipId == "flying_dutchman") then
+			FX.burst(ORIGIN + sh.pos - heading * sh.length * 0.35 + Vector3.new(0, 0.4, 0), nil, {
+				{ tex = "smoke", c0 = Color3.fromRGB(205, 216, 220), c1 = Color3.fromRGB(155, 170, 181),
+					s0 = 2.5, s1 = 6.2, life = 1.1, v0 = 2, v1 = 7, spread = 85,
+					n = if MOBILE_VFX then 3 else 7, a0 = 0.52, drag = 2 },
+			})
 		end
-		-- 스킬 발동 순간 선체를 가로지르는 강한 빛·바람과 파편. 기존 공격 판정에는 영향 없음.
-		FX.burst(ORIGIN + sh.pos + Vector3.new(0, 7, 0), nil, {
-			{ tex = "spark", c0 = ringColor, c1 = light.color, s0 = 1.1, s1 = 0.18, life = 0.75, v0 = 14, v1 = 34, spread = 100, glow = 0.9, n = if MOBILE_VFX then 10 else 24, a0 = 0 },
-			{ tex = if id == "rapid" then "fire" else "smoke", c0 = light.color, c1 = ringColor, s0 = 2.6, s1 = 5.2, life = 0.65, v0 = 3, v1 = 18, spread = 90, glow = 0.7, n = if MOBILE_VFX then 5 else 12, a0 = 0.22 },
-		}, { color = ringColor, bright = if MOBILE_VFX then 2 else 4, range = 30, dur = 0.33 })
-		FX.effectTimers[at] = task.delay(dur, function()
-			FX.effectTimers[at] = nil
-			if finished or not at.Parent or not lt.Parent then return end
-			for _, pe in ems do
-				pe.Enabled = false
-			end
-			TweenService:Create(lt, TweenInfo.new(0.5), { Brightness = 0 }):Play()
-			FX.effectTimers[at] = task.delay(2, function()
-				FX.effectTimers[at] = nil
-				if at.Parent then at:Destroy() end
-				if lt.Parent then lt:Destroy() end
-			end)
-		end)
 	end
 	-- [단계별 화재] 1~2단계 갑판 1지점, 3~4단계 2지점, 5~6단계 3지점.
 	-- 로블록스 파티클을 선체의 기존 Part에 붙여 이동 중에도 불길이 떠다니지 않는다.
@@ -6080,6 +6002,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			FX.wakeAt[key] = last
 		end
 		if moved <= 0.35 or (sh.speed or 0) <= 1.5 then return end
+		-- [기동 항적] 기존 샘플 주기·입자 개수 유지, 활성 시간에만 물살 강도를 보정한다.
+		if now < (sh.skillWakeUntil or 0) then
+			waveBoost = math.min(1.8, waveBoost * (sh.skillWakeBoost or 1))
+		end
 		local profile = sh.fx or DEFAULT_FX
 		local theme = profile.theme or FX_THEMES.europe
 		local heading = Vector3.new(math.cos(sh.theta), 0, math.sin(sh.theta))
@@ -6621,11 +6547,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end
 	-- sink: nil 또는 { k = 0~1 침몰 진행, side = ±1 기우는 쪽 }
 	local function poseShip(sh, t, sink, seaMood)
-		if sh.nightOutline and t >= (sh.nextNightAt or 0) then
+		if sh.nightLamp and t >= (sh.nextNightAt or 0) then
 			sh.nextNightAt = t + 0.5
-			local enabled = folder:GetAttribute("NavalTimePhase") == "night" and not sink
-			sh.nightOutline.Enabled = enabled
-			if sh.nightLamp then sh.nightLamp.Enabled = enabled end
+			sh.nightLamp.Enabled = folder:GetAttribute("NavalTimePhase") == "night" and not sink
 		end
 		-- 방향을 틀면 바깥쪽으로 기울고(롤), 속도가 붙으면 선수가 살짝 든다. 피해가 쌓이면 한쪽으로 기울며 가라앉는다.
 		local dTheta = (sh.theta - (sh.lastTheta or sh.theta) + math.pi) % (math.pi * 2) - math.pi
@@ -6927,6 +6851,17 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				me.nextGuardCue = os.clock() + 0.65
 				skillPop("철벽 방어!", Color3.fromRGB(149, 226, 255))
 				Sfx.play("sfx_metal_clash", 0.48, 0.84, "sfx_hit")
+				-- [실제 피해 차단] 공격 방향의 선측에 짧은 금속 불티·충격 파문만 표시한다.
+				local right = Vector3.new(-math.sin(me.theta), 0, math.cos(me.theta))
+				local side = if right:Dot(foe.pos - me.pos) >= 0 then 1 else -1
+				local impact = ORIGIN + me.pos + right * side * math.min(5, me.length * 0.11)
+				FX.burst(impact + Vector3.new(0, 6, 0), right * side, {
+					{ tex = "spark", c0 = Color3.fromRGB(255, 241, 212), c1 = Color3.fromRGB(164, 158, 149),
+						s0 = 0.55, s1 = 0.04, life = 0.30, v0 = 9, v1 = 21,
+						spread = 60, axis = "forward", glow = 0.35, n = if MOBILE_VFX then 4 else 8,
+						acc = Vector3.new(0, -18, 0) },
+				})
+				FX.shockRing(impact, Color3.fromRGB(230, 239, 240), 7, 0.28)
 			end
 			return
 		end
