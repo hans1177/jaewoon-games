@@ -245,6 +245,7 @@ function VoyageScene.play(info)
 	-- 직접 항해: 바람 띠 안에 배를 두면 점수가 오른다 (A/D·←/→ 또는 화면 버튼). 화면 도형만 쓴다.
 	local manual = info.rings == true and not info.intro
 	local lat, latV = 0, 0
+	local helmConns = {}
 	local held = { l = false, r = false }
 	local dragTarget = nil -- 막대를 손가락으로 끌 때 가고 싶은 위치(-1~1)
 	local bandFrame, bandMark, shipMark, scoreLabel
@@ -294,21 +295,27 @@ function VoyageScene.play(info)
 			local rel = (x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1)
 			dragTarget = math.clamp((rel - 0.5) / 0.45, -1, 1)
 		end
+		local dragInput: InputObject? = nil
 		track.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			if not dragInput and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+				dragInput = input
 				dragTo(input.Position.X)
 			end
 		end)
-		track.InputChanged:Connect(function(input)
-			if dragTarget and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+		table.insert(helmConns, UserInputService.InputChanged:Connect(function(input)
+			if dragInput and (input == dragInput or (dragInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement)) then
 				dragTo(input.Position.X)
 			end
-		end)
-		track.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-				dragTarget = nil
+		end))
+		table.insert(helmConns, UserInputService.InputEnded:Connect(function(input)
+			if input == dragInput then
+				dragInput, dragTarget = nil, nil
 			end
-		end)
+		end))
+		table.insert(helmConns, UserInputService.WindowFocusReleased:Connect(function()
+			dragInput, dragTarget = nil, nil
+			held.l, held.r = false, false
+		end))
 		bandFrame = Instance.new("Frame")
 		bandFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 		bandFrame.Size = UDim2.new(0.3, 0, 1, 0)
@@ -705,7 +712,6 @@ function VoyageScene.play(info)
 		ms.Thickness = 1.5
 		ms.Parent = modeBadge
 	end
-	local helmConns = {}
 	local stickX, stickY = 0, 0
 	-- 바람 고리 항해(폰): 화면 아무 데나 누르고 좌우로 밀면 배가 그쪽으로 간다(스틱 하나로 조종)
 	local floatPush = 0
@@ -727,6 +733,9 @@ function VoyageScene.play(info)
 			if origin and input == origin then
 				origin, floatPush = nil, 0
 			end
+		end))
+		table.insert(helmConns, UserInputService.WindowFocusReleased:Connect(function()
+			origin, floatPush = nil, 0
 		end))
 	end
 	local autoOn = false
@@ -866,7 +875,7 @@ function VoyageScene.play(info)
 			base.Position = homeUDim
 		end
 		base.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			if not stickInput and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
 				stickInput = input
 				setStick(input.Position)
 			end
@@ -887,15 +896,16 @@ function VoyageScene.play(info)
 			end
 		end))
 		table.insert(helmConns, UserInputService.InputChanged:Connect(function(input)
-			if stickInput and (input == stickInput or input.UserInputType == Enum.UserInputType.MouseMovement) then
+			if stickInput and (input == stickInput or (stickInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement)) then
 				setStick(input.Position)
 			end
 		end))
 		table.insert(helmConns, UserInputService.InputEnded:Connect(function(input)
-			if stickInput and (input == stickInput or input.UserInputType == Enum.UserInputType.MouseButton1) then
+			if stickInput and input == stickInput then
 				resetStick()
 			end
 		end))
+		table.insert(helmConns, UserInputService.WindowFocusReleased:Connect(resetStick))
 		-- 바람·속도·거리 표시
 		windLabel = mkLabel(UDim2.fromOffset(148, 16), UDim2.new(0, 10, 0, if camera.ViewportSize.X < 520 then 208 else 100), "바람", nil)
 		windLabel.TextXAlignment = Enum.TextXAlignment.Left

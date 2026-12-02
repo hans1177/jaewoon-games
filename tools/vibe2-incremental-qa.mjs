@@ -1013,7 +1013,21 @@ export function runIncrementalQa({ root=process.cwd(), files=[], manifest='', ca
   const graphicsReplacementValidation=data?.graphicsReplacementValidation||null;
   const assetSourceUsage=data?.internalAssetSourceUsage||null;
   const assetSourceHashes=Array.isArray(assetSourceUsage?.selectedSourceHashes)?assetSourceUsage.selectedSourceHashes:[];
-  const payload = ['vibe2-incremental-qa-v19', JSON.stringify(data.spatialBlueprintContract||null),JSON.stringify(data.spatialBlueprint||null),JSON.stringify(data.interfaceBlueprintContract||null),JSON.stringify(data.interfaceBlueprint||null), namespace, JSON.stringify(replayPlan||null), JSON.stringify(gameRepair||null), JSON.stringify(architectureBaseline), JSON.stringify(presentation||null), JSON.stringify(weatherPresentation||null), JSON.stringify(specializedRequest||null), JSON.stringify(studioAssetBinding||null), JSON.stringify(graphicsReplacementReport), JSON.stringify(graphicsReplacementValidation), JSON.stringify(assetSourceUsage)];
+  const payload = ['vibe2-incremental-qa-v20', JSON.stringify(data.spatialBlueprintContract||null),JSON.stringify(data.spatialBlueprint||null),JSON.stringify(data.interfaceBlueprintContract||null),JSON.stringify(data.interfaceBlueprint||null), namespace, JSON.stringify(replayPlan||null), JSON.stringify(gameRepair||null), JSON.stringify(architectureBaseline), JSON.stringify(presentation||null), JSON.stringify(weatherPresentation||null), JSON.stringify(specializedRequest||null), JSON.stringify(studioAssetBinding||null), JSON.stringify(graphicsReplacementReport), JSON.stringify(graphicsReplacementValidation), JSON.stringify(assetSourceUsage)];
+  // [바이브 5.9 검증 결과 재사용] 실제 검사 입력이 달라지면 기존 PASS를 폐기한다.
+  // 중앙 정책은 네 문서의 현재 바이트를 포함하고 없는 파일도 식별한다.
+  payload.push(JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,
+    sourceRoot:data.sourceRoot||'',target:data.target||'',gameId:data.gameId||'',
+    responsibleFiles:data.exploration?.responsibleFiles||[],
+    dcc:data.assetProduction?.nativeAuthoringExecution?.dcc||null,changed}));
+  for(const relative of ['company-learning/platform-release-roadmap.json','company-learning/company-log-map.json',
+    'company-learning/company-architecture-map.json','company-learning/security-immune-system.json']){
+    const file=assertInside(root,relative);
+    payload.push('CENTRAL_CONTEXT:'+relative,fs.existsSync(file)?sha256([fs.readFileSync(file)]):'MISSING');
+  }
+  // 전체 게임 트리를 재검사하는 대신 기존 검증기가 실제로 읽는 범위만 해시한다.
+  if(architectureBaseline)payload.push('ARCHITECTURE_INPUT:'+sha256([architectureSourceText(root,data)]));
+  if(studioAssetBinding)payload.push('STUDIO_BINDING_INPUT:'+sha256([robloxSourceTreeText(root,data,changed)]));
   // 자산 소스는 변경 파일 목록 밖에서도 바뀐다. 캐시 조회 전에 현재 내용과 비교한다.
   if(assetSourceUsage?.synchronization?.selectedSourceContentHashesRequired===true){
     const paths=assetSourceUsage.selectedSourcePaths||[];
@@ -1071,14 +1085,18 @@ export function runIncrementalQa({ root=process.cwd(), files=[], manifest='', ca
   const mandatoryRepairCheck=gameRepair?.required===true&&(
     (Array.isArray(gameRepair?.invariants?.testTargets)&&gameRepair.invariants.testTargets.length>0)||
     gameRepair?.saveMigration?.required===true);
-  const cached = diagnosticReplay||gameRepair?.multiplayerLifecycle?.required===true||mandatoryRepairCheck
+  // 실행형 복구 테스트의 간접 의존성은 정적 파일 해시만으로 증명할 수 없다.
+  const executableReplay=replayPlan?.required===true&&replayPlan?.executable===true;
+  const cached = diagnosticReplay||executableReplay||gameRepair?.multiplayerLifecycle?.required===true||mandatoryRepairCheck
     ? null : cache.entries?.[contentHash];
   if (!force && cached?.outcome === 'PASS') {
+    execFileSync('git',['diff','--check'],{cwd:root,stdio:'pipe'});
     return { outcome:'PASS', cached:true, spatialBlueprintQa,interfaceBlueprintQa, contentHash, changedFiles:changed, impactPlan, checks:cached.checks || [], causalReplay:cached.causalReplay||{status:'PLAN_ONLY',executed:false,canonicalQaStillRequired:true}, gameRepairQa:cached.gameRepairQa||{status:'NOT_REQUIRED',required:false,fullRegressionStillRequired:true}, architectureDrift:cached.architectureDrift||{status:'NOT_AVAILABLE',riskLevel:'LOW',score:0,signals:[],hardReject:false}, presentationQa:cached.presentationQa||{status:'NOT_REQUIRED',pass:null,checks:[],runtimeStillRequired:false,authorityExpanded:false}, graphicsReplacementQa:cached.graphicsReplacementQa||{status:'NOT_REQUIRED',required:false,actualCount:0,groundedCount:0,checks:[],authorityExpanded:false}, weatherPresentationQa:cached.weatherPresentationQa||{status:'NOT_REQUIRED',checks:[],runtimeStillRequired:false,authorityExpanded:false}, robloxStudioAssetBindingQa:cached.robloxStudioAssetBindingQa||{status:'NOT_REQUIRED',checks:[],runtimeStillRequired:false,authorityExpanded:false}, specializedVerificationQa:cached.specializedVerificationQa||{status:'NOT_REQUIRED',requestedMarkers:[],results:{},finalMarkerAuthority:'FAN_IN_ONLY',runtimeStillRequired:false,authorityExpanded:false}, durationMs:Date.now()-started, fullRegressionStillRequired:true };
   }
 
   const checks = changed.map((relative)=>deterministicCheck(root,relative));
   execFileSync('git',['diff','--check'],{cwd:root,stdio:'pipe'});
+
   const causalReplay=runCausalReplay({root,data});
   const gameRepairQa=runGameRepairQa({root,data,causalReplay});
   const architectureDrift=runArchitectureDrift({root,data});

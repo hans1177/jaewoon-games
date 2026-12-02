@@ -400,7 +400,7 @@ local function mkLabel(parent, text, size, color, bold, order)
 	l.TextWrapped = true
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	l.TextYAlignment = Enum.TextYAlignment.Top
-	l.TextSize = math.max(math.floor((size or 14) * 0.85 + 0.5), UI_MIN_TEXT) -- 공통 본문: 여백 확보, 최소 13px
+	l.TextSize = math.max(math.floor((size or 14) * 0.80 + 0.5), UI_MIN_TEXT) -- 공통 본문: 여백 확보, 최소 13px
 	l.TextColor3 = color or COLORS.text
 	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
 	if order then
@@ -409,6 +409,7 @@ local function mkLabel(parent, text, size, color, bold, order)
 	l.Parent = parent
 	if H.richParent and (parent == H.richParent or (parent.Name == "RowText" and parent.Parent and parent.Parent.Parent == H.richParent)) and not bold then
 		l.RichText = true
+		l:SetAttribute("MenuOriginalText", text)
 		l.Text = H.rich(text)
 	end
 	return l
@@ -1483,6 +1484,15 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	end
 
 	local btnCount = buttons and #buttons or 0
+	if btnCount > 0 then
+		local available = false
+		for _, spec in buttons do if spec.enabled ~= false then available = true; break end end
+		row:SetAttribute("ActionAvailable", available)
+		if not available then
+			local accent = row:FindFirstChild("AccentBar")
+			if accent then accent.BackgroundColor3 = Color3.fromRGB(166, 42, 31) end
+		end
+	end
 	local btnWidth = if btnCount > 0 then btnCount * 112 + 8 else 0 -- [넓은 메뉴] 버튼마다 손가락 영역 확보
 	local buttonRefs = {}
 
@@ -1495,11 +1505,17 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	local layout = Instance.new("UIListLayout")
 	layout.Parent = textBox
 	layout.Padding = UDim.new(0, 3)
-	mkLabel(textBox, title, 22, INK, true)
+	local heading = mkLabel(textBox, title, 22, INK, true)
+	heading.Name = "RowHeading"
+	heading.RichText = true
+	heading:SetAttribute("MenuOriginalText", title)
+	heading.Text = H.rich(title)
 	if subtitle and subtitle ~= "" then
 		local detail = mkLabel(textBox, subtitle, 18, INK_SOFT, false)
+		detail.Name = "RowDecisionInfo"
 		-- 중첩된 항해/연구 상세에도 같은 상태 강조를 적용한다.
 		detail.RichText = true
+		detail:SetAttribute("MenuOriginalText", subtitle)
 		detail.Text = H.rich(subtitle)
 	end
 
@@ -1595,12 +1611,8 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 	if compactCards then
 		cellW, cellH = if quick then 216 else 236, if quick then 166 else 152
 	else
-		cellW, cellH = math.floor((cellW or 176) * 1.3), math.max(316, math.floor((cellH or 156) * 1.55))
-		for _, it in items do
-			if it.desc then cellH = math.max(cellH, 380)
-			elseif it.portrait then cellH = math.max(cellH, 342) end
-			if it.affinity ~= nil then cellH = math.max(cellH, 400) end
-		end
+		-- 원화/상태/설명/버튼의 실제 높이는 아래 fitGrid에서 계산한다. 빈 380~400px 공간을 강제하지 않는다.
+		cellW, cellH = math.floor((cellW or 176) * 1.3), math.max(260, math.floor((cellH or 156) * 1.15))
 	end
 	local grid = Instance.new("Frame")
 	grid.BackgroundTransparency = 1
@@ -1682,6 +1694,9 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			sb.TextWrapped = true
 			sb.TextXAlignment = if compactCards then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
 			sb.TextTruncate = Enum.TextTruncate.None
+			sb.RichText = true
+			sb:SetAttribute("MenuOriginalText", it.sub)
+			sb.Text = H.rich(it.sub)
 			cardLayout.subtitle = sb
 		end
 		if it.affinity ~= nil then
@@ -1701,9 +1716,38 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			fill.BorderSizePixel = 0
 			fill.Parent = track
 			corner(fill, 4)
+		elseif it.progress and it.progress.maximum > 0 then
+			local track = Instance.new("Frame")
+			track.Name = "CardProgressTrack"
+			track.BackgroundColor3 = Color3.fromRGB(177, 151, 111)
+			track.BorderSizePixel = 0
+			track.Parent = tile
+			cardLayout.track = track
+			corner(track, 4)
+			local fill = Instance.new("Frame")
+			fill.Name = "CardProgressFill"
+			fill.Size = UDim2.fromScale(math.clamp(it.progress.current / it.progress.maximum, 0, 1), 1)
+			fill.BackgroundColor3 = if it.progress.current >= it.progress.maximum then Color3.fromRGB(77, 135, 91) else UI_BRASS_DARK
+			fill.BorderSizePixel = 0
+			fill.Parent = track
+			corner(fill, 4)
 		end
 		if it.desc then
+			-- 원화·능력·행동은 유지하고 설명만 기존 상세창에서 전체 열람한다.
 			local ds = mkLabel(tile, it.desc, 17, INK, false)
+			if currentTab ~= "codex" and currentTab ~= "encyclopedia" and H.canCompactDescription and H.canCompactDescription(it.desc) then
+				ds:SetAttribute("CompactDone", true)
+				ds:SetAttribute("FullText", it.desc)
+				ds.Text = H.shortText(it.desc, 32) .. "  자세히"
+				local hit = Instance.new("TextButton")
+				hit.Name = "FullTextHit"
+				hit.BackgroundTransparency = 1
+				hit.Text = ""
+				hit.Size = UDim2.fromScale(1, 1)
+				hit.ZIndex = ds.ZIndex + 1
+				hit.Parent = ds
+				hit.Activated:Connect(function() H.showFullText(ds, it.desc) end)
+			end
 			ds.AutomaticSize = Enum.AutomaticSize.None
 			ds.Position = UDim2.fromOffset(8, textY + (if it.affinity ~= nil then 85 else 69))
 			ds.Size = UDim2.new(1, -16, 0, 58)
@@ -1762,7 +1806,8 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 			if card.subtitle then table.insert(labels, card.subtitle) end
 			for _, label in labels do
 				if label then
-					local bounds = textService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(textW, 10000))
+					local plain = label:GetAttribute("MenuOriginalText") or label.Text
+					local bounds = textService:GetTextSize(plain, label.TextSize, if label.RichText then Enum.Font.GothamBold else label.Font, Vector2.new(textW, 10000))
 					local h = math.max(label.TextSize + 4, math.ceil(bounds.Y) + 4)
 					label.Position = UDim2.fromOffset(x, y)
 					label.Size = UDim2.fromOffset(textW, h)
@@ -1778,7 +1823,7 @@ function H.tileGrid(items, parent, cellW, cellH, quick)
 				local desc = card.description
 				local descW = math.max(1, actualW - 16)
 				local bounds = textService:GetTextSize(desc.Text, desc.TextSize, desc.Font, Vector2.new(descW, 10000))
-				local h = math.ceil(bounds.Y) + 6
+				local h = math.max(if desc:GetAttribute("CompactDone") then H.mobileUI.TouchMin else 0, math.ceil(bounds.Y) + 6)
 				y = math.max(y + 6, if compactCards then card.iconPx + 20 else card.textY)
 				desc.Position = UDim2.fromOffset(8, y)
 				desc.Size = UDim2.fromOffset(descW, h)
@@ -1848,7 +1893,7 @@ H.bookTheme = CommonUI.CreateTheme({
 	Accent = COLORS.gold, Positive = COLORS.green, Danger = COLORS.red,
 })
 local main, mainInner = CommonUI.CreatePanel({
-	name = "Main", size = UDim2.fromScale(0.96, 0.94), theme = H.bookTheme,
+	name = "Main", size = UDim2.fromScale(0.90, 0.88), theme = H.bookTheme,
 	-- 승인된 512×512 책 표지: 공용 패널의 기존 9분할 기능을 사용한다.
 	surfaceTexture = if AssetIds["CardArt/ui_frame_book"] then "rbxassetid://" .. tostring(AssetIds["CardArt/ui_frame_book"]) else nil,
 	sliceCenter = if AssetIds["CardArt/ui_frame_book"] then Rect.new(64, 64, 448, 448) else nil,
@@ -1863,7 +1908,7 @@ mainInner.BackgroundColor3 = COLORS.coverRaised
 mainInner.BackgroundTransparency = if AssetIds["CardArt/ui_frame_book"] then 0.45 else 0.08
 do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
 	local sizeLimit = Instance.new("UISizeConstraint")
-	sizeLimit.MaxSize = Vector2.new(1240, 820)
+	sizeLimit.MaxSize = Vector2.new(1120, 740)
 	sizeLimit.Parent = main
 end
 
@@ -1922,7 +1967,7 @@ headerLabel.TextXAlignment = Enum.TextXAlignment.Left
 headerLabel.TextYAlignment = Enum.TextYAlignment.Top
 headerLabel.TextScaled = true
 headerLabel.TextTruncate = Enum.TextTruncate.AtEnd
-headerLabel.TextSize = 23
+headerLabel.TextSize = 21
 headerLabel.Font = Enum.Font.GothamBold
 headerLabel.TextColor3 = COLORS.ink
 do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
@@ -2421,6 +2466,10 @@ H.tabStrip.BackgroundTransparency = 1
 H.tabStrip.BorderSizePixel = 0
 H.tabStrip.Size = UDim2.fromScale(1, 1)
 H.tabStrip.ScrollBarThickness = 2
+-- 스크롤 막대가 버튼의 실제 터치 영역을 덮지 않도록 별도 공간을 사용한다.
+H.tabStrip.Active = true
+H.tabStrip.HorizontalScrollBarInset = Enum.ScrollBarInset.Always
+H.tabStrip.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 H.tabStrip.ScrollBarImageColor3 = UI_BRASS
 H.tabStrip.ScrollingDirection = Enum.ScrollingDirection.X
 H.tabStrip.CanvasSize = UDim2.new()
@@ -2467,20 +2516,22 @@ function H.layoutBook()
   local ledger = facilityDetail or currentTab == "route" or currentTab == "tech"
   local rail = tabs and not ledger and (compactLandscape or (width >= 700 and width > height))
   local status = live and not facilityDetail
-  local statusInline = status and width >= 660
-  local headerH = if status and not statusInline then 88 else 48
+  local statusInline = status and (width >= 660 or (width >= 520 and width > height and height < 440))
+  local headerH = if status and not statusInline then 96 else 48
   local nextChip = H.nextStepChip
   local nextH = if live and nextChip and nextChip.Parent == mainInner and nextChip.Visible then H.mobileUI.TouchMin + 4 else 0
   local tabsTop = headerH + nextH
   local railW = if compactLandscape and rail then H.mobileUI.RailCompact elseif rail then math.clamp(math.floor(width * H.mobileUI.RailRatio), H.mobileUI.RailMin, H.mobileUI.RailMax) else 0
   local compactLedger = compactLandscape and ledger
-  local tabH, gap = if rail and compactLandscape then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin, H.mobileUI.Gap
-  local iconAbove = rail and compactLandscape
+  -- 좁은 화면의 4~5개 기능은 작은 아이콘 책갈피로 한눈에 선택한다.
+  local denseTabs = tabs and not rail and tabCount >= 4 and width < 560
+  local tabH, gap = if (rail and compactLandscape) or denseTabs then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin, H.mobileUI.Gap
+  local iconAbove = (rail and compactLandscape) or denseTabs
   local bodyX = if rail then railW + 12 else 6
   local bodyY = tabsTop + (if tabs and not rail then tabH + 12 else 6)
   local bottomInset = 6
   local recent = H.recentTab
-  local showRecent = status and recent and recent ~= currentTab and TAB_NAME[recent] ~= nil and width >= 380
+  local showRecent = status and recent and recent ~= currentTab and TAB_NAME[recent] ~= nil and width >= 380 and (not statusInline or width >= 760) and groupOf(recent) ~= grp
   local recentW = if showRecent then 100 else 0
   local statusW = if statusInline then 244 else math.max(1, width - 16 - recentW - (if showRecent then 8 else 0))
 
@@ -2488,17 +2539,17 @@ function H.layoutBook()
   H.pageMasthead.Size = UDim2.new(1, -8, 0, headerH - 2)
   headerLabel.Position = UDim2.fromOffset(10, 4)
   headerLabel.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 26)
-  headerLabel.TextSize = 19
+  headerLabel.TextSize = 17
   H.pageDetails.Position = UDim2.fromOffset(10, 25)
   H.pageDetails.Size = UDim2.fromOffset(math.max(75, width - (if statusInline then 326 + recentW else 64)), 20)
   H.pageDetails.TextSize = 14
   H.menuStatusLabel.Visible = status
   H.menuStatusLabel.AnchorPoint = Vector2.zero
-  H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -308 - recentW, 0, 7) else UDim2.fromOffset(8, 40)
+  H.menuStatusLabel.Position = if statusInline then UDim2.new(1, -308 - recentW, 0, 7) else UDim2.fromOffset(8, 48)
   H.menuStatusLabel.Size = UDim2.fromOffset(statusW, 40)
   H.menuStatusLabel.TextSize = if statusW >= 244 then 14 else 13
   H.menuRecentButton.Visible = not not showRecent
-  H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 2) else UDim2.new(1, -8 - recentW, 0, 40)
+  H.menuRecentButton.Position = if statusInline then UDim2.new(1, -54 - recentW, 0, 2) else UDim2.new(1, -8 - recentW, 0, 48)
   H.menuRecentButton.Size = UDim2.fromOffset(recentW, H.mobileUI.TouchMin)
   H.headerTabs = statusInline
   -- [기능 아이콘만] 시설 주인 초상은 실제 대화/상세에서 보이고 공통 머리줄에서는 사용하지 않는다.
@@ -2520,8 +2571,8 @@ function H.layoutBook()
   end
   tabBar.Position = UDim2.fromOffset(6, tabsTop + 4)
   local visibleW = math.max(1, width - 12)
-  tabBar.Size = if rail then UDim2.new(0, railW, 1, -tabsTop - 10) else UDim2.fromOffset(visibleW, tabH + 3)
-  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if compactLedger then H.mobileUI.TabLedgerMin else H.mobileUI.TabMin, H.mobileUI.TabMax)
+  tabBar.Size = if rail then UDim2.new(0, railW, 1, -tabsTop - 10) else UDim2.fromOffset(visibleW, tabH + 6)
+  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if denseTabs then 48 elseif compactLedger then H.mobileUI.TabLedgerMin else H.mobileUI.TabMin, H.mobileUI.TabMax)
   H.tabWidth = tabWidth
   H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
   local total = tabCount * (if rail then tabH else tabWidth) + math.max(0, tabCount - 1) * gap
@@ -2540,8 +2591,8 @@ function H.layoutBook()
         icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)
       end
       if icon and caption then
-        caption.Position = if not iconAbove then UDim2.fromOffset(H.mobileUI.MenuIcon + 10, 2) else UDim2.fromOffset(4, H.mobileUI.MenuIcon + 5)
-        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 16, 1, -4) else UDim2.new(1, -8, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 7)
+        caption.Position = if not iconAbove then UDim2.fromOffset(H.mobileUI.MenuIcon + 10, 2) else UDim2.fromOffset(2, H.mobileUI.MenuIcon + 4)
+        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 16, 1, -4) else UDim2.new(1, -4, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 9)
         caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
         if limit then limit.MinTextSize = H.mobileUI.TextMin; limit.MaxTextSize = H.mobileUI.TextMax end
@@ -3022,18 +3073,7 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 			-- [정리] 누를 때 반짝이 파편은 제거(값싼 효과). 눌림 고리와 크기 반응만 남긴다.
 		end)
 	end
-	local scale = Instance.new("UIScale")
-	scale.Parent = button
-	button.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-			scale.Scale = 0.92
-		end
-	end)
-	button.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-			scale.Scale = 1
-		end
-	end)
+	-- 터치 중에도 버튼의 실제 크기는 고정한다. 기존 원화 맥동과 눌림 고리만 사용한다.
 	return button
 end
 end
@@ -3234,7 +3274,7 @@ do
 		local win = Instance.new("Frame")
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
-		win.Size = UDim2.fromScale(0.9, 0.94)
+		win.Size = UDim2.fromScale(0.86, 0.88)
 		win.BackgroundColor3 = COLORS.paper
 		win.BorderSizePixel = 0
 		corner(win, 12)
@@ -3578,7 +3618,7 @@ do
 		book.Name = "Book"
 		book.AnchorPoint = Vector2.new(0.5, 0.5)
 		book.Position = UDim2.fromScale(0.5, 0.5)
-		book.Size = UDim2.fromScale(0.94, 0.94)
+		book.Size = UDim2.fromScale(0.88, 0.88)
 		book.BackgroundColor3 = Color3.fromRGB(244, 232, 204)
 		book.BorderSizePixel = 0
 		book.Parent = g
@@ -3646,7 +3686,7 @@ do
 		text.TextXAlignment = Enum.TextXAlignment.Left
 		text.TextYAlignment = Enum.TextYAlignment.Top
 		text.Font = Enum.Font.Gotham
-		text.TextSize = if narrow then 18 else 20
+		text.TextSize = if narrow then 16 else 18
 		text.LineHeight = 1.35
 		text.TextColor3 = Color3.fromRGB(46, 34, 22)
 		text.Size = UDim2.new(1, 0, 0, 0)
@@ -3894,8 +3934,20 @@ do
 		layer.Destroying:Connect(function()
 			main.Visible, hudTopGui.Enabled = mainWasVisible, hudWasEnabled
 		end)
+		-- 축소된 창 바깥의 터치는 뒤쪽 메뉴로 전달하지 않는다.
+		local dim = Instance.new("Frame")
+		dim.Size = UDim2.fromScale(1, 1)
+		dim.BackgroundColor3 = Color3.new(0, 0, 0)
+		dim.BackgroundTransparency = 0.5
+		dim.BorderSizePixel = 0
+		dim.Active = true
+		dim.Parent = layer
 		local win = Instance.new("Frame")
-		win.Size = UDim2.fromScale(1, 1)
+		win.Active = true
+		win.ZIndex = 2
+		win.AnchorPoint = Vector2.new(0.5, 0.5)
+		win.Position = UDim2.fromScale(0.5, 0.5)
+		win.Size = UDim2.fromScale(0.94, 0.92)
 		win.BackgroundColor3 = NAVY
 		win.BorderSizePixel = 0
 		win.Parent = layer
@@ -3958,13 +4010,19 @@ do
 				end,
 			})
 		end
+		local startingDuel = false
 		local function startPractice()
+			if open ~= layer or inField or startingDuel then return end
 			local bk = bookOf()
 			playCardOnly("연습전", "CardPractice", {}, { kind = "boarding", seed = 51, my = {}, foe = {}, book = { ids = bk.practiceIds, tier = {}, bonus = {}, practice = true } })
 		end
 		local function startDuel(questId: string?)
 			-- [이야기 카드 대결] questId 를 주면 서버가 정한 지도자 덱(duelFoe)과 겨룬다.
+			if open ~= layer or inField or startingDuel then return end
+			startingDuel = true
 			local r = call("CardDuelStart", if questId then { questId = questId } else nil)
+			startingDuel = false
+			if open ~= layer or inField then return end
 			local seed = view and view.cardbook and view.cardbook.duelSeed
 			local foe = view and view.cardbook and view.cardbook.duelFoe
 			if r and r.ok and seed then
@@ -4317,7 +4375,9 @@ local bubbleNext = bubbleLabel(4, 15, COLORS.muted)
 -- 동료 조언 말풍선의 행동 버튼: 누르면 그 화면(조선소·교역소 등)으로 바로 간다
 local function bubbleButton(order, color)
 	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(1, 0, 0, 42)
+	b.Size = UDim2.new(1, 0, 0, H.mobileUI.TouchMin)
+	b.Active = true
+	b.Interactable = true
 	b.LayoutOrder = order
 	b.BackgroundColor3 = color
 	b.TextColor3 = Color3.fromRGB(250, 246, 235)
@@ -4371,11 +4431,7 @@ function H.hideBubble()
 	-- [조언 닫기] 말풍선을 닫았으면 메뉴 아이콘의 가리킴 효과도 즉시 해제한다.
 	if H.setGuidePulse then H.setGuidePulse(nil) end
 end
-bubble.InputBegan:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-		H.hideBubble()
-	end
-end)
+-- 말풍선은 기존 이동·나중에 버튼의 Activated 또는 시간 만료로만 닫는다.
 -- 길잡이 가리킴: 지금 눌러야 할 메뉴 버튼이 금빛으로 맥동하며 살짝 흔들린다 (참고: 흔들리는 버튼·움직이는 화살표로 시선을 이끄는 튜토리얼 관례).
 -- 오래 쓰면 거슬리므로 초반 길잡이(g_...)에서만 켜고, 다른 조언으로 넘어가거나 닫으면 끈다.
 -- [메뉴 길찾기] 실제 기능이 속한 시설을 가리킨다. 카드를 여는 도구와 카드 대결 시설을 혼동하지 않는다.
@@ -4762,12 +4818,14 @@ local function call(action, payload)
 				return view ~= nil and view.lastBattle ~= nil and view.lastBattle.fled == true
 			end,
 			onSettle = function()
-				if not lb.pending or resolved then return nil end
-				local result = call("ResolveBattle", { flee = false })
-				if result and result.ok then
-					resolved = true
-					local final = view and view.lastBattle
-					if final and final.pending == false then return final.companionSupport end
+				if not lb.pending then return nil end
+				if not resolved then
+					local result = call("ResolveBattle", { flee = false })
+					if result and result.ok then resolved = true end
+				end
+				local final = view and view.lastBattle
+				if resolved and final and final.pending == false then
+					return final.companionSupport, final.settlement
 				end
 				return nil
 			end,
@@ -4793,11 +4851,19 @@ local function call(action, payload)
 				applyView()
 				main.Visible = true
 				render()
-				task.delay(1.6, function()
-					if view and view.war and view.war.next and not inField then
-						call("WarNext")
-					end
-				end)
+				-- 다음 차수는 동일 작전의 승리 후에만 자동 시작한다. 손상된 선체로 작전을 잃지 않게 한다.
+				local nextWar = view and view.war
+				if (action == "WarStart" or action == "WarNext") and finalWinner == "a" and nextWar and nextWar.next then
+					local warId, wave, returnTab = nextWar.id, nextWar.wave, currentTab
+					task.delay(1.6, function()
+						local w, sh = view and view.war, view and view.ship
+						if w and sh and w.id == warId and w.wave == wave and w.next and not inField and not busy
+							and currentTab == returnTab and main.Visible and sh.hull >= sh.maxHull * 0.25
+							and not (view.lastBattle and view.lastBattle.pending) then
+							call("WarNext")
+						end
+					end)
+				end
 			end,
 		})
 	end
@@ -5317,7 +5383,7 @@ local function confirmSail(r)
 	local layer = overlayGui("DepartConfirm", 25)
 	local dim = mkBox(layer, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Color3.new(0, 0, 0), 0.45)
 	dim.ZIndex = 50
-	local card = mkBox(dim, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.94, 0.88), COLORS.cover)
+	local card = mkBox(dim, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.88, 0.82), COLORS.cover)
 	card.AnchorPoint = Vector2.new(0.5, 0.5)
 	card.ZIndex = 51
 	corner(card, 10)
@@ -6767,7 +6833,7 @@ end
 
 function H.statStrip(items)
 	if #items == 0 then return end
-	local metricArt = { ["선체"] = "hull", ["화물"] = "cargo", ["화물칸"] = "cargo", ["명성"] = "fame", ["코인"] = "coin", ["보유 코인"] = "coin", ["승조원"] = "crew", ["승선 동료"] = "crew", ["동료"] = "crew", ["조건 잠금"] = "lock", ["잠긴 지점"] = "lock", ["오늘 보상"] = "gift", ["함대전"] = "war" }
+	local metricArt = { ["선체"] = "hull", ["화물"] = "cargo", ["화물칸"] = "cargo", ["명성"] = "fame", ["코인"] = "coin", ["보유 코인"] = "coin", ["승조원"] = "crew", ["승선 동료"] = "crew", ["동료"] = "crew", ["조건 잠금"] = "lock", ["잠긴 지점"] = "lock", ["오늘 보상"] = "gift", ["전투 경험치"] = "gift", ["함대전"] = "war" }
 	-- [전체 메뉴 공통 지표] 실제 폭에 따라 열 수를 줄이고 제목 두 줄, 수치, 진행 막대를 분리한다.
 	add(function()
 		local strip = Instance.new("Frame")
@@ -6825,6 +6891,8 @@ function H.statStrip(items)
 			valueLimit.Parent = vl
 			-- [실수치 그래프] 실제 분자/분모가 있는 지표만 막대로 표시한다.
 			local used, capacity = string.match(tostring(it[2]), "^(%d+)%s*/%s*(%d+)$")
+			-- 표시값에 코인·곳·단계가 붙어도 실제 분자와 분모를 명시한 지표는 시각화한다.
+			if it.current ~= nil and it.maximum ~= nil then used, capacity = it.current, it.maximum end
 			local maximum = tonumber(capacity) or 0
 			if used and maximum > 0 then
 				hasProgress = true
@@ -7240,7 +7308,7 @@ function RENDERERS.harbor()
 		H.statStrip({
 			{ "보유 코인", H.commas(view.player.coins), tone = "key" },
 			{ "예금 잔액", H.commas(b.deposit), tone = "good" },
-			{ "대출 잔액", H.commas(b.loan), tone = if b.loan > 0 then "bad" else "key" },
+			{ "대출 잔액", H.commas(b.loan) .. "/" .. H.commas(b.limit), current = b.loan, maximum = b.limit, tone = if b.loan > 0 then "bad" else "key" },
 			{ "추가 대출 가능", H.commas(math.max(0, b.limit - b.loan)), tone = "key" },
 			{ "예금 이자", string.format("%.2f%%", b.depositRate * 100), tone = "good" },
 			{ "대출 이자", string.format("%.2f%%", b.loanRate * 100), tone = "key" },
@@ -7284,12 +7352,24 @@ function RENDERERS.harbor()
 		local repayAmount = math.max(0, math.min(amt, b.loan, coins))
 		add(function() return mkHeader(content, "예상 거래 금액 · 현재 잔액 기준") end)
 		add(function()
-			return H.tileGrid({
-				{ icon = "coin", title = "예금", sub = if depositAmount > 0 then "거래 후 보유 " .. H.commas(coins - depositAmount) else "보유 코인 없음", btn = "예금 " .. H.commas(depositAmount), enabled = depositAmount > 0, color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
-				{ icon = "coin", title = "인출", sub = if withdrawAmount > 0 then "거래 후 예금 " .. H.commas(b.deposit - withdrawAmount) else "예금 잔액 없음", btn = "인출 " .. H.commas(withdrawAmount), enabled = withdrawAmount > 0, color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
-				{ icon = "coin", title = "대출", sub = if borrowAmount > 0 then "거래 후 대출 " .. H.commas(b.loan + borrowAmount) else "대출 한도 도달", btn = "대출 " .. H.commas(borrowAmount), enabled = borrowAmount > 0, color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
-				{ icon = "coin", title = "상환", sub = if repayAmount > 0 then "거래 후 대출 " .. H.commas(b.loan - repayAmount) elseif b.loan <= 0 then "상환할 대출 없음" else "보유 코인 부족", btn = "상환 " .. H.commas(repayAmount), enabled = repayAmount > 0, color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
-			}, content)
+			local actions = {
+				{ icon = "coin", title = "예금", sub = if depositAmount > 0 then "거래 후 보유 " .. H.commas(coins - depositAmount) .. "\n예금 " .. H.commas(b.deposit + depositAmount) else "보유 코인 없음", btn = "예금 " .. H.commas(depositAmount), enabled = depositAmount > 0, color = COLORS.green, onClick = function() call("Deposit", { amount = amt }) end },
+				{ icon = "coin", title = "인출", sub = if withdrawAmount > 0 then "거래 후 예금 " .. H.commas(b.deposit - withdrawAmount) .. "\n보유 " .. H.commas(coins + withdrawAmount) else "예금 잔액 없음", btn = "인출 " .. H.commas(withdrawAmount), enabled = withdrawAmount > 0, color = COLORS.grey, onClick = function() call("Withdraw", { amount = amt }) end },
+				{ icon = "coin", title = "대출", sub = if borrowAmount > 0 then "거래 후 대출 " .. H.commas(b.loan + borrowAmount) .. "\n보유 " .. H.commas(coins + borrowAmount) else "대출 한도 도달", btn = "대출 " .. H.commas(borrowAmount), enabled = borrowAmount > 0, color = COLORS.gold, onClick = function() call("Borrow", { amount = amt }) end },
+				{ icon = "coin", title = "상환", sub = if repayAmount > 0 then "거래 후 대출 " .. H.commas(b.loan - repayAmount) .. "\n보유 " .. H.commas(coins - repayAmount) elseif b.loan <= 0 then "상환할 대출 없음" else "보유 코인 부족", btn = "상환 " .. H.commas(repayAmount), enabled = repayAmount > 0, color = COLORS.blue, onClick = function() call("Repay", { amount = amt }) end },
+			}
+			local list = Instance.new("Frame")
+			list.BackgroundTransparency = 1
+			list.Size = UDim2.new(1, 0, 0, 0)
+			list.AutomaticSize = Enum.AutomaticSize.Y
+			local layout = Instance.new("UIListLayout")
+			layout.Padding = UDim.new(0, 6)
+			layout.Parent = list
+			for i, action in actions do
+				local row = mkRow(list, action.title, action.sub, { { text = action.btn, color = action.color, enabled = action.enabled, onClick = action.onClick } }, 78)
+				row.LayoutOrder = i
+			end
+			return list
 		end)
 		add(function() return mkLabel(content, "이자는 30일 기준 · 실제 처리액은 서버의 최신 잔액과 이자에 따라 달라질 수 있어요.", 15, INK_SOFT, false) end)
 	end
@@ -7297,18 +7377,32 @@ function RENDERERS.harbor()
 	if view.exchange then
 		local ex = view.exchange
 		section(ex.name)
+		H.statStrip({
+			{ "거래 수수료", string.format("%.1f%%", ex.fee), tone = "key" },
+			{ "다음 배당", tostring(ex.nextDividend) .. "일", tone = "key" },
+			{ "누적 배당", H.commas(ex.divTotal) .. "코인", tone = "good" },
+		})
 		add(function()
-			return mkLabel(content, string.format("주식은 날짜에 따라 실제 역사처럼 오르내려요. 수수료 %.1f%% (상업·경제학 지식을 이해할수록 줄어요) · 다음 배당까지 %d일 · 지금까지 배당 %d코인", ex.fee, ex.nextDividend, ex.divTotal), 12, COLORS.muted, false)
+			return mkLabel(content, "시세는 날짜에 따라 변동하며 상업·경제학 지식으로 수수료를 줄일 수 있어요.", 15, INK_SOFT, false)
 		end)
 		for _, r in ex.rows do
 			if r.listed then
 				add(function()
 					local arrow = if r.change > 0 then "▲" elseif r.change < 0 then "▼" else "－"
-					local sub = string.format("%s %d%% (30일)  ·  배당 연 %d%%  ·  보유 %d주%s\n%s", arrow, math.abs(r.change), r.dividend, r.held, if r.held > 0 then string.format(" (평균 %d)", r.avg) else "", r.summary)
-					return mkRow(content, string.format("%s  %d코인", r.name, r.price), sub, {
+					local sub = string.format("%s %d%% (30일) · 배당 연 %d%%\n보유 %d주%s", arrow, math.abs(r.change), r.dividend, r.held, if r.held > 0 then string.format(" (평균 %d)", r.avg) else "")
+					if r.held > 0 then
+						sub ..= string.format("\n평가액 %s코인 · 평가손익 %+.0f코인 (수수료 전)", H.commas(r.price * r.held), (r.price - r.avg) * r.held)
+					end
+					sub ..= "\n10주 시가 " .. H.commas(r.price * 10) .. "코인 (수수료 전)"
+					local row
+					row = mkRow(content, string.format("%s  %d코인", r.name, r.price), sub, {
+						{ text = "상세", color = COLORS.leather, onClick = function()
+							if row then H.showFullText(row, r.name .. "\n\n" .. sub .. "\n\n" .. tostring(r.summary or "")) end
+						end },
 						{ text = "10주 사기", color = COLORS.green, onClick = function() call("StockBuy", { id = r.id, amount = 10 }) end },
 						{ text = "전부 팔기", color = COLORS.red, onClick = function() call("StockSell", { id = r.id, amount = 1000000 }) end, enabled = r.held > 0 },
-					}, 76)
+					}, 78)
+					return row
 				end)
 			end
 		end
@@ -7352,12 +7446,18 @@ function RENDERERS.harbor()
 		local hm = view.harbormaster
 		section("항만청")
 		add(function()
-			local lic = if hm.nextLicense then string.format("다음 면허 '%s': 명성 %d · 수수료 %d", hm.nextLicense.name, hm.nextLicense.fame, hm.nextLicense.fee) else "최고 면허를 받았어요"
-			return mkLabel(content, string.format("현재 면허: %s\n%s\n등급 N+1 배를 사려면 면허 N단계가 필요해요.", hm.license or "없음", lic), 13, COLORS.text, false)
+			return mkRow(content, "현재 면허 · " .. (hm.license or "없음"), (if hm.nextLicense then "" else "최고 면허를 받았어요.\n") .. "등급 N+1 배를 사려면 면허 N단계가 필요해요.", nil, 78)
 		end)
 		if hm.nextLicense then
 			add(function()
-				return mkRow(content, hm.nextLicense.name, string.format("명성 %d · 수수료 %d코인", hm.nextLicense.fame, hm.nextLicense.fee), {
+				local lic = hm.nextLicense
+				local fameGap = math.max(0, lic.fame - view.player.fame)
+				local coinGap = math.max(0, lic.fee - view.player.coins)
+				local sub = string.format("명성 %d/%d · 수수료 %s코인", view.player.fame, lic.fame, H.commas(lic.fee))
+				if fameGap > 0 then sub ..= "\n명성 " .. fameGap .. " 부족" end
+				if coinGap > 0 then sub ..= "\n자금 " .. H.commas(coinGap) .. "코인 부족" end
+				if fameGap == 0 and coinGap == 0 then sub ..= "\n발급 조건 충족" end
+				return mkRow(content, lic.name, sub, {
 					{ text = "발급", color = COLORS.gold, onClick = function() call("BuyLicense", {}) end },
 				}, 52)
 			end)
@@ -7447,9 +7547,24 @@ function RENDERERS.harbor()
 	end
 	if page == "build" then
 	add(function() return mkHeader(content, "교역소 투자") end)
+	H.statStrip({
+		{ "현재 발전", tostring(h.level) .. "단계", tone = "key" },
+		{ "누적 투자", H.commas(h.invested) .. (if h.nextAt then "/" .. H.commas(h.nextAt) else "") .. "코인", current = h.invested, maximum = h.nextAt, tone = "key" },
+		{ "다음 단계", if h.nextAt then H.commas(math.max(0, h.nextAt - h.invested)) .. "코인 필요" else "최고 단계", tone = "good" },
+	})
 	for _, amt in h.options do
 		add(function()
-			return mkRow(content, string.format("%d 코인 투자", amt), string.format("명성 +%d", math.floor(amt / 100)), {
+			local sub = string.format("명성 +%d", math.floor(amt / 100))
+			if view.player.coins < amt then
+				sub ..= "\n자금 " .. H.commas(amt - view.player.coins) .. "코인 부족"
+			else
+				sub ..= "\n투자 후 보유 " .. H.commas(view.player.coins - amt) .. "코인"
+				if h.nextAt then
+					local remaining = math.max(0, h.nextAt - h.invested - amt)
+					sub ..= if remaining == 0 then " · 다음 단계 금액 충족" else "\n다음 단계까지 " .. H.commas(remaining) .. "코인"
+				end
+			end
+			return mkRow(content, string.format("%d 코인 투자", amt), sub, {
 				{ text = "투자", color = COLORS.gold, onClick = function() call("Invest", { amount = amt }) end },
 			}, 52)
 		end)
@@ -7553,6 +7668,7 @@ function RENDERERS.crew()
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, 90), function()
 				H.crewPage = item[2]
 				H.crewDetailId = nil
+				H.crewListReturn = nil
 				content.CanvasPosition = Vector2.zero
 				render()
 			end, true, page == item[2])
@@ -7686,7 +7802,9 @@ function RENDERERS.crew()
 	if selected then
 		add(function()
 			return mkButton(content, "동료 목록", COLORS.leather, UDim2.new(1, -6, 0, 44), function()
-				H.crewDetailId = nil; render()
+				H.crewDetailId = nil
+				H.menuRestoreScroll = H.crewListReturn; H.crewListReturn = nil
+				content.CanvasPosition = Vector2.zero; render()
 			end, true)
 		end)
 		add(function()
@@ -7824,8 +7942,8 @@ function RENDERERS.crew()
 			local tier = ({ "낯선 사이", "믿는 사이", "오랜 벗" })[c.tier]
 			local tile: any = {
 				title = c.name .. (if c.joined then " (합류)" elseif c.role then " · " .. c.role else ""),
-				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치") else (if c.blocked then "영입 조건 잠김" else "영입 가능") .. " · " .. H.commas(c.fee) .. "코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
-				desc = if selected then (if c.blocked and not c.joined then c.blocked .. "\n" else "") .. c.summary else nil,
+				sub = (if c.joined then (if currentSeats[c.id] then currentSeats[c.id].name .. (if currentSeats[c.id].matched then " · 적합" else " · 부적합") else "미배치") else (if c.blocked then "영입 조건 잠김 · " .. c.blocked else "영입 가능") .. " · " .. H.commas(c.fee) .. "코인") .. string.format("\n추천 %s · 호감도 %d (%s)", c.bestSeat, c.affinity, tier),
+				desc = if selected then c.summary else nil,
 				icon = "status", affinity = c.affinity, selected = selected ~= nil,
 			}
 			local scholarId = string.match(c.id, "^c_(.+)$")
@@ -7839,7 +7957,10 @@ function RENDERERS.crew()
 			end
 			if not selected then
 				tile.btn, tile.color = "상세", COLORS.leather
-				tile.onClick = function() H.crewDetailId = c.id; render() end
+				tile.onClick = function()
+					H.crewListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
+					H.crewDetailId = c.id; content.CanvasPosition = Vector2.zero; render()
+				end
 			elseif c.joined then
 				tile.btn, tile.color = "대화", COLORS.blue
 				tile.onClick = function() call("Talk", { companionId = c.id }) end
@@ -8532,6 +8653,15 @@ function RENDERERS.status()
 			local status = if g.equipped then "장착 중" elseif g.owned then (if equippedCount >= view.gear.slots then "장착칸 가득 참" else "장착 가능") elseif view.player.fame < g.minFame then "명성 잠김" elseif view.player.coins < g.price then "자금 부족" else "구매 가능"
 			local decision = if g.equipped then "해제 가능" elseif g.owned then (if equippedCount >= view.gear.slots then "빈 장착칸 없음" else "빈 장착칸 " .. tostring(view.gear.slots - equippedCount)) else string.format("가격 %s코인 · 명성 %d/%d", H.commas(g.price), view.player.fame, g.minFame)
 			if not g.owned and view.player.coins < g.price then decision ..= "\n부족 " .. H.commas(g.price - view.player.coins) .. "코인" end
+			-- 목록에서도 실제 장비 효과를 비교할 수 있게 정본 능력치를 간결히 표시한다.
+			if not expanded and gearDefs[g.id] then
+				local effects = {}
+				for _, spec in {{ "speedMult", "속도" }, { "cannonMult", "포격" }, { "sellBonus", "판매" }, { "healMult", "회복" }} do
+					local value = gearDefs[g.id].perk[spec[1]]
+					if value and value ~= 0 then table.insert(effects, string.format("%s %+.1f%%", spec[2], value * 100)) end
+				end
+				if #effects > 0 then decision ..= "\n" .. table.concat(effects, " · ") end
+			end
 			local grow = mkRow(content, g.name .. " · " .. status, if expanded then decision .. "\n" .. g.summary else decision,
 				if expanded then { { text = "접기", color = COLORS.grey, onClick = function() H.gearSelectedId = nil; render() end }, btn } else { { text = "상세", color = COLORS.paper, onClick = function() H.gearSelectedId = g.id; render() end } }, 88)
 			if expanded and gearDefs[g.id] then
@@ -8784,8 +8914,8 @@ local function openTradeHall()
 		-- [중복 설명 제거] 조언은 저널에서, 거래 알림은 결과가 있을 때만 보여 준다.
 		local toastLbl = mkLabel(top, message, 15, INK_SOFT, true)
 		toastLbl.Visible = message ~= ""
-		toastLbl.Position = UDim2.fromOffset(12, 44)
-		toastLbl.Size = UDim2.new(1, if backToList then -108 else -24, 0, 44)
+		toastLbl.Position = UDim2.fromOffset(12, 48)
+		toastLbl.Size = UDim2.new(1, if backToList then -108 else -24, 0, 40)
 		toastLbl.AutomaticSize = Enum.AutomaticSize.None
 		toastLbl.TextWrapped = true
 		toastLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -8807,6 +8937,9 @@ local function openTradeHall()
 		-- 가운데: 물품 목록
 		local list = Instance.new("ScrollingFrame")
 		list.Name = "TradeIndex"
+		list.Active = true
+		list.ScrollingDirection = Enum.ScrollingDirection.Y
+		list.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 		list.Position = UDim2.fromOffset(inset, menuY + (if filtersInList then 0 else 100))
 		list.Size = UDim2.new(0, listWidth, 1, -menuY - (if filtersInList then 4 else 104))
 		list.Visible = not narrow or not detailOpen
@@ -8972,6 +9105,24 @@ local function openTradeHall()
 			corner(track, 3)
 			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(ship.cargoUsed / math.max(1, ship.cargoCapacity), 0, 1), 1), if free0 <= 0 then COLORS.red else UI_BRASS_DARK)
 			corner(fill, 3)
+			local lastWidth
+			local function fitCargoSummary()
+				local width = inventory.AbsoluteSize.X
+				if width <= 0 or width == lastWidth then return end
+				lastWidth = width
+				local textWidth = math.max(1, width - 16)
+				local textService = game:GetService("TextService")
+				local titleHeight = math.max(22, textService:GetTextSize(caption.Text, caption.TextSize, caption.Font, Vector2.new(textWidth, 10000)).Y + 4)
+				local freeHeight = math.max(22, textService:GetTextSize(free.Text, free.TextSize, free.Font, Vector2.new(textWidth, 10000)).Y + 4)
+				caption.Size = UDim2.new(1, -16, 0, titleHeight)
+				free.TextWrapped = true
+				free.Position = UDim2.fromOffset(8, 8 + titleHeight)
+				free.Size = UDim2.new(1, -16, 0, freeHeight)
+				track.Position = UDim2.fromOffset(8, 12 + titleHeight + freeHeight)
+				inventory.Size = UDim2.new(1, -8, 0, 30 + titleHeight + freeHeight)
+			end
+			inventory:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCargoSummary)
+			task.defer(fitCargoSummary)
 		end
 		local sortedGoods = table.clone(goods)
 		table.sort(sortedGoods, function(a, b)
@@ -9000,8 +9151,8 @@ local function openTradeHall()
 			row.TextWrapped = true
 			row.LayoutOrder = i
 			-- [물품 목록] 거래 정보·보유 손익·특산 도장이 서로 침범하지 않도록 아래 여백을 넓힌다.
-            row.Size = UDim2.new(1, -8, 0, 124)
-			if g.lock or (g.tag and g.tag ~= "") then row.Size = UDim2.new(1, -8, 0, 160) end
+            row.Size = UDim2.new(1, -8, 0, 148)
+			if g.lock or (g.tag and g.tag ~= "") then row.Size = UDim2.new(1, -8, 0, 184) end
             row:SetAttribute("SelectedGood", g.id == hallGood)
 			row.BackgroundColor3 = if g.id == hallGood then Color3.fromRGB(236, 210, 156) else COLORS.paper
 			row.BorderSizePixel = 0
@@ -9073,8 +9224,8 @@ local function openTradeHall()
 			if (tonumber(g.avgPrice) or tonumber(g.basePrice) or 0) > 0 then
 				local track = Instance.new("Frame")
 				track.Name = "TradeIndexPriceMeter"
-				track.Position = UDim2.fromOffset(60, 66)
-				track.Size = UDim2.new(1, -70, 0, 6)
+				track.Position = UDim2.fromOffset(8, 88)
+				track.Size = UDim2.new(1, -16, 0, 8)
 				track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
 				track.BorderSizePixel = 0
 				track.Parent = row
@@ -9093,6 +9244,14 @@ local function openTradeHall()
 				center.Size = UDim2.new(0, 2, 1, 0)
 				center.Parent = track
 			end
+			local average = tonumber(g.avgPrice) or tonumber(g.basePrice) or 0
+			local comparisonText = if average <= 0 then "평균 자료 없음" elseif math.abs(pct) <= 0.5 then "세계 평균 수준" elseif pct < 0 then string.format("평균보다 %.1f%% 저렴", -pct) else string.format("평균보다 %.1f%% 비쌈", pct)
+			local comparison = mkLabel(row, comparisonText, 15, if pct > 0.5 then Color3.fromRGB(177, 47, 57) elseif pct < -0.5 then Color3.fromRGB(35, 107, 177) else INK_SOFT, true)
+			comparison.Name = "TradeIndexAverageCaption"
+			comparison.Position = UDim2.fromOffset(8, 65)
+			comparison.Size = UDim2.new(1, -16, 0, 21)
+			comparison.AutomaticSize = Enum.AutomaticSize.None
+			comparison.TextWrapped = true
 			local profit = H.tradeProfit(g, 1)
 			local profitText = if profit == nil then "세후손익 미확인"
 				elseif profit >= 0 then "세후 이익 +" .. H.commas(profit) else "세후 손실 -" .. H.commas(-profit)
@@ -9115,7 +9274,7 @@ local function openTradeHall()
 			pr.AutomaticSize = Enum.AutomaticSize.None
 			local ownedLine = mkLabel(row,
 				string.format("보유 %d개 · %s\n%s", g.owned, if g.lock then "구매 잠김" else "구매 가능 " .. tostring(budgetQty) .. "개", profitText), 16, if profit and profit < 0 then COLORS.red elseif profit and profit > 0 then Color3.fromRGB(38, 111, 60) else INK_SOFT, true)
-			ownedLine.Position = UDim2.fromOffset(8, 76)
+			ownedLine.Position = UDim2.fromOffset(8, 100)
             ownedLine.Size = UDim2.new(1, -16, 0, 44)
             ownedLine.TextWrapped = true
             ownedLine.TextSize = 15
@@ -9130,7 +9289,7 @@ local function openTradeHall()
 				badge.TextColor3 = if g.lock then Color3.fromRGB(255, 235, 217) else INK
 				badge.BackgroundColor3 = if g.lock then Color3.fromRGB(126, 54, 42) elseif g.tag == "특산" then Color3.fromRGB(216, 197, 143) else Color3.fromRGB(236, 201, 139)
 				badge.Size = UDim2.new(1, -16, 0, 30)
-				badge.Position = UDim2.fromOffset(8, 124)
+				badge.Position = UDim2.fromOffset(8, 148)
 				badge.TextTruncate = Enum.TextTruncate.AtEnd
 				corner(badge, 6)
 				badge.Parent = row
@@ -9205,6 +9364,8 @@ local function openTradeHall()
 		-- 오른쪽: 선택한 물품의 거래 상자
 		local detail = Instance.new("ScrollingFrame")
 		detail.Name = "TradeSpecimen"
+		detail.Active = true
+		detail.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 		detail.Position = if narrow then UDim2.fromOffset(8, menuY) else UDim2.fromOffset(width - detailWidth - 8, menuY)
 		detail.Size = if sideDesk then UDim2.new(0, detailPaneW, 1, -menuY - 8) elseif narrow then UDim2.new(1, -16, 1, -menuY - 8) else UDim2.new(0, detailWidth, 1, -menuY - 8)
 		if sel and not compactTrade then detail.Size = detail.Size - UDim2.fromOffset(0, if shortScreen then 144 else 174) end
@@ -9213,7 +9374,7 @@ local function openTradeHall()
 		detail.ScrollBarThickness = 4
 		local specimenPx = if shortScreen then 56 else 96
 		local infoTop = specimenPx + 14
-		local detailHeight = infoTop + 536
+		local detailHeight = infoTop + 584
 		local deskH = if shortScreen then 132 else 158
 		local inlineInset = if sel and inlineDesk then deskH + 8 else 0
 		detail.CanvasSize = UDim2.fromOffset(0, detailHeight + inlineInset)
@@ -9458,20 +9619,22 @@ local function openTradeHall()
 				local lines = {}
 				if top then
 					for _, t in top do
-						table.insert(lines, if t.memory then string.format("%s  %d (%d일 전 거래 기억)", t.name, t.sell, t.ago) elseif t.sell then string.format("%s  %d", t.name, t.sell) else t.name)
+						-- 기존 정보 해금 범위 안에서만 현재 매입가와 세전 단가 차이를 표시한다.
+						table.insert(lines, if t.memory then string.format("%s %d · %d일 전 기록", t.name, t.sell, t.ago) elseif t.sell then string.format("%s %d · 매입가 대비 %+d", t.name, t.sell, t.sell - unitBuy) else t.name)
 					end
 				end
 				local cmpText = if (view.intel or 0) <= 0 and #lines == 0 then "다른 항구 시세: 장사 감각이 있는 동료를 태우거나, 이 물건을 다른 항구에서 직접 거래해 보세요 (거래한 값은 수첩에 적혀요)"
 					elseif (view.intel or 0) <= 0 then "내 시세 수첩 (직접 거래한 항구, 값은 그때 기준)\n" .. table.concat(lines, "\n")
 					elseif #lines == 0 then "다른 항구 시세 정보 없음"
-					else (if view.intel >= 2 then "비싸게 팔리는 항구 (팔기 시세)\n" else "비싸게 팔릴 듯한 항구\n") .. table.concat(lines, "\n")
+					else (if view.intel >= 2 then "다른 항구 세전 판매 단가 · 운송비 별도\n" else "비싸게 팔릴 듯한 항구\n") .. table.concat(lines, "\n")
 				local cl = mkLabel(right, cmpText, 15, INK, false)
 				cl.Position = UDim2.fromOffset(14, infoTop + 412)
-				cl.Size = UDim2.new(1, -28, 0, 90)
+				cl.Size = UDim2.new(1, -28, 0, 138)
+				cl.TextWrapped = true
 				cl.AutomaticSize = Enum.AutomaticSize.None
 			end
 			local hint = mkLabel(right, string.format("장사 정보 %s · 거래 도중 시세 변동 · 판매 때 관세 차감", intelName(view.intel or 0)), 13, INK_SOFT, false)
-			hint.Position = UDim2.fromOffset(14, infoTop + 508)
+			hint.Position = UDim2.fromOffset(14, infoTop + 556)
 			hint.Size = UDim2.new(1, -28, 0, 24)
 			hint.AutomaticSize = Enum.AutomaticSize.None
 		end
@@ -9682,10 +9845,15 @@ function RENDERERS.market()
 					local w = frame.AbsoluteSize.X
 					if w <= 0 then return end
 					local narrow = w < 300
+					local titleHeight = math.max(22, game:GetService("TextService"):GetTextSize(lbl.Text, lbl.TextSize, lbl.Font, Vector2.new(math.max(1, w - 16), 10000)).Y + 4)
+					lbl.Size = UDim2.new(1, -16, 0, titleHeight)
+					lbl.TextWrapped = true
+					local inputY = 12 + titleHeight
+					input.Position = UDim2.fromOffset(8, inputY)
 					input.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(0.58, -12, 0, 44)
 					post.Size = if narrow then UDim2.new(1, -16, 0, 48) else UDim2.new(0.42, -8, 0, 44)
-					post.Position = if narrow then UDim2.fromOffset(8, 88) else UDim2.new(0.58, 0, 0, 34)
-					local height = if narrow then 144 else 84
+					post.Position = if narrow then UDim2.fromOffset(8, inputY + 54) else UDim2.new(0.58, 0, 0, inputY)
+					local height = inputY + (if narrow then 110 else 50)
 					if frame.Size.Y.Offset ~= height then frame.Size = UDim2.new(1, -6, 0, height) end
 				end
 				frame.Parent = content
@@ -9942,8 +10110,7 @@ function RENDERERS.route()
 		return a.name < b.name
 	end)
 	for i, r in sorted do
-		local profit = if r.cargoProfit == nil then "" elseif r.cargoProfit > 0 then " · 이익 +" .. H.commas(r.cargoProfit)
-			elseif r.cargoProfit < 0 then " · 손해 -" .. H.commas(-r.cargoProfit) else " · 손익 0"
+		local profit = if r.cargoProfit == nil then "" else " · 세전 견적 " .. string.format("%+d", r.cargoProfit)
 		local short = ship.supplies < r.supplies or (ship.coal or 0) < (r.coal or 0)
 		local line = if r.locked then "잠김 · " .. r.locked else string.format("%d일 · %d km%s%s%s", r.days, r.distanceKm, profit,
 			if r.quest then " · 의뢰" elseif r.yard then " · 조선소" else "", if short then " · 보급 부족" else "")
@@ -10033,9 +10200,27 @@ function RENDERERS.route()
 				end
 			end
 			if r.cargoProfit ~= nil then
-				local profit = mkLabel(textBox or meters, "예상 화물 손익 " .. H.commas(r.cargoProfit), 15,
+				local profit = mkLabel(textBox or meters, "현재 시세 기준 세전 화물 손익 " .. string.format("%+d", r.cargoProfit) .. "코인", 15,
 					if r.cargoProfit < 0 then COLORS.red else Color3.fromRGB(47, 122, 58), true)
 				profit.Name = "RouteCargoProfit"
+				if r.upkeepCost ~= nil then
+					local after = r.cargoProfit - r.upkeepCost
+					mkLabel(textBox or meters, "항해 유지비 -" .. H.commas(r.upkeepCost) .. "코인", 15, INK, false)
+					local net = mkLabel(textBox or meters, string.format("유지비 차감 후 %+d코인", after), 16, if after < 0 then COLORS.red else Color3.fromRGB(47, 122, 58), true)
+					net.Name = "RouteProfitAfterUpkeep"
+					local scale = math.max(1, math.abs(r.cargoProfit), r.upkeepCost, math.abs(after))
+					for _, metric in { {"세전 손익", r.cargoProfit}, {"유지비", -r.upkeepCost}, {"차감 후", after} } do
+						mkLabel(textBox or meters, string.format("%s %+.0f", metric[1], metric[2]), 14, INK, false)
+						local track = mkBox(textBox or meters, UDim2.new(), UDim2.new(1, -8, 0, 8), Color3.fromRGB(199, 181, 151))
+						track.Name = "RouteTradeCostMeter"
+						corner(track, 3)
+						local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(math.abs(metric[2]) / scale, 0, 1), 1), if metric[2] < 0 then COLORS.red else Color3.fromRGB(47, 122, 58))
+						corner(fill, 3)
+					end
+				end
+				mkLabel(textBox or meters, "매입 기록 있는 화물만 · 항해용 석탄 제외 · 관세·보급비·판매한도·도착 시세 변동 별도", 13, INK_SOFT, false)
+			else
+				mkLabel(textBox or meters, "화물 손익 견적 없음 · 매입 기록 확인 필요", 14, INK_SOFT, false)
 			end
 			if PortData.Ports[view.player.portId] and PortData.Ports[r.id] then
 		local path = SeaRoutes.path(view.player.portId, selected.id, PortData.Ports)
@@ -10329,15 +10514,29 @@ local function renderYard(page)
 		-- 선단 편성: 기함 외에 실제 배를 최대 3척 거느린다
 		local fleetHeader = add(function() return mkHeader(content, string.format("선단 편성 (기함 + %d/%d척)", #view.fleet.ships, view.fleet.max)) end)
 		fleetHeader.Name = "YardSectionFleet"
+		local fleet = view.fleet
+		local daily = fleet.dailyUpkeep or (fleet.escorts * 15 + #fleet.ships * fleet.upkeep)
+		H.statStrip({
+			{ "전체 적재량", string.format("%d/%d", sh.cargoUsed, sh.cargoCapacity), current = sh.cargoUsed, maximum = sh.cargoCapacity, tone = "key" },
+			{ "빈 화물칸", tostring(math.max(0, sh.cargoCapacity - sh.cargoUsed)), tone = "key" },
+			{ "선단 기준 속도", string.format("%.1f", fleet.speed), tone = "key" },
+			{ "항해 중 유지비", H.commas(daily) .. "코인/일", tone = "key" },
+			{ "전체 승조원", tostring(fleet.totalCrew or sh.crew), tone = "key" },
+			{ "전투 포문", tostring(fleet.totalCannons or sh.cannons), tone = "key" },
+		})
 		add(function()
-			return mkLabel(content, string.format("화물 +%d · 속도 %d(가장 느린 배 기준) · 유지 %d코인/척/일 · 다음 배 명성 %d", view.fleet.cargo, view.fleet.speed, view.fleet.upkeep, view.fleet.fameNeed), 12, COLORS.muted, false)
+			return mkRow(content, "선단 유지비 부담", string.format("호위함 포함 · 5일 항해 %s코인 / 10일 %s코인\n%s\n다음 배 필요 명성 %d · 속도는 기상·호위함 효과 적용 전", H.commas(daily * 5), H.commas(daily * 10), if daily > 0 then "현재 자금으로 유지비만 " .. tostring(math.floor(view.player.coins / daily)) .. "일 부담 가능" else "현재 추가 유지비 없음", fleet.fameNeed), nil, 88)
 		end)
 		for _, f in view.fleet.ships do
 			add(function()
-				local frow = mkRow(content, string.format("%d번함 · %s", f.index, f.name), string.format("선체 %d/%d · 포 %d · 화물 %d · 속도 %d", f.hull, f.maxHull, f.cannons, f.cargo, f.speed), {
+				local capacity = f.capacityAfterSale or sh.cargoCapacity
+				local excess = math.max(0, sh.cargoUsed - capacity)
+				local sub = string.format("선체 %d/%d · 포 %d · 화물 %d · 속도 %.1f\n매각 후 전체 화물 %d → %d · 기준 속도 %.1f → %.1f\n일 유지비 %d → %d코인 · 잔액 %s코인", f.hull, f.maxHull, f.cannons, f.cargo, f.speed, sh.cargoCapacity, capacity, fleet.speed, f.speedAfterSale or fleet.speed, daily, daily - fleet.upkeep, H.commas(view.player.coins + f.sell))
+				if excess > 0 then sub ..= "\n매각 전 화물 " .. tostring(excess) .. "칸 비우기 필요" end
+				local frow = mkRow(content, string.format("%d번함 · %s", f.index, f.name), sub, {
 					{ text = "기함으로", color = COLORS.blue, onClick = function() call("SetFlagship", { index = f.index }) end },
-					{ text = string.format("매각 %d", f.sell), color = COLORS.red, onClick = function() call("SellFleetShip", { index = f.index }) end },
-				}, 96)
+					{ text = string.format("매각 %d", f.sell), color = COLORS.red, enabled = excess == 0, onClick = function() call("SellFleetShip", { index = f.index }) end },
+				}, 128)
 				local fsi = SHIP_ICON[f.id or ""] or SHIP_ICON.frigate
 				withIcon(frow, fsi[1], fsi[2], fsi[3], 80)
 				return frow
@@ -10347,9 +10546,19 @@ local function renderYard(page)
 			for _, s in yard.ships do
 				if not s.locked and s.price > 0 then
 					add(function()
-						return mkRow(content, string.format("선단에 추가: %s", s.name), string.format("포 %d · 화물 %d · 속도 %d · 선체 %d", s.cannons, s.cargo, s.speed, s.hull), {
-							{ text = tostring(s.price), color = COLORS.green, enabled = yard.available, onClick = function() call("BuyFleetShip", { shipId = s.id }) end },
-						}, 56)
+						local after = s.fleetAfter
+						local sub = string.format("포 %d · 화물 %d · 속도 %.1f · 선체 %d", s.cannons, s.cargo, s.speed, s.hull)
+						if after then
+							sub ..= string.format("\n전체 화물 %d → %d (%+d) · 기준 속도 %.1f → %.1f\n승조원 %d → %d · 전투 포문 %d → %d\n일 유지비 %d → %d코인", sh.cargoCapacity, after.capacity, after.capacity - sh.cargoCapacity, fleet.speed, after.speed, fleet.totalCrew or sh.crew, after.crew, fleet.totalCannons or sh.cannons, after.cannons, daily, daily + fleet.upkeep)
+						end
+						local short = math.max(0, s.price - view.player.coins)
+						local fameShort = math.max(0, fleet.fameNeed - view.player.fame)
+						sub ..= if short > 0 then "\n부족 자금 " .. H.commas(short) .. "코인" else "\n구매 후 잔액 " .. H.commas(view.player.coins - s.price) .. "코인"
+						if fameShort > 0 then sub ..= "\n부족 명성 " .. tostring(fameShort) end
+						if not yard.available then sub ..= "\n조선소 있는 항구 필요" end
+						return mkRow(content, string.format("선단에 추가: %s", s.name), sub, {
+							{ text = tostring(s.price), color = COLORS.green, enabled = yard.available and short == 0 and fameShort == 0, onClick = function() call("BuyFleetShip", { shipId = s.id }) end },
+						}, 128)
 					end)
 				end
 			end
@@ -10459,7 +10668,7 @@ local function renderYard(page)
 				local stats = {}
 				if selectedRefit.plating ~= sh.plating and rf.nextPlating then
 					local np = rf.nextPlating
-					stats = { { "선체", sh.maxHull, np.hullAfter }, { "속도", sh.speed, np.speedAfter }, { "화물", sh.cargoCapacity, np.capacityAfter } }
+					stats = { { "최대 선체", sh.maxHull, np.hullAfter }, { "현재 내구도", sh.hull, np.currentHullAfter or sh.hull }, { "속도", sh.speed, np.speedAfter }, { "화물", sh.cargoCapacity, np.capacityAfter } }
 				else
 					for _, c in rf.cannons do
 						if c.id == selectedRefit.cannonId then
@@ -10489,13 +10698,24 @@ local function renderYard(page)
 		add(function()
 			return mkLabel(content, "현재 장착: " .. rf.cannonName .. string.format(" (포격 +%d%%) · 보강 %d단계\n교체 전후 화물·내구·대포 성능과 실제 결제 금액을 확인해. 새 배를 사면 개조가 초기화돼.", math.floor(rf.cannonMult * 100 + 0.5), rf.plating), 14, COLORS.muted, false)
 		end)
+		H.statStrip({
+			{ "현재 포격 보너스", string.format("+%.0f%%", rf.cannonMult * 100), tone = "key" },
+			{ "현재 내구도", string.format("%d/%d", sh.hull, sh.maxHull), current = sh.hull, maximum = sh.maxHull, tone = "key" },
+			{ "화물 사용", string.format("%d/%d", sh.cargoUsed, sh.cargoCapacity), current = sh.cargoUsed, maximum = sh.cargoCapacity, tone = "key" },
+		})
 		for _, c in rf.cannons do
 			add(function()
 				local delta = math.floor((c.mult - rf.cannonMult) * 100 + 0.5)
 				local cargoDelta = c.capacityAfter - sh.cargoCapacity
 				local sub = string.format("실결제 %s / 소지금 %s\n포격 보너스 +%d%% (현재 대비 %+d%%)\n화물 %d → %d (%+d칸)\n%s",
 					H.commas(c.netCost), H.commas(view.player.coins), math.floor(c.mult * 100 + 0.5), delta, sh.cargoCapacity, c.capacityAfter, cargoDelta, c.summary)
-				if not c.canCarry then sub ..= "\n화물 초과: 장착 전 짐을 내려야 해" end
+				if not c.owned then
+					local short = math.max(0, c.netCost - view.player.coins)
+					local excess = math.max(0, sh.cargoUsed - c.capacityAfter)
+					sub ..= if short > 0 then "\n부족 자금 " .. H.commas(short) .. "코인" else "\n결제 후 잔액 " .. H.commas(view.player.coins - c.netCost) .. "코인"
+					sub ..= if excess > 0 then "\n화물 " .. tostring(excess) .. "칸 비우기 필요" else "\n장착 후 빈 화물칸 " .. tostring(c.capacityAfter - sh.cargoUsed)
+					if not yard.available then sub ..= "\n조선소 있는 항구 필요" end
+				end
 				if c.locked then sub ..= "\n" .. c.locked end
 				local crow = mkRow(content, c.name .. (if c.owned then " · 현재 장착" else ""), sub, {
 					{ text = if c.owned then "장착 중" else "장착\n" .. H.commas(c.netCost), color = COLORS.steam,
@@ -10506,6 +10726,18 @@ local function renderYard(page)
 						if tradeHallRefresh then tradeHallRefresh() else render() end
 					end },
 				}, 144)
+				local box = crow:FindFirstChild("RowText")
+				if box then
+					local scale = math.max(1, sh.cargoUsed, c.capacityAfter)
+					local track = mkBox(box, UDim2.new(), UDim2.new(1, -8, 0, 10), Color3.fromRGB(199, 181, 151))
+					track.Name = "RefitCargoFit"
+					corner(track, 3)
+					local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(sh.cargoUsed / scale, 0, 1), 1), if c.canCarry then Color3.fromRGB(47, 122, 58) else COLORS.red)
+					corner(fill, 3)
+					local marker = mkBox(track, UDim2.new(math.clamp(c.capacityAfter / scale, 0, 1), -3, 0, 0), UDim2.fromOffset(3, 10), COLORS.gold)
+					marker.ZIndex = fill.ZIndex + 1
+					mkLabel(box, string.format("화물 %d / 장착 후 한도 %d · 금색선", sh.cargoUsed, c.capacityAfter), 14, INK_SOFT, false)
+				end
 				withIcon(crow, "Naval", if c.id == "basic" then "cannon" else "cannon-mobile", if c.id == "steam_gun" then Color3.fromRGB(150, 110, 70) else nil, 88)
 				return crow
 			end)
@@ -10516,7 +10748,12 @@ local function renderYard(page)
 				local sub = string.format("실결제 %s / 소지금 %s · 현재 보강 %d단계\n최대 선체 %d → %d (%+d) · 속도 %.1f → %.1f\n화물칸 %d → %d (%+d칸)",
 					H.commas(np.price), H.commas(view.player.coins), rf.plating, sh.maxHull, np.hullAfter, np.hullAfter - sh.maxHull, sh.speed, np.speedAfter,
 					sh.cargoCapacity, np.capacityAfter, np.capacityAfter - sh.cargoCapacity)
-				if not np.canCarry then sub ..= "\n화물이 무거워 보강 불가" end
+				local short = math.max(0, np.price - view.player.coins)
+				local excess = math.max(0, sh.cargoUsed - np.capacityAfter)
+				sub ..= string.format("\n현재 내구도 %d/%d → %d/%d · 기존 손상 유지", sh.hull, sh.maxHull, np.currentHullAfter or sh.hull, np.hullAfter)
+				sub ..= if short > 0 then "\n부족 자금 " .. H.commas(short) .. "코인" else "\n결제 후 잔액 " .. H.commas(view.player.coins - np.price) .. "코인"
+				sub ..= if excess > 0 then "\n화물 " .. tostring(excess) .. "칸 비우기 필요" else "\n보강 후 빈 화물칸 " .. tostring(np.capacityAfter - sh.cargoUsed)
+				if not yard.available then sub ..= "\n조선소 있는 항구 필요" end
 				if np.locked then sub ..= "\n" .. np.locked end
 				local row = mkRow(content, "다음 선체 보강 · " .. np.name, sub, {
 					{ text = "보강\n" .. H.commas(np.price), color = COLORS.green,
@@ -10892,6 +11129,9 @@ function openYardHall()
 	root.Parent = mainInner
 	H.layoutBook()
 	local scroll = Instance.new("ScrollingFrame")
+	scroll.Active = true
+	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	scroll.Position = UDim2.fromOffset(258, 62)
 	scroll.Size = UDim2.new(1, -266, 1, -70)
 	scroll.BackgroundTransparency = 1
@@ -10998,6 +11238,9 @@ function openYardHall()
 
 		local nav = Instance.new("ScrollingFrame")
 		nav.Name = "YardSectionNavigation"
+		nav.Active = true
+		nav.HorizontalScrollBarInset = Enum.ScrollBarInset.Always
+		nav.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 		nav.BackgroundColor3 = COLORS.leather
 		nav.BorderSizePixel = 0
 		nav.Position = if landscape then UDim2.fromOffset(inset, heroTop) else UDim2.fromOffset(inset, 60)
@@ -11401,18 +11644,37 @@ function RENDERERS.explore()
 	H.walletBar(if H.exploreScholarView then "tavern" else "battle")
 	if not H.exploreScholarView then -- 탐험 통계는 지상 탐험 메뉴에만 표시한다
 	local availableSites, pendingSites, remain = 0, 0, 0
+	-- [발견률] 기존 서버 미발견 수와 동일한 공유 탐험 보상풀의 개수만 사용한다.
+	local siteDefs = require(Shared:WaitForChild("Sites")).Sites
+	local siteTotals = {}
+	for _, def in siteDefs do siteTotals[def.id] = #def.pool end
+	local totalDiscoveries, foundDiscoveries, completeCounts = 0, 0, true
+	local adventureLevel
+	for _, career in (view.careers or {}) do
+		if career.id == "adventure" then adventureLevel = career.level; break end
+	end
 	local hasSelectedSite = false
 	for _, site in (view.sites or {}) do
 		if site.id == H.exploreSiteId then hasSelectedSite = true end
 		if site.unlocked and site.left > 0 then availableSites += 1
 		elseif not site.unlocked and site.left > 0 then pendingSites += 1 end
 		remain += math.max(0, site.left or 0)
+		local total = siteTotals[site.id]
+		if total and site.left >= 0 and site.left <= total then
+			totalDiscoveries += total
+			foundDiscoveries += total - site.left
+		else
+			completeCounts = false
+		end
 	end
 	if not hasSelectedSite then
 		H.statStrip({
-			{ "탐험 가능", tostring(availableSites) .. "곳", tone = "good" },
-			{ "잠긴 지점", tostring(pendingSites) .. "곳", tone = "key" },
-			{ "남은 기회", tostring(remain), tone = "key" },
+			{ "탐험 가능", tostring(availableSites) .. "/" .. tostring(#view.sites) .. "곳", current = availableSites, maximum = #view.sites, tone = "good" },
+			{ "잠긴 지점", tostring(pendingSites) .. "/" .. tostring(#view.sites) .. "곳", current = pendingSites, maximum = #view.sites, tone = "key" },
+			{ "남은 발견", tostring(remain), tone = "key" },
+			{ "조사 완료", string.format("%d/%d곳", #view.sites - availableSites - pendingSites, #view.sites), current = #view.sites - availableSites - pendingSites, maximum = #view.sites, tone = "good" },
+			{ "지점별 발견 합계", if completeCounts and totalDiscoveries > 0 then string.format("%d/%d · %d%%", foundDiscoveries, totalDiscoveries, math.floor(foundDiscoveries / totalDiscoveries * 100)) else "집계 없음",
+				current = if completeCounts and totalDiscoveries > 0 then foundDiscoveries else nil, maximum = if completeCounts and totalDiscoveries > 0 then totalDiscoveries else nil, tone = "good" },
 		})
 	end
 	add(function() return mkHeader(content, "탐험 지점") end)
@@ -11430,7 +11692,9 @@ function RENDERERS.explore()
 			end
 		end
 	end
-	if #view.sites > 0 and availableSites == 0 then
+	if #view.sites > 0 and remain == 0 then
+		add(function() return mkLabel(content, "이 항구의 모든 탐험 지점 조사 완료", 16, INK_SOFT, true) end)
+	elseif #view.sites > 0 and availableSites == 0 then
 		local reason = if nextLevel then string.format("현재 항구의 탐험지는 모험 Lv.%d 이상이 필요해요.", nextLevel)
 			elseif nextYear then string.format("현재 항구의 연구기관은 %d년 이후에 열려요. 앞선 시대에는 강변·수도원·약방에서 조사할 수 있어요.", nextYear)
 			else "이 항구의 남은 지식에는 선행 연구·동료·퀘스트 조건이 있어요."
@@ -11439,13 +11703,9 @@ function RENDERERS.explore()
 	-- [탐험 길찾기] 현지에서 모두 잠긴 경우, 기존 항해 경로 중 지금 레벨로 조사 가능한 다른 항구를 안내한다.
 	-- 항구 이동은 반드시 원래 항해 화면에서 수행하며 레벨·발견·보상·저장 규칙을 바꾸지 않는다.
 	if availableSites == 0 then
-		local adventureLevel = 1
-		for _, career in (view.careers or {}) do
-			if career.id == "adventure" then adventureLevel = career.level break end
-		end
 		local eligiblePorts = {}
-		for _, site in require(Shared:WaitForChild("Sites")).Sites do
-			if site.minLevel <= adventureLevel and (not site.fromYear or (view.player and view.player.year or 1700) >= site.fromYear) then eligiblePorts[site.portId] = true end
+		for _, site in siteDefs do
+			if site.minLevel <= (adventureLevel or 1) and (not site.fromYear or (view.player and view.player.year or 1700) >= site.fromYear) then eligiblePorts[site.portId] = true end
 		end
 		local nearest = nil
 		for _, route in (view.routes or {}) do
@@ -11523,7 +11783,7 @@ function RENDERERS.explore()
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
-			local cols = math.min(4, math.max(2, math.floor((width + 4) / 100)))
+			local cols = math.clamp(math.floor((width + 4) / 100), 1, 4)
 			if lastColumns == cols then return end
 			lastColumns = cols
 			local rows = math.ceil(4 / cols)
@@ -11546,15 +11806,28 @@ function RENDERERS.explore()
 		end)
 		add(function()
 			local site = selected
-			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" else string.format("난이도 %d/5단 · 발견 %d · %d일", math.clamp(site.minLevel or 1, 1, 5), site.left, site.days)
-			local row = mkRow(content, site.name, reason .. (if site.fieldQuest then "\n현장 의뢰: " .. site.fieldQuest else ""), {
+			local reason = if site.left == 0 then "모두 조사했어요" elseif not site.unlocked then site.locked or "연구 조건 필요" elseif site.fieldCheckpoint then "이어하기 가능" else "탐험 가능"
+			local metrics = string.format("난이도 %d/5단 · 남은 발견 %d · %d일", math.clamp(site.minLevel or 1, 1, 5), site.left, site.days)
+			local total = siteTotals[site.id]
+			local countKnown = total ~= nil and total > 0 and site.left >= 0 and site.left <= total
+			local found = if countKnown then total - site.left else 0
+			local discoveryText = if countKnown then string.format("\n발견 %d/%d · %d%%", found, total, math.floor(found / total * 100)) else "\n발견 전체 수 미확인"
+			local observable = if site.unlocked and type(site.observableCards) == "table" then string.format("\n현재 발견 가능 %d/%d", #site.observableCards, site.left) else ""
+			local levelText = if adventureLevel then string.format("\n모험 레벨 %d / 필요 %d · %s", adventureLevel, site.minLevel, if adventureLevel >= site.minLevel then "충족" else "부족 " .. tostring(site.minLevel - adventureLevel)) else ""
+			local yearText = if site.fromYear then string.format("\n개방 %d년 · 현재 %d년 · %s", site.fromYear, math.floor(view.player.year), if view.player.year >= site.fromYear then "충족" else "미충족") else ""
+			local row = mkRow(content, site.name, reason .. "\n" .. metrics .. discoveryText .. observable .. levelText .. yearText .. (if site.fieldQuest then "\n현장 의뢰: " .. site.fieldQuest else ""), {
 				{ text = if site.left == 0 then "조사 완료" elseif not site.unlocked then "조건 잠김" elseif site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장", color = COLORS.gold, enabled = site.unlocked and site.left > 0, onClick = function() H.startField(site) end },
 			}, 136)
 			if H.hasIconArt("explore") then withIcon(row, "FacilityArt", "explore", nil, 66) end
 			local box = row:FindFirstChild("RowText")
 			if box then
 				local track = Instance.new("Frame")
+				local layout = box:FindFirstChildOfClass("UIListLayout")
+				if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+				box.RowHeading.LayoutOrder = 0
+				box.RowDecisionInfo.LayoutOrder = 1
 				track.Name = "ExploreDifficultyMeter"
+				track.LayoutOrder = 2
 				track.Size = UDim2.new(1, -4, 0, 10)
 				track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
 				track.BorderSizePixel = 0
@@ -11566,6 +11839,24 @@ function RENDERERS.explore()
 				fill.BorderSizePixel = 0
 				fill.Parent = track
 				corner(fill, 4)
+				if countKnown then
+					local label = mkLabel(box, "발견 진행률", 15, INK_SOFT, true, 3)
+					label.Name = "ExploreDiscoveryLabel"
+					local progress = Instance.new("Frame")
+					progress.Name = "ExploreDiscoveryTrack"
+					progress.LayoutOrder = 4
+					progress.Size = UDim2.new(1, -4, 0, 12)
+					progress.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
+					progress.BorderSizePixel = 0
+					progress.Parent = box
+					corner(progress, 4)
+					local completed = Instance.new("Frame")
+					completed.Size = UDim2.fromScale(found / total, 1)
+					completed.BackgroundColor3 = H.TONE.good
+					completed.BorderSizePixel = 0
+					completed.Parent = progress
+					corner(completed, 4)
+				end
 			end
 
 			return row
@@ -11586,12 +11877,24 @@ function RENDERERS.explore()
 			if filter ~= "all" and filter ~= state then continue end
 			add(function()
 				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김 · " .. (site.locked or "연구 조건 필요") else (if site.fieldCheckpoint then "이어하기 가능" else "탐험 가능") .. string.format(" · 남은 발견 %d · %d일", site.left, site.days)
-				local row = mkRow(content, site.name, caption, {
+				local total = siteTotals[site.id]
+				if total and total > 0 and site.left >= 0 and site.left <= total then
+					local found = total - site.left
+					caption ..= string.format("\n발견 %d/%d · %d%%", found, total, math.floor(found / total * 100))
+				end
+				local actions = {
 					{ text = "상세", color = COLORS.paper, onClick = function()
 						H.exploreListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
 						H.exploreSiteId = site.id; content.CanvasPosition = Vector2.zero; render()
 					end },
-				}, 86)
+				}
+				-- [탐험 길잡이] 상세는 보존하고 실제 해금된 지점에만 기존 입장 동작을 제공한다.
+				if state == "ready" then
+					table.insert(actions, { text = if site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장", color = COLORS.gold, onClick = function() H.startField(site) end })
+				end
+				local row = mkRow(content, site.name, caption, actions, 86)
+				row:SetAttribute("ExploreSiteId", site.id)
+				row:SetAttribute("ExploreSiteReady", state == "ready")
 				local key = if state == "locked" then "lock" elseif state == "done" then "cc0_yes" else "explore"
 				if H.hasIconArt(key) then withIcon(row, "FacilityArt", key, nil, 44) end
 				return row
@@ -11611,18 +11914,77 @@ function RENDERERS.explore()
 	local guide = view.knowledge and view.knowledge.reportGuide
 	if guide then reportable = guide.localCount end
 	H.statStrip({
-		{ "방문 가능 학자", tostring(readyScholars) .. "명", tone = "good" },
+		{ "방문 가능 학자", tostring(readyScholars) .. "/" .. tostring(#view.scholars) .. "명", current = readyScholars, maximum = #view.scholars, tone = "good" },
 		{ "보고 가능 건수", tostring(reportable) .. "건", tone = "key" },
-		{ "만난 학자", tostring(metScholars) .. "명", tone = "key" },
+		{ "만난 학자", tostring(metScholars) .. "/" .. tostring(#view.scholars) .. "명", current = metScholars, maximum = #view.scholars, tone = "key" },
 	})
+	add(function() return mkHeader(content, "이 항구의 학자") end)
+	if #view.scholars == 0 then
+		add(function() return mkLabel(content, "지금 이 항구에는 학자가 없어요. 지식 카드 보고는 학자가 있는 항구의 서재에서만 받아 줘요.", 13, COLORS.muted, false) end)
+		-- 어디로 가면 되는지 알려 준다: 올해 활동 중인 학자와 그 항구
+		local where = {}
+		for _, sc in require(Shared:WaitForChild("Scholars")).Scholars do
+			local port = PortData.Ports[sc.portId]
+			if port and view.player.year >= sc.fromYear and view.player.year <= sc.toYear and not (view.knowledge and view.knowledge.met and view.knowledge.met[sc.id]) then
+				table.insert(where, string.format("%s — %s", port.name, sc.name))
+			end
+		end
+		if #where > 0 then
+			add(function() return mkLabel(content, "조언: 지금(" .. view.player.year .. "년) 만날 수 있는 학자\n" .. table.concat(where, "\n", 1, math.min(#where, 8)), 12, COLORS.gold, true) end)
+		end
+	end
+	if #view.scholars > 0 then
+		add(function()
+			local tiles = {}
+			local orderedScholars = table.clone(view.scholars)
+			local scholarOrder = {}
+			for i, sc in orderedScholars do scholarOrder[sc] = i end
+			table.sort(orderedScholars, function(a, b)
+				local rankA = if (a.reportable or 0) > 0 then 1 elseif a.status == "ready" then 2 elseif a.status == "met" then 3 else 4
+				local rankB = if (b.reportable or 0) > 0 then 1 elseif b.status == "ready" then 2 elseif b.status == "met" then 3 else 4
+				if rankA ~= rankB then return rankA < rankB end
+				return scholarOrder[a] < scholarOrder[b]
+			end)
+			for _, sc in orderedScholars do
+				local sub = if sc.status == "ready" then "만날 수 있어요" elseif sc.status == "met" then "지식을 전수받았어요" else sc.status
+				local tile: any = { title = sc.name, sub = sub, icon = "codex" }
+				-- 실존 학자의 퍼블릭 도메인 초상(자동 수집·등록된 것만)
+				if SCHOLAR_SKETCH and AssetIds["Portraits/scholar_" .. sc.id] then
+					tile.portrait = { atlas = "scholar_" .. sc.id }
+				end
+				tile.btn, tile.color, tile.enabled = if sc.status == "ready" then "방문" elseif sc.status == "met" then "방문 완료" else "방문 불가", if sc.status == "ready" then COLORS.gold else COLORS.grey, sc.status == "ready"
+				tile.onClick = function() call("Visit", { scholarId = sc.id }) end
+				local rep = sc.reportable or 0
+				tile.sub = if rep > 0 then string.format("지금 보고 가능 %d건\n%s", rep, sub) else sub .. "\n보고할 지식 없음"
+				tile.btn2 = { text = if rep > 0 then string.format("보고 (%d)", rep) else "보고", color = COLORS.green, enabled = rep > 0,
+					onClick = function() call("ReportKnowledge", { scholarId = sc.id }) end }
+				table.insert(tiles, tile)
+			end
+			return H.tileGrid(tiles, content, 190, 150)
+		end)
+	end
 	-- [보고 안내] 실제 보고 가능 카드와 선행 조건, 다른 항구의 담당 학자.
 	if guide then
 		add(function() return mkHeader(content, string.format("보고 가능 %d · 조건 미충족 %d", guide.readyCount, guide.blockedCount)) end)
+		local pending = guide.readyCount + guide.blockedCount
+		H.statStrip({
+			{ "현지 보고 가능", string.format("%d/%d건", guide.localCount, guide.readyCount), current = guide.localCount, maximum = guide.readyCount, tone = "good" },
+			{ "선행 조건 충족", if pending > 0 then string.format("%d/%d · %d%%", guide.readyCount, pending, math.floor(guide.readyCount / pending * 100)) else "대기 지식 없음", current = guide.readyCount, maximum = pending, tone = "key" },
+			{ "다른 항구 담당", tostring(#guide.destinations) .. "곳·학자 목록", tone = "key" },
+		})
+		if guide.localCount > #guide.ready then
+			add(function() return mkLabel(content, string.format("현지 보고 목록 %d/%d건 표시 · 학자 보고 시 기존 서버 판정에 따라 이어지는 지식도 보고돼요.", #guide.ready, guide.localCount), 15, INK_SOFT, false) end)
+		end
+		if guide.blockedCount > #guide.blocked then
+			add(function() return mkLabel(content, string.format("선행 조건 목록 %d/%d건 표시", #guide.blocked, guide.blockedCount), 15, INK_SOFT, false) end)
+		end
+		if #guide.ready > 0 then add(function() return mkHeader(content, "보고 준비 완료") end) end
 		for _, item in guide.ready do
 			add(function() return mkRow(content, item.name, item.scholar .. (if item.effect then " · 효과: " .. item.effect else ""), {}, 76) end)
 		end
+		if #guide.blocked > 0 then add(function() return mkHeader(content, "선행 조건 확인") end) end
 		for _, item in guide.blocked do
-			add(function() return mkRow(content, item.name, item.reason, {}, 76) end)
+			add(function() return mkRow(content, item.name, item.reason, {}, 78) end)
 		end
 		if #guide.destinations > 0 then
 			add(function() return mkHeader(content, "보고 가능한 다른 항구") end)
@@ -11654,7 +12016,7 @@ function RENDERERS.explore()
 			}, 90) end)
 		end
 		if nextTech then
-			add(function() return mkRow(content, nextTech.name, string.format("%d코인 · %s", nextTech.cost, if nextTech.cost <= view.player.coins then "연구 가능" else "자금 부족"), {
+			add(function() return mkRow(content, nextTech.name, string.format("%d코인 · %s", nextTech.cost, if nextTech.cost <= view.player.coins then "연구 가능" else "자금 부족 " .. H.commas(math.max(0, nextTech.cost - view.player.coins)) .. "코인"), {
 				{ text = "기술 보기", color = COLORS.blue, onClick = function() H.techSelectedId = nextTech.id; H.techFilter = "all"; openTab("tech") end }
 			}, 90) end)
 		end
@@ -11665,80 +12027,164 @@ function RENDERERS.explore()
 		add(function() return mkHeader(content, "연구 논문 · " .. ch.next) end)
 		add(function()
 			return H.tileGrid({
-				{ icon = "cc0_book", title = "관찰 노트", sub = if ch.topDisc then string.format("%s %d/%d", ch.topDisc, ch.topN, ch.need) else string.format("0 / %d", ch.need), enabled = false },
-				{ icon = "codex", title = "논문 초안", sub = string.format("보유 %d · %d코인", ch.drafts, ch.cost), btn = "쓰기", color = COLORS.blue, enabled = ch.canWrite, onClick = function() call("WriteDraft") end },
+				{ icon = "cc0_book", title = "관찰 노트", sub = if ch.topDisc then string.format("%s %d/%d", ch.topDisc, ch.topN, ch.need) else string.format("0 / %d", ch.need), progress = { current = if ch.topDisc then ch.topN else 0, maximum = ch.need }, enabled = false },
+				{ icon = "codex", title = "논문 초안", sub = string.format("보유 %d · %d코인\n%s", ch.drafts, ch.cost, if ch.canWrite then "작성 가능" elseif view.player.coins < ch.cost then "부족 " .. H.commas(ch.cost - view.player.coins) .. "코인" else "작성 조건 확인"), btn = "쓰기", color = COLORS.blue, enabled = ch.canWrite, onClick = function() call("WriteDraft") end },
 				{ icon = "tech", title = "학회 발표", sub = string.format("발표 %d회", ch.presented), enabled = false },
 				{ icon = "cc0_chest", title = "출판", sub = string.format("출판 %d편", ch.papers), btn = "출판", color = COLORS.gold, enabled = ch.canPublish, onClick = function() call("PublishPaper") end },
 			}, content, 176, 156)
 		end)
 		add(function() return mkLabel(content, "역사의 현장은 학문과 이어져요. 같은 학문의 노트 3개와 그 학문 지식으로 초안을 쓰고, 아래 학회에서 발표한 뒤 출판해요.", 14, COLORS.muted, false) end)
 	end
-	add(function() return mkHeader(content, "이 항구의 학자") end)
-	if #view.scholars == 0 then
-		add(function() return mkLabel(content, "지금 이 항구에는 학자가 없어요. 지식 카드 보고는 학자가 있는 항구의 서재에서만 받아 줘요.", 13, COLORS.muted, false) end)
-		-- 어디로 가면 되는지 알려 준다: 올해 활동 중인 학자와 그 항구
-		local where = {}
-		for _, sc in require(Shared:WaitForChild("Scholars")).Scholars do
-			local port = PortData.Ports[sc.portId]
-			if port and view.player.year >= sc.fromYear and view.player.year <= sc.toYear and not (view.knowledge and view.knowledge.met and view.knowledge.met[sc.id]) then
-				table.insert(where, string.format("%s — %s", port.name, sc.name))
-			end
-		end
-		if #where > 0 then
-			add(function() return mkLabel(content, "조언: 지금(" .. view.player.year .. "년) 만날 수 있는 학자\n" .. table.concat(where, "\n", 1, math.min(#where, 8)), 12, COLORS.gold, true) end)
-		end
-	end
-	if #view.scholars > 0 then
-		add(function()
-			local tiles = {}
-			for _, sc in view.scholars do
-				local sub = if sc.status == "ready" then "만날 수 있어요" elseif sc.status == "met" then "지식을 전수받았어요" else sc.status
-				local tile: any = { title = sc.name, sub = sub, icon = "codex" }
-				-- 실존 학자의 퍼블릭 도메인 초상(자동 수집·등록된 것만)
-				if SCHOLAR_SKETCH and AssetIds["Portraits/scholar_" .. sc.id] then
-					tile.portrait = { atlas = "scholar_" .. sc.id }
-				end
-				tile.btn, tile.color, tile.enabled = "방문", COLORS.gold, sc.status == "ready"
-				tile.onClick = function() call("Visit", { scholarId = sc.id }) end
-				local rep = sc.reportable or 0
-				tile.sub = sub .. " · 보고 " .. tostring(rep) .. "건"
-				tile.btn2 = { text = if rep > 0 then string.format("보고 (%d)", rep) else "보고", color = COLORS.green, enabled = rep > 0,
-					onClick = function() call("ReportKnowledge", { scholarId = sc.id }) end }
-				table.insert(tiles, tile)
-			end
-			return H.tileGrid(tiles, content, 190, 150)
-		end)
-	end
 				local ac = view.knowledge and view.knowledge.academy
 				if ac and #ac.disciplines > 0 then
 					add(function() return mkHeader(content, string.format("학술 행사 · 이 항구의 연구 성과 %d%%", ac.research)) end)
+					local readyPresent, readyJoint, readyLaunch, readyExpo = 0, 0, 0, 0
+					for _, pr in ac.present do
+						if pr.understood >= ac.presentMin and pr.wait == 0 then readyPresent += 1 end
+						if pr.jointScholar and pr.understood >= 1 and pr.jointWait == 0 then readyJoint += 1 end
+					end
+					for _, lr in ac.launch do if lr.open and lr.wait == 0 and lr.have >= lr.need then readyLaunch += 1 end end
+					local pv = ac.expoPreview
+					local goodsKinds = 0
+					for _, lr in ac.launch do if lr.have > 0 then goodsKinds += 1 end end
+					goodsKinds = ac.expoGoodsKinds or goodsKinds
+					local maximumScore, maximumProfit, maximumFame = 1, 1, 1
+					local can = ac.expoOpen and ac.expoWait == 0
+					for _, form in { "specimen", "taxidermy", "live" } do
+						local preview = pv and pv[form]
+						if can and preview and (preview.pieces > 0 or goodsKinds > 0) and preview.fee <= view.player.coins then readyExpo += 1 end
+						if preview and (preview.pieces > 0 or goodsKinds > 0) and type(preview.totalScore) == "number" then
+							maximumScore = math.max(maximumScore, preview.totalScore)
+							maximumProfit = math.max(maximumProfit, math.abs(preview.netCoins))
+							maximumFame = math.max(maximumFame, preview.fame)
+						end
+					end
+					H.statStrip({
+						{ "항구 연구 성과", tostring(ac.research) .. "%", current = ac.research, maximum = 100, tone = "key" },
+						{ "발표 가능", tostring(readyPresent) .. "건", tone = if readyPresent > 0 then "good" else "key" },
+						{ "공동 발표 가능", tostring(readyJoint) .. "건", tone = if readyJoint > 0 then "good" else "key" },
+						{ "출시 가능", tostring(readyLaunch) .. "건", tone = if readyLaunch > 0 then "good" else "key" },
+						{ "출품 가능 방식", tostring(readyExpo) .. "/3", current = readyExpo, maximum = 3, tone = if readyExpo > 0 then "good" else "key" },
+					})
 					add(function()
 						return mkLabel(content, string.format("이 항구의 학문: %s. 항구에 투자할수록 학자들의 연구가 늘어 관련 교역품이 싸져요 (교역소 %d단계). 지금까지 발표 %d회 · 박람회 %d회.", table.concat(ac.disciplines, ", "), ac.harborLevel, ac.presented, ac.expos), 12, COLORS.muted, false)
 					end)
-					for _, pr in ac.present do
+					add(function() return mkHeader(content, "학회 발표 · 공동 연구") end)
+					local orderedPresent = table.clone(ac.present)
+					local originalOrder = {}
+					for i, pr in orderedPresent do originalOrder[pr] = i end
+					table.sort(orderedPresent, function(a, b)
+						local readyA = a.understood >= ac.presentMin and a.wait == 0 or a.jointScholar ~= nil and a.understood >= 1 and a.jointWait == 0
+						local readyB = b.understood >= ac.presentMin and b.wait == 0 or b.jointScholar ~= nil and b.understood >= 1 and b.jointWait == 0
+						if readyA ~= readyB then return readyA end
+						return originalOrder[a] < originalOrder[b]
+					end)
+					for _, pr in orderedPresent do
 						add(function()
-							local sub = string.format("이해한 지식 %d개 (%d개 이상 필요)%s", pr.understood, ac.presentMin, if pr.wait > 0 then string.format(" · %d일 뒤 가능", pr.wait) else "")
-							return mkRow(content, "학회 발표 — " .. pr.name, sub, {
-								{ text = "발표", color = COLORS.gold, onClick = function() call("Present", { disc = pr.disc }) end, enabled = pr.understood >= ac.presentMin and pr.wait == 0 },
-							}, 56)
+							local missing = math.max(0, ac.presentMin - pr.understood)
+							local sub = string.format("이해한 지식 %d개 (%d개 이상 필요) · %s%s", pr.understood, ac.presentMin, if missing > 0 then tostring(missing) .. "개 부족" else "지식 충족", if pr.wait > 0 then string.format(" · %d일 뒤 가능", pr.wait) else "")
+							local discipline
+							for _, d in view.knowledge.disciplines or {} do
+								if d.id == pr.disc then discipline = d; break end
+							end
+							if discipline and discipline.total > 0 then
+								sub ..= string.format("\n학문 이해 %d/%d · %d%%", discipline.done, discipline.total, math.floor(discipline.done / discipline.total * 100))
+							end
+							if missing == 0 and pr.wait == 0 then
+								-- 기존 Knowledge.Present의 정확한 보상 공식. 보고 연쇄 보상은 추정하지 않는다.
+								sub ..= string.format("\n발표 예상 보상 %s코인 · 명성 +%d", H.commas(50 * pr.understood), 6 * pr.understood)
+							end
+							local ready = pr.understood >= ac.presentMin and pr.wait == 0
+							local status = if missing > 0 then "지식 부족" elseif pr.wait > 0 then "대기 중" else "발표 가능"
+							local row = mkRow(content, pr.name .. " · " .. status, sub, {
+								{ text = if ready then "발표" else status, color = if ready then COLORS.gold else COLORS.grey, onClick = function() call("Present", { disc = pr.disc }) end, enabled = ready },
+							}, 88)
+							local box = row:FindFirstChild("RowText")
+							if box and ac.presentMin > 0 then
+								local layout = box:FindFirstChildOfClass("UIListLayout")
+								if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+								box.RowHeading.LayoutOrder = 0
+								box.RowDecisionInfo.LayoutOrder = 1
+								local track = Instance.new("Frame")
+								track.Name = "ScholarPresentationTrack"
+								track.LayoutOrder = 2
+								track.Size = UDim2.new(1, -4, 0, 12)
+								track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
+								track.BorderSizePixel = 0
+								track.Parent = box
+								corner(track, 4)
+								local fill = Instance.new("Frame")
+								fill.Size = UDim2.fromScale(math.clamp(pr.understood / ac.presentMin, 0, 1), 1)
+								fill.BackgroundColor3 = if missing == 0 then H.TONE.good else UI_BRASS_DARK
+								fill.BorderSizePixel = 0
+								fill.Parent = track
+								corner(fill, 4)
+							end
+							return row
 						end)
 						if pr.jointScholar then
 							add(function()
 								local sub = string.format("%s 학자와 함께 · 기술 %d단계 (%d점%s) · 이해한 지식·교역품·퀘스트 기여 · 전문 분야·동료 연구 지원 +%d점%s", pr.jointScholar, pr.techLevel, pr.techPoints, if pr.techNext then "/" .. pr.techNext else " 최고", pr.researchHelp or 0, if pr.jointWait > 0 then string.format(" · %d일 뒤 가능", pr.jointWait) else "")
-								return mkRow(content, "공동 발표 — " .. pr.name, sub, {
-									{ text = "함께 발표", color = COLORS.gold, onClick = function() call("JointPresent", { disc = pr.disc }) end, enabled = pr.understood >= 1 and pr.jointWait == 0 },
+								if pr.techNext and pr.techNext > 0 then
+									sub ..= string.format("\n다음 기술까지 %d점 부족 · %d%%", math.max(0, pr.techNext - pr.techPoints), math.floor(math.clamp(pr.techPoints / pr.techNext, 0, 1) * 100))
+								end
+								local ready = pr.understood >= 1 and pr.jointWait == 0
+								local status = if pr.understood < 1 then "지식 1개 필요" elseif pr.jointWait > 0 then "대기 중" else "공동 발표 가능"
+								local row = mkRow(content, "공동 발표 — " .. pr.name .. " · " .. status, sub, {
+									{ text = if ready then "함께 발표" else status, color = if ready then COLORS.gold else COLORS.grey, onClick = function() call("JointPresent", { disc = pr.disc }) end, enabled = ready },
 								}, 64)
+								local box = row:FindFirstChild("RowText")
+								if box and pr.techNext and pr.techNext > 0 then
+									local layout = box:FindFirstChildOfClass("UIListLayout")
+									if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+									box.RowHeading.LayoutOrder = 0
+									box.RowDecisionInfo.LayoutOrder = 1
+									local track = Instance.new("Frame")
+									track.Name = "ScholarJointTechTrack"
+									track.LayoutOrder = 2
+									track.Size = UDim2.new(1, -4, 0, 12)
+									track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
+									track.BorderSizePixel = 0
+									track.Parent = box
+									corner(track, 4)
+									local fill = Instance.new("Frame")
+									fill.Size = UDim2.fromScale(math.clamp(pr.techPoints / pr.techNext, 0, 1), 1)
+									fill.BackgroundColor3 = H.TONE.good
+									fill.BorderSizePixel = 0
+									fill.Parent = track
+									corner(fill, 4)
+								end
+								return row
 							end)
 						end
 					end
+					if #ac.launch > 0 then add(function() return mkHeader(content, "신제품 출시 · 화물 준비") end) end
 					for _, lr in ac.launch do
 						add(function()
-							local sub = string.format("개량 +%d%% · 싣고 있는 %d개 (%d개 필요)%s", lr.up, lr.have, lr.need, if not lr.open then " · 교역소 3단계 이상" elseif lr.wait > 0 then string.format(" · %d일 뒤 가능", lr.wait) else "")
-							return mkRow(content, "신제품 출시 — " .. lr.name .. " ✦", sub, {
-								{ text = "출시", color = COLORS.gold, onClick = function() call("Launch", { goodId = lr.goodId }) end, enabled = lr.open and lr.wait == 0 and lr.have >= lr.need },
-							}, 56)
+							local missing = math.max(0, lr.need - lr.have)
+							local ready = lr.open and lr.wait == 0 and lr.have >= lr.need
+							local status = if not lr.open then "교역소 3단계 필요" elseif lr.wait > 0 then string.format("%d일 뒤 가능", lr.wait) elseif missing > 0 then "화물 부족" else "출시 가능"
+							local sub = string.format("개량 +%d%% · 화물 %d/%d개\n부족 %d개 · %s", lr.up, lr.have, lr.need, missing, status)
+							local row = mkRow(content, lr.name .. " · " .. status, sub, {
+								{ text = if ready then "출시" else status, color = if ready then COLORS.gold else COLORS.grey, onClick = function() call("Launch", { goodId = lr.goodId }) end, enabled = ready },
+							}, 78)
+							local box = row:FindFirstChild("RowText")
+							if box and lr.need > 0 then
+								local layout = box:FindFirstChildOfClass("UIListLayout")
+								if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+								box.RowHeading.LayoutOrder = 0
+								box.RowDecisionInfo.LayoutOrder = 1
+								local track = mkBox(box, UDim2.new(), UDim2.new(1, -4, 0, 12), Color3.fromRGB(196, 176, 136))
+								track.Name = "ScholarLaunchCargoTrack"
+								track.LayoutOrder = 2
+								corner(track, 4)
+								local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(lr.have / lr.need, 0, 1), 1), if missing == 0 then H.TONE.good else UI_BRASS_DARK)
+								corner(fill, 4)
+							end
+							return row
 						end)
 					end
+					if #ac.buildings > 0 then add(function() return mkHeader(content, "특수 건축물") end) end
 					for _, b in ac.buildings do
 						add(function()
 							local sub = if b.built then b.summary .. " (건축 완료)" else string.format("%s · 건축비 %d코인%s", b.summary, b.cost, if b.can then "" else " · " .. tostring(b.why))
@@ -11747,19 +12193,58 @@ function RENDERERS.explore()
 							}, 64)
 						end)
 					end
+					add(function() return mkHeader(content, "박람회 · 출품 방식 비교") end)
 					add(function()
-					local pv = ac.expoPreview
-					local sub = if not ac.expoOpen then "교역소 2단계 이상에서 열려요" elseif ac.expoWait > 0 then string.format("%d일 뒤 열려요", ac.expoWait) else string.format("발견한 동물·식물·광물·화석·유물 중 가치 높은 %d점 + 개량 교역품(✦). 수상 %d회", ac.expoSlots, ac.medals)
-					if pv and ac.expoOpen and ac.expoWait == 0 then
-						sub ..= string.format("\n예상 점수 표본 %d · 박제 %d(-%d코인) · 생체 %d(-%d코인)", pv.specimen.score, pv.taxidermy.score, pv.taxidermy.fee, pv.live.score, pv.live.fee)
-					end
-					local can = ac.expoOpen and ac.expoWait == 0
-					return mkRow(content, "박람회 출품", sub, {
-						{ text = "표본", color = COLORS.green, onClick = function() call("Expo", { form = "specimen" }) end, enabled = can },
-						{ text = "박제", color = COLORS.gold, onClick = function() call("Expo", { form = "taxidermy" }) end, enabled = can },
-						{ text = "생체", color = COLORS.blue, onClick = function() call("Expo", { form = "live" }) end, enabled = can },
-					}, 72)
+						local sub = if not ac.expoOpen then "교역소 2단계 이상에서 열려요" elseif ac.expoWait > 0 then string.format("%d일 뒤 열려요", ac.expoWait) else string.format("출품 가능 방식 %d/3", readyExpo)
+						return mkRow(content, sub, string.format("전시 자리 %d개 · 개량 교역품 %d종 · 수상 %d회\n카드 점수는 교역품과 박물관 가산 전의 서버 미리보기예요.\n총점·순수익·명성은 세 방식의 동일 척도로 비교하며 실제 출품 시점에 확정돼요.", ac.expoSlots, goodsKinds, ac.medals), nil, 88)
 					end)
+					for _, form in { { "표본", "specimen", COLORS.green }, { "박제", "taxidermy", COLORS.gold }, { "생체", "live", COLORS.blue } } do
+						add(function()
+							local preview = pv and pv[form[2]]
+							local missing = if preview then math.max(0, preview.fee - view.player.coins) else 0
+							local empty = preview ~= nil and preview.pieces == 0 and goodsKinds == 0
+							local ready = can and preview ~= nil and not empty and missing == 0
+							local status = if not ac.expoOpen then "교역소 2단계 필요" elseif ac.expoWait > 0 then tostring(ac.expoWait) .. "일 대기" elseif not preview then "정보 없음" elseif empty then "전시품 없음" elseif missing > 0 then "자금 부족" else "출품 가능"
+							local sub = if preview then string.format("카드 %d/%d점 · 카드 점수 %d\n준비 비용 %s코인%s", preview.pieces, ac.expoSlots, preview.score, H.commas(preview.fee), if missing > 0 then " · 부족 " .. H.commas(missing) .. "코인" else "") else "미리보기 정보 없음"
+							local row = mkRow(content, form[1] .. " · " .. status, sub, {
+								{ text = if ready then form[1] .. " 출품" else status, color = if ready then form[3] else COLORS.grey, onClick = function() call("Expo", { form = form[2] }) end, enabled = ready },
+							}, 88)
+							local box = row:FindFirstChild("RowText")
+							if box and preview and ac.expoSlots > 0 then
+								local layout = box:FindFirstChildOfClass("UIListLayout")
+								if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+								box.RowHeading.LayoutOrder = 0
+								box.RowDecisionInfo.LayoutOrder = 1
+								local track = mkBox(box, UDim2.new(), UDim2.new(1, -4, 0, 12), Color3.fromRGB(196, 176, 136))
+								track.Name = "ScholarExpoOccupancyTrack"
+								track.LayoutOrder = 2
+								corner(track, 4)
+								local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(preview.pieces / ac.expoSlots, 0, 1), 1), if preview.pieces >= ac.expoSlots then H.TONE.good else UI_BRASS_DARK)
+								corner(fill, 4)
+							end
+							if box and preview and not empty and type(preview.totalScore) == "number" then
+								local layout = box:FindFirstChildOfClass("UIListLayout")
+								if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+								box.RowHeading.LayoutOrder = 0
+								box.RowDecisionInfo.LayoutOrder = 1
+								local metrics = {
+									{ name = "ScholarExpoScoreTrack", label = string.format("예상 총점 %d · %s", preview.totalScore, preview.medal or "메달 없음"), value = preview.totalScore, maximum = maximumScore, color = UI_BRASS_DARK },
+									{ name = "ScholarExpoProfitTrack", label = string.format("예상 순수익 %s%s코인", if preview.netCoins < 0 then "-" else "+", H.commas(math.abs(preview.netCoins))), value = math.abs(preview.netCoins), maximum = maximumProfit, color = if preview.netCoins < 0 then H.TONE.bad else H.TONE.good },
+									{ name = "ScholarExpoFameTrack", label = string.format("예상 명성 +%d", preview.fame), value = preview.fame, maximum = maximumFame, color = H.TONE.key },
+								}
+								for index, metric in metrics do
+									mkLabel(box, metric.label, 18, metric.color, true, 3 + (index - 1) * 2)
+									local track = mkBox(box, UDim2.new(), UDim2.new(1, -4, 0, 10), Color3.fromRGB(196, 176, 136))
+									track.Name = metric.name
+									track.LayoutOrder = 4 + (index - 1) * 2
+									corner(track, 4)
+									local fill = mkBox(track, UDim2.new(), UDim2.fromScale(math.clamp(metric.value / metric.maximum, 0, 1), 1), metric.color)
+									corner(fill, 4)
+								end
+							end
+							return row
+						end)
+					end
 				end
 			end
 
@@ -11882,7 +12367,7 @@ function H.showCardDetail(card)
 	local box = Instance.new("Frame")
 	box.AnchorPoint = Vector2.new(0.5, 0.5)
 	box.Position = UDim2.fromScale(0.5, 0.5)
-	box.Size = UDim2.fromScale(0.18, 0.94)
+	box.Size = UDim2.fromScale(0.18, 0.88)
 	box.BackgroundColor3 = brown
 	box.BorderSizePixel = 0
 	box.ClipsDescendants = true
@@ -11928,7 +12413,7 @@ function H.showCardDetail(card)
 		return h
 	end
 	mkLabel(body, fieldDef.name .. "  ·  " .. rarity, 14, brown, true, 0)
-	encHeading(card.name, 1).TextSize = 28
+	encHeading(card.name, 1).TextSize = 25
 	-- [원화 자리] 세로 7:10 빈 틀. 등록된 원화가 없으면 분야 색 틀만 보이고, 원화가 생기면 그 자리에 들어간다.
 	local artRow = Instance.new("Frame")
 	artRow.LayoutOrder = 2
@@ -12324,7 +12809,7 @@ function H.showCardDetail(card)
 	foldGradient.Transparency = NumberSequence.new(0.16, 1)
 	foldGradient.Parent = fold
 	tweens:Create(overlay, TweenInfo.new(0.22), { BackgroundTransparency = 0.44 }):Play()
-	tweens:Create(box, TweenInfo.new(0.32, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = UDim2.fromScale(0.97, 0.95) }):Play()
+	tweens:Create(box, TweenInfo.new(0.32, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = UDim2.fromScale(0.90, 0.88) }):Play()
 	local reveal = tweens:Create(fold, TweenInfo.new(0.36, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		Position = UDim2.fromScale(1, 0), BackgroundTransparency = 1,
 	})
@@ -13827,12 +14312,12 @@ do
 		yard = "yard", battle = "battle", war = "battle", gwent = "board", crew = "board", explore = "explore",
 	}
 	local KIND_TAB = {
-		visit = "route", field = "explore", discover = "explore", war_clear = "war", win = "battle",
+		visit = "route", field = "explore", discover = "explore", discover_card = "explore", war_clear = "war", win = "battle",
 		duel_leader = "gwent", understand = "scholar", understand_card = "scholar", chronicle = "quest", choice = "quest",
 	}
 
 	-- 지금 해야 할 단 하나: { text, why, tab, portId }
-	function H.nextStep()
+	function H.nextStep(questId)
 		if not view or not view.player then return nil end
 		local p, ship = view.player, view.ship or {}
 		local here = p.portId
@@ -13841,6 +14326,12 @@ do
 		-- 필수 동선 먼저, 선택 심화는 이후 안내한다. 해전 뒤 정비가 다른 의뢰에 묻히지 않게 한다.
 		local core = { intro_tavern_1 = true, intro_tavern_2 = true, intro_guild_1 = true, intro_admiral_1 = true, intro_guild_2 = true, intro_admiral_2 = true, intro_yard_1 = true, intro_yard_2 = true, intro_scholar_1 = true, intro_scholar_2 = true, intro_palace_1 = true, intro_palace_2 = true }
 		local active = (view.quests and view.quests.active) or {}
+		-- 명시적 의뢰 이동은 현재 서버 응답에 있는 해당 의뢰만 대상으로 삼는다.
+		local pick
+		if questId then
+			for _, q in active do if q.id == questId then pick = q; break end end
+			if not pick then return nil end
+		end
 		local hasStarter = false
 		for _, q in active do if q.starterGiver then hasStarter = true; break end end
 		local starterOffer
@@ -13848,7 +14339,7 @@ do
 			if q.starterGiver and (not starterOffer or core[q.id]) then starterOffer = q end
 			if starterOffer and core[starterOffer.id] then break end
 		end
-		if captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer and not hasStarter)) then
+		if not questId and captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer and not hasStarter)) then
 			if captain.step == "name" then return { text = "상인 길드 서기에게 이름 올리기", why = "선장 등록을 해야 교역을 할 수 있어", tab = "trade" } end
 			if captain.step == "companion" then return { text = "주점에서 첫 동료 맞이하기", why = "혼자서는 배를 몰 수 없어", tab = "board" } end
 			if captain.step ~= "done" then return { text = "떠돌이 화가에게 초상 받기", why = "선장 증명서에 쓸 초상이 필요해", tab = "status" } end
@@ -13857,7 +14348,7 @@ do
 		end
 		-- [통합 길잡이] 완료 보상과 실제 정비 조건을 먼저 확인한다.
 		for _, q in active do
-			if (q.progress or 0) >= (q.amount or math.huge) then
+			if (not questId or q.id == questId) and (q.progress or 0) >= (q.amount or math.huge) then
 				return { text = "의뢰 보상 받기 · " .. q.name, tab = "quest", quest = q, progress = "완료 조건 충족" }
 			end
 		end
@@ -13865,31 +14356,32 @@ do
 		local hullRatio = (ship.hull or 0) / math.max(1, ship.maxHull or 1)
 		local crewRatio = (ship.crew or 0) / math.max(1, ship.maxCrew or 1)
 		local coins = p.coins or 0
-		if hullRatio < 0.5 and (yard.missing or 0) > 0 and (yard.repairCost or math.huge) <= coins then
+		if not questId and hullRatio < 0.5 and (yard.missing or 0) > 0 and (yard.repairUnitCost or yard.repairCost or math.huge) <= coins then
 			return { text = "선체 수리 먼저 하기", tab = "yard", page = "maintenance", progress = string.format("선체 %d/%d", ship.hull, ship.maxHull), why = "전투·출항 전 정비 권장" }
 		end
-		if crewRatio < 0.5 and (yard.hireCost or math.huge) <= coins then
+		if not questId and crewRatio < 0.5 and (yard.hireCost or math.huge) <= coins then
 			return { text = "승조원 보충하기", tab = "yard", page = "maintenance", progress = string.format("승조원 %d/%d", ship.crew, ship.maxCrew) }
 		end
-		if (ship.supplies or 0) <= 8 and (ship.supplies or 0) < (ship.maxSupplies or 0) and (yard.supplyCost or math.huge) <= coins then
+		if not questId and (ship.supplies or 0) <= 8 and (ship.supplies or 0) < (ship.maxSupplies or 0) and (yard.supplyCost or math.huge) <= coins then
 			return { text = "보급품 확보하기", tab = "yard", page = "maintenance", progress = tostring(ship.supplies) .. "개 남음" }
 		end
-		local pick = nil
-		for _, q in active do
-			if q.starterGiver and (not pick or core[q.id]) then pick = q end
-			if pick and core[pick.id] then break end
-		end
-		if (not pick or (not core[pick.id] and starterOffer and core[starterOffer.id])) and starterOffer and not H.tutorialHidden and #active < 5 then
-			local target = starterOffer.starterGiver
-			if target == "diplomacy" and table.find(view.facilities or {}, "palace") then target = "harbor" end
-			return { text = (starterOffer.speaker or "담당자") .. "에게 입문 의뢰 받기", why = starterOffer.summary, tab = target }
-		end
-		if not pick then
+		if not questId then
 			for _, q in active do
-				if q.strand == "main" then pick = q; break end
+				if q.starterGiver and (not pick or core[q.id]) then pick = q end
+				if pick and core[pick.id] then break end
 			end
+			if (not pick or (not core[pick.id] and starterOffer and core[starterOffer.id])) and starterOffer and not H.tutorialHidden and #active < 5 then
+				local target = starterOffer.starterGiver
+				if target == "diplomacy" and table.find(view.facilities or {}, "palace") then target = "harbor" end
+				return { text = (starterOffer.speaker or "담당자") .. "에게 입문 의뢰 받기", why = starterOffer.summary, tab = target }
+			end
+			if not pick then
+				for _, q in active do
+					if q.strand == "main" then pick = q; break end
+				end
+			end
+			pick = pick or active[1]
 		end
-		pick = pick or active[1]
 		-- [지식 순환 길잡이] 서버 판정과 실제 의뢰 대상만 사용한다.
 		local knowledgeStep
 		local guide = view.knowledge and view.knowledge.reportGuide
@@ -13937,6 +14429,13 @@ do
 				knowledgeStep = { text = site.name .. (if site.fieldCheckpoint then " 탐험 이어하기" else " 탐험하기"), why = "새 지식 발견 후 학자에게 보고", tab = "explore", siteId = site.id, progress = tostring(#site.observableCards) .. "개 조사 가능" .. (if rareCount > 0 then " · 희귀 이상 " .. rareCount .. "개" else "") }
 			elseif remoteStudy and PortData.Ports[remoteStudy.studyPortId] then
 				knowledgeStep = { text = PortData.Ports[remoteStudy.studyPortId].name .. " 문헌 연구", why = remoteStudy.source, tab = "route", portId = remoteStudy.studyPortId }
+			elseif pick and pick.discoveryDestination then
+				local clue = pick.discoveryDestination
+				if clue.portId == here then
+					knowledgeStep = { text = clue.name .. " 탐험 조건 확인", tab = "explore", siteId = clue.siteId, block = clue.blocked }
+				else
+					knowledgeStep = { text = clue.name .. " 발견 장소로 출항하기", tab = "route", portId = clue.portId, why = "목표 또는 선행 지식의 실제 탐험 장소" }
+				end
 			elseif isReportQuest and targetCard then
 				knowledgeStep = { text = "대상 지식의 보고 조건 확인", tab = "scholar", why = pick.summary }
 			elseif not targetCard and guide and guide.blockedCount > 0 then
@@ -14071,7 +14570,9 @@ do
 					step.text, step.tab, step.portId, step.page = port .. "으로 출항해 납품하기", "route", pick.portId, nil
 					if missing > 0 then step.progress ..= " · 먼저 " .. tostring(math.min(owned, needed)) .. "개 납품" end
 				else
-					step.text, step.tab, step.goodId, step.page = good .. " " .. tostring(missing) .. "개 확보하기", "trade", pick.goodId, nil
+					step.text, step.tab, step.goodId, step.page = good .. " " .. tostring(if canBuy > 0 then canBuy else missing) .. "개 확보하기", "trade", pick.goodId, nil
+					-- 이전 거래의 수량을 물려받지 않고 현재 견적 내 수량으로 거래판을 연다.
+					step.tradeQty = math.max(1, canBuy)
 					if free == 0 then
 						step.block = "화물칸 부족 · 다른 화물 정리"
 					elseif not product then
@@ -14090,26 +14591,73 @@ do
 						end
 					end
 				end
-			elseif (pick.kind == "field" or pick.kind == "visit") and pick.portId and pick.portId ~= here then
+			-- [이야기 길잡이] 지정 장소에서만 진행되는 발견 의뢰도 실제 목적지와 현장 상세로 연결한다.
+			elseif (pick.kind == "field" or pick.kind == "visit" or pick.kind == "discover_card") and pick.portId and pick.portId ~= here then
 				step.text, step.tab, step.portId, step.page = (pick.portName or "목적지") .. "으로 출항하기", "route", pick.portId, nil
-			elseif pick.kind == "field" and pick.exploreSite then
+			elseif (pick.kind == "field" or pick.kind == "discover_card") and pick.exploreSite then
+				step.tab, step.page, step.siteId = "explore", nil, pick.exploreSite
+				local foundSite = false
 				for _, site in view.sites or {} do
 					if site.id == pick.exploreSite then
-						step.siteId = site.id
+						foundSite = true
+						step.text = site.name .. (if site.fieldCheckpoint then " 탐험 이어하기" else " 탐험하기")
 						if not site.unlocked then step.block = site.locked or "탐험 조건 확인"
 						elseif site.left == 0 then step.block = "남은 조사 기회 없음 · 의뢰 조건 확인" end
 						break
 					end
 				end
+				if not foundSite then step.block = "현재 항구에 지정 탐험지가 없음 · 의뢰 조건 확인" end
+			elseif pick.kind == "starter_repair" and yard.field then
+				-- 응급 수리는 60%까지만 가능하다. 완료할 수 있는 조선항으로 안내하되 기존 항해 조건은 재검사한다.
+				local best, bestReady
+				for _, route in view.routes or {} do
+					if route.yard and not route.locked then
+						local ready = route.supplies <= (ship.supplies or 0) and (route.coal or 0) <= (ship.coal or 0)
+						if not best or (ready and not bestReady) or (ready == bestReady and route.distanceKm < best.distanceKm) then
+							best, bestReady = route, ready
+						end
+					end
+				end
+				if best then
+					step.text, step.tab, step.portId, step.page = best.name .. " 조선소에서 완전 수리하기", "route", best.id, nil
+					step.why = "현재 항구는 응급 수리만 가능 · 선체 최대 내구도 필요"
+				else
+					step.text, step.tab, step.page = "해도에서 조선항 찾기", "map", nil
+					step.block = "현재 개방된 조선항 항로 없음 · 항해 조건 확인"
+				end
+			elseif pick.kind == "starter_deck" then
+				step.deck = true
+			elseif pick.kind == "starter_practice" or pick.id == "intro_card_3" then
+				step.cardBattle = true
 			elseif pick.kind == "war_clear" and pick.warId then
-				for _, war in view.wars or {} do
-					if war.id == pick.warId then step.warId = war.id; step.block = war.blocked; break end
+				-- 이야기 작전은 지정 항구에 먼저 도착해야 한다. 진행 중인 작전은 기존 이어하기를 사용한다.
+				if view.war and view.war.id == pick.warId then
+					step.text, step.tab, step.page, step.warId = "진행 중인 이야기 함대전 확인", "war", nil, pick.warId
+				elseif pick.portId and pick.portId ~= here then
+					step.text, step.tab, step.portId, step.page = (pick.portName or "작전 항구") .. "으로 출항하기", "route", pick.portId, nil
+				else
+					step.tab, step.page, step.warId = "war", nil, pick.warId
+					local foundWar = false
+					for _, war in view.wars or {} do
+						if war.id == pick.warId then
+							foundWar = true
+							step.text = war.name .. " 작전 확인"
+							step.block = war.blocked
+							break
+						end
+					end
+					if not foundWar then step.block = "지정 작전이 아직 열리지 않았어요 · 이야기 조건 확인" end
 				end
 			end
 		else
 			step = if knowledgeStep and not knowledgeStep.block then knowledgeStep else freeStep or knowledgeStep
 		end
 		if step then
+			-- 해전 목표가 전투 기록이나 스킬 편성에 머물지 않게 실제 출격 화면을 지정한다.
+			if step.tab == "battle" and not step.page then step.page = "sortie" end
+			if step.tab == "battle" and view.war and step.page == "sortie" then
+				step.text, step.tab, step.page, step.warId = "진행 중인 함대전 확인", "war", nil, view.war.id
+			end
 			if (step.tab == "battle" or step.tab == "war") and (hullRatio < 0.5 or crewRatio < 0.5) then
 				step.block = "선체·승조원 부족 · 정비 조건 확인"
 				step.text, step.tab, step.page = "전투 전에 정비 확인", "yard", "maintenance"
@@ -14124,7 +14672,26 @@ do
 				elseif route.locked then
 					step.block = tostring(route.locked)
 					step.tab = route.blockTab or "route"
-					if step.tab == "scholar" then step.text = "필요한 항해 지식 확인·보고"
+					if step.tab == "scholar" then
+						step.text = "필요한 항해 지식 확인·보고"
+						-- 실제 항로 잠금 판정에서 받은 카드만 확인한다. 발견 전이면 기존 도감의 획득 과정으로 연결한다.
+						local cards, pending, seen = {}, {}, {}
+						for _, card in (view.codex and view.codex.cards) or {} do cards[card.id] = card end
+						for _, id in route.missingKnowledge or {} do table.insert(pending, id) end
+						while #pending > 0 do
+							local id = table.remove(pending)
+							local card = cards[id]
+							if card and not seen[id] then
+								seen[id] = true
+								if not card.found then
+									step.text = "필요한 항해 지식 발견 방법 확인"
+									step.knowledgeCardId = id
+									step.why = card.source
+									break
+								end
+								for _, need in card.prerequisites or {} do table.insert(pending, need) end
+							end
+						end
 					elseif step.tab == "explore" then step.text = "탐험으로 모험 레벨 올리기" end
 				elseif (ship.hull or 0) < (ship.maxHull or 1) * 0.2 then
 					step.block = "선체 20% 미만 · 수리 필요"
@@ -14162,6 +14729,31 @@ do
 						step.block = string.format("출항 준비 부족 · 보급 %d · 석탄 %d", supply, coal)
 						if supply > 0 then step.text, step.tab, step.page = "보급품 채우기", "yard", "maintenance"
 						else step.text, step.tab, step.goodId = "석탄 확보하기", "trade", "coal" end
+					end
+					-- 보급 구매는 서버와 같은 단가 및 잔액 한도에서만 추천한다.
+					if step.tab == "yard" and step.page == "maintenance" and supply > 0 then
+						local needed = math.min(supply, math.max(0, (ship.maxSupplies or 0) - (ship.supplies or 0)))
+						local unit = yard.supplyCost or math.huge
+						local affordable = math.min(needed, math.floor(coins / math.max(1, unit)))
+						if affordable < needed then
+							step.block ..= string.format(" · 보급 %d개 중 지금 %d개 구매 가능", needed, affordable)
+						end
+						if needed > 0 and affordable == 0 then
+							-- 다른 진행 중인 납품 물품과 증기선 연료는 자금 마련 후보에서 제외한다.
+							local reserved = {}
+							for _, q in active do if q.kind == "deliver" and q.goodId then reserved[q.goodId] = true end end
+							local best, bestValue = nil, 0
+							for _, g in view.goods or {} do
+								local value = g.sellTotals and g.sellTotals[1] or 0
+								if not reserved[g.id] and not (ship.steam and g.id == "coal") and (g.owned or 0) > 0 and (g.absorb or 0) > 0 and value > bestValue then best, bestValue = g, value end
+							end
+							if best then
+								step.text, step.tab, step.page, step.goodId, step.tradeQty = best.name .. " 여유 화물 판매 검토", "trade", nil, best.id, 1
+							else
+								step.text, step.tab, step.page = "주점 일감으로 보급비 마련 검토", "board", nil
+								step.block ..= " · 판매할 여유 화물 없음"
+							end
+						end
 					end
 				end
 			end
@@ -14371,7 +14963,12 @@ do
 		chip.AnchorPoint = Vector2.new(0.5, 0)
 		if not inMenu then
 			chip.Size = UDim2.fromOffset(w, chipHeight)
-			chip.Position = UDim2.fromOffset(H.nextChipCenter or vp.X / 2, H.nextChipTop or 8)
+			local chipTop = H.nextChipTop or 8
+			local chatter = hud:FindFirstChild("CompanionChatter")
+			if chatter and chatter.Visible and chipTop + chipHeight > chatter.Position.Y.Offset and chipTop < chatter.Position.Y.Offset + chatter.Size.Y.Offset then
+				chipTop = chatter.Position.Y.Offset + chatter.Size.Y.Offset + H.mobileUI.Gap
+			end
+			chip.Position = UDim2.fromOffset(H.nextChipCenter or vp.X / 2, chipTop)
 		end
 		chip.StepText.Text = step.text
 		local detail = step.block or step.progress or step.why
@@ -14405,12 +15002,22 @@ do
 		for _, q in (view.quests and view.quests.active) or {} do
 			if (q.progress or 0) >= (q.amount or math.huge) then rewards += 1 end
 		end
+		-- 상단 목표 띠와 일지에 이미 있는 현재 목표·빈 보상 안내는 반복하지 않는다.
+		if not alternative and (not counsel or duplicateAdvice) and rewards == 0 then return end
 		add(function()
 			local row = Instance.new("Frame")
 			row.Name = "MenuHomeStrip"
-			local cardCount = if duplicateAdvice then 2 else 3
-			local compact = content.AbsoluteSize.X < 606
-			local cardHeight = 144
+			local cardCount = (if alternative or (counsel and not duplicateAdvice) then 1 else 0) + (if rewards > 0 then 1 else 0)
+			local compact = content.AbsoluteSize.X < 420
+			local cardHeight = 96
+			-- 추천 카드의 원문을 잃지 않도록 실제 폭에서 필요한 만큼만 높인다.
+			local adviceBody = if alternative then alternative.text .. "\n" .. tostring(alternative.progress or "") elseif counsel and not duplicateAdvice then tostring(counsel.text) else ""
+			if adviceBody ~= "" then
+				local width = math.max(1, content.AbsoluteSize.X - 6)
+				local cellWidth = if compact then width else (width - 6 * (cardCount - 1)) / cardCount
+				local measured = game:GetService("TextService"):GetTextSize(adviceBody, 13, Enum.Font.Gotham, Vector2.new(math.max(1, cellWidth - 16), 10000))
+				cardHeight = math.max(cardHeight, measured.Y + 52)
+			end
 			row.Size = UDim2.new(1, -6, 0, if compact then cardCount * (cardHeight + 6) - 6 else cardHeight)
 			row.BackgroundTransparency = 1
 			local grid = Instance.new("UIGridLayout")
@@ -14465,7 +15072,8 @@ do
 				t.Size = UDim2.new(1, -16 - inset, 0, 32)
 				t.TextWrapped = true
 				t.AutomaticSize = Enum.AutomaticSize.None
-				local d = mkLabel(b, body, 16, if frameArt then INK else Color3.fromRGB(250, 244, 230), false)
+				local summary = if order == 2 and alternative then alternative.text .. "\n" .. tostring(alternative.progress or "") else body
+				local d = mkLabel(b, summary, 16, if frameArt then INK else Color3.fromRGB(250, 244, 230), false)
 				d.ZIndex = b.ZIndex + 1
 				d.Position = UDim2.fromOffset(8, 40)
 				d.Size = UDim2.new(1, -16, 0, cardHeight - 48)
@@ -14490,14 +15098,12 @@ do
 					end)
 				end
 			end
-			local objective = if step then step.text .. (if step.progress then "\n" .. step.progress else "") .. (if step.block then "\n주의 · " .. step.block else "") else "자유롭게 교역해 봐"
-			cell(1, "지금 할 일", objective, if step and step.block then COLORS.red else Color3.fromRGB(58, 98, 64), step and step.tab or nil)
 			if alternative then
-				cell(2, "대체 의뢰", alternative.text .. "\n" .. alternative.progress, Color3.fromRGB(58, 98, 64), alternative.tab)
-			elseif not duplicateAdvice then
-				cell(2, "추천", counsel and tostring(counsel.text) or "시세가 싼 특산품을 찾아봐", Color3.fromRGB(64, 78, 112), counsel and counsel.tab or "trade")
+				cell(2, "대체 의뢰", alternative.text .. "\n" .. tostring(alternative.progress or ""), Color3.fromRGB(58, 98, 64), alternative.tab)
+			elseif counsel and not duplicateAdvice then
+				cell(2, "추천", tostring(counsel.text), Color3.fromRGB(64, 78, 112), counsel.tab)
 			end
-			cell(3, if rewards > 0 then "보상 받기" else "보상 현황", if rewards > 0 then string.format("받을 보상 %d개", rewards) else "받을 보상 없음", if rewards > 0 then Color3.fromRGB(140, 98, 34) else Color3.fromRGB(90, 84, 76), if rewards > 0 then "quest" else nil)
+			if rewards > 0 then cell(3, "보상 받기", string.format("받을 보상 %d개", rewards), Color3.fromRGB(140, 98, 34), "quest") end
 			return row
 		end)
 	end
@@ -14513,7 +15119,7 @@ do
 	-- 일지의 인과 카드: 장 제목 + 4칸 + 지난/다음 이야기 + 바로 가기
 	function H.questCauseCard(q)
 		if not (q.problem or q.chapter or q.prevEnding) then return end
-		local step = H.nextStep and H.nextStep()
+		local step = H.nextStep and H.nextStep(q.id)
 		local doText = if step and step.quest and step.quest.id == q.id then step.text else q.summary
 		add(function()
 			local frameArt = AssetIds["CardArt/ui_frame_card"]
@@ -14629,14 +15235,15 @@ do
 				nx.Size = UDim2.new(1, 0, 0, 0)
 			end
 			local matching = step and step.quest and step.quest.id == q.id
-			local actionTab = if matching then step.tab else q.starterTab
+			local actionTab = if matching then step.tab else nil
 			if matching and step.block then
 				local warning = mkLabel(card, "막힌 조건 · " .. step.block, 17, H.TONE.bad, true, 20)
 				warning.Size = UDim2.new(1, 0, 0, 0)
 			end
 			if actionTab then
 				local go = mkButton(card, "▶ 지금 할 일로 가기", COLORS.green, UDim2.new(1, 0, 0, 44), function()
-					if matching then H.goAdvice(actionTab, step) else openTab(actionTab, nil, nil, q.starterPage) end
+					local latest = H.nextStep(q.id)
+					if latest then H.goAdvice(latest.tab, latest) end
 				end, true)
 				go.LayoutOrder = 21
 			end
@@ -14669,7 +15276,7 @@ do
 		shell.Name = "QuestRewardPanel"
 		shell.AnchorPoint = Vector2.new(0.5, 0.5)
 		shell.Position = UDim2.fromScale(0.5, 0.5)
-		shell.Size = UDim2.new(1, -28, 0.88, 0)
+		shell.Size = UDim2.fromScale(0.90, 0.82)
 		shell.BackgroundColor3 = Color3.fromRGB(246, 234, 206)
 		shell.BorderSizePixel = 0
 		shell.Parent = root
@@ -15116,7 +15723,7 @@ do
 		local box = Instance.new("Frame")
 		box.AnchorPoint = Vector2.new(0.5, 0.5)
 		box.Position = UDim2.fromScale(0.5, 0.5)
-		box.Size = UDim2.new(1, -24, 1, -24)
+		box.Size = UDim2.fromScale(0.90, 0.88)
 		box.BackgroundColor3 = Color3.fromRGB(44, 30, 28)
 		box.BorderSizePixel = 0
 		box.Parent = g
@@ -15276,7 +15883,7 @@ do
 		st.Thickness = 3
 		st.Parent = box
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
-		local boxWidth, boxHeight = math.min(460, math.max(1, vp.X - 24)), math.min(460, math.max(1, vp.Y - 24))
+		local boxWidth, boxHeight = math.min(420, math.max(1, math.floor(vp.X * 0.90))), math.min(420, math.max(1, math.floor(vp.Y * 0.88)))
 		box.Size = UDim2.fromOffset(boxWidth, boxHeight)
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		local title = mkLabel(box, "흥정 · " .. tostring(goodName or ""), 18, INK, true)
@@ -16276,7 +16883,7 @@ do
 			table.insert(lines, { captain = true, speaker = captain.name or player.DisplayName, role = "선장",
 				talk = { name = captain.name, key = tostring(captain.portrait or "") }, text = "\"" .. pool[seed % #pool + 1] .. "\"" })
 		end
-		local step = H.nextStep and H.nextStep()
+		local step = H.nextStep and H.nextStep(q.id)
 		local todo = if step and step.quest and step.quest.id == q.id then step.text else q.summary
 		table.insert(lines, { speaker = talk.name, role = talk.role, talk = talk,
 			text = (if q.problem then "왜? " .. tostring(q.problem) .. "\n" else "") .. "▶ 할 일: " .. tostring(todo) .. (if q.result then "\n✦ 하면: " .. tostring(q.result) else "") })
@@ -18163,7 +18770,7 @@ function RENDERERS.encyclopedia()
 	H.encyclopediaBookmarkId = cx.bookmarkId
 	local articles = require(Shared:WaitForChild("KnowledgeCards")).Articles
 	local all, groups, known, byId = {}, { { id = "all", name = "전체" } }, {}, {}
-	local fieldCounts, explained, pictured = {}, 0, 0
+	local fieldCounts, fieldTotals, explained, pictured = {}, {}, 0, 0
 	local collectedOriginals = 0
 	-- [해전 원화 화첩] 기존 소장 목록과 등록된 동일 ID의 승인 원화만 가져온다.
 	-- 백과 발견 수, 전투 카드 수, 강화, 보상, 저장 구조에는 영향을 주지 않는다.
@@ -18173,19 +18780,24 @@ function RENDERERS.encyclopedia()
 	local motionCards = { ea_03 = true, ea_04 = true, ea_05 = true, ea_08 = true, ea_09 = true,
 		ea_10 = true, ea_12 = true, ea_13 = true, ea_14 = true, ea_15 = true, ea_16 = true, ea_17 = true }
 	for _, card in (cx.cards or {}) do
+		-- 미발견 항목은 분야별 수량만 집계하고 독서·검색 자료에는 넣지 않는다.
+		local key = card.field or ""
+		fieldTotals[key] = (fieldTotals[key] or 0) + 1
+		if card.field and not known[card.field] then
+			known[card.field] = true
+			local group = findField(card.field)
+			table.insert(groups, { id = card.field, name = if group then group.name else tostring(card.field) })
+		end
 		if card.found then
 			table.insert(all, card)
 			byId[card.id] = card
-			fieldCounts[card.field or ""] = (fieldCounts[card.field or ""] or 0) + 1
+			fieldCounts[key] = (fieldCounts[key] or 0) + 1
 			if articles[card.id] then explained += 1 end
 			if type(card.image) == "string" and card.image ~= "" then pictured += 1 end
-			if card.field and not known[card.field] then
-				known[card.field] = true
-				local group = findField(card.field)
-				table.insert(groups, { id = card.field, name = if group then group.name else tostring(card.field) })
-			end
 		end
 	end
+	local knowledgeTotal = #(cx.cards or {})
+	local knowledgeFound = #all
 	for cardId, quantity in owned do
 		if type(cardId) == "string" and type(quantity) == "number" and quantity > 0
 			and string.match(cardId, "^%a%a_%d%d$") and not byId[cardId] then
@@ -18262,11 +18874,40 @@ function RENDERERS.encyclopedia()
 		end
 	end
 	if H.dexClean ~= false then
-		add(function() return mkHeader(content, string.format("세계 백과 · %d / %d", cx.found or (#all - collectedOriginals), cx.total or #all)) end)
+		add(function() return mkHeader(content, string.format("세계 백과 · %d / %d", knowledgeFound, knowledgeTotal)) end)
 	else
 	add(function() return mkHeader(content, string.format("대항해 지식 대백과 · 지식 %d / %d · 해전 원화 %d",
-		cx.found or (#all - collectedOriginals), cx.total or #all, collectedOriginals)) end)
+		knowledgeFound, knowledgeTotal, collectedOriginals)) end)
 	add(function() return mkLabel(content, string.format("장문 해설 %d장 · 등록 도판 %d장 · 미발견 지식은 비공개", explained, pictured), 15, INK_SOFT, false) end)
+	end
+	-- 현재 분야의 수집 현황은 검색 결과와 분리한다. 해전 원화는 지식 분모에 합치지 않는다.
+	if fieldId ~= "ArtGallery" then
+		local total = if fieldId == "all" then knowledgeTotal else fieldTotals[fieldId] or 0
+		local got = if fieldId == "all" then knowledgeFound else fieldCounts[fieldId] or 0
+		add(function()
+			local row = mkRow(content, groupName .. " 수집 현황",
+				if total > 0 then string.format("발견 %d/%d · %d%%\n미발견 %d", got, total, math.floor(got / total * 100), total - got) else "수집 정보 없음", nil, 80)
+			row.Name = "EncyclopediaCollectionOverview"
+			local box = row:FindFirstChild("RowText")
+			if box and total > 0 then
+				local track = Instance.new("Frame")
+				track.Name = "EncyclopediaCollectionTrack"
+				track.Size = UDim2.new(1, -4, 0, 12)
+				track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
+				track.BorderSizePixel = 0
+				track.Parent = box
+				corner(track, 5)
+				local fill = Instance.new("Frame")
+				fill.Size = UDim2.fromScale(got / total, 1)
+				fill.BackgroundColor3 = H.TONE.good
+				fill.BorderSizePixel = 0
+				fill.Parent = track
+				corner(fill, 5)
+			end
+			return row
+		end)
+	else
+		add(function() return mkLabel(content, string.format("보유 원화 %d장 · 지식 수집률과 별도", collectedOriginals), 16, INK, true) end)
 	end
 	if #queryWords > 0 or fieldId ~= "all" then
 		add(function() return mkLabel(content, string.format("%s · 검색 결과 %d/%d장", groupName, #found, if fieldId == "all" then #all else (fieldCounts[fieldId] or 0)), 16, INK, true) end)
@@ -18322,13 +18963,13 @@ function RENDERERS.encyclopedia()
 
 	-- [분야/장 목차] 발견 기록을 재활용하며 12장 단위로만 표시해 모바일 부하를 줄인다.
 	if H.encyclopediaIndexOpen then
-		add(function() return mkLabel(content, "분야별 목차 · 발견한 지식", 18, INK, true) end)
+		add(function() return mkLabel(content, "분야별 목차 · 발견과 미발견 현황", 18, INK, true) end)
 		add(function()
-			local columns = if content.AbsoluteSize.X >= 620 then 3 else 2
+			local columns = if content.AbsoluteSize.X >= 660 then 3 elseif content.AbsoluteSize.X >= 440 then 2 else 1
 			local frame = Instance.new("Frame")
 			frame.Name = "EncyclopediaFieldIndex"
 			frame.BackgroundTransparency = 1
-			frame.Size = UDim2.new(1, -8, 0, math.ceil(#groups / columns) * 49 + 6)
+			frame.Size = UDim2.new(1, -8, 0, math.ceil(#groups / columns) * 106 + 6)
 			-- [중세 문양 책갈피] 한 장의 승인 삽화 시트를 모든 분야에 재사용한다.
 			local sheet = AssetIds["CardArt/ency_tab_sheet"]
 			local cells = { Zoology = 0, Botany = 1, Mineral = 2, Site = 3, Architecture = 3,
@@ -18339,19 +18980,25 @@ function RENDERERS.encyclopedia()
 			for i, g in groups do
 				local col = (i - 1) % columns
 				local row = math.floor((i - 1) / columns)
-				local total = if g.id == "all" then #all else fieldCounts[g.id] or 0
+				local got = if g.id == "all" then knowledgeFound else fieldCounts[g.id] or 0
+				local total = if g.id == "all" then knowledgeTotal else fieldTotals[g.id] or 0
+				local isGallery = g.id == "ArtGallery"
+				local status = if isGallery then string.format("보유 %d장", collectedOriginals)
+					elseif total > 0 then string.format("발견 %d/%d · %d%%\n미발견 %d", got, total, math.floor(got / total * 100), total - got)
+					else "수집 정보 없음"
 				local selectedField = g.id
-				local button = mkButton(frame, g.name .. " · " .. tostring(total),
+				local button = mkButton(frame, g.name .. "\n" .. status,
 					if g.id == fieldId then COLORS.gold else COLORS.blue,
-					UDim2.new(1 / columns, -7, 0, 43), function()
+					UDim2.new(1 / columns, -7, 0, 100), function()
 						H.encyclopediaCategoryId = selectedField
 						H.encyclopediaIndexOpen = false
 						H.encyclopediaPage = 1
 						H.encyclopediaIndexPage = 1
 						render()
 					end, true)
-				button.Position = UDim2.new(col / columns, 3, 0, row * 49 + 3)
+				button.Position = UDim2.new(col / columns, 3, 0, row * 106 + 3)
 				button.TextSize = 15
+				button.Name = "EncyclopediaFieldProgress"
 				local cell = cells[g.id] or 15
 				if sheet then
 					local holder = Instance.new("Frame")
@@ -18359,7 +19006,7 @@ function RENDERERS.encyclopedia()
 					holder.BackgroundTransparency = 1
 					holder.ClipsDescendants = true
 					holder.Size = UDim2.fromOffset(36, 36)
-					holder.Position = UDim2.fromOffset(4, 3)
+					holder.Position = UDim2.fromOffset(10, 16)
 					holder.ZIndex = button.ZIndex + 2
 					holder.Parent = button
 					local art = Instance.new("ImageLabel")
@@ -18370,26 +19017,50 @@ function RENDERERS.encyclopedia()
 					art.ScaleType = Enum.ScaleType.Stretch
 					art.ZIndex = holder.ZIndex
 					art.Parent = holder
-					local caption = button:FindFirstChild("PrintedCaption")
-					if not caption then
-						caption = Instance.new("TextLabel")
-						caption.Name = "PrintedCaption"
-						caption.BackgroundTransparency = 1
-						caption.Text = button.Text
-						caption.TextColor3 = button.TextColor3
-						caption.Font = button.Font
-						caption.TextSize = 15
-						caption.ZIndex = button.ZIndex + 2
-						caption.Parent = button
-					end
-					button.TextTransparency = 1
-					if caption:IsA("TextLabel") then
-						caption.Position = UDim2.fromOffset(44, 1)
-						caption.Size = UDim2.new(1, -49, 1, -2)
-						caption.TextWrapped = true
-						caption.TextSize = 14
-						caption.TextXAlignment = Enum.TextXAlignment.Left
-					end
+				end
+				local caption = button:FindFirstChild("PrintedCaption")
+				if not caption then
+					caption = Instance.new("TextLabel")
+					caption.Name = "PrintedCaption"
+					caption.BackgroundTransparency = 1
+					caption.Text = button.Text
+					caption.TextColor3 = button.TextColor3
+					caption.Font = button.Font
+					caption.ZIndex = button.ZIndex + 2
+					caption.Active = false
+					caption.Parent = button
+				end
+				button.TextTransparency = 1
+				if caption:IsA("TextLabel") then
+					local left = if sheet then 52 else 12
+					caption.Position = UDim2.fromOffset(left, 5)
+					caption.Size = UDim2.new(1, -left - 12, 0, 72)
+					caption.TextWrapped = true
+					caption.TextTruncate = Enum.TextTruncate.None
+					caption.TextSize = 15
+					caption.TextXAlignment = Enum.TextXAlignment.Left
+					caption.TextYAlignment = Enum.TextYAlignment.Center
+				end
+				if not isGallery and total > 0 then
+					local track = Instance.new("Frame")
+					track.Name = "EncyclopediaFieldTrack"
+					track.Size = UDim2.new(1, -24, 0, 10)
+					track.Position = UDim2.fromOffset(12, 82)
+					track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
+					track.BorderSizePixel = 0
+					track.ZIndex = button.ZIndex + 3
+					track.Active = false
+					track.Parent = button
+					corner(track, 5)
+					local fill = Instance.new("Frame")
+					fill.Name = "EncyclopediaFieldFill"
+					fill.Size = UDim2.fromScale(got / total, 1)
+					fill.BackgroundColor3 = H.TONE.good
+					fill.BorderSizePixel = 0
+					fill.ZIndex = track.ZIndex + 1
+					fill.Active = false
+					fill.Parent = track
+					corner(fill, 5)
 				end
 			end
 			return frame
@@ -18439,7 +19110,7 @@ function RENDERERS.encyclopedia()
 	if #found == 0 then
 		add(function()
 			local hint = if #all == 0 then "탐험과 학자 보고로 발견하면 이곳에 기록돼."
-				else "검색어 또는 분야에 해당하는 책이 없어. 전체 목차를 열어 줘."
+				elseif fieldId ~= "all" and fieldId ~= "ArtGallery" and (fieldCounts[fieldId] or 0) == 0 then "아직 이 분야를 발견하지 않았어. 지식 카드 목록에서 탐구 경로를 확인해." else "검색어 또는 분야에 해당하는 책이 없어. 전체 목차를 열어 줘."
 			return mkRow(content, "읽을 지식이 없어", hint, {}, 80)
 		end)
 		return
@@ -18928,11 +19599,11 @@ function RENDERERS.tech()
 	end)
 	root.Destroying:Connect(function() resize:Disconnect() end)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutWorkspace)
-	local progress = mkRow(list, string.format("연구 %d / %d", completed, #view.tech),
+	local progress = mkRow(list, if #view.tech > 0 then string.format("연구 %d / %d · %d%%", completed, #view.tech, math.floor(completed / #view.tech * 100)) else "연구 정보 없음",
 		string.format("연구 가능 %d · 조건 잠금 %d · 자금 부족 %d", affordable, blocked, shortFunds), nil, 104)
 	progress.LayoutOrder = 0
 	local progressText = progress:FindFirstChild("RowText")
-	if progressText then
+	if progressText and #view.tech > 0 then
 		local track = Instance.new("Frame")
 		track.Name = "ResearchProgress"
 		track.Size = UDim2.new(1, -4, 0, 12)
@@ -18945,7 +19616,7 @@ function RENDERERS.tech()
 		local previous = H.lastResearchProgress
 		H.lastResearchProgress = completed
 		local advanced = previous ~= nil and previous < completed and not game:GetService("GuiService").ReducedMotionEnabled
-		fill.Size = UDim2.fromScale(if advanced then previous / math.max(1, #view.tech) else ratio, 1)
+		fill.Size = UDim2.fromScale(if advanced then math.clamp(previous / #view.tech, 0, 1) else ratio, 1)
 		if advanced then
 			game:GetService("TweenService"):Create(fill, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromScale(ratio, 1) }):Play()
 		end
@@ -18992,17 +19663,18 @@ function RENDERERS.tech()
 			elseif not ready then "자금 부족" else "연구 가능"
 		local met = 0
 		for _, req in t.requirements or {} do if req.met then met += 1 end end
-		local requirementsText = if t.requirements then string.format("\n선행 조건 %d/%d", met, #t.requirements) else ""
-		local row = mkRow(list, t.name, status .. " · " .. H.commas(t.cost or 0) .. " 코인" .. requirementsText, nil, 86)
+		local requirementsText = if not t.requirements then "" elseif #t.requirements == 0 then "\n선행 조건 없음" else string.format("\n선행 조건 %d/%d · %d%%", met, #t.requirements, math.floor(met / #t.requirements * 100))
+		local decision = if t.owned then "" elseif t.blocked then "\n" .. t.blocked elseif not ready then "\n부족 " .. H.commas(math.max(0, (t.cost or 0) - coins)) .. "코인" else ""
+		local row = mkRow(list, t.name, status .. " · " .. H.commas(t.cost or 0) .. " 코인" .. requirementsText .. decision, nil, 78)
 		row.Name = "ResearchTechnology_" .. tostring(t.id)
 		row.LayoutOrder = i + 1
 		local rowText = row:FindFirstChild("RowText")
-		if rowText and t.requirements then
+		if rowText and t.requirements and #t.requirements > 0 then
 			local total = #t.requirements
 			local track = mkBox(rowText, UDim2.new(), UDim2.new(1, -6, 0, 10), Color3.fromRGB(199, 181, 151))
 			track.Name = "ResearchListRequirementMeter"
 			corner(track, 4)
-			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(if total == 0 then 1 else met / total, 1), if met == total then Color3.fromRGB(47, 122, 58) else UI_BRASS_DARK)
+			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(met / total, 1), if met == total then Color3.fromRGB(47, 122, 58) else UI_BRASS_DARK)
 			corner(fill, 4)
 		end
 		local key = if t.owned then "cc0_yes" elseif state == "blocked" then "lock" elseif state == "funds" then "coin" else "tech"
@@ -19071,18 +19743,41 @@ function RENDERERS.tech()
 			corner(fill, 4)
 		end
 		local met, total = 0, #(t.requirements or {})
-		for _, req in t.requirements or {} do if req.met then met += 1 end end
-		local chain = mkRow(detail, "기술 계보 · 해금 조건", if t.requirements then string.format("선행 조건 %d/%d 충족", met, total) else "선행 조건 정보 미수신", nil, 90)
+		local cardMet, cardTotal, techMet, techTotal = 0, 0, 0, 0
+		for _, req in t.requirements or {} do
+			if req.met then met += 1 end
+			if req.kind == "card" then
+				cardTotal += 1
+				if req.met then cardMet += 1 end
+			elseif req.kind == "tech" then
+				techTotal += 1
+				if req.met then techMet += 1 end
+			end
+		end
+		local conditions = if not t.requirements then "선행 조건 정보 미수신" elseif total == 0 then "선행 조건 없음"
+			else string.format("선행 조건 %d/%d 충족 · %d%%\n미충족 %d개", met, total, math.floor(met / total * 100), total - met)
+		local chain = mkRow(detail, "기술 계보 · 해금 조건", conditions, nil, 90)
 		chain.Name = "ResearchPrerequisiteProgress"
 		chain.LayoutOrder = 2
 		local chainBox = chain:FindFirstChild("RowText")
-		if chainBox and t.requirements then
-			local track = mkBox(chainBox, UDim2.new(), UDim2.new(1, -6, 0, 12), Color3.fromRGB(199, 181, 151))
-			corner(track, 4)
-			local fill = mkBox(track, UDim2.new(), UDim2.fromScale(if total == 0 then 1 else met / total, 1), Color3.fromRGB(47, 122, 58))
-			corner(fill, 4)
+		if chainBox and t.requirements and total > 0 then
+			for _, spec in { { "전체 조건", met, total }, { "지식 카드", cardMet, cardTotal }, { "선행 기술", techMet, techTotal } } do
+				local got, maximum = spec[2], spec[3]
+				if maximum > 0 then
+					local caption = mkLabel(chainBox, string.format("%s %d/%d · %s", spec[1], got, maximum, if got == maximum then "충족" else "미충족"), 16, INK, true)
+					caption.Name = "ResearchConditionCaption"
+					local track = mkBox(chainBox, UDim2.new(), UDim2.new(1, -6, 0, 12), Color3.fromRGB(199, 181, 151))
+					track.Name = "ResearchConditionTrack"
+					corner(track, 4)
+					local fill = mkBox(track, UDim2.new(), UDim2.fromScale(got / maximum, 1), if got == maximum then H.TONE.good else UI_BRASS_DARK)
+					corner(fill, 4)
+				end
+			end
 		end
 		local order = 3
+		local priorHeader = mkHeader(detail, "1. 필요한 지식 · 선행 기술")
+		priorHeader.LayoutOrder = order
+		order += 1
 		for _, req in t.requirements or {} do
 			local actions = nil
 			if req.kind == "tech" and technologies[req.id] then
@@ -19104,11 +19799,21 @@ function RENDERERS.tech()
 			if accent and accent:IsA("Frame") then accent.BackgroundColor3 = if req.met then Color3.fromRGB(47, 122, 58) else COLORS.red end
 			order += 1
 		end
-		local nextHeader = mkHeader(detail, "현재 기술 → 후속 기술")
+		local currentNode = mkRow(detail, "2. 현재 기술 · " .. t.name, reason .. "\n" .. payment, nil, 90)
+		currentNode.Name = "ResearchCurrentNode"
+		currentNode.LayoutOrder = order
+		order += 1
+		local nextHeader = mkHeader(detail, "3. 현재 기술 → 후속 기술")
 		nextHeader.LayoutOrder = order
 		order += 1
 		for _, nextTech in successors[t.id] or {} do
-			local row = mkRow(detail, nextTech.name, if nextTech.owned then "연구 완료" else nextTech.summary, {
+			local nextMet, nextTotal = 0, #(nextTech.requirements or {})
+			for _, req in nextTech.requirements or {} do if req.met then nextMet += 1 end end
+			local nextStatus = if nextTech.owned then "연구 완료" elseif nextTech.blocked then "조건 잠김 · " .. nextTech.blocked
+				elseif (nextTech.cost or 0) > coins then "자금 부족 · " .. H.commas((nextTech.cost or 0) - coins) .. "코인" else "연구 가능"
+			local nextConditions = if not nextTech.requirements then "선행 조건 정보 미수신" elseif nextTotal == 0 then "선행 조건 없음"
+				else string.format("선행 조건 %d/%d · 미충족 %d", nextMet, nextTotal, nextTotal - nextMet)
+			local row = mkRow(detail, nextTech.name, nextStatus .. "\n" .. nextConditions .. "\n" .. (nextTech.summary or ""), {
 				{ text = "조건 보기", color = COLORS.blue, onClick = function()
 					H.techListScroll = list.CanvasPosition.Y
 					H.techSelectedId = nextTech.id
@@ -19119,6 +19824,14 @@ function RENDERERS.tech()
 			}, 86)
 			row.Name = "ResearchSuccessor_" .. nextTech.id
 			row.LayoutOrder = order
+			local nextBox = row:FindFirstChild("RowText")
+			if nextBox and nextTotal > 0 then
+				local track = mkBox(nextBox, UDim2.new(), UDim2.new(1, -6, 0, 12), Color3.fromRGB(199, 181, 151))
+				track.Name = "ResearchSuccessorMeter"
+				corner(track, 4)
+				local fill = mkBox(track, UDim2.new(), UDim2.fromScale(nextMet / nextTotal, 1), if nextMet == nextTotal then H.TONE.good else UI_BRASS_DARK)
+				corner(fill, 4)
+			end
 			order += 1
 		end
 		if not successors[t.id] then
@@ -19210,7 +19923,7 @@ function RENDERERS.quest()
 		local function fitJournalTabs()
 			local width = tabs.AbsoluteSize.X
 			if not tabs.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 112), 1, #specs)
+			local cols = math.clamp(math.floor((width + 4) / 82), 1, #specs)
 			if lastColumns == cols then return end
 			lastColumns = cols
 			local rows = math.ceil(#specs / cols)
@@ -19251,9 +19964,14 @@ function RENDERERS.quest()
 			local stateName = ({ done = "완료", active = "진행 중", available = "수락 가능", locked = "잠김" })[q.status] or ""
 			local buttons = {}
 			if q.status == "active" then
-				table.insert(buttons, { text = "목표로 이동", color = COLORS.green, onClick = function()
-					openTab(q.tab or "quest", nil, nil, q.page)
-				end })
+				if q.progress >= q.amount then
+					table.insert(buttons, { text = "보상 받기", color = COLORS.green, onClick = function() call("Claim", { questId = q.id }) end })
+				else
+					table.insert(buttons, { text = "목표로 이동", color = COLORS.green, onClick = function()
+						local step = H.nextStep(q.id)
+						if step then H.goAdvice(step.tab, step) end
+					end })
+				end
 			elseif q.status == "available" then
 				table.insert(buttons, { text = "담당자 찾아가기", color = COLORS.gold, onClick = function()
 					local target = q.giver
@@ -19338,7 +20056,8 @@ function RENDERERS.quest()
 				table.insert(buttons, { text = "작전", color = COLORS.red, onClick = function() openTab("war") end })
 			end
 			end
-			local done, total = math.min(q.progress, q.amount), math.max(1, q.amount)
+			local total = math.max(0, q.amount)
+			local done = math.clamp(q.progress, 0, total)
 			local said = if ex and ex.speaker then string.format("\n%s: \"%s\"", ex.speaker, ex.line) else ""
 			local compact = (if done >= q.amount then "보상 수령 가능" elseif q.kind == "deliver" then string.format("납품 준비 · %d개 부족", math.max(0, q.amount - done)) else "진행 중") .. (if q.chapter then " · " .. tostring(q.chapter) else "")
 			local row = mkRow(content, q.name, if expanded then compact .. "\n" .. strandText(q) .. (if q.problem or q.chapter or q.prevEnding then "" else said) else compact, buttons, 92)
@@ -19349,26 +20068,34 @@ function RENDERERS.quest()
 			if textBox then
 				local meter = Instance.new("Frame")
 				meter.Name = "QuestProgressMeter"
-				meter.Size = UDim2.new(1, 0, 0, 68)
+				meter.Size = UDim2.new(1, 0, 0, 0)
+				meter.AutomaticSize = Enum.AutomaticSize.Y
 				meter.BackgroundTransparency = 1
 				meter.Parent = textBox
+				local flow = Instance.new("UIListLayout")
+				flow.SortOrder = Enum.SortOrder.LayoutOrder
+				flow.Padding = UDim.new(0, 4)
+				flow.Parent = meter
+				local label = mkLabel(meter, if total > 0 then string.format("진행 %d/%d · %d%%", done, total, math.floor(done / total * 100)) else "진행 수치 없음", 16, INK, true, 1)
+				local rewardRow = Instance.new("Frame")
+				rewardRow.Name = "QuestRewardLine"
+				rewardRow.LayoutOrder = 3
+				rewardRow.BackgroundTransparency = 1
+				rewardRow.Size = UDim2.new(1, -4, 0, 24)
+				rewardRow.AutomaticSize = Enum.AutomaticSize.Y
+				rewardRow.Parent = meter
 				local iconLeft = 0
 				if H.hasIconArt("reward") then
-					local icon = modelIcon(meter, "FacilityArt", "reward", nil, 24, "보상")
-					icon.Position = UDim2.fromOffset(0, 24)
+					local icon = modelIcon(rewardRow, "FacilityArt", "reward", nil, 24, "보상")
+					icon.Position = UDim2.fromOffset(0, 0)
 					iconLeft = 28
 				end
-				local label = mkLabel(meter, string.format("진행 %d/%d", done, q.amount), 16, INK, true)
-				label.Position = UDim2.fromOffset(0, 0)
-				label.Size = UDim2.new(1, -4, 0, 24)
-				label.AutomaticSize = Enum.AutomaticSize.None
-				label.TextTruncate = Enum.TextTruncate.AtEnd
-				local reward = mkLabel(meter, "보상 " .. H.commas(q.rewardCoins) .. "코인", 16, INK, true)
-				reward.Position = UDim2.fromOffset(iconLeft, 24)
-				reward.Size = UDim2.new(1, -iconLeft - 4, 0, 24)
-				reward.AutomaticSize = Enum.AutomaticSize.None
+				local reward = mkLabel(rewardRow, "보상 " .. H.commas(q.rewardCoins) .. "코인", 16, Color3.fromRGB(47, 122, 58), true)
+				reward.Position = UDim2.fromOffset(iconLeft, 0)
+				reward.Size = UDim2.new(1, -iconLeft - 4, 0, 0)
+				if total > 0 then
 				local track = Instance.new("Frame")
-				track.Position = UDim2.fromOffset(0, 52)
+				track.LayoutOrder = 2
 				track.Size = UDim2.new(1, -4, 0, 12)
 				track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
 				track.BorderSizePixel = 0
@@ -19380,6 +20107,7 @@ function RENDERERS.quest()
 				fill.BorderSizePixel = 0
 				fill.Parent = track
 				corner(fill, 4)
+				end
 			end
 			return row
 		end)
@@ -19391,7 +20119,28 @@ function RENDERERS.quest()
 	else
  		for _, q in autos do
 			add(function()
-				return mkRow(content, q.name, string.format("%s\n진행 %d/%d · 보상 %d코인", strandText(q), math.min(q.progress or 0, q.amount or 0), q.amount or 0, q.rewardCoins), nil, if q.story then 116 else 64)
+				local total = math.max(0, q.amount or 0)
+				local done = math.clamp(q.progress or 0, 0, total)
+				local progressText = if total > 0 then string.format("진행 %d/%d · %d%%", done, total, math.floor(done / total * 100)) else "진행 수치 없음"
+				local row = mkRow(content, q.name, string.format("%s\n%s · 보상 %d코인", strandText(q), progressText, q.rewardCoins), nil, if q.story then 116 else 64)
+				local box = row:FindFirstChild("RowText")
+				if box and total > 0 then
+					local track = Instance.new("Frame")
+					track.Name = "AutoQuestProgressTrack"
+					track.Size = UDim2.new(1, -4, 0, 12)
+					track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
+					track.BorderSizePixel = 0
+					track.Parent = box
+					corner(track, 4)
+					local fill = Instance.new("Frame")
+					fill.Name = "AutoQuestProgressFill"
+					fill.Size = UDim2.fromScale(done / total, 1)
+					fill.BackgroundColor3 = if done >= total then Color3.fromRGB(77, 125, 81) else UI_BRASS_DARK
+					fill.BorderSizePixel = 0
+					fill.Parent = track
+					corner(fill, 4)
+				end
+				return row
 			end)
 		end
 	end
@@ -19469,7 +20218,11 @@ function RENDERERS.quest()
 		elseif q.kind == "war_clear" then
 			if w then
 				if w.id == targetId then
-					caption, enabled, action = "해전 이어하기", w.next == true, function() call("WarNext") end
+					if w.next and view.ship.hull < view.ship.maxHull * 0.25 then
+						caption, enabled, action = "선체 수리", true, function() openTab("yard", nil, nil, "maintenance") end
+					else
+						caption, enabled, action = "해전 이어하기", w.next == true, function() call("WarNext") end
+					end
 					detail ..= string.format(" · %d/%d파도", w.wave, w.total)
 				else
 					caption, enabled = "다른 작전 진행 중", false
@@ -19544,9 +20297,10 @@ function RENDERERS.gwent()
 	end)
 	H.statStrip({
 		{ "덱 진영", fac and fac.name or "기본", tone = "key" },
-		{ "보관함", string.format("%d장", total), tone = "key" },
-		{ "근접 · 사격", string.format("%d · %d", cnt.melee, cnt.ranged), tone = "key" },
-		{ "포 · 특수", string.format("%d · %d", cnt.cannon, cnt.special), tone = "key" },
+		{ "편성 덱", string.format("%d장", total), tone = "key" },
+		{ "전열", string.format("%d장", cnt.melee), current = cnt.melee, maximum = total, tone = "key" },
+		{ "후열", string.format("%d장", cnt.ranged + cnt.cannon), current = cnt.ranged + cnt.cannon, maximum = total, tone = "key" },
+		{ "전술", string.format("%d장", cnt.special), current = cnt.special, maximum = total, tone = "key" },
 	})
 	add(function()
 		return H.tileGrid({
@@ -19622,9 +20376,9 @@ function RENDERERS.board()
 		return string.format("\n보상 %d코인 · 명성 +%d%s", j.coins or 0, j.fame or 0, if j.shady then string.format("  (실패·포기 시 명성 -%d)", j.failFame or 0) else "")
 	end
 	local function detail(j)
-		local sub = j.text
-		if j.kind == "hunt" then sub ..= "\n상대: " .. tostring(j.enemy) end
-		if j.kind == "deliver" and j.good then sub ..= string.format("\n%s %d개 납품", j.good, j.amount or 0) end
+		local sub = ""
+		if j.kind == "hunt" then sub = "상대: " .. tostring(j.enemy) end
+		if j.kind == "deliver" and j.good then sub = string.format("%s %d개 납품", j.good, j.amount or 0) end
 		return sub
 	end
 	if q.note then
@@ -19639,14 +20393,22 @@ function RENDERERS.board()
 			local tagText = if j.shady then "수상한 손님" elseif j.src == "grand" then "큰 사건" elseif j.src == "legend" then "전설" else "의뢰"
 			local sub = string.format("기한 %d일 남음", j.left or 0)
 			if j.blocked then sub ..= "\n" .. j.blocked end
-			sub ..= money(j) .. "\n" .. detail(j)
-			local buttons = {}
+			sub ..= money(j)
+			local target = detail(j)
+			if target ~= "" then sub ..= "\n" .. target end
+			local row
+			local buttons = {
+				{ text = "상세", color = COLORS.leather, onClick = function()
+					if row then H.showFullText(row, j.name .. "\n\n" .. tostring(j.text or "") .. "\n\n" .. sub .. (if j.shady then "\n포기 시 명성 감소" else "\n포기 불이익 없음")) end
+				end },
+			}
 			if j.kind ~= "event" then
 				table.insert(buttons, { text = if j.kind == "hunt" then "출격" else "납품", color = COLORS.red, enabled = j.blocked == nil, onClick = function() call("TavernJob", { id = j.id }) end })
 			end
 			table.insert(buttons, { text = "포기", color = COLORS.grey, onClick = function() call("TavernAbandon") end })
 			local note = if j.shady then (if j.kind == "event" then "\n포기 시 명성 감소" else "") else "\n포기 불이익 없음"
-			return mkRow(content, string.format("[%s·%s] %s", tagText, j.tag or KIND[j.kind] or "", j.name), sub .. note, buttons, 140)
+			row = mkRow(content, string.format("[%s·%s] %s", tagText, j.tag or KIND[j.kind] or "", j.name), sub .. note, buttons, 78)
+			return row
 		end)
 		if j.kind == "event" then
 			for i, c in j.choices or {} do
@@ -19672,11 +20434,18 @@ function RENDERERS.board()
 		for i, j in q.offer do
 			add(function()
 				local sub = string.gsub(money(j), "^\n", "")
-				if sub ~= "" then sub ..= "\n" end
-				sub ..= detail(j) .. (if j.shady then (if j.kind == "event" then "\n실패·포기 시 명성 감소" else "") else "\n실패·포기 시 명성 유지")
-				return mkRow(content, string.format("[%s] %s", j.tag or KIND[j.kind] or "", j.name), sub, {
+				local target = detail(j)
+				if target ~= "" then sub ..= (if sub ~= "" then "\n" else "") .. target end
+				local risk = if j.shady then (if j.kind == "event" then "실패·포기 시 명성 감소" else "") else "실패·포기 시 명성 유지"
+				if risk ~= "" then sub ..= (if sub ~= "" then "\n" else "") .. risk end
+				local row
+				row = mkRow(content, string.format("[%s] %s", j.tag or KIND[j.kind] or "", j.name), sub, {
+					{ text = "상세", color = COLORS.leather, onClick = function()
+						if row then H.showFullText(row, j.name .. "\n\n" .. tostring(j.text or "") .. (if sub ~= "" then "\n\n" .. sub else "")) end
+					end },
 					{ text = "맡는다", color = if j.shady then COLORS.red else COLORS.green, enabled = q.active == nil, onClick = function() call("TavernPick", { index = i }) end },
-				}, 150)
+				}, 78)
+				return row
 			end)
 		end
 		add(function()
@@ -19731,17 +20500,34 @@ end
 
 function RENDERERS.war()
 	H.walletBar("tavern")
+	local w = view.war
+	local completed = if w then math.clamp(w.completed or (w.wave - 1), 0, w.total) else 0
 	H.statStrip({
 		{ "선체", string.format("%d/%d", view.ship.hull, view.ship.maxHull), tone = if view.ship.hull < view.ship.maxHull * 0.5 then "bad" else "good" },
-		{ "함대전 차수", if view.war then string.format("%d/%d", view.war.wave, view.war.total) else "미진행", tone = "key" },
+		{ "함대전", if w then string.format("%d/%d 완료", completed, w.total) else "미진행", current = if w then completed else nil, maximum = if w then w.total else nil, tone = "key" },
 		{ "작전 후보", tostring(#(view.wars or {})) .. "개", tone = "key" },
 	})
-	local w = view.war
 	if w then
 		add(function()
-			return mkRow(content, string.format("진행 중: %s (%d/%d파도)", w.name, w.wave, w.total), if w.next then "다음 적이 기다려요" else "전투를 마무리하세요", {
-				{ text = "계속", color = COLORS.red, enabled = w.next == true, onClick = function() call("WarNext") end },
+			local needsRepair = w.next and view.ship.hull < view.ship.maxHull * 0.25
+			return mkRow(content, string.format("진행 중: %s (%d/%d파도)", w.name, w.wave, w.total), if needsRepair then "선체 25% 미만 · 작전 유지 후 수리" elseif w.next then "다음 적이 기다려요" else "전투를 마무리하세요", {
+				{ text = if needsRepair then "선체 수리" else "계속", color = COLORS.red, enabled = w.next == true, onClick = function()
+					if not view.war or not view.war.next then return end
+					if view.ship.hull < view.ship.maxHull * 0.25 then openTab("yard", nil, nil, "maintenance") else call("WarNext") end
+				end },
 			}, 64)
+		end)
+		add(function()
+			local target = w.currentTarget or ("제" .. tostring(w.wave) .. "차수 적 함대")
+			return mkRow(content, (if w.next then "다음 목표 · " else "현재 목표 · ") .. target, if w.captureRequired then "나포 또는 항복으로 승리 · 침몰 시 작전 실패" else "적 함대 격파", nil, 78)
+		end)
+		add(function()
+			return mkButton(content, "진행 작전 상세", COLORS.leather, UDim2.new(1, -6, 0, 48), function()
+				if H.warDetailId ~= w.id then
+					H.warListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
+					H.warDetailId = w.id; content.CanvasPosition = Vector2.zero; render()
+				end
+			end, H.warDetailId ~= w.id)
 		end)
 	end
 	local selected
@@ -19759,11 +20545,33 @@ function RENDERERS.war()
 			end, true)
 		end)
 		add(function() return mkHeader(content, c.name) end)
+		local active = w ~= nil and w.id == c.id
+		local recent = not active and (c.cooldownRemaining or 0) > 0
+		local done = if active then completed elseif recent then c.waves else 0
 		H.statStrip({
-			{ "전투 차수", tostring(c.waves), tone = "key" },
-			{ "보상 코인", H.commas(c.coins), tone = "good" },
+			{ "완료 차수", string.format("%d/%d", done, c.waves), current = done, maximum = c.waves, tone = if recent then "good" else "key" },
 			{ "최소 레벨", tostring(c.minLevel), tone = "key" },
 		})
+		add(function() return mkRow(content, "작전 목표", c.summary or "", nil, 78) end)
+		add(function() return mkHeader(content, "단계별 목표") end)
+		for i, stage in c.stages or {} do
+			add(function()
+				local status = if i <= done then "완료" elseif active and i == w.wave then (if w.next then "다음" else "진행 중") else "대기"
+				local objective = if stage.captureRequired then "나포 또는 항복 · 침몰 금지" else "적 함대 격파"
+				return mkRow(content, string.format("%d차 · %s · %s", i, status, stage.name), objective, nil, 78)
+			end)
+		end
+		add(function() return mkHeader(content, "작전 완료 보상") end)
+		H.statStrip({
+			{ "코인", H.commas(c.coins), tone = "good" },
+			{ "명성", H.commas(c.fame), tone = "good" },
+			{ "전투 경험치", H.commas(c.xp or 0), tone = "good" },
+		})
+		add(function()
+			local rewardStatus = if recent then "최근 보상 자동 지급 완료" elseif active then "진행 중 · 최종 승리 후 자동 지급" else "모든 단계 승리 후 자동 지급"
+			local rewardHint = if recent then string.format("재도전까지 %d일", c.cooldownRemaining) else "작전 실패 시 완료 보상 없음"
+			return mkRow(content, rewardStatus, rewardHint, nil, 78)
+		end)
 		add(function()
 			local reason = if w then "진행 중인 함대전을 먼저 끝내야 해요." elseif c.blocked then c.blocked else "출격 가능"
 			return mkRow(content, reason, "전 차수 승리 시 완료 · 차수 사이 선체 회복 없음", nil, 78)
@@ -19781,7 +20589,14 @@ function RENDERERS.war()
 			add(function()
 				local tiles = {}
 				for _, c in view.wars or {} do
-					table.insert(tiles, { icon = "cc0_shield", title = c.name, sub = if c.blocked then c.blocked else string.format("%d차수 · Lv.%d", c.waves, c.minLevel), btn = "상세", color = COLORS.leather, onClick = function()
+					local summary = string.format("%d차수 · Lv.%d\n보상 %s코인", c.waves, c.minLevel, H.commas(c.coins))
+					if w and w.id == c.id then
+						summary ..= string.format("\n진행 %d/%d 완료", completed, c.waves)
+					elseif (c.cooldownRemaining or 0) > 0 then
+						summary ..= "\n최근 완료 · 보상 지급됨"
+					end
+					if c.blocked then summary ..= "\n" .. c.blocked end
+					table.insert(tiles, { icon = "cc0_shield", title = c.name, sub = summary, btn = "상세", color = COLORS.leather, onClick = function()
 						H.warListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }
 						H.warDetailId = c.id; content.CanvasPosition = Vector2.zero; render()
 					end })
@@ -19795,8 +20610,8 @@ end
 function RENDERERS.battle()
 	H.walletBar("battle")
 	H.statStrip({
-		{ "선체", string.format("%d/%d", view.ship.hull, view.ship.maxHull), tone = if view.ship.hull < view.ship.maxHull * 0.5 then "bad" else "good" },
-		{ "승조원", string.format("%d/%d", view.ship.crew, view.ship.maxCrew), tone = "key" },
+		{ "선체", string.format("%d/%d", view.ship.hull, view.ship.maxHull), current = view.ship.hull, maximum = view.ship.maxHull, tone = if view.ship.hull < view.ship.maxHull * 0.5 then "bad" else "good" },
+		{ "승조원", string.format("%d/%d", view.ship.crew, view.ship.maxCrew), current = view.ship.crew, maximum = view.ship.maxCrew, tone = "key" },
 		{ "속도", string.format("%.1f", view.ship.speed), tone = "key" },
 	})
 	if view.ship.hull < view.ship.maxHull * 0.5 then
@@ -19851,9 +20666,39 @@ function RENDERERS.battle()
 		return bar
 	end)
 	if page == "sortie" then
+		-- 서버 전투 계산의 기존 결과를 그대로 사용한다. 실제 피해량·승률로 오인시키지 않는다.
+		local readiness = view.navalReadiness
+		local minHull = math.ceil(view.ship.maxHull * 0.3)
+		H.statStrip({
+			{ "출격 필요 선체", string.format("%d 이상 · 부족 %d", minHull, math.max(0, minHull - view.ship.hull)), current = view.ship.hull, maximum = minHull, tone = if view.ship.hull >= minHull then "good" else "bad" },
+			{ "보급", string.format("%d/%d", view.ship.supplies, view.ship.maxSupplies), current = view.ship.supplies, maximum = view.ship.maxSupplies, tone = "key" },
+		})
+		if readiness then
+			add(function() return mkHeader(content, "실제 출격 전투 능력") end)
+			H.statStrip({
+				{ "선단 선체", string.format("%d/%d", readiness.hull, readiness.maxHull), current = readiness.hull, maximum = readiness.maxHull, tone = "key" },
+				{ "선단 포문", tostring(readiness.cannons) .. "문", tone = "key" },
+				{ "포격 배율", string.format("%.2f배", readiness.cannonMult), tone = "key" },
+				{ "백병전 배율", string.format("%.2f배", readiness.meleeMult), tone = "key" },
+				{ "전투 속도", string.format("%.2f", readiness.speed), tone = "key" },
+				{ "구매 호위함", tostring(readiness.escortCount) .. "척", tone = "key" },
+			})
+		end
+		if view.ship.steam then
+			add(function() return mkRow(content, "증기선 연료", string.format("보유 석탄 %d · 증기 스킬 발동 시 소모", view.ship.coal), nil, 78) end)
+		end
 		add(function() return mkHeader(content, "출격 대상") end)
+		if view.war then
+			add(function()
+				return mkRow(content, "함대전 진행 중", "일반 출격은 진행 중인 작전을 종료해요. 기존 작전을 이어가세요.", {
+					{ text = "작전 확인", color = COLORS.gold, onClick = function() openTab("war") end },
+				}, 82)
+			end)
+		end
 		add(function()
-		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = "기존 일반 해전 · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt") end } }
+		local canHunt = not view.war and view.ship.hull >= view.ship.maxHull * 0.3
+		local sortieStatus = if view.war then "함대전 진행 중" elseif not canHunt then "선체 30% 미만 · 수리 필요" else "출격 가능"
+		local tiles = { { icon = "cc0_sword", title = "사략선 사냥", sub = sortieStatus .. "\n기존 일반 해전 · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt") end end } }
 		for _, target in {
 			{ "pirate", "해적 습격선", "접근 기동 · 백병 특화", "battle" },
 			{ "smuggler", "무장 밀수선", "빠른 기동 · 사슬탄", "route" },
@@ -19862,10 +20707,10 @@ function RENDERERS.battle()
 			{ "fort", "해안 요새 포격", "고정 포대 · 포격으로만 파괴", "war" },
 			{ "escort", "상선 호위", "상선 내구가 소진되기 전 해적 격퇴", "trade" },
 		} do
-			table.insert(tiles, { icon = target[4], title = target[2], sub = target[3] .. " · 1일", btn = "출격", color = COLORS.red, onClick = function() call("Hunt", { kind = target[1] }) end })
+			table.insert(tiles, { icon = target[4], title = target[2], sub = sortieStatus .. "\n" .. target[3] .. " · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt", { kind = target[1] }) end end })
 		end
 		for _, b in view.bosses do
-			table.insert(tiles, { icon = "battle", title = b.name, sub = if b.blocked then b.blocked else string.format("격파 %d회", b.defeated), btn = "도전", color = COLORS.red, enabled = b.blocked == nil, onClick = function() call("ChallengeBoss", { bossId = b.id }) end })
+			table.insert(tiles, { icon = "battle", title = b.name, sub = (if b.blocked then b.blocked else "도전 가능") .. string.format("\n격파 %d회", b.defeated) .. (if b.summary then "\n" .. b.summary else ""), btn = "도전", color = COLORS.red, enabled = b.blocked == nil, onClick = function() call("ChallengeBoss", { bossId = b.id }) end })
 		end
 		return H.tileGrid(tiles, content)
 		end)
@@ -19882,8 +20727,12 @@ function RENDERERS.battle()
 		return
 	end
 	add(function() return mkHeader(content, "자동스킬 편성") end)
+	H.statStrip({
+		{ "선택한 자동스킬", string.format("%d/%d", #equipped, lo.slots), current = #equipped, maximum = lo.slots, tone = "key" },
+		{ "빈 슬롯", tostring(math.max(0, lo.slots - #equipped)), tone = "key" },
+	})
 	add(function()
-		return mkLabel(content, string.format("자동스킬 슬롯 %d개 · 위에 있을수록 먼저 발동해요 (현재 %d개 선택)", lo.slots, #equipped), 13, COLORS.muted, false)
+		return mkLabel(content, "장착 순서가 발동 우선순위야. 준비된 스킬 중 현재 전투 단계에 맞는 첫 스킬이 발동해.", 15, INK_SOFT, false)
 	end)
 
 	local function indexOf(id)
@@ -19895,13 +20744,35 @@ function RENDERERS.battle()
 		return nil
 	end
 
-	for _, s in lo.skills do
+	local orderedSkills = table.clone(lo.skills)
+	local originalOrder = {}
+	for i, skill in orderedSkills do originalOrder[skill.id] = i end
+	table.sort(orderedSkills, function(a, b)
+		local ai, bi = indexOf(a.id), indexOf(b.id)
+		if ai and bi then return ai < bi end
+		if ai ~= nil or bi ~= nil then return ai ~= nil end
+		if (a.locked == nil) ~= (b.locked == nil) then return a.locked == nil end
+		return originalOrder[a.id] < originalOrder[b.id]
+	end)
+	local saved = #equipped == #lo.equipped
+	for i, id in equipped do if lo.equipped[i] ~= id then saved = false; break end end
+	local invalid = #equipped == 0 or #equipped > lo.slots
+	for _, id in equipped do
+		local found
+		for _, skill in lo.skills do if skill.id == id then found = skill; break end end
+		if not found or found.locked then invalid = true end
+	end
+	add(function()
+		return mkLabel(content, if invalid then "저장 조건 확인 · 잠긴 스킬 해제 및 최소 1개 장착 필요" elseif saved then "저장된 편성과 동일" else "편성 변경됨 · 저장 필요", 16, if invalid then H.TONE.bad else INK_SOFT, true)
+	end)
+	for _, s in orderedSkills do
 		add(function()
 			local idx = indexOf(s.id)
-			local sub = (if s.locked then s.locked elseif idx then "장착 중 · 우선순위 " .. tostring(idx) elseif #equipped >= lo.slots then "슬롯 가득 참" else "장착 가능") .. "\n" .. string.format("쿨타임 %d라운드%s · %s", s.cooldown, if s.steamOnly then " · 증기선 전용(석탄)" else "", s.summary)
+			local phase = if s.phase == "ranged" then "포격전" elseif s.phase == "boarding" then "백병전" elseif s.phase == "any" then "모든 단계" else "발동 단계 미확인"
+			local sub = (if s.locked then (if idx then "장착 중 · 해제 필요 · " else "") .. s.locked elseif idx then "장착 중 · 우선순위 " .. tostring(idx) elseif #equipped >= lo.slots then "슬롯 가득 참" else "장착 가능") .. "\n" .. string.format("%s · 쿨타임 %d라운드%s · %s", phase, s.cooldown, if s.steamOnly then " · 증기선 전용(석탄)" else "", s.summary)
 			local title = (if idx then string.format("%d. ", idx) else "") .. s.name
 			local buttons = {
-				{ text = if idx then "해제" else "장착", color = if idx then COLORS.red else COLORS.blue, enabled = not s.locked,
+				{ text = if idx then "해제" else "장착", color = if idx then COLORS.red else COLORS.blue, enabled = idx ~= nil or (not s.locked and #equipped < lo.slots),
 					onClick = function()
 						if idx then
 							table.remove(equipped, idx)
@@ -19925,7 +20796,7 @@ function RENDERERS.battle()
 	add(function()
 		local b = mkButton(content, "자동스킬 저장", COLORS.green, UDim2.new(1, -6, 0, 48), function()
 			call("SetLoadout", { skills = equipped })
-		end, true)
+		end, not invalid)
 		return b
 	end)
 
@@ -20055,6 +20926,13 @@ function RENDERERS.diplomacy()
 	-- 4) 관계·전쟁, 외교 행동(선물·증서·전쟁 개입), 항해자
 	-- 국가·항구·관계는 바로 위 실제 수치판에서 한 번만 표시한다.
 	add(function() return mkHeader(content, "현재 항구에서 가능한 외교 행동") end)
+	local coins = view.player.coins
+	local passLeft = math.max(0, dp.here and dp.here.passLeft or 0)
+	H.statStrip({
+		{ "통행 증서", string.format("%d/60일", passLeft), current = passLeft, maximum = 60, tone = if passLeft > 0 then "good" else "key" },
+		{ "선물 부족액", H.commas(math.max(0, dp.giftCost - coins)), tone = if coins >= dp.giftCost then "good" else "bad" },
+		{ "증서 부족액", H.commas(math.max(0, dp.passCost - coins)), tone = if coins >= dp.passCost then "good" else "bad" },
+	})
 	add(function()
 		return mkRow(content, "외교", string.format("선물로 호감을 쌓거나, 통행 증서(%d일)로 적국 항구의 입항세를 면해요.%s", 60, if dp.here and dp.here.passLeft > 0 then string.format(" 증서 %d일 남음", dp.here.passLeft) else ""), {
 			{ text = string.format("선물 %d", dp.giftCost), color = COLORS.green, onClick = function() call("DiploGift", {}) end, enabled = dp.here ~= nil and dp.here.canGift == true },
@@ -20074,13 +20952,52 @@ function RENDERERS.diplomacy()
 	end
 	for _, w in dp.wars do
 		add(function()
-			return mkRow(content, (if w.mine then "⚔ [우리 편 연루] " else "⚔ ") .. w.title, string.format("%s 대 %s · %d년까지\n%s", w.a, w.b, w.until_, w.text), {}, 84)
+			local summary = string.format("%s 대 %s · %d년까지", w.a, w.b, w.until_)
+			local row
+			row = mkRow(content, (if w.mine then "⚔ [우리 편 연루] " else "⚔ ") .. w.title, summary, {
+				{ text = "상세", color = COLORS.leather, onClick = function()
+					if row then H.showFullText(row, w.title .. "\n" .. summary .. "\n\n" .. tostring(w.text or "")) end
+				end },
+			}, 78)
+			return row
 		end)
 	end
 	add(function() return mkHeader(content, "국가별 관계") end)
 	for _, r in dp.rel do
 		add(function()
-			return mkRow(content, r.name, string.format("%s · 관계 점수 %d", STATUS[r.status] or "", r.rep), nil, 60)
+			local score = math.clamp(r.rep, -100, 100)
+			local row = mkRow(content, r.name, string.format("%s · 관계 점수 %+d (-100~100)", STATUS[r.status] or "", r.rep), nil, 86)
+			local box = row:FindFirstChild("RowText")
+			if box then
+				local layout = box:FindFirstChildOfClass("UIListLayout")
+				if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+				box.RowHeading.LayoutOrder = 0
+				box.RowDecisionInfo.LayoutOrder = 1
+				local track = Instance.new("Frame")
+				track.Name = "DiplomacyRelationTrack"
+				track.LayoutOrder = 2
+				track.Size = UDim2.new(1, -4, 0, 12)
+				track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
+				track.BorderSizePixel = 0
+				track.Parent = box
+				corner(track, 4)
+				local fill = Instance.new("Frame")
+				fill.Name = "DiplomacyRelationFill"
+				fill.Position = UDim2.fromScale(0.5 + math.min(0, score) / 200, 0)
+				fill.Size = UDim2.fromScale(math.abs(score) / 200, 1)
+				fill.BackgroundColor3 = if score < 0 then H.TONE.bad else H.TONE.good
+				fill.BorderSizePixel = 0
+				fill.Parent = track
+				local center = Instance.new("Frame")
+				center.Name = "DiplomacyNeutralMark"
+				center.Position = UDim2.new(0.5, -1, 0, 0)
+				center.Size = UDim2.new(0, 2, 1, 0)
+				center.BackgroundColor3 = INK
+				center.BorderSizePixel = 0
+				center.ZIndex = fill.ZIndex + 1
+				center.Parent = track
+			end
+			return row
 		end)
 	end
 	return
@@ -20097,13 +21014,36 @@ function RENDERERS.diplomacy()
 		end)
 	end
 	if #dp.sea > 0 then
-		add(function()
-			local lines = {}
-			for _, v in dp.sea do
-				table.insert(lines, string.format("%s(%s) %s → %s %d%%", v.name, v.role, v.from, v.to, v.pct))
-			end
-			return mkLabel(content, "🌊 항해 중: " .. table.concat(lines, " · "), 11, COLORS.muted, false)
-		end)
+		add(function() return mkHeader(content, "항해 중인 항해자") end)
+		for _, v in dp.sea do
+			add(function()
+				local pct = math.clamp(v.pct, 0, 100)
+				local row = mkRow(content, v.name .. " · " .. v.role,
+					string.format("%s → %s\n항로 진행 %d%%", v.from, v.to, pct), nil, 90)
+				local box = row:FindFirstChild("RowText")
+				if box then
+					local layout = box:FindFirstChildOfClass("UIListLayout")
+					if layout then layout.SortOrder = Enum.SortOrder.LayoutOrder end
+					box.RowHeading.LayoutOrder = 0
+					box.RowDecisionInfo.LayoutOrder = 1
+					local track = Instance.new("Frame")
+					track.Name = "DiplomacyVoyageTrack"
+					track.LayoutOrder = 2
+					track.Size = UDim2.new(1, -4, 0, 12)
+					track.BackgroundColor3 = Color3.fromRGB(196, 176, 136)
+					track.BorderSizePixel = 0
+					track.Parent = box
+					corner(track, 4)
+					local fill = Instance.new("Frame")
+					fill.Size = UDim2.fromScale(pct / 100, 1)
+					fill.BackgroundColor3 = H.TONE.good
+					fill.BorderSizePixel = 0
+					fill.Parent = track
+					corner(fill, 4)
+				end
+				return row
+			end)
+		end
 	end
 end
 
@@ -20481,8 +21421,8 @@ H.TAB_ICON = {
 	diplomacy = { "Castle", "flag-banner-short" }, -- 승인된 외교 서신 원화가 없을 때만 기존 모델 사용
 }
 H.TAB_CAPTION = { route = "항해", map = "해도", diplomacy = "외교", trade = "교역", market = "거래소", harbor = "항구 정보",
-	board = "의뢰 받기", quest = "의뢰 일지", explore = "지상 탐험", battle = "해적 사냥", war = "함대전", gwent = "카드 대결",
-	status = "선장 현황", yard = "조선소", crew = "동료 관리", recruit = "동료 영입", tech = "연구", scholar = "학자 보고", codex = "지식 도감", encyclopedia = "백과사전" }
+	board = "의뢰 받기", quest = "일지", explore = "탐험", battle = "해적", war = "함대전", gwent = "카드전",
+	status = "선장", yard = "조선소", crew = "동료", recruit = "동료 영입", tech = "연구", scholar = "학자", codex = "지식 도감", encyclopedia = "백과사전" }
 function H.renderTabs()
 	-- [시설 아이콘 동작] 기존 탭 아이콘에만 터치 선택·마우스 반응을 적용한다.
 	-- 매 프레임 갱신이나 무한 반복은 사용하지 않아 모바일 배터리·입력 성능을 유지한다.
@@ -20570,7 +21510,7 @@ function H.renderTabs()
 		b.LayoutOrder = i
 		b:SetAttribute("SelectedTab", selected)
 		b.TextColor3 = if selected then INK else Color3.fromRGB(255, 241, 210)
-		b.TextSize = 18
+		b.TextSize = 16
 		local grain = b:FindFirstChild("BookMaterial")
 		if tabSkins and grain and grain:IsA("ImageLabel") then
 			-- 원래 인쇄 글자와 아이콘 층은 유지하고 기존 재질만 9분할 원화로 바꾼다.
@@ -20692,7 +21632,8 @@ end
 H.closeX = Instance.new("TextButton")
 H.closeX.Name = "CloseX"
 H.closeX.AnchorPoint = Vector2.new(1, 0)
-H.closeX.Position = UDim2.new(1, -8, 0, 8)
+-- 48px 머리줄 안에 44px 닫기 영역을 넣어 다음 목표 버튼과 겹치지 않게 한다.
+H.closeX.Position = UDim2.new(1, -8, 0, 2)
 H.closeX.Size = UDim2.fromOffset(44, 44)
 H.closeX.BackgroundColor3 = COLORS.leather
 H.closeX.Text = "×"
@@ -21109,7 +22050,7 @@ openOptions = function(helpOnly)
 	local win = Instance.new("Frame")
 	win.AnchorPoint = Vector2.new(0.5, 0.5)
 	win.Position = UDim2.fromScale(0.5, 0.5)
-	win.Size = UDim2.fromScale(0.94, 0.86)
+	win.Size = UDim2.fromScale(0.88, 0.80)
 	win.BackgroundColor3 = COLORS.cover
 	win.BorderSizePixel = 0
 	win.Parent = layer
@@ -22204,6 +23145,7 @@ do
 		return false
 	end
 	function H.showFullText(anchor, text)
+		if not anchor.Parent or not main.Visible then return end
 		local old = gui:FindFirstChild("FullTextPopup")
 		if old then old:Destroy() end
 		local viewport = gui.AbsoluteSize
@@ -22211,9 +23153,10 @@ do
 		local raw = tostring(text)
 		local measured = game:GetService("TextService"):GetTextSize(raw, 18, Enum.Font.Gotham, Vector2.new(math.max(1, w - 28), 100000))
 		local h = math.min(math.max(112, measured.Y + 72), math.max(1, viewport.Y - 16))
-		local x = math.clamp(anchor.AbsolutePosition.X, 8, math.max(8, viewport.X - w - 8))
-		local below = anchor.AbsolutePosition.Y + anchor.AbsoluteSize.Y + 4
-		local y = if below + h <= viewport.Y - 8 then below else math.clamp(anchor.AbsolutePosition.Y - h - 4, 8, math.max(8, viewport.Y - h - 8))
+		local anchorPos = anchor.AbsolutePosition - gui.AbsolutePosition
+		local x = math.clamp(anchorPos.X, 8, math.max(8, viewport.X - w - 8))
+		local below = anchorPos.Y + anchor.AbsoluteSize.Y + 4
+		local y = if below + h <= viewport.Y - 8 then below else math.clamp(anchorPos.Y - h - 4, 8, math.max(8, viewport.Y - h - 8))
 		local pop = Instance.new("Frame")
 		pop.Name = "FullTextPopup"
 		pop.Active = true
@@ -22227,7 +23170,7 @@ do
 		st.Thickness = 1.5
 		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		st.Parent = pop
-		local title = mkLabel(pop, "상세 설명", 18, Color3.fromRGB(250, 236, 206), true)
+		local title = mkLabel(pop, "상세 정보", 18, Color3.fromRGB(250, 236, 206), true)
 		title.Position = UDim2.fromOffset(10, 10)
 		title.Size = UDim2.new(1, -100, 0, 32)
 		title.AutomaticSize = Enum.AutomaticSize.None
@@ -22237,6 +23180,8 @@ do
 		close.ZIndex = 62
 		local scroll = Instance.new("ScrollingFrame")
 		scroll.Name = "FullTextScroll"
+		scroll.Active = true
+		scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 		scroll.Position = UDim2.fromOffset(10, 52)
 		scroll.Size = UDim2.new(1, -20, 1, -60)
 		scroll.BackgroundTransparency = 1
@@ -22249,8 +23194,20 @@ do
 		scroll.Parent = pop
 		local body = mkLabel(scroll, raw, 18, Color3.fromRGB(250, 236, 206), false)
 		body.Size = UDim2.new(1, -8, 0, 0)
+		body.TextSize = 16
 		body.ZIndex = 62
 		pop.Parent = gui
+		-- 원래 화면을 닫거나 설명 대상이 제거되면 남은 터치 차단 창도 제거한다.
+		local anchorConnection = anchor.Destroying:Connect(function()
+			if pop.Parent then pop:Destroy() end
+		end)
+		local visibilityConnection = main:GetPropertyChangedSignal("Visible"):Connect(function()
+			if not main.Visible and pop.Parent then pop:Destroy() end
+		end)
+		pop.Destroying:Connect(function()
+			anchorConnection:Disconnect()
+			visibilityConnection:Disconnect()
+		end)
 	end
 	-- 짧은 줄 여러 개(시세표·목록)는 설명이 아니라 자료라서 그대로 둔다.
 	local function isList(text)
@@ -22308,16 +23265,28 @@ do
 		end
 		return n
 	end
+	function H.canCompactDescription(text)
+		-- 가격·능력치·진행률·잠금 조건 등 판단 자료는 목록에서도 가리지 않는다.
+		if type(text) ~= "string" or ulen(text) <= 52 or isList(text) or string.match(text, "[%d\n]") then return false end
+		for _, word in {"조건", "필요", "부족", "잠김", "불가", "해금", "보상", "위험", "비용", "수량", "효과", "가격", "손익"} do
+			if string.find(text, word, 1, true) then return false end
+		end
+		return true
+	end
 	function H.compactLongText(root)
 		if not root or currentTab == "codex" or currentTab == "encyclopedia" then return 0 end
 		local changed = 0
 		for _, d in root:GetDescendants() do
-			if d:IsA("TextLabel") and d.Visible and not d.RichText and not d:GetAttribute("CompactDone")
-				and d.TextSize <= 19 and ulen(d.Text) > 64 and not isList(d.Text) and not skipped(d) then
-				local full = d.Text
+			if d:IsA("TextLabel") and d.Visible and d.Name ~= "RowHeading" and not d:GetAttribute("CompactDone")
+				and d.TextSize <= 19 and d.AutomaticSize == Enum.AutomaticSize.Y and not skipped(d) then
+				local full = if d.RichText then d:GetAttribute("MenuOriginalText") else d.Text
+				-- 수정된 숫자·상태 라벨의 이전 원문으로 덮어쓰지 않는다.
+				if not H.canCompactDescription(full) or (d.RichText and d.Text ~= H.rich(full)) then continue end
 				d:SetAttribute("CompactDone", true)
 				d:SetAttribute("FullText", full)
-				d.Text = H.shortText(full, 40) .. "  ⓘ"
+				d.RichText = false
+				d.Text = H.shortText(full, 32) .. "  자세히"
+				d.Size = UDim2.new(d.Size.X.Scale, d.Size.X.Offset, 0, H.mobileUI.TouchMin)
 				local hit = Instance.new("TextButton")
 				hit.Name = "FullTextHit"
 				hit.BackgroundTransparency = 1
@@ -22340,6 +23309,10 @@ function render()
 		and H.contentRenderedTab == currentTab
 		and H.contentRenderedPortId == (view.player and view.player.portId)
 		and currentTab ~= "trade" and currentTab ~= "yard"
+	if not retainScroll then
+		local popup = gui:FindFirstChild("FullTextPopup")
+		if popup then popup:Destroy() end
+	end
 	local restore = H.menuRestoreScroll
 	H.menuRestoreScroll = nil
 	local resumeScroll = restore and view and not newGameMode and restore.tab == currentTab
@@ -22445,7 +23418,9 @@ function render()
 			add(function()
 				local row = mkRow(content, title, sub, {{ text = if ready then "보상 받기" elseif accepted then "목표로 이동" else "의뢰 받기", color = COLORS.green, onClick = function()
 					if ready then call("Claim", { questId = q.id })
-					elseif accepted then openTab(q.starterTab or "quest", nil, nil, q.starterPage)
+					elseif accepted then
+						local step = H.nextStep(q.id)
+						if step then H.goAdvice(step.tab, step) end
 					else call("Accept", { questId = q.id }) end
 				end }}, 140)
 				row.Name = "StarterCommission"
@@ -22537,6 +23512,12 @@ task.spawn(function()
     for attempt = 1, 8 do
 		gui:SetAttribute("StartupStage", "server-state-" .. tostring(attempt))
 		local result = call("State")
+		if result and result.saveLoadFailed then
+			gui:SetAttribute("StartupStage", "save-load-failed")
+			message, messageOk = result.message or "저장 데이터를 불러오지 못했어요", false
+			if H.startupLabel then H.startupLabel.Text = "저장 데이터를 불러오지 못했어.\n기존 저장을 보호했어. 재접속해 줘." end
+			return
+		end
 		if result and (result.view or result.needsNewGame) then
 			H.roomInfo = result.room
 			message = ""
@@ -22581,8 +23562,21 @@ function H.openCabin()
 	local UIS = game:GetService("UserInputService")
 	local g = overlayGui("CabinGui", 40)
 	H.cabinGui = g
+	-- 선장실 바깥에서 뒤쪽 시설 메뉴나 이동 입력을 실행하지 않는다.
+	local dim = Instance.new("Frame")
+	dim.Size = UDim2.fromScale(1, 1)
+	dim.BackgroundColor3 = Color3.new(0, 0, 0)
+	dim.BackgroundTransparency = 0.5
+	dim.BorderSizePixel = 0
+	dim.Active = true
+	dim.Parent = g
 	local root = Instance.new("ScrollingFrame")
-	root.Size = UDim2.fromScale(1, 1)
+	root.Active = true
+	root.ZIndex = 2
+	root.VerticalScrollBarInset = Enum.ScrollBarInset.Always
+	root.AnchorPoint = Vector2.new(0.5, 0.5)
+	root.Position = UDim2.fromScale(0.5, 0.5)
+	root.Size = UDim2.fromScale(0.90, 0.88)
 	root.BackgroundColor3 = COLORS.cover
 	root.BorderSizePixel = 0
 	root.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -23064,6 +24058,15 @@ end
 function H.goAdvice(tab, step)
 	H.hideBubble()
 	menuToggle.Visible = false
+	if tab == "scholar" and step and step.knowledgeCardId then
+		for _, card in (view and view.codex and view.codex.cards) or {} do
+			if card.id == step.knowledgeCardId and not card.found then
+				openTab("scholar")
+				H.showCardDetail(card)
+				return
+			end
+		end
+	end
 	if tab == "scholar" and step and step.cardId then
 		for _, card in (view and view.codex and view.codex.cards) or {} do
 			if card.id == step.cardId and card.studyReady and not card.found then
@@ -23073,31 +24076,35 @@ function H.goAdvice(tab, step)
 			end
 		end
 	end
-	if step and tab == "gwent" and step.deck and H.openDeck then
+	if step and tab == "gwent" and (step.deck or step.cardBattle) and H.openDeck then
 		openTab("gwent")
-		H.openDeck(true)
+		H.openDeck(true, if step.deck then "deck" else "battle")
 		return
 	end
 	if step then
 		if tab == "tech" and step.techId then H.techSelectedId = step.techId; H.techFilter = "all"
 		elseif tab == "route" and step.portId then H.routeDetailId = step.portId
 		elseif tab == "map" and step.portId then H.selectedMapPort = step.portId
-		elseif tab == "trade" and step.goodId then H.guideTradeGood = step.goodId; H.hallFilter = "all"
+		elseif tab == "trade" and step.goodId then
+			H.guideTradeGood = step.goodId; H.hallFilter = "all"
+			if step.tradeQty then hallQty = math.clamp(step.tradeQty, 1, 20) end
 		elseif tab == "explore" and step.siteId then H.exploreSiteId = step.siteId; H.exploreFilter = "all"
 		elseif tab == "war" and step.warId then H.warDetailId = step.warId
 		elseif tab == "quest" and step.quest then
 			H.questSection = "active"; H.questDetailId = step.quest.id; H.questListReturn = nil
 		end
 		if main.Visible and ((currentTab == tab and not H.mapPage) or (tab == "map" and currentTab == "route" and H.mapPage == "chart")) and not step.page then
+			-- 길잡이는 이전 목록 복귀 위치가 아닌 지정한 상세의 시작을 보여 준다.
+			H.menuRestoreScroll = nil
 			content.CanvasPosition = Vector2.zero
 			if tab == "trade" and tradeHallRefresh then tradeHallRefresh() else render() end
 			return
 		end
 	end
-	openTab(tab, nil, nil, step and step.page)
+	openTab(tab, nil, nil, step and step.page, step ~= nil)
 end
 
-openTab = function(tabId, mapPage, facility, sectionPage)
+openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	-- 서재 건물의 기존 연구 식별자는 유지하고 진입 메뉴만 학자 보고로 연결한다.
 	if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end
 	-- 기존 백과 바로가기 ID는 보존하고 같은 도감 탭의 책 본문으로 연결한다.
@@ -23121,7 +24128,7 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	local origin = if facility == "은행" or facility == "상인 길드" then facility else nil
 	if main.Visible and view and not newGameMode and not H.titleMenuOpen
 		and currentTab == tabId and H.mapPage == mapPage
-		and H.visitFacility == origin and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested then
+		and H.visitFacility == origin and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested and not focusTop then
 		return
 	end
 	-- [탭 위치 기억] 실행 중 같은 항구의 일반 탭만 저장한다. 명시적 지도/상세/은행 이동은 기존 위치가 우선이다.
@@ -23133,7 +24140,7 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 			positions[currentTab] = content.CanvasPosition.Y
 		end
 		H.menuRestoreScroll = nil
-		if tabId ~= currentTab and not mapPage and not facility and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested
+		if not focusTop and tabId ~= currentTab and not mapPage and not facility and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested
 			and positions[tabId] and tabId ~= "trade" and tabId ~= "yard" then
 			H.menuRestoreScroll = { tab = tabId, port = port, y = positions[tabId] }
 		end
@@ -23145,7 +24152,7 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	-- 입문 목표는 기존 메뉴의 실제 조작 구역을 연다.
 	if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance" or sectionPage == "compare") then H.yardMenuPage = sectionPage
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
-	elseif tabId == "battle" and sectionPage == "skills" then H.battleMenuPage = "skills"
+	elseif tabId == "battle" and (sectionPage == "skills" or sectionPage == "sortie" or sectionPage == "log") then H.battleMenuPage = sectionPage
 	elseif tabId == "harbor" and table.find({ "overview", "trade", "finance", "build", "depart", "tavern" }, sectionPage) then
 		H.harborPage = sectionPage
 		if view and view.player then H.harborPagePort = view.player.portId end
@@ -23202,7 +24209,9 @@ openTab = function(tabId, mapPage, facility, sectionPage)
 	currentTab = tabId
 	message = "" -- 창을 새로 열 때 지난 안내 문구는 지운다
 	H.mapPage = mapPage
-	if tabId == "route" then content.CanvasPosition = Vector2.zero end
+	-- 명시적 길잡이 이동은 목표 화면 첫 줄부터 열고, 일반 시설 전환은 기존 위치 기억을 유지한다.
+	if focusTop then H.menuRestoreScroll = nil end
+	if tabId == "route" or focusTop then content.CanvasPosition = Vector2.zero end
 	-- 지도·서책·선장실은 등록된 CC0 효과음이 있을 때만 추가 연출한다.
 	if mapPage == "journal" then
 		Sfx.play("sfx_book_turn", 0.24)
@@ -23260,7 +24269,7 @@ do
 		local win = Instance.new("ScrollingFrame")
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
-		win.Size = UDim2.fromScale(0.94, 0.88)
+		win.Size = UDim2.fromScale(0.88, 0.82)
 		win.CanvasSize = UDim2.new()
 		win.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		win.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -23497,11 +24506,11 @@ end
 		local narration = spec.speaker == "이야기"
 		-- [시작 프롤로그] 이야기·길드·동료·화가 장면 모두 화면 중앙을 기준으로 배치한다.
 		local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-		local introBodySize = if viewport.X < 520 then 22 else 24
-		local introTitleSize = if viewport.X < 520 then 22 else 26
+		local introBodySize = if viewport.X < 520 then 20 else 22
+		local introTitleSize = if viewport.X < 520 then 20 else 24
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
-		win.Size = UDim2.new(0.94, 0, 0.88, 0)
+		win.Size = UDim2.fromScale(0.88, 0.82)
 		win.CanvasSize = UDim2.fromOffset(0, 0)
 		win.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		win.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -24313,7 +25322,7 @@ end)()
 	root.Parent = hud
 	local face = Instance.new("ImageLabel")
 	face.Name = "Portrait"
-	face.Size = UDim2.fromOffset(78, 102)
+	face.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight)
 	face.Position = UDim2.fromOffset(0, 0)
 	face.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
 	face.BorderSizePixel = 0
@@ -24399,12 +25408,11 @@ end)()
 	local function layout()
 		local vp = hud.AbsoluteSize
 		local anchor = H.hudCard
-		local at = anchor.AbsolutePosition - hud.AbsolutePosition
-		local top = at.Y + anchor.AbsoluteSize.Y + 6
+		local top = if vp.X < H.mobileUI.CompanionNarrowWidth then H.mobileUI.CompanionNarrowTop else H.mobileUI.CompanionTop
 		local compact = vp.X < 610 or vp.Y < 450
-		local faceW, faceH = if compact then 58 else 78, if compact then 76 else 102
+		local faceW, faceH = H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight
 		local gap = 10
-		local totalW = math.max(1, math.min(if vp.X < 790 then anchor.AbsoluteSize.X else 360, vp.X - at.X - 8))
+		local totalW = math.max(1, math.min(if vp.X < 790 then anchor.AbsoluteSize.X else 360, vp.X - H.mobileUI.CompanionLeft - 8))
 		local w = math.max(1, totalW - faceW - gap)
 		face.Size = UDim2.fromOffset(faceW, faceH)
 		bubble.Position = UDim2.fromOffset(faceW + gap, 0)
@@ -24416,10 +25424,10 @@ end)()
 			return TextService:GetTextSize(say.Text, say.TextSize, say.Font, Vector2.new(math.max(1, w - 24), 1000))
 		end)
 		local textH = (if okB then bounds.Y else 60) + 4
-		local available = vp.Y - top - 8
+		local reserve = if H.nextChipTop and H.nextChipTop + H.mobileUI.TouchMin > top then H.mobileUI.TouchMin + 4 else 0
+		local available = vp.Y - top - 8 - reserve
 		local h = math.min(math.max(faceH, textH + 58), math.max(1, available))
-		face.Size = UDim2.fromOffset(math.min(faceW, math.floor(h * 78 / 102)), math.min(faceH, h))
-		root.Position = UDim2.fromOffset(at.X, top)
+		root.Position = UDim2.fromOffset(H.mobileUI.CompanionLeft, top)
 		root.Size = UDim2.fromOffset(totalW, h)
 		bubble.Size = UDim2.fromOffset(w, h)
 		textScroll.Size = UDim2.new(1, 0, 1, -38)
@@ -24427,8 +25435,12 @@ end)()
 		textScroll.CanvasSize = UDim2.fromOffset(0, textH)
 		textScroll.ScrollingEnabled = textH > math.max(0, h - 54)
 		-- 최소 읽기 공간조차 없을 때만 노출을 보류한다.
+		if root.Visible and H.refreshNextStep then H.refreshNextStep() end
 		return available >= 76
 	end
+	root:GetPropertyChangedSignal("Visible"):Connect(function()
+		if H.refreshNextStep then H.refreshNextStep() end
+	end)
 	local function hide()
 		cur.token += 1
 		root.Visible = false
