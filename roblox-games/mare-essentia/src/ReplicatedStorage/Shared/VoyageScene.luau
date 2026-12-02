@@ -2385,20 +2385,23 @@ function VoyageScene.play(info)
 			end
 		end
 
-		-- [항해 카메라] 실제 선박 경계 밖에서 진행 방향을 바라본다.
-		camera = workspace.CurrentCamera or camera
-		if camera.CameraType ~= Enum.CameraType.Scriptable then
-			camera.CameraType = Enum.CameraType.Scriptable
+		-- 카메라 임시 변수의 수명을 이 블록으로 제한해 후속 결과 패널의 레지스터를 확보한다.
+		do
+			-- [항해 카메라] 실제 선박 경계 밖에서 진행 방향을 바라본다.
+			camera = workspace.CurrentCamera or camera
+			if camera.CameraType ~= Enum.CameraType.Scriptable then
+				camera.CameraType = Enum.CameraType.Scriptable
+			end
+			camera.FieldOfView = 70 + fovBoost
+			-- 수동 항해의 좌우 중심축·고리 판정·기존 흔들림을 유지한다.
+			local heading = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
+			local back = heading * CFrame.new(-cameraFit.back, cameraFit.height, 0)
+			shakeAmp *= math.max(0, 1 - dt * 4)
+			local shakeOff = Vector3.new(math.sin(t * 53) * shakeAmp, math.sin(t * 67) * shakeAmp, 0)
+			local target = heading * CFrame.new(cameraFit.ahead, 6 + math.sin(t * 1.3 + 0.6) * 0.3, 0)
+			camera.CFrame = CFrame.lookAt(back.Position + shakeOff + Vector3.new(0, math.sin(t * 1.3) * 0.5, 0), target.Position)
+			camera.CFrame = camera.CFrame * CFrame.Angles(0, 0, bankRoll * 0.55)
 		end
-		camera.FieldOfView = 70 + fovBoost
-		-- 수동 항해의 좌우 중심축·고리 판정·기존 흔들림을 유지한다.
-		local heading = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
-		local back = heading * CFrame.new(-cameraFit.back, cameraFit.height, 0)
-		shakeAmp *= math.max(0, 1 - dt * 4)
-		local shakeOff = Vector3.new(math.sin(t * 53) * shakeAmp, math.sin(t * 67) * shakeAmp, 0)
-		local target = heading * CFrame.new(cameraFit.ahead, 6 + math.sin(t * 1.3 + 0.6) * 0.3, 0)
-		camera.CFrame = CFrame.lookAt(back.Position + shakeOff + Vector3.new(0, math.sin(t * 1.3) * 0.5, 0), target.Position)
-		camera.CFrame = camera.CFrame * CFrame.Angles(0, 0, bankRoll * 0.55)
 		ui(k, t)
 
 		if manual and not goShown and t > 0.3 then
