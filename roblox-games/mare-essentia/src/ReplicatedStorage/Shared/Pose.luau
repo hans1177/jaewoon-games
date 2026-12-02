@@ -2541,8 +2541,12 @@ function Pose.work(model, kind, t, moving)
 		set(m.leftArm, A(-1.0 - s * 0.5, 0, 0.1)); set(m.rightArm, A(-1.0 - s * 0.5, 0, -0.1))
 		set(m.leftKnee, A(-0.15, 0, 0)); set(m.rightKnee, A(-0.15, 0, 0))
 	elseif kind == "stir" then
-		set(m.rightArm, A(-1.0 + math.sin(t * 3) * 0.15, 0, 0.15 * math.cos(t * 3))); set(m.rightElbow, A(-0.8, 0, 0))
-		set(m.leftArm, A(-0.2, 0, 0.35)); set(m.waist, A(0.18, 0, 0))
+		-- [양손 조리] 왼손의 그릇을 받치는 자세와 오른손의 젓는 궤도를 분리한다.
+		local stir = t * 3
+		set(m.rightArm, A(-1.0 + math.sin(stir) * 0.15, 0, -0.16 + 0.10 * math.cos(stir)))
+		set(m.rightElbow, A(-0.8 + math.sin(stir) * 0.08, 0, 0))
+		set(m.leftArm, A(-0.82, 0, 0.18)); set(m.leftElbow, A(-0.98, 0, 0))
+		set(m.waist, A(0.18, 0, 0))
 	elseif kind == "sit" or kind == "fish" then
 		set(m.root, CFrame.new(0, -1.1, 0))
 		set(m.leftLeg, A(1.45, 0, 0.05)); set(m.rightLeg, A(1.45, 0, -0.05))
@@ -2789,7 +2793,8 @@ function Pose.work(model, kind, t, moving)
 	elseif kind == "chart" then
 		local s = math.sin(t * 1.2)
 		set(m.leftArm, A(-1.2, 0, 0.35)); set(m.rightArm, A(-1.15, 0, -0.30))
-		set(m.rightElbow, A(-0.95 + s * 0.25, 0, 0)); set(m.neck, A(0.15, s * 0.16, 0))
+		set(m.leftElbow, A(-1.05, 0, 0)); set(m.rightElbow, A(-0.95 + s * 0.18, 0, 0))
+		set(m.neck, A(0.15, s * 0.16, 0))
 	elseif kind == "knot" then
 		local s = math.sin(t * 3.3)
 		set(m.leftArm, A(-1.1, 0, 0.18 + s * 0.08)); set(m.rightArm, A(-1.1, 0, -0.18 - s * 0.08))
@@ -2995,9 +3000,11 @@ function Pose.work(model, kind, t, moving)
 		set(m.leftKnee, A(-0.35, 0, 0))
 	elseif kind == "push_cart" then
 		local beat = math.sin(t * 1.6)
-		set(m.leftArm, A(1.08 + beat * 0, 0, 0.22))
-		set(m.rightArm, A(1.08 + beat * 0, 0, -0.22))
-		set(m.rightElbow, A(-0.85 + beat * 0.12, 0, 0))
+		-- [양손 수레] 동일한 팔꿈치 하중으로 손잡이를 받치는 자세를 유지한다.
+		local cartElbow = -0.85 + beat * 0.035
+		set(m.leftArm, A(1.08, 0, 0.22))
+		set(m.rightArm, A(1.08, 0, -0.22))
+		set(m.leftElbow, A(cartElbow, 0, 0)); set(m.rightElbow, A(cartElbow, 0, 0))
 		set(m.waist, A(0.24 + beat * 0.06, beat * 0.06, 0))
 		set(m.neck, A(0.1, math.sin(t * 0.65) * 0.11, 0))
 		set(m.leftKnee, A(-0.13, 0, 0))
@@ -3130,7 +3137,16 @@ function Pose.work(model, kind, t, moving)
 	local handBeat = math.sin(t * 2.1 - 0.45)
 	if kind == "carry" or kind == "push_cart" then
 		set(m.leftWrist, A(0.08, 0, -0.04)); set(m.rightWrist, A(0.08, 0, 0.04))
-	elseif kind == "hammer" or kind == "hoe" or kind == "saw" or kind == "stir" or kind == "forge" then
+	elseif kind == "stir" then
+		-- 받침 손은 고정하고 실제 젓는 손만 같은 동작 주기로 회전한다.
+		set(m.leftWrist, A(0.04, 0, -0.035))
+		set(m.rightWrist, A(math.sin(t * 3 - 0.35) * 0.10, math.cos(t * 3) * 0.06, 0.035))
+	elseif kind == "read" or kind == "chart" or kind == "write" then
+		local page = if kind == "read" then math.max(0, math.sin(t * 1.15))
+			elseif kind == "chart" then math.sin(t * 1.2) else math.sin(t * 6)
+		set(m.leftWrist, A(0.04, 0, -0.035))
+		set(m.rightWrist, A(page * 0.07, page * 0.035, 0.035))
+	elseif kind == "hammer" or kind == "hoe" or kind == "saw" or kind == "forge" then
 		set(m.leftWrist, A(0.035 * handBeat, 0, -0.035))
 		set(m.rightWrist, A(0.13 * handBeat, 0.045 * handBeat, 0.035))
 	elseif kind == "pack" or kind == "unload" or kind == "lift" or kind == "stack" then
