@@ -121,7 +121,7 @@ test('등록된 청동 안내 원화와 9분할 프레임만 선택적으로 연
 test("전면 재구성 메뉴: 가로 기능 레일, 세로 탭, 장식 전시장 제거, 실제 기능 본문 우선", () => {
   const layout = game.split("function H.layoutBook()")[1].split("mainInner:GetPropertyChangedSignal")[0];
   assert.match(layout, /local narrowRail = width < 600/);
-  assert.match(layout, /local rail = not \(grp\.name == "교역" and width <= height\)/);
+  assert.match(layout, /local rail = width > height/);
   assert.match(layout, /local bodyY = tabsTop \+ \(if tabs and not rail then tabH \+ 12 else 6\)/);
   assert.match(layout, /local bottomInset = 6/);
   assert.match(layout, /H\.menuRecentButton\.Visible = not not showRecent/);
@@ -212,15 +212,15 @@ test('공통 메뉴 방향별 탭과 본문 및 상태판 경계', () => {
   assert.match(layout, /local statusInline = status and \(width >= 660 or \(width >= 520 and width > height and height < 440\)\)/);
   assert.match(layout, /math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), H\.mobileUI\.TabMin, H\.mobileUI\.TabMax\)/);
   assert.match(layout, /limit\.MinTextSize = H\.mobileUI\.TextMin; limit\.MaxTextSize = H\.mobileUI\.TextMax/);
-  for (const [w,h] of [[280,480],[320,568],[375,667],[568,320],[600,320],[640,360],[832,384],[1024,768]]) for (const ledger of [false,true]) for (const recent of [false,true]) {
+  for (const [w,h] of [[280,480],[320,568],[375,667],[568,320],[600,320],[640,360],[832,384],[1024,768]]) for (const recent of [false,true]) {
     const inline=w>=660||(w>=520&&w>h&&h<440), header=inline?48:96, compact=w>=600&&w>h&&h<440;
-    const rail=!(ledger&&w<=h), th=!rail?mobile.TouchMin:w<600?66:w<700?mobile.TabCompactHeight:mobile.TouchMin;
+    const rail=w>h, th=!rail?mobile.TouchMin:w<600?66:w<700?mobile.TabCompactHeight:mobile.TouchMin;
     const rw=rail?(w<600?Math.min(78,Math.max(58,Math.floor(w*.19))):w<700?mobile.RailCompact:Math.min(mobile.RailMax,Math.max(mobile.RailMin,Math.floor(w*mobile.RailRatio)))):0;
     const bx=rail?rw+12:6, by=header+(rail?6:th+12);
     const tw=rail?rw-5:Math.min(mobile.TabMax,Math.max(mobile.TabMin,Math.floor((w-12-4*mobile.Gap)/5)));
     const rec=recent&&w>=380&&(!inline||w>=760)?100:0, sw=inline?244:w-16-rec-(rec?8:0);
     assert.ok(tw>=44&&th>=44&&w-bx-6>=44&&h-by-6>=100&&sw>=100);
-    if (!rail) assert.ok(header+4+th+6<=by); else assert.ok(6+rw<=bx);
+    if (!rail) {assert.ok(header+4+th+6<=by);assert.equal(w-bx-6,w-12);} else assert.ok(6+rw<=bx);
     if(inline) {assert.ok(10+Math.max(75,w-326-rec)<=w-308-rec);assert.ok(w-308-rec+sw<=w-54-rec);}
     else if(rec) assert.ok(8+sw<=w-8-rec);
   }
@@ -432,7 +432,7 @@ test('출항·설정·역사 팝업은 모바일 화면과 기존 조작을 보�
 
 test('좁은 메뉴 장부는 전체 폭을 확보하고 공통 카드 설명을 실제 줄 높이로 배치한다', () => {
   const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
-  assert.match(layout, /local rail = not \(grp\.name == "교역" and width <= height\)/);
+  assert.match(layout, /local rail = width > height/);
   assert.match(layout, /local bodyX = if tabs and rail then railW \+ 12 else 6/);
   assert.match(layout, /H\.tabStrip\.CanvasSize = if rail then UDim2\.fromOffset\(0, total\) else UDim2\.fromOffset\(total, 0\)/);
   const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
@@ -2051,7 +2051,7 @@ test('축소된 카드·선장실 모달과 좁은 메뉴 머리줄은 뒤쪽 �
  test('좁은 메뉴 책갈피와 일지 탭은 한눈에 접근하고 빈 안내를 생략한다',()=>{
  const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
  const home=game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
- assert.ok(layout.includes('local rail = not (grp.name == "교역" and width <= height)'));
+ assert.ok(layout.includes('local rail = width > height'));
  assert.ok(layout.includes('groupOf(recent) ~= grp'));
  assert.ok(home.includes('if not alternative and (not counsel or duplicateAdvice) and rewards == 0 then return end'));
  assert.ok(!home.includes('cell(1, "지금 할 일"')&&!home.includes('받을 보상 없음'));

@@ -5242,18 +5242,22 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   assert.match(source,/H\.tabStrip\.ScrollingDirection = Enum\.ScrollingDirection\.Y/);
   assert.match(layout,/H\.tabStrip\.CanvasSize = if rail then UDim2\.fromOffset\(0, total\) else UDim2\.fromOffset\(total, 0\)/);
   assert.match(layout,/local bodyX = if tabs and rail then railW \+ 12 else 6/);
-  assert.match(layout,/local rail = not \(grp\.name == "교역" and width <= height\)/);
+  assert.match(layout,/local rail = width > height/);
   assert.match(layout,/list\.FillDirection = if rail then Enum\.FillDirection\.Vertical else Enum\.FillDirection\.Horizontal/);
   assert.match(layout,/H\.tabStrip\.ScrollingDirection = if rail then Enum\.ScrollingDirection\.Y else Enum\.ScrollingDirection\.X/);
   assert.doesNotMatch(layout,/currentTab == "trade" and width|local ledger/);
   for (const [width,height,count] of [[320,600,6],[390,700,3],[600,280,3],[740,390,6],[832,384,6],[1024,768,6]]) {
     const railW=width<600?Math.min(78,Math.max(58,Math.floor(width*.19))):width<700?mobile.RailCompact:Math.max(mobile.RailMin,Math.min(mobile.RailMax,Math.floor(width*mobile.RailRatio)));
-    const tabH=width<600?66:width<700?mobile.TabCompactHeight:mobile.TouchMin;
-    const total=count*tabH+(count-1)*mobile.Gap;
-    const viewport=height-96-48-10;
-    assert.ok(railW-5>=44 && tabH>=44);
-    assert.ok(width-railW-18>=200);
-    assert.ok(Math.max(0,total-viewport)+viewport>=total);
+    const rail=width>height, tabH=!rail?mobile.TouchMin:width<600?66:width<700?mobile.TabCompactHeight:mobile.TouchMin;
+    const available=width-12, tabW=rail?railW-5:Math.max(mobile.TabMin,Math.min(mobile.TabMax,Math.floor((available-(count-1)*mobile.Gap)/count)));
+    const stride=(rail?tabH:tabW)+mobile.Gap, total=count*stride-mobile.Gap;
+    const viewport=rail?height-96-48-10:available;
+    assert.ok(tabW>=44 && tabH>=44);
+    assert.ok(width-(rail?railW+18:12)>=200);
+    for(let i=0;i<count;i++){
+      const start=i*stride,end=start+stride-mobile.Gap,offset=Math.min(Math.max(0,end-viewport),Math.max(0,total-viewport));
+      assert.ok(start>=offset && end<=offset+viewport);
+    }
   }
   assert.match(source,/H\.menuCargoFill\.Size = UDim2\.fromScale\(cargoRatio, 1\)/);
   assert.doesNotMatch(source,/보급 %d개 · 석탄 %d개 · 해금된 항로 확인/);
