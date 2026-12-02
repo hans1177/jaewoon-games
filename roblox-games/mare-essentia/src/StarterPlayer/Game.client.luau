@@ -7152,13 +7152,13 @@ function RENDERERS.harbor()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, 6)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(6 / cols)
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), cellHeight)
@@ -7741,13 +7741,13 @@ function RENDERERS.crew()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 100), 1, 3)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(3 / cols)
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 90)
@@ -8070,13 +8070,13 @@ function RENDERERS.status()
 			metric.TextSize = 14
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 132), 1, 6)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(6 / cols)
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 64)
@@ -9780,13 +9780,13 @@ function RENDERERS.market()
 			button.TextSize = 17
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitMarketIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 128), 1, #sections)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(#sections / cols)
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 54)
@@ -10193,7 +10193,7 @@ function RENDERERS.route()
 	end
 	for i, mode in { { "가까운 순", "near" }, { "의뢰", "quest" }, { "조선소", "yard" }, { "해역", "region" }, { "이익", "profit" } } do
 		local b = mkButton(sorts, mode[1], if H.routeSort == mode[2] then COLORS.gold else COLORS.paper,
-			UDim2.new(1/3, -4, 0, 44), function() H.routeSort = mode[2]; H.routeListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.routeSort == mode[2])
+			UDim2.new(1/3, -4, 0, 44), function() if H.routeSort == mode[2] then return end; H.routeSort = mode[2]; H.routeListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.routeSort == mode[2])
 		b.TextSize = 16
 		b.TextWrapped = true
 		sortButtons[i] = b
@@ -11899,13 +11899,13 @@ function RENDERERS.explore()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 100), 1, 4)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(4 / cols)
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 90)
@@ -12041,6 +12041,43 @@ function RENDERERS.explore()
 	end
 	-- 학자 방문·지식 보고·학회 발표는 서재(보고 탭)에서만 한다. 전투 본부의 탐험 탭은 여기서 끝난다.
 	if not H.exploreScholarView then return end
+	-- [학자 장부] 기존 보고·논문·학회 내용을 탭으로 구분한다. 전체 화면은 기존 안내 경로에 남긴다.
+	local scholarPage = H.scholarPage or "all"
+	add(function()
+		local bar = Instance.new("Frame")
+		bar.Name = "ScholarSectionIndex"
+		bar.BackgroundTransparency = 1
+		bar.Size = UDim2.new(1, -6, 0, 100)
+		local grid = Instance.new("UIGridLayout")
+		grid.CellPadding = UDim2.fromOffset(4, 4)
+		grid.SortOrder = Enum.SortOrder.LayoutOrder
+		grid.Parent = bar
+		for i, spec in { { "all", "전체" }, { "report", "지식 보고" }, { "paper", "연구 논문" }, { "academy", "학회·박람회" } } do
+			local selected = scholarPage == spec[1]
+			local button = mkButton(bar, spec[2], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 48), function()
+				if selected then return end
+				H.scholarPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
+			end, true, selected)
+			button.Name = "ScholarSection_" .. spec[1]
+			button.LayoutOrder = i
+			button:SetAttribute("SelectedSection", selected)
+		end
+		local lastWidth
+		local function fitScholarIndex()
+			local width = bar.AbsoluteSize.X
+			if not bar.Parent or width <= 0 or width == lastWidth then return end
+			lastWidth = width
+			local cols = math.clamp(math.floor((width + 4) / 112), 1, 4)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 48)
+			local rows = math.ceil(4 / cols)
+			bar.Size = UDim2.new(1, -6, 0, rows * 48 + (rows - 1) * 4)
+		end
+		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitScholarIndex)
+		task.defer(fitScholarIndex)
+		return bar
+	end)
+	if scholarPage == "all" or scholarPage == "report" then
 	-- [지식 보고 장부] 탐험 통계 대신 현재 실제 학자·보고 기회를 먼저 표시한다.
 	local readyScholars, reportable, metScholars = 0, 0, 0
 	for _, sc in (view.scholars or {}) do
@@ -12158,8 +12195,10 @@ function RENDERERS.explore()
 			}, 90) end)
 		end
 	end
+	end -- 보고 탭
+	if scholarPage == "report" then return end
 	-- 연구 논문: 관찰 노트 -> 초안 -> 학회 발표 -> 출판 (플레이어도 학자처럼 단계별로 올라간다)
-	if view.chron then
+	if scholarPage ~= "academy" and view.chron then
 		local ch = view.chron
 		add(function() return mkHeader(content, "연구 논문 · " .. ch.next) end)
 		add(function()
@@ -12170,9 +12209,16 @@ function RENDERERS.explore()
 				{ icon = "cc0_chest", title = "출판", sub = string.format("출판 %d편", ch.papers), btn = "출판", color = COLORS.gold, enabled = ch.canPublish, onClick = function() call("PublishPaper") end },
 			}, content, 176, 156)
 		end)
-		add(function() return mkLabel(content, "역사의 현장은 학문과 이어져요. 같은 학문의 노트 3개와 그 학문 지식으로 초안을 쓰고, 아래 학회에서 발표한 뒤 출판해요.", 14, COLORS.muted, false) end)
+		add(function() return mkLabel(content, "역사의 현장은 학문과 이어져요. 같은 학문의 노트 3개와 그 학문 지식으로 초안을 쓰고, 학회·박람회에서 발표한 뒤 출판해요.", 14, COLORS.muted, false) end)
+	end
+	if scholarPage == "paper" then
+		if not view.chron then add(function() return mkLabel(content, "현재 연구 논문 정보가 없어요.", 15, INK_SOFT, false) end) end
+		return
 	end
 				local ac = view.knowledge and view.knowledge.academy
+				if scholarPage == "academy" and (not ac or #ac.disciplines == 0) then
+					add(function() return mkLabel(content, "현재 항구에는 이용 가능한 학술 행사가 없어요.", 15, INK_SOFT, false) end)
+				end
 				if ac and #ac.disciplines > 0 then
 					add(function() return mkHeader(content, string.format("학술 행사 · 이 항구의 연구 성과 %d%%", ac.research)) end)
 					local readyPresent, readyJoint, readyLaunch, readyExpo = 0, 0, 0, 0
@@ -17270,6 +17316,19 @@ local function renderCodexOverview()
 				end, true)
 			button.LayoutOrder = index
 		end
+		local lastWidth
+		local function fitQuickNavigation()
+			local width = quick.AbsoluteSize.X
+			if not quick.Parent or width <= 0 or width == lastWidth then return end
+			lastWidth = width
+			local cols = if width >= 600 then 4 elseif width >= 200 then 2 else 1
+			layout.FillDirectionMaxCells = cols
+			layout.CellSize = UDim2.fromOffset(math.floor((width - 6 * (cols - 1)) / cols), 54)
+			local rows = math.ceil(4 / cols)
+			quick.Size = UDim2.new(1, -6, 0, rows * 54 + (rows - 1) * 6)
+		end
+		quick:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitQuickNavigation)
+		task.defer(fitQuickNavigation)
 		return quick
 	end)
 	add(function() return mkHeader(content, "지식 탐색 · 7개 영역") end)
@@ -19772,7 +19831,7 @@ function RENDERERS.tech()
 	local filterButtons = {}
 	for i, spec in { { "전체 " .. #view.tech, "all" }, { "가능 " .. affordable, "ready" }, { "조건 잠김 " .. blocked, "blocked" }, { "자금 부족 " .. shortFunds, "funds" }, { "완료 " .. completed, "done" } } do
 		local button = mkButton(filters, spec[1], if H.techFilter == spec[2] then COLORS.gold else COLORS.paper,
-			UDim2.new(0.5, -4, 0, 48), function() H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.techFilter == spec[2])
+			UDim2.new(0.5, -4, 0, 48), function() if H.techFilter == spec[2] then return end; H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.techFilter == spec[2])
 		button.TextSize = 16
 		button.TextWrapped = true
 		filterButtons[i] = button
@@ -20058,13 +20117,13 @@ function RENDERERS.quest()
 			end
 		end
 		-- 실제 폭에서 통합 기능 탭을 배치하고 줄바꿈 뒤 본문 시작 위치를 확보한다.
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitJournalTabs()
 			local width = tabs.AbsoluteSize.X
 			if not tabs.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 82), 1, #specs)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(#specs / cols)
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 60)
@@ -21007,13 +21066,13 @@ function RENDERERS.diplomacy()
 			button.TextSize = 17
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitDiplomacyIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, 3)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 54)
 			local rows = math.ceil(3 / cols)

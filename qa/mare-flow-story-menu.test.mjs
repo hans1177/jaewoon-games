@@ -1709,8 +1709,8 @@ test('메뉴 열 개수가 같거나 종료된 메뉴에서는 동일 배치를 
   const body=game.split('function RENDERERS.'+name+'()')[1].split('function RENDERERS.'+next+'()')[0];
   const fit=body.split('local function '+fn+'()')[1].split('GetPropertyChangedSignal("AbsoluteSize"):Connect('+fn+')')[0];
   assert.match(fit,/if not (bar|tabs|filters|sorts)\.Parent or /);
-  assert.match(fit,/if lastColumns == (cols|columns) then return end/);
-  assert.match(fit,/lastColumns = (cols|columns)/);
+  assert.match(fit,/if lastColumns == (cols|columns)( and lastWidth == width)? then return end/);
+  assert.match(fit,/lastColumns(?:, lastWidth)? = (cols|columns)/);
  }
  for(const name of ['route','tech']){
   const body=game.split('function RENDERERS.'+name+'()')[1].split('local function layoutWorkspace()')[1].split('local resize =')[0];
@@ -2500,4 +2500,20 @@ test('시설별 내부 탭은 실제 너비의 정수 칸을 사용해 마지막
     }
   }
   assert.ok(game.includes('spec.onClick, true, selected)'));
+});
+
+test('모바일 시설 그리드는 열 수가 같아도 회전과 크기 변화에 맞춰 다시 계산한다',()=>{
+ const source=game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.route()')[0];
+ assert.ok(source.includes('if lastColumns == cols and lastWidth == width then return end'));
+ assert.ok(source.includes('lastColumns, lastWidth = cols, width'));
+ assert.ok(game.includes('quick:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitQuickNavigation)'));
+ for(const width of [180,199,200,320,599,600,832]){
+   const cols=width>=600?4:width>=200?2:1;
+   const cell=Math.floor((width-6*(cols-1))/cols);
+   assert.ok(cell>=44&&cols*cell+6*(cols-1)<=width);
+ }
+});
+test('학자 내부 탭은 기존 보고 논문 학회 실행을 유지하며 별도로 접근한다',()=>{
+ const section=game.split('if not H.exploreScholarView then return end')[1].split('local RARITY_COLOR')[0];
+ for(const token of ['ScholarSectionIndex','{ "all", "전체" }','{ "report", "지식 보고" }','{ "paper", "연구 논문" }','{ "academy", "학회·박람회" }','if scholarPage == "all" or scholarPage == "report" then','if scholarPage == "report" then return end','if scholarPage ~= "academy" and view.chron then','if scholarPage == "paper" then','call("ReportKnowledge"','call("WriteDraft")','call("PublishPaper")','call("Present"'])assert.ok(section.includes(token),token);
 });
