@@ -2450,11 +2450,17 @@ test('스튜디오 도크 아이콘 실측은 공통 모바일 크기와 독립�
   const steps=JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/mare-qa-click.json`,'utf8')).filter(step=>step.code?.includes('DOCK_ART_SIZE_NOT_RESPONSIVE:'));
   assert.equal(steps.length,1);
   const code=steps[0].code;
-  for(const token of ['WaitForChild("MobileUI"))','math.min(mobile.MainIcon,v.Size.X.Offset-8,v.Size.Y.Offset-24)','art.Size==UDim2.fromOffset(expectedSize,expectedSize)','art.AbsoluteSize.X<=v.AbsoluteSize.X-8','art.AbsoluteSize.Y<=v.AbsoluteSize.Y-24','DOCK_REQUIRED_BUTTON_MISSING:']) assert.ok(code.includes(token),token);
+  for(const token of ['WaitForChild("MobileUI"))','math.floor(math.min(mobile.MainIcon,(v.Size.X.Offset-8)/1.14,(v.Size.Y.Offset-24)/1.14))','art.Size==UDim2.fromOffset(expectedSize,expectedSize)','art.AbsoluteSize.X<=v.AbsoluteSize.X-8','art.AbsoluteSize.Y<=v.AbsoluteSize.Y-24','DOCK_REQUIRED_BUTTON_MISSING:','DOCK_HEARTBEAT_RANGE:','DOCK_ART_CAPTION_OVERLAP:']) assert.ok(code.includes(token),token);
   assert.ok(game.includes('math.min(H.mobileUI.MainIcon, CW - 8, CH - 24)'));
+  assert.ok(game.includes('math.floor(math.min(artSize, (CW - 8) / 1.14, (CH - 24) / 1.14))'));
+  const clickPulse=game.split('local pulse = hudTweenService:Create(art,')[1].split('H.dockMotion[name] = pulse')[0];
+  assert.doesNotMatch(clickPulse,/\b(?:Position|Size)\s*=/);
   for(let width=mobile.TouchMin;width<=mobile.DockMax;width++){
-    const size=Math.min(mobile.MainIcon,width-8,mobile.DockHeight-24);
-    assert.ok(size>0 && size<=width-8 && size<=mobile.DockHeight-24);
+    const size=Math.floor(Math.min(mobile.MainIcon,(width-8)/1.14,(mobile.DockHeight-24)/1.14));
+    for(const scale of [1,1.03,1.07,1.14]) {
+      assert.ok(size>0 && size*scale<=width-8 && size*scale<=mobile.DockHeight-24);
+      assert.ok(3+size*scale<=mobile.DockHeight-20);
+    }
   }
 });
 
