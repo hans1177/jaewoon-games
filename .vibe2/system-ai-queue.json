@@ -124847,7 +124847,7 @@
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -124889,12 +124889,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46827158407:1",
+      "reservedAt": "2026-12-02T06:51:43.296Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -129661,7 +129661,8 @@
         "system-ai-handoff-to-reservation:system-ai:46818095051:1",
         "actions-run:46818095051",
         "system-ai-handoff-to-reservation:system-ai:46824709439:1",
-        "actions-run:46824709439"
+        "actions-run:46824709439",
+        "system-ai-handoff-to-reservation:system-ai:46827158407:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1974,
@@ -129677,7 +129678,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-02T06:48:05.033Z"
+      "updatedAt": "2026-12-02T06:51:43.296Z"
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
@@ -300136,7 +300137,7 @@
     },
     {
       "id": "sys-qa-source-sync-8ebef322f65bb15e85532018",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
@@ -300177,8 +300178,8 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46827158407:1",
+      "reservedAt": "2026-12-02T06:51:43.296Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": null,
@@ -300187,13 +300188,26 @@
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:222355ec8af46f7bc6812e164bf849eb99612452",
         "qa-auto-source-head:3243f9b2b9e78a0590f6a73b96f074a36d3674d8",
-        "qa-auto-source-blob:ea2c01fd56912798c20aa4e705fb414a916f4e45:roblox-games/mare-essentia/tools/devloop/asset_check.py"
+        "qa-auto-source-blob:ea2c01fd56912798c20aa4e705fb414a916f4e45:roblox-games/mare-essentia/tools/devloop/asset_check.py",
+        "system-ai-impact-score:152",
+        "system-ai-blocked-task-count:0",
+        "system-ai-common-bottleneck:NO"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 0,
-      "impactComponents": null,
+      "impactScore": 152,
+      "impactComponents": {
+        "severity": 2,
+        "verifiedQaPriority": 0,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 0,
+        "dependencyCentrality": 0,
+        "criticalPathDepth": 0,
+        "transitiveBlockedTaskCount": 0,
+        "ageHours": 0.06,
+        "repairRisk": 2
+      },
       "createdAt": "2026-12-02T06:48:04.951Z",
-      "updatedAt": "2026-12-02T06:48:04.951Z"
+      "updatedAt": "2026-12-02T06:51:43.296Z"
     }
   ],
   "qaAssignmentReceipts": [
