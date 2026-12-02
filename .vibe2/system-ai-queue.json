@@ -124852,7 +124852,7 @@
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -124886,7 +124886,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 67,
-      "previousReservationId": "system-ai:46830068437:1",
+      "previousReservationId": "system-ai:46836148114:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -124894,12 +124894,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46836148114:1",
-      "reservedAt": "2026-12-02T07:58:26.800Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -129671,7 +129671,13 @@
         "actions-run:46827158407",
         "system-ai-handoff-to-reservation:system-ai:46830068437:1",
         "system-ai-handoff-from-reservation:system-ai:46830068437:1",
-        "system-ai-handoff-to-reservation:system-ai:46836148114:1"
+        "system-ai-handoff-to-reservation:system-ai:46836148114:1",
+        "actions-run:46836148114",
+        "external-ai-raw-output-sha256:2998b5aab8beb4d40e80ea247062d2468faafc3bad68569995f4f1a9fd07ab7f",
+        "system-ai-applied-answer-sha256:468ca8008160b430217f2caa15626ff60385b0b205e4596aaa2782d0b3b663f1",
+        "repair-strategy-fingerprint:ab8e00dcc36a289465a0944ca6bfc99ad44ebb11875709026690ec772b758ca3",
+        "failed-strategy-fingerprint:ab8e00dcc36a289465a0944ca6bfc99ad44ebb11875709026690ec772b758ca3",
+        "model-output-sha256:2998b5aab8beb4d40e80ea247062d2468faafc3bad68569995f4f1a9fd07ab7f"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 402,
@@ -129687,11 +129693,11 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-02T07:58:26.800Z"
+      "updatedAt": "2026-12-02T08:07:57.929Z"
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -129726,7 +129732,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 40,
-      "previousReservationId": "system-ai:46831723399:1",
+      "previousReservationId": "system-ai:46836148114:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -129734,12 +129740,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46836148114:1",
-      "reservedAt": "2026-12-02T07:58:26.800Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-implementation-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -131100,7 +131106,8 @@
         "actions-run:46827537972",
         "system-ai-handoff-to-reservation:system-ai:46831723399:1",
         "actions-run:46831723399",
-        "system-ai-handoff-to-reservation:system-ai:46836148114:1"
+        "system-ai-handoff-to-reservation:system-ai:46836148114:1",
+        "actions-run:46836148114"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1946,
@@ -131116,7 +131123,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-02T07:58:26.800Z"
+      "updatedAt": "2026-12-02T08:07:57.929Z"
     },
     {
       "id": "recovery-recovery-37392cc553524768aa02",
