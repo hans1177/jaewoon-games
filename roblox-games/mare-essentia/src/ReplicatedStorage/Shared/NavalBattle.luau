@@ -1550,12 +1550,13 @@ function NavalBattle.play(opts)
 		pulse.Name = "DutyPortraitPulse"
 		pulse.Parent = portrait
 	end
-	local function navalSay(key, text, now, dutyField, receipt)
+	local function navalSay(key, text, now, dutyField, receipt, crew)
 		-- 직책은 실제 지원이 다시 발생하면 재표시한다. 연속 포격·매 프레임 조타는 제한한다.
 		if dutyField then
 			if not receipt and (now < (adviceShown[key] or 0) or now < (adviceShown.dutyNext or 0)) then return false end
-		elseif (adviceShown[key] or 0) >= 2 then return false end
-		if not dutyField and now < adviceNext then return false end
+		elseif adviceLine:GetAttribute("NavalDutyActive") then return false
+		elseif not crew and (adviceShown[key] or 0) >= 2 then return false end
+		if not dutyField and not crew and now < adviceNext then return false end
 		local support = receipt
 		if dutyField then
 			if not receipt then
@@ -1580,11 +1581,24 @@ function NavalBattle.play(opts)
 				portrait.ImageRectSize = size or Vector2.zero
 				portrait.Visible = true
 			end
+		elseif not support then
+			local speaker = crew
+			if not speaker then
+				for _, data in opts.crewPortraits or {} do
+					if data.name and data.name == opts.advisorName then speaker = data; break end
+				end
+			end
+			if speaker and speaker[1] then
+				portrait.Image = "rbxassetid://" .. tostring(speaker[1])
+				portrait.ImageRectOffset = speaker[2] or Vector2.zero
+				portrait.ImageRectSize = speaker[3] or Vector2.zero
+				portrait.Visible = true
+			end
 		end
 		if dutyField then
 			adviceShown[key] = now + (if dutyField == "speed" then 24 else 12)
 			adviceShown.dutyNext = now + 3
-		else
+		elseif not crew then
 			adviceShown[key] = (adviceShown[key] or 0) + 1
 		end
 		adviceShown.serial = (adviceShown.serial or 0) + 1
@@ -1607,7 +1621,7 @@ function NavalBattle.play(opts)
 			}
 			local style = cues[dutyField]
 			if style then adviceLine.TextColor3 = style[1]; cue = style[2] end
-			if portrait.Visible then
+			if portrait.Visible and not game:GetService("GuiService").ReducedMotionEnabled then
 				portrait.DutyPortraitPulse.Scale = 1.08
 				adviceShown.pulse = Tw:Create(portrait.DutyPortraitPulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 })
 				adviceShown.pulse:Play()
@@ -1619,11 +1633,11 @@ function NavalBattle.play(opts)
 				text = string.format("%s · %s · %s %.1f%%", text, support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
 			end
 		end
-		adviceLine.Text = string.format("%s: %s", if support then support.companionName else opts.advisorName or "동료", text)
+		adviceLine.Text = string.format("%s: %s", if support then support.companionName elseif crew then crew.name or "동료" else opts.advisorName or "동료", text)
 		adviceLine.BackgroundTransparency = 0.35
 		adviceLine.TextTransparency = 0
 		adviceLine.TextStrokeTransparency = 1
-		task.delay(5.5, function()
+		task.delay(if support then 2.8 elseif crew then 3.2 else 5.5, function()
 			if adviceLine.Parent and adviceShown.serial == serial then
 				portrait.Visible = false
 				adviceLine:SetAttribute("NavalDutyActive", false)
@@ -1631,7 +1645,7 @@ function NavalBattle.play(opts)
 				adviceShown.fade:Play()
 			end
 		end)
-		Sfx.play(cue, 0.25, if support then 1.1 else 1.4, "sfx_click")
+		if not crew then Sfx.play(cue, 0.25, if support then 1.1 else 1.4, "sfx_click") end
 		return true
 	end
 	-- [해전 전술 판넬] 실제 적과의 거리·선측 각·장전 시간으로 다음 행동을 시각화한다.
@@ -2186,17 +2200,27 @@ function NavalBattle.play(opts)
 	do
 		for index, data in opts.crewPortraits or {} do
 			if not data[1] then continue end
-			local portrait = Instance.new("ImageLabel")
+			local portrait = Instance.new(if index == 1 then "ImageLabel" else "ImageButton")
 			portrait.Name = if index == 1 then "NavalCaptainPortrait" else "NavalCrewPortrait"
 			portrait.BackgroundTransparency = 1
 			portrait.Image = "rbxassetid://" .. tostring(data[1])
 			portrait.ImageRectOffset = data[2] or Vector2.zero
 			portrait.ImageRectSize = data[3] or Vector2.zero
 			portrait.ScaleType = Enum.ScaleType.Crop
-			portrait.Size = UDim2.fromOffset(28, 34)
-			portrait.Position = UDim2.fromOffset(16 + math.max(0, index - 2) * 32, if index == 1 then 92 else 130)
+			portrait.Size = if index == 1 then UDim2.fromOffset(28, 34) else UDim2.fromOffset(44, 44)
+			portrait.Position = UDim2.fromOffset(16 + math.max(0, index - 2) * 48, if index == 1 then 92 else 130)
 			portrait.Parent = gui
 			Instance.new("UICorner", portrait).CornerRadius = UDim.new(0, 5)
+			if portrait:IsA("ImageButton") then
+				portrait.AutoButtonColor = false
+				portrait.Activated:Connect(function()
+					local status = tostring(data.role or "동료") .. " · 승선 중"
+					for _, duty in (opts.sim and opts.sim.me.duty and opts.sim.me.duty.entries) or {} do
+						if duty.id == data.memberId then status = tostring(data.role or "동료") .. " · " .. tostring(duty.name); break end
+					end
+					navalSay("crew:" .. tostring(data.memberId or index), status, os.clock(), nil, nil, data)
+				end)
+			end
 		end
 		if not opts.cardOnly and opts.crewPortraits and (opts.crewPortraits[1][1] or #opts.crewPortraits > 1) then
 			skip.Position = UDim2.fromOffset(94, 92)
