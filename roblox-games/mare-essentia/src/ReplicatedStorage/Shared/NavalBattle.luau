@@ -989,9 +989,17 @@ function NavalBattle.play(opts)
 			bloom.Enabled = quality >= 3
 			bloom.Intensity = 0.19 * scale
 			sunRays.Intensity = if mode == "storm" or phase == "night" then 0 else daylightMix * 0.07 * scale
+			-- [품질별 입자] 기존 종류별 방출량을 유지하고 공통 품질 비율만 적용한다.
 			for _, anchor in oceanNodes do
-				local foam = anchor:FindFirstChildOfClass("ParticleEmitter")
-				if foam then foam.Rate = (if mode == "storm" then 3.1 else 1.8) * scale end
+				local emitter = anchor:FindFirstChildOfClass("ParticleEmitter")
+				local baseRate = if anchor.Name == "NavalOceanFoam" then (if mode == "storm" then 3.1 else 1.8)
+					elseif anchor.Name == "NavalCoastBreakers" then (if mode == "storm" then 5 else 2.6)
+					elseif anchor.Name == "NavalCliffShoreWash" then (if mode == "storm" then 5 else 3)
+					elseif anchor.Name == "NavalVolcanicAsh" then 9 else nil
+				if emitter and baseRate then
+					local rate = baseRate * scale
+					if emitter.Rate ~= rate then emitter.Rate = rate end
+				end
 			end
 			if oceanReady then oceanTerrain.WaterReflectance = (0.08 + 0.07 * daylightMix) * scale end
 			-- [해상 시간 순환] 지상과 같은 12분 주기. 기존 환경 틱에서 0.5초마다 자연광만 갱신한다.
