@@ -1247,6 +1247,40 @@ print('MARE_SCENE_REFERENCE_FIXTURE=PASS')
   assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_SCENE_REFERENCE_FIXTURE=PASS/);
 });
 
+
+test('Mare existing accessory audit counts active mesh instances without granting resident fit approval',()=>{
+  const fixture=String.raw`
+import tempfile,json,subprocess,sys,hashlib,struct
+from pathlib import Path
+scanner=Path('roblox-games/mare-essentia/tools/devloop/asset_check.py').resolve()
+with tempfile.TemporaryDirectory() as temp:
+    root=Path(temp); (root/'src').mkdir()
+    people=root/'assets/people'; people.mkdir(parents=True)
+    records={}
+    for name, count, repeat, claimed, corrupt in [('acc_hat',12000,2,8000,False),('cc0_ring',300,1,100,False),('acc_bad',300,1,101,False),('acc_broken',300,1,100,True)]:
+        doc={'asset':{'version':'2.0'},'scenes':[{'nodes':list(range(repeat))}],'nodes':[{'mesh':0} for _ in range(repeat)],'meshes':[{'primitives':[{'attributes':{'POSITION':0},'indices':1}]}],'accessors':[{'count':3},{'count':count}]}
+        chunk=json.dumps(doc).encode(); chunk+=b' '*((-len(chunk))%4)
+        raw=struct.pack('<4sIIII',b'glTF',2,20+len(chunk),len(chunk),0x4e4f534a)+chunk
+        if corrupt: raw=b'bad'
+        digest=hashlib.sha256(raw).hexdigest()
+        (people/(name+'.glb')).write_bytes(raw)
+        (people/(name+'.glb.license.json')).write_text(json.dumps({'triangles':claimed,'sourceSha256':digest}))
+        records['People/'+name]={'assetType':'Model','sourceSha256':digest,'usePermissionGranted':True}
+    (root/'assets-registered.json').write_text(json.dumps({'assets':records}))
+    (root/'default.project.json').write_text(json.dumps({'tree':{'ReplicatedStorage':{'MareAssets':{'People':{}}}}}))
+    out=subprocess.check_output([sys.executable,str(scanner),str(root)],text=True)
+    report=json.loads(next(x.split('=',1)[1] for x in out.splitlines() if x.startswith('MARE_EXISTING_ACCESSORY_BUDGET=')))
+    rows={r['key']:r for r in report['assets']}
+    assert rows['People/acc_hat']['triangles']==8000 and rows['People/acc_hat']['state']=='SINGLE_ASSET_OVER_RESIDENT_BUDGET'
+    assert rows['People/cc0_ring']['state']=='STATIC_COUNT_VERIFIED'
+    assert rows['People/acc_bad']['state']=='EVIDENCE_MISMATCH'
+    assert rows['People/acc_broken']['state']=='UNVERIFIED'
+    assert report['residentTotalVerified'] is False and report['nativeFitVerified'] is False
+print('MARE_EXISTING_ACCESSORY_BUDGET_FIXTURE=PASS')
+`;
+  assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_EXISTING_ACCESSORY_BUDGET_FIXTURE=PASS/);
+});
+
 // [동물 원본 기하 QA] 실제 바이너리 접근 범위·인덱스·모바일 예산을 확인한다.
 test('Mare held animal mesh geometry rejects malformed bytes and cannot grant visual approval',()=>{
   const script=String.raw`
@@ -3300,6 +3334,23 @@ test('강화 통합형 업로드는 기존 등록 루프와 원격 미장착 장
   assert.ok(workflow.includes('gh workflow run owner-mare-essentia-direct-publish.yml --ref main'));
 });
 
+// [Mare 카드 목록] 다음 페이지는 기존 타일을 재생성하지 않는다.
+test('Mare card gallery appends only new page tiles and resets on filter change', () => {
+  const gallery = fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardGallery.luau','utf8');
+  const build = gallery.split('function Gallery.build(')[1];
+  for (const token of ['local renderedCount = 0','local function rebuild(append)','not append or renderedFilter ~= state.filter','n > renderedCount and n <= state.page * PAGE','renderedCount = shown','moreButton:Destroy()','state.page += 1 rebuild(true)','state.filter, state.page = f.id, 1']) assert.ok(build.includes(token),token);
+  for (const total of [0,1,47,48,49,96,97,144,150,288,1000]) {
+    let rendered = 0, created = 0;
+    for (let page=1; page<=Math.max(1,Math.ceil(total/48)); page++) {
+      const next = Math.min(total,page*48);
+      created += next-rendered;
+      assert.ok(next-rendered<=48);
+      rendered=next;
+    }
+    assert.equal(created,total);
+  }
+});
+
 test('강화 등록 중단 복구는 기존 작업 번호나 발급 ID만 사용한다',()=>{
   const source=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
   const flow=source.slice(source.indexOf("registrationStatus:'UPLOAD_REQUEST_RESERVED'"),source.indexOf('// 사용 권한: 공식 BatchGrantPermissionsRequest'));
@@ -3409,7 +3460,8 @@ test('오너 자체 주민 외형 예외는 복장 헤어 착용 장신구에만
   assert.ok(upload.includes("sourceLicense.license !== 'CC0-1.0' && !projectResidentAppearance"));
   assert.ok(upload.includes('sourceLicense.reviewedSha256 !== digest'));
   assert.ok(upload.includes('R15_PROJECT_APPEARANCE_GEOMETRY_PBR_INVALID'));
-  assert.ok(upload.includes('triangles > 10000 || triangles !== sourceLicense.triangles'));
+  assert.ok(upload.includes('const beardLimit = ') && upload.includes(' ? 6000 : 10000;'));
+  assert.ok(upload.includes('triangles <= 0 || triangles > beardLimit || triangles !== sourceLicense.triangles'));
   const wanted=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
   assert.ok(wanted.includes('0 < geometry["triangles"] <= 10000'));
   assert.ok(upload.includes('sourceLicense.visualQualityApproved !== true'));
@@ -3427,7 +3479,7 @@ test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing
     'from pathlib import Path',
     'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
     'fns=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("blob_sha","check_model_proof")]',
-    'ns={"hashlib":hashlib,"json":json,"os":os,"re":re,"MAX_PROOF":262144,"MAX_MODEL":20971520}',
+    'ns={"hashlib":hashlib,"json":json,"os":os,"re":re,"struct":struct,"MAX_PROOF":262144,"MAX_MODEL":20971520}',
     'exec(compile(ast.Module(body=fns,type_ignores=[]),"proof","exec"),ns)',
     'check=ns["check_model_proof"]; blob=ns["blob_sha"]',
     'with tempfile.TemporaryDirectory() as temp:',
@@ -3485,4 +3537,32 @@ test('Mare Dropbox dry-run holds duplicate bytes and normalized destination conf
     'print("MARE_DROPBOX_BATCH_PREFLIGHT_PASS")'
   ].join('\n');
   assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_BATCH_PREFLIGHT_PASS/);
+});
+
+test('Mare GLB preflight rejects malformed containers even without optional mesh inspector',()=>{
+ const script=[
+  'import ast,json,struct,sys,types',
+  'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
+  'ns={"json":json,"MAX_MODEL":20*1024*1024,"MODEL_NOTES":{}}',
+  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="check_model"],type_ignores=[]),"model","exec"),ns)',
+  'sys.modules["glb_tool"]=types.SimpleNamespace(np=None)',
+  'check=ns["check_model"]',
+  'def chunk(kind,data): return struct.pack("<I4s",len(data),kind)+data',
+  'def glb(body,version=2,size=None): return struct.pack("<4sII",b"glTF",version,12+len(body) if size is None else size)+body',
+  'data=b\'{"asset":{"version":"2.0"}}\'; data+=b" "*((-len(data))%4)',
+  'body=chunk(b"JSON",data); good=glb(body)',
+  'assert check("asset.glb",good)[0]==("asset.glb",good)',
+  'assert check("asset.glb",glb(body,version=1))[1]=="GLB_HEADER_LENGTH_OR_VERSION_INVALID"',
+  'assert check("asset.glb",glb(body,size=1))[1]=="GLB_HEADER_LENGTH_OR_VERSION_INVALID"',
+  'assert check("asset.glb",glb(body[:-1]))[1]=="GLB_CHUNK_LENGTH_INVALID"',
+  'assert check("asset.glb",glb(chunk(b"JSON",b"xxxx")))[1]=="GLB_JSON_INVALID"',
+  'assert check("asset.glb",glb(chunk(b"JSON",b"{}  ")))[1]=="GLB_ASSET_VERSION_INVALID"',
+  'assert check("asset.glb",glb(body+body))[1]=="GLB_DUPLICATE_CORE_CHUNK"',
+  'assert check("asset.glb",glb(chunk(b"BIN\\x00",b"1234")))[1]=="GLB_JSON_CHUNK_REQUIRED"',
+  'binary=chunk(b"BIN\\x00",b"1234")',
+  'with_bin=glb(body+binary); assert check("asset.glb",with_bin)[0]==("asset.glb",with_bin)',
+  'assert check("asset.glb",glb(body+binary+binary))[1]=="GLB_DUPLICATE_CORE_CHUNK"',
+  'print("MARE_GLB_CONTAINER_FIXTURES=10")'
+ ].join('\n');
+ assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_GLB_CONTAINER_FIXTURES=10/);
 });

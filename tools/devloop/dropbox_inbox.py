@@ -205,6 +205,36 @@ def check_model(fn, raw, kind=None):
         return None, "glTF(GLB) 머리가 아님"
     if fn.endswith(".fbx") and not raw.startswith(b"Kaydara FBX Binary"):
         return None, "바이너리 FBX 가 아님"
+    # GLB 컨테이너 검사는 선택적 고급 검사기와 독립적으로 항상 수행한다.
+    if fn.endswith(".glb"):
+        if len(raw) < 20 or int.from_bytes(raw[4:8], "little") != 2 or int.from_bytes(raw[8:12], "little") != len(raw):
+            return None, "GLB_HEADER_LENGTH_OR_VERSION_INVALID"
+        offset, json_seen, bin_seen = 12, False, False
+        while offset < len(raw):
+            if offset + 8 > len(raw):
+                return None, "GLB_CHUNK_HEADER_INVALID"
+            length = int.from_bytes(raw[offset:offset+4], "little")
+            chunk_type = raw[offset+4:offset+8]
+            end = offset + 8 + length
+            if length % 4 or end > len(raw):
+                return None, "GLB_CHUNK_LENGTH_INVALID"
+            if not json_seen:
+                if chunk_type != b"JSON":
+                    return None, "GLB_JSON_CHUNK_REQUIRED"
+                try:
+                    doc = json.loads(raw[offset+8:end].decode("utf-8"))
+                    if not isinstance(doc, dict) or not isinstance(doc.get("asset"), dict) or doc["asset"].get("version") != "2.0":
+                        return None, "GLB_ASSET_VERSION_INVALID"
+                except (ValueError, RecursionError):
+                    return None, "GLB_JSON_INVALID"
+                json_seen = True
+            elif chunk_type == b"JSON" or (chunk_type == b"BIN\x00" and bin_seen):
+                return None, "GLB_DUPLICATE_CORE_CHUNK"
+            if chunk_type == b"BIN\x00":
+                bin_seen = True
+            offset = end
+        if not json_seen:
+            return None, "GLB_JSON_CHUNK_REQUIRED"
     # (바이브 엔진 v8) GLB 입고 검사: 확실한 문제(읽을 수 없음·뼈에 안 묶인 점)만 거부,
     # 나머지(색 수 적은 텍스처·폴리곤 예산·원점·뒤집힌 면·뼈 이름·애니 예고 등)는 경고로 보고서에 남긴다. numpy 가 없으면 건너뜀.
     if fn.endswith(".glb"):

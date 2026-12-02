@@ -3873,8 +3873,10 @@ test('항구 NPC 헤어 숱과 직업 모자·머리색·복식 대비가 실제
   assert.ok(pose.includes('local equippedVisible = false'), '장착 슬롯이 있어도 투명 모델은 성공 아님');
   assert.ok(pose.includes('if visibleHeadwearParts == 0 then'), '투명한 헤어·의상·장신구는 실물 오류로 기록');
   assert.ok(port.includes('local function refreshOutfits(includeReady)'), '완성 주민도 승인된 외형 모델 도착 시 다시 검사');
-  assert.ok(port.includes('refreshOutfits(string.sub(asset.Name, 1, 5) == "hair_"'),
-    '실물 헤어 지연 입고 후 재장착');
+  const outfitEvent = port.split('local outfitConn = people.ChildAdded:Connect(function(asset)')[1].split('local gearConns = {}')[0];
+  assert.match(outfitEvent, /local wearable = string\.sub\(asset\.Name, 1, 5\) == "hair_"/,
+    '실물 헤어 지연 입고 분류');
+  assert.match(outfitEvent, /refreshOutfits\(wearable\)/, '분류된 외형의 재장착');
   assert.ok(port.includes('for kind in { Cargo = true, Relics = true } do'), '직업 소지품도 자산 도착 후 장착 복구');
   assert.ok(port.includes('if ReplicatedStorage:GetAttribute("MareAssetsReady") then refreshOutfits(true) end'),
     '항구 장면 생성보다 먼저 자산 인입 완료되면 다시 확인');
@@ -5716,8 +5718,11 @@ test('등록 문화권 복장 지연 도착은 이미 완성된 주민도 재착
   const pose=read('ReplicatedStorage/Shared/Pose.luau');
   const event=port.split('local outfitConn = people.ChildAdded:Connect(function(asset)')[1].split('local gearConns = {}')[0];
   assert.ok(event.includes('not AssetIds["People/" .. asset.Name]'));
-  const refresh=event.split('refreshOutfits(')[1].split(')\n')[0];
-  for(const prefix of ['hair_','acc_','outfit_']) assert.ok(refresh.includes('== "'+prefix+'"'),prefix);
+  const wearable=event.split('local wearable = ')[1].split('if not (wearable')[0];
+  for(const [prefix,length] of [['hair_',5],['acc_',4],['cc0_',4],['outfit_',7]])
+    assert.ok(wearable.includes('string.sub(asset.Name, 1, '+length+') == "'+prefix+'"'),prefix);
+  assert.match(event, /if not \(wearable or string\.find\(asset\.Name, "peasant", 1, true\)\s+or string\.find\(asset\.Name, "ranger", 1, true\)\) then return end/);
+  assert.match(event, /refreshOutfits\(wearable\)/);
   assert.ok(port.includes('if includeReady == true then refreshReady = true end'));
   assert.ok(port.includes('includeCompleted or subject:GetAttribute("NpcAppearanceState") ~= "ready"'));
   assert.ok(port.includes('Pose.applyRegisteredMobOutfit(subject)'));
