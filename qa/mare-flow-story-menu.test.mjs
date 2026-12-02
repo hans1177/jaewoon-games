@@ -2674,6 +2674,13 @@ test('실측 공통 품질 단계는 기존 Pose 수집기를 공유하고 조�
  assert.ok(port.includes('currentCamera.CameraSubject:IsDescendantOf(ship)'));
  assert.ok(port.includes('if refit then info.shipRefit = refit end'));
  assert.ok(naval.includes('asset = if Pose.visualTier() <= 2'));
+ // 공통 품질 배율을 적용해도 기존 수면·해안·절벽·화산재의 방출량은 서로 달라야 한다.
+ assert.ok(naval.includes('anchor.Name == "NavalOceanFoam" then (if mode == "storm" then 3.1 else 1.8)'));
+ assert.ok(naval.includes('anchor.Name == "NavalCoastBreakers" then (if mode == "storm" then 5 else 2.6)'));
+ assert.ok(naval.includes('anchor.Name == "NavalCliffShoreWash" then (if mode == "storm" then 5 else 3)'));
+ assert.ok(naval.includes('anchor.Name == "NavalVolcanicAsh" then 9 else nil'));
+ assert.ok(naval.includes('local rate = baseRate * scale'));
+ assert.ok(naval.includes('if emitter.Rate ~= rate then emitter.Rate = rate end'));
  assert.ok(voyage.includes('local mobile = UserInputService.TouchEnabled'));
  assert.ok(voyage.includes('turnGain = if mobile then 1.5 else 1'));
  assert.ok(naval.includes('local MOBILE_VFX = game:GetService("UserInputService").TouchEnabled'));
