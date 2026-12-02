@@ -12175,9 +12175,21 @@ function RENDERERS.explore()
 		{ "보고 가능 건수", tostring(reportable) .. "건", tone = "key" },
 		{ "만난 학자", tostring(metScholars) .. "/" .. tostring(#view.scholars) .. "명", current = metScholars, maximum = #view.scholars, tone = "key" },
 	})
+	-- [서재 일반 보고] 기존 보고 탭과 서버 안내를 공유한다.
+	if guide then
+		add(function()
+			local count = guide.studyCount or 0
+			local row = mkRow(content, "항구 서재 · 발견 지식", if guide.studyAvailable then string.format("학자 없이 보고 가능 · %d건", count) else "이 항구에는 서재가 없어요", {
+				{ text = if count > 0 then string.format("보고 (%d)", count) else "보고할 지식 없음", color = COLORS.gold, enabled = guide.studyAvailable == true and count > 0,
+					onClick = function() call("ReportKnowledge", { scholarId = "port_report" }) end },
+			}, 100)
+			row.Name = "PortKnowledgeReportRow"
+			return row
+		end)
+	end
 	add(function() return mkHeader(content, "이 항구의 학자") end)
 	if #view.scholars == 0 then
-		add(function() return mkLabel(content, "지금 이 항구에는 학자가 없어요. 지식 카드 보고는 학자가 있는 항구의 서재에서만 받아 줘요.", 13, COLORS.muted, false) end)
+		add(function() return mkLabel(content, "지금 이 항구에는 방문할 학자가 없어요. 서재 일반 보고는 학자 방문과 별개예요.", 13, COLORS.muted, false) end)
 		-- 어디로 가면 되는지 알려 준다: 올해 활동 중인 학자와 그 항구
 		local where = {}
 		for _, sc in require(Shared:WaitForChild("Scholars")).Scholars do
@@ -12230,7 +12242,7 @@ function RENDERERS.explore()
 			{ "다른 항구 담당", tostring(#guide.destinations) .. "곳·학자 목록", tone = "key" },
 		})
 		if guide.localCount > #guide.ready then
-			add(function() return mkLabel(content, string.format("현지 보고 목록 %d/%d건 표시 · 학자 보고 시 기존 서버 판정에 따라 이어지는 지식도 보고돼요.", #guide.ready, guide.localCount), 15, INK_SOFT, false) end)
+			add(function() return mkLabel(content, string.format("현지 보고 목록 %d/%d건 표시 · 기존 서버 판정에 따라 이어지는 지식도 보고돼요.", #guide.ready, guide.localCount), 15, INK_SOFT, false) end)
 		end
 		if guide.blockedCount > #guide.blocked then
 			add(function() return mkLabel(content, string.format("선행 조건 목록 %d/%d건 표시", #guide.blocked, guide.blockedCount), 15, INK_SOFT, false) end)
@@ -12244,7 +12256,7 @@ function RENDERERS.explore()
 			add(function() return mkRow(content, item.name, item.reason, {}, 78) end)
 		end
 		if #guide.destinations > 0 then
-			add(function() return mkHeader(content, "보고 가능한 다른 항구") end)
+			add(function() return mkHeader(content, "다른 항구의 담당 학자") end)
 			for _, target in guide.destinations do
 				add(function()
 					local direct = false
@@ -14680,7 +14692,7 @@ do
 				end
 			end
 			if not isDiscoveryQuest and guide and guide.localCount > 0 and (not targetCard or (guide.localTargets and guide.localTargets[targetCard])) then
-				knowledgeStep = { text = "학자에게 발견 보고하기", progress = tostring(guide.localCount) .. "건 보고 가능", tab = "scholar" }
+				knowledgeStep = { text = "서재에서 발견 보고하기", progress = tostring(guide.localCount) .. "건 보고 가능", tab = "scholar" }
 			elseif study then
 				knowledgeStep = { text = "해금된 문헌 연구 시작", why = study.source, tab = "scholar", cardId = study.id }
 			elseif not isDiscoveryQuest and destination then
