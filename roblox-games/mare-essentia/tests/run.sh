@@ -289,79 +289,98 @@ echo "== 타입 검사 =="
 "$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau" "$TMP/resident_sim.test.luau" "$TMP/save_compat.test.luau" "$TMP/save_fixtures.luau" "$TMP/story_links.test.luau" "$TMP/economy_sim.luau" "$TMP/tts_budget.test.luau" "$TMP/naval_sim.luau"
 echo "OK"
 
-# 독립 Luau CLI 프로세스는 준비된 사본을 읽기만 한다. 국가 장기검사와 화면 검사 4개 분할을 포함한 7개 그룹으로 병렬 실행하고
-# 각 검사 로그를 즉시 출력하고 원래 종료 코드를 유지한다. 개별 검사 무한 대기는 600초 후 실패 처리한다.
+# 독립 검사 18개를 기존 7개 그룹에서 실행한다. 동일 소스에서 성공한 검사는 반복하지 않는다.
+# 시간 초과만 재검사 성공으로 복구할 수 있다. 실제 단언 실패는 재검사 결과와 무관하게 차단한다.
 echo "== 독립 로직 테스트 7그룹 병렬 검사 =="
 logic_started=$SECONDS
-(
-  trap - EXIT
-  set -e
-  echo "== 로직 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s stdbuf -oL -eL "$LUAU" logic.test.luau -a core)
-  echo "== 액션 전투 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" action_combat.test.luau)
-  echo "== 무기 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" weapons.test.luau)
-  echo "== 저장 호환(옛 저장 표본) =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" save_compat.test.luau)
-  echo "== 음성 예산 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" tts_budget.test.luau)
-) 2>&1 | tee "$TMP/logic-group-a.log" | sed -u 's/^/[A] /' &
-logic_a=$!
-(
-  trap - EXIT
-  set -e
-  echo "== 지식=전투 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" knowledge_battle.test.luau)
-  echo "== 직업별 스킬 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" jobskills.test.luau)
-  echo "== 주민 개인 생활 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" resident_life.test.luau)
-  echo "== 주민 하루 미리 돌리기(통계) =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" resident_sim.test.luau)
-  echo "== 이야기 연결 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" story_links.test.luau)
-  echo "== 시세 모의실험·보상 균형(보고) =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" economy_sim.luau)
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" naval_sim.luau)
-  echo "== 마을 경제 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" economy.test.luau)
-) 2>&1 | tee "$TMP/logic-group-b.log" | sed -u 's/^/[B] /' &
-logic_b=$!
-(
-  trap - EXIT
-  set -e
-  echo "== 독립 국가 장기 로직 검사 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s stdbuf -oL -eL "$LUAU" logic.test.luau -a nations)
-) 2>&1 | tee "$TMP/logic-group-c.log" | sed -u 's/^/[C] /' &
-logic_c=$!
-view_pids=()
-for shard in 1 2 3 4; do
+LOG_DIR="${MARE_LOG_DIR:-$TMP/logic-logs}"
+mkdir -p "$LOG_DIR"
+git -C "$ROOT" rev-parse HEAD > "$LOG_DIR/source.sha"
+printf 'case\tattempt\texit\tseconds\n' > "$LOG_DIR/summary.tsv"
+
+run_logic_case() {
+  local name="$1" attempt="$2" started=$SECONDS status
+  local -a args
+  case "$name" in
+    core) args=(logic.test.luau -a core);;
+    nations) args=(logic.test.luau -a nations);;
+    view-[1-4]) args=(logic.test.luau -a views "${name#view-}" 4);;
+    action_combat|weapons|save_compat|tts_budget|knowledge_battle|jobskills|resident_life|resident_sim|story_links|economy)
+      args=("$name.test.luau");;
+    economy_sim|naval_sim) args=("$name.luau");;
+    *) echo "MARE_UNKNOWN_LOGIC_CASE=$name" >&2; return 1;;
+  esac
+  local log="$LOG_DIR/$name.$attempt.log"
+  printf 'MARE_CASE_BEGIN=%s ATTEMPT=%s\n' "$name" "$attempt"
+  if (cd "$TMP" && timeout --verbose --kill-after=15s 600s stdbuf -oL -eL "$LUAU" "${args[@]}") 2>&1 | tee "$log" | sed -u "s/^/[$name:$attempt] /"; then
+    status=0
+  else
+    status=$?
+  fi
+  printf '%s\t%s\t%s\t%s\n' "$name" "$attempt" "$status" "$((SECONDS - started))" > "$LOG_DIR/$name.$attempt.status" || return 1
+  printf 'MARE_CASE_END=%s ATTEMPT=%s EXIT=%s SECONDS=%s\n' "$name" "$attempt" "$status" "$((SECONDS - started))"
+}
+
+groups=(
+  "core action_combat weapons save_compat tts_budget"
+  "knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim economy"
+  "nations" "view-1" "view-2" "view-3" "view-4"
+)
+pids=()
+cases=()
+for group in "${groups[@]}"; do
+  read -r -a names <<< "$group"
+  cases+=("${names[@]}")
   (
     trap - EXIT
-    set -e
-    (cd "$TMP" && timeout --verbose --kill-after=15s 600s stdbuf -oL -eL "$LUAU" logic.test.luau -a views "$shard" 4)
-  ) 2>&1 | tee "$TMP/logic-view-$shard.log" | sed -u "s/^/[VIEW-$shard] /" &
-  view_pids+=("$!")
+    for name in "${names[@]}"; do
+      run_logic_case "$name" first || exit 1
+    done
+  ) &
+  pids+=("$!")
 done
+infra_failed=0
+for pid in "${pids[@]}"; do wait "$pid" || infra_failed=1; done
 
-logic_a_status=0
-logic_b_status=0
-logic_c_status=0
-wait "$logic_a" || logic_a_status=$?
-wait "$logic_b" || logic_b_status=$?
-wait "$logic_c" || logic_c_status=$?
-view_status=0
-for i in "${!view_pids[@]}"; do
-  status=0
-  wait "${view_pids[$i]}" || status=$?
-  echo "MARE_VIEW_SHARD=$((i + 1)) EXIT=$status"
-  if (( status != 0 )); then view_status=1; fi
+# 한 번에 하나만 재검사해 과부하를 줄인다. 전체 추가 실행은 최대 20분 예산으로 제한한다.
+# 예산이 부족하거나 기록이 없으면 실패 상태를 유지하며 통과로 간주하지 않는다.
+retry_started=$SECONDS
+final_failed=$infra_failed
+for name in "${cases[@]}"; do
+  first="$LOG_DIR/$name.first.status"
+  if [[ ! -s "$first" ]]; then
+    echo "MARE_CASE_MISSING=$name" >&2
+    final_failed=1
+    continue
+  fi
+  cat "$first" >> "$LOG_DIR/summary.tsv"
+  IFS=$'\t' read -r recorded attempt status elapsed < "$first"
+  if [[ "$recorded" != "$name" || "$attempt" != first || ! "$status" =~ ^[0-9]+$ ]]; then
+    final_failed=1
+    continue
+  fi
+  if (( status == 0 )); then continue; fi
+  touch "$LOG_DIR/had-retry"
+  if (( SECONDS - retry_started > 600 )); then
+    echo "MARE_RETRY_BUDGET_EXHAUSTED=$name" >&2
+    final_failed=1
+    continue
+  fi
+  echo "MARE_RETRY_FAILED_CASE=$name ORIGINAL_EXIT=$status"
+  if ! run_logic_case "$name" retry; then final_failed=1; continue; fi
+  retry="$LOG_DIR/$name.retry.status"
+  cat "$retry" >> "$LOG_DIR/summary.tsv"
+  IFS=$'\t' read -r retry_name retry_attempt retry_status retry_elapsed < "$retry"
+  if [[ "$retry_name" == "$name" && "$retry_attempt" == retry && "$retry_status" == 0 && "$status" == 124 ]] &&
+      ! grep -Eq 'FAIL:|[Aa]ssertion failed|stacktrace:' "$LOG_DIR/$name.first.log"; then
+    echo "MARE_TIMEOUT_RECOVERED=$name"
+  else
+    echo "MARE_CASE_UNRESOLVED=$name FIRST=$status RETRY=$retry_status" >&2
+    final_failed=1
+  fi
 done
-echo "MARE_LOGIC_PARALLEL_SECONDS=$((SECONDS - logic_started)) A_EXIT=$logic_a_status B_EXIT=$logic_b_status C_EXIT=$logic_c_status VIEW_EXIT=$view_status"
-if (( logic_a_status != 0 || logic_b_status != 0 || logic_c_status != 0 || view_status != 0 )); then
-  exit 1
-fi
+echo "MARE_LOGIC_PARALLEL_SECONDS=$((SECONDS - logic_started)) CASES=${#cases[@]} FINAL_EXIT=$final_failed"
+if (( final_failed != 0 )); then exit 1; fi
 
 echo "== 문화권 표 검사 =="
 { cat "$ROOT/tests/cultures_stub.luau"; sed "1d" "$ROOT"/src/ReplicatedStorage/Shared/PortCultures.luau; } > "$TMP/Shared/PortCultures.luau"

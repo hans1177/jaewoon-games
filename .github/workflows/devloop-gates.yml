@@ -311,7 +311,25 @@ jobs:
         run: node --check tools/company-nemotron-design-review.mjs
       # 자산 등록과 저장 회귀는 정본 run.sh에서 이미 필수 실행한다. 동일 체크아웃에서 중복하지 않는다.
       - name: Type check and logic tests
-        run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh
+        id: logic_tests
+        env:
+          LUAU_DIR: /tmp/luau
+          MARE_LOG_DIR: ${{ runner.temp }}/mare-logic-logs
+        run: |
+          set -euo pipefail
+          mkdir -p "$MARE_LOG_DIR"
+          status=0
+          bash roblox-games/mare-essentia/tests/run.sh 2>&1 | tee "$MARE_LOG_DIR/run.log" || status=$?
+          if [[ -f "$MARE_LOG_DIR/had-retry" ]]; then echo "had_retry=true" >> "$GITHUB_OUTPUT"; fi
+          exit "$status"
+      - name: Retain failed logic diagnostics
+        if: ${{ always() && (steps.logic_tests.outcome == 'failure' || steps.logic_tests.outcome == 'cancelled' || steps.logic_tests.outputs.had_retry == 'true') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-logic-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mare-logic-logs/
+          retention-days: 1
+          if-no-files-found: warn
       - name: Port quality table
         run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20
       # 기존 제작 실물에서 사진 증빙만 생성. 등록·활성 게임 연결·시각 승인 금지.
