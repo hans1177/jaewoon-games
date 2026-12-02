@@ -441,8 +441,8 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.ok(field.includes('map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74) else UDim2.fromOffset(226, 74)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -68, 1, -315)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -62, 1, -202)'));
-  assert.ok(field.includes('status.Size = UDim2.fromOffset(MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)'));
-  assert.ok(field.includes('status.Position = UDim2.fromOffset(MobileUI.CompanionLeft, top + row * MobileUI.CompanionRow)'));
+  assert.ok(field.includes('status.Size = UDim2.fromOffset(if visualMobile then MobileUI.CompanionPortraitWidth else MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)'));
+  assert.ok(field.includes('then UDim2.fromOffset(x + row * (MobileUI.CompanionPortraitWidth + MobileUI.Gap), top)'));
   const press=field.split('local function bindPress')[1].split('bindPress(attackBtn')[0];
   assert.ok(press.includes('b.InputBegan:Connect(function(input)'));
   assert.match(press,/if input\.UserInputType == Enum\.UserInputType\.Touch then\s+go\(\)/);
@@ -472,11 +472,14 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
     const mapSize=height<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal;
     const map=box(portrait?width-mapSize-10:226,74,mapSize,mapSize);
     const landscape=width>height;
-    const padSize=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
-    const allyY=width<mobile.CompanionNarrowWidth?mobile.CompanionNarrowTop:mobile.CompanionTop;
-    const pad=box(landscape&&height-18-padSize<allyY+mobile.CompanionRow+mobile.CompanionPortraitHeight?226:28,height-18-padSize,padSize,padSize);
-    const allies=[box(mobile.CompanionLeft,allyY,mobile.CompanionCardWidth,mobile.CompanionPortraitHeight),box(mobile.CompanionLeft,allyY+mobile.CompanionRow,mobile.CompanionCardWidth,mobile.CompanionPortraitHeight)];
-    assert.equal(overlaps(pad,allies[1]),false,width+'×'+height+' 동료/이동패드 HUD 겹침');
+    const preferred=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
+    const allyY=74+Math.round(82*.78)+mobile.Gap;
+    const available=height-18-allyY-mobile.CompanionPortraitHeight-mobile.Gap;
+    const padSize=Math.min(preferred,Math.max(available,mobile.StickMin));
+    const pad=box(landscape&&available<mobile.StickMin?226:28,height-18-padSize,padSize,padSize);
+    const allies=[box(12,allyY,mobile.CompanionPortraitWidth,mobile.CompanionPortraitHeight),
+      box(12+mobile.CompanionPortraitWidth+mobile.Gap,allyY,mobile.CompanionPortraitWidth,mobile.CompanionPortraitHeight)];
+    for (const ally of allies) assert.equal(overlaps(pad,ally),false,width+'×'+height+' 동료/이동패드 HUD 겹침');
     const rest=[
       ['이동패드',pad],
       ['미니맵',map],['주인공',box(12,74,202*.78,82*.78)],
@@ -5275,7 +5278,7 @@ test('교역·조선의 상세 메뉴는 중복 머리줄을 줄이고 승인 �
   const trade=source.slice(source.indexOf('local function openTradeHall()'),source.indexOf('function openYardHall()'));
   const yard=source.slice(source.indexOf('function openYardHall()'));
   assert.match(trade,/local narrow = width < 640/);
-  assert.match(trade,/local headH = if message ~= "" then 92 else 52/);
+  assert.match(trade,/local headH = if message ~= "" then \(if compactTrade then 72 else 92\) else \(if compactTrade then 44 else 52\)/);
   assert.doesNotMatch(trade,/local title = mkLabel\(top, "교역 장부 · "/);
   assert.match(trade,/commonStatus\.Size = UDim2\.fromOffset\(if backToList then math\.max\(90, width - 112\) else cashWidth, 36\)/);
   assert.match(trade,/local listWidth = if narrow then availableW else math\.floor\(availableW \* 0\.43\)/);

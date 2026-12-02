@@ -1894,7 +1894,7 @@ H.bookTheme = CommonUI.CreateTheme({
 	Accent = COLORS.gold, Positive = COLORS.green, Danger = COLORS.red,
 })
 local main, mainInner = CommonUI.CreatePanel({
-	name = "Main", size = UDim2.fromScale(0.90, 0.88), theme = H.bookTheme,
+	name = "Main", size = UDim2.fromScale(0.96, 0.94), theme = H.bookTheme,
 	-- 승인된 512×512 책 표지: 공용 패널의 기존 9분할 기능을 사용한다.
 	surfaceTexture = if AssetIds["CardArt/ui_frame_book"] then "rbxassetid://" .. tostring(AssetIds["CardArt/ui_frame_book"]) else nil,
 	sliceCenter = if AssetIds["CardArt/ui_frame_book"] then Rect.new(64, 64, 448, 448) else nil,
@@ -2514,7 +2514,8 @@ function H.layoutBook()
   local facilityDetail = currentTab == "trade" or currentTab == "yard"
   local live = view ~= nil and not newGameMode
   local compactLandscape = width >= 600 and width > height and height < 440
-  local ledger = facilityDetail or currentTab == "route" or currentTab == "tech"
+  local ledger = currentTab == "yard" or currentTab == "route" or currentTab == "tech"
+    or (currentTab == "trade" and width < 600)
   local rail = tabs and not ledger and (compactLandscape or (width >= 700 and width > height))
   local status = live and not facilityDetail
   local statusInline = status and (width >= 660 or (width >= 520 and width > height and height < 440))
@@ -4796,6 +4797,21 @@ local function call(action, payload)
 			portLat = view.player and PortData.Ports[view.player.portId] and PortData.Ports[view.player.portId].lat,
 			portLon = view.player and PortData.Ports[view.player.portId] and PortData.Ports[view.player.portId].lon,
 			dutyPortrait = function(id) return H.portraitFor({ key = "comp:" .. id }, true) end,
+			crewPortraits = (function()
+				local portraits = { {} }
+				if H.capPortraitAsset and view.captain then
+					local id, offset, size = H.capPortraitAsset(view.captain.portrait)
+					portraits[1] = { id, offset, size }
+				end
+				for _, member in (view.companions and view.companions.list) or {} do
+					if member.joined then
+						local id, offset, size = H.portraitFor({ key = "comp:" .. member.id }, true)
+						if id then table.insert(portraits, { id, offset, size }) end
+						if #portraits >= 3 then break end
+					end
+				end
+				return portraits
+			end)(),
 			advisorName = (function()
 				for _, c in (view.companions and view.companions.list) or {} do
 					if c.joined then return c.name end
@@ -8872,9 +8888,9 @@ local function openTradeHall()
 		-- [교역 머리줄] 공통 머리줄의 시설·항구 이름을 반복하지 않는다.
 		-- 자금·최근 메뉴 한 줄, 실제 거래 결과나 목록 복귀가 있을 때만 두 번째 줄.
 		local backToList = narrow and detailOpen
-		local headH = if message ~= "" then 92 else 52
+		local headH = if message ~= "" then (if compactTrade then 72 else 92) else (if compactTrade then 44 else 52)
 		local menuY = headH + 12
-		local sideDesk = compactTrade and width >= 500 and height >= menuY + 140
+		local sideDesk = compactTrade and width >= 484 and height >= menuY + 134
 		local inlineDesk = compactTrade and not sideDesk
 		local detailPaneW = if sideDesk then math.floor((availableW - 8) * 0.54) else detailWidth
 
@@ -8924,7 +8940,7 @@ local function openTradeHall()
 		local toastLbl = mkLabel(top, message, 15, INK_SOFT, true)
 		toastLbl.Visible = message ~= ""
 		toastLbl.Position = UDim2.fromOffset(12, 48)
-		toastLbl.Size = UDim2.new(1, if backToList then -108 else -24, 0, 40)
+		toastLbl.Size = UDim2.new(1, -24, 0, if compactTrade then 24 else 40)
 		toastLbl.AutomaticSize = Enum.AutomaticSize.None
 		toastLbl.TextWrapped = true
 		toastLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -25466,12 +25482,11 @@ end)()
 	local cur = { comp = nil, typing = false, shownAt = 0, doneAt = 0, count = 0, token = 0 }
 	local function layout()
 		local vp = hud.AbsoluteSize
-		local anchor = H.hudCard
-		local top = if vp.X < H.mobileUI.CompanionNarrowWidth then H.mobileUI.CompanionNarrowTop else H.mobileUI.CompanionTop
+		local top = math.floor(vp.Y * 0.58)
 		local compact = vp.X < 610 or vp.Y < 450
 		local faceW, faceH = H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight
 		local gap = 10
-		local totalW = math.max(1, math.min(if vp.X < 790 then anchor.AbsoluteSize.X else 360, vp.X - H.mobileUI.CompanionLeft - 8))
+		local totalW = math.max(1, math.min(360, vp.X - 24))
 		local w = math.max(1, totalW - faceW - gap)
 		face.Size = UDim2.fromOffset(faceW, faceH)
 		bubble.Position = UDim2.fromOffset(faceW + gap, 0)
@@ -25486,7 +25501,7 @@ end)()
 		local reserve = if H.nextChipTop and H.nextChipTop + H.mobileUI.TouchMin > top then H.mobileUI.TouchMin + 4 else 0
 		local available = vp.Y - top - 8 - reserve
 		local h = math.min(math.max(faceH, textH + 58), math.max(1, available))
-		root.Position = UDim2.fromOffset(H.mobileUI.CompanionLeft, top)
+		root.Position = UDim2.fromOffset(math.floor((vp.X - totalW) / 2), top)
 		root.Size = UDim2.fromOffset(totalW, h)
 		bubble.Size = UDim2.fromOffset(w, h)
 		textScroll.Size = UDim2.new(1, 0, 1, -38)
@@ -25582,6 +25597,37 @@ end)()
 		return true
 	end
 	H.companionChatter = chatter
+	local crewStrip = Instance.new("Frame")
+	crewStrip.Name = "PortCrewPortraits"
+	crewStrip.BackgroundTransparency = 1
+	crewStrip.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth * 2 + H.mobileUI.Gap, H.mobileUI.CompanionPortraitHeight)
+	crewStrip.Parent = hud
+	local crewButtons, crewMembers = {}, {}
+	for i = 1, 2 do
+		local button = Instance.new("ImageButton")
+		button.Name = "CompanionPortrait" .. i
+		button.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight)
+		button.Position = UDim2.fromOffset((i - 1) * (H.mobileUI.CompanionPortraitWidth + H.mobileUI.Gap), 0)
+		button.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
+		button.BorderSizePixel = 0
+		button.ScaleType = Enum.ScaleType.Crop
+		button.Visible = false
+		button.Parent = crewStrip
+		corner(button, 6)
+		button.Activated:Connect(function()
+			local member = crewMembers[i]
+			if member and not main.Visible then chatter(nil, false, member) end
+		end)
+		crewButtons[i] = button
+	end
+	local function positionCrew()
+		local card = H.hudCard
+		crewStrip.Position = UDim2.fromOffset(card.AbsolutePosition.X - hud.AbsolutePosition.X,
+			card.AbsolutePosition.Y - hud.AbsolutePosition.Y + card.AbsoluteSize.Y + H.mobileUI.Gap)
+	end
+	H.hudCard:GetPropertyChangedSignal("AbsolutePosition"):Connect(positionCrew)
+	H.hudCard:GetPropertyChangedSignal("AbsoluteSize"):Connect(positionCrew)
+	positionCrew()
 	root.Activated:Connect(function()
 		if cur.typing then
 			cur.token += 1
@@ -25612,6 +25658,24 @@ end)()
 		local lastPort = nil
 		while player.Parent do
 			task.wait(1)
+			local joined = joinedList()
+			for i, button in crewButtons do
+				local member = joined[i]
+				if member ~= crewMembers[i] then
+					crewMembers[i] = member
+					local asset, offset, size
+					if member and H.portraitFor then
+						asset, offset, size = H.portraitFor({ key = "comp:" .. tostring(member.id) }, true)
+					end
+					button.Visible = asset ~= nil
+					if asset then
+						button.Image = "rbxassetid://" .. tostring(asset)
+						button.ImageRectOffset = offset or Vector2.zero
+						button.ImageRectSize = size or Vector2.zero
+					end
+				end
+			end
+			crewStrip.Visible = hud.Visible and not main.Visible and not inField and not sailingNow
 			-- 개발 캡처용: DevCall = "Chatter" 또는 "Chatter:<main|quest|trade|port|field|history|joke>"
 			local dc = workspace:GetAttribute("DevCall")
 			if type(dc) == "string" and string.sub(dc, 1, 7) == "Chatter" then
