@@ -2588,6 +2588,10 @@ function H.layoutBook()
       local icon = button:FindFirstChild("TabIcon")
       local caption = button:FindFirstChild("PrintedCaption")
       local rule = button:FindFirstChild("ActiveTabRule")
+      local marker = button:FindFirstChild("ActiveTabMarker")
+      if marker then
+        marker.Position = if rail and iconAbove then UDim2.new(1, -12, 0, 5) else UDim2.new(1, -12, 0.5, -3)
+      end
       if rule then
         rule.Position = if rail then UDim2.fromOffset(2, 5) else UDim2.new(0, 8, 1, -4)
         rule.Size = if rail then UDim2.new(0, 3, 1, -10) else UDim2.new(1, -16, 0, 3)
@@ -2598,7 +2602,7 @@ function H.layoutBook()
       end
       if icon and caption then
         caption.Position = if not iconAbove then UDim2.fromOffset(H.mobileUI.MenuIcon + 10, 2) else UDim2.fromOffset(2, H.mobileUI.MenuIcon + 4)
-        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 16, 1, -4) else UDim2.new(1, -4, 0, tabH - H.mobileUI.MenuIcon - 9)
+        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 26, 1, if rail then -4 else -8) else UDim2.new(1, -4, 0, tabH - H.mobileUI.MenuIcon - 9)
         caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
         if limit then limit.MinTextSize = H.mobileUI.TextMin; limit.MaxTextSize = H.mobileUI.TextMax end
@@ -2613,7 +2617,10 @@ function H.layoutBook()
   local selectedStart = (selectedIndex - 1) * stride
   local selectedEnd = selectedStart + stride - gap
   local signature = Vector2.new(if rail then -stride else stride, viewport)
-  if H.lastTabLayoutId ~= currentTab or H.lastTabViewport ~= signature then
+  -- 창을 먼저 표시하는 신호에서 아직 생성되지 않은 선택 탭의 위치를 확정하지 않는다.
+  local selectedButton = H.tabStrip:FindFirstChild("FacilityTab_" .. currentTab)
+  if tabs and selectedButton and selectedButton:GetAttribute("SelectedTab") == true
+    and (H.lastTabLayoutId ~= currentTab or H.lastTabViewport ~= signature) then
     local old = if rail then H.tabStrip.CanvasPosition.Y else H.tabStrip.CanvasPosition.X
     local desired = if selectedStart < old then selectedStart elseif selectedEnd > old + viewport then selectedEnd - viewport else old
     local offset = math.clamp(desired, 0, math.max(0, total - viewport))
@@ -21740,6 +21747,7 @@ function H.renderTabs()
 	end
 	H.renderedTabGroup = g.name
 	H.renderedTabId = currentTab
+	H.lastTabLayoutId = nil -- 새 탭 인스턴스에 선택 위치를 다시 적용한다.
 	H.layoutBook()
 end
 
@@ -24246,6 +24254,8 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 		and H.visitFacility == origin and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested and not focusTop then
 		return
 	end
+	-- 닫았다 다시 여는 경우에만 선택 탭을 다시 보이게 한다. 열린 창의 직접 스크롤은 보존한다.
+	if not main.Visible then H.lastTabLayoutId = nil end
 	-- [탭 위치 기억] 실행 중 같은 항구의 일반 탭만 저장한다. 명시적 지도/상세/은행 이동은 기존 위치가 우선이다.
 	if view and view.player and TAB_NAME[tabId] then
 		local port = view.player.portId

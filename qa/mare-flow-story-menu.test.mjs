@@ -2457,3 +2457,28 @@ test('스튜디오 도크 아이콘 실측은 공통 모바일 크기와 독립�
     assert.ok(size>0 && size<=width-8 && size<=mobile.DockHeight-24);
   }
 });
+
+test('모바일 선택 탭은 생성 이후에만 자동 노출하며 선택 표시와 글자를 분리한다',()=>{
+  const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+  const tabs=game.split('function H.renderTabs()')[1].split('-- 모든 시설 창 오른쪽')[0];
+  assert.ok(layout.includes('selectedButton:GetAttribute("SelectedTab") == true'));
+  assert.ok(layout.includes('H.lastTabLayoutId ~= currentTab or H.lastTabViewport ~= signature'));
+  assert.ok(tabs.includes('H.lastTabLayoutId = nil'));
+  assert.ok(game.includes('if not main.Visible then H.lastTabLayoutId = nil end'));
+  assert.ok(layout.includes('UDim2.new(1, -H.mobileUI.MenuIcon - 26, 1, if rail then -4 else -8)'));
+  for(const w of [100,103,115,148]) {
+    const captionEnd=mobile.MenuIcon+10+w-mobile.MenuIcon-26;
+    const markerLeft=w-12-(Math.SQRT2*7-7)/2;
+    assert.ok(captionEnd<=markerLeft && mobile.TouchMin-8>=2*mobile.TextMin);
+  }
+  for(const [stride,viewport,count] of [[104,308,6],[48,150,5],[70,140,5]]) {
+    const total=count*stride-4;
+    for(let i=0;i<count;i++)for(const old of [0,Math.max(0,total-viewport)]){
+      const start=i*stride,end=start+stride-4;
+      const desired=start<old?start:end>old+viewport?end-viewport:old;
+      const offset=Math.min(Math.max(0,desired),Math.max(0,total-viewport));
+      assert.ok(start>=offset&&end<=offset+viewport);
+      if(start>=old&&end<=old+viewport)assert.equal(offset,old);
+    }
+  }
+});
