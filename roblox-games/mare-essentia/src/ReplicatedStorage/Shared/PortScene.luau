@@ -10487,6 +10487,7 @@ function PortScene.build(info, onFacility)
 					end
 					-- 승인된 다중 구간은 누적 거리로 보간한다. 꺾인 곳에서 직선으로 건물을 가로지르지 않는다.
 					local detourActive = false
+					local gazeRoute, gazeWeight = nil, 0
 					if routeStart and routeEnd and progress then
 						for _, plan in w.dailyDetours or {} do
 							local a, b = plan.points[1], plan.points[#plan.points]
@@ -10498,6 +10499,15 @@ function PortScene.build(info, onFacility)
 										local first, second = plan.points[i], plan.points[i + 1]
 										where = first:Lerp(second, math.clamp(remaining / len, 0, 1))
 										route = (second - first) * (if reverse then -1 else 1)
+										-- [다음 모퉁이 시선] 왕복 방향에서 실제 다음 구간만 참조한다.
+										-- 경로, 위치 및 통행 판정은 변경하지 않는다.
+										local cornerDistance = if reverse then remaining else len - remaining
+										local nextPoint = if reverse then plan.points[i - 1] else plan.points[i + 2]
+										if nextPoint and cornerDistance < 2.5 then
+											gazeRoute = nextPoint - (if reverse then first else second)
+											local near = 1 - math.clamp(cornerDistance / 2.5, 0, 1)
+											gazeWeight = near * near * (3 - 2 * near)
+										end
 										detourActive = true
 										break
 									end
@@ -10571,8 +10581,17 @@ function PortScene.build(info, onFacility)
 						if moving then
 							if w.life and w.propShown then setActivityProp(w, nil) end -- 걸을 땐 활동 소품을 내려놓는다
 							if w.speech and w.speech.Enabled then w.speech.Enabled = false end
-							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2),
-								math.clamp(delta.Magnitude / math.max(dt, 0.001) / 5.2, 0.12, 1))
+							local moveEffort = math.clamp(delta.Magnitude / math.max(dt, 0.001) / 5.2, 0.12, 1)
+							local gazeLead = 0
+							if gazeRoute and not yielding then
+								-- 수평 방향만 사용하며 가까운 주민의 기존 관절 계산 범위 안에서 처리한다.
+								local cross = forward.Z * gazeRoute.X - forward.X * gazeRoute.Z
+								local dot = forward.X * gazeRoute.X + forward.Z * gazeRoute.Z
+								if math.abs(cross) + math.abs(dot) > 0.001 then
+									gazeLead = math.clamp(math.atan2(cross, dot), -0.45, 0.45) * gazeWeight * (0.5 + 0.5 * moveEffort)
+								end
+							end
+							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2), moveEffort, gazeLead)
 						else
 							local roster = if w.life then ResidentLife.kindsFor(routine, w, w.lifeRow)
 								elseif routine == "work" then w.workKinds
