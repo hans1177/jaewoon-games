@@ -171,6 +171,31 @@ test('물류 주민은 기존 시장 수레와 동일 품목 진열대를 안전
   assert.equal(cases,192);
 });
 
+
+test('주민 지지발은 보행 위상에서 전후 방향을 되돌리지 않고 반대팔과 교차한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['local residentWalk = model.Name == "Villager" and not companionMove and not run and moveEffort ~= nil','local hipSwing = if residentWalk then -c else s','set(m.leftLeg, A(hipSwing * amp','set(m.rightLeg, A(-hipSwing * amp','local leftForward, rightForward = math.max(0, -hipSwing), math.max(0, hipSwing)','local liftL, liftR = math.max(0, s), math.max(0, -s)'])assert.ok(pose.includes(pin),pin);
+  let cases=0;
+  for(const stride of [.7,.84,1,1.1])for(const effort of [.12,.5,1])for(const resident of [false,true]){
+    const amp=.66*stride*(.42+.58*effort);
+    let last=-amp;
+    for(let i=0;i<=240;i++){
+      const phase=i*Math.PI/120,s=Math.sin(phase),c=Math.cos(phase);
+      const hip=resident?-c:s,l=hip*amp,r=-hip*amp;
+      assert.ok(Math.abs(l)<=amp+1e-9&&Math.abs(l+r)<1e-9);
+      if(resident&&i>0){
+        if(i<=120)assert.ok(l>=last-1e-9);
+        else assert.ok(l<=last+1e-9);
+      }
+      if(!resident)assert.equal(l,s*amp);
+      const armL=Math.max(0,-hip)-Math.max(0,hip);
+      assert.ok(armL*hip<=1e-9);
+      last=l;cases++;
+    }
+  }
+  assert.equal(cases,5784);
+});
+
 test('기존 수레는 전체 왕복 회전 폭과 지면 검사를 통과한 한 대만 이동한다',()=>{
   for(const pin of ['not cart:GetAttribute("LogisticsCartAssigned")','local clearance = radius + reach','crossesCanal(first, second, clearance)','Vector3.new(clearance * 2, 8, len + clearance * 2)','hit:IsDescendantOf(cart)','math.ceil(len / 4)','ground.Normal.Y < 0.9','math.abs(ground.Position.Y - floorY) > 0.35','plan.cartPark = cart:GetPivot()','cart:SetAttribute("LogisticsCartAssigned", true)','NpcLogisticsCarts','plan.cart:PivotTo(plan.cartPark)','activeCart:PivotTo(cartFrame * plan.cartOffset)','Pose.work(w.model, "push_cart", now + w.phase, true)','local showCargo = loaded and not activeCart']) assert.ok(scene.includes(pin),pin);
   let cases=0;

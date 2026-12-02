@@ -3354,8 +3354,12 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
 		local kneeAmp = (if run then 1.22 else 0.84) * stride * (if companionRun then 1.15 else 1) * speedStride
 		-- [동료 축발] 관절 각도를 일정하게 왕복시키는 인형식 보행 대신 착지-밀기-들기 위상을 나눈다.
 		local pushL, pushR = math.max(0, -s), math.max(0, s)
-		set(m.leftLeg, A(s * amp + (if companionRun then -pushL * 0.10 else 0), 0, 0))
-		set(m.rightLeg, A(-s * amp + (if companionRun then -pushR * 0.10 else 0), 0, 0))
+		-- [주민 지지발] 발 들기(sin)와 다리 전후 이동(-cos)을 분리한다.
+		-- 들린 발은 뒤에서 앞으로, 지지발은 앞에서 뒤로만 이동하며 기존 거리 기반 주기를 유지한다.
+		local residentWalk = model.Name == "Villager" and not companionMove and not run and moveEffort ~= nil
+		local hipSwing = if residentWalk then -c else s
+		set(m.leftLeg, A(hipSwing * amp + (if companionRun then -pushL * 0.10 else 0), 0, 0))
+		set(m.rightLeg, A(-hipSwing * amp + (if companionRun then -pushR * 0.10 else 0), 0, 0))
 		-- 무릎은 다리가 앞으로 나올 때 접힌다 (R15 무릎은 음수 방향이 접힘)
 		-- [실제 발 내딛기] 다리가 전방으로 스윙할 때만 무릎이 접히고
 		-- 착지·후방 밀기 때는 펴진다. 독립 코사인 위상으로 생기던 역관절을 방지한다.
@@ -3377,8 +3381,8 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
 		-- [실제 스튜디오 회귀] 노인·중갑병의 짧은 보폭에서도 팔·반대 다리 교차가 식별되도록 조절한다.
 		local armForward = (if run then 0.90 else 0.68) * stride * (if companionRun then 1.18 else 1) * speedStride
 		local armBack = (if run then 0.49 else 0.42) * stride * (if companionRun then 1.1 else 1) * speedStride
-		local leftForward, rightForward = math.max(0, -s), math.max(0, s)
-		local leftBack, rightBack = math.max(0, s), math.max(0, -s)
+		local leftForward, rightForward = math.max(0, -hipSwing), math.max(0, hipSwing)
+		local leftBack, rightBack = math.max(0, hipSwing), math.max(0, -hipSwing)
 		set(m.leftArm, A(leftForward * armForward - leftBack * armBack, 0, 0.06))
 		set(m.rightArm, A(rightForward * armForward - rightBack * armBack, 0, -0.06))
 		-- 팔꿈치는 앞에 나오는 팔만 확실히 접고 뒤팔은 가볍게 구부린다.
