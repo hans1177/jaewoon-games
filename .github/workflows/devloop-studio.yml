@@ -1133,7 +1133,7 @@ jobs:
               .map(file => ({document:docs + file,status:documentBlobs.has(file) ? 'PARTIAL_MAPPING_ONLY' : 'REQUIREMENTS_NOT_MAPPED'}));
             directiveCoverage = {sourceRevision:revision, exactScript, mapBlob:gitRead('rev-parse',docs+'BRIEF_MAP.md').trim() || null,
               status:'PARTIAL_COVERAGE_NOT_ACCEPTANCE',requirements:evidence,inventory,
-              unmapped:['마을 건물 간격과 전 구획 실측','주민 복장·헤어·직업별 전체 모션','선박 부위·등급별 손상·재질','보스 단계·기술·재도전','퀘스트 인과관계 전체','실제 모바일 기기 및 저장 재접속','항구별·문화권별·선박별 개별 지시서','외형 품질 및 수정 전후 동일 카메라'],
+              unmapped:['\ub9c8\uc744 \uac74\ubb3c \uac04\uaca9\uacfc \uc804 \uad6c\ud68d \uc2e4\uce21','\uc8fc\ubbfc \ubcf5\uc7a5\u00b7\ud5e4\uc5b4\u00b7\uc9c1\uc5c5\ubcc4 \uc804\uccb4 \ubaa8\uc158','\uc120\ubc15 \ubd80\uc704\u00b7\ub4f1\uae09\ubcc4 \uc190\uc0c1\u00b7\uc7ac\uc9c8','\ubcf4\uc2a4 \ub2e8\uacc4\u00b7\uae30\uc220\u00b7\uc7ac\ub3c4\uc804','\ud018\uc2a4\ud2b8 \uc778\uacfc\uad00\uacc4 \uc804\uccb4','\uc2e4\uc81c \ubaa8\ubc14\uc77c \uae30\uae30 \ubc0f \uc800\uc7a5 \uc7ac\uc811\uc18d','\ud56d\uad6c\ubcc4\u00b7\ubb38\ud654\uad8c\ubcc4\u00b7\uc120\ubc15\ubcc4 \uac1c\ubcc4 \uc9c0\uc2dc\uc11c','\uc678\ud615 \ud488\uc9c8 \ubc0f \uc218\uc815 \uc804\ud6c4 \ub3d9\uc77c \uce74\uba54\ub77c'],
               observed:evidence.filter(row=>row.status==='CHECK_OBSERVED').length, total:evidence.length};
             console.log('STUDIO_DIRECTIVE_COVERAGE='+JSON.stringify({observed:directiveCoverage.observed,total:directiveCoverage.total,exactScript,status:directiveCoverage.status}));
           }
