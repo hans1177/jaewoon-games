@@ -336,3 +336,16 @@ test('주민 보행은 수평 이동 속도와 누적 위상 및 작업 자세 �
   }
   for(const speed of [.2,.3,.45]){assert.equal(speed>.4,speed===.45);assert.equal(speed>.25,speed!==.2);}
 });
+
+
+test('주민 손 파지점과 직업 하중 및 중거리 모션 예산을 보존한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['held:FindFirstChild("GripAttachment", true)','handPoint - placeCF:PointToWorldSpace(localGrip)','PropAutoFit", "authored-grip"','if longAxis == Vector3.yAxis then Vector3.xAxis else Vector3.yAxis','nearMotionRange = if UserInputService.TouchEnabled then 55 else 80','middleMotionInterval = if UserInputService.TouchEnabled then 0.05 else 1 / 30','w.lastPoseMoving ~= moving','w.lastPoseKind ~= kind'])assert.ok(scene.includes(pin),pin);
+  for(const pin of ['model:GetAttribute("LogisticsLoaded") == true','burden * 0.10','0.92 + persona * 0.04','0.82 + persona * 0.06'])assert.ok(pose.includes(pin),pin);
+  for(const burden of [.45,.8,1])for(const moving of [false,true]){const waist=(moving?.10:.06)+burden*.10;assert.ok(waist>=.10&&waist<=.20);}
+  for(const mobile of [false,true])for(const fps of [30,60,120]){
+    const interval=mobile?.05:1/30;let next=0,count=0;
+    for(let i=0;i<fps;i++){const now=i/fps;if(now+1e-9>=next){count++;next=now+interval;}}
+    assert.ok(count<=Math.ceil(1/interval)&&count>=15&&count<=fps);
+  }
+});
