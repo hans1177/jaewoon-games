@@ -420,6 +420,28 @@ jobs:
           curl --fail-with-body --silent --show-error --request POST --header 'Accept: application/vnd.github+json' --header "Authorization: Bearer $GH_TOKEN" --header 'X-GitHub-Api-Version: 2022-11-28' "https://api.github.com/repos/${GITHUB_REPOSITORY}/dispatches" --data '{"event_type":"company-system-ai-cycle"}'
           echo 'VIBE2_RECOVERY_FAST_SYSTEM_AI_DISPATCH=YES'
 
+      - name: Recover one cancelled main QA run
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # [취소된 공용검사] 성공 보고서가 없으면 기존 배정 회수기가 처리할 수 없다.
+          # 원래 승인된 main push 읽기 전용 검사만 7일 이내 1회 재실행한다.
+          # 실제 실패는 재실행으로 덮지 않고 기존 원인 복구를 유지한다.
+          if ! qa_cancelled="$(timeout 15s gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/game-development-sync.yml/runs" -f branch=main -f event=push -f status=cancelled -f per_page=100 -f created=">=$(date -u -d '7 days ago' +%FT%TZ)" --jq '[.workflow_runs[] | select(.name=="All Games Development Sync" and .path==".github/workflows/game-development-sync.yml" and .event=="push" and .head_branch=="main" and .status=="completed" and .conclusion=="cancelled" and .head_repository.full_name==.repository.full_name and .run_attempt==1 and (.head_sha|test("^[a-f0-9]{40}$")))] | sort_by(.created_at) | .[0].id // empty')"; then
+            echo 'QA_CANCELLED_RUN_RECOVERY=SCAN_DEFERRED'; exit 0
+          fi
+          if [[ ! "$qa_cancelled" =~ ^[0-9]+$ ]]; then
+            echo 'QA_CANCELLED_RUN_RECOVERY=NONE'; exit 0
+          fi
+          if timeout 15s gh run rerun "$qa_cancelled" --repo "$GITHUB_REPOSITORY"; then
+            echo "QA_CANCELLED_RUN_RECOVERY=REQUESTED:$qa_cancelled"
+          else
+            echo "QA_CANCELLED_RUN_RECOVERY=RETRY_NEXT_SWEEP:$qa_cancelled"
+          fi
+
       - name: Upload fast recovery evidence
         if: always()
         uses: actions/upload-artifact@v4
