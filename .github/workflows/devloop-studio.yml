@@ -1620,11 +1620,12 @@ jobs:
             $galleryProgram = @'
           // Existing QA archive destination; no network service, no new execution lane.
           const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
-          const [out, root, runId, attemptText] = process.argv.slice(2);
+          const [out, root, runId, attemptText, budgetText] = process.argv.slice(2);
           const read = p => JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
           const hash = p => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
           const digest = s => crypto.createHash('sha256').update(s).digest('hex').slice(0,24);
-          const attempt = Number(attemptText);
+          const attempt = Number(attemptText), budget=Number(budgetText);
+          if (!Number.isSafeInteger(budget) || budget<0) throw Error('GALLERY_STORAGE_BUDGET_UNVERIFIED');
           const checks = read(path.join(out,'checks.json'));
           if (!/^[1-9]\d{4,14}$/.test(runId) || !Number.isSafeInteger(attempt) || attempt < 1 ||
               String(checks.runId) !== runId || !/^[a-f0-9]{40}$/.test(checks.sourceRevision || '') ||
@@ -1693,7 +1694,7 @@ jobs:
           const rows = Array.isArray(checks.steps) ? checks.steps : [];
           const integrity = new Map((checks.screenshotFrameAudit?.images || []).map(f=>[f.name,f]));
           const hashes = new Map((checks.screenshotComparison || []).map(f=>[f.name,f.sha256]));
-          let saved=0, reused=0, older=0, removed=0, skipped=0;
+          let saved=0, reused=0, older=0, removed=0, skipped=0, writtenBytes=0, capacitySkipped=0;
           for (const [name, info] of integrity) {
             if (info.status !== 'PASS' || !/^[a-zA-Z0-9_-]{1,180}\.(?:jpg|jpeg|png)$/i.test(name)) {skipped++;continue;}
             const matched = rows.filter(row => [...(row.screenshots || []),...(row.failureScreenshots || [])].includes(name));
@@ -1712,8 +1713,10 @@ jobs:
             const dir=makeDir(path.join(makeDir(path.join(root,names[cat])),stateDir));
             const rawName=path.basename(name,path.extname(name));
             // Preserve camera/frame index; generated survey names already include the scene/variant.
-            const identity=[stem,target,rawName].join('|');
-            const slug=(stem+'_'+rawName).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,85);
+            const frameKey=failure ? 'failure_'+(rawName.match(/-\d+$/)?.[0] || '0') : rawName;
+            const scope=failure&&batch ? stem+'_'+batch : stem;
+            const identity=[scope,target,frameKey].join('|');
+            const slug=(scope+'_'+(failure?target+'_'+frameKey:rawName)).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,85);
             const key=slug+'-'+digest(identity);
             const ext=path.extname(name).toLowerCase();
             const suffix='--run-'+runId+'-'+attempt+ext;
@@ -1727,6 +1730,7 @@ jobs:
               const st=fs.lstatSync(final); if (!st.isFile()||st.isSymbolicLink()||hash(final)!==expected) throw Error('GALLERY_EXISTING_HASH_MISMATCH');
               reused++;
             } else {
+              if(writtenBytes+stat.size>budget) {capacitySkipped++;continue;}
               const temp=path.join(dir,key+'--copy-'+runId+'-'+attempt+'.tmp');
               if(fs.existsSync(temp)) throw Error('GALLERY_PENDING_COPY_EXISTS');
               try {
@@ -1734,7 +1738,7 @@ jobs:
                 if(hash(temp)!==expected) throw Error('GALLERY_COPY_HASH_MISMATCH');
                 fs.renameSync(temp,final);
                 if(hash(final)!==expected) throw Error('GALLERY_FINAL_HASH_MISMATCH');
-                saved++;
+                saved++; writtenBytes+=stat.size;
               } finally {if(fs.existsSync(temp)) fs.unlinkSync(temp);}
             }
             // Retire only an older verified slot after its replacement has been checked.
@@ -1743,7 +1747,8 @@ jobs:
               fs.unlinkSync(path.join(dir,p.name));removed++;
             }
           }
-          console.log('STUDIO_LATEST_GALLERY=LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED SAVED='+saved+' REUSED='+reused+' OLDER='+older+' REMOVED='+removed+' SKIPPED='+skipped);
+          console.log('STUDIO_LATEST_GALLERY=LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED SAVED='+saved+' REUSED='+reused+' OLDER='+older+' REMOVED='+removed+' SKIPPED='+skipped+' CAPACITY_SKIPPED='+capacitySkipped);
+          if (capacitySkipped) console.log('STUDIO_LATEST_GALLERY=PARTIAL_FREE_SPACE_LIMIT');
           '@
             # Reuse the existing private MYBOX destination. Do not publish photos to Git.
             try {
@@ -1756,7 +1761,8 @@ jobs:
               $program = Join-Path $cleanRoot "studio-latest-$env:GITHUB_RUN_ID.cjs"
               try {
                 [IO.File]::WriteAllText($program,$galleryProgram,[Text.UTF8Encoding]::new($false))
-                & node $program (Join-Path $cleanRoot 'mare-frames') (Join-Path $qaParent 'latest') $env:GITHUB_RUN_ID $env:GITHUB_RUN_ATTEMPT
+                $budget = [long][Math]::Min(([IO.DriveInfo]::new('N:\')).AvailableFreeSpace - 2GB, ([IO.DriveInfo]::new('C:\')).AvailableFreeSpace - 1GB)
+                & node $program (Join-Path $cleanRoot 'mare-frames') (Join-Path $qaParent 'latest') $env:GITHUB_RUN_ID $env:GITHUB_RUN_ATTEMPT ([string]$budget)
                 if ($LASTEXITCODE -ne 0) { throw 'STUDIO_LATEST_GALLERY_WRITE_FAILED' }
               } finally { Remove-Item -LiteralPath $program -Force -ErrorAction SilentlyContinue }
               # Only retire legacy dated folders under the existing retention rule, never latest.
