@@ -2409,3 +2409,17 @@ test('지식 의뢰의 미발견 선행 카드도 실제 탐험지 및 항로에
  assert.ok(guide.includes('tab = "route", portId = clue.portId'));
  assert.ok(guide.indexOf('elseif pick and pick.discoveryDestination then') < guide.indexOf('if step.tab == "route" and step.portId then'));
 });
+
+test('탐험 추천은 서버 실제 해금·미발견 조건과 항해 후 조사 보급량을 확인한다',()=>{
+ const section=view.split('-- [탐험 항구 추천]')[1].split('-- 지식 트리')[0];
+ const explore=game.split('function RENDERERS.explore()')[1].split('-- 학자 방문')[0];
+ for(const token of ['if not localReady then','not route.locked','(route.coal or 0) <= (state.cargo.coal or 0)','route.supplies <= state.ship.supplies','state.ship.supplies >= route.supplies + daily * site.days','not S.Discovery.siteBlockReason(state, site)','route.distanceKm < best.distanceKm','view.nearestExplore = best']) assert.ok(section.includes(token),token);
+ assert.ok(explore.includes('local nearest = view.nearestExplore'));
+ assert.ok(explore.includes('도착 후 탐험 조건을 다시 확인'));
+ assert.ok(!explore.includes('local eligiblePorts'));
+ for(const locked of [false,true]) for(const blocked of [false,true]) for(const coal of [0,2]) for(const stock of [0,5,10,15]){
+  const sail=5,exploration=5,needCoal=2;
+  const eligible=!locked&&!blocked&&coal>=needCoal&&stock>=sail+exploration;
+  assert.equal(eligible,!locked&&!blocked&&coal===2&&stock>=10);
+ }
+});

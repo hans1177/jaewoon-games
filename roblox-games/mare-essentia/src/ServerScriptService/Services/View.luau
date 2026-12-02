@@ -708,6 +708,32 @@ return function(D, S)
 			end
 		end
 
+		-- [탐험 항구 추천] 현재 서버 조건을 그대로 검사한다. 이동 후 소비할 보급품도 포함한다.
+		view.nearestExplore = nil
+		local localReady = false
+		for _, site in view.sites do
+			if site.unlocked and site.left > 0 then localReady = true; break end
+		end
+		if not localReady then
+			local routes = {}
+			for _, route in view.routes do
+				if not route.locked and (route.coal or 0) <= (state.cargo.coal or 0)
+					and route.supplies <= state.ship.supplies then routes[route.id] = route end
+			end
+			local best
+			local daily = D.Voyage.suppliesPerDay(S.State.totalCrew(state))
+			for _, site in D.Sites.Sites do
+				local route = routes[site.portId]
+				if route and (not best or route.distanceKm < best.distanceKm)
+					and state.ship.supplies >= route.supplies + daily * site.days
+					and not S.Discovery.siteBlockReason(state, site) then
+					best = { id = route.id, name = route.name, days = route.days, distanceKm = route.distanceKm,
+						siteName = site.name, supplies = route.supplies + daily * site.days }
+				end
+			end
+			view.nearestExplore = best
+		end
+
 		-- 지식 트리(보고·이해·효과)
 		view.knowledge = S.Knowledge.viewOf(state)
 		view.history = S.History.viewOf(state)

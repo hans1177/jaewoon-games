@@ -11751,21 +11751,12 @@ function RENDERERS.explore()
 			else "이 항구의 남은 지식에는 선행 연구·동료·퀘스트 조건이 있어요."
 		add(function() return mkLabel(content, reason, 14, COLORS.muted, false) end)
 	end
-	-- [탐험 길찾기] 현지에서 모두 잠긴 경우, 기존 항해 경로 중 지금 레벨로 조사 가능한 다른 항구를 안내한다.
-	-- 항구 이동은 반드시 원래 항해 화면에서 수행하며 레벨·발견·보상·저장 규칙을 바꾸지 않는다.
+	-- [탐험 길찾기] 서버가 검증한 현 시점의 발견 조건 및 항해·현장 보급량만 사용한다.
 	if availableSites == 0 then
-		local eligiblePorts = {}
-		for _, site in siteDefs do
-			if site.minLevel <= (adventureLevel or 1) and (not site.fromYear or (view.player and view.player.year or 1700) >= site.fromYear) then eligiblePorts[site.portId] = true end
-		end
-		local nearest = nil
-		for _, route in (view.routes or {}) do
-			if not route.locked and eligiblePorts[route.id] and (not nearest or route.distanceKm < nearest.distanceKm) then
-				nearest = route
-			end
-		end
+		local nearest = view.nearestExplore
 		if nearest then
-			add(function() return mkLabel(content, string.format("현재 레벨로 탐험할 수 있는 가까운 항구: %s · 약 %d일 항해", nearest.name, nearest.days), 13, COLORS.blue, true) end)
+			add(function() return mkLabel(content, string.format("현재 조건에 맞는 가까운 항구: %s · 약 %d일 항해\n탐험지: %s · 항해와 조사 예상 보급품 %d", nearest.name, nearest.days, nearest.siteName, nearest.supplies), 13, COLORS.blue, true) end)
+			add(function() return mkLabel(content, "현재 상태 기준 예상이며, 도착 후 탐험 조건을 다시 확인해요.", 13, COLORS.muted, false) end)
 			add(function() return mkButton(content, "항해 지도에서 탐험 항구 찾기", COLORS.blue, UDim2.new(1, -6, 0, 44), function() openTab("map") end) end)
 		end
 	end
