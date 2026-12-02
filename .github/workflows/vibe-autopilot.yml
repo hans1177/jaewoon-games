@@ -60,9 +60,9 @@ jobs:
       github.event_name != 'push' &&
       (github.event_name != 'issue_comment' ||
        (github.run_attempt == 1 && github.actor == 'hans1177' &&
-        github.event.issue.number == 16816 &&
         github.event.comment.user.login == 'hans1177' && github.event.comment.user.id == 229349415 &&
         github.event.comment.user.type == 'User' && github.event.comment.author_association == 'OWNER' &&
+        github.event.issue.number == 16816 &&
         (github.event.comment.body == '/studio-run' || startsWith(github.event.comment.body, '/studio-run ')))) &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.path == '.github/workflows/devloop-studio.yml' &&
@@ -125,39 +125,41 @@ jobs:
             echo "AUTOPILOT_REPORT_RUN=$best game=$g"
             rm -f build/report-candidate.json build/checks-candidate.json build/report-selected.json
           done
-          # [수동 호출 복구] 기존 소유자 댓글 수신처를 예약/완료 이벤트에서도 조회한다.
-          # 명령 원문은 셸에 넣지 않고 인증된 API JSON으로만 검사한다.
-          rm -f build/autopilot-ledger.json build/manual-comments.json
+          # [수동 호출 전달] 댓글 이벤트가 생성되지 않아도 기존 판단 회차에서 같은 소유자 요청을 읽는다.
+          # 한 개의 정본 댓글창과 원장만 사용하며 과거 요청·수정 댓글·타 계정은 재실행하지 않는다.
           if gh api "repos/${GITHUB_REPOSITORY}/contents/autopilot-ledger.json?ref=vibe-gym-data" > build/ledger-response.json 2>/dev/null &&
              jq -er '.content' build/ledger-response.json | base64 -d > build/autopilot-ledger.json &&
-             jq -e 'type == "object" and (.tasks|type) == "object"' build/autopilot-ledger.json >/dev/null &&
-             ledger_sha=$(jq -er '.sha | select(test("^[a-f0-9]{40}$"))' build/ledger-response.json); then
-            since=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
-            if gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/16816/comments?per_page=100&since=$since" > build/manual-comment-pages.json 2>/dev/null &&
-               jq -e 'if type=="array" and all(.[];type=="array") then add // [] else error("INVALID_COMMENTS") end' build/manual-comment-pages.json > build/manual-comments.json; then
-              request=$(node --input-type=module -e 'import fs from "node:fs";import {selectManualRequest} from "./tools/vibe-autopilot.mjs";const r=selectManualRequest(JSON.parse(fs.readFileSync("build/manual-comments.json","utf8")),JSON.parse(fs.readFileSync("build/autopilot-ledger.json","utf8")));if(r)console.log(r.id+" "+r.kind)')
-              if [[ "$request" =~ ^([0-9]{5,15})\ ([a-z][a-z0-9]*)$ ]]; then
-                echo "AUTOPILOT_MANUAL_ID=${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
-                echo "AUTOPILOT_MANUAL_KIND=${BASH_REMATCH[2]}" >> "$GITHUB_ENV"
-                echo "AUTOPILOT_LEDGER_SHA=$ledger_sha" >> "$GITHUB_ENV"
-                manual_pending=true
-                echo "STUDIO_MANUAL_REQUEST=RECEIVED id=${BASH_REMATCH[1]}"
+             jq -e 'type == "object" and (.tasks | type == "object")' build/autopilot-ledger.json >/dev/null; then
+            ledger_sha=$(jq -er '.sha | select(test("^[a-f0-9]{40}$"))' build/ledger-response.json) || exit 1
+            echo "AUTOPILOT_LEDGER_SHA=$ledger_sha" >> "$GITHUB_ENV"
+            since=$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ)
+            if gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/16816/comments?per_page=100&since=$since" > build/manual-comments.json; then
+              manual=$(node --input-type=module -e 'import fs from "node:fs"; import {selectManualRequest} from "./tools/vibe-autopilot.mjs"; const pages=JSON.parse(fs.readFileSync("build/manual-comments.json","utf8")); if(!Array.isArray(pages)||!pages.every(Array.isArray)) throw Error("INVALID_COMMENT_PAGES"); const request=selectManualRequest(pages.flat(),JSON.parse(fs.readFileSync("build/autopilot-ledger.json","utf8"))); if(request) console.log(request.id+" "+request.kind);') || exit 1
+              if [[ -n "$manual" ]]; then
+                read -r manual_id kind <<< "$manual"
+                [[ "$manual_id" =~ ^[1-9][0-9]{4,14}$ && "$kind" =~ ^[a-z][a-z0-9]*$ ]] || exit 1
+                echo "AUTOPILOT_MANUAL_ID=$manual_id" >> "$GITHUB_ENV"
+                echo "AUTOPILOT_MANUAL_KIND=$kind" >> "$GITHUB_ENV"
+                echo "STUDIO_MANUAL_REQUEST=FOUND id=$manual_id kind=$kind"
               fi
             else
-              echo 'STUDIO_MANUAL_REQUEST=COMMENT_QUERY_UNVERIFIED'
+              echo 'STUDIO_MANUAL_REQUEST=COMMENTS_UNVERIFIED'
+              if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' ]]; then exit 1; fi
             fi
           else
-            # 수신 원장을 읽지 못한 실행이 기존 수신 ID를 초기화하지 못하게 한다.
+            rm -f build/autopilot-ledger.json
             echo 'STUDIO_MANUAL_REQUEST=LEDGER_UNVERIFIED'
+            # 원장을 읽지 못한 회차는 기존 수신 번호와 작업 상태를 초기화할 수 없다.
             exit 1
           fi
-          if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' && "${manual_pending:-false}" != true ]]; then
+          rm -f build/ledger-response.json build/manual-comments.json
+          if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' && -z "${manual_id:-}" ]]; then
             echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
-            echo 'STUDIO_MANUAL_REQUEST=NO_PENDING_COMMAND'
+            echo 'STUDIO_MANUAL_REQUEST=NO_NEW_AUTHORIZED_REQUEST'
             exit 0
           fi
           # [중복 방지] 독립 신호만 10분 내 판단 기록이 있으면 생략한다.
-          if [[ "${manual_pending:-false}" != true && "$GITHUB_EVENT_NAME" == 'workflow_run' ]] &&
+          if [[ -z "${manual_id:-}" && "$GITHUB_EVENT_NAME" == 'workflow_run' ]] &&
              jq -e '.workflow_run.path == ".github/workflows/company-system-ai-workers.yml"' "$GITHUB_EVENT_PATH" >/dev/null 2>&1; then
             last_decision=$(node -e "const fs=require('fs');try{const j=JSON.parse(fs.readFileSync('build/autopilot-ledger.json','utf8'));process.stdout.write(String(Number(j.lastDecisionAt)||0))}catch{process.stdout.write('0')}")
             now_ms=$(date +%s%3N)
@@ -176,10 +178,10 @@ jobs:
           node -e "const fs=require('fs');const h={};for(const l of fs.readFileSync('build/heads.txt','utf8').split('\n')){const [k,v]=l.split('=');if(k&&v)h[k]=v}fs.writeFileSync('build/heads.json',JSON.stringify(h))"
           q=0
           states='queued in_progress pending'
-          if [[ "${manual_pending:-false}" == true ]]; then states='queued in_progress pending waiting requested'; fi
+          if [[ -n "${manual_id:-}" ]]; then states='queued in_progress pending waiting requested'; fi
           for st in $states; do
             if ! n=$(gh run list --workflow devloop-studio.yml --status "$st" -L 20 --json databaseId --jq 'length' 2>/dev/null); then
-              if [[ "${manual_pending:-false}" == true ]]; then
+              if [[ -n "${manual_id:-}" ]]; then
                 echo 'STUDIO_MANUAL_REQUEST=QUEUE_UNVERIFIED'
                 exit 1
               fi
@@ -262,11 +264,46 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -n "${AUTOPILOT_MANUAL_KIND:-}" ]]; then
-            # 기존 정본의 정책 4종과 현재 main 일치가 확인될 때만 수동 요청한다.
-            for f in platform-release-roadmap company-log-map company-architecture-map security-immune-system; do
-              jq -e 'type == "object"' "company-learning/$f.json" >/dev/null
+            # [최신 정본] 실행기 변경 시 새 회차로 넘기고, 게임 변경 시 최신 소스로 다시 판단한다.
+            # 등록 대기 목록은 플레이스 입력이 아니므로 목록만 바뀐 경우 불필요한 취소를 하지 않는다.
+            ready=false
+            for attempt in 1 2 3; do
+              latest=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
+              [[ "$latest" =~ ^[a-f0-9]{40}$ ]]
+              previous=$(git rev-parse HEAD)
+              if [[ "$previous" != "$latest" ]]; then
+                git fetch --no-tags --depth=1 --filter=blob:none origin "$latest"
+                if ! git diff --quiet "$previous" "$latest" -- .github/workflows/vibe-autopilot.yml tools/vibe-autopilot.mjs; then
+                  echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
+                  echo 'STUDIO_MANUAL_REQUEST=DEFERRED_MAIN_MOVED_EXECUTOR'
+                  exit 0
+                fi
+                if ! git diff --quiet "$previous" "$latest" -- roblox-games/mare-essentia company-learning; then
+                  rm -f build/reports/mare-essentia.json
+                fi
+                git checkout --detach "$latest"
+                head=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=$latest&path=roblox-games/mare-essentia&per_page=1" --jq '.[0].sha')
+                [[ "$head" =~ ^[a-f0-9]{40}$ ]]
+                jq -n --arg head "$head" '{"mare-essentia":$head}' > build/heads.json
+                echo "STUDIO_MANUAL_REQUEST=MAIN_REFRESHED sha=$latest"
+              fi
+              node tools/company-shared-context.mjs
+              current=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
+              [[ "$current" =~ ^[a-f0-9]{40}$ ]]
+              if [[ "$latest" == "$current" ]]; then ready=true; break; fi
+              git fetch --no-tags --depth=1 --filter=blob:none origin "$current"
+              # 전체 변경 경로 중 확인된 등록 대기 목록 변경만 허용한다. 정책/게임/실행기 변경은 재확인.
+              if git diff --quiet "$latest" "$current" -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json'; then
+                echo "STUDIO_MANUAL_REQUEST=UNRELATED_QUEUE_CHANGE source=$latest current=$current"
+                ready=true
+                break
+              fi
             done
-            [[ "$(git rev-parse HEAD)" == "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" ]] || { echo 'STUDIO_MANUAL_REQUEST=MAIN_MOVED'; exit 1; }
+            if [[ "$ready" != true ]]; then
+              echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
+              echo 'STUDIO_MANUAL_REQUEST=DEFERRED_MAIN_MOVED'
+              exit 0
+            fi
           fi
           node tools/vibe-autopilot.mjs --run --game mare-essentia --queued "$QUEUED" --ledger build/autopilot-ledger.json --reports build/reports --heads build/heads.json --sync-recovery build/sync-recovery.json
       - name: Save ledger and work orders to vibe-gym-data (never main)
