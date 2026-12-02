@@ -3508,7 +3508,10 @@ test('Mare GLB preflight rejects malformed containers even without optional mesh
   'assert check("asset.glb",glb(chunk(b"JSON",b"{}  ")))[1]=="GLB_ASSET_VERSION_INVALID"',
   'assert check("asset.glb",glb(body+body))[1]=="GLB_DUPLICATE_CORE_CHUNK"',
   'assert check("asset.glb",glb(chunk(b"BIN\\x00",b"1234")))[1]=="GLB_JSON_CHUNK_REQUIRED"',
-  'print("MARE_GLB_CONTAINER_FIXTURES=8")'
+  'binary=chunk(b"BIN\\x00",b"1234")',
+  'with_bin=glb(body+binary); assert check("asset.glb",with_bin)[0]==("asset.glb",with_bin)',
+  'assert check("asset.glb",glb(body+binary+binary))[1]=="GLB_DUPLICATE_CORE_CHUNK"',
+  'print("MARE_GLB_CONTAINER_FIXTURES=10")'
  ].join('\n');
- assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_GLB_CONTAINER_FIXTURES=8/);
+ assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_GLB_CONTAINER_FIXTURES=10/);
 });
