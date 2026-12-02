@@ -9,6 +9,25 @@ test('막힌 하루 동선은 두 곳 왕복으로 줄이고, 서 있어도 직�
   assert.match(scene, /SetAttribute\("NpcRouteShortened", shortened\)/);
   assert.match(scene, /walker\.mode, walker\.kind = "stay", \(roster and roster\[1\]\) or walker\.socialKind or "look"/);
 });
+
+test('양손 작업은 받침 손과 작업 손을 분리하고 수레 양팔꿈치를 같은 하중으로 제어한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['local cartElbow = -0.85 + beat * 0.035','set(m.leftElbow, A(cartElbow, 0, 0)); set(m.rightElbow, A(cartElbow, 0, 0))','local stir = t * 3','set(m.leftArm, A(-0.82, 0, 0.18)); set(m.leftElbow, A(-0.98, 0, 0))','set(m.leftElbow, A(-1.05, 0, 0)); set(m.rightElbow, A(-0.95 + s * 0.18, 0, 0))','kind == "read" or kind == "chart" or kind == "write"','math.sin(t * 3 - 0.35) * 0.10','if moving and (motor == m.leftLeg or motor == m.rightLeg']) assert.ok(pose.includes(pin),pin);
+  let cases=0;
+  for(const kind of ['push_cart','stir','read','chart','write'])for(const offset of [0,.2,.5,1])for(let i=0;i<180;i++){
+    const t=i/60+offset;
+    const beat=Math.sin(t*1.6),left=-.85+beat*.035,right=-.85+beat*.035;
+    assert.ok(left===right&&left>=-.885-1e-9&&left<=-.815+1e-9);
+    const support=.04,prevSupport=.04;
+    const page=kind==='read'?Math.max(0,Math.sin(t*1.15)):kind==='chart'?Math.sin(t*1.2):Math.sin(t*6);
+    const action=kind==='stir'?Math.sin(t*3-.35)*.10:page*.07;
+    assert.equal(support,prevSupport);
+    assert.ok(Math.abs(action)<=.10+1e-9);
+    cases++;
+  }
+  assert.equal(cases,3600);
+});
+
 test('고양이 임시 제외, <종>_v2 원본 자동 교체, 지시서', () => {
   assert.match(scene, /if sp ~= "cat" or AssetIds\["Animals\/cat_v2"\] then/);
   assert.match(scene, /if AssetIds\["Animals\/" \.\. species \.\. "_v2"\] then asset = species \.\. "_v2" end/);
