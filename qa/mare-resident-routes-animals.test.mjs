@@ -90,21 +90,31 @@ test('주민 교차 통행은 가까운 격자만 검사하고 검증된 폭과 
 
 
 test('주민 지면 높이는 양발을 개별 확인하고 유효하지 않은 발판에서는 기존 중심 검사로 복귀한다',()=>{
-  for(const pin of ['walker.contactLeftFoot, walker.contactRightFoot = left, right','local left, right = w.contactLeftFoot, w.contactRightFoot','leftHit = workspace:Raycast','rightHit = workspace:Raycast','if leftValid and rightValid then','math.clamp(0.5 + (rightBottom - leftBottom) * 1.5, 0.25, 0.75)','leftY * support + rightY * (1 - support) - w.contactFloorY','w.contactCheckAt = now + 0.20 + (w.phase % 0.10)','w.contactOffset += (w.contactTarget - w.contactOffset) * (1 - math.exp(-9 * dt))']) assert.ok(scene.includes(pin),pin);
+  for(const pin of ['walker.contactLeftFoot, walker.contactRightFoot = left, right','local left, right = w.contactLeftFoot, w.contactRightFoot','leftHit = workspace:Raycast','rightHit = workspace:Raycast','if leftValid and rightValid then','math.clamp(0.5 + (rightClearance - leftClearance) * 1.5, 0.25, 0.75)','math.abs(lc.LookVector.Y) * lh.Z','math.abs(rc.LookVector.Y) * rh.Z','math.abs(leftBottom - leftY), math.abs(rightBottom - rightY)','elseif leftValid then','elseif rightValid then','w.contactTarget = 0','leftY * support + rightY * (1 - support) - w.contactFloorY','w.contactCheckAt = now + 0.20 + (w.phase % 0.10)','w.contactOffset += (w.contactTarget - w.contactOffset) * (1 - math.exp(-9 * dt))']) assert.ok(scene.includes(pin),pin);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   let cases=0;
-  for(const l of [-1.25,-.5,0,.5,1.25])for(const r of [-1.25,-.5,0,.5,1.25])for(const diff of [-.8,-.2,0,.2,.8])for(const lv of [false,true])for(const rv of [false,true])for(const center of [-1,0,1]){
+  for(const l of [-1.25,-.5,0,.5,1.25])for(const r of [-1.25,-.5,0,.5,1.25])for(const diff of [-.8,-.2,0,.2,.8])for(const lv of [false,true])for(const rv of [false,true])for(const center of [-1,0,1,null]){
     const support=clamp(.5+diff*1.5,.25,.75);
-    const target=lv&&rv?l*support+r*(1-support):center;
+    const target=lv&&rv?l*support+r*(1-support):center??(lv?l:rv?r:0);
     assert.ok(Math.abs(target)<=1.25+1e-9);
     if(lv&&rv){
       assert.ok(target>=Math.min(l,r)-1e-9&&target<=Math.max(l,r)+1e-9);
       const swapped=r*clamp(.5-diff*1.5,.25,.75)+l*(1-clamp(.5-diff*1.5,.25,.75));
       assert.ok(Math.abs(target-swapped)<1e-9);
-    }else assert.equal(target,center);
+    }else assert.equal(target,center??(lv?l:rv?r:0));
     cases++;
   }
-  assert.equal(cases,1500);
+  assert.equal(cases,2000);
+  // 경사에서 한쪽 발이 들리거나 회전해도 실제 지면 간격으로 하중을 비교한다.
+  for(const pitch of [0,.2,.5,.8]) {
+    const bottom=1-Math.abs(Math.cos(pitch))*.15-Math.abs(Math.sin(pitch))*.4;
+    assert.ok(bottom<=.85+1e-9);
+  }
+  for(const dt of [1/20,1/30,1/60,1/120]) for(const initial of [-1.25,1.25]) {
+    let offset=initial;
+    for(let i=0;i<Math.ceil(1/dt);i++){const before=offset;offset+=(0-offset)*(1-Math.exp(-9*dt));assert.ok(Math.abs(offset)<=Math.abs(before));}
+    assert.ok(Math.abs(offset)<.001);
+  }
 });
 
 test('시장과 여가 정차 위치는 기존 주민 수를 유지하며 안전한 빈 자리로 분산한다',()=>{
