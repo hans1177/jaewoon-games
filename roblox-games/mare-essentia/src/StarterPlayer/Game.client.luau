@@ -283,7 +283,7 @@ H.MENU_FOCUS = {
 	route = { "항로 선택", "거리·위험 → 보급 확인 → 출항" , "항로 살펴보기" },
 	map = { "세계 지도", "목적지 탐색 → 항구 정보 → 항로 연결" , "지도 살펴보기" },
 	diplomacy = { "외교", "나라 정세 → 관계·전쟁 → 선물·개입", "외교 살펴보기" },
-	yard = { "선박 관리", "선체·보급 → 선단·대포 → 새 배 비교" , "선박 비교 보기" },
+	yard = { "선박 관리", "선체 정비 → 선단 구매·개조 → 새 배 비교" , "선박 비교 보기" },
 	board = { "주점 의뢰", "의뢰 조건 → 위험·보상 → 수락·납품" , "의뢰 살펴보기" },
 	quest = { "진행 일지", "현재 목표 → 달성 조건 → 보상 받기" , "진행 목표 보기" },
 	recruit = { "동료 영입", "직업·특기 → 영입 조건 → 선원 배치" , "동료 비교하기" },
@@ -3407,7 +3407,7 @@ do
 			if ship.maxHull > 0 and ship.hull < ship.maxHull * 0.4 then
 				cue, detail, tab = "선체 수리 필요", string.format("내구도 %d/%d · 항해 전 수리 확인", ship.hull, ship.maxHull), "yard"
 			elseif ship.supplies <= 5 then
-				cue, detail, tab = "보급품 부족", "보급 " .. tostring(ship.supplies) .. "개 · 출항 전 보급 확인", "yard"
+				cue, detail, tab = "보급품 부족", "보급 " .. tostring(ship.supplies) .. "개 · 출항 전 보급 확인", "harbor"
 			elseif ship.cargoCapacity > 0 and ship.cargoUsed >= ship.cargoCapacity then
 				cue, detail, tab = "화물칸 가득 참", string.format("%d/%d칸 · 거래 전 화물 정리", ship.cargoUsed, ship.cargoCapacity), "trade"
 			end
@@ -7169,7 +7169,9 @@ function RENDERERS.harbor()
 		task.defer(fitIndex)
 		return bar
 	end)
-	if page == "overview" or page == "depart" then H.walletBar("harbor") end
+	if page == "overview" then
+		add(function() return mkRow(content, "출항 준비", "선원·보급품 채우기 및 자동 채움 설정", {{ text = "준비", color = COLORS.blue, onClick = function() openTab("harbor", nil, nil, "depart") end }}, 64) end)
+	end
 	-- [항구 수요·산업] 특산/수요/발전의 실측 항목을 한눈에 확인.
 	if page == "overview" then H.statStrip({
 		{ "지역 특산", tostring(#(h.produces or {})) .. "종", tone = "good" },
@@ -7460,6 +7462,13 @@ function RENDERERS.harbor()
 				onClick = function() call("Resupply", { what = "both" }) end },
 		}, 76)
 		return row
+	end)
+	add(function()
+		local yard, sh = view.shipyard, view.ship
+		return H.tileGrid({
+				{ icon = "cc0_helmet", title = "선원 고용", sub = string.format("%d코인/명 · %d/%d", yard.hireCost, sh.crew, sh.maxCrew), btn = "+5명", color = COLORS.blue, onClick = function() call("HireCrew", { amount = 5 }) end },
+				{ icon = "cc0_chest", title = "보급품", sub = string.format("%d코인/개 · 보유 %d", yard.supplyCost, sh.supplies), btn = "+20", color = COLORS.blue, onClick = function() call("BuySupplies", { amount = 20 }) end },
+		}, content, nil, nil, true)
 	end)
 	add(function()
 		local a = view.auto or {}
@@ -7890,8 +7899,8 @@ function RENDERERS.status()
 		grid.Parent = bar
 		local equipped = 0
 		for _, item in view.gear.list do if item.equipped then equipped += 1 end end
-		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록" }
-		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "설정", "settings", "route" }, { "기록", "records", "codex" }} do
+		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록", string.format("%d/%d척", #view.fleet.ships, view.fleet.max) }
+		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "설정", "settings", "route" }, { "기록", "records", "codex" }, { "선단 관리", "fleet", "yard" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(128, 64), function()
 				if page == item[2] then return end
 				H.captainPage = item[2]
@@ -7946,7 +7955,7 @@ function RENDERERS.status()
 			local cols = math.clamp(math.floor((width + 4) / 132), 1, 6)
 			if lastColumns == cols and lastWidth == width then return end
 			lastColumns, lastWidth = cols, width
-			local rows = math.ceil(6 / cols)
+			local rows = math.ceil(7 / cols)
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 64)
 			local height = rows * 64 + (rows - 1) * 4
@@ -8083,7 +8092,7 @@ function RENDERERS.status()
 		return mkRow(content, ship.name .. " · " .. ship.className,
 			ship.summary .. "\n" .. kind .. " · " .. ship.cannonName
 				.. string.format("\n대포 개조 포격 +%d%% · 선체 보강 %d단계", math.floor(ship.cannonBonus * 100 + 0.5), ship.plating), {
-				{ text = "조선소 비교", color = COLORS.blue, onClick = function() openTab("yard") end },
+				{ text = "조선소 비교", color = COLORS.blue, onClick = function() openTab("yard", nil, nil, "compare") end },
 			}, 110)
 	end)
 	add(function() return mkHeader(content, "해전 카드 지원 (자동)") end)
@@ -8094,6 +8103,46 @@ function RENDERERS.status()
 			{ text = "덱 짜기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck() end end },
 		}, 110)
 	end)
+	end
+	if page == "fleet" then
+		local sh = ship
+		add(function()
+			return mkRow(content, string.format("선단 · 호위함 %d/3척", view.fleet.escorts), "포격 +8%/척 · 속도 -3%/척 · 유지 15코인/일", {
+				{ text = "해산", color = COLORS.red, enabled = view.fleet.escorts > 0, onClick = function() call("DismissEscort") end },
+			}, 84)
+		end)
+		-- 선단 편성: 기함 외에 실제 배를 최대 3척 거느린다
+		local fleetHeader = add(function() return mkHeader(content, string.format("선단 편성 (기함 + %d/%d척)", #view.fleet.ships, view.fleet.max)) end)
+		fleetHeader.Name = "CaptainSectionFleet"
+		local fleet = view.fleet
+		local daily = fleet.dailyUpkeep or (fleet.escorts * 15 + #fleet.ships * fleet.upkeep)
+		H.statStrip({
+			{ "전체 적재량", string.format("%d/%d", sh.cargoUsed, sh.cargoCapacity), current = sh.cargoUsed, maximum = sh.cargoCapacity, tone = "key" },
+			{ "빈 화물칸", tostring(math.max(0, sh.cargoCapacity - sh.cargoUsed)), tone = "key" },
+			{ "선단 기준 속도", string.format("%.1f", fleet.speed), tone = "key" },
+			{ "항해 중 유지비", H.commas(daily) .. "코인/일", tone = "key" },
+			{ "전체 승조원", tostring(fleet.totalCrew or sh.crew), tone = "key" },
+			{ "전투 포문", tostring(fleet.totalCannons or sh.cannons), tone = "key" },
+		})
+		add(function()
+			return mkRow(content, "선단 유지비 부담", string.format("호위함 포함 · 5일 항해 %s코인 / 10일 %s코인\n%s\n다음 배 필요 명성 %d · 속도는 기상·호위함 효과 적용 전", H.commas(daily * 5), H.commas(daily * 10), if daily > 0 then "현재 자금으로 유지비만 " .. tostring(math.floor(view.player.coins / daily)) .. "일 부담 가능" else "현재 추가 유지비 없음", fleet.fameNeed), nil, 88)
+		end)
+		for _, f in view.fleet.ships do
+			add(function()
+				local capacity = f.capacityAfterSale or sh.cargoCapacity
+				local excess = math.max(0, sh.cargoUsed - capacity)
+				local sub = string.format("선체 %d/%d · 포 %d · 화물 %d · 속도 %.1f\n매각 후 전체 화물 %d → %d · 기준 속도 %.1f → %.1f\n일 유지비 %d → %d코인 · 잔액 %s코인", f.hull, f.maxHull, f.cannons, f.cargo, f.speed, sh.cargoCapacity, capacity, fleet.speed, f.speedAfterSale or fleet.speed, daily, daily - fleet.upkeep, H.commas(view.player.coins + f.sell))
+				if excess > 0 then sub ..= "\n매각 전 화물 " .. tostring(excess) .. "칸 비우기 필요" end
+				local frow = mkRow(content, string.format("%d번함 · %s", f.index, f.name), sub, {
+					{ text = "기함으로", color = COLORS.blue, onClick = function() call("SetFlagship", { index = f.index }) end },
+					{ text = string.format("매각 %d", f.sell), color = COLORS.red, enabled = excess == 0, onClick = function() call("SellFleetShip", { index = f.index }) end },
+				}, 128)
+				local fsi = SHIP_ICON[f.id or ""] or SHIP_ICON.frigate
+				withIcon(frow, fsi[1], fsi[2], fsi[3], 80)
+				return frow
+			end)
+		end
+		add(function() return mkRow(content, "선박·호위함 구매", "조선소에서 신규 선박과 호위함을 비교하고 구매해.", {{ text = "조선소", color = COLORS.blue, onClick = function() openTab("yard", nil, nil, "fleet") end }}, 76) end)
 	end
 	if page == "skills" then
 	add(function() return mkHeader(content, "무기 숙련 · 연속 공격") end)
@@ -10545,7 +10594,6 @@ end
 local function renderYard(page)
 	local yard, sh = view.shipyard, view.ship
 	if not page or page == "maintenance" then
-		H.walletBar("yard")
 		local active = add(function() return mkHeader(content, "내 기함 · " .. sh.className) end)
 		active.Name = "YardSectionShip"
 		H.statStrip({
@@ -10554,7 +10602,7 @@ local function renderYard(page)
 			{ "승조원", string.format("%d / %d", sh.crew, sh.maxCrew), tone = "key" },
 			{ "속도 · 포문", string.format("%.1f · %d", sh.speed, sh.cannons), tone = "key" },
 		})
-		add(function() return mkHeader(content, "정비 · 보급 · 선원") end)
+		add(function() return mkHeader(content, "선체 정비") end)
 		if not yard.available and view.nearestYard then
 			add(function()
 				local ny = view.nearestYard
@@ -10578,10 +10626,9 @@ local function renderYard(page)
 			return H.tileGrid({
 				{ icon = "yard", title = if yard.field then "응급 수리" else "선체 수리", sub = if need then string.format("선체 %d%% · %d코인", pct, yard.repairTotal) else string.format("선체 %d%% 튼튼해요", pct),
 					btn = if need then "수리" else "불필요", color = COLORS.green, enabled = need, onClick = function() call("Repair") end },
-				{ icon = "cc0_helmet", title = "선원 고용", sub = string.format("%d코인/명 · %d/%d", yard.hireCost, sh.crew, sh.maxCrew), btn = "+5명", color = COLORS.blue, onClick = function() call("HireCrew", { amount = 5 }) end },
-				{ icon = "cc0_chest", title = "보급품", sub = string.format("%d코인/개 · 보유 %d", yard.supplyCost, sh.supplies), btn = "+20", color = COLORS.blue, onClick = function() call("BuySupplies", { amount = 20 }) end },
 			}, content, nil, nil, true)
 		end)
+		add(function() return mkRow(content, "출항 보급 · 선원", "보급품과 선원은 항구 정보의 출항 준비에서 채워.", {{ text = "출항 준비", color = COLORS.blue, onClick = function() openTab("harbor", nil, nil, "depart") end }}, 76) end)
 		if not yard.available then
 			add(function() return mkLabel(content, "이 항구에서는 선박 구매·정규 수리 불가", 13, COLORS.gold, false) end)
 		end
@@ -10613,43 +10660,16 @@ local function renderYard(page)
 		end
 	end
 	if not page or page == "fleet" then
-		add(function()
-			return mkRow(content, string.format("선단 · 호위함 %d/3척", view.fleet.escorts), string.format("고용 %d코인 · 명성 %d 필요\n포격 +8%%/척 · 속도 -3%%/척 · 유지 15코인/일", view.fleet.price, view.fleet.needFame), {
-				{ text = "고용", color = COLORS.blue, enabled = yard.available and view.fleet.escorts < 3, onClick = function() call("BuyEscort") end },
-				{ text = "해산", color = COLORS.red, enabled = view.fleet.escorts > 0, onClick = function() call("DismissEscort") end },
-			}, 84)
-		end)
-		-- 선단 편성: 기함 외에 실제 배를 최대 3척 거느린다
-		local fleetHeader = add(function() return mkHeader(content, string.format("선단 편성 (기함 + %d/%d척)", #view.fleet.ships, view.fleet.max)) end)
-		fleetHeader.Name = "YardSectionFleet"
 		local fleet = view.fleet
 		local daily = fleet.dailyUpkeep or (fleet.escorts * 15 + #fleet.ships * fleet.upkeep)
-		H.statStrip({
-			{ "전체 적재량", string.format("%d/%d", sh.cargoUsed, sh.cargoCapacity), current = sh.cargoUsed, maximum = sh.cargoCapacity, tone = "key" },
-			{ "빈 화물칸", tostring(math.max(0, sh.cargoCapacity - sh.cargoUsed)), tone = "key" },
-			{ "선단 기준 속도", string.format("%.1f", fleet.speed), tone = "key" },
-			{ "항해 중 유지비", H.commas(daily) .. "코인/일", tone = "key" },
-			{ "전체 승조원", tostring(fleet.totalCrew or sh.crew), tone = "key" },
-			{ "전투 포문", tostring(fleet.totalCannons or sh.cannons), tone = "key" },
-		})
+		local fleetHeader = add(function() return mkHeader(content, "선단 구매") end)
+		fleetHeader.Name = "YardSectionFleet"
 		add(function()
-			return mkRow(content, "선단 유지비 부담", string.format("호위함 포함 · 5일 항해 %s코인 / 10일 %s코인\n%s\n다음 배 필요 명성 %d · 속도는 기상·호위함 효과 적용 전", H.commas(daily * 5), H.commas(daily * 10), if daily > 0 then "현재 자금으로 유지비만 " .. tostring(math.floor(view.player.coins / daily)) .. "일 부담 가능" else "현재 추가 유지비 없음", fleet.fameNeed), nil, 88)
+			return mkRow(content, string.format("호위함 %d/3척", fleet.escorts), string.format("고용 %d코인 · 명성 %d 필요\n포격 +8%%/척 · 속도 -3%%/척 · 유지 15코인/일", fleet.price, fleet.needFame), {
+				{ text = "고용", color = COLORS.blue, enabled = yard.available and view.fleet.escorts < 3, onClick = function() call("BuyEscort") end },
+			}, 84)
 		end)
-		for _, f in view.fleet.ships do
-			add(function()
-				local capacity = f.capacityAfterSale or sh.cargoCapacity
-				local excess = math.max(0, sh.cargoUsed - capacity)
-				local sub = string.format("선체 %d/%d · 포 %d · 화물 %d · 속도 %.1f\n매각 후 전체 화물 %d → %d · 기준 속도 %.1f → %.1f\n일 유지비 %d → %d코인 · 잔액 %s코인", f.hull, f.maxHull, f.cannons, f.cargo, f.speed, sh.cargoCapacity, capacity, fleet.speed, f.speedAfterSale or fleet.speed, daily, daily - fleet.upkeep, H.commas(view.player.coins + f.sell))
-				if excess > 0 then sub ..= "\n매각 전 화물 " .. tostring(excess) .. "칸 비우기 필요" end
-				local frow = mkRow(content, string.format("%d번함 · %s", f.index, f.name), sub, {
-					{ text = "기함으로", color = COLORS.blue, onClick = function() call("SetFlagship", { index = f.index }) end },
-					{ text = string.format("매각 %d", f.sell), color = COLORS.red, enabled = excess == 0, onClick = function() call("SellFleetShip", { index = f.index }) end },
-				}, 128)
-				local fsi = SHIP_ICON[f.id or ""] or SHIP_ICON.frigate
-				withIcon(frow, fsi[1], fsi[2], fsi[3], 80)
-				return frow
-			end)
-		end
+		add(function() return mkRow(content, string.format("보유 선단 %d/%d척", #fleet.ships, fleet.max), "기함 변경·매각·호위함 해산은 선장실에서 관리해.", {{ text = "선장실", color = COLORS.blue, onClick = function() openTab("status", nil, nil, "fleet") end }}, 76) end)
 		if #view.fleet.ships < view.fleet.max then
 			for _, s in yard.ships do
 				if not s.locked and s.price > 0 then
@@ -11362,7 +11382,7 @@ function openYardHall()
 		nav.ScrollBarThickness = 3
 		nav.Parent = root
 		local selectedNavIndex = 1
-		for i, entry in { { "정비", "maintenance", "shipyard" }, { "선단", "fleet", "crew" }, { "개조", "refit", "yard" }, { "선박 비교", "compare", "yard" }, { "지역 설계", "blueprints", "chart" } } do
+		for i, entry in { { "정비", "maintenance", "shipyard" }, { "선단 구매", "fleet", "crew" }, { "개조", "refit", "yard" }, { "선박 비교", "compare", "yard" }, { "지역 설계", "blueprints", "chart" } } do
 			local selected = page == entry[2]
 			local button = mkButton(nav, entry[1], if selected then COLORS.gold else COLORS.paper,
 				if landscape then UDim2.new(1, -8, 0, 52) else UDim2.fromOffset(124, 46), function()
@@ -14544,10 +14564,10 @@ do
 			return { text = "선체 수리 먼저 하기", tab = "yard", page = "maintenance", progress = string.format("선체 %d/%d", ship.hull, ship.maxHull), why = "전투·출항 전 정비 권장" }
 		end
 		if not questId and crewRatio < 0.5 and (yard.hireCost or math.huge) <= coins then
-			return { text = "승조원 보충하기", tab = "yard", page = "maintenance", progress = string.format("승조원 %d/%d", ship.crew, ship.maxCrew) }
+			return { text = "승조원 보충하기", tab = "harbor", page = "depart", progress = string.format("승조원 %d/%d", ship.crew, ship.maxCrew) }
 		end
 		if not questId and (ship.supplies or 0) <= 8 and (ship.supplies or 0) < (ship.maxSupplies or 0) and (yard.supplyCost or math.huge) <= coins then
-			return { text = "보급품 확보하기", tab = "yard", page = "maintenance", progress = tostring(ship.supplies) .. "개 남음" }
+			return { text = "보급품 확보하기", tab = "harbor", page = "depart", progress = tostring(ship.supplies) .. "개 남음" }
 		end
 		if not questId then
 			for _, q in active do
@@ -14904,18 +14924,18 @@ do
 							step.text, step.portId = best.name .. " 경유하기", best.id
 						elseif (ship.supplies or 0) < (ship.maxSupplies or math.huge) then
 							step.block = "직항 보급 한도 초과 · 보급 후 경유 후보 재확인"
-							step.text, step.tab, step.page = "보급품 채우기", "yard", "maintenance"
+							step.text, step.tab, step.page = "보급품 채우기", "harbor", "depart"
 						else
 							step.block = "현재 보급 한도 안에서 목적지 방향 경유 후보 없음"
 							step.text, step.tab, step.page = "해도에서 다른 항로 확인", "map", nil
 						end
 					elseif supply > 0 or coal > 0 then
 						step.block = string.format("출항 준비 부족 · 보급 %d · 석탄 %d", supply, coal)
-						if supply > 0 then step.text, step.tab, step.page = "보급품 채우기", "yard", "maintenance"
+						if supply > 0 then step.text, step.tab, step.page = "보급품 채우기", "harbor", "depart"
 						else step.text, step.tab, step.goodId = "석탄 확보하기", "trade", "coal" end
 					end
 					-- 보급 구매는 서버와 같은 단가 및 잔액 한도에서만 추천한다.
-					if step.tab == "yard" and step.page == "maintenance" and supply > 0 then
+					if step.tab == "harbor" and step.page == "depart" and supply > 0 then
 						local needed = math.min(supply, math.max(0, (ship.maxSupplies or 0) - (ship.supplies or 0)))
 						local unit = yard.supplyCost or math.huge
 						local affordable = math.min(needed, math.floor(coins / math.max(1, unit)))
@@ -15976,8 +15996,8 @@ do
 			t.Size = UDim2.new(1, 0, 0, 0)
 			local rows = {
 				{ "선체", ship.hull or 0, ship.maxHull or 1, "yard", "hull" },
-				{ "선원", ship.crew or 0, ship.maxCrew or 1, "recruit", "crew" },
-				{ "보급", ship.supplies or 0, math.max(ship.supplies or 0, view.supplyMax or 60), "yard", "supply" },
+				{ "선원", ship.crew or 0, ship.maxCrew or 1, "harbor", "crew" },
+				{ "보급", ship.supplies or 0, math.max(ship.supplies or 0, view.supplyMax or 60), "harbor", "supply" },
 				{ "화물", ship.cargoUsed or 0, ship.cargoCapacity or 1, "trade", "cargo" },
 			}
 			for i, r in rows do
@@ -16015,7 +16035,7 @@ do
 				num.Size = UDim2.fromOffset(72, 18)
 				num.AutomaticSize = Enum.AutomaticSize.None
 				num.TextXAlignment = Enum.TextXAlignment.Right
-				row.Activated:Connect(function() openTab(r[4]) end)
+				row.Activated:Connect(function() openTab(r[4], nil, nil, if r[4] == "harbor" then "depart" elseif r[4] == "yard" then "maintenance" else nil) end)
 				if (r[5] ~= "cargo" and ratio < 0.35) or (r[5] == "cargo" and ratio >= 1) then
 					num.TextColor3 = COLORS.red
 				end
@@ -24430,8 +24450,8 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	-- [시설 방문 표시] 출입 건물명은 실행 중 화면에만 사용한다. 저장 구조 변경 없음.
 	H.visitFacility = origin
 	-- 입문 목표는 기존 메뉴의 실제 조작 구역을 연다.
-	if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance" or sectionPage == "compare") then H.yardMenuPage = sectionPage
-	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
+	if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance" or sectionPage == "compare" or sectionPage == "fleet") then H.yardMenuPage = sectionPage
+	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills" or sectionPage == "fleet" or sectionPage == "captain") then H.captainPage = sectionPage
 	elseif tabId == "battle" and (sectionPage == "skills" or sectionPage == "sortie" or sectionPage == "log") then H.battleMenuPage = sectionPage
 	elseif tabId == "market" and table.find({ "guild", "board", "post", "news", "mail" }, sectionPage) then
 		H.marketPage = sectionPage
