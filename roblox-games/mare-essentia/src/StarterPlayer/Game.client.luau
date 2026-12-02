@@ -4799,7 +4799,7 @@ local function call(action, payload)
 				for _, member in (view.companions and view.companions.list) or {} do
 					if member.joined then
 						local id, offset, size = H.portraitFor({ key = "comp:" .. member.id }, true)
-						if id then table.insert(portraits, { id, offset, size }) end
+						if id then table.insert(portraits, { id, offset, size, memberId = member.id, name = member.name, role = member.role }) end
 						if #portraits >= 3 then break end
 					end
 				end
