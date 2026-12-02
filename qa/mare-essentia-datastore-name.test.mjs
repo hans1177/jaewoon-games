@@ -5771,3 +5771,17 @@ test('적 추적 이동은 지형과 경계를 검사하며 특수 이동 및 �
   if(blocked===7)assert.deepEqual(selected,[0,0]);
  }
 });
+
+// [지상전 3차] 방패 전열과 창병/사수의 분리된 통로를 기존 전술 갱신에서 계산한다.
+test('실제 교전 방패 전열과 창병 사수의 좌우 통로 및 거리 보존',()=>{
+ const field=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau');
+ const tactic=field.split('-- [병종 연계]')[1].split('-- [협동 간격]')[0];
+ for(const token of ["mate.ac.state == \"idle\" or mate.ac.state == \"stagger\"","mate.shieldModel and mate.model:FindFirstChild(\"FieldShield\")","mateIndex < index","if leftLanes ~= rightLanes then side = if leftLanes < rightLanes then -1 else 1 end","e.tacticSide = side","if shieldFront then","shieldFront * (7.5 + spread * 0.25) + wing * side * (6.5 + spread)","away.Unit:Dot(shieldFront) > 0.5","(shieldFront * 0.6 + wing * side * 0.8) * retreat","duelActive and not mate.model:GetAttribute(\"FieldInterceptWave\")"])assert.ok(tactic.includes(token),token);
+ for(let k=0;k<16;k++)for(const side of [-1,1])for(const retreat of [28,34])for(const spread of [0,2.4,4.8,7.2]){
+  const x=Math.cos(k*Math.PI/8),z=Math.sin(k*Math.PI/8);
+  const sx=(.6*x-.8*z*side)*retreat,sz=(.6*z+.8*x*side)*retreat;
+  assert.ok(Math.abs(Math.hypot(sx,sz)-retreat)<1e-8);
+  const px=x*(7.5+spread*.25)-z*side*(6.5+spread),pz=z*(7.5+spread*.25)+x*side*(6.5+spread);
+  assert.ok(Math.abs(-z*px+x*pz-side*(6.5+spread))<1e-8);
+ }
+});
