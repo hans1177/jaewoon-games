@@ -1981,3 +1981,35 @@ test('Vibe5.9 candidate tournament skips unchanged code and compares final funct
  assert.equal(rewritten.vibe59JsReplay.pass,true);
  assert.equal(rewritten.vibe59StrategiesChecked.find(x=>x.selected).sourceBytes,Buffer.byteLength(rewritten.edits[0].replace));
 });
+
+test('Vibe5.9 candidate tournament preserves exact generated compound guards and rejects foreign behavior',t=>{
+ const cwd=tempRoot(),root=path.join(cwd,'web-games/v59-guard-preserve');
+ t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}));
+ const machine={handlerName:'handleStep',stateVariable:'phase',states:['idle','chase'],events:['spot'],
+  transitions:[{from:'idle',event:'spot',to:'chase',when:{kind:'and',items:[
+   {kind:'compare',op:'gt',left:{kind:'ref',name:'hp'},right:{kind:'number',value:0}},
+   {kind:'compare',op:'eq',left:{kind:'ref',name:'ready'},right:{kind:'boolean',value:true}}
+  ]}}]};
+ const scenarios=[
+  {name:'yes',initialState:{phase:'idle',hp:5,ready:true},events:['spot'],
+   expectedState:{phase:'chase',hp:5,ready:true},expectedConsumed:[true]},
+  {name:'no',initialState:{phase:'idle',hp:0,ready:true},events:['spot'],
+   expectedState:{phase:'idle',hp:0,ready:true},expectedConsumed:[false]},
+  {name:'not ready',initialState:{phase:'idle',hp:5,ready:false},events:['spot'],
+   expectedState:{phase:'idle',hp:5,ready:false},expectedConsumed:[false]}];
+ const file=path.join(root,'enemy.js');
+ const chain=synthesizeVibe59StateMachine({machine,target:'web',variant:'chain'}).source;
+ const run=()=>createVibe59CodeCandidate({target:'web',sourceRoot:root,responsibleFiles:['enemy.js'],
+  order:{vibe59CodeRequest:{ownerApproved:true,path:'enemy.js',rewriteExistingFunction:true,machine,scenarios}}});
+ write(file,chain);
+ const result=run();
+ assert.equal(result.vibe59Strategy,'switch');
+ assert.equal(result.vibe59JsReplay.pass,true);
+ assert.equal(fs.readFileSync(file,'utf8'),chain);
+ for(const extra of ['updateHUD();','score = 1;']){
+  const modified=chain.replace('phase = "chase";','phase = "chase";\n    '+extra);
+  write(file,modified);
+  assert.throws(run,/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+  assert.equal(fs.readFileSync(file,'utf8'),modified);
+ }
+});

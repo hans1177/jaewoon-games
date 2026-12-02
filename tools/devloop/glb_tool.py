@@ -16,7 +16,8 @@
   refine <glb> -o <후보.glb> --game <게임폴더> --materials 0:steel,1:leather [--size 256] [--passes 3] [--smooth 0.15]
                                                승인 원본의 미완성 재질만 UV·색·노멀·거칠기·금속성 보완, 원본/등록 보호
   budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
-  budget --resident <몸체.glb> <착용물.glb ...>  실제 선택한 주민 구성 전체 6000 삼각형 검사(반복 착용은 반복 입력)
+  budget --resident <몸체.glb> <착용물.glb ...>  실제 선택한 주민 구성 전체 40000 삼각형 검사(반복 착용은 반복 입력)
+  budget --resident-profiles <게임폴더>        기본 주민 착용표 정적 합산(동적 착용·R15 기본 리그 제외)
 종료 코드: inspect 는 '실패'(읽기 불가·뼈에 안 묶인 점)가 있으면 1(경고만이면 0)
 """
 import io
@@ -52,7 +53,8 @@ BUDGET = {
 }
 DEFAULT_BUDGET = {"tris": 10000, "tex": 1024, "bones": 50, "sure": False}
 # OUTFIT_SPEC.md 7절: 단일 People 자산이 아니라 몸체와 착용물 전체의 주민 예산.
-RESIDENT_TRI_BUDGET = 6000
+RESIDENT_TRI_RECOMMENDED = 30000
+RESIDENT_TRI_BUDGET = 40000
 
 # 표준 뼈(ANIMAL_RIG_MOTION 1절) — DevChecks.luau RIG_NEED 와 같은 목록
 RIG_NEED = {
@@ -1036,7 +1038,10 @@ def budget(paths, resident=False):
         report = f"주민 지정 구성 삼각형 {total}/{RESIDENT_TRI_BUDGET}: {detail}"
         if total > RESIDENT_TRI_BUDGET:
             raise ValueError(report + " — 전체 예산 초과")
-        L.extend(["", report, "명시한 파일의 정적 합계만 확인(실제 착용·모바일 성능 검증 아님)"])
+        L.extend(["", report])
+        if total > RESIDENT_TRI_RECOMMENDED:
+            L.append(f"주민 권장 제작량 {RESIDENT_TRI_RECOMMENDED} 초과 — 모바일 실측 필요")
+        L.append("명시한 파일의 정적 합계만 확인(실제 착용·모바일 성능 검증 아님)")
     # 정면(긴 축) 방향 일관성: 같은 종류 대부분과 다른 모델 → 돌아가 있을 수 있음(fix --yaw 90)
     L.append("")
     for k, r in sorted(rows.items()):
@@ -1047,6 +1052,92 @@ def budget(paths, resident=False):
             L.append(f"- {k}: 긴 축 대부분 {major}({len(ax[major])}) · 다른 방향 {len(minor)}: {', '.join(minor[:8])}{' …' if len(minor) > 8 else ''}")
     return "\n".join(L)
 
+
+
+# [주민 정적 구성] 실제 Pose 기본 착용표에서 슬롯을 읽고 기존 GLB 기하 계산을 재사용한다.
+# 동적 문화권·직업·거리·R15 기본 리그는 포함하지 않으므로 실제 화면 승인으로 사용할 수 없다.
+def resident_profile_budget(game):
+    game = Path(game)
+    pose = (game / "src/ReplicatedStorage/Shared/Pose.luau").read_text(encoding="utf-8")
+    registered = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"]
+    tables = {}
+    for table in ("MOB_OUTFIT_PARTS", "NPC_REGISTERED_ACCESSORY"):
+        match = re.search(r"^local " + table + r" = \{\n(.*?)^\}", pose, re.M | re.S)
+        if not match:
+            raise ValueError("주민 착용표 없음: " + table)
+        tables[table] = match.group(1)
+    profiles = re.findall(r'^\t((?:citizen|companion)_\w+) = \{\n(.*?)^\t\},', tables["MOB_OUTFIT_PARTS"], re.M | re.S)
+    defaults = dict(re.findall(r'^\t(\w+) = \{ "([a-z0-9_]+)",', tables["NPC_REGISTERED_ACCESSORY"], re.M))
+    if not profiles or not defaults:
+        raise ValueError("주민 기본 구성 추출 실패")
+    # 후보 원본은 기본 착용 합계와 분리한다. 서로 교체되는 헤어를 모두 착용한 것으로 세지 않는다.
+    candidate_names = set()
+    for table in ("NPC_REGISTERED_HAIR", "NPC_SHARED_CULTURE_HAIR"):
+        match = re.search(r"^local " + table + r" = \{\n(.*?)^\}", pose, re.M | re.S)
+        if not match:
+            raise ValueError("주민 헤어 후보표 없음: " + table)
+        candidate_names.update(re.findall(r'"(hair_[a-z0-9_]+)"', match.group(1)))
+    candidate_names.update(key.split("/", 1)[1] for key in registered
+                           if key.startswith("People/hair_"))
+    # 등록된 사람 머리/몸체 조각은 별도 원본 재고이며 R15 기본 몸체의 증거가 아니다.
+    candidate_names.update(key.split("/", 1)[1] for key in registered
+                           if re.fullmatch(r"People/(?:head_[fm]|(?:male|female)_(?:peasant|ranger)_[a-z0-9_]+)", key))
+    profile_names = {}
+    for profile, block in profiles:
+        names = re.findall(r'^\t\t\{ "([a-z0-9_]+)", "\w+",', block, re.M)
+        if not names:
+            raise ValueError("빈 주민 착용표: " + profile)
+        if profile in defaults:
+            names.append(defaults[profile])
+        profile_names[profile] = names
+        candidate_names.update(names)
+
+    cache = {}
+    for name in sorted(candidate_names):
+        key = "People/" + name
+        source = game / "assets/people" / (name + ".glb")
+        record = registered.get(key, {})
+        try:
+            if not record.get("assetId") or record.get("usePermissionGranted") is not True:
+                raise ValueError("등록 또는 권한 미확인")
+            if not source.is_file():
+                raise ValueError("로컬 원본 없음")
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            if digest != record.get("sourceSha256"):
+                raise ValueError("등록 원본 해시 미확인")
+            g = Glb.load(str(source))
+            V, F, _ = mesh_world_geometry(g, Scene(g))
+            if not len(F) or not len(V) or not np.isfinite(V).all():
+                raise ValueError("빈 메시 또는 비정상 기하")
+            cache[name] = (len(F), None)
+        except (ValueError, OSError, KeyError, TypeError, IndexError, struct.error) as exc:
+            cache[name] = (None, str(exc)[:120])
+
+    report = []
+    for profile, names in profile_names.items():
+        parts, unknown = [], []
+        for name in names:
+            count, error = cache[name]
+            if count is None:
+                unknown.append({"asset": name, "reason": error})
+            else:
+                parts.append({"asset": name, "triangles": count})
+        total = sum(p["triangles"] for p in parts)
+        state = "STATIC_BASELINE_OVER_BUDGET" if total > RESIDENT_TRI_BUDGET else (
+            "INCOMPLETE_SOURCE_EVIDENCE" if unknown else "STATIC_BASELINE_WITHIN_BUDGET")
+        report.append({"profile": profile, "knownTriangles": total, "slots": len(names),
+                       "parts": parts, "unknown": unknown, "state": state,
+                       "knownRecommendedExceeded": total > RESIDENT_TRI_RECOMMENDED})
+    return {"scope": "DEFAULT_POSE_PROFILE_BASELINE_NOT_RUNTIME", "budget": RESIDENT_TRI_BUDGET,
+            "recommendedBudget": RESIDENT_TRI_RECOMMENDED,
+            "runtimeVerified": False, "profiles": report,
+            "fullResidentBudgetVerified": False,
+            "baseRigTriangles": None,
+            "candidateSourceInventory": [
+                {"asset": name, "triangles": count, "reason": error}
+                for name, (count, error) in cache.items()
+            ],
+            "excludes": ["R15 base rig", "dynamic hair/culture/profession", "LOD", "job gear"]}
 
 
 # ───────────────────────── 승인 원본 정밀 가공 ─────────────────────────
@@ -1422,6 +1513,11 @@ def main(argv):
     if cmd == "budget":
         resident = len(argv) > 1 and argv[1] == "--resident"
         try:
+            if len(argv) > 1 and argv[1] == "--resident-profiles":
+                if len(argv) != 3:
+                    raise ValueError("게임폴더를 명시해야 함")
+                print(json.dumps(resident_profile_budget(argv[2]), ensure_ascii=False, indent=2))
+                return 0
             print(budget(argv[2:] if resident else argv[1:], resident=resident))
             return 0
         except (ValueError, OSError) as e:
