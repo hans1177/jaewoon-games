@@ -2291,7 +2291,15 @@ local function setActivityProp(w, kind)
 			held:ScaleTo(held:GetScale() * (spec[4] / axis))
 			held.Name = "NpcActivityProp"
 			held.Parent = w.model
-			local placeCF = mount.CFrame * spec[5]
+			-- [주민 실제 파지점] 원래 도구별 회전과 손 기준 배치를 유지하고 손 크기/리그 파지점 차이만 보정한다.
+			local gripShift = Vector3.zero
+			if spec[3] == "RightHand" or spec[3] == "LeftHand" then
+				local attachment = mount:FindFirstChild(spec[3] == "RightHand" and "RightGripAttachment" or "LeftGripAttachment")
+				local grip = if attachment and attachment:IsA("Attachment") then attachment.Position else Vector3.new(0, -mount.Size.Y * 0.5, 0)
+				local shift = grip - Vector3.new(0, -0.3, 0)
+				gripShift = Vector3.new(math.clamp(shift.X, -0.15, 0.15), math.clamp(shift.Y, -0.25, 0.25), math.clamp(shift.Z, -0.15, 0.15))
+			end
+			local placeCF = mount.CFrame * CFrame.new(gripShift) * spec[5]
 			if spec[6] == "tool" then
 				-- [손 물건 자동 맞춤 · 바이브 엔진 v4] 모델마다 원점·방향이 달라 손에서 어긋나던 문제:
 				-- 모델 상자의 가장 긴 축을 손 앞(-Z)으로 돌리고, 긴 길이의 30% 지점을 손에 쥔다.
@@ -2303,7 +2311,7 @@ local function setActivityProp(w, kind)
 				local rot = if cross.Magnitude > 1e-4 then CFrame.fromAxisAngle(cross.Unit, math.acos(math.clamp(longAxis:Dot(toV), -1, 1)))
 					elseif longAxis:Dot(toV) < 0 then CFrame.Angles(0, math.pi, 0) else CFrame.identity
 				local long = math.max(size.X, size.Y, size.Z)
-				local boxWorld = mount.CFrame * CFrame.new(0, -0.3, 0) * CFrame.new(toV * long * 0.3) * rot
+				local boxWorld = mount.CFrame * CFrame.new(gripShift + Vector3.new(0, -0.3, 0)) * CFrame.new(toV * long * 0.3) * rot
 				placeCF = boxWorld * rel:Inverse()
 				held:SetAttribute("PropAutoFit", "long-axis")
 			end
@@ -2434,7 +2442,16 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				held:ScaleTo(held:GetScale() * (spec.size / axis))
 				held.Name = "NpcWorkProp"
 				held.Parent = fig
-				held:PivotTo(mount.CFrame * spec.offset)
+				-- [근무 소품 파지] 활동 소품과 동일한 손의 실제 파지점 기준으로 최초 연결을 맞춘다.
+				-- 몸통에 고정하는 짐·그물 등은 원래 위치를 유지한다.
+				local gripShift = Vector3.zero
+				if spec.mount == "RightHand" or spec.mount == "LeftHand" then
+					local attachment = mount:FindFirstChild(spec.mount == "RightHand" and "RightGripAttachment" or "LeftGripAttachment")
+					local grip = if attachment and attachment:IsA("Attachment") then attachment.Position else Vector3.new(0, -mount.Size.Y * 0.5, 0)
+					local shift = grip - Vector3.new(0, -0.3, 0)
+					gripShift = Vector3.new(math.clamp(shift.X, -0.15, 0.15), math.clamp(shift.Y, -0.25, 0.25), math.clamp(shift.Z, -0.15, 0.15))
+				end
+				held:PivotTo(mount.CFrame * CFrame.new(gripShift) * spec.offset)
 				for _, mesh in parts do
 					mesh:SetAttribute("WorkPropOriginalTransparency", mesh.Transparency)
 					mesh.Anchored = false
@@ -10335,7 +10352,7 @@ function PortScene.build(info, onFacility)
 						local rightBottom = right.Position.Y - right.Size.Y * 0.5
 						local support = math.clamp(0.5 + (rightBottom - leftBottom) * 1.5, 0.25, 0.75)
 						w.contactTarget = leftY * support + rightY * (1 - support) - w.contactFloorY
-						-- [관절 접지 입력] 기존 지면 검사 주기에만 갱신하고 실패 시 평탄 기준으로 복귀한다.
+						-- [관절 접지 입력] 기존 지면 검사 주기에만 갱신한다.
 						w.model:SetAttribute("ResidentGroundLeft", leftHit.Normal)
 						w.model:SetAttribute("ResidentGroundRight", rightHit.Normal)
 						w.model:SetAttribute("ResidentGroundDifference", math.clamp(leftY - rightY, -0.5, 0.5))
@@ -10514,6 +10531,7 @@ function PortScene.build(info, onFacility)
 					end
 					-- 승인된 다중 구간은 누적 거리로 보간한다. 꺾인 곳에서 직선으로 건물을 가로지르지 않는다.
 					local detourActive = false
+					local gazeRoute, gazeWeight = nil, 0
 					if routeStart and routeEnd and progress then
 						for _, plan in w.dailyDetours or {} do
 							local a, b = plan.points[1], plan.points[#plan.points]
@@ -10525,6 +10543,15 @@ function PortScene.build(info, onFacility)
 										local first, second = plan.points[i], plan.points[i + 1]
 										where = first:Lerp(second, math.clamp(remaining / len, 0, 1))
 										route = (second - first) * (if reverse then -1 else 1)
+										-- [다음 모퉁이 시선] 왕복 방향에서 실제 다음 구간만 참조한다.
+										-- 경로, 위치 및 통행 판정은 변경하지 않는다.
+										local cornerDistance = if reverse then remaining else len - remaining
+										local nextPoint = if reverse then plan.points[i - 1] else plan.points[i + 2]
+										if nextPoint and cornerDistance < 2.5 then
+											gazeRoute = nextPoint - (if reverse then first else second)
+											local near = 1 - math.clamp(cornerDistance / 2.5, 0, 1)
+											gazeWeight = near * near * (3 - 2 * near)
+										end
 										detourActive = true
 										break
 									end
@@ -10598,8 +10625,17 @@ function PortScene.build(info, onFacility)
 						if moving then
 							if w.life and w.propShown then setActivityProp(w, nil) end -- 걸을 땐 활동 소품을 내려놓는다
 							if w.speech and w.speech.Enabled then w.speech.Enabled = false end
-							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2),
-								math.clamp(delta.Magnitude / math.max(dt, 0.001) / 5.2, 0.12, 1))
+							local moveEffort = math.clamp(delta.Magnitude / math.max(dt, 0.001) / 5.2, 0.12, 1)
+							local gazeLead = 0
+							if gazeRoute and not yielding then
+								-- 수평 방향만 사용하며 가까운 주민의 기존 관절 계산 범위 안에서 처리한다.
+								local cross = forward.Z * gazeRoute.X - forward.X * gazeRoute.Z
+								local dot = forward.X * gazeRoute.X + forward.Z * gazeRoute.Z
+								if math.abs(cross) + math.abs(dot) > 0.001 then
+									gazeLead = math.clamp(math.atan2(cross, dot), -0.45, 0.45) * gazeWeight * (0.5 + 0.5 * moveEffort)
+								end
+							end
+							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2), moveEffort, gazeLead)
 						else
 							local roster = if w.life then ResidentLife.kindsFor(routine, w, w.lifeRow)
 								elseif routine == "work" then w.workKinds

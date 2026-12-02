@@ -40,6 +40,7 @@ return function(D)
 			weaponPractice = {}, -- [무기 숙련] 기존 저장소에 무기 ID별 누적 경험치만 기록
 			storySeen = {},
 			talked = {},
+			chatted = {}, -- 동료별 마지막 질문 응답일
 			cargo = {},
 			basis = {},
 			discovered = {},
@@ -383,22 +384,30 @@ return function(D)
 				q_tobacco_oslo = "q_logwood_oslo",
 				q_tobacco_amsterdam2 = "q_logwood_amsterdam2",
 			}
-			if type(saved.quests.active) == "table" then
-				for id, q in saved.quests.active do
-					local currentId = oldQuests[id] or id
-					if D.Quests.ById[currentId] and type(q) == "table" then
-						s.quests.active[currentId] = {
-							delivered = math.floor(num(q.delivered, 0, 0, 1e6)),
-							baseWins = math.floor(num(q.baseWins, 0, 0, 1e9)),
-						}
-					end
-				end
-			end
+			-- 완료 기록이 우선한다. 옛 ID와 현재 ID가 섞여도 완료 의뢰가 진행 슬롯을 차지하지 않는다.
 			if type(saved.quests.done) == "table" then
 				for id, v in saved.quests.done do
 					local currentId = oldQuests[id] or id
 					if v == true and D.Quests.ById[currentId] then
 						s.quests.done[currentId] = true
+					end
+				end
+			end
+			if type(saved.quests.active) == "table" then
+				for id, q in saved.quests.active do
+					local currentId = oldQuests[id] or id
+					local def = D.Quests.ById[currentId]
+					if def and type(q) == "table" and not s.quests.done[currentId] then
+						local delivered = math.floor(num(q.delivered, 0, 0, 1e6))
+						local baseWins = math.floor(num(q.baseWins, 0, 0, 1e9))
+						if def.kind == "deliver" then delivered = math.min(delivered, def.amount) end
+						local existing = s.quests.active[currentId]
+						if existing then
+							-- 같은 의뢰의 옛·새 납품 기록은 합산하지 않고 더 진행한 기록을 보존한다.
+							delivered = math.max(delivered, existing.delivered)
+							baseWins = math.max(baseWins, existing.baseWins)
+						end
+						s.quests.active[currentId] = { delivered = delivered, baseWins = baseWins }
 					end
 				end
 			end
@@ -432,6 +441,16 @@ return function(D)
 			for id, v in saved.affinity do
 				if type(id) == "string" and D.Specialties.CompanionById[id] then
 					s.affinity[id] = math.floor(num(v, 0, 0, D.Specialties.MAX_AFFINITY))
+				end
+			end
+		end
+		-- 동료별 하루 대화·질문 보상 기록: 구형 저장은 빈 표, 오늘의 유효한 기록만 복원한다.
+		for _, key in { "talked", "chatted" } do
+			if type(saved[key]) == "table" then
+				for id, day in saved[key] do
+					if type(id) == "string" and D.Specialties.CompanionById[id] and day == s.day then
+						(s :: any)[key][id] = day
+					end
 				end
 			end
 		end
@@ -1066,6 +1085,8 @@ return function(D)
 			companions = state.companions,
 			stations = state.stations,
 			affinity = state.affinity,
+			talked = state.talked,
+			chatted = state.chatted,
 			companionDutyXp = state.companionDutyXp,
 			harbor = state.harbor,
 			harborSeen = state.harborSeen,

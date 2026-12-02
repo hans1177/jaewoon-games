@@ -2284,3 +2284,14 @@ test('이야기 함대전 길잡이는 지정 항구 이동 뒤 정확한 작전
   assert.ok(war.includes('if not foundWar then step.block'));
   assert.ok(guide.includes('if step.tab == "route" and step.portId then'));
 });
+
+
+test('항로 지식 잠금은 실제 부족 카드와 발견 방법을 연결한다', () => {
+ const guide = game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ const advice = game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ assert.ok(guide.includes('route.missingKnowledge or {}'));
+ assert.ok(guide.includes('step.knowledgeCardId = id'));
+ assert.ok(guide.includes('card.prerequisites or {}'));
+ assert.ok(advice.includes('card.id == step.knowledgeCardId and not card.found'));
+ assert.ok(advice.includes('H.showCardDetail(card)'));
+});

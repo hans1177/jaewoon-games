@@ -9,6 +9,25 @@ test('막힌 하루 동선은 두 곳 왕복으로 줄이고, 서 있어도 직�
   assert.match(scene, /SetAttribute\("NpcRouteShortened", shortened\)/);
   assert.match(scene, /walker\.mode, walker\.kind = "stay", \(roster and roster\[1\]\) or walker\.socialKind or "look"/);
 });
+
+test('양손 작업은 받침 손과 작업 손을 분리하고 수레 양팔꿈치를 같은 하중으로 제어한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['local cartElbow = -0.85 + beat * 0.035','set(m.leftElbow, A(cartElbow, 0, 0)); set(m.rightElbow, A(cartElbow, 0, 0))','local stir = t * 3','set(m.leftArm, A(-0.82, 0, 0.18)); set(m.leftElbow, A(-0.98, 0, 0))','set(m.leftElbow, A(-1.05, 0, 0)); set(m.rightElbow, A(-0.95 + s * 0.18, 0, 0))','kind == "read" or kind == "chart" or kind == "write"','math.sin(t * 3 - 0.35) * 0.10','if moving and (motor == m.leftLeg or motor == m.rightLeg']) assert.ok(pose.includes(pin),pin);
+  let cases=0;
+  for(const kind of ['push_cart','stir','read','chart','write'])for(const offset of [0,.2,.5,1])for(let i=0;i<180;i++){
+    const t=i/60+offset;
+    const beat=Math.sin(t*1.6),left=-.85+beat*.035,right=-.85+beat*.035;
+    assert.ok(left===right&&left>=-.885-1e-9&&left<=-.815+1e-9);
+    const support=.04,prevSupport=.04;
+    const page=kind==='read'?Math.max(0,Math.sin(t*1.15)):kind==='chart'?Math.sin(t*1.2):Math.sin(t*6);
+    const action=kind==='stir'?Math.sin(t*3-.35)*.10:page*.07;
+    assert.equal(support,prevSupport);
+    assert.ok(Math.abs(action)<=.10+1e-9);
+    cases++;
+  }
+  assert.equal(cases,3600);
+});
+
 test('고양이 임시 제외, <종>_v2 원본 자동 교체, 지시서', () => {
   assert.match(scene, /if sp ~= "cat" or AssetIds\["Animals\/cat_v2"\] then/);
   assert.match(scene, /if AssetIds\["Animals\/" \.\. species \.\. "_v2"\] then asset = species \.\. "_v2" end/);
@@ -112,31 +131,6 @@ test('시장과 여가 정차 위치는 기존 주민 수를 유지하며 안전
   assert.equal(cases,4096);
 });
 
-
-test('주민 경사 보정은 양발 지지 비율과 회전 한도를 유지하고 평지로 복귀한다',()=>{
-  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
-  for(const pin of ['SetAttribute("ResidentGroundLeft", leftHit.Normal)','SetAttribute("ResidentGroundRight", rightHit.Normal)','math.clamp(leftY - rightY, -0.5, 0.5)','SetAttribute("ResidentGroundDifference", nil)'])assert.ok(scene.includes(pin),pin);
-  for(const pin of ['model.Name == "Villager" and not companionMove and not run and moveEffort ~= nil','local plantL, plantR = 1 - liftL, 1 - liftR','local alphaGround = 1 - math.exp(-10 * turnDt)','math.max(0, stepDelta) * 0.28 * plantL','math.max(0, -stepDelta) * 0.28 * plantR','math.clamp(stepDelta * 0.12, -0.06, 0.06)'])assert.ok(pose.includes(pin),pin);
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  let cases=0;
-  for(const x of [-.7,-.3,0,.3,.7])for(const z of [-.7,-.3,0,.3,.7])for(const d of [-.5,-.2,0,.2,.5])for(let i=0;i<24;i++){
-    const phase=i*Math.PI/12,s=Math.sin(phase),l=1-Math.max(0,s),r=1-Math.max(0,-s);
-    const pitch=clamp(Math.atan2(z,.8),-.22,.22)*l,roll=clamp(Math.atan2(-x,.8),-.18,.18)*r;
-    const kl=Math.max(0,d)*.28*l,kr=Math.max(0,-d)*.28*r;
-    assert.ok(Math.abs(pitch)<=.22+1e-9&&Math.abs(roll)<=.18+1e-9);
-    assert.ok(kl>=0&&kr>=0&&Math.max(kl,kr)<=.14+1e-9&&kl*kr===0);
-    assert.ok(Math.max(kl,kr)*.35<=.049+1e-9&&Math.abs(clamp(d*.12,-.06,.06))<=.06);
-    if(d===0)assert.equal(kl+kr,0);
-    cases++;
-  }
-  for(const dt of [1/20,1/30,1/60,1/120]){
-    let value=.5;
-    for(let i=0;i<Math.ceil(1/dt);i++){const before=value;value+=(0-value)*(1-Math.exp(-10*dt));assert.ok(value>=0&&value<=before);}
-    assert.ok(value<.001);
-  }
-  assert.equal(cases,3000);
-});
-
 test('지역 물류는 승인된 시설 진입로와 안전한 구간만 사용하고 왕복 적재를 구분한다',()=>{
   for(const pin of ['info.districtAccess = {}','table.insert(info.districtAccess, { kind = target.kind, points = entry })','access.kind == "workshop"','access.kind == "market"','not marketOpen or not marketAccess','for j = #marketAccess, 1, -1 do','logisticsStops = stops','if offset ~= Vector3.zero then break end','crossesCanal(a, b) or blocked','math.ceil(delta.Magnitude / 12)','if not bendFound then clear = false; break end','walker.logisticsPlan = { points = points, lengths = lengths }','NpcLogisticsReady','NpcLogisticsBlocked','local loaded = t < cycle + dwell * 0.5 or t >= total - dwell * 0.5','not w.logisticsPlan or w.logisticsLoaded']) assert.ok(scene.includes(pin),pin);
   let cases=0;
@@ -177,6 +171,31 @@ test('물류 주민은 기존 시장 수레와 동일 품목 진열대를 안전
   assert.equal(cases,192);
 });
 
+
+test('주민 지지발은 보행 위상에서 전후 방향을 되돌리지 않고 반대팔과 교차한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['local residentWalk = model.Name == "Villager" and not companionMove and not run and moveEffort ~= nil','local hipSwing = if residentWalk then -c else s','set(m.leftLeg, A(hipSwing * amp','set(m.rightLeg, A(-hipSwing * amp','local leftForward, rightForward = math.max(0, -hipSwing), math.max(0, hipSwing)','local liftL, liftR = math.max(0, s), math.max(0, -s)'])assert.ok(pose.includes(pin),pin);
+  let cases=0;
+  for(const stride of [.7,.84,1,1.1])for(const effort of [.12,.5,1])for(const resident of [false,true]){
+    const amp=.66*stride*(.42+.58*effort);
+    let last=-amp;
+    for(let i=0;i<=240;i++){
+      const phase=i*Math.PI/120,s=Math.sin(phase),c=Math.cos(phase);
+      const hip=resident?-c:s,l=hip*amp,r=-hip*amp;
+      assert.ok(Math.abs(l)<=amp+1e-9&&Math.abs(l+r)<1e-9);
+      if(resident&&i>0){
+        if(i<=120)assert.ok(l>=last-1e-9);
+        else assert.ok(l<=last+1e-9);
+      }
+      if(!resident)assert.equal(l,s*amp);
+      const armL=Math.max(0,-hip)-Math.max(0,hip);
+      assert.ok(armL*hip<=1e-9);
+      last=l;cases++;
+    }
+  }
+  assert.equal(cases,5784);
+});
+
 test('기존 수레는 전체 왕복 회전 폭과 지면 검사를 통과한 한 대만 이동한다',()=>{
   for(const pin of ['not cart:GetAttribute("LogisticsCartAssigned")','local clearance = radius + reach','crossesCanal(first, second, clearance)','Vector3.new(clearance * 2, 8, len + clearance * 2)','hit:IsDescendantOf(cart)','math.ceil(len / 4)','ground.Normal.Y < 0.9','math.abs(ground.Position.Y - floorY) > 0.35','plan.cartPark = cart:GetPivot()','cart:SetAttribute("LogisticsCartAssigned", true)','NpcLogisticsCarts','plan.cart:PivotTo(plan.cartPark)','activeCart:PivotTo(cartFrame * plan.cartOffset)','Pose.work(w.model, "push_cart", now + w.phase, true)','local showCargo = loaded and not activeCart']) assert.ok(scene.includes(pin),pin);
   let cases=0;
@@ -190,6 +209,32 @@ test('기존 수레는 전체 왕복 회전 폭과 지면 검사를 통과한 �
     cases++;
   }
   assert.equal(cases,320);
+});
+
+
+test('일과형 주민은 승인된 다음 모퉁이만 미리 바라보고 왕복 및 보행 접지를 보존한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['local cornerDistance = if reverse then remaining else len - remaining','local nextPoint = if reverse then plan.points[i - 1] else plan.points[i + 2]','cornerDistance < 2.5','gazeRoute = nextPoint - (if reverse then first else second)','gazeWeight = near * near * (3 - 2 * near)','if gazeRoute and not yielding then','math.atan2(cross, dot)','moveEffort, gazeLead','if fullMotion or (motionEye - where).Magnitude < motionRange then']) assert.ok(scene.includes(pin),pin);
+  for(const pin of ['function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)','state == "walk" and model.Name == "Villager"','math.clamp(tonumber(gazeLead) or 0, -0.45, 0.45)','lead * 0.25','local groundJoint = locomotion']) assert.ok(pose.includes(pin),pin);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  let cases=0;
+  for(const reverse of [false,true])for(const segment of [0,1,2,3])for(const corner of [-Math.PI,-Math.PI/2,-Math.PI/4,0,Math.PI/4,Math.PI/2,Math.PI])for(const distance of [0,.1,.5,1,1.5,2,2.5,3,5])for(const speed of [.12,.5,1]){
+    const next=reverse?segment>0:segment<3;
+    const target=reverse?-corner:corner;
+    const near=next?clamp(1-distance/2.5,0,1):0;
+    const weight=near*near*(3-2*near);
+    const neck=clamp(Math.atan2(Math.sin(target),Math.cos(target)),-.45,.45)*weight*(.5+.5*speed);
+    const waist=neck*.25;
+    assert.ok(Math.abs(neck)<=.45+1e-9&&Math.abs(waist)<=Math.abs(neck));
+    assert.ok(neck*target>=-1e-9);
+    if(!next||distance>=2.5||corner===0)assert.ok(Math.abs(neck)<1e-9);
+    for(const turn of [-.42,0,.42]){
+      assert.ok(Math.abs(clamp(-turn*.85+neck,-.55,.55))<=.55);
+      assert.ok(Math.abs(clamp(-turn*.42+waist,-.30,.30))<=.30);
+    }
+    cases++;
+  }
+  assert.equal(cases,1512);
 });
 
 test('주민은 주인공과 같은 실제 15개 관절 채널 및 손목 반응을 사용하고 보행 접지를 보존한다',()=>{
@@ -210,3 +255,55 @@ test('주민은 주인공과 같은 실제 15개 관절 채널 및 손목 반응
   }
   assert.equal(cases,4320);
 });
+
+test('주민 발목은 거리 위상에 맞춰 양발의 뒤꿈치 착지와 발끝 밀기를 교대로 표현한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['model.Name == "Villager" and not companionMove then stride * speedStride','local heelL, toeL = math.max(0, -c)^4, math.max(0, c)^4','(toeL * 0.16 - heelL * 0.10) * residentRoll','(heelL * 0.16 - toeL * 0.10) * residentRoll','pushL * 0.12 else 0) + rollL','pushR * 0.12 else 0) + rollR']) assert.ok(pose.includes(pin),pin);
+  const roll=(phase,scale)=>{
+    const c=Math.cos(phase),heel=Math.max(0,-c)**4,toe=Math.max(0,c)**4;
+    return [(toe*.16-heel*.10)*scale,(heel*.16-toe*.10)*scale];
+  };
+  let cases=0;
+  for(const stride of [.7,.84,1,1.1])for(const effort of [.12,.5,1])for(const run of [false,true])for(const resident of [false,true]){
+    const scale=resident?stride*(.42+.58*effort)*(run?.65:1):0;
+    for(let i=0;i<120;i++){
+      const phase=i*Math.PI/60,[l,r]=roll(phase,scale),[nextL,nextR]=roll(phase+Math.PI,scale);
+      assert.ok(l>=-.10*scale-1e-9&&l<=.16*scale+1e-9);
+      assert.ok(r>=-.10*scale-1e-9&&r<=.16*scale+1e-9);
+      assert.ok(Math.abs(l-nextR)<1e-9&&Math.abs(r-nextL)<1e-9);
+      const [nearL,nearR]=roll(phase+.0001,scale);
+      assert.ok(Math.abs(nearL-l)<.001&&Math.abs(nearR-r)<.001);
+      cases++;
+    }
+    assert.ok(Math.abs(roll(0,scale)[0]-.16*scale)<1e-9);
+    assert.ok(Math.abs(roll(Math.PI,scale)[0]+.10*scale)<1e-9);
+    assert.ok(Math.abs(roll(Math.PI/2,scale)[0])<1e-9);
+    assert.ok(Math.abs(roll(Math.PI/2,scale)[1])<1e-9);
+  }
+  assert.equal(cases,5760);
+});
+
+test('주민 경사 보정은 양발 지지 비율과 회전 한도를 유지하고 평지로 복귀한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['SetAttribute("ResidentGroundLeft", leftHit.Normal)','SetAttribute("ResidentGroundRight", rightHit.Normal)','math.clamp(leftY - rightY, -0.5, 0.5)','SetAttribute("ResidentGroundDifference", nil)'])assert.ok(scene.includes(pin),pin);
+  for(const pin of ['model.Name == "Villager" and not companionMove and not run and moveEffort ~= nil','local plantL, plantR = 1 - liftL, 1 - liftR','local alphaGround = 1 - math.exp(-10 * turnDt)','math.max(0, stepDelta) * 0.28 * plantL','math.max(0, -stepDelta) * 0.28 * plantR','math.clamp(stepDelta * 0.12, -0.06, 0.06)'])assert.ok(pose.includes(pin),pin);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  let cases=0;
+  for(const x of [-.7,-.3,0,.3,.7])for(const z of [-.7,-.3,0,.3,.7])for(const d of [-.5,-.2,0,.2,.5])for(let i=0;i<24;i++){
+    const phase=i*Math.PI/12,s=Math.sin(phase),l=1-Math.max(0,s),r=1-Math.max(0,-s);
+    const pitch=clamp(Math.atan2(z,.8),-.22,.22)*l,roll=clamp(Math.atan2(-x,.8),-.18,.18)*r;
+    const kl=Math.max(0,d)*.28*l,kr=Math.max(0,-d)*.28*r;
+    assert.ok(Math.abs(pitch)<=.22+1e-9&&Math.abs(roll)<=.18+1e-9);
+    assert.ok(kl>=0&&kr>=0&&Math.max(kl,kr)<=.14+1e-9&&kl*kr===0);
+    assert.ok(Math.max(kl,kr)*.35<=.049+1e-9&&Math.abs(clamp(d*.12,-.06,.06))<=.06);
+    if(d===0)assert.equal(kl+kr,0);
+    cases++;
+  }
+  for(const dt of [1/20,1/30,1/60,1/120]){
+    let value=.5;
+    for(let i=0;i<Math.ceil(1/dt);i++){const before=value;value+=(0-value)*(1-Math.exp(-10*dt));assert.ok(value>=0&&value<=before);}
+    assert.ok(value<.001);
+  }
+  assert.equal(cases,3000);
+});
+

@@ -987,3 +987,19 @@ test('미연결 구획은 직선 실패 후 전체 외곽이 안전한 우회로
   }
   assert.equal(count,144);
 });
+
+test('주민의 활동 및 근무 소품은 실제 손 파지점에 맞추고 몸통 소품은 유지한다',()=>{
+  for(const pin of ['spec[3] == "RightHand" or spec[3] == "LeftHand"','spec.mount == "RightHand" or spec.mount == "LeftHand"','"RightGripAttachment" or "LeftGripAttachment"','mount.Size.Y * 0.5','mount.CFrame * CFrame.new(gripShift) * spec[5]','CFrame.new(gripShift + Vector3.new(0, -0.3, 0))','mount.CFrame * CFrame.new(gripShift) * spec.offset','joint.Part0, joint.Part1 = mount, mesh']) assert.ok(scene.includes(pin),pin);
+  const clamp=(v,max)=>Math.max(-max,Math.min(max,v));
+  let cases=0;
+  for(const mount of ['RightHand','LeftHand','UpperTorso'])for(const size of [.18,.3,.45,.6,.8,1.2])for(const x of [-.3,0,.3])for(const y of [-.7,-.3,0,.2])for(const z of [-.3,0,.3])for(const attachment of [false,true]){
+    const grip=attachment?[x,y,z]:[0,-size*.5,0];
+    const shift=mount==='UpperTorso'?[0,0,0]:[clamp(grip[0],.15),clamp(grip[1]+.3,.25),clamp(grip[2],.15)];
+    assert.ok(Math.abs(shift[0])<=.15&&Math.abs(shift[1])<=.25&&Math.abs(shift[2])<=.15);
+    if(mount==='UpperTorso')assert.ok(shift.every(v=>v===0));
+    else if(!attachment&&size===.6)assert.ok(shift.every(v=>v===0));
+    else if(attachment&&Math.abs(x)<=.15&&Math.abs(y+.3)<=.25&&Math.abs(z)<=.15)assert.ok(Math.abs(shift[0]-x)<1e-9&&Math.abs(shift[1]-.3-y)<1e-9&&Math.abs(shift[2]-z)<1e-9);
+    cases++;
+  }
+  assert.equal(cases,1296);
+});
