@@ -162,3 +162,21 @@ test('드롭박스 원본 증빙 부족은 해당 모델만 보류하고 정상 
   assert.ok(uploader.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
   assert.ok(uploader.includes('REGISTRATION_INCOMPLETE'));
 });
+
+test('드롭박스 모델 증빙은 짝지어 보존하고 실제 검수 대기 원본은 승격하지 않는다',()=>{
+  for(const pin of ['fn.endswith(".license.json")','path + ".license.json", path[:-4] + ".license.json"','prev.get("proofRevision") == proof_revision','source_proof.get("sourceSha256", source_proof.get("sha256")) != digest','source_proof["sourceGitBlobSha1"] != blob_sha(data)','source_proof["bytes"] != len(data)','status="pending_model_review"','json.dump(source_proof if source_proof is not None else']) assert.ok(py.includes(pin),pin);
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const start=uploader.indexOf("if (sourceLicense.registrationStatus === 'HOLD_VISUAL_FIT_QA'");
+  const end=uploader.indexOf('if (compressedGlb || sourceLicense.projectOriginal',start);
+  assert.ok(start>=0&&end>start);
+  const pending=new Function('sourceLicense','compressedGlb','digest','blob','bytes','blockedHashes','console','f',
+    'for(const once of [0]){'+uploader.slice(start,end)+'return false;}return true;');
+  const proof={registrationStatus:'HOLD_VISUAL_FIT_QA',reviewStatus:'HOLD_PENDING_VISUAL_AND_R15_QA',projectOriginal:true,sourceSha256:'a',sourceGitBlobSha1:'b',bytes:10};
+  const check=(row,blocked=new Set())=>pending(row,false,'a','b',{length:10},blocked,{log(){}},'cap.glb');
+  assert.equal(check(proof),true);
+  assert.equal(check({...proof,sourceSha256:'wrong'}),false);
+  assert.equal(check({...proof,sourceGitBlobSha1:'wrong'}),false);
+  assert.equal(check(proof,new Set(['a'])),false);
+  assert.equal(check({...proof,registrationStatus:'APPROVED_SOURCE_VISUAL_FIT'}),false);
+  assert.ok(uploader.includes("sourceLicense.r15FitQa !== 'PASS'"));
+});
