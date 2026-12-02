@@ -62,6 +62,7 @@ jobs:
        (github.run_attempt == 1 && github.actor == 'hans1177' &&
         github.event.comment.user.login == 'hans1177' && github.event.comment.user.id == 229349415 &&
         github.event.comment.user.type == 'User' && github.event.comment.author_association == 'OWNER' &&
+        github.event.issue.number == 16816 &&
         (github.event.comment.body == '/studio-run' || startsWith(github.event.comment.body, '/studio-run ')))) &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.path == '.github/workflows/devloop-studio.yml' &&
@@ -87,25 +88,6 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p build/reports
-          if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' ]]; then
-            # 댓글은 명령 종류만 읽고 셸 코드나 임의 경로로 사용하지 않는다.
-            command=$(jq -er '.comment.body' "$GITHUB_EVENT_PATH") || exit 1
-            if [[ "$command" == '/studio-run' ]]; then
-              kind=health
-            elif [[ "$command" =~ ^/studio-run\ ([a-z][a-z0-9]*)$ ]]; then
-              kind=${BASH_REMATCH[1]}
-            else
-              echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
-              echo 'STUDIO_MANUAL_REQUEST=INVALID_COMMAND'
-              exit 0
-            fi
-            if ! node --input-type=module -e 'import {GAMES} from "./tools/vibe-autopilot.mjs"; if (!Object.hasOwn(GAMES["mare-essentia"].scripts,process.argv[1])) process.exit(1)' "$kind"; then
-              echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
-              echo 'STUDIO_MANUAL_REQUEST=INVALID_KIND'
-              exit 0
-            fi
-            echo "AUTOPILOT_MANUAL_KIND=$kind" >> "$GITHUB_ENV"
-          fi
           for g in mare-essentia; do
             # [증거 선택] 두 보고서의 검사표를 동일 커밋에서 읽고 최신 실행만 선택한다.
             best=0
@@ -143,9 +125,40 @@ jobs:
             echo "AUTOPILOT_REPORT_RUN=$best game=$g"
             rm -f build/report-candidate.json build/checks-candidate.json build/report-selected.json
           done
-          gh api "repos/${GITHUB_REPOSITORY}/contents/autopilot-ledger.json?ref=vibe-gym-data" --jq .content 2>/dev/null | base64 -d > build/autopilot-ledger.json 2>/dev/null || rm -f build/autopilot-ledger.json
+          # [수동 호출 전달] 댓글 이벤트가 생성되지 않아도 기존 판단 회차에서 같은 소유자 요청을 읽는다.
+          # 한 개의 정본 댓글창과 원장만 사용하며 과거 요청·수정 댓글·타 계정은 재실행하지 않는다.
+          if gh api "repos/${GITHUB_REPOSITORY}/contents/autopilot-ledger.json?ref=vibe-gym-data" > build/ledger-response.json 2>/dev/null &&
+             jq -er '.content' build/ledger-response.json | base64 -d > build/autopilot-ledger.json &&
+             jq -e 'type == "object" and (.tasks | type == "object")' build/autopilot-ledger.json >/dev/null; then
+            ledger_sha=$(jq -er '.sha | select(test("^[a-f0-9]{40}$"))' build/ledger-response.json) || exit 1
+            echo "AUTOPILOT_LEDGER_SHA=$ledger_sha" >> "$GITHUB_ENV"
+            since=$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ)
+            if gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/16816/comments?per_page=100&since=$since" > build/manual-comments.json; then
+              manual=$(node --input-type=module -e 'import fs from "node:fs"; import {selectManualRequest} from "./tools/vibe-autopilot.mjs"; const request=selectManualRequest(JSON.parse(fs.readFileSync("build/manual-comments.json","utf8")).flat(),JSON.parse(fs.readFileSync("build/autopilot-ledger.json","utf8"))); if(request) console.log(request.id+" "+request.kind);') || exit 1
+              if [[ -n "$manual" ]]; then
+                read -r manual_id kind <<< "$manual"
+                [[ "$manual_id" =~ ^[1-9][0-9]{4,14}$ && "$kind" =~ ^[a-z][a-z0-9]*$ ]] || exit 1
+                echo "AUTOPILOT_MANUAL_ID=$manual_id" >> "$GITHUB_ENV"
+                echo "AUTOPILOT_MANUAL_KIND=$kind" >> "$GITHUB_ENV"
+                echo "STUDIO_MANUAL_REQUEST=FOUND id=$manual_id kind=$kind"
+              fi
+            else
+              echo 'STUDIO_MANUAL_REQUEST=COMMENTS_UNVERIFIED'
+              if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' ]]; then exit 1; fi
+            fi
+          else
+            rm -f build/autopilot-ledger.json
+            echo 'STUDIO_MANUAL_REQUEST=LEDGER_UNVERIFIED'
+            if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' ]]; then exit 1; fi
+          fi
+          rm -f build/ledger-response.json build/manual-comments.json
+          if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' && -z "${manual_id:-}" ]]; then
+            echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
+            echo 'STUDIO_MANUAL_REQUEST=NO_NEW_AUTHORIZED_REQUEST'
+            exit 0
+          fi
           # [중복 방지] 독립 신호만 10분 내 판단 기록이 있으면 생략한다.
-          if [[ "$GITHUB_EVENT_NAME" == 'workflow_run' ]] &&
+          if [[ -z "${manual_id:-}" && "$GITHUB_EVENT_NAME" == 'workflow_run' ]] &&
              jq -e '.workflow_run.path == ".github/workflows/company-system-ai-workers.yml"' "$GITHUB_EVENT_PATH" >/dev/null 2>&1; then
             last_decision=$(node -e "const fs=require('fs');try{const j=JSON.parse(fs.readFileSync('build/autopilot-ledger.json','utf8'));process.stdout.write(String(Number(j.lastDecisionAt)||0))}catch{process.stdout.write('0')}")
             now_ms=$(date +%s%3N)
@@ -164,10 +177,10 @@ jobs:
           node -e "const fs=require('fs');const h={};for(const l of fs.readFileSync('build/heads.txt','utf8').split('\n')){const [k,v]=l.split('=');if(k&&v)h[k]=v}fs.writeFileSync('build/heads.json',JSON.stringify(h))"
           q=0
           states='queued in_progress pending'
-          if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' ]]; then states='queued in_progress pending waiting requested'; fi
+          if [[ -n "${manual_id:-}" ]]; then states='queued in_progress pending waiting requested'; fi
           for st in $states; do
             if ! n=$(gh run list --workflow devloop-studio.yml --status "$st" -L 20 --json databaseId --jq 'length' 2>/dev/null); then
-              if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' ]]; then
+              if [[ -n "${manual_id:-}" ]]; then
                 echo 'STUDIO_MANUAL_REQUEST=QUEUE_UNVERIFIED'
                 exit 1
               fi
@@ -251,9 +264,7 @@ jobs:
           set -euo pipefail
           if [[ -n "${AUTOPILOT_MANUAL_KIND:-}" ]]; then
             # 기존 정본의 정책 4종과 현재 main 일치가 확인될 때만 수동 요청한다.
-            for f in platform-release-roadmap company-log-map company-architecture-map security-immune-system; do
-              jq -e 'type == "object"' "company-learning/$f.json" >/dev/null
-            done
+            node tools/company-shared-context.mjs
             [[ "$(git rev-parse HEAD)" == "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" ]] || { echo 'STUDIO_MANUAL_REQUEST=MAIN_MOVED'; exit 1; }
           fi
           node tools/vibe-autopilot.mjs --run --game mare-essentia --queued "$QUEUED" --ledger build/autopilot-ledger.json --reports build/reports --heads build/heads.json --sync-recovery build/sync-recovery.json
