@@ -3619,3 +3619,37 @@ print('MARE_PENDING_DROPBOX_FIXTURES=4')
 `;
   assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_PENDING_DROPBOX_FIXTURES=4/);
 });
+
+test('Mare Dropbox retains resident proof after registrar refusal and retries the exact pair',()=>{
+ const script=[
+  'import ast,datetime,hashlib,json,os,re,sys,tempfile,types',
+  'from pathlib import Path',
+  'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
+  'ns={"datetime":datetime,"hashlib":hashlib,"json":json,"os":os,"re":re,"sys":sys}',
+  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("main","blob_sha")],type_ignores=[]),"inbox","exec"),ns)',
+  'with tempfile.TemporaryDirectory() as temp:',
+  '    root=Path(temp); prefix="/Vibe2Transfer/inbox"; game=root/"game"; (game/"docs/assets").mkdir(parents=True)',
+  '    approved=root/"approved.json"; approved.write_text("{}"); state=root/"state.json"',
+  '    name="acc_test_hat.glb"; model=prefix+"/People/"+name; side=prefix+"/People/acc_test_hat.license.json"; data={model:b"model",side:b"proof"}; calls=[]; moves=[]',
+  '    class Input:',
+  '        def __init__(self,folder): pass',
+  '        def list(self): return [{"path_display":p,"content_hash":hashlib.sha256(v).hexdigest()} for p,v in data.items()]',
+  '        def download(self,path,limit): return data[path]',
+  '        def move(self,src,dst): moves.append((src,dst)); return True',
+  '    def register(args,**kwargs):',
+  '        target=game/"assets/inbox/People"/name; meta=Path(str(target)+".license.json")',
+  '        assert target.read_bytes()==data[model] and meta.read_bytes()==data[side]',
+  '        calls.append(meta.read_bytes())',
+  '        if len(calls)==1: return types.SimpleNamespace(returncode=1,stdout="",stderr="test refusal")',
+  '        target.unlink(); meta.unlink(); return types.SimpleNamespace(returncode=0,stdout="",stderr="")',
+  '    ns.update(Local=Input,STATE=str(state),APPROVED=str(approved),ROOT_FOLDER=prefix,GAME=str(game),REPO=str(root),IMAGE_KINDS=set(),MODEL_KINDS={"People"},NAME=re.compile(r"^[a-z0-9_]+[.]glb$"),MAX_MODEL=1024,MAX_PROOF=1024,repo_hashes=lambda:{},check_model=lambda fn,raw,kind:((fn,raw),None),check_model_proof=lambda *args:({},None),MODEL_NOTES={},log=lambda *args:None,subprocess=types.SimpleNamespace(run=register))',
+  '    sys.argv=["dropbox_inbox.py","--local",temp]; ns["main"]()',
+  '    assert json.loads(state.read_text())["files"][model]["status"]=="pending_model_proof" and calls==[b"proof"] and not moves',
+  '    assert not (game/"assets/inbox/People"/name).exists()',
+  '    ns["main"](); assert json.loads(state.read_text())["files"][model]["status"]=="accepted" and calls==[b"proof",b"proof"]',
+  '    assert [p for p,_ in moves]==[model,side]',
+  '    ns["main"](); assert len(calls)==2',
+  'print("MARE_DROPBOX_REGISTRAR_RETRY_PASS")'
+ ].join('\n');
+ assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_REGISTRAR_RETRY_PASS/);
+});

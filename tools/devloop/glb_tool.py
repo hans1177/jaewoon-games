@@ -1523,6 +1523,149 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
     return meta
 
 
+
+# [자체 제작 헤어] 기존 승인 원본 가공과 구분한 미등록 장식 채널 보완.
+def refine_resident_trim(src, out, game):
+    import copy
+    from PIL import Image
+    src, out, game = Path(src).resolve(), Path(out).resolve(), Path(game).resolve()
+    root = Path(__file__).resolve().parents[2]
+    targets = {
+        "hair_china_female": {"hair_trim_0_jade_tip": "jade", "hair_trim_1_hairpin": "wood"},
+        "hair_china_male": {"hair_trim_1_braid_tie": "fabric"},
+        "hair_korea_female": {"hair_trim_0_wood_binyeo": "wood"},
+        "hair_colonial_female": {"hair_trim_hair_colonial_female": "fabric"},
+        "hair_nordic_female": {"hair_trim_hair_nordic_female": "wool"},
+        "hair_nordic_male": {"hair_trim_hair_nordic_male": "wool"},
+    }
+    hold = (game / "assets/inbox-hold/People").resolve()
+    if game != (root / "roblox-games/mare-essentia").resolve() or src.parent != (game / "assets/people").resolve() or src.stem not in targets or src.suffix != ".glb":
+        raise ValueError("지정된 자체 제작 헤어 원본만 허용")
+    if hold not in out.parents or out.name != src.name or out.exists() or Path(str(out)+".license.json").exists():
+        raise ValueError("검수 보관 후보만 허용, 덮어쓰기 금지")
+    registry = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"]
+    raw = src.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    blob = hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+    policy = json.loads((root / "company-learning/platform-release-roadmap.json").read_text(encoding="utf-8"))
+    blocked = {h for row in policy["livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]["blockedAssets"] for h in row.get("sha256", [])}
+    original = json.loads(Path(str(src)+".license.json").read_text(encoding="utf-8"))
+    proof = original.get("dropboxOriginalProof", {})
+    if (f"People/{src.stem}" in registry or digest in blocked or len(raw)>20_000_000
+            or original.get("sha256") != digest or original.get("license") != "PROJECT_ORIGINAL_ART"
+            or original.get("source") != f"dropbox:/Vibe2Transfer/inbox/People/{src.name}"
+            or proof.get("license") != "PROJECT_ORIGINAL_ART"
+            or proof.get("source") != "owner-directed-original-resident-appearance"
+            or proof.get("ownerDirective") != "2026-11-30" or proof.get("projectOriginal") is not True
+            or proof.get("sourceSha256") != digest or proof.get("sourceGitBlobSha1") != blob
+            or proof.get("bytes") != len(raw)):
+        raise ValueError("미등록 자체 원본 출처·해시 불일치 또는 차단")
+    if len(raw)<28 or struct.unpack_from("<4sII",raw)!=(b"glTF",2,len(raw)):
+        raise ValueError("GLB v2 원본 형식 오류")
+    g = Glb(raw)
+    if len(g.j.get("buffers", []))!=1 or any("uri" in v for v in g.j["buffers"]) or any("bufferView" not in v for v in g.j.get("images", [])):
+        raise ValueError("단일 내장 버퍼만 가공")
+    old, old_bin = copy.deepcopy(g.j), g.bin
+    prims = [p for mesh in g.j["meshes"] for p in mesh["primitives"]]
+    roles = {}
+    for mesh in g.j["meshes"]:
+        name = mesh.get("name")
+        if name in targets[src.stem]:
+            for p in mesh["primitives"]:
+                mi = p["material"]
+                if mi in roles and roles[mi]!=targets[src.stem][name]:
+                    raise ValueError("공유 장식 소재 충돌")
+                roles[mi] = targets[src.stem][name]
+    if len(roles)!=len(targets[src.stem]):
+        raise ValueError("원본 지정 장식 슬롯 불일치")
+    changes = []
+    for mi, role in sorted(roles.items()):
+        mat = g.j["materials"][mi]
+        pbr = mat["pbrMetallicRoughness"]
+        selected = [p for p in prims if p["material"]==mi]
+        if (not mat.get("name","").startswith("hair_trim_") or not selected
+                or any("TEXCOORD_0" not in p["attributes"] for p in selected)
+                or "baseColorTexture" not in pbr or "normalTexture" in mat or "metallicRoughnessTexture" in pbr
+                or pbr.get("metallicFactor")!=0 or mat.get("alphaMode","OPAQUE")!="OPAQUE" or mat.get("extensions")):
+            raise ValueError("정상 채널 또는 다른 소재 수정 금지")
+        # 기존 색/거칠기 계수 보존, 비금속 미세 노멀 및 거칠기 배율만 추가.
+        size = 512
+        y,x = np.mgrid[:size,:size]/size
+        fine = np.random.default_rng(int(digest[:8],16)+mi).uniform(-1,1,(size,size))
+        phase = np.sin(2*np.pi*(x*3+y*2))
+        if role=="jade":
+            h=.08*fine+.08*np.sin(x*73+phase)*np.sin(y*65+phase)
+            relief,variation=.09,.012
+        elif role=="wood":
+            h=.48*np.sin(2*np.pi*(x*15+.8*np.sin(y*7)+phase*.25))+.14*fine
+            relief,variation=.20,.025
+        else:
+            h=.22*(np.sin(2*np.pi*x*48)+np.sin(2*np.pi*y*48))+.10*fine
+            relief,variation=(.23 if role=="wool" else .16),.035
+        dx=(np.roll(h,-1,1)-np.roll(h,1,1))*relief
+        dy=(np.roll(h,-1,0)-np.roll(h,1,0))*relief
+        normal=np.stack((-dx,-dy,np.ones_like(h)),axis=2)
+        normal/=np.linalg.norm(normal,axis=2,keepdims=True)
+        mr=np.stack((np.ones_like(h),np.clip(1-variation*(.5+.5*h),.93,1),np.zeros_like(h)),axis=2)
+        ids=[]
+        for label,arr in zip(("normal","roughmetal"),((normal+1)/2,mr)):
+            png=io.BytesIO()
+            Image.fromarray(np.rint(np.clip(arr,0,1)*255).astype(np.uint8),"RGB").save(png,"PNG",optimize=True)
+            vi=g.add_view(png.getvalue())
+            g.j["images"].append({"name":f"hair_trim_{mi}_{role}_{label}","mimeType":"image/png","bufferView":vi})
+            g.j["textures"].append({"source":len(g.j["images"])-1})
+            ids.append(len(g.j["textures"])-1)
+        mat["normalTexture"]={"index":ids[0]}
+        pbr["metallicRoughnessTexture"]={"index":ids[1]}
+        changes.append({"material":mi,"name":mat["name"],"role":role,"primitives":len(selected),"maps":2})
+    data=g.to_bytes()
+    new=Glb(data)
+    if not new.bin.startswith(old_bin) or len(data)>20_000_000:
+        raise ValueError("원본 바이너리 보존 실패")
+    for key in old:
+        if key not in ("buffers","bufferViews","images","textures","materials") and new.j[key]!=old[key]:
+            raise ValueError("원본 메시·UV·관절 변경")
+    for key in ("bufferViews","images","textures"):
+        if new.j[key][:len(old[key])]!=old[key]:
+            raise ValueError("정상 원본 텍스처 변경")
+    for i,material in enumerate(new.j["materials"]):
+        check=copy.deepcopy(material)
+        if i in roles:
+            check.pop("normalTexture")
+            check["pbrMetallicRoughness"].pop("metallicRoughnessTexture")
+        if check!=old["materials"][i]:
+            raise ValueError("원본 색상·기존 재질 변경")
+    for p in prims:
+        m=new.j["materials"][p["material"]]
+        if not ("TEXCOORD_0" in p["attributes"] and "baseColorTexture" in m["pbrMetallicRoughness"] and "metallicRoughnessTexture" in m["pbrMetallicRoughness"] and "normalTexture" in m):
+            raise ValueError("재질 누락 잔존")
+    before=Glb(raw)
+    va,fa,_=mesh_world_geometry(before,Scene(before))
+    vb,fb,_=mesh_world_geometry(new,Scene(new))
+    if not len(fb) or len(fb)>8000 or not np.array_equal(va,vb) or not np.array_equal(fa,fb):
+        raise ValueError("원본 형상·삼각형 검증 실패")
+    candidate_hash=hashlib.sha256(data).hexdigest()
+    if candidate_hash in blocked:
+        raise ValueError("차단 후보")
+    meta={"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","author":"ChatGPT",
+          "tool":"Local original GLB material-channel repair","date":"2026-12-02","ownerDirective":"2026-11-30","projectOriginal":True,"derived":True,
+          "parentSourceSha256":digest,"parentSourceGitBlobSha1":blob,"sourceSha256":candidate_hash,
+          "sourceGitBlobSha1":hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest(),
+          "bytes":len(data),"triangles":len(fb),"materials":changes,"originalGeometryAndTextureBytesPreserved":True,
+          "reviewStatus":"HOLD_PENDING_VISUAL_AND_R15_QA","registrationStatus":"HOLD_VISUAL_FIT_QA",
+          "visualQualityApproved":False,"historicalFitVerified":False,"nativeVisualQa":"UNVERIFIED","r15FitQa":"UNVERIFIED"}
+    out.parent.mkdir(parents=True,exist_ok=True)
+    with out.open("xb") as f:
+        f.write(data)
+    try:
+        with Path(str(out)+".license.json").open("x",encoding="utf-8") as f:
+            json.dump(meta,f,ensure_ascii=False,indent=2)
+    except Exception:
+        out.unlink()
+        raise
+    return meta
+
+
 def main(argv):
     if np is None:
         print("numpy 필요: pip install numpy")
@@ -1554,6 +1697,10 @@ def main(argv):
         return 0
     if cmd == "refine":
         try:
+            if "--resident-trim" in argv:
+                rep = refine_resident_trim(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"))
+                print(json.dumps(rep, ensure_ascii=False, indent=2))
+                return 0
             materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(","))}
             rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)), float(opt("--strength", 0.7)))
             print(json.dumps(rep, ensure_ascii=False, indent=2))

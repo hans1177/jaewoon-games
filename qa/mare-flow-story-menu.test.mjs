@@ -2429,9 +2429,9 @@ test('스튜디오 시설 아이콘 5개 검사는 최신 공통 모바일 규�
   const steps=JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/mare-qa-click.json`,'utf8')).filter(step=>step.code?.includes('FACILITY_ICON_SCALE:'));
   assert.equal(steps.length,5);
   for(const {code} of steps){
-    assert.ok(code.includes('WaitForChild("MobileUI")).MenuIcon'));
-    assert.ok(code.includes('icon.Size==UDim2.fromOffset(menuIcon,menuIcon)'));
-    assert.ok(code.includes('icon.Position.X.Offset==-menuIcon/2'));
+    assert.ok(code.includes('WaitForChild("MobileUI"))'));
+    assert.ok(code.includes('icon.Size==UDim2.fromOffset(mobile.MenuIcon,mobile.MenuIcon)'));
+    assert.ok(code.includes('icon.Position.X.Offset==-mobile.MenuIcon/2'));
     for(const token of ['FACILITY_ICON_NOT_INSIDE_TAB','TAB_ATLAS_IMAGE','TAB_ATLAS_CELL','TAB_ATLAS_MEANING']) assert.ok(code.includes(token),token);
   }
   assert.ok(mobile.MenuIcon+4<mobile.TabCompactHeight);

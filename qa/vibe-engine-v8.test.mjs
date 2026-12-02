@@ -421,3 +421,28 @@ test('선박 후보: 전 함종 좌우 외판과 선수·선미의 법선 방향
  assert.equal(r.status,0,r.stderr+r.stdout);
  assert.match(r.stdout,/HULL_NORMAL_FIXTURES=72/);
 });
+
+test('자체 헤어 6개 실제 장식 재질 7곳 보완 및 원본 보존', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status !== 0}, () => {
+ const game='roblox-games/mare-essentia';
+ const names=['hair_china_female','hair_china_male','hair_korea_female','hair_colonial_female','hair_nordic_female','hair_nordic_male'];
+ const parent=game+'/assets/inbox-hold/People'; fs.mkdirSync(parent,{recursive:true});
+ const dir=fs.mkdtempSync(parent+'/trim-test-'); let count=0;
+ try{
+  for(const name of names){
+   const src=game+'/assets/people/'+name+'.glb',out=dir+'/'+name+'.glb',original=fs.readFileSync(src);
+   const args=['tools/devloop/glb_tool.py','refine',src,'-o',out,'--game',game,'--resident-trim'];
+   const r=spawnSync('python3',args,{encoding:'utf8',timeout:60000});
+   assert.equal(r.status,0,r.stderr+r.stdout);
+   const proof=JSON.parse(r.stdout);
+   assert.equal(proof.registrationStatus,'HOLD_VISUAL_FIT_QA');
+   assert.equal(proof.visualQualityApproved,false);
+   assert.equal(proof.r15FitQa,'UNVERIFIED');
+   assert.ok(proof.originalGeometryAndTextureBytesPreserved);
+   assert.deepEqual(fs.readFileSync(src),original);
+   assert.ok(fs.existsSync(out+'.license.json'));
+   count+=proof.materials.length;
+   assert.notEqual(spawnSync('python3',args,{encoding:'utf8'}).status,0);
+  }
+  assert.equal(count,7);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
