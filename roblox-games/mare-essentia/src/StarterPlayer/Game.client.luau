@@ -14630,8 +14630,23 @@ do
 			elseif pick.kind == "starter_practice" or pick.id == "intro_card_3" then
 				step.cardBattle = true
 			elseif pick.kind == "war_clear" and pick.warId then
-				for _, war in view.wars or {} do
-					if war.id == pick.warId then step.warId = war.id; step.block = war.blocked; break end
+				-- 이야기 작전은 지정 항구에 먼저 도착해야 한다. 진행 중인 작전은 기존 이어하기를 사용한다.
+				if view.war and view.war.id == pick.warId then
+					step.text, step.tab, step.page, step.warId = "진행 중인 이야기 함대전 확인", "war", nil, pick.warId
+				elseif pick.portId and pick.portId ~= here then
+					step.text, step.tab, step.portId, step.page = (pick.portName or "작전 항구") .. "으로 출항하기", "route", pick.portId, nil
+				else
+					step.tab, step.page, step.warId = "war", nil, pick.warId
+					local foundWar = false
+					for _, war in view.wars or {} do
+						if war.id == pick.warId then
+							foundWar = true
+							step.text = war.name .. " 작전 확인"
+							step.block = war.blocked
+							break
+						end
+					end
+					if not foundWar then step.block = "지정 작전이 아직 열리지 않았어요 · 이야기 조건 확인" end
 				end
 			end
 		else
@@ -14657,7 +14672,26 @@ do
 				elseif route.locked then
 					step.block = tostring(route.locked)
 					step.tab = route.blockTab or "route"
-					if step.tab == "scholar" then step.text = "필요한 항해 지식 확인·보고"
+					if step.tab == "scholar" then
+						step.text = "필요한 항해 지식 확인·보고"
+						-- 실제 항로 잠금 판정에서 받은 카드만 확인한다. 발견 전이면 기존 도감의 획득 과정으로 연결한다.
+						local cards, pending, seen = {}, {}, {}
+						for _, card in (view.codex and view.codex.cards) or {} do cards[card.id] = card end
+						for _, id in route.missingKnowledge or {} do table.insert(pending, id) end
+						while #pending > 0 do
+							local id = table.remove(pending)
+							local card = cards[id]
+							if card and not seen[id] then
+								seen[id] = true
+								if not card.found then
+									step.text = "필요한 항해 지식 발견 방법 확인"
+									step.knowledgeCardId = id
+									step.why = card.source
+									break
+								end
+								for _, need in card.prerequisites or {} do table.insert(pending, need) end
+							end
+						end
 					elseif step.tab == "explore" then step.text = "탐험으로 모험 레벨 올리기" end
 				elseif (ship.hull or 0) < (ship.maxHull or 1) * 0.2 then
 					step.block = "선체 20% 미만 · 수리 필요"
@@ -24024,6 +24058,15 @@ end
 function H.goAdvice(tab, step)
 	H.hideBubble()
 	menuToggle.Visible = false
+	if tab == "scholar" and step and step.knowledgeCardId then
+		for _, card in (view and view.codex and view.codex.cards) or {} do
+			if card.id == step.knowledgeCardId and not card.found then
+				openTab("scholar")
+				H.showCardDetail(card)
+				return
+			end
+		end
+	end
 	if tab == "scholar" and step and step.cardId then
 		for _, card in (view and view.codex and view.codex.cards) or {} do
 			if card.id == step.cardId and card.studyReady and not card.found then

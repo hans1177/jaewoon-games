@@ -2273,6 +2273,30 @@ test('카드 편성 전력 탭은 원화 유무와 무관하게 글자와 비교
 });
 
 
+test('이야기 함대전 길잡이는 지정 항구 이동 뒤 정확한 작전을 열고 진행 중 작전을 유지한다', () => {
+  const guide = game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+  const war = guide.split('elseif pick.kind == "war_clear" and pick.warId then')[1].split('-- 해전 목표')[0];
+  assert.ok(war.indexOf('view.war.id == pick.warId') < war.indexOf('pick.portId and pick.portId ~= here'));
+  assert.ok(war.includes('"route", pick.portId, nil'));
+  assert.ok(war.includes('"war", nil, pick.warId'));
+  assert.ok(war.includes('war.id == pick.warId'));
+  assert.ok(war.includes('step.block = war.blocked'));
+  assert.ok(war.includes('if not foundWar then step.block'));
+  assert.ok(guide.includes('if step.tab == "route" and step.portId then'));
+});
+
+
+test('항로 지식 잠금은 실제 부족 카드와 발견 방법을 연결한다', () => {
+ const guide = game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ const advice = game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ assert.ok(guide.includes('route.missingKnowledge or {}'));
+ assert.ok(guide.includes('step.knowledgeCardId = id'));
+ assert.ok(guide.includes('card.prerequisites or {}'));
+ assert.ok(advice.includes('card.id == step.knowledgeCardId and not card.found'));
+ assert.ok(advice.includes('H.showCardDetail(card)'));
+});
+
+
 test('지식 의뢰의 미발견 선행 카드도 실제 탐험지 및 항로에 연결한다', () => {
  const guide = game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
  assert.ok(view.includes('table.find(site.pool, id)'));

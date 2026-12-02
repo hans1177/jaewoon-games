@@ -635,10 +635,31 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 		rightAnkle = model:FindFirstChild("RightAnkle", true),
 		leftElbow = model:FindFirstChild("LeftElbow", true),
 		rightElbow = model:FindFirstChild("RightElbow", true),
+		leftWrist = model:FindFirstChild("LeftWrist", true),
+		rightWrist = model:FindFirstChild("RightWrist", true),
 		waist = model:FindFirstChild("Waist", true),
 		neck = model:FindFirstChild("Neck", true),
 		root = model:FindFirstChild("Root", true),
 	}
+	-- 주인공 FieldMotion과 동일하게 실제 연결된 관절만 읽고 새 아바타의 AnimationConstraint를 우선한다.
+	local channels = rigMotors[model]
+	local jointKeys = { Root = "root", Waist = "waist", Neck = "neck", LeftShoulder = "leftArm", RightShoulder = "rightArm",
+		LeftElbow = "leftElbow", RightElbow = "rightElbow", LeftWrist = "leftWrist", RightWrist = "rightWrist",
+		LeftHip = "leftLeg", RightHip = "rightLeg", LeftKnee = "leftKnee", RightKnee = "rightKnee",
+		LeftAnkle = "leftAnkle", RightAnkle = "rightAnkle" }
+	table.clear(channels)
+	for _, joint in model:GetDescendants() do
+		local key = jointKeys[joint.Name]
+		if key and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint"))
+			and joint.Part0 ~= nil and joint.Part1 ~= nil
+			and (not channels[key] or joint:IsA("AnimationConstraint")) then
+			channels[key] = joint
+		end
+	end
+	local channelCount = 0
+	for _ in channels do channelCount += 1 end
+	model:SetAttribute("NpcJointChannels", channelCount)
+	model:SetAttribute("NpcJointReady", channelCount == 15)
 	-- [실제 R15 관절 보정] 몸의 전방(-Z)과 실제 어깨/골반/무릎의 부착 축을 비교해
 	-- 주민마다 회전 방향을 한 번만 결정한다. 기존 C0/C1/Attachment는 수정하지 않는다.
 	-- 양팔과 양다리는 서로 거울 축일 수 있으므로 고정 부호 보정보다 실제 축을 우선한다.
@@ -1371,11 +1392,15 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local distance = if model.Parent:IsA("WorldModel") then 0
 			elseif camera and torso then (camera.CFrame.Position - torso.Position).Magnitude else 0
 		local previous = model:GetAttribute("NpcOutfitDetailLimit") or 4
-		if distance > (if previous > 2 then 85 else 70)
-			or (mobileDetailFps < 38 and distance > (if previous > 2 then 48 else 38)) then
+		-- 실제 단계(3/4/99)로 진입·복귀 경계를 분리해 복장 갱신 떨림을 줄인다.
+		if model.Parent:IsA("WorldModel") then
+			detailLimit = 99 -- 초상화/상세보기는 월드 주민 밀집도와 별개로 전체 복식 유지.
+		elseif distance > (if previous == 3 then 70 else 85)
+			or (mobileDetailFps < 38 and distance > (if previous == 3 then 38 else 48)) then
 			-- [원거리·저사양] 주요 직업 실루엣을 구별하는 복식 3종까지 유지하되 관절·머리·저장은 보존한다.
 			detailLimit = 3
-		elseif mobileDetailFps >= 52 and distance <= (if previous == 2 then 26 else 36) then
+		elseif mobileDetailFps >= (if previous == 99 then 48 else 52)
+			and distance <= (if previous == 99 then 36 else 26) then
 			-- [실측 고성능 근거리] 재단복 전체 표시(장식·소매·허리띠·장화).
 			detailLimit = 99
 		else
@@ -1535,7 +1560,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
 		local jobProp = propGroup ~= nil
 		local slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
-		-- [기존 고밀도 모자] 원본 증빙 7696 삼각형: 6000 주민 제작 예산을 단독 초과한다.
+		-- [기존 고밀도 모자] 원본 증빙 7696 삼각형: 원거리 표시 부담이 큰 개별 장신구다.
 		-- 기존 모자가 있는 모바일 원거리 주민만 실물 깃털모자를 숨긴다. 근거리에서 같은 슬롯을 복원한다.
 		if npcOutfit and assetName == "acc_feather_hat" and UserInputService.TouchEnabled
 			and detailLimit == 3 and model:FindFirstChild("Hat") then
@@ -2447,6 +2472,9 @@ function Pose.work(model, kind, t, moving)
 	table.clear(touched)
 	local function set(motor, cf)
 		if not motor then return end
+		-- 이동 업무의 손·허리만 바꾸며 이미 계산한 지지발과 무릎은 덮어쓰지 않는다.
+		if moving and (motor == m.leftLeg or motor == m.rightLeg or motor == m.leftKnee
+			or motor == m.rightKnee or motor == m.leftAnkle or motor == m.rightAnkle or motor == m.root) then return end
 		if motor == m.leftArm or motor == m.rightArm then
 			-- [연속 관절 회전] 후방(-X)으로 작성된 작업 팔 모션을 전방(+X)으로 매끄럽게 매핑한다.
 			-- 음수 -0.30에서만 갑자기 0.60rad 뛰던 임계값 반전을 제거한다.
@@ -2472,6 +2500,7 @@ function Pose.work(model, kind, t, moving)
 		set(m.root, CFrame.identity)
 		set(m.leftArm, A(-0.12, 0, 0.08)); set(m.rightArm, A(-0.12, 0, -0.08))
 		set(m.leftElbow, A(-0.15, 0, 0)); set(m.rightElbow, A(-0.15, 0, 0))
+		set(m.leftWrist, CFrame.identity); set(m.rightWrist, CFrame.identity)
 		set(m.waist, CFrame.identity); set(m.neck, CFrame.identity)
 	end
 	if kind == "carry" then
@@ -2512,8 +2541,12 @@ function Pose.work(model, kind, t, moving)
 		set(m.leftArm, A(-1.0 - s * 0.5, 0, 0.1)); set(m.rightArm, A(-1.0 - s * 0.5, 0, -0.1))
 		set(m.leftKnee, A(-0.15, 0, 0)); set(m.rightKnee, A(-0.15, 0, 0))
 	elseif kind == "stir" then
-		set(m.rightArm, A(-1.0 + math.sin(t * 3) * 0.15, 0, 0.15 * math.cos(t * 3))); set(m.rightElbow, A(-0.8, 0, 0))
-		set(m.leftArm, A(-0.2, 0, 0.35)); set(m.waist, A(0.18, 0, 0))
+		-- [양손 조리] 왼손의 그릇을 받치는 자세와 오른손의 젓는 궤도를 분리한다.
+		local stir = t * 3
+		set(m.rightArm, A(-1.0 + math.sin(stir) * 0.15, 0, -0.16 + 0.10 * math.cos(stir)))
+		set(m.rightElbow, A(-0.8 + math.sin(stir) * 0.08, 0, 0))
+		set(m.leftArm, A(-0.82, 0, 0.18)); set(m.leftElbow, A(-0.98, 0, 0))
+		set(m.waist, A(0.18, 0, 0))
 	elseif kind == "sit" or kind == "fish" then
 		set(m.root, CFrame.new(0, -1.1, 0))
 		set(m.leftLeg, A(1.45, 0, 0.05)); set(m.rightLeg, A(1.45, 0, -0.05))
@@ -2760,7 +2793,8 @@ function Pose.work(model, kind, t, moving)
 	elseif kind == "chart" then
 		local s = math.sin(t * 1.2)
 		set(m.leftArm, A(-1.2, 0, 0.35)); set(m.rightArm, A(-1.15, 0, -0.30))
-		set(m.rightElbow, A(-0.95 + s * 0.25, 0, 0)); set(m.neck, A(0.15, s * 0.16, 0))
+		set(m.leftElbow, A(-1.05, 0, 0)); set(m.rightElbow, A(-0.95 + s * 0.18, 0, 0))
+		set(m.neck, A(0.15, s * 0.16, 0))
 	elseif kind == "knot" then
 		local s = math.sin(t * 3.3)
 		set(m.leftArm, A(-1.1, 0, 0.18 + s * 0.08)); set(m.rightArm, A(-1.1, 0, -0.18 - s * 0.08))
@@ -2966,9 +3000,11 @@ function Pose.work(model, kind, t, moving)
 		set(m.leftKnee, A(-0.35, 0, 0))
 	elseif kind == "push_cart" then
 		local beat = math.sin(t * 1.6)
-		set(m.leftArm, A(1.08 + beat * 0, 0, 0.22))
-		set(m.rightArm, A(1.08 + beat * 0, 0, -0.22))
-		set(m.rightElbow, A(-0.85 + beat * 0.12, 0, 0))
+		-- [양손 수레] 동일한 팔꿈치 하중으로 손잡이를 받치는 자세를 유지한다.
+		local cartElbow = -0.85 + beat * 0.035
+		set(m.leftArm, A(1.08, 0, 0.22))
+		set(m.rightArm, A(1.08, 0, -0.22))
+		set(m.leftElbow, A(cartElbow, 0, 0)); set(m.rightElbow, A(cartElbow, 0, 0))
 		set(m.waist, A(0.24 + beat * 0.06, beat * 0.06, 0))
 		set(m.neck, A(0.1, math.sin(t * 0.65) * 0.11, 0))
 		set(m.leftKnee, A(-0.13, 0, 0))
@@ -3025,6 +3061,8 @@ function Pose.work(model, kind, t, moving)
 	end
 	-- 온몸 거들기: 팔만 움직이지 않고 무릎·허리·체중도 일에 맞춰 같이 움직인다(더해서 곱한다)
 	local function add(motor, cf)
+		if moving and (motor == m.leftLeg or motor == m.rightLeg or motor == m.leftKnee
+			or motor == m.rightKnee or motor == m.leftAnkle or motor == m.rightAnkle or motor == m.root) then return end
 		if motor then
 			motor.Transform = motor.Transform * cf
 			touched[motor] = true
@@ -3095,6 +3133,29 @@ function Pose.work(model, kind, t, moving)
 		add(m.root, CFrame.new(w * 0.05, 0, 0))
 		add(m.waist, A(0, 0, -w * 0.025))
 	end
+	-- 손목은 도구를 쥔 자세, 힘을 쓰는 순간, 대화 제스처에 따라 팔꿈치보다 늦게 반응한다.
+	local handBeat = math.sin(t * 2.1 - 0.45)
+	if kind == "carry" or kind == "push_cart" then
+		set(m.leftWrist, A(0.08, 0, -0.04)); set(m.rightWrist, A(0.08, 0, 0.04))
+	elseif kind == "stir" then
+		-- 받침 손은 고정하고 실제 젓는 손만 같은 동작 주기로 회전한다.
+		set(m.leftWrist, A(0.04, 0, -0.035))
+		set(m.rightWrist, A(math.sin(t * 3 - 0.35) * 0.10, math.cos(t * 3) * 0.06, 0.035))
+	elseif kind == "read" or kind == "chart" or kind == "write" then
+		local page = if kind == "read" then math.max(0, math.sin(t * 1.15))
+			elseif kind == "chart" then math.sin(t * 1.2) else math.sin(t * 6)
+		set(m.leftWrist, A(0.04, 0, -0.035))
+		set(m.rightWrist, A(page * 0.07, page * 0.035, 0.035))
+	elseif kind == "hammer" or kind == "hoe" or kind == "saw" or kind == "forge" then
+		set(m.leftWrist, A(0.035 * handBeat, 0, -0.035))
+		set(m.rightWrist, A(0.13 * handBeat, 0.045 * handBeat, 0.035))
+	elseif kind == "pack" or kind == "unload" or kind == "lift" or kind == "stack" then
+		set(m.leftWrist, A(0.08 * handBeat, 0, -0.04)); set(m.rightWrist, A(0.08 * handBeat, 0, 0.04))
+	elseif kind == "talk" or kind == "offer" or kind == "wave" or kind == "bargain" then
+		if not moving or touched[m.rightArm] then set(m.rightWrist, A(0.12 * handBeat, 0.06 * handBeat, 0.05)) end
+	elseif not moving and busy then
+		set(m.leftWrist, A(0.045 * handBeat, 0, -0.025)); set(m.rightWrist, A(-0.075 * handBeat, 0, 0.025))
+	end
 	-- [관절별 감쇠] 큰 각도 변화는 회전 속도를 제한하고, 작은 변위는 프레임 독립 지수보간한다.
 	-- 시선은 천천히, 팔과 무릎은 빠르게 반응하며 보행 중 발목·무릎은 원래 접지 주기를 보존한다.
 	for _, joint in m do
@@ -3107,8 +3168,10 @@ function Pose.work(model, kind, t, moving)
 			if prev and not gaitJoint and (not moving or touched[joint]) then
 				local head = joint == m.neck
 				local body = joint == m.waist or joint == m.root
-				local rate = if head then 9 elseif body then 11
-					elseif joint == m.leftArm or joint == m.rightArm then 15 else 14
+				local rate = if head then 17 elseif body then 15
+					elseif joint == m.leftWrist or joint == m.rightWrist then 28
+					elseif joint == m.leftElbow or joint == m.rightElbow then 25
+					elseif joint == m.leftArm or joint == m.rightArm then 22 else 15
 				local maxTurnPerSecond = if head then 4.5 elseif body then 5.5 else 9
 				local alpha = 1 - math.exp(-rate * dt)
 				local _, angle = (prev:ToObjectSpace(target)):ToAxisAngle()
@@ -3178,7 +3241,7 @@ end
 -- 게임의 공격 판정·스킬 수치·저장 구조는 변경하지 않는다.
 -- state: idle, walk, run, attack, shoot, reload, guard, hurt, cheer, talk
 -- progress: 동작 진행률(0~1), t: 누적 시간(초)
-function Pose.makeR15Action(model, state, progress, t, moveEffort)
+function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
 	local m = rigMotors[model]
 	if not m then return false end
 	if UserInputService.TouchEnabled and model:GetAttribute("NpcAssetProfile") then
@@ -3278,6 +3341,11 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 		local companionRun = run and companionMove
 		-- [실제 이동 연동] 느리게 접근하면 팔·발걸음이 줄고 전속력에서만 크게 뛴다.
 		local speedStride = if companionMove then 0.42 + 0.58 * math.clamp(tonumber(moveEffort) or 1, 0.12, 1) else 1
+		if not companionMove and moveEffort ~= nil then
+			local wanted = math.clamp(tonumber(moveEffort) or 1, 0.12, 1)
+			blend.gaitEffort = (blend.gaitEffort or wanted) + (wanted - (blend.gaitEffort or wanted)) * (1 - math.exp(-12 * turnDt))
+			speedStride = 0.42 + 0.58 * blend.gaitEffort
+		end
 		-- [발걸음] 걷기·달리기 모두 이동거리로 받은 위상을 사용한다.
 		local w = time
 		local s, c = math.sin(w), math.cos(w)
@@ -3286,25 +3354,35 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 		local kneeAmp = (if run then 1.22 else 0.84) * stride * (if companionRun then 1.15 else 1) * speedStride
 		-- [동료 축발] 관절 각도를 일정하게 왕복시키는 인형식 보행 대신 착지-밀기-들기 위상을 나눈다.
 		local pushL, pushR = math.max(0, -s), math.max(0, s)
-		set(m.leftLeg, A(s * amp + (if companionRun then -pushL * 0.10 else 0), 0, 0))
-		set(m.rightLeg, A(-s * amp + (if companionRun then -pushR * 0.10 else 0), 0, 0))
+		-- [주민 지지발] 발 들기(sin)와 다리 전후 이동(-cos)을 분리한다.
+		-- 들린 발은 뒤에서 앞으로, 지지발은 앞에서 뒤로만 이동하며 기존 거리 기반 주기를 유지한다.
+		local residentWalk = model.Name == "Villager" and not companionMove and not run and moveEffort ~= nil
+		local hipSwing = if residentWalk then -c else s
+		set(m.leftLeg, A(hipSwing * amp + (if companionRun then -pushL * 0.10 else 0), 0, 0))
+		set(m.rightLeg, A(-hipSwing * amp + (if companionRun then -pushR * 0.10 else 0), 0, 0))
 		-- 무릎은 다리가 앞으로 나올 때 접힌다 (R15 무릎은 음수 방향이 접힘)
 		-- [실제 발 내딛기] 다리가 전방으로 스윙할 때만 무릎이 접히고
 		-- 착지·후방 밀기 때는 펴진다. 독립 코사인 위상으로 생기던 역관절을 방지한다.
 		local liftL, liftR = math.max(0, s), math.max(0, -s)
 		set(m.leftKnee, A(-(0.06 + liftL * kneeAmp * 0.78), 0, 0))
 		set(m.rightKnee, A(-(0.06 + liftR * kneeAmp * 0.78), 0, 0))
-		-- [착지 발목] 이동 중 발끝이 지면에 박히지 않도록 들린 발만 더 굽힌다.
-		set(m.leftAnkle, A(-s * 0.13 + liftL * 0.19 + (if companionRun then pushL * 0.12 else 0), 0, 0))
-		set(m.rightAnkle, A(s * 0.13 + liftR * 0.19 + (if companionRun then pushR * 0.12 else 0), 0, 0))
+		-- [주민 발 하중] 기존 거리 기반 위상에서 뒤꿈치 착지와 발끝 밀기를 분리한다.
+		-- 전방 스윙 종료/시작에 각각 부드러운 회전 봉우리를 두고 중간 지지에서는 기존 자세를 보존한다.
+		-- 실제 위치·충돌 판정·동료 및 전투 캐릭터의 보행은 변경하지 않는다.
+		local residentRoll = if model.Name == "Villager" and not companionMove then stride * speedStride * (if run then 0.65 else 1) else 0
+		local heelL, toeL = math.max(0, -c)^4, math.max(0, c)^4
+		local rollL = (toeL * 0.16 - heelL * 0.10) * residentRoll
+		local rollR = (heelL * 0.16 - toeL * 0.10) * residentRoll
+		set(m.leftAnkle, A(-s * 0.13 + liftL * 0.19 + (if companionRun then pushL * 0.12 else 0) + rollL, 0, 0))
+		set(m.rightAnkle, A(s * 0.13 + liftR * 0.19 + (if companionRun then pushR * 0.12 else 0) + rollR, 0, 0))
 		-- 반대 다리와 교차하는 팔. 앞팔은 충분히 나가되 뒤팔은 짧게 흔들어
 		-- 뒤로 과하게 꺾이거나 등 뒤에 고정돼 보이지 않게 한다 (R15 전방 = 양의 X 회전).
 		-- [팔-다리 역위상] 짧은 후방 스윙 때문에 교차가 사라진 회귀 수정. 팔 전후 비대칭은 유지한다.
 		-- [실제 스튜디오 회귀] 노인·중갑병의 짧은 보폭에서도 팔·반대 다리 교차가 식별되도록 조절한다.
 		local armForward = (if run then 0.90 else 0.68) * stride * (if companionRun then 1.18 else 1) * speedStride
 		local armBack = (if run then 0.49 else 0.42) * stride * (if companionRun then 1.1 else 1) * speedStride
-		local leftForward, rightForward = math.max(0, -s), math.max(0, s)
-		local leftBack, rightBack = math.max(0, s), math.max(0, -s)
+		local leftForward, rightForward = math.max(0, -hipSwing), math.max(0, hipSwing)
+		local leftBack, rightBack = math.max(0, hipSwing), math.max(0, -hipSwing)
 		set(m.leftArm, A(leftForward * armForward - leftBack * armBack, 0, 0.06))
 		set(m.rightArm, A(rightForward * armForward - rightBack * armBack, 0, -0.06))
 		-- 팔꿈치는 앞에 나오는 팔만 확실히 접고 뒤팔은 가볍게 구부린다.
@@ -3312,13 +3390,16 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 		local elbowBack = if run then 0.38 else 0.15
 		set(m.leftElbow, A(-(elbowBack + (elbowFront - elbowBack) * leftForward), 0, 0))
 		set(m.rightElbow, A(-(elbowBack + (elbowFront - elbowBack) * rightForward), 0, 0))
+		-- 팔꿈치보다 늦게 따라오는 손목과 뒤꿈치-발끝의 하중 전달. 실제 루트 이동은 그대로 둔다.
+		local wristLag = math.sin(w - 0.45) * 0.085 * stride * speedStride
+		set(m.leftWrist, A(wristLag, 0, -0.025)); set(m.rightWrist, A(-wristLag, 0, 0.025))
 		-- [지면 접지] 과도한 수직 바운스를 줄이고 하중 이동은 무릎·발목에 분산한다.
 		local bob = (math.cos(2 * w) * 0.5 + 0.5)
-			* (if companionMove then 0.022 elseif run then 0.095 else 0.04) * stride
+			* (if companionMove then 0.022 elseif run then 0.095 else 0.04) * stride * speedStride
 		-- 동료는 착지 순간 골반을 높이 띄우지 않는다. 비주얼 요철은 무릎·발목이 담당한다.
 		local lean = if motionStyle == "elder" then 0.12 elseif motionStyle == "nimble" then -0.06 else 0
 		-- [유기적 질주] 발이 지면을 차는 순간 골반 회전·어깨 반작용·시선 안정화를 각기 다른 위상으로 준다.
-		local pelvisShift = if companionRun then s * 0.055 * stride else 0
+		local pelvisShift = if companionRun then s * 0.055 * stride else s * 0.025 * stride * speedStride
 		set(m.root, CFrame.new(pelvisShift, bob, 0) * A((if companionRun then -0.20 elseif run then -0.13 else -0.03) + lean,
 			s * (if companionRun then 0.12 else 0.08), s * (if companionRun then 0.06 else 0.03)))
 		set(m.waist, A((if companionRun then -0.10 elseif run then -0.04 else 0) - lean * 0.4,
@@ -3370,8 +3451,15 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 	-- [선행 시선·후행 상체] 역할과 관계없이 기존 이동·대기 자세 위에 작은 회전 반작용만 합성한다.
 	if state == "idle" or state == "walk" or state == "run" then
 		local turn = blend.turn or 0
-		if m.neck then m.neck.Transform = m.neck.Transform * A(0, -turn * 0.85, 0) end
-		if m.waist then m.waist.Transform = m.waist.Transform * A(0, -turn * 0.42, 0) end
+		if state == "idle" then
+			set(m.leftWrist, A(math.sin(time * 0.9 - 0.45) * 0.025, 0, -0.02))
+			set(m.rightWrist, A(-math.sin(time * 0.9 - 0.45) * 0.025, 0, 0.02))
+		end
+		-- [주민 선행 시선] 다음 승인된 경로 구간을 바라보되 기존 몸통 회전과 발 접지는 그대로 둔다.
+		-- 선택 인자이므로 다른 호출자와 전투 자세에는 영향을 주지 않는다.
+		local lead = if state == "walk" and model.Name == "Villager" then math.clamp(tonumber(gazeLead) or 0, -0.45, 0.45) else 0
+		if m.neck then m.neck.Transform = m.neck.Transform * A(0, math.clamp(-turn * 0.85 + lead, -0.55, 0.55), 0) end
+		if m.waist then m.waist.Transform = m.waist.Transform * A(0, math.clamp(-turn * 0.42 + lead * 0.25, -0.30, 0.30), 0) end
 		if m.leftLeg then m.leftLeg.Transform = m.leftLeg.Transform * A(0, turn * 0.14, 0) end
 		if m.rightLeg then m.rightLeg.Transform = m.rightLeg.Transform * A(0, turn * 0.14, 0) end
 	end
@@ -3386,7 +3474,7 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 	local poseDt = math.clamp(turnDt, 0, 1 / 20)
 	-- [모바일 관절 보간] 같은 프레임·같은 속도의 지수 계산은 관절 간 재사용한다.
 	-- 실제 보간이 필요한 속도만 계산하고 공격·전환 중에는 기존 분기를 그대로 따른다.
-	local alphaHead, alphaBody, alphaArm, alphaOther
+	local alphaHead, alphaBody, alphaArm, alphaOther, alphaElbow, alphaWrist
 	for _, joint in m do
 		if joint and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
 			local target = joint.Transform
@@ -3402,14 +3490,20 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 					local body = joint == m.waist
 					local alpha
 					if head then
-						alphaHead = alphaHead or (1 - math.exp(-10 * poseDt))
+						alphaHead = alphaHead or (1 - math.exp(-17 * poseDt))
 						alpha = alphaHead
 					elseif body then
-						alphaBody = alphaBody or (1 - math.exp(-12 * poseDt))
+						alphaBody = alphaBody or (1 - math.exp(-15 * poseDt))
 						alpha = alphaBody
 					elseif joint == m.leftArm or joint == m.rightArm then
-						alphaArm = alphaArm or (1 - math.exp(-19 * poseDt))
+						alphaArm = alphaArm or (1 - math.exp(-22 * poseDt))
 						alpha = alphaArm
+					elseif joint == m.leftElbow or joint == m.rightElbow then
+						alphaElbow = alphaElbow or (1 - math.exp(-25 * poseDt))
+						alpha = alphaElbow
+					elseif joint == m.leftWrist or joint == m.rightWrist then
+						alphaWrist = alphaWrist or (1 - math.exp(-28 * poseDt))
+						alpha = alphaWrist
 					else
 						alphaOther = alphaOther or (1 - math.exp(-17 * poseDt))
 						alpha = alphaOther

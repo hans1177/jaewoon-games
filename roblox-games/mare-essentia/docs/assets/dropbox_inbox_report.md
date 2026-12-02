@@ -1,9 +1,25 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-01 16:17 UTC
+갱신: 2026-12-02 00:22 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_bld_well.glb` | 후보 반입 |  |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_bld_well.glb.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_house_1.glb.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_house_1.glb` | 후보 반입 |  |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_house_2.glb.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_house_2.glb` | 후보 반입 |  |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_house_3.glb` | 후보 반입 |  |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_house_3.glb.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_plaza_center.glb` | 후보 반입 |  |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_plaza_center.glb.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_street_lamp.glb` | 후보 반입 |  |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_street_lamp.glb.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_bld_mill.glb` | 후보 반입 |  |
+| 2026-12-01T23:56Z | `/Vibe2Transfer/inbox/Town/wafrica_bld_mill.glb.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
+| 2026-12-01T18:47Z | `/Vibe2Transfer/inbox/Town/wafrica_bld_market_stalls.glb` | 후보 반입 |  |
+| 2026-12-01T18:47Z | `/Vibe2Transfer/inbox/Town/wafrica_bld_market_stalls.glb.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
 | 2026-12-01T16:17Z | `/Vibe2Transfer/inbox/People/acc_malabar_turban.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
 | 2026-12-01T16:17Z | `/Vibe2Transfer/inbox/People/acc_nordic_furhat.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
 | 2026-12-01T16:17Z | `/Vibe2Transfer/inbox/People/acc_nordic_furhat.glb` | 후보 반입 |  |
@@ -68,19 +84,3 @@
 | 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_france_female.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
 | 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_france_female.glb` | 후보 반입 |  |
 | 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_britain_female.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_china_male.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_china_male.glb` | 후보 반입 |  |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_desert_male.glb` | 후보 반입 |  |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_iberia_male.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_iberia_male.glb` | 후보 반입 |  |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_iberia_female.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_iberia_female.glb` | 후보 반입 |  |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_italy_male.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_italy_male.glb` | 후보 반입 |  |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_italy_female.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_italy_female.glb` | 후보 반입 |  |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_japan_male.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_japan_male.glb` | 후보 반입 |  |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_japan_female.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_japan_female.glb` | 후보 반입 |  |
-| 2026-12-01T15:09Z | `/Vibe2Transfer/inbox/People/hair_korea_male.license.json` | 거부 | 이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb) |
