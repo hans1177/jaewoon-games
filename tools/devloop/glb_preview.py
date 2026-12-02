@@ -414,12 +414,27 @@ def quality_view(before, after):
 
 
 def quality_result(rows):
+    import math
     if len(rows) != 12:
         raise ValueError("12각도 비교 누락")
+    # 생성 단계와 등록 단계에서 같은 수치 검증을 사용한다.
+    # 비정상 수치 또는 문자열 승인 표시는 후보 점수로 인정하지 않는다.
+    for row in rows:
+        if not isinstance(row, dict) or type(row.get("safe")) is not bool:
+            raise ValueError("시각 비교 안전 증빙 오류")
+        for key in ("gain", "silhouetteIoU"):
+            value = row.get(key)
+            if type(value) not in (int, float) or not math.isfinite(value):
+                raise ValueError("시각 비교 수치 오류: " + key)
+        if not 0 <= row["silhouetteIoU"] <= 1:
+            raise ValueError("실루엣 일치율 범위 오류")
     gains = [r["gain"] for r in rows]
     mean = sum(gains) / len(gains)
-    return {"eligible": all(r["safe"] for r in rows) and min(gains) >= -3.0 and mean >= 0.15,
-            "meanGain": mean, "worstGain": min(gains), "minSilhouetteIoU": min(r["silhouetteIoU"] for r in rows)}
+    worst_iou = min(r["silhouetteIoU"] for r in rows)
+    if not math.isfinite(mean):
+        raise ValueError("시각 비교 평균 수치 오류")
+    return {"eligible": all(r["safe"] is True for r in rows) and worst_iou >= 0.97 and min(gains) >= -3.0 and mean >= 0.15,
+            "meanGain": mean, "worstGain": min(gains), "minSilhouetteIoU": worst_iou}
 
 
 
