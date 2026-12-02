@@ -304752,6 +304752,154 @@
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
       "updatedAt": "2026-12-02T14:18:25.051Z"
+    },
+    {
+      "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:cec87971c8267dcaf3198beddef7d1d7e5cc5744",
+        "qa-auto-source-head:af507f0f0f699480fd2765f9864f1f78c6a49620",
+        "qa-auto-source-blob:5d8409439e435fa708252734a9d39314251ce9e0:roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "recovery-recovery-fa13ce37e94a9f8aa7bd",
+      "status": "queued",
+      "priority": "critical",
+      "department": "recovery",
+      "taskType": "bottleneck-repair",
+      "gameId": null,
+      "goal": "Inspect the exact failed official Studio common-motion conversion WALK at source revision 7787e50000a455f8f01d9d21259f509b6e267c05 and run 46901485009. Diagnose the existing capture workflow only; shared motion source is read-only context. If source repair is required, hand off the verified cause to the existing authorized asset development owner without granting source write authority here. Revalidate the identical motion atom after the verified repair, preserve hashes and N drive evidence, and never treat conversion as gameplay or release proof. Do not retry unchanged failing code.",
+      "responsibleFiles": [
+        ".github/workflows/devloop-studio.yml"
+      ],
+      "contextFiles": [
+        ".github/workflows/devloop-studio.yml",
+        "assets/roblox/common-motion-v1/RobloxCommonMotion.luau",
+        "assets/roblox/common-motion-v1/catalog.json",
+        "tools/company-development-roblox-studio-local-play.mjs"
+      ],
+      "failureStage": "DEPLOYMENT_ROBLOX_FREE_RUNNER_E_DRIVE_SPACE",
+      "failureSignature": "WORKFLOW_FAILED_FREE_RUNNER_E_DRIVE_SPACE",
+      "relatedTaskIds": [
+        "deployment:.github/workflows/devloop-studio.yml:7787e50000a455f8f01d9d21259f509b6e267c05:common-motion-WALK"
+      ],
+      "blockedTaskIds": [
+        "deployment:.github/workflows/devloop-studio.yml:7787e50000a455f8f01d9d21259f509b6e267c05:common-motion-WALK"
+      ],
+      "blastRadius": "deployment-workflow:.github/workflows/devloop-studio.yml",
+      "recurrenceCount": 1,
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "7787e50000a455f8f01d9d21259f509b6e267c05",
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "compareLastKnownGoodFirstBrokenCurrentRequired": false,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "saveMigrationValidationRequired": false,
+        "multiplayerLifecycleValidationRequired": false,
+        "multiplayerUserAssistanceRequired": false,
+        "multiplayerMinimumAutomatedClients": 0,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "repeatedSameApproachWithoutNewCausalEvidenceForbidden": false
+      },
+      "acceptanceCriteria": [
+        "repair only assigned responsible files",
+        "reproduce the exact failure before patch or preserve existing verified reproduction evidence",
+        "identify the causal responsible system before widening scope",
+        "produce a real responsible-source mutation before rerunning the same failed signature",
+        "unchanged-source revalidation is forbidden",
+        "rerun the original player-visible failure scenario after source mutation",
+        "validate affected game-state invariants",
+        "run impact-scoped regression",
+        "full regression fan-in remains required before acceptance",
+        "preserve verified checkpoint and gameplay semantics",
+        "no central policy write",
+        "no self acceptance"
+      ],
+      "verificationCommands": [
+        "IDENTIFY_EXACT_FAILURE_CAUSE",
+        "VERIFY_RESPONSIBLE_SOURCE_MUTATION",
+        "RERUN_EXACT_FAILED_STAGE",
+        "REVALIDATE_RELEVANT_QA_AND_REGRESSION",
+        "CANONICAL_REDEPLOY_ONLY_AFTER_REQUIRED_RELEASE_GATES",
+        "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
+      ],
+      "dependencies": [],
+      "retries": 0,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
+      "evidence": [
+        "deployment-failure-run:46901485009:1",
+        "deployment-workflow:.github/workflows/devloop-studio.yml",
+        "deployment-platform:ROBLOX",
+        "deployment-game:UNRESOLVED",
+        "deployment-head-sha:7787e50000a455f8f01d9d21259f509b6e267c05",
+        "studio-motion-atom:WALK",
+        "studio-motion-run:46901485009",
+        "deployment-production-class:UNVERIFIED",
+        "deployment-failed-job:CAPTURE",
+        "deployment-failed-step:FREE_RUNNER_E_DRIVE_SPACE",
+        "deployment-run-url:https://github.com/hans1177/jaewoon-games/actions/runs/46901485009",
+        "deployment-failure-triage:WORKFLOW_INFRASTRUCTURE_OR_UNRESOLVED_SOURCE",
+        "deployment-auto-redeploy:CANONICAL_VERIFIED_ONLY",
+        "deployment-release-gates:PRESERVED",
+        "source-mutation-required:YES",
+        "primary-ai-collaboration:REQUESTED",
+        "recovery-queue:recovery-fa13ce37e94a9f8aa7bd",
+        "recovery-exact-stage:DEPLOYMENT_ROBLOX_FREE_RUNNER_E_DRIVE_SPACE",
+        "system-ai-scoped-game-repair:NO",
+        "game-repair-mode:FOCUSED_REPAIR",
+        "game-repair-repeat-count:1",
+        "game-repair-save-migration:NOT_APPLICABLE",
+        "game-repair-multiplayer-lifecycle:NOT_APPLICABLE",
+        "learning-route:existing-vibe-learning-motor",
+        "primary-ai-collaboration-task:recovery-recovery-fa13ce37e94a9f8aa7bd"
+      ],
+      "supervisorReviewRequired": true,
+      "workerSelfAcceptance": false,
+      "learningCandidate": true,
+      "createdAt": "2026-12-02T14:27:26.014Z",
+      "updatedAt": "2026-12-02T14:27:26.014Z"
     }
   ],
   "qaAssignmentReceipts": [
@@ -304924,6 +305072,11 @@
       "runId": "46865324848",
       "head": "c37db3df23c75ae8dda6bcf5d6733a108461236a",
       "createdAt": "2026-12-02T10:51:04.000Z"
+    },
+    {
+      "runId": "46900244057",
+      "head": "af507f0f0f699480fd2765f9864f1f78c6a49620",
+      "createdAt": "2026-12-02T14:14:09.000Z"
     }
   ]
 }
