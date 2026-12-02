@@ -3346,9 +3346,15 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 		local liftL, liftR = math.max(0, s), math.max(0, -s)
 		set(m.leftKnee, A(-(0.06 + liftL * kneeAmp * 0.78), 0, 0))
 		set(m.rightKnee, A(-(0.06 + liftR * kneeAmp * 0.78), 0, 0))
-		-- [착지 발목] 이동 중 발끝이 지면에 박히지 않도록 들린 발만 더 굽힌다.
-		set(m.leftAnkle, A(-s * 0.13 + liftL * 0.19 + (if companionRun then pushL * 0.12 else 0), 0, 0))
-		set(m.rightAnkle, A(s * 0.13 + liftR * 0.19 + (if companionRun then pushR * 0.12 else 0), 0, 0))
+		-- [주민 발 하중] 기존 거리 기반 위상에서 뒤꿈치 착지와 발끝 밀기를 분리한다.
+		-- 전방 스윙 종료/시작에 각각 부드러운 회전 봉우리를 두고 중간 지지에서는 기존 자세를 보존한다.
+		-- 실제 위치·충돌 판정·동료 및 전투 캐릭터의 보행은 변경하지 않는다.
+		local residentRoll = if model.Name == "Villager" and not companionMove then stride * speedStride * (if run then 0.65 else 1) else 0
+		local heelL, toeL = math.max(0, -c)^4, math.max(0, c)^4
+		local rollL = (toeL * 0.16 - heelL * 0.10) * residentRoll
+		local rollR = (heelL * 0.16 - toeL * 0.10) * residentRoll
+		set(m.leftAnkle, A(-s * 0.13 + liftL * 0.19 + (if companionRun then pushL * 0.12 else 0) + rollL, 0, 0))
+		set(m.rightAnkle, A(s * 0.13 + liftR * 0.19 + (if companionRun then pushR * 0.12 else 0) + rollR, 0, 0))
 		-- 반대 다리와 교차하는 팔. 앞팔은 충분히 나가되 뒤팔은 짧게 흔들어
 		-- 뒤로 과하게 꺾이거나 등 뒤에 고정돼 보이지 않게 한다 (R15 전방 = 양의 X 회전).
 		-- [팔-다리 역위상] 짧은 후방 스윙 때문에 교차가 사라진 회귀 수정. 팔 전후 비대칭은 유지한다.

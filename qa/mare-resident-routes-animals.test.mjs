@@ -166,3 +166,30 @@ test('주민은 주인공과 같은 실제 15개 관절 채널 및 손목 반응
   }
   assert.equal(cases,4320);
 });
+
+test('주민 발목은 거리 위상에 맞춰 양발의 뒤꿈치 착지와 발끝 밀기를 교대로 표현한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['model.Name == "Villager" and not companionMove then stride * speedStride','local heelL, toeL = math.max(0, -c)^4, math.max(0, c)^4','(toeL * 0.16 - heelL * 0.10) * residentRoll','(heelL * 0.16 - toeL * 0.10) * residentRoll','pushL * 0.12 else 0) + rollL','pushR * 0.12 else 0) + rollR']) assert.ok(pose.includes(pin),pin);
+  const roll=(phase,scale)=>{
+    const c=Math.cos(phase),heel=Math.max(0,-c)**4,toe=Math.max(0,c)**4;
+    return [(toe*.16-heel*.10)*scale,(heel*.16-toe*.10)*scale];
+  };
+  let cases=0;
+  for(const stride of [.7,.84,1,1.1])for(const effort of [.12,.5,1])for(const run of [false,true])for(const resident of [false,true]){
+    const scale=resident?stride*(.42+.58*effort)*(run?.65:1):0;
+    for(let i=0;i<120;i++){
+      const phase=i*Math.PI/60,[l,r]=roll(phase,scale),[nextL,nextR]=roll(phase+Math.PI,scale);
+      assert.ok(l>=-.10*scale-1e-9&&l<=.16*scale+1e-9);
+      assert.ok(r>=-.10*scale-1e-9&&r<=.16*scale+1e-9);
+      assert.ok(Math.abs(l-nextR)<1e-9&&Math.abs(r-nextL)<1e-9);
+      const [nearL,nearR]=roll(phase+.0001,scale);
+      assert.ok(Math.abs(nearL-l)<.001&&Math.abs(nearR-r)<.001);
+      cases++;
+    }
+    assert.ok(Math.abs(roll(0,scale)[0]-.16*scale)<1e-9);
+    assert.ok(Math.abs(roll(Math.PI,scale)[0]+.10*scale)<1e-9);
+    assert.ok(Math.abs(roll(Math.PI/2,scale)[0])<1e-9);
+    assert.ok(Math.abs(roll(Math.PI/2,scale)[1])<1e-9);
+  }
+  assert.equal(cases,5760);
+});
