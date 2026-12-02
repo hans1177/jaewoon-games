@@ -3409,7 +3409,8 @@ test('오너 자체 주민 외형 예외는 복장 헤어 착용 장신구에만
   assert.ok(upload.includes("sourceLicense.license !== 'CC0-1.0' && !projectResidentAppearance"));
   assert.ok(upload.includes('sourceLicense.reviewedSha256 !== digest'));
   assert.ok(upload.includes('R15_PROJECT_APPEARANCE_GEOMETRY_PBR_INVALID'));
-  assert.ok(upload.includes('triangles > 10000 || triangles !== sourceLicense.triangles'));
+  assert.ok(upload.includes('const beardLimit = ') && upload.includes(' ? 6000 : 10000;'));
+  assert.ok(upload.includes('triangles <= 0 || triangles > beardLimit || triangles !== sourceLicense.triangles'));
   const wanted=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
   assert.ok(wanted.includes('0 < geometry["triangles"] <= 10000'));
   assert.ok(upload.includes('sourceLicense.visualQualityApproved !== true'));
@@ -3427,7 +3428,7 @@ test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing
     'from pathlib import Path',
     'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
     'fns=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("blob_sha","check_model_proof")]',
-    'ns={"hashlib":hashlib,"json":json,"os":os,"re":re,"MAX_PROOF":262144,"MAX_MODEL":20971520}',
+    'ns={"hashlib":hashlib,"json":json,"os":os,"re":re,"struct":struct,"MAX_PROOF":262144,"MAX_MODEL":20971520}',
     'exec(compile(ast.Module(body=fns,type_ignores=[]),"proof","exec"),ns)',
     'check=ns["check_model_proof"]; blob=ns["blob_sha"]',
     'with tempfile.TemporaryDirectory() as temp:',
@@ -3485,4 +3486,29 @@ test('Mare Dropbox dry-run holds duplicate bytes and normalized destination conf
     'print("MARE_DROPBOX_BATCH_PREFLIGHT_PASS")'
   ].join('\n');
   assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_BATCH_PREFLIGHT_PASS/);
+});
+
+test('Mare GLB preflight rejects malformed containers even without optional mesh inspector',()=>{
+ const script=[
+  'import ast,json,struct,sys,types',
+  'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
+  'ns={"json":json,"MAX_MODEL":20*1024*1024,"MODEL_NOTES":{}}',
+  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="check_model"],type_ignores=[]),"model","exec"),ns)',
+  'sys.modules["glb_tool"]=types.SimpleNamespace(np=None)',
+  'check=ns["check_model"]',
+  'def chunk(kind,data): return struct.pack("<I4s",len(data),kind)+data',
+  'def glb(body,version=2,size=None): return struct.pack("<4sII",b"glTF",version,12+len(body) if size is None else size)+body',
+  'data=b\'{"asset":{"version":"2.0"}}\'; data+=b" "*((-len(data))%4)',
+  'body=chunk(b"JSON",data); good=glb(body)',
+  'assert check("asset.glb",good)[0]==("asset.glb",good)',
+  'assert check("asset.glb",glb(body,version=1))[1]=="GLB_HEADER_LENGTH_OR_VERSION_INVALID"',
+  'assert check("asset.glb",glb(body,size=1))[1]=="GLB_HEADER_LENGTH_OR_VERSION_INVALID"',
+  'assert check("asset.glb",glb(body[:-1]))[1]=="GLB_CHUNK_LENGTH_INVALID"',
+  'assert check("asset.glb",glb(chunk(b"JSON",b"xxxx")))[1]=="GLB_JSON_INVALID"',
+  'assert check("asset.glb",glb(chunk(b"JSON",b"{}  ")))[1]=="GLB_ASSET_VERSION_INVALID"',
+  'assert check("asset.glb",glb(body+body))[1]=="GLB_DUPLICATE_CORE_CHUNK"',
+  'assert check("asset.glb",glb(chunk(b"BIN\\x00",b"1234")))[1]=="GLB_JSON_CHUNK_REQUIRED"',
+  'print("MARE_GLB_CONTAINER_FIXTURES=8")'
+ ].join('\n');
+ assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_GLB_CONTAINER_FIXTURES=8/);
 });
