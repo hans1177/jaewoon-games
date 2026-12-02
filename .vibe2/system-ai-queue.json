@@ -129649,7 +129649,7 @@
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -129684,7 +129684,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 40,
-      "previousReservationId": "system-ai:46797344976:1",
+      "previousReservationId": "system-ai:46805950327:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -129692,12 +129692,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46805950327:1",
-      "reservedAt": "2026-12-02T04:05:21.585Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -131045,7 +131045,13 @@
         "model-output-sha256:51983319d153a2a410d3f111c7b4ec894da91589144b5705f825cbd10bedb967",
         "system-ai-handoff-to-reservation:system-ai:46797344976:1",
         "actions-run:46797344976",
-        "system-ai-handoff-to-reservation:system-ai:46805950327:1"
+        "system-ai-handoff-to-reservation:system-ai:46805950327:1",
+        "actions-run:46805950327",
+        "external-ai-raw-output-sha256:7cf6c097221ce6fbcd9df96a89c531a2b624a2001ebca990796d3eb359b39796",
+        "system-ai-applied-answer-sha256:40222f541b4895a4390a7bcffd753b21b0d7eb4ce48cfe541a45a00313451392",
+        "repair-strategy-fingerprint:87011a8335487e4b4107a1c7b6728492e18d4a1e57350936966072ac76a09e2a",
+        "failed-strategy-fingerprint:87011a8335487e4b4107a1c7b6728492e18d4a1e57350936966072ac76a09e2a",
+        "model-output-sha256:7cf6c097221ce6fbcd9df96a89c531a2b624a2001ebca990796d3eb359b39796"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1946,
@@ -131061,7 +131067,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-02T04:05:21.585Z"
+      "updatedAt": "2026-12-02T04:12:01.472Z"
     },
     {
       "id": "recovery-recovery-37392cc553524768aa02",
