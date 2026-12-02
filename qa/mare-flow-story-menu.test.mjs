@@ -2423,3 +2423,16 @@ test('탐험 추천은 서버 실제 해금·미발견 조건과 항해 후 조�
   assert.equal(eligible,!locked&&!blocked&&coal===2&&stock>=10);
  }
 });
+
+
+test('스튜디오 시설 아이콘 5개 검사는 최신 공통 모바일 규격과 실제 아틀라스를 확인한다',()=>{
+  const steps=JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/mare-qa-click.json`,'utf8')).filter(step=>step.code?.includes('FACILITY_ICON_SCALE:'));
+  assert.equal(steps.length,5);
+  for(const {code} of steps){
+    assert.ok(code.includes('WaitForChild("MobileUI"))'));
+    assert.ok(code.includes('icon.Size==UDim2.fromOffset(mobile.MenuIcon,mobile.MenuIcon)'));
+    assert.ok(code.includes('icon.Position.X.Offset==-mobile.MenuIcon/2'));
+    for(const token of ['FACILITY_ICON_NOT_INSIDE_TAB','TAB_ATLAS_IMAGE','TAB_ATLAS_CELL','TAB_ATLAS_MEANING']) assert.ok(code.includes(token),token);
+  }
+  assert.ok(mobile.MenuIcon+4<mobile.TabCompactHeight);
+});

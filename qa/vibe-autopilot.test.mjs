@@ -147,6 +147,8 @@ test('Studio 저장 스크립트는 UTF-8 파일로 실행하고 실패 원본 �
   const end=workflow.indexOf("          '@",start);
   assert.ok(start>=0 && end>start);
   const program=workflow.slice(start,end).split('\n').slice(1).map(line=>line.replace(/^ {10}/,'')).join('\n');
+  // Windows PowerShell의 코드페이지 변환에도 실행 문자열은 ASCII로 보존한다.
+  for(const line of program.split('\n').filter(line=>!/^\s*\/\//.test(line)&&!line.includes('/*'))) assert.doesNotMatch(line,/[^\x00-\x7f]/);
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'studio-archive-'));
   try {
     const dst=path.join(root,'archive'),out=path.join(root,'out'),file=path.join(root,'archive.cjs'),script=path.join(root,'script.json');
@@ -165,6 +167,7 @@ test('Studio 저장 스크립트는 UTF-8 파일로 실행하고 실패 원본 �
     assert.deepEqual(saved.errors,errors);
     assert.equal(saved.steps[0].status,'FAIL');
     assert.ok(saved.directiveCoverage.requirements.some(row=>row.requirement==='시설 메뉴 실제 전환'));
+    assert.ok(saved.directiveCoverage.unmapped.includes('마을 건물 간격과 전 구획 실측'));
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dst,'runs','12345','report.json'),'utf8')),raw);
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dst,'checks.json'),'utf8')),saved);
   } finally {fs.rmSync(root,{recursive:true,force:true});}
