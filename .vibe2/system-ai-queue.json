@@ -160888,7 +160888,7 @@
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -160922,7 +160922,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 5,
-      "previousReservationId": "system-ai:46902944192:1",
+      "previousReservationId": "system-ai:46905996111:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -160930,12 +160930,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46905996111:1",
-      "reservedAt": "2026-12-02T14:51:33.651Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -161201,7 +161201,13 @@
         "repair-strategy-fingerprint:ec1afcdc4a66e762a731c83f96f816ee5c3aa28728abc7286737b4d811c570a9",
         "failed-strategy-fingerprint:ec1afcdc4a66e762a731c83f96f816ee5c3aa28728abc7286737b4d811c570a9",
         "model-output-sha256:7f9bbb7df2bd0427f6b19b57dd860bf2b837ed33f452ad742083e706ab918e7d",
-        "system-ai-handoff-to-reservation:system-ai:46905996111:1"
+        "system-ai-handoff-to-reservation:system-ai:46905996111:1",
+        "actions-run:46905996111",
+        "external-ai-raw-output-sha256:fe1fad5dd59dc8ec1fadde59d867c3d5c3917f0e1bd22b3a23defb2cd1dce0eb",
+        "system-ai-applied-answer-sha256:f5fc5e53745700a0d641b29cd6dccf464031cf130114fab84e3a1d235a81e349",
+        "repair-strategy-fingerprint:b074cd889534af28a5512f11cf0cc41fe87f3872c6af8a240df970a679ccd0c9",
+        "failed-strategy-fingerprint:b074cd889534af28a5512f11cf0cc41fe87f3872c6af8a240df970a679ccd0c9",
+        "model-output-sha256:fe1fad5dd59dc8ec1fadde59d867c3d5c3917f0e1bd22b3a23defb2cd1dce0eb"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 302,
@@ -161217,7 +161223,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-12-02T14:51:33.651Z"
+      "updatedAt": "2026-12-02T15:00:26.210Z"
     },
     {
       "id": "marketing-seed-roblox-survival-horror-es-doors-pre-release-v1",
@@ -304647,7 +304653,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -304676,7 +304682,7 @@
         "marketing-lost-world-pre-release-v1"
       ],
       "blockedTaskIds": [],
-      "retries": 0,
+      "retries": 1,
       "recurrenceCount": 1,
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
@@ -304690,12 +304696,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46905996111:1",
-      "reservedAt": "2026-12-02T14:51:33.651Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "source-mutation-required-before-revalidation",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -304766,7 +304772,27 @@
         "system-ai-impact-score:2065",
         "system-ai-blocked-task-count:44",
         "system-ai-common-bottleneck:YES",
-        "system-ai-representative-canary:system-ai-implementation-failed"
+        "system-ai-representative-canary:system-ai-implementation-failed",
+        "actions-run:46905996111",
+        "external-ai-raw-output-sha256:8bf47f52ed4c4209177387eb776e4f4e21007893910b66242453cc0071de4209",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_d1fc214a9466b3499d56576b",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_b8d48cb4bef5453d919f5f04",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_107b55ca6e8e05ede28f9b9f",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_577a356116637ad2923c0bf8",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_2c0a700824026293385a417b",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_333cb035bd13d117708a9b9d",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_31bc6402f5611fd66c298fb4",
+        "learning-knowledge-id:EXPERIENCE:capability_ctrace_1f1be9a0c88f2a521e3fb20f",
+        "learning-knowledge-id:CODE_PATTERN:pat_1x7z0gk",
+        "learning-knowledge-id:CODE_PATTERN:pat_1xg0er9",
+        "system-ai-deep-reasoning:YES",
+        "system-ai-critic-verdict:PASS",
+        "system-ai-critic-decision-sha256:4e8f0f1652d516b425801b91a64f6bdd89bacb46c1d9b3d5fef2e9df04ea9cf1",
+        "system-ai-applied-answer-sha256:db2bd0733037172db3007933bfc88f2bd1c0b25b41512fab2047c00d72001f09",
+        "repair-strategy-fingerprint:172cecb988d75932bd27faea2baa18b97bd789676f41d85bc5cec9eff7591046",
+        "failed-strategy-fingerprint:172cecb988d75932bd27faea2baa18b97bd789676f41d85bc5cec9eff7591046",
+        "model-output-sha256:8bf47f52ed4c4209177387eb776e4f4e21007893910b66242453cc0071de4209",
+        "source-mutation-gate:BLOCKED_UNCHANGED_SOURCE_REVALIDATION"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2065,
@@ -304782,7 +304808,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2026-12-02T14:51:33.651Z"
+      "updatedAt": "2026-12-02T15:00:26.210Z"
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -304982,6 +305008,7 @@
       "department": "recovery",
       "taskType": "bottleneck-repair",
       "gameId": "mare-essentia",
+      "jointDecisionRequired": false,
       "goal": "Studio runtime source is unresolved. Inspect the exact official Studio run and archived evidence first. The assigned workflow file is for diagnostic and capture-reliability repair only; do not treat unknown game source as an infrastructure defect, invent source files, or change gameplay to hide the failure. Preserve unresolved evidence for canonical Vibe game-source intake. Analyze the exact failed ROBLOX deployment stage LAUNCH_STUDIO_RUN_SCRIPT_CAPTURE_FRAMES for mare-essentia using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.",
       "responsibleFiles": [
         ".github/workflows/devloop-studio.yml"
@@ -304990,36 +305017,7 @@
         ".github/workflows/devloop-studio.yml",
         "roblox-games/mare-essentia"
       ],
-      "failureStage": "STUDIO_EXECUTION",
-      "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
-      "relatedTaskIds": [
-        "deployment:.github/workflows/devloop-studio.yml:7787e50000a455f8f01d9d21259f509b6e267c05:mare-essentia"
-      ],
-      "blockedTaskIds": [
-        "deployment:.github/workflows/devloop-studio.yml:7787e50000a455f8f01d9d21259f509b6e267c05:mare-essentia"
-      ],
-      "blastRadius": "deployment-workflow:.github/workflows/devloop-studio.yml",
-      "recurrenceCount": 1,
-      "repairMode": "FOCUSED_REPAIR",
-      "userAssistanceRequired": false,
-      "sourceMutationRequired": true,
-      "sourceMutationBaseline": "7787e50000a455f8f01d9d21259f509b6e267c05",
-      "gameRepairContract": {
-        "version": 1,
-        "mode": "FOCUSED_REPAIR",
-        "prePatchReproductionRequired": true,
-        "causalResponsibleSystemRequired": true,
-        "compareLastKnownGoodFirstBrokenCurrentRequired": false,
-        "originalScenarioReplayRequired": true,
-        "invariantValidationRequired": true,
-        "saveMigrationValidationRequired": false,
-        "multiplayerLifecycleValidationRequired": false,
-        "multiplayerUserAssistanceRequired": false,
-        "multiplayerMinimumAutomatedClients": 0,
-        "impactRegressionRequired": true,
-        "fullRegressionFanInRequired": true,
-        "repeatedSameApproachWithoutNewCausalEvidenceForbidden": false
-      },
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "repair only assigned responsible files",
         "reproduce the exact failure before patch or preserve existing verified reproduction evidence",
@@ -305043,7 +305041,24 @@
         "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
       ],
       "dependencies": [],
+      "relatedTaskIds": [
+        "deployment:.github/workflows/devloop-studio.yml:7787e50000a455f8f01d9d21259f509b6e267c05:mare-essentia"
+      ],
+      "blockedTaskIds": [
+        "deployment:.github/workflows/devloop-studio.yml:7787e50000a455f8f01d9d21259f509b6e267c05:mare-essentia"
+      ],
       "retries": 0,
+      "recurrenceCount": 1,
+      "failureStage": "STUDIO_EXECUTION",
+      "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "deployment-workflow:.github/workflows/devloop-studio.yml",
+      "knownGoodRevision": null,
+      "repairRisk": 1,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "7787e50000a455f8f01d9d21259f509b6e267c05",
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "reservationId": null,
@@ -305083,8 +305098,8 @@
         "primary-ai-collaboration-task:recovery-recovery-b605d61fcfc3c7ec9357"
       ],
       "supervisorReviewRequired": true,
-      "workerSelfAcceptance": false,
-      "learningCandidate": true,
+      "impactScore": 0,
+      "impactComponents": null,
       "createdAt": "2026-12-02T14:55:27.565Z",
       "updatedAt": "2026-12-02T14:55:27.565Z"
     }
