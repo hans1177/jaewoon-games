@@ -209,17 +209,39 @@ for kind, folder in (("People", "people"), ("Town", "town")):
                 if not primitives:
                     raise ValueError("EMPTY_MESH")
                 complete = 0
-                for primitive in primitives:
-                    index = primitive.get("material")
-                    if type(index) is not int or not 0 <= index < len(materials):
-                        continue
-                    material = materials[index]
-                    pbr = material.get("pbrMetallicRoughness", {})
-                    maps = [pbr.get("baseColorTexture"), material.get("normalTexture"), pbr.get("metallicRoughnessTexture")]
-                    if "TEXCOORD_0" in primitive.get("attributes", {}) and all(isinstance(m, dict) and type(m.get("index")) is int and 0 <= m["index"] < len(doc.get("textures", [])) for m in maps):
-                        complete += 1
+                missing_materials = []
+                # [국소 재질 검수] 원본의 실제 메시/재질 이름과 빠진 채널을 기록한다.
+                # 정상 채널은 보존 대상이며, 이 목록은 가공 승인이나 등록 승인이 아니다.
+                for mesh_index, mesh in enumerate(doc["meshes"]):
+                    for primitive_index, primitive in enumerate(mesh["primitives"]):
+                        index = primitive.get("material")
+                        missing_channels = []
+                        if "TEXCOORD_0" not in primitive.get("attributes", {}):
+                            missing_channels.append("TEXCOORD_0")
+                        if type(index) is not int or not 0 <= index < len(materials):
+                            material = {}
+                            missing_channels.append("MATERIAL")
+                        else:
+                            material = materials[index]
+                            pbr = material.get("pbrMetallicRoughness", {})
+                            maps = (("baseColorTexture", pbr.get("baseColorTexture")),
+                                    ("normalTexture", material.get("normalTexture")),
+                                    ("metallicRoughnessTexture", pbr.get("metallicRoughnessTexture")))
+                            for channel, value in maps:
+                                if not (isinstance(value, dict) and type(value.get("index")) is int
+                                        and 0 <= value["index"] < len(doc.get("textures", []))):
+                                    missing_channels.append(channel)
+                        if not missing_channels:
+                            complete += 1
+                        elif kind == "People":
+                            missing_materials.append({"meshIndex": mesh_index, "primitiveIndex": primitive_index,
+                                "meshName": str(mesh.get("name", ""))[:120], "materialIndex": index,
+                                "materialName": str(material.get("name", ""))[:120],
+                                "missingChannels": missing_channels})
                 row.update(sourceSha256=digest, sourceGitBlobSha1=blob,
                            bytes=len(raw), primitiveCount=len(primitives), pbrDeclaredPrimitiveCount=complete)
+                if kind == "People":
+                    row["pbrMissingPrimitives"] = missing_materials
                 row["state"] = ("PBR_DECLARATIONS_MISSING" if kind == "People" and complete != len(primitives)
                                 else "SOURCE_REVIEW_REQUIRED")
         except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, struct.error) as exc:
