@@ -2576,8 +2576,9 @@ function Pose.work(model, kind, t, moving)
 		set(m.leftArm, A(0.95, 0, 0.12)); set(m.rightArm, A(0.95, 0, -0.12))
 		set(m.leftElbow, A(-0.38, 0, 0)); set(m.rightElbow, A(-0.38, 0, 0))
 		-- [하역꾼·짐꾼] 상체만 짐의 무게를 받는 자세로 숙이고 보행·발 접지는 유지한다.
-		set(m.waist, A(if moving then 0.16 else 0.10, 0, 0))
-		set(m.neck, A(if moving then -0.08 else -0.04, 0, 0))
+		local burden = if model:GetAttribute("LogisticsLoaded") == true then 1 elseif model:GetAttribute("MotionStyle") == "heavy" then 0.8 else 0.45
+		set(m.waist, A((if moving then 0.10 else 0.06) + burden * 0.10, 0, 0))
+		set(m.neck, A(-(if moving then 0.04 else 0.02) - burden * 0.05, 0, 0))
 	elseif kind == "look" then
 		-- 손을 흔들다 둘러보기로 돌아왔을 때 팔이 허공에 남지 않도록 중립으로 복귀.
 		if not moving then
@@ -3166,8 +3167,10 @@ function Pose.work(model, kind, t, moving)
 		local tempo = if profession == "smith" or profession == "carpenter" or profession == "shipwright" then 2.5
 			elseif profession == "tailor" or profession == "clerk" or profession == "royal_scribe" then 1.65
 			elseif profession == "fisher" or profession == "docker" then 1.9 else 2.05
-		local beat = math.sin(t * tempo + (model:GetAttribute("MotionPersonality") or 1) * 0.8)
-		local settle = math.max(0, beat)
+		local persona = math.clamp(tonumber(model:GetAttribute("MotionPersonality")) or 1, 1, 3)
+		local beat = math.sin(t * tempo * (0.92 + persona * 0.04) + persona * 0.8)
+		-- 손은 직업의 원래 주기를 유지하고 체중 이동만 개인별 강도로 표현한다.
+		local settle = math.max(0, beat) * (0.82 + persona * 0.06)
 		add(m.root, CFrame.new(0, -0.025 * settle, 0.015 * beat))
 		add(m.waist, A(0.035 * settle, 0.035 * beat, 0))
 		add(m.neck, A(-0.035 * settle, 0.045 * beat, 0))
