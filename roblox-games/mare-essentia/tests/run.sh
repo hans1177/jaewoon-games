@@ -26,8 +26,6 @@ if [[ -n "$scope_file" && -s "$scope_file" ]]; then
   if (( scope_safe && scene_changed )); then qa_scope=scene; fi
 fi
 if [[ "${1:-}" == scope ]]; then printf '%s\n' "$qa_scope"; exit 0; fi
-echo "MARE_DEVELOPMENT_QA_SCOPE=$qa_scope"
-echo "MARE_DEVELOPMENT_QA_REQUIRED=SYNTAX,TYPE,CHANGED_FEATURE,DUPLICATE"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -55,6 +53,9 @@ if [ "${1:-}" = "catalog" ]; then
   (cd "$TMP" && "$LUAU" gen_catalog.luau)
   exit 0
 fi
+
+echo "MARE_DEVELOPMENT_QA_SCOPE=$qa_scope"
+echo "MARE_DEVELOPMENT_QA_REQUIRED=SYNTAX,TYPE,CHANGED_FEATURE,DUPLICATE"
 
 echo "== 린트(반복 실수 패턴) =="
 LINT="$ROOT/../../tools/devloop/lint_luau.py"
@@ -175,13 +176,15 @@ if command -v "$COMPILE" >/dev/null 2>&1 || [ -x "$COMPILE" ]; then
   "$COMPILE" --null "$ROOT/src/ReplicatedStorage/Shared/CardSymbols.luau" >/dev/null
   "$COMPILE" --null "$ROOT/src/ReplicatedStorage/Shared/CardTheme.luau" >/dev/null
   "$COMPILE" --null "$ROOT/src/ReplicatedStorage/Shared/VoyageScene.luau" >/dev/null
-  # 기존 고정 검사 외 모든 변경 소스의 문법도 확인한다. 전체 모드에서는 모든 원본을 컴파일한다.
+  # 장면 전용 검사에는 위의 기존 책임 파일만 컴파일한다. 전체 모드에서 다른 원본도 검증한다.
+  if [[ "$qa_scope" != scene ]]; then
   while IFS= read -r -d '' source; do
     case "$source" in
       "$ROOT/src/StarterPlayer/Game.client.luau"|"$ROOT/src/ReplicatedStorage/Shared/FieldScene.luau"|"$ROOT/src/ReplicatedStorage/Shared/PortScene.luau"|"$ROOT/src/ReplicatedStorage/Shared/Pose.luau"|"$ROOT/src/ReplicatedStorage/Shared/NavalBattle.luau"|"$ROOT/src/ReplicatedStorage/Shared/CardSymbols.luau"|"$ROOT/src/ReplicatedStorage/Shared/CardTheme.luau"|"$ROOT/src/ReplicatedStorage/Shared/VoyageScene.luau") continue;;
     esac
     "$COMPILE" --null "$source" >/dev/null
   done < <(find "$ROOT/src" -type f -name '*.luau' -print0)
+  fi
 else
   echo "MARE_SYNTAX_COMPILER_MISSING" >&2; exit 1
 fi
