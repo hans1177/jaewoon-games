@@ -53,6 +53,20 @@ test('문화권별 기본 헤어 8슬롯은 기존 원본을 공유하고 자체
   assert.match(spec, /동일한 원본 파일·등록 키를 공유/);
 });
 
+test('수염 6종은 등록 및 실제 로드 확인 후 별도 얼굴 슬롯으로 선택한다', () => {
+  const fit = pose.slice(pose.indexOf('local NPC_BEARD_FIT = {'), pose.indexOf('local NPC_CULTURE_BEARD = {'));
+  for (const name of ['hair_mustache','hair_goatee','hair_beard_long','hair_beard_curly','hair_beard_split','hair_beard_coiled']) assert.ok(fit.includes(name+' = {'));
+  const selection = pose.slice(pose.indexOf('local beardPersona ='), pose.indexOf('-- [주민 기본복 유지]'));
+  assert.match(selection, /model:GetAttribute\("Age"\) ~= "child"/);
+  assert.match(selection, /AssetIds\["People\/" \.\. choice\] and loaded and loaded:IsA\("Model"\)/);
+  assert.match(selection, /if not selected and detailAllowed and AssetIds\["People\/hair_beard"\]/);
+  assert.match(pose, /local beardFit = NPC_BEARD_FIT\[assetName\]/);
+  assert.match(pose, /not beardFit and assetName ~= cultureHair/);
+  assert.match(pose, /elseif npcOutfit and beardFit then/);
+  assert.match(pose, /NpcVisibleBeardMesh/);
+  assert.match(pose, /not NPC_BEARD_FIT\[string.match\(worn.Name/);
+});
+
 test('기존 장신구는 가시 헤어·허리 복장 경계와 제한된 이동량만 사용한다', () => {
   const layer = pose.slice(pose.indexOf('-- [기존 장신구 층 간격]'), pose.indexOf('for _, part in parts do', pose.indexOf('-- [기존 장신구 층 간격]')));
   assert.ok(layer.includes('target.CFrame:ToObjectSpace(skinCf)') && layer.includes('target.CFrame:ToObjectSpace(layerCf)'));

@@ -3457,3 +3457,32 @@ test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing
   assert.ok(code.includes('fn[:-4] + ".license.json"'));
   assert.ok(code.includes('pending_model_proof'));
 });
+
+test('Mare Dropbox dry-run holds duplicate bytes and normalized destination conflicts before registration',()=>{
+  const script=[
+    'import ast,datetime,hashlib,json,os,re,sys,tempfile',
+    'from pathlib import Path',
+    'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
+    'names=("main","blob_sha")',
+    'ns={"datetime":datetime,"hashlib":hashlib,"json":json,"os":os,"re":re,"sys":sys}',
+    'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names],type_ignores=[]),"inbox","exec"),ns)',
+    'with tempfile.TemporaryDirectory() as temp:',
+    '    root=Path(temp); prefix="/Vibe2Transfer/inbox"; approved=root/"approved.json"; approved.write_text("{}"); state=root/"state.json"',
+    '    data={"aa.png":b"duplicate","bb.png":b"duplicate","cc.png":b"first","cc.jpg":b"second","dd.png":b"unique"}',
+    '    state.write_text(json.dumps({"files":{prefix+"/Goods/aa.png":{"content_hash":"aa.png","status":"pending_batch_conflict"}}}))',
+    '    original=state.read_bytes(); logs=[]',
+    '    class Input:',
+    '        def __init__(self,folder): pass',
+    '        def list(self): return [{"path_display":prefix+"/Goods/"+name,"content_hash":name} for name in data]',
+    '        def download(self,path,limit): return data[path.split("/")[-1]]',
+    '        def move(self,*args): raise AssertionError("dry-run must not move")',
+    '    ns.update(Local=Input,STATE=str(state),APPROVED=str(approved),ROOT_FOLDER=prefix,IMAGE_KINDS={"Goods"},MODEL_KINDS=set(),NAME=re.compile(r"^[a-z0-9]+\\.(png|jpg)$"),MAX_IMAGE=1024,repo_hashes=lambda:{},check_image=lambda kind,fn,raw,tmp:((fn.split(".")[0]+".jpg",raw),None),MODEL_NOTES={},log=lambda *args:logs.append(" ".join(map(str,args))))',
+    '    sys.argv=["dropbox_inbox.py","--dry-run","--local",temp]; ns["main"]()',
+    '    assert state.read_bytes()==original and approved.read_text()=="{}"',
+    '    assert sum("BATCH_DUPLICATE_CONTENT" in line for line in logs)==2,logs',
+    '    assert sum("BATCH_DESTINATION_CONFLICT" in line for line in logs)==2,logs',
+    '    assert "DROPBOX_INBOX accepted=1 rejected=0 pending_batch_conflict=4" in logs,logs',
+    'print("MARE_DROPBOX_BATCH_PREFLIGHT_PASS")'
+  ].join('\n');
+  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_BATCH_PREFLIGHT_PASS/);
+});

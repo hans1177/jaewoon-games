@@ -1018,7 +1018,13 @@ export function planVibe59Repairs({failures=[],attempts=[],maxAttempts=3}={}){
   if(!Array.isArray(failures)||!Array.isArray(attempts))throw Error('VIBE59_REPAIR_INPUT');
   const limit=Math.max(1,Math.min(5,Math.floor(Number(maxAttempts)||3)));
   const observations=failures.slice(-16).map(x=>clean(typeof x==='string'?x:x?.message||x?.failure||x?.error||x?.reason)).filter(Boolean);
-  const classes=[...new Set(observations.map(classifyVibeRepairFailure))];
+  // 보호 상태와 책임 경계가 깨졌다면 일반 문법·성능 개선보다 먼저 복원한다.
+  // 같은 분류의 반복 로그는 전략 예산을 소모하지 않는다. 미분류는 증거 수집으로만 처리한다.
+  const classOrder=['PROTECTED_STATE','RESPONSIBILITY','LUAU_REGISTER_LIMIT','SYNTAX',
+    'TEST_OR_REGRESSION','RUNTIME','PERFORMANCE','UNKNOWN'];
+  const classes=[...new Set(observations.map(classifyVibeRepairFailure))]
+    .sort((a,b)=>(classOrder.indexOf(a)<0?classOrder.length:classOrder.indexOf(a))
+      -(classOrder.indexOf(b)<0?classOrder.length:classOrder.indexOf(b)));
   const prior=new Set(attempts.map(x=>clean(x?.fingerprint)).filter(Boolean));
   const mapping={
     // [컴파일 자동 복구] 지역변수 레지스터 초과는 문법 오류와 구분한다.

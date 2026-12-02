@@ -14464,6 +14464,13 @@ do
 				knowledgeStep = { text = site.name .. (if site.fieldCheckpoint then " 탐험 이어하기" else " 탐험하기"), why = "새 지식 발견 후 학자에게 보고", tab = "explore", siteId = site.id, progress = tostring(#site.observableCards) .. "개 조사 가능" .. (if rareCount > 0 then " · 희귀 이상 " .. rareCount .. "개" else "") }
 			elseif remoteStudy and PortData.Ports[remoteStudy.studyPortId] then
 				knowledgeStep = { text = PortData.Ports[remoteStudy.studyPortId].name .. " 문헌 연구", why = remoteStudy.source, tab = "route", portId = remoteStudy.studyPortId }
+			elseif pick and pick.discoveryDestination then
+				local clue = pick.discoveryDestination
+				if clue.portId == here then
+					knowledgeStep = { text = clue.name .. " 탐험 조건 확인", tab = "explore", siteId = clue.siteId, block = clue.blocked }
+				else
+					knowledgeStep = { text = clue.name .. " 발견 장소로 출항하기", tab = "route", portId = clue.portId, why = "목표 또는 선행 지식의 실제 탐험 장소" }
+				end
 			elseif isReportQuest and targetCard then
 				knowledgeStep = { text = "대상 지식의 보고 조건 확인", tab = "scholar", why = pick.summary }
 			elseif not targetCard and guide and guide.blockedCount > 0 then

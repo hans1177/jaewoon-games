@@ -2315,3 +2315,17 @@ test('최신 메뉴 배치와 조선소·항해 스크롤 복원은 기존 반�
    if(canvas>=viewport+saved) assert.equal(restored,saved);
  }
 });
+
+
+test('지식 의뢰의 미발견 선행 카드도 실제 탐험지 및 항로에 연결한다', () => {
+ const guide = game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ assert.ok(view.includes('table.find(site.pool, id)'));
+ assert.ok(view.includes('not state.discovered[id] and not S.Discovery.cardBlockReason(state, card)'));
+ assert.ok(view.includes('state.careers.adventure.level >= site.minLevel'));
+ assert.ok(view.includes('discoveryDestination = discoveryDestination'));
+ assert.ok(view.includes('if not state.reported[need] then table.insert(pending, need) end'));
+ assert.ok(guide.includes('elseif pick and pick.discoveryDestination then'));
+ assert.ok(guide.includes('tab = "explore", siteId = clue.siteId'));
+ assert.ok(guide.includes('tab = "route", portId = clue.portId'));
+ assert.ok(guide.indexOf('elseif pick and pick.discoveryDestination then') < guide.indexOf('if step.tab == "route" and step.portId then'));
+});

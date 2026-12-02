@@ -17,7 +17,7 @@
 비밀값은 환경변수(DROPBOX_APP_KEY / DROPBOX_APP_SECRET / DROPBOX_REFRESH_TOKEN)로만 받고 출력하지 않는다.
 사용: dropbox_inbox.py [--dry-run] [--local <폴더>]   (--local: 드롭박스 대신 로컬 폴더로 시험)
 """
-import base64, datetime, hashlib, io, json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import base64, datetime, hashlib, io, json, os, re, struct, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GAME = os.path.join(REPO, "roblox-games", "mare-essentia")
@@ -273,6 +273,43 @@ def check_model_proof(kind, fn, data, raw):
                     or proof.get("source") != "owner-directed-original-resident-appearance"
                     or proof.get("ownerDirective") != "2026-11-30" or proof.get("projectOriginal") is not True):
                 raise ValueError("MODEL_ORIGINAL_EXCEPTION_REQUIRED")
+            # 수염 원본은 실제 내장 텍스처와 삼각면을 확인한다. 승인 값을 만들거나 덮어쓰지 않는다.
+            if re.fullmatch(r"hair_(?:mustache|goatee|beard_(?:long|curly|split|coiled))\.glb", fn):
+                if proof.get("sourceSha256") != digest or proof.get("sourceGitBlobSha1") != blob_sha(data):
+                    raise ValueError("MODEL_BEARD_SOURCE_HASH")
+                if len(data) < 28 or struct.unpack_from("<4sII", data) != (b"glTF", 2, len(data)):
+                    raise ValueError("MODEL_BEARD_GLB_HEADER")
+                size, tag = struct.unpack_from("<II", data, 12)
+                end = 20 + size
+                if tag != 0x4e4f534a or end + 8 > len(data):
+                    raise ValueError("MODEL_BEARD_GLB_JSON")
+                gltf = json.loads(data[20:end])
+                bin_size, bin_tag = struct.unpack_from("<II", data, end)
+                if bin_tag != 0x004e4942 or end + 8 + bin_size != len(data):
+                    raise ValueError("MODEL_BEARD_GLB_BINARY")
+                from PIL import Image
+                triangles = 0
+                maps = {key: set() for key in ("pbrColorMap", "pbrNormalMap", "pbrRoughnessMetallicMap")}
+                for mesh in gltf.get("meshes", []):
+                    for primitive in mesh["primitives"]:
+                        count = gltf["accessors"][primitive["indices"]]["count"]
+                        if primitive.get("mode", 4) != 4 or count <= 0 or count % 3 or "TEXCOORD_0" not in primitive["attributes"]:
+                            raise ValueError("MODEL_BEARD_GEOMETRY")
+                        triangles += count // 3
+                        material = gltf["materials"][primitive["material"]]
+                        pbr = material["pbrMetallicRoughness"]
+                        for key, tex in (("pbrColorMap", pbr["baseColorTexture"]), ("pbrNormalMap", material["normalTexture"]), ("pbrRoughnessMetallicMap", pbr["metallicRoughnessTexture"])):
+                            img = gltf["images"][gltf["textures"][tex["index"]]["source"]]
+                            view = gltf["bufferViews"][img["bufferView"]]
+                            start, length = view.get("byteOffset", 0), view["byteLength"]
+                            if "uri" in img or view.get("buffer", 0) != 0 or start < 0 or length <= 0 or start + length > bin_size:
+                                raise ValueError("MODEL_BEARD_TEXTURE_RANGE")
+                            texture = data[end + 8 + start:end + 8 + start + length]
+                            with Image.open(io.BytesIO(texture)) as im:
+                                im.verify()
+                            maps[key].add(hashlib.sha256(texture).hexdigest())
+                if not 0 < triangles <= 6000 or triangles != proof.get("triangles") or not all(maps.values()):
+                    raise ValueError("MODEL_BEARD_BUDGET_OR_TEXTURE")
             # 등록기의 기존 R15/PBR/외형/해시 검사를 그대로 받는다.
             if (proof.get("reviewedSha256") != digest or proof.get("visualQualityApproved") is not True
                     or proof.get("historicalFitVerified") is not True or proof.get("r15FitQa") != "PASS"
@@ -322,7 +359,7 @@ def check_model_proof(kind, fn, data, raw):
         elif proof.get("derived") is not False or proof.get("commercialUseAllowed") is not True:
             raise ValueError("MODEL_ORIGINAL_CC0_EVIDENCE_REQUIRED")
         return proof, None
-    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, struct.error) as exc:
         reason = str(exc)
         return None, reason if re.fullmatch(r"MODEL_[A-Z_]+", reason) else "MODEL_PROOF_INVALID"
 
@@ -356,7 +393,7 @@ def main():
                     proof_entries.append(candidate)
         proof_hash = [item.get("content_hash") for item in proof_entries]
         prev = state["files"].get(path)
-        if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") != "recheck" and (
+        if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") not in ("recheck", "pending_batch_conflict") and (
                 not model or (prev.get("status") in ("accepted", "already_approved") and prev.get("proof_hash") == proof_hash)):
             if prev.get("status") != "pending_review":
                 continue
@@ -465,7 +502,30 @@ def main():
             rec.update(status="rejected", reason=why)
             rejected.append((path, why))
         state["files"][path] = rec
-    log(f"DROPBOX_INBOX accepted={len(accepted)} rejected={len(rejected)}")
+    # [등록 전 일괄 검사] 같은 회차 후보끼리도 최종 파일명과 실제 바이트 충돌을 확인한다.
+    # 모호한 후보는 모두 보류한다. 임의 선택·원본 이동·등록기 호출은 하지 않는다.
+    destinations, digests = {}, {}
+    for kind, name, data, digest, path, raw_proof, proof_path in accepted:
+        destination = (kind.lower(), name.lower())
+        destinations[destination] = destinations.get(destination, 0) + 1
+        digests[digest] = digests.get(digest, 0) + 1
+    eligible, conflict_count = [], 0
+    for row in accepted:
+        kind, name, data, digest, path, raw_proof, proof_path = row
+        reasons = []
+        if destinations[(kind.lower(), name.lower())] > 1:
+            reasons.append("BATCH_DESTINATION_CONFLICT")
+        if digests[digest] > 1:
+            reasons.append("BATCH_DUPLICATE_CONTENT")
+        if not reasons:
+            eligible.append(row)
+            continue
+        rec = state["files"][path]
+        rec.update(status="pending_batch_conflict", reason="; ".join(reasons))
+        conflict_count += 1
+        log("DROPBOX_INBOX_BATCH_CONFLICT", path, rec["reason"])
+    accepted = eligible
+    log(f"DROPBOX_INBOX accepted={len(accepted)} rejected={len(rejected)} pending_batch_conflict={conflict_count}")
     for p, why in rejected:
         log("  거부:", p, "—", why)
     if dry:
@@ -504,7 +564,7 @@ def main():
     lines = ["# 드롭박스 자동 인입 최근 결과", "", f"갱신: {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC", ""]
     rows = sorted(state["files"].items(), key=lambda kv: kv[1].get("at", ""), reverse=True)[:80]
     lines += ["| 시각 | 파일 | 결과 | 이유 |", "|---|---|---|---|"]
-    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "pending_model_proof": "모델 증빙·검수 대기", "already_approved": "동일 원본 보존", "recheck": "재검사"}
+    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "pending_model_proof": "모델 증빙·검수 대기", "pending_batch_conflict": "일괄 충돌 검수 대기", "already_approved": "동일 원본 보존", "recheck": "재검사"}
     for p, r in rows:
         lines.append(f"| {r.get('at','')} | `{p}` | {labels.get(r.get('status'), '미확인')} | {r.get('reason','')} |")
     open(report, "w", encoding="utf-8").write("\n".join(lines) + "\n")
