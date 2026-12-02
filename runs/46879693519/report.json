@@ -1,5 +1,5 @@
 {
- "sourceRevision": "c37db3df23c75ae8dda6bcf5d6733a108461236a",
+ "sourceRevision": "f4c31994aa874fe70bbf1f4b73eb1504472e267b",
  "log": [
   {
    "step": 1,
@@ -270,89 +270,19 @@
    "step": 55,
    "ctx": "Client",
    "out": "tab map\ntext"
-  },
-  {
-   "step": 57,
-   "ctx": "Client",
-   "out": "FACILITY_TAB_RUNTIME_PASS:map\ntext"
-  },
-  {
-   "step": 58,
-   "capture": "tab_map",
-   "files": 1
-  },
-  {
-   "step": 59,
-   "ctx": "Client",
-   "out": "TEXTS: 이스탄불 · 항만청 | 항해 | 999997749 | 자금 999,997,749코인\n화물 19/19 | ← 최근 메뉴 | 항해 | 외교 | 항로 | 해도 | 항해 기록\ntext"
-  },
-  {
-   "step": 60,
-   "ctx": "Client",
-   "out": "tab yard\ntext"
-  },
-  {
-   "step": 62,
-   "ctx": "Client",
-   "out": "FACILITY_TAB_RUNTIME_PASS:yard\ntext"
-  },
-  {
-   "step": 63,
-   "capture": "tab_yard",
-   "files": 1
-  },
-  {
-   "step": 64,
-   "ctx": "Client",
-   "out": "TEXTS: 이스탄불 · 조선소 | 성장 | 999997749 | ← 최근 메뉴 | 선장 | 조선소 | 동료 | 학자 | 연구 | 다음\ntext"
-  },
-  {
-   "step": 65,
-   "ctx": "Client",
-   "out": "tab quest\ntext"
-  },
-  {
-   "step": 67,
-   "ctx": "Client",
-   "out": "FACILITY_TAB_RUNTIME_PASS:quest\ntext"
-  },
-  {
-   "step": 68,
-   "capture": "tab_quest",
-   "files": 1
-  },
-  {
-   "step": 69,
-   "ctx": "Client",
-   "out": "QUEST_CREW_INTEGRATED_MENU_PASS\ntext"
-  },
-  {
-   "step": 70,
-   "ctx": "Client",
-   "out": "tab explore\ntext"
-  },
-  {
-   "step": 72,
-   "ctx": "Client",
-   "out": "FACILITY_TAB_RUNTIME_PASS:explore\ntext"
-  },
-  {
-   "step": 73,
-   "capture": "tab_explore",
-   "files": 1
   }
  ],
  "errors": [
-  "step74:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] uiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:30: DOCK_ART_SIZE_NOT_RESPONSIVE:Menu_route | text"
+  "step57:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] : sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:34: attempt to index nil with 'Parent' | text"
  ],
  "stepFailures": [
   {
-   "step": 74,
+   "step": 57,
    "type": "luau",
    "context": "Client",
-   "signature": "DOCK_ART_SIZE_NOT_RESPONSIVE",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:30: DOCK_ART_SIZE_NOT_RESPONSIVE:Menu_route | text",
-   "nextScreenshot": null,
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:34: attempt to index nil with 'Parent' | text",
+   "nextScreenshot": "tab_map",
    "continuation": "ABORT_REQUIRED"
   }
  ],
@@ -360,282 +290,282 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28001
+   "elapsedMs": 28008
   },
   {
    "step": 1,
    "type": "capture",
-   "elapsedMs": 2321
+   "elapsedMs": 2381
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 350
+   "elapsedMs": 315
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 305
+   "elapsedMs": 311
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 344
+   "elapsedMs": 337
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 403
+   "elapsedMs": 405
   },
   {
    "step": 6,
    "type": "click_from_luau",
-   "elapsedMs": 1494
+   "elapsedMs": 1552
   },
   {
    "step": 7,
    "type": "wait",
-   "elapsedMs": 2007
+   "elapsedMs": 2008
   },
   {
    "step": 8,
    "type": "capture",
-   "elapsedMs": 1454
+   "elapsedMs": 2218
   },
   {
    "step": 9,
    "type": "luau",
-   "elapsedMs": 575
+   "elapsedMs": 355
   },
   {
    "step": 10,
    "type": "wait",
-   "elapsedMs": 403
+   "elapsedMs": 401
   },
   {
    "step": 11,
    "type": "click_from_luau",
-   "elapsedMs": 1462
+   "elapsedMs": 1317
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 2010
+   "elapsedMs": 2008
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 1074
+   "elapsedMs": 1075
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 302
+   "elapsedMs": 317
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 402
+   "elapsedMs": 404
   },
   {
    "step": 16,
    "type": "click_from_luau",
-   "elapsedMs": 1263
+   "elapsedMs": 1478
   },
   {
    "step": 17,
    "type": "wait",
-   "elapsedMs": 1714
+   "elapsedMs": 1713
   },
   {
    "step": 18,
    "type": "capture",
-   "elapsedMs": 1587
+   "elapsedMs": 1722
   },
   {
    "step": 19,
    "type": "wait",
-   "elapsedMs": 1812
+   "elapsedMs": 1813
   },
   {
    "step": 20,
    "type": "capture",
-   "elapsedMs": 3448
+   "elapsedMs": 3433
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 1812
+   "elapsedMs": 1801
   },
   {
    "step": 22,
    "type": "capture",
-   "elapsedMs": 3970
+   "elapsedMs": 3979
   },
   {
    "step": 23,
    "type": "wait",
-   "elapsedMs": 3707
+   "elapsedMs": 3711
   },
   {
    "step": 24,
    "type": "capture",
-   "elapsedMs": 1868
+   "elapsedMs": 2062
   },
   {
    "step": 25,
    "type": "luau",
-   "elapsedMs": 3363
+   "elapsedMs": 3596
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 384
+   "elapsedMs": 391
   },
   {
    "step": 27,
    "type": "wait",
-   "elapsedMs": 2506
+   "elapsedMs": 2512
   },
   {
    "step": 28,
    "type": "capture",
-   "elapsedMs": 1847
+   "elapsedMs": 2003
   },
   {
    "step": 29,
    "type": "luau",
-   "elapsedMs": 1857
+   "elapsedMs": 1888
   },
   {
    "step": 30,
    "type": "luau",
-   "elapsedMs": 425
+   "elapsedMs": 388
   },
   {
    "step": 31,
    "type": "luau",
-   "elapsedMs": 481
+   "elapsedMs": 391
   },
   {
    "step": 32,
    "type": "wait",
-   "elapsedMs": 2513
+   "elapsedMs": 2506
   },
   {
    "step": 33,
    "type": "luau",
-   "elapsedMs": 676
+   "elapsedMs": 308
   },
   {
    "step": 34,
    "type": "capture",
-   "elapsedMs": 1194
+   "elapsedMs": 1523
   },
   {
    "step": 35,
    "type": "luau",
-   "elapsedMs": 389
+   "elapsedMs": 401
   },
   {
    "step": 36,
    "type": "luau",
-   "elapsedMs": 437
+   "elapsedMs": 393
   },
   {
    "step": 37,
    "type": "wait",
-   "elapsedMs": 2504
+   "elapsedMs": 2506
   },
   {
    "step": 38,
    "type": "luau",
-   "elapsedMs": 340
+   "elapsedMs": 227
   },
   {
    "step": 39,
    "type": "luau",
-   "elapsedMs": 399
+   "elapsedMs": 417
   },
   {
    "step": 40,
    "type": "capture",
-   "elapsedMs": 1619
+   "elapsedMs": 1547
   },
   {
    "step": 41,
    "type": "luau",
-   "elapsedMs": 398
+   "elapsedMs": 403
   },
   {
    "step": 42,
    "type": "click_from_luau",
-   "elapsedMs": 1588
+   "elapsedMs": 1547
   },
   {
    "step": 43,
    "type": "wait",
-   "elapsedMs": 858
+   "elapsedMs": 854
   },
   {
    "step": 44,
    "type": "luau",
-   "elapsedMs": 404
+   "elapsedMs": 354
   },
   {
    "step": 45,
    "type": "capture",
-   "elapsedMs": 1638
+   "elapsedMs": 1549
   },
   {
    "step": 46,
    "type": "luau",
-   "elapsedMs": 413
+   "elapsedMs": 412
   },
   {
    "step": 47,
    "type": "wait",
-   "elapsedMs": 2504
+   "elapsedMs": 2507
   },
   {
    "step": 48,
    "type": "luau",
-   "elapsedMs": 223
+   "elapsedMs": 94
   },
   {
    "step": 49,
    "type": "capture",
-   "elapsedMs": 1298
+   "elapsedMs": 1823
   },
   {
    "step": 50,
    "type": "luau",
-   "elapsedMs": 425
+   "elapsedMs": 426
   },
   {
    "step": 51,
    "type": "click_from_luau",
-   "elapsedMs": 1633
+   "elapsedMs": 1600
   },
   {
    "step": 52,
    "type": "wait",
-   "elapsedMs": 854
+   "elapsedMs": 855
   },
   {
    "step": 53,
    "type": "luau",
-   "elapsedMs": 421
+   "elapsedMs": 402
   },
   {
    "step": 54,
    "type": "capture",
-   "elapsedMs": 1323
+   "elapsedMs": 1665
   },
   {
    "step": 55,
    "type": "luau",
-   "elapsedMs": 436
+   "elapsedMs": 429
   },
   {
    "step": 56,
@@ -645,108 +575,29 @@
   {
    "step": 57,
    "type": "luau",
-   "elapsedMs": 108
-  },
-  {
-   "step": 58,
-   "type": "capture",
-   "elapsedMs": 1764
-  },
-  {
-   "step": 59,
-   "type": "luau",
-   "elapsedMs": 470
-  },
-  {
-   "step": 60,
-   "type": "luau",
-   "elapsedMs": 465
-  },
-  {
-   "step": 61,
-   "type": "wait",
-   "elapsedMs": 2508
-  },
-  {
-   "step": 62,
-   "type": "luau",
-   "elapsedMs": 225
-  },
-  {
-   "step": 63,
-   "type": "capture",
-   "elapsedMs": 1833
-  },
-  {
-   "step": 64,
-   "type": "luau",
-   "elapsedMs": 468
-  },
-  {
-   "step": 65,
-   "type": "luau",
-   "elapsedMs": 471
-  },
-  {
-   "step": 66,
-   "type": "wait",
-   "elapsedMs": 2508
-  },
-  {
-   "step": 67,
-   "type": "luau",
-   "elapsedMs": 606
-  },
-  {
-   "step": 68,
-   "type": "capture",
-   "elapsedMs": 1506
-  },
-  {
-   "step": 69,
-   "type": "luau",
-   "elapsedMs": 3344
-  },
-  {
-   "step": 70,
-   "type": "luau",
-   "elapsedMs": 218
-  },
-  {
-   "step": 71,
-   "type": "wait",
-   "elapsedMs": 2500
-  },
-  {
-   "step": 72,
-   "type": "luau",
-   "elapsedMs": 81
-  },
-  {
-   "step": 73,
-   "type": "capture",
-   "elapsedMs": 821
-  },
-  {
-   "step": 74,
-   "type": "luau",
-   "elapsedMs": 1044
+   "elapsedMs": 1630
   }
  ],
  "consoleCapture": {
   "captured": true,
-  "errorCount": 0,
+  "errorCount": 1,
   "warningCount": 0,
-  "errors": []
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "[MareEssentia] 모델 초기 로드 18개, 실패 0개, 대기 1095개, 필수 요청 종료 18/18, 경과 2.47초 [Game] call State true false 먼저 나라를 선택하세요 [QA] OK NewGame ottoman [QA] OK FEATURE Quest.Accept q_willow_field -> 퀘스트 수락: 강변의 버드나무 [QA] REJECTED Quest.Accept q_willow_notes -> 앞 단계 퀘스트를 먼저 끝내야 해요 [QA] REJECTED Quest.Accept q_willow_medicine -> 앞 단계 퀘스트를 먼저 끝내야 해요 [QA] OK FEATURE Quest.Accept q_first_trade -> 퀘스트 수락: 첫 납품 [QA] OK FEATURE Quest.Accept q_spices -> 퀘스트 수락: 향신료 주문 [QA] OK FEATURE Quest.Accept q_coal_run -> 퀘스트 수락: "
+   }
+  ]
  },
  "summary": {
   "plannedSteps": 1003,
-  "completedSteps": 75,
+  "completedSteps": 58,
   "plannedClicks": 12,
   "successfulClicks": 5,
   "skippedOptionalClicks": 0,
   "plannedFrames": 70,
-  "capturedFrames": 17,
+  "capturedFrames": 13,
   "abortedEarly": true
  },
  "visualSamples": [
@@ -756,7 +607,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 245687,
+      "bytes": 245617,
       "width": 0,
       "height": 0,
       "pass": true
@@ -779,7 +630,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 245111,
+      "bytes": 245334,
       "width": 0,
       "height": 0,
       "pass": true
@@ -794,7 +645,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 181241,
+      "bytes": 181233,
       "width": 0,
       "height": 0,
       "pass": true
@@ -809,7 +660,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 143017,
+      "bytes": 205978,
       "width": 0,
       "height": 0,
       "pass": true
@@ -833,7 +684,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 135301,
+      "bytes": 135256,
       "width": 0,
       "height": 0,
       "pass": true
@@ -857,7 +708,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 172183,
+      "bytes": 172294,
       "width": 0,
       "height": 0,
       "pass": true
@@ -881,7 +732,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 153922,
+      "bytes": 156532,
       "width": 0,
       "height": 0,
       "pass": true
@@ -894,7 +745,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.0260062217712402,
+    "brightness": 2.027120351791382,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -905,7 +756,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 161205,
+      "bytes": 164972,
       "width": 0,
       "height": 0,
       "pass": true
@@ -918,7 +769,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.0312774181365967,
+    "brightness": 2.0326356887817383,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -929,7 +780,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 134876,
+      "bytes": 137959,
       "width": 0,
       "height": 0,
       "pass": true
@@ -944,7 +795,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 186391,
+      "bytes": 186313,
       "width": 0,
       "height": 0,
       "pass": true
@@ -959,7 +810,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 133855,
+      "bytes": 136772,
       "width": 0,
       "height": 0,
       "pass": true
@@ -974,7 +825,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 172005,
+      "bytes": 172337,
       "width": 0,
       "height": 0,
       "pass": true
@@ -989,67 +840,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 199378,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "interaction": "FACILITY_TAB_route_TO_map"
-  },
-  {
-   "name": "tab_map",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 198740,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "interaction": "FACILITY_TAB_route_TO_map"
-  },
-  {
-   "name": "tab_yard",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 186606,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "interaction": "FACILITY_TAB_route_TO_map"
-  },
-  {
-   "name": "tab_quest",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 204141,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "interaction": "FACILITY_TAB_route_TO_map"
-  },
-  {
-   "name": "tab_explore",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 172814,
+      "bytes": 199408,
       "width": 0,
       "height": 0,
       "pass": true
@@ -1060,11 +851,11 @@
   }
  ],
  "abortDiagnostics": {
-  "step": 74,
+  "step": 57,
   "type": "luau",
-  "elapsedMs": 611,
+  "elapsedMs": 773,
   "context": "Client",
-  "lastScreenshot": "tab_explore",
+  "lastScreenshot": "qa_click_route_to_map",
   "lastClick": "qa_tab_route_to_map",
   "probes": {
    "Client": {
@@ -1092,7 +883,7 @@
   "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=138 sceneryExpected=17 sceneryFailed=0 missingLandmark=istanbul_landmark_base"
  ],
  "visualEvidence": {
-  "framesChecked": 17,
+  "framesChecked": 13,
   "framesWithInvalidSize": 0,
   "voyageSceneObserved": false,
   "departureObserved": false,
@@ -1102,10 +893,10 @@
  "compositeErrors": {
   "groups": [
    {
-    "signature": "DOCK_ART_SIZE_NOT_RESPONSIVE",
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
     "count": 1,
     "steps": [
-     74
+     57
     ],
     "screenshots": [],
     "screenshotFiles": [],
@@ -1114,8 +905,14 @@
   ],
   "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 928,
-  "consoleErrors": [],
+  "remainingSteps": 945,
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "[MareEssentia] 모델 초기 로드 18개, 실패 0개, 대기 1095개, 필수 요청 종료 18/18, 경과 2.47초 [Game] call State true false 먼저 나라를 선택하세요 [QA] OK NewGame ottoman [QA] OK FEATURE Quest.Accept q_willow_field -> 퀘스트 수락: 강변의 버드나무 [QA] REJECTED Quest.Accept q_willow_notes -> 앞 단계 퀘스트를 먼저 끝내야 해요 [QA] REJECTED Quest.Accept q_willow_medicine -> 앞 단계 퀘스트를 먼저 끝내야 해요 [QA] OK FEATURE Quest.Accept q_first_trade -> 퀘스트 수락: 첫 납품 [QA] OK FEATURE Quest.Accept q_spices -> 퀘스트 수락: 향신료 주문 [QA] OK FEATURE Quest.Accept q_coal_run -> 퀘스트 수락: "
+   }
+  ],
   "otherErrors": []
  }
 }
