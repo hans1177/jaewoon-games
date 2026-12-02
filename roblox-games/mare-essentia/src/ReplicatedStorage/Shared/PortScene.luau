@@ -10587,8 +10587,11 @@ function PortScene.build(info, onFacility)
 					local previous = w.lastPos or where
 					local alpha = 1 - math.exp(-math.max(2.4, (w.travelPace or 1) * (if lifeNeeds then ResidentLife.walkPace(lifeNeeds, w.life) else 1) * 5) * dt)
 					if not detourActive then where = previous:Lerp(where, alpha) end
-					local delta = where - previous
-					local moving = delta.Magnitude > 0.025
+					local delta = Vector3.new(where.X - previous.X, 0, where.Z - previous.Z)
+					local speed = delta.Magnitude / math.max(dt, 0.001)
+					-- 프레임률에 따라 제자리 발질과 미끄러짐이 바뀌지 않도록 속도 기준에 작은 히스테리시스를 둔다.
+					local moving = speed > (if w.wasWalking then 0.25 else 0.40)
+					w.wasWalking = moving
 					-- [마을 주민 정면] 멈춘 사람은 마지막 이동 방향을 유지한다.
 					-- 월드 +Z로 강제 회전하면 일부 주민이 앞서 바라보던 방향과 반대로 서게 된다.
 					local forward = if moving then delta.Unit else (w.lastFacing or w.base.LookVector)
@@ -10605,7 +10608,16 @@ function PortScene.build(info, onFacility)
 						end
 					end
 					local contact = Vector3.new(0, w.contactOffset or 0, 0)
-					w.model:PivotTo(CFrame.lookAt(where + contact, where + forward + contact))
+					-- 지형 높이는 몸의 전후 기울기로 전달하지 않고 수평 회전만 제한한다.
+					local flat = Vector3.new(forward.X, 0, forward.Z)
+					if flat.Magnitude > 0.001 then
+						local wanted = flat.Unit
+						local facing = w.renderFacing or wanted
+						local angle = math.atan2(facing:Cross(wanted).Y, facing:Dot(wanted))
+						w.renderFacing = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(angle, -5.5 * dt, 5.5 * dt)):VectorToWorldSpace(facing)
+					end
+					local rendered = w.renderFacing or Vector3.zAxis
+					w.model:PivotTo(CFrame.lookAt(where + contact, where + rendered + contact))
 					w.lastPos = where
 					if w.lastRoutine ~= routine then
 						w.lastRoutine = routine
@@ -10631,12 +10643,16 @@ function PortScene.build(info, onFacility)
 						end
 					end
 					-- 원거리에서도 실제 이동 위상은 유지하고 기존 근거리 예산 안에서만 관절을 계산한다.
-					if moving then w.travelled = (w.travelled or 0) + delta.Magnitude end
+					local moveEffort = math.clamp(delta.Magnitude / math.max(dt, 0.001) / 5.2, 0.12, 1)
+					if moving then
+						w.travelled = (w.travelled or 0) + delta.Magnitude
+						-- 짧은 보폭에 맞춰 이동거리당 발걸음 위상을 조절한다. 누적 위상은 정지/재출발 때 유지한다.
+						w.gaitPhase = ((w.gaitPhase or 0) + delta.Magnitude * (2 * math.pi / 5.2) / math.max(0.60, 0.42 + 0.58 * moveEffort)) % (2 * math.pi)
+					end
 					if fullMotion or (motionEye - where).Magnitude < motionRange then
 						if moving then
 							if w.life and w.propShown then setActivityProp(w, nil) end -- 걸을 땐 활동 소품을 내려놓는다
 							if w.speech and w.speech.Enabled then w.speech.Enabled = false end
-							local moveEffort = math.clamp(delta.Magnitude / math.max(dt, 0.001) / 5.2, 0.12, 1)
 							local gazeLead = 0
 							if gazeRoute and not yielding then
 								-- 수평 방향만 사용하며 가까운 주민의 기존 관절 계산 범위 안에서 처리한다.
@@ -10646,7 +10662,7 @@ function PortScene.build(info, onFacility)
 									gazeLead = math.clamp(math.atan2(cross, dot), -0.45, 0.45) * gazeWeight * (0.5 + 0.5 * moveEffort)
 								end
 							end
-							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2), moveEffort, gazeLead)
+							Pose.makeR15Action(w.model, "walk", 0, w.gaitPhase, moveEffort, gazeLead)
 						else
 							local roster = if w.life then ResidentLife.kindsFor(routine, w, w.lifeRow)
 								elseif routine == "work" then w.workKinds
@@ -11147,15 +11163,17 @@ function PortScene.build(info, onFacility)
 				-- [주민 출발·정지] 출발/도착 지점에서 실제로 멈췄으면 제자리 발질을 하지 않는다.
 				local walked = math.abs(d - (w.lastD or d))
 				w.lastD = d
-				moving = moving and walked > 0.006
+				moving = moving and walked / math.max(dt, 0.001) > (if w.wasWalking then 0.25 else 0.40)
+				w.wasWalking = moving
+				local moveEffort = math.clamp(walked / math.max(dt, 0.001) / 5.2, 0.12, 1)
 				if moving then
 					w.trav = (w.trav or 0) + walked
+					w.gaitPhase = ((w.gaitPhase or 0) + walked * (2 * math.pi / 5.2) / math.max(0.60, 0.42 + 0.58 * moveEffort)) % (2 * math.pi)
 				end
 				-- 원거리에서도 위치·보행 누적 거리는 유지하고 관절만 생략한다.
 				if fullMotion or (motionEye - pos).Magnitude < motionRange then
 					if moving then
-						Pose.makeR15Action(w.model, "walk", 0, w.trav * (2 * math.pi / 5.2),
-							math.clamp(walked / math.max(dt, 0.001) / 5.2, 0.12, 1))
+						Pose.makeR15Action(w.model, "walk", 0, w.gaitPhase, moveEffort)
 					else
 						Pose.makeR15Action(w.model, "idle", 0, now * w.speed + w.phase)
 					end
