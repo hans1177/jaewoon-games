@@ -10303,9 +10303,23 @@ function FieldScene.start(opts)
 			if #options == 0 then return end
 			-- 새 단계의 새 기술은 최소 한 번 반드시 보여 준 뒤 기존 기술과 섞는다.
 			local sk = options[math.random(1, #options)]
+			-- [두목 기술 순환] 기존 역할별 순서에서 다음 사용 가능 기술을 선택한다.
+			local pattern = BOSS_SKILLS[role] or BOSS_SKILLS.giant
+			if e.lastBossSkill then
+				local lastIndex = 0
+				for i, candidate in pattern do
+					if candidate.id == e.lastBossSkill then lastIndex = i break end
+				end
+				for step = 1, #pattern do
+					local candidate = pattern[(lastIndex + step - 1) % #pattern + 1]
+					if candidate.id ~= e.lastBossSkill and candidate.phase <= phase
+						and now >= (e.skillReady[candidate.id] or 0) then sk = candidate break end
+				end
+			end
 			for _, candidate in options do
 				if candidate.phase == phase and not e.skillReady[candidate.id] then sk = candidate break end
 			end
+			e.lastBossSkill = sk.id
 			e.skillReady[sk.id] = now + sk.cd
 			e.nextBossSkillAt = now + (if phase >= 4 then 3.5 elseif phase == 3 then 5 elseif phase == 2 then 6.5 else 8)
 			local origin = bossFeet(e)
@@ -10377,6 +10391,7 @@ function FieldScene.start(opts)
 				end
 			end
 			e.bossCast = c
+			e.model:SetAttribute("FieldAttackMissed", false)
 			pl.nextEnemyTurnAt = math.max(pl.nextEnemyTurnAt or 0, now + sk.warn + 0.2)
 			e.warnUntil = now + sk.warn
 			e.model:SetAttribute("FieldBossSkill", sk.id)
@@ -12222,7 +12237,9 @@ function FieldScene.start(opts)
 					end
 				end
 				FM.actor(e.fm, st, ph, visualDt, e.boss, if e.boss then 1.45 else 1.35, CFrame.new(0, bob, 0) * CFrame.Angles(lean, 0, roll),
-					(kindId == "archer" or e.throwAsset ~= nil) and wish < 0, nil,
+					(kindId == "archer" or e.throwAsset ~= nil) and wish < 0,
+					if e.bossCast and st == "ANTICIPATION" then e.bossCast.id
+					elseif st == "ATTACK" and now < (e.bossImpactUntil or 0) then e.model:GetAttribute("FieldBossImpactSkill") else nil,
 					if e.throwAsset then nil else (e.weapon and e.weapon.motion),
 					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25),
 					math.clamp(e.root.CFrame.RightVector:Dot(e.moveVel) / math.max(e.ac.def.speed, 1), -1, 1),
