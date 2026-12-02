@@ -4,6 +4,22 @@
 local State = require("./mockstate")
 local PortScene = require("./PortScene")
 local Cultures = require("./PortCultures")
+-- 실제 Pose의 품질 단계와 렌더 표본을 검증한다. 기존 항구 전수 검사 전 기본 품질로 복귀한다.
+local Pose = require("./Pose")
+assert(Pose.visualTier() == 2 and Pose.visualScale() == 0.65, "항구 기본 터치 품질 연결 실패")
+local tier, stable = Pose.nextVisualTier(4, 20, 0)
+assert(tier == 3 and stable == 0, "저속 품질 하향 실패")
+tier, stable = Pose.nextVisualTier(2, 60, 2)
+assert(tier == 3 and stable == 0, "안정 표본 품질 상향 실패")
+assert(type(State.poseRenderStep) == "function", "실제 품질 표본 이벤트 연결 실패")
+for _ = 1, 240 do State.poseRenderStep(1 / 10) end
+assert(Pose.visualTier() == 1 and Pose.visualScale() == 0.45, "실측 저속 품질 전환 실패")
+for _ = 1, 600 do State.poseRenderStep(1 / 50) end
+assert(Pose.visualTier() == 3 and Pose.visualScale() == 0.85, "실측 안정 품질 전환 실패")
+-- 30fps로 되돌려 기존 터치 품질에서 181항구 전수 생성 검사를 실행한다.
+for _ = 1, 360 do State.poseRenderStep(1 / 30) end
+assert(Pose.visualTier() == 2 and Pose.visualScale() == 0.65, "항구 기본 품질 복귀 실패")
+print("PORT_SMOKE_POSE_REAL_SOURCE=PASS")
 -- 일부 대표 항구만 테스트하던 기존 사각지대 제거: 실제 등록 항구 181곳 전수를 검증한다.
 local Ports = require("./Ports")
 local ports = {}
