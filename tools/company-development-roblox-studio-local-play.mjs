@@ -3097,6 +3097,26 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone)\s*\(|\bInstance\.new\s*\(/.test(st.code);
         const independentMenuReset=nextReset?.type==='luau'&&(nextReset.ctx||'Client')==='Client'
           &&/^workspace:SetAttribute\('DevCall','(?:Tab_[a-z]+|Yard)'\) return '[^'\r\n]+'$/.test(nextReset.code||'');
+        // [메뉴 독립 진단] 실제 읽기 전용 실측만 다음 명시적 메뉴 진입까지 계속한다.
+        // 중간 단계가 사진·검토된 관측 이외의 조작이면 기존 중단을 유지한다.
+        const reviewedMenuReadOnly=row=>row?.type==='luau'&&(row.ctx||'Client')==='Client'
+          &&/-- \[(?:게임 탭|통합 항해 장부|시설 아이콘 QA|메뉴 전체 실측 1\/2|메뉴 전체 실측 2\/2|교역 탭)\]/.test(row.code||'')
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\b(?:Pose|FM)\.\w+\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(row.code);
+        let reviewedResetAhead=false;
+        for(const row of steps.slice(n+1,n+5)){
+          if(row.type==='luau'&&(row.ctx||'Client')==='Client'
+            &&/^workspace:SetAttribute\('DevCall','(?:Tab_[a-z]+|Yard)'\) return '[^'\r\n]+'$/.test(row.code||'')){
+            reviewedResetAhead=true;break;
+          }
+          if(row.type!=='capture'&&!reviewedMenuReadOnly(row))break;
+        }
+        const mapProbeNil=Boolean(!assertionMarker&&/AssistantCommand:\d+:\s*attempt to index nil with ['"]Parent['"]/.test(failureText)
+          &&st.code?.includes('ROUTE_CHART_CONTENT_MISSING')&&st.code?.includes('FACILITY_TAB_RUNTIME_PASS:map')
+          &&nextCapture?.name==='tab_map');
+        const reviewedMenuDiagnostic=Boolean(mareScript&&reviewedMenuReadOnly(st)&&reviewedResetAhead
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
+          &&(mapProbeNil||(assertionMarker&&/^(?:FACILITY_|ROUTE_|TRADE_|DOCK_|TAB_ATLAS_)/.test(assertionMarker)
+            &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker)))));
         // [독립 런타임 관측] 실제로 검토한 읽기 전용 검사만 실패를 수집한다.
         const observationRules=[
           [/^-- \[함대전 실증\]/,/^NAVAL_BATTLE_(?:ACTIVE_GUI_COUNT|SCENE_MISSING|SCENE_EMPTY)$/],
@@ -3157,14 +3177,14 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           &&/^-- \[지상전투 필수 낙사 복구\]/.test(steps[n+2]?.code||'')
           &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText));
         let collectAndContinue=Boolean(started&&!motionExport&&((menuObservation
-          &&nextCapture?.type==='capture'&&independentMenuReset)||independentRuntime||recoverableMotion||fieldControllerReleased));
+          &&nextCapture?.type==='capture'&&independentMenuReset)||independentRuntime||reviewedMenuDiagnostic||recoverableMotion||fieldControllerReleased));
         const failureRecord={step:n,type:st.type,context:st.ctx||st.context||null,
-          signature:assertionMarker||'UNCLASSIFIED_STEP_FAILURE',detail:failureText.slice(-520),
+          signature:assertionMarker||(mapProbeNil?'MAP_QA_NIL_PARENT':'UNCLASSIFIED_STEP_FAILURE'),detail:failureText.slice(-520),
           nextScreenshot:nextCapture?.type==='capture'?nextCapture.name||'cap'+(n+1):null,
-          continuation:collectAndContinue?(recoverableMotion?'MOTION_PROBE_RECOVERY_PENDING':fieldControllerReleased?'INDEPENDENT_FIELD_CONTROLLER_RELEASED':independentRuntime?'INDEPENDENT_RUNTIME_OBSERVATION':'INDEPENDENT_MENU_RESET'):'ABORT_REQUIRED'};
+          continuation:collectAndContinue?(recoverableMotion?'MOTION_PROBE_RECOVERY_PENDING':fieldControllerReleased?'INDEPENDENT_FIELD_CONTROLLER_RELEASED':(independentRuntime||reviewedMenuDiagnostic)?'INDEPENDENT_RUNTIME_OBSERVATION':'INDEPENDENT_MENU_RESET'):'ABORT_REQUIRED'};
         report.stepFailures.push(failureRecord);
         // [오류 순간 화면] 다음 조작 전에 실제 화면을 촬영한다. 계획된 촬영 수는 변경하지 않는다.
-        if(collectAndContinue&&(independentRuntime||recoverableMotion||fieldControllerReleased)){
+        if(collectAndContinue&&(independentRuntime||reviewedMenuDiagnostic||recoverableMotion||fieldControllerReleased)){
           const name='failure_step_'+n;
           const captureTimeout=client.timeoutMs;
           client.timeoutMs=Math.min(captureTimeout,5000);
@@ -3217,7 +3237,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           }finally{client.timeoutMs=recoveryTimeout;}
         }
         if(collectAndContinue){
-          console.log('STUDIO_SCRIPT_COLLECTED_FAILURE='+n+':'+assertionMarker);
+          console.log('STUDIO_SCRIPT_COLLECTED_FAILURE='+n+':'+failureRecord.signature);
           fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
           continue;
         }
