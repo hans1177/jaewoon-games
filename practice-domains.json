@@ -1,7 +1,7 @@
 {
  "version": 1,
- "sessions": 5559,
- "lastSessionAt": "2026-12-02T16:21:06.640Z",
+ "sessions": 5560,
+ "lastSessionAt": "2026-12-02T16:28:31.983Z",
  "registryAssets": 160,
  "cataloguedAssets": 4900,
  "eligible3dAssets": 46,
@@ -9,8 +9,8 @@
   "MESH": {
    "catalogued": 2190,
    "eligible3d": 46,
-   "trials": 2,
-   "staticMeasured": 2,
+   "trials": 4,
+   "staticMeasured": 4,
    "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
@@ -59,8 +59,8 @@
   "MATERIAL": {
    "catalogued": 2471,
    "eligible3d": 46,
-   "trials": 2,
-   "staticMeasured": 2,
+   "trials": 4,
+   "staticMeasured": 4,
    "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
@@ -69,18 +69,18 @@
   "ENVIRONMENT": {
    "catalogued": 697,
    "eligible3d": 2,
-   "trials": 0,
-   "staticMeasured": 0,
+   "trials": 4,
+   "staticMeasured": 4,
    "unverifiedOrFailed": 0,
-   "state": "NOT_PRACTICED",
+   "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
    "gameApplied": false
   },
   "OBJECT": {
    "catalogued": 2251,
    "eligible3d": 36,
-   "trials": 2,
-   "staticMeasured": 2,
+   "trials": 4,
+   "staticMeasured": 4,
    "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
@@ -89,8 +89,8 @@
   "UI": {
    "catalogued": 2142,
    "eligible3d": 2,
-   "trials": 108,
-   "staticMeasured": 108,
+   "trials": 112,
+   "staticMeasured": 112,
    "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
@@ -99,8 +99,8 @@
   "BUTTON": {
    "catalogued": 28,
    "eligible3d": 2,
-   "trials": 108,
-   "staticMeasured": 108,
+   "trials": 112,
+   "staticMeasured": 112,
    "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
@@ -109,8 +109,8 @@
   "ICON": {
    "catalogued": 131,
    "eligible3d": 2,
-   "trials": 1,
-   "staticMeasured": 1,
+   "trials": 6,
+   "staticMeasured": 6,
    "unverifiedOrFailed": 0,
    "state": "STATIC_PRACTICE_MEASURED",
    "runtimeVerified": false,
@@ -169,58 +169,58 @@
  },
  "cumulative": {
   "MESH": {
-   "trials": 20431,
-   "staticMeasured": 20212,
+   "trials": 20435,
+   "staticMeasured": 20216,
    "unverifiedOrFailed": 219
   },
   "RIG": {
-   "trials": 5551,
-   "staticMeasured": 5536,
+   "trials": 5552,
+   "staticMeasured": 5537,
    "unverifiedOrFailed": 15
   },
   "JOINT": {
-   "trials": 5551,
-   "staticMeasured": 5536,
+   "trials": 5552,
+   "staticMeasured": 5537,
    "unverifiedOrFailed": 15
   },
   "MOTION": {
-   "trials": 5551,
-   "staticMeasured": 5548,
+   "trials": 5552,
+   "staticMeasured": 5549,
    "unverifiedOrFailed": 3
   },
   "ACTION": {
-   "trials": 5551,
-   "staticMeasured": 5548,
+   "trials": 5552,
+   "staticMeasured": 5549,
    "unverifiedOrFailed": 3
   },
   "MATERIAL": {
-   "trials": 20461,
-   "staticMeasured": 20235,
+   "trials": 20465,
+   "staticMeasured": 20239,
    "unverifiedOrFailed": 224
   },
   "ENVIRONMENT": {
-   "trials": 14493,
-   "staticMeasured": 14302,
+   "trials": 14497,
+   "staticMeasured": 14306,
    "unverifiedOrFailed": 191
   },
   "OBJECT": {
-   "trials": 20455,
-   "staticMeasured": 20235,
+   "trials": 20459,
+   "staticMeasured": 20239,
    "unverifiedOrFailed": 220
   },
   "UI": {
-   "trials": 607043,
-   "staticMeasured": 607031,
+   "trials": 607155,
+   "staticMeasured": 607143,
    "unverifiedOrFailed": 12
   },
   "BUTTON": {
-   "trials": 607043,
-   "staticMeasured": 607031,
+   "trials": 607155,
+   "staticMeasured": 607143,
    "unverifiedOrFailed": 12
   },
   "ICON": {
-   "trials": 17822,
-   "staticMeasured": 15256,
+   "trials": 17828,
+   "staticMeasured": 15262,
    "unverifiedOrFailed": 2566
   },
   "VFX": {
@@ -239,8 +239,8 @@
    "unverifiedOrFailed": 0
   },
   "LIGHTING": {
-   "trials": 5559,
-   "staticMeasured": 5559,
+   "trials": 5560,
+   "staticMeasured": 5560,
    "unverifiedOrFailed": 0
   },
   "CAMERA": {
@@ -321,10 +321,10 @@
   "history": {
    "external-actor-barbarian": {
     "sourceSha256": "e01657fd65025192001a8f0770789a784a2679a18fa7ee14e41910e74702ec19",
-    "attempts": 1251,
-    "passed": 1249,
+    "attempts": 1252,
+    "passed": 1250,
     "failed": 2,
-    "measured": 1251,
+    "measured": 1252,
     "bones": 41,
     "meshParts": 13,
     "clipNamesObserved": 76,
@@ -334,7 +334,7 @@
     "lastLowestMesh": "Barbarian_LegLeft",
     "lastBoundGroundOffsetRatio": 0,
     "lastFailures": [],
-    "lastSession": "2026-12-02T16:21:06.640Z"
+    "lastSession": "2026-12-02T16:28:31.983Z"
    },
    "external-actor-rogue-hooded": {
     "sourceSha256": "9aed88eede1480f44090494baeab930cc6353db99891decf2dd2c03af3467735",
@@ -506,13 +506,13 @@
   "history": {
    "tycoon-arrowBlue_left": {
     "sourceSha256": "c31a3563b46295da4deafd0eb08882092492bc9b702df1c47555482de9e9a35e",
-    "attempts": 1783,
-    "measured": 1783,
-    "passed": 1783,
+    "attempts": 1784,
+    "measured": 1784,
+    "passed": 1784,
     "rejected": 0,
     "pixels64": 299,
     "contrast64": 0.165,
-    "lastSession": "2026-12-02T16:21:06.640Z"
+    "lastSession": "2026-12-02T16:28:31.983Z"
    },
    "tycoon-iconCheck_blue": {
     "sourceSha256": "98a0cbb270016a3d356f84b81add5f2a9e7fd09ea8612ed034d70703e357e8d5",
