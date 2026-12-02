@@ -11955,6 +11955,17 @@ function RENDERERS.explore()
 		end
 		if shown == 0 and #view.sites > 0 then
 			add(function() return mkLabel(content, "선택한 조건의 탐험지가 없어요.", 16, INK_SOFT, true) end)
+			if filter ~= "all" then
+				add(function()
+					return mkButton(content, "전체 탐험지 보기", COLORS.paper, UDim2.new(1, -6, 0, 48), function()
+						H.exploreFilter = "all"
+						H.exploreSiteId = nil
+						H.exploreListReturn = nil
+						content.CanvasPosition = Vector2.zero
+						render()
+					end, true)
+				end)
+			end
 		end
 	end
 	end
