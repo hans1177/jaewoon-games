@@ -88,19 +88,22 @@ return function(D, S)
 	end
 
 	function handlers.ReportKnowledge(state, p)
-		local scholar = type(p.scholarId) == "string" and findScholar(p.scholarId)
-		if not scholar then
-			return false, "잘못된 요청"
+		-- [서재 일반 보고] 학자 방문은 기존 조건, 일반 보고는 실제 서재 시설을 사용한다.
+		local general = p.scholarId == "port_report"
+		local scholar = if general then nil else (type(p.scholarId) == "string" and findScholar(p.scholarId))
+		if not general and not scholar then return false, "잘못된 요청" end
+		if not D.Ports.Ports[state.portId] then return false, "현재 항구를 확인할 수 없어요" end
+		if not D.Facilities.has("scholar", state.portId, S.Harbor.level(state)) then return false, "이 항구에는 서재가 없어요" end
+		if not general then
+			if scholar.portId ~= state.portId then return false, "이 항구에 있지 않아요" end
+			local year = S.State.year(state)
+			if year < scholar.fromYear or year > scholar.toYear then
+				return false, string.format("지금(%d년)은 만날 수 없어요", year)
+			end
 		end
-		if scholar.portId ~= state.portId then
-			return false, "이 항구에 있지 않아요"
-		end
-		local year = S.State.year(state)
-		if year < scholar.fromYear or year > scholar.toYear then
-			return false, string.format("지금(%d년)은 만날 수 없어요", year)
-		end
-		local discs = scholarDisciplines(scholar)
-		if #discs == 0 then
+		local reporter = if general then "항구 서재" else scholar.name
+		local discs = if general then {} else scholarDisciplines(scholar)
+		if not general and #discs == 0 then
 			return false, "이 학자는 보고를 받지 않아요"
 		end
 		state.reported = state.reported or {}
@@ -108,11 +111,11 @@ return function(D, S)
 		local totalFame, totalCoins = 0, 0
 		local paceDays = 0
 		-- 보고하면 새로 이해한 지식 때문에 다음 지식도 이어서 보고할 수 있다
-		local progressed = true
-		while progressed do
-			progressed = false
+		-- 보고된 노드는 다시 처리하지 않는다. 성공한 노드 수 이상의 반복은 필요 없다.
+		for _ = 1, #K.Nodes do
+			local progressed = false
 			for _, node in K.Nodes do
-				if table.find(discs, node.disc) and K.status(state, node) == "ready" then
+				if not state.reported[node.id] and (general or table.find(discs, node.disc)) and K.status(state, node) == "ready" then
 					state.reported[node.id] = true
 					progressed = true
 					if S.Econ and S.Econ.teach then
@@ -133,12 +136,13 @@ return function(D, S)
 					table.insert(msgs, line)
 				end
 			end
+			if not progressed then break end
 		end
 		if #msgs == 0 then
 			-- 왜 못 했는지 알려 준다 (인과 관계)
 			local hints = {}
 			for _, node in K.Nodes do
-				if table.find(discs, node.disc) then
+				if general or table.find(discs, node.disc) then
 					local st, missing = K.status(state, node)
 					if st == "blocked" and #hints < 2 then
 						local names = {}
@@ -150,11 +154,11 @@ return function(D, S)
 				end
 			end
 			if #hints > 0 then
-				return false, scholar.name .. ": 아직 이어 설명할 수 없네.\n" .. table.concat(hints, "\n")
+				return false, reporter .. ": 아직 이어 설명할 수 없네.\n" .. table.concat(hints, "\n")
 			end
-			return false, scholar.name .. ": 새로 보고할 발견이 없네. 더 탐험하고 오게."
+			return false, reporter .. ": 새로 보고할 발견이 없네. 더 탐험하고 오게."
 		end
-		table.insert(msgs, 1, string.format("%s에게 발견을 보고했다.", scholar.name))
+		table.insert(msgs, 1, if general then "항구 서재에 발견을 보고했다." else string.format("%s에게 발견을 보고했다.", reporter))
 		table.insert(msgs, string.format("보고 보상: 명성 +%d, +%d코인", totalFame, totalCoins))
 		-- [연구 단계 분리] 보고는 이해만 기록한다. 다음 문헌·비교 연구는 도감에서 직접 시작한다.
 		-- 같은 학자에게 즉시 재보고해 후속 연구가 자동 수령되는 현상을 막는다.
@@ -654,6 +658,8 @@ return function(D, S)
 		-- [보고 안내] 기존 서버 판정만 사용. 미발견 카드 및 저장 상태는 변경하지 않는다.
 		local guide = { localCount = 0, readyCount = 0, blockedCount = 0, ready = {}, blocked = {}, destinations = {} }
 		local readyByDisc, localSeen = {}, {}
+		guide.studyAvailable = D.Ports.Ports[state.portId] ~= nil and D.Facilities.has("scholar", state.portId, S.Harbor.level(state))
+		guide.studyCount = 0
 		-- 목표 카드 자체뿐 아니라 아직 이해하지 않은 선행 지식의 보고도 해당 의뢰에 연결한다.
 		-- 기존 트리/문헌 조건만 순회하며, 같은 노드는 목표별 한 번만 처리한다.
 		local targetsByNode = {}
@@ -683,6 +689,16 @@ return function(D, S)
 				local status, missing = K.status(state, node)
 				if status == "ready" then
 					guide.readyCount += 1
+					-- 기존 안내 순회에서 서재 보고 대상도 계산한다. 추가 전체 노드 순회 없음.
+					if guide.studyAvailable then
+						guide.studyCount += 1
+						guide.localCount += 1
+						localSeen[node.id] = true
+						for targetId in targetsByNode[node.id] or {} do guide.localTargets[targetId] = true end
+						if #guide.ready < 8 then
+							table.insert(guide.ready, { name = cardName(node.id), scholar = "항구 서재", effect = node.fx and node.fx.label or nil })
+						end
+					end
 					readyByDisc[node.disc] = readyByDisc[node.disc] or {}
 					table.insert(readyByDisc[node.disc], node)
 				elseif status == "blocked" or status == "closed" then
