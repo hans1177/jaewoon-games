@@ -308,9 +308,23 @@ test('숙련 시연 설명은 자동 높이이며 장비 비교는 실제 보너
   assert.ok(captain.includes('panel.AutomaticSize = Enum.AutomaticSize.Y'));
   assert.ok(captain.includes('preview.LayoutOrder = 2') && captain.includes('previewLayout.Parent = panel'));
   assert.ok(captain.includes('CaptainGearComparison_'));
-  assert.ok(captain.includes('before + (if g.equipped then -value else value)'));
+  assert.ok(captain.includes('before + (if g.equipped then -value elseif canChange then value else 0)'));
   assert.ok(captain.includes('view.player.coins < g.price'));
   assert.ok(captain.includes('빈 장착칸 없음'));
+  assert.ok(captain.includes('local canChange = g.equipped or (freeSlot and (g.owned or canBuy))'));
+  assert.ok(captain.includes('enabled = g.equipped or freeSlot'));
+  assert.ok(captain.includes('enabled = canBuy'));
+  assert.ok(captain.includes('구매해도 장착되지 않아요'));
+  for (const owned of [false,true]) for (const full of [false,true]) for (const fame of [false,true]) for (const coins of [false,true]) for (const equipped of [false,true]) {
+    if (equipped && !owned) continue;
+    const canBuy=!owned&&fame&&coins, canChange=equipped||(!full&&(owned||canBuy));
+    const before=.08, value=.04, after=before+(equipped?-value:canChange?value:0);
+    assert.equal(after, equipped?.04:(!full&&(owned||(fame&&coins)))?.12:.08);
+    if (full&&!equipped) assert.equal(after,before);
+  }
+  const crew=game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
+  assert.ok(crew.includes('if page == "station" then\n\tH.statStrip({'));
+  assert.ok(captain.includes('string.format("장착 %d/%d", equipped, view.gear.slots)'));
 });
 
 test('숙련 시연은 기존 실전 무기 장착 책임 함수와 실제 단계 해금 연출을 재사용한다',()=>{
@@ -1008,6 +1022,32 @@ test('성장 메뉴는 연구 조건과 자금 부족을 분리하고 선택 글
  }
 });
 
+test('항해 준비량·교역 읽기 위치·탐험 상태의 실제 정보 표시', () => {
+  const route=game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
+  const trade=game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
+  const explore=game.split('function RENDERERS.explore()')[1].split('-- 학자 방문')[0];
+  assert.ok(route.includes('local missing = math.max(0, data[2] - data[3])'));
+  assert.ok(route.includes('meter.Size = UDim2.new(1, 0, 0, 58)'));
+  assert.ok(route.includes('list.CanvasPosition ~= initialPosition'));
+  assert.ok(trade.includes('query ~= initialQuery or list.CanvasPosition ~= initialListPosition'));
+  assert.ok(trade.includes('math.clamp(detailScroll, 0, detailLimit)'));
+  assert.ok(explore.includes('for _, site in orderedSites do'));
+  assert.ok(explore.includes('site.locked or "연구 조건 필요"'));
+  assert.ok(explore.includes('math.clamp(math.floor((width + 4) / 100), 1, 4)'));
+  for (const w of [100,144,160,220,280,320,375,480,832]) {
+    const cols=Math.min(4,Math.max(1,Math.floor((w+4)/100)));
+    assert.ok((w-4*(cols-1))/cols>=96);
+  }
+  for (const need of [0,10,50]) for (const have of [0,5,10,50,100]) {
+    const missing=Math.max(0,need-have), ratio=Math.min(1,Math.max(0,have/Math.max(1,need)));
+    assert.ok(missing>=0&&ratio>=0&&ratio<=1);if(need>0)assert.equal(missing===0,ratio===1);
+  }
+  for (const saved of [0,40,400,1200]) for (const canvas of [0,120,600,1600]) for (const viewport of [120,320,640]) {
+    const limit=Math.max(0,canvas-viewport), restored=Math.min(saved,limit);
+    assert.ok(restored>=0&&restored<=limit&&restored<=saved);
+  }
+});
+
 
 test('선박 개조 외형은 서버 확정 상태를 공유하고 구매 전에는 복제본만 변경한다', () => {
  const shared = name => fs.readFileSync(root+'/src/ReplicatedStorage/Shared/'+name+'.luau','utf8');
@@ -1150,7 +1190,7 @@ test('동료와 장비의 실제 상태를 우선 표시하고 도감은 발견 
   const crew = game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
   for (const key of ['stationStatus .. "\\n" .. st.summary','직책 효과 ×1.2','직책 효과 ×0.6','영입 조건 잠김','currentSeats[c.id].matched','call("Recruit", { companionId = c.id })']) assert.ok(crew.includes(key),key);
   const captain = game.split('function RENDERERS.status()')[1].split('local function closeTradeHall()')[0];
-  for (const key of ['local orderedGear = table.clone(view.gear.list)','if a.equipped then 1 elseif a.owned then 2 else 3','return gearOrder[a] < gearOrder[b]','장착칸 가득 참','view.player.coins < g.price then "자금 부족"','빈 장착칸 가정','call("ToggleGear", { gearId = g.id })','call("BuyGear", { gearId = g.id })']) assert.ok(captain.includes(key),key);
+  for (const key of ['local orderedGear = table.clone(view.gear.list)','if a.equipped then 1 elseif a.owned then 2 else 3','return gearOrder[a] < gearOrder[b]','장착칸 가득 참','view.player.coins < g.price then "자금 부족"','현재 조건에서는 장비 보너스 변화 없음','call("ToggleGear", { gearId = g.id })','call("BuyGear", { gearId = g.id })']) assert.ok(captain.includes(key),key);
   const dex = game.split('function RENDERERS.encyclopedia()')[1];
   assert.ok(dex.includes('if card.found then'));
   assert.ok(dex.includes('검색 결과 %d/%d장'));
