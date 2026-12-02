@@ -152,6 +152,72 @@ print("MARE_EXISTING_ACCESSORY_BUDGET=" + json.dumps({
     "nativeFitVerified": False,
     "assets": accessory_rows,
 }, sort_keys=True, ensure_ascii=False))
+# [등록 보류 원본 진단] 구형 드롭박스 증빙의 실제 해시 및 재질 선언을 읽기 전용으로 대조한다.
+# 정적 선언은 텍스처 품질, 역사 적합성, 착용 검수 또는 등록 승인을 의미하지 않는다.
+pending_rows = []
+for kind, folder in (("People", "people"), ("Town", "town")):
+    for proof_path in sorted(glob.glob(os.path.join(root, "assets", folder, "*.glb.license.json"))):
+        name = os.path.basename(proof_path)[:-len(".glb.license.json")]
+        if not re.fullmatch(r"[a-z0-9_]+", name):
+            continue
+        if kind == "People" and not name.startswith(("outfit_", "hair_", "acc_")):
+            continue
+        key = f"{kind}/{name}"
+        try:
+            with open(proof_path, encoding="utf-8") as handle:
+                proof = json.load(handle)
+            if not isinstance(proof, dict) or proof.get("license") != "PROJECT_ORIGINAL_ART" or proof.get("author") != "hans1177 (owner)" or proof.get("source") != f"dropbox:/Vibe2Transfer/inbox/{kind}/{name}.glb" or proof.get("sourceSha256"):
+                continue
+        except (OSError, ValueError):
+            continue
+        row = {"key": key, "registered": key in reg, "state": "UNVERIFIED",
+               "visualQualityApproved": False, "nativeFitVerified": False, "registrationApproved": False}
+        try:
+            with open(proof_path[:-len(".license.json")], "rb") as handle:
+                raw = handle.read(20 * 1024 * 1024 + 1)
+            if len(raw) > 20 * 1024 * 1024:
+                raise ValueError("MODEL_SIZE_LIMIT")
+            digest = hashlib.sha256(raw).hexdigest()
+            row["sourceHashMatch"] = proof.get("sha256") == digest
+            if not row["sourceHashMatch"]:
+                row["state"] = "SOURCE_HASH_MISMATCH"
+            else:
+                if len(raw) < 28 or struct.unpack_from("<4sII", raw) != (b"glTF", 2, len(raw)):
+                    raise ValueError("INVALID_GLB_HEADER")
+                size, tag = struct.unpack_from("<II", raw, 12)
+                if tag != 0x4e4f534a or size % 4 or 20 + size + 8 > len(raw):
+                    raise ValueError("INVALID_GLB_JSON")
+                binary_size, binary_tag = struct.unpack_from("<II", raw, 20 + size)
+                if binary_tag != 0x004e4942 or binary_size == 0 or binary_size % 4 or 28 + size + binary_size != len(raw):
+                    raise ValueError("INVALID_GLB_BINARY")
+                doc = json.loads(raw[20:20 + size])
+                primitives = [p for mesh in doc["meshes"] for p in mesh["primitives"]]
+                materials = doc.get("materials", [])
+                if not primitives:
+                    raise ValueError("EMPTY_MESH")
+                complete = 0
+                for primitive in primitives:
+                    index = primitive.get("material")
+                    if type(index) is not int or not 0 <= index < len(materials):
+                        continue
+                    material = materials[index]
+                    pbr = material.get("pbrMetallicRoughness", {})
+                    maps = [pbr.get("baseColorTexture"), material.get("normalTexture"), pbr.get("metallicRoughnessTexture")]
+                    if "TEXCOORD_0" in primitive.get("attributes", {}) and all(isinstance(m, dict) and type(m.get("index")) is int and 0 <= m["index"] < len(doc.get("textures", [])) for m in maps):
+                        complete += 1
+                row.update(sourceSha256=digest, sourceGitBlobSha1=hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                           bytes=len(raw), primitiveCount=len(primitives), pbrDeclaredPrimitiveCount=complete)
+                row["state"] = ("PBR_DECLARATIONS_MISSING" if kind == "People" and complete != len(primitives)
+                                else "SOURCE_REVIEW_REQUIRED")
+        except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, struct.error) as exc:
+            row["reason"] = str(exc)[:120]
+        pending_rows.append(row)
+print("MARE_PENDING_DROPBOX_SOURCE_EVIDENCE=" + json.dumps({
+    "scope": "READ_ONLY_LEGACY_SOURCE_DIAGNOSTIC_NOT_APPROVAL",
+    "assets": pending_rows,
+    "counts": {state: sum(row["state"] == state for row in pending_rows)
+               for state in sorted({row["state"] for row in pending_rows})},
+}, sort_keys=True, ensure_ascii=False))
 if missing:
     print("미등록 에셋 참조:")
     for f, a in sorted(set(missing)):

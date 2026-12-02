@@ -3574,3 +3574,38 @@ test('Mare GLB preflight rejects malformed containers even without optional mesh
  ].join('\n');
  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_GLB_CONTAINER_FIXTURES=10/);
 });
+
+
+test('Mare pending Dropbox source audit preserves bytes and never grants approval',()=>{
+  const fixture=String.raw`
+import tempfile,json,subprocess,sys,hashlib,struct
+from pathlib import Path
+scanner=Path('roblox-games/mare-essentia/tools/devloop/asset_check.py').resolve()
+with tempfile.TemporaryDirectory() as temp:
+    root=Path(temp); (root/'src').mkdir()
+    people=root/'assets/people'; people.mkdir(parents=True)
+    (root/'assets-registered.json').write_text(json.dumps({'assets':{'People/existing':{'assetType':'Model'}}}))
+    (root/'default.project.json').write_text(json.dumps({'tree':{'ReplicatedStorage':{'MareAssets':{'People':{}}}}}))
+    for name, pbr, mismatch, broken in [('acc_ready',True,False,False),('hair_missing',False,False,False),('outfit_hash',True,True,False),('acc_broken',True,False,True)]:
+        material={'pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicRoughnessTexture':{'index':0}},'normalTexture':{'index':0}} if pbr else {}
+        doc={'meshes':[{'primitives':[{'material':0,'attributes':{'TEXCOORD_0':0}}]}],'materials':[material],'textures':[{}]}
+        chunk=json.dumps(doc).encode(); chunk+=b' '*((-len(chunk))%4)
+        raw=struct.pack('<4sIIII',b'glTF',2,32+len(chunk),len(chunk),0x4e4f534a)+chunk+struct.pack('<II',4,0x004e4942)+b'abcd'
+        if broken: raw=b'bad'
+        (people/(name+'.glb')).write_bytes(raw)
+        digest=hashlib.sha256(raw).hexdigest()
+        (people/(name+'.glb.license.json')).write_text(json.dumps({'license':'PROJECT_ORIGINAL_ART','author':'hans1177 (owner)','source':'dropbox:/Vibe2Transfer/inbox/People/'+name+'.glb','sha256':'a'*64 if mismatch else digest}))
+    before={p.name:p.read_bytes() for p in people.iterdir()}
+    out=subprocess.check_output([sys.executable,str(scanner),str(root)],text=True)
+    result=json.loads(next(x.split('=',1)[1] for x in out.splitlines() if x.startswith('MARE_PENDING_DROPBOX_SOURCE_EVIDENCE=')))
+    rows={r['key']:r for r in result['assets']}
+    assert rows['People/acc_ready']['state']=='SOURCE_REVIEW_REQUIRED'
+    assert rows['People/hair_missing']['state']=='PBR_DECLARATIONS_MISSING'
+    assert rows['People/outfit_hash']['state']=='SOURCE_HASH_MISMATCH'
+    assert rows['People/acc_broken']['state']=='UNVERIFIED'
+    assert all(not r['registrationApproved'] and not r['visualQualityApproved'] and not r['nativeFitVerified'] for r in rows.values())
+    assert before=={p.name:p.read_bytes() for p in people.iterdir()}
+print('MARE_PENDING_DROPBOX_FIXTURES=4')
+`;
+  assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_PENDING_DROPBOX_FIXTURES=4/);
+});
