@@ -578,8 +578,17 @@ jobs:
           function Get-StudioSourceFreshness([string]$expected, [string]$current) {
             if ($expected -cnotmatch '^[a-f0-9]{40}$' -or $current -cnotmatch '^[a-f0-9]{40}$') { return 'UNVERIFIED' }
             if ($expected -ceq $current) { return 'CURRENT' }
-            & git -C main fetch --no-tags --depth=1 --filter=blob:none origin $current 2>&1 | Out-Host
-            if ($LASTEXITCODE -ne 0) { return 'UNVERIFIED' }
+            # Git 진행 메시지는 stderr에도 기록된다. 정상 출력은 오류로 승격하지 않고 종료 코드로 판정한다.
+            $fetchExit = -1
+            $savedErrorAction = $ErrorActionPreference
+            try {
+              $ErrorActionPreference = 'Continue'
+              & git -C main fetch --no-tags --depth=1 --filter=blob:none origin $current 2>&1 | Out-Host
+              $fetchExit = $LASTEXITCODE
+            } finally {
+              $ErrorActionPreference = $savedErrorAction
+            }
+            if ($fetchExit -ne 0) { return 'UNVERIFIED' }
             & git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json'
             $diffExit = $LASTEXITCODE
             if ($diffExit -eq 0) { return 'CURRENT' }
