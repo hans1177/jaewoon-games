@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """소스가 쓰는 에셋이 모두 등록돼 있는지 검사한다 (없는 에셋은 게임에서 조용히 사라진다).
 사용: asset_check.py <게임폴더> [등록파일(기본 assets-registered.json)]  /  실패 시 종료 코드 1"""
-import json, re, sys, glob, os
+import json, re, sys, glob, os, hashlib, struct
 root = sys.argv[1] if len(sys.argv) > 1 else "."
 reg_path = os.path.join(root, sys.argv[2] if len(sys.argv) > 2 else "assets-registered.json")
 reg = json.load(open(reg_path))["assets"]
@@ -84,6 +84,74 @@ evidence = {
     },
 }
 print("MARE_ASSET_REFERENCE_EVIDENCE=" + json.dumps(evidence, sort_keys=True, ensure_ascii=False))
+# [기등록 장신구 원본 예산] Studio 없이 실제 GLB 정적 삼각형과 등록 해시를 대조한다.
+# 기존 등록물을 자동 삭제하거나 6000 초과를 실제 주민 합격으로 기록하지 않는다.
+accessory_rows = []
+for key, record in sorted(reg.items()):
+    if not re.fullmatch(r"People/(?:acc_|cc0_)[a-z0-9_]+", key):
+        continue
+    name = key.split("/", 1)[1]
+    model_path = os.path.join(root, "assets", "people", name + ".glb")
+    row = {"key": key, "state": "UNVERIFIED", "nativeFit": "UNVERIFIED"}
+    try:
+        with open(model_path, "rb") as model_file:
+            raw = model_file.read(20 * 1024 * 1024 + 1)
+        if len(raw) < 28 or len(raw) > 20 * 1024 * 1024 or struct.unpack_from("<4sII", raw) != (b"glTF", 2, len(raw)):
+            raise ValueError("invalid GLB header")
+        size, tag = struct.unpack_from("<II", raw, 12)
+        if tag != 0x4e4f534a or size % 4 or 20 + size > len(raw):
+            raise ValueError("invalid JSON chunk")
+        doc = json.loads(raw[20:20 + size])
+        # 기본 장면의 실제 노드 인스턴스별로 센다. 공유 메시의 반복 장착도 별도로 집계한다.
+        pending = [(i, frozenset()) for i in doc["scenes"][doc.get("scene", 0)]["nodes"]]
+        triangles = 0
+        seen = set()
+        while pending:
+            index, ancestors = pending.pop()
+            if type(index) is not int or index < 0 or index in ancestors or index in seen:
+                raise ValueError("invalid scene node graph")
+            seen.add(index)
+            node = doc["nodes"][index]
+            pending.extend((child, ancestors | {index}) for child in node.get("children", []))
+            if "mesh" not in node:
+                continue
+            for primitive in doc["meshes"][node["mesh"]]["primitives"]:
+                mode = primitive.get("mode", 4)
+                accessor_index = primitive.get("indices", primitive["attributes"]["POSITION"])
+                count = doc["accessors"][accessor_index]["count"]
+                if type(count) is not int or count < 3:
+                    raise ValueError("invalid primitive count")
+                if mode == 4 and count % 3 == 0:
+                    triangles += count // 3
+                elif mode in (5, 6):
+                    triangles += count - 2
+                else:
+                    raise ValueError("unsupported primitive topology")
+        if not triangles:
+            raise ValueError("empty scene")
+        with open(model_path + ".license.json", encoding="utf-8") as meta_file:
+            meta = json.load(meta_file)
+        digest = hashlib.sha256(raw).hexdigest()
+        row.update(triangles=triangles, evidenceTriangles=meta.get("triangles"),
+                   registryHashMatch=record.get("sourceSha256") == digest,
+                   evidenceHashMatch=meta.get("sourceSha256") == digest,
+                   usePermissionGranted=record.get("usePermissionGranted") is True)
+        if not row["registryHashMatch"] or not row["evidenceHashMatch"] or meta.get("triangles") != triangles:
+            row["state"] = "EVIDENCE_MISMATCH"
+        elif not row["usePermissionGranted"]:
+            row["state"] = "PERMISSION_UNVERIFIED"
+        else:
+            row["state"] = "SINGLE_ASSET_OVER_RESIDENT_BUDGET" if triangles > 6000 else "STATIC_COUNT_VERIFIED"
+    except (OSError, ValueError, KeyError, TypeError, IndexError, struct.error) as exc:
+        row["reason"] = type(exc).__name__ + ": " + str(exc)[:120]
+    accessory_rows.append(row)
+print("MARE_EXISTING_ACCESSORY_BUDGET=" + json.dumps({
+    "scope": "REGISTERED_ACCESSORY_STATIC_GLB_ONLY",
+    "residentTriangleBudget": 6000,
+    "residentTotalVerified": False,
+    "nativeFitVerified": False,
+    "assets": accessory_rows,
+}, sort_keys=True, ensure_ascii=False))
 if missing:
     print("미등록 에셋 참조:")
     for f, a in sorted(set(missing)):
