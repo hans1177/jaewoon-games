@@ -432416,11 +432416,157 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_bf314ee3ee325d3017d11528",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-16648",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "ca554d6f3c781438a5fbbf8d0fe9d16c1778cf28",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 16648,
+        "baseBranch": "main",
+        "headBranch": "fix/mare-resident-grip",
+        "baseSha": "ca554d6f3c781438a5fbbf8d0fe9d16c1778cf28",
+        "headSha": "53579ea79ba89227d0b7eb757bdd0a1d685007ef",
+        "mergeCommitSha": "37a314bcc226b62601190e03eaa7f60f39e859e4",
+        "mergedAt": "2026-12-02T00:23:56Z",
+        "authorLogin": "hans1177",
+        "titleHash": "62c44ca71cbf3337b788f3e68f6b11c4aa9047ea97c327fa6410925f5f6331ef",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "fix/mare-resident-grip",
+        "candidateSha": "53579ea79ba89227d0b7eb757bdd0a1d685007ef"
+      },
+      "changeStats": {
+        "changedFileCount": 21,
+        "codingRelevantFileCount": 11,
+        "addedLineCount": 233,
+        "deletedLineCount": 39,
+        "changedFiles": [
+          "qa/mare-port-identity.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_bld_mill.glb",
+          "roblox-games/mare-essentia/assets/town/wafrica_bld_mill.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_bld_well.glb",
+          "roblox-games/mare-essentia/assets/town/wafrica_bld_well.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_house_1.glb",
+          "roblox-games/mare-essentia/assets/town/wafrica_house_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_house_2.glb",
+          "roblox-games/mare-essentia/assets/town/wafrica_house_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_house_3.glb",
+          "roblox-games/mare-essentia/assets/town/wafrica_house_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_plaza_center.glb",
+          "roblox-games/mare-essentia/assets/town/wafrica_plaza_center.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_street_lamp.glb",
+          "roblox-games/mare-essentia/assets/town/wafrica_street_lamp.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-port-identity.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_bld_mill.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_bld_well.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_house_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_house_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_house_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_plaza_center.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/wafrica_street_lamp.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:16648",
+        "merge-commit:37a314bcc226b62601190e03eaa7f60f39e859e4",
+        "base-main:ca554d6f3c781438a5fbbf8d0fe9d16c1778cf28"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3346
+    "total": 3347
   }
 }
