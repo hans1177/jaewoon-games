@@ -40,6 +40,7 @@ return function(D)
 			weaponPractice = {}, -- [무기 숙련] 기존 저장소에 무기 ID별 누적 경험치만 기록
 			storySeen = {},
 			talked = {},
+			chatted = {}, -- 동료별 마지막 질문 응답일
 			cargo = {},
 			basis = {},
 			discovered = {},
@@ -215,10 +216,18 @@ return function(D)
 	end
 
 	function State.removeCargo(state, goodId, amount)
-		local left = (state.cargo[goodId] or 0) - amount
+		local owned = state.cargo[goodId] or 0
+		local left = owned - amount
 		state.cargo[goodId] = if left > 0 then left else nil
 		if left <= 0 then
 			state.basis[goodId] = nil
+		end
+		-- 희귀 화물도 실제 화물 차감 경로에서 한 번만 소비한다(판매·납품·압수 공통).
+		local tradeFun = state.stats.tradeFun
+		local rare = tradeFun and tradeFun.rare and tradeFun.rare[goodId]
+		if rare then
+			rare.qty = math.max(0, math.min(rare.qty, owned) - math.max(0, amount))
+			if rare.qty <= 0 or state.day > rare.untilDay then tradeFun.rare[goodId] = nil end
 		end
 	end
 
@@ -375,22 +384,30 @@ return function(D)
 				q_tobacco_oslo = "q_logwood_oslo",
 				q_tobacco_amsterdam2 = "q_logwood_amsterdam2",
 			}
-			if type(saved.quests.active) == "table" then
-				for id, q in saved.quests.active do
-					local currentId = oldQuests[id] or id
-					if D.Quests.ById[currentId] and type(q) == "table" then
-						s.quests.active[currentId] = {
-							delivered = math.floor(num(q.delivered, 0, 0, 1e6)),
-							baseWins = math.floor(num(q.baseWins, 0, 0, 1e9)),
-						}
-					end
-				end
-			end
+			-- 완료 기록이 우선한다. 옛 ID와 현재 ID가 섞여도 완료 의뢰가 진행 슬롯을 차지하지 않는다.
 			if type(saved.quests.done) == "table" then
 				for id, v in saved.quests.done do
 					local currentId = oldQuests[id] or id
 					if v == true and D.Quests.ById[currentId] then
 						s.quests.done[currentId] = true
+					end
+				end
+			end
+			if type(saved.quests.active) == "table" then
+				for id, q in saved.quests.active do
+					local currentId = oldQuests[id] or id
+					local def = D.Quests.ById[currentId]
+					if def and type(q) == "table" and not s.quests.done[currentId] then
+						local delivered = math.floor(num(q.delivered, 0, 0, 1e6))
+						local baseWins = math.floor(num(q.baseWins, 0, 0, 1e9))
+						if def.kind == "deliver" then delivered = math.min(delivered, def.amount) end
+						local existing = s.quests.active[currentId]
+						if existing then
+							-- 같은 의뢰의 옛·새 납품 기록은 합산하지 않고 더 진행한 기록을 보존한다.
+							delivered = math.max(delivered, existing.delivered)
+							baseWins = math.max(baseWins, existing.baseWins)
+						end
+						s.quests.active[currentId] = { delivered = delivered, baseWins = baseWins }
 					end
 				end
 			end
@@ -424,6 +441,16 @@ return function(D)
 			for id, v in saved.affinity do
 				if type(id) == "string" and D.Specialties.CompanionById[id] then
 					s.affinity[id] = math.floor(num(v, 0, 0, D.Specialties.MAX_AFFINITY))
+				end
+			end
+		end
+		-- 동료별 하루 대화·질문 보상 기록: 구형 저장은 빈 표, 오늘의 유효한 기록만 복원한다.
+		for _, key in { "talked", "chatted" } do
+			if type(saved[key]) == "table" then
+				for id, day in saved[key] do
+					if type(id) == "string" and D.Specialties.CompanionById[id] and day == s.day then
+						(s :: any)[key][id] = day
+					end
 				end
 			end
 		end
@@ -675,6 +702,33 @@ return function(D)
 			s.stats.explored = math.floor(num(saved.stats.explored, 0, 0, 1e9))
 			-- [이야기 퀘스트 시스템] 함대전 완수·지도자 대결·선택 분기 기록 복원
 			D.Quests.Kit.sanitizeStats(saved.stats, s.stats, num)
+			-- 수동 항해의 기존 기록은 자동 항해 점수와 안내 완료 상태에 사용한다.
+			local restored: any = s.stats
+			local oldScores = saved.stats.manualScores
+			if type(oldScores) == "table" then
+				local scores = {}
+				for i = math.max(1, #oldScores - 4), #oldScores do
+					local value = oldScores[i]
+					if type(value) == "number" and value == value and value >= 0 and value <= 1 then
+						table.insert(scores, value)
+					end
+				end
+				restored.manualScores = scores
+			end
+			if type(saved.stats.routeStars) == "table" then
+				local stars = {}
+				for route, value in saved.stats.routeStars do
+					if type(route) == "string" and type(value) == "number" and value == math.floor(value) and value >= 1 and value <= 3 then
+						local fromId, toId = string.match(route, "^([^>]+)>([^>]+)$")
+						if fromId and toId and fromId ~= toId and D.Ports.Ports[fromId] and D.Ports.Ports[toId] then
+							stars[route] = value
+						end
+					end
+				end
+				restored.routeStars = stars
+			end
+			if saved.stats.sailTutorialDone == true then restored.sailTutorialDone = true end
+
 			-- [교역 재미] 상회 등급·최초 수입·희귀 화물 기록 복원
 			if D.TradeFun then
 				local tf: any = D.TradeFun.sanitize(saved.stats.tradeFun)
@@ -1031,6 +1085,8 @@ return function(D)
 			companions = state.companions,
 			stations = state.stations,
 			affinity = state.affinity,
+			talked = state.talked,
+			chatted = state.chatted,
 			companionDutyXp = state.companionDutyXp,
 			harbor = state.harbor,
 			harborSeen = state.harborSeen,
