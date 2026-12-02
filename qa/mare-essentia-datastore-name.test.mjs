@@ -5945,3 +5945,22 @@ test('항구와 지상 동료 초상은 실제 상태를 표시하고 지원 대
   assert.match(field,/face\.Visible = portrait ~= nil and portrait\.id ~= nil/);
   assert.match(field,/dialogueFrame\.Visible and dialogueFrame:GetAttribute\("FieldSupportLine"\) and not isSupport then return end/);
 });
+
+test('주점 활동은 단일 메뉴에 통합하고 기존 항구 진입 및 서버 행동을 보존한다', () => {
+  const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
+  const harbor=game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.crew()')[0];
+  const board=game.split('function RENDERERS.board()')[1].split('function RENDERERS.war()')[0];
+  const visit=board.split('if page == "visit" then')[1].split('-- 4) 소문에서 나온 선택 사건')[0];
+  assert.ok(!harbor.includes('if page == "tavern" then'));
+  assert.ok(!harbor.includes('{ "주점", "tavern", "crew" }'));
+  assert.ok(harbor.includes('local rows = math.ceil(5 / cols)'));
+  for(const action of ['Rumor','Feast','BuyMap','TavernRumor','TavernDrink','TavernTalk','TavernStranger']) {
+    assert.ok(visit.includes('call("'+action+'"'),action);
+    assert.equal(game.split('call("'+action+'"').length-1,1,action);
+  }
+  assert.ok(visit.includes('addRumorPanel()'));
+  assert.ok(visit.includes('교역 정보 듣기'));
+  assert.ok(visit.includes('일반 소문 듣기'));
+  assert.match(game,/if tabId == "harbor" and sectionPage == "tavern" then\s+tabId = "board"\s+H\.tavernMenuPage = "visit"/);
+  assert.match(game,/elseif tabId == "board" then\s+tabId = "quest"\s+sectionPage = "tavern"/);
+});

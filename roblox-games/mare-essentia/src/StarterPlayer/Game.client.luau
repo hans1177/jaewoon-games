@@ -7104,8 +7104,8 @@ function RENDERERS.harbor()
 		grid.CellSize = UDim2.new(1/3, -3, 0, cellHeight)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
-		local metrics = { tostring(h.level) .. "단계", tostring(#(h.produces or {})) .. "종 특산", if table.find(view.facilities or {}, "bank") then "은행 운영" else "시설 확인", "건물·투자", "보급·의뢰", "소문·회식" }
-		for i, item in {{ "항구 현황", "overview", "harbor" }, { "교역 소식", "trade", "trade" }, { "금융 시설", "finance", "coin" }, { "건설·행정", "build", "yard" }, { "길드·출항", "depart", "route" }, { "주점", "tavern", "crew" }} do
+		local metrics = { tostring(h.level) .. "단계", tostring(#(h.produces or {})) .. "종 특산", if table.find(view.facilities or {}, "bank") then "은행 운영" else "시설 확인", "건물·투자", "보급·의뢰" }
+		for i, item in {{ "항구 현황", "overview", "harbor" }, { "교역 소식", "trade", "trade" }, { "금융 시설", "finance", "coin" }, { "건설·행정", "build", "yard" }, { "길드·출항", "depart", "route" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, cellHeight), function()
 				if page == item[2] then return end
 				H.harborPage = item[2]
@@ -7156,10 +7156,10 @@ function RENDERERS.harbor()
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 112), 1, 6)
+			local cols = math.clamp(math.floor((width + 4) / 112), 1, 5)
 			if lastColumns == cols and lastWidth == width then return end
 			lastColumns, lastWidth = cols, width
-			local rows = math.ceil(6 / cols)
+			local rows = math.ceil(5 / cols)
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), cellHeight)
 			local height = rows * cellHeight + (rows - 1) * 4
@@ -7609,36 +7609,7 @@ function RENDERERS.harbor()
 		}, 88)
 	end)
 	end
-	if page == "tavern" then
-	add(function() return mkHeader(content, "주점") end)
-	add(function()
-		return mkRow(content, "소문 듣기", string.format("술값 %d · 지금 여기서 사서 다른 항구에 팔면 남는 상품\n(지금 정보 수준: %s)", h.rumorCost, intelName(view.intel or 0)), {
-			{ text = "듣기", color = COLORS.blue, onClick = function()
-				local res = call("Rumor", {})
-				if res and res.ok and view and view.rumor and #view.rumor.lines > 0 then
-					H.playRumorScene(view.rumor)
-				end
-			end },
-		}, 72)
-	end)
-	addRumorPanel()
-	add(function()
-		return mkRow(content, "선원 회식", string.format("%d코인 · 사기 +30 (사기가 낮으면 탈영하고, 긴 항해에는 괴혈병이 돌아요)", view.feastCost or 30), {
-			{ text = "한턱", color = COLORS.gold, onClick = function() call("Feast", {}) end },
-		}, 72)
-	end)
-	add(function()
-		local names = {}
-		for _, m in view.maps or {} do
-			table.insert(names, m.toName)
-		end
-		local mrow = mkRow(content, "보물지도 사기", string.format("200코인 · 가진 지도 %d/3%s\n표시된 항구로 가면 보물을 찾아요", #names, if #names > 0 then (": " .. table.concat(names, ", ")) else ""), {
-			{ text = "구입", color = COLORS.gold, onClick = function() call("BuyMap", {}) end },
-		}, 72)
-		withIcon(mrow, "Relics", "map-rolled", nil, 52)
-		return mrow
-	end)
-	end
+
 end
 
 -- 주점 '동료' 탭: 영입할 수 있는 동료를 위에 모아 표시한다
@@ -20684,13 +20655,41 @@ function RENDERERS.board()
 	add(function() return mkHeader(content, "주점에서") end)
 	add(function()
 		return H.tileGrid({
-			{ icon = "quest", title = "소문 듣기", sub = "무료 · 무작위 소식", btn = "듣기", color = COLORS.blue, onClick = function() call("TavernRumor") end },
+			{ icon = "quest", title = "일반 소문 듣기", sub = "무료 · 무작위 소식", btn = "듣기", color = COLORS.blue, onClick = function() call("TavernRumor") end },
 			{ icon = "cc0_goldcoins", title = "술 사 주기", sub = string.format("%d코인 · 일감 2택", q.drinkCost or 30), btn = "술 사기", color = COLORS.gold, enabled = q.active == nil, onClick = function() call("TavernDrink") end },
 			{ icon = "cc0_helmet", title = "동료와 대화", sub = "호감도 · 이야기", btn = "대화", color = COLORS.blue, onClick = function() call("TavernTalk") end },
 			if q.stranger
 				then { icon = "status", title = "수상한 손님", sub = "어렵지만 보상 큼", btn = "말 걸기", color = COLORS.red, enabled = q.active == nil, onClick = function() call("TavernStranger") end }
 				else { icon = "status", title = "구석 자리", sub = "오늘은 비어 있어요", enabled = false },
 		}, content)
+	end)
+	-- 항구 정보에 분산되었던 주점 활동을 같은 본문에 통합한다.
+	add(function()
+		return mkRow(content, "교역 정보 듣기", string.format("술값 %d · 지금 여기서 사서 다른 항구에 팔면 남는 상품\n(지금 정보 수준: %s)", view.harbor.rumorCost, intelName(view.intel or 0)), {
+			{ text = "듣기", color = COLORS.blue, onClick = function()
+				local res = call("Rumor", {})
+				if res and res.ok and view and view.rumor and #view.rumor.lines > 0 then
+					H.playRumorScene(view.rumor)
+				end
+			end },
+		}, 72)
+	end)
+	addRumorPanel()
+	add(function()
+		return mkRow(content, "선원 회식", string.format("%d코인 · 사기 +30 (사기가 낮으면 탈영하고, 긴 항해에는 괴혈병이 돌아요)", view.feastCost or 30), {
+			{ text = "한턱", color = COLORS.gold, onClick = function() call("Feast", {}) end },
+		}, 72)
+	end)
+	add(function()
+		local names = {}
+		for _, m in view.maps or {} do
+			table.insert(names, m.toName)
+		end
+		local mrow = mkRow(content, "보물지도 사기", string.format("200코인 · 가진 지도 %d/3%s\n표시된 항구로 가면 보물을 찾아요", #names, if #names > 0 then (": " .. table.concat(names, ", ")) else ""), {
+			{ text = "구입", color = COLORS.gold, onClick = function() call("BuyMap", {}) end },
+		}, 72)
+		withIcon(mrow, "Relics", "map-rolled", nil, 52)
+		return mrow
 	end)
 	return
 	end
@@ -24369,6 +24368,11 @@ end
 openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	-- 서재 건물의 기존 연구 식별자는 유지하고 진입 메뉴만 학자 보고로 연결한다.
 	if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end
+	-- 기존 항구 주점 바로가기도 통합된 주점 활동으로 연결한다.
+	if tabId == "harbor" and sectionPage == "tavern" then
+		tabId = "board"
+		H.tavernMenuPage = "visit"
+	end
 	-- 기존 백과 바로가기 ID는 보존하고 같은 도감 탭의 책 본문으로 연결한다.
 	if tabId == "encyclopedia" then
 		tabId = "codex"
@@ -24417,7 +24421,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance" or sectionPage == "compare") then H.yardMenuPage = sectionPage
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
 	elseif tabId == "battle" and (sectionPage == "skills" or sectionPage == "sortie" or sectionPage == "log") then H.battleMenuPage = sectionPage
-	elseif tabId == "harbor" and table.find({ "overview", "trade", "finance", "build", "depart", "tavern" }, sectionPage) then
+	elseif tabId == "harbor" and table.find({ "overview", "trade", "finance", "build", "depart" }, sectionPage) then
 		H.harborPage = sectionPage
 		if view and view.player then H.harborPagePort = view.player.portId end
 		content.CanvasPosition = Vector2.zero
