@@ -5121,8 +5121,24 @@ test('Studio guards live main at launch and archives stale evidence without curr
   const capture=workflow.indexOf('Start-Process -FilePath $studio');
   const archive=workflow.indexOf('STUDIO_MAIN_FRESHNESS=$env:STUDIO_MAIN_FRESHNESS');
   assert.ok(launch>=0&&launch<capture&&capture<archive);
-  assert.ok(workflow.includes('$sourceSha -cne $env:GITHUB_SHA -or $sourceSha -cne $currentMain'));
-  assert.ok(workflow.includes('$currentMain -ceq $sourceSha -and [string]$report.sourceRevision -ceq $sourceSha'));
+  assert.ok(workflow.includes("if ($sourceSha -cne $env:GITHUB_SHA) { throw 'STUDIO_CHECKOUT_SHA_UNVERIFIED' }"));
+  assert.ok(workflow.includes('$fresh = Get-StudioSourceFreshness $sourceSha $currentMain'));
+  assert.ok(workflow.includes('if ([string]$report.sourceRevision -cne $sourceSha)'));
+  assert.ok(workflow.includes('$env:STUDIO_MAIN_FRESHNESS = Get-StudioSourceFreshness $sourceSha $currentMain'));
+  const compare=workflow.slice(workflow.indexOf('function Get-StudioSourceFreshness'),workflow.indexOf('function Request-StudioLatestSource'));
+  assert.ok(compare.includes("git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json'"));
+  assert.ok(compare.includes("if ($diffExit -eq 0) { return 'CURRENT' }"));
+  assert.ok(compare.includes("if ($diffExit -eq 1) { return 'STALE' }"));
+  assert.ok(compare.includes("return 'UNVERIFIED'"));
+  const retry=workflow.slice(workflow.indexOf('function Request-StudioLatestSource'),workflow.indexOf('if ($checkMainFreshness) {',workflow.indexOf('function Request-StudioLatestSource')));
+  assert.ok(retry.includes("$env:STUDIO_SOURCE_RETRY -eq 'true'"));
+  assert.ok(retry.includes("$env:GITHUB_RUN_ATTEMPT -ne '1'"));
+  assert.ok(retry.includes("$env:STUDIO_PORT_BATCH -ne '0'"));
+  assert.ok(retry.includes('STUDIO_SOURCE_RETRY=EXISTING_QUEUE'));
+  assert.ok(retry.includes('STUDIO_SOURCE_RETRY=QUEUE_UNVERIFIED'));
+  assert.ok(retry.includes('-f source_retry=true'));
+  assert.ok(workflow.includes("if ($fresh -eq 'STALE') { Request-StudioLatestSource }"));
+  assert.ok(workflow.includes("if ($env:STUDIO_MAIN_FRESHNESS -eq 'STALE') { Request-StudioLatestSource }"));
   assert.ok(workflow.includes('let result = staleSource || qaStage'));
   assert.ok(workflow.includes('if (!portBatch && !staleSource)'));
   assert.ok(workflow.includes('latest: (portBatch || staleSource) ? (prior.latest || null) : record'));
@@ -5273,4 +5289,53 @@ test('Mare field contact uses live targets and a shared visual endpoint without 
   assert.ok(shot.includes('elseif not landed then'));
   assert.ok(shot.includes('if landed then hits += 1 end'));
   assert.ok(shot.includes('arrowTrail(a0, b0, nil, nil, wpn.motion, moveId ~= "rush")'));
+});
+
+
+test('latest private Studio gallery keeps separate target states and rejects stale, corrupt and older evidence',()=>{
+  const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const start=workflow.indexOf("            $galleryProgram = @'");
+  const end=workflow.indexOf("          '@",start);
+  assert.ok(start>=0&&end>start);
+  const code=workflow.slice(start,end).split('\n').slice(1).map(l=>l.replace(/^ {10}/,'')).join('\n');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'studio-latest-'));
+  try{
+    const out=path.join(tmp,'out'), root=path.join(tmp,'latest'), prog=path.join(tmp,'gallery.cjs');
+    fs.mkdirSync(out);fs.writeFileSync(prog,code);
+    const sha='a'.repeat(40), name='tab_trade-0.jpg', image=path.join(out,name);
+    const list=(state)=>{const p=path.join(root,'02-\uad50\uc5ed',state);return fs.existsSync(p)?fs.readdirSync(p):[];};
+    const run=(id,result='PASS',options={})=>{
+      const data=Buffer.alloc(5000,options.byte??1);
+      fs.writeFileSync(image,data);
+      const hash=crypto.createHash('sha256').update(data).digest('hex');
+      const checks={runId:id,sourceRevision:sha,mainShaAtArchive:sha,mainFreshness:'CURRENT',result,
+        scriptIdentity:'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',
+        steps:[{step:0,type:'capture',name:'tab_trade',status:'PASS',screenshots:[name]}],
+        screenshotFrameAudit:{images:[{name,status:'PASS',bytes:data.length}]},
+        screenshotComparison:[{name,sha256:options.corrupt?'b'.repeat(64):hash}],...options.checks};
+      fs.writeFileSync(path.join(out,'checks.json'),JSON.stringify(checks));
+      const p=spawnSync(process.execPath,[prog,out,root,id,String(options.attempt||1),String(options.budget??100000)],{
+        encoding:'utf8',env:{...process.env,CAP_GAME:'mare-essentia',STUDIO_CANDIDATE_REF:options.candidate||''}});
+      assert.equal(p.status,0,p.stderr);
+      return p.stdout;
+    };
+    const success='\uc131\uacf5',error='\uc624\ub958';
+    assert.match(run('10001'),/SAVED=1/);
+    const first=list(success)[0];assert.match(first,/--run-10001-1\.jpg$/);
+    assert.match(run('10002','FAIL',{byte:2}),/SAVED=1/);
+    assert.deepEqual(list(success),[first]);assert.equal(list(error).length,1);
+    assert.match(run('10003','PASS',{byte:3}),/REMOVED=1/);
+    assert.equal(list(success).length,1);assert.match(list(success)[0],/10003/);
+    assert.match(run('10001'),/OLDER=1/);
+    assert.match(run('10004','PASS',{corrupt:true}),/SKIPPED=1/);
+    assert.match(run('10005','PASS',{checks:{mainFreshness:'STALE'}}),/SKIP_UNVERIFIED/);
+    assert.match(run('10006','PASS',{candidate:'nemotron-mare-design-10006'}),/SKIP_NON_CANONICAL/);
+    assert.match(run('10007','PASS',{budget:0}),/PARTIAL_FREE_SPACE_LIMIT/);
+    assert.match(list(success)[0],/10003/);assert.equal(list(error).length,1);
+    assert.match(run('10003','PASS',{byte:3}),/REUSED=1/);
+    assert.match(run('10003','PASS',{byte:4,attempt:2}),/REMOVED=1/);
+    assert.match(list(success)[0],/10003-2/);
+    assert.match(run('10008','UNVERIFIED'),/SKIP_UNVERIFIED/);
+    assert.match(workflow,/STUDIO_LATEST_GALLERY=LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED/);
+  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 });

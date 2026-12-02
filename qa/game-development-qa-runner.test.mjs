@@ -89,6 +89,32 @@ test('Roblox source with native regression companions retains scoped native QA a
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
+test('Mare development QA narrows only exact scene changes and preserves full safety for unknown or protected changes',()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'mare-development-qa-scope-'));
+  try{
+    const list=path.join(root,'changed.txt');
+    const runner=path.resolve('roblox-games/mare-essentia/tests/run.sh');
+    const scene='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau';
+    const qa='qa/mare-essentia-datastore-name.test.mjs';
+    const scope=files=>{
+      fs.writeFileSync(list,files.join('\n')+(files.length?'\n':''));
+      return execFileSync('bash',[runner,'scope',list],{encoding:'utf8'}).trim();
+    };
+    assert.equal(scope([scene,qa]),'scene');
+    assert.equal(scope([scene,'roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau']),'scene');
+    assert.equal(scope([]),'full');
+    assert.equal(scope([qa]),'full');
+    for(const protectedPath of [
+      'roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau',
+      'roblox-games/mare-essentia/src/ServerScriptService/Services/Discovery.luau',
+      'roblox-games/mare-essentia/assets-registered.json',
+      'roblox-games/mare-essentia/tests/run.sh',
+      '.github/workflows/devloop-gates.yml','company-learning/security-immune-system.json',
+      'web-games/alpha/index.html','unknown'
+    ])assert.equal(scope([scene,protectedPath]),'full',protectedPath);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
 test('missing game QA is reported missing, not passed',()=>{
   const selected=chooseGameQa({games,gameId:'untested'});
   const report=runGameQa({selected});
