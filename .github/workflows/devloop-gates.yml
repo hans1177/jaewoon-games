@@ -29,6 +29,10 @@ permissions:
   contents: read
   pull-requests: read
   actions: read
+# 동일 PR의 구버전 읽기 전용 검사만 취소한다. main/수동 제작 증빙 실행은 각각 보존한다.
+concurrency:
+  group: mare-devloop-gates-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   gates:
     runs-on: ubuntu-latest
