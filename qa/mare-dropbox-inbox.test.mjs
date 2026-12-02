@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 const wf = fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml', 'utf8');
 const py = fs.readFileSync('tools/devloop/dropbox_inbox.py', 'utf8');
 test('기존 등록 워크플로의 한 단계로 연결', () => {
@@ -186,4 +187,35 @@ test('드롭박스 모델 증빙은 짝지어 보존하고 실제 검수 대기 
   assert.equal(check(proof,new Set(['a'])),false);
   assert.equal(check({...proof,registrationStatus:'APPROVED_SOURCE_VISUAL_FIT'}),false);
   assert.ok(uploader.includes("sourceLicense.r15FitQa !== 'PASS'"));
+});
+
+
+test('시각만 달라진 인입 보고서와 채움 현황판은 다시 쓰지 않는다', () => {
+  const script = String.raw`
+import ast, os, tempfile
+from pathlib import Path
+for source, path_var, rows_var in [("dropbox_inbox.py", "report", "lines"), ("auto_placement_status.py", "BOARD", "md")]:
+    tree = ast.parse(Path("tools/devloop", source).read_text(encoding="utf-8"))
+    main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
+    index = next(i for i,n in enumerate(main.body) if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and n.targets[0].id == "previous")
+    block = compile(ast.Module(body=main.body[index:index+3], type_ignores=[]), source, "exec")
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory, "report.md")
+        rows = ["# 현황", "", "갱신: 새 시각", "", "검수 대기"]
+        ns = {"os":os, path_var:str(path), rows_var:rows}
+        exec(block, ns)
+        assert path.read_text(encoding="utf-8") == "\\n".join(rows)+"\\n"
+        previous = [*rows]; previous[2] = "갱신: 기존 시각"
+        path.write_text("\\n".join(previous)+"\\n", encoding="utf-8")
+        original = path.read_bytes()
+        exec(block, ns)
+        assert path.read_bytes() == original
+        rows[-1] = "검수 결과 변경"
+        exec(block, ns)
+        assert path.read_text(encoding="utf-8") == "\\n".join(rows)+"\\n"
+print("UNCHANGED_REPORT_FIXTURES=6")
+`;
+  const result = spawnSync('python3', ['-c', script], {encoding:'utf8',timeout:15000});
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /UNCHANGED_REPORT_FIXTURES=6/);
 });

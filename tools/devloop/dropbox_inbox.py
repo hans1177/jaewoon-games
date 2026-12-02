@@ -597,7 +597,15 @@ def main():
     labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "pending_model_proof": "모델 증빙·검수 대기", "pending_batch_conflict": "일괄 충돌 검수 대기", "already_approved": "동일 원본 보존", "recheck": "재검사"}
     for p, r in rows:
         lines.append(f"| {r.get('at','')} | `{p}` | {labels.get(r.get('status'), '미확인')} | {r.get('reason','')} |")
-    open(report, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    # 내용 변화 없는 정기 회차는 기존 갱신 시각과 파일 바이트를 보존한다.
+    previous = []
+    if os.path.isfile(report):
+        with open(report, encoding="utf-8") as handle:
+            previous = handle.read().splitlines()
+    if not (len(previous) > 2 and previous[2].startswith("갱신: ") and
+            previous[:2] == lines[:2] and previous[3:] == lines[3:]):
+        with open(report, "w", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":
