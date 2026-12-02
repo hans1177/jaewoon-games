@@ -127,6 +127,13 @@ test('기존 카드 후보 등록 통로가 신규 검수 원본과 고정 드�
   assert.ok(wf.includes("CARD_DROPBOX_PR_ORIGINAL_MISMATCH"));
 });
 
+test('주민 수염 6종은 기존 원본 증빙 검사에서 실제 내장 재질과 삼각면을 검증한다',()=>{
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  for(const pin of ['MODEL_BEARD_SOURCE_HASH','MODEL_BEARD_GLB_BINARY','MODEL_BEARD_TEXTURE_RANGE','MODEL_BEARD_BUDGET_OR_TEXTURE','triangles <= 6000','im.verify()','proof.get("reviewedSha256") != digest','status="pending_model_proof"','handle.write(raw_proof)']) assert.ok(py.includes(pin),pin);
+  assert.ok(uploader.includes('triangles > beardLimit'));
+  assert.ok(uploader.includes('sourceLicense.r15FitQa !== \'PASS\''));
+});
+
 test('드롭박스 원본 증빙 부족은 해당 모델만 보류하고 정상 등록 계획은 계속한다',()=>{
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
   const start=uploader.indexOf('const proofMessage = String(error.message);');
