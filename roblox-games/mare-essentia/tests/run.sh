@@ -8,6 +8,25 @@ LUAU_DIR="${LUAU_DIR:-}"
 LUAU="${LUAU_DIR:+$LUAU_DIR/}luau"
 ANALYZE="${LUAU_DIR:+$LUAU_DIR/}luau-analyze"
 
+# [개발 검사 범위] 장면 전용 변경만 경량화한다. 미확인·서버·저장·등록·검사기 변경은 전체 검사.
+qa_scope=full
+scope_file="${MARE_QA_CHANGED_FILES:-}"
+if [[ "${1:-}" == scope ]]; then scope_file="${2:-}"; fi
+if [[ -n "$scope_file" && -s "$scope_file" ]]; then
+  scene_changed=0
+  scope_safe=1
+  while IFS= read -r changed || [[ -n "$changed" ]]; do
+    case "$changed" in
+      roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau)
+        scene_changed=1;;
+      qa/mare-essentia-datastore-name.test.mjs|qa/mare-flow-story-menu.test.mjs|qa/company-roblox-dedicated-experience.test.mjs) ;;
+      *) scope_safe=0; break;;
+    esac
+  done < "$scope_file"
+  if (( scope_safe && scene_changed )); then qa_scope=scene; fi
+fi
+if [[ "${1:-}" == scope ]]; then printf '%s\n' "$qa_scope"; exit 0; fi
+
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -35,6 +54,9 @@ if [ "${1:-}" = "catalog" ]; then
   exit 0
 fi
 
+echo "MARE_DEVELOPMENT_QA_SCOPE=$qa_scope"
+echo "MARE_DEVELOPMENT_QA_REQUIRED=SYNTAX,TYPE,CHANGED_FEATURE,DUPLICATE"
+
 echo "== 린트(반복 실수 패턴) =="
 LINT="$ROOT/../../tools/devloop/lint_luau.py"
 bash "$ROOT/tests/lint_selftest.sh" "$LINT"
@@ -46,7 +68,8 @@ fi
 echo "== 에셋 등록 검사 =="
 python3 "$ROOT/tools/devloop/asset_check.py" "$ROOT"
 
-# [런던 등록 회귀] 실제 기존 등록기 실행으로 정상 모델, 손상 증빙, 중복을 검사한다.
+# [런던 등록 회귀] 등록기·자산 변경과 전체 검증에서는 기존 등록기를 그대로 검증한다.
+if [[ "$qa_scope" != scene ]]; then
 echo "== 런던 GLB 등록 검사 회귀 =="
 python3 - "$ROOT/../../tools/devloop/register_asset.py" <<'PY'
 import hashlib, json, pathlib, struct, subprocess, sys, tempfile
@@ -133,6 +156,9 @@ with tempfile.TemporaryDirectory() as tmp:
         raise SystemExit("MARE_LONDON_VALIDATED_SOURCE_NOT_STAGED")
 print("MARE_LONDON_REGISTRATION_REGRESSION=PASS")
 PY
+else
+  echo "MARE_QA_DEFERRED=UNRELATED_REGISTRATION_FIXTURE:FULL_MAIN_OR_RELEASE"
+fi
 
 # [전투 화면 회귀] Roblox 전용 3D 장면은 엔진 실행 대신 원본 Luau 문법을 컴파일 검증한다.
 # 원래 클라이언트 검사·병합 충돌 검사 유지, 새 우회 실행기 없이 기존 테스트에서 직접 확인.
@@ -149,6 +175,18 @@ if command -v "$COMPILE" >/dev/null 2>&1 || [ -x "$COMPILE" ]; then
   "$COMPILE" --null "$ROOT/src/ReplicatedStorage/Shared/NavalBattle.luau" >/dev/null
   "$COMPILE" --null "$ROOT/src/ReplicatedStorage/Shared/CardSymbols.luau" >/dev/null
   "$COMPILE" --null "$ROOT/src/ReplicatedStorage/Shared/CardTheme.luau" >/dev/null
+  "$COMPILE" --null "$ROOT/src/ReplicatedStorage/Shared/VoyageScene.luau" >/dev/null
+  # 장면 전용 검사에는 위의 기존 책임 파일만 컴파일한다. 전체 모드에서 다른 원본도 검증한다.
+  if [[ "$qa_scope" != scene ]]; then
+  while IFS= read -r -d '' source; do
+    case "$source" in
+      "$ROOT/src/StarterPlayer/Game.client.luau"|"$ROOT/src/ReplicatedStorage/Shared/FieldScene.luau"|"$ROOT/src/ReplicatedStorage/Shared/PortScene.luau"|"$ROOT/src/ReplicatedStorage/Shared/Pose.luau"|"$ROOT/src/ReplicatedStorage/Shared/NavalBattle.luau"|"$ROOT/src/ReplicatedStorage/Shared/CardSymbols.luau"|"$ROOT/src/ReplicatedStorage/Shared/CardTheme.luau"|"$ROOT/src/ReplicatedStorage/Shared/VoyageScene.luau") continue;;
+    esac
+    "$COMPILE" --null "$source" >/dev/null
+  done < <(find "$ROOT/src" -type f -name '*.luau' -print0)
+  fi
+else
+  echo "MARE_SYNTAX_COMPILER_MISSING" >&2; exit 1
 fi
 
 echo "== 항해 중 항구 3D 연출 중단 회귀 검사 =="
@@ -280,7 +318,9 @@ if command -v "$COMPILE" >/dev/null 2>&1 || [ -x "$COMPILE" ]; then
 fi
 echo "== 256색 자산 금지 =="
 # 2026-11-24 오너 지시: 256색(팔레트·감색) 원화·UI 자산 등록 금지. 옛 자산은 docs/assets/legacy_256color.txt 교체 대상.
-if python3 -c "import PIL" >/dev/null 2>&1; then
+if [[ "$qa_scope" == scene ]]; then
+  echo "MARE_QA_DEFERRED=UNCHANGED_ASSET_COLOR:FULL_MAIN_OR_RELEASE"
+elif python3 -c "import PIL" >/dev/null 2>&1; then
   python3 "$ROOT/../../tools/devloop/asset_color_check.py" "$ROOT"
 else
   echo "PIL 없음: 256색 검사 건너뜀"
@@ -326,11 +366,25 @@ groups=(
   "knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim economy"
   "nations" "view-1" "view-2" "view-3" "view-4"
 )
+if [[ "$qa_scope" == scene ]]; then
+  # 장면 파일은 기존 서버 국가/뷰 테스트의 CLI 사본에서 제외된다. 실제 관련 로직·저장 검사는 유지한다.
+  groups=("${groups[0]}" "${groups[1]}")
+  echo "MARE_QA_DEFERRED=NATIONS_AND_VIEW_SHARDS:FULL_MAIN_OR_RELEASE"
+fi
 pids=()
 cases=()
+# 중복 그룹이나 중복 사례는 실행 전에 차단한다. 성공한 경우에도 중복 증빙을 만들지 않는다.
+declare -A seen_cases=()
 for group in "${groups[@]}"; do
   read -r -a names <<< "$group"
-  cases+=("${names[@]}")
+  for name in "${names[@]}"; do
+    if [[ -n "${seen_cases[$name]:-}" ]]; then echo "MARE_DUPLICATE_LOGIC_CASE=$name" >&2; exit 1; fi
+    seen_cases[$name]=1
+    cases+=("$name")
+  done
+done
+for group in "${groups[@]}"; do
+  read -r -a names <<< "$group"
   (
     trap - EXIT
     for name in "${names[@]}"; do
@@ -386,6 +440,10 @@ echo "== 문화권 표 검사 =="
 { cat "$ROOT/tests/cultures_stub.luau"; sed "1d" "$ROOT"/src/ReplicatedStorage/Shared/PortCultures.luau; } > "$TMP/Shared/PortCultures.luau"
 (cd "$TMP" && "$LUAU" cultures.test.luau)
 
+if [[ "$qa_scope" == scene ]] && ! grep -Fxq -e roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau -e roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau "$scope_file"; then
+  echo "MARE_QA_DEFERRED=UNCHANGED_PORT_SMOKE:FULL_MAIN_OR_RELEASE"
+  exit 0
+fi
 echo "== 항구 스모크 빌드 =="
 SM="$TMP/smoke"; mkdir -p "$SM"
 cp "$ROOT"/src/ReplicatedStorage/Shared/{Ports,AssetIds,PortBuildings,Voyage,Ships,ProductionChains,ResidentLife}.luau "$SM/"
@@ -393,6 +451,40 @@ cp "$ROOT"/src/ReplicatedStorage/Shared/{Ports,AssetIds,PortBuildings,Voyage,Shi
 sed -i -E 's/require\(script\.Parent\.([A-Za-z0-9]+)\)/require(".\/\1")/g' "$SM"/Ports.luau
 cp "$ROOT"/tests/mockstate.luau "$ROOT"/tests/smoke_portscene.luau "$SM/"
 { cat "$ROOT/tests/smoke_prelude.luau"; sed 1d "$ROOT"/src/ReplicatedStorage/Shared/PortCultures.luau; } > "$SM/PortCultures.luau"
-echo 'return { createR15 = function() return nil end }' > "$SM/Pose.luau"
+# [항구 품질 검사] 주민 아바타 생성은 기존 엔진 목업을 유지하고 품질 판단은 실제 Pose 원본을 실행한다.
+# 검사기 내부에 품질 단계나 임계값을 다시 구현하지 않는다.
+python3 - "$ROOT/src/ReplicatedStorage/Shared/Pose.luau" "$SM/Pose.luau" <<'PY'
+from pathlib import Path
+import sys
+
+source = Path(sys.argv[1]).read_text(encoding="utf-8")
+start = "local mobileDetailFps = "
+end = "-- 주민 얼굴은 머리 메시의 원본 데칼을 사용한다."
+if source.count(start) != 1 or source.count(end) != 1:
+    raise SystemExit("PORT_SMOKE_POSE_SOURCE_BOUNDARY_INVALID")
+left, right = source.index(start), source.index(end)
+if left >= right:
+    raise SystemExit("PORT_SMOKE_POSE_SOURCE_ORDER_INVALID")
+quality = source[left:right]
+for name in ("nextVisualTier", "visualTier", "visualScale"):
+    if quality.count("function Pose." + name + "(") != 1:
+        raise SystemExit("PORT_SMOKE_POSE_CONTRACT_MISSING:" + name)
+# Roblox 서비스의 입력/렌더 이벤트만 모의한다. 판단·표본 누적 코드는 원본 그대로다.
+prefix = """local State = require("./mockstate")
+local Pose = { createR15 = function() return nil end }
+local UserInputService = { TouchEnabled = true }
+local game = { GetService = function(_, name)
+    assert(name == "RunService", "PORT_SMOKE_UNKNOWN_POSE_SERVICE:" .. name)
+    return {
+        IsClient = function() return true end,
+        RenderStepped = { Connect = function(_, callback)
+            assert(type(callback) == "function" and not State.poseRenderStep)
+            State.poseRenderStep = callback
+        end },
+    }
+end }
+"""
+Path(sys.argv[2]).write_text(prefix + quality + "\nreturn Pose\n", encoding="utf-8")
+PY
 { cat "$ROOT/tests/smoke_prelude.luau"; sed -E 's/require\(script\.Parent:WaitForChild\("([A-Za-z0-9]+)"\)\)/require(".\/\1")/g' "$ROOT"/src/ReplicatedStorage/Shared/PortScene.luau; } > "$SM/PortScene.luau"
 (cd "$SM" && "$LUAU" smoke_portscene.luau)
