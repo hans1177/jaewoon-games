@@ -3225,7 +3225,7 @@ end
 -- 게임의 공격 판정·스킬 수치·저장 구조는 변경하지 않는다.
 -- state: idle, walk, run, attack, shoot, reload, guard, hurt, cheer, talk
 -- progress: 동작 진행률(0~1), t: 누적 시간(초)
-function Pose.makeR15Action(model, state, progress, t, moveEffort)
+function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
 	local m = rigMotors[model]
 	if not m then return false end
 	if UserInputService.TouchEnabled and model:GetAttribute("NpcAssetProfile") then
@@ -3435,8 +3435,11 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 			set(m.leftWrist, A(math.sin(time * 0.9 - 0.45) * 0.025, 0, -0.02))
 			set(m.rightWrist, A(-math.sin(time * 0.9 - 0.45) * 0.025, 0, 0.02))
 		end
-		if m.neck then m.neck.Transform = m.neck.Transform * A(0, -turn * 0.85, 0) end
-		if m.waist then m.waist.Transform = m.waist.Transform * A(0, -turn * 0.42, 0) end
+		-- [주민 선행 시선] 다음 승인된 경로 구간을 바라보되 기존 몸통 회전과 발 접지는 그대로 둔다.
+		-- 선택 인자이므로 다른 호출자와 전투 자세에는 영향을 주지 않는다.
+		local lead = if state == "walk" and model.Name == "Villager" then math.clamp(tonumber(gazeLead) or 0, -0.45, 0.45) else 0
+		if m.neck then m.neck.Transform = m.neck.Transform * A(0, math.clamp(-turn * 0.85 + lead, -0.55, 0.55), 0) end
+		if m.waist then m.waist.Transform = m.waist.Transform * A(0, math.clamp(-turn * 0.42 + lead * 0.25, -0.30, 0.30), 0) end
 		if m.leftLeg then m.leftLeg.Transform = m.leftLeg.Transform * A(0, turn * 0.14, 0) end
 		if m.rightLeg then m.rightLeg.Transform = m.rightLeg.Transform * A(0, turn * 0.14, 0) end
 	end
