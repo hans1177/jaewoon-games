@@ -166,7 +166,14 @@ for kind, folder in (("People", "people"), ("Town", "town")):
         try:
             with open(proof_path, encoding="utf-8") as handle:
                 proof = json.load(handle)
-            if not isinstance(proof, dict) or proof.get("license") != "PROJECT_ORIGINAL_ART" or proof.get("author") != "hans1177 (owner)" or proof.get("source") != f"dropbox:/Vibe2Transfer/inbox/{kind}/{name}.glb" or proof.get("sourceSha256"):
+            if not isinstance(proof, dict) or proof.get("license") != "PROJECT_ORIGINAL_ART":
+                continue
+            # 직접 제작 정본과 구형 인입 증빙을 같은 원본 검사에서 대조한다.
+            direct = (kind == "People" and proof.get("source") == "owner-directed-original-resident-appearance")
+            legacy = (proof.get("author") == "hans1177 (owner)"
+                      and proof.get("source") == f"dropbox:/Vibe2Transfer/inbox/{kind}/{name}.glb"
+                      and not proof.get("sourceSha256"))
+            if not (direct or legacy):
                 continue
         except (OSError, ValueError):
             continue
@@ -178,10 +185,10 @@ for kind, folder in (("People", "people"), ("Town", "town")):
             if len(raw) > 20 * 1024 * 1024:
                 raise ValueError("MODEL_SIZE_LIMIT")
             digest = hashlib.sha256(raw).hexdigest()
-            row["sourceHashMatch"] = proof.get("sha256") == digest
+            row["sourceHashMatch"] = proof.get("sourceSha256" if direct else "sha256") == digest
             blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
             # 제작 당시 증빙은 원본과 대조하되 등록·시각·착용 권한으로 해석하지 않는다.
-            original = proof.get("dropboxOriginalProof")
+            original = proof if direct else proof.get("dropboxOriginalProof")
             row["originalProofState"] = "MISSING"
             if original is not None:
                 identity_ok = (isinstance(original, dict)
