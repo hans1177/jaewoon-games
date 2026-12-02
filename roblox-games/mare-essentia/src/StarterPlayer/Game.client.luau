@@ -1504,14 +1504,15 @@ local function mkRow(parent, title, subtitle, buttons, height)
 	textBox.Parent = row
 	local layout = Instance.new("UIListLayout")
 	layout.Parent = textBox
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Padding = UDim.new(0, 3)
-	local heading = mkLabel(textBox, title, 22, INK, true)
+	local heading = mkLabel(textBox, title, 22, INK, true, -2)
 	heading.Name = "RowHeading"
 	heading.RichText = true
 	heading:SetAttribute("MenuOriginalText", title)
 	heading.Text = H.rich(title)
 	if subtitle and subtitle ~= "" then
-		local detail = mkLabel(textBox, subtitle, 18, INK_SOFT, false)
+		local detail = mkLabel(textBox, subtitle, 18, INK_SOFT, false, -1)
 		detail.Name = "RowDecisionInfo"
 		-- 중첩된 항해/연구 상세에도 같은 상태 강조를 적용한다.
 		detail.RichText = true
@@ -2586,6 +2587,12 @@ function H.layoutBook()
       button.Size = UDim2.fromOffset(tabWidth, tabH)
       local icon = button:FindFirstChild("TabIcon")
       local caption = button:FindFirstChild("PrintedCaption")
+      local rule = button:FindFirstChild("ActiveTabRule")
+      if rule then
+        -- 가로 탭은 아래, 세로 레일은 왼쪽에 현재 선택을 표시한다.
+        rule.Position = if rail then UDim2.fromOffset(2, 5) else UDim2.new(0, 8, 1, -4)
+        rule.Size = if rail then UDim2.new(0, 3, 1, -10) else UDim2.new(1, -16, 0, 3)
+      end
       if icon then
         icon.Size = UDim2.fromOffset(H.mobileUI.MenuIcon, H.mobileUI.MenuIcon)
         icon.Position = if not iconAbove then UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)
@@ -7988,7 +7995,9 @@ function RENDERERS.status()
 		grid.CellSize = UDim2.new(1/3, -3, 0, 64)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
-		local metrics = { "명성 " .. tostring(p.fame or 0), tostring(#(view.gear.list or {})) .. "종 장비", "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록" }
+		local equipped = 0
+		for _, item in view.gear.list do if item.equipped then equipped += 1 end end
+		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록" }
 		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "설정", "settings", "route" }, { "기록", "records", "codex" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(128, 64), function()
 				H.captainPage = item[2]
@@ -8052,7 +8061,7 @@ function RENDERERS.status()
 		task.defer(fitIndex)
 		return bar
 	end)
-	if page == "captain" or page == "gear" then
+	if page == "captain" then
 		add(function()
 			local captain = view.captain or {}
 			local card = mkBox(content, UDim2.new(), UDim2.new(1, -6, 0, 214), COLORS.paper)
@@ -8635,19 +8644,16 @@ function RENDERERS.status()
 		if filter == "all" or (filter == "equipped" and g.equipped) or (filter == "owned" and g.owned) or (filter == "shop" and not g.owned) then
 		shown += 1
 		add(function()
+			local freeSlot = equippedCount < view.gear.slots
+			local okFame = view.player.fame >= g.minFame
+			local okCoins = view.player.coins >= g.price
+			local canBuy = not g.owned and okFame and okCoins
+			local canChange = g.equipped or (freeSlot and (g.owned or canBuy))
 			local btn
 			if g.owned then
-				btn = { text = if g.equipped then "해제" else "장착", color = if g.equipped then COLORS.red else COLORS.green, onClick = function() call("ToggleGear", { gearId = g.id }) end }
+				btn = { text = if g.equipped then "해제" elseif freeSlot then "장착" else "빈칸 없음", color = if g.equipped then COLORS.red elseif freeSlot then COLORS.green else COLORS.grey, enabled = g.equipped or freeSlot, onClick = function() call("ToggleGear", { gearId = g.id }) end }
 			else
-				local okFame = view.player.fame >= g.minFame
-				btn = { text = tostring(g.price), color = if okFame then COLORS.gold else COLORS.grey, onClick = function()
-					if not okFame then
-						message, messageOk = string.format("명성이 부족해요 (필요 %d / 현재 %d). 퀘스트·이야기·발견으로 명성을 모으세요", g.minFame, view.player.fame), false
-						render()
-						return
-					end
-					call("BuyGear", { gearId = g.id })
-				end }
+				btn = { text = if canBuy then (if freeSlot then "구매·장착" else "구매") elseif not okFame then "명성 부족" else "자금 부족", color = if canBuy then COLORS.gold else COLORS.grey, enabled = canBuy, onClick = function() call("BuyGear", { gearId = g.id }) end }
 			end
 			local expanded = H.gearSelectedId == g.id
 			local status = if g.equipped then "장착 중" elseif g.owned then (if equippedCount >= view.gear.slots then "장착칸 가득 참" else "장착 가능") elseif view.player.fame < g.minFame then "명성 잠김" elseif view.player.coins < g.price then "자금 부족" else "구매 가능"
@@ -8668,13 +8674,13 @@ function RENDERERS.status()
 				local box = grow:FindFirstChild("RowText")
 				if box then
 					local perks = gearDefs[g.id].perk
-					local action = if g.equipped then "해제" elseif g.owned then "장착" else "구매 후 장착"
-					mkLabel(box, action .. " 시 예상 장비 보너스" .. (if not g.equipped and equippedCount >= view.gear.slots then " · 빈 장착칸 가정" else ""), 17, INK, true)
+					local action = if g.equipped then "해제" elseif g.owned then "장착" elseif freeSlot then "구매 후 장착" else "구매만"
+					mkLabel(box, if canChange then action .. " 시 예상 장비 보너스" else "현재 조건에서는 장비 보너스 변화 없음", 17, INK, true)
 					for _, spec in {{ "speedMult", "항해 속도" }, { "cannonMult", "포격" }, { "sellBonus", "판매 보너스" }, { "healMult", "회복·사기 보호" }} do
 						local value = perks[spec[1]]
 						if value then
 							local before = totalPerks[spec[1]] or 0
-							local after = before + (if g.equipped then -value else value)
+							local after = before + (if g.equipped then -value elseif canChange then value else 0)
 							local tone = if after > before then Color3.fromRGB(47, 122, 58) elseif after < before then COLORS.red else INK
 							mkLabel(box, string.format("%s · %+.1f%%p", spec[2], (after - before) * 100), 17, tone, true)
 							-- 두 막대의 공통 척도와 실제 전후 수치는 유지한다.
@@ -8689,8 +8695,11 @@ function RENDERERS.status()
 							end
 						end
 					end
-					if not g.equipped and equippedCount >= view.gear.slots then
-						mkLabel(box, "빈 장착칸 없음 · 기존 장비 해제 후 실제 효과가 달라져요", 16, COLORS.red, true)
+					if not g.equipped and not freeSlot then
+						mkLabel(box, if g.owned then "빈 장착칸 없음 · 기존 장비부터 해제하세요" else "빈 장착칸 없음 · 구매해도 장착되지 않아요", 16, COLORS.red, true)
+					end
+					if not g.owned and not okFame then
+						mkLabel(box, string.format("명성 %d 더 필요", g.minFame - view.player.fame), 16, COLORS.red, true)
 					end
 					if not g.owned and view.player.coins < g.price then
 						mkLabel(box, "구매 자금 부족 · " .. H.commas(g.price - view.player.coins) .. "코인 더 필요", 16, COLORS.red, true)
@@ -8946,6 +8955,7 @@ local function openTradeHall()
 		list.BackgroundTransparency = 1
 		list.BorderSizePixel = 0
 		list.ScrollBarThickness = 6
+		list.ScrollingDirection = Enum.ScrollingDirection.Y
 		list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		list.CanvasSize = UDim2.new()
 		list.Parent = root
@@ -9358,7 +9368,18 @@ local function openTradeHall()
 		list:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(queueVisibleRows)
 		ll:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(queueVisibleRows)
 		filter()
-		list.CanvasPosition = Vector2.new(0, lastScroll)
+		local savedListScroll = lastScroll
+		local listLimit = math.max(0, list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y)
+		list.CanvasPosition = Vector2.new(0, math.clamp(savedListScroll, 0, listLimit))
+		local initialListPosition, initialQuery = list.CanvasPosition, query
+		if list.Visible and savedListScroll > 0 then
+			task.defer(function()
+				game:GetService("RunService").Heartbeat:Wait()
+				if not list.Parent or not list.Visible or query ~= initialQuery or list.CanvasPosition ~= initialListPosition then return end
+				local limit = math.max(0, list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y)
+				list.CanvasPosition = Vector2.new(0, math.clamp(savedListScroll, 0, limit))
+			end)
+		end
 		queueVisibleRows()
 
 		-- 오른쪽: 선택한 물품의 거래 상자
@@ -9638,7 +9659,8 @@ local function openTradeHall()
 			hint.Size = UDim2.new(1, -28, 0, 24)
 			hint.AutomaticSize = Enum.AutomaticSize.None
 		end
-		detail.CanvasPosition = Vector2.new(0, detailScroll)
+		local detailLimit = math.max(0, detail.AbsoluteCanvasSize.Y - detail.AbsoluteWindowSize.Y)
+		detail.CanvasPosition = Vector2.new(0, math.clamp(detailScroll, 0, detailLimit))
 		-- [교역] 전체 화면 확대는 제거하고 원화·정보·거래를 한 화면에 유지한다.
 	end
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
@@ -9977,7 +9999,9 @@ function RENDERERS.route()
 	list.Name = "RouteDestinationList"
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
-	list.ScrollBarThickness = 4
+	list.ScrollBarThickness = 6
+	list.ScrollingDirection = Enum.ScrollingDirection.Y
+	list.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	list.CanvasSize = UDim2.fromOffset(0, 0)
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.Parent = root
@@ -9989,7 +10013,9 @@ function RENDERERS.route()
 	detail.Name = "RouteDecision"
 	detail.BackgroundTransparency = 1
 	detail.BorderSizePixel = 0
-	detail.ScrollBarThickness = 4
+	detail.ScrollBarThickness = 6
+	detail.ScrollingDirection = Enum.ScrollingDirection.Y
+	detail.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	detail.CanvasSize = UDim2.fromOffset(0, 0)
 	detail.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	detail.Parent = root
@@ -10178,14 +10204,15 @@ function RENDERERS.route()
 						local meter = Instance.new("Frame")
 						meter.Name = if index == 1 then "RouteSupplyMeter" else "RouteCoalMeter"
 						meter.BackgroundTransparency = 1
-						meter.Size = UDim2.new(1, 0, 0, 28)
+						meter.Size = UDim2.new(1, 0, 0, 58)
 						meter.Parent = textBox
-						local label = mkLabel(meter, string.format("%s %d / %d", data[1], data[3], data[2]), 13, INK, true)
-						label.Size = UDim2.new(0.55, 0, 1, 0)
+						local missing = math.max(0, data[2] - data[3])
+						local label = mkLabel(meter, string.format("%s %d/%d\n%s", data[1], data[3], data[2], if missing > 0 then string.format("%d 부족", missing) else "준비 완료"), 15, if missing > 0 then COLORS.red else INK, true)
+						label.Size = UDim2.new(1, -6, 0, 42)
 						label.AutomaticSize = Enum.AutomaticSize.None
 						local track = Instance.new("Frame")
-						track.Position = UDim2.new(0.55, 0, 0, 9)
-						track.Size = UDim2.new(0.45, -6, 0, 10)
+						track.Position = UDim2.fromOffset(0, 46)
+						track.Size = UDim2.new(1, -6, 0, 10)
 						track.BackgroundColor3 = Color3.fromRGB(199, 181, 151)
 						track.BorderSizePixel = 0
 						track.Parent = meter
@@ -10294,9 +10321,18 @@ function RENDERERS.route()
 		empty.LayoutOrder = 0
 	end
 	layoutWorkspace()
-	task.defer(function()
-		if list.Parent and list.Visible then list.CanvasPosition = Vector2.new(0, H.routeListScroll or 0) end
-	end)
+	local savedListScroll = H.routeListScroll or 0
+	local initialLimit = math.max(0, list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y)
+	list.CanvasPosition = Vector2.new(0, math.clamp(savedListScroll, 0, initialLimit))
+	local initialPosition = list.CanvasPosition
+	if list.Visible and savedListScroll > 0 then
+		task.defer(function()
+			game:GetService("RunService").Heartbeat:Wait()
+			if not list.Parent or not list.Visible or list.CanvasPosition ~= initialPosition then return end
+			local limit = math.max(0, list.AbsoluteCanvasSize.Y - list.AbsoluteWindowSize.Y)
+			list.CanvasPosition = Vector2.new(0, math.clamp(savedListScroll, 0, limit))
+		end)
+	end
 end
 
 local openYardHall
@@ -11138,13 +11174,15 @@ function openYardHall()
 	scroll.BorderSizePixel = 0
 	scroll.ScrollBarThickness = 6
 	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	scroll.CanvasSize = UDim2.new()
 	scroll.Parent = root
 	local sl = Instance.new("UIListLayout")
 	sl.Padding = UDim.new(0, 8)
 	sl.SortOrder = Enum.SortOrder.LayoutOrder
 	sl.Parent = scroll
-	local lastScroll = 0
+	local buildSerial = 0
 	local zoomOpen = false
 	local page = H.yardMenuPage or "maintenance"
 
@@ -11155,7 +11193,9 @@ function openYardHall()
 		end
 		-- 직접 갱신도 현재 크기를 기록하여 같은 크기의 지연 재구성을 차단한다.
 		lastSize = root.AbsoluteSize
-		lastScroll = scroll.CanvasPosition.Y
+		local lastScroll = scroll.CanvasPosition.Y
+		buildSerial += 1
+		local serial = buildSerial
 		H.recycleItemPreviews(root)
 		for _, c in root:GetChildren() do
 			if c ~= scroll then
@@ -11370,7 +11410,18 @@ function openYardHall()
 		if not ok then
 			warn("[Game] 조선소 화면 오류", err)
 		end
-		scroll.CanvasPosition = Vector2.new(0, lastScroll)
+		-- 실제 콘텐츠 범위 내에서 복원하고 새 갱신·사용자 스크롤을 덮지 않는다.
+		local initialLimit = math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)
+		scroll.CanvasPosition = Vector2.new(0, math.clamp(lastScroll, 0, initialLimit))
+		local initialPosition = scroll.CanvasPosition
+		if lastScroll > 0 then
+			task.defer(function()
+				game:GetService("RunService").Heartbeat:Wait()
+				if not root.Parent or buildSerial ~= serial or scroll.CanvasPosition ~= initialPosition then return end
+				local limit = math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)
+				scroll.CanvasPosition = Vector2.new(0, math.clamp(lastScroll, 0, limit))
+			end)
+		end
 		if zoomOpen then
 			local shade = mkBox(root, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Color3.fromRGB(35, 26, 19))
 			shade.ZIndex = 50
@@ -11872,9 +11923,11 @@ function RENDERERS.explore()
 			if rankA ~= rankB then return rankA < rankB end
 			return siteOrder[a] < siteOrder[b]
 		end)
+		local shown = 0
 		for _, site in orderedSites do
 			local state = if site.left == 0 then "done" elseif site.unlocked then "ready" else "locked"
 			if filter ~= "all" and filter ~= state then continue end
+			shown += 1
 			add(function()
 				local caption = if state == "done" then "조사 완료" elseif state == "locked" then "조건 잠김 · " .. (site.locked or "연구 조건 필요") else (if site.fieldCheckpoint then "이어하기 가능" else "탐험 가능") .. string.format(" · 남은 발견 %d · %d일", site.left, site.days)
 				local total = siteTotals[site.id]
@@ -11899,6 +11952,9 @@ function RENDERERS.explore()
 				if H.hasIconArt(key) then withIcon(row, "FacilityArt", key, nil, 44) end
 				return row
 			end)
+		end
+		if shown == 0 and #view.sites > 0 then
+			add(function() return mkLabel(content, "선택한 조건의 탐험지가 없어요.", 16, INK_SOFT, true) end)
 		end
 	end
 	end

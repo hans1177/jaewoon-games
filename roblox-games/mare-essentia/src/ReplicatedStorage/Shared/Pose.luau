@@ -1315,7 +1315,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if not UserInputService.TouchEnabled or not model:GetAttribute("NpcAssetProfile") then return true end
 		local now = os.clock()
 		if now < (model:GetAttribute("NpcOutfitNextCheckAt") or 0) then return true end
-		model:SetAttribute("NpcOutfitNextCheckAt", now + 2.4 + (tonumber(model:GetAttribute("MotionPersonality")) or 1) * 0.17)
+		model:SetAttribute("NpcOutfitNextCheckAt", now + 2.4 + (tonumber(model:GetAttribute("MotionPersonality")) or 1) * 0.17
+			+ (math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1) % 8) * 0.07)
 	end
 	local npcProfile = model:GetAttribute("NpcAssetProfile")
 	local profile = model:GetAttribute("MobAssetProfile") or npcProfile

@@ -13001,13 +13001,13 @@ function PortScene.build(info, onFacility)
 			end
 			local outfitConn = people.ChildAdded:Connect(function(asset)
 				if not asset:IsA("Model") or not AssetIds["People/" .. asset.Name] then return end
-				if not (string.find(asset.Name, "peasant", 1, true) or string.find(asset.Name, "ranger", 1, true)
-					or string.sub(asset.Name, 1, 5) == "hair_" or string.sub(asset.Name, 1, 4) == "acc_"
-					or string.sub(asset.Name, 1, 7) == "outfit_") then return end
-				-- [등록 복장 자동 교체] 이미 ready인 주민도 문화권 복장 도착 시 기존 착용 함수로 갱신.
-				refreshOutfits(string.sub(asset.Name, 1, 5) == "hair_"
-					or string.sub(asset.Name, 1, 4) == "acc_"
-					or string.sub(asset.Name, 1, 7) == "outfit_")
+				-- [기존 무료 장신구 지연 입고] cc0_ 모델도 이미 준비된 주민의 기존 착용 함수를 갱신한다.
+				local wearable = string.sub(asset.Name, 1, 5) == "hair_"
+					or string.sub(asset.Name, 1, 4) == "acc_" or string.sub(asset.Name, 1, 4) == "cc0_"
+					or string.sub(asset.Name, 1, 7) == "outfit_"
+				if not (wearable or string.find(asset.Name, "peasant", 1, true)
+					or string.find(asset.Name, "ranger", 1, true)) then return end
+				refreshOutfits(wearable)
 			end)
 			-- [직업용 장비] Cargo·Relics 원본이 늦게 도착해도 기존 주민에게 다시 장착한다.
 			local gearConns = {}
