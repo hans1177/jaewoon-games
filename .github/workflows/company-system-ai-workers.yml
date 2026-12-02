@@ -243,7 +243,7 @@ jobs:
               fi
               # [바이브 5.9 부하 제어] 동일 예약 회차의 관측은 한 스냅샷으로 통일한다.
               # 추가 API 요청 없이 기존 동적 배정 기준과 활성 상태의 의미를 유지한다.
-              pending_runs="$(node -e 'const runs=require("/tmp/system-ai-action-runs.json").workflow_runs||[];const queued=new Set(["queued","pending","waiting","requested"]);console.log(runs.filter(r=>r.name==="Company System AI Workers"&&r.event!=="push"&&queued.has(r.status)).length)')"
+              pending_runs="$(jq '[.workflow_runs[] | select(.name=="Company System AI Workers" and .event!="push" and (.status=="queued" or .status=="pending" or .status=="waiting" or .status=="requested"))] | length' /tmp/system-ai-action-runs.json)"
               workflow_pressure_metrics="$(CURRENT_SHA="$GITHUB_SHA" node <<'NODE'
               const fs=require('fs');
               const cp=require('child_process');
