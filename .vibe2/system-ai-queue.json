@@ -160090,7 +160090,7 @@
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -160124,7 +160124,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 11,
-      "previousReservationId": "system-ai:46728050493:1",
+      "previousReservationId": "system-ai:46855779123:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -160132,12 +160132,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46855779123:1",
-      "reservedAt": "2026-12-02T10:06:23.223Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-implementation-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -160742,7 +160742,8 @@
         "actions-run:46725484184",
         "system-ai-handoff-to-reservation:system-ai:46728050493:1",
         "actions-run:46728050493",
-        "system-ai-handoff-to-reservation:system-ai:46855779123:1"
+        "system-ai-handoff-to-reservation:system-ai:46855779123:1",
+        "actions-run:46855779123"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1890,
@@ -160758,7 +160759,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-12-02T10:06:23.223Z"
+      "updatedAt": "2026-12-02T10:13:22.155Z"
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
@@ -302038,7 +302039,7 @@
     },
     {
       "id": "sys-qa-source-sync-6ed6d5aa8704c1826fcf38c5",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
@@ -302065,11 +302066,11 @@
       "dependencies": [],
       "relatedTaskIds": [],
       "blockedTaskIds": [],
-      "retries": 0,
+      "retries": 1,
       "recurrenceCount": 0,
       "failureStage": null,
       "failureSignature": null,
-      "failureClass": null,
+      "failureClass": "IMPLEMENTATION_DEFECT",
       "handoffCount": 0,
       "previousReservationId": null,
       "blastRadius": "game-qa:mare-essentia",
@@ -302079,12 +302080,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": "system-ai:46855779123:1",
-      "reservedAt": "2026-12-02T10:06:23.223Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
-      "lastOutcome": null,
-      "blocker": null,
+      "lastOutcome": "FAIL",
+      "blocker": "source-mutation-required-before-revalidation",
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:75e974473d5a6cd979240224e6a90390b923c82d",
@@ -302092,7 +302093,23 @@
         "qa-auto-source-blob:b56c495aa4bef931b984844a2dc3247f36cf9f65:roblox-games/mare-essentia/tools/devloop/asset_check.py",
         "system-ai-impact-score:152",
         "system-ai-blocked-task-count:0",
-        "system-ai-common-bottleneck:NO"
+        "system-ai-common-bottleneck:NO",
+        "actions-run:46855779123",
+        "preflight:success",
+        "implementation:failure",
+        "verification:skipped",
+        "publish:skipped",
+        "pre-model-verification:skipped",
+        "current-main-verification:skipped",
+        "source-mutation-required:YES",
+        "worker-self-acceptance:NO",
+        "primary-ai-review-required:YES",
+        "source-mutation-gate:BLOCKED_UNCHANGED_SOURCE_REVALIDATION",
+        "system-ai-failure-class:IMPLEMENTATION_DEFECT",
+        "system-ai-failure-route:SCOPED_CAUSAL_IMPLEMENTATION_REPAIR",
+        "retry-budget-consumed:YES",
+        "learning-penalty:YES",
+        "system-ai-retry:UNLIMITED_CAUSAL_REPAIR"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 152,
@@ -302108,7 +302125,7 @@
         "repairRisk": 2
       },
       "createdAt": "2026-12-02T10:06:17.042Z",
-      "updatedAt": "2026-12-02T10:06:23.223Z"
+      "updatedAt": "2026-12-02T10:13:22.155Z"
     }
   ],
   "qaAssignmentReceipts": [
