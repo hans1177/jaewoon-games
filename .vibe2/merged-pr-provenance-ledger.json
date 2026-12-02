@@ -443351,11 +443351,143 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_61ef85df5c624b87c79a07a9",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-16725",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "fa6950a740570e359e780c6d5e1c06741b29fad4",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 16725,
+        "baseBranch": "main",
+        "headBranch": "fix/mare-hair-source-proof",
+        "baseSha": "fa6950a740570e359e780c6d5e1c06741b29fad4",
+        "headSha": "8d506147a504fc579baff2cb468d4d4661a7a607",
+        "mergeCommitSha": "3243f9b2b9e78a0590f6a73b96f074a36d3674d8",
+        "mergedAt": "2026-12-02T06:38:32Z",
+        "authorLogin": "hans1177",
+        "titleHash": "8be021ff79a444f7dcea1871ba34630947b0e1ebc82df29207cfdb99e66b7d92",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "fix/mare-hair-source-proof",
+        "candidateSha": "8d506147a504fc579baff2cb468d4d4661a7a607"
+      },
+      "changeStats": {
+        "changedFileCount": 9,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 398,
+        "deletedLineCount": 21,
+        "changedFiles": [
+          "qa/company-roblox-dedicated-experience.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/people/hair_china_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_china_male.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_colonial_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_korea_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_nordic_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_nordic_male.glb.license.json",
+          "roblox-games/mare-essentia/tools/devloop/asset_check.py"
+        ],
+        "codingRelevantFiles": [
+          "qa/company-roblox-dedicated-experience.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/people/hair_china_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_china_male.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_colonial_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_korea_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_nordic_female.glb.license.json",
+          "roblox-games/mare-essentia/assets/people/hair_nordic_male.glb.license.json",
+          "roblox-games/mare-essentia/tools/devloop/asset_check.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:16725",
+        "merge-commit:3243f9b2b9e78a0590f6a73b96f074a36d3674d8",
+        "base-main:fa6950a740570e359e780c6d5e1c06741b29fad4"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3403
+    "total": 3404
   }
 }
