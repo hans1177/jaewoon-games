@@ -218,6 +218,10 @@ pose = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 start = pose.index("-- [기존 장신구 실측]")
 end = pose.index("-- [검증용 진단]", start)
 block = pose[start:end]
+# 실제 수염 분류표도 함께 추출하여 독립 실행 시 원본과 동일한 분류를 검증한다.
+beard_start = pose.index("local NPC_BEARD_FIT = {")
+beard_end = pose.index("local NPC_CULTURE_BEARD = {", beard_start)
+beard_fit = pose[beard_start:beard_end]
 prelude = '''
 local function slot(name, transparency, localTransparency)
     local part = {Transparency = transparency, LocalTransparencyModifier = localTransparency}
@@ -252,9 +256,16 @@ n, visible, external = inspect({hat, old}, {"cc0_ring_1", "RightHand"})
 assert(n == 1 and visible == "acc_feather_hat" and external == nil)
 n, visible, external = inspect({beard}, nil)
 assert(n == 1 and visible == nil and external == nil)
+for _, name in {"hair_mustache", "hair_goatee", "hair_beard_long", "hair_beard_curly", "hair_beard_split", "hair_beard_coiled"} do
+    local variant = slot("R15Asset_" .. name .. "_Head", 0, 0)
+    n, visible, external = inspect({variant}, nil)
+    assert(n == 1 and visible == nil and external == nil, name)
+    n, visible, external = inspect({slot("R15Asset_" .. name .. "_Head", 0, 1)}, nil)
+    assert(n == 0 and visible == nil and external == nil, name)
+end
 print("MARE_EXISTING_ACCESSORY_VISIBILITY=PASS")
 '''
-pathlib.Path(sys.argv[2]).write_text(prelude + block + postlude, encoding="utf-8")
+pathlib.Path(sys.argv[2]).write_text(beard_fit + prelude + block + postlude, encoding="utf-8")
 PY
 (cd "$TMP" && "$LUAU" accessory_visibility.luau)
 
