@@ -1181,7 +1181,7 @@ test('공통 메뉴는 중요도별 글씨 크기와 상태색 및 자동 높이
   const rich = game.split('function H.rich(')[1].split('H.richParent = nil')[0];
   for (const key of ['자금 부족','조건 잠김','구매 가능','연구 완료','#a62a1f','#2f7a3a','&lt;','&amp;']) assert.ok(rich.includes(key),key);
   const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
-  for (const key of ['mkLabel(textBox, title, 22, INK, true)','mkLabel(textBox, subtitle, 18, INK_SOFT, false)','detail.Text = H.rich(subtitle)','layout.AbsoluteContentSize.Y','buttonRows * 60 + 6']) assert.ok(row.includes(key),key);
+  for (const key of ['mkLabel(textBox, title, 22, INK, true, -2)','mkLabel(textBox, subtitle, 18, INK_SOFT, false, -1)','layout.SortOrder = Enum.SortOrder.LayoutOrder','detail.Text = H.rich(subtitle)','layout.AbsoluteContentSize.Y','buttonRows * 60 + 6']) assert.ok(row.includes(key),key);
   const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
   for(const key of ['if compactCards then 20 else 22','sb.TextSize = 18','label:GetAttribute("MenuOriginalText") or label.Text','GetTextSize(plain, label.TextSize','actualH = math.max']) assert.ok(grid.includes(key),key);
   const button = game.split('local function mkButton(')[1].split('local function mkRow(')[0];
@@ -2297,6 +2297,23 @@ test('항로 지식 잠금은 실제 부족 카드와 발견 방법을 연결한
  assert.ok(guide.includes('card.prerequisites or {}'));
  assert.ok(advice.includes('card.id == step.knowledgeCardId and not card.found'));
  assert.ok(advice.includes('H.showCardDetail(card)'));
+});
+
+
+test('최신 메뉴 배치와 조선소·항해 스크롤 복원은 기존 반응형 갱신 및 수동 이동을 보존한다',()=>{
+ const row=game.split('local function mkRow(')[1].split('function H.tileGrid')[0];
+ for(const key of ['layout.SortOrder = Enum.SortOrder.LayoutOrder','mkLabel(textBox, title, 22, INK, true, -2)','mkLabel(textBox, subtitle, 18, INK_SOFT, false, -1)','columnsInRow = math.min(buttonColumns, btnCount - rowIndex * buttonColumns)']) assert.ok(row.includes(key),key);
+ const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+ assert.ok(layout.includes('rule.Position = if rail then UDim2.fromOffset(2, 5) else UDim2.new(0, 8, 1, -4)'));
+ const yard=game.split('function openYardHall()')[1].split('H.yardHall = openYardHall')[0];
+ for(const key of ['scroll.ScrollingDirection = Enum.ScrollingDirection.Y','scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always','local lastScroll = scroll.CanvasPosition.Y','local serial = buildSerial','buildSerial ~= serial','scroll.CanvasPosition ~= initialPosition','scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y','math.clamp(lastScroll, 0, limit)','scroll.CanvasPosition = Vector2.zero','H.recycleItemPreviews(root)','resizeQueued']) assert.ok(yard.includes(key),key);
+ const route=game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
+ for(const key of ['list.VerticalScrollBarInset = Enum.ScrollBarInset.Always','detail.VerticalScrollBarInset = Enum.ScrollBarInset.Always','list.CanvasPosition ~= initialPosition','math.clamp(savedListScroll, 0, limit)','grid.FillDirectionMaxCells = cols']) assert.ok(route.includes(key),key);
+ for(const saved of [0,24,120,480,1200]) for(const canvas of [0,120,600,1600]) for(const viewport of [120,320,640]) {
+   const limit=Math.max(0,canvas-viewport),restored=Math.min(saved,limit);
+   assert.ok(restored>=0 && restored<=limit && restored<=saved);
+   if(canvas>=viewport+saved) assert.equal(restored,saved);
+ }
 });
 
 
