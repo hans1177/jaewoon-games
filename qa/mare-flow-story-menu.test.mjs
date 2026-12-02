@@ -142,7 +142,17 @@ test('교역소 짧은 가로 화면에서 목록·거래판 접근 영역 확�
   assert.match(trade, /local compactRowDesk = compactTrade and narrow and availableW >= 400/);
   assert.match(trade, /local singleRowDesk = availableW >= 600 and not compactRowDesk/);
   assert.match(trade, /search.Parent = if searchRow then searchRow elseif filtersInList then list else root/);
-  assert.match(trade, /detailHeight \+ toastReserve/);
+  assert.match(trade, /detailHeight \+ toastReserve \+ scrollDeskH/);
+  assert.match(trade, /local scrollDesk = deskVisible and narrow and height - menuY - deskH - 16 < H\.mobileUI\.TouchMin/);
+  assert.match(trade, /desk\.Parent = detail/);
+  for(const [w,h] of [[280,170],[320,170],[390,210],[424,170],[568,240],[832,380]]) for(const message of [false,true]) {
+    const available=w-24, compact=h<330, narrow=w<500||(compact&&(w<624||h<220));
+    const row=compact&&narrow&&available>=400,single=available>=600&&!row,deskH=row?54:single?72:h<530?132:158;
+    const toast=row&&h<220&&message,menuY=(message&&!toast?(compact?72:92):(compact?44:52))+12;
+    const scroll=narrow&&h-menuY-deskH-16<mobile.TouchMin,reserve=scroll?0:deskH+8;
+    assert.ok(h-menuY-8-reserve>=mobile.TouchMin);
+    if(scroll) assert.ok(deskH+8>=deskH&&available-6>=200);
+  }
   assert.match(trade, /mkBox\(root, UDim2.new\(0, inset, 1, -deskH - 4\)/);
   assert.match(trade, /detail.Size = UDim2.new\(0, detailWidth, 1, -menuY - 8 - deskReserve\)/);
   assert.match(trade, /%s · 최대 %d개/);
