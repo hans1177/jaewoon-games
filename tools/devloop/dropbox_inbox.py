@@ -356,7 +356,7 @@ def main():
                     proof_entries.append(candidate)
         proof_hash = [item.get("content_hash") for item in proof_entries]
         prev = state["files"].get(path)
-        if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") != "recheck" and (
+        if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") not in ("recheck", "pending_batch_conflict") and (
                 not model or (prev.get("status") in ("accepted", "already_approved") and prev.get("proof_hash") == proof_hash)):
             if prev.get("status") != "pending_review":
                 continue
@@ -465,7 +465,30 @@ def main():
             rec.update(status="rejected", reason=why)
             rejected.append((path, why))
         state["files"][path] = rec
-    log(f"DROPBOX_INBOX accepted={len(accepted)} rejected={len(rejected)}")
+    # [등록 전 일괄 검사] 같은 회차 후보끼리도 최종 파일명과 실제 바이트 충돌을 확인한다.
+    # 모호한 후보는 모두 보류한다. 임의 선택·원본 이동·등록기 호출은 하지 않는다.
+    destinations, digests = {}, {}
+    for kind, name, data, digest, path, raw_proof, proof_path in accepted:
+        destination = (kind.lower(), name.lower())
+        destinations[destination] = destinations.get(destination, 0) + 1
+        digests[digest] = digests.get(digest, 0) + 1
+    eligible, conflict_count = [], 0
+    for row in accepted:
+        kind, name, data, digest, path, raw_proof, proof_path = row
+        reasons = []
+        if destinations[(kind.lower(), name.lower())] > 1:
+            reasons.append("BATCH_DESTINATION_CONFLICT")
+        if digests[digest] > 1:
+            reasons.append("BATCH_DUPLICATE_CONTENT")
+        if not reasons:
+            eligible.append(row)
+            continue
+        rec = state["files"][path]
+        rec.update(status="pending_batch_conflict", reason="; ".join(reasons))
+        conflict_count += 1
+        log("DROPBOX_INBOX_BATCH_CONFLICT", path, rec["reason"])
+    accepted = eligible
+    log(f"DROPBOX_INBOX accepted={len(accepted)} rejected={len(rejected)} pending_batch_conflict={conflict_count}")
     for p, why in rejected:
         log("  거부:", p, "—", why)
     if dry:
@@ -504,7 +527,7 @@ def main():
     lines = ["# 드롭박스 자동 인입 최근 결과", "", f"갱신: {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC", ""]
     rows = sorted(state["files"].items(), key=lambda kv: kv[1].get("at", ""), reverse=True)[:80]
     lines += ["| 시각 | 파일 | 결과 | 이유 |", "|---|---|---|---|"]
-    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "pending_model_proof": "모델 증빙·검수 대기", "already_approved": "동일 원본 보존", "recheck": "재검사"}
+    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "pending_model_proof": "모델 증빙·검수 대기", "pending_batch_conflict": "일괄 충돌 검수 대기", "already_approved": "동일 원본 보존", "recheck": "재검사"}
     for p, r in rows:
         lines.append(f"| {r.get('at','')} | `{p}` | {labels.get(r.get('status'), '미확인')} | {r.get('reason','')} |")
     open(report, "w", encoding="utf-8").write("\n".join(lines) + "\n")
