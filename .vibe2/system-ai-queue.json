@@ -124913,7 +124913,7 @@
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -124955,12 +124955,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46901095777:1",
+      "reservedAt": "2026-12-02T14:33:15.764Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -129767,7 +129767,8 @@
         "system-ai-handoff-to-reservation:system-ai:46895713316:1",
         "actions-run:46895713316",
         "system-ai-handoff-to-reservation:system-ai:46898816178:1",
-        "actions-run:46898816178"
+        "actions-run:46898816178",
+        "system-ai-handoff-to-reservation:system-ai:46901095777:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1890,
@@ -129783,11 +129784,11 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-02T14:18:25.051Z"
+      "updatedAt": "2026-12-02T14:33:15.764Z"
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -129830,12 +129831,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46901095777:1",
+      "reservedAt": "2026-12-02T14:33:15.764Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -131215,15 +131216,16 @@
         "system-ai-handoff-to-reservation:system-ai:46884088535:1",
         "system-ai-handoff-from-reservation:system-ai:46884088535:1",
         "system-ai-handoff-to-reservation:system-ai:46893868867:1",
-        "system-ai-handoff-from-reservation:system-ai:46893868867:1"
+        "system-ai-handoff-from-reservation:system-ai:46893868867:1",
+        "system-ai-handoff-to-reservation:system-ai:46901095777:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 402,
+      "impactScore": 452,
       "impactComponents": {
         "severity": 2,
         "verifiedQaPriority": 0,
-        "blockedTaskCount": 2,
-        "recurrenceCount": 2,
+        "blockedTaskCount": 3,
+        "recurrenceCount": 3,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -131231,7 +131233,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-02T14:24:27.439Z"
+      "updatedAt": "2026-12-02T14:33:15.764Z"
     },
     {
       "id": "recovery-recovery-37392cc553524768aa02",
@@ -304632,7 +304634,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -304673,12 +304675,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46901095777:1",
+      "reservedAt": "2026-12-02T14:33:15.764Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-verification-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -304735,10 +304737,85 @@
         "learning-penalty:YES",
         "primary-ai-collaboration:REQUESTED",
         "primary-ai-collaboration-reason:SECURITY_OR_AUTHORITY_BOUNDARY",
-        "primary-ai-collaboration-task:marketing-lost-world-pre-release-v1"
+        "primary-ai-collaboration-task:marketing-lost-world-pre-release-v1",
+        "system-ai-impact-score:198"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 176,
+      "impactScore": 198,
+      "impactComponents": {
+        "severity": 2,
+        "verifiedQaPriority": 0,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 1,
+        "dependencyCentrality": 0,
+        "criticalPathDepth": 0,
+        "transitiveBlockedTaskCount": 0,
+        "ageHours": 0.59,
+        "repairRisk": 1
+      },
+      "createdAt": "2026-12-02T13:57:55.240Z",
+      "updatedAt": "2026-12-02T14:33:15.764Z"
+    },
+    {
+      "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
+      "status": "running",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "jointDecisionRequired": false,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "focusPatterns": {},
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "dependencies": [],
+      "relatedTaskIds": [],
+      "blockedTaskIds": [],
+      "retries": 0,
+      "recurrenceCount": 0,
+      "failureStage": null,
+      "failureSignature": null,
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "game-qa:mare-essentia",
+      "knownGoodRevision": null,
+      "repairRisk": 2,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": null,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": "system-ai:46901095777:1",
+      "reservedAt": "2026-12-02T14:33:15.764Z",
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:cec87971c8267dcaf3198beddef7d1d7e5cc5744",
+        "qa-auto-source-head:af507f0f0f699480fd2765f9864f1f78c6a49620",
+        "qa-auto-source-blob:5d8409439e435fa708252734a9d39314251ce9e0:roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+        "system-ai-impact-score:152",
+        "system-ai-blocked-task-count:0",
+        "system-ai-common-bottleneck:NO"
+      ],
+      "supervisorReviewRequired": true,
+      "impactScore": 152,
       "impactComponents": {
         "severity": 2,
         "verifiedQaPriority": 0,
@@ -304747,47 +304824,11 @@
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
-        "ageHours": 0.23,
-        "repairRisk": 1
+        "ageHours": 0,
+        "repairRisk": 2
       },
-      "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2026-12-02T14:18:25.051Z"
-    },
-    {
-      "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
-      "status": "queued",
-      "priority": "normal",
-      "department": "qa",
-      "taskType": "source-regression-expansion",
-      "gameId": "mare-essentia",
-      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
-      "responsibleFiles": [
-        "qa/mare-essentia-datastore-name.test.mjs"
-      ],
-      "contextFiles": [
-        "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
-      ],
-      "verificationCommands": [
-        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
-      ],
-      "acceptanceCriteria": [
-        "EXISTING_TESTS_UNCHANGED",
-        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
-        "NO_SKIP_TODO_ONLY",
-        "CURRENT_SOURCE_REVISION_REQUIRED",
-        "PRIMARY_AI_SUPERVISION_REQUIRED"
-      ],
-      "evidence": [
-        "qa-auto-source-sync:v1",
-        "qa-auto-source-base:cec87971c8267dcaf3198beddef7d1d7e5cc5744",
-        "qa-auto-source-head:af507f0f0f699480fd2765f9864f1f78c6a49620",
-        "qa-auto-source-blob:5d8409439e435fa708252734a9d39314251ce9e0:roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
-      ],
-      "sourceMutationRequired": true,
-      "supervisorReviewRequired": true,
-      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
-      "repairRisk": 2,
-      "blastRadius": "game-qa:mare-essentia"
+      "createdAt": "2026-12-02T14:33:10.385Z",
+      "updatedAt": "2026-12-02T14:33:15.764Z"
     },
     {
       "id": "recovery-recovery-fa13ce37e94a9f8aa7bd",
@@ -304796,6 +304837,7 @@
       "department": "recovery",
       "taskType": "bottleneck-repair",
       "gameId": null,
+      "jointDecisionRequired": false,
       "goal": "Inspect the exact failed official Studio common-motion conversion WALK at source revision 7787e50000a455f8f01d9d21259f509b6e267c05 and run 46901485009. Diagnose the existing capture workflow only; shared motion source is read-only context. If source repair is required, hand off the verified cause to the existing authorized asset development owner without granting source write authority here. Revalidate the identical motion atom after the verified repair, preserve hashes and N drive evidence, and never treat conversion as gameplay or release proof. Do not retry unchanged failing code.",
       "responsibleFiles": [
         ".github/workflows/devloop-studio.yml"
@@ -304806,36 +304848,7 @@
         "assets/roblox/common-motion-v1/catalog.json",
         "tools/company-development-roblox-studio-local-play.mjs"
       ],
-      "failureStage": "DEPLOYMENT_ROBLOX_FREE_RUNNER_E_DRIVE_SPACE",
-      "failureSignature": "WORKFLOW_FAILED_FREE_RUNNER_E_DRIVE_SPACE",
-      "relatedTaskIds": [
-        "deployment:.github/workflows/devloop-studio.yml:7787e50000a455f8f01d9d21259f509b6e267c05:common-motion-WALK"
-      ],
-      "blockedTaskIds": [
-        "deployment:.github/workflows/devloop-studio.yml:7787e50000a455f8f01d9d21259f509b6e267c05:common-motion-WALK"
-      ],
-      "blastRadius": "deployment-workflow:.github/workflows/devloop-studio.yml",
-      "recurrenceCount": 1,
-      "repairMode": "FOCUSED_REPAIR",
-      "userAssistanceRequired": false,
-      "sourceMutationRequired": true,
-      "sourceMutationBaseline": "7787e50000a455f8f01d9d21259f509b6e267c05",
-      "gameRepairContract": {
-        "version": 1,
-        "mode": "FOCUSED_REPAIR",
-        "prePatchReproductionRequired": true,
-        "causalResponsibleSystemRequired": true,
-        "compareLastKnownGoodFirstBrokenCurrentRequired": false,
-        "originalScenarioReplayRequired": true,
-        "invariantValidationRequired": true,
-        "saveMigrationValidationRequired": false,
-        "multiplayerLifecycleValidationRequired": false,
-        "multiplayerUserAssistanceRequired": false,
-        "multiplayerMinimumAutomatedClients": 0,
-        "impactRegressionRequired": true,
-        "fullRegressionFanInRequired": true,
-        "repeatedSameApproachWithoutNewCausalEvidenceForbidden": false
-      },
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "repair only assigned responsible files",
         "reproduce the exact failure before patch or preserve existing verified reproduction evidence",
@@ -304859,7 +304872,24 @@
         "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
       ],
       "dependencies": [],
+      "relatedTaskIds": [
+        "deployment:.github/workflows/devloop-studio.yml:7787e50000a455f8f01d9d21259f509b6e267c05:common-motion-WALK"
+      ],
+      "blockedTaskIds": [
+        "deployment:.github/workflows/devloop-studio.yml:7787e50000a455f8f01d9d21259f509b6e267c05:common-motion-WALK"
+      ],
       "retries": 0,
+      "recurrenceCount": 1,
+      "failureStage": "DEPLOYMENT_ROBLOX_FREE_RUNNER_E_DRIVE_SPACE",
+      "failureSignature": "WORKFLOW_FAILED_FREE_RUNNER_E_DRIVE_SPACE",
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "deployment-workflow:.github/workflows/devloop-studio.yml",
+      "knownGoodRevision": null,
+      "repairRisk": 1,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "7787e50000a455f8f01d9d21259f509b6e267c05",
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "reservationId": null,
@@ -304896,8 +304926,8 @@
         "primary-ai-collaboration-task:recovery-recovery-fa13ce37e94a9f8aa7bd"
       ],
       "supervisorReviewRequired": true,
-      "workerSelfAcceptance": false,
-      "learningCandidate": true,
+      "impactScore": 0,
+      "impactComponents": null,
       "createdAt": "2026-12-02T14:27:26.014Z",
       "updatedAt": "2026-12-02T14:27:26.014Z"
     }
