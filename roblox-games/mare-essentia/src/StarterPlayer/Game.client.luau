@@ -8907,7 +8907,7 @@ local function openTradeHall()
 		local menuY = headH + 12
 		local deskH = if compactRowDesk then 54 elseif singleRowDesk then 72 elseif shortScreen then 132 else 158
 		local stackedTradeActions = availableW < 208
-		if stackedTradeActions then deskH = 224 end
+		if stackedTradeActions then deskH = 270 end
 		-- 화면이 너무 낮으면 고정 거래판 대신 상세 스크롤의 첫 항목으로 배치한다.
 		local scrollDesk = deskVisible and narrow and height - menuY - deskH - 16 < H.mobileUI.TouchMin
 		local deskReserve = if deskVisible and not scrollDesk then deskH + 8 else 0
@@ -9634,6 +9634,10 @@ local function openTradeHall()
 			receipt.TextWrapped = true
 			receipt.Position = if compactRowDesk then UDim2.fromOffset(4, 0) elseif singleRowDesk then UDim2.fromOffset(210, 3) else UDim2.fromOffset(8, if shortScreen then 3 else 5)
             receipt.Size = if compactRowDesk then UDim2.fromOffset(width - 112, 44) elseif singleRowDesk then UDim2.new(1, -430, 1, -6) else UDim2.new(1, -16, 0, if shortScreen then 34 else 38)
+			if stackedTradeActions then
+				receipt.Position = UDim2.fromOffset(8, 4)
+				receipt.Size = UDim2.new(1, -16, 0, 76)
+			end
 			receipt.AutomaticSize = Enum.AutomaticSize.None
 			receipt.TextXAlignment = Enum.TextXAlignment.Center
 			local buy, sell
@@ -9670,7 +9674,7 @@ local function openTradeHall()
                 b.Position = if singleRowDesk or compactRowDesk then UDim2.fromOffset(4 + (index - 1) * 47, deskRowY) else UDim2.new((index - 1) / 4, 4, 0, if shortScreen then 38 else 47)
 				if stackedTradeActions then
 					b.Size = UDim2.new(0.5, -8, 0, 44)
-					b.Position = UDim2.new(((index - 1) % 2) * 0.5, 4, 0, 38 + math.floor((index - 1) / 2) * 46)
+					b.Position = UDim2.new(((index - 1) % 2) * 0.5, 4, 0, 84 + math.floor((index - 1) / 2) * 46)
 				end
 				b.TextWrapped = true
 				b.TextSize = 17
@@ -9714,9 +9718,9 @@ local function openTradeHall()
 			hg.TextWrapped = true
 			if stackedTradeActions then
 				buy.Size, sell.Size = UDim2.new(0.5, -8, 0, 44), UDim2.new(0.5, -8, 0, 44)
-				buy.Position, sell.Position = UDim2.fromOffset(4, 130), UDim2.new(0.5, 4, 0, 130)
+				buy.Position, sell.Position = UDim2.fromOffset(4, 176), UDim2.new(0.5, 4, 0, 176)
 				hg.Size = UDim2.new(1, -8, 0, 44)
-				hg.Position = UDim2.fromOffset(4, 176)
+				hg.Position = UDim2.fromOffset(4, 222)
 			end
 			local sm = mkButton(right, "암시장 판매 · 압수 위험", COLORS.red, UDim2.new(1, -24, 0, 44), function() call("Smuggle", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
 			sm.Position = UDim2.fromOffset(12, infoTop + 316)

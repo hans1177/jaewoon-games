@@ -2520,10 +2520,10 @@ test('학자 내부 탭은 기존 보고 논문 학회 실행을 유지하며 �
 
 test('모바일 교역 조선 함대 카드 조작판은 기존 기능과 좁은 화면 접근을 보존한다',()=>{
  const trade=game.split('local function openTradeHall()')[1].split('function RENDERERS.market()')[0];
- for(const token of ['local stackedTradeActions = availableW < 208','if stackedTradeActions then deskH = 224 end','buy.Position, sell.Position','hg.Position = UDim2.fromOffset(4, 176)','call("Buy"','call("Sell"','H.openHaggle(sel.id, sel.name)'])assert.ok(trade.includes(token),token);
+ for(const token of ['local stackedTradeActions = availableW < 208','if stackedTradeActions then deskH = 270 end','buy.Position, sell.Position','hg.Position = UDim2.fromOffset(4, 222)','call("Buy"','call("Sell"','H.openHaggle(sel.id, sel.name)'])assert.ok(trade.includes(token),token);
  for(const width of [144,160,180,207]) {
   const actual=width-6, button=actual/2-8;
-  assert.ok(button>=44 && 4+button<=actual/2 && actual/2+4+button<=actual && 176+44<=224);
+  assert.ok(button>=44 && 4+button<=actual/2 && actual/2+4+button<=actual && 222+44<=270 && 4+76<=84 && 84+46+44<=176);
  }
  const yard=game.split('function openYardHall()')[1].split('function RENDERERS.explore()')[0];
  for(const token of ['selectedNavIndex','nav.AbsoluteWindowSize','nav.AbsoluteCanvasSize','math.clamp(finish - window'])assert.ok(yard.includes(token),token);
