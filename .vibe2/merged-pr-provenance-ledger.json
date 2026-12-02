@@ -440158,11 +440158,137 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_06f0faf203a9a110f7204afe",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-16683",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "f1bf48562d5e1a769da1a827df50005fac4fa0dd",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 16683,
+        "baseBranch": "main",
+        "headBranch": "mare-mobile-model-budget",
+        "baseSha": "f1bf48562d5e1a769da1a827df50005fac4fa0dd",
+        "headSha": "3632f9d485d020eb14daf81abb0071bcc9883e1e",
+        "mergeCommitSha": "0885d761e060f1125a05cbd38fe0b5ac4247a5da",
+        "mergedAt": "2026-12-02T02:04:15Z",
+        "authorLogin": "hans1177",
+        "titleHash": "340bfe0e978e0addfbe19927c6b2974e04383f2fa7471ef3833cebcb9c9b9062",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-mobile-model-budget",
+        "candidateSha": "3632f9d485d020eb14daf81abb0071bcc9883e1e"
+      },
+      "changeStats": {
+        "changedFileCount": 6,
+        "codingRelevantFileCount": 6,
+        "addedLineCount": 114,
+        "deletedLineCount": 2,
+        "changedFiles": [
+          "qa/company-vibe2-expert-development.test.mjs",
+          "qa/vibe-engine-v8.test.mjs",
+          "qa/web-vibe-worker.test.mjs",
+          "tools/company-vibe2-expert-development.mjs",
+          "tools/devloop/glb_tool.py",
+          "tools/vibe2-v59-autonomy.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/company-vibe2-expert-development.test.mjs",
+          "qa/vibe-engine-v8.test.mjs",
+          "qa/web-vibe-worker.test.mjs",
+          "tools/company-vibe2-expert-development.mjs",
+          "tools/devloop/glb_tool.py",
+          "tools/vibe2-v59-autonomy.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:16683",
+        "merge-commit:0885d761e060f1125a05cbd38fe0b5ac4247a5da",
+        "base-main:f1bf48562d5e1a769da1a827df50005fac4fa0dd"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3383
+    "total": 3384
   }
 }
