@@ -578,8 +578,15 @@ jobs:
           function Get-StudioSourceFreshness([string]$expected, [string]$current) {
             if ($expected -cnotmatch '^[a-f0-9]{40}$' -or $current -cnotmatch '^[a-f0-9]{40}$') { return 'UNVERIFIED' }
             if ($expected -ceq $current) { return 'CURRENT' }
-            & git -C main fetch --no-tags --depth=1 --filter=blob:none origin $current 2>&1 | Out-Host
-            if ($LASTEXITCODE -ne 0) { return 'UNVERIFIED' }
+            $previousErrorAction = $ErrorActionPreference
+            try {
+              $ErrorActionPreference = 'Continue'
+              & git -C main fetch --no-tags --depth=1 --filter=blob:none origin $current 2>&1 | Out-Host
+              $fetchExit = $LASTEXITCODE
+            } finally {
+              $ErrorActionPreference = $previousErrorAction
+            }
+            if ($fetchExit -ne 0) { return 'UNVERIFIED' }
             & git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json'
             $diffExit = $LASTEXITCODE
             if ($diffExit -eq 0) { return 'CURRENT' }
