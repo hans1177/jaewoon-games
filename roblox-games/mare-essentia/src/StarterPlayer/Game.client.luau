@@ -234,7 +234,7 @@ local TABS = {
 -- 시설별 창: 건물에 들어가면 그 시설의 탭만 열린다
 -- [메뉴 5묶음 · 2026-11-28 오너 지시: 직관·편의 완전 재배치] 기존 기능 20개를 16개 노출 탭과 5묶음으로 모은다. 도감·동료·의뢰·항해는 중복 탭을 통합한다.
 -- 하단 버튼 5개(항해·교역·모험·성장·기록)로 어디서든 열고, 3D 건물에 들어가면 그 건물 탭이 먼저 열린다.
--- 같은 묶음 안의 탭은 위쪽 가로 탭으로 바로 옮겨 다닌다. 저장·서버 동작은 그대로.
+-- 같은 묶음 안의 탭은 왼쪽 세로 탭으로 바로 옮겨 다닌다. 저장·서버 동작은 그대로.
 local GROUPS = {
 	{ name = "항해", accent = Color3.fromRGB(61, 107, 126), keeper = "항만 관리관", tabs = { "route", "diplomacy" } },
 	{ name = "교역", accent = Color3.fromRGB(133, 96, 44), keeper = "상인 길드", tabs = { "trade", "market", "harbor" } },
@@ -2451,16 +2451,16 @@ H.menuRecentButton.Visible = false
 H.menuRecentButton.TextSize = 15
 H.menuRecentButton.ZIndex = 9
 
--- [공통 시설 메뉴] 왼쪽 탭 전용 열을 없애고 창 오른쪽 상단에 가로 책갈피를 둔다.
+-- [공통 시설 메뉴] 왼쪽 세로 책갈피에서 시설을 선택한다.
 local tabBar = Instance.new("Frame")
 tabBar.Name = "FacilityTabBar"
 tabBar.BackgroundTransparency = 1
 tabBar.BorderSizePixel = 0
-tabBar.AnchorPoint = Vector2.new(1, 0)
-tabBar.Position = UDim2.new(1, -8, 0, 68)
+tabBar.AnchorPoint = Vector2.zero
+tabBar.Position = UDim2.fromOffset(6, 52)
 tabBar.Size = UDim2.fromOffset(0, 58)
 tabBar.Parent = mainInner
--- [모바일] 탭이 많으면 줄바꿈 대신 같은 상단 줄을 좌우로 밀어 모든 항목에 접근한다.
+-- [모바일] 시설 탭 목록은 세로로 스크롤한다.
 H.tabStrip = Instance.new("ScrollingFrame")
 H.tabStrip.Name = "FacilityTabStrip"
 H.tabStrip.BackgroundTransparency = 1
@@ -2472,14 +2472,14 @@ H.tabStrip.Active = true
 H.tabStrip.HorizontalScrollBarInset = Enum.ScrollBarInset.Always
 H.tabStrip.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 H.tabStrip.ScrollBarImageColor3 = UI_BRASS
-H.tabStrip.ScrollingDirection = Enum.ScrollingDirection.X
+H.tabStrip.ScrollingDirection = Enum.ScrollingDirection.Y
 H.tabStrip.CanvasSize = UDim2.new()
 H.tabStrip.ClipsDescendants = true
 H.tabStrip.Parent = tabBar
--- [모바일 한 줄 고정] 그리드는 좁은 부모 폭에서 자동 줄바꿈하므로 기존 탭 정렬을 가로 목록으로 바꾼다.
+-- 본문과 탭은 별도 스크롤 영역을 사용한다.
 do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
 	local tabLayout = Instance.new("UIListLayout")
-	tabLayout.FillDirection = Enum.FillDirection.Horizontal
+	tabLayout.FillDirection = Enum.FillDirection.Vertical
 	tabLayout.Wraps = false
 	tabLayout.Padding = UDim.new(0, 6)
 	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -2513,24 +2513,21 @@ function H.layoutBook()
   local tabs = tabCount > 1 and tabBar.Visible
   local facilityDetail = currentTab == "trade" or currentTab == "yard"
   local live = view ~= nil and not newGameMode
-  local compactLandscape = width >= 600 and width > height and height < 440
-  local ledger = currentTab == "yard" or currentTab == "route" or currentTab == "tech"
-    or (currentTab == "trade" and width < 600)
-  local rail = tabs and not ledger and (compactLandscape or (width >= 700 and width > height))
   local status = live and not facilityDetail
   local statusInline = status and (width >= 660 or (width >= 520 and width > height and height < 440))
   local headerH = if status and not statusInline then 96 else 48
   local nextChip = H.nextStepChip
   local nextH = if live and nextChip and nextChip.Parent == mainInner and nextChip.Visible then H.mobileUI.TouchMin + 4 else 0
   local tabsTop = headerH + nextH
-  local railW = if compactLandscape and rail then H.mobileUI.RailCompact elseif rail then math.clamp(math.floor(width * H.mobileUI.RailRatio), H.mobileUI.RailMin, H.mobileUI.RailMax) else 0
-  local compactLedger = compactLandscape and ledger
-  -- 좁은 화면의 4~5개 기능은 작은 아이콘 책갈피로 한눈에 선택한다.
-  local denseTabs = tabs and not rail and tabCount >= 4 and width < 560
-  local tabH, gap = if (rail and compactLandscape) or denseTabs then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin, H.mobileUI.Gap
-  local iconAbove = (rail and compactLandscape) or denseTabs
-  local bodyX = if rail then railW + 12 else 6
-  local bodyY = tabsTop + (if tabs and not rail then tabH + 12 else 6)
+  local narrowRail = width < 600
+  local railW = if narrowRail then math.clamp(math.floor(width * 0.19), 58, 78)
+    elseif width < 700 then H.mobileUI.RailCompact
+    else math.clamp(math.floor(width * H.mobileUI.RailRatio), H.mobileUI.RailMin, H.mobileUI.RailMax)
+  local iconAbove = width < 700
+  local tabH = if narrowRail then 66 elseif iconAbove then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin
+  local gap = H.mobileUI.Gap
+  local bodyX = if tabs then railW + 12 else 6
+  local bodyY = tabsTop + 6
   local bottomInset = 6
   local recent = H.recentTab
   local showRecent = status and recent and recent ~= currentTab and TAB_NAME[recent] ~= nil and width >= 380 and (not statusInline or width >= 760) and groupOf(recent) ~= grp
@@ -2561,7 +2558,6 @@ function H.layoutBook()
 
   local list = H.tabStrip:FindFirstChildOfClass("UIListLayout")
   if list then
-    list.FillDirection = if rail then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
     list.Padding = UDim.new(0, gap)
   end
   tabBar.AnchorPoint = Vector2.zero
@@ -2572,14 +2568,12 @@ function H.layoutBook()
     nextChip.Size = UDim2.new(1, -12, 0, H.mobileUI.TouchMin)
   end
   tabBar.Position = UDim2.fromOffset(6, tabsTop + 4)
-  local visibleW = math.max(1, width - 12)
-  tabBar.Size = if rail then UDim2.new(0, railW, 1, -tabsTop - 10) else UDim2.fromOffset(visibleW, tabH + 6)
-  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), if denseTabs then 48 elseif compactLedger then H.mobileUI.TabLedgerMin else H.mobileUI.TabMin, H.mobileUI.TabMax)
+  tabBar.Size = UDim2.new(0, railW, 1, -tabsTop - 10)
+  local tabWidth = railW - 5
   H.tabWidth = tabWidth
-  H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
-  local total = tabCount * (if rail then tabH else tabWidth) + math.max(0, tabCount - 1) * gap
-  H.tabStrip.CanvasSize = if rail then UDim2.fromOffset(0, total) else UDim2.fromOffset(total, 0)
-  local viewport = if rail then math.max(1, height - tabsTop - 10) else visibleW
+  local total = tabCount * tabH + math.max(0, tabCount - 1) * gap
+  H.tabStrip.CanvasSize = UDim2.fromOffset(0, total)
+  local viewport = math.max(1, height - tabsTop - 10)
   H.tabStrip.ScrollingEnabled = total > viewport
   H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 5 else 0
   H.tabStrip.ScrollBarImageTransparency = if H.tabStrip.ScrollingEnabled then 0 else 1
@@ -2590,9 +2584,8 @@ function H.layoutBook()
       local caption = button:FindFirstChild("PrintedCaption")
       local rule = button:FindFirstChild("ActiveTabRule")
       if rule then
-        -- 가로 탭은 아래, 세로 레일은 왼쪽에 현재 선택을 표시한다.
-        rule.Position = if rail then UDim2.fromOffset(2, 5) else UDim2.new(0, 8, 1, -4)
-        rule.Size = if rail then UDim2.new(0, 3, 1, -10) else UDim2.new(1, -16, 0, 3)
+        rule.Position = UDim2.fromOffset(2, 5)
+        rule.Size = UDim2.new(0, 3, 1, -10)
       end
       if icon then
         icon.Size = UDim2.fromOffset(H.mobileUI.MenuIcon, H.mobileUI.MenuIcon)
@@ -2600,7 +2593,7 @@ function H.layoutBook()
       end
       if icon and caption then
         caption.Position = if not iconAbove then UDim2.fromOffset(H.mobileUI.MenuIcon + 10, 2) else UDim2.fromOffset(2, H.mobileUI.MenuIcon + 4)
-        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 16, 1, -4) else UDim2.new(1, -4, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 9)
+        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 16, 1, -4) else UDim2.new(1, -4, 0, tabH - H.mobileUI.MenuIcon - 9)
         caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
         if limit then limit.MinTextSize = H.mobileUI.TextMin; limit.MaxTextSize = H.mobileUI.TextMax end
@@ -2611,15 +2604,15 @@ function H.layoutBook()
     end
   end
   local selectedIndex = table.find(grp.tabs, currentTab) or 1
-  local stride = (if rail then tabH else tabWidth) + gap
+  local stride = tabH + gap
   local selectedStart = (selectedIndex - 1) * stride
   local selectedEnd = selectedStart + stride - gap
-  local signature = Vector2.new(if rail then -stride else stride, viewport)
+  local signature = Vector2.new(stride, viewport)
   if H.lastTabLayoutId ~= currentTab or H.lastTabViewport ~= signature then
-    local old = if rail then H.tabStrip.CanvasPosition.Y else H.tabStrip.CanvasPosition.X
+    local old = H.tabStrip.CanvasPosition.Y
     local desired = if selectedStart < old then selectedStart elseif selectedEnd > old + viewport then selectedEnd - viewport else old
     local offset = math.clamp(desired, 0, math.max(0, total - viewport))
-    H.tabStrip.CanvasPosition = if rail then Vector2.new(0, offset) else Vector2.new(offset, 0)
+    H.tabStrip.CanvasPosition = Vector2.new(0, offset)
     H.lastTabLayoutId, H.lastTabViewport = currentTab, signature
   end
   content.Position = UDim2.fromOffset(bodyX, bodyY)
@@ -21573,11 +21566,7 @@ function H.renderTabs()
 	end
 	for i, id in g.tabs do
 		local selected = currentTab == id
-		local w, h = mainInner.AbsoluteSize.X, mainInner.AbsoluteSize.Y
-		local ledger = currentTab == "trade" or currentTab == "yard" or currentTab == "route" or currentTab == "tech"
-		local compactLedger = ledger and w >= 600 and w > h and h < 440
-		local compactTabs = not compactLedger and not ledger and w >= 600 and w > h and h < 440
-		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 116, if compactTabs then 60 else 44), function()
+		local b = mkButton(H.tabStrip, TAB_NAME[id], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(H.tabWidth or 62, H.mobileUI.TouchMin), function()
 			-- [시설 탭 정본] 모든 시설은 같은 탭 전환 함수를 사용하며 별도 전체창은 만들지 않는다.
 			openTab(id)
 		end, true)
@@ -21609,8 +21598,6 @@ function H.renderTabs()
 			local atlas = H.hasIconArt(id)
 			local icon = modelIcon(b, if atlas then "FacilityArt" else ti[1], if atlas then id else ti[2], nil, H.mobileUI.MenuIcon, TAB_NAME[id])
 			icon.Name = "TabIcon"
-			-- [시설 탭 최초 배치] 화면 크기 갱신 전에 생성된 아이콘도 현재 모바일 규격을 따른다.
-			icon.Position = if not compactTabs then UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)
 			icon.ClipsDescendants = true
 			icon.ZIndex = b.ZIndex + 2
 			icon.Parent = b
@@ -21654,12 +21641,9 @@ function H.renderTabs()
 			if caption and caption:IsA("TextLabel") then
 				caption.Text = H.TAB_CAPTION[id] or TAB_NAME[id]
 				caption.TextColor3 = b.TextColor3
-				caption.Position = if compactTabs then UDim2.fromOffset(4, H.mobileUI.MenuIcon + 5) else UDim2.fromOffset(H.mobileUI.MenuIcon + 10, 2)
-				caption.Size = if compactTabs then UDim2.new(1, -8, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 7) else UDim2.new(1, -H.mobileUI.MenuIcon - 16, 1, -4)
 				caption.TextWrapped = true
 				caption.TextTruncate = Enum.TextTruncate.None
 				caption.TextScaled = true
-				caption.TextXAlignment = if compactTabs then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
 				local textLimit = Instance.new("UITextSizeConstraint")
 				textLimit.MinTextSize = H.mobileUI.TextMin
 				textLimit.MaxTextSize = H.mobileUI.TextMax
@@ -21682,8 +21666,8 @@ function H.renderTabs()
 		rule.Name = "ActiveTabRule"
 		rule.BackgroundColor3 = UI_BRASS_DARK
 		rule.BorderSizePixel = 0
-		rule.Position = UDim2.new(0, 8, 1, -5)
-		rule.Size = UDim2.new(1, -16, 0, 4)
+		rule.Position = UDim2.fromOffset(2, 5)
+		rule.Size = UDim2.new(0, 3, 1, -10)
 		rule.ZIndex = b.ZIndex + 3
 		rule.Visible = selected
 		rule.Parent = b
@@ -21701,6 +21685,7 @@ function H.renderTabs()
 	end
 	H.renderedTabGroup = g.name
 	H.renderedTabId = currentTab
+	H.layoutBook()
 end
 
 -- 모든 시설 창 오른쪽 위 모서리의 × 닫기 버튼

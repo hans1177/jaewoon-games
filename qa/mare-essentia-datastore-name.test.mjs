@@ -12,9 +12,9 @@ const mobile = Object.fromEntries([...fs.readFileSync('roblox-games/mare-essenti
 // [시설 탭 최초 배치 회귀] 모바일 첫 렌더와 화면 크기 갱신이 같은 배치 규칙을 사용한다.
 test('시설 탭 아이콘과 글자는 첫 생성부터 모바일 규격으로 배치된다',()=>{
   const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
-  assert.match(game,/icon\.Position = if not compactTabs then UDim2\.new\(0, 6, 0\.5, -H\.mobileUI\.MenuIcon \/ 2\) else UDim2\.new\(0\.5, -H\.mobileUI\.MenuIcon \/ 2, 0, 3\)/);
   assert.match(game,/icon\.Position = if not iconAbove then UDim2\.new\(0, 6, 0\.5, -H\.mobileUI\.MenuIcon \/ 2\) else UDim2\.new\(0\.5, -H\.mobileUI\.MenuIcon \/ 2, 0, 3\)/);
-  assert.match(game,/caption\.TextXAlignment = if compactTabs then Enum\.TextXAlignment\.Center else Enum\.TextXAlignment\.Left/);
+  assert.match(game,/caption\.TextXAlignment = if not iconAbove then Enum\.TextXAlignment\.Left else Enum\.TextXAlignment\.Center/);
+  assert.match(game,/H\.renderedTabGroup = g\.name\s+H\.renderedTabId = currentTab\s+H\.layoutBook\(\)/);
   assert.match(game,/textLimit\.MaxTextSize = H\.mobileUI\.TextMax/);
   assert.match(game,/limit\.MinTextSize = H\.mobileUI\.TextMin; limit\.MaxTextSize = H\.mobileUI\.TextMax/);
 });
@@ -5239,20 +5239,18 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   const layout=source.slice(source.indexOf('function H.layoutBook()'),source.indexOf('mainInner:GetPropertyChangedSignal("AbsoluteSize"):Connect(H.layoutBook)'));
   assert.match(source,/headerLabel\.Font = Enum\.Font\.GothamBold/);
   assert.match(source,/mastheadSize\.MinTextSize = 15/);
-  assert.match(layout,/local compactLandscape = width >= 600 and width > height and height < 440/);
-  assert.match(layout,/local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height/);
-  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if denseTabs then 48 elseif compactLedger then H\.mobileUI\.TabLedgerMin else H\.mobileUI\.TabMin, H\.mobileUI\.TabMax\)/);
-  for (const [width,height,count] of [[320,600,6],[390,700,3],[740,390,6],[832,384,6],[1024,768,6]]) {
-    const compactLandscape=width>=600&&width>height&&height<440;
-    const rail=compactLandscape||(width>=700&&width>height), gap=mobile.Gap;
-    const railW=rail?(compactLandscape?mobile.RailCompact:Math.max(mobile.RailMin,Math.min(mobile.RailMax,Math.floor(width*mobile.RailRatio)))):0;
-    const tab=rail?railW-5:Math.max(mobile.TabMin,Math.min(mobile.TabMax,Math.floor((width-12-(count-1)*gap)/count)));
-    assert.ok(tab>=44);
-    assert.ok((rail&&compactLandscape?mobile.TabCompactHeight:mobile.TouchMin)>=44);
-    const total=count*(rail?(compactLandscape?60:44):tab)+(count-1)*gap;
-    const viewport=rail?height-(width>=660?48:88)-10:width-12;
+  assert.match(source,/H\.tabStrip\.ScrollingDirection = Enum\.ScrollingDirection\.Y/);
+  assert.match(layout,/H\.tabStrip\.CanvasSize = UDim2\.fromOffset\(0, total\)/);
+  assert.match(layout,/local bodyX = if tabs then railW \+ 12 else 6/);
+  assert.doesNotMatch(layout,/currentTab == "trade" and width|local ledger/);
+  for (const [width,height,count] of [[320,600,6],[390,700,3],[600,280,3],[740,390,6],[832,384,6],[1024,768,6]]) {
+    const railW=width<600?Math.min(78,Math.max(58,Math.floor(width*.19))):width<700?mobile.RailCompact:Math.max(mobile.RailMin,Math.min(mobile.RailMax,Math.floor(width*mobile.RailRatio)));
+    const tabH=width<600?66:width<700?mobile.TabCompactHeight:mobile.TouchMin;
+    const total=count*tabH+(count-1)*mobile.Gap;
+    const viewport=height-96-48-10;
+    assert.ok(railW-5>=44 && tabH>=44);
+    assert.ok(width-railW-18>=200);
     assert.ok(Math.max(0,total-viewport)+viewport>=total);
-    assert.ok(width-(rail?railW+18:12)>=200);
   }
   assert.match(source,/H\.menuCargoFill\.Size = UDim2\.fromScale\(cargoRatio, 1\)/);
   assert.doesNotMatch(source,/보급 %d개 · 석탄 %d개 · 해금된 항로 확인/);
