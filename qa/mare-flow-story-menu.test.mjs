@@ -1752,7 +1752,10 @@ test('지식 순환 길잡이는 정확한 의뢰 카드와 서버 승인 탐험
  assert.ok(view.includes('studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil'));
  assert.ok(view.includes('exploreSite = q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId, cardId = q.cardId'));
  const knowledge=fs.readFileSync(root+'/src/ServerScriptService/Services/Knowledge.luau','utf8');
- assert.ok(knowledge.includes('if sc.portId == state.portId then guide.localTargets[node.id] = true end'));
+ assert.ok(knowledge.includes('targetsByNode[id][quest.cardId] = true'));
+ assert.ok(knowledge.includes('for targetId in targetsByNode[node.id] or {} do'));
+ assert.ok(knowledge.includes('targets[targetId] = true'));
+ assert.ok(knowledge.includes('if sc.portId == state.portId then guide.localTargets[targetId] = true end'));
  assert.ok(knowledge.includes('targets = targets'));
 });
 
@@ -2294,4 +2297,18 @@ test('항로 지식 잠금은 실제 부족 카드와 발견 방법을 연결한
  assert.ok(guide.includes('card.prerequisites or {}'));
  assert.ok(advice.includes('card.id == step.knowledgeCardId and not card.found'));
  assert.ok(advice.includes('H.showCardDetail(card)'));
+});
+
+
+test('지식 의뢰의 미발견 선행 카드도 실제 탐험지 및 항로에 연결한다', () => {
+ const guide = game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ assert.ok(view.includes('table.find(site.pool, id)'));
+ assert.ok(view.includes('not state.discovered[id] and not S.Discovery.cardBlockReason(state, card)'));
+ assert.ok(view.includes('state.careers.adventure.level >= site.minLevel'));
+ assert.ok(view.includes('discoveryDestination = discoveryDestination'));
+ assert.ok(view.includes('if not state.reported[need] then table.insert(pending, need) end'));
+ assert.ok(guide.includes('elseif pick and pick.discoveryDestination then'));
+ assert.ok(guide.includes('tab = "explore", siteId = clue.siteId'));
+ assert.ok(guide.includes('tab = "route", portId = clue.portId'));
+ assert.ok(guide.indexOf('elseif pick and pick.discoveryDestination then') < guide.indexOf('if step.tab == "route" and step.portId then'));
 });
