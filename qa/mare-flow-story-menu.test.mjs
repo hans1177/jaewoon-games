@@ -2470,6 +2470,20 @@ test('스튜디오 시설 경계 검사 12개는 실제 선택 탭의 지역 변
   assert.ok(map.includes('ROUTE_SECTION_SELECTION:'));
 });
 
+test('스튜디오 도크 세 검사는 실제 기록 메뉴와 공통 셀 규격을 유지한다',()=>{
+ const steps=JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/mare-qa-click.json`,'utf8'));
+ const dock=game.split('H.DOCK = {')[1].split('H.dockButtons = {}')[0];
+ const names=[...dock.matchAll(/\{\s*"([^"]+)"/g)].map(m=>'Menu_'+m[1]);
+ assert.deepEqual(names,['Menu_route','Menu_trade','Menu_board','Menu_status','Menu_codex']);
+ for(const marker of ['DOCK_UNEXPECTED_OR_DUPLICATE:','DOCK_ICON_ATLAS_GLOW_PASS','QA_MENU_ICONS_VISIBLE_FOR_CAPTURE']){
+  const step=steps.find(s=>s.code?.includes(marker));assert.ok(step,marker);
+  for(const name of names)assert.ok(step.code.includes(name),name);
+  assert.ok(!step.code.includes('Menu_scholar'));
+ }
+ const geometry=steps.find(s=>s.code?.includes('QA_MENU_ICONS_VISIBLE_FOR_CAPTURE')).code;
+ for(const marker of ['mobile.Gap','mobile.TouchMin,mobile.DockMax','mobile.DockHeight','DOCK_CELL_PADDING','DOCK_BUTTON_DIMENSIONS:'])assert.ok(geometry.includes(marker),marker);
+});
+
 test('스튜디오 도크 아이콘 실측은 공통 모바일 크기와 독립적인 버튼 여백을 확인한다',()=>{
   const steps=JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/mare-qa-click.json`,'utf8')).filter(step=>step.code?.includes('DOCK_ART_SIZE_NOT_RESPONSIVE:'));
   assert.equal(steps.length,1);
