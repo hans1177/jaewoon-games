@@ -1762,7 +1762,9 @@ test('Mare field skill cannot accidentally complete exploration and region cards
   assert.match(field,/local dodgeIcon = if AssetIds\["Menu\/field_dodge"\] then addIcon\(b, "Menu\/field_dodge"\)/);
   assert.doesNotMatch(field,/slotPos\("heavy"\), skillSize/);
   assert.match(field,/local observedCardId = if found > 0 then opts\.fieldCheckpoint\.cardId else nil/);
-  assert.ok(field.indexOf('local observedCardId = if found > 0') < field.indexOf('local function finish(result)'));
+  const observedAt=field.indexOf('local observedCardId = if found > 0');
+  const finishAt=field.indexOf('local function finish(result, linkedSiteId)');
+  assert.ok(observedAt>=0 && finishAt>observedAt, 'restore observed card before defining linked-map completion');
   assert.match(field,/local recorded = not opts\.onCheckpoint or opts\.onCheckpoint\(i, recordCard\)/);
   assert.match(field,/pcall\(opts\.onFinish, result, observedCardId, earnedPractice, fieldStreakResult, linkedSiteId\)/);
   // 연결맵 인수를 추가해도 숙련·연타·발견 보상은 기존 서버 정산을 거친다.
