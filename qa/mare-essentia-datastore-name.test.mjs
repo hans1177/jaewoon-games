@@ -5288,7 +5288,7 @@ test('교역·조선의 상세 메뉴는 중복 머리줄을 줄이고 승인 �
   assert.match(trade,/detail\.Size = UDim2\.new\(0, detailWidth, 1, -menuY - 8 - deskReserve\)/);
   assert.doesNotMatch(trade,/\b(?:inlineDesk|sideDesk)\b/);
   assert.match(trade,/local deskVisible = sel ~= nil and \(not narrow or detailOpen\)/);
-  assert.match(trade,/local deskReserve = if deskVisible then deskH \+ 8 else 0/);
+  assert.match(trade,/local deskReserve = if deskVisible and not scrollDesk then deskH \+ 8 else 0/);
   assert.match(trade,/desk\.Visible = deskVisible/);
   assert.match(trade,/local receipt = mkLabel\(if compactRowDesk then top else desk/);
   assert.match(trade,/local compactRowDesk = compactTrade and narrow and availableW >= 400/);
