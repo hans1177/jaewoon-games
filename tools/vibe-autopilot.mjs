@@ -346,6 +346,29 @@ export function findingsFrom(game, s) {
 // ---- 점수와 선택 -------------------------------------------------------------------------------
 export function emptyLedger() { return { v: 1, tasks: {}, lastReport: {}, orders: {} }; }
 
+// [수동 호출] 기존 소유자 전용 댓글창의 최신 미처리 요청 한 건만 선택한다.
+// 이전 미검증 호출은 재생하지 않고 새 댓글만 처리한다. 최대 1시간 유효, 수정 댓글은 거부한다.
+const MANUAL_COMMENT_BASELINE = 7352315546;
+export function selectManualRequest(comments, ledger, now = Date.now()) {
+  if (!Array.isArray(comments) || !ledger || typeof ledger.tasks !== 'object') return null;
+  const last = ledger.manualRequestId ?? MANUAL_COMMENT_BASELINE;
+  if (!Number.isSafeInteger(last) || last < MANUAL_COMMENT_BASELINE) return null;
+  let selected = null;
+  for (const c of comments) {
+    if (!Number.isSafeInteger(c?.id) || c.id <= last ||
+        c.user?.login !== 'hans1177' || c.user?.id !== 229349415 ||
+        c.user?.type !== 'User' || c.author_association !== 'OWNER' ||
+        !c.created_at || c.created_at !== c.updated_at) continue;
+    const created = Date.parse(c.created_at);
+    if (!Number.isFinite(created) || created > now || now-created > 3600000) continue;
+    const match = /^\/studio-run(?: ([a-z][a-z0-9]*))?$/.exec(c.body || '');
+    const kind = match?.[1] || 'health';
+    if (!match || !Object.hasOwn(GAMES['mare-essentia'].scripts, kind)) continue;
+    if (!selected || c.id > selected.id) selected = {id:c.id,kind};
+  }
+  return selected;
+}
+
 const taskKey = (game, kind) => game + ':' + kind;
 
 export function payoff(rec) {
@@ -406,11 +429,17 @@ function why({ sinceMin, found, penalty, repeat, fresh, unchanged }) {
 }
 
 // Studio 는 한 대뿐이라 한 번에 하나만 보낸다. 대기열이 2개 이상이면 쉰다.
-export function decide({ signals, ledger, now = Date.now(), queued = 0, budget = 1, heads = {}, gameId = '' }) {
+export function decide({ signals, ledger, now = Date.now(), queued = 0, budget = 1, heads = {}, gameId = '', manualKind = '' }) {
   const rows = scoreTasks({ signals, ledger, now, queued, heads, gameId });
+  if (manualKind && (!Number.isSafeInteger(queued) || queued < 0 || queued > 0)) return { picks: [], rows, skipped: 'STUDIO_MANUAL_REQUEST=BUSY_OR_QUEUE_UNVERIFIED' };
   if (queued >= 2) return { picks: [], rows, skipped: `Studio 대기열이 ${queued}개라 이번엔 쉰다` };
   // 점검이 연달아 실패해도 계속 돌지 않게, 방금 보냈으면 10분은 쉰다(점검이 끝날 때마다 이어 실행되는 구조의 안전판)
   if (ledger.lastDispatchAt && (now - ledger.lastDispatchAt) / 60000 < MIN_GAP_MIN) return { picks: [], rows, skipped: `방금 점검을 보냈다(${MIN_GAP_MIN}분 간격)` };
+  // 소유자 수동 요청은 지정된 기존 검사만 선택한다. 공용 대기열·발송 간격 제한은 유지한다.
+  if (manualKind) {
+    const pick = gameId === 'mare-essentia' && Object.hasOwn(GAMES[gameId].scripts, manualKind) && heads[gameId] && rows.find(r => r.game === gameId && r.kind === manualKind);
+    return { picks: pick ? [pick] : [], rows, skipped: pick ? '' : 'STUDIO_MANUAL_REQUEST=INVALID_KIND_OR_SOURCE' };
+  }
   const picks = rows.filter(r => !r.blocked).slice(0, budget);
   return { picks, rows, skipped: picks.length ? '' : '모든 점검이 쿨다운 중' };
 }
@@ -606,18 +635,45 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const g of Object.keys(GAMES)) { reports[g] = readJson(path.join(reportsDir, g + '.json'), null); signals[g] = parseReport(reports[g]); }
   ledger = learn({ ledger, reports, signals });
   const decisionAt = Date.now();
-  const recovery = syncRecovery(ledger, arg('sync-recovery') ? readJson(arg('sync-recovery'), null) : null, queued, decisionAt, {run});
+  const manualKind = process.env.AUTOPILOT_MANUAL_KIND || '';
+  const manualId = Number(process.env.AUTOPILOT_MANUAL_ID || 0);
+  const recovery = manualKind ? {handled:false,reason:''} : syncRecovery(ledger, arg('sync-recovery') ? readJson(arg('sync-recovery'), null) : null, queued, decisionAt, {run});
   if (recovery.reason) console.log('STUDIO_QA_SYNC_RECOVERY='+recovery.reason);
-  const d = recovery.handled ? {picks:[], rows:[], skipped:recovery.reason} : decide({ signals, ledger, now: decisionAt, queued, heads, gameId: arg('game'), budget: Number(arg('budget') || 1) });
+  const d = recovery.handled ? {picks:[], rows:[], skipped:recovery.reason} : decide({ signals, ledger, now: decisionAt, queued, heads, gameId: arg('game'), budget: Number(arg('budget') || 1), manualKind });
   console.log('상위 점검 후보:');
   for (const r of d.rows.slice(0, 6)) console.log(` ${r.blocked ? '·' : '▶'} ${r.game} ${r.kind} 점수 ${r.score} — ${r.why}`);
   if (d.skipped) console.log('건너뜀:', d.skipped);
+  if (manualKind && d.skipped) console.log('STUDIO_MANUAL_REQUEST=NOT_DISPATCHED reason=' + d.skipped);
   for (const p of d.picks) {
     console.log(`선택: ${p.game} / ${p.area}`);
     if (run) {
+      // [중복 차단] 실제 호출보다 먼저 같은 원장에 요청 ID를 조건부 저장한다.
+      // 저장 충돌이나 전달 결과 불명은 자동 재호출하지 않는다. 새 소유자 댓글로 다시 요청한다.
+      if (manualKind) {
+        const ledgerSha = process.env.AUTOPILOT_LEDGER_SHA || '';
+        if (!Number.isSafeInteger(manualId) || manualId <= (ledger.manualRequestId ?? MANUAL_COMMENT_BASELINE) ||
+            !/^[a-f0-9]{40}$/.test(ledgerSha)) {
+          console.error('STUDIO_MANUAL_REQUEST=CLAIM_INVALID');
+          process.exitCode = 1;
+          break;
+        }
+        const claimed = {...ledger, manualRequestId:manualId, manualRequestStatus:'CLAIMED'};
+        const claim = spawnSync('gh',['api','-X','PUT','repos/hans1177/jaewoon-games/contents/autopilot-ledger.json','--input','-'],{
+          encoding:'utf8',input:JSON.stringify({message:'autopilot: claim owner studio request',branch:'vibe-gym-data',
+            sha:ledgerSha,content:Buffer.from(JSON.stringify(claimed,null,2)+'\n').toString('base64')})
+        });
+        if (claim.status !== 0) {
+          console.error('STUDIO_MANUAL_REQUEST=CLAIM_UNVERIFIED');
+          process.exitCode = 1;
+          break;
+        }
+        ledger = claimed;
+        console.log('STUDIO_MANUAL_REQUEST=CLAIMED id='+manualId);
+      }
       const r = spawnSync('gh', dispatchPlan(p), { encoding: 'utf8' });
       if (r.status === 0) {
         ledger = markDispatched(ledger, p, decisionAt, heads[p.game] || '');
+        if (manualKind) ledger.manualRequestStatus = 'DISPATCH_ACCEPTED';
         console.log('AUTOPILOT_STUDIO_DISPATCH=PASS game=' + p.game + ' script=' + GAMES[p.game].scripts[p.kind]);
       } else {
         console.error('AUTOPILOT_STUDIO_DISPATCH=FAIL status=' + r.status + ' error=' + (r.stderr || r.error?.message || 'unknown').slice(0, 400));

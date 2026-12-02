@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { GAMES, KINDS, parseReport, findingsFrom, decide, scoreTasks, markDispatched, learn, openOrders, emptyLedger, dispatchPlan } from '../tools/vibe-autopilot.mjs';
+import { GAMES, KINDS, parseReport, findingsFrom, decide, scoreTasks, markDispatched, learn, openOrders, emptyLedger, dispatchPlan, selectManualRequest } from '../tools/vibe-autopilot.mjs';
 
 const none = { 'fantasy-survival': parseReport(null), 'mare-essentia': parseReport(null) };
 const heads = { 'fantasy-survival': 'a', 'mare-essentia': 'b' };
@@ -471,4 +471,53 @@ test('격리 실패 복구는 기존 공식 실행만 요청하고 중복 및 �
     assert.equal(twice.syncRecoveries['12345:1'].status,'UNRESOLVED_RETRY_NOT_ELIGIBLE');
     assert.equal(calls.length,2);
   } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
+
+
+test('소유자 수동 Studio 요청은 지정된 기존 검사만 선택하고 공용 대기열과 간격을 지킨다', () => {
+  const now = Date.now(), ledger = emptyLedger();
+  ledger.tasks['mare-essentia:ui'] = {lastAt: now-600000, lastSha: heads['mare-essentia'], lastResult: 'CLEAN', runs:1};
+  const input = {signals:none, ledger, now, heads, gameId:'mare-essentia', manualKind:'ui'};
+  assert.equal(decide(input).picks[0].kind,'ui');
+  assert.equal(decide(input).picks.length,1);
+  assert.equal(decide({...input, queued:1}).picks.length,0);
+  assert.equal(decide({...input, queued:NaN}).picks.length,0);
+  assert.equal(decide({...input, manualKind:'constructor'}).picks.length,0);
+  assert.equal(decide({...input, manualKind:'../../other'}).picks.length,0);
+  assert.equal(decide({...input, heads:{}}).picks.length,0);
+  assert.equal(decide({...input, gameId:'fantasy-survival'}).picks.length,0);
+  assert.equal(decide({...input, ledger:{...ledger,lastDispatchAt:now-1000}}).picks.length,0);
+  assert.ok(dispatchPlan(decide(input).picks[0]).includes('inputs[script]='+GAMES['mare-essentia'].scripts.ui));
+  const y=fs.readFileSync('.github/workflows/vibe-autopilot.yml','utf8');
+  assert.match(y,/issue_comment:\s*\n\s*types: \[created\]/);
+  assert.match(y,/github.run_attempt == 1 && github.actor == 'hans1177'/);
+  assert.match(y,/github.event.comment.user.id == 229349415/);
+  assert.match(y,/github.event.comment.user.type == 'User' && github.event.comment.author_association == 'OWNER'/);
+  assert.match(y,/ref: \$\{\{ github.event_name == 'issue_comment' && 'main'/);
+  assert.match(y,/STUDIO_MANUAL_REQUEST=QUEUE_UNVERIFIED/);
+  assert.match(y,/STUDIO_MANUAL_REQUEST=MAIN_MOVED/);
+  assert.doesNotMatch(y,/run:.*\$\{\{ github.event.comment.body/);
+});
+
+
+test('수동 댓글 누락 복구는 최신 소유자 요청만 선택하고 과거·수정·중복 요청을 차단한다', () => {
+  const now=Date.parse('2026-12-03T01:00:00Z'), at=new Date(now-60000).toISOString();
+  const row=(id,body,extra={})=>({id,body,created_at:at,updated_at:at,
+    user:{login:'hans1177',id:229349415,type:'User'},author_association:'OWNER',...extra});
+  const ledger=emptyLedger(), old=row(7352315546,'/studio-run');
+  const first=row(7352315547,'/studio-run'), latest=row(7352315548,'/studio-run ui');
+  const unauthorized=row(7352315549,'/studio-run',{author_association:'MEMBER'});
+  const edited=row(7352315550,'/studio-run',{updated_at:new Date(now).toISOString()});
+  const bad=row(7352315551,'/studio-run constructor');
+  const expired=row(7352315552,'/studio-run',{created_at:new Date(now-3600001).toISOString(),updated_at:new Date(now-3600001).toISOString()});
+  assert.deepEqual(selectManualRequest([old,first,latest,unauthorized,edited,bad,expired],ledger,now),{id:latest.id,kind:'ui'});
+  assert.deepEqual(selectManualRequest([first],ledger,now),{id:first.id,kind:'health'});
+  assert.equal(selectManualRequest([old,first,latest,unauthorized,edited,bad,expired],{...ledger,manualRequestId:latest.id},now),null);
+  assert.equal(selectManualRequest([first],{...ledger,manualRequestId:'invalid'},now),null);
+  const y=fs.readFileSync('.github/workflows/vibe-autopilot.yml','utf8');
+  assert.ok(y.includes('issues/16816/comments?per_page=100'));
+  assert.ok(y.includes('AUTOPILOT_MANUAL_ID='));
+  assert.ok(y.includes('node tools/company-shared-context.mjs'));
+  const source=fs.readFileSync('tools/vibe-autopilot.mjs','utf8');
+  assert.ok(source.indexOf('STUDIO_MANUAL_REQUEST=CLAIMED id=')<source.indexOf("const r = spawnSync('gh', dispatchPlan(p)"));
 });
