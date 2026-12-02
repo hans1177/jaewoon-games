@@ -100,3 +100,22 @@ test('기존 주민 촬영에서 동일 주민 거리 왕복 및 실제 가시 �
   assert.ok(steps.some(s=>s.code?.includes("return 'NPC_LOD_SAMPLE_CLEANUP'")));
   assert.ok(steps.some(s=>s.name==='life_london_close1') && steps.some(s=>s.name==='life_nagasaki_close3'));
 });
+
+
+test('주민 전신 촬영은 기존 머리 거리 관문 안에서 실측 전신 크기에 맞춘다',()=>{
+  const steps=JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/mare-villagers.json`,'utf8'));
+  assert.equal(steps.length,133);
+  assert.equal(steps.filter(s=>s.type==='capture').length,30);
+  const camera=steps[1].code;
+  for(const token of ['(distance*19.5)^2-headDelta:Dot(headDelta)','math.min(wanted,maxOffset)','wanted/bodyDistance','workspace:Raycast(focus,offset,shotRay)']) assert.ok(camera.includes(token),token);
+  const checks=steps.filter(s=>s.code?.includes('VILLAGER_CAPTURE_WRONG_TARGET'));
+  assert.equal(checks.length,30);
+  for(const {code} of checks) for(const token of ['headSize*20 else headSize*7','on and point.Z>0 and measured<=maxDistance','VILLAGER_CAPTURE_HEAD_CLIPPED','VILLAGER_CAPTURE_BODY_CLIPPED','distance=%.3f limit=%.3f']) assert.ok(code.includes(token),token);
+  for(const [head,height] of [[1,5],[.25,5],[.5,7],[.4,6]]) {
+    const dy=(height-head)/2, maxOffset=Math.sqrt(Math.max(0,(head*19.5)**2-dy**2));
+    const wanted=Math.max(head*5,height*1.45), distance=Math.min(wanted,maxOffset);
+    assert.ok(distance>head*.85);
+    assert.ok(Math.hypot(distance,dy)<head*20);
+    assert.ok(distance<=wanted);
+  }
+});
