@@ -3603,6 +3603,11 @@ with tempfile.TemporaryDirectory() as temp:
         model=people/(name+'.glb'); raw=model.read_bytes(); meta=people/(name+'.glb.license.json')
         proof=json.loads(meta.read_text()); proof['dropboxOriginalProof']={'license':'PROJECT_ORIGINAL_ART','source':'owner-directed-original-resident-appearance','projectOriginal':True,'sourceSha256':hashlib.sha256(raw).hexdigest() if valid else 'b'*64,'sourceGitBlobSha1':hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest(),'bytes':len(raw)}
         meta.write_text(json.dumps(proof))
+    for name, valid in [('acc_direct_valid',True),('acc_direct_wrong_blob',False),('hair_direct_wrong_hash',False)]:
+        raw=(people/'acc_ready.glb').read_bytes(); digest=hashlib.sha256(raw).hexdigest()
+        (people/(name+'.glb')).write_bytes(raw)
+        original={'license':'PROJECT_ORIGINAL_ART','source':'owner-directed-original-resident-appearance','projectOriginal':True,'sourceSha256':digest if name!='hair_direct_wrong_hash' else 'a'*64,'sourceGitBlobSha1':hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() if valid else 'b'*40,'bytes':len(raw)}
+        (people/(name+'.glb.license.json')).write_text(json.dumps(original))
     town=root/'assets/town'; town.mkdir()
     project_file=root/'default.project.json'; project=json.loads(project_file.read_text())
     project['tree']['ReplicatedStorage']['MareAssets']['Town']={}
@@ -3631,14 +3636,19 @@ with tempfile.TemporaryDirectory() as temp:
     assert rows['People/acc_ready']['originalProofState']=='HASH_VERIFIED'
     assert rows['People/hair_missing']['originalProofState']=='MISMATCH'
     assert rows['People/outfit_hash']['originalProofState']=='MISSING'
+    assert rows['People/acc_direct_valid']['originalProofState']=='HASH_VERIFIED'
+    assert rows['People/acc_direct_valid']['state']=='SOURCE_REVIEW_REQUIRED'
+    assert rows['People/acc_direct_wrong_blob']['originalProofState']=='MISMATCH'
+    assert rows['People/hair_direct_wrong_hash']['state']=='SOURCE_HASH_MISMATCH'
+    assert rows['People/hair_direct_wrong_hash']['originalProofState']=='MISMATCH'
     assert rows['Town/house_valid']['originalProofState']=='HASH_VERIFIED'
     assert rows['Town/house_wrong_parent']['originalProofState']=='MISMATCH'
     assert town_before=={p.name:p.read_bytes() for p in town.iterdir()}
     assert all(not r['registrationApproved'] and not r['visualQualityApproved'] and not r['nativeFitVerified'] for r in rows.values())
     assert before=={p.name:p.read_bytes() for p in people.iterdir()}
-print('MARE_PENDING_DROPBOX_FIXTURES=6')
+print('MARE_PENDING_DROPBOX_FIXTURES=9')
 `;
-  assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_PENDING_DROPBOX_FIXTURES=6/);
+  assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_PENDING_DROPBOX_FIXTURES=9/);
 });
 
 test('Mare Dropbox retains resident proof after registrar refusal and retries the exact pair',()=>{
