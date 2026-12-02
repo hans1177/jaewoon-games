@@ -289,59 +289,87 @@ echo "== 타입 검사 =="
 "$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau" "$TMP/resident_sim.test.luau" "$TMP/save_compat.test.luau" "$TMP/save_fixtures.luau" "$TMP/story_links.test.luau" "$TMP/economy_sim.luau" "$TMP/tts_budget.test.luau" "$TMP/naval_sim.luau"
 echo "OK"
 
-# 독립 Luau CLI 프로세스는 준비된 사본을 읽기만 한다. 국가 장기검사와 화면 검사 4개 분할을 포함한 7개 그룹으로 병렬 실행하고
-# 각 검사 로그를 즉시 출력하고 원래 종료 코드를 유지한다. 개별 검사 무한 대기는 600초 후 실패 처리한다.
+# 기존 독립 검사 실행기: 동일 실행의 재시도에서만 개별 통과 증빙을 재사용한다.
+# 기본 로컬 실행은 임시 로그로 전체 검사를 수행한다. CI는 별도 보존 디렉터리를 사용한다.
+LOG_DIR="${MARE_LOG_DIR:-$TMP/logic-evidence}"
+PREVIOUS="${MARE_PREVIOUS_LOG_DIR:-}"
+mkdir -p "$LOG_DIR"
+SOURCE_SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || printf local)"
+RUN_ID="${GITHUB_RUN_ID:-local}"
+ATTEMPT="${GITHUB_RUN_ATTEMPT:-1}"
+printf '%s\n%s\n%s\n' "$SOURCE_SHA" "$RUN_ID" "$ATTEMPT" > "$LOG_DIR/identity"
+reuse=0
+if [[ -n "$PREVIOUS" && "$RUN_ID" != local && "$ATTEMPT" =~ ^[1-9][0-9]*$ ]] && (( ATTEMPT > 1 )); then
+  expected="$(printf '%s\n%s\n%s\n' "$SOURCE_SHA" "$RUN_ID" "$((ATTEMPT - 1))")"
+  if [[ -f "$PREVIOUS/identity" && "$(cat "$PREVIOUS/identity")" == "$expected" ]]; then
+    reuse=1
+  fi
+fi
+
+run_logic_case() {
+  local id="$1" status=0 prior_hash actual_hash
+  shift
+  local log="$LOG_DIR/$id.log" result="$LOG_DIR/$id.status"
+  if (( reuse )) && [[ -f "$PREVIOUS/$id.status" && -f "$PREVIOUS/$id.log" ]]; then
+    prior_hash="$(cat "$PREVIOUS/$id.status")"
+    actual_hash="$(sha256sum "$PREVIOUS/$id.log" | cut -d' ' -f1)"
+    if [[ "$prior_hash" == "PASS $actual_hash" ]]; then
+      cp "$PREVIOUS/$id.log" "$log" && cp "$PREVIOUS/$id.status" "$result" || return 1
+      echo "MARE_CASE_REUSED=$id source=$SOURCE_SHA run=$RUN_ID attempt=$((ATTEMPT - 1))"
+      return 0
+    fi
+  fi
+  echo "MARE_CASE_BEGIN=$id"
+  rm -f "$result" || return 1
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s stdbuf -oL -eL "$LUAU" "$@") 2>&1 | tee "$log" || status=$?
+  if (( status == 0 )); then
+    actual_hash="$(sha256sum "$log" | cut -d' ' -f1)" || return 1
+    printf 'PASS %s\n' "$actual_hash" > "$result" || return 1
+  else
+    printf 'FAIL %s\n' "$status" > "$result" || return 1
+  fi
+  echo "MARE_CASE_END=$id exit=$status"
+  return "$status"
+}
+
 echo "== 독립 로직 테스트 7그룹 병렬 검사 =="
 logic_started=$SECONDS
 (
   trap - EXIT
-  set -e
-  echo "== 로직 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s stdbuf -oL -eL "$LUAU" logic.test.luau -a core)
-  echo "== 액션 전투 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" action_combat.test.luau)
-  echo "== 무기 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" weapons.test.luau)
-  echo "== 저장 호환(옛 저장 표본) =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" save_compat.test.luau)
-  echo "== 음성 예산 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" tts_budget.test.luau)
-) 2>&1 | tee "$TMP/logic-group-a.log" | sed -u 's/^/[A] /' &
+  status=0
+  run_logic_case core logic.test.luau -a core || status=1
+  run_logic_case action-combat action_combat.test.luau || status=1
+  run_logic_case weapons weapons.test.luau || status=1
+  run_logic_case save-compat save_compat.test.luau || status=1
+  run_logic_case tts-budget tts_budget.test.luau || status=1
+  exit "$status"
+) 2>&1 | tee "$LOG_DIR/group-a.log" | sed -u 's/^/[A] /' &
 logic_a=$!
 (
   trap - EXIT
-  set -e
-  echo "== 지식=전투 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" knowledge_battle.test.luau)
-  echo "== 직업별 스킬 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" jobskills.test.luau)
-  echo "== 주민 개인 생활 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" resident_life.test.luau)
-  echo "== 주민 하루 미리 돌리기(통계) =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" resident_sim.test.luau)
-  echo "== 이야기 연결 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" story_links.test.luau)
-  echo "== 시세 모의실험·보상 균형(보고) =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" economy_sim.luau)
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" naval_sim.luau)
-  echo "== 마을 경제 테스트 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" economy.test.luau)
-) 2>&1 | tee "$TMP/logic-group-b.log" | sed -u 's/^/[B] /' &
+  status=0
+  run_logic_case knowledge-battle knowledge_battle.test.luau || status=1
+  run_logic_case jobskills jobskills.test.luau || status=1
+  run_logic_case resident-life resident_life.test.luau || status=1
+  run_logic_case resident-sim resident_sim.test.luau || status=1
+  run_logic_case story-links story_links.test.luau || status=1
+  run_logic_case economy-sim economy_sim.luau || status=1
+  run_logic_case naval-sim naval_sim.luau || status=1
+  run_logic_case economy economy.test.luau || status=1
+  exit "$status"
+) 2>&1 | tee "$LOG_DIR/group-b.log" | sed -u 's/^/[B] /' &
 logic_b=$!
 (
   trap - EXIT
-  set -e
-  echo "== 독립 국가 장기 로직 검사 =="
-  (cd "$TMP" && timeout --verbose --kill-after=15s 600s stdbuf -oL -eL "$LUAU" logic.test.luau -a nations)
-) 2>&1 | tee "$TMP/logic-group-c.log" | sed -u 's/^/[C] /' &
+  run_logic_case nations logic.test.luau -a nations
+) 2>&1 | tee "$LOG_DIR/group-c.log" | sed -u 's/^/[C] /' &
 logic_c=$!
 view_pids=()
 for shard in 1 2 3 4; do
   (
     trap - EXIT
-    set -e
-    (cd "$TMP" && timeout --verbose --kill-after=15s 600s stdbuf -oL -eL "$LUAU" logic.test.luau -a views "$shard" 4)
-  ) 2>&1 | tee "$TMP/logic-view-$shard.log" | sed -u "s/^/[VIEW-$shard] /" &
+    run_logic_case "view-$shard" logic.test.luau -a views "$shard" 4
+  ) 2>&1 | tee "$LOG_DIR/group-view-$shard.log" | sed -u "s/^/[VIEW-$shard] /" &
   view_pids+=("$!")
 done
 
