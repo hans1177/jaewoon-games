@@ -393,6 +393,40 @@ cp "$ROOT"/src/ReplicatedStorage/Shared/{Ports,AssetIds,PortBuildings,Voyage,Shi
 sed -i -E 's/require\(script\.Parent\.([A-Za-z0-9]+)\)/require(".\/\1")/g' "$SM"/Ports.luau
 cp "$ROOT"/tests/mockstate.luau "$ROOT"/tests/smoke_portscene.luau "$SM/"
 { cat "$ROOT/tests/smoke_prelude.luau"; sed 1d "$ROOT"/src/ReplicatedStorage/Shared/PortCultures.luau; } > "$SM/PortCultures.luau"
-echo 'return { createR15 = function() return nil end }' > "$SM/Pose.luau"
+# [항구 품질 검사] 주민 아바타 생성은 기존 엔진 목업을 유지하고 품질 판단은 실제 Pose 원본을 실행한다.
+# 검사기 내부에 품질 단계나 임계값을 다시 구현하지 않는다.
+python3 - "$ROOT/src/ReplicatedStorage/Shared/Pose.luau" "$SM/Pose.luau" <<'PY'
+from pathlib import Path
+import sys
+
+source = Path(sys.argv[1]).read_text(encoding="utf-8")
+start = "local mobileDetailFps = "
+end = "-- 주민 얼굴은 머리 메시의 원본 데칼을 사용한다."
+if source.count(start) != 1 or source.count(end) != 1:
+    raise SystemExit("PORT_SMOKE_POSE_SOURCE_BOUNDARY_INVALID")
+left, right = source.index(start), source.index(end)
+if left >= right:
+    raise SystemExit("PORT_SMOKE_POSE_SOURCE_ORDER_INVALID")
+quality = source[left:right]
+for name in ("nextVisualTier", "visualTier", "visualScale"):
+    if quality.count("function Pose." + name + "(") != 1:
+        raise SystemExit("PORT_SMOKE_POSE_CONTRACT_MISSING:" + name)
+# Roblox 서비스의 입력/렌더 이벤트만 모의한다. 판단·표본 누적 코드는 원본 그대로다.
+prefix = """local State = require("./mockstate")
+local Pose = { createR15 = function() return nil end }
+local UserInputService = { TouchEnabled = true }
+local game = { GetService = function(_, name)
+    assert(name == "RunService", "PORT_SMOKE_UNKNOWN_POSE_SERVICE:" .. name)
+    return {
+        IsClient = function() return true end,
+        RenderStepped = { Connect = function(_, callback)
+            assert(type(callback) == "function" and not State.poseRenderStep)
+            State.poseRenderStep = callback
+        end },
+    }
+end }
+"""
+Path(sys.argv[2]).write_text(prefix + quality + "\nreturn Pose\n", encoding="utf-8")
+PY
 { cat "$ROOT/tests/smoke_prelude.luau"; sed -E 's/require\(script\.Parent:WaitForChild\("([A-Za-z0-9]+)"\)\)/require(".\/\1")/g' "$ROOT"/src/ReplicatedStorage/Shared/PortScene.luau; } > "$SM/PortScene.luau"
 (cd "$SM" && "$LUAU" smoke_portscene.luau)
