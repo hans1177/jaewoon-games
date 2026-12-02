@@ -1481,6 +1481,24 @@ with tempfile.TemporaryDirectory() as root:
     assert battle_status['quests'][0]['route']=='CURRENT_EXPLORATION_SITE'
     assert battle_status['quests'][1]['explicitSeaCandidates']==['test']
     assert battle_status['nativeRuntimeVerified'] is False and battle_status['quests'][1]['runtimeRouteVerified'] is False
+    # 문화권 공용 자산은 정확한 등록 원본을 가공 후보로만 사용한다.
+    (docs/'residents'/'OUTFIT_SPEC.md').write_text('| britain | x |'+chr(10)+'| creole | x |'+chr(10),encoding='utf-8')
+    town=Path(root)/'assets'/'town'
+    town.mkdir(parents=True,exist_ok=True)
+    (town/'london_house_1.glb').write_bytes(source)
+    (town/'london_house_1.glb.license.json').write_text(json.dumps({'license':'CC0-1.0','author':'fixture','source':'fixture','sourceSha256':digest}),encoding='utf-8')
+    common_reuse_status={}
+    common_outstanding=scene_source_targets({'Town/london_house_1':entry},common_reuse_status,{})
+    common_report=common_reuse_status['cultureCommon']
+    candidate=next(item for row in common_report['cultures'] for item in row['assets'] if item['assetKey']=='Town/britain_house_1')
+    assert common_report['refinementCandidateCount']==1 and common_report['registeredModelRights']==0
+    assert candidate['state']=='MISSING_ORIGINAL' and candidate['refinementCandidate']['sourceAssetKey']=='Town/london_house_1'
+    assert candidate['refinementCandidate']['sourceSha256']==digest and candidate['refinementCandidate']['automaticBindingAllowed'] is False
+    assert common_outstanding['britain_house_1']=='Town' and 'creole_house_1' in common_outstanding
+    (town/'london_house_1.glb').write_bytes(source+b'x')
+    bad_common={}
+    scene_source_targets({'Town/london_house_1':entry},bad_common,{})
+    assert bad_common['cultureCommon']['refinementCandidateCount']==0
 print('MARE_PORT_BRIEF_COVERAGE_FIXTURES=7')
 print('MARE_BATTLE_BRIEF_COVERAGE_FIXTURES=7')
 `;
@@ -1893,7 +1911,7 @@ test('Mare naval steering, smooth hulls, aiming and battle presentation stay con
   assert.ok(battle.includes('local turnSign = if rightTurn:Dot(cam.CFrame.RightVector) < -0.05 then -1 else 1'));
   assert.match(battle,/l\.TextStrokeTransparency = 1 -- \[해전 글씨\]/,'main text is clean; tiny contextual combat badges can retain contrast outlines');
   assert.ok(battle.includes('f.Visible = star or battleViewport.X >= 720'));
-  assert.ok(battle.includes('skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < 480 then 181 else 119)'));
+  assert.ok(battle.includes('skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop - 46 else MobileUI.CompanionTop - 48)'));
   assert.ok(battle.includes('local coasts = {'));
   for(const id of ['cliff-rock','tropical-palm-tall','ruins-pillar-decorated','north-pine-fall','egypt-obelisk']){
     assert.ok(assetIds.includes('"Terrain/'+id+'"'),'battle coast must use a registered mesh: '+id);
@@ -1933,8 +1951,10 @@ test('Mare naval steering, sixteen regional coasts, dynamic weather, mobile HUD,
   assert.match(src,/local turnSign = if rightTurn:Dot\(cam\.CFrame\.RightVector\) < -0\.05 then -1 else 1/);
   assert.match(src,/me\.theta \+= steerDir \* turnSign \*/);
   assert.match(src,/adviceLine\.Visible = true/);
-  assert.match(src,/adviceLine\.Position = UDim2\.new\(0\.5, 0, 0, 112\)/);
-  assert.match(src,/adviceLine\.TextSize = if battleViewport\.X < 480 then 16 else 20/);
+  assert.match(src,/adviceLine\.Position = UDim2\.fromOffset\(MobileUI\.CompanionLeft \+ MobileUI\.CompanionPortraitWidth \+ MobileUI\.Gap, top\)/);
+  assert.match(src,/local top = if width < MobileUI\.CompanionNarrowWidth then MobileUI\.CompanionNarrowTop else MobileUI\.CompanionTop/);
+  assert.match(src,/gui:GetPropertyChangedSignal\("AbsoluteSize"\):Connect\(layoutAdvice\)/);
+  assert.match(src,/adviceLine\.TextSize = if battleViewport\.X < 480 then 12 else 13/);
   assert.match(src,/if battleViewport\.X < 720 then 173 else 122/);
   assert.match(src,/tactic\.AnchorPoint = Vector2\.new\(0\.5, 0\)/);
   assert.match(src,/tactic\.Position = UDim2\.new\(0\.5, 0, 0, 4\)/);
@@ -1980,9 +2000,9 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
   const battle=fs.readFileSync(root+'ReplicatedStorage/Shared/NavalBattle.luau','utf8');
   const game=fs.readFileSync(root+'StarterPlayer/Game.client.luau','utf8');
   for(const token of [
-    'local skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < 480 then 181 else 119)',
-    'if battleViewport.X < 480 then 56 else 96',
-    'sailLabel.Position = UDim2.new(0.5, 0, 0, 69)',
+    'local skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop - 46 else MobileUI.CompanionTop - 48)',
+    'UDim2.fromOffset(if battleViewport.X < 480 then 56 else 76, 44)',
+    'sailLabel.Position = UDim2.new(0.5, 0, 0, 63)',
     'wind.Position = UDim2.new(0.5, 0, 0, 38)',
     'f.Visible = star or battleViewport.X >= 720',
     'navalHitCue.Visible = false',
@@ -2007,12 +2027,12 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
     'panel.Position = UDim2.new(1, -16, 0, if battleViewport.X < 480 then 120 elseif battleViewport.X < 720 then 173 else 122)',
     'local availableHeight = if battleViewport.X < 480 then math.max(34, battleViewport.Y - 482)',
     'sk.x = -72',
-    'sk.y = if i == 1 then -300 else -184',
-    'if compact then 104 elseif MOBILE_VFX',
-    'if compact then 86 elseif MOBILE_VFX',
-    'local size = if compact then 76 elseif MOBILE_VFX',
-    'stickBase.Position = UDim2.new(0, 28, 1, -28)',
-    'stickBase.Size = UDim2.fromOffset(170, 170)',
+    'sk.y = if i == 1 then -218 else -140',
+    'if compact then MobileUI.AttackCompact elseif MOBILE_VFX then MobileUI.AttackNormal',
+    'if compact then MobileUI.DodgeCompact elseif MOBILE_VFX then MobileUI.DodgeNormal',
+    'local size = if compact then MobileUI.AuxCompact elseif MOBILE_VFX then MobileUI.AuxNormal',
+    'stickBase.Position = UDim2.new(0, if width > height and width >= MobileUI.CompanionNarrowWidth and height - 18 - stickBase.Size.Y.Offset < top + MobileUI.CompanionPortraitHeight then 220 else 18, 1, -18)',
+    'stickBase.Size = UDim2.fromOffset(if MOBILE_VFX then (if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 122',
     'distLabel.Visible = not opts.cardOnly and battleViewport.X >= 720',
     'skip.Size = if compactCards then UDim2.fromOffset(96, 40) else UDim2.fromOffset(112, 44)',
     'local panel = Instance.new("ScrollingFrame")',
@@ -2022,33 +2042,39 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
     'reloadBack.Visible = not opts.cardOnly',
     'local compactReload = battleViewport.X < 720 or battleViewport.Y < 420',
     'reloadBack.Parent = if compactReload then skillBtn.fire else gui',
-    'reloadBack.Position = if compactReload then UDim2.new(0.5, 0, 0, 12)',
-    'reloadBack.Size = if compactReload then UDim2.new(1, -42, 0, 19)',
+    'reloadBack.Position = if compactReload then UDim2.new(0.5, 0, 0, 2)',
+    'reloadBack.Size = if compactReload then UDim2.new(1, -12, 0, 15)',
     'local reloadCaption = if not inRange then "사거리 밖"',
     'if reloadText.Text ~= reloadCaption then reloadText.Text = reloadCaption end',
   ]) assert.ok(battle.includes(token),'missing mobile-safe naval HUD binding: '+token);
   const intersects=(a,b)=>a.x<b.x+b.w && b.x<a.x+a.w && a.y<b.y+b.h && b.y<a.y+a.h;
   assert.doesNotMatch(battle,/navalHitCue\.Position = UDim2\.fromOffset|navalHitCueStroke|NavalBattleAnnouncement/,'left announcement panels must not return');
-  // [휴대전화 세로] 조작 안전 영역 및 중앙 알림의 화면 경계를 검증한다.
+  // [휴대전화 세로] 이미 병합된 공통 규격을 읽어 독립적인 터치 크기와 겹침을 검사한다.
+  const spec=fs.readFileSync(root+'ReplicatedStorage/Shared/MobileUI.luau','utf8');
+  const metric=key=>{const match=spec.match(new RegExp('\\b'+key+'\\s*=\\s*(\\d+)')); assert.ok(match,key); return Number(match[1]);};
+  for(const key of ['MapSmall','MapNormal','AuxCompact','AttackCompact','DodgeCompact']) assert.ok(metric(key)>=44,key);
+  assert.ok(metric('AuxCompact')<=metric('DodgeCompact') && metric('DodgeCompact')<=metric('AttackCompact'));
   for(const w of [320,360,390,430]) for(const h of [520,560,640,844,932]) for(const entries of [1,4,12]){
-    const stick={x:28,y:h-198,w:170,h:170};
-    const speed={x:w-100,y:h-100,w:76,h:76};
-    const fire={x:w-124,y:h-352,w:104,h:104};
-    const special={x:w-115,y:h-227,w:86,h:86};
-    const skip={x:12,y:181,w:56,h:36};
+    const st=metric(h<metric('ShortHeight')?'MapSmall':'MapNormal'), aux=metric('AuxCompact'), atk=metric('AttackCompact'), dodge=metric('DodgeCompact');
+    const stick={x:18,y:h-18-st,w:st,h:st};
+    const speed={x:w-24-aux,y:h-24-aux,w:aux,h:aux};
+    const fire={x:w-72-atk/2,y:h-218-atk/2,w:atk,h:atk};
+    const special={x:w-72-dodge/2,y:h-140-dodge/2,w:dodge,h:dodge};
+    const skip={x:12,y:metric('CompanionNarrowTop')-46,w:56,h:44};
     const guideWidth=Math.min(320,Math.floor(w*0.54)-36);
     const tactic={x:(w-guideWidth)/2,y:4,w:guideWidth,h:30};
     const hullLeft={x:16,y:12,w:w*0.23,h:44},hullRight={x:w-16-w*0.23,y:12,w:w*0.23,h:44};
     const weather={x:(w-120)/2,y:38,w:120,h:28};
     const fleetLeft={x:16,y:66,w:96,h:46},fleetRight={x:w-112,y:66,w:96,h:46};
-    const wind={x:(w-Math.max(80,w-240))/2,y:69,w:Math.max(80,w-240),h:20};
-    const reload={x:fire.x+21,y:fire.y+12,w:62,h:19};
+    const wind={x:(w-Math.max(80,w-240))/2,y:63,w:Math.max(80,w-240),h:20};
+    const reload={x:fire.x+6,y:fire.y+2,w:fire.w-12,h:15};
     const panel={x:w-182,y:120,w:166,h:Math.min(24+entries*30,Math.max(34,h-482))};
     const cueWidth=w*0.82*1.20, cueHeight=Math.min(112,Math.floor(h*0.18))*1.20;
     for(const y of [0.20,0.245,0.27]){
       const cue={x:(w-cueWidth)/2,y:h*y-cueHeight/2,w:cueWidth,h:cueHeight};
       assert.ok(cue.x>=0&&cue.y>=0&&cue.x+cue.w<=w&&cue.y+cue.h<=h,'central transient cue stays inside screen');
     }
+    for(const box of [stick,speed,fire,special,skip,panel,tactic,reload]) assert.ok(box.x>=0&&box.y>=0&&box.x+box.w<=w&&box.y+box.h<=h,'control bounds '+w+'x'+h);
     assert.ok(reload.x>=fire.x&&reload.x+reload.w<=fire.x+fire.w&&reload.y>=fire.y&&reload.y+reload.h<=fire.y+fire.h,'reload gauge must stay inside fire button');
     assert.ok(fire.y-(panel.y+panel.h)>=10,'scrolling panel must leave at least 10px before fire button');
     for(const [left,right] of [[stick,speed],[stick,fire],[stick,special],[speed,fire],[speed,special],[fire,special],[skip,tactic],[wind,fleetLeft],[wind,fleetRight],[reload,stick],[reload,special],[reload,panel],[panel,fire],[panel,special],[panel,speed],[panel,stick],[panel,tactic],[panel,skip],[tactic,hullLeft],[tactic,hullRight],[tactic,weather],[weather,hullLeft],[weather,hullRight]]){
@@ -2220,24 +2246,26 @@ test('Mare standalone card duel board respects four rendered rows, zoom and appr
   assert.match(source,/AssetIds\["CardArt\/battle_board"\] then "CardArt\/battle_board" else "CardArt\/event_chart_world"/);
   assert.match(source,/local showDawn = opts\.cardOnly and AssetIds\[dawnBoardKey\] ~= nil/);
   assert.match(source,/boardArt.Name = "NavalCardBattleBoard"/);
-  assert.match(source,/boardArt.ScaleType = Enum.ScaleType.Crop/);
-  assert.match(source,/boardArt.ImageTransparency = if showDawn then 0 elseif opts\.cardOnly then \(if regionArtKey and AssetIds\[regionArtKey\] then 0\.25 else 0\.9\)/);
+  assert.match(source,/local showDeckBoard = opts\.cardOnly and AssetIds\["CardArt\/ui_battle_decks"\] ~= nil/);
+  assert.match(source,/boardArt.ScaleType = if showDeckBoard then Enum.ScaleType.Stretch else Enum.ScaleType.Crop/);
+  assert.match(source,/boardArt.ImageTransparency = if showDeckBoard or showDawn then 0 elseif opts\.cardOnly then \(if regionArtKey and AssetIds\[regionArtKey\] then 0\.25 else 0\.9\)/);
   assert.match(source,/elseif boardArtKey == "CardArt\/battle_board" then 0\.07 else 0\.58/);
   assert.match(source,/boardWash.Name = "BattleBoardContrast"/);
   assert.match(source,/boardShade.Parent = boardWash/);
   assert.match(source,/handTray.Name = "NavalCardHandTray"/);
     // 카드 전용 화면·일반 해전의 좌표를 둘 다 유지하는지 검사한다.
-  assert.match(source,/handFrame.Position = if compactCards then UDim2.fromScale\(0\.018, 0\.716\) else UDim2.fromScale\(if opts\.cardOnly then 0\.025 else 0\.02, if opts\.cardOnly then 0\.665 else 0\.72\)/);
-  assert.match(source,/boardFrame.Position = if compactCards then UDim2.fromScale\(0\.15, 0\.135\) else UDim2.fromScale\(if opts\.cardOnly then 0\.02 else 0\.2, if opts\.cardOnly then 0\.13 else 0\.14\)/);
-  assert.match(source,/boardFrame.Size = if compactCards then UDim2.fromScale\(0\.838, 0\.57\) else UDim2.fromScale\(if opts\.cardOnly then 0\.76 else 0\.78, if opts\.cardOnly then 0\.52 else 0\.56\)/);
+  assert.match(source,/handFrame.Position = if compactCards then UDim2.fromScale\(0\.018, 0\.769\) else UDim2.fromScale\(if opts\.cardOnly then 0\.025 else 0\.02, if opts\.cardOnly then 0\.769 else 0\.72\)/);
+  assert.match(source,/boardFrame.Position = if opts\.cardOnly then UDim2.fromScale\(0\.14, 0\.085\) else UDim2.fromScale\(0\.2, 0\.14\)/);
+  assert.match(source,/boardFrame.Size = if opts\.cardOnly then UDim2.fromScale\(0\.64, 0\.665\) else UDim2.fromScale\(0\.78, 0\.56\)/);
+  assert.ok(0.085 + 0.665 < 0.769 && 0.14 + 0.64 <= 1,'approved board leaves the hand area separate');
   assert.match(source,/local order = \{ \{ "foe", "ranged" \}, \{ "foe", "melee" \}, \{ "me", "melee" \}, \{ "me", "ranged" \} \}/);
   assert.match(source,/laneAccent.Name = "SideLaneAccent"/);
   assert.match(source,/laneStroke.Thickness = 1/);
   assert.match(source,/BC.rowMatchup\(m, side, row\)/);
   assert.match(source,/BC.play\(m, "me", i\)/);
   assert.match(source,/focusFrame.Size = UDim2.fromScale\(0\.9, 0\.82\)/);
-  assert.match(source,/focusRatio.AspectRatio = if opts\.cardOnly then portraitCardRatio else 0\.69/);
-  assert.match(source,/focusBounds.MaxSize = Vector2.new\(430, 620\)/);
+  assert.match(source,/focusRatio.AspectRatio = if opts\.cardOnly then 1\.52 else 0\.69/);
+  assert.match(source,/focusBounds.MaxSize = Vector2.new\(if opts\.cardOnly then 870 else 430, 620\)/);
   assert.equal(source.split('RunService.RenderStepped:Connect(').length-1,1,'reuse existing render loop');
   // 검증 등록된 개별 카드만 우선, 미등록 카드는 승인된 기존 그림을 유지한다.
   assert.match(source,/local individualArt = "CardArt\/" \.\. card\.id/);
@@ -2285,7 +2313,7 @@ test('Mare card art retains full source frame during battle animation and codex 
     'math.clamp(0.5 + (if opts.cardOnly then 0.012 * wind else pan - 0.045 * lunge + 0.02 * recoil), 0.486, 0.514)',
   ]) assert.ok(battle.includes(token), 'card image cropping regression: '+token);
   assert.doesNotMatch(battle, /(?:painting|focusImage|image)\.ScaleType = if opts\.cardOnly.*Enum\.ScaleType\.Crop/);
-  assert.match(battle,/boardArt.ScaleType = Enum.ScaleType.Crop/,'board background is intentionally unaffected');
+  assert.match(battle,/boardArt.ScaleType = if showDeckBoard then Enum.ScaleType.Stretch else Enum.ScaleType.Crop/,'approved deck background can stretch; individual card art retains Fit');
   assert.match(deck,/art.ScaleType = Enum.ScaleType.Fit\n\s*local asset = ctx.AssetIds\["CardArt\/" \.. option\[3\]\]/);
   assert.match(gallery,/art.ScaleType = Enum.ScaleType.Fit/);
   assert.match(game,/local function paintCardArt\(parent, card, fieldDef\)/);
@@ -3024,7 +3052,12 @@ test('Mare naval battle uses three approved original circular HUD images without
     assert.ok(upload.includes("'"+name+".png'"),name+':original-license');
     assert.ok(naval.includes('Menu/'+name),name+':image-binding');
   }
-  assert.match(naval,/local speedBtn\s+do\s+local compact = MOBILE_VFX and \(battleViewport\.X < 520 or battleViewport\.X <= battleViewport\.Y\)\s+local size = if compact then 76 elseif MOBILE_VFX and battleViewport\.Y < 330 then 72\s+elseif MOBILE_VFX then 80 else 82\s+speedBtn = mkBtn\("가속", UDim2\.new\(1, -24, 1, -24\),\s*UDim2\.fromOffset\(size, size\), Vector2\.new\(1, 1\), "Menu\/naval_speed"\)\s+end/);
+  assert.match(naval,/local speedBtn\s+do\s+local compact = MOBILE_VFX and \(battleViewport\.X < 520 or battleViewport\.X <= battleViewport\.Y\)\s+local size = if compact then MobileUI\.AuxCompact elseif MOBILE_VFX then MobileUI\.AuxNormal else 60\s+speedBtn = mkBtn\("가속", UDim2\.new\(1, -24, 1, -24\),\s*UDim2\.fromOffset\(size, size\), Vector2\.new\(1, 1\), "Menu\/naval_speed"\)\s+end/);
+  const mobileSpec=fs.readFileSync(pathBase+'src/ReplicatedStorage/Shared/MobileUI.luau','utf8');
+  for(const key of ['AuxCompact','AuxNormal']) {
+    const size=Number(mobileSpec.match(new RegExp('\\b'+key+'\\s*=\\s*(\\d+)'))?.[1]);
+    assert.ok(size>=44 && size<=60,key+': touch target remains bounded');
+  }
   assert.match(naval,/if sk\.id == "fire" then "Menu\/naval_fire" else "Menu\/naval_skill"/);
   assert.match(naval,/speedBtn\.Activated:Connect\(function\(\)/);
   assert.match(naval,/throttle = if throttle >= 1 then 0\.45 elseif throttle > 0\.4 then 0 else 1/);
@@ -3267,6 +3300,23 @@ test('강화 통합형 업로드는 기존 등록 루프와 원격 미장착 장
   assert.ok(workflow.includes('gh workflow run owner-mare-essentia-direct-publish.yml --ref main'));
 });
 
+// [Mare 카드 목록] 다음 페이지는 기존 타일을 재생성하지 않는다.
+test('Mare card gallery appends only new page tiles and resets on filter change', () => {
+  const gallery = fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardGallery.luau','utf8');
+  const build = gallery.split('function Gallery.build(')[1];
+  for (const token of ['local renderedCount = 0','local function rebuild(append)','not append or renderedFilter ~= state.filter','n > renderedCount and n <= state.page * PAGE','renderedCount = shown','moreButton:Destroy()','state.page += 1 rebuild(true)','state.filter, state.page = f.id, 1']) assert.ok(build.includes(token),token);
+  for (const total of [0,1,47,48,49,96,97,144,150,288,1000]) {
+    let rendered = 0, created = 0;
+    for (let page=1; page<=Math.max(1,Math.ceil(total/48)); page++) {
+      const next = Math.min(total,page*48);
+      created += next-rendered;
+      assert.ok(next-rendered<=48);
+      rendered=next;
+    }
+    assert.equal(created,total);
+  }
+});
+
 test('강화 등록 중단 복구는 기존 작업 번호나 발급 ID만 사용한다',()=>{
   const source=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
   const flow=source.slice(source.indexOf("registrationStatus:'UPLOAD_REQUEST_RESERVED'"),source.indexOf('// 사용 권한: 공식 BatchGrantPermissionsRequest'));
@@ -3324,7 +3374,9 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
   assert.ok(code.includes('entry.get("license") != "cc0"'));
   assert.ok(code.includes('collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
   assert.ok(workflow.includes('MARE_RESIDENT_DATASET_PROOF_INVALID'));
-  assert.ok(residentCollector.includes('targets = [landmark] + targets[:2]'));
+  // 기존 수급 대상은 튜플이므로 랜드마크 한 건과 주민 두 건을 같은 자료형으로 결합한다.
+  assert.ok(residentCollector.includes('targets = (landmark,) + targets[:2]'));
+  execFileSync('python3',['-c','targets=(("a",),("b",),("c",)); landmark=("town",); selected=(landmark,)+targets[:2]; assert selected==(landmark,targets[0],targets[1])'],{encoding:'utf8'});
   assert.ok(residentCollector.includes('"Town/" + name in observed'));
   assert.ok(residentCollector.includes('proof["regionalAdaptationRequired"] = True'));
   assert.ok(workflow.includes('HISTORICAL_LANDMARK_REFERENCE_ONLY'));
@@ -3374,8 +3426,109 @@ test('오너 자체 주민 외형 예외는 복장 헤어 착용 장신구에만
   assert.ok(upload.includes("sourceLicense.license !== 'CC0-1.0' && !projectResidentAppearance"));
   assert.ok(upload.includes('sourceLicense.reviewedSha256 !== digest'));
   assert.ok(upload.includes('R15_PROJECT_APPEARANCE_GEOMETRY_PBR_INVALID'));
-  assert.ok(upload.includes('triangles > 6000'));
+  assert.ok(upload.includes('const beardLimit = ') && upload.includes(' ? 6000 : 10000;'));
+  assert.ok(upload.includes('triangles <= 0 || triangles > beardLimit || triangles !== sourceLicense.triangles'));
+  const wanted=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  assert.ok(wanted.includes('0 < geometry["triangles"] <= 10000'));
+  assert.ok(upload.includes('sourceLicense.visualQualityApproved !== true'));
+  assert.ok(upload.includes("sourceLicense.r15FitQa !== 'PASS'"));
+  assert.ok(upload.includes('sourceLicense.historicalFitVerified !== true'));
   assert.ok(upload.includes('R15_EXTERNAL_CC0_PROOF_REQUIRED'));
   execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:code,encoding:'utf8'});
   execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
+});
+
+test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing or mismatched evidence',()=>{
+  const code=fs.readFileSync('tools/devloop/dropbox_inbox.py','utf8');
+  const script=[
+    'import ast,hashlib,json,os,re,struct,tempfile',
+    'from pathlib import Path',
+    'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
+    'fns=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("blob_sha","check_model_proof")]',
+    'ns={"hashlib":hashlib,"json":json,"os":os,"re":re,"struct":struct,"MAX_PROOF":262144,"MAX_MODEL":20971520}',
+    'exec(compile(ast.Module(body=fns,type_ignores=[]),"proof","exec"),ns)',
+    'check=ns["check_model_proof"]; blob=ns["blob_sha"]',
+    'with tempfile.TemporaryDirectory() as temp:',
+    '    root=Path(temp); game=root/"roblox-games"/"mare-essentia"; ns.update(REPO=str(root),GAME=str(game))',
+    '    (root/"company-learning").mkdir(); (root/"company-learning"/"platform-release-roadmap.json").write_text(json.dumps({"livingMotionVisualQualityContract":{"assetAdaptation":{"contentSafety":{"blockedAssets":[]}}}}))',
+    '    parent=game/"assets"/"town"/"parent.glb"; parent.parent.mkdir(parents=True); parent.write_bytes(b"approved original")',
+    '    parent_hash=hashlib.sha256(parent.read_bytes()).hexdigest(); parent_rel=str(parent.relative_to(root))',
+    '    (game/"assets-registered.json").write_text(json.dumps({"assets":{"Town/parent":{"source":parent_rel,"license":"CC0-1.0","assetType":"Model","assetId":"123","usePermissionGranted":True,"sourceSha256":parent_hash}}}))',
+    '    data=struct.pack("<4sII",b"glTF",2,20)+b"00000000"; digest=hashlib.sha256(data).hexdigest()',
+    '    proof={"author":"artist","source":"https://example.org/original","license":"CC0-1.0","derived":True,"modification":"adapted","sourceSha256":digest,"bytes":len(data),"reviewedSha256":digest,"visualQualityApproved":True,"historicalFitVerified":True,"originalFiles":[{"repositoryPath":parent_rel,"originalUrl":"https://example.org/original","sha256":parent_hash,"gitBlobSha1":blob(parent.read_bytes())}]}',
+    '    raw=json.dumps(proof).encode(); name="wafrica_bld_market_stalls.glb"',
+    '    trusted=game/"assets"/"inbox-hold"/"Town"/(name+".license.json"); trusted.parent.mkdir(parents=True)',
+    '    assert check("Town",name,data,None)[1]=="MODEL_PROOF_REQUIRED"',
+    '    assert check("Town",name,data,raw)[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
+    '    trusted.write_bytes(raw); assert check("Town",name,data,raw)==(proof,None)',
+    '    assert check("Town",name,data+b"x",raw)[1]=="MODEL_PROOF_HASH_OR_SIZE"',
+    '    assert check("Town",name,data,json.dumps({**proof,"visualQualityApproved":False}).encode())[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
+    '    parent.write_bytes(b"changed"); assert check("Town",name,data,raw)[1]=="MODEL_PARENT_HASH"',
+    '    owner={**proof,"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","ownerDirective":"2026-11-30","projectOriginal":True,"r15FitQa":"PASS","registrationStatus":"APPROVED_SOURCE_VISUAL_FIT"}',
+    '    assert check("Town",name,data,json.dumps(owner).encode())[1]=="MODEL_ORIGINAL_EXCEPTION_REQUIRED"',
+    '    assert check("People","outfit_japan_vest_male.glb",data,json.dumps(owner).encode())[1] is None',
+    '    assert check("People","outfit_japan_vest_male.glb",data,json.dumps({**owner,"r15FitQa":"FAIL"}).encode())[1]=="MODEL_RESIDENT_REVIEW_REQUIRED"',
+    'print("MARE_DROPBOX_MODEL_PROOF_FIXTURES=9")',
+  ].join('\n');
+  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_MODEL_PROOF_FIXTURES=9/);
+  assert.ok(code.includes('handle.write(raw_proof)'));
+  assert.ok(code.includes('fn[:-4] + ".license.json"'));
+  assert.ok(code.includes('pending_model_proof'));
+});
+
+test('Mare Dropbox dry-run holds duplicate bytes and normalized destination conflicts before registration',()=>{
+  const script=[
+    'import ast,datetime,hashlib,json,os,re,sys,tempfile',
+    'from pathlib import Path',
+    'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
+    'names=("main","blob_sha")',
+    'ns={"datetime":datetime,"hashlib":hashlib,"json":json,"os":os,"re":re,"sys":sys}',
+    'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names],type_ignores=[]),"inbox","exec"),ns)',
+    'with tempfile.TemporaryDirectory() as temp:',
+    '    root=Path(temp); prefix="/Vibe2Transfer/inbox"; approved=root/"approved.json"; approved.write_text("{}"); state=root/"state.json"',
+    '    data={"aa.png":b"duplicate","bb.png":b"duplicate","cc.png":b"first","cc.jpg":b"second","dd.png":b"unique"}',
+    '    state.write_text(json.dumps({"files":{prefix+"/Goods/aa.png":{"content_hash":"aa.png","status":"pending_batch_conflict"}}}))',
+    '    original=state.read_bytes(); logs=[]',
+    '    class Input:',
+    '        def __init__(self,folder): pass',
+    '        def list(self): return [{"path_display":prefix+"/Goods/"+name,"content_hash":name} for name in data]',
+    '        def download(self,path,limit): return data[path.split("/")[-1]]',
+    '        def move(self,*args): raise AssertionError("dry-run must not move")',
+    '    ns.update(Local=Input,STATE=str(state),APPROVED=str(approved),ROOT_FOLDER=prefix,IMAGE_KINDS={"Goods"},MODEL_KINDS=set(),NAME=re.compile(r"^[a-z0-9]+\\.(png|jpg)$"),MAX_IMAGE=1024,repo_hashes=lambda:{},check_image=lambda kind,fn,raw,tmp:((fn.split(".")[0]+".jpg",raw),None),MODEL_NOTES={},log=lambda *args:logs.append(" ".join(map(str,args))))',
+    '    sys.argv=["dropbox_inbox.py","--dry-run","--local",temp]; ns["main"]()',
+    '    assert state.read_bytes()==original and approved.read_text()=="{}"',
+    '    assert sum("BATCH_DUPLICATE_CONTENT" in line for line in logs)==2,logs',
+    '    assert sum("BATCH_DESTINATION_CONFLICT" in line for line in logs)==2,logs',
+    '    assert "DROPBOX_INBOX accepted=1 rejected=0 pending_batch_conflict=4" in logs,logs',
+    'print("MARE_DROPBOX_BATCH_PREFLIGHT_PASS")'
+  ].join('\n');
+  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_BATCH_PREFLIGHT_PASS/);
+});
+
+test('Mare GLB preflight rejects malformed containers even without optional mesh inspector',()=>{
+ const script=[
+  'import ast,json,struct,sys,types',
+  'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
+  'ns={"json":json,"MAX_MODEL":20*1024*1024,"MODEL_NOTES":{}}',
+  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="check_model"],type_ignores=[]),"model","exec"),ns)',
+  'sys.modules["glb_tool"]=types.SimpleNamespace(np=None)',
+  'check=ns["check_model"]',
+  'def chunk(kind,data): return struct.pack("<I4s",len(data),kind)+data',
+  'def glb(body,version=2,size=None): return struct.pack("<4sII",b"glTF",version,12+len(body) if size is None else size)+body',
+  'data=b\'{"asset":{"version":"2.0"}}\'; data+=b" "*((-len(data))%4)',
+  'body=chunk(b"JSON",data); good=glb(body)',
+  'assert check("asset.glb",good)[0]==("asset.glb",good)',
+  'assert check("asset.glb",glb(body,version=1))[1]=="GLB_HEADER_LENGTH_OR_VERSION_INVALID"',
+  'assert check("asset.glb",glb(body,size=1))[1]=="GLB_HEADER_LENGTH_OR_VERSION_INVALID"',
+  'assert check("asset.glb",glb(body[:-1]))[1]=="GLB_CHUNK_LENGTH_INVALID"',
+  'assert check("asset.glb",glb(chunk(b"JSON",b"xxxx")))[1]=="GLB_JSON_INVALID"',
+  'assert check("asset.glb",glb(chunk(b"JSON",b"{}  ")))[1]=="GLB_ASSET_VERSION_INVALID"',
+  'assert check("asset.glb",glb(body+body))[1]=="GLB_DUPLICATE_CORE_CHUNK"',
+  'assert check("asset.glb",glb(chunk(b"BIN\\x00",b"1234")))[1]=="GLB_JSON_CHUNK_REQUIRED"',
+  'binary=chunk(b"BIN\\x00",b"1234")',
+  'with_bin=glb(body+binary); assert check("asset.glb",with_bin)[0]==("asset.glb",with_bin)',
+  'assert check("asset.glb",glb(body+binary+binary))[1]=="GLB_DUPLICATE_CORE_CHUNK"',
+  'print("MARE_GLB_CONTAINER_FIXTURES=10")'
+ ].join('\n');
+ assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_GLB_CONTAINER_FIXTURES=10/);
 });

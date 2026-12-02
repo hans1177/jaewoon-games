@@ -18,6 +18,8 @@ return function(D, S)
 	-- 30일마다 복리로 이자를 정산한다. 여러 번 호출해도 같은 기간은 한 번만 정산된다.
 	local function accrue(state)
 		local b = state.bank
+		-- 미래 정산 날짜가 저장된 경우 실제 현재 날짜부터 정상 정산을 재개한다.
+		if b.lastDay > state.day then b.lastDay = state.day end
 		if b.deposit <= 0 and b.loan <= 0 then
 			b.lastDay = state.day
 			return
@@ -37,8 +39,8 @@ return function(D, S)
 	end
 
 	local function parse(p)
-		local n = p.amount
-		if type(n) ~= "number" or n ~= n or n < 1 then
+		local n = type(p) == "table" and p.amount
+		if type(n) ~= "number" or n ~= n or n == math.huge or n < 1 then
 			return nil
 		end
 		return math.floor(math.min(n, 1e9))

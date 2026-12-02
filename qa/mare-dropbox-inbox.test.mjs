@@ -126,3 +126,64 @@ test('기존 카드 후보 등록 통로가 신규 검수 원본과 고정 드�
   assert.ok(wf.includes("len(raw)!=candidate['bytes']"));
   assert.ok(wf.includes("CARD_DROPBOX_PR_ORIGINAL_MISMATCH"));
 });
+
+test('주민 수염 6종은 기존 원본 증빙 검사에서 실제 내장 재질과 삼각면을 검증한다',()=>{
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  for(const pin of ['MODEL_BEARD_SOURCE_HASH','MODEL_BEARD_GLB_BINARY','MODEL_BEARD_TEXTURE_RANGE','MODEL_BEARD_BUDGET_OR_TEXTURE','triangles <= 6000','im.verify()','proof.get("reviewedSha256") != digest','status="pending_model_proof"','handle.write(raw_proof)']) assert.ok(py.includes(pin),pin);
+  assert.ok(uploader.includes('triangles > beardLimit'));
+  assert.ok(uploader.includes('sourceLicense.r15FitQa !== \'PASS\''));
+});
+
+test('드롭박스 원본 증빙 부족은 해당 모델만 보류하고 정상 등록 계획은 계속한다',()=>{
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const start=uploader.indexOf('const proofMessage = String(error.message);');
+  const end=uploader.indexOf('continue;',start)+9;
+  assert.ok(start>=0&&end>start);
+  const execute=new Function('rows','console',
+    'const planFailures=[],plan=[]; for(const row of rows){const {kind,name,f,sourceLicense,portOriginalModel,characterFinish,derivedVegetation,stagedLondon}=row; try{if(row.error)throw new Error(row.error);}catch(error){'+uploader.slice(start,end)+'} plan.push(kind+"/"+name);}return {planFailures,plan};');
+  const logs=[];
+  const logger={error:(...args)=>logs.push(args)};
+  const make=(kind,name,code,extra={})=>({kind,name,f:name+'.glb',portOriginalModel:kind==='Town',characterFinish:kind==='People',derivedVegetation:false,stagedLondon:false,
+    sourceLicense:{license:'PROJECT_ORIGINAL_ART',author:'hans1177 (owner)',source:'dropbox:/Vibe2Transfer/inbox/'+kind+'/'+name+'.glb',sha256:'a'.repeat(64)},
+    error:code?code+':'+name+'.glb':null,...extra});
+  const town=make('Town','wafrica_house_1','ORIGINAL_MODEL_SOURCE_METADATA_INVALID');
+  const people=make('People','acc_china_guanmao','R15_CHARACTER_PBR_PROOF_REQUIRED');
+  const valid=make('Town','verified',null);
+  const result=execute([town,people,valid],logger);
+  assert.equal(result.planFailures.length,2);
+  assert.deepEqual(result.plan,['Town/verified']);
+  assert.ok(logs.every(row=>row[0]==='MARE_DROPBOX_MODEL_REVIEW_REQUIRED'));
+  for(const row of [
+    {...town,error:'PORT_ORIGINAL_GLB_OR_HASH_MISMATCH:'+town.f},
+    {...people,error:'R15_PROJECT_APPEARANCE_PROOF_INVALID:'+people.f},
+    {...town,error:'HTTP 403'},
+    {...town,error:'EACCES'},
+    {...town,sourceLicense:null},
+    {...town,sourceLicense:{...town.sourceLicense,sourceSha256:'b'.repeat(64)}},
+    {...town,sourceLicense:{...town.sourceLicense,source:'https://unknown.example/model'}},
+    {...people,sourceLicense:{...people.sourceLicense,sha256:'bad'}}
+  ])assert.throws(()=>execute([row,valid],logger));
+  assert.equal(execute([{...town,derivedVegetation:true,sourceLicense:null},valid],logger).planFailures.length,1);
+  assert.equal(execute([{...town,stagedLondon:true,sourceLicense:null},valid],logger).planFailures.length,1);
+  assert.ok(uploader.includes('const failures = [...planFailures];'));
+  assert.ok(uploader.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
+  assert.ok(uploader.includes('REGISTRATION_INCOMPLETE'));
+});
+
+test('드롭박스 모델 증빙은 짝지어 보존하고 실제 검수 대기 원본은 승격하지 않는다',()=>{
+  for(const pin of ['proof_entries','prev.get("proof_hash") == proof_hash','check_model_proof(kind, fn, data, raw_proof)','proof.get("bytes", proof.get("sourceSizeBytes")) != len(data)','proof["sourceGitBlobSha1"] != blob_sha(data)','status="pending_model_proof"','handle.write(raw_proof)','MODEL_RESIDENT_REVIEW_REQUIRED','MODEL_TRUSTED_REVIEW_REQUIRED']) assert.ok(py.includes(pin),pin);
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const start=uploader.indexOf("if (sourceLicense.registrationStatus === 'HOLD_VISUAL_FIT_QA'");
+  const end=uploader.indexOf('if (compressedGlb || sourceLicense.projectOriginal',start);
+  assert.ok(start>=0&&end>start);
+  const pending=new Function('sourceLicense','compressedGlb','digest','blob','bytes','blockedHashes','console','f',
+    'for(const once of [0]){'+uploader.slice(start,end)+'return false;}return true;');
+  const proof={registrationStatus:'HOLD_VISUAL_FIT_QA',reviewStatus:'HOLD_PENDING_VISUAL_AND_R15_QA',projectOriginal:true,sourceSha256:'a',sourceGitBlobSha1:'b',bytes:10};
+  const check=(row,blocked=new Set())=>pending(row,false,'a','b',{length:10},blocked,{log(){}},'cap.glb');
+  assert.equal(check(proof),true);
+  assert.equal(check({...proof,sourceSha256:'wrong'}),false);
+  assert.equal(check({...proof,sourceGitBlobSha1:'wrong'}),false);
+  assert.equal(check(proof,new Set(['a'])),false);
+  assert.equal(check({...proof,registrationStatus:'APPROVED_SOURCE_VISUAL_FIT'}),false);
+  assert.ok(uploader.includes("sourceLicense.r15FitQa !== 'PASS'"));
+});

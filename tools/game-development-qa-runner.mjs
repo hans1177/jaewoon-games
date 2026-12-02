@@ -160,7 +160,24 @@ export function assignCommonQaTasks({repoRoot=ROOT,systemQueue={tasks:[]},baseRe
     group.rows.push({source,blob});
   }
   const tasks=[...(systemQueue.tasks||[])],added=[];
-  for(const {testPath,gameId,rows} of grouped.values()){
+  for(const {testPath,gameId,rows:groupRows} of grouped.values()){
+    // [바이브 5.9 배정 중복 제거] 동일 개정판·검사 파일·게임·소스 해시의
+    // 진행 중 배정만 재사용한다. 다른 개정판이나 종료된 작업은 새로 판단한다.
+    const covered=new Set();
+    for(const task of tasks){
+      if(!['queued','running'].includes(task.status)||task.department!=='qa'
+        ||task.taskType!=='source-regression-expansion'||(task.gameId??null)!==gameId
+        ||task.responsibleFiles?.length!==1||task.responsibleFiles[0]!==testPath
+        ||!task.evidence?.includes('qa-auto-source-sync:v1')
+        ||!task.evidence.includes('qa-auto-source-head:'+head))continue;
+      for(const row of groupRows){
+        if(task.contextFiles?.includes(row.source)
+          &&task.evidence.includes('qa-auto-source-blob:'+row.blob+':'+row.source))
+          covered.add(row.source);
+      }
+    }
+    const rows=groupRows.filter(row=>!covered.has(row.source));
+    if(!rows.length)continue;
     rows.sort((a,b)=>a.source.localeCompare(b.source));
     const id='sys-qa-source-sync-'+createHash('sha256').update(JSON.stringify({testPath,rows})).digest('hex').slice(0,24);
     if(tasks.some(t=>t.id===id))continue;

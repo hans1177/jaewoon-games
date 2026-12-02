@@ -278,3 +278,25 @@ test('approved run receipt is preserved by the system queue and replay is idempo
   assert.equal(normalizeQaAssignmentReceipts([{runId:'123',head,createdAt:new Date(Date.now()-8*86400000).toISOString()}]).length,0);
   assert.throws(()=>assignCommonQaTasks({...args,assignmentRun:{runId:'invalid',createdAt:assignmentRun.createdAt}}),/RUN_INVALID/);
 });
+
+test('overlapping approved QA diffs reuse only exact pending source assignments',t=>{
+  const f=qaSyncFixture(t);
+  const second='web-games/demo/extra.js';
+  fs.writeFileSync(path.join(f.root,f.old),'export const value = 4;\n');
+  f.git('add','.');f.git('commit','-qm','first source');
+  const middle=f.git('rev-parse','HEAD').trim();
+  fs.writeFileSync(path.join(f.root,second),'export const extra = true;\n');
+  fs.appendFileSync(path.join(f.root,f.testPath),"\n// explicit source: "+second+"\n");
+  f.git('add','.');f.git('commit','-qm','second source');
+  const head=f.git('rev-parse','HEAD').trim();
+  const first=assignCommonQaTasks({repoRoot:f.root,baseRef:middle,headRef:head});
+  assert.equal(first.added.length,1);
+  const overlap=assignCommonQaTasks({repoRoot:f.root,baseRef:f.base,headRef:head,systemQueue:first.queue});
+  assert.equal(overlap.added.length,1);
+  assert.deepEqual(overlap.queue.tasks.at(-1).contextFiles,[f.old]);
+  const replay=assignCommonQaTasks({repoRoot:f.root,baseRef:f.base,headRef:head,systemQueue:overlap.queue});
+  assert.equal(replay.added.length,0);
+  const failed={...first.queue,tasks:first.queue.tasks.map(task=>({...task,status:'failed'}))};
+  const notReused=assignCommonQaTasks({repoRoot:f.root,baseRef:f.base,headRef:head,systemQueue:failed});
+  assert.deepEqual(notReused.queue.tasks.at(-1).contextFiles,[second,f.old]);
+});

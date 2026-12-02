@@ -29,6 +29,10 @@ permissions:
   contents: read
   pull-requests: read
   actions: read
+# 동일 PR의 구버전 읽기 전용 검사만 취소한다. main/수동 제작 증빙 실행은 각각 보존한다.
+concurrency:
+  group: mare-devloop-gates-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   gates:
     runs-on: ubuntu-latest
@@ -211,12 +215,9 @@ jobs:
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
           mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
-      - name: Existing Studio design model and source regression
-        run: |
-          node --check tools/company-nemotron-design-review.mjs
-          node --test qa/mare-essentia-datastore-name.test.mjs
-      - name: Asset registration gate
-        run: python3 roblox-games/mare-essentia/tools/devloop/asset_check.py roblox-games/mare-essentia
+      - name: Existing Studio design model syntax
+        run: node --check tools/company-nemotron-design-review.mjs
+      # 자산 등록과 저장 회귀는 정본 run.sh에서 이미 필수 실행한다. 동일 체크아웃에서 중복하지 않는다.
       - name: Type check and logic tests
         run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh
       - name: Port quality table
@@ -250,8 +251,18 @@ jobs:
             info="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run")"
             if ! jq -e --arg repo "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .path==".github/workflows/devloop-gates.yml" and .repository.full_name==$repo and .head_repository.full_name==$repo and (.head_sha|test("^[0-9a-f]{40}$"))' <<< "$info" >/dev/null; then continue; fi
             if ! gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" --jq '.artifacts[] | select(.name=="mare-v5-refit-candidates" and .expired==false) | .id' | grep -Eq '^[0-9]+$'; then continue; fi
+            source_sha="$(jq -r .head_sha <<< "$info")"
+            # [제작 산출물 계약] 공용 단일 모델 72/288개를 일반·모바일 144/576개 증빙으로 재사용하지 않는다.
+            # 실제 파일 집합·해시·재질·시각 검사 조건은 아래 refit_review에서 그대로 검증한다.
+            if ! source_workflow="$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/devloop-gates.yml?ref=$source_sha" --jq .content | base64 --decode)"; then
+              echo "MARE_REFIT_REVIEW_SOURCE_CONTRACT_LOOKUP_FAILED=$run" >&2; exit 1
+            fi
+            if ! grep -Fq "mare-v5-refit/s*/models*/*-refit-*.glb*" <<< "$source_workflow"; then
+              echo "MARE_REFIT_REVIEW_SOURCE_INCOMPATIBLE=$run"
+              continue
+            fi
             echo "run=$run" >> "$GITHUB_OUTPUT"
-            echo "sha=$(jq -r .head_sha <<< "$info")" >> "$GITHUB_OUTPUT"
+            echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
             echo "MARE_REFIT_REVIEW_SOURCE_RUN=$run"
             exit 0
           done
