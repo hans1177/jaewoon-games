@@ -124808,7 +124808,7 @@
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -124842,7 +124842,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 65,
-      "previousReservationId": "system-ai:46775562817:1",
+      "previousReservationId": "system-ai:46780373188:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -124850,12 +124850,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46780373188:1",
-      "reservedAt": "2026-12-02T00:51:58.555Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -129597,7 +129597,13 @@
         "repair-strategy-fingerprint:6b445f1fa24db2a84eb7f378a2c03195e8aceec450dcba134f8bc31c97060c90",
         "failed-strategy-fingerprint:6b445f1fa24db2a84eb7f378a2c03195e8aceec450dcba134f8bc31c97060c90",
         "model-output-sha256:73bd36cc33e5c7692d574f58ce03e621476592fa298976bd1d66ced97d08597d",
-        "system-ai-handoff-to-reservation:system-ai:46780373188:1"
+        "system-ai-handoff-to-reservation:system-ai:46780373188:1",
+        "actions-run:46780373188",
+        "external-ai-raw-output-sha256:02087539f35b9837093a4f698164bf3c6579873609b1d98475294edb77e507c0",
+        "system-ai-applied-answer-sha256:c2b3978e1f1b391bbc4f56fd1663ad815d4499776b15621be5e06dc8518d45d4",
+        "repair-strategy-fingerprint:ab2d9cdc41ce9a4ff3ce0155d3a0b45c0aee0e64f27b589af8070796c18a77ca",
+        "failed-strategy-fingerprint:ab2d9cdc41ce9a4ff3ce0155d3a0b45c0aee0e64f27b589af8070796c18a77ca",
+        "model-output-sha256:02087539f35b9837093a4f698164bf3c6579873609b1d98475294edb77e507c0"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 302,
@@ -129612,7 +129618,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-02T00:51:58.555Z"
+      "updatedAt": "2026-12-02T01:01:04.555Z"
     },
     {
       "id": "marketing-territory-war-pre-release-v1",
@@ -158941,7 +158947,7 @@
     },
     {
       "id": "marketing-seed-roblox-roleplay-life-avat-brookhaven-rp-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -158975,7 +158981,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 18,
-      "previousReservationId": "system-ai:46764674437:1",
+      "previousReservationId": "system-ai:46780373188:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -158983,12 +158989,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:46780373188:1",
-      "reservedAt": "2026-12-02T00:51:58.555Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-implementation-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -159912,7 +159918,8 @@
         "model-output-sha256:52d37533f8e3bae8f92cded03e6ae2c634bde842a0179db674ad21bf0a081ec6",
         "system-ai-handoff-to-reservation:system-ai:46764674437:1",
         "actions-run:46764674437",
-        "system-ai-handoff-to-reservation:system-ai:46780373188:1"
+        "system-ai-handoff-to-reservation:system-ai:46780373188:1",
+        "actions-run:46780373188"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1918,
@@ -159927,7 +159934,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-12-02T00:51:58.555Z"
+      "updatedAt": "2026-12-02T01:01:04.555Z"
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
