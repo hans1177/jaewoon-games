@@ -1,5 +1,42 @@
 {
   "version": 1,
   "branch": "vibe2-work-locks",
-  "locks": []
+  "locks": [
+    {
+      "id": "wl-1x3xx7d",
+      "worker": "vibe2",
+      "taskId": "mare-essentia-studio-evolution-roblox-presentation-v21",
+      "gameId": "mare-essentia",
+      "files": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Common/RobloxCommonUI.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CommonVFX.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DeckBuilder.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EconomyBuildings.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+        "assets/generated/roblox/mare-essentia/background/asset.glb",
+        "assets/generated/roblox/mare-essentia/background/master.glb",
+        "assets/generated/roblox/mare-essentia/background/preview.png",
+        "assets/generated/roblox/mare-essentia/background/preview-master.png",
+        "assets/generated/roblox/mare-essentia/background/preview-silhouette.png",
+        "assets/generated/roblox/mare-essentia/background/application.json",
+        "assets/generated/roblox/mare-essentia/background/evidence.json",
+        "assets/generated/roblox/mare-essentia/background/sprite-atlas.png",
+        "assets/generated/roblox/mare-essentia/background/preview-angle-000.png",
+        "assets/generated/roblox/mare-essentia/background/preview-angle-090.png",
+        "assets/generated/roblox/mare-essentia/background/preview-angle-180.png",
+        "assets/generated/roblox/mare-essentia/background/preview-angle-270.png"
+      ],
+      "baseSha": "92852beeb6da470b1066a7f1f4d6541afa3dfa0f",
+      "runId": "46995791802",
+      "runAttempt": "1",
+      "acquiredAt": "2026-12-02T23:47:02.277Z",
+      "expiresAt": "2026-12-03T00:32:02.277Z",
+      "status": "active",
+      "evidence": [
+        "compiled-central-work-contract",
+        "change-set:mare-essentia-studio-evolution-roblox-presentation-v21"
+      ]
+    }
+  ]
 }
