@@ -7107,6 +7107,7 @@ function RENDERERS.harbor()
 		local metrics = { tostring(h.level) .. "단계", tostring(#(h.produces or {})) .. "종 특산", if table.find(view.facilities or {}, "bank") then "은행 운영" else "시설 확인", "건물·투자", "보급·의뢰", "소문·회식" }
 		for i, item in {{ "항구 현황", "overview", "harbor" }, { "교역 소식", "trade", "trade" }, { "금융 시설", "finance", "coin" }, { "건설·행정", "build", "yard" }, { "길드·출항", "depart", "route" }, { "주점", "tavern", "crew" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, cellHeight), function()
+				if page == item[2] then return end
 				H.harborPage = item[2]
 				content.CanvasPosition = Vector2.zero
 				render()
@@ -7159,7 +7160,8 @@ function RENDERERS.harbor()
 			if lastColumns == cols then return end
 			lastColumns = cols
 			local rows = math.ceil(6 / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, cellHeight)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), cellHeight)
 			local height = rows * cellHeight + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
@@ -7747,7 +7749,8 @@ function RENDERERS.crew()
 			if lastColumns == cols then return end
 			lastColumns = cols
 			local rows = math.ceil(3 / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 90)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 90)
 			local height = rows * 90 + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
@@ -8021,6 +8024,7 @@ function RENDERERS.status()
 		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록" }
 		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "설정", "settings", "route" }, { "기록", "records", "codex" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(128, 64), function()
+				if page == item[2] then return end
 				H.captainPage = item[2]
 				content.CanvasPosition = Vector2.zero
 				render()
@@ -8074,7 +8078,8 @@ function RENDERERS.status()
 			if lastColumns == cols then return end
 			lastColumns = cols
 			local rows = math.ceil(6 / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 64)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 64)
 			local height = rows * 64 + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
@@ -9768,6 +9773,7 @@ function RENDERERS.market()
 		grid.Parent = bar
 		for n, spec in sections do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 54), function()
+				if page == spec[1] then return end
 				H.marketPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.LayoutOrder = n
@@ -9782,7 +9788,8 @@ function RENDERERS.market()
 			if lastColumns == cols then return end
 			lastColumns = cols
 			local rows = math.ceil(#sections / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 54)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 54)
 			local height = rows * 54 + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
@@ -11900,7 +11907,8 @@ function RENDERERS.explore()
 			if lastColumns == cols then return end
 			lastColumns = cols
 			local rows = math.ceil(4 / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 90)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 90)
 			local height = rows * 90 + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
@@ -20031,10 +20039,11 @@ function RENDERERS.quest()
 		}
 		if intro then table.insert(specs, { text = "입문 과정", color = if section == "starter" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "starter"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end }) end
 		for i, spec in specs do
-			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true)
+			local selected = i == (table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, section) or 1)
+			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true, selected)
 			button.LayoutOrder = i
 			local key = ({ "quest", "todo", "map_pin", "battle", "reward", "board", "quest" })[i]
-			button:SetAttribute("SelectedSection", i == (table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, section) or 1))
+			button:SetAttribute("SelectedSection", selected)
 			if H.hasIconArt(key) then
 				local icon = modelIcon(button, "FacilityArt", key, nil, 26, spec.text)
 				icon.Position = UDim2.new(0.5, -13, 0, 3)
@@ -20057,7 +20066,8 @@ function RENDERERS.quest()
 			if lastColumns == cols then return end
 			lastColumns = cols
 			local rows = math.ceil(#specs / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 60)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 60)
 			local height = rows * 60 + (rows - 1) * 4
 			if tabs.Size.Y.Offset ~= height then tabs.Size = UDim2.new(1, -6, 0, height) end
 		end
@@ -20475,6 +20485,7 @@ function RENDERERS.board()
 		local buttons = {}
 		for n, spec in {{ "visit", "주점 활동" }, { "jobs", "의뢰 장부" }, { "stories", "소문·이야기" }} do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 48), function()
+				if page == spec[1] then return end
 				H.tavernMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.TextSize = 16
@@ -20770,6 +20781,7 @@ function RENDERERS.battle()
 		for n, spec in sections do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather,
 				UDim2.new(1/3, -4, 0, 48), function()
+					if page == spec[1] then return end
 					H.battleMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 				end, true, page == spec[1])
 			button.TextSize = 16
@@ -20988,6 +21000,7 @@ function RENDERERS.diplomacy()
 		grid.Parent = bar
 		for n, spec in {{ "relations", "외교·관계" }, { "world", "세계 정세" }, { "voyagers", "항해자" }} do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(112, 54), function()
+				if page == spec[1] then return end
 				H.diplomacyPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.LayoutOrder = n
@@ -21001,7 +21014,8 @@ function RENDERERS.diplomacy()
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, 3)
 			if lastColumns == cols then return end
 			lastColumns = cols
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 54)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 54)
 			local rows = math.ceil(3 / cols)
 			local height = rows * 54 + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
@@ -21745,9 +21759,9 @@ function H.renderTabs()
 		marker.Visible = selected
 		marker.Parent = b
 	end
+	H.lastTabLayoutId = nil -- 새 탭 인스턴스에 선택 위치를 다시 적용한다.
 	H.renderedTabGroup = g.name
 	H.renderedTabId = currentTab
-	H.lastTabLayoutId = nil -- 새 탭 인스턴스에 선택 위치를 다시 적용한다.
 	H.layoutBook()
 end
 

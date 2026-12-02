@@ -2482,3 +2482,22 @@ test('모바일 선택 탭은 생성 이후에만 자동 노출하며 선택 표
     }
   }
 });
+
+test('시설별 내부 탭은 실제 너비의 정수 칸을 사용해 마지막 열 밀림과 본문 겹침을 막는다',()=>{
+  for(const [id,end,count,minWidth,cellHeight] of [
+    ['harbor','crew',6,112,90],['crew','status',3,100,90],['status','market',6,132,64],
+    ['market','route',4,128,54],['explore','codex',4,100,90],['quest','gwent',7,82,60],['diplomacy','map',3,112,54]
+  ]){
+    const source=game.split('function RENDERERS.'+id+'()')[1].split('function RENDERERS.'+end+'()')[0];
+    assert.ok(source.includes('grid.FillDirectionMaxCells = cols'),id);
+    assert.ok(source.includes('grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols)'),id);
+    for(let width=180;width<=1120;width++){
+      const cols=Math.max(1,Math.min(count,Math.floor((width+4)/minWidth)));
+      const cell=Math.floor((width-4*(cols-1))/cols),rows=Math.ceil(count/cols);
+      assert.ok(cell>=44 && cellHeight>=44);
+      assert.ok(cols*cell+(cols-1)*4<=width);
+      assert.ok((rows-1)*(cellHeight+4)+cellHeight===rows*cellHeight+(rows-1)*4);
+    }
+  }
+  assert.ok(game.includes('spec.onClick, true, selected)'));
+});
