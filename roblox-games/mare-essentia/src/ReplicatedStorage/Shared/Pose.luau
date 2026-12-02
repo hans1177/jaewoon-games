@@ -2517,7 +2517,11 @@ function Pose.work(model, kind, t, moving)
 		workSmooth[model] = st
 	end
 	local interval = now - st.at
-	local changing = st.kind ~= kind or st.moving ~= (moving == true) or interval > 0.3
+	local actionBlend = r15ActionBlends[model]
+	local fromWalk = not moving and actionBlend and actionBlend.initialized and actionBlend.state == "walk" and model.Name == "Villager"
+	local changing = st.kind ~= kind or st.moving ~= (moving == true) or interval > 0.3 or fromWalk
+	-- 제자리 작업이 보행을 끝냈으면 같은 보행 상태로 돌아와도 이전 작업 자세에서 새로 전환한다.
+	if fromWalk then actionBlend.initialized = false end
 	if changing then
 		for _, joint in m do
 			if joint and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
@@ -3341,7 +3345,7 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
 			previousPose[joint] = joint.Transform
 		end
 	end
-	if blend.state ~= state or not blend.initialized then
+	if blend.state ~= state or not blend.initialized or (model.Name == "Villager" and blend.lastPoseTime and blendTime - blend.lastPoseTime > 0.3) then
 		-- [일·보행 연속성] 이전 액션 캐시가 아닌 현재 실제 관절 자세를 기준으로 전환한다.
 		-- 직전 프레임에 작업 모션이 겹쳐도 팔과 발목이 과거 자세로 되튀지 않는다.
 		local from = {}
