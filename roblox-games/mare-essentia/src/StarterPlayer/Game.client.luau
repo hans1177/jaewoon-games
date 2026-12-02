@@ -8828,6 +8828,7 @@ local function openTradeHall()
 	H.layoutBook()
 	local lastScroll, detailScroll = 0, 0
 	local detailOpen = false
+	local controlsOpen = false
 	local query = ""
 
 	local lastSize, resizeQueued
@@ -8988,7 +8989,16 @@ local function openTradeHall()
 		search.PlaceholderText = "상품 이름·분류 검색"
 		search.Text = query
 		search.Visible = list.Visible
-		search.Parent = if filtersInList then list else root
+		local searchRow
+		if compactTrade then
+			searchRow = mkBox(list, UDim2.new(), UDim2.new(1, -8, 0, 44), COLORS.paper)
+			searchRow.Name = "TradeSearchRow"
+			searchRow.BackgroundTransparency = 1
+			searchRow.LayoutOrder = -3
+			search.Position = UDim2.fromOffset(0, 0)
+			search.Size = UDim2.new(1, -90, 1, 0)
+		end
+		search.Parent = if searchRow then searchRow elseif filtersInList then list else root
 		corner(search, 5)
 		local searchPad = Instance.new("UIPadding")
 		searchPad.PaddingLeft = UDim.new(0, 12)
@@ -9024,12 +9034,14 @@ local function openTradeHall()
 		local function unitBuyOf(g)
 			return if g.buyTotals and g.buyTotals[1] then g.buyTotals[1] else g.buy
 		end
+		local tradeFilters
 		do
 			-- 걸러 보기 칩 + 보유 전부 팔기 (일괄)
 			local chips = mkBox(if filtersInList then list else root, UDim2.fromOffset(inset, menuY + 48), if filtersInList then UDim2.new(1, -8, 0, filterHeight) else UDim2.new(0, listWidth, 0, filterHeight), Color3.fromRGB(34, 26, 20))
+			tradeFilters = chips
 			chips.LayoutOrder = -2
 			chips.BackgroundTransparency = 1
-			chips.Visible = list.Visible
+			chips.Visible = list.Visible and (not compactTrade or controlsOpen)
 			local chipIndex = 0
 			local function chip(id, text)
 				local c = mkButton(chips, text, if H.hallFilter == id then COLORS.gold else COLORS.paper, UDim2.new(1 / filterColumns, -4, 0, 44), function()
@@ -9091,7 +9103,20 @@ local function openTradeHall()
 		local sortColumns = math.clamp(math.floor((listWidth - 8) / 88), 1, 4)
 		sortBar.Size = UDim2.new(1, -8, 0, math.ceil(4 / sortColumns) * 48)
 		sortBar.LayoutOrder = -1
+		sortBar.Visible = not compactTrade or controlsOpen
 		sortBar.Parent = list
+		if searchRow then
+			local filters
+			filters = mkButton(searchRow, if controlsOpen then "닫기" else "필터·정렬", COLORS.leather, UDim2.fromOffset(84, 44), function()
+				controlsOpen = not controlsOpen
+				tradeFilters.Visible = controlsOpen
+				sortBar.Visible = controlsOpen
+				filters.Text = if controlsOpen then "닫기" else "필터·정렬"
+			end, true)
+			filters.Name = "TradeFilterToggle"
+			filters.Position = UDim2.new(1, -84, 0, 0)
+			filters.TextSize = 13
+		end
 		for i, spec in { { "싼 순", "price" }, { "판매이익", "profit" }, { "보유순", "owned" }, { "이름순", "name" } } do
 			local key = spec[2]
 			local button = mkButton(sortBar, spec[1], if H.tradeSort == key then COLORS.gold else COLORS.paper,
