@@ -3203,6 +3203,13 @@ for i, d in H.DOCK do
 		corner(count, 7)
 	end
 	b.Activated:Connect(function()
+		-- 기록 아이콘에서 발견·보유한 원화의 기존 백과 도판 목차를 직접 연다.
+		if d[1] == "codex" then
+			H.dexPlateIndex = true
+			H.dexReading = false
+			openTab("encyclopedia", nil, nil, "book", true)
+			return
+		end
 		-- HUD 대분류 재방문은 직전에 사용한 실제 하위 탭을 연다.
 		local g = groupOf(d[1])
 		local previous = H.menuLastTab and H.menuLastTab[g.name]
@@ -12618,6 +12625,12 @@ function H.codexCardTile(grid, card, field, badge, tint, onClick)
 	local art = Instance.new("Frame")
 	art.Position = UDim2.fromOffset(5, 5)
 	art.Size = UDim2.new(1, -10, 1, -46)
+	art.AnchorPoint = Vector2.new(0.5, 0)
+	art.Position = UDim2.new(0.5, 0, 0, 5)
+	local ratio = Instance.new("UIAspectRatioConstraint")
+	ratio.AspectRatio = 7/10
+	ratio.AspectType = Enum.AspectType.FitWithinMaxSize
+	ratio.Parent = art
 	corner(art, 5)
 	art.Parent = tile
 	paintCardArt(art, card, field)
@@ -12737,7 +12750,7 @@ function H.showCardDetail(card)
 		artImg.AnchorPoint = Vector2.new(0.5, 0.5)
 		artImg.Position = UDim2.fromScale(0.5, 0.5)
 		local loop = TweenInfo.new(9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-		tweens:Create(artImg, loop, { Size = UDim2.fromScale(1.18, 1.18), Position = UDim2.fromScale(0.46, 0.52) }):Play()
+		-- 기존 빛 연출은 유지하되 원화를 확대해 가장자리를 자르지 않는다.
 		local glow = Instance.new("Frame")
 		glow.Size = UDim2.fromScale(0.35, 1.6)
 		glow.Position = UDim2.fromScale(-0.4, -0.3)
@@ -17567,9 +17580,13 @@ local function renderCodexOverview()
 			if samples[f.id] then
 				local old = row:FindFirstChild("RowIcon")
 				if old then old:Destroy() end
-				local art = Instance.new("Frame")
+				local art = Instance.new("TextButton")
+				art.Name = "CodexFieldOriginal"
+				art.Text = ""
+				art.AutoButtonColor = false
 				art.Position = UDim2.fromOffset(8, 6)
-				art.Size = UDim2.fromOffset(52, 48)
+				art.Size = UDim2.fromOffset(35, 50)
+				art.Activated:Connect(function() H.showCardDetail(samples[f.id]) end)
 				corner(art, 5)
 				art.Parent = row
 				paintCardArt(art, samples[f.id], f)
@@ -18724,8 +18741,8 @@ do
 			root.Name = "DexRoot"
 			root.BackgroundColor3 = Color3.fromRGB(79, 50, 30)
 			root.BorderSizePixel = 0
-			-- 원화 종류에 맞는 도판 영역을 확보하고, 실제 등록 이미지 비율은 Fit으로 보존한다.
-			local artRatio = if current.combatArt and current.motionSheet then 1 elseif current.combatArt then 7/10 else 4/3
+			-- 모든 지식·전투 원화의 도판은 세로 7:10, 기존 원본은 Fit으로 보존한다.
+			local artRatio = 7/10
 			local plateWidth = W * (if wide then 0.35 else 0.65)
 			local artHeight = math.ceil(plateWidth / artRatio + 210 + footerExtra)
 			local height = math.clamp(math.max(content.AbsoluteSize.Y - 8, artHeight), 300 + footerExtra, 850)
@@ -18785,8 +18802,13 @@ do
 			heading.TextColor3 = Color3.fromRGB(37, 71, 98)
 			local hero = Instance.new("ImageLabel")
 			hero.Name = "DexHero"
-			hero.Position = UDim2.fromOffset(6, 34)
+			hero.AnchorPoint = Vector2.new(0.5, 0.5)
+			hero.Position = UDim2.new(0.5, 0, 0.5, -22)
 			hero.Size = UDim2.new(1, -12, 1, -112)
+			local heroRatio = Instance.new("UIAspectRatioConstraint")
+			heroRatio.AspectRatio = 7/10
+			heroRatio.AspectType = Enum.AspectType.FitWithinMaxSize
+			heroRatio.Parent = hero
 			hero.BackgroundTransparency = 1
 			hero.Image = artOf(current)
 			hero.ScaleType = Enum.ScaleType.Fit
@@ -18991,7 +19013,7 @@ do
 				local gridW = if bookId then W * (if wide then 0.70 else 0.65) else W - 30
 				local cols = math.clamp(math.floor((gridW - 6) / 82), 1, if wide then 6 else 3)
 				local cw = math.max(1, math.floor((gridW - 12 - (cols - 1) * 6) / cols))
-				gl.CellSize = UDim2.fromOffset(cw, math.floor(cw * 1.4) + 26)
+				gl.CellSize = UDim2.fromOffset(cw, math.ceil(cw * 10/7) + 26)
 				gl.CellPadding = UDim2.fromOffset(6, 6)
 				gl.SortOrder = Enum.SortOrder.LayoutOrder
 				gl.Parent = grid
@@ -19002,11 +19024,19 @@ do
 					b.Name = "DexThumb"
 					b.LayoutOrder = i
 					b.BackgroundColor3 = PAPER
-					b.Image = artOf(card)
+					b.Image = ""
 					b.BorderSizePixel = 0
 					b.AutoButtonColor = false
 					b.ScaleType = Enum.ScaleType.Fit
 					b.Parent = grid
+					local original = Instance.new("ImageLabel")
+					original.Name = "DexThumbOriginal"
+					original.BackgroundTransparency = 1
+					original.Size = UDim2.new(1, 0, 1, -26)
+					original.Image = artOf(card)
+					original.ScaleType = Enum.ScaleType.Fit
+					original.Active = false
+					original.Parent = b
 					if card.id == current.id then
 						local edge = Instance.new("UIStroke")
 						edge.Name = "SelectedPlateGold"
@@ -19551,7 +19581,7 @@ function RENDERERS.encyclopedia()
 			.. (if current.era then " · " .. current.era else ""), 16, true, INK_SOFT)
 		local art = Instance.new("Frame")
 		art.Name = "EncyclopediaIllustration"
-		local artRatio = if current.combatArt and current.motionSheet then 1 elseif current.combatArt then 7/10 else 4/3
+		local artRatio = 7/10
 		local availableWidth = math.max(120, content.AbsoluteSize.X - 64)
 		local illustrationHeight = math.clamp(math.ceil(availableWidth / artRatio), 115, 620)
 		art.Size = UDim2.new(1, -8, 0, if (type(current.image) == "string" and current.image ~= "") or current.motionSheet then illustrationHeight else 115)
