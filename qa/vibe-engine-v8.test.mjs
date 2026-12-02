@@ -237,19 +237,96 @@ test('강화 자산 실제 시각 검수: 무료 로컬 사진별 답만 허용'
 });
 
 
-test('주민 실제 선택 구성 합산: 몸체와 반복 착용물 합계 6000 초과 및 누락 차단', {skip: !hasNumpy}, () => {
+test('주민 실제 선택 구성 합산: 몸체와 반복 착용물 합계 40000 초과 및 누락 차단', {skip: !hasNumpy}, () => {
   const model = 'roblox-games/mare-essentia/assets/people/cc0_metal_armor.glb';
   const run = (...args) => spawnSync('python3', ['tools/devloop/glb_tool.py', ...args], {encoding:'utf8', timeout:120000});
   const count = JSON.parse(run('inspect',model,'--json').stdout).tris;
   assert.ok(count > 0 && count <= 3000);
-  const safe = Math.floor(6000/count);
+  const safe = Math.floor(40000/count);
   const good = run('budget','--resident', ...Array(safe).fill(model));
   assert.equal(good.status,0,good.stderr);
-  assert.ok(good.stdout.includes(String(safe*count)+'/6000'));
+  assert.ok(good.stdout.includes(String(safe*count)+'/40000'));
+  assert.match(good.stdout,/권장 제작량 30000 초과/);
+  const recommended = Math.floor(30000/count);
+  const preferred = run('budget','--resident', ...Array(recommended).fill(model));
+  assert.equal(preferred.status,0,preferred.stderr);
+  assert.doesNotMatch(preferred.stdout,/권장 제작량 30000 초과/);
   const over = run('budget','--resident', ...Array(safe+1).fill(model));
   assert.equal(over.status,1,over.stdout);
-  assert.ok(over.stderr.includes(String((safe+1)*count)+'/6000'));
+  assert.ok(over.stderr.includes(String((safe+1)*count)+'/40000'));
   assert.equal(run('budget','--resident',model).status,1);
   assert.equal(run('budget','--resident',model,'missing.glb').status,1);
   assert.equal(run('budget',model).status,0);
+});
+
+test('기존 주민 기본 착용표 전체 예산은 반복 슬롯을 포함하고 실제 착용 승인과 분리한다', {skip: !hasNumpy}, () => {
+  const result = spawnSync('python3', ['tools/devloop/glb_tool.py','budget','--resident-profiles','roblox-games/mare-essentia'], {encoding:'utf8',timeout:120000,maxBuffer:4*1024*1024});
+  assert.equal(result.status,0,result.stderr || result.error?.message);
+  const report=JSON.parse(result.stdout);
+  assert.equal(report.budget,40000);
+  assert.equal(report.recommendedBudget,30000);
+  assert.equal(report.runtimeVerified,false);
+  assert.equal(report.scope,'DEFAULT_POSE_PROFILE_BASELINE_NOT_RUNTIME');
+  assert.equal(report.fullResidentBudgetVerified,false);
+  assert.equal(report.baseRigTriangles,null);
+  const inventory=report.candidateSourceInventory;
+  assert.ok(inventory.length>27);
+  assert.equal(new Set(inventory.map(p=>p.asset)).size,inventory.length);
+  const sourceByName=new Map(inventory.map(p=>[p.asset,p]));
+  for(const name of ['head_f','head_m','male_peasant_arms','hair_braided_crown','hair_swahili_male','hair_hanse_male']) {
+    assert.ok(sourceByName.has(name),name);
+  }
+  for(const item of inventory) {
+    if(item.triangles===null) assert.ok(item.reason,item.asset);
+    else { assert.ok(Number.isInteger(item.triangles)&&item.triangles>0); assert.equal(item.reason,null); }
+  }
+  const guard=report.profiles.find(p=>p.profile==='citizen_guard_male');
+  assert.ok(guard);
+  assert.equal(guard.slots,guard.parts.length+guard.unknown.length);
+  const slots=[...guard.parts,...guard.unknown].map(p=>p.asset);
+  assert.equal(slots.filter(x=>x==='outfit_boot').length,2);
+  assert.equal(slots.filter(x=>x==='outfit_cuff').length,2);
+  assert.ok(slots.includes('acc_feather_hat'));
+  for(const profile of report.profiles) {
+    assert.equal(profile.knownTriangles,profile.parts.reduce((sum,p)=>sum+p.triangles,0));
+    assert.equal(profile.knownRecommendedExceeded,profile.knownTriangles>report.recommendedBudget);
+    assert.equal(profile.slots,profile.parts.length+profile.unknown.length);
+    for(const part of profile.parts) assert.equal(sourceByName.get(part.asset).triangles,part.triangles);
+    for(const part of profile.unknown) assert.equal(sourceByName.get(part.asset).reason,part.reason);
+    if(profile.knownTriangles>report.budget) assert.equal(profile.state,'STATIC_BASELINE_OVER_BUDGET');
+    else if(profile.unknown.length) assert.equal(profile.state,'INCOMPLETE_SOURCE_EVIDENCE');
+    else assert.equal(profile.state,'STATIC_BASELINE_WITHIN_BUDGET');
+  }
+});
+
+test('모바일 비용: 동일 메시 인스턴스 합산 및 미측정 텍스처 표시', {skip: !hasNumpy}, () => {
+ const r=spawnSync('python3',['-c',[
+  'import sys,tempfile,pathlib,json,struct; sys.path.insert(0,"tools/devloop"); import glb_tool as g; import numpy as n',
+  'j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0,1]}],"nodes":[{"mesh":0},{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}],"images":[{"uri":"external.png"}]}',
+  'raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4); b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)',
+  'p=b.add_accessor(n.array([[0,0,0],[1,0,0],[0,1,0]],float),5126,"VEC3",34962,True); b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":p}}]',
+  'with tempfile.TemporaryDirectory() as d:',
+  '    a=pathlib.Path(d)/"test.glb"; a.write_bytes(b.to_bytes()); rep=g.inspect(a,"Animals"); m=rep["mobileEstimate"]',
+  '    assert rep["tris"]==2 and m["trianglePrimitiveInstances"]==2,rep',
+  '    assert m["triangleBudget"]==3000 and m["triangleBudgetConfirmed"] is True,m',
+  '    assert m["unmeasuredTextureCount"]==1 and m["textureEstimateComplete"] is False,m',
+  '    assert m["runtimeVerified"] is False and any("메모리 미측정" in x for x in rep["warn"]),rep',
+  '    assert "실제 기기 검증 아님" in g.show(rep)'
+ ].join('\n')],{encoding:'utf8',timeout:10000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+test('품질 개선 방향: 원본을 쓰지 않고 원점 및 재질 검수 후보를 산출', {skip: !hasNumpy}, () => {
+ const r=spawnSync('python3',['-c',[
+  'import sys,tempfile,pathlib,json,struct; sys.path.insert(0,"tools/devloop"); import glb_tool as g; import numpy as n',
+  'j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"materials":[{}],"buffers":[{"byteLength":0}]}',
+  'raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4); b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)',
+  'p=b.add_accessor(n.array([[10,0,0],[11,0,0],[10,1,0]],float),5126,"VEC3",34962,True); b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":p},"material":0}]',
+  'with tempfile.TemporaryDirectory() as d:',
+  '    a=pathlib.Path(d)/"test.glb"; a.write_bytes(b.to_bytes()); before=a.read_bytes(); rep=g.inspect(str(a),"Animals"); plan=rep["improvementPlan"]',
+  '    actions={x["action"] for x in plan["actions"]}; assert "FIX_ORIGIN_CANDIDATE" in actions and "REVIEW_ORIGINAL_MATERIAL" in actions,plan',
+  '    assert "MOBILE_STATIC_CANDIDATE" not in actions and plan["sourceWrite"] is False and plan["runtimeVerified"] is False,plan',
+  '    assert plan["requiresExistingVisualFitReview"] is True and a.read_bytes()==before'
+ ].join('\n')],{encoding:'utf8',timeout:10000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
 });

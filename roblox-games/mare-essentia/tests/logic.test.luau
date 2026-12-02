@@ -1496,6 +1496,21 @@ do
 	wreck.ship.hull = 5
 	ok = act(wreck, "Sail", { portId = "amsterdam" })
 	check("damaged ship cannot sail", ok == false)
+	-- 거절된 출항이 미처리 사건과 기존 항해 보상을 지우지 않는지 확인한다.
+	wreck.voyageChoice = { kind = "merchant", amount = 50 }
+	wreck.voyageBonusDays = 3
+	wreck.seaBoss = { id = "kraken" }
+	local oldChoice, oldBoss = wreck.voyageChoice, wreck.seaBoss
+	local oldDay, oldSupply = wreck.day, wreck.ship.supplies
+	check("rejected damaged departure preserves pending voyage", not act(wreck, "Sail", { portId = "amsterdam" })
+		and wreck.voyageChoice == oldChoice and wreck.voyageBonusDays == 3 and wreck.seaBoss == oldBoss
+		and wreck.day == oldDay and wreck.ship.supplies == oldSupply)
+	local locked = newState()
+	locked.voyageBonusDays = 4
+	locked.voyageChoice = { kind = "merchant", amount = 20 }
+	check("rejected locked destination preserves pending voyage", not act(locked, "Sail", { portId = "nagasaki" })
+		and locked.voyageBonusDays == 4 and locked.voyageChoice ~= nil)
+
 end
 
 -- 6. 증기선: 연구 → 구매 → 석탄 소모 ---------------------------------------
@@ -1645,6 +1660,22 @@ do
 	act(fl, "ResolveBattle", { flee = true })
 	check("flee failure settles battle", fl.pendingBattle == nil and fl.lastBattle.fled == false)
 	check("resolve without battle fails", not (act(fl, "ResolveBattle", {})))
+	local insured: any = newState()
+	insured.insured, insured.coins = true, 1000
+	insured.cargo.wool = 10
+	local opened = act(insured, "Hunt", {})
+	if opened and insured.pendingBattle then
+		insured.pendingBattle.winner = "b"
+		insured.pendingBattle.reason = "sunk"
+		local settled, msg = act(insured, "ResolveBattle", {})
+		check("insured defeat preserves cargo and reports accurately", settled and insured.coins == 1000
+			and insured.cargo.wool == 10 and insured.insured == false
+			and string.find(msg or "", "보험 덕에 손실은 없었다", 1, true) ~= nil
+			and string.find(msg or "", "화물 절반", 1, true) == nil)
+	else
+		check("insured defeat fixture", false)
+	end
+
 
 	-- 승패에 따라 보상/손실이 다르다
 	local win = newState()
@@ -1919,6 +1950,34 @@ do
 	check("cargo kept", back.cargo.iron == 7 and back.basis.iron == 30)
 	check("codex kept", back.discovered.bot_oak == true and back.tech.steam_pump == true)
 	check("quest kept", back.quests.active.q_first_trade.delivered == 2 and back.quests.done.q_spices == true)
+	do
+		local mixed: any = newState("england")
+		mixed.quests.done.pr_england_4 = true
+		mixed.quests.done.ch1_1 = true
+		mixed.quests.done.q_tobacco_oslo = true
+		mixed.quests.active.ch1_1 = { delivered = 6, baseWins = 0 }
+		mixed.quests.active.q_logwood_oslo = { delivered = 6, baseWins = 0 }
+		mixed.quests.active.q_tobacco_amsterdam = { delivered = 5, baseWins = 0 }
+		mixed.quests.active.q_logwood_amsterdam = { delivered = 2, baseWins = 0 }
+		mixed.quests.active.ch1_3 = { delivered = 0, baseWins = 7 }
+		mixed.quests.done.ch1_2 = true
+		mixed.stats.battlesWon = 8
+		mixed.stats.storyChoices = { ch1_captain = "law" }
+		local restored: any = S.State.sanitize(S.State.serialize(mixed))
+		check("quest save: completed active records do not occupy slots", restored.quests.done.ch1_1
+			and restored.quests.active.ch1_1 == nil and restored.quests.done.q_logwood_oslo
+			and restored.quests.active.q_logwood_oslo == nil)
+		check("quest save: old and new delivery progress merged without addition", restored.quests.active.q_logwood_amsterdam.delivered == 5
+			and restored.quests.active.q_tobacco_amsterdam == nil)
+		check("quest save: combat baseline and story choice survive", S.Quest.progress(restored, D.Quests.ById.ch1_3) == 1
+			and restored.stats.storyChoices.ch1_captain == "law")
+		local again: any = S.State.sanitize(S.State.serialize(restored))
+		check("quest save: repeated reload preserves migrated progress", again.quests.active.q_logwood_amsterdam.delivered == 5
+			and again.quests.active.ch1_1 == nil)
+		mixed.quests.active.q_logwood_amsterdam.delivered = 999
+		local capped: any = S.State.sanitize(S.State.serialize(mixed))
+		check("quest save: delivery cannot exceed goal", capped.quests.active.q_logwood_amsterdam.delivered == D.Quests.ById.q_logwood_amsterdam.amount)
+	end
 	check("scholars kept", back.scholarsMet.newton == true)
 	check("nation kept", back.nationId == "sweden" and back.portId == "gothenburg" or back.portId == st.portId)
 
@@ -2091,6 +2150,21 @@ do
 	poor.portId = "london"
 	local okP, msgP = act(poor, "BuyFleetShip", { shipId = "fluyt" })
 	check("fleet: needs fame/coins", not okP and msgP ~= nil)
+	-- 유지비로 선단이 줄어 화물 초과 상태가 된 경우에도 실패한 기함 교체는 원상태를 보존한다.
+	local swap: any = newState()
+	swap.ship.id, swap.ship.crew, swap.ship.hull = "caravel", 20, 80
+	swap.fleet = { { id = "fluyt", hull = 90 } }
+	swap.cargo.wool = S.State.cargoCapacity(swap) + 100
+	local oldFleet, oldCoins, oldCargo = swap.fleet[1], swap.coins, swap.cargo.wool
+	check("fleet: rejected flagship switch preserves crew", not act(swap, "SetFlagship", { index = 1 })
+		and swap.ship.crew == 20 and swap.ship.id == "caravel" and swap.ship.hull == 80
+		and swap.fleet[1] == oldFleet and swap.coins == oldCoins and swap.cargo.wool == oldCargo)
+	check("fleet: rejected sale preserves ship and cargo", not act(swap, "SellFleetShip", { index = 1 })
+		and swap.fleet[1] == oldFleet and swap.coins == oldCoins and swap.cargo.wool == oldCargo)
+	swap.cargo.wool = 1
+	check("fleet: successful flagship switch still applies crew limit", act(swap, "SetFlagship", { index = 1 })
+		and swap.ship.id == "fluyt" and swap.ship.crew == D.Ships.Ships.fluyt.crew and swap.cargo.wool == 1)
+
 end
 
 -- 13e. 보물지도 --------------------------------------------------------
@@ -2441,6 +2515,28 @@ do
 	ok, msg = act(st, "ChallengeBoss", { bossId = "sea_serpent" })
 	check("boss cooldown blocks", not ok, msg)
 	check("view lists bosses", #S.View.build(st, ctx).bosses == #D.Bosses.Bosses)
+	-- 보스전은 도망 불가이며, 합산 선체를 기함에 직접 대입하지 않는다.
+	local pending = st.pendingBattle
+	local oldHull, oldCoins = st.ship.hull, st.coins
+	check("boss flee rejected without clearing battle", not act(st, "ResolveBattle", { flee = true })
+		and st.pendingBattle == pending and st.ship.hull == oldHull and st.coins == oldCoins)
+	local fleetBoss: any = newState("england")
+	fleetBoss.careers.battle.level = 10
+	fleetBoss.ship.id = "galleon"
+	fleetBoss.ship.hull = D.Ships.Ships.galleon.hull
+	fleetBoss.fleet = { { id = "fluyt", hull = 100 } }
+	local opened = act(fleetBoss, "ChallengeBoss", { bossId = "sea_serpent" })
+	check("fleet boss starts", opened and fleetBoss.pendingBattle ~= nil)
+	if opened and fleetBoss.pendingBattle then
+		local pb = fleetBoss.pendingBattle
+		local before = fleetBoss.ship.hull
+		pb.hull = before + S.State.fleetHull(fleetBoss) - 20
+		pb.winner, pb.reason = "draw", "stalemate"
+		check("boss distributes fleet damage", act(fleetBoss, "ResolveBattle", {})
+			and fleetBoss.ship.hull == before - 12 and fleetBoss.fleet[1].hull == 92)
+		check("boss cannot settle twice", not act(fleetBoss, "ResolveBattle", {}))
+	end
+
 
 	-- 저장 왕복과 변조 방어
 	local saved = S.State.serialize(st)
@@ -2893,6 +2989,23 @@ do
 	check("perk speed with companion", S.Perk.speedMult(c) > 1)
 	ok = act(c, "Dismiss", { companionId = "c_halley" })
 	check("dismiss works", ok and #c.companions == 1)
+	-- 동료 정원을 줄이는 기함 교체가 저장 시 동료 유실로 이어지지 않도록 한다.
+	local roster: any = newState("england")
+	roster.portId = "london"
+	roster.ship.id, roster.ship.hull, roster.ship.crew = "frigate", 150, 20
+	roster.coins = 100000
+	roster.companions = { "c_harrison", "c_newton", "c_halley" }
+	roster.fleet = { { id = "fluyt", hull = 90 } }
+	local oldShip, oldFleet, oldCoins = roster.ship, roster.fleet[1], roster.coins
+	local buyOk, buyMsg = act(roster, "BuyShip", { shipId = "fluyt" })
+	check("동료: 정원 초과 선박 구매 차단", not buyOk and string.find(buyMsg or "", "동료 정원", 1, true) ~= nil
+		and roster.ship == oldShip and roster.coins == oldCoins and #roster.companions == 3)
+	local swapOk, swapMsg = act(roster, "SetFlagship", { index = 1 })
+	check("동료: 정원 초과 기함 변경 차단", not swapOk and string.find(swapMsg or "", "동료 정원", 1, true) ~= nil
+		and roster.ship.id == "frigate" and roster.fleet[1] == oldFleet and #roster.companions == 3)
+	check("동료: 정원 조건 충족 후 변경 허용", act(roster, "Dismiss", { companionId = "c_halley" })
+		and act(roster, "SetFlagship", { index = 1 }) and roster.ship.id == "fluyt" and #roster.companions == 2)
+
 	ok = act(c, "Dismiss", { companionId = "c_halley" })
 	check("dismiss unknown rejected", not ok)
 
@@ -3329,6 +3442,39 @@ do
 	act(s2, "TurnIn", { questId = "cq_boyle" })
 	ok = act(s2, "Claim", { questId = "cq_boyle" })
 	check("deliver companion quest works", ok and s2.discovered.che_air_pump == true)
+	do
+		local crew: any = newState("england")
+		crew.companions = { "c_merian", "c_halley" }
+		crew.affinity.c_merian = 20
+		crew.coins, crew.fame = 10000, 100
+		crew.scholarsMet.merian = true
+		check("companion daily: quest accepted", act(crew, "Accept", { questId = "cq_merian" }))
+		local active = crew.quests.active.cq_merian
+		check("companion daily: first choice", act(crew, "Talk", { companionId = "c_merian" })
+			and act(crew, "TalkChoice", { index = 1 }))
+		local bond = crew.affinity.c_merian
+		check("companion daily: other member can answer", act(crew, "Talk", { companionId = "c_halley" })
+			and act(crew, "TalkChoice", { index = 3 }))
+		act(crew, "Talk", { companionId = "c_merian" })
+		check("companion daily: alternating cannot repeat reward", not act(crew, "TalkChoice", { index = 1 })
+			and crew.affinity.c_merian == bond)
+		check("companion daily: dismissal and rehire preserve quest", act(crew, "Dismiss", { companionId = "c_merian" })
+			and act(crew, "Recruit", { companionId = "c_merian" }) and crew.quests.active.cq_merian == active)
+		act(crew, "Talk", { companionId = "c_merian" })
+		check("companion daily: rehire does not reset rewards", not act(crew, "TalkChoice", { index = 1 })
+			and crew.affinity.c_merian == bond)
+		local restored: any = S.State.sanitize(S.State.serialize(crew))
+		act(restored, "Talk", { companionId = "c_merian" })
+		check("companion daily: reload preserves rewards and quest", not act(restored, "TalkChoice", { index = 1 })
+			and restored.affinity.c_merian == bond and restored.quests.active.cq_merian ~= nil)
+		restored.day += 1
+		act(restored, "Talk", { companionId = "c_merian" })
+		check("companion daily: dismiss closes pending question", restored.talk.pending == "c_merian"
+			and act(restored, "Dismiss", { companionId = "c_merian" }) and not act(restored, "TalkChoice", { index = 1 }))
+		check("companion daily: next day reward available", act(restored, "Recruit", { companionId = "c_merian" })
+			and act(restored, "Talk", { companionId = "c_merian" }) and act(restored, "TalkChoice", { index = 1 })
+			and restored.affinity.c_merian == bond + 5)
+	end
 end
 
 -- 항구 투자와 주점 소문
@@ -3436,6 +3582,27 @@ do
 		st.fame = 500
 		return st
 	end
+	-- 주점: 수락하지 않은 특수 의뢰, 기한 초과, 중복 보상, 오래된 제안
+	do
+		local t = at("london")
+		t.startYear = 1700
+		local jobId = "shady_black_ledger"
+		t.cargo.silver = 5
+		local coins, fame = t.coins, t.fame
+		local h = S.Tavern.handlers
+		check("special job requires acceptance", not h.TavernJob(t, { id = jobId }, nil) and t.coins == coins and t.cargo.silver == 5)
+		t.tavernQ.active = { id = jobId, due = t.day - 1, src = "shady" }
+		check("expired tavern delivery rejected", not h.TavernJob(t, { id = jobId }, nil) and t.tavernQ.active == nil and t.fame == fame - 25 and t.coins == coins and t.cargo.silver == 5)
+		check("expired penalty not repeated", not h.TavernJob(t, { id = jobId }, nil) and t.fame == fame - 25)
+		t.tavernQ.active = { id = jobId, due = t.day, src = "shady" }
+		check("deadline day delivery still valid", h.TavernJob(t, { id = jobId }, nil) and t.coins == coins + 2600 and (t.cargo.silver or 0) == 0 and t.tavernQ.active == nil)
+		local paid = t.coins
+		check("tavern reward cannot repeat", not h.TavernJob(t, { id = jobId }, nil) and t.coins == paid)
+		t.tavernQ.offer = { port = "london", ids = { jobId }, kind = "shady", day = t.day }
+		check("completed tavern offer rejected", not h.TavernPick(t, { index = 1 }, nil) and t.tavernQ.active == nil)
+		t.tavernQ.offer = { port = "london", ids = { "london_rebuild" }, kind = "job", day = t.day }
+		check("out of era tavern offer rejected", not h.TavernPick(t, { index = 1 }, nil) and t.tavernQ.active == nil)
+	end
 	-- 은행
 	local st = at("london")
 	check("bank at london", act(st, "Deposit", { amount = 1000 }) and st.bank.deposit == 1000 and st.coins == 4000)
@@ -3463,6 +3630,29 @@ do
 	st2.coins = 99999
 	act(st2, "Repay", { amount = 999999 })
 	check("repay clears", st2.bank.loan == 0 and st2.coins == 99999 - debt)
+	-- 은행 정산 시계 복구, 유효 금액, 투자 전 이자 정산.
+	do
+		local b = at("london")
+		local F = D.Facilities
+		b.bank.deposit, b.bank.loan = 1000, 1000
+		b.bank.lastDay = b.day + 100
+		S.Facility.accrue(b)
+		check("은행 미래 정산 날짜 복구", b.bank.lastDay == b.day and b.bank.deposit == 1000 and b.bank.loan == 1000)
+		local balance = b.coins
+		check("은행 무한 금액 거절", not act(b, "Deposit", { amount = math.huge }) and b.coins == balance and b.bank.deposit == 1000)
+		b.harbor.london = 0
+		local oldRate = F.bankAt(S.Harbor.level(b)).depositRate
+		local oldLoan = F.bankAt(S.Harbor.level(b)).loanRate
+		b.day += F.BANK.PERIOD_DAYS
+		check("은행 투자 전 기존 금리 적용", act(b, "Invest", { amount = 1000 })
+			and b.bank.deposit == math.floor(1000 * (1 + oldRate))
+			and b.bank.loan == math.ceil(1000 * (1 + oldLoan))
+			and b.bank.lastDay == b.day)
+		local dep, loan = b.bank.deposit, b.bank.loan
+		S.Facility.accrue(b)
+		check("은행 동일 기간 중복 이자 방지", b.bank.deposit == dep and b.bank.loan == loan)
+	end
+
 	-- 길드 계약
 	local g = at("london")
 	local offers = S.Facility.offers(g)
@@ -4125,6 +4315,34 @@ do
 	check("지식: 같은 걸 다시 보고하면 새 발견 없음", select(1, act(st, "ReportKnowledge", { scholarId = "newton" })) == false)
 	check("지식: 다른 항구의 학자에게는 보고 불가", (function() st.portId = "amsterdam" local r = select(1, act(st, "ReportKnowledge", { scholarId = "newton" })) st.portId = "london" return r == false end)())
 	check("지식: 잘못된 학자 id 는 거부", select(1, act(st, "ReportKnowledge", { scholarId = "nobody" })) == false)
+	do
+		-- 핼리 예측 의뢰의 물리 선행 지식은 아직 목표 카드가 없어도 보고할 수 있어야 한다.
+		local chain: any = newState("england")
+		chain.portId, chain.fame = "london", 500
+		chain.quests.active.q_kn_halley = { delivered = 0, baseWins = 0 }
+		chain.discovered.phy_pendulum = true
+		chain.discovered.phy_lever = true
+		chain.discovered.phy_gravity = true
+		local guide = S.Knowledge.viewOf(chain).reportGuide
+		check("지식 길잡이: 간접 선행 보고가 목표 의뢰에 연결", guide.localTargets.ast_halley_prediction == true)
+		chain.portId = "amsterdam"
+		local remote = S.Knowledge.viewOf(chain).reportGuide
+		local london = false
+		for _, dst in remote.destinations do
+			if dst.portId == "london" and dst.targets.ast_halley_prediction then london = true end
+		end
+		check("지식 길잡이: 다른 항구의 선행 보고도 목표 연결", london)
+		chain.portId = "london"
+		check("지식 길잡이: 실제 선행 보고 가능", act(chain, "ReportKnowledge", { scholarId = "newton" }) and chain.reported.phy_gravity)
+		local later = S.Knowledge.viewOf(chain).reportGuide
+		check("지식 길잡이: 보고 완료한 선행은 다시 추천하지 않음", not later.localTargets.ast_halley_prediction)
+		chain.discovered.ast_halley_prediction = true
+		chain.reported.ast_comet = true
+		local direct = S.Knowledge.viewOf(chain).reportGuide
+		check("지식 길잡이: 선행 완료 후 목표 카드 보고 안내", direct.localTargets.ast_halley_prediction == true)
+		chain.quests.done.q_kn_halley = true
+		check("지식 길잡이: 완료 의뢰는 목표 추천 제외", not S.Knowledge.viewOf(chain).reportGuide.localTargets.ast_halley_prediction)
+	end
 	-- 효과: 지레(phy_lever)를 이해하면 목재·대리석 값이 오른다
 	check("지식: 이해한 지식이 교역품 값을 올림", K.goodsMult(st, "timber") > 1.0 and K.goodsMult(st, "wool") == 1.0)
 	-- 천문: 항해 속도 효과는 상한이 있다
@@ -4501,7 +4719,16 @@ do
 	stR.coins = 100000
 	local okR1, msgR1 = act(stR, "Sail", { portId = "havana" })
 	check("해금: 신대륙은 십자 관측기를 이해해야 감", not okR1 and string.find(msgR1 or "", "십자 관측기") ~= nil, msgR1)
+	local why, tab, missing = S.Sailing.regionBlock(stR, D.Ports.Ports.havana)
+	check("해금: 실제 부족한 항해 카드 ID 제공", why ~= nil and tab == "scholar" and #missing == 1 and missing[1] == "nav_cross_staff")
+	local routeGate = nil
+	for _, route in S.View.build(stR, ctx).routes do
+		if route.id == "havana" then routeGate = route; break end
+	end
+	check("해금: 길잡이 항로에 동일한 지식 조건 전달", routeGate ~= nil and routeGate.missingKnowledge ~= nil and routeGate.missingKnowledge[1] == "nav_cross_staff")
 	stR.reported.nav_cross_staff = true
+	local clearWhy, clearTab, clearMissing = S.Sailing.regionBlock(stR, D.Ports.Ports.havana)
+	check("해금: 보고 후 부족 지식 안내 제거", clearWhy == nil and clearTab == nil and clearMissing == nil)
 	check("해금: 이해하면 갈 수 있음", select(1, act(stR, "Sail", { portId = "havana" })) == true)
 	-- 학문 계통도
 	local stT = newState("england")
@@ -5101,6 +5328,39 @@ do
 	check("납품 사연에 물건과 항구가 들어간다", string.find(h1, "양모", 1, true) ~= nil and string.find(h1, "암스테르담", 1, true) ~= nil)
 end
 
+-- 이야기 퀘스트: 선행 조건·분기·합류와 오래된 진행 기록의 일관성.
+do
+	local st = newState("england")
+	local first = D.Quests.ById.ch1_1
+	local ok, msg = act(st, "Accept", { questId = first.id })
+	check("story: prologue gate explains the actual condition", not ok and msg:find("서막", 1, true) ~= nil)
+	st.quests.done.pr_england_4 = true
+	ok, msg = act(st, "Accept", { questId = "ch2_1" })
+	check("story: previous chapter gate explains the actual condition", not ok and msg:find("앞 장", 1, true) ~= nil)
+	st.quests.done.ch1_4 = true
+	st.stats.storyChoices = { ch1_captain = "law" }
+	check("story: only chosen branch is visible", S.Quest.visible(st, D.Quests.ById.ch1_5a) and not S.Quest.visible(st, D.Quests.ById.ch1_5b))
+	st.portId, st._hookPort = "amsterdam", "amsterdam"
+	st.cargo.wool = 10
+	st.quests.active.ch1_5b = { delivered = 0, baseWins = 0 }
+	local money = st.coins
+	check("story: locked branch rejects manual delivery", not act(st, "TurnIn", { questId = "ch1_5b" }))
+	S.Quest.autoDeliver(st, {})
+	check("story: locked branch cannot consume cargo automatically", st.cargo.wool == 10 and st.quests.active.ch1_5b.delivered == 0)
+	st.quests.active.ch1_5b.delivered = 10
+	check("story: locked branch rejects reward", not act(st, "Claim", { questId = "ch1_5b" }) and st.coins == money)
+	st.quests.active.ch1_5b = nil
+	st.quests.active.ch1_5a = { delivered = 10, baseWins = 0 }
+	local claimed, result = act(st, "Claim", { questId = "ch1_5a" })
+	check("story: chosen ending unlocks next chapter and names it", claimed and S.Quest.visible(st, D.Quests.ById.ch2_1)
+		and result:find(D.Quests.ById.ch2_1.name, 1, true) ~= nil)
+	st.quests.active.ch1_5a = { delivered = 10, baseWins = 0 }
+	money = st.coins
+	check("story: completed stale active record cannot pay twice", not act(st, "Claim", { questId = "ch1_5a" }) and st.coins == money)
+	st.quests.done.ch1_5a, st.quests.done.ch1_5b = nil, true
+	check("story: alternate ending also unlocks next chapter", S.Quest.visible(st, D.Quests.ById.ch2_1))
+end
+
 -- [다국어 지역 카드] 원문/영어판은 같은 180개 ID를 쓰며 6덱 30장 구성이 유지된다.
 do
 	local BC = D.BoardingCards
@@ -5449,9 +5709,22 @@ do -- 전투 보상 지역 카드: 6개 해역 모두 후보 카드가 있고 �
 	book.owned = {} -- 시작 덱이 그 대륙 카드를 다 가졌어도 후보 계산은 성립해야 한다
 	local bad = {}
 	for region, cont in CBk.REGION_CONT do
-		local id = CBk.regionalPick(region, book, math.random)
-		if not id or id:sub(1, 3) ~= cont .. "_" then
-			table.insert(bad, region .. ":" .. tostring(id))
+		-- 설화 카드는 저장 ID를 유지하면서 중립 대륙으로 이동했다. 실제 분류 정본으로 모든 후보를 검사한다.
+		book.owned = {}
+		local expected = 0
+		for id, card in D.BoardingCards.Units do
+			if D.BoardingCards.cardRegionPrefix(id) == cont and not card.hero then expected += 1 end
+		end
+		for i = 1, expected do
+			local id = CBk.regionalPick(region, book, function() return 0 end)
+			if not id or D.BoardingCards.cardRegionPrefix(id) ~= cont or book.owned[id] then
+				table.insert(bad, region .. ":" .. tostring(id))
+				break
+			end
+			book.owned[id] = 1
+		end
+		if expected == 0 or CBk.regionalPick(region, book, function() return 0 end) ~= nil then
+			table.insert(bad, region .. ":후보 개수 불일치")
 		end
 	end
 	check("해역별 전투 보상 지역 카드 (6개 해역)", #bad == 0, table.concat(bad, ", "))
@@ -5677,6 +5950,28 @@ testDiscoveryForms()
 		local back = S.State.sanitize(S.State.serialize(s2))
 		check("교역재미: 저장/불러오기", back.stats.tradeFun ~= nil and back.stats.tradeFun.rare[lot.goodId] ~= nil)
 		check("교역재미: 화면 요약", S.View.build(s2, ctx).tradeFun ~= nil)
+		-- 판매와 납품·압수는 동일한 실제 화물 차감 함수에서 희귀 수량을 소비한다.
+		local cargo: any = newState("england")
+		cargo.portId = "london"
+		cargo.cargo.silver = 10
+		TF.get(cargo).rare.silver = { qty = 6, targets = { "london" }, untilDay = cargo.day + 10 }
+		S.State.removeCargo(cargo, "silver", 2)
+		check("희귀 화물 부분 차감", cargo.cargo.silver == 8 and TF.get(cargo).rare.silver.qty == 4)
+		local sale = TF.sellBonus(cargo, D.Ports, D.Regions, "london", "silver", 1, 100)
+		S.State.removeCargo(cargo, "silver", 1)
+		TF.commitSell(cargo, sale, 100, "silver", 1)
+		check("희귀 화물 판매 이중 차감 방지", TF.get(cargo).rare.silver.qty == 3)
+		S.State.removeCargo(cargo, "silver", 7)
+		check("희귀 화물 전량 소진 기록 삭제", cargo.cargo.silver == nil and TF.get(cargo).rare.silver == nil)
+		cargo.cargo.silver = 2
+		TF.get(cargo).rare.silver = { qty = 8, targets = { "london" }, untilDay = cargo.day + 10 }
+		local stale = TF.sellBonus(cargo, D.Ports, D.Regions, "london", "silver", 2, 100)
+		check("희귀 보너스 실물 수량 상한", stale.rareUnits == 2)
+		TF.get(cargo).rare.silver.untilDay = cargo.day - 1
+		cargo.cargo.silver += 3
+		TF.commitRareBuy(cargo, { goodId = "silver", qty = 3, targets = { "london" }, key = "test_expired" })
+		check("기한 지난 희귀 화물 재활성화 방지", TF.get(cargo).rare.silver.qty == 3)
+
 	end
 end
 testTradeFun()
@@ -5693,6 +5988,20 @@ do
 	check("서버 입장만으로 영구 진행 변경 없음", st.stats.fieldCheckpoint == nil)
 	local wrong = handlers.FieldPracticeBegin(st, { siteId = "amsterdam_gardens" })
 	check("타 항구 편성 요청 거절", wrong == false)
+	local supplySite
+	for _, site in D.Sites.Sites do
+		if site.id == "london_fields" then supplySite = site; break end
+	end
+	local need = D.Voyage.suppliesPerDay(S.State.totalCrew(st)) * supplySite.days
+	st.ship.supplies = need - 1
+	local oldCoins, oldFame, oldDay = st.coins, st.fame, st.day
+	check("탐험 보급 부족 사전 표시", S.Discovery.siteBlockReason(st, supplySite) ~= nil)
+	check("탐험 보급 부족 입장 거절", not handlers.FieldPracticeBegin(st, { siteId = supplySite.id }))
+	check("탐험 보급 부족 귀환 거절", not act(st, "Explore", { siteId = supplySite.id }))
+	check("탐험 보급 부족 상태 보존", st.ship.supplies == need - 1 and st.coins == oldCoins and st.fame == oldFame and st.day == oldDay)
+	st.ship.supplies = need
+	check("탐험 필요량 정확히 보유 시 허용", S.Discovery.siteBlockReason(st, supplySite) == nil and handlers.FieldPracticeBegin(st, { siteId = supplySite.id }))
+
 	-- 저장된 정상 구역은 유지하고 중간 전투 정보는 복원하지 않는다.
 	st.stats.fieldCheckpoint = { version = 1, siteId = "london_fields", stage = 1, cardId = "bot_oak",
 		bossHp = 1, bossPhase = 4, bosses = { [1] = { hp = 1 } } }
@@ -5700,6 +6009,32 @@ do
 	local cp = loaded.stats.fieldCheckpoint
 	check("탐험 구역·단서 복원", cp ~= nil and cp.stage == 1 and cp.cardId == "bot_oak")
 	check("보스 중간 전투 상태 저장 복원 금지", cp ~= nil and cp.bossHp == nil and cp.bossPhase == nil and cp.bosses == nil)
+	do
+		local f: any = S.State.new("england", 1700)
+		f.portId, f.ship.supplies = "london", 100
+		local begun, _, oldId = handlers.FieldPracticeBegin(f, { siteId = "london_fields" })
+		local supply, day, explored = f.ship.supplies, f.day, f.stats.explored
+		check("탐험 귀환: 입장 전환 후 단순 요청으로 완료 불가", begun
+			and not act(f, "Explore", { siteId = "london_fields" })
+			and f.ship.supplies == supply and f.day == day and f.stats.explored == explored)
+		check("탐험 귀환: 구역 완료 전 정산 불가", not act(f, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = oldId }))
+		check("탐험 귀환: 서버 구역 접수", handlers.FieldCheckpoint(f, { siteId = "london_fields", runId = oldId, stage = 1, observedCardId = "bot_oak" }))
+		local resumed: any = S.State.sanitize(S.State.serialize(f))
+		check("탐험 귀환: 재접속 직후 이전 요청으로 정산 불가", not act(resumed, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = oldId })
+			and not act(resumed, "Explore", { siteId = "london_fields" }) and resumed.stats.fieldCheckpoint.stage == 1)
+		local ready, _, freshId = handlers.FieldPracticeBegin(resumed, { siteId = "london_fields" })
+		check("탐험 귀환: 이전 실행 ID 거부 및 현재 진행 유지", ready and freshId ~= oldId
+			and not act(resumed, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = oldId }))
+		resumed.portId = "amsterdam"
+		check("탐험 귀환: 다른 항구 숙련 정산 거절", not handlers.FieldPracticeCommit(resumed, { siteId = "london_fields", runId = freshId, hits = {} }))
+		resumed.portId = "london"
+		check("탐험 귀환: 정상 숙련 정산 한 번", handlers.FieldPracticeCommit(resumed, { siteId = "london_fields", runId = freshId, hits = {} })
+			and not handlers.FieldPracticeCommit(resumed, { siteId = "london_fields", runId = freshId, hits = {} }))
+		check("탐험 귀환: 재접속 후 정상 완료", act(resumed, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = freshId })
+			and resumed.stats.fieldCheckpoint == nil and resumed.stats.explored == explored + 1)
+		check("탐험 귀환: 완료 요청 재전송 중복 보상 없음", not act(resumed, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = freshId })
+			and resumed.stats.explored == explored + 1)
+	end
 end
 
 -- [돛 문장] 무료 외형 설정은 기존 저장과 서버 권한을 보존한다.

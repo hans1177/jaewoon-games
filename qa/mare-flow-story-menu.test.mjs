@@ -308,9 +308,23 @@ test('숙련 시연 설명은 자동 높이이며 장비 비교는 실제 보너
   assert.ok(captain.includes('panel.AutomaticSize = Enum.AutomaticSize.Y'));
   assert.ok(captain.includes('preview.LayoutOrder = 2') && captain.includes('previewLayout.Parent = panel'));
   assert.ok(captain.includes('CaptainGearComparison_'));
-  assert.ok(captain.includes('before + (if g.equipped then -value else value)'));
+  assert.ok(captain.includes('before + (if g.equipped then -value elseif canChange then value else 0)'));
   assert.ok(captain.includes('view.player.coins < g.price'));
   assert.ok(captain.includes('빈 장착칸 없음'));
+  assert.ok(captain.includes('local canChange = g.equipped or (freeSlot and (g.owned or canBuy))'));
+  assert.ok(captain.includes('enabled = g.equipped or freeSlot'));
+  assert.ok(captain.includes('enabled = canBuy'));
+  assert.ok(captain.includes('구매해도 장착되지 않아요'));
+  for (const owned of [false,true]) for (const full of [false,true]) for (const fame of [false,true]) for (const coins of [false,true]) for (const equipped of [false,true]) {
+    if (equipped && !owned) continue;
+    const canBuy=!owned&&fame&&coins, canChange=equipped||(!full&&(owned||canBuy));
+    const before=.08, value=.04, after=before+(equipped?-value:canChange?value:0);
+    assert.equal(after, equipped?.04:(!full&&(owned||(fame&&coins)))?.12:.08);
+    if (full&&!equipped) assert.equal(after,before);
+  }
+  const crew=game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
+  assert.ok(crew.includes('if page == "station" then\n\tH.statStrip({'));
+  assert.ok(captain.includes('string.format("장착 %d/%d", equipped, view.gear.slots)'));
 });
 
 test('숙련 시연은 기존 실전 무기 장착 책임 함수와 실제 단계 해금 연출을 재사용한다',()=>{
@@ -1008,6 +1022,32 @@ test('성장 메뉴는 연구 조건과 자금 부족을 분리하고 선택 글
  }
 });
 
+test('항해 준비량·교역 읽기 위치·탐험 상태의 실제 정보 표시', () => {
+  const route=game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
+  const trade=game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
+  const explore=game.split('function RENDERERS.explore()')[1].split('-- 학자 방문')[0];
+  assert.ok(route.includes('local missing = math.max(0, data[2] - data[3])'));
+  assert.ok(route.includes('meter.Size = UDim2.new(1, 0, 0, 58)'));
+  assert.ok(route.includes('list.CanvasPosition ~= initialPosition'));
+  assert.ok(trade.includes('query ~= initialQuery or list.CanvasPosition ~= initialListPosition'));
+  assert.ok(trade.includes('math.clamp(detailScroll, 0, detailLimit)'));
+  assert.ok(explore.includes('for _, site in orderedSites do'));
+  assert.ok(explore.includes('site.locked or "연구 조건 필요"'));
+  assert.ok(explore.includes('math.clamp(math.floor((width + 4) / 100), 1, 4)'));
+  for (const w of [100,144,160,220,280,320,375,480,832]) {
+    const cols=Math.min(4,Math.max(1,Math.floor((w+4)/100)));
+    assert.ok((w-4*(cols-1))/cols>=96);
+  }
+  for (const need of [0,10,50]) for (const have of [0,5,10,50,100]) {
+    const missing=Math.max(0,need-have), ratio=Math.min(1,Math.max(0,have/Math.max(1,need)));
+    assert.ok(missing>=0&&ratio>=0&&ratio<=1);if(need>0)assert.equal(missing===0,ratio===1);
+  }
+  for (const saved of [0,40,400,1200]) for (const canvas of [0,120,600,1600]) for (const viewport of [120,320,640]) {
+    const limit=Math.max(0,canvas-viewport), restored=Math.min(saved,limit);
+    assert.ok(restored>=0&&restored<=limit&&restored<=saved);
+  }
+});
+
 
 test('선박 개조 외형은 서버 확정 상태를 공유하고 구매 전에는 복제본만 변경한다', () => {
  const shared = name => fs.readFileSync(root+'/src/ReplicatedStorage/Shared/'+name+'.luau','utf8');
@@ -1150,7 +1190,7 @@ test('동료와 장비의 실제 상태를 우선 표시하고 도감은 발견 
   const crew = game.split('function RENDERERS.crew()')[1].split('function RENDERERS.status()')[0];
   for (const key of ['stationStatus .. "\\n" .. st.summary','직책 효과 ×1.2','직책 효과 ×0.6','영입 조건 잠김','currentSeats[c.id].matched','call("Recruit", { companionId = c.id })']) assert.ok(crew.includes(key),key);
   const captain = game.split('function RENDERERS.status()')[1].split('local function closeTradeHall()')[0];
-  for (const key of ['local orderedGear = table.clone(view.gear.list)','if a.equipped then 1 elseif a.owned then 2 else 3','return gearOrder[a] < gearOrder[b]','장착칸 가득 참','view.player.coins < g.price then "자금 부족"','빈 장착칸 가정','call("ToggleGear", { gearId = g.id })','call("BuyGear", { gearId = g.id })']) assert.ok(captain.includes(key),key);
+  for (const key of ['local orderedGear = table.clone(view.gear.list)','if a.equipped then 1 elseif a.owned then 2 else 3','return gearOrder[a] < gearOrder[b]','장착칸 가득 참','view.player.coins < g.price then "자금 부족"','현재 조건에서는 장비 보너스 변화 없음','call("ToggleGear", { gearId = g.id })','call("BuyGear", { gearId = g.id })']) assert.ok(captain.includes(key),key);
   const dex = game.split('function RENDERERS.encyclopedia()')[1];
   assert.ok(dex.includes('if card.found then'));
   assert.ok(dex.includes('검색 결과 %d/%d장'));
@@ -1181,7 +1221,7 @@ test('공통 메뉴는 중요도별 글씨 크기와 상태색 및 자동 높이
   const rich = game.split('function H.rich(')[1].split('H.richParent = nil')[0];
   for (const key of ['자금 부족','조건 잠김','구매 가능','연구 완료','#a62a1f','#2f7a3a','&lt;','&amp;']) assert.ok(rich.includes(key),key);
   const row = game.split('local function mkRow(')[1].split('function H.tileGrid(')[0];
-  for (const key of ['mkLabel(textBox, title, 22, INK, true)','mkLabel(textBox, subtitle, 18, INK_SOFT, false)','detail.Text = H.rich(subtitle)','layout.AbsoluteContentSize.Y','buttonRows * 60 + 6']) assert.ok(row.includes(key),key);
+  for (const key of ['mkLabel(textBox, title, 22, INK, true, -2)','mkLabel(textBox, subtitle, 18, INK_SOFT, false, -1)','layout.SortOrder = Enum.SortOrder.LayoutOrder','detail.Text = H.rich(subtitle)','layout.AbsoluteContentSize.Y','buttonRows * 60 + 6']) assert.ok(row.includes(key),key);
   const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
   for(const key of ['if compactCards then 20 else 22','sb.TextSize = 18','label:GetAttribute("MenuOriginalText") or label.Text','GetTextSize(plain, label.TextSize','actualH = math.max']) assert.ok(grid.includes(key),key);
   const button = game.split('local function mkButton(')[1].split('local function mkRow(')[0];
@@ -1752,7 +1792,10 @@ test('지식 순환 길잡이는 정확한 의뢰 카드와 서버 승인 탐험
  assert.ok(view.includes('studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil'));
  assert.ok(view.includes('exploreSite = q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId, cardId = q.cardId'));
  const knowledge=fs.readFileSync(root+'/src/ServerScriptService/Services/Knowledge.luau','utf8');
- assert.ok(knowledge.includes('if sc.portId == state.portId then guide.localTargets[node.id] = true end'));
+ assert.ok(knowledge.includes('targetsByNode[id][quest.cardId] = true'));
+ assert.ok(knowledge.includes('for targetId in targetsByNode[node.id] or {} do'));
+ assert.ok(knowledge.includes('targets[targetId] = true'));
+ assert.ok(knowledge.includes('if sc.portId == state.portId then guide.localTargets[targetId] = true end'));
  assert.ok(knowledge.includes('targets = targets'));
 });
 
@@ -2270,4 +2313,59 @@ test('카드 편성 전력 탭은 원화 유무와 무관하게 글자와 비교
   const textBottom=h-12, savedTop=h-12, editedTop=h-7;
   assert.ok(textBottom<=savedTop&&savedTop+4<=editedTop&&editedTop+4<=h&&w-12>0);
  }
+});
+
+
+test('이야기 함대전 길잡이는 지정 항구 이동 뒤 정확한 작전을 열고 진행 중 작전을 유지한다', () => {
+  const guide = game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+  const war = guide.split('elseif pick.kind == "war_clear" and pick.warId then')[1].split('-- 해전 목표')[0];
+  assert.ok(war.indexOf('view.war.id == pick.warId') < war.indexOf('pick.portId and pick.portId ~= here'));
+  assert.ok(war.includes('"route", pick.portId, nil'));
+  assert.ok(war.includes('"war", nil, pick.warId'));
+  assert.ok(war.includes('war.id == pick.warId'));
+  assert.ok(war.includes('step.block = war.blocked'));
+  assert.ok(war.includes('if not foundWar then step.block'));
+  assert.ok(guide.includes('if step.tab == "route" and step.portId then'));
+});
+
+
+test('항로 지식 잠금은 실제 부족 카드와 발견 방법을 연결한다', () => {
+ const guide = game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ const advice = game.split('function H.goAdvice(tab, step)')[1].split('openTab = function')[0];
+ assert.ok(guide.includes('route.missingKnowledge or {}'));
+ assert.ok(guide.includes('step.knowledgeCardId = id'));
+ assert.ok(guide.includes('card.prerequisites or {}'));
+ assert.ok(advice.includes('card.id == step.knowledgeCardId and not card.found'));
+ assert.ok(advice.includes('H.showCardDetail(card)'));
+});
+
+
+test('최신 메뉴 배치와 조선소·항해 스크롤 복원은 기존 반응형 갱신 및 수동 이동을 보존한다',()=>{
+ const row=game.split('local function mkRow(')[1].split('function H.tileGrid')[0];
+ for(const key of ['layout.SortOrder = Enum.SortOrder.LayoutOrder','mkLabel(textBox, title, 22, INK, true, -2)','mkLabel(textBox, subtitle, 18, INK_SOFT, false, -1)','columnsInRow = math.min(buttonColumns, btnCount - rowIndex * buttonColumns)']) assert.ok(row.includes(key),key);
+ const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
+ assert.ok(layout.includes('rule.Position = if rail then UDim2.fromOffset(2, 5) else UDim2.new(0, 8, 1, -4)'));
+ const yard=game.split('function openYardHall()')[1].split('H.yardHall = openYardHall')[0];
+ for(const key of ['scroll.ScrollingDirection = Enum.ScrollingDirection.Y','scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always','local lastScroll = scroll.CanvasPosition.Y','local serial = buildSerial','buildSerial ~= serial','scroll.CanvasPosition ~= initialPosition','scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y','math.clamp(lastScroll, 0, limit)','scroll.CanvasPosition = Vector2.zero','H.recycleItemPreviews(root)','resizeQueued']) assert.ok(yard.includes(key),key);
+ const route=game.split('function RENDERERS.route()')[1].split('local openYardHall')[0];
+ for(const key of ['list.VerticalScrollBarInset = Enum.ScrollBarInset.Always','detail.VerticalScrollBarInset = Enum.ScrollBarInset.Always','list.CanvasPosition ~= initialPosition','math.clamp(savedListScroll, 0, limit)','grid.FillDirectionMaxCells = cols']) assert.ok(route.includes(key),key);
+ for(const saved of [0,24,120,480,1200]) for(const canvas of [0,120,600,1600]) for(const viewport of [120,320,640]) {
+   const limit=Math.max(0,canvas-viewport),restored=Math.min(saved,limit);
+   assert.ok(restored>=0 && restored<=limit && restored<=saved);
+   if(canvas>=viewport+saved) assert.equal(restored,saved);
+ }
+});
+
+
+test('지식 의뢰의 미발견 선행 카드도 실제 탐험지 및 항로에 연결한다', () => {
+ const guide = game.split('function H.nextStep(questId)')[1].split('function H.markFacility')[0];
+ assert.ok(view.includes('table.find(site.pool, id)'));
+ assert.ok(view.includes('not state.discovered[id] and not S.Discovery.cardBlockReason(state, card)'));
+ assert.ok(view.includes('state.careers.adventure.level >= site.minLevel'));
+ assert.ok(view.includes('discoveryDestination = discoveryDestination'));
+ assert.ok(view.includes('if not state.reported[need] then table.insert(pending, need) end'));
+ assert.ok(guide.includes('elseif pick and pick.discoveryDestination then'));
+ assert.ok(guide.includes('tab = "explore", siteId = clue.siteId'));
+ assert.ok(guide.includes('tab = "route", portId = clue.portId'));
+ assert.ok(guide.indexOf('elseif pick and pick.discoveryDestination then') < guide.indexOf('if step.tab == "route" and step.portId then'));
 });

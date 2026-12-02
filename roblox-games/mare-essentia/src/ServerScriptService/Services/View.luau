@@ -530,10 +530,10 @@ return function(D, S)
 			if portId ~= port.id and D.PortEras.isOpen(portId, S.State.year(state)) then
 				local plan = S.Sailing.preview(state, portId)
 				local region = D.Regions.of(D.Ports.Ports[portId])
-				local locked, blockTab = S.Sailing.regionBlock(state, D.Ports.Ports[portId])
+				local locked, blockTab, missingKnowledge = S.Sailing.regionBlock(state, D.Ports.Ports[portId])
 				table.insert(view.routes, {
 					region = region.name,
-					locked = locked, blockTab = blockTab,
+					locked = locked, blockTab = blockTab, missingKnowledge = missingKnowledge,
 					id = portId,
 					yard = D.Ports.Ports[portId].shipyard == true,
 					quest = questTargets[portId],
@@ -779,6 +779,51 @@ return function(D, S)
 		view.quests.choices = (state.stats and state.stats.storyChoices) or {}
 		for _, q in D.Quests.Quests do
 			if state.quests.active[q.id] then
+				-- 지정 현장이 없는 카드 의뢰의 실제 발견 후보. 현재 항구/기존 항로만 사용한다.
+				local discoveryDestination
+				if q.cardId and not q.exploreSite and not q.portId and not state.discovered[q.cardId]
+					and (q.kind == "understand_card" or q.kind == "discover_card") then
+					local pending, seen = { q.cardId }, {}
+					local routes = {}
+					for _, route in view.routes do routes[route.id] = route end
+					local bestRank, bestDistance = -1, math.huge
+					while #pending > 0 do
+						local id = table.remove(pending)
+						if not seen[id] then
+							seen[id] = true
+							local card = D.Cards.ById[id]
+							if card and not state.discovered[id] and not S.Discovery.cardBlockReason(state, card) then
+								for _, site in D.Sites.Sites do
+									local route = routes[site.portId]
+									if table.find(site.pool, id) and (site.portId == state.portId or route)
+										and (not site.fromYear or year >= site.fromYear)
+										and state.careers.adventure.level >= site.minLevel then
+										local here = site.portId == state.portId
+										local blocked = here and S.Discovery.siteBlockReason(state, site) or nil
+										local rank = if here and not blocked then 3 elseif route and not route.locked then 2 elseif here then 1 else 0
+										local distance = route and route.distanceKm or 0
+										if rank > bestRank or (rank == bestRank and distance < bestDistance) then
+											bestRank, bestDistance = rank, distance
+											discoveryDestination = { portId = site.portId, siteId = site.id, name = site.name, cardId = id, blocked = blocked }
+										end
+									end
+								end
+							end
+							local node = D.KnowledgeTree.ById[id]
+							if q.kind == "understand_card" then
+								for _, need in (node and node.needs) or {} do
+									if not state.reported[need] then table.insert(pending, need) end
+								end
+							end
+							for _, need in (card and card.research and card.research.found) or {} do
+								if not state.discovered[need] then table.insert(pending, need) end
+							end
+							for _, need in (card and card.research and card.research.reported) or {} do
+								if not state.reported[need] then table.insert(pending, need) end
+							end
+						end
+					end
+				end
 				local previousId = q.after
 				if not previousId and q.afterAny then
 					for _, id in q.afterAny do if state.quests.done[id] then previousId = id break end end
@@ -837,6 +882,7 @@ return function(D, S)
 					portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil,
 					goodId = q.goodId, goodName = q.goodId and D.Ports.Goods[q.goodId] and D.Ports.Goods[q.goodId].name or nil,
 					exploreSite = q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId, cardId = q.cardId,
+					discoveryDestination = discoveryDestination,
 					problem = q.problem or (function()
 						-- 따로 적은 문제가 없으면 사연의 첫 문장을 '왜?'로 쓴다
 						local hook = S.Quest.storyOf(q)

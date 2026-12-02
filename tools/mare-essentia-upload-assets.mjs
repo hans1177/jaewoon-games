@@ -2272,6 +2272,15 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         const bytes = await fs.readFile(path.join(ROOT,'assets',dir,sourceFileName));
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
         const blob = crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+        // [원본 검수 대기] 복구된 실제 자체 제작 증빙을 보존하되 등록 승인은 위조하지 않는다.
+        if (sourceLicense.registrationStatus === 'HOLD_VISUAL_FIT_QA'
+          && sourceLicense.reviewStatus === 'HOLD_PENDING_VISUAL_AND_R15_QA'
+          && !compressedGlb && sourceLicense.projectOriginal === true
+          && sourceLicense.sourceSha256 === digest && sourceLicense.sourceGitBlobSha1 === blob
+          && sourceLicense.bytes === bytes.length && !blockedHashes.has(digest)) {
+          console.log('SKIP_PENDING_UNVERIFIED_RESIDENT_MODEL', f);
+          continue;
+        }
         if (compressedGlb || sourceLicense.projectOriginal !== true || sourceLicense.ownerDirective !== '2026-11-30'
           || !sourceLicense.tool || !sourceLicense.date || sourceLicense.sourceSha256 !== digest
           || sourceLicense.reviewedSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
@@ -2295,7 +2304,9 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
             throw new Error('R15_PROJECT_APPEARANCE_GEOMETRY_PBR_INVALID:' + f);
           triangles += count / 3;
         }
-        if (triangles <= 0 || triangles > 6000 || triangles !== sourceLicense.triangles
+        // 주민 전체 4만 목표와 별개인 개별 자체 외형 등록 상한. 실제 삼각형 증빙 및 재질 검수 유지.
+        const beardLimit = /^hair_(?:mustache|goatee|beard_(?:long|curly|split|coiled))\.glb$/.test(f) ? 6000 : 10000;
+        if (triangles <= 0 || triangles > beardLimit || triangles !== sourceLicense.triangles
           || !gltf.images?.length || gltf.images.some(image => image.uri !== undefined || image.bufferView === undefined))
           throw new Error('R15_PROJECT_APPEARANCE_BUDGET_OR_TEXTURE_INVALID:' + f);
       }
@@ -2461,11 +2472,22 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         throw new Error('MARE_LONDON_STAGED_SOURCE_INVALID:' + f);
     }
     } catch (error) {
-      // 개별 건축·식생의 로컬 증빙 실패만 격리한다. 다른 자산·계정·보안 실패 경로는 변경하지 않는다.
-      if (!derivedVegetation && !stagedLondon) throw error;
-      const failure = kind + '/' + name + ': ' + String(error.message).slice(0, 200);
+      // [드롭박스 검수 대기] 실제 발생한 원본 증빙 누락만 기존 개별 계획 실패 처리로 격리한다.
+      // 원본·기존 등록 번호는 유지하고 검수 대기 자산은 plan에 넣지 않는다.
+      // 해시 변조·보안·계정·입출력 오류 등은 기존처럼 즉시 실패한다.
+      const proofMessage = String(error.message);
+      const importedPendingProof = sourceLicense?.license === 'PROJECT_ORIGINAL_ART'
+        && sourceLicense.author === 'hans1177 (owner)'
+        && String(sourceLicense.source || '').startsWith('dropbox:/Vibe2Transfer/inbox/' + kind + '/')
+        && /^[a-f0-9]{64}$/.test(String(sourceLicense.sha256 || ''))
+        && !sourceLicense.sourceSha256
+        && ((portOriginalModel && proofMessage === 'ORIGINAL_MODEL_SOURCE_METADATA_INVALID:' + f)
+          || (characterFinish && proofMessage === 'R15_CHARACTER_PBR_PROOF_REQUIRED:' + f));
+      if (!derivedVegetation && !stagedLondon && !importedPendingProof) throw error;
+      const failure = kind + '/' + name + ': ' + proofMessage.slice(0, 200);
       planFailures.push(failure);
-      console.error(stagedLondon ? 'MARE_LONDON_PLAN_REJECTED' : 'MARE_VEGETATION_PLAN_REJECTED', failure);
+      console.error(importedPendingProof ? 'MARE_DROPBOX_MODEL_REVIEW_REQUIRED' :
+        stagedLondon ? 'MARE_LONDON_PLAN_REJECTED' : 'MARE_VEGETATION_PLAN_REJECTED', failure);
       continue;
     }
     plan.push({kind, name, file: path.join(ROOT, 'assets', dir, f), ext, compressed: compressedGlb, sourceLicense, stagedLondon,

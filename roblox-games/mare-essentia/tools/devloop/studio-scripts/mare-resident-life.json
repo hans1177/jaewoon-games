@@ -66,6 +66,92 @@
   {
     "type": "luau",
     "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'NPC_RESIDENT_SCENE_MISSING') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d:IsDescendantOf(f) then d:SetAttribute('StudioResidentLodSample',nil) if d:GetAttribute('RigType')=='R15' and d:GetAttribute('NpcAssetProfile') and d:FindFirstChild('UpperTorso') then table.insert(list,d) end end end table.sort(list,function(a,b) return tostring(a:GetAttribute('ResidentName'))<tostring(b:GetAttribute('ResidentName')) end) local m=list[1] assert(m,'NPC_LOD_SAMPLE_MISSING') m:SetAttribute('StudioResidentLodSample',true) return 'NPC_LOD_SAMPLE '..tostring(m:GetAttribute('NpcAssetProfile'))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'NPC_RESIDENT_SCENE_MISSING') local m=nil for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d:IsDescendantOf(f) and d:GetAttribute('StudioResidentLodSample')==true then m=d break end end assert(m,'NPC_LOD_SAMPLE_MISSING') local torso=m:FindFirstChild('UpperTorso') assert(torso,'NPC_LOD_TORSO_MISSING') local p=torso.Position workspace:SetAttribute('ShotFov',55) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(0,0,20),p)) return 'NPC_LOD_CAMERA near'"
+  },
+  {
+    "type": "wait",
+    "ms": 4200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'NPC_RESIDENT_SCENE_MISSING') local m=nil for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d:IsDescendantOf(f) and d:GetAttribute('StudioResidentLodSample')==true then m=d break end end assert(m,'NPC_LOD_SAMPLE_MISSING') local torso=m:FindFirstChild('UpperTorso') assert(torso,'NPC_LOD_TORSO_MISSING') local dtSum,frames=0,0 local started=os.clock() repeat local dt=game:GetService('RunService').RenderStepped:Wait() if dt>0 then dtSum+=dt frames+=1 end until frames>=20 or os.clock()-started>=2 local slots={} local meshes,visibleMeshes,visibleParts=0,0,0 for _,part in ipairs(m:GetDescendants()) do if part:IsA('BasePart') then local visible=part.Transparency<0.95 and part.LocalTransparencyModifier<0.95 if part:IsA('MeshPart') then meshes+=1 if visible then visibleMeshes+=1 end end if visible then visibleParts+=1 end end end for _,slot in ipairs(m:GetChildren()) do if slot:IsA('Model') and string.sub(slot.Name,1,9)=='R15Asset_' then for _,part in ipairs(slot:GetDescendants()) do if part:IsA('BasePart') and part.Transparency<0.95 and part.LocalTransparencyModifier<0.95 then table.insert(slots,slot.Name) break end end end end table.sort(slots) local evidence={stage='near',targetDistance=20,observedDistance=(workspace.CurrentCamera.CFrame.Position-torso.Position).Magnitude,profile=m:GetAttribute('NpcAssetProfile'),touchEnabled=game:GetService('UserInputService').TouchEnabled,detailLimit=m:GetAttribute('NpcOutfitDetailLimit'),hiddenSlots=m:GetAttribute('OutfitLodHiddenCount'),visibleSlots=slots,totalMeshParts=meshes,visibleMeshParts=visibleMeshes,visibleBaseParts=visibleParts,renderFrameSamples=frames,observedFps=if dtSum>0 then frames/dtSum else nil,triangleCountVerified=false} return 'NPC_LOD_OBSERVATION '..game:GetService('HttpService'):JSONEncode(evidence)"
+  },
+  {
+    "type": "capture",
+    "name": "life_london_lod_near",
+    "expect": "동일 주민의 거리별 표시와 복귀를 비교한다. 실제 모바일 여부·가시 메시·프레임 표본은 직전 관측 기록에서 확인하며 삼각형 수 실측으로 간주하지 않는다."
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'NPC_RESIDENT_SCENE_MISSING') local m=nil for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d:IsDescendantOf(f) and d:GetAttribute('StudioResidentLodSample')==true then m=d break end end assert(m,'NPC_LOD_SAMPLE_MISSING') local torso=m:FindFirstChild('UpperTorso') assert(torso,'NPC_LOD_TORSO_MISSING') local p=torso.Position workspace:SetAttribute('ShotFov',55) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(0,0,55),p)) return 'NPC_LOD_CAMERA mid'"
+  },
+  {
+    "type": "wait",
+    "ms": 4200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'NPC_RESIDENT_SCENE_MISSING') local m=nil for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d:IsDescendantOf(f) and d:GetAttribute('StudioResidentLodSample')==true then m=d break end end assert(m,'NPC_LOD_SAMPLE_MISSING') local torso=m:FindFirstChild('UpperTorso') assert(torso,'NPC_LOD_TORSO_MISSING') local dtSum,frames=0,0 local started=os.clock() repeat local dt=game:GetService('RunService').RenderStepped:Wait() if dt>0 then dtSum+=dt frames+=1 end until frames>=20 or os.clock()-started>=2 local slots={} local meshes,visibleMeshes,visibleParts=0,0,0 for _,part in ipairs(m:GetDescendants()) do if part:IsA('BasePart') then local visible=part.Transparency<0.95 and part.LocalTransparencyModifier<0.95 if part:IsA('MeshPart') then meshes+=1 if visible then visibleMeshes+=1 end end if visible then visibleParts+=1 end end end for _,slot in ipairs(m:GetChildren()) do if slot:IsA('Model') and string.sub(slot.Name,1,9)=='R15Asset_' then for _,part in ipairs(slot:GetDescendants()) do if part:IsA('BasePart') and part.Transparency<0.95 and part.LocalTransparencyModifier<0.95 then table.insert(slots,slot.Name) break end end end end table.sort(slots) local evidence={stage='mid',targetDistance=55,observedDistance=(workspace.CurrentCamera.CFrame.Position-torso.Position).Magnitude,profile=m:GetAttribute('NpcAssetProfile'),touchEnabled=game:GetService('UserInputService').TouchEnabled,detailLimit=m:GetAttribute('NpcOutfitDetailLimit'),hiddenSlots=m:GetAttribute('OutfitLodHiddenCount'),visibleSlots=slots,totalMeshParts=meshes,visibleMeshParts=visibleMeshes,visibleBaseParts=visibleParts,renderFrameSamples=frames,observedFps=if dtSum>0 then frames/dtSum else nil,triangleCountVerified=false} return 'NPC_LOD_OBSERVATION '..game:GetService('HttpService'):JSONEncode(evidence)"
+  },
+  {
+    "type": "capture",
+    "name": "life_london_lod_mid",
+    "expect": "동일 주민의 거리별 표시와 복귀를 비교한다. 실제 모바일 여부·가시 메시·프레임 표본은 직전 관측 기록에서 확인하며 삼각형 수 실측으로 간주하지 않는다."
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'NPC_RESIDENT_SCENE_MISSING') local m=nil for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d:IsDescendantOf(f) and d:GetAttribute('StudioResidentLodSample')==true then m=d break end end assert(m,'NPC_LOD_SAMPLE_MISSING') local torso=m:FindFirstChild('UpperTorso') assert(torso,'NPC_LOD_TORSO_MISSING') local p=torso.Position workspace:SetAttribute('ShotFov',55) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(0,0,100),p)) return 'NPC_LOD_CAMERA far'"
+  },
+  {
+    "type": "wait",
+    "ms": 4200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'NPC_RESIDENT_SCENE_MISSING') local m=nil for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d:IsDescendantOf(f) and d:GetAttribute('StudioResidentLodSample')==true then m=d break end end assert(m,'NPC_LOD_SAMPLE_MISSING') local torso=m:FindFirstChild('UpperTorso') assert(torso,'NPC_LOD_TORSO_MISSING') local dtSum,frames=0,0 local started=os.clock() repeat local dt=game:GetService('RunService').RenderStepped:Wait() if dt>0 then dtSum+=dt frames+=1 end until frames>=20 or os.clock()-started>=2 local slots={} local meshes,visibleMeshes,visibleParts=0,0,0 for _,part in ipairs(m:GetDescendants()) do if part:IsA('BasePart') then local visible=part.Transparency<0.95 and part.LocalTransparencyModifier<0.95 if part:IsA('MeshPart') then meshes+=1 if visible then visibleMeshes+=1 end end if visible then visibleParts+=1 end end end for _,slot in ipairs(m:GetChildren()) do if slot:IsA('Model') and string.sub(slot.Name,1,9)=='R15Asset_' then for _,part in ipairs(slot:GetDescendants()) do if part:IsA('BasePart') and part.Transparency<0.95 and part.LocalTransparencyModifier<0.95 then table.insert(slots,slot.Name) break end end end end table.sort(slots) local evidence={stage='far',targetDistance=100,observedDistance=(workspace.CurrentCamera.CFrame.Position-torso.Position).Magnitude,profile=m:GetAttribute('NpcAssetProfile'),touchEnabled=game:GetService('UserInputService').TouchEnabled,detailLimit=m:GetAttribute('NpcOutfitDetailLimit'),hiddenSlots=m:GetAttribute('OutfitLodHiddenCount'),visibleSlots=slots,totalMeshParts=meshes,visibleMeshParts=visibleMeshes,visibleBaseParts=visibleParts,renderFrameSamples=frames,observedFps=if dtSum>0 then frames/dtSum else nil,triangleCountVerified=false} return 'NPC_LOD_OBSERVATION '..game:GetService('HttpService'):JSONEncode(evidence)"
+  },
+  {
+    "type": "capture",
+    "name": "life_london_lod_far",
+    "expect": "동일 주민의 거리별 표시와 복귀를 비교한다. 실제 모바일 여부·가시 메시·프레임 표본은 직전 관측 기록에서 확인하며 삼각형 수 실측으로 간주하지 않는다."
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'NPC_RESIDENT_SCENE_MISSING') local m=nil for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d:IsDescendantOf(f) and d:GetAttribute('StudioResidentLodSample')==true then m=d break end end assert(m,'NPC_LOD_SAMPLE_MISSING') local torso=m:FindFirstChild('UpperTorso') assert(torso,'NPC_LOD_TORSO_MISSING') local p=torso.Position workspace:SetAttribute('ShotFov',55) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(0,0,20),p)) return 'NPC_LOD_CAMERA return'"
+  },
+  {
+    "type": "wait",
+    "ms": 4200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'NPC_RESIDENT_SCENE_MISSING') local m=nil for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d:IsDescendantOf(f) and d:GetAttribute('StudioResidentLodSample')==true then m=d break end end assert(m,'NPC_LOD_SAMPLE_MISSING') local torso=m:FindFirstChild('UpperTorso') assert(torso,'NPC_LOD_TORSO_MISSING') local dtSum,frames=0,0 local started=os.clock() repeat local dt=game:GetService('RunService').RenderStepped:Wait() if dt>0 then dtSum+=dt frames+=1 end until frames>=20 or os.clock()-started>=2 local slots={} local meshes,visibleMeshes,visibleParts=0,0,0 for _,part in ipairs(m:GetDescendants()) do if part:IsA('BasePart') then local visible=part.Transparency<0.95 and part.LocalTransparencyModifier<0.95 if part:IsA('MeshPart') then meshes+=1 if visible then visibleMeshes+=1 end end if visible then visibleParts+=1 end end end for _,slot in ipairs(m:GetChildren()) do if slot:IsA('Model') and string.sub(slot.Name,1,9)=='R15Asset_' then for _,part in ipairs(slot:GetDescendants()) do if part:IsA('BasePart') and part.Transparency<0.95 and part.LocalTransparencyModifier<0.95 then table.insert(slots,slot.Name) break end end end end table.sort(slots) local evidence={stage='return',targetDistance=20,observedDistance=(workspace.CurrentCamera.CFrame.Position-torso.Position).Magnitude,profile=m:GetAttribute('NpcAssetProfile'),touchEnabled=game:GetService('UserInputService').TouchEnabled,detailLimit=m:GetAttribute('NpcOutfitDetailLimit'),hiddenSlots=m:GetAttribute('OutfitLodHiddenCount'),visibleSlots=slots,totalMeshParts=meshes,visibleMeshParts=visibleMeshes,visibleBaseParts=visibleParts,renderFrameSamples=frames,observedFps=if dtSum>0 then frames/dtSum else nil,triangleCountVerified=false} return 'NPC_LOD_OBSERVATION '..game:GetService('HttpService'):JSONEncode(evidence)"
+  },
+  {
+    "type": "capture",
+    "name": "life_london_lod_return",
+    "expect": "동일 주민의 거리별 표시와 복귀를 비교한다. 실제 모바일 여부·가시 메시·프레임 표본은 직전 관측 기록에서 확인하며 삼각형 수 실측으로 간주하지 않는다."
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'NPC_RESIDENT_SCENE_MISSING') local m=nil for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d:IsDescendantOf(f) and d:GetAttribute('StudioResidentLodSample')==true then m=d break end end assert(m,'NPC_LOD_SAMPLE_MISSING') local torso=m:FindFirstChild('UpperTorso') assert(torso,'NPC_LOD_TORSO_MISSING') m:SetAttribute('StudioResidentLodSample',nil) return 'NPC_LOD_SAMPLE_CLEANUP'"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
     "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end local f=workspace:FindFirstChild('PortScene') local list={} for _,d in ipairs(game:GetService('CollectionService'):GetTagged('MareResident')) do if d.Parent then table.insert(list,d) end end table.sort(list,function(a,b) return a:GetAttribute('ResidentName')<b:GetAttribute('ResidentName') end) local m=list[2] assert(m and f and m:IsDescendantOf(f),'NPC_RESIDENT_CAPTURE_TARGET_MISSING') local p=m:GetPivot().Position workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,9),p+Vector3.new(0,2.5,0))) return 'CLOSE prop='..tostring(m:GetAttribute('HeldProp'))..' job='..tostring(m:GetAttribute('ResidentJob'))..' ['..tostring(m:GetAttribute('ResidentEvent'))..'] '..tostring(m:GetAttribute('ResidentActivity'))..' | 일과: '..__cut(tostring(m:GetAttribute('ResidentAgenda')),600)..' | '..tostring(m:GetAttribute('ResidentName'))..' '..tostring(m:GetAttribute('DailyRoutine'))..' '..tostring(m:GetAttribute('Activity'))..' | '..string.gsub(tostring(m:GetAttribute('ResidentBubbleText')),'<[^>]+>','')"
   },
   {
