@@ -10335,7 +10335,14 @@ function PortScene.build(info, onFacility)
 						local rightBottom = right.Position.Y - right.Size.Y * 0.5
 						local support = math.clamp(0.5 + (rightBottom - leftBottom) * 1.5, 0.25, 0.75)
 						w.contactTarget = leftY * support + rightY * (1 - support) - w.contactFloorY
+						-- [관절 접지 입력] 기존 지면 검사 주기에만 갱신하고 실패 시 평탄 기준으로 복귀한다.
+						w.model:SetAttribute("ResidentGroundLeft", leftHit.Normal)
+						w.model:SetAttribute("ResidentGroundRight", rightHit.Normal)
+						w.model:SetAttribute("ResidentGroundDifference", math.clamp(leftY - rightY, -0.5, 0.5))
 					else
+						w.model:SetAttribute("ResidentGroundLeft", nil)
+						w.model:SetAttribute("ResidentGroundRight", nil)
+						w.model:SetAttribute("ResidentGroundDifference", nil)
 						-- 지면이 한쪽이라도 유효하지 않으면 기존 중심 지면 검사로 돌아간다.
 						local ground = workspace:Raycast(Vector3.new(at.X, w.contactFloorY + 3, at.Z),
 							Vector3.new(0, -6, 0), animalGround)
