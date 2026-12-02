@@ -5990,3 +5990,18 @@ test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 �
   assert.match(game,/if tabId == "harbor" and sectionPage == "trade" then\s+tabId = "market"\s+sectionPage = "news"/);
   assert.match(game,/elseif tabId == "market" and table.find\(\{ "guild", "board", "post", "news", "mail" \}, sectionPage\) then\s+H\.marketPage = sectionPage/);
 });
+
+ test('선단 구매·보유함 관리·출항 보급은 담당 메뉴에 분리한다',()=>{
+ const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
+ const harbor=game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.crew()')[0];
+ const captain=game.split('function RENDERERS.status()')[1].split('local function renderYard(page)')[0];
+ const yard=game.split('local function renderYard(page)')[1].split('function openYardHall()')[0];
+ for(const action of ['HireCrew','BuySupplies']) { assert.ok(harbor.includes('call("'+action+'"')); assert.ok(!yard.includes('call("'+action+'"')); }
+ for(const action of ['SetFlagship','SellFleetShip','DismissEscort']) { assert.ok(captain.includes('call("'+action+'"')); assert.ok(!yard.includes('call("'+action+'"')); }
+ for(const action of ['BuyEscort','BuyFleetShip','BuyShip','Repair']) assert.ok(yard.includes('call("'+action+'"'));
+ assert.ok(captain.includes('local rows = math.ceil(7 / cols)'));
+ assert.ok(captain.includes('openTab("yard", nil, nil, "fleet")'));
+ assert.ok(yard.includes('openTab("status", nil, nil, "fleet")'));
+ assert.ok(yard.includes('openTab("harbor", nil, nil, "depart")'));
+ for(const action of ['HireCrew','BuySupplies','SetFlagship','SellFleetShip','DismissEscort','BuyEscort','BuyFleetShip']) assert.equal(game.split('call("'+action+'"').length-1,1,action);
+});
