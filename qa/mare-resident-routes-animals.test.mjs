@@ -112,6 +112,31 @@ test('시장과 여가 정차 위치는 기존 주민 수를 유지하며 안전
   assert.equal(cases,4096);
 });
 
+
+test('주민 경사 보정은 양발 지지 비율과 회전 한도를 유지하고 평지로 복귀한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['SetAttribute("ResidentGroundLeft", leftHit.Normal)','SetAttribute("ResidentGroundRight", rightHit.Normal)','math.clamp(leftY - rightY, -0.5, 0.5)','SetAttribute("ResidentGroundDifference", nil)'])assert.ok(scene.includes(pin),pin);
+  for(const pin of ['model.Name == "Villager" and not companionMove and not run and moveEffort ~= nil','local plantL, plantR = 1 - liftL, 1 - liftR','local alphaGround = 1 - math.exp(-10 * turnDt)','math.max(0, stepDelta) * 0.28 * plantL','math.max(0, -stepDelta) * 0.28 * plantR','math.clamp(stepDelta * 0.12, -0.06, 0.06)'])assert.ok(pose.includes(pin),pin);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  let cases=0;
+  for(const x of [-.7,-.3,0,.3,.7])for(const z of [-.7,-.3,0,.3,.7])for(const d of [-.5,-.2,0,.2,.5])for(let i=0;i<24;i++){
+    const phase=i*Math.PI/12,s=Math.sin(phase),l=1-Math.max(0,s),r=1-Math.max(0,-s);
+    const pitch=clamp(Math.atan2(z,.8),-.22,.22)*l,roll=clamp(Math.atan2(-x,.8),-.18,.18)*r;
+    const kl=Math.max(0,d)*.28*l,kr=Math.max(0,-d)*.28*r;
+    assert.ok(Math.abs(pitch)<=.22+1e-9&&Math.abs(roll)<=.18+1e-9);
+    assert.ok(kl>=0&&kr>=0&&Math.max(kl,kr)<=.14+1e-9&&kl*kr===0);
+    assert.ok(Math.max(kl,kr)*.35<=.049+1e-9&&Math.abs(clamp(d*.12,-.06,.06))<=.06);
+    if(d===0)assert.equal(kl+kr,0);
+    cases++;
+  }
+  for(const dt of [1/20,1/30,1/60,1/120]){
+    let value=.5;
+    for(let i=0;i<Math.ceil(1/dt);i++){const before=value;value+=(0-value)*(1-Math.exp(-10*dt));assert.ok(value>=0&&value<=before);}
+    assert.ok(value<.001);
+  }
+  assert.equal(cases,3000);
+});
+
 test('지역 물류는 승인된 시설 진입로와 안전한 구간만 사용하고 왕복 적재를 구분한다',()=>{
   for(const pin of ['info.districtAccess = {}','table.insert(info.districtAccess, { kind = target.kind, points = entry })','access.kind == "workshop"','access.kind == "market"','not marketOpen or not marketAccess','for j = #marketAccess, 1, -1 do','logisticsStops = stops','if offset ~= Vector3.zero then break end','crossesCanal(a, b) or blocked','math.ceil(delta.Magnitude / 12)','if not bendFound then clear = false; break end','walker.logisticsPlan = { points = points, lengths = lengths }','NpcLogisticsReady','NpcLogisticsBlocked','local loaded = t < cycle + dwell * 0.5 or t >= total - dwell * 0.5','not w.logisticsPlan or w.logisticsLoaded']) assert.ok(scene.includes(pin),pin);
   let cases=0;
