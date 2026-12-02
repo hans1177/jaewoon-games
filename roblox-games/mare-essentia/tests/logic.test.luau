@@ -76,8 +76,8 @@ local function check(name, cond, detail)
 end
 
 -- [검사 범위] 기본 실행은 기존 전체 검사, CI는 독립 국가 장기검사와 나머지를 병렬 실행한다.
-local testScope = ...
-assert(testScope == nil or testScope == "core" or testScope == "nations", "unknown logic test scope")
+local testScope, shardArg, shardsArg = ...
+assert(testScope == nil or testScope == "core" or testScope == "nations" or testScope == "views", "unknown logic test scope")
 
 -- 국가 시뮬: 국가별 지도자·정치 체제·후계·외교·문화 사슬 ----------------------------
 local function countSovereigns(st: any)
@@ -351,6 +351,65 @@ if testScope == "nations" then
 	testNations()
 	print(string.format("\n국가 검사 통과 %d, 실패 %d", passed, failed))
 	if failed > 0 then error("nation tests failed") end
+	return
+end
+
+-- 15. 모든 나라로 여러 행동을 해도 화면 정보(View)를 만들 수 있어야 한다 -------------------------
+local function testNationViews(shard: number, shards: number)
+	local D: any = D
+	local S: any = S
+	local check: any = check
+	local ctx: any = ctx
+	local names = {}
+	for name in handlers do
+		table.insert(names, name)
+	end
+	table.sort(names)
+	local skip = { Hunt = true, ChallengeBoss = true }
+	local firstFail = nil
+	local nations = {}
+	for nid in D.Ports.Nations do table.insert(nations, nid) end
+	table.sort(nations)
+	local tested = 0
+	for ni, nid in nations do
+		if (ni - 1) % shards + 1 ~= shard then continue end
+		for _, year in { 1650, 1750 } do
+			tested += 1
+			print(string.format("MARE_VIEW_CASE_BEGIN shard=%d/%d nation=%s year=%d", shard, shards, nid, year))
+			local st = S.State.new(nid, year)
+			st.coins = 5000
+			st.fame = 200
+			for round = 1, 3 do
+				for index, name in names do
+					if index == 1 or index % 25 == 0 then print(string.format("MARE_VIEW_PROGRESS nation=%s year=%d round=%d handler=%d/%d name=%s", nid, year, round, index, #names, name)) end
+					if not skip[name] then
+						local payloads = { {}, { id = "x" }, { index = 1 }, { eventId = "lc_1", choice = 1 }, { portId = st.portId } }
+						for _, pl in payloads do
+							pcall(handlers[name], st, pl, ctx)
+						end
+						local okV, err = pcall(S.View.build, st, ctx)
+						if not okV and not firstFail then
+							firstFail = string.format("%s/%d after %s: %s", nid, year, name, tostring(err))
+						end
+					end
+				end
+			end
+		end
+	end
+	local expected = 0
+	for ni = 1, #nations do if (ni - 1) % shards + 1 == shard then expected += 2 end end
+	check("view smoke covers assigned nations and years", tested == expected and tested > 0, tested)
+	check("view builds for every nation after any action", firstFail == nil, firstFail)
+	print(string.format("MARE_VIEW_CASES_DONE shard=%d/%d cases=%d", shard, shards, tested))
+end
+
+
+if testScope == "views" then
+	local shard, shards = tonumber(shardArg) or 0, tonumber(shardsArg) or 0
+	assert(shard >= 1 and shard <= shards and shard % 1 == 0 and shards % 1 == 0, "invalid view shard")
+	testNationViews(shard, shards)
+	print(string.format("\n화면 검사 통과 %d, 실패 %d", passed, failed))
+	if failed > 0 then error("view tests failed") end
 	return
 end
 
@@ -2286,7 +2345,9 @@ do
 	check("garbage rejected", S.State.sanitize("hello") == nil and S.State.sanitize({ nationId = "mars" }) == nil)
 end
 end
+print("MARE_LOGIC_SECTION=CoreWorld")
 testCoreWorld()
+print("MARE_LOGIC_SECTION_DONE=CoreWorld")
 
 -- [로직 회귀검사 분리] 동일한 검증·호출 순서를 유지하고 Luau 타입 추론 범위를 구획한다.
 local function testGrowthAndDiscovery()
@@ -2853,7 +2914,9 @@ do
 	end
 end
 end
+print("MARE_LOGIC_SECTION=GrowthAndDiscovery")
 testGrowthAndDiscovery()
+print("MARE_LOGIC_SECTION_DONE=GrowthAndDiscovery")
 
 -- [로직 회귀검사 분리] 동일한 검증·호출 순서를 유지하고 Luau 타입 추론 범위를 구획한다.
 local function testSpecialties()
@@ -3471,7 +3534,9 @@ do
 	print(string.format("  info: 정원 탐험 발견 횟수 일반 %d / 식물학자 %d (400회)", plain, botan))
 end
 end
+print("MARE_LOGIC_SECTION=Specialties")
 testSpecialties()
+print("MARE_LOGIC_SECTION_DONE=Specialties")
 
 -- [로직 회귀검사 분리] 동일한 검증·호출 순서를 유지하고 Luau 타입 추론 범위를 구획한다.
 local function testEconomyAndPorts()
@@ -4088,7 +4153,9 @@ end
 end
 if testScope ~= "core" then testNations() end
 
+print("MARE_LOGIC_SECTION=EconomyAndPorts")
 testEconomyAndPorts()
+print("MARE_LOGIC_SECTION_DONE=EconomyAndPorts")
 
 -- [로직 회귀검사 분리] 동일한 검증·호출 순서를 유지하고 Luau 타입 추론 범위를 구획한다.
 local function testKnowledgeAndHistory()
@@ -4216,38 +4283,7 @@ do
 	check("sea routes start/end near ports", okEnds)
 end
 
--- 15. 모든 나라로 여러 행동을 해도 화면 정보(View)를 만들 수 있어야 한다 -------------------------
-do
-	local names = {}
-	for name in handlers do
-		table.insert(names, name)
-	end
-	table.sort(names)
-	local skip = { Hunt = true, ChallengeBoss = true }
-	local firstFail = nil
-	for nid, nation in D.Ports.Nations do
-		for _, year in { 1650, 1750 } do
-			local st = S.State.new(nid, year)
-			st.coins = 5000
-			st.fame = 200
-			for round = 1, 3 do
-				for _, name in names do
-					if not skip[name] then
-						local payloads = { {}, { id = "x" }, { index = 1 }, { eventId = "lc_1", choice = 1 }, { portId = st.portId } }
-						for _, pl in payloads do
-							pcall(handlers[name], st, pl, ctx)
-						end
-						local okV, err = pcall(S.View.build, st, ctx)
-						if not okV and not firstFail then
-							firstFail = string.format("%s/%d after %s: %s", nid, year, name, tostring(err))
-						end
-					end
-				end
-			end
-		end
-	end
-	check("view builds for every nation after any action", firstFail == nil, firstFail)
-end
+if testScope ~= "core" then testNationViews(1, 1) end
 
 -- 지식 트리(보고·인과·효과) -------------------------------------------------------
 do
@@ -4875,7 +4911,9 @@ do
 	check("지식: 화면에 지식 트리가 담김", view.knowledge ~= nil and #view.knowledge.disciplines == #K.Disciplines, tostring(view.knowledge))
 end
 end
+print("MARE_LOGIC_SECTION=KnowledgeAndHistory")
 testKnowledgeAndHistory()
+print("MARE_LOGIC_SECTION_DONE=KnowledgeAndHistory")
 
 -- [로직 회귀검사 분리] 동일한 검증·호출 순서를 유지하고 Luau 타입 추론 범위를 구획한다.
 local function testBoardingRules()
@@ -5411,7 +5449,9 @@ do
 		tostring(total) .. "/" .. tostring(englishCount) .. "/" .. tostring(broken))
 end
 end
+print("MARE_LOGIC_SECTION=BoardingRules")
 testBoardingRules()
+print("MARE_LOGIC_SECTION_DONE=BoardingRules")
 
 -- [로직 회귀검사 분리] 동일한 검증·호출 순서를 유지하고 Luau 타입 추론 범위를 구획한다.
 local function testCardsAndArt()
@@ -5747,7 +5787,9 @@ do -- 전투 보상 지역 카드: 6개 해역 모두 후보 카드가 있고 �
 	check("전투 보상 출처 정의 (naval/ground)", CBk.SOURCES.naval ~= nil and CBk.SOURCES.ground ~= nil)
 end
 end
+print("MARE_LOGIC_SECTION=CardsAndArt")
 testCardsAndArt()
+print("MARE_LOGIC_SECTION_DONE=CardsAndArt")
 
 -- [교역 재미] 신상품·축제·라이벌·상회 등급·희귀 화물
 local function testTradeFun()
@@ -5996,7 +6038,9 @@ testDiscoveryForms()
 
 	end
 end
+print("MARE_LOGIC_SECTION=TradeFun")
 testTradeFun()
+print("MARE_LOGIC_SECTION_DONE=TradeFun")
 
 -- [서버 편성] 입장 요청의 임의 체력·위험도·적 수는 무시하고 서버 탐험지 정의만 사용한다.
 do
