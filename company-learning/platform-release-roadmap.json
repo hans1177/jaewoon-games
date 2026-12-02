@@ -1,5 +1,5 @@
 {
-  "version": 613,
+  "version": 614,
   "status": "OWNER_DIRECT_LOCKED",
   "policySource": "company-learning/platform-release-roadmap.json",
   "recordedAt": "2026-10-26",
@@ -7853,6 +7853,14 @@
     }
   },
   "changeRecord": {
+    "ownerCommonAssetMaster20261201": {
+      "authority": "OWNER_DIRECTIVE_2026-12-01",
+      "policyPath": "assetProductionParallelContract.parallelism.qualityFirstDevelopment.commonHighQualityMaster",
+      "scope": "ASSET_AUTHORING_ONLY",
+      "existingDeviceAdaptationAndRegisteredBindingsPreserved": true,
+      "implementationOrRuntimePassClaimed": false,
+      "existingF0F9SecurityLicenseAndReleaseGatesUnchanged": true
+    },
     "centralContextRecovery20261125": {
       "scope": "RESTORE_EXISTING_CANONICAL_PREFLIGHT_VALIDATION",
       "retiredLauncher": ".github/workflows/artbook-free-department-bots.yml",
@@ -16302,6 +16310,19 @@
           "DEMAND_BOUND_MISSING_ASSET"
         ],
         "qualityBeforeVolume": true,
+        "commonHighQualityMaster": {
+          "authority": "OWNER_DIRECTIVE_2026-12-01",
+          "scope": "ALL_INTERNAL_VISUAL_ASSET_AND_MOTION_AUTHORING",
+          "singleHighQualityMasterPerAssetIdentity": true,
+          "separateDeviceSpecificArtAuthoringForbidden": true,
+          "existingAutomaticDeviceQualityAdaptationRequired": true,
+          "automatedDeviceDerivativesFromSameMasterAllowed": true,
+          "existingRegisteredDeviceVariantsAndBindingsPreserved": true,
+          "platformNativeCompatibilityAndMeasuredMobileQaRequired": true,
+          "visualIdentityAndGameplaySemanticsPreserved": true,
+          "newOptimizationPipelineForbidden": true,
+          "existingLicenseAndProvenanceRulesUnchanged": true
+        },
         "recommendedVolumeBlocksQuality": false,
         "quantityQuotaRequiresNewAsset": false,
         "currentConsumerEvidenceRequired": true,
