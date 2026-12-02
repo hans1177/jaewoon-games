@@ -2519,15 +2519,16 @@ function H.layoutBook()
   local nextChip = H.nextStepChip
   local nextH = if live and nextChip and nextChip.Parent == mainInner and nextChip.Visible then H.mobileUI.TouchMin + 4 else 0
   local tabsTop = headerH + nextH
+  local rail = not (grp.name == "교역" and width <= height)
   local narrowRail = width < 600
   local railW = if narrowRail then math.clamp(math.floor(width * 0.19), 58, 78)
     elseif width < 700 then H.mobileUI.RailCompact
     else math.clamp(math.floor(width * H.mobileUI.RailRatio), H.mobileUI.RailMin, H.mobileUI.RailMax)
-  local iconAbove = width < 700
-  local tabH = if narrowRail then 66 elseif iconAbove then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin
+  local iconAbove = rail and width < 700
+  local tabH = if not rail then H.mobileUI.TouchMin elseif narrowRail then 66 elseif iconAbove then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin
   local gap = H.mobileUI.Gap
-  local bodyX = if tabs then railW + 12 else 6
-  local bodyY = tabsTop + 6
+  local bodyX = if tabs and rail then railW + 12 else 6
+  local bodyY = tabsTop + (if tabs and not rail then tabH + 12 else 6)
   local bottomInset = 6
   local recent = H.recentTab
   local showRecent = status and recent and recent ~= currentTab and TAB_NAME[recent] ~= nil and width >= 380 and (not statusInline or width >= 760) and groupOf(recent) ~= grp
@@ -2558,6 +2559,7 @@ function H.layoutBook()
 
   local list = H.tabStrip:FindFirstChildOfClass("UIListLayout")
   if list then
+    list.FillDirection = if rail then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
     list.Padding = UDim.new(0, gap)
   end
   tabBar.AnchorPoint = Vector2.zero
@@ -2568,12 +2570,14 @@ function H.layoutBook()
     nextChip.Size = UDim2.new(1, -12, 0, H.mobileUI.TouchMin)
   end
   tabBar.Position = UDim2.fromOffset(6, tabsTop + 4)
-  tabBar.Size = UDim2.new(0, railW, 1, -tabsTop - 10)
-  local tabWidth = railW - 5
+  local visibleW = math.max(1, width - 12)
+  tabBar.Size = if rail then UDim2.new(0, railW, 1, -tabsTop - 10) else UDim2.fromOffset(visibleW, tabH + 6)
+  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), H.mobileUI.TabMin, H.mobileUI.TabMax)
   H.tabWidth = tabWidth
-  local total = tabCount * tabH + math.max(0, tabCount - 1) * gap
-  H.tabStrip.CanvasSize = UDim2.fromOffset(0, total)
-  local viewport = math.max(1, height - tabsTop - 10)
+  H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
+  local total = tabCount * (if rail then tabH else tabWidth) + math.max(0, tabCount - 1) * gap
+  H.tabStrip.CanvasSize = if rail then UDim2.fromOffset(0, total) else UDim2.fromOffset(total, 0)
+  local viewport = if rail then math.max(1, height - tabsTop - 10) else visibleW
   H.tabStrip.ScrollingEnabled = total > viewport
   H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 5 else 0
   H.tabStrip.ScrollBarImageTransparency = if H.tabStrip.ScrollingEnabled then 0 else 1
@@ -2584,8 +2588,8 @@ function H.layoutBook()
       local caption = button:FindFirstChild("PrintedCaption")
       local rule = button:FindFirstChild("ActiveTabRule")
       if rule then
-        rule.Position = UDim2.fromOffset(2, 5)
-        rule.Size = UDim2.new(0, 3, 1, -10)
+        rule.Position = if rail then UDim2.fromOffset(2, 5) else UDim2.new(0, 8, 1, -4)
+        rule.Size = if rail then UDim2.new(0, 3, 1, -10) else UDim2.new(1, -16, 0, 3)
       end
       if icon then
         icon.Size = UDim2.fromOffset(H.mobileUI.MenuIcon, H.mobileUI.MenuIcon)
@@ -2604,15 +2608,15 @@ function H.layoutBook()
     end
   end
   local selectedIndex = table.find(grp.tabs, currentTab) or 1
-  local stride = tabH + gap
+  local stride = (if rail then tabH else tabWidth) + gap
   local selectedStart = (selectedIndex - 1) * stride
   local selectedEnd = selectedStart + stride - gap
-  local signature = Vector2.new(stride, viewport)
+  local signature = Vector2.new(if rail then -stride else stride, viewport)
   if H.lastTabLayoutId ~= currentTab or H.lastTabViewport ~= signature then
-    local old = H.tabStrip.CanvasPosition.Y
+    local old = if rail then H.tabStrip.CanvasPosition.Y else H.tabStrip.CanvasPosition.X
     local desired = if selectedStart < old then selectedStart elseif selectedEnd > old + viewport then selectedEnd - viewport else old
     local offset = math.clamp(desired, 0, math.max(0, total - viewport))
-    H.tabStrip.CanvasPosition = Vector2.new(0, offset)
+    H.tabStrip.CanvasPosition = if rail then Vector2.new(0, offset) else Vector2.new(offset, 0)
     H.lastTabLayoutId, H.lastTabViewport = currentTab, signature
   end
   content.Position = UDim2.fromOffset(bodyX, bodyY)
