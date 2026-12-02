@@ -647,6 +647,28 @@ def inspect(path, kind=None):
             if t.get("bright", 0.5) > 0.96 and t.get("sat", 1) < 0.03:
                 rep["warn"].append(f"텍스처 {t['name']} 하얗게 빠짐 의심")
     rep["texMemMB"] = round(texmem / 1048576, 2)
+    # [모바일 정적 비용] 실제 메시 인스턴스를 포함한 삼각형/프리미티브와
+    # 디코딩 가능한 텍스처의 비압축 RGBA 밉맵 추정치만 보고한다.
+    # 기존 예산을 유지하며 GPU 드로콜·실측 FPS·실제 메모리 승인으로 사용하지 않는다.
+    image_count = len(g.j.get("images", []))
+    decoded_count = sum(1 for t in rep["textures"] if t.get("w", 0) > 0 and t.get("h", 0) > 0 and not t.get("error"))
+    missing_count = max(0, image_count - decoded_count)
+    rep["mobileEstimate"] = {
+        "scope": "STATIC_SINGLE_MODEL_ONLY",
+        "triangleBudget": b["tris"],
+        "triangleBudgetConfirmed": b["sure"],
+        "triangleBudgetRatio": round(rep["tris"] / b["tris"], 3),
+        "trianglePrimitiveInstances": len(prims),
+        "skinnedPrimitiveInstances": sum(1 for p in prims if p["skinned"]),
+        "decodedTextureCount": decoded_count,
+        "unmeasuredTextureCount": missing_count,
+        "estimatedRgbaMipBytes": texmem,
+        "textureEstimateComplete": missing_count == 0,
+        "runtimeVerified": False,
+    }
+    if missing_count:
+        rep["warn"].append(f"텍스처 {missing_count}장 메모리 미측정 — 모바일 비용 확정 불가")
+
     # 색 빠짐: 텍스처 없는 재질이 흰색이면(배 색 흰색 빠짐과 같은 종류)
     white = []
     for mi, m in enumerate(g.j.get("materials", [])):
@@ -705,6 +727,9 @@ def show(rep):
          f"- 삼각형 {rep['tris']} · 점 {rep['verts']} · 재질 {rep['materials']} · 텍스처 {len(rep['textures'])}장 {rep['texMemMB']}MB · 뼈 {rep['bones']}",
          f"- 크기 {rep.get('size_m')}m (스터드 {rep.get('size_stud_if_m')}) · 긴 축 {rep.get('long')} · 원점 치우침 {rep.get('originOff')}",
          f"- 메쉬: 조각 {rep['faults'].get('pieces')} · 구멍 변 {rep['faults'].get('openEdges')} · 뒤집힘 의심 {rep['faults'].get('flippedEdges')} · 겹친 점 {rep['faults'].get('dupVerts')}"]
+    if rep.get("mobileEstimate"):
+        mobile_cost = rep["mobileEstimate"]
+        L.append(f"- 모바일 정적 추정: 삼각형 예산 비율 {mobile_cost['triangleBudgetRatio']:.2f}배 · 삼각형 프리미티브 인스턴스 {mobile_cost['trianglePrimitiveInstances']} · 미측정 텍스처 {mobile_cost['unmeasuredTextureCount']}장 · 실제 기기 검증 아님")
     if rep.get("rig"):
         L.append(f"- 리그: {rep['rig']} · 빠진 표준 뼈 {rep.get('rigMissing')} · 묶임 {rep.get('weights')}")
     if rep["anims"]:
