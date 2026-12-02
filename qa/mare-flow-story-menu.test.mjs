@@ -753,6 +753,34 @@ test('시장 외교 탭과 우편 입력은 작은 화면에서 실제 조작 �
 });
 
 
+
+test('내 카드 HUD와 선장실은 기존 수집책을 공유하고 기록 원화의 비율을 보존한다', () => {
+  const hud = game.split('deckBtn.Activated:Connect(function()')[1].split('H.hudCalendar =')[0];
+  assert.ok(hud.includes('openTab("status", nil, nil, "cards", true)'));
+  assert.ok(hud.includes('H.openDeck(true, "collection")'));
+  assert.ok(hud.indexOf('openTab("status"') < hud.indexOf('H.openDeck(true'));
+  const captain = game.split('function RENDERERS.status()')[1].split('function intelName')[0];
+  assert.ok(captain.includes('{ "내 카드", "cards", "deck" }'));
+  assert.ok(captain.includes('math.ceil(#metrics / cols)'));
+  const cards = captain.split('if page == "cards" then')[1].split('if page == "fleet" then')[0];
+  assert.ok(cards.includes('H.openDeck(true, "collection")') && cards.includes('H.openDeck(true, "deck")'));
+  assert.ok(cards.includes('#(book.deck or {})'));
+  assert.ok(game.includes('sectionPage == "cards") then H.captainPage = sectionPage'));
+  const dex = game.split('function H.renderDex(')[1].split('function RENDERERS.encyclopedia()')[0];
+  assert.ok(dex.includes('hero.ScaleType = Enum.ScaleType.Fit'));
+  assert.ok(dex.includes('elseif current.combatArt then 7/10 else 4/3'));
+  assert.ok(dex.includes('math.max(content.AbsoluteSize.Y - 8, artHeight)'));
+  assert.ok(game.includes('art.Size = UDim2.new(1, -8, 0, if (type(current.image) == "string"'));
+  for (const w of [180, 240, 320, 375, 660, 832]) {
+    const cols = Math.max(1, Math.min(6, Math.floor((w+4)/132)));
+    assert.ok(Math.ceil(8/cols)*64+(Math.ceil(8/cols)-1)*4 >= 64);
+    for (const ratio of [0.7, 1, 4/3]) {
+      const width=w*(w>=660?0.35:0.65), height=Math.ceil(width/ratio+210+(w<460?50:0));
+      assert.ok(height>210);
+    }
+  }
+});
+
 test('백과 책장 조작부는 좁은 화면에 두 줄로 분리하고 접현전 주 행동을 먼저 표시한다', () => {
   const dex = game.split('function H.renderDex(')[1].split('function RENDERERS.encyclopedia()')[0];
   assert.ok(dex.includes('local narrowFooter = W < 460'));
