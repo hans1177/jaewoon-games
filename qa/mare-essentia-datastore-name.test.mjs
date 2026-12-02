@@ -900,7 +900,14 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   assert.ok(upload.includes('rec.grantedUniverseId=universeId'));
   assert.ok(upload.includes('if(provenance&&!(rec.sha256===sha'));
   assert.ok(upload.includes('receipts[t.name]?.granted===true&&receipts[t.name]?.grantedUniverseId===universeId'), '실제 승인과 대상 Universe가 일치한 음원만 게임에 연결한다');
-  assert.ok(Object.keys(receipts).length >= 100,'기존 오디오 100종 영수증 보존');
+  // 오너가 제거를 요청한 제재 음원만 제외하고 나머지 99종을 모두 검증한다.
+  const activeTracks=JSON.parse(readText('roblox-games/mare-essentia/audio/manifest.json')).tracks;
+  assert.ok(Object.keys(receipts).length >= 99,'제재 음원 제외 기존 오디오 99종 영수증 보존');
+  assert.deepEqual(activeTracks.map(track=>track.name).sort(),Object.keys(receipts).sort());
+  assert.ok(!Object.hasOwn(receipts,'music_region_w_africa'));
+  assert.ok(!audioIds.includes('76106524394354'));
+  assert.ok(!activeTracks.some(track=>track.name==='music_region_w_africa'));
+  assert.ok(upload.includes("throw Error('AUDIO_RETIRED_ASSET_PRESENT')"));
   for(const [name, receipt] of Object.entries(receipts)) {
     assert.equal(audioIds.includes(name+'="rbxassetid://'+receipt.assetId+'"'),true,'등록 음원 ID 원본 보존: '+name);
   }
