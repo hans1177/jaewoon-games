@@ -328,7 +328,7 @@ jobs:
         with:
           name: mare-logic-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/mare-logic-logs/
-          retention-days: 3
+          retention-days: 1
           if-no-files-found: warn
       - name: Port quality table
         run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20
