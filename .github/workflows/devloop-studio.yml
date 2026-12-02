@@ -33,6 +33,11 @@ on:
         required: false
         default: ''
         type: string
+      source_retry:
+        description: 최신 소스 변경으로 인한 기존 검사 재요청 여부 (최대 1회)
+        required: false
+        default: false
+        type: boolean
       port_batch:
         description: 전수 촬영 (0=기존 검사, 1~19 항구, 20~79 탐험, 80~106 해역, 107~146 기능, 147~327 항구 변형, 328~475 지상 기후, 476~502 해상 기상, 503~525 이야기)
         required: false
@@ -552,6 +557,7 @@ jobs:
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         env:
           GH_TOKEN: ${{ github.token }}
+          STUDIO_SOURCE_RETRY: ${{ inputs.source_retry || false }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           NVIDIA_FREE_TIER_VERIFIED: ${{ vars.NVIDIA_FREE_TIER_VERIFIED || 'NO' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -568,14 +574,53 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $sourceSha -cnotmatch '^[a-f0-9]{40}$') { throw 'STUDIO_CHECKOUT_SHA_UNVERIFIED' }
           # [최신 메인] 후보·공용 모션의 고정 소스는 기존 검증을 유지하고 일반 게임 촬영만 최신 main과 대조한다.
           $checkMainFreshness = ([string]$env:STUDIO_CANDIDATE_REF) -eq '' -and -not $env:STUDIO_MOTION_ATOM
+          # [정본 비교] 등록 대기 목록만 런타임 비의존 파일로 확인됐다. 그 밖의 변경은 허용하지 않는다.
+          function Get-StudioSourceFreshness([string]$expected, [string]$current) {
+            if ($expected -cnotmatch '^[a-f0-9]{40}$' -or $current -cnotmatch '^[a-f0-9]{40}$') { return 'UNVERIFIED' }
+            if ($expected -ceq $current) { return 'CURRENT' }
+            & git -C main fetch --no-tags --depth=1 --filter=blob:none origin $current 2>&1 | Out-Host
+            if ($LASTEXITCODE -ne 0) { return 'UNVERIFIED' }
+            & git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json'
+            $diffExit = $LASTEXITCODE
+            if ($diffExit -eq 0) { return 'CURRENT' }
+            if ($diffExit -eq 1) { return 'STALE' }
+            return 'UNVERIFIED'
+          }
+          # [최신 소스 재요청] 일반 촬영만 최대 한 번, 실제 소스 변경이 확인된 경우 기존 공식 실행기를 재호출한다.
+          # 후보·모션·전수 촬영, 동일 실행 재실행 및 전달 결과 불명은 자동 재호출하지 않는다.
+          function Request-StudioLatestSource {
+            if ($env:STUDIO_SOURCE_RETRY -eq 'true' -or $env:GITHUB_RUN_ATTEMPT -ne '1' -or
+                $env:GITHUB_REF -cne 'refs/heads/main' -or $env:STUDIO_PORT_BATCH -ne '0' -or -not $checkMainFreshness) {
+              Write-Host 'STUDIO_SOURCE_RETRY=NOT_ELIGIBLE'; return
+            }
+            if ($env:CAP_GAME -cne 'mare-essentia' -or $env:CAP_SCRIPT -cnotmatch '^roblox-games/mare-essentia/tools/devloop/studio-scripts/[a-z0-9-]+\.json$') {
+              Write-Host 'STUDIO_SOURCE_RETRY=SCRIPT_UNVERIFIED'; return
+            }
+            foreach ($state in @('queued','pending','waiting','requested','in_progress')) {
+              $runs = & gh run list --repo $env:GITHUB_REPOSITORY --workflow devloop-studio.yml --status $state --limit 50 --json databaseId
+              if ($LASTEXITCODE -ne 0) { Write-Host 'STUDIO_SOURCE_RETRY=QUEUE_UNVERIFIED'; return }
+              try { $rows = @($runs | ConvertFrom-Json) } catch { Write-Host 'STUDIO_SOURCE_RETRY=QUEUE_UNVERIFIED'; return }
+              if (@($rows | Where-Object { [string]$_.databaseId -ne $env:GITHUB_RUN_ID }).Count -gt 0) {
+                Write-Host 'STUDIO_SOURCE_RETRY=EXISTING_QUEUE'; return
+              }
+            }
+            & gh workflow run devloop-studio.yml --repo $env:GITHUB_REPOSITORY --ref main -f "game=$env:CAP_GAME" -f "script=$env:CAP_SCRIPT" -f source_retry=true
+            if ($LASTEXITCODE -eq 0) { Write-Host 'STUDIO_SOURCE_RETRY=REQUESTED' }
+            else { Write-Host 'STUDIO_SOURCE_RETRY=DISPATCH_UNVERIFIED' }
+          }
           if ($checkMainFreshness) {
             $currentMain = ([string](& gh api "repos/$env:GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')).Trim()
             if ($LASTEXITCODE -ne 0 -or $currentMain -cnotmatch '^[a-f0-9]{40}$') { throw 'STUDIO_MAIN_SHA_UNVERIFIED' }
-            if ($sourceSha -cne $env:GITHUB_SHA -or $sourceSha -cne $currentMain) {
-              Write-Host "STUDIO_STALE_SOURCE_AT_LAUNCH=$sourceSha current=$currentMain"
+            if ($sourceSha -cne $env:GITHUB_SHA) { throw 'STUDIO_CHECKOUT_SHA_UNVERIFIED' }
+            $fresh = Get-StudioSourceFreshness $sourceSha $currentMain
+            # 전수 촬영의 고정 회차는 원래 커밋 기준을 유지한다.
+            if ($env:STUDIO_PORT_BATCH -ne '0' -and $sourceSha -cne $currentMain) { $fresh = 'STALE' }
+            if ($fresh -ne 'CURRENT') {
+              Write-Host "STUDIO_STALE_SOURCE_AT_LAUNCH=$sourceSha current=$currentMain freshness=$fresh"
+              if ($fresh -eq 'STALE') { Request-StudioLatestSource }
               throw 'STUDIO_STALE_SOURCE_AT_LAUNCH'
             }
-            Write-Host "STUDIO_MAIN_SOURCE_FRESH_AT_LAUNCH=$sourceSha"
+            Write-Host "STUDIO_MAIN_SOURCE_FRESH_AT_LAUNCH=$sourceSha current=$currentMain"
           }
           if (([string]$env:STUDIO_CANDIDATE_REF) -ne '') {
             $prJson = & gh pr view $env:STUDIO_CANDIDATE_REF --repo $env:GITHUB_REPOSITORY --json headRefName,headRefOid,baseRefName,baseRefOid,state,headRepositoryOwner
@@ -989,7 +1034,15 @@ jobs:
               $env:STUDIO_MAIN_FRESHNESS = 'UNVERIFIED'
             } else {
               $env:STUDIO_MAIN_SHA_AT_ARCHIVE = $currentMain
-              $env:STUDIO_MAIN_FRESHNESS = if ($currentMain -ceq $sourceSha -and [string]$report.sourceRevision -ceq $sourceSha) { 'CURRENT' } else { 'STALE' }
+              # 촬영 결과의 원본 SHA는 그대로 보존하고 확인된 등록 대기 목록 차이만 허용한다.
+              if ([string]$report.sourceRevision -cne $sourceSha) {
+                $env:STUDIO_MAIN_FRESHNESS = 'UNVERIFIED'
+              } elseif ($env:STUDIO_PORT_BATCH -ne '0' -and $currentMain -cne $sourceSha) {
+                $env:STUDIO_MAIN_FRESHNESS = 'STALE'
+              } else {
+                $env:STUDIO_MAIN_FRESHNESS = Get-StudioSourceFreshness $sourceSha $currentMain
+              }
+              if ($env:STUDIO_MAIN_FRESHNESS -eq 'STALE') { Request-StudioLatestSource }
             }
             Write-Host "STUDIO_MAIN_FRESHNESS=$env:STUDIO_MAIN_FRESHNESS source=$sourceSha current=$env:STUDIO_MAIN_SHA_AT_ARCHIVE"
             if ($env:STUDIO_MAIN_FRESHNESS -ne 'CURRENT') {
