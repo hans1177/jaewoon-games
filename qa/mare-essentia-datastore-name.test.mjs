@@ -5858,3 +5858,18 @@ test('양발 지형 보정은 실제 충돌 표면과 보행 위상 및 제한�
   assert.ok(Math.abs((a+.14*x)*L)<=.43400001&&Math.abs(.28*x*R)<=.16800001&&Math.min(L,R)>=.14999999);
  }
 });
+
+test('항구와 지상 동료 초상은 실제 상태를 표시하고 지원 대사를 보호한다', () => {
+  const root='roblox-games/mare-essentia/src/';
+  const game=readText(root+'StarterPlayer/Game.client.luau');
+  const field=readText(root+'ReplicatedStorage/Shared/FieldScene.luau');
+  assert.match(game,/local statusOnly = entry\.cat == "status"/);
+  assert.match(game,/if not statusOnly then recent\[entry\.text\] = os\.clock\(\) end/);
+  assert.match(game,/if statusOnly or game:GetService\("GuiService"\)\.ReducedMotionEnabled then/);
+  assert.match(game,/if st\.seatId == member\.id then/);
+  assert.match(game,/speak\(member, \{ cat = "status", text = jobs\.Categories\[role\]\.name/);
+  assert.match(field,/local ready = status:GetAttribute\("SupportReady"\) == true/);
+  assert.match(field,/local gauge = status:GetAttribute\("FieldSupportGauge"\)/);
+  assert.match(field,/face\.Visible = portrait ~= nil and portrait\.id ~= nil/);
+  assert.match(field,/dialogueFrame\.Visible and dialogueFrame:GetAttribute\("FieldSupportLine"\) and not isSupport then return end/);
+});
