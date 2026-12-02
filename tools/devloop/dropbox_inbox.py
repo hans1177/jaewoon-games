@@ -249,14 +249,22 @@ def main():
     accepted, rejected = [], []
     tmpdir = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "dropbox_inbox")
     os.makedirs(tmpdir, exist_ok=True)
-    for e in src.list():
+    entries = src.list()
+    entry_paths = {e['path_display']: e for e in entries}
+    for e in entries:
         path = e["path_display"]
         rel = path[len(ROOT_FOLDER) + 1:]
         if "/" not in rel or rel.startswith("_"):
             continue
         kind, fn = rel.split("/", 1)
+        # 모델 증빙은 독립 자산이 아니다. 원본과 짝을 이루어 처리한다.
+        if kind in MODEL_KINDS and fn.endswith(".license.json"):
+            continue
+        sidecar = next((candidate for candidate in (path + ".license.json", path[:-4] + ".license.json")
+                        if kind in MODEL_KINDS and fn.endswith(".glb") and candidate in entry_paths), None)
+        proof_revision = entry_paths[sidecar].get("content_hash") if sidecar else None
         prev = state["files"].get(path)
-        if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") != "recheck":
+        if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") != "recheck" and prev.get("proofRevision") == proof_revision:
             if prev.get("status") != "pending_review":
                 continue
             card = "CardArt/" + os.path.splitext(fn)[0]
@@ -264,7 +272,9 @@ def main():
                     or (fn != "ency_tab_sheet.png" and approved_doc.get("modelOriginals", {}).get(card, {}).get("sourceSha256") != prev.get("sha256"))):
                 continue
         rec = {"content_hash": e.get("content_hash"), "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "kind": kind}
-        why, result = None, None
+        why, result, source_proof = None, None, None
+        if proof_revision is not None:
+            rec["proofRevision"] = proof_revision
         if kind not in IMAGE_KINDS | MODEL_KINDS:
             why = f"모르는 종류 폴더 '{kind}'"
         elif "/" in fn or not NAME.match(fn):
@@ -287,6 +297,31 @@ def main():
         if result and not why:
             out_name, data = result
             digest = hashlib.sha256(data).hexdigest()
+            if sidecar:
+                # 원본 바이트에 묶인 증빙만 보존한다. 검수 완료 상태는 변경하지 않는다.
+                try:
+                    source_proof = json.loads(src.download(sidecar, 256 * 1024))
+                    if (not isinstance(source_proof, dict)
+                            or source_proof.get("license") not in {"CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "PUBLIC-DOMAIN", "PROJECT_ORIGINAL_ART"}
+                            or not source_proof.get("author") or not source_proof.get("source")
+                            or source_proof.get("sourceSha256", source_proof.get("sha256")) != digest
+                            or ("sha256" in source_proof and source_proof["sha256"] != digest)
+                            or ("sourceGitBlobSha1" in source_proof and source_proof["sourceGitBlobSha1"] != blob_sha(data))
+                            or ("bytes" in source_proof and source_proof["bytes"] != len(data))):
+                        raise ValueError("MODEL_PROOF_MISMATCH")
+                except (ValueError, TypeError, RuntimeError) as err:
+                    rec.update(status="pending_model_review", file=out_name, sha256=digest, reason="원본 증빙 확인 실패: " + type(err).__name__)
+                    state["files"][path] = rec
+                    continue
+                if (source_proof.get("productionVerified") is False
+                        or source_proof.get("visualQualityApproved") is False
+                        or str(source_proof.get("registrationStatus", "")).startswith("HOLD_")
+                        or str(source_proof.get("registration", "")).startswith("PENDING_")
+                        or (source_proof.get("source") == "owner-directed-original-resident-appearance"
+                            and source_proof.get("registrationStatus") != "APPROVED_SOURCE_VISUAL_FIT")):
+                    rec.update(status="pending_model_review", file=out_name, sha256=digest, reason="원본 증빙 보존; 실제 시각·장착 검수 대기")
+                    state["files"][path] = rec
+                    continue
             # 독립 원본 16종의 시각 검수와 합성 증빙 없이 기존 시트를 자동 승인하지 않는다.
             if kind == "CardArt" and fn == "ency_tab_sheet.png":
                 card = "CardArt/ency_tab_sheet"
@@ -338,7 +373,7 @@ def main():
                 rec.update(status="accepted", file=out_name, sha256=digest)
                 if MODEL_NOTES.get(fn):
                     rec["reason"] = MODEL_NOTES[fn] + " (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
-                accepted.append((kind, out_name, data, digest, path))
+                accepted.append((kind, out_name, data, digest, path, source_proof))
         if why:
             rec.update(status="rejected", reason=why)
             rejected.append((path, why))
@@ -348,11 +383,11 @@ def main():
         log("  거부:", p, "—", why)
     if dry:
         return
-    for kind, name, data, digest, path in accepted:
+    for kind, name, data, digest, path, source_proof in accepted:
         d = os.path.join(GAME, "assets", "inbox", kind)
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, name), "wb").write(data)
-        json.dump({
+        json.dump(source_proof if source_proof is not None else {
             "license": "PROJECT_ORIGINAL_ART", "author": "hans1177 (owner)",
             "source": "dropbox:" + path, "sha256": digest,
             "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
@@ -377,7 +412,7 @@ def main():
     lines = ["# 드롭박스 자동 인입 최근 결과", "", f"갱신: {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC", ""]
     rows = sorted(state["files"].items(), key=lambda kv: kv[1].get("at", ""), reverse=True)[:80]
     lines += ["| 시각 | 파일 | 결과 | 이유 |", "|---|---|---|---|"]
-    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "already_approved": "동일 원본 보존", "recheck": "재검사"}
+    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "pending_model_review": "모델 검수 대기", "already_approved": "동일 원본 보존", "recheck": "재검사"}
     for p, r in rows:
         lines.append(f"| {r.get('at','')} | `{p}` | {labels.get(r.get('status'), '미확인')} | {r.get('reason','')} |")
     open(report, "w", encoding="utf-8").write("\n".join(lines) + "\n")
