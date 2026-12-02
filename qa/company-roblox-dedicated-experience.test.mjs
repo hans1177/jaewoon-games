@@ -1481,6 +1481,24 @@ with tempfile.TemporaryDirectory() as root:
     assert battle_status['quests'][0]['route']=='CURRENT_EXPLORATION_SITE'
     assert battle_status['quests'][1]['explicitSeaCandidates']==['test']
     assert battle_status['nativeRuntimeVerified'] is False and battle_status['quests'][1]['runtimeRouteVerified'] is False
+    # 문화권 공용 자산은 정확한 등록 원본을 가공 후보로만 사용한다.
+    (docs/'residents'/'OUTFIT_SPEC.md').write_text('| britain | x |'+chr(10)+'| creole | x |'+chr(10),encoding='utf-8')
+    town=Path(root)/'assets'/'town'
+    town.mkdir(parents=True,exist_ok=True)
+    (town/'london_house_1.glb').write_bytes(source)
+    (town/'london_house_1.glb.license.json').write_text(json.dumps({'license':'CC0-1.0','author':'fixture','source':'fixture','sourceSha256':digest}),encoding='utf-8')
+    common_reuse_status={}
+    common_outstanding=scene_source_targets({'Town/london_house_1':entry},common_reuse_status,{})
+    common_report=common_reuse_status['cultureCommon']
+    candidate=next(item for row in common_report['cultures'] for item in row['assets'] if item['assetKey']=='Town/britain_house_1')
+    assert common_report['refinementCandidateCount']==1 and common_report['registeredModelRights']==0
+    assert candidate['state']=='MISSING_ORIGINAL' and candidate['refinementCandidate']['sourceAssetKey']=='Town/london_house_1'
+    assert candidate['refinementCandidate']['sourceSha256']==digest and candidate['refinementCandidate']['automaticBindingAllowed'] is False
+    assert common_outstanding['britain_house_1']=='Town' and 'creole_house_1' in common_outstanding
+    (town/'london_house_1.glb').write_bytes(source+b'x')
+    bad_common={}
+    scene_source_targets({'Town/london_house_1':entry},bad_common,{})
+    assert bad_common['cultureCommon']['refinementCandidateCount']==0
 print('MARE_PORT_BRIEF_COVERAGE_FIXTURES=7')
 print('MARE_BATTLE_BRIEF_COVERAGE_FIXTURES=7')
 `;
