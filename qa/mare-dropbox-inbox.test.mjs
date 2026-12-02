@@ -204,15 +204,15 @@ for source, path_var, rows_var in [("dropbox_inbox.py", "report", "lines"), ("au
         rows = ["# 현황", "", "갱신: 새 시각", "", "검수 대기"]
         ns = {"os":os, path_var:str(path), rows_var:rows}
         exec(block, ns)
-        assert path.read_text(encoding="utf-8") == "\\n".join(rows)+"\\n"
+        assert path.read_text(encoding="utf-8") == "\n".join(rows)+"\n"
         previous = [*rows]; previous[2] = "갱신: 기존 시각"
-        path.write_text("\\n".join(previous)+"\\n", encoding="utf-8")
+        path.write_text("\n".join(previous)+"\n", encoding="utf-8")
         original = path.read_bytes()
         exec(block, ns)
         assert path.read_bytes() == original
         rows[-1] = "검수 결과 변경"
         exec(block, ns)
-        assert path.read_text(encoding="utf-8") == "\\n".join(rows)+"\\n"
+        assert path.read_text(encoding="utf-8") == "\n".join(rows)+"\n"
 print("UNCHANGED_REPORT_FIXTURES=6")
 `;
   const result = spawnSync('python3', ['-c', script], {encoding:'utf8',timeout:15000});
