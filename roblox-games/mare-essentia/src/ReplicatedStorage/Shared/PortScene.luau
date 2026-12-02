@@ -13260,30 +13260,35 @@ function PortScene.build(info, onFacility)
 				local source = naval and naval:FindFirstChild(target)
 				if target ~= current and source and source:IsA("Model") then
 					shipVisual.switching = true
+					-- 새 선체는 월드 밖에서 완성한다. 제작 실패·입출항 시 기존 선체만 남긴다.
+					local staging = Instance.new("Folder")
 					local refit = info.shipRefit
-					local ok, replacement = pcall(buildShip, folder, info.shipId, Vector3.new(50, 1.2, 16), refit, if target == light then 2 else 4, true)
-					shipVisual.switching = false
-					-- 가져오기 중 장면 전환·출항이 시작되었으면 이전 선체를 계속 쓴다.
-					if ok and replacement then
-						if replacement:GetAttribute("MareShipV5Model") == target and replacement:FindFirstChildWhichIsA("BasePart", true)
-							and not anim and folder.Parent and folder:GetAttribute("PortSceneActive") == true
-							and not workspace:GetAttribute("VoyageActive") and not workspace:GetAttribute("ShotCF")
-							and not workspace:FindFirstChild("FieldScene") then
-							if info.shipRefit and info.shipRefit ~= refit then
-								local latest = info.shipRefit
-								ShipDefs.applyRefitAppearance(replacement, info.shipId, latest.cannonId, latest.plating, Color3.fromRGB)
-								require(script.Parent.Flags).applySailDesign(replacement, info.shipId, latest.sailDesign, ShipDefs, AssetIds)
-							end
-							local old = ship
-							ship = replacement
-							foamParts = nil
-							shipVisual.measure()
-							old:Destroy()
-							folder:SetAttribute("PortShipVisualVariant", target)
-						else
-							replacement:Destroy()
-						end
+					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), refit, if target == light then 2 else 4, true)
+					if ok and replacement and info.shipRefit and info.shipRefit ~= refit then
+						local latest = info.shipRefit
+						ok = pcall(function()
+							ShipDefs.applyRefitAppearance(replacement, info.shipId, latest.cannonId, latest.plating, Color3.fromRGB)
+							require(script.Parent.Flags).applySailDesign(replacement, info.shipId, latest.sailDesign, ShipDefs, AssetIds)
+						end)
 					end
+					-- 생성 중 시점/장면/출항 상태가 변했으면 아직 연결하지 않은 선체를 폐기한다.
+					local currentCamera = workspace.CurrentCamera
+					if ok and replacement and replacement:GetAttribute("MareShipV5Model") == target
+						and replacement:FindFirstChildWhichIsA("BasePart", true)
+						and not anim and folder.Parent and folder:GetAttribute("PortSceneActive") == true
+						and not workspace:GetAttribute("VoyageActive") and not workspace:GetAttribute("ShotCF")
+						and not workspace:FindFirstChild("FieldScene")
+						and currentCamera and not (currentCamera.CameraSubject and currentCamera.CameraSubject:IsDescendantOf(ship)) then
+						local old = ship
+						replacement.Parent = folder
+						ship = replacement
+						foamParts = nil
+						shipVisual.measure()
+						old:Destroy()
+						folder:SetAttribute("PortShipVisualVariant", target)
+					end
+					staging:Destroy()
+					shipVisual.switching = false
 					if not folder.Parent or folder:GetAttribute("PortSceneActive") ~= true or workspace:GetAttribute("VoyageActive") then return end
 					t = os.clock() - t0
 				end
