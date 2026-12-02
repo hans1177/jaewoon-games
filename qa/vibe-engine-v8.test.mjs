@@ -315,3 +315,21 @@ test('모바일 비용: 동일 메시 인스턴스 합산 및 미측정 텍스�
  ].join('\n')],{encoding:'utf8',timeout:10000});
  assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+test('시각 비교: 비정상 점수 및 실루엣 손실은 선택 후보가 될 수 없다',()=>{
+ const script=[
+  'import sys; sys.path.insert(0,"tools/devloop"); import glb_preview as g',
+  'good={"safe":True,"gain":1.0,"silhouetteIoU":0.99}',
+  'assert g.quality_result([good]*12)["eligible"] is True',
+  'assert g.quality_result([good]*11+[dict(good,silhouetteIoU=0.96)])["eligible"] is False',
+  'assert g.quality_result([good]*11+[dict(good,gain=-3.01)])["eligible"] is False',
+  'for invalid in [dict(good,gain=float("nan")),dict(good,gain=float("inf")),dict(good,gain=True),dict(good,safe="true"),dict(good,silhouetteIoU=1.1),dict(good,silhouetteIoU=float("nan"))]:',
+  '    try: g.quality_result([good]*11+[invalid])',
+  '    except ValueError: continue',
+  '    raise AssertionError(invalid)',
+  'print("QUALITY_EVIDENCE_FIXTURES=9")'
+ ].join('\n');
+ const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:10000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+ assert.match(r.stdout,/QUALITY_EVIDENCE_FIXTURES=9/);
+});
