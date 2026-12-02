@@ -2446,6 +2446,23 @@ test('스튜디오 시설 아이콘 5개 검사는 최신 공통 모바일 규�
   assert.ok(mobile.MenuIcon+4<mobile.TabCompactHeight);
 });
 
+test('스튜디오 시설 경계 검사 12개는 실제 선택 탭의 지역 변수를 사용한다',()=>{
+  const steps=JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/mare-qa-click.json`,'utf8')).filter(step=>step.code?.includes('FACILITY_SELECTED_CLIPPED:'));
+  assert.equal(steps.length,12);
+  for(const {code} of steps){
+    const binding=code.match(/local strip=(\w+)\.Parent/);
+    assert.ok(binding,'선택 탭의 부모 참조 누락');
+    const name=binding[1];
+    assert.ok(code.includes('local '+name+'=assert(gui:FindFirstChild('),name);
+    assert.ok(code.includes(name+'.AbsoluteSize.X>=44 and '+name+'.AbsoluteSize.Y>=44'));
+    assert.ok(code.includes('local p='+name+'.AbsolutePosition local w='+name+'.AbsoluteSize'));
+    assert.ok(code.includes("'FACILITY_SELECTED_CLIPPED:'.."+name+'.Name'));
+  }
+  const map=steps.find(step=>step.code.includes('FACILITY_TAB_RUNTIME_PASS:map')).code;
+  assert.ok(map.includes('local strip=route.Parent'));
+  assert.ok(map.includes('ROUTE_SECTION_SELECTION:'));
+});
+
 test('스튜디오 도크 아이콘 실측은 공통 모바일 크기와 독립적인 버튼 여백을 확인한다',()=>{
   const steps=JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/mare-qa-click.json`,'utf8')).filter(step=>step.code?.includes('DOCK_ART_SIZE_NOT_RESPONSIVE:'));
   assert.equal(steps.length,1);
