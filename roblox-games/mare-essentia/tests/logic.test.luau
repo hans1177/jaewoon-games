@@ -4719,7 +4719,16 @@ do
 	stR.coins = 100000
 	local okR1, msgR1 = act(stR, "Sail", { portId = "havana" })
 	check("해금: 신대륙은 십자 관측기를 이해해야 감", not okR1 and string.find(msgR1 or "", "십자 관측기") ~= nil, msgR1)
+	local why, tab, missing = S.Sailing.regionBlock(stR, D.Ports.Ports.havana)
+	check("해금: 실제 부족한 항해 카드 ID 제공", why ~= nil and tab == "scholar" and #missing == 1 and missing[1] == "nav_cross_staff")
+	local routeGate = nil
+	for _, route in S.View.build(stR, ctx).routes do
+		if route.id == "havana" then routeGate = route; break end
+	end
+	check("해금: 길잡이 항로에 동일한 지식 조건 전달", routeGate ~= nil and routeGate.missingKnowledge ~= nil and routeGate.missingKnowledge[1] == "nav_cross_staff")
 	stR.reported.nav_cross_staff = true
+	local clearWhy, clearTab, clearMissing = S.Sailing.regionBlock(stR, D.Ports.Ports.havana)
+	check("해금: 보고 후 부족 지식 안내 제거", clearWhy == nil and clearTab == nil and clearMissing == nil)
 	check("해금: 이해하면 갈 수 있음", select(1, act(stR, "Sail", { portId = "havana" })) == true)
 	-- 학문 계통도
 	local stT = newState("england")
