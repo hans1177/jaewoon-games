@@ -179,6 +179,19 @@ for kind, folder in (("People", "people"), ("Town", "town")):
                 raise ValueError("MODEL_SIZE_LIMIT")
             digest = hashlib.sha256(raw).hexdigest()
             row["sourceHashMatch"] = proof.get("sha256") == digest
+            blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+            # 제작 당시 증빙은 원본과 대조하되 등록·시각·착용 권한으로 해석하지 않는다.
+            original = proof.get("dropboxOriginalProof")
+            row["originalProofState"] = "MISSING"
+            if original is not None:
+                row["originalProofState"] = ("HASH_VERIFIED" if isinstance(original, dict)
+                    and original.get("license") == "PROJECT_ORIGINAL_ART"
+                    and original.get("source") == "owner-directed-original-resident-appearance"
+                    and original.get("projectOriginal") is True
+                    and original.get("sourceSha256") == digest
+                    and original.get("sourceGitBlobSha1") == blob
+                    and original.get("bytes") == len(raw)
+                    and row["sourceHashMatch"] else "MISMATCH")
             if not row["sourceHashMatch"]:
                 row["state"] = "SOURCE_HASH_MISMATCH"
             else:
@@ -205,7 +218,7 @@ for kind, folder in (("People", "people"), ("Town", "town")):
                     maps = [pbr.get("baseColorTexture"), material.get("normalTexture"), pbr.get("metallicRoughnessTexture")]
                     if "TEXCOORD_0" in primitive.get("attributes", {}) and all(isinstance(m, dict) and type(m.get("index")) is int and 0 <= m["index"] < len(doc.get("textures", [])) for m in maps):
                         complete += 1
-                row.update(sourceSha256=digest, sourceGitBlobSha1=hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                row.update(sourceSha256=digest, sourceGitBlobSha1=blob,
                            bytes=len(raw), primitiveCount=len(primitives), pbrDeclaredPrimitiveCount=complete)
                 row["state"] = ("PBR_DECLARATIONS_MISSING" if kind == "People" and complete != len(primitives)
                                 else "SOURCE_REVIEW_REQUIRED")
