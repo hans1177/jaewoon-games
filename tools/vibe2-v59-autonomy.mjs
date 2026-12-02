@@ -1738,11 +1738,37 @@ export function evaluateVibe59OfflinePatchEvidence({candidate={},order={},source
    }
   }
  }
+ // 변경 후보를 기존 편집기로 메모리에서만 재현해 새로 생긴 의존성까지 검사 대상으로 합친다.
+ const projectedDependencyEvidence=[];
+ const projectedDocuments=new Map([...files].map(([relative,file])=>[relative,file.source]));
+ applyExactEdits(root,candidate.edits,{documents:projectedDocuments});
+ for(const [relative,ownerNames] of ownerByFile){
+  const projected=projectedDocuments.get(relative);
+  if(Buffer.byteLength(projected)>2*1024*1024){dependencyTruncated=true;continue;}
+  const graph=buildResponsibilityGraph({source:projected,language:target==='roblox'?'luau':'javascript'});
+  if(graph.nodeCount<inspectSourceFunctions(projected,{language:target==='roblox'?'luau':'javascript',maxFunctions:4096}).length)
+   dependencyTruncated=true;
+  const names=new Set(graph.nodes.map(node=>node.name));
+  for(const name of ownerNames){
+   if(projectedDependencyEvidence.length>=24||!names.has(name)){dependencyTruncated=true;continue;}
+   const trace=traceFailureResponsibility({responsibilityGraph:graph,responsibleFunction:name}).dependencyTrace;
+   dependencyTruncated=dependencyTruncated||trace.truncated;
+   projectedDependencyEvidence.push({path:relative,owner:name,projectedSha256:sha(projected),...trace});
+   if(!regressionByPath.has(relative))regressionByPath.set(relative,new Set());
+   const selected=regressionByPath.get(relative);
+   for(const candidateName of [name,...trace.downstreamPaths.map(route=>route.at(-1)),
+    ...trace.upstreamPaths.map(route=>route.at(-1)),
+    ...trace.stateLinks.flatMap(row=>[...row.writers,...row.readers])]){
+    if(selected.size>=64&&!selected.has(candidateName)){dependencyTruncated=true;continue;}
+    selected.add(candidateName);
+   }
+  }
+ }
  if(dependencyEvidence.length<owners.size||!owners.size)dependencyTruncated=true;
  const dependentRegressionTargets=[...regressionByPath].map(([path,names])=>({
   path,functions:[...names].sort(),sourceSha256:files.get(path).hash}));
  const staticEstimate={functionCount:owners.size,sourceFunctionOwners:[...owners],
-  dependencyEvidence,dependentRegressionTargets,dependencyTruncated,
+  dependencyEvidence,projectedDependencyEvidence,dependentRegressionTargets,dependencyTruncated,
   dependencyAuthority:'STATIC_REGRESSION_CANDIDATES_ONLY',
   writableScopeExpansionAllowed:false,
   existingCallEdges:[...callEdges],functionsAnalyzed:[...files.values()].reduce((n,f)=>n+f.functions.length,0),
