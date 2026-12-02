@@ -40,7 +40,8 @@ concurrency:
 jobs:
   recover:
     runs-on: ubuntu-slim
-    timeout-minutes: 6
+    # 원격 저장 경합 시 최신 상태 재적용을 완료할 수 있는 제한 시간.
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,6 +86,7 @@ jobs:
             printf '%s\n' '/.vibe2/queue.json' '/.vibe2/system-ai-queue.json' '/.vibe2/recovery-queue.json' '/.vibe2/queue/' | git -C "$control" sparse-checkout set --no-cone --stdin
             git -C "$control" checkout HEAD >/dev/null
             echo 'VIBE2_RECOVERY_FAST_SPARSE=CONTROL_QUEUES_ONLY'
+            game_queue_was_packed="$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")).queueStorage ? "1" : "0")' "$control/.vibe2/queue.json")"
             node tools/vibe2-queue-control.mjs storage-unpack --queue="$control/.vibe2/queue.json"
 
             test -f "$control/.vibe2/queue.json"
@@ -99,6 +101,7 @@ jobs:
             # 기존 3개 큐의 의미값만 비교하고 로그·비밀값은 출력하지 않는다.
             semantic_queue_digest_js='const fs=require("node:fs"),crypto=require("node:crypto"),hash=crypto.createHash("sha256");for(const file of process.argv.slice(1)){hash.update(JSON.stringify(JSON.parse(fs.readFileSync(file,"utf8"))));hash.update("|");}process.stdout.write(hash.digest("hex"));'
             state_before="$(node -e "$semantic_queue_digest_js" "$control/.vibe2/queue.json" "$control/.vibe2/system-ai-queue.json" "$control/.vibe2/recovery-queue.json")"
+            game_state_before="$(node -e "$semantic_queue_digest_js" "$control/.vibe2/queue.json")"
 
             # Source the failing step only from GitHub's own job conclusions. Never execute log text.
             deployment_args=()
@@ -317,10 +320,18 @@ jobs:
             cd "$control"
             git config user.name 'jaewoon-vibe2-recovery-fast'
             git config user.email 'vibe2-recovery-fast@users.noreply.github.com'
-            node "$GITHUB_WORKSPACE/tools/vibe2-queue-control.mjs" storage-pack --queue=.vibe2/queue.json
-            if [ -d ./.vibe2/queue ]; then git add -A -- .vibe2/queue; fi
-            git add .vibe2/queue.json .vibe2/system-ai-queue.json .vibe2/recovery-queue.json
-            node "$GITHUB_WORKSPACE/tools/vibe2-queue-control.mjs" storage-unpack --queue=.vibe2/queue.json
+            # 이미 분할 저장된 게임 큐가 그대로면 검사/복구 큐만 저장한다.
+            # 원래 인덱스와 조각은 커밋에 넣지 않아 불필요한 쓰기 경합을 피한다.
+            game_state_after="$(node -e "$semantic_queue_digest_js" .vibe2/queue.json)"
+            if [ "$game_queue_was_packed" = "1" ] && [ "$game_state_before" = "$game_state_after" ]; then
+              echo 'VIBE2_RECOVERY_FAST_GAME_QUEUE_PACK=SKIPPED_UNCHANGED'
+            else
+              node "$GITHUB_WORKSPACE/tools/vibe2-queue-control.mjs" storage-pack --queue=.vibe2/queue.json
+              if [ -d ./.vibe2/queue ]; then git add -A -- .vibe2/queue; fi
+              git add .vibe2/queue.json
+              echo 'VIBE2_RECOVERY_FAST_GAME_QUEUE_PACK=REQUIRED'
+            fi
+            git add .vibe2/system-ai-queue.json .vibe2/recovery-queue.json
 
             if git diff --cached --quiet; then
               echo 'VIBE2_RECOVERY_FAST_WRITE=NO'
@@ -388,9 +399,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # 신규 배정은 즉시 호출. 이미 대기 중인 작업은 실행기가 없을 때만 다시 호출한다.
-          if [ "$NEW_RECOVERY" = 0 ] && [ "$NEW_QA" = 0 ]; then
-            if ! active="$(timeout 15s gh run list --repo "$GITHUB_REPOSITORY" --workflow company-system-ai-workers.yml --limit 100 --json status,event --jq '[.[] | select(.event!="push" and .status!="completed")] | length')"; then
+          # [바이브 5.9 요청 통합] 같은 공용 예약 요청만 30초 동안 재사용한다.
+          # 예약은 최신 큐를 다시 읽으므로 신규 배정도 유실되지 않는다.
+          # 실행 중인 예약이나 개별 보안/마케팅 수동 요청은 신규 배정을 막지 않는다.
+          if [ "$NEW_RECOVERY" != 0 ] || [ "$NEW_QA" != 0 ]; then
+            if pending="$(timeout 15s gh run list --repo "$GITHUB_REPOSITORY" --workflow company-system-ai-workers.yml --event repository_dispatch --limit 100 --json status,createdAt --jq '[.[] | select(.status=="queued" or .status=="pending" or .status=="requested") | select((now - (.createdAt | fromdateiso8601)) >= 0 and (now - (.createdAt | fromdateiso8601)) <= 30)] | length')"; then
+              if [[ "$pending" =~ ^[0-9]+$ ]] && [ "$pending" -gt 0 ]; then
+                echo 'QA_COMMON_ASSIGNMENT_WAKE=COALESCED_PENDING_30S'; exit 0
+              fi
+            else
+              echo 'QA_COMMON_ASSIGNMENT_WAKE=LOOKUP_UNAVAILABLE_IMMEDIATE_DISPATCH'
+            fi
+          else
+            # 기존 대기 작업만 있으면 공용 예약이 실제로 존재하는지 확인한다.
+            if ! active="$(timeout 15s gh run list --repo "$GITHUB_REPOSITORY" --workflow company-system-ai-workers.yml --event repository_dispatch --limit 100 --json status --jq '[.[] | select(.status!="completed")] | length')"; then
               echo 'QA_COMMON_ASSIGNMENT_WAKE=RETRY_NEXT_SWEEP'; exit 0
             fi
             if [ "$active" != 0 ]; then echo 'QA_COMMON_ASSIGNMENT_WAKE=WORKER_ACTIVE'; exit 0; fi

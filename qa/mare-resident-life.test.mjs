@@ -67,3 +67,18 @@ test('주민 말풍선 대화: 이야기 동작일 때만, 3.5초 말하고 쉬�
   assert.match(ps, /local turn = slot % 3 == math\.floor\(w\.phase or 0\) % 3/);
   assert.match(ps, /if w\.speech and w\.speech\.Enabled then w\.speech\.Enabled = false end/);
 });
+
+
+test('기존 주민 촬영에서 동일 주민 거리 왕복 및 실제 가시 슬롯 증거 수집', () => {
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json','utf8'));
+  const records=steps.filter(s=>s.type==='luau' && s.code.includes("return 'NPC_LOD_OBSERVATION '"));
+  assert.equal(records.length,4);
+  for(const [i,stage,distance] of [[0,'near',20],[1,'mid',55],[2,'far',100],[3,'return',20]]) {
+    assert.ok(records[i].code.includes("stage='"+stage+"',targetDistance="+distance));
+    for(const marker of ['StudioResidentLodSample','observedDistance','TouchEnabled','LocalTransparencyModifier','visibleSlots','RenderStepped:Wait()','triangleCountVerified=false']) assert.ok(records[i].code.includes(marker),marker);
+    assert.ok(steps.some(s=>s.type==='capture' && s.name==='life_london_lod_'+stage));
+    assert.ok(steps[steps.indexOf(records[i])-1].ms>=4000);
+  }
+  assert.ok(steps.some(s=>s.code?.includes("return 'NPC_LOD_SAMPLE_CLEANUP'")));
+  assert.ok(steps.some(s=>s.name==='life_london_close1') && steps.some(s=>s.name==='life_nagasaki_close3'));
+});
