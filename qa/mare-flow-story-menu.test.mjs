@@ -2641,6 +2641,11 @@ test('실측 공통 품질 단계는 기존 Pose 수집기를 공유하고 조�
  assert.ok(port.includes('shipVisual.measure()'));
  assert.ok(port.includes('table.clear(wheels)'));
  assert.ok(port.includes('old:Destroy()'));
+ assert.ok(port.includes('local staging = Instance.new("Folder")'));
+ assert.ok(port.includes('pcall(buildShip, staging,'));
+ assert.ok(port.includes('replacement.Parent = folder'));
+ assert.ok(port.includes('staging:Destroy()'));
+ assert.ok(port.includes('currentCamera.CameraSubject:IsDescendantOf(ship)'));
  assert.ok(port.includes('if refit then info.shipRefit = refit end'));
  assert.ok(naval.includes('asset = if Pose.visualTier() <= 2'));
  assert.ok(voyage.includes('local mobile = UserInputService.TouchEnabled'));
