@@ -2272,6 +2272,15 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         const bytes = await fs.readFile(path.join(ROOT,'assets',dir,sourceFileName));
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
         const blob = crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+        // [원본 검수 대기] 복구된 실제 자체 제작 증빙을 보존하되 등록 승인은 위조하지 않는다.
+        if (sourceLicense.registrationStatus === 'HOLD_VISUAL_FIT_QA'
+          && sourceLicense.reviewStatus === 'HOLD_PENDING_VISUAL_AND_R15_QA'
+          && !compressedGlb && sourceLicense.projectOriginal === true
+          && sourceLicense.sourceSha256 === digest && sourceLicense.sourceGitBlobSha1 === blob
+          && sourceLicense.bytes === bytes.length && !blockedHashes.has(digest)) {
+          console.log('SKIP_PENDING_UNVERIFIED_RESIDENT_MODEL', f);
+          continue;
+        }
         if (compressedGlb || sourceLicense.projectOriginal !== true || sourceLicense.ownerDirective !== '2026-11-30'
           || !sourceLicense.tool || !sourceLicense.date || sourceLicense.sourceSha256 !== digest
           || sourceLicense.reviewedSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
