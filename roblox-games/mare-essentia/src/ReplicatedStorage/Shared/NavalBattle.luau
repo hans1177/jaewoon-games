@@ -1215,7 +1215,7 @@ function NavalBattle.play(opts)
 		end
 	end
 
-	-- [야간 식별] 실제 선체에만 부착. 전투가 아닌 카드 장면과 해상 괴물에는 등불을 붙이지 않는다.
+	-- [야간 조명] 선체 외곽색은 제거하고 기함과 적 기함의 기존 갑판 등불만 유지한다.
 	if not opts.cardOnly then
 		folder:SetAttribute("NavalAlliedShipCount", #allies)
 		for _, group in { { me }, { foe }, allies, escorts } do
@@ -1223,15 +1223,6 @@ function NavalBattle.play(opts)
 				local enemy = sh == foe or table.find(escorts, sh) ~= nil
 				sh.model:SetAttribute("NavalShipRole", if enemy then "enemy" elseif sh == me then "flagship" else "ally")
 				if not sh.isSeaCreature then
-					local outline = Instance.new("Highlight")
-					outline.Name = "NavalNightIdentification"
-					outline.FillTransparency = 1
-					outline.OutlineColor = if enemy then Color3.fromRGB(244, 120, 105) else Color3.fromRGB(118, 220, 222)
-					outline.OutlineTransparency = 0.52
-					outline.DepthMode = Enum.HighlightDepthMode.Occluded
-					outline.Enabled = folder:GetAttribute("NavalTimePhase") == "night"
-					outline.Parent = sh.model
-					sh.nightOutline = outline
 					if sh == me or sh == foe then
 						local rootPart = sh.model.PrimaryPart or sh.model:FindFirstChildWhichIsA("BasePart", true)
 						if rootPart then
@@ -1245,7 +1236,7 @@ function NavalBattle.play(opts)
 							lamp.Range = if MOBILE_VFX then 22 else 35
 							lamp.Brightness = 1.5
 							lamp.Shadows = false
-							lamp.Enabled = outline.Enabled
+							lamp.Enabled = folder:GetAttribute("NavalTimePhase") == "night"
 							lamp.Parent = anchor
 							sh.nightLamp = lamp
 						end
@@ -2367,8 +2358,13 @@ function NavalBattle.play(opts)
 		local actionSize = if sk.id == "fire" then
 			(if compact then MobileUI.AttackCompact elseif MOBILE_VFX then MobileUI.AttackNormal else 82)
 			else (if compact then MobileUI.DodgeCompact elseif MOBILE_VFX then MobileUI.DodgeNormal else 70)
-		local b = mkBtn(sk.text, UDim2.new(1, sk.x, 1, sk.y), UDim2.fromOffset(actionSize, actionSize), Vector2.new(0.5, 0.5),
-			if sk.id == "fire" then "Menu/naval_fire" else "Menu/naval_skill")
+		-- [해상 아이콘] 승인된 기존 그림으로 함선별 기술을 구별한다. 원화가 없으면 기존 글자 버튼을 유지한다.
+		local iconKey = if sk.id == "fire" then "Menu/naval_fire"
+			elseif sk.id == "dash" then "Menu/chart_anchor"
+			elseif sk.id == "guard" then "Menu/cc0_shield"
+			elseif sk.id == "evade" then "Menu/chart_compass"
+			else "Menu/naval_skill"
+		local b = mkBtn(sk.text, UDim2.new(1, sk.x, 1, sk.y), UDim2.fromOffset(actionSize, actionSize), Vector2.new(0.5, 0.5), iconKey)
 		b.TextSize = 14
 		b.TextWrapped = true
 		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
@@ -6621,11 +6617,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 	end
 	-- sink: nil 또는 { k = 0~1 침몰 진행, side = ±1 기우는 쪽 }
 	local function poseShip(sh, t, sink, seaMood)
-		if sh.nightOutline and t >= (sh.nextNightAt or 0) then
+		if sh.nightLamp and t >= (sh.nextNightAt or 0) then
 			sh.nextNightAt = t + 0.5
-			local enabled = folder:GetAttribute("NavalTimePhase") == "night" and not sink
-			sh.nightOutline.Enabled = enabled
-			if sh.nightLamp then sh.nightLamp.Enabled = enabled end
+			sh.nightLamp.Enabled = folder:GetAttribute("NavalTimePhase") == "night" and not sink
 		end
 		-- 방향을 틀면 바깥쪽으로 기울고(롤), 속도가 붙으면 선수가 살짝 든다. 피해가 쌓이면 한쪽으로 기울며 가라앉는다.
 		local dTheta = (sh.theta - (sh.lastTheta or sh.theta) + math.pi) % (math.pi * 2) - math.pi
