@@ -8906,6 +8906,8 @@ local function openTradeHall()
 		local headH = if message ~= "" and not scrollToast then (if compactTrade then 72 else 92) else (if compactTrade then 44 else 52)
 		local menuY = headH + 12
 		local deskH = if compactRowDesk then 54 elseif singleRowDesk then 72 elseif shortScreen then 132 else 158
+		local stackedTradeActions = availableW < 208
+		if stackedTradeActions then deskH = 224 end
 		-- 화면이 너무 낮으면 고정 거래판 대신 상세 스크롤의 첫 항목으로 배치한다.
 		local scrollDesk = deskVisible and narrow and height - menuY - deskH - 16 < H.mobileUI.TouchMin
 		local deskReserve = if deskVisible and not scrollDesk then deskH + 8 else 0
@@ -9641,7 +9643,7 @@ local function openTradeHall()
 				local get = if sellQty < 1 then 0 elseif sel.sellTotals and sel.sellTotals[sellQty] then sel.sellTotals[sellQty] else sel.sell * sellQty
 				local profit = H.tradeProfit(sel, sellQty)
 				local buyBlock = if qty <= maxBuy then "" elseif sel.lock then "특산품 잠김" elseif free < qty then "화물칸 부족" elseif (sel.supply or 20) < qty then "재고 부족" elseif (view.orderCap or 20) < qty then "주문 한도" else "자금 부족"
-				local buySummary = if qty > maxBuy then string.format("%s · 최대 %d개", buyBlock, maxBuy) else string.format("구매 %d개 %s · 잔액 %s", qty, H.commas(pay), H.commas(p.coins - pay))
+				local buySummary = if qty > maxBuy then string.format("%d개 선택 · %s · 최대 %d개", qty, buyBlock, maxBuy) else string.format("구매 %d개 %s · 잔액 %s", qty, H.commas(pay), H.commas(p.coins - pay))
 				local sellSummary = if sellQty <= 0 then (if sel.owned <= 0 then "판매 불가 · 보유 화물 없음" else "판매 불가 · 판매 한도") else string.format("판매 %d개 %s · 손익 %s", sellQty, H.commas(get), if profit == nil then "기록 없음" else string.format("%+d", profit))
 				receipt.Text = (if singleRowDesk then sel.name .. " · " .. tostring(qty) .. "개\n" else "") .. buySummary .. "\n" .. sellSummary
 				-- 구매 불가가 판매 불가를 뜻하지 않는다.
@@ -9666,6 +9668,10 @@ local function openTradeHall()
 			local function quantityButton(index, label, action, enabled)
 				local b = mkButton(desk, label, COLORS.paper, if singleRowDesk or compactRowDesk then UDim2.fromOffset(if index == 4 then 62 else 44, rowButtonH) else UDim2.new(0.25, -8, 0, if shortScreen then 44 else 50), action, enabled)
                 b.Position = if singleRowDesk or compactRowDesk then UDim2.fromOffset(4 + (index - 1) * 47, deskRowY) else UDim2.new((index - 1) / 4, 4, 0, if shortScreen then 38 else 47)
+				if stackedTradeActions then
+					b.Size = UDim2.new(0.5, -8, 0, 44)
+					b.Position = UDim2.new(((index - 1) % 2) * 0.5, 4, 0, 38 + math.floor((index - 1) / 2) * 46)
+				end
 				b.TextWrapped = true
 				b.TextSize = 17
 			end
@@ -9706,6 +9712,12 @@ local function openTradeHall()
 			hg.Position = if singleRowDesk or compactRowDesk then UDim2.new(1, -2 * (rowActionW + 4), 0, deskRowY) else UDim2.new(0.29, 4, 0, if shortScreen then 86 else 100)
 			hg.TextSize = if singleRowDesk or compactRowDesk then 14 elseif narrow then 18 else 20
 			hg.TextWrapped = true
+			if stackedTradeActions then
+				buy.Size, sell.Size = UDim2.new(0.5, -8, 0, 44), UDim2.new(0.5, -8, 0, 44)
+				buy.Position, sell.Position = UDim2.fromOffset(4, 130), UDim2.new(0.5, 4, 0, 130)
+				hg.Size = UDim2.new(1, -8, 0, 44)
+				hg.Position = UDim2.fromOffset(4, 176)
+			end
 			local sm = mkButton(right, "암시장 판매 · 압수 위험", COLORS.red, UDim2.new(1, -24, 0, 44), function() call("Smuggle", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
 			sm.Position = UDim2.fromOffset(12, infoTop + 316)
 			local allB = mkButton(right, "보유분 최대 20개 판매", COLORS.grey, UDim2.new(1, -24, 0, 44), function() call("Sell", { goodId = sel.id, amount = maxSell }) end, maxSell > 0)
@@ -11367,6 +11379,7 @@ function openYardHall()
 		nav.CanvasSize = if landscape then UDim2.fromOffset(0, 284) else UDim2.fromOffset(644, 0)
 		nav.ScrollBarThickness = 3
 		nav.Parent = root
+		local selectedNavIndex = 1
 		for i, entry in { { "정비", "maintenance", "shipyard" }, { "선단", "fleet", "crew" }, { "개조", "refit", "yard" }, { "선박 비교", "compare", "yard" }, { "지역 설계", "blueprints", "chart" } } do
 			local selected = page == entry[2]
 			local button = mkButton(nav, entry[1], if selected then COLORS.gold else COLORS.paper,
@@ -11390,10 +11403,7 @@ function openYardHall()
 				activeRule.Parent = button
 			end
 			button.Position = if landscape then UDim2.fromOffset(4, 4 + (i - 1) * 56) else UDim2.fromOffset(4 + (i - 1) * 128, 3)
-			if selected then
-				nav.CanvasPosition = if landscape then Vector2.new(0, math.max(0, (i - 1) * 56 - math.max(0, availableH - heroTop - 64)))
-					else Vector2.new(math.max(0, (i - 1) * 128 - math.max(0, width - 144)), 0)
-			end
+			if selected then selectedNavIndex = i end
 			button.TextSize = 16
 			-- [조선 탭] 공통 청동 원화와 짧은 이름을 같은 줄에 배치한다.
 			local caption = button:FindFirstChild("PrintedCaption")
@@ -11412,6 +11422,15 @@ function openYardHall()
 				limit.Parent = caption
 			end
 		end
+		task.defer(function()
+			if not nav.Parent then return end
+			local start = if landscape then 4 + (selectedNavIndex - 1) * 56 else 4 + (selectedNavIndex - 1) * 128
+			local finish = start + (if landscape then 52 else 124)
+			local window = if landscape then nav.AbsoluteWindowSize.Y else nav.AbsoluteWindowSize.X
+			local canvas = if landscape then nav.AbsoluteCanvasSize.Y else nav.AbsoluteCanvasSize.X
+			local offset = math.clamp(finish - window, 0, math.max(0, canvas - window))
+			nav.CanvasPosition = if landscape then Vector2.new(0, offset) else Vector2.new(offset, 0)
+		end)
 		-- [선박 전시장] 기존 등록된 함종에만 적용, 함선 성능·구매 규칙 불변.
 		local preview = nil
 		H.shipPreviewId = H.shipPreviewId or ship.id
@@ -20503,7 +20522,9 @@ function RENDERERS.gwent()
 	})
 	add(function()
 		return H.tileGrid({
-			{ icon = "codex", title = "덱 짜기", sub = "카드를 골라 덱 구성", btn = "열기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck() end end },
+			{ icon = "route", title = "해상 작전실", sub = "지도자와 덱 상태 확인", btn = "열기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck(true, "hub") end end },
+			{ icon = "codex", title = "함대 편성", sub = "카드를 골라 덱 구성", btn = "열기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck(true, "deck") end end },
+			{ icon = "battle", title = "출항 준비", sub = "대결 방식 선택", btn = "열기", color = COLORS.gold, onClick = function() if H.openDeck then H.openDeck(true, "battle") end end },
 			{ icon = "cc0_shield", title = "연습전", sub = "기본 카드로 규칙 배우기", btn = "시작", color = COLORS.green, onClick = function()
 				if H.openDeck then H.openDeck(true) end
 				task.defer(function() if H.devCards and H.devCards.practice then H.devCards.practice() end end)
@@ -20783,12 +20804,53 @@ function RENDERERS.war()
 		end)
 	else
 		add(function() return mkHeader(content, "작전 의뢰") end)
-		if #(view.wars or {}) == 0 then
+		local filter = H.warFilter or "all"
+		local readyCount, recentCount = 0, 0
+		for _, c in view.wars or {} do
+			if c.blocked == nil and w == nil then readyCount += 1 end
+			if (c.cooldownRemaining or 0) > 0 and not (w and w.id == c.id) then recentCount += 1 end
+		end
+		add(function()
+			local bar = Instance.new("Frame")
+			bar.Name = "WarOperationFilters"
+			bar.BackgroundTransparency = 1
+			bar.Size = UDim2.new(1, -6, 0, 48)
+			local grid = Instance.new("UIGridLayout")
+			grid.CellPadding = UDim2.fromOffset(4, 4)
+			grid.SortOrder = Enum.SortOrder.LayoutOrder
+			grid.Parent = bar
+			for i, item in { {"all", "전체 " .. #(view.wars or {})}, {"ready", "출격 가능 " .. readyCount}, {"recent", "최근 완료 " .. recentCount} } do
+				local selected = filter == item[1]
+				local button = mkButton(bar, item[2], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
+					if selected then return end
+					H.warFilter = item[1]; content.CanvasPosition = Vector2.zero; render()
+				end, true, selected)
+				button.LayoutOrder = i
+				button:SetAttribute("SelectedSection", selected)
+			end
+			local lastWidth
+			local function fitWarFilters()
+				local width = bar.AbsoluteSize.X
+				if not bar.Parent or width <= 0 or width == lastWidth then return end
+				lastWidth = width
+				local cols = math.clamp(math.floor((width + 4) / 108), 1, 3)
+				grid.FillDirectionMaxCells = cols
+				grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 48)
+				local rows = math.ceil(3 / cols)
+				bar.Size = UDim2.new(1, -6, 0, rows * 48 + (rows - 1) * 4)
+			end
+			bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitWarFilters)
+			task.defer(fitWarFilters)
+			return bar
+		end)
+		if #(view.wars or {}) == 0 or (filter == "ready" and readyCount == 0) or (filter == "recent" and recentCount == 0) then
 			add(function() return mkLabel(content, "현재 선택할 작전이 없어요.", 16, INK_SOFT, false) end)
 		else
 			add(function()
 				local tiles = {}
 				for _, c in view.wars or {} do
+					if filter == "ready" and (c.blocked ~= nil or w ~= nil) then continue end
+					if filter == "recent" and ((c.cooldownRemaining or 0) <= 0 or (w and w.id == c.id)) then continue end
 					local summary = string.format("%d차수 · Lv.%d\n보상 %s코인", c.waves, c.minLevel, H.commas(c.coins))
 					if w and w.id == c.id then
 						summary ..= string.format("\n진행 %d/%d 완료", completed, c.waves)
