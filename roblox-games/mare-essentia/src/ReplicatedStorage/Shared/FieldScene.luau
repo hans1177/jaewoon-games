@@ -11818,11 +11818,39 @@ function FieldScene.start(opts)
 						side = e.tacticSide
 					end
 				end
+				-- [병종 연계] 실제 방패가 남은 교전 병력만 전열로 삼고 창병·사수의 좌우 통로를 분리한다.
+				local shieldFront = nil
+				if not e.boss and (e.ac.kind == "archer" or (e.weapon and e.weapon.family == "spear")) then
+					local closest, leftLanes, rightLanes = 32, 0, 0
+					for mateIndex, mate in enemies do
+						if mate == e or mate.ac.dead or mate.boss or not mate.root or not mate.root.Parent
+							or mate.ac.state == "idle" or mate.ac.state == "stagger"
+							or now < (mate.riseUntil or 0)
+							or (duelActive and not mate.model:GetAttribute("FieldInterceptWave")) then continue end
+						local offset = (mate.root.Position - hrp.Position) * Vector3.new(1, 0, 1)
+						if offset.Magnitude > 32 then continue end
+						if mate.ac.kind == "shield" and mate.shieldModel and mate.model:FindFirstChild("FieldShield")
+							and offset.Magnitude < closest and offset.Magnitude > 0.1 then
+							closest, shieldFront = offset.Magnitude, offset.Unit
+						end
+						-- 앞 순번 병력의 예약 통로만 읽어 좌우가 매 갱신마다 서로 뒤집히지 않게 한다.
+						if mateIndex < index and (mate.ac.kind == "archer" or (mate.weapon and mate.weapon.family == "spear")) then
+							if (mate.tacticSide or 1) < 0 then leftLanes += 1 else rightLanes += 1 end
+						end
+					end
+					if leftLanes ~= rightLanes then side = if leftLanes < rightLanes then -1 else 1 end
+					e.tacticSide = side
+				end
 				if e.ac.kind == "shield" then
 					intent, goal = "frontline", hrp.Position + looking * (7.2 + spread * 0.25) + right * side * (2.8 + spread)
 				elseif e.weapon and e.weapon.family == "spear" then
 					-- 창병은 사거리 바깥에서 좌우 디딤 후 찌르기. 명중 거리 자체는 바꾸지 않는다.
 					intent, goal = "reach", hrp.Position - looking * (4.0 + spread * 0.25) + right * side * (6.5 + spread)
+					if shieldFront then
+						-- 방패병의 실제 방향을 기준으로 창병은 그 옆 바깥 통로에 선다.
+						local wing = Vector3.new(-shieldFront.Z, 0, shieldFront.X)
+						goal = hrp.Position + shieldFront * (7.5 + spread * 0.25) + wing * side * (6.5 + spread)
+					end
 				elseif e.ac.kind == "grunt" then
 					-- [3인 협동] 같은 근접 무리가 전부 후방으로 몰리지 않게 선두 하나를 세운다.
 					-- 이미 방패병이 전면을 맡았으면 검병은 측면으로, 아니면 앞 번호 검병이 압박한다.
@@ -11848,6 +11876,13 @@ function FieldScene.start(opts)
 						local retreat = if e.ac.hp <= e.maxHp * 0.35 then 34 else 28
 						intent = if away.Magnitude < retreat then "retreat" else "strafe"
 						goal = hrp.Position + away.Unit * retreat + right * side * (7 + spread)
+						if shieldFront then
+							-- 방패 전열을 향해 겹치는 사수는 현재 후방 반경 안에서 측면 사선으로 이동한다.
+							local wing = Vector3.new(-shieldFront.Z, 0, shieldFront.X)
+							if away.Unit:Dot(shieldFront) > 0.5 then
+								goal = hrp.Position + (shieldFront * 0.6 + wing * side * 0.8) * retreat
+							end
+						end
 					end
 				elseif e.boss then
 					-- [두목의 방어 읽기] 실제 방어 자세만 보고 측면으로 이동한다. 추가 공격이나 즉시 반격은 없다.
