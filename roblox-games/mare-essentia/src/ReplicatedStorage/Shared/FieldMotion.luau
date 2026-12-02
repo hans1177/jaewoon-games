@@ -965,6 +965,25 @@ function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?,
 			bend("FootL", 0, -0.15 * q, 0)
 		end
 	end
+	-- [양발 지형 관절] 발바닥 경사 및 양발 높이 차이를 기존 보행 위상에 맞게 보간한다.
+	-- 완전한 역기구학이나 위치 이동이 아니라 제한된 관절 보정이다.
+	if not h.r6 and h.footTargetL and h.footTargetR then
+		local alpha = 1 - math.exp(-9 * math.clamp(dt, 0, 0.15))
+		h.footSmoothL = (h.footSmoothL or Vector3.zero):Lerp(h.footTargetL, alpha)
+		h.footSmoothR = (h.footSmoothR or Vector3.zero):Lerp(h.footTargetR, alpha)
+		if state == "IDLE" or state == "RUN" or state == "ANTICIPATION" or state == "ATTACK" or state == "RECOVERY" or state == "BLOCK" then
+			local plant = if state == "RUN" then math.sin(phase * math.pi * 2) * (if retreat then -1 else 1) else 0
+			local left = 1 - math.max(0, -plant) * 0.85
+			local right = 1 - math.max(0, plant) * 0.85
+			local l, r = h.footSmoothL, h.footSmoothR
+			bend("ThighL", 0.14 * l.X * left, 0, 0)
+			bend("ShinL", -0.28 * l.X * left, 0, 0)
+			bend("FootL", (l.Y + 0.14 * l.X) * left, 0, l.Z * left)
+			bend("ThighR", 0.14 * r.X * right, 0, 0)
+			bend("ShinR", -0.28 * r.X * right, 0, 0)
+			bend("FootR", (r.Y + 0.14 * r.X) * right, 0, r.Z * right)
+		end
+	end
 	-- [지연 회전] 공격 중에는 정확한 방향을 방해하지 않으며 이동/대기만 목·허리가 따라간다.
 	if state == "IDLE" or state == "RUN" then
 		local lag = h.turnLag or 0
