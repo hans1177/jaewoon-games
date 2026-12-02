@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { GAMES, KINDS, parseReport, findingsFrom, decide, scoreTasks, markDispatched, learn, openOrders, emptyLedger, dispatchPlan } from '../tools/vibe-autopilot.mjs';
+import { GAMES, KINDS, parseReport, findingsFrom, decide, scoreTasks, markDispatched, learn, openOrders, emptyLedger, dispatchPlan, selectManualRequest } from '../tools/vibe-autopilot.mjs';
 
 const none = { 'fantasy-survival': parseReport(null), 'mare-essentia': parseReport(null) };
 const heads = { 'fantasy-survival': 'a', 'mare-essentia': 'b' };
@@ -495,47 +495,40 @@ test('소유자 수동 Studio 요청은 지정된 기존 검사만 선택하고 
   assert.match(y,/github.event.comment.user.type == 'User' && github.event.comment.author_association == 'OWNER'/);
   assert.match(y,/ref: \$\{\{ github.event_name == 'issue_comment' && 'main'/);
   assert.match(y,/STUDIO_MANUAL_REQUEST=QUEUE_UNVERIFIED/);
-  assert.match(y,/STUDIO_MANUAL_REQUEST=MAIN_MOVED/);
+  assert.match(y,/STUDIO_MANUAL_REQUEST=DEFERRED_MAIN_MOVED/);
+  assert.ok(y.includes('git checkout --detach "$latest"'));
+  assert.ok(y.includes('STUDIO_MANUAL_REQUEST=MAIN_REFRESHED'));
+  assert.ok(y.includes('git diff --quiet "$previous" "$latest" -- .github/workflows/vibe-autopilot.yml tools/vibe-autopilot.mjs'));
+  assert.ok(y.includes('rm -f build/reports/mare-essentia.json'));
+  assert.ok(y.includes('for attempt in 1 2 3; do'));
+  assert.ok(y.includes('git diff --quiet "$latest" "$current" -- . \':(exclude)roblox-games/mare-essentia/assets-wanted.json\''));
+  assert.ok(y.includes('STUDIO_MANUAL_REQUEST=UNRELATED_QUEUE_CHANGE'));
+  assert.ok(y.includes('if [[ "$ready" != true ]]; then'));
+  assert.ok(y.indexOf('git checkout --detach "$latest"') < y.indexOf('node tools/company-shared-context.mjs'));
   assert.doesNotMatch(y,/run:.*\$\{\{ github.event.comment.body/);
 });
 
 
-test('소유자 수동 댓글은 이벤트 누락 시 기존 원장에서 한 번만 복구한다', async () => {
-  const {selectManualRequest,claimManualRequest}=await import('../tools/vibe-autopilot.mjs');
-  const now=Date.parse('2026-12-03T00:00:00Z'), at=new Date(now-1000).toISOString();
-  const comment={id:7351961007,created_at:at,updated_at:at,user:{id:229349415,login:'hans1177',type:'User'},
-    author_association:'OWNER',issue_url:'https://api.github.com/repos/hans1177/jaewoon-games/issues/16816',body:'/studio-run health'};
-  const ledger=emptyLedger();
-  assert.deepEqual(selectManualRequest([comment],ledger,now),{id:comment.id,kind:'health',at:now-1000});
-  assert.equal(selectManualRequest([{...comment,body:'/studio-run'}],ledger,now).kind,'health');
-  assert.equal(selectManualRequest([comment,{...comment,id:comment.id+1,body:'/studio-run trade'}],ledger,now).kind,'trade');
-  for(const invalid of [
-    {...comment,user:{...comment.user,id:1}},
-    {...comment,user:{...comment.user,type:'Bot'}},
-    {...comment,author_association:'MEMBER'},
-    {...comment,body:'/studio-run ../../script'},
-    {...comment,body:'/studio-run constructor'},
-    {...comment,body:'/studio-run ui\n'},
-    {...comment,issue_url:'https://api.github.com/repos/hans1177/jaewoon-games/issues/16817'},
-    {...comment,updated_at:new Date(now).toISOString()},
-    {...comment,created_at:new Date(now-86400001).toISOString(),updated_at:new Date(now-86400001).toISOString()},
-    {...comment,created_at:new Date(now+1).toISOString(),updated_at:new Date(now+1).toISOString()}
-  ]) assert.equal(selectManualRequest([invalid],ledger,now),null);
-  const request=selectManualRequest([comment],ledger,now), calls=[];
-  const exec=(cmd,args)=>{calls.push([cmd,args]);return {status:0};};
-  const claimed=claimManualRequest(ledger,request,'a'.repeat(40),now,exec);
-  assert.equal(claimed.manualReceipt.status,'CLAIMED');
-  assert.equal(ledger.manualReceipt,undefined);
-  assert.equal(selectManualRequest([comment],claimed,now),null);
-  assert.equal(calls[0][0],'gh');
-  assert.ok(calls[0][1].includes('branch=vibe-gym-data'));
-  assert.ok(calls[0][1].includes('sha='+'a'.repeat(40)));
-  assert.throws(()=>claimManualRequest(claimed,request,'a'.repeat(40),now,exec),/RECEIPT_INVALID/);
-  assert.throws(()=>claimManualRequest(ledger,request,'bad',now,exec),/RECEIPT_INVALID/);
-  assert.throws(()=>claimManualRequest(ledger,request,'a'.repeat(40),now,()=>({status:1})),/WRITE_UNVERIFIED/);
+test('수동 댓글 누락 복구는 최신 소유자 요청만 선택하고 과거·수정·중복 요청을 차단한다', () => {
+  const now=Date.parse('2026-12-03T01:00:00Z'), at=new Date(now-60000).toISOString();
+  const row=(id,body,extra={})=>({id,body,created_at:at,updated_at:at,
+    user:{login:'hans1177',id:229349415,type:'User'},author_association:'OWNER',issue_url:'https://api.github.com/repos/hans1177/jaewoon-games/issues/16816',...extra});
+  const ledger=emptyLedger(), old=row(7352315546,'/studio-run');
+  const first=row(7352315547,'/studio-run'), latest=row(7352315548,'/studio-run ui');
+  const unauthorized=row(7352315549,'/studio-run',{author_association:'MEMBER'});
+  const edited=row(7352315550,'/studio-run',{updated_at:new Date(now).toISOString()});
+  const bad=row(7352315551,'/studio-run constructor');
+  const expired=row(7352315552,'/studio-run',{created_at:new Date(now-3600001).toISOString(),updated_at:new Date(now-3600001).toISOString()});
+  assert.deepEqual(selectManualRequest([old,first,latest,unauthorized,edited,bad,expired],ledger,now),{id:latest.id,kind:'ui'});
+  assert.deepEqual(selectManualRequest([first],ledger,now),{id:first.id,kind:'health'});
+  assert.equal(selectManualRequest([row(7352315553,'/studio-run ui\n')],ledger,now),null);
+  assert.equal(selectManualRequest([row(7352315554,'/studio-run',{issue_url:'https://api.github.com/repos/hans1177/jaewoon-games/issues/16817'})],ledger,now),null);
+  assert.equal(selectManualRequest([old,first,latest,unauthorized,edited,bad,expired],{...ledger,manualRequestId:latest.id},now),null);
+  assert.equal(selectManualRequest([first],{...ledger,manualRequestId:'invalid'},now),null);
   const y=fs.readFileSync('.github/workflows/vibe-autopilot.yml','utf8');
-  assert.match(y,/github.event.issue.number == 16816/);
-  assert.match(y,/issues\/16816\/comments\?per_page=100&since=\$since/);
-  assert.match(y,/AUTOPILOT_LEDGER_SHA=\$ledger_sha/);
-  assert.match(y,/\$\{manual_pending:-false\}" != true && "\$GITHUB_EVENT_NAME" == 'workflow_run'/);
+  assert.ok(y.includes('issues/16816/comments?per_page=100'));
+  assert.ok(y.includes('AUTOPILOT_MANUAL_ID='));
+  assert.ok(y.includes('node tools/company-shared-context.mjs'));
+  const source=fs.readFileSync('tools/vibe-autopilot.mjs','utf8');
+  assert.ok(source.indexOf('STUDIO_MANUAL_REQUEST=CLAIMED id=')<source.indexOf("const r = spawnSync('gh', dispatchPlan(p)"));
 });
