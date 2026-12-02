@@ -90,21 +90,31 @@ test('주민 교차 통행은 가까운 격자만 검사하고 검증된 폭과 
 
 
 test('주민 지면 높이는 양발을 개별 확인하고 유효하지 않은 발판에서는 기존 중심 검사로 복귀한다',()=>{
-  for(const pin of ['walker.contactLeftFoot, walker.contactRightFoot = left, right','local left, right = w.contactLeftFoot, w.contactRightFoot','leftHit = workspace:Raycast','rightHit = workspace:Raycast','if leftValid and rightValid then','math.clamp(0.5 + (rightBottom - leftBottom) * 1.5, 0.25, 0.75)','leftY * support + rightY * (1 - support) - w.contactFloorY','w.contactCheckAt = now + 0.20 + (w.phase % 0.10)','w.contactOffset += (w.contactTarget - w.contactOffset) * (1 - math.exp(-9 * dt))']) assert.ok(scene.includes(pin),pin);
+  for(const pin of ['walker.contactLeftFoot, walker.contactRightFoot = left, right','local left, right = w.contactLeftFoot, w.contactRightFoot','leftHit = workspace:Raycast','rightHit = workspace:Raycast','if leftValid and rightValid then','math.clamp(0.5 + (rightClearance - leftClearance) * 1.5, 0.25, 0.75)','math.abs(lc.LookVector.Y) * lh.Z','math.abs(rc.LookVector.Y) * rh.Z','math.abs(leftBottom - leftY), math.abs(rightBottom - rightY)','elseif leftValid then','elseif rightValid then','w.contactTarget = 0','leftY * support + rightY * (1 - support) - w.contactFloorY','w.contactCheckAt = now + 0.20 + (w.phase % 0.10)','w.contactOffset += (w.contactTarget - w.contactOffset) * (1 - math.exp(-9 * dt))']) assert.ok(scene.includes(pin),pin);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   let cases=0;
-  for(const l of [-1.25,-.5,0,.5,1.25])for(const r of [-1.25,-.5,0,.5,1.25])for(const diff of [-.8,-.2,0,.2,.8])for(const lv of [false,true])for(const rv of [false,true])for(const center of [-1,0,1]){
+  for(const l of [-1.25,-.5,0,.5,1.25])for(const r of [-1.25,-.5,0,.5,1.25])for(const diff of [-.8,-.2,0,.2,.8])for(const lv of [false,true])for(const rv of [false,true])for(const center of [-1,0,1,null]){
     const support=clamp(.5+diff*1.5,.25,.75);
-    const target=lv&&rv?l*support+r*(1-support):center;
+    const target=lv&&rv?l*support+r*(1-support):center??(lv?l:rv?r:0);
     assert.ok(Math.abs(target)<=1.25+1e-9);
     if(lv&&rv){
       assert.ok(target>=Math.min(l,r)-1e-9&&target<=Math.max(l,r)+1e-9);
       const swapped=r*clamp(.5-diff*1.5,.25,.75)+l*(1-clamp(.5-diff*1.5,.25,.75));
       assert.ok(Math.abs(target-swapped)<1e-9);
-    }else assert.equal(target,center);
+    }else assert.equal(target,center??(lv?l:rv?r:0));
     cases++;
   }
-  assert.equal(cases,1500);
+  assert.equal(cases,2000);
+  // 경사에서 한쪽 발이 들리거나 회전해도 실제 지면 간격으로 하중을 비교한다.
+  for(const pitch of [0,.2,.5,.8]) {
+    const bottom=1-Math.abs(Math.cos(pitch))*.15-Math.abs(Math.sin(pitch))*.4;
+    assert.ok(bottom<=.85+1e-9);
+  }
+  for(const dt of [1/20,1/30,1/60,1/120]) for(const initial of [-1.25,1.25]) {
+    let offset=initial;
+    for(let i=0;i<Math.ceil(1/dt);i++){const before=offset;offset+=(0-offset)*(1-Math.exp(-9*dt));assert.ok(Math.abs(offset)<=Math.abs(before));}
+    assert.ok(Math.abs(offset)<.001);
+  }
 });
 
 test('시장과 여가 정차 위치는 기존 주민 수를 유지하며 안전한 빈 자리로 분산한다',()=>{
@@ -240,7 +250,7 @@ test('일과형 주민은 승인된 다음 모퉁이만 미리 바라보고 왕�
 test('주민은 주인공과 같은 실제 15개 관절 채널 및 손목 반응을 사용하고 보행 접지를 보존한다',()=>{
   const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
   for(const pin of ['LeftWrist = "leftWrist"','RightWrist = "rightWrist"','joint.Part0 ~= nil and joint.Part1 ~= nil','not channels[key] or joint:IsA("AnimationConstraint")','NpcJointChannels','channelCount == 15','local wristLag = math.sin(w - 0.45)','local handBeat = math.sin(t * 2.1 - 0.45)','math.exp(-28 * poseDt)','math.exp(-25 * poseDt)','math.exp(-22 * poseDt)','blend.gaitEffort','local pelvisShift','if moving and (motor == m.leftLeg or motor == m.rightLeg']) assert.ok(pose.includes(pin),pin);
-  for(const pin of ['if moving then w.travelled = (w.travelled or 0) + delta.Magnitude end','if fullMotion or (motionEye - where).Magnitude < motionRange then','delta.Magnitude / math.max(dt, 0.001) / 5.2','walked / math.max(dt, 0.001) / 5.2'])assert.ok(scene.includes(pin),pin);
+  for(const pin of ['w.travelled = (w.travelled or 0) + delta.Magnitude','if fullMotion or (motionEye - where).Magnitude < motionRange then','delta.Magnitude / math.max(dt, 0.001) / 5.2','walked / math.max(dt, 0.001) / 5.2'])assert.ok(scene.includes(pin),pin);
   let cases=0;
   for(const dt of [1/20,1/30,1/60,1/120])for(const start of [.12,.5,1])for(const goal of [.12,.5,1]){
     let effort=start;
@@ -307,3 +317,35 @@ test('주민 경사 보정은 양발 지지 비율과 회전 한도를 유지하
   assert.equal(cases,3000);
 });
 
+
+
+test('주민 보행은 수평 이동 속도와 누적 위상 및 작업 자세 전환을 사용한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['Vector3.new(where.X - previous.X, 0, where.Z - previous.Z)','speed > (if w.wasWalking then 0.25 else 0.40)','math.clamp(angle, -5.5 * dt, 5.5 * dt)','math.max(0.60, 0.42 + 0.58 * moveEffort)','w.gaitPhase, moveEffort, gazeLead','w.gaitPhase, moveEffort)'])assert.ok(scene.includes(pin),pin);
+  for(const pin of ['or fromWalk','if fromWalk then actionBlend.initialized = false end','blendTime - blend.lastPoseTime > 0.3'])assert.ok(pose.includes(pin),pin);
+  for(const speed of [.5,1,2,3,5.2,7]){
+    let reference;
+    for(const fps of [20,30,60,120]){
+      const dt=1/fps,effort=Math.max(.12,Math.min(1,speed/5.2)),stride=Math.max(.60,.42+.58*effort);
+      let phase=0,angle=Math.PI;
+      for(let i=0;i<fps;i++){phase+=speed*dt*(2*Math.PI/5.2)/stride;const before=angle;angle-=Math.min(angle,5.5*dt);assert.ok(before-angle<=5.5*dt+1e-9&&angle>=0);}
+      if(reference===undefined)reference=phase;else assert.ok(Math.abs(phase-reference)<1e-9);
+      assert.ok(angle<1e-9);
+      assert.ok(phase>=speed*2*Math.PI/5.2-1e-9&&phase<=speed*2*Math.PI/5.2/.6+1e-9);
+    }
+  }
+  for(const speed of [.2,.3,.45]){assert.equal(speed>.4,speed===.45);assert.equal(speed>.25,speed!==.2);}
+});
+
+
+test('주민 손 파지점과 직업 하중 및 중거리 모션 예산을 보존한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['held:FindFirstChild("GripAttachment", true)','handPoint - placeCF:PointToWorldSpace(localGrip)','PropAutoFit", "authored-grip"','if longAxis == Vector3.yAxis then Vector3.xAxis else Vector3.yAxis','nearMotionRange = if UserInputService.TouchEnabled then 55 else 80','middleMotionInterval = if UserInputService.TouchEnabled then 0.05 else 1 / 30','w.lastPoseMoving ~= moving','w.lastPoseKind ~= kind'])assert.ok(scene.includes(pin),pin);
+  for(const pin of ['model:GetAttribute("LogisticsLoaded") == true','burden * 0.10','0.92 + persona * 0.04','0.82 + persona * 0.06'])assert.ok(pose.includes(pin),pin);
+  for(const burden of [.45,.8,1])for(const moving of [false,true]){const waist=(moving?.10:.06)+burden*.10;assert.ok(waist>=.10&&waist<=.20);}
+  for(const mobile of [false,true])for(const fps of [30,60,120]){
+    const interval=mobile?.05:1/30;let next=0,count=0;
+    for(let i=0;i<fps;i++){const now=i/fps;if(now+1e-9>=next){count++;next=now+interval;}}
+    assert.ok(count<=Math.ceil(1/interval)&&count>=15&&count<=fps);
+  }
+});

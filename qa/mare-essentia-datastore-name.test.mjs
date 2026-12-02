@@ -1664,8 +1664,18 @@ test('경제 공사 종류·건축자 모션·도시 장식 성장 모두 기존
  assert.match(scene,/"carry", 1\.7, \{ role = "Barbarian", hat = "cap" \}/);
  const carryPose=read('ReplicatedStorage/Shared/Pose.luau');
  const carryBlock=carryPose.slice(carryPose.indexOf('if kind == "carry" then'),carryPose.indexOf('elseif kind == "look" then',carryPose.indexOf('if kind == "carry" then')));
- assert.ok(carryBlock.includes('set(m.waist, A(if moving then 0.16 else 0.10, 0, 0))'));
- assert.ok(carryBlock.includes('set(m.neck, A(if moving then -0.08 else -0.04, 0, 0))'));
+ assert.ok(carryBlock.includes('local burden = if model:GetAttribute("LogisticsLoaded") == true then 1 elseif model:GetAttribute("MotionStyle") == "heavy" then 0.8 else 0.45'));
+ assert.ok(carryBlock.includes('set(m.waist, A((if moving then 0.10 else 0.06) + burden * 0.10, 0, 0))'));
+ assert.ok(carryBlock.includes('set(m.neck, A(-(if moving then 0.04 else 0.02) - burden * 0.05, 0, 0))'));
+ for (const moving of [false,true]) {
+   const posture = [0.45,0.8,1].map(burden=>[(moving?0.10:0.06)+burden*0.10,-(moving?0.04:0.02)-burden*0.05]);
+   for (const [waist,neck] of posture) {
+     assert.ok(waist>=0.10&&waist<=0.20);
+     assert.ok(neck>=-0.09-1e-9&&neck<0);
+   }
+   assert.ok(posture[2][0]>posture[1][0]&&posture[1][0]>posture[0][0]);
+   assert.ok(posture[2][1]<posture[1][1]&&posture[1][1]<posture[0][1]);
+ }
  assert.doesNotMatch(carryBlock,/set\(m\.(?:leftLeg|rightLeg|leftKnee|rightKnee|leftAnkle|rightAnkle|root),/);
  assert.match(plan,/function B\.decorativeVisual\(level, buildings, prosperity\)/);
  assert.match(plan,/count >= 12 and healthy/);

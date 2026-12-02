@@ -2309,11 +2309,21 @@ local function setActivityProp(w, kind)
 				local toV = spec[7] or Vector3.new(0, 0, -1) -- 창·총은 위로 세워 든다(spec[7] = 손 기준 방향)
 				local cross = longAxis:Cross(toV)
 				local rot = if cross.Magnitude > 1e-4 then CFrame.fromAxisAngle(cross.Unit, math.acos(math.clamp(longAxis:Dot(toV), -1, 1)))
-					elseif longAxis:Dot(toV) < 0 then CFrame.Angles(0, math.pi, 0) else CFrame.identity
+					elseif longAxis:Dot(toV) < 0 then CFrame.fromAxisAngle(if longAxis == Vector3.yAxis then Vector3.xAxis else Vector3.yAxis, math.pi) else CFrame.identity
 				local long = math.max(size.X, size.Y, size.Z)
 				local boxWorld = mount.CFrame * CFrame.new(gripShift + Vector3.new(0, -0.3, 0)) * CFrame.new(toV * long * 0.3) * rot
 				placeCF = boxWorld * rel:Inverse()
 				held:SetAttribute("PropAutoFit", "long-axis")
+			end
+-- 등록 원본에 실제 파지점이 있으면 외형 경계 추정보다 우선한다.
+			local authoredGrip = held:FindFirstChild("GripAttachment", true)
+			if authoredGrip and authoredGrip:IsA("Attachment") and authoredGrip.Parent:IsA("BasePart")
+				and (spec[3] == "RightHand" or spec[3] == "LeftHand") then
+				local targetGrip = mount:FindFirstChild(spec[3] == "RightHand" and "RightGripAttachment" or "LeftGripAttachment")
+				local handPoint = if targetGrip and targetGrip:IsA("Attachment") then targetGrip.WorldPosition else mount.CFrame:PointToWorldSpace(Vector3.new(0, -mount.Size.Y * 0.5, 0))
+				local localGrip = held:GetPivot():PointToObjectSpace(authoredGrip.WorldPosition)
+				placeCF += handPoint - placeCF:PointToWorldSpace(localGrip)
+				held:SetAttribute("PropAutoFit", "authored-grip")
 			end
 			held:PivotTo(placeCF)
 			for _, mesh in parts do
@@ -10315,6 +10325,8 @@ function PortScene.build(info, onFacility)
 		local motionCamera = workspace.CurrentCamera
 		local motionEye = motionCamera and motionCamera.CFrame.Position
 		local motionRange = if UserInputService.TouchEnabled then 135 else 180
+		local nearMotionRange = if UserInputService.TouchEnabled then 55 else 80
+		local middleMotionInterval = if UserInputService.TouchEnabled then 0.05 else 1 / 30
 		local fullMotion = RunService:IsStudio() or not motionEye
 		-- 근거리 일과 주민만 6스터드 격자로 모은다. 원거리·동물·정지 모션과 별도 공간 질의는 제외한다.
 		local trafficCells = {}
@@ -10348,9 +10360,13 @@ function PortScene.build(info, onFacility)
 					local rightValid = rightHit and rightHit.Normal.Y > 0.7 and math.abs(rightHit.Position.Y - w.contactFloorY) <= 1.25
 					if leftValid and rightValid then
 						local leftY, rightY = leftHit.Position.Y, rightHit.Position.Y
-						local leftBottom = left.Position.Y - left.Size.Y * 0.5
-						local rightBottom = right.Position.Y - right.Size.Y * 0.5
-						local support = math.clamp(0.5 + (rightBottom - leftBottom) * 1.5, 0.25, 0.75)
+						-- 회전한 신발의 실제 최저점과 각 지면 간격으로 지지발을 판단한다.
+						local lc, lh = left.CFrame, left.Size * 0.5
+						local rc, rh = right.CFrame, right.Size * 0.5
+						local leftBottom = lc.Position.Y - math.abs(lc.RightVector.Y) * lh.X - math.abs(lc.UpVector.Y) * lh.Y - math.abs(lc.LookVector.Y) * lh.Z
+						local rightBottom = rc.Position.Y - math.abs(rc.RightVector.Y) * rh.X - math.abs(rc.UpVector.Y) * rh.Y - math.abs(rc.LookVector.Y) * rh.Z
+						local leftClearance, rightClearance = math.abs(leftBottom - leftY), math.abs(rightBottom - rightY)
+						local support = math.clamp(0.5 + (rightClearance - leftClearance) * 1.5, 0.25, 0.75)
 						w.contactTarget = leftY * support + rightY * (1 - support) - w.contactFloorY
 						-- [관절 접지 입력] 기존 지면 검사 주기에만 갱신한다.
 						w.model:SetAttribute("ResidentGroundLeft", leftHit.Normal)
@@ -10365,6 +10381,13 @@ function PortScene.build(info, onFacility)
 							Vector3.new(0, -6, 0), animalGround)
 						if ground and ground.Normal.Y > 0.7 and math.abs(ground.Position.Y - w.contactFloorY) <= 1.25 then
 							w.contactTarget = ground.Position.Y - w.contactFloorY
+						elseif leftValid then
+							w.contactTarget = leftHit.Position.Y - w.contactFloorY
+						elseif rightValid then
+							w.contactTarget = rightHit.Position.Y - w.contactFloorY
+						else
+							-- 이전 경사 높이가 남아 평지에서 뜨거나 가라앉지 않도록 복귀한다.
+							w.contactTarget = 0
 						end
 					end
 				end
@@ -10576,8 +10599,11 @@ function PortScene.build(info, onFacility)
 					local previous = w.lastPos or where
 					local alpha = 1 - math.exp(-math.max(2.4, (w.travelPace or 1) * (if lifeNeeds then ResidentLife.walkPace(lifeNeeds, w.life) else 1) * 5) * dt)
 					if not detourActive then where = previous:Lerp(where, alpha) end
-					local delta = where - previous
-					local moving = delta.Magnitude > 0.025
+					local delta = Vector3.new(where.X - previous.X, 0, where.Z - previous.Z)
+					local speed = delta.Magnitude / math.max(dt, 0.001)
+					-- 프레임률에 따라 제자리 발질과 미끄러짐이 바뀌지 않도록 속도 기준에 작은 히스테리시스를 둔다.
+					local moving = speed > (if w.wasWalking then 0.25 else 0.40)
+					w.wasWalking = moving
 					-- [마을 주민 정면] 멈춘 사람은 마지막 이동 방향을 유지한다.
 					-- 월드 +Z로 강제 회전하면 일부 주민이 앞서 바라보던 방향과 반대로 서게 된다.
 					local forward = if moving then delta.Unit else (w.lastFacing or w.base.LookVector)
@@ -10594,6 +10620,15 @@ function PortScene.build(info, onFacility)
 						end
 					end
 					local contact = Vector3.new(0, w.contactOffset or 0, 0)
+					-- 지형 높이는 몸의 전후 기울기로 전달하지 않고 수평 회전만 제한한다.
+					local flat = Vector3.new(forward.X, 0, forward.Z)
+					if flat.Magnitude > 0.001 then
+						local wanted = flat.Unit
+						local facing = w.renderFacing or wanted
+						local angle = math.atan2(facing:Cross(wanted).Y, facing:Dot(wanted))
+						w.renderFacing = CFrame.fromAxisAngle(Vector3.yAxis, math.clamp(angle, -5.5 * dt, 5.5 * dt)):VectorToWorldSpace(facing)
+					end
+					forward = w.renderFacing or Vector3.zAxis
 					w.model:PivotTo(CFrame.lookAt(where + contact, where + forward + contact))
 					w.lastPos = where
 					if w.lastRoutine ~= routine then
@@ -10620,12 +10655,18 @@ function PortScene.build(info, onFacility)
 						end
 					end
 					-- 원거리에서도 실제 이동 위상은 유지하고 기존 근거리 예산 안에서만 관절을 계산한다.
-					if moving then w.travelled = (w.travelled or 0) + delta.Magnitude end
+					local moveEffort = math.clamp(delta.Magnitude / math.max(dt, 0.001) / 5.2, 0.12, 1)
+					if moving then
+						w.travelled = (w.travelled or 0) + delta.Magnitude
+						-- 짧은 보폭에 맞춰 이동거리당 발걸음 위상을 조절한다. 누적 위상은 정지/재출발 때 유지한다.
+						w.gaitPhase = ((w.gaitPhase or 0) + delta.Magnitude * (2 * math.pi / 5.2) / math.max(0.60, 0.42 + 0.58 * moveEffort)) % (2 * math.pi)
+					end
 					if fullMotion or (motionEye - where).Magnitude < motionRange then
+						local poseDue = fullMotion or (motionEye - where).Magnitude <= nearMotionRange or now >= (w.nextPoseAt or 0) or w.lastPoseMoving ~= moving
+						if poseDue then w.nextPoseAt = now + middleMotionInterval; w.lastPoseMoving = moving end
 						if moving then
 							if w.life and w.propShown then setActivityProp(w, nil) end -- 걸을 땐 활동 소품을 내려놓는다
 							if w.speech and w.speech.Enabled then w.speech.Enabled = false end
-							local moveEffort = math.clamp(delta.Magnitude / math.max(dt, 0.001) / 5.2, 0.12, 1)
 							local gazeLead = 0
 							if gazeRoute and not yielding then
 								-- 수평 방향만 사용하며 가까운 주민의 기존 관절 계산 범위 안에서 처리한다.
@@ -10635,7 +10676,7 @@ function PortScene.build(info, onFacility)
 									gazeLead = math.clamp(math.atan2(cross, dot), -0.45, 0.45) * gazeWeight * (0.5 + 0.5 * moveEffort)
 								end
 							end
-							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2), moveEffort, gazeLead)
+							if poseDue then Pose.makeR15Action(w.model, "walk", 0, w.gaitPhase, moveEffort, gazeLead) end
 						else
 							local roster = if w.life then ResidentLife.kindsFor(routine, w, w.lifeRow)
 								elseif routine == "work" then w.workKinds
@@ -10681,7 +10722,10 @@ function PortScene.build(info, onFacility)
 								w.lastSocialScene = facingPartner
 								w.model:SetAttribute("SocialInteraction", if facingPartner then "market_meeting" else "none")
 							end
-							Pose.work(w.model, kind, now + w.phase)
+ 							if poseDue or w.lastPoseKind ~= kind then
+								Pose.work(w.model, kind, now + w.phase)
+								w.lastPoseKind = kind
+							end
 						end
 					end
 				end
@@ -10801,11 +10845,16 @@ function PortScene.build(info, onFacility)
 					end
 					-- 궁정·공방은 멀리 있을 때 인구·직업 속성은 유지하되 관절 업데이트만 생략.
 					if not motionEye or (motionEye - p0).Magnitude < motionRange then
+						local poseDue = fullMotion or (motionEye - p0).Magnitude <= nearMotionRange or now >= (w.nextPoseAt or 0) or w.lastPoseKind ~= kind
+						if poseDue then
+						w.nextPoseAt = now + middleMotionInterval
+						w.lastPoseKind = kind
 						if kind == "stoop" then
 							-- 허리를 굽히기만 하는 모션이 이전 인사 자세의 팔을 남기지 않게 초기화.
 							Pose.makeR15Action(w.model, "idle", 0, now + w.phase)
 						end
 						Pose.work(w.model, kind, now + w.phase)
+						end
 					end
 				end
 			elseif w.mode == "animal" then
@@ -11136,15 +11185,21 @@ function PortScene.build(info, onFacility)
 				-- [주민 출발·정지] 출발/도착 지점에서 실제로 멈췄으면 제자리 발질을 하지 않는다.
 				local walked = math.abs(d - (w.lastD or d))
 				w.lastD = d
-				moving = moving and walked > 0.006
+				moving = moving and walked / math.max(dt, 0.001) > (if w.wasWalking then 0.25 else 0.40)
+				w.wasWalking = moving
+				local moveEffort = math.clamp(walked / math.max(dt, 0.001) / 5.2, 0.12, 1)
 				if moving then
 					w.trav = (w.trav or 0) + walked
+					w.gaitPhase = ((w.gaitPhase or 0) + walked * (2 * math.pi / 5.2) / math.max(0.60, 0.42 + 0.58 * moveEffort)) % (2 * math.pi)
 				end
 				-- 원거리에서도 위치·보행 누적 거리는 유지하고 관절만 생략한다.
 				if fullMotion or (motionEye - pos).Magnitude < motionRange then
+					local poseDue = fullMotion or (motionEye - pos).Magnitude <= nearMotionRange or now >= (w.nextPoseAt or 0) or w.lastPoseMoving ~= moving
+					if poseDue then
+					w.nextPoseAt = now + middleMotionInterval
+					w.lastPoseMoving = moving
 					if moving then
-						Pose.makeR15Action(w.model, "walk", 0, w.trav * (2 * math.pi / 5.2),
-							math.clamp(walked / math.max(dt, 0.001) / 5.2, 0.12, 1))
+						Pose.makeR15Action(w.model, "walk", 0, w.gaitPhase, moveEffort)
 					else
 						Pose.makeR15Action(w.model, "idle", 0, now * w.speed + w.phase)
 					end
@@ -11156,7 +11211,8 @@ function PortScene.build(info, onFacility)
 						Pose.work(w.model, w.kind, now + w.phase, true)
 					elseif w.elder then
 						-- [노인 보행] 굽은 자세만 합성하고 양쪽 다리·발목의 이동거리 기반 보행을 유지한다.
-						Pose.work(w.model, "stoop", now, true)
+ 						Pose.work(w.model, "stoop", now, true)
+					end
 					end
 				end
 				end -- 새벽·야간 휴식, 기존 보행 동작은 낮에만 실행
