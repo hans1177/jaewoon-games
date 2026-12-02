@@ -346,6 +346,29 @@ export function findingsFrom(game, s) {
 // ---- 점수와 선택 -------------------------------------------------------------------------------
 export function emptyLedger() { return { v: 1, tasks: {}, lastReport: {}, orders: {} }; }
 
+// [수동 호출] 기존 소유자 전용 댓글창의 최신 미처리 요청 한 건만 선택한다.
+// 이전 미검증 호출은 재생하지 않고 새 댓글만 처리한다. 최대 1시간 유효, 수정 댓글은 거부한다.
+const MANUAL_COMMENT_BASELINE = 7352315546;
+export function selectManualRequest(comments, ledger, now = Date.now()) {
+  if (!Array.isArray(comments) || !ledger || typeof ledger.tasks !== 'object') return null;
+  const last = ledger.manualRequestId ?? MANUAL_COMMENT_BASELINE;
+  if (!Number.isSafeInteger(last) || last < MANUAL_COMMENT_BASELINE) return null;
+  let selected = null;
+  for (const c of comments) {
+    if (!Number.isSafeInteger(c?.id) || c.id <= last ||
+        c.user?.login !== 'hans1177' || c.user?.id !== 229349415 ||
+        c.user?.type !== 'User' || c.author_association !== 'OWNER' ||
+        !c.created_at || c.created_at !== c.updated_at) continue;
+    const created = Date.parse(c.created_at);
+    if (!Number.isFinite(created) || created > now || now-created > 3600000) continue;
+    const match = /^\/studio-run(?: ([a-z][a-z0-9]*))?$/.exec(c.body || '');
+    const kind = match?.[1] || 'health';
+    if (!match || !Object.hasOwn(GAMES['mare-essentia'].scripts, kind)) continue;
+    if (!selected || c.id > selected.id) selected = {id:c.id,kind};
+  }
+  return selected;
+}
+
 const taskKey = (game, kind) => game + ':' + kind;
 
 export function payoff(rec) {
@@ -613,6 +636,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   ledger = learn({ ledger, reports, signals });
   const decisionAt = Date.now();
   const manualKind = process.env.AUTOPILOT_MANUAL_KIND || '';
+  const manualId = Number(process.env.AUTOPILOT_MANUAL_ID || 0);
   const recovery = manualKind ? {handled:false,reason:''} : syncRecovery(ledger, arg('sync-recovery') ? readJson(arg('sync-recovery'), null) : null, queued, decisionAt, {run});
   if (recovery.reason) console.log('STUDIO_QA_SYNC_RECOVERY='+recovery.reason);
   const d = recovery.handled ? {picks:[], rows:[], skipped:recovery.reason} : decide({ signals, ledger, now: decisionAt, queued, heads, gameId: arg('game'), budget: Number(arg('budget') || 1), manualKind });
@@ -623,9 +647,33 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const p of d.picks) {
     console.log(`선택: ${p.game} / ${p.area}`);
     if (run) {
+      // [중복 차단] 실제 호출보다 먼저 같은 원장에 요청 ID를 조건부 저장한다.
+      // 저장 충돌이나 전달 결과 불명은 자동 재호출하지 않는다. 새 소유자 댓글로 다시 요청한다.
+      if (manualKind) {
+        const ledgerSha = process.env.AUTOPILOT_LEDGER_SHA || '';
+        if (!Number.isSafeInteger(manualId) || manualId <= (ledger.manualRequestId ?? MANUAL_COMMENT_BASELINE) ||
+            !/^[a-f0-9]{40}$/.test(ledgerSha)) {
+          console.error('STUDIO_MANUAL_REQUEST=CLAIM_INVALID');
+          process.exitCode = 1;
+          break;
+        }
+        const claimed = {...ledger, manualRequestId:manualId, manualRequestStatus:'CLAIMED'};
+        const claim = spawnSync('gh',['api','-X','PUT','repos/hans1177/jaewoon-games/contents/autopilot-ledger.json','--input','-'],{
+          encoding:'utf8',input:JSON.stringify({message:'autopilot: claim owner studio request',branch:'vibe-gym-data',
+            sha:ledgerSha,content:Buffer.from(JSON.stringify(claimed,null,2)+'\n').toString('base64')})
+        });
+        if (claim.status !== 0) {
+          console.error('STUDIO_MANUAL_REQUEST=CLAIM_UNVERIFIED');
+          process.exitCode = 1;
+          break;
+        }
+        ledger = claimed;
+        console.log('STUDIO_MANUAL_REQUEST=CLAIMED id='+manualId);
+      }
       const r = spawnSync('gh', dispatchPlan(p), { encoding: 'utf8' });
       if (r.status === 0) {
         ledger = markDispatched(ledger, p, decisionAt, heads[p.game] || '');
+        if (manualKind) ledger.manualRequestStatus = 'DISPATCH_ACCEPTED';
         console.log('AUTOPILOT_STUDIO_DISPATCH=PASS game=' + p.game + ' script=' + GAMES[p.game].scripts[p.kind]);
       } else {
         console.error('AUTOPILOT_STUDIO_DISPATCH=FAIL status=' + r.status + ' error=' + (r.stderr || r.error?.message || 'unknown').slice(0, 400));
