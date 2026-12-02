@@ -1481,6 +1481,24 @@ with tempfile.TemporaryDirectory() as root:
     assert battle_status['quests'][0]['route']=='CURRENT_EXPLORATION_SITE'
     assert battle_status['quests'][1]['explicitSeaCandidates']==['test']
     assert battle_status['nativeRuntimeVerified'] is False and battle_status['quests'][1]['runtimeRouteVerified'] is False
+    # 문화권 공용 자산은 정확한 등록 원본을 가공 후보로만 사용한다.
+    (docs/'residents'/'OUTFIT_SPEC.md').write_text('| britain | x |'+chr(10)+'| creole | x |'+chr(10),encoding='utf-8')
+    town=Path(root)/'assets'/'town'
+    town.mkdir(parents=True,exist_ok=True)
+    (town/'london_house_1.glb').write_bytes(source)
+    (town/'london_house_1.glb.license.json').write_text(json.dumps({'license':'CC0-1.0','author':'fixture','source':'fixture','sourceSha256':digest}),encoding='utf-8')
+    common_reuse_status={}
+    common_outstanding=scene_source_targets({'Town/london_house_1':entry},common_reuse_status,{})
+    common_report=common_reuse_status['cultureCommon']
+    candidate=next(item for row in common_report['cultures'] for item in row['assets'] if item['assetKey']=='Town/britain_house_1')
+    assert common_report['refinementCandidateCount']==1 and common_report['registeredModelRights']==0
+    assert candidate['state']=='MISSING_ORIGINAL' and candidate['refinementCandidate']['sourceAssetKey']=='Town/london_house_1'
+    assert candidate['refinementCandidate']['sourceSha256']==digest and candidate['refinementCandidate']['automaticBindingAllowed'] is False
+    assert common_outstanding['britain_house_1']=='Town' and 'creole_house_1' in common_outstanding
+    (town/'london_house_1.glb').write_bytes(source+b'x')
+    bad_common={}
+    scene_source_targets({'Town/london_house_1':entry},bad_common,{})
+    assert bad_common['cultureCommon']['refinementCandidateCount']==0
 print('MARE_PORT_BRIEF_COVERAGE_FIXTURES=7')
 print('MARE_BATTLE_BRIEF_COVERAGE_FIXTURES=7')
 `;
@@ -3391,7 +3409,8 @@ test('오너 자체 주민 외형 예외는 복장 헤어 착용 장신구에만
   assert.ok(upload.includes("sourceLicense.license !== 'CC0-1.0' && !projectResidentAppearance"));
   assert.ok(upload.includes('sourceLicense.reviewedSha256 !== digest'));
   assert.ok(upload.includes('R15_PROJECT_APPEARANCE_GEOMETRY_PBR_INVALID'));
-  assert.ok(upload.includes('triangles > 10000 || triangles !== sourceLicense.triangles'));
+  assert.ok(upload.includes('const beardLimit = ') && upload.includes(' ? 6000 : 10000;'));
+  assert.ok(upload.includes('triangles <= 0 || triangles > beardLimit || triangles !== sourceLicense.triangles'));
   const wanted=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
   assert.ok(wanted.includes('0 < geometry["triangles"] <= 10000'));
   assert.ok(upload.includes('sourceLicense.visualQualityApproved !== true'));
@@ -3400,4 +3419,96 @@ test('오너 자체 주민 외형 예외는 복장 헤어 착용 장신구에만
   assert.ok(upload.includes('R15_EXTERNAL_CC0_PROOF_REQUIRED'));
   execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:code,encoding:'utf8'});
   execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
+});
+
+test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing or mismatched evidence',()=>{
+  const code=fs.readFileSync('tools/devloop/dropbox_inbox.py','utf8');
+  const script=[
+    'import ast,hashlib,json,os,re,struct,tempfile',
+    'from pathlib import Path',
+    'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
+    'fns=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("blob_sha","check_model_proof")]',
+    'ns={"hashlib":hashlib,"json":json,"os":os,"re":re,"struct":struct,"MAX_PROOF":262144,"MAX_MODEL":20971520}',
+    'exec(compile(ast.Module(body=fns,type_ignores=[]),"proof","exec"),ns)',
+    'check=ns["check_model_proof"]; blob=ns["blob_sha"]',
+    'with tempfile.TemporaryDirectory() as temp:',
+    '    root=Path(temp); game=root/"roblox-games"/"mare-essentia"; ns.update(REPO=str(root),GAME=str(game))',
+    '    (root/"company-learning").mkdir(); (root/"company-learning"/"platform-release-roadmap.json").write_text(json.dumps({"livingMotionVisualQualityContract":{"assetAdaptation":{"contentSafety":{"blockedAssets":[]}}}}))',
+    '    parent=game/"assets"/"town"/"parent.glb"; parent.parent.mkdir(parents=True); parent.write_bytes(b"approved original")',
+    '    parent_hash=hashlib.sha256(parent.read_bytes()).hexdigest(); parent_rel=str(parent.relative_to(root))',
+    '    (game/"assets-registered.json").write_text(json.dumps({"assets":{"Town/parent":{"source":parent_rel,"license":"CC0-1.0","assetType":"Model","assetId":"123","usePermissionGranted":True,"sourceSha256":parent_hash}}}))',
+    '    data=struct.pack("<4sII",b"glTF",2,20)+b"00000000"; digest=hashlib.sha256(data).hexdigest()',
+    '    proof={"author":"artist","source":"https://example.org/original","license":"CC0-1.0","derived":True,"modification":"adapted","sourceSha256":digest,"bytes":len(data),"reviewedSha256":digest,"visualQualityApproved":True,"historicalFitVerified":True,"originalFiles":[{"repositoryPath":parent_rel,"originalUrl":"https://example.org/original","sha256":parent_hash,"gitBlobSha1":blob(parent.read_bytes())}]}',
+    '    raw=json.dumps(proof).encode(); name="wafrica_bld_market_stalls.glb"',
+    '    trusted=game/"assets"/"inbox-hold"/"Town"/(name+".license.json"); trusted.parent.mkdir(parents=True)',
+    '    assert check("Town",name,data,None)[1]=="MODEL_PROOF_REQUIRED"',
+    '    assert check("Town",name,data,raw)[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
+    '    trusted.write_bytes(raw); assert check("Town",name,data,raw)==(proof,None)',
+    '    assert check("Town",name,data+b"x",raw)[1]=="MODEL_PROOF_HASH_OR_SIZE"',
+    '    assert check("Town",name,data,json.dumps({**proof,"visualQualityApproved":False}).encode())[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
+    '    parent.write_bytes(b"changed"); assert check("Town",name,data,raw)[1]=="MODEL_PARENT_HASH"',
+    '    owner={**proof,"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","ownerDirective":"2026-11-30","projectOriginal":True,"r15FitQa":"PASS","registrationStatus":"APPROVED_SOURCE_VISUAL_FIT"}',
+    '    assert check("Town",name,data,json.dumps(owner).encode())[1]=="MODEL_ORIGINAL_EXCEPTION_REQUIRED"',
+    '    assert check("People","outfit_japan_vest_male.glb",data,json.dumps(owner).encode())[1] is None',
+    '    assert check("People","outfit_japan_vest_male.glb",data,json.dumps({**owner,"r15FitQa":"FAIL"}).encode())[1]=="MODEL_RESIDENT_REVIEW_REQUIRED"',
+    'print("MARE_DROPBOX_MODEL_PROOF_FIXTURES=9")',
+  ].join('\n');
+  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_MODEL_PROOF_FIXTURES=9/);
+  assert.ok(code.includes('handle.write(raw_proof)'));
+  assert.ok(code.includes('fn[:-4] + ".license.json"'));
+  assert.ok(code.includes('pending_model_proof'));
+});
+
+test('Mare Dropbox dry-run holds duplicate bytes and normalized destination conflicts before registration',()=>{
+  const script=[
+    'import ast,datetime,hashlib,json,os,re,sys,tempfile',
+    'from pathlib import Path',
+    'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
+    'names=("main","blob_sha")',
+    'ns={"datetime":datetime,"hashlib":hashlib,"json":json,"os":os,"re":re,"sys":sys}',
+    'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names],type_ignores=[]),"inbox","exec"),ns)',
+    'with tempfile.TemporaryDirectory() as temp:',
+    '    root=Path(temp); prefix="/Vibe2Transfer/inbox"; approved=root/"approved.json"; approved.write_text("{}"); state=root/"state.json"',
+    '    data={"aa.png":b"duplicate","bb.png":b"duplicate","cc.png":b"first","cc.jpg":b"second","dd.png":b"unique"}',
+    '    state.write_text(json.dumps({"files":{prefix+"/Goods/aa.png":{"content_hash":"aa.png","status":"pending_batch_conflict"}}}))',
+    '    original=state.read_bytes(); logs=[]',
+    '    class Input:',
+    '        def __init__(self,folder): pass',
+    '        def list(self): return [{"path_display":prefix+"/Goods/"+name,"content_hash":name} for name in data]',
+    '        def download(self,path,limit): return data[path.split("/")[-1]]',
+    '        def move(self,*args): raise AssertionError("dry-run must not move")',
+    '    ns.update(Local=Input,STATE=str(state),APPROVED=str(approved),ROOT_FOLDER=prefix,IMAGE_KINDS={"Goods"},MODEL_KINDS=set(),NAME=re.compile(r"^[a-z0-9]+\\.(png|jpg)$"),MAX_IMAGE=1024,repo_hashes=lambda:{},check_image=lambda kind,fn,raw,tmp:((fn.split(".")[0]+".jpg",raw),None),MODEL_NOTES={},log=lambda *args:logs.append(" ".join(map(str,args))))',
+    '    sys.argv=["dropbox_inbox.py","--dry-run","--local",temp]; ns["main"]()',
+    '    assert state.read_bytes()==original and approved.read_text()=="{}"',
+    '    assert sum("BATCH_DUPLICATE_CONTENT" in line for line in logs)==2,logs',
+    '    assert sum("BATCH_DESTINATION_CONFLICT" in line for line in logs)==2,logs',
+    '    assert "DROPBOX_INBOX accepted=1 rejected=0 pending_batch_conflict=4" in logs,logs',
+    'print("MARE_DROPBOX_BATCH_PREFLIGHT_PASS")'
+  ].join('\n');
+  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_BATCH_PREFLIGHT_PASS/);
+});
+
+test('Mare GLB preflight rejects malformed containers even without optional mesh inspector',()=>{
+ const script=[
+  'import ast,json,struct,sys,types',
+  'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
+  'ns={"json":json,"MAX_MODEL":20*1024*1024,"MODEL_NOTES":{}}',
+  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="check_model"],type_ignores=[]),"model","exec"),ns)',
+  'sys.modules["glb_tool"]=types.SimpleNamespace(np=None)',
+  'check=ns["check_model"]',
+  'def chunk(kind,data): return struct.pack("<I4s",len(data),kind)+data',
+  'def glb(body,version=2,size=None): return struct.pack("<4sII",b"glTF",version,12+len(body) if size is None else size)+body',
+  'data=b\'{"asset":{"version":"2.0"}}\'; data+=b" "*((-len(data))%4)',
+  'body=chunk(b"JSON",data); good=glb(body)',
+  'assert check("asset.glb",good)[0]==("asset.glb",good)',
+  'assert check("asset.glb",glb(body,version=1))[1]=="GLB_HEADER_LENGTH_OR_VERSION_INVALID"',
+  'assert check("asset.glb",glb(body,size=1))[1]=="GLB_HEADER_LENGTH_OR_VERSION_INVALID"',
+  'assert check("asset.glb",glb(body[:-1]))[1]=="GLB_CHUNK_LENGTH_INVALID"',
+  'assert check("asset.glb",glb(chunk(b"JSON",b"xxxx")))[1]=="GLB_JSON_INVALID"',
+  'assert check("asset.glb",glb(chunk(b"JSON",b"{}  ")))[1]=="GLB_ASSET_VERSION_INVALID"',
+  'assert check("asset.glb",glb(body+body))[1]=="GLB_DUPLICATE_CORE_CHUNK"',
+  'assert check("asset.glb",glb(chunk(b"BIN\\x00",b"1234")))[1]=="GLB_JSON_CHUNK_REQUIRED"',
+  'print("MARE_GLB_CONTAINER_FIXTURES=8")'
+ ].join('\n');
+ assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_GLB_CONTAINER_FIXTURES=8/);
 });

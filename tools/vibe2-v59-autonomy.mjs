@@ -1018,7 +1018,13 @@ export function planVibe59Repairs({failures=[],attempts=[],maxAttempts=3}={}){
   if(!Array.isArray(failures)||!Array.isArray(attempts))throw Error('VIBE59_REPAIR_INPUT');
   const limit=Math.max(1,Math.min(5,Math.floor(Number(maxAttempts)||3)));
   const observations=failures.slice(-16).map(x=>clean(typeof x==='string'?x:x?.message||x?.failure||x?.error||x?.reason)).filter(Boolean);
-  const classes=[...new Set(observations.map(classifyVibeRepairFailure))];
+  // 보호 상태와 책임 경계가 깨졌다면 일반 문법·성능 개선보다 먼저 복원한다.
+  // 같은 분류의 반복 로그는 전략 예산을 소모하지 않는다. 미분류는 증거 수집으로만 처리한다.
+  const classOrder=['PROTECTED_STATE','RESPONSIBILITY','LUAU_REGISTER_LIMIT','SYNTAX',
+    'TEST_OR_REGRESSION','RUNTIME','PERFORMANCE','UNKNOWN'];
+  const classes=[...new Set(observations.map(classifyVibeRepairFailure))]
+    .sort((a,b)=>(classOrder.indexOf(a)<0?classOrder.length:classOrder.indexOf(a))
+      -(classOrder.indexOf(b)<0?classOrder.length:classOrder.indexOf(b)));
   const prior=new Set(attempts.map(x=>clean(x?.fingerprint)).filter(Boolean));
   const mapping={
     // [컴파일 자동 복구] 지역변수 레지스터 초과는 문법 오류와 구분한다.
@@ -1732,11 +1738,37 @@ export function evaluateVibe59OfflinePatchEvidence({candidate={},order={},source
    }
   }
  }
+ // 변경 후보를 기존 편집기로 메모리에서만 재현해 새로 생긴 의존성까지 검사 대상으로 합친다.
+ const projectedDependencyEvidence=[];
+ const projectedDocuments=new Map([...files].map(([relative,file])=>[relative,file.source]));
+ applyExactEdits(root,candidate.edits,{documents:projectedDocuments});
+ for(const [relative,ownerNames] of ownerByFile){
+  const projected=projectedDocuments.get(relative);
+  if(Buffer.byteLength(projected)>2*1024*1024){dependencyTruncated=true;continue;}
+  const graph=buildResponsibilityGraph({source:projected,language:target==='roblox'?'luau':'javascript'});
+  if(graph.nodeCount<inspectSourceFunctions(projected,{language:target==='roblox'?'luau':'javascript',maxFunctions:4096}).length)
+   dependencyTruncated=true;
+  const names=new Set(graph.nodes.map(node=>node.name));
+  for(const name of ownerNames){
+   if(projectedDependencyEvidence.length>=24||!names.has(name)){dependencyTruncated=true;continue;}
+   const trace=traceFailureResponsibility({responsibilityGraph:graph,responsibleFunction:name}).dependencyTrace;
+   dependencyTruncated=dependencyTruncated||trace.truncated;
+   projectedDependencyEvidence.push({path:relative,owner:name,projectedSha256:sha(projected),...trace});
+   if(!regressionByPath.has(relative))regressionByPath.set(relative,new Set());
+   const selected=regressionByPath.get(relative);
+   for(const candidateName of [name,...trace.downstreamPaths.map(route=>route.at(-1)),
+    ...trace.upstreamPaths.map(route=>route.at(-1)),
+    ...trace.stateLinks.flatMap(row=>[...row.writers,...row.readers])]){
+    if(selected.size>=64&&!selected.has(candidateName)){dependencyTruncated=true;continue;}
+    selected.add(candidateName);
+   }
+  }
+ }
  if(dependencyEvidence.length<owners.size||!owners.size)dependencyTruncated=true;
  const dependentRegressionTargets=[...regressionByPath].map(([path,names])=>({
   path,functions:[...names].sort(),sourceSha256:files.get(path).hash}));
  const staticEstimate={functionCount:owners.size,sourceFunctionOwners:[...owners],
-  dependencyEvidence,dependentRegressionTargets,dependencyTruncated,
+  dependencyEvidence,projectedDependencyEvidence,dependentRegressionTargets,dependencyTruncated,
   dependencyAuthority:'STATIC_REGRESSION_CANDIDATES_ONLY',
   writableScopeExpansionAllowed:false,
   existingCallEdges:[...callEdges],functionsAnalyzed:[...files.values()].reduce((n,f)=>n+f.functions.length,0),

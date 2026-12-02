@@ -268,3 +268,20 @@ test('causal debugger traces bounded multi-hop calls and shared state readers wi
  assert.equal(bounded.truncated,true);
  assert.equal(bounded.downstreamPaths.length,4);
 });
+
+test('causal trace prioritizes the nearest known stack frame without overriding explicit responsibility',()=>{
+ const graph=buildResponsibilityGraph({source:[
+  'let hp=100;',
+  'function readHp(){return hp;}',
+  'function applyDamage(){hp-=10;}',
+  'function onAttack(){applyDamage();readHp();}'
+ ].join('\n')});
+ const failure='TypeError: onAttack readHp combat failed\n    at unknown (/tmp/game.js:1:2)\n    at applyDamage (/tmp/game.js:3:5)\n    at onAttack (/tmp/game.js:4:7)';
+ const trace=traceFailureResponsibility({failure,responsibilityGraph:graph});
+ assert.equal(trace.primaryTarget,'applyDamage');
+ assert.equal(trace.candidates[0].observedStackFrameIndex,0);
+ assert.equal(trace.dependencyTrace.runtimeVerified,false);
+ assert.equal(trace.dependencyTrace.writableScopeExpansionAllowed,false);
+ assert.equal(traceFailureResponsibility({failure,responsibilityGraph:graph,responsibleFunction:'onAttack'}).primaryTarget,'onAttack');
+ assert.equal(traceFailureResponsibility({failure:'at applyDamage (not a stack location)',responsibilityGraph:graph}).candidates.find(x=>x.function==='applyDamage').observedStackFrameIndex,null);
+});

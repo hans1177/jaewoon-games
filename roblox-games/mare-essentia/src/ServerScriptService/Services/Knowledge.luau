@@ -654,10 +654,28 @@ return function(D, S)
 		-- [보고 안내] 기존 서버 판정만 사용. 미발견 카드 및 저장 상태는 변경하지 않는다.
 		local guide = { localCount = 0, readyCount = 0, blockedCount = 0, ready = {}, blocked = {}, destinations = {} }
 		local readyByDisc, localSeen = {}, {}
-		local targetIds = {}
+		-- 목표 카드 자체뿐 아니라 아직 이해하지 않은 선행 지식의 보고도 해당 의뢰에 연결한다.
+		-- 기존 트리/문헌 조건만 순회하며, 같은 노드는 목표별 한 번만 처리한다.
+		local targetsByNode = {}
 		for questId in (state.quests and state.quests.active) or {} do
 			local quest = D.Quests.ById[questId]
-			if quest and quest.cardId then targetIds[quest.cardId] = true end
+			if quest and quest.cardId and not state.quests.done[questId] then
+				local pending, seen = { quest.cardId }, {}
+				while #pending > 0 do
+					local id = table.remove(pending)
+					if not seen[id] and not K.understood(state, id) then
+						seen[id] = true
+						targetsByNode[id] = targetsByNode[id] or {}
+						targetsByNode[id][quest.cardId] = true
+						if quest.kind == "understand_card" or quest.kind == "understand" then
+							local node = K.ById[id]
+							for _, need in (node and node.needs) or {} do table.insert(pending, need) end
+							local card = D.Cards.ById[id]
+							for _, need in (card and card.research and card.research.reported) or {} do table.insert(pending, need) end
+						end
+					end
+				end
+			end
 		end
 		guide.localTargets = {}
 		for _, node in K.Nodes do
@@ -686,9 +704,9 @@ return function(D, S)
 					for _, disc in scholarDisciplines(sc) do
 						for _, node in readyByDisc[disc] or {} do
 							count += 1
-							if targetIds[node.id] then
-								targets[node.id] = true
-								if sc.portId == state.portId then guide.localTargets[node.id] = true end
+							for targetId in targetsByNode[node.id] or {} do
+								targets[targetId] = true
+								if sc.portId == state.portId then guide.localTargets[targetId] = true end
 							end
 							if sc.portId == state.portId and not localSeen[node.id] then
 								localSeen[node.id] = true

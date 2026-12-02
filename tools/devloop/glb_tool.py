@@ -647,6 +647,28 @@ def inspect(path, kind=None):
             if t.get("bright", 0.5) > 0.96 and t.get("sat", 1) < 0.03:
                 rep["warn"].append(f"텍스처 {t['name']} 하얗게 빠짐 의심")
     rep["texMemMB"] = round(texmem / 1048576, 2)
+    # [모바일 정적 비용] 실제 메시 인스턴스를 포함한 삼각형/프리미티브와
+    # 디코딩 가능한 텍스처의 비압축 RGBA 밉맵 추정치만 보고한다.
+    # 기존 예산을 유지하며 GPU 드로콜·실측 FPS·실제 메모리 승인으로 사용하지 않는다.
+    image_count = len(g.j.get("images", []))
+    decoded_count = sum(1 for t in rep["textures"] if t.get("w", 0) > 0 and t.get("h", 0) > 0 and not t.get("error"))
+    missing_count = max(0, image_count - decoded_count)
+    rep["mobileEstimate"] = {
+        "scope": "STATIC_SINGLE_MODEL_ONLY",
+        "triangleBudget": b["tris"],
+        "triangleBudgetConfirmed": b["sure"],
+        "triangleBudgetRatio": round(rep["tris"] / b["tris"], 3),
+        "trianglePrimitiveInstances": len(prims),
+        "skinnedPrimitiveInstances": sum(1 for p in prims if p["skinned"]),
+        "decodedTextureCount": decoded_count,
+        "unmeasuredTextureCount": missing_count,
+        "estimatedRgbaMipBytes": texmem,
+        "textureEstimateComplete": missing_count == 0,
+        "runtimeVerified": False,
+    }
+    if missing_count:
+        rep["warn"].append(f"텍스처 {missing_count}장 메모리 미측정 — 모바일 비용 확정 불가")
+
     # 색 빠짐: 텍스처 없는 재질이 흰색이면(배 색 흰색 빠짐과 같은 종류)
     white = []
     for mi, m in enumerate(g.j.get("materials", [])):
@@ -688,6 +710,30 @@ def inspect(path, kind=None):
             rep["warn"].append(f"애니 {a['name']}: 관절 반대로 꺾임 {', '.join(a['reversed'])}")
         if a.get("sliding"):
             rep["warn"].append(f"애니 {a['name']}: 발 미끄럼(흔들림 {a['slip']})")
+    # [품질 개선 방향] 기존 검사 수치에서 조치 후보만 산출한다.
+    # 자동 가공·원본 쓰기·등록 승격은 하지 않는다.
+    improvements = []
+    if rep["fail"]:
+        improvements.append({"priority": "BLOCKER", "action": "REPAIR_MESH_OR_SKIN", "reason": "기존 실패 원인 복구 후 재검사"})
+    if f.get("flippedEdges", 0) > max(3, rep["tris"] * 0.01) or f.get("degenerate", 0) > max(5, rep["tris"] * 0.02) or f.get("floatingBits"):
+        improvements.append({"priority": "REVIEW", "action": "REVIEW_GEOMETRY", "reason": "면 방향·찌그러진 면·분리 조각 확인"})
+    if rep.get("originOff", 0) > 0.15:
+        improvements.append({"priority": "REVIEW", "action": "FIX_ORIGIN_CANDIDATE", "reason": "기존 fix 후보에서 발밑 원점 확인"})
+    if joints and (rig == "?" or miss or rep.get("weights", {}).get("over4")):
+        improvements.append({"priority": "REVIEW", "action": "REVIEW_RIG", "reason": "리그 표준 및 스킨 연결 보존"})
+    if rep["tris"] > b["tris"]:
+        skin_or_morph = bool(joints) or any("skin" in n for n in g.j.get("nodes", [])) or any(
+            p.get("targets") for mesh in g.j.get("meshes", []) for p in mesh.get("primitives", []))
+        improvements.append({"priority": "OPTIMIZE", "action": "REVIEW_PROTECTED_GEOMETRY" if skin_or_morph else "MOBILE_STATIC_CANDIDATE",
+                             "reason": f"삼각형 {rep['tris']}/{b['tris']} — 보호 구조 유지 및 전후 비교"})
+    if any(max(t.get("w", 0), t.get("h", 0)) > b["tex"] for t in rep["textures"]):
+        improvements.append({"priority": "OPTIMIZE", "action": "TEXTURE_SIZE_CANDIDATE", "reason": f"기존 텍스처 예산 {b['tex']}px 대비 전후 시각 비교"})
+    if any(t.get("palette") or t.get("colorProblem") or t.get("bright", 0.5) < 0.06 for t in rep["textures"]) or white:
+        improvements.append({"priority": "REVIEW", "action": "REVIEW_ORIGINAL_MATERIAL", "reason": "원본 색·재질 증빙 확인, 임의 재색칠 금지"})
+    if any(a.get("windupShort") or a.get("reversed") or a.get("sliding") for a in anims):
+        improvements.append({"priority": "REVIEW", "action": "REVIEW_ANIMATION", "reason": "예고·관절·접지 모션 재검사"})
+    rep["improvementPlan"] = {"actions": improvements, "sourceWrite": False,
+                              "runtimeVerified": False, "requiresExistingVisualFitReview": True}
     rep["markers"] = "glTF 에는 키프레임 표시(Step·Hit)가 저장되지 않음 → Roblox 애니 편집기에서 넣기"
     return rep
 
@@ -705,6 +751,9 @@ def show(rep):
          f"- 삼각형 {rep['tris']} · 점 {rep['verts']} · 재질 {rep['materials']} · 텍스처 {len(rep['textures'])}장 {rep['texMemMB']}MB · 뼈 {rep['bones']}",
          f"- 크기 {rep.get('size_m')}m (스터드 {rep.get('size_stud_if_m')}) · 긴 축 {rep.get('long')} · 원점 치우침 {rep.get('originOff')}",
          f"- 메쉬: 조각 {rep['faults'].get('pieces')} · 구멍 변 {rep['faults'].get('openEdges')} · 뒤집힘 의심 {rep['faults'].get('flippedEdges')} · 겹친 점 {rep['faults'].get('dupVerts')}"]
+    if rep.get("mobileEstimate"):
+        mobile_cost = rep["mobileEstimate"]
+        L.append(f"- 모바일 정적 추정: 삼각형 예산 비율 {mobile_cost['triangleBudgetRatio']:.2f}배 · 삼각형 프리미티브 인스턴스 {mobile_cost['trianglePrimitiveInstances']} · 미측정 텍스처 {mobile_cost['unmeasuredTextureCount']}장 · 실제 기기 검증 아님")
     if rep.get("rig"):
         L.append(f"- 리그: {rep['rig']} · 빠진 표준 뼈 {rep.get('rigMissing')} · 묶임 {rep.get('weights')}")
     if rep["anims"]:
@@ -725,6 +774,8 @@ def show(rep):
         L.append(f"- ⚠️ 애니 {k} {len(names)}개: {', '.join(names[:6])}{' …' if len(names) > 6 else ''}")
     if not rep["fail"] and not rep["warn"]:
         L.append("- ✅ 문제 없음")
+    for action in rep.get("improvementPlan", {}).get("actions", []):
+        L.append(f"- 개선 후보 [{action['priority']}] {action['reason']}")
     return "\n".join(L)
 
 

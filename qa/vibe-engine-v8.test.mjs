@@ -298,3 +298,35 @@ test('기존 주민 기본 착용표 전체 예산은 반복 슬롯을 포함하
     else assert.equal(profile.state,'STATIC_BASELINE_WITHIN_BUDGET');
   }
 });
+
+test('모바일 비용: 동일 메시 인스턴스 합산 및 미측정 텍스처 표시', {skip: !hasNumpy}, () => {
+ const r=spawnSync('python3',['-c',[
+  'import sys,tempfile,pathlib,json,struct; sys.path.insert(0,"tools/devloop"); import glb_tool as g; import numpy as n',
+  'j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0,1]}],"nodes":[{"mesh":0},{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}],"images":[{"uri":"external.png"}]}',
+  'raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4); b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)',
+  'p=b.add_accessor(n.array([[0,0,0],[1,0,0],[0,1,0]],float),5126,"VEC3",34962,True); b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":p}}]',
+  'with tempfile.TemporaryDirectory() as d:',
+  '    a=pathlib.Path(d)/"test.glb"; a.write_bytes(b.to_bytes()); rep=g.inspect(a,"Animals"); m=rep["mobileEstimate"]',
+  '    assert rep["tris"]==2 and m["trianglePrimitiveInstances"]==2,rep',
+  '    assert m["triangleBudget"]==3000 and m["triangleBudgetConfirmed"] is True,m',
+  '    assert m["unmeasuredTextureCount"]==1 and m["textureEstimateComplete"] is False,m',
+  '    assert m["runtimeVerified"] is False and any("메모리 미측정" in x for x in rep["warn"]),rep',
+  '    assert "실제 기기 검증 아님" in g.show(rep)'
+ ].join('\n')],{encoding:'utf8',timeout:10000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+test('품질 개선 방향: 원본을 쓰지 않고 원점 및 재질 검수 후보를 산출', {skip: !hasNumpy}, () => {
+ const r=spawnSync('python3',['-c',[
+  'import sys,tempfile,pathlib,json,struct; sys.path.insert(0,"tools/devloop"); import glb_tool as g; import numpy as n',
+  'j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"materials":[{}],"buffers":[{"byteLength":0}]}',
+  'raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4); b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)',
+  'p=b.add_accessor(n.array([[10,0,0],[11,0,0],[10,1,0]],float),5126,"VEC3",34962,True); b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":p},"material":0}]',
+  'with tempfile.TemporaryDirectory() as d:',
+  '    a=pathlib.Path(d)/"test.glb"; a.write_bytes(b.to_bytes()); before=a.read_bytes(); rep=g.inspect(str(a),"Animals"); plan=rep["improvementPlan"]',
+  '    actions={x["action"] for x in plan["actions"]}; assert "FIX_ORIGIN_CANDIDATE" in actions and "REVIEW_ORIGINAL_MATERIAL" in actions,plan',
+  '    assert "MOBILE_STATIC_CANDIDATE" not in actions and plan["sourceWrite"] is False and plan["runtimeVerified"] is False,plan',
+  '    assert plan["requiresExistingVisualFitReview"] is True and a.read_bytes()==before'
+ ].join('\n')],{encoding:'utf8',timeout:10000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+});
