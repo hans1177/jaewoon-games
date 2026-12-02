@@ -1433,7 +1433,7 @@
  "audioAudit": {
   "scope": "STATIC_AUDIO_DEMAND_NOT_RUNTIME_PLAYBACK",
   "nativeRuntimeVerified": false,
-  "registeredCount": 100,
+  "registeredCount": 99,
   "literalReferenceCount": 87,
   "dynamicPrefixes": [
    "music_market_nation_",
@@ -1533,11 +1533,6 @@
     "explicitDemand": false
    },
    "music_region_pacific": {
-    "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": null,
-    "explicitDemand": false
-   },
-   "music_region_w_africa": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
     "staticReference": null,
     "explicitDemand": false
@@ -3154,22 +3149,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "cc2283f638856d29e2b6a6f0ef9c895c3874fc791dd6326829fbfaa03bff9dbd",
+       "sha256": "ae7ef83dd54aaeb6fa9669f2e1bb0325d3946a3ef379f09afa4f6b0d3041bde0",
        "bytes": 241401
       },
       {
        "name": "rear.png",
-       "sha256": "d143c88732b02592743a732fb8dca07be043d9c5d2a107e2186fce4891ed6cd6",
+       "sha256": "dd774facf01f81043afd305e246af0ea18dea56f5036f3b3e0602635b4055acc",
        "bytes": 240486
       },
       {
        "name": "side.png",
-       "sha256": "c44ebbc2e544e54d6e600bf578302d131511129e3253ca238677be51849b984a",
+       "sha256": "5e6c59d9f13f9cf3d517bd01fdb764c79399c53d5384401042935ba16f642d3e",
        "bytes": 240364
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46778200179",
+     "runId": "46782152154",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3177,12 +3172,11 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "ff8217ae4892dd7bea410ba9672e3239b3506a12",
+     "sourceRevision": "c5da96752ac11f46733c3149d7073252c3e370ed",
      "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "INVALID_VISUAL_RESPONSE",
-     "httpStatuses": []
+     "failureReason": "FREE_QUOTA_LIMIT"
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
@@ -3602,33 +3596,53 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "f256937310fbb0a74b538e971ec96d2c86163874693a09e55fd4f45d360366b3",
+       "sha256": "836eed4a33104349f043eefa735a92dc0e31fdaef78d8e2f8aec9ba5f0cf4513",
        "bytes": 229380
       },
       {
        "name": "rear.png",
-       "sha256": "1f165fd9350902b5bb5f9d4d854e5d242a1640e4a41c937c00099112854ca5ba",
+       "sha256": "11fbb1ab6c1b742facf8832243e3f3653f3a61ed6f9644dddb53699d9f1bb5a2",
        "bytes": 229786
       },
       {
        "name": "side.png",
-       "sha256": "5978c24ed830971f2f47138357a92d66c38920d30c5a8f7b51219da1df9e14e6",
+       "sha256": "bf941e71e1e9ab9eeafacb79f1b4bad526eaef9519be28c5c5846c104024c1b0",
        "bytes": 232535
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46398414187",
+     "runId": "46782152154",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "lastQualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "state": "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
      "sourceMemberSha256": "3c7a6995bd6629f0fece30b839c0bb249564b2ae97fab7970a92ff5a656455b1",
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_STRUCTURE",
+     "trianglesBefore": 426,
+     "trianglesAfter": 2556,
+     "sha256": "ad605eeba551e6a3f97931258ae45d2a178b65fc0a230388f6783bc73f1e6b04",
+     "bytes": 178204,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "7f00187c9b0bbed515ed3978898106bc8ca5857a5ab2c8714276289d417efe11",
+       "bytes": 229874
+      },
+      {
+       "name": "rear.png",
+       "sha256": "d563b8104a1bb33ab0b61c25948e65b933038a6a832c36b6ad721cec11d38735",
+       "bytes": 231920
+      },
+      {
+       "name": "side.png",
+       "sha256": "78392776bcbe5e6d7b3e19a07db86c9de9654b0b3cc7571ee014e5ae0410f11e",
+       "bytes": 235316
+      }
+     ],
      "originalPreserved": true,
-     "runId": "46398414187",
+     "runId": "46782152154",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3653,6 +3667,19 @@
      "silhouetteClear": true,
      "uncertain": false,
      "mobileGeometryWithinBudget": false
+    },
+    "lastQualityComparison": {
+     "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
+     "sourceRevision": "c5da96752ac11f46733c3149d7073252c3e370ed",
+     "sourceMemberSha256": "3c7a6995bd6629f0fece30b839c0bb249564b2ae97fab7970a92ff5a656455b1",
+     "candidateSha256": "ad605eeba551e6a3f97931258ae45d2a178b65fc0a230388f6783bc73f1e6b04",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429
+     ]
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
@@ -4683,22 +4710,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "77aa7d59655ce70e08cc3588562cdf655b5df65b6cdb15eadadc73d802294315",
+       "sha256": "b94bbba8b11270efd605867274c9033d6b58e4b28dad9dfe169df5a7713d5947",
        "bytes": 240107
       },
       {
        "name": "rear.png",
-       "sha256": "536f7178217d70bff618c06fa28e5441c9616eaacf3faeafc596dada931472f5",
+       "sha256": "cb857c6647d7974158acb0b326a5a959500a9bced9d6d013dc76911978894e06",
        "bytes": 247597
       },
       {
        "name": "side.png",
-       "sha256": "3c7887466296374c2ad4129529894757ce8c9c2ab3429d295e78571026afdf98",
+       "sha256": "182bff949bfc899619f83a1c88cf4f30471afacce938523898eef21d2be50c9f",
        "bytes": 240950
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46778200179",
+     "runId": "46782152154",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4706,14 +4733,11 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "ff8217ae4892dd7bea410ba9672e3239b3506a12",
+     "sourceRevision": "c5da96752ac11f46733c3149d7073252c3e370ed",
      "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
+     "failureReason": "FREE_QUOTA_LIMIT"
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
@@ -15248,6 +15272,7 @@
     "registeredModelRights": 0,
     "heldUnverified": 0,
     "missingOriginal": 176,
+    "refinementCandidateCount": 5,
     "nativeRuntimeVerified": false,
     "visualQualityApproved": false,
     "cultures": [
@@ -15293,15 +15318,63 @@
       "assets": [
        {
         "assetKey": "Town/britain_house_1",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "Town/london_house_1",
+         "sourceSha256": "36ee7ccff4ee9095dfb02984845d1fdd755483d6640d0f0a9a7eaea7177a67fd",
+         "sourcePath": "assets/town/london_house_1.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "FULL_COLOR_MATERIAL",
+          "PIVOT_SCALE",
+          "NATIVE_VISUAL",
+          "COLLISION",
+          "MOBILE_PERFORMANCE"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "Town/britain_house_2",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "Town/london_house_2",
+         "sourceSha256": "c2f0cf54f63338589bfea69a564aa68223fc4299a0eab5be83295b6ed090d9c0",
+         "sourcePath": "assets/town/london_house_2.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "FULL_COLOR_MATERIAL",
+          "PIVOT_SCALE",
+          "NATIVE_VISUAL",
+          "COLLISION",
+          "MOBILE_PERFORMANCE"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "Town/britain_house_3",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "Town/london_house_3",
+         "sourceSha256": "24a2a49df771465c26a11507e8d80e580499c299663b87b5347749b00ce3d54a",
+         "sourcePath": "assets/town/london_house_3.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "FULL_COLOR_MATERIAL",
+          "PIVOT_SCALE",
+          "NATIVE_VISUAL",
+          "COLLISION",
+          "MOBILE_PERFORMANCE"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "Town/britain_bld_market_stalls",
@@ -15313,7 +15386,23 @@
        },
        {
         "assetKey": "Town/britain_street_lamp",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "Town/london_street_lamp",
+         "sourceSha256": "1ad1248f07297907392596958a78da23c70c46c860a794984a552caded6acf71",
+         "sourcePath": "assets/town/london_street_lamp.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "FULL_COLOR_MATERIAL",
+          "PIVOT_SCALE",
+          "NATIVE_VISUAL",
+          "COLLISION",
+          "MOBILE_PERFORMANCE"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "Town/britain_bld_well",
@@ -15404,7 +15493,23 @@
       "assets": [
        {
         "assetKey": "Town/creole_house_1",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "Town/kingston_house_1",
+         "sourceSha256": "1280f4c93646828425dcb4ad63b1b30f1b1bf3488a5c8d5590f9ceab63f2df92",
+         "sourcePath": "assets/town/kingston_house_1.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "FULL_COLOR_MATERIAL",
+          "PIVOT_SCALE",
+          "NATIVE_VISUAL",
+          "COLLISION",
+          "MOBILE_PERFORMANCE"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "Town/creole_house_2",
@@ -29498,7 +29603,7 @@
    ]
   },
   "lastPreviewRun": {
-   "runId": "46778200179",
+   "runId": "46782152154",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -29519,7 +29624,7 @@
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED",
-   "visualObservationCount": 1,
+   "visualObservationCount": 0,
    "visionRoute": "VERIFIED_FREE"
   },
   "sourcePreviewState": "NOT_REQUESTED"

@@ -530,10 +530,10 @@ return function(D, S)
 			if portId ~= port.id and D.PortEras.isOpen(portId, S.State.year(state)) then
 				local plan = S.Sailing.preview(state, portId)
 				local region = D.Regions.of(D.Ports.Ports[portId])
-				local locked, blockTab = S.Sailing.regionBlock(state, D.Ports.Ports[portId])
+				local locked, blockTab, missingKnowledge = S.Sailing.regionBlock(state, D.Ports.Ports[portId])
 				table.insert(view.routes, {
 					region = region.name,
-					locked = locked, blockTab = blockTab,
+					locked = locked, blockTab = blockTab, missingKnowledge = missingKnowledge,
 					id = portId,
 					yard = D.Ports.Ports[portId].shipyard == true,
 					quest = questTargets[portId],

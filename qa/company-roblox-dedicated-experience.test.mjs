@@ -1481,6 +1481,24 @@ with tempfile.TemporaryDirectory() as root:
     assert battle_status['quests'][0]['route']=='CURRENT_EXPLORATION_SITE'
     assert battle_status['quests'][1]['explicitSeaCandidates']==['test']
     assert battle_status['nativeRuntimeVerified'] is False and battle_status['quests'][1]['runtimeRouteVerified'] is False
+    # 문화권 공용 자산은 정확한 등록 원본을 가공 후보로만 사용한다.
+    (docs/'residents'/'OUTFIT_SPEC.md').write_text('| britain | x |'+chr(10)+'| creole | x |'+chr(10),encoding='utf-8')
+    town=Path(root)/'assets'/'town'
+    town.mkdir(parents=True,exist_ok=True)
+    (town/'london_house_1.glb').write_bytes(source)
+    (town/'london_house_1.glb.license.json').write_text(json.dumps({'license':'CC0-1.0','author':'fixture','source':'fixture','sourceSha256':digest}),encoding='utf-8')
+    common_reuse_status={}
+    common_outstanding=scene_source_targets({'Town/london_house_1':entry},common_reuse_status,{})
+    common_report=common_reuse_status['cultureCommon']
+    candidate=next(item for row in common_report['cultures'] for item in row['assets'] if item['assetKey']=='Town/britain_house_1')
+    assert common_report['refinementCandidateCount']==1 and common_report['registeredModelRights']==0
+    assert candidate['state']=='MISSING_ORIGINAL' and candidate['refinementCandidate']['sourceAssetKey']=='Town/london_house_1'
+    assert candidate['refinementCandidate']['sourceSha256']==digest and candidate['refinementCandidate']['automaticBindingAllowed'] is False
+    assert common_outstanding['britain_house_1']=='Town' and 'creole_house_1' in common_outstanding
+    (town/'london_house_1.glb').write_bytes(source+b'x')
+    bad_common={}
+    scene_source_targets({'Town/london_house_1':entry},bad_common,{})
+    assert bad_common['cultureCommon']['refinementCandidateCount']==0
 print('MARE_PORT_BRIEF_COVERAGE_FIXTURES=7')
 print('MARE_BATTLE_BRIEF_COVERAGE_FIXTURES=7')
 `;
@@ -3400,4 +3418,42 @@ test('오너 자체 주민 외형 예외는 복장 헤어 착용 장신구에만
   assert.ok(upload.includes('R15_EXTERNAL_CC0_PROOF_REQUIRED'));
   execFileSync('python3',['-c','import ast,sys; ast.parse(sys.stdin.read())'],{input:code,encoding:'utf8'});
   execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
+});
+
+test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing or mismatched evidence',()=>{
+  const code=fs.readFileSync('tools/devloop/dropbox_inbox.py','utf8');
+  const script=[
+    'import ast,hashlib,json,os,re,struct,tempfile',
+    'from pathlib import Path',
+    'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
+    'fns=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("blob_sha","check_model_proof")]',
+    'ns={"hashlib":hashlib,"json":json,"os":os,"re":re,"MAX_PROOF":262144,"MAX_MODEL":20971520}',
+    'exec(compile(ast.Module(body=fns,type_ignores=[]),"proof","exec"),ns)',
+    'check=ns["check_model_proof"]; blob=ns["blob_sha"]',
+    'with tempfile.TemporaryDirectory() as temp:',
+    '    root=Path(temp); game=root/"roblox-games"/"mare-essentia"; ns.update(REPO=str(root),GAME=str(game))',
+    '    (root/"company-learning").mkdir(); (root/"company-learning"/"platform-release-roadmap.json").write_text(json.dumps({"livingMotionVisualQualityContract":{"assetAdaptation":{"contentSafety":{"blockedAssets":[]}}}}))',
+    '    parent=game/"assets"/"town"/"parent.glb"; parent.parent.mkdir(parents=True); parent.write_bytes(b"approved original")',
+    '    parent_hash=hashlib.sha256(parent.read_bytes()).hexdigest(); parent_rel=str(parent.relative_to(root))',
+    '    (game/"assets-registered.json").write_text(json.dumps({"assets":{"Town/parent":{"source":parent_rel,"license":"CC0-1.0","assetType":"Model","assetId":"123","usePermissionGranted":True,"sourceSha256":parent_hash}}}))',
+    '    data=struct.pack("<4sII",b"glTF",2,20)+b"00000000"; digest=hashlib.sha256(data).hexdigest()',
+    '    proof={"author":"artist","source":"https://example.org/original","license":"CC0-1.0","derived":True,"modification":"adapted","sourceSha256":digest,"bytes":len(data),"reviewedSha256":digest,"visualQualityApproved":True,"historicalFitVerified":True,"originalFiles":[{"repositoryPath":parent_rel,"originalUrl":"https://example.org/original","sha256":parent_hash,"gitBlobSha1":blob(parent.read_bytes())}]}',
+    '    raw=json.dumps(proof).encode(); name="wafrica_bld_market_stalls.glb"',
+    '    trusted=game/"assets"/"inbox-hold"/"Town"/(name+".license.json"); trusted.parent.mkdir(parents=True)',
+    '    assert check("Town",name,data,None)[1]=="MODEL_PROOF_REQUIRED"',
+    '    assert check("Town",name,data,raw)[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
+    '    trusted.write_bytes(raw); assert check("Town",name,data,raw)==(proof,None)',
+    '    assert check("Town",name,data+b"x",raw)[1]=="MODEL_PROOF_HASH_OR_SIZE"',
+    '    assert check("Town",name,data,json.dumps({**proof,"visualQualityApproved":False}).encode())[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
+    '    parent.write_bytes(b"changed"); assert check("Town",name,data,raw)[1]=="MODEL_PARENT_HASH"',
+    '    owner={**proof,"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","ownerDirective":"2026-11-30","projectOriginal":True,"r15FitQa":"PASS","registrationStatus":"APPROVED_SOURCE_VISUAL_FIT"}',
+    '    assert check("Town",name,data,json.dumps(owner).encode())[1]=="MODEL_ORIGINAL_EXCEPTION_REQUIRED"',
+    '    assert check("People","outfit_japan_vest_male.glb",data,json.dumps(owner).encode())[1] is None',
+    '    assert check("People","outfit_japan_vest_male.glb",data,json.dumps({**owner,"r15FitQa":"FAIL"}).encode())[1]=="MODEL_RESIDENT_REVIEW_REQUIRED"',
+    'print("MARE_DROPBOX_MODEL_PROOF_FIXTURES=9")',
+  ].join('\n');
+  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_MODEL_PROOF_FIXTURES=9/);
+  assert.ok(code.includes('handle.write(raw_proof)'));
+  assert.ok(code.includes('fn[:-4] + ".license.json"'));
+  assert.ok(code.includes('pending_model_proof'));
 });
