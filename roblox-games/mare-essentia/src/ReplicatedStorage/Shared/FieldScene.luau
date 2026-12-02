@@ -5696,16 +5696,16 @@ function FieldScene.start(opts)
 		me.Parent = map
 		-- [탐험 동료 대화] 영입된 실제 동료의 기존 개인사와 현장 좌표/전투를 엮어 중앙에 한마디씩 보여 준다.
 		-- 게임 보상·호감도·드랍 판정은 건드리지 않는다. 한 번에 한 대사만 비차단으로 표시한다.
-		local companionRows: { any } = {} -- [지상전투 단독] 동료는 지상전투에 나오지 않으므로 대화도 없다.
+		local companionRows: { any } = {} -- 지상전은 실제 지원 스킬의 대사를 표시한다.
 		local talkHistory = require(script.Parent:WaitForChild("CompanionTalk")).Talk
 		local talkRng = Random.new(math.floor(os.clock() * 1000) % 2147483647)
 		local dialogueFrame, speakerLabel, speechLabel = nil, nil, nil
 		local nextTalkAt, lastSpeech, dialogueSerial = os.clock() + 3.5, "", 0
-		if #companionRows > 0 then
+		if type(opts.allies) == "table" and #opts.allies > 0 then
 			dialogueFrame = Instance.new("Frame")
 			dialogueFrame.Name = "FieldCompanionDialogue"
 			dialogueFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-			dialogueFrame.Position = UDim2.fromScale(0.5, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 350 then 0.68 else 0.57)
+			dialogueFrame.Position = UDim2.fromScale(0.5, 0.66)
 			dialogueFrame.Size = UDim2.new(if compactTouch then 0.62 else 0.45, 0, 0, if compactTouch then 76 else 70)
 			dialogueFrame.BackgroundColor3 = Color3.fromRGB(29, 35, 47)
 			dialogueFrame.BackgroundTransparency = 0.13
@@ -5736,6 +5736,40 @@ function FieldScene.start(opts)
 			speechLabel.TextYAlignment = Enum.TextYAlignment.Top
 			speechLabel.TextWrapped = true
 			speechLabel.ZIndex = 11
+			local face = Instance.new("ImageLabel")
+			face.Name = "FieldCompanionSpeakerPortrait"
+			face.Size = UDim2.fromOffset(34, 44)
+			face.Position = UDim2.fromOffset(8, 8)
+			face.BackgroundTransparency = 1
+			face.ScaleType = Enum.ScaleType.Crop
+			face.ZIndex = 11
+			face.Parent = dialogueFrame
+			pl.companionDialogue = function(id, name, kind, text, isSupport)
+				if dialogueFrame.Visible and dialogueFrame:GetAttribute("FieldSupportLine") and not isSupport then return end
+				dialogueFrame:SetAttribute("FieldSupportLine", isSupport)
+				local portrait = opts.allyPortraits and opts.allyPortraits[id]
+				face.Visible = portrait ~= nil
+				if portrait then
+					face.Image = "rbxassetid://" .. tostring(portrait.id)
+					face.ImageRectOffset = portrait.offset or Vector2.zero
+					face.ImageRectSize = portrait.size or Vector2.zero
+				end
+				local inset = if portrait then 50 else 12
+				speakerLabel.Position = UDim2.fromOffset(inset, 5)
+				speakerLabel.Size = UDim2.new(1, -inset - 8, 0, 21)
+				speechLabel.Position = UDim2.fromOffset(inset, 27)
+				speechLabel.Size = UDim2.new(1, -inset - 8, 1, -31)
+				speakerLabel.Text = name .. " · " .. kind
+				speechLabel.Text = text
+				dialogueFrame:SetAttribute("FieldDialogueKind", kind)
+				dialogueFrame.Visible = true
+				dialogueSerial += 1
+				local serial = dialogueSerial
+				if isSupport then nextTalkAt = math.max(nextTalkAt, os.clock() + 3.2) end
+				task.delay(if isSupport then 2.8 else 5.8, function()
+					if dialogueFrame.Parent and dialogueSerial == serial then dialogueFrame.Visible = false end
+				end)
+			end
 		end
 		local acc = 0
 		table.insert(conns, RunService.Heartbeat:Connect(function(dt)
@@ -5749,7 +5783,7 @@ function FieldScene.start(opts)
 				return
 			end
 			local p0 = hrp0.Position
-			if dialogueFrame and os.clock() >= nextTalkAt then
+			if dialogueFrame and #companionRows > 0 and os.clock() >= nextTalkAt then
 				local speaker = companionRows[talkRng:NextInteger(1, #companionRows)]
 				local speakerId = if type(speaker) == "table" then tostring(speaker.id or "") else ""
 				local speakerName = if type(speaker) == "table" then tostring(speaker.name or "동료") else tostring(speaker)
@@ -5808,18 +5842,8 @@ function FieldScene.start(opts)
 						else "함께 탐험하니 새로운 이야기가 쌓이네요."
 				end
 				lastSpeech = speech
-				dialogueSerial += 1
-				local serial = dialogueSerial
-				speakerLabel.Text = speakerName .. " · " .. category
-				speechLabel.Text = speech
-				dialogueFrame:SetAttribute("FieldDialogueKind", category)
-				dialogueFrame.Visible = true
+				pl.companionDialogue(speakerId, speakerName, category, speech, false)
 				nextTalkAt = os.clock() + talkRng:NextNumber(12, 18)
-				task.delay(5.8, function()
-					if dialogueFrame and dialogueFrame.Parent and dialogueSerial == serial then
-						dialogueFrame.Visible = false
-					end
-				end)
 			end
 			local used = 0
 			local function place(worldPos: Vector3, color: Color3, size: number, clampEdge: boolean): boolean
@@ -12387,7 +12411,9 @@ function FieldScene.start(opts)
 			member.pulse.Scale = 1.08
 			member.pulseTween = game:GetService("TweenService"):Create(member.pulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Scale = 1})
 			member.pulseTween:Play()
-			showCombo(member.name .. " · " .. (if automatic then JobSkills.Skills[id].name else chain), true, tint)
+			if pl.companionDialogue then
+				pl.companionDialogue(member.id, member.name, if automatic then JobSkills.Skills[id].name else chain, dialogue, true)
+			end
 			if not automatic then pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10) end
 			return true
 		end
@@ -12447,14 +12473,16 @@ function FieldScene.start(opts)
 				do
 					local row = count - 1
 					local function layout()
-						local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else workspace.CurrentCamera.ViewportSize.X
-						local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
-						status.Position = UDim2.fromOffset(MobileUI.CompanionLeft, top + row * MobileUI.CompanionRow)
+						local top = heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y + MobileUI.Gap
+						local x = heroPanel.Position.X.Offset
+						status.Position = if visualMobile
+							then UDim2.fromOffset(x + row * (MobileUI.CompanionPortraitWidth + MobileUI.Gap), top)
+							else UDim2.fromOffset(x, top + row * MobileUI.CompanionRow)
 					end
 					layout()
-					table.insert(conns, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
+					table.insert(conns, heroPanel:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
 				end
-				status.Size = UDim2.fromOffset(MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)
+				status.Size = UDim2.fromOffset(if visualMobile then MobileUI.CompanionPortraitWidth else MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)
 				status.BackgroundColor3 = Color3.fromRGB(24, 33, 49)
 				status.BackgroundTransparency = 0.12
 				status.BorderSizePixel = 0
@@ -12466,7 +12494,7 @@ function FieldScene.start(opts)
 				ui.outline.Color = if count == 1 then Color3.fromRGB(105, 200, 223) else Color3.fromRGB(222, 181, 103)
 				ui.outline.Thickness = 1.1
 				ui.outline.Parent = status
-				ui.face = Instance.new("ImageLabel")
+				ui.face = Instance.new(if visualMobile then "ImageButton" else "ImageLabel")
 				ui.face.Name = "FieldAllyPortrait"
 				ui.face.Size = UDim2.fromOffset(MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight)
 				ui.face.Position = UDim2.fromOffset(0, 0)
@@ -12480,6 +12508,14 @@ function FieldScene.start(opts)
 					ui.face.ImageRectSize = ui.portrait.size or Vector2.zero
 				end
 				ui.face.Parent = status
+				if ui.face:IsA("ImageButton") then
+					ui.face.AutoButtonColor = false
+					ui.face.Activated:Connect(function()
+						if pl.companionDialogue and not finished and not status:GetAttribute("FieldSupportVisualActive") then
+							pl.companionDialogue(member.id, member.name, ui.role, ui.statusText.Text, false)
+						end
+					end)
+				end
 				ui.faceRounded = Instance.new("UICorner")
 				ui.faceRounded.CornerRadius = UDim.new(0, 7)
 				ui.faceRounded.Parent = ui.face
@@ -12488,6 +12524,7 @@ function FieldScene.start(opts)
 				ui.pulse.Parent = ui.face
 				ui.nameText = label(status, member.name, if visualMobile then 12 else 13)
 				ui.nameText.Name = "FieldAllyName"
+				ui.nameText.Visible = not visualMobile
 				ui.nameText.Position = UDim2.fromOffset(MobileUI.CompanionPortraitWidth + MobileUI.Gap, 4)
 				ui.nameText.Size = UDim2.new(1, -MobileUI.CompanionPortraitWidth - MobileUI.Gap * 2, 0, 18)
 				ui.nameText.TextXAlignment = Enum.TextXAlignment.Left
@@ -12495,13 +12532,14 @@ function FieldScene.start(opts)
 				ui.role = if type(member.role) == "string" and member.role ~= "" then member.role else "동료"
 				ui.statusText = label(status, ui.role .. " · 자동 지원", if visualMobile then 10 else 11, Color3.fromRGB(168, 210, 190))
 				ui.statusText.Name = "FieldAllyPartyRole"
+				ui.statusText.Visible = not visualMobile
 				ui.statusText.Position = UDim2.fromOffset(MobileUI.CompanionPortraitWidth + MobileUI.Gap, 23)
 				ui.statusText.Size = UDim2.new(1, -MobileUI.CompanionPortraitWidth - MobileUI.Gap * 2, 0, 18)
 				ui.statusText.TextSize = if visualMobile then 11 else 12
 				ui.statusText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.statusText.TextTruncate = Enum.TextTruncate.AtEnd
 				local role = if JobSkills.Categories[ui.role] then ui.role else JobSkills.categoryOf(ui.role)
-				local entry = { name = member.name, role = role, roleLabel = ui.role, nameText = ui.nameText, skills = JobSkills.Categories[role].skills, ready = {}, status = status, outline = ui.outline, statusText = ui.statusText, pulse = ui.pulse, visualUntil = 0 }
+				local entry = { id = member.id, name = member.name, role = role, roleLabel = ui.role, nameText = ui.nameText, skills = JobSkills.Categories[role].skills, ready = {}, status = status, outline = ui.outline, statusText = ui.statusText, pulse = ui.pulse, visualUntil = 0 }
 				table.insert(support.members, entry)
 			end
 		end
@@ -12583,9 +12621,11 @@ function FieldScene.start(opts)
 				local size = gui.AbsoluteSize
 				local width = if size.X > 0 then size.X else viewport.X
 				local height = if size.Y > 0 then size.Y else viewport.Y
-				local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
-				local cardBottom = top + MobileUI.CompanionPortraitHeight
-				if gui:FindFirstChild("FieldAllyStatus2") then cardBottom += MobileUI.CompanionRow end
+				local cardBottom = heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y
+				for index = 1, 2 do
+					local card = gui:FindFirstChild("FieldAllyStatus" .. index)
+					if card then cardBottom = math.max(cardBottom, card.Position.Y.Offset + card.Size.Y.Offset) end
+				end
 				local available = height - 18 - cardBottom - MobileUI.Gap
 				local preferred = if viewport.X > viewport.Y then math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal) else MobileUI.MapNormal
 				local padSize = math.min(preferred, math.max(available, MobileUI.StickMin))

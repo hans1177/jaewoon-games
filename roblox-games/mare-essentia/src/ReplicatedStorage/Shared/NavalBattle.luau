@@ -1511,15 +1511,14 @@ function NavalBattle.play(opts)
 	local sailLabel = label(gui, "", 14, Color3.fromRGB(150, 220, 255))
 	-- 동료 조언 띠: 항해사·포수 등이 상황을 보고 한마디 (한 번에 하나, 같은 말은 두 번까지)
 	local adviceLine = label(gui, "", 14, Color3.fromRGB(255, 236, 190))
-	adviceLine.AnchorPoint = Vector2.zero
+	adviceLine.AnchorPoint = Vector2.new(0.5, 0)
 	adviceLine.ClipsDescendants = false
 	adviceLine.TextXAlignment = Enum.TextXAlignment.Left
 	do
 		local function layoutAdvice()
 			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
-			local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
-			adviceLine.Position = UDim2.fromOffset(MobileUI.CompanionLeft + MobileUI.CompanionPortraitWidth + MobileUI.Gap, top)
-			adviceLine.Size = UDim2.fromOffset(math.min(160, math.max(1, width - MobileUI.CompanionLeft - MobileUI.CompanionPortraitWidth - MobileUI.Gap - 8)), MobileUI.CompanionPortraitHeight)
+			adviceLine.Position = UDim2.fromScale(0.5, 0.62)
+			adviceLine.Size = UDim2.fromOffset(math.min(304, math.floor(width * 0.47)), MobileUI.CompanionPortraitHeight)
 		end
 		layoutAdvice()
 		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutAdvice)
@@ -2184,6 +2183,25 @@ function NavalBattle.play(opts)
 	skip.TextWrapped = battleViewport.X < 480
 	skip:FindFirstChildOfClass("UIStroke").ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	skip.Activated:Connect(finish)
+	do
+		for index, data in opts.crewPortraits or {} do
+			if not data[1] then continue end
+			local portrait = Instance.new("ImageLabel")
+			portrait.Name = if index == 1 then "NavalCaptainPortrait" else "NavalCrewPortrait"
+			portrait.BackgroundTransparency = 1
+			portrait.Image = "rbxassetid://" .. tostring(data[1])
+			portrait.ImageRectOffset = data[2] or Vector2.zero
+			portrait.ImageRectSize = data[3] or Vector2.zero
+			portrait.ScaleType = Enum.ScaleType.Crop
+			portrait.Size = UDim2.fromOffset(28, 34)
+			portrait.Position = UDim2.fromOffset(16 + math.max(0, index - 2) * 32, if index == 1 then 92 else 130)
+			portrait.Parent = gui
+			Instance.new("UICorner", portrait).CornerRadius = UDim.new(0, 5)
+		end
+		if not opts.cardOnly and opts.crewPortraits and (opts.crewPortraits[1][1] or #opts.crewPortraits > 1) then
+			skip.Position = UDim2.fromOffset(94, 92)
+		end
+	end
 	local phase = "duel" -- duel → board → end (도주 중엔 fleeing)
 	-- [함선 특화 2스킬] 기존 Ships.trait에서 선박 역할을 읽는다. 모든 기함은 포 사격(Q) + 특화(E) 정확히 두 개.
 	-- 백병형은 접현 돌진, 철갑·화물보호형은 2초 철벽, 정찰선은 회피, 포격형은 기존 일제사격.
@@ -5702,6 +5720,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			elseif style.faction == "east_asia" then 30 else 19
 		local flash = if swivel then 1.15 elseif longGun then 1.55 elseif mortar then 2.2 else 1.85
 		FX.burst(from + dir * 1.6, dir, {
+			{ tex = "fire", c0 = theme.flash, c1 = Color3.fromRGB(232, 95, 37),
+				s0 = flash * 0.55, s1 = flash * 0.9, life = if swivel then 0.14 else 0.22,
+				v0 = 7, v1 = 15, spread = spread, glow = 0.9, axis = "forward",
+				n = if MOBILE_VFX then 2 else 4, a0 = 0.25, a1 = 0.72 },
 			{ tex = "spark", c0 = theme.flash, c1 = if style.faction == "lost" then theme.spark else Color3.fromRGB(255, 156, 82),
 				s0 = flash, s1 = 0.08, life = if swivel then 0.17 elseif mortar then 0.37 else 0.25,
 				v0 = if longGun then 35 else 18, v1 = if longGun then 54 else 30 + stage * 2,

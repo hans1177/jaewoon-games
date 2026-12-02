@@ -12,9 +12,9 @@ const mobile = Object.fromEntries([...fs.readFileSync('roblox-games/mare-essenti
 // [시설 탭 최초 배치 회귀] 모바일 첫 렌더와 화면 크기 갱신이 같은 배치 규칙을 사용한다.
 test('시설 탭 아이콘과 글자는 첫 생성부터 모바일 규격으로 배치된다',()=>{
   const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
-  assert.match(game,/icon\.Position = if not compactTabs then UDim2\.new\(0, 6, 0\.5, -H\.mobileUI\.MenuIcon \/ 2\) else UDim2\.new\(0\.5, -H\.mobileUI\.MenuIcon \/ 2, 0, 3\)/);
   assert.match(game,/icon\.Position = if not iconAbove then UDim2\.new\(0, 6, 0\.5, -H\.mobileUI\.MenuIcon \/ 2\) else UDim2\.new\(0\.5, -H\.mobileUI\.MenuIcon \/ 2, 0, 3\)/);
-  assert.match(game,/caption\.TextXAlignment = if compactTabs then Enum\.TextXAlignment\.Center else Enum\.TextXAlignment\.Left/);
+  assert.match(game,/caption\.TextXAlignment = if not iconAbove then Enum\.TextXAlignment\.Left else Enum\.TextXAlignment\.Center/);
+  assert.match(game,/H\.renderedTabGroup = g\.name\s+H\.renderedTabId = currentTab\s+H\.layoutBook\(\)/);
   assert.match(game,/textLimit\.MaxTextSize = H\.mobileUI\.TextMax/);
   assert.match(game,/limit\.MinTextSize = H\.mobileUI\.TextMin; limit\.MaxTextSize = H\.mobileUI\.TextMax/);
 });
@@ -106,7 +106,7 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
   assert.match(capture[16].code,/local pref=\{"출항하기"\}/);
   // [모바일 기능판] 실제 본문과 도크·레일의 겹침 및 모든 탭 접근을 검사한다.
   assert.match(capture[87].code,/MENU_RAIL_BODY_OVERLAP/);
-  assert.match(capture[87].code,/MOBILE_TAB_BODY_OVERLAP/);
+  assert.match(capture[87].code,/MENU_RAIL_BODY_OVERLAP/);
   assert.match(capture[87].code,/MOBILE_LAST_TAB_NOT_REACHABLE/);
   assert.match(capture[87].code,/MOBILE_ICON_CAPTION_OVERLAP/);
   assert.match(capture[4].code,/MARE_TITLE_NOT_READY_AFTER_50S;LOADING=/);
@@ -183,7 +183,7 @@ test('서재 백과 책 판면·모바일 넘기기·시설 내 교역 평균가
 });
 
 // [공통 시설 메뉴 회귀] 기존 게임 기능·본문 유지, 상단 오른쪽 가로탭과 모바일 전체폭을 확인한다.
-test('시각 우선 메뉴는 하단 도크 또는 넓은 화면 기능 레일과 본문을 분리한다', () => {
+test('시설 메뉴는 왼쪽 세로 레일과 본문을 분리한다', () => {
   const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
   const layout=source.slice(source.indexOf('function H.layoutBook()'),source.indexOf('mainInner:GetPropertyChangedSignal("AbsoluteSize"):Connect(H.layoutBook)'));
   const tabs=source.slice(source.indexOf('function H.renderTabs()'),source.indexOf('-- 모든 시설 창 오른쪽 위 모서리의 × 닫기 버튼'));
@@ -195,14 +195,14 @@ test('시각 우선 메뉴는 하단 도크 또는 넓은 화면 기능 레일�
   assert.match(layout,/content\.Position = UDim2\.fromOffset\(bodyX, bodyY\)/);
   assert.match(layout,/content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.match(layout,/H\.tabWidth = tabWidth/);
-  assert.match(layout,/H\.tabStrip\.CanvasSize = if rail then UDim2\.fromOffset\(0, total\) else UDim2\.fromOffset\(total, 0\)/);
+  assert.match(layout,/H\.tabStrip\.CanvasSize = UDim2\.fromOffset\(0, total\)/);
   assert.match(layout,/H\.tabStrip\.ScrollingEnabled = total > viewport/);
   assert.match(source,/tabLayout\.Wraps = false/);
   assert.match(tabs,/mkButton\(H\.tabStrip, TAB_NAME\[id\]/);
   assert.match(tabs,/openTab\(id\)/);
   assert.equal(capture.length,1003,'기존 검사 보존 및 지상전투 독립 검사 3단계 추가');
   assert.equal(capture[88].name,'ui_mobile_bottom_dock');
-  for(const claim of ['MOBILE_TABS_NOT_ONE_ROW','MOBILE_TAB_NOT_TOP','MOBILE_TAB_BODY_OVERLAP','MOBILE_LEFT_SPACE_NOT_RECLAIMED','MOBILE_TABS_WRAPPED_TO_SECOND_ROW','MOBILE_LAST_TAB_NOT_REACHABLE','MENU_RAIL_BODY_OVERLAP']) assert.ok(capture[87].code.includes(claim),claim);
+  for(const claim of ['MENU_TABS_NOT_VERTICAL','MOBILE_TABS_WRAPPED_TO_SECOND_ROW','MOBILE_LAST_TAB_NOT_REACHABLE','MENU_RAIL_BODY_OVERLAP','MENU_ICON_SIZE']) assert.ok(capture[87].code.includes(claim),claim);
 });
 
 test('새 항해 첫 카드 창 오발동 차단과 가죽·양피지 버튼 계약', () => {
@@ -441,8 +441,8 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.ok(field.includes('map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74) else UDim2.fromOffset(226, 74)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -68, 1, -315)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -62, 1, -202)'));
-  assert.ok(field.includes('status.Size = UDim2.fromOffset(MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)'));
-  assert.ok(field.includes('status.Position = UDim2.fromOffset(MobileUI.CompanionLeft, top + row * MobileUI.CompanionRow)'));
+  assert.ok(field.includes('status.Size = UDim2.fromOffset(if visualMobile then MobileUI.CompanionPortraitWidth else MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)'));
+  assert.ok(field.includes('then UDim2.fromOffset(x + row * (MobileUI.CompanionPortraitWidth + MobileUI.Gap), top)'));
   const press=field.split('local function bindPress')[1].split('bindPress(attackBtn')[0];
   assert.ok(press.includes('b.InputBegan:Connect(function(input)'));
   assert.match(press,/if input\.UserInputType == Enum\.UserInputType\.Touch then\s+go\(\)/);
@@ -472,11 +472,14 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
     const mapSize=height<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal;
     const map=box(portrait?width-mapSize-10:226,74,mapSize,mapSize);
     const landscape=width>height;
-    const padSize=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
-    const allyY=width<mobile.CompanionNarrowWidth?mobile.CompanionNarrowTop:mobile.CompanionTop;
-    const pad=box(landscape&&height-18-padSize<allyY+mobile.CompanionRow+mobile.CompanionPortraitHeight?226:28,height-18-padSize,padSize,padSize);
-    const allies=[box(mobile.CompanionLeft,allyY,mobile.CompanionCardWidth,mobile.CompanionPortraitHeight),box(mobile.CompanionLeft,allyY+mobile.CompanionRow,mobile.CompanionCardWidth,mobile.CompanionPortraitHeight)];
-    assert.equal(overlaps(pad,allies[1]),false,width+'×'+height+' 동료/이동패드 HUD 겹침');
+    const preferred=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
+    const allyY=74+Math.round(82*.78)+mobile.Gap;
+    const available=height-18-allyY-mobile.CompanionPortraitHeight-mobile.Gap;
+    const padSize=Math.min(preferred,Math.max(available,mobile.StickMin));
+    const pad=box(landscape&&available<mobile.StickMin?226:28,height-18-padSize,padSize,padSize);
+    const allies=[box(12,allyY,mobile.CompanionPortraitWidth,mobile.CompanionPortraitHeight),
+      box(12+mobile.CompanionPortraitWidth+mobile.Gap,allyY,mobile.CompanionPortraitWidth,mobile.CompanionPortraitHeight)];
+    for (const ally of allies) assert.equal(overlaps(pad,ally),false,width+'×'+height+' 동료/이동패드 HUD 겹침');
     const rest=[
       ['이동패드',pad],
       ['미니맵',map],['주인공',box(12,74,202*.78,82*.78)],
@@ -3803,7 +3806,7 @@ test('무료 AI 디자인 리뷰가 교역품 실촬영을 우선 전송한다',
 test('항구 시설 아이콘은 최초 생성과 반응형 배치에서 같은 탭 내부 여백을 유지한다',()=>{
   const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
   const expected='UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)';
-  assert.equal(source.split(expected).length-1,2);
+  assert.equal(source.split(expected).length-1,1);
   assert.match(source,/icon\.Size = UDim2\.fromOffset\(H\.mobileUI\.MenuIcon, H\.mobileUI\.MenuIcon\)/);
 });
 
@@ -5236,20 +5239,18 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   const layout=source.slice(source.indexOf('function H.layoutBook()'),source.indexOf('mainInner:GetPropertyChangedSignal("AbsoluteSize"):Connect(H.layoutBook)'));
   assert.match(source,/headerLabel\.Font = Enum\.Font\.GothamBold/);
   assert.match(source,/mastheadSize\.MinTextSize = 15/);
-  assert.match(layout,/local compactLandscape = width >= 600 and width > height and height < 440/);
-  assert.match(layout,/local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height/);
-  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if denseTabs then 48 elseif compactLedger then H\.mobileUI\.TabLedgerMin else H\.mobileUI\.TabMin, H\.mobileUI\.TabMax\)/);
-  for (const [width,height,count] of [[320,600,6],[390,700,3],[740,390,6],[832,384,6],[1024,768,6]]) {
-    const compactLandscape=width>=600&&width>height&&height<440;
-    const rail=compactLandscape||(width>=700&&width>height), gap=mobile.Gap;
-    const railW=rail?(compactLandscape?mobile.RailCompact:Math.max(mobile.RailMin,Math.min(mobile.RailMax,Math.floor(width*mobile.RailRatio)))):0;
-    const tab=rail?railW-5:Math.max(mobile.TabMin,Math.min(mobile.TabMax,Math.floor((width-12-(count-1)*gap)/count)));
-    assert.ok(tab>=44);
-    assert.ok((rail&&compactLandscape?mobile.TabCompactHeight:mobile.TouchMin)>=44);
-    const total=count*(rail?(compactLandscape?60:44):tab)+(count-1)*gap;
-    const viewport=rail?height-(width>=660?48:88)-10:width-12;
+  assert.match(source,/H\.tabStrip\.ScrollingDirection = Enum\.ScrollingDirection\.Y/);
+  assert.match(layout,/H\.tabStrip\.CanvasSize = UDim2\.fromOffset\(0, total\)/);
+  assert.match(layout,/local bodyX = if tabs then railW \+ 12 else 6/);
+  assert.doesNotMatch(layout,/currentTab == "trade" and width|local ledger/);
+  for (const [width,height,count] of [[320,600,6],[390,700,3],[600,280,3],[740,390,6],[832,384,6],[1024,768,6]]) {
+    const railW=width<600?Math.min(78,Math.max(58,Math.floor(width*.19))):width<700?mobile.RailCompact:Math.max(mobile.RailMin,Math.min(mobile.RailMax,Math.floor(width*mobile.RailRatio)));
+    const tabH=width<600?66:width<700?mobile.TabCompactHeight:mobile.TouchMin;
+    const total=count*tabH+(count-1)*mobile.Gap;
+    const viewport=height-96-48-10;
+    assert.ok(railW-5>=44 && tabH>=44);
+    assert.ok(width-railW-18>=200);
     assert.ok(Math.max(0,total-viewport)+viewport>=total);
-    assert.ok(width-(rail?railW+18:12)>=200);
   }
   assert.match(source,/H\.menuCargoFill\.Size = UDim2\.fromScale\(cargoRatio, 1\)/);
   assert.doesNotMatch(source,/보급 %d개 · 석탄 %d개 · 해금된 항로 확인/);
@@ -5275,7 +5276,7 @@ test('교역·조선의 상세 메뉴는 중복 머리줄을 줄이고 승인 �
   const trade=source.slice(source.indexOf('local function openTradeHall()'),source.indexOf('function openYardHall()'));
   const yard=source.slice(source.indexOf('function openYardHall()'));
   assert.match(trade,/local narrow = width < 640/);
-  assert.match(trade,/local headH = if message ~= "" then 92 else 52/);
+  assert.match(trade,/local headH = if message ~= "" then \(if compactTrade then 72 else 92\) else \(if compactTrade then 44 else 52\)/);
   assert.doesNotMatch(trade,/local title = mkLabel\(top, "교역 장부 · "/);
   assert.match(trade,/commonStatus\.Size = UDim2\.fromOffset\(if backToList then math\.max\(90, width - 112\) else cashWidth, 36\)/);
   assert.match(trade,/local listWidth = if narrow then availableW else math\.floor\(availableW \* 0\.43\)/);
