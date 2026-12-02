@@ -7459,6 +7459,7 @@ function FieldScene.start(opts)
 	hurtFlash.BackgroundTransparency = 1
 	hurtFlash.BorderSizePixel = 0
 	hurtFlash.Active = false
+	hurtFlash.Visible = not visualMobile
 	hurtFlash.ZIndex = 2
 	hurtFlash.Parent = gui
 	local hurtStroke = Instance.new("UIStroke")
@@ -7702,6 +7703,8 @@ function FieldScene.start(opts)
 	flashFrame.ZIndex = 0
 	flashFrame.Parent = gui
 	local function screenFlash(color: Color3, alpha: number)
+		-- 모바일은 무기 궤적·타격음만 표시해 안전 영역 경계의 직사각형 섬광을 없앤다.
+		if visualMobile or game:GetService("GuiService").ReducedMotionEnabled then return end
 		flashFrame.BackgroundColor3 = color
 		flashFrame.BackgroundTransparency = alpha
 		TweenService:Create(flashFrame, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
@@ -7790,9 +7793,17 @@ function FieldScene.start(opts)
 				local ghosts = {}
 				for _, nm in GHOST_PARTS do
 					local src = ch:FindFirstChild(nm)
-					if src and src:IsA("BasePart") then
+					if src and src:IsA("BasePart") and src.Transparency < 1 and src.Archivable then
+						local mesh = src:FindFirstChildOfClass("SpecialMesh")
+						if not src:IsA("MeshPart") and not mesh then continue end
 						local g = src:Clone()
-						g:ClearAllChildren()
+						for _, child in g:GetChildren() do
+							if child:IsA("SpecialMesh") then
+								child.TextureId = ""
+							else
+								child:Destroy()
+							end
+						end
 						g.Anchored = true
 						g.CanCollide, g.CanTouch, g.CanQuery = false, false, false
 						g.Material = Enum.Material.Neon
@@ -7839,7 +7850,7 @@ function FieldScene.start(opts)
 	local comboInfo = label(gui, "", if visualMobile then 12 else 15, Color3.fromRGB(202, 235, 255))
 	comboInfo.Name = "FieldStreakRecord"
 	comboInfo.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboInfo.Position = UDim2.fromScale(0.5, 0.18)
+	comboInfo.Position = UDim2.fromScale(0.5, 0.44)
 	comboInfo.Size = UDim2.new(0.92, 0, 0, 30)
 	comboInfo.TextStrokeColor3 = Color3.fromRGB(15, 22, 30)
 	comboInfo.TextStrokeTransparency = 0.06
@@ -7849,7 +7860,7 @@ function FieldScene.start(opts)
 	local comboGauge = Instance.new("Frame")
 	comboGauge.Name = "FieldStreakTimer"
 	comboGauge.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboGauge.Position = UDim2.fromScale(0.5, 0.22)
+	comboGauge.Position = UDim2.fromScale(0.5, 0.492)
 	comboGauge.Size = UDim2.new(0.46, 0, 0, 9)
 	comboGauge.BackgroundColor3 = Color3.fromRGB(23, 32, 45)
 	comboGauge.BackgroundTransparency = 0.2
@@ -12567,18 +12578,22 @@ function FieldScene.start(opts)
 			pad.Name = "FieldMovePad" -- [모바일 입력] 실제 이동 조작을 검사할 수 있도록 기존 패드에 이름만 부여한다.
 			pad.AnchorPoint = Vector2.new(0, 1)
 			local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
-			-- 짧은 가로 화면에서도 동료 카드 두 장 아래에 이동패드를 확보한다.
-			local padSize = if viewport.X > viewport.Y then math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal) else MobileUI.MapNormal
+			-- 이동패드는 왼쪽 아래에 두고 짧은 화면에서는 동료 카드 아래 남는 높이를 사용한다.
 			local function layoutPad()
 				local size = gui.AbsoluteSize
 				local width = if size.X > 0 then size.X else viewport.X
 				local height = if size.Y > 0 then size.Y else viewport.Y
 				local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
-				pad.Position = UDim2.new(0, if width > height and height - 18 - padSize < top + MobileUI.CompanionRow + MobileUI.CompanionPortraitHeight then 226 else 28, 1, -18)
+				local cardBottom = top + MobileUI.CompanionPortraitHeight
+				if gui:FindFirstChild("FieldAllyStatus2") then cardBottom += MobileUI.CompanionRow end
+				local available = height - 18 - cardBottom - MobileUI.Gap
+				local preferred = if viewport.X > viewport.Y then math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal) else MobileUI.MapNormal
+				local padSize = math.min(preferred, math.max(available, MobileUI.StickMin))
+				pad.Position = UDim2.new(0, if width > height and available < MobileUI.StickMin then 226 else 28, 1, -18)
+				pad.Size = UDim2.fromOffset(padSize, padSize)
 			end
 			layoutPad()
 			table.insert(conns, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutPad))
-			pad.Size = UDim2.fromOffset(padSize, padSize)
 			pad.BackgroundColor3 = Color3.fromRGB(20, 28, 40)
 			pad.BackgroundTransparency = 0.55
 			pad.BorderSizePixel = 0

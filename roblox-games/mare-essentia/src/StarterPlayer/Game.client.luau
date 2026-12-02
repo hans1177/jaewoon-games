@@ -14913,7 +14913,7 @@ do
 			chip.Size = UDim2.fromOffset(320, 44)
 			chip.AutoButtonColor = true
 			chip.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
-			chip.BackgroundTransparency = 0.08
+			chip.BackgroundTransparency = 0
 			chip.BorderSizePixel = 0
 			chip.Text = ""
 			chip.ZIndex = 20
@@ -14938,6 +14938,7 @@ do
 			st.Color = Color3.fromRGB(214, 170, 82)
 			st.Thickness = 1
 			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			st.Enabled = not chipArt
 			st.Parent = chip
 			local arrow = Instance.new("TextLabel")
 			arrow.Name = "Arrow"
@@ -14965,8 +14966,8 @@ do
 			local label = Instance.new("TextLabel")
 			label.Name = "StepText"
 			label.BackgroundTransparency = 1
-			label.Position = UDim2.fromOffset(60, 3)
-			label.Size = UDim2.new(1, -68, 0, 18)
+			label.Position = UDim2.fromOffset(64, 5)
+			label.Size = UDim2.new(1, -78, 0, 16)
 			label.Font = Enum.Font.GothamBold
 			label.TextSize = 13
 			label.TextColor3 = Color3.fromRGB(255, 244, 222)
@@ -14977,8 +14978,8 @@ do
 			local why = Instance.new("TextLabel")
 			why.Name = "WhyText"
 			why.BackgroundTransparency = 1
-			why.Position = UDim2.fromOffset(60, 23)
-			why.Size = UDim2.new(1, -68, 0, 16)
+			why.Position = UDim2.fromOffset(64, 20)
+			why.Size = UDim2.new(1, -78, 0, 16)
 			why.Font = Enum.Font.Gotham
 			why.TextSize = 12
 			why.TextColor3 = Color3.fromRGB(214, 196, 160)
@@ -15033,7 +15034,7 @@ do
 		chip.WhyText.Text = if step.block then "주의 · " .. step.block elseif detail then tostring(detail) else ""
 		chip.WhyText.TextColor3 = if step.block then Color3.fromRGB(255, 166, 135) else Color3.fromRGB(214, 196, 160)
 		chip.WhyText.Visible = detail ~= nil
-		chip.StepText.Position = UDim2.fromOffset(60, if detail then 4 else 13)
+		chip.StepText.Position = UDim2.fromOffset(64, if detail then 4 else 13)
 		local key = tostring(step.tab) .. "|" .. tostring(step.text) .. "|" .. tostring(step.portId or "") .. "|" .. tostring(step.siteId or step.cardId or "")
 		if key ~= H.lastStepKey then
 			H.lastStepKey = key
