@@ -295,9 +295,9 @@ test('탐험 숙련은 서버 유효 무기·시간 상한·중복 재전송 검
   assert.match(client,/local fieldRunId = beginResult and beginResult\.fieldRunId/);
   assert.match(client,/call\("FieldPracticeBegin"/);
   assert.match(client,/call\("FieldPracticeCommit"/);
-  // 탐험 종료의 기존 3개 반환값을 유지하고, 검증 대상인 연타 기록만 마지막 인자로 추가 전달한다.
-  assert.match(field,/pcall\(opts\.onFinish, result, observedCardId, earnedPractice, fieldStreakResult\)/);
-  assert.match(client,/onFinish = function\(result, observedCardId, gainedPractice, streakRecord\)/);
+  // 탐험 종료의 기존 결과·숙련·연타 기록을 유지하고 연결 지도 ID만 마지막에 추가한다.
+  assert.match(field,/pcall\(opts\.onFinish, result, observedCardId, earnedPractice, fieldStreakResult, linkedSiteId\)/);
+  assert.match(client,/onFinish = function\(result, observedCardId, gainedPractice, streakRecord, linkedSiteId\)/);
   assert.match(client,/record = streakRecord and streakRecord\.hits or 0/);
   assert.match(discovery,/local recordLimit = math\.min\(500,/);
   assert.match(field,/local rank = practiceRank\(practice\.xp\)/);
