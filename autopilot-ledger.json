@@ -149,9 +149,9 @@
       "lastSha": "eba8e2215c4990f025cc82433d7577d7222df8f0"
     },
     "mare-essentia:holes": {
-      "lastAt": 1796176660509,
+      "lastAt": 1796222370208,
       "pending": true,
-      "lastSha": "f1bf48562d5e1a769da1a827df50005fac4fa0dd"
+      "lastSha": "bafb6ef94f3ed6ad25fe0221617fe9a8f6b316c6"
     },
     "mare-essentia:facilities": {
       "lastAt": 1796024377503,
@@ -180,7 +180,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:46884843526:606adeacf425d519e873c826fedb9d1422459838"
+    "mare-essentia": "studio:46903272694:7787e50000a455f8f01d9d21259f509b6e267c05"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -297,12 +297,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step74:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] uiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Ut",
+      "text": "Studio 점검이 중간에 멈춤: step77:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] :101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1796216986568,
-      "seen": 36
+      "lastAt": 1796222370207,
+      "seen": 37
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -323,14 +323,14 @@
     "mare-essentia:health",
     "mare-essentia:health",
     "mare-essentia:health",
-    "mare-essentia:health",
     "mare-essentia:holes",
     "mare-essentia:health",
     "mare-essentia:health",
     "mare-essentia:poselab",
-    "mare-essentia:health"
+    "mare-essentia:health",
+    "mare-essentia:holes"
   ],
-  "lastDispatchAt": 1796221335513,
-  "lastDecisionAt": 1796221335513,
+  "lastDispatchAt": 1796222370208,
+  "lastDecisionAt": 1796222370208,
   "syncRecoveries": {}
 }
