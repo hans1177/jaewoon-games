@@ -7974,7 +7974,7 @@ function RENDERERS.status()
 			preview.Name = "CaptainFullBody"
 			preview.Size = UDim2.new(0.42, -12, 1, -16)
 			preview.Position = UDim2.fromOffset(8, 8)
-			preview.BackgroundColor3 = Color3.fromRGB(76, 59, 44)
+			preview.BackgroundTransparency = 1
 			preview.BorderSizePixel = 0
 			preview.Ambient = Color3.fromRGB(180, 171, 153)
 			preview.LightColor = Color3.fromRGB(255, 240, 213)
@@ -15067,8 +15067,9 @@ do
 			corner(chip, 12)
 			-- 지시서의 512×128 청동 띠: 등록된 원화만 사용하고 기존 조작 영역은 그대로 둔다.
 			local chipArt = AssetIds["CardArt/ui_frame_chip"]
+			local art
 			if chipArt then
-				local art = Instance.new("ImageLabel")
+				art = Instance.new("ImageLabel")
 				art.Name = "NextStepFrameArt"
 				art.Size = UDim2.fromScale(1, 1)
 				art.BackgroundTransparency = 1
@@ -15078,14 +15079,25 @@ do
 				art.SliceScale = 0.5
 				art.ZIndex = chip.ZIndex
 				art.Active = false
+				art.Visible = false
 				art.Parent = chip
 			end
 			local st = Instance.new("UIStroke")
 			st.Color = Color3.fromRGB(214, 170, 82)
 			st.Thickness = 1
 			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-			st.Enabled = not chipArt
 			st.Parent = chip
+			-- [길잡이] 원화와 기본 사각 판은 한 번에 하나만 그린다. 미로드 원화는 기본 판으로 대체한다.
+			if art then
+				local function syncFrame()
+					local loaded = art.IsLoaded
+					art.Visible = loaded
+					chip.BackgroundTransparency = if loaded then 1 else 0
+					st.Enabled = not loaded
+				end
+				art:GetPropertyChangedSignal("IsLoaded"):Connect(syncFrame)
+				syncFrame()
+			end
 			local arrow = Instance.new("TextLabel")
 			arrow.Name = "Arrow"
 			arrow.BackgroundTransparency = 1
@@ -15169,11 +15181,19 @@ do
 		if not inMenu then
 			chip.Size = UDim2.fromOffset(w, chipHeight)
 			local chipTop = H.nextChipTop or 8
-			local chatter = hud:FindFirstChild("CompanionChatter")
-			if chatter and chatter.Visible and chipTop + chipHeight > chatter.Position.Y.Offset and chipTop < chatter.Position.Y.Offset + chatter.Size.Y.Offset then
-				chipTop = chatter.Position.Y.Offset + chatter.Size.Y.Offset + H.mobileUI.Gap
+			local center = H.nextChipCenter or vp.X / 2
+			local left, right = center - w / 2, center + w / 2
+			-- 같은 좌표계에서 실제 표시된 창만 피한다. 선장·동료 초상 및 조언의 영역과 겹치지 않는다.
+			for _, obstacle in { H.hudCard, hud:FindFirstChild("PortCrewPortraits"), hud:FindFirstChild("CompanionChatter"), bubble } do
+				if obstacle and obstacle.Visible then
+					local pos = obstacle.AbsolutePosition - hud.AbsolutePosition
+					local size = obstacle.AbsoluteSize
+					if left < pos.X + size.X and right > pos.X and chipTop < pos.Y + size.Y and chipTop + chipHeight > pos.Y then
+						chipTop = pos.Y + size.Y + H.mobileUI.Gap
+					end
+				end
 			end
-			chip.Position = UDim2.fromOffset(H.nextChipCenter or vp.X / 2, chipTop)
+			chip.Position = UDim2.fromOffset(center, chipTop)
 		end
 		chip.StepText.Text = step.text
 		local detail = step.block or step.progress or step.why
@@ -16889,6 +16909,7 @@ do
 		-- 말하는 쪽은 또렷하고 크게, 듣는 쪽은 어둡고 작게 → 누가 말하는지 한눈에.
 		local me = face:Clone()
 		me.Name = "TalkPortraitCaptain"
+		me.BackgroundTransparency = 1
 		me.AnchorPoint = Vector2.new(1, 1)
 		me.Position = UDim2.new(1, -16, 1, -talkHeight - 8)
 		me.Visible = false
@@ -25172,6 +25193,10 @@ end
 			face.Position = UDim2.fromOffset(1, 1)
 		end
 		face.Name = "ChipFace"
+		-- [주인공 초상] 별도 회색 사각 배경 없이 원본 얼굴과 기존 금색 테두리만 표시한다.
+		chip.BackgroundTransparency = 1
+		face.BackgroundTransparency = 1
+		face.BorderSizePixel = 0
 		if not face:FindFirstChildOfClass("UIStroke") then
 			local gold = Instance.new("UIStroke")
 			gold.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
