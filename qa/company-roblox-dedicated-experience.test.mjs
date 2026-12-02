@@ -3595,6 +3595,10 @@ with tempfile.TemporaryDirectory() as temp:
         (people/(name+'.glb')).write_bytes(raw)
         digest=hashlib.sha256(raw).hexdigest()
         (people/(name+'.glb.license.json')).write_text(json.dumps({'license':'PROJECT_ORIGINAL_ART','author':'hans1177 (owner)','source':'dropbox:/Vibe2Transfer/inbox/People/'+name+'.glb','sha256':'a'*64 if mismatch else digest}))
+    for name, valid in [('acc_ready', True), ('hair_missing', False)]:
+        model=people/(name+'.glb'); raw=model.read_bytes(); meta=people/(name+'.glb.license.json')
+        proof=json.loads(meta.read_text()); proof['dropboxOriginalProof']={'license':'PROJECT_ORIGINAL_ART','source':'owner-directed-original-resident-appearance','projectOriginal':True,'sourceSha256':hashlib.sha256(raw).hexdigest() if valid else 'b'*64,'sourceGitBlobSha1':hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest(),'bytes':len(raw)}
+        meta.write_text(json.dumps(proof))
     before={p.name:p.read_bytes() for p in people.iterdir()}
     out=subprocess.check_output([sys.executable,str(scanner),str(root)],text=True)
     result=json.loads(next(x.split('=',1)[1] for x in out.splitlines() if x.startswith('MARE_PENDING_DROPBOX_SOURCE_EVIDENCE=')))
@@ -3603,6 +3607,9 @@ with tempfile.TemporaryDirectory() as temp:
     assert rows['People/hair_missing']['state']=='PBR_DECLARATIONS_MISSING'
     assert rows['People/outfit_hash']['state']=='SOURCE_HASH_MISMATCH'
     assert rows['People/acc_broken']['state']=='UNVERIFIED'
+    assert rows['People/acc_ready']['originalProofState']=='HASH_VERIFIED'
+    assert rows['People/hair_missing']['originalProofState']=='MISMATCH'
+    assert rows['People/outfit_hash']['originalProofState']=='MISSING'
     assert all(not r['registrationApproved'] and not r['visualQualityApproved'] and not r['nativeFitVerified'] for r in rows.values())
     assert before=={p.name:p.read_bytes() for p in people.iterdir()}
 print('MARE_PENDING_DROPBOX_FIXTURES=4')
