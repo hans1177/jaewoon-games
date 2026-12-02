@@ -6009,6 +6009,32 @@ do
 	local cp = loaded.stats.fieldCheckpoint
 	check("탐험 구역·단서 복원", cp ~= nil and cp.stage == 1 and cp.cardId == "bot_oak")
 	check("보스 중간 전투 상태 저장 복원 금지", cp ~= nil and cp.bossHp == nil and cp.bossPhase == nil and cp.bosses == nil)
+	do
+		local f: any = S.State.new("england", 1700)
+		f.portId, f.ship.supplies = "london", 100
+		local begun, _, oldId = handlers.FieldPracticeBegin(f, { siteId = "london_fields" })
+		local supply, day, explored = f.ship.supplies, f.day, f.stats.explored
+		check("탐험 귀환: 입장 전환 후 단순 요청으로 완료 불가", begun
+			and not act(f, "Explore", { siteId = "london_fields" })
+			and f.ship.supplies == supply and f.day == day and f.stats.explored == explored)
+		check("탐험 귀환: 구역 완료 전 정산 불가", not act(f, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = oldId }))
+		check("탐험 귀환: 서버 구역 접수", handlers.FieldCheckpoint(f, { siteId = "london_fields", runId = oldId, stage = 1, observedCardId = "bot_oak" }))
+		local resumed: any = S.State.sanitize(S.State.serialize(f))
+		check("탐험 귀환: 재접속 직후 이전 요청으로 정산 불가", not act(resumed, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = oldId })
+			and not act(resumed, "Explore", { siteId = "london_fields" }) and resumed.stats.fieldCheckpoint.stage == 1)
+		local ready, _, freshId = handlers.FieldPracticeBegin(resumed, { siteId = "london_fields" })
+		check("탐험 귀환: 이전 실행 ID 거부 및 현재 진행 유지", ready and freshId ~= oldId
+			and not act(resumed, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = oldId }))
+		resumed.portId = "amsterdam"
+		check("탐험 귀환: 다른 항구 숙련 정산 거절", not handlers.FieldPracticeCommit(resumed, { siteId = "london_fields", runId = freshId, hits = {} }))
+		resumed.portId = "london"
+		check("탐험 귀환: 정상 숙련 정산 한 번", handlers.FieldPracticeCommit(resumed, { siteId = "london_fields", runId = freshId, hits = {} })
+			and not handlers.FieldPracticeCommit(resumed, { siteId = "london_fields", runId = freshId, hits = {} }))
+		check("탐험 귀환: 재접속 후 정상 완료", act(resumed, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = freshId })
+			and resumed.stats.fieldCheckpoint == nil and resumed.stats.explored == explored + 1)
+		check("탐험 귀환: 완료 요청 재전송 중복 보상 없음", not act(resumed, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = freshId })
+			and resumed.stats.explored == explored + 1)
+	end
 end
 
 -- [돛 문장] 무료 외형 설정은 기존 저장과 서버 권한을 보존한다.
