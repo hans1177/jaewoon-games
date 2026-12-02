@@ -5127,6 +5127,12 @@ test('Studio guards live main at launch and archives stale evidence without curr
   assert.ok(workflow.includes('$env:STUDIO_MAIN_FRESHNESS = Get-StudioSourceFreshness $sourceSha $currentMain'));
   const compare=workflow.slice(workflow.indexOf('function Get-StudioSourceFreshness'),workflow.indexOf('function Request-StudioLatestSource'));
   assert.ok(compare.includes("git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json'"));
+  assert.ok(compare.includes("$previousPreference = $ErrorActionPreference"));
+  assert.ok(compare.includes("$ErrorActionPreference = 'Continue'"));
+  assert.ok(compare.includes("$fetchExit = $LASTEXITCODE"));
+  assert.ok(compare.includes("finally { $ErrorActionPreference = $previousPreference }"));
+  assert.ok(compare.includes("if ($fetchExit -ne 0) { return 'UNVERIFIED' }"));
+  assert.ok(compare.indexOf("$fetchExit = $LASTEXITCODE") < compare.indexOf("if ($fetchExit -ne 0)"));
   assert.ok(compare.includes("if ($diffExit -eq 0) { return 'CURRENT' }"));
   assert.ok(compare.includes("if ($diffExit -eq 1) { return 'STALE' }"));
   assert.ok(compare.includes("return 'UNVERIFIED'"));
