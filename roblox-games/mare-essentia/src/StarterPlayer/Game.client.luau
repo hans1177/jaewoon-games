@@ -7104,8 +7104,8 @@ function RENDERERS.harbor()
 		grid.CellSize = UDim2.new(1/3, -3, 0, cellHeight)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
 		grid.Parent = bar
-		local metrics = { tostring(h.level) .. "단계", tostring(#(h.produces or {})) .. "종 특산", if table.find(view.facilities or {}, "bank") then "은행 운영" else "시설 확인", "건물·투자", "보급·의뢰" }
-		for i, item in {{ "항구 현황", "overview", "harbor" }, { "교역 소식", "trade", "trade" }, { "금융 시설", "finance", "coin" }, { "건설·행정", "build", "yard" }, { "길드·출항", "depart", "route" }} do
+		local metrics = { tostring(h.level) .. "단계", if table.find(view.facilities or {}, "bank") then "은행 운영" else "시설 확인", "건물·투자", "보급·선원" }
+		for i, item in {{ "항구 현황", "overview", "harbor" }, { "금융 시설", "finance", "coin" }, { "건설·행정", "build", "yard" }, { "출항 준비", "depart", "route" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, cellHeight), function()
 				if page == item[2] then return end
 				H.harborPage = item[2]
@@ -7156,10 +7156,10 @@ function RENDERERS.harbor()
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 112), 1, 5)
+			local cols = math.clamp(math.floor((width + 4) / 112), 1, 4)
 			if lastColumns == cols and lastWidth == width then return end
 			lastColumns, lastWidth = cols, width
-			local rows = math.ceil(5 / cols)
+			local rows = math.ceil(4 / cols)
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), cellHeight)
 			local height = rows * cellHeight + (rows - 1) * 4
@@ -7176,82 +7176,7 @@ function RENDERERS.harbor()
 		{ "항구 수요", tostring(#(h.demands or {})) .. "종", tone = "key" },
 		{ "항구 발전", tostring(h.level) .. "단계", tone = "key" },
 	}) end
-	-- [교역 재미] 상회 등급·축제 예고·라이벌 상단·희귀 화물·신상품 열풍
-	if page == "trade" then
-	add(function()
-		return mkRow(content, "현지 교역 시세", "특산·수요·재고·실제 매입가와 판매가는 교역소에서 확인해요.", {
-			{ text = "교역소", color = COLORS.gold, onClick = function() openTab("trade") end },
-		}, 84)
-	end)
-	if view.news and #view.news > 0 then
-		add(function() return mkHeader(content, "시장 소식") end)
-		add(function() return mkLabel(content, table.concat(view.news, "\n"), 16, COLORS.gold, true) end)
-	end
-	local tf = view.tradeFun
-	if tf then
-		add(function() return mkHeader(content, "교역 소식") end)
-		add(function()
-			local rk = tf.rank
-			local sub = if rk.nextName then string.format("누적 이익 %s / 다음 %s %s · 판매 +%d%% · 관세 -%d%%", tostring(rk.profit), rk.nextName, tostring(rk.nextNeed), rk.level, rk.level * 10)
-				else string.format("누적 이익 %s · 최고 등급 · 판매 +%d%% · 관세 -%d%%", tostring(rk.profit), rk.level, rk.level * 10)
-			local row = mkRow(content, "상회 등급 · " .. rk.name, sub, {}, 64)
-			row.Name = "TradeFunRank"
-			return row
-		end)
-		if tf.lot then
-			add(function()
-				local lot = tf.lot
-				local sub = string.format("%d개 · 개당 %d코인 (총 %d) · %d일 남음\n%s 중 한 곳에 팔면 2.2배, 다른 곳은 손해",
-					lot.qty, lot.unitPrice, lot.total, lot.untilIn, table.concat(lot.targets, "·"))
-				local buttons = {}
-				if not lot.bought then
-					table.insert(buttons, { text = "통째로 사기", color = COLORS.gold, onClick = function() call("BuyRareLot", {}) end })
-				end
-				local row = mkRow(content, (if lot.bought then "희귀 화물 (구매함) · " else "희귀 화물 입고! · ") .. lot.good, sub, buttons, 82)
-				row.Name = "TradeFunRareLot"
-				return row
-			end)
-		end
-		for _, r in tf.rare or {} do
-			add(function()
-				return mkRow(content, "싣고 있는 희귀 화물 · " .. r.good .. " " .. r.qty .. "개",
-					string.format("%s에 팔면 2.2배 · %d일 남음", table.concat(r.targets, "·"), r.left), {}, 60)
-			end)
-		end
-		if #(tf.festivals or {}) > 0 then
-			add(function()
-				local lines = {}
-				for _, f in tf.festivals do
-					table.insert(lines, if f.active then string.format("● %s 축제 중 (%d일 남음) · %s 수요 +60%%", f.port, f.endIn + 1, f.good)
-						else string.format("○ %s 축제 %d일 뒤 · %s 수요 +60%%", f.port, f.inDays, f.good))
-				end
-				local row = mkRow(content, "항구 축제 예고", table.concat(lines, "\n"), {}, 28 + 20 * #lines)
-				row.Name = "TradeFunFestivals"
-				return row
-			end)
-		end
-		if tf.rival then
-			add(function()
-				local rv = tf.rival
-				local sub = if rv.arrived then string.format("%s의 %s 시장을 휩쓸었다 · %d일간 -15%%", rv.port, rv.good, math.max(0, rv.endIn) + 1)
-					else string.format("%d일 뒤 %s에 %s를 풀 예정 · 먼저 팔면 +15%%", rv.inDays, rv.port, rv.good)
-				local row = mkRow(content, "라이벌 상단 · " .. rv.name, sub, {}, 64)
-				row.Name = "TradeFunRival"
-				return row
-			end)
-		end
-		if #(tf.crazes or {}) > 0 then
-			add(function()
-				local names = {}
-				for _, c in tf.crazes do table.insert(names, string.format("%s(%d일)", c.good, c.left)) end
-				return mkRow(content, "신상품 열풍 · 이 항구", table.concat(names, ", ") .. " · 판매 +12%", {}, 60)
-			end)
-		end
-		add(function()
-			return mkLabel(content, "팁: 이 항구 특산이 아닌 상품을 처음 팔면 '최초 수입' +25%, 이후 5일 열풍 +12%.", 14, COLORS.text, true)
-		end)
-	end
-	end
+
 	if page == "overview" then
 	add(function() return mkHeader(content, view.player.portName .. " · " .. h.name .. " (" .. h.level .. "단계)") end)
 	add(function()
@@ -7519,33 +7444,6 @@ function RENDERERS.harbor()
 
 	end
 	if page == "depart" then
-	add(function() return mkHeader(content, "길드 의뢰 보드 (7일마다 바뀌어요)") end)
-	for _, b in view.board or {} do
-		add(function()
-			local sub = string.format("보상 %d코인 · 명성 %d%s", b.coins, b.fame, if b.progress then string.format(" · 진행 %d/%d", b.progress, b.count) else "")
-			local btn
-			if b.state == "done" then
-				btn = { text = "완료", color = COLORS.grey, enabled = false, onClick = function() end }
-			elseif b.state == "taken" then
-				btn = { text = "제출", color = COLORS.green, onClick = function() call("TurnInBounty", { bountyId = b.id }) end }
-			else
-				btn = { text = "수락", color = COLORS.blue, onClick = function() call("AcceptBounty", { bountyId = b.id }) end }
-			end
-			local buttons = { btn }
-			if b.loreCardId and view.codex then
-				for _, card in view.codex.cards or {} do
-					if card.id == b.loreCardId and card.found then
-						table.insert(buttons, { text = "백과", color = COLORS.gold, onClick = function() H.showCardDetail(card) end })
-						break
-					end
-				end
-			end
-			local detail = (b.ending or b.story or "") .. (if b.loreName then "\n관련 백과: " .. b.loreName else "")
-			local brow = mkRow(content, b.title, sub .. (if detail ~= "" then "\n" .. detail else ""), buttons, 126)
-			withIcon(brow, "Cargo", if b.kind == "hunt" then "box-open" else "crate" , nil, 44)
-			return brow
-		end)
-	end
 	add(function() return mkHeader(content, "출항 준비") end)
 	add(function()
 		local sh = view.ship
@@ -9747,13 +9645,12 @@ H.tradeHall = openTradeHall
 function RENDERERS.market()
 	local hasGuild = view.guild and table.find(view.facilities or {}, "guild") ~= nil
 	local page = H.marketPage or (if hasGuild then "guild" else "board")
-	if page == "guild" and not hasGuild then page = "board" end
 	add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "MarketSectionIndex"
 		bar.BackgroundTransparency = 1
-		bar.Size = UDim2.new(1, -6, 0, if hasGuild then 104 else 52)
-		local sections = if hasGuild then {{ "guild", "길드 계약" }, { "board", "거래 게시판" }, { "post", "내 상품 등록" }, { "mail", "우편" }} else {{ "board", "거래 게시판" }, { "post", "내 상품 등록" }, { "mail", "우편" }}
+		bar.Size = UDim2.new(1, -6, 0, 116)
+		local sections = {{ "guild", "길드 의뢰" }, { "board", "거래 게시판" }, { "post", "내 상품 등록" }, { "news", "교역 소식" }, { "mail", "우편" }}
 		local grid = Instance.new("UIGridLayout")
 		grid.CellPadding = UDim2.fromOffset(4, 4)
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
@@ -9785,7 +9682,8 @@ function RENDERERS.market()
 		return bar
 	end)
 	-- [시설 역할 분리] 상인 길드 계약을 별도 영역에 표시한다. 기존 서버 호출 유지.
-	if page == "guild" and hasGuild then
+	if page == "guild" then
+		if hasGuild then
 		add(function() return mkHeader(content, "상인 길드 계약") end)
 		local g = view.guild
 		if g.contract then
@@ -9805,7 +9703,117 @@ function RENDERERS.market()
 				}, 56)
 			end)
 		end
+		end
+		-- 일반 길드 의뢰는 길드 건물 유무와 관계없이 기존 공개 범위를 유지한다.
+	add(function() return mkHeader(content, "길드 의뢰 보드 (7일마다 바뀌어요)") end)
+	for _, b in view.board or {} do
+		add(function()
+			local sub = string.format("보상 %d코인 · 명성 %d%s", b.coins, b.fame, if b.progress then string.format(" · 진행 %d/%d", b.progress, b.count) else "")
+			local btn
+			if b.state == "done" then
+				btn = { text = "완료", color = COLORS.grey, enabled = false, onClick = function() end }
+			elseif b.state == "taken" then
+				btn = { text = "제출", color = COLORS.green, onClick = function() call("TurnInBounty", { bountyId = b.id }) end }
+			else
+				btn = { text = "수락", color = COLORS.blue, onClick = function() call("AcceptBounty", { bountyId = b.id }) end }
+			end
+			local buttons = { btn }
+			if b.loreCardId and view.codex then
+				for _, card in view.codex.cards or {} do
+					if card.id == b.loreCardId and card.found then
+						table.insert(buttons, { text = "백과", color = COLORS.gold, onClick = function() H.showCardDetail(card) end })
+						break
+					end
+				end
+			end
+			local detail = (b.ending or b.story or "") .. (if b.loreName then "\n관련 백과: " .. b.loreName else "")
+			local brow = mkRow(content, b.title, sub .. (if detail ~= "" then "\n" .. detail else ""), buttons, 126)
+			withIcon(brow, "Cargo", if b.kind == "hunt" then "box-open" else "crate" , nil, 44)
+			return brow
+		end)
+	end
+		if #(view.board or {}) == 0 then
+			add(function() return mkLabel(content, "현재 받을 길드 의뢰가 없어요.", 16, INK_SOFT, false) end)
+		end
 		return
+	end
+
+	-- [교역 재미] 상회 등급·축제 예고·라이벌 상단·희귀 화물·신상품 열풍
+	if page == "news" then
+	add(function()
+		return mkRow(content, "현지 교역 시세", "특산·수요·재고·실제 매입가와 판매가는 교역소에서 확인해요.", {
+			{ text = "교역소", color = COLORS.gold, onClick = function() openTab("trade") end },
+		}, 84)
+	end)
+	if view.news and #view.news > 0 then
+		add(function() return mkHeader(content, "시장 소식") end)
+		add(function() return mkLabel(content, table.concat(view.news, "\n"), 16, COLORS.gold, true) end)
+	end
+	local tf = view.tradeFun
+	if tf then
+		add(function() return mkHeader(content, "교역 소식") end)
+		add(function()
+			local rk = tf.rank
+			local sub = if rk.nextName then string.format("누적 이익 %s / 다음 %s %s · 판매 +%d%% · 관세 -%d%%", tostring(rk.profit), rk.nextName, tostring(rk.nextNeed), rk.level, rk.level * 10)
+				else string.format("누적 이익 %s · 최고 등급 · 판매 +%d%% · 관세 -%d%%", tostring(rk.profit), rk.level, rk.level * 10)
+			local row = mkRow(content, "상회 등급 · " .. rk.name, sub, {}, 64)
+			row.Name = "TradeFunRank"
+			return row
+		end)
+		if tf.lot then
+			add(function()
+				local lot = tf.lot
+				local sub = string.format("%d개 · 개당 %d코인 (총 %d) · %d일 남음\n%s 중 한 곳에 팔면 2.2배, 다른 곳은 손해",
+					lot.qty, lot.unitPrice, lot.total, lot.untilIn, table.concat(lot.targets, "·"))
+				local buttons = {}
+				if not lot.bought then
+					table.insert(buttons, { text = "통째로 사기", color = COLORS.gold, onClick = function() call("BuyRareLot", {}) end })
+				end
+				local row = mkRow(content, (if lot.bought then "희귀 화물 (구매함) · " else "희귀 화물 입고! · ") .. lot.good, sub, buttons, 82)
+				row.Name = "TradeFunRareLot"
+				return row
+			end)
+		end
+		for _, r in tf.rare or {} do
+			add(function()
+				return mkRow(content, "싣고 있는 희귀 화물 · " .. r.good .. " " .. r.qty .. "개",
+					string.format("%s에 팔면 2.2배 · %d일 남음", table.concat(r.targets, "·"), r.left), {}, 60)
+			end)
+		end
+		if #(tf.festivals or {}) > 0 then
+			add(function()
+				local lines = {}
+				for _, f in tf.festivals do
+					table.insert(lines, if f.active then string.format("● %s 축제 중 (%d일 남음) · %s 수요 +60%%", f.port, f.endIn + 1, f.good)
+						else string.format("○ %s 축제 %d일 뒤 · %s 수요 +60%%", f.port, f.inDays, f.good))
+				end
+				local row = mkRow(content, "항구 축제 예고", table.concat(lines, "\n"), {}, 28 + 20 * #lines)
+				row.Name = "TradeFunFestivals"
+				return row
+			end)
+		end
+		if tf.rival then
+			add(function()
+				local rv = tf.rival
+				local sub = if rv.arrived then string.format("%s의 %s 시장을 휩쓸었다 · %d일간 -15%%", rv.port, rv.good, math.max(0, rv.endIn) + 1)
+					else string.format("%d일 뒤 %s에 %s를 풀 예정 · 먼저 팔면 +15%%", rv.inDays, rv.port, rv.good)
+				local row = mkRow(content, "라이벌 상단 · " .. rv.name, sub, {}, 64)
+				row.Name = "TradeFunRival"
+				return row
+			end)
+		end
+		if #(tf.crazes or {}) > 0 then
+			add(function()
+				local names = {}
+				for _, c in tf.crazes do table.insert(names, string.format("%s(%d일)", c.good, c.left)) end
+				return mkRow(content, "신상품 열풍 · 이 항구", table.concat(names, ", ") .. " · 판매 +12%", {}, 60)
+			end)
+		end
+		add(function()
+			return mkLabel(content, "팁: 이 항구 특산이 아닌 상품을 처음 팔면 '최초 수입' +25%, 이후 5일 열풍 +12%.", 14, COLORS.text, true)
+		end)
+	end
+	return
 	end
 
 	-- 거래소 등록 수량은 기존 공통 선택값을 사용한다.
@@ -9894,11 +9902,10 @@ function RENDERERS.market()
 			return mkRow(content, string.format("%s %d개 · %s코인", name, l.amount, H.commas(l.price)), string.format("판매자 %s%s · 개당 %.1f코인", l.sellerName, if mine then " (내 상품)" else "", unit) .. comparison, { btn }, if comparison ~= "" then 106 else 78)
 		end)
 	end
-	-- 시장 소식과 뱃사람 귀띔은 항구 정보에서 한 번만 표시한다.
+	-- 교역 소식은 위의 전용 탭에서만 표시하고 다른 기능은 바로가기로 연결한다.
 	add(function()
-		return mkRow(content, "시장 정보", "현지 교역·시장 소식·뱃사람 귀띔은 해당 기능에서 확인해요.", {
+		return mkRow(content, "시장 정보", "현지 상품 거래와 뱃사람 귀띔은 해당 기능에서 확인해요.", {
 			{ text = "현지 교역", color = COLORS.blue, onClick = function() openTab("trade") end },
-			{ text = "교역 소식", color = COLORS.gold, onClick = function() openTab("harbor", nil, nil, "trade") end },
 			{ text = "귀띔", color = COLORS.leather, onClick = function() openTab("harbor", nil, nil, "tavern") end },
 		}, 92)
 	end)
@@ -24368,6 +24375,11 @@ end
 openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	-- 서재 건물의 기존 연구 식별자는 유지하고 진입 메뉴만 학자 보고로 연결한다.
 	if facility == "학자의 서재" and tabId == "tech" then tabId = "scholar" end
+	-- 기존 항구 교역 소식 바로가기는 거래소의 통합 탭을 연다.
+	if tabId == "harbor" and sectionPage == "trade" then
+		tabId = "market"
+		sectionPage = "news"
+	end
 	-- 기존 항구 주점 바로가기도 통합된 주점 활동으로 연결한다.
 	if tabId == "harbor" and sectionPage == "tavern" then
 		tabId = "board"
@@ -24421,7 +24433,10 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance" or sectionPage == "compare") then H.yardMenuPage = sectionPage
 	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills") then H.captainPage = sectionPage
 	elseif tabId == "battle" and (sectionPage == "skills" or sectionPage == "sortie" or sectionPage == "log") then H.battleMenuPage = sectionPage
-	elseif tabId == "harbor" and table.find({ "overview", "trade", "finance", "build", "depart" }, sectionPage) then
+	elseif tabId == "market" and table.find({ "guild", "board", "post", "news", "mail" }, sectionPage) then
+		H.marketPage = sectionPage
+		content.CanvasPosition = Vector2.zero
+	elseif tabId == "harbor" and table.find({ "overview", "finance", "build", "depart" }, sectionPage) then
 		H.harborPage = sectionPage
 		if view and view.player then H.harborPagePort = view.player.portId end
 		content.CanvasPosition = Vector2.zero
