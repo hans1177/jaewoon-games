@@ -8185,7 +8185,9 @@ function FieldScene.start(opts)
 		end)
 	end
 
-	local function strikeEnemy(e, mult: number, hrpPos: Vector3, knock: number, stagger: boolean?, quiet: boolean?, ownerAttack: boolean?, actionSeq: number?, attackerWeapon, basicAttack: boolean?, impactBeat: number?)
+	local function strikeEnemy(e, mult: number, hrpPos: Vector3, knock: number, stagger: boolean?, quiet: boolean?, ownerAttack: boolean?, actionSeq: number?, attackerWeapon, basicAttack: boolean?, impactBeat: number?, strikeOrigin: Vector3?)
+		-- [실제 타격 대상] 종료된 적은 반격권·약점·연타·피해 효과에 다시 들어가지 않는다.
+		if e.ac.dead or not e.model.Parent or not e.root.Parent then return nil end
 		-- [연속 두목전] 대기 중인 두목은 광역기·동료 공격을 포함한 기존 공통 타격 경로에서 보호한다.
 		local rushOrder = e.model:GetAttribute("FieldBossRushOrder")
 		if rushOrder and (not folder:GetAttribute("FieldInterceptStartedAt") or rushOrder ~= folder:GetAttribute("FieldBossRushNext")
@@ -8514,6 +8516,25 @@ function FieldScene.start(opts)
 		end
 		-- [무기 타격감] 동일 피해·보상은 유지하고 원본 사운드·이펙트만 무기별로 차별화한다.
 		local impactPos = e.root.Position + Vector3.new(0, 2, 0)
+		-- [접촉 표면] 기존 명중 판정이 성공한 직접 공격에서만 적 실물의 표면을 질의한다.
+		-- 다른 적이나 배경은 이 시각 질의에 포함하지 않고 사거리·피해·확률은 그대로 둔다.
+		if not quiet and ownerAttack ~= false and dealt > 0 then
+			local torso = e.model:FindFirstChild("UpperTorso") or e.model:FindFirstChild("Torso")
+			local target = if torso and torso:IsA("BasePart") then torso.Position else impactPos
+			local origin = strikeOrigin or (hrpPos + Vector3.new(0, 1.2, 0))
+			local rayDir = target - origin
+			if rayDir.Magnitude > 0.01 then
+				local params = RaycastParams.new()
+				params.FilterType = Enum.RaycastFilterType.Include
+				params.FilterDescendantsInstances = { e.model }
+				local contact = workspace:Raycast(origin, rayDir, params)
+				if contact and contact.Instance:IsA("BasePart") and contact.Instance.Transparency < 0.95 then
+					impactPos = contact.Position
+				else
+					impactPos = target -- 질의 불가 리그는 기존 몸통 기준 연출을 보존한다.
+				end
+			end
+		end
 		local family = impactWeapon.family
 		local rangedImpact = impactWeapon.ranged and (family == "bow" or family == "firearm")
 		-- [실제 적중 1회당 1번] 방패/패링/동료/스킬과 섞이지 않고 플레이어 연타가 닿은 표면만 정밀하게 밝힌다.
@@ -8831,7 +8852,7 @@ function FieldScene.start(opts)
 				refresh()
 			end
 		end
-		return true -- 정예 회피로 빗나간 경우에만 nil을 돌려준다.
+		return true, impactPos -- 기존 성공 여부와 동일한 적중 효과 위치를 투사체에도 전달한다.
 	end
 
 	-- [실물 무기 지연 로드] Relics는 항구 모델보다 늦게 로드되므로, 도착한 승인 모델만 재장착한다.
@@ -9691,6 +9712,7 @@ function FieldScene.start(opts)
 				if rangedShot and shots >= 1 then
 					break
 				end
+				if e.ac.dead or not e.model.Parent or not e.root.Parent then continue end
 				local to = (e.root.Position - hrp.Position) * Vector3.new(1, 0, 1)
 				local dist = to.Magnitude
 				local ang = 0
@@ -9716,21 +9738,30 @@ function FieldScene.start(opts)
 						if moveId == "heavy" then accuracy += 0.08 end
 						shotLanded = comboRng:NextNumber() <= math.clamp(accuracy, 0.35, 0.98)
 					end
-					local landed = if shotLanded then strikeEnemy(e, mult, hrp.Position, if combo >= 3 and moveId == "rush" then 6 elseif mv.stagger then 5 else 2.5, mv.stagger or (moveId == "rush" and combo >= 3) or wpn.family == "blunt", nil, nil, hitActionSeq, nil, moveId == "rush", basicBeat) else false
-					if shotLanded and e.ac.dead then defeatedAt = e.root.Position end
+					-- [발사 위치] 기존 손 위치를 명중 효과와 투사체의 공통 기준으로 사용한다.
+					local a0: Vector3? = nil
+					if rangedShot then
+						local hand = player.Character and player.Character:FindFirstChild(if wpn.family == "bow" then "LeftHand" else "RightHand")
+						a0 = if hand and hand:IsA("BasePart") then hand.Position + hrp.CFrame.LookVector * (if wpn.motion == "CROSSBOW" then 1.25 else 0.40)
+							else hrp.Position + Vector3.new(0, 1.1, 0)
+					end
+					local landed, contactPos
+					if shotLanded then
+						landed, contactPos = strikeEnemy(e, mult, hrp.Position, if combo >= 3 and moveId == "rush" then 6 elseif mv.stagger then 5 else 2.5, mv.stagger or (moveId == "rush" and combo >= 3) or wpn.family == "blunt", nil, nil, hitActionSeq, nil, moveId == "rush", basicBeat, a0)
+					end
+					if landed and e.ac.dead then defeatedAt = e.root.Position end
 					if landed then hits += 1 end
 					shots += 1
-					if rangedShot then
-						-- [발사 위치] 활은 왼손의 활대에서, 석궁은 오른손의 볼트 레일에서 시작한다.
-						local hand = player.Character and player.Character:FindFirstChild(if wpn.family == "bow" then "LeftHand" else "RightHand")
-						local a0 = if hand and hand:IsA("BasePart") then hand.Position + hrp.CFrame.LookVector * (if wpn.motion == "CROSSBOW" then 1.25 else 0.40)
-							else hrp.Position + Vector3.new(0, 1.1, 0)
-						local b0 = e.root.Position + Vector3.new(0, 1.2, 0)
+					if rangedShot and a0 then
+						local b0 = contactPos or (e.root.Position + Vector3.new(0, 1.2, 0))
 						if not shotLanded then
 							-- [실제 빗나감] 기하학적 목표 옆을 지나가게 하여 확정 명중과 화면 연출 불일치를 없앤다.
 							local side = if comboRng:NextNumber() < 0.5 then -1 else 1
 							b0 += hrp.CFrame.RightVector * side * (3 + dist * 0.055)
 								+ Vector3.new(0, if comboRng:NextNumber() < 0.5 then 1.2 else -0.9, 0)
+						elseif not landed then
+							-- 적의 실제 회피/보호 상태도 빗나감으로 표시한다. 추가 난수나 피해는 없다.
+							b0 += hrp.CFrame.RightVector * (e.tacticSide or 1) * (3 + dist * 0.055)
 						end
 						arrowTrail(a0, b0, nil, nil, wpn.motion, moveId ~= "rush")
 					end
@@ -10272,9 +10303,23 @@ function FieldScene.start(opts)
 			if #options == 0 then return end
 			-- 새 단계의 새 기술은 최소 한 번 반드시 보여 준 뒤 기존 기술과 섞는다.
 			local sk = options[math.random(1, #options)]
+			-- [두목 기술 순환] 기존 역할별 순서에서 다음 사용 가능 기술을 선택한다.
+			local pattern = BOSS_SKILLS[role] or BOSS_SKILLS.giant
+			if e.lastBossSkill then
+				local lastIndex = 0
+				for i, candidate in pattern do
+					if candidate.id == e.lastBossSkill then lastIndex = i break end
+				end
+				for step = 1, #pattern do
+					local candidate = pattern[(lastIndex + step - 1) % #pattern + 1]
+					if candidate.id ~= e.lastBossSkill and candidate.phase <= phase
+						and now >= (e.skillReady[candidate.id] or 0) then sk = candidate break end
+				end
+			end
 			for _, candidate in options do
 				if candidate.phase == phase and not e.skillReady[candidate.id] then sk = candidate break end
 			end
+			e.lastBossSkill = sk.id
 			e.skillReady[sk.id] = now + sk.cd
 			e.nextBossSkillAt = now + (if phase >= 4 then 3.5 elseif phase == 3 then 5 elseif phase == 2 then 6.5 else 8)
 			local origin = bossFeet(e)
@@ -10346,6 +10391,7 @@ function FieldScene.start(opts)
 				end
 			end
 			e.bossCast = c
+			e.model:SetAttribute("FieldAttackMissed", false)
 			pl.nextEnemyTurnAt = math.max(pl.nextEnemyTurnAt or 0, now + sk.warn + 0.2)
 			e.warnUntil = now + sk.warn
 			e.model:SetAttribute("FieldBossSkill", sk.id)
@@ -11479,6 +11525,8 @@ function FieldScene.start(opts)
 				event, hit = AC.stepEnemy(e.ac, enemyDt, dist, not e.waiting)
 			end
 			if event == "telegraph" then
+				-- [공격 결과 초기화] 이전 헛손질은 새 공격에 이어지지 않는다.
+				e.model:SetAttribute("FieldAttackMissed", false)
 				-- [적 무기 연속 동작] 공격 차례에 따라 기존 공용 무기 1~3타를 순환한다. 피해·판정은 동일.
 				if e.fm then e.fm.weaponBeat = ((e.fm.weaponBeat or 0) % 3) + 1 end
 				attackers += 1
@@ -11741,9 +11789,12 @@ function FieldScene.start(opts)
 							return
 						end
 					else
+						-- 피해 0 및 패링 아님: 기존 무적 회피 결과만 자세에 전달한다.
+						e.model:SetAttribute("FieldAttackMissed", true)
 						say("피했다!")
 					end
 				else
+					e.model:SetAttribute("FieldAttackMissed", true)
 					if not perfectDodge then say("헛쳤다! 지금이 기회") end
 				end
 				if perfectDodge then
@@ -11787,11 +11838,39 @@ function FieldScene.start(opts)
 						side = e.tacticSide
 					end
 				end
+				-- [병종 연계] 실제 방패가 남은 교전 병력만 전열로 삼고 창병·사수의 좌우 통로를 분리한다.
+				local shieldFront = nil
+				if not e.boss and (e.ac.kind == "archer" or (e.weapon and e.weapon.family == "spear")) then
+					local closest, leftLanes, rightLanes = 32, 0, 0
+					for mateIndex, mate in enemies do
+						if mate == e or mate.ac.dead or mate.boss or not mate.root or not mate.root.Parent
+							or mate.ac.state == "idle" or mate.ac.state == "stagger"
+							or now < (mate.riseUntil or 0)
+							or (duelActive and not mate.model:GetAttribute("FieldInterceptWave")) then continue end
+						local offset = (mate.root.Position - hrp.Position) * Vector3.new(1, 0, 1)
+						if offset.Magnitude > 32 then continue end
+						if mate.ac.kind == "shield" and mate.shieldModel and mate.model:FindFirstChild("FieldShield")
+							and offset.Magnitude < closest and offset.Magnitude > 0.1 then
+							closest, shieldFront = offset.Magnitude, offset.Unit
+						end
+						-- 앞 순번 병력의 예약 통로만 읽어 좌우가 매 갱신마다 서로 뒤집히지 않게 한다.
+						if mateIndex < index and (mate.ac.kind == "archer" or (mate.weapon and mate.weapon.family == "spear")) then
+							if (mate.tacticSide or 1) < 0 then leftLanes += 1 else rightLanes += 1 end
+						end
+					end
+					if leftLanes ~= rightLanes then side = if leftLanes < rightLanes then -1 else 1 end
+					e.tacticSide = side
+				end
 				if e.ac.kind == "shield" then
 					intent, goal = "frontline", hrp.Position + looking * (7.2 + spread * 0.25) + right * side * (2.8 + spread)
 				elseif e.weapon and e.weapon.family == "spear" then
 					-- 창병은 사거리 바깥에서 좌우 디딤 후 찌르기. 명중 거리 자체는 바꾸지 않는다.
 					intent, goal = "reach", hrp.Position - looking * (4.0 + spread * 0.25) + right * side * (6.5 + spread)
+					if shieldFront then
+						-- 방패병의 실제 방향을 기준으로 창병은 그 옆 바깥 통로에 선다.
+						local wing = Vector3.new(-shieldFront.Z, 0, shieldFront.X)
+						goal = hrp.Position + shieldFront * (7.5 + spread * 0.25) + wing * side * (6.5 + spread)
+					end
 				elseif e.ac.kind == "grunt" then
 					-- [3인 협동] 같은 근접 무리가 전부 후방으로 몰리지 않게 선두 하나를 세운다.
 					-- 이미 방패병이 전면을 맡았으면 검병은 측면으로, 아니면 앞 번호 검병이 압박한다.
@@ -11817,6 +11896,13 @@ function FieldScene.start(opts)
 						local retreat = if e.ac.hp <= e.maxHp * 0.35 then 34 else 28
 						intent = if away.Magnitude < retreat then "retreat" else "strafe"
 						goal = hrp.Position + away.Unit * retreat + right * side * (7 + spread)
+						if shieldFront then
+							-- 방패 전열을 향해 겹치는 사수는 현재 후방 반경 안에서 측면 사선으로 이동한다.
+							local wing = Vector3.new(-shieldFront.Z, 0, shieldFront.X)
+							if away.Unit:Dot(shieldFront) > 0.5 then
+								goal = hrp.Position + (shieldFront * 0.6 + wing * side * 0.8) * retreat
+							end
+						end
 					end
 				elseif e.boss then
 					-- [두목의 방어 읽기] 실제 방어 자세만 보고 측면으로 이동한다. 추가 공격이나 즉시 반격은 없다.
@@ -11927,6 +12013,53 @@ function FieldScene.start(opts)
 			elseif wish ~= 0 and flat.Magnitude > 0.1 then
 				desired = flat.Unit * wish * math.min(e.ac.def.speed * 0.8, flat.Magnitude / math.max(dtc, 0.016))
 			end
+			-- [지형 전술] 기존 추적/포위 속도 안에서 전방 통로를 먼저 읽고 막히면 좌우로 돌아간다.
+			-- 공격 준비·돌진·회피·추격 퀘스트의 고유 이동은 건드리지 않는다.
+			do
+				if not frozen and not charging and not evading and e.ac.state == "chase"
+					and not e.model:GetAttribute("FieldPursuitTarget") and desired.Magnitude > 0.07 then
+					if now >= (e.navAt or 0) then
+						e.navAt = now + (if visualMobile then 0.30 else 0.20)
+						if not e.navObstacle then
+							e.navObstacle = RaycastParams.new()
+							e.navObstacle.FilterType = Enum.RaycastFilterType.Exclude
+							e.navObstacle.RespectCanCollide = true
+							e.navObstacle.IgnoreWater = true
+							e.navSurface = RaycastParams.new()
+							e.navSurface.FilterType = Enum.RaycastFilterType.Include
+							e.navSurface.FilterDescendantsInstances = groundRay.FilterDescendantsInstances
+							e.navSurface.IgnoreWater = false
+						end
+						e.navObstacle.FilterDescendantsInstances = { e.model, char }
+						local forward = desired.Unit
+						local tangent = Vector3.new(-forward.Z, 0, forward.X) * (e.navSide or e.tacticSide or 1)
+						local distance = math.clamp(desired.Magnitude * 0.40 + 2, 3.5, 6)
+						local floorY = pv.Position.Y - (e.groundOffset or 0)
+						e.navDirection = Vector3.zero
+						for choice = 1, 3 do
+							local direction = if choice == 1 then forward
+								else (forward * 0.6 + tangent * (if choice == 2 then 0.8 else -0.8)).Unit
+							local point = pv.Position + direction * distance
+							if math.abs(point.X - ORIGIN.X) >= half - 8 or math.abs(point.Z - ORIGIN.Z) >= half - 8 then continue end
+							local floor = workspace:Raycast(point + Vector3.new(0, 12, 0), Vector3.new(0, -28, 0), e.navSurface)
+							if not floor or floor.Material == Enum.Material.Water or floor.Normal.Y < 0.55
+								or math.abs(floor.Position.Y - floorY) > 3.5 then continue end
+							if workspace:Raycast(e.root.Position, direction * distance, e.navObstacle) then continue end
+							e.navDirection = direction
+							if choice == 3 then e.navSide = -(e.navSide or e.tacticSide or 1) end
+							break
+						end
+					end
+					if e.navDirection then
+						desired = e.navDirection * desired.Magnitude
+						-- 기존 관성으로 막힌 방향에 미끄러지지 않게 한다.
+						if desired.Magnitude < 0.07 or ((e.moveVel or Vector3.zero).Magnitude > 0.07
+							and e.moveVel.Unit:Dot(desired.Unit) < 0.8) then e.moveVel = Vector3.zero end
+					end
+				else
+					e.navAt, e.navDirection = 0, nil
+				end
+			end
 			local response = if evading then 22 elseif charging then 17 elseif desired.Magnitude > 0 then 9 else 13
 			-- [스키 이동 방지] 공격 준비·타격·후딜에 잔여 속도를 끊고 발을 접지한다.
 			if not charging and not evading and (frozen or e.ac.state == "windup" or e.ac.state == "active" or e.ac.state == "recover") then
@@ -11943,7 +12076,7 @@ function FieldScene.start(opts)
 					e.chargeTarget = nil
 				end
 			elseif not evading and wish > 0 and delta.Magnitude > flat.Magnitude then
-				delta = flat
+				delta = if e.navDirection then delta.Unit * flat.Magnitude else flat
 			end
 			if delta.Magnitude > 0.001 or (facing and e.ac.state ~= "idle") then
 				local rot = pv.Rotation
@@ -12037,6 +12170,9 @@ function FieldScene.start(opts)
 					lean = if def0.keepAway then 0.1 else -0.55
 				elseif st == "RECOVERY" then
 					lean = -0.3 * (1 - ph)
+					if e.model:GetAttribute("FieldAttackMissed") == true and not def0.keepAway then
+						lean -= (if def0.charge then 0.16 else 0.09) * (1 - ph) ^ 2
+					end
 				elseif st == "HIT" then
 					-- 병종/타격 순번에 따라 상체 숙임과 뒤젖힘을 교대로 써 반복 피격도 다르게 보인다.
 					lean = (if e.hitVariant == 2 then -0.36 else 0.6) * (1 - ph) * (1 - ph)
@@ -12100,8 +12236,46 @@ function FieldScene.start(opts)
 						bob, lean = 0.22 * (1 - math.clamp((ph - 0.25) / 0.2, 0, 1)), -0.55
 					end
 				end
+				-- [양발 지형 접지] 가까운 R15 적의 실제 발 아래 충돌 표면을 저빈도로 읽는다.
+				-- 물·수직면·과도한 높이차는 제외하고 이동/피해 판정 및 모델 피벗은 변경하지 않는다.
+				do
+					local eligible = not e.fm.r6 and flat.Magnitude <= (if visualMobile then 38 else 65)
+						and not charging and not evading and not e.bossCast
+						and (st == "IDLE" or st == "RUN" or st == "ANTICIPATION" or st == "ATTACK" or st == "RECOVERY" or st == "BLOCK")
+					if eligible then
+						if now >= (e.nextFootAt or 0) then
+							e.nextFootAt = now + (if visualMobile then 0.22 else 0.12)
+							if not e.footRay then
+								e.footRay = RaycastParams.new()
+								e.footRay.FilterType = Enum.RaycastFilterType.Exclude
+								e.footRay.RespectCanCollide = true
+								e.footRay.IgnoreWater = false
+							end
+							e.footRay.FilterDescendantsInstances = { e.model, char }
+							local floorY = e.root.Position.Y - (e.groundOffset or 0)
+							e.fm.footTargetL, e.fm.footTargetR = Vector3.zero, Vector3.zero
+							for side = 1, 2 do
+								local foot = e.model:FindFirstChild(if side == 1 then "LeftFoot" else "RightFoot")
+								if not foot or not foot:IsA("BasePart") then continue end
+								local hit = workspace:Raycast(Vector3.new(foot.Position.X, floorY + 1.3, foot.Position.Z), Vector3.new(0, -2.6, 0), e.footRay)
+								if not hit or hit.Material == Enum.Material.Water or hit.Normal.Y < 0.65
+									or math.abs(hit.Position.Y - floorY) > 0.9 then continue end
+								local normal = e.root.CFrame:VectorToObjectSpace(hit.Normal)
+								local target = Vector3.new(math.clamp(hit.Position.Y - floorY, -0.6, 0.6),
+									math.clamp(math.atan2(normal.Z, normal.Y), -0.35, 0.35),
+									math.clamp(-math.atan2(normal.X, normal.Y), -0.35, 0.35))
+								if side == 1 then e.fm.footTargetL = target else e.fm.footTargetR = target end
+							end
+						end
+					else
+						e.nextFootAt = 0
+						e.fm.footTargetL, e.fm.footTargetR = Vector3.zero, Vector3.zero
+					end
+				end
 				FM.actor(e.fm, st, ph, visualDt, e.boss, if e.boss then 1.45 else 1.35, CFrame.new(0, bob, 0) * CFrame.Angles(lean, 0, roll),
-					(kindId == "archer" or e.throwAsset ~= nil) and wish < 0, nil,
+					(kindId == "archer" or e.throwAsset ~= nil) and wish < 0,
+					if e.bossCast and st == "ANTICIPATION" then e.bossCast.id
+					elseif st == "ATTACK" and now < (e.bossImpactUntil or 0) then e.model:GetAttribute("FieldBossImpactSkill") else nil,
 					if e.throwAsset then nil else (e.weapon and e.weapon.motion),
 					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25),
 					math.clamp(e.root.CFrame.RightVector:Dot(e.moveVel) / math.max(e.ac.def.speed, 1), -1, 1),
