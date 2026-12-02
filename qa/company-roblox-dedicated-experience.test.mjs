@@ -3119,6 +3119,18 @@ test('Mare naval battle uses approved HUD images by skill and no colored ship ou
   assert.match(naval,/if b\.Interactable ~= interactable then b\.Interactable = interactable end/);
   assert.match(naval,/if now < skillReady\[sk\.id\] or opts\.cardOnly/);
   assert.match(naval,/local art = b:FindFirstChild\("NavalButtonArtwork"\)/);
+  const skill=naval.slice(naval.indexOf('function FX.skill('),naval.indexOf('function FX.shipFire('));
+  assert.match(skill,/if id ~= "dash" and id ~= "evade" then return end/);
+  assert.doesNotMatch(skill,/FX\.shockRing|PointLight|tex = "fire"/);
+  assert.match(skill,/sh\.skillWakeUntil = os\.clock\(\) \+ dur/);
+  assert.match(skill,/sh\.skillWakeBoost = if id == "dash" then 1\.35 else 1\.2/);
+  assert.match(naval,/if now < \(sh\.skillWakeUntil or 0\) then\s+waveBoost = math\.min\(1\.8, waveBoost \* \(sh\.skillWakeBoost or 1\)\)/);
+  assert.match(naval,/FX\.burst\(from \+ dir \* 0\.8, dir,/);
+  assert.match(naval,/FX\.muzzle\(from, flightDelta\.Unit, style, nc\)/);
+  const guard=naval.slice(naval.indexOf('if toPlayer and os.clock() < skillUntil.guard then'),naval.indexOf('if toPlayer then\n\t\t\tnavalSay("duty_pump"'));
+  assert.match(guard,/me\.nextGuardCue = os\.clock\(\) \+ 0\.65/);
+  assert.match(guard,/FX\.shockRing\(impact, Color3\.fromRGB\(230, 239, 240\), 7, 0\.28\)/);
+  assert.match(guard,/end\s+return\s+end/);
 });
 
 
