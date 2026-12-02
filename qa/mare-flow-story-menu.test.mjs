@@ -2613,3 +2613,39 @@ test('마레 주민 실제 두 항구 이동 접지·관절 연속 측정',()=>{
     assert.doesNotMatch(s.code,/SetAttribute|:PivotTo\(|:Destroy\(/);
   }
 });
+
+test('실측 공통 품질 단계는 기존 Pose 수집기를 공유하고 조작과 전투 판정을 분리한다', () => {
+ const read = name => fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/${name}.luau`, 'utf8');
+ const pose = read('Pose');
+ assert.ok(pose.includes('function Pose.nextVisualTier(tier, fps, stable)'));
+ assert.ok(pose.includes('if stable >= 3 then return tier + 1, 0 end'));
+ assert.ok(pose.includes('if tier > 1 and fps < down then'));
+ assert.ok(pose.includes('fpsFrames / fpsTime'));
+ assert.ok(pose.includes('if fpsTime >= 2 then'));
+ assert.ok(pose.includes('if RunService:IsClient() then'));
+ for (const name of ['PortScene','FieldScene','VoyageScene','NavalBattle']) {
+  const code = read(name);
+  assert.ok(code.includes('Pose.visualTier()'), name);
+  assert.ok(code.includes('Pose.visualScale()'), name);
+ }
+ const port = read('PortScene'), naval = read('NavalBattle'), voyage = read('VoyageScene');
+ assert.ok(port.includes('local hasMobile = (visualQuality or Pose.visualTier()) <= 2'));
+ assert.ok(port.includes('if exactVariant and not upgraded then return nil end'));
+ assert.ok(port.includes('if not anim and not shipVisual.switching and t >= shipVisual.nextAt'));
+ assert.ok(port.includes('shipVisual.nextAt = t + 2'));
+ assert.ok(port.includes('tier <= 2 or distance > 180 then light elseif tier >= 3 and distance < 140 then full else current'));
+ assert.ok(port.includes('source and source:IsA("Model")'));
+ assert.ok(port.includes('replacement:GetAttribute("MareShipV5Model") == target'));
+ assert.ok(port.includes('and not anim and folder.Parent'));
+ assert.ok(port.includes('foamParts = nil'));
+ assert.ok(port.includes('shipVisual.measure()'));
+ assert.ok(port.includes('table.clear(wheels)'));
+ assert.ok(port.includes('old:Destroy()'));
+ assert.ok(port.includes('if refit then info.shipRefit = refit end'));
+ assert.ok(naval.includes('asset = if Pose.visualTier() <= 2'));
+ assert.ok(voyage.includes('local mobile = UserInputService.TouchEnabled'));
+ assert.ok(voyage.includes('turnGain = if mobile then 1.5 else 1'));
+ assert.ok(naval.includes('local MOBILE_VFX = game:GetService("UserInputService").TouchEnabled'));
+ assert.ok(naval.includes('math.min(math.ceil((e.n or 8) * Pose.visualScale()), 26)'));
+ assert.ok(read('FieldScene').includes('local visualMobile = game:GetService("UserInputService").TouchEnabled'));
+});
