@@ -475,6 +475,7 @@ def improve(src, out, game, materials, size=256, rounds=3):
     digest = original["sha256"]
     out.parent.mkdir(parents=True, exist_ok=True)
     attempts, best = [], None
+    evaluated = set()
     # 원본 1회 렌더, 후보 최대 5회. 임시 가공본은 기존 보관 경로에서만 만들고 정리.
     with tempfile.TemporaryDirectory(prefix="refine-", dir=out.parent) as tmp:
         tmp = Path(tmp)
@@ -501,10 +502,18 @@ def improve(src, out, game, materials, size=256, rounds=3):
                 meta = glb_tool.refine(src, candidate, game, materials, size, passes=1, surface_strength=strength)
                 if meta["originalFiles"][0]["sha256"] != digest or hashlib.sha256(candidate.read_bytes()).hexdigest() != meta["sourceSha256"]:
                     raise ValueError("원본 또는 후보 해시 불일치")
+                # 동일 결과물은 다시 렌더하지 않고 다음 가공 강도로 이동한다.
+                # 등록기가 선택 해시의 검수 기록을 정확히 하나만 요구하므로 별도 필드로 남긴다.
+                if meta["sourceSha256"] in evaluated:
+                    row.update({"eligible": False, "duplicateCandidateSha256": meta["sourceSha256"],
+                                "decision": "REUSE_IDENTICAL_CANDIDATE_EVIDENCE"})
+                    attempts.append(row)
+                    continue
                 shots = images(candidate, tmp / ("render%d" % step))
                 rows = [{"view": v, **quality_view(a, b)} for v, a, b in zip(QUALITY_VIEWS.split(","), baseline, shots)]
                 result = quality_result(rows)
                 row.update({"candidateSha256": meta["sourceSha256"], "views": rows, **result})
+                evaluated.add(meta["sourceSha256"])
                 if result["eligible"] and (best is None or result["meanGain"] > best[0]["meanGain"]):
                     best = (row, candidate, meta, shots)
                 if not result["eligible"] and any(not r["safe"] or r["gain"] < -3 for r in rows):
