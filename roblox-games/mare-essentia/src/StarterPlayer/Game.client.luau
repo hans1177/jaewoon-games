@@ -8893,7 +8893,9 @@ local function openTradeHall()
 		local headH = if message ~= "" and not scrollToast then (if compactTrade then 72 else 92) else (if compactTrade then 44 else 52)
 		local menuY = headH + 12
 		local deskH = if compactRowDesk then 54 elseif singleRowDesk then 72 elseif shortScreen then 132 else 158
-		local deskReserve = if deskVisible then deskH + 8 else 0
+		-- 화면이 너무 낮으면 고정 거래판 대신 상세 스크롤의 첫 항목으로 배치한다.
+		local scrollDesk = deskVisible and narrow and height - menuY - deskH - 16 < H.mobileUI.TouchMin
+		local deskReserve = if deskVisible and not scrollDesk then deskH + 8 else 0
 		local rowActionW = if compactRowDesk then math.min(100, math.floor((availableW - 216) / 3) - 4) else 68
 		local deskRowY = if compactRowDesk then 5 else 11
 		local rowButtonH = if compactRowDesk then 44 else 50
@@ -9441,7 +9443,8 @@ local function openTradeHall()
 		local infoTop = specimenPx + 14
 		local detailHeight = infoTop + 584
 		local toastReserve = if scrollToast then 44 else 0
-		detail.CanvasSize = UDim2.fromOffset(0, detailHeight + toastReserve)
+		local scrollDeskH = if scrollDesk then deskH + 8 else 0
+		detail.CanvasSize = UDim2.fromOffset(0, detailHeight + toastReserve + scrollDeskH)
 		detail.ScrollingDirection = Enum.ScrollingDirection.Y
 		detail.Visible = not narrow or detailOpen
 		detail.Parent = root
@@ -9454,7 +9457,7 @@ local function openTradeHall()
 			toastLbl.BackgroundTransparency = 0
 			toastLbl.Visible = true
 		end
-		local right = mkBox(detail, UDim2.fromOffset(0, toastReserve), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
+		local right = mkBox(detail, UDim2.fromOffset(0, toastReserve + scrollDeskH), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
 		bookMaterial(right, "parchment", 220)
 		if sel then
 			local gi = GOOD_ICON[sel.id]
@@ -9602,6 +9605,11 @@ local function openTradeHall()
 			-- 상세 페이지를 스크롤해도 수량과 거래 버튼은 화면 아래에 남긴다.
 			local desk = mkBox(root, UDim2.new(0, inset, 1, -deskH - 4), UDim2.fromOffset(availableW, deskH), COLORS.leather)
 			desk.Name = "TradeOrderDesk"
+			if scrollDesk then
+				desk.Parent = detail
+				desk.Position = UDim2.fromOffset(0, toastReserve)
+				desk.Size = UDim2.fromOffset(availableW - 6, deskH)
+			end
 			desk.Visible = deskVisible
 			corner(desk, 7)
 			bookMaterial(desk, "leather", 144)
