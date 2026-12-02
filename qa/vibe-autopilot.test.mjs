@@ -495,7 +495,16 @@ test('소유자 수동 Studio 요청은 지정된 기존 검사만 선택하고 
   assert.match(y,/github.event.comment.user.type == 'User' && github.event.comment.author_association == 'OWNER'/);
   assert.match(y,/ref: \$\{\{ github.event_name == 'issue_comment' && 'main'/);
   assert.match(y,/STUDIO_MANUAL_REQUEST=QUEUE_UNVERIFIED/);
-  assert.match(y,/STUDIO_MANUAL_REQUEST=MAIN_MOVED/);
+  assert.match(y,/STUDIO_MANUAL_REQUEST=DEFERRED_MAIN_MOVED/);
+  assert.ok(y.includes('git checkout --detach "$latest"'));
+  assert.ok(y.includes('STUDIO_MANUAL_REQUEST=MAIN_REFRESHED'));
+  assert.ok(y.includes('git diff --quiet "$previous" "$latest" -- .github/workflows/vibe-autopilot.yml tools/vibe-autopilot.mjs'));
+  assert.ok(y.includes('rm -f build/reports/mare-essentia.json'));
+  assert.ok(y.includes('for attempt in 1 2 3; do'));
+  assert.ok(y.includes('git diff --quiet "$latest" "$current" -- . \':(exclude)roblox-games/mare-essentia/assets-wanted.json\''));
+  assert.ok(y.includes('STUDIO_MANUAL_REQUEST=UNRELATED_QUEUE_CHANGE'));
+  assert.ok(y.includes('if [[ "$ready" != true ]]; then'));
+  assert.ok(y.indexOf('git checkout --detach "$latest"') < y.indexOf('node tools/company-shared-context.mjs'));
   assert.doesNotMatch(y,/run:.*\$\{\{ github.event.comment.body/);
 });
 

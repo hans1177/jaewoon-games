@@ -263,9 +263,46 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -n "${AUTOPILOT_MANUAL_KIND:-}" ]]; then
-            # 기존 정본의 정책 4종과 현재 main 일치가 확인될 때만 수동 요청한다.
-            node tools/company-shared-context.mjs
-            [[ "$(git rev-parse HEAD)" == "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" ]] || { echo 'STUDIO_MANUAL_REQUEST=MAIN_MOVED'; exit 1; }
+            # [최신 정본] 실행기 변경 시 새 회차로 넘기고, 게임 변경 시 최신 소스로 다시 판단한다.
+            # 등록 대기 목록은 플레이스 입력이 아니므로 목록만 바뀐 경우 불필요한 취소를 하지 않는다.
+            ready=false
+            for attempt in 1 2 3; do
+              latest=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
+              [[ "$latest" =~ ^[a-f0-9]{40}$ ]]
+              previous=$(git rev-parse HEAD)
+              if [[ "$previous" != "$latest" ]]; then
+                git fetch --no-tags --depth=1 --filter=blob:none origin "$latest"
+                if ! git diff --quiet "$previous" "$latest" -- .github/workflows/vibe-autopilot.yml tools/vibe-autopilot.mjs; then
+                  echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
+                  echo 'STUDIO_MANUAL_REQUEST=DEFERRED_MAIN_MOVED_EXECUTOR'
+                  exit 0
+                fi
+                if ! git diff --quiet "$previous" "$latest" -- roblox-games/mare-essentia company-learning; then
+                  rm -f build/reports/mare-essentia.json
+                fi
+                git checkout --detach "$latest"
+                head=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=$latest&path=roblox-games/mare-essentia&per_page=1" --jq '.[0].sha')
+                [[ "$head" =~ ^[a-f0-9]{40}$ ]]
+                jq -n --arg head "$head" '{"mare-essentia":$head}' > build/heads.json
+                echo "STUDIO_MANUAL_REQUEST=MAIN_REFRESHED sha=$latest"
+              fi
+              node tools/company-shared-context.mjs
+              current=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
+              [[ "$current" =~ ^[a-f0-9]{40}$ ]]
+              if [[ "$latest" == "$current" ]]; then ready=true; break; fi
+              git fetch --no-tags --depth=1 --filter=blob:none origin "$current"
+              # 전체 변경 경로 중 확인된 등록 대기 목록 변경만 허용한다. 정책/게임/실행기 변경은 재확인.
+              if git diff --quiet "$latest" "$current" -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json'; then
+                echo "STUDIO_MANUAL_REQUEST=UNRELATED_QUEUE_CHANGE source=$latest current=$current"
+                ready=true
+                break
+              fi
+            done
+            if [[ "$ready" != true ]]; then
+              echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
+              echo 'STUDIO_MANUAL_REQUEST=DEFERRED_MAIN_MOVED'
+              exit 0
+            fi
           fi
           node tools/vibe-autopilot.mjs --run --game mare-essentia --queued "$QUEUED" --ledger build/autopilot-ledger.json --reports build/reports --heads build/heads.json --sync-recovery build/sync-recovery.json
       - name: Save ledger and work orders to vibe-gym-data (never main)
