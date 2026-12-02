@@ -576,7 +576,8 @@ def main():
         r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "devloop", "register_asset.py"), GAME, "--kind=" + kind, "--prefix=" + name], capture_output=True, text=True)
         log(r.stdout.strip()[-400:])
         if r.returncode != 0 or os.path.exists(os.path.join(d, name)):
-            state["files"][path].update(status="rejected", reason="등록기 거부: " + (r.stdout + r.stderr).strip()[-200:])
+            # 주민 원본과 출처 증빙은 등록기 거부 후에도 검수 대기로 보존한다.
+            state["files"][path].update(status="pending_model_proof" if kind == "People" and raw_proof is not None else "rejected", reason="등록기 거부: " + (r.stdout + r.stderr).strip()[-200:])
             for f in (name, name + ".license.json"):
                 if os.path.exists(os.path.join(d, f)):
                     os.remove(os.path.join(d, f))
