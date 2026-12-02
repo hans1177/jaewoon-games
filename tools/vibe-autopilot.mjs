@@ -406,11 +406,17 @@ function why({ sinceMin, found, penalty, repeat, fresh, unchanged }) {
 }
 
 // Studio 는 한 대뿐이라 한 번에 하나만 보낸다. 대기열이 2개 이상이면 쉰다.
-export function decide({ signals, ledger, now = Date.now(), queued = 0, budget = 1, heads = {}, gameId = '' }) {
+export function decide({ signals, ledger, now = Date.now(), queued = 0, budget = 1, heads = {}, gameId = '', manualKind = '' }) {
   const rows = scoreTasks({ signals, ledger, now, queued, heads, gameId });
+  if (manualKind && (!Number.isSafeInteger(queued) || queued < 0 || queued > 0)) return { picks: [], rows, skipped: 'STUDIO_MANUAL_REQUEST=BUSY_OR_QUEUE_UNVERIFIED' };
   if (queued >= 2) return { picks: [], rows, skipped: `Studio 대기열이 ${queued}개라 이번엔 쉰다` };
   // 점검이 연달아 실패해도 계속 돌지 않게, 방금 보냈으면 10분은 쉰다(점검이 끝날 때마다 이어 실행되는 구조의 안전판)
   if (ledger.lastDispatchAt && (now - ledger.lastDispatchAt) / 60000 < MIN_GAP_MIN) return { picks: [], rows, skipped: `방금 점검을 보냈다(${MIN_GAP_MIN}분 간격)` };
+  // 소유자 수동 요청은 지정된 기존 검사만 선택한다. 공용 대기열·발송 간격 제한은 유지한다.
+  if (manualKind) {
+    const pick = gameId === 'mare-essentia' && Object.hasOwn(GAMES[gameId].scripts, manualKind) && heads[gameId] && rows.find(r => r.game === gameId && r.kind === manualKind);
+    return { picks: pick ? [pick] : [], rows, skipped: pick ? '' : 'STUDIO_MANUAL_REQUEST=INVALID_KIND_OR_SOURCE' };
+  }
   const picks = rows.filter(r => !r.blocked).slice(0, budget);
   return { picks, rows, skipped: picks.length ? '' : '모든 점검이 쿨다운 중' };
 }
@@ -606,12 +612,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const g of Object.keys(GAMES)) { reports[g] = readJson(path.join(reportsDir, g + '.json'), null); signals[g] = parseReport(reports[g]); }
   ledger = learn({ ledger, reports, signals });
   const decisionAt = Date.now();
-  const recovery = syncRecovery(ledger, arg('sync-recovery') ? readJson(arg('sync-recovery'), null) : null, queued, decisionAt, {run});
+  const manualKind = process.env.AUTOPILOT_MANUAL_KIND || '';
+  const recovery = manualKind ? {handled:false,reason:''} : syncRecovery(ledger, arg('sync-recovery') ? readJson(arg('sync-recovery'), null) : null, queued, decisionAt, {run});
   if (recovery.reason) console.log('STUDIO_QA_SYNC_RECOVERY='+recovery.reason);
-  const d = recovery.handled ? {picks:[], rows:[], skipped:recovery.reason} : decide({ signals, ledger, now: decisionAt, queued, heads, gameId: arg('game'), budget: Number(arg('budget') || 1) });
+  const d = recovery.handled ? {picks:[], rows:[], skipped:recovery.reason} : decide({ signals, ledger, now: decisionAt, queued, heads, gameId: arg('game'), budget: Number(arg('budget') || 1), manualKind });
   console.log('상위 점검 후보:');
   for (const r of d.rows.slice(0, 6)) console.log(` ${r.blocked ? '·' : '▶'} ${r.game} ${r.kind} 점수 ${r.score} — ${r.why}`);
   if (d.skipped) console.log('건너뜀:', d.skipped);
+  if (manualKind && d.skipped) console.log('STUDIO_MANUAL_REQUEST=NOT_DISPATCHED reason=' + d.skipped);
   for (const p of d.picks) {
     console.log(`선택: ${p.game} / ${p.area}`);
     if (run) {

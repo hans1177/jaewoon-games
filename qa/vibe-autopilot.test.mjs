@@ -472,3 +472,29 @@ test('격리 실패 복구는 기존 공식 실행만 요청하고 중복 및 �
     assert.equal(calls.length,2);
   } finally {fs.rmSync(root,{recursive:true,force:true});}
 });
+
+
+test('소유자 수동 Studio 요청은 지정된 기존 검사만 선택하고 공용 대기열과 간격을 지킨다', () => {
+  const now = Date.now(), ledger = emptyLedger();
+  ledger.tasks['mare-essentia:ui'] = {lastAt: now-600000, lastSha: heads['mare-essentia'], lastResult: 'CLEAN', runs:1};
+  const input = {signals:none, ledger, now, heads, gameId:'mare-essentia', manualKind:'ui'};
+  assert.equal(decide(input).picks[0].kind,'ui');
+  assert.equal(decide(input).picks.length,1);
+  assert.equal(decide({...input, queued:1}).picks.length,0);
+  assert.equal(decide({...input, queued:NaN}).picks.length,0);
+  assert.equal(decide({...input, manualKind:'constructor'}).picks.length,0);
+  assert.equal(decide({...input, manualKind:'../../other'}).picks.length,0);
+  assert.equal(decide({...input, heads:{}}).picks.length,0);
+  assert.equal(decide({...input, gameId:'fantasy-survival'}).picks.length,0);
+  assert.equal(decide({...input, ledger:{...ledger,lastDispatchAt:now-1000}}).picks.length,0);
+  assert.ok(dispatchPlan(decide(input).picks[0]).includes('inputs[script]='+GAMES['mare-essentia'].scripts.ui));
+  const y=fs.readFileSync('.github/workflows/vibe-autopilot.yml','utf8');
+  assert.match(y,/issue_comment:\s*\n\s*types: \[created\]/);
+  assert.match(y,/github.run_attempt == 1 && github.actor == 'hans1177'/);
+  assert.match(y,/github.event.comment.user.id == 229349415/);
+  assert.match(y,/github.event.comment.user.type == 'User' && github.event.comment.author_association == 'OWNER'/);
+  assert.match(y,/ref: \$\{\{ github.event_name == 'issue_comment' && 'main'/);
+  assert.match(y,/STUDIO_MANUAL_REQUEST=QUEUE_UNVERIFIED/);
+  assert.match(y,/STUDIO_MANUAL_REQUEST=MAIN_MOVED/);
+  assert.doesNotMatch(y,/run:.*\$\{\{ github.event.comment.body/);
+});

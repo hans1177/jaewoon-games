@@ -18,6 +18,9 @@ on:
     workflows: ['Devloop Studio Capture', 'Company System AI Workers']
     types: [requested, completed]
   workflow_dispatch:
+  # 소유자 본인 댓글로 기존 자동 판단기의 수동 검사만 요청한다.
+  issue_comment:
+    types: [created]
 permissions:
   contents: write
   actions: write
@@ -55,6 +58,11 @@ jobs:
       github.repository == 'hans1177/jaewoon-games' &&
       vars.VIBE_AUTOPILOT != 'off' &&
       github.event_name != 'push' &&
+      (github.event_name != 'issue_comment' ||
+       (github.run_attempt == 1 && github.actor == 'hans1177' &&
+        github.event.comment.user.login == 'hans1177' && github.event.comment.user.id == 229349415 &&
+        github.event.comment.user.type == 'User' && github.event.comment.author_association == 'OWNER' &&
+        (github.event.comment.body == '/studio-run' || startsWith(github.event.comment.body, '/studio-run ')))) &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.path == '.github/workflows/devloop-studio.yml' &&
         github.event.action == 'completed') ||
@@ -66,6 +74,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'issue_comment' && 'main' || github.sha }}
           lfs: false
           fetch-depth: 100
           filter: blob:none
@@ -78,6 +87,25 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p build/reports
+          if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' ]]; then
+            # 댓글은 명령 종류만 읽고 셸 코드나 임의 경로로 사용하지 않는다.
+            command=$(jq -er '.comment.body' "$GITHUB_EVENT_PATH") || exit 1
+            if [[ "$command" == '/studio-run' ]]; then
+              kind=health
+            elif [[ "$command" =~ ^/studio-run\ ([a-z][a-z0-9]*)$ ]]; then
+              kind=${BASH_REMATCH[1]}
+            else
+              echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
+              echo 'STUDIO_MANUAL_REQUEST=INVALID_COMMAND'
+              exit 0
+            fi
+            if ! node --input-type=module -e 'import {GAMES} from "./tools/vibe-autopilot.mjs"; if (!Object.hasOwn(GAMES["mare-essentia"].scripts,process.argv[1])) process.exit(1)' "$kind"; then
+              echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
+              echo 'STUDIO_MANUAL_REQUEST=INVALID_KIND'
+              exit 0
+            fi
+            echo "AUTOPILOT_MANUAL_KIND=$kind" >> "$GITHUB_ENV"
+          fi
           for g in mare-essentia; do
             # [증거 선택] 두 보고서의 검사표를 동일 커밋에서 읽고 최신 실행만 선택한다.
             best=0
@@ -135,8 +163,17 @@ jobs:
           done
           node -e "const fs=require('fs');const h={};for(const l of fs.readFileSync('build/heads.txt','utf8').split('\n')){const [k,v]=l.split('=');if(k&&v)h[k]=v}fs.writeFileSync('build/heads.json',JSON.stringify(h))"
           q=0
-          for st in queued in_progress pending; do
-            n=$(gh run list --workflow devloop-studio.yml --status $st -L 20 --json databaseId --jq 'length' 2>/dev/null || echo 0)
+          states='queued in_progress pending'
+          if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' ]]; then states='queued in_progress pending waiting requested'; fi
+          for st in $states; do
+            if ! n=$(gh run list --workflow devloop-studio.yml --status "$st" -L 20 --json databaseId --jq 'length' 2>/dev/null); then
+              if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' ]]; then
+                echo 'STUDIO_MANUAL_REQUEST=QUEUE_UNVERIFIED'
+                exit 1
+              fi
+              n=0
+            fi
+            [[ "$n" =~ ^[0-9]+$ ]] || exit 1
             q=$((q + n))
           done
           echo "QUEUED=$q" >> "$GITHUB_ENV"
@@ -210,7 +247,16 @@ jobs:
         if: env.AUTOPILOT_SKIP != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/vibe-autopilot.mjs --run --game mare-essentia --queued "$QUEUED" --ledger build/autopilot-ledger.json --reports build/reports --heads build/heads.json --sync-recovery build/sync-recovery.json
+        run: |
+          set -euo pipefail
+          if [[ -n "${AUTOPILOT_MANUAL_KIND:-}" ]]; then
+            # 기존 정본의 정책 4종과 현재 main 일치가 확인될 때만 수동 요청한다.
+            for f in platform-release-roadmap company-log-map company-architecture-map security-immune-system; do
+              jq -e 'type == "object"' "company-learning/$f.json" >/dev/null
+            done
+            [[ "$(git rev-parse HEAD)" == "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" ]] || { echo 'STUDIO_MANUAL_REQUEST=MAIN_MOVED'; exit 1; }
+          fi
+          node tools/vibe-autopilot.mjs --run --game mare-essentia --queued "$QUEUED" --ledger build/autopilot-ledger.json --reports build/reports --heads build/heads.json --sync-recovery build/sync-recovery.json
       - name: Save ledger and work orders to vibe-gym-data (never main)
         if: env.AUTOPILOT_SKIP != 'true'
         env:
