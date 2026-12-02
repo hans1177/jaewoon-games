@@ -4368,6 +4368,28 @@ do
 	check("지식: 다른 항구의 학자에게는 보고 불가", (function() st.portId = "amsterdam" local r = select(1, act(st, "ReportKnowledge", { scholarId = "newton" })) st.portId = "london" return r == false end)())
 	check("지식: 잘못된 학자 id 는 거부", select(1, act(st, "ReportKnowledge", { scholarId = "nobody" })) == false)
 	do
+		local study: any = newState("england")
+		study.portId = "amsterdam"
+		study.discovered.phy_pendulum = true
+		study.discovered.phy_lever = true
+		study.discovered.phy_gravity = true
+		local before = S.Knowledge.viewOf(study).reportGuide
+		check("서재: 학자 없이 현지 보고 가능", before.studyAvailable and before.studyCount > 0 and before.localCount == before.readyCount)
+		local coins, fame = study.coins, study.fame
+		local has = D.Facilities.has
+		D.Facilities.has = function(kind, portId, level)
+			if kind == "scholar" then return false end
+			return has(kind, portId, level)
+		end
+		local blocked = select(1, act(study, "ReportKnowledge", { scholarId = "port_report" }))
+		D.Facilities.has = has
+		check("서재: 시설 없음 거부·보상 불변", not blocked and study.coins == coins and study.fame == fame and not study.reported.phy_gravity)
+		local ok, message = act(study, "ReportKnowledge", { scholarId = "port_report" })
+		check("서재: 기존 선행 연쇄 보고·보상", ok and study.reported.phy_gravity and study.coins > coins and study.fame > fame, message)
+		local paid, reputation = study.coins, study.fame
+		check("서재: 중복 지급 방지", not select(1, act(study, "ReportKnowledge", { scholarId = "port_report" })) and study.coins == paid and study.fame == reputation)
+	end
+	do
 		-- 핼리 예측 의뢰의 물리 선행 지식은 아직 목표 카드가 없어도 보고할 수 있어야 한다.
 		local chain: any = newState("england")
 		chain.portId, chain.fame = "london", 500

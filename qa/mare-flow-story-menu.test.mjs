@@ -260,7 +260,9 @@ test('항구·선장·동료·탐험 기능별 장부와 실제 상태 연결', 
   const captain = game.split('function RENDERERS.status()')[1].split('function intelName')[0];
   const explore = game.split('function RENDERERS.explore()')[1].split('-- 학자 방문')[0];
   for (const key of ['HarborFacilityIndex', 'HarborConstructionProgress', 'BankEntry']) assert.ok(harbor.includes(key), key);
-  for (const key of ['Deposit','Withdraw','Borrow','Repay','BuildStage','BuyLicense','BuyInsurance','Audience','Invest','Resupply','Rumor']) assert.ok(harbor.includes('call("' + key + '"'), key);
+  for (const key of ['Deposit','Withdraw','Borrow','Repay','BuildStage','BuyLicense','BuyInsurance','Audience','Invest','Resupply']) assert.ok(harbor.includes('call("' + key + '"'), key);
+  const tavern = game.split('function RENDERERS.board()')[1].split('function RENDERERS.war()')[0];
+  assert.ok(tavern.includes('call("Rumor", {})') && !harbor.includes('call("Rumor"'));
   assert.match(harbor, /H\.bankVisitPending then H\.harborPage = "finance"/);
   for (const key of ['CaptainSectionIndex', 'CaptainFullBody', 'CaptainApprovedPortrait', 'WeaponMasteryStages', 'CareerExperienceMeter','SpecialtyExperienceMeter']) assert.ok(captain.includes(key), key);
   assert.match(captain, /character:Clone\(\)/);
@@ -406,7 +408,12 @@ test('선장실 직책판은 실제 직책·적합 후보와 지상 지원 순�
  assert.ok(tavern.includes('H.tavernOfferKey ~= offerKey'));
  const yard=game.split('local function renderYard(page)')[1].split('H.yardHall = openYardHall')[0];
  for(const page of ['maintenance','fleet','refit','compare','blueprints']) assert.ok(yard.includes('"'+page+'"'));
- for(const action of ['Repair','HireCrew','BuySupplies','BuyEscort','DismissEscort','SetFlagship','SellFleetShip','BuyFleetShip','BuyCannon','BuyPlating','BuyShip']) assert.ok(yard.includes('call("'+action+'"'));
+ for(const action of ['Repair','BuyEscort','BuyFleetShip','BuyCannon','BuyPlating','BuyShip']) assert.ok(yard.includes('call("'+action+'"'),action);
+ const harbor=game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.crew()')[0];
+ const captain=game.split('function RENDERERS.status()')[1].split('function intelName')[0];
+ for(const action of ['HireCrew','BuySupplies']) {assert.ok(harbor.includes('call("'+action+'"'),action);assert.ok(!yard.includes('call("'+action+'"'));}
+ for(const action of ['DismissEscort','SetFlagship','SellFleetShip']) {assert.ok(captain.includes('call("'+action+'"'),action);assert.ok(!yard.includes('call("'+action+'"'));}
+ assert.ok(captain.includes('enabled = excess == 0'));
  assert.ok(yard.includes('YardSectionNavigation'));
  assert.ok(yard.includes('if showGallery then'));
  assert.ok(yard.includes('H.yardMenuPage = page'));
@@ -456,6 +463,16 @@ test('지식 보고 메뉴는 탐험 통계 대신 실제 학자 방문 및 보�
   assert.ok(section.includes('reportable += math.max(0, sc.reportable or 0)'));
   assert.ok(section.includes('call("Visit", { scholarId = sc.id })'));
   assert.ok(section.includes('call("ReportKnowledge", { scholarId = sc.id })'));
+  assert.ok(section.includes('call("ReportKnowledge", { scholarId = "port_report" })'));
+  assert.ok(section.includes('PortKnowledgeReportRow'));
+  assert.ok(section.includes('enabled = guide.studyAvailable == true and count > 0'));
+  const knowledge = fs.readFileSync(`${root}/src/ServerScriptService/Services/Knowledge.luau`, 'utf8');
+  const scene = fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/PortScene.luau`, 'utf8');
+  const view = fs.readFileSync(`${root}/src/ServerScriptService/Services/View.luau`, 'utf8');
+  assert.ok(knowledge.includes('D.Facilities.has("scholar", state.portId, S.Harbor.level(state))'));
+  assert.ok(knowledge.includes('for _ = 1, #K.Nodes do'));
+  assert.ok(scene.includes('economy = "school", key = "scholar"'));
+  assert.ok(view.includes('"bank", "guild", "palace", "harbormaster", "scholar"'));
 });
 
 test('탐험 재개는 완료된 기록 수호 두목만 제거하고 다른 전투와 보상을 유지한다', () => {
@@ -1623,15 +1640,19 @@ test('항해 장부는 항로·해도·기록을 단일 탭에서 전환하고 �
 test('시장 소식과 실제 상품 거래를 분리하고 현지 단가 비교만 제공한다',()=>{
  const harbor=game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.crew()')[0];
  const market=game.split('function RENDERERS.market()')[1].split('function RENDERERS.route()')[0];
- assert.ok(harbor.includes('table.concat(view.news, "\\n")'));
- assert.ok(!market.includes('table.concat(view.news'));
- assert.ok(!market.includes('addRumorPanel()'));
- assert.ok(harbor.includes('addRumorPanel()'));
- assert.ok(harbor.includes('call("BuyRareLot", {})'));
+ const tavern=game.split('function RENDERERS.board()')[1].split('function RENDERERS.war()')[0];
+ const trade=game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
+ const news=market.split('if page == "news" then')[1];
+ assert.ok(news.includes('table.concat(view.news, "\\n")'));
+ assert.ok(!harbor.includes('table.concat(view.news') && !trade.includes('table.concat(view.news'));
+ assert.ok(!market.includes('addRumorPanel()') && !harbor.includes('addRumorPanel()'));
+ assert.ok(tavern.includes('addRumorPanel()'));
+ assert.ok(news.includes('call("BuyRareLot", {})') && !harbor.includes('call("BuyRareLot"'));
  assert.ok(market.includes('localGood.buyTotals and localGood.buyTotals[1] or localGood.buy'));
  assert.ok(market.includes('현지 1개 매입가') && market.includes('unit - localUnit'));
  for(const action of ['MarketBuy','MarketCancel','MarketPost','AcceptContract','MailClaim']) assert.ok(market.includes('call("'+action+'"'),action);
- for(const page of ['trade','tavern']) assert.ok(market.includes('openTab("harbor", nil, nil, "'+page+'")'));
+ assert.ok(market.includes('openTab("trade")'));
+ assert.ok(market.includes('openTab("harbor", nil, nil, "tavern")'));
  assert.ok(game.includes('H.harborPagePort = view.player.portId end'));
 });
 
@@ -2099,7 +2120,7 @@ test('항구·해전·지상전 동료 초상은 화면별 위치와 공통 원�
  assert.ok(field.includes('else UDim2.fromOffset(x, top + row * MobileUI.CompanionRow)'));
  assert.ok(naval.includes('portrait.Position = UDim2.fromOffset(-MobileUI.CompanionPortraitWidth - MobileUI.Gap, 0)'));
  assert.ok(naval.includes('adviceLine.Position = UDim2.fromScale(0.5, 0.62)'));
- assert.ok(game.includes('chipTop = chatter.Position.Y.Offset + chatter.Size.Y.Offset + H.mobileUI.Gap'));
+ for(const token of ['hud:FindFirstChild("CompanionChatter")','local pos = obstacle.AbsolutePosition - hud.AbsolutePosition','local size = obstacle.AbsoluteSize','if obstacle and obstacle.Visible then','if left < pos.X + size.X and right > pos.X and chipTop < pos.Y + size.Y and chipTop + chipHeight > pos.Y then','chipTop = pos.Y + size.Y + H.mobileUI.Gap']) assert.ok(game.includes(token),token);
  assert.equal(mobile.CompanionPortraitWidth,34);
  assert.equal(mobile.CompanionPortraitHeight,44);
  assert.ok(mobile.CompanionRow>=mobile.CompanionPortraitHeight);
@@ -2471,9 +2492,14 @@ test('스튜디오 시설 아이콘 5개 검사는 최신 공통 모바일 규�
   assert.ok(mobile.MenuIcon+4<mobile.TabCompactHeight);
 });
 
-test('스튜디오 시설 경계 검사 12개는 실제 선택 탭의 지역 변수를 사용한다',()=>{
-  const steps=JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/mare-qa-click.json`,'utf8')).filter(step=>step.code?.includes('FACILITY_SELECTED_CLIPPED:'));
-  assert.equal(steps.length,12);
+test('스튜디오 시설 경계 11개와 단일 도감 검사는 실제 선택 탭을 확인한다',()=>{
+  const all=JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/mare-qa-click.json`,'utf8'));
+  const steps=all.filter(step=>step.code?.includes('FACILITY_SELECTED_CLIPPED:'));
+  assert.equal(steps.length,11);
+  assert.deepEqual(steps.map(step=>step.code.match(/FACILITY_TAB_RUNTIME_PASS:(\w+)/)?.[1]).sort(),['harbor','trade','route','map','yard','quest','explore','battle','tech','status','crew'].sort());
+  const codex=all.filter(step=>step.code?.includes('FACILITY_TAB_RUNTIME_PASS:codex'));
+  assert.equal(codex.length,1);
+  for(const marker of ['CODEX_SINGLE_TAB_RAIL_VISIBLE','CODEX_GROUP_TAB_COUNT:','CODEX_GROWTH_TAB_DUPLICATED','CODEX_QUICK_TOUCH_TOO_SMALL:','CODEX_QUICK_NAVIGATION_COUNT:']) assert.ok(codex[0].code.includes(marker),marker);
   for(const {code} of steps){
     const binding=code.match(/local strip=(\w+)\.Parent/);
     assert.ok(binding,'선택 탭의 부모 참조 누락');

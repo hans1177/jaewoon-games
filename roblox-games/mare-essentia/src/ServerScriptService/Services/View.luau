@@ -1484,7 +1484,7 @@ return function(D, S)
 			S.Facility.accrue(state)
 			S.Facility.contractExpired(state)
 			view.facilities = {}
-			for _, kind in { "bank", "guild", "palace", "harbormaster" } do
+			for _, kind in { "bank", "guild", "palace", "harbormaster", "scholar" } do
 				if D.Facilities.has(kind, port.id, S.Harbor.level(state)) then
 					table.insert(view.facilities, kind)
 				end
