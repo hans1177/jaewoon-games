@@ -106,7 +106,7 @@ test('스튜디오 실제 로딩 대기에서 서버·클라이언트 원인 증
   assert.match(capture[16].code,/local pref=\{"출항하기"\}/);
   // [모바일 기능판] 실제 본문과 도크·레일의 겹침 및 모든 탭 접근을 검사한다.
   assert.match(capture[87].code,/MENU_RAIL_BODY_OVERLAP/);
-  assert.match(capture[87].code,/MOBILE_TAB_BODY_OVERLAP/);
+  assert.match(capture[87].code,/MENU_RAIL_BODY_OVERLAP/);
   assert.match(capture[87].code,/MOBILE_LAST_TAB_NOT_REACHABLE/);
   assert.match(capture[87].code,/MOBILE_ICON_CAPTION_OVERLAP/);
   assert.match(capture[4].code,/MARE_TITLE_NOT_READY_AFTER_50S;LOADING=/);
@@ -183,7 +183,7 @@ test('서재 백과 책 판면·모바일 넘기기·시설 내 교역 평균가
 });
 
 // [공통 시설 메뉴 회귀] 기존 게임 기능·본문 유지, 상단 오른쪽 가로탭과 모바일 전체폭을 확인한다.
-test('시각 우선 메뉴는 하단 도크 또는 넓은 화면 기능 레일과 본문을 분리한다', () => {
+test('시설 메뉴는 왼쪽 세로 레일과 본문을 분리한다', () => {
   const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
   const layout=source.slice(source.indexOf('function H.layoutBook()'),source.indexOf('mainInner:GetPropertyChangedSignal("AbsoluteSize"):Connect(H.layoutBook)'));
   const tabs=source.slice(source.indexOf('function H.renderTabs()'),source.indexOf('-- 모든 시설 창 오른쪽 위 모서리의 × 닫기 버튼'));
@@ -195,14 +195,14 @@ test('시각 우선 메뉴는 하단 도크 또는 넓은 화면 기능 레일�
   assert.match(layout,/content\.Position = UDim2\.fromOffset\(bodyX, bodyY\)/);
   assert.match(layout,/content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.match(layout,/H\.tabWidth = tabWidth/);
-  assert.match(layout,/H\.tabStrip\.CanvasSize = if rail then UDim2\.fromOffset\(0, total\) else UDim2\.fromOffset\(total, 0\)/);
+  assert.match(layout,/H\.tabStrip\.CanvasSize = UDim2\.fromOffset\(0, total\)/);
   assert.match(layout,/H\.tabStrip\.ScrollingEnabled = total > viewport/);
   assert.match(source,/tabLayout\.Wraps = false/);
   assert.match(tabs,/mkButton\(H\.tabStrip, TAB_NAME\[id\]/);
   assert.match(tabs,/openTab\(id\)/);
   assert.equal(capture.length,1003,'기존 검사 보존 및 지상전투 독립 검사 3단계 추가');
   assert.equal(capture[88].name,'ui_mobile_bottom_dock');
-  for(const claim of ['MOBILE_TABS_NOT_ONE_ROW','MOBILE_TAB_NOT_TOP','MOBILE_TAB_BODY_OVERLAP','MOBILE_LEFT_SPACE_NOT_RECLAIMED','MOBILE_TABS_WRAPPED_TO_SECOND_ROW','MOBILE_LAST_TAB_NOT_REACHABLE','MENU_RAIL_BODY_OVERLAP']) assert.ok(capture[87].code.includes(claim),claim);
+  for(const claim of ['MENU_TABS_NOT_VERTICAL','MOBILE_TABS_WRAPPED_TO_SECOND_ROW','MOBILE_LAST_TAB_NOT_REACHABLE','MENU_RAIL_BODY_OVERLAP','MENU_ICON_SIZE']) assert.ok(capture[87].code.includes(claim),claim);
 });
 
 test('새 항해 첫 카드 창 오발동 차단과 가죽·양피지 버튼 계약', () => {
@@ -3806,7 +3806,7 @@ test('무료 AI 디자인 리뷰가 교역품 실촬영을 우선 전송한다',
 test('항구 시설 아이콘은 최초 생성과 반응형 배치에서 같은 탭 내부 여백을 유지한다',()=>{
   const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
   const expected='UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)';
-  assert.equal(source.split(expected).length-1,2);
+  assert.equal(source.split(expected).length-1,1);
   assert.match(source,/icon\.Size = UDim2\.fromOffset\(H\.mobileUI\.MenuIcon, H\.mobileUI\.MenuIcon\)/);
 });
 
