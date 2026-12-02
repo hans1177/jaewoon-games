@@ -2013,3 +2013,15 @@ test('Vibe5.9 candidate tournament preserves exact generated compound guards and
   assert.equal(fs.readFileSync(file,'utf8'),modified);
  }
 });
+
+test('Vibe5.9 protects save and responsibility boundaries before syntax and performance repair',()=>{
+  const observed=['SyntaxError: unexpected token','protected state regression: save progression changed','SyntaxError: unexpected token'];
+  const plan=planVibe59Repairs({failures:observed,maxAttempts:2});
+  assert.equal(plan.strategies[0].failureClass,'PROTECTED_STATE');
+  assert.equal(plan.strategies[1].failureClass,'PROTECTED_STATE');
+  assert.equal(plan.failuresObserved,3);
+  assert.equal(plan.automaticRetryPerformed,false);
+  const next=planVibe59Repairs({failures:observed,attempts:plan.strategies,maxAttempts:3});
+  assert.equal(next.strategies.length,1);
+  assert.equal(next.strategies[0].failureClass,'SYNTAX');
+});

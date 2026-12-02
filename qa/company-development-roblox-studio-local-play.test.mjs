@@ -4220,7 +4220,7 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
     'original invulnerability authority and attack damage timing must be retained');
   assert.ok(scene.includes('if basicAttack == true then')&&
     scene.includes('local autoHeavyReady = basicAttack == true')&&
-    scene.includes('hitActionSeq, nil, moveId == "rush", basicBeat)')&&
+    scene.includes('hitActionSeq, nil, moveId == "rush", basicBeat, a0)')&&
     !scene.includes('pl.basicAttackSeq')&&
     scene.includes('pl.autoNormalHits = (pl.autoNormalHits or 0) + 1')&&
     scene.includes('if chanceNow > 0 and hitAt - (pl.lastAutoSkillAt or -100) >= 4 and comboRng:NextNumber() < chanceNow then')&&
@@ -5210,4 +5210,22 @@ test('Studio watchdog rotates existing independent checks without treating prior
   assert.ok(workflow.includes('mare-essentia/docs/**'));
   assert.ok(workflow.includes('GUIDE) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-nextstep-top.json'));
   assert.ok(workflow.indexOf('STUDIO_WATCHDOG_ROTATION_NEXT')<workflow.indexOf('gh workflow run devloop-studio.yml'));
+});
+
+// [지상전 1차] 적중 표시와 투사체가 동일한 실물 접촉점을 사용하며 죽은 적/회피는 중복 정산하지 않는다.
+test('Mare field contact uses live targets and a shared visual endpoint without changing reach or damage',()=>{
+  const scene=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
+  const strike=scene.split('local function strikeEnemy(')[1].split('return true, impactPos')[0];
+  assert.ok(strike.indexOf('if e.ac.dead or not e.model.Parent or not e.root.Parent then return nil end') < strike.indexOf('AC.damageEnemy('));
+  assert.ok(strike.includes('params.FilterDescendantsInstances = { e.model }'));
+  assert.ok(strike.includes('workspace:Raycast(origin, rayDir, params)'));
+  assert.ok(strike.includes('impactPos = contact.Position'));
+  assert.ok(strike.includes('impactPos = target'));
+  const shot=scene.split('local hits, shots = 0, 0')[1].split('-- 사물 타격은')[0];
+  assert.ok(shot.indexOf('if e.ac.dead or not e.model.Parent or not e.root.Parent then continue end') < shot.indexOf('AC.inReach(rangeR * STUD + 3, arcR, dist, ang)'));
+  assert.ok(shot.includes('landed, contactPos = strikeEnemy('));
+  assert.ok(shot.includes('local b0 = contactPos or (e.root.Position + Vector3.new(0, 1.2, 0))'));
+  assert.ok(shot.includes('elseif not landed then'));
+  assert.ok(shot.includes('if landed then hits += 1 end'));
+  assert.ok(shot.includes('arrowTrail(a0, b0, nil, nil, wpn.motion, moveId ~= "rush")'));
 });

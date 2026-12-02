@@ -178,7 +178,8 @@ jobs:
         run: |
           set -euo pipefail
           # [설계 원본] 실제 승인 아트북은 company-runtime에 보관한다.
-          git fetch --no-tags --depth=1 origin '+refs/heads/company-runtime:refs/remotes/origin/company-runtime'
+          # 승인 아트북만 복원하므로 런타임 가지의 다른 대용량 blob은 받지 않는다.
+          git fetch --no-tags --depth=1 --filter=blob:none origin '+refs/heads/company-runtime:refs/remotes/origin/company-runtime'
           runtime_design_sha="$(git rev-parse origin/company-runtime)"
           test "$(git ls-tree -d --name-only "$runtime_design_sha" -- artbook-submissions)" = 'artbook-submissions'
           git restore --source="$runtime_design_sha" --worktree -- artbook-submissions

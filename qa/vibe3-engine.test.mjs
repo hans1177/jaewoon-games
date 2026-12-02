@@ -262,3 +262,18 @@ const orderedChains=runVibeCandidateTournament({requiredCandidateCount:3,candida
 assert.equal(orderedChains.independentCandidateCount,3);
 assert.ok(!orderedChains.blockedReasons.includes('duplicate-candidate-patch'));
 console.log('PASS Vibe3 candidate identity ignores cross-file ordering while preserving same-file edit semantics');
+
+const measuredCandidateTournament=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+  {id:'a-underreported',changedFiles:0,diffBytes:0,edits:[
+    {path:'game/a.js',find:'old()',replace:'wide()'},{path:'game/b.js',find:'old()',replace:'wide()'},
+    {path:'game/c.js',find:'old()',replace:'wide()'}],evidence:passEvidence},
+  {id:'b-focused',changedFiles:0,diffBytes:0,edits:[{path:'game/a.js',find:'old()',replace:'정확()'}],evidence:passEvidence},
+  {id:'c-failed',edits:[{path:'game/a.js',find:'old()',replace:'x()'}],evidence:{...passEvidence,protectedStatePreserved:false}}
+]});
+assert.equal(measuredCandidateTournament.winner.id,'b-focused');
+const wide=measuredCandidateTournament.evaluations.find(x=>x.id==='a-underreported');
+assert.equal(wide.changedFiles,3);
+assert.equal(wide.contentChangedFiles,3);
+assert.ok(wide.diffBytes>0);
+assert.equal(measuredCandidateTournament.winner.contentEditBytes,new TextEncoder().encode('old()정확()').length);
+assert.equal(measuredCandidateTournament.evaluations.find(x=>x.id==='c-failed').eligible,false);

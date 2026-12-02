@@ -211,6 +211,64 @@ print("MARE_PORT_LIGHT_LIFECYCLE=PASS")
 print("MARE_MODEL_GEOMETRY_AND_R15_REPAIR=PASS")
 PY
 
+echo "== 기존 장신구 실제 가시 상태 검사 =="
+python3 - "$ROOT/src/ReplicatedStorage/Shared/Pose.luau" "$TMP/accessory_visibility.luau" <<'PY'
+import pathlib, sys
+pose = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+start = pose.index("-- [기존 장신구 실측]")
+end = pose.index("-- [검증용 진단]", start)
+block = pose[start:end]
+# 실제 수염 분류표도 함께 추출하여 독립 실행 시 원본과 동일한 분류를 검증한다.
+beard_start = pose.index("local NPC_BEARD_FIT = {")
+beard_end = pose.index("local NPC_CULTURE_BEARD = {", beard_start)
+beard_fit = pose[beard_start:beard_end]
+prelude = '''
+local function slot(name, transparency, localTransparency)
+    local part = {Transparency = transparency, LocalTransparencyModifier = localTransparency}
+    function part:IsA(kind) return kind == "BasePart" end
+    local worn = {Name = name}
+    function worn:IsA(kind) return kind == "Model" end
+    function worn:GetDescendants() return {part} end
+    return worn
+end
+local function inspect(children, accessory)
+    local attrs = {NpcVisibleAccessoryMesh = "stale", NpcExternalAccessorySelected = "stale"}
+    local model = {}
+    function model:GetChildren() return children end
+    function model:SetAttribute(key, value) attrs[key] = value end
+    local npcOutfit, accessoryVisible = true, 99
+'''
+postlude = '''
+    return accessoryVisible, attrs.NpcVisibleAccessoryMesh, attrs.NpcExternalAccessorySelected
+end
+local hat = slot("R15Asset_acc_feather_hat_Head", 0, 0)
+local old = slot("R15Asset_cc0_ring_1_RightHand", 0, 1)
+local beard = slot("R15Asset_hair_beard_Head", 0, 0)
+local hidden = slot("R15Asset_acc_ribbon_bow_Head", 1, 0)
+local n, visible, external = inspect({old, hat, beard, hidden}, {"acc_feather_hat", "Head"})
+assert(n == 2 and visible == "acc_feather_hat" and external == nil)
+n, visible, external = inspect({old, hidden}, {"cc0_ring_1", "RightHand"})
+assert(n == 0 and visible == nil and external == nil)
+local ring = slot("R15Asset_cc0_ring_1_RightHand", 0, 0)
+n, visible, external = inspect({hat, ring}, {"cc0_ring_1", "RightHand"})
+assert(n == 2 and visible == "cc0_ring_1" and external == "cc0_ring_1")
+n, visible, external = inspect({hat, old}, {"cc0_ring_1", "RightHand"})
+assert(n == 1 and visible == "acc_feather_hat" and external == nil)
+n, visible, external = inspect({beard}, nil)
+assert(n == 1 and visible == nil and external == nil)
+for _, name in {"hair_mustache", "hair_goatee", "hair_beard_long", "hair_beard_curly", "hair_beard_split", "hair_beard_coiled"} do
+    local variant = slot("R15Asset_" .. name .. "_Head", 0, 0)
+    n, visible, external = inspect({variant}, nil)
+    assert(n == 1 and visible == nil and external == nil, name)
+    n, visible, external = inspect({slot("R15Asset_" .. name .. "_Head", 0, 1)}, nil)
+    assert(n == 0 and visible == nil and external == nil, name)
+end
+print("MARE_EXISTING_ACCESSORY_VISIBILITY=PASS")
+'''
+pathlib.Path(sys.argv[2]).write_text(beard_fit + prelude + block + postlude, encoding="utf-8")
+PY
+(cd "$TMP" && "$LUAU" accessory_visibility.luau)
+
 echo "== 무기 연타·아이콘 스킬·저장 회귀 검사 =="
 (cd "$ROOT/../.." && node --test qa/mare-essentia-datastore-name.test.mjs)
 
@@ -231,35 +289,55 @@ echo "== 타입 검사 =="
 "$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau" "$TMP/resident_sim.test.luau" "$TMP/save_compat.test.luau" "$TMP/save_fixtures.luau" "$TMP/story_links.test.luau" "$TMP/economy_sim.luau" "$TMP/tts_budget.test.luau" "$TMP/naval_sim.luau"
 echo "OK"
 
-echo "== 로직 테스트 =="
-(cd "$TMP" && "$LUAU" logic.test.luau)
+# 독립 Luau CLI 프로세스는 준비된 사본을 읽기만 한다. 2개 그룹으로 병렬 실행하고
+# 양쪽 종료 코드와 원래 로그를 모두 확인한 후 다음 검사로 진행한다.
+echo "== 독립 로직 테스트 2그룹 병렬 검사 =="
+logic_started=$SECONDS
+(
+  trap - EXIT
+  set -e
+  echo "== 로직 테스트 =="
+  (cd "$TMP" && "$LUAU" logic.test.luau)
+  echo "== 액션 전투 테스트 =="
+  (cd "$TMP" && "$LUAU" action_combat.test.luau)
+  echo "== 무기 테스트 =="
+  (cd "$TMP" && "$LUAU" weapons.test.luau)
+  echo "== 저장 호환(옛 저장 표본) =="
+  (cd "$TMP" && "$LUAU" save_compat.test.luau)
+  echo "== 음성 예산 =="
+  (cd "$TMP" && "$LUAU" tts_budget.test.luau)
+) > "$TMP/logic-group-a.log" 2>&1 &
+logic_a=$!
+(
+  trap - EXIT
+  set -e
+  echo "== 지식=전투 테스트 =="
+  (cd "$TMP" && "$LUAU" knowledge_battle.test.luau)
+  echo "== 직업별 스킬 테스트 =="
+  (cd "$TMP" && "$LUAU" jobskills.test.luau)
+  echo "== 주민 개인 생활 테스트 =="
+  (cd "$TMP" && "$LUAU" resident_life.test.luau)
+  echo "== 주민 하루 미리 돌리기(통계) =="
+  (cd "$TMP" && "$LUAU" resident_sim.test.luau)
+  echo "== 이야기 연결 =="
+  (cd "$TMP" && "$LUAU" story_links.test.luau)
+  echo "== 시세 모의실험·보상 균형(보고) =="
+  (cd "$TMP" && "$LUAU" economy_sim.luau)
+  (cd "$TMP" && "$LUAU" naval_sim.luau)
+  echo "== 마을 경제 테스트 =="
+  (cd "$TMP" && "$LUAU" economy.test.luau)
+) > "$TMP/logic-group-b.log" 2>&1 &
+logic_b=$!
 
-echo "== 지식=전투 테스트 =="
-(cd "$TMP" && "$LUAU" knowledge_battle.test.luau)
-
-echo "== 액션 전투 테스트 =="
-(cd "$TMP" && "$LUAU" action_combat.test.luau)
-
-echo "== 직업별 스킬 테스트 =="
-(cd "$TMP" && "$LUAU" jobskills.test.luau)
-echo "== 무기 테스트 =="
-(cd "$TMP" && "$LUAU" weapons.test.luau)
-echo "== 주민 개인 생활 테스트 =="
-(cd "$TMP" && "$LUAU" resident_life.test.luau)
-echo "== 주민 하루 미리 돌리기(통계) =="
-(cd "$TMP" && "$LUAU" resident_sim.test.luau)
-echo "== 저장 호환(옛 저장 표본) =="
-(cd "$TMP" && "$LUAU" save_compat.test.luau)
-echo "== 이야기 연결 =="
-(cd "$TMP" && "$LUAU" story_links.test.luau)
-echo "== 시세 모의실험·보상 균형(보고) =="
-(cd "$TMP" && "$LUAU" economy_sim.luau)
-(cd "$TMP" && "$LUAU" naval_sim.luau)
-echo "== 음성 예산 =="
-(cd "$TMP" && "$LUAU" tts_budget.test.luau)
-
-echo "== 마을 경제 테스트 =="
-(cd "$TMP" && "$LUAU" economy.test.luau)
+logic_a_status=0
+logic_b_status=0
+wait "$logic_a" || logic_a_status=$?
+wait "$logic_b" || logic_b_status=$?
+cat "$TMP/logic-group-a.log" "$TMP/logic-group-b.log"
+echo "MARE_LOGIC_PARALLEL_SECONDS=$((SECONDS - logic_started)) A_EXIT=$logic_a_status B_EXIT=$logic_b_status"
+if (( logic_a_status != 0 || logic_b_status != 0 )); then
+  exit 1
+fi
 
 echo "== 문화권 표 검사 =="
 { cat "$ROOT/tests/cultures_stub.luau"; sed "1d" "$ROOT"/src/ReplicatedStorage/Shared/PortCultures.luau; } > "$TMP/Shared/PortCultures.luau"

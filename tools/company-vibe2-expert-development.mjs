@@ -255,6 +255,15 @@ function tokenOverlap(left='',right=''){
 
 export function traceFailureResponsibility({failure='',responsibilityGraph={},responsibleFunction=''}={}){
   const systems=failureSystems(failure),nodes=Array.isArray(responsibilityGraph.nodes)?responsibilityGraph.nodes:[];
+  // 실행 로그의 실제 스택 프레임을 일반 오류 본문과 구분한다.
+  // 현재 책임 그래프에 존재하는 정확한 함수명만 후보 근거로 사용한다.
+  const stackFrames=[];
+  const knownNames=new Set(nodes.map(node=>node.name));
+  for(const line of String(failure).split(/\r?\n/).slice(0,128)){
+    const frame=line.match(/^\s*at\s+(?:async\s+)?([A-Za-z_$][\w$]*(?:[.:][A-Za-z_$][\w$]*)*)\s+\([^()\r\n]+:\d+:\d+\)\s*$/);
+    if(frame&&knownNames.has(frame[1])&&!stackFrames.includes(frame[1]))stackFrames.push(frame[1]);
+  }
+  const stackRank=new Map(stackFrames.map((name,index)=>[name,index]));
   // 정확한 소스 책임 함수가 주어진 경우 오류 문자열의 추정 순위로 대체하지 않는다.
   const ranked=nodes.filter(node=>!responsibleFunction||node.name===responsibleFunction).map(node=>{
     let score=0;for(const system of systems)if((node.systems||[]).includes(system))score+=5;
@@ -265,12 +274,14 @@ export function traceFailureResponsibility({failure='',responsibilityGraph={},re
     const functionMention=exactSymbol.length>=4
       &&new RegExp('(^|[^A-Za-z0-9_$])'+escaped+'(?=$|[^A-Za-z0-9_$])','i').test(String(failure));
     if(functionMention)score+=24;
+    const observedStackFrameIndex=stackRank.get(node.name)??null;
+    if(observedStackFrameIndex!==null)score+=1000-Math.min(127,observedStackFrameIndex)*5;
     if(responsibleFunction&&node.name===responsibleFunction)score+=1;
     score+=Math.min(4,tokenOverlap(failure,[node.name,...(node.stateWrites||[]),...(node.storageKeys||[])].join(' ')));
     if(systems.includes('SAVE')&&(node.storageKeys||[]).length)score+=3;
     if(systems.includes('INPUT')&&(node.events||[]).length)score+=2;
     if((node.stateWrites||[]).length)score+=1;
-    return{function:node.name,score,exactFailureSymbolMention:functionMention,systems:node.systems,stateWrites:node.stateWrites,stateReads:node.stateReads,callers:node.calledBy,callees:node.calls,storageKeys:node.storageKeys,events:node.events};
+    return{function:node.name,score,observedStackFrameIndex,exactFailureSymbolMention:functionMention,systems:node.systems,stateWrites:node.stateWrites,stateReads:node.stateReads,callers:node.calledBy,callees:node.calls,storageKeys:node.storageKeys,events:node.events};
   }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score||a.function.localeCompare(b.function)).slice(0,6);
   const primary=ranked[0]||null;
   // [데이터 흐름] 기존 책임 그래프에서 읽기 전용으로 다단계 호출 경로를 추적한다.
