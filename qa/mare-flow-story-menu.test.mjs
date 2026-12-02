@@ -61,8 +61,8 @@ test('작은 화면은 안내를 세로 배치하고 교역 판단과 실행을 
   const trade = game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
   assert.match(trade, /local specimenPx = if shortScreen then 56 else 96/);
   assert.match(trade, /local infoTop = specimenPx \+ 14/);
-  assert.match(trade, /local narrow = width < 640 or compactTrade/);
-  assert.match(trade, /math\.floor\(availableW \* 0\.43\)/);
+  assert.match(trade, /local narrow = mainInner\.AbsoluteSize\.X <= mainInner\.AbsoluteSize\.Y or width < 500 or \(compactTrade and \(width < 624 or height < 220\)\)/);
+  assert.match(trade, /math\.floor\(availableW \* 0\.60\)/);
   assert.match(trade, /artTap\.Activated:Connect\(openSelectedGoodEncyclopedia\)/);
   assert.doesNotMatch(trade, /TradeEncyclopediaGallery|TradeBookPage/);
   // 기존 행 가상화의 실제 높이와 손익/잠금 표시가 잘리지 않는지 검증한다.
@@ -76,12 +76,12 @@ test('작은 화면은 안내를 세로 배치하고 교역 판단과 실행을 
   assert.ok(100 + 44 <= 148 && 148 + 30 <= 184);
   assert.match(trade, /hg = mkButton\(desk,/);
   // 승인된 흥정 42% 중앙 배치와 구매/판매 양쪽 29%를 실제 소스와 대조한다.
-  assert.match(trade, /buy = mkButton\(desk, "구매", COLORS\.gold, UDim2\.new\(0\.29, -8, 0, if shortScreen then 44 else 54\)/);
-  assert.match(trade, /sell = mkButton\(desk, "판매", COLORS\.green, UDim2\.new\(0\.29, -8, 0, if shortScreen then 44 else 54\)/);
-  assert.match(trade, /hg = mkButton\(desk,[^\n]+UDim2\.new\(0\.42, -8, 0, if shortScreen then 44 else 54\)/);
-  assert.match(trade, /buy\.Position = UDim2\.fromOffset\(4, if shortScreen then 86 else 100\)/);
-  assert.match(trade, /hg\.Position = UDim2\.new\(0\.29, 4, 0, if shortScreen then 86 else 100\)/);
-  assert.match(trade, /sell\.Position = UDim2\.new\(0\.71, 4, 0, if shortScreen then 86 else 100\)/);
+  assert.match(trade, /buy = mkButton\(desk, "구매", COLORS\.gold, if singleRowDesk or compactRowDesk then UDim2\.fromOffset\(rowActionW, rowButtonH\) else UDim2\.new\(0\.29, -8, 0, if shortScreen then 44 else 54\)/);
+  assert.match(trade, /sell = mkButton\(desk, "판매", COLORS\.green, if singleRowDesk or compactRowDesk then UDim2\.fromOffset\(rowActionW, rowButtonH\) else UDim2\.new\(0\.29, -8, 0, if shortScreen then 44 else 54\)/);
+  assert.match(trade, /hg = mkButton\(desk,[^\n]+else UDim2\.new\(0\.42, -8, 0, if shortScreen then 44 else 54\)/);
+  assert.match(trade, /buy\.Position = if singleRowDesk or compactRowDesk then [^\n]+ else UDim2\.fromOffset\(4, if shortScreen then 86 else 100\)/);
+  assert.match(trade, /hg\.Position = if singleRowDesk or compactRowDesk then [^\n]+ else UDim2\.new\(0\.29, 4, 0, if shortScreen then 86 else 100\)/);
+  assert.match(trade, /sell\.Position = if singleRowDesk or compactRowDesk then [^\n]+ else UDim2\.new\(0\.71, 4, 0, if shortScreen then 86 else 100\)/);
   for (const width of [200, 240, 280, 320, 384, 480, 640]) {
     const boxes = [[4, width * 0.29 - 8], [width * 0.29 + 4, width * 0.42 - 8], [width * 0.71 + 4, width * 0.29 - 8]];
     assert.ok(boxes.every(([x, w]) => x >= 0 && w >= 44 && x + w <= width));
@@ -120,14 +120,14 @@ test('등록된 청동 안내 원화와 9분할 프레임만 선택적으로 연
 
 test("전면 재구성 메뉴: 가로 기능 레일, 세로 탭, 장식 전시장 제거, 실제 기능 본문 우선", () => {
   const layout = game.split("function H.layoutBook()")[1].split("mainInner:GetPropertyChangedSignal")[0];
-  assert.match(layout, /local compactLandscape = width >= 600 and width > height and height < 440/);
-  assert.match(layout, /local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height\)\)/);
+  assert.match(layout, /local narrowRail = width < 600/);
+  assert.match(layout, /local rail = not \(grp\.name == "교역" and width <= height\)/);
   assert.match(layout, /local bodyY = tabsTop \+ \(if tabs and not rail then tabH \+ 12 else 6\)/);
   assert.match(layout, /local bottomInset = 6/);
   assert.match(layout, /H\.menuRecentButton\.Visible = not not showRecent/);
   assert.match(layout, /icon\.Size = UDim2\.fromOffset\(H\.mobileUI\.MenuIcon, H\.mobileUI\.MenuIcon\)/);
   assert.match(layout, /Enum\.ScrollingDirection\.Y else Enum\.ScrollingDirection\.X/);
-  assert.match(layout, /local tabH, gap = if \(rail and compactLandscape\) or denseTabs then H\.mobileUI\.TabCompactHeight else H\.mobileUI\.TouchMin, H\.mobileUI\.Gap/);
+  assert.match(layout, /local tabH = if not rail then H\.mobileUI\.TouchMin elseif narrowRail then 66 elseif iconAbove then H\.mobileUI\.TabCompactHeight else H\.mobileUI\.TouchMin/);
   assert.match(layout, /tabBar\.Position = UDim2\.fromOffset\(6, tabsTop \+ 4\)/);
   assert.match(layout, /content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.doesNotMatch(game, /function H\.renderFacilityGallery|H\.facilityGallery|H\.menuFocusBanner|H\.menuActionDock/);
@@ -139,22 +139,22 @@ test("전면 재구성 메뉴: 가로 기능 레일, 세로 탭, 장식 전시�
 test('교역소 짧은 가로 화면에서 목록·거래판 접근 영역 확보', () => {
   const trade = game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
   assert.match(trade, /local compactTrade = height > 0 and height < 330/);
-  assert.match(trade, /local sideDesk = compactTrade and width >= 500 and height >= menuY \+ 140/);
-  assert.match(trade, /local inlineDesk = compactTrade and not sideDesk/);
-  assert.match(trade, /search.Parent = if filtersInList then list else root/);
-  assert.match(trade, /detailHeight \+ inlineInset/);
-  assert.match(trade, /mkBox\(if inlineDesk then detail else root, deskPosition, deskSize/);
+  assert.match(trade, /local compactRowDesk = compactTrade and narrow and availableW >= 400/);
+  assert.match(trade, /local singleRowDesk = availableW >= 600 and not compactRowDesk/);
+  assert.match(trade, /search.Parent = if searchRow then searchRow elseif filtersInList then list else root/);
+  assert.match(trade, /detailHeight \+ toastReserve/);
+  assert.match(trade, /mkBox\(root, UDim2.new\(0, inset, 1, -deskH - 4\)/);
+  assert.match(trade, /detail.Size = UDim2.new\(0, detailWidth, 1, -menuY - 8 - deskReserve\)/);
   assert.match(trade, /%s · 최대 %d개/);
   assert.match(trade, /local buyBlock = if qty <= maxBuy then "" elseif sel.lock/);
   for (const reason of ["특산품 잠김", "화물칸 부족", "재고 부족", "주문 한도", "자금 부족"]) assert.ok(trade.includes(reason));
-  for (const [w,h] of [[280,480],[320,170],[450,210],[500,200],[500,220],[568,240],[640,320],[832,380],[1024,600]]) for (const toast of [false,true]) {
-    const y=(toast?92:52)+12, compact=h<330, side=compact&&w>=500&&h>=y+140;
-    const available=w-24, pane=Math.floor((available-8)*.54), desk=side?available-pane-8:available;
-    if(side) {assert.ok(y+132<=h-8);assert.ok(desk*.29-8>=44);assert.ok(pane>=200);}
-    if(compact) assert.ok(h-y-8>=58);
-    if(compact&&!side) assert.ok(132+8>132);
-    assert.ok(38+44<=86&&86+44<=132);
+  for (const w of [424,450,500,568,624,640,832,1024]) {
+    const available=w-24, compact=available<600, action=compact?Math.min(100,Math.floor((available-216)/3)-4):68;
+    const left=available-3*(action+4);
+    assert.ok(action>=44 && left>=4+3*47+62 && available-4>=left+3*action+8);
+    if(!compact) assert.ok(210+available-430<=left);
   }
+  assert.ok(38+44<=86&&86+44<=132);
 });
 
 test('시설 세로 스크롤과 조선소 좁은 비교판은 입력 영역을 보존한다', () => {
@@ -200,14 +200,14 @@ test('조선소 선택·정비 우선과 장부 공간 확보', () => {
 test('공통 메뉴 방향별 탭과 본문 및 상태판 경계', () => {
   const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
   assert.match(layout, /local statusInline = status and \(width >= 660 or \(width >= 520 and width > height and height < 440\)\)/);
-  assert.match(layout, /if denseTabs then 48 elseif compactLedger then H\.mobileUI\.TabLedgerMin else H\.mobileUI\.TabMin, H\.mobileUI\.TabMax/);
+  assert.match(layout, /math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), H\.mobileUI\.TabMin, H\.mobileUI\.TabMax\)/);
   assert.match(layout, /limit\.MinTextSize = H\.mobileUI\.TextMin; limit\.MaxTextSize = H\.mobileUI\.TextMax/);
   for (const [w,h] of [[280,480],[320,568],[375,667],[568,320],[600,320],[640,360],[832,384],[1024,768]]) for (const ledger of [false,true]) for (const recent of [false,true]) {
     const inline=w>=660||(w>=520&&w>h&&h<440), header=inline?48:96, compact=w>=600&&w>h&&h<440;
-    const rail=!ledger&&(compact||(w>=700&&w>h)), dense=!rail&&w<560, th=(rail&&compact)||dense?mobile.TabCompactHeight:mobile.TouchMin;
-    const rw=rail?(compact?mobile.RailCompact:Math.min(mobile.RailMax,Math.max(mobile.RailMin,Math.floor(w*mobile.RailRatio)))):0;
+    const rail=!(ledger&&w<=h), th=!rail?mobile.TouchMin:w<600?66:w<700?mobile.TabCompactHeight:mobile.TouchMin;
+    const rw=rail?(w<600?Math.min(78,Math.max(58,Math.floor(w*.19))):w<700?mobile.RailCompact:Math.min(mobile.RailMax,Math.max(mobile.RailMin,Math.floor(w*mobile.RailRatio)))):0;
     const bx=rail?rw+12:6, by=header+(rail?6:th+12);
-    const tw=rail?rw-5:Math.min(mobile.TabMax,Math.max(dense?48:compact&&ledger?mobile.TabLedgerMin:mobile.TabMin,Math.floor((w-12-4*mobile.Gap)/5)));
+    const tw=rail?rw-5:Math.min(mobile.TabMax,Math.max(mobile.TabMin,Math.floor((w-12-4*mobile.Gap)/5)));
     const rec=recent&&w>=380&&(!inline||w>=760)?100:0, sw=inline?244:w-16-rec-(rec?8:0);
     assert.ok(tw>=44&&th>=44&&w-bx-6>=44&&h-by-6>=100&&sw>=100);
     if (!rail) assert.ok(header+4+th+6<=by); else assert.ok(6+rw<=bx);
@@ -422,9 +422,9 @@ test('출항·설정·역사 팝업은 모바일 화면과 기존 조작을 보�
 
 test('좁은 메뉴 장부는 전체 폭을 확보하고 공통 카드 설명을 실제 줄 높이로 배치한다', () => {
   const layout = game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
-  assert.match(layout, /local ledger = facilityDetail or currentTab == "route" or currentTab == "tech"/);
-  assert.match(layout, /local compactLedger = compactLandscape and ledger/);
-  assert.match(layout, /local rail = tabs and not ledger/);
+  assert.match(layout, /local rail = not \(grp\.name == "교역" and width <= height\)/);
+  assert.match(layout, /local bodyX = if tabs and rail then railW \+ 12 else 6/);
+  assert.match(layout, /H\.tabStrip\.CanvasSize = if rail then UDim2\.fromOffset\(0, total\) else UDim2\.fromOffset\(total, 0\)/);
   const grid = game.split('function H.tileGrid(')[1].split('local function mkHeader(')[0];
   assert.ok(grid.includes('textService:GetTextSize(plain, label.TextSize, if label.RichText then Enum.Font.GothamBold else label.Font'));
   assert.ok(grid.includes('textService:GetTextSize(desc.Text, desc.TextSize, desc.Font'));
@@ -886,7 +886,7 @@ test('무한계단의 전진·방향 전환·시간 게이지를 분리한다', 
 test('교역소·조선소의 스크롤과 최근 메뉴 터치 영역을 분리한다', () => {
   const trade=game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
   const yard=game.split('function openYardHall()')[1].split('H.yardHall = openYardHall')[0];
-  for (const token of ['list.Active = true','list.ScrollingDirection = Enum.ScrollingDirection.Y','list.VerticalScrollBarInset = Enum.ScrollBarInset.Always','detail.Active = true','detail.VerticalScrollBarInset = Enum.ScrollBarInset.Always','toastLbl.Position = UDim2.fromOffset(12, 48)','toastLbl.Size = UDim2.new(1, if backToList then -108 else -24, 0, 40)']) assert.ok(trade.includes(token),token);
+  for (const token of ['list.Active = true','list.ScrollingDirection = Enum.ScrollingDirection.Y','list.VerticalScrollBarInset = Enum.ScrollBarInset.Always','detail.Active = true','detail.VerticalScrollBarInset = Enum.ScrollBarInset.Always','toastLbl.Position = UDim2.fromOffset(12, 48)','toastLbl.Size = UDim2.new(1, -24, 0, if compactTrade then 24 else 40)']) assert.ok(trade.includes(token),token);
   for (const token of ['scroll.Active = true','scroll.ScrollingDirection = Enum.ScrollingDirection.Y','scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always','nav.Active = true','nav.HorizontalScrollBarInset = Enum.ScrollBarInset.Always','nav.VerticalScrollBarInset = Enum.ScrollBarInset.Always']) assert.ok(yard.includes(token),token);
   assert.ok(4 + 44 <= 48 && 48 + 40 <= 92);
 });
@@ -1195,7 +1195,7 @@ test('조선소 구매 조건과 비용을 먼저 표시하고 능력치 비교 
 
 test('시설 거래 판단 정보가 우선 표시되고 기존 서버 행동은 유지된다', () => {
   const trade = game.split('local function openTradeHall()')[1].split('function RENDERERS.market()')[0];
-  assert.ok(trade.includes('receipt.Text = buySummary .. "\\n" .. sellSummary'));
+  assert.ok(trade.includes('.. buySummary .. "\\n" .. sellSummary'));
   assert.ok(trade.includes('qty > maxBuy and sellQty <= 0'));
   assert.ok(trade.includes('판매 불가 · 보유 화물 없음'));
   assert.ok(trade.includes('if maxBuy >= qty then call("Buy"'));
@@ -1308,8 +1308,8 @@ test('공통 메뉴의 소제목 여백과 가로 화면 선택 탭의 두 줄 �
     assert.ok(layout.includes(key),key);
     assert.ok(tabs.includes(key),key);
   }
-  for(const key of ['UDim2.new(1, -4, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 9)','UDim2.fromOffset(2, H.mobileUI.MenuIcon + 4)']) assert.ok(layout.includes(key),key);
-  for(const key of ['UDim2.new(1, -8, 0, H.mobileUI.TabCompactHeight - H.mobileUI.MenuIcon - 7)','UDim2.fromOffset(4, H.mobileUI.MenuIcon + 5)']) assert.ok(tabs.includes(key),key);
+  for(const key of ['UDim2.new(1, -4, 0, tabH - H.mobileUI.MenuIcon - 9)','UDim2.fromOffset(2, H.mobileUI.MenuIcon + 4)']) assert.ok(layout.includes(key),key);
+  assert.ok(layout.includes('button.Size = UDim2.fromOffset(tabWidth, tabH)'));
   assert.ok(mobile.TabCompactHeight-mobile.MenuIcon-9>=2*mobile.TextMin);
   assert.ok(mobile.MenuIcon+4+mobile.TabCompactHeight-mobile.MenuIcon-9<=mobile.TabCompactHeight);
   assert.ok(tabs.includes('marker.Size = UDim2.fromOffset(7, 7)'));
@@ -1409,7 +1409,7 @@ test('메뉴 버튼은 행동별 테두리와 눌림 복원 및 고정 실행 �
   const tabs = game.split('function H.renderTabs()')[1].split('-- 모든 시설 창 오른쪽')[0];
   assert.ok(tabs.includes('border.Thickness = if selected then 3 else 1.6'));
   assert.ok(tabs.includes('border.Thickness = 3 end'));
-  assert.ok(tabs.includes('rule.Size = UDim2.new(1, -16, 0, 4)'));
+  assert.ok(tabs.includes('rule.Size = UDim2.new(0, 3, 1, -10)'));
   for (const name of ['RouteActionBar','ResearchActionBar']) {
     const action = game.split('footer.Name = "'+name+'"')[1].split('local resize =')[0];
     assert.ok(action.includes('UDim2.new(0.38, -4, 0, 54), function()'));
@@ -1973,10 +1973,10 @@ test('자동저장은 진행 중인 해전을 확정하지 않고 종료 저장 
 });
 
 test('모든 시설 공통 메뉴와 별도 메뉴창은 축소하고 본문 및 버튼 규격은 유지한다',()=>{
-  for(const token of ['name = "Main", size = UDim2.fromScale(0.90, 0.88)','sizeLimit.MaxSize = Vector2.new(1120, 740)','(size or 14) * 0.80 + 0.5), UI_MIN_TEXT','win.Size = UDim2.fromScale(0.86, 0.88)','book.Size = UDim2.fromScale(0.88, 0.88)','win.Size = UDim2.fromScale(0.94, 0.92)','root.Size = UDim2.fromScale(0.90, 0.88)','win.Size = UDim2.fromScale(0.88, 0.80)','Size = UDim2.fromScale(0.90, 0.88) }):Play()']) assert.ok(game.includes(token),token);
+  for(const token of ['name = "Main", size = UDim2.fromScale(0.96, 0.94)','sizeLimit.MaxSize = Vector2.new(1120, 740)','(size or 14) * 0.80 + 0.5), UI_MIN_TEXT','win.Size = UDim2.fromScale(0.86, 0.88)','book.Size = UDim2.fromScale(0.88, 0.88)','win.Size = UDim2.fromScale(0.94, 0.92)','root.Size = UDim2.fromScale(0.90, 0.88)','win.Size = UDim2.fromScale(0.88, 0.80)','Size = UDim2.fromScale(0.90, 0.88) }):Play()']) assert.ok(game.includes(token),token);
   assert.equal(mobile.TouchMin,44);
   for(const [w,h] of [[320,568],[360,640],[390,844],[568,320],[640,360],[844,390],[1024,768],[1280,720],[1920,1080]]) {
-    const pw=Math.min(w*.90,1120),ph=Math.min(h*.88,740);
+    const pw=Math.min(w*.96,1120),ph=Math.min(h*.94,740);
     assert.ok(pw<w&&ph<h);
     assert.ok(pw>=2*mobile.TouchMin&&ph>=3*mobile.TouchMin);
   }
@@ -2041,30 +2041,29 @@ test('축소된 카드·선장실 모달과 좁은 메뉴 머리줄은 뒤쪽 �
  test('좁은 메뉴 책갈피와 일지 탭은 한눈에 접근하고 빈 안내를 생략한다',()=>{
  const layout=game.split('function H.layoutBook()')[1].split('mainInner:GetPropertyChangedSignal')[0];
  const home=game.split('function H.menuHomeStrip()')[1].split('-- [이야기 흐름')[0];
- assert.ok(layout.includes('local denseTabs = tabs and not rail and tabCount >= 4 and width < 560'));
+ assert.ok(layout.includes('local rail = not (grp.name == "교역" and width <= height)'));
  assert.ok(layout.includes('groupOf(recent) ~= grp'));
  assert.ok(home.includes('if not alternative and (not counsel or duplicateAdvice) and rewards == 0 then return end'));
  assert.ok(!home.includes('cell(1, "지금 할 일"')&&!home.includes('받을 보상 없음'));
  for(const w of [268,280,320,375,440,559]) for(const n of [4,5]){
-   const available=w-12, tw=Math.min(mobile.TabMax,Math.max(48,Math.floor((available-(n-1)*mobile.Gap)/n)));
-   assert.ok(tw>=44&&n*tw+(n-1)*mobile.Gap<=available);
+   const available=w-12, tw=Math.min(mobile.TabMax,Math.max(mobile.TabMin,Math.floor((available-(n-1)*mobile.Gap)/n)));
+   const total=n*tw+(n-1)*mobile.Gap; assert.ok(tw>=44&&tw<=available); for(let i=0;i<n;i++){const start=i*(tw+mobile.Gap), offset=Math.min(Math.max(0,start+tw-available),Math.max(0,total-available));assert.ok(start>=offset&&start+tw<=offset+available);}
    assert.ok(mobile.TabCompactHeight-mobile.MenuIcon-9>=mobile.TextMin);
  }
 });
 
-test('항구·해전·지상전 동료 초상은 동일 좌표와 원본 픽셀 규격을 사용한다',()=>{
+test('항구·해전·지상전 동료 초상은 화면별 위치와 공통 원본 픽셀 규격을 사용한다',()=>{
  const naval=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/NavalBattle.luau','utf8');
  const field=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
  const port=game.split('root.Name = "CompanionChatter"')[1].split('local function speak(comp, entry)')[0];
- for(const token of ['H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight','H.mobileUI.CompanionNarrowTop else H.mobileUI.CompanionTop','root.Position = UDim2.fromOffset(H.mobileUI.CompanionLeft, top)']) assert.ok(port.includes(token),token);
+ for(const token of ['H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight','local top = math.floor(vp.Y * 0.58)','root.Position = UDim2.fromOffset(math.floor((vp.X - totalW) / 2), top)']) assert.ok(port.includes(token),token);
  for(const source of [field,naval]){
    assert.ok(source.includes('MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight'));
-   assert.ok(source.includes('MobileUI.CompanionNarrowTop else MobileUI.CompanionTop'));
  }
  assert.ok(field.includes('ui.face.Position = UDim2.fromOffset(0, 0)'));
- assert.ok(field.includes('status.Position = UDim2.fromOffset(MobileUI.CompanionLeft, top + row * MobileUI.CompanionRow)'));
+ assert.ok(field.includes('else UDim2.fromOffset(x, top + row * MobileUI.CompanionRow)'));
  assert.ok(naval.includes('portrait.Position = UDim2.fromOffset(-MobileUI.CompanionPortraitWidth - MobileUI.Gap, 0)'));
- assert.ok(naval.includes('adviceLine.Position = UDim2.fromOffset(MobileUI.CompanionLeft + MobileUI.CompanionPortraitWidth + MobileUI.Gap, top)'));
+ assert.ok(naval.includes('adviceLine.Position = UDim2.fromScale(0.5, 0.62)'));
  assert.ok(game.includes('chipTop = chatter.Position.Y.Offset + chatter.Size.Y.Offset + H.mobileUI.Gap'));
  assert.equal(mobile.CompanionPortraitWidth,34);
  assert.equal(mobile.CompanionPortraitHeight,44);
