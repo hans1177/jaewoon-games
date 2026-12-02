@@ -2519,7 +2519,8 @@ function H.layoutBook()
   local nextChip = H.nextStepChip
   local nextH = if live and nextChip and nextChip.Parent == mainInner and nextChip.Visible then H.mobileUI.TouchMin + 4 else 0
   local tabsTop = headerH + nextH
-  local rail = not (grp.name == "교역" and width <= height)
+  -- 세로 화면은 모든 시설에서 상단 탭을 사용해 본문 전체 폭을 확보한다.
+  local rail = width > height
   local narrowRail = width < 600
   local railW = if narrowRail then math.clamp(math.floor(width * 0.19), 58, 78)
     elseif width < 700 then H.mobileUI.RailCompact
@@ -2587,6 +2588,10 @@ function H.layoutBook()
       local icon = button:FindFirstChild("TabIcon")
       local caption = button:FindFirstChild("PrintedCaption")
       local rule = button:FindFirstChild("ActiveTabRule")
+      local marker = button:FindFirstChild("ActiveTabMarker")
+      if marker then
+        marker.Position = if rail and iconAbove then UDim2.new(1, -12, 0, 5) else UDim2.new(1, -12, 0.5, -3)
+      end
       if rule then
         rule.Position = if rail then UDim2.fromOffset(2, 5) else UDim2.new(0, 8, 1, -4)
         rule.Size = if rail then UDim2.new(0, 3, 1, -10) else UDim2.new(1, -16, 0, 3)
@@ -2597,7 +2602,7 @@ function H.layoutBook()
       end
       if icon and caption then
         caption.Position = if not iconAbove then UDim2.fromOffset(H.mobileUI.MenuIcon + 10, 2) else UDim2.fromOffset(2, H.mobileUI.MenuIcon + 4)
-        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 16, 1, -4) else UDim2.new(1, -4, 0, tabH - H.mobileUI.MenuIcon - 9)
+        caption.Size = if not iconAbove then UDim2.new(1, -H.mobileUI.MenuIcon - 26, 1, if rail then -4 else -8) else UDim2.new(1, -4, 0, tabH - H.mobileUI.MenuIcon - 9)
         caption.TextXAlignment = if not iconAbove then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
         local limit = caption:FindFirstChildOfClass("UITextSizeConstraint")
         if limit then limit.MinTextSize = H.mobileUI.TextMin; limit.MaxTextSize = H.mobileUI.TextMax end
@@ -2612,7 +2617,10 @@ function H.layoutBook()
   local selectedStart = (selectedIndex - 1) * stride
   local selectedEnd = selectedStart + stride - gap
   local signature = Vector2.new(if rail then -stride else stride, viewport)
-  if H.lastTabLayoutId ~= currentTab or H.lastTabViewport ~= signature then
+  -- 창을 먼저 표시하는 신호에서 아직 생성되지 않은 선택 탭의 위치를 확정하지 않는다.
+  local selectedButton = H.tabStrip:FindFirstChild("FacilityTab_" .. currentTab)
+  if tabs and selectedButton and selectedButton:GetAttribute("SelectedTab") == true
+    and (H.lastTabLayoutId ~= currentTab or H.lastTabViewport ~= signature) then
     local old = if rail then H.tabStrip.CanvasPosition.Y else H.tabStrip.CanvasPosition.X
     local desired = if selectedStart < old then selectedStart elseif selectedEnd > old + viewport then selectedEnd - viewport else old
     local offset = math.clamp(desired, 0, math.max(0, total - viewport))
@@ -3032,11 +3040,9 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 	syncIconMotion()
 	local art = button:FindFirstChild("MenuArt")
 	if facility and art then
-		local restPosition = art.Position
+		-- 클릭 효과는 회전만 담당한다. 반응형 배치의 크기/위치를 이전 고정값으로 되돌리지 않는다.
 		local pulse = hudTweenService:Create(art, TweenInfo.new(0.16, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, true), {
-			Rotation = if key == "tavern" then -9 elseif key == "route" then 8 else 0,
-			Position = restPosition - UDim2.fromOffset(0, 2),
-			Size = UDim2.fromOffset(50, 50),
+			Rotation = if key == "tavern" then -3 elseif key == "route" then 3 else 0,
 		})
 		H.dockMotion[name] = pulse
 	end
@@ -4300,6 +4306,8 @@ do
 				item.Size = UDim2.fromOffset(CW, CH)
 				local art = item:FindFirstChild("MenuArt")
 				local artSize = math.min(H.mobileUI.MainIcon, CW - 8, CH - 24)
+				-- 알림 맥동(최대 1.14배) 중에도 원화가 글자 영역을 침범하지 않는다.
+				artSize = math.floor(math.min(artSize, (CW - 8) / 1.14, (CH - 24) / 1.14))
 				if art and art:IsA("GuiObject") then
 					art.Size = UDim2.fromOffset(artSize, artSize)
 					art.Position = UDim2.new(0.5, 0, 0, 3)
@@ -7099,6 +7107,7 @@ function RENDERERS.harbor()
 		local metrics = { tostring(h.level) .. "단계", tostring(#(h.produces or {})) .. "종 특산", if table.find(view.facilities or {}, "bank") then "은행 운영" else "시설 확인", "건물·투자", "보급·의뢰", "소문·회식" }
 		for i, item in {{ "항구 현황", "overview", "harbor" }, { "교역 소식", "trade", "trade" }, { "금융 시설", "finance", "coin" }, { "건설·행정", "build", "yard" }, { "길드·출항", "depart", "route" }, { "주점", "tavern", "crew" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(100, cellHeight), function()
+				if page == item[2] then return end
 				H.harborPage = item[2]
 				content.CanvasPosition = Vector2.zero
 				render()
@@ -7143,15 +7152,16 @@ function RENDERERS.harbor()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, 6)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(6 / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, cellHeight)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), cellHeight)
 			local height = rows * cellHeight + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
@@ -7731,15 +7741,16 @@ function RENDERERS.crew()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 100), 1, 3)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(3 / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 90)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 90)
 			local height = rows * 90 + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
@@ -8013,6 +8024,7 @@ function RENDERERS.status()
 		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록" }
 		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "설정", "settings", "route" }, { "기록", "records", "codex" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(128, 64), function()
+				if page == item[2] then return end
 				H.captainPage = item[2]
 				content.CanvasPosition = Vector2.zero
 				render()
@@ -8058,15 +8070,16 @@ function RENDERERS.status()
 			metric.TextSize = 14
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 132), 1, 6)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(6 / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 64)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 64)
 			local height = rows * 64 + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
@@ -8893,7 +8906,11 @@ local function openTradeHall()
 		local headH = if message ~= "" and not scrollToast then (if compactTrade then 72 else 92) else (if compactTrade then 44 else 52)
 		local menuY = headH + 12
 		local deskH = if compactRowDesk then 54 elseif singleRowDesk then 72 elseif shortScreen then 132 else 158
-		local deskReserve = if deskVisible then deskH + 8 else 0
+		local stackedTradeActions = availableW < 208
+		if stackedTradeActions then deskH = 270 end
+		-- 화면이 너무 낮으면 고정 거래판 대신 상세 스크롤의 첫 항목으로 배치한다.
+		local scrollDesk = deskVisible and narrow and height - menuY - deskH - 16 < H.mobileUI.TouchMin
+		local deskReserve = if deskVisible and not scrollDesk then deskH + 8 else 0
 		local rowActionW = if compactRowDesk then math.min(100, math.floor((availableW - 216) / 3) - 4) else 68
 		local deskRowY = if compactRowDesk then 5 else 11
 		local rowButtonH = if compactRowDesk then 44 else 50
@@ -9441,7 +9458,8 @@ local function openTradeHall()
 		local infoTop = specimenPx + 14
 		local detailHeight = infoTop + 584
 		local toastReserve = if scrollToast then 44 else 0
-		detail.CanvasSize = UDim2.fromOffset(0, detailHeight + toastReserve)
+		local scrollDeskH = if scrollDesk then deskH + 8 else 0
+		detail.CanvasSize = UDim2.fromOffset(0, detailHeight + toastReserve + scrollDeskH)
 		detail.ScrollingDirection = Enum.ScrollingDirection.Y
 		detail.Visible = not narrow or detailOpen
 		detail.Parent = root
@@ -9454,7 +9472,7 @@ local function openTradeHall()
 			toastLbl.BackgroundTransparency = 0
 			toastLbl.Visible = true
 		end
-		local right = mkBox(detail, UDim2.fromOffset(0, toastReserve), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
+		local right = mkBox(detail, UDim2.fromOffset(0, toastReserve + scrollDeskH), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
 		bookMaterial(right, "parchment", 220)
 		if sel then
 			local gi = GOOD_ICON[sel.id]
@@ -9602,6 +9620,11 @@ local function openTradeHall()
 			-- 상세 페이지를 스크롤해도 수량과 거래 버튼은 화면 아래에 남긴다.
 			local desk = mkBox(root, UDim2.new(0, inset, 1, -deskH - 4), UDim2.fromOffset(availableW, deskH), COLORS.leather)
 			desk.Name = "TradeOrderDesk"
+			if scrollDesk then
+				desk.Parent = detail
+				desk.Position = UDim2.fromOffset(0, toastReserve)
+				desk.Size = UDim2.fromOffset(availableW - 6, deskH)
+			end
 			desk.Visible = deskVisible
 			corner(desk, 7)
 			bookMaterial(desk, "leather", 144)
@@ -9611,6 +9634,10 @@ local function openTradeHall()
 			receipt.TextWrapped = true
 			receipt.Position = if compactRowDesk then UDim2.fromOffset(4, 0) elseif singleRowDesk then UDim2.fromOffset(210, 3) else UDim2.fromOffset(8, if shortScreen then 3 else 5)
             receipt.Size = if compactRowDesk then UDim2.fromOffset(width - 112, 44) elseif singleRowDesk then UDim2.new(1, -430, 1, -6) else UDim2.new(1, -16, 0, if shortScreen then 34 else 38)
+			if stackedTradeActions then
+				receipt.Position = UDim2.fromOffset(8, 4)
+				receipt.Size = UDim2.new(1, -16, 0, 76)
+			end
 			receipt.AutomaticSize = Enum.AutomaticSize.None
 			receipt.TextXAlignment = Enum.TextXAlignment.Center
 			local buy, sell
@@ -9620,7 +9647,7 @@ local function openTradeHall()
 				local get = if sellQty < 1 then 0 elseif sel.sellTotals and sel.sellTotals[sellQty] then sel.sellTotals[sellQty] else sel.sell * sellQty
 				local profit = H.tradeProfit(sel, sellQty)
 				local buyBlock = if qty <= maxBuy then "" elseif sel.lock then "특산품 잠김" elseif free < qty then "화물칸 부족" elseif (sel.supply or 20) < qty then "재고 부족" elseif (view.orderCap or 20) < qty then "주문 한도" else "자금 부족"
-				local buySummary = if qty > maxBuy then string.format("%s · 최대 %d개", buyBlock, maxBuy) else string.format("구매 %d개 %s · 잔액 %s", qty, H.commas(pay), H.commas(p.coins - pay))
+				local buySummary = if qty > maxBuy then string.format("%d개 선택 · %s · 최대 %d개", qty, buyBlock, maxBuy) else string.format("구매 %d개 %s · 잔액 %s", qty, H.commas(pay), H.commas(p.coins - pay))
 				local sellSummary = if sellQty <= 0 then (if sel.owned <= 0 then "판매 불가 · 보유 화물 없음" else "판매 불가 · 판매 한도") else string.format("판매 %d개 %s · 손익 %s", sellQty, H.commas(get), if profit == nil then "기록 없음" else string.format("%+d", profit))
 				receipt.Text = (if singleRowDesk then sel.name .. " · " .. tostring(qty) .. "개\n" else "") .. buySummary .. "\n" .. sellSummary
 				-- 구매 불가가 판매 불가를 뜻하지 않는다.
@@ -9645,6 +9672,10 @@ local function openTradeHall()
 			local function quantityButton(index, label, action, enabled)
 				local b = mkButton(desk, label, COLORS.paper, if singleRowDesk or compactRowDesk then UDim2.fromOffset(if index == 4 then 62 else 44, rowButtonH) else UDim2.new(0.25, -8, 0, if shortScreen then 44 else 50), action, enabled)
                 b.Position = if singleRowDesk or compactRowDesk then UDim2.fromOffset(4 + (index - 1) * 47, deskRowY) else UDim2.new((index - 1) / 4, 4, 0, if shortScreen then 38 else 47)
+				if stackedTradeActions then
+					b.Size = UDim2.new(0.5, -8, 0, 44)
+					b.Position = UDim2.new(((index - 1) % 2) * 0.5, 4, 0, 84 + math.floor((index - 1) / 2) * 46)
+				end
 				b.TextWrapped = true
 				b.TextSize = 17
 			end
@@ -9685,6 +9716,12 @@ local function openTradeHall()
 			hg.Position = if singleRowDesk or compactRowDesk then UDim2.new(1, -2 * (rowActionW + 4), 0, deskRowY) else UDim2.new(0.29, 4, 0, if shortScreen then 86 else 100)
 			hg.TextSize = if singleRowDesk or compactRowDesk then 14 elseif narrow then 18 else 20
 			hg.TextWrapped = true
+			if stackedTradeActions then
+				buy.Size, sell.Size = UDim2.new(0.5, -8, 0, 44), UDim2.new(0.5, -8, 0, 44)
+				buy.Position, sell.Position = UDim2.fromOffset(4, 176), UDim2.new(0.5, 4, 0, 176)
+				hg.Size = UDim2.new(1, -8, 0, 44)
+				hg.Position = UDim2.fromOffset(4, 222)
+			end
 			local sm = mkButton(right, "암시장 판매 · 압수 위험", COLORS.red, UDim2.new(1, -24, 0, 44), function() call("Smuggle", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
 			sm.Position = UDim2.fromOffset(12, infoTop + 316)
 			local allB = mkButton(right, "보유분 최대 20개 판매", COLORS.grey, UDim2.new(1, -24, 0, 44), function() call("Sell", { goodId = sel.id, amount = maxSell }) end, maxSell > 0)
@@ -9752,21 +9789,23 @@ function RENDERERS.market()
 		grid.Parent = bar
 		for n, spec in sections do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 54), function()
+				if page == spec[1] then return end
 				H.marketPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.LayoutOrder = n
 			button.TextSize = 17
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitMarketIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 128), 1, #sections)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(#sections / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 54)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 54)
 			local height = rows * 54 + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
@@ -10170,7 +10209,7 @@ function RENDERERS.route()
 	end
 	for i, mode in { { "가까운 순", "near" }, { "의뢰", "quest" }, { "조선소", "yard" }, { "해역", "region" }, { "이익", "profit" } } do
 		local b = mkButton(sorts, mode[1], if H.routeSort == mode[2] then COLORS.gold else COLORS.paper,
-			UDim2.new(1/3, -4, 0, 44), function() H.routeSort = mode[2]; H.routeListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.routeSort == mode[2])
+			UDim2.new(1/3, -4, 0, 44), function() if H.routeSort == mode[2] then return end; H.routeSort = mode[2]; H.routeListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.routeSort == mode[2])
 		b.TextSize = 16
 		b.TextWrapped = true
 		sortButtons[i] = b
@@ -11344,6 +11383,7 @@ function openYardHall()
 		nav.CanvasSize = if landscape then UDim2.fromOffset(0, 284) else UDim2.fromOffset(644, 0)
 		nav.ScrollBarThickness = 3
 		nav.Parent = root
+		local selectedNavIndex = 1
 		for i, entry in { { "정비", "maintenance", "shipyard" }, { "선단", "fleet", "crew" }, { "개조", "refit", "yard" }, { "선박 비교", "compare", "yard" }, { "지역 설계", "blueprints", "chart" } } do
 			local selected = page == entry[2]
 			local button = mkButton(nav, entry[1], if selected then COLORS.gold else COLORS.paper,
@@ -11367,10 +11407,7 @@ function openYardHall()
 				activeRule.Parent = button
 			end
 			button.Position = if landscape then UDim2.fromOffset(4, 4 + (i - 1) * 56) else UDim2.fromOffset(4 + (i - 1) * 128, 3)
-			if selected then
-				nav.CanvasPosition = if landscape then Vector2.new(0, math.max(0, (i - 1) * 56 - math.max(0, availableH - heroTop - 64)))
-					else Vector2.new(math.max(0, (i - 1) * 128 - math.max(0, width - 144)), 0)
-			end
+			if selected then selectedNavIndex = i end
 			button.TextSize = 16
 			-- [조선 탭] 공통 청동 원화와 짧은 이름을 같은 줄에 배치한다.
 			local caption = button:FindFirstChild("PrintedCaption")
@@ -11389,6 +11426,15 @@ function openYardHall()
 				limit.Parent = caption
 			end
 		end
+		task.defer(function()
+			if not nav.Parent then return end
+			local start = if landscape then 4 + (selectedNavIndex - 1) * 56 else 4 + (selectedNavIndex - 1) * 128
+			local finish = start + (if landscape then 52 else 124)
+			local window = if landscape then nav.AbsoluteWindowSize.Y else nav.AbsoluteWindowSize.X
+			local canvas = if landscape then nav.AbsoluteCanvasSize.Y else nav.AbsoluteCanvasSize.X
+			local offset = math.clamp(finish - window, 0, math.max(0, canvas - window))
+			nav.CanvasPosition = if landscape then Vector2.new(0, offset) else Vector2.new(offset, 0)
+		end)
 		-- [선박 전시장] 기존 등록된 함종에만 적용, 함선 성능·구매 규칙 불변.
 		local preview = nil
 		H.shipPreviewId = H.shipPreviewId or ship.id
@@ -11876,15 +11922,16 @@ function RENDERERS.explore()
 			metric.Size = UDim2.new(1, -6, 0, 18)
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 100), 1, 4)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(4 / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 90)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 90)
 			local height = rows * 90 + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
@@ -12017,6 +12064,43 @@ function RENDERERS.explore()
 	end
 	-- 학자 방문·지식 보고·학회 발표는 서재(보고 탭)에서만 한다. 전투 본부의 탐험 탭은 여기서 끝난다.
 	if not H.exploreScholarView then return end
+	-- [학자 장부] 기존 보고·논문·학회 내용을 탭으로 구분한다. 전체 화면은 기존 안내 경로에 남긴다.
+	local scholarPage = H.scholarPage or "all"
+	add(function()
+		local bar = Instance.new("Frame")
+		bar.Name = "ScholarSectionIndex"
+		bar.BackgroundTransparency = 1
+		bar.Size = UDim2.new(1, -6, 0, 100)
+		local grid = Instance.new("UIGridLayout")
+		grid.CellPadding = UDim2.fromOffset(4, 4)
+		grid.SortOrder = Enum.SortOrder.LayoutOrder
+		grid.Parent = bar
+		for i, spec in { { "all", "전체" }, { "report", "지식 보고" }, { "paper", "연구 논문" }, { "academy", "학회·박람회" } } do
+			local selected = scholarPage == spec[1]
+			local button = mkButton(bar, spec[2], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(120, 48), function()
+				if selected then return end
+				H.scholarPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
+			end, true, selected)
+			button.Name = "ScholarSection_" .. spec[1]
+			button.LayoutOrder = i
+			button:SetAttribute("SelectedSection", selected)
+		end
+		local lastWidth
+		local function fitScholarIndex()
+			local width = bar.AbsoluteSize.X
+			if not bar.Parent or width <= 0 or width == lastWidth then return end
+			lastWidth = width
+			local cols = math.clamp(math.floor((width + 4) / 112), 1, 4)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 48)
+			local rows = math.ceil(4 / cols)
+			bar.Size = UDim2.new(1, -6, 0, rows * 48 + (rows - 1) * 4)
+		end
+		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitScholarIndex)
+		task.defer(fitScholarIndex)
+		return bar
+	end)
+	if scholarPage == "all" or scholarPage == "report" then
 	-- [지식 보고 장부] 탐험 통계 대신 현재 실제 학자·보고 기회를 먼저 표시한다.
 	local readyScholars, reportable, metScholars = 0, 0, 0
 	for _, sc in (view.scholars or {}) do
@@ -12134,8 +12218,10 @@ function RENDERERS.explore()
 			}, 90) end)
 		end
 	end
+	end -- 보고 탭
+	if scholarPage == "report" then return end
 	-- 연구 논문: 관찰 노트 -> 초안 -> 학회 발표 -> 출판 (플레이어도 학자처럼 단계별로 올라간다)
-	if view.chron then
+	if scholarPage ~= "academy" and view.chron then
 		local ch = view.chron
 		add(function() return mkHeader(content, "연구 논문 · " .. ch.next) end)
 		add(function()
@@ -12146,9 +12232,16 @@ function RENDERERS.explore()
 				{ icon = "cc0_chest", title = "출판", sub = string.format("출판 %d편", ch.papers), btn = "출판", color = COLORS.gold, enabled = ch.canPublish, onClick = function() call("PublishPaper") end },
 			}, content, 176, 156)
 		end)
-		add(function() return mkLabel(content, "역사의 현장은 학문과 이어져요. 같은 학문의 노트 3개와 그 학문 지식으로 초안을 쓰고, 아래 학회에서 발표한 뒤 출판해요.", 14, COLORS.muted, false) end)
+		add(function() return mkLabel(content, "역사의 현장은 학문과 이어져요. 같은 학문의 노트 3개와 그 학문 지식으로 초안을 쓰고, 학회·박람회에서 발표한 뒤 출판해요.", 14, COLORS.muted, false) end)
+	end
+	if scholarPage == "paper" then
+		if not view.chron then add(function() return mkLabel(content, "현재 연구 논문 정보가 없어요.", 15, INK_SOFT, false) end) end
+		return
 	end
 				local ac = view.knowledge and view.knowledge.academy
+				if scholarPage == "academy" and (not ac or #ac.disciplines == 0) then
+					add(function() return mkLabel(content, "현재 항구에는 이용 가능한 학술 행사가 없어요.", 15, INK_SOFT, false) end)
+				end
 				if ac and #ac.disciplines > 0 then
 					add(function() return mkHeader(content, string.format("학술 행사 · 이 항구의 연구 성과 %d%%", ac.research)) end)
 					local readyPresent, readyJoint, readyLaunch, readyExpo = 0, 0, 0, 0
@@ -17246,6 +17339,19 @@ local function renderCodexOverview()
 				end, true)
 			button.LayoutOrder = index
 		end
+		local lastWidth
+		local function fitQuickNavigation()
+			local width = quick.AbsoluteSize.X
+			if not quick.Parent or width <= 0 or width == lastWidth then return end
+			lastWidth = width
+			local cols = if width >= 600 then 4 elseif width >= 200 then 2 else 1
+			layout.FillDirectionMaxCells = cols
+			layout.CellSize = UDim2.fromOffset(math.floor((width - 6 * (cols - 1)) / cols), 54)
+			local rows = math.ceil(4 / cols)
+			quick.Size = UDim2.new(1, -6, 0, rows * 54 + (rows - 1) * 6)
+		end
+		quick:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitQuickNavigation)
+		task.defer(fitQuickNavigation)
 		return quick
 	end)
 	add(function() return mkHeader(content, "지식 탐색 · 7개 영역") end)
@@ -19748,7 +19854,7 @@ function RENDERERS.tech()
 	local filterButtons = {}
 	for i, spec in { { "전체 " .. #view.tech, "all" }, { "가능 " .. affordable, "ready" }, { "조건 잠김 " .. blocked, "blocked" }, { "자금 부족 " .. shortFunds, "funds" }, { "완료 " .. completed, "done" } } do
 		local button = mkButton(filters, spec[1], if H.techFilter == spec[2] then COLORS.gold else COLORS.paper,
-			UDim2.new(0.5, -4, 0, 48), function() H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.techFilter == spec[2])
+			UDim2.new(0.5, -4, 0, 48), function() if H.techFilter == spec[2] then return end; H.techFilter = spec[2]; H.techListScroll = 0; content.CanvasPosition = Vector2.zero; render() end, true, H.techFilter == spec[2])
 		button.TextSize = 16
 		button.TextWrapped = true
 		filterButtons[i] = button
@@ -20015,10 +20121,11 @@ function RENDERERS.quest()
 		}
 		if intro then table.insert(specs, { text = "입문 과정", color = if section == "starter" then COLORS.gold else COLORS.grey, onClick = function() H.questSection = "starter"; H.questDetailId = nil; H.questListReturn = nil; content.CanvasPosition = Vector2.zero; render() end }) end
 		for i, spec in specs do
-			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true)
+			local selected = i == (table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, section) or 1)
+			local button = mkButton(tabs, spec.text, spec.color, UDim2.fromOffset(80, 58), spec.onClick, true, selected)
 			button.LayoutOrder = i
 			local key = ({ "quest", "todo", "map_pin", "battle", "reward", "board", "quest" })[i]
-			button:SetAttribute("SelectedSection", i == (table.find({ "active", "auto", "field", "sea", "done", "tavern", "starter" }, section) or 1))
+			button:SetAttribute("SelectedSection", selected)
 			if H.hasIconArt(key) then
 				local icon = modelIcon(button, "FacilityArt", key, nil, 26, spec.text)
 				icon.Position = UDim2.new(0.5, -13, 0, 3)
@@ -20033,15 +20140,16 @@ function RENDERERS.quest()
 			end
 		end
 		-- 실제 폭에서 통합 기능 탭을 배치하고 줄바꿈 뒤 본문 시작 위치를 확보한다.
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitJournalTabs()
 			local width = tabs.AbsoluteSize.X
 			if not tabs.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 82), 1, #specs)
-			if lastColumns == cols then return end
-			lastColumns = cols
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
 			local rows = math.ceil(#specs / cols)
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 60)
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 60)
 			local height = rows * 60 + (rows - 1) * 4
 			if tabs.Size.Y.Offset ~= height then tabs.Size = UDim2.new(1, -6, 0, height) end
 		end
@@ -20418,7 +20526,9 @@ function RENDERERS.gwent()
 	})
 	add(function()
 		return H.tileGrid({
-			{ icon = "codex", title = "덱 짜기", sub = "카드를 골라 덱 구성", btn = "열기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck() end end },
+			{ icon = "route", title = "해상 작전실", sub = "지도자와 덱 상태 확인", btn = "열기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck(true, "hub") end end },
+			{ icon = "codex", title = "함대 편성", sub = "카드를 골라 덱 구성", btn = "열기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck(true, "deck") end end },
+			{ icon = "battle", title = "출항 준비", sub = "대결 방식 선택", btn = "열기", color = COLORS.gold, onClick = function() if H.openDeck then H.openDeck(true, "battle") end end },
 			{ icon = "cc0_shield", title = "연습전", sub = "기본 카드로 규칙 배우기", btn = "시작", color = COLORS.green, onClick = function()
 				if H.openDeck then H.openDeck(true) end
 				task.defer(function() if H.devCards and H.devCards.practice then H.devCards.practice() end end)
@@ -20459,6 +20569,7 @@ function RENDERERS.board()
 		local buttons = {}
 		for n, spec in {{ "visit", "주점 활동" }, { "jobs", "의뢰 장부" }, { "stories", "소문·이야기" }} do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.new(1/3, -4, 0, 48), function()
+				if page == spec[1] then return end
 				H.tavernMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.TextSize = 16
@@ -20697,12 +20808,53 @@ function RENDERERS.war()
 		end)
 	else
 		add(function() return mkHeader(content, "작전 의뢰") end)
-		if #(view.wars or {}) == 0 then
+		local filter = H.warFilter or "all"
+		local readyCount, recentCount = 0, 0
+		for _, c in view.wars or {} do
+			if c.blocked == nil and w == nil then readyCount += 1 end
+			if (c.cooldownRemaining or 0) > 0 and not (w and w.id == c.id) then recentCount += 1 end
+		end
+		add(function()
+			local bar = Instance.new("Frame")
+			bar.Name = "WarOperationFilters"
+			bar.BackgroundTransparency = 1
+			bar.Size = UDim2.new(1, -6, 0, 48)
+			local grid = Instance.new("UIGridLayout")
+			grid.CellPadding = UDim2.fromOffset(4, 4)
+			grid.SortOrder = Enum.SortOrder.LayoutOrder
+			grid.Parent = bar
+			for i, item in { {"all", "전체 " .. #(view.wars or {})}, {"ready", "출격 가능 " .. readyCount}, {"recent", "최근 완료 " .. recentCount} } do
+				local selected = filter == item[1]
+				local button = mkButton(bar, item[2], if selected then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
+					if selected then return end
+					H.warFilter = item[1]; content.CanvasPosition = Vector2.zero; render()
+				end, true, selected)
+				button.LayoutOrder = i
+				button:SetAttribute("SelectedSection", selected)
+			end
+			local lastWidth
+			local function fitWarFilters()
+				local width = bar.AbsoluteSize.X
+				if not bar.Parent or width <= 0 or width == lastWidth then return end
+				lastWidth = width
+				local cols = math.clamp(math.floor((width + 4) / 108), 1, 3)
+				grid.FillDirectionMaxCells = cols
+				grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 48)
+				local rows = math.ceil(3 / cols)
+				bar.Size = UDim2.new(1, -6, 0, rows * 48 + (rows - 1) * 4)
+			end
+			bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitWarFilters)
+			task.defer(fitWarFilters)
+			return bar
+		end)
+		if #(view.wars or {}) == 0 or (filter == "ready" and readyCount == 0) or (filter == "recent" and recentCount == 0) then
 			add(function() return mkLabel(content, "현재 선택할 작전이 없어요.", 16, INK_SOFT, false) end)
 		else
 			add(function()
 				local tiles = {}
 				for _, c in view.wars or {} do
+					if filter == "ready" and (c.blocked ~= nil or w ~= nil) then continue end
+					if filter == "recent" and ((c.cooldownRemaining or 0) <= 0 or (w and w.id == c.id)) then continue end
 					local summary = string.format("%d차수 · Lv.%d\n보상 %s코인", c.waves, c.minLevel, H.commas(c.coins))
 					if w and w.id == c.id then
 						summary ..= string.format("\n진행 %d/%d 완료", completed, c.waves)
@@ -20754,6 +20906,7 @@ function RENDERERS.battle()
 		for n, spec in sections do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather,
 				UDim2.new(1/3, -4, 0, 48), function()
+					if page == spec[1] then return end
 					H.battleMenuPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 				end, true, page == spec[1])
 			button.TextSize = 16
@@ -20972,20 +21125,22 @@ function RENDERERS.diplomacy()
 		grid.Parent = bar
 		for n, spec in {{ "relations", "외교·관계" }, { "world", "세계 정세" }, { "voyagers", "항해자" }} do
 			local button = mkButton(bar, spec[2], if page == spec[1] then COLORS.gold else COLORS.leather, UDim2.fromOffset(112, 54), function()
+				if page == spec[1] then return end
 				H.diplomacyPage = spec[1]; content.CanvasPosition = Vector2.zero; render()
 			end, true, page == spec[1])
 			button.LayoutOrder = n
 			button.TextSize = 17
 			button:SetAttribute("SelectedSection", page == spec[1])
 		end
-		local lastColumns
+		local lastColumns, lastWidth
 		local function fitDiplomacyIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			local cols = math.clamp(math.floor((width + 4) / 112), 1, 3)
-			if lastColumns == cols then return end
-			lastColumns = cols
-			grid.CellSize = UDim2.new(1 / cols, -4 * (cols - 1) / cols, 0, 54)
+			if lastColumns == cols and lastWidth == width then return end
+			lastColumns, lastWidth = cols, width
+			grid.FillDirectionMaxCells = cols
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 54)
 			local rows = math.ceil(3 / cols)
 			local height = rows * 54 + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
@@ -21729,6 +21884,7 @@ function H.renderTabs()
 		marker.Visible = selected
 		marker.Parent = b
 	end
+	H.lastTabLayoutId = nil -- 새 탭 인스턴스에 선택 위치를 다시 적용한다.
 	H.renderedTabGroup = g.name
 	H.renderedTabId = currentTab
 	H.layoutBook()
@@ -24237,6 +24393,8 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 		and H.visitFacility == origin and not sectionPage and not H.tradeBookOpenRequested and not H.galleryBookOpenRequested and not focusTop then
 		return
 	end
+	-- 닫았다 다시 여는 경우에만 선택 탭을 다시 보이게 한다. 열린 창의 직접 스크롤은 보존한다.
+	if not main.Visible then H.lastTabLayoutId = nil end
 	-- [탭 위치 기억] 실행 중 같은 항구의 일반 탭만 저장한다. 명시적 지도/상세/은행 이동은 기존 위치가 우선이다.
 	if view and view.player and TAB_NAME[tabId] then
 		local port = view.player.portId
