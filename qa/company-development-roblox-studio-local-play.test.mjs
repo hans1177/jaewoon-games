@@ -5105,6 +5105,16 @@ test('Studio continues reviewed menu diagnostics only through a verified reset b
   }
 });
 
+test('Studio normalizes missing candidate ref before every main or candidate branch decision',()=>{
+  const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const normalized=workflow.match(/\(\[string\]\$env:STUDIO_CANDIDATE_REF\) -(?:eq|ne) ''/g)||[];
+  assert.equal(normalized.length,5);
+  assert.doesNotMatch(workflow,/(?<!\))\$env:STUDIO_CANDIDATE_REF -(?:eq|ne) ''/);
+  assert.ok(workflow.includes("if (([string]$env:STUDIO_CANDIDATE_REF) -ne '') {\n            $prJson = & gh pr view"));
+  assert.ok(workflow.includes("STUDIO_CANDIDATE_REF_INVALID"));
+  assert.ok(workflow.includes("STUDIO_CANDIDATE_PR_IDENTITY_MISMATCH"));
+});
+
 test('Studio guards live main at launch and archives stale evidence without current promotion',()=>{
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
   const launch=workflow.indexOf('STUDIO_STALE_SOURCE_AT_LAUNCH');
