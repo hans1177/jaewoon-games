@@ -12236,6 +12236,42 @@ function FieldScene.start(opts)
 						bob, lean = 0.22 * (1 - math.clamp((ph - 0.25) / 0.2, 0, 1)), -0.55
 					end
 				end
+				-- [양발 지형 접지] 가까운 R15 적의 실제 발 아래 충돌 표면을 저빈도로 읽는다.
+				-- 물·수직면·과도한 높이차는 제외하고 이동/피해 판정 및 모델 피벗은 변경하지 않는다.
+				do
+					local eligible = not e.fm.r6 and flat.Magnitude <= (if visualMobile then 38 else 65)
+						and not charging and not evading and not e.bossCast
+						and (st == "IDLE" or st == "RUN" or st == "ANTICIPATION" or st == "ATTACK" or st == "RECOVERY" or st == "BLOCK")
+					if eligible then
+						if now >= (e.nextFootAt or 0) then
+							e.nextFootAt = now + (if visualMobile then 0.22 else 0.12)
+							if not e.footRay then
+								e.footRay = RaycastParams.new()
+								e.footRay.FilterType = Enum.RaycastFilterType.Exclude
+								e.footRay.RespectCanCollide = true
+								e.footRay.IgnoreWater = false
+							end
+							e.footRay.FilterDescendantsInstances = { e.model, char }
+							local floorY = e.root.Position.Y - (e.groundOffset or 0)
+							e.fm.footTargetL, e.fm.footTargetR = Vector3.zero, Vector3.zero
+							for side = 1, 2 do
+								local foot = e.model:FindFirstChild(if side == 1 then "LeftFoot" else "RightFoot")
+								if not foot or not foot:IsA("BasePart") then continue end
+								local hit = workspace:Raycast(Vector3.new(foot.Position.X, floorY + 1.3, foot.Position.Z), Vector3.new(0, -2.6, 0), e.footRay)
+								if not hit or hit.Material == Enum.Material.Water or hit.Normal.Y < 0.65
+									or math.abs(hit.Position.Y - floorY) > 0.9 then continue end
+								local normal = e.root.CFrame:VectorToObjectSpace(hit.Normal)
+								local target = Vector3.new(math.clamp(hit.Position.Y - floorY, -0.6, 0.6),
+									math.clamp(math.atan2(normal.Z, normal.Y), -0.35, 0.35),
+									math.clamp(-math.atan2(normal.X, normal.Y), -0.35, 0.35))
+								if side == 1 then e.fm.footTargetL = target else e.fm.footTargetR = target end
+							end
+						end
+					else
+						e.nextFootAt = 0
+						e.fm.footTargetL, e.fm.footTargetR = Vector3.zero, Vector3.zero
+					end
+				end
 				FM.actor(e.fm, st, ph, visualDt, e.boss, if e.boss then 1.45 else 1.35, CFrame.new(0, bob, 0) * CFrame.Angles(lean, 0, roll),
 					(kindId == "archer" or e.throwAsset ~= nil) and wish < 0,
 					if e.bossCast and st == "ANTICIPATION" then e.bossCast.id
