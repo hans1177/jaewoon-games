@@ -688,6 +688,30 @@ def inspect(path, kind=None):
             rep["warn"].append(f"애니 {a['name']}: 관절 반대로 꺾임 {', '.join(a['reversed'])}")
         if a.get("sliding"):
             rep["warn"].append(f"애니 {a['name']}: 발 미끄럼(흔들림 {a['slip']})")
+    # [품질 개선 방향] 기존 검사 수치에서 조치 후보만 산출한다.
+    # 자동 가공·원본 쓰기·등록 승격은 하지 않는다.
+    improvements = []
+    if rep["fail"]:
+        improvements.append({"priority": "BLOCKER", "action": "REPAIR_MESH_OR_SKIN", "reason": "기존 실패 원인 복구 후 재검사"})
+    if f.get("flippedEdges", 0) > max(3, rep["tris"] * 0.01) or f.get("degenerate", 0) > max(5, rep["tris"] * 0.02) or f.get("floatingBits"):
+        improvements.append({"priority": "REVIEW", "action": "REVIEW_GEOMETRY", "reason": "면 방향·찌그러진 면·분리 조각 확인"})
+    if rep.get("originOff", 0) > 0.15:
+        improvements.append({"priority": "REVIEW", "action": "FIX_ORIGIN_CANDIDATE", "reason": "기존 fix 후보에서 발밑 원점 확인"})
+    if joints and (rig == "?" or miss or rep.get("weights", {}).get("over4")):
+        improvements.append({"priority": "REVIEW", "action": "REVIEW_RIG", "reason": "리그 표준 및 스킨 연결 보존"})
+    if rep["tris"] > b["tris"]:
+        skin_or_morph = bool(joints) or any("skin" in n for n in g.j.get("nodes", [])) or any(
+            p.get("targets") for mesh in g.j.get("meshes", []) for p in mesh.get("primitives", []))
+        improvements.append({"priority": "OPTIMIZE", "action": "REVIEW_PROTECTED_GEOMETRY" if skin_or_morph else "MOBILE_STATIC_CANDIDATE",
+                             "reason": f"삼각형 {rep['tris']}/{b['tris']} — 보호 구조 유지 및 전후 비교"})
+    if any(max(t.get("w", 0), t.get("h", 0)) > b["tex"] for t in rep["textures"]):
+        improvements.append({"priority": "OPTIMIZE", "action": "TEXTURE_SIZE_CANDIDATE", "reason": f"기존 텍스처 예산 {b['tex']}px 대비 전후 시각 비교"})
+    if any(t.get("palette") or t.get("colorProblem") or t.get("bright", 0.5) < 0.06 for t in rep["textures"]) or white:
+        improvements.append({"priority": "REVIEW", "action": "REVIEW_ORIGINAL_MATERIAL", "reason": "원본 색·재질 증빙 확인, 임의 재색칠 금지"})
+    if any(a.get("windupShort") or a.get("reversed") or a.get("sliding") for a in anims):
+        improvements.append({"priority": "REVIEW", "action": "REVIEW_ANIMATION", "reason": "예고·관절·접지 모션 재검사"})
+    rep["improvementPlan"] = {"actions": improvements, "sourceWrite": False,
+                              "runtimeVerified": False, "requiresExistingVisualFitReview": True}
     rep["markers"] = "glTF 에는 키프레임 표시(Step·Hit)가 저장되지 않음 → Roblox 애니 편집기에서 넣기"
     return rep
 
@@ -725,6 +749,8 @@ def show(rep):
         L.append(f"- ⚠️ 애니 {k} {len(names)}개: {', '.join(names[:6])}{' …' if len(names) > 6 else ''}")
     if not rep["fail"] and not rep["warn"]:
         L.append("- ✅ 문제 없음")
+    for action in rep.get("improvementPlan", {}).get("actions", []):
+        L.append(f"- 개선 후보 [{action['priority']}] {action['reason']}")
     return "\n".join(L)
 
 
