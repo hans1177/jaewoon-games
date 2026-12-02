@@ -3409,7 +3409,8 @@ test('오너 자체 주민 외형 예외는 복장 헤어 착용 장신구에만
   assert.ok(upload.includes("sourceLicense.license !== 'CC0-1.0' && !projectResidentAppearance"));
   assert.ok(upload.includes('sourceLicense.reviewedSha256 !== digest'));
   assert.ok(upload.includes('R15_PROJECT_APPEARANCE_GEOMETRY_PBR_INVALID'));
-  assert.ok(upload.includes('triangles > 10000 || triangles !== sourceLicense.triangles'));
+  assert.ok(upload.includes('const beardLimit = ') && upload.includes(' ? 6000 : 10000;'));
+  assert.ok(upload.includes('triangles <= 0 || triangles > beardLimit || triangles !== sourceLicense.triangles'));
   const wanted=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
   assert.ok(wanted.includes('0 < geometry["triangles"] <= 10000'));
   assert.ok(upload.includes('sourceLicense.visualQualityApproved !== true'));
@@ -3427,7 +3428,7 @@ test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing
     'from pathlib import Path',
     'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
     'fns=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("blob_sha","check_model_proof")]',
-    'ns={"hashlib":hashlib,"json":json,"os":os,"re":re,"MAX_PROOF":262144,"MAX_MODEL":20971520}',
+    'ns={"hashlib":hashlib,"json":json,"os":os,"re":re,"struct":struct,"MAX_PROOF":262144,"MAX_MODEL":20971520}',
     'exec(compile(ast.Module(body=fns,type_ignores=[]),"proof","exec"),ns)',
     'check=ns["check_model_proof"]; blob=ns["blob_sha"]',
     'with tempfile.TemporaryDirectory() as temp:',
