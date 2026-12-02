@@ -154,6 +154,8 @@ class Builder:
    m0=2*a*d/(a+d) if a*d>0 else 0.
    m1=2*b*d/(b+d) if b*d>0 else 0.
    w=(2*t**3-3*t**2+1)*widths[i]+(t**3-2*t*t+t)*m0+(-2*t**3+3*t*t)*widths[i+1]+(t**3-t*t)*m1
+   # 거북선은 기존 평저 횡단면을 유지한다.
+   if self.refit and self.id=='geobukseon':w=widths[i]*(1-t)+widths[i+1]*t
    return (q*self.L*.48,ys[i]*(1-t)+ys[i+1]*t+stem_up,self.B*.5*self.width(q)*w)
   return (q*self.L*.48,ys[int(level)]+stem_up,self.B*.5*self.width(q)*widths[int(level)])
  def hull(self):
@@ -275,7 +277,9 @@ class Builder:
    if self.form in ('reed','outrigger','low') or stage==1:
     for side in (-1,1):
      for lev in (2,3):
-      self.path([[self.hull_cross(q,lev)[0],self.hull_cross(q,lev)[1],side*(self.hull_cross(q,lev)[2]+B*.015)] for q in Q],B*(.019+(.004*stage+(.005 if stage==3 else 0))*self.shape_strength),'rope' if self.form=='reed' else 'darkwood',8)
+      offset=.005 if self.id=='kobaya' else .015
+      gain=(.002*stage+(.002 if stage==3 else 0)) if self.id=='kobaya' else (.004*stage+(.005 if stage==3 else 0))
+      self.path([[self.hull_cross(q,lev)[0],self.hull_cross(q,lev)[1],side*(self.hull_cross(q,lev)[2]+B*offset)] for q in Q],B*(.019+gain*self.shape_strength),'rope' if self.form=='reed' else 'darkwood',8)
    else:
     # 곡면 외판: 구리색 선저와 철판 중단부를 구분. 포문은 덮지 않는다.
     self.role='armor'
@@ -291,7 +295,8 @@ class Builder:
        mat=('bronze' if (k+lev)%4 else 'olive') if stage==2 else ('iron' if (k+lev)%3 else 'black')
        # 기존 곡면 외판에 실제 두께와 닫힌 측면을 준다. 포문 위치는 보존.
        inner=[[x,y,z-side*B*.010] for x,y,z in corners]
-       outer=[[x,y,z+side*B*(.008 if stage==2 else .019)*self.shape_strength] for x,y,z in corners]
+       relief=(.006 if stage==2 else .009) if self.id in ('panokseon','sekibune','javanese_jong') else (.008 if stage==2 else .019)
+       outer=[[x,y,z+side*B*relief*self.shape_strength] for x,y,z in corners]
        faces=[(0,2,1),(0,3,2),(4,5,6),(4,6,7)]
        for edge in range(4):
         nxt=(edge+1)%4;faces.extend(((edge,nxt,nxt+4),(edge,nxt+4,edge+4)))
@@ -375,6 +380,7 @@ class Builder:
        'carronade':(.051,.027,.024,'black'),
        'steam_gun':(.090,.020,.016,'bronze'),
       }[cannon]
+      if self.id in ('panokseon','sekibune') and cannon=='culverin':length=.095
       if self.shape_strength<1.:
        length=.067+(length-.067)*self.shape_strength;radius=.014+(radius-.014)*self.shape_strength
       B=self.B; start=z+side*.015*B; end=z+side*length*B
@@ -426,19 +432,20 @@ class Builder:
      rr=zz/(.49*B);yy=dy+B*.082+B*.27*(1-rr*rr)**.70
      material='olive' if (int((xx+L)*20/L)+int((zz+B)*10/B))%4 else 'bronze'
      if self.refit:
-      # 기존 등판 타일을 지붕 곡면에 맞춰 경사지게 가공한다. 역사적 철갑 확정 표현은 아님.
+      # 기존 등판의 곡면과 타일 영역을 보존. 날카로운 수직 모서리 대신 낮은 경사 이음.
+      # 역사적 철갑 여부를 새롭게 단정하지 않는다.
       outline=[(-.48,-.5),(.48,-.5),(.5,0),(.38,.5),(-.38,.5),(-.5,0)]
-      ring=[]
-      for u,w in outline:
-       px=xx+u*L*.038;pz=zz+w*B*.064
-       py=dy+B*.071+B*.27*(1-(pz/(.49*B))**2)**.70
-       ring.append([px,py,pz])
-      tile=ring+[[px,py+B*.013,pz] for px,py,pz in ring]
+      tile=[]
+      for inset,lift in ((1.,.067), (1.,.073), (.86,.080)):
+       for u,w in outline:
+        px=xx+inset*u*L*.038;pz=zz+inset*w*B*.064
+        py=dy+B*lift+B*.27*(1-(pz/(.49*B))**2)**.70
+        tile.append([px,py,pz])
       faces=[]
-      for i in range(1,5):
-       faces.extend(((0,i,i+1),(6,i+7,i+6)))
-      for i in range(6):
-       j=(i+1)%6;faces.extend(((i,j+6,j),(i,i+6,j+6)))
+      for i in range(1,5):faces.extend(((0,i,i+1),(12,i+13,i+12)))
+      for base in (0,6):
+       for i in range(6):
+        j=(i+1)%6;faces.extend(((base+i,base+i+6,base+j+6),(base+i,base+j+6,base+j)))
       self.add(tile,faces,material)
      else:self.box(xx,yy,zz,L*.038,B*.012,B*.064,material)
    self.path([[xx,dy+B*.37,0] for xx in np.linspace(-.37*L,.33*L,26)],B*.023,'gold',7)
@@ -447,25 +454,25 @@ class Builder:
      yy=dy+B*.09+B*.27*(1-(zz/(.49*B))**2)**.70
      self.beam([xx,yy,zz],[xx,yy+B*.045,zz],B*.012,'iron',6)
    if self.refit:
-    # 기존 용두의 목·머리·뿔·눈을 같은 크기 안에서 가공: 주둥이, 턱, 눈썹과 갈기 분리.
-    self.beam([L*.39,dy+B*.24,0],[L*.51,dy+B*.29,0],B*.095,'red',12,r2=B*.073)
-    head=trimesh.creation.icosphere(subdivisions=2 if self.mobile else 3,radius=1.)
-    v=head.vertices.copy();x=v[:,0].copy()
+    # 용두의 승인 목·뿔 외곽은 그대로 두고 머리 내부 곡면만 조각한다.
+    self.beam([L*.39,dy+B*.24,0],[L*.52,dy+B*.29,0],B*.095,'red',12)
+    head=trimesh.creation.icosphere(subdivisions=2,radius=1.)
+    v=head.vertices.copy();x=v[:,0].copy();h=v[:,1].copy()
+    s=self.shape_strength
     v[:,0]=L*.52+B*.11*x
-    v[:,1]=dy+B*(.31+v[:,1]*.074-.012*np.maximum(x,0))
-    v[:,2]*=B*(.10-.025*np.maximum(x,0))
+    v[:,1]=dy+B*(.31+.075*h*(1.-.08*s*np.maximum(x,0)))
+    v[:,2]*=B*.10*(1.-.12*s*np.maximum(x,0))
     self.add(v,head.faces,'gold')
-    # 주둥이와 하악은 기존 머리 끝 범위 내에서 구별. 검은 입선은 조각 홈처럼 보이게 한다.
-    self.sphere([L*.52+B*.076,dy+B*.306,0],[B*.052,B*.036,B*.060],'bronze',2)
-    self.sphere([L*.52+B*.066,dy+B*.251,0],[B*.046,B*.020,B*.045],'red',1 if self.mobile else 2)
+    # 기존 용두 표면에 밀착한 얕은 입선 및 눈. 추가 주둥이 덩어리로 외곽을 늘리지 않는다.
     for side in (-1,1):
-     self.path([[L*.52+B*.015,dy+B*.276,side*B*.070],[L*.52+B*.065,dy+B*.276,side*B*.056],[L*.52+B*.11,dy+B*.286,side*B*.028]],B*.008,'black',6)
-     self.sphere([L*.52+B*.021,dy+B*.344,side*B*.087],[B*.025,B*.021,B*.013],'black',1 if self.mobile else 2)
-     self.path([[L*.52-B*.021,dy+B*.365,side*B*.081],[L*.52+B*.020,dy+B*.376,side*B*.087],[L*.52+B*.053,dy+B*.356,side*B*.070]],B*.012,'bronze',6)
-     self.beam([L*.49,dy+B*.35,side*B*.07],[L*.48,dy+B*.416,side*B*.08],B*.025,'gold',8,r2=B*.015)
-     self.beam([L*.48,dy+B*.416,side*B*.08],[L*.47,dy+B*.47,side*B*.08],B*.015,'gold',7,r2=B*.004)
-     for j in range(3):
-      self.beam([L*.49-j*L*.009,dy+B*(.31-j*.013),side*B*.066],[L*.48-j*L*.011,dy+B*(.354-j*.012),side*B*.084],B*.014,'red',6,r2=B*.006)
+     mouth=[]
+     for u in np.linspace(.12,.78,7):
+      h=-.26+.06*u
+      z=math.sqrt(max(0.,1.-u*u-h*h))*.10*(1.-.12*s*u)
+      mouth.append([L*.52+B*.11*u,dy+B*(.31+.075*h*(1.-.08*s*u)),side*B*z])
+     self.path(mouth,B*.0035,'darkwood',5)
+     self.beam([L*.49,dy+B*.35,side*B*.07],[L*.47,dy+B*.47,side*B*.08],B*.025,'gold')
+     self.sphere([L*.55,dy+B*.32,side*B*.06],[B*.02,B*.02,B*.025],'black',1)
    else:
     self.beam([L*.39,dy+B*.24,0],[L*.52,dy+B*.29,0],B*.095,'red',12)
     self.sphere([L*.52,dy+B*.31,0],[B*.11,B*.075,B*.10],'gold',2)
@@ -742,6 +749,7 @@ class Builder:
   NX,NY=(14,8) if self.mobile else (22,12);v=[];f=[]; L,B=self.L,self.B
   shrink=.18
   refined=bool(self.refit)
+  soft_seams=bool(self.refit and self.id in ('panokseon','sekibune','kobaya'))
   for j in range(NY+1):
    vj=j/NY; yy=y_bottom+(y_top-y_bottom)*vj
    halfspan=span*.5*(1-shrink*(1-vj))
@@ -757,6 +765,10 @@ class Builder:
      target=x+B*(.29*tension+folds*math.sin(math.pi*vj)*(.45+.55*edge))*(1 if (int(x*10)%2) else -1)
      # 기존 봉합 외곽과 활대 연결은 유지하며 내부 곡률만 변경.
      xx+=(target-xx)*self.shape_strength*tension
+    if soft_seams:
+     # 공용 곡면의 경계는 보존하고 내부의 잔주름만 줄인다.
+     direction=1 if (int(x*10)%2) else -1
+     xx-=B*.025*math.sin(u*math.pi*4+vj*6)*math.sin(math.pi*u)*math.sin(math.pi*vj)*direction*self.shape_strength
     if torn and vj<.25 and (i%5 in (0,1)):yy2+=(.25-vj)*B*.35
     v.append([xx,yy2,zz])
   for j in range(NY):
@@ -768,13 +780,13 @@ class Builder:
   self.beam([x,y_bottom,-span*.38],[x,y_bottom,span*.38],B*.012,'rope',6)
   # 실측 천 표면의 격자 정점에 봉합선을 직접 부착. 공중에 뜨던 직선 줄 제거.
   for i in ([3,6,9,12] if self.mobile else [3,6,9,12,15,18]):
-   self.path([np.array(v[j*(NX+1)+i])+[B*.004,0,0] for j in range(1,NY)],B*.004,'sailshade',4)
+   self.path([np.array(v[j*(NX+1)+i])+[B*(.0015 if soft_seams else .004),0,0] for j in range(1,NY)],B*(.0025 if soft_seams else .004),'sail2' if soft_seams else 'sailshade',4)
   # 폭풍 대비 리프 밧줄: 불필요한 원형 장식 대신 천의 곡면을 따라서 매듭 배치.
   for j in ((3,6) if self.mobile else (4,7)):
-   self.path([np.array(v[j*(NX+1)+i])+[B*.007,0,0] for i in range(1,NX)],B*.006,'sailshade',4)
+   self.path([np.array(v[j*(NX+1)+i])+[B*(.0025 if soft_seams else .007),0,0] for i in range(1,NX)],B*(.0035 if soft_seams else .006),'sail2' if soft_seams else 'sailshade',4)
    for i in ((3,6,9,12) if self.mobile else (4,8,12,16,20)):
-    p=np.array(v[j*(NX+1)+i]);p[0]+=B*.009
-    self.beam(p,p+[B*.02,-B*.07,0],B*.0045,'rope',5)
+    p=np.array(v[j*(NX+1)+i]);p[0]+=B*(.004 if soft_seams else .009)
+    self.beam(p,p+[B*(.008 if soft_seams else .02),-B*(.044 if soft_seams else .07),0],B*(.003 if soft_seams else .0045),'rope',5)
   for s in (-1,1):
    self.beam([x,y_top,s*span*.54],[x,self.deck_y,s*min(self.B*.43,span*.52)],B*.006,'rope',5)
   if accent:
@@ -1002,14 +1014,42 @@ class Builder:
    # 일본 고바야 전용 낮은 방패판과 선수 중앙 감시기.
    for side in (-1,1):
     for q in np.linspace(-.37,.35,9):
-     self.box(q*L,D+B*.09,side*B*.35,L*.026,B*.22,B*.038,'wood')
-   self.beam([L*.32,D+B*.02,0],[L*.32,D+B*.45,0],B*.031,'darkwood')
+     if self.refit:
+      # 낮은 방패판 18개의 기존 크기와 배치를 보존하고 목재 수직 모서리를 면취한다.
+      center=np.array([q*L,D+B*.09,side*B*.35])
+      half=np.array([L*.013,B*.11,B*.019])
+      ring=((- .86,-1.),(.86,-1.),(1.,-.86),(1.,.86),(.86,1.),(-.86,1.),(-1.,.86),(-1.,-.86))
+      v=[center+half*np.array([u,y,w]) for y in (-1.,1.) for u,w in ring]
+      f=[]
+      for i in range(1,7):f.extend(((0,i,i+1),(8,i+9,i+8)))
+      for i in range(8):
+       j=(i+1)%8;f.extend(((i,i+8,j+8),(i,j+8,j)))
+      self.add(v,f,'wood')
+     else:self.box(q*L,D+B*.09,side*B*.35,L*.026,B*.22,B*.038,'wood')
+   if self.refit:
+    # 기존 선수 감시기둥은 높이/최대 반경을 유지하고 끝만 가늘게 정리한다.
+    self.beam([L*.32,D+B*.02,0],[L*.32,D+B*.45,0],B*.031,'darkwood',8,r2=B*.025)
+   else:self.beam([L*.32,D+B*.02,0],[L*.32,D+B*.45,0],B*.031,'darkwood')
   elif self.id=='sekibune':
    # 세키부네는 선수 높은 방패판, 고바야보다 두껍고 높은 상갑판 울타리.
    for side in (-1,1):
     for q in np.linspace(-.32,.33,11):
-     self.box(q*L,D+B*.20,side*B*.39,L*.025,B*.35,B*.055,'darkwood')
-     self.box(q*L,D+B*.32,side*B*.418,L*.014,B*.08,B*.015,'bronze')
+     if self.refit:
+      # 승인 방패판 22개의 높이·위치·최대 두께 보존. 수직 목재 모서리만 면취한다.
+      center=np.array([q*L,D+B*.20,side*B*.39])
+      half=np.array([L*.0125,B*.175,B*.0275])
+      ring=((- .80,-1.),(.80,-1.),(1.,-.80),(1.,.80),(.80,1.),(-.80,1.),(-1.,.80),(-1.,-.80))
+      v=[center+half*np.array([u,y,w]) for y in (-1.,1.) for u,w in ring]
+      f=[]
+      for i in range(1,7):f.extend(((0,i,i+1),(8,i+9,i+8)))
+      for i in range(8):
+       j=(i+1)%8;f.extend(((i,i+8,j+8),(i,j+8,j)))
+      self.add(v,f,'darkwood')
+      # 금속 결구는 기존 판 표면 가까이 낮추고 목재 경계의 과도한 명암을 줄인다.
+      self.box(q*L,D+B*.32,side*B*.416,L*.012,B*.075,B*.009,'bronze')
+     else:
+      self.box(q*L,D+B*.20,side*B*.39,L*.025,B*.35,B*.055,'darkwood')
+      self.box(q*L,D+B*.32,side*B*.418,L*.014,B*.08,B*.015,'bronze')
   elif self.id=='zaruk':
    # 자루크: 좁은 연안 어선 특유 작은 곡선 선수와 어구 묶음.
    self.path([[L*.35+i*L*.024,D+B*(.07+.02*i*i),0] for i in range(5)],B*.05,'wood',9)
@@ -1026,15 +1066,25 @@ class Builder:
    for q in np.linspace(-.30,.24,7):
     self.box(q*L,D+B*.48,0,L*.016,B*.20,B*.60,'wood')
     if self.refit:
-     # 판옥선: 높은 전투 갑판의 가로보 끝과 붉은 난간 지지목을 강조.
+     # 판옥선: 기존 가로보 끝의 결구를 낮고 둥근 모서리로 정리. 높은 전투 갑판을 보존.
      for side in (-1,1):
-      self.box(q*L,D+B*.49,side*B*.32,L*.022,B*.14,B*.055,'red')
-      self.beam([q*L,D+B*.39,side*B*.30],[q*L+L*.025,D+B*.50,side*B*.32],B*.013,'darkwood',7)
+      self.box(q*L,D+B*.49,side*B*.306,L*.016,B*.11,B*.034,'red')
+      self.beam([q*L,D+B*.405,side*B*.29],[q*L+L*.014,D+B*.49,side*B*.306],B*.008,'wood',7,r2=B*.006)
   elif self.id in ('treasure_ship','javanese_jong'):
    # 다층 격벽·중국 보선과 자바 종을 구분하는 선미루·화물용 가로빔.
    for i in range(9):
     x=-L*.33+i*L*.07
-    self.box(x,D+B*.07,0,L*.017,B*.12,B*.60,'darkwood')
+    if self.refit and self.id=='javanese_jong':
+     # 기존 격벽 9개의 최대 크기는 유지하고 모서리를 낮게 면취한다.
+     center=np.array([x,D+B*.07,0]);half=np.array([L*.0085,B*.06,B*.30])
+     ring=((- .82,-1.),(.82,-1.),(1.,-.82),(1.,.82),(.82,1.),(-.82,1.),(-1.,.82),(-1.,-.82))
+     v=[center+half*np.array([u,h,w]) for w in (-1.,1.) for u,h in ring]
+     f=[]
+     for k in range(1,7):f.extend(((0,k+1,k),(8,k+8,k+9)))
+     for k in range(8):
+      j=(k+1)%8;f.extend(((k,j,j+8),(k,j+8,k+8)))
+     self.add(v,f,'darkwood')
+    else:self.box(x,D+B*.07,0,L*.017,B*.12,B*.60,'darkwood')
    for side in (-1,1):
     for k in range(7):
      x=-L*.40+k*L*.053
@@ -1052,10 +1102,12 @@ class Builder:
     for x in (-L*.35,-L*.27,-L*.19):
      self.beam([x,D+B*.29,-B*.37],[x,D+B*.29,B*.37],B*.025,'pine',8)
      if self.refit:
-      # 자바 종: 보선의 금장 대신 두꺼운 목재 적재 프레임과 로프 결구.
+      # 자바 종: 기존 적재 가로보에 맞닿는 목재 결구와 낮은 로프 감기. 기존 외곽 안에서 가공.
       for side in (-1,1):
-       self.beam([x,D+B*.07,side*B*.34],[x,D+B*.29,side*B*.37],B*.025,'darkwood',8)
-       self.path([[x-L*.012,D+B*.27,side*B*.36],[x,D+B*.31,side*B*.38],[x+L*.012,D+B*.27,side*B*.36]],B*.012,'rope',6)
+       self.beam([x,D+B*.07,side*B*.34],[x,D+B*.29,side*B*.365],B*.019,'darkwood',8,r2=B*.016)
+       for turn in (-1,1):
+        px=x+turn*B*.009
+        self.path([[px,D+B*.269,side*B*.350],[px,D+B*.285,side*B*.374],[px,D+B*.304,side*B*.350]],B*.006,'rope',6)
   elif self.id in ('coracora','prau'):
    for side in (-1,1):
     for i in range(5):
@@ -1159,11 +1211,13 @@ class Builder:
     # 12각도 검사에서 전 후보의 거친 경계가 검출됨: 미세 노멀을 저역화하고 강도를 낮춘다.
     normal=maps['n'].filter(ImageFilter.GaussianBlur(radius=1.0 if self.mobile else 1.6))
     strength=self.surface_strength*{'wood':.34,'iron':.28,'cloth':.22}[kind]*self.relief_strength
+    if self.id=='geobukseon' and kind in ('wood','iron'):strength*=.65
     if self.repair_causes=={'LOW_MEAN_GAIN'}:strength=min(.40,strength*(1.+.08*self.repair_round))
     maps['n']=Image.blend(Image.new('RGB',normal.size,(128,128,255)),normal,strength)
     # 출처 색상으로 함종 팔레트를 덮지 않고 원본 색에 중립 명암만 곱한다.
     luminance=np.asarray(maps['bc'].convert('L').filter(ImageFilter.GaussianBlur(radius=.7)),dtype=float)
     contrast=(.12+.12*self.surface_strength)*self.relief_strength
+    if self.id=='geobukseon' and kind in ('wood','iron'):contrast*=.85
     if self.repair_causes=={'LOW_MEAN_GAIN'}:contrast=min(.30,contrast+.02*self.repair_round)
     neutral=np.clip(248.+(luminance-luminance.mean())*contrast,232.,255.)
     maps['bc']=Image.fromarray(np.rint(neutral).astype(np.uint8),'L').convert('RGB')
@@ -1238,6 +1292,9 @@ class Builder:
      if mat in ('sail','sail2','sailbright','ivory','cream','white','lightgold'):rgb*=.90+.05*self.surface_strength
      elif mat in ('seam','rig','rope','darkwood'):rgb+=(np.asarray(PALETTE['wood'][:3],dtype=float)-rgb)*(.10+.10*(1.-self.surface_strength))
      elif mat=='black' and role in ('armor','cannons'):rgb+=(np.asarray(PALETTE['iron'][:3],dtype=float)-rgb)*.28
+     if self.id=='sekibune' and mat in ('ivory','sail','sail2','sailbright','window'):rgb*=.97
+     if self.id=='kobaya' and mat in ('ivory','sail','sail2','sailbright','window','pale','decklight'):rgb*=.94
+     if self.id=='javanese_jong' and mat in ('rope','seam','darkwood'):rgb+=(np.asarray(PALETTE['wood'][:3],dtype=float)-rgb)*.08
      if self.repair_round:
       if 'DARK_AREA_INCREASED' in self.repair_causes:rgb+=np.maximum(0.,112.-rgb)*(.09*self.repair_round)
       if 'BRIGHT_AREA_INCREASED' in self.repair_causes:rgb-=np.maximum(0.,rgb-175.)*(.12*self.repair_round)
