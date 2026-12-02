@@ -5960,7 +5960,6 @@ test('주점 활동은 단일 메뉴에 통합하고 기존 항구 진입 및 �
   const visit=board.split('if page == "visit" then')[1].split('-- 4) 소문에서 나온 선택 사건')[0];
   assert.ok(!harbor.includes('if page == "tavern" then'));
   assert.ok(!harbor.includes('{ "주점", "tavern", "crew" }'));
-  assert.ok(harbor.includes('local rows = math.ceil(5 / cols)'));
   for(const action of ['Rumor','Feast','BuyMap','TavernRumor','TavernDrink','TavernTalk','TavernStranger']) {
     assert.ok(visit.includes('call("'+action+'"'),action);
     assert.equal(game.split('call("'+action+'"').length-1,1,action);
@@ -5970,4 +5969,62 @@ test('주점 활동은 단일 메뉴에 통합하고 기존 항구 진입 및 �
   assert.ok(visit.includes('일반 소문 듣기'));
   assert.match(game,/if tabId == "harbor" and sectionPage == "tavern" then\s+tabId = "board"\s+H\.tavernMenuPage = "visit"/);
   assert.match(game,/elseif tabId == "board" then\s+tabId = "quest"\s+sectionPage = "tavern"/);
+});
+
+test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 항구의 기존 진입을 보존한다', () => {
+  const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
+  const harbor=game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.crew()')[0];
+  const market=game.split('function RENDERERS.market()')[1].split('function RENDERERS.route()')[0];
+  const guild=market.split('if page == "guild" then')[1].split('if page == "news" then')[0];
+  const news=market.split('if page == "news" then')[1].split('-- 거래소 등록 수량')[0];
+  assert.ok(harbor.includes('local rows = math.ceil(4 / cols)'));
+  assert.ok(!harbor.includes('if page == "trade" then'));
+  assert.ok(!harbor.includes('길드 의뢰 보드'));
+  assert.ok(harbor.includes('call("Resupply", { what = "both" })'));
+  assert.ok(harbor.includes('call("SetAuto", { key = "supplies", value = v })'));
+  assert.ok(market.includes('{ "guild", "길드 의뢰" }'));
+  assert.ok(market.includes('{ "news", "교역 소식" }'));
+  assert.ok(!market.includes('if page == "guild" and not hasGuild'));
+  assert.ok(guild.includes('if hasGuild then'));
+  assert.ok(guild.includes('for _, b in view.board or {} do'));
+  for(const action of ['AcceptContract','TurnInContract','AcceptBounty','TurnInBounty']) {
+    assert.ok(guild.includes('call("'+action+'"'),action);
+    assert.equal(game.split('call("'+action+'"').length-1,1,action);
+  }
+  assert.ok(news.includes('call("BuyRareLot", {})'));
+  assert.equal(game.split('call("BuyRareLot"').length-1,1);
+  for(const name of ['TradeFunRank','TradeFunRareLot','TradeFunFestivals','TradeFunRival']) assert.ok(news.includes(name),name);
+  assert.match(game,/if tabId == "harbor" and sectionPage == "trade" then\s+tabId = "market"\s+sectionPage = "news"/);
+  assert.match(game,/elseif tabId == "market" and table.find\(\{ "guild", "board", "post", "news", "mail" \}, sectionPage\) then\s+H\.marketPage = sectionPage/);
+});
+
+ test('선단 구매·보유함 관리·출항 보급은 담당 메뉴에 분리한다',()=>{
+ const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
+ const harbor=game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.crew()')[0];
+ const captain=game.split('function RENDERERS.status()')[1].split('local function renderYard(page)')[0];
+ const yard=game.split('local function renderYard(page)')[1].split('function openYardHall()')[0];
+ for(const action of ['HireCrew','BuySupplies']) { assert.ok(harbor.includes('call("'+action+'"')); assert.ok(!yard.includes('call("'+action+'"')); }
+ for(const action of ['SetFlagship','SellFleetShip','DismissEscort']) { assert.ok(captain.includes('call("'+action+'"')); assert.ok(!yard.includes('call("'+action+'"')); }
+ for(const action of ['BuyEscort','BuyFleetShip','BuyShip','Repair']) assert.ok(yard.includes('call("'+action+'"'));
+ assert.ok(captain.includes('local rows = math.ceil(7 / cols)'));
+ assert.ok(captain.includes('openTab("yard", nil, nil, "fleet")'));
+ assert.ok(yard.includes('openTab("status", nil, nil, "fleet")'));
+ assert.ok(yard.includes('openTab("harbor", nil, nil, "depart")'));
+ for(const action of ['HireCrew','BuySupplies','SetFlagship','SellFleetShip','DismissEscort','BuyEscort','BuyFleetShip']) assert.equal(game.split('call("'+action+'"').length-1,1,action);
+});
+
+ test('길잡이 배경은 단일 레이어이며 주인공 초상 뒤 사각 판을 표시하지 않는다',()=>{
+ const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
+ const guide=game.split('function H.refreshNextStep()')[1].split('-- 메뉴 첫 줄 3칸')[0];
+ assert.ok(guide.includes('art.Visible = loaded'));
+ assert.ok(guide.includes('chip.BackgroundTransparency = if loaded then 1 else 0'));
+ assert.ok(guide.includes('st.Enabled = not loaded'));
+ assert.ok(guide.includes('art:GetPropertyChangedSignal("IsLoaded"):Connect(syncFrame)'));
+ assert.ok(guide.includes('obstacle.AbsolutePosition - hud.AbsolutePosition'));
+ assert.ok(guide.includes('left < pos.X + size.X and right > pos.X'));
+ const portrait=game.split('face.Name = "ChipFace"')[1].split('-- 화가가 완성한 초상')[0];
+ assert.ok(portrait.includes('chip.BackgroundTransparency = 1'));
+ assert.ok(portrait.includes('face.BackgroundTransparency = 1'));
+ assert.ok(portrait.includes('face.BorderSizePixel = 0'));
+ assert.match(game,/me.Name = "TalkPortraitCaptain"\s+me.BackgroundTransparency = 1/);
 });
