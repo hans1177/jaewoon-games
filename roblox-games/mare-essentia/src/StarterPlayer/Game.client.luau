@@ -2519,15 +2519,16 @@ function H.layoutBook()
   local nextChip = H.nextStepChip
   local nextH = if live and nextChip and nextChip.Parent == mainInner and nextChip.Visible then H.mobileUI.TouchMin + 4 else 0
   local tabsTop = headerH + nextH
+  local rail = not (grp.name == "교역" and width <= height)
   local narrowRail = width < 600
   local railW = if narrowRail then math.clamp(math.floor(width * 0.19), 58, 78)
     elseif width < 700 then H.mobileUI.RailCompact
     else math.clamp(math.floor(width * H.mobileUI.RailRatio), H.mobileUI.RailMin, H.mobileUI.RailMax)
-  local iconAbove = width < 700
-  local tabH = if narrowRail then 66 elseif iconAbove then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin
+  local iconAbove = rail and width < 700
+  local tabH = if not rail then H.mobileUI.TouchMin elseif narrowRail then 66 elseif iconAbove then H.mobileUI.TabCompactHeight else H.mobileUI.TouchMin
   local gap = H.mobileUI.Gap
-  local bodyX = if tabs then railW + 12 else 6
-  local bodyY = tabsTop + 6
+  local bodyX = if tabs and rail then railW + 12 else 6
+  local bodyY = tabsTop + (if tabs and not rail then tabH + 12 else 6)
   local bottomInset = 6
   local recent = H.recentTab
   local showRecent = status and recent and recent ~= currentTab and TAB_NAME[recent] ~= nil and width >= 380 and (not statusInline or width >= 760) and groupOf(recent) ~= grp
@@ -2558,6 +2559,7 @@ function H.layoutBook()
 
   local list = H.tabStrip:FindFirstChildOfClass("UIListLayout")
   if list then
+    list.FillDirection = if rail then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
     list.Padding = UDim.new(0, gap)
   end
   tabBar.AnchorPoint = Vector2.zero
@@ -2568,12 +2570,14 @@ function H.layoutBook()
     nextChip.Size = UDim2.new(1, -12, 0, H.mobileUI.TouchMin)
   end
   tabBar.Position = UDim2.fromOffset(6, tabsTop + 4)
-  tabBar.Size = UDim2.new(0, railW, 1, -tabsTop - 10)
-  local tabWidth = railW - 5
+  local visibleW = math.max(1, width - 12)
+  tabBar.Size = if rail then UDim2.new(0, railW, 1, -tabsTop - 10) else UDim2.fromOffset(visibleW, tabH + 6)
+  local tabWidth = if rail then railW - 5 else math.clamp(math.floor((visibleW - (tabCount - 1) * gap) / math.max(1, tabCount)), H.mobileUI.TabMin, H.mobileUI.TabMax)
   H.tabWidth = tabWidth
-  local total = tabCount * tabH + math.max(0, tabCount - 1) * gap
-  H.tabStrip.CanvasSize = UDim2.fromOffset(0, total)
-  local viewport = math.max(1, height - tabsTop - 10)
+  H.tabStrip.ScrollingDirection = if rail then Enum.ScrollingDirection.Y else Enum.ScrollingDirection.X
+  local total = tabCount * (if rail then tabH else tabWidth) + math.max(0, tabCount - 1) * gap
+  H.tabStrip.CanvasSize = if rail then UDim2.fromOffset(0, total) else UDim2.fromOffset(total, 0)
+  local viewport = if rail then math.max(1, height - tabsTop - 10) else visibleW
   H.tabStrip.ScrollingEnabled = total > viewport
   H.tabStrip.ScrollBarThickness = if H.tabStrip.ScrollingEnabled then 5 else 0
   H.tabStrip.ScrollBarImageTransparency = if H.tabStrip.ScrollingEnabled then 0 else 1
@@ -2584,8 +2588,8 @@ function H.layoutBook()
       local caption = button:FindFirstChild("PrintedCaption")
       local rule = button:FindFirstChild("ActiveTabRule")
       if rule then
-        rule.Position = UDim2.fromOffset(2, 5)
-        rule.Size = UDim2.new(0, 3, 1, -10)
+        rule.Position = if rail then UDim2.fromOffset(2, 5) else UDim2.new(0, 8, 1, -4)
+        rule.Size = if rail then UDim2.new(0, 3, 1, -10) else UDim2.new(1, -16, 0, 3)
       end
       if icon then
         icon.Size = UDim2.fromOffset(H.mobileUI.MenuIcon, H.mobileUI.MenuIcon)
@@ -2604,15 +2608,15 @@ function H.layoutBook()
     end
   end
   local selectedIndex = table.find(grp.tabs, currentTab) or 1
-  local stride = tabH + gap
+  local stride = (if rail then tabH else tabWidth) + gap
   local selectedStart = (selectedIndex - 1) * stride
   local selectedEnd = selectedStart + stride - gap
-  local signature = Vector2.new(stride, viewport)
+  local signature = Vector2.new(if rail then -stride else stride, viewport)
   if H.lastTabLayoutId ~= currentTab or H.lastTabViewport ~= signature then
-    local old = H.tabStrip.CanvasPosition.Y
+    local old = if rail then H.tabStrip.CanvasPosition.Y else H.tabStrip.CanvasPosition.X
     local desired = if selectedStart < old then selectedStart elseif selectedEnd > old + viewport then selectedEnd - viewport else old
     local offset = math.clamp(desired, 0, math.max(0, total - viewport))
-    H.tabStrip.CanvasPosition = Vector2.new(0, offset)
+    H.tabStrip.CanvasPosition = if rail then Vector2.new(0, offset) else Vector2.new(offset, 0)
     H.lastTabLayoutId, H.lastTabViewport = currentTab, signature
   end
   content.Position = UDim2.fromOffset(bodyX, bodyY)
@@ -4799,7 +4803,7 @@ local function call(action, payload)
 				for _, member in (view.companions and view.companions.list) or {} do
 					if member.joined then
 						local id, offset, size = H.portraitFor({ key = "comp:" .. member.id }, true)
-						if id then table.insert(portraits, { id, offset, size }) end
+						if id then table.insert(portraits, { id, offset, size, memberId = member.id, name = member.name, role = member.role }) end
 						if #portraits >= 3 then break end
 					end
 				end
@@ -8868,13 +8872,13 @@ local function openTradeHall()
 		if width <= 0 and workspace.CurrentCamera then width = workspace.CurrentCamera.ViewportSize.X end
 		local height = root.AbsoluteSize.Y
 		local compactTrade = height > 0 and height < 330
-		local narrow = width < 640 or compactTrade
+		local narrow = mainInner.AbsoluteSize.X <= mainInner.AbsoluteSize.Y or width < 460
         -- [작은 가로폰] 헤더와 고정 거래판을 줄여 읽을 수 있는 장부 공간을 확보한다.
         local shortScreen = root.AbsoluteSize.Y > 0 and root.AbsoluteSize.Y < 530
 		local inset = 8
 		local availableW = width - inset - 16
-		local listWidth = if narrow then availableW else math.floor(availableW * 0.43)
-		local detailWidth = if narrow then availableW else availableW - listWidth
+		local listWidth = if narrow then availableW else math.floor(availableW * 0.60)
+		local detailWidth = if narrow then availableW else availableW - listWidth - 8
 		local filterColumns = math.clamp(math.floor((listWidth - 8) / 88), 1, 5)
 		local filtersInList = compactTrade or filterColumns < 5
 		local filterHeight = math.ceil(5 / filterColumns) * 48 - 2
@@ -8884,9 +8888,9 @@ local function openTradeHall()
 		local backToList = narrow and detailOpen
 		local headH = if message ~= "" then (if compactTrade then 72 else 92) else (if compactTrade then 44 else 52)
 		local menuY = headH + 12
-		local sideDesk = compactTrade and width >= 484 and height >= menuY + 134
-		local inlineDesk = compactTrade and not sideDesk
-		local detailPaneW = if sideDesk then math.floor((availableW - 8) * 0.54) else detailWidth
+		local singleRowDesk = availableW >= 600
+		local deskH = if singleRowDesk then 72 elseif shortScreen then 132 else 158
+		local deskReserve = if sel then deskH + 8 else 0
 
 		-- 윗줄: 항구 이름, 코인, 화물칸, 나가기
 		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, headH), COLORS.paper)
@@ -8960,7 +8964,7 @@ local function openTradeHall()
 		list.ScrollingDirection = Enum.ScrollingDirection.Y
 		list.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 		list.Position = UDim2.fromOffset(inset, menuY + (if filtersInList then 0 else 100))
-		list.Size = UDim2.new(0, listWidth, 1, -menuY - (if filtersInList then 4 else 104))
+		list.Size = UDim2.new(0, listWidth, 1, -menuY - deskReserve - (if filtersInList then 4 else 104))
 		list.Visible = not narrow or not detailOpen
 		list.BackgroundTransparency = 1
 		list.BorderSizePixel = 0
@@ -9421,25 +9425,22 @@ local function openTradeHall()
 		detail.Name = "TradeSpecimen"
 		detail.Active = true
 		detail.VerticalScrollBarInset = Enum.ScrollBarInset.Always
-		detail.Position = if narrow then UDim2.fromOffset(8, menuY) else UDim2.fromOffset(width - detailWidth - 8, menuY)
-		detail.Size = if sideDesk then UDim2.new(0, detailPaneW, 1, -menuY - 8) elseif narrow then UDim2.new(1, -16, 1, -menuY - 8) else UDim2.new(0, detailWidth, 1, -menuY - 8)
-		if sel and not compactTrade then detail.Size = detail.Size - UDim2.fromOffset(0, if shortScreen then 144 else 174) end
+		detail.Position = if narrow then UDim2.fromOffset(8, menuY) else UDim2.fromOffset(inset + listWidth + 8, menuY)
+		detail.Size = UDim2.new(0, detailWidth, 1, -menuY - 8 - deskReserve)
 		detail.BackgroundColor3 = COLORS.paper
 		detail.BorderSizePixel = 0
 		detail.ScrollBarThickness = 4
 		local specimenPx = if shortScreen then 56 else 96
 		local infoTop = specimenPx + 14
 		local detailHeight = infoTop + 584
-		local deskH = if shortScreen then 132 else 158
-		local inlineInset = if sel and inlineDesk then deskH + 8 else 0
-		detail.CanvasSize = UDim2.fromOffset(0, detailHeight + inlineInset)
+		detail.CanvasSize = UDim2.fromOffset(0, detailHeight)
 		detail.ScrollingDirection = Enum.ScrollingDirection.Y
 		detail.Visible = not narrow or detailOpen
 		detail.Parent = root
 		corner(detail, 7)
-		local right = mkBox(detail, UDim2.fromOffset(0, inlineInset), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
+		local right = mkBox(detail, UDim2.fromOffset(0, 0), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
 		bookMaterial(right, "parchment", 220)
-		if sel and detail.Visible then
+		if sel then
 			local gi = GOOD_ICON[sel.id]
 			if AssetIds["Goods/" .. sel.id] and not RESTRICTED_CARGO_ICON[sel.id]
 				and not (gi and gi[1] == "Cargo" and gi[2] == "barrel") then gi = { "Goods", sel.id } end
@@ -9583,17 +9584,15 @@ local function openTradeHall()
 			cargoFill.Parent = cargoTrack
 			corner(cargoFill, 4)
 			-- 상세 페이지를 스크롤해도 수량과 거래 버튼은 화면 아래에 남긴다.
-			local deskPosition = if inlineDesk then UDim2.fromOffset(0, 0) elseif sideDesk then UDim2.fromOffset(inset + detailPaneW + 8, menuY) else UDim2.new(detail.Position.X.Scale, detail.Position.X.Offset, 1, -deskH - 8)
-			local deskSize = if inlineDesk then UDim2.new(1, -6, 0, deskH) elseif sideDesk then UDim2.fromOffset(availableW - detailPaneW - 8, deskH) else UDim2.new(detail.Size.X.Scale, detail.Size.X.Offset, 0, deskH)
-			local desk = mkBox(if inlineDesk then detail else root, deskPosition, deskSize, COLORS.leather)
+			local desk = mkBox(root, UDim2.new(0, inset, 1, -deskH - 4), UDim2.fromOffset(availableW, deskH), COLORS.leather)
 			desk.Name = "TradeOrderDesk"
 			corner(desk, 7)
 			bookMaterial(desk, "leather", 144)
 			local receipt = mkLabel(desk, "", if shortScreen then 14 else 16, COLORS.text, false)
 			receipt.Name = "TradeOrderReceipt"
 			receipt.TextWrapped = true
-			receipt.Position = UDim2.fromOffset(8, if shortScreen then 3 else 5)
-            receipt.Size = UDim2.new(1, -16, 0, if shortScreen then 34 else 38)
+			receipt.Position = if singleRowDesk then UDim2.fromOffset(210, 3) else UDim2.fromOffset(8, if shortScreen then 3 else 5)
+            receipt.Size = if singleRowDesk then UDim2.new(1, -430, 1, -6) else UDim2.new(1, -16, 0, if shortScreen then 34 else 38)
 			receipt.AutomaticSize = Enum.AutomaticSize.None
 			receipt.TextXAlignment = Enum.TextXAlignment.Center
 			local buy, sell
@@ -9605,7 +9604,7 @@ local function openTradeHall()
 				local buyBlock = if qty <= maxBuy then "" elseif sel.lock then "특산품 잠김" elseif free < qty then "화물칸 부족" elseif (sel.supply or 20) < qty then "재고 부족" elseif (view.orderCap or 20) < qty then "주문 한도" else "자금 부족"
 				local buySummary = if qty > maxBuy then string.format("%s · 최대 %d개", buyBlock, maxBuy) else string.format("구매 %d개 %s · 잔액 %s", qty, H.commas(pay), H.commas(p.coins - pay))
 				local sellSummary = if sellQty <= 0 then (if sel.owned <= 0 then "판매 불가 · 보유 화물 없음" else "판매 불가 · 판매 한도") else string.format("판매 %d개 %s · 손익 %s", sellQty, H.commas(get), if profit == nil then "기록 없음" else string.format("%+d", profit))
-				receipt.Text = buySummary .. "\n" .. sellSummary
+				receipt.Text = (if singleRowDesk then sel.name .. " · " .. tostring(qty) .. "개\n" else "") .. buySummary .. "\n" .. sellSummary
 				-- 구매 불가가 판매 불가를 뜻하지 않는다.
 				receipt.TextColor3 = if qty > maxBuy and sellQty <= 0 then COLORS.red else COLORS.text
 				if buy then
@@ -9626,19 +9625,21 @@ local function openTradeHall()
 				refreshReceipt()
 			end
 			local function quantityButton(index, label, action, enabled)
-				local b = mkButton(desk, label, COLORS.paper, UDim2.new(0.25, -8, 0, if shortScreen then 44 else 50), action, enabled)
-                b.Position = UDim2.new((index - 1) / 4, 4, 0, if shortScreen then 38 else 47)
+				local b = mkButton(desk, label, COLORS.paper, if singleRowDesk then UDim2.fromOffset(if index == 4 then 62 else 44, 50) else UDim2.new(0.25, -8, 0, if shortScreen then 44 else 50), action, enabled)
+                b.Position = if singleRowDesk then UDim2.fromOffset(4 + (index - 1) * 47, 11) else UDim2.new((index - 1) / 4, 4, 0, if shortScreen then 38 else 47)
+				b.TextWrapped = true
 				b.TextSize = 17
 			end
 			quantityButton(1, "−", function() setQuantity(qty - 1) end)
 			quantityButton(2, "+", function() setQuantity(qty + 1) end)
 			quantityButton(3, "10개", function() setQuantity(10) end)
 			quantityButton(4, "최대 구매", function() setQuantity(maxBuy) end, maxBuy > 0)
-			buy = mkButton(desk, "구매", COLORS.gold, UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function() if maxBuy >= qty then call("Buy", { goodId = sel.id, amount = qty }) end end, true)
-			buy.Position = UDim2.fromOffset(4, if shortScreen then 86 else 100)
+			buy = mkButton(desk, "구매", COLORS.gold, if singleRowDesk then UDim2.fromOffset(68, 50) else UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function() if maxBuy >= qty then call("Buy", { goodId = sel.id, amount = qty }) end end, true)
+			buy.Position = if singleRowDesk then UDim2.new(1, -216, 0, 11) else UDim2.fromOffset(4, if shortScreen then 86 else 100)
+			buy.TextWrapped = true
 			buy.TextSize = if narrow then 15 else 17
-			sell = mkButton(desk, "판매", COLORS.green, UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function() call("Sell", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
-			sell.Position = UDim2.new(0.71, 4, 0, if shortScreen then 86 else 100)
+			sell = mkButton(desk, "판매", COLORS.green, if singleRowDesk then UDim2.fromOffset(68, 50) else UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function() call("Sell", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
+			sell.Position = if singleRowDesk then UDim2.new(1, -72, 0, 11) else UDim2.new(0.71, 4, 0, if shortScreen then 86 else 100)
 			sell.TextSize = if narrow then 15 else 17
 			refreshReceipt()
 			-- [자동 흥정] 수동 버튼 없이 상인 전문/승선 동료가 구매 순간 협상한다.
@@ -9660,10 +9661,11 @@ local function openTradeHall()
 			alert.AutomaticSize = Enum.AutomaticSize.None
 			alert.TextWrapped = true
 			-- [흥정 미니게임] 확정 5종 중 서버 무작위 출제. 구매·판매 사이 황동 버튼.
-			local hg = mkButton(desk, if sel.lock then "흥정 잠김" elseif dealHere then tostring(bargain.deal.pct or 0) .. "% 할인 적용" elseif tried then "흥정 완료" else "흥정하기\n4~12% 할인", COLORS.gold, UDim2.new(0.42, -8, 0, if shortScreen then 44 else 54), function() H.openHaggle(sel.id, sel.name) end, not sel.lock and not tried and not dealHere and H.openHaggle ~= nil)
+			local hg = mkButton(desk, if sel.lock then "흥정 잠김" elseif dealHere then tostring(bargain.deal.pct or 0) .. "% 할인 적용" elseif tried then "흥정 완료" else "흥정하기\n4~12% 할인", COLORS.gold, if singleRowDesk then UDim2.fromOffset(68, 50) else UDim2.new(0.42, -8, 0, if shortScreen then 44 else 54), function() H.openHaggle(sel.id, sel.name) end, not sel.lock and not tried and not dealHere and H.openHaggle ~= nil)
 			hg.Name = "HaggleGameButton"
-			hg.Position = UDim2.new(0.29, 4, 0, if shortScreen then 86 else 100)
-			hg.TextSize = if sideDesk then 14 elseif narrow then 18 else 20
+			hg.Position = if singleRowDesk then UDim2.new(1, -144, 0, 11) else UDim2.new(0.29, 4, 0, if shortScreen then 86 else 100)
+			hg.TextSize = if singleRowDesk then 14 elseif narrow then 18 else 20
+			hg.TextWrapped = true
 			local sm = mkButton(right, "암시장 판매 · 압수 위험", COLORS.red, UDim2.new(1, -24, 0, 44), function() call("Smuggle", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
 			sm.Position = UDim2.fromOffset(12, infoTop + 316)
 			local allB = mkButton(right, "보유분 최대 20개 판매", COLORS.grey, UDim2.new(1, -24, 0, 44), function() call("Sell", { goodId = sel.id, amount = maxSell }) end, maxSell > 0)
@@ -25543,8 +25545,9 @@ end)()
 		cur.token += 1
 		local token = cur.token
 		cur.comp = comp
-		cur.count += 1
-		recent[entry.text] = os.clock()
+		local statusOnly = entry.cat == "status"
+		cur.count = if statusOnly then 3 else cur.count + 1
+		if not statusOnly then recent[entry.text] = os.clock() end
 		-- 주의: `H.portraitFor and H.portraitFor(...)` 꼴은 첫 값만 남아 시트 칸(offset·size)이 사라진다
 		-- (2026-11-29 촬영: 초상 자리에 얼굴 20개짜리 시트 전체가 보임) → 따로 부른다.
 		local img, off, size = nil, nil, nil
@@ -25556,7 +25559,7 @@ end)()
 			face.ImageRectSize = size or Vector2.zero
 		end
 		who.Text = tostring(comp.name) .. (if comp.role and comp.role ~= "" and not string.match(comp.role, "^%l") then "  <font color=\"#9a7a55\" size=\"12\">" .. tostring(comp.role) .. "</font>" else "")
-			.. "  <font color=\"#b0702a\" size=\"12\">" .. (CAT_TAG[entry.cat] or "") .. "</font>"
+			.. "  <font color=\"#b0702a\" size=\"12\">" .. (if statusOnly then "동료 상태" else CAT_TAG[entry.cat] or "") .. "</font>"
 		say.Text = entry.text
 		textScroll.CanvasPosition = Vector2.zero
 		root.Visible = layout()
@@ -25565,7 +25568,7 @@ end)()
 		root:SetAttribute("Line", entry.text)
 		cur.shownAt = os.clock()
 		local n = utf8.len(entry.text) or #entry.text
-		if game:GetService("GuiService").ReducedMotionEnabled then
+		if statusOnly or game:GetService("GuiService").ReducedMotionEnabled then
 			say.MaxVisibleGraphemes = -1
 			cur.typing = false
 			cur.doneAt = os.clock()
@@ -25626,7 +25629,18 @@ end)()
 		corner(button, 6)
 		button.Activated:Connect(function()
 			local member = crewMembers[i]
-			if member and not main.Visible then chatter(nil, false, member) end
+			if not (member and view and hud.Visible and not main.Visible and not inField and not sailingNow and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen) then return end
+			local jobs = require(Shared:WaitForChild("JobSkills"))
+			local role = if jobs.Categories[member.role or ""] then member.role else jobs.categoryOf(member.role)
+			local station = "직책 미배치"
+			for _, st in (view.companions and view.companions.stations) or {} do
+				if st.seatId == member.id then
+					station = tostring(st.name) .. (if st.matched then " · 적합" else " · 부적합")
+					break
+				end
+			end
+			local affinity = if type(member.affinity) == "number" then " · 호감도 " .. tostring(member.affinity) else ""
+			speak(member, { cat = "status", text = jobs.Categories[role].name .. " · 승선 중\n" .. station .. affinity })
 		end)
 		crewButtons[i] = button
 	end
@@ -25712,7 +25726,7 @@ end)()
 			if root.Visible then
 				if nextAt >= 9000 then -- 개발 캡처 중에는 그대로 둔다
 				elseif not idle() then hide()
-				elseif not cur.typing and os.clock() - cur.doneAt > (if textScroll.ScrollingEnabled then 25 else 9) and nextAt < 9000 then hide() end
+				elseif not cur.typing and os.clock() - cur.doneAt > (if textScroll.ScrollingEnabled then 25 elseif root:GetAttribute("Cat") == "status" then 5 else 9) and nextAt < 9000 then hide() end
 			end
 			local portId = view and view.player and view.player.portId
 			local arrived = false
