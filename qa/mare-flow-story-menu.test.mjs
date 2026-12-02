@@ -1094,6 +1094,24 @@ test('선박 개조 외형은 서버 확정 상태를 공유하고 구매 전에
 });
 
 
+test('동아시아 선박 후보의 돛과 노는 승인 형상 범위와 모바일 분리 제작을 보존한다',()=>{
+ const producer=fs.readFileSync('tools/mare-essentia-ship-v5.py','utf8');
+ const sail=producer.split(' def junk_sail(')[1].split('\n def ')[0];
+ const oars=producer.split(' def oars(')[1].split('\n def ')[0];
+ for(const token of ["self.refit and self.id in ('treasure_ship','javanese_jong')",'((12,10) if self.mobile else (24,20))','amplitude*tension*(1.-tension)*bay*self.shape_strength','elif self.refit:'])assert.ok(sail.includes(token),token);
+ for(const amplitude of [.009,.012])for(const strength of [0,.68,1])for(let j=0;j<=20;j++)for(let i=0;i<=24;i++){
+  const t=j/20,u=i/24,z=Math.sin(Math.PI*u)*Math.sin(Math.PI*t);
+  const height=.22*z+amplitude*z*(1-z)*Math.sin(5*Math.PI*t)**2*strength;
+  assert.ok(height>=-1e-12&&height<=.22+1e-12);
+  if(i===0||i===24||j===0||j===20)assert.ok(Math.abs(height)<1e-12);
+ }
+ assert.ok(oars.includes("('geobukseon','panokseon','sekibune','kobaya')"));
+ assert.ok(oars.includes('shaft,blade_l,blade_t,blade_w=.017,.045,.025,.14'));
+ assert.ok(oars.includes('if s<0:f=[(a,c,b) for a,b,c in f]'));
+ assert.ok(oars.includes('8 if self.id in (\'sekibune\',\'geobukseon\') else 7 if self.id==\'panokseon\''));
+ for(const marker of ['REFIT_MOBILE_NOT_LIGHTER','REFIT_MOBILE_SILHOUETTE_DRIFT','REFIT_MOBILE_ROLE_DRIFT','REFIT_PARENT_SOURCE_DRIFT'])assert.ok(producer.includes(marker));
+});
+
 test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승인 V5 등록을 유지한다',()=>{
  const producer=fs.readFileSync('tools/mare-essentia-ship-v5.py','utf8');
  for(const id of ['culverin','demi','carronade','steam_gun']) assert.ok(producer.includes("'"+id+"':("),id);

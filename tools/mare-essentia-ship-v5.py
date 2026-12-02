@@ -645,11 +645,31 @@ class Builder:
     shaft,blade_l,blade_t,blade_w=(.017,.045,.025,.14)
     if self.refit:
      if self.form in ('reed','outrigger'):shaft,blade_l,blade_t,blade_w=.016,.050,.021,.135
+     elif self.id in ('geobukseon','panokseon','sekibune','kobaya'):shaft,blade_l,blade_t,blade_w=.017,.045,.025,.14
      elif self.form in ('war','flat','turtle'):shaft,blade_l,blade_t,blade_w=.018,.0475,.0245,.145
      else:shaft,blade_l,blade_t,blade_w=.0165,.0425,.0225,.13
     self.beam([x,y,z],[x-self.L*.018,y-self.B*.29,z+s*self.B*.49],self.B*shaft,'wood')
     endz=z+s*self.B*.49
-    self.box(x-self.L*.018,y-self.B*.29,endz+self.B*.025*s,self.L*blade_l,self.B*blade_t,self.B*blade_w,'darkwood')
+    if self.refit and self.id in ('geobukseon','panokseon','sekibune','kobaya'):
+     # 승인 노의 길이·폭·두께 범위 안에서 날 끝을 좁히고 가장자리를 낮춘다.
+     center=np.array([x-self.L*.018,y-self.B*.29,endz+self.B*.025*s])
+     half=np.array([self.L*blade_l,self.B*blade_t,self.B*blade_w])*.5
+     v=[]
+     profile=((-1.,.60,.70),(-.32,1.,1.),(.48,.91,.80),(1.,.55,.40)) if self.id=='geobukseon' else ((-1.,.72,.76),(-.40,1.,1.),(.48,.96,.83),(1.,.73,.60))
+     if self.id=='sekibune':profile=((-1.,.68,.76),(-.40,1.,1.),(.48,.90,.80),(1.,.62,.58))
+     if self.id=='kobaya':profile=((-1.,.74,.72),(-.40,1.,1.),(.48,.92,.84),(1.,.65,.54))
+     for z0,w0,h0 in profile:
+      for u,h in ((-1,-1),(1,-1),(1,1),(-1,1)):
+       v.append(center+half*np.array([u*w0,h*h0,s*z0]))
+     last=4*(len(profile)-1)
+     f=[(0,3,2),(0,2,1),(last,last+1,last+2),(last,last+2,last+3)]
+     for j in range(len(profile)-1):
+      for i in range(4):
+       a=4*j+i;b=4*j+(i+1)%4
+       f.extend(((a,b,b+4),(a,b+4,a+4)))
+     if s<0:f=[(a,c,b) for a,b,c in f]
+     self.add(v,f,'darkwood')
+    else:self.box(x-self.L*.018,y-self.B*.29,endz+self.B*.025*s,self.L*blade_l,self.B*blade_t,self.B*blade_w,'darkwood')
   if self.form=='outrigger':
    for s in (-1,1):
     z=s*self.B*.92
@@ -826,7 +846,10 @@ class Builder:
    p=np.array(v[i]);self.beam(p,p+[0,-B*.065,0],B*.005,'rope',5)
  def junk_sail(self,x,top,bottom,width,mat='sail'):
   # 세장형 곡면 누적 돛살이 있는 정크선·동남아 전용 범장
-  B=self.B;NX=18;NY=10;v=[];f=[]
+  B=self.B;refined=bool(self.refit and self.id in ('treasure_ship','javanese_jong'))
+  # 일반/모바일은 동일 곡면을 중첩 격자로 표본화하고 승인 원본의 최대 팽창 .22B를 유지한다.
+  NX,NY=((12,10) if self.mobile else (24,20)) if refined else (18,10)
+  v=[];f=[]
   for iy in range(NY+1):
    t=iy/NY
    for ix in range(NX+1):
@@ -834,8 +857,14 @@ class Builder:
     xx=x+width*(u-.48)+B*.055*math.sin(math.pi*t)
     yy=bottom+(top-bottom)*t+B*.028*math.sin(math.pi*u)
     zz=B*.22*math.sin(math.pi*u)*math.sin(math.pi*t)
-    if self.refit:
-     # 정크선 댓살(2행 간격)과 외곽은 고정하고 각 돛 패널 사이의 팽창을 분리한다.
+    if refined:
+     # 12각도 검사에서 거친 경계/외곽 변형이 관측되어 얕은 장력만 남긴다.
+     # 돛살 결속선과 가장자리는 0, 중앙 최대 팽창도 기존 한도를 넘지 않는다.
+     tension=math.sin(math.pi*u)*math.sin(math.pi*t)
+     bay=math.sin(5*math.pi*t)**2
+     amplitude=.009 if self.id=='javanese_jong' else .012
+     zz+=B*amplitude*tension*(1.-tension)*bay*self.shape_strength
+    elif self.refit:
      zz+=B*.025*self.shape_strength*math.sin(math.pi*u)*math.sin(math.pi*t)*math.sin(5*math.pi*t)**2
     v.append([xx,yy,zz])
   for j in range(NY):
@@ -843,10 +872,11 @@ class Builder:
     a=j*(NX+1)+i;b=a+NX+1;f.extend([(a,b,a+1),(a+1,b,b+1)])
   self.add(v,f,mat,'sails')
   # 동아시아·동남아의 가로 댓살은 돛의 부푼 곡면에 정밀하게 결속한다.
-  for j in (0,2,4,6,8,10):
-   self.path([np.array(v[j*(NX+1)+i])+[0,B*.005,B*.012] for i in range(NX+1)],B*.024,'wood',7)
-  for i in (3,7,11,15):
-   self.path([np.array(v[j*(NX+1)+i])+[0,0,B*.014] for j in range(NY+1)],B*.004,'sailshade',5)
+  for j in (range(0,NY+1,NY//5) if refined else (0,2,4,6,8,10)):
+   self.path([np.array(v[j*(NX+1)+i])+[0,B*.005,B*(.0075 if refined else .012)] for i in range(NX+1)],B*(.022 if refined else .024),'wood',7)
+  for i in ((NX//6,2*NX//6,4*NX//6,5*NX//6) if refined else (3,7,11,15)):
+   # 봉합선은 천과 가까운 색/얇은 굵기로 밀착. 불필요하게 튀는 음영을 줄인다.
+   self.path([np.array(v[j*(NX+1)+i])+[0,0,B*(.0015 if refined else .014)] for j in range(NY+1)],B*(.0025 if refined else .004),'sail2' if refined else 'sailshade',5)
   for side in (-1,1):
    self.beam([x,self.deck_y,0],[x+width*side*.42,top,0],B*.007,'rope',5)
  def sails(self):
