@@ -290,50 +290,49 @@ echo "== 타입 검사 =="
 echo "OK"
 
 # 독립 Luau CLI 프로세스는 준비된 사본을 읽기만 한다. 2개 그룹으로 병렬 실행하고
-# 양쪽 종료 코드와 원래 로그를 모두 확인한 후 다음 검사로 진행한다.
+# 각 검사 로그를 즉시 출력하고 원래 종료 코드를 유지한다. 개별 검사 무한 대기는 600초 후 실패 처리한다.
 echo "== 독립 로직 테스트 2그룹 병렬 검사 =="
 logic_started=$SECONDS
 (
   trap - EXIT
   set -e
   echo "== 로직 테스트 =="
-  (cd "$TMP" && "$LUAU" logic.test.luau)
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" logic.test.luau)
   echo "== 액션 전투 테스트 =="
-  (cd "$TMP" && "$LUAU" action_combat.test.luau)
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" action_combat.test.luau)
   echo "== 무기 테스트 =="
-  (cd "$TMP" && "$LUAU" weapons.test.luau)
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" weapons.test.luau)
   echo "== 저장 호환(옛 저장 표본) =="
-  (cd "$TMP" && "$LUAU" save_compat.test.luau)
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" save_compat.test.luau)
   echo "== 음성 예산 =="
-  (cd "$TMP" && "$LUAU" tts_budget.test.luau)
-) > "$TMP/logic-group-a.log" 2>&1 &
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" tts_budget.test.luau)
+) 2>&1 | tee "$TMP/logic-group-a.log" | sed -u 's/^/[A] /' &
 logic_a=$!
 (
   trap - EXIT
   set -e
   echo "== 지식=전투 테스트 =="
-  (cd "$TMP" && "$LUAU" knowledge_battle.test.luau)
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" knowledge_battle.test.luau)
   echo "== 직업별 스킬 테스트 =="
-  (cd "$TMP" && "$LUAU" jobskills.test.luau)
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" jobskills.test.luau)
   echo "== 주민 개인 생활 테스트 =="
-  (cd "$TMP" && "$LUAU" resident_life.test.luau)
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" resident_life.test.luau)
   echo "== 주민 하루 미리 돌리기(통계) =="
-  (cd "$TMP" && "$LUAU" resident_sim.test.luau)
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" resident_sim.test.luau)
   echo "== 이야기 연결 =="
-  (cd "$TMP" && "$LUAU" story_links.test.luau)
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" story_links.test.luau)
   echo "== 시세 모의실험·보상 균형(보고) =="
-  (cd "$TMP" && "$LUAU" economy_sim.luau)
-  (cd "$TMP" && "$LUAU" naval_sim.luau)
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" economy_sim.luau)
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" naval_sim.luau)
   echo "== 마을 경제 테스트 =="
-  (cd "$TMP" && "$LUAU" economy.test.luau)
-) > "$TMP/logic-group-b.log" 2>&1 &
+  (cd "$TMP" && timeout --verbose --kill-after=15s 600s "$LUAU" economy.test.luau)
+) 2>&1 | tee "$TMP/logic-group-b.log" | sed -u 's/^/[B] /' &
 logic_b=$!
 
 logic_a_status=0
 logic_b_status=0
 wait "$logic_a" || logic_a_status=$?
 wait "$logic_b" || logic_b_status=$?
-cat "$TMP/logic-group-a.log" "$TMP/logic-group-b.log"
 echo "MARE_LOGIC_PARALLEL_SECONDS=$((SECONDS - logic_started)) A_EXIT=$logic_a_status B_EXIT=$logic_b_status"
 if (( logic_a_status != 0 || logic_b_status != 0 )); then
   exit 1
