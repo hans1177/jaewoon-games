@@ -1032,6 +1032,17 @@ test('항해 준비량·교역 읽기 위치·탐험 상태의 실제 정보 표
   assert.ok(trade.includes('query ~= initialQuery or list.CanvasPosition ~= initialListPosition'));
   assert.ok(trade.includes('math.clamp(detailScroll, 0, detailLimit)'));
   assert.ok(explore.includes('for _, site in orderedSites do'));
+  const empty = explore.split('if shown == 0 and #view.sites > 0 then')[1];
+  assert.ok(empty.includes('if filter ~= "all" then'));
+  assert.ok(empty.includes('"전체 탐험지 보기", COLORS.paper, UDim2.new(1, -6, 0, 48)'));
+  assert.match(empty, /H\.exploreFilter = "all"\s+H\.exploreSiteId = nil\s+H\.exploreListReturn = nil\s+content\.CanvasPosition = Vector2\.zero\s+render\(\)/);
+  for (const sites of [[], ['ready'], ['locked'], ['done'], ['ready','done']]) {
+    for (const filter of ['all','ready','locked','done']) {
+      const shown = sites.filter(state => filter === 'all' || state === filter).length;
+      const reset = shown === 0 && sites.length > 0 && filter !== 'all';
+      assert.equal(reset, sites.length > 0 && filter !== 'all' && !sites.includes(filter));
+    }
+  }
   assert.ok(explore.includes('site.locked or "연구 조건 필요"'));
   assert.ok(explore.includes('math.clamp(math.floor((width + 4) / 100), 1, 4)'));
   for (const w of [100,144,160,220,280,320,375,480,832]) {
