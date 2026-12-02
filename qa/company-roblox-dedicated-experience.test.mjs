@@ -1993,7 +1993,10 @@ test('Mare naval steering, sixteen regional coasts, dynamic weather, mobile HUD,
   assert.match(src,/local turnSign = if rightTurn:Dot\(cam\.CFrame\.RightVector\) < -0\.05 then -1 else 1/);
   assert.match(src,/me\.theta \+= steerDir \* turnSign \*/);
   assert.match(src,/adviceLine\.Visible = true/);
-  assert.match(src,/adviceLine\.Position = UDim2\.fromOffset\(MobileUI\.CompanionLeft \+ MobileUI\.CompanionPortraitWidth \+ MobileUI\.Gap, top\)/);
+  assert.match(src,/adviceLine\.AnchorPoint = Vector2\.new\(0\.5, 0\)/);
+  assert.match(src,/adviceLine\.Position = UDim2\.fromScale\(0\.5, 0\.62\)/);
+  assert.match(src,/adviceLine\.Size = UDim2\.fromOffset\(math\.min\(304, math\.floor\(width \* 0\.47\)\), MobileUI\.CompanionPortraitHeight\)/);
+  assert.match(src,/gui:GetPropertyChangedSignal\("AbsoluteSize"\):Connect\(layoutAdvice\)/);
   assert.match(src,/local top = if width < MobileUI\.CompanionNarrowWidth then MobileUI\.CompanionNarrowTop else MobileUI\.CompanionTop/);
   assert.match(src,/gui:GetPropertyChangedSignal\("AbsoluteSize"\):Connect\(layoutAdvice\)/);
   assert.match(src,/adviceLine\.TextSize = if battleViewport\.X < 480 then 12 else 13/);
@@ -3601,6 +3604,9 @@ with tempfile.TemporaryDirectory() as temp:
         proof=json.loads(meta.read_text()); proof['dropboxOriginalProof']={'license':'PROJECT_ORIGINAL_ART','source':'owner-directed-original-resident-appearance','projectOriginal':True,'sourceSha256':hashlib.sha256(raw).hexdigest() if valid else 'b'*64,'sourceGitBlobSha1':hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest(),'bytes':len(raw)}
         meta.write_text(json.dumps(proof))
     town=root/'assets/town'; town.mkdir()
+    project_file=root/'default.project.json'; project=json.loads(project_file.read_text())
+    project['tree']['ReplicatedStorage']['MareAssets']['Town']={}
+    project_file.write_text(json.dumps(project))
     parent=town/'parent.glb'; parent.write_bytes(b'parent source fixture')
     regfile=root/'assets-registered.json'; registry=json.loads(regfile.read_text())
     registry['assets']['Town/parent']={'assetType':'Model','assetId':'123','license':'CC0-1.0','usePermissionGranted':True}
