@@ -5230,6 +5230,39 @@ do
 	check("납품 사연에 물건과 항구가 들어간다", string.find(h1, "양모", 1, true) ~= nil and string.find(h1, "암스테르담", 1, true) ~= nil)
 end
 
+-- 이야기 퀘스트: 선행 조건·분기·합류와 오래된 진행 기록의 일관성.
+do
+	local st = newState("england")
+	local first = D.Quests.ById.ch1_1
+	local ok, msg = act(st, "Accept", { questId = first.id })
+	check("story: prologue gate explains the actual condition", not ok and msg:find("서막", 1, true) ~= nil)
+	st.quests.done.pr_england_4 = true
+	ok, msg = act(st, "Accept", { questId = "ch2_1" })
+	check("story: previous chapter gate explains the actual condition", not ok and msg:find("앞 장", 1, true) ~= nil)
+	st.quests.done.ch1_4 = true
+	st.stats.storyChoices = { ch1_captain = "law" }
+	check("story: only chosen branch is visible", S.Quest.visible(st, D.Quests.ById.ch1_5a) and not S.Quest.visible(st, D.Quests.ById.ch1_5b))
+	st.portId, st._hookPort = "amsterdam", "amsterdam"
+	st.cargo.wool = 10
+	st.quests.active.ch1_5b = { delivered = 0, baseWins = 0 }
+	local money = st.coins
+	check("story: locked branch rejects manual delivery", not act(st, "TurnIn", { questId = "ch1_5b" }))
+	S.Quest.autoDeliver(st, {})
+	check("story: locked branch cannot consume cargo automatically", st.cargo.wool == 10 and st.quests.active.ch1_5b.delivered == 0)
+	st.quests.active.ch1_5b.delivered = 10
+	check("story: locked branch rejects reward", not act(st, "Claim", { questId = "ch1_5b" }) and st.coins == money)
+	st.quests.active.ch1_5b = nil
+	st.quests.active.ch1_5a = { delivered = 10, baseWins = 0 }
+	local claimed, result = act(st, "Claim", { questId = "ch1_5a" })
+	check("story: chosen ending unlocks next chapter and names it", claimed and S.Quest.visible(st, D.Quests.ById.ch2_1)
+		and result:find(D.Quests.ById.ch2_1.name, 1, true) ~= nil)
+	st.quests.active.ch1_5a = { delivered = 10, baseWins = 0 }
+	money = st.coins
+	check("story: completed stale active record cannot pay twice", not act(st, "Claim", { questId = "ch1_5a" }) and st.coins == money)
+	st.quests.done.ch1_5a, st.quests.done.ch1_5b = nil, true
+	check("story: alternate ending also unlocks next chapter", S.Quest.visible(st, D.Quests.ById.ch2_1))
+end
+
 -- [다국어 지역 카드] 원문/영어판은 같은 180개 ID를 쓰며 6덱 30장 구성이 유지된다.
 do
 	local BC = D.BoardingCards
@@ -5578,9 +5611,22 @@ do -- 전투 보상 지역 카드: 6개 해역 모두 후보 카드가 있고 �
 	book.owned = {} -- 시작 덱이 그 대륙 카드를 다 가졌어도 후보 계산은 성립해야 한다
 	local bad = {}
 	for region, cont in CBk.REGION_CONT do
-		local id = CBk.regionalPick(region, book, math.random)
-		if not id or id:sub(1, 3) ~= cont .. "_" then
-			table.insert(bad, region .. ":" .. tostring(id))
+		-- 설화 카드는 저장 ID를 유지하면서 중립 대륙으로 이동했다. 실제 분류 정본으로 모든 후보를 검사한다.
+		book.owned = {}
+		local expected = 0
+		for id, card in D.BoardingCards.Units do
+			if D.BoardingCards.cardRegionPrefix(id) == cont and not card.hero then expected += 1 end
+		end
+		for i = 1, expected do
+			local id = CBk.regionalPick(region, book, function() return 0 end)
+			if not id or D.BoardingCards.cardRegionPrefix(id) ~= cont or book.owned[id] then
+				table.insert(bad, region .. ":" .. tostring(id))
+				break
+			end
+			book.owned[id] = 1
+		end
+		if expected == 0 or CBk.regionalPick(region, book, function() return 0 end) ~= nil then
+			table.insert(bad, region .. ":후보 개수 불일치")
 		end
 	end
 	check("해역별 전투 보상 지역 카드 (6개 해역)", #bad == 0, table.concat(bad, ", "))
