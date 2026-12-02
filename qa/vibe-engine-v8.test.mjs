@@ -62,6 +62,38 @@ test('정밀 가공: 승인 강철 원본 실제 UV·PBR·형상 보존, 미검�
   } finally { fs.rmSync(dir, {recursive:true,force:true}); }
 });
 
+test('후보 자동 제작: 같은 가공 바이트의 12각도 렌더 중복 제거', () => {
+ const script=[
+  'import ast,hashlib,json,os,shutil,subprocess,sys,tempfile,types',
+  'from pathlib import Path',
+  'tree=ast.parse(Path("tools/devloop/glb_preview.py").read_text(encoding="utf-8"))',
+  'ns={"Path":Path,"hashlib":hashlib,"json":json,"tempfile":tempfile,"shutil":shutil,"subprocess":subprocess,"QUALITY_VIEWS":",".join(str(i) for i in range(12))}',
+  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("improve","quality_result")],type_ignores=[]),"preview","exec"),ns)',
+  'class Shot:',
+  '    def __enter__(self): return self',
+  '    def __exit__(self,*args): pass',
+  '    def convert(self,mode): return self',
+  'sys.modules["PIL"]=types.SimpleNamespace(Image=types.SimpleNamespace(open=lambda p:Shot()))',
+  'sha=lambda data:hashlib.sha256(data).hexdigest()',
+  'with tempfile.TemporaryDirectory() as temp:',
+  '    game=Path(temp); hold=game/"assets/inbox-hold"; hold.mkdir(parents=True); src=game/"source.glb"; src.write_bytes(b"original"); out=hold/"candidate.glb"',
+  '    variants=iter([b"same",b"same",b"distinct"]); renders=[]',
+  '    def refine(src,candidate,*args,**kwargs):',
+  '        data=next(variants); candidate.write_bytes(data); return {"originalFiles":[{"sha256":sha(src.read_bytes())}],"sourceSha256":sha(data)}',
+  '    def render(path,dest,*args):',
+  '        renders.append(path); return {"views":[str(Path(dest)/("view_"+str(i)+".png")) for i in range(12)]}',
+  '    sys.modules["glb_tool"]=types.SimpleNamespace(approved_original=lambda src,game:(src.read_bytes(),{"sha256":sha(src.read_bytes())},None),refine=refine)',
+  '    ns.update(render=render,quality_view=lambda a,b:{"safe":True,"gain":-1,"silhouetteIoU":1.0})',
+  '    report=ns["improve"](src,out,game,{"0":"steel"},rounds=3)',
+  '    assert len(renders)==3 and len(report["attempts"])==3,report',
+  '    assert report["attempts"][1]["duplicateCandidateSha256"]==sha(b"same"),report',
+  '    assert "candidateSha256" not in report["attempts"][1] and report["decision"]=="KEEP_ORIGINAL",report',
+  '    assert src.read_bytes()==b"original" and not out.exists()'
+ ].join('\n');
+ const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:10000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
 test('정밀 가공 소재 9종 및 전후 12각도 비교 연결', () => {
   for (const k of ['steel','brass','wood','leather','fabric','skin','stone','fur','scale']) assert.ok(tool.includes('"'+k+'": ('));
   assert.match(tool, /def refine\(/);
