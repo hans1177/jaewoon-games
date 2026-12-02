@@ -10318,10 +10318,30 @@ function PortScene.build(info, onFacility)
 				local at = w.model:GetPivot().Position
 				if (fullMotion or (motionEye - at).Magnitude < motionRange) and now >= w.contactCheckAt then
 					w.contactCheckAt = now + 0.20 + (w.phase % 0.10)
-					local ground = workspace:Raycast(Vector3.new(at.X, w.contactFloorY + 3, at.Z),
-						Vector3.new(0, -6, 0), animalGround)
-					if ground and ground.Normal.Y > 0.7 and math.abs(ground.Position.Y - w.contactFloorY) <= 1.25 then
-						w.contactTarget = ground.Position.Y - w.contactFloorY
+					-- [양발 지면] 기존 승인 바닥에서 실제 좌우 발 아래 높이를 따로 읽는다.
+					-- 낮게 디딘 발을 우선하되 두 발이 비슷한 높이면 평균을 사용한다.
+					local left, right = w.contactLeftFoot, w.contactRightFoot
+					local leftHit, rightHit
+					if left and right and left.Parent and right.Parent then
+						local lp, rp = left.Position, right.Position
+						leftHit = workspace:Raycast(Vector3.new(lp.X, w.contactFloorY + 3, lp.Z), Vector3.new(0, -6, 0), animalGround)
+						rightHit = workspace:Raycast(Vector3.new(rp.X, w.contactFloorY + 3, rp.Z), Vector3.new(0, -6, 0), animalGround)
+					end
+					local leftValid = leftHit and leftHit.Normal.Y > 0.7 and math.abs(leftHit.Position.Y - w.contactFloorY) <= 1.25
+					local rightValid = rightHit and rightHit.Normal.Y > 0.7 and math.abs(rightHit.Position.Y - w.contactFloorY) <= 1.25
+					if leftValid and rightValid then
+						local leftY, rightY = leftHit.Position.Y, rightHit.Position.Y
+						local leftBottom = left.Position.Y - left.Size.Y * 0.5
+						local rightBottom = right.Position.Y - right.Size.Y * 0.5
+						local support = math.clamp(0.5 + (rightBottom - leftBottom) * 1.5, 0.25, 0.75)
+						w.contactTarget = leftY * support + rightY * (1 - support) - w.contactFloorY
+					else
+						-- 지면이 한쪽이라도 유효하지 않으면 기존 중심 지면 검사로 돌아간다.
+						local ground = workspace:Raycast(Vector3.new(at.X, w.contactFloorY + 3, at.Z),
+							Vector3.new(0, -6, 0), animalGround)
+						if ground and ground.Normal.Y > 0.7 and math.abs(ground.Position.Y - w.contactFloorY) <= 1.25 then
+							w.contactTarget = ground.Position.Y - w.contactFloorY
+						end
 					end
 				end
 				w.contactOffset += (w.contactTarget - w.contactOffset) * (1 - math.exp(-9 * dt))
@@ -12856,6 +12876,7 @@ function PortScene.build(info, onFacility)
 							end
 							if moving or scheduled or circling then
 								walker.contactFloorY = ground.Position.Y
+								walker.contactLeftFoot, walker.contactRightFoot = left, right
 								walker.contactOffset, walker.contactTarget = 0, 0
 								walker.contactCheckAt = 0
 							end
