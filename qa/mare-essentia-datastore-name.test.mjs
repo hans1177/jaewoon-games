@@ -5820,3 +5820,19 @@ test('지상 두목 기술 순환은 단계와 재사용 제한 및 기존 기�
   assert.ok(opts.includes(selected));if(opts.some(v=>v!==p[last]))assert.notEqual(selected,p[last]);
  }
 });
+
+// [지상전 6차] 접지 보정은 가까운 R15 적의 관절에만 적용한다.
+test('양발 지형 보정은 실제 충돌 표면과 보행 위상 및 제한을 유지한다',()=>{
+ const field=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau');
+ const motion=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau');
+ const scene=field.split('-- [양발 지형 접지]')[1].split('FM.actor(e.fm,')[0];
+ for(const token of ['not e.fm.r6','if visualMobile then 38 else 65','not charging and not evading and not e.bossCast','if visualMobile then 0.22 else 0.12','e.footRay.RespectCanCollide = true','e.footRay.IgnoreWater = false','hit.Material == Enum.Material.Water','hit.Normal.Y < 0.65','math.abs(hit.Position.Y - floorY) > 0.9','"LeftFoot" else "RightFoot"','e.fm.footTargetL, e.fm.footTargetR = Vector3.zero, Vector3.zero'])assert.ok(scene.includes(token),token);
+ assert.ok(!scene.includes('PivotTo('));
+ const pose=motion.split('-- [양발 지형 관절]')[1].split('-- [지연 회전]')[0];
+ for(const token of ['h.footSmoothL','h.footSmoothR','math.exp(-9','bend("ShinL"','bend("ShinR"','bend("FootL"','bend("FootR"'])assert.ok(pose.includes(token),token);
+ for(const h of [-.9,-.6,-.3,0,.3,.6,.9])for(const angle of [-.7,-.35,0,.35,.7])for(let p=0;p<=20;p++)for(const retreat of [-1,1]){
+  const x=Math.max(-.6,Math.min(.6,h)),a=Math.max(-.35,Math.min(.35,angle)),plant=Math.sin(p/20*Math.PI*2)*retreat;
+  const L=1-Math.max(0,-plant)*.85,R=1-Math.max(0,plant)*.85;
+  assert.ok(Math.abs((a+.14*x)*L)<=.43400001&&Math.abs(.28*x*R)<=.16800001&&Math.min(L,R)>=.14999999);
+ }
+});
