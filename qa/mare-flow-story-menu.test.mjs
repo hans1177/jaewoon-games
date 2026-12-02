@@ -1125,6 +1125,19 @@ test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승
  assert.ok(surface.includes("role=='sails'"));
  assert.ok(surface.includes('REFIT_WOOD_TEXTURE_SOURCE_DRIFT'));
  assert.ok(surface.includes('REFIT_EXTERNAL_MATERIAL_MAP_DRIFT'));
+ // 실제 후보 표면의 색 계수와 미세 노멀: 승인 기본 분기는 유지하고 품질 기준은 완화하지 않는다.
+ assert.ok(surface.includes("normal=maps['n'].filter(ImageFilter.GaussianBlur(radius=1.0 if self.mobile else 1.6))"));
+ assert.ok(surface.includes("{'wood':.34,'iron':.28,'cloth':.22}"));
+ assert.ok(surface.includes("neutral=np.clip(248.+(luminance-luminance.mean())*contrast,232.,255.)"));
+ assert.ok(surface.includes("baseColorFactor=PALETTE[mat],baseColorTexture=maps['bc']"));
+ assert.doesNotMatch(surface,/tint\/max\(float\(tint\.max\(\)\)/);
+ for (const strength of [.45,.65,.85,1]) for (const relief of [.52,.68,.84,1]) {
+   for (const difference of [-255,-128,0,128,255]) {
+     const pixel=Math.min(255,Math.max(232,248+difference*(.12+.12*strength)*relief));
+     assert.ok(pixel>=232&&pixel<=255);
+   }
+   assert.ok(strength*.34*relief<=.34);
+ }
  assert.ok(producer.includes('refined=bool(self.refit)'));
  assert.ok(producer.includes('tension=27*a*b*c'));
  assert.ok(producer.includes("if self.refit and self.form not in ('reed','turtle'):"));

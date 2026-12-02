@@ -5,7 +5,7 @@ import os, math, json, hashlib, random, zipfile, tempfile, shutil
 from pathlib import Path
 import numpy as np
 import trimesh
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT=Path(os.environ.get('MARE_V5_BUILD_DIR',str(Path(tempfile.gettempdir())/'mare-v5-models'))); ROOT.mkdir(parents=True,exist_ok=True)
 OLD=json.loads('{"entries":[{"id":"cog","name":"코그선","faction":"europe","stage":1,"targetStuds":{"length":30,"beam":10,"height":21}},{"id":"caravel","name":"캐러벨","faction":"europe","stage":2,"targetStuds":{"length":36,"beam":11,"height":29}},{"id":"carrack","name":"캐랙","faction":"europe","stage":3,"targetStuds":{"length":43,"beam":14,"height":35}},{"id":"galleon","name":"갈레온","faction":"europe","stage":4,"targetStuds":{"length":51,"beam":16.5,"height":40}},{"id":"ship_of_line","name":"전열함","faction":"europe","stage":5,"targetStuds":{"length":54,"beam":17,"height":43}},{"id":"kobaya","name":"고바야","faction":"east_asia","stage":1,"targetStuds":{"length":30,"beam":8.5,"height":14}},{"id":"sekibune","name":"세키부네","faction":"east_asia","stage":2,"targetStuds":{"length":36,"beam":10,"height":19}},{"id":"panokseon","name":"판옥선","faction":"east_asia","stage":3,"targetStuds":{"length":42,"beam":14,"height":25}},{"id":"geobukseon","name":"거북선","faction":"east_asia","stage":4,"targetStuds":{"length":42,"beam":14,"height":21}},{"id":"treasure_ship","name":"명나라 보선","faction":"east_asia","stage":5,"targetStuds":{"length":52,"beam":17,"height":41}},{"id":"bermuda_sloop","name":"버뮤다 슬루프","faction":"new_world","stage":1,"targetStuds":{"length":30,"beam":9.2,"height":25}},{"id":"new_england_ketch","name":"뉴잉글랜드 케치","faction":"new_world","stage":2,"targetStuds":{"length":37,"beam":11.5,"height":28}},{"id":"chesapeake_schooner","name":"체서피크 스쿠너","faction":"new_world","stage":3,"targetStuds":{"length":42,"beam":11.5,"height":34}},{"id":"atlantic_brigantine","name":"아메리카 브리간틴","faction":"new_world","stage":4,"targetStuds":{"length":45,"beam":13,"height":36}},{"id":"manila_galleon","name":"마닐라 갈레온","faction":"new_world","stage":5,"targetStuds":{"length":54,"beam":18,"height":42}},{"id":"zaruk","name":"자루크","faction":"middle_east","stage":1,"targetStuds":{"length":29,"beam":8,"height":17}},{"id":"sambuk","name":"삼부크","faction":"middle_east","stage":2,"targetStuds":{"length":35,"beam":9.5,"height":26}},{"id":"dhow","name":"아라비아 다우선","faction":"middle_east","stage":3,"targetStuds":{"length":40,"beam":12.5,"height":30}},{"id":"baghlah","name":"바글라","faction":"middle_east","stage":4,"targetStuds":{"length":47,"beam":14.5,"height":35}},{"id":"oman_boom","name":"아라비아 붐 상선","faction":"middle_east","stage":5,"targetStuds":{"length":53,"beam":16,"height":40}},{"id":"prau","name":"말레이 프라우","faction":"southeast_asia","stage":1,"targetStuds":{"length":32,"beam":9,"height":20}},{"id":"pattamar","name":"말라바르 쾌속선","faction":"southeast_asia","stage":2,"targetStuds":{"length":37,"beam":10.5,"height":29}},{"id":"coracora","name":"코라코라 전선","faction":"southeast_asia","stage":3,"targetStuds":{"length":41,"beam":13,"height":22}},{"id":"chola_warship","name":"촐라 전함","faction":"southeast_asia","stage":4,"targetStuds":{"length":46,"beam":14,"height":31}},{"id":"javanese_jong","name":"자바 종 대형 교역선","faction":"southeast_asia","stage":5,"targetStuds":{"length":55,"beam":18,"height":43}},{"id":"nile_papyrus","name":"나일 파피루스배","faction":"africa","stage":1,"targetStuds":{"length":27,"beam":8.5,"height":15}},{"id":"pirogue","name":"세네갈 피로그","faction":"africa","stage":2,"targetStuds":{"length":33,"beam":8,"height":15}},{"id":"mtepe","name":"스와힐리 므테페","faction":"africa","stage":3,"targetStuds":{"length":37,"beam":11,"height":26}},{"id":"zanzibar_dhow","name":"잔지바르 다우선","faction":"africa","stage":4,"targetStuds":{"length":44,"beam":13.5,"height":33}},{"id":"zanzibar_jahazi","name":"잔지바르 자하즈","faction":"africa","stage":5,"targetStuds":{"length":52,"beam":16.5,"height":40}},{"id":"mu_voyager","name":"무 대륙 항해선","faction":"lost","stage":1,"targetStuds":{"length":30,"beam":9.5,"height":22}},{"id":"mist_seeker","name":"안개 해도 탐사선","faction":"lost","stage":2,"targetStuds":{"length":38,"beam":11.5,"height":27}},{"id":"lemuria_scout","name":"레무리아 풍향선","faction":"lost","stage":3,"targetStuds":{"length":42,"beam":12.5,"height":35}},{"id":"atlantis_carrier","name":"아틀란티스 탐사 기함","faction":"lost","stage":4,"targetStuds":{"length":50,"beam":16,"height":38}},{"id":"flying_dutchman","name":"플라잉 더치맨","faction":"lost","stage":5,"targetStuds":{"length":46,"beam":14,"height":38}},{"id":"astheria_flagship","name":"아스테리아 해도함","faction":"lost","stage":6,"targetStuds":{"length":56,"beam":17,"height":45}}]}')['entries']
@@ -1121,13 +1121,17 @@ class Builder:
   if self.refit:
    for kind,maps in (('wood',wood_maps),('iron',external_maps.get('Metal054B',{})),('cloth',external_maps.get('Fabric001',{}))):
     if 'n' not in maps:continue
-    normal=maps['n']; strength=self.surface_strength*{'wood':.75,'iron':.62,'cloth':.48}[kind]*self.relief_strength
-    if self.repair_causes=={'LOW_MEAN_GAIN'}:strength=min(.95,strength*(1.+.10*self.repair_round))
+    # 12각도 검사에서 전 후보의 거친 경계가 검출됨: 미세 노멀을 저역화하고 강도를 낮춘다.
+    normal=maps['n'].filter(ImageFilter.GaussianBlur(radius=1.0 if self.mobile else 1.6))
+    strength=self.surface_strength*{'wood':.34,'iron':.28,'cloth':.22}[kind]*self.relief_strength
+    if self.repair_causes=={'LOW_MEAN_GAIN'}:strength=min(.40,strength*(1.+.08*self.repair_round))
     maps['n']=Image.blend(Image.new('RGB',normal.size,(128,128,255)),normal,strength)
-    color=maps['bc']; mean=tuple(int(v) for v in np.asarray(color,dtype=float).mean(axis=(0,1)))
-    contrast=(.64+.24*self.surface_strength)*self.relief_strength
-    if self.repair_causes=={'LOW_MEAN_GAIN'}:contrast=min(.98,contrast+.05*self.repair_round)
-    maps['bc']=Image.blend(Image.new('RGB',color.size,mean),color,contrast)
+    # 출처 색상으로 함종 팔레트를 덮지 않고 원본 색에 중립 명암만 곱한다.
+    luminance=np.asarray(maps['bc'].convert('L').filter(ImageFilter.GaussianBlur(radius=.7)),dtype=float)
+    contrast=(.12+.12*self.surface_strength)*self.relief_strength
+    if self.repair_causes=={'LOW_MEAN_GAIN'}:contrast=min(.30,contrast+.02*self.repair_round)
+    neutral=np.clip(248.+(luminance-luminance.mean())*contrast,232.,255.)
+    maps['bc']=Image.fromarray(np.rint(neutral).astype(np.uint8),'L').convert('RGB')
     if self.repair_round:
      rgb=np.asarray(maps['bc'],dtype=float)
      if 'DARK_AREA_INCREASED' in self.repair_causes:rgb+=np.maximum(0.,112.-rgb)*(.09*self.repair_round)
@@ -1188,9 +1192,8 @@ class Builder:
       verts.append(pos);uv.append(coords);normals.append(original_normals[unique]);faces_uv.append(inv.reshape(-1,3)+offset);offset+=len(unique)
     mesh=trimesh.Trimesh(vertices=np.concatenate(verts),faces=np.concatenate(faces_uv),process=False,validate=False)
     mesh.vertex_normals=np.concatenate(normals)
-    tint=np.asarray(PALETTE[mat][:3],dtype=float)
-    tint=np.clip(tint/max(float(tint.max()),1),.55,1)
-    material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=[*tint.tolist(),1.],baseColorTexture=maps['bc'],normalTexture=maps['n'],metallicRoughnessTexture=maps['mr'],metallicFactor=.62 if surface=='iron' else 0.,roughnessFactor=1.,doubleSided=True)
+    # 기존 무텍스처 승인 원본과 같은 팔레트 계수. 최대 채널 정규화로 인한 색상 변질 금지.
+    material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=PALETTE[mat],baseColorTexture=maps['bc'],normalTexture=maps['n'],metallicRoughnessTexture=maps['mr'],metallicFactor=.38 if surface=='iron' else 0.,roughnessFactor=1.,doubleSided=True)
     mesh.visual=trimesh.visual.TextureVisuals(uv=np.concatenate(uv),material=material)
    else:
     # 후보의 밝은 천/금장과 짙은 이음선은 재질 고유 색을 유지하면서 대비만 줄인다.
