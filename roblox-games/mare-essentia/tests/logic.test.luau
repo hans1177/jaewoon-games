@@ -3442,6 +3442,39 @@ do
 	act(s2, "TurnIn", { questId = "cq_boyle" })
 	ok = act(s2, "Claim", { questId = "cq_boyle" })
 	check("deliver companion quest works", ok and s2.discovered.che_air_pump == true)
+	do
+		local crew: any = newState("england")
+		crew.companions = { "c_merian", "c_halley" }
+		crew.affinity.c_merian = 20
+		crew.coins, crew.fame = 10000, 100
+		crew.scholarsMet.merian = true
+		check("companion daily: quest accepted", act(crew, "Accept", { questId = "cq_merian" }))
+		local active = crew.quests.active.cq_merian
+		check("companion daily: first choice", act(crew, "Talk", { companionId = "c_merian" })
+			and act(crew, "TalkChoice", { index = 1 }))
+		local bond = crew.affinity.c_merian
+		check("companion daily: other member can answer", act(crew, "Talk", { companionId = "c_halley" })
+			and act(crew, "TalkChoice", { index = 3 }))
+		act(crew, "Talk", { companionId = "c_merian" })
+		check("companion daily: alternating cannot repeat reward", not act(crew, "TalkChoice", { index = 1 })
+			and crew.affinity.c_merian == bond)
+		check("companion daily: dismissal and rehire preserve quest", act(crew, "Dismiss", { companionId = "c_merian" })
+			and act(crew, "Recruit", { companionId = "c_merian" }) and crew.quests.active.cq_merian == active)
+		act(crew, "Talk", { companionId = "c_merian" })
+		check("companion daily: rehire does not reset rewards", not act(crew, "TalkChoice", { index = 1 })
+			and crew.affinity.c_merian == bond)
+		local restored: any = S.State.sanitize(S.State.serialize(crew))
+		act(restored, "Talk", { companionId = "c_merian" })
+		check("companion daily: reload preserves rewards and quest", not act(restored, "TalkChoice", { index = 1 })
+			and restored.affinity.c_merian == bond and restored.quests.active.cq_merian ~= nil)
+		restored.day += 1
+		act(restored, "Talk", { companionId = "c_merian" })
+		check("companion daily: dismiss closes pending question", restored.talk.pending == "c_merian"
+			and act(restored, "Dismiss", { companionId = "c_merian" }) and not act(restored, "TalkChoice", { index = 1 }))
+		check("companion daily: next day reward available", act(restored, "Recruit", { companionId = "c_merian" })
+			and act(restored, "Talk", { companionId = "c_merian" }) and act(restored, "TalkChoice", { index = 1 })
+			and restored.affinity.c_merian == bond + 5)
+	end
 end
 
 -- 항구 투자와 주점 소문
