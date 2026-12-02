@@ -2436,3 +2436,15 @@ test('스튜디오 시설 아이콘 5개 검사는 최신 공통 모바일 규�
   }
   assert.ok(mobile.MenuIcon+4<mobile.TabCompactHeight);
 });
+
+test('스튜디오 도크 아이콘 실측은 공통 모바일 크기와 독립적인 버튼 여백을 확인한다',()=>{
+  const steps=JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/mare-qa-click.json`,'utf8')).filter(step=>step.code?.includes('DOCK_ART_SIZE_NOT_RESPONSIVE:'));
+  assert.equal(steps.length,1);
+  const code=steps[0].code;
+  for(const token of ['WaitForChild("MobileUI"))','math.min(mobile.MainIcon,v.Size.X.Offset-8,v.Size.Y.Offset-24)','art.Size==UDim2.fromOffset(expectedSize,expectedSize)','art.AbsoluteSize.X<=v.AbsoluteSize.X-8','art.AbsoluteSize.Y<=v.AbsoluteSize.Y-24','DOCK_REQUIRED_BUTTON_MISSING:']) assert.ok(code.includes(token),token);
+  assert.ok(game.includes('math.min(H.mobileUI.MainIcon, CW - 8, CH - 24)'));
+  for(let width=mobile.TouchMin;width<=mobile.DockMax;width++){
+    const size=Math.min(mobile.MainIcon,width-8,mobile.DockHeight-24);
+    assert.ok(size>0 && size<=width-8 && size<=mobile.DockHeight-24);
+  }
+});
