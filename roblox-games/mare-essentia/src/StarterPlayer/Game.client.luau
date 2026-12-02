@@ -25543,8 +25543,9 @@ end)()
 		cur.token += 1
 		local token = cur.token
 		cur.comp = comp
-		cur.count += 1
-		recent[entry.text] = os.clock()
+		local statusOnly = entry.cat == "status"
+		cur.count = if statusOnly then 3 else cur.count + 1
+		if not statusOnly then recent[entry.text] = os.clock() end
 		-- 주의: `H.portraitFor and H.portraitFor(...)` 꼴은 첫 값만 남아 시트 칸(offset·size)이 사라진다
 		-- (2026-11-29 촬영: 초상 자리에 얼굴 20개짜리 시트 전체가 보임) → 따로 부른다.
 		local img, off, size = nil, nil, nil
@@ -25556,7 +25557,7 @@ end)()
 			face.ImageRectSize = size or Vector2.zero
 		end
 		who.Text = tostring(comp.name) .. (if comp.role and comp.role ~= "" and not string.match(comp.role, "^%l") then "  <font color=\"#9a7a55\" size=\"12\">" .. tostring(comp.role) .. "</font>" else "")
-			.. "  <font color=\"#b0702a\" size=\"12\">" .. (CAT_TAG[entry.cat] or "") .. "</font>"
+			.. "  <font color=\"#b0702a\" size=\"12\">" .. (if statusOnly then "동료 상태" else CAT_TAG[entry.cat] or "") .. "</font>"
 		say.Text = entry.text
 		textScroll.CanvasPosition = Vector2.zero
 		root.Visible = layout()
@@ -25565,7 +25566,7 @@ end)()
 		root:SetAttribute("Line", entry.text)
 		cur.shownAt = os.clock()
 		local n = utf8.len(entry.text) or #entry.text
-		if game:GetService("GuiService").ReducedMotionEnabled then
+		if statusOnly or game:GetService("GuiService").ReducedMotionEnabled then
 			say.MaxVisibleGraphemes = -1
 			cur.typing = false
 			cur.doneAt = os.clock()
@@ -25626,7 +25627,18 @@ end)()
 		corner(button, 6)
 		button.Activated:Connect(function()
 			local member = crewMembers[i]
-			if member and not main.Visible then chatter(nil, false, member) end
+			if not (member and view and hud.Visible and not main.Visible and not inField and not sailingNow and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen) then return end
+			local jobs = require(Shared:WaitForChild("JobSkills"))
+			local role = if jobs.Categories[member.role or ""] then member.role else jobs.categoryOf(member.role)
+			local station = "직책 미배치"
+			for _, st in (view.companions and view.companions.stations) or {} do
+				if st.seatId == member.id then
+					station = tostring(st.name) .. (if st.matched then " · 적합" else " · 부적합")
+					break
+				end
+			end
+			local affinity = if type(member.affinity) == "number" then " · 호감도 " .. tostring(member.affinity) else ""
+			speak(member, { cat = "status", text = jobs.Categories[role].name .. " · 승선 중\n" .. station .. affinity })
 		end)
 		crewButtons[i] = button
 	end
@@ -25712,7 +25724,7 @@ end)()
 			if root.Visible then
 				if nextAt >= 9000 then -- 개발 캡처 중에는 그대로 둔다
 				elseif not idle() then hide()
-				elseif not cur.typing and os.clock() - cur.doneAt > (if textScroll.ScrollingEnabled then 25 else 9) and nextAt < 9000 then hide() end
+				elseif not cur.typing and os.clock() - cur.doneAt > (if textScroll.ScrollingEnabled then 25 elseif root:GetAttribute("Cat") == "status" then 5 else 9) and nextAt < 9000 then hide() end
 			end
 			local portId = view and view.player and view.player.portId
 			local arrived = false
