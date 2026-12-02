@@ -2291,7 +2291,15 @@ local function setActivityProp(w, kind)
 			held:ScaleTo(held:GetScale() * (spec[4] / axis))
 			held.Name = "NpcActivityProp"
 			held.Parent = w.model
-			local placeCF = mount.CFrame * spec[5]
+			-- [주민 실제 파지점] 원래 도구별 회전과 손 기준 배치를 유지하고 손 크기/리그 파지점 차이만 보정한다.
+			local gripShift = Vector3.zero
+			if spec[3] == "RightHand" or spec[3] == "LeftHand" then
+				local attachment = mount:FindFirstChild(spec[3] == "RightHand" and "RightGripAttachment" or "LeftGripAttachment")
+				local grip = if attachment and attachment:IsA("Attachment") then attachment.Position else Vector3.new(0, -mount.Size.Y * 0.5, 0)
+				local shift = grip - Vector3.new(0, -0.3, 0)
+				gripShift = Vector3.new(math.clamp(shift.X, -0.15, 0.15), math.clamp(shift.Y, -0.25, 0.25), math.clamp(shift.Z, -0.15, 0.15))
+			end
+			local placeCF = mount.CFrame * CFrame.new(gripShift) * spec[5]
 			if spec[6] == "tool" then
 				-- [손 물건 자동 맞춤 · 바이브 엔진 v4] 모델마다 원점·방향이 달라 손에서 어긋나던 문제:
 				-- 모델 상자의 가장 긴 축을 손 앞(-Z)으로 돌리고, 긴 길이의 30% 지점을 손에 쥔다.
@@ -2303,7 +2311,7 @@ local function setActivityProp(w, kind)
 				local rot = if cross.Magnitude > 1e-4 then CFrame.fromAxisAngle(cross.Unit, math.acos(math.clamp(longAxis:Dot(toV), -1, 1)))
 					elseif longAxis:Dot(toV) < 0 then CFrame.Angles(0, math.pi, 0) else CFrame.identity
 				local long = math.max(size.X, size.Y, size.Z)
-				local boxWorld = mount.CFrame * CFrame.new(0, -0.3, 0) * CFrame.new(toV * long * 0.3) * rot
+				local boxWorld = mount.CFrame * CFrame.new(gripShift + Vector3.new(0, -0.3, 0)) * CFrame.new(toV * long * 0.3) * rot
 				placeCF = boxWorld * rel:Inverse()
 				held:SetAttribute("PropAutoFit", "long-axis")
 			end
@@ -2434,7 +2442,16 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				held:ScaleTo(held:GetScale() * (spec.size / axis))
 				held.Name = "NpcWorkProp"
 				held.Parent = fig
-				held:PivotTo(mount.CFrame * spec.offset)
+				-- [근무 소품 파지] 활동 소품과 동일한 손의 실제 파지점 기준으로 최초 연결을 맞춘다.
+				-- 몸통에 고정하는 짐·그물 등은 원래 위치를 유지한다.
+				local gripShift = Vector3.zero
+				if spec.mount == "RightHand" or spec.mount == "LeftHand" then
+					local attachment = mount:FindFirstChild(spec.mount == "RightHand" and "RightGripAttachment" or "LeftGripAttachment")
+					local grip = if attachment and attachment:IsA("Attachment") then attachment.Position else Vector3.new(0, -mount.Size.Y * 0.5, 0)
+					local shift = grip - Vector3.new(0, -0.3, 0)
+					gripShift = Vector3.new(math.clamp(shift.X, -0.15, 0.15), math.clamp(shift.Y, -0.25, 0.25), math.clamp(shift.Z, -0.15, 0.15))
+				end
+				held:PivotTo(mount.CFrame * CFrame.new(gripShift) * spec.offset)
 				for _, mesh in parts do
 					mesh:SetAttribute("WorkPropOriginalTransparency", mesh.Transparency)
 					mesh.Anchored = false
