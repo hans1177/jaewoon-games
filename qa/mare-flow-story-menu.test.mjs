@@ -1752,7 +1752,10 @@ test('지식 순환 길잡이는 정확한 의뢰 카드와 서버 승인 탐험
  assert.ok(view.includes('studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil'));
  assert.ok(view.includes('exploreSite = q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId, cardId = q.cardId'));
  const knowledge=fs.readFileSync(root+'/src/ServerScriptService/Services/Knowledge.luau','utf8');
- assert.ok(knowledge.includes('if sc.portId == state.portId then guide.localTargets[node.id] = true end'));
+ assert.ok(knowledge.includes('targetsByNode[id][quest.cardId] = true'));
+ assert.ok(knowledge.includes('for targetId in targetsByNode[node.id] or {} do'));
+ assert.ok(knowledge.includes('targets[targetId] = true'));
+ assert.ok(knowledge.includes('if sc.portId == state.portId then guide.localTargets[targetId] = true end'));
  assert.ok(knowledge.includes('targets = targets'));
 });
 
