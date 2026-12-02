@@ -6005,3 +6005,19 @@ test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 �
  assert.ok(yard.includes('openTab("harbor", nil, nil, "depart")'));
  for(const action of ['HireCrew','BuySupplies','SetFlagship','SellFleetShip','DismissEscort','BuyEscort','BuyFleetShip']) assert.equal(game.split('call("'+action+'"').length-1,1,action);
 });
+
+ test('길잡이 배경은 단일 레이어이며 주인공 초상 뒤 사각 판을 표시하지 않는다',()=>{
+ const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
+ const guide=game.split('function H.refreshNextStep()')[1].split('-- 메뉴 첫 줄 3칸')[0];
+ assert.ok(guide.includes('art.Visible = loaded'));
+ assert.ok(guide.includes('chip.BackgroundTransparency = if loaded then 1 else 0'));
+ assert.ok(guide.includes('st.Enabled = not loaded'));
+ assert.ok(guide.includes('art:GetPropertyChangedSignal("IsLoaded"):Connect(syncFrame)'));
+ assert.ok(guide.includes('obstacle.AbsolutePosition - hud.AbsolutePosition'));
+ assert.ok(guide.includes('left < pos.X + size.X and right > pos.X'));
+ const portrait=game.split('face.Name = "ChipFace"')[1].split('-- 화가가 완성한 초상')[0];
+ assert.ok(portrait.includes('chip.BackgroundTransparency = 1'));
+ assert.ok(portrait.includes('face.BackgroundTransparency = 1'));
+ assert.ok(portrait.includes('face.BorderSizePixel = 0'));
+ assert.match(game,/me.Name = "TalkPortraitCaptain"\s+me.BackgroundTransparency = 1/);
+});
