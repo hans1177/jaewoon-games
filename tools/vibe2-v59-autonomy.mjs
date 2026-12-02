@@ -5,7 +5,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
 import {applyExactEdits} from './autonomous-safe-edit.mjs';
-import {inspectSourceFunctions,executableText} from './company-vibe2-expert-development.mjs';
+import {inspectSourceFunctions,executableText,buildResponsibilityGraph,traceFailureResponsibility} from './company-vibe2-expert-development.mjs';
 export {inspectVibe59ExistingGameAssets,applyVibe59ApprovedGameAssetChanges,createVibe59ExistingGameVisualCandidate} from './vibe59-existing-game-assets.mjs';
 import {createVibe59ExistingGameVisualCandidate} from './vibe59-existing-game-assets.mjs';
 import {createVibe2ComplexCandidate,compileSourceBoundComplexRequest} from './vibe2-complex-work-planner.mjs';
@@ -112,7 +112,7 @@ export function composeVibe59Systems({systems:chosen=[],bindings=[]}={}){
 
 // [메인] 동일 Vibe5.9 수치 합성기의 AST 진화 탐색. 소스 실행 없이 제한된 AST만 평가한다.
 // 기존 열거 탐색과 반례 루프를 공유한다. 외부 코드/논문 원문은 실행하거나 복제하지 않는다.
-function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec}){
+function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec,operationBound,finiteRows=[]}){
   const valid=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e9;
   const close=(a,b)=>valid(a)&&(b===0?Object.is(a,b):Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(b)));
   const operators=['+','-','*','/','%','min','max','gt','lt'];
@@ -186,7 +186,7 @@ function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec}){
   function render(node,target='web'){
     const [op,a,b,c]=node;
     if(op==='param')return params[a];
-    if(op==='const')return String(a);
+    if(op==='const')return Object.is(a,-0)?'(-0)':a<0?'('+a+')':String(a);
     const x=render(a,target),math=target==='roblox'?'math.':'Math.';
     if(op==='neg')return '(-'+x+')';
     if(op==='trunc'&&target==='roblox')return '(math.modf('+x+'))';
@@ -211,10 +211,18 @@ function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec}){
   }
   // Verified knowledge is a *candidate seed*, never an authority. Re-evaluate every sample.
   const knowledge=Array.isArray(spec.verifiedConcepts)?spec.verifiedConcepts.slice(0,16):[];
-  const verifiedSeeds=knowledge.filter(row=>row?.verified===true
-    &&row?.proof?.independentQa==='PASS'&&row?.proof?.regression==='PASS'
-    &&row?.proof?.runtime==='PASS'&&row?.proof?.actualPlatformRuntime===true
-    &&Array.isArray(row.ast)).map(row=>row.ast);
+  const seedRecords=new Map();
+  for(const row of knowledge){
+    if(row?.verified!==true||row?.proof?.independentQa!=='PASS'||row?.proof?.regression!=='PASS'
+      ||row?.proof?.runtime!=='PASS'||row?.proof?.actualPlatformRuntime!==true
+      ||row.proof.stale===true||row.proof.flaky===true||row.retrievalEligible===false||row.quarantineReason
+      ||!safe(row.ast))continue;
+    const key=JSON.stringify(row.ast);
+    if(!seedRecords.has(key))seedRecords.set(key,{ast:row.ast,evidenceId:clean(row.evidenceId||row.proof.evidenceId)});
+  }
+  const verifiedSeeds=[...seedRecords.values()].map(row=>row.ast);
+  const composedSeeds=new Map();
+  let verifiedCombinationsConsidered=0,verifiedConditionalCombinationsConsidered=0;
   const seen=new Set(),population=[],all=[],semantic=new Set();
   let candidatesConsidered=0,found=null,generation=0;
   const activeRows=[...active];
@@ -226,18 +234,69 @@ function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec}){
     const error=activeRows.reduce((sum,i)=>sum+
       (valid(values[i])?Math.min(1000,Math.abs(values[i]-rows[i].output)/Math.max(1,Math.abs(rows[i].output))):1000),0);
     const risk=(key.match(/"\/"|"%"|"select"/g)||[]).length;
-    const signature=activeRows.map(i=>signatureValue(values[i])).join('|');
+    const signature=[...activeRows,...finiteRows].map(i=>signatureValue(values[i])).join('|');
     const novelty=semantic.has(signature)?0:1;
     semantic.add(signature);candidatesConsidered++;
     const row={ast,values,expr:render(ast),cost:size(ast),variables:key.includes('"param"')?1:0,
       depth:depth(ast),error,risk,novelty,generation:gen};
     all.push(row);
-    if(row.variables&&activeRows.every(i=>close(values[i],rows[i].output))){
-      if(!found||row.cost<found.cost||(row.cost===found.cost&&row.risk<found.risk))
+    if(row.variables&&activeRows.every(i=>close(values[i],rows[i].output))&&finiteRows.every(i=>valid(values[i]))){
+      row.operationUpperBound=operationBound(ast);
+      if(!found||row.operationUpperBound<found.operationUpperBound||
+        (row.operationUpperBound===found.operationUpperBound&&
+          (row.cost<found.cost||(row.cost===found.cost&&row.risk<found.risk))))
         found=row;
     }
   }
   for(const term of [...terms,...verifiedSeeds])add(term,0);
+  // [탐색 비용] 변수 반환은 허용된 수치식의 최소 연산 비용이다.
+  // 숨은 입력 검증은 외부 반례 루프에서 그대로 실행한다.
+  if(found?.operationUpperBound===0)return {...found,candidatesConsidered,generations:0,
+    novelty:found.novelty,regressionRisk:found.risk,verifiedCombinationsConsidered:0,
+    selectedVerifiedCombination:null,ast:Object.freeze(found.ast)};
+  // [기술 조합] 검증된 서로 다른 수치식을 먼저 직접 합성한다.
+  // 최대 8개 씨앗·504개 조합. 기존 안전 AST, 학습 입력 및 반례 검증을 그대로 사용한다.
+  const concepts=[...seedRecords.values()].filter(row=>row.evidenceId&&size(row.ast)>1).slice(0,8);
+  for(const left of concepts)for(const right of concepts){
+    if(left===right||left.evidenceId===right.evidenceId)continue;
+    for(const op of operators){
+      const ast=[op,left.ast,right.ast];
+      if(!safe(ast))continue;
+      const key=JSON.stringify(ast);
+      if(seen.has(key))continue;
+      composedSeeds.set(key,{operator:op,evidenceIds:[left.evidenceId,right.evidenceId]});
+      add(ast,0);verifiedCombinationsConsidered++;
+    }
+  }
+  // [반례 기반 기술 조합] 이미 활성화된 반례가 있을 때만 서로 보완하는
+  // 검증 수치식을 조건식으로 결합한다. 숨은 정답이나 미검증 실패 기록은 읽지 않는다.
+  // 최대 8개 씨앗, 128개 신규 후보. 기존 안전 AST와 합격 조건을 그대로 사용한다.
+  if(activeRows.length>spec.examples.length||finiteRows.length){
+    const evidenceRows=[...activeRows,...finiteRows];
+    const coverage=concepts.map(row=>({row,values:new Map(evidenceRows.map(i=>[i,evaluate(row.ast,rows[i].args)]))}));
+    const matches=(entry,i)=>active.has(i)?close(entry.values.get(i),rows[i].output):valid(entry.values.get(i));
+    combination:for(const left of coverage)for(const right of coverage){
+      if(left===right||left.row.evidenceId===right.row.evidenceId)continue;
+      if(!evidenceRows.some(i=>matches(left,i)&&!matches(right,i))||
+        !evidenceRows.some(i=>matches(right,i)&&!matches(left,i)))continue;
+      for(let j=0;j<params.length;j++)for(const threshold of constants)for(const op of ['gt','lt']){
+        let usedLeft=false,usedRight=false;
+        const fits=evidenceRows.every(i=>{
+          const x=rows[i].args[j],condition=op==='gt'?x>threshold:x<threshold;
+          if(condition)usedLeft=true;else usedRight=true;
+          return matches(condition?left:right,i);
+        });
+        if(!fits||!usedLeft||!usedRight)continue;
+        const ast=['select',[op,['param',j],['const',threshold]],left.row.ast,right.row.ast];
+        if(!safe(ast))continue;
+        const key=JSON.stringify(ast);
+        if(seen.has(key))continue;
+        composedSeeds.set(key,{operator:'select',evidenceIds:[left.row.evidenceId,right.row.evidenceId]});
+        add(ast,0);verifiedConditionalCombinationsConsidered++;
+        if(verifiedConditionalCombinationsConsidered>=128)break combination;
+      }
+    }
+  }
   for(let i=0;i<params.length;i++)for(const lower of constants)for(const upper of constants){
     if(lower<upper)add(['clamp',['param',i],['const',lower],['const',upper]],0);
   }
@@ -250,7 +309,7 @@ function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec}){
     const best=[...all].sort((a,b)=>a.error-b.error||a.risk-b.risk||a.cost-b.cost||a.expr.localeCompare(b.expr));
     const chosen=new Map();
     for(const row of best){
-      const signature=activeRows.map(i=>signatureValue(row.values[i])).join(',');
+      const signature=[...activeRows,...finiteRows].map(i=>signatureValue(row.values[i])).join(',');
       if(chosen.has(signature)&&chosen.size>=16)continue;
       chosen.set(signature,row);
       if(chosen.size>=56)break;
@@ -286,6 +345,8 @@ function evolveVibe59NumericAST({params,constants,rows,active,maxDepth,spec}){
   if(!found)return null;
   return {...found,candidatesConsidered,generations:generation,
     novelty:found.novelty,regressionRisk:found.risk,
+    verifiedCombinationsConsidered,verifiedConditionalCombinationsConsidered,
+    selectedVerifiedCombination:composedSeeds.get(JSON.stringify(found.ast))||null,
     ast:Object.freeze(found.ast)};
 }
 
@@ -320,14 +381,32 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
   const fixed=[...new Set(constants)];
   const valid=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e9;
   const close=(a,b)=>valid(a)&&(b===0?Object.is(a,b):Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(b)));
-  const original=new Set(rows.map((row,i)=>i));
+  const knownCount=rows.length,original=new Set(rows.map((row,i)=>i)),finiteRows=new Set();
+  let boundaryRepairRounds=0;
   const active=new Set(examples.map((_,i)=>i));
   const seenCounterexamples=[],maxDepth=Math.max(1,Math.min(4,Number.isInteger(spec.maxDepth)?spec.maxDepth:3));
   let searched=0,passes=0,selected=null;
+  // [정적 계산 비용] 생성된 두 AST 표현에 동일한 연산 상한을 적용한다.
+  // 잎은 0, 일반 연산은 1, clamp는 최대 2, 조건식은 조건과 긴 분기만 계산한다.
+  // 실제 프레임 시간/CPU 측정이나 전체 입력의 동치 증명이 아니다.
+  function operationBound(node){
+    if(Array.isArray(node)){
+      const [op,a,b,c]=node;
+      if(op==='param'||op==='const')return 0;
+      if(op==='select')return 1+operationBound(a)+Math.max(operationBound(b),operationBound(c));
+      if(op==='clamp')return 2+operationBound(a)+operationBound(b)+operationBound(c);
+      return 1+node.slice(1).reduce((sum,child)=>sum+operationBound(child),0);
+    }
+    if(node.kind==='reference'||node.kind==='constant')return 0;
+    if(node.kind==='mutation')return 1+operationBound(node.operand);
+    if(node.kind==='crossover')return 1+operationBound(node.left)+operationBound(node.right);
+    if(node.kind==='clamp')return 2+operationBound(node.value)+operationBound(node.minimum)+operationBound(node.maximum);
+    throw Error('VIBE59_ALGORITHM_COST_AST_REQUIRED');
+  }
   function attempt(){
     const candidates=[],semantic=new Map();
     const normalized=value=>valid(value)?(Object.is(value,-0)?'-0':Number(value.toPrecision(10)).toString()):'invalid';
-    const signature=values=>[...active].map(i=>normalized(values[i])).join('|');
+    const signature=values=>[...active,...finiteRows].map(i=>normalized(values[i])).join('|');
     const error=values=>[...active].reduce((sum,i)=>sum+Math.min(100000,
       valid(values[i])?(values[i]===0&&rows[i].output===0&&!Object.is(values[i],rows[i].output)?1:
         Math.abs(values[i]-rows[i].output)/Math.max(1,Math.abs(rows[i].output))):100000),0);
@@ -342,7 +421,7 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
       candidates.push(row);searched++;
     }
     for(const [j,p] of params.entries())add(p,rows.map(row=>row.args[j]),1,1,0,{kind:'reference',name:p});
-    for(const c of fixed)add(String(c),rows.map(()=>c),1,0,0,{kind:'constant',value:c});
+    for(const c of fixed)add(Object.is(c,-0)?'(-0)':c<0?'('+c+')':String(c),rows.map(()=>c),1,0,0,{kind:'constant',value:c});
     for(const [j,param] of params.entries())for(const lower of fixed)for(const upper of fixed){
       if(lower>=upper)continue;
       add('Math.min(Math.max('+param+','+lower+'),'+upper+')',
@@ -357,8 +436,9 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
       ['max',(a,b)=>Math.max(a,b)]
     ];
     function best(){
-      const eligible=[...semantic.values()].filter(x=>x.variables&&[...active].every(i=>close(x.values[i],rows[i].output)))
-        .sort((a,b)=>a.cost-b.cost||a.expr.localeCompare(b.expr));
+      const eligible=[...semantic.values()].filter(x=>x.variables&&[...active].every(i=>close(x.values[i],rows[i].output))
+        &&[...finiteRows].every(i=>valid(x.values[i])))
+        .sort((a,b)=>operationBound(a.ast)-operationBound(b.ast)||a.cost-b.cost||a.expr.localeCompare(b.expr));
       return eligible[0]||null;
     }
     let winner=best();
@@ -395,32 +475,108 @@ export function synthesizeVibe59NumericAlgorithm({spec={}}={}){
     }
     return null;
   }
-  // 반례를 찾을 때마다 탐색 제약에 넣는다. 검증 예시는 탐색 초기 학습에 사용하지 않는다.
-  for(let round=0;round<=holdouts.length;round++){
+  // [적대적 수치 검사] 관측된 입력 범위 안에서만 경계·제로·복합 입력을 생성한다.
+  // 명시된 정답이 없는 입력은 수치 안전성 진단이며 정확도 학습이나 런타임 증명이 아니다.
+  if(spec.requireFiniteBoundary!==undefined&&typeof spec.requireFiniteBoundary!=='boolean')
+    throw Error('VIBE59_ALGORITHM_BOUNDARY_CONTRACT');
+  const ranges=params.map((_,j)=>{
+    const values=rows.map(row=>row.args[j]);
+    return [Math.min(...values),Math.max(...values)];
+  });
+  const center=ranges.map(([lo,hi])=>lo+(hi-lo)/2),probes=[],probeKeys=new Set(keys);
+  function addProbe(args){
+    if(probes.length>=64||args.some((v,j)=>!Number.isFinite(v)||v<ranges[j][0]||v>ranges[j][1]))return;
+    const key=JSON.stringify(args.map(v=>Object.is(v,-0)?'-0':v));
+    if(probeKeys.has(key))return;
+    probeKeys.add(key);probes.push(args);
+  }
+  addProbe(center);
+  for(let mask=0;mask<2**params.length;mask++)
+    addProbe(ranges.map(([lo,hi],j)=>mask&(1<<j)?hi:lo));
+  addProbe(params.map(()=>0));addProbe(params.map(()=>-0));
+  for(let j=0;j<params.length;j++){
+    const [lo,hi]=ranges[j];
+    const values=[lo,hi,0,-0,-1e-10,1e-10,-1e-9,1e-9,-1,1,-0.5,0.5];
+    for(const value of values){
+      const args=[...center];args[j]=value;addProbe(args);
+    }
+  }
+  // [자가수정] 정답 반례와 유한성 반례를 분리한다. 후자는 목표값이 없으며
+  // 명시적 유한성 요구가 있을 때만 후보 선택 제약에 추가한다. 최대 두 번 재탐색한다.
+  let issues=[];
+  for(let round=0;round<=holdouts.length+2;round++){
+    const options={params,constants:fixed,rows,active,maxDepth,spec,operationBound,finiteRows:[...finiteRows]};
     const evolved=spec.strategy==='evolution'||spec.astEvolution===true
-      ?evolveVibe59NumericAST({params,constants:fixed,rows,active,maxDepth,spec}):null;
-    const candidate=evolved||attempt()||evolveVibe59NumericAST({params,constants:fixed,rows,active,maxDepth,spec});
+      ?evolveVibe59NumericAST(options):null;
+    const candidate=evolved||attempt()||evolveVibe59NumericAST(options);
     if(evolved)searched+=evolved.candidatesConsidered;
     else if(Array.isArray(candidate?.ast)&&Number.isSafeInteger(candidate.candidatesConsidered))
       searched+=candidate.candidatesConsidered;
     if(!candidate)break;
     const mismatch=[...original].find(i=>!close(candidate.values[i],rows[i].output));
-    if(mismatch===undefined){selected=candidate;passes=rows.length;break;}
-    if(active.has(mismatch))break;
-    active.add(mismatch);seenCounterexamples.push(mismatch-examples.length);
+    if(mismatch!==undefined){
+      if(active.has(mismatch))break;
+      active.add(mismatch);seenCounterexamples.push(mismatch-examples.length);
+      continue;
+    }
+    // 실제 생성식으로 원래 정답 및 자동 경계 입력을 매번 재검증한다.
+    let emitted;
+    try{
+      emitted=vm.runInNewContext(
+        'probeArgs.map(args => (('+params.join(',')+') => ('+candidate.expr+'))(...args))',
+        {probeArgs:[...rows.slice(0,knownCount).map(row=>[...row.args]),...probes.map(args=>[...args])]},
+        {timeout:1000,contextCodeGeneration:{strings:false,wasm:false}});
+    }catch{
+      throw Error('VIBE59_ALGORITHM_EMITTED_SOURCE_INVALID');
+    }
+    if(!Array.isArray(emitted)||emitted.length!==knownCount+probes.length
+      ||rows.slice(0,knownCount).some((row,i)=>!close(emitted[i],row.output)))
+      throw Error('VIBE59_ALGORITHM_EMITTED_SOURCE_MISMATCH');
+    issues=[];
+    const failing=[];
+    for(let i=0;i<probes.length;i++){
+      const value=emitted[knownCount+i];
+      if(!valid(value)){
+        failing.push(knownCount+i);
+        issues.push(Object.freeze({args:Object.freeze([...probes[i]]),
+          output:String(value),reason:!Number.isFinite(value)?'NON_FINITE_OUTPUT':'OUTPUT_LIMIT_EXCEEDED'}));
+      }
+    }
+    if(spec.requireFiniteBoundary===true&&issues.length){
+      if(boundaryRepairRounds>=2||failing.every(i=>finiteRows.has(i)))break;
+      if(rows.length===knownCount)rows.push(...probes.map(args=>({args:[...args]})));
+      for(const i of failing)finiteRows.add(i);
+      boundaryRepairRounds++;
+      continue;
+    }
+    selected=candidate;passes=knownCount;break;
   }
-  if(!selected)throw Error('VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
-  return Object.freeze({expression:selected.expr,
+  if(!selected)throw Error(boundaryRepairRounds>0?'VIBE59_ALGORITHM_BOUNDARY_FAILURE':'VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
+  const boundaryDiagnostics=Object.freeze({
+    scope:'OBSERVED_INPUT_ENVELOPE',casesChecked:probes.length,
+    ranges:Object.freeze(ranges.map(range=>Object.freeze(range))),
+    issues:Object.freeze(issues),finiteWithinTestedBounds:issues.length===0,
+    finiteOutputRequired:spec.requireFiniteBoundary===true,
+    expectedOutputsVerified:false,runtimeVerified:false,emittedKnownCasesPassed:knownCount,
+    repairRounds:boundaryRepairRounds,finiteCounterexampleCount:finiteRows.size
+  });
+  return Object.freeze({expression:selected.expr,boundaryDiagnostics,
     inventionOperators:Object.freeze(['MUTATION','CROSSOVER','SEMANTIC_DEDUPLICATION','COUNTEREXAMPLE_REFINEMENT']),
     parameters:Object.freeze([...params]),
     source:'return '+selected.expr+';',complexity:selected.cost,
     casesPassed:passes,trainingCases:examples.length,heldOutCases:holdouts.length,
     counterexamples:Object.freeze(seenCounterexamples),
     candidatesConsidered:searched,
+    verifiedCombinationsConsidered:selected.verifiedCombinationsConsidered??0,
+    verifiedConditionalCombinationsConsidered:selected.verifiedConditionalCombinationsConsidered??0,
+    selectedVerifiedCombination:selected.selectedVerifiedCombination
+      ?Object.freeze({...selected.selectedVerifiedCombination,
+        evidenceIds:Object.freeze([...selected.selectedVerifiedCombination.evidenceIds])}):null,
     search:Array.isArray(selected.ast)?'BOUNDED_AST_EVOLUTION_CEGIS':'BOUNDED_ENUMERATIVE_CEGIS',
     ast:selected.ast||null,
-    fitness:Object.freeze({accuracy:passes/rows.length,
-      complexity:selected.cost,novelty:selected.novelty??0,
+    fitness:Object.freeze({accuracy:passes/knownCount,
+      complexity:selected.cost,operationUpperBound:operationBound(selected.ast),
+      performanceEvidence:'STATIC_OPERATOR_COUNT_ONLY',novelty:selected.novelty??0,
       regressionRisk:selected.regressionRisk??0,generations:selected.generations??0}),
     modelUsed:false,sourceWrite:false,runtimeVerified:false,
     exactGameQaRequired:true,authority:'owner-example-constrained-candidate-only'});
@@ -598,7 +754,7 @@ export function renderVibe59NumericLuaAST(node,params){
   function render(part){
     const [op,a,b,c]=part;
     if(op==='param')return params[a];
-    if(op==='const')return String(a);
+    if(op==='const')return Object.is(a,-0)?'(-0)':a<0?'('+a+')':String(a);
     const x=render(a);
     if(op==='neg')return '(-'+x+')';
     if(op==='trunc')return '(math.modf('+x+'))';
@@ -668,41 +824,87 @@ export function runVibe59CodeLaboratory({spec={},verifiedHistory=[]}={}){
     verifiedEvidence.add(evidenceId);
     return true;
   });
+  // [실패 원인별 재탐색] 동일 승인 예시와 기존 실험 예산 안에서만 탐색 순서를 변경한다.
+  // 명시된 전략 또는 로블록스의 진화 탐색 계약을 덮어쓰지 않는다.
+  const strategyPinned=spec.strategy!=null||spec.astEvolution!=null||
+    clean(spec.platform).toUpperCase()==='ROBLOX';
+  const failureClasses={
+    VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE:'SEARCH_DEPTH_OR_OPERATOR_COVERAGE',
+    VIBE59_ALGORITHM_BOUNDARY_FAILURE:'BOUNDARY_COUNTEREXAMPLE_UNRESOLVED',
+    VIBE59_ALGORITHM_EMITTED_SOURCE_INVALID:'EMITTED_SOURCE_EXECUTION_FAILURE',
+    VIBE59_ALGORITHM_EMITTED_SOURCE_MISMATCH:'EMITTED_SOURCE_ORACLE_MISMATCH'
+  };
   const experiments=[];
+  let mode=spec.strategy==='evolution'||spec.astEvolution===true||
+    clean(spec.platform).toUpperCase()==='ROBLOX'?'evolution':'enumerative';
+  let nextAction='INITIAL_PROFILE';
   for(const profile of profiles){
+    const action=nextAction,searchMode=mode==='evolution'?'EVOLUTION_FIRST':'ENUMERATIVE_FIRST';
+    const profileSpec={...spec,maxDepth:profile.depth};
+    if(!strategyPinned)profileSpec.strategy=mode;
+    else if(spec.strategy==null&&spec.astEvolution==null&&clean(spec.platform).toUpperCase()==='ROBLOX')
+      profileSpec.strategy='evolution';
+    nextAction='COMPARE_EXISTING_PROFILE';
     const measured=eligibleHistory.filter(row=>row.strategy===profile.id);
     const successes=measured.filter(row=>row.outcome==='PASS').length;
     const failures=measured.filter(row=>row.outcome==='FAIL').length;
     try{
-      const result=synthesizeVibe59NumericAlgorithm({spec:{...spec,maxDepth:profile.depth}});
-      experiments.push({strategy:profile.id,searchDepth:profile.depth,
+      const result=synthesizeVibe59NumericAlgorithm({spec:profileSpec});
+      experiments.push({strategy:profile.id,searchDepth:profile.depth,searchMode,searchAction:action,
         status:'EXAMPLES_AND_HOLDOUTS_PASS',sourceChanged:false,
         candidatesConsidered:result.candidatesConsidered,
         counterexampleCount:result.counterexamples.length,
-        complexity:result.complexity,verifiedHistoryWins:successes,
+        complexity:result.complexity,operationUpperBound:result.fitness.operationUpperBound,
+        performanceEvidence:result.fitness.performanceEvidence,verifiedHistoryWins:successes,
         verifiedHistoryFailures:failures,result});
     }catch(error){
-      if(!/^VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE$/.test(clean(error.message)))throw error;
-      experiments.push({strategy:profile.id,searchDepth:profile.depth,
+      const signature=clean(error.message);
+      if(!Object.hasOwn(failureClasses,signature))throw error;
+      const failureClass=failureClasses[signature];
+      const hasNext=experiments.length+1<profiles.length;
+      if(hasNext){
+        if(!strategyPinned){
+          // 출력 오류는 다른 렌더링 계열을 먼저 사용한다. 탐색·경계 오류는
+          // 조건식과 구조 조합을 다루는 진화 계열을 먼저 사용한다.
+          const previous=mode;
+          mode=failureClass.startsWith('EMITTED_SOURCE_')
+            ?(mode==='evolution'?'enumerative':'evolution'):'evolution';
+          nextAction=mode!==previous?'SWITCH_SEARCH_FAMILY':'EXPAND_APPROVED_DEPTH';
+        }else nextAction='EXPAND_APPROVED_DEPTH';
+      }else nextAction='BUDGET_EXHAUSTED';
+      experiments.push({strategy:profile.id,searchDepth:profile.depth,searchMode,searchAction:action,
         status:'NO_VERIFIED_CANDIDATE',sourceChanged:false,
-        failureSignature:'VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE',
+        failureSignature:signature,failureClass,nextSearchAction:nextAction,
         verifiedHistoryWins:successes,verifiedHistoryFailures:failures});
     }
   }
   const successful=experiments.filter(x=>x.result).sort((a,b)=>
+    (a.operationUpperBound-b.operationUpperBound)||
     (a.complexity-b.complexity)||
     ((b.verifiedHistoryWins-b.verifiedHistoryFailures)-
       (a.verifiedHistoryWins-a.verifiedHistoryFailures))||
     (a.candidatesConsidered-b.candidatesConsidered)||
     a.strategy.localeCompare(b.strategy));
-  if(!successful.length)throw Error('VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
+  const trail=experiments.map(({result,...row})=>Object.freeze(row));
+  const observedFailureClasses=[...new Set(trail.filter(row=>row.failureClass).map(row=>row.failureClass))];
+  const diagnosis=observedFailureClasses.length===0?'NONE_OBSERVED':
+    observedFailureClasses.length===1?observedFailureClasses[0]:'MULTIPLE_OBSERVED_FAILURE_CLASSES';
+  const searchDiagnostics=Object.freeze({failureClasses:Object.freeze(observedFailureClasses),
+    experimentsUsed:experiments.length,experimentBudget:profiles.length,strategyPinned,
+    familySwitches:trail.filter(row=>row.searchAction==='SWITCH_SEARCH_FAMILY').length,
+    evidence:'OFFLINE_EXPERIMENT_ONLY',persistentLearningAuthorized:false,runtimeVerified:false});
+  if(!successful.length){
+    const failure=Error('VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
+    failure.searchDiagnostics=searchDiagnostics;
+    failure.experiments=Object.freeze(trail);
+    failure.bottleneckDiagnosis=diagnosis;
+    throw failure;
+  }
   const chosen=successful[0];
-  const trail=experiments.map(({result,...row})=>row);
   return Object.freeze({
     winner:chosen.result,selectedStrategy:chosen.strategy,
     experiments:Object.freeze(trail),
-    bottleneckDiagnosis:experiments.some(x=>x.status==='NO_VERIFIED_CANDIDATE')
-      ?'SEARCH_DEPTH_OR_OPERATOR_COVERAGE':'NONE_OBSERVED',
+    bottleneckDiagnosis:diagnosis,searchDiagnostics,
     nextStrategy:chosen.strategy,
     strategyEvidenceCount:eligibleHistory.length,
     strategyLearning:'VERIFIED_HISTORY_RANKING_ONLY',
@@ -815,8 +1017,14 @@ export function generateVibe59Tests({rule={},target='web',scenarios=[]}={}){
 export function planVibe59Repairs({failures=[],attempts=[],maxAttempts=3}={}){
   if(!Array.isArray(failures)||!Array.isArray(attempts))throw Error('VIBE59_REPAIR_INPUT');
   const limit=Math.max(1,Math.min(5,Math.floor(Number(maxAttempts)||3)));
-  const observations=failures.slice(-16).map(x=>clean(typeof x==='string'?x:x?.message||x?.failure)).filter(Boolean);
-  const classes=[...new Set(observations.map(classifyVibeRepairFailure))];
+  const observations=failures.slice(-16).map(x=>clean(typeof x==='string'?x:x?.message||x?.failure||x?.error||x?.reason)).filter(Boolean);
+  // 보호 상태와 책임 경계가 깨졌다면 일반 문법·성능 개선보다 먼저 복원한다.
+  // 같은 분류의 반복 로그는 전략 예산을 소모하지 않는다. 미분류는 증거 수집으로만 처리한다.
+  const classOrder=['PROTECTED_STATE','RESPONSIBILITY','LUAU_REGISTER_LIMIT','SYNTAX',
+    'TEST_OR_REGRESSION','RUNTIME','PERFORMANCE','UNKNOWN'];
+  const classes=[...new Set(observations.map(classifyVibeRepairFailure))]
+    .sort((a,b)=>(classOrder.indexOf(a)<0?classOrder.length:classOrder.indexOf(a))
+      -(classOrder.indexOf(b)<0?classOrder.length:classOrder.indexOf(b)));
   const prior=new Set(attempts.map(x=>clean(x?.fingerprint)).filter(Boolean));
   const mapping={
     // [컴파일 자동 복구] 지역변수 레지스터 초과는 문법 오류와 구분한다.
@@ -824,8 +1032,12 @@ export function planVibe59Repairs({failures=[],attempts=[],maxAttempts=3}={}){
     LUAU_REGISTER_LIMIT:['reduce-active-locals-in-responsible-luau-source','recompile-exact-luau-source-without-balance-or-save-change'],
     SYNTAX:['fix-target-parser-error','regenerate-minimal-expression'],
     RUNTIME:['reproduce-observed-stack','trace-state-event-cause'],
-    TEST:['isolate-failed-expectation','compare-before-after-state'],
-    SCOPE:['restore-authorized-file-scope','regenerate-scoped-patch']
+    // [실패 분류 계약] 공용 분류기의 실제 반환값과 복구 전략을 일치시킨다.
+    TEST_OR_REGRESSION:['isolate-failed-expectation','compare-before-after-state'],
+    RESPONSIBILITY:['restore-authorized-file-scope','regenerate-scoped-patch'],
+    PROTECTED_STATE:['restore-protected-state-before-regeneration','verify-save-progression-and-balance-invariants'],
+    PERFORMANCE:['profile-observed-bottleneck','verify-behavior-preserving-optimization'],
+    UNKNOWN:['collect-more-causal-evidence']
   };
   const strategies=classes.flatMap(c=>(mapping[c]||['collect-more-causal-evidence'])
     .map(strategy=>({failureClass:c,strategy,fingerprint:sha(c+'|'+strategy)}))
@@ -1045,14 +1257,38 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
     throw Error('VIBE59_ANCHOR_NOT_UNIQUE');
   if(req.algorithmSpec){
     if(!['web','roblox'].includes(target))throw Error('VIBE59_ALGORITHM_TARGET_INVALID');
-    const memory=order.vibe59AlgorithmMemory||order.selectedTask?.vibe59AlgorithmMemory||{};
+    // [자가학습] 기존 작업자에 전달된 정식 학습 상태만 읽고, 소스에는 기록하지 않는다.
+    const learningPath=clean(process.env.VIBE2_VERIFIED_LEARNING_STATE_PATH);
+    let memory=order.vibe59AlgorithmMemory||order.selectedTask?.vibe59AlgorithmMemory||{};
+    let learningSource='EXPLICIT_ORDER_OR_EMPTY';
+    if(learningPath){
+      memory={};learningSource='CANONICAL_STATE_UNAVAILABLE';
+      try{
+        const stat=fs.lstatSync(learningPath);
+        if(stat.isFile()&&!stat.isSymbolicLink()&&stat.size<=32*1024*1024){
+          const state=JSON.parse(fs.readFileSync(learningPath,'utf8'));
+          if(state&&typeof state==='object'&&!Array.isArray(state)&&state.algorithmEvolutionMemory){
+            memory=state;learningSource='CANONICAL_STATE_READ_ONLY';
+          }
+        }
+      }catch{/* 누락·손상 상태는 학습 없이 기존 검증 경로를 계속한다. */}
+    }
     const domain=clean(req.algorithmSpec.domain).toUpperCase();
-    const inherited=retrieveVerifiedAlgorithmConcepts({stateInput:memory,
-      platform:target,domain});
-    const meta=preferVerifiedAlgorithmStrategy({stateInput:memory,platform:target,domain});
-    const generated=synthesizeVibe59NumericAlgorithmSource({spec:{...req.algorithmSpec,
-      verifiedConcepts:req.algorithmSpec.verifiedConcepts??order.vibe59VerifiedAlgorithmConcepts??inherited,
-      strategy:req.algorithmSpec.strategy??(meta.strategy==='BOUNDED_AST_EVOLUTION_CEGIS'?'evolution':undefined),
+    const {concepts:inherited,blocked:blockedKnowledge}=retrieveVerifiedAlgorithmConcepts({stateInput:memory,
+      platform:target,domain,gameId:clean(order.selectedTask?.gameId||order.gameId),includeEvidence:true,
+      parameterCount:Array.isArray(req.algorithmSpec.parameters)?req.algorithmSpec.parameters.length:0,
+      benchmarkKey:clean(req.algorithmSpec.benchmarkKey)});
+    const meta=preferVerifiedAlgorithmStrategy({stateInput:memory,platform:target,domain,
+      benchmarkKey:clean(req.algorithmSpec.benchmarkKey)});
+    const explicitConcepts=req.algorithmSpec.verifiedConcepts??order.vibe59VerifiedAlgorithmConcepts;
+    const selectedStrategy=req.algorithmSpec.strategy??(meta.strategy==='BOUNDED_AST_EVOLUTION_CEGIS'?'evolution':
+      meta.strategy==='BOUNDED_ENUMERATIVE_CEGIS'?'enumerative':
+      target==='web'&&meta.advisoryStrategy==='BOUNDED_AST_EVOLUTION_CEGIS'?'evolution':
+      target==='web'&&meta.advisoryStrategy==='BOUNDED_ENUMERATIVE_CEGIS'?'enumerative':
+      explicitConcepts==null&&inherited.length?'evolution':undefined);
+    const generated=synthesizeVibe59NumericAlgorithmSource({spec:{...req.algorithmSpec,platform:target,
+      verifiedConcepts:explicitConcepts??inherited,
+      strategy:selectedStrategy,
       verifiedCounterexamples:req.algorithmSpec.verifiedCounterexamples??order.vibe59VerifiedAlgorithmFailures,
       codeLab:req.algorithmSpec.codeLab!==false,
       verifiedStrategyHistory:(Array.isArray(verifiedCodePatterns)?verifiedCodePatterns:[])
@@ -1076,6 +1312,13 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
         trainingCases:generated.search.trainingCases,heldOutCases:generated.search.heldOutCases},
       algorithmProof:generated.search,algorithmConceptCandidates:generated.conceptCandidates,
       codeLaboratory:generated.laboratory,sourceFunction:clean(req.algorithmSpec.functionName),
+      vibe59AlgorithmLearning:{source:learningSource,domain,preferredStrategy:meta.strategy,
+        requestedStrategy:selectedStrategy||null,
+        retrievedKnowledgeIds:explicitConcepts==null?inherited.map(row=>row.evidenceId):[],
+        blockedKnowledge,preferredStrategyEvidenceIds:meta.evidenceIds||[],
+        strategySelectionReason:meta.selectionReason,advisoryStrategy:meta.advisoryStrategy,
+        repeatedStrategyFailures:meta.repeatedFailures,
+        freshQaRequired:true,runtimeVerified:false},
       sourceFunctionRewrite:true,sourceFunctionAutoLocated:!clean(find),
       sourceBeforeSha256:sha(content),
       ruleDigest:sha(JSON.stringify(req.algorithmSpec)),
@@ -1165,9 +1408,49 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
   const codeKind=req.robloxServerAction?'ROBLOX_SERVER_ACTION':req.machine?'STATE_MACHINE':'STATE_RULE';
   if(req.robloxServerAction&&(target!=='roblox'||!req.machine||!Array.isArray(req.scenarios)||!req.scenarios.length))
     throw Error('VIBE59_ROBLOX_AUTHORITY_AND_SCENARIOS_REQUIRED');
+  // [복합 함수] 기존 단순 대입 한 줄만 교체하고 다른 원본 상태 효과를 검증한다.
+  let preservedRuleBody=null;
+  let semanticScenarios=req.scenarios||[];
+  if(autoFunctionRewrite&&req.rule&&req.preserveExistingBody===true){
+    const raw=originalFunction.original.slice(originalFunction.header.length,target==='roblox'?-3:-1);
+    const output=req.rule.then?.[0]?.output;
+    const literal='(?:true|false|-?\\d+(?:\\.\\d+)?)';
+    if(!/^[A-Za-z_]\w*$/.test(output||'')||![req.rule.then,req.rule.otherwise].every(items=>
+      Array.isArray(items)&&items.length===1&&items[0].output===output&&['assign','clamp'].includes(items[0].action)))
+      throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
+    if(!new RegExp('^'+output+'\\s*=\\s*'+literal+'\\s*;?$').test(raw.trim())){
+      const code=executableText(raw,target==='roblox'?'luau':'javascript');
+      const anchors=[...raw.matchAll(new RegExp('^([ \\t]+)'+output+'[ \\t]*=[ \\t]*'+literal+
+        '[ \\t]*'+(target==='web'?';':'')+'[ \\t]*(?=\\r?$)','gm'))];
+      if(anchors.length!==1||code.slice(anchors[0].index,anchors[0].index+anchors[0][0].length)!==anchors[0][0])
+        throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
+      const anchor=anchors[0],start=anchor.index,end=start+anchor[0].length;
+      const rest=raw.slice(0,start)+raw.slice(end);
+      const statements=rest.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+      // 임의 호출 및 제어 흐름은 제한적 생성기의 검증 범위가 아니다.
+      const pattern=new RegExp('^([A-Za-z_]\\w*)\\s*=\\s*('+literal+')\\s*'+(target==='web'?';':'')+'$');
+      const pairs=statements.map(line=>pattern.exec(line));
+      if(!pairs.length||pairs.some(pair=>!pair)||new RegExp('\\b'+output+'\\b').test(rest))
+        throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
+      const names=pairs.map(pair=>pair[1]);
+      const compiled=synthesizeVibe59StateLogic({rule:req.rule,target});
+      if(names.some(name=>!validName(name))||new Set(names).size!==names.length||
+        names.some(name=>new RegExp('\\b'+name+'\\b').test(compiled.source)))
+        throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
+      const effects=Object.fromEntries(pairs.map(pair=>[pair[1],
+        pair[2]==='true'?true:pair[2]==='false'?false:Number(pair[2])]));
+      if(!Array.isArray(semanticScenarios)||semanticScenarios.length<2||
+        !semanticScenarios.every(row=>row?.initialState&&row?.expectedState&&Object.keys(effects).every(name=>
+          Object.hasOwn(row.initialState,name)&&Object.hasOwn(row.expectedState,name)&&row.expectedState[name]===effects[name])))
+        throw Error('VIBE59_FUNCTION_REWRITE_PRESERVATION_SCENARIOS_REQUIRED');
+      // 독립 대입은 새 규칙의 읽기/쓰기와 겹치지 않으므로 순서와 무관하다.
+      semanticScenarios=semanticScenarios.map(row=>({...row,initialState:{...row.initialState,...effects}}));
+      preservedRuleBody={raw,start,end,indent:anchor[1]};
+    }
+  }
   // Owner supplied expectations are interpreted independently of emitted code.
   const tests=verifyVibe59GameScenarios({rule:req.rule,machine:req.machine,
-    scenarios:req.scenarios||[]});
+    scenarios:semanticScenarios});
   if(!tests.pass)throw Error('VIBE59_SCENARIO_COUNTEREXAMPLE:'+
     tests.counterexamples.map(x=>x.name).join(','));
   if(!req.machine&&req.codegenVariant)
@@ -1187,69 +1470,90 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
   const probeCases=generatedProbes.cases;
   const variants=req.machine&&target==='web'&&!req.codegenVariant
     ?['chain','switch']:[clean(req.codegenVariant)||'chain'];
-  const candidates=variants.map(variant=>{
-    const result=req.robloxServerAction
+  // [후보 비교] 실제 교체될 최종 함수의 동작과 변경 여부를 각 후보에서 검사한다.
+  const measured=variants.map((variant,index)=>{
+    const compiled=req.robloxServerAction
       ?synthesizeVibe59RobloxServerAction({machine:req.machine,binding:req.robloxServerAction,
           source:content,replaceAnchor:find,sourcePath:relative})
       :req.machine?synthesizeVibe59StateMachine({machine:req.machine,target,variant})
       :synthesizeVibe59StateLogic({rule:req.rule,target});
-    const replay=target==='web'?verifyVibe59GeneratedJavaScript({
-      source:result.source,rule:req.rule,machine:req.machine,scenarios:[...ownerScenarios,...probeCases]
-    }):null;
-    return {variant,compiled:result,replay};
-  });
-  // [무모델 후보 경쟁] 같은 반례를 통과한 전략 중 조건 분기와 소스 비용 최소화.
-  const measured=candidates.map((row,index)=>({...row,index,
-    sourceBytes:Buffer.byteLength(row.compiled.source),
-    branchCount:(row.compiled.source.match(/\b(?:if|switch|case|elseif)\b/g)||[]).length}));
-  const selected=measured.filter(row=>row.replay?.pass!==false)
-    .sort((a,b)=>a.branchCount-b.branchCount||a.sourceBytes-b.sourceBytes||a.index-b.index)[0];
-  if(!selected)throw Error('VIBE59_ALL_GENERATED_STRATEGIES_REJECTED:'+
-    candidates.map(row=>row.variant+':'+(row.replay?.reason||row.replay?.counterexamples?.map(x=>x.name).join(','))).join('|'));
-  const {compiled}=selected;
-  let rewritten=compiled.source;
-  if(autoFunctionRewrite){
-    if(req.robloxServerAction)throw Error('VIBE59_FUNCTION_REWRITE_SERVER_AUTHORITY');
-    // [원본 함수 계약] 이벤트 핸들러가 반환하던 값의 형식은 보존한다.
-    // 불리언이 아닌 기존 반환 계약은 재작성하지 않고 거부한다.
-    if(req.machine){
-      const originalBody=executableText(originalFunction.original,
-        target==='roblox'?'luau':'javascript').slice(originalFunction.header.length);
-      const returns=[...originalBody.matchAll(/\breturn\b\s*([^;\n}\r]*)/g)];
-      if(!returns.length||returns.some(row=>!['true','false'].includes(row[1].trim())))
-        throw Error('VIBE59_FUNCTION_REWRITE_RETURN_CONTRACT');
-      // 생성기의 헤더 표기(공백/local)가 달라도 원본 선언을 정확히 보존한다.
-      const generatedHeader=target==='roblox'
-        ?/^(?:local\s+)?function\s+[A-Za-z_]\w*\s*\(\s*eventName\s*\)/
-        :/^function\s+[A-Za-z_]\w*\s*\(\s*eventName\s*\)\s*\{/;
-      const declared=generatedHeader.exec(rewritten)?.[0];
-      if(!declared)throw Error('VIBE59_FUNCTION_REWRITE_GENERATED_HEADER');
-      rewritten=originalFunction.header+rewritten.slice(declared.length);
-    }else{
-      // 일반 규칙은 기존 반환 규약을 암묵적으로 지울 수 없다.
-      if(/\breturn\b/.test(executableText(originalFunction.original,
-        target==='roblox'?'luau':'javascript').slice(originalFunction.header.length)))
-        throw Error('VIBE59_FUNCTION_REWRITE_RETURN_CONTRACT');
-      const body=compiled.source.split('\n').map(line=>'  '+line).join('\n');
-      rewritten=originalFunction.header+'\n'+body+'\n'+(target==='roblox'?'end':'}');
+    let rewritten=compiled.source;
+    if(autoFunctionRewrite){
+      if(req.robloxServerAction)throw Error('VIBE59_FUNCTION_REWRITE_SERVER_AUTHORITY');
+      const originalRawBody=originalFunction.original.slice(originalFunction.header.length,
+        target==='roblox'?-3:-1).trim();
+      // [원본 함수 계약] 이벤트 핸들러가 반환하던 값의 형식은 보존한다.
+      // 불리언이 아닌 기존 반환 계약은 재작성하지 않고 거부한다.
+      if(req.machine){
+        const originalBody=executableText(originalFunction.original,
+          target==='roblox'?'luau':'javascript').slice(originalFunction.header.length);
+        const returns=[...originalBody.matchAll(/\breturn\b\s*([^;\n}\r]*)/g)];
+        if(!returns.length||returns.some(row=>!['true','false'].includes(row[1].trim())))
+          throw Error('VIBE59_FUNCTION_REWRITE_RETURN_CONTRACT');
+        // 기존 이벤트 분기·호출·상태 변경을 통째로 지우지 않는다.
+        // 기존 생성기의 동일 상태머신임을 원본 전체 문자열로 증명할 때만
+        // 다른 생성 전략으로 교체할 수 있다. 임의의 기존 호출은 허용하지 않는다.
+        const isEmptyHandler=/^return\s+false\s*;?$/.test(originalRawBody);
+        const previousVariants=target==='web'?['chain','switch']:['chain'];
+        const knownEquivalent=previousVariants.some(previousVariant=>{
+          const previous=synthesizeVibe59StateMachine({machine:req.machine,target,variant:previousVariant}).source;
+          const headerEnd=previous.indexOf('\n');
+          return headerEnd>=0&&originalFunction.original===originalFunction.header+previous.slice(headerEnd);
+        });
+        if(!isEmptyHandler&&!knownEquivalent)
+          throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
+        // 생성기의 헤더 표기(공백/local)가 달라도 원본 선언을 정확히 보존한다.
+        const generatedHeader=target==='roblox'
+          ?/^(?:local\s+)?function\s+[A-Za-z_]\w*\s*\(\s*eventName\s*\)/
+          :/^function\s+[A-Za-z_]\w*\s*\(\s*eventName\s*\)\s*\{/;
+        const declared=generatedHeader.exec(rewritten)?.[0];
+        if(!declared)throw Error('VIBE59_FUNCTION_REWRITE_GENERATED_HEADER');
+        rewritten=originalFunction.header+rewritten.slice(declared.length);
+      }else{
+        // 일반 규칙은 기존 반환 규약을 암묵적으로 지울 수 없다.
+        if(/\breturn\b/.test(executableText(originalFunction.original,
+          target==='roblox'?'luau':'javascript').slice(originalFunction.header.length)))
+          throw Error('VIBE59_FUNCTION_REWRITE_RETURN_CONTRACT');
+        // 기존 단순 상태 대입과 양쪽 분기의 대입 대상이 정확히 같을 때만 교체한다.
+        // 복합 함수는 기존 책임 코드의 별도 정확한 편집 범위가 필요하다.
+        const assignment=/^([A-Za-z_][\w]*)\s*=\s*(?:true|false|-?\d+(?:\.\d+)?)\s*;?$/.exec(originalRawBody);
+        const branches=[req.rule.then,req.rule.otherwise];
+        if(preservedRuleBody){
+          const {raw,start,end,indent}=preservedRuleBody;
+          const body=compiled.source.split('\n').map(line=>indent+line).join('\n');
+          rewritten=originalFunction.header+raw.slice(0,start)+body+raw.slice(end)+(target==='roblox'?'end':'}');
+        }else{
+          if(!assignment||!branches.every(items=>Array.isArray(items)&&items.length===1
+            &&items[0].output===assignment[1]&&['assign','clamp'].includes(items[0].action)))
+            throw Error('VIBE59_FUNCTION_REWRITE_EXISTING_BEHAVIOR');
+          const body=compiled.source.split('\n').map(line=>'  '+line).join('\n');
+          rewritten=originalFunction.header+'\n'+body+'\n'+(target==='roblox'?'end':'}');
+        }
+      }
+      if(!rewritten.startsWith(originalFunction.header)||rewritten.length>24000)
+        throw Error('VIBE59_FUNCTION_REWRITE_SIGNATURE_DRIFT');
     }
-    if(!rewritten.startsWith(originalFunction.header)||rewritten.length>24000)
-      throw Error('VIBE59_FUNCTION_REWRITE_SIGNATURE_DRIFT');
+    const replaySource=autoFunctionRewrite&&!req.machine?rewritten+'\n'+originalFunction.name+'();':rewritten;
+    const replay=target==='web'?verifyVibe59GeneratedJavaScript({
+      source:replaySource,rule:req.rule,machine:req.machine,scenarios:[...ownerScenarios,...probeCases]
+    }):null;
+    const changed=rewritten!==find;
+    const rejection=!changed?'NO_SOURCE_DELTA':target==='web'&&replay?.pass!==true?'REPLAY_REJECTED':null;
+    return {variant,index,compiled,rewritten,replay,changed,rejection,
+      sourceBytes:Buffer.byteLength(rewritten),
+      branchCount:(rewritten.match(/\b(?:if|switch|case|elseif)\b/g)||[]).length};
+  });
+  // 같은 검증을 통과하고 실제 변경이 있는 후보만 기존 정적 비용 기준으로 비교한다.
+  // Roblox는 여기서 실제 실행을 하지 않으므로 기존 후속 컴파일/런타임 검증을 그대로 요구한다.
+  const selected=measured.filter(row=>!row.rejection)
+    .sort((a,b)=>a.branchCount-b.branchCount||a.sourceBytes-b.sourceBytes||a.index-b.index)[0];
+  if(!selected){
+    if(measured.every(row=>!row.changed))throw Error('VIBE59_NOOP');
+    throw Error('VIBE59_ALL_GENERATED_STRATEGIES_REJECTED:'+
+      measured.map(row=>row.variant+':'+row.rejection+':'+
+        (row.replay?.reason||row.replay?.counterexamples?.map(x=>x.name).join(',')||'')).join('|'));
   }
-  if(rewritten===find)throw Error('VIBE59_NOOP');
-  // 생성 중간 산물이 아닌 최종 함수 전체를 제한된 JS 샌드박스에서 재실행한다.
-  // 규칙형 무인자 함수는 호출까지 포함해 상태 결과를 독립 오라클과 비교한다.
-  let codeReplay=selected.replay;
-  if(autoFunctionRewrite&&target==='web'){
-    const replaySource=req.machine?rewritten:rewritten+'\n'+originalFunction.name+'();';
-    codeReplay=verifyVibe59GeneratedJavaScript({
-      source:replaySource,rule:req.rule,machine:req.machine,
-      scenarios:[...ownerScenarios,...probeCases]
-    });
-    if(codeReplay.pass!==true)
-      throw Error('VIBE59_REWRITTEN_FUNCTION_REPLAY_REJECTED:'+
-        (codeReplay.reason||codeReplay.counterexamples?.map(row=>row.name).join(',')));
-  }
+  const rewritten=selected.rewritten,codeReplay=selected.replay;
   return Object.freeze({summary:'Vibe5.9 composed offline code',
     expectedEffect:'Source-grounded, explicitly approved state transition',
     edits:[{path:relative,find,replace:rewritten}],newFiles:[],replaceFiles:[],
@@ -1263,7 +1567,9 @@ export function createVibe59CodeCandidate({order={},sourceRoot='',responsibleFil
     ...(req.robloxServerAction?{vibe59RobloxSafety:selected.compiled.safety,
       vibe59RobloxInspection:inspectVibe59RobloxCoding({files:[{path:relative,source:content}],responsiblePaths:[relative]})}:{}),
     vibe59StrategiesChecked:measured.map(row=>({variant:row.variant,pass:row.replay?.pass??null,
-      staticBranchCount:row.branchCount,sourceBytes:row.sourceBytes,selected:row.variant===selected.variant})),
+      sourceChanged:row.changed,rejection:row.rejection,verifiedCaseCount:row.replay?.cases?.length??0,
+      staticBranchCount:row.branchCount,sourceBytes:row.sourceBytes,selected:row.variant===selected.variant,
+      runtimeVerified:false})),
     ruleDigest:sha(JSON.stringify(req.rule||req.machine)),
     sourceWrite:false,modelUsed:false,runtimeVerified:false});
 }
@@ -1318,10 +1624,34 @@ export function applyVibe59ApprovedGameSourceChange({order={},sourceRoot='',resp
 // [10능력 통합 증거] 새 실행기가 아닌 기존 Vibe5.9 후보의 함수·원인·성능·실패 증거.
 // 정적 분석은 실제 게임 QA와 무관하며 학습 승격 또는 원본 쓰기를 승인하지 않는다.
 export function evaluateVibe59OfflinePatchEvidence({candidate={},order={},sourceRoot='',responsibleFiles=[],target='',verifiedCodePatterns=[]}={}){
- if(!candidate||!Array.isArray(candidate.edits)||!candidate.edits.length||candidate.edits.length>24)
+ // [종합 검증] 기존 복합 계획의 48개 원자 변경 예산을 유지한다.
+ // 일반 후보의 24개 제한과 별도 시각 자산 경로는 변경하지 않는다.
+ const complexOwner=candidate?.vibe59CodeKind==='COMPLEX_OWNER_INTENT';
+ const complexLinked=['SOURCE_BOUND_MULTI_FILE_CHAIN','SOURCE_BOUND_COMPLEX_CHAIN'].includes(candidate?.vibe59CodeKind);
+ const complex=complexOwner||complexLinked;
+ if(!candidate||!Array.isArray(candidate.edits)||!candidate.edits.length||candidate.edits.length>(complex?48:24))
    throw Error('VIBE59_CANDIDATE_AUDIT_SCOPE');
+ const expectedHashes=new Map();
+ if(complexOwner){
+  const atoms=candidate.complexPlan?.atoms;
+  if(!Array.isArray(atoms)||!atoms.length||atoms.length>48)
+   throw Error('VIBE59_CANDIDATE_AUDIT_SCOPE');
+  for(const atom of atoms){
+   const previous=expectedHashes.get(atom.file);
+   if(typeof atom.file!=='string'||!/^[a-f0-9]{64}$/.test(atom.beforeSha256)||
+      (previous&&previous!==atom.beforeSha256))
+    throw Error('VIBE59_CANDIDATE_AUDIT_STALE_SOURCE');
+   expectedHashes.set(atom.file,atom.beforeSha256);
+  }
+ }else if(complexLinked){
+  for(const [file,digest] of Object.entries(candidate.sourceSha256ByPath||{})){
+   if(!/^[a-f0-9]{64}$/.test(digest))throw Error('VIBE59_CANDIDATE_AUDIT_STALE_SOURCE');
+   expectedHashes.set(file,digest);
+  }
+ }
  const root=fs.realpathSync(sourceRoot),allowed=new Set(responsibleFiles),files=new Map();
  const owners=new Set(),callEdges=new Set(),hotPaths=[],touches=[],originals=[];
+ const ownerByFile=new Map();
  for(const edit of candidate.edits){
   if(!allowed.has(edit.path)||typeof edit.find!=='string'||!edit.find
     ||typeof edit.replace!=='string'||edit.find===edit.replace)
@@ -1333,9 +1663,13 @@ export function evaluateVibe59OfflinePatchEvidence({candidate={},order={},source
      throw Error('VIBE59_CANDIDATE_AUDIT_SOURCE_ESCAPE');
    const source=fs.readFileSync(full,'utf8');
    if(Buffer.byteLength(source)>2*1024*1024)throw Error('VIBE59_CANDIDATE_AUDIT_SOURCE_LIMIT');
+   const digest=sha(source);
+   // 생성/복구 단계에서 확인한 원본이 검증 직전에 변경됐으면 후보를 재사용하지 않는다.
+   if(complex&&expectedHashes.get(edit.path)!==digest)
+    throw Error('VIBE59_CANDIDATE_AUDIT_STALE_SOURCE');
    const functions=inspectSourceFunctions(source,{language:target==='roblox'?'luau':'javascript',maxFunctions:4096});
-   files.set(edit.path,{source,functions,hash:sha(source)});
-   originals.push({path:edit.path,sha256:sha(source)});
+   files.set(edit.path,{source,functions,hash:digest});
+   originals.push({path:edit.path,sha256:digest});
   }
   const file=files.get(edit.path),start=file.source.indexOf(edit.find);
   const unique=start>=0&&file.source.indexOf(edit.find,start+edit.find.length)<0;
@@ -1347,6 +1681,8 @@ export function evaluateVibe59OfflinePatchEvidence({candidate={},order={},source
      .sort((a,b)=>(a.end-a.start)-(b.end-b.start));
    if(bound.length){
     owners.add(edit.path+':'+bound[0].name);
+    if(!ownerByFile.has(edit.path))ownerByFile.set(edit.path,new Set());
+    ownerByFile.get(edit.path).add(bound[0].name);
     for(const found of file.functions){
      if(found!==bound[0]&&new RegExp('\\b'+found.name+'\\s*\\(').test(file.source.slice(start,end)))
        callEdges.add(bound[0].name+'->'+found.name);
@@ -1371,14 +1707,70 @@ export function evaluateVibe59OfflinePatchEvidence({candidate={},order={},source
  if(Array.isArray(rejects)&&rejects.length<=128
    &&(rejects.includes(digest)||rejects.includes(legacyDigest)))
    throw Error('VIBE59_REPEATED_FAILED_CANDIDATE');
- const revision=clean(order.baseCommit||order.sourceRevision);
+ const revision=clean(order.baseRevisionSha||order.baseCommit||order.sourceRevision);
  const gameId=clean(order.selectedTask?.gameId||order.gameId);
  const ids=(Array.isArray(verifiedCodePatterns)?verifiedCodePatterns:[])
   .filter(p=>p?.verified===true&&p?.retrievalEligible!==false&&!p?.quarantineReason
     &&p?.rawCodeStored===false&&p?.independentQa==='PASS'&&p?.engine===target
     &&clean(p?.sourceRevision)===revision&&revision&&gameId&&p?.gameId===gameId)
   .map(p=>clean(p.id)).filter(Boolean).slice(0,8);
+ // [연계 회귀] 원본 책임 함수로부터 같은 파일의 호출·공유 상태 의존성을 추적한다.
+ // 검사 후보이며 새 편집 권한이나 독립 실행 검증을 부여하지 않는다.
+ const dependencyEvidence=[],regressionByPath=new Map();
+ let dependencyTruncated=touches.some(row=>!row.sourceBound);
+ for(const [relative,ownerNames] of [...ownerByFile].sort(([a],[b])=>a.localeCompare(b))){
+  const file=files.get(relative);
+  const graph=buildResponsibilityGraph({source:file.source,language:target==='roblox'?'luau':'javascript'});
+  if(graph.nodeCount<file.functions.length)dependencyTruncated=true;
+  const names=new Set(graph.nodes.map(node=>node.name));
+  for(const name of [...ownerNames].sort()){
+   if(dependencyEvidence.length>=24||!names.has(name)){dependencyTruncated=true;continue;}
+   const trace=traceFailureResponsibility({responsibilityGraph:graph,responsibleFunction:name}).dependencyTrace;
+   dependencyTruncated=dependencyTruncated||trace.truncated;
+   dependencyEvidence.push({path:relative,owner:name,sourceSha256:file.hash,...trace});
+   if(!regressionByPath.has(relative))regressionByPath.set(relative,new Set());
+   const selected=regressionByPath.get(relative);
+   for(const candidateName of [name,...trace.downstreamPaths.map(route=>route.at(-1)),
+    ...trace.upstreamPaths.map(route=>route.at(-1)),
+    ...trace.stateLinks.flatMap(row=>[...row.writers,...row.readers])]){
+    if(selected.size>=64&&!selected.has(candidateName)){dependencyTruncated=true;continue;}
+    selected.add(candidateName);
+   }
+  }
+ }
+ // 변경 후보를 기존 편집기로 메모리에서만 재현해 새로 생긴 의존성까지 검사 대상으로 합친다.
+ const projectedDependencyEvidence=[];
+ const projectedDocuments=new Map([...files].map(([relative,file])=>[relative,file.source]));
+ applyExactEdits(root,candidate.edits,{documents:projectedDocuments});
+ for(const [relative,ownerNames] of ownerByFile){
+  const projected=projectedDocuments.get(relative);
+  if(Buffer.byteLength(projected)>2*1024*1024){dependencyTruncated=true;continue;}
+  const graph=buildResponsibilityGraph({source:projected,language:target==='roblox'?'luau':'javascript'});
+  if(graph.nodeCount<inspectSourceFunctions(projected,{language:target==='roblox'?'luau':'javascript',maxFunctions:4096}).length)
+   dependencyTruncated=true;
+  const names=new Set(graph.nodes.map(node=>node.name));
+  for(const name of ownerNames){
+   if(projectedDependencyEvidence.length>=24||!names.has(name)){dependencyTruncated=true;continue;}
+   const trace=traceFailureResponsibility({responsibilityGraph:graph,responsibleFunction:name}).dependencyTrace;
+   dependencyTruncated=dependencyTruncated||trace.truncated;
+   projectedDependencyEvidence.push({path:relative,owner:name,projectedSha256:sha(projected),...trace});
+   if(!regressionByPath.has(relative))regressionByPath.set(relative,new Set());
+   const selected=regressionByPath.get(relative);
+   for(const candidateName of [name,...trace.downstreamPaths.map(route=>route.at(-1)),
+    ...trace.upstreamPaths.map(route=>route.at(-1)),
+    ...trace.stateLinks.flatMap(row=>[...row.writers,...row.readers])]){
+    if(selected.size>=64&&!selected.has(candidateName)){dependencyTruncated=true;continue;}
+    selected.add(candidateName);
+   }
+  }
+ }
+ if(dependencyEvidence.length<owners.size||!owners.size)dependencyTruncated=true;
+ const dependentRegressionTargets=[...regressionByPath].map(([path,names])=>({
+  path,functions:[...names].sort(),sourceSha256:files.get(path).hash}));
  const staticEstimate={functionCount:owners.size,sourceFunctionOwners:[...owners],
+  dependencyEvidence,projectedDependencyEvidence,dependentRegressionTargets,dependencyTruncated,
+  dependencyAuthority:'STATIC_REGRESSION_CANDIDATES_ONLY',
+  writableScopeExpansionAllowed:false,
   existingCallEdges:[...callEdges],functionsAnalyzed:[...files.values()].reduce((n,f)=>n+f.functions.length,0),
   changedBytes:touches.reduce((n,e)=>n+e.newBytes,0),
   staticHotPathIntroductions:hotPaths,editCount:candidate.edits.length,
@@ -1408,9 +1800,9 @@ export function createVibe59CodeCandidates({order={},sourceRoot='',responsibleFi
     if(explicit==null){
       const linked=createVibe2ComplexCandidate({order,sourceRoot,responsibleFiles,target,
         baseCommit:order.baseCommit||order.sourceRevision||''});
-      if(linked)return linked;
+      if(linked)return audited(linked);
       const complex=compileSourceBoundComplexRequest({order,sourceRoot,responsibleFiles,target,repositoryRoot});
-      if(complex.status==='CANDIDATE')return complex.candidate;
+      if(complex.status==='CANDIDATE')return audited(complex.candidate);
       if(complex.status==='BLOCKED'){
         const error=new Error('VIBE2_COMPLEX_CAPABILITY_GAP:'+complex.unresolved.map(row=>row.code).join('|'));
         error.vibe2GenerationFailureClass='COMPLEX_CAPABILITY_GAP';error.vibe2GenerationAttempts=0;

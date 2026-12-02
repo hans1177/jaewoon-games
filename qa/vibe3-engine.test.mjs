@@ -217,3 +217,63 @@ assert.ok(currentWorkflow.includes("targetPlatformDevelopment?.admissionGate!=='
 
 console.log('PASS Vibe3 Pump tournament, repair loop, trajectory and asset variants');
 console.log('PASS verified owner Unity Web 3D, platform holds and Vibe3 policy projection');
+
+ // [회귀] 에셋 변경의 UI/호출자 영향과 깊이 제한의 미확인 구간을 기록한다.
+const assetImpactGraph=createVibeSourceGraph({files:[
+ {path:'assets/card.png'},
+ {path:'src/card.js',assets:['../assets/card.png'],imports:['./missing.js'],tests:['qa/card.test.mjs']},
+ {path:'src/battle.js',imports:['./card.js'],calls:['unknownHandler'],tests:['qa/battle.test.mjs']},
+ {path:'src/game.js',imports:['./battle.js'],tests:['qa/game.test.mjs']},
+ {path:'src/unrelated.js',imports:['./unrelated-missing.js']}
+]});
+const assetImpact=createVibeImpactPlan({graph:assetImpactGraph,changedPaths:['assets/card.png']});
+assert.deepEqual(assetImpact.impactedSources.map(x=>x.path),['assets/card.png','src/card.js','src/battle.js','src/game.js']);
+assert.deepEqual(assetImpact.affectedTests.map(x=>x.path),['qa/card.test.mjs','qa/battle.test.mjs','qa/game.test.mjs']);
+assert.deepEqual(assetImpact.unresolvedReferences.map(x=>x.reference),['./missing.js','unknownHandler']);
+assert.equal(assetImpact.truncatedSources,false);
+assert.equal(assetImpact.runtimeVerified,false);
+const limitedImpact=createVibeImpactPlan({graph:assetImpactGraph,changedPaths:['assets/card.png'],maxDepth:1,maxTests:0});
+assert.equal(limitedImpact.truncatedSources,true);
+assert.equal(limitedImpact.truncatedTests,true);
+assert.deepEqual(limitedImpact.unresolvedReferences.map(x=>x.reference),['./missing.js']);
+const unrelatedImpact=createVibeImpactPlan({graph:assetImpactGraph,changedPaths:['src/unrelated.js'],maxDepth:0});
+assert.equal(unrelatedImpact.truncatedSources,false);
+assert.equal(unrelatedImpact.unresolvedReferences.length,1);
+console.log('PASS Vibe3 asset blast radius and bounded dependency coverage');
+
+ // [회귀] 파일 간 편집 순서만 바뀐 동일 후보는 독립 후보로 인정하지 않는다.
+const editFirst={path:'game/combat.js',find:'hit()',replace:'hitSafely()'};
+const editSecond={path:'game/ui.js',find:'render()',replace:'renderHud()'};
+const reorderedCandidates=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+ {id:'order-a',edits:[editFirst,editSecond],evidence:passEvidence},
+ {id:'order-b',edits:[editSecond,editFirst],evidence:passEvidence},
+ {id:'order-c',edits:[{...editFirst,replace:'hitChecked()'},editSecond],evidence:passEvidence}
+]});
+assert.equal(reorderedCandidates.ready,false);
+assert.equal(reorderedCandidates.independentCandidateCount,2);
+assert.ok(reorderedCandidates.blockedReasons.includes('duplicate-candidate-patch'));
+const chainFirst={path:'game/combat.js',find:'hit()',replace:'check()'};
+const chainSecond={path:'game/combat.js',find:'check()',replace:'apply()'};
+const orderedChains=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+ {id:'chain-a',edits:[chainFirst,chainSecond],evidence:passEvidence},
+ {id:'chain-b',edits:[chainSecond,chainFirst],evidence:passEvidence},
+ {id:'chain-c',edits:[{...chainFirst,replace:'other()'}],evidence:passEvidence}
+]});
+assert.equal(orderedChains.independentCandidateCount,3);
+assert.ok(!orderedChains.blockedReasons.includes('duplicate-candidate-patch'));
+console.log('PASS Vibe3 candidate identity ignores cross-file ordering while preserving same-file edit semantics');
+
+const measuredCandidateTournament=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+  {id:'a-underreported',changedFiles:0,diffBytes:0,edits:[
+    {path:'game/a.js',find:'old()',replace:'wide()'},{path:'game/b.js',find:'old()',replace:'wide()'},
+    {path:'game/c.js',find:'old()',replace:'wide()'}],evidence:passEvidence},
+  {id:'b-focused',changedFiles:0,diffBytes:0,edits:[{path:'game/a.js',find:'old()',replace:'정확()'}],evidence:passEvidence},
+  {id:'c-failed',edits:[{path:'game/a.js',find:'old()',replace:'x()'}],evidence:{...passEvidence,protectedStatePreserved:false}}
+]});
+assert.equal(measuredCandidateTournament.winner.id,'b-focused');
+const wide=measuredCandidateTournament.evaluations.find(x=>x.id==='a-underreported');
+assert.equal(wide.changedFiles,3);
+assert.equal(wide.contentChangedFiles,3);
+assert.ok(wide.diffBytes>0);
+assert.equal(measuredCandidateTournament.winner.contentEditBytes,new TextEncoder().encode('old()정확()').length);
+assert.equal(measuredCandidateTournament.evaluations.find(x=>x.id==='c-failed').eligible,false);

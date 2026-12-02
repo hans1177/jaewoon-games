@@ -87,7 +87,7 @@ jobs:
     timeout-minutes: 330
     env:
       MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true }}
-      MARE_ANIMAL_PREVIEW: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[mare-animal-preview]') || contains(github.event.head_commit.modified, 'tools/devloop/assets_wanted.py') || contains(github.event.head_commit.modified, '.github/workflows/owner-mare-essentia-assets.yml'))) || (github.event_name == 'workflow_dispatch' && inputs.animal_preview == true && inputs.studio_regrant != true) }}
+      MARE_ANIMAL_PREVIEW: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-animal-preview]')) || (github.event_name == 'workflow_dispatch' && inputs.animal_preview == true && inputs.studio_regrant != true) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -102,6 +102,34 @@ jobs:
             tools
             qa
             roblox-games/mare-essentia
+
+      # [무료 원본 검수] 마지막 커밋의 파일 목록 대신 실제 push 전후 트리를 비교한다.
+      - name: Resolve source preview changes in push range
+        if: ${{ github.event_name == 'push' && env.MARE_ANIMAL_PREVIEW != 'true' }}
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$PUSH_BEFORE" =~ ^[0-9a-f]{40}$ || ! "$PUSH_AFTER" =~ ^[0-9a-f]{40}$ || "$PUSH_BEFORE" == 0000000000000000000000000000000000000000 ]]; then
+            echo 'MARE_SOURCE_PREVIEW_RANGE_UNAVAILABLE' >&2
+            exit 0
+          fi
+          for revision in "$PUSH_BEFORE" "$PUSH_AFTER"; do
+            if ! git cat-file -e "$revision^{commit}" 2>/dev/null && ! git fetch --no-tags --depth=1 --filter=blob:none origin "$revision"; then
+              echo 'MARE_SOURCE_PREVIEW_RANGE_UNAVAILABLE' >&2
+              exit 0
+            fi
+          done
+          if ! changed="$(git diff --no-renames --name-only "$PUSH_BEFORE" "$PUSH_AFTER" -- tools/devloop/assets_wanted.py .github/workflows/owner-mare-essentia-assets.yml)"; then
+            echo 'MARE_SOURCE_PREVIEW_RANGE_UNAVAILABLE' >&2
+            exit 0
+          fi
+          if [[ -n "$changed" ]]; then
+            echo 'MARE_ANIMAL_PREVIEW=true' >> "$GITHUB_ENV"
+            echo 'MARE_SOURCE_PREVIEW_PUSH_CHANGE=YES'
+          fi
 
       - uses: actions/setup-node@v4
         with:

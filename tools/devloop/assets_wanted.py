@@ -799,7 +799,8 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                 continue
             # 동일 GLB 구조 검사 재사용. 동물 전용 권장 폴리곤 범위는 주민에 적용하지 않는다.
             geometry = inspect_held_animal_glb(data)
-            if not 0 < geometry["triangles"] <= 6000:
+            # 주민 전체 예산과 개별 재사용 원본의 제한을 분리한다.
+            if not 0 < geometry["triangles"] <= 10000:
                 continue
             resident_reuse[name] = {"sourceAssetKey": key, "sourceSha256": digest,
                                     "sourcePath": "assets/people/" + name + ".glb"}
@@ -864,6 +865,16 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
              "sourcePresentReviewRequired", "missingOriginal")
         }, sort_keys=True))
         # 공용 건축은 여러 항구에서 재사용되므로 항구별 고유 슬롯 합계에 중복 합산하지 않는다.
+        # 이미 등록된 동일 문화권 건축은 신규 업로드 대신 원본 가공 후보로 먼저 제시한다.
+        # 원본 파일, 라이선스 및 등록 원장의 동일 해시가 확인돼야 한다.
+        # 항구 고유 경관은 공용화하지 않으며 실제 등록/화면 승인은 기존 절차에 남긴다.
+        common_reuse = {
+            "britain_house_1": "london_house_1",
+            "britain_house_2": "london_house_2",
+            "britain_house_3": "london_house_3",
+            "britain_street_lamp": "london_street_lamp",
+            "creole_house_1": "kingston_house_1",
+        }
         common_rows = []
         for culture, assets in culture_assets.items():
             items = []
@@ -873,7 +884,41 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                          "HELD_UNVERIFIED" if os.path.isfile(candidate) and os.path.isfile(candidate + ".license.json")
                          and not os.path.islink(candidate) and not os.path.islink(candidate + ".license.json")
                          else "MISSING_ORIGINAL")
-                items.append({"assetKey": "Town/" + asset, "state": state})
+                item = {"assetKey": "Town/" + asset, "state": state}
+                base = common_reuse.get(asset)
+                if state == "MISSING_ORIGINAL" and base and registered(base, "Town"):
+                    record = registry["Town/" + base]
+                    original = os.path.join(root, "assets", "town", base + ".glb")
+                    proof_path = original + ".license.json"
+                    try:
+                        if any(os.path.islink(p) or not os.path.isfile(p) for p in (original, proof_path)):
+                            raise ValueError("COMMON_SOURCE_UNAVAILABLE")
+                        if not 20 <= os.path.getsize(original) <= 20_000_000:
+                            raise ValueError("COMMON_SOURCE_SIZE")
+                        proof = read_json(proof_path)
+                        with open(original, "rb") as handle:
+                            data = handle.read(20_000_001)
+                        digest = hashlib.sha256(data).hexdigest()
+                        if (len(data) > 20_000_000 or proof.get("license") != "CC0-1.0"
+                                or not proof.get("author") or not proof.get("source")
+                                or record.get("license") != "CC0-1.0"
+                                or proof.get("sourceSha256") != digest or record.get("sourceSha256") != digest):
+                            raise ValueError("COMMON_SOURCE_PROVENANCE")
+                        geometry = inspect_held_animal_glb(data)
+                        if geometry["triangles"] <= 0:
+                            raise ValueError("COMMON_SOURCE_GEOMETRY")
+                        item["refinementCandidate"] = {
+                            "sourceAssetKey": "Town/" + base,
+                            "sourceSha256": digest,
+                            "sourcePath": "assets/town/" + base + ".glb",
+                            "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+                            "requiredChecks": ["HISTORICAL_SHAPE", "FULL_COLOR_MATERIAL", "PIVOT_SCALE",
+                                               "NATIVE_VISUAL", "COLLISION", "MOBILE_PERFORMANCE"],
+                            "sourcePreserved": True, "automaticBindingAllowed": False,
+                        }
+                    except (OSError, ValueError, TypeError, AttributeError, KeyError, IndexError, struct.error):
+                        pass
+                items.append(item)
             common_rows.append({"culture": culture, "assets": items})
         common_states = [item["state"] for row in common_rows for item in row["assets"]]
         progress["cultureCommon"] = {
@@ -881,6 +926,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             "registeredModelRights": common_states.count("REGISTERED_MODEL_RIGHTS"),
             "heldUnverified": common_states.count("HELD_UNVERIFIED"),
             "missingOriginal": common_states.count("MISSING_ORIGINAL"),
+            "refinementCandidateCount": sum("refinementCandidate" in item for row in common_rows for item in row["assets"]),
             "nativeRuntimeVerified": False, "visualQualityApproved": False, "cultures": common_rows,
         }
         print("MARE_CULTURE_COMMON_COVERAGE", json.dumps({
@@ -1156,7 +1202,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
     if landmark_targets and not os.path.islink(town_directory):
         landmark = landmark_targets[slot % len(landmark_targets)]
         query_aliases[landmark[0]] = ("Sultan Ahmed Mosque", "Istanbul camii", "Ottoman mosque")
-        targets = [landmark] + targets[:2]
+        targets = (landmark,) + targets[:2]
     held_uids = set()
     held_hashes = set()
     for held_directory in (directory, town_directory):

@@ -5,15 +5,18 @@ import crypto from 'node:crypto';
 
 // [윈도우 러너 이식성] 체크아웃 줄바꿈(CRLF)과 무관하게 동일한 원문 내용을 검사한다.
 const readText=(file)=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+// 공통 표시 정본의 숫자만 읽는다. 최소 터치/경계 검사는 독립적인 불변 조건이다.
+const mobile = Object.fromEntries([...fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MobileUI.luau','utf8').replace(/\r\n/g,'\n').matchAll(/^\s*(\w+) = (\d+(?:\.\d+)?),$/gm)].map(([,key,value])=>[key,Number(value)]));
+
 
 // [시설 탭 최초 배치 회귀] 모바일 첫 렌더와 화면 크기 갱신이 같은 배치 규칙을 사용한다.
 test('시설 탭 아이콘과 글자는 첫 생성부터 모바일 규격으로 배치된다',()=>{
   const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
-  assert.match(game,/icon\.Position = if not compactTabs then UDim2\.new\(0, 6, 0\.5, -16\) else UDim2\.new\(0\.5, -16, 0, 4\)/);
-  assert.match(game,/icon\.Position = if not iconAbove then UDim2\.new\(0, 6, 0\.5, -16\) else UDim2\.new\(0\.5, -16, 0, 4\)/);
+  assert.match(game,/icon\.Position = if not compactTabs then UDim2\.new\(0, 6, 0\.5, -H\.mobileUI\.MenuIcon \/ 2\) else UDim2\.new\(0\.5, -H\.mobileUI\.MenuIcon \/ 2, 0, 3\)/);
+  assert.match(game,/icon\.Position = if not iconAbove then UDim2\.new\(0, 6, 0\.5, -H\.mobileUI\.MenuIcon \/ 2\) else UDim2\.new\(0\.5, -H\.mobileUI\.MenuIcon \/ 2, 0, 3\)/);
   assert.match(game,/caption\.TextXAlignment = if compactTabs then Enum\.TextXAlignment\.Center else Enum\.TextXAlignment\.Left/);
-  assert.match(game,/textLimit\.MaxTextSize = 18/);
-  assert.match(game,/limit\.MinTextSize = 15; limit\.MaxTextSize = 18/);
+  assert.match(game,/textLimit\.MaxTextSize = H\.mobileUI\.TextMax/);
+  assert.match(game,/limit\.MinTextSize = H\.mobileUI\.TextMin; limit\.MaxTextSize = H\.mobileUI\.TextMax/);
 });
 
 // DataStore 이름이 개명·유니버스 변경 중에 조용히 바뀌어 플레이어 저장이 초기화되는 사고를 막는다.
@@ -187,7 +190,7 @@ test('시각 우선 메뉴는 하단 도크 또는 넓은 화면 기능 레일�
   const capture=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'));
   assert.match(source,/tabBar\.Name = "FacilityTabBar"/);
   assert.match(source,/H\.tabStrip\.Name = "FacilityTabStrip"/);
-  assert.match(layout,/tabBar\.Position = UDim2\.fromOffset\(6, headerH \+ 4\)/);
+  assert.match(layout,/tabBar\.Position = UDim2\.fromOffset\(6, tabsTop \+ 4\)/);
   assert.match(layout,/local bottomInset = 6/);
   assert.match(layout,/content\.Position = UDim2\.fromOffset\(bodyX, bodyY\)/);
   assert.match(layout,/content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
@@ -359,7 +362,12 @@ test('전 세계 거점 탈환은 지형과 위험도로 선택하며 구출과 
 
 test('탐험 자동저장과 종료 저장은 동일 세션에서 겹치지 않는다',()=>{
   assert.match(core,/if final then\s+session\.closing = true\s+while session\.saving and sessions\[player\] == session do/);
-  assert.match(core,/elseif session\.saving or session\.closing then\s+return/);
+  assert.match(core,/elseif session\.saving or session\.closing or session\.state\.pendingBattle then\s+return/);
+  // 자동저장은 진행 중 해전을 정산하지 않고 종료 저장에서만 기존 서버 판정을 사용한다.
+  const save = core.slice(core.indexOf('local function saveSession('), core.indexOf('local function reply('));
+  assert.match(save,/if final and session\.state\.pendingBattle then\s+local settled, reason = S\.Battle\.resolve\(session\.state, ctx, false\)/);
+  assert.match(save,/local written, writeError = pcall\(function\(\) store:SetAsync\(keyFor\(player\), data\) end\)\s+if not written and final then\s+task\.wait\(1\)\s+written, writeError = pcall\(function\(\) store:SetAsync\(keyFor\(player\), data\) end\)\s+end\s+if not written then error\(writeError\) end/);
+  assert.match(save,/if ok and rankStore and fame ~= nil then/);
   assert.match(core,/session\.saving = true\s+session\.dirty = false/);
   assert.match(core,/if not ok then\s+session\.dirty = true/);
   assert.match(core,/session\.saving = false -- 실패 또는 성공/);
@@ -430,15 +438,22 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   // 버튼끼리, 파티창·미니맵·조이스틱·카메라와 겹치지 않아야 한다. 실제 명중/스킬 판정은 보존한다.
   assert.ok(field.includes('addIcon(wbtn, "Menu/field_weapon")'));
   assert.ok(field.includes('map.Name = "FieldMiniMap"'));
-  assert.ok(field.includes('map.Position = UDim2.fromOffset(226, 74)'));
+  assert.ok(field.includes('map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74) else UDim2.fromOffset(226, 74)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -68, 1, -315)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -62, 1, -202)'));
-  assert.ok(field.includes('status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, if visualMobile then 44 else 52)'));
-  assert.ok(field.includes('heroPanel.Position.Y.Offset + heroPanel.Size.Y.Offset + 6'));
-  assert.ok(field.includes('lastTouchEnded = os.clock()'));
-  assert.ok(field.includes('touchActive = true'));
-  assert.ok(field.includes('if touchActive or os.clock() - lastTouchEnded < 0.45 then return end'));
+  assert.ok(field.includes('status.Size = UDim2.fromOffset(MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)'));
+  assert.ok(field.includes('status.Position = UDim2.fromOffset(MobileUI.CompanionLeft, top + row * MobileUI.CompanionRow)'));
+  const press=field.split('local function bindPress')[1].split('bindPress(attackBtn')[0];
+  assert.ok(press.includes('b.InputBegan:Connect(function(input)'));
+  assert.match(press,/if input\.UserInputType == Enum\.UserInputType\.Touch then\s+go\(\)/);
+  assert.ok(press.includes('b.Activated:Connect(function(input)'));
+  assert.ok(press.includes('if input.UserInputType == Enum.UserInputType.Touch then return end'));
+  assert.ok(!press.includes('lastTouchEnded'));
   assert.doesNotMatch(field,/b\.Activated:Connect\(go\)/,'같은 터치가 교체를 두 번 실행하면 안 됨');
+  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82'));
+  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70'));
+  assert.ok(field.includes('UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60'));
+  assert.ok(field.includes('math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal)'));
   const rect=(cx,cy,d,extra=0)=>({left:cx-d/2-extra,top:cy-d/2-extra,
     right:cx+d/2+extra,bottom:cy+d/2+extra});
   const box=(x,y,w,h)=>({left:x,top:y,right:x+w,bottom:y+h});
@@ -449,25 +464,26 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   ]){
     const portrait=width<520 || width<=height,short=height<330;
     const attack=rect(width-(portrait?76:short&&width<650?76:95),
-      height-(portrait?85:short?70:88),portrait||short?104:116,10);
+      height-(portrait?85:short?70:88),portrait?mobile.AttackCompact:mobile.AttackNormal,10);
     const dodge=rect(width-(portrait?62:235),
-      height-(portrait?202:short?67:106),portrait?86:short?88:96);
+      height-(portrait?202:short?67:106),portrait?mobile.DodgeCompact:mobile.DodgeNormal);
     const weapon=rect(width-(portrait?68:175),
-      height-(portrait?315:short?181:225),portrait?76:short?72:80);
-    const mapSize=width<520?92:short?82:106;
-    const map=box(226,74,mapSize,mapSize);
+      height-(portrait?315:short?181:225),portrait?mobile.AuxCompact:mobile.AuxNormal);
+    const mapSize=height<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal;
+    const map=box(portrait?width-mapSize-10:226,74,mapSize,mapSize);
     const landscape=width>height;
-    const padSize=landscape?Math.min(150,Math.max(44,height-272)):150;
-    const pad=box(landscape&&height<316?226:28,height-(padSize<150?12:28)-padSize,padSize,padSize);
-    const allies=[box(12,162,202,44),box(12,210,202,44)];
+    const padSize=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
+    const allyY=width<mobile.CompanionNarrowWidth?mobile.CompanionNarrowTop:mobile.CompanionTop;
+    const pad=box(landscape&&height-18-padSize<allyY+mobile.CompanionRow+mobile.CompanionPortraitHeight?226:28,height-18-padSize,padSize,padSize);
+    const allies=[box(mobile.CompanionLeft,allyY,mobile.CompanionCardWidth,mobile.CompanionPortraitHeight),box(mobile.CompanionLeft,allyY+mobile.CompanionRow,mobile.CompanionCardWidth,mobile.CompanionPortraitHeight)];
     assert.equal(overlaps(pad,allies[1]),false,width+'×'+height+' 동료/이동패드 HUD 겹침');
     const rest=[
       ['이동패드',pad],
-      ['미니맵',map],['주인공',box(12,74,202,82)],
-      ['카메라',box(width-120,12,108,44)],
+      ['미니맵',map],['주인공',box(12,74,202*.78,82*.78)],
+      ['카메라',box(width-100,12,88,44)],
       ['동료1',allies[0]],['동료2',allies[1]],
     ];
-    const ultimate=portrait?box(12,height-226,88,42):box(width-100,62,88,42);
+    const ultimate=portrait?box(12,height-226,76,44):box(width-88,62,76,44);
     const buttons=[['공격',attack],['회피',dodge],['교체',weapon],['필살기',ultimate]];
     for(const [name,a] of buttons){
       for(const [other,b] of [...rest,...buttons.filter(([n])=>n!==name)]){
@@ -496,8 +512,8 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   assert.match(field,/if basicAttack == true then[\s\S]*?pl\.autoNormalHits = \(pl\.autoNormalHits or 0\) \+ 1/);
   assert.match(field,/local autoHeavyReady = basicAttack == true/);
   assert.match(field,/local basicHit = basicAttack == true/);
-  assert.match(field,/hitActionSeq, nil, moveId == "rush", basicBeat\)/);
-  assert.match(field,/basicAttack: boolean\?, impactBeat: number\?\)/);
+  assert.match(field,/hitActionSeq, nil, moveId == "rush", basicBeat, a0\)/);
+  assert.match(field,/basicAttack: boolean\?, impactBeat: number\?, strikeOrigin: Vector3\?\)/);
   assert.doesNotMatch(field,/pl\.basicAttackSeq/);
   assert.match(field,/FieldAutoSkillPending/);
   assert.match(field,/if useMove\("heavy"\) then[\s\S]*?comboCinema\(streakN, record, true\)/);
@@ -630,7 +646,7 @@ test('원거리 공격은 무기 사거리로 조준·발사하며 석궁 R15 �
   assert.match(field,/arrowTrail\(a0, b0, nil, nil, wpn\.motion, moveId ~= "rush"\)/);
   assert.match(field,/if not wpn\.ranged and nd > reach - 2 then/);
   // 원거리 공격은 눌렀을 때 이미 발사됐으므로 길게 누른 뒤 떼어도 근접 돌진을 발동하지 않는다.
-  assert.match(field,/if held >= 0\.5 and not wpn\.ranged then/);
+  assert.match(field,/if held >= 0\.5 and not finished and not wpn\.ranged and input\.UserInputState ~= Enum\.UserInputState\.Cancel then/);
   assert.match(field,/say\(if wpn\.ranged then "원거리 조준 중"/);
 });
 
@@ -660,7 +676,7 @@ test('원거리 화살 석궁은 실제 긴 축을 바로 세우고 3D 탄도·�
     '- (if shooterMoving then 0.10 else 0)',
     '- (if targetMoving then 0.085 else 0)',
     '(e.dodgeUntil or 0) > os.clock()',
-    'if shotLanded then strikeEnemy(', 'else false',
+    'if shotLanded then', 'landed, contactPos = strikeEnemy(', 'elseif not landed then',
     'if landed then hits += 1 end', 'shots += 1',
     'if not shotLanded then', 'if rangedShot and shots == 0 then'
   ]) assert.ok(scene.includes(snippet),'활·석궁/확률 판정 회귀: '+snippet);
@@ -884,7 +900,14 @@ test('음악 효과음 환경음은 기본 믹서 크기·지연 로딩·자동 
   assert.ok(upload.includes('rec.grantedUniverseId=universeId'));
   assert.ok(upload.includes('if(provenance&&!(rec.sha256===sha'));
   assert.ok(upload.includes('receipts[t.name]?.granted===true&&receipts[t.name]?.grantedUniverseId===universeId'), '실제 승인과 대상 Universe가 일치한 음원만 게임에 연결한다');
-  assert.ok(Object.keys(receipts).length >= 100,'기존 오디오 100종 영수증 보존');
+  // 오너가 제거를 요청한 제재 음원만 제외하고 나머지 99종을 모두 검증한다.
+  const activeTracks=JSON.parse(readText('roblox-games/mare-essentia/audio/manifest.json')).tracks;
+  assert.ok(Object.keys(receipts).length >= 99,'제재 음원 제외 기존 오디오 99종 영수증 보존');
+  assert.deepEqual(activeTracks.map(track=>track.name).sort(),Object.keys(receipts).sort());
+  assert.ok(!Object.hasOwn(receipts,'music_region_w_africa'));
+  assert.ok(!audioIds.includes('76106524394354'));
+  assert.ok(!activeTracks.some(track=>track.name==='music_region_w_africa'));
+  assert.ok(upload.includes("throw Error('AUDIO_RETIRED_ASSET_PRESENT')"));
   for(const [name, receipt] of Object.entries(receipts)) {
     assert.equal(audioIds.includes(name+'="rbxassetid://'+receipt.assetId+'"'),true,'등록 음원 ID 원본 보존: '+name);
   }
@@ -1165,7 +1188,7 @@ test('탐험 무기별 실물 메시 축·피격 부위 절삭 관통 둔격 이
   assert.match(field,/and not shieldBlocked and not weaponParry and actionSeq ~= nil and actionSeq > 0/);
   assert.match(field,/and impactBeat ~= nil and swingBridge\.impactSeq ~= actionSeq/);
   assert.match(field,/swingBridge\.impactSeq = actionSeq/);
-  assert.match(field,/nil, nil, hitActionSeq, nil, moveId == "rush", basicBeat\)/);
+  assert.match(field,/nil, nil, hitActionSeq, nil, moveId == "rush", basicBeat, a0\)/);
   assert.match(field,/local beat = math\.clamp\(math\.floor\(impactBeat\), 1, 10\)/);
   assert.match(field,/if not rangedImpact and not detailedContact then/);
   assert.match(field,/if rangedImpact and not shieldBlocked and not detailedContact then/);
@@ -1984,7 +2007,8 @@ test('주민·동료 새 머리와 액세서리는 원본 11종이 검증되고 
  assert.match(pose,/specs = table\.clone\(specs\)/);
  assert.match(pose,/target\.Size\.X \* \(spec\[7\] or 0\)/);
  assert.match(pose,/local hairOffsetZ = spec\[8\] or 0/, '기존 액세서리 깊이 오프셋 기본값 보존');
- assert.match(pose,/target\.Size\.Z \* \(if beard then -0\.42 else hairOffsetZ\)/, '수염 전방 위치와 보정된 헤어 오프셋 적용');
+ assert.match(pose,/hair_beard = \{ 0\.76, 0\.58, 0\.74, -0\.29, -0\.42 \}/, '기존 수염 전방 위치 보존');
+ assert.match(pose,/target\.Size\.Z \* \(if beard then beardFit\[5\] else hairOffsetZ\)/, '수염별 전방 위치와 보정된 헤어 오프셋 적용');
  assert.match(pose,/if hairStyle == "short" and crownY - ext\.Y \/ target\.Size\.Y < 0\.20 then[\s\S]*?hairOffsetZ \+= math\.clamp\(frontOverlap, 0, 0\.18\)/, '눈을 가리는 짧은 헤어에만 깊이 보정');
  assert.match(pose,/skin:ScaleTo\(ratio\)/);
  assert.match(pose,/weld\.Part0, weld\.Part1, weld\.Parent = target, part, part/);
@@ -2225,7 +2249,7 @@ test('실물 재단복 9종은 실제 GLB 메시와 무료 원본·문화권 R15
   assert.match(pose,/local baseSlot = cultureSlots\[assetName\] or assetName/);
   assert.match(pose,/local belt = npcOutfit and baseSlot == "outfit_belt"/);
   // [손목·장화] 허리띠 한도는 보존하고 커프/장화만 별도 비율로 맞춘다.
-  const belt=pose.match(/if belt then ([0-9.]+) elseif cuff then 0\.36 elseif boot then 0\.94 elseif beard then 0\.58 else spec\[4\]/);
+  const belt=pose.match(/if belt then ([0-9.]+) elseif cuff then 0\.36 elseif boot then 0\.94 elseif beard then beardFit\[2\] else spec\[4\]/);
   assert.ok(belt,'주민 허리띠 스케일 존재');
   assert.ok(Number(belt[1])>=0.24 && Number(belt[1])<=0.50,'허리띠 시각 범위');
   assert.match(pose,/-- \[복식 레이어\] 원본 전신복은 소매·등판·다리천을 담당한다\./);
@@ -2258,7 +2282,7 @@ test('실물 재단복 9종은 실제 GLB 메시와 무료 원본·문화권 R15
     assert.ok(kinds.size>=4,'모바일 기본 상세 복식 4종 미만: '+profile);
   }
   assert.match(pose,/local detailLimit = 99/);
-  assert.match(pose,/mobileDetailFps >= 52 and distance <=/);
+  assert.match(pose,/mobileDetailFps >= \(if previous == 99 then 48 else 52\)\s+and distance <= \(if previous == 99 then 36 else 26\)/);
   assert.match(pose,/detailLimit = 4/);
   assert.match(pose,/detailLimit = 3/);
   assert.match(pose,/mobileEssentials = \{ outfit_vest = true, outfit_apron = true, outfit_cuff = true \}/);
@@ -2400,10 +2424,12 @@ test('주민 귀가 안전과 시설 업무 종료 시각을 함께 검증한다
  for(const token of [
   'local home = (walker.home or walker.morning) + offset',
   'not blocked(CFrame.new(home), 0, walker.model)',
-  'clearSegment(home, morning)',
-  'clearSegment(morning, market)',
-  'clearSegment(market, evening)',
-  'clearSegment(evening, home)',
+  'local legs = { { home, morning }, { morning, market }, { market, evening }, { evening, home } }',
+  'for _, leg in legs do',
+  'local ok, plan = routeBetween(leg[1], leg[2])',
+  'if not ok then clear = false; break end',
+  'if clear then',
+  'walker.dailyDetours = plans',
   'walker.home, walker.morning, walker.market, walker.evening = home, morning, market, evening',
   'if walker.mode == "schedule" then',
   'walker.model:PivotTo(CFrame.new(startAt) * (safe - safe.Position))',
@@ -2417,6 +2443,9 @@ test('주민 귀가 안전과 시설 업무 종료 시각을 함께 검증한다
   'local routine = if offShift then "rest"',
  ]) assert.ok(scene.includes(token),'퇴근 후 작업 중단 누락: '+token);
  assert.ok(!routes.includes('clearSegment(evening, morning)'),'집을 무시한 기존 귀가 동선 재발');
+ assert.ok(routes.includes('if clearSegment(a, b) then return true end'),'직선 경로 검사 누락');
+ assert.ok(routes.includes('not clearSegment(points[i], points[i + 1])'),'우회 구간 검사 누락');
+ assert.ok(routes.indexOf('if not ok then clear = false; break end') < routes.indexOf('walker.dailyDetours = plans'),'안전 검사 이전 경로 등록 금지');
 });
 
 // [주민 하루 생활] 유령 인구를 방지하고 구역별 출퇴근과 미개발 녹지를 회귀 검증한다.
@@ -2452,8 +2481,9 @@ test('시장·농경·종교 구획은 시설과 인력에 따라 달라지고 �
   'local warehouseBuilt = if districtBuildings then',
   'local stalls = math.min(if districtTouch then 4 else 6',
   'if stalls >= 2 and warehouseBuilt > 0 then',
-  'folder:SetAttribute("CityMarketStalls", stalls)',
-  'local stallRowZ = 11',
+  'folder:SetAttribute("CityMarketStalls", actualStalls + londonExtraStalls)',
+  'local stallRowZ = if info.portId == "london" then 11 elseif villageLayout == "canal" then 14',
+  'local stallPitch = if info.portId == "london" then 10',
   'local festivalRowZ = 22',
   'local cargoEdgeZ = cz - 33',
   'local displayEdgeZ = cz + 33',
@@ -2695,7 +2725,9 @@ test('항구별 구시가지와 신시가지는 문화권 지붕·외벽·시장
  assert.match(row,/local merchantGrowth = built and/);
  assert.match(row,/\(built\.market or 0\) >= 3/);
  assert.match(row,/\(built\.warehouse or 0\) >= 4/);
- assert.match(row,/sizeClass == 3 and roll % 3 == 0 then sizeClass = 4/);
+ assert.match(row,/sizeClass >= 3 and roll % 3 == 0 then/);
+ assert.match(row,/sizeClass = math\.min\(if visualLevel >= 4 then 5 else 4, sizeClass \+ 1\)/);
+ assert.match(row,/sizeClass = math\.min\(sizeClass, if visualLevel == 1 then 2 else 3\)/);
  assert.match(row,/CityQuarter", quarter/);
  assert.match(row,/CityResidenceType"/);
  assert.match(row,/CityMerchantGrowth", merchantGrowth == true/);
@@ -2801,7 +2833,7 @@ test('도시 골목·눈 지붕·밤 창문은 기존 기후·해안 분류와 �
  assert.match(s,/window\.CanCollide, window\.CanTouch, window\.CanQuery, window\.CastShadow = false, false, false, false/);
  assert.match(s,/glow\.Parent = window/);
  assert.match(s,/CityNightWindowCount", nightWindows/);
- assert.match(s,/bounds\.Position\.Z \+ streetFront \* \(dimensions\.Z \* 0\.5 \+ 0\.15\)/,'빛나는 창은 외벽 바깥');
+ assert.match(s,/facadeBounds\.Position\.Z \+ streetFront \* \(facadeDimensions\.Z \* 0\.5 \+ 0\.15\)/,'빛나는 창은 외벽 바깥');
  assert.match(s,/window\.Transparency = 0\.92/,'낮에는 창문 빛 약화');
  assert.match(s,/entry\.light\.Enabled = night > 0\.15/,'밤에만 창문 조명 켬');
  assert.match(s,/window\.Transparency = math\.clamp\(0\.92 - night \* 0\.78, 0\.14, 0\.92\)/);
@@ -2849,7 +2881,7 @@ test('항구별 주택은 지역 비율과 실제 외곽 측정 후 겹침 없�
  assert.match(home,/local signedZ = at\.Z \* side/);
  assert.match(home,/local nearLimit = laneNear \+ laneWidth \* 0\.5 \+ 1\.5[\s\S]*clearRoad = signedZ - measuredHalfZ > nearLimit and signedZ \+ measuredHalfZ < farLimit/);
  assert.match(home,/local farLimit = laneFar - laneWidth \* 0\.5 - 1\.5/);
- assert.match(port,/local nextLaneZ = LANE_BASE \+ laneOffset \+ \(p \+ 1\) \* laneL \+ nextBend/);
+ assert.match(port,/local nextLaneZ = laneCenters\[p \+ 1\]/);
  assert.match(port,/fillRow\(side \* \(nextLaneZ - laneWidth \/ 2 - 6 - S \/ 2\)/);
  const project=(axis,dims)=>axis.reduce((sum,v,i)=>sum+Math.abs(v)*dims[i],0)/2;
  assert.equal(project([1,0,0],[8,6,20]),4);
@@ -2859,7 +2891,7 @@ test('항구별 주택은 지역 비율과 실제 외곽 측정 후 겹침 없�
  assert.equal(fits(-125,-1,10),true);
  assert.equal(fits(160,1,10),false);
  assert.equal(fits(109,1,10),false);
- assert.match(home,/laneNear = LANE_BASE \+ laneOffset \+ laneIndex \* laneL/);
+ assert.match(home,/laneNear = laneCenters\[laneIndex\]/);
  assert.match(home,/elseif onStreet\(at\.X, measuredHalfX\) then/);
  assert.match(home,/elseif reserved\(at\.X, at\.Z, actualHalfX, actualHalfZ, if live then entry\.vacantLot else nil\) then/);
  assert.match(home,/if chosenShift then[\s\S]*?for _, object in entry\.nodes do object\.Parent = folder end/);
@@ -3770,9 +3802,9 @@ test('무료 AI 디자인 리뷰가 교역품 실촬영을 우선 전송한다',
 // [시설 아이콘 회귀] 최초 생성과 반응형 갱신은 같은 모바일·데스크톱 좌표를 사용한다.
 test('항구 시설 아이콘은 최초 생성과 반응형 배치에서 같은 탭 내부 여백을 유지한다',()=>{
   const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
-  const expected='UDim2.new(0, 6, 0.5, -16) else UDim2.new(0.5, -16, 0, 4)';
+  const expected='UDim2.new(0, 6, 0.5, -H.mobileUI.MenuIcon / 2) else UDim2.new(0.5, -H.mobileUI.MenuIcon / 2, 0, 3)';
   assert.equal(source.split(expected).length-1,2);
-  assert.match(source,/icon\.Size = UDim2\.fromOffset\(32, 32\)/);
+  assert.match(source,/icon\.Size = UDim2\.fromOffset\(H\.mobileUI\.MenuIcon, H\.mobileUI\.MenuIcon\)/);
 });
 
 // [조선소 실증 회귀] 정비와 선박 비교는 별도 페이지이며 실제 탭 클릭 후 비교를 검증한다.
@@ -3841,8 +3873,10 @@ test('항구 NPC 헤어 숱과 직업 모자·머리색·복식 대비가 실제
   assert.ok(pose.includes('local equippedVisible = false'), '장착 슬롯이 있어도 투명 모델은 성공 아님');
   assert.ok(pose.includes('if visibleHeadwearParts == 0 then'), '투명한 헤어·의상·장신구는 실물 오류로 기록');
   assert.ok(port.includes('local function refreshOutfits(includeReady)'), '완성 주민도 승인된 외형 모델 도착 시 다시 검사');
-  assert.ok(port.includes('refreshOutfits(string.sub(asset.Name, 1, 5) == "hair_"'),
-    '실물 헤어 지연 입고 후 재장착');
+  const outfitEvent = port.split('local outfitConn = people.ChildAdded:Connect(function(asset)')[1].split('local gearConns = {}')[0];
+  assert.match(outfitEvent, /local wearable = string\.sub\(asset\.Name, 1, 5\) == "hair_"/,
+    '실물 헤어 지연 입고 분류');
+  assert.match(outfitEvent, /refreshOutfits\(wearable\)/, '분류된 외형의 재장착');
   assert.ok(port.includes('for kind in { Cargo = true, Relics = true } do'), '직업 소지품도 자산 도착 후 장착 복구');
   assert.ok(port.includes('if ReplicatedStorage:GetAttribute("MareAssetsReady") then refreshOutfits(true) end'),
     '항구 장면 생성보다 먼저 자산 인입 완료되면 다시 확인');
@@ -4020,17 +4054,20 @@ test('항구 남성 주민 수염은 R15 Head 턱에 맞춰 1회 장착하고 �
   const pose=read('ReplicatedStorage/Shared/Pose.luau');
   const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
   assert.ok(ids.includes('["People/hair_beard"]'), '수염은 이미 승인된 원본 자산만 사용');
-  assert.ok(pose.includes('if detailAllowed and beardPersona == 3 and string.sub(profile, -5) == "_male"'), '기존 남성 주민 수염 선택 유지');
+  assert.ok(pose.includes('and beardPersona == 3 and string.sub(profile, -5) == "_male"'), '기존 남성 주민 수염 선택 유지');
+  assert.ok(pose.includes('if not selected and detailAllowed and AssetIds["People/hair_beard"] then selected = "hair_beard" end'), '기존 공용 수염 대체 유지');
+  assert.ok(pose.includes('model:GetAttribute("Age") ~= "child"'), '아동 수염 제외');
+  assert.ok(pose.includes('hair_beard = { 0.76, 0.58, 0.74, -0.29, -0.42 }'), '기존 공용 수염의 크기와 위치 불변');
   assert.ok(pose.includes('and string.find(profile, "clergy", 1, true) == nil'), '성직자 수염 제외 규칙 유지');
-  assert.ok(pose.includes('local beard = npcOutfit and assetName == "hair_beard"'), '몬스터 수염 비율은 변경하지 않음');
-  assert.ok(pose.includes('elseif beard then 0.76 else spec[3]'), '수염이 얼굴 너비보다 넓어지지 않음');
-  assert.ok(pose.includes('elseif beard then 0.58 else spec[4]'), '수염이 머리 전체를 덮지 않음');
-  assert.ok(pose.includes('elseif beard then 0.74 else spec[5]'), '수염 깊이 과장 방지');
-  assert.ok(pose.includes('elseif beard then -0.29 else hairOffsetY'), '수염은 정수리가 아닌 턱 아래');
-  assert.ok(pose.includes('if beard then -0.42 else hairOffsetZ'), '수염은 얼굴 전방으로 장착');
+  assert.ok(pose.includes('local beard = npcOutfit and beardFit ~= nil'), '몬스터 수염 비율은 변경하지 않음');
+  assert.ok(pose.includes('elseif beard then beardFit[1] else spec[3]'), '수염이 얼굴 너비보다 넓어지지 않음');
+  assert.ok(pose.includes('elseif beard then beardFit[2] else spec[4]'), '수염이 머리 전체를 덮지 않음');
+  assert.ok(pose.includes('elseif beard then beardFit[3] else spec[5]'), '수염 깊이 과장 방지');
+  assert.ok(pose.includes('elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY'), '수염은 정수리가 아닌 턱 아래');
+  assert.ok(pose.includes('if beard then beardFit[5] else hairOffsetZ'), '수염은 얼굴 전방으로 장착');
   assert.ok(pose.includes('equipped:GetAttribute("NpcBeardFitVersion") ~= 1'), '기존 잘못 장착된 수염 1회 복구');
   assert.ok(pose.includes('if beard then skin:SetAttribute("NpcBeardFitVersion", 1) end'), '이미 정상 장착된 수염 재복제 방지');
-  assert.ok(pose.includes('assetName == "hair_beard" or string.sub(assetName, 1, 4) == "acc_"'), '수염 액세서리 가시성 검사');
+  assert.ok(pose.includes('beardFit or string.sub(assetName, 1, 4) == "acc_"'), '수염 액세서리 가시성 검사');
   assert.ok(pose.includes('and not string.find(worn.Name, "hair_beard", 1, true)'), '실물 머리카락 갱신 시 수염 보존');
   assert.ok(pose.includes('local hairTint = model:GetAttribute("NpcHairTint")'), '기존 주민 머리색 재사용');
   assert.ok(pose.includes('weld.Part0, weld.Part1, weld.Parent = target, part, part'), '기존 Head 용접 유지');
@@ -4042,7 +4079,7 @@ test('항구 NPC의 커프·장화·장신구는 관절에 맞고 원본 금속 
   assert.ok(pose.includes('local cuff = npcOutfit and baseSlot == "outfit_cuff"'));
   assert.ok(pose.includes('local boot = npcOutfit and baseSlot == "outfit_boot"'));
   assert.ok(pose.includes('elseif cuff then 0.36 elseif boot then 0.94'), '소매와 장화 높이를 관절 대비 축소');
-  assert.ok(pose.includes('if cuff then -0.36 elseif boot then -0.15 elseif beard then -0.29 else hairOffsetY'), '손목/정강이/수염 위치를 각각 분리');
+  assert.ok(pose.includes('if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY'), '손목/정강이/수염 위치를 각각 분리');
   assert.ok(pose.includes('surface.Color = surface.Color:Lerp(linen:Lerp(Color3.new(1, 1, 1), 0.70), 0.47)'), '원본 린넨 색상 보존');
   assert.ok(pose.includes('surface.Color = surface.Color:Lerp(linen:Lerp(Color3.new(1, 1, 1), 0.70), 0.78)'), 'PBR 흰 소매 밝은 무채색만 복구');
   assert.ok(pose.includes('if not metalTrim and pale then'), 'PBR 흰 장화만 보정, 금속 보호');
@@ -4617,7 +4654,7 @@ test('지역별 공방·우물·종교·시장·제분 시설은 해당 항구 �
   'ground = importedModel(siteParent, "Town", "floor_base", at, 21, false, c[6])',
   'local originalWell = PortScene.cultureSlot(info.portId .. "_bld_well")',
   'if not detail and itemName == originalWell then',
-  'local originalReligious = info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple")',
+  'local originalReligious = PortScene.cultureSlot(info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple"))',
   'local placedOriginal = AssetIds["Town/" .. originalReligious]',
   'if not placedOriginal then put("Town", "church"',
   'local localMarket = PortScene.cultureSlot(info.portId .. "_bld_market_stalls")',
@@ -5201,15 +5238,16 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   assert.match(source,/mastheadSize\.MinTextSize = 15/);
   assert.match(layout,/local compactLandscape = width >= 600 and width > height and height < 440/);
   assert.match(layout,/local rail = tabs and not ledger and \(compactLandscape or \(width >= 700 and width > height/);
-  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if compactLedger then 132 else 128, 176\)/);
+  assert.match(layout,/math\.clamp\(math\.floor\(\(visibleW - \(tabCount - 1\) \* gap\) \/ math\.max\(1, tabCount\)\), if denseTabs then 48 elseif compactLedger then H\.mobileUI\.TabLedgerMin else H\.mobileUI\.TabMin, H\.mobileUI\.TabMax\)/);
   for (const [width,height,count] of [[320,600,6],[390,700,3],[740,390,6],[832,384,6],[1024,768,6]]) {
     const compactLandscape=width>=600&&width>height&&height<440;
-    const rail=compactLandscape||(width>=700&&width>height), gap=6;
-    const railW=rail?(compactLandscape?112:Math.max(132,Math.min(176,Math.floor(width*.19)))):0;
-    const tab=rail?railW-5:Math.max(128,Math.min(176,Math.floor((width-12-(count-1)*gap)/count)));
+    const rail=compactLandscape||(width>=700&&width>height), gap=mobile.Gap;
+    const railW=rail?(compactLandscape?mobile.RailCompact:Math.max(mobile.RailMin,Math.min(mobile.RailMax,Math.floor(width*mobile.RailRatio)))):0;
+    const tab=rail?railW-5:Math.max(mobile.TabMin,Math.min(mobile.TabMax,Math.floor((width-12-(count-1)*gap)/count)));
     assert.ok(tab>=44);
-    const total=count*(rail?(compactLandscape?66:52):tab)+(count-1)*gap;
-    const viewport=rail?height-(width>=660?58:98)-10:width-12;
+    assert.ok((rail&&compactLandscape?mobile.TabCompactHeight:mobile.TouchMin)>=44);
+    const total=count*(rail?(compactLandscape?60:44):tab)+(count-1)*gap;
+    const viewport=rail?height-(width>=660?48:88)-10:width-12;
     assert.ok(Math.max(0,total-viewport)+viewport>=total);
     assert.ok(width-(rail?railW+18:12)>=200);
   }
@@ -5340,8 +5378,11 @@ test('중세 백과 분야 도판은 등록 시트만 사용하며 책장 연출
  assert.ok(source.includes('elseif tabId == "recruit" then\n\t\ttabId = "crew"\n\t\tsectionPage = "recruit"'));
  for(const [name,next,id] of [['crew','status','crewDetailId']]){
    const section=source.slice(source.indexOf('function RENDERERS.'+name+'()'),source.indexOf('function RENDERERS.'+next+'()'));
-   assert.ok(section.includes('H.'+id+' = c.id; render()'));
-   assert.ok(section.includes('H.'+id+' = nil; render()'));
+   assert.ok(section.includes('H.'+id+' = c.id; content.CanvasPosition = Vector2.zero; render()'));
+   assert.ok(section.includes('H.'+id+' = nil'));
+   assert.ok(section.includes('H.crewListReturn = { tab = currentTab, port = view.player.portId, y = content.CanvasPosition.Y }'));
+   assert.ok(section.includes('H.menuRestoreScroll = H.crewListReturn; H.crewListReturn = nil'));
+   assert.match(section,/H\.crewDetailId = nil\s+H\.menuRestoreScroll = H\.crewListReturn; H\.crewListReturn = nil\s+content\.CanvasPosition = Vector2\.zero; render\(\)/);
    assert.ok(section.includes('affinity = c.affinity'));
    assert.ok(section.includes('page == "recruit" and not c.joined'));
    assert.ok(section.includes('page == "roster" and c.joined'));
@@ -5677,11 +5718,142 @@ test('등록 문화권 복장 지연 도착은 이미 완성된 주민도 재착
   const pose=read('ReplicatedStorage/Shared/Pose.luau');
   const event=port.split('local outfitConn = people.ChildAdded:Connect(function(asset)')[1].split('local gearConns = {}')[0];
   assert.ok(event.includes('not AssetIds["People/" .. asset.Name]'));
-  const refresh=event.split('refreshOutfits(')[1].split(')\n')[0];
-  for(const prefix of ['hair_','acc_','outfit_']) assert.ok(refresh.includes('== "'+prefix+'"'),prefix);
+  const wearable=event.split('local wearable = ')[1].split('if not (wearable')[0];
+  for(const [prefix,length] of [['hair_',5],['acc_',4],['cc0_',4],['outfit_',7]])
+    assert.ok(wearable.includes('string.sub(asset.Name, 1, '+length+') == "'+prefix+'"'),prefix);
+  assert.match(event, /if not \(wearable or string\.find\(asset\.Name, "peasant", 1, true\)\s+or string\.find\(asset\.Name, "ranger", 1, true\)\) then return end/);
+  assert.match(event, /refreshOutfits\(wearable\)/);
   assert.ok(port.includes('if includeReady == true then refreshReady = true end'));
   assert.ok(port.includes('includeCompleted or subject:GetAttribute("NpcAppearanceState") ~= "ready"'));
   assert.ok(port.includes('Pose.applyRegisteredMobOutfit(subject)'));
   assert.ok(port.includes('outfitConn:Disconnect()'));
   assert.ok(pose.includes('AssetIds["People/" .. alt] and loaded and loaded:IsA("Model")'));
+});
+
+// [항해 모바일 회귀] 직접 조종/바람 고리/자동 전환의 책임 소스와 12종 화면 경계를 검사한다.
+test('항해 조작과 안내는 작은 화면에서도 잘리지 않고 기존 입력 및 자동 전환을 유지한다',()=>{
+  const v=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau');
+  for(const key of ['track.Size = UDim2.new(1, -128, 0, MobileUI.TouchMin)','limit.MaxSize = Vector2.new(320, MobileUI.TouchMin)','b.Size = UDim2.fromOffset(48, MobileUI.TouchMin)','local MAP = if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal','autoBtn.Size = UDim2.fromOffset(100, MobileUI.TouchMin)','autoSw.Size = UDim2.fromOffset(130, MobileUI.TouchMin)','autoRing = not autoRing','autoOn = not autoOn','stickX, stickY = v.X, -v.Y','dragTarget = math.clamp','if modeBadge then modeBadge.Text = "⚓ 자동 항해 중" end']) assert.ok(v.includes(key),key);
+  const box=(x,y,w,h)=>({x,y,w,h});
+  const overlap=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+  for(const [w,h] of [[320,540],[320,640],[360,780],[384,832],[428,926],[600,280],[640,320],[680,380],[720,320],[720,384],[832,384],[960,440]]){
+    const tw=Math.min(320,w-128), small=h<mobile.ShortHeight, narrow=w<520, map=small?mobile.MapSmall:mobile.MapNormal;
+    const track=box((w-tw)/2,h-100,tw,mobile.TouchMin), left=box(10,h-100,48,mobile.TouchMin), right=box(w-58,h-100,48,mobile.TouchMin);
+    const toggle=box(w-140,small?76:160,130,mobile.TouchMin), mode=box((w-160)/2,74,160,22);
+    const stick=box(18,h-48-map,map,map), mini=box(w-10-map,narrow?208:100,map,map), helmToggle=box(w-134,h-92,100,mobile.TouchMin), trim=box(w-22,h-92,10,44);
+    const info=box(10,narrow?208:100,148,48);
+    for(const rect of [track,left,right,toggle,mode,stick,mini,helmToggle,trim,info]) assert.ok(rect.x>=0&&rect.y>=0&&rect.x+rect.w<=w&&rect.y+rect.h<=h,`${w}x${h} bounds ${JSON.stringify(rect)}`);
+    for(const group of [[track,left,right,toggle,mode],[stick,mini,helmToggle,trim,info,mode]]) for(let i=0;i<group.length;i++) for(let j=i+1;j<group.length;j++) assert.ok(!overlap(group[i],group[j]),`${w}x${h} overlap ${JSON.stringify([group[i],group[j]])}`);
+    for(const rect of [track,left,right,toggle,stick,helmToggle]) assert.ok(rect.w>=44&&rect.h>=44);
+  }
+});
+
+// [공통 모바일 조작 규격] 해전·지상·항해에서 터치와 정보 표시의 동일 기준을 유지한다.
+test('해전 지상 항해의 모바일 스틱 및 미니맵 규격을 통일한다',()=>{
+  const base='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/';
+  const naval=readText(base+'NavalBattle.luau'), land=readText(base+'FieldScene.luau'), sail=readText(base+'VoyageScene.luau');
+  assert.ok(naval.includes('if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal'));
+  assert.ok(land.includes('math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal) else MobileUI.MapNormal'));
+  assert.ok(land.includes('if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal'));
+  assert.ok(sail.includes('local MAP = if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal'));
+  for(const h of [280,320,360,384,540,780]) {const size=h<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal;assert.ok(size>=44&&size<=96);}
+});
+
+ // [공통 규격 불변식] 정본을 바꿔도 위험한 값은 자동 통과하지 않는다.
+test('공통 모바일 규격은 최소 조작 면적과 글자 영역을 독립 검증한다',()=>{
+  for(const k of ['ShortHeight','MapSmall','MapNormal','StickMin','FieldStickReserve','MainIcon','MenuIcon','TextMin','TextMax','TouchMin','DockMax','DockHeight','Gap','RailCompact','RailMin','RailMax','RailRatio','TabMin','TabLedgerMin','TabMax','TabCompactHeight','AttackCompact','AttackNormal','DodgeCompact','DodgeNormal','AuxCompact','AuxNormal','ActionTextMin','ActionTextMid','ActionTextMax','ActionTextRatio']) assert.ok(Number.isFinite(mobile[k]),k);
+  assert.ok(mobile.TouchMin>=44 && mobile.StickMin>=44);
+  assert.ok(mobile.MapSmall>=76 && mobile.MapNormal<=96 && mobile.MapSmall<=mobile.MapNormal);
+  assert.ok(mobile.TextMin>=12 && mobile.TextMax<=15 && mobile.TextMin<=mobile.TextMax);
+  assert.ok(mobile.MainIcon<=31 && mobile.MenuIcon<=24 && mobile.MainIcon>0 && mobile.MenuIcon>0);
+  assert.ok(mobile.TabCompactHeight-mobile.MenuIcon-7>=2*mobile.TextMin);
+  assert.ok(mobile.TabMin-mobile.MenuIcon-16>=44 && mobile.TabLedgerMin>=mobile.TabMin);
+  assert.ok(mobile.DockMax>=mobile.TouchMin && mobile.DockHeight>=mobile.TouchMin);
+  for(const k of ['Attack','Dodge','Aux']) assert.ok(mobile[k+'Compact']>=44 && mobile[k+'Normal']>=mobile[k+'Compact']);
+  const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
+  assert.ok(game.includes('H.mobileUI = require(Shared:WaitForChild("MobileUI"))'));
+  assert.ok(game.includes('math.min(H.mobileUI.MainIcon, CW - 8, CH - 24)'));
+  assert.ok(game.includes('H.mobileUI.TouchMin, H.mobileUI.DockMax'));
+  assert.ok(game.includes('nil, H.mobileUI.MenuIcon, TAB_NAME[id])'));
+});
+
+// [지상전 2차] 기존 추적 속도 안에서 안전한 전방/측방을 선택한다.
+test('적 추적 이동은 지형과 경계를 검사하며 특수 이동 및 공격 상태를 보존한다',()=>{
+ const field=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
+ const route=field.split('-- [지형 전술]')[1].split('local response = if evading')[0];
+ for(const token of ['not frozen and not charging and not evading and e.ac.state == "chase"','not e.model:GetAttribute("FieldPursuitTarget")','now + (if visualMobile then 0.30 else 0.20)','e.navObstacle.RespectCanCollide = true','e.navSurface.IgnoreWater = false','for choice = 1, 3 do','half - 8','floor.Material == Enum.Material.Water','floor.Normal.Y < 0.55','math.abs(floor.Position.Y - floorY) > 3.5','workspace:Raycast(e.root.Position, direction * distance, e.navObstacle)','e.navDirection = Vector3.zero','desired = e.navDirection * desired.Magnitude','e.moveVel = Vector3.zero','e.navAt, e.navDirection = 0, nil']) assert.ok(route.includes(token),token);
+ assert.ok(field.includes('delta = if e.navDirection then delta.Unit * flat.Magnitude else flat'));
+ // 선택 순서 및 양쪽 우회 벡터는 원래 속도보다 길어지지 않는다.
+ for(const speed of [0.1,1,5,10,20,50])for(const side of [-1,1])for(const blocked of [0,1,2,3,4,5,6,7]){
+  const candidates=[[1,0],[.6,.8*side],[.6,-.8*side]];
+  const selected=candidates.find((_,i)=>(blocked & (1<<i))===0)||[0,0];
+  assert.ok(Math.hypot(...selected)*speed<=speed+1e-9);
+  assert.ok(Math.max(3.5,Math.min(6,speed*.40+2))>=3.5);
+  if(blocked===7)assert.deepEqual(selected,[0,0]);
+ }
+});
+
+// [지상전 3차] 방패 전열과 창병/사수의 분리된 통로를 기존 전술 갱신에서 계산한다.
+test('실제 교전 방패 전열과 창병 사수의 좌우 통로 및 거리 보존',()=>{
+ const field=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau');
+ const tactic=field.split('-- [병종 연계]')[1].split('-- [협동 간격]')[0];
+ for(const token of ["mate.ac.state == \"idle\" or mate.ac.state == \"stagger\"","mate.shieldModel and mate.model:FindFirstChild(\"FieldShield\")","mateIndex < index","if leftLanes ~= rightLanes then side = if leftLanes < rightLanes then -1 else 1 end","e.tacticSide = side","if shieldFront then","shieldFront * (7.5 + spread * 0.25) + wing * side * (6.5 + spread)","away.Unit:Dot(shieldFront) > 0.5","(shieldFront * 0.6 + wing * side * 0.8) * retreat","duelActive and not mate.model:GetAttribute(\"FieldInterceptWave\")"])assert.ok(tactic.includes(token),token);
+ for(let k=0;k<16;k++)for(const side of [-1,1])for(const retreat of [28,34])for(const spread of [0,2.4,4.8,7.2]){
+  const x=Math.cos(k*Math.PI/8),z=Math.sin(k*Math.PI/8);
+  const sx=(.6*x-.8*z*side)*retreat,sz=(.6*z+.8*x*side)*retreat;
+  assert.ok(Math.abs(Math.hypot(sx,sz)-retreat)<1e-8);
+  const px=x*(7.5+spread*.25)-z*side*(6.5+spread),pz=z*(7.5+spread*.25)+x*side*(6.5+spread);
+  assert.ok(Math.abs(-z*px+x*pz-side*(6.5+spread))<1e-8);
+ }
+});
+
+// [지상전 4차] 실제 실패한 적 공격의 회복 자세만 변경한다.
+test('적 헛손질 회복은 실제 실패에 한정하고 기존 공격 상태와 시간 및 약점을 보존한다',()=>{
+ const field=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau');
+ const motion=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau');
+ const strike=field.split('elseif event == "strike" then')[1].split('-- [고스트 오브 쓰시마식 병종 협동]')[0];
+ assert.match(field,/if event == "telegraph" then[\s\S]*?e\.model:SetAttribute\("FieldAttackMissed", false\)/);
+ assert.equal(strike.split('e.model:SetAttribute("FieldAttackMissed", true)').length,3);
+ assert.ok(strike.indexOf('elseif dealt > 0 then')<strike.indexOf('e.model:SetAttribute("FieldAttackMissed", true)'));
+ const recovery=motion.split('-- [공격 실패 회복]')[1].split('-- [지연 회전]')[0];
+ for(const token of ['h.model:GetAttribute("FieldAttackMissed") == true','role ~= "ally-melee" and role ~= "ally-ranged"','local overrun = (1 - p) ^ 2','local brace = math.sin(p * math.pi) * (1 - p)','bend("ShinR"','bend("FootR"','role == "shield"','rangedGrip or role == "thrower"'])assert.ok(recovery.includes(token),token);
+ for(const force of [1,.85,.65,.4,.7])for(let i=0;i<=40;i++){
+  const p=i/40,over=(1-p)**2,brace=Math.sin(p*Math.PI)*(1-p);
+  assert.ok(Math.abs(.24*over*force)<=.24+1e-9);
+  assert.ok(Math.abs(.36*brace*force)<=.36+1e-9);
+  if(i===40){assert.equal(over,0);assert.ok(Math.abs(brace)<1e-9);}
+ }
+});
+
+// [지상전 5차] 기존 역할별 기술을 순환하고 실제 시전 기술만 관절에 전달한다.
+test('지상 두목 기술 순환은 단계와 재사용 제한 및 기존 기술 모션을 보존한다',()=>{
+ const field=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau');
+ const motion=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau');
+ const table=field.split('local BOSS_SKILLS = {')[1].split('local function bossFeet')[0];
+ const roles=[...table.matchAll(/(\w+) = \{([\s\S]*?)\n\t\t\t\},/g)].map(m=>[m[1],[...m[2].matchAll(/id = "(\w+)", phase = (\d)/g)].map(v=>({id:v[1],phase:Number(v[2])}))]);
+ assert.equal(roles.length,9);
+ const pose=motion.split('-- [두목 기술별 예고]')[1].split('-- [지연 회전]')[0];
+ for(const [,p] of roles){assert.equal(p.length,4);for(const v of p)assert.ok(pose.includes('skill == "'+v.id+'"'),v.id);}
+ for(const token of ['candidate.id ~= e.lastBossSkill and candidate.phase <= phase','now >= (e.skillReady[candidate.id] or 0)','candidate.phase == phase and not e.skillReady[candidate.id]','e.lastBossSkill = sk.id','e.skillReady[sk.id] = now + sk.cd','if e.bossCast and st == "ANTICIPATION" then e.bossCast.id','elseif st == "ATTACK" and now < (e.bossImpactUntil or 0)'])assert.ok(field.includes(token),token);
+ for(const [,p] of roles)for(let phase=1;phase<=4;phase++)for(let mask=1;mask<16;mask++)for(let last=0;last<4;last++){
+  const opts=p.filter((v,i)=>v.phase<=phase&&(mask&(1<<i)));if(!opts.length)continue;
+  let selected=opts[0];for(let step=1;step<=4;step++){const candidate=p[(last+step)%4];if(candidate!==p[last]&&opts.includes(candidate)){selected=candidate;break;}}
+  assert.ok(opts.includes(selected));if(opts.some(v=>v!==p[last]))assert.notEqual(selected,p[last]);
+ }
+});
+
+// [지상전 6차] 접지 보정은 가까운 R15 적의 관절에만 적용한다.
+test('양발 지형 보정은 실제 충돌 표면과 보행 위상 및 제한을 유지한다',()=>{
+ const field=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau');
+ const motion=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau');
+ const scene=field.split('-- [양발 지형 접지]')[1].split('FM.actor(e.fm,')[0];
+ for(const token of ['not e.fm.r6','if visualMobile then 38 else 65','not charging and not evading and not e.bossCast','if visualMobile then 0.22 else 0.12','e.footRay.RespectCanCollide = true','e.footRay.IgnoreWater = false','hit.Material == Enum.Material.Water','hit.Normal.Y < 0.65','math.abs(hit.Position.Y - floorY) > 0.9','"LeftFoot" else "RightFoot"','e.fm.footTargetL, e.fm.footTargetR = Vector3.zero, Vector3.zero'])assert.ok(scene.includes(token),token);
+ assert.ok(!scene.includes('PivotTo('));
+ const pose=motion.split('-- [양발 지형 관절]')[1].split('-- [지연 회전]')[0];
+ for(const token of ['h.footSmoothL','h.footSmoothR','math.exp(-9','bend("ShinL"','bend("ShinR"','bend("FootL"','bend("FootR"'])assert.ok(pose.includes(token),token);
+ for(const h of [-.9,-.6,-.3,0,.3,.6,.9])for(const angle of [-.7,-.35,0,.35,.7])for(let p=0;p<=20;p++)for(const retreat of [-1,1]){
+  const x=Math.max(-.6,Math.min(.6,h)),a=Math.max(-.35,Math.min(.35,angle)),plant=Math.sin(p/20*Math.PI*2)*retreat;
+  const L=1-Math.max(0,-plant)*.85,R=1-Math.max(0,plant)*.85;
+  assert.ok(Math.abs((a+.14*x)*L)<=.43400001&&Math.abs(.28*x*R)<=.16800001&&Math.min(L,R)>=.14999999);
+ }
 });

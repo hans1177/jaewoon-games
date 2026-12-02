@@ -153,10 +153,10 @@ local function showDetail(ctx, id, readOnly)
 	art.ZIndex = 52
 	art.Parent = frame
 	local nameplate = newLabel(frame, d.name, 17, Color3.fromRGB(49, 35, 24), true)
-	nameplate.Position = UDim2.fromScale(0.04, 0.67)
-	nameplate.Size = UDim2.fromScale(0.92, 0.27)
+	nameplate.Position = UDim2.fromScale(0.04, CardTheme.artHeight)
+	nameplate.Size = UDim2.fromScale(0.92, 0.96 - CardTheme.artHeight)
 	nameplate.BackgroundColor3 = CardTheme.parchment
-	nameplate.BackgroundTransparency = 0
+	nameplate.BackgroundTransparency = 0.12
 	nameplate.TextScaled = true
 	nameplate.ZIndex = 54
 	nameplate.Visible = false
@@ -164,8 +164,9 @@ local function showDetail(ctx, id, readOnly)
 	nameLimit.MaxTextSize = 19
 	nameLimit.Parent = nameplate
 	local regionPrefix = ctx.BC.cardRegionPrefix(id)
-	local frameKey = regionPrefix and REGION_FRAME[regionPrefix]
-	local frameId = frameKey and ctx.AssetIds[frameKey]
+	local collectionFrameKey = regionPrefix and CardTheme.collectionFrames[regionPrefix]
+	local frameId = (collectionFrameKey and ctx.AssetIds[collectionFrameKey])
+		or (regionPrefix and REGION_FRAME[regionPrefix] and ctx.AssetIds[REGION_FRAME[regionPrefix]])
 	if frameId then
 		local borderArt = Instance.new("ImageLabel")
 		borderArt.Name = "CardDetailRegionFrame"
@@ -194,13 +195,13 @@ local function showDetail(ctx, id, readOnly)
 		album.Visible = landscape
 		stroke.Enabled = not landscape
 		nameplate.Visible = landscape
-		art.Position = if landscape then UDim2.fromScale(0.5, 0.34) else UDim2.fromScale(0.5, 0.5)
-		art.Size = if landscape then UDim2.fromScale(0.92, 0.52) else UDim2.fromScale(1, 1)
+		art.Position = UDim2.fromScale(0.5, 0.5)
+		art.Size = UDim2.fromScale(0.93, 0.93)
 		local size = if landscape then viewport else card.AbsoluteSize
 		if landscape then
 			local available = math.max(1, size.Y - 104)
-			local width = math.min(size.X * 0.52, available * 0.7)
-			frame.Size = UDim2.fromOffset(width, width / 0.7)
+			local width = math.min(size.X * 0.52, available * CardTheme.cardRatio)
+			frame.Size = UDim2.fromOffset(width, width / CardTheme.cardRatio)
 			frame.Position = UDim2.new(0.315, -width / 2, 0, 48)
 			right.Position = UDim2.new(0.65, 0, 0, 47)
 			right.Size = UDim2.new(0.32, 0, 1, -105)
@@ -208,8 +209,11 @@ local function showDetail(ctx, id, readOnly)
 		end
 		local stacked = size.X < 520 and size.Y > size.X
 		local footer = if owned > 0 and not readOnly then 58 else 12
-		frame.Position = UDim2.fromOffset(12, 44)
-		frame.Size = if stacked then UDim2.new(1, -24, 0.45, -44) else UDim2.new(0.47, -18, 1, -44 - footer)
+		local areaWidth = math.max(1, if stacked then size.X - 24 else size.X * 0.47 - 18)
+		local areaHeight = math.max(1, if stacked then size.Y * 0.45 - 44 else size.Y - 44 - footer)
+		local cardWidth = math.min(areaWidth, areaHeight * CardTheme.cardRatio)
+		frame.Position = UDim2.fromOffset(12 + (areaWidth - cardWidth) / 2, 44)
+		frame.Size = UDim2.fromOffset(cardWidth, cardWidth / CardTheme.cardRatio)
 		right.Position = if stacked then UDim2.new(0, 12, 0.45, 8) else UDim2.new(0.47, 0, 0, 44)
 		right.Size = if stacked then UDim2.new(1, -24, 0.55, -footer - 8) else UDim2.new(0.53, -12, 1, -44 - footer)
 	end
@@ -257,7 +261,6 @@ local function showDetail(ctx, id, readOnly)
 	if story then effect = (effect and effect .. "\n" or "") .. "이야기 · " .. story[1]
 	elseif d.lore then effect = (effect and effect .. "\n" or "") .. "이야기 · " .. d.lore end
 	local line = ctx.BC.CardLines[id]
-	if line then effect = (effect and effect .. "\n" or "") .. "「" .. line[1] .. "」" end
 	if effect and effect ~= "" then
 		local symbol = ctx.BC.cardAbilitySymbol(d)
 		local effectHeading = newLabel(right, (if symbol then symbol .. " " else "") .. "카드 효과", 15, Color3.fromRGB(241, 221, 187), true)
@@ -286,17 +289,26 @@ local function showDetail(ctx, id, readOnly)
 		rule.ZIndex = 52
 		rule.LayoutOrder = 4
 	end
+	if line then
+		local quote = newLabel(right, "「" .. line[1] .. "」", 14, CardTheme.gold)
+		quote.Font = Enum.Font.Antique
+		quote.Size = UDim2.new(1, -6, 0, 0)
+		quote.AutomaticSize = Enum.AutomaticSize.Y
+		quote.TextXAlignment = Enum.TextXAlignment.Left
+		quote.ZIndex = 52
+		quote.LayoutOrder = 5
+	end
 	src.TextXAlignment = Enum.TextXAlignment.Left
 	src.TextYAlignment = Enum.TextYAlignment.Top
 	src.ZIndex = 52
-	src.LayoutOrder = 5
+	src.LayoutOrder = 6
 	local up = ctx.CB.upgradeInfo(book, id)
 	if up and owned > 0 and not readOnly then
 		local u = newLabel(right, string.format("강화 → %s: 같은 카드 %d장+1 보유, %d코인", ctx.CB.TIER_NAME[tier + 1], up.copies, up.coins), 13, Color3.fromRGB(240, 210, 130))
 		u.Size = UDim2.new(1, 0, 0, 36)
 		u.TextXAlignment = Enum.TextXAlignment.Left
 		u.ZIndex = 52
-		u.LayoutOrder = 6
+		u.LayoutOrder = 7
 	end
 	if owned > 0 and not readOnly then
 		local row = Instance.new("Frame")
@@ -399,22 +411,34 @@ function Gallery.build(parent, ctx, order)
 	grid.LayoutOrder = 3
 	grid.Parent = box
 	local gl = Instance.new("UIGridLayout")
-	gl.CellSize = UDim2.fromOffset(104, 149) -- [카드 목록] 세로 7:10
+	gl.CellSize = UDim2.fromOffset(104, math.round(104 / CardTheme.cardRatio))
 	gl.CellPadding = UDim2.fromOffset(8, 8)
 	gl.SortOrder = Enum.SortOrder.LayoutOrder
 	gl.Parent = grid
 
-	local function rebuild()
-		for _, ch in grid:GetChildren() do
-			if not ch:IsA("UIGridLayout") then ch:Destroy() end
+	local renderedCount = 0
+	local renderedFilter = nil
+	local moreButton = nil
+	local function rebuild(append)
+		-- 더 보기에서는 기존 원화·입력·희귀도 표시를 유지하고 새 카드만 추가한다.
+		if not append or renderedFilter ~= state.filter or state.page * PAGE < renderedCount then
+			for _, ch in grid:GetChildren() do
+				if not ch:IsA("UIGridLayout") then ch:Destroy() end
+			end
+			renderedCount = 0
+			moreButton = nil
+		elseif moreButton then
+			moreButton:Destroy()
+			moreButton = nil
 		end
-		local shown, n = 0, 0
+		renderedFilter = state.filter
+		local shown, n = renderedCount, 0
 		for _, id in order do
 			local d = ctx.CB.def(id)
 			local owned = book.owned[id] or 0
 			if d and inFilter(ctx, id, d, state.filter, owned) then
 				n += 1
-				if n <= state.page * PAGE then
+				if n > renderedCount and n <= state.page * PAGE then
 					shown += 1
 					local tier = book.tier[id] or 1
 					local tile = Instance.new("TextButton")
@@ -430,8 +454,8 @@ function Gallery.build(parent, ctx, order)
 					st.Thickness = if owned > 0 and tier == 3 then 3 else 2
 					st.Parent = tile
 					local img = Instance.new("ImageLabel")
-					img.Position = UDim2.fromOffset(4, 4)
-					img.Size = UDim2.new(1, -8, 0.68, -4)
+					img.Position = UDim2.fromScale(0.035, 0.035)
+					img.Size = UDim2.fromScale(0.93, 0.93)
 					img.BackgroundColor3 = Color3.fromRGB(88, 67, 46)
 					img.ScaleType = Enum.ScaleType.Fit
 					local key = ctx.artKey(d)
@@ -439,9 +463,22 @@ function Gallery.build(parent, ctx, order)
 					img.ImageColor3 = if owned > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(55, 55, 65) -- 못 얻은 카드는 어둡게
 					img.Parent = tile
 					corner(img, 6)
+					local region = ctx.BC.cardRegionPrefix(id)
+					local frameKey = region and REGION_FRAME[region]
+					local frameId = frameKey and ctx.AssetIds[frameKey]
+					if frameId then
+						local border = Instance.new("ImageLabel")
+						border.Name = "RegionCardFrame"
+						border.Size = UDim2.fromScale(1, 1)
+						border.BackgroundTransparency = 1
+						border.Image = "rbxassetid://" .. tostring(frameId)
+						border.Parent = tile
+					end
 					local nm = newLabel(tile, if owned > 0 then d.name else "???", 13, Color3.fromRGB(255, 237, 188), true)
-					nm.Position = UDim2.new(0, 3, 0.7, 0)
-					nm.Size = UDim2.new(1, -6, 0.3, 0)
+					nm.Position = UDim2.new(0, 5, CardTheme.artHeight, 0)
+					nm.Size = UDim2.new(1, -10, 1 - CardTheme.artHeight, -4)
+					nm.BackgroundColor3 = CardTheme.leather
+					nm.BackgroundTransparency = 0.12
 					nm.TextScaled = true
 					local lim = Instance.new("UITextSizeConstraint")
 					lim.MaxTextSize = 14
@@ -480,15 +517,22 @@ function Gallery.build(parent, ctx, order)
 							shine.Rotation = 25
 							shine.Offset = Vector2.new(-1, 0)
 							shine.Parent = img
-							TweenService:Create(shine, TweenInfo.new(2.6, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1, false, 1.2), { Offset = Vector2.new(1, 0) }):Play()
+							local shineTween = TweenService:Create(shine, TweenInfo.new(2.6, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1, false, 1.2), { Offset = Vector2.new(1, 0) })
+							tile.Destroying:Once(function()
+								shineTween:Cancel()
+								shineTween:Destroy()
+							end)
+							shineTween:Play()
 						end
 					end
 					tile.Activated:Connect(function() Sfx.play("sfx_ui_select", 0.5, 1, "sfx_click") showDetail(ctx, id) end)
 				end
 			end
 		end
+		renderedCount = shown
 		if n > state.page * PAGE then
 			local more = Instance.new("TextButton")
+			moreButton = more
 			more.Text = string.format("더 보기 (%d장 더)", n - state.page * PAGE)
 			more.LayoutOrder = 100000
 			more.BackgroundColor3 = Color3.fromRGB(60, 80, 100)
@@ -498,7 +542,7 @@ function Gallery.build(parent, ctx, order)
 			more.BorderSizePixel = 0
 			more.Parent = grid
 			corner(more, 8)
-			more.Activated:Connect(function() Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn") state.page += 1 rebuild() end)
+			more.Activated:Connect(function() Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn") state.page += 1 rebuild(true) end)
 		elseif n == 0 then
 			local e = newLabel(grid, "이 분류에는 아직 카드가 없어요", 14)
 			e.Size = UDim2.fromOffset(300, 30)
@@ -524,6 +568,7 @@ function Gallery.build(parent, ctx, order)
 		corner(b, 15)
 		chipBtns[f.id] = b
 		b.Activated:Connect(function()
+			if state.filter == f.id and state.page == 1 and renderedFilter == f.id then return end
 			Sfx.play("sfx_card_page", 0.5, 1, "sfx_book_turn")
 			state.filter, state.page = f.id, 1
 			paintChips()

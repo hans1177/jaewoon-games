@@ -244,6 +244,18 @@ class Builder:
    for q in np.linspace(-.76,.72,20):
     z=s*self.B*.41*self.width(q)
     self.beam([q*self.L*.48,self.deck_y+.02*self.B,0],[q*self.L*.48,self.deck_y+.02*self.B,z],self.B*.007,'seam',5)
+  # [후보 갑판] 길이 방향 판재 이음, 기존 가로 이음과 구별되는 엇갈린 짧은 접합.
+  if self.refit and self.form not in ('reed','turtle'):
+   lanes=3 if self.mobile else 5
+   for lane in range(-lanes,lanes+1):
+    if lane==0:continue
+    z=self.B*.39*lane/(lanes+1)
+    for q0,q1 in ((-.76,-.23),(-.22,.31),(.32,.75)):
+     points=[]
+     for q in np.linspace(q0,q1,8 if self.mobile else 12):
+      if abs(z)<self.B*.44*self.width(float(q)):
+       points.append([q*self.L*.48,self.deck_y+self.B*.009,z])
+     if len(points)>1:self.path(points,self.B*.0017,'seam',4)
   # 바깥 선체 가로 포인트 금장
   if self.faction in ('europe','lost','new_world'):
    for s in (-1,1):
@@ -316,6 +328,11 @@ class Builder:
    self.path([(q*self.L*.44,self.deck_y-.07*self.B-(1-q*q)*.16*self.B,z*amp) for q in np.linspace(-1,1,20)],self.B*.035,'reed2' if n%3 else 'reed',7)
   for tip in (-1,1):
    self.path([(tip*self.L*(.32+k*.02),self.deck_y+self.B*(.06+.03*k*k),0) for k in range(9)],self.B*.05,'reed2',9)
+   if self.refit:
+    # 기존 갈대 선수/선미 결속부에 섬유 감김만 추가한다. 금속/목재 대용 재질 없음.
+    for k in (2,4,6):
+     xx=tip*self.L*(.32+k*.02);yy=self.deck_y+self.B*(.06+.03*k*k)
+     self.path([[xx,yy+self.B*.052*math.cos(t),self.B*.052*math.sin(t)] for t in np.linspace(0,math.tau,9 if self.mobile else 13)],self.B*.006,'rope',5)
  def railings(self):
   if self.form in ('reed','turtle'):return
   for side in (-1,1):
@@ -522,6 +539,10 @@ class Builder:
      for rr in (B*.12,B*.10,B*.075):
       pts=[[xx+rr*math.cos(t),d+B*.063+B*.005*math.sin(t*3),zz+rr*math.sin(t)] for t in np.linspace(0,math.tau,25)]
       self.path(pts,B*.010,'rope',6)
+     if self.refit and not self.mobile:
+      # 실제 감개 위의 두 결속 매듭. 먼 거리 모델에는 미세 형상을 추가하지 않는다.
+      for sign in (-1,1):
+       self.path([[xx+B*.083, d+B*.065, zz+sign*B*.035],[xx+B*.035,d+B*.080,zz+sign*B*.095],[xx-B*.045,d+B*.067,zz+sign*B*.08]],B*.008,'rope',5)
   # 도르래식 닻 권양기 캡스턴
   # 기존 권양기는 원양선과 연안선의 작업 공간에 맞춰 비율만 변경.
   hoist=1. if not self.refit else (1.12 if self.form in ('cargo','deep','tall','battleship') else .72 if self.form in ('reed','low','outrigger','slim') else .92)
@@ -547,6 +568,13 @@ class Builder:
    }[self.faction]
    self.sphere([x,d+B*.49,z],[B*v for v in lantern],'window' if self.id!='flying_dutchman' else 'ghost',2)
    self.beam([x,d+B*.59,z],[x,d+B*.64,z],B*.026,'bronze' if self.refit and self.e['stage']<=2 else 'gold')
+   if self.refit and self.id not in ('mist_seeker','atlantis_carrier'):
+    # 기존 등불 유리의 형태를 따라 보호틀과 상단 마감만 가공. 소형선은 목재, 대형선은 청동.
+    trim='wood' if self.e['stage']<=2 else 'bronze'
+    for a in range(3 if self.mobile else 5):
+     th=a*math.tau/(3 if self.mobile else 5)
+     xx=x+B*lantern[0]*math.cos(th);zz=z+B*lantern[2]*math.sin(th)
+     self.path([[x,d+B*(.49-lantern[1]),z],[xx,d+B*.49,zz],[x,d+B*(.49+lantern[1]),z]],B*.006,trim,5)
    if self.refit and self.id=='mist_seeker':
     # 안개 해도 탐사선: 기존 랜턴의 세로 보호틀과 후방 가로 차양.
     for a in range(4):
@@ -688,7 +716,7 @@ class Builder:
   # 3D 볼록한 천: 격자 생성 대신 세로 패널과 자연스런 곡면 봉합
   NX,NY=(14,8) if self.mobile else (22,12);v=[];f=[]; L,B=self.L,self.B
   shrink=.18
-  refined=bool(self.refit and self.id=='galleon')
+  refined=bool(self.refit)
   for j in range(NY+1):
    vj=j/NY; yy=y_bottom+(y_top-y_bottom)*vj
    halfspan=span*.5*(1-shrink*(1-vj))
@@ -702,7 +730,8 @@ class Builder:
      edge=math.exp(-8*min(u,1-u))
      folds=.023*math.sin(10*math.pi*u+1.8*vj)+.011*math.sin(18*math.pi*u-2*vj)
      target=x+B*(.29*tension+folds*math.sin(math.pi*vj)*(.45+.55*edge))*(1 if (int(x*10)%2) else -1)
-     xx=target if self.shape_strength==1. else xx+(target-xx)*self.shape_strength
+     # 기존 봉합 외곽과 활대 연결은 유지하며 내부 곡률만 변경.
+     xx+=(target-xx)*self.shape_strength*tension
     if torn and vj<.25 and (i%5 in (0,1)):yy2+=(.25-vj)*B*.35
     v.append([xx,yy2,zz])
   for j in range(NY):
@@ -740,9 +769,11 @@ class Builder:
     a=i/N;b=j/N;c=1-a-b
     p=np.array(points[0])*c+np.array(points[1])*a+np.array(points[2])*b
     p[2]=B*(.30*math.sin(math.pi*a)*math.sin(math.pi*b)+.02*math.sin(i*.9+j*.5))
-    if self.refit and self.id=='galleon':
+    if self.refit:
+     # 삼각범·크랩클로의 세 꼭짓점과 외곽선을 보존하며 내부 장력만 개선한다.
      tension=27*a*b*c
-     p[2]=B*tension*(.25+.018*math.sin(8*math.pi*a+3*b)+.009*math.sin(14*math.pi*b))
+     target=B*tension*(.25+.018*math.sin(8*math.pi*a+3*b)+.009*math.sin(14*math.pi*b))
+     p[2]+=(target-p[2])*self.shape_strength*tension
     idx[(i,j)]=len(v);v.append(p)
   for i in range(N):
    for j in range(N-i):
@@ -769,7 +800,11 @@ class Builder:
   for j in range(NY+1):
    t=j/NY; a=np.array(P[0])*(1-t)+np.array(P[1])*t;b=np.array(P[3])*(1-t)+np.array(P[2])*t
    for i in range(NX+1):
-    u=i/NX;p=a*(1-u)+b*u;p[2]=B*.27*math.sin(math.pi*u)*math.sin(math.pi*t);v.append(p)
+    u=i/NX;p=a*(1-u)+b*u;p[2]=B*.27*math.sin(math.pi*u)*math.sin(math.pi*t)
+    if self.refit:
+     # 종범 외곽은 고정하고 천 내부에만 비대칭 장력 주름을 더한다.
+     p[2]+=B*.021*self.shape_strength*math.sin(math.pi*u)*math.sin(math.pi*t)*math.sin(8*math.pi*u+2.4*t)
+    v.append(p)
   for j in range(NY):
    for i in range(NX):
     a=j*(NX+1)+i;b=a+NX+1;f.extend([(a,a+1,b),(b,a+1,b+1)])
@@ -794,6 +829,9 @@ class Builder:
     xx=x+width*(u-.48)+B*.055*math.sin(math.pi*t)
     yy=bottom+(top-bottom)*t+B*.028*math.sin(math.pi*u)
     zz=B*.22*math.sin(math.pi*u)*math.sin(math.pi*t)
+    if self.refit:
+     # 정크선 댓살(2행 간격)과 외곽은 고정하고 각 돛 패널 사이의 팽창을 분리한다.
+     zz+=B*.025*self.shape_strength*math.sin(math.pi*u)*math.sin(math.pi*t)*math.sin(5*math.pi*t)**2
     v.append([xx,yy,zz])
   for j in range(NY):
    for i in range(NX):
@@ -1035,9 +1073,9 @@ class Builder:
  def export(self):
   # 여러 부품을 재질별 병합: Roblox GLB import 호환을 위해 재질 25개 이하 유지
   scene=trimesh.Scene();info=[];materials={}
-  # [대표 선박 실물 재질] 등록된 CC0 풍화 판재 원본만 재사용. 승인 기본 출력에는 영향 없음.
+  # [전 함종 실물 재질] 등록된 CC0 풍화 판재 원본만 재사용. 승인 기본 출력에는 영향 없음.
   wood_maps={};wood_sources={};external_maps={};external_sources={}
-  if self.refit and self.id in ('galleon','geobukseon','nile_papyrus'):
+  if self.refit:
    asset_root=Path(__file__).resolve().parents[1]/'roblox-games/mare-essentia'
    registry=json.loads((asset_root/'assets-registered.json').read_text(encoding='utf-8'))['assets']
    for suffix in ('bc','n','r'):
@@ -1056,7 +1094,7 @@ class Builder:
    # 외부 재질은 검수 후보 환경에서만, 다운로드 검증한 정확한 원본으로 사용한다.
    # 등록·게시 승인이나 실물 갈대 대체로 취급하지 않는다.
    source_dir=os.environ.get('MARE_REFIT_MATERIAL_CANDIDATES')
-   if source_dir:
+   if source_dir and self.form!='reed':
     pinned={
      'Metal054B':('da5c4d581fb20b0e84f0f8ab5e17d52151671b0ec24f255957dd527fb6147e4d',{'Color':'114a08d0cb9570ed21a9b016e8191e66649778548ebdbac3563c836dcad9c5e6','NormalGL':'4cf573948169bb5b196edf45910d865253ae462af85aa03ca9a431f7bc5c1779','Roughness':'7d83aaa87e59dd054acda4040ea5a040e8dee2bd3485d725561b325a0ffb2e33','Metalness':'60bc9dc9f1b91a379a8607deb9d32e56d17363beeb5c2f542f2fc75c5343f706'}),
      'Fabric001':('cea13f8f2b44ba8a9d4bced83d26ab344e39502dba24b0b4025b7bd3a180a4c2',{'Color':'e4d03bf5210d01b4b21a846b0256b5d322104094688a7f2f7babb84e8140a20a','NormalGL':'c2b8a5e28b31b330095500eb2d4b03c635e62d526f2fac0781f1409309be1d63','Roughness':'1ecb388fff96904e1eead5dd1ebb270e0645c222b96c4f7343b2e84a869ef7b7'})}
@@ -1254,7 +1292,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, tension-shaped sails and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, fleet-wide approved wood and role-specific candidate cloth/metal maps, tension-shaped square, triangular, gaff and batten-panel sails, longitudinal deck seams, rope lashings, lantern cages, reed bindings and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)

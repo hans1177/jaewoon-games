@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local AC = require(script.Parent:WaitForChild("ActionCombat"))
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
 local KnowledgeCards = require(script.Parent:WaitForChild("KnowledgeCards"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local JobSkills = require(script.Parent:WaitForChild("JobSkills"))
@@ -3606,10 +3607,10 @@ function FieldScene.start(opts)
 		and (workspace.CurrentCamera.ViewportSize.X < 520
 			or workspace.CurrentCamera.ViewportSize.X <= workspace.CurrentCamera.ViewportSize.Y)
 	-- [모바일/PC] 카메라 거리 3단계. 각 모드 안에서는 핀치·마우스 휠로 자유롭게 확대한다.
-	local cameraBtn = btn(gui, "시야: 기본", Color3.fromRGB(56, 78, 96), UDim2.fromOffset(108, 44),
+	local cameraBtn = btn(gui, "시야: 기본", Color3.fromRGB(56, 78, 96), UDim2.fromOffset(88, 44),
 		UDim2.new(1, -12, 0, 12), Vector2.new(1, 0))
 	cameraBtn.Name = "FieldCameraMode"
-	cameraBtn.TextSize = 14
+	cameraBtn.TextSize = 12
 	-- [시야 버튼] 전투 아이콘용 장식을 걷어 텍스트 대비를 확보한다.
 	cameraBtn.TextYAlignment = Enum.TextYAlignment.Center
 	cameraBtn.TextStrokeTransparency = 1
@@ -3668,6 +3669,12 @@ function FieldScene.start(opts)
 	heroPanel.BackgroundTransparency = 0.12
 	heroPanel.BorderSizePixel = 0
 	heroPanel.Parent = gui
+	-- [모바일 정보창 축소] 전투 수치와 입력은 유지하고 카드 표시만 줄인다.
+	do
+		local scale = Instance.new("UIScale")
+		scale.Scale = if visualMobile then 0.78 else 0.84
+		scale.Parent = heroPanel
+	end
 	do -- [Luau 지역변수 한도] 주인공 HUD 테두리 초기화 지역화
 		local heroCorner = Instance.new("UICorner")
 		heroCorner.CornerRadius = UDim.new(0, 10)
@@ -5641,13 +5648,11 @@ function FieldScene.start(opts)
 
 	-- 미니맵: 주변 약 130스터드를 보여 준다(북쪽이 위). 흰 점=나, 금색=발견물(멀면 가장자리에 표시), 빨강=적, 큰 주황=두목
 	do
-		local MM, RADIUS = if compactTouch then 92
-			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 82
-			elseif visualMobile then 106 else 120, 130
+		local MM, RADIUS = if visualMobile then (if workspace.CurrentCamera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 120, 130
 		local map = Instance.new("Frame")
 		map.AnchorPoint = Vector2.new(0, 0)
 		map.Name = "FieldMiniMap"
-		map.Position = UDim2.fromOffset(226, 74)
+		map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74) else UDim2.fromOffset(226, 74)
 		map.Size = UDim2.fromOffset(MM, MM)
 		map.BackgroundColor3 = Color3.fromRGB(16, 24, 30)
 		map.BackgroundTransparency = 0.35
@@ -5870,10 +5875,8 @@ function FieldScene.start(opts)
 	-- [모바일 3버튼] 승인 원형 원화를 유지하면서 공격·회피·무기교체 반원 간격을 확보한다.
 	-- 파티 HUD와 분리하고 짧은 가로화면은 버튼 크기를 줄여 화면 아래에 안전하게 넣는다.
 	local attackBtn = btn(gui, "", Color3.fromRGB(177, 57, 43),
-		UDim2.fromOffset(if compactTouch then 104 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 104
-			elseif visualMobile then 116 else 112,
-			if compactTouch then 104 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 104
-			elseif visualMobile then 116 else 112),
+		UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82,
+			if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82),
 		UDim2.new(1, if compactTouch then -76
 			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 and workspace.CurrentCamera.ViewportSize.X < 650 then -76
 			elseif visualMobile then -95 else -88,
@@ -7833,10 +7836,10 @@ function FieldScene.start(opts)
 	local comboPopScale = Instance.new("UIScale")
 	comboPopScale.Scale = 1
 	comboPopScale.Parent = comboLabel
-	local comboInfo = label(gui, "", if visualMobile then 17 else 18, Color3.fromRGB(202, 235, 255))
+	local comboInfo = label(gui, "", if visualMobile then 12 else 15, Color3.fromRGB(202, 235, 255))
 	comboInfo.Name = "FieldStreakRecord"
 	comboInfo.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboInfo.Position = UDim2.fromScale(0.5, 0.44)
+	comboInfo.Position = UDim2.fromScale(0.5, 0.18)
 	comboInfo.Size = UDim2.new(0.92, 0, 0, 30)
 	comboInfo.TextStrokeColor3 = Color3.fromRGB(15, 22, 30)
 	comboInfo.TextStrokeTransparency = 0.06
@@ -7846,7 +7849,7 @@ function FieldScene.start(opts)
 	local comboGauge = Instance.new("Frame")
 	comboGauge.Name = "FieldStreakTimer"
 	comboGauge.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboGauge.Position = UDim2.fromScale(0.5, 0.492)
+	comboGauge.Position = UDim2.fromScale(0.5, 0.22)
 	comboGauge.Size = UDim2.new(0.46, 0, 0, 9)
 	comboGauge.BackgroundColor3 = Color3.fromRGB(23, 32, 45)
 	comboGauge.BackgroundTransparency = 0.2
@@ -7872,9 +7875,9 @@ function FieldScene.start(opts)
 		if comboTween then comboTween:Cancel() end
 		if comboPopTween then comboPopTween:Cancel() end
 		-- [타격 연출] 숫자/획수가 클 때 스크린을 가리지 않도록 긴 문장만 축소한다.
-		local targetSize = if #text > 48 then (if visualMobile then 34 else 42)
-			elseif milestone then (if visualMobile then 63 else 76)
-			else (if visualMobile then 51 else 60)
+		local targetSize = if #text > 48 then (if visualMobile then 22 else 30)
+			elseif milestone then (if visualMobile then 40 else 52)
+			else (if visualMobile then 32 else 44)
 		comboLabel.Text = text
 		comboLabel.TextSize = targetSize
 		comboLabel.TextColor3 = accent or (if milestone then Color3.fromRGB(255, 226, 112) else Color3.fromRGB(232, 249, 255))
@@ -8182,7 +8185,9 @@ function FieldScene.start(opts)
 		end)
 	end
 
-	local function strikeEnemy(e, mult: number, hrpPos: Vector3, knock: number, stagger: boolean?, quiet: boolean?, ownerAttack: boolean?, actionSeq: number?, attackerWeapon, basicAttack: boolean?, impactBeat: number?)
+	local function strikeEnemy(e, mult: number, hrpPos: Vector3, knock: number, stagger: boolean?, quiet: boolean?, ownerAttack: boolean?, actionSeq: number?, attackerWeapon, basicAttack: boolean?, impactBeat: number?, strikeOrigin: Vector3?)
+		-- [실제 타격 대상] 종료된 적은 반격권·약점·연타·피해 효과에 다시 들어가지 않는다.
+		if e.ac.dead or not e.model.Parent or not e.root.Parent then return nil end
 		-- [연속 두목전] 대기 중인 두목은 광역기·동료 공격을 포함한 기존 공통 타격 경로에서 보호한다.
 		local rushOrder = e.model:GetAttribute("FieldBossRushOrder")
 		if rushOrder and (not folder:GetAttribute("FieldInterceptStartedAt") or rushOrder ~= folder:GetAttribute("FieldBossRushNext")
@@ -8511,6 +8516,25 @@ function FieldScene.start(opts)
 		end
 		-- [무기 타격감] 동일 피해·보상은 유지하고 원본 사운드·이펙트만 무기별로 차별화한다.
 		local impactPos = e.root.Position + Vector3.new(0, 2, 0)
+		-- [접촉 표면] 기존 명중 판정이 성공한 직접 공격에서만 적 실물의 표면을 질의한다.
+		-- 다른 적이나 배경은 이 시각 질의에 포함하지 않고 사거리·피해·확률은 그대로 둔다.
+		if not quiet and ownerAttack ~= false and dealt > 0 then
+			local torso = e.model:FindFirstChild("UpperTorso") or e.model:FindFirstChild("Torso")
+			local target = if torso and torso:IsA("BasePart") then torso.Position else impactPos
+			local origin = strikeOrigin or (hrpPos + Vector3.new(0, 1.2, 0))
+			local rayDir = target - origin
+			if rayDir.Magnitude > 0.01 then
+				local params = RaycastParams.new()
+				params.FilterType = Enum.RaycastFilterType.Include
+				params.FilterDescendantsInstances = { e.model }
+				local contact = workspace:Raycast(origin, rayDir, params)
+				if contact and contact.Instance:IsA("BasePart") and contact.Instance.Transparency < 0.95 then
+					impactPos = contact.Position
+				else
+					impactPos = target -- 질의 불가 리그는 기존 몸통 기준 연출을 보존한다.
+				end
+			end
+		end
 		local family = impactWeapon.family
 		local rangedImpact = impactWeapon.ranged and (family == "bow" or family == "firearm")
 		-- [실제 적중 1회당 1번] 방패/패링/동료/스킬과 섞이지 않고 플레이어 연타가 닿은 표면만 정밀하게 밝힌다.
@@ -8828,7 +8852,7 @@ function FieldScene.start(opts)
 				refresh()
 			end
 		end
-		return true -- 정예 회피로 빗나간 경우에만 nil을 돌려준다.
+		return true, impactPos -- 기존 성공 여부와 동일한 적중 효과 위치를 투사체에도 전달한다.
 	end
 
 	-- [실물 무기 지연 로드] Relics는 항구 모델보다 늦게 로드되므로, 도착한 승인 모델만 재장착한다.
@@ -9688,6 +9712,7 @@ function FieldScene.start(opts)
 				if rangedShot and shots >= 1 then
 					break
 				end
+				if e.ac.dead or not e.model.Parent or not e.root.Parent then continue end
 				local to = (e.root.Position - hrp.Position) * Vector3.new(1, 0, 1)
 				local dist = to.Magnitude
 				local ang = 0
@@ -9713,21 +9738,30 @@ function FieldScene.start(opts)
 						if moveId == "heavy" then accuracy += 0.08 end
 						shotLanded = comboRng:NextNumber() <= math.clamp(accuracy, 0.35, 0.98)
 					end
-					local landed = if shotLanded then strikeEnemy(e, mult, hrp.Position, if combo >= 3 and moveId == "rush" then 6 elseif mv.stagger then 5 else 2.5, mv.stagger or (moveId == "rush" and combo >= 3) or wpn.family == "blunt", nil, nil, hitActionSeq, nil, moveId == "rush", basicBeat) else false
-					if shotLanded and e.ac.dead then defeatedAt = e.root.Position end
+					-- [발사 위치] 기존 손 위치를 명중 효과와 투사체의 공통 기준으로 사용한다.
+					local a0: Vector3? = nil
+					if rangedShot then
+						local hand = player.Character and player.Character:FindFirstChild(if wpn.family == "bow" then "LeftHand" else "RightHand")
+						a0 = if hand and hand:IsA("BasePart") then hand.Position + hrp.CFrame.LookVector * (if wpn.motion == "CROSSBOW" then 1.25 else 0.40)
+							else hrp.Position + Vector3.new(0, 1.1, 0)
+					end
+					local landed, contactPos
+					if shotLanded then
+						landed, contactPos = strikeEnemy(e, mult, hrp.Position, if combo >= 3 and moveId == "rush" then 6 elseif mv.stagger then 5 else 2.5, mv.stagger or (moveId == "rush" and combo >= 3) or wpn.family == "blunt", nil, nil, hitActionSeq, nil, moveId == "rush", basicBeat, a0)
+					end
+					if landed and e.ac.dead then defeatedAt = e.root.Position end
 					if landed then hits += 1 end
 					shots += 1
-					if rangedShot then
-						-- [발사 위치] 활은 왼손의 활대에서, 석궁은 오른손의 볼트 레일에서 시작한다.
-						local hand = player.Character and player.Character:FindFirstChild(if wpn.family == "bow" then "LeftHand" else "RightHand")
-						local a0 = if hand and hand:IsA("BasePart") then hand.Position + hrp.CFrame.LookVector * (if wpn.motion == "CROSSBOW" then 1.25 else 0.40)
-							else hrp.Position + Vector3.new(0, 1.1, 0)
-						local b0 = e.root.Position + Vector3.new(0, 1.2, 0)
+					if rangedShot and a0 then
+						local b0 = contactPos or (e.root.Position + Vector3.new(0, 1.2, 0))
 						if not shotLanded then
 							-- [실제 빗나감] 기하학적 목표 옆을 지나가게 하여 확정 명중과 화면 연출 불일치를 없앤다.
 							local side = if comboRng:NextNumber() < 0.5 then -1 else 1
 							b0 += hrp.CFrame.RightVector * side * (3 + dist * 0.055)
 								+ Vector3.new(0, if comboRng:NextNumber() < 0.5 then 1.2 else -0.9, 0)
+						elseif not landed then
+							-- 적의 실제 회피/보호 상태도 빗나감으로 표시한다. 추가 난수나 피해는 없다.
+							b0 += hrp.CFrame.RightVector * (e.tacticSide or 1) * (3 + dist * 0.055)
 						end
 						arrowTrail(a0, b0, nil, nil, wpn.motion, moveId ~= "rush")
 					end
@@ -10269,9 +10303,23 @@ function FieldScene.start(opts)
 			if #options == 0 then return end
 			-- 새 단계의 새 기술은 최소 한 번 반드시 보여 준 뒤 기존 기술과 섞는다.
 			local sk = options[math.random(1, #options)]
+			-- [두목 기술 순환] 기존 역할별 순서에서 다음 사용 가능 기술을 선택한다.
+			local pattern = BOSS_SKILLS[role] or BOSS_SKILLS.giant
+			if e.lastBossSkill then
+				local lastIndex = 0
+				for i, candidate in pattern do
+					if candidate.id == e.lastBossSkill then lastIndex = i break end
+				end
+				for step = 1, #pattern do
+					local candidate = pattern[(lastIndex + step - 1) % #pattern + 1]
+					if candidate.id ~= e.lastBossSkill and candidate.phase <= phase
+						and now >= (e.skillReady[candidate.id] or 0) then sk = candidate break end
+				end
+			end
 			for _, candidate in options do
 				if candidate.phase == phase and not e.skillReady[candidate.id] then sk = candidate break end
 			end
+			e.lastBossSkill = sk.id
 			e.skillReady[sk.id] = now + sk.cd
 			e.nextBossSkillAt = now + (if phase >= 4 then 3.5 elseif phase == 3 then 5 elseif phase == 2 then 6.5 else 8)
 			local origin = bossFeet(e)
@@ -10343,6 +10391,7 @@ function FieldScene.start(opts)
 				end
 			end
 			e.bossCast = c
+			e.model:SetAttribute("FieldAttackMissed", false)
 			pl.nextEnemyTurnAt = math.max(pl.nextEnemyTurnAt or 0, now + sk.warn + 0.2)
 			e.warnUntil = now + sk.warn
 			e.model:SetAttribute("FieldBossSkill", sk.id)
@@ -10608,8 +10657,6 @@ function FieldScene.start(opts)
 	-- 기존에는 Touch InputBegan/Activated가 둘 다 실행돼 교체를 두 번 눌러 원래 무기로 되돌아갔다.
 	local function bindPress(b: GuiButton, fn: () -> ())
 		local lastAction = -100
-		local touchActive = false
-		local lastTouchEnded = -100
 		local function go()
 			local now = os.clock()
 			if now - lastAction < 0.08 then return end
@@ -10618,26 +10665,21 @@ function FieldScene.start(opts)
 		end
 		b.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.Touch then
-				touchActive = true
 				go()
 			end
 		end)
-		b.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch then
-				touchActive = false
-				lastTouchEnded = os.clock()
-			end
-		end)
-		b.Activated:Connect(function()
-			if touchActive or os.clock() - lastTouchEnded < 0.45 then return end
+		b.Activated:Connect(function(input)
+			-- 입력 종류로 구분해 다른 손가락이나 마우스 입력까지 막지 않는다.
+			if input.UserInputType == Enum.UserInputType.Touch then return end
 			go()
 		end)
 	end
 	bindPress(attackBtn, useAttack)
-	local holdFrom = 0
+	local holdFrom, holdInput = 0, nil
 	local function bindHold(b: GuiButton)
 		b.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			if not holdInput and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+				holdInput = input
 				holdFrom = os.clock()
 				local mine = holdFrom
 				task.delay(0.5, function()
@@ -10648,17 +10690,20 @@ function FieldScene.start(opts)
 				end)
 			end
 		end)
-		b.InputEnded:Connect(function(input)
-			if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and holdFrom > 0 then
-				local held = os.clock() - holdFrom
-				holdFrom = 0
-				if held >= 0.5 and not wpn.ranged then
-					-- 기본 사격은 누른 순간 이미 한 발 발사된다. 손 뗄 때 중복 공격·순간 이동은 만들지 않는다.
-					dashSlash()
-				end
-			end
-		end)
 	end
+	-- 확장 공격 영역을 벗어나 손을 떼도 원래 누른 입력만 정리한다.
+	table.insert(conns, game:GetService("UserInputService").InputEnded:Connect(function(input)
+		if holdInput and (input == holdInput or (holdInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1)) then
+			local held = os.clock() - holdFrom
+			holdFrom, holdInput = 0, nil
+			if held >= 0.5 and not finished and not wpn.ranged and input.UserInputState ~= Enum.UserInputState.Cancel then
+				dashSlash()
+			end
+		end
+	end))
+	table.insert(conns, game:GetService("UserInputService").WindowFocusReleased:Connect(function()
+		holdFrom, holdInput = 0, nil
+	end))
 	bindHold(attackBtn)
 	-- 공격 버튼 주변(약 2배 크기)을 눌러도 공격이 나간다: 손가락이 버튼 바깥으로 살짝 빗나가도 된다
 	do
@@ -10680,10 +10725,8 @@ function FieldScene.start(opts)
 	-- 동일 반원에서 공격·회피의 확장 터치 영역과 실제 원형이 떨어지도록 간격을 계산했다.
 	do
 		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105),
-			UDim2.fromOffset(if compactTouch then 76 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 72
-				elseif visualMobile then 80 else 82,
-				if compactTouch then 76 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 72
-				elseif visualMobile then 80 else 82),
+			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
+				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
 			if compactTouch then UDim2.new(1, -68, 1, -315)
 				elseif visualMobile then UDim2.new(1,
 					-175,
@@ -10834,10 +10877,8 @@ function FieldScene.start(opts)
 	-- [회피 버튼] 화면 아래 공격 왼쪽에 두고 중앙 파티창·보조 버튼과 입력 면적을 분리한다.
 	do
 		local b = btn(gui, "", Color3.fromRGB(32, 141, 144),
-			UDim2.fromOffset(if compactTouch then 86 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 88
-				elseif visualMobile then 96 else 94,
-				if compactTouch then 86 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then 88
-				elseif visualMobile then 96 else 94),
+			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70,
+				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70),
 			if compactTouch then UDim2.new(1, -62, 1, -202)
 				elseif visualMobile then UDim2.new(1, -235, 1,
 					if workspace.CurrentCamera.ViewportSize.Y < 330 then -67 else -106)
@@ -11484,6 +11525,8 @@ function FieldScene.start(opts)
 				event, hit = AC.stepEnemy(e.ac, enemyDt, dist, not e.waiting)
 			end
 			if event == "telegraph" then
+				-- [공격 결과 초기화] 이전 헛손질은 새 공격에 이어지지 않는다.
+				e.model:SetAttribute("FieldAttackMissed", false)
 				-- [적 무기 연속 동작] 공격 차례에 따라 기존 공용 무기 1~3타를 순환한다. 피해·판정은 동일.
 				if e.fm then e.fm.weaponBeat = ((e.fm.weaponBeat or 0) % 3) + 1 end
 				attackers += 1
@@ -11746,9 +11789,12 @@ function FieldScene.start(opts)
 							return
 						end
 					else
+						-- 피해 0 및 패링 아님: 기존 무적 회피 결과만 자세에 전달한다.
+						e.model:SetAttribute("FieldAttackMissed", true)
 						say("피했다!")
 					end
 				else
+					e.model:SetAttribute("FieldAttackMissed", true)
 					if not perfectDodge then say("헛쳤다! 지금이 기회") end
 				end
 				if perfectDodge then
@@ -11792,11 +11838,39 @@ function FieldScene.start(opts)
 						side = e.tacticSide
 					end
 				end
+				-- [병종 연계] 실제 방패가 남은 교전 병력만 전열로 삼고 창병·사수의 좌우 통로를 분리한다.
+				local shieldFront = nil
+				if not e.boss and (e.ac.kind == "archer" or (e.weapon and e.weapon.family == "spear")) then
+					local closest, leftLanes, rightLanes = 32, 0, 0
+					for mateIndex, mate in enemies do
+						if mate == e or mate.ac.dead or mate.boss or not mate.root or not mate.root.Parent
+							or mate.ac.state == "idle" or mate.ac.state == "stagger"
+							or now < (mate.riseUntil or 0)
+							or (duelActive and not mate.model:GetAttribute("FieldInterceptWave")) then continue end
+						local offset = (mate.root.Position - hrp.Position) * Vector3.new(1, 0, 1)
+						if offset.Magnitude > 32 then continue end
+						if mate.ac.kind == "shield" and mate.shieldModel and mate.model:FindFirstChild("FieldShield")
+							and offset.Magnitude < closest and offset.Magnitude > 0.1 then
+							closest, shieldFront = offset.Magnitude, offset.Unit
+						end
+						-- 앞 순번 병력의 예약 통로만 읽어 좌우가 매 갱신마다 서로 뒤집히지 않게 한다.
+						if mateIndex < index and (mate.ac.kind == "archer" or (mate.weapon and mate.weapon.family == "spear")) then
+							if (mate.tacticSide or 1) < 0 then leftLanes += 1 else rightLanes += 1 end
+						end
+					end
+					if leftLanes ~= rightLanes then side = if leftLanes < rightLanes then -1 else 1 end
+					e.tacticSide = side
+				end
 				if e.ac.kind == "shield" then
 					intent, goal = "frontline", hrp.Position + looking * (7.2 + spread * 0.25) + right * side * (2.8 + spread)
 				elseif e.weapon and e.weapon.family == "spear" then
 					-- 창병은 사거리 바깥에서 좌우 디딤 후 찌르기. 명중 거리 자체는 바꾸지 않는다.
 					intent, goal = "reach", hrp.Position - looking * (4.0 + spread * 0.25) + right * side * (6.5 + spread)
+					if shieldFront then
+						-- 방패병의 실제 방향을 기준으로 창병은 그 옆 바깥 통로에 선다.
+						local wing = Vector3.new(-shieldFront.Z, 0, shieldFront.X)
+						goal = hrp.Position + shieldFront * (7.5 + spread * 0.25) + wing * side * (6.5 + spread)
+					end
 				elseif e.ac.kind == "grunt" then
 					-- [3인 협동] 같은 근접 무리가 전부 후방으로 몰리지 않게 선두 하나를 세운다.
 					-- 이미 방패병이 전면을 맡았으면 검병은 측면으로, 아니면 앞 번호 검병이 압박한다.
@@ -11822,6 +11896,13 @@ function FieldScene.start(opts)
 						local retreat = if e.ac.hp <= e.maxHp * 0.35 then 34 else 28
 						intent = if away.Magnitude < retreat then "retreat" else "strafe"
 						goal = hrp.Position + away.Unit * retreat + right * side * (7 + spread)
+						if shieldFront then
+							-- 방패 전열을 향해 겹치는 사수는 현재 후방 반경 안에서 측면 사선으로 이동한다.
+							local wing = Vector3.new(-shieldFront.Z, 0, shieldFront.X)
+							if away.Unit:Dot(shieldFront) > 0.5 then
+								goal = hrp.Position + (shieldFront * 0.6 + wing * side * 0.8) * retreat
+							end
+						end
 					end
 				elseif e.boss then
 					-- [두목의 방어 읽기] 실제 방어 자세만 보고 측면으로 이동한다. 추가 공격이나 즉시 반격은 없다.
@@ -11932,6 +12013,53 @@ function FieldScene.start(opts)
 			elseif wish ~= 0 and flat.Magnitude > 0.1 then
 				desired = flat.Unit * wish * math.min(e.ac.def.speed * 0.8, flat.Magnitude / math.max(dtc, 0.016))
 			end
+			-- [지형 전술] 기존 추적/포위 속도 안에서 전방 통로를 먼저 읽고 막히면 좌우로 돌아간다.
+			-- 공격 준비·돌진·회피·추격 퀘스트의 고유 이동은 건드리지 않는다.
+			do
+				if not frozen and not charging and not evading and e.ac.state == "chase"
+					and not e.model:GetAttribute("FieldPursuitTarget") and desired.Magnitude > 0.07 then
+					if now >= (e.navAt or 0) then
+						e.navAt = now + (if visualMobile then 0.30 else 0.20)
+						if not e.navObstacle then
+							e.navObstacle = RaycastParams.new()
+							e.navObstacle.FilterType = Enum.RaycastFilterType.Exclude
+							e.navObstacle.RespectCanCollide = true
+							e.navObstacle.IgnoreWater = true
+							e.navSurface = RaycastParams.new()
+							e.navSurface.FilterType = Enum.RaycastFilterType.Include
+							e.navSurface.FilterDescendantsInstances = groundRay.FilterDescendantsInstances
+							e.navSurface.IgnoreWater = false
+						end
+						e.navObstacle.FilterDescendantsInstances = { e.model, char }
+						local forward = desired.Unit
+						local tangent = Vector3.new(-forward.Z, 0, forward.X) * (e.navSide or e.tacticSide or 1)
+						local distance = math.clamp(desired.Magnitude * 0.40 + 2, 3.5, 6)
+						local floorY = pv.Position.Y - (e.groundOffset or 0)
+						e.navDirection = Vector3.zero
+						for choice = 1, 3 do
+							local direction = if choice == 1 then forward
+								else (forward * 0.6 + tangent * (if choice == 2 then 0.8 else -0.8)).Unit
+							local point = pv.Position + direction * distance
+							if math.abs(point.X - ORIGIN.X) >= half - 8 or math.abs(point.Z - ORIGIN.Z) >= half - 8 then continue end
+							local floor = workspace:Raycast(point + Vector3.new(0, 12, 0), Vector3.new(0, -28, 0), e.navSurface)
+							if not floor or floor.Material == Enum.Material.Water or floor.Normal.Y < 0.55
+								or math.abs(floor.Position.Y - floorY) > 3.5 then continue end
+							if workspace:Raycast(e.root.Position, direction * distance, e.navObstacle) then continue end
+							e.navDirection = direction
+							if choice == 3 then e.navSide = -(e.navSide or e.tacticSide or 1) end
+							break
+						end
+					end
+					if e.navDirection then
+						desired = e.navDirection * desired.Magnitude
+						-- 기존 관성으로 막힌 방향에 미끄러지지 않게 한다.
+						if desired.Magnitude < 0.07 or ((e.moveVel or Vector3.zero).Magnitude > 0.07
+							and e.moveVel.Unit:Dot(desired.Unit) < 0.8) then e.moveVel = Vector3.zero end
+					end
+				else
+					e.navAt, e.navDirection = 0, nil
+				end
+			end
 			local response = if evading then 22 elseif charging then 17 elseif desired.Magnitude > 0 then 9 else 13
 			-- [스키 이동 방지] 공격 준비·타격·후딜에 잔여 속도를 끊고 발을 접지한다.
 			if not charging and not evading and (frozen or e.ac.state == "windup" or e.ac.state == "active" or e.ac.state == "recover") then
@@ -11948,7 +12076,7 @@ function FieldScene.start(opts)
 					e.chargeTarget = nil
 				end
 			elseif not evading and wish > 0 and delta.Magnitude > flat.Magnitude then
-				delta = flat
+				delta = if e.navDirection then delta.Unit * flat.Magnitude else flat
 			end
 			if delta.Magnitude > 0.001 or (facing and e.ac.state ~= "idle") then
 				local rot = pv.Rotation
@@ -12042,6 +12170,9 @@ function FieldScene.start(opts)
 					lean = if def0.keepAway then 0.1 else -0.55
 				elseif st == "RECOVERY" then
 					lean = -0.3 * (1 - ph)
+					if e.model:GetAttribute("FieldAttackMissed") == true and not def0.keepAway then
+						lean -= (if def0.charge then 0.16 else 0.09) * (1 - ph) ^ 2
+					end
 				elseif st == "HIT" then
 					-- 병종/타격 순번에 따라 상체 숙임과 뒤젖힘을 교대로 써 반복 피격도 다르게 보인다.
 					lean = (if e.hitVariant == 2 then -0.36 else 0.6) * (1 - ph) * (1 - ph)
@@ -12105,8 +12236,46 @@ function FieldScene.start(opts)
 						bob, lean = 0.22 * (1 - math.clamp((ph - 0.25) / 0.2, 0, 1)), -0.55
 					end
 				end
+				-- [양발 지형 접지] 가까운 R15 적의 실제 발 아래 충돌 표면을 저빈도로 읽는다.
+				-- 물·수직면·과도한 높이차는 제외하고 이동/피해 판정 및 모델 피벗은 변경하지 않는다.
+				do
+					local eligible = not e.fm.r6 and flat.Magnitude <= (if visualMobile then 38 else 65)
+						and not charging and not evading and not e.bossCast
+						and (st == "IDLE" or st == "RUN" or st == "ANTICIPATION" or st == "ATTACK" or st == "RECOVERY" or st == "BLOCK")
+					if eligible then
+						if now >= (e.nextFootAt or 0) then
+							e.nextFootAt = now + (if visualMobile then 0.22 else 0.12)
+							if not e.footRay then
+								e.footRay = RaycastParams.new()
+								e.footRay.FilterType = Enum.RaycastFilterType.Exclude
+								e.footRay.RespectCanCollide = true
+								e.footRay.IgnoreWater = false
+							end
+							e.footRay.FilterDescendantsInstances = { e.model, char }
+							local floorY = e.root.Position.Y - (e.groundOffset or 0)
+							e.fm.footTargetL, e.fm.footTargetR = Vector3.zero, Vector3.zero
+							for side = 1, 2 do
+								local foot = e.model:FindFirstChild(if side == 1 then "LeftFoot" else "RightFoot")
+								if not foot or not foot:IsA("BasePart") then continue end
+								local hit = workspace:Raycast(Vector3.new(foot.Position.X, floorY + 1.3, foot.Position.Z), Vector3.new(0, -2.6, 0), e.footRay)
+								if not hit or hit.Material == Enum.Material.Water or hit.Normal.Y < 0.65
+									or math.abs(hit.Position.Y - floorY) > 0.9 then continue end
+								local normal = e.root.CFrame:VectorToObjectSpace(hit.Normal)
+								local target = Vector3.new(math.clamp(hit.Position.Y - floorY, -0.6, 0.6),
+									math.clamp(math.atan2(normal.Z, normal.Y), -0.35, 0.35),
+									math.clamp(-math.atan2(normal.X, normal.Y), -0.35, 0.35))
+								if side == 1 then e.fm.footTargetL = target else e.fm.footTargetR = target end
+							end
+						end
+					else
+						e.nextFootAt = 0
+						e.fm.footTargetL, e.fm.footTargetR = Vector3.zero, Vector3.zero
+					end
+				end
 				FM.actor(e.fm, st, ph, visualDt, e.boss, if e.boss then 1.45 else 1.35, CFrame.new(0, bob, 0) * CFrame.Angles(lean, 0, roll),
-					(kindId == "archer" or e.throwAsset ~= nil) and wish < 0, nil,
+					(kindId == "archer" or e.throwAsset ~= nil) and wish < 0,
+					if e.bossCast and st == "ANTICIPATION" then e.bossCast.id
+					elseif st == "ATTACK" and now < (e.bossImpactUntil or 0) then e.model:GetAttribute("FieldBossImpactSkill") else nil,
 					if e.throwAsset then nil else (e.weapon and e.weapon.motion),
 					math.clamp(traveled / math.max(dtc, 0.016) / math.max(e.ac.def.speed, 1), 0.18, 1.25),
 					math.clamp(e.root.CFrame.RightVector:Dot(e.moveVel) / math.max(e.ac.def.speed, 1), -1, 1),
@@ -12212,7 +12381,7 @@ function FieldScene.start(opts)
 			return true
 		end
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
-			UDim2.fromOffset(88, 42), if compactTouch then UDim2.new(0, 12, 1, -226) else UDim2.new(1, -12, 0, 62),
+			UDim2.fromOffset(76, 44), if compactTouch then UDim2.new(0, 12, 1, -226) else UDim2.new(1, -12, 0, 62),
 			if compactTouch then Vector2.zero else Vector2.new(1, 0))
 		ultimate.Name = "FieldUltimate"
 		ultimate.TextSize = 13
@@ -12263,9 +12432,18 @@ function FieldScene.start(opts)
 				status:SetAttribute("CompanionId", member.id)
 				status:SetAttribute("CombatEnabled", false)
 				status:SetAttribute("SupportEnabled", true)
-				status.Position = UDim2.fromOffset(heroPanel.Position.X.Offset,
-					heroPanel.Position.Y.Offset + heroPanel.Size.Y.Offset + 6 + (count - 1) * (if visualMobile then 48 else 56))
-				status.Size = UDim2.fromOffset(heroPanel.Size.X.Offset, if visualMobile then 44 else 52)
+				-- 항구·해전과 같은 화면 좌표 및 실제 픽셀 크기.
+				do
+					local row = count - 1
+					local function layout()
+						local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else workspace.CurrentCamera.ViewportSize.X
+						local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
+						status.Position = UDim2.fromOffset(MobileUI.CompanionLeft, top + row * MobileUI.CompanionRow)
+					end
+					layout()
+					table.insert(conns, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
+				end
+				status.Size = UDim2.fromOffset(MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)
 				status.BackgroundColor3 = Color3.fromRGB(24, 33, 49)
 				status.BackgroundTransparency = 0.12
 				status.BorderSizePixel = 0
@@ -12279,8 +12457,8 @@ function FieldScene.start(opts)
 				ui.outline.Parent = status
 				ui.face = Instance.new("ImageLabel")
 				ui.face.Name = "FieldAllyPortrait"
-				ui.face.Size = UDim2.fromOffset(if visualMobile then 29 else 39, if visualMobile then 35 else 43)
-				ui.face.Position = UDim2.fromOffset(6, 5)
+				ui.face.Size = UDim2.fromOffset(MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight)
+				ui.face.Position = UDim2.fromOffset(0, 0)
 				ui.face.BackgroundColor3 = Color3.fromRGB(56, 70, 82)
 				ui.face.BorderSizePixel = 0
 				ui.face.ScaleType = Enum.ScaleType.Crop
@@ -12299,15 +12477,15 @@ function FieldScene.start(opts)
 				ui.pulse.Parent = ui.face
 				ui.nameText = label(status, member.name, if visualMobile then 12 else 13)
 				ui.nameText.Name = "FieldAllyName"
-				ui.nameText.Position = UDim2.fromOffset(if visualMobile then 43 else 51, 4)
-				ui.nameText.Size = UDim2.fromOffset(if visualMobile then 151 else 143, 18)
+				ui.nameText.Position = UDim2.fromOffset(MobileUI.CompanionPortraitWidth + MobileUI.Gap, 4)
+				ui.nameText.Size = UDim2.new(1, -MobileUI.CompanionPortraitWidth - MobileUI.Gap * 2, 0, 18)
 				ui.nameText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.nameText.TextTruncate = Enum.TextTruncate.AtEnd
 				ui.role = if type(member.role) == "string" and member.role ~= "" then member.role else "동료"
 				ui.statusText = label(status, ui.role .. " · 자동 지원", if visualMobile then 10 else 11, Color3.fromRGB(168, 210, 190))
 				ui.statusText.Name = "FieldAllyPartyRole"
-				ui.statusText.Position = UDim2.fromOffset(if visualMobile then 43 else 51, if visualMobile then 23 else 27)
-				ui.statusText.Size = UDim2.fromOffset(if visualMobile then 151 else 143, 18)
+				ui.statusText.Position = UDim2.fromOffset(MobileUI.CompanionPortraitWidth + MobileUI.Gap, 23)
+				ui.statusText.Size = UDim2.new(1, -MobileUI.CompanionPortraitWidth - MobileUI.Gap * 2, 0, 18)
 				ui.statusText.TextSize = if visualMobile then 11 else 12
 				ui.statusText.TextXAlignment = Enum.TextXAlignment.Left
 				ui.statusText.TextTruncate = Enum.TextTruncate.AtEnd
@@ -12390,9 +12568,16 @@ function FieldScene.start(opts)
 			pad.AnchorPoint = Vector2.new(0, 1)
 			local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 			-- 짧은 가로 화면에서도 동료 카드 두 장 아래에 이동패드를 확보한다.
-			local padSize = if viewport.X > viewport.Y then math.clamp(viewport.Y - 272, 44, 150) else 150
-			pad.Position = UDim2.new(0, if viewport.X > viewport.Y and viewport.Y < 316 then 226 else 28,
-				1, if padSize < 150 then -12 else -28)
+			local padSize = if viewport.X > viewport.Y then math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal) else MobileUI.MapNormal
+			local function layoutPad()
+				local size = gui.AbsoluteSize
+				local width = if size.X > 0 then size.X else viewport.X
+				local height = if size.Y > 0 then size.Y else viewport.Y
+				local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
+				pad.Position = UDim2.new(0, if width > height and height - 18 - padSize < top + MobileUI.CompanionRow + MobileUI.CompanionPortraitHeight then 226 else 28, 1, -18)
+			end
+			layoutPad()
+			table.insert(conns, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutPad))
 			pad.Size = UDim2.fromOffset(padSize, padSize)
 			pad.BackgroundColor3 = Color3.fromRGB(20, 28, 40)
 			pad.BackgroundTransparency = 0.55
@@ -12418,7 +12603,7 @@ function FieldScene.start(opts)
 			local lastLow, lastRoll = 0, 0
 			local function setFrom(pos: Vector3)
 				local c = pad.AbsolutePosition + pad.AbsoluteSize / 2
-				local d = (Vector2.new(pos.X, pos.Y) - c) / 42
+				local d = (Vector2.new(pos.X, pos.Y) - c) / math.max(20, pad.AbsoluteSize.X * 0.28)
 				vec = if d.Magnitude > 1 then d.Unit else d
 				-- 튕기기(플릭): 스틱을 0.12초 안에 끝까지 빠르게 밀면 그 방향으로 구른다(적이 가까울 때만)
 				local nowF = os.clock()
@@ -12474,16 +12659,21 @@ function FieldScene.start(opts)
 				end
 			end))
 			table.insert(conns, UIS.InputChanged:Connect(function(input)
-				if active and (input == active or input.UserInputType == Enum.UserInputType.MouseMovement) then
+				if active and (input == active or (active.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement)) then
 					setFrom(input.Position)
 				end
 			end))
 			table.insert(conns, UIS.InputEnded:Connect(function(input)
-				if input == active then
+				if active and (input == active or (active.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1)) then
 					active, vec = nil, Vector2.zero
 					knob.Position = UDim2.fromScale(0.5, 0.5)
 					pad.Position = homePos
 				end
+			end))
+			table.insert(conns, UIS.WindowFocusReleased:Connect(function()
+				active, vec = nil, Vector2.zero
+				knob.Position = UDim2.fromScale(0.5, 0.5)
+				pad.Position = homePos
 			end))
 			table.insert(conns, RunService.Heartbeat:Connect(function()
 				if finished then
@@ -12497,7 +12687,8 @@ function FieldScene.start(opts)
 						dir = Vector3.new(dir.X, 0, dir.Z)
 						-- 끝까지 안 밀어도 전속(곡선): 반응이 둔하지 않게
 						h3:Move(if dir.Magnitude > 0 then dir.Unit * math.min(1, vec.Magnitude * 1.4) else Vector3.zero, false)
-					elseif active == nil then
+					else
+						-- 패드 중심에 손가락을 둔 상태에서도 이전 이동 명령을 멈춘다.
 						h3:Move(Vector3.zero, false)
 					end
 				end
