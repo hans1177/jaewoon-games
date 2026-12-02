@@ -1789,6 +1789,13 @@ test('실제 해도 촬영은 장식이 포함된 공통 제목과 선택 상태
   assert.ok(step.code.includes('d.Visible'));
   assert.ok(step.code.includes('b:GetAttribute("SelectedSection")== (order==2)'));
   assert.ok(step.code.includes('assert(found,"ROUTE_CHART_CONTENT_MISSING")'));
+  if(step.code.includes('FACILITY_TAB_RUNTIME_PASS:map')){
+   assert.ok(step.code.includes('local route=assert('));
+   assert.ok(step.code.includes('local strip=route.Parent'));
+   assert.ok(step.code.includes('route.AbsoluteSize.X>=44 and route.AbsoluteSize.Y>=44'));
+   assert.ok(step.code.includes('local p=route.AbsolutePosition local w=route.AbsoluteSize'));
+   assert.doesNotMatch(step.code,/\bbutton\b/);
+  }
  }
 });
 
