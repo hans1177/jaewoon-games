@@ -228,9 +228,9 @@ def check_model(fn, raw, kind=None):
                 except (ValueError, RecursionError):
                     return None, "GLB_JSON_INVALID"
                 json_seen = True
-            elif chunk_type == b"JSON" or (chunk_type == b"BIN\\x00" and bin_seen):
+            elif chunk_type == b"JSON" or (chunk_type == b"BIN\x00" and bin_seen):
                 return None, "GLB_DUPLICATE_CORE_CHUNK"
-            if chunk_type == b"BIN\\x00":
+            if chunk_type == b"BIN\x00":
                 bin_seen = True
             offset = end
         if not json_seen:
