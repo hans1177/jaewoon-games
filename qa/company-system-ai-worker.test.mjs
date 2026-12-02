@@ -1069,6 +1069,6 @@ test('verified blocking QA repair receives bounded priority without bypassing de
   assert.equal(systemAiImpactProfile(unverified,queue,{at}).components.verifiedQaPriority,0);
   assert.equal(reserveSystemAiBatch({tasks:[unverified,peer,downstream]},{max:1,at}).reserved[0].id,'peer');
   assert.equal(systemAiImpactProfile(gate,{tasks:[gate,peer]},{at}).components.verifiedQaPriority,0);
-  const running={id:'running',status:'running',responsibleFiles:gate.responsibleFiles,reservedAt:createdAt};
+  const running={id:'running',status:'running',reservationId:'active-gate-reservation',responsibleFiles:gate.responsibleFiles,reservedAt:createdAt};
   assert.equal(reserveSystemAiBatch({tasks:[...queue.tasks,running]},{max:1,at}).reserved[0].id,'peer');
 });
