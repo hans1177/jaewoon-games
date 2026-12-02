@@ -11510,6 +11510,8 @@ function FieldScene.start(opts)
 				event, hit = AC.stepEnemy(e.ac, enemyDt, dist, not e.waiting)
 			end
 			if event == "telegraph" then
+				-- [공격 결과 초기화] 이전 헛손질은 새 공격에 이어지지 않는다.
+				e.model:SetAttribute("FieldAttackMissed", false)
 				-- [적 무기 연속 동작] 공격 차례에 따라 기존 공용 무기 1~3타를 순환한다. 피해·판정은 동일.
 				if e.fm then e.fm.weaponBeat = ((e.fm.weaponBeat or 0) % 3) + 1 end
 				attackers += 1
@@ -11772,9 +11774,12 @@ function FieldScene.start(opts)
 							return
 						end
 					else
+						-- 피해 0 및 패링 아님: 기존 무적 회피 결과만 자세에 전달한다.
+						e.model:SetAttribute("FieldAttackMissed", true)
 						say("피했다!")
 					end
 				else
+					e.model:SetAttribute("FieldAttackMissed", true)
 					if not perfectDodge then say("헛쳤다! 지금이 기회") end
 				end
 				if perfectDodge then
@@ -12150,6 +12155,9 @@ function FieldScene.start(opts)
 					lean = if def0.keepAway then 0.1 else -0.55
 				elseif st == "RECOVERY" then
 					lean = -0.3 * (1 - ph)
+					if e.model:GetAttribute("FieldAttackMissed") == true and not def0.keepAway then
+						lean -= (if def0.charge then 0.16 else 0.09) * (1 - ph) ^ 2
+					end
 				elseif st == "HIT" then
 					-- 병종/타격 순번에 따라 상체 숙임과 뒤젖힘을 교대로 써 반복 피격도 다르게 보인다.
 					lean = (if e.hitVariant == 2 then -0.36 else 0.6) * (1 - ph) * (1 - ph)
