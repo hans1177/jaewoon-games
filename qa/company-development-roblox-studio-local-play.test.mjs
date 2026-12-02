@@ -4012,7 +4012,7 @@ test('Mare exploration quests cover ten routes and fifty real site card goals',(
   }
   assert.ok(block.includes('after = prev')&&block.includes('difficulty = stage')&&block.includes('kind = "discover_card"'));
   // 지역 의뢰는 지정 항구로 제한하고 장별 의뢰는 별도 진행 조건을 보존한다.
-  assert.ok(service.includes('if quest.exploreSite and not quest.chapter and quest.portId ~= state.portId then return false end'));
+  assert.ok(service.includes('if quest.exploreSite and not quest.chapter and quest.portId ~= state.portId then return false, "지정 항구에서 의뢰를 확인해 주세요" end'));
   assert.ok(service.includes('if quest.chapter and quest.portId and state.portId ~= quest.portId then return 0 end'));
   assert.ok(view.includes('fieldQuest = fieldQuest')&&view.includes('view.quests.fieldRoutes = {}'));
   assert.ok(client.includes('현장 의뢰: ')&&client.includes('세계 탐험 · %d대 항로')&&client.includes('view.quests.routeCount or 10')&&view.includes('for _ in routeIds do view.quests.routeCount += 1 end'));
@@ -5082,6 +5082,41 @@ test('Studio collects reviewed runtime observations and retains critical abort b
   }
   assert.ok(script.includes("failureRecord.screenshotFiles=images.map(image=>path.basename(image.path))"));
   assert.ok(script.includes("failureRecord.continuation='ABORT_REQUIRED'"));
+});
+
+test('Studio continues reviewed menu diagnostics only through a verified reset boundary',()=>{
+  const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decision=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const cases=[
+    [steps.findIndex((row,i)=>row.code?.includes('FACILITY_TAB_RUNTIME_PASS:map')&&steps[i+1]?.name==='tab_map'),"AssistantCommand:34: attempt to index nil with 'Parent'"],
+    [steps.findIndex((row,i)=>row.code?.includes('DOCK_ART_SIZE_NOT_RESPONSIVE:')&&steps[i+1]?.code?.includes("Tab_battle")),'AssistantCommand:30: DOCK_ART_SIZE_NOT_RESPONSIVE:Menu_route']
+  ];
+  for(const [i,error] of cases){
+    assert.ok(i>=0);
+    const row=steps[i];
+    assert.equal(decision(error,steps,i,row,true,false,true),true);
+    assert.equal(decision(error+' MCP timeout: tools/call',steps,i,row,true,false,true),false);
+    assert.equal(decision(error,steps,i,{...row,code:row.code+' workspace:SetAttribute("x",1)'},true,false,true),false);
+    const blocked=steps.slice();blocked[i+1]={type:'click_from_luau'};
+    assert.equal(decision(error,blocked,i,row,true,false,true),false);
+    assert.equal(decision(error,steps,i,row,true,false,false),false);
+  }
+});
+
+test('Studio guards live main at launch and archives stale evidence without current promotion',()=>{
+  const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const launch=workflow.indexOf('STUDIO_STALE_SOURCE_AT_LAUNCH');
+  const capture=workflow.indexOf('Start-Process -FilePath $studio');
+  const archive=workflow.indexOf('STUDIO_MAIN_FRESHNESS=$env:STUDIO_MAIN_FRESHNESS');
+  assert.ok(launch>=0&&launch<capture&&capture<archive);
+  assert.ok(workflow.includes('$sourceSha -cne $env:GITHUB_SHA -or $sourceSha -cne $currentMain'));
+  assert.ok(workflow.includes('$currentMain -ceq $sourceSha -and [string]$report.sourceRevision -ceq $sourceSha'));
+  assert.ok(workflow.includes('let result = staleSource || qaStage'));
+  assert.ok(workflow.includes('if (!portBatch && !staleSource)'));
+  assert.ok(workflow.includes('latest: (portBatch || staleSource) ? (prior.latest || null) : record'));
+  assert.ok(workflow.includes('if (!staleSource && !portBatch &&'));
 });
 
 // [주민 관절 복구] 기존 자동 갱신 잠금 해제가 검증돼야 다음 모션을 검사한다.

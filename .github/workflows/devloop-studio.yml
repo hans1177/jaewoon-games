@@ -564,7 +564,19 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           # [후보 PR 검사] 본 저장소 main 대상의 네모트론 격리 브랜치인지 사전 검증.
-          $sourceSha = (& git -C 'main' rev-parse HEAD).Trim()
+          $sourceSha = ([string](& git -C 'main' rev-parse HEAD)).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sourceSha -cnotmatch '^[a-f0-9]{40}$') { throw 'STUDIO_CHECKOUT_SHA_UNVERIFIED' }
+          # [최신 메인] 후보·공용 모션의 고정 소스는 기존 검증을 유지하고 일반 게임 촬영만 최신 main과 대조한다.
+          $checkMainFreshness = $env:STUDIO_CANDIDATE_REF -eq '' -and -not $env:STUDIO_MOTION_ATOM
+          if ($checkMainFreshness) {
+            $currentMain = ([string](& gh api "repos/$env:GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')).Trim()
+            if ($LASTEXITCODE -ne 0 -or $currentMain -cnotmatch '^[a-f0-9]{40}$') { throw 'STUDIO_MAIN_SHA_UNVERIFIED' }
+            if ($sourceSha -cne $env:GITHUB_SHA -or $sourceSha -cne $currentMain) {
+              Write-Host "STUDIO_STALE_SOURCE_AT_LAUNCH=$sourceSha current=$currentMain"
+              throw 'STUDIO_STALE_SOURCE_AT_LAUNCH'
+            }
+            Write-Host "STUDIO_MAIN_SOURCE_FRESH_AT_LAUNCH=$sourceSha"
+          }
           if ($env:STUDIO_CANDIDATE_REF -ne '') {
             $prJson = & gh pr view $env:STUDIO_CANDIDATE_REF --repo $env:GITHUB_REPOSITORY --json headRefName,headRefOid,baseRefName,baseRefOid,state,headRepositoryOwner
             if ($LASTEXITCODE -ne 0) { throw 'STUDIO_CANDIDATE_PR_NOT_FOUND' }
@@ -968,6 +980,23 @@ jobs:
           Write-Host "STUDIO_QA_FRAMES=$($frames.Count)"
           Write-Host "STUDIO_QA_CHECKLIST_STEPS=$stepsState CLICKS=$clicksState FRAMES=$framesState CONSOLE=$consoleState MODELS=$modelState MEDIA=$mediaState FEATURES=$featureState"
           
+          # [촬영 소스 증거] 촬영 중 main이 바뀌어도 과거 회차는 보관하고 최신 검사·자동수리에는 사용하지 않는다.
+          $env:STUDIO_MAIN_FRESHNESS = 'NOT_APPLICABLE'
+          $env:STUDIO_MAIN_SHA_AT_ARCHIVE = ''
+          if ($checkMainFreshness) {
+            $currentMain = ([string](& gh api "repos/$env:GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')).Trim()
+            if ($LASTEXITCODE -ne 0 -or $currentMain -cnotmatch '^[a-f0-9]{40}$') {
+              $env:STUDIO_MAIN_FRESHNESS = 'UNVERIFIED'
+            } else {
+              $env:STUDIO_MAIN_SHA_AT_ARCHIVE = $currentMain
+              $env:STUDIO_MAIN_FRESHNESS = if ($currentMain -ceq $sourceSha -and [string]$report.sourceRevision -ceq $sourceSha) { 'CURRENT' } else { 'STALE' }
+            }
+            Write-Host "STUDIO_MAIN_FRESHNESS=$env:STUDIO_MAIN_FRESHNESS source=$sourceSha current=$env:STUDIO_MAIN_SHA_AT_ARCHIVE"
+            if ($env:STUDIO_MAIN_FRESHNESS -ne 'CURRENT') {
+              $qaStage = 'STUDIO_EXECUTION'
+              $qaSignature = 'STUDIO_SOURCE_REVISION_' + $env:STUDIO_MAIN_FRESHNESS
+            }
+          }
           # [기존 아카이브] 이전 무료 모델의 사용량과 재시도 제한을 보존한다.
           $designBranch = "nemotron-mare-design-$env:GITHUB_RUN_ID"
           # [저장] 기존 report.json·checks.json 및 회차별 검사 기록을 보존한다.
@@ -1016,6 +1045,8 @@ jobs:
           const scriptIdentity = scriptName.replace(/\\/g, '/');
           const previous = history.find(row => row.kind === kind && row.scriptIdentity === scriptIdentity && Number(row.portBatch || 0) === portBatch);
           const report = JSON.parse(fs.readFileSync(path.join(out, 'report.json'), 'utf8').replace(/^\uFEFF/, ''));
+          const mainFreshness = process.env.STUDIO_MAIN_FRESHNESS || 'NOT_APPLICABLE';
+          const staleSource = mainFreshness === 'STALE' || mainFreshness === 'UNVERIFIED';
           const summary = report.summary || {};
           const errors = Array.isArray(report.errors) ? report.errors : ['STUDIO_ERRORS_INVALID'];
           const script = fs.existsSync(scriptFile) && fs.statSync(scriptFile).isFile()
@@ -1145,14 +1176,14 @@ jobs:
             && Number(summary.capturedFrames) >= Number(summary.plannedFrames)
             && Number(summary.successfulClicks || 0) + Number(summary.skippedOptionalClicks || 0)
               === Number(summary.plannedClicks || 0);
-          let result = qaStage || errors.length || !requiredDone || rows.some(row => row.status === 'FAIL') ? 'FAIL' : 'PASS';
+          let result = staleSource || qaStage || errors.length || !requiredDone || rows.some(row => row.status === 'FAIL') ? 'FAIL' : 'PASS';
           if (deep && result === 'PASS' && Object.values(audits).some(status => status !== 'PASS'))
             result = 'UNVERIFIED';
           const captureArtifact = {name: 'studio-frames-' + runId, retentionDays: 1, runId};
           const link = 'https://github.com/' + repo + '/actions/runs/' + runId;
           // [동일 장면 자동수리] 실행 스크립트의 원본 경로/해시를 실제 소스 커밋과 대조한다.
           let scriptPath = null, scriptSha256 = null;
-          if (!portBatch && /^[a-f0-9]{40}$/.test(report.sourceRevision || '') && report.sourceRevision === process.env.GITHUB_SHA &&
+          if (!staleSource && !portBatch && /^[a-f0-9]{40}$/.test(report.sourceRevision || '') && report.sourceRevision === process.env.GITHUB_SHA &&
               /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(scriptIdentity)) {
             try {
               const root = path.join(process.env.GITHUB_WORKSPACE || '', 'main');
@@ -1166,6 +1197,7 @@ jobs:
             } catch { /* 출처를 확인하지 못한 경우 자동수리/동일 장면 재검증의 근거로 사용하지 않는다. */ }
           }
           const checks = {runId, kind, scriptIdentity, scriptPath, scriptSha256, portBatch: portBatch || null, sourceRevision: report.sourceRevision || '', result, captureArtifact,
+            mainFreshness, mainShaAtArchive: process.env.STUDIO_MAIN_SHA_AT_ARCHIVE || null,
             failureStage: qaStage || null, failureSignature: qaSignature || null,
             summary, errors, compositeErrors: report.compositeErrors || null, directiveCoverage, audits, steps: rows,
             screenshotComparison: comparisons.map(row => ({...row, url: link})),
@@ -1178,7 +1210,7 @@ jobs:
           fs.cpSync(out, folder, {recursive: true, force: true, filter: file => !imageExt.test(file)});
           fs.writeFileSync(path.join(folder, 'checks.json'), JSON.stringify(checks, null, 2) + '\n');
           // 항구 전수는 기존 복구용 최신 정밀검사 보고서를 덮어쓰지 않는다.
-          if (!portBatch) {
+          if (!portBatch && !staleSource) {
             for (const entry of fs.readdirSync(dst, {withFileTypes: true})) {
               if (entry.isFile() && (imageExt.test(entry.name) || ['report.json', 'checks.json'].includes(entry.name)))
                 fs.rmSync(path.join(dst, entry.name));
@@ -1202,6 +1234,8 @@ jobs:
             result, frames: frames.length, changedFrames: comparisons.filter(row => row.comparison === 'CHANGED_BYTES').length,
             summary, path: 'runs/' + runId};
           const merged = [record, ...history.filter(row => row.runId !== runId)];
+          // 최신 포인터의 증거는 구버전 회차가 연속 실패해도 보존한다.
+          if (staleSource && prior.latest) merged.sort((a,b) => Number(b.runId === prior.latest.runId) - Number(a.runId === prior.latest.runId));
           const kept = [];
           const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
           for (const row of merged) {
@@ -1213,9 +1247,10 @@ jobs:
             else if (/^runs\/[0-9]+$/.test(row.path || ''))
               fs.rmSync(path.join(dst, row.path), {recursive: true, force: true});
           }
-          fs.writeFileSync(indexFile, JSON.stringify({version: 1, retentionDays: 7, latest: portBatch ? (prior.latest || null) : record,
+          fs.writeFileSync(indexFile, JSON.stringify({version: 1, retentionDays: 7, latest: (portBatch || staleSource) ? (prior.latest || null) : record,
             lastDeepAt: kept.find(row => row.kind === 'deep')?.at || null, runs: kept}, null, 2) + '\n');
-          const gallery = ['# Studio QA screenshot history', '', 'Latest: [screenshots](' + link + ') | [checklist](checks.json) | [history](index.json)', 'Screenshots: 1 day Actions retention. Metadata: 7 days, full 4 runs, others 6 runs, world survey 525 batches', '',
+          const latestLink = staleSource ? (prior.latest ? 'https://github.com/' + repo + '/actions/runs/' + prior.latest.runId : '') : link;
+          const gallery = ['# Studio QA screenshot history', '', latestLink ? 'Latest: [screenshots](' + latestLink + ') | [checklist](checks.json) | [history](index.json)' : 'Latest: none | [history](index.json)', 'Screenshots: 1 day Actions retention. Metadata: 7 days, full 4 runs, others 6 runs, world survey 525 batches', '',
             '| Run | Type | Status | Frames | Changed files |', '|---|---|---|---:|---:|',
             ...kept.map(row => '| [' + row.runId + '](runs/' + row.runId + '/) | ' + row.kind + (row.portBatch ? ':' + row.portBatch : '') + ' | ' + row.result + ' | ' + row.frames + ' | ' + row.changedFrames + ' |')];
           fs.writeFileSync(path.join(dst, 'README.md'), gallery.join('\n') + '\n');
