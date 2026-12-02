@@ -1171,6 +1171,14 @@ print('MARE_ANIMAL_STRUCTURE_FIXTURES=5')
   assert.match(source,/HEAD:.*assets-wanted\.json/);
   assert.match(uploader,/registrationApproved:false,visualQualityApproved:false/);
   assert.match(workflow,/MARE_ANIMAL_PREVIEW:.*github\.event_name == 'schedule'.*\[mare-animal-preview\].*inputs\.animal_preview == true.*inputs\.studio_regrant != true/);
+  // 여러 커밋 push 및 최신 main 체크아웃과 무관하게 실제 이벤트 전후 트리를 비교한다.
+  assert.ok(workflow.includes("github.event_name == 'push' && env.MARE_ANIMAL_PREVIEW != 'true'"));
+  assert.ok(workflow.includes('PUSH_BEFORE: $'+'{{ github.event.before }}'));
+  assert.ok(workflow.includes('PUSH_AFTER: $'+'{{ github.sha }}'));
+  assert.ok(workflow.includes('git diff --no-renames --name-only "$PUSH_BEFORE" "$PUSH_AFTER" -- tools/devloop/assets_wanted.py .github/workflows/owner-mare-essentia-assets.yml'));
+  assert.ok(workflow.includes("echo 'MARE_ANIMAL_PREVIEW=true' >> \"$GITHUB_ENV\""));
+  assert.ok(workflow.includes('MARE_SOURCE_PREVIEW_RANGE_UNAVAILABLE'));
+  assert.ok(!workflow.includes('github.event.head_commit.modified'));
   assert.equal((workflow.match(/always\(\) && env\.MARE_ANIMAL_PREVIEW == 'true'/g)||[]).length,2);
   assert.match(workflow,/if \[\[ "\$MARE_ANIMAL_PREVIEW" == "true" \]\]; then/);
 });
