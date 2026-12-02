@@ -5953,7 +5953,6 @@ test('주점 활동은 단일 메뉴에 통합하고 기존 항구 진입 및 �
   const visit=board.split('if page == "visit" then')[1].split('-- 4) 소문에서 나온 선택 사건')[0];
   assert.ok(!harbor.includes('if page == "tavern" then'));
   assert.ok(!harbor.includes('{ "주점", "tavern", "crew" }'));
-  assert.ok(harbor.includes('local rows = math.ceil(5 / cols)'));
   for(const action of ['Rumor','Feast','BuyMap','TavernRumor','TavernDrink','TavernTalk','TavernStranger']) {
     assert.ok(visit.includes('call("'+action+'"'),action);
     assert.equal(game.split('call("'+action+'"').length-1,1,action);
@@ -5963,4 +5962,31 @@ test('주점 활동은 단일 메뉴에 통합하고 기존 항구 진입 및 �
   assert.ok(visit.includes('일반 소문 듣기'));
   assert.match(game,/if tabId == "harbor" and sectionPage == "tavern" then\s+tabId = "board"\s+H\.tavernMenuPage = "visit"/);
   assert.match(game,/elseif tabId == "board" then\s+tabId = "quest"\s+sectionPage = "tavern"/);
+});
+
+test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 항구의 기존 진입을 보존한다', () => {
+  const game=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
+  const harbor=game.split('function RENDERERS.harbor()')[1].split('function RENDERERS.crew()')[0];
+  const market=game.split('function RENDERERS.market()')[1].split('function RENDERERS.route()')[0];
+  const guild=market.split('if page == "guild" then')[1].split('if page == "news" then')[0];
+  const news=market.split('if page == "news" then')[1].split('-- 거래소 등록 수량')[0];
+  assert.ok(harbor.includes('local rows = math.ceil(4 / cols)'));
+  assert.ok(!harbor.includes('if page == "trade" then'));
+  assert.ok(!harbor.includes('길드 의뢰 보드'));
+  assert.ok(harbor.includes('call("Resupply", { what = "both" })'));
+  assert.ok(harbor.includes('call("SetAuto", { key = "supplies", value = v })'));
+  assert.ok(market.includes('{ "guild", "길드 의뢰" }'));
+  assert.ok(market.includes('{ "news", "교역 소식" }'));
+  assert.ok(!market.includes('if page == "guild" and not hasGuild'));
+  assert.ok(guild.includes('if hasGuild then'));
+  assert.ok(guild.includes('for _, b in view.board or {} do'));
+  for(const action of ['AcceptContract','TurnInContract','AcceptBounty','TurnInBounty']) {
+    assert.ok(guild.includes('call("'+action+'"'),action);
+    assert.equal(game.split('call("'+action+'"').length-1,1,action);
+  }
+  assert.ok(news.includes('call("BuyRareLot", {})'));
+  assert.equal(game.split('call("BuyRareLot"').length-1,1);
+  for(const name of ['TradeFunRank','TradeFunRareLot','TradeFunFestivals','TradeFunRival']) assert.ok(news.includes(name),name);
+  assert.match(game,/if tabId == "harbor" and sectionPage == "trade" then\s+tabId = "market"\s+sectionPage = "news"/);
+  assert.match(game,/elseif tabId == "market" and table.find\(\{ "guild", "board", "post", "news", "mail" \}, sectionPage\) then\s+H\.marketPage = sectionPage/);
 });
