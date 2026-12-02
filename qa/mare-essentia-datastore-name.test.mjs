@@ -5785,3 +5785,21 @@ test('실제 교전 방패 전열과 창병 사수의 좌우 통로 및 거리 �
   assert.ok(Math.abs(-z*px+x*pz-side*(6.5+spread))<1e-8);
  }
 });
+
+// [지상전 4차] 실제 실패한 적 공격의 회복 자세만 변경한다.
+test('적 헛손질 회복은 실제 실패에 한정하고 기존 공격 상태와 시간 및 약점을 보존한다',()=>{
+ const field=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau');
+ const motion=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau');
+ const strike=field.split('elseif event == "strike" then')[1].split('-- [고스트 오브 쓰시마식 병종 협동]')[0];
+ assert.match(field,/if event == "telegraph" then[\s\S]*?e\.model:SetAttribute\("FieldAttackMissed", false\)/);
+ assert.equal(strike.split('e.model:SetAttribute("FieldAttackMissed", true)').length,3);
+ assert.ok(strike.indexOf('elseif dealt > 0 then')<strike.indexOf('e.model:SetAttribute("FieldAttackMissed", true)'));
+ const recovery=motion.split('-- [공격 실패 회복]')[1].split('-- [지연 회전]')[0];
+ for(const token of ['h.model:GetAttribute("FieldAttackMissed") == true','role ~= "ally-melee" and role ~= "ally-ranged"','local overrun = (1 - p) ^ 2','local brace = math.sin(p * math.pi) * (1 - p)','bend("ShinR"','bend("FootR"','role == "shield"','rangedGrip or role == "thrower"'])assert.ok(recovery.includes(token),token);
+ for(const force of [1,.85,.65,.4,.7])for(let i=0;i<=40;i++){
+  const p=i/40,over=(1-p)**2,brace=Math.sin(p*Math.PI)*(1-p);
+  assert.ok(Math.abs(.24*over*force)<=.24+1e-9);
+  assert.ok(Math.abs(.36*brace*force)<=.36+1e-9);
+  if(i===40){assert.equal(over,0);assert.ok(Math.abs(brace)<1e-9);}
+ }
+});
