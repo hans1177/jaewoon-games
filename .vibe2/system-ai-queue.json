@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "company-system-ai-queue",
-  "policy": "FULL_PROCESS_EXTERNAL_AI_VIBE_COLLABORATION_WITH_VIBE_CAUSAL_LEARNING",
+  "policy": "PRIMARY_AI_SUPERVISED_FREE_EXTERNAL_AI_SYSTEM_WORK",
   "worker": "tools/company-system-ai-worker.mjs",
   "tasks": [
     {
@@ -160172,7 +160172,7 @@
     },
     {
       "id": "marketing-seed-roblox-simulator-tycoon-i-adopt-me-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -160214,12 +160214,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:46896848023:1",
+      "reservedAt": "2026-12-02T14:04:40.303Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -160840,15 +160840,16 @@
         "failed-strategy-fingerprint:4c469342755e20a7bf777690753482b98414f800ea04a71148eae8194d067bca",
         "model-output-sha256:257547ca08644e4492b61213cdfc45e68b4c5235c8c819a154378fdff7f95209",
         "system-ai-handoff-to-reservation:system-ai:46892756061:1",
-        "actions-run:46892756061"
+        "actions-run:46892756061",
+        "system-ai-handoff-to-reservation:system-ai:46896848023:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 302,
+      "impactScore": 1890,
       "impactComponents": {
         "severity": 2,
         "verifiedQaPriority": 0,
-        "blockedTaskCount": 0,
-        "recurrenceCount": 0,
+        "blockedTaskCount": 41,
+        "recurrenceCount": 41,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -160856,7 +160857,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-12-02T13:49:37.341Z"
+      "updatedAt": "2026-12-02T14:04:40.303Z"
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
@@ -304590,6 +304591,7 @@
       "department": "planning-growth-marketing",
       "taskType": "marketing",
       "gameId": "lost-world",
+      "jointDecisionRequired": true,
       "goal": "Create the current non-financial growth/marketing execution package for lost-world (lost-world). Lifecycle phase: PRE_RELEASE. Primary surface: STORE_POSITIONING_AND_LAUNCH_PREP. Use only current game facts and evidence. Separate observed facts from hypotheses. Produce usable title/short-description/store-message options, icon/thumbnail creative direction, screenshot/trailer shot list, organic discovery actions, creator/community outreach angles, own-portfolio cross-promotion hooks, activation/retention hypotheses, metrics and stop conditions. Do not invent released features, player counts, retention, revenue or popularity. Do not change game balance, economy or gameplay source. No paid spend, purchase, financial transaction, account login, social posting, or external irreversible action. Return the package in the assigned marketing JSON file. This is an execution artifact, not a policy document.",
       "responsibleFiles": [
         "company-learning/marketing/lost-world/latest.json"
@@ -304609,7 +304611,21 @@
         "node tools/company-growth-marketing-qa.mjs --file=company-learning/marketing/lost-world/latest.json --game-id=lost-world"
       ],
       "dependencies": [],
+      "relatedTaskIds": [],
+      "blockedTaskIds": [],
       "retries": 0,
+      "recurrenceCount": 0,
+      "failureStage": null,
+      "failureSignature": null,
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": null,
+      "knownGoodRevision": null,
+      "repairRisk": 1,
+      "sourceMutationRequired": false,
+      "sourceMutationBaseline": null,
+      "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
       "reservationId": null,
       "reservedAt": null,
@@ -304626,7 +304642,8 @@
         "learning-route:existing-vibe-learning-motor"
       ],
       "supervisorReviewRequired": true,
-      "jointDecisionRequired": true,
+      "impactScore": 0,
+      "impactComponents": null,
       "createdAt": "2026-12-02T13:57:55.240Z",
       "updatedAt": "2026-12-02T13:57:55.240Z"
     }
@@ -304802,6 +304819,5 @@
       "head": "c37db3df23c75ae8dda6bcf5d6733a108461236a",
       "createdAt": "2026-12-02T10:51:04.000Z"
     }
-  ],
-  "updatedAt": "2026-12-02T13:57:55.240Z"
+  ]
 }
