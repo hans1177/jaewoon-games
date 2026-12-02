@@ -5803,3 +5803,20 @@ test('적 헛손질 회복은 실제 실패에 한정하고 기존 공격 상태
   if(i===40){assert.equal(over,0);assert.ok(Math.abs(brace)<1e-9);}
  }
 });
+
+// [지상전 5차] 기존 역할별 기술을 순환하고 실제 시전 기술만 관절에 전달한다.
+test('지상 두목 기술 순환은 단계와 재사용 제한 및 기존 기술 모션을 보존한다',()=>{
+ const field=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau');
+ const motion=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau');
+ const table=field.split('local BOSS_SKILLS = {')[1].split('local function bossFeet')[0];
+ const roles=[...table.matchAll(/(\w+) = \{([\s\S]*?)\n\t\t\t\},/g)].map(m=>[m[1],[...m[2].matchAll(/id = "(\w+)", phase = (\d)/g)].map(v=>({id:v[1],phase:Number(v[2])}))]);
+ assert.equal(roles.length,9);
+ const pose=motion.split('-- [두목 기술별 예고]')[1].split('-- [지연 회전]')[0];
+ for(const [,p] of roles){assert.equal(p.length,4);for(const v of p)assert.ok(pose.includes('skill == "'+v.id+'"'),v.id);}
+ for(const token of ['candidate.id ~= e.lastBossSkill and candidate.phase <= phase','now >= (e.skillReady[candidate.id] or 0)','candidate.phase == phase and not e.skillReady[candidate.id]','e.lastBossSkill = sk.id','e.skillReady[sk.id] = now + sk.cd','if e.bossCast and st == "ANTICIPATION" then e.bossCast.id','elseif st == "ATTACK" and now < (e.bossImpactUntil or 0)'])assert.ok(field.includes(token),token);
+ for(const [,p] of roles)for(let phase=1;phase<=4;phase++)for(let mask=1;mask<16;mask++)for(let last=0;last<4;last++){
+  const opts=p.filter((v,i)=>v.phase<=phase&&(mask&(1<<i)));if(!opts.length)continue;
+  let selected=opts[0];for(let step=1;step<=4;step++){const candidate=p[(last+step)%4];if(candidate!==p[last]&&opts.includes(candidate)){selected=candidate;break;}}
+  assert.ok(opts.includes(selected));if(opts.some(v=>v!==p[last]))assert.notEqual(selected,p[last]);
+ }
+});
