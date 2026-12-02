@@ -1789,6 +1789,13 @@ test('실제 해도 촬영은 장식이 포함된 공통 제목과 선택 상태
   assert.ok(step.code.includes('d.Visible'));
   assert.ok(step.code.includes('b:GetAttribute("SelectedSection")== (order==2)'));
   assert.ok(step.code.includes('assert(found,"ROUTE_CHART_CONTENT_MISSING")'));
+  if(step.code.includes('FACILITY_TAB_RUNTIME_PASS:map')){
+   assert.ok(step.code.includes('local route=assert('));
+   assert.ok(step.code.includes('local strip=route.Parent'));
+   assert.ok(step.code.includes('route.AbsoluteSize.X>=44 and route.AbsoluteSize.Y>=44'));
+   assert.ok(step.code.includes('local p=route.AbsolutePosition local w=route.AbsoluteSize'));
+   assert.doesNotMatch(step.code,/\bbutton\b/);
+  }
  }
 });
 
@@ -2554,4 +2561,23 @@ test('모바일 교역 조선 함대 카드 조작판은 기존 기능과 좁은
  for(const tab of ['hub','deck','battle'])assert.ok(hub.includes('H.openDeck(true, "'+tab+'")'));
  const war=game.split('function RENDERERS.war()')[1].split('function RENDERERS.battle()')[0];
  for(const token of ['WarOperationFilters','c.blocked == nil and w == nil','filter == "ready"','filter == "recent"','call("WarStart"','call("WarNext")'])assert.ok(war.includes(token),token);
+});
+
+test('마레 메뉴 20개 실제 버튼 경계·스크롤·겹침 종합검사 유지',()=>{
+  const base='roblox-games/mare-essentia/tools/devloop/studio-scripts/';
+  const steps=JSON.parse(fs.readFileSync(base+'mare-menus.json','utf8'));
+  const audits=steps.filter(s=>s.code?.startsWith('local tab=')&&s.code.includes('MENU_AUDIT tab='));
+  assert.equal(audits.length,20);
+  assert.equal(new Set(audits.map(s=>s.code.split('\n')[0])).size,20);
+  for(const s of audits)for(const token of ['AbsoluteWindowSize','AbsoluteCanvasSize','CanvasPosition','ScrollingEnabled','ScrollingDirection','ClipsDescendants','d.Active and d.Interactable','<44','overlap+=1','unreachable+=1','not d.TextFits'])assert.ok(s.code.includes(token),token);
+  for(const token of ['MENU_AUDIT_COUNT','MENU_LAYOUT_DEFECT','tonumber(buttons)==0','tonumber(overlap)','tonumber(unreachable)'])assert.ok(steps.at(-1).code.includes(token),token);
+});
+test('마레 주민 실제 두 항구 이동 접지·관절 연속 측정',()=>{
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-resident-life.json','utf8'));
+  const observations=steps.filter(s=>s.code?.includes('NPC_GROUND_OBSERVED'));
+  assert.equal(observations.length,2);
+  for(const s of observations){
+    for(const token of ['GetTagged("MareResident")','ResidentGroundLeft','ResidentGroundRight','ResidentGroundDifference','workspace:Raycast','PointToObjectSpace','task.wait(0.18)','NPC_GROUND_MOVEMENT_EVIDENCE_MISSING','NPC_GAIT_STALL','NPC_FOOT_CONTACT_ERROR','SLOPE_NOT_OBSERVED'])assert.ok(s.code.includes(token),token);
+    assert.doesNotMatch(s.code,/SetAttribute|:PivotTo\(|:Destroy\(/);
+  }
 });
