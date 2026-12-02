@@ -1764,7 +1764,14 @@ test('Mare field skill cannot accidentally complete exploration and region cards
   assert.match(field,/local observedCardId = if found > 0 then opts\.fieldCheckpoint\.cardId else nil/);
   assert.ok(field.indexOf('local observedCardId = if found > 0') < field.indexOf('local function finish(result)'));
   assert.match(field,/local recorded = not opts\.onCheckpoint or opts\.onCheckpoint\(i, recordCard\)/);
-  assert.match(field,/pcall\(opts\.onFinish, result, observedCardId, earnedPractice, fieldStreakResult\)/);
+  assert.match(field,/pcall\(opts\.onFinish, result, observedCardId, earnedPractice, fieldStreakResult, linkedSiteId\)/);
+  // 연결맵 인수를 추가해도 숙련·연타·발견 보상은 기존 서버 정산을 거친다.
+  assert.match(game,/onFinish = function\(result, observedCardId, gainedPractice, streakRecord, linkedSiteId\)/);
+  assert.match(game,/committed = call\("FieldPracticeCommit", \{ siteId = s\.id, runId = fieldRunId, hits = gainedPractice or \{\}/);
+  assert.match(game,/local settled = call\("Explore", \{ siteId = s\.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId \}\)/);
+  assert.match(game,/if allowed and committed and committed\.ok and settled and settled\.ok and view and view\.player and view\.player\.portId == s\.portId then/);
+  assert.match(game,/if site\.id == linkedSiteId and site\.portId == s\.portId and site\.unlocked and site\.left > 0 then destination = site; break end/);
+  assert.match(game,/H\.startField\(destination\)/);
   assert.match(field,/for _, id in \(opts\.observableCards or \{\}\) do/);
   assert.match(field,/local targetCard = if #availableCards > 0 then KnowledgeCards\.ById/);
   assert.match(field,/if special and rareTrace then/);
