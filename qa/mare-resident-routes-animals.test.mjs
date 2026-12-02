@@ -250,7 +250,7 @@ test('일과형 주민은 승인된 다음 모퉁이만 미리 바라보고 왕�
 test('주민은 주인공과 같은 실제 15개 관절 채널 및 손목 반응을 사용하고 보행 접지를 보존한다',()=>{
   const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
   for(const pin of ['LeftWrist = "leftWrist"','RightWrist = "rightWrist"','joint.Part0 ~= nil and joint.Part1 ~= nil','not channels[key] or joint:IsA("AnimationConstraint")','NpcJointChannels','channelCount == 15','local wristLag = math.sin(w - 0.45)','local handBeat = math.sin(t * 2.1 - 0.45)','math.exp(-28 * poseDt)','math.exp(-25 * poseDt)','math.exp(-22 * poseDt)','blend.gaitEffort','local pelvisShift','if moving and (motor == m.leftLeg or motor == m.rightLeg']) assert.ok(pose.includes(pin),pin);
-  for(const pin of ['if moving then w.travelled = (w.travelled or 0) + delta.Magnitude end','if fullMotion or (motionEye - where).Magnitude < motionRange then','delta.Magnitude / math.max(dt, 0.001) / 5.2','walked / math.max(dt, 0.001) / 5.2'])assert.ok(scene.includes(pin),pin);
+  for(const pin of ['w.travelled = (w.travelled or 0) + delta.Magnitude','if fullMotion or (motionEye - where).Magnitude < motionRange then','delta.Magnitude / math.max(dt, 0.001) / 5.2','walked / math.max(dt, 0.001) / 5.2'])assert.ok(scene.includes(pin),pin);
   let cases=0;
   for(const dt of [1/20,1/30,1/60,1/120])for(const start of [.12,.5,1])for(const goal of [.12,.5,1]){
     let effort=start;
@@ -317,3 +317,22 @@ test('주민 경사 보정은 양발 지지 비율과 회전 한도를 유지하
   assert.equal(cases,3000);
 });
 
+
+
+test('주민 보행은 수평 이동 속도와 누적 위상 및 작업 자세 전환을 사용한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['Vector3.new(where.X - previous.X, 0, where.Z - previous.Z)','speed > (if w.wasWalking then 0.25 else 0.40)','math.clamp(angle, -5.5 * dt, 5.5 * dt)','math.max(0.60, 0.42 + 0.58 * moveEffort)','w.gaitPhase, moveEffort, gazeLead','w.gaitPhase, moveEffort)'])assert.ok(scene.includes(pin),pin);
+  for(const pin of ['or fromWalk','if fromWalk then actionBlend.initialized = false end','blendTime - blend.lastPoseTime > 0.3'])assert.ok(pose.includes(pin),pin);
+  for(const speed of [.5,1,2,3,5.2,7]){
+    let reference;
+    for(const fps of [20,30,60,120]){
+      const dt=1/fps,effort=Math.max(.12,Math.min(1,speed/5.2)),stride=Math.max(.60,.42+.58*effort);
+      let phase=0,angle=Math.PI;
+      for(let i=0;i<fps;i++){phase+=speed*dt*(2*Math.PI/5.2)/stride;const before=angle;angle-=Math.min(angle,5.5*dt);assert.ok(before-angle<=5.5*dt+1e-9&&angle>=0);}
+      if(reference===undefined)reference=phase;else assert.ok(Math.abs(phase-reference)<1e-9);
+      assert.ok(angle<1e-9);
+      assert.ok(phase>=speed*2*Math.PI/5.2-1e-9&&phase<=speed*2*Math.PI/5.2/.6+1e-9);
+    }
+  }
+  for(const speed of [.2,.3,.45]){assert.equal(speed>.4,speed===.45);assert.equal(speed>.25,speed!==.2);}
+});
