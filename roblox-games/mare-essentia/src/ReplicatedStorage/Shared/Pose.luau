@@ -3405,6 +3405,36 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
 		set(m.waist, A((if companionRun then -0.10 elseif run then -0.04 else 0) - lean * 0.4,
 			-s * (if companionRun then 0.20 else 0.13), s * (if companionRun then 0.055 else 0)))
 		set(m.neck, A(if run then 0.085 else 0, s * (if companionRun then 0.052 else 0.035), -s * (if companionRun then 0.028 else 0)))
+		-- [주민 경사지] 기존 보행 자세에만 제한된 지지발 회전과 무릎·골반 보정을 적용한다.
+		-- 이동 경로/물리 루트/동료 및 전투 자세는 건드리지 않는다.
+		if model.Name == "Villager" and not companionMove and not run and moveEffort ~= nil then
+			local normalL = model:GetAttribute("ResidentGroundLeft")
+			local normalR = model:GetAttribute("ResidentGroundRight")
+			local difference = model:GetAttribute("ResidentGroundDifference")
+			local hasGround = typeof(normalL) == "Vector3" and typeof(normalR) == "Vector3" and type(difference) == "number"
+			if hasGround or blend.groundLeft then
+				local alphaGround = 1 - math.exp(-10 * turnDt)
+				blend.groundLeft = (blend.groundLeft or Vector3.yAxis):Lerp(if hasGround then normalL else Vector3.yAxis, alphaGround)
+				blend.groundRight = (blend.groundRight or Vector3.yAxis):Lerp(if hasGround then normalR else Vector3.yAxis, alphaGround)
+				blend.groundDifference = (blend.groundDifference or 0) + ((if hasGround then math.clamp(difference, -0.5, 0.5) else 0) - (blend.groundDifference or 0)) * alphaGround
+				local frame = model:GetPivot()
+				local nl = frame:VectorToObjectSpace(blend.groundLeft)
+				local nr = frame:VectorToObjectSpace(blend.groundRight)
+				local plantL, plantR = 1 - liftL, 1 - liftR
+				local pitchL = math.clamp(math.atan2(nl.Z, math.max(nl.Y, 0.7)), -0.22, 0.22) * plantL
+				local pitchR = math.clamp(math.atan2(nr.Z, math.max(nr.Y, 0.7)), -0.22, 0.22) * plantR
+				local rollL = math.clamp(math.atan2(-nl.X, math.max(nl.Y, 0.7)), -0.18, 0.18) * plantL
+				local rollR = math.clamp(math.atan2(-nr.X, math.max(nr.Y, 0.7)), -0.18, 0.18) * plantR
+				local stepDelta = blend.groundDifference
+				local kneeL = math.max(0, stepDelta) * 0.28 * plantL
+				local kneeR = math.max(0, -stepDelta) * 0.28 * plantR
+				if m.leftAnkle then m.leftAnkle.Transform *= A(pitchL * (if m.leftAnkle:GetAttribute("NpcPitchSign") == -1 then -1 else 1), 0, rollL) end
+				if m.rightAnkle then m.rightAnkle.Transform *= A(pitchR * (if m.rightAnkle:GetAttribute("NpcPitchSign") == -1 then -1 else 1), 0, rollR) end
+				if m.leftKnee then m.leftKnee.Transform *= A(-kneeL * (if m.leftKnee:GetAttribute("NpcPitchSign") == -1 then -1 else 1), 0, 0) end
+				if m.rightKnee then m.rightKnee.Transform *= A(-kneeR * (if m.rightKnee:GetAttribute("NpcPitchSign") == -1 then -1 else 1), 0, 0) end
+				if m.root then m.root.Transform *= CFrame.new(0, -math.max(kneeL, kneeR) * 0.35, 0) * A(0, 0, math.clamp(stepDelta * 0.12, -0.06, 0.06)) end
+			end
+		end
 		-- [몸 좌우 기울기] 착지한 쪽에 허리 힘을 싣고 목으로 균형을 잡는다.
 		if m.waist then m.waist.Transform = m.waist.Transform * A(0, 0, -s * 0.024) end
 		if m.neck then m.neck.Transform = m.neck.Transform * A(0, 0, s * 0.014) end
