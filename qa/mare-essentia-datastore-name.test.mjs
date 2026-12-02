@@ -195,7 +195,7 @@ test('시설 메뉴는 왼쪽 세로 레일과 본문을 분리한다', () => {
   assert.match(layout,/content\.Position = UDim2\.fromOffset\(bodyX, bodyY\)/);
   assert.match(layout,/content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.match(layout,/H\.tabWidth = tabWidth/);
-  assert.match(layout,/H\.tabStrip\.CanvasSize = UDim2\.fromOffset\(0, total\)/);
+  assert.match(layout,/H\.tabStrip\.CanvasSize = if rail then UDim2\.fromOffset\(0, total\) else UDim2\.fromOffset\(total, 0\)/);
   assert.match(layout,/H\.tabStrip\.ScrollingEnabled = total > viewport/);
   assert.match(source,/tabLayout\.Wraps = false/);
   assert.match(tabs,/mkButton\(H\.tabStrip, TAB_NAME\[id\]/);
@@ -5240,8 +5240,11 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   assert.match(source,/headerLabel\.Font = Enum\.Font\.GothamBold/);
   assert.match(source,/mastheadSize\.MinTextSize = 15/);
   assert.match(source,/H\.tabStrip\.ScrollingDirection = Enum\.ScrollingDirection\.Y/);
-  assert.match(layout,/H\.tabStrip\.CanvasSize = UDim2\.fromOffset\(0, total\)/);
-  assert.match(layout,/local bodyX = if tabs then railW \+ 12 else 6/);
+  assert.match(layout,/H\.tabStrip\.CanvasSize = if rail then UDim2\.fromOffset\(0, total\) else UDim2\.fromOffset\(total, 0\)/);
+  assert.match(layout,/local bodyX = if tabs and rail then railW \+ 12 else 6/);
+  assert.match(layout,/local rail = not \(grp\.name == "교역" and width <= height\)/);
+  assert.match(layout,/list\.FillDirection = if rail then Enum\.FillDirection\.Vertical else Enum\.FillDirection\.Horizontal/);
+  assert.match(layout,/H\.tabStrip\.ScrollingDirection = if rail then Enum\.ScrollingDirection\.Y else Enum\.ScrollingDirection\.X/);
   assert.doesNotMatch(layout,/currentTab == "trade" and width|local ledger/);
   for (const [width,height,count] of [[320,600,6],[390,700,3],[600,280,3],[740,390,6],[832,384,6],[1024,768,6]]) {
     const railW=width<600?Math.min(78,Math.max(58,Math.floor(width*.19))):width<700?mobile.RailCompact:Math.max(mobile.RailMin,Math.min(mobile.RailMax,Math.floor(width*mobile.RailRatio)));
@@ -5275,11 +5278,48 @@ test('교역·조선의 상세 메뉴는 중복 머리줄을 줄이고 승인 �
   const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
   const trade=source.slice(source.indexOf('local function openTradeHall()'),source.indexOf('function openYardHall()'));
   const yard=source.slice(source.indexOf('function openYardHall()'));
-  assert.match(trade,/local narrow = width < 640/);
-  assert.match(trade,/local headH = if message ~= "" then \(if compactTrade then 72 else 92\) else \(if compactTrade then 44 else 52\)/);
+  assert.match(trade,/local narrow = mainInner\.AbsoluteSize\.X <= mainInner\.AbsoluteSize\.Y or width < 500 or \(compactTrade and \(width < 624 or height < 220\)\)/);
+  assert.match(trade,/local headH = if message ~= "" and not scrollToast then \(if compactTrade then 72 else 92\) else \(if compactTrade then 44 else 52\)/);
   assert.doesNotMatch(trade,/local title = mkLabel\(top, "교역 장부 · "/);
   assert.match(trade,/commonStatus\.Size = UDim2\.fromOffset\(if backToList then math\.max\(90, width - 112\) else cashWidth, 36\)/);
-  assert.match(trade,/local listWidth = if narrow then availableW else math\.floor\(availableW \* 0\.43\)/);
+  assert.match(trade,/local listWidth = if narrow then availableW else math\.floor\(availableW \* 0\.60\)/);
+  assert.match(trade,/local desk = mkBox\(root, UDim2\.new\(0, inset, 1, -deskH - 4\)/);
+  assert.match(trade,/list\.Size = UDim2\.new\(0, listWidth, 1, -menuY - deskReserve/);
+  assert.match(trade,/detail\.Size = UDim2\.new\(0, detailWidth, 1, -menuY - 8 - deskReserve\)/);
+  assert.doesNotMatch(trade,/\b(?:inlineDesk|sideDesk)\b/);
+  assert.match(trade,/local deskVisible = sel ~= nil and \(not narrow or detailOpen\)/);
+  assert.match(trade,/local deskReserve = if deskVisible then deskH \+ 8 else 0/);
+  assert.match(trade,/desk\.Visible = deskVisible/);
+  assert.match(trade,/local receipt = mkLabel\(if compactRowDesk then top else desk/);
+  assert.match(trade,/local compactRowDesk = compactTrade and narrow and availableW >= 400/);
+  assert.match(trade,/toastLbl\.Parent = detail/);
+  for(const width of [300,360,460,600,650,760,1000]) {
+    const available=width-24, narrow=width<500, list=narrow?available:Math.floor(available*.60), detail=narrow?available:available-list-8;
+    assert.ok(list>=200 && detail>=160);
+    if(available>=600) {
+      const quantityEnd=4+3*47+62, receiptStart=210, receiptEnd=available-220, buyStart=available-216;
+      assert.ok(quantityEnd<=receiptStart && receiptEnd<=buyStart && receiptEnd-receiptStart>=170);
+      assert.ok(available-72+68<=available);
+    }
+  }
+  for(const [width,height,portrait] of [[450,170,false],[490,180,false],[550,230,false],[610,260,false],[640,175,false],[650,260,false],[760,280,false],[300,450,true],[350,560,true]]) {
+    const available=width-24, compact=height<330;
+    const narrow=portrait||width<500||(compact&&(width<624||height<220));
+    const compactRow=compact&&narrow&&available>=400, single=available>=600&&!compactRow;
+    const deskH=compactRow?54:single?72:height<530?132:158;
+    for(const message of [false,true]) for(const detailOpen of [false,true]) {
+      const visible=!narrow||detailOpen, reserve=visible?deskH+8:0;
+      const scrollToast=compactRow&&visible&&height<220&&message;
+      const menuY=(message&&!scrollToast?(compact?72:92):(compact?44:52))+12;
+      assert.ok(height-menuY-8-reserve>=36, [width,height,message,detailOpen]);
+      if(narrow&&!detailOpen) assert.equal(reserve,0);
+      if(compactRow) {
+        const actionW=Math.min(100,Math.floor((available-216)/3)-4);
+        assert.ok(actionW>=44 && available-3*(actionW+4)>=207);
+        assert.ok(5+44<=deskH && width-112>=288);
+      }
+    }
+  }
   assert.match(trade,/leave\.Visible = backToList/);
   assert.match(yard,/modelIcon\(button, "FacilityArt", entry\[3\], nil, 22, entry\[1\]\)/);
   assert.match(yard,/icon\.Name = "YardTabIcon"/);
@@ -5857,4 +5897,37 @@ test('양발 지형 보정은 실제 충돌 표면과 보행 위상 및 제한�
   const L=1-Math.max(0,-plant)*.85,R=1-Math.max(0,plant)*.85;
   assert.ok(Math.abs((a+.14*x)*L)<=.43400001&&Math.abs(.28*x*R)<=.16800001&&Math.min(L,R)>=.14999999);
  }
+});
+
+test('해전 동료 초상 터치와 지원 우선 표시 및 전투 아이콘 내부 효과', () => {
+  const root='roblox-games/mare-essentia/src/';
+  const game=readText(root+'StarterPlayer/Game.client.luau');
+  const naval=readText(root+'ReplicatedStorage/Shared/NavalBattle.luau');
+  const fx=readText(root+'ReplicatedStorage/Shared/BattleButtonFx.luau');
+  assert.match(game,/memberId = member\.id, name = member\.name, role = member\.role/);
+  assert.match(naval,/elseif adviceLine:GetAttribute\("NavalDutyActive"\) then return false/);
+  assert.match(naval,/if duty\.id == data\.memberId then status =/);
+  assert.match(naval,/navalSay\("crew:" \.\. tostring\(data\.memberId or index\), status, os\.clock\(\), nil, nil, data\)/);
+  assert.match(naval,/task\.delay\(if support then 2\.8 elseif crew then 3\.2 else 5\.5/);
+  assert.match(naval,/adviceShown\.serial == serial/);
+  assert.match(fx,/local old = icon:FindFirstChild\("BattleButtonPressRing"\)/);
+  assert.match(fx,/ring\.Parent = icon/);
+  assert.doesNotMatch(fx,/ring\.Parent = button/);
+  assert.match(fx,/Size = UDim2\.fromScale\(0\.9, 0\.9\)/);
+  assert.match(fx,/scale\.Scale = 1\.08/);
+});
+
+test('항구와 지상 동료 초상은 실제 상태를 표시하고 지원 대사를 보호한다', () => {
+  const root='roblox-games/mare-essentia/src/';
+  const game=readText(root+'StarterPlayer/Game.client.luau');
+  const field=readText(root+'ReplicatedStorage/Shared/FieldScene.luau');
+  assert.match(game,/local statusOnly = entry\.cat == "status"/);
+  assert.match(game,/if not statusOnly then recent\[entry\.text\] = os\.clock\(\) end/);
+  assert.match(game,/if statusOnly or game:GetService\("GuiService"\)\.ReducedMotionEnabled then/);
+  assert.match(game,/if st\.seatId == member\.id then/);
+  assert.match(game,/speak\(member, \{ cat = "status", text = jobs\.Categories\[role\]\.name/);
+  assert.match(field,/local ready = status:GetAttribute\("SupportReady"\) == true/);
+  assert.match(field,/local gauge = status:GetAttribute\("FieldSupportGauge"\)/);
+  assert.match(field,/face\.Visible = portrait ~= nil and portrait\.id ~= nil/);
+  assert.match(field,/dialogueFrame\.Visible and dialogueFrame:GetAttribute\("FieldSupportLine"\) and not isSupport then return end/);
 });

@@ -5748,13 +5748,13 @@ function FieldScene.start(opts)
 				if dialogueFrame.Visible and dialogueFrame:GetAttribute("FieldSupportLine") and not isSupport then return end
 				dialogueFrame:SetAttribute("FieldSupportLine", isSupport)
 				local portrait = opts.allyPortraits and opts.allyPortraits[id]
-				face.Visible = portrait ~= nil
-				if portrait then
+				face.Visible = portrait ~= nil and portrait.id ~= nil
+				if face.Visible then
 					face.Image = "rbxassetid://" .. tostring(portrait.id)
 					face.ImageRectOffset = portrait.offset or Vector2.zero
 					face.ImageRectSize = portrait.size or Vector2.zero
 				end
-				local inset = if portrait then 50 else 12
+				local inset = if face.Visible then 50 else 12
 				speakerLabel.Position = UDim2.fromOffset(inset, 5)
 				speakerLabel.Size = UDim2.new(1, -inset - 8, 0, 21)
 				speechLabel.Position = UDim2.fromOffset(inset, 27)
@@ -12512,7 +12512,12 @@ function FieldScene.start(opts)
 					ui.face.AutoButtonColor = false
 					ui.face.Activated:Connect(function()
 						if pl.companionDialogue and not finished and not status:GetAttribute("FieldSupportVisualActive") then
-							pl.companionDialogue(member.id, member.name, ui.role, ui.statusText.Text, false)
+							local ready = status:GetAttribute("SupportReady") == true
+							local gauge = status:GetAttribute("FieldSupportGauge")
+							local detail = if ready then "자동 지원 준비 완료" else "자동 지원 대기"
+							if type(gauge) == "number" then detail ..= string.format(" · 지원 %d%%", math.floor(gauge)) end
+							local category = if JobSkills.Categories[ui.role] then ui.role else JobSkills.categoryOf(ui.role)
+							pl.companionDialogue(member.id, member.name, JobSkills.Categories[category].name, detail, false)
 						end
 					end)
 				end

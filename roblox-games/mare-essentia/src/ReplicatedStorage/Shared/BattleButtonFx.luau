@@ -9,7 +9,9 @@ local Fx = {}
 -- 대비가 필요한 순간에만 아이콘 내부에서 짧은 반응을 표시한다.
 function Fx.press(button, accent)
 	if not (button and button.Parent) then return end
-	local old = button:FindFirstChild("BattleButtonPressRing")
+	local icon = button:FindFirstChild("FieldButtonIcon") or button:FindFirstChild("NavalButtonArtwork") or button:FindFirstChild("FieldIconMedallion")
+	if not icon or not icon.Visible then return end
+	local old = icon:FindFirstChild("BattleButtonPressRing")
 	if old then old:Destroy() end
 	local ring = Instance.new("Frame")
 	ring.Name = "BattleButtonPressRing"
@@ -18,12 +20,12 @@ function Fx.press(button, accent)
 	ring.Size = UDim2.fromScale(0.78, 0.78)
 	ring.BackgroundTransparency = 1
 	ring.Active = false
-	ring.ZIndex = button.ZIndex + 8
+	ring.ZIndex = icon.ZIndex + 2
 	Instance.new("UICorner", ring).CornerRadius = UDim.new(1, 0)
 	local stroke = Instance.new("UIStroke", ring)
 	stroke.Color = accent or Color3.fromRGB(255, 214, 110)
 	stroke.Thickness = 2
-	ring.Parent = button
+	ring.Parent = icon
 	if not GuiService.ReducedMotionEnabled then
 		TweenService:Create(ring, TweenInfo.new(0.2), { Size = UDim2.fromScale(0.9, 0.9) }):Play()
 	end
@@ -34,8 +36,8 @@ end
 
 function Fx.ready(button, accent)
 	if not (button and button.Parent) then return end
-	local icon = button:FindFirstChild("FieldButtonIcon") or button:FindFirstChild("NavalButtonArtwork")
-	if not icon or GuiService.ReducedMotionEnabled then
+	local icon = button:FindFirstChild("FieldButtonIcon") or button:FindFirstChild("NavalButtonArtwork") or button:FindFirstChild("FieldIconMedallion")
+	if not icon or not icon.Visible or GuiService.ReducedMotionEnabled then
 		Fx.press(button, accent)
 		return
 	end
