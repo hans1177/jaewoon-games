@@ -1732,3 +1732,19 @@ test('Vibe5.9 combines complementary verified concepts after an activated counte
   assert.ok(!candidate.selectedVerifiedCombination?.evidenceIds.includes('other-mode'));
  }
 });
+
+test('Vibe5.9 candidate audit includes newly introduced call and state dependencies without writing source',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-projected-regression-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const source='let hp=100;\nlet mana=50;\nfunction hit(){hp-=10;}\nfunction charge(){mana-=5;}\nfunction manaHud(){return mana;}\nfunction unrelated(){return 1;}\n';
+ fs.writeFileSync(path.join(root,'game.js'),source);
+ const edit={path:'game.js',find:'hp-=10;',replace:'hp-=10;charge();'};
+ const audit=evaluateVibe59OfflinePatchEvidence({candidate:{edits:[edit],vibe59CodeKind:'STATE_RULE'},sourceRoot:root,responsibleFiles:['game.js'],target:'web'}).vibe59OfflineAudit;
+ assert.ok(!audit.dependencyEvidence[0].downstreamPaths.some(route=>route.includes('charge')));
+ assert.ok(audit.projectedDependencyEvidence[0].downstreamPaths.some(route=>route.join('>')==='hit>charge'));
+ assert.ok(audit.dependentRegressionTargets[0].functions.includes('manaHud'));
+ assert.ok(!audit.dependentRegressionTargets[0].functions.includes('unrelated'));
+ assert.equal(audit.runtimeVerified,false);
+ assert.equal(audit.writableScopeExpansionAllowed,false);
+ assert.equal(fs.readFileSync(path.join(root,'game.js'),'utf8'),source);
+});
