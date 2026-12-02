@@ -126,3 +126,39 @@ test('기존 카드 후보 등록 통로가 신규 검수 원본과 고정 드�
   assert.ok(wf.includes("len(raw)!=candidate['bytes']"));
   assert.ok(wf.includes("CARD_DROPBOX_PR_ORIGINAL_MISMATCH"));
 });
+
+test('드롭박스 원본 증빙 부족은 해당 모델만 보류하고 정상 등록 계획은 계속한다',()=>{
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const start=uploader.indexOf('const proofMessage = String(error.message);');
+  const end=uploader.indexOf('continue;',start)+9;
+  assert.ok(start>=0&&end>start);
+  const execute=new Function('rows','console',
+    'const planFailures=[],plan=[]; for(const row of rows){const {kind,name,f,sourceLicense,portOriginalModel,characterFinish,derivedVegetation,stagedLondon}=row; try{if(row.error)throw new Error(row.error);}catch(error){'+uploader.slice(start,end)+'} plan.push(kind+"/"+name);}return {planFailures,plan};');
+  const logs=[];
+  const logger={error:(...args)=>logs.push(args)};
+  const make=(kind,name,code,extra={})=>({kind,name,f:name+'.glb',portOriginalModel:kind==='Town',characterFinish:kind==='People',derivedVegetation:false,stagedLondon:false,
+    sourceLicense:{license:'PROJECT_ORIGINAL_ART',author:'hans1177 (owner)',source:'dropbox:/Vibe2Transfer/inbox/'+kind+'/'+name+'.glb',sha256:'a'.repeat(64)},
+    error:code?code+':'+name+'.glb':null,...extra});
+  const town=make('Town','wafrica_house_1','ORIGINAL_MODEL_SOURCE_METADATA_INVALID');
+  const people=make('People','acc_china_guanmao','R15_CHARACTER_PBR_PROOF_REQUIRED');
+  const valid=make('Town','verified',null);
+  const result=execute([town,people,valid],logger);
+  assert.equal(result.planFailures.length,2);
+  assert.deepEqual(result.plan,['Town/verified']);
+  assert.ok(logs.every(row=>row[0]==='MARE_DROPBOX_MODEL_REVIEW_REQUIRED'));
+  for(const row of [
+    {...town,error:'PORT_ORIGINAL_GLB_OR_HASH_MISMATCH:'+town.f},
+    {...people,error:'R15_PROJECT_APPEARANCE_PROOF_INVALID:'+people.f},
+    {...town,error:'HTTP 403'},
+    {...town,error:'EACCES'},
+    {...town,sourceLicense:null},
+    {...town,sourceLicense:{...town.sourceLicense,sourceSha256:'b'.repeat(64)}},
+    {...town,sourceLicense:{...town.sourceLicense,source:'https://unknown.example/model'}},
+    {...people,sourceLicense:{...people.sourceLicense,sha256:'bad'}}
+  ])assert.throws(()=>execute([row,valid],logger));
+  assert.equal(execute([{...town,derivedVegetation:true,sourceLicense:null},valid],logger).planFailures.length,1);
+  assert.equal(execute([{...town,stagedLondon:true,sourceLicense:null},valid],logger).planFailures.length,1);
+  assert.ok(uploader.includes('const failures = [...planFailures];'));
+  assert.ok(uploader.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
+  assert.ok(uploader.includes('REGISTRATION_INCOMPLETE'));
+});
