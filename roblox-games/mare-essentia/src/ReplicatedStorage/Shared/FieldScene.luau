@@ -5875,8 +5875,8 @@ function FieldScene.start(opts)
 	-- [모바일 3버튼] 승인 원형 원화를 유지하면서 공격·회피·무기교체 반원 간격을 확보한다.
 	-- 파티 HUD와 분리하고 짧은 가로화면은 버튼 크기를 줄여 화면 아래에 안전하게 넣는다.
 	local attackBtn = btn(gui, "", Color3.fromRGB(177, 57, 43),
-		UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.X >= 720 and workspace.CurrentCamera.ViewportSize.Y >= 360 then 116 else MobileUI.AttackNormal) else 82,
-			if compactTouch then MobileUI.AttackCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.X >= 720 and workspace.CurrentCamera.ViewportSize.Y >= 360 then 116 else MobileUI.AttackNormal) else 82),
+		UDim2.fromOffset(if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82,
+			if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82),
 		UDim2.new(1, if compactTouch then -76
 			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 and workspace.CurrentCamera.ViewportSize.X < 650 then -76
 			elseif visualMobile then -95 else -88,
@@ -10736,8 +10736,8 @@ function FieldScene.start(opts)
 	-- 동일 반원에서 공격·회피의 확장 터치 영역과 실제 원형이 떨어지도록 간격을 계산했다.
 	do
 		local wbtn = btn(gui, "교체", Color3.fromRGB(65, 83, 105),
-			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.X >= 720 and workspace.CurrentCamera.ViewportSize.Y >= 360 then 80 else MobileUI.AuxNormal) else 60,
-				if compactTouch then MobileUI.AuxCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.X >= 720 and workspace.CurrentCamera.ViewportSize.Y >= 360 then 80 else MobileUI.AuxNormal) else 60),
+			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
+				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
 			if compactTouch then UDim2.new(1, -68, 1, -315)
 				elseif visualMobile then UDim2.new(1,
 					-175,
@@ -10888,8 +10888,8 @@ function FieldScene.start(opts)
 	-- [회피 버튼] 화면 아래 공격 왼쪽에 두고 중앙 파티창·보조 버튼과 입력 면적을 분리한다.
 	do
 		local b = btn(gui, "", Color3.fromRGB(32, 141, 144),
-			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.X >= 720 and workspace.CurrentCamera.ViewportSize.Y >= 360 then 96 else MobileUI.DodgeNormal) else 70,
-				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then (if workspace.CurrentCamera.ViewportSize.X >= 720 and workspace.CurrentCamera.ViewportSize.Y >= 360 then 96 else MobileUI.DodgeNormal) else 70),
+			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70,
+				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70),
 			if compactTouch then UDim2.new(1, -62, 1, -202)
 				elseif visualMobile then UDim2.new(1, -235, 1,
 					if workspace.CurrentCamera.ViewportSize.Y < 330 then -67 else -106)
@@ -12587,7 +12587,8 @@ function FieldScene.start(opts)
 				local cardBottom = top + MobileUI.CompanionPortraitHeight
 				if gui:FindFirstChild("FieldAllyStatus2") then cardBottom += MobileUI.CompanionRow end
 				local available = height - 18 - cardBottom - MobileUI.Gap
-				local padSize = math.clamp(available, MobileUI.StickMin, MobileUI.MapNormal)
+				local preferred = if viewport.X > viewport.Y then math.clamp(viewport.Y - MobileUI.FieldStickReserve, MobileUI.StickMin, MobileUI.MapNormal) else MobileUI.MapNormal
+				local padSize = math.min(preferred, math.max(available, MobileUI.StickMin))
 				pad.Position = UDim2.new(0, if width > height and available < MobileUI.StickMin then 226 else 28, 1, -18)
 				pad.Size = UDim2.fromOffset(padSize, padSize)
 			end
