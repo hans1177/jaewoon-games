@@ -10348,9 +10348,13 @@ function PortScene.build(info, onFacility)
 					local rightValid = rightHit and rightHit.Normal.Y > 0.7 and math.abs(rightHit.Position.Y - w.contactFloorY) <= 1.25
 					if leftValid and rightValid then
 						local leftY, rightY = leftHit.Position.Y, rightHit.Position.Y
-						local leftBottom = left.Position.Y - left.Size.Y * 0.5
-						local rightBottom = right.Position.Y - right.Size.Y * 0.5
-						local support = math.clamp(0.5 + (rightBottom - leftBottom) * 1.5, 0.25, 0.75)
+						-- 회전한 신발의 실제 최저점과 각 지면 간격으로 지지발을 판단한다.
+						local lc, lh = left.CFrame, left.Size * 0.5
+						local rc, rh = right.CFrame, right.Size * 0.5
+						local leftBottom = lc.Position.Y - math.abs(lc.RightVector.Y) * lh.X - math.abs(lc.UpVector.Y) * lh.Y - math.abs(lc.LookVector.Y) * lh.Z
+						local rightBottom = rc.Position.Y - math.abs(rc.RightVector.Y) * rh.X - math.abs(rc.UpVector.Y) * rh.Y - math.abs(rc.LookVector.Y) * rh.Z
+						local leftClearance, rightClearance = math.abs(leftBottom - leftY), math.abs(rightBottom - rightY)
+						local support = math.clamp(0.5 + (rightClearance - leftClearance) * 1.5, 0.25, 0.75)
 						w.contactTarget = leftY * support + rightY * (1 - support) - w.contactFloorY
 						-- [관절 접지 입력] 기존 지면 검사 주기에만 갱신한다.
 						w.model:SetAttribute("ResidentGroundLeft", leftHit.Normal)
@@ -10365,6 +10369,13 @@ function PortScene.build(info, onFacility)
 							Vector3.new(0, -6, 0), animalGround)
 						if ground and ground.Normal.Y > 0.7 and math.abs(ground.Position.Y - w.contactFloorY) <= 1.25 then
 							w.contactTarget = ground.Position.Y - w.contactFloorY
+						elseif leftValid then
+							w.contactTarget = leftHit.Position.Y - w.contactFloorY
+						elseif rightValid then
+							w.contactTarget = rightHit.Position.Y - w.contactFloorY
+						else
+							-- 이전 경사 높이가 남아 평지에서 뜨거나 가라앉지 않도록 복귀한다.
+							w.contactTarget = 0
 						end
 					end
 				end
