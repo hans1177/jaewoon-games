@@ -768,13 +768,25 @@ test('내 카드 HUD와 선장실은 기존 수집책을 공유하고 기록 원
   assert.ok(game.includes('sectionPage == "cards") then H.captainPage = sectionPage'));
   const dex = game.split('function H.renderDex(')[1].split('function RENDERERS.encyclopedia()')[0];
   assert.ok(dex.includes('hero.ScaleType = Enum.ScaleType.Fit'));
-  assert.ok(dex.includes('elseif current.combatArt then 7/10 else 4/3'));
+  assert.ok(dex.includes('local artRatio = 7/10'));
+  assert.ok(dex.includes('heroRatio.AspectRatio = 7/10'));
+  assert.ok(dex.includes('original.Image = artOf(card)'));
+  assert.ok(dex.includes('original.ScaleType = Enum.ScaleType.Fit'));
+  assert.ok(dex.includes('math.ceil(cw * 10/7) + 26'));
+  const dock = game.split('for i, d in H.DOCK do')[1].split('-- [도구 목차]')[0];
+  assert.ok(dock.includes('if d[1] == "codex" then'));
+  assert.ok(dock.includes('H.dexPlateIndex = true'));
+  assert.ok(dock.includes('openTab("encyclopedia", nil, nil, "book", true)'));
+  assert.ok(game.includes('art.Activated:Connect(function() H.showCardDetail(samples[f.id]) end)'));
+  const tile = game.split('function H.codexCardTile(')[1].split('function H.showCardDetail(')[0];
+  assert.ok(tile.includes('ratio.AspectRatio = 7/10'));
+  assert.ok(game.includes('원화를 확대해 가장자리를 자르지 않는다'));
   assert.ok(dex.includes('math.max(content.AbsoluteSize.Y - 8, artHeight)'));
   assert.ok(game.includes('art.Size = UDim2.new(1, -8, 0, if (type(current.image) == "string"'));
   for (const w of [180, 240, 320, 375, 660, 832]) {
     const cols = Math.max(1, Math.min(6, Math.floor((w+4)/132)));
     assert.ok(Math.ceil(8/cols)*64+(Math.ceil(8/cols)-1)*4 >= 64);
-    for (const ratio of [0.7, 1, 4/3]) {
+    for (const ratio of [0.7]) {
       const width=w*(w>=660?0.35:0.65), height=Math.ceil(width/ratio+210+(w<460?50:0));
       assert.ok(height>210);
     }
