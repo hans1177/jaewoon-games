@@ -2416,10 +2416,12 @@ test('주민 귀가 안전과 시설 업무 종료 시각을 함께 검증한다
  for(const token of [
   'local home = (walker.home or walker.morning) + offset',
   'not blocked(CFrame.new(home), 0, walker.model)',
-  'clearSegment(home, morning)',
-  'clearSegment(morning, market)',
-  'clearSegment(market, evening)',
-  'clearSegment(evening, home)',
+  'local legs = { { home, morning }, { morning, market }, { market, evening }, { evening, home } }',
+  'for _, leg in legs do',
+  'local ok, plan = routeBetween(leg[1], leg[2])',
+  'if not ok then clear = false; break end',
+  'if clear then',
+  'walker.dailyDetours = plans',
   'walker.home, walker.morning, walker.market, walker.evening = home, morning, market, evening',
   'if walker.mode == "schedule" then',
   'walker.model:PivotTo(CFrame.new(startAt) * (safe - safe.Position))',
@@ -2433,6 +2435,9 @@ test('주민 귀가 안전과 시설 업무 종료 시각을 함께 검증한다
   'local routine = if offShift then "rest"',
  ]) assert.ok(scene.includes(token),'퇴근 후 작업 중단 누락: '+token);
  assert.ok(!routes.includes('clearSegment(evening, morning)'),'집을 무시한 기존 귀가 동선 재발');
+ assert.ok(routes.includes('if clearSegment(a, b) then return true end'),'직선 경로 검사 누락');
+ assert.ok(routes.includes('not clearSegment(points[i], points[i + 1])'),'우회 구간 검사 누락');
+ assert.ok(routes.indexOf('if not ok then clear = false; break end') < routes.indexOf('walker.dailyDetours = plans'),'안전 검사 이전 경로 등록 금지');
 });
 
 // [주민 하루 생활] 유령 인구를 방지하고 구역별 출퇴근과 미개발 녹지를 회귀 검증한다.
@@ -2468,7 +2473,7 @@ test('시장·농경·종교 구획은 시설과 인력에 따라 달라지고 �
   'local warehouseBuilt = if districtBuildings then',
   'local stalls = math.min(if districtTouch then 4 else 6',
   'if stalls >= 2 and warehouseBuilt > 0 then',
-  'folder:SetAttribute("CityMarketStalls", stalls)',
+  'folder:SetAttribute("CityMarketStalls", actualStalls + londonExtraStalls)',
   'local stallRowZ = if info.portId == "london" then 11 elseif villageLayout == "canal" then 14',
   'local stallPitch = if info.portId == "london" then 10',
   'local festivalRowZ = 22',

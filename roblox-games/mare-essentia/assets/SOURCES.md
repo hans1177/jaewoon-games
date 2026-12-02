@@ -2735,3 +2735,10 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `people/` | acc_nordic_furhat.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_nordic_furhat.glb |
 | `people/` | acc_stone_kokoshnik.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_stone_kokoshnik.glb |
 | `town/` | wafrica_bld_market_stalls.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_bld_market_stalls.glb |
+| `town/` | wafrica_bld_well.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_bld_well.glb |
+| `town/` | wafrica_house_1.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_house_1.glb |
+| `town/` | wafrica_house_2.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_house_2.glb |
+| `town/` | wafrica_house_3.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_house_3.glb |
+| `town/` | wafrica_plaza_center.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_plaza_center.glb |
+| `town/` | wafrica_street_lamp.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_street_lamp.glb |
+| `town/` | wafrica_bld_mill.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_bld_mill.glb |
