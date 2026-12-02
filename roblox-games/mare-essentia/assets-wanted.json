@@ -15272,6 +15272,7 @@
     "registeredModelRights": 0,
     "heldUnverified": 0,
     "missingOriginal": 176,
+    "refinementCandidateCount": 5,
     "nativeRuntimeVerified": false,
     "visualQualityApproved": false,
     "cultures": [
@@ -15317,15 +15318,63 @@
       "assets": [
        {
         "assetKey": "Town/britain_house_1",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "Town/london_house_1",
+         "sourceSha256": "36ee7ccff4ee9095dfb02984845d1fdd755483d6640d0f0a9a7eaea7177a67fd",
+         "sourcePath": "assets/town/london_house_1.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "FULL_COLOR_MATERIAL",
+          "PIVOT_SCALE",
+          "NATIVE_VISUAL",
+          "COLLISION",
+          "MOBILE_PERFORMANCE"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "Town/britain_house_2",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "Town/london_house_2",
+         "sourceSha256": "c2f0cf54f63338589bfea69a564aa68223fc4299a0eab5be83295b6ed090d9c0",
+         "sourcePath": "assets/town/london_house_2.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "FULL_COLOR_MATERIAL",
+          "PIVOT_SCALE",
+          "NATIVE_VISUAL",
+          "COLLISION",
+          "MOBILE_PERFORMANCE"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "Town/britain_house_3",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "Town/london_house_3",
+         "sourceSha256": "24a2a49df771465c26a11507e8d80e580499c299663b87b5347749b00ce3d54a",
+         "sourcePath": "assets/town/london_house_3.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "FULL_COLOR_MATERIAL",
+          "PIVOT_SCALE",
+          "NATIVE_VISUAL",
+          "COLLISION",
+          "MOBILE_PERFORMANCE"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "Town/britain_bld_market_stalls",
@@ -15337,7 +15386,23 @@
        },
        {
         "assetKey": "Town/britain_street_lamp",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "Town/london_street_lamp",
+         "sourceSha256": "1ad1248f07297907392596958a78da23c70c46c860a794984a552caded6acf71",
+         "sourcePath": "assets/town/london_street_lamp.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "FULL_COLOR_MATERIAL",
+          "PIVOT_SCALE",
+          "NATIVE_VISUAL",
+          "COLLISION",
+          "MOBILE_PERFORMANCE"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "Town/britain_bld_well",
@@ -15428,7 +15493,23 @@
       "assets": [
        {
         "assetKey": "Town/creole_house_1",
-        "state": "MISSING_ORIGINAL"
+        "state": "MISSING_ORIGINAL",
+        "refinementCandidate": {
+         "sourceAssetKey": "Town/kingston_house_1",
+         "sourceSha256": "1280f4c93646828425dcb4ad63b1b30f1b1bf3488a5c8d5590f9ceab63f2df92",
+         "sourcePath": "assets/town/kingston_house_1.glb",
+         "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+         "requiredChecks": [
+          "HISTORICAL_SHAPE",
+          "FULL_COLOR_MATERIAL",
+          "PIVOT_SCALE",
+          "NATIVE_VISUAL",
+          "COLLISION",
+          "MOBILE_PERFORMANCE"
+         ],
+         "sourcePreserved": true,
+         "automaticBindingAllowed": false
+        }
        },
        {
         "assetKey": "Town/creole_house_2",
