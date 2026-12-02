@@ -5858,3 +5858,21 @@ test('양발 지형 보정은 실제 충돌 표면과 보행 위상 및 제한�
   assert.ok(Math.abs((a+.14*x)*L)<=.43400001&&Math.abs(.28*x*R)<=.16800001&&Math.min(L,R)>=.14999999);
  }
 });
+
+test('해전 동료 초상 터치와 지원 우선 표시 및 전투 아이콘 내부 효과', () => {
+  const root='roblox-games/mare-essentia/src/';
+  const game=readText(root+'StarterPlayer/Game.client.luau');
+  const naval=readText(root+'ReplicatedStorage/Shared/NavalBattle.luau');
+  const fx=readText(root+'ReplicatedStorage/Shared/BattleButtonFx.luau');
+  assert.match(game,/memberId = member\.id, name = member\.name, role = member\.role/);
+  assert.match(naval,/elseif adviceLine:GetAttribute\("NavalDutyActive"\) then return false/);
+  assert.match(naval,/if duty\.id == data\.memberId then status =/);
+  assert.match(naval,/navalSay\("crew:" \.\. tostring\(data\.memberId or index\), status, os\.clock\(\), nil, nil, data\)/);
+  assert.match(naval,/task\.delay\(if support then 2\.8 elseif crew then 3\.2 else 5\.5/);
+  assert.match(naval,/adviceShown\.serial == serial/);
+  assert.match(fx,/local old = icon:FindFirstChild\("BattleButtonPressRing"\)/);
+  assert.match(fx,/ring\.Parent = icon/);
+  assert.doesNotMatch(fx,/ring\.Parent = button/);
+  assert.match(fx,/Size = UDim2\.fromScale\(0\.9, 0\.9\)/);
+  assert.match(fx,/scale\.Scale = 1\.08/);
+});
