@@ -3588,7 +3588,8 @@ with tempfile.TemporaryDirectory() as temp:
     (root/'default.project.json').write_text(json.dumps({'tree':{'ReplicatedStorage':{'MareAssets':{'People':{}}}}}))
     for name, pbr, mismatch, broken in [('acc_ready',True,False,False),('hair_missing',False,False,False),('outfit_hash',True,True,False),('acc_broken',True,False,True)]:
         material={'pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicRoughnessTexture':{'index':0}},'normalTexture':{'index':0}} if pbr else {}
-        doc={'meshes':[{'primitives':[{'material':0,'attributes':{'TEXCOORD_0':0}}]}],'materials':[material],'textures':[{}]}
+        material['name']='hair_trim_fixture' if not pbr else 'ready_fiber'
+        doc={'meshes':[{'name':'fixture_mesh','primitives':[{'material':0,'attributes':{'TEXCOORD_0':0}}]}],'materials':[material],'textures':[{}]}
         chunk=json.dumps(doc).encode(); chunk+=b' '*((-len(chunk))%4)
         raw=struct.pack('<4sIIII',b'glTF',2,32+len(chunk),len(chunk),0x4e4f534a)+chunk+struct.pack('<II',4,0x004e4942)+b'abcd'
         if broken: raw=b'bad'
@@ -3605,6 +3606,8 @@ with tempfile.TemporaryDirectory() as temp:
     rows={r['key']:r for r in result['assets']}
     assert rows['People/acc_ready']['state']=='SOURCE_REVIEW_REQUIRED'
     assert rows['People/hair_missing']['state']=='PBR_DECLARATIONS_MISSING'
+    assert rows['People/acc_ready']['pbrMissingPrimitives']==[]
+    assert rows['People/hair_missing']['pbrMissingPrimitives']==[{'meshIndex':0,'primitiveIndex':0,'meshName':'fixture_mesh','materialIndex':0,'materialName':'hair_trim_fixture','missingChannels':['baseColorTexture','normalTexture','metallicRoughnessTexture']}]
     assert rows['People/outfit_hash']['state']=='SOURCE_HASH_MISMATCH'
     assert rows['People/acc_broken']['state']=='UNVERIFIED'
     assert rows['People/acc_ready']['originalProofState']=='HASH_VERIFIED'

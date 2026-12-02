@@ -381,6 +381,47 @@ test('품질 개선 방향: 원본을 쓰지 않고 원점 및 재질 검수 후
  assert.equal(r.status,0,r.stderr+r.stdout);
 });
 
+
+test('선박 후보: 전 함종 좌우 외판과 선수·선미의 법선 방향, 기존 정점·삼각형 수 보존', {skip: !hasNumpy}, () => {
+ const script=[
+  'import ast,math,json,sys; from pathlib import Path; import numpy as np',
+  'tree=ast.parse(Path("tools/mare-essentia-ship-v5.py").read_text(encoding="utf-8"))',
+  'cls=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=="Builder")',
+  'cls.body=[n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name in ("width","hull_cross","hull")]',
+  'ns={"np":np,"math":math,"json":json}',
+  'defs=[n for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(k,ast.Name) and k.id in ("OLD","STYLES") for k in n.targets)]',
+  'exec(compile(ast.Module(body=defs+[cls],type_ignores=[]),"hull","exec"),ns)',
+  'class Stop(Exception): pass',
+  'count=0',
+  'for e in ns["OLD"]:',
+  ' for mobile in (False,True):',
+  '  captured=[]',
+  '  for refit in (None,("basic",0)):',
+  '   b=ns["Builder"](); b.id=e["id"]; b.form=ns["STYLES"][b.id][0]; b.L,b.B,b.H=[e["targetStuds"][k] for k in ("length","beam","height")]; b.deck_y=b.B*.11; b.refit=refit; b.mobile=mobile',
+  '   parts=[]',
+  '   def add(v,f,mat): parts.append((np.asarray(v),np.asarray(f)))',
+  '   def stop(*args): raise Stop()',
+  '   b.add=add; b.path=stop',
+  '   try: b.hull()',
+  '   except Stop: pass',
+  '   assert len(parts)==7',
+  '   captured.append(parts)',
+  '  original,candidate=captured',
+  '  for i,(v,f) in enumerate(candidate):',
+  '   tri=v[f]; normal=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])',
+  '   if i<5: assert np.all(normal[:,2]*np.sign(tri[:,:,2].mean(1))>0),(e["id"],mobile,i)',
+  '   else: assert np.all(normal[:,0]*(-1 if i==5 else 1)>0),(e["id"],mobile,i)',
+  '   ov,of=original[i]',
+  '   if i>=5 or e["id"] not in ("galleon","geobukseon","nile_papyrus"):',
+  '    assert np.array_equal(v,ov) and np.array_equal(np.sort(f,axis=1),np.sort(of,axis=1))',
+  '  count+=1',
+  'assert count==72; print("HULL_NORMAL_FIXTURES=72")'
+ ].join('\n');
+ const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:30000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+ assert.match(r.stdout,/HULL_NORMAL_FIXTURES=72/);
+});
+
 test('자체 헤어 6개 실제 장식 재질 7곳 보완 및 원본 보존', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status !== 0}, () => {
  const game='roblox-games/mare-essentia';
  const names=['hair_china_female','hair_china_male','hair_korea_female','hair_colonial_female','hair_nordic_female','hair_nordic_male'];

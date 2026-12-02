@@ -2136,7 +2136,7 @@ local function residentBubble(w, show: boolean, now: number)
 		if not head or not head:IsA("BasePart") then return end
 		bb = Instance.new("BillboardGui")
 		bb.Name = "ResidentBubble"
-		bb.Size = UDim2.fromOffset(240, 118)
+		bb.Size = UDim2.fromOffset(224, 88)
 		bb.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
 		bb.AlwaysOnTop = true
 		bb.LightInfluence = 0
@@ -9235,7 +9235,7 @@ function PortScene.build(info, onFacility)
 	part(folder, Vector3.new(1.2, 1.2, 13), CFrame.new(22, 10, 0), Color3.fromRGB(90, 64, 40), Enum.Material.Wood)
 	-- [항구 간판] 클라이언트가 전달한 영문 ID 대신 기존 항구 정본의 현지화 이름을 표시한다.
 	info.harborSign = sign(folder, gate, (port and port.name or info.portName or info.portId) .. " · " .. dockGrowth.name,
-		Color3.fromRGB(150, 110, 40), 7)
+		Color3.fromRGB(150, 110, 40), 5)
 	prompt(folder, Vector3.new(60, 4, 0), "부두", "출항 준비 (지도)", "map", onFacility)
 
 	-- 내 배
