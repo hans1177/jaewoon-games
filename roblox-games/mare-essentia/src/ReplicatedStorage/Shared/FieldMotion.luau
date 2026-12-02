@@ -933,6 +933,38 @@ function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?,
 			end
 		end
 	end
+	-- [두목 기술별 예고] 실제 시전 중인 기술에만 기존 관절 자세를 분리한다.
+	-- 기술의 피해·범위·시간 및 실제 무기/모델은 FieldScene 원본 그대로.
+	if isBoss and skill and (state == "ANTICIPATION" or state == "ATTACK") then
+		local p = math.clamp(phase, 0, 1)
+		local q = if state == "ANTICIPATION" then p * p else (1 - p) ^ 2
+		if skill == "wave" or skill == "rupture" then
+			bend("UpperArmR", -0.46 * q, 0, 0)
+			bend("UpperArmL", -0.36 * q, 0, -0.08 * q)
+			bend("Chest", -0.15 * q, 0, 0)
+			bend("ShinL", -0.22 * q, 0, 0)
+		elseif skill == "charge" or skill == "ambush" or skill == "snare" then
+			bend("Spine", -0.25 * q, 0, 0)
+			bend("ThighR", 0.26 * q, 0, 0)
+			bend("ShinR", -0.28 * q, 0, 0)
+			bend("FootR", 0.16 * q, 0, 0)
+		elseif skill == "volley" or skill == "crossfire" then
+			bend("UpperArmR", -0.22 * q, 0.26 * q, 0.30 * q)
+			bend("ForearmR", -0.30 * q, 0, 0)
+			bend("HandR", -0.19 * q, 0, 0)
+			bend("Head", 0, -0.16 * q, 0)
+		elseif skill == "guard" or skill == "rally" or skill == "roar" then
+			bend("UpperArmL", -0.40 * q, 0, -0.26 * q)
+			bend("ForearmL", -0.32 * q, 0, 0)
+			bend("Chest", 0.19 * q, 0, 0)
+			bend("Head", -0.12 * q, 0, 0)
+		elseif skill == "sweep" or skill == "frenzy" then
+			bend("Spine", 0, 0.35 * q, 0)
+			bend("Chest", 0, -0.28 * q, 0)
+			bend("UpperArmR", 0, 0.22 * q, 0.18 * q)
+			bend("FootL", 0, -0.15 * q, 0)
+		end
+	end
 	-- [지연 회전] 공격 중에는 정확한 방향을 방해하지 않으며 이동/대기만 목·허리가 따라간다.
 	if state == "IDLE" or state == "RUN" then
 		local lag = h.turnLag or 0
