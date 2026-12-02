@@ -414,12 +414,27 @@ def quality_view(before, after):
 
 
 def quality_result(rows):
+    import math
     if len(rows) != 12:
         raise ValueError("12각도 비교 누락")
+    # 생성 단계와 등록 단계에서 같은 수치 검증을 사용한다.
+    # 비정상 수치 또는 문자열 승인 표시는 후보 점수로 인정하지 않는다.
+    for row in rows:
+        if not isinstance(row, dict) or type(row.get("safe")) is not bool:
+            raise ValueError("시각 비교 안전 증빙 오류")
+        for key in ("gain", "silhouetteIoU"):
+            value = row.get(key)
+            if type(value) not in (int, float) or not math.isfinite(value):
+                raise ValueError("시각 비교 수치 오류: " + key)
+        if not 0 <= row["silhouetteIoU"] <= 1:
+            raise ValueError("실루엣 일치율 범위 오류")
     gains = [r["gain"] for r in rows]
     mean = sum(gains) / len(gains)
-    return {"eligible": all(r["safe"] for r in rows) and min(gains) >= -3.0 and mean >= 0.15,
-            "meanGain": mean, "worstGain": min(gains), "minSilhouetteIoU": min(r["silhouetteIoU"] for r in rows)}
+    worst_iou = min(r["silhouetteIoU"] for r in rows)
+    if not math.isfinite(mean):
+        raise ValueError("시각 비교 평균 수치 오류")
+    return {"eligible": all(r["safe"] is True for r in rows) and worst_iou >= 0.97 and min(gains) >= -3.0 and mean >= 0.15,
+            "meanGain": mean, "worstGain": min(gains), "minSilhouetteIoU": worst_iou}
 
 
 
@@ -475,6 +490,7 @@ def improve(src, out, game, materials, size=256, rounds=3):
     digest = original["sha256"]
     out.parent.mkdir(parents=True, exist_ok=True)
     attempts, best = [], None
+    evaluated = set()
     # 원본 1회 렌더, 후보 최대 5회. 임시 가공본은 기존 보관 경로에서만 만들고 정리.
     with tempfile.TemporaryDirectory(prefix="refine-", dir=out.parent) as tmp:
         tmp = Path(tmp)
@@ -501,10 +517,18 @@ def improve(src, out, game, materials, size=256, rounds=3):
                 meta = glb_tool.refine(src, candidate, game, materials, size, passes=1, surface_strength=strength)
                 if meta["originalFiles"][0]["sha256"] != digest or hashlib.sha256(candidate.read_bytes()).hexdigest() != meta["sourceSha256"]:
                     raise ValueError("원본 또는 후보 해시 불일치")
+                # 동일 결과물은 다시 렌더하지 않고 다음 가공 강도로 이동한다.
+                # 등록기가 선택 해시의 검수 기록을 정확히 하나만 요구하므로 별도 필드로 남긴다.
+                if meta["sourceSha256"] in evaluated:
+                    row.update({"eligible": False, "duplicateCandidateSha256": meta["sourceSha256"],
+                                "decision": "REUSE_IDENTICAL_CANDIDATE_EVIDENCE"})
+                    attempts.append(row)
+                    continue
                 shots = images(candidate, tmp / ("render%d" % step))
                 rows = [{"view": v, **quality_view(a, b)} for v, a, b in zip(QUALITY_VIEWS.split(","), baseline, shots)]
                 result = quality_result(rows)
                 row.update({"candidateSha256": meta["sourceSha256"], "views": rows, **result})
+                evaluated.add(meta["sourceSha256"])
                 if result["eligible"] and (best is None or result["meanGain"] > best[0]["meanGain"]):
                     best = (row, candidate, meta, shots)
                 if not result["eligible"] and any(not r["safe"] or r["gain"] < -3 for r in rows):
