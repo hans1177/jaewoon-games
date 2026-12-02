@@ -399,9 +399,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # 신규 배정은 즉시 호출. 이미 대기 중인 작업은 실행기가 없을 때만 다시 호출한다.
-          if [ "$NEW_RECOVERY" = 0 ] && [ "$NEW_QA" = 0 ]; then
-            if ! active="$(timeout 15s gh run list --repo "$GITHUB_REPOSITORY" --workflow company-system-ai-workers.yml --limit 100 --json status,event --jq '[.[] | select(.event!="push" and .status!="completed")] | length')"; then
+          # [바이브 5.9 요청 통합] 같은 공용 예약 요청만 30초 동안 재사용한다.
+          # 예약은 최신 큐를 다시 읽으므로 신규 배정도 유실되지 않는다.
+          # 실행 중인 예약이나 개별 보안/마케팅 수동 요청은 신규 배정을 막지 않는다.
+          if [ "$NEW_RECOVERY" != 0 ] || [ "$NEW_QA" != 0 ]; then
+            if pending="$(timeout 15s gh run list --repo "$GITHUB_REPOSITORY" --workflow company-system-ai-workers.yml --event repository_dispatch --limit 100 --json status,createdAt --jq '[.[] | select(.status=="queued" or .status=="pending" or .status=="requested") | select((now - (.createdAt | fromdateiso8601)) >= 0 and (now - (.createdAt | fromdateiso8601)) <= 30)] | length')"; then
+              if [[ "$pending" =~ ^[0-9]+$ ]] && [ "$pending" -gt 0 ]; then
+                echo 'QA_COMMON_ASSIGNMENT_WAKE=COALESCED_PENDING_30S'; exit 0
+              fi
+            else
+              echo 'QA_COMMON_ASSIGNMENT_WAKE=LOOKUP_UNAVAILABLE_IMMEDIATE_DISPATCH'
+            fi
+          else
+            # 기존 대기 작업만 있으면 공용 예약이 실제로 존재하는지 확인한다.
+            if ! active="$(timeout 15s gh run list --repo "$GITHUB_REPOSITORY" --workflow company-system-ai-workers.yml --event repository_dispatch --limit 100 --json status --jq '[.[] | select(.status!="completed")] | length')"; then
               echo 'QA_COMMON_ASSIGNMENT_WAKE=RETRY_NEXT_SWEEP'; exit 0
             fi
             if [ "$active" != 0 ]; then echo 'QA_COMMON_ASSIGNMENT_WAKE=WORKER_ACTIVE'; exit 0; fi
