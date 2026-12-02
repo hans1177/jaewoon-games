@@ -3040,11 +3040,9 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 	syncIconMotion()
 	local art = button:FindFirstChild("MenuArt")
 	if facility and art then
-		local restPosition = art.Position
+		-- 클릭 효과는 회전만 담당한다. 반응형 배치의 크기/위치를 이전 고정값으로 되돌리지 않는다.
 		local pulse = hudTweenService:Create(art, TweenInfo.new(0.16, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, true), {
-			Rotation = if key == "tavern" then -9 elseif key == "route" then 8 else 0,
-			Position = restPosition - UDim2.fromOffset(0, 2),
-			Size = UDim2.fromOffset(50, 50),
+			Rotation = if key == "tavern" then -3 elseif key == "route" then 3 else 0,
 		})
 		H.dockMotion[name] = pulse
 	end
@@ -4308,6 +4306,8 @@ do
 				item.Size = UDim2.fromOffset(CW, CH)
 				local art = item:FindFirstChild("MenuArt")
 				local artSize = math.min(H.mobileUI.MainIcon, CW - 8, CH - 24)
+				-- 알림 맥동(최대 1.14배) 중에도 원화가 글자 영역을 침범하지 않는다.
+				artSize = math.floor(math.min(artSize, (CW - 8) / 1.14, (CH - 24) / 1.14))
 				if art and art:IsA("GuiObject") then
 					art.Size = UDim2.fromOffset(artSize, artSize)
 					art.Position = UDim2.new(0.5, 0, 0, 3)
