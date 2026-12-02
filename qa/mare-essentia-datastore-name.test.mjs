@@ -195,7 +195,7 @@ test('시설 메뉴는 왼쪽 세로 레일과 본문을 분리한다', () => {
   assert.match(layout,/content\.Position = UDim2\.fromOffset\(bodyX, bodyY\)/);
   assert.match(layout,/content\.Size = UDim2\.new\(1, -bodyX - 6, 1, -bodyY - bottomInset\)/);
   assert.match(layout,/H\.tabWidth = tabWidth/);
-  assert.match(layout,/H\.tabStrip\.CanvasSize = UDim2\.fromOffset\(0, total\)/);
+  assert.match(layout,/H\.tabStrip\.CanvasSize = if rail then UDim2\.fromOffset\(0, total\) else UDim2\.fromOffset\(total, 0\)/);
   assert.match(layout,/H\.tabStrip\.ScrollingEnabled = total > viewport/);
   assert.match(source,/tabLayout\.Wraps = false/);
   assert.match(tabs,/mkButton\(H\.tabStrip, TAB_NAME\[id\]/);
@@ -5240,8 +5240,11 @@ test('메뉴 글꼴과 실제 화물 막대 및 화면 비율별 탭 폭을 검�
   assert.match(source,/headerLabel\.Font = Enum\.Font\.GothamBold/);
   assert.match(source,/mastheadSize\.MinTextSize = 15/);
   assert.match(source,/H\.tabStrip\.ScrollingDirection = Enum\.ScrollingDirection\.Y/);
-  assert.match(layout,/H\.tabStrip\.CanvasSize = UDim2\.fromOffset\(0, total\)/);
-  assert.match(layout,/local bodyX = if tabs then railW \+ 12 else 6/);
+  assert.match(layout,/H\.tabStrip\.CanvasSize = if rail then UDim2\.fromOffset\(0, total\) else UDim2\.fromOffset\(total, 0\)/);
+  assert.match(layout,/local bodyX = if tabs and rail then railW \+ 12 else 6/);
+  assert.match(layout,/local rail = not \(grp\.name == "교역" and width <= height\)/);
+  assert.match(layout,/list\.FillDirection = if rail then Enum\.FillDirection\.Vertical else Enum\.FillDirection\.Horizontal/);
+  assert.match(layout,/H\.tabStrip\.ScrollingDirection = if rail then Enum\.ScrollingDirection\.Y else Enum\.ScrollingDirection\.X/);
   assert.doesNotMatch(layout,/currentTab == "trade" and width|local ledger/);
   for (const [width,height,count] of [[320,600,6],[390,700,3],[600,280,3],[740,390,6],[832,384,6],[1024,768,6]]) {
     const railW=width<600?Math.min(78,Math.max(58,Math.floor(width*.19))):width<700?mobile.RailCompact:Math.max(mobile.RailMin,Math.min(mobile.RailMax,Math.floor(width*mobile.RailRatio)));
@@ -5275,11 +5278,24 @@ test('교역·조선의 상세 메뉴는 중복 머리줄을 줄이고 승인 �
   const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
   const trade=source.slice(source.indexOf('local function openTradeHall()'),source.indexOf('function openYardHall()'));
   const yard=source.slice(source.indexOf('function openYardHall()'));
-  assert.match(trade,/local narrow = width < 640/);
+  assert.match(trade,/local narrow = mainInner\.AbsoluteSize\.X <= mainInner\.AbsoluteSize\.Y or width < 460/);
   assert.match(trade,/local headH = if message ~= "" then \(if compactTrade then 72 else 92\) else \(if compactTrade then 44 else 52\)/);
   assert.doesNotMatch(trade,/local title = mkLabel\(top, "교역 장부 · "/);
   assert.match(trade,/commonStatus\.Size = UDim2\.fromOffset\(if backToList then math\.max\(90, width - 112\) else cashWidth, 36\)/);
-  assert.match(trade,/local listWidth = if narrow then availableW else math\.floor\(availableW \* 0\.43\)/);
+  assert.match(trade,/local listWidth = if narrow then availableW else math\.floor\(availableW \* 0\.60\)/);
+  assert.match(trade,/local desk = mkBox\(root, UDim2\.new\(0, inset, 1, -deskH - 4\)/);
+  assert.match(trade,/list\.Size = UDim2\.new\(0, listWidth, 1, -menuY - deskReserve/);
+  assert.match(trade,/detail\.Size = UDim2\.new\(0, detailWidth, 1, -menuY - 8 - deskReserve\)/);
+  assert.doesNotMatch(trade,/\b(?:inlineDesk|sideDesk)\b/);
+  for(const width of [300,360,460,600,650,760,1000]) {
+    const available=width-24, narrow=width<460, list=narrow?available:Math.floor(available*.60), detail=narrow?available:available-list-8;
+    assert.ok(list>=200 && detail>=160);
+    if(available>=600) {
+      const quantityEnd=4+3*47+62, receiptStart=210, receiptEnd=available-220, buyStart=available-216;
+      assert.ok(quantityEnd<=receiptStart && receiptEnd<=buyStart && receiptEnd-receiptStart>=170);
+      assert.ok(available-72+68<=available);
+    }
+  }
   assert.match(trade,/leave\.Visible = backToList/);
   assert.match(yard,/modelIcon\(button, "FacilityArt", entry\[3\], nil, 22, entry\[1\]\)/);
   assert.match(yard,/icon\.Name = "YardTabIcon"/);
