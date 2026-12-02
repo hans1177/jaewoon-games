@@ -1089,12 +1089,13 @@ export function runIncrementalQa({ root=process.cwd(), files=[], manifest='', ca
   const executableReplay=replayPlan?.required===true&&replayPlan?.executable===true;
   const cached = diagnosticReplay||executableReplay||gameRepair?.multiplayerLifecycle?.required===true||mandatoryRepairCheck
     ? null : cache.entries?.[contentHash];
-  execFileSync('git',['diff','--check'],{cwd:root,stdio:'pipe'});
   if (!force && cached?.outcome === 'PASS') {
+    execFileSync('git',['diff','--check'],{cwd:root,stdio:'pipe'});
     return { outcome:'PASS', cached:true, spatialBlueprintQa,interfaceBlueprintQa, contentHash, changedFiles:changed, impactPlan, checks:cached.checks || [], causalReplay:cached.causalReplay||{status:'PLAN_ONLY',executed:false,canonicalQaStillRequired:true}, gameRepairQa:cached.gameRepairQa||{status:'NOT_REQUIRED',required:false,fullRegressionStillRequired:true}, architectureDrift:cached.architectureDrift||{status:'NOT_AVAILABLE',riskLevel:'LOW',score:0,signals:[],hardReject:false}, presentationQa:cached.presentationQa||{status:'NOT_REQUIRED',pass:null,checks:[],runtimeStillRequired:false,authorityExpanded:false}, graphicsReplacementQa:cached.graphicsReplacementQa||{status:'NOT_REQUIRED',required:false,actualCount:0,groundedCount:0,checks:[],authorityExpanded:false}, weatherPresentationQa:cached.weatherPresentationQa||{status:'NOT_REQUIRED',checks:[],runtimeStillRequired:false,authorityExpanded:false}, robloxStudioAssetBindingQa:cached.robloxStudioAssetBindingQa||{status:'NOT_REQUIRED',checks:[],runtimeStillRequired:false,authorityExpanded:false}, specializedVerificationQa:cached.specializedVerificationQa||{status:'NOT_REQUIRED',requestedMarkers:[],results:{},finalMarkerAuthority:'FAN_IN_ONLY',runtimeStillRequired:false,authorityExpanded:false}, durationMs:Date.now()-started, fullRegressionStillRequired:true };
   }
 
   const checks = changed.map((relative)=>deterministicCheck(root,relative));
+  execFileSync('git',['diff','--check'],{cwd:root,stdio:'pipe'});
 
   const causalReplay=runCausalReplay({root,data});
   const gameRepairQa=runGameRepairQa({root,data,causalReplay});
