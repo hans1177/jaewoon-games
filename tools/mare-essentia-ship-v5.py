@@ -183,7 +183,9 @@ class Builder:
     for k in range(N):
      a=4*k;b=a+4
      for side in (0,2):
-      f.extend([(a+side,b+side,b+side+1),(a+side,b+side+1,a+side+1)])
+      faces=[(a+side,b+side,b+side+1),(a+side,b+side+1,a+side+1)]
+      # 좌현의 정점 순서를 반전해 후보의 외향 법선을 보존한다. 승인 출력은 불변.
+      f.extend([(x,z,y) for x,y,z in faces] if self.refit and side==0 else faces)
    material=['darkwood','hull','hull2','hull','hull2'][row]
    self.add(v,f,material)
   # 유선형 선수/선미 실제 3D 닫힌 면
@@ -191,7 +193,10 @@ class Builder:
    v=[]
    for s in (-1,1):
     for lev in range(6):v.append(self.hull_cross(end,lev)[:2]+(s*self.hull_cross(end,lev)[2],))
-   self.add(v,[(i,i+1,6+i) for i in range(5)]+[(i+1,7+i,6+i) for i in range(5)],'darkwood')
+   f=[(i,i+1,6+i) for i in range(5)]+[(i+1,7+i,6+i) for i in range(5)]
+   # 선수는 +X, 선미는 -X 방향이 외측이다. 승인 원본의 면 순서는 유지한다.
+   if self.refit and end<0:f=[(x,z,y) for x,y,z in f]
+   self.add(v,f,'darkwood')
   # [선체 외판] 함종별 선수 곡선을 따라 실제 외판 접합선·리벳·세로 뼈대를 더한다.
   # 입체 선체 위에 배치하므로 단순히 선체 색을 바꾼 장식이 아니다.
   for side in (-1,1):
