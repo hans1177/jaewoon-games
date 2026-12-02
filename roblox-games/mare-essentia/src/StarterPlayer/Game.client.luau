@@ -8872,7 +8872,7 @@ local function openTradeHall()
 		if width <= 0 and workspace.CurrentCamera then width = workspace.CurrentCamera.ViewportSize.X end
 		local height = root.AbsoluteSize.Y
 		local compactTrade = height > 0 and height < 330
-		local narrow = mainInner.AbsoluteSize.X <= mainInner.AbsoluteSize.Y or width < 460
+		local narrow = mainInner.AbsoluteSize.X <= mainInner.AbsoluteSize.Y or width < 500 or (compactTrade and (width < 624 or height < 220))
         -- [작은 가로폰] 헤더와 고정 거래판을 줄여 읽을 수 있는 장부 공간을 확보한다.
         local shortScreen = root.AbsoluteSize.Y > 0 and root.AbsoluteSize.Y < 530
 		local inset = 8
@@ -8886,11 +8886,17 @@ local function openTradeHall()
 		-- [교역 머리줄] 공통 머리줄의 시설·항구 이름을 반복하지 않는다.
 		-- 자금·최근 메뉴 한 줄, 실제 거래 결과나 목록 복귀가 있을 때만 두 번째 줄.
 		local backToList = narrow and detailOpen
-		local headH = if message ~= "" then (if compactTrade then 72 else 92) else (if compactTrade then 44 else 52)
+		local compactRowDesk = compactTrade and narrow and availableW >= 400
+		local singleRowDesk = availableW >= 600 and not compactRowDesk
+		local deskVisible = sel ~= nil and (not narrow or detailOpen)
+		local scrollToast = compactRowDesk and deskVisible and height < 220 and message ~= ""
+		local headH = if message ~= "" and not scrollToast then (if compactTrade then 72 else 92) else (if compactTrade then 44 else 52)
 		local menuY = headH + 12
-		local singleRowDesk = availableW >= 600
-		local deskH = if singleRowDesk then 72 elseif shortScreen then 132 else 158
-		local deskReserve = if sel then deskH + 8 else 0
+		local deskH = if compactRowDesk then 54 elseif singleRowDesk then 72 elseif shortScreen then 132 else 158
+		local deskReserve = if deskVisible then deskH + 8 else 0
+		local rowActionW = if compactRowDesk then math.min(100, math.floor((availableW - 216) / 3) - 4) else 68
+		local deskRowY = if compactRowDesk then 5 else 11
+		local rowButtonH = if compactRowDesk then 44 else 50
 
 		-- 윗줄: 항구 이름, 코인, 화물칸, 나가기
 		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, headH), COLORS.paper)
@@ -8924,6 +8930,7 @@ local function openTradeHall()
 		commonStatus.TextTruncate = Enum.TextTruncate.AtEnd
 		commonStatus.TextXAlignment = Enum.TextXAlignment.Center
 		commonStatus.TextYAlignment = Enum.TextYAlignment.Center
+		commonStatus.Visible = not (compactRowDesk and deskVisible)
 		if showRecent then
 			local recentBtn = mkButton(top, "← " .. groupOf(recent).name, COLORS.leather,
 				UDim2.fromOffset(recentWidth, 44), function()
@@ -8936,7 +8943,7 @@ local function openTradeHall()
 		end
 		-- [중복 설명 제거] 조언은 저널에서, 거래 알림은 결과가 있을 때만 보여 준다.
 		local toastLbl = mkLabel(top, message, 15, INK_SOFT, true)
-		toastLbl.Visible = message ~= ""
+		toastLbl.Visible = message ~= "" and not scrollToast
 		toastLbl.Position = UDim2.fromOffset(12, 48)
 		toastLbl.Size = UDim2.new(1, -24, 0, if compactTrade then 24 else 40)
 		toastLbl.AutomaticSize = Enum.AutomaticSize.None
@@ -9433,12 +9440,21 @@ local function openTradeHall()
 		local specimenPx = if shortScreen then 56 else 96
 		local infoTop = specimenPx + 14
 		local detailHeight = infoTop + 584
-		detail.CanvasSize = UDim2.fromOffset(0, detailHeight)
+		local toastReserve = if scrollToast then 44 else 0
+		detail.CanvasSize = UDim2.fromOffset(0, detailHeight + toastReserve)
 		detail.ScrollingDirection = Enum.ScrollingDirection.Y
 		detail.Visible = not narrow or detailOpen
 		detail.Parent = root
 		corner(detail, 7)
-		local right = mkBox(detail, UDim2.fromOffset(0, 0), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
+		if scrollToast then
+			toastLbl.Parent = detail
+			toastLbl.Position = UDim2.fromOffset(8, 0)
+			toastLbl.Size = UDim2.new(1, -22, 0, 40)
+			toastLbl.BackgroundColor3 = COLORS.paper
+			toastLbl.BackgroundTransparency = 0
+			toastLbl.Visible = true
+		end
+		local right = mkBox(detail, UDim2.fromOffset(0, toastReserve), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
 		bookMaterial(right, "parchment", 220)
 		if sel then
 			local gi = GOOD_ICON[sel.id]
@@ -9586,13 +9602,15 @@ local function openTradeHall()
 			-- 상세 페이지를 스크롤해도 수량과 거래 버튼은 화면 아래에 남긴다.
 			local desk = mkBox(root, UDim2.new(0, inset, 1, -deskH - 4), UDim2.fromOffset(availableW, deskH), COLORS.leather)
 			desk.Name = "TradeOrderDesk"
+			desk.Visible = deskVisible
 			corner(desk, 7)
 			bookMaterial(desk, "leather", 144)
-			local receipt = mkLabel(desk, "", if shortScreen then 14 else 16, COLORS.text, false)
+			local receipt = mkLabel(if compactRowDesk then top else desk, "", if shortScreen then 14 else 16, if compactRowDesk then INK else COLORS.text, false)
+			receipt.Visible = deskVisible
 			receipt.Name = "TradeOrderReceipt"
 			receipt.TextWrapped = true
-			receipt.Position = if singleRowDesk then UDim2.fromOffset(210, 3) else UDim2.fromOffset(8, if shortScreen then 3 else 5)
-            receipt.Size = if singleRowDesk then UDim2.new(1, -430, 1, -6) else UDim2.new(1, -16, 0, if shortScreen then 34 else 38)
+			receipt.Position = if compactRowDesk then UDim2.fromOffset(4, 0) elseif singleRowDesk then UDim2.fromOffset(210, 3) else UDim2.fromOffset(8, if shortScreen then 3 else 5)
+            receipt.Size = if compactRowDesk then UDim2.fromOffset(width - 112, 44) elseif singleRowDesk then UDim2.new(1, -430, 1, -6) else UDim2.new(1, -16, 0, if shortScreen then 34 else 38)
 			receipt.AutomaticSize = Enum.AutomaticSize.None
 			receipt.TextXAlignment = Enum.TextXAlignment.Center
 			local buy, sell
@@ -9606,7 +9624,7 @@ local function openTradeHall()
 				local sellSummary = if sellQty <= 0 then (if sel.owned <= 0 then "판매 불가 · 보유 화물 없음" else "판매 불가 · 판매 한도") else string.format("판매 %d개 %s · 손익 %s", sellQty, H.commas(get), if profit == nil then "기록 없음" else string.format("%+d", profit))
 				receipt.Text = (if singleRowDesk then sel.name .. " · " .. tostring(qty) .. "개\n" else "") .. buySummary .. "\n" .. sellSummary
 				-- 구매 불가가 판매 불가를 뜻하지 않는다.
-				receipt.TextColor3 = if qty > maxBuy and sellQty <= 0 then COLORS.red else COLORS.text
+				receipt.TextColor3 = if qty > maxBuy and sellQty <= 0 then COLORS.red elseif compactRowDesk then INK else COLORS.text
 				if buy then
 					local canBuy = maxBuy >= qty
 					buy.Text = if canBuy then "구매 " .. tostring(qty) .. "개" else buyBlock
@@ -9625,8 +9643,8 @@ local function openTradeHall()
 				refreshReceipt()
 			end
 			local function quantityButton(index, label, action, enabled)
-				local b = mkButton(desk, label, COLORS.paper, if singleRowDesk then UDim2.fromOffset(if index == 4 then 62 else 44, 50) else UDim2.new(0.25, -8, 0, if shortScreen then 44 else 50), action, enabled)
-                b.Position = if singleRowDesk then UDim2.fromOffset(4 + (index - 1) * 47, 11) else UDim2.new((index - 1) / 4, 4, 0, if shortScreen then 38 else 47)
+				local b = mkButton(desk, label, COLORS.paper, if singleRowDesk or compactRowDesk then UDim2.fromOffset(if index == 4 then 62 else 44, rowButtonH) else UDim2.new(0.25, -8, 0, if shortScreen then 44 else 50), action, enabled)
+                b.Position = if singleRowDesk or compactRowDesk then UDim2.fromOffset(4 + (index - 1) * 47, deskRowY) else UDim2.new((index - 1) / 4, 4, 0, if shortScreen then 38 else 47)
 				b.TextWrapped = true
 				b.TextSize = 17
 			end
@@ -9634,13 +9652,14 @@ local function openTradeHall()
 			quantityButton(2, "+", function() setQuantity(qty + 1) end)
 			quantityButton(3, "10개", function() setQuantity(10) end)
 			quantityButton(4, "최대 구매", function() setQuantity(maxBuy) end, maxBuy > 0)
-			buy = mkButton(desk, "구매", COLORS.gold, if singleRowDesk then UDim2.fromOffset(68, 50) else UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function() if maxBuy >= qty then call("Buy", { goodId = sel.id, amount = qty }) end end, true)
-			buy.Position = if singleRowDesk then UDim2.new(1, -216, 0, 11) else UDim2.fromOffset(4, if shortScreen then 86 else 100)
+			buy = mkButton(desk, "구매", COLORS.gold, if singleRowDesk or compactRowDesk then UDim2.fromOffset(rowActionW, rowButtonH) else UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function() if maxBuy >= qty then call("Buy", { goodId = sel.id, amount = qty }) end end, true)
+			buy.Position = if singleRowDesk or compactRowDesk then UDim2.new(1, -3 * (rowActionW + 4), 0, deskRowY) else UDim2.fromOffset(4, if shortScreen then 86 else 100)
 			buy.TextWrapped = true
 			buy.TextSize = if narrow then 15 else 17
-			sell = mkButton(desk, "판매", COLORS.green, if singleRowDesk then UDim2.fromOffset(68, 50) else UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function() call("Sell", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
-			sell.Position = if singleRowDesk then UDim2.new(1, -72, 0, 11) else UDim2.new(0.71, 4, 0, if shortScreen then 86 else 100)
+			sell = mkButton(desk, "판매", COLORS.green, if singleRowDesk or compactRowDesk then UDim2.fromOffset(rowActionW, rowButtonH) else UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function() call("Sell", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
+			sell.Position = if singleRowDesk or compactRowDesk then UDim2.new(1, -1 * (rowActionW + 4), 0, deskRowY) else UDim2.new(0.71, 4, 0, if shortScreen then 86 else 100)
 			sell.TextSize = if narrow then 15 else 17
+			sell.TextWrapped = true
 			refreshReceipt()
 			-- [자동 흥정] 수동 버튼 없이 상인 전문/승선 동료가 구매 순간 협상한다.
 			local bargain = view.haggle or {}
@@ -9661,10 +9680,10 @@ local function openTradeHall()
 			alert.AutomaticSize = Enum.AutomaticSize.None
 			alert.TextWrapped = true
 			-- [흥정 미니게임] 확정 5종 중 서버 무작위 출제. 구매·판매 사이 황동 버튼.
-			local hg = mkButton(desk, if sel.lock then "흥정 잠김" elseif dealHere then tostring(bargain.deal.pct or 0) .. "% 할인 적용" elseif tried then "흥정 완료" else "흥정하기\n4~12% 할인", COLORS.gold, if singleRowDesk then UDim2.fromOffset(68, 50) else UDim2.new(0.42, -8, 0, if shortScreen then 44 else 54), function() H.openHaggle(sel.id, sel.name) end, not sel.lock and not tried and not dealHere and H.openHaggle ~= nil)
+			local hg = mkButton(desk, if sel.lock then "흥정 잠김" elseif dealHere then tostring(bargain.deal.pct or 0) .. "% 할인 적용" elseif tried then "흥정 완료" else "흥정하기\n4~12% 할인", COLORS.gold, if singleRowDesk or compactRowDesk then UDim2.fromOffset(rowActionW, rowButtonH) else UDim2.new(0.42, -8, 0, if shortScreen then 44 else 54), function() H.openHaggle(sel.id, sel.name) end, not sel.lock and not tried and not dealHere and H.openHaggle ~= nil)
 			hg.Name = "HaggleGameButton"
-			hg.Position = if singleRowDesk then UDim2.new(1, -144, 0, 11) else UDim2.new(0.29, 4, 0, if shortScreen then 86 else 100)
-			hg.TextSize = if singleRowDesk then 14 elseif narrow then 18 else 20
+			hg.Position = if singleRowDesk or compactRowDesk then UDim2.new(1, -2 * (rowActionW + 4), 0, deskRowY) else UDim2.new(0.29, 4, 0, if shortScreen then 86 else 100)
+			hg.TextSize = if singleRowDesk or compactRowDesk then 14 elseif narrow then 18 else 20
 			hg.TextWrapped = true
 			local sm = mkButton(right, "암시장 판매 · 압수 위험", COLORS.red, UDim2.new(1, -24, 0, 44), function() call("Smuggle", { goodId = sel.id, amount = math.min(qty, maxSell) }) end, maxSell > 0)
 			sm.Position = UDim2.fromOffset(12, infoTop + 316)
