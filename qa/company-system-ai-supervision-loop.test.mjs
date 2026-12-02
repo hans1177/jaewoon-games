@@ -578,8 +578,8 @@ test('system AI pressure and fan-in observations reuse the same run-list snapsho
   const block=workflow.slice(start,end);
   assert.ok(start>=0&&end>start);
   assert.equal((block.match(/actions\/runs\?per_page=100/g)||[]).length,1);
-  assert.ok(block.includes('pending_runs="$(node -e'));
-  assert.ok(block.includes('require("/tmp/system-ai-action-runs.json")'));
+  assert.ok(block.includes('pending_runs="$(jq'));
+  assert.ok(block.includes('/tmp/system-ai-action-runs.json)'));
   const fan=workflow.split('\n').find(line=>line.trim().startsWith('fan_in_wait_ms='));
   assert.ok(fan.includes("readFileSync('/tmp/system-ai-action-runs.json'"));
   assert.ok(!fan.includes('actions/runs?per_page=100'));
