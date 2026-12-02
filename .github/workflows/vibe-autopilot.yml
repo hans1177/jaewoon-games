@@ -147,8 +147,9 @@ jobs:
               echo 'STUDIO_MANUAL_REQUEST=COMMENT_QUERY_UNVERIFIED'
             fi
           else
-            rm -f build/autopilot-ledger.json
+            # 수신 원장을 읽지 못한 실행이 기존 수신 ID를 초기화하지 못하게 한다.
             echo 'STUDIO_MANUAL_REQUEST=LEDGER_UNVERIFIED'
+            exit 1
           fi
           if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' && "${manual_pending:-false}" != true ]]; then
             echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
