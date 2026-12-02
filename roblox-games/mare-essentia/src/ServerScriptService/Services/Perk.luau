@@ -634,7 +634,7 @@ return function(D, S)
 		end
 		state.talk = { name = c.name, line = line, note = table.concat(msgs, " · ") }
 		local ch = D.CompanionTalk.Choices[id]
-		if ch and state.chatted ~= state.day .. id then
+		if ch and state.chatted[id] ~= state.day then
 			state.talk.pending = id
 			state.talk.question = ch.q
 			state.talk.options = {}
@@ -650,11 +650,11 @@ return function(D, S)
 		local id = state.talk and state.talk.pending
 		local ch = id and D.CompanionTalk.Choices[id]
 		local o = ch and type(p.index) == "number" and ch.opts[p.index]
-		if not o or not table.find(state.companions, id) then
+		if not o or not table.find(state.companions, id) or state.chatted[id] == state.day then
 			return false, "대답할 수 있는 질문이 없어요"
 		end
 		local c = Sp.CompanionById[id]
-		state.chatted = state.day .. id
+		state.chatted[id] = state.day
 		local note
 		if o.kind == "bond" then
 			state.affinity[id] = math.min(Sp.MAX_AFFINITY, affinityOf(state, id) + o.amount)
@@ -720,6 +720,8 @@ return function(D, S)
 			return false, "함께하고 있지 않아요"
 		end
 		table.remove(state.companions, idx)
+		-- 해고한 동료의 미응답 질문은 닫고 호감·퀘스트·하루 보상 기록은 보존한다.
+		if state.talk and state.talk.pending == p.companionId then state.talk = nil end
 		for stId, who in state.stations do
 			if who == p.companionId then
 				state.stations[stId] = nil

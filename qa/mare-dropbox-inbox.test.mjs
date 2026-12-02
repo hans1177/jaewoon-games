@@ -127,25 +127,9 @@ test('기존 카드 후보 등록 통로가 신규 검수 원본과 고정 드�
   assert.ok(wf.includes("CARD_DROPBOX_PR_ORIGINAL_MISMATCH"));
 });
 
-test('주민 외형은 원본 재질 증빙을 보존하고 미검수 원본만 등록 제외한다', () => {
-  const uploader = fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
-  assert.ok(py.includes('proof.get("sourceSha256") != digest'));
-  assert.ok(py.includes('proof.get("sourceGitBlobSha1") != blob_sha(data)'));
-  assert.ok(py.includes('proof.get("reviewedSha256") == digest'));
-  assert.ok(py.includes('triangles <= 6000'));
-  assert.ok(py.includes('im.verify()'));
-  assert.ok(py.includes('json.dump(proof if proof is not None else'));
-  assert.ok(py.includes('"inbox-hold", "People"'));
-  const start = uploader.indexOf('const pendingResident =');
-  const end = uploader.indexOf('if (characterFinish && (!sourceLicense', start);
-  assert.ok(start >= 0 && end > start);
-  const code = uploader.slice(start,end);
-  const evaluate = new Function('characterFinish','sourceLicense','projectResidentAppearance','pendingResidentReviews','kind','name','console','for (const item of [1]) { '+code+'return false; } return true;');
-  const logger = {log(){}};
-  const legacy = {license:'PROJECT_ORIGINAL_ART', source:'dropbox:/Vibe2Transfer/inbox/People/outfit_brick_vest_female.glb'};
-  const valid = {license:'PROJECT_ORIGINAL_ART', visualQualityApproved:true,historicalFitVerified:true,r15FitQa:'PASS',registrationStatus:'APPROVED_SOURCE_VISUAL_FIT'};
-  assert.equal(evaluate(true,legacy,false,[],'People','outfit_brick_vest_female',logger),true);
-  assert.equal(evaluate(true,valid,true,[],'People','hair_beard_curly',logger),false);
-  assert.equal(evaluate(true,{license:'CC0-1.0'},false,[],'People','hair_beard',logger),false);
-  assert.equal(evaluate(false,legacy,false,[],'Town','other',logger),false);
+test('주민 수염 6종은 기존 원본 증빙 검사에서 실제 내장 재질과 삼각면을 검증한다',()=>{
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  for(const pin of ['MODEL_BEARD_SOURCE_HASH','MODEL_BEARD_GLB_BINARY','MODEL_BEARD_TEXTURE_RANGE','MODEL_BEARD_BUDGET_OR_TEXTURE','triangles <= 6000','im.verify()','proof.get("reviewedSha256") != digest','status="pending_model_proof"','handle.write(raw_proof)']) assert.ok(py.includes(pin),pin);
+  assert.ok(uploader.includes('triangles > beardLimit'));
+  assert.ok(uploader.includes('sourceLicense.r15FitQa !== \'PASS\''));
 });

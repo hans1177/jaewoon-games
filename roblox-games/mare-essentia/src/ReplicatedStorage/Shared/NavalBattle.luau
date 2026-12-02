@@ -1511,9 +1511,19 @@ function NavalBattle.play(opts)
 	local sailLabel = label(gui, "", 14, Color3.fromRGB(150, 220, 255))
 	-- 동료 조언 띠: 항해사·포수 등이 상황을 보고 한마디 (한 번에 하나, 같은 말은 두 번까지)
 	local adviceLine = label(gui, "", 14, Color3.fromRGB(255, 236, 190))
-	adviceLine.AnchorPoint = Vector2.new(0.5, 0)
-	adviceLine.Position = UDim2.new(0.5, 0, 0, 92)
-	adviceLine.Size = UDim2.fromOffset(math.min(350, battleViewport.X - 32), 30)
+	adviceLine.AnchorPoint = Vector2.zero
+	adviceLine.ClipsDescendants = false
+	adviceLine.TextXAlignment = Enum.TextXAlignment.Left
+	do
+		local function layoutAdvice()
+			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
+			local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
+			adviceLine.Position = UDim2.fromOffset(MobileUI.CompanionLeft + MobileUI.CompanionPortraitWidth + MobileUI.Gap, top)
+			adviceLine.Size = UDim2.fromOffset(math.min(160, math.max(1, width - MobileUI.CompanionLeft - MobileUI.CompanionPortraitWidth - MobileUI.Gap - 8)), MobileUI.CompanionPortraitHeight)
+		end
+		layoutAdvice()
+		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutAdvice)
+	end
 	adviceLine.TextSize = if battleViewport.X < 480 then 12 else 13
 	adviceLine.ZIndex = 25
 	adviceLine.Active = false
@@ -1531,9 +1541,9 @@ function NavalBattle.play(opts)
 		local portrait = Instance.new("ImageLabel")
 		portrait.Name = "DutyPortrait"
 		portrait.BackgroundTransparency = 1
-		portrait.Size = UDim2.fromOffset(22, 30)
-		portrait.Position = UDim2.fromOffset(3, 0)
-		portrait.ScaleType = Enum.ScaleType.Fit
+		portrait.Size = UDim2.fromOffset(MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight)
+		portrait.Position = UDim2.fromOffset(-MobileUI.CompanionPortraitWidth - MobileUI.Gap, 0)
+		portrait.ScaleType = Enum.ScaleType.Crop
 		portrait.ZIndex = 26
 		portrait.Visible = false
 		portrait.Parent = adviceLine
@@ -1610,7 +1620,7 @@ function NavalBattle.play(opts)
 				text = string.format("%s · %s · %s %.1f%%", text, support.name, if dutyField == "pump" then "피해 감소" else "지원 +", (support.rate or 0) * 100)
 			end
 		end
-		adviceLine.Text = string.format("%s%s: %s", if portrait.Visible then "　　　" else "", if support then support.companionName else opts.advisorName or "동료", text)
+		adviceLine.Text = string.format("%s: %s", if support then support.companionName else opts.advisorName or "동료", text)
 		adviceLine.BackgroundTransparency = 0.35
 		adviceLine.TextTransparency = 0
 		adviceLine.TextStrokeTransparency = 1
@@ -1895,11 +1905,13 @@ function NavalBattle.play(opts)
 			end)
 			if not ok then warn("[MareEssentia] 해전 연결 정리 오류", err) end
 		end
+		local settlement
 		table.clear(conns)
 		-- 정산 연출 실패와 무관하게 아래의 장면 정리는 반드시 수행한다.
 		local settledOk, settledErr = pcall(function()
 			if opts.onSettle and not opts.cardOnly then
-				local receipts = opts.onSettle()
+				local receipts, report = opts.onSettle()
+				settlement = report
 				if type(receipts) == "table" then
 					local lines = { repair = "선체를 고쳤소!", medic = "부상자를 치료했어요!", morale = "용기를 잃지 마세요!", supplies = "비상 보급품을 나눴소!" }
 					for _, receipt in receipts do
@@ -1911,6 +1923,104 @@ function NavalBattle.play(opts)
 				end
 			end
 		end)
+		-- [실제 해전 정산표] 서버가 종료 처리한 결과만 표시한다. 카드전·미확인 결과는 제외한다.
+		if gui.Parent and type(settlement) == "table" and not opts.cardOnly then
+			local resultOk, resultErr = pcall(function()
+				local sheet = Instance.new("Frame")
+				sheet.Name = "NavalSettlement"
+				sheet.Size = UDim2.fromScale(1, 1)
+				sheet.BackgroundColor3 = Color3.fromRGB(19, 29, 39)
+				sheet.BackgroundTransparency = 0.06
+				sheet.Active = true
+				sheet.ZIndex = 100
+				sheet.Parent = gui
+				local title = label(sheet, if settlement.outcome == "fled" then "후퇴 성공" elseif settlement.outcome == "a" then "해전 승리" elseif settlement.outcome == "b" then "해전 패배" else "해전 무승부", 24, Color3.fromRGB(250, 218, 145))
+				title.Size = UDim2.new(1, -24, 0, 36)
+				title.Position = UDim2.fromOffset(12, 4)
+				title.ZIndex = 101
+				local target = label(sheet, tostring(opts.enemyName or ""), 16, nil, false)
+				target.Size = UDim2.new(1, -24, 0, 28)
+				target.Position = UDim2.fromOffset(12, 40)
+				target.TextWrapped = true
+				target.ZIndex = 101
+				local scroll = Instance.new("ScrollingFrame")
+				scroll.Name = "NavalSettlementMetrics"
+				scroll.AnchorPoint = Vector2.new(0.5, 0)
+				scroll.Position = UDim2.new(0.5, 0, 0, 72)
+				scroll.Size = UDim2.new(1, -24, 1, -132)
+				scroll.BackgroundTransparency = 1
+				scroll.BorderSizePixel = 0
+				scroll.CanvasSize = UDim2.fromOffset(0, 0)
+				scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+				scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+				scroll.ScrollBarThickness = 5
+				scroll.ZIndex = 101
+				scroll.Parent = sheet
+				local limit = Instance.new("UISizeConstraint")
+				limit.MaxSize = Vector2.new(620, 10000)
+				limit.Parent = scroll
+				local layout = Instance.new("UIListLayout")
+				layout.Padding = UDim.new(0, 6)
+				layout.SortOrder = Enum.SortOrder.LayoutOrder
+				layout.Parent = scroll
+				local metrics = {
+					{ name = "기함 내구도", before = settlement.hullBefore, after = settlement.hullAfter },
+					{ name = "승조원", before = settlement.crewBefore, after = settlement.crewAfter },
+					{ name = "코인", delta = settlement.coinsDelta },
+					{ name = "명성", delta = settlement.fameDelta },
+				}
+				for i, metric in metrics do
+					local row = Instance.new("Frame")
+					row.LayoutOrder = i
+					row.Size = UDim2.new(1, -6, 0, if metric.before then 64 else 48)
+					row.BackgroundColor3 = Color3.fromRGB(39, 51, 62)
+					row.BorderSizePixel = 0
+					row.ZIndex = 102
+					row.Parent = scroll
+					local delta = if metric.before then metric.after - metric.before else metric.delta
+					local color = if delta < 0 then Color3.fromRGB(245, 133, 121) elseif delta > 0 then Color3.fromRGB(139, 222, 162) else Color3.fromRGB(225, 223, 214)
+					local value = if metric.before then string.format("%s  %d → %d  (%+d)", metric.name, metric.before, metric.after, delta) else string.format("%s  %+d", metric.name, delta)
+					local line = label(row, value, 17, color)
+					line.Position = UDim2.fromOffset(8, 2)
+					line.Size = UDim2.new(1, -16, 0, if metric.before then 42 else 44)
+					line.TextWrapped = true
+					line.ZIndex = 103
+					if metric.before then
+						local track = Instance.new("Frame")
+						track.Position = UDim2.new(0, 10, 1, -16)
+						track.Size = UDim2.new(1, -20, 0, 8)
+						track.BackgroundColor3 = Color3.fromRGB(86, 96, 103)
+						track.BorderSizePixel = 0
+						track.ZIndex = 103
+						track.Parent = row
+						local fill = Instance.new("Frame")
+						fill.Size = UDim2.fromScale(math.clamp(metric.after / math.max(1, metric.before), 0, 1), 1)
+						fill.BackgroundColor3 = color
+						fill.BorderSizePixel = 0
+						fill.ZIndex = 104
+						fill.Parent = track
+					end
+				end
+				local confirm = Instance.new("TextButton")
+				confirm.Name = "NavalSettlementContinue"
+				confirm.AnchorPoint = Vector2.new(0.5, 1)
+				confirm.Position = UDim2.new(0.5, 0, 1, -6)
+				confirm.Size = UDim2.new(0.8, 0, 0, 48)
+				confirm.BackgroundColor3 = Color3.fromRGB(171, 129, 65)
+				confirm.TextColor3 = Color3.fromRGB(255, 250, 234)
+				confirm.Font = Enum.Font.GothamBold
+				confirm.TextSize = 20
+				confirm.Text = "확인"
+				confirm.ZIndex = 102
+				confirm.Parent = sheet
+				local acknowledged = false
+				local connection = confirm.Activated:Connect(function() acknowledged = true end)
+				while gui.Parent and sheet.Parent and not acknowledged do task.wait(0.1) end
+				connection:Disconnect()
+				sheet:Destroy()
+			end)
+			if not resultOk then warn("[MareEssentia] 해전 정산표 표시 오류", resultErr) end
+		end
 		if not settledOk then warn("[MareEssentia] 해전 동료 정산 연출 오류", settledErr) end
 		gui:Destroy()
 		folder:Destroy()
@@ -2068,7 +2178,7 @@ function NavalBattle.play(opts)
 	end
 	speedBtn.TextSize = 12
 	speedBtn:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
-	local skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < 480 then 181 else 119),
+	local skip = mkBtn("건너뛰기", UDim2.new(0, 12, 0, if battleViewport.X < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop - 46 else MobileUI.CompanionTop - 48),
 		UDim2.fromOffset(if battleViewport.X < 480 then 56 else 76, 44), Vector2.new(0, 0)) -- [좌상단] 전술판·우측 카드 지원·왼쪽 조타와 분리
 	skip.TextSize = if battleViewport.X < 480 then 11 else 14
 	skip.TextWrapped = battleViewport.X < 480
@@ -2287,12 +2397,23 @@ function NavalBattle.play(opts)
 	-- 가상 스틱: 좌우 = 방향 전환, 위/아래 = 속도 (모바일 중심)
 	local stickBase = Instance.new("Frame")
 	stickBase.AnchorPoint = Vector2.new(0, 1)
-	stickBase.Position = UDim2.new(0, 18, 1, -18)
 	stickBase.Size = UDim2.fromOffset(if MOBILE_VFX then (if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 122, if MOBILE_VFX then (if battleViewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 122)
 	stickBase.BackgroundColor3 = Color3.fromRGB(20, 34, 54)
 	stickBase.BackgroundTransparency = 0.35
 	stickBase.BorderSizePixel = 0
+	stickBase.Active = true
 	stickBase.Parent = gui
+	do
+		local function layoutStick()
+			local size = gui.AbsoluteSize
+			local width = if size.X > 0 then size.X else battleViewport.X
+			local height = if size.Y > 0 then size.Y else battleViewport.Y
+			local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
+			stickBase.Position = UDim2.new(0, if width > height and width >= MobileUI.CompanionNarrowWidth and height - 18 - stickBase.Size.Y.Offset < top + MobileUI.CompanionPortraitHeight then 220 else 18, 1, -18)
+		end
+		layoutStick()
+		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutStick)
+	end
 	do
 		local c = Instance.new("UICorner")
 		c.CornerRadius = UDim.new(1, 0)
@@ -2319,7 +2440,7 @@ function NavalBattle.play(opts)
 	local function stickUpdate(pos)
 		local center = stickBase.AbsolutePosition + stickBase.AbsoluteSize / 2
 		local d = Vector2.new(pos.X, pos.Y) - center
-		local r = stickBase.AbsoluteSize.X / 2
+		local r = math.max(1, stickBase.AbsoluteSize.X / 2)
 		if d.Magnitude > r then
 			d = d.Unit * r
 		end
@@ -2335,7 +2456,8 @@ function NavalBattle.play(opts)
 		knob.Position = UDim2.fromScale(0.5, 0.5)
 	end
 	stickBase.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+		-- 조타 중 다른 손가락이 닿아도 최초 입력의 소유권을 유지한다.
+		if not stickTouch and (i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1) then
 			stickTouch = i
 			stickUpdate(i.Position)
 		end
@@ -2346,10 +2468,11 @@ function NavalBattle.play(opts)
 		end
 	end))
 	table.insert(conns, game:GetService("UserInputService").InputEnded:Connect(function(i)
-		if stickTouch and (i == stickTouch or i.UserInputType == Enum.UserInputType.MouseButton1) then
+		if stickTouch and (i == stickTouch or (stickTouch.UserInputType == Enum.UserInputType.MouseButton1 and i.UserInputType == Enum.UserInputType.MouseButton1)) then
 			stickRelease()
 		end
 	end))
+	table.insert(conns, game:GetService("UserInputService").WindowFocusReleased:Connect(stickRelease))
 	speedBtn.Activated:Connect(function()
 		throttle = if throttle >= 1 then 0.45 elseif throttle > 0.4 then 0 else 1
 		-- [해상 가속 광륜·섬광] 지상 무기교체와 동일하게 1회 회전하며 기존 객체만 재사용한다.
@@ -2400,6 +2523,7 @@ function NavalBattle.play(opts)
 				useSkill(sk)
 			end
 		end
+		if stickTouch then return end
 		if i.KeyCode == Enum.KeyCode.A or i.KeyCode == Enum.KeyCode.Left then
 			steerDir = -1 -- [좌현 조향] 스틱과 키보드 좌측을 일치시킨다
 		elseif i.KeyCode == Enum.KeyCode.D or i.KeyCode == Enum.KeyCode.Right then
@@ -2407,7 +2531,7 @@ function NavalBattle.play(opts)
 		end
 	end))
 	table.insert(conns, UIS.InputEnded:Connect(function(i)
-		if i.KeyCode == Enum.KeyCode.A or i.KeyCode == Enum.KeyCode.Left or i.KeyCode == Enum.KeyCode.D or i.KeyCode == Enum.KeyCode.Right then
+		if not stickTouch and (i.KeyCode == Enum.KeyCode.A or i.KeyCode == Enum.KeyCode.Left or i.KeyCode == Enum.KeyCode.D or i.KeyCode == Enum.KeyCode.Right) then
 			steerDir = 0
 		end
 	end))

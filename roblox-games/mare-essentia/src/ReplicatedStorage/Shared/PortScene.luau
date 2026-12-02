@@ -1252,7 +1252,7 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 	-- [항구 전용 주택] 해당 항구의 승인된 실물 원본이 등록된 경우에만 사용.
 	-- 등록 전에는 기존 문화권 주택 제작을 그대로 보존하며 저장·경제 값은 변경하지 않는다.
 	local residenceLevel = visualLevel or houseTier
-	local originalHouseTier = if residenceLevel >= 5 and (floors or 1) >= 3 then 3
+	local originalHouseTier = if residenceLevel >= 4 and (floors or 1) >= 3 then 3
 		elseif residenceLevel >= 3 and (floors or 1) >= 2 then 2 else 1
 	local originalHouse = if scenePortId then PortScene.cultureSlot(scenePortId .. "_house_" .. tostring(originalHouseTier)) else nil
 	-- [런던 주거 실물] 기존 1~3단계 정본을 우선하고, 아직 단계 전용본이 없을 때만
@@ -2291,7 +2291,15 @@ local function setActivityProp(w, kind)
 			held:ScaleTo(held:GetScale() * (spec[4] / axis))
 			held.Name = "NpcActivityProp"
 			held.Parent = w.model
-			local placeCF = mount.CFrame * spec[5]
+			-- [주민 실제 파지점] 원래 도구별 회전과 손 기준 배치를 유지하고 손 크기/리그 파지점 차이만 보정한다.
+			local gripShift = Vector3.zero
+			if spec[3] == "RightHand" or spec[3] == "LeftHand" then
+				local attachment = mount:FindFirstChild(spec[3] == "RightHand" and "RightGripAttachment" or "LeftGripAttachment")
+				local grip = if attachment and attachment:IsA("Attachment") then attachment.Position else Vector3.new(0, -mount.Size.Y * 0.5, 0)
+				local shift = grip - Vector3.new(0, -0.3, 0)
+				gripShift = Vector3.new(math.clamp(shift.X, -0.15, 0.15), math.clamp(shift.Y, -0.25, 0.25), math.clamp(shift.Z, -0.15, 0.15))
+			end
+			local placeCF = mount.CFrame * CFrame.new(gripShift) * spec[5]
 			if spec[6] == "tool" then
 				-- [손 물건 자동 맞춤 · 바이브 엔진 v4] 모델마다 원점·방향이 달라 손에서 어긋나던 문제:
 				-- 모델 상자의 가장 긴 축을 손 앞(-Z)으로 돌리고, 긴 길이의 30% 지점을 손에 쥔다.
@@ -2303,7 +2311,7 @@ local function setActivityProp(w, kind)
 				local rot = if cross.Magnitude > 1e-4 then CFrame.fromAxisAngle(cross.Unit, math.acos(math.clamp(longAxis:Dot(toV), -1, 1)))
 					elseif longAxis:Dot(toV) < 0 then CFrame.Angles(0, math.pi, 0) else CFrame.identity
 				local long = math.max(size.X, size.Y, size.Z)
-				local boxWorld = mount.CFrame * CFrame.new(0, -0.3, 0) * CFrame.new(toV * long * 0.3) * rot
+				local boxWorld = mount.CFrame * CFrame.new(gripShift + Vector3.new(0, -0.3, 0)) * CFrame.new(toV * long * 0.3) * rot
 				placeCF = boxWorld * rel:Inverse()
 				held:SetAttribute("PropAutoFit", "long-axis")
 			end
@@ -2434,7 +2442,16 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				held:ScaleTo(held:GetScale() * (spec.size / axis))
 				held.Name = "NpcWorkProp"
 				held.Parent = fig
-				held:PivotTo(mount.CFrame * spec.offset)
+				-- [근무 소품 파지] 활동 소품과 동일한 손의 실제 파지점 기준으로 최초 연결을 맞춘다.
+				-- 몸통에 고정하는 짐·그물 등은 원래 위치를 유지한다.
+				local gripShift = Vector3.zero
+				if spec.mount == "RightHand" or spec.mount == "LeftHand" then
+					local attachment = mount:FindFirstChild(spec.mount == "RightHand" and "RightGripAttachment" or "LeftGripAttachment")
+					local grip = if attachment and attachment:IsA("Attachment") then attachment.Position else Vector3.new(0, -mount.Size.Y * 0.5, 0)
+					local shift = grip - Vector3.new(0, -0.3, 0)
+					gripShift = Vector3.new(math.clamp(shift.X, -0.15, 0.15), math.clamp(shift.Y, -0.25, 0.25), math.clamp(shift.Z, -0.15, 0.15))
+				end
+				held:PivotTo(mount.CFrame * CFrame.new(gripShift) * spec.offset)
 				for _, mesh in parts do
 					mesh:SetAttribute("WorkPropOriginalTransparency", mesh.Transparency)
 					mesh.Anchored = false
@@ -2469,7 +2486,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			local p = fig:GetPivot().Position
 			fig:PivotTo(CFrame.lookAt(p, p + (b - a).Unit * Vector3.new(1, 0, 1)))
 		end
-		addTask(fig, { kind = kind, mode = "path", len = len, speed = speed, over = over, goodId = spec and spec.goodId })
+		addTask(fig, { kind = kind, mode = "path", len = len, speed = speed, over = over, goodId = spec and spec.goodId,
+			logisticsStops = spec and spec.logisticsStops, logisticsMarketStart = spec and spec.logisticsMarketStart })
 		return fig
 	end
 	local function pick(list) return list[rng:NextInteger(1, #list)] end
@@ -2586,7 +2604,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						if #spots > 0 then
 							local spot = spots[(i - 1) % #spots + 1]
 							-- 집 앞 골목(길 가장자리)에 선다. 집 몸체 안으로 들어가지 않는다.
-							local doorZ = spot.side * (spot.laneZ + spot.laneW * 0.5 + 1)
+							local doorZ = spot.side * (spot.laneZ + spot.approach * (spot.laneW * 0.5 + 1))
 							home = Vector3.new(spot.pos.X + rng:NextNumber(-3, 3), 0, doorZ)
 						end
 					end
@@ -2683,16 +2701,36 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 	if lvl >= 2 then
 		local made = (PortData.Ports[info.portId] and PortData.Ports[info.portId].produces) or {}
 		local n = if game:GetService("UserInputService").TouchEnabled then 1 else math.min(2, #made)
-		for i = 1, n do
-			local good = made[i]
-			if good and AssetIds["Cargo/" .. good] then
-				local z = if i == 1 then 10 else -10
-				-- 서쪽 생산 구역에서 중앙 시장까지, 시장에서 부두까지 기존 도로를 따른다.
-				local a = if i == 1 then Vector3.new(-240, 0, z) else Vector3.new(-104, 0, z)
-				local b = if i == 1 then Vector3.new(-62, 0, z) else Vector3.new(6, 0, z)
-				path(a, b, "carry", 1.6, { role = "Barbarian", hat = "cap", profession = "merchant", goodId = good })
+		local workshop, marketAccess
+		for _, access in info.districtAccess or {} do
+			if access.kind == "workshop" and not workshop then workshop = access.points end
+			if access.kind == "market" and not marketAccess then marketAccess = access.points end
+		end
+		-- 실제 건설된 시장 구획의 입구만 사용한다. 미연결 구획은 가짜 운송로를 만들지 않는다.
+		local buildings = info.sim and info.sim.buildings
+		local marketOpen = not buildings or (tonumber(buildings.market) or 0) > 0
+		local dockLanding = Vector3.new(12, 0, 0) -- 기존 해안 접안로의 육지 쪽 끝
+		local carried = 0
+		for _, good in made do
+			if carried >= n then break end
+			if not AssetIds["Cargo/" .. good] or not marketOpen or not marketAccess then continue end
+			local stops = {}
+			local marketStart = not (carried == 0 and workshop)
+			-- 첫 주민은 공방 진입로→시장, 두 번째는 시장→접안로. 상품의 생산 공정 자체는 추정하지 않는다.
+			if carried == 0 and workshop then
+				for _, point in workshop do table.insert(stops, point) end
+				for j = #marketAccess, 1, -1 do table.insert(stops, marketAccess[j]) end
+			else
+				for _, point in marketAccess do table.insert(stops, point) end
+				table.insert(stops, dockLanding)
+			end
+			local first, last = stops[1], stops[#stops]
+			if (last - first).Magnitude > 4 then
+				path(first, last, "carry", 1.6, { role = "Barbarian", hat = "cap", profession = "merchant", goodId = good, logisticsStops = stops, logisticsMarketStart = marketStart })
+				carried += 1
 			end
 		end
+		folder:SetAttribute("NpcLogisticsRequested", carried)
 	end
 
 	-- [광장 바깥 조리터] 모닥불·솥·요리 주민을 같이 옮겨 기존 조리 모션과 생활 연출을 유지한다.
@@ -4645,8 +4683,27 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	folder:SetAttribute("TownPlotSpacing", S)
 	local fw = P.S * (countryPlan and countryPlan.lot or 1) / (HOUSE_SCALE * 1.08)
 	local laneWidth = math.max(if isRoyalCity then 13 else 9, P.alley * (if isRoyalCity then 2.1 else 1.8))
+	-- 발전에 따른 수변·교역 골목 확장: 기존 최소 보행 폭을 줄이지 않는다.
+	laneWidth += (if villageLayout == "canal" then 1.5 elseif villageLayout == "grid" then 1 else 0) * (lvl - 1) / 4
 	local laneL = 2 * S + laneWidth + 12
 	local pairsN = math.min(2, math.max(1, math.floor((395 - 151) / laneL)), 1 + math.floor(lvl * 0.6))
+	-- 기존 골목 중심을 한 번만 계산해 도로·주택·주민·포장·외곽에서 공유한다.
+	local laneCenters = {}
+	do
+		local spacingRng = seeded(info.portId .. ":district-lane-spacing")
+		local slack = math.max(0, 395 - (LANE_BASE + laneOffset + pairsN * laneL + 6))
+		local spread = if villageLayout == "organic" then 10 elseif villageLayout == "terrace" then 8
+			elseif villageLayout == "canal" then 5 else 2
+		local accumulated = 0
+		for p = 0, pairsN do
+			local bend = if villageLayout == "organic" then (if p % 2 == 0 then -3 else 3)
+				elseif villageLayout == "terrace" then p * 2 else 0
+			if p > 0 then accumulated += math.min(slack / pairsN, spacingRng:NextNumber(0, spread) * (0.5 + lvl * 0.1)) end
+			laneCenters[p] = LANE_BASE + laneOffset + p * laneL + bend + accumulated
+		end
+		folder:SetAttribute("CityResidentialLaneWidth", laneWidth)
+		folder:SetAttribute("CityResidentialLaneSpan", laneCenters[pairsN] - laneCenters[0])
+	end
 	local localBlocks = info.development and info.development.blocks
 	local economicDensity = if localBlocks then math.clamp(0.8 + math.sqrt(math.max(0, localBlocks)) / 60, 0.76, 1.18) else 1
 	local moodDensity = if info.sim and info.sim.mood == "slump" then 0.88 else 1
@@ -4667,7 +4724,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	-- [6단계 외곽 확장] 최고 발전 도시는 미개발 표본을 절반으로 줄여 외곽이 시가지로 이어지게 한다.
 	if cityTier >= 6 then wildernessQuota = math.min(wildernessQuota, if wildernessTouch then 5 else 6) end
 	local wildernessPlaced, wildernessDetails, wildernessFringe, wildernessRejected = 0, 0, 0, 0
-	if identity then wildernessQuota = math.min(wildernessQuota, if wildernessTouch then 8 else 12) end
+	-- 발전이 진행된 도시에는 장식 대신 건축 가능한 빈 필지를 더 많이 남긴다.
+	if identity then wildernessQuota = math.min(wildernessQuota,
+		if wildernessTouch then ({ 8, 7, 6, 4, 3 })[lvl] else ({ 12, 10, 8, 6, 5 })[lvl]) end
 	local wildernessRng = seeded(info.portId .. ":open-land")
 	-- [입체 지형 팔레트] 자산 번호가 존재하는 무료 기존 모델만 사용한다. 허허벌판을 건물로 위장하지 않는다.
 	local openLandAssets = {
@@ -4688,12 +4747,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			{ "Terrain", "forest-flower-yellow", 4 }, { "Terrain", "forest-bush-detailed", 5 } },
 		orchard = { { "Terrain", "tree-oak", 9 }, { "Terrain", "forest-flower-yellow", 4 },
 			{ "Terrain", "forest-flower-purple", 4 }, { "Terrain", "forest-bush-detailed", 5 } },
-		fallow = { { "Terrain", "crops-wheatstagea", 5 }, { "Terrain", "Grass_Small", 4 },
-			{ "Terrain", "coast-grass-patch", 5 }, { "Terrain", "crops-wheatstageb", 5 },
+		-- 휴경지는 실제 경작 중인 밀밭으로 위장하지 않고 낮은 풀과 흙길만 사용한다.
+		fallow = { { "Terrain", "Grass_Small", 4 },
+			{ "Terrain", "coast-grass-patch", 5 }, { "Terrain", "veg_meadow_tufts", 4 }, { "Terrain", "veg_short_grass", 3 },
 			{ "Terrain", AssetIds["Terrain/ground-pathcross"] and "ground-pathcross" or "ground-pathstraight", 7 } },
 		-- [미개발 주거 녹지] 원래의 4개 생태 표본을 나무·관목·풀로 다양화한다. 건축 필지는 그대로.
-		woodland = { { "Terrain", "tree-oak", 10 }, { "Terrain", "forest-bush-detailed", 5 },
+		woodland = { { "Terrain", "tree-oak", 10 }, { "Terrain", "veg_woodland_understory", 4 },
 			{ "Terrain", "Bush_Small", 3.6 }, { "Terrain", "Grass_Small", 2.5 } },
+		-- 주거와 공공 공간에서 낮은 초목만 선택한다. 미개발 필지의 건축 권한은 그대로다.
+		garden = { { "Terrain", "veg_garden_hedge", 3 }, { "Terrain", "veg_meadow_flowers", 2.5 }, { "Terrain", "veg_short_grass", 2.5 } },
 	}
 	local agricultural = table.find(made or {}, "grain") ~= nil or table.find(made or {}, "wheat") ~= nil
 		or table.find(made or {}, "rice") ~= nil or table.find(made or {}, "maize") ~= nil
@@ -4709,8 +4771,18 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local X_END = -math.min(490, 190 + math.floor(110 * math.sqrt(areaGrowth)) + math.floor(districtOffset * 3))
 	local placedLots = {}
 	local streetsOuter = {}
-	for x = -235, X_END, -(S * 2.7 + laneWidth + 12) do
-		table.insert(streetsOuter, x)
+	-- [구획별 교차축] 같은 문화권 안에서도 항구별 블록 길이를 다르게 한다.
+	-- 기존 streetsOuter를 도로·충돌·포장·가로등이 함께 사용하므로 별도 좌표계를 만들지 않는다.
+	do
+		local streetRng = seeded(info.portId .. ":district-street-blocks")
+		local x = -235
+		local baseStep = S * 2.7 + laneWidth + 12
+		while x >= X_END do
+			table.insert(streetsOuter, x)
+			local spread = if villageLayout == "grid" then 0.035 elseif villageLayout == "canal" then 0.07
+				elseif villageLayout == "terrace" then 0.13 else 0.18
+			x -= baseStep * (1 + streetRng:NextNumber(-spread, spread))
+		end
 	end
 	-- [181항구 구역 변경] 기존 ±86 고정 중심을 버리고 종교·시장·농장 구획을 분리한다.
 	-- 원본 건설 수치와 왕궁·길·랜드마크에 대한 충돌 검사는 유지한다.
@@ -4736,7 +4808,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local side = if index == 2 then -firstSide else firstSide
 		local proposedZ = if kind == "farm" then farmZ else districtZ
 		local proposedX = if kind == "farm" then farmX else districtX
+		-- [구획 고유 배치] 종교·시장·농촌은 각각 독립 시드를 사용한다. 기존 위치는 안전한 대안으로 유지.
+		local offsetX = districtSeed:NextInteger(-12, 12)
+		local offsetZ = districtSeed:NextInteger(-8, 8)
+		local layoutShift = if kind == "farm" then 0 elseif kind == "market" and villageLayout == "canal" then 14
+			elseif kind == "religious" and villageLayout == "terrace" then -14 else 0
+		local stageShift = if kind == "market" then 2 * (lvl - 1) elseif kind == "religious" then -2 * (lvl - 1) else 0
 		local candidates = {
+			Vector3.new(proposedX + offsetX + layoutShift + stageShift, 0,
+				side * math.clamp(proposedZ + offsetZ, 345, 440 - hz)),
 			slots[index],
 			Vector3.new(proposedX + (if kind == "farm" then -24 else 20), 0, side * proposedZ),
 			Vector3.new(proposedX + (if kind == "farm" then -35 else -20), 0, side * proposedZ),
@@ -4821,8 +4901,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			if math.abs(x - a.X) < 29 + halfX and math.abs(z - a.Z) < 29 + halfZ then reserveWhy.last = "landmark" return true end
 		end
 		for _, lot in placedLots do
-			if lot ~= ignoredLot and math.abs(x - lot.X) < halfX + (lot.HX or lot.H) + 2
+			if lot == ignoredLot then continue end
+			if math.abs(x - lot.X) < halfX + (lot.HX or lot.H) + 2
 				and math.abs(z - lot.Z) < halfZ + (lot.HZ or lot.H) + 2 then reserveWhy.last = "lot:" .. tostring(lot.kind or lot.Kind or "?") return true end
+			-- 건물 본체뿐 아니라 이미 배치된 주택의 폭 4 접근 공간도 다음 필지에서 보존한다.
+			if lot.accessCenter and math.abs(x - lot.accessCenter.X) < halfX + 2
+				and math.abs(z - lot.accessCenter.Z) < halfZ + lot.accessHalfZ then
+				reserveWhy.last = "home_access"
+				return true
+			end
 		end
 		return false
 	end
@@ -4919,7 +5006,13 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					local portWorkshop = if c[1] == "workshop" and (visualLevel >= 2 or info.portId == "london")
 						then info.portId .. (if n % 2 == 0 then "_bld_carpenter" else "_bld_smithy") else nil
 					if portWorkshop and not AssetIds["Town/" .. portWorkshop] then portWorkshop = nil end
-					local appearanceStamp = table.concat({ tostring(portWorkshop), tostring(visualLevel >= 3), tostring(grade >= 2), tostring(settled) }, ":")
+					-- 정확한 용도의 기존 승인 건축 원본만 선택한다. 미등록 지역은 기존 시설을 보존한다.
+					local buildingRole = if c[7] then nil elseif c[1] == "warehouse" then (if visualLevel >= 3 then "warehouse" elseif table.find(made, "grain") or table.find(made, "wheat") then "granary" else nil)
+						elseif c[1] == "school" and visualLevel >= 3 then "school"
+						elseif c[1] == "hall" and visualLevel >= 4 then "town_hall" else nil
+					local portBuilding = if buildingRole then PortScene.cultureSlot(info.portId .. "_bld_" .. buildingRole) else nil
+					if portBuilding and not AssetIds["Town/" .. portBuilding] then portBuilding = nil end
+					local appearanceStamp = table.concat({ tostring(portWorkshop), tostring(portBuilding), tostring(visualLevel >= 3), tostring(grade >= 2), tostring(settled) }, ":")
 					if old and (not live or old.appearanceStamp == appearanceStamp or old.attemptedStamp == appearanceStamp) then
 						if old.decoration and old.decoration.Parent then old.decoration:SetAttribute("BuildTier", grade) end
 						continue
@@ -4954,15 +5047,18 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						-- [항구 지시서 공방] 해당 항구의 정확한 2단계 대장간·목공소만 기존 필지에서 선택한다.
 						-- 런던 기존 연출 유지. 등록 또는 실제 복제 실패 시 기존 개방형 공방을 유지한다.
 						local requestedWorkshop = portWorkshop
-						local ground = if portWorkshop then importedModel(siteParent, "Town", portWorkshop, at, 21, true, c[6]) else nil
-						if not ground and not (old and requestedWorkshop) then
-							portWorkshop = nil
+						local requestedBuilding = portBuilding
+						local ground = if portWorkshop then importedModel(siteParent, "Town", portWorkshop, at, 21, true, c[6])
+							elseif portBuilding then importedModel(siteParent, "Town", portBuilding, at, 21, true) else nil
+						if not ground and not (old and (requestedWorkshop or requestedBuilding)) then
+							portWorkshop, portBuilding = nil, nil
 							ground = importedModel(siteParent, "Town", "floor_base", at, 21, false, c[6])
 						end
 						if ground then
 							ground.Name = "EconomySite_" .. c[1]
 							ground:SetAttribute("IndustryGood", c[7] or "")
 							if portWorkshop then ground:SetAttribute("PortOriginalIndustry", portWorkshop) end
+							if portBuilding then ground:SetAttribute("PortOriginalCivic", portBuilding) end
 							ground:SetAttribute("PortId", info.portId)
 							ground:SetAttribute("DevelopmentTier", visualLevel)
 							-- [경제↔건축] 현재 시설 숫자만 읽어 준공 및 증축 가능 등급을 표시한다. 건설비·저장값 변경 없음.
@@ -4977,7 +5073,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local decoration, decorationDelay
 							-- 한쪽이 실제로 열린 3면 작업장: 승인된 벽·지붕을 사용해 안에 들어갈 수 있다.
 							local back, roof = nil, nil
-							if not portWorkshop then
+							if not portWorkshop and not portBuilding then
 								back = importedModel(siteParent, "Town", wallName, at + Vector3.new(0, 0, -face * 8), 19, true, c[6])
 								for _, dx in { -9, 9 } do
 									local sideAt = at + Vector3.new(dx, 0, 0)
@@ -4993,12 +5089,13 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								or ground:FindFirstChildWhichIsA("BasePart", true)
 							if anchor then sign(siteParent, anchor, c[2], C(151, 110, 51), 10) end
 							-- [내부 설비] 업종에 맞는 실제 실내가구·장비·원료를 기존 개방형 실내에 놓는다.
-							if not portWorkshop then
-								local fixture = importedModel(siteParent, c[4], c[5], at + Vector3.new(-4, 0, -face * 2), 4.5, false)
+							if not portWorkshop and not portBuilding then
+								-- 중앙 출입축에 설비를 놓지 않고 좌우 작업대로 분리한다.
+								local fixture = importedModel(siteParent, c[4], c[5], at + Vector3.new(-5, 0, -face * 2), 4.5, false)
 								if fixture then fixture.Name = "FacilityEquipment_" .. c[1] end
 								importedModel(siteParent, "Interior", if c[1] == "warehouse" or c[1] == "hall" or c[1] == "school"
 									then "bookcaseopenlow" elseif c[1] == "tavern" then "tablecloth" else "tablecross",
-									at + Vector3.new(3, 0, -face * 2), 4, false)
+									at + Vector3.new(5, 0, -face * 2), 4, false)
 								if c[1] == "tavern" or c[1] == "school" or c[1] == "hall" then
 									importedModel(siteParent, "Interior", "stoolbar", at + Vector3.new(5, 0, face * 3), 2.5, false)
 								elseif c[1] == "workshop" or c[1] == "warehouse" then
@@ -5007,7 +5104,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							-- [실물 창고·식료품점] 이미 건설된 시장/창고의 개방형 공간에 지역 생산품만 진열한다.
 							-- 판매 가격·교역재고·건물 수는 변경하지 않는 시각 전시다. 주류·담배·약물 제외.
-							if c[1] == "warehouse" or c[1] == "market" then
+							if not portBuilding and (c[1] == "warehouse" or c[1] == "market") then
 								local displayed = 0
 								local maxProducts = if game:GetService("UserInputService").TouchEnabled then 1 else 2
 								for _, good in made do
@@ -5039,7 +5136,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							if c[7] then
 								local mesh = GOOD_MESH[c[7]]
-								local item = importedModel(siteParent, mesh[1], mesh[2], at + Vector3.new(0, 0, face * 2), goodSize(c[7], 3.2), false, mesh[3])
+								local item = importedModel(siteParent, mesh[1], mesh[2], at + Vector3.new(-5, 0, face * 4), goodSize(c[7], 3.2), false, mesh[3])
 								if item then item.Name = "SpecialtyProduct_" .. c[7] end
 							end
 							-- [산업·행정 장식] 실제 보유 공방·관청에서만 높은 등급의 간판·기념 장식이 자란다.
@@ -5066,9 +5163,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local bounds, ext = siteParent:GetBoundingBox()
 							local hx = math.max(18, math.abs(bounds.Position.X - x) + ext.X * 0.5 + 2)
 							local hz = math.max(18, math.abs(bounds.Position.Z - z) + ext.Z * 0.5 + 2)
-							local safe = not live or ((if old then not reserved(x, z, hx, hz, old.lot) else not reserved(x, z, hx, hz))
-								and not onStreet(x, hx) and (math.abs(root.Position.X - x) >= hx + 8 or math.abs(root.Position.Z - z) >= hz + 8))
-							if old and ((not portWorkshop and visualLevel >= 3 and not roof)
+							local safe = (if old then not reserved(x, z, hx, hz, old.lot) else not reserved(x, z, hx, hz))
+								and not onStreet(x, hx) and (not live or (math.abs(root.Position.X - x) >= hx + 8 or math.abs(root.Position.Z - z) >= hz + 8))
+							if old and ((not portWorkshop and not portBuilding and visualLevel >= 3 and not roof)
 								or (old.decoration and grade >= 2 and not decoration)) then safe = false end
 							if safe and live then
 								local params = OverlapParams.new()
@@ -5094,8 +5191,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							if safe then
 								local nodes = siteParent:GetChildren()
 								for _, node in nodes do node.Parent = folder end
-								local lot = { X = x, Z = z, H = 18, kind = "econ" }
-								if live then lot.HX, lot.HZ = hx, hz end
+								local lot = { X = x, Z = z, H = 18, HX = hx, HZ = hz, kind = "econ", role = c[1] }
 								if old then
 									for _, node in old.nodes do node:Destroy() end
 									local lotIndex = table.find(placedLots, old.lot)
@@ -5225,11 +5321,20 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local sizeClass = if roll <= mix[1] then 1 elseif roll <= mix[1] + mix[2] then 2
 					elseif roll <= mix[1] + mix[2] + mix[3] then 3
 					elseif roll <= mix[1] + mix[2] + mix[3] + mix[4] then 4 else 5
+				-- [발전·주거 구획] 서민 구시가지에는 작은 집을 남기고 상업이 성장한 신시가지에서만 큰 집을 섞는다.
+				-- 동일 필지 시드, 기존 실제 외곽/도로 검사와 경제의 건축 수량을 그대로 유지한다.
+				if visualLevel <= 2 then
+					sizeClass = math.min(sizeClass, if visualLevel == 1 then 2 else 3)
+				elseif quarter == "old" then
+					sizeClass = math.min(sizeClass, 3)
+				end
 				-- [시장·창고 성장] 실제 상업시설이 늘어난 신시가지에서만 일부 상가를 한 등급 크게 만든다.
 				local built = if live then homeRefresh.stock else info.sim and info.sim.buildings
 				local merchantGrowth = built and ((built.market or 0) >= 3 or (built.warehouse or 0) >= 4)
 				if merchantGrowth and visualLevel >= 3 and quarter == "new"
-					and sizeClass == 3 and roll % 3 == 0 then sizeClass = 4 end
+					and sizeClass >= 3 and roll % 3 == 0 then
+					sizeClass = math.min(if visualLevel >= 4 then 5 else 4, sizeClass + 1)
+				end
 				local sizeJitter = sizeRng:NextNumber(0.97, 1.03)
 				-- 폭/깊이도 지역 프로필을 재사용해 운하 상가·목조 민가·중정 주택의 실루엣을 구분한다.
 				local widthBase = fw * (sz / S) * (P.wMul or 1)
@@ -5280,6 +5385,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					local staged = Instance.new("Model")
 					staged.Name = "PortScene"
 					local body, visualGrade, originalAsset = house(staged, pos, ww, dd, fl, style, rng, nil, visualLevel)
+					-- [골목별 입면] 양쪽 행은 서로 다른 골목을 바라보고 구시가지에는 작은 각도 변주를 준다.
+					-- 필지 시드만 사용하며 성장 단계가 바뀌어도 기존 집의 방향을 유지한다.
+					local facadeSpread = if villageLayout == "organic" then 8 elseif villageLayout == "terrace" then 4 else 0
+					if laneIndex > 0 then facadeSpread *= 0.5 end
+					local facadeYaw = (if rowIndex == 2 then math.pi else 0)
+						+ math.rad(seeded(plotId .. ":facade-yaw"):NextNumber(-1, 1) * facadeSpread)
 					if not body then homeRejectBody += 1 end
 					if body then
 						-- [구시가지 회백색 풍화·신시가지 회칠] PBR 및 원본 텍스처는 유지.
@@ -5310,6 +5421,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								end
 							end
 						end
+						local facadeBounds, facadeDimensions = staged:GetBoundingBox()
+						rotateAround(staged, pos, facadeYaw)
 						local bounds, dimensions = staged:GetBoundingBox()
 						-- 회전된 BoundingBox의 각 축을 월드 도로축에 투영한다. 90도 회전/비대칭 처마까지 포함한다.
 						local worldHalfX = (math.abs(bounds.RightVector.X) * dimensions.X
@@ -5325,13 +5438,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local actualHalfX = math.max(half, measuredHalfX)
 						local actualHalfZ = math.max(half, measuredHalfZ)
 						-- [도로·주택 축 동기화] 구불구불한 골목도 양쪽 차로 실측 좌표로 판정한다.
-						local nearBend = if villageLayout == "organic" then (if laneIndex % 2 == 0 then -3 else 3)
-							elseif villageLayout == "terrace" then laneIndex * 2 else 0
-						local farBend = if villageLayout == "organic" then (if (laneIndex + 1) % 2 == 0 then -3 else 3)
-							elseif villageLayout == "terrace" then (laneIndex + 1) * 2 else 0
-						local laneNear = LANE_BASE + laneOffset + laneIndex * laneL + nearBend
-						local laneFar = LANE_BASE + laneOffset + (laneIndex + 1) * laneL + farBend
+						local laneNear = laneCenters[laneIndex]
+						local laneFar = laneCenters[laneIndex + 1]
 						local chosenShift
+						local accessCenter, accessHalfZ
 						-- 원래 자리에서 시작해 같은 필지 안에서만 조금 이동한다. 다른 건물은 건드리지 않는다.
 						-- [집 배치 실패 수정 · 2026-11-29 오너: "중앙 광장만 모여 있다"] 예전엔 ±2.4만 옮겨 보고 길에 닿으면 포기해
 						-- L3~L4 항구에 집이 3~6채만 지어졌다(목표 14~18). 이제 두 길 사이 남는 폭 안에서 필요한 만큼 밀어 넣는다.
@@ -5360,16 +5470,57 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								homeRejectReserved += 1
 								reserveWhy[reserveWhy.last] = (reserveWhy[reserveWhy.last] or 0) + 1
 							else
-								chosenShift = shift
-								break
+								-- 후보마다 접근 공간도 확인하고 막히면 같은 필지의 다음 이동 후보를 검사한다.
+								local approach = if rowIndex == 2 then -1 else 1
+								local approachZ = side * ((if rowIndex == 2 then laneFar else laneNear) + approach * (laneWidth * 0.5 + 1))
+								local frontageZ = at.Z - side * approach * math.max(0, measuredHalfZ - 2.5)
+								local center = Vector3.new(at.X, 0, (frontageZ + approachZ) * 0.5)
+								local hz = math.max(2, math.abs(frontageZ - approachZ) * 0.5 + 2)
+								local blockedAccess = false
+								for _, lot in placedLots do
+									if lot == entry.vacantLot or lot.kind == "wild" or lot.kind == "fringe" or lot.kind == "district_access" then continue end
+									if math.abs(center.X - lot.X) < 2 + (lot.HX or lot.H)
+										and math.abs(center.Z - lot.Z) < hz + (lot.HZ or lot.H) then
+										blockedAccess = true
+										break
+									end
+								end
+								if blockedAccess then
+									homeRejectRoad += 1
+								else
+									accessCenter, accessHalfZ = center, hz
+									chosenShift = shift
+									break
+								end
 							end
 						end
 						if chosenShift and live then
 							local at = pos + chosenShift
 							local floor = folder:FindFirstChild("TownFloor")
 							local root = homeRefresh.root
+							-- 접근 공간의 충돌 가능·비충돌 시각 소품을 함께 검사한다. 주민과 제거 예정 자연물은 제외한다.
+							local accessParams = OverlapParams.new()
+							accessParams.FilterType = Enum.RaycastFilterType.Include
+							accessParams.FilterDescendantsInstances = { folder }
+							for _, hit in workspace:GetPartBoundsInBox(accessCenter + Vector3.new(0, 2.5, 0),
+								Vector3.new(4, 4.5, accessHalfZ * 2), accessParams) do
+								local owner = hit:FindFirstAncestorOfClass("Model")
+								local actor = owner and (owner:FindFirstChildOfClass("Humanoid") or owner:FindFirstChildOfClass("AnimationController"))
+								local ownVacant = false
+								for _, node in entry.vacantNodes or {} do
+									if hit == node or hit:IsDescendantOf(node) then ownVacant = true; break end
+								end
+								if hit.Anchored and hit.Transparency < 0.9 and not actor and not ownVacant
+									and hit.Name ~= "Ground" and hit.Name ~= "TownFloor"
+									and not hit:GetAttribute("RoadStrip") and not hit:GetAttribute("CityResidentialCanal")
+									and hit.Name ~= "CityTerrainStreetEdge" then
+									chosenShift = nil
+									homeRejectRoad += 1
+									break
+								end
+							end
 							-- 지면 밖의 안전 후보는 충돌 검사 후 기존 외곽을 필요한 만큼만 복원한다.
-							if floor and floor:IsA("BasePart") and info.expandHousingGround
+							if chosenShift and floor and floor:IsA("BasePart") and info.expandHousingGround
 								and (math.abs(at.X - floor.Position.X) + actualHalfX > floor.Size.X * 0.5
 									or math.abs(at.Z - floor.Position.Z) + actualHalfZ > floor.Size.Z * 0.5)
 								and root and (math.abs(root.Position.X - at.X) >= actualHalfX + 8
@@ -5387,7 +5538,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								end
 								if clear then info.expandHousingGround(at, actualHalfX, actualHalfZ) end
 							end
-							if not floor or not floor:IsA("BasePart")
+							if not chosenShift or not floor or not floor:IsA("BasePart")
 								or math.abs(at.X - floor.Position.X) + actualHalfX > floor.Size.X * 0.5
 								or math.abs(at.Z - floor.Position.Z) + actualHalfZ > floor.Size.Z * 0.5
 								or (root and math.abs(root.Position.X - at.X) < actualHalfX + 8
@@ -5426,6 +5577,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							entry.structureCount = #entry.nodes
 							entry.body, entry.originalAsset = body, originalAsset or ""
 							entry.originalPos, entry.shift = pos - chosenShift, chosenShift
+							entry.facadeYaw = facadeYaw
 							entry.width, entry.depth, entry.floors = ww, dd, fl
 							entry.bounds, entry.dimensions = bounds + chosenShift, dimensions
 							entry.measuredHalfX, entry.measuredHalfZ = measuredHalfX, measuredHalfZ
@@ -5434,7 +5586,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							homePlaced += 1
 							entry.used = true
 							entry.sizeClass, entry.quarter = sizeClass, quarter
-							entry.spot = { pos = pos, side = side, laneZ = laneNear, laneW = laneWidth }
+							entry.spot = { pos = pos, side = side, laneZ = if rowIndex == 2 then laneFar else laneNear,
+								laneW = laneWidth, approach = if rowIndex == 2 then -1 else 1 }
 							table.insert(houseSpots, entry.spot)
 							rowPlaced += 1
 							if chosenShift.Magnitude > 0 then homeShifted += 1 end
@@ -5453,7 +5606,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							body:SetAttribute("BuildingClearance", math.max(actualHalfX, actualHalfZ))
 							body:SetAttribute("BuildingFootprintX", actualHalfX * 2)
 							body:SetAttribute("BuildingFootprintZ", actualHalfZ * 2)
+							-- 실제 건물 외곽과 주민 귀가 골목 사이 4스터드 폭의 접근 공간을 기록한다.
+							-- 출입구 메시 위치 자체는 원본마다 다르므로 이 값은 보행 접근 예약이다.
+							body:SetAttribute("CityHomeAccessCenter", accessCenter)
+							body:SetAttribute("CityHomeAccessHalfZ", accessHalfZ)
 							body:SetAttribute("CityQuarter", quarter)
+							body:SetAttribute("CityFacadeYaw", math.deg(facadeYaw))
 							body:SetAttribute("CityResidenceType", if sizeClass <= 2 then "cottage"
 								elseif sizeClass >= 4 then "merchant_manor" else "town_house")
 							body:SetAttribute("CityArchitectureCulture", key)
@@ -5462,16 +5620,17 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							-- 기존 PortCultures의 문화권 실물 건축 부재를 읽으며, 왕궁·시장·전투·건설 판정은 변경하지 않는다.
 							local homeArch = style.house or {}
 							local facadeFront = if pos.Z > 0 then -1 else 1
-							local anchor = bounds.Position + chosenShift
+							local anchor = facadeBounds.Position + chosenShift
 							local accentName = homeArch.growthAccent
 							if not live and visualLevel >= 2 and villageAccents < villageAccentCap and accentName
 								and AssetIds["Town/" .. accentName] and homePlaced % (if touchHousing then 13 else 9) == 2 then
-								local at = Vector3.new(anchor.X, pos.Y + math.max(1.2, dimensions.Y * 0.24),
-									anchor.Z + facadeFront * dimensions.Z * 0.34)
+								local at = Vector3.new(anchor.X, pos.Y + math.max(1.2, facadeDimensions.Y * 0.24),
+									anchor.Z + facadeFront * facadeDimensions.Z * 0.34)
 								local accent = importedModel(folder, "Town", accentName, at,
-									math.min(5.8, dimensions.X * 0.31), false,
+									math.min(5.8, facadeDimensions.X * 0.31), false,
 									if key == "japan" or key == "china" or key == "korea" then style.walls[1] else nil)
 								if accent then
+									rotateAround(accent, pos, facadeYaw)
 									accent.Name = "CityCulturalHouseFront"
 									accent:SetAttribute("CityArchitectureCulture", key)
 									accent:SetAttribute("CityQuarter", quarter)
@@ -5488,11 +5647,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							if not live and visualLevel >= 4 and quarter == "new" and merchantGrowth and sizeClass >= 3
 								and villageCrowns < villageCrownCap and crownName
 								and AssetIds["Town/" .. crownName] and homePlaced % (if touchHousing then 17 else 11) == 3 then
-								local at = Vector3.new(anchor.X, pos.Y + dimensions.Y * 0.77,
-									anchor.Z + facadeFront * dimensions.Z * 0.16)
+								local at = Vector3.new(anchor.X, pos.Y + facadeDimensions.Y * 0.77,
+									anchor.Z + facadeFront * facadeDimensions.Z * 0.16)
 								local crown = importedModel(folder, "Town", crownName, at,
-									math.min(6.5, dimensions.X * 0.35), false, style.roofs[1])
+									math.min(6.5, facadeDimensions.X * 0.35), false, style.roofs[1])
 								if crown then
+									rotateAround(crown, pos, facadeYaw)
 									crown.Name = "CityMerchantRoofGrowth"
 									crown:SetAttribute("CityArchitectureCulture", key)
 									crown:SetAttribute("CityDevelopmentTier", visualLevel)
@@ -5507,10 +5667,11 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							if not live and visualLevel >= 2 and nightWindows < nightWindowLimit and homePlaced % 13 == 1 then
 								local streetFront = if pos.Z > 0 then -1 else 1
 								-- 창을 건물 중앙이 아닌 전면 실제 외곽 바로 앞에 놓아 외벽 속에 묻히지 않게 한다.
-								local lampAt = Vector3.new(bounds.Position.X, pos.Y + math.clamp(dimensions.Y * 0.37, 2.5, 4.8),
-									bounds.Position.Z + streetFront * (dimensions.Z * 0.5 + 0.15)) + chosenShift
+								local lampAt = Vector3.new(facadeBounds.Position.X, pos.Y + math.clamp(facadeDimensions.Y * 0.37, 2.5, 4.8),
+									facadeBounds.Position.Z + streetFront * (facadeDimensions.Z * 0.5 + 0.15)) + chosenShift
 								local window = part(folder, Vector3.new(1.15, 1.35, 0.12), CFrame.new(lampAt),
 									C(243, 200, 135), Enum.Material.Neon)
+								rotateAround(window, pos, facadeYaw)
 								window.Name = "CityNightWindow"
 								window.CanCollide, window.CanTouch, window.CanQuery, window.CastShadow = false, false, false, false
 								window.Transparency = 0.92 -- 기존 밤낮 갱신에서 해질 때만 밝아지는 창
@@ -5532,10 +5693,22 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 									elseif decor.residential >= 3 then "village-well" else "bench_A"
 								local front = if pos.Z > 0 then -1 else 1
 								local placeAt = pos + Vector3.new(ww * 0.28, 0, front * (ww * 0.45 + 4))
+								placeAt = (CFrame.new(pos) * CFrame.Angles(0, facadeYaw, 0) * CFrame.new(-pos)):PointToWorldSpace(placeAt)
 								local delay = if newGrade then 0.28 + decorAnimated * 0.36 else nil
 								local detail = importedModel(folder, "Town", itemName, placeAt, 4.5, false, nil, delay)
 								if not detail and itemName == originalWell then
 									detail = importedModel(folder, "Town", "village-well", placeAt, 4.5, false, nil, delay)
+								end
+								if detail then
+									local dc, ds = detail:GetBoundingBox()
+									local hx = (math.abs(dc.RightVector.X) * ds.X + math.abs(dc.UpVector.X) * ds.Y + math.abs(dc.LookVector.X) * ds.Z) * 0.5
+									local hz = (math.abs(dc.RightVector.Z) * ds.X + math.abs(dc.UpVector.Z) * ds.Y + math.abs(dc.LookVector.Z) * ds.Z) * 0.5
+									local access = body:GetAttribute("CityHomeAccessCenter")
+									if math.abs(dc.Position.X - access.X) < hx + 2
+										and math.abs(dc.Position.Z - access.Z) < hz + body:GetAttribute("CityHomeAccessHalfZ") then
+										detail:Destroy()
+										detail = nil
+									end
 								end
 								if detail then
 									residentialDecorationPlaced = true
@@ -5553,11 +5726,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								end
 							end
 							entry.lot = { X = pos.X, Z = pos.Z, kind = "house",
-								H = math.max(actualHalfX, actualHalfZ), HX = actualHalfX, HZ = actualHalfZ }
+								H = math.max(actualHalfX, actualHalfZ), HX = actualHalfX, HZ = actualHalfZ,
+								accessCenter = accessCenter, accessHalfZ = accessHalfZ }
 							table.insert(placedLots, entry.lot)
 							if not live and smokers < 28 and rng:NextNumber() < 0.22 then
 								smokers += 1
-								local smoke = smokeOn(folder, pos + Vector3.new(ww * 0.2, fl * 6 + 4, 0))
+								local smoke = smokeOn(folder, pos + CFrame.Angles(0, facadeYaw, 0):VectorToWorldSpace(Vector3.new(ww * 0.2, fl * 6 + 4, 0)))
 								table.insert(entry.nodes, smoke); entry.smoker = true
 							end
 						else
@@ -5589,6 +5763,21 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local palette = openLandAssets[biome]
 						local selectIndex = plotRng:NextInteger(1, #palette)
 						local spec = palette[selectIndex]
+						-- 주거 공터는 지역에 맞는 낮은 식생, 발전한 온대 신시가지는 작은 정원으로 표현한다.
+						-- 실제 휴경지와 외곽 숲은 보존한다. 새 건축이 들어오면 기존 vacantNodes 경로에서 정리한다.
+						local landUse = if biome == "fallow" then "fallow" elseif quarter == "edge" then "natural" else "open_green"
+						if quarter == "old" or quarter == "new" then
+							local lowPlant = if biome == "arid" then "veg_dry_scrub" elseif biome == "wetland" then "veg_wetland_grass"
+								elseif biome == "coastal" then "veg_coastal_grass" elseif biome == "hillside" then "veg_alpine_grass"
+								elseif biome == "bamboo" then "veg_short_grass" else "veg_meadow_tufts"
+							spec = { "Terrain", lowPlant, 2.5 }
+							if quarter == "new" and visualLevel >= 4 and (biome == "woodland" or biome == "orchard")
+								and plotRng:NextInteger(1, 3) == 1 then
+								local gardens = openLandAssets.garden
+								spec = gardens[plotRng:NextInteger(1, #gardens)]
+								landUse = "garden"
+							end
+						end
 						if AssetIds[spec[1] .. "/" .. spec[2]] then
 							local at = Vector3.new(x, 0, z0)
 							local model = importedModel(folder, spec[1], spec[2], at,
@@ -5603,6 +5792,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								model:SetAttribute("BuildTier", 0)
 								model:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 								model:SetAttribute("CityOpenLandBiome", biome)
+								model:SetAttribute("CityOpenLandUse", landUse)
 								model:SetAttribute("CityOpenLandTerrain", coastForm)
 								model:SetAttribute("CityOpenLandCulture", key)
 								model:SetAttribute("ShowcaseOnly", true)
@@ -5626,6 +5816,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 											detail:SetAttribute("ShowcaseOnly", true)
 											detail:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 											detail:SetAttribute("CityOpenLandBiome", biome)
+											detail:SetAttribute("CityOpenLandUse", landUse)
 											table.insert(entry.vacantNodes, detail)
 											wildernessDetails += 1
 										end
@@ -5658,25 +5849,25 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		-- 구시가지 시설 옆 주거 건설을 중단하고 신도시 외곽의 독립 주거 구역으로 확장한다.
 		for p = 0, pairsN do
 			-- [항구 골목] 기존 해안선·필지·도로 중심을 함께 옮겨 보행 동선을 보존한다.
-			local laneBend = if villageLayout == "organic" then (if p % 2 == 0 then -3 else 3)
-				elseif villageLayout == "terrace" then p * 2 else 0
-			local laneZ = LANE_BASE + laneOffset + p * laneL + laneBend
+			local laneZ = laneCenters[p]
 			-- [항구별 물길] 운하 도시 이외에는 수로 대신 보행 골목.
 			local waterLane = if identity then villageLayout == "canal" else P.canal or info.portId == "venice"
 			if waterLane and p % 2 == 1 then
-				local canal = part(folder, Vector3.new(360, 0.3, laneWidth + 1), CFrame.new(-365, 0.05, side * laneZ), Color3.fromRGB(70, 120, 150), Enum.Material.Glass)
+				-- 기존 도심 쪽 운하 끝(-185)은 보존하고 서쪽 끝은 실제 외곽 필지에 맞춘다.
+				local canal = part(folder, Vector3.new(-185 - X_END, 0.3, laneWidth + 1), CFrame.new((X_END - 185) / 2, 0.02, side * laneZ), Color3.fromRGB(70, 120, 150), Enum.Material.Glass)
 				canal.Transparency = 0.25
-				canal.CanCollide = false
-				canal.CanQuery = false
+				canal.CanCollide, canal.CanQuery, canal.CanTouch = false, false, false
+				canal.CastShadow = false
+				canal:SetAttribute("CityResidentialCanal", true)
 			else
-				strip(folder, style, (X_END - 235) / 2, side * laneZ, 235 - X_END, laneWidth)
+				strip(folder, style, X_END / 2, side * laneZ, -X_END, laneWidth)
 				-- [해안선과 거리] 강·삼각주에는 목재 보행 가장자리, 언덕은 석조 가장자리를 얹는다.
 				-- 기존 골목 중심·폭·보행판정은 그대로 유지하는 가벼운 비충돌 시각 경계다.
 				if coastForm == "hill" or coastForm == "strait" or coastForm == "river"
 					or coastForm == "delta" or coastForm == "lagoon" then
 					local riverEdge = coastForm == "river" or coastForm == "delta" or coastForm == "lagoon"
-					local edge = part(folder, Vector3.new(235 - X_END, 0.14, 1.05),
-						CFrame.new((X_END - 235) / 2, 0.27, side * (laneZ + laneWidth * 0.36)),
+					local edge = part(folder, Vector3.new(-X_END, 0.14, 1.05),
+						CFrame.new(X_END / 2, 0.27, side * (laneZ + laneWidth * 0.36)),
 						if riverEdge then C(146, 112, 78) else C(148, 143, 135),
 						if riverEdge then Enum.Material.WoodPlanks else Enum.Material.Cobblestone)
 					edge.Name = "CityTerrainStreetEdge"
@@ -5684,19 +5875,32 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					edge.CastShadow = false
 				end
 			end
-			if p < pairsN then
-				local t = (p + 0.5) / math.max(1, pairsN)
-				-- [계단식·골목형] 동일한 주택 수를 유지한 채 행 시작점만 교차 배치한다.
-				local rowShift = if villageLayout == "terrace" and p % 2 == 1 then -4
-					elseif villageLayout == "organic" and p % 2 == 1 then 3 else 0
-				fillRow(side * (laneZ + laneWidth / 2 + 6 + S / 2), t, cityRowStart + rowShift, side, p, 1)
-				local nextBend = if villageLayout == "organic" then (if (p + 1) % 2 == 0 then -3 else 3)
-					elseif villageLayout == "terrace" then (p + 1) * 2 else 0
-				local nextLaneZ = LANE_BASE + laneOffset + (p + 1) * laneL + nextBend
-				fillRow(side * (nextLaneZ - laneWidth / 2 - 6 - S / 2), t, cityRowStart - rowShift, side, p, 2)
+		end
+	end
+	-- 광장과 가까운 구획부터 양쪽 주거 행을 채운다. 한쪽 외곽이 반대편 구시가지보다 먼저 상한을 소모하지 않는다.
+	-- 운하형은 같은 구획 안에서 수로보다 육상 보행 골목을 바라보는 행을 먼저 배치한다.
+	-- 기존 필지 키·좌표·행 상한 및 실시간 증축 순서를 동일한 fillRow에서 유지한다.
+	local residentialFirstSide = if seeded(info.portId .. ":residential-priority"):NextInteger(0, 1) == 0 then -1 else 1
+	for p = 0, pairsN - 1 do
+		local t = (p + 0.5) / math.max(1, pairsN)
+		local laneZ = laneCenters[p]
+		local nextLaneZ = laneCenters[p + 1]
+		local waterLane = if identity then villageLayout == "canal" else P.canal or info.portId == "venice"
+		local firstRow = if waterLane and p % 2 == 1 then 2 else 1
+		for _, rowIndex in { firstRow, 3 - firstRow } do
+			for _, side in { residentialFirstSide, -residentialFirstSide } do
+				local rowShift = if villageLayout == "terrace" then -math.min(12, 3 + 3 * p)
+					elseif villageLayout == "organic" then seeded(info.portId .. ":row-shift:" .. side .. ":" .. p):NextInteger(-8, 8)
+					elseif villageLayout == "canal" then (if side > 0 then -3 else 3) else 0
+				if rowIndex == 1 then
+					fillRow(side * (laneZ + laneWidth / 2 + 6 + S / 2), t, cityRowStart + rowShift, side, p, 1)
+				else
+					fillRow(side * (nextLaneZ - laneWidth / 2 - 6 - S / 2), t, cityRowStart - rowShift, side, p, 2)
+				end
 			end
 		end
 	end
+	folder:SetAttribute("CityHousingPriority", if villageLayout == "canal" then "INNER_BOTH_BANKS_WALKABLE_FIRST" else "INNER_BOTH_SIDES_FIRST")
 	-- 기존 골목과 초기 필지 후보를 재사용하여 건설량 증가 시 빈 필지만 채운다.
 	info.refreshHousing = function(nextSim)
 		if not nextSim or not nextSim.buildings or not info.sim or not info.sim.buildings then return end
@@ -5766,6 +5970,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local body, grade, asset = house(staged, entry.originalPos, entry.width, entry.depth,
 							entry.floors, style, seeded(entry.body:GetAttribute("BuildPlotId") .. ":grade"), nil, visualLevel, entry.originalAsset)
 						if body then
+							rotateAround(staged, entry.originalPos, entry.facadeYaw)
 							staged:PivotTo(CFrame.new(entry.shift) * staged:GetPivot())
 							local bounds, dimensions = staged:GetBoundingBox()
 							local hx = math.abs(bounds.Position.X - lot.X) + (math.abs(bounds.RightVector.X) * dimensions.X
@@ -5814,16 +6019,126 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			folder:SetAttribute("CityNightWindowCount", nightWindows)
 			folder:SetAttribute("CityCulturalHousingAccents", villageAccents)
 			folder:SetAttribute("CityCulturalHousingRoofs", villageCrowns)
+			folder:SetAttribute("CityOpenLandPlots", wildernessPlaced)
+			folder:SetAttribute("CityOpenLandDetails", wildernessDetails)
 			folder:SetAttribute("CityHousingIncrementalAdded", (folder:GetAttribute("CityHousingIncrementalAdded") or 0) + homePlaced - before)
 			folder:SetAttribute("PortWeatherInput", nil)
 		end
 	end
+	-- 교차축과 진입로도 지면 축소 이전에 생성해야 기존 도로 잘라내기·증축 복원에 포함된다.
+	for _, sx in streetsOuter do
+		strip(folder, style, sx, 0, laneWidth, 2 * (laneCenters[pairsN] + laneWidth * 0.5 + 6))
+	end
+	-- 첫 외곽 교차축 진입로의 폭은 보존한다.
+	strip(folder, style, -212, 0, 9, 2 * math.max(160, laneCenters[0] + laneWidth * 0.5))
+	-- 기존 골목에서 시장·종교·공방의 도심 쪽 경계까지 안전한 연결 구간만 기존 길 띠로 표시한다.
+	-- 농촌은 별도 지면/동선을 보존한다. 건물을 옮기거나 막힌 후보를 강제로 연결하지 않는다.
+	do
+		local targets = {}
+		for _, d in districts do
+			if d.kind ~= "farm" then
+				table.insert(targets, { x = d.at.X, z = d.at.Z, hx = d.hx, hz = d.hz, kind = d.kind })
+			end
+		end
+		local workshops = 0
+		for _, lot in placedLots do
+			if lot.kind == "econ" and lot.role == "workshop" and workshops < (if wildernessTouch then 1 else 2) then
+				table.insert(targets, { x = lot.X, z = lot.Z, hx = lot.HX, hz = lot.HZ, kind = "workshop", lot = lot })
+				workshops += 1
+			end
+		end
+		local connected, rejected, detoured = 0, 0, 0
+		local detourLimit = if wildernessTouch then 1 else 2
+		info.districtDetours = {}
+		info.districtAccess = {}
+		local waterLane = if identity then villageLayout == "canal" else P.canal or info.portId == "venice"
+		for _, target in targets do
+			local side = math.sign(target.z)
+			local edge = math.abs(target.z) - target.hz - 2.1
+			local joined = false
+			-- 모든 직선 후보를 먼저 확인하고, 실패한 구획만 제한된 꺾인 경로를 검사한다.
+			for _, detour in { false, true } do
+				if detour and detoured >= detourLimit then break end
+				for p = pairsN, 0, -1 do
+					if waterLane and p % 2 == 1 then continue end
+					local start = laneCenters[p]
+					if edge <= start + laneWidth * 0.5 + 2 then continue end
+					local length = edge - start
+					for _, dx in { 0, -12, 12, -24, 24 } do
+						local x = target.x + dx
+						if math.abs(dx) + 3 > target.hx or x - 3 < X_END or x + 3 > 0 then continue end
+						for _, shift in (if detour then { -12, 12, -24, 24 } else { 0 }) do
+							local sx = x + shift
+							if sx - 3 < X_END or sx + 3 > 0 then continue end
+							for _, fraction in (if detour then { 0.33, 0.5, 0.67 } else { 0.5 }) do
+								local segments
+								if detour then
+									local bend = start + length * fraction
+									if bend < start + laneWidth * 0.5 + 3 or edge - bend < 6 then continue end
+									-- 모서리가 끊기지 않도록 가로 띠를 양쪽 3스터드씩 겹친다.
+									segments = {
+										{ X = sx, Z = side * (start + bend) * 0.5, HX = 3, HZ = (bend - start) * 0.5 },
+										{ X = (sx + x) * 0.5, Z = side * bend, HX = math.abs(shift) * 0.5 + 3, HZ = 3 },
+										{ X = x, Z = side * (bend + edge) * 0.5, HX = 3, HZ = (edge - bend) * 0.5 },
+									}
+								else
+									segments = { { X = x, Z = side * (start + edge) * 0.5, HX = 3, HZ = length * 0.5 } }
+								end
+								local safe = true
+								for _, segment in segments do
+									-- 중심점이 아니라 길 전체 외곽과 실제 수로 폭을 검사한다.
+									if segment.X - segment.HX < X_END or segment.X + segment.HX > 0
+										or (waterLane and segment.X - segment.HX < -185
+											and math.abs(segment.Z - side * laneCenters[1]) < segment.HZ + (laneWidth + 1) * 0.5)
+										or reserved(segment.X, segment.Z, segment.HX, segment.HZ, target.lot) then
+										safe = false
+										break
+									end
+								end
+								-- 모든 구간이 안전할 때만 생성·예약한다. 실패한 경로 조각은 남기지 않는다.
+								if not safe then continue end
+								for _, segment in segments do
+									strip(folder, style, segment.X, segment.Z, segment.HX * 2, segment.HZ * 2)
+									table.insert(placedLots, { X = segment.X, Z = segment.Z, H = 3,
+										HX = segment.HX, HZ = segment.HZ, kind = "district_access" })
+								end
+								connected += 1
+								local entry = { Vector3.new(x, 0, side * edge) }
+								if detour then
+									table.insert(entry, Vector3.new(x, 0, segments[2].Z))
+									table.insert(entry, Vector3.new(sx, 0, segments[2].Z))
+								end
+								table.insert(entry, Vector3.new(sx, 0, side * start))
+								table.insert(info.districtAccess, { kind = target.kind, points = entry })
+								if detour then
+									detoured += 1
+									-- 기존 안전한 도로의 두 모서리만 주민 검사에 전달한다.
+									table.insert(info.districtDetours, {
+										Vector3.new(sx, 0, segments[2].Z), Vector3.new(x, 0, segments[2].Z),
+									})
+								end
+								joined = true
+								break
+							end
+							if joined then break end
+						end
+						if joined then break end
+					end
+					if joined then break end
+				end
+				if joined then break end
+			end
+			if not joined then rejected += 1 end
+		end
+		folder:SetAttribute("CityDistrictAccessConnected", connected)
+		folder:SetAttribute("CityDistrictAccessUnconnected", rejected)
+		folder:SetAttribute("CityDistrictAccessDetoured", detoured)
+		folder:SetAttribute("CityDistrictAccessWidth", 6)
+	end
 	-- [도시 외곽 자연 완충지] 마지막 주택 골목 바깥의 실제 빈땅만 기존 지형 팔레트로 채운다.
 	-- 근접 건물/도로/시장/왕궁/랜드마크와 겹치면 건너뛰며 주택 건축 슬롯은 점유하지 않는다.
 	local fringeBudget = if wildernessTouch then 7 else 13
-	local outerBend = if villageLayout == "organic" then (if pairsN % 2 == 0 then -3 else 3)
-		elseif villageLayout == "terrace" then pairsN * 2 else 0
-	local outerEdgeZ = LANE_BASE + laneOffset + pairsN * laneL + outerBend + laneWidth * 0.5 + 15
+	local outerEdgeZ = laneCenters[pairsN] + laneWidth * 0.5 + 15
 	-- [발전별 실제 마을 땅] 표준화한 주거·골목·외곽 경계에 맞춰 TownFloor 실물 판의 폭·깊이를 축소한다.
 	-- 왕궁은 이미 커진 실물 본관·별관을 덮을 최소 폭을 보장하고 농촌 바닥은 건드리지 않는다.
 	local townFloor = folder:FindFirstChild("TownFloor")
@@ -5842,6 +6157,14 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local planLeft, planHalfZ = townRight - plan.landW, plan.landD / 2
 		if not isRoyalCity and #placedLots > 0 then
 			local bx0, bz0, bz1 = 0, -40, 40
+			-- 뒤에서 생성하는 시장·종교 구획도 지면 축소의 실제 점유 범위에 포함한다.
+			for _, d in districts do
+				if d.kind ~= "farm" then
+					bx0 = math.min(bx0, d.at.X - d.hx)
+					bz0 = math.min(bz0, d.at.Z - d.hz)
+					bz1 = math.max(bz1, d.at.Z + d.hz)
+				end
+			end
 			for _, lot in placedLots do
 				-- [빈 땅 줄이기 2 · 2026-11-29 Studio 12각도: 바둑판 길만 깔린 초록 빈 땅이 대부분]
 				-- 외곽 장식(야생·자연 완충) 필지는 땅 크기 계산에서 뺀다. 집·경제·특산 필지만 마을 범위다.
@@ -5858,18 +6181,25 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				bz0 = math.min(bz0, at.Z - footprint.Y)
 				bz1 = math.max(bz1, at.Z + footprint.Y)
 			end
-			-- 지시서 항구는 집 범위까지 더 줄이고, 그 외 항구는 단계 표 크기. 어느 쪽이든 집·시설은 덮는다.
-			-- 모든 항구: 실제 집·시설 범위 + 32, 단계 표 크기를 넘지 않게. (예전: 일반 항구는 단계 표 크기 고정 → 집 14채에 땅 505×736)
-			local wantLeft = math.max(planLeft, bx0 - 32)
-			local wantHalfZ = math.min(planHalfZ, math.max(-bz0, bz1) + 32)
-			local compactLeft = math.max(townLeft, wantLeft)
-			local compactHalfZ = math.min(townHalfZ, wantHalfZ)
+			-- 단계 표는 빈 땅을 줄이는 목표일 뿐이다. 실물 집·시설 외곽과 최소 4스터드 여유는 자르지 않는다.
+			local occupiedHalfZ = math.max(-bz0, bz1)
+			local requiredLeft = bx0 - 4
+			local requiredHalfZ = occupiedHalfZ + 4
+			local wantLeft = math.min(requiredLeft, math.max(planLeft, bx0 - 32))
+			local wantHalfZ = math.max(requiredHalfZ, math.min(planHalfZ, occupiedHalfZ + 32))
+			-- 기존 전체 생성 범위보다 실물 외곽이 큰 경우에도 지면과 이후 증축의 허용 범위를 함께 확장한다.
+			fullLeft = math.min(fullLeft, requiredLeft)
+			fullHalfZ = math.max(fullHalfZ, requiredHalfZ)
+			local compactLeft = math.max(fullLeft, wantLeft)
+			local compactHalfZ = math.min(fullHalfZ, wantHalfZ)
 			folder:SetAttribute("CityPlanLevel", lvl)
-			if compactLeft > townLeft + 20 or compactHalfZ < townHalfZ - 20 then
+			if townLeft > requiredLeft or townHalfZ < requiredHalfZ
+				or compactLeft > townLeft + 20 or compactHalfZ < townHalfZ - 20 then
 				townLeft, townHalfZ = compactLeft, compactHalfZ
 				local trimmed = 0
 				for _, road in folder:GetChildren() do
-					if road:IsA("BasePart") and road:GetAttribute("RoadStrip") then
+					if road:IsA("BasePart") and (road:GetAttribute("RoadStrip")
+						or road:GetAttribute("CityResidentialCanal") or road.Name == "CityTerrainStreetEdge") then
 						local p, sz = road.Position, road.Size
 						local x0, x1 = math.max(p.X - sz.X / 2, townLeft), math.min(p.X + sz.X / 2, townRight + 60)
 						local z0, z1 = math.max(p.Z - sz.Z / 2, -townHalfZ), math.min(p.Z + sz.Z / 2, townHalfZ)
@@ -5950,6 +6280,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								if model then
 									rotateAround(model, at, fringeRng:NextNumber(-math.pi, math.pi))
 									model.Name = "UndevelopedFringe_" .. spec[2]
+									model:SetAttribute("CityOpenLandUse", if biome == "fallow" then "fallow" else "green_buffer")
 									model:SetAttribute("BuildPlotId", fringeId)
 									model:SetAttribute("BuildType", "landscape")
 									model:SetAttribute("BuildPhase", 0)
@@ -6009,11 +6340,6 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	for sizeClass = 1, 5 do
 		folder:SetAttribute("CityHousingSize" .. sizeClass, homeSizeCounts[sizeClass])
 	end
-	for _, sx in streetsOuter do
-		strip(folder, style, sx, 0, laneWidth, 2 * (LANE_BASE + math.abs(laneOffset) + pairsN * laneL) + 30)
-	end
-	-- 기존 항구 중심 도로는 유지하고 서쪽 외곽도로로 진입로를 연결한다.
-	strip(folder, style, -212, 0, 9, 320)
 	-- [마을 길 실물화] 기존 보행 도로의 위에 승인된 CC0 포장·목재 판로 메시를 소량 배치한다.
 	-- 구도심 흙길 → 지역별 포석/물가 목재길로 발전한다. 도로 충돌·건축 필지·경제 원본은 그대로 둔다.
 	local streetTouch = UserInputService.TouchEnabled
@@ -6061,10 +6387,11 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			for i, sx in streetsOuter do
 				local old = pavingSlots[i]
 				local laneRow = math.min(pairsN, i - 1)
-				local laneBend = if villageLayout == "organic" then (if laneRow % 2 == 0 then -3 else 3)
-					elseif villageLayout == "terrace" then laneRow * 2 else 0
+				local waterLane = if identity then villageLayout == "canal" else P.canal or info.portId == "venice"
+				-- 운하 표면의 육상 포장은 인접 보행 골목 교차점으로 옮긴다.
+				if waterLane and laneRow % 2 == 1 then laneRow -= 1 end
 				local side = if i % 2 == 0 then 1 else -1
-				local roadAt = Vector3.new(sx, 0.25, side * (LANE_BASE + laneOffset + laneRow * laneL + laneBend))
+				local roadAt = Vector3.new(sx, 0.25, side * laneCenters[laneRow])
 				if old and not old.Parent then pavingSlots[i], old = nil, nil end
 				local desired = if count < patchLimit then wanted else nil
 				if old and old:GetAttribute("ImportedAsset") == desired then
@@ -6126,7 +6453,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				if old and not old.Parent then lampSlots[i], old = nil, nil end
 				local side = if i % 2 == 0 then 1 else -1
 				local lampAt = Vector3.new(streetsOuter[i] + laneWidth * 0.36, 0,
-					side * (LANE_BASE + laneOffset + laneL * 0.5))
+					side * ((laneCenters[0] + laneCenters[1]) * 0.5))
 				local desired = visualLevel >= 2 and (lampSpacing == 0 or (i - 1) % lampSpacing == 0)
 					and lampAsset and AssetIds["Town/" .. lampAsset]
 				if old and desired and old:GetAttribute("ImportedAsset") == "Town/" .. lampAsset then
@@ -6191,13 +6518,13 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				-- [종교 시설] 문화권 대표 건물은 유지하고 부속탑·가로등은 발전도와 실제 종사 인력에 맞춰 개방.
 				local clergyAvailable = not districtJobs or (tonumber(districtJobs.clergy) or 0) > 0
 				-- [지역 종교 원본] 예배당/신사 1단계, 사원/성당 3단계의 정확한 현지 모델만 사용.
-				local originalReligious = info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple")
+				local originalReligious = PortScene.cultureSlot(info.portId .. (if lvl <= 2 then "_bld_chapel" else "_bld_temple"))
 				local placedOriginal = AssetIds["Town/" .. originalReligious]
 					and put("Town", originalReligious, if lvl <= 2 then 22 else 30, cx, cz, true, face)
 				if key == "japan" or key == "china" or key == "korea" then
 					if not placedOriginal then put("Town", "temple-tower", 26, cx, cz, true, face) end
 					if lvl >= 3 and clergyAvailable then
-						put("Town", "temple-stone", 14, cx + 14, cz + (if cz > 0 then -8 else 8), true, face)
+						put("Town", "temple-stone", 14, cx + 18, cz + (if cz > 0 then 8 else -8), true, face)
 					end
 				elseif key == "ottoman" or key == "swahili" or key == "malabar" or key == "desert" or key == "tropic" or key == "seasia" or key == "pacific" or key == "wafrica" then
 					if not placedOriginal then put("Town", "temple-stone", 28, cx, cz, true, face) end
@@ -6205,7 +6532,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				else
 					if not placedOriginal then put("Town", "church", 30, cx, cz, true, face) end
 					if lvl >= 3 and clergyAvailable then
-						put("Town", "bell-tower", 22, cx - 16, cz + (if cz > 0 then -6 else 6), true)
+						put("Town", "bell-tower", 22, cx - 18, cz + (if cz > 0 then 6 else -6), true)
 					end
 				end
 				-- [지역 예식 조명] 초롱·모스크 등·석등이 없는 동안 범용 서양 등불을 대신 세우지 않는다.
@@ -6216,6 +6543,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				end
 			elseif d.kind == "market" then
 				local marketSlots, marketDisplays = {}, {}
+				info.marketLogisticsDisplays = marketDisplays
 				local marketCargo, initialStalls, appliedSignature
 				info.refreshDistrictMarket = function(nextSim, day)
 				-- [시장] 실제 상업 시설이 없는 항구에 가짜 10개 가판대를 배치하지 않는다.
@@ -6230,8 +6558,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local londonExtraStalls = 0
 				-- [시장 보행축] 중앙 통로는 비우고 기본 가판대와 장날 추가 가판대 사이도 띄운다.
 				-- 시장의 예약 필지(반폭 41/43) 안에서만 기존 전시물을 옮긴다.
-				local stallRowZ = 11
+				-- [항구별 시장] 격자형은 정렬하고 수변형은 넓은 하역 통로, 골목형은 엇갈린 간격을 둔다.
+				-- 런던 장날과 기존 시장 슬롯의 갱신 규칙은 유지한다.
+				local stallRowZ = if info.portId == "london" then 11 elseif villageLayout == "canal" then 14
+					elseif villageLayout == "organic" then 10 else 12
+				local stallPitch = if info.portId == "london" then 10 elseif villageLayout == "grid" then 10
+					elseif villageLayout == "canal" then 9 else 9.5
 				local festivalRowZ = 22
+				-- 중앙 보행축은 폭 6을 확보한다. 원본의 회전된 외곽을 확인해 통로를 침범하는 가판대는 제외한다.
+				local marketAisleHalf = 3
 				local cargoEdgeZ = cz - 33
 				local displayEdgeZ = cz + 33
 				-- 플레이어가 시장 안에 있으면 기존 진열물을 유지한다.
@@ -6257,12 +6592,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						end
 						continue
 					end
-					local x = cx + (k - (initialStalls + 1) / 2) * 10
+					local x = cx + (k - (initialStalls + 1) / 2) * stallPitch
 					if initialStalls == 0 then
-						x = cx + (if k % 2 == 0 then -1 else 1) * math.floor(k / 2) * 10
+						x = cx + (if k % 2 == 0 then -1 else 1) * math.floor(k / 2) * stallPitch
 					elseif k > initialStalls then
 						local n = k - initialStalls
-						x = cx + (if n % 2 == 0 then -1 else 1) * ((initialStalls - 1) * 5 + math.ceil(n / 2) * 10)
+						x = cx + (if n % 2 == 0 then -1 else 1) * ((initialStalls - 1) * stallPitch * 0.5 + math.ceil(n / 2) * stallPitch)
 					end
 					local side = if k % 2 == 0 then -1 else 1
 					local localMarket = PortScene.cultureSlot(info.portId .. "_bld_market_stalls")
@@ -6277,14 +6612,34 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							originalStall = put("Town", stallAsset, 7, x, cz + side * stallRowZ, false,
 								if side > 0 then face else face + math.pi)
 						end
-						if originalStall then originalStall.Name = "CityMarketStall" end
+						if originalStall then
+							local cf, sz = originalStall:GetBoundingBox()
+							local hz = (math.abs(cf.RightVector.Z) * sz.X + math.abs(cf.UpVector.Z) * sz.Y + math.abs(cf.LookVector.Z) * sz.Z) * 0.5
+							local hx = (math.abs(cf.RightVector.X) * sz.X + math.abs(cf.UpVector.X) * sz.Y + math.abs(cf.LookVector.X) * sz.Z) * 0.5
+							if math.abs(cf.Position.Z - cz) - hz < marketAisleHalf
+								or math.abs(cf.Position.Z - cz) + hz > d.hz
+								or math.abs(cf.Position.X - cx) + hx > d.hx then
+								originalStall:Destroy()
+								originalStall = nil
+							else originalStall.Name = "CityMarketStall" end
+						end
 						slot.base, slot.asset = originalStall, stallAsset
 					end
 					if londonMarketDay and slot.base then
 						if not slot.extra then
 							local extra = put("Town", slot.asset, 7, x, cz + side * festivalRowZ, false,
 								if side > 0 then face else face + math.pi)
-							if extra then extra.Name = "CityMarketStall" end
+							if extra then
+								local cf, sz = extra:GetBoundingBox()
+								local hz = (math.abs(cf.RightVector.Z) * sz.X + math.abs(cf.UpVector.Z) * sz.Y + math.abs(cf.LookVector.Z) * sz.Z) * 0.5
+								local hx = (math.abs(cf.RightVector.X) * sz.X + math.abs(cf.UpVector.X) * sz.Y + math.abs(cf.LookVector.X) * sz.Z) * 0.5
+								if math.abs(cf.Position.Z - cz) - hz < marketAisleHalf
+									or math.abs(cf.Position.Z - cz) + hz > d.hz
+									or math.abs(cf.Position.X - cx) + hx > d.hx then
+									extra:Destroy()
+									extra = nil
+								else extra.Name = "CityMarketStall" end
+							end
 							slot.extra = extra
 						end
 						if slot.extra then londonExtraStalls += 1 end
@@ -6303,7 +6658,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					local cart = if RunService:IsStudio() and AssetIds["Town/" .. cartSource]
 						then put("Town", cartSource, 4, cx - 14, cargoEdgeZ, false) else nil
 					cart = cart or put("Town", "cart", 4, cx - 14, cargoEdgeZ, false)
-					if cart then table.insert(marketCargo, cart) end
+					if cart then
+						table.insert(marketCargo, cart)
+						info.marketLogisticsCart = cart
+					end
 					local crate = if RunService:IsStudio() and AssetIds["Town/" .. crateSource]
 						then put("Town", crateSource, 2.4, cx + 13, cargoEdgeZ, false) else nil
 					crate = crate or put("Cargo", "box-open", 2.4, cx + 13, cargoEdgeZ, false)
@@ -6312,15 +6670,16 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				elseif marketCargo then
 					for _, node in marketCargo do node:Destroy() end
 					marketCargo = nil
+					info.marketLogisticsCart = nil
 				end
-				-- [장날] 런던만 같은 승인 가판대를 두 줄로 진열, 다른 항구는 기존 연출을 보존한다.
-				if stalls > 0 then
-					if info.portId == "london" and londonMarketDay then
-						folder:SetAttribute("CityMarketStalls", stalls + londonExtraStalls)
-					else
-						folder:SetAttribute("CityMarketStalls", stalls)
-					end
-				else folder:SetAttribute("CityMarketStalls", 0) end
+				-- [장날] 실제 안전 배치에 성공한 가판대만 시각 진단 수량으로 센다. 경제의 시설 수는 그대로 둔다.
+				local actualStalls = 0
+				for _, slot in marketSlots do
+					if slot.base and slot.base.Parent then actualStalls += 1 end
+				end
+				folder:SetAttribute("CityMarketStalls", actualStalls + londonExtraStalls)
+				folder:SetAttribute("CityMarketAisleWidth", marketAisleHalf * 2)
+				folder:SetAttribute("CityMarketRejectedStalls", math.max(0, stalls - actualStalls))
 				if info.portId == "london" then folder:SetAttribute("CityLondonMarketDay", londonMarketDay) end
 				-- [런던 특산품] 양모·석탄·주석 모두 승인된 Cargo 실물로 시장에 놓는다.
 				local marketGoods = if info.portId == "london" then { "wool", "coal", "tin" }
@@ -6357,7 +6716,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					elseif table.find(made, "tea") or table.find(made, "pepper") or table.find(made, "spice") then "special_crop"
 					else "other"
 				local farmAsset = if ruralProduct == "grain" then (if lvl >= 3 then "crops-wheatstageb" else "crops-wheatstagea")
-					elseif ruralProduct == "maize" then "crops-cornstagec" else nil
+					elseif ruralProduct == "maize" then "crops-cornstagec"
+					elseif ruralProduct == "rice" and AssetIds["Terrain/veg_rice_mature"] then "veg_rice_mature" else nil
 				folder:SetAttribute("CityPortRuralProduct", ruralProduct)
 				folder:SetAttribute("CityPortRuralCropAsset", farmAsset or "MISSING_EXACT_3D_CROP")
 				-- [농업 지구] 실제 경작 농장 수량·도시 발전도에 비례한 경작 줄만 표현한다.
@@ -6365,10 +6725,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local farmsBuilt = if districtBuildings then math.max(0, math.floor(tonumber(districtBuildings.farm) or 0)) else lvl * 7
 				local cropRows = if farmsBuilt <= 0 or not farmAsset then 0 else math.min(2, lvl, math.max(1, math.floor(math.sqrt(farmsBuilt) / 2)))
 				local cropColumns = if districtTouch then math.min(3, lvl + 1) else math.min(5, lvl + 1)
+				-- [농촌 구획] 운하형은 좁고 깊은 경작열, 계단형은 엇갈린 경작열, 격자는 정렬된 밭.
+				-- 기존 수량 상한 및 농장 경계 안에서만 좌표를 바꾼다. 작물 종류는 실제 생산품과 일치한다.
+				local cropPitchX = if villageLayout == "canal" then 6 else 7
+				local cropPitchZ = if villageLayout == "canal" then 10 elseif villageLayout == "terrace" then 9 else 8
 				for row = -cropRows, cropRows do
 					if cropRows > 0 then
+						local rowOffset = if villageLayout == "terrace" and row % 2 ~= 0 then 3 else 0
 						for k = -cropColumns, cropColumns, 2 do
-							put("Terrain", farmAsset, 5, cx + k * 7, cz + row * 8, false)
+							put("Terrain", farmAsset, 5, cx + k * cropPitchX + rowOffset, cz + row * cropPitchZ, false)
 						end
 					end
 				end
@@ -6413,7 +6778,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					{ "Town", "village-well", 7, 32, 33 },
 					{ if key == "japan" or key == "china" or key == "korea" then "Town" else "Terrain",
 						if key == "japan" or key == "china" or key == "korea" then "eastasia-column-base" else "column", 7, -33, -34 },
-					{ "Castle", "flag-banner-short", 9, 33, -34 },
+					-- 온대 종교 구획의 바깥 모서리에 낮은 정원 식생을 사용한다. 기존 장식 수량은 그대로.
+					{ if baseLandBiome == "woodland" then "Terrain" else "Castle",
+						if baseLandBiome == "woodland" then "veg_garden_hedge" else "flag-banner-short",
+						if baseLandBiome == "woodland" then 4 else 9, 33, -34 },
 				} else {
 					{ "Town", "cart", 5, -60, 40 },
 					{ "Cargo", "food-crate-large-apples", 3.5, 60, 40 },
@@ -6716,7 +7084,80 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local function one(kind, asset, size, x, y, z, solid)
 			return importedModel(folder, kind, asset, Vector3.new(x, y, z), size, solid == true)
 		end
-		local canalZ = 38 + laneL
+		-- 실제 생성·축소된 수로만 사용한다. 이전 고정 Z와 구도심 X는 사용하지 않는다.
+		-- 원본 교량과 보트는 시각 장식이며 기존 지면 및 보행 충돌 권한은 그대로 둔다.
+		do
+			local bridgeCount, boatCount = 0, 0
+			local bridgeLimit = if wildernessTouch then 4 else 6
+			local boatLimit = if wildernessTouch then 4 else 6
+			for _, canal in folder:GetChildren() do
+				if not canal:IsA("BasePart") or not canal:GetAttribute("CityResidentialCanal")
+					or canal.Transparency >= 0.9 then continue end
+				local waterLeft = canal.Position.X - canal.Size.X * 0.5
+				local waterRight = canal.Position.X + canal.Size.X * 0.5
+				local waterZ = canal.Position.Z
+				local crossings = { waterLeft, waterRight }
+				for _, sx in streetsOuter do
+					if sx - laneWidth * 0.5 < waterLeft or sx + laneWidth * 0.5 > waterRight then continue end
+					table.insert(crossings, sx)
+					if bridgeCount >= bridgeLimit or not AssetIds["Terrain/bridge-wood"] then continue end
+					if townFloor and townFloor:IsA("BasePart") and math.abs(waterZ) + canal.Size.Z * 0.5 + 2 > townFloor.Size.Z * 0.5 then continue end
+					local at = Vector3.new(sx, 0.2, waterZ)
+					local bridge = one("Terrain", "bridge-wood", canal.Size.Z + 4, at.X, at.Y, at.Z)
+					if bridge then
+						local cf, sz = bridge:GetBoundingBox()
+						local wx = math.abs(cf.RightVector.X) * sz.X + math.abs(cf.UpVector.X) * sz.Y + math.abs(cf.LookVector.X) * sz.Z
+						local wz = math.abs(cf.RightVector.Z) * sz.X + math.abs(cf.UpVector.Z) * sz.Y + math.abs(cf.LookVector.Z) * sz.Z
+						if wx > wz then rotateAround(bridge, at, math.pi / 2) end
+						cf, sz = bridge:GetBoundingBox()
+						wx = math.abs(cf.RightVector.X) * sz.X + math.abs(cf.UpVector.X) * sz.Y + math.abs(cf.LookVector.X) * sz.Z
+						wz = math.abs(cf.RightVector.Z) * sz.X + math.abs(cf.UpVector.Z) * sz.Y + math.abs(cf.LookVector.Z) * sz.Z
+						if wz * 0.5 - math.abs(cf.Position.Z - waterZ) >= canal.Size.Z * 0.5 + 1
+							and wx * 0.5 + math.abs(cf.Position.X - sx) <= laneWidth * 0.5 then
+							bridge.Name = "CityCanalBridge"
+							bridge:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+							bridgeCount += 1
+						else bridge:Destroy() end
+					end
+				end
+				table.sort(crossings)
+				for index = 1, #crossings - 1 do
+					if boatCount >= boatLimit or not AssetIds["Naval/boat-row-small"] then break end
+					local left, right = crossings[index] + laneWidth * 0.5 + 2, crossings[index + 1] - laneWidth * 0.5 - 2
+					if right - left < 9 then continue end
+					local at = Vector3.new((left + right) * 0.5, 0.2, waterZ)
+					local boat = one("Naval", "boat-row-small", 6, at.X, at.Y, at.Z)
+					if boat then
+						local cf, sz = boat:GetBoundingBox()
+						local wx = math.abs(cf.RightVector.X) * sz.X + math.abs(cf.UpVector.X) * sz.Y + math.abs(cf.LookVector.X) * sz.Z
+						local wz = math.abs(cf.RightVector.Z) * sz.X + math.abs(cf.UpVector.Z) * sz.Y + math.abs(cf.LookVector.Z) * sz.Z
+						if wz > wx then rotateAround(boat, at, math.pi / 2) end
+						cf, sz = boat:GetBoundingBox()
+						wx = math.abs(cf.RightVector.X) * sz.X + math.abs(cf.UpVector.X) * sz.Y + math.abs(cf.LookVector.X) * sz.Z
+						wz = math.abs(cf.RightVector.Z) * sz.X + math.abs(cf.UpVector.Z) * sz.Y + math.abs(cf.LookVector.Z) * sz.Z
+						if cf.Position.X - wx * 0.5 >= left and cf.Position.X + wx * 0.5 <= right
+							and math.abs(cf.Position.Z - waterZ) + wz * 0.5 <= canal.Size.Z * 0.5 - 0.5 then
+							boat.Name = "CityCanalBoat"
+							boat:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+							boatCount += 1
+						else boat:Destroy() end
+					end
+				end
+				-- 벽돌 운하 항구의 기존 하역 상자는 수로 밖 안전한 둑에만 둔다.
+				if key == "brick" and AssetIds["Naval/crate"] then
+					local bankZ = waterZ + math.sign(waterZ) * (canal.Size.Z * 0.5 + 2.5)
+					for index = 1, math.min(#crossings - 1, 2) do
+						local x = (crossings[index] + crossings[index + 1]) * 0.5
+						if not onStreet(x, 2) and not reserved(x, bankZ, 2)
+							and townFloor and townFloor:IsA("BasePart") and math.abs(bankZ) + 2 <= townFloor.Size.Z * 0.5 then
+							one("Naval", "crate", 2, x, 0, bankZ)
+						end
+					end
+				end
+			end
+			folder:SetAttribute("CityCanalBridgeCount", bridgeCount)
+			folder:SetAttribute("CityCanalBoatCount", boatCount)
+		end
 		if key == "iberia" then
 			one("Town", "village-well", 6, -100, 0, 8)
 			one("Town", "village-well", 6, -152, 0, -8)
@@ -6730,14 +7171,6 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			rowOf("Terrain", "column", 8, -100, -176, 14, -7.5)
 			if lvl >= 2 then
 				one("Terrain", "statue-column", 12, -122, 0, 0)
-			end
-			if info.portId == "venice" then
-				for _, sd in { 1, -1 } do
-					for _, bx in { -70, -110, -150 } do
-						local b = one("Naval", "boat-row-small", 7, bx, 0.3, sd * canalZ)
-						rotateAround(b, Vector3.new(bx, 0, sd * canalZ), math.pi / 2)
-					end
-				end
 			end
 		elseif key == "france" then
 			rowOf("Terrain", "tree-oak", 9, -100, -182, 14, 10)
@@ -6766,20 +7199,6 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			end
 			one("Town", "stall-green", 6.5, -110, 0, -10)
 			one("Town", "bench_A", 3.8, -140, 0, 7)
-		elseif key == "brick" then
-			if pairsN >= 1 then
-				for _, sd in { 1, -1 } do
-					for _, sx in streetsX do
-						local br = one("Terrain", "bridge-wood", 7, sx, 0.2, sd * canalZ)
-						rotateAround(br, Vector3.new(sx, 0, sd * canalZ), math.pi / 2)
-					end
-					for _, bx in { -64, -90, -116, -142 } do
-						local b = one("Naval", "boat-row-small", 6, bx + 8, 0.3, sd * canalZ)
-						rotateAround(b, Vector3.new(bx + 8, 0, sd * canalZ), math.pi / 2)
-					end
-					rowOf("Naval", "crate", 2, -60, -176, 20, sd * (canalZ + 3.4))
-				end
-			end
 		elseif key == "hanse" then
 			-- 한자 항구: 부두의 하역 기중기와 곡물·모직 더미
 			for _, z in { 30, -30, 58, -58 } do
@@ -9897,17 +10316,49 @@ function PortScene.build(info, onFacility)
 		local motionEye = motionCamera and motionCamera.CFrame.Position
 		local motionRange = if UserInputService.TouchEnabled then 135 else 180
 		local fullMotion = RunService:IsStudio() or not motionEye
-		for _, w in walkers do
+		-- 근거리 일과 주민만 6스터드 격자로 모은다. 원거리·동물·정지 모션과 별도 공간 질의는 제외한다.
+		local trafficCells = {}
+		for index, resident in walkers do
+			local pos = resident.lastPos
+			if resident.mode == "schedule" and resident.model.Parent and pos
+				and (fullMotion or (motionEye - pos).Magnitude < motionRange) then
+				local key = math.floor(pos.X / 6) .. ":" .. math.floor(pos.Z / 6)
+				local cell = trafficCells[key]
+				if not cell then cell = {}; trafficCells[key] = cell end
+				table.insert(cell, { pos = pos, heading = resident.trafficHeading, index = index })
+			end
+		end
+		for walkerIndex, w in walkers do
 			-- [주민 이동 접지] 생성 시 확인한 발판의 높이를 기준으로 근거리 이동 주민만 분산 질의한다.
 			-- 시간표·이동거리·회전의 원래 좌표에는 보정 높이를 누적하지 않는다.
 			if w.contactFloorY ~= nil and w.model.Parent then
 				local at = w.model:GetPivot().Position
 				if (fullMotion or (motionEye - at).Magnitude < motionRange) and now >= w.contactCheckAt then
 					w.contactCheckAt = now + 0.20 + (w.phase % 0.10)
-					local ground = workspace:Raycast(Vector3.new(at.X, w.contactFloorY + 3, at.Z),
-						Vector3.new(0, -6, 0), animalGround)
-					if ground and ground.Normal.Y > 0.7 and math.abs(ground.Position.Y - w.contactFloorY) <= 1.25 then
-						w.contactTarget = ground.Position.Y - w.contactFloorY
+					-- [양발 지면] 기존 승인 바닥에서 실제 좌우 발 아래 높이를 따로 읽는다.
+					-- 낮게 디딘 발을 우선하되 두 발이 비슷한 높이면 평균을 사용한다.
+					local left, right = w.contactLeftFoot, w.contactRightFoot
+					local leftHit, rightHit
+					if left and right and left.Parent and right.Parent then
+						local lp, rp = left.Position, right.Position
+						leftHit = workspace:Raycast(Vector3.new(lp.X, w.contactFloorY + 3, lp.Z), Vector3.new(0, -6, 0), animalGround)
+						rightHit = workspace:Raycast(Vector3.new(rp.X, w.contactFloorY + 3, rp.Z), Vector3.new(0, -6, 0), animalGround)
+					end
+					local leftValid = leftHit and leftHit.Normal.Y > 0.7 and math.abs(leftHit.Position.Y - w.contactFloorY) <= 1.25
+					local rightValid = rightHit and rightHit.Normal.Y > 0.7 and math.abs(rightHit.Position.Y - w.contactFloorY) <= 1.25
+					if leftValid and rightValid then
+						local leftY, rightY = leftHit.Position.Y, rightHit.Position.Y
+						local leftBottom = left.Position.Y - left.Size.Y * 0.5
+						local rightBottom = right.Position.Y - right.Size.Y * 0.5
+						local support = math.clamp(0.5 + (rightBottom - leftBottom) * 1.5, 0.25, 0.75)
+						w.contactTarget = leftY * support + rightY * (1 - support) - w.contactFloorY
+					else
+						-- 지면이 한쪽이라도 유효하지 않으면 기존 중심 지면 검사로 돌아간다.
+						local ground = workspace:Raycast(Vector3.new(at.X, w.contactFloorY + 3, at.Z),
+							Vector3.new(0, -6, 0), animalGround)
+						if ground and ground.Normal.Y > 0.7 and math.abs(ground.Position.Y - w.contactFloorY) <= 1.25 then
+							w.contactTarget = ground.Position.Y - w.contactFloorY
+						end
 					end
 				end
 				w.contactOffset += (w.contactTarget - w.contactOffset) * (1 - math.exp(-9 * dt))
@@ -9955,7 +10406,7 @@ function PortScene.build(info, onFacility)
 					local home = w.home or w.morning
 					local wakeAt, marketAt = w.wakeAt or 6, w.marketAt or 10
 					local marketEnd, homeAt = w.marketEnd or 17, w.homeAt or 22
-					local where, routine, route, progress
+					local where, routine, route, progress, routeStart, routeEnd
 					local commuteSpan = 0.8
 					local lifeNeeds = nil
 					if w.life and w.lifeTimes then
@@ -9981,6 +10432,7 @@ function PortScene.build(info, onFacility)
 						routine = row.routine
 						if row.from and stops[row.from] then
 							progress = p
+							routeStart, routeEnd = stops[row.from], target
 							where, route = stops[row.from]:Lerp(target, p), target - stops[row.from]
 						else
 							where = target
@@ -9996,11 +10448,13 @@ function PortScene.build(info, onFacility)
 						where, routine = home, "rest"
 					elseif hour < wakeAt + commuteSpan then
 						progress = (hour - wakeAt) / commuteSpan
+						routeStart, routeEnd = home, w.morning
 						where, routine, route = home:Lerp(w.morning, progress), "commute", w.morning - home
 					elseif hour < marketAt then
 						where, routine = w.morning, "work"
 					elseif hour < marketAt + commuteSpan then
 						progress = (hour - marketAt) / commuteSpan
+						routeStart, routeEnd = w.morning, w.market
 						where, routine, route = w.morning:Lerp(w.market, progress), "commute", w.market - w.morning
 					elseif hour < marketEnd then
 						where = w.market
@@ -10008,25 +10462,113 @@ function PortScene.build(info, onFacility)
 							then "break" else "trade"
 					elseif hour < marketEnd + commuteSpan then
 						progress = (hour - marketEnd) / commuteSpan
+						routeStart, routeEnd = w.market, w.evening
 						where, routine, route = w.market:Lerp(w.evening, progress), "commute", w.evening - w.market
 					elseif hour < homeAt then
 						where, routine = w.evening, "leisure"
 					elseif hour < homeAt + commuteSpan then
 						progress = (hour - homeAt) / commuteSpan
+						routeStart, routeEnd = w.evening, home
 						where, routine, route = w.evening:Lerp(home, progress), "commute", home - w.evening
 					else
 						where, routine = home, "rest"
 					end
-					-- [개인별 골목 폭] 같은 거리에서도 바퀴 자국처럼 미세하게 다른 보행 궤적.
-					-- 통로 양 끝점은 고정, 최대 1.3스터드 오프셋만 허용해 건물 침범 방지.
-					if route and route.Magnitude > 0.05 and progress then
-						local lateral = Vector3.new(-route.Z, 0, route.X).Unit
-						where += lateral * math.sin(progress * math.pi) * (w.travelOffset or 0)
+					-- 양보는 시간표가 아닌 현재 이동 구간의 진행률만 조절한다. 다음 일정으로 지연을 넘기지 않는다.
+					local yielding = false
+					if routeStart and routeEnd and progress and route and route.Magnitude > 0.05 then
+						local sameLeg = w.trafficStart == routeStart and w.trafficEnd == routeEnd
+						local raw = math.clamp(progress, 0, 1)
+						local advance = raw - (w.trafficRaw or raw)
+						local pos = w.lastPos or routeStart
+						local heading = if sameLeg and w.trafficHeading then w.trafficHeading else route.Unit
+						if sameLeg and advance >= 0 and advance < 0.08 then
+							local cx, cz = math.floor(pos.X / 6), math.floor(pos.Z / 6)
+							local checked = 0
+							for dx = -1, 1 do
+								for dz = -1, 1 do
+									for _, other in trafficCells[(cx + dx) .. ":" .. (cz + dz)] or {} do
+										if checked >= 24 then break end
+										checked += 1
+										if other.index == walkerIndex or math.abs(other.pos.Y - pos.Y) > 2 then continue end
+										local gap = other.pos - pos
+										local along = gap:Dot(heading)
+										local alignment = if other.heading then heading:Dot(other.heading) else 0
+										local otherAlong = if other.heading then (-gap):Dot(other.heading) else 0
+										if along > 0 and along < 5 and gap.Magnitude < 5.5 then
+											-- 같은 방향은 앞 주민과 간격 유지, 교차 방향은 한쪽만 양보한다.
+											-- 정면에서 둘이 동시에 멈추지 않도록 반대 방향은 별도 보행 폭으로 처리한다.
+											local following = (not other.heading or alignment > 0.7) and along < 3.2 and (gap - heading * along).Magnitude < 1.8
+											local crossing = math.abs(alignment) < 0.65 and otherAlong > 0 and walkerIndex > other.index
+											if following or crossing then yielding = true; break end
+										end
+									end
+									if yielding or checked >= 24 then break end
+								end
+								if yielding or checked >= 24 then break end
+							end
+							local delay = (w.trafficDelay or 0) + advance * (if yielding then 0.65 else -0.5)
+							-- 일정 종료 전에 지연을 모두 해소하고, 누적 지연이 무한히 커지지 않게 한다.
+							w.trafficDelay = math.clamp(delay, 0, math.min(0.035, raw, (1 - raw) * 0.25))
+						else
+							w.trafficDelay = 0
+						end
+						w.trafficStart, w.trafficEnd, w.trafficRaw = routeStart, routeEnd, raw
+						progress = raw - w.trafficDelay
+						where = routeStart:Lerp(routeEnd, progress)
+					else
+						w.trafficStart, w.trafficEnd, w.trafficRaw, w.trafficDelay = nil, nil, nil, 0
 					end
+					if w.trafficYielding ~= yielding then
+						w.trafficYielding = yielding
+						w.model:SetAttribute("DailyTrafficYield", yielding)
+					end
+					-- 승인된 다중 구간은 누적 거리로 보간한다. 꺾인 곳에서 직선으로 건물을 가로지르지 않는다.
+					local detourActive = false
+					local gazeRoute, gazeWeight = nil, 0
+					if routeStart and routeEnd and progress then
+						for _, plan in w.dailyDetours or {} do
+							local a, b = plan.points[1], plan.points[#plan.points]
+							local reverse = routeStart == b and routeEnd == a
+							if reverse or (routeStart == a and routeEnd == b) then
+								local remaining = math.clamp(if reverse then 1 - progress else progress, 0, 1) * plan.total
+								for i, len in plan.lengths do
+									if remaining <= len or i == #plan.lengths then
+										local first, second = plan.points[i], plan.points[i + 1]
+										where = first:Lerp(second, math.clamp(remaining / len, 0, 1))
+										route = (second - first) * (if reverse then -1 else 1)
+										-- [다음 모퉁이 시선] 왕복 방향에서 실제 다음 구간만 참조한다.
+										-- 경로, 위치 및 통행 판정은 변경하지 않는다.
+										local cornerDistance = if reverse then remaining else len - remaining
+										local nextPoint = if reverse then plan.points[i - 1] else plan.points[i + 2]
+										if nextPoint and cornerDistance < 2.5 then
+											gazeRoute = nextPoint - (if reverse then first else second)
+											local near = 1 - math.clamp(cornerDistance / 2.5, 0, 1)
+											gazeWeight = near * near * (3 - 2 * near)
+										end
+										detourActive = true
+										break
+									end
+									remaining -= len
+								end
+								break
+							end
+						end
+					end
+					-- [보행 폭] 넓은 직선 구간은 양방향이 각자의 우측을 이용한다. 좁은 길·꺾인 길은 기존 중심 경로를 유지한다.
+					if not detourActive and route and route.Magnitude > 0.05 and progress then
+						for _, leg in w.passingLegs or {} do
+							if (routeStart == leg[1] and routeEnd == leg[2]) or (routeStart == leg[2] and routeEnd == leg[1]) then
+								local lateral = Vector3.new(-route.Z, 0, route.X).Unit
+								where += lateral * math.sin(progress * math.pi) * 1.3
+								break
+							end
+						end
+					end
+					w.trafficHeading = if route and progress and route.Magnitude > 0.05 and progress < 1 then route.Unit else nil
 					-- [걷기 전환] 시간 동기화가 튀어도 한 프레임에 순간이동하지 않는다.
 					local previous = w.lastPos or where
 					local alpha = 1 - math.exp(-math.max(2.4, (w.travelPace or 1) * (if lifeNeeds then ResidentLife.walkPace(lifeNeeds, w.life) else 1) * 5) * dt)
-					where = previous:Lerp(where, alpha)
+					if not detourActive then where = previous:Lerp(where, alpha) end
 					local delta = where - previous
 					local moving = delta.Magnitude > 0.025
 					-- [마을 주민 정면] 멈춘 사람은 마지막 이동 방향을 유지한다.
@@ -10070,13 +10612,23 @@ function PortScene.build(info, onFacility)
 							end
 						end
 					end
-					local camera = workspace.CurrentCamera
-					if not camera or (camera.CFrame.Position - where).Magnitude < 180 then
+					-- 원거리에서도 실제 이동 위상은 유지하고 기존 근거리 예산 안에서만 관절을 계산한다.
+					if moving then w.travelled = (w.travelled or 0) + delta.Magnitude end
+					if fullMotion or (motionEye - where).Magnitude < motionRange then
 						if moving then
-							w.travelled = (w.travelled or 0) + delta.Magnitude
 							if w.life and w.propShown then setActivityProp(w, nil) end -- 걸을 땐 활동 소품을 내려놓는다
 							if w.speech and w.speech.Enabled then w.speech.Enabled = false end
-							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2))
+							local moveEffort = math.clamp(delta.Magnitude / math.max(dt, 0.001) / 5.2, 0.12, 1)
+							local gazeLead = 0
+							if gazeRoute and not yielding then
+								-- 수평 방향만 사용하며 가까운 주민의 기존 관절 계산 범위 안에서 처리한다.
+								local cross = forward.Z * gazeRoute.X - forward.X * gazeRoute.Z
+								local dot = forward.X * gazeRoute.X + forward.Z * gazeRoute.Z
+								if math.abs(cross) + math.abs(dot) > 0.001 then
+									gazeLead = math.clamp(math.atan2(cross, dot), -0.45, 0.45) * gazeWeight * (0.5 + 0.5 * moveEffort)
+								end
+							end
+							Pose.makeR15Action(w.model, "walk", 0, w.travelled * (2 * math.pi / 5.2), moveEffort, gazeLead)
 						else
 							local roster = if w.life then ResidentLife.kindsFor(routine, w, w.lifeRow)
 								elseif routine == "work" then w.workKinds
@@ -10443,7 +10995,8 @@ function PortScene.build(info, onFacility)
 					local ahead = Vector3.new(w.cx + math.cos(a + 0.1) * w.r, floorY, w.cz + math.sin(a + 0.1) * w.r)
 					w.model:PivotTo(CFrame.lookAt(pos + Vector3.new(0, hop, 0), ahead + Vector3.new(0, hop, 0)))
 					if fullMotion or (motionEye - pos).Magnitude < motionRange then
-						Pose.makeR15Action(w.model, "walk", 0, (now + w.phase) * w.speed * (2 * math.pi / 5.2))
+						Pose.makeR15Action(w.model, "walk", 0, (now + w.phase) * w.speed * (2 * math.pi / 5.2),
+							math.clamp(w.speed / 5.2, 0.12, 1))
 						-- [아이 생활동작] 걷기 관절은 유지하고 손짓·주변 시선만 드물게 얹는다.
 						local play = (now + w.phase * 1.9) % 21
 						if play < 1.8 then
@@ -10459,6 +11012,22 @@ function PortScene.build(info, onFacility)
 				local offDuty = (w.goodId and (hour < 6 or hour >= 20))
 					or (w.districtJob and (hour < (w.shiftStart or 6) or hour >= (w.shiftEnd or 20)))
 				if offDuty then
+					if w.logisticsPlan and w.logisticsPhase ~= "rest" then
+						w.logisticsPhase, w.logisticsLoaded = "rest", false
+						w.logisticsPropVisible = false
+						local plan = w.logisticsPlan
+						if plan.cart and plan.cart.Parent then
+							plan.cart:PivotTo(plan.cartPark)
+							plan.cart:SetAttribute("LogisticsCartMoving", false)
+						end
+						w.model:SetAttribute("LogisticsPhase", "rest")
+						w.model:SetAttribute("LogisticsLoaded", false)
+						if w.workProp and w.workProp.Parent then
+							for _, mesh in w.workProp:GetDescendants() do
+								if mesh:IsA("BasePart") then mesh.Transparency = 1 end
+							end
+						end
+					end
 					if w.districtJob and w.lastRoutine ~= "rest" then
 						w.lastRoutine = "rest"
 						w.model:SetAttribute("DailyRoutine", "rest")
@@ -10475,10 +11044,11 @@ function PortScene.build(info, onFacility)
 				end
 				-- 끝에 닿으면 잠시 멈춰 서서(대화·둘러보기) 천천히 몸을 돌린 뒤 되돌아간다
 				local cycle = w.len / w.speed
-				local dwell = w.dwell or 2.2
+				local dwell = if w.logisticsPlan then 4.4 else w.dwell or 2.2
 				local total = (cycle + dwell) * 2
 				local t = (now + w.phase) % total
 				local d, yaw, moving = 0, 0, true
+				local logisticsAction, activeCart
 				local function ease(x) x = math.clamp(x, 0, 1) return x * x * (3 - 2 * x) end
 				-- 출발·멈춤 때 속도가 갑자기 튀지 않게 천천히 가속·감속한다(속도는 가운데에서 가장 빠름)
 				local function sm(x) x = math.clamp(x, 0, 1) return x * x * x * (x * (x * 6 - 15) + 10) end
@@ -10493,6 +11063,67 @@ function PortScene.build(info, onFacility)
 				end
 				local rot = w.base - w.base.Position
 				local pos = w.base.Position + w.base.LookVector * d
+				if w.logisticsPlan then
+					local remaining = d
+					local plan = w.logisticsPlan
+					activeCart = plan.cart and plan.cart.Parent and plan.cart or nil
+					for j, len in plan.lengths do
+						if remaining <= len or j == #plan.lengths then
+							local first, second = plan.points[j], plan.points[j + 1]
+							pos = first:Lerp(second, math.clamp(remaining / len, 0, 1))
+							rot = CFrame.lookAt(Vector3.zero, (second - first).Unit)
+							break
+						end
+						remaining -= len
+					end
+					local loaded = t < cycle + dwell * 0.5 or t >= total - dwell * 0.5
+					local phase = if t < cycle then "carry" elseif t < cycle + dwell * 0.5 then "unload"
+						elseif t < cycle + dwell then "stack" elseif t < 2 * cycle + dwell then "return"
+						elseif t < total - dwell * 0.5 then "pack" else "lift"
+					logisticsAction = if phase == "unload" or phase == "stack" or phase == "pack" or phase == "lift" then phase else nil
+					if w.logisticsPhase ~= phase then
+						w.logisticsPhase = phase
+						w.model:SetAttribute("LogisticsPhase", phase)
+					end
+					local station = plan.station
+					if station and station.Parent and logisticsAction and station ~= activeCart then
+						local atMarket = (w.logisticsMarketStart and d < 0.01) or (not w.logisticsMarketStart and math.abs(d - w.len) < 0.01)
+						if atMarket then
+							local center = station:GetPivot().Position
+							local facing = Vector3.new(center.X - pos.X, 0, center.Z - pos.Z)
+							if facing.Magnitude > 0.05 then
+								rot, yaw = CFrame.lookAt(Vector3.zero, facing.Unit), 0
+							end
+						end
+					end
+					if w.logisticsLoaded ~= loaded then
+						w.logisticsLoaded = loaded
+						w.model:SetAttribute("LogisticsLoaded", loaded)
+					end
+					if activeCart then
+						-- 기존 보행 경로와 동일한 방향·회전값으로 수레를 앞에서 민다.
+						local heading = (CFrame.Angles(0, yaw, 0) * rot).LookVector
+						local at = pos + heading * plan.cartReach
+						local center = Vector3.new(at.X, plan.cartY, at.Z)
+						local cartFrame = CFrame.lookAt(center, center + heading) * CFrame.Angles(0, plan.cartYaw, 0)
+						activeCart:PivotTo(cartFrame * plan.cartOffset)
+						if w.cartMoving ~= moving then
+							w.cartMoving = moving
+							activeCart:SetAttribute("LogisticsCartMoving", moving)
+						end
+					end
+					local showCargo = loaded and not activeCart
+					if w.logisticsPropVisible ~= showCargo then
+						w.logisticsPropVisible = showCargo
+						if w.workProp and w.workProp.Parent then
+							for _, mesh in w.workProp:GetDescendants() do
+								if mesh:IsA("BasePart") then
+									mesh.Transparency = if showCargo then (mesh:GetAttribute("WorkPropOriginalTransparency") or 0) else 1
+								end
+							end
+						end
+					end
+				end
 				local bob = w.contactOffset or 0 -- 지면 높이만 보정하고 걸음 모션의 자체 높이는 보존한다
 				w.model:PivotTo(CFrame.new(pos + Vector3.new(0, bob, 0)) * CFrame.Angles(0, yaw, 0) * rot)
 				-- [주민 출발·정지] 출발/도착 지점에서 실제로 멈췄으면 제자리 발질을 하지 않는다.
@@ -10505,13 +11136,16 @@ function PortScene.build(info, onFacility)
 				-- 원거리에서도 위치·보행 누적 거리는 유지하고 관절만 생략한다.
 				if fullMotion or (motionEye - pos).Magnitude < motionRange then
 					if moving then
-						Pose.makeR15Action(w.model, "walk", 0, w.trav * (2 * math.pi / 5.2))
+						Pose.makeR15Action(w.model, "walk", 0, w.trav * (2 * math.pi / 5.2),
+							math.clamp(walked / math.max(dt, 0.001) / 5.2, 0.12, 1))
 					else
 						Pose.makeR15Action(w.model, "idle", 0, now * w.speed + w.phase)
 					end
 					if not moving then
-						Pose.work(w.model, w.idleKind or IDLE_POOL[(math.floor((now + w.phase * 7) / 7) % #IDLE_POOL) + 1], now + w.phase)
-					elseif w.kind then
+						Pose.work(w.model, logisticsAction or w.idleKind or IDLE_POOL[(math.floor((now + w.phase * 7) / 7) % #IDLE_POOL) + 1], now + w.phase)
+					elseif activeCart then
+						Pose.work(w.model, "push_cart", now + w.phase, true)
+					elseif w.kind and (not w.logisticsPlan or w.logisticsLoaded) then
 						Pose.work(w.model, w.kind, now + w.phase, true)
 					elseif w.elder then
 						-- [노인 보행] 굽은 자세만 합성하고 양쪽 다리·발목의 이동거리 기반 보행을 유지한다.
@@ -11374,7 +12008,34 @@ function PortScene.build(info, onFacility)
 			end
 			return false
 		end
+		-- 주택 접근 예약과 실제 건물 외곽을 한 번 수집해 기존 소품 이동 후보 검사에서 재사용한다.
+		local homeAccess, homeWalls = {}, {}
+		for _, node in folder:GetChildren() do
+			if not node:IsA("Model") or node:GetAttribute("BuildType") ~= "house" then continue end
+			local access, hz = node:GetAttribute("CityHomeAccessCenter"), node:GetAttribute("CityHomeAccessHalfZ")
+			if typeof(access) == "Vector3" and type(hz) == "number" then
+				table.insert(homeAccess, { p = access, hx = 2, hz = hz })
+				local cf, size = node:GetBoundingBox()
+				local p, h = bounds(cf, size)
+				table.insert(homeWalls, { p = p, h = h })
+			end
+		end
+		local function accessBlocked(center, half, tree)
+			for _, zone in homeAccess do
+				if math.abs(center.X - zone.p.X) < half.X + zone.hx
+					and math.abs(center.Z - zone.p.Z) < half.Z + zone.hz then return true end
+			end
+			if tree then
+				for _, wall in homeWalls do
+					-- 원본 줄기 위치를 추정하지 않고 외곽 전체로 보수적인 벽 여유 3을 검사한다.
+					if math.abs(center.X - wall.p.X) < half.X + wall.h.X + 3
+						and math.abs(center.Z - wall.p.Z) < half.Z + wall.h.Z + 3 then return true end
+				end
+			end
+			return false
+		end
 		local moved, hidden, checked = 0, 0, 0
+		local accessMoved, accessHidden = 0, 0
 		local propBoxes, propSpread, propStackHidden = {}, 0, 0
 		local roadMoved, roadHidden = 0, 0
 		local function clash(center, half)
@@ -11404,7 +12065,10 @@ function PortScene.build(info, onFacility)
 						checked += 1
 						local blocked, stacked = embedded(child, cf, size), clash(center, half)
 						local onRoad = roadBlocked(center, half)
-						if blocked or stacked or onRoad then
+						local tree = kind == "Terrain" and (string.find(string.lower(key), "tree", 1, true) ~= nil
+							or string.find(string.lower(key), "palm", 1, true) ~= nil)
+						local onAccess = accessBlocked(center, half, tree)
+						if blocked or stacked or onRoad or onAccess then
 							local fixed = false
 							-- 하나의 후보 검사에서 건물·다른 소품·길을 동시에 확인한다.
 							for _, radius in { 4, 8, 12 } do
@@ -11432,7 +12096,8 @@ function PortScene.build(info, onFacility)
 									end
 									local px, pz = math.max(0, math.abs(nextCenter.X + 6) - half.X), math.max(0, math.abs(nextCenter.Z) - half.Z)
 									if safe and px * px + pz * pz >= CENTRAL_PLAZA_RADIUS * CENTRAL_PLAZA_RADIUS
-										and not roadBlocked(nextCenter, half) and not clash(nextCenter, half) and not embedded(child, cf + d, size) then
+										and not roadBlocked(nextCenter, half) and not accessBlocked(nextCenter, half, tree)
+										and not clash(nextCenter, half) and not embedded(child, cf + d, size) then
 										child:PivotTo(child:GetPivot() + d)
 										child:SetAttribute("PropOverlapNudge", tostring(d))
 										-- 이동 직후 실제 중심/회전 외곽을 다시 읽어 후속 소품 검사에 사용한다.
@@ -11441,6 +12106,7 @@ function PortScene.build(info, onFacility)
 										if blocked then moved += 1 end
 										if stacked then propSpread += 1 end
 										if onRoad then roadMoved += 1 end
+										if onAccess then accessMoved += 1 end
 										fixed = true
 										break
 									end
@@ -11451,6 +12117,7 @@ function PortScene.build(info, onFacility)
 								if blocked then child:SetAttribute("PropOverlapHidden", true); hidden += 1 end
 								if stacked then child:SetAttribute("PropStackHidden", true); propStackHidden += 1 end
 								if onRoad then child:SetAttribute("PropRoadHidden", true); roadHidden += 1 end
+								if onAccess then child:SetAttribute("PropHomeAccessHidden", true); accessHidden += 1 end
 								child.Parent = nil -- 기존 비필수 장식만 제외하고 시설·경제·저장에는 영향 없음
 							end
 						end
@@ -11462,7 +12129,9 @@ function PortScene.build(info, onFacility)
 		end
 		folder:SetAttribute("PropRoadMoved", roadMoved)
 		folder:SetAttribute("PropRoadHidden", roadHidden)
-		folder:SetAttribute("PropOverlapQuality", if hidden + propStackHidden + roadHidden <= 3 then "PASS" else "FAIL")
+		folder:SetAttribute("PropHomeAccessMoved", accessMoved)
+		folder:SetAttribute("PropHomeAccessHidden", accessHidden)
+		folder:SetAttribute("PropOverlapQuality", if hidden + propStackHidden + roadHidden + accessHidden <= 3 then "PASS" else "FAIL")
 		folder:SetAttribute("PropSpread", propSpread)
 		folder:SetAttribute("PropStackHidden", propStackHidden)
 		-- [같은 소품 개수 제한 · 2026-11-29 오너: "소품도 같은 종류 오브젝트 개수 제한"]
@@ -11770,10 +12439,10 @@ function PortScene.build(info, onFacility)
 			Vector3.new(14, 0, 0), Vector3.new(-14, 0, 0),
 			Vector3.new(0, 0, 7), Vector3.new(0, 0, -7),
 		}
-		local function blocked(cf, length, actor)
+		local function blocked(cf, length, actor, extraWidth)
 			local half = math.max(0, length) / 2
 			local box = cf * CFrame.new(0, 3.1, -half)
-			for _, hit in workspace:GetPartBoundsInBox(box, Vector3.new(4.4, 5, length + 4), params) do
+			for _, hit in workspace:GetPartBoundsInBox(box, Vector3.new(4.4 + (extraWidth or 0), 5, length + 4 + (extraWidth or 0)), params) do
 				local owner = hit:FindFirstAncestorOfClass("Model")
 				-- 비충돌 승인 가판대와 특산품도 주민이 시각적으로 관통하지 않도록 기존 생성 직후 검사에 포함한다.
 				local visualMarket = hit:FindFirstAncestor("CityMarketStall") ~= nil
@@ -11797,15 +12466,47 @@ function PortScene.build(info, onFacility)
 			end
 			return false
 		end
-		local relocated, stopped, inspected, shortened = 0, 0, 0, 0
+		-- 수로는 CanQuery=false이므로 기존 공간 질의와 별도로 실물 외곽을 수집한다.
+		local canals = {}
+		for _, node in folder:GetChildren() do
+			if node:IsA("BasePart") and node:GetAttribute("CityResidentialCanal") and node.Transparency < 0.9 then
+				table.insert(canals, { p = node.Position, h = node.Size * 0.5 })
+			end
+		end
+		local function crossesCanal(a, b, extraWidth)
+			local margin = 2.2 + (extraWidth or 0)
+			for _, canal in canals do
+				local lo, hi = 0, 1
+				for _, axis in { "X", "Z" } do
+					local origin, delta = a[axis], b[axis] - a[axis]
+					local minAt, maxAt = canal.p[axis] - canal.h[axis] - margin, canal.p[axis] + canal.h[axis] + margin
+					if math.abs(delta) < 0.001 then
+						if origin < minAt or origin > maxAt then lo, hi = 1, 0; break end
+					else
+						local t0, t1 = (minAt - origin) / delta, (maxAt - origin) / delta
+						lo, hi = math.max(lo, math.min(t0, t1)), math.min(hi, math.max(t0, t1))
+						if lo > hi then break end
+					end
+				end
+				if lo <= hi then return true end
+			end
+			return false
+		end
+		local relocated, stopped, inspected, shortened, rerouted = 0, 0, 0, 0, 0
+		local dispersed, crowdedStops = 0, 0
+		local logisticsReady, logisticsBlocked, logisticsStations, logisticsCarts = 0, 0, 0, 0
 		local blockedAt = nil -- 막힌 주민 자리(길 막힘 지도)
 		-- [주민끼리 겹침 방지] 제자리 주민은 서로 2.4스터드 안에 서지 않는다(한 몸에 두 사람 겹침 방지).
-		local claimed = {}
-		if candidates then
-			for _, existing in walkers do
-				if not table.find(candidates, existing) and existing.model.Parent
-					and existing.mode == "stay" then
-					table.insert(claimed, existing.base.Position)
+		local claimed, destinationClaims = {}, {}
+		-- 최초 검사와 부분 증원 모두에서 먼저 확정한 시장·여가 자리를 유지한다.
+		for _, existing in walkers do
+			if existing.model.Parent and (not candidates or not table.find(candidates, existing)) then
+				if existing.mode == "stay" then
+					if candidates then table.insert(claimed, existing.base.Position) end
+					table.insert(destinationClaims, existing.base.Position)
+				elseif candidates and existing.mode == "schedule" then
+					if existing.market then table.insert(destinationClaims, existing.market) end
+					if existing.evening then table.insert(destinationClaims, existing.evening) end
 				end
 			end
 		end
@@ -11813,6 +12514,13 @@ function PortScene.build(info, onFacility)
 			for _, other in claimed do
 				local d = other - pos
 				if d.X * d.X + d.Z * d.Z < 2.4 * 2.4 then return true end
+			end
+			return false
+		end
+		local function destinationCrowded(pos)
+			for _, other in destinationClaims do
+				local d = other - pos
+				if math.abs(d.Y) < 2 and d.X * d.X + d.Z * d.Z < 3.2 * 3.2 then return true end
 			end
 			return false
 		end
@@ -11826,6 +12534,8 @@ function PortScene.build(info, onFacility)
 			local scheduled = walker.mode == "schedule" and walker.morning and walker.market and walker.evening
 			local circling = walker.mode == "circle" and walker.cx and walker.cz and walker.r
 			local safe
+			walker.dailyDetours, walker.passingLegs = nil, nil
+			walker.trafficHeading, walker.trafficStart, walker.trafficEnd = nil, nil, nil
 			for _, offset in offsets do
 				-- [좌표 정합] 주민 위치와 일과형 경유지를 모두 세계 좌표로 평행 이동한다.
 				local candidate = original + offset
@@ -11844,24 +12554,237 @@ function PortScene.build(info, onFacility)
 						walker.cz += offset.Z
 						break
 					end
+				elseif walker.logisticsStops then
+					-- 승인된 진입로를 그대로 사용한다. 옮긴 경로는 실제 시설 입구와 어긋나므로 금지한다.
+					if offset ~= Vector3.zero then break end
+					local points = {}
+					local y = original.Position.Y
+					local function cargoClear(a, b)
+						local delta = b - a
+						if delta.Magnitude < 0.01 then return true end
+						if crossesCanal(a, b) or blocked(CFrame.lookAt(a, b), delta.Magnitude, walker.model) then return false end
+						-- 긴 구간도 실제 마을 바닥을 따라가는지 검사한다. 해상·빈 지형을 가로지르지 않는다.
+						local samples = math.max(1, math.ceil(delta.Magnitude / 12))
+						for sample = 0, samples do
+							local point = a:Lerp(b, sample / samples)
+							local ground = workspace:Raycast(point + Vector3.new(0, 2, 0), Vector3.new(0, -12, 0), animalGround)
+							if not ground or ground.Normal.Y < 0.7 then return false end
+						end
+						return true
+					end
+					-- 시장 수레·같은 품목 진열대는 이미 생성된 원본만 사용한다.
+					-- 실제 입구에서 안전하게 접근할 수 있을 때만 하역 위치를 확장한다.
+					local stops = table.clone(walker.logisticsStops)
+					local marketIndex = if walker.logisticsMarketStart then 1 else #stops
+					local entrance = Vector3.new(stops[marketIndex].X, y, stops[marketIndex].Z)
+					local station, stationPoint
+					local stations = {}
+					local cart = info.marketLogisticsCart
+					if cart and cart.Parent and not cart:GetAttribute("LogisticsCartAssigned") then table.insert(stations, cart) end
+					for _, display in info.marketLogisticsDisplays or {} do
+						if display.Parent and display:GetAttribute("LocalProduct") == walker.goodId then
+							table.insert(stations, display)
+						end
+					end
+					for _, model in stations do
+						local cf, size = model:GetBoundingBox()
+						local center = Vector3.new(cf.Position.X, y, cf.Position.Z)
+						if (center - entrance).Magnitude > 85 then continue end
+						local radius = math.max(size.X, size.Z) * 0.5 + 3.5
+						local bestDistance
+						for _, direction in { Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
+							local point = center + direction * radius
+							local distance = (point - entrance).Magnitude
+							if distance > 85 or (bestDistance and distance >= bestDistance) then continue end
+							if cargoClear(entrance, point) and not blocked(CFrame.new(point), 0, walker.model) then
+								stationPoint, bestDistance = point, distance
+							end
+						end
+						if stationPoint then station = model; break end
+					end
+					if stationPoint then
+						if walker.logisticsMarketStart then table.insert(stops, 1, stationPoint)
+						else table.insert(stops, stationPoint) end
+					end
+					local clear = true
+					for _, stop in stops do
+						local target = Vector3.new(stop.X, y, stop.Z)
+						local previous = points[#points]
+						if previous and (target - previous).Magnitude < 0.01 then continue end
+						if not previous then
+							if blocked(CFrame.new(target), 0, walker.model) then clear = false; break end
+						elseif not cargoClear(previous, target) then
+							local bendFound = false
+							for _, bend in { Vector3.new(previous.X, y, target.Z), Vector3.new(target.X, y, previous.Z) } do
+								if (bend - previous).Magnitude > 0.01 and (target - bend).Magnitude > 0.01
+									and cargoClear(previous, bend) and cargoClear(bend, target) then
+									table.insert(points, bend)
+									bendFound = true
+									break
+								end
+							end
+							if not bendFound then clear = false; break end
+						end
+						table.insert(points, target)
+					end
+					if clear and #points >= 2 then
+						local lengths, total = {}, 0
+						for j = 1, #points - 1 do
+							local len = (points[j + 1] - points[j]).Magnitude
+							lengths[j], total = len, total + len
+						end
+						walker.logisticsPlan = { points = points, lengths = lengths }
+						walker.logisticsPlan.station = station
+						-- 수레 원본 한 대만 사용하고, 왕복 회전 외곽과 낮은 장애물·실제 지면까지 검사한다.
+						if station and station == cart and not cart:GetAttribute("LogisticsCartAssigned") then
+							local box, size = cart:GetBoundingBox()
+							local radius = math.sqrt(size.X * size.X + size.Z * size.Z) * 0.5
+							local reach = 1.3 + math.max(size.X, size.Z) * 0.5
+							local clearance = radius + reach
+							local cartSafe = size.Y <= 4 and radius <= 3 and clearance <= 7
+							local floorY
+							if cartSafe then
+								for j, len in lengths do
+									local first, second = points[j], points[j + 1]
+									if crossesCanal(first, second, clearance) then cartSafe = false; break end
+									local cf = CFrame.lookAt(first, second) * CFrame.new(0, -0.4, -len * 0.5)
+									for _, hit in workspace:GetPartBoundsInBox(cf, Vector3.new(clearance * 2, 8, len + clearance * 2), params) do
+										local owner = hit:FindFirstAncestorOfClass("Model")
+										if hit:IsDescendantOf(cart) or hit:IsDescendantOf(walker.model)
+											or (owner and owner:FindFirstChildOfClass("Humanoid")) or hit:GetAttribute("RoadStrip") then continue end
+										if hit.Name == "Ground" or hit.Name == "TownFloor" or hit.Name == "RuralGround" or hit.Name == "SafetyFloor" then continue end
+										if hit.Transparency < 0.9 and hit.Size.Y >= 0.4 then cartSafe = false; break end
+									end
+									if not cartSafe then break end
+									local samples = math.max(1, math.ceil(len / 4))
+									for k = 0, samples do
+										local point = first:Lerp(second, k / samples)
+										for _, offset in { Vector3.zero, Vector3.new(clearance, 0, 0), Vector3.new(-clearance, 0, 0),
+											Vector3.new(0, 0, clearance), Vector3.new(0, 0, -clearance) } do
+											local ground = workspace:Raycast(point + offset + Vector3.new(0, 2, 0), Vector3.new(0, -12, 0), animalGround)
+											if not ground or ground.Normal.Y < 0.9 then cartSafe = false; break end
+											floorY = floorY or ground.Position.Y
+											if math.abs(ground.Position.Y - floorY) > 0.35 then cartSafe = false; break end
+										end
+										if not cartSafe then break end
+									end
+									if not cartSafe then break end
+								end
+							end
+							if cartSafe and floorY ~= nil then
+								local plan = walker.logisticsPlan
+								plan.cart = cart
+								plan.cartPark = cart:GetPivot()
+								plan.cartOffset = box:ToObjectSpace(plan.cartPark)
+								plan.cartReach, plan.cartY = reach, floorY + size.Y * 0.5
+								plan.cartYaw = if size.X > size.Z then math.pi * 0.5 else 0
+								cart:SetAttribute("LogisticsCartAssigned", true)
+								walker.model:SetAttribute("LogisticsCart", true)
+								logisticsCarts += 1
+							end
+						end
+						if station then logisticsStations += 1 end
+						walker.model:SetAttribute("LogisticsStation", if station then (station:GetAttribute("ImportedAsset") or station.Name) else "")
+						walker.len = total
+						safe = CFrame.lookAt(points[1], points[2])
+						logisticsReady += 1
+						break
+					end
+					logisticsBlocked += 1
+					break
 				elseif scheduled then
 					-- [집-직장-시장-여가-집] 주거 경유지까지 한 번에 장애물 검사·위치 보정한다.
 					local home = (walker.home or walker.morning) + offset
 					local morning, market, evening = walker.morning + offset, walker.market + offset, walker.evening + offset
 					local function clearSegment(a, b)
 						local step = b - a
-						return step.Magnitude < 0.01 or not blocked(CFrame.lookAt(a, b), step.Magnitude, walker.model)
+						return step.Magnitude < 0.01 or (not crossesCanal(a, b)
+							and not blocked(CFrame.lookAt(a, b), step.Magnitude, walker.model))
 					end
-					if not blocked(CFrame.new(home), 0, walker.model)
-						and not blocked(CFrame.new(morning), 0, walker.model)
-						and not blocked(CFrame.new(market), 0, walker.model)
-						and not blocked(CFrame.new(evening), 0, walker.model)
-						and clearSegment(home, morning) and clearSegment(morning, market)
-						and clearSegment(market, evening) and clearSegment(evening, home) then
-						safe = candidate
-						walker.home, walker.morning, walker.market, walker.evening = home, morning, market, evening
-						break
+					local function passingClear(a, b)
+						local step = b - a
+						-- 우측 1.3씩 두 방향을 허용하는 전체 폭을 생성 직후 한 번만 추가 검사한다.
+						return step.Magnitude > 0.05 and not crossesCanal(a, b, 1.3)
+							and not blocked(CFrame.lookAt(a, b), step.Magnitude, walker.model, 2.6)
 					end
+					local function routeBetween(a, b)
+						if clearSegment(a, b) then return true end
+						local best, bestLength
+						-- 기존 배치 검사에서 승인된 최대 두 도로의 모서리만 사용한다. 프레임별 탐색은 하지 않는다.
+						for _, bends in info.districtDetours or {} do
+							local first = Vector3.new(bends[1].X, a.Y, bends[1].Z)
+							local second = Vector3.new(bends[2].X, b.Y, bends[2].Z)
+							for _, via in { { first }, { second }, { first, second }, { second, first } } do
+								local points = { a, table.unpack(via) }
+								table.insert(points, b)
+								local lengths, total, clear = {}, 0, true
+								for i = 1, #points - 1 do
+									local len = (points[i + 1] - points[i]).Magnitude
+									if len < 0.01 or not clearSegment(points[i], points[i + 1]) then clear = false; break end
+									lengths[i], total = len, total + len
+								end
+								if clear and (not bestLength or total < bestLength) then
+									bestLength = total
+									best = { points = points, lengths = lengths, total = total }
+								end
+							end
+						end
+						return best ~= nil, best
+					end
+					-- 목적지 주변 4~6스터드의 실제 발판과 장애물을 검사한다. 집과 직장의 정본 위치는 바꾸지 않는다.
+					local originalMarket, originalEvening = market, evening
+					local function dispersedStop(at)
+						if not destinationCrowded(at) then return at end
+						for _, delta in { Vector3.new(4, 0, 0), Vector3.new(-4, 0, 0),
+							Vector3.new(0, 0, 4), Vector3.new(0, 0, -4),
+							Vector3.new(6, 0, 0), Vector3.new(-6, 0, 0),
+							Vector3.new(0, 0, 6), Vector3.new(0, 0, -6) } do
+							local point = at + delta
+							if destinationCrowded(point) or crossesCanal(point, point)
+								or blocked(CFrame.new(point), 0, walker.model) then continue end
+							local ground = workspace:Raycast(point + Vector3.new(0, 3, 0), Vector3.new(0, -6, 0), animalGround)
+							if ground and ground.Normal.Y > 0.7 and math.abs(ground.Position.Y - point.Y) <= 1.5 then
+								return point
+							end
+						end
+						return at
+					end
+					market, evening = dispersedStop(market), dispersedStop(evening)
+					-- 분산 후보의 전체 일과를 먼저 검사한다. 연결에 실패하면 원래 목적지로 복귀한다.
+					for attempt = 1, 2 do
+						if attempt == 2 then
+							if market == originalMarket and evening == originalEvening then break end
+							market, evening = originalMarket, originalEvening
+						end
+						if not blocked(CFrame.new(home), 0, walker.model)
+							and not blocked(CFrame.new(morning), 0, walker.model)
+							and not blocked(CFrame.new(market), 0, walker.model)
+							and not blocked(CFrame.new(evening), 0, walker.model) then
+							local legs = { { home, morning }, { morning, market }, { market, evening }, { evening, home } }
+							-- 개인 시간표는 집→시장 등 비순차 이동도 있으므로 두 추가 조합을 검사한다.
+							if walker.life then
+								table.insert(legs, { home, market })
+								table.insert(legs, { morning, evening })
+							end
+							local plans, passing, clear = {}, {}, true
+							for _, leg in legs do
+								local ok, plan = routeBetween(leg[1], leg[2])
+								if not ok then clear = false; break end
+								if plan then table.insert(plans, plan)
+								elseif passingClear(leg[1], leg[2]) then table.insert(passing, leg) end
+							end
+							if clear then
+								safe = candidate
+								walker.home, walker.morning, walker.market, walker.evening = home, morning, market, evening
+								walker.dailyDetours = plans
+								walker.passingLegs = passing
+								if market ~= originalMarket or evening ~= originalEvening then dispersed += 1 end
+								break
+							end
+						end
+					end
+					if safe then break end
+					market, evening = originalMarket, originalEvening
 					-- [짧은 하루 동선 · 2026-11-29 오너: "직업별 동선 다양하게"] 4곳을 다 돌 길이 막혔으면
 					-- 바로 서 버리지 말고 두 곳만 오가는 짧은 일과(일터↔시장, 집↔일터)로 줄여 계속 걷게 한다.
 					-- [막힘 줄이기 · 2026-11-29 181곳 실측 막힘 9~23%] 두 곳 짝을 더 시도하고, 그래도 막히면
@@ -11873,12 +12796,17 @@ function PortScene.build(info, onFacility)
 					for _, pair in shortPlans do
 						local a, b = pair[1], pair[2]
 						if (b - a).Magnitude > 4 and not blocked(CFrame.new(a), 0, walker.model)
-							and not blocked(CFrame.new(b), 0, walker.model) and clearSegment(a, b) then
-							safe = candidate
-							walker.home, walker.morning, walker.market, walker.evening = a, a, b, b
-							walker.model:SetAttribute("DailyRouteShort", true)
-							shortened += 1
-							break
+							and not blocked(CFrame.new(b), 0, walker.model) then
+							local ok, plan = routeBetween(a, b)
+							if ok then
+								safe = candidate
+								walker.home, walker.morning, walker.market, walker.evening = a, a, b, b
+								walker.dailyDetours = if plan then { plan } else {}
+								walker.passingLegs = if not plan and passingClear(a, b) then { { a, b } } else {}
+								walker.model:SetAttribute("DailyRouteShort", true)
+								shortened += 1
+								break
+							end
 						end
 					end
 					if safe then break end
@@ -11889,6 +12817,15 @@ function PortScene.build(info, onFacility)
 				end
 			end
 			if not safe then
+				if walker.logisticsStops and not walker.logisticsPlan then
+					walker.model:SetAttribute("LogisticsPhase", "blocked")
+					walker.model:SetAttribute("LogisticsLoaded", false)
+					if walker.workProp and walker.workProp.Parent then
+						for _, mesh in walker.workProp:GetDescendants() do
+							if mesh:IsA("BasePart") then mesh.Transparency = 1 end
+						end
+					end
+				end
 				-- 이동 경로가 막혔으면 빈 정지 위치를 찾고, 그것도 없으면 시각 NPC만 숨긴다.
 				for _, offset in offsets do
 					local candidate = original + offset
@@ -11908,6 +12845,8 @@ function PortScene.build(info, onFacility)
 				if not (moving or scheduled or circling) or walker.mode == "stay" then table.insert(claimed, safe.Position) end
 				if (safe.Position - original.Position).Magnitude > 0.1 then relocated += 1 end
 				walker.base = safe
+				if walker.dailyDetours and #walker.dailyDetours > 0 then rerouted += 1 end
+				walker.model:SetAttribute("DailyRouteDetoured", walker.dailyDetours ~= nil and #walker.dailyDetours > 0)
 				-- [주민 첫 화면] 항구 재입장 시 게임 시각에 맞는 일터·시장·집에서 출발한다.
 				-- 기존 경로 검사에 통과한 위치만 재사용하며 추가 인스턴스는 생성하지 않는다.
 				local startAt = safe.Position
@@ -11961,14 +12900,31 @@ function PortScene.build(info, onFacility)
 								walker.market += lift
 								walker.evening += lift
 								if walker.home then walker.home += lift end
+								for _, plan in walker.dailyDetours or {} do
+									for i, point in plan.points do plan.points[i] = point + lift end
+								end
+								for _, leg in walker.passingLegs or {} do
+									leg[1], leg[2] = leg[1] + lift, leg[2] + lift
+								end
+							end
+							if walker.logisticsPlan then
+								for j, point in walker.logisticsPlan.points do walker.logisticsPlan.points[j] = point + lift end
 							end
 							if moving or scheduled or circling then
 								walker.contactFloorY = ground.Position.Y
+								walker.contactLeftFoot, walker.contactRightFoot = left, right
 								walker.contactOffset, walker.contactTarget = 0, 0
 								walker.contactCheckAt = 0
 							end
 						end
 					end
+				end
+				if walker.mode == "schedule" then
+					if destinationCrowded(walker.market) or destinationCrowded(walker.evening) then crowdedStops += 1 end
+					table.insert(destinationClaims, walker.market)
+					table.insert(destinationClaims, walker.evening)
+				elseif walker.mode == "stay" then
+					table.insert(destinationClaims, startAt)
 				end
 				walker.lastPos = startAt
 			else
@@ -11981,11 +12937,21 @@ function PortScene.build(info, onFacility)
 		if candidates then
 			folder:SetAttribute("NpcPartialRouteChecked", inspected)
 			folder:SetAttribute("NpcPartialRouteBlocked", stopped)
+			folder:SetAttribute("NpcPartialRouteDetoured", rerouted)
+			folder:SetAttribute("NpcPartialDestinationDispersed", dispersed)
+			folder:SetAttribute("NpcPartialDestinationCrowded", crowdedStops)
 		else
 			folder:SetAttribute("NpcRouteChecked", inspected)
 			folder:SetAttribute("NpcRouteRelocated", relocated)
 			folder:SetAttribute("NpcRouteBlocked", stopped)
 			folder:SetAttribute("NpcRouteShortened", shortened)
+			folder:SetAttribute("NpcRouteDetoured", rerouted)
+			folder:SetAttribute("NpcDestinationDispersed", dispersed)
+			folder:SetAttribute("NpcDestinationCrowded", crowdedStops)
+			folder:SetAttribute("NpcLogisticsReady", logisticsReady)
+			folder:SetAttribute("NpcLogisticsBlocked", logisticsBlocked)
+			folder:SetAttribute("NpcLogisticsStations", logisticsStations)
+			folder:SetAttribute("NpcLogisticsCarts", logisticsCarts)
 			-- [길 막힘 지도 · 바이브 엔진 v6] 막힌 주민 원래 자리(x,z; 최대 40) → tools/devloop/block_map.py 가 위에서 본 사진에 점으로
 			folder:SetAttribute("NpcRouteBlockedAt", table.concat(blockedAt or {}, ";"))
 		end
