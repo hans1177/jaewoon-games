@@ -148,6 +148,32 @@ test('기존 수레는 전체 왕복 회전 폭과 지면 검사를 통과한 �
   assert.equal(cases,320);
 });
 
+
+test('일과형 주민은 승인된 다음 모퉁이만 미리 바라보고 왕복 및 보행 접지를 보존한다',()=>{
+  const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
+  for(const pin of ['local cornerDistance = if reverse then remaining else len - remaining','local nextPoint = if reverse then plan.points[i - 1] else plan.points[i + 2]','cornerDistance < 2.5','gazeRoute = nextPoint - (if reverse then first else second)','gazeWeight = near * near * (3 - 2 * near)','if gazeRoute and not yielding then','math.atan2(cross, dot)','moveEffort, gazeLead','if fullMotion or (motionEye - where).Magnitude < motionRange then']) assert.ok(scene.includes(pin),pin);
+  for(const pin of ['function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)','state == "walk" and model.Name == "Villager"','math.clamp(tonumber(gazeLead) or 0, -0.45, 0.45)','lead * 0.25','local groundJoint = locomotion']) assert.ok(pose.includes(pin),pin);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  let cases=0;
+  for(const reverse of [false,true])for(const segment of [0,1,2,3])for(const corner of [-Math.PI,-Math.PI/2,-Math.PI/4,0,Math.PI/4,Math.PI/2,Math.PI])for(const distance of [0,.1,.5,1,1.5,2,2.5,3,5])for(const speed of [.12,.5,1]){
+    const next=reverse?segment>0:segment<3;
+    const target=reverse?-corner:corner;
+    const near=next?clamp(1-distance/2.5,0,1):0;
+    const weight=near*near*(3-2*near);
+    const neck=clamp(Math.atan2(Math.sin(target),Math.cos(target)),-.45,.45)*weight*(.5+.5*speed);
+    const waist=neck*.25;
+    assert.ok(Math.abs(neck)<=.45+1e-9&&Math.abs(waist)<=Math.abs(neck));
+    assert.ok(neck*target>=-1e-9);
+    if(!next||distance>=2.5||corner===0)assert.ok(Math.abs(neck)<1e-9);
+    for(const turn of [-.42,0,.42]){
+      assert.ok(Math.abs(clamp(-turn*.85+neck,-.55,.55))<=.55);
+      assert.ok(Math.abs(clamp(-turn*.42+waist,-.30,.30))<=.30);
+    }
+    cases++;
+  }
+  assert.equal(cases,1512);
+});
+
 test('주민은 주인공과 같은 실제 15개 관절 채널 및 손목 반응을 사용하고 보행 접지를 보존한다',()=>{
   const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
   for(const pin of ['LeftWrist = "leftWrist"','RightWrist = "rightWrist"','joint.Part0 ~= nil and joint.Part1 ~= nil','not channels[key] or joint:IsA("AnimationConstraint")','NpcJointChannels','channelCount == 15','local wristLag = math.sin(w - 0.45)','local handBeat = math.sin(t * 2.1 - 0.45)','math.exp(-28 * poseDt)','math.exp(-25 * poseDt)','math.exp(-22 * poseDt)','blend.gaitEffort','local pelvisShift','if moving and (motor == m.leftLeg or motor == m.rightLeg']) assert.ok(pose.includes(pin),pin);
