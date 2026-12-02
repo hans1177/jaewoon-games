@@ -48,7 +48,7 @@ for _, id in ports do
 	State.used = {}
 	for lvl = 1, 5 do
 		local ok, err = pcall(function()
-			PortScene.build({ portId = id, portName = id, level = lvl, shipId = "galleon", hasShipyard = true, facilities = { "bank", "guild", "harbormaster", "market" }, storyCount = 0, companions = {} }, function() end)
+			PortScene.build({ portId = id, portName = id, level = lvl, shipId = "galleon", hasShipyard = true, facilities = { "bank", "guild", "harbormaster", "market", "scholar" }, storyCount = 0, companions = {} }, function() end)
 		end)
 		if ok then built += 1 else fails += 1 print(("실패: %s L%d — %s"):format(id, lvl, tostring(err))) end
 	end
@@ -83,7 +83,7 @@ for _, entry in {
 			PortScene.build({
 				portId = entry.id, portName = entry.id, level = 3, year = year,
 				shipId = "galleon", hasShipyard = true,
-				facilities = { "bank", "guild", "harbormaster", "market" },
+				facilities = { "bank", "guild", "harbormaster", "market", "scholar" },
 				storyCount = 0, companions = {},
 			}, function() end)
 		end)
@@ -127,7 +127,7 @@ for _, scenario in visualScenarios do
 		PortScene.build({
 			portId = scenario.id, portName = scenario.id, level = scenario.level,
 			shipId = "galleon", hasShipyard = scenario.shipyard ~= false,
-			facilities = if scenario.palace then { "bank", "guild", "palace", "harbormaster" } else { "bank", "guild", "harbormaster" },
+			facilities = if scenario.palace then { "bank", "guild", "palace", "harbormaster", "scholar" } else { "bank", "guild", "harbormaster", "scholar" },
 			storyCount = 0, companions = {}, year = 1700, day = 1000,
 			development = { level = scenario.level, blocks = 110 },
 			builtLandmarks = { academy = true }, sim = sim,

@@ -456,6 +456,16 @@ test('지식 보고 메뉴는 탐험 통계 대신 실제 학자 방문 및 보�
   assert.ok(section.includes('reportable += math.max(0, sc.reportable or 0)'));
   assert.ok(section.includes('call("Visit", { scholarId = sc.id })'));
   assert.ok(section.includes('call("ReportKnowledge", { scholarId = sc.id })'));
+  assert.ok(section.includes('call("ReportKnowledge", { scholarId = "port_report" })'));
+  assert.ok(section.includes('PortKnowledgeReportRow'));
+  assert.ok(section.includes('enabled = guide.studyAvailable == true and count > 0'));
+  const knowledge = fs.readFileSync(`${root}/src/ServerScriptService/Services/Knowledge.luau`, 'utf8');
+  const scene = fs.readFileSync(`${root}/src/ReplicatedStorage/Shared/PortScene.luau`, 'utf8');
+  const view = fs.readFileSync(`${root}/src/ServerScriptService/Services/View.luau`, 'utf8');
+  assert.ok(knowledge.includes('D.Facilities.has("scholar", state.portId, S.Harbor.level(state))'));
+  assert.ok(knowledge.includes('for _ = 1, #K.Nodes do'));
+  assert.ok(scene.includes('economy = "school", key = "scholar"'));
+  assert.ok(view.includes('"bank", "guild", "palace", "harbormaster", "scholar"'));
 });
 
 test('탐험 재개는 완료된 기록 수호 두목만 제거하고 다른 전투와 보상을 유지한다', () => {
