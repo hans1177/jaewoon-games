@@ -311295,6 +311295,44 @@
       "impactComponents": null,
       "createdAt": "2026-12-03T15:47:17.730Z",
       "updatedAt": "2026-12-03T15:47:17.730Z"
+    },
+    {
+      "id": "sys-qa-source-sync-2ad59c9d19476746762e5adf",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe2-code-pattern-ingest.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe2-code-pattern-ingest.mjs",
+        "tools/vibe2-training-sample.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe2-code-pattern-ingest.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:edab236b8c52ace20f68e8b7d3cd6333c2333a3e",
+        "qa-auto-source-head:55a8b8a1e2e43b95da99e09a5fa278da87fe00f2",
+        "qa-auto-source-blob:f571ed3c9885ab88d9596f59887b039cb2dfc793:tools/vibe2-code-pattern-ingest.mjs",
+        "qa-auto-source-blob:01cb462112923ecf93e7c5aca3471dff4eb716da:tools/vibe2-training-sample.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe2-code-pattern-ingest.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -311342,6 +311380,16 @@
       "runId": "46608543490",
       "head": "d37759e27a0dde9036ece829f1ec78257beac215",
       "createdAt": "2026-12-01T08:36:49.000Z"
+    },
+    {
+      "runId": "46612060561",
+      "head": "55a8b8a1e2e43b95da99e09a5fa278da87fe00f2",
+      "createdAt": "2026-12-01T08:59:28.000Z"
+    },
+    {
+      "runId": "46614423838",
+      "head": "57ed3e5ee3455eab44558d38abf31c37b84495dc",
+      "createdAt": "2026-12-01T09:14:05.000Z"
     },
     {
       "runId": "46615723698",
