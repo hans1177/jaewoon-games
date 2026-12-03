@@ -29,6 +29,9 @@ on:
       - 'game-catalog.json'
       - 'roblox-games/**'
       - 'tools/vibe2-artbook-story-*.mjs'
+      - 'tools/mare-essentia-upload-assets.mjs'
+      - 'tools/devloop/dropbox_inbox.py'
+      - 'qa/mare-dropbox-inbox.test.mjs'
       - 'tools/game-catalog-normalization.mjs'
       - 'tools/company-roblox-source-drift-sync.mjs'
       - 'tools/company-development-roblox-source-reconcile.mjs'
@@ -82,6 +85,9 @@ on:
       - 'game-catalog.json'
       - 'roblox-games/**'
       - 'tools/vibe2-artbook-story-*.mjs'
+      - 'tools/mare-essentia-upload-assets.mjs'
+      - 'tools/devloop/dropbox_inbox.py'
+      - 'qa/mare-dropbox-inbox.test.mjs'
       - 'tools/game-catalog-normalization.mjs'
       - 'tools/company-roblox-source-drift-sync.mjs'
       - 'tools/company-development-roblox-source-reconcile.mjs'
@@ -364,7 +370,13 @@ jobs:
           node --test qa/company-roblox-source-drift-sync.test.mjs qa/company-development-roblox-source-reconcile.test.mjs qa/company-development-roblox-package.test.mjs qa/company-development-roblox-gameplay-product-readiness.test.mjs
 
       - name: Verify CC0 GLB game binding and provenance
-        run: node --test qa/vibe-glb-game-integration.test.mjs
+        run: |
+          node --test qa/vibe-glb-game-integration.test.mjs
+          # 등록기·드롭박스 검사 변경은 실제 원본 회귀검사를 반드시 실행한다.
+          scope_file="$RUNNER_TEMP/mare-qa-scope.txt"
+          if [[ ! -s "$scope_file" ]] || grep -Fxq -e 'tools/mare-essentia-upload-assets.mjs' -e 'tools/devloop/dropbox_inbox.py' -e 'qa/mare-dropbox-inbox.test.mjs' -e '.github/workflows/vibe-qa.yml' "$scope_file"; then
+            node --test qa/mare-dropbox-inbox.test.mjs
+          fi
 
       - name: Verify CC0 source acquisition, native production and registry recovery
         run: |
