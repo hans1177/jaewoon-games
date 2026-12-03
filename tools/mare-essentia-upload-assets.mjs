@@ -114,7 +114,10 @@ if (animalReviewArg) {
   const model=String(process.env.VIBE2_VISION_MODEL||'').trim();
   const ownerApproved=process.env.VIBE2_LOCAL_AI_OWNER_APPROVED==='true';
   const candidates=[...(audit?.candidates||[]),...(audit?.sceneCandidates||[])].filter(row=>row.sourcePreview?.state==='RENDERED_AWAITING_VISUAL_REVIEW')
-    .sort((a,b)=>Number(b.qualityCandidate?.state==='QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON')-Number(a.qualityCandidate?.state==='QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON')).slice(0,3);
+    // 기존 배경 검수 자리를 무료 호출에서도 먼저 처리한다. 동물 개선 비교는 나머지 자리에서 유지한다.
+    .sort((a,b)=>Number(Boolean(b.sceneKind))-Number(Boolean(a.sceneKind)) ||
+      Number(b.sourceProvenanceVerified===true)-Number(a.sourceProvenanceVerified===true) ||
+      Number(b.qualityCandidate?.state==='QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON')-Number(a.qualityCandidate?.state==='QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON')).slice(0,3);
   // [무료 공급자] 기존 바이브 두뇌의 무료 인증 조건을 그대로 적용한다.
   // 이 단계에는 공개 CC0 원본 렌더만 전달하며 자격증명과 게임 소스는 전달하지 않는다.
   const reviewEnabled=contentSafety.autonomousVibeReview?.enabled===true;
