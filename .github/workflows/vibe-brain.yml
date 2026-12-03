@@ -84,6 +84,9 @@ jobs:
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
           mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
+      - name: Prepare existing local visual metrics
+        run: |
+          python3 -c "from PIL import Image" || python3 -m pip install --quiet pillow || echo "STUDIO_LOCAL_VISUAL_DEPENDENCY_UNAVAILABLE"
       - name: Continue verified visual candidates through existing QA
         if: vars.VIBE_BRAIN_MERGE == 'on'
         env:
