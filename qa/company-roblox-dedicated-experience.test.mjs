@@ -1371,6 +1371,32 @@ print('MARE_EXISTING_ACCESSORY_BUDGET_FIXTURE=PASS')
 });
 
 // [동물 원본 기하 QA] 실제 바이너리 접근 범위·인덱스·모바일 예산을 확인한다.
+test('Poly Haven official original pack preserves all glTF dependencies and rejects altered bytes',()=>{
+  const script=String.raw`
+import ast, hashlib, io, json, re, zipfile
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_polyhaven_source_pack')
+exec(compile(ast.Module(body=[fn],type_ignores=[]),'source-pack','exec'))
+files={'crate.gltf':json.dumps({'asset':{'version':'2.0'},'meshes':[{}],'buffers':[{'uri':'crate.bin'}]}).encode(),'crate.bin':b'original'}
+out=io.BytesIO()
+with zipfile.ZipFile(out,'w') as z:
+    for name,body in files.items(): z.writestr(name,body)
+data=out.getvalue()
+proof={'publisherAssetId':'wooden_crate_01','sourceAcquisition':'POLYHAVEN_SOURCE_PACK_HELD_ONLY','sourcePage':'https://polyhaven.com/a/wooden_crate_01','licenseEvidenceUrl':'https://polyhaven.com/license','license':'CC0-1.0','commercialUseAllowed':True,'registration':'PENDING_SOURCE_CONVERSION_AND_VISUAL_REVIEW','registrationApproved':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'bytes':len(data),'sourceSha256':hashlib.sha256(data).hexdigest(),'modelMember':'crate.gltf','members':{n:{'url':'https://dl.polyhaven.org/file/ph-assets/Models/'+n,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'md5':hashlib.md5(b).hexdigest()} for n,b in files.items()}}
+assert verify_polyhaven_source_pack(data,proof)
+for bad in ({**proof,'registrationApproved':True},{**proof,'sourceSha256':'0'*64},{**proof,'members':{**proof['members'],'crate.bin':{**proof['members']['crate.bin'],'sha256':'0'*64}}}):
+    try: verify_polyhaven_source_pack(data,bad)
+    except ValueError: continue
+    raise AssertionError('invalid pack accepted')
+`;
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
+  const code=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  assert.ok(code.includes('collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
+  assert.ok(workflow.includes('MARE_POLYHAVEN_PACK_INVALID'));
+});
+
 test('Mare held animal mesh geometry rejects malformed bytes and cannot grant visual approval',()=>{
   const script=String.raw`
 import ast, csv, json, struct, math, hashlib, os, re, tempfile, http.client
