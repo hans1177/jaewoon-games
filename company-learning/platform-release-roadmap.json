@@ -1,5 +1,5 @@
 {
-  "version": 614,
+  "version": 615,
   "status": "OWNER_DIRECT_LOCKED",
   "policySource": "company-learning/platform-release-roadmap.json",
   "recordedAt": "2026-10-26",
@@ -7853,6 +7853,13 @@
     }
   },
   "changeRecord": {
+    "ownerMareResidentTrial20261203": {
+      "authority": "OWNER_DIRECTIVE_2026-12-03",
+      "policyPath": "assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial",
+      "scope": "MARE_ESSENTIA_TWO_ITALIAN_OUTFIT_UNBOUND_TRIAL_ONLY",
+      "existingF0F9SecurityLicenseAndReleaseGatesUnchanged": true,
+      "implementationOrRuntimePassClaimed": false
+    },
     "ownerCommonAssetMaster20261201": {
       "authority": "OWNER_DIRECTIVE_2026-12-01",
       "policyPath": "assetProductionParallelContract.parallelism.qualityFirstDevelopment.commonHighQualityMaster",
@@ -17193,6 +17200,18 @@
         "refinedModelPrivateRegistration": {
           "authority": "OWNER_DIRECTIVE_2026-11-29",
           "scope": "DERIVED_REFINEMENT_OF_EXISTING_APPROVED_3D_MODELS",
+          "residentOriginalTrial": {
+            "authorized": true,
+            "authority": "OWNER_DIRECTIVE_2026-12-03",
+            "gameId": "mare-essentia",
+            "registrationPurpose": "UNBOUND_PLATFORM_VALIDATION_ONLY",
+            "allowedAssetKeys": ["People/outfit_italy_vest_male", "People/outfit_italy_vest_female"],
+            "approvedParentSubstitute": "EXACT_IMMUTABLE_OWNER_AUTHORIZED_PROJECT_ORIGINAL_PROVENANCE_AND_REPRODUCIBLE_DERIVATIVE",
+            "localVisualReviewRequired": true,
+            "activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden": true,
+            "freeExistingRouteOnly": true,
+            "originalAssetAndExistingAssetIdsPreserved": true
+          },
           "implementationStatus": "POLICY_AUTHORIZED_IMPLEMENTATION_PENDING",
           "automaticPrivateCandidateRegistrationAllowed": true,
           "registrationPurpose": "UNBOUND_PLATFORM_VALIDATION_ONLY",
