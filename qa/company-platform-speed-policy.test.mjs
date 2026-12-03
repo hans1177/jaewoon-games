@@ -109,3 +109,28 @@ test('non-development CI fan-out stays impact-scoped and does not duplicate runt
   assert.match(central,/CENTRAL_POLICY_STUDIO_CONTRACT=REUSED_UNCHANGED/);
   assert.match(central,/CENTRAL_POLICY_POST_RUNTIME_CONTRACT=REUSED_UNCHANGED/);
 });
+
+test('Vibe3 Studio-only edits skip unrelated native compiler and trainer suites, never policy gates',()=>{
+  const workflow=fs.readFileSync('.github/workflows/vibe3-engine-contract.yml','utf8');
+  const begin=workflow.indexOf('          const studioOnly='),end=workflow.indexOf('          let isolated=',begin);
+  assert.ok(begin>=0&&end>begin);
+  const decide=new Function(workflow.slice(begin,end)+'return studioOnly;')();
+  const exact=['tools/company-development-roblox-studio-local-play.mjs','qa/company-development-roblox-studio-local-play.test.mjs'];
+  assert.equal(decide([]),false);
+  assert.equal(decide(exact),true);
+  for(const file of exact)assert.equal(decide([file]),true);
+  for(const file of ['company-learning/platform-release-roadmap.json','.github/workflows/vibe3-engine-contract.yml','roblox-games/survival/game.luau','assets/roblox/common-motion-v1/RobloxCommonMotion.luau','tools/company-development-roblox-runtime.mjs']){
+    assert.equal(decide([file]),false);
+    assert.equal(decide([...exact,file]),false);
+  }
+  const step=name=>workflow.split('      - name: '+name+'\n')[1]?.split('      - name: ')[0]||'';
+  for(const name of ["Install pinned official Luau compiler for Roblox source syntax gate","Compile common Roblox libraries before game binding","Compile current Fantasy Survival Luau source with official compiler","Compile Survival Luau source with official compiler","Verify current Survival recovery in Luau runtime","Validate Unity Web and Android shared interactive world contract","Check trainer syntax","Verify external black-box trainer contract"]){
+    assert.ok(step(name).includes("if: steps.impact.outputs.studio_only != 'YES'"),name);
+  }
+  for(const name of ['Validate Vibe3 machine contract','Validate canonical dual-native learning contract','Validate platform roadmap machine contract','Run Roblox native foundation and tester QA contract tests','Verify no parallel bypass contract']){
+    assert.ok(step(name).length>0,name);
+    assert.ok(!step(name).includes('if: steps.impact.outputs.studio_only'),name);
+  }
+  assert.ok(workflow.includes("'--no-renames','--name-only','-z',base,head"));
+  assert.ok(workflow.includes('VIBE3_SCOPE_UNVERIFIED_FULL_QA'));
+});
