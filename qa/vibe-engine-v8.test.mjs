@@ -515,3 +515,24 @@ test('이탈리아 주민 복장 단품은 폐지된 8천 기준으로 경량화
   assert.ok(!report.improvementPlan.actions.some(x=>x.action==='MOBILE_STATIC_CANDIDATE'));
  }
 });
+
+test('reviewed resident artifact intake uses existing candidate and registrar without active binding',()=>{
+  const flow=rd('.github/workflows/owner-mare-essentia-assets.yml');
+  const s=flow.split('# [주민 검수 실물 연결]')[1].split('# 자동 채우기 현황판')[0];
+  assert.match(s,/SOURCE_RUN/);
+  assert.match(s,/SOURCE_PR/);
+  assert.match(s,/REVIEWED_HASH_MISMATCH/);
+  assert.match(s,/INDIVIDUAL_REVIEW/);
+  assert.match(s,/--refined-private-check/);
+  assert.match(s,/git status --porcelain -- roblox-games\/mare-essentia\/assets\/inbox-hold\/People/);
+  assert.ok(!s.includes('--all-yes')&&!s.includes('assets-registered.json')&&!s.includes('--refined-register'));
+  const r=JSON.parse(rd('roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json'));
+  assert.equal(r.scope,'LOCAL_SOURCE_RENDER_ONLY');
+  assert.equal(r.nativeRuntimeVerified,false);
+  assert.equal(r.candidates.length,2);
+  for(const row of r.candidates){
+    assert.equal(Object.keys(row.answers).length,12);
+    assert.ok(Object.values(row.answers).every(a=>a[0]==='예'&&a[1]));
+    for(const k of ['sha256','qualitySha256','licenseSha256','sheetSha256'])assert.match(row[k],/^[a-f0-9]{64}$/);
+  }
+});
