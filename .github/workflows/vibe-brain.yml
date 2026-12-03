@@ -93,6 +93,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # 기존 병합 열차: main 실행에서 오너가 SHA로 승인한 바이브 유지보수 PR만 처리한다.
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            python3 tools/devloop/merge_train.py --owner-ready
+          fi
           main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           # 기존 PR 자체를 작업 기록으로 사용한다. 새 큐 없이 SHA별 기존 검사만 요청한다.
           prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[] | select(.head.repo.full_name == .base.repo.full_name and .user.login == "github-actions[bot]") | select(.head.ref | test("^vibe-brain/run-[0-9]+$")) | @base64')
