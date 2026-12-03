@@ -310,6 +310,13 @@ export async function runBrain({ orders, ledger, root, llm, playbook = emptyPlay
   const order = pickOrder(visual ? [...orders, visual.order] : orders, ledger, now);
   if (!order) return { ok: false, skipped: '고칠 수 있는 열린 지시서가 없다' };
   // 1) 같은 모양의 문제를 해결한 적이 있으면 모델 없이 그 방법을 다시 쓴다(무료 한도도 아낀다)
+  if (order.kind === 'visual' && visual?.localCandidate === true && order.fingerprint === visual.order.fingerprint) {
+    const parsed = visual.parsed;
+    const failures = validateEdits(root,order,parsed,[order.sourceFile]);
+    if (failures.length) return {ok:false,order,rejected:failures,attempted:true};
+    const files = applyEdits(root,parsed,order,[order.sourceFile]);
+    return {ok:true,order,provider:'vibe-local',summary:parsed.summary,files,edits:parsed.edits,sig:signature(order)};
+  }
   const images = order.kind === 'visual' ? visual?.images : undefined;
   if (order.kind === 'visual' && !images?.length) return { ok: false, order, skipped: 'Studio 화면 증거 없음' };
   const replay = images ? null : playbookReplay({ order, playbook, root });
@@ -467,6 +474,73 @@ export function measureStudioFrames(checks, photoDir, previous = null) {
     frames: measured.frames, uniqueImages: measured.uniqueImages, compared, flags };
 }
 
+// [자체 의미 단서] 서로 다른 등록 대상의 동일 각도가 같은 이미지인 경우만 교차 대상 이상으로 분류한다.
+// 실제 촬영 단계의 모델 키·각도 출력과 원본 해시를 대조한다. 픽셀만으로 모델 정체를 단정하지 않는다.
+export function diagnoseStudioFrames(measured, report, root) {
+  if (measured?.status !== 'MEASURED_NOT_SEMANTIC' || report?.sourceRevision !== measured.sourceRevision) return [];
+  const findings = [], groups = new Map();
+  const records = new Map();
+  for (const row of report.log || []) {
+    if (!Number.isInteger(row.step)) continue;
+    const match = String(row.out || '').match(/^REVIEW_REGISTERED_ONLY ([A-Za-z]+\/[a-z0-9_-]+) (front|side|back|top) size=([0-9.eE+,-]+(?: [0-9.eE+,-]+){2})/);
+    if (match) records.set(row.step, {key:match[1], angle:match[2]});
+  }
+  const file = MARE_SRC + 'ReplicatedStorage/Shared/DevChecks.luau';
+  const absolute = path.join(root,file);
+  let sourceLine = 0;
+  if (fs.existsSync(absolute) && fs.lstatSync(absolute).isFile() && !fs.lstatSync(absolute).isSymbolicLink()) {
+    sourceLine = fs.readFileSync(absolute,'utf8').split('\n').findIndex(line=>/^function C\.stageShip\(/.test(line))+1;
+  }
+  for (const row of report.log || []) {
+    const label = row.capture;
+    if (typeof label !== 'string') continue;
+    const frame = measured.frames[label+'-0.jpg'] || measured.frames[label+'-0.png'];
+    if (!frame) continue;
+    if (frame.flag) findings.push({kind:'PIXEL_ANOMALY',label,flag:frame.flag,mean:frame.mean,contrast:frame.contrast,semantic:'UNVERIFIED'});
+    const context = records.get(row.step-1);
+    if (!context) continue;
+    const expected = 'review_'+context.key.toLowerCase().replace('/','_')+'_'+context.angle;
+    if (expected !== label) continue;
+    const group = context.angle+':'+frame.sha256;
+    if (!groups.has(group)) groups.set(group,[]);
+    groups.get(group).push({label,key:context.key,angle:context.angle,sha256:frame.sha256});
+  }
+  for (const rows of groups.values()) {
+    if (new Set(rows.map(row=>row.key)).size < 2) continue;
+    findings.push({kind:'CROSS_SUBJECT_IDENTICAL_FRAME',rows,sourceFile:sourceLine?file:'',sourceLine,
+      semantic:'CAPTURE_IDENTITY_SUSPECT',repairScope:'STUDIO_CAMERA_ONLY'});
+  }
+  return findings.slice(0,256);
+}
+
+// [자체 후보] 확정된 교차 대상 중복이 두 각도 이상일 때만 기존 Studio 카메라에 초점 후보를 만든다.
+// 이 후보는 원인 가설이며 원본 자산/게임 규칙은 변경하지 않는다. 기존 독립 시각 승인 없이 병합할 수 없다.
+export function localStudioCandidate(measured, report, root, retestScript) {
+  if (!measured?.baselinePassed || !retestScript || String(retestScript.runId)!==measured.runId ||
+      retestScript.sha256!==measured.scriptSha256) return null;
+  const duplicates = (measured.findings || []).filter(f=>f.kind==='CROSS_SUBJECT_IDENTICAL_FRAME' && f.sourceFile && f.rows.length>=2);
+  const pairs = new Map();
+  for (const finding of duplicates) {
+    const key = [...new Set(finding.rows.map(row=>row.key))].sort().join(',');
+    if (!pairs.has(key)) pairs.set(key,[]);
+    pairs.get(key).push(finding);
+  }
+  const group = [...pairs.values()].find(rows=>new Set(rows.map(f=>f.rows[0].angle)).size>=2);
+  if (!group) return null;
+  const file = group[0].sourceFile;
+  const source = fs.readFileSync(path.join(root,file),'utf8');
+  const search = '\t\tworkspace:SetAttribute("ShotCF", CFrame.lookAt(cf.Position + direction * distance, cf.Position))';
+  const replace = '\t\tlocal shot = CFrame.lookAt(cf.Position + direction * distance, cf.Position)\n\t\tcamera.CameraType = Enum.CameraType.Scriptable\n\t\tcamera.CFrame = shot\n\t\tcamera.Focus = CFrame.new(cf.Position)\n\t\tworkspace:SetAttribute("ShotCF", shot)';
+  if (source.split(search).length!==2 || !source.includes('assert(game:GetService("RunService"):IsStudio(), "REVIEW_STUDIO_ONLY")')) return null;
+  const labels = group.flatMap(f=>f.rows.map(row=>row.label)).slice(0,8);
+  const fingerprint = 'mare-essentia:visual:local-'+crypto.createHash('sha256').update(measured.sourceRevision+':'+file+':'+labels.join(',')).digest('hex');
+  const order = {game:'mare-essentia',kind:'visual',sourceFile:file,sourceLine:group[0].sourceLine,fingerprint,
+    text:'등록 대상이 서로 다른데 동일 각도 이미지가 반복됨: '+labels.join(', ')+'. Studio 카메라 초점 가설만 검증; 의미 품질 미검증.'};
+  const parsed = {summary:'스튜디오 격리 촬영 카메라 초점 후보',edits:[{file,search,replace}]};
+  if (validateEdits(root,order,parsed,[file]).length) return null;
+  return {order,parsed,labels,retestScript,localCandidate:true,baselinePassed:true,sourceRevision:measured.sourceRevision};
+}
+
 export function readStudioVisualOrder(ref, coverage = {}, photoDir = '', localState = null) {
   const game = 'mare-essentia';
   const git = (...args) => execFileSync('git', args, { stdio: ['ignore', 'pipe', 'ignore'] });
@@ -482,7 +556,17 @@ export function readStudioVisualOrder(ref, coverage = {}, photoDir = '', localSt
     if (!photoDir || !fs.existsSync(photoDir)) return null;
     const checks = JSON.parse(git('show', commit + ':checks.json').toString());
     if (checks.sourceRevision !== revision || !checks.captureArtifact || checks.captureArtifact.retentionDays !== 1) return null;
-    if (localState) localState.result = measureStudioFrames(checks, photoDir, localState.previous);
+    if (localState) {
+      localState.result = measureStudioFrames(checks, photoDir, localState.previous);
+      if (localState.result) {
+        localState.result.findings = diagnoseStudioFrames(localState.result, report, process.cwd());
+        const scenario = /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(checks.scriptPath || '') &&
+          /^[a-f0-9]{64}$/.test(checks.scriptSha256 || '') && !checks.portBatch
+          ? {path:checks.scriptPath,sha256:checks.scriptSha256,runId:String(checks.runId || '')} : null;
+        localState.candidate = localStudioCandidate(localState.result, report, process.cwd(), scenario);
+        console.log('STUDIO_LOCAL_FINDINGS='+localState.result.findings.length+' CANDIDATE='+(localState.candidate?'AVAILABLE':'NONE')+' SEMANTIC=UNVERIFIED');
+      }
+    }
     const hashes = new Map((checks.screenshotComparison || []).map(row => [row.name, row.sha256]));
     const files = new Set(fs.readdirSync(photoDir));
     const images = [];
@@ -620,9 +704,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       (retryAfterInvalid ? ' ROTATED_AFTER_INVALID=' + retryAfterInvalid : ''));
     return askChain({ prompt, images, providers: assigned, log: m => console.log(m) });
   };
-  const result = await runBrain({ orders, ledger, root: process.cwd(), llm, playbook, visual, log: m => console.log(m) });
+  let result = await runBrain({ orders, ledger, root: process.cwd(), llm, playbook, visual, log: m => console.log(m) });
+  // 기존 오류/플레이북 작업이 우선이다. 외부 이미지 모델이 없거나 실패한 경우에만 자체 후보를 같은 실행기에 전달한다.
+  if (!result.ok && localState.candidate && (!visual || (result.order?.kind === 'visual' && result.skipped?.startsWith('LLM 실패:')))) {
+    const before = result;
+    const fallback = await runBrain({orders:[],ledger,root:process.cwd(),llm,playbook,visual:localState.candidate,log:m=>console.log(m)});
+    if (fallback.ok) result = {...fallback,trace:before.trace || []};
+  }
   // 3) 실제 외부 이미지 AI가 응답한 장면만 소스별 분석 이력에 기록한다. 오류·호출 실패 시 재시도 가능.
-  if (visual && result.order?.fingerprint === visual.order.fingerprint && result.trace?.some(row => row.ok)) {
+  if (visual && result.provider !== 'vibe-local' && result.order?.fingerprint === visual.order.fingerprint && result.trace?.some(row => row.ok)) {
     const earlier = ledger.visualCoverage?.sourceRevision === visual.sourceRevision ? ledger.visualCoverage.labels || [] : [];
     ledger.visualCoverage = { sourceRevision: visual.sourceRevision, labels: [...new Set([...earlier, ...visual.labels])].slice(-120) };
     console.log('STUDIO_VISUAL_REVIEWED=' + visual.labels.join(','));
@@ -637,6 +727,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   ledger = recordAttempt(ledger, result);
   save(ledgerFile, ledger); save(playbookFile, playbook);
-  save(outFile, { ok: result.ok, skipped: result.skipped || '', rejected: result.rejected || [], provider: result.provider || '', replayed: !!result.replayed, summary: result.summary || '', files: result.files || [], fingerprint: result.order?.fingerprint || '', kind: result.order?.kind || '', retestScript: result.ok ? (result.order?.kind === 'visual' ? visual?.retestScript || null : result.order?.retestScript || null) : null, visualEvidence: result.ok && result.order?.kind === 'visual' && visual?.baselinePassed && visual?.retestScript && visual.labels.length >= 2 ? { sourceRevision: visual.sourceRevision, labels: visual.labels, responseSha256: crypto.createHash('sha256').update(result.responseText || '').digest('hex') } : null, text: result.order?.text || '', sig: result.sig || '', pbKey: result.pbKey || '' });
+  save(outFile, { ok: result.ok, skipped: result.skipped || '', rejected: result.rejected || [], provider: result.provider || '', replayed: !!result.replayed, summary: result.summary || '', files: result.files || [], fingerprint: result.order?.fingerprint || '', kind: result.order?.kind || '', retestScript: result.ok ? (result.order?.kind === 'visual' ? (result.provider === 'vibe-local' ? localState.candidate?.retestScript : visual?.retestScript) || null : result.order?.retestScript || null) : null, visualEvidence: result.ok && result.provider !== 'vibe-local' && result.order?.kind === 'visual' && visual?.baselinePassed && visual?.retestScript && visual.labels.length >= 2 ? { sourceRevision: visual.sourceRevision, labels: visual.labels, responseSha256: crypto.createHash('sha256').update(result.responseText || '').digest('hex') } : null, text: result.order?.text || '', sig: result.sig || '', pbKey: result.pbKey || '' });
   console.log(result.ok ? `적용${result.replayed ? '(플레이북 재적용, 모델 호출 없음)' : ''}: ${result.summary} (${result.files.join(', ')}) by ${result.provider}` : `건너뜀/거부: ${result.skipped || result.rejected?.join(',')}`);
 }
