@@ -1,5 +1,5 @@
 {
- "sourceRevision": "271c9c9aebe3c9d365335b87f20ffada29478fd1",
+ "sourceRevision": "648c393d7676c8c0e607b8ab221b6980c9323cc7",
  "log": [
   {
    "step": 1,
@@ -763,7 +763,7 @@
   {
    "step": 163,
    "ctx": "Client",
-   "out": "stream=false parts=44/44 ex=galleon_hull_darkwood:0:83.23200225830078, 18.653249740600586, 29.482744216918945:MeshPart;galleon_hull_hull:0:83.23200225830078, 15.147000312805176, 28.048315048217773:MeshPart;galleon_hull_hull2:0:83.23200225830078, 13.60425090789795, 28.048315048217773:MeshPart;galleon_hull_seam:0:83.51212310791016, 15.978890419006348, 28.645360946655273:MeshPart vp=524.4978637695312, 296.558349609375, 119.3544921875 on=true parent=VoyageScene fog=2600 brightness=0.6845553517341614 atmo=0.25 camdist=128.22837829589844\ntext"
+   "out": "stream=false parts=44/44 ex=galleon_hull_darkwood:0:83.23200225830078, 18.653249740600586, 29.482744216918945:MeshPart;galleon_hull_hull:0:83.23200225830078, 15.147000312805176, 28.048315048217773:MeshPart;galleon_hull_hull2:0:83.23200225830078, 13.60425090789795, 28.048315048217773:MeshPart;galleon_hull_seam:0:83.51212310791016, 15.978890419006348, 28.645360946655273:MeshPart vp=524.5, 296.6864929199219, 119.2841796875 on=true parent=VoyageScene fog=791.6892700195312 brightness=1.61766517162323 atmo=0.5127459764480591 camdist=128.17312622070312\ntext"
   },
   {
    "step": 165,
@@ -893,7 +893,7 @@
   {
    "step": 204,
    "ctx": "Client",
-   "out": "MOTION_WALK_CONTRALATERAL_PASS JOINTS=6 PHASES=2 WORLD_FORWARD=2 ACTIVE_WALKERS=4 CARRY_FORWARD=true\ntext"
+   "out": "MOTION_WALK_CONTRALATERAL_PASS JOINTS=6 PHASES=2 WORLD_FORWARD=2 ACTIVE_WALKERS=5 CARRY_FORWARD=true\ntext"
   },
   {
    "step": 205,
@@ -1003,7 +1003,7 @@
   {
    "step": 235,
    "ctx": "Client",
-   "out": "FIELD_QA_ENTRY_AVAILABLE=12 LOCKED_LABELS=1 REAL_UI_ONLY=true PORT_TRANSITION port=london buildMs=19489 firstFrameMs=19491 inputReadyMs=178 maxStallMs=792 postBuildMs=0 spans=96ms@Castle/flag-banner-long>routeCheck;92ms@routeCheck>shadowPass;82ms@parentToWorkspace>propOverlap stallAt=12785ms:duringBuild yieldGap=720ms@parentToWorkspace heap+9KB destroyed=42930\ntext"
+   "out": "FIELD_QA_ENTRY_AVAILABLE=12 LOCKED_LABELS=1 REAL_UI_ONLY=true PORT_TRANSITION port=london buildMs=10374 firstFrameMs=10376 inputReadyMs=215 maxStallMs=358 postBuildMs=0 spans=82ms@Castle/flag-banner-long>routeCheck;50ms@villager:Barbarian>villager:Barbarian;49ms@parentToWorkspace>propOverlap stallAt=9000ms:duringBuild yieldGap=320ms@parentToWorkspace heap+12KB destroyed=42930\ntext"
   },
   {
    "step": 236,
@@ -1048,307 +1048,307 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28013
+   "elapsedMs": 28016
   },
   {
    "step": 1,
    "type": "capture",
-   "elapsedMs": 1747
+   "elapsedMs": 1651
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 316
+   "elapsedMs": 314
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 315
+   "elapsedMs": 299
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 318
+   "elapsedMs": 300
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 403
+   "elapsedMs": 408
   },
   {
    "step": 6,
    "type": "click_from_luau",
-   "elapsedMs": 1478
+   "elapsedMs": 1325
   },
   {
    "step": 7,
    "type": "wait",
-   "elapsedMs": 2010
+   "elapsedMs": 2016
   },
   {
    "step": 8,
    "type": "capture",
-   "elapsedMs": 1419
+   "elapsedMs": 1428
   },
   {
    "step": 9,
    "type": "luau",
-   "elapsedMs": 304
+   "elapsedMs": 324
   },
   {
    "step": 10,
    "type": "wait",
-   "elapsedMs": 408
+   "elapsedMs": 412
   },
   {
    "step": 11,
    "type": "click_from_luau",
-   "elapsedMs": 1425
+   "elapsedMs": 1436
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 2012
+   "elapsedMs": 2014
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 1178
+   "elapsedMs": 1216
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 310
+   "elapsedMs": 303
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 404
+   "elapsedMs": 408
   },
   {
    "step": 16,
    "type": "click_from_luau",
-   "elapsedMs": 1364
+   "elapsedMs": 1375
   },
   {
    "step": 17,
    "type": "wait",
-   "elapsedMs": 1703
+   "elapsedMs": 1707
   },
   {
    "step": 18,
    "type": "capture",
-   "elapsedMs": 1880
+   "elapsedMs": 1744
   },
   {
    "step": 19,
    "type": "wait",
-   "elapsedMs": 1803
+   "elapsedMs": 1811
   },
   {
    "step": 20,
    "type": "capture",
-   "elapsedMs": 3837
+   "elapsedMs": 3270
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 1809
+   "elapsedMs": 1802
   },
   {
    "step": 22,
    "type": "capture",
-   "elapsedMs": 7000
+   "elapsedMs": 4625
   },
   {
    "step": 23,
    "type": "wait",
-   "elapsedMs": 3702
+   "elapsedMs": 3714
   },
   {
    "step": 24,
    "type": "capture",
-   "elapsedMs": 3032
+   "elapsedMs": 2162
   },
   {
    "step": 25,
    "type": "luau",
-   "elapsedMs": 3438
+   "elapsedMs": 3432
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 886
+   "elapsedMs": 765
   },
   {
    "step": 27,
    "type": "wait",
-   "elapsedMs": 2506
+   "elapsedMs": 2511
   },
   {
    "step": 28,
    "type": "capture",
-   "elapsedMs": 2379
+   "elapsedMs": 1837
   },
   {
    "step": 29,
    "type": "luau",
-   "elapsedMs": 1808
+   "elapsedMs": 1500
   },
   {
    "step": 30,
    "type": "luau",
-   "elapsedMs": 823
+   "elapsedMs": 386
   },
   {
    "step": 31,
    "type": "luau",
-   "elapsedMs": 480
+   "elapsedMs": 401
   },
   {
    "step": 32,
    "type": "wait",
-   "elapsedMs": 2511
+   "elapsedMs": 2512
   },
   {
    "step": 33,
    "type": "luau",
-   "elapsedMs": 322
+   "elapsedMs": 338
   },
   {
    "step": 34,
    "type": "capture",
-   "elapsedMs": 1843
+   "elapsedMs": 1554
   },
   {
    "step": 35,
    "type": "luau",
-   "elapsedMs": 436
+   "elapsedMs": 397
   },
   {
    "step": 36,
    "type": "luau",
-   "elapsedMs": 435
+   "elapsedMs": 449
   },
   {
    "step": 37,
    "type": "wait",
-   "elapsedMs": 2513
+   "elapsedMs": 2514
   },
   {
    "step": 38,
    "type": "luau",
-   "elapsedMs": 207
+   "elapsedMs": 186
   },
   {
    "step": 39,
    "type": "luau",
-   "elapsedMs": 416
+   "elapsedMs": 384
   },
   {
    "step": 40,
    "type": "capture",
-   "elapsedMs": 1822
+   "elapsedMs": 1543
   },
   {
    "step": 41,
    "type": "luau",
-   "elapsedMs": 442
+   "elapsedMs": 390
   },
   {
    "step": 42,
    "type": "click_from_luau",
-   "elapsedMs": 1646
+   "elapsedMs": 1527
   },
   {
    "step": 43,
    "type": "wait",
-   "elapsedMs": 859
+   "elapsedMs": 857
   },
   {
    "step": 44,
    "type": "luau",
-   "elapsedMs": 407
+   "elapsedMs": 332
   },
   {
    "step": 45,
    "type": "capture",
-   "elapsedMs": 1693
+   "elapsedMs": 1606
   },
   {
    "step": 46,
    "type": "luau",
-   "elapsedMs": 413
+   "elapsedMs": 462
   },
   {
    "step": 47,
    "type": "wait",
-   "elapsedMs": 2512
+   "elapsedMs": 2502
   },
   {
    "step": 48,
    "type": "luau",
-   "elapsedMs": 304
+   "elapsedMs": 180
   },
   {
    "step": 49,
    "type": "capture",
-   "elapsedMs": 1655
+   "elapsedMs": 1589
   },
   {
    "step": 50,
    "type": "luau",
-   "elapsedMs": 428
+   "elapsedMs": 412
   },
   {
    "step": 51,
    "type": "click_from_luau",
-   "elapsedMs": 1616
+   "elapsedMs": 1649
   },
   {
    "step": 52,
    "type": "wait",
-   "elapsedMs": 852
+   "elapsedMs": 857
   },
   {
    "step": 53,
    "type": "luau",
-   "elapsedMs": 416
+   "elapsedMs": 414
   },
   {
    "step": 54,
    "type": "capture",
-   "elapsedMs": 1662
+   "elapsedMs": 1262
   },
   {
    "step": 55,
    "type": "luau",
-   "elapsedMs": 420
+   "elapsedMs": 395
   },
   {
    "step": 56,
    "type": "wait",
-   "elapsedMs": 2512
+   "elapsedMs": 2507
   },
   {
    "step": 57,
    "type": "luau",
-   "elapsedMs": 288
+   "elapsedMs": 366
   },
   {
    "step": 58,
    "type": "capture",
-   "elapsedMs": 1754
+   "elapsedMs": 1623
   },
   {
    "step": 59,
    "type": "luau",
-   "elapsedMs": 413
+   "elapsedMs": 428
   },
   {
    "step": 60,
    "type": "luau",
-   "elapsedMs": 417
+   "elapsedMs": 414
   },
   {
    "step": 61,
@@ -1358,347 +1358,347 @@
   {
    "step": 62,
    "type": "luau",
-   "elapsedMs": 390
+   "elapsedMs": 441
   },
   {
    "step": 63,
    "type": "capture",
-   "elapsedMs": 1673
+   "elapsedMs": 1771
   },
   {
    "step": 64,
    "type": "luau",
-   "elapsedMs": 427
+   "elapsedMs": 446
   },
   {
    "step": 65,
    "type": "luau",
-   "elapsedMs": 433
+   "elapsedMs": 450
   },
   {
    "step": 66,
    "type": "wait",
-   "elapsedMs": 2510
+   "elapsedMs": 2511
   },
   {
    "step": 67,
    "type": "luau",
-   "elapsedMs": 411
+   "elapsedMs": 343
   },
   {
    "step": 68,
    "type": "capture",
-   "elapsedMs": 1611
+   "elapsedMs": 1993
   },
   {
    "step": 69,
    "type": "luau",
-   "elapsedMs": 4169
+   "elapsedMs": 3219
   },
   {
    "step": 70,
    "type": "luau",
-   "elapsedMs": 233
+   "elapsedMs": 267
   },
   {
    "step": 71,
    "type": "wait",
-   "elapsedMs": 2502
+   "elapsedMs": 2506
   },
   {
    "step": 72,
    "type": "luau",
-   "elapsedMs": 164
+   "elapsedMs": 61
   },
   {
    "step": 73,
    "type": "capture",
-   "elapsedMs": 887
+   "elapsedMs": 1047
   },
   {
    "step": 74,
    "type": "luau",
-   "elapsedMs": 664
+   "elapsedMs": 470
   },
   {
    "step": 75,
    "type": "luau",
-   "elapsedMs": 252
+   "elapsedMs": 216
   },
   {
    "step": 76,
    "type": "wait",
-   "elapsedMs": 2502
+   "elapsedMs": 2514
   },
   {
    "step": 77,
    "type": "luau",
-   "elapsedMs": 179
+   "elapsedMs": 170
   },
   {
    "step": 78,
    "type": "capture",
-   "elapsedMs": 1137
+   "elapsedMs": 1102
   },
   {
    "step": 79,
    "type": "luau",
-   "elapsedMs": 229
+   "elapsedMs": 230
   },
   {
    "step": 80,
    "type": "capture",
-   "elapsedMs": 1141
+   "elapsedMs": 1072
   },
   {
    "step": 81,
    "type": "luau",
-   "elapsedMs": 265
+   "elapsedMs": 211
   },
   {
    "step": 82,
    "type": "wait",
-   "elapsedMs": 605
+   "elapsedMs": 615
   },
   {
    "step": 83,
    "type": "capture",
-   "elapsedMs": 1225
+   "elapsedMs": 998
   },
   {
    "step": 84,
    "type": "luau",
-   "elapsedMs": 566
+   "elapsedMs": 205
   },
   {
    "step": 85,
    "type": "luau",
-   "elapsedMs": 293
+   "elapsedMs": 216
   },
   {
    "step": 86,
    "type": "wait",
-   "elapsedMs": 1110
+   "elapsedMs": 1113
   },
   {
    "step": 87,
    "type": "luau",
-   "elapsedMs": 387
+   "elapsedMs": 325
   },
   {
    "step": 88,
    "type": "capture",
-   "elapsedMs": 1516
+   "elapsedMs": 868
   },
   {
    "step": 89,
    "type": "luau",
-   "elapsedMs": 45
+   "elapsedMs": 211
   },
   {
    "step": 90,
    "type": "wait",
-   "elapsedMs": 413
+   "elapsedMs": 412
   },
   {
    "step": 91,
    "type": "luau",
-   "elapsedMs": 169
+   "elapsedMs": 204
   },
   {
    "step": 92,
    "type": "luau",
-   "elapsedMs": 319
+   "elapsedMs": 211
   },
   {
    "step": 93,
    "type": "wait",
-   "elapsedMs": 2513
+   "elapsedMs": 2501
   },
   {
    "step": 94,
    "type": "luau",
-   "elapsedMs": 805
+   "elapsedMs": 155
   },
   {
    "step": 95,
    "type": "capture",
-   "elapsedMs": 1465
+   "elapsedMs": 1001
   },
   {
    "step": 96,
    "type": "luau",
-   "elapsedMs": 877
+   "elapsedMs": 1182
   },
   {
    "step": 97,
    "type": "click_from_luau",
-   "elapsedMs": 1903
+   "elapsedMs": 1409
   },
   {
    "step": 98,
    "type": "wait",
-   "elapsedMs": 855
+   "elapsedMs": 850
   },
   {
    "step": 99,
    "type": "luau",
-   "elapsedMs": 284
+   "elapsedMs": 191
   },
   {
    "step": 100,
    "type": "capture",
-   "elapsedMs": 1586
+   "elapsedMs": 988
   },
   {
    "step": 101,
    "type": "luau",
-   "elapsedMs": 421
+   "elapsedMs": 196
   },
   {
    "step": 102,
    "type": "wait",
-   "elapsedMs": 2512
+   "elapsedMs": 2502
   },
   {
    "step": 103,
    "type": "luau",
-   "elapsedMs": 192
+   "elapsedMs": 81
   },
   {
    "step": 104,
    "type": "capture",
-   "elapsedMs": 1298
+   "elapsedMs": 935
   },
   {
    "step": 105,
    "type": "luau",
-   "elapsedMs": 268
+   "elapsedMs": 191
   },
   {
    "step": 106,
    "type": "luau",
-   "elapsedMs": 301
+   "elapsedMs": 209
   },
   {
    "step": 107,
    "type": "wait",
-   "elapsedMs": 2502
+   "elapsedMs": 2503
   },
   {
    "step": 108,
    "type": "luau",
-   "elapsedMs": 248
+   "elapsedMs": 86
   },
   {
    "step": 109,
    "type": "capture",
-   "elapsedMs": 1412
+   "elapsedMs": 850
   },
   {
    "step": 110,
    "type": "luau",
-   "elapsedMs": 277
+   "elapsedMs": 209
   },
   {
    "step": 111,
    "type": "click_from_luau",
-   "elapsedMs": 1023
+   "elapsedMs": 931
   },
   {
    "step": 112,
    "type": "wait",
-   "elapsedMs": 854
+   "elapsedMs": 857
   },
   {
    "step": 113,
    "type": "luau",
-   "elapsedMs": 217
+   "elapsedMs": 196
   },
   {
    "step": 114,
    "type": "capture",
-   "elapsedMs": 1160
+   "elapsedMs": 858
   },
   {
    "step": 115,
    "type": "luau",
-   "elapsedMs": 249
+   "elapsedMs": 191
   },
   {
    "step": 116,
    "type": "wait",
-   "elapsedMs": 2505
+   "elapsedMs": 2509
   },
   {
    "step": 117,
    "type": "luau",
-   "elapsedMs": 86
+   "elapsedMs": 209
   },
   {
    "step": 118,
    "type": "capture",
-   "elapsedMs": 1214
+   "elapsedMs": 844
   },
   {
    "step": 119,
    "type": "luau",
-   "elapsedMs": 219
+   "elapsedMs": 189
   },
   {
    "step": 120,
    "type": "luau",
-   "elapsedMs": 217
+   "elapsedMs": 199
   },
   {
    "step": 121,
    "type": "wait",
-   "elapsedMs": 3003
+   "elapsedMs": 3011
   },
   {
    "step": 122,
    "type": "luau",
-   "elapsedMs": 171
+   "elapsedMs": 182
   },
   {
    "step": 123,
    "type": "luau",
-   "elapsedMs": 464
+   "elapsedMs": 241
   },
   {
    "step": 124,
    "type": "capture",
-   "elapsedMs": 1076
+   "elapsedMs": 725
   },
   {
    "step": 125,
    "type": "luau",
-   "elapsedMs": 285
+   "elapsedMs": 75
   },
   {
    "step": 126,
    "type": "wait",
-   "elapsedMs": 3014
+   "elapsedMs": 3011
   },
   {
    "step": 127,
    "type": "luau",
-   "elapsedMs": 154
+   "elapsedMs": 72
   },
   {
    "step": 128,
    "type": "click_from_luau",
-   "elapsedMs": 1299
+   "elapsedMs": 767
   },
   {
    "step": 129,
    "type": "wait",
-   "elapsedMs": 908
+   "elapsedMs": 911
   },
   {
    "step": 130,
    "type": "luau",
-   "elapsedMs": 75
+   "elapsedMs": 72
   },
   {
    "step": 131,
@@ -1708,252 +1708,252 @@
   {
    "step": 132,
    "type": "capture",
-   "elapsedMs": 538
+   "elapsedMs": 506
   },
   {
    "step": 133,
    "type": "click_from_luau",
-   "elapsedMs": 628
+   "elapsedMs": 627
   },
   {
    "step": 134,
    "type": "wait",
-   "elapsedMs": 2010
+   "elapsedMs": 2002
   },
   {
    "step": 135,
    "type": "luau",
-   "elapsedMs": 141
+   "elapsedMs": 182
   },
   {
    "step": 136,
    "type": "capture",
-   "elapsedMs": 641
+   "elapsedMs": 810
   },
   {
    "step": 137,
    "type": "luau",
-   "elapsedMs": 376
+   "elapsedMs": 773
   },
   {
    "step": 138,
    "type": "wait",
-   "elapsedMs": 954
+   "elapsedMs": 961
   },
   {
    "step": 139,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 174
   },
   {
    "step": 140,
    "type": "luau",
-   "elapsedMs": 519
+   "elapsedMs": 682
   },
   {
    "step": 141,
    "type": "luau",
-   "elapsedMs": 2627
+   "elapsedMs": 2837
   },
   {
    "step": 142,
    "type": "wait",
-   "elapsedMs": 4004
+   "elapsedMs": 4005
   },
   {
    "step": 143,
    "type": "luau",
-   "elapsedMs": 199
+   "elapsedMs": 108
   },
   {
    "step": 144,
    "type": "wait",
-   "elapsedMs": 3009
+   "elapsedMs": 3012
   },
   {
    "step": 145,
    "type": "luau",
-   "elapsedMs": 906
+   "elapsedMs": 924
   },
   {
    "step": 146,
    "type": "capture",
-   "elapsedMs": 1044
+   "elapsedMs": 1089
   },
   {
    "step": 147,
    "type": "luau",
-   "elapsedMs": 812
+   "elapsedMs": 924
   },
   {
    "step": 148,
    "type": "luau",
-   "elapsedMs": 195
+   "elapsedMs": 340
   },
   {
    "step": 149,
    "type": "wait",
-   "elapsedMs": 6011
+   "elapsedMs": 6004
   },
   {
    "step": 150,
    "type": "luau",
-   "elapsedMs": 138
+   "elapsedMs": 206
   },
   {
    "step": 151,
    "type": "capture",
-   "elapsedMs": 1074
+   "elapsedMs": 730
   },
   {
    "step": 152,
    "type": "luau",
-   "elapsedMs": 210
+   "elapsedMs": 71
   },
   {
    "step": 153,
    "type": "wait",
-   "elapsedMs": 8004
+   "elapsedMs": 8008
   },
   {
    "step": 154,
    "type": "capture",
-   "elapsedMs": 981
+   "elapsedMs": 1326
   },
   {
    "step": 155,
    "type": "click_from_luau",
-   "elapsedMs": 1049
+   "elapsedMs": 1081
   },
   {
    "step": 156,
    "type": "wait",
-   "elapsedMs": 653
+   "elapsedMs": 660
   },
   {
    "step": 157,
    "type": "click_from_luau",
-   "elapsedMs": 1090
+   "elapsedMs": 888
   },
   {
    "step": 158,
    "type": "luau",
-   "elapsedMs": 641
+   "elapsedMs": 655
   },
   {
    "step": 159,
    "type": "wait",
-   "elapsedMs": 6002
+   "elapsedMs": 6001
   },
   {
    "step": 160,
    "type": "capture",
-   "elapsedMs": 1614
+   "elapsedMs": 679
   },
   {
    "step": 161,
    "type": "wait",
-   "elapsedMs": 6003
+   "elapsedMs": 6005
   },
   {
    "step": 162,
    "type": "capture",
-   "elapsedMs": 992
+   "elapsedMs": 932
   },
   {
    "step": 163,
    "type": "luau",
-   "elapsedMs": 288
+   "elapsedMs": 197
   },
   {
    "step": 164,
    "type": "wait",
-   "elapsedMs": 4009
+   "elapsedMs": 4013
   },
   {
    "step": 165,
    "type": "capture",
-   "elapsedMs": 881
+   "elapsedMs": 624
   },
   {
    "step": 166,
    "type": "wait",
-   "elapsedMs": 6008
+   "elapsedMs": 6007
   },
   {
    "step": 167,
    "type": "capture",
-   "elapsedMs": 1039
+   "elapsedMs": 660
   },
   {
    "step": 168,
    "type": "luau",
-   "elapsedMs": 264
+   "elapsedMs": 180
   },
   {
    "step": 169,
    "type": "luau",
-   "elapsedMs": 702
+   "elapsedMs": 376
   },
   {
    "step": 170,
    "type": "wait",
-   "elapsedMs": 7003
+   "elapsedMs": 7008
   },
   {
    "step": 171,
    "type": "capture",
-   "elapsedMs": 1249
+   "elapsedMs": 1004
   },
   {
    "step": 172,
    "type": "luau",
-   "elapsedMs": 342
+   "elapsedMs": 200
   },
   {
    "step": 173,
    "type": "wait",
-   "elapsedMs": 9014
+   "elapsedMs": 9001
   },
   {
    "step": 174,
    "type": "capture",
-   "elapsedMs": 843
+   "elapsedMs": 764
   },
   {
    "step": 175,
    "type": "luau",
-   "elapsedMs": 213
+   "elapsedMs": 197
   },
   {
    "step": 176,
    "type": "luau",
-   "elapsedMs": 233
+   "elapsedMs": 200
   },
   {
    "step": 177,
    "type": "luau",
-   "elapsedMs": 4521
+   "elapsedMs": 4343
   },
   {
    "step": 178,
    "type": "wait",
-   "elapsedMs": 8007
+   "elapsedMs": 8011
   },
   {
    "step": 179,
    "type": "luau",
-   "elapsedMs": 139
+   "elapsedMs": 196
   },
   {
    "step": 180,
    "type": "luau",
-   "elapsedMs": 183
+   "elapsedMs": 216
   },
   {
    "step": 181,
    "type": "luau",
-   "elapsedMs": 206
+   "elapsedMs": 220
   },
   {
    "step": 182,
@@ -1963,7 +1963,7 @@
   {
    "step": 183,
    "type": "capture",
-   "elapsedMs": 1022
+   "elapsedMs": 940
   },
   {
    "step": 184,
@@ -1973,17 +1973,17 @@
   {
    "step": 185,
    "type": "capture",
-   "elapsedMs": 1005
+   "elapsedMs": 933
   },
   {
    "step": 186,
    "type": "wait",
-   "elapsedMs": 456
+   "elapsedMs": 460
   },
   {
    "step": 187,
    "type": "capture",
-   "elapsedMs": 890
+   "elapsedMs": 824
   },
   {
    "step": 188,
@@ -1993,257 +1993,257 @@
   {
    "step": 189,
    "type": "capture",
-   "elapsedMs": 742
+   "elapsedMs": 962
   },
   {
    "step": 190,
    "type": "wait",
-   "elapsedMs": 450
+   "elapsedMs": 460
   },
   {
    "step": 191,
    "type": "capture",
-   "elapsedMs": 859
+   "elapsedMs": 841
   },
   {
    "step": 192,
    "type": "wait",
-   "elapsedMs": 452
+   "elapsedMs": 456
   },
   {
    "step": 193,
    "type": "capture",
-   "elapsedMs": 788
+   "elapsedMs": 1030
   },
   {
    "step": 194,
    "type": "wait",
-   "elapsedMs": 463
+   "elapsedMs": 455
   },
   {
    "step": 195,
    "type": "capture",
-   "elapsedMs": 862
+   "elapsedMs": 1037
   },
   {
    "step": 196,
    "type": "wait",
-   "elapsedMs": 452
+   "elapsedMs": 454
   },
   {
    "step": 197,
    "type": "capture",
-   "elapsedMs": 936
+   "elapsedMs": 1060
   },
   {
    "step": 198,
    "type": "luau",
-   "elapsedMs": 199
+   "elapsedMs": 219
   },
   {
    "step": 199,
    "type": "wait",
-   "elapsedMs": 556
+   "elapsedMs": 552
   },
   {
    "step": 200,
    "type": "capture",
-   "elapsedMs": 848
+   "elapsedMs": 978
   },
   {
    "step": 201,
    "type": "luau",
-   "elapsedMs": 197
+   "elapsedMs": 218
   },
   {
    "step": 202,
    "type": "wait",
-   "elapsedMs": 556
+   "elapsedMs": 560
   },
   {
    "step": 203,
    "type": "capture",
-   "elapsedMs": 801
+   "elapsedMs": 1019
   },
   {
    "step": 204,
    "type": "luau",
-   "elapsedMs": 5242
+   "elapsedMs": 5523
   },
   {
    "step": 205,
    "type": "luau",
-   "elapsedMs": 218
+   "elapsedMs": 199
   },
   {
    "step": 206,
    "type": "wait",
-   "elapsedMs": 558
+   "elapsedMs": 554
   },
   {
    "step": 207,
    "type": "capture",
-   "elapsedMs": 858
+   "elapsedMs": 757
   },
   {
    "step": 208,
    "type": "luau",
-   "elapsedMs": 3399
+   "elapsedMs": 3672
   },
   {
    "step": 209,
    "type": "luau",
-   "elapsedMs": 186
+   "elapsedMs": 206
   },
   {
    "step": 210,
    "type": "wait",
-   "elapsedMs": 551
+   "elapsedMs": 550
   },
   {
    "step": 211,
    "type": "capture",
-   "elapsedMs": 918
+   "elapsedMs": 904
   },
   {
    "step": 212,
    "type": "luau",
-   "elapsedMs": 213
+   "elapsedMs": 231
   },
   {
    "step": 213,
    "type": "wait",
-   "elapsedMs": 559
+   "elapsedMs": 557
   },
   {
    "step": 214,
    "type": "capture",
-   "elapsedMs": 886
+   "elapsedMs": 951
   },
   {
    "step": 215,
    "type": "luau",
-   "elapsedMs": 208
+   "elapsedMs": 216
   },
   {
    "step": 216,
    "type": "wait",
-   "elapsedMs": 553
+   "elapsedMs": 554
   },
   {
    "step": 217,
    "type": "capture",
-   "elapsedMs": 818
+   "elapsedMs": 936
   },
   {
    "step": 218,
    "type": "luau",
-   "elapsedMs": 175
+   "elapsedMs": 202
   },
   {
    "step": 219,
    "type": "wait",
-   "elapsedMs": 561
+   "elapsedMs": 563
   },
   {
    "step": 220,
    "type": "capture",
-   "elapsedMs": 896
+   "elapsedMs": 868
   },
   {
    "step": 221,
    "type": "luau",
-   "elapsedMs": 210
+   "elapsedMs": 195
   },
   {
    "step": 222,
    "type": "wait",
-   "elapsedMs": 557
+   "elapsedMs": 555
   },
   {
    "step": 223,
    "type": "capture",
-   "elapsedMs": 737
+   "elapsedMs": 1018
   },
   {
    "step": 224,
    "type": "luau",
-   "elapsedMs": 206
+   "elapsedMs": 210
   },
   {
    "step": 225,
    "type": "wait",
-   "elapsedMs": 558
+   "elapsedMs": 562
   },
   {
    "step": 226,
    "type": "capture",
-   "elapsedMs": 1044
+   "elapsedMs": 851
   },
   {
    "step": 227,
    "type": "luau",
-   "elapsedMs": 265
+   "elapsedMs": 192
   },
   {
    "step": 228,
    "type": "wait",
-   "elapsedMs": 564
+   "elapsedMs": 566
   },
   {
    "step": 229,
    "type": "capture",
-   "elapsedMs": 1230
+   "elapsedMs": 843
   },
   {
    "step": 230,
    "type": "luau",
-   "elapsedMs": 3956
+   "elapsedMs": 3876
   },
   {
    "step": 231,
    "type": "luau",
-   "elapsedMs": 257
+   "elapsedMs": 194
   },
   {
    "step": 232,
    "type": "capture",
-   "elapsedMs": 1162
+   "elapsedMs": 1004
   },
   {
    "step": 233,
    "type": "luau",
-   "elapsedMs": 21178
+   "elapsedMs": 18903
   },
   {
    "step": 234,
    "type": "wait",
-   "elapsedMs": 1813
+   "elapsedMs": 1809
   },
   {
    "step": 235,
    "type": "luau",
-   "elapsedMs": 1074
+   "elapsedMs": 974
   },
   {
    "step": 236,
    "type": "click_from_luau",
-   "elapsedMs": 2610
+   "elapsedMs": 2411
   },
   {
    "step": 237,
    "type": "wait",
-   "elapsedMs": 1509
+   "elapsedMs": 1505
   },
   {
    "step": 238,
    "type": "capture",
-   "elapsedMs": 1327
+   "elapsedMs": 2091
   },
   {
    "step": 239,
    "type": "luau",
-   "elapsedMs": 2406
+   "elapsedMs": 1580
   }
  ],
  "consoleCapture": {
@@ -2273,7 +2273,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 245950,
+      "bytes": 246028,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2296,7 +2296,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 245927,
+      "bytes": 245737,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2311,7 +2311,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 181294,
+      "bytes": 181264,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2326,7 +2326,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 144427,
+      "bytes": 206317,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2350,7 +2350,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 136030,
+      "bytes": 206218,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2374,7 +2374,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 172781,
+      "bytes": 172743,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2398,7 +2398,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 168579,
+      "bytes": 159619,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2411,7 +2411,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.0291380882263184,
+    "brightness": 2.0255675315856934,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -2422,7 +2422,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 166781,
+      "bytes": 167855,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2435,7 +2435,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.0351366996765137,
+    "brightness": 2.031130313873291,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -2446,7 +2446,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 136997,
+      "bytes": 135927,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2461,7 +2461,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 187164,
+      "bytes": 186658,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2476,7 +2476,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 136611,
+      "bytes": 136411,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2491,7 +2491,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 171778,
+      "bytes": 172198,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2506,7 +2506,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 198539,
+      "bytes": 198916,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2521,7 +2521,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 199614,
+      "bytes": 199491,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2536,7 +2536,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 178711,
+      "bytes": 177718,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2551,7 +2551,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 208130,
+      "bytes": 207859,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2566,7 +2566,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 172145,
+      "bytes": 173396,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2581,7 +2581,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 179689,
+      "bytes": 179365,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2596,7 +2596,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 180504,
+      "bytes": 179013,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2611,7 +2611,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 261250,
+      "bytes": 251611,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2626,7 +2626,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 225175,
+      "bytes": 200968,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2641,7 +2641,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 178673,
+      "bytes": 178470,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2656,7 +2656,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 175275,
+      "bytes": 175849,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2671,7 +2671,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 175091,
+      "bytes": 175216,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2686,7 +2686,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 166259,
+      "bytes": 166199,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2701,7 +2701,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 172191,
+      "bytes": 172419,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2716,7 +2716,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 171726,
+      "bytes": 171597,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2731,7 +2731,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 186121,
+      "bytes": 185676,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2746,7 +2746,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 189334,
+      "bytes": 190254,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2761,7 +2761,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 258457,
+      "bytes": 267461,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2776,7 +2776,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 348126,
+      "bytes": 348695,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2791,7 +2791,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 225073,
+      "bytes": 225377,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2806,7 +2806,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 228688,
+      "bytes": 229155,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2821,7 +2821,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 99679,
+      "bytes": 111812,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2835,7 +2835,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 99836,
+      "bytes": 109667,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2849,7 +2849,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 105776,
+      "bytes": 116932,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2863,7 +2863,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 97261,
+      "bytes": 107760,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2877,7 +2877,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 97334,
+      "bytes": 121048,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2891,7 +2891,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 86853,
+      "bytes": 91306,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2905,7 +2905,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 119761,
+      "bytes": 119236,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2919,7 +2919,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 119046,
+      "bytes": 119362,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2933,7 +2933,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 119630,
+      "bytes": 117988,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2947,7 +2947,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 119069,
+      "bytes": 118422,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2961,7 +2961,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 119030,
+      "bytes": 119897,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2975,7 +2975,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 116895,
+      "bytes": 119282,
       "width": 0,
       "height": 0,
       "pass": true
@@ -2989,7 +2989,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 119417,
+      "bytes": 119343,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3003,7 +3003,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 119936,
+      "bytes": 119296,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3017,7 +3017,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 116155,
+      "bytes": 116645,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3031,7 +3031,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 120023,
+      "bytes": 118036,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3045,7 +3045,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 120629,
+      "bytes": 119877,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3059,7 +3059,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 119314,
+      "bytes": 117793,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3073,7 +3073,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 118403,
+      "bytes": 118582,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3087,7 +3087,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 118141,
+      "bytes": 118264,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3101,7 +3101,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 119084,
+      "bytes": 119294,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3115,7 +3115,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 117639,
+      "bytes": 117835,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3129,7 +3129,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 119156,
+      "bytes": 121960,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3143,7 +3143,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 117188,
+      "bytes": 117637,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3157,7 +3157,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 114775,
+      "bytes": 120359,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3171,7 +3171,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 246350,
+      "bytes": 210824,
       "width": 0,
       "height": 0,
       "pass": true
@@ -3184,7 +3184,7 @@
  "abortDiagnostics": {
   "step": 239,
   "type": "luau",
-  "elapsedMs": 1898,
+  "elapsedMs": 1046,
   "context": "Client",
   "lastScreenshot": "field_entry",
   "lastClick": "field_entry",
@@ -3292,7 +3292,7 @@
      }
     },
     "scanned": 25001,
-    "contentRefs": 6064,
+    "contentRefs": 6061,
     "complete": false
    },
    "Client": {
