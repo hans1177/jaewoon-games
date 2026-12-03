@@ -305986,7 +305986,7 @@
     },
     {
       "id": "sys-qa-source-sync-32508498c3f1c4db5bc37204",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
@@ -306027,12 +306027,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:47013662109:1",
+      "reservedAt": "2026-12-03T01:52:28.719Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": null,
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:2586df40912f666cc30245ce5eaab975170ff530",
@@ -306048,23 +306048,28 @@
         "system-ai-handoff-to-reservation:PENDING",
         "system-ai-exact-checkpoint-resume:YES",
         "retry-budget-consumed:NO",
-        "learning-penalty:NO"
+        "learning-penalty:NO",
+        "system-ai-impact-score:253",
+        "system-ai-blocked-task-count:2",
+        "system-ai-common-bottleneck:YES",
+        "system-ai-representative-canary:stale-system-ai-reservation-reclaimed",
+        "system-ai-handoff-to-reservation:system-ai:47013662109:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 152,
+      "impactScore": 253,
       "impactComponents": {
         "severity": 2,
         "verifiedQaPriority": 0,
-        "blockedTaskCount": 0,
-        "recurrenceCount": 0,
+        "blockedTaskCount": 2,
+        "recurrenceCount": 2,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
-        "ageHours": 0,
+        "ageHours": 0.68,
         "repairRisk": 2
       },
       "createdAt": "2026-12-03T01:11:33.961Z",
-      "updatedAt": "2026-12-03T01:46:22.493Z"
+      "updatedAt": "2026-12-03T01:52:28.719Z"
     },
     {
       "id": "recovery-recovery-274a728485fb5fd1a3d8",
