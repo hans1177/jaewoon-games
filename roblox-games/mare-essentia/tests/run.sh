@@ -74,6 +74,8 @@ if scope and scope.is_file() and scope.stat().st_size:
                for p in scope.read_text(encoding='utf-8').splitlines()
                if p.startswith(prefix) and p.endswith('.json') and not pathlib.Path(p).name.startswith('_')]
     scripts = [p for p in scripts if p.is_file()]
+    if 'roblox-games/mare-essentia/tests/run.sh' in scope.read_text(encoding='utf-8').splitlines():
+        scripts.append(root / 'tools/devloop/studio-scripts/mare-qa-click.json')
 else:
     scripts = [root / 'tools/devloop/studio-scripts/mare-qa-click.json']
 commands = {}
@@ -82,7 +84,7 @@ for script in sorted(set(scripts)):
     if not isinstance(steps, list):
         raise SystemExit(f'MARE_STUDIO_SCRIPT_INVALID={script.name}')
     for i, step in enumerate(steps):
-        if step.get('type') == 'luau':
+        if step.get('type') in ('luau', 'click_from_luau'):
             code = step.get('code')
             if not isinstance(code, str) or not code.strip():
                 raise SystemExit(f'MARE_STUDIO_COMMAND_INVALID={script.name}:{i}')
@@ -377,8 +379,8 @@ echo "== 타입 검사 =="
 "$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau" "$TMP/resident_sim.test.luau" "$TMP/save_compat.test.luau" "$TMP/save_fixtures.luau" "$TMP/story_links.test.luau" "$TMP/economy_sim.luau" "$TMP/tts_budget.test.luau" "$TMP/naval_sim.luau"
 echo "OK"
 
-# 독립 검사 22개를 CPU 수에 맞춘 최대 7개 슬롯에서 실행한다. 동일 소스에서 성공한 검사는 반복하지 않는다.
-# 기존 15개 국가·2개 연도의 화면 검사를 8개 묶음으로 나눠 마지막 슬롯의 긴 대기를 줄인다.
+# 독립 검사 18개를 CPU 수에 맞춘 최대 7개 슬롯에서 실행한다. 동일 소스에서 성공한 검사는 반복하지 않는다.
+# 실제 CI 8분할 405초 대비 기존 4분할 294초: 추가 분할에 따른 중복 초기화 비용을 피한다.
 # 시간 초과만 재검사 성공으로 복구할 수 있다. 실제 단언 실패는 재검사 결과와 무관하게 차단한다.
 echo "== 독립 로직 테스트 동적 병렬 검사 =="
 logic_started=$SECONDS
@@ -407,7 +409,7 @@ run_logic_case() {
   case "$name" in
     core) args=(logic.test.luau -a core);;
     nations) args=(logic.test.luau -a nations);;
-    view-[1-8]) args=(logic.test.luau -a views "${name#view-}" 8);;
+    view-[1-4]) args=(logic.test.luau -a views "${name#view-}" 4);;
     action_combat|weapons|save_compat|tts_budget|knowledge_battle|jobskills|resident_life|resident_sim|story_links|economy)
       args=("$name.test.luau");;
     economy_sim|naval_sim) args=("$name.luau");;
@@ -444,7 +446,7 @@ run_logic_case() {
 
 # [논리 검사 병렬화] 긴 시뮬레이션부터 시작하고 빈 슬롯에 다음 독립 사례를 넣는다.
 # CPU 수에 맞춰 동시 실행을 제한하되 기존 최대 7개와 전수 검사 범위를 유지한다.
-cases=(nations view-1 view-2 view-3 view-4 view-5 view-6 view-7 view-8 economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
+cases=(nations view-1 view-2 view-3 view-4 economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
 if [[ "$qa_scope" == scene ]]; then
   cases=(economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
   echo "MARE_QA_DEFERRED=NATIONS_AND_VIEW_SHARDS:FULL_MAIN_OR_RELEASE"
