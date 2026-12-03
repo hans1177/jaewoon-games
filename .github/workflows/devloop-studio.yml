@@ -72,7 +72,7 @@ jobs:
         env:
           MOTION_CHECKOUT: ${{ github.event_name == 'push' || inputs.motion_atom != '' }}
         # [E: 실행기 보존] 등록정보·실행기·게임 원본·현재 작업은 건드리지 않는다.
-        # [지난 작업 정리] 6시간이 지난 QA 캡처·임시 빌드만 정리하고 실제 삭제 성공 용량을 기록한다.
+        # [지난 작업 정리] 1시간이 지난 QA 캡처·임시 빌드만 정리하고 실제 삭제 성공 용량을 기록한다.
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           $ErrorActionPreference = 'Stop'
@@ -90,6 +90,10 @@ jobs:
             # 실기에는 사용하지 않는 다른 게임 원본 및 교체 검수 대기 그림만 로컬 수신에서 제외한다.
             # Git 원본, 승인 게임 자산, 공용 모션·네이티브 모델, 원본 목록과 라이선스는 그대로 보존한다.
             $paths = @('/*','!/*/','/.github/','/assets/','/company-learning/','/qa/','/tools/','/roblox-games/mare-essentia/','!/assets/external/simple-rpg/**/*.zip','!/assets/external/simple-rpg/**/*.7z','!/assets/external/simple-rpg/','!/assets/roblox/actors/sources/','!/assets/roblox/world-ghosts/','!/assets/roblox/midnight-manor/','!/roblox-games/mare-essentia/assets/inbox-hold/','!/roblox-games/mare-essentia/assets/cardart/**/*.png','!/roblox-games/mare-essentia/assets/cardart/**/*.jpg','!/roblox-games/mare-essentia/assets/cardart/**/*.jpeg','!/roblox-games/mare-essentia/assets/cardart/**/*.webp','!/roblox-games/mare-essentia/assets/cardart/**/*.svg','!/roblox-games/mare-essentia/assets/cardart/**/*.b64')
+            # [E 실행 / N 보관] 등록 그림은 Roblox ID로 로드한다. 재질 대조용 모델·등록표·출처·공용 네이티브 자산은 유지한다.
+            # Git 원본과 기존 N: 개인 QA/모델 보관 경로는 변경하지 않고 촬영 로컬 복사본만 제외한다.
+            $paths += @('!/assets/external/**/*.zip','!/assets/external/**/*.7z','!/assets/external/**/*.rar','!/roblox-games/mare-essentia/assets/**/*.png','!/roblox-games/mare-essentia/assets/**/*.jpg','!/roblox-games/mare-essentia/assets/**/*.jpeg','!/roblox-games/mare-essentia/assets/**/*.webp','!/roblox-games/mare-essentia/assets/**/*.svg','!/roblox-games/mare-essentia/assets/**/*.b64')
+            Write-Host 'STUDIO_STORAGE_SPLIT=E_RUNTIME_N_ARCHIVE'
             Write-Host 'STUDIO_CHECKOUT_SCOPE=EXISTING_GAME'
           }
           (@('paths<<STUDIO_SPARSE_END') + $paths + @('STUDIO_SPARSE_END')) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
@@ -165,9 +169,9 @@ jobs:
           Write-Host "RUNNER_DISK_REMOVED_FILES=$removed RUNNER_DISK_REMOVED_MB=$([math]::Round($freed/1MB)) RUNNER_DISK_CLEAN_FAILURES=$failed"
           $volume = [IO.DriveInfo]::new('E:\')
           Write-Host "RUNNER_DISK_FREE_MB_AFTER=$([math]::Round($volume.AvailableFreeSpace/1MB))"
-          # [자동 복구] 기존 체크아웃을 우선 재사용한다. 안전 하한 2GB 미만일 때만 지난 작업 복사본을 검증 후 정리한다.
+          # [자동 복구] 기존 체크아웃을 우선 재사용한다. 실제 수신량 약 1.6GB와 실행 여유 1GB를 고려해 3GB 미만이면 지난 작업 복사본을 검증 후 정리한다.
           # [데이터 보호] 현재 러너는 이 작업만 수행한다. 이전 체크아웃에 로컬 변경·잠금·다른 Git 실행이 있으면 삭제하지 않는다.
-          if ($volume.AvailableFreeSpace -lt 2GB) {
+          if ($volume.AvailableFreeSpace -lt 3GB) {
             $previousCheckout = Join-Path $env:GITHUB_WORKSPACE 'main'
             $knownCheckout = Join-Path $work 'jaewoon-games\jaewoon-games\main'
             $gitFolder = Join-Path $previousCheckout '.git'
