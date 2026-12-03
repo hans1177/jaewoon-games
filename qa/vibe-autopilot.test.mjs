@@ -532,3 +532,18 @@ test('수동 댓글 누락 복구는 최신 소유자 요청만 선택하고 과
   const source=fs.readFileSync('tools/vibe-autopilot.mjs','utf8');
   assert.ok(source.indexOf('STUDIO_MANUAL_REQUEST=CLAIMED id=')<source.indexOf("const r = spawnSync('gh', dispatchPlan(p)"));
 });
+
+
+test('central registered asset review reuses pose lab and ship stage', () => {
+  const review = JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json', 'utf8'));
+  const captures = review.filter(s => s.type === 'capture').map(s => s.name);
+  assert.equal(new Set(captures).size, captures.length);
+  for (const culture of ['china_female','china_male','korea_female','colonial_female','nordic_female','nordic_male']) {
+    for (const view of ['front','side','back','face','idle','walk','run','attack','hurt']) assert.ok(captures.includes('review_resident_'+culture+'_'+view));
+  }
+  for (const group of ['naval','town','castle','interior','terrain','cargo','relics','monsters','animals']) assert.ok(captures.some(n=>n.startsWith('review_'+group+'_')));
+  const source = fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau','utf8');
+  assert.ok(source.includes('REVIEW_STUDIO_ONLY'));
+  assert.ok(source.includes('REVIEW_REGISTERED_MODEL_MISSING'));
+  assert.ok(!JSON.stringify(review).includes('APPROVED_SOURCE_VISUAL_FIT'));
+});
