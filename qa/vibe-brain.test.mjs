@@ -9,6 +9,8 @@ import { execFileSync } from 'node:child_process';
 import { pickGeminiModels, askChain, buildProviders, openaiCompatCall, geminiCall, LlmError } from '../tools/vibe-llm.mjs';
 import { rankProviders, updateProviderStats, signature, similarity, playbookReplay, examplesFor, addCandidate, labelOutcomes, sanitize, datasetLine, emptyPlaybook, pickOrder, gate, findContext, buildPrompt, parseEdits, validateEdits, applyEdits, runBrain, recordAttempt, recordMerged, emptyBrainLedger, LIMITS, measureStudioFrames, diagnoseStudioFrames, localStudioCandidate } from '../tools/vibe-brain.mjs';
 
+import { verifyLocalCaptureRepair } from '../tools/company-nemotron-design-review.mjs';
+
 const mkRoot = files => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brain-'));
   for (const [f, c] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), c); }
@@ -652,11 +654,10 @@ test('exact Studio retest hashes an inert local file and validates archived orig
 });
 
 // 기존 자동 화면 순환의 실제 후보 검증 및 안전 조건.
-
 test('바이브 자동 병합: 수동 승인 없이 검사 결과·범위·최신 본판으로 결정', () => {
   const brain = fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
   assert.ok(brain.includes('python3 tools/devloop/merge_train.py --maintenance-ready'));
-  const code = "import importlib.util\nspec = importlib.util.spec_from_file_location(\"merge_train\", \"tools/devloop/merge_train.py\")\nm = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\nrepo = \"hans1177/jaewoon-games\"\nsha, base = \"a\"*40, \"b\"*40\npr = {\"state\":\"open\",\"draft\":False,\"mergeable_state\":\"clean\",\"user\":{\"login\":\"hans1177\"},\"head\":{\"sha\":sha,\"repo\":{\"full_name\":repo}},\"base\":{\"sha\":base,\"ref\":\"main\",\"repo\":{\"full_name\":repo}},\"body\":\"\",\"changed_files\":2}\nfiles = [{\"filename\":p,\"status\":\"modified\"} for p in [\"tools/vibe-brain.mjs\",\"qa/vibe-brain.test.mjs\"]]\nruns = [{\"id\":i,\"path\":\".github/workflows/\"+p,\"event\":\"pull_request\",\"head_sha\":sha,\"head_repository\":{\"full_name\":repo},\"pull_requests\":[{\"number\":1,\"head\":{\"sha\":sha},\"base\":{\"sha\":base}}],\"status\":\"completed\",\"conclusion\":\"success\"} for i,p in enumerate([\"vibe-qa.yml\",\"vibe-regression.yml\",\"game-development-sync.yml\", \"company-security-immune.yml\", \"main-write-guard.yml\"],1)]\ndef simulate(mode):\n    calls=[]\n    design = mode in (\"design\", \"design_missing\")\n    design_file = {\"filename\":\"tools/company-nemotron-design-review.mjs\",\"status\":\"modified\"}\n    def gh(path, method=\"GET\", fields=None):\n        if path.startswith(\"search/issues?\"):\n            assert \"OWNER_AUTO_MERGE\" not in path\n            return 0,{\"items\":[{\"number\":1}],\"total_count\":648}\n        if path.endswith(\"/files?per_page=100\"):\n            return 0, files + ([design_file] if design else [{\"filename\":\".github/workflows/bad.yml\",\"status\":\"modified\"}] if mode==\"scope\" else [])\n        if \"/actions/runs?\" in path:\n            rows = runs[:-1] if mode==\"missing\" else [r for r in runs if not r[\"path\"].endswith(\"company-security-immune.yml\")] if mode==\"security_missing\" else [r for r in runs if not r[\"path\"].endswith(\"main-write-guard.yml\")] if mode==\"guard_missing\" else [dict(r, conclusion=\"skipped\") if r[\"path\"].endswith(\"company-security-immune.yml\") else r for r in runs] if mode==\"security_skipped\" else runs\n            if mode==\"design\":\n                rows = rows + [dict(runs[0], id=6, path=\".github/workflows/devloop-gates.yml\")]\n            return 0,{\"workflow_runs\":rows}\n        if \"/rules/branches/main?\" in path:\n            if mode==\"rules_unavailable\": return 1,{}\n            if mode in (\"no_rules\",\"legacy\"): return 0,[]\n            return 0,[{\"type\":\"required_status_checks\",\"parameters\":{\"strict_required_status_checks_policy\":mode!=\"loose_rules\",\"required_status_checks\":[] if mode==\"empty_checks\" else [{\"context\":\"qa\"}]}}]\n        if path.endswith(\"/branches/main/protection\"):\n            if mode==\"legacy\": return 0,{\"required_status_checks\":{\"strict\":True,\"contexts\":[\"qa\"]},\"enforce_admins\":{\"enabled\":True}}\n            return 1,{}\n        if path.endswith(\"/git/ref/heads/main\"): return 0,{\"object\":{\"sha\":base if mode!=\"stale\" else \"c\"*40}}\n        if path.endswith(\"/merge\"):\n            assert fields=={\"merge_method\":\"squash\",\"sha\":sha}\n            calls.append(\"merge\"); return 0,{\"merged\":True,\"sha\":\"d\"*40}\n        if path.endswith(\"/dispatches\"): calls.append(\"dispatch\"); return 0,{}\n        if path.endswith(\"/pulls/1\"):\n            row=dict(pr)\n            if design or mode==\"scope\": row[\"changed_files\"]=3\n            if mode==\"bot\": row[\"user\"]={\"login\":\"github-actions[bot]\"}\n            if mode==\"draft\": row[\"draft\"]=True\n            if mode==\"foreign\": row[\"head\"]={\"sha\":sha,\"repo\":{\"full_name\":\"foreign/fork\"}}\n            return 0,row\n        raise AssertionError(path)\n    m.gh=gh\n    assert m.maintenance_ready(repo)==0\n    assert calls==([\"merge\",\"dispatch\"] if mode in (\"ok\",\"design\",\"legacy\") else []), (mode,calls)\nfor mode in [\"ok\",\"missing\",\"security_missing\",\"guard_missing\",\"security_skipped\",\"no_rules\",\"loose_rules\",\"empty_checks\",\"rules_unavailable\",\"legacy\",\"stale\",\"scope\",\"bot\",\"draft\",\"foreign\",\"design\",\"design_missing\"]: simulate(mode)\nruns[0][\"conclusion\"]=\"failure\"\nsimulate(\"failure\")\nruns[0][\"conclusion\"]=\"success\"\nruns[0][\"status\"]=\"in_progress\"\nsimulate(\"pending\")\n";
+  const code = "import importlib.util\nspec = importlib.util.spec_from_file_location(\"merge_train\", \"tools/devloop/merge_train.py\")\nm = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\nrepo = \"hans1177/jaewoon-games\"\nsha, base = \"a\"*40, \"b\"*40\npr = {\"state\":\"open\",\"draft\":False,\"mergeable_state\":\"clean\",\"user\":{\"login\":\"hans1177\"},\"head\":{\"sha\":sha,\"repo\":{\"full_name\":repo}},\"base\":{\"sha\":base,\"ref\":\"main\",\"repo\":{\"full_name\":repo}},\"body\":\"\",\"changed_files\":2}\nfiles = [{\"filename\":p,\"status\":\"modified\"} for p in [\"tools/vibe-brain.mjs\",\"qa/vibe-brain.test.mjs\"]]\nruns = [{\"id\":i,\"path\":\".github/workflows/\"+p,\"event\":\"pull_request\",\"head_sha\":sha,\"head_repository\":{\"full_name\":repo},\"pull_requests\":[{\"number\":1,\"head\":{\"sha\":sha},\"base\":{\"sha\":base}}],\"status\":\"completed\",\"conclusion\":\"success\"} for i,p in enumerate([\"vibe-qa.yml\",\"vibe-regression.yml\",\"game-development-sync.yml\", \"company-security-immune.yml\", \"main-write-guard.yml\"],1)]\ndef simulate(mode):\n    calls=[]\n    design = mode in (\"design\", \"design_missing\")\n    design_file = {\"filename\":\"tools/company-nemotron-design-review.mjs\",\"status\":\"modified\"}\n    def gh(path, method=\"GET\", fields=None):\n        if path.startswith(\"search/issues?\"):\n            assert \"OWNER_AUTO_MERGE\" not in path\n            return 0,{\"items\":[{\"number\":1}],\"total_count\":648}\n        if path.endswith(\"/files?per_page=100\"):\n            return 0, files + ([design_file] if design else [{\"filename\":\".github/workflows/bad.yml\",\"status\":\"modified\"}] if mode==\"scope\" else [])\n        if \"/actions/runs?\" in path:\n            rows = runs[:-1] if mode==\"missing\" else [r for r in runs if not r[\"path\"].endswith(\"company-security-immune.yml\")] if mode==\"security_missing\" else [r for r in runs if not r[\"path\"].endswith(\"main-write-guard.yml\")] if mode==\"guard_missing\" else [dict(r, conclusion=\"skipped\") if r[\"path\"].endswith(\"company-security-immune.yml\") else r for r in runs] if mode==\"security_skipped\" else runs\n            if mode==\"design\":\n                rows = rows + [dict(runs[0], id=6, path=\".github/workflows/devloop-gates.yml\")]\n            return 0,{\"workflow_runs\":rows}\n        if path.endswith(\"/git/ref/heads/main\"): return 0,{\"object\":{\"sha\":base if mode!=\"stale\" else \"c\"*40}}\n        if path.endswith(\"/merge\"):\n            assert fields=={\"merge_method\":\"squash\",\"sha\":sha}\n            calls.append(\"merge\"); return 0,{\"merged\":True,\"sha\":\"d\"*40}\n        if path.endswith(\"/dispatches\"): calls.append(\"dispatch\"); return 0,{}\n        if path.endswith(\"/pulls/1\"):\n            row=dict(pr)\n            if design or mode==\"scope\": row[\"changed_files\"]=3\n            if mode==\"bot\": row[\"user\"]={\"login\":\"github-actions[bot]\"}\n            if mode==\"draft\": row[\"draft\"]=True\n            if mode==\"foreign\": row[\"head\"]={\"sha\":sha,\"repo\":{\"full_name\":\"foreign/fork\"}}\n            return 0,row\n        raise AssertionError(path)\n    m.gh=gh\n    assert m.maintenance_ready(repo)==0\n    assert calls==([\"merge\",\"dispatch\"] if mode in (\"ok\",\"design\") else []), (mode,calls)\nfor mode in [\"ok\",\"missing\",\"security_missing\",\"guard_missing\",\"security_skipped\",\"stale\",\"scope\",\"bot\",\"draft\",\"foreign\",\"design\",\"design_missing\"]: simulate(mode)\nruns[0][\"conclusion\"]=\"failure\"\nsimulate(\"failure\")\nruns[0][\"conclusion\"]=\"success\"\nruns[0][\"status\"]=\"in_progress\"\nsimulate(\"pending\")\n";
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
 
@@ -749,6 +750,18 @@ test('자체 시각 단서는 실제 모델 키·각도·해시를 대조하고 
     assert.equal(localStudioCandidate({...measured,baselinePassed:false},report,root,scenario),null);
     assert.equal(localStudioCandidate(measured,report,root,{...scenario,runId:'12346'}),null);
     assert.equal(localStudioCandidate({...measured,findings:measured.findings.slice(0,1)},report,root,scenario),null);
+    // 두 각도에 공통인 닭/말 외에 각도별로 다른 대상이 같은 이미지에 섞인 실제 다중 그룹.
+    const multi = measured.findings.map((finding,i)=>({...finding,rows:[
+      {...finding.rows[0],key:'Animals/'+(i?'sheep':'cow'),label:'review_animals_'+(i?'sheep':'cow')+'_'+finding.rows[0].angle},
+      ...finding.rows
+    ]}));
+    const multiCandidate=localStudioCandidate({...measured,findings:multi},report,root,scenario);
+    assert.ok(multiCandidate?.localCandidate);
+    assert.deepEqual(new Set(multiCandidate.labels),new Set(['review_animals_chicken_front','review_animals_horse_front','review_animals_chicken_side','review_animals_horse_side']));
+    const reordered=localStudioCandidate({...measured,findings:multi.slice().reverse().map(f=>({...f,rows:f.rows.slice().reverse()}))},report,root,scenario);
+    assert.equal(reordered.order.fingerprint,multiCandidate.order.fingerprint,'그룹·대상 순서와 무관한 후보 식별자');
+    const disjoint=multi.map((f,i)=>i?{...f,rows:f.rows.map((row,j)=>({...row,key:'Animals/other'+j,label:'review_animals_other'+j+'_'+row.angle}))}:f);
+    assert.equal(localStudioCandidate({...measured,findings:disjoint},report,root,scenario),null,'각도 사이 공통 대상 쌍이 없으면 후보 금지');
     const candidate=localStudioCandidate(measured,report,root,scenario);
     assert.ok(candidate.localCandidate);
     assert.equal(candidate.parsed.edits.length,1);
@@ -761,4 +774,61 @@ test('자체 시각 단서는 실제 모델 키·각도·해시를 대조하고 
     const wrong={...report,sourceRevision:'e'.repeat(40)};
     assert.deepEqual(diagnoseStudioFrames(measured,wrong,root),[]);
   }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('주민 사진의 실제 프로필·자세 로그와 동일 이미지 대조는 진단만 하고 카메라 후보로 승격하지 않는다',()=>{
+  const root=mkRoot({});
+  try {
+    const revision='a'.repeat(40), sha='c'.repeat(64);
+    const report={sourceRevision:revision,log:[
+      {step:1,out:'REVIEW_RESIDENT_REGISTERED_ONLY korea_female actualHair=bun'},
+      {step:2,out:'REVIEW_MOTION_APPLIED korea_female attack'},
+      {step:3,out:'REVIEW_RESIDENT_VIEW front hair=bun'},
+      {step:4,capture:'review_resident_korea_female_attack'},
+      {step:5,out:'REVIEW_MOTION_APPLIED korea_female hurt'},
+      {step:6,out:'REVIEW_RESIDENT_VIEW front hair=bun'},
+      {step:7,capture:'review_resident_korea_female_hurt'},
+      {step:8,out:'REVIEW_RESIDENT_REGISTERED_ONLY nordic_female actualHair=braid'},
+      {step:9,out:'REVIEW_RESIDENT_VIEW front hair=braid'},
+      {step:10,capture:'review_resident_nordic_female_front'},
+      {step:11,capture:'review_resident_fake_front'}
+    ]};
+    const frames=Object.fromEntries(report.log.filter(x=>x.capture).map(x=>[x.capture+'-0.jpg',{sha256:sha}]));
+    const measured={status:'MEASURED_NOT_SEMANTIC',sourceRevision:revision,frames,baselinePassed:true,runId:'12345',scriptSha256:'b'.repeat(64)};
+    measured.findings=diagnoseStudioFrames(measured,report,root);
+    assert.equal(measured.findings.length,1);
+    assert.equal(measured.findings[0].kind,'RESIDENT_IDENTICAL_FRAME');
+    assert.equal(measured.findings[0].rows.length,3);
+    assert.equal(localStudioCandidate(measured,report,root,{runId:'12345',sha256:measured.scriptSha256}),null);
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('공통 카메라 수정은 선택 네 장 외 다른 등록 모델의 중복이 남아도 승인하지 않는다',()=>{
+  const beforeRevision='a'.repeat(40),candidateRevision='b'.repeat(40),scriptSha='c'.repeat(64),baseRun='12345';
+  const sourceFile='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau';
+  const subjects=['chicken','horse','cow','sheep'],angles=['front','side'];
+  const labels=['review_animals_chicken_front','review_animals_horse_front','review_animals_chicken_side','review_animals_horse_side'];
+  function sample(revision,runId,after,residual){
+    const log=[],screenshotComparison=[],frames={};
+    for(const [i,key] of subjects.entries()) for(const [j,angle] of angles.entries()){
+      const label='review_animals_'+key+'_'+angle,name=label+'-0.jpg',step=10+i*10+j*2;
+      const sha256=crypto.createHash('sha256').update(after&&!(residual&&i>=2)?label:'shared:'+j).digest('hex');
+      const frame={name,sha256,width:100,height:100};
+      log.push({step,out:'REVIEW_REGISTERED_ONLY Animals/'+key+' '+angle+' size=1, 2, 3'},{step:step+1,capture:label});
+      screenshotComparison.push(frame);
+      frames[name]={...frame,layout:(after?['20','a0','40','c0'][i]:'50').repeat(576),flag:'',contrast:50,flat:0.2};
+    }
+    const summary={capturedFrames:8,plannedFrames:8,plannedSteps:16,completedSteps:16,plannedClicks:0,successfulClicks:0};
+    return {report:{sourceRevision:revision,errors:[],consoleCapture:{errorCount:0},log,summary},
+      checks:{sourceRevision:revision,runId,result:'PASS',scriptSha256:scriptSha,scriptPath:'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',errors:[],summary,screenshotComparison,screenshotFrameAudit:{invalid:0,checked:8}},
+      metrics:{status:'MEASURED_NOT_SEMANTIC',frames}};
+  }
+  const before=sample(beforeRevision,baseRun,false,false);
+  const proofSha=crypto.createHash('sha256').update(beforeRevision+':'+sourceFile+':'+labels.join(',')).digest('hex');
+  const verify=after=>verifyLocalCaptureRepair({beforeReport:before.report,afterReport:after.report,beforeChecks:before.checks,afterChecks:after.checks,beforeRevision,candidateRevision,labels,scriptSha,baseRun,proofSha,beforeMetrics:before.metrics,afterMetrics:after.metrics});
+  assert.equal(verify(sample(candidateRevision,'12346',true,true)),null);
+  const fixed=verify(sample(candidateRevision,'12346',true,false));
+  assert.ok(fixed);
+  assert.equal(fixed.afterDuplicatePairs,0);
+  assert.equal(fixed.beforeDuplicatePairs,12);
 });

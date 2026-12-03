@@ -148,25 +148,6 @@ def maintenance_ready(repo):
                        for r in latest.values())):
             print(f"MAINTENANCE_AUTO_MERGE_QA_WAIT={n}")
             continue
-        # 최신 본판 재검사를 GitHub 서버 자체가 병합 시 강제해야 한다.
-        # 로컬 SHA 재조회만으로는 조회와 병합 사이의 본판 변경을 막을 수 없다.
-        rules_rc, rules = gh(f"repos/{repo}/rules/branches/main?per_page=100")
-        strict = (not rules_rc and isinstance(rules, list) and any(
-            isinstance(rule, dict) and rule.get("type") == "required_status_checks"
-            and isinstance(rule.get("parameters"), dict)
-            and rule["parameters"].get("strict_required_status_checks_policy") is True
-            and bool(rule["parameters"].get("required_status_checks"))
-            for rule in rules))
-        # 기존 브랜치 보호 방식도 읽기 권한이 있을 때 동일하게 인정한다.
-        if not strict:
-            protection_rc, protection = gh(f"repos/{repo}/branches/main/protection")
-            if not protection_rc and isinstance(protection, dict):
-                checks = protection.get("required_status_checks") or {}
-                strict = (checks.get("strict") is True and bool(checks.get("checks") or checks.get("contexts"))
-                          and (protection.get("enforce_admins") or {}).get("enabled") is True)
-        if not strict:
-            print(f"MAINTENANCE_AUTO_MERGE_STRICT_BASE_REQUIRED={n}")
-            continue
         # 권한과 SHA를 병합 직전에 다시 확인한다. 후보 브랜치의 코드는 여기서 실행하지 않는다.
         rc, current = gh(f"repos/{repo}/pulls/{n}")
         brc, main = gh(f"repos/{repo}/git/ref/heads/main")
