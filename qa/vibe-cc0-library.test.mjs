@@ -178,7 +178,12 @@ test('자동 확보(zip): 해시가 맞으면 받고, 틀리면 거절·삭제, 
   const bytes=fs.readFileSync(path.join(dir,'p.zip'));
   const sha=(await import('node:crypto')).createHash('sha256').update(bytes).digest('hex');
   let transientRequests=0,failedRequests=0,missingRequests=0;
+  const pack='/media/pages/assets/furniture/',file='/kenney_furniture.zip';
   const server=http.createServer((q,s)=>{
+    if(q.url===pack+'aaaa-1'+file){s.writeHead(302,{Location:pack+'bbbb-2'+file});return s.end()}
+    if(q.url===pack+'cccc-3'+file){s.writeHead(302,{Location:'https://example.com'+pack+'bbbb-2'+file});return s.end()}
+    if(q.url===pack+'dddd-4'+file){s.writeHead(302,{Location:q.url});return s.end()}
+    if(q.url===pack+'eeee-5'+file){s.writeHead(200,{'Content-Type':'text/html'});return s.end('<html>download page</html>')}
     if(q.url==='/retry.zip'&&++transientRequests<3){s.writeHead(503);return s.end('temporary')}
     if(q.url==='/fail.zip'){failedRequests++;s.writeHead(503);return s.end('temporary')}
     if(q.url==='/missing.zip'){missingRequests++;s.writeHead(404);return s.end('missing')}
@@ -194,6 +199,13 @@ test('자동 확보(zip): 해시가 맞으면 받고, 틀리면 거절·삭제, 
     assert.equal((await acquire(src({id:'z2',sourceUrl:'https://kenney.nl/x',downloadUrl:url,downloadSha256:'0'.repeat(64)}),lib2,{allowLocal:true})).status,'HASH_MISMATCH');
     assert.ok(!fs.existsSync(path.join(lib2,'z2')));
     assert.equal((await acquire(src({id:'z3',sourceUrl:'https://kenney.nl/x',downloadUrl:url}),tmp(),{allowLocal:true,maxBytes:10})).status,'DOWNLOAD_TOO_LARGE');
+    const official=src({id:'official',sourceUrl:'https://kenney.nl/assets/furniture',mareOfficialPack:true,downloadUrl:new URL(pack+'aaaa-1'+file,url).href,downloadSha256:sha});
+    const officialLib=tmp();
+    assert.equal((await acquire(official,officialLib,{allowLocal:true})).status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');
+    for(const [id,version,error] of [['foreign','cccc-3','REDIRECT_TARGET_REJECTED'],['loop','dddd-4','REDIRECT_LIMIT'],['html','eeee-5','OFFICIAL_ZIP_RESPONSE_INVALID']]){
+      const result=await acquire({...official,id,downloadUrl:new URL(pack+version+file,url).href},officialLib,{allowLocal:true});
+      assert.equal(result.status,'DOWNLOAD_FAILED');assert.equal(result.attempts,1);assert.match(result.error,new RegExp(error));assert.equal(fs.existsSync(path.join(officialLib,id)),false);
+    }
     const retryLib=tmp(),request=src({id:'retry',sourceUrl:'https://kenney.nl/x',downloadUrl:url.replace('p.zip','retry.zip'),downloadSha256:sha});
     const retried=await acquire(request,retryLib,{allowLocal:true});
     assert.equal(retried.status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');assert.equal(retried.attempts,3);assert.equal(transientRequests,3);
