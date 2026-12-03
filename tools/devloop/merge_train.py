@@ -101,7 +101,7 @@ def maintenance_ready(repo):
     if rc or result.get("incomplete_results") or not isinstance(result.get("items"), list):
         print("MAINTENANCE_AUTO_MERGE=SEARCH_UNVERIFIED")
         return 1
-    required_base = {".github/workflows/vibe-qa.yml", ".github/workflows/vibe-regression.yml", ".github/workflows/game-development-sync.yml"}
+    required_base = {".github/workflows/vibe-qa.yml", ".github/workflows/vibe-regression.yml", ".github/workflows/game-development-sync.yml", ".github/workflows/company-security-immune.yml", ".github/workflows/main-write-guard.yml"}
     core = {"tools/vibe-brain.mjs", "qa/vibe-brain.test.mjs"}
     design = "tools/company-nemotron-design-review.mjs"
     allowed = core | {design}
