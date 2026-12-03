@@ -332,7 +332,10 @@ jobs:
         run: |
           set -euo pipefail
           if ! grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'qa/vibe-engine-v8.test.mjs' "$RUNNER_TEMP/mare-pr-files.txt"; then exit 0; fi
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
+          export MARE_THREE_DIR="$RUNNER_TEMP/mare-resident-render"
+          npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
+          "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
           game=roblox-games/mare-essentia
           hold="$game/assets/inbox-hold/People/repair-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           mkdir -p "$hold"
@@ -341,8 +344,27 @@ jobs:
           for name in hair_china_female hair_china_male hair_korea_female hair_colonial_female hair_nordic_female hair_nordic_male; do
             if python3 tools/devloop/glb_tool.py refine "$game/assets/people/$name.glb" -o "$hold/$name.glb" --game "$game" --resident-trim; then
               echo "MARE_RESIDENT_CANDIDATE_CREATED $name"
+              if python3 tools/devloop/glb_preview.py compare "$game/assets/people/$name.glb" "$hold/$name.glb" -o "$hold/$name-comparison.png" &&
+                 test -s "$hold/$name-comparison.png" &&
+                 jq -e '.visualQa=="UNVERIFIED" and .nativeVisualQa=="UNVERIFIED" and (.views|length)==12' "$hold/$name-comparison.png.json" >/dev/null; then
+                echo "MARE_RESIDENT_COMPARISON_READY $name"
+              else
+                echo "::error::MARE_RESIDENT_COMPARISON_FAILED:$name"
+                status=1
+              fi
             else
               echo "::error::MARE_RESIDENT_CANDIDATE_FAILED:$name"
+              status=1
+            fi
+          done
+          # 복장 원본은 개별 등록 상한을 임의 변경하거나 감면하지 않는다. 실제 형상·전체 예산 검수용 증거만 남긴다.
+          for name in outfit_italy_vest_male outfit_italy_vest_female; do
+            if python3 tools/devloop/glb_tool.py inspect "$game/assets/people/$name.glb" --kind People --json > "$hold/$name-inspection.json" &&
+               python3 tools/devloop/glb_preview.py sheet "$game/assets/people/$name.glb" -o "$hold/$name-sheet.png" &&
+               test -s "$hold/$name-sheet.png"; then
+              echo "MARE_RESIDENT_GEOMETRY_REVIEW_REQUIRED $name"
+            else
+              echo "::error::MARE_RESIDENT_GEOMETRY_EVIDENCE_FAILED:$name"
               status=1
             fi
           done
