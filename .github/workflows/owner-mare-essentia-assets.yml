@@ -216,7 +216,85 @@ jobs:
             exit 1
           fi
           python3 -m pip install --disable-pip-version-check --quiet pillow==12.3.0
-          python3 tools/devloop/dropbox_inbox.py
+          # [주민 검수 실물 연결] 기존 반입 후보의 동일 PR/검사/자동병합 통로만 사용한다.
+          # main에 기록된 실제 개별 검토와 정확한 제작 산출물만 보관한다. 활성 연결·등록은 여기서 하지 않는다.
+          resident_receipt=roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json
+          if [[ -f "$resident_receipt" && ! -L "$resident_receipt" ]]; then
+            python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 scipy==1.16.3
+            python3 - <<'PYRESIDENT'
+          import hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile
+          root=pathlib.Path('roblox-games/mare-essentia')
+          hold=root/'assets/inbox-hold/People'
+          receipt_path=hold/'resident-trial-review.json'
+          def require(ok, reason):
+              if not ok: raise SystemExit('RESIDENT_REVIEW_INTAKE_'+reason)
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',path],text=True,timeout=60))
+          def digest(p):
+              require(p.is_file() and not p.is_symlink(),'FILE_INVALID')
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          require(subprocess.run(['git','ls-files','--error-unmatch',str(receipt_path)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0 and not subprocess.check_output(['git','status','--porcelain','--',str(receipt_path)],text=True).strip(),'RECEIPT_NOT_TRACKED')
+          policy=json.loads(pathlib.Path('company-learning/platform-release-roadmap.json').read_text())
+          rule=policy['assetProductionParallelContract']['companyGraphicsLibrary24h']['promotionRules']['refinedModelPrivateRegistration'].get('residentOriginalTrial',{})
+          receipt=json.loads(receipt_path.read_text())
+          require(rule.get('authorized') is True and rule.get('gameId')==root.name and rule.get('registrationPurpose')=='UNBOUND_PLATFORM_VALIDATION_ONLY','POLICY')
+          require(receipt.get('scope')=='LOCAL_SOURCE_RENDER_ONLY' and receipt.get('nativeRuntimeVerified') is False,'SCOPE')
+          entries=receipt['candidates']
+          names=[e['name'] for e in entries]
+          require(len(names)==len(set(names))==2 and set(names)=={'outfit_italy_vest_female','outfit_italy_vest_male'} and {'People/'+n for n in names}==set(rule['allowedAssetKeys']),'KEYS')
+          dest=hold/'trial'
+          pending=[]
+          for row in entries:
+              candidate=dest/(row['name']+'.glb')
+              if candidate.exists():
+                  require(digest(candidate)==row['sha256'],'EXISTING_CANDIDATE_CONFLICT')
+                  require(subprocess.run([sys.executable,'tools/devloop/review_answer.py',str(candidate)+'.review','--check-approved'],check=False).returncode==0,'EXISTING_REVIEW_INVALID')
+              else:
+                  pending.append(row)
+          if not pending:
+              print('RESIDENT_REVIEW_INTAKE_ALREADY_STAGED')
+              sys.exit(0)
+          run,pr,artifact=receipt['sourceRun'],receipt['sourcePr'],receipt['artifactId']
+          sha=receipt['sourceHead']
+          require(all(type(v) is int and v>0 for v in (run,pr,artifact)) and re.fullmatch(r'[0-9a-f]{40}',sha),'SOURCE_ID')
+          repo=os.environ['GITHUB_REPOSITORY']
+          info=api(f'repos/{repo}/actions/runs/{run}')
+          pull=api(f'repos/{repo}/pulls/{pr}')
+          art=api(f'repos/{repo}/actions/artifacts/{artifact}')
+          require(info['status']=='completed' and info['conclusion']=='success' and info['path']=='.github/workflows/devloop-gates.yml' and info['event']=='pull_request' and info['head_sha']==sha and info['head_repository']['full_name']==repo and info['repository']['full_name']==repo,'SOURCE_RUN')
+          require(pull['merged'] is True and pull['head']['sha']==sha and pull['head']['repo']['full_name']==repo and pull['base']['ref']=='main','SOURCE_PR')
+          require(art['expired'] is False and art['name']==receipt['artifactName']==f"mare-resident-repair-{run}-{info['run_attempt']}" and art['workflow_run']['id']==run and art['workflow_run']['head_sha']==sha,'ARTIFACT')
+          angles='front,side,back,left,frontLeft,frontRight,backLeft,backRight,top,highFront,highBack,lowFront'.split(',')
+          with tempfile.TemporaryDirectory(dir=hold) as tmp:
+              tmp=pathlib.Path(tmp)
+              subprocess.run(['gh','run','download',str(run),'--repo',repo,'--name',art['name'],'--dir',str(tmp)],check=True,timeout=180)
+              for row in pending:
+                  candidate=tmp/'trial'/(row['name']+'.glb')
+                  folder=pathlib.Path(str(candidate)+'.review')
+                  for p,key in [(candidate,'sha256'),(pathlib.Path(str(candidate)+'.quality.json'),'qualitySha256'),(pathlib.Path(str(candidate)+'.license.json'),'licenseSha256'),(folder/'review_sheet.png','sheetSha256')]:
+                      require(digest(p)==row[key],'REVIEWED_HASH_MISMATCH')
+                  require(set(row['answers'])=={'compare_'+v for v in angles} and all(isinstance(v,list) and len(v)==2 and v[0]=='예' and v[1] for v in row['answers'].values()),'INDIVIDUAL_REVIEW')
+                  require(set(p.name for p in folder.iterdir())=={'REVIEW.md','review_sheet.png',*('compare_'+v+'.png' for v in angles)} and all(p.is_file() and not p.is_symlink() for p in folder.iterdir()),'PHOTO_SET')
+                  answer_file=tmp/(row['name']+'.json')
+                  answer_file.write_text(json.dumps(row['answers'],ensure_ascii=False),encoding='utf-8')
+                  subprocess.run([sys.executable,'tools/devloop/review_answer.py',str(folder),str(answer_file)],check=True)
+                  subprocess.run([sys.executable,'tools/devloop/register_asset.py',str(root),'--refined-private-check',str(candidate)],check=True,timeout=180)
+              # 두 후보 모두 통과한 뒤에만 기존 보관 폴더에 넣는다. 원본 및 정식 등록표는 변경하지 않는다.
+              dest.mkdir(exist_ok=True)
+              for row in pending:
+                  candidate=tmp/'trial'/(row['name']+'.glb')
+                  for suffix in ('','.license.json','.quality.json','.review'):
+                      source=pathlib.Path(str(candidate)+suffix)
+                      target=dest/source.name
+                      require(not target.exists() and not target.is_symlink(),'DESTINATION_CONFLICT')
+                      shutil.move(str(source),str(target))
+                  print('RESIDENT_REVIEW_INTAKE_STAGED='+row['name']+':'+row['sha256'])
+          PYRESIDENT
+          fi
+          # 같은 후보 병합 통로에서 주민 검수 실물과 별개 원본 반입을 섞지 않는다.
+          if [[ -z "$(git status --porcelain -- roblox-games/mare-essentia/assets/inbox-hold/People)" ]]; then
+            python3 tools/devloop/dropbox_inbox.py
+          fi
           if [[ -z "$(git status --porcelain -- roblox-games/mare-essentia/assets roblox-games/mare-essentia/docs/assets)" ]]; then
             echo "DROPBOX_INBOX_NOTHING_NEW"
             exit 0
