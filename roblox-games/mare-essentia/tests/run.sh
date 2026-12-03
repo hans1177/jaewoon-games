@@ -57,6 +57,57 @@ fi
 echo "MARE_DEVELOPMENT_QA_SCOPE=$qa_scope"
 echo "MARE_DEVELOPMENT_QA_REQUIRED=SYNTAX,TYPE,CHANGED_FEATURE,DUPLICATE"
 
+# [촬영 명령 선검사] 실제 Studio 슬롯을 사용하기 전에 변경된 촬영 명령의 Luau 구문을 검사한다.
+# 전체 검증(변경 범위 불명)에서는 정본 자동검수 스크립트를 확인한다. 동일 코드만 한 번 컴파일한다.
+COMPILE="${LUAU_DIR:+$LUAU_DIR/}luau-compile"
+if ! command -v "$COMPILE" >/dev/null 2>&1 && [ ! -x "$COMPILE" ]; then
+  echo "MARE_SYNTAX_COMPILER_MISSING" >&2; exit 1
+fi
+python3 - "$ROOT" "$COMPILE" "$scope_file" <<'PY'
+import concurrent.futures, json, os, pathlib, subprocess, sys, tempfile
+root = pathlib.Path(sys.argv[1])
+compiler = sys.argv[2]
+scope = pathlib.Path(sys.argv[3]) if sys.argv[3] else None
+prefix = 'roblox-games/mare-essentia/tools/devloop/studio-scripts/'
+if scope and scope.is_file() and scope.stat().st_size:
+    scripts = [root / 'tools/devloop/studio-scripts' / pathlib.Path(p).name
+               for p in scope.read_text(encoding='utf-8').splitlines()
+               if p.startswith(prefix) and p.endswith('.json') and not pathlib.Path(p).name.startswith('_')]
+    scripts = [p for p in scripts if p.is_file()]
+    if 'roblox-games/mare-essentia/tests/run.sh' in scope.read_text(encoding='utf-8').splitlines():
+        scripts.append(root / 'tools/devloop/studio-scripts/mare-qa-click.json')
+else:
+    scripts = [root / 'tools/devloop/studio-scripts/mare-qa-click.json']
+commands = {}
+for script in sorted(set(scripts)):
+    steps = json.loads(script.read_text(encoding='utf-8'))
+    if not isinstance(steps, list):
+        raise SystemExit(f'MARE_STUDIO_SCRIPT_INVALID={script.name}')
+    for i, step in enumerate(steps):
+        if step.get('type') in ('luau', 'click_from_luau'):
+            code = step.get('code')
+            if not isinstance(code, str) or not code.strip():
+                raise SystemExit(f'MARE_STUDIO_COMMAND_INVALID={script.name}:{i}')
+            commands.setdefault(code, []).append(f'{script.name}:{i}')
+if commands:
+    with tempfile.TemporaryDirectory() as temp:
+        def check(item):
+            i, (code, locations) = item
+            file = pathlib.Path(temp) / f'{i}.luau'
+            file.write_text(code, encoding='utf-8')
+            result = subprocess.run([compiler, '--null', str(file)], capture_output=True, text=True)
+            return locations, result.returncode, result.stderr or result.stdout
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
+            failures = [(loc, msg) for loc, status, msg in pool.map(check, enumerate(commands.items())) if status]
+        for locations, message in failures:
+            print(f'MARE_STUDIO_COMMAND_SYNTAX_FAIL={",".join(locations)}: {message.strip()}', file=sys.stderr)
+        if failures:
+            raise SystemExit(1)
+    print(f'MARE_STUDIO_COMMAND_SYNTAX_PASS=unique:{len(commands)} total:{sum(map(len, commands.values()))}')
+else:
+    print('MARE_STUDIO_COMMAND_SYNTAX=NO_CHANGED_SCRIPT')
+PY
+
 echo "== 린트(반복 실수 패턴) =="
 LINT="$ROOT/../../tools/devloop/lint_luau.py"
 bash "$ROOT/tests/lint_selftest.sh" "$LINT"
@@ -162,7 +213,6 @@ fi
 
 # [전투 화면 회귀] Roblox 전용 3D 장면은 엔진 실행 대신 원본 Luau 문법을 컴파일 검증한다.
 # 원래 클라이언트 검사·병합 충돌 검사 유지, 새 우회 실행기 없이 기존 테스트에서 직접 확인.
-COMPILE="${LUAU_DIR:+$LUAU_DIR/}luau-compile"
 if grep -n '^<<<<<<<\|^>>>>>>>' "$ROOT"/src/StarterPlayer/*.luau "$ROOT"/src/ReplicatedStorage/Shared/*.luau "$ROOT"/src/ServerScriptService/*.luau "$ROOT"/src/ServerScriptService/Services/*.luau; then
   echo "병합 충돌 표식이 남아 있어요"; exit 1
 fi
@@ -330,6 +380,7 @@ echo "== 타입 검사 =="
 echo "OK"
 
 # 독립 검사 18개를 CPU 수에 맞춘 최대 7개 슬롯에서 실행한다. 동일 소스에서 성공한 검사는 반복하지 않는다.
+# 실제 CI 8분할 405초 대비 기존 4분할 294초: 추가 분할에 따른 중복 초기화 비용을 피한다.
 # 시간 초과만 재검사 성공으로 복구할 수 있다. 실제 단언 실패는 재검사 결과와 무관하게 차단한다.
 echo "== 독립 로직 테스트 동적 병렬 검사 =="
 logic_started=$SECONDS

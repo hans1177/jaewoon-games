@@ -6120,6 +6120,9 @@ test('마레 검사기는 동일 회차 증빙만 재사용하고 시간 초과 
       const cases=fs.readFileSync(path.join(result.log,'summary.tsv'),'utf8').trim().split('\n').slice(1).map(line=>line.split('\t')[0]);
       const expected=scope==='full'?full:full.slice(5);
       assert.deepEqual(cases.slice().sort(),expected.slice().sort());
+      if(scope==='full') for(let shard=1;shard<=4;shard++) {
+        assert.equal(fs.readFileSync(path.join(result.log,`view-${shard}.first.log`),'utf8').trim(),`mock logic.test.luau -a views ${shard} 4`);
+      }
       assert.match(result.output,new RegExp('CASES='+expected.length+' FINAL_EXIT=0'));
     }
   } finally { fs.rmSync(temp,{recursive:true,force:true}); }
