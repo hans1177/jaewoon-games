@@ -4773,7 +4773,86 @@
      "nativeRuntimeVerified": false,
      "failureReason": "FREE_QUOTA_LIMIT"
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "6a911f141482994f-6a911f141482994f",
+     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
+     "triangles": 382,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "2e2e90b29eccbfd146f4c0e2b78c9e7e084a8b939467edd592dcd92a7414c9b7",
+       "bytes": 245283
+      },
+      {
+       "name": "rear.png",
+       "sha256": "6bc30152afd4c1c46f2d9df700c72233e3ae54a180e2e461fa251be7b8b2a014",
+       "bytes": 236018
+      },
+      {
+       "name": "side.png",
+       "sha256": "5b8be3bcede8cece3ac247027f597947d3837c3ef003073313cd2c1ae24cd25a",
+       "bytes": 240071
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
+     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "sha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
+     "bytes": 165832,
+     "method": "CATMULL_CLARK_BUDGETED_ONE_LEVEL",
+     "trianglesBefore": 382,
+     "trianglesAfter": 2292,
+     "jointCount": 16,
+     "animationCount": 1,
+     "artifactDirectory": "6a911f141482994f-6a911f141482994f/quality",
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "b51c3b079414e533fa0915ff4af4f923b2794da2def6ed34b8185630973f3dc2",
+       "bytes": 244240
+      },
+      {
+       "name": "rear.png",
+       "sha256": "6a793e7e723fe74e82ff8055ef24b74f3ed23f5b7b9085f3201127e65a47a2fa",
+       "bytes": 236276
+      },
+      {
+       "name": "side.png",
+       "sha256": "f458027f973a56aae8c6ae63f6a1c5ed9dc2341351524e011acc6a772b32b3b8",
+       "bytes": 242691
+      }
+     ],
+     "comparison": {
+      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
+      "sourceRevision": "8c541fdc8ddd6858799ec10d4dbf42f56b5f50ae",
+      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
+      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
+      "registrationApproved": false,
+      "visualQualityApproved": false,
+      "nativeRuntimeVerified": false,
+      "failureReason": "FREE_QUOTA_LIMIT"
+     }
+    },
+    "sourceVisualLastAttempt": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "8c541fdc8ddd6858799ec10d4dbf42f56b5f50ae",
+     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT"
+    }
    },
    {
     "name": "koala",
@@ -5320,7 +5399,14 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+    "sourcePreview": {
+     "state": "DEFERRED_TEXTURE_ALTERNATE",
+     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
    },
    {
     "name": "oryx",
@@ -5504,9 +5590,11 @@
   ],
   "archiveInventoryState": "AVAILABLE",
   "restoredOriginals": [],
-  "newOriginals": [],
-  "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "newOriginals": [
+   "roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-wooden_crate_02.zip"
+  ],
+  "downloadAttempts": 1,
+  "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
   "portImplementation": {
    "motionImplementation": {
     "speciesCount": 125,
@@ -29707,6 +29795,28 @@
     }
    ]
   },
+  "studioSourcePriority": {
+   "runId": "47100815230",
+   "sourceRevision": "ad431a959b4d4cf6544557fcf06374042f63938b",
+   "missingLandmarkKeys": [
+    "Town/istanbul_landmark_base"
+   ],
+   "missingAssetKeys": [
+    "Town/istanbul_bld_market_stalls",
+    "Town/istanbul_bld_school",
+    "Town/istanbul_bld_temple",
+    "Town/istanbul_bld_warehouse",
+    "Town/istanbul_house_1",
+    "Town/istanbul_house_2",
+    "Town/istanbul_landmark_base",
+    "Town/istanbul_plaza_center",
+    "Town/istanbul_stall_silk",
+    "Town/istanbul_street_lamp",
+    "Town/istanbul_workshop_silk"
+   ],
+   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
+   "nativeRuntimeVerified": false
+  },
   "sceneCandidates": [
    {
     "name": "seville_plaza_center",
@@ -30012,7 +30122,77 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "3069b4b4095b5fda-3069b4b4095b5fda",
+     "sourceMemberSha256": "3069b4b4095b5fda586d41e89779b09c70a90e11cb87f4ab5f07c7f1219de184",
+     "triangles": 7,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "beb45c34eb2e9b3c31d4936a3cf714687f3525fe802efc370811968b43cb762f",
+       "bytes": 226107
+      },
+      {
+       "name": "rear.png",
+       "sha256": "c0ddde1ccc15f58a1428cbbc53b0adf2d681217c6ede3f45dc589ba9fa86df18",
+       "bytes": 233436
+      },
+      {
+       "name": "side.png",
+       "sha256": "0a7d9a5745d5ede68b1c8ae3599942e8e4ad7f3ab46eb52698c105f848741f85",
+       "bytes": 231542
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "beb45c34eb2e9b3c31d4936a3cf714687f3525fe802efc370811968b43cb762f",
+        "mean": 105.877,
+        "contrast": 12.293,
+        "flat": 0.8472,
+        "flag": ""
+       },
+       {
+        "name": "rear.png",
+        "sha256": "c0ddde1ccc15f58a1428cbbc53b0adf2d681217c6ede3f45dc589ba9fa86df18",
+        "mean": 98.634,
+        "contrast": 28.281,
+        "flat": 0.7917,
+        "flag": ""
+       },
+       {
+        "name": "side.png",
+        "sha256": "0a7d9a5745d5ede68b1c8ae3599942e8e4ad7f3ab46eb52698c105f848741f85",
+        "mean": 101.246,
+        "contrast": 24.518,
+        "flat": 0.8333,
+        "flag": ""
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false
+     }
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "8c541fdc8ddd6858799ec10d4dbf42f56b5f50ae",
+     "sourceMemberSha256": "3069b4b4095b5fda586d41e89779b09c70a90e11cb87f4ab5f07c7f1219de184",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429
+     ]
+    }
    },
    {
     "name": "sea_north_atlantic_america_far",
@@ -31030,17 +31210,194 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "e671fe11eb10c3b15eb94cdcc4ac53d491fdbe5e",
+     "sourceRevision": "8c541fdc8ddd6858799ec10d4dbf42f56b5f50ae",
      "sourceMemberSha256": "ca86eab24faeb0eb06e33000a90333184c0ba554066096278e82c461d5d3ff13",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "failureReason": "FREE_QUOTA_LIMIT"
     },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "ca86eab24faeb0eb-ca86eab24faeb0eb",
+     "sourceMemberSha256": "ca86eab24faeb0eb06e33000a90333184c0ba554066096278e82c461d5d3ff13",
+     "triangles": 30,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "0bb2d186c410a493d90516aa502900572ad267b9321fd2953510b854238c3676",
+       "bytes": 226779
+      },
+      {
+       "name": "rear.png",
+       "sha256": "6bd2d7b7a7444ab7a8bb629b6ad4224676aebfab298b9d786dcdc59078c187e3",
+       "bytes": 227542
+      },
+      {
+       "name": "side.png",
+       "sha256": "c591b4c5d5a5f8c45aaf0bd9950f8fe7b21fa72b57deeb3d75e59a3f7c2d844d",
+       "bytes": 225000
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "0bb2d186c410a493d90516aa502900572ad267b9321fd2953510b854238c3676",
+        "mean": 107.658,
+        "contrast": 12.539,
+        "flat": 0.8264,
+        "flag": ""
+       },
+       {
+        "name": "rear.png",
+        "sha256": "6bd2d7b7a7444ab7a8bb629b6ad4224676aebfab298b9d786dcdc59078c187e3",
+        "mean": 103.994,
+        "contrast": 19.395,
+        "flat": 0.8194,
+        "flag": ""
+       },
+       {
+        "name": "side.png",
+        "sha256": "c591b4c5d5a5f8c45aaf0bd9950f8fe7b21fa72b57deeb3d75e59a3f7c2d844d",
+        "mean": 106.577,
+        "contrast": 14.685,
+        "flat": 0.8194,
+        "flag": ""
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false
+     }
+    },
+    "sourceVisualLastAttempt": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "8c541fdc8ddd6858799ec10d4dbf42f56b5f50ae",
+     "sourceMemberSha256": "ca86eab24faeb0eb06e33000a90333184c0ba554066096278e82c461d5d3ff13",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT"
+    }
    }
   ],
+  "officialSceneSources": {
+   "ambientCG": {
+    "state": "EXISTING_SOURCE_MAPS_VERIFIED",
+    "id": "Wood062",
+    "maps": {
+     "color": {
+      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Color.png",
+      "sha256": "c22f7ed9e81741d335c5c868d6a7e0927819d1bf14326d95359fe9faba77e5eb",
+      "bytes": 2297414,
+      "dimensions": [
+       1024,
+       1024
+      ],
+      "mode": "RGB",
+      "colorSpace": "SRGB",
+      "sourceArchiveEntry": "Wood062_1K-PNG_Color.png"
+     },
+     "normal": {
+      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_NormalGL.png",
+      "sha256": "cf1ac8e2915543dc9717d28048ec27ab64c1d715fdc1759b6434c3f6e14d7682",
+      "bytes": 5971402,
+      "dimensions": [
+       1024,
+       1024
+      ],
+      "mode": "RGB",
+      "colorSpace": "LINEAR",
+      "sourceArchiveEntry": "Wood062_1K-PNG_NormalGL.png"
+     },
+     "roughness": {
+      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Roughness.png",
+      "sha256": "3f61dc4f8799a8fc140a5467b04146f7cc75a1567d13a05c12e76182d252fde4",
+      "bytes": 642709,
+      "dimensions": [
+       1024,
+       1024
+      ],
+      "mode": "L",
+      "colorSpace": "LINEAR",
+      "sourceArchiveEntry": "Wood062_1K-PNG_Roughness.png"
+     }
+    },
+    "candidateTargetIds": [
+     "Town/acapulco_bld_market_stalls",
+     "Town/acapulco_bld_warehouse",
+     "Town/acre_bld_market_stalls",
+     "Town/acre_bld_warehouse",
+     "Town/aden_bld_market_stalls",
+     "Town/aden_bld_warehouse",
+     "Town/agadir_bld_market_stalls",
+     "Town/agadir_bld_warehouse",
+     "Town/ajaccio_bld_market_stalls",
+     "Town/ajaccio_bld_warehouse",
+     "Town/alexandria_bld_market_stalls",
+     "Town/alexandria_bld_warehouse"
+    ],
+    "registrationApproved": false,
+    "nativeRuntimeVerified": false
+   },
+   "wooden_crate_01": {
+    "state": "HELD_SOURCE_BYTES_VERIFIED",
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-wooden_crate_01.zip",
+    "sourceSha256": "5aa75790d556d1daaba949706d9e3bf83fe3fb732ea4c3e2c276b2b95a8f888f",
+    "candidateTargetIds": [
+     "Town/acapulco_bld_market_stalls",
+     "Town/acapulco_bld_warehouse",
+     "Town/acre_bld_market_stalls",
+     "Town/acre_bld_warehouse",
+     "Town/aden_bld_market_stalls",
+     "Town/aden_bld_warehouse",
+     "Town/agadir_bld_market_stalls",
+     "Town/agadir_bld_warehouse",
+     "Town/ajaccio_bld_market_stalls",
+     "Town/ajaccio_bld_warehouse",
+     "Town/alexandria_bld_market_stalls",
+     "Town/alexandria_bld_warehouse"
+    ],
+    "registrationApproved": false
+   },
+   "wooden_crate_02": {
+    "state": "HELD_SOURCE_BYTES_VERIFIED",
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-wooden_crate_02.zip",
+    "sourceSha256": "0258b5ab42694949f6cd26dd0b7686c31af00bf48f22464f777d2c1a9b2645af",
+    "candidateTargetIds": [
+     "Town/acapulco_bld_market_stalls",
+     "Town/acapulco_bld_warehouse",
+     "Town/acre_bld_market_stalls",
+     "Town/acre_bld_warehouse",
+     "Town/aden_bld_market_stalls",
+     "Town/aden_bld_warehouse",
+     "Town/agadir_bld_market_stalls",
+     "Town/agadir_bld_warehouse",
+     "Town/ajaccio_bld_market_stalls",
+     "Town/ajaccio_bld_warehouse",
+     "Town/alexandria_bld_market_stalls",
+     "Town/alexandria_bld_warehouse"
+    ],
+    "registrationApproved": false
+   }
+  },
+  "sceneDatasetSources": {
+   "istanbul_landmark_base": "SOURCE_RETRY_OR_UNVERIFIED"
+  },
+  "residentDatasetSources": {
+   "outfit_pacific_coat_male": "SOURCE_RETRY_OR_UNVERIFIED",
+   "outfit_korea_coat_female": "SOURCE_RETRY_OR_UNVERIFIED"
+  },
+  "publisherExactNameCandidates": 0,
+  "scenePublisherExactNameCandidates": 0,
+  "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "47111099254",
+   "runId": "47113620300",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "47100815230",
@@ -31087,8 +31444,10 @@
    "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED",
    "visualObservationCount": 0,
    "sceneVisualObservationCount": 0,
-   "visionRoute": "VERIFIED_FREE"
+   "visionRoute": "VERIFIED_FREE",
+   "localVisionState": "OWNER_OPT_IN_MISSING"
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED"
  }
 }

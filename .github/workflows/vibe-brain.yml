@@ -10,7 +10,7 @@ on:
     - cron: '3-53/10 * * * *'
   # [이벤트] 자동 판단기가 Studio 보고서를 수집한 직후에도 실행한다(하루 수정 한도·재시도 제한 유지).
   workflow_run:
-    workflows: ['Vibe Autopilot', 'Devloop Studio Capture']
+    workflows: ['Vibe Autopilot', 'Devloop Studio Capture', 'All Games Development Sync', 'Vibe QA', 'Vibe Integrated Regression', 'Devloop Gates (Mare Essentia)', 'Owner Roblox Dedicated Private Experiences', 'Company Security Immune System', 'Main Write Guard', 'Vibe Variation Practice']
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -27,6 +27,27 @@ concurrency:
   group: vibe-brain
   cancel-in-progress: false
 jobs:
+  # 기존 병합 열차 책임: 무료 검사 완료 시점 및 기존 정기 회차에서만 실행.
+  maintenance:
+    if: >-
+      github.repository == 'hans1177/jaewoon-games' &&
+      vars.VIBE_BRAIN != 'off' && vars.VIBE_BRAIN_MERGE == 'on' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        startsWith(github.event.workflow_run.head_branch, 'mare-')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: tools/devloop
+          lfs: false
+      - name: Merge verified owner maintenance candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/devloop/merge_train.py --maintenance-ready
   # [후보 실증] 기존 Studio 완료 이벤트의 정확한 회차만 읽는다. 후보 브랜치 코드는 실행하지 않는다.
   sync:
     if: >-
@@ -93,10 +114,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # 기존 병합 열차: main 실행에서 바이브 유지보수 PR의 실제 검사 결과로 자동 병합한다.
-          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
-            python3 tools/devloop/merge_train.py --maintenance-ready
-          fi
+          # 유지보수 병합은 위 기존 병합 열차에서 독립 처리한다.
           main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           # 기존 PR 자체를 작업 기록으로 사용한다. 새 큐 없이 SHA별 기존 검사만 요청한다.
           prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[] | select(.head.repo.full_name == .base.repo.full_name and .user.login == "github-actions[bot]") | select(.head.ref | test("^vibe-brain/run-[0-9]+$")) | @base64')
