@@ -518,14 +518,24 @@ export function diagnoseStudioFrames(measured, report, root) {
 export function localStudioCandidate(measured, report, root, retestScript) {
   if (!measured?.baselinePassed || !retestScript || String(retestScript.runId)!==measured.runId ||
       retestScript.sha256!==measured.scriptSha256) return null;
-  const duplicates = (measured.findings || []).filter(f=>f.kind==='CROSS_SUBJECT_IDENTICAL_FRAME' && f.sourceFile && f.rows.length===2 && f.rows[0].key!==f.rows[1].key);
+  const duplicates = (measured.findings || []).filter(f=>f.kind==='CROSS_SUBJECT_IDENTICAL_FRAME' && f.sourceFile && Array.isArray(f.rows) && f.rows.length>=2);
   const pairs = new Map();
+  // 다중 대상의 동일 이미지 그룹에서 같은 두 대상이 반복된 각도만 모은다.
+  // 기존 독립 검증 계약(두 대상·두 각도·네 장)과 전체 중복 회귀검사는 그대로 유지한다.
   for (const finding of duplicates) {
-    const key = [...new Set(finding.rows.map(row=>row.key))].sort().join(',');
-    if (!pairs.has(key)) pairs.set(key,[]);
-    pairs.get(key).push(finding);
+    const subjects = [...new Map(finding.rows.map(row=>[row.key,row])).values()]
+      .sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0);
+    for (let i=0;i<subjects.length;i++) for (let j=i+1;j<subjects.length;j++) {
+      const left=subjects[i], right=subjects[j];
+      if (left.angle!==right.angle || left.sha256!==right.sha256 || left.label===right.label) continue;
+      const key = JSON.stringify([finding.sourceFile,finding.sourceLine,left.key,right.key]);
+      if (!pairs.has(key)) pairs.set(key,new Map());
+      pairs.get(key).set(left.angle,{...finding,rows:[left,right]});
+    }
   }
-  const group = [...pairs.values()].find(rows=>new Set(rows.map(f=>f.rows[0].angle)).size>=2);
+  const group = [...pairs.entries()].filter(([,angles])=>angles.size>=2)
+    .sort(([a,x],[b,y])=>y.size-x.size||(a<b?-1:a>b?1:0))
+    .map(([,angles])=>[...angles.values()].sort((a,b)=>a.rows[0].angle<b.rows[0].angle?-1:a.rows[0].angle>b.rows[0].angle?1:0))[0];
   if (!group) return null;
   const file = group[0].sourceFile;
   const source = fs.readFileSync(path.join(root,file),'utf8');
