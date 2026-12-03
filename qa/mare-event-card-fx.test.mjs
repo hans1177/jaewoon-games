@@ -37,6 +37,11 @@ test('카드 습득: 세로축 양면 회전·큰 원화·기존 음향·수납 
   assert.match(gain, /viewport\.Y \* \(if rarityLevel >= 3 then 0\.72 else 0\.68\)/);
   assert.match(gain, /viewport\.Y \* 0\.92 - 88/);
   assert.match(gain, /revealWidth = math\.floor\(revealHeight \* 0\.7\)/);
+  assert.match(gain, /if inField then revealHeight = math.min\(revealHeight, math.floor\(math.max\(80, math.min\(180, viewport.Y \* 0\.28\)\)\)\) end/);
+  assert.match(gain, /UDim2.fromScale\(0\.5, if inField then 0\.31 else 0\.46\)/);
+  const fan=game.split('function H.showCardFan(batch)')[1].split('function H.showCardPlusOne')[0];
+  assert.match(fan, /if inField then w = math.floor\(math.min\(w, math.max\(40, vp.Y \* 0\.18\)\)\) end/);
+  assert.match(fan, /if inField then 0\.31 else 0\.52/);
   assert.match(gain, /AssetIds\["CardArt\/battle_card_back"\]/);
   assert.match(gain, /local facing = math\.cos\(math\.rad\(spin\)\)/);
   assert.match(gain, /math\.max\(0\.035, math\.abs\(facing\)\)/);
@@ -51,6 +56,15 @@ test('카드 습득: 세로축 양면 회전·큰 원화·기존 음향·수납 
     const height = Math.floor(Math.max(80, Math.min(500, h * .72, h * .92 - 88, w * .72 / .7)));
     assert.ok(h * .46 - height / 2 - 41 >= 0, 'caption fits');
     assert.ok(h * .46 + height / 2 + 43 <= h, 'title fits');
+    const fieldHeight = Math.min(height, Math.floor(Math.max(80, Math.min(180, h * .28))));
+    assert.ok(h * .31 - fieldHeight / 2 - 41 >= 0, 'field caption fits');
+    assert.ok(h * .31 + fieldHeight / 2 <= h * .46, 'field card leaves combat center clear');
+    assert.ok(h * .31 + fieldHeight / 2 + 31 <= h, 'field title fits');
+    for (const count of [3,4,5]) {
+      const width = Math.floor(Math.min(Math.floor(Math.max(70, Math.min(130, w / (count + 2.2)))), Math.max(40, h * .18)));
+      assert.ok(width * (1 + (count - 1) * .82) <= w, 'field fan fits horizontally');
+      assert.ok(h * .31 + width / .7 / 2 + (count - 1) / 2 * width * .12 <= h * .51, 'field fan stays above combat center');
+    }
   }
 });
 

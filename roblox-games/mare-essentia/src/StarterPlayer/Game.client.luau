@@ -13188,8 +13188,10 @@ function H.showCardGain(card, moreCount)
 	-- 세로 7:10은 유지하고 가로/세로 화면의 제목 안전 여백 안에서 크게 표시한다.
 	local revealHeight = math.floor(math.max(80, math.min(if rarityLevel >= 3 then 500 else 460,
 		viewport.Y * (if rarityLevel >= 3 then 0.72 else 0.68), viewport.Y * 0.92 - 88, viewport.X * 0.72 / 0.7)))
+	-- [지상전 시야] 실제 전투 중에는 같은 카드 연출을 화면 상단에 축소해 전장을 가리지 않는다.
+	if inField then revealHeight = math.min(revealHeight, math.floor(math.max(80, math.min(180, viewport.Y * 0.28)))) end
 	local revealWidth = math.floor(revealHeight * 0.7)
-	local center = UDim2.fromScale(0.5, 0.46)
+	local center = UDim2.fromScale(0.5, if inField then 0.31 else 0.46)
 	local reducedMotion = game:GetService("GuiService").ReducedMotionEnabled
 	-- [획득 연출] 유럽 원화의 동일 품질 검수 제외 규칙을 전투·도감과 똑같이 적용한다.
 	local excludedEuropeanArt = type(card.id) == "string"
@@ -13360,11 +13362,11 @@ function H.showCardGain(card, moreCount)
 	local spotlightName = Instance.new("TextLabel")
 	spotlightName.Name = "CardGainTitle"
 	spotlightName.AnchorPoint = Vector2.new(0.5, 0)
-	spotlightName.Position = UDim2.new(0.5, 0, 0.46, math.floor(revealHeight * 0.5) + 5)
-	spotlightName.Size = UDim2.new(0.88, 0, 0, 38)
+	spotlightName.Position = UDim2.new(center.X.Scale, 0, center.Y.Scale, math.floor(revealHeight * 0.5) + 5)
+	spotlightName.Size = UDim2.new(0.88, 0, 0, if inField then 26 else 38)
 	spotlightName.BackgroundTransparency = 1
 	spotlightName.Font = Enum.Font.GothamBold
-	spotlightName.TextSize = if rarityLevel >= 2 then 25 else 22
+	spotlightName.TextSize = if inField then 16 elseif rarityLevel >= 2 then 25 else 22
 	spotlightName.TextColor3 = gold
 	spotlightName.TextStrokeColor3 = Color3.fromRGB(33, 25, 18)
 	spotlightName.TextStrokeTransparency = 0.74
@@ -13397,11 +13399,11 @@ function H.showCardGain(card, moreCount)
 	caption.Name = "CardAcquired"
 	caption.AnchorPoint = Vector2.new(0.5, 0)
 	local captionY = -math.floor(revealHeight * 0.5) - 38
-	caption.Position = UDim2.new(0.5, 0, 0.46, captionY - 3)
-	caption.Size = UDim2.new(0.92, 0, 0, 36)
+	caption.Position = UDim2.new(center.X.Scale, 0, center.Y.Scale, captionY - 3)
+	caption.Size = UDim2.new(0.92, 0, 0, if inField then 28 else 36)
 	caption.BackgroundTransparency = 1
 	caption.Font = Enum.Font.GothamBold
-	caption.TextSize = 19
+	caption.TextSize = if inField then 16 else 19
 	caption.TextColor3 = gold
 	caption.TextStrokeColor3 = Color3.fromRGB(18, 15, 12)
 	caption.TextStrokeTransparency = 0.82
@@ -13426,7 +13428,7 @@ function H.showCardGain(card, moreCount)
 		glint.ZIndex = 7
 		glint.Parent = g
 		TS:Create(glint, TweenInfo.new(0.85, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
-			Position = UDim2.new(0.5, math.cos(angle) * (110 + rarityLevel * 12), 0.46, math.sin(angle) * (94 + rarityLevel * 8)),
+			Position = UDim2.new(center.X.Scale, math.cos(angle) * (110 + rarityLevel * 12), center.Y.Scale, math.sin(angle) * (94 + rarityLevel * 8)),
 			TextTransparency = 1,
 		}):Play()
 	end
@@ -13449,7 +13451,7 @@ function H.showCardGain(card, moreCount)
 		TS:Create(pair[2], TweenInfo.new(0.9 + i * 0.15), { Transparency = 1 }):Play()
 	end
 	TS:Create(caption, TweenInfo.new(0.47, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Position = UDim2.new(0.5, 0, 0.46, captionY),
+		Position = UDim2.new(center.X.Scale, 0, center.Y.Scale, captionY),
 	}):Play()
 
 	task.delay(0.37, function()
@@ -14283,19 +14285,20 @@ do
 		g:SetAttribute("NonBlockingCardNotice", true)
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 		local w = math.floor(math.clamp(vp.X / (#batch + 2.2), 70, 130))
+		if inField then w = math.floor(math.min(w, math.max(40, vp.Y * 0.18))) end
 		local title = Instance.new("TextLabel")
 		title.AnchorPoint = Vector2.new(0.5, 0)
-		title.Position = UDim2.fromScale(0.5, 0.16)
+		title.Position = UDim2.fromScale(0.5, if inField then 0.035 else 0.16)
 		title.Size = UDim2.new(0.9, 0, 0, 40)
 		title.BackgroundTransparency = 1
 		title.Font = Enum.Font.GothamBlack
-		title.TextSize = 26
+		title.TextSize = if inField then 19 else 26
 		title.TextColor3 = Color3.fromRGB(255, 217, 124)
 		title.TextStrokeTransparency = 0.6
 		title.Text = string.format("카드 %d장 획득!", #batch)
 		title.ZIndex = 15
 		-- [겹침 수정] 뒤 메뉴 글자와 섞이지 않게 어두운 띠 위에 쓴다
-		title.Size = UDim2.new(0, 300, 0, 44)
+		title.Size = UDim2.new(0, math.min(300, vp.X - 16), 0, if inField then 32 else 44)
 		title.BackgroundColor3 = Color3.fromRGB(40, 28, 18)
 		title.BackgroundTransparency = 0.15
 		corner(title, 12)
@@ -14305,10 +14308,10 @@ do
 		for i, entry in batch do
 			local f, back = miniCard(g, entry.card, w)
 			local t = (i - (n + 1) / 2)
-			f.Position = UDim2.fromScale(0.5, 1.2)
+			f.Position = UDim2.fromScale(0.5, if inField then -0.2 else 1.2)
 			f.Rotation = 0
 			TS:Create(f, TweenInfo.new(0.42 + i * 0.06, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-				Position = UDim2.new(0.5, t * w * 0.82, 0.52, math.abs(t) * w * 0.12),
+				Position = UDim2.new(0.5, t * w * 0.82, if inField then 0.31 else 0.52, math.abs(t) * w * 0.12),
 				Rotation = t * 9,
 			}):Play()
 			task.delay(0.7 + i * 0.22, function()
