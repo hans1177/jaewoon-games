@@ -415,6 +415,12 @@ const key = process.env.ROBLOX_OPEN_CLOUD_API_KEY;
 const studioRegrantArg = process.argv.find(arg => arg.startsWith('--studio-regrant='));
 const studioRegrantPath = studioRegrantArg ? studioRegrantArg.slice('--studio-regrant='.length) : '';
 if (studioRegrantArg && !studioRegrantPath) throw new Error('STUDIO_REGRANT_REPORT_PATH_REQUIRED');
+// [원화 무료 복구] 공식 회차를 지정한 별도 명시적 실행만 기존 등록기에 전달한다.
+const studioReregister = process.env.MARE_STUDIO_REREGISTER === 'true';
+if (studioReregister && (!studioRegrantPath || !process.env.MARE_STUDIO_REGRANT_SOURCE || modelsOnly
+    || process.env.GITHUB_RUN_ATTEMPT !== '1' || process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch'
+    || process.env.GITHUB_REF !== 'refs/heads/main' || process.env.GITHUB_REPOSITORY !== 'hans1177/jaewoon-games'
+    || UNIVERSE_ID !== '10775310508')) throw Error('MARE_STUDIO_REREGISTER_EXACT_RUN_REQUIRED');
 if (!key) throw new Error('MISSING_ROBLOX_OPEN_CLOUD_API_KEY');
 // [강화 통합형] 기존 업로드 루프의 대상 장부만 분리한다. 실서버 등록은 기존 오너 워크플로에서만 허용.
 const refinedLedgerPath = ROOT + '/assets-refined-pending.json';
@@ -2710,6 +2716,8 @@ if (studioRegrantPath) {
     const sourceAssets = JSON.parse(await fs.readFile(studioRegrantPath + '.source-registry.json', 'utf8')).assets;
     if (!sourceAssets || Object.keys(sourceAssets).length !== report.assetRegistryAudit.registered)
       throw Error('MARE_STUDIO_CLIENT_REGRANT_SOURCE_REGISTRY_MISMATCH');
+    if (studioReregister && (missing.length > 2 || cookie))
+      throw Error('MARE_STUDIO_REREGISTER_SCOPE_OR_AUTH_INVALID');
     for (const id of missing) {
       const registered = registry.assets[id];
       const original = sourceAssets[id];
@@ -2725,8 +2733,26 @@ if (studioRegrantPath) {
         || crypto.createHash('sha256').update(await fs.readFile(registered.source)).digest('hex') !== registered.sourceSha256)
         throw Error('MARE_STUDIO_CLIENT_REGRANT_ID_OR_SOURCE_MISMATCH:' + id);
       seen.add(id);
-      pendingPermissions.push({id, assetId: registered.assetId});
+      if (studioReregister) {
+        // [실측 원화 복구] 승인 원본 바이트와 원격 심사 통과가 모두 확인된 경우만 계획에 포함.
+        const name = id.slice('CardArt/'.length), ext = path.extname(registered.source);
+        if (registered.license !== 'PROJECT_ORIGINAL_ART' || original.license !== registered.license
+          || path.basename(registered.source, ext) !== name
+          || await fs.realpath(registered.source) !== path.resolve(registered.source))
+          throw Error('MARE_STUDIO_REREGISTER_ORIGINAL_INVALID:' + id);
+        execFileSync('python3', ['-c',
+          'import sys; sys.path.insert(0,"tools/devloop"); from asset_color_check import color_problem; from PIL import Image; p=sys.argv[1]; im=Image.open(p); assert im.mode in ("RGB","RGBA") and color_problem(p) is None, "FULL_COLOR_REQUIRED"',
+          registered.source], {stdio:'pipe'});
+        const remote = await request('https://apis.roblox.com/assets/v1/assets/' + registered.assetId);
+        if (String(remote.assetId) !== String(registered.assetId) || remote.assetType !== 'Image'
+          || remote.moderationResult?.moderationState !== 'Approved' || remote.state === 'Archived')
+          throw Error('MARE_STUDIO_REREGISTER_OLD_MODERATION_UNVERIFIED:' + id);
+        plan.push({kind:'CardArt',name,ext,file:registered.source,assetType:'Image',license:registered.license,studioReregister:true});
+      } else {
+        pendingPermissions.push({id, assetId: registered.assetId});
+      }
     }
+    if (studioReregister) console.log('MARE_STUDIO_REREGISTER_VALIDATED_TARGET_COUNT=' + plan.length);
     console.log('MARE_STUDIO_CLIENT_REGRANT_SOURCE=' + sourceRevision);
   } else {
     if (media.serverPreloadUnresponsive === true || client?.mode === 'VISIBLE_CLIENT_IMAGE_AND_SOUND_ISLOADED')
@@ -2747,6 +2773,7 @@ if (studioRegrantPath) {
   console.log('MARE_STUDIO_REGRANT_VALIDATED_TARGET_COUNT=' + pendingPermissions.length);
 }
 for (const item of plan) {
+  if (studioReregister && failures.length) break;
   const id = item.kind + '/' + item.name;
   const storedBytes = await fs.readFile(item.file);
   const originalBytes = item.compressed ? gunzipSync(storedBytes) : storedBytes;
@@ -2866,6 +2893,17 @@ for (const item of plan) {
       delete registry.assets[id];
       console.log('APPROVED_IMAGE_SOURCE_CHANGED_REUPLOAD',id);
     }
+  }
+  // [실측 원화 복구] 같은 승인 원본의 번호만 교체하고 기존 롤백 장부를 재사용한다.
+  if (item.studioReregister) {
+    const old = registry.assets[id];
+    if (!old?.assetId || old.sourceSha256 !== sourceSha256 || approvedImages[id] !== sourceSha256) {
+      failures.push(id + ': MARE_STUDIO_REREGISTER_SOURCE_CHANGED');
+      continue;
+    }
+    previousTypeAssets.set(id, {...old});
+    delete registry.assets[id];
+    console.log('MARE_STUDIO_REREGISTER_OLD_ID=' + id + ':' + old.assetId);
   }
   // [바이브 자체 검수 관문] 새 이미지는 바이브가 직접 보고 확인해 APPROVED_IMAGES.json에 (이름+해시)로 올린 것만 업로드한다. 오너 승인 대기 없음(contentSafety.autonomousVibeReview).
   if (item.assetType !== 'Model' && !registry.assets[id]?.assetId) {
@@ -2993,7 +3031,7 @@ for (const item of plan) {
         : item.assetType === 'Model' && item.license === 'PROJECT_ORIGINAL_ART'
         ? 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
-      creationContext: {creator: {userId: Number(creatorId)}},
+      creationContext: {creator: {userId: Number(creatorId)}, ...(item.studioReregister ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
     if (item.refined && !item.resume) {
@@ -3019,6 +3057,7 @@ for (const item of plan) {
       initial = await request('https://apis.roblox.com/assets/v1/assets', {method: 'POST', body: form});
     }
     if (!/^operations\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(String(initial.path))) throw new Error('NO_UPLOAD_OPERATION');
+    if (item.studioReregister) console.log('MARE_STUDIO_REREGISTER_OPERATION=' + id + ':' + initial.path);
     if (item.refined && !item.resume) {
       registry.assets[id].operationPath=initial.path;
       registry.assets[id].registrationStatus='UPLOAD_OPERATION_PENDING';
@@ -3032,6 +3071,24 @@ for (const item of plan) {
       if (op.done) assetId = String(op.response?.assetId || op.response?.asset?.assetId || '');
     }
     if (!/^[1-9][0-9]*$/.test(assetId || '')) throw new Error('NO_ASSET_ID');
+    if (item.studioReregister) {
+      console.log('MARE_STUDIO_REREGISTER_ISSUED_ID=' + id + ':' + assetId);
+      if (blockedIds.has(assetId) || Object.values(registry.assets).some(row => String(row.assetId) === assetId)
+        || [...previousTypeAssets.values()].some(row => String(row.assetId) === assetId))
+        throw Error('MARE_STUDIO_REREGISTER_ID_CONFLICT');
+      // 신규 심사 대기/거절/조회 실패는 기존 번호를 유지한다. 무한 대기나 재업로드하지 않는다.
+      let approved = false;
+      for (let n = 0; n < 12; n++) {
+        const remote = await request('https://apis.roblox.com/assets/v1/assets/' + assetId);
+        if (String(remote.assetId) !== assetId || remote.assetType !== 'Image' || remote.state === 'Archived')
+          throw Error('MARE_STUDIO_REREGISTER_NEW_ASSET_MISMATCH');
+        if (remote.moderationResult?.moderationState === 'Approved') { approved = true; break; }
+        if (remote.moderationResult?.moderationState !== 'Reviewing')
+          throw Error('MARE_STUDIO_REREGISTER_NEW_MODERATION_UNVERIFIED');
+        if (n < 11) await new Promise(r => setTimeout(r, 5000));
+      }
+      if (!approved) throw Error('MARE_STUDIO_REREGISTER_NEW_MODERATION_PENDING');
+    }
     // 신규 자산도 기존 목록과 함께 일괄 권한 부여한다. 자산별 개별 PATCH 300회 호출 금지.
     if (item.refined) {
       registry.assets[id].assetId=assetId;
@@ -3093,7 +3150,8 @@ const replacementUnverified = [...previousTypeAssets].filter(([id, previous]) =>
   const expectedType = plan.find(item => item.kind + '/' + item.name === id)?.assetType || 'Image';
   const current = registry.assets[id];
   return current?.assetType !== expectedType || current?.usePermissionGranted !== true
-    || (expectedType === 'Model' && current.sourceSha256 === previous.sourceSha256);
+    || (expectedType === 'Model' && current.sourceSha256 === previous.sourceSha256)
+    || (studioReregister && (String(current.assetId) === String(previous.assetId) || current.sourceSha256 !== previous.sourceSha256));
 });
 if (replacementUnverified.length) failures.push('MARE_ASSET_REPLACEMENTS_NOT_VERIFIED:' + replacementUnverified.length);
 if (failures.length && previousTypeAssets.size) {
