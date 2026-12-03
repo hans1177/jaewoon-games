@@ -2981,7 +2981,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		chartMark.Parent = bg
 		local battleLine = Instance.new("Frame")
 		battleLine.AnchorPoint = Vector2.new(0, 0.5)
-		battleLine.Position = if compactCards then UDim2.fromScale(0.13, 0.419) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.2, if opts.cardOnly then 0.39 else 0.42)
+		battleLine.Position = if compactCards then UDim2.fromScale(0.13, 0.389) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.2, if opts.cardOnly then 0.39 else 0.42)
 		battleLine.Size = UDim2.fromScale(if compactCards then 0.858 elseif opts.cardOnly then 0.76 else 0.78, 0.004)
 		battleLine.BackgroundColor3 = Color3.fromRGB(214, 170, 96)
 		battleLine.BorderSizePixel = 0
@@ -3066,13 +3066,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 
 		local boardFrame = Instance.new("Frame")
 		boardFrame.Position = if opts.cardOnly then UDim2.fromScale(0.14, 0.085) else UDim2.fromScale(0.2, 0.14)
-		boardFrame.Size = if opts.cardOnly then UDim2.fromScale(0.64, 0.665) else UDim2.fromScale(0.78, 0.56)
+		boardFrame.Size = if opts.cardOnly then UDim2.fromScale(0.64, if compactCards then 0.605 else 0.665) else UDim2.fromScale(0.78, 0.56)
 		boardFrame.BackgroundTransparency = 1
 		boardFrame.Parent = g
 		-- 왼쪽 정보판: 양쪽 합계 원, 목숨 보석, 멈춤 표시, 날씨
 		local panel = Instance.new("Frame")
 		panel.Position = if opts.cardOnly then UDim2.fromScale(0.012, 0.085) else UDim2.fromScale(0.02, 0.14)
-		panel.Size = if opts.cardOnly then UDim2.fromScale(0.12, 0.665) else UDim2.fromScale(0.17, 0.56)
+		panel.Size = if opts.cardOnly then UDim2.fromScale(0.12, if compactCards then 0.605 else 0.665) else UDim2.fromScale(0.17, 0.56)
 		panel.BackgroundColor3 = if opts.cardOnly then CardTheme.leather else Color3.fromRGB(30, 23, 19)
 		panel.BorderSizePixel = 0
 		panel.Parent = g
@@ -3174,7 +3174,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local pileHeight = 0.16
 				local centerY = if y < 0.5 then 0.225 else 0.60
 				if compactCards then
-					local h = math.max(1, battleViewport.Y)
+					local h = math.max(1, if g.AbsoluteSize.Y > 0 then g.AbsoluteSize.Y else battleViewport.Y)
 					local touchHeight = math.max(44, math.floor(h * 0.128))
 					local actionTop = math.floor(h * 0.99) - 2 * touchHeight - 4
 					local menuBottom = h * 0.012 + 44
@@ -3291,8 +3291,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- [손패 받침대] 카드 아이콘·터치 확대 기능은 기존 ScrollingFrame에서 처리한다.
 		local handTray = Instance.new("Frame")
 		handTray.Name = "NavalCardHandTray"
-		handTray.Position = if compactCards then UDim2.fromScale(0.012, 0.765) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.015, if opts.cardOnly then 0.765 else 0.715)
-		handTray.Size = if compactCards then UDim2.fromScale(0.776, 0.225) else UDim2.fromScale(if opts.cardOnly then 0.76 else 0.75, if opts.cardOnly then 0.225 else 0.275)
+		handTray.Position = if compactCards then UDim2.fromScale(0.012, 0.705) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.015, if opts.cardOnly then 0.765 else 0.715)
+		handTray.Size = if compactCards then UDim2.fromScale(0.776, 0.285) else UDim2.fromScale(if opts.cardOnly then 0.76 else 0.75, if opts.cardOnly then 0.225 else 0.275)
 		handTray.BackgroundColor3 = if opts.cardOnly then CardTheme.leather else Color3.fromRGB(18, 39, 58)
 		handTray.BackgroundTransparency = if opts.cardOnly then 0.6 else 0.27
 		handTray.BorderSizePixel = 0
@@ -3308,8 +3308,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		trayGradient.Rotation = 90
 		trayGradient.Parent = handTray
 		local handFrame = Instance.new("ScrollingFrame")
-		handFrame.Position = if compactCards then UDim2.fromScale(0.018, 0.769) else UDim2.fromScale(if opts.cardOnly then 0.025 else 0.02, if opts.cardOnly then 0.769 else 0.72)
-		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.219) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.219 else 0.26)
+		handFrame.Position = if compactCards then UDim2.fromScale(0.018, 0.709) else UDim2.fromScale(if opts.cardOnly then 0.025 else 0.02, if opts.cardOnly then 0.769 else 0.72)
+		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.279) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.219 else 0.26)
 		handFrame.BackgroundTransparency = 1
 		handFrame.BorderSizePixel = 0
 		handFrame.ScrollingDirection = Enum.ScrollingDirection.X
@@ -3337,9 +3337,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				-- [작은 화면 터치] 버튼 줄(높이 약 23px)을 없애고 손패 오른쪽 세로 칸에 둔다.
 				-- 패스는 위, 손패 교체는 아래로 분리해 높이 약 44px 이상을 확보하고 전장·손패에 공간을 돌려준다.
 				local lower = y == 0.70 or y == 0.895
-				local touchHeight = math.max(44, math.floor(battleViewport.Y * 0.128))
-				local bottom = math.floor(battleViewport.Y * 0.99)
-				b.Position = UDim2.new(0.8, 0, 0, bottom - (if lower then touchHeight else 2 * touchHeight + 4))
+				local touchHeight = math.max(44, math.floor((if g.AbsoluteSize.Y > 0 then g.AbsoluteSize.Y else battleViewport.Y) * 0.128))
+				-- [실제 촬영 복구] 카메라 높이가 아닌 ScreenGui 하단 기준: 상단 시스템 영역만큼 밀려 잘리지 않는다.
+				b.Position = UDim2.new(0.8, 0, 0.99, -(if lower then touchHeight else 2 * touchHeight + 4))
 				b.Size = UDim2.new(0.188, 0, 0, touchHeight)
 			else
 				b.Position = UDim2.fromScale(0.78, y)
