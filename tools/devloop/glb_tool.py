@@ -1829,7 +1829,8 @@ def refine_resident_trim(src, out, game, geometry=False):
         fiber_tints = {
             "hair_china_female": (0.48, 0.43, 0.38),
             "hair_china_male": (0.48, 0.43, 0.38),
-            "hair_korea_female": (0.48, 0.43, 0.38),
+            # 후면 디테일 손실을 줄이기 위해 한국 모발만 색상 감쇠를 완화한다.
+            "hair_korea_female": (0.65, 0.60, 0.54),
             "hair_colonial_female": (0.58, 0.51, 0.44),
             "hair_nordic_female": (0.64, 0.57, 0.48),
             "hair_nordic_male": (0.64, 0.57, 0.48),
@@ -1863,7 +1864,8 @@ def refine_resident_trim(src, out, game, geometry=False):
                     original_normal = copy.deepcopy(mat["normalTexture"])
                     if original_normal.get("scale", 1.0) != 1.0:
                         raise ValueError("한국 모발 원본 노멀 강도 불일치")
-                    mat["normalTexture"]["scale"] = 1.65
+                    # 1.65 시험의 후면 개선 폭이 작아 결 강도를 한 단계 더 높인다.
+                    mat["normalTexture"]["scale"] = 2.5
                     fiber_changes[mi]["beforeNormalTexture"] = original_normal
                     fiber_changes[mi]["afterNormalTexture"] = copy.deepcopy(mat["normalTexture"])
         if not fiber_changes or any(p["material"] in fiber_changes and not mesh.get("name", "").startswith("hair_fiber_")
