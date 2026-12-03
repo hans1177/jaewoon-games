@@ -2,15 +2,15 @@
   "version": 3,
   "provider": "GEMINI",
   "gameId": "mare-essentia",
-  "sourceRevision": "03e51bef335ed3d03dd1726b79b41b28678fa2dc",
+  "sourceRevision": "564f23d029a4dd30818b2f75ce4d12267d1fc300",
   "status": "CANDIDATE_EDITED",
-  "selectedRole": "GENERAL",
+  "selectedRole": "NPC",
   "usageWindow": {
     "day": "2026-12-03",
     "calls": {
-      "NVIDIA": 2,
-      "GEMINI": 3,
-      "OPENROUTER": 2
+      "NVIDIA": 3,
+      "GEMINI": 4,
+      "OPENROUTER": 3
     },
     "windowIds": {
       "NVIDIA": "2026-12-03",
@@ -24,19 +24,21 @@
     }
   },
   "cooldowns": {
-    "GEMINI_FLASH": "2026-12-04T06:42:57.258Z"
+    "GEMINI_FLASH": "2026-12-04T06:42:57.258Z",
+    "NVIDIA_VL": "2026-12-03T08:05:02.673Z",
+    "OPENROUTER_NEMOTRON": "2026-12-03T08:05:09.398Z"
   },
   "quotaForecast": {
     "NVIDIA": {
       "scope": "STUDIO_VISUAL_ONLY",
       "localDailyLimit": 12,
-      "localUsed": 2,
-      "remainingLocal": 10,
-      "effectiveRemaining": 10,
-      "regularWorkRemaining": 7,
+      "localUsed": 3,
+      "remainingLocal": 9,
+      "effectiveRemaining": 9,
+      "regularWorkRemaining": 6,
       "emergencyReserveRemaining": 3,
-      "estimatedCallsPerHour": 0.81,
-      "estimatedHoursToLocalCap": 12.3,
+      "estimatedCallsPerHour": 1.27,
+      "estimatedHoursToLocalCap": 7.1,
       "nextLocalWindowAt": "2026-12-04T00:00:00.000Z",
       "resetBasis": "INTERNAL_UTC_DAY_NOT_PROVIDER_CONFIRMED",
       "accountWideBalanceVerified": false,
@@ -47,13 +49,13 @@
     "GEMINI": {
       "scope": "STUDIO_VISUAL_ONLY",
       "localDailyLimit": 12,
-      "localUsed": 3,
-      "remainingLocal": 9,
-      "effectiveRemaining": 9,
-      "regularWorkRemaining": 6,
+      "localUsed": 4,
+      "remainingLocal": 8,
+      "effectiveRemaining": 8,
+      "regularWorkRemaining": 5,
       "emergencyReserveRemaining": 3,
-      "estimatedCallsPerHour": 1.59,
-      "estimatedHoursToLocalCap": 5.7,
+      "estimatedCallsPerHour": 1.88,
+      "estimatedHoursToLocalCap": 4.3,
       "nextLocalWindowAt": "2026-12-03T08:00:00.000Z",
       "resetBasis": "PACIFIC_DAILY",
       "accountWideBalanceVerified": false,
@@ -64,13 +66,13 @@
     "OPENROUTER": {
       "scope": "STUDIO_VISUAL_ONLY",
       "localDailyLimit": 30,
-      "localUsed": 2,
-      "remainingLocal": 28,
-      "effectiveRemaining": 28,
-      "regularWorkRemaining": 22,
+      "localUsed": 3,
+      "remainingLocal": 27,
+      "effectiveRemaining": 27,
+      "regularWorkRemaining": 21,
       "emergencyReserveRemaining": 6,
-      "estimatedCallsPerHour": 0.8,
-      "estimatedHoursToLocalCap": 35,
+      "estimatedCallsPerHour": 1.25,
+      "estimatedHoursToLocalCap": 21.6,
       "nextLocalWindowAt": "2026-12-04T00:00:00.000Z",
       "resetBasis": "INTERNAL_UTC_DAY_NOT_PROVIDER_CONFIRMED",
       "accountWideBalanceVerified": false,
@@ -82,6 +84,28 @@
   "accountQuota": null,
   "attempts": [
     {
+      "id": "NVIDIA_VL",
+      "status": "OK",
+      "provider": "NVIDIA",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+      "id": "NVIDIA_VL",
+      "status": "REVIEW_INVALID",
+      "failureSignature": "Unterminated_string_in_JSON_at_position_11010__line_1_column_11011_"
+    },
+    {
+      "id": "OPENROUTER_NEMOTRON",
+      "status": "OK",
+      "provider": "OPENROUTER",
+      "model": "nvidia/nemotron-3.5-super-vl:free"
+    },
+    {
+      "id": "OPENROUTER_NEMOTRON",
+      "status": "REVIEW_INVALID",
+      "failureSignature": "Expected_____or_____after_property_value_in_JSON_at_position_2160__line_1_column_2161_"
+    },
+    {
       "id": "GEMINI_LITE",
       "status": "OK",
       "provider": "GEMINI",
@@ -90,64 +114,64 @@
   ],
   "frames": [
     {
-      "name": "b1_start-0.jpg",
-      "sha256": "34860ad1672be64a1f5c2d7825d3ab0e954500f969f3dec7365bc73725023045"
+      "name": "field_npc_ally_mob-0.jpg",
+      "sha256": "a0f9e9b6bb861f94e062d4be6d0e1b8951d1ad01a914f86412b42a5bc8c0175b"
     },
     {
-      "name": "b2_mid-0.jpg",
-      "sha256": "d7f94ee3968058245323d0e327c40dc35dad4565bd5167d78bc9045d3fe37245"
+      "name": "harbor_npc_face_front-0.jpg",
+      "sha256": "673e19e269f434e00f224504c3a6fee7a764d11567e37d5e5a5870846deb54bd"
     },
     {
-      "name": "c00_start-0.jpg",
-      "sha256": "a0df98bbb0d3d5dbb1424c9c19daaa3c06c9bad48cd0d9751669e2355323563f"
+      "name": "harbor_npc_sparring_01-0.jpg",
+      "sha256": "ed42adafbea354c005dcfb062c14ee22dfcc6d90efc7f17cdf3ac8a64c4032fb"
     },
     {
-      "name": "intro_center_early-0.jpg",
-      "sha256": "2144a130d457053a9dcae1be1037fce4711b3f9c045b2eca885fa3fe9bc16ac0"
+      "name": "harbor_npc_sparring_02-0.jpg",
+      "sha256": "d9192fbf720bf6baef1cecb97319fd37ec59026f738fa2672ac8bb4ccc3284a8"
     }
   ],
   "model": "gemini-3.5-flash-lite",
-  "rawResponseSha256": "9ae6d6b2812b0487cdf31fda45a10dcba07342f831eddc7eee1952eeff7a1079",
+  "rawResponseSha256": "3cbacb75d060c8c74d051d720516cf37a622bba55d9b87e1b464a4202cbbdd2e",
   "issues": [
+    {
+      "category": "npc-clothing",
+      "severity": "medium",
+      "screenshot": "harbor_npc_sparring_01-0.jpg",
+      "evidenceSha256": "ac6fa3bb683bc6f4f7623c2b492a1fb97087dc83d81c787fc7f9451737c89c34"
+    },
     {
       "category": "lighting",
       "severity": "medium",
-      "screenshot": "b1_start-0.jpg",
-      "evidenceSha256": "dc053a0fb3ae042b55deb4d3199f35ce99fbffe92206f8b340a237be27f47c7f"
-    },
-    {
-      "category": "material",
-      "severity": "medium",
-      "screenshot": "b2_mid-0.jpg",
-      "evidenceSha256": "64f456da5f92dc6e93ca01d0c3233c092958fa3f05ebbd32ea5c00f0de56ba32"
+      "screenshot": "harbor_npc_face_front-0.jpg",
+      "evidenceSha256": "6d8b8cbd1256655eaf22308aba4625a303df50ec52a94f2c164069fac8fd1ef1"
     }
   ],
   "edits": [
     {
-      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
-      "category": "lighting",
-      "screenshot": "b1_start-0.jpg",
-      "beforeSha256": "d18bd8418a2248160efeaf784d9c55e865a6a9de47edca20702b2bc79b685a6d",
-      "afterSha256": "9955cad742939128435bb20b7d08107f206252ddc73e290c7e624f5830821820"
+      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+      "category": "npc-clothing",
+      "screenshot": "harbor_npc_sparring_01-0.jpg",
+      "beforeSha256": "184502ff5e528639447ec5169ff970d5d3d10445a2d87956a33b9ae325a24d3f",
+      "afterSha256": "0b98f3849a40478cd599c099adaf495a9717556ce997f837f84c4ddfe735709c"
     },
     {
       "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
-      "category": "material",
-      "screenshot": "b2_mid-0.jpg",
-      "beforeSha256": "fee742f19b6208da89d59e070f856143bf66d4babdff2191a62fc65be8978919",
-      "afterSha256": "1e4494f07669d018c7dd6978e9bf76640554872c95ad3bf2f4af5aef18e378e4"
+      "category": "lighting",
+      "screenshot": "harbor_npc_face_front-0.jpg",
+      "beforeSha256": "612f88f3a4bd1e1c73636483597158daedc73b5e5ba4daae5e58e39c0ba1234d",
+      "afterSha256": "e11b9a0c61cf84fe3303e50990414846279810f8012536af00c441f09ecd46e7"
     }
   ],
   "sourceHashes": [
     {
-      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
-      "beforeSha256": "efa9d61bf05661e36eb164d3fb0e8668bb3e456925f81ada7bc0184847da1a5a",
-      "afterSha256": "834c87527832c0cc7259a6fccd77dcc30bcd5688dfaef0c8b2c5157495d0b262"
+      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+      "beforeSha256": "80648dfc6d3c36361dc19286c23dbba6f2661454ec76adc2cac3638bc991b397",
+      "afterSha256": "952f05f0d09f0184983d93d7e68e487f5436e00b745ccb54ff76192ec38bd7b8"
     },
     {
       "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
       "beforeSha256": "7cdc9218aa68ef9a5ba0aa6569359f909f7511a1e6c8a9f9f459567656c24d50",
-      "afterSha256": "cc68d4c7e9755582d34ec069babb44de9e6fde078362586e5ff1f11599dcca95"
+      "afterSha256": "62998d51399c361b56ce7b2d32e62c11cd61a25bd9b2498dbb927a8b58f36bb2"
     }
   ],
   "candidateOnly": true,
