@@ -90,8 +90,92 @@ def failure_reason(repo, sha, names):
     return out
 
 
+
+def owner_ready(repo):
+    """오너가 SHA를 지정한 바이브 유지보수 PR만 기존 병합 열차에서 처리한다."""
+    if repo != "hans1177/jaewoon-games":
+        return 2
+    from urllib.parse import urlencode
+    query = urlencode({"q": f"repo:{repo} is:pr is:open author:hans1177 in:body OWNER_AUTO_MERGE", "per_page": 100})
+    rc, result = gh(f"search/issues?{query}")
+    if rc or result.get("incomplete_results") or result.get("total_count", 0) > 100:
+        print("OWNER_AUTO_MERGE=SEARCH_UNVERIFIED")
+        return 1
+    required = {".github/workflows/vibe-qa.yml", ".github/workflows/vibe-regression.yml", ".github/workflows/game-development-sync.yml"}
+    allowed = {"tools/vibe-brain.mjs", "qa/vibe-brain.test.mjs"}
+    for item in result.get("items", []):
+        n = item.get("number")
+        if type(n) is not int or n < 1:
+            continue
+        rc, pr = gh(f"repos/{repo}/pulls/{n}")
+        if rc:
+            continue
+        head, base = pr.get("head") or {}, pr.get("base") or {}
+        sha = head.get("sha", "")
+        base_sha = base.get("sha", "")
+        markers = re.findall(r"^OWNER_AUTO_MERGE=([a-f0-9]{40})\r?$", pr.get("body") or "", re.M)
+        if (pr.get("state") != "open" or pr.get("draft") or pr.get("mergeable_state") != "clean"
+                or (pr.get("user") or {}).get("login") != "hans1177"
+                or (head.get("repo") or {}).get("full_name") != repo
+                or (base.get("repo") or {}).get("full_name") != repo or base.get("ref") != "main"
+                or not re.fullmatch(r"[a-f0-9]{40}", sha) or not re.fullmatch(r"[a-f0-9]{40}", base_sha)
+                or markers != [sha]):
+            continue
+        rc, files = gh(f"repos/{repo}/pulls/{n}/files?per_page=100")
+        if (rc or not isinstance(files, list) or len(files) != pr.get("changed_files")
+                or {f.get("filename") for f in files} != allowed
+                or any(f.get("status") != "modified" for f in files)):
+            print(f"OWNER_AUTO_MERGE_SCOPE_BLOCKED={n}")
+            continue
+        rc, data = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={sha}&per_page=100")
+        if rc or data.get("total_count", 0) > 100:
+            continue
+        latest = {}
+        for run in data.get("workflow_runs", []):
+            path = run.get("path")
+            if (run.get("event") != "pull_request" or run.get("head_sha") != sha
+                    or (run.get("head_repository") or {}).get("full_name") != repo
+                    or not any(p.get("number") == n and (p.get("head") or {}).get("sha") == sha
+                               and (p.get("base") or {}).get("sha") == base_sha
+                               for p in run.get("pull_requests", []))):
+                continue
+            if path not in latest or run["id"] > latest[path]["id"]:
+                latest[path] = run
+        if (not required.issubset(latest) or any(latest[p].get("status") != "completed"
+                or latest[p].get("conclusion") != "success" for p in required)
+                or any(r.get("status") != "completed" or r.get("conclusion") not in ("success", "skipped")
+                       for r in latest.values())):
+            print(f"OWNER_AUTO_MERGE_QA_WAIT={n}")
+            continue
+        # 권한과 SHA를 병합 직전에 다시 확인한다. 후보 브랜치의 코드는 여기서 실행하지 않는다.
+        rc, current = gh(f"repos/{repo}/pulls/{n}")
+        brc, main = gh(f"repos/{repo}/git/ref/heads/main")
+        if (rc or brc or current.get("state") != "open" or current.get("draft")
+                or current.get("mergeable_state") != "clean"
+                or (current.get("head") or {}).get("sha") != sha
+                or (current.get("base") or {}).get("sha") != base_sha
+                or (main.get("object") or {}).get("sha") != base_sha
+                or current.get("body") != pr.get("body")):
+            print(f"OWNER_AUTO_MERGE_STALE={n}")
+            continue
+        rc, merged = gh(f"repos/{repo}/pulls/{n}/merge", "PUT", {"merge_method": "squash", "sha": sha})
+        if rc or not merged.get("merged") or not re.fullmatch(r"[a-f0-9]{40}", merged.get("sha", "")):
+            print(f"OWNER_AUTO_MERGE_UNVERIFIED={n}")
+            return 1
+        print(f"OWNER_AUTO_MERGE_MERGED={n}:{merged['sha']}")
+        # Actions 토큰 병합은 push 이벤트를 재발행하지 않으므로 기존 공식 Studio 호출을 이어준다.
+        rc, _ = gh(f"repos/{repo}/actions/workflows/studio-autoqa.yml/dispatches", "POST", {"ref": "main"})
+        if rc:
+            print(f"OWNER_AUTO_MERGE_RECHECK_UNVERIFIED={n}")
+            return 1
+        print(f"OWNER_AUTO_MERGE_RECHECK_DISPATCHED={n}")
+        return 0
+    return 0
+
 def main(argv):
     repo = arg(argv, "--repo", "hans1177/jaewoon-games")
+    if "--owner-ready" in argv:
+        return owner_ready(repo)
     names = arg(argv, "--checks", "gates,qa,discover-and-verify").split(",")
     deadline = time.time() + int(arg(argv, "--minutes", "120")) * 60
     # 깃발 다음 값(--minutes 110 등)은 묶음 번호로 세지 않는다
