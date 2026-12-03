@@ -394,6 +394,22 @@ function C.stageShip(name: string, groupName: string?, view: string?)
 			for _, d in m:GetDescendants() do
 				if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false; d.CanTouch = false end
 			end
+			-- 실촬영 47072340177: horse 높이 923, chicken 폭 226스터드로 수입 원본 촬영 거리가 과대했다.
+			-- 기존 등록 원본과 실제 게임 배치는 유지하고 검수 무대의 복제본만 균일 축소한다.
+			local _, originalSize = m:GetBoundingBox()
+			local originalMax = math.max(originalSize.X, originalSize.Y, originalSize.Z)
+			if groupName == "Animals" and originalMax > 64 then
+				local originalScale = m:GetScale()
+				m:ScaleTo(originalScale * 16 / originalMax)
+				local _, reviewSize = m:GetBoundingBox()
+				local reviewMax = math.max(reviewSize.X, reviewSize.Y, reviewSize.Z)
+				if not (reviewMax > 0 and reviewMax <= 16.1) then
+					m:Destroy()
+					old:Destroy()
+					error("REVIEW_ANIMAL_SCALE_FAILED:" .. key)
+				end
+				old:SetAttribute("ReviewOriginalSize", originalSize)
+			end
 			m:PivotTo(CFrame.new(0, 600, 4000))
 			m.Parent = old
 			-- 실촬영 47062908906: 첫 방향은 모델 대신 하늘만 찍혔다.
@@ -445,7 +461,9 @@ function C.stageShip(name: string, groupName: string?, view: string?)
 		local projected, onScreen = actual:WorldToViewportPoint(cf.Position)
 		assert(onScreen and projected.Z > 0 and (actual.CFrame.Position - shot.Position).Magnitude < 0.2
 			and actual.CFrame.LookVector:Dot(shot.LookVector) > 0.999, "REVIEW_CAMERA_NOT_SETTLED:" .. key)
+		local originalSize = old:GetAttribute("ReviewOriginalSize")
 		return "REVIEW_REGISTERED_ONLY " .. key .. " " .. tostring(view) .. " size=" .. tostring(size)
+			.. (if originalSize then " originalSize=" .. tostring(originalSize) else "")
 	end
 	if old then old:Destroy() end
 	if not (src and src:IsA("Model")) then return "STAGE missing " .. name end
