@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { pickGeminiModels, askChain, buildProviders, openaiCompatCall, geminiCall, LlmError } from '../tools/vibe-llm.mjs';
-import { rankProviders, updateProviderStats, signature, similarity, playbookReplay, examplesFor, addCandidate, labelOutcomes, sanitize, datasetLine, emptyPlaybook, pickOrder, gate, findContext, buildPrompt, parseEdits, validateEdits, applyEdits, runBrain, recordAttempt, recordMerged, emptyBrainLedger, LIMITS, measureStudioFrames } from '../tools/vibe-brain.mjs';
+import { rankProviders, updateProviderStats, signature, similarity, playbookReplay, examplesFor, addCandidate, labelOutcomes, sanitize, datasetLine, emptyPlaybook, pickOrder, gate, findContext, buildPrompt, parseEdits, validateEdits, applyEdits, runBrain, recordAttempt, recordMerged, emptyBrainLedger, LIMITS, measureStudioFrames, diagnoseStudioFrames, localStudioCandidate } from '../tools/vibe-brain.mjs';
 
 const mkRoot = files => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brain-'));
@@ -702,4 +702,37 @@ test('무료 이미지 모델 없이 기존 Studio 자체 측정·동일 근거 
     assert.match(code,/const visual = ranked\.some\(p => p\.acceptsImages\) \? studioVisual : null/);
     assert.match(code,/if \(localState\.result\) ledger\.localVisual = localState\.result/);
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('자체 시각 단서는 실제 모델 키·각도·해시를 대조하고 외부 모델 없이 격리 카메라 후보를 생성한다',async()=>{
+  const file='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau';
+  const source='function C.stageShip(name,groupName,view)\n\tif groupName then\n\t\tassert(game:GetService("RunService"):IsStudio(), "REVIEW_STUDIO_ONLY")\n\t\tworkspace:SetAttribute("ShotCF", CFrame.lookAt(cf.Position + direction * distance, cf.Position))\n\tend\nend\n';
+  const root=mkRoot({[file]:source});
+  try {
+    const report={sourceRevision:'a'.repeat(40),log:[]};
+    const measured={status:'MEASURED_NOT_SEMANTIC',sourceRevision:report.sourceRevision,baselinePassed:true,runId:'12345',scriptSha256:'b'.repeat(64),frames:{}};
+    for(const [i,animal] of ['chicken','horse'].entries()) for(const [j,angle] of ['front','side'].entries()){
+      const step=10+i*10+j*2,label='review_animals_'+animal+'_'+angle;
+      report.log.push({step,out:'REVIEW_REGISTERED_ONLY Animals/'+animal+' '+angle+' size=22.0, 33, 44\ntext'},{step:step+1,capture:label});
+      measured.frames[label+'-0.jpg']={sha256:(j?'d':'c').repeat(64),mean:90,contrast:40,flag:''};
+    }
+    const scenario={path:'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',runId:'12345',sha256:'b'.repeat(64)};
+    measured.findings=diagnoseStudioFrames(measured,report,root);
+    assert.equal(measured.findings.length,2);
+    assert.ok(measured.findings.every(x=>x.kind==='CROSS_SUBJECT_IDENTICAL_FRAME'&&x.semantic==='CAPTURE_IDENTITY_SUSPECT'&&x.sourceFile===file));
+    assert.equal(localStudioCandidate({...measured,baselinePassed:false},report,root,scenario),null);
+    assert.equal(localStudioCandidate(measured,report,root,{...scenario,runId:'12346'}),null);
+    assert.equal(localStudioCandidate({...measured,findings:measured.findings.slice(0,1)},report,root,scenario),null);
+    const candidate=localStudioCandidate(measured,report,root,scenario);
+    assert.ok(candidate.localCandidate);
+    assert.equal(candidate.parsed.edits.length,1);
+    assert.equal(fs.readFileSync(path.join(root,file),'utf8'),source,'후보 생성만으로 원본 변경 금지');
+    const result=await runBrain({orders:[],ledger:emptyBrainLedger(),root,visual:candidate,llm:async()=>{throw Error('외부 호출 금지');}});
+    assert.equal(result.ok,true);
+    assert.equal(result.provider,'vibe-local');
+    assert.match(fs.readFileSync(path.join(root,file),'utf8'),/camera\.Focus = CFrame\.new\(cf\.Position\)/);
+    assert.equal(localStudioCandidate(measured,report,root,scenario),null,'같은 코드 재수정 금지');
+    const wrong={...report,sourceRevision:'e'.repeat(40)};
+    assert.deepEqual(diagnoseStudioFrames(measured,wrong,root),[]);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
