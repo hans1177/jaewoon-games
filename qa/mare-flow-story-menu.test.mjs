@@ -1012,7 +1012,18 @@ test('주점 해전 선장 동료 선택판은 좁은 화면에서 열 수를 �
     assert.ok(part.includes('button.Size = UDim2.new(1 / cols, -4, 0, 48)'));
   }
   assert.ok(game.includes('math.clamp(math.floor((width + 4) / 100), 1, 3)'));
-  assert.ok(game.includes('math.clamp(math.floor((width + 4) / 132), 1, 6)'));
+  // 선장실은 8개 기능의 실화면 배치로 개편됐다. 현재 밀도·열 선택 계약을 검증한다.
+  const captain=game.split('function RENDERERS.status()')[1].split('function RENDERERS.market()')[0];
+  assert.ok(captain.includes('local minCellW = if compact then 120 else 132'));
+  assert.ok(captain.includes('local capacity = math.max(1, math.floor((width + 4) / (minCellW + 4)))'));
+  assert.ok(captain.includes('local cols = if capacity >= 8 then 8 elseif capacity >= 4 then 4 else capacity'));
+  assert.ok(captain.includes('local cellH = if compact then 48 else 64'));
+  for(const width of [120,160,220,280,320,375,440,640,832,1024,1440]) for(const compact of [false,true]){
+    const capacity=Math.max(1,Math.floor((width+4)/((compact?120:132)+4)));
+    const cols=capacity>=8?8:capacity>=4?4:capacity;
+    const cell=Math.floor((width-4*(cols-1))/cols);
+    assert.ok(cell>=44 && cols*cell+4*(cols-1)<=width && (compact?48:64)>=44);
+  }
   for(const w of [120,160,220,280,320,375,440,640,832,1024]) for(const [n,min] of [[3,112],[3,100],[6,132]]) {
     const cols=Math.max(1,Math.min(n,Math.floor((w+4)/min)));
     assert.ok(w/cols-4>=44);
@@ -1794,8 +1805,13 @@ test('메뉴 열 개수가 같거나 종료된 메뉴에서는 동일 배치를 
   const body=game.split('function RENDERERS.'+name+'()')[1].split('function RENDERERS.'+next+'()')[0];
   const fit=body.split('local function '+fn+'()')[1].split('GetPropertyChangedSignal("AbsoluteSize"):Connect('+fn+')')[0];
   assert.match(fit,/if not (bar|tabs|filters|sorts)\.Parent or /);
-  assert.match(fit,/if lastColumns == (cols|columns)( and lastWidth == width)? then return end/);
-  assert.match(fit,/lastColumns(?:, lastWidth)? = (cols|columns)/);
+  if(name==='status'){
+   assert.match(fit,/if lastColumns == cols and lastWidth == width and lastCompact == compact then return end/);
+   assert.match(fit,/lastColumns, lastWidth, lastCompact = cols, width, compact/);
+  }else{
+   assert.match(fit,/if lastColumns == (cols|columns)( and lastWidth == width)? then return end/);
+   assert.match(fit,/lastColumns(?:, lastWidth)? = (cols|columns)/);
+  }
  }
  for(const name of ['route','tech']){
   const body=game.split('function RENDERERS.'+name+'()')[1].split('local function layoutWorkspace()')[1].split('local resize =')[0];
