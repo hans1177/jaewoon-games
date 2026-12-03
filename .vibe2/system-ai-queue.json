@@ -310972,6 +310972,42 @@
       "learningCandidate": true,
       "createdAt": "2026-12-03T14:13:51.717Z",
       "updatedAt": "2026-12-03T14:13:51.717Z"
+    },
+    {
+      "id": "sys-qa-source-sync-fbba48260b36e592f9b1e8d3",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-brain.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/devloop/merge_train.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-brain.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:1d0fef3b9b6afa82e53d2588d7abb82b754f41ed",
+        "qa-auto-source-head:3172ee3be46e382d94cfcd662cfa472012e00212",
+        "qa-auto-source-blob:746cf2f00b69726fe1df4b9285380739822d50eb:tools/devloop/merge_train.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-brain.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -311314,6 +311350,11 @@
       "runId": "47118959470",
       "head": "b0c497c4409fb114304b4c0d6028c99759ed7683",
       "createdAt": "2026-12-03T13:44:55.000Z"
+    },
+    {
+      "runId": "47123587589",
+      "head": "3172ee3be46e382d94cfcd662cfa472012e00212",
+      "createdAt": "2026-12-03T14:10:05.000Z"
     }
   ]
 }
