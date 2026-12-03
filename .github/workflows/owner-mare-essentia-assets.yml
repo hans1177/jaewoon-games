@@ -913,6 +913,18 @@ jobs:
               [[ "$STUDIO_REGRANT_RUN" =~ ^[1-9][0-9]{4,14}$ ]] || exit 1
               [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$MARE_UNIVERSE_ID" == 10775310508 ]] || exit 1
               archive="$(git rev-parse FETCH_HEAD)"
+              # [중복 재등록 방지] 최신 정밀검사 이력이 더 있으면 과거 실패를 재업로드 근거로 쓰지 않는다.
+              # 소스 변경으로 최신 포인터가 보존된 회차도 index.runs에 남으므로 포인터 대신 실제 회차 번호를 비교한다.
+              if [[ "$MARE_STUDIO_REREGISTER" == true ]]; then
+                if ! git show "$archive:index.json" | jq -e --arg run "$STUDIO_REGRANT_RUN" '
+                  [.runs[] | select(.kind=="deep" and .scriptIdentity=="roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json") |
+                    (.runId|tostring) | select(test("^[1-9][0-9]{4,14}$")) | tonumber] |
+                  length > 0 and max == ($run|tonumber)
+                ' >/dev/null; then
+                  echo "::error::MARE_STUDIO_REREGISTER_EVIDENCE_SUPERSEDED_OR_UNVERIFIED:$STUDIO_REGRANT_RUN"
+                  exit 1
+                fi
+              fi
               git show "$archive:runs/$STUDIO_REGRANT_RUN/report.json" > "$RUNNER_TEMP/mare-studio-report.json"
               git show "$archive:runs/$STUDIO_REGRANT_RUN/checks.json" > "$RUNNER_TEMP/mare-studio-checks.json"
               source_sha="$(jq -er '.sourceRevision | select(test("^[a-f0-9]{40}$"))' "$RUNNER_TEMP/mare-studio-report.json")"

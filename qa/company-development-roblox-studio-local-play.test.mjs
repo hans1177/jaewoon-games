@@ -3851,7 +3851,7 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   const gen=fs.readFileSync('tools/gen-qa-click-scripts.py','utf8');
   const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   assert.ok(gen.includes('("mare-cardbattle", "mare-voyage", "mare-battle")'));
-  assert.equal(steps.length,1003);
+  assert.equal(steps.length,1302);
   assert.equal(steps.filter(step=>step.code?.includes('NPC_ROUTE_AUDIT_PASS checked=')).length,1);
   const slowIntro=steps.filter(step=>step.code?.includes('FIELD_QA_INTRO_MODAL_NOT_FINISHED'));
   assert.equal(slowIntro.length,1);
@@ -3863,9 +3863,9 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   assert.match(slowIntro[0].code,/stable>=3/);
   assert.doesNotMatch(slowIntro[0].code,/for attempt=1,120 do/);
   assert.doesNotMatch(slowIntro[0].code,/InvokeServer\("Intro(?:Name|Companion|Portrait)"/);
-  assert.deepEqual(steps.filter(step=>step.timeoutMs!==undefined).map(step=>step.timeoutMs).sort((a,b)=>a-b),[65000,85000,90000]);
+  assert.deepEqual(steps.filter(step=>step.timeoutMs!==undefined).map(step=>step.timeoutMs).sort((a,b)=>a-b),[65000,85000,85000,90000]);
   assert.equal(steps.filter(step=>step.type==='click_from_luau').length,12);
-  assert.equal(steps.filter(step=>step.type==='capture').length,70);
+  assert.equal(steps.filter(step=>step.type==='capture').length,184);
   // [장면 생명주기] 카드판 스킵은 실제 입력으로 종료하고 전투 잠금이 해제된 뒤 항해/지상맵을 실행한다.
   const cardExitIndex=steps.findIndex(step=>step.label==='card_practice_exit');
   assert.ok(cardExitIndex>steps.findIndex(step=>step.type==='capture'&&step.name==='cb2'));
@@ -4599,6 +4599,9 @@ test('Mare Studio media repair regrants only exact failed registered IDs without
   assert.match(workflow,/--studio-regrant=\$RUNNER_TEMP\/mare-studio-report\.json/);
   assert.match(workflow,/inputs\.studio_regrant != true/);
   assert.match(workflow,/studio_regrant_run:/);
+  assert.match(workflow,/git show "\$archive:index\.json" \| jq -e --arg run "\$STUDIO_REGRANT_RUN"/);
+  assert.match(workflow,/length > 0 and max == \(\$run\|tonumber\)/);
+  assert.match(workflow,/MARE_STUDIO_REREGISTER_EVIDENCE_SUPERSEDED_OR_UNVERIFIED/);
   assert.match(workflow,/runs\/\$STUDIO_REGRANT_RUN\/report\.json/);
   assert.match(workflow,/\.head_repository\.full_name==\$repo and \.head_sha==\$sha/);
   assert.match(workflow,/git show "\$source_sha:roblox-games\/mare-essentia\/assets-registered\.json"/);
