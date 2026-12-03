@@ -1367,6 +1367,199 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
             print("MARE_LANDMARK_DATASET_NO_MATCH" if is_landmark else "MARE_RESIDENT_DATASET_NO_MATCH", name, query)
 
 
+# [공식 무료 원본 충원] 다중 파일 glTF 원본은 원본 바이트 그대로 묶어 보류한다.
+# 기존 5분 확보/저장 절차에서만 호출하며 변환·승인·등록을 주장하지 않는다.
+def verify_polyhaven_source_pack(data, proof):
+    asset = proof.get("publisherAssetId", "")
+    if (asset not in ("wooden_crate_01", "wooden_crate_02")
+            or proof.get("sourceAcquisition") != "POLYHAVEN_SOURCE_PACK_HELD_ONLY"
+            or proof.get("sourcePage") != "https://polyhaven.com/a/" + asset
+            or proof.get("licenseEvidenceUrl") != "https://polyhaven.com/license"
+            or proof.get("license") != "CC0-1.0" or proof.get("commercialUseAllowed") is not True
+            or proof.get("registration") != "PENDING_SOURCE_CONVERSION_AND_VISUAL_REVIEW"
+            or any(proof.get(k) is not False for k in ("registrationApproved", "visualQualityApproved", "actualRobloxRuntimeVerified"))
+            or not 0 < len(data) <= 20_000_000 or proof.get("bytes") != len(data)
+            or proof.get("sourceSha256") != hashlib.sha256(data).hexdigest()):
+        raise ValueError("POLYHAVEN_PACK_PROOF")
+    members = proof["members"]
+    if not isinstance(members, dict) or not 2 <= len(members) <= 16:
+        raise ValueError("POLYHAVEN_PACK_MEMBERS")
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        names = z.namelist()
+        if len(names) != len(set(names)) or set(names) != set(members) or sum(i.file_size for i in z.infolist()) > 19_000_000:
+            raise ValueError("POLYHAVEN_PACK_LAYOUT")
+        for name, row in members.items():
+            if (not re.fullmatch(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:gltf|bin|png|jpg|jpeg)", name)
+                    or any(part in ("", ".", "..") for part in name.split("/"))
+                    or not re.fullmatch(r"https://dl\.polyhaven\.org/file/ph-assets/Models/[A-Za-z0-9_./%-]+", row["url"])
+                    or any(part in (".", "..") for part in row["url"].split("/"))
+                    or not 0 < row["bytes"] <= 19_000_000 or z.getinfo(name).file_size != row["bytes"]):
+                raise ValueError("POLYHAVEN_PACK_MEMBER")
+            body = z.read(name)
+            if hashlib.sha256(body).hexdigest() != row["sha256"] or hashlib.md5(body).hexdigest() != row["md5"]:
+                raise ValueError("POLYHAVEN_PACK_HASH")
+        model_name = proof["modelMember"]
+        if model_name not in members or "/" in model_name or not model_name.endswith(".gltf"):
+            raise ValueError("POLYHAVEN_MODEL_MEMBER")
+        model = json.loads(z.read(model_name))
+        if model.get("asset", {}).get("version") != "2.0" or not model.get("meshes") or not model.get("buffers"):
+            raise ValueError("POLYHAVEN_GLTF")
+        for item in model["buffers"] + model.get("images", []):
+            uri = item.get("uri")
+            if not isinstance(uri, str) or uri not in members or uri == model_name:
+                raise ValueError("POLYHAVEN_EXTERNAL_RESOURCE")
+    return True
+
+
+def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen):
+    # 정확한 항구 창고·시장 소품 수요에 한해서만 제작자 원본을 수급한다.
+    targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                     if kind == "Town" and re.search(r"_(?:warehouse_stock|bld_warehouse|bld_market_stalls)$", key))
+    if not targets:
+        return
+    sources = report.setdefault("officialSceneSources", {})
+    # 공용 ambientCG 원본은 동일 체크아웃에서 검증해 재사용하고 재다운로드하지 않는다.
+    # 해당 원본은 재질 후보일 뿐 메시·UV 적용/등록 승인이 아니다.
+    try:
+        path = "assets/roblox/common-materials-v1/manifest.json"
+        manifest = json.loads(subprocess.check_output(["git", "show", "HEAD:" + path], timeout=30, stderr=subprocess.DEVNULL))
+        material = next(row for row in manifest["materials"] if row["id"] == "Wood062")
+        if (material["license"] != "CC0-1.0" or material["sourceFilesUnchanged"] is not True
+                or material["licenseEvidenceUrl"] != "https://docs.ambientcg.com/license/"
+                or material["sourceUrl"] != "https://ambientcg.com/a/Wood062"
+                or not {"color","normal","roughness"}.issubset(material["maps"])):
+            raise ValueError("AMBIENTCG_SOURCE_POLICY")
+        for channel, row in material["maps"].items():
+            file = row["path"]
+            if not re.fullmatch(r"assets/roblox/common-materials-v1/sources/Wood062/[A-Za-z0-9_-]+\.png", file) or file in blocked_paths or row["sha256"] in blocked_hashes:
+                raise ValueError("AMBIENTCG_SOURCE_PATH")
+            size = int(subprocess.check_output(["git", "cat-file", "-s", "HEAD:" + file], timeout=30, stderr=subprocess.DEVNULL))
+            if not 0 < size <= 16_000_000 or size != row["bytes"]:
+                raise ValueError("AMBIENTCG_SOURCE_SIZE")
+            body = subprocess.check_output(["git", "show", "HEAD:" + file], timeout=45, stderr=subprocess.DEVNULL)
+            if len(body) != size or not body.startswith(b"\x89PNG\r\n\x1a\n") or hashlib.sha256(body).hexdigest() != row["sha256"]:
+                raise ValueError("AMBIENTCG_SOURCE_HASH")
+        sources["ambientCG"] = {"state":"EXISTING_SOURCE_MAPS_VERIFIED", "id":"Wood062",
+                                "maps":material["maps"], "candidateTargetIds":targets[:12],
+                                "registrationApproved":False, "nativeRuntimeVerified":False}
+        print("MARE_AMBIENTCG_ORIGINAL_REUSE_VERIFIED Wood062")
+    except (OSError, ValueError, KeyError, TypeError, StopIteration, subprocess.SubprocessError):
+        sources["ambientCG"] = {"state":"EXISTING_SOURCE_UNAVAILABLE", "registrationApproved":False}
+        print("MARE_AMBIENTCG_ORIGINAL_REUSE_UNAVAILABLE")
+
+    import http.client
+    import urllib.parse
+    def read_public(url, limit):
+        parsed = urllib.parse.urlsplit(url)
+        if (parsed.scheme != "https" or parsed.netloc not in ("api.polyhaven.com","dl.polyhaven.org")
+                or parsed.fragment or parsed.query):
+            raise ValueError("POLYHAVEN_HOST")
+        conn = http.client.HTTPSConnection(parsed.netloc, timeout=25)
+        try:
+            conn.request("GET", parsed.path, headers={"User-Agent":"Mare-CC0-source-discovery/1.0 (https://github.com/hans1177/jaewoon-games; Poly Haven)", "Accept-Encoding":"identity"})
+            response = conn.getresponse()
+            if response.status != 200:
+                raise ValueError("POLYHAVEN_HTTP_" + str(response.status))
+            body = response.read(limit + 1)
+            if not 0 < len(body) <= limit:
+                raise ValueError("POLYHAVEN_BYTES")
+            return body
+        finally:
+            conn.close()
+
+    directory = os.path.join(root, "assets", "inbox-hold", "Town")
+    if os.path.islink(directory) or os.path.islink(os.path.dirname(directory)):
+        return
+    # 같은 원본은 보관 중이면 검증만 하고 다운로드 한도를 쓰지 않는다.
+    # 1회에 하나의 공식 모델 패키지, 기존 전체 회차 3건 상한 공유.
+    for asset in ("wooden_crate_01", "wooden_crate_02"):
+        source = os.path.join(directory, "polyhaven-free-" + asset + ".zip")
+        proof_path = source + ".license.json"
+        if any(p in blocked_paths or os.path.islink(p) for p in (source, proof_path)):
+            continue
+        if os.path.lexists(source) or os.path.lexists(proof_path):
+            try:
+                proof = read_json(proof_path)
+                if os.path.getsize(source) > 20_000_000:
+                    raise ValueError("POLYHAVEN_PACK_SIZE")
+                with open(source,"rb") as f:
+                    data = f.read(20_000_001)
+                verify_polyhaven_source_pack(data, proof)
+                if proof["publisherAssetId"] != asset or proof["sourceSha256"] in blocked_hashes or any(m["sha256"] in blocked_hashes for m in proof["members"].values()):
+                    raise ValueError("POLYHAVEN_BLOCKED")
+                sources[asset] = {"state":"HELD_SOURCE_BYTES_VERIFIED", "source":source,
+                                  "sourceSha256":proof["sourceSha256"], "candidateTargetIds":targets[:12],
+                                  "registrationApproved":False}
+            except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile):
+                sources[asset] = {"state":"HELD_SOURCE_UNVERIFIED", "registrationApproved":False}
+            continue
+        if report["downloadAttempts"] >= 3:
+            break
+        # 기존 저장소/등록 원장에 동일 제작자 원본이 있다면 신규 확보하지 않는다.
+        if any(row.get("source") == "https://polyhaven.com/a/" + asset for row in registry.values() if isinstance(row, dict)):
+            continue
+        report["downloadAttempts"] += 1
+        stage = "FILE_CATALOG"
+        try:
+            raw = read_public("https://api.polyhaven.com/files/" + asset, 2_000_000)
+            entry = json.loads(raw)["gltf"]["1k"]["gltf"]
+            model_name = entry["url"].rsplit("/",1)[-1]
+            files = {model_name:entry, **entry["include"]}
+            if not 2 <= len(files) <= 16:
+                raise ValueError("POLYHAVEN_INCLUDE_COUNT")
+            if sum(row["size"] for row in files.values()) > 19_000_000:
+                raise ValueError("POLYHAVEN_PACK_SIZE")
+            stage = "SOURCE_BYTES"
+            members = {}
+            packed = io.BytesIO()
+            with zipfile.ZipFile(packed,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                for name, row in sorted(files.items()):
+                    url, size, md5 = row["url"], row["size"], row["md5"]
+                    if (not re.fullmatch(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:gltf|bin|png|jpg|jpeg)",name)
+                            or any(part in (".","..","") for part in name.split("/"))
+                            or not re.fullmatch(r"https://dl\.polyhaven\.org/file/ph-assets/Models/[A-Za-z0-9_./%-]+",url)
+                            or any(part in (".","..") for part in url.split("/"))
+                            or type(size) is not int or not 0 < size <= 19_000_000
+                            or not re.fullmatch(r"[a-fA-F0-9]{32}",md5)):
+                        raise ValueError("POLYHAVEN_FILE_METADATA")
+                    body = read_public(url,size)
+                    digest = hashlib.sha256(body).hexdigest()
+                    if len(body) != size or hashlib.md5(body).hexdigest() != md5.lower() or digest in blocked_hashes:
+                        raise ValueError("POLYHAVEN_FILE_HASH")
+                    z.writestr(name,body)
+                    members[name] = {"url":url,"bytes":size,"md5":md5.lower(),"sha256":digest}
+            data = packed.getvalue()
+            digest = hashlib.sha256(data).hexdigest()
+            if digest in blocked_hashes or digest in seen:
+                raise ValueError("POLYHAVEN_PACK_DUPLICATE")
+            proof = {"publisherAssetId":asset,"sourceAcquisition":"POLYHAVEN_SOURCE_PACK_HELD_ONLY",
+                     "source":"https://polyhaven.com/a/"+asset,"sourcePage":"https://polyhaven.com/a/"+asset,
+                     "author":"James Ray Cock" if asset=="wooden_crate_01" else "Poly Haven contributors",
+                     "apiCredit":"Powered by Poly Haven","license":"CC0-1.0","commercialUseAllowed":True,
+                     "licenseEvidenceUrl":"https://polyhaven.com/license","sourceSha256":digest,"bytes":len(data),
+                     "publisherManifestSha256":hashlib.sha256(raw).hexdigest(),"modelMember":model_name,"members":members,
+                     "candidateTargetIds":targets[:12],"regionalAdaptationRequired":True,
+                     "registration":"PENDING_SOURCE_CONVERSION_AND_VISUAL_REVIEW","registrationApproved":False,
+                     "visualQualityApproved":False,"actualRobloxRuntimeVerified":False}
+            stage = "PACK_VALIDATION"
+            verify_polyhaven_source_pack(data,proof)
+            os.makedirs(directory,exist_ok=True)
+            with open(source,"xb") as f:
+                f.write(data)
+            with open(proof_path,"x",encoding="utf-8") as f:
+                json.dump(proof,f,ensure_ascii=False,indent=2)
+                f.write("\n")
+            seen.add(digest)
+            report["newOriginals"].append(source)
+            sources[asset] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":source,"sourceSha256":digest,
+                              "candidateTargetIds":targets[:12],"registrationApproved":False}
+            print("MARE_POLYHAVEN_ORIGINAL_HELD",asset,digest)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, http.client.HTTPException, zipfile.BadZipFile) as error:
+            sources[asset] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","stage":stage,"registrationApproved":False}
+            print("MARE_POLYHAVEN_SOURCE_RETRY",asset,stage,type(error).__name__)
+        break
+
+
 def animal_source_practice():
     goal = next((row for row in seed if row.get("id") == "mare-farm-animals"), None)
     if not goal:
@@ -1672,6 +1865,7 @@ def animal_source_practice():
     if (not any(arg.startswith("--animal-preview-dir=") for arg in sys.argv)
             or os.path.islink(os.path.dirname(hold)) or os.path.islink(hold)):
         return report
+    collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
     collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
     # 압축 원본만 확보되고 해당 종의 모델 멤버가 확인되지 않은 경우에는
     # 실물 확보 후보가 아니므로 정확한 다른 무료 원본 검색을 계속한다.
