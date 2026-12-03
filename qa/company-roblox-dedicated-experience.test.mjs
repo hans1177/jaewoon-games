@@ -3777,6 +3777,41 @@ test('오너 자체 주민 외형 예외는 복장 헤어 착용 장신구에만
   execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
 });
 
+test('Mare unapproved resident repair holds do not block unrelated valid registration',()=>{
+  const source=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const start=source.indexOf('let residentRepairHoldCount = 0;');
+  const end=source.indexOf('for (const [name, row] of Object.entries(refinedPlan ? {} : registry.assets))',start);
+  assert.ok(start>=0&&end>start);
+  const held=new Map([
+    ['People/hair_korea_female','hair missing maps'],
+    ['People/outfit_italy_vest_male','outfit over budget'],
+    ['People/hair_existing','registered model fault'],
+    ['People/hair_planned','planned model fault'],
+  ]);
+  const planFailures=['actual unrelated failure'];
+  const result=runInNewContext(source.slice(start,end)+'\nresidentRepairHoldCount', {
+    residentRepairHolds:held,registry:{assets:{'People/hair_existing':{assetId:'123'}}},
+    plan:[{kind:'People',name:'hair_planned'},{kind:'Town',name:'valid'}],
+    planFailures,console:{log(){},error(){}}
+  });
+  assert.equal(result,2);
+  assert.deepEqual(planFailures,['actual unrelated failure','registered model fault','planned model fault']);
+  for(const marker of ['MARE_RESIDENT_GEOMETRY_REPAIR_REQUIRED','MARE_RESIDENT_ACTUAL_MATERIAL_REPAIR_REQUIRED']){
+    const pos=source.indexOf(marker);
+    assert.ok(pos>0);
+    const block=source.slice(pos-300,pos+160);
+    assert.ok(block.includes("residentRepairHolds.set(kind + '/' + name, failure)"));
+    assert.ok(block.includes('continue;'));
+    assert.ok(!block.includes('planFailures.push(failure)'));
+  }
+  assert.ok(source.includes("throw new Error('R15_PROJECT_APPEARANCE_SOURCE_HASH_INVALID:' + f)"));
+  assert.ok(source.includes('const failures = [...planFailures]'));
+  assert.ok(source.includes('RESIDENT_REPAIR_HOLD_COUNT='));
+  assert.ok(source.includes('REGISTRATION_APPROVED=false; NATIVE_QA=UNVERIFIED'));
+  assert.ok(source.includes('process.exitCode = 1;'));
+  execFileSync(process.execPath,['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'});
+});
+
 test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing or mismatched evidence',()=>{
   const code=fs.readFileSync('tools/devloop/dropbox_inbox.py','utf8');
   const script=[

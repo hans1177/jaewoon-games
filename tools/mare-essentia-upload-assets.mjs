@@ -2057,6 +2057,8 @@ if (!creatorId) {
 // kind(MareAssets 하위 폴더) / 모델 이름 / 원본 파일. OBJ는 Open Cloud가 받지 않아 제외한다.
 const plan = [];
 const planFailures = [];
+// 미승인 주민 원본의 제작 보류는 실제 등록 시도 실패와 구분한다.
+const residentRepairHolds = new Map();
 // [모델 원화 제작 분리·자동 인입] 생성 모델의 단일 완성 PNG만 바이브의 실제 시각 검수 뒤 기존 승인 통로로 승격한다.
 // SVG·파츠·시트·미리보기로 등록하지 않으며 검수 증빙/원본 해시가 다르면 업로드 전에 중단한다.
 const cardApprovalDocument = modelsOnly ? {} : JSON.parse(await fs.readFile(ROOT + '/assets/APPROVED_IMAGES.json', 'utf8'));
@@ -2474,14 +2476,14 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         // [검수 대기 원본] 실제 예산 초과는 해당 모델만 격리한다. 해시·증빙 불일치는 위에서 즉시 차단한다.
         if (triangles > limit) {
           const failure = kind + '/' + name + ': R15_PROJECT_APPEARANCE_BUDGET_OR_TEXTURE_INVALID:' + f + ':triangles=' + triangles + ':limit=' + limit;
-          planFailures.push(failure);
-          console.error('MARE_RESIDENT_GEOMETRY_REPAIR_REQUIRED', failure);
+          residentRepairHolds.set(kind + '/' + name, failure);
+          console.warn('MARE_RESIDENT_GEOMETRY_REPAIR_REQUIRED', failure);
           continue;
         }
         if (missing.length) {
           const failure = kind + '/' + name + ': R15_CHARACTER_PBR_ACTUAL_MISSING:' + missing.join(',').slice(0,200);
-          planFailures.push(failure);
-          console.error('MARE_RESIDENT_ACTUAL_MATERIAL_REPAIR_REQUIRED', failure);
+          residentRepairHolds.set(kind + '/' + name, failure);
+          console.warn('MARE_RESIDENT_ACTUAL_MATERIAL_REPAIR_REQUIRED', failure);
           continue;
         }
         // 실제 내장 맵 바이트의 해시 증빙을 현재 등록 실행에서 재구성한다.
@@ -2750,6 +2752,17 @@ try { registry = JSON.parse(await fs.readFile(refinedPlan ? refinedLedgerPath : 
 if (refinedPlan && (registry.gameId!=='mare-essentia' || String(registry.universeId)!==UNIVERSE_ID ||
     !registry.assets || typeof registry.assets!=='object' || Array.isArray(registry.assets))) throw Error('REFINED_REGISTER_LEDGER_INVALID');
 const registryBefore = JSON.stringify(registry);
+// 등록표 또는 실제 등록 계획에 존재하는 키의 오류는 단순 제작 보류가 아니다.
+let residentRepairHoldCount = 0;
+for (const [id, failure] of residentRepairHolds) {
+  if (Object.hasOwn(registry.assets, id) || plan.some(item => item.kind + '/' + item.name === id)) {
+    planFailures.push(failure);
+    console.error('MARE_RESIDENT_REGISTERED_OR_PLANNED_SOURCE_REPAIR_REQUIRED', failure);
+  } else {
+    residentRepairHoldCount++;
+    console.log('MARE_RESIDENT_UNREGISTERED_REPAIR_HOLD', id);
+  }
+}
 for (const [name, row] of Object.entries(refinedPlan ? {} : registry.assets)) {
   if (blockedPaths.has(row.source) || blockedIds.has(String(row.assetId))) delete registry.assets[name];
 }
@@ -3321,7 +3334,9 @@ const lines = Object.entries(registry.assets).filter(([k, v]) =>
   !(k.startsWith('Terrain/veg_') || k.startsWith('Town/london_')) || v.usePermissionGranted === true
 ).sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
-console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length);
+console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length
+  + ' RESIDENT_REPAIR_HOLD_COUNT=' + residentRepairHoldCount);
+if (residentRepairHoldCount) console.log('MARE_RESIDENT_REPAIR_PENDING=' + residentRepairHoldCount + '; REGISTRATION_APPROVED=false; NATIVE_QA=UNVERIFIED');
 if (!Object.keys(registry.assets).length || failures.length) {
   console.error('REGISTRATION_INCOMPLETE', failures.length, failures.slice(0, 12).join(' | '));
   process.exitCode = 1;

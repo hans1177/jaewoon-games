@@ -256,8 +256,8 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
   const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
   const check=new AsyncFunction('sourceLicense','bytesInput','f','blockedHashes','crypto','path',
     'const ROOT="",dir="people",kind="People",name=f.slice(0,-4),sourceFileName=f,compressedGlb=false,characterFinish=true;'+
-    'const fs={readFile:async()=>bytesInput},planFailures=[],logs=[],console={log:(...a)=>logs.push(a),error:(...a)=>logs.push(a)};'+
-    'for(const once of [0]){'+uploader.slice(start,end)+'return {entered:false,planFailures,logs};}return {entered:true,planFailures,logs};');
+    'const fs={readFile:async()=>bytesInput},planFailures=[],residentRepairHolds=new Map(),logs=[],console={log:(...a)=>logs.push(a),error:(...a)=>logs.push(a),warn:(...a)=>logs.push(a)};'+
+    'for(const once of [0]){'+uploader.slice(start,end)+'return {entered:false,planFailures,residentRepairHolds:[...residentRepairHolds.values()],logs};}return {entered:true,planFailures,residentRepairHolds:[...residentRepairHolds.values()],logs};');
   const load=name=>{
     const f=name+'.glb',file='roblox-games/mare-essentia/assets/people/'+f;
     return {f,bytes:fs.readFileSync(file),proof:JSON.parse(fs.readFileSync(file+'.license.json','utf8'))};
@@ -305,8 +305,9 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
           assert.ok(evidence[key].length&&evidence[key].every(h=>/^[a-f0-9]{64}$/.test(h)),f);
         summary.verified.push(f);
       } else {
-        assert.equal(report.planFailures.length,1,f);
-        const reason=report.planFailures[0];
+        assert.equal(report.planFailures.length,0,f);
+        assert.equal(report.residentRepairHolds.length,1,f);
+        const reason=report.residentRepairHolds[0];
         if (reason.includes('R15_PROJECT_APPEARANCE_BUDGET_OR_TEXTURE_INVALID:')) {
           assert.match(reason,/triangles=\d+:limit=\d+$/);
           const [,actual,limit]=reason.match(/triangles=(\d+):limit=(\d+)$/);
@@ -331,8 +332,8 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
   if (italyProof.triangles>10000 && italyProof.reviewStatus==='HOLD_PENDING_VISUAL_AND_R15_QA') {
     const result=await check(italy.proof,italy.bytes,italy.f,blocked,crypto,path);
     assert.equal(result.entered,true);
-    assert.equal(result.planFailures.length,1);
-    assert.match(result.planFailures[0],/triangles=\d+:limit=10000$/);
+    assert.equal(result.residentRepairHolds.length,1);
+    assert.match(result.residentRepairHolds[0],/triangles=\d+:limit=10000$/);
     assert.ok(!result.logs.some(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED'));
   }
   const {f,bytes,proof}=load('hair_seasia_male');
@@ -347,8 +348,8 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
   const wrapper={license:'PROJECT_ORIGINAL_ART',author:'hans1177 (owner)',source:'dropbox:/Vibe2Transfer/inbox/People/'+f,sha256:digest,dropboxOriginalProof:evidence};
   const missing=await check(wrapper,changed,f,new Set(),crypto,path);
   assert.equal(missing.entered,true);
-  assert.equal(missing.planFailures.length,1);
-  assert.match(missing.planFailures[0],/ACTUAL_MISSING:.*normal/);
+  assert.equal(missing.residentRepairHolds.length,1);
+  assert.match(missing.residentRepairHolds[0],/ACTUAL_MISSING:.*normal/);
   assert.ok(!missing.logs.some(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED'));
   const approved={...evidence,reviewStatus:'APPROVED',registrationStatus:'APPROVED_SOURCE_VISUAL_FIT'};
   assert.equal((await check(approved,changed,f,new Set(),crypto,path)).entered,false);
