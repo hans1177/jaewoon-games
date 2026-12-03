@@ -82,6 +82,8 @@ test('부족 계산과 후보 선택: 부족한 분야만, CC0·자동허용·�
   assert.deepEqual(candidateSources(reg,'PROP',new Set(['s1'])).map(s=>s.id),[]); // 이미 받은 출처는 다시 안 받는다
   const p=plan({registry:reg,repoRoot:repo,libDir:path.join(repo,'lib'),minPerFamily:{PROP:3}});
   assert.deepEqual(p.picks.map(x=>x.src.id),['s1']);
+  const selected=plan({registry:reg,repoRoot:repo,libDir:path.join(repo,'lib'),sourceId:'s1',minPerFamily:{PROP:3,UI:10}});
+  assert.deepEqual(selected.short,[]);assert.deepEqual(selected.picks.map(x=>x.src.id),['s1']);
   assert.equal(plan({registry:reg,repoRoot:repo,libDir:path.join(repo,'lib'),minPerFamily:{PROP:1}}).picks.length,0); // 충분하면 계획 없음
 });
 

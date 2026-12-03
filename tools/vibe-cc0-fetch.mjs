@@ -195,7 +195,8 @@ export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,d
     if(family&&String(selected.category).toUpperCase()!==family.toUpperCase())throw new Error('SOURCE_FAMILY_MISMATCH');
     if(!have.has(sourceId)&&!candidateSources(registry,String(selected.category),have).some(x=>x.id===sourceId))throw new Error('SOURCE_POLICY_REJECTED:'+sourceId);
     if(!have.has(sourceId))picks.push({family:selected.category,missing:null,src:selected,method:methodFor(selected,{allowLocal})});
-    return {counts,short,picks};
+    // 명시 출처 실행은 해당 원본만 판정한다. 다른 분야 부족량은 자동 전체 계획의 책임이다.
+    return {counts,short:[],picks};
   }
   // 자동 실행: 실제 지시서의 명시 출처와 최신 부족 장부가 일치할 때만 확보한다.
   if(design!==null||wanted!==null){
