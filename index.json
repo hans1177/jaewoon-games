@@ -2,16 +2,16 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "47056484186",
+    "runId": "47079365844",
     "kind": "deep",
     "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
     "portBatch": null,
-    "at": "2026-12-03T07:35:16.204Z",
-    "sourceRevision": "564f23d029a4dd30818b2f75ce4d12267d1fc300",
+    "at": "2026-12-03T10:07:12.183Z",
+    "sourceRevision": "089838f11f2d49c776e7f4f4892399887af8da46",
     "captureArtifact": {
-      "name": "studio-frames-47056484186",
+      "name": "studio-frames-47079365844",
       "retentionDays": 1,
-      "runId": "47056484186"
+      "runId": "47079365844"
     },
     "result": "PASS",
     "frames": 184,
@@ -26,10 +26,37 @@
       "capturedFrames": 184,
       "abortedEarly": false
     },
-    "path": "runs/47056484186"
+    "path": "runs/47079365844"
   },
-  "lastDeepAt": "2026-12-03T07:35:16.204Z",
+  "lastDeepAt": "2026-12-03T10:07:12.183Z",
   "runs": [
+    {
+      "runId": "47079365844",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-03T10:07:12.183Z",
+      "sourceRevision": "089838f11f2d49c776e7f4f4892399887af8da46",
+      "captureArtifact": {
+        "name": "studio-frames-47079365844",
+        "retentionDays": 1,
+        "runId": "47079365844"
+      },
+      "result": "PASS",
+      "frames": 184,
+      "changedFrames": 184,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 1302,
+        "plannedClicks": 12,
+        "successfulClicks": 12,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 184,
+        "abortedEarly": false
+      },
+      "path": "runs/47079365844"
+    },
     {
       "runId": "47056484186",
       "kind": "deep",
@@ -137,33 +164,6 @@
         "abortedEarly": false
       },
       "path": "runs/47067758988"
-    },
-    {
-      "runId": "47062908906",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-03T08:21:11.587Z",
-      "sourceRevision": "3e0ce255f2083dd6aaa42aaa51beed5407c36c33",
-      "captureArtifact": {
-        "name": "studio-frames-47062908906",
-        "retentionDays": 1,
-        "runId": "47062908906"
-      },
-      "result": "FAIL",
-      "frames": 184,
-      "changedFrames": 184,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 1302,
-        "plannedClicks": 12,
-        "successfulClicks": 12,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 184,
-        "abortedEarly": false
-      },
-      "path": "runs/47062908906"
     },
     {
       "runId": "47025904463",
