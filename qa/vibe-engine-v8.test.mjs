@@ -457,7 +457,7 @@ test('이탈리아 주민 의상은 경량화와 원색 보존 풀컬러 재질 
  const parent=game+'/assets/inbox-hold/People'; fs.mkdirSync(parent,{recursive:true});
  const dir=fs.mkdtempSync(parent+'/budget-test-');
  try {
-  for(const [name,before,after] of [['outfit_italy_vest_female',14640,8288],['outfit_italy_vest_male',16020,9668]]) {
+  for(const [name,before,after] of [['outfit_italy_vest_female',14640,8564],['outfit_italy_vest_male',16020,9944]]) {
    const src=game+'/assets/people/'+name+'.glb',out=dir+'/'+name+'.glb',original=fs.readFileSync(src);
    const args=['tools/devloop/glb_tool.py','refine',src,'-o',out,'--game',game,'--resident-budget'];
    const r=spawnSync('python3',args,{encoding:'utf8',timeout:60000});
@@ -467,6 +467,8 @@ test('이탈리아 주민 의상은 경량화와 원색 보존 풀컬러 재질 
    assert.equal(proof.triangles,after);
    assert.equal(proof.geometryChanges.length,8);
    assert.ok(proof.geometryChanges.every(x=>x.after<x.before && x.maxSourceUnitDeviation<=0.025));
+   assert.equal(proof.geometryChanges.reduce((sum,x)=>sum+x.preservedBoundaryTriangles,0),276);
+   assert.ok(proof.geometryChanges.every(x=>x.preservedBoundaryTriangles===(x.mesh.startsWith('embroidered_edge')?0:46)));
    assert.equal(proof.originalTextureBytesPreserved,false);
    assert.equal(proof.originalSourcePreserved,true);
    assert.equal(proof.geometryAndUvPreservedDuringMaterialRepair,true);
