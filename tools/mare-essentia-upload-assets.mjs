@@ -2331,8 +2331,15 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
           }
         }
         const limit = /^hair_(?:mustache|goatee|beard_(?:long|curly|split|coiled))\.glb$/.test(f) ? 6000 : 10000;
-        if (!primitives || triangles <= 0 || triangles > limit || triangles !== residentProof.triangles)
+        if (!primitives || triangles <= 0 || triangles !== residentProof.triangles)
           throw new Error('R15_PROJECT_APPEARANCE_BUDGET_OR_TEXTURE_INVALID:' + f);
+        // [검수 대기 원본] 실제 예산 초과는 해당 모델만 격리한다. 해시·증빙 불일치는 위에서 즉시 차단한다.
+        if (triangles > limit) {
+          const failure = kind + '/' + name + ': R15_PROJECT_APPEARANCE_BUDGET_OR_TEXTURE_INVALID:' + f + ':triangles=' + triangles + ':limit=' + limit;
+          planFailures.push(failure);
+          console.error('MARE_RESIDENT_GEOMETRY_REPAIR_REQUIRED', failure);
+          continue;
+        }
         if (missing.length) {
           const failure = kind + '/' + name + ': R15_CHARACTER_PBR_ACTUAL_MISSING:' + missing.join(',').slice(0,200);
           planFailures.push(failure);
