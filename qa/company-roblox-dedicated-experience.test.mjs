@@ -639,12 +639,12 @@ test('Mare scheduled verified asset registration dispatches existing publisher o
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   const publisher=fs.readFileSync('.github/workflows/owner-mare-essentia-direct-publish.yml','utf8');
   const studio=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
-  assert.match(workflow,/id: registered_commit\s*\n\s*if: always\(\)/);
+  assert.ok(workflow.includes("id: registered_commit\n        if: ${{ always() && (inputs.studio_reregister != true || steps.asset_registration.outcome == 'success') }}"));
   assert.ok(workflow.includes('[[ "$MARE_ASSET_OUTCOME" == "success" ]] && ! git diff --quiet HEAD -- "$registry" "$ids"'));
   assert.ok(workflow.includes('for f in "$registry" "$ids"; do'));
   assert.ok(workflow.includes('MARE_ASSET_PUBLISH_HANDOFF_NOT_VERIFIED:$f'));
   assert.ok(workflow.includes('echo "registered_change=$changed" >> "$GITHUB_OUTPUT"'));
-  assert.ok(workflow.includes("success() && inputs.studio_regrant != true && (inputs.publish_after_register == true || (steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true'))"));
+  assert.ok(workflow.includes("success() && ((inputs.studio_regrant != true && inputs.publish_after_register == true) || ((inputs.studio_regrant != true || inputs.studio_reregister == true) && steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true'))"));
   assert.ok(workflow.includes('gh workflow run owner-mare-essentia-direct-publish.yml --ref main -f universe_id="$MARE_PUBLISH_UNIVERSE"'));
   assert.ok(workflow.includes('MARE_ASSET_PUBLISH_REQUESTED=YES'));
   assert.ok(publisher.includes('MARE_ASSET_ID_OR_UNIVERSE_GRANT_UNVERIFIED:'));
