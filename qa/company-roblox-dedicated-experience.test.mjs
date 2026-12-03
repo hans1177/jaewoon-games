@@ -1708,7 +1708,10 @@ test('Mare exploration preserves combat rules while preserving noncombat party a
   assert.match(field,/ui\.portrait = opts\.allyPortraits and opts\.allyPortraits\[member\.id\]/);
   assert.match(field,/local visualTreeCount = treeCount/);
   assert.match(field,/local visualRockCount = rockCount/);
-  assert.match(field,/local hillCount = if visualMobile then 16 else 28/);
+  assert.match(field,/local hillCount = if Pose\.visualTier\(\) <= 2 then 16 else 28/);
+  assert.match(pose,/local visualTier = if UserInputService\.TouchEnabled then 2 else 3/,'mobile starts at the reduced measured-quality tier');
+  assert.match(pose,/function Pose\.visualTier\(\)\s+return visualTier\s+end/,'scene reads the shared quality tier');
+  assert.match(pose,/if fpsTime >= 2 then[\s\S]*?visualTier, stableSamples = Pose\.nextVisualTier\(visualTier, mobileDetailFps, stableSamples\)/,'real frame sampling drives shared quality');
   // [집안별 무기] 임의 전체 순환이 아닌 최초 선택 무기 두 개만 실제 교체한다.
   assert.match(field,/wbtn:SetAttribute\("WeaponChoiceCount", 2\)/);
   assert.match(field,/wbtn:SetAttribute\("WeaponPrimaryId", wpn\.id\)/);
@@ -1927,8 +1930,8 @@ test('Mare naval cinematic VFX keeps server outcome and mobile emission budgets'
   assert.match(shipFire,/local fire = emitterOn\(vent,/);
   assert.match(shipFire,/local soot = emitterOn\(vent,/);
   assert.match(shipFire,/local severity = math\.clamp\(\(0\.62 - hp\) \/ 0\.62, 0, 1\)/);
-  assert.match(shipFire,/local sootRate = math\.floor\(severity \* \(if MOBILE_VFX then 10 else \(7 \+ stage \* 3\)\)\)/);
-  assert.match(shipFire,/local fireRate = if hp < 0\.42 then math\.floor\(\(0\.42 - hp\) \* \(if MOBILE_VFX then 46 else \(38 \+ stage \* 9\)\)\) else 0/,'unchanged hull fraction and emission budget');
+  assert.match(shipFire,/local sootRate = math\.floor\(severity \* \(if \(Pose\.visualTier\(\) <= 2\) then 10 else \(7 \+ stage \* 3\)\)\)/);
+  assert.match(shipFire,/local fireRate = if hp < 0\.42 then math\.floor\(\(0\.42 - hp\) \* \(if \(Pose\.visualTier\(\) <= 2\) then 46 else \(38 \+ stage \* 9\)\)\) else 0/,'unchanged hull fraction and emission budget');
   assert.match(shipFire,/local sootEnabled, fireEnabled = sootRate > 0, fireRate > 0/);
   assert.match(shipFire,/if vent\.fire\.Rate ~= fireRate then vent\.fire\.Rate = fireRate end/);
   assert.match(shipFire,/if vent\.soot\.Rate ~= sootRate then vent\.soot\.Rate = sootRate end/);
@@ -1941,7 +1944,7 @@ test('Mare naval cinematic VFX keeps server outcome and mobile emission budgets'
   assert.match(battle,/FX\.boardZoom \+=/,'boarding cinematic transitions smoothly');
   assert.match(battle,/local cameraFov = \(if opts\.cardOnly then \(if MOBILE_VFX then 73 else 75\) else \(if MOBILE_VFX then 69 else 71\)\) - kick \* 0\.6 \+ math\.min\(shake, 2\.5\) \* 2 \+ \(me\.speed \/ myTop\) \* 5 \+ killZoom - FX\.boardZoom \* \(17 \+ math\.clamp\(me\.fx\.stage or 2, 1, 6\) \* 0\.6\)/,'boarding zoom stays tier-scaled while mobile and desktop preserve independent camera limits');
   assert.match(battle,/if cam\.FieldOfView ~= cameraFov then cam\.FieldOfView = cameraFov end/);
-  assert.match(battle,/for i = 1, \(if MOBILE_VFX then 1 elseif stage <= 2 then 1 elseif stage <= 4 then 2 else 3\) do/,'mobile deck fires stay capped and desktop ship tiers scale');
+  assert.match(battle,/for i = 1, \(if \(Pose\.visualTier\(\) <= 2\) then 1 elseif stage <= 2 then 1 elseif stage <= 4 then 2 else 3\) do/,'mobile deck fires stay capped and desktop ship tiers scale');
   assert.match(battle,/if MOBILE_VFX then 28 else 40/,'mobile range outline has bounded parts');
   assert.match(battle,/local inRange = d < cannon\.range/,'live gun-fire range is unchanged');
   assert.match(battle,/rtDamage\(false, base \* acc\)/,'existing damage authority is unchanged');
@@ -2193,16 +2196,16 @@ test('Mare registered 36 ship models have seven regional battle signatures and s
   assert.match(battle,/FX_PROFILES\[blueprint\.id\] = style/,'blueprint id drives visual profile');
   assert.match(battle,/blueprint\.existingId and not FX_PROFILES\[blueprint\.existingId\]/,'legacy save id is preserved');
   assert.match(battle,/AssetIds\["Naval\/" \.\. shipId \.\. "-v5"\]/,'only registered V5 IDs can select combat models');
-  assert.match(battle,/if MOBILE_VFX and AssetIds\["Naval\/" \.\. light\] then light/,'touch devices prefer registered light model');
+  assert.match(battle,/if Pose\.visualTier\(\) <= 2 and AssetIds\["Naval\/" \.\. light\] then light else shipId \.\. "-v5"/,'low measured quality prefers registered light model; full model fallback retained');
   assert.match(battle,/local flightDelta = to - from\s*FX\.muzzle\(from, flightDelta\.Unit, style, nc\)/,'existing cannon profile is passed to visual effect');
   assert.match(battle,/FX\.impact\(to, nc\.ball, style, nc\)/,'impact uses current weapon profile');
   assert.match(battle,/local power = nc\.ball \* \(splashScale or 1\)\s*if MOBILE_VFX and splashScale and splashScale < 0\.8 then\s*FX\.waterColumn\(Vector3\.new\(to\.X, ORIGIN\.Y \+ 0\.35, to\.Z\), style, power\)\s*else\s*local flight = Vector3\.new\(velocity\.X, 0, velocity\.Z\)\s*FX\.splash\(to, style, power, if flight\.Magnitude > 0 then flight\.Unit else nil\)/);
   assert.match(battle,/FX\.flame\(ORIGIN \+ sunk\.pos \+ Vector3\.new\(0, 6 - k \* 8, 0\), 4\.8, sunk\.fx\)/);
   assert.match(battle,/function FX\.waterColumn\(pos, profile, power\)/);
   assert.match(battle,/function FX\.shipFire\(sh, key, hp, now\)/);
-  assert.match(battle,/for i = 1, \(if MOBILE_VFX then 1 elseif stage <= 2 then 1 elseif stage <= 4 then 2 else 3\) do/);
-  assert.match(battle,/local density = if MOBILE_VFX then 0\.56 else 1/,'mobile cannon particle budget stays below desktop');
-  assert.match(battle,/local density = if MOBILE_VFX then 0\.5 else 1/,'secondary mobile particle budget remains at half desktop');
+  assert.match(battle,/for i = 1, \(if \(Pose\.visualTier\(\) <= 2\) then 1 elseif stage <= 2 then 1 elseif stage <= 4 then 2 else 3\) do/);
+  assert.match(battle,/local density = if \(Pose\.visualTier\(\) <= 2\) then 0\.56 else 1/,'mobile cannon particle budget stays below desktop');
+  assert.match(battle,/local density = if \(Pose\.visualTier\(\) <= 2\) then 0\.5 else 1/,'secondary mobile particle budget remains at half desktop');
   assert.match(battle,/local waveBoost = if wakeMood == "storm" then 1\.45 elseif wakeMood == "rain" then 1\.18 else 1/,'wake strength follows weather');
   assert.match(battle,/FX\.wake\(me, "me", now, waveBoost\)/,'existing wake loop remains in place');
   assert.match(battle,/FX\.wake\(foe, "foe", now, waveBoost\)/,'enemy wake uses the same weather');
