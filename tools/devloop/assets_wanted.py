@@ -2055,6 +2055,21 @@ def render_animal_review_candidates(report, out):
                 and observation.get("registrationApproved") is False
                 and observation.get("visualQualityApproved") is False):
             row["sourceVisualObservation"] = observation
+            # 기존 장부의 정확히 동일한 완성품 승인만 보존한다. 새 관찰 실패나 해시 변경은 승인으로 승격하지 않는다.
+            approval = old.get("sourceVisualContentReview", {})
+            if (row.get("sceneKind") in ("Town", "Naval", "Terrain")
+                    and row.get("regionalAdaptationRequired") is not True
+                    and observation.get("state") == "SOURCE_VISUAL_OBSERVED_ONLY"
+                    and observation.get("subjectMatch") is True and observation.get("contentSafe") is True
+                    and observation.get("silhouetteClear") is True and observation.get("uncertain") is False
+                    and approval.get("reviewScope") == "SOURCE_REGISTRATION_ONLY"
+                    and approval.get("reviewer") == "vibe" and approval.get("method") == "VIBE_AGENT_VISUAL_REVIEW"
+                    and approval.get("registrationApproved") is True and approval.get("nativeRuntimeVerified") is False
+                    and approval.get("sourceSha256") == row["sourceSha256"] == observation.get("sourceMemberSha256")
+                    and row.get("targets") == [approval.get("targetAssetKey")]
+                    and approval.get("targetAssetKey") == observation.get("targetAssetKey")
+                    and all(approval.get(k) == observation.get(k) for k in ("sourceRevision", "frameSha256", "responseSha256"))):
+                row["sourceVisualContentReview"] = approval
         # 이전 개선 비교는 기록만 보존하고 현재 파일/렌더 또는 승인으로 사용하지 않는다.
         previous_quality = old.get("qualityCandidate", {})
         comparison = previous_quality.get("comparison") or old.get("lastQualityComparison")
