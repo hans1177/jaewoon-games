@@ -102,10 +102,10 @@ jobs:
             branch=$(jq -r .head.ref <<< "$pr")
             sha=$(jq -r .head.sha <<< "$pr")
             body=$(jq -r .body <<< "$pr")
-            meta=$(grep -E '^BRAIN_VISUAL=[a-f0-9]{40} gemini:[A-Za-z0-9_.-]+ [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){1,2}$' <<< "$body" || true)
+            meta=$(grep -E '^(BRAIN_VISUAL=[a-f0-9]{40} gemini:[A-Za-z0-9_.-]+ [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){1,2}|BRAIN_CAPTURE=[a-f0-9]{40} vibe-local [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){3})$' <<< "$body" || true)
             scenario=$(grep -E '^STUDIO_RETEST=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+\.json [a-f0-9]{64} [1-9][0-9]{4,14}$' <<< "$body" || true)
             [[ -n "$meta" && -n "$scenario" && "$meta" != *$'\n'* && "$scenario" != *$'\n'* ]] || continue
-            read -r base author response labels <<< "${meta#BRAIN_VISUAL=}"
+            read -r base author response labels <<< "${meta#*=}"
             read -r script hash original <<< "${scenario#STUDIO_RETEST=}"
             if [[ "$base" != "$main" ]]; then echo "BRAIN_VISUAL_STALE_BASE=$branch"; continue; fi
             ready=yes
@@ -270,12 +270,13 @@ jobs:
           if [[ -n "$retest" ]]; then body="$body"$'\n\n'"$retest"; fi
           visual=$(node -e 'const r=require("./build/brain-result.json"),v=r.visualEvidence;if(r.kind==="visual"&&v&&/^[a-f0-9]{40}$/.test(v.sourceRevision)&&/^[a-f0-9]{64}$/.test(v.responseSha256)&&/^gemini:[A-Za-z0-9_.-]+$/.test(r.provider)&&Array.isArray(v.labels)&&v.labels.length>=2&&v.labels.length<=3&&v.labels.every(x=>/^[A-Za-z0-9_-]{1,80}$/.test(x)))process.stdout.write("BRAIN_VISUAL="+v.sourceRevision+" "+r.provider+" "+v.responseSha256+" "+v.labels.join(","))')
           if [[ -n "$visual" ]]; then body="$body"$'\n\n'"$visual"; fi
+          capture=$(node -e 'const r=require("./build/brain-result.json"),v=r.captureEvidence;if(r.provider==="vibe-local"&&r.kind==="visual"&&v&&/^[a-f0-9]{40}$/.test(v.sourceRevision)&&/^[a-f0-9]{64}$/.test(v.proofSha256)&&v.labels.length===4&&new Set(v.labels).size===4&&v.labels.every(x=>/^[A-Za-z0-9_-]{1,80}$/.test(x)))process.stdout.write("BRAIN_CAPTURE="+v.sourceRevision+" vibe-local "+v.proofSha256+" "+v.labels.join(","))')
+          if [[ -n "$capture" ]]; then body="$body"$'\n\n'"$capture"; fi
           pr=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pulls" -f title="fix(vibe-brain): ${summary}" -f head="$branch" -f base=main -f body="$body" --jq .number)
           echo "PR #$pr"
           if [[ "$fp" == *:visual:* ]]; then
-            if [[ "$prov" == vibe-local ]]; then echo "BRAIN_LOCAL_VISUAL=INDEPENDENT_REVIEW_REQUIRED"
-            elif [[ "${MERGE_ON:-off}" != on ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=OWNER_SWITCH_OFF"
-            elif [[ -z "$retest" || -z "$visual" ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=BASELINE_UNVERIFIED"
+            if [[ "${MERGE_ON:-off}" != on ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=OWNER_SWITCH_OFF"
+            elif [[ -z "$retest" || ( -z "$visual" && -z "$capture" ) ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=BASELINE_UNVERIFIED"
             else
               echo "BRAIN_VISUAL_AUTO_MERGE=QUEUED_EXISTING_QA:$pr"
             fi
