@@ -1391,7 +1391,7 @@ def verify_polyhaven_source_pack(data, proof):
         for name, row in members.items():
             if (not re.fullmatch(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:gltf|bin|png|jpg|jpeg)", name)
                     or any(part in ("", ".", "..") for part in name.split("/"))
-                    or not re.fullmatch(r"https://dl\.polyhaven\.org/file/ph-assets/Models/[A-Za-z0-9_./%-]+", row["url"])
+                    or not re.fullmatch(r"https://dl\.polyhaven\.(?:org|com)/file/ph-assets/Models/[A-Za-z0-9_./-]+", row["url"])
                     or any(part in (".", "..") for part in row["url"].split("/"))
                     or not 0 < row["bytes"] <= 19_000_000 or z.getinfo(name).file_size != row["bytes"]):
                 raise ValueError("POLYHAVEN_PACK_MEMBER")
@@ -1411,6 +1411,35 @@ def verify_polyhaven_source_pack(data, proof):
     return True
 
 
+def verify_ambientcg_source_pack(data, proof, material):
+    if (material.get("id") != "Wood062" or material.get("license") != "CC0-1.0"
+            or material.get("sourceUrl") != "https://ambientcg.com/a/Wood062"
+            or material.get("licenseEvidenceUrl") != "https://docs.ambientcg.com/license/"
+            or proof.get("sourceAcquisition") != "AMBIENTCG_PINNED_MATERIAL_HELD_ONLY"
+            or proof.get("source") != "https://ambientcg.com/get?file=Wood062_1K-PNG.zip"
+            or proof.get("sourcePage") != material["sourceUrl"] or proof.get("licenseEvidenceUrl") != material["licenseEvidenceUrl"]
+            or proof.get("license") != "CC0-1.0"
+            or any(proof.get(k) is not False for k in ("registrationApproved","visualQualityApproved","actualRobloxRuntimeVerified"))
+            or not 0 < len(data) <= 32_000_000
+            or proof.get("bytes") != len(data) or material["sourceArchiveBytes"] != len(data)
+            or proof.get("sourceSha256") != material["sourceArchiveSha256"]
+            or hashlib.sha256(data).hexdigest() != material["sourceArchiveSha256"]):
+        raise ValueError("AMBIENTCG_PACK_PROOF")
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        if len(z.namelist()) != len(set(z.namelist())) or len(z.namelist()) > 32 or sum(i.file_size for i in z.infolist()) > 100_000_000:
+            raise ValueError("AMBIENTCG_PACK_LAYOUT")
+        if not {"color","normal","roughness"}.issubset(material["maps"]):
+            raise ValueError("AMBIENTCG_MAP_MISSING")
+        for row in material["maps"].values():
+            name = row["sourceArchiveEntry"]
+            if not re.fullmatch(r"Wood062_1K-PNG_[A-Za-z]+\.png",name) or not 0 < row["bytes"] <= 16_000_000 or z.getinfo(name).file_size != row["bytes"]:
+                raise ValueError("AMBIENTCG_MAP_LAYOUT")
+            body=z.read(name)
+            if not body.startswith(b"\x89PNG\r\n\x1a\n") or hashlib.sha256(body).hexdigest()!=row["sha256"]:
+                raise ValueError("AMBIENTCG_MAP_HASH")
+    return True
+
+
 def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen):
     # 정확한 항구 창고·시장 소품 수요에 한해서만 제작자 원본을 수급한다.
     targets = sorted("Town/" + key for key, kind in scene_targets.items()
@@ -1420,6 +1449,7 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
     sources = report.setdefault("officialSceneSources", {})
     # 공용 ambientCG 원본은 동일 체크아웃에서 검증해 재사용하고 재다운로드하지 않는다.
     # 해당 원본은 재질 후보일 뿐 메시·UV 적용/등록 승인이 아니다.
+    manifest = {}
     try:
         path = "assets/roblox/common-materials-v1/manifest.json"
         manifest = json.loads(subprocess.check_output(["git", "show", "HEAD:" + path], timeout=30, stderr=subprocess.DEVNULL))
@@ -1446,12 +1476,72 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
     except (OSError, ValueError, KeyError, TypeError, StopIteration, subprocess.SubprocessError):
         sources["ambientCG"] = {"state":"EXISTING_SOURCE_UNAVAILABLE", "registrationApproved":False}
         print("MARE_AMBIENTCG_ORIGINAL_REUSE_UNAVAILABLE")
+        # 공용 재질 바이트가 빠진 경우에만 동일 공식 원본 ZIP을 복구한다.
+        # 공용 원장의 해시와 크기가 정확히 일치해야 하며, 임의 신규 재질로 바꾸지 않는다.
+        if report["downloadAttempts"] < 3:
+            material_dir = os.path.join(root, "assets", "inbox-hold", "Materials")
+            archive_path = os.path.join(material_dir, "ambientcg-Wood062.zip")
+            proof_path = archive_path + ".license.json"
+            try:
+                import urllib.request
+                import urllib.parse
+                import urllib.error
+                material = next(row for row in manifest["materials"] if row["id"] == "Wood062")
+                if (material["license"] != "CC0-1.0"
+                        or material["sourceUrl"] != "https://ambientcg.com/a/Wood062"
+                        or material["licenseEvidenceUrl"] != "https://docs.ambientcg.com/license/"
+                        or material["downloadUrl"] != "https://ambientcg.com/get?file=Wood062_1K-PNG.zip"
+                        or not re.fullmatch(r"[a-f0-9]{64}", material["sourceArchiveSha256"])
+                        or not 0 < material["sourceArchiveBytes"] <= 32_000_000
+                        or material["sourceArchiveSha256"] in blocked_hashes
+                        or any(os.path.islink(p) or p in blocked_paths for p in (material_dir,archive_path,proof_path))):
+                    raise ValueError("AMBIENTCG_RECOVERY_POLICY")
+                if os.path.lexists(archive_path) or os.path.lexists(proof_path):
+                    proof = read_json(proof_path)
+                    if os.path.getsize(archive_path) != material["sourceArchiveBytes"]:
+                        raise ValueError("AMBIENTCG_RECOVERY_SIZE")
+                    with open(archive_path,"rb") as f:
+                        data = f.read(32_000_001)
+                    if not verify_ambientcg_source_pack(data,proof,material):
+                        raise ValueError("AMBIENTCG_RECOVERY_PROOF")
+                else:
+                    report["downloadAttempts"] += 1
+                    class MaterialRedirect(urllib.request.HTTPRedirectHandler):
+                        def redirect_request(self, req, fp, code, msg, headers, newurl):
+                            url = urllib.parse.urlsplit(newurl)
+                            if (url.scheme != "https" or url.netloc not in ("ambientcg.com","download.ambientcg.com","cdn.ambientcg.com")
+                                    or url.fragment or not url.path.endswith("/Wood062_1K-PNG.zip")):
+                                raise ValueError("AMBIENTCG_REDIRECT_REJECTED")
+                            return super().redirect_request(req,fp,code,msg,headers,newurl)
+                    opener = urllib.request.build_opener(MaterialRedirect())
+                    request = urllib.request.Request(material["downloadUrl"],headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
+                    with opener.open(request,timeout=40) as response:
+                        if response.status != 200:
+                            raise ValueError("AMBIENTCG_HTTP")
+                        data = response.read(material["sourceArchiveBytes"]+1)
+                    proof = {"sourceAcquisition":"AMBIENTCG_PINNED_MATERIAL_HELD_ONLY",
+                             "source":material["downloadUrl"],"sourcePage":material["sourceUrl"],
+                             "licenseEvidenceUrl":material["licenseEvidenceUrl"],"license":"CC0-1.0",
+                             "author":"ambientCG","sourceSha256":material["sourceArchiveSha256"],
+                             "bytes":material["sourceArchiveBytes"],"registrationApproved":False,
+                             "visualQualityApproved":False,"actualRobloxRuntimeVerified":False}
+                    verify_ambientcg_source_pack(data,proof,material)
+                    os.makedirs(material_dir,exist_ok=True)
+                    with open(archive_path,"xb") as f: f.write(data)
+                    with open(proof_path,"x",encoding="utf-8") as f:
+                        json.dump(proof,f,indent=2); f.write("\n")
+                    report["newOriginals"].append(archive_path)
+                sources["ambientCG"] = {"state":"HELD_PINNED_MATERIAL_BYTES_VERIFIED","source":archive_path,
+                                        "sourceSha256":proof["sourceSha256"],"registrationApproved":False}
+                print("MARE_AMBIENTCG_PINNED_ORIGINAL_HELD Wood062")
+            except (OSError, ValueError, KeyError, TypeError, NameError, StopIteration, zipfile.BadZipFile):
+                print("MARE_AMBIENTCG_PINNED_ORIGINAL_RETRY Wood062")
 
     import http.client
     import urllib.parse
     def read_public(url, limit):
         parsed = urllib.parse.urlsplit(url)
-        if (parsed.scheme != "https" or parsed.netloc not in ("api.polyhaven.com","dl.polyhaven.org")
+        if (parsed.scheme != "https" or parsed.netloc not in ("api.polyhaven.com","dl.polyhaven.org","dl.polyhaven.com")
                 or parsed.fragment or parsed.query):
             raise ValueError("POLYHAVEN_HOST")
         conn = http.client.HTTPSConnection(parsed.netloc, timeout=25)
@@ -1517,7 +1607,7 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                     url, size, md5 = row["url"], row["size"], row["md5"]
                     if (not re.fullmatch(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:gltf|bin|png|jpg|jpeg)",name)
                             or any(part in (".","..","") for part in name.split("/"))
-                            or not re.fullmatch(r"https://dl\.polyhaven\.org/file/ph-assets/Models/[A-Za-z0-9_./%-]+",url)
+                            or not re.fullmatch(r"https://dl\.polyhaven\.(?:org|com)/file/ph-assets/Models/[A-Za-z0-9_./-]+",url)
                             or any(part in (".","..") for part in url.split("/"))
                             or type(size) is not int or not 0 < size <= 19_000_000
                             or not re.fullmatch(r"[a-fA-F0-9]{32}",md5)):
@@ -1534,7 +1624,7 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                 raise ValueError("POLYHAVEN_PACK_DUPLICATE")
             proof = {"publisherAssetId":asset,"sourceAcquisition":"POLYHAVEN_SOURCE_PACK_HELD_ONLY",
                      "source":"https://polyhaven.com/a/"+asset,"sourcePage":"https://polyhaven.com/a/"+asset,
-                     "author":"James Ray Cock" if asset=="wooden_crate_01" else "Poly Haven contributors",
+                     "author":"Poly Haven (individual creator verification pending)",
                      "apiCredit":"Powered by Poly Haven","license":"CC0-1.0","commercialUseAllowed":True,
                      "licenseEvidenceUrl":"https://polyhaven.com/license","sourceSha256":digest,"bytes":len(data),
                      "publisherManifestSha256":hashlib.sha256(raw).hexdigest(),"modelMember":model_name,"members":members,
