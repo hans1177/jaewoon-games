@@ -125,7 +125,7 @@ def maintenance_ready(repo):
         head, base = pr.get("head") or {}, pr.get("base") or {}
         sha = head.get("sha", "")
         base_sha = base.get("sha", "")
-        if (pr.get("state") != "open" or pr.get("draft") or pr.get("mergeable_state") not in ("clean", "behind")
+        if (pr.get("state") != "open" or pr.get("draft") or pr.get("mergeable_state") not in ("clean", "behind", "unstable", "unknown")
                 or (pr.get("user") or {}).get("login") != "hans1177"
                 or (head.get("repo") or {}).get("full_name") != repo
                 or (base.get("repo") or {}).get("full_name") != repo or base.get("ref") != "main"
@@ -158,8 +158,10 @@ def maintenance_ready(repo):
             continue
         if not mare and pr.get("mergeable_state") != "clean":
             continue
+        print(f"MAINTENANCE_AUTO_MERGE_CANDIDATE={n}:{pr.get('mergeable_state')}")
         rc, data = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={sha}&per_page=100")
-        if rc or data.get("total_count", 0) > 100:
+        if rc or not isinstance(data.get("workflow_runs"), list) or data.get("total_count", 0) > 100:
+            print(f"MAINTENANCE_AUTO_MERGE_RUNS_UNVERIFIED={n}")
             continue
         latest = {}
         prior = {}
@@ -195,9 +197,10 @@ def maintenance_ready(repo):
                 brc, main = gh(f"repos/{repo}/git/ref/heads/main")
                 if (not rc and not brc and current.get("state")=="open" and current.get("mergeable_state") in ("clean","behind")
                         and (current.get("head") or {}).get("sha")==sha and (current.get("base") or {}).get("sha")==base_sha
-                        and (main.get("object") or {}).get("sha")==base_sha):
-                    # PR base가 바뀌었어도 실제 head에 이미 main이 포함되었다면 update-branch는 no-op일 수 있다.
-                    rc, comparison = gh(f"repos/{repo}/compare/{base_sha}...{sha}")
+                        and re.fullmatch(r"[a-f0-9]{40}", (main.get("object") or {}).get("sha",""))):
+                    # PR 응답의 과거 base가 아니라 실제 main과 비교한다.
+                    live_main = main["object"]["sha"]
+                    rc, comparison = gh(f"repos/{repo}/compare/{live_main}...{sha}")
                     if not rc and comparison.get("behind_by",0)>0:
                         code,_ = gh(f"repos/{repo}/pulls/{n}/update-branch","PUT",{"expected_head_sha":sha})
                         print(f"MAINTENANCE_AUTO_MERGE_BASE_REFRESH={n}:{'REQUESTED' if not code else 'FAILED'}")
@@ -211,6 +214,18 @@ def maintenance_ready(repo):
                 or (current.get("base") or {}).get("sha") != base_sha
                 or (main.get("object") or {}).get("sha") != base_sha):
             print(f"MAINTENANCE_AUTO_MERGE_STALE={n}")
+            # 정확한 기존 검사 전부가 통과했어도 main이 전진하면 병합하지 않는다.
+            live_main = (main.get("object") or {}).get("sha","") if not brc else ""
+            if (mare and not rc and current.get("state")=="open" and not current.get("draft")
+                    and current.get("mergeable_state") in ("clean","behind")
+                    and (current.get("head") or {}).get("sha")==sha
+                    and (current.get("base") or {}).get("ref")=="main"
+                    and (current.get("base") or {}).get("sha")==base_sha
+                    and re.fullmatch(r"[a-f0-9]{40}",live_main) and live_main!=base_sha):
+                crc, comparison = gh(f"repos/{repo}/compare/{live_main}...{sha}")
+                if not crc and comparison.get("behind_by",0)>0:
+                    code,_ = gh(f"repos/{repo}/pulls/{n}/update-branch","PUT",{"expected_head_sha":sha})
+                    print(f"MAINTENANCE_AUTO_MERGE_BASE_REFRESH={n}:{'REQUESTED' if not code else 'FAILED'}")
             continue
         rc, merged = gh(f"repos/{repo}/pulls/{n}/merge", "PUT", {"merge_method": "squash", "sha": sha})
         if rc or not merged.get("merged") or not re.fullmatch(r"[a-f0-9]{40}", merged.get("sha", "")):
