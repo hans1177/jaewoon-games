@@ -653,6 +653,56 @@ test('exact Studio retest hashes an inert local file and validates archived orig
   assert.ok(dispatch.includes('STUDIO_EXACT_RETEST_UNVERIFIED=ORIGINAL_EVIDENCE_MISSING'));
 });
 
+test('병합기 경량 QA: 정확한 단독 변경만 허용하고 보호 검사를 유지한다', () => {
+  const workflow = fs.readFileSync('.github/workflows/vibe-qa.yml','utf8');
+  const block = workflow.split('      - name: Resolve exact development QA scope\n')[1].split('\n      - name:')[0];
+  const script = block.split('        run: |\n')[1].split('\n').map(line=>line.replace(/^          /,'')).join('\n');
+  const runnerPath = 'roblox-games/mare-essentia/tests/run.sh';
+  const known = 'tools/devloop/merge_train.py';
+  const root = mkRoot({[runnerPath]:fs.readFileSync(runnerPath,'utf8'),[known]:'original\n','qa/vibe-brain.test.mjs':'original\n','.github/workflows/vibe-qa.yml':'original\n','.github/workflows/vibe-brain.yml':'original\n','assets/game-session.js':'original\n'});
+  const git = (...args)=>execFileSync('git',args,{cwd:root,stdio:['ignore','pipe','pipe']}).toString().trim();
+  try {
+    git('init','-q'); git('config','user.email','qa@example.invalid'); git('config','user.name','QA');
+    git('add','.'); git('commit','-qm','base');
+    const base=git('rev-parse','HEAD');
+    const temp=path.join(root,'.git','qa-tmp'); fs.mkdirSync(temp);
+    const output=path.join(temp,'output');
+    function verify(changes, expected, invalid=false, event='push') {
+      git('checkout','--detach',base);
+      for (const [name,content] of Object.entries(changes)) {
+        const file=path.join(root,name);
+        if(content===null) fs.unlinkSync(file); else {fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,content);}
+      }
+      git('add','.');git('commit','-qm','candidate');
+      const candidate=git('rev-parse','HEAD');
+      if(event==='pull_request') {
+        git('checkout','--detach',base);
+        git('merge','--no-ff','-m','synthetic',candidate);
+      }
+      const head=git('rev-parse','HEAD');
+      fs.writeFileSync(output,'');
+      execFileSync('bash',['-c',script],{cwd:root,env:{...process.env,GITHUB_EVENT_NAME:event,PR_HEAD:event==='pull_request'?candidate:'',PR_BASE:invalid?'0'.repeat(40):base,PUSH_BEFORE:invalid?'0'.repeat(40):base,EVENT_SHA:head,RUNNER_TEMP:temp,GITHUB_OUTPUT:output},stdio:'pipe'});
+      assert.equal(fs.readFileSync(output,'utf8').trim(),'mode='+expected);
+    }
+    verify({[known]:'changed\n'},'maintenance');
+    verify({[known]:'changed\n','qa/vibe-brain.test.mjs':'changed\n'},'maintenance',false,'pull_request');
+    verify({'.github/workflows/vibe-brain.yml':'changed\n'},'maintenance');
+    verify({[known]:'changed\n','assets/game-session.js':'changed\n'},'full');
+    verify({[known]:'changed\n','.github/workflows/vibe-qa.yml':'changed\n'},'full');
+    verify({[known]:null},'full');
+    verify({[known]:'changed\n','tools/unknown.py':'new\n'},'full');
+    verify({'qa/vibe-brain.test.mjs':'changed\n'},'full');
+    verify({[known]:'changed\n'},'full',true);
+    verify({[known]:'changed\n'},'full',true,'pull_request');
+    verify({[known]:'changed\n'},'full',false,'workflow_dispatch');
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+  for(const name of ['Test recursive development AI protection','Test game kit and session restore','Run integrated regression','Repository hygiene','Test art asset rights gate','Validate changed Roblox source synchronization and package binding']){
+    const step=workflow.split('      - name: '+name+'\n')[1].split('\n      - name:')[0];
+    assert.doesNotMatch(step,/^        if:.*maintenance/m);
+  }
+  assert.match(workflow,/grep -Fxq .*tools\/devloop\/merge_train\.py/);
+});
+
 // 기존 자동 화면 순환의 실제 후보 검증 및 안전 조건.
 test('바이브 자동 병합: 수동 승인 없이 검사 결과·범위·최신 본판으로 결정', () => {
   const brain = fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
