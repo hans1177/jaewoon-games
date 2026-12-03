@@ -5372,3 +5372,29 @@ test('latest private Studio gallery keeps separate target states and rejects sta
     assert.match(workflow,/STUDIO_LATEST_GALLERY=LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED/);
   }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 });
+
+test('Mare independent per-port data assertions continue without additional screenshot or false pass',()=>{
+  const script=fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs','utf8');
+  const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
+  const decide=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return {collectAndContinue,independentPortData};');
+  let ports=0,assertions=0;
+  for(const [i,row] of steps.entries()){
+    if(!/^-- \[항구 (위치|교역|문화권|고유 외형)\]/.test(row.code||''))continue;
+    ports++;
+    for(const [,marker] of row.code.matchAll(/'(PORT_(?:GEO|TRADE|CULTURE|APPEARANCE)_[A-Z_]+:[a-z0-9_]+)'/g)){
+      if(marker.includes('_PASS:'))continue;
+      const msg='AssistantCommand:12: '+marker;
+      assert.equal(decide(msg,steps,i,row,true,false,true).independentPortData,true,marker);
+      assert.equal(decide(msg,steps,i,row,true,false,true).collectAndContinue,true,marker);
+      assert.equal(decide(msg+' MCP timeout: tools/call',steps,i,row,true,false,true).collectAndContinue,false);
+      assert.equal(decide(msg,steps,i,{...row,code:row.code+' workspace:Destroy()'},true,false,true).collectAndContinue,false);
+      assert.equal(decide(msg,steps,i,row,true,false,false).collectAndContinue,false);
+      assertions++;
+    }
+  }
+  assert.equal(ports,724);
+  assert.ok(assertions>=724);
+  assert.ok(script.includes('report.errors.push('));
+  assert.ok(script.includes('if(collectAndContinue&&(independentRuntime||reviewedMenuDiagnostic||recoverableMotion||fieldControllerReleased))'));
+});
