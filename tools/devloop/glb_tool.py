@@ -1526,7 +1526,7 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
 
 
 # [자체 제작 헤어] 기존 승인 원본 가공과 구분한 미등록 장식 채널 보완.
-def refine_resident_trim(src, out, game):
+def refine_resident_trim(src, out, game, geometry=False):
     import copy
     from PIL import Image
     src, out, game = Path(src).resolve(), Path(out).resolve(), Path(game).resolve()
@@ -1539,9 +1539,10 @@ def refine_resident_trim(src, out, game):
         "hair_nordic_female": {"hair_trim_hair_nordic_female": "wool"},
         "hair_nordic_male": {"hair_trim_hair_nordic_male": "wool"},
     }
+    eligible = {"outfit_italy_vest_female", "outfit_italy_vest_male"} if geometry else targets
     hold = (game / "assets/inbox-hold/People").resolve()
-    if game != (root / "roblox-games/mare-essentia").resolve() or src.parent != (game / "assets/people").resolve() or src.stem not in targets or src.suffix != ".glb":
-        raise ValueError("지정된 자체 제작 헤어 원본만 허용")
+    if game != (root / "roblox-games/mare-essentia").resolve() or src.parent != (game / "assets/people").resolve() or src.stem not in eligible or src.suffix != ".glb":
+        raise ValueError("지정된 자체 제작 주민 원본만 허용")
     if hold not in out.parents or out.name != src.name or out.exists() or Path(str(out)+".license.json").exists():
         raise ValueError("검수 보관 후보만 허용, 덮어쓰기 금지")
     registry = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"]
@@ -1566,95 +1567,190 @@ def refine_resident_trim(src, out, game):
     g = Glb(raw)
     if len(g.j.get("buffers", []))!=1 or any("uri" in v for v in g.j["buffers"]) or any("bufferView" not in v for v in g.j.get("images", [])):
         raise ValueError("단일 내장 버퍼만 가공")
-    old, old_bin = copy.deepcopy(g.j), g.bin
-    prims = [p for mesh in g.j["meshes"] for p in mesh["primitives"]]
-    roles = {}
-    for mesh in g.j["meshes"]:
-        name = mesh.get("name")
-        if name in targets[src.stem]:
-            for p in mesh["primitives"]:
-                mi = p["material"]
-                if mi in roles and roles[mi]!=targets[src.stem][name]:
-                    raise ValueError("공유 장식 소재 충돌")
-                roles[mi] = targets[src.stem][name]
-    if len(roles)!=len(targets[src.stem]):
-        raise ValueError("원본 지정 장식 슬롯 불일치")
-    changes = []
-    for mi, role in sorted(roles.items()):
-        mat = g.j["materials"][mi]
-        pbr = mat["pbrMetallicRoughness"]
-        selected = [p for p in prims if p["material"]==mi]
-        if (not mat.get("name","").startswith("hair_trim_") or not selected
-                or any("TEXCOORD_0" not in p["attributes"] for p in selected)
-                or "baseColorTexture" not in pbr or "normalTexture" in mat or "metallicRoughnessTexture" in pbr
-                or pbr.get("metallicFactor")!=0 or mat.get("alphaMode","OPAQUE")!="OPAQUE" or mat.get("extensions")):
-            raise ValueError("정상 채널 또는 다른 소재 수정 금지")
-        # 기존 색/거칠기 계수 보존, 비금속 미세 노멀 및 거칠기 배율만 추가.
-        size = 512
-        y,x = np.mgrid[:size,:size]/size
-        fine = np.random.default_rng(int(digest[:8],16)+mi).uniform(-1,1,(size,size))
-        phase = np.sin(2*np.pi*(x*3+y*2))
-        if role=="jade":
-            h=.08*fine+.08*np.sin(x*73+phase)*np.sin(y*65+phase)
-            relief,variation=.09,.012
-        elif role=="wood":
-            h=.48*np.sin(2*np.pi*(x*15+.8*np.sin(y*7)+phase*.25))+.14*fine
-            relief,variation=.20,.025
-        else:
-            h=.22*(np.sin(2*np.pi*x*48)+np.sin(2*np.pi*y*48))+.10*fine
-            relief,variation=(.23 if role=="wool" else .16),.035
-        dx=(np.roll(h,-1,1)-np.roll(h,1,1))*relief
-        dy=(np.roll(h,-1,0)-np.roll(h,1,0))*relief
-        normal=np.stack((-dx,-dy,np.ones_like(h)),axis=2)
-        normal/=np.linalg.norm(normal,axis=2,keepdims=True)
-        mr=np.stack((np.ones_like(h),np.clip(1-variation*(.5+.5*h),.93,1),np.zeros_like(h)),axis=2)
-        ids=[]
-        for label,arr in zip(("normal","roughmetal"),((normal+1)/2,mr)):
-            png=io.BytesIO()
-            Image.fromarray(np.rint(np.clip(arr,0,1)*255).astype(np.uint8),"RGB").save(png,"PNG",optimize=True)
-            vi=g.add_view(png.getvalue())
-            g.j["images"].append({"name":f"hair_trim_{mi}_{role}_{label}","mimeType":"image/png","bufferView":vi})
-            g.j["textures"].append({"source":len(g.j["images"])-1})
-            ids.append(len(g.j["textures"])-1)
-        mat["normalTexture"]={"index":ids[0]}
-        pbr["metallicRoughnessTexture"]={"index":ids[1]}
-        changes.append({"material":mi,"name":mat["name"],"role":role,"primitives":len(selected),"maps":2})
-    data=g.to_bytes()
-    new=Glb(data)
-    if not new.bin.startswith(old_bin) or len(data)>20_000_000:
-        raise ValueError("원본 바이너리 보존 실패")
-    for key in old:
-        if key not in ("buffers","bufferViews","images","textures","materials") and new.j[key]!=old[key]:
-            raise ValueError("원본 메시·UV·관절 변경")
-    for key in ("bufferViews","images","textures"):
-        if new.j[key][:len(old[key])]!=old[key]:
-            raise ValueError("정상 원본 텍스처 변경")
-    for i,material in enumerate(new.j["materials"]):
-        check=copy.deepcopy(material)
-        if i in roles:
-            check.pop("normalTexture")
-            check["pbrMetallicRoughness"].pop("metallicRoughnessTexture")
-        if check!=old["materials"][i]:
-            raise ValueError("원본 색상·기존 재질 변경")
-    for p in prims:
-        m=new.j["materials"][p["material"]]
-        if not ("TEXCOORD_0" in p["attributes"] and "baseColorTexture" in m["pbrMetallicRoughness"] and "metallicRoughnessTexture" in m["pbrMetallicRoughness"] and "normalTexture" in m):
-            raise ValueError("재질 누락 잔존")
-    before=Glb(raw)
-    va,fa,_=mesh_world_geometry(before,Scene(before))
-    vb,fb,_=mesh_world_geometry(new,Scene(new))
-    if not len(fb) or not np.array_equal(va,vb) or not np.array_equal(fa,fb):
-        raise ValueError("원본 형상·삼각형 검증 실패")
-    candidate_hash=hashlib.sha256(data).hexdigest()
-    if candidate_hash in blocked:
-        raise ValueError("차단 후보")
-    meta={"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","author":"ChatGPT",
-          "tool":"Local original GLB material-channel repair","date":"2026-12-02","ownerDirective":"2026-11-30","projectOriginal":True,"derived":True,
-          "parentSourceSha256":digest,"parentSourceGitBlobSha1":blob,"sourceSha256":candidate_hash,
-          "sourceGitBlobSha1":hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest(),
-          "bytes":len(data),"triangles":len(fb),"materials":changes,"originalGeometryAndTextureBytesPreserved":True,
-          "reviewStatus":"HOLD_PENDING_VISUAL_AND_R15_QA","registrationStatus":"HOLD_VISUAL_FIT_QA",
-          "visualQualityApproved":False,"historicalFitVerified":False,"nativeVisualQa":"UNVERIFIED","r15FitQa":"UNVERIFIED"}
+    if geometry:
+        # [자체 의상] 실제 원본의 정규 UV 격자만 축소한다. 둘레·장식·재질·노드와 원본은 보존한다.
+        if proof.get("reviewStatus") != "HOLD_PENDING_VISUAL_AND_R15_QA" or g.j.get("skins") or g.j.get("animations") or g.j.get("extensionsUsed"):
+            raise ValueError("미검수 정적 원본만 가공")
+        old = copy.deepcopy(g.j)
+        old_textures = [g.view_bytes(im["bufferView"]) for im in old["images"]]
+        before_count = sum(g.j["accessors"][p["indices"]]["count"]//3 for mesh in g.j["meshes"] for p in mesh["primitives"])
+        if before_count != proof.get("triangles") or before_count <= 10000:
+            raise ValueError("원본 삼각형 증빙 불일치 또는 이미 예산 충족")
+        targets_grid = {f"{name}_{side}" for name in ("linen","back","cut_velvet","embroidered_edge") for side in (-1,1)}
+        changes = []
+        for mesh in g.j["meshes"]:
+            name = mesh.get("name")
+            if name not in targets_grid:
+                continue
+            tube = name.startswith("embroidered_edge")
+            w,h = (10,82) if tube else (25,23)
+            if len(mesh["primitives"]) != 1:
+                raise ValueError("원본 격자 프리미티브 변경")
+            p = mesh["primitives"][0]
+            attrs = p["attributes"]
+            if p.get("mode",4)!=4 or p.get("targets") or p.get("extensions") or set(attrs)!={"POSITION","TEXCOORD_0"}:
+                raise ValueError("정규 정적 UV 격자만 허용")
+            pos, uv = g.accessor(attrs["POSITION"]), g.accessor(attrs["TEXCOORD_0"])
+            if pos.shape!=(w*h,3) or uv.shape!=(w*h,2) or not np.isfinite(pos).all() or not np.isfinite(uv).all():
+                raise ValueError("원본 격자 크기/좌표 불일치")
+            grid = uv.reshape(h,w,2)
+            if not np.allclose(grid[:,:,0],grid[0,:,0],atol=1e-6,rtol=0) or not np.allclose(grid[:,:,1],grid[:,0,1,None],atol=1e-6,rtol=0) or not np.all(np.diff(grid[0,:,0])>0) or not np.all(np.diff(grid[:,0,1])<0):
+                raise ValueError("원본 UV 격자 불일치")
+            def grid_faces(width,height):
+                faces=[]
+                for y in range(height-1):
+                    for x in range(width if tube else width-1):
+                        a=y*width+x; b=y*width+(x+1)%width; c=b+width; d=a+width
+                        faces.extend(((a,b,c),(a,c,d)))
+                return np.asarray(faces,dtype=np.int64)
+            faces = g.accessor(p["indices"]).astype(np.int64).reshape(-1,3)
+            expected = grid_faces(w,h)
+            reverse = np.array_equal(faces,expected[:,::-1])
+            if not reverse and not np.array_equal(faces,expected):
+                raise ValueError("원본 면 연결 불일치")
+            cols = list(range(w)) if tube else sorted(set(range(0,w,2))|{w-1})
+            rows = sorted(set(range(0,h,2))|{h-1})
+            selected = np.array([y*w+x for y in rows for x in cols])
+            new_pos,new_uv = pos[selected],uv[selected]
+            new_faces = grid_faces(len(cols),len(rows))
+            if reverse:
+                new_faces = new_faces[:,::-1]
+            max_error=0.
+            # 기존 모든 정점에서 새 삼각면의 같은 UV 좌표를 보간해 형상 오차를 직접 측정.
+            for yi in range(len(rows)-1):
+                y0,y1=rows[yi:yi+2]
+                for xi in range(len(cols)-1):
+                    x0,x1=cols[xi:xi+2]
+                    a,b,c,d=pos[[y0*w+x0,y0*w+x1,y1*w+x1,y1*w+x0]]
+                    for y in range(y0,y1+1):
+                        v=(y-y0)/(y1-y0)
+                        for x in range(x0,x1+1):
+                            u=(x-x0)/(x1-x0)
+                            q=(1-u)*a+(u-v)*b+v*c if u>=v else (1-v)*a+u*c+(v-u)*d
+                            max_error=max(max_error,float(np.linalg.norm(q-pos[y*w+x])))
+            # 튜브 둘레는 모든 정점을 유지하므로 이음새도 동일한 열을 사용한다.
+            old_faults,new_faults=mesh_faults(pos,faces),mesh_faults(new_pos,new_faces)
+            if (max_error>0.025 or new_faults["pieces"]!=old_faults["pieces"]
+                or any(new_faults[k]>old_faults[k] for k in ("degenerate","openEdges","nonManifold","flippedEdges","floatingBits"))
+                or np.max(np.abs(new_pos.min(0)-pos.min(0)))>0.025 or np.max(np.abs(new_pos.max(0)-pos.max(0)))>0.025):
+                raise ValueError("의상 격자 형상 보존 실패: "+name)
+            p["attributes"]={"POSITION":g.add_accessor(new_pos,5126,"VEC3",34962,minmax=True),"TEXCOORD_0":g.add_accessor(new_uv,5126,"VEC2",34962)}
+            p["indices"]=g.add_accessor(new_faces.reshape(-1),5123,"SCALAR",34963)
+            changes.append({"mesh":name,"before":len(faces),"after":len(new_faces),"maxSourceUnitDeviation":max_error})
+        if {x["mesh"] for x in changes}!=targets_grid or len(changes)!=len(targets_grid):
+            raise ValueError("지정된 의상 원본 부품 누락")
+        if not g.compact():
+            raise ValueError("미사용 원본 메시 정리 실패")
+        data=g.to_bytes()
+        new=Glb(data)
+        triangles=sum(new.j["accessors"][p["indices"]]["count"]//3 for mesh in new.j["meshes"] for p in mesh["primitives"])
+        if (not 0<triangles<=10000 or triangles!=before_count-sum(x["before"]-x["after"] for x in changes)
+            or new.j["materials"]!=old["materials"] or new.j["textures"]!=old["textures"]
+            or new.j["nodes"]!=old["nodes"] or new.j["scenes"]!=old["scenes"]
+            or [new.view_bytes(im["bufferView"]) for im in new.j["images"]]!=old_textures
+            or len(data)>20_000_000):
+            raise ValueError("의상 예산/재질/원본 장착 노드 보존 실패")
+        candidate_hash=hashlib.sha256(data).hexdigest()
+        if candidate_hash in blocked:
+            raise ValueError("차단 후보")
+        meta={"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","author":"ChatGPT",
+              "tool":"Local original GLB structured garment grid reduction","date":"2026-12-03","ownerDirective":"2026-11-30",
+              "projectOriginal":True,"derived":True,"parentSourceSha256":digest,"parentSourceGitBlobSha1":blob,
+              "sourceSha256":candidate_hash,"sourceGitBlobSha1":hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest(),
+              "bytes":len(data),"triangles":triangles,"parentTriangles":before_count,"geometryChanges":changes,
+              "originalTextureBytesPreserved":True,"attachmentNodesPreserved":True,
+              "reviewStatus":"HOLD_PENDING_VISUAL_AND_R15_QA","registrationStatus":"HOLD_VISUAL_FIT_QA",
+              "visualQualityApproved":False,"historicalFitVerified":False,"nativeVisualQa":"UNVERIFIED","r15FitQa":"UNVERIFIED"}
+    else:
+        old, old_bin = copy.deepcopy(g.j), g.bin
+        prims = [p for mesh in g.j["meshes"] for p in mesh["primitives"]]
+        roles = {}
+        for mesh in g.j["meshes"]:
+            name = mesh.get("name")
+            if name in targets[src.stem]:
+                for p in mesh["primitives"]:
+                    mi = p["material"]
+                    if mi in roles and roles[mi]!=targets[src.stem][name]:
+                        raise ValueError("공유 장식 소재 충돌")
+                    roles[mi] = targets[src.stem][name]
+        if len(roles)!=len(targets[src.stem]):
+            raise ValueError("원본 지정 장식 슬롯 불일치")
+        changes = []
+        for mi, role in sorted(roles.items()):
+            mat = g.j["materials"][mi]
+            pbr = mat["pbrMetallicRoughness"]
+            selected = [p for p in prims if p["material"]==mi]
+            if (not mat.get("name","").startswith("hair_trim_") or not selected
+                    or any("TEXCOORD_0" not in p["attributes"] for p in selected)
+                    or "baseColorTexture" not in pbr or "normalTexture" in mat or "metallicRoughnessTexture" in pbr
+                    or pbr.get("metallicFactor")!=0 or mat.get("alphaMode","OPAQUE")!="OPAQUE" or mat.get("extensions")):
+                raise ValueError("정상 채널 또는 다른 소재 수정 금지")
+            # 기존 색/거칠기 계수 보존, 비금속 미세 노멀 및 거칠기 배율만 추가.
+            size = 512
+            y,x = np.mgrid[:size,:size]/size
+            fine = np.random.default_rng(int(digest[:8],16)+mi).uniform(-1,1,(size,size))
+            phase = np.sin(2*np.pi*(x*3+y*2))
+            if role=="jade":
+                h=.08*fine+.08*np.sin(x*73+phase)*np.sin(y*65+phase)
+                relief,variation=.09,.012
+            elif role=="wood":
+                h=.48*np.sin(2*np.pi*(x*15+.8*np.sin(y*7)+phase*.25))+.14*fine
+                relief,variation=.20,.025
+            else:
+                h=.22*(np.sin(2*np.pi*x*48)+np.sin(2*np.pi*y*48))+.10*fine
+                relief,variation=(.23 if role=="wool" else .16),.035
+            dx=(np.roll(h,-1,1)-np.roll(h,1,1))*relief
+            dy=(np.roll(h,-1,0)-np.roll(h,1,0))*relief
+            normal=np.stack((-dx,-dy,np.ones_like(h)),axis=2)
+            normal/=np.linalg.norm(normal,axis=2,keepdims=True)
+            mr=np.stack((np.ones_like(h),np.clip(1-variation*(.5+.5*h),.93,1),np.zeros_like(h)),axis=2)
+            ids=[]
+            for label,arr in zip(("normal","roughmetal"),((normal+1)/2,mr)):
+                png=io.BytesIO()
+                Image.fromarray(np.rint(np.clip(arr,0,1)*255).astype(np.uint8),"RGB").save(png,"PNG",optimize=True)
+                vi=g.add_view(png.getvalue())
+                g.j["images"].append({"name":f"hair_trim_{mi}_{role}_{label}","mimeType":"image/png","bufferView":vi})
+                g.j["textures"].append({"source":len(g.j["images"])-1})
+                ids.append(len(g.j["textures"])-1)
+            mat["normalTexture"]={"index":ids[0]}
+            pbr["metallicRoughnessTexture"]={"index":ids[1]}
+            changes.append({"material":mi,"name":mat["name"],"role":role,"primitives":len(selected),"maps":2})
+        data=g.to_bytes()
+        new=Glb(data)
+        if not new.bin.startswith(old_bin) or len(data)>20_000_000:
+            raise ValueError("원본 바이너리 보존 실패")
+        for key in old:
+            if key not in ("buffers","bufferViews","images","textures","materials") and new.j[key]!=old[key]:
+                raise ValueError("원본 메시·UV·관절 변경")
+        for key in ("bufferViews","images","textures"):
+            if new.j[key][:len(old[key])]!=old[key]:
+                raise ValueError("정상 원본 텍스처 변경")
+        for i,material in enumerate(new.j["materials"]):
+            check=copy.deepcopy(material)
+            if i in roles:
+                check.pop("normalTexture")
+                check["pbrMetallicRoughness"].pop("metallicRoughnessTexture")
+            if check!=old["materials"][i]:
+                raise ValueError("원본 색상·기존 재질 변경")
+        for p in prims:
+            m=new.j["materials"][p["material"]]
+            if not ("TEXCOORD_0" in p["attributes"] and "baseColorTexture" in m["pbrMetallicRoughness"] and "metallicRoughnessTexture" in m["pbrMetallicRoughness"] and "normalTexture" in m):
+                raise ValueError("재질 누락 잔존")
+        before=Glb(raw)
+        va,fa,_=mesh_world_geometry(before,Scene(before))
+        vb,fb,_=mesh_world_geometry(new,Scene(new))
+        if not len(fb) or not np.array_equal(va,vb) or not np.array_equal(fa,fb):
+            raise ValueError("원본 형상·삼각형 검증 실패")
+        candidate_hash=hashlib.sha256(data).hexdigest()
+        if candidate_hash in blocked:
+            raise ValueError("차단 후보")
+        meta={"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","author":"ChatGPT",
+              "tool":"Local original GLB material-channel repair","date":"2026-12-02","ownerDirective":"2026-11-30","projectOriginal":True,"derived":True,
+              "parentSourceSha256":digest,"parentSourceGitBlobSha1":blob,"sourceSha256":candidate_hash,
+              "sourceGitBlobSha1":hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest(),
+              "bytes":len(data),"triangles":len(fb),"materials":changes,"originalGeometryAndTextureBytesPreserved":True,
+              "reviewStatus":"HOLD_PENDING_VISUAL_AND_R15_QA","registrationStatus":"HOLD_VISUAL_FIT_QA",
+              "visualQualityApproved":False,"historicalFitVerified":False,"nativeVisualQa":"UNVERIFIED","r15FitQa":"UNVERIFIED"}
     out.parent.mkdir(parents=True,exist_ok=True)
     with out.open("xb") as f:
         f.write(data)
@@ -1698,8 +1794,10 @@ def main(argv):
         return 0
     if cmd == "refine":
         try:
-            if "--resident-trim" in argv:
-                rep = refine_resident_trim(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"))
+            if "--resident-trim" in argv or "--resident-budget" in argv:
+                if "--resident-trim" in argv and "--resident-budget" in argv:
+                    raise ValueError("주민 가공 모드 중복")
+                rep = refine_resident_trim(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), geometry="--resident-budget" in argv)
                 print(json.dumps(rep, ensure_ascii=False, indent=2))
                 return 0
             materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(","))}
