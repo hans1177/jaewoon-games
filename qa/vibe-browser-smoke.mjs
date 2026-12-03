@@ -138,6 +138,8 @@ try{
    const finalWave=await game.evaluate(key=>JSON.parse(localStorage.getItem(key)),saveKey);
    assert.equal(finalWave.summons.RED,30,'CARD_WARS_WAVES_TOTAL_30');
 
+   // 잠식/분열: 4행 4열은 실제 보물상자이므로 비어 있는 4행 5열·5행 5열을 사용한다.
+   // 저장 검증을 우회하지 않고 실제 게임판 좌표와 복원 결과를 확인한다.
    // 잠식: 가장 가까운 아군이 즉사하고 같은 칸에 잠식 슬라임이 생성된다.
    await game.evaluate(([key,allies,enemies])=>{
     const saved=JSON.parse(localStorage.getItem(key));
@@ -145,18 +147,20 @@ try{
      lastWaveRound:0,enemyTurns:0,summons:{BLUE:1,RED:1},gold:{BLUE:250,RED:0},
      units:[...allies,...enemies]});
     localStorage.setItem(key,JSON.stringify(saved));
-   },[saveKey,[unit('qa-blue','SWORDSMAN','BLUE',5,4,100)],
-     [unit('qa-black','BLACK_SLIME','RED',4,4,270)]]);
+   },[saveKey,[unit('qa-blue','SWORDSMAN','BLUE',5,5,100)],
+     [unit('qa-black','BLACK_SLIME','RED',4,5,270)]]);
    await game.reload({waitUntil:'domcontentloaded'});
+   assert.equal(await game.locator('#board .cell').count(),120,'CARD_WARS_CORRUPTION_STAGE_RESTORE');
+   assert.equal(await game.locator('#board .cell').nth(34).evaluate(el=>el.classList.contains('blackSlimeCell')),true,'CARD_WARS_CORRUPTION_FIXTURE_RESTORE');
    await game.evaluate(()=>{Math.random=()=>0});
    await game.locator('#endTurn').click({timeout:12000});
    await game.waitForFunction(()=>{
     const s=JSON.parse(localStorage.getItem('card-grid-duel-progress-v1')||'null');
-    return s?.current==='BLUE'&&s.turn===3;
+    return s?.stage===10&&s.current==='BLUE'&&s.turn===3;
    },null,{timeout:20000});
    const corrupted=await game.evaluate(key=>JSON.parse(localStorage.getItem(key)),saveKey);
    assert.equal(corrupted.units.some(u=>u.side==='BLUE'),false,'CARD_WARS_CORRUPTION_INSTANT_KILL');
-   assert.equal(corrupted.units.filter(u=>u.card==='CORRUPTED_SLIME'&&u.r===5&&u.c===4).length,1,
+   assert.equal(corrupted.units.filter(u=>u.card==='CORRUPTED_SLIME'&&u.r===5&&u.c===5).length,1,
     'CARD_WARS_CORRUPTION_SPAWN');
 
    // 블랙 슬라임 처치 후 같은 자리에서 미니 블랙 슬라임 1마리만 생성된다.
@@ -166,14 +170,16 @@ try{
      lastWaveRound:0,enemyTurns:0,summons:{BLUE:1,RED:1},gold:{BLUE:250,RED:0},
      units:[...allies,...enemies]});
     localStorage.setItem(key,JSON.stringify(saved));
-   },[saveKey,[unit('qa-blue','SWORDSMAN','BLUE',5,4,100)],
-     [unit('qa-black','BLACK_SLIME','RED',4,4,1)]]);
+   },[saveKey,[unit('qa-blue','SWORDSMAN','BLUE',5,5,100)],
+     [unit('qa-black','BLACK_SLIME','RED',4,5,1)]]);
    await game.reload({waitUntil:'domcontentloaded'});
-   await game.locator('#board .cell').nth(43).click({timeout:12000});
-   await game.locator('#board .cell').nth(33).click({timeout:12000});
+   assert.equal(await game.locator('#board .cell').count(),120,'CARD_WARS_SPLIT_STAGE_RESTORE');
+   assert.equal(await game.locator('#board .cell').nth(34).evaluate(el=>el.classList.contains('blackSlimeCell')),true,'CARD_WARS_SPLIT_FIXTURE_RESTORE');
+   await game.locator('#board .cell').nth(44).click({timeout:12000});
+   await game.locator('#board .cell').nth(34).click({timeout:12000});
    const split=await game.evaluate(key=>JSON.parse(localStorage.getItem(key)),saveKey);
    assert.equal(split.units.some(u=>u.card==='BLACK_SLIME'),false,'CARD_WARS_BLACK_SLIME_DEATH');
-   assert.equal(split.units.filter(u=>u.card==='MINI_BLACK_SLIME'&&u.r===4&&u.c===4).length,1,
+   assert.equal(split.units.filter(u=>u.card==='MINI_BLACK_SLIME'&&u.r===4&&u.c===5).length,1,
     'CARD_WARS_MINI_SLIME_ONE_SPAWN');
 
    // 사슬 2턴 주기·고정 30 피해·1턴 행동불가, 야생의 포효 3턴 주기·2턴 강화.
