@@ -1648,7 +1648,21 @@ def refine_resident_trim(src, out, game):
     candidate_hash=hashlib.sha256(data).hexdigest()
     if candidate_hash in blocked:
         raise ValueError("차단 후보")
-    meta={"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","author":"ChatGPT",
+    # 실제 후보의 내장 PBR 바이트를 기록한다. 시각/착용 승인과는 별개다.
+    embedded = {key: set() for key in ("pbrColorMap", "pbrNormalMap", "pbrRoughnessMetallicMap")}
+    for primitive in prims:
+        material = new.j["materials"][primitive["material"]]
+        pbr = material["pbrMetallicRoughness"]
+        for key, texture in (("pbrColorMap", pbr["baseColorTexture"]),
+                             ("pbrNormalMap", material["normalTexture"]),
+                             ("pbrRoughnessMetallicMap", pbr["metallicRoughnessTexture"])):
+            image = new.j["images"][new.j["textures"][texture["index"]]["source"]]
+            raw_map = new.view_bytes(image["bufferView"])
+            if not (raw_map.startswith(b"\x89PNG\r\n\x1a\n") or raw_map.startswith(b"\xff\xd8\xff")):
+                raise ValueError("내장 재질 이미지 형식 오류")
+            embedded[key].add(hashlib.sha256(raw_map).hexdigest())
+    meta={**{key: sorted(values) for key, values in embedded.items()},
+          "license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","author":"ChatGPT",
           "tool":"Local original GLB material-channel repair","date":"2026-12-02","ownerDirective":"2026-11-30","projectOriginal":True,"derived":True,
           "parentSourceSha256":digest,"parentSourceGitBlobSha1":blob,"sourceSha256":candidate_hash,
           "sourceGitBlobSha1":hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest(),
