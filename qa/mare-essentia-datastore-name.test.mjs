@@ -5321,6 +5321,11 @@ test('교역·조선의 상세 메뉴는 중복 머리줄을 줄이고 승인 �
   assert.match(trade,/local receipt = mkLabel\(if compactRowDesk then top else desk/);
   assert.match(trade,/local compactRowDesk = compactTrade and narrow and availableW >= 400/);
   assert.match(trade,/toastLbl\.Parent = detail/);
+  assert.match(trade,/singleRowDesk then \(if shortScreen then 64 else 72\)/);
+  assert.match(trade,/singleRowDesk and shortScreen then 7/);
+  assert.match(trade,/singleRowDesk and not shortScreen then sel.name/);
+  assert.match(trade,/if compactRowDesk then Color3.fromRGB\(112, 33, 24\) else Color3.fromRGB\(255, 205, 163\)/);
+  assert.match(trade,/elseif singleRowDesk or compactRowDesk then "구매 불가" else buyBlock/);
   for(const width of [300,360,460,600,650,760,1000]) {
     const available=width-24, narrow=width<500, list=narrow?available:Math.floor(available*.60), detail=narrow?available:available-list-8;
     assert.ok(list>=200 && detail>=160);
@@ -5334,7 +5339,7 @@ test('교역·조선의 상세 메뉴는 중복 머리줄을 줄이고 승인 �
     const available=width-24, compact=height<330;
     const narrow=portrait||width<500||(compact&&(width<624||height<220));
     const compactRow=compact&&narrow&&available>=400, single=available>=600&&!compactRow;
-    const deskH=compactRow?54:single?72:height<530?132:158;
+    const deskH=compactRow?54:single?(height<530?64:72):height<530?132:158;
     for(const message of [false,true]) for(const detailOpen of [false,true]) {
       const visible=!narrow||detailOpen, reserve=visible?deskH+8:0;
       const scrollToast=compactRow&&visible&&height<220&&message;
@@ -5704,6 +5709,9 @@ test('항구 지도는 현재 장면의 실제 해금 시설만 표시하며 기
   assert.match(map,/pin:SetAttribute\("FacilityWorldPosition", site.pos\)/);
   assert.match(map,/H.harborPage = "finance"/);
   assert.match(map,/openTab\(site.tab\)/);
+  assert.match(game,/mapPanel.LayoutOrder, facilityIndex.LayoutOrder = facilityIndex.LayoutOrder, mapPanel.LayoutOrder/);
+  assert.match(game,/if mapPanel and \(mainInner.AbsoluteSize.Y < 530 or mainInner.AbsoluteSize.X < 500\)/);
+  assert.match(game,/local metric = mkLabel\(button, metrics\[i\], 13, if page == item\[2\] then INK else INK_SOFT, page == item\[2\]\)/);
 });
 
 // [전체 메뉴 3원칙] 공통 카드·지표·버튼 배치 회귀.
