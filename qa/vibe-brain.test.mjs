@@ -9,6 +9,8 @@ import { execFileSync } from 'node:child_process';
 import { pickGeminiModels, askChain, buildProviders, openaiCompatCall, geminiCall, LlmError } from '../tools/vibe-llm.mjs';
 import { rankProviders, updateProviderStats, signature, similarity, playbookReplay, examplesFor, addCandidate, labelOutcomes, sanitize, datasetLine, emptyPlaybook, pickOrder, gate, findContext, buildPrompt, parseEdits, validateEdits, applyEdits, runBrain, recordAttempt, recordMerged, emptyBrainLedger, LIMITS, measureStudioFrames, diagnoseStudioFrames, localStudioCandidate } from '../tools/vibe-brain.mjs';
 
+import { verifyLocalCaptureRepair } from '../tools/company-nemotron-design-review.mjs';
+
 const mkRoot = files => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brain-'));
   for (const [f, c] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), c); }
@@ -765,4 +767,61 @@ test('자체 시각 단서는 실제 모델 키·각도·해시를 대조하고 
     const wrong={...report,sourceRevision:'e'.repeat(40)};
     assert.deepEqual(diagnoseStudioFrames(measured,wrong,root),[]);
   }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('주민 사진의 실제 프로필·자세 로그와 동일 이미지 대조는 진단만 하고 카메라 후보로 승격하지 않는다',()=>{
+  const root=mkRoot({});
+  try {
+    const revision='a'.repeat(40), sha='c'.repeat(64);
+    const report={sourceRevision:revision,log:[
+      {step:1,out:'REVIEW_RESIDENT_REGISTERED_ONLY korea_female actualHair=bun'},
+      {step:2,out:'REVIEW_MOTION_APPLIED korea_female attack'},
+      {step:3,out:'REVIEW_RESIDENT_VIEW front hair=bun'},
+      {step:4,capture:'review_resident_korea_female_attack'},
+      {step:5,out:'REVIEW_MOTION_APPLIED korea_female hurt'},
+      {step:6,out:'REVIEW_RESIDENT_VIEW front hair=bun'},
+      {step:7,capture:'review_resident_korea_female_hurt'},
+      {step:8,out:'REVIEW_RESIDENT_REGISTERED_ONLY nordic_female actualHair=braid'},
+      {step:9,out:'REVIEW_RESIDENT_VIEW front hair=braid'},
+      {step:10,capture:'review_resident_nordic_female_front'},
+      {step:11,capture:'review_resident_fake_front'}
+    ]};
+    const frames=Object.fromEntries(report.log.filter(x=>x.capture).map(x=>[x.capture+'-0.jpg',{sha256:sha}]));
+    const measured={status:'MEASURED_NOT_SEMANTIC',sourceRevision:revision,frames,baselinePassed:true,runId:'12345',scriptSha256:'b'.repeat(64)};
+    measured.findings=diagnoseStudioFrames(measured,report,root);
+    assert.equal(measured.findings.length,1);
+    assert.equal(measured.findings[0].kind,'RESIDENT_IDENTICAL_FRAME');
+    assert.equal(measured.findings[0].rows.length,3);
+    assert.equal(localStudioCandidate(measured,report,root,{runId:'12345',sha256:measured.scriptSha256}),null);
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('공통 카메라 수정은 선택 네 장 외 다른 등록 모델의 중복이 남아도 승인하지 않는다',()=>{
+  const beforeRevision='a'.repeat(40),candidateRevision='b'.repeat(40),scriptSha='c'.repeat(64),baseRun='12345';
+  const sourceFile='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau';
+  const subjects=['chicken','horse','cow','sheep'],angles=['front','side'];
+  const labels=['review_animals_chicken_front','review_animals_horse_front','review_animals_chicken_side','review_animals_horse_side'];
+  function sample(revision,runId,after,residual){
+    const log=[],screenshotComparison=[],frames={};
+    for(const [i,key] of subjects.entries()) for(const [j,angle] of angles.entries()){
+      const label='review_animals_'+key+'_'+angle,name=label+'-0.jpg',step=10+i*10+j*2;
+      const sha256=crypto.createHash('sha256').update(after&&!(residual&&i>=2)?label:'shared:'+j).digest('hex');
+      const frame={name,sha256,width:100,height:100};
+      log.push({step,out:'REVIEW_REGISTERED_ONLY Animals/'+key+' '+angle+' size=1, 2, 3'},{step:step+1,capture:label});
+      screenshotComparison.push(frame);
+      frames[name]={...frame,layout:(after?['20','a0','40','c0'][i]:'50').repeat(576),flag:'',contrast:50,flat:0.2};
+    }
+    const summary={capturedFrames:8,plannedFrames:8,plannedSteps:16,completedSteps:16,plannedClicks:0,successfulClicks:0};
+    return {report:{sourceRevision:revision,errors:[],consoleCapture:{errorCount:0},log,summary},
+      checks:{sourceRevision:revision,runId,result:'PASS',scriptSha256:scriptSha,scriptPath:'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',errors:[],summary,screenshotComparison,screenshotFrameAudit:{invalid:0,checked:8}},
+      metrics:{status:'MEASURED_NOT_SEMANTIC',frames}};
+  }
+  const before=sample(beforeRevision,baseRun,false,false);
+  const proofSha=crypto.createHash('sha256').update(beforeRevision+':'+sourceFile+':'+labels.join(',')).digest('hex');
+  const verify=after=>verifyLocalCaptureRepair({beforeReport:before.report,afterReport:after.report,beforeChecks:before.checks,afterChecks:after.checks,beforeRevision,candidateRevision,labels,scriptSha,baseRun,proofSha,beforeMetrics:before.metrics,afterMetrics:after.metrics});
+  assert.equal(verify(sample(candidateRevision,'12346',true,true)),null);
+  const fixed=verify(sample(candidateRevision,'12346',true,false));
+  assert.ok(fixed);
+  assert.equal(fixed.afterDuplicatePairs,0);
+  assert.equal(fixed.beforeDuplicatePairs,12);
 });
